@@ -14,8 +14,8 @@ skip=$(grep -viE "legendoom|brutal22|BD22_VR|XMVE|LegionOfBones|TextureLights|Gl
 [ -n "$series" ] && skip="$skip $(ls "$series"/*.pk3 | grep -viE 'TextureLights|GlowInTheDark|BabelTiers_Common' | tr '\n' ' ')"
 [ -n "$series" ] && [ -f "$series/RSQ_BabelTiers_Common.pk3" ] && mods="$mods $series/RSQ_BabelTiers_Common.pk3"
 python3 "$here/build_things.py" --skip $skip "$out/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3" --mods $mods
-[ -n "$series" ] && python3 "$here/build_tiers.py" "$series" "$out/tl12.pk3" && python3 "$here/merge_tiers.py" "$out/tl12.pk3" "$out/RSQ_TierLights_FIELD_EXPERIMENTAL.pk3" && rm "$out/tl12.pk3"      # twelve programs -> one
-# (after merge_packs.py, the merged pack unpacked: merge_programs.py <folder>, ten world programs -> two; FIELD_HANDOFF.md, "The exact test")
+[ -n "$series" ] && python3 "$here/build_tiers.py" "$series" "$out/RSQ_TierLights_FIELD_EXPERIMENTAL.pk3"      # (merge_tiers.py starts faster; whether it draws slower is not settled: ENGINE_COST_RULEBOOK.md, 5)
+# (after merge_packs.py, the merged pack unpacked: merge_programs.py <folder>, ten world programs -> four; FIELD_HANDOFF.md, "The exact test")
 python3 "$here/build_world.py" "$out/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3" "$list" $WORLD_EXTRA      # WORLD_EXTRA: maps (wads) and packs not in the list
 (cd "$tl" && sh build.sh && mv RSQ_TextureLights.pk3 "$out/RSQ_TextureLights_FIELD_EXPERIMENTAL.pk3")
 ls -la "$out"/RSQ_*FIELD*.pk3

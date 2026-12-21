@@ -503,7 +503,12 @@ extend class RSTL_Handler
 				int ax = clamp(int(wAx[j]) + 32768, 0, 65535), ay = clamp(int(wAy[j]) + 32768, 0, 65535), bx = clamp(int(wBx[j]) + 32768, 0, 65535), by = clamp(int(wBy[j]) + 32768, 0, 65535);
 				bool left = -(wBy[j] - wAy[j]) * wNx[j] + (wBx[j] - wAx[j]) * wNy[j] > 0;
 				Fill(fCh, x, 250, x + 1, 251, 0xFF000000 | (ax << 8) | clamp(int(shS[j] * 255), 1, 255));
-				Fill(fCh, x, 251, x + 1, 252, 0xFF000000 | (ay << 8) | (left ? 255 : 0));
+				// blue: + 128 the side, and in the seven bits below it how far from this end the beam can reach at all, / 16 (127: do not
+				// ask): RT_Shaft passes over a beam its line stays farther from than that after two numbers of the seven (structure lane
+				// 2026-12-21). The opening's width, the shadow's throw at this sun, and the 8 units more the shader gives it, seen along
+				// a wall the sun barely meets (air.zs: 0.06 is the least), and 8 for the rounding of the numbers.
+				double thr = (wAx[j] - wBx[j], wAy[j] - wBy[j]).Length() + max(shTop[j] - shFz[j] + 2, 0) / max(tan(max(shPitch - 1, 7.0)), 0.1) + 8 / 0.05 + 8;
+				Fill(fCh, x, 251, x + 1, 252, 0xFF000000 | (ay << 8) | (left ? 128 : 0) | clamp(int(thr / 16) + 1, 1, 127));
 				Fill(fCh, x, 252, x + 1, 253, 0xFF000000 | (bx << 8));
 				Fill(fCh, x, 253, x + 1, 254, 0xFF000000 | (by << 8));
 				Fill(fCh, x + 1, 250, x + 2, 251, 0xFF000000 | (clamp(int(shBot[j]) + 16384, 0, 65535) << 8));
@@ -551,7 +556,7 @@ extend class RSTL_Handler
 				Fill(fCh, 32 + n, 253, 33 + n, 254, 0xFF000000 | smC[j]);
 				n++;
 			}
-			for (; n < 6; n++) Fill(fCh, 32 + n, 252, 33 + n, 253, 0xFF000000);
+			for (; n < 6; n++) { Fill(fCh, 32 + n, 250, 33 + n, 251, 0xFF000000); Fill(fCh, 32 + n, 252, 33 + n, 253, 0xFF000000); }
 		}
 		Fill(fCh, 15, 250 + 0, 16, 250 + 1, 0xFFFF00FF);
 		Fill(fCh, 15, 250 + 3, 16, 250 + 4, 0xFF00FF00);

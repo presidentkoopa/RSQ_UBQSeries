@@ -17,6 +17,15 @@ for f in base['files']:
     files.append(f)
 FIGHT = "summon ZombieMan; wait 10; summon ShotgunGuy; wait 10; summon DoomImp; wait 10; summon DoomImp; wait 10; summon ChaingunGuy; wait 10; summon Demon; wait 10; summon DoomImp; wait 10; summon ZombieMan; "
 VR = "vr_mode 3; vid_scalefactor 1.7; "
+def FEAT():
+    ini = open(os.path.expanduser(r'~\Documents\My Games\QZDoom\qzdoom.ini'), encoding='latin-1').read(); out = []
+    for names in ('rstl_gdflat', 'rstl_gdledge', 'rstl_lineglow', 'rstl_relief', 'rstl_blend', 'rstl_gdplanes', 'rstl_gdcorner', 'rstl_neon', 'rstl_neonpulse rstl_neonstatic', 'rstl_pixglow', 'rstl_roomlight', 'rstl_marks', 'rstl_haze', 'rstl_wet', 'rstl_dust', 'rstl_smoke', 'rstl_dyn', 'rstl_gdband', 'rsqne_neon'):
+        v = {}
+        for n in names.split():
+            m = re.search(r'(?mi)^%s=([^\r\n]*)' % n, ini); v[n] = m[1] if m else DEF[n]
+        isb = lambda x: x in ('true', 'false'); out.append(('; '.join('%s %s' % (n, 'false' if isb(x) else 0) for n, x in v.items()), names.split()[0] + ('_and_static' if ' ' in names else '') + '__is_' + '_'.join(v.values()), '; '.join('%s %s' % x for x in v.items())))
+    return out
+DEF = dict(rstl_gdflat='1', rstl_gdledge='1', rstl_lineglow='1', rstl_relief='1', rstl_blend='1', rstl_gdplanes='1', rstl_gdcorner='1', rstl_neon='1.3', rstl_neonpulse='0.5', rstl_neonstatic='0.2', rstl_pixglow='1', rstl_roomlight='1', rstl_marks='true', rstl_haze='1', rstl_wet='1', rstl_dust='0.35', rstl_smoke='1', rstl_dyn='4', rstl_gdband='1', rsqne_neon='true')
 GROUPS = {
  'fight': "+wait 140; " + VR + "god; sv_infiniteammo 1; give all; use Rifle; wait 35; +attack; wait 35; echo OPTB PHASE calm0; wait 350; " + "".join(FIGHT + "wait 70; echo OPTB PHASE fight; wait 420; kill monsters; wait 35; echo OPTB PHASE between; " for _ in range(3)) + "-attack; wait 105; echo OPTB PHASE calm; wait 420; quit",
  'floor': "+wait 140; vr_mode 3; vid_scalefactor 0.5; god; sv_infiniteammo 1; give all; use Rifle; wait 35; +attack; wait 35; echo OPTB PHASE calm0; wait 350; " + "".join(FIGHT + "wait 70; echo OPTB PHASE fight; wait 420; kill monsters; wait 35; echo OPTB PHASE between; " for _ in range(3)) + "-attack; wait 105; echo OPTB PHASE calm; wait 420; quit",
@@ -29,6 +38,11 @@ GROUPS = {
  'gpu': "+wait 140; " + VR + "god; sv_infiniteammo 1; give all; use Rifle; wait 35; " + FIGHT + "wait 40; freeze; wait 35; echo OPTB PHASE full; wait 175; "
    + "".join("%s; wait 20; echo OPTB PHASE %s; wait 140; %s; wait 20; echo OPTB PHASE full; wait 105; " % x for x in (("gl_render_things 0", "things_off", "gl_render_things 1"), ("gl_render_walls 0", "walls_off", "gl_render_walls 1"), ("gl_render_flats 0", "flats_off", "gl_render_flats 1"),
      ("r_drawplayersprites 0", "weapon_off", "r_drawplayersprites 1"), ("screenblocks 12", "hud_off", "screenblocks 11"), ("rstl_dust 0; rstl_smoke 0", "dust_smoke_off", "rstl_dust 0.35; rstl_smoke 1"), ("vid_scalefactor 0.85", "quarter_the_pixels", "vid_scalefactor 1.7"), ("rstl_field 0", "field_off", "rstl_field 1"))) + "quit",
+ # the same frozen fight, the lighting's features off one at a time (every one goes back to HIS value, read from his ini)
+ 'feat': "+wait 140; " + VR + "god; sv_infiniteammo 1; give all; use Rifle; wait 35; " + FIGHT + "wait 40; freeze; wait 10; vid_scalefactor 0.85; wait 20; vid_scalefactor 1.7; wait 35; echo OPTB PHASE full; wait 140; "
+   + "".join("%s; wait 15; echo OPTB PHASE %s; wait 105; %s; wait 15; %s" % (off, n, on, "echo OPTB PHASE full; wait 105; " if i % 3 == 2 else "") for i, (off, n, on) in enumerate(FEAT())) + "echo OPTB PHASE full; wait 140; quit",
+ # the whole picture and nothing else, before and after the picture's size is set anew
+ 'still': "+wait 140; " + VR + "god; sv_infiniteammo 1; give all; use Rifle; wait 35; " + FIGHT + "wait 40; freeze; wait 35; echo OPTB PHASE full_first; wait 210; vid_scalefactor 0.85; wait 20; vid_scalefactor 1.7; wait 35; echo OPTB PHASE full; wait 280; rstl_dust 0; rstl_smoke 0; wait 15; echo OPTB PHASE full_clear_air; wait 210; quit",
 }
 if mode == 'prof':
     out = os.path.join(SL, 'prof_' + tag); rsq = [f for f in files if os.path.basename(f).startswith('RSQ_') and 'BDXMTiers' not in f]

@@ -32,6 +32,7 @@ Measured on his PC, headset size, the same packs (ms a frame; as shipped twice, 
 - **Every "processor floor" measured before 2026-12-21 holds these waits.** The sampler (`tools/costrig/pc/sl_samp.py`) showed the main
   thread 17% of a small-picture frame inside the tic wait and 20 to 45% inside `glFinish`. A mod's saving looked double in a frame
   without a tic, and the graphics card's time was added to the processor's. Time mods with both settings fast from now on.
+- Many runs since agree: 11 to 13 ms in a fight with both changed, the rotation's packs and the new ones alike.
 - Not measured: how it feels in the headset (SteamVR paces the frames there). The owner's eyes decide.
 
 ## 2. The finding that explains most of the script cost: names
@@ -109,12 +110,30 @@ newest name to the oldest. The settings are among the oldest.
 
 ## 5. The lighting: shaders
 
-- **A shader program is compiled twice at every start** (once for ambient occlusion on, once for off), for each file and each set of
-  defines, on every NVIDIA card. Files that differ in little should be ONE program that picks by a number.
+- **Measure a shader in milliseconds, on the card, or not at all, and more than once.** The structure lane first counted texture reads and cut a
+  quarter to a third of them. The frame did not visibly follow.
+- **One launch proves nothing under about 2 ms.** A frozen fight at headset size (`tools/costrig/pc/sl_job.py`, script `still`) is steady to 0.1 ms inside
+  one launch, which looks like precision. It is not: the same build came out at 10.75 and, twenty minutes later, at 8.47. SteamVR, SteamVR Home
+  and Virtual Desktop were open on the PC. Compare builds with three or more launches each, taken in turn, with those closed. What can be
+  switched inside one launch (`gpu`, `feat`) should be, with the whole picture between.
+- **Joined programs: start time known, frame time not.** Frozen fight, ms a frame, every launch that was made:
+
+| Lighting | launches | start |
+|---|---|---|
+| as in the rotation (22 programs) | 9.8 | 144 s |
+| the new field, the ten world programs apart, the rotation's tiers | 9.7 | 248 s the first time |
+| the new field, all joined (3 programs) | 10.1, 11.0, 11.1 | 88 to 95 s |
+| world in four narrowed programs, the twelve tiers joined | 8.5, 10.7 | |
+| world in four narrowed programs, the rotation's tiers | 9.6 | |
+
+  In principle a program that can be anything carries everything for every pixel, so few joined kinds are safer than many. That is why
+  `merge_programs.py` fixes the kind in each file (walls, floors, screens), and why the build leaves the twelve tiers apart (`merge_tiers.py` is
+  there to be tried again). **It is a careful choice, not a measured one.**
+- **Why the start is slow:** about 105 of 142 seconds are the driver translating shaders. The engine translates each one twice (once for ambient
+  occlusion) at every start.
 - **The free number:** GLDEFS `glossiness N` on a material reaches the shader as `uSpecularMaterial.x` and costs nothing.
-  `merge_programs.py` (ten world programs to two) and `merge_tiers.py` (twelve tier programs to one) use it.
-- **Texture reads are the unit of cost.** On a real scene the lighting made 181 reads for a wall pixel and 126 for a floor pixel.
-  After this lane: about 115 and 80 (five million pixels on four maps compared inside the real game, none differs).
+- What the lighting costs of an 11 ms frozen frame, switched off inside one launch (two launches): all of it 3.8 and 4.3; dust and smoke in the
+  air 0.9 and 1.2. One launch each: Neon Walls 1.2, the corner lines 0.9, the color band 0.9. The other features are within the noise.
 - **What saves reads without touching the picture:** ask the same question once a pixel and keep the answer; test what needs
   no read first; look for the ends of a thing only once the thing is there; let the script that paints the map's pictures
   write down "nothing here" once, so that every pixel need not find it out (`glow.zs` LedgeBits: 40 reads became 20).
@@ -132,6 +151,12 @@ newest name to the oldest. The settings are among the oldest.
 - **The field must really be on** in such a test: `twin.sh` prints the reads; 2 a pixel means it is off.
 
 ## 6. How to measure
+
+- **Where a fight goes on his PC** (`sl_deep.py`, call tree, both settings fast, small picture): the whole game step with every script is **11%** of
+  the processor's time. Drawing is 88%: models and voxels 23%, sprites 19%, the HUD's flat pictures 9%, waiting for the engine's helper
+  thread 8%. **The scripts are no longer where the time is.** What is drawn is.
+- A model costs by its surfaces, each drawn once an eye: the ShieldSaw has 17, Brutal Doom VR's guns 8 to 13. Joined surfaces in a rebuild
+  are a real saving, with no script touched. (Counted, not yet timed.)
 
 - **`tools/costrig/samp.c` + `vsamp.py`: use this one first.** It stops the real engine a few hundred times a second and writes down which
   script function and which engine function is running. It sees every mod. The older profiler wrapped only packs named RSQ_ and

@@ -33,4 +33,6 @@ void SetupMaterial(inout Material material)
 '''
 if os.environ.get('DIFF'):      # DIFF=1: every pixel says whether it differs (red), by how much (green) and where: a cross-check of the whole picture
     sm=sm[:sm.index('	int k = ')]+'	material = a; material.Base = vec4(d > 0.0005 ? 1.0 : 0.0, clamp(d * 4.0, 0.0, 1.0), abs(RF_nrm.y) > 0.7 ? 0.4 : 0.8, a.Base.a); material.Bright = vec4(1.0);\n}\n'
+if os.environ.get('DIFF') == '2':      # what differs: new and old brightness of the pixel in two halves of its number
+    sm=sm.replace('material.Base = vec4(d > 0.0005 ? 1.0 : 0.0, clamp(d * 4.0, 0.0, 1.0),','material.Base = d > 0.0005 ? vec4(0.5 + 2.0 * (a.Bright.rgb - b.Bright.rgb), a.Base.a) : vec4(0.0, 0.0,').replace('abs(RF_nrm.y) > 0.7 ? 0.4 : 0.8, a.Base.a)','0.0, a.Base.a)')
 open(f,'w',encoding='latin-1').write(pre+N+'\n'+O+sm); os.path.exists(out) and os.remove(out); subprocess.check_call('cd %s && zip -q -r -X %s .'%(t,os.path.realpath(out)),shell=True); open('/tmp/count_names','w').write(' '.join(F))

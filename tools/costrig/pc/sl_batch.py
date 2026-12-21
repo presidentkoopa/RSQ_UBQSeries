@@ -23,7 +23,7 @@ def quiet():
         except Exception as e: print('  (cannot tell what is using it: %s)' % e, flush=True)
     return True
 for j in json.load(open(os.path.join(SL, sys.argv[1]))):
-    print('=====', *j, flush=True); py = j[0].endswith('.py'); mk = j[0] == 'sl_make.py'
-    if not mk and j[0] != 'sl_desk.py' and not quiet(): print('NOT RUN', flush=True); continue
+    print('=====', *j, flush=True); py = j[0].endswith('.py'); mk = j[0] in ('sl_make.py', 'sl_drop.py')
+    if not mk and j[0] not in ('sl_desk.py', 'sl_final.py') and not quiet(): print('NOT RUN', flush=True); continue
     r = subprocess.run([sys.executable, os.path.join(SL, j[0] if py else 'sl_job.py')] + (j[1:] if py else j), capture_output=True, text=True, errors='replace'); print(r.stdout[-9000:], r.stderr[-1500:], flush=True)
     if not mk: print('graphics card right after:', [util() for _ in range(3)], flush=True)

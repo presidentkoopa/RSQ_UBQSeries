@@ -1276,28 +1276,34 @@ blended; the reach varies along the step (26 to 70 units, soft noise). New test 
 45 and the 27 degree edges with an uneven outer edge (proof/ground_weather_steps_at_other_angles.png). Rain's puddle
 at those steps is there but FAINT in the pictures (a slightly glossier band): not convincing yet. Octagon: not looked at.
 
-### Structure lane: the same picture for less (2026-12-21; not committed at the time of writing)
+### Structure lane: the same picture for less (2026-12-21)
 
 **Build order now:** `build_field.py` -> `build_things.py`, `build_world.py` -> `merge_packs.py` -> unpack -> **`merge_programs.py <folder>`** ->
-pack; and `build_tiers.py` -> **`merge_tiers.py <pack> <out>`**. The first merge makes `shaders/rsqne/world.fp` and `liquid.fp` of the ten
-world programs, the second `shaders/rstl/lt_tiers.fp` of the twelve tiers'. GLDEFS `glossiness N` on each material says which
-kind it is (`uSpecularMaterial.x`; nothing else reads it on these materials). `merge_tiers.py` takes a new `field_thing.fp` as its third
-argument: a new field in the tiers without the 684 MB of tier packs at hand. **Both lighting packs of one build belong together.**
-- `field.zs FieldAsk` looks for `world.fp` first. It asks a shader file whether the field is in it; without this the merged pack
-  turned the whole field off, silently, and everything ran fast.
+pack. `build_tiers.py` as before. The new step writes the ten world programs as four: `world.fp` (walls), `ground.fp` (floors and ceilings),
+`screens.fp`, `liquid.fp`. The first three are one text with the kind of surface fixed in each; GLDEFS `glossiness N` says which lamp or
+liquid it is (`uSpecularMaterial.x`).
+- **`merge_tiers.py` is not used for now.** One program for the twelve tiers starts faster; whether it draws slower is not settled.
+- `field.zs FieldAsk` looks for `world.fp` first. It asks a shader file whether the field is in it; without this the merged pack turned the
+  whole field off, silently, and everything ran fast.
+
+**Measured:** the reads a pixel fell by a quarter to a third. **A gain in milliseconds is not shown:** 9.8 before, 9.6 and 9.7 after in a frozen
+fight, and one build's launches differ by up to 2 ms on the owner's PC. See `design/ENGINE_COST_RULEBOOK.md`, section 5.
 
 **What the shader no longer does twice** (field.glsl, dark.glsl, torch.glsl; every one keeps the picture):
 - the header's texels RF_N3 / 4 / 17 / 18, RF_FlatCol, RF_Opening and the last sector's palette are asked once a pixel and kept;
 - RF_LedgeAt asks an edge's height before the wall's ends, the ends only when an edge is left; edges too far for the texel are passed over;
-- no height is read for a black light; PostLight leaves early; a shaft's jamb is tested against the slab first.
+- no height is read for a black light; PostLight leaves early; a shaft's jamb is tested against the slab first;
+- dust and smoke rule out a beam or a cloud the eye's line never comes near after two numbers (RSTLHDR row 251, column 48 + 2k, blue: + 128 the
+  side as before, the seven bits below it how far the beam can reach / 16; smoke: row 250's blue 0 ends the list).
 
 **"No ledge near" (glow.zs LedgeSpan / LedgeBits; RSTLGLS x + 256, blue, the two high bits):** + 64 no floor edge, + 128 no ceiling edge, can
 matter to a wall in this texel. 0 = look as before: unpainted cells, the rim of a cell, slopes, doors and lifts, a map with polyobjects.
 RF_Post takes the same byte `mod 64`. The work is inside GlowStep's budget (GL_WORK).
 
-**The exact test:** `tools/costrig/`. `run1..4.py` draw the engine's compiled texts off screen, old and new, on the same random inputs;
-`twin.sh` puts both programs in one shader in the real game and compares on the same pixel (`DIFF=1`: every pixel). Reads a pixel over four
-maps: walls 85-155 -> 65-114, floors and ceilings 88-124 -> 75-102. 5,062,000 pixels compared, 0 differ.
+**The exact test:** `tools/costrig/`. `run1..5.py` draw the engine's compiled texts off screen on the same random inputs (run5: the joined world
+against the narrowed ones, 300 scenes, 0 differ). `twin.sh` puts the old and the new program in one shader in the real game and compares on
+the same pixel; `DIFF=1` compares every pixel. Six million pixels on four maps: 0 differ. **Hide the gun and the sprites in it**
+(`gl_render_things 0; r_drawplayersprites 0`): a muzzle flash has the color the test marks a difference with.
 
 **Shadows** are off, marked experimental and not recommended in the menu (the owner's decision); no Global Style turns them on. A saved
 "on" is switched off once (`core.zs`, cfgver 19), with a line in the console.

@@ -1,37 +1,87 @@
-# The structure lane: what changed on 2026-12-21, and why
+# The structure lane: account and handoff, 2026-12-21
 
-**State when this was pushed (10:15): work in progress.** Branch `structure-lane`, here and in `RSQ_BrutalDoom_Reloaded`. The final account
-follows. Goal: Maps of Chaos at a steady 72 frames a second at headset size, by changing how the mods do their work and nothing a player
-sees or can do. The one visible change is the owner's own: shadows are off by default and marked experimental and not recommended.
+Goal: Maps of Chaos at a steady 72 frames a second at headset size (13.9 ms a frame), by changing how the mods do their work, never what a
+player sees or can do. One visible change, the owner's own decision: shadows are off by default and marked experimental and not recommended.
+Branch `structure-lane`, here and in `RSQ_BrutalDoom_Reloaded`. Nothing was written into his rotation folder. QuestZDoom was not changed.
 
-## What was found, largest first
-1. **Two settings QuestZDoom ships with** (`gl_pipeline_depth 0`, `r_ticstability true`). Headset size, a fight: 17 ms a frame as
-   shipped (four runs, 16.8 to 17.3), 11 to 13 with both changed (five runs: 10.9, 11.0, 11.4, 11.4, 12.8), old packs and new alike. In no menu. Rulebook, section 1.
-2. **Searches by name.** Text turned into a name at run time is a search through about 90,000 names. Fixed across the series.
-3. **HUDs worked out their layout every frame**, and asked each other for it. Now once a tic, kept by its owner.
-4. **The lighting's cost is texture reads.** A quarter to a third fewer now, the same picture. In a frozen fight the whole field is about 4 of the
-   graphics card's 11 ms.
-5. Twenty-two large lighting shaders are three (startup).
+## 1. Where it stands
 
-## What changed in the code
+His PC (RTX 3080 Ti, i9 9900KF), headset size, Maps of Chaos E1M1, no headset on; ms a frame, average.
+
+| | Calm | Fight | Runs |
+|---|---|---|---|
+| Rotation, as the game ships | 16.2 | 16.8 | 1 (and 18.5 / 20.1 early in the day) |
+| Rotation, the two fast settings | 10.8 to 11.0 | 11.0 to 11.4 | 2 |
+| New packs, the two fast settings | 9.8 to 11.9 | 10.7 to 12.8 | 5 |
+| Frozen fight, fast settings: rotation | | 9.8 | 1 |
+| Frozen fight, fast settings: new packs as delivered | | 9.6 | 1 |
+
+**Read this honestly.**
+- **The two settings are the gain:** about 16.8 to 11. Average frame rate in a fight goes from about 60 to about 90.
+- **A gain from the new packs at headset size is not shown.** One build's launches differ by up to 2 ms on this PC, more than the packs do. Their
+  script work did shrink: on the rig, name searches went from 283 samples to 62 in the same frozen scene, HUD drawing scripts to about a third.
+  But scripts are a small part of a frame now. What the packs surely bring is less work for the processor, not a number in the headset.
+- **72 is not steady yet.** With the fast settings a typical frame in a fight takes 10 to 11 ms, but about one in twenty takes 16 to 18. Those are the frames
+  that also carry a game step.
+- **Nothing here was tried in the headset.**
+
+Startup: 142 to 144 s with the rotation. The delivered build has not been timed on its own; see section 5.
+
+## 2. What was found, largest first
+1. **`gl_pipeline_depth 0` and `r_ticstability true`**, two lines in `qzdoom.ini` that no menu shows. The first makes the processor wait for the
+   graphics card every frame; the second makes a frame without a game step wait as long as the last step took. An older note that the first
+   "changed nothing" came from a test that set it during play, where it cannot work.
+2. **Drawing is 88% of the processor's work in a fight, every script together 11%** (call tree sampled on his PC). Models and voxels 23%, sprites 19%, HUD pictures 9%.
+3. **Searches by name**: text turned into a name at run time is a search through about 90,000 names. It was a third of all script time.
+4. **The lighting is about 4 of 11 ms on the graphics card**, switched off and on inside one launch.
+5. **105 of 142 seconds of a start are the driver translating shaders.** NVIDIA's own store of them on his PC is full (1,023 MB, its limit).
+
+## 3. What changed in the code
 | Where | What |
 |---|---|
-| nearly every mod | settings read by bare name or through the mod's keeper (`X_CvKeep`); helper functions take a `Name`, not a `String`. Written by tools: `tools/barecv.py`, `tools/cvkeep/keep_all.py`, `tools/namearg.py`. Same names, same values |
-| Score, Miniboss, SlowMo, FlashFlare, Gun Bonsai VR | HUD places and sizes worked out once a tic |
+| nearly every mod | settings read by bare name or through the mod's keeper (`X_CvKeep`); helpers take a `Name`, not a `String`. By tools: `tools/barecv.py`, `tools/cvkeep/keep_all.py`, `tools/namearg.py`. Same names, same values |
+| Score, Miniboss, SlowMo, FlashFlare, Gun Bonsai VR | HUD places and sizes worked out once a game step, not every frame |
 | Tactical Rig | what kind of thing a weapon is: once per class (`RSQTR_Kinds`) |
 | Distance Grab | the voxel table built with a map, not a growing search (it ran at the start of every map) |
 | Texture Lights, Glow In The Dark | shaders: `TextureLights/FIELD_HANDOFF.md`, last section. Glow's once-a-second look at 45 settings: two sums, no text |
-| Gun Bonsai VR | now carries its own copy of Gun Bonsai's `settings.zsc`, with a keeper |
+| Gun Bonsai VR | carries its own copy of Gun Bonsai's `settings.zsc`, with a keeper |
 | Brutal Doom VR | as above; LegenDoom's nine weapon classes found once a map; each hand layer's state kept |
 
-`WHO_OWNS_WHAT.md` still holds: nothing here makes one mod need another.
+Checked: the full load order starts without script errors; each changed pack starts alone (Environment's FIELD version needs the FIELD Glow In The
+Dark beside it, as before); HUD answers kept against fresh ones, 300 frames, 0 differ; the lighting's picture, six million pixels on four
+maps and 300 synthetic scenes, 0 differ. Not checked: multiplayer, saved games made with the old packs, a boss bar on screen, the headset.
 
-## Read next
-`design/ENGINE_COST_RULEBOOK.md` (what costs what, how to measure), `design/CODE_READ_LANE_HANDOFF.md` (the reading that comes before the rebuilds).
+## 4. What I got wrong on the way
+- Counting texture reads instead of milliseconds. A quarter fewer reads made no difference that shows.
+- **Trusting single launches.** I reported that joining the lighting shaders costs 1.1 to 1.4 ms a frame; a repeat of the same build came out 2.3 ms
+  faster and took that back. The delivered build keeps them mostly apart to be careful, not because it was proven.
+- A wait-until-idle rule in my own test script held the PC's bridge for an hour.
 
-## Known and open
-- **Gun Bonsai VR, `RSQGB_BarLife.Tint`:** two arguments, `kick` and `flare`, hide constants of the same names, so the XP bar's flash fades too
-  slowly. Left alone: fixing it changes what is seen. The owner decides.
-- Environment's FIELD version stops at the start when loaded without the FIELD Glow In The Dark (they share the sky pictures). It did before.
-- `RSQ_Controls` was not touched and never loaded in a test.
-- How the two engine settings feel in the headset has not been tried.
+## 5. For the next person
+1. **Try the two settings in the headset.** `FAST SETTINGS ON.cmd` in RSQTEST. If turning feels worse, `gl_pipeline_depth` is the one to put back first.
+2. **Draw less.** Join the surfaces of the ShieldSaw (17) and the guns (8 to 13); each is drawn once an eye. Find what the HUDs draw as flat pictures.
+3. **The frames with a game step.** `sl_deep.py` shows the call tree; the step is thinkers and handlers in about equal parts.
+4. **Lighting by milliseconds**: `sl_job.py ... feat`. First: Neon Walls, dust, the corner lines, the color band.
+5. **Settle joined against separate shaders**: SteamVR closed, three launches each in turn. Joined starts 50 seconds sooner, so it is worth knowing.
+6. **Startup without touching the game:** NVIDIA Control Panel, Shader Cache Size, 10 GB, on his PC. Not tried.
+7. **The code reads**, then the rebuilds: `design/CODE_READ_LANE_HANDOFF.md`.
+
+Tools: `tools/costrig` (the Linux rig and its tests), `tools/costrig/pc` (what runs on his PC through the bridge, one batch at a time).
+
+## 6. For the REMA engine (version 3.0 of the series releases there)
+Found in QuestZDoom's source. **QuestZDoom itself is not to be changed: the owner's hard line.** Check each in REMA's own source first.
+
+| What | Why | Gain |
+|---|---|---|
+| Keep compiled shaders for every graphics card (`gl_shader.cpp`, `IsShaderCacheActive`: Intel only), and let one be larger than 1 MB (`LoadShaders`) | the driver translates them again at every start | **measured on a test copy: 142 s to 38 s** |
+| Overlap the processor and the graphics card by default (`gl_pipeline_depth`), more than 2 buffers | they take turns | measured by setting: about 5 ms |
+| No waiting in `TicStabilityWait` in VR | every script millisecond paid twice | measured by setting: about 0.5 to 1.5 ms |
+| A larger name table (`FName`, 1,024 drawers) | 90,000 names, about 88 in a drawer, searched one by one | expected: most of what is left of the name searches, in every mod at once, other people's too |
+| Translate the ambient occlusion copy of a shader only when that is switched on | every shader is made twice | expected: up to half of a first start |
+| Draw both eyes in one pass | the whole scene is walked and drawn twice | expected: the largest one there is, and the most work |
+| Do not set a sampler that is set already (`FSamplerManager::Bind`) | asked for every picture of every material | expected: small |
+
+## 7. The owner decides
+- **Gun Bonsai VR's XP bar flash fades too slowly**: in `RSQGB_BarLife.Tint` two arguments (`kick`, `flare`) hide constants of the same names. Fixing it
+  changes what is seen, so it was left.
+- Whether the two fast settings should be told to players (they are settings, not drivers and not the engine).

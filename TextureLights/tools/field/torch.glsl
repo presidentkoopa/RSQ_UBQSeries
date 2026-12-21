@@ -205,6 +205,11 @@ float RT_Shaft(vec3 ro, vec3 rd, float t0, float t1, vec3 S)
 		vec3 r0 = floor(texelFetch(hdrtex, RF_H(x, 250), 0).rgb * 255.0 + 0.5);
 		if (r0.b <= 0.0) break;
 		vec3 r1 = floor(texelFetch(hdrtex, RF_H(x, 251), 0).rgb * 255.0 + 0.5);
+		// does the line come near it at all? (field.zs: the seven low bits; seen from above, from the near jamb)
+		float far = mod(r1.b, 128.0) * 16.0;
+		vec2 oa = vec2(r0.r * 256.0 + r0.g, r1.r * 256.0 + r1.g) - 32768.0 - ro.xz;
+		oa -= rd.xz * clamp(dot(oa, rd.xz) / max(dot(rd.xz, rd.xz), 0.000001), t0, t1);
+		if (far < 2032.0 && dot(oa, oa) > far * far) continue;
 		vec3 r2 = floor(texelFetch(hdrtex, RF_H(x, 252), 0).rgb * 255.0 + 0.5);
 		vec3 r3 = floor(texelFetch(hdrtex, RF_H(x, 253), 0).rgb * 255.0 + 0.5);
 		// between the jambs first: it needs none of the heights (nS lies flat), and most lines miss most windows there. The
@@ -312,10 +317,16 @@ void RF_Smoke(inout Material m)
 	vec3 sund = vec3(0.0), sunc = vec3(0.0);
 	for (int i = 0; i < 6; i++)
 	{
+		vec3 bx = floor(texelFetch(hdrtex, RF_H(32 + i, 250), 0).rgb * 255.0 + 0.5);
+		if (bx.b <= 0.0) break;
+		vec3 by = floor(texelFetch(hdrtex, RF_H(32 + i, 251), 0).rgb * 255.0 + 0.5);
+		// seen from above first: a line that passes the ball there misses it (structure lane 2026-12-21; its height is a third number)
+		vec2 of = vec2(bx.r * 256.0 + bx.g, by.r * 256.0 + by.g) - 32768.0 - ro.xz;
+		float rf = max(bx.b * 2.0, 8.0), hl = dot(rd.xz, rd.xz);
+		of -= rd.xz * (hl > 0.000001 ? dot(of, rd.xz) / hl : 0.0);
+		if (dot(of, of) > rf * rf + 0.5) continue;
 		vec3 a = i == 0 ? a0 : floor(texelFetch(hdrtex, RF_H(32 + i, 252), 0).rgb * 255.0 + 0.5);
 		if (a.b <= 0.0) break;
-		vec3 bx = floor(texelFetch(hdrtex, RF_H(32 + i, 250), 0).rgb * 255.0 + 0.5);
-		vec3 by = floor(texelFetch(hdrtex, RF_H(32 + i, 251), 0).rgb * 255.0 + 0.5);
 		vec3 c = vec3(bx.r * 256.0 + bx.g - 32768.0, a.r * 256.0 + a.g - 16384.0, by.r * 256.0 + by.g - 32768.0);
 		float r = max(bx.b * 2.0, 8.0);
 		vec3 oc = c - ro;
