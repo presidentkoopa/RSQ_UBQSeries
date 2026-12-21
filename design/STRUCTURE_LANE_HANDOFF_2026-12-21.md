@@ -31,8 +31,10 @@ each in turn (tags ju1 jj2 jj3 ju4 ju5 jj6; script `all`: calm and fight, headse
 - *Room glow*: in a cell map a room was read once for every cell it reaches into; half of the readings are gone. Same values.
 - The full load order starts, three maps' fights run without script errors, HUD answers 350 frames, 0 differ. Not checked: multiplayer, old saves, the headset.
 
-**Merge `main` first.** The economy lane's work of today (3c5bc17ea, c31ee682d; its packs are in `Desktop\TEST`: Miniboss, Score, Gun Bonsai VR) is not in this
-branch, so newJ and newU do not have it. A trial merge conflicts in `Miniboss/zscript/rsqmb/bossfight.zs` and `mapscan.zs`. Rebuild newU after it, before timing.
+**`main` is merged in (12:32).** The economy lane's work of today (Miniboss, Score, Gun Bonsai VR) and the faster scripts are in one build of those three packs, `newE`,
+in RSQTEST since 12:32. **`newU` and its `overlay_U.zip` are older than that: rebuild newU from this branch before timing it, or `sl_final.py newU` puts the old three back.**
+Checked: the map set scan prints the same numbers as the economy lane's own packs, three maps' fights without script errors, HUD answers 300 frames, 0 differ, each
+starts alone. Not played.
 
 **Waiting for the owner**
 - Try `FAST SETTINGS ON.cmd` in the headset. It is the largest gain of the day, and nobody has felt it yet.
