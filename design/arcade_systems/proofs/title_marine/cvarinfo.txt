@@ -1,0 +1,1 @@
+nosave float p2_angle = 0;

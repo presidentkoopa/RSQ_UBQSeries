@@ -1,0 +1,14 @@
+version "4.10"
+// PROOF 1 (test only): what runs on a title map
+class P1_Handler : EventHandler
+{
+	override void WorldLoaded(WorldEvent e) { Console.Printf("P1 loaded %s gamestate %d", level.MapName, gamestate); }
+	override void WorldTick()
+	{
+		if (level.maptime == 35 || level.maptime == 175)
+		{
+			int n = 0; let it = ThinkerIterator.Create("Actor"); Actor a; while (a = Actor(it.Next())) n++;
+			Console.Printf("P1 tic %d gamestate %d menuactive %d actors %d player %s frozen %d", level.maptime, gamestate, menuactive, n, players[0].mo ? players[0].mo.GetClassName() .. "" : "none", level.isFrozen());
+		}
+	}
+}

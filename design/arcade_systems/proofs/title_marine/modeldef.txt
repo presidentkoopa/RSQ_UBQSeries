@@ -1,0 +1,37 @@
+// PROOF 2 (test only): the baked title marine and the Silvergun in his hand
+Model P2_Marine
+{
+	Path "models/title"
+	Model 0 "marine.md3"
+	SurfaceSkin 0 0 "m_head_c.png"
+	SurfaceSkin 0 1 "m_visor_c.png"
+	SurfaceSkin 0 2 "m_visor_c.png"
+	SurfaceSkin 0 3 "m_helmet_c.png"
+	SurfaceSkin 0 4 "m_visor_c.png"
+	SurfaceSkin 0 5 "m_torso_c.png"
+	SurfaceSkin 0 6 "m_cowl_c.png"
+	SurfaceSkin 0 7 "m_legs_c.png"
+	SurfaceSkin 0 8 "m_arms_c.png"
+	FrameIndex PLAY A 0 0
+	FrameIndex PLAY B 0 1
+	FrameIndex PLAY C 0 2
+	FrameIndex PLAY D 0 3
+	FrameIndex PLAY E 0 4
+	FrameIndex PLAY F 0 5
+	FrameIndex PLAY G 0 6
+	FrameIndex PLAY H 0 7
+}
+Model P2_Gun
+{
+	Path "models/title"
+	Model 0 "gun.md3"
+	Skin 0 "WPN-REV.png"
+	FrameIndex PLAY A 0 0
+	FrameIndex PLAY B 0 1
+	FrameIndex PLAY C 0 2
+	FrameIndex PLAY D 0 3
+	FrameIndex PLAY E 0 4
+	FrameIndex PLAY F 0 5
+	FrameIndex PLAY G 0 6
+	FrameIndex PLAY H 0 7
+}

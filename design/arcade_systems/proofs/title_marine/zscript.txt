@@ -1,0 +1,19 @@
+version "4.10"
+// PROOF 2 (test only)
+class P2_Marine : Actor
+{
+	Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION }
+	States { Spawn: PLAY ABCDEFGH 9; Loop; }
+}
+class P2_Gun : P2_Marine {}
+class P2_Handler : EventHandler
+{
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!(level.MapName ~== "TITLEMAP")) return;
+		double ang = CVar.FindCVar("p2_angle") ? CVar.FindCVar("p2_angle").GetFloat() : 0;
+		let m = Actor.Spawn("P2_Marine", (-12, -170, 0)); m.angle = ang;
+		let g = Actor.Spawn("P2_Gun", (-12, -170, 0)); g.angle = ang;
+		Console.Printf("P2 spawned %s %s gamestate %d", m.GetClassName(), g.GetClassName(), gamestate);
+	}
+}

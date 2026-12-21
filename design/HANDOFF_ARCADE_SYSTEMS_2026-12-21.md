@@ -12,6 +12,10 @@
 > - Stage 0 done on the rig (Freedoom 0.13.0): the five-map route probe passes again, and the scanner has
 >   `RSQMB_MapScan.ScanNamed(map)`: monsters and health of any loaded map, the current set untouched (MAP08 read 104,
 >   104 really there; MAP27 read 174, 175 there). `pk3/RSQ_Miniboss.pk3` is not rebuilt yet.
+> - **Newest, 17:50: the three proofs passed on the rig** (title map with the series, the marine baked to MD3 with the
+>   Silvergun, the disc's text): `design/arcade_systems/PROOFS_2026-12-21.md`. The title is now a real `TITLEMAP` with the
+>   real marine (`c_doom_marine`), not picture frames; the backdrop comes from Glow In The Dark and Environment.
+>   The order of work: route stage 1 to the headset, the wording list, the letters, the title, then the rest.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
