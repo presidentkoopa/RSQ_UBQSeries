@@ -1,0 +1,14 @@
+gameinfo { AddEventHandlers = "ICR_Handler" }
+map RSQJ00 "The Fork" { cluster = 0 nointermission noclustertext }
+map RSQJ01 "The Fork" { cluster = 1 nointermission noclustertext }
+map RSQJ02 "The Fork" { cluster = 2 nointermission noclustertext }
+map RSQJ03 "The Fork" { cluster = 3 nointermission noclustertext }
+map RSQJ04 "The Fork" { cluster = 4 nointermission noclustertext }
+map RSQJ05 "The Fork" { cluster = 5 nointermission noclustertext }
+map RSQJ06 "The Fork" { cluster = 6 nointermission noclustertext }
+map RSQJ07 "The Fork" { cluster = 7 nointermission noclustertext }
+map RSQJ08 "The Fork" { cluster = 8 nointermission noclustertext }
+map RSQJ09 "The Fork" { cluster = 9 nointermission noclustertext }
+map RSQJ10 "The Fork" { cluster = 10 nointermission noclustertext }
+map RSQJ11 "The Fork" { cluster = 11 nointermission noclustertext }
+map RSQJ12 "The Fork" { cluster = 12 nointermission noclustertext }

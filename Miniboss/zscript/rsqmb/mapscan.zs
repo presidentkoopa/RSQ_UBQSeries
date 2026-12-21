@@ -220,6 +220,17 @@ class RSQMB_MapScan : Service
 		return count, health;
 	}
 
+	// ---- ANY MAP BY NAME (RSQ Arcade Systems' route, 2026-12-21): its monsters and their health on the skill being
+	// played, (-1, 0) when the map cannot be read. The current set (nm, mon, hp, the scale) is left as it is: only the
+	// type healths are read first, and those depend on the load order alone, never on the map.
+	clearscope int, double ScanNamed(String m)
+	{
+		ReadSet();
+		int c; double h;
+		[c, h] = ScanMap(m.MakeUpper(), SkillBit());
+		return c, h;
+	}
+
 	// ---- the set the current map belongs to (once a set and skill)
 	clearscope void Ensure()
 	{

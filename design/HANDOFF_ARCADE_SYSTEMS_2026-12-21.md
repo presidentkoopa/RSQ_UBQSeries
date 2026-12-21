@@ -1,0 +1,287 @@
+# Handoff: INSERT COIN (the arcade layer of Doom Arcade VR)
+
+> **Update, 2026-12-21 16:00 (owner's answers, newest).**
+> - **The name "INSERT COIN" is rejected** (owner: "garbage ai slop"). The mod is **RSQ Arcade Systems**, its own pk3,
+>   `RSQ_ArcadeSystems.pk3`. Where this file says INSERT COIN as a project name, read RSQ Arcade Systems. Player-facing
+>   names (the route, the menu rows) are his to pick.
+> - **One room for every exit: yes.**
+> - **Between route maps: the full loadout carries, pistol start is a switch.**
+> - Work is on the branch `arcade-systems`, committed and pushed.
+> - The kit is in `design/arcade_systems/` (probe, map_data, song_reader, art_scripts). The renders, the PDFs and the
+>   Treasure disc reference are not in the repo.
+> - Stage 0 done on the rig (Freedoom 0.13.0): the five-map route probe passes again, and the scanner has
+>   `RSQMB_MapScan.ScanNamed(map)`: monsters and health of any loaded map, the current set untouched (MAP08 read 104,
+>   104 really there; MAP27 read 174, 175 there). `pk3/RSQ_Miniboss.pk3` is not rebuilt yet.
+> - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
+>   yet confirmed by him for this lane.
+
+
+Written 2026-12-21, 10:40, at the end of a design session with the owner that ran from 08:00. **Section 0 was added at 13:50 the same day and is the newest.** For the next lane, or for
+the same one after a long chat has been shortened. **Design is agreed in outline. Nothing is built in the game.** The
+repo was read, never changed. The owner's words: "i think we're at a point to consider beginning the work", and "needs a
+ton of refinement still".
+
+Read in this order: this file, `INSERT_COIN_the_short_one.pdf` (8 picture pages), then the pictures in `RENDERS`. The
+big report is background, and where it disagrees with this file, this file is newer.
+
+---
+
+## 0. Added 13:50: the Radiant Silvergun session
+
+He supplied his own Radiant Silvergun disc (Japan, Saturn). His words are the brief:
+
+- "the presentation has to be damn near 1:1 otherwise the reference goes unnoticed because we didn't follow through"
+- "those are some sexy fuckin fonts" (the thin machine letters)
+- "there's a lot of life to RS's numbers and digits and letters n shit, lets keep that in mind"
+- "we can consider freezing the gameworld for the duration of the message, or slowing it as much as we can"
+- "we want the treasure boot up screen and the main menu for us", with Doomguy, stylized, holding BD22's Silvergun, glowing
+- "no dog stuff"
+- The mock-ups: "needs some work but it's cool for now to use as a mock up"
+
+### The Boss warning (render 50)
+
+What the disc's own files show, and what ours copies in structure only:
+
+| Beat | The original's pieces | Ours |
+|---|---|---|
+| 1 | Static with a bright center | Same idea, redrawn |
+| 2 | A wall built from the word WARNING, over and over | Same idea, bent round the player |
+| 3 | WARNING in thin, wide letters, each lit in turn, with a solid block cursor | Our own letters |
+| 4 | A targeting dial made of arcs, thin lines, rows of dashes | Our own dial |
+| 5 | A line that says something has come, the Boss's name, "Be attitude for gains", tips 1, 2 and 3 | Our own words except that one famous line and "No refuge" |
+
+**Not confirmed:** nobody here has watched the original run. The order comes from the text and pictures on the disc and
+from descriptions on the web. The timing is a guess. Watch a video of it before building.
+
+The tips: line 1 is true about the fight, line 2 is about you, line 3 is odd and sometimes secretly real.
+
+### Freezing the world
+
+Already done in the series, so it is safe to plan on: `Level.setFrozen(true)` in Glow In The Dark's live menu
+(`GlowInTheDark/zscript/rsqgd/handler.zs`, SetPreview) and in the Distance Grab ring (`hold.zs`). Event handlers keep
+running, so the message can animate. Suggested: freeze at the static, thaw into the slow motion a Boss landing already has.
+Remember the old frozen state and put it back, as SetPreview does. In netplay it would stop everyone: decide later.
+Suggested length: full version the first time a Boss is met, about 3 seconds after that. He has not answered that yet.
+
+### Letters and numbers are alive (a rule for every arcade screen)
+
+- Text types itself in with a solid block cursor, and each letter lands bright, then settles.
+- Numbers race, then lock one digit at a time from the left.
+- The chosen menu line slides out and carries the cursor.
+- Every few seconds a light runs through the title.
+- Nothing blinks. This keeps Glow In The Dark's "nothing flashes" rule.
+
+`art_scripts/thin.py` holds the whole thin alphabet as strokes, so it can be drawn at any size. Suggested use: the
+Machine's voice. The chunky color letters stay for the Host. **He has not decided that split.**
+
+### Boot screen and main menu (renders 52, 53, 54)
+
+- Boot, in the spirit of Treasure's: calm white screen, one small flat two-color mark, a name under it. **Our mark is a coin
+  rolling half way into a plate.** The name "UBQ SERIES" is a placeholder.
+- Main menu, laid out like the Silvergun title: painted sky on one half, pure black on the other, a red figure on the
+  black, thin white letters and one white line across both.
+- The hero is an original stand-in. **The plan, in his words (13:43): "note for later, pose our RS Avatar in REMA engine
+  and render to this".** So: load `RS_VR_Avatar` in REMA, pose it with the Silvergun, light it from the gun and from the
+  sky behind, and render it with a clear background. Match the stand-in's framing so it drops in: about 460 x 600 of an
+  800 x 600 screen, arm level, gun crossing from the sky into the black. A short loop (breathing, coat, gun glow) is better
+  than a still. Render it to picture frames, so QuestZDoom can show it without REMA. Later, not now.
+- The gun is a stand-in too. **Needed from him: the BD22 pack, for the Silvergun's model** (`BrutalRevolver`). The repo has
+  only the hands posed for it.
+- Menu rows shown: Insert Coin, Play Straight, Memory Card, Radio, Records, Operator.
+- Title and menus are one flat screen in VR (section 3, trap 7), so this is drawn for a flat screen first.
+
+### What else is on the disc
+
+Reference only, in `RENDERS\_reference_only_not_for_release`: a numbered reel of 92 sounds and a sheet of the arcade
+version's painted story stills. They belong to Treasure. **Nothing from the disc goes into a release.** Music: 17 disc
+tracks. Three cutscenes.
+
+He also put a song in `RENDERS` named as our staff roll music (Shining Force II, Wandering Warriors). Fine at home. A
+release needs its own.
+
+---
+
+## 1. The idea in three sentences
+
+The game is an arcade cabinet, and somebody is running the show. The map scanner reads whatever maps the player loaded
+and builds the cabinet out of them: the boot check, the route, the posters, the cards, the scores. **The route is
+opt-in. Playing a mapset straight through stays exactly as it is today.**
+
+## 2. What the owner has decided (2026-12-21)
+
+| Decided | His words, or the short of it |
+|---|---|
+| The look | "The Quiz Show font is iconic. Looks great in color against a black background." Our own 8x8 letters in that style |
+| Menus | Build our own |
+| Route | "brilliant". It needs a better name, and he will pick it. **Opt-in**: "many players just want to play a mapset straight through" |
+| Routes across several packs | "the idea that we can build routes through multiple map packs is wild" |
+| Credits, continue countdown | Yes, "if we nail the art style" |
+| Operator menu | Yes, but "zdoom has a SHITLOAD of options so we need to be careful" |
+| Memory card | Yes, floating in the world |
+| Seeded routes | Yes now, "gives REMA something to base on". Full payoff needs netplay |
+| Secret exits open hidden lanes | Yes, inside the route only |
+| ROM check, cartridge reader, zone types, stage cards, glowing course map, attract mode, card binder | Yes to all. The course map "sounds fuckin wild" |
+| Radio | SynthDoom, Yamaha Overdrive, Soundscapes of Cosmic Horror, and the WAD's own music |
+| Score table, full staff roll | Yes. Everyone and every game properly credited |
+| Text punctuation | One standard, always followed |
+
+**Still open. Ask him, one at a time:**
+
+1. **Where does it live?** The series rule is no new mods without his yes. RSQ Controls already ships its own map
+   (`Controls/maps/RSQCLASS.wad`) and its own menu classes. Suggested: its own pk3, so a player can leave it out.
+2. The route's name.
+3. Who is the Host? (a voice, a monster with a microphone, or someone you meet at the end)
+4. Do credits count in a straight mapset, or is that free play?
+5. One room for every exit: suggested to him twice, and drawn. He has not said yes in so many words.
+6. Warning walls, two kinds of text, and the four extras: moving light, morning to night, moving machinery, rank fire.
+
+## 3. Proven today in the real engine
+
+All of this ran on QuestZDoom 17.3 (the repo's own rig build, `tools/rig/bin`), headless, with Freedoom 0.13.0 as the
+IWAD. **Nothing has been in a headset.** The test mods are in the kit, `probe/`.
+
+| Test | Result |
+|---|---|
+| Write `Level.NextMap` and `Level.NextSecretMap` in `WorldLoaded` | Exit_Normal, Exit_Secret, `ExitLevel`, `SecretExitLevel`, the map's own exit line, and a killed BossBrain **all went to our map** |
+| `Teleport_NewMap` (special 74) | Ignores it and goes where the map says, as expected |
+| Five Freedoom maps from five story chapters, our room between each | Works. Ammo carries over |
+| Compendium: MM103, ICA05, HTP04, SCY08, MM230 | Works. Five different megawads in one run |
+| Compendium + Valiant + Unfamiliar loaded together: MM103, MAP12, E2M3, SCY08, MAP20 | Works |
+| Compendium + Valiant + six series mods (Glow In The Dark, SlowMo, Score, Miniboss, Visual Rewards, Monsters) | Works, three stops |
+| A 3,600-letter `nosave string` cvar, set, game closed, game opened | Still there. In play a 4,007-letter one was stored and read back |
+
+### Traps found. Do not rediscover these
+
+1. **Doom's story text stops a route.** When the chapter (cluster) changes, the engine shows a text screen and waits for
+   a key. `CHANGELEVEL_NOINTERMISSION` does not stop it. What worked: several copies of the room, one per cluster
+   number, each with `nointermission noclustertext`. On leaving a map, pick the copy whose cluster equals
+   `level.cluster`, and fall back to copy 0. The probe ships 13. Do not put `noclustertext` in `gamedefaults`: that
+   would also remove the story text from players who play straight through.
+2. **Same map name, last file wins.** The five packs hold 1,273 maps and 1,204 different names. RAMP, Valiant and EDAY
+   all have a MAP01. The Compendium's names are its own, so it never clashes with them. Loading all of everything needs a
+   PC tool that renames maps and packs them together.
+3. **A pack's rules leak into the whole run.** With Unfamiliar loaded, a gift of 5 bullets became 2, on every map.
+   Packs with their own player class or DECORATE change the game for the full route.
+4. **RSQ Controls asks a question on first launch.** With it loaded, the test run stopped on the second map. Left out,
+   the same run finished. Not looked into further: check that the arcade start and that question do not collide.
+5. **The scanner counts our room as a map** and gives it a miniboss. `mapscan.zs` and `bossfight.zs` already skip
+   `RSQCLASS` by name. The room needs the same.
+6. **Menus in VR have no pointer.** They are driven by key events, and tracked hands are off while one is up
+   (`rsq_enginesurvey`, surveys 19 and 30). Anything the player should touch has to be in a real map.
+7. **Title, menus and tally screens are one flat screen in VR**, about 4 m wide. Script canvases draw black. No wipes.
+
+### Exits, measured on the five packs (1,273 maps)
+
+- 1,139 have an ordinary exit line: about 580 by walking, 510 by switch, 45 with both.
+- 635 of 1,140 measured exits sit in a sector smaller than 128 units square. **Three billboards do not fit in an exit
+  room.** That is the reason for one room of our own.
+- About 8 real maps jump straight to a named map: COD02, COD05, DAE18, DAE19, HFA01 to HFA04. No exit could be read on
+  about 15 more with monsters in them, most of them Daedalus (DAE). Leave these out of routes.
+- 70 maps have a secret exit.
+- EDAY is one continuous story and its scripts jump between map parts. Treat it as a set, not as a source of single maps.
+
+## 4. The suggested shape: one room does the work of six menus
+
+Because hands only work in a real map, build **one small map** and let it grow. It starts as the fork. Later the same
+room holds the radio, the memory card slot, the score table, the binder and the Host. INSERT COIN on the flat menu
+starts the game there. Compendium and RAMP both already work this way: a lobby map you come back to.
+
+## 5. Plan of attack
+
+Each stage ends with a pk3 in `C:\Users\Command\Desktop\TEST` and a headset report. **Do not start the next stage on a
+guess about the last one.**
+
+| Stage | Build | He should feel | Done when |
+|---|---|---|---|
+| **1. Walk a route** | One bare room with two doors. The scanner picks five maps from everything loaded, easier left, harder right. A menu row starts it. Plain text on the doors: name, monsters, health | Is choosing the next map fun at all? | He finishes a five-map route in the headset, and a straight mapset still plays exactly as before |
+| **2. The room** | Its real look: the doors, stage cards on them, our letters, Glow In The Dark palettes, zone types | It looks like the pictures | He would show it to someone |
+| **3. The cabinet** | INSERT COIN menu, ROM check, credits and the continue countdown, operator switches (about eight, everything else behind one door) | It feels like a machine, not a mod | Works with Score's lives and SlowMo's DOWN without fighting them |
+| **4. Come back tomorrow** | Memory card, score table with initials, route codes, card binder | A reason to return | A run saved, game closed, run resumed |
+| **5. The show** | The Host, the radio, rooms that follow the music, warning walls | Somebody is running this | He picked the Host and the words |
+| **6. The rest** | Hidden lanes, course map, attract mode, staff roll, and the extras he picks | | Ready for 3.0 |
+
+Side jobs that can happen at any time, on the PC and not in the game: the pack merger (trap 2), and running the song
+reader over SynthDoom.
+
+**Smallest first step:** stage 1 with the Compendium only. No name clashes, 1,047 maps, one file.
+
+### Stage 1 in detail
+
+- `WorldLoaded`, only when a route is running: point both exits at the room copy for this cluster.
+- The route: 5 columns, 15 maps, drawn from a seed. Ask `RSQMB_MapScan` for counts instead of reading maps again. It
+  reads one set at a time today (`Ensure`), so it needs a way to scan a named map without changing the current set.
+- Leave out: lobby maps, maps with no monsters, the maps listed in section 3, and any map already played this run.
+- Keep the run in one `nosave string` cvar: seed, step, path. That is also the memory card later.
+- In the room, each door calls `Level.ChangeLevel(map, 0, CHANGELEVEL_NOINTERMISSION)`.
+- Decide what carries between maps. Today everything does. Ask him: full loadout, or pistol start as a switch?
+- Test: the probe route again with the real mod, then one map of each exit kind, then a straight mapset from MAP01 to
+  MAP03 with the arcade mod loaded, to prove nothing changed.
+
+## 6. Things that already exist. Use them, do not rebuild them
+
+- **The scanner:** `Miniboss/zscript/rsqmb/mapscan.zs` and `mapchain.zs`.
+- **One banner service:** `RSQVR_Service "banner"` in RSQ VisualRewards. No mod draws its own announcement.
+  `design/PRESENTATION_GUIDE.md` rules on fonts and colors, and the new letters need a line there, with his yes.
+- **VisualRewards is the arcade brain** (`design/ARCADE_BRAIN.md`): it owns scenes and music. The Host's moments and the
+  radio belong behind it, or at least must ask it.
+- **Glow In The Dark:** 34 palettes in `profiles.zs`, and `event.tint`, `event.wave`, `event.reroll` by name. Its rule:
+  **nothing flashes.** Music-driven light breathes once a bar. It does not blink on the beat.
+- **`design/MENU_STANDARD.md`** for every settings row. The series already has roughly 1,600 menu lines.
+- **`design/ARCADE_LOOP.md`, `ARCADE_MECHANICS_DECK.md`, `HANDOFF_ARCADE_2026-11-09.md`** for the older arcade thinking.
+  That handoff's warning still holds: bring him one real thing at a time, in plain words.
+
+## 7. Music
+
+- **SynthDoom:** 350 songs, lumps Song001 to Song350, titles in `LANGUAGE`. Off switch: `nomusic`.
+- **Yamaha Overdrive v1.0:** 3,245 tracks, nearly all Genesis chip files, titles and composers in `LANGUAGE`. Off
+  switch: `mus_norandommusic`.
+- **Soundscapes of Cosmic Horror 1.7:** 20 tracks, SOCH_1 to SOCH_20. Off switch: `SOCH_enabled`.
+- Each one starts its own music on every map, so the radio has to be the only DJ. Turn the others off, then
+  `S_ChangeMusic` by name.
+- A script can read which song is playing (`musplaying.name`) but **not** how far in it is. So the song reader writes a
+  table (tempo, first beat, loudness per bar) and the game counts from the moment the song starts, by the clock.
+- The reader was tested on made-up songs from 84 to 172 bpm (one was read at double speed, which still lines up), on
+  Song 100 (120.0 bpm, steady for four minutes), and on both packs. All 24 horror tracks came back as "no clear beat",
+  which is right: let the room drift there. It reads ogg, mp3 and flac, **not** the Genesis files.
+- `ARCADE_DYNAMIC_MUSIC.md` says to ship no copyrighted soundtracks. His Smash TV voices and Sonic 2 credits idea are
+  fine at home. A release needs its own.
+
+## 8. Both monster sets at once (he asked)
+
+Not today. `MonsterRecolour/babel/README.md`: "load one set of tier packs or the other, never both". Measured: Babel's
+Red pack has 1,311 picture names and 848 are also in the Brutal and XMVE Red pack. Both also replace the same Doom
+monsters, so the last one loaded wins. A fix would rename Babel's pictures when its packs are built, and choose the set
+at each spawn in `RS_Roster.zs`, where Vanilla, BD22 and ColorfulHell are already chosen. Check the engine's limit of
+65,535 sprite frames first: 55,746 were in use on 2026-11-16.
+
+## 9. The art
+
+- `RENDERS` 01 to 32 are the first concept pictures. **33 to 47 are looping animations sized for a README** (800x600,
+  under 8 MB each). 48 is the trailer: a small one for Discord and an HQ one. 49 is the first
+  try at the Boss tips, replaced by 50. 51 is the thin alphabet. 52 to 54 are the boot screen and main menu.
+- They are **concept art, not gameplay.** Say so wherever they are used until the real thing exists. Scores, prices and
+  weapon bars are made up. Map shapes, names, monster counts and health are real, read from the packs.
+- The trailer's music was written for it and can be released. **31 (lights follow the song) uses a SynthDoom song:** ask
+  before putting it in public.
+- The score table and staff roll show real modders' names. Ask them before release.
+- The scripts that draw everything are in the kit, `art_scripts/`. They expect the paths of the session they were made in.
+
+## 10. How he works
+
+- He directs and Claude writes all the code. Plain words, short answers, pictures over paragraphs.
+- **No subagents or background workers without a clear yes first.** Say how many and what they cost.
+- Never write to `__CurrentRotationDONOTDELETE`. Deliver pk3s to `Desktop\TEST`, pictures to `Desktop\RENDERS`.
+- Do not push without him. American spelling in anything a player reads. "Miniboss" and "Big Boss".
+- Two motion controllers, every feature. No camera shake, no forced camera moves.
+- The December 19 economy work has had no headset report yet. Do not change gold, XP or Rank until he gives one.
+- He does not want monster behavior changed.
+
+## 11. Running the tests again
+
+1. Freedoom 0.13.0 from GitHub gives `freedoom2.wad`. Copy `tools/rig/bin` to a scratch folder, with `tools/rig/PINS`
+   beside `qz`.
+2. `probe/exits` proves where exits go: `-warp 2 +icp_way N`, N from 1 to 7.
+3. `probe/route` walks a route: `+icr_route MM103,ICA05,HTP04 "+icr_card run|0" +map RSQJ00`. Look for lines that start
+   with `ICR`.
+4. `probe/go.sh` wraps it. Settings used: `EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 QZ_RES=200`.
+5. A run that ends with rc 124 is only the timeout. The log says whether the route finished.
