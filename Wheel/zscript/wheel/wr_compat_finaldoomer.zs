@@ -189,7 +189,7 @@ class wr_CompatFinalDoomer
 		if (!active(w) || !w.Owner) return false, "";
 		if (("" .. w.GetClassName()) != "FDTNTChainsaw") return false, "";
 		int t = amountOf(w.Owner, "FDTNTHaldermanType");
-		return true, (t == 2) ? "VISION" : (t == 1) ? "HAZARD" : "DEFENCE";
+		return true, (t == 2) ? "VISION" : (t == 1) ? "HAZARD" : "DEFENSE";
 	}
 
 	//==========================================================================

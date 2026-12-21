@@ -80,8 +80,9 @@ class RSQFF_Torch : Weapon
 		let gl = player.FindPSprite(GLOW);
 		if (on && !gl) A_Overlay(GLOW, "Glow");
 		else if (!on && gl) player.SetPSprite(GLOW, null);
-		// THE BATTERY METER on the flashlight's body (battery.zs), while the battery is in use: its frame is the steps lit
-		int step = RSQFF_Battery.Shown(n);
+		// THE BATTERY METER on the flashlight's body (battery.zs), while the battery is in use AND the light is on (owner
+		// 2026-12-19: "only needs to be shown when the light is activated, not all the time"): its frame is the steps lit
+		int step = on ? RSQFF_Battery.Shown(n) : -1;
 		let mt = player.FindPSprite(METER);
 		if (step < 0) { if (mt) player.SetPSprite(METER, null); }
 		else
@@ -480,7 +481,7 @@ class RSQFF_Torches : EventHandler
 		if (Debug(pmo.player))
 		{
 			double i, o; SizeAngles(i, o);
-			Console.Printf("RSQFF torch t%d: %s (size %d: %.0f/%.0f deg, quality %d: range %d, colour %d)", level.maptime, on ? "on" : "off",
+			Console.Printf("RSQFF torch t%d: %s (size %d: %.0f/%.0f deg, quality %d: range %d, color %d)", level.maptime, on ? "on" : "off",
 				SInt("rsqff_fl_size", 1), i, o, Quality(), Range(), SInt("rsqff_fl_color", 20) == RANDOM_COL ? pick[n] : SInt("rsqff_fl_color", 20));
 		}
 	}

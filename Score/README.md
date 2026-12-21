@@ -28,15 +28,17 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill in a way a row below names | That row's bonus is added: a share of the base. All the bonuses of one kill together add at most 3 x base. Each shows on its own row under the bar for 35 tics, growing while it is still shown | Kill Bonus Cap (default 300); Bonus Time (default 35) |
 | Kill a monster that was not on the map by its first tic (raised, or spawned later) | Raised Monster Pay percent of its base: 100 by default, so the same as any kill | Raised Monster Pay (default 100) |
 | Let the level kill a monster with no blow of yours (a crusher, a floor) | Nothing |  |
-| Fill the reward bar | A Score life. The reward sound plays and the bar lights; 24 tics later the life sound plays and the faces pop. The bar's length is the map's average monster health x half its monster count (counted as 140 to 800), rounded to 10000 and never under it: on most maps a Score life every 10000 points | Reward: Life Only (default); Reward Bar: On (default) |
+| Fill the reward bar | A Score life. The reward sound plays and the bar lights; 24 tics later the life sound plays and the faces pop. The bar's length is the map's average monster health x half its monster count (counted as at most 800; the map is counted at its start and again one second in, when Brutal Doom's and XMVE's monsters are all on it), rounded to 10000 and never under it: on most maps a Score life every 10000 points | Reward: Life Only (default); Reward Bar: On (default) |
 | Start a new game | You hold 1 Score life | Starting Lives (default 1) |
 | Take a hit that would have killed you while you hold a Score life | You are held at 1 health, then set to full health, and one life is spent: the revive sound, a blast round you (384 damage over 256 units, not to you), Dakka's revival fire: a cylinder of fire 2 m round you, spinning and rising for about 2 s, then lifting off (blue soul fire when it spends your last life); monsters standing in it burn, no damage at all for 95 tics, invulnerable for 5 s, and both held guns' magazines filled | Revival Fire: On (default) for the fire |
 | Die anyway while holding lives (a telefrag, forced damage) | One life is lost; the others are kept |  |
-| Finish a map and start the next | The total and your Score lives are kept, the starting life of a new game included if you have not spent it. The reward bar starts empty | New Map Keeps: Plus Rewards (default) |
+| Finish a map and start the next | The total and your Score lives are kept, the starting life of a new game included if you have not spent it. The reward bar keeps its fill, as a share of the new map's bar | New Map Keeps: Everything (default) |
 | Walk over the gold life crate | 1 Score life, with the life sound and the faces' pop | Another mod must spawn it by name (RSQ Miniboss, when its Boss is beaten) |
 | Shoot a monster in the head: the bullet's puff or the missile lands at or above its kind's head height (a kind with no numbers: the top fifth) | More damage on that blow, from you: 30 more on zombie, sergeant, chaingunner, imp and SS kinds; the blow's damage again on baron, knight, arch-vile, revenant, mancubus and cyberdemon kinds; the larger of the two on any other | Head Shots: On (default); Heads on Demons: On (default); Unknown Head (default 80) |
 | Fire a gun | Each shot has your crit chance to be a critical shot: 15 in 100 to start, raised by Crit Boost (the rows below). A critical projectile flies in Cyan. Where it lands: damage x2, the monster is held stunned for 50 tics and takes x2 from every other blow meanwhile, with the ZX Clash sound and a Blue Flash | Critical Hits: On (default); Crit Chance (default 0.15); Crit Colour (default Cyan); not while mk-crits or RandomCrits is loaded |
 | Punch, saw or kick (a melee hitscan) | No critical roll |  |
+| Play a map | **The reward bar** is sized so a full map pays Lives per Map (1): the map's points x (1.4 + the World Tier's row) x Rank's multiplier, rounded to 5000 | Lives per Map: 1 (default) |
+| Take RSQ Gun Bonsai VR's Steady Eye card | +4 in 100 crit chance a level and +4 to Crit Boost's cap a level | RSQ Gun Bonsai VR; Expanded Gun Bonsai |
 | Kill again while your kill chain (Spree, below) is still running | **Crit Boost**: your crit chance rises by 1 in 100 for that kill, up to 40 in 100. The kill that starts a chain adds nothing | Crit Boost: On (default); Chain Kill Boost (default 0.01); Boost Cap (default 0.4) |
 | Shoot a monster in the head, and again with no body or leg hit between (the pellets of one blast count as one shot, a head if any of them was) | **Crit Boost**: your crit chance rises by 2 in 100 for every head shot of the row, the first included, up to 40 in 100 (four in a row from 15 in 100: 23 in 100). A body or leg hit ends the row; a shot that hits nothing does not. Explosions and melee blows are not counted | Crit Boost: On (default); Head Shot Boost (default 0.02); Boost Cap (default 0.4) |
 | Take half your maximum health in damage within 3 s (one hit or several), go DOWN (RSQ SlowMo), lose a Score life, or die | Your crit chance goes back to Crit Chance (default 0.15) and the head-shot row ends. Spending a life on LUCKY at the kiosk does not | Heavy Hit (default 50; 0 turns it off); Heavy Hit Window (default 3) |
@@ -45,7 +47,7 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Make a kill that its row calls a big moment | Score asks RSQ SlowMo for a short slow motion: 600 ms at 35 in 100 of full speed, no sooner than 6 s after the last one | Slow Motion: On (default); Cooldown (default 6); RSQ SlowMo |
 | Look up at the top middle of your view | Score: and the total (Across 50, Down 13), the reward bar under it, one Doomguy face for each Score life (10 at most are drawn), and under the bar the bonus rows in three columns: Efficiency on the left, Style and Melee in the middle, Daring and Counterplay on the right | Show Score: On (default); Size (default 150) |
 | Open any menu, or the automap | The score line is not drawn while it is open |  |
-| Look just above the face at the bottom of your view | **The DMG readout**: DMG: and, in gold, the total damage multiplier of the gun in your hand: RSQ Miniboss's power (+10% a World Tier colour above the first, x1.5 more for the 10 s of a comeback after a REVENGE or a REVIVE) times that gun's own legendary colour bonus from BD22 VR Reloaded (none for a gun with no legendary). During a comeback the number pops and turns bright gold. Under it, CRIT: and your crit chance in percent, in cyan: bright at the Boost Cap, a red flash when the chance is put back. Numbers only, no bars. With another status bar it sits at the bottom middle. It hides with the score line | Damage Readout: On (default); Crit Readout: On (default); a mod that is not loaded adds nothing (x1.00) |
+| Look just above the face at the bottom of your view | **The DMG readout**: DMG: and, in gold, the total damage multiplier of the gun in your hand: RSQ Miniboss's power (+10% a World Tier colour above the first, x1.5 more for the 10 s of a comeback after a REVENGE or a REVIVE) times that gun's own legendary colour bonus from BD22 VR Reloaded (none for a gun with no legendary). When your off hand holds a gun whose number differs, it follows after a slash (X2.41 / X1.90: main hand, then off hand). During a comeback the number pops and turns bright gold. Under it, CRIT: and your crit chance in percent, in cyan: bright at the Boost Cap, a red flash when the chance is put back. Numbers only, no bars. With another status bar it sits at the bottom middle. It hides with the score line | Damage Readout: On (default); Crit Readout: On (default); a mod that is not loaded adds nothing (x1.00) |
 | Kill again before the last kill's time runs out (2 to 10 s, by that monster's health: 24 tics per 100) | **Spree** (Efficiency): +0.025 x base for each kill in the run so far, at most +0.25 |  |
 | Kill without taking damage, once a tenth of the map's monsters (20 to 100 kills) or of their health (2000 to 10000) is down unhurt | **Untouchable** (Efficiency): Each kill adds a stack (one more per 400 health killed): +0.025 x base a stack, at most +0.5 at 20. Any damage you take ends it |  |
 | Let one monster kill another | **Infighter** (Efficiency): Every player gets the base and +0.2 x base |  |
@@ -234,14 +236,14 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill two legendaries within 10 s | **Legend Slayer** (Daring): +0.5 x base on the second | LegenDoom |
 | Kill a Green tier monster | **Green Tier** (Daring): +0.1 x base | RSQ Monsters; Green Tier: On (default) |
 | Kill a Blue tier monster | **Blue Tier** (Daring): +0.15 x base | RSQ Monsters; Blue Tier: On (default) |
-| Kill a Cyan tier monster | **Cyan Tier** (Daring): +0.2 x base | RSQ Monsters; Cyan Tier: On (default) |
-| Kill a Purple tier monster | **Purple Tier** (Daring): +0.25 x base | RSQ Monsters; Purple Tier: On (default) |
-| Kill a Yellow tier monster | **Yellow Tier** (Daring): +0.25 x base | RSQ Monsters; Yellow Tier: On (default) |
-| Kill a FireBlu tier monster | **FireBlu Tier** (Daring): +0.3 x base | RSQ Monsters; FireBlu Tier: On (default) |
-| Kill an Abyss tier monster | **Abyss Tier** (Daring): +0.3 x base | RSQ Monsters; Abyss Tier: On (default) |
-| Kill a Brown tier monster | **Brown Tier** (Daring): +0.35 x base | RSQ Monsters; Brown Tier: On (default) |
-| Kill a Gray tier monster | **Gray Tier** (Daring): +0.35 x base | RSQ Monsters; Gray Tier: On (default) |
-| Kill a Red tier monster | **Red Tier** (Daring): +0.4 x base | RSQ Monsters; Red Tier: On (default) |
+| Kill a Cyan tier monster | **Cyan Tier** (Daring): +0.25 x base | RSQ Monsters; Cyan Tier: On (default) |
+| Kill a Purple tier monster | **Purple Tier** (Daring): +0.2 x base | RSQ Monsters; Purple Tier: On (default) |
+| Kill a Yellow tier monster | **Yellow Tier** (Daring): +0.35 x base | RSQ Monsters; Yellow Tier: On (default) |
+| Kill a FireBlu tier monster | **FireBlu Tier** (Daring): +0.4 x base | RSQ Monsters; FireBlu Tier: On (default) |
+| Kill an Abyss tier monster | **Abyss Tier** (Daring): +0.55 x base | RSQ Monsters; Abyss Tier: On (default) |
+| Kill a Brown tier monster | **Brown Tier** (Daring): +0.3 x base | RSQ Monsters; Brown Tier: On (default) |
+| Kill a Gray tier monster | **Gray Tier** (Daring): +0.45 x base | RSQ Monsters; Gray Tier: On (default) |
+| Kill a Red tier monster | **Red Tier** (Daring): +0.5 x base | RSQ Monsters; Red Tier: On (default) |
 | Kill a Black Boss | **Black Boss** (Daring): +0.75 x base. A big moment | RSQ Monsters; Black Boss: On (default) |
 | Kill a White Boss | **White Boss** (Daring): +1.0 x base. A big moment | RSQ Monsters; White Boss: On (default) |
 | Kill an EX boss | **EX Boss** (Daring): +0.5 x base on top of its tier's row. A big moment | RSQ Monsters; EX Boss: On (default) |
@@ -505,12 +507,14 @@ Options > Radiant Silvergun Options > RSQ Score
 | Counterplay Cap | 0 (0 to 300) | The Counterplay family's ceiling, in percent; 0 is no cap. |
 | **Reward Target** | | |
 | New Map Keeps | Everything | What a new map keeps of the score: nothing, the total, the total and rewards, or everything. |
+| Lives per Map | 1 (0 to 3) | The Score lives a full map's bar pays, not counting a Boss's life crate. The bar is sized from what the map's monsters, tier and your Rank will pay. 0: the old bar, sized by the four rows below. |
 | Target Size | 50 (10 to 200) | The reward target's size against the map's monsters, in percent. |
-| Fewest Monsters | 140 (0 to 500) | The target counts at least this many monsters. |
+| Fewest Monsters | 1 (0 to 500) | The target counts at least this many monsters. |
 | Most Monsters | 800 (100 to 2000) | The target counts at most this many monsters. |
 | Round To | 10000 (1000 to 20000) | The target is rounded to this many points. |
 | Ammo Refill | 40 (0 to 400) | The percent of each ammo's maximum an ammo reward hands back. |
 | Raised Monster Pay | 100 (0 to 100) | What a monster not on the map at its start (raised, spawned) pays, in percent. |
+| Risen Monster Pay | 25 (0 to 100) | What a monster you already killed pays when it is raised and killed again (an Arch-vile's raise, an Abyss monster's second life), in percent. |
 | Top Rank Multiplier | 2 (1 to 5) | The Rank multiplier at Rank 100 (1 is off). |
 | Starting Lives | 1 (0 to 9) | How many Score lives a new game starts with. |
 | **Slow Motion** | | |
@@ -595,12 +599,12 @@ Score links to no other mod. It finds each one by a service, class or setting na
 ## Limits
 
 - Score has no keys of its own: it ships no KEYCONF and reads no bind. The only buttons it looks at are each hand's fire and alt fire, to tell which hand shot.
-- The reward bar starts empty on every new map unless New Map Keeps is Everything. With New Map Keeps at Nothing or Total every new map starts with 0 Score lives, the starting life of a new game included; the default, Plus Rewards, keeps them.
+- The reward bar starts empty on every new map unless New Map Keeps is Everything. With New Map Keeps at Nothing or Total every new map starts with 0 Score lives, the starting life of a new game included; Plus Rewards and the default, Everything, keep them.
 - A New Map Keeps: Nothing saved before 2026-11-27 is moved to Plus Rewards once, the first time a map is drawn; chosen again after that, it stays.
 - A life is spent only by a hit that would have killed. A life is not spent while RSQ SlowMo's DOWN holds you.
 - At most 10 life faces are drawn; lives past 10 are held but not shown.
 - A monster that does not count for the level's kills and replaces no counted monster is no kill (Lost Souls are). A Lost Soul killed in the tic it was born gives nothing. A morphed monster counts once.
-- A body counts in full once. Raised again it gives Raised Monster Pay percent of its base, which is 100 until you lower it.
+- A body counts in full once. Raised and killed again it gives Risen Monster Pay percent of its base: 25. A monster that only arrived late (spawned by a script, thrown by a Pain Elemental) gives Raised Monster Pay percent the first time: 100 until you lower it.
 - Of two rows that mean the same thing only one is given: the row that says Replaces wins.
 - A combo's moves must come no more than 3 s apart and the last one must be the killing blow. Moves older than 10 s are forgotten.
 - Only one named combo is given on a kill: the one worth most.

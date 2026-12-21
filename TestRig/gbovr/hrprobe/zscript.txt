@@ -1,0 +1,120 @@
+version "4.14"
+// TEST ONLY: GBOVR fixes under BD22 (2026-12-19).
+//  hr_reg   : prints whether Bandoliers is registered (it must not be when BD22 is loaded).
+//  hr_homing: a Baron (its head hitbox) 320 ahead and a dying-body Imp 200 ahead to the right; a homing rocket at
+//             level 5 is fired between them. Prints what the rocket locks onto, each 4 tics, and what it hit.
+//  hr_reviv : an Imp 160 ahead is killed by the player with Revivification level 1 armed the way OnKill arms it;
+//             six seconds later prints whether a friendly minion stands (and what it is).
+class HRProbe : EventHandler
+{
+	int phase, at, mode; bool solo; Actor rocket, baron, imp; TFLV_Upgrade_Revivification rev; String seen;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name ~== "hr_reg")
+		{
+			let reg = TFLV_Upgrade_Registry.GetRegistry();
+			Console.Printf("HR: registry %s; Bandoliers %s; unregistered list has it: %d", reg ? "found" : "MISSING",
+				reg && reg.FindRegistration("TFLV_Upgrade_Bandoliers") >= 0 ? "REGISTERED" : "not registered",
+				reg ? reg.IsUnregistered("TFLV_Upgrade_Bandoliers") : -1);
+		}
+		if (e.Name ~== "hr_homing") { mode = 1; phase = 1; }
+		if (e.Name ~== "hr_reviv") { mode = 2; phase = 1; }
+		if (e.Name ~== "hr_solo") { mode = 1; phase = 1; solo = true; }
+	}
+	static Actor Nearest(Actor p, Name cls, double maxd)
+	{
+		class<Actor> c = cls; if (!c) return null;
+		let it = ThinkerIterator.Create(c); Actor a, best; double bd = maxd;
+		while (a = Actor(it.Next())) if (p.Distance2D(a) < bd) { bd = p.Distance2D(a); best = a; }
+		return best;
+	}
+	static int CountDying(Actor p)
+	{
+		int n; let it = ThinkerIterator.Create("Actor"); Actor a;
+		while (a = Actor(it.Next())) if (TFLV_Util.IsDyingBody(a) && p.Distance2D(a) < 300) n++;
+		return n;
+	}
+	override void WorldTick()
+	{
+		let p = players[consoleplayer].mo;
+		if (!p || !phase) return;
+		if (mode == 1)
+		{
+			if (phase == 1)
+			{
+				if (!solo) baron = Actor.Spawn('BaronOfHell', p.Vec3Angle(320, p.angle), ALLOW_REPLACE);
+				Name dn = "DyingImp"; class<Actor> dc = dn;
+				if (dc) { let d = Actor.Spawn(dc, p.Vec3Angle(200, p.angle - 30)); if (d) { d.angle = p.angle; Console.Printf("HR: DyingImp cantseek %d shootable %d", d.bCANTSEEK, d.bSHOOTABLE); } }
+				phase = 2; at = level.maptime;
+			}
+			else if (phase == 2 && level.maptime > at + 40)
+			{
+				baron = null; double bd = 500; let it = ThinkerIterator.Create("Actor"); Actor a;
+				while (a = Actor(it.Next())) if (a.bISMONSTER && a.bCOUNTKILL && a.health > 0 && p.Distance2D(a) > 250 && p.Distance2D(a) < bd) { bd = p.Distance2D(a); baron = a; }
+				let di = Nearest(p, "DyingImp", 400);
+				if (di) Console.Printf("HR: DyingImp 40 tics on: cantseek %d", di.bCANTSEEK);
+				if (solo) baron = null;
+				// aim 15 degrees right of the line to the Baron, so only homing can bring it in
+				rocket = p.SpawnMissileAngle('Rocket', solo ? p.angle - 22 : p.angle - 15, 0);
+				if (!rocket) { Console.Printf("HR: no rocket"); phase = 0; return; }
+				rocket.target = p;
+				rocket.bSEEKERMISSILE = true;
+				let aux = TFLV_Upgrade_HomingShots_Aux(rocket.GiveInventoryType("TFLV_Upgrade_HomingShots_Aux"));
+				aux.level = 5; aux.SetStateLabel("Homing");
+				Console.Printf("HR: rocket %s fired; nearby: Baron as %s", rocket.GetClassName(), baron ? ""..baron.GetClassName() : "none");
+				seen = ""; phase = 3; at = level.maptime;
+			}
+			else if (phase == 3)
+			{
+				if (!rocket || rocket.InStateSequence(rocket.CurState, rocket.ResolveState("Death")))
+				{
+					Console.Printf("HR: rocket gone after %d tics; locked on:%s", level.maptime - at, seen);
+					phase = 0; return;
+				}
+				if ((level.maptime - at) % 4 == 0)
+				{
+					String t = "none";
+					if (rocket.tracer)
+					{
+						String m = ""; if (rocket.tracer.master) m = " master " .. rocket.tracer.master.GetClassName();
+						t = String.Format("%s(hp %d%s)", rocket.tracer.GetClassName(), rocket.tracer.health, m);
+					}
+					if (seen.IndexOf(t) < 0) seen = seen .. " " .. t;
+				}
+				if (level.maptime > at + 140) { Console.Printf("HR: rocket still flying; locked on:%s", seen); phase = 0; }
+			}
+		}
+		else if (mode == 2)
+		{
+			if (phase == 1)
+			{
+				Actor.Spawn('DoomImp', p.Vec3Angle(160, p.angle), ALLOW_REPLACE);
+				phase = 2; at = level.maptime;
+			}
+			else if (phase == 2 && level.maptime > at + 35)
+			{
+				imp = null; double bd = 400; let it = ThinkerIterator.Create("Actor"); Actor a;
+				while (a = Actor(it.Next())) if (a.bISMONSTER && a.bCOUNTKILL && a.health > 0 && !a.bFRIENDLY && p.Distance2D(a) < bd) { bd = p.Distance2D(a); imp = a; }
+				if (!imp) { Console.Printf("HR: no imp"); phase = 0; return; }
+				Console.Printf("HR: imp is %s, has Raise state: %d", imp.GetClassName(), imp.ResolveState("Raise") != null);
+				rev = new("TFLV_Upgrade_Revivification"); rev.level = 1;
+				imp.DamageMobj(p, p, imp.health + 1, 'Bullet');
+				Console.Printf("HR: after the kill: %s hp %d ShouldRevive %d", imp ? ""..imp.GetClassName() : "gone", imp ? imp.health : 0, imp ? rev.ShouldRevive(imp) : -1);
+				if (imp) rev.OnKill(PlayerPawn(p), p, imp);
+				if (imp) Console.Printf("HR: corpse state %s, CanRaise %d", imp.CurState ? "set" : "none", imp.CanRaise());
+				phase = 3; at = level.maptime;
+			}
+			else if (phase == 3 && (level.maptime - at) % 35 == 0 && level.maptime <= at + 175)
+				Console.Printf("HR: t+%d imp %s hp %d raise-able %d dying-bodies near:%d", level.maptime - at, imp ? "here" : "gone", imp ? imp.health : 0, imp ? imp.CanRaise() : 0, CountDying(p));
+			else if (phase == 3 && level.maptime > at + 210)
+			{
+				Console.Printf("HR: minion %s; the imp actor %s (hp %d, friendly %d)", rev.minion ? ""..rev.minion.GetClassName() : "none",
+					imp ? "still here" : "gone", imp ? imp.health : 0, imp ? imp.bFRIENDLY : 0);
+				let it = ThinkerIterator.Create("Actor"); Actor a; String fr = "";
+				while (a = Actor(it.Next())) if (a.bISMONSTER && a.bFRIENDLY && a.health > 0) fr = fr .. " " .. a.GetClassName();
+				Console.Printf("HR: friendly monsters alive:%s", fr == "" ? " none" : fr);
+				phase = 0;
+			}
+		}
+	}
+}

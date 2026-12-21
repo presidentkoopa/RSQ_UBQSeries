@@ -285,6 +285,9 @@ class RSQ_KRHandler : EventHandler
 		let econ = RSQTHP_CvKeep.Find("rsq_ld_economy");
 		bool econOff = econ && !econ.GetBool();
 		if (econOff) { goldOK = false; gkind = 0; }
+		// EXPANDED GUN BONSAI: A BOSS'S GOLD IS ITS FOUNTAIN, SIZED BY THE WORLD TIER (RSQ_KRGoldBit.TierSized, below): none of
+		// its own bits turn to gold (they stay health, armor and ammo)
+		if ((gkind == 2 || gkind == 4) && RSQ_KRGoldBit.TierSized()) goldOK = false;
 		int mult = boss ? max(0, SVI("rsqgb_kr_boss", 3)) : 1;
 		int num = 0;
 		if (SVI("rsqgb_kr_mode", 0) == 1)
@@ -337,14 +340,14 @@ class RSQ_KRHandler : EventHandler
 		if (fwhy != "" && SVB("rsqgb_kr_debug", false))
 			Console.Printf("RSQ KR fight t%d: %s died %.0f units from player %d during a Boss fight: %s%s", level.maptime, cn,
 				killer ? a.Distance3D(killer) : -1.0, killer ? killer.PlayerNumber() : -1, fwhy,
-				fh + fa > 0 ? String.Format(" -> +%d health, +%d armour bits%s", fh, fa, fhOut > 0 ? String.Format(" (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off)", fhOut) : "")
-				: (fhOut > 0 ? String.Format(" -> nothing (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off; Extra Armour Bits 0)", fhOut) : ""));
+				fh + fa > 0 ? String.Format(" -> +%d health, +%d armor bits%s", fh, fa, fhOut > 0 ? String.Format(" (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off)", fhOut) : "")
+				: (fhOut > 0 ? String.Format(" -> nothing (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off; Extra Armor Bits 0)", fhOut) : ""));
 		if (bankFor && SVB("rsqgb_kr_debug", false)) Console.Printf("RSQ KR t%d: player %d is DOWN: these bits fly to his plate and bank", level.maptime, bankFor - 1);
 		bankFor = 0;
 		goldOK = true;
 		// Debug Log (rsqgb_kr_debug, noarchive): one line a kill, the proof a run can grep for
 		if (SVB("rsqgb_kr_debug", false))
-			Console.Printf("RSQ KR t%d: %s (%d hp%s) burst into %d bits of %d rolled: %d health, %d armour, %d ammo, %d gold%s; %d bit actors (cap %d, fountain %d of %d)", level.maptime, cn, a.SpawnHealth(),
+			Console.Printf("RSQ KR t%d: %s (%d hp%s) burst into %d bits of %d rolled: %d health, %d armor, %d ammo, %d gold%s; %d bit actors (cap %d, fountain %d of %d)", level.maptime, cn, a.SpawnHealth(),
 				a.bBoss ? ", boss" : (boss ? ", miniboss as boss" : (thrall ? ", miniboss thrall" : "")), nh + na + nm + shared + steelN, num, nh, na, nm, shared,
 				thrall ? String.Format(" (%d health bits left out: a thrall drops none)", lastNoHealth) : "", lastSpawned, burstCap, fountSlots, fountN);
 	}
@@ -561,7 +564,7 @@ class RSQ_KRHandler : EventHandler
 			}
 		}
 		if (SVB("rsqgb_kr_debug", false))
-			Console.Printf("RSQ KR t%d: %s: %d bits of value over the %d-bit cap -> %d bit actors (health %d/%d, armour %d/%d, ammo %d/%d, gold %d/%d, steel %d/%d, ammo for other guns %d/%d: actors/bits)",
+			Console.Printf("RSQ KR t%d: %s: %d bits of value over the %d-bit cap -> %d bit actors (health %d/%d, armor %d/%d, ammo %d/%d, gold %d/%d, steel %d/%d, ammo for other guns %d/%d: actors/bits)",
 				level.maptime, a.GetClassName(), total, cap, lastSpawned, slots[0], nh, slots[1], na, slots[2], nm, slots[3], lastGold, slots[4], lastSteel, slots[5], no);
 		return nh, na, nm + no;
 	}
@@ -1141,6 +1144,29 @@ class RSQ_KRGoldBit : Inventory
 	// gkind: RSQ_KRHandler.GoldKind at the death (Special Kills Only: 4 the Big Boss Gold Fountain, 2 the Boss Gold Fountain,
 	// 1 the Champion Gold Fountain, 0 none). Every Kill (the old way): Kill Rewards' boss, or Champion() above, as before
 	// 2026-11-22. (2026-11-27, F8: the dead kind-3 branch, a map boss at twice a Boss, is deleted.)
+	// EXPANDED GUN BONSAI: BOSS GOLD SIZED BY THE WORLD TIER (2026-12-19, design/ECONOMY.md 6.3, owner: "Cut and add a
+	// sink"). A Boss paid its 20-bit fountain plus a quarter of its own bits, and its bits are its type's spawn health x 3 /
+	// 10: 170 gold for a 200-health type, 800 for a Yellow Baron, 3,300 to 6,900 for a Black EX Boss on a Red map (a Big
+	// Boss 1,900 to 13,000), against prices of 150 to 900 and one purchase a kiosk. With RSQ Gun Bonsai VR's Expanded Gun
+	// Bonsai on (rsq_gb_expanded1, by name) and Tier-Sized Boss Gold on (rsqvr_gold_tiered), a Boss's and a Big Boss's gold
+	// is the fountain alone, and the fountain grows with the World Tier (RSQ Monsters' rsq_mon_worldtier, 1 to 10):
+	//   a Boss      rsqvr_gold_boss_base (40) + rsqvr_gold_boss_step (8) x (tier - 1) bits: 200 gold at Common, 560 at Red
+	//   a Big Boss  rsqvr_gold_bigboss (180) + rsqvr_gold_big_step (20) x (tier - 1) bits:  900 at Common, 1,800 at Red
+	// before RSQ Score's Rank multiplier (x1.2 on the first maps, x1.8 at Red). So a Boss about pays for one purchase at its
+	// own kiosk and the Big Boss for its Epic, and what is left over is what RSQ Miniboss's Second Purchase costs. A
+	// legendary Champion's gold is unchanged.
+	static bool TierSized()
+	{
+		// (game balance, not behind RSQ Gun Bonsai VR's switch: owner 2026-12-19 06:30. Its own row is its switch)
+		return !EveryKill() && RSQ_KRHandler.SVB("rsqvr_gold_tiered", true);
+	}
+	static int WorldTier()
+	{
+		let on = RSQTHP_CvKeep.Find("rsq_mon_bdtier");
+		let wt = RSQTHP_CvKeep.Find("rsq_mon_worldtier");
+		if (!wt || (on && !on.GetBool())) return 1;
+		return clamp(wt.GetInt(), 1, 10);
+	}
 	static int FountainCount(Actor a, bool boss, int gkind = 0)
 	{
 		let econ = RSQTHP_CvKeep.Find("rsq_ld_economy");   // Legendary Economy off (BD22 VR Reloaded, by name): no fountain
@@ -1150,6 +1176,13 @@ class RSQ_KRGoldBit : Inventory
 		if (EveryKill()) n = boss ? RSQ_KRHandler.SVI("rsqvr_gold_fountain", 20) : (Champion(a) ? RSQ_KRHandler.SVI("rsqvr_gold_champion", 6) : 0);
 		else n = gkind == 4 ? RSQ_KRHandler.SVI("rsqvr_gold_bigboss", 180)   // a Big Boss leaves a lot (owner 2026-11-25)
 			: (gkind == 2 ? RSQ_KRHandler.SVI("rsqvr_gold_fountain", 20) : (gkind == 1 ? RSQ_KRHandler.SVI("rsqvr_gold_champion", 6) : 0));
+		if ((gkind == 2 || gkind == 4) && TierSized())
+		{
+			int t = WorldTier() - 1;
+			n = gkind == 4 ? RSQ_KRHandler.SVI("rsqvr_gold_bigboss", 180) + clamp(RSQ_KRHandler.SVI("rsqvr_gold_big_step", 20), 0, 100) * t
+				: clamp(RSQ_KRHandler.SVI("rsqvr_gold_boss_base", 40), 0, 200) + clamp(RSQ_KRHandler.SVI("rsqvr_gold_boss_step", 8), 0, 50) * t;
+			return clamp(n, 0, 1200);   // more bits than slots ride as worth (Fountain)
+		}
 		return clamp(n, 0, 200);
 	}
 	// slots: bit actors it may throw (the cap, RSQ_KRHandler.FOUNTAIN_SLOTS); more gold bits than slots ride as worth

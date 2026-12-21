@@ -1,0 +1,36 @@
+version "4.14"
+// TEST ONLY: the series' player upgrades (2026-12-19). sc_stat: each card's offer test and level, SlowMo's adrenaline, the
+// flashlight battery (permille), the main gun's condition. sc_kill: the nearest monster killed by the player. sc_drain:
+// the battery down by half. sc_wear: the guns in hand worn to 50 (Gun Cards' own test event does it).
+class SCProbe : EventHandler
+{
+	static Service Svc(String n) { let it = ServiceIterator.Find(n); Service s; while (s = it.Next()) if (s.GetClassName() == n) return s; return null; }
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let p = players[e.Player].mo;
+		if (!p) return;
+		let st = TFLV_PerPlayerStats.GetStatsFor(p);
+		if (e.Name ~== "sc_stat")
+		{
+			String r = "";
+			Array<String> cls; cls.Push("RSQGB_Upgrade_Adrenal"); cls.Push("RSQGB_Upgrade_Battery"); cls.Push("RSQGB_Upgrade_Armorer");
+			for (int i = 0; i < cls.Size(); i++)
+			{
+				class<Object> c = cls[i];
+				let u = c ? TFLV_Upgrade_BaseUpgrade(new(c)) : null;
+				r = r .. String.Format(" %s offered %d lvl %d;", cls[i].Mid(14), u && st ? u.IsSuitableForPlayer(st) : -1, st ? st.upgrades.Level(cls[i]) : -1);
+			}
+			let sm = Svc("RSQSM_Service"), ff = Svc("RSQFF_TorchService"), gc = Svc("RSQGC_Service");
+			Console.Printf("SC:%s adrenaline %d, battery %d, condition %d", r, sm ? sm.GetInt("adrenaline", "", 0, 0, p) : -9,
+				ff ? ff.GetInt("battery", "", p.PlayerNumber(), 0, null) : -9, gc && p.player.ReadyWeapon ? gc.GetInt("cnd.get", "", 0, 0, p.player.ReadyWeapon) : -9);
+		}
+		if (e.Name ~== "sc_kill")
+		{
+			let a = Actor.Spawn('DoomImp', p.Vec3Angle(150, p.angle), ALLOW_REPLACE);
+			Actor t; double bd = 1000; let it = ThinkerIterator.Create("Actor"); Actor b;
+			while (b = Actor(it.Next())) if (b.bISMONSTER && b.bCOUNTKILL && b.health > 0 && p.Distance2D(b) < bd) { bd = p.Distance2D(b); t = b; }
+			if (t) { t.DamageMobj(p, p, t.health + 1, 'Bullet'); Console.Printf("SC: killed %s", t.GetClassName()); }
+		}
+		if (e.Name ~== "sc_drain") { let ff = Svc("RSQFF_TorchService"); if (ff) ff.GetInt("battery.add", "", p.PlayerNumber(), -0.5, null); }
+	}
+}

@@ -11,6 +11,7 @@ Point an open palm at a pickup, a gun or a barrel across the room, flick your wr
 
 | Do this | What happens | Needs |
 |---|---|---|
+| With RSQ Gun Bonsai VR's Expanded Gun Bonsai on: take Long Arm | Reach +15% a level. Off, or without Gun Bonsai VR, nothing changes | RSQ Gun Bonsai VR, Expanded Gun Bonsai |
 | Turn a palm out and point the hand | A blue beam and a dot where it lands are drawn from that palm. The grab takes what lies within 12 degrees either side of the hand's line, out to 512 units (about 15 m); with Reach Cone on, a faint cone shows that volume | Distance Grab: On (default); Beam, Dot, Show When Idle: On (default); Reach Cone: Off (default) |
 | Point the palm at a pickup, a gun, a barrel or a flare inside the cone, with nothing in the way | It is locked at once: it glows green and breathes, the beam turns green and runs to it, one tick in that hand, then a low hum while it stays locked. The thing nearest the hand's line wins; barrels, guns, keys and flares win ties over ammo, health and armor | Line of Sight: On (default); Target Glow: On (default); Haptics: On (default) |
 | Keep the palm out and point or look elsewhere | The lock stays on that thing. It ends when the palm turns back, when the thing is taken or can no longer be grabbed, or when it is more than 640 units (1.25 times Reach) from the palm | |

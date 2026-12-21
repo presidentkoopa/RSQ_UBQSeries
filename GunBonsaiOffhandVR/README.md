@@ -24,9 +24,30 @@ An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up 
 | On a level-up screen, menu left or up, menu right or down | The highlight moves to the card before or after, wrapping round. Page up and page down move it four cards | |
 | On a level-up screen, menu select | The highlighted card is taken: the weapon gains the level and that upgrade, the next level costs more, and you gain 1 player XP. The screen closes | |
 | On a level-up screen, press 1, 2, 3 or 4 on a keyboard | The card with that number on the page shown is taken | |
-| On a level-up screen, menu back | The level is refused: no upgrade, and Gun Bonsai takes the XP of that level (a weapon's whole level; half of a player level) | |
+| On a level-up screen, menu back | The level is put off, free: the screen closes, nothing is lost, and the level waits ("level up ready") until the info key opens it again | |
 | Gain enough player XP (Gun Bonsai's "gun levels per player level") | A player level waits: a longer flash, the sound and a message. With Gun Bonsai's "choices per player level" at 0 or 1 the upgrade is chosen for you | |
 | Press the info key while a player level waits and no weapon level does | The player level-up screen opens, titled LEVEL and the number, with cards from Gun Bonsai's player upgrades. It is worked the same way | GBOVR Menus and HUD: On (default) |
+| Clear a map: its kills and secrets (Map Clear Bonus's goals) | STAGE CLEAR: the gun that earned the most XP on the map (else the main hand's) is paid up to its next level, and that level waits as any other. Once a map, never again on a revisit. Your "win" sound, and a gold chip low in the view | RSQ Visual Rewards for the chip (else a line on screen) |
+| Respec (GBOVR's menu: main-hand gun, off-hand gun, player) | After a Yes: the upgrades come off and the levels come back to choose again (the info key). A gun's respec makes no player level: the player XP its levels already paid is taken from the next ones. LegenDoom effects already given are not given again | |
+| Max Health (a player upgrade, 5 levels) | +10 max health a level; BD22's medikits and stimpacks heal up to it | |
+| Leave Expanded Gun Bonsai on (GBOVR's page; on by default) | Everything in the rows below marked Expanded Gun Bonsai: player XP without a gun, Boss-win gun levels (a Big Boss: both guns and 2 player levels), the flatter level cost (4000 + 2000 for each level a gun has, in place of 4000 x the level), Map Clear without its secrets goal, the kiosk's helmet, Overcharge, and the series' player upgrades. Off (the default), none of it happens, and no other RSQ mod behaves differently | Expanded Gun Bonsai: On (default) |
+| Adrenal (a player upgrade, 5 levels) | Every kill adds 6 a level to RSQ SlowMo's adrenaline meter, and the wrist burst costs 5 less a level (never under 10). Offered only with SlowMo's adrenaline on | RSQ SlowMo; Expanded Gun Bonsai |
+| Battery (a player upgrade, 5 levels) | The flashlight's battery gains 1% a level every 5 s, the light on or off | RSQ Flash and Flare; Expanded Gun Bonsai |
+| Armorer (a player upgrade, 5 levels) | The guns in your hands mend 2 condition a level every 20 s. Offered only with Weapon Condition on | RSQ Gun Cards; Expanded Gun Bonsai |
+| Steady Eye (a player upgrade, 5 levels) | +4 in 100 crit chance a level, and +4 to the most Crit Boost raises it to (60% at level 5) | RSQ Score; Expanded Gun Bonsai |
+| Regular Customer (a player upgrade, 3 levels; it was Prospector) | The Boss kiosk treats you better. Level 1: one more gun on offer. 2: LUCKY takes 300 gold in place of a Score life. 3: a second purchase at twice the price | RSQ Miniboss and RSQ Score; Expanded Gun Bonsai |
+| Hard Hitter (a player upgrade, 5 levels; it was Heavy Hands, the name of an RSQ Melee move) | Your Melee damage (punches, kicks, RSQ Melee's blows) +25% a level | RSQ Melee; Expanded Gun Bonsai |
+| Hang Time (a player upgrade, 5 levels) | Each grapple kick's slow motion lasts 0.2 s longer a level | RSQ Grapple and RSQ SlowMo; Expanded Gun Bonsai |
+| Grenade Belt (a player upgrade, 5 levels) | +2 grenades carried a level, and a grenade for every Boss you beat | RSQ Grenade; Expanded Gun Bonsai |
+| Long Arm (a player upgrade, 5 levels) | RSQ Distance Grab's reach +15% a level | RSQ Distance Grab; Expanded Gun Bonsai |
+| Ammo Belt (a player upgrade, 5 levels; no longer offered, one already taken keeps working) | Every reserve ammo cap +20% a level (a backpack's caps too). Magazines stay the same. Switched off, the caps go back and ammo over them is lost | Expanded Gun Bonsai |
+| Kick, quick grenade, throw or grapple a monster | Its XP goes to you, not a gun, and is priced like one more gun's levels: the first player XP costs 4000, each one after 2000 more. Before, a quick grenade's and a kick's XP went nowhere | Expanded Gun Bonsai; Player XP Without a Gun: On (default) |
+| On STATUS, switch an upgrade off or tune it down | OVERCHARGE: those levels go to the gun's other upgrades that are on and at full level, +1 each a banked level, up to Overcharge (3). Each shows its level and a cyan +N; the panel says +N OVERCHARGE. The player's upgrades work the same way. Rapid Fire, Homing Shots and the few-level upgrades stop at their own top | Expanded Gun Bonsai; Overcharge: 3 (default; 0 off) |
+| Win a Boss fight with RSQ Miniboss | A Boss: +1 level on the gun that earned the most XP this map, shown as +1 LEVEL and the gun's name. A Big Boss: +1 level on the gun in each hand, and +2 player levels to choose, on the BIG BOSS DEFEATED! banner | RSQ Miniboss; Expanded Gun Bonsai |
+| Take the helmet at a Boss kiosk | +1 player level to choose, free; that kiosk sells no legendary. LEVEL UP! and +1 PLAYER LEVEL on the big screen, CHOOSE IT: THE INFO KEY low | RSQ Miniboss; Expanded Gun Bonsai |
+| Pick Quit Game, then Yes | The arcade pack's denied sound, whole, both times (the engine's quit noise is replaced) | |
+| Homing Shots with Brutal Doom or XMVE | A homing shot passes over the dying bodies (BD's falling corpses) and goes for a live monster | |
+| Bandoliers | Not offered when Brutal Doom 22 is loaded (it breaks BD's ammo counters) | Brutal Doom 22 |
 | Press the info key with no level waiting | The STATUS screen opens. Left: PLAYER STATUS with your level, XP and your upgrades. Middle: a card for each hand's weapon with its picture, name, LV and XP. Right: each weapon's WEAPON STATUS, the list of its upgrades. Bottom: DESCRIPTION. The cursor starts on the main hand's weapon the first time and, with a weapon in each hand, on the other hand's weapon each time after | GBOVR Menus and HUD: On (default); a weapon in at least one hand |
 | On the STATUS screen, menu up or down | The cursor walks every row and wraps: the main hand's weapon, its upgrades, the off hand's weapon, its upgrades, then your player upgrades. DESCRIPTION shows the upgrade's text and numbers, or the weapon's name and class | |
 | On the STATUS screen with the cursor on a weapon, menu right or menu select | The cursor jumps to that weapon's first upgrade. Menu left jumps to your first player upgrade. With no upgrades there, nothing | |
@@ -60,18 +81,26 @@ This mod has no keys.
 ## Options
 
 <!-- GEN:options -->
-Options > Radiant Silvergun Options > GunBonsaiOptions
-
-| Option | Default | What it does |
-|---|---|---|
-| RSQ Gun Bonsai VR | (page) |  |
-
-<details><summary>RSQ Gun Bonsai VR (6 rows)</summary>
+Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 
 | Option | Default | What it does |
 |---|---|---|
 | **Levels** | | |
-| XP per Level | 2000 (0 to 10000) | XP a gun needs to level up. Each level after costs more. 0: Gun Bonsai's own. |
+| XP per Level | 4000 (100 to 10000) | XP every gun needs for its first level, fists and pistol too. Each level after costs more. |
+| Gun Levels per Player Level | 3 (1 to 20) | Gun levels you earn before a player level comes. |
+| Map Clear Bonus | On | Clear a map's kills and secrets and the gun that carried you gets a free level. Goals are on More Settings. |
+| Starting Player Levels | 0 (0 to 10) | Player levels waiting at the start of a new game, chosen one at a time with the info key. |
+| **Expanded Gun Bonsai** | | |
+| Expanded Gun Bonsai | On | Gun Bonsai VR's own extras: player upgrades that improve other RSQ mods, player levels from kicks and quick grenades, levels for a won fight, the kiosk's helmet and Overcharge. Off: plain Gun Bonsai with two hands. |
+| Player XP Without a Gun | On | Kicks, quick grenades, throws and the grapple earn player XP, priced like one more gun's levels. Needs Expanded Gun Bonsai. |
+| Scale Costs to the Map Set | On | Level costs follow the maps you loaded: RSQ Miniboss counts their monsters against Doom II's, and a set with twice the monsters a map costs twice the XP a level. Off: sized for Doom II. Needs RSQ Miniboss. |
+| Risen Monster XP % | 25 (0 to 100) | The share of its XP a monster pays after it was raised from the dead (an Arch-vile's raise, an Abyss monster's second life). 100: a raised body pays in full again. |
+| Level Cost Step | 2000 (0 to 6000) | A gun's level costs XP per Level plus this much for each level it already has, in place of XP per Level times the level. 0: the steeper climb. |
+| Overcharge | 3 (0 to 5) | Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. Needs Expanded Gun Bonsai. |
+| **Respec** | | |
+| Respec Main-Hand Gun | (button) | Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
+| Respec Off-Hand Gun | (button) | Takes the off-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
+| Respec Player | (button) | Takes every player upgrade off and gives the player levels back to choose again. Asks first. |
 | **HUD** | | |
 | Ammo and Health Row | On | Ammo for each hand, Doom's face, health and armor along the bottom. |
 | Row Size | 1.5 (0.5 to 2) | How big the ammo and health row is. |
@@ -79,12 +108,14 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 | More Settings | (page) | HUD position and color tuning. |
 | Reset All | (button) | Puts every RSQ Gun Bonsai VR setting back to its default. Asks first. |
 
-</details>
-
-<details><summary>RSQ Gun Bonsai Vr: More Settings (19 rows)</summary>
+<details><summary>RSQ Gun Bonsai VR: More Settings (22 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
+| **Map Clear Bonus** | | |
+| Clear: Kills | 90 (0 to 100) | Kills needed for a map clear, as a percent of the map's monsters. 0: not needed. |
+| Clear: Secrets | 100 (0 to 100) | Secrets needed for a map clear, as a percent of the map's secrets. 0: not needed. |
+| Clear: Items | 0 (0 to 100) | Items needed for a map clear, as a percent of the map's items. 0: not needed. |
 | **Basics** | | |
 | GBOVR Menus and HUD | On | The new status screens, bottom row and breathing XP bars; off uses Gun Bonsai's own. |
 | Single HUD Follows | Main Hand | With Dual HUD off, which hand the single HUD follows: main, off, or the last to earn XP. |
@@ -116,7 +147,7 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 
 | Mod | What changes |
 |---|---|
-| Gun Bonsai (ToxicFrog) | Required, and loaded before this pk3. Ten of its files are replaced by this pk3's copies at the same paths (the event handler, the HUD, the per-player stats, the weapon record and its type guess, the debug commands, the status menu, the burn base class, Juggler and Rapid Fire). Its three menus `GunBonsaiStatusDisplay`, `GunBonsaiWeaponLevelUpMenu` and `GunBonsaiPlayerLevelUpMenu` are pointed at this mod's screens. A link to this mod's options is added at the foot of Gun Bonsai's own options page. Gun Bonsai's own upgrades, costs and settings are unchanged; Juggler and Rapid Fire work on the off hand's weapon too |
+| Gun Bonsai (ToxicFrog) | Required, and loaded before this pk3. Twenty of its files are replaced by this pk3's copies at the same paths (the event handler, the HUD, the per-player stats, the weapon record and its type guess, the debug commands, the status menu, the burn base class, Juggler and Rapid Fire; and, for bug fixes, its utilities, the upgrade bag, HE Shots, Explosive Death, Submunitions, Lightning, ECM, Decoy Flares, Aggressive Defence and the leech upgrades). Its three menus `GunBonsaiStatusDisplay`, `GunBonsaiWeaponLevelUpMenu` and `GunBonsaiPlayerLevelUpMenu` are pointed at this mod's screens. A link to this mod's options is added at the foot of Gun Bonsai's own options page. Gun Bonsai's own upgrades, costs and settings are unchanged apart from the fixes below; Juggler and Rapid Fire work on the off hand's weapon too |
 | This mod's service `RSQ_MeleeUpgradeService` | Answers, to any mod that asks by name: `loaded` 0 always; `present` 1; `level`, `plevel`, `unlocked`, `punlocked` 0 always; `weapon.level` and `weapon.xp` (a weapon's level, and its XP in thousandths of the next level; -1 with no record); `claim` (an actor whose master is a weapon is paid to that weapon); `credit.push` and `credit.pop` (damage by the player's own body between the two is paid to that weapon); `stagger` (a monster held in its pain frames, at most 350 tics); `freeze` (frozen at most 700 tics; a boss slowed instead; with a number over 1 the next hit of 20 or more does that many times its damage); `knockdown` (down for a count of at most 10, not a boss); `whip.mark` (that player's next hit on the monster within 70 tics is multiplied); `is.melee` (whether Gun Bonsai counts a weapon class the player has used as melee); `kr.luckyfx`; text `kr.lucky`; number `force.start` (0) and `upgrade.num` (0). `ram` and `head.mps` are not answered |
 | This mod's service `RSQGB_Service` | Answers for a weapon, or for a player and a hand: `loaded` 1, `level`, `xp`, `xp.next`, `xp.permille`, `count` (how many upgrades), `hand` (0 main, 1 off, -1 neither), `player.level`; text `upgrades` (each as Name:level:max:Class:on:Colour, joined by a bar) and `name`. -1 or empty text when the weapon has no record |
 | This mod's service `RSQ_HudService` | Answers `gauges.top` and `gauges.bottom`: where the hand gauges begin and end, in thousandths of the screen's height; -1 while no gauge is drawn |
@@ -147,7 +178,6 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 - No other mod's menu row is locked or unlocked by this mod. Its service answers `loaded` 0 and every upgrade level 0, whatever was learned in an older save.
 - The pk3 does not include Gun Bonsai. Its code builds on Gun Bonsai's classes, so Gun Bonsai must be loaded, and before it.
 - No controller button, grip, trigger, stick or hand move is read. Everything goes through the info key and the engine's menu keys.
-- A level-up screen cannot be left without choosing or refusing: menu back refuses the level and costs its XP.
 - The number keys take only cards 1 to 4 of the page shown.
 - With no weapon in either hand the STATUS screen shows both weapon cards empty; the player panel works as usual.
 - Pressing the info key again while the STATUS screen is open only works from a keyboard key that is one letter or digit. Both weapons are on the screen anyway; use menu up and down.
@@ -160,17 +190,43 @@ Options > Radiant Silvergun Options > GunBonsaiOptions
 - Removing this pk3 while the ammo and health row is on leaves Brutal Doom's `bd_sbartype` at 5.
 - LegenDoom's own buff list at the top of the view is not changed.
 
+## Fixes to Gun Bonsai
+
+- **Brutal Doom 22's head hitboxes.** BD22 hangs an invisible monster on each monster's head. Gun Bonsai took it for a
+  monster: a head shot paid XP for the hitbox's damage, scaled as a 9999-hp monster, every upgrade fired on it (HE Shots
+  exploded at the head, elements burned an invisible thing), and the damage the hitbox passes on to the monster was
+  nobody's: a head-shot kill never counted. Now a hitbox hit only notes the gun, and the monster's damage that follows
+  is credited to that gun (rig, a BD22 Baron hit in the head for 40: it lost 80; the gun was paid 119 XP for the
+  hitbox before, 166 for the Baron's 80 now).
+- **One monster, one kill.** A BD22 or XMVE monster's dying body (crawling, burning, slumped, a last stand) dies a
+  second time; Explosive Death, Submunitions, the leeches and Revivification ran again on it (rig: a DyingImp set off
+  Explosive Death before, nothing now). Its damage still pays XP.
+- **HE Shots, Explosive Death and Submunitions** use the explosion as a PainType, not a DamageType (Gun Bonsai's own
+  later fix for Brutal Doom).
+- **Leveling an upgrade you tuned down** on the STATUS screen raises its cap (Gun Bonsai 0.10.7's fix); before, the level
+  was lost.
+- **Lightning** no longer aborts when a shocked monster is removed, nor when Revivification's upgrade is gone mid-revive.
+- **Decoy Flares** pull the seekers inside its range (the range test was backwards).
+- **Ammo Leech** no longer aborts when a replacement mod turns its drop into nothing. **Aggressive Defence** shoots
+  down only hostile monsters' shots (it took BD22's flying blood and gibs and allies' shots too).
+- **ECM, Decoy Flares and Aggressive Defence** search the blockmap around you, not every actor in the level each tic or
+  hit; Cleave, Sweep, the elements' spread and the lightning arcs skip BD22's head hitboxes.
+
 ## Credits
 
 The licence of Gun Bonsai, and of the files here that derive from it, is in **COPYING.md**.
 
-- **Rebecca "ToxicFrog" Kelly:** Gun Bonsai (MIT). The ten shadowed files are derived from Gun Bonsai 0.10.6;
+- **Rebecca "ToxicFrog" Kelly:** Gun Bonsai (MIT). The twenty shadowed files are derived from Gun Bonsai 0.10.6 (the newer ones made with his zspp preprocessor, ported as `tools/zspp.py`), two with his own later fixes backported (0.10.7's upgrade cap, the HE upgrades' PainType);
   its licence is in COPYING.md. Gun Bonsai's HUD art (Sungraphica, CC-BY-4.0, with Craneo), item and effect sprites
   (Willibab), Freedoom sprites and sounds (GameSupplyGuy) stay in Gun Bonsai's pk3 and are drawn from there.
 - **presidentkoopa:** this pack and its screens (from his mockups). The HUD Colour Cycle's tuning is from his earlier fork.
 - **RSQ Melee's** bursts (kiddolink's "VFX Hit Impact", bought for this series) and sparks are played by name, not
   shipped here.
 - **id Software / GZDoom:** a stock sound played by name (the ice break).
+- **presidentkoopa:** the six arcade menu sounds (`sounds/rsqgb_*.ogg`, SNDINFO.rsq). select (three pitches): moving and
+  tuning; win: picking a level-up's upgrade; confirm: turning an upgrade on or off; countdown: a level-up screen opens;
+  denied: refusing a level, and No to the difficulty's "are you sure?"; insertcoin: each pick on the way into a game
+  (main menu, game mode, episode, difficulty, Yes to the "are you sure?").
 - **QuestZDoom** (Emawind and Team Beef): the engine and its two-hand weapon API.
 
 ---

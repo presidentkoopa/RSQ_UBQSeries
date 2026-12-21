@@ -1,5 +1,10 @@
 # Tiering BD22 and XMVE monsters on the colour ladder (2026-11-13)
 
+> **OUT OF DATE (2026-12-19, design/ECONOMY.md 7.19).** The code does not do what the sections below propose: every
+> monster enters at Common, health tops out at x2.5 at Red, and the World Tier stops at Red (Abyss, Black and White only
+> in Boss fights). The numbers that are live are in design/econ/monsters.md and `Monsters/zscript/monsters/RS_BDTier.zs`.
+
+
 **This is the rule for putting Brutal Doom 22's and XMVE's monsters on RSQ Monsters' colour ladder** (owner, 2026-11-13:
 "document all of this, i will come back to it as the rule for tieing bd and xmve").
 

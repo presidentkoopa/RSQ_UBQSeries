@@ -180,6 +180,9 @@ class RSQVR_Banners : EventHandler
 			// LEVEL UP (section 10): playerlv:<n> (PLAYER LV n), upgrade:<+n | new> (+n UPGRADE / NEW UPGRADE),
 			// LEVELGUN: gun:<name>, lv:<n> (the big gold LV n, not a chip), hand:<0 main | 1 off>
 			else if (k == "playerlv") { kind = K_PLAYERLV; word = "PLAYER LV"; num = v; }
+			// plevels:<n> (2026-12-19, owner: Boss wins and RSQ Miniboss's kiosk helmet give player levels): +n PLAYER LEVEL(S),
+			// the PLAYER LV chip's colour and icon
+			else if (k == "plevels") { if (v.ToInt() <= 0) continue; kind = K_PLAYERLV; n = v.ToInt(); num = String.Format("+%d", n); word = n == 1 ? "PLAYER LEVEL" : "PLAYER LEVELS"; }
 			else if (k == "upgrade") { kind = K_UPGRADE; if (v ~== "new" || v == "") word = "NEW UPGRADE"; else { num = v; word = "UPGRADE"; } }
 			else if (k == "gun") { kind = K_GUN; num = v; }
 			else if (k == "lv") { b.lv = v.ToInt(); continue; }
@@ -373,7 +376,9 @@ class RSQVR_Banners : EventHandler
 		case 5: Add("REVIVE|health:66|armor:50|mags:full", mo); break;
 		case 6: Add("BOSSINCOMING|name:@DoomImp|tier:5|thralls:4|clock:3", mo); break;
 		case 10: Add("BIGBOSSINCOMING|name:@DoomImp|tier:12|thralls:4|clock:5", mo); break;
-		case 11: Add("BIGBOSSWIN|tierup:4", mo); break;
+		case 11: Add("BIGBOSSWIN|tierup:4|plevels:2", mo); break;
+		case 13: Add("BOSSWIN|tierup:5|plevels:1", mo); break;
+		case 14: Add("LEVELUP|plevels:1", mo); Toast("up|Choose it: the info key", mo); break;
 		case 12: Add("BIGBOSSLOSS|tierdown:2|nolegendary", mo); break;
 		case 8: Add(String.Format("LEVELUP|playerlv:%d|upgrade:+1", 7), mo); break;
 		case 9: Add("LEVELGUN|gun:PISTOL|lv:3|hand:0|upgrade:new", mo); break;

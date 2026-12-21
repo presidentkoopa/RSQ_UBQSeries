@@ -1,0 +1,1 @@
+HardwareShader Sprite "BPSMA0" { Shader "shaders/rstl/field_thing.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }

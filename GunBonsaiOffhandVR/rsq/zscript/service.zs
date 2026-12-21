@@ -22,6 +22,15 @@
 //   GetInt "hand"         0 main hand, 1 off hand, -1 neither (objectArg = the Weapon)
 //   GetInt "player.level" the PLAYER's Gun Bonsai level (objectArg = the PlayerPawn); -1 = no record (meant for RSQ
 //                         Miniboss's tier; no mod asks it at 2026-12-07: Miniboss asks "level", "xp" and "xp.next")
+//   GetInt "player.levels.add"  (play) objectArg the PlayerPawn, intArg n, stringArg why: n player levels to choose, given
+//                         outright (Miniboss: a Boss win 1, a Big Boss 2, the kiosk's helmet 1). Returns n given, 0 none
+//   GetInt "gun.levels.add"  (play) objectArg the PlayerPawn, intArg n, stringArg why: n free levels on the gun that earned
+//                         the most XP on this map (Miniboss: a Boss win 1). Returns n given, 0 none
+//   GetInt "gun.levels.hands"  (play) the same, on each hand's gun (Miniboss: a Big Boss win 1). Returns the guns leveled
+//   GetInt "damage.earned" objectArg the PlayerPawn: what Gun Bonsai's upgrades multiply his damage by, in thousandths
+//   GetInt "expanded"     1 while Expanded Gun Bonsai (rsq_gb_expanded1) is on, else 0
+//   GetInt "perk"         (play) objectArg the PlayerPawn, stringArg a series card's short name ("SteadyEye"): the level its
+//                         RSQGB_Upgrade_<name> works at (Overcharge included), 0 off / not taken / Expanded Gun Bonsai off
 //   GetString "upgrades"  the gun's upgrades in Gun Bonsai's own order (the order it shows them):
 //                           "Name:level:max:Class:on:Colour|Name:level:max:Class:on:Colour|..."
 //                         Name   the display name Gun Bonsai shows (its LANGUAGE "<Class>_Name",
@@ -56,6 +65,27 @@ class RSQGB_Service : Service
 			if (eh) eh.playerstats[pm.PlayerNumber()] = null;
 			return 1;
 		}
+		// "player.levels.add" (play; objectArg = the PlayerPawn, intArg = how many, stringArg = why, for the log): that many
+		// player levels to choose, given outright (no gun pays for them, and a respec's XP debt does not take them), with Gun
+		// Bonsai's own level-up flash and sound. RSQ Miniboss asks it for a won Boss fight (1) and a Big Boss (2), and for its
+		// kiosk's helmet (1) (owner 2026-12-19 02:08). Returns the levels given (0: no record, or n <= 0).
+		if (request == "player.levels.add") return RSQGB_Growth.GiveLevels(PlayerPawn(objectArg), intArg, stringArg);
+		// "boss.won" (play; objectArg the PlayerPawn): RSQ Miniboss's won Boss fight, for the cards that pay on one (Grenade Belt)
+		if (request == "boss.won") { RSQGB_Upgrade_GrenadeBelt.BossWon(PlayerPawn(objectArg)); return 1; }
+		// "gun.levels.add" (play; as above): that many free levels on the gun that earned the most XP this map (2026-12-19)
+		if (request == "gun.levels.add") return RSQGB_Growth.GiveGunLevels(PlayerPawn(objectArg), intArg, stringArg);
+		// "gun.levels.hands" (play; as above): that many free levels on each hand's gun (a Big Boss win)
+		if (request == "gun.levels.hands") return RSQGB_Growth.GiveHandLevels(PlayerPawn(objectArg), intArg, stringArg);
+		// "damage.earned" (objectArg the PlayerPawn): what Gun Bonsai's upgrades multiply that player's damage by, in
+		// thousandths (1000: nothing), measured over about his last minute of fire (PerPlayerStats RSQ_EarnedMult). RSQ
+		// Miniboss takes it out of the damage it sizes a miniboss's life from, so a leveled gun shortens the fight (2026-12-19)
+		if (request == "damage.earned") { let es = TFLV_PerPlayerStats.GetStatsFor(PlayerPawn(objectArg)); return es ? int(es.RSQ_EarnedMult() * 1000) : 1000; }
+		// "expanded": 1 while Expanded Gun Bonsai is on (RSQ Miniboss shows its helmet only then)
+		if (request == "expanded") return RSQGB_Growth.Expanded() ? 1 : 0;
+		// "perk" (objectArg the PlayerPawn, stringArg a series card's short name, e.g. "SteadyEye"): the level that player's
+		// card RSQGB_Upgrade_<name> works at now (Overcharge included; 0 when switched off). 0 always while Expanded Gun Bonsai
+		// is off, so a mod that asks changes nothing for a player who did not opt in.
+		if (request == "perk") return RSQGB_Series.Perk(PlayerPawn(objectArg), stringArg);
 		return RSQGB_Read.IntOf(request, intArg, objectArg);
 	}
 

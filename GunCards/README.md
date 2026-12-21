@@ -2,7 +2,7 @@
 
 # RSQ Gun Cards
 
-Cards on your hands that say what you hold. A small card beside the wrist shows the rounds in the gun and the reserve. Check your watch and a full card lies on the back of that wrist: the gun's counts, grenades and kills, or your health, armour and keys when the hand is empty. The same mod holds Weapon Condition (off by default): big hits wear the guns in your hands.
+Cards on your hands that say what you hold. A small card beside the wrist shows the rounds in the gun and the reserve. Check your watch and a full card lies on the back of that wrist: the gun's counts, grenades and kills, or your health, armour and keys when the hand is empty. The same mod holds Weapon Condition, experimental and off by default (not taught in the Tutorial or How To Play yet): big hits wear the guns in your hands.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -85,7 +85,7 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | Card Glow | PCVR | Quest: fullbright. PCVR: fullbright plus a small light at the hand. |
 | Card Effects | On | Visual flair on cards. Reload glitch, ammo fill, rarity shine. |
 | **Gameplay** | | |
-| Weapon Condition | Off | Big hits wear your guns down: weaker, slower, wild under 30. Steel bits and the kiosk repair them. |
+| Weapon Condition, Experimental | Off | Experimental, not in the Tutorial yet. Big hits wear your guns down: weaker, slower, wild under 30. Steel bits and the kiosk repair them. |
 | Test and Debug | (page) | Card details, placement, condition tuning and test logs. |
 | Reset All | (button) | Puts every RSQ Gun Cards setting back to its default. Asks first. |
 
@@ -121,7 +121,7 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | World Card Size | 1.4 (0.5 to 2.5) | The size of the cards drawn in the world. |
 | **Card Spot** | | |
 | Edit Spot For | Main Hand | Which hand's gun the spot rows below edit. |
-|  |  |  |
+|  |  | The gun whose card spot the rows below move. |
 | Spot Up |  | Moves this gun's small card up or down and saves the spot for this gun. |
 | Spot Side |  | Moves this gun's small card sideways and saves the spot for this gun. |
 | Spot In |  | Moves this gun's small card in or out and saves the spot for this gun. |

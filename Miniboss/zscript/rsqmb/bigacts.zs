@@ -268,7 +268,7 @@ extend class RSQMB_Tele
 			got++;
 		}
 		b.wordState = -9;
-		if (h.debug) Console.Printf("RSQMB act t%d: boss %d %s life %d steps up: colour tier %d -> %d, speed %.1f, %d fresh thrall%s (%d living of %d)", level.maptime, b.idx, mb.GetClassName(),
+		if (h.debug) Console.Printf("RSQMB act t%d: boss %d %s life %d steps up: color tier %d -> %d, speed %.1f, %d fresh thrall%s (%d living of %d)", level.maptime, b.idx, mb.GetClassName(),
 			act, t0, t, mb.Speed, got, got == 1 ? "" : "s", b.Living(), b.total);
 	}
 

@@ -141,6 +141,11 @@ class RS_RosterRow : RS_ScoreBonus
 }
 
 // ================================================================================ the tier rows (the hook)
+// IN LADDER ORDER SINCE 2026-12-19 (owner: "address this", design/ECONOMY.md 6.8): the rows followed Colorful Hell's old
+// rarity ranks (Cyan 0.20 under Purple 0.25, Yellow 0.25 under Brown 0.35, Abyss 0.30 under Red 0.40), so with the World
+// Tier, where every kill on a map is one color, climbing a color could cut every kill's row. Now 0.05 a color: Green
+// 0.10, Blue 0.15, Purple 0.20, Cyan 0.25, Brown 0.30, Yellow 0.35, FireBlu 0.40, Gray 0.45, Red 0.50, Abyss 0.55
+// (Black 0.75 and White 1.0 as before).
 
 // One colour of the ladder, on a player's kill. Common has no row: it is the ordinary spawn (630 of the
 // imp's 1843), and a row on it would pay most kills for nothing.
@@ -156,16 +161,16 @@ class RS_RosterTierRow : RS_ScoreTierRow
 	}
 }
 
-class RS_RR_TierGreen   : RS_RosterTierRow { override int TierNo() const { return 2; }  override Name RowCvar() const { return 'rs_score_rr_green'; }   override String DisplayName() const { return "Green Tier"; }   override double Mult() const { return 0.1; } }
+class RS_RR_TierGreen   : RS_RosterTierRow { override int TierNo() const { return 2; }  override Name RowCvar() const { return 'rs_score_rr_green'; }   override String DisplayName() const { return "Green Tier"; }   override double Mult() const { return 0.10; } }
 class RS_RR_TierBlue    : RS_RosterTierRow { override int TierNo() const { return 3; }  override Name RowCvar() const { return 'rs_score_rr_blue'; }    override String DisplayName() const { return "Blue Tier"; }    override double Mult() const { return 0.15; } }
-class RS_RR_TierCyan    : RS_RosterTierRow { override int TierNo() const { return 5; } override Name RowCvar() const { return 'rs_score_rr_cyan'; }    override String DisplayName() const { return "Cyan Tier"; }    override double Mult() const { return 0.2; } }
-class RS_RR_TierPurple  : RS_RosterTierRow { override int TierNo() const { return 4; }  override Name RowCvar() const { return 'rs_score_rr_purple'; }  override String DisplayName() const { return "Purple Tier"; }  override double Mult() const { return 0.25; } }
-class RS_RR_TierYellow  : RS_RosterTierRow { override int TierNo() const { return 7; }  override Name RowCvar() const { return 'rs_score_rr_yellow'; }  override String DisplayName() const { return "Yellow Tier"; }  override double Mult() const { return 0.25; } }
-class RS_RR_TierFireBlu : RS_RosterTierRow { override int TierNo() const { return 8; }  override Name RowCvar() const { return 'rs_score_rr_fireblu'; } override String DisplayName() const { return "FireBlu Tier"; } override double Mult() const { return 0.3; } }
-class RS_RR_TierAbyss   : RS_RosterTierRow { override int TierNo() const { return 11; }  override Name RowCvar() const { return 'rs_score_rr_abyss'; }   override String DisplayName() const { return "Abyss Tier"; }   override double Mult() const { return 0.3; } }
-class RS_RR_TierBrown   : RS_RosterTierRow { override int TierNo() const { return 6; } override Name RowCvar() const { return 'rs_score_rr_brown'; }   override String DisplayName() const { return "Brown Tier"; }   override double Mult() const { return 0.35; } }
-class RS_RR_TierGray    : RS_RosterTierRow { override int TierNo() const { return 9; }  override Name RowCvar() const { return 'rs_score_rr_gray'; }    override String DisplayName() const { return "Gray Tier"; }    override double Mult() const { return 0.35; } }
-class RS_RR_TierRed     : RS_RosterTierRow { override int TierNo() const { return 10; }  override Name RowCvar() const { return 'rs_score_rr_red'; }     override String DisplayName() const { return "Red Tier"; }     override double Mult() const { return 0.4; } }
+class RS_RR_TierCyan    : RS_RosterTierRow { override int TierNo() const { return 5; } override Name RowCvar() const { return 'rs_score_rr_cyan'; }    override String DisplayName() const { return "Cyan Tier"; }    override double Mult() const { return 0.25; } }
+class RS_RR_TierPurple  : RS_RosterTierRow { override int TierNo() const { return 4; }  override Name RowCvar() const { return 'rs_score_rr_purple'; }  override String DisplayName() const { return "Purple Tier"; }  override double Mult() const { return 0.20; } }
+class RS_RR_TierYellow  : RS_RosterTierRow { override int TierNo() const { return 7; }  override Name RowCvar() const { return 'rs_score_rr_yellow'; }  override String DisplayName() const { return "Yellow Tier"; }  override double Mult() const { return 0.35; } }
+class RS_RR_TierFireBlu : RS_RosterTierRow { override int TierNo() const { return 8; }  override Name RowCvar() const { return 'rs_score_rr_fireblu'; } override String DisplayName() const { return "FireBlu Tier"; } override double Mult() const { return 0.40; } }
+class RS_RR_TierAbyss   : RS_RosterTierRow { override int TierNo() const { return 11; }  override Name RowCvar() const { return 'rs_score_rr_abyss'; }   override String DisplayName() const { return "Abyss Tier"; }   override double Mult() const { return 0.55; } }
+class RS_RR_TierBrown   : RS_RosterTierRow { override int TierNo() const { return 6; } override Name RowCvar() const { return 'rs_score_rr_brown'; }   override String DisplayName() const { return "Brown Tier"; }   override double Mult() const { return 0.30; } }
+class RS_RR_TierGray    : RS_RosterTierRow { override int TierNo() const { return 9; }  override Name RowCvar() const { return 'rs_score_rr_gray'; }    override String DisplayName() const { return "Gray Tier"; }    override double Mult() const { return 0.45; } }
+class RS_RR_TierRed     : RS_RosterTierRow { override int TierNo() const { return 10; }  override Name RowCvar() const { return 'rs_score_rr_red'; }     override String DisplayName() const { return "Red Tier"; }     override double Mult() const { return 0.50; } }
 // the boss tiers (Monsters' "Boss & Special Forms": about one spawn in eight hundred)
 class RS_RR_TierBlack   : RS_RosterTierRow
 {

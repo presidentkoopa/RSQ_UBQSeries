@@ -88,7 +88,7 @@ extend class RSQMB_Handler
 			// risen before it is seen (above): each rises now, hidden; shown when all have (or RISE_MAX)
 			for (int i = 0; i < b.waveNew.Size(); i++) PreRise(b.waveNew[i]);
 			b.waveRiseUntil = now + RISE_MAX;
-			if (debug) Console.Printf("RSQMB thrall wave t%d: %d back, %d of them given a Champion colour by name (the rest Champions took itself), rising", now, b.waveNew.Size(), made);
+			if (debug) Console.Printf("RSQMB thrall wave t%d: %d back, %d of them given a Champion color by name (the rest Champions took itself), rising", now, b.waveNew.Size(), made);
 		}
 		if (b.waveRiseUntil > 0)
 		{

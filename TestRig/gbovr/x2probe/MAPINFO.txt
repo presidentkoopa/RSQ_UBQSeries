@@ -1,0 +1,4 @@
+GameInfo
+{
+	AddEventHandlers = "X2Probe"
+}

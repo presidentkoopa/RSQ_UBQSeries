@@ -73,7 +73,11 @@ extend class RSQMB_Handler
 	const RANK_DOWN = 1.5;
 	const RANK_DEATH = 3.0;
 	const RANK_REVIVE = 1.5;        // getting up from DOWN gives back what going DOWN cost (owner 2026-12-07 20:19)
-	const RANK_REVENGE = 2.0;       // the DOWN's first REVENGE (its target killed by you): this much more, once a DOWN
+	// 2026-12-19 (design/ECONOMY.md 7.5, owner: "Farms"): 0, was 2.0. Since RSQ SlowMo's DOWN became "one kill owed", every
+	// get-up IS a kill of the target by your hand, so every DOWN you got up from paid REVIVE and REVENGE both: -1.5 +1.5
+	// +2.0 = +2 Rank for having been killed. A get-up now evens out (REVIVE gives back what DOWN cost) and no more. The
+	// Comeback damage (power.zs) on REVENGE and REVIVE is unchanged.
+	const RANK_REVENGE = 0.0;       // the DOWN's first REVENGE (its target killed by you): this much more, once a DOWN
 	const DIR_HOT = 0.7;
 	const DIR_COAST = 0.15;
 	const DIR_RELAX_MMC = 255;
@@ -97,6 +101,27 @@ extend class RSQMB_Handler
 	// map says, so the owner's 11-24 "rank 24 halfway through the first map" cannot come back (MAP01's ceiling is Common).
 	// Rank Speed scales it: 0.25 is the old 2 points a map, 4 is four colours.
 	const RANK_MAP_KILLS = 16.0;    // 2026-12-08: was 8 (see UP FASTER, DOWN SLOWER)
+	// SLOW RANK (owner 2026-12-19 06:35: "slow it"; design/ECONOMY.md 6.5). A cleared map gave 35 to 55 Rank (kills 16 to
+	// 32, calm 4, a clean miniboss win 10, each Score life 6) against a ceiling that rises a color (8) every map of a
+	// 9-map set and every fourth map of a 30-map one: Rank stood on the map's ceiling from its first minutes, so the World
+	// Tier followed the map's number, not the play. With Slow Rank on (rsqmb_rank_slow), EVERY move of Rank from play is
+	// scaled by one pace, up and down alike (the owner's 12-08 balance of up against down is kept; only the size changes):
+	// x0.2, so a clean full map gains about one color (8 to 12) and reaches its ceiling near the map's end, and a rough one
+	// (hits, deaths, a lost fight, kills left) ends short of it. A set of fewer than 9 maps, whose ceiling rises more than
+	// a color a map, is scaled up to keep that pace (x 7 / (maps - 2)). A miniboss win is then 1.2 of those points (2
+	// unhurt), so a miniboss is never what decides the tier (owner: "they can't be the sole arbiter").
+	static double RankPace()
+	{
+		if (CI('rsqmb_rank_slow', 1) == 0) return 1.0;
+		double k = 0.2;
+		if (CeilOn())
+		{
+			int i, n;
+			[i, n] = MapStep();
+			if (n >= 3) k *= max(1.0, 7.0 / (n - 2));
+		}
+		return k;
+	}
 	const RANK_MAP_CALM = 4.0;
 	transient int rkMapKey;
 	transient bool rkMapLifted;     // this map's lift to the window's floor is done (transient: a new map or a load does it again)
@@ -205,7 +230,7 @@ extend class RSQMB_Handler
 		if (RankOn() && RankCur() >= 0 && CeilOn())
 		{
 			// the ceiling (above): the colour Rank will stand at after the step, inside the map's window
-			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + (dir > 0 ? RANK_BOSS_UP : -RANK_BOSS_DOWN)), 0.0, 100.0));
+			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + (dir > 0 ? RANK_BOSS_UP : -RANK_BOSS_DOWN) * RankPace()), 0.0, 100.0));
 			return dir > 0 ? max(t, was) : min(t, was);
 		}
 		if (RankOn() && RankCur() >= 0)
@@ -234,7 +259,7 @@ extend class RSQMB_Handler
 	const RANK_BOSS_UP = 6.0;       // a Boss won (2026-12-08: was 4 either way)
 	const RANK_BOSS_DOWN = 3.0;     // a Boss lost
 	// MAP LIMIT BACK, ON/OFF IN THE MENU (owner 2026-12-08: removed it, then "bring back map limit ... raise it to 8 ...
-	// toggle on off ... we are ranking up like 9 ranks in the first map now"): the ceiling starts at CEIL_START (3, Green) on
+	// toggle on off ... we are ranking up like 9 ranks in the first map now"): the ceiling starts at CEIL_START (3, Blue: 1 Common, 2 Green, 3 Blue) on
 	// the first map instead of Common, and play moves Rank in a window of CEIL_WINDOW (8) colours under it instead of 3.
 	static bool CeilOn() { let c = RSQMB_CvKeep.Find('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
 	// the map's place in its set: (index from 0, count of maps); -1 when the name says nothing
@@ -304,6 +329,13 @@ extend class RSQMB_Handler
 	{
 		int i, n;
 		[i, n] = MapStep();
+		// by the maps' size (mapchain.zs HealthShare), when the set was scanned; else by the map's place in the order
+		if (i >= 0 && n >= 3 && CI('rsqmb_rank_ceil_size', 1) != 0 && CI('rsqmb_scan', 1) != 0)
+		{
+			let mo = RSQMB_MapOrder.Get();
+			double p = mo ? mo.HealthShare(level.MapName, RSQMB_MapScan.Get()) : -1;
+			if (p >= 0) return clamp(CEIL_START + int(round((CEIL_TOP - CEIL_START) * p)), CEIL_START, CEIL_TOP);
+		}
 		return CeilTierOf(i, n);
 	}
 	static clearscope int CeilTierOf(int i, int n)
@@ -331,13 +363,13 @@ extend class RSQMB_Handler
 		c.SetFloat(r);
 		rkShadowKnown.Push(r);
 		rkShadow = r; rkShadowAt = gametic;
-		if (debug) Console.Printf("RSQMB rank t%d %.2f -> %.2f (%s), colour %s", level.maptime, was, r, why, TierText(TierOfRank(r)));
+		if (debug) Console.Printf("RSQMB rank t%d %.2f -> %.2f (%s), color %s", level.maptime, was, r, why, TierText(TierOfRank(r)));
 	}
 	// a Score life earned (+rsqmb_rank_life_won, 6) or lost (-rsqmb_rank_life_lost, 3), RSQ Score
 	void RankLife(bool won)
 	{
 		if (!RankOn() || RankCur() < 0) return;
-		double d = won ? CF('rsqmb_rank_life_won', 6.0) : -CF('rsqmb_rank_life_lost', 3.0);
+		double d = (won ? CF('rsqmb_rank_life_won', 6.0) : -CF('rsqmb_rank_life_lost', 3.0)) * RankPace();
 		RankSet(RankCur() + d, won ? "a Score life earned" : "a Score life lost");
 	}
 	void RankAdd(double d, String why)
@@ -345,12 +377,12 @@ extend class RSQMB_Handler
 		if (!RankOn()) return;
 		double r = RankCur();
 		if (r < 0) return;
-		RankSet(r + d * clamp(CF('rsqmb_rank_speed', 1.0), 0.0, 4.0), why);
+		RankSet(r + d * clamp(CF('rsqmb_rank_speed', 1.0), 0.0, 4.0) * RankPace(), why);
 	}
 
 	// THE COMEBACK (owner 2026-12-07 20:19, "do both right now"): RSQ SlowMo's DOWN tells power.zs RSQMB_RSQDownJoin.
 	// A REVIVE (you got up) gives back RANK_REVIVE, what going DOWN cost; the DOWN's first REVENGE (a target killed by
-	// you) adds RANK_REVENGE once. So a DOWN you fight your way out of ends +2, one you get up from evens out.
+	// you) adds RANK_REVENGE once (0 since 2026-12-19). So a DOWN you get up from evens out.
 	void RankComeback(int pn, bool revenge)
 	{
 		if (pn < 0 || pn >= MAXPLAYERS) return;
@@ -358,7 +390,7 @@ extend class RSQMB_Handler
 		{
 			if (rkRevenged[pn]) return;
 			rkRevenged[pn] = true;
-			RankAdd(RANK_REVENGE, "a REVENGE");
+			if (RANK_REVENGE > 0) RankAdd(RANK_REVENGE, "a REVENGE");
 		}
 		else RankAdd(RANK_REVIVE, "a REVIVE");
 	}
@@ -373,10 +405,10 @@ extend class RSQMB_Handler
 		if (!RankOn()) return;
 		double r = RankCur();
 		if (r < 0) return;
-		if (CeilOn()) { RankSet(r + (up ? RANK_BOSS_UP : -RANK_BOSS_DOWN), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
+		if (CeilOn()) { RankSet(r + (up ? RANK_BOSS_UP : -RANK_BOSS_DOWN) * RankPace(), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
 		double lo = (t - 1) * RANK_BAND, hi = t * RANK_BAND;
-		if (up) RankSet(max(r, lo + RANK_HYS + 0.5), String.Format("a Boss won: colour %s", TierText(t)));
-		else RankSet(min(r, hi - RANK_HYS - 0.5), String.Format("a Boss lost: colour %s", TierText(t)));
+		if (up) RankSet(max(r, lo + RANK_HYS + 0.5), String.Format("a Boss won: color %s", TierText(t)));
+		else RankSet(min(r, hi - RANK_HYS - 0.5), String.Format("a Boss lost: color %s", TierText(t)));
 	}
 
 	// ---- the hooks (handler.zs) ---------------------------------------------------------------------------------------
@@ -513,7 +545,7 @@ extend class RSQMB_Handler
 		if (r >= cur * RANK_BAND + RANK_HYS) want = TierOfRank(r);
 		else if (r < (cur - 1) * RANK_BAND - RANK_HYS) want = TierOfRank(r);
 		if (want == cur) { rkPendTier = 0; return; }
-		if (busy) { if (rkPendTier != want && debug) Console.Printf("RSQMB rank: colour %s waits for the fight to end", TierText(want)); rkPendTier = want; return; }
+		if (busy) { if (rkPendTier != want && debug) Console.Printf("RSQMB rank: color %s waits for the fight to end", TierText(want)); rkPendTier = want; return; }
 		RankTierWrote(want);   // pending until the cvar shows it (rkTierSeen = want)
 		wc.SetInt(want);
 		rkPendTier = 0;

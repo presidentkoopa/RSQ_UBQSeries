@@ -37,6 +37,7 @@ There is no key, no button and no hand move of its own. The mod answers what you
 | Kill with a last hit well past zero | OVERKILL over the number | Overkill Word: On (default Off) |
 | Hit a monster | What the hit took off stays lit white on the bar half a second, then drains | Damage Chunk: On (default Off) |
 | Gain a level with Reward Words on HUD or Both | LEVEL UP! banner with PLAYER LV n and +1 UPGRADE; a gun's level shows its name, a big LV n and NEW UPGRADE by the gun | Reward Words: HUD or Both (default World); Banners: On (default) |
+| Be given player levels (an RSQ Miniboss win, its kiosk's helmet) | A +N PLAYER LEVEL(S) chip on that moment's banner: BOSS DEFEATED! (+1), BIG BOSS DEFEATED! (+2), LEVEL UP! for the helmet, with CHOOSE IT: THE INFO KEY low in the view | RSQ Gun Bonsai VR, RSQ Miniboss; Banners: On (default) |
 | Gain a level with Reward Words on HUD or Both and Banners off | The old band across the view (player), or a small tag at the hand (gun) | Banners: Off (default On) |
 | Hurt a LegenDoom legendary until it rises | THREAT! over it for 3 seconds | Threat Word: On (default Off); LegenDoom |
 
@@ -61,7 +62,8 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Damage Numbers | On | Numbers pop off a monster for each hit. |
 | Number Size | 1 (0.25 to 3) | How big the damage numbers are. |
 | **Banners** | | |
-| Scene Music | On | A Boss fight and being DOWN play their own track in place of the level music; the level music comes back from its start after. |
+| Scene Music | On | A Boss fight and being DOWN play their own track. |
+| Scene Music Mode | Over My Music | Over My Music: your song (a music mod's, like SynthDoom's) keeps playing silent under the track and fades back in where it has got to. In Place of My Music: the track replaces the music and your song comes back from its start. |
 | Test and Debug | (page) | Every look and number of bars, numbers, bits and banners, and the logs. |
 | Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. Asks first. |
 
@@ -154,6 +156,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Boss Gold Fountain | 20 (0 to 100) | Gold bits a Boss throws on top of its bits. |
 | Champion Gold Fountain | 6 (0 to 50) | Gold bits a legendary champion throws on top of its bits. |
 | Big Boss Gold Fountain | 180 (0 to 300) | Gold bits a Big Boss throws. |
+| Tier-Sized Boss Gold | On | A Boss's gold is a fountain that grows with the World Tier (200 gold at the first color, 560 at Red; a Big Boss 900 to 1,800), and none of its other bits are gold. Off: a share of its own bits, which grows with its health. |
 | Gold Bits Vanish After | 20 (5 to 60) | How long a gold bit stays before it vanishes. |
 | Steel Bits | On | Steel bits repair the guns in your hands. |
 | Steel Share | 15 (0 to 100) | The percent of a kill's bits that are steel. |

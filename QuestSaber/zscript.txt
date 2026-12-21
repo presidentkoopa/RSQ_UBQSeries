@@ -6186,19 +6186,43 @@ class UBQS_Remote : Actor
 		EventHandler.SendNetworkEvent("rsm_pulse", ms, 35);
 		EventHandler.SendNetworkEvent("ubqs_remoteslowmo");
 	}
+	// PAID ROUNDS A MAP (2026-12-19, design/ECONOMY.md 7.4, owner: "Farms"): the remote could be called from the options in
+	// any quiet room with no limit on rounds, each round paying more RSQ Score than the last and every Remote Down healing
+	// 25: ten rounds were about 29,000 points (three Score lives at the bar's least size) and 250 health. Now only the
+	// first Paid Rounds (ubqs_remote_paid, 2) rounds cleared on a map pay Score and heal (about 2,700 points and 50 health
+	// at the default level: under a third of the smallest 1UP bar). Past them it is practice: the remote, its slow motion
+	// and its counts go on as before, and nothing is paid. The count is the trainee's for the map (UBQS_RemotePaid),
+	// however often the remote is called. 0: no limit, as before.
+	int PaidCap() { let c = CVar.FindCVar("ubqs_remote_paid"); return c ? max(0, c.GetInt()) : 2; }
+	UBQS_RemotePaid PaidTok()
+	{
+		if (!trainee) return null;
+		let t = UBQS_RemotePaid(trainee.FindInventory("UBQS_RemotePaid"));
+		if (!t) { trainee.GiveInventory("UBQS_RemotePaid", 1); t = UBQS_RemotePaid(trainee.FindInventory("UBQS_RemotePaid")); }
+		if (t && !(t.map ~== level.MapName)) { t.map = level.MapName; t.rounds = 0; }
+		return t;
+	}
+	bool Paid() { int cap = PaidCap(); if (cap <= 0) return true; let t = PaidTok(); return !t || t.rounds < cap; }
 	void Pay(String label, int pts)
 	{
+		if (!Paid()) return;
 		points += pts;
 		UBQS_Data.Award(trainee, label, pts);
 	}
 	void Down()
 	{
 		int bonus = int(300 * Level() * (1.0 + 0.5 * round));
+		bool paid = Paid();
 		Pay("Remote Down", bonus);
 		// FOUR HITS HEAL (owner 11-10: "four successful hits on the training droid restore 25 health, because why not?")
-		if (trainee && trainee.health > 0) trainee.GiveBody(25);
+		if (paid && trainee && trainee.health > 0) trainee.GiveBody(25);
+		int cap = PaidCap();
+		let tok = PaidTok();
+		if (paid && tok) tok.rounds++;
 		Slow(SLOW_DOWN);
-		if (trainee) trainee.A_Print(String.Format("REMOTE DOWN!  +%d\nround %d cleared -- best streak %d", bonus, round + 1, best), 3.0);
+		if (trainee && !paid) trainee.A_Print(String.Format("REMOTE DOWN!  practice\nround %d cleared -- best streak %d\nthis map's %d paid round%s are used", round + 1, best, cap, cap == 1 ? "" : "s"), 3.0);
+		else if (trainee && cap > 0 && tok && tok.rounds >= cap) trainee.A_Print(String.Format("REMOTE DOWN!  +%d\nround %d cleared -- best streak %d\nlast paid round on this map", bonus, round + 1, best), 3.0);
+		else if (trainee) trainee.A_Print(String.Format("REMOTE DOWN!  +%d\nround %d cleared -- best streak %d", bonus, round + 1, best), 3.0);
 		A_StartSound("ubqs/rsad", CHAN_VOICE, 0, 1.0);
 		UBQS_FX.Fx(pos + (0, 0, height * 0.5), 'UXRE', 1, 3, 0.14, 1.0);
 		downUntil = level.maptime + BACK_AFTER;
@@ -6523,6 +6547,14 @@ class UBQS_PanelGlyph : Actor
 	States { Spawn: TNT1 A -1 Bright; Stop; }
 }
 // carried while your training remote is out: RSQ Score's wrist digits step aside for the panel (looked up by name)
+// the trainee's paid rounds on this map (UBQS_Remote Paid / Down)
+class UBQS_RemotePaid : Inventory
+{
+	String map;
+	int rounds;
+	Default { +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE +INVENTORY.QUIET Inventory.MaxAmount 1; }
+}
+
 class UBQS_RemoteOut : Inventory
 {
 	Default { +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE +INVENTORY.QUIET Inventory.MaxAmount 1; }

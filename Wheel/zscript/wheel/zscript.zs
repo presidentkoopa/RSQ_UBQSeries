@@ -7174,7 +7174,7 @@ class wr_Rig : EventHandler
 				double hb = bearingForIndex(hc, mTypes.Size()) + handRollOf(pmo, mRigHand) * cv("wr_roll", 0.0);
 				Vector3 vr = (cos(pmo.angle - 90), sin(pmo.angle - 90), 0);
 				mAnchor -= vr * (cos(hb) * r0) + (0, 0, sin(hb) * r0 + cv("wr_rise", 2.0) * sc0);
-				if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: opened centred on card %d (bearing %.0f, radius %.1f)", hc, hb, r0);
+				if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: opened centered on card %d (bearing %.0f, radius %.1f)", hc, hb, r0);
 			}
 		}
 
@@ -10215,7 +10215,7 @@ class wr_Rig : EventHandler
 		double fit = min(panelWNow() * 0.70 / wr_CardProp.Across(row), panelHNow() * 0.55 / propH);
 		double cz = wr_CardProp.MeshZ(row) / ps + wr_CardProp.OffZ(row);
 		if (cvBool("wr_debug", false))
-			Console.Printf("RSQ Wheel card %s: prop %s %s %d, fit %.3f, centre %.2f %.2f %.2f", c.GetClassName(), a.GetClassName(),
+			Console.Printf("RSQ Wheel card %s: prop %s %s %d, fit %.3f, center %.2f %.2f %.2f", c.GetClassName(), a.GetClassName(),
 				wr_CardProp.SpriteOf(row), a.frame, fit, wr_CardProp.CX(row), wr_CardProp.CY(row), cz);
 		pushCardModel(a, fit, cz, wr_CardProp.CX(row), wr_CardProp.CY(row));
 		return true;

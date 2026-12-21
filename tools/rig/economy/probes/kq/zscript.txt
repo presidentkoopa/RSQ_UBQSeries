@@ -1,0 +1,64 @@
+version "4.14"
+class KQ_Probe : EventHandler
+{
+	static const String GUNS[] = { "Rifle", "Shot_Gun", "BrutalPistol" };
+	static const int W[] = { 1, 4, 7, 10 };
+	static Service Lg() { return ServiceIterator.Find("RSLD_KioskService").Next(); }
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let pm = players[consoleplayer].mo;
+		if (!pm) return;
+		let lg = Lg();
+		if (e.Name ~== "kq_odds")
+		{
+			// the odds BD22 VR rolls at tier t on one gun, n rolls: rarity tally and how many are BD22 VR's own seven
+			int n = e.Args[0] > 0 ? e.Args[0] : 2000;
+			for (int k = 0; k < 4; k++)
+			{
+				for (int mode = 0; mode < 2; mode++)
+				{
+					int t = mode == 0 ? (min(13, W[k] + 2) - 1) / 3 + 1 : W[k] + 1;   // before: the fight's bucket + 1; now: world + 1
+					int c[4]; c[0] = 0; c[1] = 0; c[2] = 0; c[3] = 0; int own = 0; int tot = 0;
+					int any3 = 0;
+					for (int i = 0; i < n; i++)
+					{
+						bool rare = false;
+						for (int g = 0; g < 3; g++)
+						{
+							String o = lg.GetString("roll.gun", GUNS[g], 1, t, null);
+							Array<String> f; o.Split(f, "|");
+							if (f.Size() < 4) continue;
+							int r = f[1].ToInt(); c[clamp(r, 0, 3)]++; tot++;
+							if (r >= 2) rare = true;
+							if (f[2] ~== "Juggling" || f[2] ~== "Conducting" || f[2] ~== "Exposing" || f[2] ~== "Deflecting" || f[2] ~== "Dilating" || f[2] ~== "Harvesting" || f[2] ~== "Flipping") own++;
+						}
+						if (rare) any3++;
+					}
+					Console.Printf("KQ odds world %d %s tier %d: C %.1f U %.1f R %.1f E %.1f | a Rare among 3 offers %.1f%% | BD22 VR's own effects %.1f%% of %d offers", W[k], mode == 0 ? "OLD" : "NEW", t,
+						100.0 * c[0] / tot, 100.0 * c[1] / tot, 100.0 * c[2] / tot, 100.0 * c[3] / tot, 100.0 * any3 / n, 100.0 * own / tot, tot);
+				}
+			}
+		}
+		else if (e.Name ~== "kq_drop")
+		{
+			// the real path: RSQ Miniboss drops a kiosk for a Boss at world tier Args[0], bucket Args[1]
+			Console.Printf("KQ drop: Miniboss reads world tier %d (asked %d)", RSQMB_Handler.WorldTierNow(), e.Args[0]);
+			let boss = Actor.Spawn("DoomImp", pm.Vec3Angle(160, pm.angle, 0));
+			let k = RSQMB_Kiosk.Drop(boss, e.Args[1], pm, false);
+			Console.Printf("KQ drop: world %d bucket %d -> kiosk %s, odds tier %d, %d offers", e.Args[0], e.Args[1], k ? "yes" : "NO", k ? k.tier : -1, k ? k.offer.Size() : 0);
+			if (k) k.Destroy();
+			if (boss) boss.Destroy();
+		}
+		else if (e.Name ~== "kq_mg")
+		{
+			pm.GiveInventory("Machinegun", 1); pm.GiveInventory("MG42", 1);
+			Console.Printf("KQ mg before: Machinegun yours '%s' | MG42 yours '%s'", lg.GetString("yours", "5|0|Raging|Machinegun", 0, 0, pm), lg.GetString("yours", "5|0|Raging|MG42", 0, 0, pm));
+			int g = lg.GetInt("give", "5|1|Painful|Machinegun", 0, 0, pm);
+			Console.Printf("KQ mg give Painful to the Machinegun: %d", g);
+			Console.Printf("KQ mg after: Machinegun yours '%s' | MG42 yours '%s'", lg.GetString("yours", "5|0|Raging|Machinegun", 0, 0, pm), lg.GetString("yours", "5|0|Raging|MG42", 0, 0, pm));
+			g = lg.GetInt("give", "5|2|Lucky|MG42", 0, 0, pm);
+			Console.Printf("KQ mg give Lucky to the MG42: %d", g);
+			Console.Printf("KQ mg end: Machinegun yours '%s' | MG42 yours '%s' | guns free: %s", lg.GetString("yours", "5|0|Raging|Machinegun", 0, 0, pm), lg.GetString("yours", "5|0|Raging|MG42", 0, 0, pm), lg.GetString("guns", "free", 0, 0, pm));
+		}
+	}
+}

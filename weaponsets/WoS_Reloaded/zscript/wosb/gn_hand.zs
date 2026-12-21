@@ -502,7 +502,7 @@ class WOSB_GN_Handler : EventHandler
 				double miss = (c - rd * along).Length();
 				if (miss > WOSB_GN_Thrown.ShotR())
 				{
-					if (miss < 2 * WOSB_GN_Thrown.SHOT_R && Debug(pmo.player)) Console.Printf("RSQGN shot missed t%d: hand %d, %.1f units off its centre, reach %.1f", level.maptime, r, miss, WOSB_GN_Thrown.ShotR());
+					if (miss < 2 * WOSB_GN_Thrown.SHOT_R && Debug(pmo.player)) Console.Printf("RSQGN shot missed t%d: hand %d, %.1f units off its center, reach %.1f", level.maptime, r, miss, WOSB_GN_Thrown.ShotR());
 					continue;
 				}
 				if (g.age < WOSB_GN_Thrown.SHOT_GRACE)
@@ -510,7 +510,7 @@ class WOSB_GN_Handler : EventHandler
 					if (Debug(pmo.player)) Console.Printf("RSQGN shot ignored t%d: the grenade is %d tics out of the hand (grace %d)", level.maptime, g.age, WOSB_GN_Thrown.SHOT_GRACE);
 					continue;
 				}
-				if (Debug(pmo.player)) Console.Printf("RSQGN shot ray t%d (%s): hand %d, %.0f units out, %.1f units off its centre (reach %.1f)", level.maptime, how, r, along, miss, WOSB_GN_Thrown.ShotR());
+				if (Debug(pmo.player)) Console.Printf("RSQGN shot ray t%d (%s): hand %d, %.0f units out, %.1f units off its center (reach %.1f)", level.maptime, how, r, along, miss, WOSB_GN_Thrown.ShotR());
 				EventHandler.SendNetworkEvent("wosb_gn_skeet", g.serial, how == "railgun" ? 1 : 0);	// the grenade itself, by its serial (a fast one moves far in the tic the event takes)
 				return;
 			}

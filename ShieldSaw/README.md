@@ -73,7 +73,7 @@ Options > Radiant Silvergun Options > RSQ ShieldSaw
 | **Basics** | | |
 | Start With Shield | On | Enable the ShieldSaw. Equip and put away with Pad X. |
 | Perfect Block | On | A well-timed block will stagger a melee attacker, or send back a fireball faster. |
-| Blocked Shots | Returned | Returned: fireballs bounce back at monsters. Cancelled: they just stop. |
+| Blocked Shots | Returned | Returned: fireballs bounce back at monsters. Canceled: they just stop. |
 | Debug Log | Off | Prints trigger let-gos, pose and decisions to the console. |
 | Show Block Area | Off | Draws the blocking plate as particles every tic. |
 | **Shield** | | |

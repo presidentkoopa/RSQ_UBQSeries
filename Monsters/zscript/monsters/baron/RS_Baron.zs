@@ -1440,7 +1440,7 @@ class RS_PurpleBaron : BaronOfHell   // CH Barons.txt:2524
 		PainSound "baron/pain";
 		DeathSound "baron/death";
 		ActiveSound "baron/active";
-		Obituary "%o , thee faced the might of royal coloured baron";
+		Obituary "%o , thee faced the might of royal colored baron";
 		Translation "16:31=[235,156,254]:[207,27,181]","32:47=[194,20,164]:[60,23,30]","144:151=[209,79,227]:[130,47,90]","255:255=254:254","13:15=254:254","0:0=247:247","194:207=174:191";
 		Tag "Royal BaronOfHell";
 	}

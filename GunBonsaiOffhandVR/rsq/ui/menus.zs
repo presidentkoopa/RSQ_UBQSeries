@@ -43,6 +43,7 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 	override void Init(Menu parent)
 	{
 		super.Init(parent);
+		MenuSound("rsqgb/menu/levelup");   // countdown (owner 12-18 19:05): a level waits, choose
 		isPlayer = ForPlayer();
 		let st = data.stats;
 		giver = st ? st.currentEffectGiver : null;
@@ -84,9 +85,17 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 	{
 		if (picked || i < 0 || i >= Count()) return;
 		picked = true;
-		MenuSound("menu/choose");
+		MenuSound("rsqgb/menu/choose");
 		EventHandler.SendNetworkEvent("bonsai-choose-level-up-option", i);
 		Close();
+	}
+
+	// Closed any other way (the menu key clearing every menu, a load): the level is put off too, never left claimed by a
+	// giver with no screen open (Gun Bonsai would then open no other level-up until a map change).
+	override void OnDestroy()
+	{
+		if (!picked) { picked = true; EventHandler.SendNetworkEvent("rsqgb-defer-level-up"); }
+		super.OnDestroy();
 	}
 
 	override void Ticker()
@@ -103,11 +112,11 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 		{
 		case MKEY_Left:
 		case MKEY_Up:
-			if (n > 0) { sel = (sel + n - 1) % n; MenuSound("menu/cursor"); }
+			if (n > 0) { sel = (sel + n - 1) % n; MenuSound("rsqgb/menu/cursor"); }
 			return true;
 		case MKEY_Right:
 		case MKEY_Down:
-			if (n > 0) { sel = (sel + 1) % n; MenuSound("menu/cursor"); }
+			if (n > 0) { sel = (sel + 1) % n; MenuSound("rsqgb/menu/cursor"); }
 			return true;
 		case MKEY_PageUp:
 			sel = max(0, sel - 4); return true;
@@ -117,11 +126,16 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 			Pick(sel);
 			return true;
 		case MKEY_Back:
-			// Gun Bonsai's rule: leaving the level-up menu refuses the level.
+			// Leaving the level-up screen puts the level off, free (owner 12-18 19:13; Gun Bonsai's own rule refused it
+			// and took its XP): it waits, and the info key opens it again. Closed here, not by super, whose back beep
+			// would cut our soft blip (owner 12-19 01:21: no buzz, backing out no longer refuses).
 			if (!picked)
 			{
 				picked = true;
-				EventHandler.SendNetworkEvent("bonsai-choose-level-up-option", -1);
+				EventHandler.SendNetworkEvent("rsqgb-defer-level-up");
+				MenuSound("rsqgb/menu/cursor");   // soft (owner 12-19 01:21): backing out no longer refuses, so no buzz
+				Close();
+				return true;
 			}
 			return super.MenuEvent(mkey, fromcontroller);
 		}
@@ -293,13 +307,13 @@ class RSQUI_StatusMenu : RSQUI_Menu
 		if (n == 0) return;
 		cur = (cur + d + n) % n;
 		Remember();
-		MenuSound("menu/cursor");
+		MenuSound("rsqgb/menu/cursor");
 	}
 
 	void JumpTo(int kind, int hand)
 	{
 		for (int i = 0; i < rows.Size(); i++)
-			if (rows[i].kind == kind && (kind == 2 || rows[i].hand == hand)) { cur = i; Remember(); MenuSound("menu/cursor"); return; }
+			if (rows[i].kind == kind && (kind == 2 || rows[i].hand == hand)) { cur = i; Remember(); MenuSound("rsqgb/menu/cursor"); return; }
 	}
 
 	override bool MenuEvent(int mkey, bool fromcontroller)
@@ -316,7 +330,7 @@ class RSQUI_StatusMenu : RSQUI_Menu
 			if (r && r.kind != 0)
 			{
 				if (r.kind == 1) SendHand(r.hand);
-				MenuSound("menu/change");
+				MenuSound("rsqgb/menu/cursor");
 				EventHandler.SendNetworkEvent("bonsai-tune-upgrade", r.kind == 1 ? 1 : 0, r.index, d);
 			}
 			else if (r)
@@ -329,7 +343,7 @@ class RSQUI_StatusMenu : RSQUI_Menu
 			if (r && r.kind != 0)
 			{
 				if (r.kind == 1) SendHand(r.hand);
-				MenuSound("menu/choose");
+				MenuSound("rsqgb/menu/toggle");
 				EventHandler.SendNetworkEvent("bonsai-toggle-upgrade", r.kind == 1 ? 1 : 0, r.index);
 			}
 			else if (r) JumpTo(1, r.hand);

@@ -86,3 +86,23 @@ nosave int rsq_gb_level_cost = 4000;    // owner 2026-12-16 06:12: "change gbovr
 // GUN LEVELS PER PLAYER LEVEL (owner 2026-12-16 06:12: "first player level gotten at 3 gun levels"): Gun Bonsai's own
 // bonsai_gun_levels_per_player_level is 7 and a savegame restores it, so the patch keeps its own, nosave; 0 = use Gun Bonsai's.
 nosave int rsq_gb_player_levels = 3;
+
+// MAP CLEAR BONUS (owner 2026-12-18; rsq/zscript/mapclear.zs): a cleared map gives its best gun a free level. Each goal is the
+// percentage of the map's kills / secrets / items needed, 0 = not asked. Items default off: drops and mods add countable
+// items mid-map, so 100% is often out of reach.
+nosave int rsq_gb_mapclear = 1;
+nosave int rsq_gb_mc_kills = 90;
+nosave int rsq_gb_mc_secrets = 100;
+nosave int rsq_gb_mc_items = 0;
+
+// STARTING PLAYER LEVELS (owner 2026-12-19; rsq/zscript/growth.zs): player levels waiting at the start of a new game, 0-10.
+nosave int rsq_gb_start_levels = 0;
+nosave int rsq_gb_expanded1 = 1;   // Expanded Gun Bonsai: ON by default since 2026-12-19 06:30 (owner: "sure, whatever, but this monster and economy shit is game balance"). It was rsq_gb_expanded, off (02:55); renamed so a saved 0 does not hold. It gates Gun Bonsai VR's own additions only (the series cards, Overcharge, player XP without a gun, the kiosk's helmet, levels for a won fight); the series' balance (gold, the 1UP bar, level costs) no longer asks it
+nosave int rsq_gb_level_step = 2000;   // Expanded Gun Bonsai (2026-12-19, design/ECONOMY.md 6.2): level N costs rsq_gb_level_cost + this x (N - 1); 0: rsq_gb_level_cost x N as without Expanded
+nosave int rsq_gb_risen_xp = 25;   // Risen Monster XP (owner 2026-12-19): the percent of its XP a monster raised from the dead pays (an Arch-vile's raise, an Abyss monster's second life)
+nosave int rsq_gb_set_scale = 1;   // Scale Costs to the Map Set (owner 2026-12-19): with Expanded Gun Bonsai on, level costs x RSQ Miniboss's rsqmb_set_scale (the loaded maps' monsters against Doom II)
+nosave int rsq_gb_nogun = 1;
+nosave int rsq_gb_overcharge = 3;   // owner 2026-12-19: the most levels Overcharge adds (UpgradeBag RsqOvercharge); 0 off   // owner 2026-12-19: kicks, quick grenades and other no-gun hits feed the player pool
+
+// TEST ONLY, no menu row: logs each new-game menu sound RSQGB_MenuSounds plays (TestRig/gbovr/menuwalk)
+nosave bool rsqgb_menusound_debug = false;

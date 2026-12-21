@@ -1,0 +1,44 @@
+// ============================================================
+// Gun Bonsai VR / Offhand Patch -- SNDINFO (owner 2026-12-18: arcade menu sounds)
+// ============================================================
+//
+// Named SNDINFO.rsq, not SNDINFO, so it never replaces Gun Bonsai's own: every
+// SNDINFO lump in every archive is read, whatever its extension.
+//
+// The owner's six arcade sounds (19:05), by his file names:
+//   select      rsqgb_cur (+ rsqgb_cu2 a semitone up, rsqgb_cu3 a semitone down)
+//   win         rsqgb_ok
+//   insertcoin  rsqgb_mm
+//   confirm     rsqgb_cnf
+//   countdown   rsqgb_cnt
+//   denied      rsqgb_no: its first 0.42 s (the double buzz), faded, 9 dB down;
+//               the full file is a 2 s buzzer at full scale
+// Our screens (STATUS, level-up) used to borrow the engine's menu/cursor,
+// menu/choose and menu/change; they have their own names, rsqgb/menu/*, so these
+// play on Gun Bonsai VR's screens and the way into a game, and nowhere else.
+
+// select: moving between rows and cards, tuning a value left/right. One of three
+// pitches (the plain one twice as often), so a held stick doesn't repeat one blip
+rsqgb/menu/cursor1  rsqgb_cur
+rsqgb/menu/cursor2  rsqgb_cu2
+rsqgb/menu/cursor3  rsqgb_cu3
+$random rsqgb/menu/cursor { rsqgb/menu/cursor1 rsqgb/menu/cursor1 rsqgb/menu/cursor2 rsqgb/menu/cursor3 }
+$limit rsqgb/menu/cursor 2
+
+rsqgb/menu/choose   rsqgb_ok    // win: picking a level-up's upgrade
+rsqgb/menu/toggle   rsqgb_cnf   // confirm: turning an upgrade on or off on the STATUS screen
+rsqgb/menu/levelup  rsqgb_cnt   // countdown: a level-up screen opens
+rsqgb/menu/denied   rsqgb_no    // denied: No to the difficulty's "are you sure?" (a level-up back-out is the select blip, 12-19)
+
+// insertcoin: played by RSQGB_MenuSounds (rsq/ui/mainmenu_sound.zs) on each pick on the
+// way into a game (main menu, game mode, episode, difficulty, the difficulty's "are you
+// sure?"), and only there. The engine's own menu/choose is not touched.
+rsqgb/menu/main     rsqgb_mm
+
+// QUIT (owner 2026-12-19 02:14: "there was a cancel / denied sound we didn't use? i wanted it for quitting and confirming
+// the quit when we're done playing"): the pack's denied sound WHOLE (2.1 s; rsqgb_no is its first 0.42 s), -9 dB as rsqgb_no.
+// Played when Quit Game is picked (rsq/ui/mainmenu_sound.zs) and on Yes: the engine plays GameInfo's quitsound -- Doom 2's
+// menu/quit2, Doom 1's menu/quit1, each a random monster noise -- and waits 3 s for it before it closes.
+rsqgb/menu/quit     rsqgb_qt
+$alias menu/quit1 rsqgb/menu/quit
+$alias menu/quit2 rsqgb/menu/quit

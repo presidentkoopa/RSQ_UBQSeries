@@ -17,6 +17,9 @@ class TFLV_WeaponInfo : Object play {
   double XP;
   double maxXP;
   uint level;
+  // RSQ PATCH (Respec, 2026-12-19): the highest level this gun had before a respec. LegenDoom effects (one every N gun
+  // levels) were given for those levels already; climbing back through them gives none again.
+  uint rsqLDFloor;
   TFLV_LegendoomWeaponInfo ld_info;
 
   // VR PATCH: last gametic at which a live DoT named this info as a creditor.
@@ -61,26 +64,9 @@ class TFLV_WeaponInfo : Object play {
     ld_info.Rebind(self);
   }
 
-  void ToggleUpgrade(uint index) {
-    let upgrade = upgrades.upgrades[index];
-    upgrade.enabled = !upgrade.enabled;
-    if (upgrade.enabled) {
-      upgrade.OnActivate(stats, self);
-    } else {
-      upgrade.OnDeactivate(stats, self);
-    }
-  }
-
-  void TuneUpgrade(uint index, int amount) {
-    let upgrade = upgrades.upgrades[index];
-    if (!upgrade.enabled) return;
-    let old_level = upgrade.level;
-    upgrade.level = clamp(upgrade.level + amount, 1, upgrade.max_level);
-    if (old_level != upgrade.level) {
-      upgrade.OnDeactivate(stats, self);
-      upgrade.OnActivate(stats, self);
-    }
-  }
+  // RSQ PATCH (Overcharge, UpgradeBag RsqOvercharge): switched off or tuned down, an upgrade banks levels for the others
+  void ToggleUpgrade(uint index) { upgrades.RsqToggle(index, stats, self); }
+  void TuneUpgrade(uint index, int amount) { upgrades.RsqTuneBy(index, amount, stats, self); }
 
   void OnActivate() {
     self.upgrades.OnActivate(stats, self);
@@ -231,8 +217,34 @@ class TFLV_WeaponInfo : Object play {
 
   // VR PATCH (owner 2026-12-16 08:48: "why does pistol and fist show 2000 ... get it to 4k to level up"): every gun
   // costs the same, rsq_gb_level_cost x level. Gun Bonsai's melee and wimpy multipliers (0.5 each) are not applied.
+  // EXPANDED GUN BONSAI: THE FLATTER CLIMB (2026-12-19, design/ECONOMY.md 6.2, owner: "4000 + 2000 x (N-1)"). Level N cost
+  // rsq_gb_level_cost x N: a gun's 10th level cost ten times its first, while a map's XP only grows about x3 from Green to
+  // Red, so late maps paid 0.44 player levels where early ones paid more. With Expanded Gun Bonsai on, level N costs
+  // rsq_gb_level_cost + rsq_gb_level_step (2000) x (N - 1): the first level is still 4000, the 10th 22,000 (was 40,000);
+  // about 0.8 player levels a late map and 23 by MAP29 (was 16) on the Doom II model. Step 0, or Expanded off: as before.
+  static double RSQ_LevelStep() {
+    // (game balance, not an Expanded Gun Bonsai extra: owner 2026-12-19 06:30. Its own row is its switch: 0)
+    let c = CVar.FindCVar("rsq_gb_level_step");
+    return c ? max(0, c.GetInt()) : 2000;
+  }
+  // SCALED TO THE MAP SET (owner 2026-12-19 05:59: "adjust this dynamically depending on maps and monsters detected"):
+  // RSQ Miniboss's map set scan (its mapscan.zs) writes rsqmb_set_scale, the loaded set's monster health a map against
+  // Doom II's, which these costs were sized on. With Expanded Gun Bonsai on and Scale Costs to the Map Set on
+  // (rsq_gb_set_scale), every level cost is multiplied by it (0.25 to 10): a set with twice Doom II's monsters a map costs
+  // twice the XP a level, so it pays the same levels a map. 1 without the scan, on Doom II, or with Expanded off.
+  static double RSQ_SetScale() {
+    let on = CVar.FindCVar("rsq_gb_set_scale");
+    if (on && on.GetInt() == 0) return 1.0;
+    let c = CVar.FindCVar("rsqmb_set_scale");
+    return c ? clamp(c.GetFloat(), 0.25, 10.0) : 1.0;   // (0.5 to 4 until 2026-12-19 06:55: packs of several hundred monsters a map)
+  }
+  static double RSQ_CostOf(double level) {
+    double step = RSQ_LevelStep();
+    if (step <= 0) return RSQ_LevelCost() * level;
+    return (RSQ_LevelCost() + step * max(0.0, level - 1)) * RSQ_SetScale();
+  }
   double GetXPForLevel(uint level) const {
-    return RSQ_LevelCost() * double(level);
+    return RSQ_CostOf(double(level));
   }
 
   void AddXP(double newXP) {
@@ -336,6 +348,7 @@ class TFLV_WeaponInfo : Object play {
       // level-up is stored on the main saber's record, where the saber and the Force read it (rsq up_saber.zs).
       let into = PoolHolder(upgrade);
       into.upgrades.AddUpgrade(upgrade).OnActivate(stats, into);
+      into.upgrades.RsqOvercharge(stats, into);   // RSQ PATCH (Overcharge): the new level counts in the bank
       if (wpn && wpn.owner) wpn.owner.A_Log(string.format(
           StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP"),
           wpn.GetTag(), upgrade.GetName()),
@@ -344,7 +357,8 @@ class TFLV_WeaponInfo : Object play {
 
     if (TFLV_Settings.have_legendoom() && wpn && wpn.owner
         && bonsai_gun_levels_per_ld_effect > 0
-        && (level % bonsai_gun_levels_per_ld_effect) == 0) {
+        && (level % bonsai_gun_levels_per_ld_effect) == 0
+        && level > rsqLDFloor) {   // RSQ PATCH (Respec): not again for levels a respec took back
       let ldGiver = TFLV_LegendoomEffectGiver(wpn.owner.GiveInventoryType("TFLV_LegendoomEffectGiver"));
       ldGiver.info = self.ld_info;
     }

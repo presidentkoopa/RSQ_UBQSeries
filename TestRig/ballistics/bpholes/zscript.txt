@@ -1,0 +1,142 @@
+version "4.14"
+// TEST ONLY (ballistics lane, 2026-12-19). Impacts kept as data; shaders/bp/holes.fp draws them. Never ships.
+class BHHandler : EventHandler
+{
+	Array<int> imU, imV, imCol;     // the texel and its three bytes, in the order they happened
+	int made, sameCell;
+	Map<int, int> seen;
+
+	void AddImpact(Vector3 at, int kind, int size)
+	{
+		int cx = int(floor(at.x / 16)), cy = int(floor(at.y / 16)), cz = int(floor(at.z / 16));
+		int ox = clamp(int(at.x - cx * 16), 0, 15), oy = clamp(int(at.y - cy * 16), 0, 15), oz = clamp(int(at.z - cz * 16), 0, 15);
+		int u = (cx & 63) + 64 * (cz & 3), v = (cy & 63) + 64 * ((cz >> 2) & 3);
+		int r = (ox << 4) | oy, g = (oz << 4) | ((kind & 3) << 2) | (size & 3);
+		int b = ((cx >> 6) & 7) | (((cy >> 6) & 7) << 3) | (((cz >> 4) & 3) << 6);
+		imU.Push(u); imV.Push(v); imCol.Push(0xFF000000 | (r << 16) | (g << 8) | b);
+		made++;
+		int key = u | (v << 8);
+		if (seen.CheckKey(key)) sameCell++; else seen.Insert(key, 1);
+	}
+
+	static Vector3 Normal(FLineTraceData t)
+	{
+		if (t.HitType == TRACE_HitWall && t.HitLine)
+		{
+			Vector2 dl = t.HitLine.delta.Unit();
+			Vector3 n = (dl.y, -dl.x, 0);
+			if (t.LineSide == 1) n = -n;
+			return n;
+		}
+		if (t.HitType == TRACE_HitFloor) return (0, 0, 1);
+		if (t.HitType == TRACE_HitCeiling) return (0, 0, -1);
+		return (0, 0, 0);
+	}
+
+	// trace from one point toward another, and keep what it hits
+	bool At(Vector3 from, Vector3 to, int kind, int size)
+	{
+		let pm = players[0].mo;
+		Vector3 d = to - from;
+		double len = d.Length();
+		if (len < 1) return false;
+		d /= len;
+		FLineTraceData t;
+		pm.LineTrace(VectorAngle(d.x, d.y), len + 64, -asin(clamp(d.z, -1, 1)), TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, t);
+		if (t.HitType != TRACE_HitWall && t.HitType != TRACE_HitFloor && t.HitType != TRACE_HitCeiling) return false;
+		AddImpact(t.HitLocation - Normal(t) * 0.4, kind, size);
+		return true;
+	}
+
+	void Spray()
+	{
+		let pm = players[0].mo;
+		Vector3 eye = pm.pos + (0, 0, 44);
+		int before = made;
+		// the wall ahead (east): 12 x 6, ten units apart, small to large
+		for (int i = 0; i < 12; i++) for (int j = 0; j < 6; j++)
+			At(eye, (321, eye.y + 55 - i * 10, 26 + j * 10), 1, (i + j) & 3);
+		// three scorch marks on the same wall, higher up
+		for (int i = 0; i < 3; i++) At(eye, (321, eye.y + 40 - i * 40, 110), 3, 3);
+		// the floor and the ceiling ahead: 5 x 5 each, twelve units apart
+		for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++)
+		{
+			At(eye, (eye.x + 36 + i * 12, eye.y + 24 - j * 12, -1), 1, (i + j) & 3);
+			At(eye, (eye.x + 36 + i * 12, eye.y + 24 - j * 12, 193), 1, (i + j) & 3);
+		}
+		Console.Printf("BH spray: %d impacts kept as data (%d in all, %d fell in a cell that already held one)", made - before, made, sameCell);
+	}
+
+	void Scars()
+	{
+		let pm = players[0].mo;
+		Vector3 eye = pm.pos + (0, 0, 44);
+		int before = made;
+		for (int i = 0; i < 8; i++) for (int j = 0; j < 4; j++)
+			At(eye, (321, eye.y + 63 - i * 18, 26 + j * 18), 2, (i + j) & 3);
+		Console.Printf("BH scars: %d metal scars kept as data", made - before);
+	}
+
+	override void WorldHitscanFired(WorldEvent e)
+	{
+		if (!e.Thing || !e.Thing.player) return;
+		Vector3 d = e.DamagePosition - e.AttackPos;
+		double len = d.Length();
+		if (len < 8) return;
+		d /= len;
+		if (At(e.DamagePosition - d * 8, e.DamagePosition + d * 16, 1, 2))
+			Console.Printf("BH shot t%d: a real shot kept as data at %.0f %.0f %.0f", level.maptime, e.DamagePosition.x, e.DamagePosition.y, e.DamagePosition.z);
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name ~== "bh_spray") Spray();
+		else if (e.Name ~== "bh_scars") Scars();
+	}
+
+	// ---------------------------------------------------------------- the painter (ui)
+	ui transient bool uInit;
+	ui transient Canvas uCv;
+	ui transient TextureID uWhite;
+	ui transient Shape2DTransform uXf;
+	ui transient int uCur, uFills;
+
+	ui void Fill(int x0, int y0, int x1, int y1, Color col)
+	{
+		uCv.DrawTexture(uWhite, false, -3000, -3000, DTA_DestWidth, 6512, DTA_DestHeight, 6512,
+			DTA_ClipLeft, x0, DTA_ClipTop, y0, DTA_ClipRight, x1, DTA_ClipBottom, y1, DTA_Color, col);
+		uFills++;
+	}
+
+	override void UiTick()
+	{
+		if (automapactive) return;
+		if (!uInit)
+		{
+			uCv = TexMan.GetCanvas("BPIMP");
+			uWhite = TexMan.CheckForTexture("BPWHT", TexMan.Type_Any);
+			if (!uCv || !uWhite.IsValid()) { if (level.maptime % 70 == 5) Console.Printf("BH paint: no canvas or no white"); return; }
+			uInit = true;
+			uXf = new("Shape2DTransform");
+			uXf.Scale((16, 16));
+			uCv.SetTransform(uXf);
+			Fill(0, 0, 256, 264, 0xFF000000);
+			Fill(255, 258, 256, 259, 0xFFFF00FF);
+			Fill(255, 261, 256, 262, 0xFF00FF00);
+			uCv.ClearTransform();
+			uCur = 0;
+			Console.Printf("BH paint: canvas cleared and marked");
+		}
+		int n = imU.Size();
+		if (uCur >= n) return;
+		uCv.SetTransform(uXf);
+		int left = 400;
+		while (uCur < n && left > 0)
+		{
+			Fill(imU[uCur], imV[uCur], imU[uCur] + 1, imV[uCur] + 1, imCol[uCur]);
+			uCur++; left--;
+		}
+		uCv.ClearTransform();
+		if (uCur == n) Console.Printf("BH paint: %d impacts painted, %d fills so far", n, uFills);
+	}
+}

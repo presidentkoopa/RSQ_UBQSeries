@@ -22,6 +22,7 @@ class RSQUI_A_Look ui
 	const MAIN_LV   = 0xFF6DB8EC;
 	const OFF_LV    = 0xFFF0A818;
 	const XP_GREEN  = 0xFF5CE05C;
+	const OVERCHG   = 0xFF5CF0F0;   // Overcharge (2026-12-19): the banked levels' cyan
 	const DESC_FILL = 0xFF0E0818;
 	const DESC_EDGE = 0xFF5C4E7B;
 	const MAGENTA   = 0xFFD070E0;
@@ -132,6 +133,7 @@ class RSQUI_A_StatusMenu : RSQUI_StatusMenu
 		pen.Rect(94, 158, 249 * clamp(double(data.pxp) / data.pmax, 0, 1), 4, RSQUI_A_Look.BLUE_EDGE, 1.0);
 		pen.Rect(94, 169, 249, 1, RSQUI_A_Look.BLUE_DIM, 1.0);
 		Label("UPGRADES", 95, 175, 11, RSQUI_A_Look.STEEL);
+		if (data.pbag && data.pbag.rsqBonus > 0) Label(String.Format("+%d OVERCHARGE", data.pbag.rsqBonus), 340, 175, 11, RSQUI_A_Look.OVERCHG, 2);
 		// the player's upgrades (bag 0), 6 rows from y 195
 		int n = data.pbag ? data.pbag.upgrades.Size() : 0;
 		if (n == 0) Body("(no upgrades yet)", 100, 195, 16, RSQUI_A_Look.GREY);
@@ -188,6 +190,7 @@ class RSQUI_A_StatusMenu : RSQUI_StatusMenu
 		pen.Rect(565, py, 310, ph, RSQUI_A_Look.PURP_FILL, 0.95);
 		pen.Neon(565, py, 310, ph, RSQUI_A_Look.PURP_EDGE, 2, focus ? 0.7 : 0.35);
 		Label("WEAPON STATUS", 575, py + 8, 10, RSQUI_A_Look.LAVENDER);
+		if (hd.valid && hd.bag && hd.bag.rsqBonus > 0) Label(String.Format("+%d OVERCHARGE", hd.bag.rsqBonus), 864, py + 8, 10, RSQUI_A_Look.OVERCHG, 2);
 		int n = (hd.valid && hd.bag) ? hd.bag.upgrades.Size() : 0;
 		if (n == 0) Body("(no upgrades yet)", 578, py + 26, 16, RSQUI_A_Look.GREY);
 		else DrawList(hd.bag, 1, h, 576, py + 27, 290, 3, 18);
@@ -251,8 +254,12 @@ class RSQUI_A_StatusMenu : RSQUI_StatusMenu
 			String nm = RSQUI_Pen.Plain(up.GetName());
 			if (!up.enabled) nm = "[OFF] " .. nm;
 			Body(nm, x + 2, yy, 16, nc);
-			String lv = up.level == up.max_level ? String.Format("%d", up.level) : String.Format("%d/%d", up.level, up.max_level);
-			Body(lv, x + w - 12, yy, 16, up.enabled ? RSQUI_A_Look.GOLD : RSQUI_A_Look.DIMGREY, 2);
+			// the tuned level (and its top when tuned down); Overcharge's extra levels after it, in cyan (2026-12-19)
+			uint tl = bag.TunedOf(i);
+			String lv = tl == up.max_level ? String.Format("%d", tl) : String.Format("%d/%d", tl, up.max_level);
+			bool oc = up.enabled && up.level > tl;
+			Body(lv, x + w - (oc ? 40 : 12), yy, 16, up.enabled ? RSQUI_A_Look.GOLD : RSQUI_A_Look.DIMGREY, 2);
+			if (oc) Body(String.Format("+%d", up.level - tl), x + w - 12, yy, 16, RSQUI_A_Look.OVERCHG, 2);
 		}
 		if (first > 0) Body("↑", x + w - 2, y - 4, 12, RSQUI_A_Look.GREY, 2);
 		if (first + vis < n) Body("↓", x + w - 2, y + (vis - 1) * step + 6, 12, RSQUI_A_Look.GREY, 2);
@@ -273,6 +280,9 @@ class RSQUI_A_StatusMenu : RSQUI_StatusMenu
 			// the mockup's two control lines (Gun Bonsai's own help text), side by side
 			Body("↵ Toggle upgrade", 94, 453, 15.6, RSQUI_A_Look.WHITE);
 			Body("←→ Adjust upgrade level", 290, 453, 15.6, RSQUI_A_Look.WHITE);
+			// Overcharge (2026-12-19): what switching off and tuning down now do
+			if (RSQGB_Growth.Expanded() && CVar.FindCVar("rsq_gb_overcharge") && CVar.FindCVar("rsq_gb_overcharge").GetInt() > 0)
+				Body("Off or down: +1 to the others", 866, 453, 15.6, RSQUI_A_Look.OVERCHG, 2);
 		}
 		else if (r)
 		{

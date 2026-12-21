@@ -653,7 +653,7 @@ class RSQDG_Flight : EventHandler
 				refusedFull = true;
 				fullSay = fw;
 				if (RSQDG_Reach.Flag("rsqdg_trace", p, false))
-					Console.Printf("[RSQDG] hand %d refused -- %s would raise nothing (health %d, armour %d): %s", hand, inv.GetClassName(), pmo.health, pmo.CountInv("BasicArmor"), fw);
+					Console.Printf("[RSQDG] hand %d refused -- %s would raise nothing (health %d, armor %d): %s", hand, inv.GetClassName(), pmo.health, pmo.CountInv("BasicArmor"), fw);
 				return false;
 			}
 		}
@@ -689,7 +689,7 @@ class RSQDG_Flight : EventHandler
 			refusedFull = true;
 			fullSay = FullWord(inv, pmo, true);
 			if (RSQDG_Reach.Flag("rsqdg_trace", p, false))
-				Console.Printf("[RSQDG] hand %d refused -- the pickup refused %s (health %d, armour %d): %s", hand, icn, pmo.health, pmo.CountInv("BasicArmor"), fullSay);
+				Console.Printf("[RSQDG] hand %d refused -- the pickup refused %s (health %d, armor %d): %s", hand, icn, pmo.health, pmo.CountInv("BasicArmor"), fullSay);
 		}
 		else if (w && RSQDG_Reach.Flag("rsqdg_catch_takes", p, true))
 		{

@@ -287,7 +287,7 @@ class RSQMB_Tele : Thinker
 		static const String P[] = { "", "Tyrant's hammer slam", "Warlord's Kamehameha", "Knight's seekers and fire line", "the bog's burp", "Benellus' ghost guns" };
 		if (openSt) return "its own " .. openName;
 		if (pers != BB_NONE && Big()) return P[pers];
-		return kind == TK_RING ? "shockwave ring" : (kind == TK_BEAM ? "travelling beam" : "projectile fan");
+		return kind == TK_RING ? "shockwave ring" : (kind == TK_BEAM ? "traveling beam" : "projectile fan");
 	}
 
 	int WpHealth() { return max(1, Big() ? CI('rsqmb_wp_hp_big', 60) : CI('rsqmb_wp_hp', 40)); }
@@ -521,7 +521,7 @@ class RSQMB_Tele : Thinker
 		ClearWeakPoints(true);
 		RedLight(false);
 		if (b && b.mb) { Unpin(b.mb); if (b.mb.SeeState) b.mb.SetState(b.mb.SeeState); }
-		if (h && h.debug) Console.Printf("RSQMB tell t%d: boss %d wind-up cancelled (%s)", level.maptime, b ? b.idx : -1, why);
+		if (h && h.debug) Console.Printf("RSQMB tell t%d: boss %d wind-up canceled (%s)", level.maptime, b ? b.idx : -1, why);
 	}
 
 	void ClearWeakPoints(bool quiet)

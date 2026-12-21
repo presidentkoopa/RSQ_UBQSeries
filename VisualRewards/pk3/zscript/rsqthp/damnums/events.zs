@@ -929,7 +929,7 @@ class RSQTHP_DamNumHandler : EventHandler
 		n.size = 1.35;
 		madeDown++;
 		let dc = RSQTHP_CvKeep.Find("rsqsm_debug");
-		if (dc && dc.GetBool()) Console.Printf("RSQ VisualRewards: DOWN time \"%s\" (colour %d) at %.0f %.0f %.0f over %s", n.label, n.fam, p.x, p.y, p.z, mon.GetClassName());
+		if (dc && dc.GetBool()) Console.Printf("RSQ VisualRewards: DOWN time \"%s\" (color %d) at %.0f %.0f %.0f over %s", n.label, n.fam, p.x, p.y, p.z, mon.GetClassName());
 	}
 	// one word at a time: a word asked while another DOWN word is still on the
 	// band waits for it (WorldTick)
@@ -959,7 +959,7 @@ class RSQTHP_DamNumHandler : EventHandler
 		n.dur = int(BANNER_DUR * size);
 		madeBanners++;
 		let dc = RSQTHP_CvKeep.Find("rsqsm_debug");
-		if (dc && dc.GetBool()) Console.Printf("RSQ VisualRewards: DOWN word %s (colour %d, size x%.2f, %d tics) on the band", word, col, size, n.dur);
+		if (dc && dc.GetBool()) Console.Printf("RSQ VisualRewards: DOWN word %s (color %d, size x%.2f, %d tics) on the band", word, col, size, n.dur);
 	}
 
 	void TrackGains()

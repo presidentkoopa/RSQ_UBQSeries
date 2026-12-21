@@ -392,7 +392,7 @@ class RSQFF_Handler : EventHandler
 		if (carryOk[n]) c.FieldCarry((c.pos - bodyNow) - (tipWas - carryBody[n]) + (pmo.Vel.x, pmo.Vel.y, bodyNow.z - carryBody[n].z));
 		carryBody[n] = bodyNow; carryOk[n] = true;
 		// burnt out in the hand: the spent flare falls
-		if (c.spent) Release(pmo, n, c.pos, pmo.vel, 0, "burnt out in the hand");
+		if (c.spent) Release(pmo, n, c.pos, pmo.vel, 0, "burned out in the hand");
 	}
 
 	// THE LIGHT BUDGET: at most rsqff_cap flares give light at once. One more lit: the oldest lying flare goes dark (over

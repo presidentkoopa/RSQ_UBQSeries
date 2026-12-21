@@ -207,7 +207,7 @@ extend class RSQMB_Handler
 		{
 			String l = "";
 			for (int r = 0; r < n; r++) { int i = ord[r]; l = l .. String.Format("%s%s%s %.2f", r ? ", " : "", pc[i], pm[i] ? "*" : "", w[i] / tot); }
-			Console.Printf("RSQMB Boss pick: pool %d (%d the map's own, * below), the map's families [%s], centre %.2f (%s), last Boss %s; weights [%s]",
+			Console.Printf("RSQMB Boss pick: pool %d (%d the map's own, * below), the map's families [%s], center %.2f (%s), last Boss %s; weights [%s]",
 				n, rosterCls.Size(), mapFams, c, RankOn() && RankNow() >= 0 ? String.Format("Rank %.1f", RankNow()) : String.Format("tier %d", tier),
 				last == "" ? "none" : last, l);
 		}

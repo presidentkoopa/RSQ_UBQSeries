@@ -34,6 +34,7 @@ AddOptionMenu "RSQ_RSOptions"
 //   XP needed to reach level 1  -> rsq_gb_level_cost (4000), not bonsai_base_level_cost (1200, which nothing reads now)
 //   Gun levels per player level -> rsq_gb_player_levels (3), not bonsai_gun_levels_per_player_level (7)
 //   the melee and wimpy cost multipliers (0.5 each: the fist's and pistol's 2000) are gone: every gun costs the same.
+// readme: skip  (Gun Bonsai's own page, a copy: its README documents it, not ours)
 OptionMenu "GunBonsaiOptions"
 {
   class TFLV_TooltipOptionMenu
@@ -165,6 +166,40 @@ OptionMenu "RSQ_MeleeOptions"
 	// owner 2026-12-16 06:12: 3 (Gun Bonsai's own is 7); 0 uses Gun Bonsai's
 	// tip: Gun levels you earn before a player level comes.
 	Slider "Gun Levels per Player Level", "rsq_gb_player_levels", 1, 20, 1, 0
+	// rsq/zscript/mapclear.zs (owner 2026-12-18)
+	// tip: Clear a map's kills and secrets and the gun that carried you gets a free level. Goals are on More Settings.
+	Option "Map Clear Bonus", "rsq_gb_mapclear", "OnOff"
+	// rsq/zscript/growth.zs (owner 2026-12-19)
+	// tip: Player levels waiting at the start of a new game, chosen one at a time with the info key.
+	Slider "Starting Player Levels", "rsq_gb_start_levels", 0, 10, 1, 0
+	StaticText " "
+	StaticText "Expanded Gun Bonsai", 1
+	// rsq/zscript/growth.zs Expanded (owner 2026-12-19 02:55: off unless the player opts in)
+	// tip: Gun Bonsai VR's own extras: player upgrades that improve other RSQ mods, player levels from kicks and quick grenades, levels for a won fight, the kiosk's helmet and Overcharge. Off: plain Gun Bonsai with two hands.
+	Option "Expanded Gun Bonsai", "rsq_gb_expanded1", "OnOff"
+	// ca.ancilla.bonsai/PerPlayerStats.zsc NoGun (owner 2026-12-19)
+	// tip: Kicks, quick grenades, throws and the grapple earn player XP, priced like one more gun's levels. Needs Expanded Gun Bonsai.
+	Option "Player XP Without a Gun", "rsq_gb_nogun", "OnOff", "rsq_gb_expanded1"
+	// ca.ancilla.bonsai/WeaponInfo.zsc RSQ_CostOf (2026-12-19, design/ECONOMY.md 6.2)
+	// tip: A gun's level costs XP per Level plus this much for each level it already has, in place of XP per Level times the level. 0: the steeper climb.
+	Slider "Level Cost Step", "rsq_gb_level_step", 0, 6000, 500, 0
+	// ca.ancilla.bonsai/WeaponInfo.zsc RSQ_SetScale (owner 2026-12-19)
+	// tip: Level costs follow the maps you loaded: RSQ Miniboss counts their monsters against Doom II's, and a set with twice the monsters a map costs twice the XP a level. Off: sized for Doom II. Needs RSQ Miniboss.
+	Option "Scale Costs to the Map Set", "rsq_gb_set_scale", "OnOff"
+	// rsq/zscript/growth.zs WorldThingRevived, ca.ancilla.bonsai/PerPlayerStats.zsc GetXPForDamage (owner 2026-12-19)
+	// tip: The share of its XP a monster pays after it was raised from the dead (an Arch-vile's raise, an Abyss monster's second life). 100: a raised body pays in full again.
+	Slider "Risen Monster XP %", "rsq_gb_risen_xp", 0, 100, 5, 0
+	// ca.ancilla.bonsai/upgrades/UpgradeBag.zsc RsqOvercharge (owner 2026-12-19)
+	// tip: Switch an upgrade off or tune it down on STATUS and the gun's other upgrades gain that many levels, up to this. 0 is off. Needs Expanded Gun Bonsai.
+	Slider "Overcharge", "rsq_gb_overcharge", 0, 5, 1, 0, "rsq_gb_expanded1"
+	StaticText " "
+	StaticText "Respec", 1
+	// tip: Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first.
+	SafeCommand "Respec Main-Hand Gun", "netevent rsqgb-respec 0"
+	// tip: Takes the off-hand gun's upgrades off and gives its levels back to choose again. Asks first.
+	SafeCommand "Respec Off-Hand Gun", "netevent rsqgb-respec 1"
+	// tip: Takes every player upgrade off and gives the player levels back to choose again. Asks first.
+	SafeCommand "Respec Player", "netevent rsqgb-respec-player"
 	StaticText " "
 	StaticText "HUD", 1
 	// tip: Ammo for each hand, Doom's face, health and armor along the bottom.
@@ -187,6 +222,15 @@ OptionMenu "RSQ_MeleeAdvanced"
 {
 	Class "RSQGBV_TipMenu"
 	Title "RSQ GUN BONSAI VR: MORE SETTINGS"
+	StaticText "Map Clear Bonus", 1
+	// each the percentage of the map's own count; 0 = not asked (mapclear.zs Goal)
+	// tip: Kills needed for a map clear, as a percent of the map's monsters. 0: not needed.
+	Slider "Clear: Kills", "rsq_gb_mc_kills", 0, 100, 5, 0, "rsq_gb_mapclear"
+	// tip: Secrets needed for a map clear, as a percent of the map's secrets. 0: not needed. Not asked while Expanded Gun Bonsai is on.
+	Slider "Clear: Secrets", "rsq_gb_mc_secrets", 0, 100, 5, 0, "rsq_gb_mapclear"
+	// tip: Items needed for a map clear, as a percent of the map's items. 0: not needed.
+	Slider "Clear: Items", "rsq_gb_mc_items", 0, 100, 5, 0, "rsq_gb_mapclear"
+	StaticText " "
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// On: the Mockup's screens, bottom row and breathing XP bars; Off: Gun Bonsai's own (rsq/ui/skin.zs)

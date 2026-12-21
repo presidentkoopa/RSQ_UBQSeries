@@ -1,5 +1,9 @@
 # The Boss kiosk and gold (owner, 2026-11-16 04:47-04:52)
 
+> **OUT OF DATE (2026-12-19).** The balance table below was measured when every kill dropped gold. Since 2026-11-25 only
+> Bosses, Big Bosses and legendary Champions do. Live numbers: design/ECONOMY.md and design/econ/miniboss.md section 4.
+
+
 His words: "you can build the kiosk now, and when we are within a range of it, this appears after a few moments of
 standing still (to make sure it doesn't pop up during a fight). gold will come from... bits? ... a Boss would normally drop
 a legendoom weapon, but this time they drop a kiosk which offers several legendary weapons, each having a cost? we will

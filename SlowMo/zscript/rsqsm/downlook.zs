@@ -111,7 +111,7 @@ extend class RSQSM_Down
 			bool isl = GreyIslands(cp, want);
 			int q = int(GreyEase() * GW_STEPS + 0.5);
 			if (q != gwQ || isl || (level.maptime & 7) == 0) GreyApply();
-			if (gwMix <= 0 && gwIslOn.Size() == 0) GreyRelease(alive ? "eased back to colour" : "eased back to colour (he died)");
+			if (gwMix <= 0 && gwIslOn.Size() == 0) GreyRelease(alive ? "eased back to color" : "eased back to color (he died)");
 		}
 		DdzTick(cp);
 	}
@@ -131,7 +131,7 @@ extend class RSQSM_Down
 			gwCol.Push(c); gwDes.Push(d); gwLastCol.Push(c); gwLastDes.Push(d); gwIsl.Push(0);
 		}
 		gwN = n; gwQ = -1; gwSeed = level.maptime + 1;
-		Log(String.Format("the grey world: %d sectors' own colours kept (console player %d)", n, consoleplayer));
+		Log(String.Format("the gray world: %d sectors' own colors kept (console player %d)", n, consoleplayer));
 	}
 
 	// the fade colour pulled toward the haze (the fog colour, its brightest channel HAZE_MAX), a 0..1
@@ -205,7 +205,7 @@ extend class RSQSM_Down
 			if (cc != gwLastCol[i] || cd != gwLastDes[i]) { theirs++; continue; }
 			if (cc != gwCol[i] || cd != gwDes[i]) { s.SetColor(gwCol[i], gwDes[i]); back++; }
 		}
-		if (gwN > 0) Log(String.Format("the grey world released (%s): %d sectors given their own colour back, %d recoloured by others kept as they are", why, back, theirs));
+		if (gwN > 0) Log(String.Format("the gray world released (%s): %d sectors given their own color back, %d recolored by others kept as they are", why, back, theirs));
 		GreyForget();
 	}
 	void GreyForget()

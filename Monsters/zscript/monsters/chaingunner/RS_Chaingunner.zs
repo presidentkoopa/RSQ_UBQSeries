@@ -1677,7 +1677,7 @@ class RS_BlackCGuy2 : Actor   // CH Chaingunners.txt:2280 -- The General
 	override void PostBeginPlay() { Super.PostBeginPlay(); RS_Zom.SetTier(self, 12); }
 	Default
 	{
-		Obituary "%o was vapourized by The General";
+		Obituary "%o was vaporized by The General";
 		Health 4500;
 		Radius 20;
 		Height 56;

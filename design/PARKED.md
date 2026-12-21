@@ -187,3 +187,9 @@ DOWN's DarkDoom Black) keeps working if the cvar names stay ddz_*.
   - predator_lock.mp4: the red pieces slide in from the screen's edges and close into a triangle on the target.
   - virtual_cop_lock.mp4: the lock ring closes on the target, its colour going green, yellow, orange, then red.
   Still to find: every place the series draws one of these crosshairs (Be Quick or Be Dead, Miniboss, others).
+
+## Weapon Condition: teach it (owner 2026-12-19 02:41 / 02:5x: "off and labelled")
+RSQ Gun Cards' Weapon Condition is code-checked and rig-tested (CHANGELOG 2026-12-19) but taught nowhere. It stays off,
+its row reads "Weapon Condition, Experimental". In the training-hall pass: a How To Play page and a Tutorial booth (big hits
+wear the gun in hand, the CND bar, steel bits, the kiosk's REPAIR, the wild flip under 30, BACKFIRE / MISFIRE). Gun Bonsai
+VR's Armorer card only shows while it is on.

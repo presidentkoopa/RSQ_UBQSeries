@@ -1,0 +1,51 @@
+version "4.14"
+// TEST ONLY: the double kill. netevent dk_test: the player kills a real Zombieman and a BD22 dying body, each with
+// a player-sourced blow; then counts Explosive Death's explosions.
+class DKProbe : EventHandler
+{
+	int phase, at;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name ~== "dk_test") { phase = 1; at = level.maptime; }
+	}
+	static int CountAux()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("TFLV_Upgrade_ExplosiveDeath_Aux");
+		while (it.Next()) n++;
+		return n;
+	}
+	Actor Put(Name cls)
+	{
+		let p = players[consoleplayer].mo;
+		Vector3 v = p.Vec3Angle(128, p.angle);
+		let a = Actor.Spawn(cls, v);
+		if (!a) Console.Printf("DK: could not spawn %s", cls);
+		return a;
+	}
+	override void WorldTick()
+	{
+		let p = players[consoleplayer].mo;
+		if (!p || !phase) return;
+		if (phase == 1)
+		{
+			let body = Put('DyingImp');
+			if (body) Console.Printf("DK: body %s ismonster %d countkill %d hp %d", body.GetClassName(), body.bIsMonster, body.bCountKill, body.health);
+			if (body) body.DamageMobj(p, p, 100000, 'None', DMG_FORCED);
+			phase = 2; at = level.maptime;
+		}
+		else if (phase == 2 && level.maptime > at + 5)
+		{
+			Console.Printf("DK: explosions after the dying body: %d", CountAux());
+			let z = Put('Zombieman');
+			if (z) Console.Printf("DK: real %s countkill %d", z.GetClassName(), z.bCountKill);
+			if (z) z.DamageMobj(p, p, 100000, 'None', DMG_FORCED);
+			phase = 3; at = level.maptime;
+		}
+		else if (phase == 3 && level.maptime > at + 5)
+		{
+			Console.Printf("DK: explosions after the real monster: %d", CountAux());
+			phase = 0;
+		}
+	}
+}

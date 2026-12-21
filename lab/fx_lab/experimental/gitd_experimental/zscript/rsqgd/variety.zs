@@ -528,7 +528,7 @@ extend class RSQGD_Handler
 		Console.Printf("[RSQGD] variety %d: rooms %s, harmony %s (scheme %s, hues %s), drift %s (%d min, range %d), mixed pulses %s, sky %s",
 			I("rsqgd_variety", 1), vRoom == 0 ? "Random" : (vRoom == 1 ? "By Texture" : "Mixed"), SchemeName(vHarm), SchemeName(vScheme),
 			hues == "" ? "-" : hues, vDrift ? "on" : "off", vDriftMin, vDriftRange, vMixShapes ? "on" : "off", vSky ? "on" : "off");
-		Console.Printf("[RSQGD] families: warm %d tech %d flesh %d metal %d nature %d unknown %d; sky %s colour %06X, %d sky rooms",
+		Console.Printf("[RSQGD] families: warm %d tech %d flesh %d metal %d nature %d unknown %d; sky %s color %06X, %d sky rooms",
 			fc[1], fc[2], fc[3], fc[4], fc[5], fc[0], skyName, skyTint & 0xFFFFFF, nsky);
 		static const String SN[] = { "Steady", "Breathe", "Heartbeat", "Candle", "Hue Drift", "Ripple", "Shimmer", "Sweep", "Sparkle", "Neon Buzz" };
 		String sl = "";

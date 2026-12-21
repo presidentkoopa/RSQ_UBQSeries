@@ -80,7 +80,28 @@ extend class RSQMB_Handler
 		// the BOSSWIN banner (it answered 1), BOSS DEFEATED! and ENEMIES TIER UP! are not also written over the monster;
 		// without its banners (0) they are, as before. A Big Boss: BIGBOSSWIN (BIG BOSS DEFEATED!)
 		String bw = b.big ? "BIGBOSSWIN" : "BOSSWIN";
-		bool drawn = Banner(up ? String.Format("%s|tierup:%d", bw, upTo) : bw, killer) > 0;
+		// PLAYER LEVELS FOR A WON FIGHT (owner 2026-12-19 02:08: "successful miniboss / bossfights"; "big boss ... just +2
+		// levels"): RSQ Gun Bonsai VR's "player.levels.add" for every player in the game (the fight is the team's). The killer's
+		// banner carries +n PLAYER LEVEL(S); the others get it as a toast.
+		// THE WIN'S LEVELS (2026-12-19, design/ECONOMY.md 8 and 10; owner 05:05 "Gun levels", 05:50 "BigBoss, level both guns
+		// 1x each and the player 2x once, no change to minibosses"), all through RSQ Gun Bonsai VR, Expanded Gun Bonsai only:
+		//   a Boss      Boss Win (rsqmb_win_plevels, 1) GUN levels on the gun that earned the most XP on this map
+		//   a Big Boss  Big Boss Win (rsqmb_bigwin_plevels, 2) PLAYER levels, on the banner, and Big Boss Win: Both Guns
+		//               (rsqmb_bigwin_guns, 1) levels on each hand's gun
+		// The gun levels are announced by Gun Bonsai VR's own toast. A Gun Bonsai VR without these requests answers 0.
+		int pl = 0;
+		if (b.big)
+		{
+			pl = WinPlayerLevels(CI('rsqmb_bigwin_plevels', 2), killer);
+			WinGunLevels(CI('rsqmb_bigwin_guns', 1), true);
+		}
+		else WinGunLevels(CI('rsqmb_win_plevels', 1), false);
+		let gbw = RSQMB_Kiosk.Svc("RSQGB_Service");   // cards that pay on a won fight (Gun Bonsai VR's Grenade Belt)
+		for (int wi = 0; gbw && wi < MAXPLAYERS; wi++) if (playeringame[wi] && players[wi].mo) gbw.GetInt("boss.won", "", b.big, 0, players[wi].mo);
+		String spec = up ? String.Format("%s|tierup:%d", bw, upTo) : bw;
+		if (pl > 0) spec = spec .. String.Format("|plevels:%d", pl);
+		bool drawn = Banner(spec, killer) > 0;
+		if (pl > 0 && !drawn && killer.player) killer.A_Print(String.Format("+%d PLAYER LEVEL%s: THE INFO KEY", pl, pl == 1 ? "" : "S"), 2.0);
 		if (CI('rsqmb_tierup', 1) == 0) { if (debug) Console.Printf("RSQMB tier-up on kill: off (rsqmb_tierup 0)"); return; }
 		let wc = TuWorld();
 		if (!wc) { if (debug) Console.Printf("RSQMB tier-up on kill: no RSQ Monsters world tier (not loaded, or its ladder off): nothing"); return; }
@@ -127,7 +148,7 @@ extend class RSQMB_Handler
 		}
 		int now = RankStepTier(was, 1);   // rank.zs: one colour up from Rank's colour (Rank off: the World Tier + 1)
 		RankToTier(now, true);   // rank.zs: Rank into that colour
-		if (now <= was) { if (debug) Console.Printf("RSQMB tier-up on kill t%d: Rank's colour + 1 is %s, the World Tier stays %s", level.maptime, TierText(now), TierText(was)); return; }
+		if (now <= was) { if (debug) Console.Printf("RSQMB tier-up on kill t%d: Rank's color + 1 is %s, the World Tier stays %s", level.maptime, TierText(now), TierText(was)); return; }
 		wc.SetInt(now);   // (a server cvar: the engine applies it a tic later, and RSQ Monsters' followers within 8 more)
 		if (spot) WordHold("ENEMIES TIER UP!", RGB_TIERUP, TU_SIZE, spot);
 		if (debug) Console.Printf("RSQMB tier-up on kill t%d: world tier %d -> %d (%s)", level.maptime, was, now, TierText(now));
@@ -177,6 +198,42 @@ extend class RSQMB_Handler
 		if (!k)
 			Console.Printf("RSQ Boss: no kiosk this win (%s): the Boss drops its legendary instead", !RSQMB_Kiosk.Legend() ? "no BD22 VR Reloaded kiosk service"
 				: (RSQMB_Kiosk.Legend().GetInt("ready", "", 0, 0, null) != 1 ? "BD22 VR Reloaded's LD mode is off (no LegenDoom)" : (!sc ? "no RSQ Score bank" : "no offer rolled")));
+	}
+
+	// n gun levels to every player in the game (RSQ Gun Bonsai VR's "gun.levels.add"; it toasts each player itself)
+	// hands: on each hand's gun (a Big Boss); else on the gun that earned the most XP this map (a Boss)
+	void WinGunLevels(int n, bool hands)
+	{
+		if (n <= 0) return;
+		let gb = RSQMB_Kiosk.Svc("RSQGB_Service");
+		if (!gb) return;
+		for (int i = 0; i < MAXPLAYERS; i++)
+			if (playeringame[i] && players[i].mo) gb.GetInt(hands ? "gun.levels.hands" : "gun.levels.add", hands ? "a Big Boss win" : "a Boss win", n, 0, players[i].mo);
+		if (debug) Console.Printf("RSQMB win: %d gun level%s %s (Gun Bonsai VR)", n, n == 1 ? "" : "s", hands ? "on each hand's gun" : "on the map's top gun");
+	}
+
+	// n player levels to every player in the game (RSQ Gun Bonsai VR); what the killer got (0: none given, no GBOVR, n 0)
+	int WinPlayerLevels(int n, Actor killer)
+	{
+		if (n <= 0) return 0;
+		let gb = RSQMB_Kiosk.Svc("RSQGB_Service");
+		if (!gb) return 0;
+		int mine = 0;
+		let vr = RSQMB_Kiosk.Svc("RSQVR_Service");
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let pm = players[i].mo;
+			int got = gb.GetInt("player.levels.add", "a Boss win", n, 0, pm);
+			if (pm == killer) { mine = got; continue; }
+			if (got > 0)
+			{
+				String t = String.Format("+%d PLAYER LEVEL%s: THE INFO KEY", got, got == 1 ? "" : "S");
+				if (!vr || vr.GetInt("toast", "up|" .. t, 0, 0, pm) <= 0) pm.A_Print(t, 2.0);
+			}
+		}
+		if (debug) Console.Printf("RSQMB win: %d player level%s each (Gun Bonsai VR)", n, n == 1 ? "" : "s");
+		return mine;
 	}
 
 	// ---- RSQ VisualRewards' Arcade Gold banners (the contract: design/BANNERS_AND_HUD.md "Banner service contract") --------

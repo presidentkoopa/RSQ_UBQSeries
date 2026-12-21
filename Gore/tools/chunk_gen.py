@@ -321,6 +321,17 @@ def fnum(s, d):
         return d
 
 
+# Colour names BD writes that the engine cannot read. QuestZDoom warns "Bad hex number" and falls back to black; the rig
+# (2026-12-19) shows BloodColor "Alien" and "00 00 00" give the same colour and the same blood translation, so the
+# engine's own result is written instead: the same blood, no warning (owner: RSQ_Optimization's 8 warnings).
+UNREAD_COLOURS = {'alien': '00 00 00'}
+
+
+def colour_q(s):
+    v = str(s).strip('"').strip()
+    return zq(UNREAD_COLOURS.get(v.lower(), v))
+
+
 def zq(s):
     s = str(s)
     if s.startswith('"'):
@@ -377,7 +388,8 @@ def default_lines(e, expr, gib=None):
             L.append('%s %s;' % ({'renderstyle': 'RenderStyle', 'deathsound': 'DeathSound', 'seesound': 'SeeSound',
                                    'painsound': 'PainSound', 'bouncesound': 'BounceSound', 'activesound': 'ActiveSound',
                                    'wallbouncesound': 'WallBounceSound', 'damagetype': 'DamageType',
-                                   'species': 'Species', 'decal': 'Decal', 'bloodcolor': 'BloodColor'}[nm], zq(p[nm][0])))
+                                   'species': 'Species', 'decal': 'Decal', 'bloodcolor': 'BloodColor'}[nm],
+                                  colour_q(p[nm][0]) if nm == 'bloodcolor' else zq(p[nm][0])))
         elif gib is not None and nm in gib.props and nm in ACTOR_DEFAULTS:
             L.append('%s %s;' % ({'renderstyle': 'RenderStyle', 'deathsound': 'DeathSound', 'seesound': 'SeeSound',
                                    'painsound': 'PainSound', 'bouncesound': 'BounceSound', 'activesound': 'ActiveSound',

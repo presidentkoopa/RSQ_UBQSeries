@@ -33,8 +33,8 @@ RSQ Monsters has no keys: it changes the monsters you fight. "Kit" is the tier k
 | Fight a Cyan kit monster | Its shots are ice; a hit slows you to half speed for 1 s. When your aim is on it (within 6 degrees, 1536 units) it may hop sideways (4 tries in 10, every 20 tics). Ice does a fifth to it; fire and melee do x1.5 | Monster Tier Cyan |
 | Fight a Brown kit monster | Every 3 s every other monster on its side within 512 units gets 5% of its full health back, and the nearest one gets a 2 s shield that halves what it takes (tan sparks) | Monster Tier Brown |
 | Fight a Yellow kit monster | Its shots leave a 2 s flame patch where they land, and its hits set you alight: 2 fire damage every 10 tics for 2 s. Fire does half to it; ice does x1.2 | Monster Tier Yellow |
-| Fight a FireBlu kit monster | Every shot has a blue twin 4 degrees off. Fire does a quarter to it. When it dies it blasts 64 damage over 128 units | Monster Tier FireBlu |
-| Fight a Gray kit monster | Stone: x0.8 speed, never flinches, takes half from explosions and 0.65 from everything else; its shots are grey | Monster Tier Gray |
+| Fight a FireBlu kit monster | Every shot has a blue twin 4 degrees off. Fire does half to it. When it dies it blasts 64 damage over 128 units | Monster Tier FireBlu |
+| Fight a Gray kit monster | Stone: x0.8 speed, never flinches, takes half from explosions; its shots are grey | Monster Tier Gray |
 | Hurt a Red kit monster to half health, or into its pain frames | It rages: x1.4 speed, never flinches, attacks far more often, red sparks. Ice does x1.4 to it. When it dies it throws 3 to 5 red bolts (3 damage each) | Monster Tier Red |
 | Kill a monster that came from a coloured one | A monster called in by another (its master), or a Lost Soul born within 128 units of a kit Pain Elemental, takes the higher of its own colour and its summoner's | |
 | Kill a monster that rises out of a coloured body mid-map | A death stage, or the same family born again on the spot, takes the body's colour, not the Monster Tier's | |
@@ -67,16 +67,16 @@ RSQ Monsters has no keys: it changes the monsters you fight. "Kit" is the tier k
 | Set Monster Set to ColorfulHell | From the next map (or a restart) every Doom monster is Colourful Hell's. With the spawn caps at their default (Common) every spawn is the Common one, then raised by the Monster Tier; Doom's projectiles of six monsters become Colourful Hell's | Monster Set: ColorfulHell (default BD22 XMVE) |
 | Set Monster Tier to Cyan, Brown, FireBlu or Gray with ColorfulHell monsters | The colour is stepped past while it is off: Cyan and Brown come as Yellow, FireBlu and Gray as Red. A colour switched off is never stepped into Black or White | Monster Set: ColorfulHell; Extra Colours: Off (default) |
 | Raise a family's spawn cap (Test and Debug, ColorfulHell Spawn Caps) | That family rolls Colourful Hell's own weights up to that colour, then the Monster Tier raises the roll; 13 is the family's whole roll, Black, White and EX bosses included | Monster Set: ColorfulHell; Caps On: On (default) |
-| Set Extra Colours to On or Half | Cyan, Brown, Abyss, FireBlu and Gray spawn (Half: Cyan, Brown and Abyss half as often) and are no longer stepped past | Monster Set: ColorfulHell (default Off) |
+| Set Extra Colours to On or Half | Cyan, Brown, Abyss, FireBlu and Gray spawn (Half: Cyan, Brown and Abyss half as often) and are no longer stepped past | Monster Set: ColorfulHell (default On) |
 | Set Black Boss or White Boss to Off | A Black boss comes as Red; a White one as Black (Red with both off). This holds for spawns, tier changes and RSQ Miniboss's picks | (default On) |
-| Set EX Bosses | How often a Black or White boss that has an EX form comes as it: Never, Rare (24 in 256, default), Half, Always | ColorfulHell monsters |
+| Set EX Bosses | How often a Black or White boss that has an EX form comes as it: Never, Rare (24 in 256), Half (default), Always | ColorfulHell monsters |
 | Set White Arachnotron Boss, Black Lost Soul Boss or White Mastermind Boss | Which body that boss gets: Spider (default), Old, Fusion or New; Queen Bee (default) or Old; Armed (default), Everlasting or Either. A tier change to that colour gives the same pick | ColorfulHell monsters |
 | Turn on Tier Icons | The tier's gem (Common A to White M) floats up off each monster and shows for 30 tics: once a second off a kit monster, from its own loops off a ColorfulHell monster | Tier Icons: On (default Off) |
 | Turn Painted Colour Art off | Kit monsters wear the tint only | Painted Colour Art: Off (default On) |
 | Turn Tiers off | Every kit stands down to its mod's own look and numbers, and the Monster Tier counts as Common everywhere (ColorfulHell spawns, RSQ Miniboss's fights); a Boss won or lost does not move it. On again, each kit goes back, plus every step made while it was off. Monsters spawned while it was off get a kit on the next map | Tiers: Off (default On) |
 | Change tier with On Tier Change set | Keep Share: the share of health lost is kept even on an instant change. Always Full: full health after every change | On Tier Change (default Instant Full) |
 | Set Cyan Monsters Dodge, Lead-Aimed Shots, Red Boss Form, Orange Revenant, Normal Rocket Damage, Abyss Shot Markers | Colourful Hell's own switches for its monsters (Test and Debug, ColorfulHell Switches) | ColorfulHell monsters |
-| Set Boss From or Thralls From | RSQ Miniboss takes its Boss from the map's own monsters (Monster Set) or Colourful Hell, and its thralls as the Boss, from Colourful Hell, or from the map's own monsters | RSQ Miniboss |
+| Set Boss From or Thralls From | RSQ Miniboss takes its Boss from the map's own monsters (Monster Set) or Colourful Hell, and its thralls as the Boss, from Colorful Hell (default), or from the map's own monsters | RSQ Miniboss |
 
 ## Keys
 
@@ -92,7 +92,7 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Option | Default | What it does |
 |---|---|---|
 | Monster Tier | Common | How tough every monster is, by color. Beating a Boss raises it. |
-| Monster Set | BD22 XMVE | Which monsters you fight: vanilla, Brutal Doom and XMVE, or ColorfulHell. |
+| Monster Set | BD22 XMVE / Babel | Which monsters you fight: vanilla, the loaded monster mod's own (Brutal Doom and XMVE, or Project Babel), or ColorfulHell. |
 | Tier Icons | Off | A gem over each monster shows its tier. Colorblind aid. |
 | **Hits** | | |
 | Hit Flash | On | A hit flashes the monster white, squashes it, and shows its tier color. |
@@ -115,18 +115,25 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | State Looks | On | Looks react: Red at half health goes full blast, Brown flashes green when it heals, Gray cracks as it is hurt, the rest flare winding up an attack. |
 | Shader Hit Flash | On | The tier shader draws the hit flash: a burst where the shot landed, then a ring of its tier color. Brightmaps stay lit. |
 | Tier-up Wipe | On | A monster that tiers up: its top half turns hologram over a burning line in its new color. |
-| Arcade Finish | Off | A hard one-pixel outline in the tier's color, shades crawling up it like Doom's cycling flats. |
+| Arcade Finish | On | A hard one-pixel outline in the tier's color, shades crawling up it like Doom's cycling flats. |
 | Room Glow | On | With Glow In The Dark: the room's floor glow lights tier monsters from the feet up. |
 | Test and Debug | (page) | Monster diagnostics, spawn caps, ColorfulHell's switches and logs. |
 | Reset All | (button) | Puts every RSQ Monsters setting back to its default. Asks first. |
 
-<details><summary>RSQ Monsters: Test And Debug (81 rows)</summary>
+<details><summary>RSQ Monsters: Test And Debug (87 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | **Basics** | | |
 | Tier Looks | On | Tier Looks at once: the hit flash and all twelve tier looks. Live, for frame-rate checks in a fight. |
 | Material Shaders |  | The engine's own switch for every material shader. Off = stock drawing cost. Takes effect after a restart. |
+| **Tier Looks Lineup** | | |
+| Lineup Monster | Baron of Hell | Which monster the lineup shows. Brutal Doom and XMVE replace it as they do on a map. |
+| Spawn Lineup | (button) | That monster in all 13 colors in a row in front of you, standing still. Stand on open floor. |
+| Hit Them | (button) | A light shot into each one's chest: the hit burst, then its ring. |
+| Tier-up Wipe | (button) | Each one steps down a color and back up: the tier-up wipe. |
+| Hurt Them | (button) | Each one to 40% health: Red rages, Gray cracks. |
+| Remove Lineup | (button) | Removes the lineup. |
 | Painted Color Art | On | Monsters are drawn from painted art in their tier color where it exists; off uses the tint only. |
 | Tiers | On | Monsters take the Monster Tier's color; off, every monster stays as its mod ships it. |
 | On Tier Change | Instant Full | When a monster changes tier: keep the health it lost, full health on an instant change, or always full. |

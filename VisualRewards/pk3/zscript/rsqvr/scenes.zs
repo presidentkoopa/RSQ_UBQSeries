@@ -8,10 +8,17 @@
 //                                                                          player hears it: "down" + n); 1 taken, 0 not
 //   RSQVR_Service GetInt("scene.pop",  key)                               1 removed, 0 it wasn't there
 //
-// Scenes stack: the highest priority (the latest among equals) is heard. Its track is played as the music, in place of
-// the level's (2026-12-15; before that as a looping sound over the silenced level music, which was never heard). When
-// no scene is left the level's music is put back from its start. A Bossfight's track under DOWN starts again when you
-// get up; if the miniboss dies while you are DOWN, getting up brings back the level music.
+// Scenes stack: the highest priority (the latest among equals) is heard. How its track is heard is Scene Music Mode
+// (rsqvr_scene_mode, owner 2026-12-18 18:46: "i want our DOWN and bossfight music to NOT restart the Synthdoom music I
+// was listening to before"):
+//   0 Over My Music (default): the music that is playing (a music mod's song: SynthDoom's) is turned to silent and
+//     keeps playing underneath, and the scene's track plays over it as a looping sound. When no scene is left the
+//     track stops and the music fades back in, the same song, where it has got to. Nothing is restarted, because
+//     nothing was stopped: QuestZDoom cannot pause or seek music from a mod, so this is the only way to keep a song.
+//   1 In Place of My Music: the 2026-12-15 way. The scene's track is played AS the music (S_ChangeMusic), and the
+//     music that was playing is put back from its start when no scene is left.
+// A Bossfight's track under DOWN starts again when you get up; if the miniboss dies while you are DOWN, getting up
+// brings back the level music.
 // =====================================================================================================================
 class RSQVR_Scene play
 {
@@ -39,8 +46,19 @@ class RSQVR_Scenes : EventHandler
 	transient int backOrder;
 	transient double fade;        // 0..1, the track coming in
 	transient int holdAt;
-	const CH_TOP = 32765;         // the old sound channels: still stopped once, for a save made with a track on them
-	const CH_MAX = 6;
+	const CH_TOP = 32765;         // the sound channels, from here down: Over My Music plays on CH_TOP; the rest are only
+	const CH_MAX = 6;             // stopped once, for a save made with an old build's track on them
+
+	// OVER MY MUSIC (mode 0). The track starts at its full loudness at once and the music fades out under it (an old
+	// build started it at 0.001 and raised it: never heard, 2026-11-09 to 12-15, maybe culled as too quiet to play).
+	//   sndName: the SNDINFO name playing on CH_TOP, "" none; sndEar: the pawn it plays on; musVol: the music volume
+	//   this handler last set (1 = left alone).
+	transient String sndName;
+	transient Actor sndEar;
+	transient double musVol;
+	transient bool musInit;
+	transient int lastMode;       // the mode last tic (-1 not yet): a change in the menu undoes the other mode first
+	transient int checkAt;        // a debug check of the sound, a tic after it starts
 
 	// a scene's SNDINFO name to the music file it plays (S_ChangeMusic takes a lump or a full path); another name is
 	// taken as a music lump's own name
@@ -55,6 +73,12 @@ class RSQVR_Scenes : EventHandler
 
 	static double CF(Name n, double def) { let c = RSQTHP_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetFloat() : def; }
 	static double Step() { return 1.0 / max(1.0, CF('rsqvr_scene_fade', 2.0) * TICRATE); }
+
+	static int Mode()
+	{
+		let c = RSQTHP_CvKeep.Get('rsqvr_scene_mode', players[consoleplayer]);
+		return c ? clamp(c.GetInt(), 0, 1) : 0;
+	}
 
 	static bool MusicOn()
 	{
@@ -116,12 +140,47 @@ class RSQVR_Scenes : EventHandler
 		if (e.IsSaveGame) return;
 		stack.Clear();
 		if (nowFile != "") Back();
+		OverOff();
+		SetMusVol(1.0);
 	}
 
 	override void WorldLoaded(WorldEvent e)
 	{
 		StopAll();
+		sndName = ""; sndEar = null; musInit = false; lastMode = -1;
 		if (!e.IsSaveGame) { stack.Clear(); if (nowFile != "") Back(); else SetMusicVolume(1.0); }
+	}
+
+	// the music volume, set only when it changes (owner 11-10: another mod's own music fade is left alone otherwise)
+	void SetMusVol(double v, bool force = false)
+	{
+		if (!force && musInit && abs(v - musVol) < 0.0005) return;
+		musVol = v; musInit = true;
+		SetMusicVolume(v);
+	}
+
+	// Over My Music: stop the track (the music fades back in from WorldTick)
+	void OverOff()
+	{
+		if (sndName == "") return;
+		Dbg(String.Format("scene sound out: %s; the music fades back in where it has got to (%s)", sndName, musplaying.name));
+		if (sndEar) sndEar.A_StopSound(CH_TOP);
+		let ear = Ear();
+		if (ear && ear != sndEar) ear.A_StopSound(CH_TOP);
+		sndName = ""; sndEar = null;
+	}
+
+	void OverOn(String heard, double vol)
+	{
+		let ear = Ear();
+		if (!ear) return;
+		if (sndEar && sndEar != ear) sndEar.A_StopSound(CH_TOP);
+		ear.A_StartSound(heard, CH_TOP, CHANF_LOOP | CHANF_NOSTOP, vol, ATTN_NONE);
+		if (sndName != heard)
+			Dbg(String.Format("scene sound in: %s (%.1f s long%s) at %.2f over %s, which keeps playing silent", heard,
+				S_GetLength(heard), S_GetLength(heard) <= 0 ? ": NOT LOADED" : "", vol, musplaying.name));
+		sndName = heard; sndEar = ear;
+		checkAt = level.maptime + 2;
 	}
 
 	void Back()
@@ -135,6 +194,16 @@ class RSQVR_Scenes : EventHandler
 
 	override void WorldTick()
 	{
+		int mode = Mode();
+		if (mode != lastMode)
+		{
+			// the other mode's leftovers go first: its track as the music, or its sound and the silent music
+			if (lastMode >= 0) Dbg(String.Format("scene music mode %d -> %d", lastMode, mode));
+			if (mode == 0 && nowFile != "") Back();
+			if (mode == 1) { OverOff(); SetMusVol(1.0, true); }
+			lastMode = mode;
+		}
+		if (mode == 0) { OverTick(); return; }
 		double vol = clamp(CF('rsqvr_scene_volume', 1.0), 0.0, 1.0);
 		String heard = MusicOn() ? TopMusic() : "";
 		String file = heard == "" ? "" : FileOf(heard);
@@ -165,6 +234,42 @@ class RSQVR_Scenes : EventHandler
 			if (fade < 1.0) { fade = min(1.0, fade + Step()); SetMusicVolume(fade * vol); }
 			else if (hold) SetMusicVolume(vol);
 		}
+	}
+
+	// Over My Music, each tic: the heard track plays on CH_TOP at the scene volume and the music sits at silent under it;
+	// with no scene the music fades back in. Twice a second the track is started again if something stopped it (CHANF_NOSTOP
+	// leaves it alone while it plays) and the music is put back to silent if something turned it up (a music mod).
+	void OverTick()
+	{
+		double vol = clamp(CF('rsqvr_scene_volume', 1.0), 0.0, 1.0);
+		String heard = MusicOn() ? TopMusic() : "";
+		bool hold = false;
+		if (level.maptime >= holdAt || holdAt - level.maptime > HOLD_TICS) { holdAt = level.maptime + HOLD_TICS; hold = true; }
+		let ear = Ear();
+		if (heard == "")
+		{
+			OverOff();
+			if (musInit && musVol < 1.0) SetMusVol(min(1.0, musVol + Step()));
+			return;
+		}
+		if (heard != sndName || ear != sndEar) OverOn(heard, vol);
+		else if (ear)
+		{
+			if (hold && !ear.IsActorPlayingSound(CH_TOP))
+			{
+				Dbg(String.Format("scene sound %s had stopped: started again", heard));
+				OverOn(heard, vol);
+			}
+			else ear.A_SoundVolume(CH_TOP, vol);
+		}
+		if (checkAt && level.maptime >= checkAt)
+		{
+			checkAt = 0;
+			Dbg(String.Format("scene sound %s %s", sndName, ear && ear.IsActorPlayingSound(CH_TOP) ? "is playing" : "IS NOT PLAYING"));
+		}
+		if (!musInit) SetMusVol(1.0, true);
+		if (musVol > 0) SetMusVol(max(0.0, musVol - Step()));
+		else if (hold) SetMusVol(0.0, true);
 	}
 
 	static void Dbg(String s) { let c = RSQTHP_CvKeep.Find('rsqvr_scene_debug'); if (c && c.GetBool()) Console.Printf("RSQVR %s", s); }

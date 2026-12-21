@@ -486,7 +486,7 @@ class RSLooks_Handler : EventHandler
 			"b) HIT FLASH (2 tics)   none | A_ChangeModel whitened skin | Stencil + StencilColor white | A_SetTranslation hot colourise",
 			"c) TIER AURA   tier 0 | 1 blue | 2 red | 3 gold   (translation + pulse light + additive wobble shell)",
 			"d) DEATH   left: dissolve skins + embers + light   right: shatter into shard models",
-			"e) RECOLOUR   paletted skin x4 | truecolor skin x4   (none, RSRed, RSBlue, RSPurpleAll)",
+			"e) RECOLOR   paletted skin x4 | truecolor skin x4   (none, RSRed, RSBlue, RSPurpleAll)",
 			"f) POWER-UP GUN   level 1 | 2 | 3 | 4   (surface skins + light; level 4 adds additive hull)",
 			"f) POWER-UP GUN   levels up every 1.5 s",
 			"",

@@ -9,7 +9,8 @@
 //   THE METER  on the flashlight's body, on top behind the head (tools/gen_torch.py meter: torch_meter.md3, its skins
 //              meter0..10.png, our own art after Ermac's 10-step LED meter): 10 segments and a round power LED. Step = Ermac's
 //              (over 90% 10 ... over 10% 2, else 1); the segments green (7-10), yellow (5-6), orange (3-4), red (1-2); at step
-//              1 the LED blinks red (half of each second dark), as his does. Drawn as the overlay layer RSQFF_Torch.METER.
+//              1 the LED blinks red (half of each second dark), as his does. Drawn as the overlay layer RSQFF_Torch.METER, only
+//              while the light is on (owner 2026-12-19: "only needs to be shown when the light is activated").
 //   LOW        Ermac's dim and flicker, every 35 tics (faster below 20%): at 50% and under the light dims to 90%, x0.7-0.8
 //              under 40%, x0.6-0.7 under 30%; under 20% also the spot's inner angle x0.5-0.7 and outer x0.8-0.9, re-rolled
 //              every 10-17 tics; under 10% the light x0.4-0.6, inner x0.2-0.4, every 5-10 tics. Over 50%: full. The visible

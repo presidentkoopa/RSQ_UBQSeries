@@ -3,6 +3,441 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-20 RSQ Ballistics: BrutalWolf Reloaded's rounds
+- RSQ Ballistics now knows BrutalWolf Reloaded's True Bullets round (RSQBW_Round) as a player's round, like BD22 VR's and GNRC's.
+  BrutalWolf Reloaded test34 stands its own shot impacts down for RSQ Ballistics; before this its rounds' hits were nobody's.
+  Rig (BrutalWolf Reloaded repo, tools/rig/soundfix/logs/tb_new_bl.txt): impacts with True Bullets on and off, none doubled.
+
+## 2026-12-19: the scanner against the owner's own library (owner 07:37-07:38)
+
+Owner: "i've highlighted the ones i'd like to be scanned" and "why do you need to test anything when you can just open
+the wad and read the map and data". 72 of his files were opened and read outside the game (2,440 maps;
+[design/PACKS_SCANNED_2026-12-19.md](design/PACKS_SCANNED_2026-12-19.md) has every pack). What that showed, and what
+changed in RSQ Miniboss's scan. Rig: compiled and booted in the owner's load order on eight of the packs; the counts
+match the files.
+
+- **UDMF maps are read now.** 11 of his packs hold them (the Ashes games, Alienated, JAMP 2, RAMP 2022, four single
+  maps); the scan read none of them before. Alienated's ten maps match the file map for map.
+- **The scan sizes one set at a time:** the run of maps the game plays through from the map you are on (a game's
+  episodes together, its secret maps), not every map of the file. The Compendium's 1,047 maps were read whole at the
+  first map and its megawads averaged into one; each megawad is its own set now, and its hub and RAMP's maps are
+  single maps.
+- **A pack whose last map leads back to its first is one set.** Ten of his packs do (Augur Zenith, nine DBPs); the
+  game's map order placed none of their maps, so the Rank ceiling fell back to "MAPxx of 30" and the scan would have
+  taken every map alone.
+- **A single map, or a hub's map, takes Doom II's pace:** one miniboss every 124 monsters (it has no climb to Red to
+  keep pace with). UAC VPRB Redux (1,054 monsters) holds 5.
+- **Learned as you play:** the monsters really on each map played are kept, and the maps ahead are forecast from them.
+  That is what covers a pack's own monsters, which cannot be named ahead of play (Ashes Hard Reset: 55% its own).
+- **The live / scanned ratio waits for 300 scanned monsters:** Doom II's MAP01 alone read x0.96 one run and x1.05 the
+  next with XMVE's mix and moved every level cost by that.
+- **Not read:** RAMP2023, the Lexicon main file and Dragon Sector are over the 400 MB the bridge copies.
+- **`tools/packscan/packscan.py`:** the reader, for any wad, pk3 or zip.
+
+## 2026-12-19: gun levels shorten miniboss fights; more packs through the scanner (owner 07:12)
+
+Rig: both pk3s compiled and booted in the owner's load order. Not in the headset; no fight fought by hand.
+
+- **RSQ Miniboss, Gun Levels Shorten Fights** (on; needs Fights Respect Your Upgrades and RSQ Gun Bonsai VR): a
+  miniboss's and a Big Boss's life is sized from your measured damage, so every Gun Bonsai upgrade made it that much
+  tougher. Gun Bonsai VR now reports what its upgrades multiply your damage by, measured over about your last minute
+  of fire, and that is taken out of the measure like the legendary color bonus already is. Rig: five levels of Weapon
+  Damage (x2 a shot) read x2.00 over 90 shots, and with it a 20 second life lasts 10.0 seconds (x1.75 and 11.4
+  seconds while 30 of the 90 shots were from before the upgrade). **Not measured:** the share from upgrades that deal their own damage (poison, fire, lightning, blasts):
+  the rig's scripted blows did not land on its test monster, with or without this change.
+- **A miniboss win stays at 1 gun level** (owner: "Keep 1 gun level").
+- **Two minibosses on one map, on the rig (MAP09):** both came, each dropped its kiosk, a third was refused.
+- **The scanner on the owner's doom.wad, TNT.WAD and PLUTONIA.WAD:** Ultimate Doom (36 maps, 90 monsters a map,
+  scale x0.66) one miniboss every 116 monsters, 37 in the pack; TNT (153 a map, x1.18) every 167, 36; Plutonia (96 a
+  map, x1.42) every 106, 38. A 9-map pack (The Way id Did It, episode 4; 145 a map): every 60, and 1 2 1 4 2 2 2 5 3
+  by map, 22 in the pack.
+- **Weapon Condition is not a bug** (owner: "condition is designed that way because im tired of traditional weapon
+  condition"): a worn gun hitting harder is the design. design/ECONOMY.md 7.6 is struck.
+
+## 2026-12-19: minibosses by the map pack (owner 06:53-06:57)
+
+Owner: "i'm willing to offer a second or third chance to fight a miniboss per map ... remember not all mappacks have 32
+maps ... some mappacks have several hundred per map ... so it needs to be dynamic". Rig: compiled and booted in the
+owner's load order; the counts below were read there. No fight was fought; not in the headset.
+
+- **RSQ Miniboss, Minibosses by the Map Pack** (on; needs Map Set Scan): a map holds one miniboss for every N of its
+  monsters. N is the pack's monsters divided by Minibosses a Map Pack (30), kept between Fewest Monsters a Miniboss
+  (60) and Most Monsters a Miniboss (250). A map holds at least 1 and at most Most Minibosses a Map (5). Off: Per Map
+  Cap (1) on every map, as before. Why: monster color climbs to Red over the pack's length whatever that is, while a
+  kiosk, a gun level and a gold fountain come a fight, so one a map gave a 9-map pack 9 of them against Doom II's 30.
+- **Rig:** Doom II, one every 130 monsters: 2 on MAP09, MAP10 and MAP19, 1 elsewhere, 35 in the pack. Maps of Chaos
+  Overkill (229 a map), one every 250: 2 on three maps, 35 in the pack. The Way id Did It: 37. By the rule, not run:
+  9 maps of 120 give 2 a map; 32 maps of 600 give 2 to 3.
+- **A map with more than one says so** a second after it starts: "This map holds 2 minibosses."
+- **A pack that cannot be read ahead** (UDMF maps, custom monsters): every map is taken to be like the one being played.
+- **Meter Follows Map Size** now fills for each of the map's minibosses in turn, and slows down to x0.1 (was x0.25).
+- **The pack scale** (RSQ Miniboss's scan, Gun Bonsai VR's level costs) runs x0.25 to x10 (was x0.5 to x4), so a pack
+  of 600 monsters a map is read as that and not as 470.
+- **Kiosk prices do not follow the pack.** Gold comes a fight (the fountain), not a monster, so more fights bring
+  their own gold.
+
+## 2026-12-19: raised monsters pay a quarter, LUCKY says it re-rolls, the Rank ceiling follows map size (owner 06:38)
+
+Rig: the three pk3s compiled and booted in the owner's load order; the numbers marked rig were read there. Not in the
+headset.
+
+- **RSQ Score, Risen Monster Pay** (25%): a monster you already killed pays a quarter of its base when it is raised
+  and killed again (an Arch-vile's raise, an Abyss monster's second life). It paid in full every time, so an Arch-vile
+  left alive was a Score tap. A monster that only arrived late (a script's, a Pain Elemental's Lost Soul) still pays
+  Raised Monster Pay the first time (100). Rig, one Imp killed, raised, killed: 75 points, then 15.
+- **Gun Bonsai VR, Risen Monster XP %** (25): the same for gun XP, which is damage dealt and so paid a raised body in
+  full again. Rig, the same Imp: 60 XP, then 15, then 15.
+- **Kill bits are unchanged** (the owner: Brutal Doom's Black Metal and Realism difficulties need them): a raised
+  monster drops them in full.
+- **Not covered:** a Brutal Doom death that leaves a separate body in place of the monster (a few of its raise states
+  spawn a fresh monster). That one is a new monster to Score and Gun Bonsai VR and pays as a late arrival.
+- **RSQ Miniboss, LUCKY:** the kiosk's card now says what it does: "1 LIFE: +1 RARITY, NEW EFFECT" (or the gold
+  price with the kiosk card at level 2). LUCKY always replaced the effect shown with a new one of the next rarity;
+  nothing said so.
+- **RSQ Miniboss, Ceiling Follows Map Size** (on; needs Map Set Scan): the Rank ceiling climbs by the monster health
+  of the maps behind you, not by the count of maps. First map Blue and second-to-last Red as before. Rig, Doom II with
+  Brutal Doom 22 + XMVE: its early maps are small, so the ceiling rises later. By maps: Purple from MAP03, Cyan MAP07,
+  Brown MAP11, Yellow MAP15, FireBlu MAP19, Gray MAP23, Red MAP27. By size: Purple from MAP07, Cyan MAP10, Brown
+  MAP14, Yellow MAP17, FireBlu MAP21, Gray MAP25, Red MAP28. A map the scan cannot read counts as the set's average;
+  a set it cannot read at all keeps the count by maps.
+
+## 2026-12-19: game balance is the default; fights, the meter, the ladder, the shove, gun prices (owner 06:22-06:30)
+
+Owner: "this monster and economy shit is game balance". Rig: every changed pk3 compiled and booted in the owner's load
+order; the numbers below marked rig were read there. Not in the headset; no fight was fought on the rig.
+
+- **The economy is no longer behind Gun Bonsai VR's switch.** RSQ Score's Lives per Map bar, RSQ Visual Rewards'
+  Tier-Sized Boss Gold, and Gun Bonsai VR's Level Cost Step and Scale Costs to the Map Set are on for everyone, each with
+  its own row to turn it off. **Expanded Gun Bonsai is on by default** (the setting was renamed so a saved Off does not
+  hold) and now gates Gun Bonsai VR's own extras only: the series cards, Overcharge, player XP without a gun, the
+  kiosk's helmet and the levels for a won fight.
+- **RSQ Miniboss, Fights Respect Your Upgrades** (on): a miniboss's and a Big Boss's life was sized from your damage
+  measured after every bonus, so nothing you earned made a fight shorter. What you earned is now taken out of the
+  measure: your guns' legendary color bonus, your power past Red, and crit chance above where it starts. Rig, a Red
+  World Tier with an Epic on the gun in hand: earned x1.54 outside a fight, x1.91 against a Black miniboss, so a 20
+  second life lasts 10.5 seconds of fire. Still inside the measure: a legendary's effect itself and Gun Bonsai's gun
+  upgrades (their size cannot be read from outside).
+- **RSQ Miniboss, Power Past Red** (on): in a fight whose miniboss stands above Red, your +10% a color and your
+  legendary's color bonus count on to its color. Rig, Red with an Epic, a Black miniboss: x1.24 more (x2.35 in all).
+- **RSQ Miniboss, Meter Follows Map Size** (on; one miniboss a map as before): the meter's fill x 117 / the map's
+  monsters, x0.25 to x2. Rig: MAP01 (27 monsters) x2.00, MAP08 (148) x0.79.
+- **RSQ Miniboss, Price by Gun** (on): an offer's price x0.6 on a gun under 100 damage a second, x1.5 on one of 350 and
+  over. Rig: a Common on the Sniper 90 gold, a Rare on the Pistol 300, a Common on the Rifle 150.
+- **RSQ Monsters, the ladder in order of difficulty:** Gray no longer takes 0.65 of everything (it was twice Common's
+  time to kill, where Red is 1.3 times); it still halves explosions and never flinches. FireBlu takes half from fire,
+  not a quarter. Purple's extra shot and FireBlu's twin shots are unchanged: they are those colors.
+- **RSQ Score, the tier rows in ladder order:** 0.05 a color, Green 0.10 to Red 0.50, Abyss 0.55 (Cyan was under Purple,
+  Yellow under Brown, Abyss under Red, so climbing a color could cut every kill's row).
+- **RSQ SlowMo, Shove Cost** (10): a gun butt shove's slow motion takes adrenaline. Rig: with an empty meter the shove's
+  slow motion did not start; with 30 in it, it did. The shove itself is unchanged.
+- **RSQ Miniboss, Slow Rank** (on; owner 06:35: "slow it"): every move of Rank from play x0.2, up and down alike (more
+  on a set under 9 maps, whose ceiling climbs faster). A cleared map gave 35 to 55 Rank against a ceiling that rises 8
+  at most, so Rank sat on the ceiling from a map's first minutes and the World Tier followed the map number. Rig: all
+  27 monsters of MAP01 killed one at a time took Rank from 20.00 to 27.19, one color (before, the same clear was about
+  +36). A miniboss win is 1.2 of those points (2 unhurt): it does not decide the tier.
+- **Kept as it is, by the owner:** kill bits (Brutal Doom's Black Metal and Realism need them); one miniboss a map.
+
+## 2026-12-19: the map set scanner (owner 05:59: "where is our pk3/wad scanner so we can adjust this dynamically")
+
+- **RSQ Miniboss reads the maps you loaded before you play them** (Map Set Scan, on; `zscript/rsqmb/mapscan.zs`). For
+  every map of the set it reads the THINGS lump (a WAD's, or a pk3's `maps/*.wad`; Doom and Hexen format) and counts the
+  18 stock Doom monsters on the skill being played. Each is given the health this load order spawns it with: its
+  replacement's own, or, where the replacement is a spawner, the assumed set's table (Brutal Doom 22 + XMVE's expected
+  mix, Brutal Doom 22, or Doom). The set's monster health a map against Doom II's (same table) is `rsqmb_set_scale`.
+- **A second into each map it counts what is really there** and keeps the ratio as a running "live / scanned" figure.
+- **RSQ Gun Bonsai VR, Scale Costs to the Map Set** (on; Expanded Gun Bonsai only): every level cost x the scale.
+- **Print Map Set Scan** (Miniboss's page, or `netevent rsqmb_scan`): the table.
+- Measured on the rig, the owner's load order, Ultra-Violence:
+
+  | Set | Maps read | Monsters a map | Health a map | Scale | MAP01 live / scanned | Level cost 1 / 5 / 10 |
+  |---|---|---|---|---|---|---|
+  | Doom II | 32 | 117 | 22,335 | x1.00 | (MAP08) x1.00: 52,702 against 52,483 | 4,000 / 12,000 / 22,000 |
+  | Maps of Chaos OVERKILL (its MAPxx) | 32 | 229 | 48,636 | x2.18 | x1.13: 26,042 against 23,001 | 8,710 / 26,131 / 47,907 |
+  | The Way id Did, Doom II | 33 | 127 | 25,423 | x1.14 | x0.99: 1,760 against 1,785 | 4,553 / 13,659 / 25,041 |
+
+  The scan's counts for Doom II match a count of doom2.wad made outside the game, map for map. Not run: the Ultimate
+  Doom sets (no doom.wad on the rig), a UDMF map (not parsed; left out and named in the report), a set with its own
+  monster numbers (counted as none).
+- **Also measured:** with Expanded off, MAP08's 1UP bar is 30,000 (the figure in the entry below was arithmetic).
+
+## 2026-12-19: the series economy, from design/ECONOMY.md (owner 05:05: every recommended pick, all four bug groups)
+
+Rig: every changed pk3 compiled and booted to MAP01 and MAP08 in the owner's load order (QuestZDoom 17.3, BD22 VR Reloaded
+3.0.6.6). Nothing here has been checked in the headset.
+
+**Bug fixes (default play):**
+- **RSQ Miniboss, the kiosk's rarity odds climb with the World Tier** (ECONOMY.md 7.1). The kiosk passed the fight's 0-4
+  type bucket where BD22 VR Reloaded expects the World Tier, so a Red map rolled Common 47 / Uncommon 30 / Rare 23. Now
+  5 / 25 / 71 at Red; a Rare among three offers went from 54% to 98% (4,500 offers a tier on the rig). Unchanged at the
+  first color (60 / 30 / 10).
+- **BD22 VR Reloaded 3.0.6.6**: its own seven legendary effects can be bought at the kiosk (7.2), and the Machinegun has
+  its own legendary record (7.3). Its changelog has the detail.
+- **RSQ Saber, Remote Paid Rounds** (7.4; new row, default 2): only the first 2 rounds of the training remote cleared on
+  a map pay RSQ Score and heal; past them it is practice. Ten rounds were about 29,000 points and 250 health in any quiet
+  room. Rig: rounds 1 and 2 paid 620 and 1,380 points and 25 health each; rounds 3 and 4 paid nothing.
+- **RSQ Miniboss, getting up from DOWN evens out in Rank** (7.5): REVENGE's +2.0 is 0. Every get-up is a REVENGE since
+  DOWN became "one kill owed", so every DOWN you survived was -1.5 +1.5 +2.0 = +2 Rank. The Comeback damage is unchanged.
+- **RSQ Score**: gold's Rank multiplier keeps its fraction in place of rounding every 5-gold bit (7.13: Rank 10 gave
+  +20%, not +10%); the DMG readout shows the off hand's number after a slash when it differs (7.14); Fewest Monsters
+  defaults to 1, was 140, and a saved 140 is moved once (7.15: a small map of big monsters asked several times the points
+  it holds). New Map Keeps (7.12): the default IS Everything, the owner's own setting since 12-14; the comment, the
+  fallback and two README rows that still said Plus Rewards are corrected, the value is unchanged.
+- **Text only** (7.7-7.11, 7.17-7.19): Miniboss README and tooltips (the first map's ceiling is Blue, Ignore Spawn
+  Restrictions is on by default, the Boss row pays 3 x the Boss's own points, REPAIR before you buy); Score's
+  Misdirection row no longer names the Whip; the Melee, SlowMo, Saber and Grenade READMEs mark the moves and rows that
+  needed RSQ Gun Bonsai VR's removed unlocks as not available; Monsters README defaults; BD_XMVE_TIERING.md and KIOSK.md
+  are marked out of date. ECONOMY.md 7.20 (three effects never roll) is struck: they are out by the owner's own orders.
+
+**Expanded Gun Bonsai only** (rsq_gb_expanded, off by default; with it off none of this happens):
+- **Card sizes** (5.1, "Full purchase"): Steady Eye +4% crit and +4 to the cap a level (was +1%); Hard Hitter (was Heavy
+  Hands, the name of a Melee move) +25% melee a level (was +10%); Adrenal +6 a kill and the wrist burst 5 cheaper a level
+  (was +4); Grenade Belt +2 a level and a grenade a Boss win (was +1); Ammo Belt is no longer offered.
+- **Regular Customer, the kiosk card** (was Prospector, +10% gold; three levels, owner 05:50): 1 one more gun on offer,
+  2 LUCKY for 300 gold in place of a Score life, 3 a second purchase at twice the price. Rig, level 3: LUCKY took 300
+  gold and no life, the second purchase cost double, a third was refused.
+- **A Boss's gold is sized by the World Tier** (6.3; RSQ Visual Rewards, Tier-Sized Boss Gold): a fountain of 200 gold at
+  the first color to 560 at Red (a Big Boss 900 to 1,800), before Rank's multiplier, and none of its other bits are gold.
+  It was 170 to 6,900 by the Boss type's health (a Big Boss 1,900 to 13,000).
+- **Boss wins** (section 8; owner 05:50: "BigBoss, level both guns 1x each and the player 2x once, no change to
+  minibosses"): a Boss gives 1 level on the gun that earned the most XP this map, in place of a player level. A Big Boss
+  gives 1 level on the gun in each hand and its 2 player levels as before. About 1.8 player levels a map, not 2.3.
+- **Gun level cost** (6.2): 4000 + 2000 for each level the gun has (Level Cost Step), in place of 4000 x the level: 4,000
+  / 12,000 / 22,000 at levels 1 / 5 / 10 (was 4,000 / 20,000 / 40,000). The no-gun pool is priced the same way (it was a
+  flat 4000 a player XP whatever the guns cost). Map Clear does not ask for secrets.
+- **The 1UP bar pays one life a full map** (6.1; RSQ Score, Lives per Map): the map's points x (1.4 + the World Tier's
+  row) x Rank's multiplier, rounded to 5000. Rig, MAP08
+  at the first color: 144 monsters, 55,986 points, a bar of 80,000.
+
+**Found on the rig and fixed in default play** (ECONOMY.md 7.21; owner 05:50: "Yes, fix default play"): in a Brutal Doom
+22 + XMVE load order RSQ Score's count of the map at its start missed nearly every monster (MAP08: 5 of 144; their
+spawners take more than a tic), so the reward bar was its least size, 10000, on every map: a full MAP08 paid about 17
+Score lives. Score now counts again one second in. MAP08 at the first color: 144 monsters, 55,986 points, a bar of
+30,000 (80,000 with Expanded Gun Bonsai's sizing). This changes every map's bar in that load order.
+
+## 2026-12-19: RSQ Ballistics, the room answers the fight (owner 04:11: "i authorize all seven of these")
+
+- **Debris is a third the size, wears the wall it came off, and stays all map** (owner 06:50-06:51). A chunk's skin is
+  the hit surface's own texture (`A_ChangeModel`). Landed chunks are PARKED (statnum 26, RSQ Optimization's trick: never
+  ticked again) and kept in a ring of 200 x Effects Amount, oldest out, no timer. None made beyond 1800 units of every player.
+- **The lobby map** (TestRig/ballistics/make_lobby.py; owner 16:08): every surface RSQ Ballistics treats differently in
+  one hall, with 36 monsters. All 13 surfaces shot and read right on the rig. Fixed from it: shot-out lamps read as
+  concrete (now metal); chunks landing are heard two a tic at most. Rig timing: plain Doom 2, 15 seconds of chaingun into
+  the crowd, the same 28.5 ms a tic with RSQ Ballistics off, at High and at Lobby Fight.
+- **GNRC Reloaded's wall impact stands down for RSQ Ballistics** (its own repo, RSQ_GNRC_Reloaded; no new pk3 yet).
+- **Shoot Out Lamps** (owner 07:33-07:34): RS_Ballistics' 23 shot-out lamp textures, broken further by a generator. A
+  fixture that is hit wears its wrecked picture for good and its room loses its share of light (65% of what it has above
+  96, split over the room's fixtures). The map's own state: saved, the same on every machine. Rig: alone, and with the
+  lighting pack (the glowing wall of lamps went dark).
+- **The rest of RSQ Optimization's tricks** (owner 07:05: "we should take what you did not take"): when the chunk ring
+  is full the oldest chunk is PAINTED where it lay (a fourth mark look, specks; kind 3 with the height offset's lowest
+  bit); our particles are counted against a share of the engine's pool (30% PC, 12% Quest); a Frame Guard thins
+  pictures when frames run slow (Auto: on for Quest); PC or Quest is RSQ Optimization's own Platform switch.
+- **From a code read of RSQ Optimization** (owner 06:56): a chunk's flight is one trace and arithmetic (no engine
+  missile physics), pictures pass a per-machine gate (none within 16 units of your eye, thinned with distance), and
+  everything that is an actor uses its own RNG so the gate can never make two machines disagree. 0.013 ms of script a shot.
+- **Bursts by material** from RS_Ballistics' sprite library (burst.zs): chips, splinters, clods, glinting glass shards, a
+  bulb that pops with embers and soot, metal streaks and pops, a pipe that vents steam, a machine that keeps shorting.
+  Every piece has its own picture, size, turn, spin, tint and life; arcs are turned, mirrored and tinted.
+- **Monster Bullets Fly stands down for RSQ Optimization and RSQ SlowMo**, which already do it (one home a mechanic).
+- **Gun Smoke is removed** (owner 05:56: "without volumetrics it isn't worth it"): no haze of our own, and nothing is
+  asked of the lighting's smoke any more. Hanging Dust (the puff at a hit) stays.
+- **Seven new rows on RSQ Ballistics' page, all on by default.** Sparks and Flashes, Stray Shots Break Lamps, Gun Smoke,
+  Rubble, Monsters Flinch, Incoming Fire, Slow Motion Beat. What each does: [Ballistics/README.md](Ballistics/README.md).
+- **The light and the smoke are the lighting pack's** when it is loaded (`RSTL_Service` "light", "smoke", "lamp.shot",
+  never one ask a pellet). Alone, a three-tic dynamic light and a haze of our own. Bullet marks go into its canvas.
+- **Rubble is 3D**: the 66 debris models of the owner's RS_Ballistics repo (owner 04:20), by material, 60 at once at most.
+- **From RS_Ballistics too** (owner 04:26: "use as much as makes sense"): 149 sounds (chunks patter when they land, a
+  hit's own sound with no weapon set loaded, more whizzes, cracks and ricochets), spark sprays, an electric arc on machines.
+- **Effects Amount** (Low / Normal / High / Lobby Fight, default High) scales every limit. A spot hit six times crumbles.
+  Resting chunks are solid draws and are not simulated; a spark spray is one picture. 0.016 ms of script a shot on the rig.
+- **Bullet holes are pictures now** (owner 04:41): RS_Ballistics' 48 wall-damage brushes in one atlas, picked by what
+  the surface is made of. Without the lighting pack only; the lighting lane has the atlas's layout in its note.
+- **Monster Bullets Fly** (owner 04:41): a plain Doom monster's hitscan is called off and flies as a visible round with
+  the same damage. Brutal Doom's monsters already do and are untouched. It makes hitscan monsters dodgeable.
+- **Wall Impacts: RSQ Ballistics** (owner 04:33): `owns.impacts` is 1, a weapon set's own impact pack stands down.
+- **Monsters Flinch changes one thing a monster does**: a heavy hit sends it to its own Pain state. Never a boss.
+- **Slow Motion Beat only asks RSQ SlowMo** through its named door; nothing changed in SlowMo.
+- Rig (Doom 2 alone; with the real lighting pack; with Brutal Doom 22, BD22 VR Reloaded 3.0.6.3 and SlowMo): no script
+  aborts. Not tested: a headset, GPU frame rate, saves, net play, a trick kill's slow motion, the flinch's look on Brutal Doom.
+
+## 2026-12-19: Expanded Gun Bonsai (opt in), seven more series cards, Ammo Belt; American spelling (owner 02:55-02:56)
+
+- **Expanded Gun Bonsai**, a new row on Gun Bonsai VR's page, **off by default** (owner: "i do not want my mods' behavior
+  changed unless the player chooses to opt into this expanded GB system"). Everything from tonight now needs it: player XP
+  without a gun, Overcharge, Boss-win player levels and the kiosk's helmet (RSQ Miniboss), and every series card. The other
+  mods ask Gun Bonsai VR for their card's level by name ("perk") and get 0 unless the player opted in. Rig, off: no card
+  offered, every card level 0, a kick's XP to the gun as before, no Overcharge, no helmet, Boss wins give 0; on: all of it.
+  Turning it off mid-game takes Overcharge and the raised ammo caps back off.
+- **New player upgrades** (each 5 levels, each only with its mod loaded):
+  - **Steady Eye** (RSQ Score): +1 in 100 crit chance a level. Rig: 15% -> 17% at level 2.
+  - **Prospector** (RSQ Score): +10% a level on gold banked. Rig: 100 -> 120.
+  - **Heavy Hands** (RSQ Melee): Melee damage +10% a level. Rig: 20 -> 24.
+  - **Hang Time** (RSQ Grapple + SlowMo): each grapple kick's slow motion +0.2 s a level.
+  - **Grenade Belt** (RSQ Grenade): +1 grenade carried a level. Rig: 8 -> 10.
+  - **Long Arm** (RSQ Distance Grab): reach +15% a level. Rig: 512 -> 666.
+  - **Ammo Belt**: every reserve ammo cap +20% a level, a backpack's too; magazines never. Rig: Clip1 100 -> 140, with a
+    backpack 200 -> 280; RifleAmmo (the magazine) 31 stays 31; switched off, back to 200.
+- **American spelling in game**: Armourer is now **Armorer**; every menu label, option value, tooltip, on-screen word, death
+  message and log line across the series (200 lines in 64 files: color, armor, gray, center, meters, canceled, defense ...),
+  and Gun Bonsai's own text where it said armour / colour / Defence (15 of its entries, overridden in Gun Bonsai VR). Names
+  the code matches on (service requests, Champions' color names, menu value lists) are unchanged. The weapon sets' few
+  lines (GNRC / WoS: "Undead Gray", one death message) are in their sources for their next suite build.
+
+## 2026-12-19: RSQ Gun Cards, Weapon Condition checked (owner 02:41: "needs to be checked to see if it is code-sound")
+
+- **Fixed: every casing gun was rolled for backfire and misfire twice a shot.** Brutal Doom's casing spawners (PistolCaseSpawn,
+  ShotCaseSpawn, SSGCaseSpawner ...) fly from the hand a tic after the shot with the trigger down, so they counted as a
+  second shot (and filled the list meant for real projectiles). Rig: 4 pistol shots rolled 8 times before, 4 now.
+- **Checked on the rig, sound:** damage on hit follows the band (a 20 hit: 20 at 100, 12 at 35, 36 at 5 -- the wild flip --,
+  20 with Condition off); a big hit (30) wears the gun in hand 3 (25 -> 22), a small one (10) nothing; a backfire takes 2
+  and shows its toast, never lethal; repairs (steel bits, the kiosk, Gun Bonsai VR's Armorer) raise it.
+- Not taught anywhere yet (no Tutorial booth, no How To Play page); off by default.
+
+## 2026-12-19: Gun Bonsai VR: player levels from the arcade, Overcharge, the first series cards; the quit sound (owner 02:08)
+
+- **Player XP without a gun.** Kicks, quick grenades, and any hit no gun claims now pay the player pool (every 4000 = 1
+  player XP, a gun level's price), as throws and the grapple already did. A quick grenade's XP used to sit on the grenade's
+  own record, whose levels could never be chosen (rig: 3 zombiemen, 60 XP to the grenade, nothing to you; now 60 to the
+  pool). Gun shots are unchanged (rig: a bullet 25 to the pistol, a kick 25 to the pool). Row: Player XP Without a Gun.
+- **Boss wins give player levels** (RSQ Miniboss): +1 a Boss, +2 a Big Boss, to every player, on the BOSS DEFEATED! /
+  BIG BOSS DEFEATED! banner as a new **+N PLAYER LEVEL(S)** chip (RSQ Visual Rewards). Rows: Player Levels > Boss Win, Big
+  Boss Win. The Big Boss's legendaries are unchanged.
+- **The kiosk's helmet** (RSQ Miniboss): a Boss kiosk offers RSQ Tactical Rig's helmet after its guns, turning on the counter
+  (Doom's armor helmet without Tactical Rig). Free; taking it is the kiosk's one purchase (the guns grey out, the kiosk
+  leaves) and gives +1 player level: LEVEL UP! with +1 PLAYER LEVEL on the big screen, CHOOSE IT: THE INFO KEY low. Its own
+  card says what it is. Rig: offered, taken, +3 player XP, guns refused after, kiosk gone, model gone. (The card itself is
+  not seen on the rig: it needs real hand rays.)
+- **Overcharge**: on STATUS, an upgrade switched off or tuned down banks its levels; every other upgrade on that gun that is
+  on and at full level works at +1 a banked level, up to 3 (row Overcharge, 0 off). Rows show the level and a cyan +N; the
+  panel says +N OVERCHARGE. Offers and elemental unlocks still read the real levels. Rig: Explosive Death (2) off ->
+  Submunitions 1 -> 3, Rapid Fire 9 -> 10 (its top); tuned down one -> +1 to the others, nothing to itself.
+- **The series' first player upgrades**, each offered only with its mod: **Adrenal** (RSQ SlowMo: +4 adrenaline a kill a
+  level), **Battery** (RSQ Flash and Flare: +1% a level every 5 s, the light on or off), **Armorer** (RSQ Gun Cards with
+  Weapon Condition: +2 condition a level every 20 s). Rig: 12 -> 20 adrenaline a kill at level 2; condition 50 -> 54 at
+  level 2; none offered without its mod.
+- **Quit**: picking Quit Game and Yes play the arcade pack's denied sound, whole (the engine's quit noise is replaced).
+
+## 2026-12-19: RSQ Ballistics, a new mod (rig only)
+
+Owner: "in the UBQSeries, RSQ Ballistics"; "just build my badass ballistics set". `pk3/RSQ_Ballistics.pk3`, and
+`pk3/RSQ_Ballistics_Holes.pk3` for the bullet holes. [Ballistics/README.md](Ballistics/README.md) has the rig results
+and the limits. Nothing here has been seen in a headset.
+
+- **Bullet holes that stay** on walls, floors and ceilings, drawn by the surface itself from a data picture: pits on
+  plaster, bright scars on metal and computer panels, soot from rockets and plasma. **They do not show while the
+  lighting packs are loaded** (a texture carries one shader): load `RSQ_Ballistics_Holes.pk3` only without RSQ Texture
+  Lights' field and RSQ Glow In The Dark, until the lighting's shader reads the same picture.
+- **Hanging dust**, **near misses** (a crack or a whiz on the side a monster's bullet passed, a tick in both hands),
+  **body throw** on a bullet kill, **ricochets** that fly on, **shots through thin cover**. All on by default, each
+  with a row under Options > Radiant Silvergun Options > RSQ Ballistics.
+- **BD22 VR Reloaded 3.0.6.3** (its own changelog): the wall impacts that never fired with True Bullets on are fixed,
+  and its impact stands down when RSQ Ballistics says it makes its own (it does not yet).
+- `WHO_OWNS_WHAT.md` has a new Shots section. The research behind it, the next steps and the asks for the lighting
+  lane: [design/HANDOFF_BALLISTICS.md](design/HANDOFF_BALLISTICS.md). Rig probes: `TestRig/ballistics/`.
+
+## 2026-12-19: Legendaries split by hand: RSQ Miniboss's kiosk (with BD22 VR Reloaded 3.0.6.2)
+
+- Each hand's copy of a gun now has its own legendary (BD22 VR Reloaded 3.0.6.2). **The kiosk sells to the hand that
+  pulls the trigger.** If that hand's gun already has one, it is **replaced**: the card's bottom line says
+  "TRIGGER: REPLACES MAIN HAND'S" (or OFF HAND'S), and its compare column is headed MAIN HAND / OFF HAND, for the hand
+  pointing at the offer. A gun is offered while either hand's copy is free. With an older BD22 VR the kiosk refuses as
+  before. Rig (`TestRig/gbovr/lsprobe`, your order): main, off, then a third on the main hand replaced only the main.
+  The hand pointing at the card is not rig-tested (it needs the headset).
+
+## 2026-12-19: RSQ Optimization, the 8 "Bad hex number: Al" warnings gone
+
+- BD22 writes `BloodColor "Alien"`, which the engine can't read: it warns and falls back to black. The generated gore
+  classes copied it 8 times. Rig: "Alien" and "00 00 00" give the same colour and the same blood translation, so the
+  generator (`Gore/tools/chunk_gen.py`) now writes `"00 00 00"`: the same blood, no warning. Regenerated: only those 8
+  lines changed. Compile, BD22 + Optimization: 15 warnings before, 7 now (the 7 are BD22's own, in its limbs.dec and
+  aaliens.dec, with or without our mods).
+
+## 2026-12-19: Gun Bonsai VR fixes: menu sounds in your order, Homing Shots, Bandoliers (owner 01:21)
+
+- **The difficulty select and its "are you sure?" now sound** (owner: "bd22 main menu has one more yes or no choice
+  before game start, that we missed"). With Brutal_Difficulties (7 skills) the difficulty select is an option menu, and
+  the menu sounds only knew list menus, so everything from the difficulty on was silent. Rig (`TestRig/gbovr/menuwalk`,
+  your order): main menu, game mode, episode, difficulty, "are you sure?" Yes: insertcoin at each; No: denied.
+- **Backing out of a level-up is a soft blip** (the select sound), not the denied buzz: backing out costs nothing now.
+- **Homing Shots no longer chase dying bodies.** BD22 / XMVE's falling bodies (DyingImp and the rest) are now
+  "seekers skip me" (+CANTSEEK). Rig (`hrprobe`): a homing rocket past a DyingImp hit the corpse in 10 tics before; now
+  it flies on to a live monster.
+- **Bandoliers is off when Brutal Doom is loaded** (it grows every Ammo item, and BD keeps its own counters in Ammo
+  items). Rig: not in Gun Bonsai's registry in your order. Our own Ammo Belt is the planned replacement (design doc 5.1).
+- **Revivification checked, no change:** a BD22 Imp killed normally was raised as your minion.
+
+## 2026-12-19: Gun Bonsai VR, Respec, Starting Player Levels, Max Health (owner 00:44)
+
+- **Respec** (GBOVR's menu, asks first): the main-hand gun, the off-hand gun, or the player. Upgrades come off and the
+  levels come back to choose again. A gun's respec makes no player level (the player XP its levels paid is owed and
+  taken back), and LegenDoom effects are not given twice. Rig: Rifle level 3 respecced and re-chosen; the player stayed
+  level 1 with nothing owed.
+- **Starting Player Levels** (0-10, default 0): player levels waiting at the start of a new game. Rig: 3 -> 9 player XP
+  waiting and the message.
+- **Max Health** (a new player upgrade, 5 levels): +10 max health a level, through the player's stamina, which Brutal
+  Doom 22's medikits heal up to. Rig: 3 levels -> max 130; two BD22 medikits from 90 hp: 100 without, 130 with.
+
+## 2026-12-18: Gun Bonsai VR, Map Clear Bonus and one kill per monster (owner 20:34)
+
+- **Map Clear Bonus** (new, On): clear a map's kills (90%) and secrets (100%) and the gun that earned the most XP on it
+  gets a free level, STAGE CLEAR, with the "win" sound and a Visual Rewards chip. Once a map, never on a revisit. The
+  goals (kills, secrets, items; 0 = not asked) are on More Settings. Rig: BD22 MAP01, every monster killed: the rifle
+  went 0 -> 4000/4000 ("ready to level up"); with the secrets asked and none found, nothing.
+- **One monster, one kill**: BD22's and XMVE's dying bodies no longer run the kill upgrades a second time (rig: a
+  DyingImp set off Explosive Death before, nothing now).
+- The BD helper rule asks for the hitbox's build too (radius 24 or less, never autoaimed): RSQ Monsters' -COUNTKILL
+  extras of 1000+ hp (the Mastermind colours, the Orb of Chaos) can never be taken for one. Rig: everything above also
+  passes with RSQ Monsters (ColorfulHell) loaded, and the map clear with Project Babel.
+- Rig check of the head hitbox fix: a BD22 Baron hit in the head for 40 lost 80; the gun was paid for the hitbox
+  (119 XP) before, for the Baron's 80 (166 XP) now.
+
+## 2026-12-18: Gun Bonsai VR, bug fixes from a code read of Gun Bonsai 0.10.6 (owner 19:31)
+
+- **Head shots in Brutal Doom 22 pay the right gun the right XP, and a head-shot kill is yours.** BD22's invisible head
+  hitbox was taken for a monster: inflated XP, every upgrade fired on it (HE Shots one-shotting a Baron), and the real
+  damage it passes to the monster counted for nobody.
+- HE Shots, Explosive Death and Submunitions: the explosion is a PainType, not a DamageType (Gun Bonsai's later fix).
+- Leveling an upgrade you tuned down raises its cap (Gun Bonsai 0.10.7); the level was lost before.
+- Lightning: two crashes fixed (a removed shocked monster; Revivification without its upgrade); lighter VFX.
+- Ammo Leech: a crash fixed (a drop replaced by nothing). Aggressive Defence shoots down only hostile monsters' shots, not
+  BD22's flying gore or allies' shots.
+- Decoy Flares works (its range test was backwards). ECM, Decoy Flares and Aggressive Defence no longer walk every actor
+  in the level each tic or hit. Spreads and arcs skip head hitboxes.
+
+## 2026-12-18: Gun Bonsai VR, backing out of a level-up is free (owner 19:13)
+
+- **Menu back on a level-up screen puts the level off** instead of refusing it: no XP is lost, the level waits, and the
+  info key opens the screen again. Gun Bonsai's own rule took the whole level's XP. The screen closing any other way
+  (the menu key, a load) puts it off too.
+
+## 2026-12-18: Gun Bonsai VR, all six arcade menu sounds (owner 19:05)
+
+- **confirm** turns an upgrade on or off on the STATUS screen (it was win's sound); **win** stays for picking a
+  level-up's upgrade.
+- **countdown** plays when a level-up screen opens.
+- **denied** (its double buzz, cut from 2 s to 0.4 s and turned down) plays when you refuse a level, and when you
+  answer No to the difficulty's "are you sure?".
+- **select** comes in three pitches, picked at random, so moving through a list doesn't repeat one blip.
+- **insertcoin** is unchanged: each pick on the way into a game.
+
+## 2026-12-18: Visual Rewards, the Boss fight and DOWN music no longer restart your song (owner 18:46)
+
+- **Scene Music Mode: Over My Music** (`rsqvr_scene_mode`, the new default). A Boss fight's or DOWN's track plays over
+  the music, which goes silent but keeps playing; when the scene ends the same song fades back in where it has got to.
+  SynthDoom's song (or any music mod's) is no longer started over from the top. QuestZDoom cannot pause music, so the
+  song runs on under the track rather than waiting.
+- **In Place of My Music** is the old way (the track is the music; your song comes back from its start), kept as the
+  other choice in case the track is not heard over the music.
+- `rsqvr_scene_debug 1` logs the track's length, whether it is playing, and the song under it.
+
+## 2026-12-18: Gun Bonsai VR, arcade menu sounds (owner 16:35)
+
+- **Gun Bonsai VR's screens have their own sounds**: moving between rows and cards (and tuning a value) plays the arcade
+  "selecting" blip, picking or toggling an upgrade plays the arcade "decision". They were the game's own menu beeps.
+- **The Doom main menu's select** plays on each pick on the way into a game, and in no other menu (owner 16:40, 18:27):
+  the main menu, Brutal Doom's game mode select, the episode select, the difficulty select, and the difficulty's
+  "are you sure?" message (Normal and up). The engine's own `menu/choose` is left alone.
+
 ## 2026-12-17: RSQ Texture Lights, light through windows that shows (experimental; owner 10:44-11:03)
 
 - **The light lands on the room's floor**, not on the window's sill: a map's window usually has a sill or step sector just

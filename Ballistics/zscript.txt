@@ -1,0 +1,22 @@
+version "4.14"
+
+// RSQ Ballistics -- the series' one home for what a shot does to the room (owner 2026-12-19: "in the UBQSeries, RSQ
+// Ballistics"). For stock QuestZDoom 17.3, mods only. Loads alone; the weapon sets' own guns, rounds, tracers, brass and
+// muzzle work stay theirs.
+
+#include "zscript/rsqbl/surfaces.zs"   // what a texture is made of (the SURFACES lumps, as the weapon sets read them)
+#include "zscript/rsqbl/core.zs"       // the handler: every shot that lands, whoever fired it and however it flew
+#include "zscript/rsqbl/marks.zs"      // bullet holes kept as data and drawn by the surface (shaders/rsqbl/marks.fp)
+#include "zscript/rsqbl/dust.zs"       // dust that hangs
+#include "zscript/rsqbl/flight.zs"     // bullets in flight: near misses, and where a projectile lands
+#include "zscript/rsqbl/throw.zs"      // a kill shot throws the body
+#include "zscript/rsqbl/bounce.zs"     // ricochets, and shots through thin cover
+#include "zscript/rsqbl/debristab.zs"  // the debris models' table (generated: tools/gen_debris.py)
+#include "zscript/rsqbl/room.zs"       // the room answers: flashes, lamps going out, gun smoke, rubble, incoming fire
+#include "zscript/rsqbl/lamptab.zs"    // a fixture's shot-out picture (generated: tools/gen_lamps.py)
+#include "zscript/rsqbl/lamps.zs"      // shooting the lights out: the fixture goes dark, its room dims
+#include "zscript/rsqbl/burst.zs"      // what flies off a hit, by what was hit (the RS_Ballistics effect library)
+#include "zscript/rsqbl/react.zs"      // monsters flinch; the beat of slow motion on a trick kill (asked of RSQ SlowMo)
+#include "zscript/rsqbl/rounds.zs"     // a monster's hitscan flies as a real round
+#include "zscript/rsqbl/service.zs"    // what other mods may ask by name
+#include "zscript/rsqbl/rsmenu.zs"     // the series' menu kit (tools/rsmenu/rsmenu_template.zs)

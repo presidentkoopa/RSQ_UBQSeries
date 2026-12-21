@@ -123,7 +123,7 @@ class RS_ComboTable play
 		reg.OwnCombo("Bash and Slash",     "shield.bash > saber.cut",                   0.5);
 		reg.OwnCombo("Bash and Lash",      "shield.bash > whip.crack",                  0.4);
 		reg.OwnCombo("Shield and Fist",    "shield.bash > glove",                       0.4);
-		reg.OwnCombo("Crack the Shell",    "shield.bash > blade | armoured",            0.55);
+		reg.OwnCombo("Crack the Shell",    "shield.bash > blade | armored",            0.55);
 		reg.OwnCombo("Bash and Launch",    "shield.bash > glove.upper > gun.shotgun",   0.9);
 		reg.OwnCombo("Shield Up",          "shield.block > grenade",                    0.5);
 		reg.OwnCombo("This Is Sparta",     "shield.block > shield.bash > saber",        0.9);

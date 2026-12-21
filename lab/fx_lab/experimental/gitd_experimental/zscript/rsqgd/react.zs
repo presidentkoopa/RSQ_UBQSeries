@@ -37,7 +37,7 @@ extend class RSQGD_Handler
 			if (n > 0 && (mbLive == 0 || n != mbN))
 			{
 				mbColour = MinibossColour(s);
-				if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] miniboss tint: %d alive, colour %06x", n, mbColour);
+				if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] miniboss tint: %d alive, color %06x", n, mbColour);
 			}
 		}
 		mbN = n;

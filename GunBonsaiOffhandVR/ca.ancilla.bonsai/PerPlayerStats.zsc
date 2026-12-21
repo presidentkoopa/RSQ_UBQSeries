@@ -250,6 +250,11 @@ class TFLV_PerPlayerStats : Object play {
   // gun's first level) is one player XP, which is exactly what a gun's level-up
   // is worth toward a player level (WeaponInfo.AddXP -> AddPlayerXP(1)).
   double poolXP;
+  // EXPANDED GUN BONSAI (2026-12-19, design/econ/kit.md 14.6): the pool levels like one more gun. It paid one player XP for
+  // every flat rsq_gb_level_cost (4000) while a gun's level N cost 4000 x N, so 20,000 damage on a level 5 gun was one
+  // player XP and the same 20,000 of kicks and throws was five: no-gun damage became the cheapest road to player levels.
+  // With Expanded on, the pool's Nth player XP costs what a gun's Nth level costs (WeaponInfo RSQ_CostOf). Off: flat.
+  int poolLevel;
 
   // VR PATCH (suite): score XP per kill. Each attributed kill since the last
   // score payment is queued with its weight (the victim's spawn health, which is
@@ -259,6 +264,27 @@ class TFLV_PerPlayerStats : Object play {
   array<double> scoreKillW;
   array<int> scoreKillTic;
   bool lastKillPooled;
+  // RSQ PATCH (no-gun player XP, owner 2026-12-19 02:08: "fed by gun levels, player actions with melee / no gun (quick-grenade
+  // has to count too), and successful miniboss / bossfights"). The player pool (AddPoolXP: every rsq_gb_level_cost of it
+  // is 1 player XP, as a gun's level is) already took a throw's and the grapple's; it now also takes
+  //  - a kick (EventHandler sets noGunCause for BD22's DamageType Kick / KickNazi),
+  //  - a hit no gun claims at all (ResolveCredit null: it was dropped, nobody's XP),
+  //  - a grenade that is in neither hand: RSQ Grenade's quick grenade claims for the RSQGN_Grenade weapon, whose levels
+  //    could only be chosen with it in a hand, so they waited for ever and paid no player XP (rig 12-19: 3 zombiemen,
+  //    60 XP to the grenade's record, nothing to the player).
+  // Option rsq_gb_nogun (on).
+  bool noGunCause;
+  static bool NoGunOn() { let c = CVar.FindCVar("rsq_gb_nogun"); let x = CVar.FindCVar("rsq_gb_expanded1"); return x && x.GetInt() != 0 && (!c || c.GetInt() != 0); }   // Expanded Gun Bonsai only (its cvar: this file is compiled with Gun Bonsai's, before the patch's classes)
+  bool NoGun(TFLV_VR_Provenance prov) {
+    if (!NoGunOn()) return false;
+    if (noGunCause || !prov || prov.TotalWeight() <= 0) return true;
+    let info = prov.Dominant();
+    if (!info || !info.wpn || !owner || !owner.player) return !info;
+    let w = info.wpn;
+    if (w == owner.player.ReadyWeapon || w == owner.player.OffhandWeapon) return false;
+    String cn = w.GetClassName();
+    return cn ~== "RSQGN_Grenade";
+  }
   // Which hand most recently earned XP, for bonsai_vr_hud_hand == 2.
   int lastXPHand;
 
@@ -392,6 +418,53 @@ class TFLV_PerPlayerStats : Object play {
   // response, in which case other upgrade givers will block (since it's possible
   // to have up to three upgrade givers going off at once).
   TFLV_UpgradeGiver currentEffectGiver;
+
+  // RSQ PATCH (Brutal Doom's head hitboxes, 2026-12-18 code read). BD22 hangs an invisible +ISMONSTER HeadHitbox
+  // (9999 hp) on a monster's head. Gun Bonsai took it for a monster: a headshot paid XP for the hitbox's damage (raised
+  // up to 5x by the hitbox's own damage factors, then Gun Bonsai's big-monster bonus, about 3x at 9999 hp), every upgrade
+  // fired on the hitbox (HE Shots blew up at the head with that inflated damage: SoM's "one-shots a Baron"; elements
+  // burned an invisible helper), and the monster's real share of the hit, which the hitbox passes on with A_DamageMaster,
+  // came from the hitbox, so it was nobody's: a headshot kill was never the player's kill. Now a hit on a hitbox only
+  // notes which gun made it (NoteHelperHit); the monster's damage from that hitbox, a few tics later, is credited to that
+  // gun as if it had hit the monster (TakeHelperHit, the event handler).
+  // RSQ PATCH (Respec and Starting Player Levels, owner 2026-12-19 00:44; rsq/zscript/growth.zs).
+  //   playerXPOwed: a respecced gun's levels come back to be chosen again; each chosen gun level pays 1 player XP
+  //   (WeaponInfo.FinishLevelUp), which those levels already paid. That many player XP are owed and AddPlayerXP eats
+  //   them first, so a respec never makes a player level.
+  //   rsqStartGiven: Starting Player Levels were looked at for this player (once, on the first map of a game).
+  uint playerXPOwed;
+  bool rsqStartGiven;
+
+  // RSQ PATCH (Map Clear Bonus, owner 2026-12-18 20:34; rsq/zscript/mapclear.zs): the XP each gun earned on this map,
+  // to find the one that carried it, and the maps already cleared (one bonus a map, never again on a revisit).
+  array<TFLV_WeaponInfo> mapXPInfos;
+  array<double> mapXPs;
+  array<String> clearedMaps;
+
+  void MapStart() { mapXPInfos.Clear(); mapXPs.Clear(); }
+
+  void TallyMapXP(TFLV_WeaponInfo info, double xp) {
+    let i = mapXPInfos.Find(info);
+    if (i == mapXPInfos.Size()) { mapXPInfos.Push(info); mapXPs.Push(xp); }
+    else mapXPs[i] += xp;
+  }
+
+  // the gun that earned the most XP on this map and is still the player's (null: none earned any)
+  TFLV_WeaponInfo MapMVP() {
+    TFLV_WeaponInfo best = null; double bx = 0;
+    for (int i = 0; i < mapXPInfos.Size(); ++i) {
+      let inf = mapXPInfos[i];
+      if (!inf || !inf.wpn || inf.wpn.owner != owner || inf.IsIgnored()) continue;
+      if (mapXPs[i] > bx) { bx = mapXPs[i]; best = inf; }
+    }
+    return best;
+  }
+
+  const HELPER_HIT_TICS = 12;
+  transient array<Actor> helperHits;
+  transient array<Actor> helperShots;
+  transient array<TFLV_VR_Provenance> helperProvs;
+  transient array<int> helperTics;
 
   static TFLV_PerPlayerStats GetStatsFor(Actor pawn) {
     let realpawn = PlayerPawn(pawn);
@@ -934,10 +1007,13 @@ class TFLV_PerPlayerStats : Object play {
   void AddPoolXP(double xp) {
     if (xp <= 0) return;
     poolXP += xp;
-    double cost = max(1, TFLV_WeaponInfo.RSQ_LevelCost());
+    bool climbs = TFLV_WeaponInfo.RSQ_LevelStep() > 0;
+    double cost = max(1, climbs ? TFLV_WeaponInfo.RSQ_CostOf(poolLevel + 1) : TFLV_WeaponInfo.RSQ_LevelCost());
     while (poolXP >= cost) {
       poolXP -= cost;
+      poolLevel++;
       AddPlayerXP(1);
+      if (climbs) cost = max(1, TFLV_WeaponInfo.RSQ_CostOf(poolLevel + 1));
     }
   }
 
@@ -1245,31 +1321,21 @@ class TFLV_PerPlayerStats : Object play {
     return p;
   }
 
-  void ToggleUpgrade(uint index) {
-    let upgrade = upgrades.upgrades[index];
-    upgrade.enabled = !upgrade.enabled;
-    if (upgrade.enabled) {
-      upgrade.OnActivate(self, null);
-    } else {
-      upgrade.OnDeactivate(self, null);
-    }
-  }
-
-  void TuneUpgrade(uint index, int amount) {
-    let upgrade = upgrades.upgrades[index];
-    if (!upgrade.enabled) return;
-    let old_level = upgrade.level;
-    upgrade.level = clamp(upgrade.level + amount, 1, upgrade.max_level);
-    if (old_level != upgrade.level) {
-      upgrade.OnDeactivate(self, null);
-      upgrade.OnActivate(self, null);
-    }
-  }
+  // RSQ PATCH (Overcharge, UpgradeBag RsqOvercharge): the player's upgrades bank and share levels the same way
+  void ToggleUpgrade(uint index) { upgrades.RsqToggle(index, self, null); }
+  void TuneUpgrade(uint index, int amount) { upgrades.RsqTuneBy(index, amount, self, null); }
 
   // Add XP to the player. This is called by weapons when they level up to track
   // progress towards player-level upgrades.
   void AddPlayerXP(uint xp) {
     let maxXP = TFLV_WeaponInfo.RSQ_PlayerLevels();
+    // RSQ PATCH (Respec): XP owed for a respecced gun's levels is paid off first
+    if (playerXPOwed > 0) {
+      uint pay = min(xp, playerXPOwed);
+      playerXPOwed -= pay;
+      xp -= pay;
+      if (!xp) return;
+    }
     self.XP += xp;
     if (self.XP >= maxXP && self.XP - xp < maxXP) {
       Fanfare();
@@ -1324,6 +1390,7 @@ class TFLV_PerPlayerStats : Object play {
 
     if (upgrade) {
       upgrades.AddUpgrade(upgrade).OnActivate(self, null);
+      upgrades.RsqOvercharge(self, null);   // RSQ PATCH (Overcharge)
       owner.A_Log(string.format(
         StringTable.Localize("$TFLV_MSG_PLAYER_LEVELUP"), upgrade.GetName()),
         true);
@@ -1341,6 +1408,7 @@ class TFLV_PerPlayerStats : Object play {
   void AddXPTo(TFLV_WeaponInfo info, double xp) {
     if (!info || xp <= 0) return;
     info.AddXP(xp);
+    TallyMapXP(info, xp);   // RSQ PATCH: Map Clear Bonus
     int hand = HandHolding(info.wpn);
     if (hand >= 0) lastXPHand = hand;
     ShareSaberXP(info, xp);   // RSQ PATCH: Force Learns From the Saber
@@ -1374,6 +1442,14 @@ class TFLV_PerPlayerStats : Object play {
       xp = xp * (log10(target.GetSpawnHealth()) - 1);
 //      DEBUG("After hp bonus xp is: %.1f", xp);
     }
+    // RSQ PATCH (owner 2026-12-19): a monster raised from the dead (marked RSQGB_Risen, rsq/zscript/growth.zs) pays
+    // Risen Monster XP (rsq_gb_risen_xp, 25%) of this
+    String risenName = "RSQGB_Risen";
+    class<Inventory> risen = risenName;
+    if (risen && target.FindInventory(risen)) {
+      let rc = CVar.FindCVar("rsq_gb_risen_xp");
+      xp = xp * clamp(rc ? rc.GetInt() : 25, 0, 100) / 100.0;
+    }
     return xp;
   }
 
@@ -1392,9 +1468,55 @@ class TFLV_PerPlayerStats : Object play {
     if (info) info.upgrades.OnProjectileCreated(owner, shot);
   }
 
-  void OnDamageDealt(Actor shot, Actor target, uint damage) {
+  // A hit on one of Brutal Doom's head hitboxes: remember the gun (resolved now, inside the hitscan bracket) for the
+  // monster's own damage that follows. Nothing is paid and no upgrade fires on the hitbox itself.
+  void NoteHelperHit(Actor helper, Actor shot) {
+    for (int i = helperHits.size() - 1; i >= 0; --i)
+      if (!helperHits[i] || helperHits[i] == helper || gametic - helperTics[i] > HELPER_HIT_TICS) {
+        helperHits.Delete(i); helperShots.Delete(i); helperProvs.Delete(i); helperTics.Delete(i);
+      }
+    let prov = ResolveCredit(shot);
+    if (!prov && !shot) return;
+    helperHits.push(helper); helperShots.push(shot); helperProvs.push(prov); helperTics.push(gametic);
+  }
+
+  // The monster's damage from a hitbox this player hit: the shot to hand the upgrades (the original one if it is still
+  // there, else the hitbox, which sits where the hit landed) and the gun. Not consumed: a shotgun's pellets each pass on.
+  Actor, TFLV_VR_Provenance, bool TakeHelperHit(Actor helper) {
+    for (int i = helperHits.size() - 1; i >= 0; --i) {
+      if (helperHits[i] != helper || gametic - helperTics[i] > HELPER_HIT_TICS) continue;
+      let shot = helperShots[i] ? helperShots[i] : helper;
+      return shot, helperProvs[i], true;
+    }
+    return null, null, false;
+  }
+
+  // RSQ PATCH (owner 2026-12-19 07:12: "Yes, build it"; design/ECONOMY.md 6.6): WHAT THE UPGRADES ADD TO THIS PLAYER'S
+  // DAMAGE, for RSQ Miniboss (rsq/zscript/service.zs "damage.earned"). It sizes a miniboss's life from the player's
+  // measured damage, so a leveled gun made the miniboss exactly that much tougher. Two parts, each a running ratio that
+  // forgets (halved every 20000 damage, about a minute of fire, so it follows the build in hand):
+  //   - the shot's own damage after the upgrades / before them (ModifyDamage, below);
+  //   - all damage landed / the damage landed by shots: the rest is the upgrades' own (a poison or fire tick, chain
+  //     lightning, a blast or bomblet: their helper actors are all named TFLV_...).
+  double rsqEarnBefore, rsqEarnAfter;   // the shot's damage before / after ModifyDamageDealt
+  double rsqEarnShots, rsqEarnOwn;      // landed by shots / landed by the upgrades' own actors
+  void RSQ_NoteDealt(Actor shot, double damage) {
+    String cn = "";
+    if (shot) cn = shot.GetClassName();
+    if (cn.Left(5) ~== "TFLV_") rsqEarnOwn += damage; else rsqEarnShots += damage;
+    if (rsqEarnShots > 20000) { rsqEarnShots *= 0.5; rsqEarnOwn *= 0.5; }
+  }
+  double RSQ_EarnedMult() const {
+    double m = 1.0;
+    if (rsqEarnBefore >= 500 && rsqEarnAfter > rsqEarnBefore) m = rsqEarnAfter / rsqEarnBefore;
+    if (rsqEarnShots >= 500) m *= 1.0 + rsqEarnOwn / rsqEarnShots;
+    return clamp(m, 1.0, 6.0);
+  }
+
+  void OnDamageDealt(Actor shot, Actor target, uint damage, TFLV_VR_Provenance forced = null) {
 //    DEBUG("OnDamageDealt: %d vs. %s via %s",
 //      damage, TAG(target), TAG(shot));
+    RSQ_NoteDealt(shot, damage);
     upgrades.OnDamageDealt(owner, shot, target, damage);
 
     // VR PATCH (suite): a thrown object is no gun's. Its XP goes to the player
@@ -1406,7 +1528,12 @@ class TFLV_PerPlayerStats : Object play {
     }
 
     // VR PATCH: credit follows provenance, not whatever is in hand right now.
-    let prov = ResolveCredit(shot);
+    let prov = forced ? forced : ResolveCredit(shot);
+    if (NoGun(prov)) {   // RSQ PATCH (no-gun player XP, 12-19): a kick, a hit no gun claims, a quick grenade
+      ++provPooled;
+      AddPoolXP(GetXPForDamage(target, damage));
+      return;
+    }
     if (!prov) return;
     double total = prov.TotalWeight();
     if (total <= 0) return;
@@ -1437,7 +1564,8 @@ class TFLV_PerPlayerStats : Object play {
     info.upgrades.OnDamageDealt(owner, shot, target, damage);
     creditingInfo = prevCrediting;
 
-    if (!shot || shot.weaponspecial == TFLV_Upgrade_PRI_MISSING)
+    // (not from a hitbox's pass-on: its shot may be the hitbox, which says nothing about the gun)
+    if (!forced && (!shot || shot.weaponspecial == TFLV_Upgrade_PRI_MISSING))
       info.InferWeaponTypeFromDamage(owner, shot, target, prov.typeHint);
   }
 
@@ -1454,7 +1582,11 @@ class TFLV_PerPlayerStats : Object play {
     }
   }
 
-  void OnKill(Actor shot, Actor target) {
+  void OnKill(Actor shot, Actor target, TFLV_VR_Provenance forced = null) {
+    // RSQ PATCH (the double kill, owner 2026-12-18 20:34): a Brutal Doom / XMVE dying body (crawling, burning, slumped,
+    // a last stand) is the same monster dying a second time. Its kill was had when the monster fell: Explosive Death,
+    // Submunitions, the leeches, Revivification and the score's kill do not run again. (Its damage still pays XP.)
+    if (TFLV_Util.IsDyingBody(target)) return;
     upgrades.OnKill(PlayerPawn(owner), shot, target);
     double w = target ? max(1, target.GetSpawnHealth()) : 1;
     // VR PATCH (suite): a throw's kill queues a pooled entry, so the score it
@@ -1465,7 +1597,13 @@ class TFLV_PerPlayerStats : Object play {
       lastKillPooled = true;
       return;
     }
-    let prov = ResolveCredit(shot);
+    let prov = forced ? forced : ResolveCredit(shot);
+    if (NoGun(prov)) {   // RSQ PATCH (no-gun player XP, 12-19): its score follows it to the pool, as a throw's does
+      QueueScoreKill(null, w);
+      lastKillInfo = null;
+      lastKillPooled = true;
+      return;
+    }
     let info = prov ? prov.Dominant() : null;
     if (!info) return;
     QueueScoreKill(info, w);
@@ -1543,6 +1681,9 @@ class TFLV_PerPlayerStats : Object play {
       if (info)
         tmpdamage = info.upgrades.ModifyDamageDealt(owner, inflictor, source, tmpdamage, damageType);
       newdamage = tmpdamage;
+      // RSQ PATCH (2026-12-19): what the upgrades made of this shot (RSQ_EarnedMult, above)
+      rsqEarnBefore += damage; rsqEarnAfter += tmpdamage;
+      if (rsqEarnBefore > 20000) { rsqEarnBefore *= 0.5; rsqEarnAfter *= 0.5; }
     }
   }
 

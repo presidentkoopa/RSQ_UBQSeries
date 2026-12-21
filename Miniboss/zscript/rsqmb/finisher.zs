@@ -162,7 +162,7 @@ extend class RSQMB_Handler
 			// a thrall finished dies (Extreme: Brutal Doom's gibs); never the Boss
 			if (v && !isBoss && v.health > 0 && CI('rsqmb_fin_kill', 1) != 0)
 				v.DamageMobj(p, p, v.health + 1000, 'Extreme', DMG_FORCED | DMG_NO_ARMOR | DMG_THRUSTLESS);
-			if (debug) Console.Printf("RSQMB FINISHER paid t%d: +%d health, +%d armour, %d Score (%s)", level.maptime, gotH, gotA, sc, isBoss ? "the Boss, x2" : "a thrall");
+			if (debug) Console.Printf("RSQMB FINISHER paid t%d: +%d health, +%d armor, %d Score (%s)", level.maptime, gotH, gotA, sc, isBoss ? "the Boss, x2" : "a thrall");
 		}
 		finWho.Clear(); finBy.Clear(); finGroup.Clear(); finWhy.Clear();
 	}

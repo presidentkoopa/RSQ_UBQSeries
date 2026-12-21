@@ -1,0 +1,22 @@
+// RSQ Ballistics. Server settings: marks, throws, ricochets and shots through cover are part of the game itself, so
+// every machine in a net game must make the same choice. Every feature is ON by default (the owner's rule).
+server bool  rsqbl_on        = true;   // the master switch
+server bool  rsqbl_holes     = true;   // Bullet Holes: every hit is kept and drawn by the surface it landed on
+server bool  rsqbl_dust      = true;   // Hanging Dust: a hit leaves a puff that hangs and drifts
+server bool  rsqbl_nearmiss  = true;   // Near Misses: a monster's bullet that passes your head cracks or whizzes, and your hands tick
+server float rsqbl_throw     = 1.0;    // Body Throw: how hard a kill shot throws the body, 0 (off) to 2
+server bool  rsqbl_ricochet  = true;   // Ricochets: a glancing shot skips off and flies on at half strength
+server bool  rsqbl_flash     = true;   // Sparks and Flashes: a ricochet, a hit on metal or a lamp going out throws sparks and a flash of light
+server bool  rsqbl_lamps     = true;   // Shoot Out Lamps: a shot that lands on a light fixture puts it out (its shot-out picture, its room dims); with the lighting pack a stray shot also puts out the lamp it lands on
+server bool  rsqbl_chips     = true;   // Rubble: a hit knocks a chunk off the surface that bounces and lies on the floor for a while
+server bool  rsqbl_flinch    = true;   // Monsters Flinch: a heavy hit staggers a monster and breaks off its attack
+server bool  rsqbl_incoming  = true;   // Incoming Fire: a monster's shot that lands near your head throws dust and grit at you, and your hands tick
+server bool  rsqbl_slowmo    = true;   // Slow Motion Beat: a kill by a ricochet or through cover, or three quick kills, asks RSQ SlowMo for a beat of slow motion
+server bool  rsqbl_rounds    = true;   // Monster Bullets Fly: a monster's instant-hit shot flies as a visible round you can step out of
+server bool  rsqbl_impacts   = true;   // Wall Impacts: true RSQ Ballistics makes the grit, chunks and the material's sound for every gun and a weapon set's own impact pack stands down; false a loaded weapon set makes its own
+server float rsqbl_amount    = 1.5;    // Effects Amount: scales how many chunks, dust puffs and sparks there may be at once: 0.5 Low, 1 Normal, 1.5 High, 2.5 Lobby Fight
+server bool  rsqbl_cover     = true;   // Shoot Through Cover: a round goes through a thin wall or door at reduced strength
+server int   rsqbl_cover_max = 40;     // TEST: the thickest cover the heaviest round goes through, map units (8 to 64)
+server bool  rsqbl_monsters  = true;   // TEST: monsters' shots leave holes and dust too
+nosave int   rsqbl_guard     = 0;      // TEST: Frame Guard: 0 Auto (on for Quest, off for PC), 1 On, 2 Off: thins sparks, dust and bursts when frames run slow
+server bool  rsqbl_debug     = false;  // TEST: console lines for every mark, throw, near miss, ricochet and shot through cover

@@ -39,6 +39,7 @@ class RS_ScoreTracker : Inventory
 	// ---- gold (gold.zs; design/KIOSK.md): the Boss kiosk's bank ------------
 	int  gold;               // banked: kept across maps, never lost on death
 	int  goldEarned;         // every gold ever banked (never goes down; the kiosk's per-Boss log reads it)
+	double goldCarry;        // the part of a gold deposit under one gold, kept for the next (gold.zs Add, 2026-12-19)
 	int  goldSpent;          // every gold ever spent
 	int  goldMap;            // banked on this map
 	int  goldTic;            // the tic gold last came in (the HUD's pop)
@@ -49,6 +50,18 @@ class RS_ScoreTracker : Inventory
 	// read it with CritChance(), raise or set it with SetCritChance() (or RS_ScoreCritHandler.ChanceOf / SetChanceOf, or
 	// RS_ScoreService "crit.chance" / "crit.chance.set" by name). It starts from rs_score_crit_random_chance (0.15). A
 	// value set here is kept as its distance from that cvar, so the menu's Random Crit Chance still moves it.
+	// GUN BONSAI VR'S CARDS (2026-12-19, owner: only for a player who opts into Expanded Gun Bonsai): the card levels RSQ Gun
+	// Bonsai VR answers for this player ("perk", by name), read once a second (PerkTick). 0 without it or opted out: nothing
+	// here changes. Steady Eye: +1 in 100 crit chance a level, on top of where the chance stands. Prospector: +10% a level on
+	// gold banked (gold still only comes from Bosses, Champions and legendaries).
+	int perkSteady, perkGold;
+	void PerkTick()
+	{
+		if (level.maptime % 35 != 3) return;
+		let gb = RSSC_Lookup.Find("RSQGB_Service").Next();
+		perkSteady = gb ? clamp(gb.GetInt("perk", "SteadyEye", 0, 0, owner), 0, 20) : 0;
+		perkGold = 0;   // 2026-12-19: the Prospector card (+10% gold a level) is RSQ Miniboss's kiosk card now (Regular Customer): no gold bonus
+	}
 	double critSetTo;        // the chance set (0..1), when critChanceSet (not "critChance": names are case-blind, CritChance() below)
 	double critSeed;         // CritStart() when it was set
 	bool   critChanceSet;
@@ -64,16 +77,23 @@ class RS_ScoreTracker : Inventory
 		return clamp(b, 0.0, 1.0);
 	}
 
+	// STEADY EYE (RSQ Gun Bonsai VR's card; 2026-12-19, design/ECONOMY.md 5.1, owner: "Full purchase"): +4 in 100 crit
+	// chance a level AND +4 to Crit Boost's cap a level (60% at level 5). It was +1 a level under a fixed 40% cap: 5 points
+	// in all, against a kiosk purchase worth +40% damage on a gun. A crit is x2, so a level is about +4% damage on every
+	// gun at the start of a chain and up to +8% at the cap.
+	const STEADY_STEP = 0.04;
+	clearscope double CritCap() const { return clamp(clamp(rs_score_crit_boost_cap, 0.0, 1.0) + STEADY_STEP * perkSteady, 0.0, 1.0); }
+
 	clearscope double CritChance() const
 	{
 		double start = CritStart();
 		double c = critChanceSet ? critSetTo + (start - critSeed) : start;
-		return clamp(c, 0.0, 1.0);
+		return clamp(c + STEADY_STEP * perkSteady, 0.0, 1.0);   // + Gun Bonsai VR's Steady Eye (0 unless opted in)
 	}
 
 	void SetCritChance(double chance)
 	{
-		critSetTo     = clamp(chance, 0.0, 1.0);
+		critSetTo     = clamp(chance - STEADY_STEP * perkSteady, 0.0, 1.0);   // kept without Steady Eye, which CritChance() adds back
 		critSeed      = CritStart();
 		critChanceSet = true;
 	}
@@ -332,6 +352,7 @@ class RS_ScoreTracker : Inventory
 
 		if (!owner || !owner.player) { return; }
 
+		PerkTick();
 		UpdateAir();
 		// Hold Streak (rows.zs): a trigger held from one tic to the next is one hold
 		int b = owner.player.cmd.buttons;

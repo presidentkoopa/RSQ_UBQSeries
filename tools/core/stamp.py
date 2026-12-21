@@ -65,6 +65,11 @@ THROW_COPIES = [
 BD22_THROW_COPIES = [
     ('src/zscript/rsvr/throw.zs', 'RSVR'),
 ]
+# and in BrutalWolf Reloaded's repo (test35, 2026-12-20: its knife, axe and stick grenade throw by hand), found at $RSQ_BW,
+# else beside this repo as rsq_brutalwolfenstein_reloaded or RSQ_BrutalWolfenstein_Reloaded; not found: NOT CHECKED
+BW_THROW_COPIES = [
+    ('pk3/zscript/rsqbw/throw.zs', 'RSQBW'),
+]
 
 # FAKE LIGHTS: (the copy's path, class prefix, the mod's sprites folder for QFKLA0 / QFKLB0)
 FAKELIGHT = os.path.join(HUB, 'tools', 'core', 'fakelight_template.zs')
@@ -103,6 +108,19 @@ def bd22_root():
 
 
 BD22 = bd22_root()
+
+
+def bw_root():
+    env = os.environ.get('RSQ_BW')
+    up = os.path.dirname(HUB)
+    cands = [env] if env else [os.path.join(up, n) for n in ('rsq_brutalwolfenstein_reloaded', 'RSQ_BrutalWolfenstein_Reloaded')]
+    for c in cands:
+        if c and os.path.exists(os.path.join(c, 'pk3', 'zscript', 'rsqbw', 'gun.zs')):
+            return c
+    return None
+
+
+BW = bw_root()
 BD22_HAND = os.path.join(BD22, 'src', 'zscript', 'rsvr', 'melee.zs') if BD22 else None
 
 
@@ -162,7 +180,7 @@ def main():
         if not os.path.exists(path) or read(path) != want:
             if check: bad.append(rel + ' (hand sync)')
             else: write(path, want); print('wrote', rel)
-    for root, copies, what in ((HUB, THROW_COPIES, ''), (BD22, BD22_THROW_COPIES, 'BD22 VR ')):
+    for root, copies, what in ((HUB, THROW_COPIES, ''), (BD22, BD22_THROW_COPIES, 'BD22 VR '), (BW, BW_THROW_COPIES, 'BrutalWolf ')):
         if not root:
             continue
         for rel, p in copies:
@@ -183,7 +201,7 @@ def main():
                 continue
             while folder.startswith(root) and folder != root and not any(f.upper().startswith('MAPINFO') for f in os.listdir(folder)):
                 folder = os.path.dirname(folder)
-            if root != HUB and not any(f.upper().startswith('MAPINFO') for f in os.listdir(folder)):
+            if root == BD22 and not any(f.upper().startswith('MAPINFO') for f in os.listdir(folder)):
                 folder = os.path.join(root, 'src')
             infos = [os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.upper().startswith('MAPINFO')] if os.path.isdir(folder) else []
             if not any(os.path.exists(f) and (p + '_ThrowSampler') in read(f) for f in infos):

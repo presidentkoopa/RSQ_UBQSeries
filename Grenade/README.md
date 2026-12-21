@@ -148,7 +148,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Only in Slow Motion | Off | Needs RSQ SlowMo: thrown grenades can be shot only while the world is slowed. |
 | Faster in Slow Motion | Off | Needs RSQ SlowMo: in slow motion a thrown grenade runs faster than the world. |
 | Slow Motion Speed | 0.5 (0 to 1) | Needs RSQ SlowMo: how far from the world's speed up to real speed a thrown grenade runs in slow motion. |
-| Skeet Slow Motion | On | Needs RSQ Gun Bonsai VR's Skeet Window: its slow motion after a throw. |
+| Skeet Slow Motion | On | Needs RSQ Gun Bonsai VR's Skeet Window, which it no longer offers (2026-11-25): this row does nothing now. |
 | Neon Room Color | On | Needs RSQ Grapple's Neon Crescent: it takes the room's Glow In The Dark color; off keeps it pink. |
 | Debug Log | Off | Logs the pin, fuse, flashes, throw and scatter to the console. |
 | Reset All | (button) | Puts every RSQ Grenade setting back to its default. |

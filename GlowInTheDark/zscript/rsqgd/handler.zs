@@ -589,7 +589,7 @@ class RSQGD_Handler : EventHandler
 		lfEnd = Level.maptime + int(max(secs, 3.5) * 35);
 		BuildNear();
 		dirty = true;
-		if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] life flash t%d: grey and white until t%d, the map's own colours strongly until t%d, settled by t%d", lfStart, lfStart + LF_GREY, lfEnd, lfEnd + LF_SETTLE);
+		if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] life flash t%d: gray and white until t%d, the map's own colors strongly until t%d, settled by t%d", lfStart, lfStart + LF_GREY, lfEnd, lfEnd + LF_SETTLE);
 	}
 	void LifeFlash(out int c, out double hh, int ownC)
 	{
@@ -1002,7 +1002,7 @@ class RSQGD_Handler : EventHandler
 		// SHUFFLE and RANDOMIZE stand down while a sequence owns the glow, as the Randomize Colours button does (GD7, 2026-11-16)
 		if ((e.Name ~== "rsqgd_shuffle" || e.Name ~== "rsqgd_randomize") && SequenceBusySynced())
 		{
-			if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: colours held during a Boss fight or sequence");
+			if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: colors held during a Boss fight or sequence");
 			return;
 		}
 		if (e.Name ~== "rsqgd_shuffle")
@@ -1032,7 +1032,7 @@ class RSQGD_Handler : EventHandler
 		{
 			if (SequenceBusySynced())
 			{
-				if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: colours held during a Boss fight or sequence");
+				if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: colors held during a Boss fight or sequence");
 				return;
 			}
 			Reroll();

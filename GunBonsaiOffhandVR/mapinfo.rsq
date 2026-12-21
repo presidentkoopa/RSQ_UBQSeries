@@ -1,5 +1,5 @@
 // Gun Bonsai VR patch -- the screens' event handlers.
 GameInfo
 {
-	AddEventHandlers = "RSQUI_Handler", "RSQGB_LDHud"
+	AddEventHandlers = "RSQUI_Handler", "RSQGB_LDHud", "RSQGB_MenuSounds", "RSQGB_MapClear", "RSQGB_Growth", "RSQGB_Seek"
 }

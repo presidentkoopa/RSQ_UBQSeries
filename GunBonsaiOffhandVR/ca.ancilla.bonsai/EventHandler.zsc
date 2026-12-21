@@ -225,6 +225,17 @@ class TFLV_EventHandler : StaticEventHandler {
     giver.Choose(index);
   }
 
+  // RSQ PATCH (owner 2026-12-18 19:13: "backing out of a level maybe shouldn't cost experience, that's cruel"). Leaving
+  // a level-up screen used to send choice -1, RejectLevelUp, which takes the level's XP away. Now the screen's giver is
+  // dropped and nothing else changes: the XP is still over the bar, so the level waits exactly as it did before the
+  // screen opened ("level up ready"), and the info key (ShowInfo -> StartLevelUp) opens it again with a fresh giver.
+  void DeferLevelUp(uint p) {
+    if (!playerstats[p]) return;
+    let giver = playerstats[p].currentEffectGiver;
+    playerstats[p].currentEffectGiver = null;
+    if (giver) giver.Destroy();
+  }
+
   void CycleLDEffect(uint p) {
     if (!playerstats[p]) return;
     let info = playerstats[p].GetInfoForCurrentWeapon();
@@ -254,6 +265,8 @@ class TFLV_EventHandler : StaticEventHandler {
       }
     } else if (evt.name == "bonsai-choose-level-up-option") {
       ChooseLevelUpOption(evt.player, evt.args[0]);
+    } else if (evt.name == "rsqgb-defer-level-up") {
+      DeferLevelUp(evt.player);
     } else if (evt.name == "bonsai-toggle-upgrade") {
       // args[0] holds the bag index, args[1] the index of the upgrade within that bag.
       // In the future this might be extended to allow viewing and toggling of upgrades
@@ -299,6 +312,9 @@ class TFLV_EventHandler : StaticEventHandler {
     }
   }
 
+  // RSQ PATCH: Brutal Doom's helper monsters (TFLV_Util.IsBDHelper, util.zsc).
+  static bool IsBDHelper(Actor a) { return TFLV_Util.IsBDHelper(a); }
+
   static PlayerPawn GetPlayerDamageSource(WorldEvent evt) {
     if (evt.damage <= 0
         || !evt.thing.bISMONSTER
@@ -336,12 +352,50 @@ class TFLV_EventHandler : StaticEventHandler {
       return;
     }
 
+    // RSQ PATCH (Brutal Doom's head hitboxes, 2026-12-18; PerPlayerStats NoteHelperHit). A hit on a hitbox only notes
+    // the gun; the monster's own damage passed on from that hitbox is credited to whoever hit it.
+    if (IsBDHelper(evt.thing)) {
+      PlayerPawn hsrc = GetPlayerDamageSource(evt);
+      if (hsrc && evt.thing.master) TFLV_PerPlayerStats.GetStatsFor(hsrc).NoteHelperHit(evt.thing, evt.inflictor);
+      return;
+    }
+    if (evt.damagesource && evt.damage > 0 && evt.thing.bISMONSTER && !evt.thing.bFRIENDLY
+        && evt.damagesource.master == evt.thing && IsBDHelper(evt.damagesource)) {
+      for (int i = 0; i < MAXPLAYERS; ++i) {
+        if (!playeringame[i] || !players[i].mo) continue;
+        let hst = TFLV_PerPlayerStats.GetStatsFor(players[i].mo);
+        if (!hst) continue;
+        Actor hshot; TFLV_VR_Provenance hprov; bool found;
+        [hshot, hprov, found] = hst.TakeHelperHit(evt.damagesource);
+        if (!found) continue;
+        // a throw or other pooled hit whose actor is gone: nothing left to say whose it was
+        if (!hprov && hshot == evt.damagesource) return;
+        hst.OnDamageDealt(hshot, evt.thing, evt.damage, hprov);
+        if (evt.thing.health <= 0) hst.OnKill(hshot, evt.thing, hprov);
+        return;
+      }
+      return;
+    }
+
     // Player damaging something. This does not trigger on self-damage (c.f.
     // GetPlayerDamageSource()) so you don't end up applying dots to yourself
     // or exploding or something.
     PlayerPawn source = GetPlayerDamageSource(evt);
     if (source) {
       let stats = TFLV_PerPlayerStats.GetStatsFor(PlayerPawn(source));
+      // RSQ PATCH: BD22's other hitbox kind (HeadshotTargetBase) passes a head hit on with A_Explode, which arrives as
+      // the player's damage with the hitbox as inflictor: the gun noted when the hitbox was hit is the one credited.
+      if (IsBDHelper(evt.inflictor)) {
+        Actor hshot; TFLV_VR_Provenance hprov; bool found;
+        [hshot, hprov, found] = stats.TakeHelperHit(evt.inflictor);
+        if (found && hprov) {
+          stats.OnDamageDealt(hshot, evt.thing, evt.damage, hprov);
+          if (evt.thing.health <= 0) stats.OnKill(hshot, evt.thing, hprov);
+          return;
+        }
+      }
+      // RSQ PATCH (no-gun player XP, 12-19): Brutal Doom's kick is the body's, not the gun in hand's
+      stats.noGunCause = evt.DamageType == 'Kick' || evt.DamageType == 'KickNazi';
       stats.OnDamageDealt(evt.inflictor, evt.thing, evt.damage);
       if (evt.thing.health <= 0) {
         stats.OnKill(evt.inflictor, evt.thing);

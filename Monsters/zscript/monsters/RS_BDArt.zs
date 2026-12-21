@@ -199,7 +199,7 @@ class RS_BDArt : Thinker
 				artSprites.Insert(nm, (ok ? b : 0) | (1 << c));
 			}
 		}
-		if (Debug()) Console.Printf("RSART sprite lists: colours %x, %d sprite names", listedCols, artSprites.CountUsed());
+		if (Debug()) Console.Printf("RSART sprite lists: colors %x, %d sprite names", listedCols, artSprites.CountUsed());
 	}
 
 	int SpriteMask(Actor a, int spr)

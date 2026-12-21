@@ -64,6 +64,7 @@
 //                          tierup:<t> | tierdown:<t>   TIER UP / TIER DOWN (gold / red) + the tier's swatch and name; t a
 //                                          world tier 1..13 (RSQ Monsters' colours), or a name, either with @RRGGBB
 //                          nolegendary     NO LEGENDARY (red)
+//                          plevels:<n>     +n PLAYER LEVEL(S) (the PLAYER LV chip's look; Gun Bonsai VR's given levels, 2026-12-19)
 //                        Only what happened, with the real numbers: the caller leaves out what did not.
 //   GetIntUI "banner.lives"   (ui; RSQ Score's hud.zs, every frame) stringArg "<lives> <face height px>", intArg / doubleArg
 //                        the newest life face's centre x / y in screen px: tells the banners where the +1UP lands. Returns
@@ -79,7 +80,7 @@
 //   GetInt "toast"       (play) stringArg "<kind>|<text>", objectArg the player's pawn: one chip, low in the view, ~1.5 s
 //                        (PRESENTATION_GUIDE.md section 5). kind health / armor / invuln / ammo / lives / up / down / info.
 //                        Returns 1 when shown (0: no text, or no VisualRewards: then print your old way)
-//   Test (console, sv_cheats): netevent rsqvr_bntest 0..7 (6 BOSS INCOMING!, 7 three toasts), or netevent "rsqvr_banner:<spec>".
+//   Test (console, sv_cheats): netevent rsqvr_bntest 0..14 (6 BOSS INCOMING!, 7 three toasts, 13 BOSSWIN with +1 PLAYER LEVEL, 14 the kiosk helmet's LEVEL UP!), or netevent "rsqvr_banner:<spec>".
 class RSQVR_Service : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)

@@ -6,8 +6,8 @@
 //   CRIT: 22%        "CRIT: " in white and the crit chance in cyan (Score's crit colour). Numbers only, no bar (owner
 //                    10:37: "just DMG: and CRIT: ... we have bars at the top, just do number readout")
 //
-// WHAT THE NUMBER IS: the total damage multiplier of the gun in the player's main hand now, read BY NAME from two mods that
-// may each be absent:
+// WHAT THE NUMBER IS: the total damage multiplier of the gun in the player's main hand now (and, after a slash, the off
+// hand's gun when its number differs: 2026-12-19), read BY NAME from two mods that may each be absent:
 //   RSQ Miniboss's power (RSQMB_Service "power", permille: the colour's x the comeback's; power.zs). Absent: x1.
 //   BD22 VR Reloaded's legendary colour bonus of the gun in hand (RSLDP_Service "ld_scale", the gun's class: "" none,
 //   "0.54" = +54%; ld_scale.zs). Absent, or no legendary on that gun: nothing. The two multiply (as ld_scale.zs says).
@@ -66,31 +66,46 @@ class RS_ScoreDmgReadout ui
 			if (p > 0) mult = p / 1000.0;
 			comeback = max(0, mb.GetIntUI("power.comeback", "", 0, 0, mo));
 		}
+		// BOTH HANDS (2026-12-19, design/ECONOMY.md 7.14): legendaries are per hand since BD22 VR Reloaded 3.0.6.2, and this
+		// read the main hand's gun only, so an off-hand legendary never showed. The off hand's number is added after a slash
+		// ("X2.41 / X1.90", main then off) only when the off hand holds a gun and its number differs from the main hand's.
+		double base = mult, multOff = mult;
+		bool offDiffers = false;
 		let gun = players[pln].ReadyWeapon;   // (not w: ZScript names ignore case, and W is the screen's width)
-		if (gun)
+		let offGun = players[pln].OffhandWeapon;
 		{
 			let it = RSSC_Lookup.Find("RSLDP_Service");
 			Service s;
 			while (s = it.Next())
 			{
-				String ld = s.GetStringUI("ld_scale", gun.GetClassName(), 0, 0, null);
-				if (ld != "") { mult *= 1.0 + max(0.0, ld.ToDouble()); break; }
+				if (gun)
+				{
+					String ld = s.GetStringUI("ld_scale", gun.GetClassName(), 0, 0, null);
+					if (ld != "") mult = base * (1.0 + max(0.0, ld.ToDouble()));
+				}
+				if (offGun)
+				{
+					String lo = s.GetStringUI("ld_scale", offGun.GetClassName(), 0, 0, null);
+					if (lo != "") multOff = base * (1.0 + max(0.0, lo.ToDouble()));
+				}
+				break;
 			}
 		}
+		offDiffers = offGun && abs(multOff - mult) >= 0.005;
 		if (comeback > lastComeback) jumpTic = level.maptime;   // a comeback started (or started again)
 		lastComeback = comeback;
 
 		// ---- the crit chance (Score's own: tracker.zs CritChance, Crit Boost's start and cap, critboost.zs)
 		bool critOn = Bool(pln, "rs_score_dmg_crit", true) && rs_score_crit_enabled;
 		double c = tr.CritChance();
-		double base = RS_ScoreTracker.CritStart();
-		double cap = clamp(rs_score_crit_boost_cap, 0.0, 1.0);
-		if (cap < base) cap = base;
+		double cbase = RS_ScoreTracker.CritStart();
+		double cap = tr.CritCap();
+		if (cap < cbase) cap = cbase;
 		if (cap <= 0.0) critOn = false;
 		String pct = String.Format("%d%%", int(c * 100 + 0.5));
 
 		// ---- two numbers, no bars (owner 10:37: "just DMG: and CRIT:, ... we have bars at the top, just do number readout")
-		String dl = "DMG: ", dn = String.Format("X%.2f", mult);
+		String dl = "DMG: ", dn = offDiffers ? String.Format("X%.2f / X%.2f", mult, multOff) : String.Format("X%.2f", mult);
 		String cl = "CRIT: ";
 		double fh = fnt.GetHeight();
 		double dW = fnt.StringWidth(dl .. dn), cW = critOn ? fnt.StringWidth(cl .. pct) : 0.0;

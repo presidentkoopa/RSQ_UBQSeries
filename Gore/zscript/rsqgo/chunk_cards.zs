@@ -4587,7 +4587,7 @@ class RSQGO_G_AlienArm1 : RSQGO_GB_AlienLimbBase
 		Scale 1.1;
 		DeathSound "misc/xdeath5";
 		Decal "AlienBloodSplat";
-		BloodColor "Alien";
+		BloodColor "00 00 00";
 		BloodType "Alien_Blood", "AlienSawBlood", "AlienSawBlood";
 		PainChance 255;
 		DamageFactor "Alien_Blood", 0.0;
@@ -4732,7 +4732,7 @@ class RSQGO_G_AlienHead1 : RSQGO_GB_AlienLimbBase
 		Scale 1.1;
 		DeathSound "misc/xdeath5";
 		Decal "AlienBloodSplat";
-		BloodColor "Alien";
+		BloodColor "00 00 00";
 		BloodType "Alien_Blood", "AlienSawBlood", "AlienSawBlood";
 		PainChance 255;
 		DamageFactor "Alien_Blood", 0.0;
@@ -9418,7 +9418,7 @@ class RSQGO_G_Gib_HalfAlienNoArmNoHead : RSQGO_GB_AlienLimbBase
 		Scale 1.3;
 		DeathSound "misc/xdeath5";
 		Decal "AlienBloodSplat";
-		BloodColor "Alien";
+		BloodColor "00 00 00";
 		BloodType "Alien_Blood", "AlienSawBlood", "AlienSawBlood";
 		PainChance 255;
 		DamageFactor "Alien_Blood", 0.0;
@@ -14945,7 +14945,7 @@ class RSQGO_G_XDeathAlienLeg1 : RSQGO_GB_AlienLimbBase
 		Scale 1.1;
 		DeathSound "misc/xdeath5";
 		Decal "AlienBloodSplat";
-		BloodColor "Alien";
+		BloodColor "00 00 00";
 		BloodType "Alien_Blood", "AlienSawBlood", "AlienSawBlood";
 		PainChance 255;
 		DamageFactor "Alien_Blood", 0.0;
@@ -22188,7 +22188,7 @@ class RSQGO_G_AlienLimbBase : RSQGO_GB_AlienLimbBase
 		Health 35;
 		DeathSound "misc/xdeath5";
 		Decal "AlienBloodSplat";
-		BloodColor "Alien";
+		BloodColor "00 00 00";
 		BloodType "Alien_Blood", "AlienSawBlood", "AlienSawBlood";
 		PainChance 255;
 		DamageFactor "Alien_Blood", 0.0;
@@ -23516,7 +23516,7 @@ class RSQGO_G_BrainsAlienHeadPiece1 : RSQGO_GB_BrainsAlienHeadPiece1
 		Bouncefactor 0.4;
 		Scale 1.0;
 		Decal "BrutalBloodSplat";
-		BloodColor "Alien";
+		BloodColor "00 00 00";
 		BloodType "Alien_Blood", "AlienSawBlood", "AlienSawBlood";
 		PainChance 255;
 		DamageFactor "Alien_Blood", 0.0;
@@ -23580,7 +23580,7 @@ class RSQGO_G_BrainsAlienHeadPiece2 : RSQGO_GB_BrainsAlienHeadPiece1
 		Bouncefactor 0.4;
 		Scale 1.0;
 		Decal "BrutalBloodSplat";
-		BloodColor "Alien";
+		BloodColor "00 00 00";
 		BloodType "Alien_Blood", "AlienSawBlood", "AlienSawBlood";
 		PainChance 255;
 		DamageFactor "Alien_Blood", 0.0;
@@ -23656,7 +23656,7 @@ class RSQGO_G_BrainsAlienHeadPiece3 : RSQGO_GB_BrainsAlienHeadPiece1
 		Bouncefactor 0.4;
 		Scale 1.0;
 		Decal "BrutalBloodSplat";
-		BloodColor "Alien";
+		BloodColor "00 00 00";
 		BloodType "Alien_Blood", "AlienSawBlood", "AlienSawBlood";
 		PainChance 255;
 		DamageFactor "Alien_Blood", 0.0;

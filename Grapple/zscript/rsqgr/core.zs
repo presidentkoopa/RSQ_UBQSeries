@@ -253,7 +253,7 @@ class RSQGR_Core : EventHandler
 		if (!c) return;
 		flyers.Push(c);
 		Log(pn, String.Format("FIRE claw #%d from (%.0f %.0f %.0f) dir (%.2f %.2f %.2f) %s: flies %.0f a tic out to %.0f%s", c.clawId, org.x, org.y, org.z, dir.x, dir.y, dir.z,
-			air ? "in the air" : "on the ground", FLY_SPEED, range, already > 0 ? String.Format(" (%d earlier claw%s cancelled)", already, already > 1 ? "s" : "") : ""));
+			air ? "in the air" : "on the ground", FLY_SPEED, range, already > 0 ? String.Format(" (%d earlier claw%s canceled)", already, already > 1 ? "s" : "") : ""));
 		// HANG UNTIL IT BITES: fired in the air during a kick-chain, you hang where you are from this press
 		if (air && airChain[pn])
 		{
@@ -327,8 +327,8 @@ class RSQGR_Core : EventHandler
 		EndChain(pn, why);
 		cancelFall[pn] = true;
 		flung[pn] = false;      // the kick-off's full-speed air is over: your fall slows with the world (RSQ SlowMo's Slow Me Too)
-		int r = RSQGR_Util.SlowMo("g2.slow", "Chain Cancelled!", CANCEL_KEEP, pmo);
-		Log(pn, String.Format("CHAIN CANCELLED (%s): falling in slow motion from z %.1f (floor %.1f), g2.slow -> %d", why, pmo.Pos.z, pmo.floorz, r));
+		int r = RSQGR_Util.SlowMo("g2.slow", "Chain Canceled!", CANCEL_KEEP, pmo);
+		Log(pn, String.Format("CHAIN CANCELED (%s): falling in slow motion from z %.1f (floor %.1f), g2.slow -> %d", why, pmo.Pos.z, pmo.floorz, r));
 		Event(pn, "chain.cancel");
 	}
 
@@ -1052,6 +1052,9 @@ class RSQGR_Core : EventHandler
 		// slow motion on contact: 1.5 s, each next link 0.3 s shorter
 		double secs = SLOW_FIRST - SLOW_STEP * (chain[pn] - 1);
 		int tics = secs > 0.001 ? int(secs * TICRATE + 0.5) : 0;
+		// RSQ Gun Bonsai VR's Hang Time card (2026-12-19): 0.2 s more a level, for a player who opted into Expanded Gun Bonsai
+		// (it answers 0 otherwise, and without Gun Bonsai VR there is no answer: nothing changes)
+		if (tics > 0) { let gb = RSQGR_Util.Svc("RSQGB_Service"); int ht = gb ? clamp(gb.GetInt("perk", "HangTime", 0, 0, pmo), 0, 20) : 0; tics += ht * 7; }
 		int slow = tics > 0 ? RSQGR_Util.SlowMo("g2.slow", word, tics, pmo) : 0;
 		Log(pn, String.Format("KICK %d: %s health %d -> %d (%s), knockback %s, burst %s, word \"%s\" -> %d, slow %d tics -> %d",
 			chain[pn], vn, hp, v ? v.health : 0, killed ? "a kill" : "alive",
@@ -1141,7 +1144,7 @@ class RSQGR_Core : EventHandler
 		if (age > SNAP_UP && pmo.Pos.z < top - 2)
 		{
 			SetMode(pn, M_NONE);
-			Log(pn, String.Format("ledge: the snap's rise was stopped at z %.1f (top %.0f, ceiling %.0f): cancelled, left to physics", pmo.Pos.z, top, pmo.ceilingz));
+			Log(pn, String.Format("ledge: the snap's rise was stopped at z %.1f (top %.0f, ceiling %.0f): canceled, left to physics", pmo.Pos.z, top, pmo.ceilingz));
 			Event(pn, "ledge.fail");
 			return;
 		}
@@ -1331,9 +1334,9 @@ class RSQGR_Core : EventHandler
 			if (settled || mode[pn] != M_NONE || airWait[pn])
 			{
 				cancelFall[pn] = false;
-				Log(pn, String.Format("CHAIN CANCELLED fall over: %s at z %.1f; the slow ends in %d tics", ground ? "landed" : settled ? "in water or flying" : "the hook took you", pmo.Pos.z, CANCEL_KEEP));
+				Log(pn, String.Format("CHAIN CANCELED fall over: %s at z %.1f; the slow ends in %d tics", ground ? "landed" : settled ? "in water or flying" : "the hook took you", pmo.Pos.z, CANCEL_KEEP));
 			}
-			else RSQGR_Util.SlowMo("g2.slow", "Chain Cancelled!", CANCEL_KEEP, pmo);
+			else RSQGR_Util.SlowMo("g2.slow", "Chain Canceled!", CANCEL_KEEP, pmo);
 		}
 		if (mode[pn] == M_NONE && flung[pn] && !ground) FullSpeed(pmo);
 		if (rising[pn])

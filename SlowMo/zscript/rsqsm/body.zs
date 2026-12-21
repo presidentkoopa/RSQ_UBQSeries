@@ -140,7 +140,7 @@ class RSQSM_Body : EventHandler
 		// says. It was passed only beyond (radius - lean) off centre: the lean moves the pawn a few units (12 cm = 4 units),
 		// so a round aimed at your head's old place (4 units off, needing 12) still hit.
 		bool dodged = true;
-		if (dodged && !quiet && Dev()) Console.Printf("RSQ_SlowMo: leaned out of a %s (lean %.1f across its path, it passed %.1f off centre, radius %.0f)", round.GetClassName(), abs(across), abs(side), victim.radius);
+		if (dodged && !quiet && Dev()) Console.Printf("RSQ_SlowMo: leaned out of a %s (lean %.1f across its path, it passed %.1f off center, radius %.0f)", round.GetClassName(), abs(across), abs(side), victim.radius);
 		return dodged;
 	}
 

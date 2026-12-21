@@ -62,7 +62,7 @@ class RS_ScoreCritBoost play
 		if (!On() || step <= 0 || !pawn || !pawn.player) return false;
 		let tr = RS_ScoreHandler.GetTracker(pawn);
 		if (!tr) return false;
-		double cur = tr.CritChance(), cap = Cap();
+		double cur = tr.CritChance(), cap = tr.CritCap();   // the cap, plus Steady Eye's (tracker.zs)
 		if (cur >= cap) return false;
 		double now = min(cap, cur + step);
 		tr.SetCritChance(now);

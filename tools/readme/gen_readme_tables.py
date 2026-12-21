@@ -11,7 +11,9 @@ in <ModFolder>/README.md. Nothing else in the README is touched. --check writes 
 README's tables differ from what the lumps say now (so a stale table is caught).
 
 The first OptionMenu of the mod is its front page and is written as an open table; every further page goes in a
-folded <details> block. The series' shared parent menu (RSQ_RSOptions) is skipped.
+folded <details> block. The series' shared parent menu (RSQ_RSOptions) is skipped, and so is any menu with a
+"// readme: skip" line just above its OptionMenu / AddOptionMenu line (a page that is another mod's, carried as a copy:
+GBOVR's whole copy of Gun Bonsai's own options page, 2026-12-19). Every block of a skipped menu name is skipped.
 """
 import os
 import re
@@ -107,7 +109,11 @@ def parse_menudef(path):
         return values, menus
     block, name, depth, tip, heading, cur = None, None, 0, "", "", None
     pending = None
+    skip_next, skipped = False, set()
     for raw in read(path):
+        if re.match(r"\s*//\s*readme:\s*skip\b", raw, re.I):
+            skip_next = True
+            continue
         m = re.match(r"\s*//\s*tip:\s*(.*)$", raw, re.I)
         if m:
             tip = m.group(1).strip()
@@ -122,6 +128,9 @@ def parse_menudef(path):
                 pending = ("values", tk[1])
             elif head in ("optionmenu", "addoptionmenu") and len(tk) > 1:
                 pending = ("menu", tk[1])
+                if skip_next:
+                    skipped.add(tk[1].lower())
+            skip_next = False
             if "{" in line and pending:
                 block, name = pending
                 pending = None
@@ -166,6 +175,7 @@ def parse_menudef(path):
             cur[2].append(dict(kind=tk[0], label=tk[1], target=tk[2] if len(tk) > 2 else "",
                                args=tk[3:], tip=tip, heading=heading))
             tip = ""
+    menus = [mm for mm in menus if mm[0].lower() not in skipped]
     return values, menus
 
 

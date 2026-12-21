@@ -37,7 +37,7 @@ The world slows down while you, your hands and your guns stay at full speed. Cro
 | Hurt the TARGET, or one of up to ten other monsters in sight that carry a small white crosshair, while DOWN | The clock gains time: a whole small monster's or Lost Soul's health is worth 0.25 s, a bigger one's 0.5 s. The clock never goes above where the Clock row sets it (9 s), and still drains at a quarter speed at best | |
 | Kill the TARGET while DOWN | You get up: health at 100%, 66% or 33% of max by how many times you have gone DOWN, both held guns' magazines filled, and by the third of the clock you were in (top, middle, bottom): invulnerable 5, 3 or 1 s, slow motion 3, 1.5 or 5 s, and armour raised to 100, 66 or 33 | |
 | Let DEATH IN reach zero | You take the killing blow | |
-| Cross your wrists with Wrist Cross Bursts on | A 4 second slow motion that ends by itself, paid up front: 40% of a full meter | Wrist Cross Bursts: On (default Off) |
+| Cross your wrists with Wrist Cross Bursts on | A 4 second slow motion that ends by itself, paid up front: 40% of a full meter (5 less for each level of RSQ Gun Bonsai VR's Adrenal card, never under 10) | Wrist Cross Bursts: On (default) |
 | Hold slow motion on with Adrenaline off | It is free, and lets go by itself after 6 real seconds. Press again to end it sooner | Adrenaline: Off (default On), Slow Motion Length 6 |
 | Reload a gun by hand | The world slows for 1.2 seconds. A reload that starts within 3 seconds of pressing a reload button gets none | Reload: On (default Off) |
 | Let a monster's rocket or fireball come within 14 tics of hitting you, inside 400 units | The world slows for 0.7 seconds | Close Call: On (default Off) |
@@ -201,6 +201,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Smooth Walkers | 12 (1 to 32) | Smooth Walkers moves the nearest this many walkers. |
 | **Adrenaline** | | |
 | To Start | 25 (0 to 100) | Adrenaline needed to start slow motion. |
+| Shove Cost | 10 (0 to 50) | Adrenaline a gun butt shove's slow motion takes. With less in the meter the shove still lands, with no slow motion. A kill gives 12. 0: free. |
 | Full Meter | 10 (3 to 30) | A full meter lasts this many seconds. |
 | Per Kill | 12 (0 to 50) | Adrenaline earned per kill. |
 | Per Near Miss | 4 (0 to 20) | Adrenaline earned per near miss. |
@@ -220,7 +221,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | RSQ ShieldSaw | A perfect block slows the world and is never refused for time (ShieldSaw Block row). Its bash burst slows with the world |
 | RSQ Grenade | A Quick Grenade throw and the Skeet Window slow the world (Quick Grenade row). Its grenade's blast counts for Grenade Blast. Its blasts slow with the world. Its barrel runs at full speed while whole and slows once it dies. Getting up from DOWN in the top third tells Grenade, through the DOWN join |
 | RSQ Score | Its big moment and hit stop are automatic triggers (Score row). A life spent or earned asks for a slow motion (Score New Life row). DOWN reads its lives: a life spent sets the DOWN count back to 0. Killing the TARGET sends the Revenge award. The DOWN panel takes Score's monster names and its font. The bars sit beside Score's bar. A claw dodged by leaning is reported to Score |
-| RSQ Gun Bonsai VR | Longer makes the burst 5, 6 or 8 s and the meter last 25% longer a level. Deeper slows the world further (x0.8, 0.6, 0.4). Cheaper spends the meter 20% slower a level. Lean Out of Bullets works only once Lean Dodge is learned, and its menu row is greyed until then; at level 2 a lean also dodges a claw. Matrix raises Colour Drain to 85% while its row is on. Its Adrenaline, Showdown and Time Dilation pulses are automatic triggers (Gun Bonsai VR row). It can add to the meter |
+| RSQ Gun Bonsai VR | **Not available now** (RSQ Gun Bonsai VR no longer unlocks these, 2026-11-25; the meter, depth and drain are this mod's own rows). As written before: Longer makes the burst 5, 6 or 8 s and the meter last 25% longer a level. Deeper slows the world further (x0.8, 0.6, 0.4). Cheaper spends the meter 20% slower a level. Lean Out of Bullets works only once Lean Dodge is learned, and its menu row is greyed until then; at level 2 a lean also dodges a claw. Matrix raises Colour Drain to 85% while its row is on. Its Adrenaline, Showdown and Time Dilation pulses are automatic triggers (Gun Bonsai VR row). It can add to the meter |
 | RSQ Miniboss | Its landing asks for a slow with no cooldown (Boss row). Its Boss and thralls count for Heavy Hit Slowdown, and during a Bossfight every heavy hit fires. In a fight the DOWN target is a living thrall, else the Boss, and it is not boosted. It asks for edge arrows. With it loaded the bars take its Meter Size, not Bar Size |
 | RSQ Distance Grab | A locked barrel that lands on its monster and goes off slows the world (Locked Barrel row) |
 | RSQ Grapple | Asks for its kick chain's slow motion, more time on a running one, the Grapple Slam slow (Grapple Slam row), and your own movement at full speed for a moment. Its spike fire slows with the world |

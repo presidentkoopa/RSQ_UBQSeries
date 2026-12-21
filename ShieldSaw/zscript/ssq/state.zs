@@ -1276,7 +1276,7 @@ class SSQ_Handler : EventHandler
 		let saw = SSQ_ShieldSaw(p.mo.FindInventory('SSQ_ShieldSaw'));
 		int b = p.cmd.buttons;
 		String line1 = String.Format("SSQ state %d  off %s  main %s  pending %s", mState[i], off, main, pend);
-		String line2 = String.Format("buttons: atk %d alt %d ohatk %d ohalt %d   stabilised %d   rev %d  locks %d",
+		String line2 = String.Format("buttons: atk %d alt %d ohatk %d ohalt %d   stabilized %d   rev %d  locks %d",
 			(b & BT_ATTACK) != 0, (b & BT_ALTATTACK) != 0, (b & BT_OFFHANDATTACK) != 0, (b & BT_OFFHANDALTATTACK) != 0,
 			(p.WeaponState & WF_TWOHANDSTABILIZED) != 0, saw ? saw.rev : -1, mLocks[i].Size());
 		let pose = mPose[i];

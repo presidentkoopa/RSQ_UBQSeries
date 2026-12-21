@@ -93,7 +93,7 @@ OptionMenu "RSDR_Options"
 	Option "Living Pools", "rsdr_ripple", "OnOff", "rsdr_wet"
 	// tip: Fresh blood is bright and wet. After this long it dries: darker and matte, with no glint and no ripple.
 	Option "Blood Dries After", "rsdr_dry", "RSDR_Dry", "rsdr_on"
-	// tip: The rims of blood marks glow and pulse in the blood's own colour. With GITD: only while GlowInTheDark's Neon Walls are on.
+	// tip: The rims of blood marks glow and pulse in the blood's own color. With GITD: only while GlowInTheDark's Neon Walls are on.
 	Option "Neon Blood", "rsdr_neon", "RSDR_Neon", "rsdr_on"
 	StaticText " "
 	// tip: The mist, the spray's force, gravity, the drops' opacity, the paint speed and the debug log.

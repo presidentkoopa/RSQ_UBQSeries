@@ -181,13 +181,13 @@ OptionMenu "UBQS_Test"
 	StaticText "Fighting", "Gold"
 	// tip: How fast the blade must travel to cut.
 	Slider "Swing to Cut", "ubqs_swing_cut", 3, 20, 0.5, 1
-	// tip: Where a turned shot goes (with Gun Bonsai VR its Deflect upgrades decide).
+	// tip: Where a turned shot goes.
 	UBQSGbOption "Turned Shots Go", "ubqs_deflect_aim", "UBQS_DeflectAim", "UBQS_SaberService", "PatchDecides"
-	// tip: Tics a cut monster freezes (with Gun Bonsai VR its Strike True upgrade unlocks this).
+	// tip: Tics a cut monster freezes.
 	UBQSGbOption "Hit Stop", "ubqs_hitstop", "UBQS_HitStop", "UBQS_SaberService", "StrikeTrue"
 	// tip: A perfect parry slows the world for a moment.
 	Option "Parry Slow Motion", "ubqs_parry_slowmo", "OnOff"
-	// tip: How many targets a saber throw locks on (with Gun Bonsai VR its Battle Meditation upgrade unlocks this).
+	// tip: How many targets a saber throw locks on.
 	UBQSGbSlider "Lock On Targets", "ubqs_locks", 1, 5, 1, 0, "UBQS_SaberService", "BattleMeditation"
 	StaticText " "
 	StaticText "The Force", "Gold"
@@ -219,6 +219,8 @@ OptionMenu "UBQS_Test"
 	StaticText "Other", "Gold"
 	// tip: The training remote's starting level.
 	Slider "Remote Start Level", "ubqs_remote_level", 1, 3, 1, 0
+	// tip: How many rounds on each map pay RSQ Score and heal you. After that the remote is practice only. 0 is no limit.
+	Slider "Remote Paid Rounds", "ubqs_remote_paid", 0, 10, 1, 0
 	// tip: Which controller the rumble goes to.
 	Option "Rumble Hand", "ubqs_lefty", "UBQS_Lefty"
 	// tip: Shows the blade-line dots or the glow readout.

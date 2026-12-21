@@ -1,0 +1,61 @@
+version "4.14"
+// TEST ONLY: where no-gun damage's XP goes (2026-12-19). netevent ng_put: an Imp 200 ahead (spawned as is, ALLOW_REPLACE);
+// netevent ng_stat: the player pool, the player XP, the main / off gun's XP and level, the nearest monster's health.
+class NGProbe : EventHandler
+{
+	static void ScanMark(PlayerPawn p)
+	{
+		let h = RSQGC_CndHandler(EventHandler.Find("RSQGC_CndHandler"));
+		if (h) { h.scanTic[p.PlayerNumber()] = level.maptime; h.scanHand[p.PlayerNumber()] = 0; }
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let p = players[e.Player].mo;
+		if (!p) return;
+		if (e.Name ~== "ng_put") { let a = Actor.Spawn(e.Args[0] ? 'ZombieMan' : 'DoomImp', p.Vec3Angle(200, p.angle), e.Args[0] ? NO_REPLACE : ALLOW_REPLACE); if (a) { a.angle = p.angle + 180; if (e.Args[0]) { a.bSTANDSTILL = true; a.health = 200; } } }
+		if (e.Name ~== "ng_kick" || e.Name ~== "ng_shot")
+		{
+			// the nearest live monster takes 25 from the player: DamageType Kick (BD22's kick) or Bullet (a gun's hit)
+			Actor t; double bd = 2000; let it2 = ThinkerIterator.Create("Actor"); Actor b;
+			while (b = Actor(it2.Next())) if (b.bISMONSTER && b.bCOUNTKILL && b.health > 0 && p.Distance2D(b) < bd) { bd = p.Distance2D(b); t = b; }
+			if (!t) { Console.Printf("NG: no monster"); return; }
+			t.DamageMobj(p, p, 25, e.Name ~== "ng_kick" ? 'Kick' : 'Bullet');
+			Console.Printf("NG: %s hit %s for 25", e.Name ~== "ng_kick" ? "a kick" : "a bullet", t.GetClassName());
+		}
+		if (e.Name ~== "ng_shoot")
+		{
+			// a 20-damage bullet from the player at the nearest monster (LineAttack, as a gun's hitscan): its health before / after
+			Actor t; double bd = 2000; let it3 = ThinkerIterator.Create("Actor"); Actor c;
+			while (c = Actor(it3.Next())) if (c.bISMONSTER && c.bCOUNTKILL && c.health > 0 && p.Distance2D(c) < bd) { bd = p.Distance2D(c); t = c; }
+			if (!t) return;
+			int h0 = t.health;
+			Vector3 d = level.Vec3Diff(p.pos + (0, 0, p.height * 0.5), t.pos + (0, 0, t.height * 0.5));
+			// Weapon Condition's handler is told the main hand fired a hitscan this tic (as WorldHitscanPreFired does), then the hit
+			ScanMark(p);
+			t.DamageMobj(p, p, 20, 'Bullet');
+			Console.Printf("NG: a 20 bullet at %s: health %d -> %d", t.GetClassName(), h0, t.health);
+		}
+		if (e.Name ~== "ng_atnade")
+		{
+			// three Zombiemen on the newest thrown grenade (RSQ Grenade's RSQGN_Thrown), resting
+			Actor g; let it = ThinkerIterator.Create("Actor"); Actor a;
+			while (a = Actor(it.Next())) if (a.GetClassName() == 'RSQGN_Thrown') g = a;
+			if (!g) { Console.Printf("NG: no grenade"); return; }
+			for (int i = 0; i < 3; i++) { let z = Actor.Spawn('ZombieMan', g.pos + (i * 20 - 20, 30, 0)); if (z) { z.bFRIENDLY = false; z.bSTANDSTILL = true; } }
+			Console.Printf("NG: zombiemen put on the grenade at %.0f %.0f", g.pos.x, g.pos.y);
+		}
+		if (e.Name ~== "ng_stat")
+		{
+			let st = TFLV_PerPlayerStats.GetStatsFor(p);
+			let m = st ? st.GetInfoForHand(0) : null; let o = st ? st.GetInfoForHand(1) : null;
+			int alive = 0; let it = ThinkerIterator.Create("Actor"); Actor a;
+			while (a = Actor(it.Next())) if (a.bISMONSTER && a.bCOUNTKILL && a.health > 0 && p.Distance2D(a) < 600) alive++;
+			if (st) Console.Printf("NG: credit claims %d self %d inherit %d scored %d fallback %d dropped %d pooled %d", st.provClaims, st.provSelfClaims, st.provInherits, st.provScored, st.provFallback, st.provDropped, st.provPooled);
+			String gname = "RSQGN_Grenade"; class<Inventory> gcls = gname; let gw = gcls ? Weapon(p.FindInventory(gcls)) : null; let gi = (st && gw) ? st.GetInfoFor(gw) : null;
+			Console.Printf("NG: grenade weapon %s, its record %s xp %.0f level %d", gw ? "carried" : "not carried", gi ? "yes" : "no", gi ? gi.XP : -1, gi ? gi.level : -1);
+			Console.Printf("NG: pool %.0f playerXP %d lvl %d owed %d | main %s xp %.0f | off %s xp %.0f | monsters alive near %d | kills %d",
+				st ? st.poolXP : -1, st ? st.XP : -1, st ? st.level : -1, st ? st.playerXPOwed : -1,
+				m ? m.wpnClass : "none", m ? m.XP : -1, o ? o.wpnClass : "none", o ? o.XP : -1, alive, level.killed_monsters);
+		}
+	}
+}

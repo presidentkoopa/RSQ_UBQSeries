@@ -1,0 +1,227 @@
+// RSQ PATCH -- replaces the stock 0.10.6 file (made from Gun Bonsai 0.10.6's UpgradeBag.zs with ToxicFrog's zspp,
+// tools/zspp.py, then patched; MIT, COPYING.md): Gun Bonsai 0.10.7's max-level fix, backported (Add below).
+// #namespace TFLV::Upgrade;
+
+// A collection of BaseUpgrades and some utility functions to manipulate them.
+class TFLV_Upgrade_UpgradeBag : Object play {
+  array<TFLV_Upgrade_BaseUpgrade> upgrades;
+
+  // RSQ PATCH: OVERCHARGE (owner 2026-12-19 01:57 "Overcharge", 02:08 "go on"; design/GBOVR_GAMEPLAY.md 1 and 8). Switching an
+  // upgrade off on the STATUS screen, or tuning it down, BANKS those levels: each banked level is +1 level on every other
+  // upgrade of this bag that is on, up to rsq_gb_overcharge (3; 0 off). rsqTune keeps the level the player tuned each
+  // upgrade to; `level` -- what every effect reads -- is that plus the bonus, never past an upgrade's own ceiling
+  // (RsqCeiling). Level() still answers the tuned level, so offers, caps and the elemental prerequisites are as before
+  // (a Fire I overcharged to 4 does not unlock its intermediate). A save from before has no rsqTune: its levels are the
+  // tuned ones (RsqNorm).
+  array<uint> rsqTune;
+  uint rsqBonus;
+  void RsqNorm() {
+    while (rsqTune.Size() < upgrades.Size()) rsqTune.Push(upgrades[rsqTune.Size()].level);
+  }
+  clearscope uint TunedOf(uint i) const { return i < rsqTune.Size() ? rsqTune[i] : (i < upgrades.Size() ? upgrades[i].level : 0); }
+  // the most levels an upgrade may work at: the ones Gun Bonsai stops offering at a cap whose numbers would break above it
+  static clearscope uint RsqCeiling(string cls) {
+    cls = cls.MakeLower();
+    if (cls == "tflv_upgrade_juggler") return 1;
+    if (cls == "tflv_upgrade_intuition") return 2;
+    if (cls == "tflv_upgrade_indestructable") return 3;
+    if (cls == "rsqgb_upgrade_maxhealth") return 5;
+    if (cls == "tflv_upgrade_rapidfire") return 10;
+    if (cls == "tflv_upgrade_homingshots") return 12;
+    return 1000;
+  }
+  static uint RsqCap() {
+    let x = CVar.FindCVar("rsq_gb_expanded1");   // Expanded Gun Bonsai only (by its cvar: compiled with Gun Bonsai's files)
+    if (!x || x.GetInt() == 0) return 0;
+    let c = CVar.FindCVar("rsq_gb_overcharge"); return c ? clamp(c.GetInt(), 0, 10) : 3;
+  }
+  // the bank and the bonus, and every upgrade's working level from them; one whose level changes is switched off and on
+  // again (as Gun Bonsai's own tuning does) so an effect that applies itself on activation follows
+  void RsqOvercharge(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {
+    RsqNorm();
+    uint banked = 0;
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      let u = upgrades[i];
+      if (!u.enabled) banked += u.max_level;
+      else if (u.max_level > rsqTune[i]) banked += u.max_level - rsqTune[i];
+    }
+    rsqBonus = min(RsqCap(), banked);
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      let u = upgrades[i];
+      uint want = rsqTune[i];
+      // only an upgrade at its full level takes the bonus: one tuned down is banking (it does not get its own levels back)
+      if (u.enabled && rsqTune[i] >= u.max_level) want = max(want, min(rsqTune[i] + rsqBonus, RsqCeiling(u.GetClassName())));
+      if (u.level == want) continue;
+      if (u.enabled) u.OnDeactivate(stats, info);
+      u.level = want;
+      if (u.enabled) u.OnActivate(stats, info);
+    }
+  }
+  // the STATUS screen's switch and its level tuning (WeaponInfo / PerPlayerStats ToggleUpgrade, TuneUpgrade)
+  void RsqToggle(uint index, TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {
+    if (index >= upgrades.Size()) return;
+    RsqNorm();
+    let u = upgrades[index];
+    if (u.enabled) {
+      u.OnDeactivate(stats, info);
+      u.enabled = false;
+      u.level = rsqTune[index];
+    } else {
+      u.enabled = true;
+      u.level = rsqTune[index];
+      u.OnActivate(stats, info);
+    }
+    RsqOvercharge(stats, info);
+  }
+  void RsqTuneBy(uint index, int amount, TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {
+    if (index >= upgrades.Size()) return;
+    RsqNorm();
+    if (!upgrades[index].enabled) return;
+    rsqTune[index] = clamp(int(rsqTune[index]) + amount, 1, upgrades[index].max_level);
+    RsqOvercharge(stats, info);
+  }
+
+  void Tick(Actor owner) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (upgrades[i].enabled) upgrades[i].Tick(owner);
+    }
+  }
+
+  TFLV_Upgrade_BaseUpgrade Add(string classname, uint level=1) {
+    return AddUpgrade(TFLV_Upgrade_BaseUpgrade(new(classname)), level);
+  }
+
+  TFLV_Upgrade_BaseUpgrade AddUpgrade(TFLV_Upgrade_BaseUpgrade upgrade, uint level=1) {
+    let classname = upgrade.GetClassName();
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (upgrades[i].GetClassName() == classname) {
+        // RSQ PATCH (Gun Bonsai 0.10.7's fix, ToxicFrog 2024-01-20): a level on an upgrade tuned down on the STATUS
+        // screen raised its level and not its cap, so the level was lost. The cap always rises; the level rises only
+        // when it was at the cap (a tuned-down upgrade stays where the player put it).
+        // (Overcharge: the tuned level is what is compared and raised; RsqOvercharge sets the working level after)
+        RsqNorm();
+        if (rsqTune[i] == upgrades[i].max_level) {
+          rsqTune[i] += level;
+          upgrades[i].level += level;
+        }
+        upgrades[i].max_level += level;
+        return upgrades[i];
+      }
+    }
+    RsqNorm();
+    upgrade.level = level;
+    upgrade.max_level = level;
+    upgrade.enabled = true;
+    upgrades.Push(upgrade);
+    rsqTune.Push(level);
+    return upgrade;
+  }
+
+  uint Level(string cls) const {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (upgrades[i].GetClassName() == cls) {
+        return TunedOf(i);   // RSQ PATCH (Overcharge): the tuned level, not the overcharged one
+      }
+    }
+    return 0;
+  }
+
+  void DumpToConsole(string prefix) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      console.printf("%s%s (%d): %s", prefix,
+          upgrades[i].GetName(), upgrades[i].level, upgrades[i].GetDesc());
+    }
+  }
+
+  ui void DumpToMenu(TFLV_Menu_GenericMenu menu) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      menu.PushKeyValueText(
+        string.format("%s (%d)", upgrades[i].GetName(), upgrades[i].level),
+        upgrades[i].GetDesc(),
+        Font.CR_DARKRED);
+    }
+  }
+
+  ui void DumpInteractableToMenu(TFLV_Menu_GenericMenu menu, uint bag_index) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      menu.PushUpgradeToggle(upgrades[i], bag_index, i);
+    }
+  }
+
+  // Called to activate/deactivate the entire UpgradeBag at once, usually when
+  // switching weapons.
+  // Not called for disabled upgrades; they should have gotten OnDeactivate when
+  // they were originally disabled and should not OnActivate until they are re-
+  // enabled.
+  void OnActivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (upgrades[i].enabled) upgrades[i].OnActivate(stats, info);
+    }
+  }
+
+  void OnDeactivate(TFLV_PerPlayerStats stats, TFLV_WeaponInfo info) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (upgrades[i].enabled) upgrades[i].OnDeactivate(stats, info);
+    }
+  }
+
+  void OnProjectileCreated(Actor pawn, Actor shot) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (!upgrades[i].enabled || !upgrades[i].CheckPriority(shot)) continue;
+      upgrades[i].OnProjectileCreated(pawn, shot);
+    }
+  }
+
+  double ModifyDamageDealt(Actor pawn, Actor shot, Actor target, double damage, Name attacktype) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+//      DEBUG("UpgradeBag.ModifyDamageDealt: %d %s", i, upgrades[i].GetClassName());
+      if (!upgrades[i].enabled || !upgrades[i].CheckPriority(shot)) continue;
+      damage = upgrades[i].ModifyDamageDealt(pawn, shot, target, damage, attacktype);
+    }
+    return damage;
+  }
+
+  double ModifyDamageReceived(Actor pawn, Actor shot, Actor attacker, double damage, Name attacktype) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (!upgrades[i].enabled) continue;
+      // No priority checks -- always triggers, even on self-damage.
+      damage = upgrades[i].ModifyDamageReceived(pawn, shot, attacker, damage, attacktype);
+    }
+    return damage;
+  }
+
+  void OnDamageDealt(Actor pawn, Actor shot, Actor target, int damage) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+//      DEBUG("ODD Priority(%s) == %d vs. %d",
+//        TAG(shot), (shot?shot.weaponspecial:-999), upgrades[i].Priority());
+      if (!upgrades[i].enabled || !upgrades[i].CheckPriority(shot)) continue;
+      upgrades[i].OnDamageDealt(pawn, shot, target, damage);
+    }
+  }
+
+  void OnDamageReceived(Actor pawn, Actor shot, Actor attacker, int damage) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (!upgrades[i].enabled) continue;
+      // No priority checks -- always triggers, even on self-damage.
+      upgrades[i].OnDamageReceived(pawn, shot, attacker, damage);
+    }
+  }
+
+  void OnKill(PlayerPawn pawn, Actor shot, Actor target) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (!upgrades[i].enabled) continue;
+      // No priority checks -- fires unconditionally. This is so that upgrades that
+      // have both an ondamage effect and an onkill effect can function, but means
+      // that upgrades that want to avoid recursing must check for that themselves.
+      upgrades[i].OnKill(pawn, shot, target);
+    }
+  }
+
+  void OnPickup(PlayerPawn pawn, Inventory item) {
+    for (uint i = 0; i < upgrades.Size(); ++i) {
+      if (!upgrades[i].enabled) continue;
+      upgrades[i].OnPickup(pawn, item);
+    }
+  }
+}
+

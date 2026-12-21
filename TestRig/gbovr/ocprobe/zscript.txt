@@ -1,0 +1,26 @@
+version "4.14"
+// TEST ONLY: Overcharge (2026-12-19). netevent oc_stat: the main gun's upgrades: tuned / top -> working level, on or off,
+// and the bag's bonus; the same for the player's.
+class OCProbe : EventHandler
+{
+	static String Bag(TFLV_Upgrade_UpgradeBag b)
+	{
+		if (!b) return "none";
+		String r = String.Format("bonus %d:", b.rsqBonus);
+		for (uint i = 0; i < b.upgrades.Size(); i++)
+		{
+			let u = b.upgrades[i];
+			r = r .. String.Format(" [%s %d/%d -> %d%s]", u.GetClassName(), b.TunedOf(i), u.max_level, u.level, u.enabled ? "" : " OFF");
+		}
+		return r;
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "oc_stat")) return;
+		let p = players[e.Player].mo;
+		let st = p ? TFLV_PerPlayerStats.GetStatsFor(p) : null;
+		if (!st) return;
+		let m = st.GetInfoForHand(0);
+		Console.Printf("OC: gun %s", m ? Bag(m.upgrades) : "none");
+	}
+}

@@ -1,0 +1,30 @@
+version "4.14"
+// TEST ONLY: netevent g_stat -- the player's health, stamina, max health, Gun Bonsai player level / XP / XP owed.
+// netevent g_heal -- hurt to 10 hp, then give a BD22 Medikit (replaces Medikit) and print health again a tic later.
+class GProbe : EventHandler
+{
+	int healAt;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let p = players[consoleplayer].mo;
+		if (!p) return;
+		if (e.Name ~== "g_stat")
+		{
+			let st = TFLV_PerPlayerStats.GetStatsFor(p);
+			Console.Printf("G: health %d stamina %d maxhealth %d plevel %d pxp %d owed %d", p.health, p.stamina, p.GetMaxHealth(true),
+				st ? st.level : -1, st ? st.XP : -1, st ? st.playerXPOwed : -1);
+		}
+		else if (e.Name ~== "g_heal")
+		{
+			// two BD22 medikits (Medikit2, +25 each) from 90 hp: capped at 100 without the upgrade, at 130 with 3 levels
+			p.A_SetHealth(90);
+			p.GiveInventoryType('Medikit2');
+			p.GiveInventoryType('Medikit2');
+			healAt = level.maptime + 2;
+		}
+	}
+	override void WorldTick()
+	{
+		if (healAt && level.maptime >= healAt) { healAt = 0; let p = players[consoleplayer].mo; Console.Printf("G: after medikit health %d", p.health); }
+	}
+}

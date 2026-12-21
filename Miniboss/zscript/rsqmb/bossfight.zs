@@ -203,7 +203,19 @@ extend class RSQMB_Handler
 	bool BfBusy() { return arrPhase != 0 || (bfBoss && !bfBoss.done); }
 
 	// this map has had its Boss (Per Map Cap reached) and no fight is on or landing
-	clearscope bool MapBossDone() const { return bfCount >= CI('rsqmb_bf_cap1', 1) && !arrPhase && !(bfBoss && !bfBoss.done); }
+	clearscope bool MapBossDone() const { return bfCount >= MapCap() && !arrPhase && !(bfBoss && !bfBoss.done); }
+	// HOW MANY MINIBOSSES THIS MAP MAY HAVE (owner 2026-12-19 06:57): with Minibosses by the Map Pack on, the map's own
+	// monsters / the pack's monsters a fight (mapscan.zs RSQMB_MapScan.MapFights), 1 to Most Minibosses a Map; off, or
+	// with Map Set Scan off, Per Map Cap as before
+	clearscope int MapCap() const
+	{
+		if (CI('rsqmb_bf_dynamic', 1) != 0 && CI('rsqmb_scan', 1) != 0)
+		{
+			let sc = RSQMB_MapScan.Get();
+			if (sc) return sc.MapFights();
+		}
+		return max(1, CI('rsqmb_bf_cap1', 1));
+	}
 
 	void Fill(RSQMB_Meter m, double pts, String why)
 	{
@@ -216,6 +228,14 @@ extend class RSQMB_Handler
 		// meter fills no more this map (the HUD shows the Big Boss bar in its place, hud.zs); it starts again on the next map
 		if (MapBossDone()) return;
 		double sp = clamp(CF('rsqmb_bf_speed', 1.0), 0.0, 8.0);
+		// THE METER FOLLOWS THE MAP'S SIZE (owner 2026-12-19 06:22: "address 3", one miniboss a map kept): the meter fills
+		// in 12 to 25 kills whatever the map holds, which is a fifth of an average Doom II map (117 monsters) but the first
+		// twentieth of a 500-monster one, and most of a 27-monster one. Its fill is scaled by 117 / the map's own monsters
+		// (level.total_monsters, which has what Brutal Doom and XMVE spawned), from x0.25 on the biggest maps to x2 on the
+		// smallest, so the miniboss comes about as far into any map as it does on Doom II's.
+		// (2026-12-19 06:57: x the map's minibosses, MapCap, so each of a big map's fights comes as far into its own share
+		// of the map; and down to x0.1, so a map of several hundred a fight is not read as 470)
+		if (CI('rsqmb_bf_mapsize', 1) != 0 && level.total_monsters > 0) sp *= clamp(117.0 * MapCap() / level.total_monsters, 0.1, 2.0);
 		m.fill = min(1000.0, m.fill + pts * sp);
 		if (debug) Console.Printf("RSQMB meter +%.1f (%s) -> %.0f", pts * sp, why, m.fill);
 		if (m.fill >= 1000.0) Ready(m);
@@ -671,7 +691,7 @@ extend class RSQMB_Handler
 		wcHand = 1;
 		wcAlpha = clamp(wcAlpha + (drawn ? 0.25 : -0.25), 0.0, 1.0);
 		if (debug && now % 35 == 0)
-			Console.Printf("RSQMB start fight card: off-hand inside check %s, %s%s, meter %s", pose ? "HELD" : "no", drawn ? (gold ? "SHOWN GOLD (Use calls it in)" : "SHOWN GREY") : "not shown", always && !shown ? " (Always On)" : "", m.called ? "called" : (m.ready ? "READY" : String.Format("%d%%", int(m.fill / 10))));
+			Console.Printf("RSQMB start fight card: off-hand inside check %s, %s%s, meter %s", pose ? "HELD" : "no", drawn ? (gold ? "SHOWN GOLD (Use calls it in)" : "SHOWN GRAY") : "not shown", always && !shown ? " (Always On)" : "", m.called ? "called" : (m.ready ? "READY" : String.Format("%d%%", int(m.fill / 10))));
 		if (wcAlpha <= 0)
 		{
 			WcRemove(p.player);
@@ -752,7 +772,7 @@ extend class RSQMB_Handler
 		bfWhy = why;
 	}
 
-	// IGNORE SPAWN RESTRICTIONS (owner 2026-11-06, rsqmb_bf_ignore, off): a due Bossfight comes regardless of the guardrails on
+	// IGNORE SPAWN RESTRICTIONS (owner 2026-11-06, rsqmb_bf_ignore, ON by default: CVARINFO.txt): a due Bossfight comes regardless of the guardrails on
 	// WHEN and WHERE it may land: Too Early (the map's first rsqmb_bf_first s), Low Health (under rsqmb_bf_minhp), Near Exit
 	// (within rsqmb_bf_exit of an exit line), Too Busy (more than rsqmb_bf_busy awake monsters after you) and No Room (the spot:
 	// PlanArrival takes the first candidate spot in front of you without the room, sight and thrall-room tests when none passes
@@ -765,7 +785,7 @@ extend class RSQMB_Handler
 		if (rosterCls.Size() == 0) return "No Boss: No Monsters";
 		bool ign = IgnoreRestrictions();
 		if (!ign && now < CI('rsqmb_bf_first', 60) * TICRATE) return "No Boss: Too Early";
-		if (!big && bfCount >= CI('rsqmb_bf_cap1', 1)) return "No Boss: Map Limit";   // (a Big Boss is never held by it: bigboss.zs)
+		if (!big && bfCount >= MapCap()) return "No Boss: Map Limit";   // (a Big Boss is never held by it: bigboss.zs)
 		if (bfAny && now - bfLastTic < CI('rsqmb_bf_cooldown', 90) * TICRATE) return "No Boss: Cooldown";
 		if (ign)
 		{
@@ -851,7 +871,7 @@ extend class RSQMB_Handler
 		{
 			double c = 0.3 + 0.65 * RankFrac() + (frandom[rsqmbbf](-1, 1) + frandom[rsqmbbf](-1, 1)) * 0.25;
 			bi = int(round((n - 1) * clamp(c, 0.0, 1.0)));
-			if (!MixOn(big) && debug) Console.Printf("RSQMB rank %.1f leans the Boss's type: roster %d of %d (centre %.2f)", RankNow(), bi + 1, n, 0.3 + 0.65 * RankFrac());
+			if (!MixOn(big) && debug) Console.Printf("RSQMB rank %.1f leans the Boss's type: roster %d of %d (center %.2f)", RankNow(), bi + 1, n, 0.3 + 0.65 * RankFrac());
 		}
 		// THREE TO FIVE THRALLS (owner 11-12 14:24: "thralls can spawn 3 - 5 so the MB has to absorb 3 - 5 powers plus its
 		// own"): Thralls (rsqmb_thralls, 3) is the fewest; up to two more, by chance, a tier 3+ miniboss never the fewest.
@@ -1619,8 +1639,8 @@ extend class RSQMB_Handler
 			a.A_StartSound("misc/teleport", CHAN_AUTO, 0, 1.0, 0.4);
 		}
 		ArrowAdd(a, col, i == 0 ? 1.5 : 1.0);
-		if (debug) Console.Printf("RSQMB arrival: %s %d %s lands (colour %06X, %s, tier %d), %s", i ? "thrall" : "miniboss", i, a.GetClassName(), col,
-			ci >= 0 ? "its Champion colour" : "not a Champion", TierOfMon(a),
+		if (debug) Console.Printf("RSQMB arrival: %s %d %s lands (color %06X, %s, tier %d), %s", i ? "thrall" : "miniboss", i, a.GetClassName(), col,
+			ci >= 0 ? "its Champion color" : "not a Champion", TierOfMon(a),
 			r > 0 ? String.Format("beam %s, revealed in %d tics", kind, arrReveal[i] - level.maptime) : "teleport fog (no beam)");
 	}
 
@@ -1718,7 +1738,7 @@ extend class RSQMB_Handler
 		if (real && c >= 0 && !dup) return false;
 		if (arrTries[i] >= REROLL_MAX) return false;
 		arrTries[i]++;
-		if (debug) Console.Printf("RSQMB arrival: thrall %d %s, lands again (%d)", i, !real || c < 0 ? "is not a Champion" : "has a colour another thrall has", arrTries[i]);
+		if (debug) Console.Printf("RSQMB arrival: thrall %d %s, lands again (%d)", i, !real || c < 0 ? "is not a Champion" : "has a color another thrall has", arrTries[i]);
 		ArrowClear(a);
 		a.ClearCounters();
 		a.Destroy();

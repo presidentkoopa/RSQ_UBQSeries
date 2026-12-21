@@ -524,7 +524,7 @@ class RSQTR_Rig : EventHandler
 			double f, l, u;
 			BodyOffsets(pmo, RegionAt(pmo, RSQTR_Region.POUCH), f, l, u);
 			if (RSQTR_Body.LeftHanded()) l = -l;
-			Console.Printf("T_POUCH t%d off hand %.3f m from the pouch's place; pouch moved %.3f m toward it; zone centre %.3f forward %.3f toward the off hand %.3f up, radius %.3f",
+			Console.Printf("T_POUCH t%d off hand %.3f m from the pouch's place; pouch moved %.3f m toward it; zone center %.3f forward %.3f toward the off hand %.3f up, radius %.3f",
 				level.maptime, dm, pouchShift / len3m(pmo), f, l, u, RegionRadius(p, RSQTR_Region.POUCH));
 		}
 	}
@@ -2770,7 +2770,7 @@ class RSQTR_Rig : EventHandler
 			if (nIn >= 2)
 				for (int k = 0; k < nIn; k++) inList = inList .. String.Format(" %s(%.3f%s)", RSQTR_Region.NAMES[ovI[k]], ovD[k], ovP[k] ? ",preferred" : "");
 			if (nIn >= 2 && inList != overlapSaid[h] && FlagC("rsqtr_messages", p, false))
-				Console.Printf("T_OVERLAP t%d %s hand (%s) inside%s -> %s (nearest centre %s)", level.maptime, h ? "off" : "main",
+				Console.Printf("T_OVERLAP t%d %s hand (%s) inside%s -> %s (nearest center %s)", level.maptime, h ? "off" : "main",
 					kind == 1 ? "a gun" : kind == 0 ? "empty" : "other", inList, RSQTR_Region.NAMES[r], RSQTR_Region.NAMES[nearR]);
 			overlapSaid[h] = nIn >= 2 ? inList : "";
 			// A HAND GRIPPING IN A HOLSTER COMES FIRST (the owner, 10-29: "when hands are gripping in
@@ -2876,7 +2876,7 @@ class RSQTR_Rig : EventHandler
 		if (shLastT[h] < dwell) return;
 		shLastR[h] = -1;
 		if (FlagC("rsqtr_messages", p, false))
-			Console.Printf("T_SHOULDER t%d %s hand: press %d tics after leaving %s accepted (hand now %.2f m from its centre, radius %.2f, stale %d tics)",
+			Console.Printf("T_SHOULDER t%d %s hand: press %d tics after leaving %s accepted (hand now %.2f m from its center, radius %.2f, stale %d tics)",
 				level.maptime, h ? "off" : "main", ago, RSQTR_Region.NAMES[sr], RSQTR_Body.RoomMetres(hp, RegionAt(pmo, sr)), RegionRadius(p, sr), shStaleN[h]);
 		Press(pmo, p, h, sr, hp);
 	}

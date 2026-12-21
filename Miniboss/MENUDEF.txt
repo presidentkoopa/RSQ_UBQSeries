@@ -117,10 +117,14 @@ OptionMenu "RSQMB_Test"
 	Slider "Lives", "rsqmb_lives", 1, 9, 1, 0
 	// tip: Around You lands the thralls at your sides and behind; Classic lands all in front after a charge.
 	Option "Arrival", "rsqmb_arrival", "RSQMB_Arrival"
-	// tip: On: each map sets how high Rank can go, Green on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays.
+	// tip: On: each map sets how high Rank can go, Blue on the first map up to Red on the second-to-last (the WAD's own map order); play moves Rank in the eight colors under. Off: no map limit. What you set yourself stays.
 	Option "Rank Ceiling", "rsqmb_rank_ceiling", "OnOff", "rsqmb_rank_on"
+	// tip: The ceiling climbs by how many monsters the maps behind you held, not by how many maps: a huge map lifts it more than a tiny one. It is still at its lowest on the first map and at Red by the second-to-last. Needs Map Set Scan. Off: one step a map.
+	Option "Ceiling Follows Map Size", "rsqmb_rank_ceil_size", "OnOff", "rsqmb_rank_ceiling"
 	// tip: Your damage goes up this much for each color the monsters are above Common.
 	Slider "Your Damage a Color", "rsqmb_power_step", 0, 0.3, 0.02, 2
+	// tip: In a fight whose miniboss stands above Red (Abyss, Black, White), your damage a color and your legendary's color bonus count on to its color. Off: both stop at Red.
+	Option "Power Past Red", "rsqmb_power_pastred", "OnOff"
 	// tip: A REVENGE or a REVIVE multiplies your damage by this for a few seconds.
 	Slider "Comeback Damage", "rsqmb_comeback_mult", 1, 3, 0.1, 1
 	// tip: How long the comeback damage lasts, in seconds (0: none).
@@ -147,6 +151,8 @@ OptionMenu "RSQMB_Test"
 	StaticText "Boss Meter", 1
 	// tip: Multiplies everything that fills the Boss meter.
 	Slider "Meter Speed", "rsqmb_bf_speed", 0.25, 4, 0.25, 2
+	// tip: The meter fills slower on a map with many monsters and faster on a small one, so each miniboss comes about as far into its share of the map as it does on an average Doom II map. Off: the same fill on every map.
+	Option "Meter Follows Map Size", "rsqmb_bf_mapsize", "OnOff"
 	// tip: What fills the meter besides kills, chains and time: Score style, Gun Bonsai XP, or both.
 	Option "Meter Fills From", "rsqmb_bf_from", "RSQMB_FillFrom"
 	// tip: Meter points for each Score style point.
@@ -167,7 +173,17 @@ OptionMenu "RSQMB_Test"
 	Slider "Map Start Wait", "rsqmb_bf_first", 0, 300, 10, 0
 	// tip: Seconds after one Boss began before the next may come.
 	Slider "Cooldown", "rsqmb_bf_cooldown", 0, 600, 10, 0
-	// tip: The most Bosses a map.
+	// tip: A map holds one miniboss for every so many monsters, worked out from the map pack you loaded: a short pack or a pack of huge maps gets more than one a map, so every pack brings about the same number of fights on the way to Red. Needs Map Set Scan. Off: Per Map Cap on every map.
+	Option "Minibosses by the Map Pack", "rsqmb_bf_dynamic", "OnOff"
+	// tip: The minibosses a whole map pack is aimed at. Its monsters divided by this is how many monsters stand between two minibosses.
+	Slider "Minibosses a Map Pack", "rsqmb_bf_pack_fights", 10, 60, 5, 0, "rsqmb_bf_dynamic"
+	// tip: Never fewer monsters than this between two minibosses, however short the pack.
+	Slider "Fewest Monsters a Miniboss", "rsqmb_bf_space_min", 20, 200, 10, 0, "rsqmb_bf_dynamic"
+	// tip: Never more monsters than this between two minibosses, however big the pack.
+	Slider "Most Monsters a Miniboss", "rsqmb_bf_space_max", 100, 1000, 50, 0, "rsqmb_bf_dynamic"
+	// tip: The most minibosses on one map with Minibosses by the Map Pack on.
+	Slider "Most Minibosses a Map", "rsqmb_bf_dyn_cap", 1, 10, 1, 0, "rsqmb_bf_dynamic"
+	// tip: The minibosses on every map with Minibosses by the Map Pack off.
 	Slider "Per Map Cap", "rsqmb_bf_cap1", 1, 10, 1, 0
 	// tip: The Boss waits while your health is under this.
 	Slider "Wait Under Health", "rsqmb_bf_minhp", 0, 100, 5, 0
@@ -239,6 +255,10 @@ OptionMenu "RSQMB_Test"
 	Option "Boss Life by Time", "rsqmb_boss_ttk_on", "OnOff"
 	// tip: Seconds of your own damage each Boss life is worth.
 	Slider "Boss Life", "rsqmb_boss_ttk", 5, 120, 1, 0
+	// tip: A miniboss's and a Big Boss's life is sized from your damage with what you earned taken out: your guns' legendary color bonus, your power past Red and your crit chance above its start. So those make the fight shorter. Off: every bonus makes it that much tougher.
+	Option "Fights Respect Your Upgrades", "rsqmb_boss_ttk_fair", "OnOff"
+	// tip: What Gun Bonsai's upgrades add to your damage is taken out of that measure too, so a leveled gun kills a miniboss or a Big Boss faster. Measured over about your last minute of fire. Off: the fight grows with your gun levels. Needs RSQ Gun Bonsai VR.
+	Option "Gun Levels Shorten Fights", "rsqmb_boss_ttk_gb", "OnOff", "rsqmb_boss_ttk_fair"
 	// tip: Double: thralls as tough as set below. Normal: half that.
 	Option "Boss Thrall Health", "rsqmb_thrall_health", "RSQMB_ThrallHealth"
 	// tip: Thralls' health multiplier at Rank 0.
@@ -257,6 +277,8 @@ OptionMenu "RSQMB_Test"
 	Option "Show Rank", "rsqmb_rank_hud", "OnOff"
 	// tip: How fast play moves Rank (1: about a color for a perfect clear of a map).
 	Slider "Rank Speed", "rsqmb_rank_speed", 0, 4, 0.25, 2, "rsqmb_rank_on"
+	// tip: On: a clean full map gains about one color of Rank, so you reach the map's ceiling near its end, and a rough map ends short of it. Every gain and loss is scaled the same. Off: about five colors a map, so Rank sits on the ceiling from the first minutes.
+	Option "Slow Rank", "rsqmb_rank_slow", "OnOff", "rsqmb_rank_on"
 	// tip: The Rank itself (-1: starts from the Monster Tier).
 	Slider "Rank", "rsqmb_rank", -1, 100, 1, 0
 	// tip: The Rank a new game starts at.
@@ -424,6 +446,22 @@ OptionMenu "RSQMB_Test"
 	// tip: Empties the Big Boss bar (test).
 	Command "Empty Big Boss Bar", "netevent rsqmb_exfill 0"
 	StaticText " "
+	StaticText "Map Set", 1
+	// tip: Reads the maps of the set you are playing (Doom, Hexen and UDMF formats) and counts their monsters before you play them, sizes the set against Doom II (about 117 monsters a map), and corrects itself from the maps you have played. RSQ Gun Bonsai VR uses the result to scale its level costs with Expanded Gun Bonsai on. Off: everything is sized for Doom II.
+	Option "Map Set Scan", "rsqmb_scan", "OnOff"
+	// tip: Prints the scan to the console: each map's monsters and health, Doom II's, and the scale.
+	Command "Print Map Set Scan", "netevent rsqmb_scan"
+	StaticText " "
+	StaticText "Levels for a Win", 1
+	// tip: Free gun levels a won Boss fight gives, on the gun that earned the most XP this map. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
+	Slider "Boss Win", "rsqmb_win_plevels", 0, 3, 1, 0
+	// tip: Player levels a won Big Boss fight gives, to choose with the info key. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
+	Slider "Big Boss Win", "rsqmb_bigwin_plevels", 0, 5, 1, 0
+	// tip: Free gun levels a won Big Boss fight gives to the gun in each hand. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
+	Slider "Big Boss Win: Both Guns", "rsqmb_bigwin_guns", 0, 3, 1, 0
+	// tip: A Boss kiosk also offers the helmet: take it for a free player level instead of a legendary. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on.
+	Option "Kiosk Player Level Offer", "rsqmb_kiosk_helmet", "OnOff"
+	StaticText " "
 	StaticText "Boss Kiosk", 1
 	// tip: Meters from the kiosk that it opens within.
 	Slider "Kiosk Range", "rsqmb_kiosk_range", 1.0, 6.0, 0.5, 1
@@ -431,7 +469,7 @@ OptionMenu "RSQMB_Test"
 	Slider "Kiosk Wait", "rsqmb_kiosk_wait", 0.5, 5.0, 0.5, 1
 	// tip: Nothing hurts you near a kiosk. Off during a Boss fight.
 	Option "Kiosk Safe Zone", "rsqmb_kiosk_safe", "OnOff"
-	// tip: How far from the kiosk the safe zone reaches, in metres.
+	// tip: How far from the kiosk the safe zone reaches, in meters.
 	Slider "Kiosk Safe Zone Reach", "rsqmb_kiosk_safe_m", 1.0, 8.0, 0.5, 1
 	// tip: The kiosk leaves once you buy a weapon from it.
 	Option "Kiosk Leaves After A Purchase", "rsqmb_kiosk_once", "OnOff"
@@ -445,6 +483,10 @@ OptionMenu "RSQMB_Test"
 	Slider "Rare Price", "rsqmb_kiosk_price_rare", 0, 5000, 10, 0
 	// tip: The gold an Epic offer costs.
 	Slider "Epic Price", "rsqmb_kiosk_price_epic", 0, 8000, 10, 0
+	// tip: The gold LUCKY takes in place of a Score life once RSQ Gun Bonsai VR's Regular Customer card is at level 2.
+	Slider "Lucky Price", "rsqmb_kiosk_lucky_gold", 0, 2000, 50, 0
+	// tip: An offer costs less on a weak gun (x0.6: Pistol, Axe, Sniper, Grenade Launcher) and more on a strong one (x1.5: Silvergun, Assault Shotgun, Super Shotgun, MG42, Rocket Launcher, Plasma, BFG 9000 and the like). Off: one price a rarity.
+	Option "Price by Gun", "rsqmb_kiosk_gunprice", "OnOff"
 	// tip: Repair: gold for each missing condition point over every gun you carry.
 	Slider "Repair Gold per Point", "rsqmb_kiosk_repair_per", 0, 10, 0.25, 2
 	// tip: Repair: the least a repair costs.

@@ -1561,7 +1561,7 @@ class RSQCT_Classes : EventHandler
 				Vector3 d = (h == 0 ? mo.AttackPos : mo.OffhandPos) - btnAt;
 				if (abs(d.x) <= btnHalf + BTN_PAD && abs(d.z) <= btnHalf + BTN_PAD && d.y >= -BTN_NEAR && d.y <= BTN_DEEP)
 				{
-					Log(String.Format("the door's button: %s hand on it (%.1f %.1f %.1f from its centre)", h ? "off" : "main", d.x, d.y, d.z));
+					Log(String.Format("the door's button: %s hand on it (%.1f %.1f %.1f from its center)", h ? "off" : "main", d.x, d.y, d.z));
 					PressButton();
 					return;
 				}
