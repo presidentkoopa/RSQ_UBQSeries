@@ -12,20 +12,29 @@ His PC (RTX 3080 Ti, i9 9900KF), headset size, Maps of Chaos E1M1, no headset on
 |---|---|---|---|
 | Rotation, as the game ships | 16.2 | 16.8 | 1 (and 18.5 / 20.1 early in the day) |
 | Rotation, the two fast settings | 10.8 to 11.0 | 11.0 to 11.4 | 2 |
-| New packs, the two fast settings | 9.8 to 11.9 | 10.7 to 12.8 | 5 |
+| New packs, the two fast settings | 9.9 to 11.9 | 10.7 to 12.8 | 5 |
+| of these, exactly what is in RSQTEST | 10.0 | 10.7 | 1 |
 | Frozen fight, fast settings: rotation | | 9.8 | 1 |
-| Frozen fight, fast settings: new packs as delivered | | 9.6 | 1 |
+| Frozen fight, fast settings: as delivered | | 9.7 | 1 |
 
 **Read this honestly.**
 - **The two settings are the gain:** about 16.8 to 11. Average frame rate in a fight goes from about 60 to about 90.
 - **A gain from the new packs at headset size is not shown.** One build's launches differ by up to 2 ms on this PC, more than the packs do. Their
   script work did shrink: on the rig, name searches went from 283 samples to 62 in the same frozen scene, HUD drawing scripts to about a third.
   But scripts are a small part of a frame now. What the packs surely bring is less work for the processor, not a number in the headset.
-- **72 is not steady yet.** With the fast settings a typical frame in a fight takes 10 to 11 ms, but about one in twenty takes 16 to 18. Those are the frames
+- **72 is not steady yet.** With the fast settings a typical frame in a fight takes 10 to 11 ms, but about one in twenty takes 15 to 19. Those are the frames
   that also carry a game step.
 - **Nothing here was tried in the headset.**
 
-Startup: 142 to 144 s with the rotation. The delivered build has not been timed on its own; see section 5.
+Startup, seconds from the double-click to the map running:
+
+| | Launches |
+|---|---|
+| Rotation | 142, 144, 151, 162, 176 |
+| All lighting shaders joined | 88, 90, 90, 92, 93, 95, 97 |
+| **As delivered** (walls, floors, screens, liquids; the tiers apart) | 147, 149 (127 before its last change) |
+
+**So the delivered build does not start faster.** Joining everything is the one startup gain that is far larger than the PC's wobble. It is held back only because nobody knows yet whether it costs frames.
 
 ## 2. What was found, largest first
 1. **`gl_pipeline_depth 0` and `r_ticstability true`**, two lines in `qzdoom.ini` that no menu shows. The first makes the processor wait for the
@@ -65,6 +74,9 @@ maps and 300 synthetic scenes, 0 differ. Not checked: multiplayer, saved games m
 5. **Settle joined against separate shaders**: SteamVR closed, three launches each in turn. Joined starts 50 seconds sooner, so it is worth knowing.
 6. **Startup without touching the game:** NVIDIA Control Panel, Shader Cache Size, 10 GB, on his PC. Not tried.
 7. **The code reads**, then the rebuilds: `design/CODE_READ_LANE_HANDOFF.md`.
+
+**RSQTEST on his desktop** holds the delivered packs, his own Tier Lights pack, a README and the two settings files (both tested on a copy of his
+ini: ON changes two lines, OFF gives back the same file byte for byte). His own `qzdoom.ini` has not been changed.
 
 Tools: `tools/costrig` (the Linux rig and its tests), `tools/costrig/pc` (what runs on his PC through the bridge, one batch at a time).
 

@@ -120,11 +120,11 @@ newest name to the oldest. The settings are among the oldest.
 
 | Lighting | launches | start |
 |---|---|---|
-| as in the rotation (22 programs) | 9.8 | 144 s |
+| as in the rotation (22 programs) | 8.8, 9.8 | 142 to 176 s |
 | the new field, the ten world programs apart, the rotation's tiers | 9.7 | 248 s the first time |
-| the new field, all joined (3 programs) | 10.1, 11.0, 11.1 | 88 to 95 s |
-| world in four narrowed programs, the twelve tiers joined | 8.5, 10.7 | |
-| world in four narrowed programs, the rotation's tiers | 9.6 | |
+| the new field, all joined (3 programs) | 10.1, 11.0, 11.1 | 88 to 97 s |
+| world in four narrowed programs, the twelve tiers joined | 8.5, 10.7 | 110, 125 s |
+| world in four narrowed programs, the rotation's tiers | 9.6, 9.7, 10.2 | 127 to 149 s |
 
   In principle a program that can be anything carries everything for every pixel, so few joined kinds are safer than many. That is why
   `merge_programs.py` fixes the kind in each file (walls, floors, screens), and why the build leaves the twelve tiers apart (`merge_tiers.py` is
