@@ -20,6 +20,19 @@ nothing converted. The hand is real size, in centimetres, so it looks small comi
 
 ![The hands on the test rig](docs/rig_hands.png)
 
+### A gun that brings its own hand
+
+A weapon set that draws a hand on its gun says so in a lump named `RSQAVHND`, one line a hand:
+
+    <weapon class>  main|off  <x> <y> <z>
+
+`x y z` is where that hand's wrist is, in centimetres in the controller's own frame (x along the aim, y left, z up),
+given for a right hand. While you hold that class, or one built on it, in that hand, the Avatar does not draw its own
+hand there and runs the forearm to that wrist: the set's hand, drawn on the gun every frame, is the one hand you see.
+`main` is the gun hand, `off` the other. No set ships this lump yet; Forge2 has the numbers and needs to write it.
+
+![A gun that declares its own hand](docs/rig_gunhand.png)
+
 ## What you get from each half
 
 | From the Avatar | From Tactical Rig |
@@ -95,6 +108,7 @@ Linux, head and hands posed from the console), in a room with a map mirror. **No
 | The cull: level gaze draws 3 pieces and the mirror still shows all; a frame with the cull on is pixel-identical to one with it off | pass (`docs/rig_cull.png`) |
 | The hand's angles from the controller's, against a weapon model the engine draws there | pass (`docs/rig_controller_rule.png`) |
 | Forge2's hand: each finger pose, both hands, on the arms in four poses | pass (`docs/rig_hands.png`) |
+| A gun that declares its own hand (`RSQAVHND`), and a gun built on it: the Avatar's hand stands down, the forearm stays on the wrist, the other hand is untouched | pass (`docs/rig_gunhand.png`) |
 | Blue armour turns the plates blue; health 20 breathes red over the torso and forearms | pass (`docs/rig_signals.png`) |
 
 What the rig cannot tell you: how it feels, whether the hands sit right on your real controllers (the Palm sliders
@@ -102,8 +116,8 @@ are a first guess), frame rate on a Quest (the rig draws in software), and how t
 
 ## Known gaps
 
-- **Weapon sets that draw their own hands** will show two pairs. Turn Hands off. A Forge2 set draws this same hand
-  on its guns; the Avatar does not yet stand its own hand down for one, or run the forearm to that hand's wrist.
+- **Weapon sets that draw their own hands** show two pairs until the set ships an `RSQAVHND` lump (above), or you
+  turn Hands off. None of the series' sets ships one yet.
 - **Holsters stay where the rig hangs them.** Standing, they sit on this body's hips, chest and shoulders. In a real
   crouch the body ducks with your head and the holsters keep the rig's own height rule.
 - **The mouth cigarette in mirrors** is placed for the rig's helmet, a little lower than this head's mouth.

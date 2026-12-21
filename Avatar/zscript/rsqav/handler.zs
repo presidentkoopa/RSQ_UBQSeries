@@ -397,11 +397,80 @@ class RSQAV_Handler : EventHandler
 		}
 	}
 
+	// ------------------------------------------------------------------ guns that bring their own hand (RSQAVHND)
+
+	// A WEAPON SET THAT DRAWS A HAND ON ITS GUN SAYS SO, in a lump named RSQAVHND, one line a hand:
+	//     <weapon class>  main|off  <x> <y> <z>
+	// x y z is where that hand's WRIST is, in centimetres in the controller's own frame (x along the aim, y left, z up),
+	// given for a right hand; the left is its mirror. That is the frame a held model is made in, so a set knows the
+	// numbers already. While the player holds that class (or one built on it) in that hand, this body does not draw its
+	// own hand there and runs the forearm to the wrist the set gave, so the set's hand, drawn on the gun every frame,
+	// is the one hand you see and the arm meets it. Every lump of the name is read; a later line for a class wins.
+	// "main" is the gun hand (ReadyWeapon), "off" the other (OffhandWeapon).
+	transient bool gunRead;
+	transient Map<Name, int> gunLine;        // class name + ":0" or ":1" -> index into gunWrist
+	transient Array<double> gunWrist;        // x, y, z a line
+	transient class<Weapon> gunSeen[2];      // per role (0 main, 1 off): the class last looked up...
+	transient int gunFound[2];               // ...and its line, or -1
+
+	private void ReadGunHands()
+	{
+		gunRead = true;
+		gunSeen[0] = null; gunSeen[1] = null; gunFound[0] = -1; gunFound[1] = -1;
+		int l = -1;
+		while ((l = Wads.FindLump("RSQAVHND", l + 1, Wads.AnyNamespace)) >= 0)
+		{
+			Array<String> ls;
+			Wads.ReadLump(l).Split(ls, "\n");
+			for (int i = 0; i < ls.Size(); i++)
+			{
+				String t = ls[i];
+				int cut = t.IndexOf("//");
+				if (cut >= 0) t = t.Left(cut);
+				t.Replace("\t", " ");
+				t.Replace("\r", " ");
+				Array<String> w;
+				t.Split(w, " ", TOK_SKIPEMPTY);
+				if (w.Size() < 5) continue;
+				String role = w[1].MakeLower();
+				if (role != "main" && role != "off") continue;
+				Name key = w[0].MakeLower() .. (role == "main" ? ":0" : ":1");
+				gunLine.Insert(key, gunWrist.Size() / 3);
+				gunWrist.Push(w[2].ToDouble()); gunWrist.Push(w[3].ToDouble()); gunWrist.Push(w[4].ToDouble());
+			}
+		}
+	}
+
+	// the line for what this hand holds, or -1. role 0 the gun hand, 1 the other. Looked up when the class changes.
+	private int GunHand(PlayerInfo p, int role)
+	{
+		Weapon w = role == 0 ? p.ReadyWeapon : p.OffhandWeapon;
+		class<Weapon> c = w != null ? w.GetClass() : null;
+		if (c == gunSeen[role]) return gunFound[role];
+		gunSeen[role] = c;
+		gunFound[role] = -1;
+		String tail = role == 0 ? ":0" : ":1";
+		class<Object> k = c;
+		while (k != null && k != "Weapon")
+		{
+			String nm = k.GetClassName();
+			Name key = nm.MakeLower() .. tail;
+			if (gunLine.CheckKey(key))
+			{
+				gunFound[role] = gunLine.Get(key);
+				break;
+			}
+			k = k.GetParentClass();
+		}
+		return gunFound[role];
+	}
+
 	// ------------------------------------------------------------------ the tic
 
 	override void WorldTick()
 	{
 		if (!cvReady) FindCVars();
+		if (!gunRead) ReadGunHands();
 		if (!swept) Sweep();
 
 		PlayerInfo p = players[consoleplayer];
@@ -585,6 +654,7 @@ class RSQAV_Handler : EventHandler
 			Vector3 handPos;
 			double ha, hpi, hr;
 			int pose = 1;                                    // relax
+			int gun = -1;                                    // a line of RSQAVHND: the gun in this hand draws its own
 			if (!tracked)
 			{
 				// nothing to follow: hang the arm at the side
@@ -601,6 +671,7 @@ class RSQAV_Handler : EventHandler
 				// rig against the weapon the engine draws there; hw_openxrdevice.cpp:446-466).
 				// The position goes through the series' hand sync: the field is only as fresh as the last FRAME,
 				// and the pawn has walked on since (handsync.zs).
+				gun = GunHand(p, isMain ? 0 : 1);
 				if (isMain)
 				{
 					raw = RSQAV_HandSync.Fix(pmo, pmo.AttackPos, 0);
@@ -663,6 +734,8 @@ class RSQAV_Handler : EventHandler
 			Vector3 ay = RSQAV_M.AxY(ha, hpi, hr);
 			Vector3 az = RSQAV_M.AxZ(ha, hpi, hr);
 			Vector3 wr = RSQAV_C.Wrist(sd);
+			// the set's own hand is on the gun: the forearm goes to the wrist the set gave (a right hand's; the left is its mirror)
+			if (gun >= 0) wr = (gunWrist[gun * 3], gunWrist[gun * 3 + 1] * (sd == 0 ? 1.0 : -1.0), gunWrist[gun * 3 + 2]);
 			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * hs;
 
 			// a shoulder shrugs toward a reach it cannot quite make
@@ -689,7 +762,7 @@ class RSQAV_Handler : EventHandler
 				Drop(pUArm); Drop(pFArm);
 			}
 
-			if (wantHands)
+			if (wantHands && gun < 0)
 			{
 				Place(pHand, handPos, ha, hpi, hr, hs, ps);
 				if (parts[pHand] != null) parts[pHand].frame = pose;
@@ -756,9 +829,9 @@ class RSQAV_Handler : EventHandler
 			{
 				if (pulse[i] != null) np++;
 			}
-			Console.Printf("RSQ_Avatar: tic %.0f us, in view %d of %d pieces, %d sphere tests, head pitch %.0f (pawn %.0f), blue %d, red copies %d",
+			Console.Printf("RSQ_Avatar: tic %.0f us, in view %d of %d pieces, %d sphere tests, head pitch %.0f (pawn %.0f), blue %d, red copies %d, gun's own hand: main %d off %d",
 				costN > 0 ? costMs * 1000.0 / costN : 0.0, shown, P_COUNT, tests, hp, pmo.pitch,
-				wantSprite == Actor.GetSpriteIndex('RQBV') || wantSprite == Actor.GetSpriteIndex('RQBP'), np);
+				wantSprite == Actor.GetSpriteIndex('RQBV') || wantSprite == Actor.GetSpriteIndex('RQBP'), np, gunFound[0] >= 0, gunFound[1] >= 0);
 			costMs = 0; costN = 0;
 			Console.Printf("RSQ_Avatar: pieces %d vr %d tracked %d rig %d scale %.3f stand %.2fm yaw %.0f | arm r upper (%.0f %.0f %.0f) fore (%.0f %.0f %.0f) | leg r upper (%.0f %.0f %.0f)",
 				n, vr, tracked, ry < 900.0, s, standM, by,
