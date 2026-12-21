@@ -182,7 +182,7 @@ Kits, colors and jobs under way are saved. What a Boss fight has marked does not
 1. **The hit flash may turn voxels gray** in every fight. It follows from the lighting's finding and this code; I did not see it happen. A hit on a monster drawn by a tier shader does not use it; every kill does.
 2. **Five rows of your list of 11-27 are still open:** 60 (Romero EX beam: up to 5,500 tokens and explosions an attack; `plus/RS_PlusBlackCybieEX.zs:352-367`), 61, 62, 63 and 64 (`TestRig/proftool/DECISIONS_2026-11-27.md:83-87`).
 3. **Two settings do nothing here:** `rsqlt_x_debug` and `rsqlt_roomglow` (Glow In The Dark reads the second).
-4. **A loaded savegame undoes your Tier Looks choices.** All 23 `rsqlt_` settings are still the `server` kind (`Monsters/CVARINFO.txt:50-165`), which a saved game carries and puts back. The rest of the series left that kind on 2026-12-07 for this reason (`Whip/CVARINFO.txt:4-7`). Making them `nosave` ends it; they start once from their defaults.
+4. **A loaded savegame undoes your Tier Looks choices.** All 22 `rsqlt_` settings are still the `server` kind (`Monsters/CVARINFO.txt:142-165`), which a saved game carries and puts back. The rest of the series left that kind on 2026-12-07 for this reason (`Whip/CVARINFO.txt:4-7`). Making them `nosave` ends it; they start once from their defaults. World Tier (`Monsters/CVARINFO.txt:50`) is the same kind.
 
 ## 8. How to rebuild it
 
