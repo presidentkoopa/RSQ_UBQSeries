@@ -37,6 +37,10 @@ user float rsqav_cull_fov   = 108;
 // Dynamic lights shade the body pixel by pixel. Off: a light tints each part whole, as it tints a sprite. Dearer on a Quest.
 user bool  rsqav_lit        = false;
 
+// The rig torso's two signals, on this body: blue plates with blue armour, red breathing at low health.
+user bool  rsqav_armor      = true;
+user bool  rsqav_hurt       = true;
+
 user bool  rsqav_debug      = false;   // print the solve once a second
 
 // The bench (test only): one piece alone in front of you. 0 off; 1 torso, 2 collar, 3 head, 4 right upper arm, 5 left,

@@ -43,6 +43,10 @@ OptionMenu "RSQAV_Options"
 	Option "Legs", "rsqav_legs", "OnOff"
 	StaticText " "
 	StaticText "Look", 1
+	// tip: The suit's green plates turn blue while you wear blue armour.
+	Option "Armor Color", "rsqav_armor", "OnOff"
+	// tip: Your torso and forearms breathe red when your health is low.
+	Option "Low Health Pulse", "rsqav_hurt", "OnOff"
 	// tip: Lights shade the body pixel by pixel. Off is faster, and the pick for a Quest.
 	Option "Per Pixel Light", "rsqav_lit", "OnOff"
 	StaticText " "

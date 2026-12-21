@@ -42,10 +42,12 @@ class RSQAV_Part : Actor
 		// ever looks for a model (hw_sprites.cpp:795). RQAVA0 is a 1x1 clear pixel in this pk3.
 		RQAV A -1;
 		Stop;
-	// Never entered: it only makes the engine know the second sprite name, which the handler switches a piece to
-	// for per-pixel light (MODELDEF.txt, rsqav_lit). RQAPA0 is a clear pixel too.
-	Lit:
+	// Never entered: they only make the engine know the other sprite names, which the handler switches a piece to
+	// for per-pixel light and for the blue skin (MODELDEF.txt; rsqav_lit, rsqav_armor). Each is a clear pixel too.
+	Looks:
 		RQAP A -1;
+		RQBV A -1;
+		RQBP A -1;
 		Stop;
 	}
 }

@@ -19,6 +19,7 @@ alone, exactly as before.
 | Arms solved to your real hand positions, elbows that bend the right way | The body's heading: it turns with the stick, not with your head, and recenters with both hands to the chest |
 | Legs that follow a real crouch and walk under you | The mirror, the held gun shown in map mirrors, the sprite marine kept out of them |
 | Parts you cannot see are not drawn | The honest head pitch the torso's fade and the cull both read |
+| | The rig torso's two signals, now on this body: blue plates with blue armour, red breathing at low health (the rig's own threshold) |
 
 While the Avatar's torso is worn, the rig's own torso and helmet stand down. Turn **Torso** off in RSQ Avatar and
 the rig's torso and helmet come back, with the Avatar's arms and legs still on if you want them.
@@ -34,6 +35,8 @@ Options > Radiant Silvergun Options > RSQ Avatar.
 | Arms | On | Upper arms and forearms, from your shoulders to your wrists. |
 | Hands | On | The body's own gloved hands on your controllers. Turn off with a weapon set that brings its own hands. |
 | Legs | On | Legs and boots. They bend when you crouch and step when you walk. |
+| Armor Color | On | The suit's green plates turn blue while you wear blue armour. |
+| Low Health Pulse | On | Your torso and forearms breathe red when your health is low. |
 | Per Pixel Light | Off | Lights shade the body pixel by pixel. Off is faster, and the pick for a Quest. |
 
 Test and Debug holds the fit (eye height, where the torso hangs, how far it fades), the hand's place on the
@@ -49,7 +52,8 @@ Built for a Quest first.
   in mirrors. `tools/cull_check.py` checks that the test never hides a vertex that is in view.
 - **Cheap light by default.** A dynamic light tints each piece whole, as it tints a sprite, so the shader runs no
   per-pixel light loop over arms that fill your view. Per Pixel Light turns the engine's own model lighting on.
-- **About 20,000 triangles in all**, one 1024 texture shared by every piece, no skeleton, no animation data.
+- **About 20,000 triangles in all**, one 1024 texture shared by every piece (a second, the blue skin, only once you
+  wear blue armour), no skeleton, no animation data. The low-health pulse adds three draws while it shows.
 - **The script** is two arm solves, two leg solves and the cull: on the test machine 70 to 110 microseconds a tic
   (the debug line prints it). It runs 35 times a second, not once a frame.
 
@@ -76,6 +80,7 @@ Linux, head and hands posed from the console), in a room with a map mirror. **No
 | Save, load and map restart leave exactly 15 pieces | pass |
 | The cull: level gaze draws 3 pieces and the mirror still shows all; a frame with the cull on is pixel-identical to one with it off | pass (`docs/rig_cull.png`) |
 | The hand's angles from the controller's, against a weapon model the engine draws there | pass (`docs/rig_controller_rule.png`) |
+| Blue armour turns the plates blue; health 20 breathes red over the torso and forearms | pass (`docs/rig_signals.png`) |
 
 What the rig cannot tell you: how it feels, whether the hands sit right on your real controllers (the Palm sliders
 are a first guess), frame rate on a Quest (the rig draws in software), and how the walk cycle reads at real speed.
@@ -85,7 +90,6 @@ are a first guess), frame rate on a Quest (the rig draws in software), and how t
 - **Weapon sets that draw their own hands** (BD22 VR Reloaded and the like) will show two pairs. Turn Hands off.
 - **Holsters stay where the rig hangs them.** Standing, they sit on this body's hips, chest and shoulders. In a real
   crouch the body ducks with your head and the holsters keep the rig's own height rule.
-- **Armour colours and the red low-health breathing** are the rig torso's; this body does not show them yet.
 - **The mouth cigarette in mirrors** is placed for the rig's helmet, a little lower than this head's mouth.
 - **Net games**: only the player at this machine gets a body, and it is off in a net game unless Net Games is on.
 - **No bones.** The first build bent skinned IQM limbs by keyframe. On the rig the renderer never applies an IQM's

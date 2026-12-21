@@ -43,6 +43,7 @@ class RSQAV_Handler : EventHandler
 
 	// Nothing here is worth a save game: it is all rebuilt from the headset in one tic.
 	transient RSQAV_Part parts[P_COUNT];
+	transient RSQAV_Part pulse[P_COUNT];     // the red breathing at low health: a second copy of a few pieces (Place)
 	transient RSQAV_Limb arm[2];
 	transient RSQAV_Limb leg[2];
 	transient bool swept;
@@ -69,7 +70,7 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
-	transient CVar cvCull, cvCullFov, cvLit;
+	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvRigLow;
 	transient bool cvReady;
 
 	private void FindCVars()
@@ -94,6 +95,8 @@ class RSQAV_Handler : EventHandler
 		cvBF = CVar.FindCVar('rsqav_bench_f');        cvBD = CVar.FindCVar('rsqav_bench_d');
 		cvCull = CVar.FindCVar('rsqav_cull');         cvCullFov = CVar.FindCVar('rsqav_cull_fov');
 		cvLit = CVar.FindCVar('rsqav_lit');
+		cvArmor = CVar.FindCVar('rsqav_armor');       cvHurt = CVar.FindCVar('rsqav_hurt');
+		cvRigLow = CVar.FindCVar('rsqtr_vest_low');   // the rig's own "health under which it breathes red", when the rig is loaded
 	}
 
 	private static double F(CVar c, double def)
@@ -149,6 +152,16 @@ class RSQAV_Handler : EventHandler
 			parts[i].Destroy();
 			parts[i] = null;
 		}
+		DropPulse(i);
+	}
+
+	private void DropPulse(int i)
+	{
+		if (pulse[i] != null)
+		{
+			pulse[i].Destroy();
+			pulse[i] = null;
+		}
 	}
 
 	private void DropAll()
@@ -171,7 +184,7 @@ class RSQAV_Handler : EventHandler
 			bool mine = false;
 			for (int i = 0; i < P_COUNT; i++)
 			{
-				if (parts[i] == a) mine = true;
+				if (parts[i] == a || pulse[i] == a) mine = true;
 			}
 			if (!mine) a.Destroy();
 		}
@@ -199,6 +212,64 @@ class RSQAV_Handler : EventHandler
 	transient Vector3 cullEye, cullDir;
 	transient double cullCos;
 	transient int wantSprite;
+
+	// THE RIG TORSO'S TWO SIGNALS, WORN BY THIS BODY (vest.zs, RS_VRBody's rule):
+	//   blue armour    the suit's green plates turn blue: a blue suit worn, 150 armour or more, or armour that saves half
+	//   low health     red breathing over it: a second copy of the torso and of both forearms (what you see of yourself
+	//                  while you fight), a hair bigger, drawn as a flat red that swells and fades. Under the rig's own
+	//                  threshold (rsqtr_vest_low) when the rig is loaded, else 35.
+	const PULSE_GROW = 1.012;
+	transient double pulseAlpha;         // this tic's red: 0 none
+
+	private void Look(PlayerPawn pmo)
+	{
+		bool blue = false;
+		if (B(cvArmor, true))
+		{
+			let armor = BasicArmor(pmo.FindInventory("BasicArmor"));
+			if (armor != null && armor.Amount > 0)
+			{
+				String t = armor.ArmorType;
+				t = t.MakeLower();
+				blue = armor.Amount >= 150 || t.IndexOf("blue") >= 0 || armor.SavePercent >= 0.5;
+			}
+		}
+		bool lit = B(cvLit, false);
+		if (blue) wantSprite = lit ? Actor.GetSpriteIndex('RQBP') : Actor.GetSpriteIndex('RQBV');
+		else wantSprite = lit ? Actor.GetSpriteIndex('RQAP') : Actor.GetSpriteIndex('RQAV');
+
+		pulseAlpha = 0;
+		double low = cvRigLow != null ? cvRigLow.GetInt() : 35;
+		if (B(cvHurt, true) && pmo.health < low) pulseAlpha = 0.04 + 0.16 * (0.5 + 0.5 * sin(Level.maptime * 9.0));   // a flat colour reads far stronger than a red skin would: on the rig 0.38 hid the armour
+	}
+
+	private void PlacePulse(int pi, RSQAV_Part a, Vector3 mp, double s, bool jump)
+	{
+		bool want = pulseAlpha > 0 && (pi == P_TORSO || pi == P_FARM_R || pi == P_FARM_L);
+		if (!want)
+		{
+			DropPulse(pi);
+			return;
+		}
+		RSQAV_Part q = pulse[pi];
+		bool made = q == null;
+		if (made)
+		{
+			q = RSQAV_Part(Actor.Spawn(PartClass(pi), mp));
+			pulse[pi] = q;
+			if (q == null) return;
+			q.SetShade("d01010");
+		}
+		q.Scale = (s * PULSE_GROW, s * PULSE_GROW);
+		q.angle = a.angle;
+		q.pitch = a.pitch;
+		q.roll = a.roll;
+		q.SetOrigin(mp, !(jump || made));
+		q.bOnlyVisibleInMirrors = a.bOnlyVisibleInMirrors;
+		// the torso's own fade carries over, so a faded torso does not come back as a red one
+		q.A_SetRenderStyle(pulseAlpha * (pi == P_TORSO ? torsoFade : 1.0), STYLE_TranslucentStencil);
+	}
+	transient double torsoFade;
 	transient int tests;                 // spheres tested this tic (debug)
 
 	private bool InView(int pi, Vector3 vis, double ang, double pit, double rol, double s)
@@ -240,6 +311,7 @@ class RSQAV_Handler : EventHandler
 		if (a.sprite != wantSprite) a.sprite = wantSprite;
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s);
+		PlacePulse(pi, a, mp, s, jump);
 	}
 
 	// ------------------------------------------------------------------ RSQ Tactical Rig, by name
@@ -421,7 +493,7 @@ class RSQAV_Handler : EventHandler
 		cullEye = eye;
 		cullDir = (cos(hp) * cos(hy), cos(hp) * sin(hy), -sin(hp));
 		cullCos = cos(clamp(F(cvCullFov, 108.0) * 0.5 + CULL_SLACK, 30.0, 180.0));
-		wantSprite = B(cvLit, false) ? Actor.GetSpriteIndex('RQAP') : Actor.GetSpriteIndex('RQAV');
+		Look(pmo);
 		tests = 0;
 
 		// ---- the body's heading: the rig's when it is loaded, else the head's past a dead band
@@ -460,16 +532,16 @@ class RSQAV_Handler : EventHandler
 
 		if (wantTorso)
 		{
-			Place(P_TORSO, neck, by, 0, 0, s, ps);
-			let t = parts[P_TORSO];
 			// THE TORSO FADES AS YOU LOOK DOWN, the rig's own rule and numbers (vest.zs FADE_FROM, FADE_TO): solid
 			// to 10 degrees of head pitch, down to rsqav_torso_fade by 35. A chest this deep fills the view otherwise.
+			double low = clamp(F(cvFade, 0.2), 0.0, 1.0);
+			torsoFade = 1.0 - clamp((hp - 10.0) / 25.0, 0.0, 1.0) * (1.0 - low);
+			Place(P_TORSO, neck, by, 0, 0, s, ps);
+			let t = parts[P_TORSO];
 			if (t != null)
 			{
-				double low = clamp(F(cvFade, 0.2), 0.0, 1.0);
-				double fade = 1.0 - clamp((hp - 10.0) / 25.0, 0.0, 1.0) * (1.0 - low);
-				if (fade > 0.99) t.A_SetRenderStyle(1.0, STYLE_Normal);
-				else t.A_SetRenderStyle(fade, STYLE_Translucent);
+				if (torsoFade > 0.99) t.A_SetRenderStyle(1.0, STYLE_Normal);
+				else t.A_SetRenderStyle(torsoFade, STYLE_Translucent);
 			}
 			Place(P_COLLAR, neck, by, 0, 0, s, ps);
 			Place(P_HEAD, neck, hy, hp, 0, s, ps);
@@ -672,8 +744,14 @@ class RSQAV_Handler : EventHandler
 			{
 				if (parts[i] != null && !parts[i].bOnlyVisibleInMirrors) shown++;
 			}
-			Console.Printf("RSQ_Avatar: tic %.0f us, in view %d of %d pieces, %d sphere tests, head pitch %.0f (pawn %.0f)",
-				costN > 0 ? costMs * 1000.0 / costN : 0.0, shown, n, tests, hp, pmo.pitch);
+			int np = 0;
+			for (int i = 0; i < P_COUNT; i++)
+			{
+				if (pulse[i] != null) np++;
+			}
+			Console.Printf("RSQ_Avatar: tic %.0f us, in view %d of %d pieces, %d sphere tests, head pitch %.0f (pawn %.0f), blue %d, red copies %d",
+				costN > 0 ? costMs * 1000.0 / costN : 0.0, shown, P_COUNT, tests, hp, pmo.pitch,
+				wantSprite == Actor.GetSpriteIndex('RQBV') || wantSprite == Actor.GetSpriteIndex('RQBP'), np);
 			costMs = 0; costN = 0;
 			Console.Printf("RSQ_Avatar: pieces %d vr %d tracked %d rig %d scale %.3f stand %.2fm yaw %.0f | arm r upper (%.0f %.0f %.0f) fore (%.0f %.0f %.0f) | leg r upper (%.0f %.0f %.0f)",
 				n, vr, tracked, ry < 900.0, s, standM, by,
@@ -696,7 +774,8 @@ class RSQAV_Handler : EventHandler
 		double d = F(cvBD, 50.0);
 		Vector3 at = (pmo.pos.x + cos(pmo.angle) * d, pmo.pos.y + sin(pmo.angle) * d, (pmo.pos.z + 40.0) * ps);
 		cullOn = false;
-		wantSprite = B(cvLit, false) ? Actor.GetSpriteIndex('RQAP') : Actor.GetSpriteIndex('RQAV');
+		Look(pmo);
+		pulseAlpha = 0;
 		Place(i, at, pmo.angle + F(cvBA, 0.0), F(cvBP, 0.0), F(cvBR, 0.0), 1.0, ps);
 		let a = parts[i];
 		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = clamp(cvBF ? cvBF.GetInt() : 0, 0, 4);
