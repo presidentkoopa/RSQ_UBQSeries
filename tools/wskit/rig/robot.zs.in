@@ -126,7 +126,9 @@ class RBT_Robot : EventHandler
 			else if (t > 12) { Say("FAIL nothing to grab", g); phase = P_DONE; }
 			break;
 		case P_TURN:
-			// 7 x 7 turns, 30 degrees apart, two tics each: score the one set two tics ago
+			// 12 x 12 turns, 30 degrees apart all the way round, two tics each: score the one set two tics ago
+			// (2026-12-21: was 7 x 7 from pitch -60 and yaw -90; a magazine that goes in downward, Bloom 0.2's Chaingun and
+			// Plasma Rifle, rail (0, 0, -1), was never in reach: best 0.12 along the rail)
 			if (t % 2 == 0)
 			{
 				if (gi > 0)
@@ -134,8 +136,8 @@ class RBT_Robot : EventHandler
 					double sc = g.HandDir(g.rHeldAxis) dot g.rMagRail;
 					if (sc > bestS) { bestS = sc; bestP = int(pit); bestY = int(yaw); }
 				}
-				if (gi >= 49) { pit = bestP; yaw = bestY; Pose(g); phase = P_LEARN; gi = 0; t = 0; Console.Printf("RBT t%d turned pitch %d yaw %d, along the rail %.2f", level.maptime, bestP, bestY, bestS); break; }
-				pit = -60 + 30 * (gi / 7); yaw = -90 + 30 * (gi % 7); Pose(g); gi++;
+				if (gi >= 144) { pit = bestP; yaw = bestY; Pose(g); phase = P_LEARN; gi = 0; t = 0; Console.Printf("RBT t%d turned pitch %d yaw %d, along the rail %.2f", level.maptime, bestP, bestY, bestS); break; }
+				pit = -150 + 30 * (gi / 12); yaw = -180 + 30 * (gi % 12); Pose(g); gi++;
 			}
 			break;
 		case P_LEARN:
