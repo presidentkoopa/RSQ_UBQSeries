@@ -399,6 +399,7 @@ Not fixed; this lane only reads.
 6. **Reading the lamp tables on every map.** `RSTLDEFS` and every pack's `LTEXDEFS` are read and cut into words again on every map and every load (rstl/core.zs:60-145, rstl/core.zs:197). They cannot change while the game runs.
 7. **Beacons still ship** (150 lines, two pictures, two classes) though the switch that starts them is fixed at off (rsqne/handler.zs:79, rsqne/beacons.zs:1-150).
 8. **Six "my look" settings** are written by the look presets only; nothing else reads them. Not a fault, but do not mistake them for unused.
+9. **A loaded savegame undoes your Texture Lights choices.** 24 settings, the main switch among them, are still the `server` kind (`TextureLights/CVARINFO.txt:3-46`), which a saved game carries and puts back. The rest of the series left that kind on 2026-12-07 for this reason (`Whip/CVARINFO.txt:4-7`). Making them `nosave` ends it; they start once from their defaults.
 
 ## 8. How to rebuild it
 
