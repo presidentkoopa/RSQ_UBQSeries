@@ -69,3 +69,7 @@
   Rig tr4, tr5, al_Grapple, al_ShieldSaw: start, fight, the same complaint lines. Test packs: /home/claude/sw2.
 - Still open in 1B: Whip's service/record/marker (with VisualRewards' pattern), Melee's old Gun Bonsai moves and the Boxing Gloves path, Optimization's Quest columns (tools in Gore/tools), Ballistics' Frame Guard and Quest checks,
   the lighting's Beacons and emergency red, Miniboss's three; ShieldSaw's 15 dead settings (now safe to delete: see 18:50). Then 1C Saber.
+- 19:05 1B: retired settings no code names, out of CVARINFO: ShieldSaw 15 (the report's list), Gun Cards 1 (rsqgc_inspect_level), Miniboss 1 (rsqmb_boss_act_thralls).
+  Scan of every CVARINFO: 31 declarations marked RETIRED / unread; 14 are still named in code (ShieldSaw 8, Wheel 5, Miniboss's rsqmb_trait_shd_arc) and STAY.
+  Rig tr6 (his settings file; fight, save, load) and sv_new6 (a save of his packs loads): same complaint lines.
+- **Ballistics' Frame Guard and Optimization's Platform switch are menu choices a player can make today** (rsqbl_guard 1 = On works on a PC). Not "unreachable": the owner is asked before either goes.
