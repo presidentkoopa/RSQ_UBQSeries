@@ -59,3 +59,13 @@
   LaserSight, Melee, Miniboss, PlayLog, Saber, Score, ShieldSaw, SlowMo, VisualRewards, Wheel, Whip, DistanceGrab, Optimization; Droplets, Environment, Monsters: CVARINFO.txt only (1A); TacticalRig: the 1B files only.
   Brutal Doom VR: 1,541 files of the delivered 3.0.6.16 pack against the repo's src/: 1,527 the same; 14 MODELDEF files differ by build.py's own hand-slot step (Model 0 -> 7). So the repo is the pack.
   Not built from source here: Ballistics (not in build_all's list), FXLab Guns/Hits, the lighting pair (mkfield.sh needs rig/fp), the tier packs.
+- 17:55 Owner: commit and push, on a new branch. **Branch `rebuild-lane`** (from structure-lane 54a8cde9a), five commits, pushed (head 4b4484959). Owner 18:19: "commit and push, batched rig checks when needed, continue": commit and push each tested step; batch the rig runs.
+- 18:35 1B, ShieldSaw: only MountTick's unreachable tail (the question to the Rig). **"Body part out" is NOT a piece-1 step:** the stowed prop is invisible but still placed each tic, and stopping that changes
+  where it interpolates from on the first drawn tic; "body direction only with the shield in the hand" changes turnkeep's state at the draw (feel). Both need the side-by-side compare. Whole handler: 0.07 ms a tic on the Linux rig. Goes to ShieldSaw's own turn (4.7).
+- 18:40 1B, Grapple: `ReadHands` is called only when SPIKE_ON != 0 or rsqgr_debug is on (its one reader is the switched-off air spike; the debug line keeps working). The spike's 170 lines stay behind `SPIKE_ON = 0` for now:
+  M_SPIKE, recSpike and the "g2.spiked" answers hang on them, and deleting source gives nothing a tic.
+- 18:50 **A setting no pack declares loads silently** (engine gameconfigfile.cpp:881-898: FindCVar fails -> a placeholder string cvar, no message). Tried on the rig with HIS settings file plus three removed names: same log lines.
+  So RETIRED declarations need not be kept. Whip: the 70 RETIRED lines out of CVARINFO (95 -> 25 lines); no shipped file names them (two old test tools do). Tactical Rig: rsqtr_saber_hip, rsqtr_yield_shield out (handoff 4.1).
+  Rig tr4, tr5, al_Grapple, al_ShieldSaw: start, fight, the same complaint lines. Test packs: /home/claude/sw2.
+- Still open in 1B: Whip's service/record/marker (with VisualRewards' pattern), Melee's old Gun Bonsai moves and the Boxing Gloves path, Optimization's Quest columns (tools in Gore/tools), Ballistics' Frame Guard and Quest checks,
+  the lighting's Beacons and emergency red, Miniboss's three; ShieldSaw's 15 dead settings (now safe to delete: see 18:50). Then 1C Saber.
