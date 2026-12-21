@@ -171,16 +171,23 @@ for s in 'RL':
 # VRHANDPOSE.rsq holds for every BD22 gun. Here they bend this body's own finger bones, and each pose is written as one
 # frame of the hand model, because stock QuestZDoom cannot bend a bone while it runs.
 FINGER = dict(thumb=0, index=1, middle=2, ring=3, pinky=4)
-def read_poses(path):
+def read_poses(paths):
     names, rot = [], {}
-    for l in open(path):
-        w = l.split('//')[0].split()
-        if len(w) < 9 or w[0] != 'rot' or w[2] != 'R': continue
-        if w[1] not in rot: names.append(w[1]); rot[w[1]] = {}
-        rot[w[1]][(FINGER[w[3]], int(w[4]) - 1)] = np.array([float(x) for x in w[5:9]])
+    for path in paths:
+        for l in open(path):
+            w = l.split('//')[0].split()
+            if len(w) < 9 or w[0] != 'rot' or w[2] != 'R': continue
+            if w[1] not in rot: names.append(w[1]); rot[w[1]] = {}
+            rot[w[1]][(FINGER[w[3]], int(w[4]) - 1)] = np.array([float(x) for x in w[5:9]])
     for n in names: assert len(rot[n]) == 15, 'pose %s has %d of 15 joints' % (n, len(rot[n]))
     return names, rot
-HAND_POSES, HAND_ROT = read_poses(os.path.join(OUT, 'tools', 'handposes.txt'))
+# the standing poses first (the handler knows them by number: open, relax, grip, fist, point), then every gun's own:
+# each .vrhandpose file in poses/, as Forge2 wrote it for the gun (docs/FOR_WEAPON_SETS.md)
+import glob
+POSE_FILES = [os.path.join(OUT, 'tools', 'handposes.txt')] + sorted(glob.glob(os.path.join(OUT, 'poses', '*.vrhandpose')))
+HAND_POSES, HAND_ROT = read_poses(POSE_FILES)
+assert HAND_POSES[:5] == ['open', 'relax', 'grip', 'fist', 'point'], HAND_POSES[:5]
+if len(HAND_POSES) > 26: sys.exit('%d hand poses: a sprite name holds 26 frames (A to Z). More needs a second sprite name a page of poses; not built yet.' % len(HAND_POSES))
 def quat_mat(q):
     x, y, z, w = q / np.linalg.norm(q)
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],

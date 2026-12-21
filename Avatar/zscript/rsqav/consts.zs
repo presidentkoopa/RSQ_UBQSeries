@@ -47,7 +47,7 @@ class RSQAV_C
 	// THE HAND'S POSES, in the order they are frames of the hand model (tools/handposes.txt): a pose's name -> its frame, or -1
 	static clearscope int HandPose(String n)
 	{
-		static const String NAMES[] = { "open", "relax", "grip", "fist", "point", "pistol" };
+		static const String NAMES[] = { "open", "relax", "grip", "fist", "point", "grip_test_pistol", "grip_test_pistol_fire", "hold_slide_test_pistol" };
 		for (int i = 0; i < NAMES.Size(); i++)
 		{
 			if (NAMES[i] ~== n) return i;
@@ -142,8 +142,8 @@ class RSQAV_C
 		-0.195, 1.530, -0.895, 3.583,
 		0.295, -0.185, -8.920, 3.969,
 		-0.145, 0.005, -4.235, 5.513,
-		1.205, -0.090, 0.640, 5.423,
-		1.195, 0.090, 0.650, 5.423,
+		1.205, 0.135, 0.640, 5.557,
+		1.195, -0.135, 0.650, 5.557,
 		-0.050, -2.930, -4.750, 6.773,
 		0.175, 0.060, -13.585, 6.143,
 		-0.045, 0.125, -5.990, 6.922,

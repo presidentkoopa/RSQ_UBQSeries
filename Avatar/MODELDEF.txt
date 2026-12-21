@@ -3,7 +3,7 @@
 // USEACTORPITCH and USEACTORROLL: the script aims every piece with all three angles.
 // CORRECTPIXELSTRETCH: squash the model for Doom's tall pixels AFTER rotating it, not before
 //   (models.cpp:154-158). Without it a pitched limb is sheared and changes length as it swings.
-// The hands carry one frame a finger pose, in tools/handposes.txt's order: open, relax, grip, fist, point, pistol.
+// The hands carry one frame a finger pose, in tools/handposes.txt's order: open, relax, grip, fist, point, grip_test_pistol, grip_test_pistol_fire, hold_slide_test_pistol.
 //
 // FOUR BLOCKS A PIECE, one per sprite name, and the handler picks the sprite:
 //   RQAV  NOPERPIXELLIGHTING: dynamic lights tint the whole piece one colour, as they tint a sprite. No per-pixel
@@ -378,6 +378,8 @@ Model RSQAV_HandR
 	FrameIndex RQAV D 0 3
 	FrameIndex RQAV E 0 4
 	FrameIndex RQAV F 0 5
+	FrameIndex RQAV G 0 6
+	FrameIndex RQAV H 0 7
 }
 
 Model RSQAV_HandR
@@ -395,6 +397,8 @@ Model RSQAV_HandR
 	FrameIndex RQAP D 0 3
 	FrameIndex RQAP E 0 4
 	FrameIndex RQAP F 0 5
+	FrameIndex RQAP G 0 6
+	FrameIndex RQAP H 0 7
 }
 
 Model RSQAV_HandR
@@ -413,6 +417,8 @@ Model RSQAV_HandR
 	FrameIndex RQBV D 0 3
 	FrameIndex RQBV E 0 4
 	FrameIndex RQBV F 0 5
+	FrameIndex RQBV G 0 6
+	FrameIndex RQBV H 0 7
 }
 
 Model RSQAV_HandR
@@ -430,6 +436,8 @@ Model RSQAV_HandR
 	FrameIndex RQBP D 0 3
 	FrameIndex RQBP E 0 4
 	FrameIndex RQBP F 0 5
+	FrameIndex RQBP G 0 6
+	FrameIndex RQBP H 0 7
 }
 
 Model RSQAV_HandL
@@ -448,6 +456,8 @@ Model RSQAV_HandL
 	FrameIndex RQAV D 0 3
 	FrameIndex RQAV E 0 4
 	FrameIndex RQAV F 0 5
+	FrameIndex RQAV G 0 6
+	FrameIndex RQAV H 0 7
 }
 
 Model RSQAV_HandL
@@ -465,6 +475,8 @@ Model RSQAV_HandL
 	FrameIndex RQAP D 0 3
 	FrameIndex RQAP E 0 4
 	FrameIndex RQAP F 0 5
+	FrameIndex RQAP G 0 6
+	FrameIndex RQAP H 0 7
 }
 
 Model RSQAV_HandL
@@ -483,6 +495,8 @@ Model RSQAV_HandL
 	FrameIndex RQBV D 0 3
 	FrameIndex RQBV E 0 4
 	FrameIndex RQBV F 0 5
+	FrameIndex RQBV G 0 6
+	FrameIndex RQBV H 0 7
 }
 
 Model RSQAV_HandL
@@ -500,6 +514,8 @@ Model RSQAV_HandL
 	FrameIndex RQBP D 0 3
 	FrameIndex RQBP E 0 4
 	FrameIndex RQBP F 0 5
+	FrameIndex RQBP G 0 6
+	FrameIndex RQBP H 0 7
 }
 
 Model RSQAV_ThighR

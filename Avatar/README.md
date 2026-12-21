@@ -19,9 +19,10 @@ pose is fifteen turns, one for each finger joint, in the form Forge2 writes for 
 
     rot <pose> R <finger> <joint 1-3> <x> <y> <z> <w>
 
-`tools/handposes.txt` holds the poses, and `tools/bake.py` bends this body's own finger bones by them. Stock
-QuestZDoom cannot bend a bone while it runs, so each pose is written ahead of time as one frame of the hand model. To
-add a pose, add its fifteen lines and bake again.
+`tools/handposes.txt` holds the five standing poses, and a gun's own grips come in as the `.vrhandpose` file Forge2
+wrote for it, dropped into `poses/` as it is. `tools/bake.py` bends this body's own finger bones by all of them. Stock
+QuestZDoom cannot bend a bone while it runs, so each pose is written ahead of time as one frame of the hand model.
+What a weapon set hands over, and what is not solved yet: [docs/FOR_WEAPON_SETS.md](docs/FOR_WEAPON_SETS.md).
 
 ![The body's own hand in the FBX hand's poses](docs/rig_hand_poses.png)
 
@@ -34,7 +35,7 @@ gun: this suit's finger bones are about half as long again as the FBX hand's (in
 
 A weapon set says it in a lump named `RSQAVHND`, one line a hand:
 
-    <weapon class>  main|off  pose <name>        the body's own hand holds it, in that pose of tools/handposes.txt
+    <weapon class>  main|off  pose <name>        the body's own hand holds it, in that pose (a standing one, or one from poses/)
     <weapon class>  main|off  <x> <y> <z>        the set draws its own hand on the gun; x y z is that hand's wrist
 
 The second kind gives the wrist in centimetres in the controller's own frame (x along the aim, y left, z up), for a
