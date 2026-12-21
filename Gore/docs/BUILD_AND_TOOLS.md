@@ -139,13 +139,22 @@ python3 -I Gore/tools/gen_parent_blood.py <_Blood_0b_ZBloody_Hell_v1915.pk3> <Bl
   `zscript/rsqgo/parents_blood.zs` (each mod's marker class and list) and `generated/parent_rests_zbh.txt`,
   `generated/parent_rests_bloom.txt` (every spawned class, taken or why not, its long frames, who spawns it).
 - **prests.zs** (hand-written, `RSQGO_Manager`): a listed actor is watched from its spawn; at rest (no speed, on the
-  floor or weightless, not shootable for a timed frame, no wind) in a long frame on a sector that cannot move (no tag,
-  no line special beside it) it moves to STAT_PARKED_ACTOR. A timed frame goes into a ring of per-tic buckets and its
-  next state is entered by the manager on the tic its own Tick would have entered it (SetState of its NextState: the
-  fade, the sound, the next loop pass, a Stop); a next frame of 4+ tics sleeps on, a shorter one wakes it (its tics one
-  more, for this tic's own Tick). A -1 frame sleeps until damage (WorldThingDamaged), a script's state change or a push
-  (a slow check, 96 a tic), or the switch. Sleep Through Rests (rsqgo_up_rests) Off wakes them all with the tics they
-  had left. Saved with the level.
+  floor or weightless, not shootable for a timed frame, no wind, its sector not moving) in a long frame it moves to
+  STAT_PARKED_ACTOR and gets a SLOT: a timed frame goes into a ring of per-tic buckets and its next state is entered by
+  the manager on the tic its own Tick would have entered it (SetState of its NextState: the fade, the sound, the next
+  loop pass, a Stop); a next frame of 4+ tics sleeps on, a shorter one wakes it (its tics one more, for this tic's own
+  Tick). Every sleeper is also listed by its sector: damage (WorldThingDamaged), a lift, door or 3D floor moving its
+  sector or one beside it (manager.zs SweepSec), a script's state change or a push (a slow check, 128 a tic), or the
+  switch wake it with the tics its frame had left. Saved with the level.
+- **ZBloody Hell's BloodPool** (2026-12-21, owner: skip them): CheckReplacement swaps the engine's Hexen BloodPool,
+  which ZBloody Hell's BloodTrail leaves once per puddle and which it cannot see (no BDPL sprite), for RSQGO_Gone, gone
+  on its first tic. Only while ZBloody Hell is loaded; not behind a switch.
+- **Flying blood: measured, not replaced** (owner 2026-12-21 asked for it). The rig, 40 things a tic for 300 tics,
+  1,600 alive: ZBloody Hell's RainBlood as its own actors 0.33 to 0.40 ms a tic; the same count of visual effects
+  falling under script gravity (one Tick each) 0.6 to 0.87 ms; under one central script loop 0.41 to 0.60 ms; with no
+  gravity at all (the engine's own visual-effect tick) about 0.12. The engine's actor for a simple falling drop is
+  already cheap, and a visual effect has no gravity of its own, so a replay that looks the same would cost more. Bloom's
+  HeadBlood (a missile flying sideways) the same way: about 0.35 microseconds a thing a tic as its own actor.
 
 Rig numbers: see the README's Works with rows. The rig's test kit (never packed): `tools/bloodproof/` -- zscript.txt
 and MAPINFO.txt (zip them as gpprobe.pk3: netevents gp_god, gp_fight:<class>:<n>:<hit tics>:<watch tics> with a line

@@ -3,6 +3,23 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-21 RSQ Optimization: ZBloody Hell, part 2 (owner's answers)
+
+- **ZBloody Hell's invisible blood pools are gone.** Each floor puddle left one of the engine's Hexen BloodPools, which
+  ZBloody Hell cannot show and which never went away (1,100 to 1,500 after one big fight). They are no longer kept.
+- **Sleeping blood on lifts and doors**: every sleeper is now listed by its floor, and a lift, door or 3D floor that
+  moves wakes what lies on it, so it behaves exactly as before; blood on any floor can sleep now (before, nothing slept
+  on a floor that had a tag or a switch beside it).
+- Rig, ZBloody Hell's own map E1B2 with all 67 monsters killed: after the fight 3.4 to 4.4 ms a tic alone, 0.7 to
+  1.0 ms with it; 10,000 actors stay alone, 8,200 with it. The test room fight: 1.3 to 1.8 ms after, 0.37 to 0.40.
+  Long fights (100 monsters, 2,400 tics), saving and loading, changing maps, Bloom's MAP01/MAP02, Brutal Doom 22,
+  Brutal Wolfenstein II and RSQ Optimization alone: no script errors.
+- **Flying blood measured, not replaced** (owner asked for it): as the mods' own actors it costs less than the same
+  drop drawn by a light visual effect would (the engine gives those no gravity, so script must), so a replay would make
+  fights slower. Numbers in Gore/docs/BUILD_AND_TOOLS.md.
+- Marked for later: Sleep Through Rests' menu tip (it names only Brutal Doom's rests).
+- Not tested: the headset, Quest, netplay.
+
 ## 2026-12-21 RSQ Optimization: ZBloody Hell and Bloom (owner: "run RSQ Optimize over Bloom and Blood")
 
 Neither is built on Brutal Doom, so Brutal Doom's cards do not fit them; what costs in ZBloody Hell is the blood that

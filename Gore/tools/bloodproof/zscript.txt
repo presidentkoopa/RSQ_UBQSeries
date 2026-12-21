@@ -11,6 +11,25 @@ class GP_Mark : Thinker
 	override void Tick() { if (h) { if (last) h.EndTic(); else h.StartThinkers(); } }
 }
 
+class GP_FallVT : VisualThinker
+{
+	int life, age;
+	override void Tick()
+	{
+		Super.Tick();
+		age++;
+		double fz = CurSector ? CurSector.floorplane.ZatPoint(Pos.xy) : Pos.z;
+		if (Pos.z <= fz) { Pos.z = fz; Vel.z = 0; }
+		else Vel.z -= 0.55;
+		if (age >= life) Destroy();
+	}
+}
+class GP_FreeVT : VisualThinker
+{
+	int age;
+	override void PostBeginPlay() { }
+}
+
 class GP_Probe : EventHandler
 {
 	int fightT, hitT, watchT, killed, tally, nTarget;
@@ -22,6 +41,9 @@ class GP_Probe : EventHandler
 	GP_Mark mA, mB;
 	Array<Actor> trA; Array<int> trId; Array<State> trS; Array<double> trAl;
 	Map<Name, int> trLeftOf; int trNext; int zsLeft;
+	bool rebuildMons;
+	Name rainCls; int rainN, rainLeft; double rainZ, rainV;
+	Array<VisualThinker> cA; Array<int> cDie; Array<double> cFloor;
 
 	override void OnRegister() { SetOrder(-1000000); }
 
@@ -33,11 +55,35 @@ class GP_Probe : EventHandler
 			mB = new('GP_Mark'); mB.h = self; mB.last = true; mB.ChangeStatNum(Thinker.MAX_STATNUM);
 		}
 		t0 = MSTimeF();
+		// central gravity loop for free VTs (one ZScript loop, no per-thinker Tick)
+		int w = 0, now = level.maptime;
+		for (int i = 0; i < cA.Size(); i++)
+		{
+			let v = cA[i];
+			if (!v) continue;
+			if (now >= cDie[i]) { v.Destroy(); continue; }
+			if (v.Pos.z <= cFloor[i]) { if (v.Vel.z != 0) { v.Vel.z = 0; v.Pos.z = cFloor[i]; } }
+			else v.Vel.z -= 0.55;
+			cA[w] = v; cDie[w] = cDie[i]; cFloor[w] = cFloor[i]; w++;
+		}
+		cA.Resize(w); cDie.Resize(w); cFloor.Resize(w);
+		if (rainLeft > 0)
+		{
+			rainLeft--;
+			let pm = players[0].mo;
+			for (int i = 0; i < rainN; i++)
+			{
+				Vector3 p = (pm.pos.x + frandom[GP](-400, 400), pm.pos.y + 300 + frandom[GP](0, 800), rainZ);
+				if (rainCls == 'VT') { let v = GP_FallVT(VisualThinker.Spawn('GP_FallVT', TexMan.CheckForTexture("BLD2A0J0", TexMan.Type_Sprite), p, (0, 0, 0), 1, 0, 0, (0.5, 0.5))); if (v) v.life = 40; }
+				else if (rainCls == 'VTFREE') { let v = VisualThinker.Spawn('GP_FreeVT', TexMan.CheckForTexture("BLD2A0J0", TexMan.Type_Sprite), p, (0, 0, 0), 1, 0, 0, (0.5, 0.5)); if (v) { cA.Push(v); cDie.Push(level.maptime + 40); cFloor.Push(v.CurSector ? v.CurSector.floorplane.ZatPoint(p.xy) : 0); } }
+				else { let m = Actor.Spawn(rainCls, p, ALLOW_REPLACE); if (m && rainV > 0) { m.angle = frandom[GP](0, 360); m.Vel3DFromAngle(rainV, m.angle, -45); } }
+			}
+		}
 		if (fightT <= 0) return;
 		let pm = players[0].mo;
 		if (!pm) return;
 		int t = level.maptime - fightT;
-		if (t == 2)
+		if (t == 2 && rebuildMons)
 		{
 			// a mod's spawner (Bloom's random monster selectors) has put its monster down by now: take every live one
 			mons.Clear();
@@ -55,7 +101,8 @@ class GP_Probe : EventHandler
 				if (!m || m.health <= 0) continue;
 				Vector3 d = m.Vec3Offset(0, 0, m.height * 0.6) - pm.Vec3Offset(0, 0, pm.height * 0.7);
 				double ang = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
-				pm.LineAttack(ang + frandom[GP](-1, 1), 8192, pit, 3, 'None', 'BulletPuff', LAF_NORANDOMPUFFZ, null, pm.height * 0.7 - pm.height / 2);
+				if (m.Distance3D(pm) > 1500 || !pm.CheckSight(m)) { m.DamageMobj(pm, pm, 3, 'None'); m.SpawnBlood(m.pos + (0, 0, m.height * 0.6), ang + 180, 3); }
+				else pm.LineAttack(ang + frandom[GP](-1, 1), 8192, pit, 3, 'None', 'BulletPuff', LAF_NORANDOMPUFFZ, null, pm.height * 0.7 - pm.height / 2);
 			}
 		}
 		else if (!killed)
@@ -168,6 +215,26 @@ class GP_Probe : EventHandler
 			return;
 		}
 		if (a[0] == "gp_zs") zsLeft = a[1].ToInt();
+		if (a[0] == "gp_killall")
+		{
+			// every monster on the map: hurt a few times (blood), then killed; watched like a fight
+			mons.Clear();
+			let it = ThinkerIterator.Create('Actor');
+			Actor m;
+			while (m = Actor(it.Next())) if (m.bIsMonster && m.health > 0 && !m.player) mons.Push(m);
+			hitT = a[1].ToInt(); watchT = a[2].ToInt();
+			fightT = level.maptime; killed = 0; peak = 0; peakVT = 0; spawnsAll = 0; spawns = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
+			rebuildMons = false;
+			Console.Printf("GP %d killall %d monsters", level.maptime, mons.Size());
+			return;
+		}
+		if (a[0] == "gp_rain")
+		{
+			// gp_rain:<class or VT>:<per tic>:<tics>:<z>: a rain of falling things, for per-thing cost
+			rainCls = a[1]; rainN = a[2].ToInt(); rainLeft = a[3].ToInt(); rainZ = a[4].ToDouble(); rainV = a.Size() > 5 ? a[5].ToDouble() : 0;
+			fightT = level.maptime; hitT = 0; watchT = rainLeft + 200; killed = 1; peak = 0; spawnsAll = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
+			return;
+		}
 		if (a[0] == "gp_tally") { tally = a[1].ToInt(); return; }
 		if (a[0] == "gp_alive")
 		{
@@ -193,6 +260,7 @@ class GP_Probe : EventHandler
 			if (m) { m.angle = 270; m.Speed = 0; m.ClearCounters(); mons.Push(m); }
 		}
 		fightT = level.maptime; killed = 0; peak = 0; peakVT = 0; spawnsAll = 0; spawns = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
+		rebuildMons = true;
 		Console.Printf("GP %d fight %s x%d (%s) hit %d watch %d", level.maptime, a[1], mons.Size(), mons.Size() ? mons[0].GetClassName() : 'none', hitT, watchT);
 	}
 }

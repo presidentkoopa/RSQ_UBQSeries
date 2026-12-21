@@ -1,6 +1,7 @@
 import sys,re,collections
 # every traced actor: after each state entry (seen at the end of tic t0 with r0 tics left), the next change must come at
-# t0 + r0 -- unless something cut the state short (a landing in flight). Checked for frames of 4+ tics, at rest or not.
+# t0 + r0 -- unless something cut the state short (a landing in flight). Checked for frames of 4+ tics, at rest or not,
+# seen on the tic they began (a sleeping actor's tics stand still, so one first seen mid-frame says nothing).
 for f in sys.argv[1:]:
     ev=collections.defaultdict(list)
     for l in open(f,errors='replace'):
@@ -12,6 +13,7 @@ for f in sys.argv[1:]:
             if a[0]=='gone': continue
             decl, r0 = int(a[3]), int(a[4])
             if decl < 4 or r0 <= 0: continue
+            if r0 != decl and r0 != decl - 1: stat['seen mid-frame (not checked)'] += 1; continue
             if b[0]!='gone' and b[:2]==a[:2] and b[3]==a[3] and t1==t0: continue
             k='long' if decl>=20 else 'short'
             if t1-t0==r0: stat[k+' exact']+=1
