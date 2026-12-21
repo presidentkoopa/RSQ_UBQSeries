@@ -36,6 +36,16 @@ in RSQTEST since 12:32. **`newU` and its `overlay_U.zip` are older than that: re
 Checked: the map set scan prints the same numbers as the economy lane's own packs, three maps' fights without script errors, HUD answers 300 frames, 0 differ, each
 starts alone. Not played.
 
+**First play in the headset, 13:15 (fast settings on, RSQTEST's packs copied into his rotation): two complaints, neither settled.**
+- *Menus freeze: the cursor moves and choices work, the picture stands still.* Likely the fast settings. In VR the menu is a SteamVR overlay (`gl_openvr.cpp`,
+  `submitFrame`: `SetOverlayTexture`), and with `gl_pipeline_depth` 0 the `glFinish` after each swap finished its picture; with 2 nothing does
+  (`gl_framebuffer.cpp Swap`). Not proven: the rig has no SteamVR; there the menus redraw with these packs. He was asked to run FAST SETTINGS OFF and look.
+  **Until that is answered the fast settings are not to be recommended to anybody.** REMA: finish or flush before handing over the overlay's picture.
+- *E1M2: the glow gone from walls, the color changing in fights.* Not found. 37 places of E1M2 drawn with his original packs and with these (`tools/costrig/sltour`,
+  `tourcmp.py`), his settings: the same, but for cells of glow that were not ready yet, in either build. The cells take as long as before (49 round the
+  player in 287 tics). Not compared: a fight, his graphics card, the headset. Colors that react to a fight, all older than this lane: Explosions
+  (`rsqne_blast`, the room heats up), Muzzle Pulse, Combo Glow, a miniboss's own color and darkness. He hates the heat: ask whether it should be off by default.
+
 **Waiting for the owner**
 - Try `FAST SETTINGS ON.cmd` in the headset. It is the largest gain of the day, and nobody has felt it yet.
 - Gun Bonsai VR's XP bar flash (section 7).
