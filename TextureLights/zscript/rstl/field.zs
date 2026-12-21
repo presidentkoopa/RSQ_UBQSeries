@@ -136,6 +136,8 @@ extend class RSTL_Handler
 	ui transient double fEmer;      // the emergency red, eased
 	ui transient int fGT, fA5[8];                   // the glow cell being painted, and its next run in each layer
 	ui transient Array<int> fPal0, fPal1, fPalH;    // the palette as painted: each sector's floor colour, ceiling colour, heights
+	ui transient Array<int> fPalAt;                     // the painting each room's glow was last read in
+	ui transient int fPalRun;
 	double skStrikeZ;
 	int skStrikeAt; Vector2 skStrikeXY;      // the last lightning strike: when and where (for the sky)
 	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fSw4Last, fSw5Last, fSw6Last, fSk9Last, fSk10Last, fSk11Last, fSk12Last, fSk13Last, fSk14Last, fSk15Last, fSk16Last, fSk17Last, fSk18Last, fEyeLast, fTmN, fGrpLast[256], fGrpN;
@@ -583,6 +585,8 @@ extend class RSTL_Handler
 		// ... the glow's cells (glow.zs), and THE PALETTE: the glow of every sector in a cell near the eye, as it is this tic
 		int ngl = glKey.Size(), nsec = level.sectors.Size();
 		if (fPal0.Size() != nsec) { fPal0.Resize(nsec); fPal1.Resize(nsec); fPalH.Resize(nsec); for (int s = 0; s < nsec; s++) { fPal0[s] = -1; fPal1[s] = -1; fPalH[s] = -1; } }
+		if (fPalAt.Size() != nsec) { fPalAt.Resize(nsec); for (int s = 0; s < nsec; s++) fPalAt[s] = 0; }
+		fPalRun++;
 		fCh.SetTransform(uXf);
 		for (int t = 0; t < ngl; t++)
 		{
@@ -593,6 +597,10 @@ extend class RSTL_Handler
 			{
 				int si = glSecs[glSecFirst[t] + k];
 				if (si >= 20992) continue;
+				// a room that reaches into several cells is read once a painting, not once a cell (structure lane 2026-12-21: nothing
+				// changes a sector's glow in the middle of this loop, so the second reading could only say the same)
+				if (fPalAt[si] == fPalRun) continue;
+				fPalAt[si] = fPalRun;
 				Sector sec = level.sectors[si];
 				int c0 = int(sec.GetGlowColor(Sector.floor)) & 0xFFFFFF, c1 = int(sec.GetGlowColor(Sector.ceiling)) & 0xFFFFFF;
 				int hh = (clamp(int(sec.GetGlowHeight(Sector.floor) / 2), 0, 255) << 16) | (clamp(int(sec.GetGlowHeight(Sector.ceiling) / 2), 0, 255) << 8) | (100 + (si < tSec.Size() ? tSec[si] : 0) + (si < useSec.Size() && useSec[si] ? 20 : 0) + (sec.GetTexture(Sector.ceiling) == skyflatnum ? 50 : 0));      // blue: 100 + the monster tier (frames.zs), + 50 under open sky (RF_Wet)
