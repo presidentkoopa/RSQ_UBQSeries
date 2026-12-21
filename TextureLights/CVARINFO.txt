@@ -1,49 +1,52 @@
+// SCOPE (2026-12-21, rebuild lane; the owner's yes at 15:35): these settings are `nosave`, not `server`, as in the rest of the series since
+// 2026-12-07 (Whip/CVARINFO.txt:4-7): a savegame carries a server cvar and loading it put the saved value back over the menu's.
+// nosave is still the host's setting, the same on every machine, kept in the config. Each started once from its default.
 // RSQ Texture Lights (Texture Lights by Marisa Kirisame, rebuilt for QuestZDoom 17.3). The lamps are the same on every
 // machine (server).
-server bool  rstl_on         = true;   // Texture Lights: lamps where the textures show lamps
-server bool  rstl_glow       = true;   // Light On Walls: the glow a lamp throws on its own wall; needs no dynamic lights
-server bool  rstl_pools      = true;   // Light On Floors: the light lamps throw on the floor, with shadows; needs no dynamic lights
-server bool  rstl_lights     = false;  // Dynamic Lights (OFF by default: owner 2026-12-19 06:23, "off by default, but keep the code and fucntionality"): real lights on the nearest lamps, while the game's dynamic lights are on
-server bool  rstl_windows    = true;   // Light Through Windows (experimental): with RSQ Environment's weather, the sky spills in at every opening and the sun lands on the floor inside
-server float rstl_winbright  = 1.0;    // Window Brightness
-server bool  rstl_shoot      = true;   // Shoot Out Lamps: a shot on a lamp puts it out
-server float rstl_bright     = 1.0;    // Brightness
-server int   rstl_range      = 1100;   // Range: lamps farther than this from every player are not shown
-server int   rstl_sheets     = 24;     // Lit Stretches At Once: most 512-unit stretches of floor and wall shown lit (each is one quad)
+nosave bool  rstl_on         = true;   // Texture Lights: lamps where the textures show lamps
+nosave bool  rstl_glow       = true;   // Light On Walls: the glow a lamp throws on its own wall; needs no dynamic lights
+nosave bool  rstl_pools      = true;   // Light On Floors: the light lamps throw on the floor, with shadows; needs no dynamic lights
+nosave bool  rstl_lights     = false;  // Dynamic Lights (OFF by default: owner 2026-12-19 06:23, "off by default, but keep the code and fucntionality"): real lights on the nearest lamps, while the game's dynamic lights are on
+nosave bool  rstl_windows    = true;   // Light Through Windows (experimental): with RSQ Environment's weather, the sky spills in at every opening and the sun lands on the floor inside
+nosave float rstl_winbright  = 1.0;    // Window Brightness
+nosave bool  rstl_shoot      = true;   // Shoot Out Lamps: a shot on a lamp puts it out
+nosave float rstl_bright     = 1.0;    // Brightness
+nosave int   rstl_range      = 1100;   // Range: lamps farther than this from every player are not shown
+nosave int   rstl_sheets     = 24;     // Lit Stretches At Once: most 512-unit stretches of floor and wall shown lit (each is one quad)
 nosave string rstl_mylook    = "";     // My Look: the RSQ Look settings this mod owns, saved by Save My Look (rslook.zs)
 nosave string rstl_mylook2 = "";   // My Style 2 (rslook.zs)
 nosave string rstl_mylook3 = "";   // My Style 3 (rslook.zs)
 nosave int   rstl_fills      = 300;    // Paint Speed: most runs of light painted a tic (this machine)
-server int   rstl_lightcount = 16;     // Dynamic Lights At Once
-server bool  rstl_debug      = false;  // console lines: the build's time and lamp count, and what is shown every 10 seconds
-server int   rstl_field      = 1;      // FIELD (experimental): 1 the walls, floors, ceilings and things read the light themselves; 0 the lit sheets
-server int   rstl_dyn        = 4;      // FIELD: moving lights (missiles, blasts, gun flashes) shown at once, 0 to 4; no dynamic lights needed
-server bool  rstl_dynflash   = true;   // FIELD: a gun's flash is a moving light too
-server bool  rstl_dynblast   = true;   // FIELD: explosions light the room
-server bool  rstl_dynring    = true;   // FIELD: a ring of light runs out from an explosion
-server bool  rstl_room       = true;   // FIELD: soft room light: a bright sector's light gets a soft edge and its lamps' colour (rooms.zs)
-server int   rstl_roomsoft   = 96;     // FIELD: how far that light runs past the sector's edge, in map units
+nosave int   rstl_lightcount = 16;     // Dynamic Lights At Once
+nosave bool  rstl_debug      = false;  // console lines: the build's time and lamp count, and what is shown every 10 seconds
+nosave int   rstl_field      = 1;      // FIELD (experimental): 1 the walls, floors, ceilings and things read the light themselves; 0 the lit sheets
+nosave int   rstl_dyn        = 4;      // FIELD: moving lights (missiles, blasts, gun flashes) shown at once, 0 to 4; no dynamic lights needed
+nosave bool  rstl_dynflash   = true;   // FIELD: a gun's flash is a moving light too
+nosave bool  rstl_dynblast   = true;   // FIELD: explosions light the room
+nosave bool  rstl_dynring    = true;   // FIELD: a ring of light runs out from an explosion
+nosave bool  rstl_room       = true;   // FIELD: soft room light: a bright sector's light gets a soft edge and its lamps' colour (rooms.zs)
+nosave int   rstl_roomsoft   = 96;     // FIELD: how far that light runs past the sector's edge, in map units
 nosave float rstl_roomlight  = 1.0;    // FIELD: how much of the soft room light is shown, 0 to 1 (this machine)
 nosave float rstl_roomtint   = 0.6;    // FIELD: how much of its lamps' colour a bright room's light takes, 0 to 1
 nosave float rstl_pixglow    = 1.0;    // FIELD: the glow round a texture's lit pixels, 0 to 2
 nosave float rstl_gdband     = 1.0;    // FIELD: how much of Glow In The Dark's colour band on the walls is shown, 0 to 1 (its neon lines stay)
-server bool  rstl_gdfloor    = true;   // FIELD: the room's glow carried across its floor and ceiling (glow.zs): the work itself
+nosave bool  rstl_gdfloor    = true;   // FIELD: the room's glow carried across its floor and ceiling (glow.zs): the work itself
 nosave float rstl_gdplanes   = 1.0;    // FIELD: how much of that glow is shown, 0 to 2 (this machine)
-server bool  rstl_liquid     = true;   // FIELD: pools: a liquid or a lit floor throws its colour on the floor and walls round it (rooms.zs)
+nosave bool  rstl_liquid     = true;   // FIELD: pools: a liquid or a lit floor throws its colour on the floor and walls round it (rooms.zs)
 nosave float rstl_liqlight   = 1.0;    // FIELD: how strong a pool's light is, 0 to 2 (this machine)
 nosave float rstl_gdcorner   = 1.0;    // FIELD: vertical neon: a neon line up every corner of the walls, 0 to 1 (this machine)
-server bool  rstl_torch      = true;   // FIELD: other mods' flashlights and flares (RSQ FnF) light the surfaces through the field, in place of their dynamic lights (torch.zs)
+nosave bool  rstl_torch      = true;   // FIELD: other mods' flashlights and flares (RSQ FnF) light the surfaces through the field, in place of their dynamic lights (torch.zs)
 nosave float rstl_torchlight = 1.0;    // FIELD: how bright a flashlight's beam is, 0 to 2 (this machine)
 nosave float rstl_torchbounce = 0.5;   // FIELD: how much light the spot a flashlight lands on throws back into the room, 0 to 1 (this machine)
 nosave float rstl_flarelight = 1.0;    // FIELD: how bright a flare's light is, 0 to 2 (this machine)
 nosave bool  rstl_torchsmooth = true;  // FIELD: the beam and the flares' light are placed again every frame, between tics (this machine)
-server int   rstl_torchtest  = 0;      // TEST (no menu row): 1 a flashlight from the first player's eyes, 2 a flare that follows them, 3 both; + 4 the test beam claims a turn it never makes (torch.zs TorchTest)
+nosave int   rstl_torchtest  = 0;      // TEST (no menu row): 1 a flashlight from the first player's eyes, 2 a flare that follows them, 3 both; + 4 the test beam claims a turn it never makes (torch.zs TorchTest)
 nosave float rstl_dark       = 0.0;    // FIELD: Darkness: how much of the room's own light every pixel loses, 0 to 1 (1: black where nothing lights the spot) (dark.zs; this machine)
 nosave float rstl_darkdist   = 0.0;    // FIELD: Darkness Distance: the room's light fades to black this far from the eye, in map units; 0 off
 nosave float rstl_darkcorner = 0.0;    // FIELD: Dark Corners: the room's light taken where floors and ceilings meet walls, 0 to 1
 nosave float rstl_darkthings = 1.0;    // FIELD: Darkness On Monsters: how much of the darkness things take, 0 to 1
 nosave float rstl_darksky    = 0.0;    // FIELD: Darkness Under The Sky: how much of the darkness a room under the open sky takes, 0 to 1 (0: it keeps the light the weather gives it)
-server bool  rstl_darkmark   = true;   // FIELD: every room's sprite color carries the mark that tells a thing the room lights from one that shines by itself (dark.zs)
+nosave bool  rstl_darkmark   = true;   // FIELD: every room's sprite color carries the mark that tells a thing the room lights from one that shines by itself (dark.zs)
 nosave float rstl_neon       = 1.3;    // FIELD: Neon Brightness: every neon line, 0 (none) to 2; 1 is as it was (this machine)
 nosave float rstl_neonpulse  = 0.5;    // FIELD: Neon Pulse: packets of white light run along the neon lines, 0 to 1
 nosave float rstl_neonstatic = 0.2;    // FIELD: Neon Static: the lines as television snow, 0 to 1
@@ -89,7 +92,7 @@ nosave bool  rstl_thinglamps = true;   // FIELD: Lamps That Are Things: tech lam
 nosave bool  rstl_doornums   = false;  // FIELD: Door Numbers (OFF: owner 2026-12-18 20:05, "no door numbers, at least not in that font ... let's table door numbers, turn them off"): over a door, how many monsters wait behind it
 nosave bool  rstl_tiercol    = true;   // FIELD: Monster Tier Colors: a room's neon and grid take its strongest monster's tier color
 nosave int   rstl_tiertest   = 0;      // FIELD: test: every monster counts as this tier (0: ask RSQ Monsters)
-nosave int   rstl_cfgver     = 0;      // settings generation: 16 = the sixteenth build's new looks switched on once (core.zs)
+nosave int   rstl_cfgver     = 0;      // settings generation: 20 = Wireframe World off for new players; 16 = the sixteenth build's new looks switched on once (core.zs)
 nosave float rstl_shadow     = 0.0;    // FIELD: SHADOWS, HIGH-END, EXPERIMENTAL, NOT RECOMMENDED (owner 2026-12-19: off by default; the costliest feature of the field, about 2.5 ms a frame at headset size on an RTX 3080 Ti): walls, ledges and shut doors stop the flashlight's, the flares' and the moving lights' light; how dark, 0 (off) to 1 (this machine)
 nosave bool  rstl_eyeshadow  = true;   // FIELD: Shadows From Your Own Lights: lights at your eye (the helmet flashlight, your own shot flashes) cast shadows like any light; off: they skip the shadow walk (from the eye a shadow is mostly hidden behind what casts it; optimization lane 2026-12-19, plan C2). On is today's look
 nosave float rstl_gdflat     = 1.0;    // FIELD: Neon Floor Edges: a neon line on a floor or a ceiling along every wall it meets and every edge it ends at (the tops of steps from above, the underside of a lowered ceiling), 0 to 1 (this machine)

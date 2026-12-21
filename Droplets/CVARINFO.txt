@@ -1,23 +1,26 @@
+// SCOPE (2026-12-21, rebuild lane; the owner's yes at 15:35): these settings are `nosave`, not `server`, as in the rest of the series since
+// 2026-12-07 (Whip/CVARINFO.txt:4-7): a savegame carries a server cvar and loading it put the saved value back over the menu's.
+// nosave is still the host's setting, the same on every machine, kept in the config. Each started once from its default.
 // RSQ Droplets (Droplets 1.3.1 by Josh771, rebuilt for QuestZDoom 17.3). Where blood lands is the same on every
 // machine (server); nothing here is per player.
-server bool  rsdr_on      = true;    // Droplets: vanilla blood is shed as drops that mark floors, walls and ceilings
-server int   rsdr_amount  = 1;       // Blood Amount: 0 Mild, 1 Normal, 2 Excessive
-server int   rsdr_others  = 1;     // With Other Blood: 0 Stand Aside; 1 Walls and Trails (Brutal Doom's blood: Droplets adds blood that stays on the walls, runs and trails; emit.zs OtherHit)
-server bool  rsdr_babel   = true;  // Paint Babel's Blood: Project Babel's floor spots are painted into the floor where they land, with Droplets' look, and the sprite goes (core.zs BabelSpots)
-server int   rsdr_tiles   = 24;      // Blood Memory: how many 512 x 512 stretches of floor, wall and ceiling hold blood at once (1 MB each)
-server bool  rsdr_pools   = true;    // Pools: a body that comes to rest bleeds a pool
-server bool  rsdr_runs    = true;    // Wall Runs: blood on a wall runs down it
-server bool  rsdr_drips   = true;    // Ceiling Drips: blood on a ceiling drips a few times
-server bool  rsdr_boots   = true;    // Boot Prints: walk through blood and leave ten prints
-server bool  rsdr_trails  = true;    // Blood Trails: a badly hurt monster leaves a trail as it moves
-server bool  rsdr_swing   = true;    // Swing Spray: a hand swung past a wound throws the blood the way the hand went
-server bool  rsdr_mist    = true;    // Mist: a puff of mist at each wound
-server float rsdr_force   = 1.0;     // Spray Force
-server float rsdr_gravity = 1.0;     // Blood Gravity
-server float rsdr_alpha   = 0.85;    // Drop Opacity (the drops in the air)
+nosave bool  rsdr_on      = true;    // Droplets: vanilla blood is shed as drops that mark floors, walls and ceilings
+nosave int   rsdr_amount  = 1;       // Blood Amount: 0 Mild, 1 Normal, 2 Excessive
+nosave int   rsdr_others  = 1;     // With Other Blood: 0 Stand Aside; 1 Walls and Trails (Brutal Doom's blood: Droplets adds blood that stays on the walls, runs and trails; emit.zs OtherHit)
+nosave bool  rsdr_babel   = true;  // Paint Babel's Blood: Project Babel's floor spots are painted into the floor where they land, with Droplets' look, and the sprite goes (core.zs BabelSpots)
+nosave int   rsdr_tiles   = 24;      // Blood Memory: how many 512 x 512 stretches of floor, wall and ceiling hold blood at once (1 MB each)
+nosave bool  rsdr_pools   = true;    // Pools: a body that comes to rest bleeds a pool
+nosave bool  rsdr_runs    = true;    // Wall Runs: blood on a wall runs down it
+nosave bool  rsdr_drips   = true;    // Ceiling Drips: blood on a ceiling drips a few times
+nosave bool  rsdr_boots   = true;    // Boot Prints: walk through blood and leave ten prints
+nosave bool  rsdr_trails  = true;    // Blood Trails: a badly hurt monster leaves a trail as it moves
+nosave bool  rsdr_swing   = true;    // Swing Spray: a hand swung past a wound throws the blood the way the hand went
+nosave bool  rsdr_mist    = true;    // Mist: a puff of mist at each wound
+nosave float rsdr_force   = 1.0;     // Spray Force
+nosave float rsdr_gravity = 1.0;     // Blood Gravity
+nosave float rsdr_alpha   = 0.85;    // Drop Opacity (the drops in the air)
 user bool    rsdr_wet     = true;    // Wet Blood: marks have thick dark rims and a wet glint that moves as you look (blood.fp)
 user int     rsdr_neon    = 1;       // Neon Blood: a slow fullbright glow on the rims, 0 Off, 1 With GITD (when RSQ GlowInTheDark's Neon Walls are on), 2 On
 user bool    rsdr_ripple  = true;    // Living Pools: big pools on the floor ripple slowly, so their wet glint shimmers (blood.fp; needs Wet Blood)
 user int     rsdr_dry     = 45;      // Fresh and Dried: seconds before a mark dries (darker, matte, no glint, no ripple); 0 never (paint.zs Dry, blood.fp)
-server int   rsdr_fills   = 120;     // Paint Speed: the most rectangles painted into the blood textures a tic (each is a draw call)
-server bool  rsdr_debug   = false;   // a console line every 10 seconds: hits, traces, particles, marks, tiles
+nosave int   rsdr_fills   = 120;     // Paint Speed: the most rectangles painted into the blood textures a tic (each is a draw call)
+nosave bool  rsdr_debug   = false;   // a console line every 10 seconds: hits, traces, particles, marks, tiles

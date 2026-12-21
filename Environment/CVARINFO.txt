@@ -1,6 +1,9 @@
+// SCOPE (2026-12-21, rebuild lane; the owner's yes at 15:35): these settings are `nosave`, not `server`, as in the rest of the series since
+// 2026-12-07 (Whip/CVARINFO.txt:4-7): a savegame carries a server cvar and loading it put the saved value back over the menu's.
+// nosave is still the host's setting, the same on every machine, kept in the config. Each started once from its default.
 // RSQ Environment (owner 2026-12-16: FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow, optimized
-// and merged into one series pk3). Looks and sounds only: nosave (this machine), except the voice count, which decides
-// how many actors spawn (server).
+// and merged into one series pk3). Looks and sounds only: nosave. The voice count decides
+// how many actors spawn: the host's value on every machine, which nosave still is (it was `server` until 2026-12-21).
 
 // WORLD (FancyWorld v3: zscript/rsenv/handler.zs, doors.zs, palette.zs)
 nosave bool  rsenv_world       = true;   // World: wall, floor and ceiling textures make their sounds; doors sound like their material; liquid pops
@@ -11,7 +14,7 @@ nosave bool  rsenv_debug       = false;  // print each map's emitter count and b
 
 // AMBIENCE (Universal Ambience + Ambient Decorations: zscript/rsenv/ambience.zs)
 nosave bool  rsenv_ambience    = true;   // Ambience: rooms, liquids, skies and decorations hum, drip and burn
-server int   rsenv_amb_voices  = 6;      // Ambient Voices: pooled voices per player (decides how many actors: server)
+nosave int   rsenv_amb_voices  = 6;      // Ambient Voices: pooled voices per player (decides how many actors: the host's value)
 nosave float rsenv_amb_vol     = 1.0;    // Ambience Volume
 
 // WEATHER (the places: zscript/rsenv/weather.zs)

@@ -1,20 +1,23 @@
+// SCOPE (2026-12-21, rebuild lane; the owner's yes at 15:35): these settings are `nosave`, not `server`, as in the rest of the series since
+// 2026-12-07 (Whip/CVARINFO.txt:4-7): a savegame carries a server cvar and loading it put the saved value back over the menu's.
+// nosave is still the host's setting, the same on every machine, kept in the config. Each started once from its default.
 // RSQ FX Lab: Guns EXPERIMENTAL switches. server: one value for the game, kept between sessions. Their own names
 // (rsqfxgx_, not the shipped pack's rsqfxg_), so this build starts with its own defaults: every gun effect ON. The
 // saber extras stay OFF unless asked for (owner 2026-12-14 15:02: a second option, never replacing the saber's own).
-server bool rsqfxgx_on = true;         // master of the guns' effects (not the saber extras)
-server bool rsqfxgx_overheat = true;   // (kept for the one-time reset only: the Heat row is rsqfxgx_heatall, every gun)
-server bool rsqfxgx_heatall = true;    // Heat: every gun glows hotter the longer it fires (its own heat set), then smokes
-server bool rsqfxgx_legtrails = false;  // OFF (owner had it off; 2026-12-15 the experimental default on drew smoke and rings)     // legendary guns' trails and tracers in the rarity's color
-server bool rsqfxgx_slowtrails = false; // OFF (owner had it off; 2026-12-15 its smoke puffs and air-ripple rings collected on ceilings)     // trails and tracers while RSQ SlowMo slows time
-server bool rsqfxgx_elem = true;       // Gun Bonsai Elements: fire, lightning, acid, poison show on the gun
-server bool rsqfxgx_gold = true;       // legendary guns wear their rarity colour (green, blue, purple, orange)
+nosave bool rsqfxgx_on = true;         // master of the guns' effects (not the saber extras)
+nosave bool rsqfxgx_overheat = true;   // (kept for the one-time reset only: the Heat row is rsqfxgx_heatall, every gun)
+nosave bool rsqfxgx_heatall = true;    // Heat: every gun glows hotter the longer it fires (its own heat set), then smokes
+nosave bool rsqfxgx_legtrails = false;  // OFF (owner had it off; 2026-12-15 the experimental default on drew smoke and rings)     // legendary guns' trails and tracers in the rarity's color
+nosave bool rsqfxgx_slowtrails = false; // OFF (owner had it off; 2026-12-15 its smoke puffs and air-ripple rings collected on ceilings)     // trails and tracers while RSQ SlowMo slows time
+nosave bool rsqfxgx_elem = true;       // Gun Bonsai Elements: fire, lightning, acid, poison show on the gun
+nosave bool rsqfxgx_gold = true;       // legendary guns wear their rarity colour (green, blue, purple, orange)
 // THE GUN'S COLOURS (owner 2026-12-15): green, blue, purple, orange and gold belong to legendaries; one meaning each.
-server bool rsqfxgx_ammored = true;    // Low Ammo: from a quarter of a magazine the gun glitches and burns away (RS_AmmoOut.fp), worse toward empty
-server bool rsqfxgx_empty = true;      // Empty Glitch: an empty magazine shows the red glitch skin, steady
-server bool rsqfxgx_hspulse = true;    // Headshot Pulse: one quick cyan pulse (RS Score's crit cyan) on the gun that fired
-server bool rsqfxgx_lvsweep = true;    // Level-Up Sweep: one white sweep down the gun whose Gun Bonsai level filled
-server bool rsqfxgx_lifepulse = true;  // Life-Up Pulse: one pulse in Score's +1UP colour (pale ice) on both guns
-server bool rsqfxgx_saber = false;     // OFF, its own switch (not under the master): extra sparks on RSQ Saber's clashes
+nosave bool rsqfxgx_ammored = true;    // Low Ammo: from a quarter of a magazine the gun glitches and burns away (RS_AmmoOut.fp), worse toward empty
+nosave bool rsqfxgx_empty = true;      // Empty Glitch: an empty magazine shows the red glitch skin, steady
+nosave bool rsqfxgx_hspulse = true;    // Headshot Pulse: one quick cyan pulse (RS Score's crit cyan) on the gun that fired
+nosave bool rsqfxgx_lvsweep = true;    // Level-Up Sweep: one white sweep down the gun whose Gun Bonsai level filled
+nosave bool rsqfxgx_lifepulse = true;  // Life-Up Pulse: one pulse in Score's +1UP colour (pale ice) on both guns
+nosave bool rsqfxgx_saber = false;     // OFF, its own switch (not under the master): extra sparks on RSQ Saber's clashes
                                        // and extra Force Lightning arcs, on top of the saber's own (never replacing them)
-server bool rsqfxgx_flightning = false; // OFF, its own switch (not under the master): Force Lightning's new look
-server int rsqfxgx_reset = 1;          // the shipped pack's one-time reset; already done here (this build starts fresh)
+nosave bool rsqfxgx_flightning = false; // OFF, its own switch (not under the master): Force Lightning's new look
+nosave int rsqfxgx_reset = 1;          // the shipped pack's one-time reset; already done here (this build starts fresh)
