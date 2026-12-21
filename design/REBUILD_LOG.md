@@ -73,3 +73,10 @@
   Scan of every CVARINFO: 31 declarations marked RETIRED / unread; 14 are still named in code (ShieldSaw 8, Wheel 5, Miniboss's rsqmb_trait_shd_arc) and STAY.
   Rig tr6 (his settings file; fight, save, load) and sv_new6 (a save of his packs loads): same complaint lines.
 - **Ballistics' Frame Guard and Optimization's Platform switch are menu choices a player can make today** (rsqbl_guard 1 = On works on a PC). Not "unreachable": the owner is asked before either goes.
+- 19:20 Owner: Optimization's Platform row and the Quest side: REMOVE. Ballistics' Frame Guard: KEEP. And: "check Ballistics to see what is causing my rooms to look washed out during a gunfight? lots of decals need reworking, too".
+- 20:05 WASHED-OUT ROOMS, measured on the rig (his settings file, shaders on, profile 4, E1M1 start; /home/claude/wo.sh, wo2.sh, wo3.sh; one clear wall panel, mean brightness 0-255):
+  no fight: 69, flat. Fight, everything on: 79 with monsters about, climbing to 98, peaks 106 / 116 / 233 (a white screen). Fight, all reactions off (combo, muzzle, blast, dynflash, dynblast, dynring): 69 flat, one blast 215 -> 132 -> 88.
+  **Ten kills by the console, no shot fired: Combo Glow on: 72 -> 98, steadily, and it stays. Combo Glow off: 48-63, the room's own pulse, no climb.**
+  So the lasting wash is Glow In The Dark's Combo Glow (`rsqgd_combo`, +0.08 a kill, up to 10 kills), not Ballistics. Single runs each; the on/off pair is the clean one.
+  The white screens are blasts (a gib or barrel explosion's sprites; they come with every reaction off too). Not yet looked at: Ballistics' own additive flashes (burst.zs RQKB, 9 to 22 units, fullbright) close to the eye; the decals.
+  NOT CHANGED: a look he can see is his call (handoff rule: shown first, option, today's look the default).
