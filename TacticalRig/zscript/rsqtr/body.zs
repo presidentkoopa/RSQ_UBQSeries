@@ -998,6 +998,16 @@ class RSQTR_BodyService : Service
 {
 	override double GetDouble(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		// "head.pitch" (2026-12-21, for RSQ Avatar's view cull and torso fade): the head's pitch, degrees down, kept honest (TrackPitch)
+		if (request == "head.pitch")
+		{
+			let hp = PlayerPawn(objectArg);
+			let hr = RSQTR_Rig.Get();
+			let hb = hr ? hr.GetBody() : null;
+			if (!hp || !hp.player || hp.player != players[consoleplayer] || !hb || !hb.primed) return 999;
+			hb.Update(hp);
+			return hb.headPitch;
+		}
 		if (request != "body.yaw" && request != "body.recenter") return 999;
 		let pmo = PlayerPawn(objectArg);
 		let rig = RSQTR_Rig.Get();

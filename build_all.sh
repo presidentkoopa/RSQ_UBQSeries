@@ -33,6 +33,10 @@ pack_list DistanceGrab RSQ_DistanceGrab.pk3 models/rsqdg
 pack_list TacticalRig  RSQ_TacticalRig.pk3  models/rsqtr
 pack_list SlowMo       RSQ_SlowMo.pk3       models/rsqsm
 
+# Avatar: RSQ Tactical Rig with the whole body laid over it. Lumps both have are merged, which zip cannot do,
+# so this one pack is built by the Python script (its 'over' mode).
+python3 "$HUB/tools/build_all.py" Avatar
+
 # ShieldSaw: everything but docs, tools, scripts, the handoff and git files (its build.sh).
 # README.md ships: it carries the credits.
 cd "$HUB/ShieldSaw"

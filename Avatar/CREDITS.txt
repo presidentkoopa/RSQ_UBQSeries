@@ -1,0 +1,20 @@
+RSQ_Avatar -- credits
+=====================
+
+A whole body for the Radiant Silvergun Quest series. For stock QuestZDoom 17.3: ZScript and lumps only, no
+engine changes. The code is new, written for this pack. RSQ_Avatar.pk3 has RSQ Tactical Rig built in; that
+mod's credits are the block above this one in the pk3 (TacticalRig/CREDITS.txt in the repository).
+
+WHAT THE AVATAR ADDS, AND WHOSE IT IS
+  id Software
+      The body (models/rsqav/*.md3, rsqav.png): a Doom Slayer in Praetor armour. It comes from the project
+      owner's RS_Avatar (models/avatars/pechenko_doomslayer: a Valve Source player model; its material folder
+      names its porter as pechenko_121). RS_Avatar records nothing further about where that model was shared.
+      Here it is cut into fifteen rigid pieces and written as MD3 by tools/bake.py, the hands with five
+      finger poses baked in; the 1024 skin is the model's own, converted to PNG.
+  The project owner (presidentkoopa)
+      RS_Avatar, where the body was chosen and measured; RSQ Tactical Rig and the series' shared code this
+      mod carries stamped copies of (the hand sync, the Radiant Silvergun Options menu pieces).
+  Generated for this pack
+      The pieces' measurements and cull spheres (zscript/rsqav/consts.zs), the model definitions, the clear
+      placeholder sprites (tools/bake.py).

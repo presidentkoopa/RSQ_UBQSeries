@@ -10,7 +10,7 @@ versions, which the engine does not read)."""
 import os, sys, zipfile, fnmatch
 
 HUB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(HUB, 'pk3')
+OUT = os.environ.get('RSQ_OUT') or os.path.join(HUB, 'pk3')   # RSQ_OUT: build somewhere else (a test), leaving pk3/ alone
 
 PACK_LIST_FILES = ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'TRNSLATE.txt', 'KEYCONF.txt', 'MENUDEF.txt',
                    'MODELDEF.txt', 'SNDINFO.txt', 'MASSDEF.txt', 'ANIMDEFS.txt', 'TEXTURES.txt', 'GLDEFS.txt',
@@ -20,10 +20,14 @@ PACK_LIST_FILES = ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'TRNSLATE.txt',
 #   'list': the named files and folders (missing ones skipped)
 #   'all' : everything in the folder except the exclude patterns
 #   'sub' : everything inside a subfolder; spec (subfolder, [files from the mod folder's root, e.g. README.md])
+#   'over': this folder's list laid OVER another mod exactly as that mod ships; spec (the other folder, [this folder's list]).
+#           Lumps both have are merged (merge(), below), so neither folder holds a copy of the other's text.
 MODS = {
     'DistanceGrab': ('RSQ_DistanceGrab.pk3', 'list', PACK_LIST_FILES + ['README.md', 'zscript', 'graphics', 'sprites', 'sounds', 'models/rsqdg']),
     'TacticalRig':  ('RSQ_TacticalRig.pk3', 'list', PACK_LIST_FILES + ['README.md', 'zscript', 'graphics', 'sprites', 'sounds', 'models/rsqtr']),
     'SlowMo':       ('RSQ_SlowMo.pk3', 'list', PACK_LIST_FILES + ['README.md', 'zscript', 'graphics', 'textures', 'sprites', 'sounds', 'models/rsqsm']),
+    'Avatar':       ('RSQ_Avatar.pk3', 'over', ('TacticalRig', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'CREDITS.txt', 'README.md',
+                     'zscript', 'sprites', 'models/rsqav'])),   # RSQ Avatar (2026-12-21): the whole body WITH RSQ Tactical Rig built in ('over': merge(), below). The new rig: load it INSTEAD of RSQ_TacticalRig.pk3, never beside it
     'ShieldSaw':    ('RSQ_ShieldSaw.pk3', 'all', ['docs/*', 'tools/*', '*.sh', '.gitignore', 'HANDOFF.md', 'README_draft.md']),
     'QuestSaber':   ('RSQ_Saber.pk3', 'all', ['docs/*', '.gitignore', 'README_draft.md']),
     'LaserSight':   ('RSQ_LaserSight.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt',
@@ -89,23 +93,85 @@ def excluded(rel, pats):
     return any(fnmatch.fnmatch(rel, p) or fnmatch.fnmatch(rel.split('/')[0], p) for p in pats)
 
 
+def listed(src, spec):
+    """a 'list' pack's entries: [(file on disk, path in the pk3)]"""
+    entries = []
+    # the tooltip panel's text and icon (tools/rsmenu/menutool.py tips) ship with every listed pack that has them
+    for item in spec + [x for x in ('language.rstips', 'graphics/rstip') if x not in spec and not ('graphics' in spec and x.startswith('graphics/'))]:
+        p = os.path.join(src, item)
+        if os.path.isfile(p):
+            entries.append((p, item))
+        elif os.path.isdir(p):
+            entries += [(f, item + '/' + r) for f, r in walk(p)]
+    return entries
+
+
+# 'over': the lumps two mods both ship, made one. Everything else must not collide (a file of one silently
+# replacing the other's would be a bug nobody sees).
+OVER_JOIN = ('CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'CREDITS.txt', 'language.rstips')   # the base's text, then this mod's
+OVER_OWN = ('README.md',)                                                                        # this mod's replaces the base's
+
+
+def handlers(text, where):
+    import re
+    m = re.findall(r'^[ \t]*AddEventHandlers[ \t]*=[ \t]*(.*)$', text, re.M)
+    if len(m) != 1:
+        sys.exit('%s: expected exactly one AddEventHandlers line, found %d' % (where, len(m)))
+    return m[0], [x.strip().strip('"') for x in m[0].split(',') if x.strip()]
+
+
+def merge(rel, base, own, where):
+    """the one lump two mods both ship -> its merged text"""
+    import re
+    if rel in OVER_OWN:
+        return own
+    if rel in OVER_JOIN:
+        return base.rstrip('\n') + '\n\n' + own
+    if rel == 'zscript.txt':
+        # one compile, one version line: the base's includes, then this mod's
+        ver = lambda t: re.search(r'^\s*version\s+"([^"]+)"', t, re.M)
+        vb, vo = ver(base), ver(own)
+        if not vb or not vo or vb.group(1) != vo.group(1):
+            sys.exit('%s: zscript.txt versions differ (%s / %s)' % (where, vb and vb.group(1), vo and vo.group(1)))
+        return base.rstrip('\n') + '\n\n' + own.replace(vo.group(0), '', 1).lstrip('\n')
+    if rel == 'MAPINFO.txt':
+        # one handler list. Hand syncs first (tools/handsync: before anything moves the pawn), the base's handlers,
+        # then this mod's: it runs after the base each tic and may overrule what the base just showed.
+        line, hb = handlers(base, where + ' (base)')
+        _, ho = handlers(own, where)
+        rest = re.sub(r'//[^\n]*', '', own)
+        rest = re.sub(r'AddEventHandlers[^\n]*', '', rest)
+        if re.sub(r'\s', '', rest).lower() != 'gameinfo{}':
+            sys.exit('%s: MAPINFO.txt holds more than its event handlers; merge() does not carry that over yet' % where)
+        sync = lambda h: h.endswith('_HandSync')
+        both = [h for h in hb if sync(h)] + [h for h in ho if sync(h)] + [h for h in hb if not sync(h)] + [h for h in ho if not sync(h)]
+        return base.replace(line, ', '.join('"%s"' % h for h in both), 1)
+    sys.exit('%s: both mods ship %s and merge() has no rule for it' % (where, rel))
+
+
 def build(folder):
     name, mode, spec = MODS[folder]
     src = os.path.join(HUB, SOURCE.get(folder, folder))
     out = os.path.join(OUT, name)
     entries = []
+    made = {}     # path in the pk3 -> text made here (an 'over' pack's merged lumps)
     if folder in ('Gore', 'Droplets'):
         # one blood shader: RSQ Optimization's painted blood is drawn by RSQ Droplets' tile shader (owner 2026-12-17 00:55)
         import subprocess
         subprocess.run([sys.executable, os.path.join(HUB, 'Gore', 'tools', 'paint_shader.py')], check=True)
     if mode == 'list':
-        # the tooltip panel's text and icon (tools/rsmenu/menutool.py tips) ship with every listed pack that has them
-        for item in spec + [x for x in ('language.rstips', 'graphics/rstip') if x not in spec and not ('graphics' in spec and x.startswith('graphics/'))]:
-            p = os.path.join(src, item)
-            if os.path.isfile(p):
-                entries.append((p, item))
-            elif os.path.isdir(p):
-                entries += [(f, item + '/' + r) for f, r in walk(p)]
+        entries = listed(src, spec)
+    elif mode == 'over':
+        under, own = spec
+        bname, bmode, bspec = MODS[under]
+        if bmode != 'list':
+            sys.exit('%s: an over pack needs a list pack under it (%s is %s)' % (folder, under, bmode))
+        base = dict((r, f) for f, r in listed(os.path.join(HUB, SOURCE.get(under, under)), bspec))
+        mine = dict((r, f) for f, r in listed(src, own))
+        read = lambda f: open(f, encoding='utf-8').read()
+        for r in sorted(set(base) & set(mine)):
+            made[r] = merge(r, read(base[r]), read(mine[r]), folder)
+        entries = [(f, r) for r, f in list(base.items()) + list(mine.items()) if r not in made]
     elif mode == 'all':
         entries = [(f, r) for f, r in walk(src) if not excluded(r, spec)]
     else:
@@ -118,7 +184,9 @@ def build(folder):
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for f, r in entries:
             z.write(f, r)
-    print('built pk3/%s (%d files)' % (name, len(entries)))
+        for r in sorted(made):
+            z.writestr(r, made[r])
+    print('built pk3/%s (%d files)' % (name, len(entries) + len(made)))
     for rel in CFG_BESIDE.get(folder, []):
         import shutil
         shutil.copyfile(os.path.join(src, rel), os.path.join(OUT, os.path.basename(rel)))

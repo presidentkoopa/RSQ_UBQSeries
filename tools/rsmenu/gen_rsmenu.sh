@@ -11,6 +11,7 @@ gen UBQS   QuestSaber/zscript/ubqs_rsmenu.zs
 gen SSQ    ShieldSaw/zscript/ssq/rsmenu.zs
 gen RSQDG  DistanceGrab/zscript/rsqdg/rsmenu.zs
 gen RSQTR  TacticalRig/zscript/rsqtr/rsmenu.zs
+gen RSQAV  Avatar/zscript/rsqav/rsmenu.zs
 gen RSQSM  SlowMo/zscript/rsqsm/rsmenu.zs
 gen RSQLS  LaserSight/zscript/rsqls/rsmenu.zs
 gen RSQGR  Grapple/zscript/rsqgr/rsmenu.zs

@@ -1,0 +1,84 @@
+// RSQ Avatar options (design/MENU_STANDARD.md): the front page holds the choices a player makes, short labels, On/Off;
+// ONE "Test and Debug" sub page with the fit numbers and the log. Each row's "// tip:" comment says what it does.
+
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQAV_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQAVRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: A whole body in VR: arms that reach your hands, a torso, legs that walk and crouch with you.
+	Submenu "RSQ Avatar", "RSQAV_Options"
+	RSQAVResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSQAV_Options"
+{
+	Class "RSQAV_TipMenu"
+	Title "RSQ AVATAR"
+	// tip: Wear the body. Off: nothing of it is drawn.
+	Option "Body", "rsqav_enable", "OnOff"
+	StaticText " "
+	StaticText "Parts", 1
+	// tip: The torso and, in mirrors, the head. Off: Tactical Rig's own torso comes back.
+	Option "Torso", "rsqav_torso", "OnOff"
+	// tip: Upper arms and forearms, from your shoulders to your wrists.
+	Option "Arms", "rsqav_arms", "OnOff"
+	// tip: The body's own gloved hands on your controllers. Turn off with a weapon set that brings its own hands.
+	Option "Hands", "rsqav_hands", "OnOff"
+	// tip: Legs and boots. They bend when you crouch and step when you walk.
+	Option "Legs", "rsqav_legs", "OnOff"
+	StaticText " "
+	StaticText "Look", 1
+	// tip: Lights shade the body pixel by pixel. Off is faster, and the pick for a Quest.
+	Option "Per Pixel Light", "rsqav_lit", "OnOff"
+	StaticText " "
+	// tip: The fit numbers, the hand's place on the controller, motion, speed and the debug log.
+	Submenu "Test and Debug", "RSQAV_Test"
+	// tip: Puts every RSQ Avatar setting back to its default. Asks first.
+	RSQAVResetAll "Reset All", "Reset all RSQ Avatar settings?"
+}
+
+// ---- Test and Debug: the fit, the hand on the controller, motion, and the log ----------------------
+OptionMenu "RSQAV_Test"
+{
+	Title "RSQ AVATAR TEST AND DEBUG"
+	StaticText "Fit", 1
+	Slider "Eye Height", "rsqav_eyeheight", 0, 200, 1, 0
+	Slider "Torso Back", "rsqav_torso_back", -10, 25, 1, 0
+	Slider "Torso Down", "rsqav_torso_down", -10, 25, 1, 0
+	Slider "Torso Fades To", "rsqav_torso_fade", 0, 1, 0.05, 2
+	StaticText " "
+	StaticText "Hand On Controller", 1
+	Slider "Palm Forward", "rsqav_grip_fwd", -20, 10, 0.5, 1
+	Slider "Palm Up", "rsqav_grip_up", -15, 10, 0.5, 1
+	Slider "Palm Inward", "rsqav_grip_in", -10, 10, 0.5, 1
+	Slider "Hand Yaw", "rsqav_hand_yaw", -90, 90, 5, 0
+	Slider "Hand Pitch", "rsqav_hand_pitch", -90, 90, 5, 0
+	Slider "Hand Roll", "rsqav_hand_roll", -180, 180, 5, 0
+	StaticText " "
+	StaticText "Motion", 1
+	Slider "Arm Lead", "rsqav_predict", 0, 2, 0.1, 1
+	Slider "Body Turn Angle", "rsqav_body_turn", 0, 90, 5, 0
+	StaticText " "
+	StaticText "Speed", 1
+	Option "Hide Unseen Parts", "rsqav_cull", "OnOff"
+	Slider "View Angle", "rsqav_cull_fov", 80, 160, 2, 0
+	StaticText " "
+	StaticText "Other", 1
+	Option "Net Games", "rsqav_netplay", "OnOff"
+	Option "Debug Log", "rsqav_debug", "OnOff"
+}

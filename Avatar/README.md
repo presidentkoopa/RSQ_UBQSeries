@@ -1,0 +1,119 @@
+# RSQ Avatar
+
+A whole body in VR for stock QuestZDoom 17.3: a torso, arms that run from your shoulders to your hands, gloved hands,
+legs that bend when you crouch and step when you walk, and in mirrors a head. It is solved every tic from the headset
+and the two controllers. ZScript and lumps only; no engine changes.
+
+**RSQ_Avatar.pk3 is the new Tactical Rig.** It has RSQ Tactical Rig built in: the holsters, keyring, cigarette,
+mirror and recenter are all there, worn on this body. Load it **instead of** RSQ_TacticalRig.pk3, never beside it
+(the two define the same classes and the game will not start). RSQ_TacticalRig.pk3 is still built and still works
+alone, exactly as before.
+
+![The body on the test rig](docs/rig_body.png)
+
+## What you get from each half
+
+| From the Avatar | From Tactical Rig |
+|---|---|
+| Torso, arms, hands, legs, boots; a head and collar in mirrors | Six holsters, saber spots, the grenade spot, the keyring, the cigarette and its pocket |
+| Arms solved to your real hand positions, elbows that bend the right way | The body's heading: it turns with the stick, not with your head, and recenters with both hands to the chest |
+| Legs that follow a real crouch and walk under you | The mirror, the held gun shown in map mirrors, the sprite marine kept out of them |
+| Parts you cannot see are not drawn | The honest head pitch the torso's fade and the cull both read |
+
+While the Avatar's torso is worn, the rig's own torso and helmet stand down. Turn **Torso** off in RSQ Avatar and
+the rig's torso and helmet come back, with the Avatar's arms and legs still on if you want them.
+
+## Options
+
+Options > Radiant Silvergun Options > RSQ Avatar.
+
+| Row | Default | What it does |
+|---|---|---|
+| Body | On | Wear the body. Off: nothing of it is drawn. |
+| Torso | On | The torso and, in mirrors, the head. Off: Tactical Rig's own torso comes back. |
+| Arms | On | Upper arms and forearms, from your shoulders to your wrists. |
+| Hands | On | The body's own gloved hands on your controllers. Turn off with a weapon set that brings its own hands. |
+| Legs | On | Legs and boots. They bend when you crouch and step when you walk. |
+| Per Pixel Light | Off | Lights shade the body pixel by pixel. Off is faster, and the pick for a Quest. |
+
+Test and Debug holds the fit (eye height, where the torso hangs, how far it fades), the hand's place on the
+controller, arm lead, and under Speed: Hide Unseen Parts and View Angle.
+
+## Speed
+
+Built for a Quest first.
+
+- **Parts you cannot see are not drawn.** Each tic every piece is tested against a cone round where your head
+  points (your headset's field of view, View Angle, plus 8 degrees). Looking level, the torso and both legs are
+  out of view, about two thirds of the triangles; they come in as you look down. A hidden piece is still drawn
+  in mirrors. `tools/cull_check.py` checks that the test never hides a vertex that is in view.
+- **Cheap light by default.** A dynamic light tints each piece whole, as it tints a sprite, so the shader runs no
+  per-pixel light loop over arms that fill your view. Per Pixel Light turns the engine's own model lighting on.
+- **About 20,000 triangles in all**, one 1024 texture shared by every piece, no skeleton, no animation data.
+- **The script** is two arm solves, two leg solves and the cull: on the test machine 70 to 110 microseconds a tic
+  (the debug line prints it). It runs 35 times a second, not once a frame.
+
+Measured on the test rig, hands held in front at chest height:
+
+| Looking | Pieces drawn in your view, of 15 |
+|---|---|
+| Level | 3 |
+| 25 degrees down | 7 |
+| 50 degrees down | 13 (all but the head and collar, which only mirrors show) |
+
+## What is proven, and where
+
+Everything below was run on the series' test rig (`tools/rig`: the real QuestZDoom 17.3 Android code path built for
+Linux, head and hands posed from the console), in a room with a map mirror. **Nothing has been tried in a headset yet.**
+
+| Checked on the rig | Result |
+|---|---|
+| Loads with Tactical Rig built in, no script errors, no VM aborts | pass |
+| Body in first person and whole in a map mirror | pass (`docs/rig_body.png`) |
+| Aim, arms wide, hands overhead, real crouch, hand to hip, chest and shoulder | pass (`docs/rig_poses.png`, `docs/rig_reach.png`) |
+| The rig's torso stands down; comes back with Torso off; the cigarette pocket sits on the new chest | pass (`docs/rig_with_tactical_rig.png`) |
+| Head turned 25 degrees: the body keeps the rig's heading | pass |
+| Save, load and map restart leave exactly 15 pieces | pass |
+| The cull: level gaze draws 3 pieces and the mirror still shows all; a frame with the cull on is pixel-identical to one with it off | pass (`docs/rig_cull.png`) |
+| The hand's angles from the controller's, against a weapon model the engine draws there | pass (`docs/rig_controller_rule.png`) |
+
+What the rig cannot tell you: how it feels, whether the hands sit right on your real controllers (the Palm sliders
+are a first guess), frame rate on a Quest (the rig draws in software), and how the walk cycle reads at real speed.
+
+## Known gaps
+
+- **Weapon sets that draw their own hands** (BD22 VR Reloaded and the like) will show two pairs. Turn Hands off.
+- **Holsters stay where the rig hangs them.** Standing, they sit on this body's hips, chest and shoulders. In a real
+  crouch the body ducks with your head and the holsters keep the rig's own height rule.
+- **Armour colours and the red low-health breathing** are the rig torso's; this body does not show them yet.
+- **The mouth cigarette in mirrors** is placed for the rig's helmet, a little lower than this head's mouth.
+- **Net games**: only the player at this machine gets a body, and it is off in a net game unless Net Games is on.
+- **No bones.** The first build bent skinned IQM limbs by keyframe. On the rig the renderer never applies an IQM's
+  bones (Mesa reports the bone buffer mapped twice), so every piece here is a rigid MD3 and a limb is two of them.
+  Elbows and knees are joints between armour plates, which suits this suit.
+
+## Building
+
+    python3 tools/build_all.py Avatar        # or Avatar/build.sh
+
+writes `pk3/RSQ_Avatar.pk3`: this folder laid over TacticalRig exactly as that mod ships. Lumps both have are merged
+at build time (`merge()` in tools/build_all.py), so neither folder holds a copy of the other's text.
+
+The models, `MODELDEF.txt` and `zscript/rsqav/consts.zs` are generated:
+
+    python3 Avatar/tools/bake.py <RS_Avatar checkout> Avatar
+    python3 Avatar/tools/cull_check.py
+
+## Testing on the rig
+
+    python3 Avatar/tools/rigtest/mkroom.py $WORK          # a stand-in IWAD and the mirror room, made from nothing
+    RSQ_OUT=$WORK/out python3 tools/build_all.py Avatar
+    RIG=<built tools/rig/bin> WORK=$WORK RSQ_OUT=$WORK/out Avatar/tools/rigtest/shot.sh A \
+        "0 1.6 0 0 0 0" "0.25 1.3 -0.3 30 0 0" "-0.25 1.3 -0.3 30 0 0" "rsqav_debug 1; wait 140; quit"
+
+`rsqav_bench 1..15` hangs one piece alone in front of you at `rsqav_bench_a/_p/_r`: how the angle rules in
+`zscript/rsqav/math.zs` were checked (`docs/rig_bench.png`).
+
+## Credits
+
+`CREDITS.txt`. The body is id Software's Doom Slayer, from the owner's RS_Avatar.

@@ -40,6 +40,7 @@ HANDSYNC_COPIES = [
     ('QuestSaber/zscript/ubqs_handsync.zs', 'UBQS'),
     ('ShieldSaw/zscript/ssq/handsync.zs', 'SSQ'),
     ('TacticalRig/zscript/rsqtr/handsync.zs', 'RSQTR'),
+    ('Avatar/zscript/rsqav/handsync.zs', 'RSQAV'),
     ('PlayLog/zscript/rsqpl/handsync.zs', 'RSQPL'),
     ('VisualRewards/pk3/zscript/rsqvr/handsync.zs', 'RSQVR'),
     ('Score/zscript/rsscore/handsync.zs', 'RSSC'),
