@@ -156,7 +156,7 @@ A death or switching it off ends locks, stops pulls and puts carried things down
 
 ## 4. What others rely on
 
-**`RSQDG_ThrowService`** (throw.zs): `throw.by`, `throw.age`, `throw.cms`, `throw.kg`, `throw.blast`, `throw.juggle` (who threw it, how long ago, how hard); `hold.thing`, `hold.full`, `hold.handoff` (what a hand carries); `near.dist` (is a thing at the palm: Melee's headlock asks); `lockon.on`, `lockon.kick`, `lockon.met`; `headlock.throw`, `headlock.caught`. Asked by Melee, Score, Optimization, Gun Bonsai VR, Tactical Rig, SlowMo, Grapple, Wheel and Controls.
+**`RSQDG_ThrowService`** (throw.zs): `throw.by`, `throw.age`, `throw.cms`, `throw.kg`, `throw.blast`, `throw.juggle` (who threw it, how long ago, how hard); `hold.thing`, `hold.full`, `hold.handoff` (what a hand carries); `near.dist` (is a thing at the palm: Melee's headlock asks); `lockon.on`, `lockon.kick`, `lockon.met`; `headlock.throw`, `headlock.caught`. These three services are asked by Melee, Score, Optimization, Gun Bonsai VR, SlowMo and Controls.
 
 **`RSQDG_MassService`** (mass.zs): `mass.kg`, `mass.grams`, `mass.stated`, `mass.drag`, `mass.flags`, `mass.hello`. A thing's weight, from a table and from other mods.
 

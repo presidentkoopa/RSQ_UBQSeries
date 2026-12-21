@@ -107,7 +107,7 @@ Kills last the level. Condition is carried in an item and saved. The cards thems
 
 ## 4. What others rely on
 
-**`RSQGC_Service`** (card.zs:1761-1778): `levelcard` (Gun Bonsai's level card asks the small card to step aside) and `cnd.on`, `cnd.get`, `cnd.damage`, `cnd.rate`, `cnd.spread`, `cnd.pellets`, `cnd.pelletmul`, `cnd.worn`, `cnd.worn.guns`, `cnd.fix`, `cnd.repair`. Brutal Doom VR Reloaded, the weapon sets, Miniboss's kiosk, VisualRewards and Gun Bonsai VR use them.
+**`RSQGC_Service`** (card.zs:1761-1778): `levelcard` (Gun Bonsai's level card asks the small card to step aside) and `cnd.on`, `cnd.get`, `cnd.damage`, `cnd.rate`, `cnd.spread`, `cnd.pellets`, `cnd.pelletmul`, `cnd.worn`, `cnd.worn.guns`, `cnd.fix`, `cnd.repair`. Brutal Doom VR Reloaded, both weapon sets, Miniboss's kiosk, VisualRewards, the Wheel and Gun Bonsai VR use them.
 
 **`RSQGC_GCopyService`** is a shared copy of the watch gesture. It is not this mod's to change.
 
