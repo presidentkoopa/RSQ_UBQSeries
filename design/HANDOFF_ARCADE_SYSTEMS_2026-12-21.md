@@ -16,6 +16,16 @@
 >   Silvergun, the disc's text): `design/arcade_systems/PROOFS_2026-12-21.md`. The title is now a real `TITLEMAP` with the
 >   real marine (`c_doom_marine`), not picture frames; the backdrop comes from Glow In The Dark and Environment.
 >   The order of work: route stage 1 to the headset, the wording list, the letters, the title, then the rest.
+> - **Owner, 17:58 and 17:59 (newest):**
+>   - Controls' first-launch screen waits until our boot intro has finished ("sure").
+>   - The title map is improved over time: "liquids, corpses, blood, etc. you're free to make decisions here on how to
+>     proceed". The disc is needed only for "the boss presentation, the font, the life on the numbers, the title screen".
+>   - "RSQ Avatar is up on the UBQSeries": branch `rsq-avatar`, folder `Avatar/` (commit 8e01472c5). A whole body for
+>     stock QZD 17.3 as 15 rigid MD3 pieces, about 20,000 triangles, one 1024 texture, no skeleton. Its notes say the
+>     rig's renderer never applies an IQM's bones, so IQM is out for the title too.
+>   - **Decision (Claude): the title marine is built from RSQ Avatar's pieces**, posed by a table, not from the 83,000
+>     triangle bake of proof 2. It is the body players wear, it is a quarter of the triangles, and it is already in
+>     this repo. `tools/arcade/bake_marine.py` stays as the proof and as the way to measure a pose from the full model.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
