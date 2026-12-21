@@ -34,8 +34,8 @@ each in turn (tags ju1 jj2 jj3 ju4 ju5 jj6; script `all`: calm and fight, headse
 **Waiting for the owner**
 - Try `FAST SETTINGS ON.cmd` in the headset. It is the largest gain of the day, and nobody has felt it yet.
 - Gun Bonsai VR's XP bar flash (section 7).
-- May the leftovers be deleted? In `work\structlane`: the builds newA to newS1 (not newJ and newU), `engine_fast` (the test copy of the engine, dropped for good); and
-  `shadercache.zdsc` in `%LOCALAPPDATA%\zdoom\cache`, which that copy made. **Not approved yet: ask.**
+- (Done 12:02, with his yes: the old test builds and `engine_fast` are deleted from his PC; `newJ`, `newU` and `data` stay. `shadercache.zdsc` in
+  `%LOCALAPPDATA%\zdoom\cache` is still there: his QuestZDoom never reads it on an NVIDIA card, `gl_shader.cpp:70`.)
 
 **The rules that hold:** QuestZDoom is not changed (hard line). Nothing goes into `__CurrentRotationDONOTDELETE`. RSQTEST only. Batched, silent tests. No `RSQ_Controls.pk3`
 on a rig. Commit and push when he asks. Changes to a picture are shown first and ship as options. No subagents without asking.
