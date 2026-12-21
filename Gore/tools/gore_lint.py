@@ -56,15 +56,13 @@ REQUIRED = {
     'rsqgo_residue': ('server', 'int', '2'),
     'rsqgo_drips': ('user', 'bool', 'true'),
     'rsqgo_screen': ('user', 'bool', 'true'),
-    'rsqgo_platform': ('server', 'int', '0'),
-    'rsqgo_fly_all': ('server', 'int', '192'), 'rsqgo_fly_some': ('server', 'int', '96'), 'rsqgo_fly_quest': ('server', 'int', '96'),
+    'rsqgo_fly_all': ('server', 'int', '192'), 'rsqgo_fly_some': ('server', 'int', '96'),
     'rsqgo_floor_all': ('server', 'int', '512'), 'rsqgo_floor_some': ('server', 'int', '192'),
-    'rsqgo_floor_quest': ('server', 'int', '160'),
-    'rsqgo_ceil_all': ('server', 'int', '128'), 'rsqgo_ceil_some': ('server', 'int', '48'), 'rsqgo_ceil_quest': ('server', 'int', '48'),
-    'rsqgo_meat_all': ('server', 'int', '160'), 'rsqgo_meat_some': ('server', 'int', '64'), 'rsqgo_meat_quest': ('server', 'int', '64'),
+    'rsqgo_ceil_all': ('server', 'int', '128'), 'rsqgo_ceil_some': ('server', 'int', '48'),
+    'rsqgo_meat_all': ('server', 'int', '160'), 'rsqgo_meat_some': ('server', 'int', '64'),
     'rsqgo_spray_level': ('server', 'int', '2'),   # owner 2026-11-27: Normal, although BD plays Low here (CVARINFO.txt note)
-    'rsqgo_part_all': ('user', 'int', '50'), 'rsqgo_part_some': ('user', 'int', '25'), 'rsqgo_part_quest': ('user', 'int', '25'),
-    'rsqgo_guard_pc': ('user', 'bool', 'false'), 'rsqgo_guard_quest': ('user', 'bool', 'true'),
+    'rsqgo_part_all': ('user', 'int', '50'), 'rsqgo_part_some': ('user', 'int', '25'),
+    'rsqgo_guard_pc': ('user', 'bool', 'false'),
 }
 REQUIRED.update(fx_lint.REQUIRED)       # RSQ FX's switch and cap
 CVAR_RE = re.compile(r'^\s*((?:(?:server|user|nosave|noarchive|cheat|latch|unsafe)\s+)*)(int|float|bool|string|color)\s+'

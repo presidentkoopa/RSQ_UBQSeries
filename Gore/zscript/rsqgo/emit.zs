@@ -1019,7 +1019,7 @@ extend class RSQGO_Manager
 		capNow = PartCap();
 		int fx = LocalI('rsqgo_fx', 2);
 		densNow = fx >= 2 ? 1.0 : (fx == 1 ? 0.5 : 0.0);
-		bool guard = rsqgo_platform == 1 ? LocalI('rsqgo_guard_quest', 1) != 0 : LocalI('rsqgo_guard_pc', 0) != 0;
+		bool guard = LocalI('rsqgo_guard_pc', 0) != 0;     // (the Quest column and the Platform row went 2026-12-21, owner: "Remove it")
 		// the guard sees frames slower than a tic (under 35 fps): then tics arrive in bursts with long gaps between
 		if (guard)
 		{
@@ -1033,12 +1033,11 @@ extend class RSQGO_Manager
 	{
 		let mp = RSQGO_CvKeep.Find("r_maxparticles");
 		int maxp = mp ? mp.GetInt() : 4000;
-		bool quest = rsqgo_platform == 1;
 		int fx = LocalI('rsqgo_fx', 2);
 		int pct;
-		int pAll = LocalI('rsqgo_part_all', 50), pSome = LocalI('rsqgo_part_some', 25), pQuest = LocalI('rsqgo_part_quest', 25), pNone = LocalI('rsqgo_part_none', 5);
-		if (fx >= 2) pct = quest ? pQuest : pAll;
-		else if (fx == 1) pct = quest ? pQuest * pSome / max(1, pAll) : pSome;
+		int pAll = LocalI('rsqgo_part_all', 50), pSome = LocalI('rsqgo_part_some', 25), pNone = LocalI('rsqgo_part_none', 5);
+		if (fx >= 2) pct = pAll;
+		else if (fx == 1) pct = pSome;
 		else pct = pNone;
 		return maxp * clamp(pct, 0, 100) / 100;
 	}

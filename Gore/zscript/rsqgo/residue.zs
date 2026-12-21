@@ -391,13 +391,11 @@ class RSQGO_ResidueRings : Thinker
 	int Cap(int layer)
 	{
 		int r = rsqgo_residue;
-		bool quest = rsqgo_platform == 1;
 		int all = layer == 0 ? rsqgo_floor_all : rsqgo_ceil_all;
 		int some = layer == 0 ? rsqgo_floor_some : rsqgo_ceil_some;
-		int qst = layer == 0 ? rsqgo_floor_quest : rsqgo_ceil_quest;
 		int lim;
-		if (r == 1) lim = quest ? qst * some / max(1, all) : some;
-		else lim = quest ? qst : all;          // All; and None, where fades decide and the ring is only a safety
+		if (r == 1) lim = some;
+		else lim = all;          // All; and None, where fades decide and the ring is only a safety
 		return max(0, lim);
 	}
 

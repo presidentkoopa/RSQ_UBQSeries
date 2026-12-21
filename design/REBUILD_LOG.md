@@ -94,3 +94,10 @@
 - 18:55 Build R2: only `rsqgd_combo` is off by default and switched off once (rsqne_cfgver 3). The other nine are `true` again; a config that R1 wrote (generation exactly 2) gets the nine back on.
   Rig ry_his (his settings file), ry_new (empty), ry_r1 (all ten off at generation 2, then a new map): combo false, the nine true, generation 3, in all three.
   Delivered: rb005, sl_make.py overlay_R2.zip newR1 desktop (the lighting pack alone), with a corrected RSQTEST_README.txt.
+- 19:15 1B, Optimization (owner 18:35: "Remove it"): the Platform row, its OptionValue and the six Quest settings are out (CVARINFO 7 lines, MENUDEF 7 rows with their tips; language.rstips rewritten by `tools/rsmenu/menutool.py tips Gore`;
+  `menutool.py check Gore`: OK). Code folded with quest = false: residue.zs Cap, emit.zs (the guard reads rsqgo_guard_pc alone; PartCap), chunks.zs Budget(all, some), CasingCap. Gore/tools/gore_lint.py's table follows.
+  gore_lint.py itself not run: it needs doom2.wad to bake. Frame Guard PC stays (owner: keep).
+  Rig tr7 (his settings file; fight, save, load), al_Optimization, al_Ballistics: same complaint lines.
+- **Ballistics: the repo is AHEAD of the pack in his rotation** (pack of 12-20; the repo has the Ballistics lane's later work: room.zs HearLanding, core.zs, marks.zs, SURFACES.rsqbl, zscript.txt, README).
+  That work is not this lane's to ship. For his pack only CVARINFO.txt is replaced (1A). The Quest removal in Ballistics/zscript/rsqbl/room.zs (OnQuest gone, Auto = off) is in the repo and waits for whoever ships Ballistics next;
+  his present pack asks for `rsqgo_platform` through the keeper, finds nothing and says PC, which is right.
