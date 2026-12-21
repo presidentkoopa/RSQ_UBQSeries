@@ -26,6 +26,9 @@
 >   - **Decision (Claude): the title marine is built from RSQ Avatar's pieces**, posed by a table, not from the 83,000
 >     triangle bake of proof 2. It is the body players wear, it is a quarter of the triangles, and it is already in
 >     this repo. `tools/arcade/bake_marine.py` stays as the proof and as the way to measure a pose from the full model.
+> - **Owner, 18:03 (newest): "titlemap always shows our avatar, no matter what. eventually the tac rig will be excised".**
+>   So the title scene carries its own copies of RSQ Avatar's pieces and shows them with any load order, and nothing new
+>   in RSQ Arcade Systems is built on Tactical Rig.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
