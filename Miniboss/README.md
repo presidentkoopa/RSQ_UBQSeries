@@ -94,7 +94,8 @@ The series sizes itself to whatever maps you load. There is no list of supported
   pack's own monsters. It keeps that count, and corrects its forecast of the maps ahead with it. A pack made mostly of
   its own monsters starts blind and learns from the maps you play.
 - **From those counts:** how many minibosses each map holds (about 30 for the run; a big map more, up to 5, spread
-  over the map), how fast the meter fills, how high the Rank ceiling is on each map, and (with RSQ Gun Bonsai VR) what a gun level costs.
+  over the map), how fast the meter fills, how high the Rank ceiling is on each map, and (with RSQ Gun Bonsai VR) what a
+  gun level costs (sized by the whole run, so a 9-map pack and a 32-map one end on about the same gun levels).
 - **A single map, or a map reached from a hub** (RAMP, a Compendium's lobby), stands alone: it gets one miniboss for
   about every 124 monsters, Doom II's pace.
 - **Print Map Set Scan** (Options, Map Set) shows what it read: each map's monsters and health, the forecast, the scale
@@ -315,7 +316,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Fill Big Boss Bar | (button) | Fills the Big Boss bar a quarter, as a Boss won (test). |
 | Empty Big Boss Bar | (button) | Empties the Big Boss bar (test). |
 | **Map Set** | | |
-| Map Set Scan | On | Reads the maps of the set you are playing (Doom, Hexen and UDMF formats) and counts their monsters before you play them, sizes the set against Doom II (about 117 monsters a map), and corrects itself from the maps you have played. RSQ Gun Bonsai VR uses the result to scale its level costs with Expanded Gun Bonsai on. Off: everything is sized for Doom II. |
+| Map Set Scan | On | Reads the maps of the set you are playing (Doom, Hexen and UDMF formats) and counts their monsters before you play them, sizes the set against Doom II (about 117 monsters a map), and corrects itself from the maps you have played. RSQ Gun Bonsai VR uses the result to size its level costs to the whole run. Off: everything is sized for Doom II. |
 | Print Map Set Scan | (button) | Prints the scan to the console: each map's monsters and health, Doom II's, and the scale. |
 | **Levels for a Win** | | |
 | Boss Win | 1 (0 to 3) | Free gun levels a won Boss fight gives, on the gun that earned the most XP this map. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |

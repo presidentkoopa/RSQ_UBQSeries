@@ -147,6 +147,7 @@ class FIN_Probe : EventHandler
 			gb.GetInt("boss.won", "", 0, 0, pm);
 			let st = TFLV_PerPlayerStats.GetStatsFor(pm);
 			let info = st ? st.GetInfoForHand(0) : null;
+			if (info && e.Args[0] == 0) info.AddXP(1);   // the price in force
 			Console.Printf("FIN win: gun levels given %d; main hand's gun XP %.0f of %.0f at level %d, %d waiting", g, info ? info.XP : -1, info ? info.maxXP : -1, info ? info.level : -1, info ? int(info.CountPendingLevels()) : -1);
 		}
 	}

@@ -278,7 +278,7 @@ Fixed already from this work: the flamethrower's empty main-hand pickup (BD22 VR
 - **Assumed monster set:** each type's health is its replacement's own, or, for a spawner, the table of the set that is
   loaded (Brutal Doom 22 + XMVE's expected mix; Brutal Doom 22; Doom).
 - **Baseline:** Doom II MAP01-32, Ultra-Violence, 3,733 monsters, valued with the same health table.
-- **Scale:** the set's health a map / Doom II's, 0.25 to 10 (0.5 to 4 until 06:57), in `rsqmb_set_scale` for any mod to read by name.
+- **Scale** (by the whole run since 2026-12-21, section 12; this is how it was built): the set's health a map / Doom II's, 0.25 to 10 (0.5 to 4 until 06:57), in `rsqmb_set_scale` for any mod to read by name.
 - **Extrapolated:** a second into each map the real monster health is counted and the ratio to the scan kept ("live /
   scanned"), for the report's forecasts of maps not played yet.
 - **What adjusts today (end of 2026-12-19):** how many minibosses each map holds (`bossfight.zs MapCap`, about 30 a
@@ -401,11 +401,21 @@ The kills between two minibosses follow the player's style the same way (a full 
 
 **Gold needs nothing:** a fountain pays 1.7 to 2.4 times its own kiosk's average price on every pack.
 
-**Proposed, not built: gun levels by the run's length.** Scale Costs to the Map Set sizes a level by the set's health A
-MAP, so every pack gives the same levels a map; but monsters reach Red over the RUN, whatever its length. A 6 to 9-map
-pack reaches Red with 49 to 67% of Doom II's gun levels, a 67-map one with 160%. Sizing the cost by the whole run (map XP's
-part by the run's health, fight XP's by its fights: `econmodel.py cost_run`) gives 86 to 128%. It changes the rule the owner
-approved on 12-19 05:59, so it is his to pick.
+**Gun levels by the run's length (BUILT 2026-12-21; owner 08:41: "I like the sound of that. make those changes").** Scale
+Costs to the Map Set sized a level by the set's health A MAP, so every pack gave the same levels a map; but monsters
+reach Red over the RUN, whatever its length. A 6 to 9-map pack reached Red with 49 to 67% of Doom II's gun levels, a 67-map
+one with 160%. The scale (`mapscan.zs Rescale`, still `rsqmb_set_scale`, 0.25 to 10) is now
+**0.67 x (the set's health / Doom II's) + 0.33 x (the set's minibosses / 35)**: map XP follows the health, fight XP the
+fights, two thirds and one third of Doom II's gun XP. Every run gives 86 to 128% of Doom II's levels ("by run" below;
+"levels" is the old rule). Minibosses off: the health alone. A set of one or two maps: its health a map, as before.
+The cost of it: more levels a map on a short pack (dbp33, 6 maps: about 28 a map against 14; Doom II 5.4; five guns together).
+
+Fixed with it: a gun's level under way kept the price of the moment it was first held, before the scan had written the
+set's scale, so a new game's first level cost the last set's price (`WeaponInfo.zsc AddXP` prices it as it stands now).
+
+Read on the rig, in the game against the model: dbp_57 x0.88 / 0.84 (was 3.06), dbp25 x0.33 / 0.33 (0.83), Hellcore
+x0.81 / 0.82 (2.21), Akeldama x2.82 / 2.86 (3.64), dbp33 x0.99 / 1.00 (6.27), Doom II x1.00, UAC VPRB Redux (single) x10.00.
+Not read: ExMy packs (no doom.wad in this session).
 
 ```
 per map: lives, the fights' share of Rank on the busiest map, where its last miniboss comes; gun levels a run against Doom II's

@@ -19,8 +19,10 @@
 > something? this is a math thing, not an emotional one". **Work balance out from the code and the maps; do not wait for a
 > report.** Built: minibosses spread over the map, one fight's worth of Rank a map, one miniboss life crate a map
 > (`rsqmb_win_crates` 1), a fight's points kept off the 1UP bar (`rs_score_fight_fills` off), the map's count taken once.
-> Delivered to Desktop\TEST: RSQ_Miniboss.pk3 and RSQ_Score.pk3 (both together). **Open with him:** gun level costs by the
-> run's length (section 12's last part). **Then:** the "Boss" wording, banner words shown to him first; the unmeasured
+> Then, owner 08:41 ("I like the sound of that. make those changes, deliver, and I will get you a response"): **gun level
+> costs by the whole run** (section 12) and the first level's stale price. Delivered to Desktop\TEST, all three together:
+> RSQ_Miniboss.pk3, RSQ_Score.pk3, RSQ_GunBonsaiVR.pk3. **He is testing and will answer.** Not read on the rig: ExMy packs
+> (needs his doom.wad). **Next:** the "Boss" wording, banner words shown to him first; the unmeasured
 > upgrade damage; per-gun cards, one gun first.
 
 For the next lane on the RSQ UBQ Series ("Doom Arcade VR", QuestZDoom 17.3) economy. Written 13:05 on 2026-12-19,
@@ -68,7 +70,7 @@ Settings are console names; every one has a menu row with a tooltip and a README
 | What | Setting (default) |
 |---|---|
 | The switch: on by default, renamed so saved "off" does not stick ("Expanded Gun Bonsai"; **the owner does not use that word**, describe what the row does) | `rsq_gb_expanded1` (1) |
-| Level N costs (4000 + 2000 x (N-1)) x the set scale | `rsq_gb_level_step` (2000), `rsq_gb_set_scale` (on) |
+| Level N costs (4000 + 2000 x (N-1)) x the set scale (by the whole run since 12-21) | `rsq_gb_level_step` (2000), `rsq_gb_set_scale` (on) |
 | Cards: Adrenal 6 a level; Regular Customer (3 levels, above); Hard Hitter 0.25 a level; Grenade Belt +2 a level and a gift on a Boss win; Ammo Belt no longer offered | `rsq/zscript/series.zs` |
 | Wins give gun levels through the service: "gun.levels.add", "gun.levels.hands", "boss.won" | `rsq/zscript/service.zs` |
 | **Risen Monster XP:** a raised monster pays 25% of its XP (marked `RSQGB_Risen` on WorldThingRevived) | `rsq_gb_risen_xp` (25) |

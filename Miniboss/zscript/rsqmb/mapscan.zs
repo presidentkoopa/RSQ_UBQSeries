@@ -25,10 +25,10 @@
 //                   Brutal Doom 22's, else Doom's own (design/econ/monsters.md 3.1; kit.md).
 //   THE BASELINE    Doom II MAP01-32 on Ultra-Violence: 3,733 monsters, its count of each type below. Its health is worked
 //                   out with the SAME health table, so the scale compares like with like.
-//   THE SCALE       (this set's monster health a map) / (Doom II's monster health a map), 0.5 to 4. Written to
-//                   rsqmb_set_scale for any mod to read by name. 1.0 on Doom II. RSQ Gun Bonsai VR multiplies its level
-//                   costs by it with Expanded Gun Bonsai on (Scale Costs to the Map Set), so a set of big maps does not
-//                   level a gun twice as fast as the numbers were sized for.
+//   THE SCALE       what this set's whole RUN pays in gun XP against Doom II's, 0.25 to 10 (Rescale; until 2026-12-21 the
+//                   set's monster health a MAP). Written to rsqmb_set_scale for any mod to read by name. 1.0 on Doom II.
+//                   RSQ Gun Bonsai VR multiplies its level costs by it (Scale Costs to the Map Set), so a run of any
+//                   length gives about the gun levels Doom II's does by the time its monsters are Red.
 //   EXTRAPOLATION   a second into each map the monsters really on it are counted (what a spawn multiplier or a script
 //                   added is in that count) and the ratio of real health to scanned health is kept as a running mean
 //                   ("live" in the report): what the scan under- or over-reads in this load order. It multiplies the
@@ -294,7 +294,25 @@ class RSQMB_MapScan : Service
 		double avC = have > 0 ? sumC / have : max(level.total_monsters, 1), avH = have > 0 ? sumH / have : -1;
 		for (int i = 0; i < nm.Size(); i++) if (fc[i] < 0) { fc[i] = avC; fh[i] = avH; }
 	}
-	// the scale: this set's forecast health a map against Doom II's (the same health table), 0.25 to 10; 1 when unknown
+	// THE SCALE, BY THE RUN (2026-12-21, owner 08:41 "I like the sound of that. make those changes"; design/ECONOMY.md 12).
+	// By the health a map, every set gave the same gun levels a MAP, but monsters reach Red over the RUN whatever its
+	// length: a 6 to 9 map set got there with 49 to 67% of Doom II's levels, a 67 map one with 160%. A run's gun XP is its
+	// maps' (it follows their health) and its miniboss fights' (each about the same on any set); on Doom II two thirds and
+	// one third (tools/econmodel: 0.67). So the scale is
+	//   0.67 x (the set's health / Doom II's) + 0.33 x (the set's minibosses / Doom II's 35)
+	// and every run gives 86 to 128% of Doom II's levels. Minibosses off: the health alone. A set of one or two maps has
+	// no climb to Red to keep pace with and is sized by its health a map, as before.
+	const RUN_MAPXP = 0.67;
+	const BASE_FIGHTS = 35;
+	clearscope double RunFights(Array<double> fc)
+	{
+		if (Cv("rsqmb_enabled", 1) == 0) return 0;
+		if (Cv("rsqmb_bf_dynamic", 1) == 0) return fc.Size() * max(1.0, Cv("rsqmb_bf_cap1", 1));
+		double ev = FightEvery(), f = 0;
+		for (int i = 0; i < fc.Size(); i++) f += FightsAt(fc[i], ev);
+		return f;
+	}
+	// the scale, 0.25 to 10; 1 when unknown
 	clearscope void Rescale()
 	{
 		Array<double> fc, fh;
@@ -303,7 +321,16 @@ class RSQMB_MapScan : Service
 		for (int i = 0; i < fh.Size(); i++) if (fh[i] >= 0) { sum += fh[i]; n++; }
 		// (0.25 to 10 since 2026-12-19 06:55, owner: "some mappacks have several hundred per map": at 0.5 to 4 a pack of
 		// 600 monsters a map read as 470)
-		scale = (n > 0 && baseHP > 0 && sum > 0) ? clamp((sum / n) / baseHP, 0.25, 10.0) : 1.0;
+		scale = 1.0;
+		if (n <= 0 || baseHP <= 0 || sum <= 0) return;
+		scale = (sum / n) / baseHP;
+		if (nm.Size() >= 3)
+		{
+			scale = sum / (baseHP * BASE_MAPS);
+			double f = RunFights(fc);
+			if (f > 0) scale = RUN_MAPXP * scale + (1.0 - RUN_MAPXP) * f / BASE_FIGHTS;
+		}
+		scale = clamp(scale, 0.25, 10.0);
 	}
 
 	// ---- MINIBOSSES BY THE PACK (owner 2026-12-19 06:53-06:57: "i'm willing to offer a second or third chance to fight a
@@ -335,7 +362,11 @@ class RSQMB_MapScan : Service
 	}
 	clearscope int FightsFor(double monsters)
 	{
-		return clamp(int(monsters / FightEvery() + 0.5), 1, clamp(int(Cv("rsqmb_bf_dyn_cap", 5)), 1, 10));
+		return FightsAt(monsters, FightEvery());
+	}
+	static clearscope int FightsAt(double monsters, double every)
+	{
+		return clamp(int(monsters / every + 0.5), 1, clamp(int(Cv("rsqmb_bf_dyn_cap", 5)), 1, 10));
 	}
 	// the map being played, by its live count (what Brutal Doom, XMVE and a spawn adjuster really put there)
 	// (2026-12-21: the count a second in, RSQMB_MapScanRun.mapMon, not the running one: a fight's own monsters stay in
@@ -373,7 +404,7 @@ class RSQMB_MapScan : Service
 			if (nm.Size() <= 40) Console.Printf("RSQMB scan:   %-8s %s  forecast %4.0f monsters %7.0f health%s", nm[i], mon[i] < 0 ? "not read       " : String.Format("%4d read, %6.0f", mon[i], hp[i]), fc[i], fh[i], k >= 0 ? " (played: counted)" : "");
 			per = per .. String.Format("%d ", FightsFor(fc[i]));
 		}
-		Console.Printf("RSQMB scan: this set %.0f monsters, %.0f health a map read; Doom II %.1f monsters, %.0f health a map (same health table); SCALE x%.2f; live / scanned x%.2f by count, x%.2f by health",
+		Console.Printf("RSQMB scan: this set %.0f monsters, %.0f health a map read; Doom II %.1f monsters, %.0f health a map (same health table); gun level cost, by the run, x%.2f; live / scanned x%.2f by count, x%.2f by health",
 			readMaps > 0 ? setMon / readMaps : 0, readMaps > 0 ? setHP / readMaps : 0, double(BASE_MON) / BASE_MAPS, baseHP, scale, rc, rh);
 		Console.Printf("RSQMB scan: minibosses: the set holds %.0f monsters, one every %.0f; this map (%d monsters) holds %d; the set %d in all", PackMonsters(), FightEvery(), MapMonsters(), MapFights(), PackFights());
 		Console.Printf("RSQMB scan: minibosses a map, in the set's order: %s", per);

@@ -3,8 +3,8 @@
 
 For each pack's biggest set (Ultra-Violence, 90% kills, the map's Rank ceiling as the World Tier, every miniboss won):
 Score lives, the share of Rank that comes from fights, where in a map the last miniboss comes, gun levels and gold.
-"old" is the rule as of 2026-12-19, "new" the rule as of 2026-12-21 (design/ECONOMY.md 12). "by run" is a proposal
-(level costs sized by the run's length instead of the map's size), not built.
+"old" is the rule as of 2026-12-19, "new" the rule as of 2026-12-21 (design/ECONOMY.md 12). "by run" is the
+level cost rule built 2026-12-21 (mapscan.zs Rescale), "levels" the one before it (by the health a map).
 Usage: python3 -I econmodel.py doom2.wad pack...
 """
 import sys, os, math, statistics as st
@@ -80,8 +80,8 @@ def cost_run(r, b):
     """a gun level's cost scale that gives every run the same levels as Doom II's: by the run's length, not the map's size
     (map XP follows the set's health, fight XP the number of fights; w: map XP's part of Doom II's XP)"""
     if r["n"] < 3: return r["scale"]
-    w = b["X"] / (b["X"] + b["FX"])
-    return w * r["hp"] / b["hp"] + (1 - w) * r["F"] / b["F"]
+    w = 0.67   # b["X"] / (b["X"] + b["FX"]); mapscan.zs RUN_MAPXP
+    return min(10, max(0.25, w * r["hp"] / b["hp"] + (1 - w) * r["F"] / b["F"]))
 
 if __name__ == "__main__":
     b = run(sys.argv[1]); R = [b] + [run(p, b) for p in sys.argv[2:]]

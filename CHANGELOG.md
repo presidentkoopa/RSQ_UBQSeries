@@ -16,6 +16,10 @@ Worked out over Doom II and 22 of the owner's packs, then whole maps played out 
 - **One life crate a map from minibosses** (new row: Life Crates a Map, 1; 0 is every win). A Big Boss always leaves one.
 - **A fight's points no longer fill the 1UP bar** (new row in RSQ Score: Boss Fight Points Fill the Bar, off). MAP01 gave
   five lives with one fight; it gives one now, the crate.
+- **Gun level costs are sized by the whole run** (RSQ Gun Bonsai VR's Scale Costs to the Map Set; owner 08:41: "I like
+  the sound of that"), not by how big its maps are: a short pack's levels cost less, a long one's more, so every run ends
+  on 86 to 128% of Doom II's gun levels (49 to 160% before).
+- **RSQ Gun Bonsai VR: a new game's first gun level had the last map set's price**; it follows the set you loaded now.
 - Tools: `tools/econmodel/econmodel.py` (what a run of any pack pays), rig probe `run` (plays a map out).
 
 ## 2026-12-20 RSQ Ballistics: BrutalWolf Reloaded's rounds
