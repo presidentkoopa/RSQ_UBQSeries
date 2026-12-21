@@ -2,13 +2,15 @@
 
 Read at commit `ce4990fd7327ddd8bf6c271abfaea374e68d5136` (branch `structure-lane`), 2026-12-21. Read only: nothing was built, run or changed. Engine files (`src/...`) are QuestZDoom 17.3.
 
-This folder has no script. It is the painted art for the color tiers and the tools that pack it: twelve packs for Brutal Doom and XMVE (`pk3/RSQ_BDXMTiers_<Colour>.pk3`), twelve for Project Babel. The script that shows it is in Monsters and is in that report. The counts below were made from the files in this folder and in `pk3/`.
+**This is not a mod you load.** It is the workshop folder behind the twelve `RSQ_BDXMTiers_<Colour>.pk3` files. Those were in your play folder on 2026-11-27 (`design/rigcheck_2026-11-27/round2/OWNER_LOADORDER_RUNS.md:3-4`). It has no script, only the painted art for the color tiers and the tools that pack it: twelve packs for Brutal Doom and XMVE (`pk3/RSQ_BDXMTiers_<Colour>.pk3`), twelve for Project Babel. The script that shows it is in Monsters and is in that report. The counts below were made from the files in this folder and in `pk3/`.
 
 ## The short version, for the owner
 
 **What it costs in play:** little. The script that picks the picture was timed at about 0.2 ms a tic on the rig with 279 to 469 monsters and bodies on MAP10, when four monster families were painted.
 
 **What it costs at start: this is one of the biggest pieces of your loading time.** The twelve Brutal Doom packs carry **94,956 lines** of picture definitions. For each line the engine opens the picture, whether you will ever see it or not. Texture Lights, the other big list, has 22,727. You said the whole game takes about 2 minutes to load; on the rig about half of your packs' time was lists like these (`design/OPTIMIZATION_LANE_HANDOFF.md:116-118`).
+
+**Is it redundant? Not if you like the painted monsters.** Without the twelve files the tier monsters still work, but they wear a flat color tint, and the looks that go with the colors (acid, frost, smolder) do not show: Monsters puts those only on painted pictures. Taking the files out costs you that and gives you the loading time back. Nothing breaks. Keep this folder either way: the files are built from it.
 
 **The way to make it fast:**
 
