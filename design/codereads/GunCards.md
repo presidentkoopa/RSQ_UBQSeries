@@ -4,9 +4,11 @@ Read at commit `ce4990fd7327ddd8bf6c271abfaea374e68d5136` (branch `structure-lan
 
 ## The short version, for the owner
 
-**What it costs today.** 0.5% of the game's logic time. The small card beside the gun is well built since you had it redrawn with models. The **watch card on your wrist is still the old way**, and that is where the weight is: every letter in every size at every place is its own voxel file. There are 9,584 of them, with 9,584 empty pictures to hang them on, and 21,205 lines of script to name them.
+**What it costs today.** 0.5% of the game's logic time. The small card beside the gun is well built since you had it redrawn with models. The **watch card on your wrist is still the old way**, and that is where the weight is: every letter in every size at every place is its own voxel file. There are 9,584 of them, with 9,584 empty pictures to hang them on, and 21,205 lines of script to name them. (Your words of 11-13: "we will ditch quest and do pcvr only, i will bake wrist cards on both hands and small cards on all guns". The small cards are done.)
 
 **What that does.** At every start the engine opens and reads all 9,584 voxel files. For each one it first looks through all the voxels it already has, one by one, to see if it knows it: about 46 million looks in total. When the card is up, up to 180 separate pieces are drawn for each hand and each eye.
+
+**They also use up something you share with every mod:** the engine has room for 65,535 sprite frames in the whole load order (`design/PLANNED_PROJECTS.md:143-149`). These are 9,584 of them. You have been over that limit once.
 
 **The way to make it fast:**
 
@@ -157,7 +159,7 @@ Kills last the level. Condition is carried in an item and saved. The cards thems
 
 | # | Step | Gain | Measured or expected | Look |
 |---|---|---|---|---|
-| 1 | **Watch card by models** (your call 1). The tool that bakes the small card (`GunCards/tools/gen_modelcard.py`) is the pattern | 9,584 voxel files, 9,584 empty pictures, 21,205 lines of script | Counted. The seconds at start are not measured | Flat letters |
+| 1 | **Watch card by models** (your call 1). The tool that bakes the small card (`GunCards/tools/gen_modelcard.py`) is the pattern | 9,584 voxel files, 9,584 empty pictures and sprite frames, 21,205 lines of script | Counted. The seconds at start are not measured | Flat letters |
 | 2 | **Fixed words as one piece** | Half to two thirds of the card's pieces (your row 8) | Estimated in your list | Same |
 | 3 | **Facts on change** | Long texts built and compared for each hand each tic | Expected | Same |
 | 4 | **Settings on change** | 22 searches a tic, about 9 µs on the rig by the rulebook | Expected | Same |
