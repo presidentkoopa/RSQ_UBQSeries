@@ -1,0 +1,61 @@
+# Rebuild lane: log (newest last). The work order is design/REBUILD_HANDOFF.md, section 4. Nothing here overrules it.
+
+## 2026-12-21
+- 15:35 owner: yes to removing what cannot be reached; yes to the settings going back to their defaults once; PC free for the baseline.
+- 15:38 baseline batch rb001 queued through the bridge (`rb_batch1.json`: rb_snap.py before_rebuild; rb1..3 `all`; rbg1 `gpu`; rbf1..2 `feat`). Results: NOT READ YET.
+- The branch on GitHub stopped at 14:42. Recovered from the delivered overlays on his PC (overlay_V, _X, _Ct) into the working copy:
+  Controls' VR HUD row (8 files + hudset.zs), FlashFlare's meter (5 files), Texture Lights' cfgver step 20 (core.zs, one CVARINFO comment),
+  pc/sl_job.py (the newest Brutal Doom VR is taken; a missing file stops the job). REBUILD_HANDOFF.md is the 15:30 version.
+  NOT recovered because not found anywhere: tools/costrig/README.md, packdiff.py. Brutal Doom VR repo: not cloned or compared yet.
+- Piece 1, done in the working copy, NOT TESTED, NOT COMMITTED:
+  - GunBonsaiOffhandVR/build.ps1 no longer copies into the rotation folder.
+  - 1A: 98 settings `server` -> `nosave` (Ballistics 19, Droplets 17, Monsters 22, TextureLights 24, Environment 1, fxguns 15).
+    **`rsq_mon_worldtier` stays `server`** (handoff said 99): Monsters/CVARINFO.txt:3 and the Monsters report say a save is meant to hold it.
+    Still to do: the save/load test on the rig; README lines; CHANGELOG.
+- Owner 15:53: code first, measure at the gates (baseline, after Tactical Rig, after the lighting). Be wary of drift.
+- Next: read rb001; set up the Linux rig (tools/rig/bin is the 17.3 engine; data staged under /mnt/user-data/uploads/DOOMWork/...); test 1A; then 1B mod by mod, Tactical Rig's report first.
+- 16:10 Linux rig is up: /home/claude/rig (r = tools/rig/bin + PINS, base.txt = the plan's 58 files from the staged rotation, which now equals RSQTEST).
+  `tools/costrig/run.sh boot0` starts the full order in 38 s, no zscript errors (4,962 "nonexistent texture" material lines from Environment's sky and Tier Lights' GLDEFS: his own packs, not new).
+- 16:23 BASELINE rb001 (before_rebuild = a copy of RSQTEST's 27 packs, CRCs equal; Brutal Doom VR 3.0.6.16 in every launch). ms a frame, mean:
+  | launch | VR programs | cpu_calm | cpu_fight | vr_calm | vr_fight | start |
+  | rb1 | SteamVR + Virtual Desktop open, card 35-40% busy: **VOID** | 7.0 | 8.0 | 20.4 | 30.3 | 43.6 s |
+  | rb2 | open at the start, card idle at the end: doubtful | 8.0 | 6.6 | 12.4 | 13.5 | 44.2 s |
+  | rb3 | closed (VD service only) | 5.0 | 6.0 | 12.9 | 14.2 | 34.0 s |
+  rbg1 (frozen fight, one launch): full 14.3; things off 10.6; walls off 11.0; flats off 12.5; weapon off 15.7; HUD off 15.4; dust+smoke off 15.3; quarter the pixels 7.7; **field off 9.7 (the lighting: 4.5)**.
+  rbf1 / rbf2 (frozen fight, full 12.64 / 12.81; what switching one feature off saved): lineglow 1.2 / 1.7; gdledge 0.7 / 1.5; gdcorner 0.85 / 1.2; rsqne_neon 1.0 / 0.8; gdband 0.8 / 0.8;
+  blend 0.5 / 0.9; gdflat 0.2 / 1.0; gdplanes 0.2 / 0.8; relief 0 / 0.45; everything else within +-0.5 (dust, smoke, haze, wet, neon, pixglow, roomlight, marks, dyn: nothing measurable; the handoff's 0.9-1.2 for dust and smoke did not show).
+  So the order inside piece 3 by these lists: the line glow, the ledge lines, the corner lines, Glow In The Dark's neon, the color band.
+  The fight at headset size without a headset is 13.5-14.2 here, not the 17 of the handoff (older packs, 3.0.6.6). Not a headset number.
+- 16:25 rb002 queued: one more `all` launch (rb4), to have three clean ones.
+- 16:35 1A TESTED on the rig (logs cv_old, cv_new; packs = his own with only CVARINFO replaced, /home/claude/sw1): set six values, save, change them, load.
+  Old packs: all six came back from the save (the fault). New: all six keep the changed value. Full order starts, no zscript errors. `rsq_mon_worldtier` untouched.
+  The five CVARINFO files in his packs equal the branch's HEAD line for line (Texture Lights: but for the cfgver comment), so the kind is the only change.
+  Still to do for 1A: README lines, CHANGELOG, delivery (with the rest of piece 1).
+- Next: 1B, Tactical Rig first (read design/codereads/TacticalRig.md whole before touching it).
+- 16:40 rb4 (clean): cpu_calm 4.9, cpu_fight 5.85, vr_calm 12.73, vr_fight 14.66, start 34.0 s. BASELINE to use (rb3, rb4; rb2 doubtful): vr_calm 12.7-12.9, vr_fight 14.2-14.7, cpu_fight 5.9-6.0.
+- 16:50 tools/costrig/packdiff.py written anew (the old one never reached GitHub). **The branch's HEAD builds his RSQ_TacticalRig.pk3 exactly: 159 files, 0 differ.**
+- 16:55 1B, Tactical Rig, step a: throw.zs removed (973 lines), `RSQTR_ThrowSampler` out of MAPINFO, its include out of zscript.txt, its line out of tools/core/stamp.py.
+  Nothing else in the Rig names its classes. "RSQTR" stays in the other copies' THROWERS lists: looked up by name, skipped when missing. Hand positions: RSQTR_HandSync is first in HANDSYNCS, as before.
+  packdiff old/new: MAPINFO.txt, zscript.txt changed; throw.zs gone; nothing else.
+  Rig: full order, a fight, save, load, fight (tr1): no new lines (the 4 MancubusFlamethrowerCooldown warnings are in his packs too). A save made with his packs loads in the new ones (sv_old -> sv_new), fight after it.
+  Test packs so far: /home/claude/sw2 (1A + this).
+- Next in the Rig: the ShieldSaw's shoulder (hooks.zs, rig.zs), Ghost.Avail only with How To Play open, the small dead bits (ZippoProp + MODELDEF in one step, HasGrenadeWeapon, NadeInHand, STEADY_RANGE, rsqtr_saber_hip, rsqtr_yield_shield). lastPair STAYS.
+- 17:05 1B, Tactical Rig, step b: the ShieldSaw's shoulder. hooks.zs: SawSlot and ShieldHolster are one line each (`return -1`), SawState gone (its one caller went).
+  rig.zs (-32 lines): only blocks that could not run: ShieldTick's tail after `if (r < 0) continue`, and four tests of the form `IsGunRegion(r) && r == ShieldHolster(pmo)`
+  (IsGunRegion(-1) is false). **Left alone on purpose:** the bare `r == ShieldHolster(pmo)` tests (rig.zs 1081, 1109, 1154, 1187, 1229, 1532, 2001, 2720; ghost.zs): with r == -1 they are TRUE today,
+  so replacing them by "false" would change behavior. The service's answers by name (hooks.zs "rig.locked", "rig.lockable", the holster web) are untouched: still "no".
+  `sawMount[]` and Loadout's `saw[]` stay (saved formats). `rsqtr_yield_shield` and `rsqtr_saber_hip` STAY DECLARED for now: handoff 4.1 says take them out, 4.3 says all 147 names are kept; nothing reads them; ask the owner only if it matters.
+  Rig tr2: compiles, fight, save, load, fight; the same complaint lines as tr1. Hands are not posed in these runs: the proof is that the removed code was unreachable.
+- Next: Ghost.Avail only with How To Play open (rig.zs ~2667), then the small dead bits, then the README's wrong lines (report 7.8).
+- 17:25 Owner asked about shipping cached shaders. Checked the engine (gl_shader.cpp:70-81 at 9afc750): `IsShaderCacheActive` is true only when GL_VENDOR contains "Intel"; the key is vendor + renderer + driver version + shader text. So no prepackaged cache on QZD 17.3. For the REMA list: cache for every vendor, or compile in the background.
+- 17:35 **`Ghost.Avail` NOT moved in piece 1.** The menu (ui) reads the mask the last tic left (ghost.zs CanDemo, clearscope); ui cannot call play code and a single-player game stands still under a menu, so "ask only when How To Play is open" cannot be exact here.
+  It belongs to piece 2, step "state on change": the mask is a function of state, recomputed when the change counter moves. 0.08 ms a tic on the Linux rig is about 0.02 on his PC.
+- 17:40 1B, Tactical Rig, step c: RSQTR_ZippoProp (cig.zs, 35 lines) with its MODELDEF block (22 lines) in one step; HasGrenadeWeapon, NadeInHand, STEADY_RANGE. Searched both repos for each name, whole: no other user.
+  Brutal Doom VR repo cloned (structure-lane, head 11:43; **not yet compared with the delivered 3.0.6.16 pack**).
+  Rig tr3 (fight, save, load, fight), sv_new3 (a save of his packs loads), tr_alone (the Rig alone starts): the same complaint lines as before; alone: none.
+  Tactical Rig's 1B is done but for the README's wrong lines (report 7.8). packdiff against his pack: MAPINFO, MODELDEF, zscript.txt, cig.zs, hooks.zs, rig.zs changed; throw.zs gone.
+- Next: ShieldSaw (ask the Rig nothing any more; body-hanging settings), then Grapple's air spike, Whip, Melee, Optimization, Ballistics, lighting leftovers, Miniboss; then 1C Saber.
+- 17:55 **BASE VERIFIED, all packs.** `build.sh` of every mod from the working copy, packdiff against his rotation (= RSQTEST): 0 files differ in Controls, FnF, Grapple, Graveyard, Grenade, GunBonsaiVR, GunCards,
+  LaserSight, Melee, Miniboss, PlayLog, Saber, Score, ShieldSaw, SlowMo, VisualRewards, Wheel, Whip, DistanceGrab, Optimization; Droplets, Environment, Monsters: CVARINFO.txt only (1A); TacticalRig: the 1B files only.
+  Brutal Doom VR: 1,541 files of the delivered 3.0.6.16 pack against the repo's src/: 1,527 the same; 14 MODELDEF files differ by build.py's own hand-slot step (Model 0 -> 7). So the repo is the pack.
+  Not built from source here: Ballistics (not in build_all's list), FXLab Guns/Hits, the lighting pair (mkfield.sh needs rig/fp), the tier packs.
