@@ -219,7 +219,6 @@ class RSQTR_Rig : EventHandler
 		return false;
 	}
 
-	const STEADY_RANGE = 0.50;    // metres: the engine's own two-hand steadying distance
 
 	// ---- synced state (written by NetworkProcess on every machine) --------------
 	bool   gripDown[MAXPLAYERS * 2];
@@ -1568,13 +1567,7 @@ class RSQTR_Rig : EventHandler
 				if (lockCls[kj] != "" && OwnHome(lockCls[kj])) lockCls[kj] = "";
 				if (lastPut[kj] != "" && IsGunRegion(j) && Dedicated(lastPut[kj])) { lastPut[kj] = ""; lastPair[kj] = false; }
 			}
-			int r = RSQTR_Hooks.ShieldHolster(players[n].mo);
-			if (r < 0) continue;
-			int k = n * RSQTR_Region.N + r;
-			if (lockCls[k] == "" && lastPut[k] == "") continue;
-			if (FlagC("rsqtr_messages", players[n], false))
-				Console.Printf("T_ASSIGN t%d: %s is the ShieldSaw's: %s loses it", level.maptime, RSQTR_Region.NAMES[r], lockCls[k] != "" ? lockCls[k] : lastPut[k]);
-			lockCls[k] = ""; lastPut[k] = ""; lastPair[k] = false;
+			// (2026-12-21: what followed took the mounted ShieldSaw's shoulder from a gun; nothing has been mounted since 2026-12-14)
 		}
 	}
 	// THE WEB'S CLEAR ("rsqtr_unassign:<gun>"): no holster is assigned to the gun, and it is in none (inventory only)
@@ -1729,10 +1722,6 @@ class RSQTR_Rig : EventHandler
 		String an = NadeAmmo();        // run-time, as above
 		class<Inventory> ac = an;
 		return ac ? pmo.CountInv(ac) : 0;
-	}
-	static bool HasGrenadeWeapon()
-	{
-		return NadeWeapon() != "";
 	}
 	private void Nade(PlayerPawn pmo)
 	{
@@ -2352,7 +2341,6 @@ class RSQTR_Rig : EventHandler
 				}
 			}
 		}
-		if (IsGunRegion(r) && HoldsGun(pmo) && r == RSQTR_Hooks.ShieldHolster(pmo)) { Refused(pmo, 0, cls, r); return; }   // the ShieldSaw's shoulder
 		int lockHome = IsGunRegion(r) && HoldsGun(pmo) ? LockedTo(n, cls) : -1;
 		// A GUN IN THE HAND AT ANOTHER GUN'S HOLSTER (owner 11-12, SwapMode): the gun there (or the holster's own gun from
 		// the Wheel) comes to this hand; cls goes into the Wheel (0) or takes that holster (1)
@@ -3529,28 +3517,6 @@ class RSQTR_Rig : EventHandler
 			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: %s refused, a lit flare is in the off hand", level.maptime, RSQTR_Region.NAMES[r]);
 			return;
 		}
-		// THE MOUNTED SHIELDSAW (owner 2026-11-27: "we can optionally mount it on the offhand shoulder"): the OFF hand's GRIP
-		// at its shoulder draws the saw, and with the saw in the hand puts it back, through RSQ ShieldSaw's own event, the one
-		// its key sends ("ssq-draw", by name). Whatever the off hand held steps aside, as with the key. The grip only: a Use
-		// press there takes no saw (the saw is not drawn with Use). While it is thrown nothing happens (the refusal): its own
-		// key calls it home.
-		if (h == 1 && IsGunRegion(r) && r == RSQTR_Hooks.ShieldHolster(pmo))
-		{
-			if (!gripDown[pmo.PlayerNumber() * 2 + 1]) return;
-			int ss = RSQTR_Hooks.SawState(pmo);
-			if (ss == 2) { RefuseFeel(pmo, h); return; }
-			EventHandler.SendNetworkEvent("ssq-draw");
-			StoreDrawFeel(pmo, h, ss == 0);
-			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: off hand grip at %s: the ShieldSaw %s (ssq-draw sent)", level.maptime, RSQTR_Region.NAMES[r], ss == 0 ? "is drawn" : "is put back");
-			return;
-		}
-		// THE SHIELDSAW'S SHOULDER (owner 11-07 10:31, hooks.zs ShieldHolster): a gun put there by hand is refused, a dull tick
-		if (IsGunRegion(r) && r == RSQTR_Hooks.ShieldHolster(pmo) && (h == 0 ? HoldsGun(pmo) : OffHoldsGun(pmo)))
-		{
-			let hw = h == 0 ? p.ReadyWeapon : p.OffhandWeapon;
-			Refused(pmo, h, hw ? MainOf(HeldAs(pmo, hw)) : "", r);
-			return;
-		}
 		if (r == RSQTR_Region.POUCH) return;     // the pouch is Brutal Doom VR's: its reload reads "pouch.at" (no rig action here)
 		if (r == RSQTR_Region.WHIP) { WhipPress(pmo, p, h); return; }
 		if (r == RSQTR_Region.FLARE) { FlarePress(pmo, p, h); return; }
@@ -3929,9 +3895,6 @@ class RSQTR_Rig : EventHandler
 		}
 		if (h == 1 && FlareAsk("flare.phase", pmo) == 2) return false;      // a lit flare: refused everywhere
 		bool gunIn = gunKnown >= 0 ? gunKnown == 1 : (h == 0 ? HoldsGun(pmo) : OffHoldsGun(pmo));
-		// (2026-11-27: the off hand's grip at the mounted ShieldSaw's shoulder draws it or puts it back, Press)
-		if (h == 1 && IsGunRegion(r) && r == RSQTR_Hooks.ShieldHolster(pmo)) return true;
-		if (IsGunRegion(r) && r == RSQTR_Hooks.ShieldHolster(pmo) && gunIn) return false;
 		// THE POUCH: no rig action; Brutal Doom 22 VR's reload reads "pouch.at" for either hand. Shown while the main hand's
 		// gun has reserve there (SpotHolds), to both hands: which hand its reload asks for is BD22 VR's
 		if (r == RSQTR_Region.POUCH) return SpotHolds(pmo, p, r);
@@ -4438,8 +4401,7 @@ class RSQTR_Rig : EventHandler
 	const NADE_M = 0.13;           // the grenade's height on the belt, metres (x Stored Gun Size), BD's chunky grenade
 	const NADE_SIDE = 0.06;        // metres off the body's middle line past which the grenade spot is on a side (DrawNade)
 	const NADE_BESIDE = 0.12;      // metres (each of forward, left, up) within which the grenade spot is beside the ammo pouch (DrawNade)
-	static bool NadeInHand(PlayerInfo p) { return NadeInHandOf(p, NadeWeapon()); }
-	// the same, NadeWeapon's answer given (wn)
+	// the grenade weapon wn (NadeWeapon's answer) is in a hand
 	static bool NadeInHandOf(PlayerInfo p, Name wn)
 	{
 		class<Weapon> wc = wn;         // run-time, as NadeWeapon

@@ -1450,41 +1450,6 @@ class RSQTR_CigProp : RSQTR_HandProp
 	}
 }
 
-class RSQTR_ZippoProp : RSQTR_HandProp
-{
-	int age;
-
-	// The lid opens over 6 tics, then the flame takes.
-	bool Burning() { return age > 7; }
-	// The flame sits ~12 units up the mesh (measured: 10.6-14.1); MODELDEF scales it
-	// by 0.17, so ~2 map units over the hand.
-	const FLAME_UP = 12.0 * 0.17;
-	Vector3 Flame() { return pos + (0, 0, FLAME_UP); }
-
-	override void Tick()
-	{
-		Follow(true);
-		if (bDestroyed) return;
-		Super.Tick();
-		age++;
-		if (age == 7)
-		{
-			A_StartSound("rsqtr/ziplight", CHAN_AUTO, 0, 0.8);
-			RSQTR_FakeLights.Attach(self, "rsqtr_zippo", DynamicLight.RandomFlickerLight, "FFF4A1", 7, 10, DYNAMICLIGHT.LF_ATTENUATE, (0, 0, 2));
-		}
-	}
-
-	States
-	{
-	Spawn:
-		RSZP A 1;
-		RSZP EEFFGG 1;
-	Burn:
-		RSZP BBCCDD 1 Bright;
-		Loop;
-	}
-}
-
 // ---- the flicked cigarette: Ermac's butt (from the mouth) or the whole cigarette (from the hand) ------------------
 // A short arc, end over end, a tiny ember on it while it flies; then it lies where it lands. The smoked butt
 // smoulders there and draws monsters, as Ermac's did; an unlit one just lies there and fades.
