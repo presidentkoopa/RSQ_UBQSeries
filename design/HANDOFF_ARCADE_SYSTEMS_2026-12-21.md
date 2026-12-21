@@ -29,6 +29,14 @@
 > - **Owner, 18:03 (newest): "titlemap always shows our avatar, no matter what. eventually the tac rig will be excised".**
 >   So the title scene carries its own copies of RSQ Avatar's pieces and shows them with any load order, and nothing new
 >   in RSQ Arcade Systems is built on Tactical Rig.
+> - **Stage 1 is built, 18:50 (newest): `ArcadeSystems/`, `pk3/RSQ_ArcadeSystems.pk3`.** New Game > Arcade Route starts in
+>   the room (maps RSQAR00 to RSQAR12, `tools/arcade/mkroom.py`); the blue alcove is the left map, the red one the right;
+>   the run is one string behind `RSQAS_Run` (`zscript/rsqas/run.zs`). Rig, doom2.wad: a full five-map route with RSQ
+>   Miniboss's scanner (`GetStringData "scan"`, new) and without it, with five series mods loaded, Pistol Start on and
+>   off, the same seed the same route, and MAP01 to MAP06 straight with every "next map" unchanged. The rig's driver is
+>   `TestRig/arcade/driver`. **Not walked on the rig: the tally screen between a map and the room, a death on a route
+>   map, saves.** `pk3/RSQ_Miniboss.pk3` is NOT rebuilt (the economy lane's build is the one in use): until it is, the
+>   route draws maps unmeasured. Next: the owner's headset, then the wording list.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

@@ -239,6 +239,8 @@ extend class RSQMB_Handler
 		// fight outside of the tutorial one"): in RSQCLASS nothing you do fills the meter. Its BOSS room sets it by the
 		// meter's own door (netevent rsqmb_fill, handler.zs), which does not come through here.
 		if (level.MapName ~== "RSQCLASS") return;
+		// RSQ Arcade Systems' route room (maps RSQAR00 to RSQAR12) is a stop between maps: nothing there fills the meter either
+		if (level.MapName.Left(5) ~== "RSQAR") return;
 		// ONE BOSS A MAP, THEN THE BIG BOSS BAR (owner 2026-11-25): once this map's Boss has come (Per Map Cap reached), the
 		// meter fills no more this map (the HUD shows the Big Boss bar in its place, hud.zs); it starts again on the next map
 		if (MapBossDone()) return;

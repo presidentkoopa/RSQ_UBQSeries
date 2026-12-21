@@ -1,0 +1,4 @@
+nosave string rsqast_picks = "LRLRL";
+nosave noarchive int rsqast_n = 0;
+nosave noarchive int rsqast_exit = 1;
+nosave noarchive int rsqast_die = 0;

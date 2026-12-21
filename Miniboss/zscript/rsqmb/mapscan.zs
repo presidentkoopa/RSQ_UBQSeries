@@ -231,6 +231,16 @@ class RSQMB_MapScan : Service
 		return c, h;
 	}
 
+	// BY NAME, FOR A MOD THAT DOES NOT REQUIRE US (RSQ Arcade Systems' route): GetStringData("scan", "<map>") answers
+	// "<monsters>|<health>", "-1|0" for a map that cannot be read.
+	override String GetStringData(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (!(request ~== "scan")) return "";
+		int c; double h;
+		[c, h] = ScanNamed(stringArg);
+		return String.Format("%d|%d", c, int(h));
+	}
+
 	// ---- the set the current map belongs to (once a set and skill)
 	clearscope void Ensure()
 	{
@@ -453,7 +463,7 @@ class RSQMB_MapScanRun : EventHandler
 		while (a = Actor(it.Next())) if (a.bIsMonster && a.bCOUNTKILL && a.health > 0 && !a.bFRIENDLY) { real += a.SpawnHealth(); cnt++; }
 		cnt = max(cnt, level.total_monsters);
 		mapMon = cnt;
-		if (cnt > 0 && !(level.MapName ~== "RSQCLASS"))
+		if (cnt > 0 && !(level.MapName ~== "RSQCLASS") && !(level.MapName.Left(5) ~== "RSQAR"))   // nor RSQ Arcade Systems' route room
 		{
 			int k = sc.LiveAt(level.MapName);
 			if (k < 0) { sc.liveNm.Push(level.MapName.MakeUpper()); sc.liveCnt.Push(cnt); sc.liveHp.Push(real); }
@@ -464,7 +474,7 @@ class RSQMB_MapScanRun : EventHandler
 		}
 		// told once a map, and only when it holds more than one (Minibosses by the Map Pack)
 		let dyn = CVar.FindCVar("rsqmb_bf_dynamic"); let bon = CVar.FindCVar("rsqmb_enabled");
-		if ((!dyn || dyn.GetBool()) && (!bon || bon.GetBool()) && !(level.MapName ~== "RSQCLASS") && sc.MapFights() > 1)
+		if ((!dyn || dyn.GetBool()) && (!bon || bon.GetBool()) && !(level.MapName ~== "RSQCLASS") && !(level.MapName.Left(5) ~== "RSQAR") && sc.MapFights() > 1)
 			Console.Printf("This map holds %d minibosses.", sc.MapFights());
 		let dbg = CVar.FindCVar("rsqmb_scan_debug");
 		if (dbg && dbg.GetBool()) sc.Report();

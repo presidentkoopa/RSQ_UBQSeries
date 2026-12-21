@@ -1,0 +1,47 @@
+version "4.14"
+// TEST ONLY, never ships (TestRig/arcade): plays RSQ Arcade Systems' route with nobody at the controls.
+//   rsqast_picks "LRLRL"   in the room, the player is put in the left or right alcove (one letter a stage)
+//   rsqast_exit  0 none, 1 ExitLevel, 2 SecretExitLevel, 3 Exit_Normal as a line special, 4 Exit_Secret, 5 the map's "next" with no tally screen  (on any other map, 2 seconds in)
+//   rsqast_die   1: on the first route map the player is killed once first (the map restarts)
+class RSQAST_Driver : EventHandler
+{
+	override void WorldLoaded(WorldEvent e)
+	{
+		int n = 0; let it = ThinkerIterator.Create("Actor"); Actor a; while (a = Actor(it.Next())) if (a.bIsMonster) n++;
+		let mo = players[0].mo;
+		Console.Printf("RSQAST %s \"%s\" cluster %d monsters %d health %d shells %d next %s secretnext %s", level.MapName, level.LevelName, level.cluster, n,
+			mo ? mo.health : -1, mo ? mo.CountInv("Shell") : -1, level.NextMap, level.NextSecretMap);
+	}
+	override void WorldTick()
+	{
+		let mo = players[0].mo;
+		if (!mo) return;
+		bool room = level.MapName.Left(5) ~== "RSQAR";
+		if (room)
+		{
+			if (level.maptime != 70) return;
+			String p = CVar.FindCVar("rsqast_picks").GetString();
+			let cnt = CVar.FindCVar("rsqast_n");
+			int i = cnt.GetInt();
+			if (i >= p.Length()) return;
+			cnt.SetInt(i + 1);
+			bool right = p.Mid(i, 1) ~== "R";
+			mo.SetOrigin((right ? 128 : -128, 352, mo.pos.z), false);
+			Console.Printf("RSQAST steps into the %s alcove", right ? "right" : "left");
+			return;
+		}
+		int ex = CVar.FindCVar("rsqast_exit").GetInt();
+		if (level.maptime == 35) { mo.GiveInventory("Shell", 4); Console.Printf("RSQAST route? next is now %s / %s", level.NextMap, level.NextSecretMap); }
+		let die = CVar.FindCVar("rsqast_die");
+		if (level.maptime == 50 && die.GetInt() == 1) { die.SetInt(2); Console.Printf("RSQAST kills the player"); mo.DamageMobj(null, null, 10000, 'Telefrag'); return; }
+		if (level.maptime == 120 && players[0].playerstate == PST_DEAD) { Console.Printf("RSQAST restarts the map"); players[0].cmd.buttons |= BT_USE; players[0].playerstate = PST_REBORN; return; }
+		if (level.maptime != 150 || ex == 0) return;
+		Console.Printf("RSQAST leaves %s by exit kind %d", level.MapName, ex);
+		if (ex == 1) level.ExitLevel(0, false);
+		else if (ex == 2) level.SecretExitLevel(0);
+		else if (ex == 3) mo.A_CallSpecial(243, 0);
+		else if (ex == 4) mo.A_CallSpecial(244, 0);
+		// 5: to the map's "next" with no tally screen (the rig has nobody to press a button on it)
+		else if (ex == 5) level.ChangeLevel(level.NextMap, 0, CHANGELEVEL_NOINTERMISSION);
+	}
+}

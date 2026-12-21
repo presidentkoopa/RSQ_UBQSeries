@@ -1,0 +1,3 @@
+RSQ Arcade Systems
+Design and direction: presidentkoopa. Programmed by Claude.
+The engine: QuestZDoom 17.3 (Team Beef, emawind84).

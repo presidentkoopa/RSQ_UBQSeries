@@ -1,0 +1,160 @@
+// RSQ Arcade Systems. STAGE 1: the route.
+GameInfo
+{
+	AddEventHandlers = "RSQAS_Handler"
+}
+
+// THE ROUTE IS STARTED FROM NEW GAME: its own episode beside the game's own (no clearepisodes), as the Tutorial is
+// (RSQ Controls). It begins in the room. The name is a placeholder: the owner picks the route's name.
+episode RSQAR00
+{
+	name = "Arcade Route"
+	key = "a"
+}
+
+// THE ROOM, one copy per cluster number (tools/arcade/mkroom.py). Leaving a map for the copy in its own cluster shows no
+// story text (the handoff's trap 1); nointermission and noclustertext are on the room only, never in gamedefaults, so a
+// straight mapset keeps its tally and its story screens. A finished route leaves by "next" and ends at the title.
+map RSQAR00 "Route Room"
+{
+	cluster = 0
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR01 "Route Room"
+{
+	cluster = 1
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR02 "Route Room"
+{
+	cluster = 2
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR03 "Route Room"
+{
+	cluster = 3
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR04 "Route Room"
+{
+	cluster = 4
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR05 "Route Room"
+{
+	cluster = 5
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR06 "Route Room"
+{
+	cluster = 6
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR07 "Route Room"
+{
+	cluster = 7
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR08 "Route Room"
+{
+	cluster = 8
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR09 "Route Room"
+{
+	cluster = 9
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR10 "Route Room"
+{
+	cluster = 10
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR11 "Route Room"
+{
+	cluster = 11
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
+map RSQAR12 "Route Room"
+{
+	cluster = 12
+	next = "EndTitle"
+	nointermission
+	noclustertext
+	noautosavehint
+	sky1 = "SKY1"
+	allowjump
+	allowcrouch
+}
