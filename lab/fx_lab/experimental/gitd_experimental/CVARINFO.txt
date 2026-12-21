@@ -46,16 +46,16 @@ nosave int rsqgd_items = 1;              // keys and pickups drawn bright: 0 off
                                          //   armour, 3 + ammo and weapons
 
 // ---- reactions (each found by name; nothing happens without the other mod) ----
-nosave bool rsqgd_mb = false;            // (off by default since 2026-12-21) RSQ Miniboss: the map turns its colour and throbs while it lives
+nosave bool rsqgd_mb = true;             // RSQ Miniboss: the map turns its colour and throbs while it lives
 nosave int rsqgd_mb_colour = 1;          //   0 blood red, 1 the miniboss's own colour (RSQ Miniboss "colour"), 2 custom
 nosave color rsqgd_mb_custom = "ff 00 00";
-nosave bool rsqgd_mb_darken = false;     // (off by default since 2026-12-21)   the map darkens meanwhile (through the built-in DarkDoomZ's post-gain)
+nosave bool rsqgd_mb_darken = true;      //   the map darkens meanwhile (through the built-in DarkDoomZ's post-gain)
 nosave int rsqgd_mb_dark = 48;           //   by how much light
-nosave bool rsqgd_wave = false;          // (off by default since 2026-12-21) Gun Bonsai level-up: a gold wave rolls across the map's glow
+nosave bool rsqgd_wave = true;           // Gun Bonsai level-up: a gold wave rolls across the map's glow
 nosave color rsqgd_wave_color = "ff c0 20";
 nosave bool rsqgd_combo = false;         // (off by default since 2026-12-21) RSQ Score: the glow climbs with the kill chain
 nosave float rsqgd_combo_gain = 0.08;    //   per kill in the chain (up to 10)
-nosave bool rsqgd_slowmo = false;        // (off by default since 2026-12-21) RSQ SlowMo: the glow drains toward cold grey while time is slowed
+nosave bool rsqgd_slowmo = true;         // RSQ SlowMo: the glow drains toward cold grey while time is slowed
 
 // ---- custom look (profile Custom) ----
 nosave int rsqgd_c_floor_mode = 0;       // 0 any colour (1.1), 1 fixed (the sliders), 2 a profile's colours, 3 off
@@ -104,12 +104,12 @@ nosave bool rsqgd_skytint = false;       // Sky Tint: sky-ceiling rooms take the
 // machine, kept through every load, written to the config.
 nosave bool rsqne_neon = true;       // Neon Walls: a neon line on GITD's glow band, light texels glow, a scan line climbs
 nosave bool rsqne_liquids = false;   // (off by default: owner 2026-12-16 14:18, "TURN IT OFF BY DEFAULT") Living Liquids: liquids and screens glow on their own face, breathe and ripple
-nosave int rsqne_cfgver = 0;         // settings generation: 2 = the ten fight reactions turned off once (2026-12-21); 1 = Living Liquids turned off once (2026-12-16)
-nosave bool rsqne_blast = false;     // (off by default since 2026-12-21) Explosions: a blast heats its room through Doom's fire ramp and ripples out through the next rooms
-nosave bool rsqne_down = false;      // (off by default since 2026-12-21) DOWN Pain Red: while a player is DOWN the map drains toward Doom's pain red; a revive sweeps it white to gold
-nosave bool rsqne_splash = false;    // (off by default since 2026-12-21) Splash Flares: a death in a liquid flares the pool and the walls round it
-nosave bool rsqne_muzzle = false;    // (off by default since 2026-12-21) Muzzle Pulse: every shot flashes your room's neon
-nosave bool rsqne_boss = false;      // (off by default since 2026-12-21) Boss Heartbeat: while a miniboss lives every neon line and liquid beats red
+nosave int rsqne_cfgver = 0;         // settings generation: 3 = Combo Glow turned off once (2026-12-21; 2 was a build that wrongly turned ten rows off: 3 puts the other nine back on); 1 = Living Liquids turned off once (2026-12-16)
+nosave bool rsqne_blast = true;      // Explosions: a blast heats its room through Doom's fire ramp and ripples out through the next rooms
+nosave bool rsqne_down = true;       // DOWN Pain Red: while a player is DOWN the map drains toward Doom's pain red; a revive sweeps it white to gold
+nosave bool rsqne_splash = true;     // Splash Flares: a death in a liquid flares the pool and the walls round it
+nosave bool rsqne_muzzle = true;     // Muzzle Pulse: every shot flashes your room's neon
+nosave bool rsqne_boss = true;       // Boss Heartbeat: while a miniboss lives every neon line and liquid beats red
 nosave bool rsqne_variety = false;   // (off by default with Living Liquids: owner 2026-12-16 14:19) Liquid Variety: each pool takes one of 13 looks a map (tier-ladder colours, each its own motion)
 nosave bool rsqne_sheen = true;      // Liquid Sheen: with Living Liquids off, liquid floors get a smooth wet sheen and a soft moving highlight (no sparkles)
 nosave bool rsqne_showcase = false;  // Showcase: every 9 seconds a blast, the heartbeat, muzzle flashes or DOWN and revive play round you

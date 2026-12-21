@@ -173,15 +173,21 @@ class RSQNE_Handler : EventHandler
 			if (lv) lv.SetBool(false);
 			ver.SetInt(1);
 		}
-		// THE FIGHT REACTIONS OFF (owner 2026-12-21 18:40, after the rooms were measured 40% brighter ten kills into a fight: "i hate
-		// everything that 'reacts to the fight' or 'makes the room grow mean'"): the new default for all ten, and once for a config
-		// that already holds them on (rsqne_cfgver 2). Every row is still in the menu; after this the menu decides.
-		if (ver && ver.GetInt() < 2)
+		// COMBO GLOW OFF (owner 2026-12-21 18:49, after a wall was measured 40% brighter ten kills into a fight: "COMBO GLOW"): the
+		// new default, and once for a config that already has it on (rsqne_cfgver 3); after that the menu decides.
+		// Generation 2 was build R1 of the same evening, which wrongly switched ten rows off, nine of them never asked for:
+		// a config that R1 wrote (exactly 2) gets those nine back on here.
+		if (ver && ver.GetInt() < 3)
 		{
-			static const String off[] = { "rsqgd_mb", "rsqgd_mb_darken", "rsqgd_wave", "rsqgd_combo", "rsqgd_slowmo", "rsqne_blast", "rsqne_down", "rsqne_splash", "rsqne_muzzle", "rsqne_boss" };
-			for (int i = 0; i < off.Size(); i++) { let c = RSQGD_CvKeep.Get(off[i], players[consoleplayer]); if (c) c.SetBool(false); }
-			ver.SetInt(2);
-			Console.Printf("RSQ Glow In The Dark: the rooms no longer react to the fight (Combo Glow, Muzzle Pulse, Explosions, the miniboss's color and darkness, and six more are off). Their rows are still in Options > RSQ Glow In The Dark.");
+			if (ver.GetInt() == 2)
+			{
+				static const String back[] = { "rsqgd_mb", "rsqgd_mb_darken", "rsqgd_wave", "rsqgd_slowmo", "rsqne_blast", "rsqne_down", "rsqne_splash", "rsqne_muzzle", "rsqne_boss" };
+				for (int i = 0; i < back.Size(); i++) { let c = RSQGD_CvKeep.Get(back[i], players[consoleplayer]); if (c) c.SetBool(true); }
+			}
+			let cg = RSQGD_CvKeep.Get("rsqgd_combo", players[consoleplayer]);
+			if (cg) cg.SetBool(false);
+			ver.SetInt(3);
+			Console.Printf("RSQ Glow In The Dark: Combo Glow is off now. Its row is in Options > RSQ Glow In The Dark.");
 		}
 		if (preview) { Level.setFrozen(previewWasFrozen != 0); preview = false; }
 		int n = Level.Sectors.Size();
