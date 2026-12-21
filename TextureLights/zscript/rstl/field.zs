@@ -37,7 +37,8 @@ extend class RSTL_Handler
 
 	void FieldAsk()
 	{
-		int l = Wads.CheckNumForFullName("shaders/rsqne/wall.fp");
+		int l = Wads.CheckNumForFullName("shaders/rsqne/world.fp");      // (the merged pack: walls, floors and screens in one program, tools/field/merge_programs.py)
+		if (l < 0) l = Wads.CheckNumForFullName("shaders/rsqne/wall.fp");
 		String t = l >= 0 ? Wads.ReadLump(l) : "";
 		fldWorld = t.IndexOf("RF_Field") >= 0 ? 1 : 2;
 		if (fldWorld == 2 && rstl_field)

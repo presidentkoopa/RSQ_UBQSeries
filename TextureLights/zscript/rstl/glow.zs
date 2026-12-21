@@ -65,6 +65,61 @@ extend class RSTL_Handler
 	// lintel), read from the line itself. RSTLGLX (a fourth picture, two wide like the others): left the floor's two
 	// edges, right the ceiling's; each height + 2048 in 12 bits, 0 none. The shader needs no texel behind the wall.
 	transient Array<double> glEh;
+	// NO LEDGE NEAR (structure lane 2026-12-21). A wall pixel looked through eighteen texels for a ledge's edge above it and
+	// an underside's below it, and on most walls there is none: their own foot and top are edges too, and never count
+	// (RF_Ledge: 3 units clear of both). So each texel says it once, in the two bits its pointer leaves free: RSTLGLS
+	// x + 256, blue: + 64 NO floor's edge within a texel stands higher than the lowest floor of the lines that pass here,
+	// + 128 NO ceiling's edge hangs lower than their highest ceiling. With the bit no edge could pass the shader's own
+	// test, so it need not look: the same picture. Wherever it is not certain (a cell's rim, a slope, a door or a lift
+	// near, a cell not worked out or not painted yet) the bits are off and the shader looks as before.
+	transient Array<double> glMn, glMx;         // per texel: the lowest floor and the highest ceiling beside a line that passes through it
+	transient Array<double> glTopF, glLowC;     // per texel: its highest floor's edge, its lowest ceiling's
+	transient bool glPoly;                      // the map has walls that travel (polyobjects): then every wall looks as before
+	int LedgeSpan(Line l, double x0, double y0, double x1, double y1)      // (gives the work done, for the caller's budget)
+	{
+		Sector fs = l.frontsector, bs = l.backsector;
+		if (!fs) return 0;
+		double mn = fs.floorplane.ZatPoint(l.v1.p), mx = fs.ceilingplane.ZatPoint(l.v1.p);
+		if (bs) { mn = min(mn, bs.floorplane.ZatPoint(l.v1.p)); mx = max(mx, bs.ceilingplane.ZatPoint(l.v1.p)); }
+		if (fs.floorplane.isSlope() || fs.ceilingplane.isSlope() || (bs && (bs.floorplane.isSlope() || bs.ceilingplane.isSlope()))) { mn = -1.0e6; mx = 1.0e6; }
+		double ll = max(1.0, l.delta.Length()), st = 6.0 / ll;
+		// only the piece of the line inside the cell
+		double ua = 0, ub = 1;
+		if (abs(l.delta.x) > 0.01) { double p = (x0 - 6 - l.v1.p.x) / l.delta.x, q = (x1 + 6 - l.v1.p.x) / l.delta.x; ua = max(ua, min(p, q)); ub = min(ub, max(p, q)); }
+		if (abs(l.delta.y) > 0.01) { double p = (y0 - 6 - l.v1.p.y) / l.delta.y, q = (y1 + 6 - l.v1.p.y) / l.delta.y; ua = max(ua, min(p, q)); ub = min(ub, max(p, q)); }
+		int done = 0;
+		for (double u = ua; u <= ub + st; u += st)
+		{
+			done++;
+			double qx = l.v1.p.x + l.delta.x * min(u, 1.0), qy = l.v1.p.y + l.delta.y * min(u, 1.0);
+			if (qx < x0 - 6 || qx > x1 + 6 || qy < y0 - 6 || qy > y1 + 6) continue;
+			for (int k = 0; k < 4; k++)      // (the texels round the place: one the line only clips at a corner is not missed)
+			{
+				int i = int(floor((qx + (k & 1 ? 4.5 : -4.5) - x0) / TEXEL)), j = int(floor((y1 - qy + (k & 2 ? 4.5 : -4.5)) / TEXEL));
+				if (i < 0 || i >= G || j < 0 || j >= G) continue;
+				int idx = j * G + i;
+				if (mn < glMn[idx]) glMn[idx] = mn;
+				if (mx > glMx[idx]) glMx[idx] = mx;
+			}
+		}
+		return done;
+	}
+	int LedgeBits(int idx, int x, int y)
+	{
+		if (glPoly || x == 0 || y == 0 || x == G - 1 || y == G - 1) return 0;
+		if (glMn[idx] > 0.9e6) return 0;            // no line passes here: no wall, nobody asks
+		int b = 192;
+		double lo = glMn[idx] + 1.9, hi = glMx[idx] - 1.9;
+		for (int dy = -G; dy <= G; dy += G)
+			for (int dx = -1; dx <= 1; dx++)
+			{
+				int o = idx + dy + dx;
+				if (glUseT[o]) return 0;
+				if (glTopF[o] > lo) b &= ~64;
+				if (glLowC[o] < hi) b &= ~128;
+			}
+		return b;
+	}
 	int EdgeH(int at) { return glEd[at] <= GL_EDGE ? clamp(int(floor(glEh[at] + 0.5)) + 2048, 1, 4095) : 0; }
 	void EdgeAdd(int base, double d, double nx, double ny, double h)
 	{
@@ -295,6 +350,7 @@ extend class RSTL_Handler
 			if (glTS.Size() != nn) { glTS.Resize(nn); glZF.Resize(nn); glZC.Resize(nn); glDF.Resize(nn); glDC.Resize(nn); }
 			if (glThin.Size() != nn) glThin.Resize(nn);
 			if (glUseT.Size() != nn) glUseT.Resize(nn);
+			if (glMn.Size() != nn) { glMn.Resize(nn); glMx.Resize(nn); glTopF.Resize(nn); glLowC.Resize(nn); }
 			if (glEd.Size() != nn * 6) { glEd.Resize(nn * 6); glEx.Resize(nn * 6); glEy.Resize(nn * 6); glEh.Resize(nn * 6); }
 			if (useLine.Size() != level.lines.Size()) UseBuild();
 			while (left > 0 && glAt < nn)
@@ -304,7 +360,7 @@ extend class RSTL_Handler
 				Sector sec = level.PointInSector(p);
 				double fz = sec.floorplane.ZatPoint(p), cz = sec.ceilingplane.ZatPoint(p);
 				left -= 3;
-				glDF[idx] = 1000; glDC[idx] = 1000; glZF[idx] = fz; glZC[idx] = cz; glThin[idx] = 0; glUseT[idx] = 0;
+				glDF[idx] = 1000; glDC[idx] = 1000; glZF[idx] = fz; glZC[idx] = cz; glThin[idx] = 0; glUseT[idx] = 0; glMn[idx] = 1.0e6; glMx[idx] = -1.0e6;
 				for (int k = 0; k < 6; k++) glEd[idx * 6 + k] = 1000;
 				if (cz - fz < 2 || !level.IsPointInLevel((p.x, p.y, fz + 1))) glTS[idx] = -1;
 				else if (sec.floorplane.isSlope() || sec.ceilingplane.isSlope()) glTS[idx] = -2;
@@ -323,6 +379,7 @@ extend class RSTL_Handler
 				left--;
 				double ax = l.v1.p.x, ay = l.v1.p.y, bx = l.v2.p.x, by = l.v2.p.y;
 				if (max(ax, bx) + GL_FAR < x0 || min(ax, bx) - GL_FAR > x1 || max(ay, by) + GL_FAR < y0 || min(ay, by) - GL_FAR > y1) continue;
+				left -= LedgeSpan(l, x0, y0, x1, y1);
 				Sector fs = l.frontsector, bs = l.backsector;
 				if (!fs || fs == bs) continue;
 				double ff = fs.floorplane.ZatPoint(l.v1.p), fc = fs.ceilingplane.ZatPoint(l.v1.p);
@@ -475,6 +532,13 @@ extend class RSTL_Handler
 		}
 		// the three pictures as runs, and the cell's sectors
 		// (this cell's old runs are left in the lists: a cell is worked out again only when a door or lift moves)
+		for (int k = 0; k < nn; k++)
+		{
+			int a = EdgeH(k * 6), b = EdgeH(k * 6 + 1);
+			glTopF[k] = max(a ? a - 2048 : -1.0e6, b ? b - 2048 : -1.0e6);
+			a = EdgeH(k * 6 + 3); b = EdgeH(k * 6 + 4);
+			glLowC[k] = min(a ? a - 2048 : 1.0e6, b ? b - 2048 : 1.0e6);
+		}
 		for (int layer = 0; layer < 8; layer++)
 		{
 			glFirst[t * 8 + layer] = glPos.Size();
@@ -497,7 +561,7 @@ extend class RSTL_Handler
 						else if (layer >= 3)
 						{
 							int eb = idx * 6 + (layer == 4 ? 3 : 0);
-							if (layer == 5) col = (EdgeA(eb + 1) << 16) | (EdgeA(eb + 4) << 8) | glPt[idx];
+							if (layer == 5) col = (EdgeA(eb + 1) << 16) | (EdgeA(eb + 4) << 8) | glPt[idx] | LedgeBits(idx, x, y);
 							else col = (EdgeD(eb) << 16) | (EdgeA(eb) << 8) | EdgeD(eb + 1);
 							if (col) col |= 0xFF000000;
 						}

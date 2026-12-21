@@ -13,9 +13,9 @@ MINE = ['My Style 1', 'My Style 2', 'My Style 3']
 CV = {'RSQGD': 'rsqgd_mylook', 'RSENV': 'rsenv_mylook', 'RSTL': 'rstl_mylook'}
 ROWS = [   # (row, tip key, tip)
  ('{P}Look "Global Style", "{P}_Looks"', 'GlobalStyle',
-  'One choice sets the whole look at once: color, darkness, neon, Wireframe World, shadows, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style.'),
+  'One choice sets the whole look at once: color, darkness, neon, Wireframe World, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style.'),
  ('{P}LookPart "Light From", "{P}_Looks", 1', 'LightFrom',
-  'Takes only the light of a style: darkness, shadows, smoke and glow. Everything else stays as it is, so the light of one style can go with the lines of another. Mixed: the light matches no style.'),
+  'Takes only the light of a style: darkness, smoke and glow. Everything else stays as it is, so the light of one style can go with the lines of another. Mixed: the light matches no style.'),
  ('{P}LookPart "Neon Lines From", "{P}_Looks", 2', 'NeonLinesFrom',
   'Takes only the lines of a style: neon, Wireframe World, grid and Music Pulse. Mixed: the lines match no style.'),
  ('{P}LookPart "Sky And Weather From", "{P}_Looks", 3', 'SkyAndWeatherFrom',

@@ -18,9 +18,9 @@ class RSQML_GPose
 {
 	const ARM_MAX = 96.0;
 
-	static clearscope double UnitsPerMeter() { let c = CVar.FindCVar("vr_vunits_per_meter"); double u = c ? c.GetFloat() : 34.0; return u > 1.0 ? u : 34.0; }
+	static clearscope double UnitsPerMeter() {  double u = vr_vunits_per_meter; return u > 1.0 ? u : 34.0; }
 	static clearscope double Stretch() { double ps = level.pixelstretch; return ps > 0.1 ? ps : 1.2; }
-	static clearscope bool MainIsLeft() { let cs = CVar.FindCVar("vr_control_scheme"); return cs && cs.GetInt() >= 10; }
+	static clearscope bool MainIsLeft() {  return vr_control_scheme >= 10; }
 	static clearscope bool IsLeft(int hand) { return (hand == 0) == MainIsLeft(); }
 
 	static clearscope bool PoseGood(PlayerPawn pmo, int hand)
@@ -46,10 +46,8 @@ class RSQML_GPose
 	{
 		let p = pmo.player;
 		double u = UnitsPerMeter(), ps = Stretch();
-		let adj = CVar.FindCVar("vr_height_adjust");
-		double hmdH = (pmo.HmdPosition.y + (adj ? adj.GetFloat() : 0)) * u / ps;
-		let cb = CVar.FindCVar("vr_crouch_use_button");
-		double h = (cb && cb.GetBool()) ? StandEyeHeight(pmo) : hmdH;
+		double hmdH = (pmo.HmdPosition.y + (vr_height_adjust)) * u / ps;
+		double h = (vr_crouch_use_button) ? StandEyeHeight(pmo) : hmdH;
 		return (pmo.Pos.x, pmo.Pos.y, p.viewz + hmdH - h);
 	}
 	static clearscope Vector3 Metric(Vector3 v) { return (v.x, v.y, v.z * Stretch()) / UnitsPerMeter(); }
@@ -99,7 +97,7 @@ class RSQML_GCopy : StaticEventHandler
 	bool palmsSaid;
 
 	static RSQML_GCopy Get() { return RSQML_GCopy(StaticEventHandler.Find("RSQML_GCopy")); }
-	static clearscope int Opt(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
+	static clearscope int Opt(Name n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
 	static double NowMs() { return gametic * 1000.0 / TICRATE; }
 	static bool Dbg() { return Opt("rsqml_debug", 0) >= 1; }
 

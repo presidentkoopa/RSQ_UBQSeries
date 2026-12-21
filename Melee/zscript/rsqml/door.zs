@@ -607,7 +607,7 @@ class RSQML_Door : StaticEventHandler
 		}
 	}
 
-	private ui void Refresh(String cv, String def, PlayerInfo me, out Array<int> keys, out String from)
+	private ui void Refresh(Name cv, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
 		let c = RSQML_CvKeep.Get(cv, me);
 		String s = c ? c.GetString() : def;

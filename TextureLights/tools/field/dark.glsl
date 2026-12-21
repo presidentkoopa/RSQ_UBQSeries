@@ -88,7 +88,7 @@ float RD_Rooms(vec3 n, float lv, float sky, out vec3 back)
 	float fade = 1.0 - smoothstep(1400.0, 1536.0, max(eye.x, eye.y));
 	if (!RD_Bit(8, id))
 	{
-		back = RF_Room(n, texelFetch(hdrtex, RF_H(3, 0), 0).b);
+		back = RF_Room(n, RF_N3.b);
 		if (!RD_Bit(24, id)) return 1.0;
 		// the open sky's group: its soft edge indoors is daylight coming in, and a sill or a door frame that is as
 		// bright as the yard (in the group, but under a roof) takes the darkness as the yard does

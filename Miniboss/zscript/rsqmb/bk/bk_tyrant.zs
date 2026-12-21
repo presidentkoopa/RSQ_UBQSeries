@@ -20,7 +20,7 @@ class RSQMB_BK_RS_BlackCybieEX : RSQMB_BigKit
 	// one monster off its portal's roster (RS_PortalSummons' DropItems), weighted by amount as RandomSpawner does
 	static Class<Actor> PortalPick()
 	{
-		String sn = "RS_PortalSummons";
+		Name sn = 'RS_PortalSummons';
 		Class<Actor> sc = sn;
 		if (!sc) return null;
 		let def = GetDefaultByType(sc);

@@ -34,7 +34,7 @@ class RSQWP_WhipWeapon : Weapon
 	void Tend(PlayerPawn pmo)
 	{
 		let w = RSQWP_Whip.Get();
-		if (!pmo || !pmo.player || !w || !RSQWP_Util.Flag("rsqwp_on", true)) return;
+		if (!pmo || !pmo.player || !w || !rsqwp_on) return;
 		int hand = Hand();
 		int i = pmo.PlayerNumber() * 2 + hand;
 		// DRAWN THIS TIC (owner 11-05 04:17, from a holster: "the whip and handle are far, far apart"): the weapon was not

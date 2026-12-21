@@ -15,6 +15,7 @@ version "4.10"
 // VERSION 4.10, as REMA's: every method the ring relies on was audited against that line.
 // The include order is REMA's: shim first, then compat readers, the stat pair, the ring.
 
+#include "zscript/wheel/cvkeep.zs"   // settings read by name, kept (tools/cvkeep)
 #include "zscript/wheel/handsync.zs"   // RSQWR_HandSync: the frame's hand carried to the body this tic (tools/handsync)
 #include "zscript/wheel/lookup.zs"   // RSQWR_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
 #include "zscript/wheel/fakelight.zs"   // RSQWR_FakeLights: RSQ Glow In The Dark's Fake Lights, asked by name (tools/core/fakelight_template.zs, stamped)

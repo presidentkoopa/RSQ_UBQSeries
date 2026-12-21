@@ -71,12 +71,11 @@ class RSQPL_Log : EventHandler
 	// frame rate (ui: the renderer's own clock)
 	ui int fFrames, fSecondAt, fLastMs, fWorst, fSum, fHitches;
 
-	static clearscope bool On() { let c = CVar.FindCVar("rsqpl_on"); return c && c.GetBool(); }
+	static clearscope bool On() { let c = RSQPL_CvKeep.Find("rsqpl_on"); return c && c.GetBool(); }
 
 	static double Vu()
 	{
-		let c = CVar.FindCVar("vr_vunits_per_meter");
-		double v = c ? c.GetFloat() : 34;
+		double v = vr_vunits_per_meter;
 		return v > 0 ? v : 34;
 	}
 
@@ -88,7 +87,7 @@ class RSQPL_Log : EventHandler
 		pHave = false; pTics = 0; hurtTic = 0;
 		mHave = false; MoveClear();
 		if (!On() || e.IsSaveGame) return;
-		Console.Printf("RSQLOG t%d MAP %s \"%s\" monsters %d skill %d", level.maptime, level.MapName, level.LevelName, level.total_monsters, CVar.FindCVar("skill") ? CVar.FindCVar("skill").GetInt() : -1);
+		Console.Printf("RSQLOG t%d MAP %s \"%s\" monsters %d skill %d", level.maptime, level.MapName, level.LevelName, level.total_monsters, RSQPL_CvKeep.Find("skill") ? RSQPL_CvKeep.Find("skill").GetInt() : -1);
 	}
 
 	override void WorldUnloaded(WorldEvent e)
@@ -251,7 +250,7 @@ class RSQPL_Log : EventHandler
 		let mw = p.ReadyWeapon, ow = p.OffhandWeapon;
 		string s = String.Format("%s, vel %.1f, keepmomentum %d, vr_momentum %d, main %s, off %s",
 			pmo.pos.z <= pmo.floorz + 0.5 ? "on floor" : "in air", pmo.vel.xy.Length(), p.keepmomentum ? 1 : 0,
-			CVar.FindCVar("vr_momentum") ? CVar.FindCVar("vr_momentum").GetInt() : -1,
+			RSQPL_CvKeep.Find("vr_momentum") ? RSQPL_CvKeep.Find("vr_momentum").GetInt() : -1,
 			mw ? mw.GetClassName() : 'nothing', ow ? ow.GetClassName() : 'nothing');
 		if (hurtTic > 0 && level.maptime - hurtTic <= 10) s = s .. String.Format(", hurt %d tics ago by %s", level.maptime - hurtTic, hurtBy);
 		let sec = pmo.CurSector;

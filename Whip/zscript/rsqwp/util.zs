@@ -23,19 +23,19 @@ class RSQWP_Util
 	// the level's own pixel ratio, read live (Quest teardown apply/01 2.2): 1.2 on stock maps
 	static clearscope double PS() { double v = level ? level.pixelstretch : 1.2; return v > 0 ? v : 1.2; }
 
-	static clearscope double Num(String n, double d)
+	static clearscope double Num(Name n, double d)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQWP_CvKeep.Find(n);
 		return c ? c.GetFloat() : d;
 	}
-	static clearscope int Opt(String n, int d)
+	static clearscope int Opt(Name n, int d)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQWP_CvKeep.Find(n);
 		return c ? c.GetInt() : d;
 	}
-	static clearscope bool Flag(String n, bool d)
+	static clearscope bool Flag(Name n, bool d)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQWP_CvKeep.Find(n);
 		return c ? c.GetBool() : d;
 	}
 

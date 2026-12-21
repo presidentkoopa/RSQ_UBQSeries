@@ -40,8 +40,8 @@ class RSQFF_Burner : Actor
 
 	Default { +NOBLOCKMAP +DONTSPLASH +NOTELEPORT }
 
-	static double SNum(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
-	static bool SFlag(String n, bool d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetBool() : d; }
+	static double SNum(Name n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static bool SFlag(Name n, bool d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetBool() : d; }
 
 	void Ignite(int burn, int sputter)
 	{
@@ -52,7 +52,7 @@ class RSQFF_Burner : Actor
 		litTic = level.maptime;
 		flick = 1.0;
 		green = 70;
-		crackle = SFlag("rsqff_sound", true);
+		crackle = rsqff_sound;
 		if (crackle) A_StartSound("rsqff/burn", CHAN_BODY, CHANF_LOOPING, 0.28, 1.4);
 	}
 
@@ -61,7 +61,7 @@ class RSQFF_Burner : Actor
 	{
 		burnTotal = from.burnTotal; burnLeft = from.burnLeft; sput = from.sput; sputTotal = from.sputTotal; litTic = from.litTic;
 		dark = from.dark; darkFade = from.darkFade; flick = from.flick; green = from.green;
-		crackle = SFlag("rsqff_sound", true);
+		crackle = rsqff_sound;
 		if (crackle) A_StartSound("rsqff/burn", CHAN_BODY, CHANF_LOOPING, 0.28, 1.4);
 	}
 
@@ -102,7 +102,7 @@ class RSQFF_Burner : Actor
 		LightOff();
 		A_StopSound(CHAN_BODY);
 		crackle = false;
-		if (SFlag("rsqff_sound", true)) A_StartSound("rsqff/out", CHAN_BODY, 0, 0.5, 1.4);
+		if (rsqff_sound) A_StartSound("rsqff/out", CHAN_BODY, 0, 0.5, 1.4);
 		Smoke(6, false);   // FF11 (11-16): the burn-out puff only with Smoke on
 	}
 
@@ -116,7 +116,7 @@ class RSQFF_Burner : Actor
 		// FF13 (11-16): Sounds turned off while it burns stops the crackle, turned on starts it (checked twice a second)
 		if ((level.maptime & 15) == 0)
 		{
-			bool want = SFlag("rsqff_sound", true);
+			bool want = rsqff_sound;
 			if (want != crackle)
 			{
 				crackle = want;
@@ -134,7 +134,7 @@ class RSQFF_Burner : Actor
 		if (dark && darkFade <= 0) { LightOff(); return; }
 		bool step = level.maptime >= flickNext;
 		if (!step && darkFade <= 0) return;
-		int every = sput > 0 ? 2 : clamp(int(SNum("rsqff_flicker", 4)), 1, 35);
+		int every = sput > 0 ? 2 : clamp(int(double(rsqff_flicker)), 1, 35);
 		if (step)
 		{
 			flickNext = level.maptime + every;
@@ -152,14 +152,14 @@ class RSQFF_Burner : Actor
 			else flick = clamp(flick + frandom[RSQFF_Light](-0.07, 0.07), 0.86, 1.06);
 			green = clamp(green + random[RSQFF_Light](-12, 12), 45, 95);
 		}
-		double rad = clamp(SNum("rsqff_radius", 140), 32, 600) * flick;
+		double rad = clamp(double(rsqff_radius), 32, 600) * flick;
 		double bright = 1.0;
 		// the last two seconds it dies away
 		int fade = 2 * TICRATE;
 		if (burnLeft < fade) rad *= 0.25 + 0.75 * burnLeft / double(fade);
 		if (burnLeft < fade) bright = 0.4 + 0.6 * burnLeft / double(fade);
 		if (dark) { darkFade--; rad *= max(0.0, darkFade / 15.0); }
-		if (SFlag("rsqff_subdued", false)) { rad *= 2; bright *= 0.5; }
+		if (rsqff_subdued) { rad *= 2; bright *= 0.5; }
 		if (rad < 4) { LightOff(); return; }
 		Color c = Color(255, int(255 * bright), int(green * bright), int(26 * bright));
 		// THE FIELD (field.zs): RSQ Texture Lights shows the light, out to what a dynamic light of this radius lit
@@ -196,7 +196,7 @@ class RSQFF_Burner : Actor
 		// the flame: a puff a tic, rising and shrinking
 		A_SpawnParticleEx(0xFFFFFF, texFlame, STYLE_Add, SPF_FULLBRIGHT, 7, frandom[RSQFF_Fx](3.0, 4.5) * lv * (sput > 0 ? frandom[RSQFF_Fx](0.4, 1.3) : 1.0),
 			0, t.x, t.y, t.z, frandom[RSQFF_Fx](-0.15, 0.15), frandom[RSQFF_Fx](-0.15, 0.15), frandom[RSQFF_Fx](0.25, 0.55), 0, 0, 0.02, 0.95, -1, -0.35);
-		if (SFlag("rsqff_sparks", true))
+		if (rsqff_sparks)
 		{
 			int n = sput > 0 ? 3 : (level.maptime % 3 == 0 ? 1 : 0);
 			for (int i = 0; i < n; i++)
@@ -206,12 +206,12 @@ class RSQFF_Burner : Actor
 					frandom[RSQFF_Fx](-sp, sp), frandom[RSQFF_Fx](-sp, sp), frandom[RSQFF_Fx](0.3, sp), 0, 0, -0.12, 1.0, -1, -0.03);
 			}
 		}
-		if (SFlag("rsqff_smoke", false) && level.maptime % 4 == 0) Smoke(1, false);
+		if (rsqff_smoke && level.maptime % 4 == 0) Smoke(1, false);
 	}
 
 	void Smoke(int n, bool force)
 	{
-		if (!force && !SFlag("rsqff_smoke", false)) return;
+		if (!force && !rsqff_smoke) return;
 		Tex();
 		Vector3 t = TipOffset();
 		for (int i = 0; i < n; i++)
@@ -360,11 +360,11 @@ class RSQFF_Flare : RSQFF_Burner
 		if (bDestroyed || IsFrozen()) return;
 		age++;
 		// FF1 (11-16): Sounds off silences the bounce knock too
-		if (age % 16 == 1) BounceSound = SFlag("rsqff_sound", true) ? Sound("rsqff/bounce") : Sound("");
+		if (age % 16 == 1) BounceSound = rsqff_sound ? Sound("rsqff/bounce") : Sound("");
 		// SHOOT OUT FLARES (rsqff_shootout): shootable while it burns, unless something holds it (pass-through)
 		if (age % 8 == 1)
 		{
-			bool shoot = !spent && !bTHRUACTORS && SFlag("rsqff_shootout", false);
+			bool shoot = !spent && !bTHRUACTORS && rsqff_shootout;
 			if (bSHOOTABLE != shoot) bSHOOTABLE = shoot;
 		}
 		bool grounded = pos.z <= floorz + 0.25 || bOnMobj;

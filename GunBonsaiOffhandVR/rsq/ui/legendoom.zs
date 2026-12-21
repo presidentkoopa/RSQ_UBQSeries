@@ -82,11 +82,14 @@ class RSQGB_LDHud : StaticEventHandler
 	}
 
 	// ---- settings ----
-	static ui bool Row(String n)
+	static ui bool Row(Name n)
 	{
-		let cv = CVar.GetCVar(n, players[consoleplayer]);
+		let cv = RSQGB_CvKeep.Get(n, players[consoleplayer]);
 		return !cv || cv.GetBool();
 	}
+	// the two rows' switches, read once a tic (12-21)
+	transient ui int rowsAt; transient ui bool cardOnT, rowOnT;
+	ui void RowsNow() { if (rowsAt != gametic + 1) { rowsAt = gametic + 1; cardOnT = CardOn(); rowOnT = RowOn(); } }
 	static ui bool CardOn() { return Row("rsqgb_ld_card"); }
 	static ui bool RowOn() { return Row("rsqgb_ld_row"); }
 
@@ -103,13 +106,20 @@ class RSQGB_LDHud : StaticEventHandler
 		}
 		return "";
 	}
-	static ui void Scan(Actor mo, out Array<String> into)
+	// (structure lane, 2026-12-21: what a class name says is worked out once per class and kept. A Brutal Doom player carries
+	// over 200 items, and each one's name was taken apart, up to nine string joins, on every tic.)
+	transient ui Map<Name, int> clsAt;       // a class -> its place in clsKey
+	transient ui Array<String> clsKey;       // "Slot|Power", "" for a class that is not a LegenDoom weapon power
+	ui void Scan(Actor mo, out Array<String> into)
 	{
 		into.Clear();
 		for (let i = mo.Inv; i; i = i.Inv)
 		{
-			String k = Parse(i.GetClassName());
-			if (k != "") into.Push(k);
+			Name n = i.GetClassName();
+			int at; bool ok;
+			[at, ok] = clsAt.CheckValue(n);
+			if (!ok) { at = clsKey.Size(); clsKey.Push(Parse(n)); clsAt.Insert(n, at); }
+			if (clsKey[at].Length()) into.Push(clsKey[at]);
 		}
 	}
 	// UiTick's scan (performance, 2026-11-27). Scan ran every tic over the whole inventory (a Brutal Doom player carries a
@@ -280,7 +290,7 @@ class RSQGB_LDHud : StaticEventHandler
 			cLive = true;
 		}
 		if (cLive && gametic - cT0 > CARD_T + FOLD_T) cLive = false;
-		if (cLive && CardOn()) HideLD();
+		if (cLive) { RowsNow(); if (cardOnT) HideLD(); }
 	}
 
 	// LegenDoom's pickup screen: EffectScreen's four HudMessages (ids 12300..12303). The engine files an ACS message under
@@ -405,9 +415,12 @@ class RSQGB_LDHud : StaticEventHandler
 		if (menuactive != Menu.Off || automapactive || screenblocks > 11) return;
 		let p = players[consoleplayer];
 		if (!p.mo || !primed) return;
-		bool card = CardOn(), rowOn = RowOn();
+		RowsNow();
+		bool card = cardOnT, rowOn = rowOnT;
 		if (!card && !rowOn) return;
 		if (cLive && card) HideLD();
+		// no LegenDoom power held and no card up: nothing below draws (12-21)
+		if (!havePow.Size() && !(cLive && card && gametic - cT0 + e.FracTic < CARD_T + FOLD_T)) return;
 		let gb = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));
 		if (!geo) geo = new("TFLV_HUD");
 		if (!white.IsValid()) white = TexMan.CheckForTexture("RSQWHITE", TexMan.Type_Any);

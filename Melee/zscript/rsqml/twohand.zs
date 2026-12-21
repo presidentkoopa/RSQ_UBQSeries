@@ -59,7 +59,7 @@ class RSQML_TwoHand : StaticEventHandler
 	// your hands are free or full or whatever"): a hand holding a gun counts too, and plays the move by its Melee menu row
 	// (on: level 1). Gun Bonsai VR answers no move levels since 2026-11-25 (its service's Unlocks() is false), so that is
 	// what every hand plays. A fist in the hand still counts as before.
-	static Weapon, int Best(PlayerPawn pmo, String short, String cvarName)
+	static Weapon, int Best(PlayerPawn pmo, String short, Name cvarName)
 	{
 		Weapon best = null;
 		int lv = 0;
@@ -336,7 +336,7 @@ class RSQML_TwoHand : StaticEventHandler
 		int dmg = int(RSQML.Num("GroundPound.damage", lv, 0, 30) * k);
 		let gb = RSQML.GB();
 		bool kd = RSQML.GBLevel(g, "Knockdown") > 0;
-		bool bounce = RSQML.SVI("rsqml_pound_bounce", 1) != 0;
+		bool bounce = (rsqml_pound_bounce ? 1 : 0) != 0;
 		Actor inf = RSQML.Blow(pmo, g, at);
 		int n = 0;
 		let it = BlockThingsIterator.Create(pmo, r);
@@ -372,7 +372,7 @@ class RSQML_TwoHand : StaticEventHandler
 			RSQML_Ring.At(at + (0, 0, 2), true, r * 0.6, 0.7, 2);
 		}
 		RSQML_PixelWave.At(at, r);   // THE SHOCKWAVE (owner 11-10): the rainbow pixel ring along the floor out to the reach (sparks.zs)
-		if (RSQML.SVI("rsqml_pound_fx", 1) > 0) RSQML_Pound.Fire(pmo, (at.xy, pmo.floorz), r, lv);   // the cracks, rocks, dust wall and the rest (pound.zs)
+		if (rsqml_pound_fx > 0) RSQML_Pound.Fire(pmo, (at.xy, pmo.floorz), r, lv);   // the cracks, rocks, dust wall and the rest (pound.zs)
 		int q = k > 1.0 ? 2 : 1;
 		pmo.A_QuakeEx(q, q, 2 * q, 8 * q, 0, r, "", QF_SCALEDOWN);
 		RSQ_Buzz.Start(pmo, 0, 1.0, 10 * q);

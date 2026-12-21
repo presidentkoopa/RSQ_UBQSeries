@@ -10,7 +10,7 @@ class RSQMN_Act play
 	static int Of(Actor a)
 	{
 		if (!a) return 0;
-		String n = "RSQMB_ActPhase";   // a string first: resolved at run time, so RSQ Miniboss need not be loaded
+		Name n = 'RSQMB_ActPhase';   // a string first: resolved at run time, so RSQ Miniboss need not be loaded
 		Class<Inventory> c = n;
 		return c ? a.CountInv(c) : 0;
 	}

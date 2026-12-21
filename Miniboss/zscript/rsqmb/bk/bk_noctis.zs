@@ -61,7 +61,7 @@ class RSQMB_BK_RS_BlackArchEX : RSQMB_BigKit
 		// its own Death (3 x RS_BlackArchEXVoid): one is the Big Boss's body, two are its summons
 		let nb = SwapBody(t, h, "RS_BlackArchEXVoid");
 		if (!nb) return;
-		String cn = "RS_BlackArchEXVoid";    // a string first: resolved at run time (loads without RSQ Monsters)
+		Name cn = 'RS_BlackArchEXVoid';    // a string first: resolved at run time (loads without RSQ Monsters)
 		Class<Actor> c = cn;
 		let p = t.Victim();
 		Vector2 rt = (sin(nb.angle), -cos(nb.angle));
@@ -75,7 +75,7 @@ class RSQMB_BK_RS_BlackArchEX : RSQMB_BigKit
 	}
 
 	// the Black Knight's body swap (bigacts.zs KnightBody): the new body where it stands, its health kept
-	static play Actor SwapBody(RSQMB_Tele t, RSQMB_Handler h, String cn)
+	static play Actor SwapBody(RSQMB_Tele t, RSQMB_Handler h, Name cn)
 	{
 		let b = t.b;
 		let old = b ? b.mb : null;

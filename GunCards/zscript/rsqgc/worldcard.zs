@@ -195,7 +195,7 @@ class RSQGC_WorldCard play
 		Vector3 toEye = (eye - hp).Unit();
 		Vector3 right = (toEye.y, -toEye.x, 0);
 		if (right.Length() > 0.01) right = right.Unit();
-		double u = RSQGC_GunCard.cv("vr_vunits_per_meter", 34) / 100.0;   // map units per cm (0.34 at QuestZDoom's 34 a metre)
+		double u = vr_vunits_per_meter / 100.0;   // map units per cm (0.34 at QuestZDoom's 34 a metre)
 		if (!full)
 		{
 			// over the wrist: up from the hand, toward the eye a little

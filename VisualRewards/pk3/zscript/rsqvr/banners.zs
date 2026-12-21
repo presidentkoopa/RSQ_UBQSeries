@@ -463,9 +463,8 @@ class RSQVR_Banners : EventHandler
 	ui void EyeMap()
 	{
 		double sw = Screen.GetWidth(), shh = Screen.GetHeight();
-		let vm = RSQTHP_CvKeep.Find("vr_mode");
 		double ptx;
-		if (!vm || vm.GetInt() == 0) { ptx = sw * 0.5 / EYE_TAN; gx = sw * 0.5; gy = shh * 0.5; }
+		if (vr_mode == 0) { ptx = sw * 0.5 / EYE_TAN; gx = sw * 0.5; gy = shh * 0.5; }
 		else
 		{
 			let hs = RSQTHP_CvKeep.Find("vr_hud_scale");
@@ -479,7 +478,7 @@ class RSQVR_Banners : EventHandler
 		}
 		m = MOCK_TAN * ptx * SizeK();
 		eptx = ptx;
-		epty = (!vm || vm.GetInt() == 0) ? ptx : Screen.GetHeight() * 0.5 / ((RSQTHP_CvKeep.Find("vr_hud_scale") ? max(0.05, RSQTHP_CvKeep.Find("vr_hud_scale").GetFloat()) : 0.4) * (level.pixelstretch > 0 ? level.pixelstretch : 1.2));
+		epty = (vr_mode == 0) ? ptx : Screen.GetHeight() * 0.5 / ((RSQTHP_CvKeep.Find("vr_hud_scale") ? max(0.05, RSQTHP_CvKeep.Find("vr_hud_scale").GetFloat()) : 0.4) * (level.pixelstretch > 0 ? level.pixelstretch : 1.2));
 	}
 
 	static ui double PopK(double t, double dur = POP)

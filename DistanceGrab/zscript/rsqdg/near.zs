@@ -78,7 +78,7 @@ class RSQDG_Near : EventHandler
 	}
 
 	// ---- the switches --------------------------------------------------------------------
-	static bool On(String n, PlayerInfo p, bool d) { return RSQDG_Reach.Flag(n, p, d); }
+	static bool On(Name n, PlayerInfo p, bool d) { return RSQDG_Reach.Flag(n, p, d); }
 
 	// ---- input ----------------------------------------------------------------------------
 	override bool InputProcess(InputEvent e)
@@ -140,7 +140,7 @@ class RSQDG_Near : EventHandler
 		}
 	}
 
-	private ui void Refresh(String cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
+	private ui void Refresh(Name cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
 		let cv = RSQDG_CvKeep.Get(cvn, me);
 		String s = cv ? cv.GetString() : def;

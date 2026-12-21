@@ -77,8 +77,7 @@ class gy_EventHandler : EventHandler
         gone++;
       }
     }
-    let dc = CVar.FindCVar("gy_bones_debug");
-    if (dc && dc.GetInt() != 0) { Console.Printf("RSQ Graveyard t%d: map up: %d stone%s in the store, %d kept standing, %d removed", level.maptime, stored.Size(), stored.Size() == 1 ? "" : "s", kept, gone); }
+    if (gy_bones_debug != 0) { Console.Printf("RSQ Graveyard t%d: map up: %d stone%s in the store, %d kept standing, %d removed", level.maptime, stored.Size(), stored.Size() == 1 ? "" : "s", kept, gone); }
 
     // RSQ Edition (2026-11-10, owner: everyone's stones): every machine sends the stones in its own store (alone, as
     // m8f's did). A netgame death was stored by every machine that saw it, under one key, so its copies arrive
@@ -158,8 +157,7 @@ class gy_EventHandler : EventHandler
       if (at >= 0) { rest = rest.mid(at + 1); }
       if (key != "" && _spawnedKeys.Find(key) != _spawnedKeys.Size())
       {
-        let dc = CVar.FindCVar("gy_bones_debug");
-        if (dc && dc.GetInt() != 0) { Console.Printf("RSQ Graveyard t%d: stone %s already on the map, copy from player %d skipped", level.maptime, key, event.player); }
+        if (gy_bones_debug != 0) { Console.Printf("RSQ Graveyard t%d: stone %s already on the map, copy from player %d skipped", level.maptime, key, event.player); }
         return;
       }
       if (key != "") { _spawnedKeys.Push(key); }

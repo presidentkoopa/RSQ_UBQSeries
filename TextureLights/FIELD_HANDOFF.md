@@ -1275,3 +1275,29 @@ blended; the reach varies along the step (26 to 70 units, soft noise). New test 
 (make_rig08.py): a diamond (45 degrees), a slanted block (27 degrees), an octagon. SEEN: snow drifts follow the
 45 and the 27 degree edges with an uneven outer edge (proof/ground_weather_steps_at_other_angles.png). Rain's puddle
 at those steps is there but FAINT in the pictures (a slightly glossier band): not convincing yet. Octagon: not looked at.
+
+### Structure lane: the same picture for less (2026-12-21; not committed at the time of writing)
+
+**Build order now:** `build_field.py` -> `build_things.py`, `build_world.py` -> `merge_packs.py` -> unpack -> **`merge_programs.py <folder>`** ->
+pack; and `build_tiers.py` -> **`merge_tiers.py <pack> <out>`**. The first merge makes `shaders/rsqne/world.fp` and `liquid.fp` of the ten
+world programs, the second `shaders/rstl/lt_tiers.fp` of the twelve tiers'. GLDEFS `glossiness N` on each material says which
+kind it is (`uSpecularMaterial.x`; nothing else reads it on these materials). `merge_tiers.py` takes a new `field_thing.fp` as its third
+argument: a new field in the tiers without the 684 MB of tier packs at hand. **Both lighting packs of one build belong together.**
+- `field.zs FieldAsk` looks for `world.fp` first. It asks a shader file whether the field is in it; without this the merged pack
+  turned the whole field off, silently, and everything ran fast.
+
+**What the shader no longer does twice** (field.glsl, dark.glsl, torch.glsl; every one keeps the picture):
+- the header's texels RF_N3 / 4 / 17 / 18, RF_FlatCol, RF_Opening and the last sector's palette are asked once a pixel and kept;
+- RF_LedgeAt asks an edge's height before the wall's ends, the ends only when an edge is left; edges too far for the texel are passed over;
+- no height is read for a black light; PostLight leaves early; a shaft's jamb is tested against the slab first.
+
+**"No ledge near" (glow.zs LedgeSpan / LedgeBits; RSTLGLS x + 256, blue, the two high bits):** + 64 no floor edge, + 128 no ceiling edge, can
+matter to a wall in this texel. 0 = look as before: unpainted cells, the rim of a cell, slopes, doors and lifts, a map with polyobjects.
+RF_Post takes the same byte `mod 64`. The work is inside GlowStep's budget (GL_WORK).
+
+**The exact test:** `tools/costrig/`. `run1..4.py` draw the engine's compiled texts off screen, old and new, on the same random inputs;
+`twin.sh` puts both programs in one shader in the real game and compares on the same pixel (`DIFF=1`: every pixel). Reads a pixel over four
+maps: walls 85-155 -> 65-114, floors and ceilings 88-124 -> 75-102. 5,062,000 pixels compared, 0 differ.
+
+**Shadows** are off, marked experimental and not recommended in the menu (the owner's decision); no Global Style turns them on. A saved
+"on" is switched off once (`core.zs`, cfgver 19), with a line in the console.

@@ -98,7 +98,7 @@ extend class RSQFF_Handler
 		gunLoaded[n] = true;
 		RSQFF_Gun(w).prevOff = prevOff[n];
 		takeTic[n] = level.maptime;
-		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
+		if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
 		RSQFF_Buzzer.Start(pmo, 1, 0.25, 3);
 		if (Debug(p)) Console.Printf("RSQFF gun take t%d: the flare gun in the off hand (had %s), %d flares", level.maptime, prevOff[n] == "" ? "nothing" : prevOff[n], pmo.CountInv("RSQFF_Ammo"));
 		return true;
@@ -108,7 +108,7 @@ extend class RSQFF_Handler
 	{
 		phase[n] = PH_NONE;
 		OffBack(pmo, n);
-		if (sound && SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
+		if (sound && (rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
 		if (Debug(pmo.player)) Console.Printf("RSQFF gun back t%d: the flare gun is home", level.maptime);
 	}
 
@@ -126,7 +126,7 @@ extend class RSQFF_Handler
 		{
 			// fired and not loaded again: a dry click and a word on how
 			gunNext[n] = level.maptime + 8;
-			if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
+			if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
 			if (!Toast(pmo, "reload", "Flick down to reload")) pmo.A_Print("Flick down to reload", 1);
 			if (Debug(p)) Console.Printf("RSQFF gun t%d: not loaded", level.maptime);
 			return;
@@ -134,7 +134,7 @@ extend class RSQFF_Handler
 		if (pmo.CountInv("RSQFF_Ammo") <= 0)
 		{
 			gunNext[n] = level.maptime + 8;
-			if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
+			if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
 			if (!Toast(pmo, "ammo", "No flares left")) pmo.A_Print("No flares left", 1);
 			if (Debug(p)) Console.Printf("RSQFF gun t%d: empty", level.maptime);
 			return;
@@ -181,7 +181,7 @@ extend class RSQFF_Handler
 			f.Ignite(BurnTics(), 0);
 			lit.Push(f);
 		}
-		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/strike", CHAN_WEAPON, 0, 1.0);
+		if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/strike", CHAN_WEAPON, 0, 1.0);
 		RSQFF_Buzzer.Start(pmo, 1, 0.9, 5);
 		if (Debug(p))
 		{
@@ -202,7 +202,7 @@ extend class RSQFF_Handler
 		}
 		gunLoaded[n] = true;
 		gunNext[n] = max(gunNext[n], level.maptime + 6);
-		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.7);
+		if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.7);
 		RSQFF_Buzzer.Start(pmo, 1, 0.5, 4);
 		if (Debug(pmo.player)) Console.Printf("RSQFF gun load t%d: loaded (%d flares)", level.maptime, pmo.CountInv("RSQFF_Ammo"));
 	}

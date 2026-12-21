@@ -65,14 +65,12 @@ class RSEnv_Handler : EventHandler
 	{
 		if (e.IsReopen && built) return;     // hub re-entry: the saved emitters are this map's
 		// World (rsenv_world, on): off, nothing is built and nothing ticks; the door sounds and the palette are their own rows
-		let on = CVar.FindCVar('rsenv_world');
-		if (on && !on.GetBool()) { built = false; emKind.Clear(); return; }
+		if (!rsenv_world) { built = false; emKind.Clear(); return; }
 		double t0 = MSTimeF();
 		Build();
 		int doors = RSEnv_Doors.Assign();
 		built = true;
-		let dbg = CVar.FindCVar('rsenv_debug');
-		if (dbg && dbg.GetBool())
+		if (rsenv_debug)
 			Console.Printf("RSEnv: %d emitters, %d door sectors given a material (%d lines, %d sectors) in %.1f ms",
 				emKind.Size(), doors, level.Lines.Size(), level.Sectors.Size(), MSTimeF() - t0);
 	}
@@ -215,7 +213,7 @@ class RSEnv_Handler : EventHandler
 	override void WorldTick()
 	{
 		if (!built || emKind.Size() == 0) return;
-		if (!dbgCv) dbgCv = CVar.FindCVar('rsenv_debug');
+		if (!dbgCv) dbgCv = RSENV_CvKeep.Find('rsenv_debug');
 		double t0 = (dbgCv && dbgCv.GetBool()) ? MSTimeF() : -1;
 		Run();
 		if (t0 < 0) return;
@@ -389,7 +387,7 @@ class RSEnv_Handler : EventHandler
 	void Pops()
 	{
 		if (popEm.Size() == 0) return;
-		CVar cv = CVar.FindCVar('rsenv_pops');
+		CVar cv = RSENV_CvKeep.Find('rsenv_pops');
 		double rate = cv ? cv.GetFloat() : 6.0;
 		if (rate <= 0) return;
 		if (pitch < 1.0) rate *= pitch * pitch;           // slow motion thins them

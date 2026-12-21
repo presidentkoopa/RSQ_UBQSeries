@@ -1,4 +1,4 @@
-// SMOOTH WALKERS (the owner's pick 27, on by default; rsqsm_smooth). apply/05_SLOWMO §4 and 10_TIME §5.2.
+// SMOOTH WALKERS (the owner's pick 27, on by default; RSQSM_CvKeep.Find('rsqsm_smooth').GetBool()). apply/05_SLOWMO §4 and 10_TIME §5.2.
 //
 // A monster does not walk by velocity: A_Chase makes one TryMove of Speed units per state entry
 // (P_Move, p_enemy.cpp:502), and the clock slows walking by stretching the states. So a slowed
@@ -81,8 +81,8 @@ class RSQSM_Smooth : Thinker
 	// The nearest walkers in range, from the clock's own list (only slowed things are candidates).
 	private void Choose(RSQSM_Clock clock)
 	{
-		double range = clamp(RSQSM_Clock.Cv("rsqsm_smooth_range", 1024), 128, 4096);
-		int most = clamp(int(RSQSM_Clock.Cv("rsqsm_smooth_max", 12)), 1, 64);
+		double range = clamp(rsqsm_smooth_range, 128, 4096);
+		int most = clamp(int(double(rsqsm_smooth_max)), 1, 64);
 		Array<Actor> cand;
 		Array<double> dist;
 		for (int i = 0; i < clock.act.Size(); i++)
@@ -116,7 +116,7 @@ class RSQSM_Smooth : Thinker
 	override void Tick()
 	{
 		let clock = RSQSM_Clock.Get();
-		if (!clock || clock.StoodDown() || !clock.Active() || RSQSM_Clock.Cv("rsqsm_smooth", 1) == 0)
+		if (!clock || clock.StoodDown() || !clock.Active() || (RSQSM_CvKeep.Find('rsqsm_smooth').GetBool() ? 1.0 : 0.0) == 0)
 		{
 			if (mon.Size()) Release();
 			return;

@@ -1,5 +1,6 @@
 version "4.10"
 
+#include "zscript/cvkeep.zs"   // settings read by name, kept (tools/cvkeep)
 #include "zscript/ubqs_lookup.zs"   // UBQS_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
 #include "zscript/ubqs_fakelight.zs"   // UBQS_FakeLights: RSQ Glow In The Dark's Fake Lights, asked by name (tools/core/fakelight_template.zs, stamped)
 #include "zscript/ubqs_rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
@@ -53,10 +54,8 @@ class UBQS_Data
 	// how far along the blade's line a point of the HUD model (md3 x forward, z up) is drawn from the hand
 	static double BeamAlongOf(int sizeIdx, double mx, double mz)
 	{
-		let wsc = CVar.FindCVar("vr_weaponScale");
-		let vuc = CVar.FindCVar("vr_vunits_per_meter");
-		double k = 1.6080 * Size(sizeIdx) * (wsc ? wsc.GetFloat() : 1.0);
-		double vu = vuc ? vuc.GetFloat() : 34.0;
+		double k = 1.6080 * Size(sizeIdx) * (vr_weaponScale);
+		double vu = vr_vunits_per_meter;
 		double u = Up(0);
 		return vu * 0.01 * ((5.0 + -8.000 + k * mz) * sin(u) - (30.0 + -29.000 - k * mx) * cos(u));
 	}
@@ -74,7 +73,7 @@ class UBQS_Data
 	static bool WorldMirror(bool off)
 	{
 		bool lefty = false;
-		let cs = CVar.FindCVar("vr_control_scheme");
+		let cs = UBQS_CvKeep.Find("vr_control_scheme");
 		if (cs) lefty = cs.GetInt() >= 10;
 		return off != lefty;
 	}
@@ -87,12 +86,11 @@ class UBQS_Data
 	// as the psprite did. 1.6080 is the HUD block's own scale (ubqs.py HUD_SCALE).
 	static double WorldScale(int sizeIdx)
 	{
-		let wsc = CVar.FindCVar("vr_weaponScale");
-		let vuc = CVar.FindCVar("vr_vunits_per_meter");
+		let vuc = UBQS_CvKeep.Find("vr_vunits_per_meter");
 		// 1.6080 * Size is exactly what the HUD MODELDEF blocks carry, and the world blocks carry 1.0,
 		// so the actor supplies it whole. It was 0.01 * vr_vunits_per_meter * ... -- the hand-unit factor
 		// excised on 09-25 -- which made it 2.941x too small at every size.
-		return 1.6080 * (wsc ? wsc.GetFloat() : 1.0) * Size(sizeIdx);
+		return 1.6080 * (vr_weaponScale) * Size(sizeIdx);
 	}
 	// ITS ORIGIN'S NUDGE off the hand point, built from the DRAWN model's own axes: fw = md3 +X (the blade
 	// axis), uz = md3 +Z (the blade plane's up). Both must be the metric-space unit axes the three actor
@@ -106,8 +104,7 @@ class UBQS_Data
 	// serves all five sizes.
 	static Vector3 WorldNudge(Vector3 fw, Vector3 uz, bool off, int sizeIdx, double pstretch)
 	{
-		let vuc = CVar.FindCVar("vr_vunits_per_meter");
-		double vu = vuc ? vuc.GetFloat() : 34.0;
+		double vu = vr_vunits_per_meter;
 		Vector3 d = fw * (-0.01 * vu) + uz * (-0.03 * vu);
 		// vr_3dweaponOffsetX/Y/Z is the player's own VR comfort nudge, applied ONLY in RenderHUDModel
 		// (models.cpp:254), in the same centimetre frame as the (0, 5, 30) and the MODELDEF Offset -- but
@@ -115,12 +112,9 @@ class UBQS_Data
 		// hilt would sit somewhere the psprite hilt did not for anyone who has ever touched those sliders,
 		// and ubqs_world_saber 0 would stop being a fair A/B. All three default to 0, so on a clean ini this
 		// is three reads and nothing else.
-		let cx = CVar.FindCVar("vr_3dweaponOffsetX");
-		let cy = CVar.FindCVar("vr_3dweaponOffsetY");
-		let cz = CVar.FindCVar("vr_3dweaponOffsetZ");
-		double ox = cx ? cx.GetFloat() : 0.0;
-		double oy = cy ? cy.GetFloat() : 0.0;
-		double oz = cz ? cz.GetFloat() : 0.0;
+		double ox = vr_3dweaponOffsetX;
+		double oy = vr_3dweaponOffsetY;
+		double oz = vr_3dweaponOffsetZ;
 		if (ox != 0.0 || oy != 0.0 || oz != 0.0)
 		{
 			double kk = 0.01 * vu * 1.6080 * Size(sizeIdx);
@@ -153,13 +147,10 @@ class UBQS_Data
 	{
 		if (!p || !p.mo) return (0, 0, 0);
 		Vector3 e = (p.mo.pos.x, p.mo.pos.y, p.viewz);
-		let cb = CVar.FindCVar("vr_crouch_use_button");
-		if (cb && cb.GetBool() && p.mo.HmdPosition != (0, 0, 0))
+		if (vr_crouch_use_button && p.mo.HmdPosition != (0, 0, 0))
 		{
-			let vu = CVar.FindCVar("vr_vunits_per_meter");
-			let ha = CVar.FindCVar("vr_height_adjust");
 			double ps = p.mo.level ? p.mo.level.pixelstretch : 1.2;
-			e.z += (p.mo.HmdPosition.y + (ha ? ha.GetFloat() : 0.0)) * (vu ? vu.GetFloat() : 34.0) / ps - p.mo.ViewHeight;
+			e.z += (p.mo.HmdPosition.y + (vr_height_adjust)) * (vr_vunits_per_meter) / ps - p.mo.ViewHeight;
 		}
 		return e;
 	}
@@ -189,18 +180,18 @@ class UBQS_Data
 	}
 
 	// A SETTING: the player's own (userinfo) when there is a player to ask, else the server's.
-	static double F(Actor who, String n, double fb)
+	static double F(Actor who, Name n, double fb)
 	{
 		CVar c = null;
-		if (who && who.player) c = CVar.GetCVar(n, who.player);
-		if (!c) c = CVar.FindCVar(n);
+		if (who && who.player) c = UBQS_CvKeep.Get(n, who.player);
+		if (!c) c = UBQS_CvKeep.Find(n);
 		return c ? c.GetFloat() : fb;
 	}
-	static int I(Actor who, String n, int fb)
+	static int I(Actor who, Name n, int fb)
 	{
 		CVar c = null;
-		if (who && who.player) c = CVar.GetCVar(n, who.player);
-		if (!c) c = CVar.FindCVar(n);
+		if (who && who.player) c = UBQS_CvKeep.Get(n, who.player);
+		if (!c) c = UBQS_CvKeep.Find(n);
 		return c ? c.GetInt() : fb;
 	}
 
@@ -485,8 +476,8 @@ class UBQS_SaberBase : Weapon abstract
 	}
 
 	// ---- settings --------------------------------------------------------------------------------------
-	double UF(String n, double fb) { return UBQS_Data.F(owner, n, fb); }
-	int    UInt(String n, int fb)  { return UBQS_Data.I(owner, n, fb); }
+	double UF(Name n, double fb) { return UBQS_Data.F(owner, n, fb); }
+	int    UInt(Name n, int fb)  { return UBQS_Data.I(owner, n, fb); }
 	// THE SIZE INDEX, RESOLVED ONCE A TIC. UBQS_Data.F is an uncached CVar.GetCVar by string name, and this is
 	// the hottest accessor in the file: BladeBase, BeamAlong, FullLen, BladeLen, the glow width, SpriteNow,
 	// A_UBShow and A_UBGlow all call it, six or more times a tic. DoEffect fills cSize1 and nothing below
@@ -514,7 +505,7 @@ class UBQS_SaberBase : Weapon abstract
 		if (uKyber > 0) best = max(best, min(uKyber, 4));
 		return best;
 	}
-	int ColIdx() { return clamp(UInt(bOffhandWeapon ? "ubqs_color_off" : "ubqs_color", 0), 0, UBQS_Data.NCOL - 1); }
+	int ColIdx() { return clamp(UInt(bOffhandWeapon ? 'ubqs_color_off' : 'ubqs_color', 0), 0, UBQS_Data.NCOL - 1); }
 	// THE HAND BEAM'S OVERLAY LAYER, named once because two functions need to agree on it: A_UBShow asks
 	// whether the layer is up, A_UBGlow creates and fills it. Drawn AFTER both sabers (the off hand's saber
 	// is layer 1000000), so a glow can never black out a blade drawn after it.
@@ -1260,7 +1251,7 @@ class UBQS_SaberBase : Weapon abstract
 		// together): the frame that finally turns the hand jumped h0 by the turn, after snapQuiet ran out at a low frame
 		// rate (a swing, a cut). So a hand that did not move on the snap tic is wiped again on the first tic it moves (the
 		// turn arriving), up to TURN_WAIT tics later.
-		let stc = CVar.FindCVar("vr_snapTurn");
+		let stc = UBQS_CvKeep.Find("vr_snapTurn");
 		double snapDeg = (stc && stc.GetFloat() > 10.0) ? 0.6 * stc.GetFloat() : 45.0;
 		if (turned >= snapDeg || jumped)
 		{
@@ -3674,8 +3665,7 @@ class UBQS_Buzzer : Actor
 		bool lefty = lh > 0;
 		if (lh < 0 && !multiplayer)
 		{
-			let cs = CVar.FindCVar("vr_control_scheme");
-			lefty = cs && cs.GetInt() >= 10;
+			lefty = vr_control_scheme >= 10;
 		}
 		let q = UBQS_Buzzer(Actor.Spawn("UBQS_Buzzer", who.pos));
 		if (!q) return;
@@ -4538,7 +4528,7 @@ class UBQS_Thrown : Actor
 			// UBQS_Thrown is an Actor, not Inventory: there is no UF()/UInt() here, only UBQS_Data.F(master,
 			// ...). ubqs_dmg_thrown was a bare 1.5 -- the hardest-hitting attack in the mod, against the
 			// swing's 0.5-2.0, with ubqs_damage moving both together.
-			int dmg = int(UBQS_Data.F(master, "ubqs_damage", 30.0) * 1.5 /* fixed: was ubqs_dmg_thrown, never a setting */);
+			int dmg = int(ubqs_damage * 1.5 /* fixed: was ubqs_dmg_thrown, never a setting */);
 			if (homeward && barrage > 0) { dmg = int(cutDmg * UBQS_Upg.Num("SaberBarrage.share", barrage, 0.65)); UBQS_Upg.Touch("barrage", master, mo); }
 			if (!mo.bNoBlood) mo.SpawnBlood((mo.pos.xy, mz), angle, dmg);
 			mo.DamageMobj(self, master, dmg, 'Saber', DMG_THRUSTLESS);
@@ -4788,8 +4778,8 @@ class UBQS_Force : Inventory
 		if (!f) f = UBQS_Force(who.GiveInventoryType("UBQS_Force"));
 		return f;
 	}
-	double FV(String n, double fb) { return UBQS_Data.F(owner, n, fb); }
-	int IV(String n, int fb) { return UBQS_Data.I(owner, n, fb); }
+	double FV(Name n, double fb) { return UBQS_Data.F(owner, n, fb); }
+	int IV(Name n, int fb) { return UBQS_Data.I(owner, n, fb); }
 
 	// ---- THE OFF HAND ------------------------------------------------------------------------------------
 	// the off controller plays the Force hand's part
@@ -4891,7 +4881,7 @@ class UBQS_Force : Inventory
 		// arrival jumps h0 by the whole turn (a push, a fling). So, as the saber's own history: the snap tic forgets, and a
 		// hand that did not move on it forgets again on the first tic it moves (the turn arriving), up to TURN_WAIT tics.
 		{
-			let stc = CVar.FindCVar("vr_snapTurn");
+			let stc = UBQS_CvKeep.Find("vr_snapTurn");
 			double snapDeg = (stc && stc.GetFloat() > 10.0) ? 0.6 * stc.GetFloat() : 45.0;
 			if (abs(DeltaAngle(lastYaw, owner.angle)) >= snapDeg)
 			{
@@ -4963,7 +4953,7 @@ class UBQS_Force : Inventory
 	// while it is on (fixed 11-10: Slappers Only stripped the saber every 8 tics and Start With Saber gave it back every 5)
 	static bool SlappersOn()
 	{
-		let c = CVar.FindCVar("rsqml_slappers");
+		let c = UBQS_CvKeep.Find("rsqml_slappers");
 		return c && c.GetBool();
 	}
 
@@ -6193,7 +6183,7 @@ class UBQS_Remote : Actor
 	// at the default level: under a third of the smallest 1UP bar). Past them it is practice: the remote, its slow motion
 	// and its counts go on as before, and nothing is paid. The count is the trainee's for the map (UBQS_RemotePaid),
 	// however often the remote is called. 0: no limit, as before.
-	int PaidCap() { let c = CVar.FindCVar("ubqs_remote_paid"); return c ? max(0, c.GetInt()) : 2; }
+	int PaidCap() { let c = UBQS_CvKeep.Find("ubqs_remote_paid"); return c ? max(0, c.GetInt()) : 2; }
 	UBQS_RemotePaid PaidTok()
 	{
 		if (!trainee) return null;
@@ -6344,7 +6334,7 @@ class UBQS_Remote : Actor
 		if (pg.Size() < PANEL_N * PANEL_LAYERS) pg.Resize(PANEL_N * PANEL_LAYERS);
 		if (!can || n == 0) { for (int i = 0; i < pg.Size(); i++) if (pg[i]) pg[i].bINVISIBLE = true; return; }
 		Vector3 hand = pmo.OffhandPos;
-		let c = CVar.FindCVar("vr_vunits_per_meter");
+		let c = UBQS_CvKeep.Find("vr_vunits_per_meter");
 		double upm = (c && c.GetFloat() >= 1.0 && !multiplayer) ? c.GetFloat() : 34.0;
 		double ps = level.pixelstretch > 0.1 ? level.pixelstretch : 1.2;
 		Vector2 v = hand.xy - pmo.pos.xy;
@@ -6644,8 +6634,7 @@ class UBQS_Bridge : EventHandler
 
 	static bool On()
 	{
-		let c = CVar.FindCVar("ubqs_on");
-		return !c || c.GetBool();
+		return ubqs_on;
 	}
 	// XIM'S STAR WARS DOOM is DeHackEd: its saber IS Doom's Chainsaw. Told apart by its own lump, XIMSWD,
 	// or by its pickup line calling the chainsaw a lightsaber.
@@ -6675,8 +6664,7 @@ class UBQS_Bridge : EventHandler
 		// (ubqs_bd_sword, on by default): its pickups, and the one you carry.
 		if (n ~== "DSweap")
 		{
-			let bc = CVar.FindCVar("ubqs_bd_sword");
-			return !bc || bc.GetBool();
+			return ubqs_bd_sword;
 		}
 		if (n ~== "Chainsaw")
 		{
@@ -6692,7 +6680,7 @@ class UBQS_Bridge : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (consoleplayer != Net_Arbitrator) return;
-		let mc = CVar.FindCVar("ubqs_dual_mode");
+		let mc = UBQS_CvKeep.Find("ubqs_dual_mode");
 		if (mc && mc.GetInt() != 0 && mc.GetInt() != 2) mc.SetInt(2);
 	}
 
@@ -6812,18 +6800,17 @@ class UBQS_Bridge : EventHandler
 	// 0 or 2, nothing else: the retired 1 and any stray value read as 2 (see WorldLoaded)
 	static int DualMode()
 	{
-		let mc = CVar.FindCVar("ubqs_dual_mode");
-		return (mc && mc.GetInt() == 0) ? 0 : 2;
+		return (ubqs_dual_mode == 0) ? 0 : 2;
 	}
 
 	// IS THERE A HOLSTER TO DRAW FROM? RSQ Tactical Rig loaded (by name: it need not be) and its master
 	// switch (rsqtr_on, the player's own) not off. With none, a holstered second saber comes back out.
 	static bool HolsterThere(PlayerInfo p)
 	{
-		String rn = "RSQTR_Rig";     // a variable, not a literal: a literal is resolved at compile time
+		Name rn = 'RSQTR_Rig';     // a variable, not a literal: a literal is resolved at compile time
 		class<StaticEventHandler> rc = rn;
 		if (!rc || !EventHandler.Find(rc)) return false;
-		let oc = CVar.GetCVar("rsqtr_on", p);
+		let oc = UBQS_CvKeep.Get("rsqtr_on", p);
 		return !oc || oc.GetBool();
 	}
 
@@ -6858,11 +6845,11 @@ class UBQS_Bridge : EventHandler
 		mo.GiveInventory("UBQS_DualAway", 1);
 		if (byKey) mo.GiveInventory("UBQS_DualKeyAway", 1);
 		if (p.OffhandWeapon != off) return;
-		String hn = "RSQ_Hands";        // a run-time lookup: null without Brutal Doom Quest
+		Name hn = 'RSQ_Hands';        // a run-time lookup: null without Brutal Doom Quest
 		class<Weapon> hc = hn;
 		Weapon filler = hc ? Weapon(mo.FindInventory(hc)) : null;
 		if (hc && !filler) { mo.GiveInventory(hc, 1); filler = Weapon(mo.FindInventory(hc)); }
-		let fmc = CVar.FindCVar("ubqs_force");
+		let fmc = UBQS_CvKeep.Find("ubqs_force");
 		if (!filler && (!fmc || fmc.GetInt() != 0) && ForceHandAllowed(p))   // ubqs_force_saber: never without the saber in the main hand
 		{
 			if (!mo.FindInventory("UBQS_ForceHand")) mo.GiveInventory("UBQS_ForceHand", 1);
@@ -6903,8 +6890,7 @@ class UBQS_Bridge : EventHandler
 
 	static bool ForceOnlyWithSaber()
 	{
-		let c = CVar.FindCVar("ubqs_force_saber");
-		return !c || c.GetBool();
+		return ubqs_force_saber;
 	}
 	// The saber is the main hand's weapon, and the main hand is not switching away from it.
 	static bool SaberMain(PlayerInfo p)
@@ -6934,7 +6920,7 @@ class UBQS_Bridge : EventHandler
 	// The load order's own empty off hand: BD22 VR's RSQ_Hands (by name), or nothing.
 	static Weapon EmptyOffOf(PlayerPawn mo)
 	{
-		String hn = "RSQ_Hands";
+		Name hn = 'RSQ_Hands';
 		class<Weapon> hc = hn;
 		if (!hc) return null;
 		let h = Weapon(mo.FindInventory(hc));
@@ -6946,12 +6932,12 @@ class UBQS_Bridge : EventHandler
 	{
 		let mo = p.mo;
 		if (!On() || !mo.FindInventory("UBQS_Saber")) return false;
-		let fmc = CVar.FindCVar("ubqs_force");
+		let fmc = UBQS_CvKeep.Find("ubqs_force");
 		if (fmc && fmc.GetInt() == 0) return false;
 		bool dual = DualMode() != 0 && (!UBQS_Upg.Svc() || UBQS_Upg.Lv(mo, "TwoSabers") > 0);
 		bool away = mo.FindInventory("UBQS_DualAway") != null && (HolsterThere(p) || mo.FindInventory("UBQS_DualKeyAway"));
 		if (dual && !away) return false;                   // the second saber is due in the off hand
-		String hn = "RSQ_Hands";
+		Name hn = 'RSQ_Hands';
 		class<Weapon> hc = hn;
 		if (hc && away) return false;                      // holstered, with BD22 VR: its hands, as before
 		return true;
@@ -7015,7 +7001,7 @@ class UBQS_Bridge : EventHandler
 	{
 		bool sabers = On();
 		bool dual = DualMode() != 0;
-		let fmc = CVar.FindCVar("ubqs_force");
+		let fmc = UBQS_CvKeep.Find("ubqs_force");
 		bool force = !fmc || fmc.GetInt() != 0;
 		if (sabers && dual && force) return;
 		for (int i = 0; i < MAXPLAYERS; i++)
@@ -7082,7 +7068,7 @@ class UBQS_Bridge : EventHandler
 		// its server cvars after WorldLoaded has run (measured: a save made with 1 loads still reading 1).
 		if (consoleplayer == Net_Arbitrator)
 		{
-			let mc = CVar.FindCVar("ubqs_dual_mode");
+			let mc = UBQS_CvKeep.Find("ubqs_dual_mode");
 			if (mc && mc.GetInt() != 0 && mc.GetInt() != 2) mc.SetInt(2);
 		}
 		TakeAway();
@@ -7090,8 +7076,7 @@ class UBQS_Bridge : EventHandler
 		if (UBQS_Force.SlappersOn()) return;      // Slappers Only: no saber, no second saber, no Force handed out (see SlappersOn)
 		int dmode = DualMode();
 		bool dualAll = dmode != 0;
-		let stc = CVar.FindCVar("ubqs_start");
-		bool start = !stc || stc.GetBool();
+		bool start = ubqs_start;
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if (!playeringame[i] || !players[i].mo) continue;
@@ -7145,15 +7130,14 @@ class UBQS_Bridge : EventHandler
 				// carried -- Put Away (0) holsters it with RSQ Tactical Rig (UBQS_DualAway: the off hand gets
 				// its empty hand, the holster draws it); without the rig it is in the off hand. In Hand (1): in the
 				// off hand. Either way it lights when drawn, like the first (owner 11-10: no dark first draw).
-				let sc = CVar.FindCVar("ubqs_dual_start");
-				if ((!sc || sc.GetInt() == 0) && HolsterThere(p)) p.mo.GiveInventory("UBQS_DualAway", 1);
+				if ((ubqs_dual_start == 0) && HolsterThere(p)) p.mo.GiveInventory("UBQS_DualAway", 1);
 			}
 			// THE FORCE goes with the saber; with no off-hand saber, the bare Force hand too (ubqs_force_hand)
 			if (p.mo.FindInventory("UBQS_Saber") && !p.mo.FindInventory("UBQS_Force")) p.mo.GiveInventory("UBQS_Force", 1);
 			// The UBQS_Force item is given either way, and sits inert while ubqs_force is 0, so the
 			// switch works mid-game without a pickup. The bare Force HAND is a weapon in your off hand
 			// and there is no reason to hold one when it cannot do anything.
-			let fmc = CVar.FindCVar("ubqs_force");
+			let fmc = UBQS_CvKeep.Find("ubqs_force");
 			// HOLSTERED STAYS HOLSTERED until the holster draws it -- unless there is no longer a holster (rig
 			// unloaded or switched off) or the menu turned the second saber off: then the mark goes, and with
 			// the option on the saber comes straight back to the off hand.
@@ -7170,7 +7154,7 @@ class UBQS_Bridge : EventHandler
 			// Brutal Doom Quest's hands when that pack is there, the bare Force hand only without it. (Measured on
 			// the full order, 11-02: the Force hand got there first at tic 0, and RSQ_DistanceGrab counts it as a
 			// busy hand -- the off hand the owner wanted free at the start could not grab.)
-			String hn0 = "RSQ_Hands";
+			Name hn0 = 'RSQ_Hands';
 			class<Weapon> hc0 = hn0;
 			bool bdHands = hc0 != null && p.mo.FindInventory("UBQS_DualAway") != null;   // DualAway: only while dual
 			if (bdHands && p.mo.FindInventory("UBQS_Saber") && !p.mo.FindInventory(hc0)) p.mo.GiveInventory(hc0, 1);
@@ -7211,7 +7195,7 @@ class UBQS_Bridge : EventHandler
 			// the saber back: the two swapped it every ten tics (measured: rifle and shotgun alike). With
 			// that pack loaded the second saber comes out by itself only beside the first; the rig's
 			// second saber holster still brings it out whenever you ask.
-			String hn2 = "RSQ_Hands";
+			Name hn2 = 'RSQ_Hands';
 			class<Weapon> hc2 = hn2;
 			bool gunHands = hc2 != null && !(p.ReadyWeapon is "UBQS_Saber");
 			if (wantOff && !gunHands && offFree && p.PendingWeapon == WP_NOCHANGE && raisedAt[i] == 0)
@@ -7325,7 +7309,7 @@ class UBQS_Telemetry : EventHandler
 	{
 		let pl = players[consoleplayer];
 		if (!pl || !pl.mo) return;
-		let cv = CVar.GetCVar("ubqs_diag", pl);
+		let cv = UBQS_CvKeep.Get("ubqs_diag", pl);
 		if (!cv || cv.GetInt() != 2 || menuactive != Menu.Off) return;   // the diagnostic lines: not over a menu (owner 11-11)
 		let s = UBQS_SaberBase(pl.mo.FindInventory("UBQS_Saber"));
 		double now = MSTimeF();
@@ -7724,7 +7708,7 @@ class UBQS_OffFlick : EventHandler
 			if (!playeringame[n] || !players[n].mo) continue;
 			let mo = players[n].mo;
 			let p = mo.player;
-			let fc = CVar.GetCVar("rsq_flick", p);
+			let fc = UBQS_CvKeep.Get("rsq_flick", p);
 			bool on = p.playerstate == PST_LIVE && mo.health > 0 && mo.OverrideAttackPosDir
 				&& (p.OffhandWeapon is "UBQS_SaberBase" || (p.OffhandWeapon && p.OffhandWeapon.GetClassName() == 'UBQS_ForceHand')) && IsGun(p.ReadyWeapon) && (!fc || fc.GetInt() != 0);
 			if (!on) { count[n] = 0; armed[n] = false; continue; }

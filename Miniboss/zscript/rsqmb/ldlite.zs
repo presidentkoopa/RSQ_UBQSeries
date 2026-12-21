@@ -34,14 +34,14 @@ class RSQMB_LDL play
 	static bool LegenDoomHere()
 	{
 		if (RSQMB_CvKeep.Find("LD_legendarymonsters")) return true;
-		String n = "LDPistol";
+		Name n = 'LDPistol';
 		class<Actor> c = n;
 		return c != null;
 	}
 	static bool On() { let c = RSQMB_CvKeep.Find("rsqmb_ldl"); return !c || c.GetBool(); }
-	static int CI(String n, int d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : d; }
-	static double CF(String n, double d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetFloat() : d; }
-	static bool Has(String n) { class<Actor> c = n; return c != null; }
+	static int CI(Name n, int d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : d; }
+	static double CF(Name n, double d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static bool Has(Name n) { class<Actor> c = n; return c != null; }
 	// his compat check (he spawned one of a mod's actors to see if it existed), the one kept: 4 Shades of Doom. (1 DRLA,
 	// 2 Guncaster and 3 Hideous Destructor went 2026-12-07 with their branches.)
 	static int Compat(int w)
@@ -121,14 +121,14 @@ class RSQMB_LDLMon : Inventory
 		let o = Owner;
 		if (o.CountInv("LDLegendaryMonsterToken") > 0) { ended = true; return; }
 		o.GiveInventory("LDLegendaryMonsterToken", 1);
-		if (RSQMB_LDL.CI("rsqmb_ldl_legendarydebug", 0)) Console.Printf("\cdLD DEBUG\c-: \ca%s\c- has been \cdLEGENDARIFIED\c-", o.GetClassName());
+		if ((rsqmb_ldl_legendarydebug ? 1 : 0)) Console.Printf("\cdLD DEBUG\c-: \ca%s\c- has been \cdLEGENDARIFIED\c-", o.GetClassName());
 		spawnHp = o.SpawnHealth();
 		realHp = spawnHp;
 		if (!RSQMB_LDL.Has("DRPGLegenDoomActive"))
 		{
 			// his integer sums: a 300 cvar is x3
-			if (o.bBOSS) spawnHp *= RSQMB_LDL.CI("rsqmb_ldl_legendaryhealthboss", 200) / 100;
-			else spawnHp *= RSQMB_LDL.CI("rsqmb_ldl_legendaryhealth", 300) / 100;
+			if (o.bBOSS) spawnHp *= rsqmb_ldl_legendaryhealthboss / 100;
+			else spawnHp *= rsqmb_ldl_legendaryhealth / 100;
 			o.health = spawnHp;
 		}
 	}
@@ -178,8 +178,8 @@ class RSQMB_LDLMon : Inventory
 		else if (hp > 0 && hp <= spawnHp / 2)
 		{
 			o.health = spawnHp;
-			if (o.bBOSS) { o.GiveInventory("LDLegendaryMonsterBossStatBoost", 1); o.DamageMultiply = RSQMB_LDL.CF("rsqmb_ldl_legendarydamageboss", 1.5); }
-			else { o.GiveInventory("LDLegendaryMonsterStatBoost", 1); o.DamageMultiply = RSQMB_LDL.CF("rsqmb_ldl_legendarydamage", 2.0); }
+			if (o.bBOSS) { o.GiveInventory("LDLegendaryMonsterBossStatBoost", 1); o.DamageMultiply = rsqmb_ldl_legendarydamageboss; }
+			else { o.GiveInventory("LDLegendaryMonsterStatBoost", 1); o.DamageMultiply = rsqmb_ldl_legendarydamage; }
 			evolved = true;
 			Glow(o, true);
 		}
@@ -198,7 +198,7 @@ class RSQMB_LDLMon : Inventory
 	}
 
 	// his TossItem: 4 units right and forward, 24 up, thrown 8 units a tic the way it faced
-	static void Toss(Actor o, String item)
+	static void Toss(Actor o, Name item)
 	{
 		class<Actor> c = item;
 		if (!c) return;
@@ -232,7 +232,7 @@ class RSQMB_LDLMon : Inventory
 			ok = fi < 0 ? RSQMB_FakeLights.Attach(o, 'RSQMB_LDLGlow', DynamicLight.FlickerLight, 0xB30000, 80, 100, 0, (0, 0, 0), 0.3)
 				: RSQMB_FakeLights.Attach(o, 'RSQMB_LDLGlow', FKIND[fi], FCOL[fi], fi == 2 ? 50 : 80, fi == 2 ? 140 : 100, 0, (0, 0, 0), FPRM[fi]);
 		else ok = o.A_AttachLightDef('RSQMB_LDLGlow', ln);   // his GLDEFS light (GLDEFS.ldlite), by its name
-		if (RSQMB_LDL.CI("rsqmb_ldl_legendarydebug", 0)) Console.Printf("RSQMB LegenDoom Lite: %s glows %s (%s)", o.GetClassName(), ln, ok ? "attached" : "NOT attached");
+		if ((rsqmb_ldl_legendarydebug ? 1 : 0)) Console.Printf("RSQMB LegenDoom Lite: %s glows %s (%s)", o.GetClassName(), ln, ok ? "attached" : "NOT attached");
 	}
 }
 
@@ -299,7 +299,7 @@ class RSQMB_LDLHandler : EventHandler
 		if (RSQMB_LDL.LegenDoomHere())
 		{
 			standDown = true;
-			if (RSQMB_LDL.CI("rsqmb_ldl_legendarydebug", 0) || RSQMB_LDL.CI("rsqmb_debug", 0)) Console.Printf("RSQMB LegenDoom Lite: LegenDoom is loaded, standing down");
+			if ((rsqmb_ldl_legendarydebug ? 1 : 0) || (rsqmb_debug ? 1 : 0)) Console.Printf("RSQMB LegenDoom Lite: LegenDoom is loaded, standing down");
 			return;
 		}
 		initAt = 1 + (RSQMB_LDL.Compat(4) ? 4 : 0);
@@ -311,21 +311,21 @@ class RSQMB_LDLHandler : EventHandler
 		{
 			initAt = 0;
 			Choose();
-			if (RSQMB_LDL.CI("rsqmb_ldl_legendarynightmare", 0)) nextAt = now + 35 * max(1, RSQMB_LDL.CI("rsqmb_ldl_legendarynightimer", 60));
+			if ((rsqmb_ldl_legendarynightmare ? 1 : 0)) nextAt = now + 35 * max(1, rsqmb_ldl_legendarynightimer);
 		}
 		if (nextAt > 0 && now >= nextAt)
 		{
 			nextAt = 0;
-			if (RSQMB_LDL.On() && RSQMB_LDL.CI("rsqmb_ldl_legendarynightmare", 0))
+			if (RSQMB_LDL.On() && (rsqmb_ldl_legendarynightmare ? 1 : 0))
 			{
 				Choose();
-				nextAt = now + 35 * max(1, RSQMB_LDL.CI("rsqmb_ldl_legendarynightimer", 60));
+				nextAt = now + 35 * max(1, rsqmb_ldl_legendarynightimer);
 			}
 		}
 		// LEGENDARIES OVER TIME TURNED ON MID-MAP (2026-12-07, owner: "why don't the options work?"): his timer was set only
 		// as the map began, so the row did nothing until the next map. Asked once a second while no timer runs.
-		if (nextAt == 0 && initAt == 0 && !standDown && now % 35 == 17 && RSQMB_LDL.On() && RSQMB_LDL.CI("rsqmb_ldl_legendarynightmare", 0))
-			nextAt = now + 35 * max(1, RSQMB_LDL.CI("rsqmb_ldl_legendarynightimer", 60));
+		if (nextAt == 0 && initAt == 0 && !standDown && now % 35 == 17 && RSQMB_LDL.On() && (rsqmb_ldl_legendarynightmare ? 1 : 0))
+			nextAt = now + 35 * max(1, rsqmb_ldl_legendarynightimer);
 	}
 	void Choose()
 	{
@@ -344,6 +344,6 @@ class RSQMB_LDLHandler : EventHandler
 			for (int y = -32768; y < 32768; y += 16384)
 				for (int z = -32768; z < 32768; z += 16384)
 					if (Actor.Spawn(c, (x, y, z), ALLOW_REPLACE)) n++;
-		if (RSQMB_LDL.CI("rsqmb_ldl_legendarydebug", 0) || RSQMB_LDL.CI("rsqmb_debug", 0)) Console.Printf("RSQMB LegenDoom Lite t%d: %d choosers (%s)", level.maptime, n, CH[skill]);
+		if ((rsqmb_ldl_legendarydebug ? 1 : 0) || (rsqmb_debug ? 1 : 0)) Console.Printf("RSQMB LegenDoom Lite t%d: %d choosers (%s)", level.maptime, n, CH[skill]);
 	}
 }

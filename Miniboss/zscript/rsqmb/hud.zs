@@ -22,12 +22,27 @@
 // Screen.Dim (neither shows on the projected HUD in VR).
 // ============================================================================
 
+// WHERE THE METER IS, WORKED OUT ONCE A TIC (structure lane, 2026-12-21). RSQ SlowMo, RSQ FnF and RSQ Score ask for its x,
+// width, thickness and bottom by name every frame, and each ask worked the whole row out again (7 times a frame with the
+// series' full load order, three asks of RSQ Score each). What it reads (settings, the screen's size, the fight, the wait
+// and Rank lines) only changes on a tic or in a menu, so the first ask's answer serves the rest until then.
+// A Service because it is the one kind of object every scope can keep.
+class RSQMB_HudKeep : Service
+{
+	int rAt, rSig, rW, rH;                    // what the kept rect was worked out for
+	double x, y, w, h;
+	int bAt, bSig, bW, bH, bottom;            // the kept "meter.bottom"
+	int mAt, mSig, mW, mH; double mx, mw2, mh2;   // the kept "meter.x" / "meter.w" / "meter.h" (-1 while it hides)
+	static clearscope RSQMB_HudKeep Get() { return RSQMB_HudKeep(Service.Find("RSQMB_HudKeep")); }
+	static ui int Sig() { return 1 | (menuactive != Menu.Off ? 2 : 0) | (automapactive ? 4 : 0) | (gamestate == GS_LEVEL ? 8 : 0) | (screenblocks << 4); }
+}
+
 extend class RSQMB_Handler
 {
 	ui double hudShown;
 	ui double hudLastT;
 
-	static clearscope double UCv(String n, double d)
+	static clearscope double UCv(Name n, double d)
 	{
 		if (consoleplayer < 0 || !playeringame[consoleplayer]) return d;
 		let c = RSQMB_CvKeep.Get(n, players[consoleplayer]);
@@ -52,6 +67,16 @@ extend class RSQMB_Handler
 	// Clear of the side gauges' lanes (RSQ Gun Bonsai VR's Berserk gauges stand 2.5 to 3.5 gauge widths in from each side;
 	// 4 kept clear): where Score sits near one, the row shrinks, still centred, rather than moving off Score's centre.
 	static ui double, double, double, double MeterRect()
+	{
+		let k = RSQMB_HudKeep.Get();
+		int kw = Screen.GetWidth(), kh = Screen.GetHeight(), sig = RSQMB_HudKeep.Sig();
+		if (k && k.rSig == sig && k.rAt == gametic && k.rW == kw && k.rH == kh) return k.x, k.y, k.w, k.h;
+		double x, y, w, h;
+		[x, y, w, h] = WorkOutMeterRect();
+		if (k) { k.rSig = sig; k.rAt = gametic; k.rW = kw; k.rH = kh; k.x = x; k.y = y; k.w = w; k.h = h; }
+		return x, y, w, h;
+	}
+	static ui double, double, double, double WorkOutMeterRect()
 	{
 		// BESIDE THE SCORE BAR, ON ITS RIGHT (owner 2026-11-23 06:54: "we need to move our adrenaline bar and the miniboss bar
 		// to the left and right of the score bar"): the row -- skull, gap, bar -- starts a little right of RSQ Score's bar and
@@ -121,6 +146,15 @@ extend class RSQMB_Handler
 	// RSQMB_Service "meter.bottom": the pixel row under the meter's slot (the skull's bottom: it hangs a little under the
 	// bar; under the wait line while one shows), -1 when it is off
 	static ui int MeterBottom()
+	{
+		let k = RSQMB_HudKeep.Get();
+		int kw = Screen.GetWidth(), kh = Screen.GetHeight(), sig = RSQMB_HudKeep.Sig();
+		if (k && k.bSig == sig && k.bAt == gametic && k.bW == kw && k.bH == kh) return k.bottom;
+		int b = WorkOutMeterBottom();
+		if (k) { k.bSig = sig; k.bAt = gametic; k.bW = kw; k.bH = kh; k.bottom = b; }
+		return b;
+	}
+	static ui int WorkOutMeterBottom()
 	{
 		if (gamestate != GS_LEVEL) return -1;
 		// while a miniboss is on the map its bar stands where Be Quick or Be Dead does (bossbar.zs), not under Score: nothing here

@@ -103,7 +103,7 @@ extend class RSTL_Handler
 	void PackLightsOff()
 	{
 		if (!rstl_packlights || !FieldMode() || packLamps <= 0) return;
-		String hn = "LightTextureHandler";
+		Name hn = 'LightTextureHandler';
 		class<EventHandler> hc = hn;
 		if (!hc || !EventHandler.Find(hc)) return;
 		for (int pass = 0; pass < 2; pass++)

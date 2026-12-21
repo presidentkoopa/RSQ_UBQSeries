@@ -30,7 +30,7 @@ class RSQMB_Power : Inventory
 	int fightTier;         // the miniboss's color while a fight above Red is on, else 0
 	double ldMean;         // the mean legendary color bonus of the guns in hand (0.27 = +27%), 0 none
 	double ldPast;         // the legendary's extra multiplier past Red (1 none)
-	static bool PastRedOn() { return RSQMB_Handler.CI('rsqmb_power_pastred', 1) != 0; }
+	static bool PastRedOn() { return (rsqmb_power_pastred ? 1 : 0) != 0; }
 	void ReadFight()
 	{
 		fightTier = 0; ldPast = 1.0; ldMean = 0;
@@ -59,7 +59,7 @@ class RSQMB_Power : Inventory
 	clearscope double PastRed() const
 	{
 		if (fightTier <= 10) return 1.0;
-		double step = clamp(RSQMB_Handler.CF('rsqmb_power_step', 0.10), 0.0, 0.5);
+		double step = clamp(rsqmb_power_step, 0.0, 0.5);
 		double red = 1.0 + step * 9;
 		return (red + step * (fightTier - 10)) / red * ldPast;
 	}
@@ -78,13 +78,13 @@ class RSQMB_Power : Inventory
 		let c = RSQMB_CvKeep.Find('rsq_mon_worldtier');
 		if (!c) return 1.0;
 		int t = clamp(c.GetInt(), 1, 10);
-		return 1.0 + clamp(RSQMB_Handler.CF('rsqmb_power_step', 0.10), 0.0, 0.5) * (t - 1);
+		return 1.0 + clamp(rsqmb_power_step, 0.0, 0.5) * (t - 1);
 	}
 
 	clearscope double Mult() const
 	{
 		double m = ColourMult();
-		if (comebackTics > 0) m *= clamp(RSQMB_Handler.CF('rsqmb_comeback_mult', 1.5), 1.0, 4.0);
+		if (comebackTics > 0) m *= clamp(rsqmb_comeback_mult, 1.0, 4.0);
 		return m * PastRed();
 	}
 
@@ -113,7 +113,7 @@ class RSQMB_Power : Inventory
 		// GUN LEVELS TOO (owner 2026-12-19 07:12: "Yes, build it"): what Gun Bonsai VR's upgrades multiply his damage by
 		// (its RSQGB_Service "damage.earned", measured over about his last minute of fire: the shot's own damage after the
 		// upgrades / before, and the damage the upgrades land themselves). Gun Levels Shorten Fights (rsqmb_boss_ttk_gb).
-		if (RSQMB_Handler.CI('rsqmb_boss_ttk_gb', 1) != 0)
+		if ((rsqmb_boss_ttk_gb ? 1 : 0) != 0)
 		{
 			let gb = RSQMB_Lookup.Find("RSQGB_Service").Next();
 			int k = gb ? gb.GetInt("damage.earned", "", 0, 0, pmo) : 1000;
@@ -150,10 +150,10 @@ class RSQMB_Power : Inventory
 		let pw = RSQMB_Power(pmo.FindInventory('RSQMB_Power'));
 		if (!pw) pw = RSQMB_Power(pmo.GiveInventoryType('RSQMB_Power'));
 		if (!pw) return;
-		double secs = clamp(RSQMB_Handler.CF('rsqmb_comeback_secs', 10.0), 0.0, 60.0);
+		double secs = clamp(rsqmb_comeback_secs, 0.0, 60.0);
 		if (secs <= 0) return;
 		pw.comebackTics = int(secs * TICRATE);
-		int pct = int(round((clamp(RSQMB_Handler.CF('rsqmb_comeback_mult', 1.5), 1.0, 4.0) - 1.0) * 100));
+		int pct = int(round((clamp(rsqmb_comeback_mult, 1.0, 4.0) - 1.0) * 100));
 		let it = RSQMB_Lookup.Find("RSQVR_Service");
 		Service s;
 		while (s = it.Next())
@@ -162,7 +162,7 @@ class RSQMB_Power : Inventory
 			s.GetInt("toast", "up|DAMAGE UP", 0, 0, pmo);
 			break;
 		}
-		if (RSQMB_Handler.CI('rsqmb_debug', 0))
+		if ((rsqmb_debug ? 1 : 0))
 			Console.Printf("RSQMB power t%d: player %d %s: damage x%.2f for %.0f s (color x%.2f)", level.maptime, pn, why, pw.Mult(), secs, ColourMult());
 	}
 }

@@ -17,7 +17,7 @@ class RSQMB_BK_RS_BlackCacoEX : RSQMB_BigKit
 	{
 		let mb = t.b ? t.b.mb : null;
 		if (!mb) return 0;
-		String sn = "RS_RedSpikeCacoEX";       // a string first: resolved at run time
+		Name sn = 'RS_RedSpikeCacoEX';       // a string first: resolved at run time
 		Class<Actor> c = sn;
 		if (!c) return 0;
 		int want;

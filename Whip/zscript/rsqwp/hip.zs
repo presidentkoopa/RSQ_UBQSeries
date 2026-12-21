@@ -30,7 +30,7 @@ class RSQWP_HipShow : EventHandler
 	static bool RigDraws(Service rig, int n, PlayerPawn pmo)
 	{
 		if (!rig || n != consoleplayer || !pmo.OverrideAttackPosDir) return false;
-		let on = CVar.GetCVar("rsqtr_on", players[n]);
+		let on = RSQWP_CvKeep.Get("rsqtr_on", players[n]);
 		if (on && !on.GetBool()) return false;
 		return rig.GetInt("rig.holster", "RSQWP_WhipWeapon", 0, 0, pmo) == RIG_WHIP;
 	}
@@ -38,16 +38,15 @@ class RSQWP_HipShow : EventHandler
 	override void WorldTick()
 	{
 		Service rig = RSQWP_Lookup.Find("RSQTR_RigService").Next();
-		let cs = CVar.FindCVar("vr_control_scheme");
-		bool lh = cs && cs.GetInt() >= 10;
-		let uc = CVar.FindCVar("vr_vunits_per_meter");
+		bool lh = vr_control_scheme >= 10;
+		let uc = RSQWP_CvKeep.Find("vr_vunits_per_meter");
 		double u = uc && uc.GetFloat() > 0 ? uc.GetFloat() : 34.0;
 		double ps = level.pixelstretch > 0 ? level.pixelstretch : 1.2;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			PlayerPawn pmo = (playeringame[n] && players[n].mo) ? PlayerPawn(players[n].mo) : null;
 			bool want = pmo && pmo.health > 0 && players[n].playerstate == PST_LIVE;
-			if (want) { let c = CVar.GetCVar("rsqwp_show", players[n]); want = !c || c.GetBool(); }
+			if (want) { let c = RSQWP_CvKeep.Get("rsqwp_show", players[n]); want = !c || c.GetBool(); }
 			Weapon w = want ? Weapon(pmo.FindInventory("RSQWP_WhipWeapon")) : null;
 			let p = players[n];
 			want = w && p.ReadyWeapon != w && p.OffhandWeapon != w && p.PendingWeapon != w;

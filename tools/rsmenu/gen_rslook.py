@@ -24,9 +24,9 @@ SETTINGS = ['rsqgd_enabled', 'rsqgd_strength', 'rsqgd_reroll', 'rsqgd_reroll_min
             'rsenv_weather', 'rsenv_weather_time', 'rsenv_weather_kind',
             'rsenv_weather_light', 'rsenv_weather_skies', 'rsenv_weather_hue',
             'rstl_on', 'rstl_windows', 'rstl_bright', 'rstl_winbright',
-            # the field (2026-12-19): Wireframe World, the neon, shadows, smoke, the glow, the sky, the weather on surfaces
+            # the field (2026-12-19): Wireframe World, the neon, smoke, the glow, the sky, the weather on surfaces
             'rstl_blackout', 'rstl_wfmode', 'rstl_grid', 'rstl_neon', 'rstl_gdcorner', 'rstl_gdledge', 'rstl_gdflat',
-            'rstl_tiercol', 'rstl_shadow', 'rstl_thingshadow', 'rstl_smoke', 'rstl_pixglow', 'rstl_gdband',
+            'rstl_tiercol', 'rstl_smoke', 'rstl_pixglow', 'rstl_gdband',
             'rstl_gdplanes', 'rstl_liqlight', 'rstl_sky', 'rstl_skystars', 'rstl_haze', 'rstl_wet',
             # a style's own sky and weather (02:18): hues round the color wheel, 360 white; rsenv_weather_hue -1 natural
             'rstl_skymode', 'rstl_skyamt', 'rstl_skyhue1', 'rstl_skyhue2',
@@ -37,13 +37,16 @@ SETTINGS = ['rsqgd_enabled', 'rsqgd_strength', 'rsqgd_reroll', 'rsqgd_reroll_min
             # is the player's own sound delay)
             'rstl_musicamt']
 
+# SHADOWS ARE IN NO STYLE (owner 2026-12-19 13:00: a high-end, experimental, not recommended feature, off by default): no
+# style may switch them on or off (rstl_shadow, rstl_thingshadow).
+
 # THE PARTS (2026-12-19, design/LOOKS_PROFILES_AND_MERGE_CONCEPT.md section 2): every setting is in exactly one. The part
 # rows (Light From, Neon Lines From, Sky And Weather From) take only their own settings from a style. Color has no row
 # of its own: Glow In The Dark's Profile row is it.
 PARTS = [
  ('Color', ['rsqgd_enabled', 'rsqgd_strength', 'rsqgd_reroll', 'rsqgd_reroll_min', 'rsqgd_profile', 'rsqgd_tl_mode', 'rstl_blend']),
  ('Light', ['ddz_mode', 'ddz_preset', 'rsqgd_daylight', 'rsqgd_nightin', 'rsqgd_darkboost', 'rstl_on', 'rstl_windows', 'rstl_bright',
-            'rstl_winbright', 'rstl_shadow', 'rstl_thingshadow', 'rstl_smoke', 'rstl_pixglow', 'rstl_gdband', 'rstl_gdplanes',
+            'rstl_winbright', 'rstl_smoke', 'rstl_pixglow', 'rstl_gdband', 'rstl_gdplanes',
             'rstl_liqlight', 'rstl_dark', 'rstl_darkcorner', 'rstl_darksky', 'rstl_echo']),
  ('Lines', ['rsqne_neon', 'rstl_blackout', 'rstl_wfmode', 'rstl_grid', 'rstl_neon', 'rstl_gdcorner', 'rstl_gdledge', 'rstl_gdflat',
             'rstl_tiercol', 'rstl_lineglow', 'rstl_musicamt']),
@@ -72,12 +75,12 @@ LOOKS = [
  ('Echo', {             # SEE BY SOUND (owner 03:51): black, no neon, no grid; every shot rings the room with light
     'rsqgd_profile': 18, 'rstl_blackout': 1.0, 'rstl_wfmode': 0, 'rstl_grid': 0.0, 'rsqne_neon': 0, 'rstl_neon': 0.0, 'rstl_gdcorner': 0.0,
     'rstl_gdledge': 0.0, 'rstl_gdflat': 0.0, 'rstl_echo': 1, 'rstl_skymode': 1, 'rstl_skyamt': 0.9, 'rstl_skyhue1': 360, 'rstl_skyhue2': 360, 'rsenv_weather_time': 3}),
- ('Noir', {             # no neon; low glow, DarkDoom Black, full shadows, and the field's own Darkness (every spot no light reaches goes black, outdoors too): the flashlight's look
+ ('Noir', {             # no neon; low glow, DarkDoom Black, and the field's own Darkness (every spot no light reaches goes black, outdoors too): the flashlight's look
     'rstl_dark': 0.75, 'rstl_darkcorner': 0.5, 'rstl_darksky': 0.6, 'rstl_skymode': 1, 'rstl_skyamt': 0.9, 'rstl_skyhue1': 360, 'rstl_skyhue2': 360, 'rsenv_weather_hue': 360, 'rsqgd_profile': 18, 'rsqgd_strength': 0.6, 'ddz_mode': 12, 'rsqne_neon': 0, 'rstl_neon': 0.0, 'rstl_gdcorner': 0.0,
     'rstl_gdledge': 0.0, 'rstl_gdflat': 0.0, 'rstl_gdband': 0.4, 'rstl_gdplanes': 0.4, 'rsenv_weather_time': 3}),
  ('Classic Glow', {     # Glow In The Dark before the field: glow bands, no lines, no shadows, the map's own sky
     'rsqgd_profile': 2, 'ddz_mode': 10, 'rsqne_neon': 0, 'rstl_neon': 0.0, 'rstl_gdcorner': 0.0, 'rstl_gdledge': 0.0, 'rstl_lineglow': 0.0, 'rstl_blend': 0.0,
-    'rstl_gdflat': 0.0, 'rstl_shadow': 0.0, 'rstl_thingshadow': 0, 'rstl_smoke': 0.0, 'rstl_sky': 0.0,
+    'rstl_gdflat': 0.0, 'rstl_smoke': 0.0, 'rstl_sky': 0.0,
     'rsenv_weather_time': 0, 'rsenv_weather_skies': 0}),
  ('Storm Night', {      # dark and wet: storm, night, haze, lightning as light; the neon low
     'rstl_skymode': 2, 'rstl_skyamt': 0.7, 'rstl_skyhue1': 225, 'rstl_skyhue2': 190, 'rsqgd_profile': 10, 'rstl_neon': 0.6, 'rsenv_weather_time': 3, 'rsenv_weather_kind': 4}),

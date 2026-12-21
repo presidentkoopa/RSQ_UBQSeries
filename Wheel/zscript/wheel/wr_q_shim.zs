@@ -586,7 +586,7 @@ class wr_BB : EventHandler
 				if (ok) mLum[i] = int(0.299 * pal.ByteAt(i * 3) + 0.587 * pal.ByteAt(i * 3 + 1) + 0.114 * pal.ByteAt(i * 3 + 2) + 0.5);
 				else mLum[i] = wr_PalLum.LUM[i];
 			}
-			let dbg = CVar.FindCVar('wr_debug');
+			let dbg = RSQWR_CvKeep.Find('wr_debug');
 			if (dbg && dbg.GetBool())
 			{
 				int same = 0;
@@ -761,7 +761,7 @@ class wr_BB : EventHandler
 			}
 		}
 		mFontFit.Insert(key, fits ? 1 : 2);
-		let dbg = CVar.FindCVar('wr_debug');
+		let dbg = RSQWR_CvKeep.Find('wr_debug');
 		if (dbg && dbg.GetBool())
 			Console.Printf("RSQ Wheel font %s%s: %s%s", pfx, halves ? " (halves)" : "", fits ? "the lumps fit its cells" : "drawn fitted", why);
 		return fits;
@@ -1009,13 +1009,13 @@ class wr_BB : EventHandler
 	}
 	static string SbarStone() { return SbarFits() ? "WRSTONE" : "WRESTONE"; }
 
-	static string Stone() { let c = CVar.FindCVar("wr_ring_art"); return (c && c.GetInt() == 1 && SbarFits()) ? "WRSTONE" : "WRESTONE"; }
+	static string Stone() { let c = RSQWR_CvKeep.Find("wr_ring_art"); return (c && c.GetInt() == 1 && SbarFits()) ? "WRSTONE" : "WRESTONE"; }
 
 	static string PlateFor(wr_BBRec r)
 	{
 		double ar = r.w / max(r.h, 0.001);
 		// wr_ring_art 0: the ring's own Ermac-style plates (tools/gen_ring_art.py); 1: the status bar's
-		let c = CVar.FindCVar("wr_ring_art");
+		let c = RSQWR_CvKeep.Find("wr_ring_art");
 		bool sbar = c && c.GetInt() == 1 && SbarFits();
 		if (ar > 4.0 || ar < 0.25) return sbar ? "WRSTONE" : "WRESTONE";
 		if (r.grade) return sbar ? "WRPLATG" : "WREPLATG";   // RSQ GL (tools/gen_glow_art.py, TEXTURES)
@@ -1224,8 +1224,7 @@ class wr_VR play
 	// LEFT-HANDED IS THE ENGINE'S SETTING: vr_control_scheme >= 10 (as RSQ ShieldSaw reads it).
 	static clearscope bool LeftHanded()
 	{
-		let cv = CVar.FindCVar('vr_control_scheme');
-		return cv && cv.GetInt() >= 10;
+		return vr_control_scheme >= 10;
 	}
 
 	// REMA: level.VRHaptic(hand, intensity, ms). hand 0 main, 1 off.
@@ -1241,7 +1240,7 @@ class wr_VR play
 		// engine's main/off: LAF_ISOFFHAND, and the engine applies vr_control_scheme itself (p_map.cpp:4765-4767), as
 		// RSQ DistanceGrab's feel.zs Fire() does. While the channel is still busy a new pulse is not sent (the Quest
 		// runtime drops it anyway), so a fast sweep across the cards ticks in rhythm instead of one long buzz.
-		let qc = CVar.FindCVar('vr_quake_haptic_level');
+		let qc = RSQWR_CvKeep.Find('vr_quake_haptic_level');
 		if (!qc || qc.GetFloat() <= 0.0)
 		{
 			int hd = hand == 1 ? 1 : 0;

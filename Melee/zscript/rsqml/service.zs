@@ -97,7 +97,7 @@ class RSQML_Service : Service
 		{
 			if (!(stringArg ~== F[i])) continue;
 			// Start With Guard gives Guard at level 1 before it is learned: the Guard row then acts, so it is open
-			if (i == 0 && sim.menuLv[0] >= 0 && RSQML.SVI("rsqml_guard_start", 0) != 0) return 0;
+			if (i == 0 && sim.menuLv[0] >= 0 && RSQML.MV((rsqml_guard_start ? 1 : 0)) != 0) return 0;
 			return sim.menuLv[i] < 0 ? 0 : (sim.menuLv[i] >= 1 ? 0 : 1);
 		}
 		return 0;
@@ -170,7 +170,7 @@ class RSQML_Service : Service
 			let b = Actor(objectArg);
 			int pn = intArg >> 1, h = intArg & 1;
 			if (!b || intArg < 0 || pn >= MAXPLAYERS || !playeringame[pn] || !players[pn].mo) return 0;
-			if (RSQML.SVI("rsqml_barrel_launch", 1) == 0 || !RSQML_Gloves.IsBarrel(b)) return 0;
+			if (RSQML.MV((rsqml_barrel_launch ? 1 : 0)) == 0 || !RSQML_Gloves.IsBarrel(b)) return 0;
 			let pmo = players[pn].mo;
 			if (pmo.health <= 0) return 0;
 			// stringArg: "painted" and/or " v=<map units a tic>", the throw's own speed (ONE STANDARD THROW, 2026-12-07:

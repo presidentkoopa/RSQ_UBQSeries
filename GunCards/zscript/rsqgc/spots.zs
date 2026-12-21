@@ -82,7 +82,7 @@ class RSQGC_Spots
 		[from, sd, up, inCm] = Find(cls);
 		return sd, up, inCm;
 	}
-	static clearscope double Num(String n) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetFloat() : 0; }
+	static clearscope double Num(Name n) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetFloat() : 0; }
 
 	// the store without this class
 	static clearscope String Without(String s, String cls)
@@ -134,7 +134,7 @@ class RSQGC_Spots
 	static clearscope bool Dbg() { let c = RSQGC_CvKeep.Find("rsqgc_debug_log"); return c && c.GetInt() > 0; }
 
 	// the hand the Advanced rows edit (Edit Spot For): 0 main, 1 off
-	static clearscope int EditHand() { let c = RSQGC_CvKeep.Find("rsqgc_spot_hand"); return (c && c.GetInt() == 1) ? 1 : 0; }
+	static clearscope int EditHand() {  return (rsqgc_spot_hand == 1) ? 1 : 0; }
 
 	// the gun in that hand (null: no gun with a small card)
 	static clearscope Weapon EditGun()

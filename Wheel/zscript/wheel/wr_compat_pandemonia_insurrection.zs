@@ -37,9 +37,9 @@ class wr_CompatPandemoniaInsurrection
 	// pattern wr_compat_doomablo.zs uses for its XP-curve constants.
 	const AEON_CHARGE_MAX = 40;
 
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

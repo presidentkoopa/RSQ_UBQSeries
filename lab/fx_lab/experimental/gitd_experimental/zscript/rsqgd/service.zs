@@ -36,9 +36,9 @@ class RSQGD_Service : Service
 		let h = RSQGD_Handler(EventHandler.Find("RSQGD_Handler"));
 		if (!h) return -1;
 		if (request ~== "version") return 2;
-		if (request ~== "enabled") return RSQGD_Handler.B("rsqgd_enabled", true) ? 1 : 0;
-		if (request ~== "planes") return RSQGD_Handler.B("rsqgd_planes", true) ? 1 : 0;
-		if (request ~== "liquids") return RSQGD_Handler.B("rsqgd_liquids", true) ? 1 : 0;
+		if (request ~== "enabled") return rsqgd_enabled ? 1 : 0;
+		if (request ~== "planes") return rsqgd_planes ? 1 : 0;
+		if (request ~== "liquids") return rsqgd_liquids ? 1 : 0;
 		if (request ~== "liquid") return intArg < 0 ? h.CountLiquidSectors() : (h.IsLiquid(intArg) ? 1 : 0);
 		if (request ~== "darkdoomz") return 1;   // built in (ddz.zs): always there
 		if (request ~== "profile") return h.activeProfile;
@@ -77,7 +77,7 @@ class RSQGD_Service : Service
 			}
 			if (request ~== "event.lifeflash") { h.StartLifeFlash(doubleArg > 0 ? doubleArg : 5.0); return 1; }
 			// (Re-roll Colours: Never is honoured: a Boss's death asks this 2 s after it, GD2 2026-11-16; Never keeps its seed)
-			if (request ~== "event.reroll") { if (RSQGD_Handler.I("rsqgd_reroll", 1) == 0) return 0; h.Reroll(); return 1; }
+			if (request ~== "event.reroll") { if (rsqgd_reroll == 0) return 0; h.Reroll(); return 1; }
 			// THE SMOKE MAYHEM (RSQ Tactical Rig's cigarette, mayhem.zs): black plunge, deep red, flashes, for doubleArg
 			// seconds (0 = 15 s) from objectArg (the smoker); "event.mayhem.stop" ends it now and gives everything back
 			if (request ~== "event.mayhem") { if (!h.cOn) return 0; h.StartMayhem(doubleArg > 0 ? doubleArg : 15.0, a); return 1; }

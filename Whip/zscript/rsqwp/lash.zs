@@ -54,7 +54,7 @@ extend class RSQWP_Whip
 	// lsTurnRel, lsStale, lsTurnTo).
 	RSQWP_TurnGuard lsTurnG[MAXPLAYERS];
 
-	static clearscope double M2U() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34; return v > 0 ? v : 34; }
+	static clearscope double M2U() {  double v = vr_vunits_per_meter; return v > 0 ? v : 34; }
 
 	Vector3 LsVelAgo(int i, int ago) { return lsVel[i * 8 + (lsAt[i] - ago + 16) % 8]; }
 	double  LsSpdAgo(int i, int ago) { return lsSpd[i * 8 + (lsAt[i] - ago + 16) % 8]; }
@@ -226,7 +226,7 @@ extend class RSQWP_Whip
 		Noise(pmo, 'crack', pmo.pos + (Actor.AngleToVector(mid, reach * 0.7), SteadyEye(pmo) * 0.8));
 		Buzz(pmo, hand, 0.9, 6);
 		if (n > 0) AskSlow(SWEEP_SLOW_MS);
-		if (RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d WIDE SWING t%d: %.0f degrees at %.1f m/s, middle %.0f, %d hit", i, level.maptime, turned, spd, mid, n);
+		if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d WIDE SWING t%d: %.0f degrees at %.1f m/s, middle %.0f, %d hit", i, level.maptime, turned, spd, mid, n);
 		return true;
 	}
 
@@ -276,7 +276,7 @@ extend class RSQWP_Whip
 		reachTic[i] = REACH_TICS;
 		Noise(pmo, 'swish', org);
 		Buzz(pmo, hand, 0.6, 3);
-		if (RSQWP_Util.Flag("rsqwp_debug", false))
+		if ((rsqwp_debug != 0))
 			Console.Printf("T_WPW %d GROUND CRACK t%d: down %.1f m/s, now %.1f; the floor at (%.0f %.0f %.0f), %s", i, level.maptime, dn, LsSpdAgo(i, 0), pt.x, pt.y, pt.z, onFloor ? "on the hand's line" : "under the line's end");
 		return true;
 	}
@@ -330,7 +330,7 @@ extend class RSQWP_Whip
 		}
 		if (bar) AskBarrel(pmo, hand, bar, "whip crack");
 		if (n > 0) AskSlow(SHOCK_SLOW_MS);
-		if (RSQWP_Util.Flag("rsqwp_debug", false))
+		if ((rsqwp_debug != 0))
 			Console.Printf("T_WPW %d IMPACT t%d at (%.0f %.0f %.0f): %d in the shockwave, %d thrown up", i, level.maptime, at.x, at.y, at.z, n, lifted);
 	}
 }

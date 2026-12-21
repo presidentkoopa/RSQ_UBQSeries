@@ -104,7 +104,7 @@ class UBQS_HandSync : StaticEventHandler
 	}
 
 	// QuestZDoom 17.3's VR_OPENVR (hw_vrmodes.h): PCVR through SteamVR
-	static ui bool OpenVR() { let c = CVar.FindCVar('vr_mode'); return c && c.GetInt() == 10; }
+	static ui bool OpenVR() {  return vr_mode == 10; }
 
 	override void NetworkProcess(ConsoleEvent e)
 	{

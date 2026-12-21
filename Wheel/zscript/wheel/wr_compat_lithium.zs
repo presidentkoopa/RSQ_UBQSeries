@@ -47,9 +47,9 @@ class wr_CompatLithium
 	const REMS_VENT_MAX = 175;  // 7_Rems.zsc:243
 	const ION_VENT_AT   = 1.3;  // 5_IonRifle.zsc:278, >= not >
 
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 
@@ -1005,7 +1005,7 @@ class wr_CompatLithium
 		// Version: exact match only. Read LATE and never cached -- Lithium
 		// writes this during its own init, so it reads stale until the first
 		// map has loaded.
-		let vc = CVar.FindCVar("__lith_version");
+		let vc = RSQWR_CvKeep.Find("__lith_version");
 		if (!vc) return false;
 		if (vc.GetString() != LITH_TESTED) return false;
 

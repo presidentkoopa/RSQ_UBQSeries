@@ -28,9 +28,9 @@ extend class RSQMB_Handler
 		if (!campInit) { campInit = true; for (int n = 0; n < MAXPLAYERS; n++) campTic[n] = -1; }
 		if (campRush && now >= campArrowEnd && campArrowEnd > 0) { ArrowClear(campRush); campArrowEnd = 0; }
 		if (campRush && now >= campRushEnd) { if (campRush.health > 0) campRush.MissileChanceMult = campRushMult; campRush = null; }
-		bool on = CI('rsqmb_camp', 1) != 0 && FightOn();
-		double rad = clamp(CF('rsqmb_camp_radius', 128), 32, 1024);
-		int secs = int(clamp(CF('rsqmb_camp_secs', 8), 2, 60) * TICRATE);
+		bool on = (rsqmb_camp ? 1 : 0) != 0 && FightOn();
+		double rad = clamp(rsqmb_camp_radius, 32, 1024);
+		int secs = int(clamp(rsqmb_camp_secs, 2, 60) * TICRATE);
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
 		{
 			if (!on || !playeringame[pn] || !players[pn].mo || players[pn].mo.health <= 0) { campTic[pn] = -1; continue; }
@@ -81,6 +81,6 @@ extend class RSQMB_Handler
 		ArrowAdd(t, ColourOf(t, 0), 1.2);
 		campArrowEnd = level.maptime + CAMP_ARROW;
 		if (debug) Console.Printf("RSQMB camping t%d: a player stayed within %.0f for %.0f s: %s sent straight at him (%.0f units away)", level.maptime,
-			CF('rsqmb_camp_radius', 128), CF('rsqmb_camp_secs', 8), t.GetClassName(), pmo.Distance3D(t));
+			rsqmb_camp_radius, rsqmb_camp_secs, t.GetClassName(), pmo.Distance3D(t));
 	}
 }

@@ -7,6 +7,7 @@ version "4.12"
 // BD and XMVE are never linked: ZScript compiles before DECORATE, so every BD class is reached by name at run time,
 // through the generated cards (zscript/rsqgo/cards.zs, TEXTURES.txt, ANIMDEFS.txt, by Gore/tools/gen_gore.py).
 
+#include "zscript/rsqgo/cvkeep.zs"   // settings read by name, kept (tools/cvkeep)
 #include "zscript/rsqgo/data.zs"
 #include "zscript/rsqgo/actors.zs"
 #include "zscript/rsqgo/cards.zs"

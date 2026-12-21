@@ -71,8 +71,7 @@ class RSQSM_DownHud ui
 	void EyeMap()
 	{
 		double sw = Screen.GetWidth(), shh = Screen.GetHeight();
-		let vm = RSQSM_CvKeep.Find("vr_mode");
-		if (!vm || vm.GetInt() == 0)
+		if (vr_mode == 0)
 		{
 			// a flat screen: the view is the screen
 			ptx = sw * 0.5 / EYE_TAN; pty = ptx; gx = sw * 0.5; gy = shh * 0.5;

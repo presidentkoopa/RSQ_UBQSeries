@@ -27,7 +27,7 @@ class RSQMB_BK_RS_WhiteCybieEX : RSQMB_BigKit
 	{
 		let mb = t.b ? t.b.mb : null;
 		if (t.act < 2 || !mb) return 0;
-		String cn = "RS_GlitchBaron";
+		Name cn = 'RS_GlitchBaron';
 		Class<Actor> c = cn;
 		if (!c) return 0;
 		// its own spots: 128 to each side (Phase2 / FatalBarons), from act 3 also 218 (BaronMore)

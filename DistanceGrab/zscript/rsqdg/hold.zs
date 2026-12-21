@@ -264,7 +264,7 @@ class RSQDG_Hold : EventHandler
 	// ---- the turn ---------------------------------------------------------------
 	private void Turn(int h, Actor a, PlayerPawn pmo, PlayerInfo p)
 	{
-		if (!RSQDG_Reach.Flag("rsqdg_hold_turn", p, true)) { Unturn(h, a); return; }
+		if (!rsqdg_hold_turn) { Unturn(h, a); return; }
 		if (!turnOn[h])
 		{
 			turnOn[h]  = true;

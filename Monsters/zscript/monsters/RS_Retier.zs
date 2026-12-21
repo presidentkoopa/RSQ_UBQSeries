@@ -836,11 +836,11 @@ class RS_FightHold play
 	static bool Bound(Actor a)
 	{
 		if (!a) return false;
-		String tn = "RSQMB_Thrall";
+		Name tn = 'RSQMB_Thrall';
 		class<Inventory> tc = tn;
 		if (!tc) return false;                        // RSQ Miniboss not loaded
 		if (a.FindInventory(tc)) return true;
-		String wn = "RSQMB_Ward";
+		Name wn = 'RSQMB_Ward';
 		class<Inventory> wc = wn;
 		if (wc && a.FindInventory(wc))
 		{
@@ -848,7 +848,7 @@ class RS_FightHold play
 			return !ws || ws.GetInt("miniboss", "", 0, 0, a) == 1;
 		}
 		if (!a.bDORMANT) return false;                // landing monsters are held dormant: anything awake is not landing
-		String cn = "RSQMB_Called";
+		Name cn = 'RSQMB_Called';
 		class<Inventory> cc = cn;
 		if (!cc || !a.FindInventory(cc)) return false;
 		let bs = MbService();
@@ -1045,8 +1045,7 @@ class RS_Retier play
 	// Read by Swap.
 	static bool FullHealth(bool instant)
 	{
-		let cv = RSQMN_CvKeep.Find("rsq_mon_retier_health");
-		int mode = cv ? cv.GetInt() : 1;
+		int mode = rsq_mon_retier_health;
 		return mode >= 2 || (mode == 1 && instant);
 	}
 
@@ -1087,8 +1086,7 @@ class RS_Retier play
 		// then the follow's step on top (rig: a kit spawned at 17 in a 18 -> 17 change ended at 16)
 		int m = RS_BDTierHandler.MapWorld();
 		if (m > 0) return m;
-		let on = RSQMN_CvKeep.Find('rsq_mon_bdtier');
-		if (on && !on.GetBool()) return 1;
+		if (!rsq_mon_bdtier) return 1;
 		let w = RSQMN_CvKeep.Find('rsq_mon_worldtier');
 		return w ? clamp(w.GetInt(), 1, 10) : 1;   // (owner 2026-11-27 15:11, F1) Red at most, as RS_BDTier.zs's kits and follow (was 40)
 	}

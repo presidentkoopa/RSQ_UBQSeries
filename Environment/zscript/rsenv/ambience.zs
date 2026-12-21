@@ -93,9 +93,9 @@ class RSEnv_AmbienceHandler : EventHandler
 	}
 
 	bool off;
-	static bool CVarOn(Name n, bool d) { let c = CVar.FindCVar(n); return c ? c.GetBool() : d; }
-	static bool World() { return CVarOn('rsenv_world', true); }
-	static bool Weather() { let c = CVar.FindCVar('rsenv_weather'); return c && c.GetInt() > 0; }
+	static bool CVarOn(Name n, bool d) { let c = RSENV_CvKeep.Find(n); return c ? c.GetBool() : d; }
+	static bool World() { return rsenv_world; }
+	static bool Weather() {  return rsenv_weather > 0; }
 
 	void BuildTable()
 	{
@@ -137,7 +137,7 @@ class RSEnv_AmbienceHandler : EventHandler
 	{
 		if (e.IsReopen) return;   // hub return: points, voices and loops come back from the snapshot (23 §7.1)
 		// Ambience (rsenv_ambience, on): off, no points and no voices this map
-		off = !CVarOn('rsenv_ambience', true);
+		off = !rsenv_ambience;
 		if (off) return;
 		BuildTable();
 		cell.Clear();
@@ -249,8 +249,8 @@ class RSEnv_AmbienceHandler : EventHandler
 	{
 		int np = 0;
 		for (int p = 0; p < MAXPLAYERS; p++) if (playeringame[p]) np++;
-		let cv = CVar.FindCVar('rsenv_amb_voices');    // server cvar: the same number on every machine
-		int k = clamp(cv ? cv.GetInt() : 6, 0, 16) * max(np, 1);
+		    // server cvar: the same number on every machine
+		int k = clamp(rsenv_amb_voices, 0, 16) * max(np, 1);
 		for (int i = 0; i < k; i++)
 		{
 			let v = RSEnv_AmbVoice(Actor.Spawn("RSEnv_AmbVoice", (0, 0, 0)));
@@ -265,8 +265,8 @@ class RSEnv_AmbienceHandler : EventHandler
 		int k = voices.Size();
 		if (k == 0 || cx.Size() == 0) return;
 		if (rSnd.Size() == 0) BuildTable();             // after a save load (transient tables)
-		let g = CVar.FindCVar('rsenv_amb_vol');          // nosave: this machine's volume, audio only
-		gain = g ? g.GetFloat() : 1.0;
+		          // nosave: this machine's volume, audio only
+		gain = rsenv_amb_vol;
 
 		// the k nearest live points to any player, nearest first
 		Array<int> pick;

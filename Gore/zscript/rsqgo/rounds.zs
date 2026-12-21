@@ -241,7 +241,7 @@ extend class RSQGO_Manager
 		if (!rdMarkLooked)
 		{
 			rdMarkLooked = true;
-			String mn = "RS_BDShotMark";      // a String, not a literal: a literal would be resolved at compile time
+			Name mn = 'RS_BDShotMark';      // a String, not a literal: a literal would be resolved at compile time
 			Class<Inventory> mc = mn;
 			rdMarkCls = mc;
 		}
@@ -394,9 +394,9 @@ extend class RSQGO_Manager
 		rgMeleeSvc = it.Next();
 		it = ServiceIterator.Find("RSQDG_ThrowService");
 		rgGrabSvc = it.Next();
-		rgCvGuard = CVar.FindCVar("ssq_guard");
-		rgCvStowed = CVar.FindCVar("ssq_guard_stowed");
-		rgCvBDFists = CVar.FindCVar("rsqml_on");   // RSQ Melee's Real Melee (rsqml_bdfists went 2026-12-15)
+		rgCvGuard = RSQGO_CvKeep.Find("ssq_guard");
+		rgCvStowed = RSQGO_CvKeep.Find("ssq_guard_stowed");
+		rgCvBDFists = RSQGO_CvKeep.Find("rsqml_on");   // RSQ Melee's Real Melee (rsqml_bdfists went 2026-12-15)
 	}
 
 	bool RdGuardOf(int pn)

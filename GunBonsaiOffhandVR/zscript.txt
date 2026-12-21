@@ -7,6 +7,7 @@
 // as well (every archive's ZSCRIPT is read): it adds new classes only and shadows nothing.
 version "4.14"
 
+#include "rsq/zscript/cvkeep.zs"   // settings read by name, kept (tools/cvkeep)
 #include "rsq/zscript/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "rsq/zscript/core.zs"
 #include "rsq/zscript/service.zs"   // RSQGB_Service: a gun's level and upgrades, asked by name (RSQ Wheel)

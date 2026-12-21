@@ -21,8 +21,7 @@ class OptionMenuItemRSQLSColorIf : OptionMenuItemColorPicker
 		if (Super.IsGrayed()) return true;
 		if (mRule ~== "dot")
 		{
-			let cv = RSQLS_CvKeep.Find('rsqls_color_mode');
-			return !cv || cv.GetInt() != 2;
+			return rsqls_color_mode != 2;
 		}
 		if (mRule ~== "target")
 			return !On('rsqls_lock', true) || !On('rsqls_target_recolor', false);

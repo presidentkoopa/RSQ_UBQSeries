@@ -56,8 +56,8 @@ class RSQML_Headlock : StaticEventHandler
 
 	static RSQML_Headlock Get() { return RSQML_Headlock(StaticEventHandler.Find("RSQML_Headlock")); }
 
-	static clearscope double Num(String n, double d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : d; }
-	static clearscope bool Flag(String n, bool d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetBool() : d; }
+	static clearscope double Num(Name n, double d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static clearscope bool Flag(Name n, bool d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetBool() : d; }
 
 	// the player's off hand is holding someone (that hand grips: it neither punches nor returns fireballs)
 	bool HoldsAny(int n) { return n >= 0 && n < MAXPLAYERS && collar[n] != null; }
@@ -164,7 +164,7 @@ class RSQML_Headlock : StaticEventHandler
 	// carries "RSQMB_Ward"; only then RSQMB_Service "bossfor" "headlock".
 	static bool MinibossRefuses(Actor a)
 	{
-		String wn = "RSQMB_Ward";
+		Name wn = 'RSQMB_Ward';
 		class<Inventory> wc = wn;
 		if (!a || !wc || !a.FindInventory(wc)) return false;
 		let sv = RSQML_Lookup.Find("RSQMB_Service").Next();

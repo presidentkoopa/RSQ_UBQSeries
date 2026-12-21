@@ -94,8 +94,8 @@ class RSQML_Shove : StaticEventHandler
 
 	static RSQML_Shove Get() { return RSQML_Shove(StaticEventHandler.Find("RSQML_Shove")); }
 
-	static clearscope double Num(String n, double d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : d; }
-	static clearscope int Opt(String n, int d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetInt() : d; }
+	static clearscope double Num(Name n, double d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static clearscope int Opt(Name n, int d) { let c = RSQML_CvKeep.Find(n); return c ? c.GetInt() : d; }
 	static int Dbg() { return RSQML.Debug(); }
 
 	override void OnRegister() { bdq = BD22QLoaded(); clubOn = RSQML_Club.On(); fearPn = -1; }
@@ -124,7 +124,7 @@ class RSQML_Shove : StaticEventHandler
 	// the hand reader runs for the shove (Gun Butt Shove; with BD22 VR, only its slow-mo watch: Shove Slow Mo) AND for the
 	// barrel launch, which has its own row (FINDINGS 2026-11-27 Melee F6: with BD22 VR, Shove Slow Mo off stopped the
 	// barrel launch and Gun Butt Shove did not)
-	bool Wanted() { return (bdq ? Opt("rsqml_shove_slowmo", 1) != 0 : Opt("rsqml_shove", 1) != 0) || Opt("rsqml_barrel_launch", 1) != 0; }
+	bool Wanted() { return (bdq ? Opt("rsqml_shove_slowmo", 1) != 0 : Opt("rsqml_shove", 1) != 0) || (rsqml_barrel_launch ? 1 : 0) != 0; }
 
 	void Reset() { pTravel = 0; pTics = 0; pStale = 0; pDir = (0, 0, 0); }
 
@@ -277,7 +277,7 @@ class RSQML_Shove : StaticEventHandler
 		double need = Num("rsqml_shove_mps", 3.0);
 		bool fast = avg >= need;
 		bool waited = lastButt <= 0 || gametic - lastButt >= BUTT_WAIT;
-		if (Opt("rsqml_barrel_launch", 1) && fast && waited)
+		if ((rsqml_barrel_launch ? 1 : 0) && fast && waited)
 		{
 			lastButt = gametic;
 			Vector3 bd = (swing.x, swing.y, swing.z / RSQML.Stretch());
@@ -573,7 +573,7 @@ class RSQML_Shove : StaticEventHandler
 	const FEAR_REACH = 2048.0;
 	void MarkAround(PlayerPawn pmo)
 	{
-		if (!pmo || Opt("rsqml_fear_mist", 1) == 0) return;
+		if (!pmo || (rsqml_fear_mist ? 1 : 0) == 0) return;
 		let it = BlockThingsIterator.Create(pmo, FEAR_REACH);
 		while (it.Next())
 		{
@@ -673,7 +673,7 @@ class RSQML_Shove : StaticEventHandler
 		if (Dbg() >= 2) Console.Printf("\c[Gold]rsqml: F.E.A.R. hit %s for %d, health %d (t%d)", t.GetClassName(), e.Damage, t.health, level.maptime);
 		if (t.health > 0 || fearPaid.Find(t) != fearPaid.Size()) return;
 		fearPaid.Push(t);
-		if (Opt("rsqml_fear_mist", 1) != 0) FearMist(t, pmo);
+		if ((rsqml_fear_mist ? 1 : 0) != 0) FearMist(t, pmo);
 		Service sc = RSQML.Svc("RS_ScoreService");
 		int got = sc ? sc.GetInt("award", FEAR_LABEL, FEAR_POINTS, 0, pmo) : -1;
 		if (fearPn == consoleplayer) { sayName = FEAR_LABEL; sayTic = gametic; }
@@ -767,7 +767,7 @@ class RSQML_FearMark : Inventory
 		if (!mo || mo.health <= 0 || mo.player || !pmo || !pmo.player) return;
 		let sh = RSQML_Shove.Get();
 		if (!sh || !sh.FearOn(pmo) || !RSQML_Shove.IsShotgun(pmo.player.ReadyWeapon)) return;
-		if (RSQML.SVI("rsqml_fear_mist", 1) == 0) return;
+		if ((rsqml_fear_mist ? 1 : 0) == 0) return;
 		if (inflictor && (inflictor.bForcePain || inflictor.bNoExtremeDeath)) return;
 		if (mo.bInvulnerable || mo.bNoDamage || mo.bBuddha || (flags & DMG_NO_FACTOR)) return;
 		int real = mo.ApplyDamageFactor(damageType, damage);

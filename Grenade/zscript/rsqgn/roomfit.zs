@@ -26,8 +26,8 @@ class RSQGN_RoomFit play
 	const OPEN = 1e9;        // no ceiling over it: a sky
 	const SLIDE_MAX = 32.0;  // the farthest a blast is slid off its barrel (0.8 m): further, it no longer reads as that barrel's
 
-	// Explosions Fit the Room (rsqgn_roomfit): on by default
-	static bool On() { return RSQGN_Fx.B("rsqgn_roomfit", true); }
+	// Explosions Fit the Room (RSQGN_CvKeep.Find('rsqgn_roomfit').GetBool()): on by default
+	static bool On() { return RSQGN_CvKeep.Find('rsqgn_roomfit').GetBool(); }
 
 	// how far art reaches at scale k: sideways, and up from the foot
 	static double ReachW(int seq, bool flip, double k)

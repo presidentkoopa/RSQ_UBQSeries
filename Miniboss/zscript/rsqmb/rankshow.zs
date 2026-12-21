@@ -42,8 +42,7 @@ extend class RSQMB_Handler
 		if (level.maptime % 7 != 3) return;
 		// MapStep reads the map's name and, for ExMy and hub sets, asks which maps exist: once a map, not every look
 		if (rsCeil == 0) rsCeil = MapStep() >= 0 ? RankCeil() : -1;
-		let cc = RSQMB_CvKeep.Find('rsqmb_rank_ceiling');
-		bool ceilOn = (!cc || cc.GetBool()) && rsCeil > 0;
+		bool ceilOn = (rsqmb_rank_ceiling) && rsCeil > 0;
 		rsAtTop = ceilOn && r >= rsCeil - 0.05;
 	}
 

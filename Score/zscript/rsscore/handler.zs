@@ -252,14 +252,14 @@ class RS_ScoreHandler : EventHandler
 	}
 
 	// RSQ Gun Bonsai VR's Expanded Gun Bonsai, by name (absent: off)
-	static bool ExpandedOn() { let c = CVar.FindCVar("rsq_gb_expanded1"); return c && c.GetInt() != 0; }
+	static bool ExpandedOn() { let c = RSSC_CvKeep.Find("rsq_gb_expanded1"); return c && c.GetInt() != 0; }
 	// the tier row every kill on the map gets at the World Tier now (RSQ Monsters' rsq_mon_worldtier, by name; its Tiers
 	// off or absent: none). The same numbers as rows_roster.zs's tier rows.
 	static double WorldTierRow()
 	{
 		static const double ROW[] = { 0, 0, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50 };
-		let on = CVar.FindCVar("rsq_mon_bdtier");
-		let wt = CVar.FindCVar("rsq_mon_worldtier");
+		let on = RSSC_CvKeep.Find("rsq_mon_bdtier");
+		let wt = RSSC_CvKeep.Find("rsq_mon_worldtier");
 		if (!wt || (on && !on.GetBool())) return 0;
 		return ROW[clamp(wt.GetInt(), 1, 10)];
 	}
@@ -294,7 +294,7 @@ class RS_ScoreHandler : EventHandler
 		// Rank's multiplier is the one every payment gets (RankMult). About one life a full map at every tier and map size;
 		// the Boss's life crate is on top. Fewest / Most Monsters, Target Size and Round To are not used then.
 		expandedBar = false;
-		let lc = CVar.FindCVar("rs_score_lives_per_map");
+		let lc = RSSC_CvKeep.Find("rs_score_lives_per_map");
 		double lives = lc ? clamp(lc.GetFloat(), 0.0, 4.0) : 1.0;   // 0: the bar above (half the map's base points), as before
 		if (fixedPts <= 0 && lives > 0 && totalPoints > 0)
 		{
@@ -828,7 +828,7 @@ class RS_ScoreHandler : EventHandler
 	// 115 ms pulse touched 5 % for one tic on the rig (2026-11-01). The ease is added, so the bottom lasts the 4 tics.
 	static int HitStopMs()
 	{
-		let c = CVar.FindCVar("rsm_ramp_in");
+		let c = RSSC_CvKeep.Find("rsm_ramp_in");
 		return HITSTOP_MS + int(clamp(c ? c.GetFloat() : 0.0, 0.0, 1.0) * 1000);
 	}
 	const HITSTOP_DEPTH    = 5;      // percent of full speed: SlowMo's floor
@@ -846,7 +846,7 @@ class RS_ScoreHandler : EventHandler
 	static double RankMult()
 	{
 		double top = 2.0;
-		let c = CVar.FindCVar("rs_score_rank_top");
+		let c = RSSC_CvKeep.Find("rs_score_rank_top");
 		if (c) top = clamp(c.GetFloat(), 1.0, 5.0);
 		if (top <= 1.0) return 1.0;
 		let s = RSSC_Lookup.Find("RSQMB_Service").Next();
@@ -1331,7 +1331,7 @@ class RS_ScoreHandler : EventHandler
 		int t = 35;
 		if (tr && tr.owner && tr.owner.player)
 		{
-			let cv = CVar.GetCVar("rs_score_bonustime", tr.owner.player);
+			let cv = RSSC_CvKeep.Get("rs_score_bonustime", tr.owner.player);
 			if (cv) t = cv.GetInt();
 		}
 		return max(clamp(t, 7, 196), 18);
@@ -1644,7 +1644,7 @@ class RS_ScoreHandler : EventHandler
 	static bool ScreenFlash(Actor mo)
 	{
 		if (!mo || !mo.player) return false;
-		let cv = CVar.GetCVar("rs_score_screenflash", mo.player);
+		let cv = RSSC_CvKeep.Get("rs_score_screenflash", mo.player);
 		return !cv || cv.GetBool();
 	}
 
@@ -1652,7 +1652,7 @@ class RS_ScoreHandler : EventHandler
 	static bool RewardFlash(Actor mo)
 	{
 		if (!ScreenFlash(mo)) return false;
-		let cv = CVar.GetCVar("rs_score_rewardflash", mo.player);
+		let cv = RSSC_CvKeep.Get("rs_score_rewardflash", mo.player);
 		return cv && cv.GetBool();
 	}
 
@@ -1660,7 +1660,7 @@ class RS_ScoreHandler : EventHandler
 	static bool ReviveFire(Actor mo)
 	{
 		if (!mo || !mo.player) return false;
-		let cv = CVar.GetCVar("rs_score_revivefire", mo.player);
+		let cv = RSSC_CvKeep.Get("rs_score_revivefire", mo.player);
 		return !cv || cv.GetBool();
 	}
 
@@ -1668,23 +1668,22 @@ class RS_ScoreHandler : EventHandler
 	static bool ReviveFlash(Actor mo)
 	{
 		if (!ScreenFlash(mo)) return false;
-		let cv = CVar.GetCVar("rs_score_reviveflash", mo.player);
+		let cv = RSSC_CvKeep.Get("rs_score_reviveflash", mo.player);
 		return cv && cv.GetBool();
 	}
 
-	static int CvarInt(String name, int fallback)
+	static int CvarInt(Name name, int fallback)
 	{
 		// A server cvar read from play scope is the same on every machine. Looking
 		// one up that does not exist returns null, and GetInt on null aborts the VM
 		// and takes the map with it -- so the fallback is not politeness.
-		let cv = CVar.FindCVar(name);
+		let cv = RSSC_CvKeep.Find(name);
 		return cv ? cv.GetInt() : fallback;
 	}
 
 	static bool DebugOn()
 	{
-		let cv = CVar.FindCVar("rs_score_debug");
-		return cv ? cv.GetBool() : false;
+		return rs_score_debug;
 	}
 }
 

@@ -1002,7 +1002,7 @@ extend class RSQGO_Manager
 	static int LocalI(Name n, int def)
 	{
 		let p = players[consoleplayer];
-		let c = CVar.GetCVar(n, p);
+		let c = RSQGO_CvKeep.Get(n, p);
 		return c ? c.GetInt() : def;
 	}
 
@@ -1031,7 +1031,7 @@ extend class RSQGO_Manager
 	// Live tracks we may have: a share of r_maxparticles (the engine's pool, shared with every other mod).
 	int PartCap()
 	{
-		let mp = CVar.FindCVar("r_maxparticles");
+		let mp = RSQGO_CvKeep.Find("r_maxparticles");
 		int maxp = mp ? mp.GetInt() : 4000;
 		bool quest = rsqgo_platform == 1;
 		int fx = LocalI('rsqgo_fx', 2);

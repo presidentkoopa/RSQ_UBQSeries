@@ -20,6 +20,7 @@ class RSQDG_Voxels : StaticEventHandler
 {
 	private Array<int> sprites;
 	private Array<int> frames;
+	private transient Map<int, int> pairSeen;		// sprite * 32 + frame + 1, while the tables are built
 	private bool built;
 
 	// THE SAME PAIRS AS ONE MASK PER SPRITE (performance, 2026-11-27). Drawn used to walk every pair -- with BD_VoxelPack
@@ -73,8 +74,11 @@ class RSQDG_Voxels : StaticEventHandler
 		}
 		int s = Actor.GetSpriteIndex(key.Left(4));
 		if (s <= 0) return;
-		for (int i = 0; i < sprites.Size(); i++)
-			if (sprites[i] == s && frames[i] == f) return;
+		// seen before (structure lane 2026-12-21: asked of a map; the walk over every one found so far cost 3 of the 29 seconds
+		// a start takes on the rig, again on every new map)
+		int key2 = s * 32 + f + 1;
+		if (pairSeen.CheckKey(key2)) return;
+		pairSeen.Insert(key2, 1);
 		sprites.Push(s);
 		frames.Push(f);
 	}
@@ -123,6 +127,7 @@ class RSQDG_Voxels : StaticEventHandler
 				}
 			}
 		}
+		pairSeen.Clear();
 		BuildMasks();
 		IndexModels();
 	}

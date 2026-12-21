@@ -449,7 +449,7 @@ class RSQLS_Beams : StaticEventHandler
 	private transient bool gbLooked;
 	int LookFor(PlayerInfo p, int h, Weapon w)
 	{
-		if (!RSQLS_Hand.Flag("rsqls_beam_flair", p, true)) return LK_PLAIN;
+		if (!rsqls_beam_flair) return LK_PLAIN;
 		if (LowAmmo(p, w)) return LK_GLITCH;
 		int el = Elements(p, h);
 		if (el)
@@ -511,7 +511,7 @@ class RSQLS_Beams : StaticEventHandler
 		bool real = false;
 		if (mag && lent)
 		{
-			let rr = CVar.GetCVar("rsr_reload", p), ns = CVar.GetCVar("rsq_reload_nonstd", p);
+			let rr = RSQLS_CvKeep.Get("rsr_reload", p), ns = RSQLS_CvKeep.Get("rsq_reload_nonstd", p);
 			real = rr && rr.GetInt() == 1 && (!ns || ns.GetInt() != 0) && p.PlayInVR && p.mo.OverrideAttackPosDir;
 		}
 		if (real)
@@ -541,7 +541,7 @@ class RSQLS_Beams : StaticEventHandler
 		}
 		return true;
 	}
-	static bool Has(PlayerInfo p, String cn)
+	static bool Has(PlayerInfo p, Name cn)
 	{
 		class<Inventory> c = cn;
 		return c && p.mo && p.mo.CountInv(c) > 0;

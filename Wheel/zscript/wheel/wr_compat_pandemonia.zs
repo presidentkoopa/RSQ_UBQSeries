@@ -28,9 +28,9 @@
 // compile-time dependency on PandWeapon or DustPlayer at all.
 class wr_CompatPandemonia
 {
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

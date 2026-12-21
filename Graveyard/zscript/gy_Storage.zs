@@ -143,8 +143,7 @@ class gy_Storage play
     _hashes     = newHashes;
     _locations  = newLocations;
     _obituaries = newObituaries;
-    let dc = CVar.FindCVar("gy_bones_debug");
-    if (dc && dc.GetInt() != 0) { Console.Printf("RSQ Graveyard: the store was %d stones (%d on this map; caps %d a map, %d in all): the oldest %d of this map and %d across all maps removed", n, onMap, MAP_CAP, cap, mapDropped, totalDropped); }
+    if (gy_bones_debug != 0) { Console.Printf("RSQ Graveyard: the store was %d stones (%d on this map; caps %d a map, %d in all): the oldest %d of this map and %d across all maps removed", n, onMap, MAP_CAP, cap, mapDropped, totalDropped); }
     return mapDropped + totalDropped;
   }
 

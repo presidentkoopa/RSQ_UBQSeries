@@ -144,7 +144,7 @@ class RSQGO_Deaths play
 		}
 	}
 
-	private void Take(String bd, String our)
+	private void Take(String bd, Name our)
 	{
 		Class<Actor> b = bd;
 		Class<Actor> o = our;
@@ -155,14 +155,14 @@ class RSQGO_Deaths play
 	}
 
 	// ---- the generated tables call these (death_cards.zs)
-	void Wall(String bd, String our, double speed, double grav, int life, int lifeWet, String decal)
+	void Wall(String bd, Name our, double speed, double grav, int life, int lifeWet, String decal)
 	{
 		wName.Push(bd); wSpeed.Push(speed); wGrav.Push(grav); wLife.Push(life); wLifeWet.Push(lifeWet);
 		wDecal.Push(decal);
 		Take(bd, our);
 	}
 
-	void Rec(String bd, String our, bool missile, bool noGrav, double radius, int acsAt, String ends)
+	void Rec(String bd, Name our, bool missile, bool noGrav, double radius, int acsAt, String ends)
 	{
 		rName.Push(bd); rMissile.Push(missile); rNoGrav.Push(noGrav); rRadius.Push(radius); rAcs.Push(acsAt);
 		Array<String> t;

@@ -72,7 +72,7 @@ extend class RSTL_Handler
 		bool wantLights = rstl_lights && LightBudget() > 0;
 		if (wantLights && !multiplayer)
 		{
-			let cv = CVar.FindCVar("gl_lights");
+			let cv = RSTL_CvKeep.Find("gl_lights");
 			if (cv && !cv.GetBool()) wantLights = false;
 		}
 		if (!wantLights)

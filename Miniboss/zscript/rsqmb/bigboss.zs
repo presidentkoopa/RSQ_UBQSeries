@@ -42,7 +42,7 @@ extend class RSQMB_Handler
 
 	bool arrBig;                  // the arrival under way is a Big Boss's (in the save)
 
-	static clearscope bool ExOn() { return BfOn() && CI('rsqmb_ex', 1) != 0; }
+	static clearscope bool ExOn() { return BfOn() && (rsqmb_ex ? 1 : 0) != 0; }
 	static clearscope bool ExDue(RSQMB_Meter m) { return m && m.exReady && ExOn(); }
 
 	// ---- the bar fills: a Boss won (tierup.zs TierUpOnKill, before its banner) ---------------------------------------------
@@ -92,7 +92,7 @@ extend class RSQMB_Handler
 			if (!playeringame[pn] || !players[pn].mo) continue;
 			let m = MeterOf(players[pn].mo);
 			if (!ExDue(m)) continue;
-			int autoS = CI('rsqmb_bf_auto', 60);
+			int autoS = rsqmb_bf_auto;
 			bool due = m.exCalled || (autoS > 0 && level.maptime - m.exReadyAt >= autoS * TICRATE);
 			if (!due) { bfWhy = ""; return true; }
 			if (level.maptime >= bfNextTry) { bfNextTry = level.maptime + 10; TryArrive(players[pn].mo, m, true); }
@@ -288,7 +288,7 @@ extend class RSQMB_Handler
 		k.map = "";
 		if (!(mp ~== level.MapName)) return;
 		exKeep = fill;
-		if (debug || CI('rsqmb_debug', 0)) Console.Printf("RSQMB Big Boss bar t%d: %s %s after a death: %d%% kept to give back", level.maptime, level.MapName,
+		if (debug || (rsqmb_debug ? 1 : 0)) Console.Printf("RSQMB Big Boss bar t%d: %s %s after a death: %d%% kept to give back", level.maptime, level.MapName,
 			level.maptime > 1 ? "loaded from a save" : "begun again", exKeep / 10);
 	}
 	void ExKeepTick()

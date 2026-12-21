@@ -47,7 +47,7 @@ class RSQMB_BK_RS_WhiteSPFusion : RSQMB_BigKit
 		if (t.act < 2 || !t.b.mb) return 0;
 		if (t.act == 2)
 		{
-			String en = "RS_WhiteSpidegg";
+			Name en = 'RS_WhiteSpidegg';
 			Class<Actor> c = en;
 			if (!c) return 0;
 			int got = 0;
@@ -61,10 +61,10 @@ class RSQMB_BK_RS_WhiteSPFusion : RSQMB_BigKit
 	// ---- act 3: its split ------------------------------------------------------------------------------------------------
 	override void OnAct(RSQMB_Tele t, RSQMB_Handler h, int act)
 	{
-		if (act < 3 || RSQMB_Tele.CI('rsqmb_big_bodies', 1) == 0) return;
+		if (act < 3 || (rsqmb_big_bodies ? 1 : 0) == 0) return;
 		let old = t.b.mb;
 		if (!old || old.GetClassName() != 'RS_WhiteSPFusion') return;
-		String cn = "RS_WhiteSPFusion2";
+		Name cn = 'RS_WhiteSPFusion2';
 		Class<Actor> c = cn;
 		if (!c) return;
 		// the body: one half where it stands (KnightBody's swap)

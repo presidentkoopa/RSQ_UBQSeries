@@ -274,7 +274,7 @@ class TFLV_PerPlayerStats : Object play {
   //    60 XP to the grenade's record, nothing to the player).
   // Option rsq_gb_nogun (on).
   bool noGunCause;
-  static bool NoGunOn() { let c = CVar.FindCVar("rsq_gb_nogun"); let x = CVar.FindCVar("rsq_gb_expanded1"); return x && x.GetInt() != 0 && (!c || c.GetInt() != 0); }   // Expanded Gun Bonsai only (its cvar: this file is compiled with Gun Bonsai's, before the patch's classes)
+  static bool NoGunOn() {   return rsq_gb_expanded1 != 0 && (rsq_gb_nogun != 0); }   // Expanded Gun Bonsai only (its cvar: this file is compiled with Gun Bonsai's, before the patch's classes)
   bool NoGun(TFLV_VR_Provenance prov) {
     if (!NoGunOn()) return false;
     if (noGunCause || !prov || prov.TotalWeight() <= 0) return true;
@@ -300,7 +300,7 @@ class TFLV_PerPlayerStats : Object play {
   // Style needs RSQ Score: without its service this answers 0, Damage.
   static int RSQ_XPSource() {
     return 0;	// 2026-11-25: style XP is gone; XP is Gun Bonsai's own (damage)
-    let cv = CVar.FindCVar("rsq_xp_source");
+    let cv = RSQGS_CvKeep.Find("rsq_xp_source");
     int v = cv ? cv.GetInt() : 0;
     if (v <= 0) return 0;
     let it = ServiceIterator.Find("RS_ScoreService");
@@ -322,7 +322,7 @@ class TFLV_PerPlayerStats : Object play {
   //   - the hand guess never picks the Force hand (IsInertHand): it cannot have fired anything.
   // Asked by class name, so this file needs no RSQ Saber to compile.
   // by name at run time (a literal class name would be resolved at compile time, and RSQ Saber may not be loaded)
-  Inventory InvNamed(String n) const {
+  Inventory InvNamed(Name n) const {
     if (!owner) return null;
     class<Inventory> c = n;
     return c ? owner.FindInventory(c) : null;
@@ -360,9 +360,9 @@ class TFLV_PerPlayerStats : Object play {
   void ShareSaberXP(TFLV_WeaponInfo info, double xp) {
     return;	// 2026-11-25: gone (the Force's tree with it)
     if (sharing || !info || xp <= 0 || !owner || !(info.wpnClass ~== "UBQS_Saber")) return;
-    let on = CVar.FindCVar("rsq_force_learns");
+    let on = RSQGS_CvKeep.Find("rsq_force_learns");
     if (on && !on.GetBool()) return;
-    let pc = CVar.FindCVar("rsq_force_share");
+    let pc = RSQGS_CvKeep.Find("rsq_force_share");
     double pct = clamp(pc ? pc.GetInt() : 50, 0, 100);
     if (pct <= 0) return;
     Weapon fh = Weapon(InvNamed("UBQS_ForceHand"));
@@ -1425,7 +1425,7 @@ class TFLV_PerPlayerStats : Object play {
     // RSQ PATCH (owner 2026-12-16 11:11: "i can gp the first dude in the test map and i'm at six figures"): a monster
     // held at a huge health on purpose (RSQ Controls' Tutorial marks its teachers RSQCT_Held, by name) pays no more than
     // its own spawn health a hit; Brutal Doom's finishing punch dealt it 101000 and paid 100000 XP
-    String heldName = "RSQCT_Held";   // looked up when it runs: without RSQ Controls there is no such class
+    Name heldName = 'RSQCT_Held';   // looked up when it runs: without RSQ Controls there is no such class
     class<Inventory> held = heldName;
     if (held && target.FindInventory(held)) damage = min(damage, uint(max(1, target.GetSpawnHealth())));
     // RSQ PATCH (owner 2026-12-16 11:18: "is this just a tutorial problem?"): no. A monster that cannot drop under 1
@@ -1444,11 +1444,10 @@ class TFLV_PerPlayerStats : Object play {
     }
     // RSQ PATCH (owner 2026-12-19): a monster raised from the dead (marked RSQGB_Risen, rsq/zscript/growth.zs) pays
     // Risen Monster XP (rsq_gb_risen_xp, 25%) of this
-    String risenName = "RSQGB_Risen";
+    Name risenName = 'RSQGB_Risen';
     class<Inventory> risen = risenName;
     if (risen && target.FindInventory(risen)) {
-      let rc = CVar.FindCVar("rsq_gb_risen_xp");
-      xp = xp * clamp(rc ? rc.GetInt() : 25, 0, 100) / 100.0;
+      xp = xp * clamp(rsq_gb_risen_xp, 0, 100) / 100.0;
     }
     return xp;
   }

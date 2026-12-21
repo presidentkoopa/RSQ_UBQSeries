@@ -181,7 +181,7 @@ class OptionMenuItemRSQMNPreset : OptionMenuItemOptionBase
 		if (t.Size() < 2) return false;
 		for (int i = 0; i + 1 < t.Size(); i += 2)
 		{
-			let cv = CVar.FindCVar(t[i]);
+			let cv = RSQMN_CvKeep.Find(t[i]);
 			if (!cv) return false;
 			int ty = cv.GetRealType();
 			if (ty == CVar.CVAR_String || ty == CVar.CVAR_Color)
@@ -199,7 +199,7 @@ class OptionMenuItemRSQMNPreset : OptionMenuItemOptionBase
 		pairs.Split(t, " ", TOK_SKIPEMPTY);
 		for (int i = 0; i + 1 < t.Size(); i += 2)
 		{
-			let cv = CVar.FindCVar(t[i]);
+			let cv = RSQMN_CvKeep.Find(t[i]);
 			if (!cv) continue;
 			int ty = cv.GetRealType();
 			if (ty == CVar.CVAR_String || ty == CVar.CVAR_Color) cv.SetString(t[i + 1]);
@@ -440,7 +440,7 @@ class OptionMenuItemRSQMNResetAll : OptionMenuItemSafeCommand
 		int n = 0;
 		for (int i = 0; i < names.Size(); i++)
 		{
-			let cv = CVar.FindCVar(names[i]);
+			let cv = RSQMN_CvKeep.Find(names[i]);
 			if (!cv) continue;
 			cv.ResetToDefault();
 			n++;

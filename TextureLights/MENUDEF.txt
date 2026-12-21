@@ -52,9 +52,9 @@ OptionMenu "RSTL_Options"
 {
 	Class "RSTL_TipMenu"
 	Title "RSQ TEXTURE LIGHTS"
-	// tip: One choice sets the whole look at once: color, darkness, neon, Wireframe World, shadows, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style.
+	// tip: One choice sets the whole look at once: color, darkness, neon, Wireframe World, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style.
 	RSTLLook "Global Style", "RSTL_Looks"
-	// tip: Takes only the light of a style: darkness, shadows, smoke and glow. Everything else stays as it is, so the light of one style can go with the lines of another. Mixed: the light matches no style.
+	// tip: Takes only the light of a style: darkness, smoke and glow. Everything else stays as it is, so the light of one style can go with the lines of another. Mixed: the light matches no style.
 	RSTLLookPart "Light From", "RSTL_Looks", 1
 	// tip: Takes only the lines of a style: neon, Wireframe World, grid and Music Pulse. Mixed: the lines match no style.
 	RSTLLookPart "Neon Lines From", "RSTL_Looks", 2
@@ -137,9 +137,9 @@ OptionMenu "RSTL_Options"
 	Option "Texture Packs' Lights", "rstl_packlights", "OnOff", "rstl_field"
 	// tip: Tech lamps, candelabras, torches and burning barrels light the room round them, with no dynamic light. Brutal Doom's own versions count too.
 	Option "Lamps That Are Things", "rstl_thinglamps", "OnOff", "rstl_field"
-	// tip: Experimental. Walls, ledges and shut doors stop the light of your flashlight, flares, rockets and explosions, so they cast real shadows. How dark a shadow is. 0: off.
-	Slider "Shadows", "rstl_shadow", 0, 1, 0.1, 1, "rstl_field"
-	// tip: Monsters, barrels, pillars and you block light too: a monster's shadow runs up the wall behind it in the flashlight, a flare, a shot's flash or lightning. Needs Shadows above 0.
+	// tip: High-end and experimental, not recommended: the most expensive part of the lighting, and in a big fight it can cost you the headset's full frame rate. Walls, ledges and shut doors stop the light of your flashlight, flares, rockets and explosions, so they cast real shadows. How dark a shadow is. 0: off.
+	Slider "Shadows (Experimental)", "rstl_shadow", 0, 1, 0.1, 1, "rstl_field"
+	// tip: Part of Shadows, so high-end and experimental too. Monsters, barrels, pillars and you block light: a monster's shadow runs up the wall behind it in the flashlight, a flare, a shot's flash or lightning. Does nothing while Shadows is 0.
 	Option "Things Cast Shadows", "rstl_thingshadow", "OnOff", "rstl_field"
 	// tip: Experimental. Nukage, lava, blood, water and lit floors throw their color on the floor, the walls and the monsters around them, and the light swims. 0: off.
 	Slider "Liquid Light", "rstl_liqlight", 0, 2, 0.1, 1, "rstl_field"

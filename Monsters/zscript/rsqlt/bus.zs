@@ -55,7 +55,7 @@ extend class RSQLT_Handler
 
 	static bool CustomShaders()
 	{
-		let c = CVar.FindCVar('gl_customshader');
+		let c = RSQMN_CvKeep.Find('gl_customshader');
 		return !c || c.GetBool();
 	}
 

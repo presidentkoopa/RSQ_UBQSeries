@@ -185,7 +185,7 @@ extend class RSQBL_Handler
 	transient double gapLast, gapEma, guardNow;
 	static bool OnQuest()
 	{
-		let c = CVar.FindCVar('rsqgo_platform');
+		let c = RSQBL_CvKeep.Find('rsqgo_platform');
 		return c && c.GetInt() == 1;
 	}
 	// count n particles that will live `life` tics
@@ -205,7 +205,7 @@ extend class RSQBL_Handler
 		bool quest = OnQuest();
 		bool guard = rsqbl_guard == 1 || (rsqbl_guard == 0 && quest);
 		guardNow = !guard ? 1.0 : gapEma > 40 ? 0.25 : gapEma > 31 ? 0.5 : 1.0;
-		let mp = CVar.FindCVar('r_maxparticles');
+		let mp = RSQBL_CvKeep.Find('r_maxparticles');
 		partCap = (mp ? max(100, mp.GetInt()) : 4000) * (quest ? 12 : 30) / 100;
 	}
 
@@ -232,7 +232,7 @@ extend class RSQBL_Handler
 
 	static bool CvarOn(Name n)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQBL_CvKeep.Find(n);
 		return c && c.GetFloat() > 0;
 	}
 

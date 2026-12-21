@@ -72,7 +72,7 @@ class RS_ScoreTracker : Inventory
 	static clearscope double CritStart()
 	{
 		double b = rs_score_crit_random_chance;
-		let cv = CVar.FindCVar('rsq_mon_worldtier');
+		let cv = RSSC_CvKeep.Find('rsq_mon_worldtier');
 		if (cv) b += clamp(rs_score_crit_tier_step, 0.0, 0.1) * (clamp(cv.GetInt(), 1, 13) - 1);
 		return clamp(b, 0.0, 1.0);
 	}

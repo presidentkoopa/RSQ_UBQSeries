@@ -1,5 +1,5 @@
 // cnd.zs -- RSQ Gun Cards: WEAPON CONDITION (design/WEAPON_CONDITION.md, owner 2026-11-16 04:55-05:08). OFF by default
-// (Weapon Condition, rsqgc_cnd). One Series layer for every gun of every pack (BD22 VR Reloaded, GNRC, WoS, any mod's
+// (Weapon Condition, RSQGC_CvKeep.Find('rsqgc_cnd').GetBool()). One Series layer for every gun of every pack (BD22 VR Reloaded, GNRC, WoS, any mod's
 // guns), with or without LegenDoom: it knows a gun by its class, and asks nothing of the gun.
 //
 //   CONDITION     0-100 a gun (by its class: BD22 VR's off-hand copy RSQ_Off_<gun> is a gun of its own), kept on the player
@@ -37,8 +37,8 @@ class RSQGC_Cnd play
 	enum EProfile { P_WORKHORSE, P_BRUISER, P_PRECISION, P_OVERHEAT, P_VOLATILE }
 
 	static clearscope int CI(Name n, int f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetInt() : f; }
-	static clearscope bool On() { return CI('rsqgc_cnd', 0) != 0; }
-	static clearscope bool LogOn() { return CI('rsqgc_cnd_log', 0) != 0; }
+	static clearscope bool On() { return (RSQGC_CvKeep.Find('rsqgc_cnd').GetBool() ? 1 : 0) != 0; }
+	static clearscope bool LogOn() { return rsqgc_cnd_log != 0; }
 
 	static clearscope String ProfileName(int p)
 	{
@@ -494,13 +494,13 @@ class RSQGC_CndHandler : EventHandler
 		int prof = RSQGC_Cnd.Profile(w);
 		double acc, dmg, rate, pMul, bk, mf; int pAdd;
 		[acc, dmg, rate, pMul, pAdd, bk, mf] = RSQGC_Cnd.Curve(prof, c);
-		if (RSQGC_Cnd.LogOn() && RSQGC_Cnd.CI('rsqgc_cnd_log', 0) >= 2)
+		if (RSQGC_Cnd.LogOn() && rsqgc_cnd_log >= 2)
 			Console.Printf("RSQGC cnd t%d: shot %s hand %s (%s) cnd %d %s: acc x%.2f dmg x%.2f rate x%.2f pellets x%.1f+%d bk %.3f mf %.3f",
 				level.maptime, hand ? "off" : "main", gun, what, c, RSQGC_Cnd.ProfileName(prof), acc, dmg, rate, pMul, pAdd, bk, mf);
 		if (level.maptime - hurtTic[k] < 35 && hurtTic[k] > 0) return;
 		// test: rsqgc_cnd_force 1 forces a backfire, 2 a misfire on the next shot that can have one (no sv_cheats test: a
 		// server setting with no menu row, read and cleared here)
-		int force = RSQGC_Cnd.CI('rsqgc_cnd_force', 0);
+		int force = rsqgc_cnd_force;
 		bool doMf = mf > 0 && (force == 2 || frandom[RSQGCCnd](0, 1) < mf);
 		bool doBk = !doMf && bk > 0 && (force == 1 || frandom[RSQGCCnd](0, 1) < bk);
 		if (!doMf && !doBk) return;
@@ -549,7 +549,7 @@ class RSQGC_CndHandler : EventHandler
 	{
 		let mo = e.Thing;
 		if (!mo || !mo.player || !RSQGC_Cnd.On() || e.DamageType == 'RSQBackfire') return;
-		int over = RSQGC_Cnd.CI('rsqgc_cnd_bighit', 20);
+		int over = rsqgc_cnd_bighit;
 		if (e.Damage <= over) return;
 		BigHit(mo.player, e.Damage, e.DamageSource ? e.DamageSource.GetClassName() : (e.Inflictor ? e.Inflictor.GetClassName() : 'nothing'));
 	}
@@ -558,7 +558,7 @@ class RSQGC_CndHandler : EventHandler
 		let mo = p.mo;
 		let b = RSQGC_CndBook.Of(mo, true);
 		if (!b) return;
-		int wear = clamp(RSQGC_Cnd.CI('rsqgc_cnd_wear', 3), 0, 100);
+		int wear = clamp(rsqgc_cnd_wear, 0, 100);
 		String l = "";
 		Weapon w0 = HandGun(p, 0), w1 = HandGun(p, 1);
 		if (w1 && w0 && w1.GetClass() == w0.GetClass()) w1 = null;
@@ -572,11 +572,11 @@ class RSQGC_CndHandler : EventHandler
 			b.Set(gun, now);
 			l = l .. String.Format(" %s %s %d -> %d;", h ? "off" : "main", gun, was, now);
 			// (GC9, 2026-11-16: a gun already at 0 when Lose the Gun at 0 was turned on breaks at its next big hit too)
-			if (now == 0 && RSQGC_Cnd.CI('rsqgc_cnd_losegun', 0)) BreakGun(p, w);
+			if (now == 0 && (rsqgc_cnd_losegun ? 1 : 0)) BreakGun(p, w);
 		}
 		if (RSQGC_Cnd.LogOn())
 			Console.Printf("RSQGC cnd t%d: big hit %d (over %d) from %s on player %d:%s", level.maptime, dmg,
-				RSQGC_Cnd.CI('rsqgc_cnd_bighit', 20), from, mo.PlayerNumber(), l == "" ? " no gun in hand" : l);
+				rsqgc_cnd_bighit, from, mo.PlayerNumber(), l == "" ? " no gun in hand" : l);
 	}
 	// LOSE THE GUN AT 0 (option, off): it breaks and is taken; its book entry goes, so the next one is new
 	void BreakGun(PlayerInfo p, Weapon w)
@@ -671,7 +671,7 @@ class RSQGC_CndHandler : EventHandler
 			if (bt & (BT_ATTACK | BT_ALTATTACK)) trigTic[pn * 2] = level.maptime;
 			if (bt & (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK)) trigTic[pn * 2 + 1] = level.maptime;
 			if (level.maptime % 35 == 0) RSQGC_CndBook.Of(p.mo, true);
-			if (!RSQGC_Cnd.CI('rsqgc_cnd_rate', 1)) continue;
+			if (!(rsqgc_cnd_rate ? 1 : 0)) continue;
 			for (int h = 0; h < 2; h++) RateTick(p, h);
 		}
 	}

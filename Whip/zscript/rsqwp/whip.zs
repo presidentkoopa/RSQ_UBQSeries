@@ -179,7 +179,7 @@ class RSQWP_Whip : EventHandler
 			snapDraw[i] = true;
 		}
 		Noise(pmo, 'unfurl', ToMap(b));
-		if (RSQWP_Util.Flag("rsqwp_debug", false))
+		if ((rsqwp_debug != 0))
 			Console.Printf("T_WPW %d start len %.0f", i, wlen[i]);
 	}
 
@@ -207,7 +207,7 @@ class RSQWP_Whip : EventHandler
 		ab[i] = aimB; ad[i] = aimD;
 		handSpd[i] = 0; LsReset(i);
 		snapDraw[i] = true;
-		if (RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d SEAT t%d: drawn into the hand, the thong laid out from its handle", i, level.maptime);
+		if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d SEAT t%d: drawn into the hand, the thong laid out from its handle", i, level.maptime);
 	}
 
 	void RollUp(int i)
@@ -238,12 +238,10 @@ class RSQWP_Whip : EventHandler
 		double r = -rol;                 // the engine draws the hand rolled by -AttackRoll (RSQ Saber's BladeDirOf)
 		Vector3 upv = levelUp * cos(r) - flatRight * sin(r);
 		Vector3 right = flatRight * cos(r) + levelUp * sin(r);
-		let cv = CVar.FindCVar('vr_control_scheme');
-		bool leftHanded = cv && cv.GetInt() >= 10;
+		bool leftHanded = vr_control_scheme >= 10;
 		bool physRight = (hand == 0) != leftHanded;
 		Vector3 cardX = physRight ? right * HANDX_SIGN : -right * HANDX_SIGN;   // the engine mirrors the physical left hand
-		let vu = CVar.FindCVar('vr_vunits_per_meter');
-		double k = (vu ? vu.GetFloat() : 34.0) * 0.01;   // cm -> room units
+		double k = (vr_vunits_per_meter) * 0.01;   // cm -> room units
 		b += (fw * RSQWP_HandFit.BUTT_FWD + upv * RSQWP_HandFit.BUTT_UP + cardX * RSQWP_HandFit.BUTT_X) * k;
 		d = fw * cos(RSQWP_HandFit.GRIP_UP) + upv * sin(RSQWP_HandFit.GRIP_UP);
 		return b, d.Unit();
@@ -264,7 +262,7 @@ class RSQWP_Whip : EventHandler
 	static bool HandOnHandle(PlayerPawn pmo)
 	{
 		if (!pmo || !pmo.player) return false;
-		let cv = CVar.GetCVar("rsqwp_hand_handle", pmo.player);
+		let cv = RSQWP_CvKeep.Get("rsqwp_hand_handle", pmo.player);
 		return !cv || cv.GetInt() != 0;
 	}
 
@@ -280,7 +278,7 @@ class RSQWP_Whip : EventHandler
 		msSum += tickMs; msMax = max(msMax, tickMs); msN++;
 		if (msN >= 70)
 		{
-			if (RSQWP_Util.Opt("rsqwp_debug", 0) == 3) Console.Printf("T_WPWMS t%d mean %.3f max %.3f ms over %d tics (sim %.3f, sweeps %.3f, draw %.3f)", level.maptime, msSum / msN, msMax, msN, msSim / msN, msCol / msN, msDraw / msN);
+			if (rsqwp_debug == 3) Console.Printf("T_WPWMS t%d mean %.3f max %.3f ms over %d tics (sim %.3f, sweeps %.3f, draw %.3f)", level.maptime, msSum / msN, msMax, msN, msSim / msN, msCol / msN, msDraw / msN);
 			msSum = 0; msMax = 0; msN = 0; msSim = 0; msCol = 0; msDraw = 0;
 		}
 	}
@@ -294,7 +292,7 @@ class RSQWP_Whip : EventHandler
 	void WorldTick2()
 	{
 		// the whip weapon is in every player's slot 1 while RSQ Whip is on (no console needed)
-		if (level.maptime % 35 == 1 && RSQWP_Util.Flag("rsqwp_on", true) && RSQWP_Util.Flag("rsqwp_whip_weapon", true))
+		if (level.maptime % 35 == 1 && rsqwp_on && rsqwp_whip_weapon)
 			for (int pn = 0; pn < MAXPLAYERS; pn++)
 			{
 				let pm = playeringame[pn] ? players[pn].mo : null;
@@ -312,14 +310,14 @@ class RSQWP_Whip : EventHandler
 		{
 			if (wstate[i] == ST_IDLE) continue;
 			let pmo = wby[i];
-			if (!pmo || pmo.Health <= 0 || !RSQWP_Util.Flag("rsqwp_on", true)) { Halt(i); continue; }
+			if (!pmo || pmo.Health <= 0 || !rsqwp_on) { Halt(i); continue; }
 			// ONE WHIP (owner 11-02: "moving whip to offhand causes me to have one in each hand"). The engine's hand
 			// switch (PlayerPawn.SwitchWeaponHand: switchhand, Whip In, any mod's) moves the weapon by setting the hands'
 			// pointers -- the old hand's Deselect never runs, so PutAway never ran and that hand's whip kept simulating
 			// beside the new one. A weapon whip its weapon no longer tends (not in that hand any more) is gone.
 			if (byWeapon[i] && level.maptime - tendTic[i] > 1)
 			{
-				if (RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d gone t%d: the whip weapon is no longer in that hand", i, level.maptime);
+				if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d gone t%d: the whip weapon is no longer in that hand", i, level.maptime);
 				Halt(i);
 				continue;
 			}
@@ -337,10 +335,10 @@ class RSQWP_Whip : EventHandler
 			// handle's tip than any lag of the smoothed handle reaches is a whip that came apart from its handle -- laid
 			// out again from the hand
 			double rootOff = ((hb[i] + hd[i] * HANDLEN) - wp[i * NP]).Length();
-			double rootSlack = DETACH + handSpd[i] * (1.0 + 2.0 * clamp(RSQWP_Util.Num("rsqwp_whip_smooth", 0.8), 0.0, 4.0));
+			double rootSlack = DETACH + handSpd[i] * (1.0 + 2.0 * clamp(rsqwp_whip_smooth, 0.0, 4.0));
 			if ((b - hb[i]).Length() > 24 || rootOff > rootSlack)
 			{
-				if (RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d RESEAT t%d: hand moved %.1f, thong root %.1f off the handle's tip (rootSlack %.1f)", i, level.maptime, (b - hb[i]).Length(), rootOff, rootSlack);
+				if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d RESEAT t%d: hand moved %.1f, thong root %.1f off the handle's tip (rootSlack %.1f)", i, level.maptime, (b - hb[i]).Length(), rootOff, rootSlack);
 				Straighten(i, b, d);
 				hb[i] = b; hd[i] = d;
 				ab[i] = aimB; ad[i] = aimD;
@@ -423,7 +421,7 @@ class RSQWP_Whip : EventHandler
 	}
 
 	// QuestZDoom 17.3's VR_OPENVR (hw_vrmodes.h): PCVR through SteamVR
-	static ui bool OpenVR() { let c = CVar.FindCVar('vr_mode'); return c && c.GetInt() == 10; }
+	static ui bool OpenVR() {  return vr_mode == 10; }
 
 	const TURN_TOL = 1.5;        // degrees: both controllers' yaws moved by the same amount within this ...
 	const TURN_POS = 4.0;        // ... and both turned round the pawn by it within this (map units)
@@ -473,7 +471,7 @@ class RSQWP_Whip : EventHandler
 						lsTurnG[pn].Add(frameTurn[pn]);
 						lsTurnG[pn].Add(-frameTurn[pn]);
 					}
-					if (RSQWP_Util.Opt("rsqwp_debug", 0) >= 2) Console.Printf("T_WPW turn t%d player %d: %.1f deg (the tracking space)", level.maptime, pn, frameTurn[pn]);
+					if (rsqwp_debug >= 2) Console.Printf("T_WPW turn t%d player %d: %.1f deg (the tracking space)", level.maptime, pn, frameTurn[pn]);
 				}
 			}
 			fkH0[pn] = h0; fkH1[pn] = h1; fkR0[pn] = r0; fkR1[pn] = r1; fkHad[pn] = true;
@@ -592,8 +590,7 @@ class RSQWP_Whip : EventHandler
 	{
 		let pmo = wby[i];
 		if (!pmo) return 1.0;
-		let cv = CVar.FindCVar('vr_control_scheme');
-		bool leftHanded = cv && cv.GetInt() >= 10;      // as Buzz: the main controller is the left one
+		bool leftHanded = vr_control_scheme >= 10;      // as Buzz: the main controller is the left one
 		return ((i & 1) == 0) != leftHanded ? 1.0 : -1.0;
 	}
 
@@ -625,7 +622,7 @@ class RSQWP_Whip : EventHandler
 			if (quiet[i] >= QUIET_TICS && cgoal[i] < COIL_REST)
 			{
 				cgoal[i] = COIL_REST;
-				if (RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d REEL t%d: quiet %d tics, back into the coil", i, level.maptime, quiet[i]);
+				if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d REEL t%d: quiet %d tics, back into the coil", i, level.maptime, quiet[i]);
 			}
 		}
 		bool paying = cgoal[i] < cp[i];
@@ -639,7 +636,7 @@ class RSQWP_Whip : EventHandler
 		else cps[i] = max(want, cps[i] - acc);
 		// it lands on the goal, never past it (a tic's step is cps)
 		if ((gap >= 0 && cps[i] > gap) || (gap <= 0 && cps[i] < gap)) cps[i] = gap;
-		if (cps[i] < -0.001 && was >= -0.001 && RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d UNCOIL t%d: paying out from %.1f to %.0f", i, level.maptime, cp[i], cgoal[i]);
+		if (cps[i] < -0.001 && was >= -0.001 && (rsqwp_debug != 0)) Console.Printf("T_WPW %d UNCOIL t%d: paying out from %.1f to %.0f", i, level.maptime, cp[i], cgoal[i]);
 	}
 
 	// Laid out still: the coil's links on the coil, the rest hanging from its end (each link's last place = its place:
@@ -703,7 +700,7 @@ class RSQWP_Whip : EventHandler
 			swingPk[i] = 0;
 			if (windTics[i] >= WIND_TICS)
 			{
-				if (stiff[i] < 0.01 && RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d WIND-UP t%d: the thong stiffens", i, level.maptime);
+				if (stiff[i] < 0.01 && (rsqwp_debug != 0)) Console.Printf("T_WPW %d WIND-UP t%d: the thong stiffens", i, level.maptime);
 				stiff[i] = min(1.0, stiff[i] + WIND_RAMP);
 			}
 			return;
@@ -714,7 +711,7 @@ class RSQWP_Whip : EventHandler
 		{
 			swinging[i] = true;
 			swingPk[i] = hs;
-			if (RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d SWING t%d: hand %.1f", i, level.maptime, hs);
+			if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d SWING t%d: hand %.1f", i, level.maptime, hs);
 		}
 		if (swinging[i])
 		{
@@ -725,7 +722,7 @@ class RSQWP_Whip : EventHandler
 				swinging[i] = false;
 				released[i] = true;
 				stiff[i] = 0.3;          // let go of the rod: the lag runs out through the tip
-				if (RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d RELEASE t%d: hand %.1f of peak %.1f", i, level.maptime, hs, swingPk[i]);
+				if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d RELEASE t%d: hand %.1f of peak %.1f", i, level.maptime, hs, swingPk[i]);
 			}
 			return;
 		}
@@ -811,14 +808,14 @@ class RSQWP_Whip : EventHandler
 		if (!mended) { stuckTics[i] = 0; return; }
 		Relax(i);    // the chain held to length round the mended links (it snapped back next sub-step: rig 11-02, 43 room units a tic)
 		stuckTics[i]++;
-		if (RSQWP_Util.Opt("rsqwp_debug", 0) >= 2) Console.Printf("T_WPW %d mend t%d: %d link(s) put back out of a wall (%d tics running)", i, level.maptime, mended, stuckTics[i]);
+		if (rsqwp_debug >= 2) Console.Printf("T_WPW %d mend t%d: %d link(s) put back out of a wall (%d tics running)", i, level.maptime, mended, stuckTics[i]);
 		if (stuckTics[i] < STUCK_MAX) return;
 		bool again = level.maptime - straightTic[i] < 35;
 		if (again) { cp[i] = max(cp[i], double(COIL_REST)); cps[i] = 0; cgoal[i] = cp[i]; quiet[i] = 0; }     // stuck again straight after: back in the coil
 		Straighten(i, b, d);
 		straightTic[i] = level.maptime;
 		stuckTics[i] = 0;
-		if (RSQWP_Util.Flag("rsqwp_debug", false)) Console.Printf("T_WPW %d STRAIGHTEN t%d: links kept ending up in a wall%s", i, level.maptime, again ? " (again: re-coiled from the hand)" : "");
+		if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d STRAIGHTEN t%d: links kept ending up in a wall%s", i, level.maptime, again ? " (again: re-coiled from the hand)" : "");
 	}
 
 	// The floor and ceiling a link meets (map z, 0.4 inside). A link lying against a step's face sits ON the line, where
@@ -912,7 +909,7 @@ class RSQWP_Whip : EventHandler
 			if (!pm || !pm.player || pm.Health <= 0 || pm.player.playerstate != PST_LIVE) continue;
 			let wh = Weapon(pm.FindInventory("RSQWP_WhipWeapon"));
 			if (!wh) continue;
-			let cv = CVar.GetCVar("rsqwp_whip_hand", pm.player);
+			let cv = RSQWP_CvKeep.Get("rsqwp_whip_hand", pm.player);
 			int want = cv ? clamp(cv.GetInt(), 0, 1) : 0;
 			let p = pm.player;
 			bool inMain = p.ReadyWeapon == wh, inOff = p.OffhandWeapon == wh;
@@ -926,7 +923,7 @@ class RSQWP_Whip : EventHandler
 			handMoveAt[pn] = level.maptime + 35;
 			wh.bNoHandSwitch = false;
 			pm.SwitchWeaponHand(want);
-			if (RSQWP_Util.Flag("rsqwp_debug", false))
+			if ((rsqwp_debug != 0))
 				Console.Printf("T_WPW Whip In t%d player %d: moved to the %s hand (main %s, off %s)", level.maptime, pn, want ? "off" : "main",
 					p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none', p.OffhandWeapon ? p.OffhandWeapon.GetClassName() : 'none');
 		}
@@ -960,16 +957,16 @@ class RSQWP_Whip : EventHandler
 		double h = 1.0 / SUB;
 		// the bend: XPBD on C = p[j+1] - 2 p[j] + p[j-1] (|C| = seg x the bend angle); with equal links the masses
 		// cancel into the joint's own frequency (compl = 1 / (omega h)^2) and the damper's ratio (gam = c/k / h)
-		double bendK = clamp(RSQWP_Util.Num("rsqwp_whip_bend", 1.0), 0.05, 20.0);
+		double bendK = clamp(rsqwp_whip_bend, 0.05, 20.0);
 		// the reference's own damper (x1, rsqwp_whip_bend_damp; owner 11-02: "the math is correct with MIT")
-		double dampK = clamp(RSQWP_Util.Num("rsqwp_whip_bend_damp", 1.0), 0.0, 20.0);
+		double dampK = clamp(rsqwp_whip_bend_damp, 0.0, 20.0);
 		// at most as stiff as the whole whip's links (a reach or a wrap lengthens them; nothing makes them shorter)
 		double segB = max(seg, baseLen[i] / NN);
 		double seg2 = segB * segB;
 		double wb2 = REF_EI_LAM * bendK / (seg2 * seg2);
 		double compl = 1.0 / (wb2 * h * h);
 		double gam = REF_C_K * dampK / bendK / h;
-		double drag = 1.0 - clamp(RSQWP_Util.Num("rsqwp_whip_drag", 1.0), 0.0, 10.0) / 35.0 * h;
+		double drag = 1.0 - clamp(rsqwp_whip_drag, 0.0, 10.0) / 35.0 * h;
 		// THE COIL this tic: from cp0 links coiled, at cps a tic (CoilTic); its heading eased from h0 to h1
 		double cp0 = cp[i], rate = cps[i];
 		double cs = CoilSide(i);
@@ -981,7 +978,7 @@ class RSQWP_Whip : EventHandler
 		double cap = (rate > 0 ? REEL_CAP : VMAX) * h;
 		double fric = FRIC ** h;
 		// the hand followed critically damped: 2nd order, omega = 2 / lag (a steady motion trails by lag tics)
-		double lag = RSQWP_Util.Num("rsqwp_whip_smooth", 0.8);
+		double lag = rsqwp_whip_smooth;
 		double om = lag >= 0.2 ? 2.0 / min(lag, 4.0) : 0.0;
 		Vector3 g = (0, 0, -GRAV * h * h);
 		bool guide = stiff[i] > 0.01;
@@ -1369,8 +1366,7 @@ class RSQWP_Whip : EventHandler
 		if (amp <= 0) return;
 		let q = RSQWP_WhipBuzz(Actor.Spawn("RSQWP_WhipBuzz", pmo.pos, NO_REPLACE));
 		if (!q) return;
-		let cv = CVar.FindCVar('vr_control_scheme');
-		bool leftHanded = cv && cv.GetInt() >= 10;
+		bool leftHanded = vr_control_scheme >= 10;
 		bool right = (hand == 0) != leftHanded;
 		q.feels = pmo; q.left = !right; q.amp = amp; q.total = tics; q.tleft = tics;
 	}
@@ -1380,7 +1376,7 @@ class RSQWP_Whip : EventHandler
 	void Draw(int i)
 	{
 		int o = i * NP;
-		double w0 = RSQWP_Util.Num("rsqwp_rope_width", 0.6) * 1.15;
+		double w0 = rsqwp_rope_width * 1.15;
 		Vector3 base = ToMap(hb[i]);
 		for (int k = 0; k < NP; k++)
 		{
@@ -1398,7 +1394,7 @@ class RSQWP_Whip : EventHandler
 			if (!r) continue;
 			// HAND ON THE HANDLE: the weapon's own model draws the handle in the hand (no lag against the hand); this
 			// world piece stays hidden, the thong starts at its tip all the same
-			r.bINVISIBLE = k == 0 && byWeapon[i] && wby[i] && HandOnHandle(wby[i]) && !RSQWP_Util.Flag("rsqwp_handtest", false);
+			r.bINVISIBLE = k == 0 && byWeapon[i] && wby[i] && HandOnHandle(wby[i]) && !rsqwp_handtest;
 			if (!fresh) r.SetOrigin(pa, !snapDraw[i]);     // a snap (Seat, a re-laid thong): no smear from where it was
 			Vector3 room = ToRoom(pb - pa);
 			double l = room.Length();

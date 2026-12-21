@@ -25,7 +25,7 @@ class RSQGC_Bonsai play
 	const STATNUM = Thinker.STAT_USER + 38;
 
 	// RSQGC_Lookup, not ServiceIterator (performance, 2026-11-27): the same first match, found once per name (lookup.zs)
-	static Service Svc(String name)
+	static Service Svc(Name name)
 	{
 		let it = RSQGC_Lookup.Find(name);
 		return it.Next();

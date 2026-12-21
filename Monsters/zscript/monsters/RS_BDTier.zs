@@ -308,8 +308,7 @@ class RS_BDKit : Inventory
 		// the tier gem (Colourful Hell's colour-blind aid, Tier Icons Above Monsters), once a second
 		if ((ph % 35) == 17)
 		{
-			let cv = RSQMN_CvKeep.Find('rs_ch_colorblind');
-			if (cv && cv.GetInt() == 1)
+			if (rs_ch_colorblind == 1)
 			{
 				class<Actor> g = GemName(Tier());
 				if (g) o.A_SpawnItemEx(g, 0, 0, o.height + 8, random[rsbdfx](1, 4), 0, random[rsbdfx](0, 2), random[rsbdfx](0, 359), SXF_NOCHECKPOSITION);
@@ -463,14 +462,12 @@ class RS_BDKit : Inventory
 				Actor.Spawn("TeleportFog", o.pos, ALLOW_REPLACE);
 				o.angle = o.AngleTo(tg);
 				o.vel = (0, 0, 0);
-				let dc = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug');
-				if (dc && dc.GetBool()) Console.Printf("BDTIER: %s blinked %d units, try %d", o.GetClassName(), int((o.pos - old).Length()), i);
+				if (rsq_mon_bdtier_debug) Console.Printf("BDTIER: %s blinked %d units, try %d", o.GetClassName(), int((o.pos - old).Length()), i);
 				return;
 			}
 		}
 		o.SetOrigin(old, false);
-		let dc = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug');
-		if (dc && dc.GetBool()) Console.Printf("BDTIER: %s found no room to blink", o.GetClassName());
+		if (rsq_mon_bdtier_debug) Console.Printf("BDTIER: %s found no room to blink", o.GetClassName());
 	}
 
 	// Black and White: two more of its own kind arrive beside it, at the world tier. They never call in turn.
@@ -1138,8 +1135,7 @@ class RS_BDTierHandler : EventHandler
 	private void LogOnce(Actor a, int c, String why)
 	{
 		Name cn = a.GetClassName();
-		let every = RSQMN_CvKeep.Find('rsq_mon_art_debug');
-		if (logged.CheckKey(cn) && !(every && every.GetBool())) return;
+		if (logged.CheckKey(cn) && !(rsq_mon_art_debug)) return;
 		logged.Insert(cn, 1);
 		Console.Printf("BDCARRY t%d %s -> %s (%s)", level.maptime, cn, c ? RS_BDArt.COLOUR[c] : "none", why);
 	}

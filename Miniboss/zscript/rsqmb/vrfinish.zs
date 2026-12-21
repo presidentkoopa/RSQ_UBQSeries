@@ -48,7 +48,7 @@ class RSQMB_VRFin : EventHandler
 	static RSQMB_VRFin Get() { return RSQMB_VRFin(RSQMB_CvKeep.Handler("RSQMB_VRFin")); }
 	static clearscope int CI(Name n, int d) { return RSQMB_Handler.CI(n, d); }
 	static bool On() { return CI('rsqmb_vrfin', 1) != 0; }
-	static bool GuardOn() { return On() && CI('rsqmb_vrfin_guard', 1) != 0; }
+	static bool GuardOn() { return On() && (rsqmb_vrfin_guard ? 1 : 0) != 0; }
 
 	// ---- BD22's scene tokens ----------------------------------------------------------------------------------------
 	static bool SceneToken(Inventory item)
@@ -80,7 +80,7 @@ class RSQMB_VRFin : EventHandler
 	}
 
 	// ---- events -----------------------------------------------------------------------------------------------------
-	override void WorldLoaded(WorldEvent e) { debug = CI('rsqmb_debug', 0) != 0; }
+	override void WorldLoaded(WorldEvent e) { debug = (rsqmb_debug ? 1 : 0) != 0; }
 
 	override void WorldThingDied(WorldEvent e)
 	{
@@ -99,7 +99,7 @@ class RSQMB_VRFin : EventHandler
 		Actor p = RSQMB_Handler.PlayerOf(e.DamageSource);
 		if (!p) p = RSQMB_Handler.PlayerOf(e.Inflictor);
 		if (!p) return;
-		if (v.GetSpawnHealth() > CI('rsqmb_vrfin_maxhp', 1000)) return;
+		if (v.GetSpawnHealth() > rsqmb_vrfin_maxhp) return;
 		if (RSQMB_Service.BossOf(v)) return;                    // a Boss fight's: finisher.zs
 		if (!Staggered(v)) return;
 		int g = RSQMB_Handler.MeleeGroup(e, p);
@@ -125,7 +125,7 @@ class RSQMB_VRFin : EventHandler
 		int now = level.maptime;
 		// Debug Log, again every tic (2026-12-07): read only as the map began (WorldLoaded), it ignored the row until the next
 		// map, and after a load (QZD runs no WorldLoaded for a handler saved with the level) kept the saved game's value
-		debug = CI('rsqmb_debug', 0) != 0;
+		debug = (rsqmb_debug ? 1 : 0) != 0;
 		// every player carries the guard
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
@@ -208,7 +208,7 @@ class RSQMB_VRFin : EventHandler
 			if (hb) Actor.Spawn(hb, at + (0, 0, 20), ALLOW_REPLACE);
 			if (ab) Actor.Spawn(ab, at + (0, 0, 20), ALLOW_REPLACE);
 		}
-		int sc = max(0, CI('rsqmb_vrfin_score', 100));
+		int sc = max(0, rsqmb_vrfin_score);
 		if (h && sc > 0) h.Award(p, "Finisher", sc);
 		let vr = h ? h.VrService() : null;
 		Actor anchor = over && !over.bDestroyed ? over : null;
@@ -229,7 +229,7 @@ extend class RSQMB_VRFin
 	{
 		let pmo = PlayerPawn(p);
 		if (!pmo) return;
-		double secs = boss ? RSQMB_Handler.CF('rsqmb_fin_slow_boss', 2.0) : RSQMB_Handler.CF('rsqmb_fin_slow', 1.0);
+		double secs = boss ? rsqmb_fin_slow_boss : rsqmb_fin_slow;
 		if (secs <= 0) return;
 		let s = RSQMB_Lookup.Find("RSQSM_Service").Next();
 		if (s) s.GetInt("g2.slow", why != "" ? why : "PUNCH", int(clamp(secs, 0.1, 10.0) * TICRATE), 0, pmo);

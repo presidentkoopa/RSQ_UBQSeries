@@ -232,7 +232,7 @@ class RSQML_Impact play
 
 	static bool Arcade() { let c = RSQML_CvKeep.Find("rsqml_impact"); return !c || c.GetInt() != 0; }
 	static bool Words(Actor who) { let c = (who && who.player) ? RSQML_CvKeep.Get("rsqml_impact_words", who.player) : null; return !c || c.GetBool(); }
-	static bool HitStop() { let c = RSQML_CvKeep.Find("rsqml_hitstop"); return !c || c.GetBool(); }
+	static bool HitStop() {  return rsqml_hitstop; }
 
 	// power 0..1 (the swing's share of a hard one), counter: it was winding up, kill: the blow killed it
 	static void Hit(Actor who, Actor victim, Vector3 at, double power, int kind, bool counter = false, bool kill = false)

@@ -80,14 +80,14 @@ class RSQML_BarrelAim : StaticEventHandler
 
 	static RSQML_BarrelAim Get() { return RSQML_BarrelAim(StaticEventHandler.Find("RSQML_BarrelAim")); }
 
-	static bool LaunchOn() { return RSQML.SVI("rsqml_barrel_launch", 1) != 0; }
-	static bool PointOn() { return LaunchOn() && RSQML.SVI("rsqml_barrel_point", 1) != 0; }
-	static bool AnyBlowOn() { return LaunchOn() && RSQML.SVI("rsqml_barrel_anyblow", 1) != 0; }
+	static bool LaunchOn() { return RSQML.MV((rsqml_barrel_launch ? 1 : 0)) != 0; }
+	static bool PointOn() { return LaunchOn() && RSQML.MV((rsqml_barrel_point ? 1 : 0)) != 0; }
+	static bool AnyBlowOn() { return LaunchOn() && RSQML.MV((rsqml_barrel_anyblow ? 1 : 0)) != 0; }
 	// the old trigger paint (gloves.zs PaintTick) still has a use while either new row is off: it aims the old uppercut,
 	// shove and whip launch (Any Blow off) or Distance Grab's swing throw (Point And Throw off)
 	static bool PaintWanted() { return !(PointOn() && AnyBlowOn()); }
-	static double BlowReach() { return clamp(RSQML.SV("rsqml_barrel_reach", 44.0), 8.0, 128.0); }
-	static double ConeDeg() { return clamp(RSQML.SV("rsqml_barrel_cone", 9.0), 0.0, 30.0); }
+	static double BlowReach() { return clamp(rsqml_barrel_reach, 8.0, 128.0); }
+	static double ConeDeg() { return clamp(rsqml_barrel_cone, 0.0, 30.0); }
 
 	// what RSQ Distance Grab's hand h carries, when it is a barrel (asked by name; null without Distance Grab, or an
 	// older one that does not answer "hold.thing")

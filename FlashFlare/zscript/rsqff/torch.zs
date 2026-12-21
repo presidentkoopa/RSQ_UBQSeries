@@ -261,7 +261,7 @@ class RSQFF_Torches : EventHandler
 	private transient int ddzKeptKind;
 
 	static RSQFF_Torches Get() { return RSQFF_Torches(RSQFF_CvKeep.Handler("RSQFF_Torches")); }
-	static bool FlOn() { let c = RSQFF_CvKeep.Find("rsqff_fl_on"); return !c || c.GetBool(); }
+	static bool FlOn() {  return rsqff_fl_on; }
 
 	// THE HELMET MOUNT (owner 2026-12-18 17:17: "original darkdoom gave us the option to mount flashlight on helmet or
 	// weapon ... can you and i find a way to get it just off the top left of the helmet as a selectable option?"; 17:39:
@@ -272,13 +272,13 @@ class RSQFF_Torches : EventHandler
 	// a second, with no guard against doing it by accident (owner 17:39: "it's hardly the same thing as an accidential
 	// grenade"); "netevent rsqff_fl_toggle" does the same for a key. The battery, the colors, the field's cone: unchanged.
 	// (the name is the first mount's; it now means "worn, not held": 1 the helmet, 2 the chest)
-	static bool Helmet() { return SInt("rsqff_fl_mount", 0) >= 1; }
+	static bool Helmet() { return rsqff_fl_mount >= 1; }
 	// CHEST (owner 2026-12-18 22:32: "can we angle the head mounted flashlight down slightly so that shadows are cast?").
 	// A shadow is seen only from beside the light: on the helmet the light is a hand's width from the eyes, so every
 	// shadow falls straight behind the thing that throws it, out of sight, and tilting the beam does not change that.
 	// Flashlight Mount: Chest leaves the flashlight on its clip (where its model already hangs) and shines from there,
 	// a forearm's length under the eyes, along where you look: shadows stand up behind things and move as you move.
-	static bool Chest() { return SInt("rsqff_fl_mount", 0) == 2; }
+	static bool Chest() { return rsqff_fl_mount == 2; }
 	int helmGripAt[MAXPLAYERS];      // the map time of the first press, + 1 (0: none waiting)
 
 	// a press of the off hand's grip, as it arrives (NetworkProcess, so two quick presses count even inside one tic)
@@ -316,9 +316,9 @@ class RSQFF_Torches : EventHandler
 		if (phase[n] == T_NONE) phase[n] = T_OFF;
 		if (phase[n] == T_ON) Beam(pmo, n);
 	}
-	static int SInt(String n, int d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetInt() : d; }
-	static double SFloat(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
-	static double LNum(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static int SInt(Name n, int d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetInt() : d; }
+	static double SFloat(Name n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static double LNum(Name n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static bool Debug(PlayerInfo p) { let c = RSQFF_CvKeep.Get("rsqff_debug", p); return c && c.GetBool(); }
 
 	static bool IsOn(int n)
@@ -331,7 +331,7 @@ class RSQFF_Torches : EventHandler
 	// Beam Size: the spot's inner and outer angles (the cone is drawn at the half-way angle)
 	static void SizeAngles(out double inner, out double outer)
 	{
-		int s = clamp(SInt("rsqff_fl_size", 1), 0, 2);
+		int s = clamp(rsqff_fl_size, 0, 2);
 		if (s == 0) { inner = 6; outer = 14; }
 		else if (s == 1) { inner = 10; outer = 22; }
 		else { inner = 16; outer = 32; }
@@ -339,13 +339,13 @@ class RSQFF_Torches : EventHandler
 	// Beam Quality: Quest / PCVR / High -- how far the light reaches (map units along the beam; the pool fades out by then),
 	// the largest sphere its pool may light, the cone's layers and dust. 2026-12-15: the reach was the spot light's
 	// intensity 448 / 640 / 896, which lit a sphere of twice that round the hand.
-	static int Quality() { return clamp(SInt("rsqff_fl_quality", 0), 0, 2); }
+	static int Quality() { return clamp(rsqff_fl_quality, 0, 2); }
 	static int Range() { int q = Quality(); return q == 0 ? 640 : (q == 1 ? 896 : 1152); }
 	static double PoolMax() { int q = Quality(); return q == 0 ? 192.0 : (q == 1 ? 256.0 : 320.0); }
 	// Beam Weight (2026-12-15): the spring's smooth time in tics, Off / Light / Medium / Heavy
 	static double WeightTics()
 	{
-		int w = clamp(SInt("rsqff_fl_weight", 2), 0, 3);
+		int w = clamp(rsqff_fl_weight, 0, 3);
 		return w == 0 ? 0.0 : (w == 1 ? 1.2 : (w == 2 ? 2.0 : 3.5));
 	}
 
@@ -437,7 +437,7 @@ class RSQFF_Torches : EventHandler
 		let tw = RSQFF_Torch(w);
 		if (tw) tw.prevOff = prevOff[n];   // 2026-11-27 (owner, F6: "remember it across maps"): it rides the item too
 		phase[n] = T_OFF;
-		if (SInt("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);   // FF1: Sounds gates it
+		if ((rsqff_sound ? 1 : 0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);   // FF1: Sounds gates it
 		RSQFF_Buzzer.Start(pmo, 1, 0.25, 3);
 		if (Debug(p)) Console.Printf("RSQFF torch take t%d: the flashlight in the off hand (had %s)", level.maptime, prevOff[n] == "" ? "nothing" : prevOff[n]);
 		SetOn(pmo, n, true);
@@ -450,7 +450,7 @@ class RSQFF_Torches : EventHandler
 		resume[n] = false;
 		LightsOff(n);
 		OffBack(pmo, n);
-		if (SInt("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);   // FF1: Sounds gates it
+		if ((rsqff_sound ? 1 : 0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);   // FF1: Sounds gates it
 		if (Debug(pmo.player)) Console.Printf("RSQFF torch back t%d: on the clip again", level.maptime);
 	}
 
@@ -460,13 +460,13 @@ class RSQFF_Torches : EventHandler
 		// THE BATTERY (battery.zs): an empty one does not switch on (the click, and it stays off)
 		if (on && RSQFF_Battery.Empty(n))
 		{
-			if (SInt("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
+			if ((rsqff_sound ? 1 : 0) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
 			if (Debug(pmo.player)) Console.Printf("RSQFF torch t%d: the battery is empty: it stays off", level.maptime);
 			on = false;
 			if (phase[n] == T_OFF) return;
 		}
 		phase[n] = on ? T_ON : T_OFF;
-		if (on && SInt("rsqff_fl_color", 20) == RANDOM_COL)
+		if (on && rsqff_fl_color == RANDOM_COL)
 		{
 			// FF10 (11-16): a new colour at each switch-on, never the one it had
 			int was = pick[n], nw = was;
@@ -476,13 +476,13 @@ class RSQFF_Torches : EventHandler
 		if (!on) LightsOff(n);
 		else onTic[n] = level.maptime;
 		traceAt[n] = 0;
-		if (SInt("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
+		if ((rsqff_sound ? 1 : 0) > 0) pmo.A_StartSound("rsqff/click", CHAN_AUTO, CHANF_LOCAL, 0.6);
 		RSQFF_Buzzer.Start(pmo, 1, 0.15, 2);
 		if (Debug(pmo.player))
 		{
 			double i, o; SizeAngles(i, o);
 			Console.Printf("RSQFF torch t%d: %s (size %d: %.0f/%.0f deg, quality %d: range %d, color %d)", level.maptime, on ? "on" : "off",
-				SInt("rsqff_fl_size", 1), i, o, Quality(), Range(), SInt("rsqff_fl_color", 20) == RANDOM_COL ? pick[n] : SInt("rsqff_fl_color", 20));
+				rsqff_fl_size, i, o, Quality(), Range(), rsqff_fl_color == RANDOM_COL ? pick[n] : rsqff_fl_color);
 		}
 	}
 
@@ -508,7 +508,7 @@ class RSQFF_Torches : EventHandler
 		if (pc) want = Weapon(pmo.FindInventory(pc));
 		if (!want)
 		{
-			String hn = "RSQ_Hands";
+			Name hn = 'RSQ_Hands';
 			class<Weapon> hc = hn;
 			if (hc) want = Weapon(pmo.FindInventory(hc));
 		}
@@ -626,7 +626,7 @@ class RSQFF_Torches : EventHandler
 		int q = Quality();
 		int range = Range();
 		beamLens[n] = lens;
-		int c = SInt("rsqff_fl_color", 20);
+		int c = rsqff_fl_color;
 		Color col = Shade(c == RANDOM_COL ? pick[n] : c);
 		// LIGHT STYLE DARKDOOMZ (owner 11-06, item 9; ddzlight.zs, a zlib rewrite of DarkDoomZ's flashlight): its type's
 		// colour, angles and reach (one light since 2026-12-15: DarkDoomZ's own Simple quality)
@@ -739,7 +739,7 @@ class RSQFF_Torches : EventHandler
 		// SHOW CONE (owner 11-06: "our tapered cone as an optional visual"): off, no cone and no dust; the light stays.
 		// Off by default since 2026-12-15 (owner: "if that means we lose the cool cone then so be it"); it stays on the
 		// flashlight's own line, so on a fast flick the pool trails it (THE WEIGHT).
-		if (SInt("rsqff_fl_cone", 0) <= 0)
+		if ((rsqff_fl_cone ? 1 : 0) <= 0)
 		{
 			if (cone[n]) { cone[n].Destroy(); cone[n] = null; }
 		}
@@ -774,7 +774,7 @@ class RSQFF_Torches : EventHandler
 			// length, Beam Length metres (default 4), and fades out over it; the light still reaches the whole range.
 			// FF3 (11-16): the cone is no longer cut at the light's range (Quest quality 13.2 m made 14 and 15 m the same as
 			// 13); a low battery still shortens it, as it shortens the light.
-			double coneLen = clamp(SFloat("rsqff_fl_cone_m", 4.0), 1.0, 15.0) * RSQFF_Geo.Vu() * clamp(dimI, 0.1, 1.0);
+			double coneLen = clamp(rsqff_fl_cone_m, 1.0, 15.0) * RSQFF_Geo.Vu() * clamp(dimI, 0.1, 1.0);
 			double len = coneLen;
 			if (hitDist[n] > 0)
 			{
@@ -796,7 +796,7 @@ class RSQFF_Torches : EventHandler
 		// the hotspot where it lands: sized by the distance, fainter on a glancing wall and toward the end of the reach
 		// the hotspot is an Option, off by default (owner 11-05 08:30: "it doesn't seem like it lights anything, just slaps
 		// some kind of 'lit' texture on things"): the pool light does the lighting; this sprite only marks where it lands
-		if (hitDist[n] > 0 && SInt("rsqff_fl_hot", 0) > 0)
+		if (hitDist[n] > 0 && (rsqff_fl_hot ? 1 : 0) > 0)
 		{
 			if (!hot[n]) hot[n] = RSQFF_TorchHot(Actor.Spawn("RSQFF_TorchHot", hitPos[n], NO_REPLACE));
 			let t = hot[n];
@@ -1078,11 +1078,10 @@ class RSQFF_TorchService : Service
 	{
 		if (intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg]) return -1;
 		let h = RSQFF_Torches(EventHandler.Find("RSQFF_Torches"));
-		let co = CVar.FindCVar("rsqff_fl_on");
-		if (!h || (co && !co.GetBool())) return -1;
+		if (!h || (!rsqff_fl_on)) return -1;
 		if (request == "torch.phase") return h.phase[intArg];
 		if (request != "battery") return -1;
-		let cb = CVar.FindCVar("rsqff_fl_batt"), ci = CVar.FindCVar("rsqff_fl_batt_inf");
+		let cb = RSQFF_CvKeep.Find("rsqff_fl_batt"), ci = RSQFF_CvKeep.Find("rsqff_fl_batt_inf");
 		if ((cb && cb.GetInt() <= 0) || (ci && ci.GetBool())) return -1;       // no battery in use: no meter
 		return h.battOk[intArg] ? int(round(h.charge[intArg] * 1000)) : 1000;
 	}

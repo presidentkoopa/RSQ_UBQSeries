@@ -215,7 +215,7 @@ class RS_RowM2_BareKnuckle : RS_ScoreBonus
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!RS_Rows.GloveKill(ev)) return 0.0;
-		let c = CVar.FindCVar("rsqml_slappers");
+		let c = RSSC_CvKeep.Find("rsqml_slappers");
 		return (c && c.GetInt() != 0) ? MULT : 0.0;
 	}
 }

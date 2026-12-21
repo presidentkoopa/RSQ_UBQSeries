@@ -154,8 +154,8 @@ class RSQMB_Service : Service
 		if (request ~== "bossfor")
 		{
 			if (!b || !a || b.mb != a) return 0;
-			if (stringArg ~== "rewards") return (RSQMB_Handler.CI('rsqmb_boss_rewards', 1) && (!b.done || level.maptime - b.diedAt <= 1)) ? 1 : 0;
-			if (stringArg ~== "headlock") return (RSQMB_Handler.CI('rsqmb_boss_noheadlock', 1) && isBoss) ? 1 : 0;
+			if (stringArg ~== "rewards") return ((rsqmb_boss_rewards ? 1 : 0) && (!b.done || level.maptime - b.diedAt <= 1)) ? 1 : 0;
+			if (stringArg ~== "headlock") return ((rsqmb_boss_noheadlock ? 1 : 0) && isBoss) ? 1 : 0;
 			if (stringArg ~== "ldhealth") return b.ldBoss ? 1 : 0;     // a fact about how its health was set: the switch decided it then
 			return 0;
 		}
@@ -182,11 +182,17 @@ class RSQMB_Service : Service
 	// Score, bossbar.zs) or the meter is off
 	static ui double MeterBar(String request)
 	{
-		if (gamestate != GS_LEVEL) return -1;
-		double x, y, w, h, bot;
-		if (RSQMB_Handler.StackShown()) return -1;   // the miniboss bar is not under Score (bossbar.zs)
-		else if (!RSQMB_Handler.MeterShown()) return -1;
-		else { [x, y, w, h] = RSQMB_Handler.MeterRect(); }
+		// (12-21: worked out once a tic and kept, hud.zs RSQMB_HudKeep; the three are asked one after another)
+		let k = RSQMB_HudKeep.Get();
+		int kw = Screen.GetWidth(), kh = Screen.GetHeight(), sig = RSQMB_HudKeep.Sig();
+		double x = -1, y, w = -1, h = -1;
+		if (k && k.mSig == sig && k.mAt == gametic && k.mW == kw && k.mH == kh) { x = k.mx; w = k.mw2; h = k.mh2; }
+		else
+		{
+			// (the miniboss bar of a fight is not under Score, bossbar.zs)
+			if (gamestate == GS_LEVEL && !RSQMB_Handler.StackShown() && RSQMB_Handler.MeterShown()) [x, y, w, h] = RSQMB_Handler.MeterRect();
+			if (k) { k.mSig = sig; k.mAt = gametic; k.mW = kw; k.mH = kh; k.mx = x; k.mw2 = w; k.mh2 = h; }
+		}
 		if (request ~== "meter.x") return x;
 		if (request ~== "meter.w") return w;
 		return h;

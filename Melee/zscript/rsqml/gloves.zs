@@ -320,7 +320,7 @@ class RSQML_Gloves : StaticEventHandler
 		let p = players[consoleplayer];
 		let mo = p.mo;
 		// 2026-12-12: no paint while Point And Throw and Any Blow both aim every barrel (barrelaim.zs PaintWanted)
-		if (!mo || mo.health <= 0 || !RSQML_ClubVR.InVR(mo) || RSQML.SVI("rsqml_barrel_launch", 1) == 0 || !RSQML_BarrelAim.PaintWanted()) { paintLive[0] = false; paintLive[1] = false; return; }
+		if (!mo || mo.health <= 0 || !RSQML_ClubVR.InVR(mo) || RSQML.MV((rsqml_barrel_launch ? 1 : 0)) == 0 || !RSQML_BarrelAim.PaintWanted()) { paintLive[0] = false; paintLive[1] = false; return; }
 		double ps = RSQML.Stretch(), upm = RSQML.UnitsPerMetre();
 		Vector3 body = RSQML_HandSync.Body(mo);
 		for (int h = 0; h < 2; h++)
@@ -383,7 +383,7 @@ class RSQML_Gloves : StaticEventHandler
 		paintSaid[i] = false;
 		bool down = (pmo.player.cmd.buttons & (h == 0 ? BT_ATTACK : BT_OFFHANDATTACK)) != 0;
 		if (paintMo[i] && paintMo[i].health <= 0) paintMo[i] = null;
-		if (!held || !down || RSQML.SVI("rsqml_barrel_launch", 1) == 0)
+		if (!held || !down || RSQML.MV((rsqml_barrel_launch ? 1 : 0)) == 0)
 		{
 			if (paintMo[i] && RSQML.Debug() > 0) Console.Printf("RSQML paint %s: let go", h ? "L" : "R");
 			paintMo[i] = null;
@@ -676,8 +676,8 @@ class RSQML_Gloves : StaticEventHandler
 	{
 		double upm = RSQML.UnitsPerMetre();
 		double ps = level.pixelstretch > 0.1 ? level.pixelstretch : 1.2;
-		double minSpeed = RSQML.SV("rsqml_punch_min_speed", 2.0);   // spo_min_speed's default
-		int rehit = RSQML.SVI("rsqml_punch_rehit", 6);               // spo_rehit_tics' default
+		double minSpeed = rsqml_punch_min_speed;   // spo_min_speed's default
+		int rehit = rsqml_punch_rehit;               // spo_rehit_tics' default
 		// DEMPSEY (GBOVR_TREES.md 4.1 C): in a run of alternating hooks, a glove that has it re-arms faster
 		int dpn = pmo.PlayerNumber();
 		if (runCount[dpn] > 0 && level.maptime - runTic[dpn] <= DEMPSEY_TICS)
@@ -706,7 +706,7 @@ class RSQML_Gloves : StaticEventHandler
 		// tic, the Palm Swat row rsqml_swat, Swat Back as before), and the swing goes on to punch a body it meets: no
 		// return here. After the Hadouken, so a fist that has it (and is at punch speed) still sends the shot back at its
 		// shooter and the swat takes what is left.
-		if (mps >= SWAT_MPS && missiles.Size() > 0 && RSQML.SVI("rsqml_swat", 1) != 0) Swat(pmo, g, h, st);
+		if (mps >= SWAT_MPS && missiles.Size() > 0 && RSQML.MV((rsqml_swat ? 1 : 0)) != 0) Swat(pmo, g, h, st);
 
 		if (!st.armed)
 		{
@@ -740,7 +740,7 @@ class RSQML_Gloves : StaticEventHandler
 
 		// WHAT THE GLOVE WENT INTO between last tic and this one: a body's cylinder, the glove a
 		// sphere of SuperPunchOut's gloveradius (0.09 m) with a little reach.
-		double gr = 0.09 * upm + RSQML.SV("rsqml_punch_pad", 4.0);
+		double gr = 0.09 * upm + rsqml_punch_pad;
 		Actor victim = Contact(pmo, st.prevHand, st.hand, gr);
 		if (dbg) { String vn = "nothing"; if (victim) vn = victim.GetClassName(); Console.Printf("RSQML punch %s swing %.2f m/s avg -> %s", h ? "L" : "R", avg, vn); }
 		if (!victim)
@@ -755,10 +755,10 @@ class RSQML_Gloves : StaticEventHandler
 			if (RSQML_BarrelAim.AnyBlowOn())
 			{
 				Vector3 sw = st.vel.Length() > 0.001 ? st.vel.Unit() : (cos(pmo.angle), sin(pmo.angle), 0);
-				int pk = ClassifySwing(sw, st.path, (cos(pmo.angle), sin(pmo.angle)), RSQML.SV("rsqml_punch_uppercut_rise", 0.5));
+				int pk = ClassifySwing(sw, st.path, (cos(pmo.angle), sin(pmo.angle)), rsqml_punch_uppercut_rise);
 				used = RSQML_BarrelAim.Struck(pmo, st.prevHand, st.hand, pk == PK_UPPER ? "uppercut" : pk == PK_HOOK ? "hook" : "jab", h);
 			}
-			else used = (RSQML.SVI("rsqml_barrel_launch", 1) != 0 || LockOnKicks(pmo))   /* (Uppercut Barrels, its own row, is gone: owner 2026-12-14 13:59) */ && KickBarrel(pmo, g, h, st, avg, gr);
+			else used = (RSQML.MV((rsqml_barrel_launch ? 1 : 0)) != 0 || LockOnKicks(pmo))   /* (Uppercut Barrels, its own row, is gone: owner 2026-12-14 13:59) */ && KickBarrel(pmo, g, h, st, avg, gr);
 			// A SWITCH OR A DOOR the fist meets this tic (any punch: jab, hook, uppercut): worked as a Use press
 			// (core.zs UseLineAlong). Not when BD22 VR's own punching deals this fist's blow: its punch works the line itself
 			// (its fists.zs PunchUse), and two would flip a repeatable switch twice.
@@ -827,22 +827,22 @@ class RSQML_Gloves : StaticEventHandler
 		double tl = toB.Length();
 		toB = tl > 0.5 ? toB / tl : (cos(pmo.angle), sin(pmo.angle));
 		Vector3 dir = st.vel.Length() > 0.001 ? st.vel.Unit() : (toB, 0);
-		int kind = ClassifySwing(dir, st.path, toB, RSQML.SV("rsqml_punch_uppercut_rise", 0.5));
+		int kind = ClassifySwing(dir, st.path, toB, rsqml_punch_uppercut_rise);
 		// (a barrel needs no Uppercut unlock: Gun Bonsai VR's node gates the monster launch, not this -- owner 11-12 05:11,
 		// "our uppercut is bullshit it is supposed to send barrels flying")
-		if (kind == PK_UPPER && RSQML.UnlockLevel(g, "Uppercut") <= 0 && RSQML.SVI("rsqml_barrel_launch", 1) == 0) kind = PK_JAB;
+		if (kind == PK_UPPER && RSQML.UnlockLevel(g, "Uppercut") <= 0 && RSQML.MV((rsqml_barrel_launch ? 1 : 0)) == 0) kind = PK_JAB;
 		if (kind != PK_UPPER) return false;
-		double minSpeed = RSQML.SV("rsqml_punch_min_speed", 2.0), fullSpeed = RSQML.SV("rsqml_punch_full_speed", 7.0);
+		double minSpeed = rsqml_punch_min_speed, fullSpeed = rsqml_punch_full_speed;
 		double power = clamp((avg - minSpeed) / max(fullSpeed - minSpeed, 0.1), 0.0, 1.0);
 		double up = 5.0 + 4.0 * power;
-		double capM = RSQML.SV("rsqml_punch_lift_cap", 3.0);
+		double capM = rsqml_punch_lift_cap;
 		if (capM > 0) up = min(up, sqrt(2.0 * capM * RSQML.UnitsPerMetre() / RSQML.Stretch()));
 		// BARREL LOCK-ON (RSQ Distance Grab, asked by name): with a lock roughly ahead, Distance Grab sends the barrel to
 		// the locked monster at this kick's forward speed (or the lob that reaches it) and watches it as a throw -- it hits
 		// and goes off like a thrown one. Otherwise, or without Distance Grab, the kick as before.
 		// 2026-11-27 (owner: "can triggers do targeting for barrel throwing or barrel punching"): a monster this hand's held
 		// trigger has painted (Painted) comes first; Distance Grab's lock is not asked then (rule chosen here).
-		bool launchOn = RSQML.SVI("rsqml_barrel_launch", 1) != 0;
+		bool launchOn = RSQML.MV((rsqml_barrel_launch ? 1 : 0)) != 0;
 		bool aimed = launchOn && Painted(pmo, h) != null;
 		let dg = RSQML.Svc("RSQDG_ThrowService");
 		bool locked = !aimed && dg && dg.GetInt("lockon.kick", "", pmo.PlayerNumber(), up, b) == 1;
@@ -1043,7 +1043,7 @@ class RSQML_Gloves : StaticEventHandler
 	{
 		Actor sh = e.Thing;
 		if (!sh || sh.player || e.Damage <= 0 || !sh.bIsMonster || sh.bFriendly) return false;
-		if (RSQML.SVI("rsqml_bullets", 1) == 0) return false;
+		if (RSQML.MV((rsqml_bullets ? 1 : 0)) == 0) return false;
 		double ca = cos(e.AttackPitch);
 		Vector3 dir = (ca * cos(e.AttackAngle), ca * sin(e.AttackAngle), -sin(e.AttackPitch));
 		// the muzzle, by P_LineAttack's own formula (the saber's reading of it): Center() - Floorclip + 8 + sz for a
@@ -1057,8 +1057,8 @@ class RSQML_Gloves : StaticEventHandler
 		double dist = e.AttackDistance > 0 ? e.AttackDistance : 2048.0;
 		Vector3 to = from + dir * dist;
 		double upm = RSQML.UnitsPerMetre();
-		double reach = 0.09 * upm + RSQML.SV("rsqml_punch_pad", 4.0) + 6.0;
-		double minSpeed = RSQML.SV("rsqml_punch_min_speed", 2.0);
+		double reach = 0.09 * upm + rsqml_punch_pad + 6.0;
+		double minSpeed = rsqml_punch_min_speed;
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
 		{
 			if (!playeringame[pn] || !players[pn].mo || players[pn].mo == sh) continue;
@@ -1079,7 +1079,7 @@ class RSQML_Gloves : StaticEventHandler
 				// the Hadouken first, as for a missile (Swing); aside: the plain swat (it was the open palm)
 				int hadoLv = mps >= minSpeed ? RSQML.FistLevel(pmo, g, "ReturnFire", "rsqml_hadouken") : 0;
 				bool aside = hadoLv <= 0;
-				if (aside && (mps < SWAT_MPS || RSQML.SVI("rsqml_swat", 1) == 0)) continue;
+				if (aside && (mps < SWAT_MPS || RSQML.MV((rsqml_swat ? 1 : 0)) == 0)) continue;
 				double miss = SegSegDist(st.prevHand, st.hand, from, to);
 				if (miss > reach) continue;
 				Vector3 centre = pmo.pos + (0, 0, pmo.height * 0.5);
@@ -1200,7 +1200,7 @@ class RSQML_Gloves : StaticEventHandler
 	// public so a probe can test it without hands (as Deliver)
 	void ReturnFire(PlayerPawn pmo, Weapon g, int h, RSQ_PunchHand st, int lv)
 	{
-		double gr = 0.09 * RSQML.UnitsPerMetre() + RSQML.SV("rsqml_punch_pad", 4.0);
+		double gr = 0.09 * RSQML.UnitsPerMetre() + rsqml_punch_pad;
 		for (int i = missiles.Size() - 1; i >= 0; i--)
 		{
 			let m = missiles[i];
@@ -1293,7 +1293,7 @@ class RSQML_Gloves : StaticEventHandler
 		if (m)
 		{
 			if (m.bDestroyed || !m.bMissile) { caught[i] = null; return; }
-			if (mps >= RSQML.SV("rsqml_punch_min_speed", 2.0) && level.maptime - caughtTic[i] > 6)
+			if (mps >= rsqml_punch_min_speed && level.maptime - caughtTic[i] > 6)
 			{
 				caught[i] = null;
 				Vector3 dir = st.vel.Length() > 0.01 ? st.vel.Unit() : (Actor.AngleToVector(pmo.angle, 1), 0);
@@ -1319,7 +1319,7 @@ class RSQML_Gloves : StaticEventHandler
 		}
 		int lv = RSQML.GBLevel(g, "Catch");
 		if (lv <= 0 || mps >= SWAT_MPS) return;   // 2026-11-27: any fist held nearly still (it was the open palm's; there is none now)
-		double gr = 0.09 * upm + RSQML.SV("rsqml_punch_pad", 4.0);
+		double gr = 0.09 * upm + rsqml_punch_pad;
 		for (int k = missiles.Size() - 1; k >= 0; k--)
 		{
 			let c = missiles[k];
@@ -1374,7 +1374,7 @@ class RSQML_Gloves : StaticEventHandler
 	void Swat(PlayerPawn pmo, Weapon g, int h, RSQ_PunchHand st)
 	{
 		int sbLv = RSQML.GBLevel(g, "SwatBack");
-		double gr = 0.09 * RSQML.UnitsPerMetre() + RSQML.SV("rsqml_punch_pad", 4.0);
+		double gr = 0.09 * RSQML.UnitsPerMetre() + rsqml_punch_pad;
 		for (int i = missiles.Size() - 1; i >= 0; i--)
 		{
 			let m = missiles[i];
@@ -1443,7 +1443,7 @@ class RSQML_Gloves : StaticEventHandler
 		dir = dir.Length() > 0.1 ? dir.Unit() : (cos(pmo.angle), sin(pmo.angle), 0);
 		autoMult = max(mult, 0.1);
 		autoCounter = true;
-		Deliver(pmo, g, h, v, RSQML.SV("rsqml_punch_full_speed", 7.0), dir, mid - dir * v.radius);
+		Deliver(pmo, g, h, v, rsqml_punch_full_speed, dir, mid - dir * v.radius);
 		autoMult = 0;
 		autoCounter = false;
 		return true;
@@ -1494,7 +1494,7 @@ class RSQML_Gloves : StaticEventHandler
 		double fwd = path.xy dot (cos(pmo.angle), sin(pmo.angle));
 		return fwd + max(path.z, 0.0) > 0.15 * len;
 	}
-	static bool LeftHanded() { let cv = RSQML_CvKeep.Find('vr_control_scheme'); return cv && cv.GetInt() >= 10; }
+	static bool LeftHanded() {  return vr_control_scheme >= 10; }
 
 	// A swing that ended without touching anything breaks a One-Two.
 	void Whiff(PlayerPawn pmo, int h)
@@ -1516,9 +1516,9 @@ class RSQML_Gloves : StaticEventHandler
 		// when the fist is one; for any other fist it is worked out the same and kept here (r)
 		let r = RSQ_PunchHand(HandOf(pn, h));
 		int now = level.maptime;
-		double minSpeed = RSQML.SV("rsqml_punch_min_speed", 2.0);
-		double fullSpeed = RSQML.SV("rsqml_punch_full_speed", 7.0);
-		double rise = RSQML.SV("rsqml_punch_uppercut_rise", 0.5);   // spo_uppercut_rise's default
+		double minSpeed = rsqml_punch_min_speed;
+		double fullSpeed = rsqml_punch_full_speed;
+		double rise = rsqml_punch_uppercut_rise;   // spo_uppercut_rise's default
 
 		Vector2 toFoe = victim.pos.xy - pmo.pos.xy;
 		double tl = toFoe.Length();
@@ -1570,7 +1570,7 @@ class RSQML_Gloves : StaticEventHandler
 		// RSQ_Upgrade_Juggle's window (Gun Bonsai VR does the harder hit, asking "launch.age"; read before the blow lands)
 		int jAge = RSQML.GBLevel(g, "Juggle") > 0 ? RSQML_Launched.AgeFor(victim, pn) : -1;
 		bool juggle = jAge >= 0 && jAge <= JUGGLE_TICS;
-		int dmg = int(RSQML.SV("rsqml_punch_damage", 10.0) * (1.0 + r.lastPower));
+		int dmg = int(rsqml_punch_damage * (1.0 + r.lastPower));
 		// HEADLOCK UPPERCUT (Gun Bonsai VR, the off glove's node; 4.1 E): an uppercut on the monster your off hand holds
 		// hits harder, lets go and launches it higher
 		let hlk = RSQML_Headlock.Get();
@@ -1702,7 +1702,7 @@ class RSQML_Gloves : StaticEventHandler
 		// knock threw an imp up at 30 map units a tic, about 16 m of air). No launch goes higher than Lift Cap
 		// (rsqml_punch_lift_cap, 3 m of air): the speed whose rise, at gravity 1 a tic, is that height (v^2 / 2 map units,
 		// the vertical x pixelstretch).
-		double capM = RSQML.SV("rsqml_punch_lift_cap", 3.0);
+		double capM = rsqml_punch_lift_cap;
 		if (capM > 0) up = min(up, sqrt(2.0 * capM * RSQML.UnitsPerMetre() / RSQML.Stretch()));
 		victim.vel.z = max(victim.vel.z, up);
 		victim.vel.xy += toFoe * (2.0 + 3.0 * power) * heavy;

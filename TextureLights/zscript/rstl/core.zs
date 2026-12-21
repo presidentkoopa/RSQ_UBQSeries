@@ -161,28 +161,39 @@ class RSTL_Handler : EventHandler
 		// THE NEW LOOKS ON, ONCE (owner 2026-12-18 19:02: "change our defaults to have the new features on, why the fuck do
 		// you send me experimental with optins i have to go fuckin find"). A config that already holds the old numbers
 		// would keep them whatever CVARINFO says, so the sixteenth build's set is written once (rstl_cfgver) and after
-		// that the menu is the player's again: Wireframe World, its grid, kill pings, the neon's sliders, shadows.
-		let cfg = CVar.FindCVar("rstl_cfgver");
+		// that the menu is the player's again: Wireframe World, its grid, kill pings, the neon's sliders.
+		let cfg = RSTL_CvKeep.Find("rstl_cfgver");
 		// 17 (owner 20:05: "let's table door numbers, turn them off"): Door Numbers off, once
-		if (cfg && cfg.GetInt() < 17) { let dn = CVar.FindCVar("rstl_doornums"); if (dn) dn.SetBool(false); }
+		if (cfg && cfg.GetInt() < 17) { let dn = RSTL_CvKeep.Find("rstl_doornums"); if (dn) dn.SetBool(false); }
 		if (cfg && cfg.GetInt() < 16)
 		{
-			static const String cn[] = { "rstl_blackout", "rstl_grid", "rstl_neon", "rstl_neonpulse", "rstl_neonstatic", "rstl_shadow", "rstl_gdcorner", "rstl_gdledge" };
-			static const double cv[] = { 1.0, 0.5, 1.3, 0.5, 0.2, 1.0, 1.0, 1.0 };
-			for (int i = 0; i < cn.Size(); i++) { let c = CVar.FindCVar(cn[i]); if (c) c.SetFloat(cv[i]); }
-			let kp = CVar.FindCVar("rstl_killping");
+			static const String cn[] = { "rstl_blackout", "rstl_grid", "rstl_neon", "rstl_neonpulse", "rstl_neonstatic", "rstl_gdcorner", "rstl_gdledge" };
+			static const double cv[] = { 1.0, 0.5, 1.3, 0.5, 0.2, 1.0, 1.0 };
+			for (int i = 0; i < cn.Size(); i++) { let c = RSTL_CvKeep.Find(cn[i]); if (c) c.SetFloat(cv[i]); }
+			let kp = RSTL_CvKeep.Find("rstl_killping");
 			if (kp) kp.SetBool(true);
 		}
 		// 18 (owner 2026-12-19 06:23: "texture lights' dynamic lights: off by default, but keep the code and
 		// fucntionality"): a config that already holds "on" would keep it whatever CVARINFO says, so it is switched off
 		// here once; after that the menu row (Dynamic Lights) is the player's again.
-		if (cfg && cfg.GetInt() < 18) { let dl = CVar.FindCVar("rstl_lights"); if (dl) dl.SetBool(false); }
+		if (cfg && cfg.GetInt() < 18) { let dl = RSTL_CvKeep.Find("rstl_lights"); if (dl) dl.SetBool(false); }
 		if (cfg && cfg.GetInt() < 17)
 		{
 			cfg.SetInt(17);
-			Console.Printf("RSQ Texture Lights: the new looks are switched on (Wireframe World, grid, kill pings, neon pulse and static, shadows). Options > Glow In The Dark > Neon has them.");
+			Console.Printf("RSQ Texture Lights: the new looks are switched on (Wireframe World, grid, kill pings, neon pulse and static). Options > Glow In The Dark > Neon has them.");
 		}
-		if (cfg && cfg.GetInt() < 18) cfg.SetInt(18);
+		// 19 (owner 2026-12-19 13:00: shadows leave the normal set, "a high end experimental and not recommended feature"): a
+		// config that already holds them on is switched off once; after that the Shadows row is the player's again.
+		if (cfg && cfg.GetInt() < 19)
+		{
+			let sh = RSTL_CvKeep.Find("rstl_shadow");
+			if (sh && sh.GetFloat() > 0)
+			{
+				sh.SetFloat(0);
+				Console.Printf("RSQ Texture Lights: Shadows are off now: a high-end, experimental feature, not recommended. Its row in the menu still has them.");
+			}
+			cfg.SetInt(19);
+		}
 		ReadTable();
 		FieldAsk();
 		if (e.IsSaveGame || e.IsReopen) return;     // the lamps came back with the save

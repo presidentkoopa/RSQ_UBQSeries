@@ -39,8 +39,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 			Service sv;
 			while (sv = it.Next()) if (sv.GetClassName() == 'RSEnv_Service') envSvc = sv;
 		}
-		let gd = CVar.FindCVar("rsqgd_daylight");
-		if (!envSvc || (gd && !gd.GetBool())) return 1.0;
+		if (!envSvc || (!rsqgd_daylight)) return 1.0;
 		int v = envSvc.GetInt("sky.light");
 		return v > 0 ? clamp(v / 1000.0, 0.2, 1.0) : 1.0;
 	}
@@ -65,7 +64,6 @@ class RSQGD_DDZ_Handler : EventHandler {
 	ui String uiSig;
 	ui int uiAt;
 	override void UiTick() {
-		let gc = CVar.FindCVar("rsqgd_enabled");
 		// RSQ: the weather's daylight is a setting it reads too (RSQ Environment, "sky.light")
 		if (!uiEnvAsked) {
 			uiEnvAsked = true;
@@ -73,10 +71,8 @@ class RSQGD_DDZ_Handler : EventHandler {
 			Service sv;
 			while (sv = it.Next()) if (sv.GetClassName() == 'RSEnv_Service') uiEnv = sv;
 		}
-		let gd = CVar.FindCVar("rsqgd_daylight");
-		int day = (uiEnv && (!gd || gd.GetBool())) ? uiEnv.GetIntUI("sky.light") : 1000;
-		let ni = CVar.FindCVar("rsqgd_nightin");
-		String s = String.Format("%d %d %d %d %f %d %d %d %d %f", ddz_mode, ddz_preset, ddz_pregain, ddz_postgain, ddz_skymode, ddz_fog, ddz_minlight, (!gc || gc.GetBool()) ? 1 : 0, day, ni ? ni.GetFloat() : 0.0);
+		int day = (uiEnv && (rsqgd_daylight)) ? uiEnv.GetIntUI("sky.light") : 1000;
+		String s = String.Format("%d %d %d %d %f %d %d %d %d %f", ddz_mode, ddz_preset, ddz_pregain, ddz_postgain, ddz_skymode, ddz_fog, ddz_minlight, (rsqgd_enabled) ? 1 : 0, day, rsqgd_nightin);
 		if (s == uiSig && gametic < uiAt) return;
 		uiSig = s;
 		uiAt = gametic + 35;
@@ -89,8 +85,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 
 	void ChangeLighting() {
 		// RSQ: GITD off -> DarkDoomZ off: the map's own light, no gains, no fog
-		let gc = CVar.FindCVar("rsqgd_enabled");
-		bool gitdOn = !gc || gc.GetBool();
+		bool gitdOn = rsqgd_enabled;
 		Mode = gitdOn ? ddz_mode : 0;
 		Preset = ddz_preset;
 		PreGain = gitdOn ? ddz_pregain : 0;
@@ -99,7 +94,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 		FogDensity = gitdOn ? ddz_fog : 0;
 		MinLight = gitdOn ? ddz_minlight : 0;
 		Day = Daylight();
-		let ni = CVar.FindCVar("rsqgd_nightin");
+		let ni = RSQGD_CvKeep.Find("rsqgd_nightin");
 		NightIn = (ni && Day < 1.0) ? clamp(ni.GetFloat(), 0.0, 1.0) : 0.0;
 
 		bool changed = (

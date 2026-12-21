@@ -105,11 +105,11 @@ class RSQGD_Handler : EventHandler
 
 	void CacheSettings()
 	{
-		cOn = B("rsqgd_enabled", true); cPlanes = B("rsqgd_planes", true); cLiquids = B("rsqgd_liquids", true);
-		cLiving = B("rsqgd_living", true); cHazards = B("rsqgd_hazards", true); cSecrets = B("rsqgd_secrets", false);
-		cThings = B("rsqgd_things", true); cDark = B("rsqgd_darkboost", true); cSplash = B("rsqgd_splash", true);
-		cOwn = I("rsqgd_liquid_own", 1); cHeight = I("rsqgd_height", 64); cBudget = max(16, I("rsqgd_budget", 128));
-		cStrength = F("rsqgd_strength", 1.0);
+		cOn = rsqgd_enabled; cPlanes = rsqgd_planes; cLiquids = rsqgd_liquids;
+		cLiving = rsqgd_living; cHazards = rsqgd_hazards; cSecrets = rsqgd_secrets;
+		cThings = rsqgd_things; cDark = rsqgd_darkboost; cSplash = rsqgd_splash;
+		cOwn = rsqgd_liquid_own; cHeight = rsqgd_height; cBudget = max(16, rsqgd_budget);
+		cStrength = rsqgd_strength;
 		VarietySettings();
 		tlMode = ReadTLMode();
 		if (tlMode == 1) cPlanes = false;      // Lamps Light The Rooms: no bands, the lamps are the light
@@ -120,9 +120,9 @@ class RSQGD_Handler : EventHandler
 	double msTic, msPeak;
 
 	// ---- settings --------------------------------------------------------------------------------------
-	clearscope static bool B(String n, bool def) { let c = CVar.FindCVar(n); return c ? c.GetBool() : def; }
-	clearscope static int I(String n, int def) { let c = CVar.FindCVar(n); return c ? c.GetInt() : def; }
-	clearscope static double F(String n, double def) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : def; }
+	clearscope static bool B(Name n, bool def) { let c = RSQGD_CvKeep.Find(n); return c ? c.GetBool() : def; }
+	clearscope static int I(Name n, int def) { let c = RSQGD_CvKeep.Find(n); return c ? c.GetInt() : def; }
+	clearscope static double F(Name n, double def) { let c = RSQGD_CvKeep.Find(n); return c ? c.GetFloat() : def; }
 
 	// every setting that changes the colours (re-written within a second when one moves)
 	String Settings()
@@ -137,14 +137,24 @@ class RSQGD_Handler : EventHandler
 			"rsqgd_things_strength", "rsqgd_reroll", "rsqgd_seed", "rsqgd_items", "rsqgd_guess",
 			"rsqgd_variety", "rsqgd_roomcol", "rsqgd_harmony", "rsqgd_drift", "rsqgd_mixpulse", "rsqgd_skytint",   // variety.zs
 			"rsqgd_tl_mode", "rstl_on" };   // Texture Lights Mode (below)
-		String s = "";
-		for (int i = 0; i < NAMES.Size(); i++)
+		// (structure lane 2026-12-21: two sums over the values, the settings found once a map. It built one long text of all 45,
+		// each found by name, once a second: the largest single hitch of the series' scripts, on the same step of every second)
+		if (sigCv.Size() != NAMES.Size())
 		{
-			let c = CVar.FindCVar(NAMES[i]);
-			s = s .. (c ? c.GetString() : "?") .. " ";
+			sigCv.Clear();
+			for (int i = 0; i < NAMES.Size(); i++) sigCv.Push(CVar.FindCVar(NAMES[i]));
 		}
-		return s;
+		int h1 = 17, h2 = 29;
+		for (int i = 0; i < sigCv.Size(); i++)
+		{
+			let c = sigCv[i];
+			int v = 0x7FFFFFF;      // (a setting that is not there)
+			if (c) { v = c.GetInt(); v = v * 8191 + int((c.GetFloat() - v) * 4096.0); }      // the whole part and the rest: a seed is too large for one number of both
+			h1 = h1 * 31 + v; h2 = (h2 ^ v) * 16777619 + i;
+		}
+		return String.Format("%d %d", h1, h2);
 	}
+	private transient Array<CVar> sigCv;
 
 	// ---- colour helpers --------------------------------------------------------------------------------
 	clearscope static int Pack(int r, int g, int b) { return (clamp(r, 0, 255) << 16) | (clamp(g, 0, 255) << 8) | clamp(b, 0, 255); }
@@ -228,7 +238,7 @@ class RSQGD_Handler : EventHandler
 		if (preview) { Level.setFrozen(previewWasFrozen != 0); preview = false; }
 		// THE NEW DEFAULT, ONCE (owner 2026-12-15 18:38: "darkdoom default change to darkdoom lite"): an install that still
 		// holds the old default, Compress, moves to DarkDoom Lite one time; any other choice is the player's and stays
-		let lo = CVar.FindCVar("rsqgd_ddz_lite_once"), lm = CVar.FindCVar("ddz_mode");
+		let lo = RSQGD_CvKeep.Find("rsqgd_ddz_lite_once"), lm = RSQGD_CvKeep.Find("ddz_mode");
 		if (lo && lm && !lo.GetBool()) { if (lm.GetInt() == 2) lm.SetInt(10); lo.SetBool(true); }
 		if (e.IsSaveGame) return;
 		int n = Level.Sectors.Size();
@@ -244,7 +254,7 @@ class RSQGD_Handler : EventHandler
 			x0 = min(x0, p.x); x1 = max(x1, p.x); y0 = min(y0, p.y); y1 = max(y1, p.y);
 		}
 		mapCx = (x0 + x1) / 2; mapCy = (y0 + y1) / 2;
-		guessUsed = B("rsqgd_guess", true) ? 1 : 2;
+		guessUsed = rsqgd_guess ? 1 : 2;
 
 		for (int i = 0; i < n; i++)
 		{
@@ -311,8 +321,8 @@ class RSQGD_Handler : EventHandler
 	//   3 On Each Level-Up / 4 Every N Minutes   kept across maps (in the session), new on the event
 	int ChooseSeed(RSQGD_Session ses)
 	{
-		int mode = I("rsqgd_reroll", 1);
-		if (mode == 0) return I("rsqgd_seed", 1337);
+		int mode = rsqgd_reroll;
+		if (mode == 0) return rsqgd_seed;
 		bool roll = mode == 1 || mode == 5 || !ses || ses.seed == 0 || (mode == 2 && ses.deaths != ses.deathsAtRoll);
 		if (roll && ses) { ses.seed = random[RSQGDSeed](1, 0x7FFFFFF); ses.deathsAtRoll = ses.deaths; }
 		return ses ? ses.seed : random[RSQGDSeed](1, 0x7FFFFFF);
@@ -336,7 +346,7 @@ class RSQGD_Handler : EventHandler
 		let ses = RSQGD_Session(StaticEventHandler.Find("RSQGD_Session"));
 		int s = random[RSQGDSeed](1, 0x7FFFFFF);
 		if (ses) { ses.seed = s; ses.deathsAtRoll = ses.deaths; }
-		if (I("rsqgd_reroll", 1) == 0) { s = s & 0xFFFF; let c = CVar.FindCVar("rsqgd_seed"); if (c) c.SetInt(s); }
+		if (rsqgd_reroll == 0) { s = s & 0xFFFF; let c = RSQGD_CvKeep.Find("rsqgd_seed"); if (c) c.SetInt(s); }
 		seed = s;
 		lastRollTic = Level.maptime;
 		RebuildLook();
@@ -375,7 +385,7 @@ class RSQGD_Handler : EventHandler
 
 	int ReadTLMode()
 	{
-		int m = I("rsqgd_tl_mode", 0);
+		int m = rsqgd_tl_mode;
 		if (m <= 0) return 0;
 		let s = TL();
 		return s && s.GetInt("enabled") == 1 ? m : 0;
@@ -399,13 +409,13 @@ class RSQGD_Handler : EventHandler
 	{
 		lookSerial++;
 		if (!look) look = new("RSQGD_Look");
-		int p = I("rsqgd_profile", 2);
+		int p = rsqgd_profile;
 		if (p == 1) p = RSQGD_Profiles.FIRST_NAMED + (Hash(seed ^ 0x51ED) & 0x7FFFFFFF) % (RSQGD_Profiles.Count() - RSQGD_Profiles.FIRST_NAMED);
 		activeProfile = p;
 		if (p == 0) look.FromCustom(); else look.FromRow(p);
-		look.strength *= F("rsqgd_strength", 1.0);
-		if (p != 0) look.height = look.height * I("rsqgd_height", 64) / 64.0;
-		int gb = I("rsqgd_groupby", 0);
+		look.strength *= rsqgd_strength;
+		if (p != 0) look.height = look.height * rsqgd_height / 64.0;
+		int gb = rsqgd_groupby;
 		bool byTag = gb == 1 || (gb == 0 && (p == 2 || p == 0));
 		int n = group.Size();
 		PickScheme();                              // VARIETY (variety.zs): the map's harmony scheme, from the seed
@@ -419,7 +429,7 @@ class RSQGD_Handler : EventHandler
 		}
 		if (tlMode == 2) LampColours();            // Texture Lights Mode: Lamp Colors (below)
 		AssignShapes();                            // each room's pulse (the look's own unless Mixed Pulses)
-		if (B("rsqgd_blend", false)) BlendNeighbours();
+		if (rsqgd_blend) BlendNeighbours();
 		DriftAll();                                // the drift's turned copies (variety.zs)
 	}
 
@@ -708,15 +718,15 @@ class RSQGD_Handler : EventHandler
 		if (shuffleAt > 0 && now >= shuffleAt) { shuffleAt = 0; CacheSettings(); Reroll(); WriteNow(); }
 		// LIVE MENU: while the page is open a setting is read every tic and the whole map written at once
 		if (preview && Settings() != sig) { CacheSettings(); SettingsMoved(); WriteNow(); }
-		if (B("rsqgd_enabled", true) != cOn) SwitchNow();     // the glow and the darkness switch together (SwitchNow)
+		if (rsqgd_enabled != cOn) SwitchNow();     // the glow and the darkness switch together (SwitchNow)
 
 		if (now % 35 == 17) Second();
 		if (now % 10 == 3) { PollMiniboss(); PollBonsai(); }
 		if (now % 4 == 1) { PollSlowMo(); PollScore(); }
-		Darken(mbLive > 0 && B("rsqgd_mb_darken", true) && B("rsqgd_mb", true));
+		Darken(mbLive > 0 && rsqgd_mb_darken && rsqgd_mb);
 		DropDark();
 		MayhemTick();
-		double mbT = (mbLive > 0 && B("rsqgd_mb", true)) ? 0.85 : 0.0;
+		double mbT = (mbLive > 0 && rsqgd_mb) ? 0.85 : 0.0;
 		if (mbMix != mbT) { mbMix = mbMix < mbT ? min(mbT, mbMix + 0.03) : max(mbT, mbMix - 0.02); if (mbMix < 0.001) dirty = true; }
 		if (combo > 0 && now - comboTic > 35 * 4) { combo = max(0.0, combo - 0.01); if (combo == 0) dirty = true; }
 		if (tintUntil == now || (lfEnd > 0 && now >= lfEnd + LF_SETTLE && now <= lfEnd + LF_SETTLE + 2)) dirty = true;
@@ -818,9 +828,9 @@ class RSQGD_Handler : EventHandler
 	{
 		sig = Settings();
 		// Guess Liquids by Name moved: every plane classified again (GD4, 2026-11-16: it was read only at the map's start)
-		int gu = B("rsqgd_guess", true) ? 1 : 2;
+		int gu = rsqgd_guess ? 1 : 2;
 		if (gu != guessUsed) { guessUsed = gu; Reclassify(); }
-		if (I("rsqgd_reroll", 1) == 0) seed = I("rsqgd_seed", 1337);
+		if (rsqgd_reroll == 0) seed = rsqgd_seed;
 		RebuildLook();
 		ScanThings();
 		dirty = true;
@@ -852,7 +862,7 @@ class RSQGD_Handler : EventHandler
 		if (Settings() != sig) SettingsMoved();
 		else if (tlMode == 2 && TL() && TL().GetInt("lamps.sig") != tlSig) { RebuildLook(); dirty = true; }   // lamps found or shot out
 		int ls = LightSample();
-		if (ls != lightSig) { lightSig = ls; if (B("rsqgd_darkboost", true)) dirty = true; }
+		if (ls != lightSig) { lightSig = ls; if (rsqgd_darkboost) dirty = true; }
 		// RSQ Environment's sky changed colour (dusk to night, a storm): Sky Tint follows it, in coarse steps
 		if (vSky)
 		{
@@ -873,11 +883,11 @@ class RSQGD_Handler : EventHandler
 			WriteSector(i);
 		}
 		if (Animating() || waveOn) BuildNear();
-		int mins = I("rsqgd_reroll_min", 5);
-		if (I("rsqgd_reroll", 1) == 4 && mins > 0 && Level.maptime - lastRollTic >= mins * 60 * 35) Reroll();
+		int mins = rsqgd_reroll_min;
+		if (rsqgd_reroll == 4 && mins > 0 && Level.maptime - lastRollTic >= mins * 60 * 35) Reroll();
 		// 5 Each Dawn (owner 2026-12-17 02:16, the Arcade Look): new colors each map and each time RSQ Environment's day
 		// turns to dawn ("day.time" 0). Without Environment, or with the map's own time, it is Every Map.
-		if (I("rsqgd_reroll", 1) == 5)
+		if (rsqgd_reroll == 5)
 		{
 			let env = FindSvc("RSEnv_Service");
 			int t = env ? env.GetInt("day.time") : -1;
@@ -932,7 +942,7 @@ class RSQGD_Handler : EventHandler
 		// a save from before Variety (variety.zs) has no per-room tables: worked out now, before anything is written
 		if (fam.Size() != group.Size() || shp.Size() != group.Size()) { VarietyMapStart(); CacheSettings(); RebuildLook(); }
 		let ses = RSQGD_Session(StaticEventHandler.Find("RSQGD_Session"));
-		if (I("rsqgd_reroll", 1) == 2 && ses && ses.deaths != deathsSeen) { deathsSeen = ses.deaths; Reroll(); }
+		if (rsqgd_reroll == 2 && ses && ses.deaths != deathsSeen) { deathsSeen = ses.deaths; Reroll(); }
 		for (int i = 0; i < last0.Size(); i++) { last0[i] = NOWRITE; last1[i] = NOWRITE; }
 		dirty = true;
 		cursor = 0;
@@ -950,7 +960,7 @@ class RSQGD_Handler : EventHandler
 	void LoadSquareDropDark()
 	{
 		if (!ddzModeHeld) return;
-		let ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
+		let ds = RSQGD_CvKeep.Find("rsqgd_ddz_mode_saved");
 		if (ds && ds.GetInt() != -9999) { int v = ds.GetInt(); ddzModeSaved = (v >= 0 && v <= 12) ? v : 2; return; }
 		ddzModeHeld = false;
 	}
@@ -959,7 +969,7 @@ class RSQGD_Handler : EventHandler
 	{
 		// the smoker died: the smoke mayhem ends now (the darkness goes back with it, DropDark)
 		if (mayUntil > 0 && (!mayWho || (e.PlayerNumber >= 0 && e.PlayerNumber < MAXPLAYERS && players[e.PlayerNumber].mo == mayWho))) StopMayhem("the smoker died");
-		if (I("rsqgd_reroll", 1) == 2 && multiplayer) Reroll();   // single player: the reload re-rolls
+		if (rsqgd_reroll == 2 && multiplayer) Reroll();   // single player: the reload re-rolls
 	}
 
 	// ---- flares ----------------------------------------------------------------------------------------
@@ -987,7 +997,7 @@ class RSQGD_Handler : EventHandler
 	// ---- the level-up wave -----------------------------------------------------------------------------
 	void StartWave(Vector2 at, int col, bool mayhem = false)
 	{
-		if (!B("rsqgd_enabled", true) || (!mayhem && !B("rsqgd_wave", true))) return;   // (the smoke mayhem's waves are its own: mayhem.zs)
+		if (!rsqgd_enabled || (!mayhem && !rsqgd_wave)) return;   // (the smoke mayhem's waves are its own: mayhem.zs)
 		int n = group.Size();
 		wdist.Clear();
 		waveMax = 0;
@@ -1037,12 +1047,12 @@ class RSQGD_Handler : EventHandler
 		}
 		if (e.Name ~== "rsqgd_shuffle")
 		{
-			int p = I("rsqgd_profile", 2);
+			int p = rsqgd_profile;
 			if (p >= RSQGD_Profiles.FIRST_NAMED)
 			{
 				int n = RSQGD_Profiles.Count() - RSQGD_Profiles.FIRST_NAMED;
 				int np = RSQGD_Profiles.FIRST_NAMED + (p - RSQGD_Profiles.FIRST_NAMED + random[RSQGDSeed](1, n - 1)) % n;
-				let c = CVar.FindCVar("rsqgd_profile");
+				let c = RSQGD_CvKeep.Find("rsqgd_profile");
 				if (c) c.SetInt(np);
 				// THE NEW PROFILE'S COLOURS (GD8, 2026-11-16): a server cvar written here lands a tic later, so the re-roll waits
 				// for it (as Randomize Current Look's does): built now it took the old profile's colours for up to a second
@@ -1059,11 +1069,11 @@ class RSQGD_Handler : EventHandler
 		// every other press is one of the profiles.
 		if (e.Name ~== "rsqgd_randomize")
 		{
-			int cp = I("rsqgd_profile", 2);
+			int cp = rsqgd_profile;
 			if (cp >= RSQGD_Profiles.FIRST_NAMED) { RandomizeLook(); if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: a random look"); return; }
 			int nn = RSQGD_Profiles.Count() - RSQGD_Profiles.FIRST_NAMED;
 			int np = RSQGD_Profiles.FIRST_NAMED + random[RSQGDSeed](0, max(0, nn - 1));
-			let pc = CVar.FindCVar("rsqgd_profile");
+			let pc = RSQGD_CvKeep.Find("rsqgd_profile");
 			if (pc) pc.SetInt(np);
 			shuffleAt = Level.maptime + 2;   // the profile's own colours, once the setting has landed (as Shuffle Profile)
 			if (e.Player == consoleplayer) Console.Printf("Glow In The Dark: profile %s", RSQGD_Profiles.NameOf(np));
@@ -1094,7 +1104,7 @@ class RSQGD_Handler : EventHandler
 		let mo = players[e.Player].mo;
 		if (e.Name ~== "rsqgd_test_mb") { testMb = e.Args[0]; mbColour = MinibossColour(null); }
 		else if (e.Name ~== "rsqgd_test_wave" && mo) LevelUp(mo, "test");
-		else if (e.Name ~== "rsqgd_test_combo") { comboN = e.Args[0]; combo = min(comboN, 10) * F("rsqgd_combo_gain", 0.08); comboTic = Level.maptime; }
+		else if (e.Name ~== "rsqgd_test_combo") { comboN = e.Args[0]; combo = min(comboN, 10) * rsqgd_combo_gain; comboTic = Level.maptime; }
 		else if (e.Name ~== "rsqgd_test_slowmo") testSm = e.Args[0];
 		else if (e.Name ~== "rsqgd_test_flare" && mo) Flare(mo.CurSector.Index(), 0xC0C0C0, 35);
 		else if (e.Name ~== "rsqgd_test_reroll") Reroll();
@@ -1117,7 +1127,7 @@ class RSQGD_Handler : EventHandler
 		SetF("rsqgd_c_floor_gain", frandom[RSQGDLook](0.3, 1.5));
 		SetF("rsqgd_c_ceil_gain", frandom[RSQGDLook](0.3, 1.5));
 		// the four new shapes (variety.zs) are drawn only while Variety is on, so with it Off nothing changes
-		int shape = random[RSQGDLook](0, I("rsqgd_variety", 1) > 0 ? SH_COUNT - 1 : 5);
+		int shape = random[RSQGDLook](0, rsqgd_variety > 0 ? SH_COUNT - 1 : 5);
 		SetI("rsqgd_c_shape", shape);
 		// each pulse shape's rate within the named profiles' own range for it (cycles a minute; variety.zs RateLo/RateHi,
 		// the new shapes' within their guard), the depth within the guard's
@@ -1135,19 +1145,19 @@ class RSQGD_Handler : EventHandler
 		Reroll();
 		if (I("rsqgd_debug", 0) > 0)
 			Console.Printf("[RSQGD] randomized look (tic %d): profile %d floor mode %d ceil mode %d palette %d floor %02X%02X%02X ceil %02X%02X%02X shape %d rate %.0f depth %.2f strength %.2f gains %.2f/%.2f jitter %.2f liquid %d",
-				Level.maptime, I("rsqgd_profile", 2), I("rsqgd_c_floor_mode", 0), I("rsqgd_c_ceil_mode", 0), I("rsqgd_c_palette", 4),
-				I("rsqgd_floor_r", 0), I("rsqgd_floor_g", 0), I("rsqgd_floor_b", 0), I("rsqgd_ceil_r", 0), I("rsqgd_ceil_g", 0), I("rsqgd_ceil_b", 0),
-				I("rsqgd_c_shape", 0), F("rsqgd_c_rate", 10), F("rsqgd_c_depth", 0.3), F("rsqgd_c_strength", 1),
-				F("rsqgd_c_floor_gain", 1), F("rsqgd_c_ceil_gain", 1), F("rsqgd_c_jitter", 0), I("rsqgd_c_liquid", 0));
+				Level.maptime, rsqgd_profile, rsqgd_c_floor_mode, rsqgd_c_ceil_mode, rsqgd_c_palette,
+				rsqgd_floor_r, rsqgd_floor_g, rsqgd_floor_b, rsqgd_ceil_r, rsqgd_ceil_g, rsqgd_ceil_b,
+				rsqgd_c_shape, rsqgd_c_rate, rsqgd_c_depth, rsqgd_c_strength,
+				rsqgd_c_floor_gain, rsqgd_c_ceil_gain, rsqgd_c_jitter, rsqgd_c_liquid);
 	}
-	static void SetI(String n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
-	static void SetF(String n, double v) { let c = CVar.FindCVar(n); if (c) c.SetFloat(v); }
+	static void SetI(Name n, int v) { let c = RSQGD_CvKeep.Find(n); if (c) c.SetInt(v); }
+	static void SetF(Name n, double v) { let c = RSQGD_CvKeep.Find(n); if (c) c.SetFloat(v); }
 
 	void LevelUp(Actor who, String from = "")
 	{
 		if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] level-up (%s) tic %d: wave from player %d", from, Level.maptime, who && who.player ? who.PlayerNumber() : -1);
 		if (who) StartWave(who.pos.xy, I("rsqgd_wave_color", 0xFFC020) & 0xFFFFFF);
-		if (I("rsqgd_reroll", 1) == 3) Reroll();
+		if (rsqgd_reroll == 3) Reroll();
 	}
 
 	// ---- for the service -------------------------------------------------------------------------------

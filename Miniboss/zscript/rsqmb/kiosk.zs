@@ -141,7 +141,7 @@ class RSQMB_Kiosk : Actor
 	static bool HelmetOn(bool big)
 	{
 		let gb = Svc("RSQGB_Service");
-		return !big && CIK('rsqmb_kiosk_helmet', 1) != 0 && gb && gb.GetInt("expanded", "", 0, 0, null) == 1;
+		return !big && (rsqmb_kiosk_helmet ? 1 : 0) != 0 && gb && gb.GetInt("expanded", "", 0, 0, null) == 1;
 	}
 	override void OnDestroy() { if (helm) helm.Destroy(); Super.OnDestroy(); }
 
@@ -168,10 +168,10 @@ class RSQMB_Kiosk : Actor
 	// the safe zone: every living player within its reach, while no Boss fight lands or runs
 	void SafeTick()
 	{
-		if (CF('rsqmb_kiosk_safe', 1) == 0) return;
+		if ((rsqmb_kiosk_safe ? 1.0 : 0.0) == 0) return;
 		let fh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		if (fh && fh.BfBusy()) return;
-		double reach = CF('rsqmb_kiosk_safe_m', 3.0) * 32.0;
+		double reach = rsqmb_kiosk_safe_m * 32.0;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			if (!playeringame[n] || !players[n].mo || players[n].mo.health <= 0) continue;
@@ -250,7 +250,7 @@ class RSQMB_Kiosk : Actor
 		return (gb && who) ? clamp(gb.GetInt("perk", "Prospector", 0, 0, who), 0, 3) : 0;
 	}
 	bool SecondOpen() { return cardLv >= 3 && bought == 1 && !helmetTaken; }
-	int LuckyGold() { return cardLv >= 2 ? max(0, CIK('rsqmb_kiosk_lucky_gold', 300)) : 0; }
+	int LuckyGold() { return cardLv >= 2 ? max(0, rsqmb_kiosk_lucky_gold) : 0; }
 	// PRICED BY THE GUN TOO (owner 2026-12-19 06:22: "you are free to 'price' the guns"; design/ECONOMY.md 6.4). Guns that
 	// share a LegenDoom slot differ about tenfold in damage a second (Pistol ~45, Silvergun ~500; Sniper ~36, MG42 ~560:
 	// design/econ/legendoom.md 6), and one price a rarity made a Common on an MG42 a sixth the cost of an Epic on a
@@ -261,7 +261,7 @@ class RSQMB_Kiosk : Actor
 		"BIG_FUCKING_GUN", "Unmaker", "HellishMissileLauncher", "FlameCannon" };
 	static double GunFactor(String of)
 	{
-		if (CIK('rsqmb_kiosk_gunprice', 1) == 0) return 1.0;
+		if ((rsqmb_kiosk_gunprice ? 1 : 0) == 0) return 1.0;
 		Array<String> f; of.Split(f, "|");
 		if (f.Size() < 4) return 1.0;
 		for (int i = 0; i < RSQMB_Kiosk.CHEAP.Size(); i++) if (f[3] ~== RSQMB_Kiosk.CHEAP[i]) return 0.6;
@@ -365,7 +365,7 @@ class RSQMB_Kiosk : Actor
 
 	static clearscope double CF(Name n, double fb) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
 	static clearscope int CIK(Name n, int fb) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : fb; }
-	static clearscope bool LogOn() { return CIK('rsqmb_kiosk_log', 0) != 0 || CIK('rsqmb_debug', 0) != 0; }
+	static clearscope bool LogOn() { return (rsqmb_kiosk_log ? 1 : 0) != 0 || (rsqmb_debug ? 1 : 0) != 0; }
 
 	// (performance, 2026-11-27) RSQMB_Lookup, not the engine's ServiceIterator.Find: the same matches in the same order
 	// (lookup.zs), found once. An open kiosk asks Bank / Cards / Legend several times every tic (Note, CardKey, InBox's
@@ -389,7 +389,7 @@ class RSQMB_Kiosk : Actor
 		if (!c || !who || c.GetInt("cnd.on") != 1) return 0, 0;
 		int worn = c.GetInt("cnd.worn", "", 0, 0, who);
 		if (worn <= 0) return 0, 0;
-		int pr = max(max(0, CIK('rsqmb_kiosk_repair_min', 10)), int(ceil(worn * max(0.0, CF('rsqmb_kiosk_repair_per', 1.0)))));
+		int pr = max(max(0, rsqmb_kiosk_repair_min), int(ceil(worn * max(0.0, rsqmb_kiosk_repair_per))));
 		return worn, pr;
 	}
 
@@ -397,11 +397,11 @@ class RSQMB_Kiosk : Actor
 	{
 		switch (r)
 		{
-		case 0: return max(0, CIK('rsqmb_kiosk_price_common', 150));
-		case 1: return max(0, CIK('rsqmb_kiosk_price_uncommon', 250));
-		case 2: return max(0, CIK('rsqmb_kiosk_price_rare', 500));
+		case 0: return max(0, rsqmb_kiosk_price_common);
+		case 1: return max(0, rsqmb_kiosk_price_uncommon);
+		case 2: return max(0, rsqmb_kiosk_price_rare);
 		}
-		return max(0, CIK('rsqmb_kiosk_price_epic', 900));
+		return max(0, rsqmb_kiosk_price_epic);
 	}
 	static String RarName(int r) { static const String N[] = { "COMMON", "UNCOMMON", "RARE", "EPIC" }; return N[clamp(r, 0, 3)]; }
 	static String RarCol(int r) { static const String C[] = { "G", "B", "P", "O" }; return C[clamp(r, 0, 3)]; }
@@ -561,7 +561,7 @@ class RSQMB_Kiosk : Actor
 	// melee never), and the gun handed over was another of the slot picked at random.
 	static int Choices(bool big, bool extra = false)
 	{
-		int n = clamp(CIK('rsqmb_kiosk_choices', 3), 1, BOSS_OFFERS);
+		int n = clamp(rsqmb_kiosk_choices, 1, BOSS_OFFERS);
 		if (big) return n >= BOSS_OFFERS ? BIG_OFFERS : n;
 		return n + (extra ? 1 : 0);   // the kiosk card's one more gun
 	}
@@ -984,7 +984,7 @@ class RSQMB_Kiosk : Actor
 			let gp = Part(g, "TNT1", 0, x, LZ(222), 2.0, 1.0, 0, "", STYLE_Normal, 1.0, false);
 			if (gp)
 			{
-				String hc = "RSQTR_HelmetPart";
+				Name hc = 'RSQTR_HelmetPart';
 				class<Actor> hcls = hc;
 				if (!hcls) { gp.sprite = GetSpriteIndex("BON2"); gp.frame = 0; pS[pS.Size() - 1] = 0.9; pSY[pSY.Size() - 1] = 0.9; }
 				gun[i] = gp;
@@ -1399,8 +1399,8 @@ class RSQMB_Kiosk : Actor
 	// who is standing at it, and is he still
 	void Watch()
 	{
-		double range = CF('rsqmb_kiosk_range', 3.0) * 32.0;
-		int wait = int(CF('rsqmb_kiosk_wait', 2.0) * TICRATE);
+		double range = rsqmb_kiosk_range * 32.0;
+		int wait = int(rsqmb_kiosk_wait * TICRATE);
 		Actor best = null; double bd = 1e9;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
@@ -1635,7 +1635,7 @@ class RSQMB_Kiosk : Actor
 	const HELM_UP = 5.0;      // map units it is lifted (its model's origin is at the wearer's eyes: the shell hangs below)
 	bool HelmTick(RSQMB_KPart g, int i)
 	{
-		String hc = "RSQTR_HelmetPart";
+		Name hc = 'RSQTR_HelmetPart';
 		class<Actor> hcls = hc;
 		if (!hcls) return false;
 		if (!helm)
@@ -1803,7 +1803,7 @@ class RSQMB_Kiosk : Actor
 		if (got == 2) Toast("YOU HAVE ONE: IT WAITS AT YOUR FEET");
 		else if (got == 1 && swapsOld) Toast("REPLACED YOUR LEGENDARY ON THAT GUN");
 		if (SecondOpen()) Toast("SECOND PURCHASE OPEN: TWICE THE PRICE");
-		else if (CF('rsqmb_kiosk_once', 1) != 0) leaveAt = level.maptime + 70;
+		else if ((rsqmb_kiosk_once ? 1.0 : 0.0) != 0) leaveAt = level.maptime + 70;
 	}
 
 	// the helmet taken: a player level from RSQ Gun Bonsai VR, no gold; the kiosk's one purchase (the guns shut)
@@ -1841,7 +1841,7 @@ class RSQMB_Kiosk : Actor
 		if (!shown && customer && customer.player) customer.A_Print(String.Format("+%d PLAYER LEVEL", got), 2.0);
 		if (LogOn()) Console.Printf("RSQMB kiosk t%d: the HELMET taken with the %s hand: +%d player level (Gun Bonsai VR); no legendary from this kiosk",
 			level.maptime, hand ? "off" : "main", got);
-		if (CF('rsqmb_kiosk_once', 1) != 0) leaveAt = level.maptime + 70;
+		if ((rsqmb_kiosk_once ? 1.0 : 0.0) != 0) leaveAt = level.maptime + 70;
 	}
 
 	void Lucky(int i, int hand)

@@ -384,8 +384,7 @@ class gy_Stone : Actor
     let it = ThinkerIterator.Create("gy_Stone");
     gy_Stone s;
     while (s = gy_Stone(it.Next())) { s.pulse(rgb, secs); n++; }
-    let dc = CVar.FindCVar("gy_bones_debug");
-    if (dc && dc.GetInt() != 0) { Console.Printf("RSQ Graveyard t%d: miniboss heartbeat %06x %.2f s: %d stone%s pulse", level.maptime, rgb & 0xFFFFFF, secs, n, n == 1 ? "" : "s"); }
+    if (gy_bones_debug != 0) { Console.Printf("RSQ Graveyard t%d: miniboss heartbeat %06x %.2f s: %d stone%s pulse", level.maptime, rgb & 0xFFFFFF, secs, n, n == 1 ? "" : "s"); }
     return n;
   }
 
@@ -541,21 +540,21 @@ class gy_Stone : Actor
   // isn't registered (older install, cvarinfo overridden by another pk3), and
   // calling GetFloat() on that NULL is a VM abort.
   private
-  bool boolCvar(String name, bool defaultValue) const
+  bool boolCvar(Name name, bool defaultValue) const
   {
     let c = CVar.GetCVar(name, players[lookPlayer()]);
     return (c != NULL) ? c.GetBool() : defaultValue;
   }
 
   private
-  double floatCvar(String name, double defaultValue) const
+  double floatCvar(Name name, double defaultValue) const
   {
     let c = CVar.GetCVar(name, players[lookPlayer()]);
     return (c != NULL) ? c.GetFloat() : defaultValue;
   }
 
   private
-  int intCvar(String name, int defaultValue) const
+  int intCvar(Name name, int defaultValue) const
   {
     let c = CVar.GetCVar(name, players[lookPlayer()]);
     return (c != NULL) ? c.GetInt() : defaultValue;

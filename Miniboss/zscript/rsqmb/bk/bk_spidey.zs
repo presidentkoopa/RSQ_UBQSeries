@@ -25,7 +25,7 @@ class RSQMB_BK_RS_WhiteMindES : RSQMB_BigKit
 		if (t.act < 2 || !mb) return 0;
 		if (t.act == 2)
 		{
-			String sn = "RS_MiniSentinelSpider";
+			Name sn = 'RS_MiniSentinelSpider';
 			Class<Actor> c = sn;
 			if (!c) return 0;
 			int got = 0;
@@ -34,7 +34,7 @@ class RSQMB_BK_RS_WhiteMindES : RSQMB_BigKit
 			return got;
 		}
 		// act 3: its Orb of Chaos, one standing at a time
-		String on = "RS_OrbOfChaos";
+		Name on = 'RS_OrbOfChaos';
 		Class<Actor> oc = on;
 		if (!oc) return 0;
 		for (int i = 0; i < t.sums.Size(); i++) if (t.sums[i] && t.sums[i].health > 0 && t.sums[i] is oc) return 1;

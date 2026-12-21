@@ -52,7 +52,7 @@ class RSQTR_Hooks play
 		if (!pmo || !pmo.player) return -1;
 		// SHOULDER TO SHIELDSAW OFF GIVES THE SHOULDER BACK TO THE GUNS (2026-11-16, owner: "Fix it")
 		if (!RSQTR_Rig.Flag("rsqtr_yield_shield", pmo.player, true)) return -1;
-		String cn = "SSQ_ShieldSaw";      // a run-time lookup: null when the ShieldSaw is not loaded
+		Name cn = 'SSQ_ShieldSaw';      // a run-time lookup: null when the ShieldSaw is not loaded
 		class<Inventory> c = cn;
 		if (!c || !pmo.FindInventory(c)) return -1;
 		return RSQTR_Body.LeftHanded() ? 5 : 4;
@@ -77,12 +77,12 @@ class RSQTR_Hooks play
 	// ShieldSaw's SSQ_Disc, is in the map with this player as its target), 0 neither (it hangs on the shoulder). By name.
 	static int SawState(PlayerPawn pmo)
 	{
-		String cn = "SSQ_ShieldSaw";
+		Name cn = 'SSQ_ShieldSaw';
 		class<Inventory> c = cn;
 		if (!c || !pmo || !pmo.player) return 0;
 		let s = pmo.FindInventory(c);
 		if (s && pmo.player.OffhandWeapon == s) return 1;
-		String dn = "SSQ_Disc";
+		Name dn = 'SSQ_Disc';
 		class<Actor> dc = dn;
 		if (dc)
 		{

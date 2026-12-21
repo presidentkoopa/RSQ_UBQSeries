@@ -31,8 +31,8 @@ extend class RSQVR_Banners
 	ui bool invOn;
 	ui double invTotal, invLast, invOffTic, invOnTic, invRefill, invShown;
 
-	static clearscope double UF(String n, double d) { let c = RSQTHP_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetFloat() : d; }
-	static clearscope double SF(String n, double d) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static clearscope double UF(Name n, double d) { let c = RSQTHP_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetFloat() : d; }
+	static clearscope double SF(Name n, double d) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static ui bool InvBarOn() { return UF("rsqvr_invbar", 1) != 0; }
 
 	// the console player's invulnerability, tics left (the longest of its PowerInvulnerable family; 0 none)

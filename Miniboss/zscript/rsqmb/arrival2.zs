@@ -152,10 +152,10 @@ class RSQMB_LandMark : Actor
 extend class RSQMB_Handler
 {
 	// ---- the settings (CVARINFO.txt; MENUDEF.txt RSQ Boss > Arrival / Big Boss, Test and Debug) ------------------------
-	static clearscope bool AroundYouOn() { return CI('rsqmb_arrival', 1) != 0; }
-	static double StageSecs() { return clamp(CF('rsqmb_arr_stage', 3.0), 0.0, 5.0); }
-	static int BossInvTics() { return max(1, int(clamp(CF('rsqmb_arr_bossinv', 1.5), 0.0, 10.0) * TICRATE)); }
-	static int MarkTics() { return int(clamp(CF('rsqmb_arr_mark', 0.75), 0.25, 2.0) * TICRATE); }
+	static clearscope bool AroundYouOn() { return rsqmb_arrival != 0; }
+	static double StageSecs() { return clamp(rsqmb_arr_stage, 0.0, 5.0); }
+	static int BossInvTics() { return max(1, int(clamp(rsqmb_arr_bossinv, 0.0, 10.0) * TICRATE)); }
+	static int MarkTics() { return int(clamp(rsqmb_arr_mark, 0.25, 2.0) * TICRATE); }
 
 	bool arrAround;               // the arrival under way is Around You (set at StartArrival: a menu change mid-landing waits)
 	Array<bool> arrMarked;        // its landing mark has been made (Around You)
@@ -190,8 +190,8 @@ extend class RSQMB_Handler
 		Array<String> fc;
 		for (int q = 1; q < arrX.Size(); q++) { fx.Push(arrX[q]); fy.Push(arrY[q]); fz.Push(arrZ[q]); fc.Push(arrCls[q]); }
 		arrX.Resize(1); arrY.Resize(1); arrZ.Resize(1); arrCls.Resize(1);
-		double rmin = max(64.0, CF('rsqmb_arr_ring_min', 400)), rmax = max(rmin + 32, CF('rsqmb_arr_ring_max', 700));
-		double front = clamp(CF('rsqmb_arr_front', 60), 0.0, 150.0);
+		double rmin = max(64.0, rsqmb_arr_ring_min), rmax = max(rmin + 32, rsqmb_arr_ring_max);
+		double front = clamp(rsqmb_arr_front, 0.0, 150.0);
 		double arc = 360.0 - 2 * front;
 		int n = tc.Size();
 		// the slots, evenly round the arc (his sides and behind), in a random order: he can't tell where the next comes from
@@ -267,8 +267,8 @@ extend class RSQMB_Handler
 		arrMarked.Clear();
 		for (int i = 0; i < arrAt.Size(); i++) arrMarked.Push(false);
 		arrMarkLead = MarkTics();
-		int s0 = int(clamp(CF('rsqmb_arr_step_min', 0.5), 0.1, 5.0) * TICRATE);
-		int s1 = max(s0, int(clamp(CF('rsqmb_arr_step_max', 1.0), 0.1, 5.0) * TICRATE));
+		int s0 = int(clamp(rsqmb_arr_step_min, 0.1, 5.0) * TICRATE);
+		int s1 = max(s0, int(clamp(rsqmb_arr_step_max, 0.1, 5.0) * TICRATE));
 		int t = CHAMP_LEAD + arrMarkLead + 2;
 		for (int i = 1; i < arrAt.Size(); i++)
 		{

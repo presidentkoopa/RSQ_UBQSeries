@@ -27,10 +27,15 @@ class RSQFF_Meter : EventHandler
 	const SLICES = 8;
 
 	ui Service mb, sc;
+	// the row's place, worked out once a tic (structure lane, 2026-12-21): it asked RSQ Score for its bar and RSQ Miniboss
+	// for its meter by name, six asks a frame. What they answer only changes on a tic or in a menu.
+	transient ui int plAt, plSig, plW, plH;
+	transient ui double plBx, plY, plBw, plBh, plMx, plMw;
+	transient ui TextureID tE, tW, tK0, tK1;   // its four pictures, found once
 	ui bool looked;
 	ui int said;
 
-	static ui double UF(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static ui double UF(Name n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 
 	// RSQ Score's bar: centre x, bottom edge, width (its service by name; without Score, where its defaults put it)
 	ui double, double, double ScoreSpot()
@@ -71,34 +76,9 @@ class RSQFF_Meter : EventHandler
 			DTA_Color, c, DTA_Alpha, alpha, DTA_LegacyRenderStyle, add ? STYLE_Add : STYLE_Translucent);
 	}
 
-	override void RenderOverlay(RenderEvent e)
+	// the bar's x, y, width and thickness, and the Boss meter's bar (x, width) it was placed by
+	ui double, double, double, double, double, double Place()
 	{
-		if (gamestate != GS_LEVEL || !playeringame[consoleplayer] || !players[consoleplayer].mo) return;
-		if (screenblocks > 11 || automapactive || menuactive != Menu.Off) return;
-		int mode = int(UF("rsqff_fl_meter", 2));
-		if (mode <= 0 || UF("rsqff_fl_on", 1) == 0 || UF("rsqff_fl_batt", 3) <= 0 || UF("rsqff_fl_batt_inf", 0) != 0) return;
-		bool helm = int(UF("rsqff_fl_mount", 0)) >= 1;
-		if (mode == 1 && !helm) return;
-		let th = RSQFF_Torches(EventHandler.Find("RSQFF_Torches"));
-		if (!th) return;
-		int n = consoleplayer;
-		double c = th.battOk[n] ? clamp(th.charge[n], 0.0, 1.0) : 1.0;
-		bool on = th.phase[n] == RSQFF_Torches.T_ON;
-		TextureID te = TexMan.CheckForTexture("RSQFFHE", TexMan.Type_Any);
-		TextureID tw = TexMan.CheckForTexture("RSQFFHW", TexMan.Type_Any);
-		TextureID k0 = TexMan.CheckForTexture("RSQFFLB0", TexMan.Type_Any);
-		TextureID k1 = TexMan.CheckForTexture("RSQFFLB1", TexMan.Type_Any);
-		if (!te.IsValid() || !tw.IsValid() || !k0.IsValid() || !k1.IsValid()) return;
-		if (!looked)
-		{
-			looked = true;
-			let it = ServiceIterator.Find("RSQMB_Service");
-			mb = it ? it.Next() : null;
-			it = ServiceIterator.Find("RS_ScoreService");
-			sc = it ? it.Next() : null;
-		}
-
-		// ---- the place ----
 		double sw = Screen.GetWidth(), sh = Screen.GetHeight();
 		double f = clamp(UF("rsq_ui_inset", 0.04), 0.0, 0.3);
 		double sy = sh * f, ah = sh * (1 - 2 * f);
@@ -118,6 +98,49 @@ class RSQFF_Meter : EventHandler
 		double y = clamp(below - sbh * 0.5 - h * 0.5, sy, sy + ah - h);
 		double bx = mb ? mx + mw + h * (PGAP + ICON + KGAP) : mx;        // without RSQ Miniboss: the Boss meter's own place
 		double bw = min(mw * WIDE, sw * (1 - f) - bx);
+		return bx, y, bw, h, mx, mw;
+	}
+
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (gamestate != GS_LEVEL || !playeringame[consoleplayer] || !players[consoleplayer].mo) return;
+		if (screenblocks > 11 || automapactive || menuactive != Menu.Off) return;
+		int mode = int(double(rsqff_fl_meter));
+		if (mode <= 0 || (rsqff_fl_on ? 1.0 : 0.0) == 0 || double(rsqff_fl_batt) <= 0 || (rsqff_fl_batt_inf ? 1.0 : 0.0) != 0) return;
+		bool helm = int(double(rsqff_fl_mount)) >= 1;
+		if (mode == 1 && !helm) return;
+		let th = RSQFF_Torches(RSQFF_CvKeep.Handler("RSQFF_Torches"));
+		if (!th) return;
+		int n = consoleplayer;
+		double c = th.battOk[n] ? clamp(th.charge[n], 0.0, 1.0) : 1.0;
+		bool on = th.phase[n] == RSQFF_Torches.T_ON;
+		if (!tK1.IsValid())
+		{
+			tE = TexMan.CheckForTexture("RSQFFHE", TexMan.Type_Any);
+			tW = TexMan.CheckForTexture("RSQFFHW", TexMan.Type_Any);
+			tK0 = TexMan.CheckForTexture("RSQFFLB0", TexMan.Type_Any);
+			tK1 = TexMan.CheckForTexture("RSQFFLB1", TexMan.Type_Any);
+		}
+		TextureID te = tE, tw = tW, k0 = tK0, k1 = tK1;
+		if (!te.IsValid() || !tw.IsValid() || !k0.IsValid() || !k1.IsValid()) return;
+		if (!looked)
+		{
+			looked = true;
+			let it = ServiceIterator.Find("RSQMB_Service");
+			mb = it ? it.Next() : null;
+			it = ServiceIterator.Find("RS_ScoreService");
+			sc = it ? it.Next() : null;
+		}
+
+		// ---- the place ----
+		double bx, y, bw, h, mx, mw;
+		int pw = Screen.GetWidth(), ph = Screen.GetHeight(), sig = 1 | (screenblocks << 1);
+		if (plSig != sig || plAt != gametic || plW != pw || plH != ph)
+		{
+			[plBx, plY, plBw, plBh, plMx, plMw] = Place();
+			plSig = sig; plAt = gametic; plW = pw; plH = ph;
+		}
+		bx = plBx; y = plY; bw = plBw; h = plBh; mx = plMx; mw = plMw;
 		if (bw < h) return;
 		double t = level.maptime + e.FracTic;
 		if (UF("rsqff_debug", 0) != 0 && level.maptime >= said + 70)

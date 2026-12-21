@@ -23,8 +23,11 @@
 class RSQML play
 {
 	// ---- settings ------------------------------------------------------------------------------------------
-	static clearscope double SV(String n, double fb) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
-	static clearscope int SVI(String n, int fb)
+	static clearscope double SV(Name n, double fb) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
+	// A move's row, read by its bare name (0.00 us; SVI's asking by name was the costliest single reader in a fight): Real
+	// Melee off reads every move as off, exactly as SVI answers it. SVI stays for a name built at run time.
+	static clearscope int MV(int v) { return v != 0 && On() ? v : 0; }
+	static clearscope int SVI(Name n, int fb)
 	{
 		let c = RSQML_CvKeep.Find(n);
 		int v = c ? c.GetInt() : fb;
@@ -34,14 +37,14 @@ class RSQML play
 		if (IsMove(n) && !On()) return 0;
 		// ONE HADOUKEN ROW (owner 2026-12-15, "we have this twice now?"): the front page's Hadouken is the swat; sending
 		// a shot back at its shooter (rsqml_hadouken, Test and Debug) needs it on too
-		if (n == "rsqml_hadouken" && SVI("rsqml_swat", 1) == 0) return 0;
+		if (n == "rsqml_hadouken" && RSQML.MV((rsqml_swat ? 1 : 0)) == 0) return 0;
 		return v;
 	}
-	static clearscope bool On() { let c = RSQML_CvKeep.Find("rsqml_on"); return !c || c.GetInt() != 0; }
+	static clearscope bool On() {  return (rsqml_on ? 1 : 0) != 0; }
 	// the rows Real Melee switches off with it (every move and both glove rows; tuning numbers are left as they are)
-	static clearscope bool IsMove(String n)
+	static clearscope bool IsMove(Name n)
 	{
-		static const String MOVES[] = {
+		static const Name MOVES[] = {
 			"rsqml_swat", "rsqml_bullets", "rsqml_hadouken", "rsqml_barrel_launch", "rsqml_barrel_point",
 			"rsqml_barrel_anyblow", "rsqml_barrel_slowmo", "rsqml_door", "rsqml_shove", "rsqml_headlock",
 			"rsqml_headlock_shield", "rsqml_guard", "rsqml_guard_start", "rsqml_wallsplat", "rsqml_heavyhands",
@@ -56,8 +59,7 @@ class RSQML play
 	static clearscope double UnitsPerMetre()
 	{
 		if (multiplayer) return 34.0;
-		let c = RSQML_CvKeep.Find("vr_vunits_per_meter");
-		double u = c ? c.GetFloat() : 34.0;
+		double u = vr_vunits_per_meter;
 		return u < 1.0 ? 34.0 : u;
 	}
 	// THE ENGINE'S FIXED EYE HEIGHT (owner 2026-11-11, design/rigtest_2026-11-10/RESULTS_DOWNSHOT.md). With
@@ -81,7 +83,7 @@ class RSQML play
 	// and remembered; the same first match every time). Every GB() / GBAny() / Touch() goes through here, and the Guard,
 	// the Headlock and the punch reader ask GB() each tic: the raw ServiceIterator.Find walked the engine's whole service
 	// map on every one of those (about 0.01 ms each, 3 or more a tic) (performance, 2026-11-27).
-	static clearscope Service Svc(String name) { return RSQML_Lookup.Find(name).Next(); }
+	static clearscope Service Svc(Name name) { return RSQML_Lookup.Find(name).Next(); }
 	static bool Has(String cls) { return Object.FindClass(cls) != null; }
 
 	// RSQ Gun Bonsai VR (needs ToxicFrog's Gun Bonsai): its upgrade service, or null. GB() is null too while its Unlock RSQ
@@ -96,7 +98,7 @@ class RSQML play
 	// row is off (owner 11-04 "Row can still turn it off": the upgrade unlocks the row, the row decides; learning
 	// switches the row on once, GBOVR's RowsOnLearn). Without it: the Melee menu row, which plays it at level 1.
 	// short = the upgrade's class name after RSQ_Upgrade_.
-	static int MoveLevel(Actor pawn, Weapon glove, String short, String cvarName)
+	static int MoveLevel(Actor pawn, Weapon glove, String short, Name cvarName)
 	{
 		let gb = GB();
 		if (gb)
@@ -136,7 +138,7 @@ class RSQML play
 	// A PUNCH MOVE FOR THE FIST IN THAT HAND (owner, 11-04: "Punch with any fist"). One of the gloves: MoveLevel, as
 	// before. Any other fist (Doom's Fist, Brutal Doom's, an empty hand): Gun Bonsai VR's glove upgrades are offered to
 	// the gloves only, so that fist plays the Melee row at level 1, as without Gun Bonsai VR.
-	static int FistLevel(Actor pawn, Weapon fist, String short, String cvarName)
+	static int FistLevel(Actor pawn, Weapon fist, String short, Name cvarName)
 	{
 		if (fist && IsGloveName(fist.GetClassName())) return MoveLevel(pawn, fist, short, cvarName);
 		return SVI(cvarName, 0) != 0 ? 1 : 0;
@@ -325,10 +327,8 @@ class RSQML_Hands play
 	static Vector3 EyePos(PlayerPawn pmo)
 	{
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
-		let adj = RSQML_CvKeep.Find("vr_height_adjust");
-		double hmdH = (pmo.HmdPosition.y + (adj ? adj.GetFloat() : 0)) * u / ps;
-		let cb = RSQML_CvKeep.Find("vr_crouch_use_button");
-		double h = (cb && cb.GetBool()) ? RSQML.StandEyeHeight(pmo) : hmdH;
+		double hmdH = (pmo.HmdPosition.y + (vr_height_adjust)) * u / ps;
+		double h = (vr_crouch_use_button) ? RSQML.StandEyeHeight(pmo) : hmdH;
 		return (pmo.Pos.x, pmo.Pos.y, pmo.player.viewz + hmdH - h);
 	}
 
@@ -378,7 +378,7 @@ class RSQ_Buzz : Actor
 	{
 		if (!who || !who.player) return;
 		bool lefty = false;
-		if (!multiplayer) { let cs = RSQML_CvKeep.Find("vr_control_scheme"); lefty = cs && cs.GetInt() >= 10; }
+		if (!multiplayer) {  lefty = vr_control_scheme >= 10; }
 		let q = RSQ_Buzz(Actor.Spawn("RSQ_Buzz", who.pos));
 		if (!q) return;
 		q.feels = who;

@@ -68,7 +68,7 @@ extend class RSQMB_Handler
 	int waveForceUntil;    // Champions' Override Chance is held at 256 until this tic for a wave (ChampGuard)
 	void ThrallWave(RSQMB_Boss b)
 	{
-		if (!b || !b.mb || b.big || b.thr.Size() == 0 || !CI('rsqmb_thrall_waves', 1)) return;
+		if (!b || !b.mb || b.big || b.thr.Size() == 0 || !(rsqmb_thrall_waves ? 1 : 0)) return;
 		b.wavesSent++;
 		if (!Loaded("champion_Token")) { WaveLand(b); return; }
 		waveForceUntil = level.maptime + CHAMP_LEAD + CHAMP_AT + 2;
@@ -120,7 +120,7 @@ extend class RSQMB_Handler
 	{
 		if (!b || !b.mb || b.done) return;
 		b.waveNew.Clear();
-		int want = clamp(CI('rsqmb_thrall_wave_n', 2), 1, 8);   // two a life (2026-12-15); only dead thralls' places are filled
+		int want = clamp(rsqmb_thrall_wave_n, 1, 8);   // two a life (2026-12-15); only dead thralls' places are filled
 		PlayerPawn p = null;
 		double best = 1e9;
 		for (int k = 0; k < MAXPLAYERS; k++)

@@ -43,9 +43,9 @@ class wr_CompatBorderDoom
 	const ITEM_ROCKETLAUNCHER = 5;
 	const ITEM_DEMONSTAFF     = 6;
 
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

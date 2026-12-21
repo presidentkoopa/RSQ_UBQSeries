@@ -81,8 +81,8 @@ class RS_BrownCybie : Actor   // CH CYBIES.txt:18 -- gate CH_Brown
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128,"Third");
@@ -110,8 +110,8 @@ class RS_CyanCybie : RS_BrownCybie   // CH CYBIES.txt:737 -- gate CH_Cyan
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128,"Third");
@@ -139,8 +139,8 @@ class RS_AbyssCybie : RS_BrownCybie   // CH CYBIES.txt:1060 -- gate CH_Abyssmal
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128,"Third");
@@ -169,7 +169,7 @@ class RS_GrayCybie : RS_BrownCybie   // CH CYBIES.txt:1528 -- gate CH_Grayscale
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_gray', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_gray == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 30 A_SpawnItemEx("RS_Colourset16",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG|SXF_SETMASTER);
@@ -200,7 +200,7 @@ class RS_FireBluCybie : RS_BrownCybie   // CH CYBIES.txt:1897 -- gate CH_FireBLU
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_fireblu', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_fireblu == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 3 A_SpawnItemEx("RS_Colourset16",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG|SXF_SETMASTER);
@@ -231,7 +231,7 @@ class RS_BlackCybie : RS_BrownCybie   // CH CYBIES.txt:4032 -- gate CH_BlackBoss
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_blackboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_blackboss == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 3 A_SpawnItemEx(RS_PlusEX.Boss("RS_BlackCybie2", "RS_BlackCybieEX"),0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG|SXF_SETMASTER);   // CHP (11-16): plus/RS_PlusEX.zs
@@ -262,7 +262,7 @@ class RS_WhiteCybie : RS_BrownCybie   // CH CYBIES.txt:5170 -- gate CH_WhiteBoss
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_whiteboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_whiteboss == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx(RS_PlusEX.Boss("RS_WhiteCybie2", "RS_WhiteCybieEX"),0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG|SXF_SETMASTER);   // CHP (11-16): plus/RS_PlusEX.zs
@@ -1067,7 +1067,7 @@ class RS_CommonCybie : Cyberdemon   // CH CYBIES.txt:2150
 		CYBR E 12 A_FaceTarget;
 		CYBR F 12 Bright A_CustomMissile("Rocket",42,-9,random(-2,2));
 		CYBR E 12 A_FaceTarget;
-		CYBR E 0 A_JumpIf(RS_Zom.CV('rs_ch_intercept', 0) == 1,"Miss2");
+		CYBR E 0 A_JumpIf(rs_ch_intercept == 1,"Miss2");
 		// CH: ACS_NamedExecuteWithResult("CybMissile",1) -- resolved 2026-08-06
 		// from CH's own ACS SOURCE (CH\source\, which ships alongside the
 		// compiled acs\*.o the import originally saw).

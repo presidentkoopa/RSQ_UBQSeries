@@ -344,8 +344,7 @@ class RSQDG_Feel : EventHandler
 		}
 		rumbleSpot.SetOrigin(pmo.Pos, false);
 
-		let cs = RSQDG_CvKeep.Find("vr_control_scheme");
-		bool leftHanded = cs && cs.GetInt() >= 10;
+		bool leftHanded = vr_control_scheme >= 10;
 		double right = leftHanded ? amp1 : amp0;
 		double left  = leftHanded ? amp0 : amp1;
 

@@ -118,7 +118,7 @@ class SSQ_Disc : Actor
 	// throw starts at 1 lock and Lockstep 1-4 makes it 2-5). Locks off (0) stays off.
 	static int WantLocks(PlayerPawn mo)
 	{
-		int want = SSQ_Handler.SVI('ssq_locks', 5);
+		int want = ssq_locks;
 		if (want <= 0 || !SSQ_Upg.On()) return max(want, 0);
 		return max(1, want - 4 + min(SSQ_Upg.Lv(mo ? mo.FindInventory('SSQ_ShieldSaw') : null, "Lockstep"), 4));
 	}
@@ -221,14 +221,14 @@ class SSQ_Disc : Actor
 		}
 		// the throw plane from the wrist: the disc's face is the plate's face
 		Vector3 nrm = SSQ_Guard.PlateNormal(mo, pose, false);
-		Begin(mo, dir, sp, SSQ_Hand.RollOf(dir, nrm) * SSQ_Handler.SV('ssq_roll_sign', 1.0), aim);
+		Begin(mo, dir, sp, SSQ_Hand.RollOf(dir, nrm) * ssq_roll_sign, aim);
 	}
 
 	void Begin(PlayerPawn mo, Vector3 dir, double sp, double roll, Vector3 aim)
 	{
 		// RICOCHET THROWS (the hand's Launch never set this before 11-02); WALL BOUNCES (Gun Bonsai VR patch) adds a wall a
 		// level
-		bounces = max(0, SSQ_Handler.SVI('ssq_bounces', 3)) + wallLv; bounceHold = 0; blind = 0;
+		bounces = max(0, ssq_bounces) + wallLv; bounceHold = 0; blind = 0;
 		target = mo;
 		cruise = sp;
 		vel = dir * sp;
@@ -251,8 +251,8 @@ class SSQ_Disc : Actor
 		found.Clear();
 		int want = WantLocks(mo);	// LOCKSTEP (Gun Bonsai VR patch)
 		if (want <= 0) return;
-		if (cone < 0) cone = SSQ_Handler.SV('ssq_lock_cone', 25.0);
-		double range = SSQ_Handler.SV('ssq_lock_range', 1200.0);
+		if (cone < 0) cone = ssq_lock_cone;
+		double range = ssq_lock_range;
 		Array<Actor> cand; Array<double> score;
 		// EVERY ACTOR IN THE LEVEL was being walked, every tic, to find things within 1200 units
 		// of one hand. A blockmap iterator around the hand looks at the few sectors that can
@@ -344,8 +344,8 @@ class SSQ_Disc : Actor
 					// many targets it chained. Now it winds up toward ssq_cruise_max while it has
 					// somewhere to be, at ssq_cruise_gain a tic, and a throw that starts gentle
 					// still arrives like a saw.
-					double gain = SSQ_Handler.SV('ssq_cruise_gain', 0.05);
-					double top = SSQ_Handler.SV('ssq_cruise_max', 34.0);
+					double gain = ssq_cruise_gain;
+					double top = ssq_cruise_max;
 					if (gain > 0 && cruise < top) cruise = min(top, cruise * (1.0 + gain));
 					// ONE STANDARD THROW: it curves in at SSQ_Throw.TURN_DEG a tic at most (it blended 22% of the way a tic)
 					double vl = vel.Length();
@@ -354,7 +354,7 @@ class SSQ_Disc : Actor
 				}
 			}
 			else if (!t && (locks.Size() == 0 ? age > 35 * 2 : age > 8)) Home();
-			if (age % max(1, SSQ_Handler.SVI('ssq_crumb_every', 4)) == 0) Crumb();
+			if (age % max(1, ssq_crumb_every) == 0) Crumb();
 		}
 		else if (phase == PH_EMBED)
 		{
@@ -380,7 +380,7 @@ class SSQ_Disc : Actor
 					phase = PH_OUT;
 					if (killed)
 					{
-						cruise = SSQ_Handler.SV('ssq_cruise_max', 34.0);
+						cruise = ssq_cruise_max;
 						Vector3 d = (nl.pos + (0, 0, nl.height * 0.5)) - pos;
 						double l = d.Length();
 						if (l > 1) vel = d / l * cruise;
@@ -396,7 +396,7 @@ class SSQ_Disc : Actor
 				embedTics--;
 				if (embedTics % 3 == 0)
 				{
-					embedIn.DamageMobj(self, thrower, int((SSQ_Handler.SVI('ssq_embed_dps', 3) + hungry) * 3 * (grinder > 1 ? 1.0 + 0.25 * (grinder - 1) : 1.0)), 'Saw');
+					embedIn.DamageMobj(self, thrower, int((ssq_embed_dps + hungry) * 3 * (grinder > 1 ? 1.0 + 0.25 * (grinder - 1) : 1.0)), 'Saw');
 					A_StartSound("ssq/grind", CHAN_5, 0, 0.8);
 					SSQ_FX.Sparks(self, pos, (0, 0, 1), 3);
 				}
@@ -411,7 +411,7 @@ class SSQ_Disc : Actor
 			// fits through used to bounce until the 12-second age cap dropped it on the floor.
 			// Past ssq_home_patience the geometry stops being consulted: it flies straight to
 			// the hand. Nothing else in the mod depends on it being solid on the way in.
-			if (!bNOCLIP && homeTics > SSQ_Handler.SVI('ssq_home_patience', 105))
+			if (!bNOCLIP && homeTics > ssq_home_patience)
 			{
 				bNOCLIP = true;
 				crumbAt = -1;
@@ -421,7 +421,7 @@ class SSQ_Disc : Actor
 			Vector3 goal = (crumbAt >= 0 && crumbAt < crumbX.Size()) ? (crumbX[crumbAt], crumbY[crumbAt], crumbZ[crumbAt]) : (thrower ? SSQ_Handler.MountPos(thrower) : pos);
 			Vector3 d = goal - pos;
 			double dist = d.Length();
-			double sp = SSQ_Handler.SV('ssq_return_speed', 22.0);
+			double sp = ssq_return_speed;
 			// a hand waiting for it catches it; else it flies to the shoulder it is mounted on, or (not mounted) to the
 			// player, and goes away there (SSQ_Handler.MountPos, DiscHome; 2026-11-27)
 			// THE CATCH READS THE WHOLE STEP, not the one point the disc sits on (rig check 2026-11-27 ShieldSaw #15): the
@@ -429,18 +429,18 @@ class SSQ_Disc : Actor
 			// of the body's middle, so a hand held still near the body was caught on one throw and missed on the next by
 			// where the steps happened to fall ("disc home, away" with the hand at rest). The hand within the catch radius
 			// of the line the disc flies this tic -- to the goal itself on the last step -- catches it.
-			if (h && pnum >= 0 && SSQ_Handler.SVI('ssq_catch', 1) != 0)   // the catch needs only the hand near the disc
+			if (h && pnum >= 0 && (ssq_catch ? 1 : 0) != 0)   // the catch needs only the hand near the disc
 			{
 				let pose = h.PoseOf(pnum);
 				Vector3 stepEnd = (dist <= sp * 1.2) ? (crumbAt >= 0 ? pos : goal) : pos + d / max(dist, 0.001) * sp;
-				if (pose.Fresh(Level.maptime) && SegDist(pose.pos[0], pos, stepEnd) <= SSQ_Handler.SV('ssq_catch_radius', 24.0))
+				if (pose.Fresh(Level.maptime) && SegDist(pose.pos[0], pos, stepEnd) <= ssq_catch_radius)
 				{ Done(true); return; }
 			}
 			if (dist <= sp * 1.2)
 			{
 				if (crumbAt >= 0) { crumbAt--; }
 				// owner 2026-12-14: "just make it always return to hand" -- with Return to Hand on (default) it lands in the hand
-				else { Done(SSQ_Handler.SVI('ssq_catch', 1) != 0); return; }
+				else { Done((ssq_catch ? 1 : 0) != 0); return; }
 			}
 			else vel = d / dist * sp;
 			// shortcut: skip crumbs the disc can already see past
@@ -500,7 +500,7 @@ class SSQ_Disc : Actor
 		if (!huntT) return false;
 		Vector3 d = (huntT.pos + (0, 0, huntT.height * 0.5)) - pos;
 		double l = d.Length();
-		if (l > 1) vel = d / l * SSQ_Handler.SV('ssq_return_speed', 22.0);
+		if (l > 1) vel = d / l * ssq_return_speed;
 		if (homeTics > 140) { huntT = null; huntLeft = 0; return false; }	// never at the cost of coming home
 		return true;
 	}
@@ -554,12 +554,12 @@ class SSQ_Disc : Actor
 			}
 		}
 
-		double scale = SSQ_Handler.SV('ssq_cut_damage', 1.0) * (1.0 + revFrac * SSQ_Handler.SV('ssq_rev_throw_bonus', 0.6));	// the swing's damage bonus (Launch)
+		double scale = ssq_cut_damage * (1.0 + revFrac * ssq_rev_throw_bonus);	// the swing's damage bonus (Launch)
 		int base = int((24 + random(0, 20)) * scale);
 		int sh = TierHealth(victim);
-		bool tiers = SSQ_Handler.SVI('ssq_tiers', 1) != 0;
-		int fodder = SSQ_Handler.SVI('ssq_tier_fodder', 70);
-		int mid = SSQ_Handler.SVI('ssq_tier_mid', 600);
+		bool tiers = (ssq_tiers ? 1 : 0) != 0;
+		int fodder = ssq_tier_fodder;
+		int mid = ssq_tier_mid;
 		// BRUTAL DOOM v22 MONSTERS (ssq_bd22): its monsters are tougher than Doom's (measured on
 		// brutal22test6, spawn health: zombie and shotgunner 40, imp and chaingunner 80, lost
 		// soul 100, demon 200, revenant 250, cacodemon 400, hell knight 500, mancubus 600,
@@ -567,7 +567,7 @@ class SSQ_Disc : Actor
 		// vanilla limits nearly everything from an imp up stopped the disc. With it on: sliced
 		// through up to 250 (up to the revenant), stuck and grinding up to 1200 (to the baron),
 		// glancing off past that.
-		if (SSQ_Handler.SVI('ssq_bd22', 0) != 0) { fodder = BD22_FODDER; mid = BD22_MID; }
+		if ((ssq_bd22 ? 1 : 0) != 0) { fodder = BD22_FODDER; mid = BD22_MID; }
 		// CLEAVER (Gun Bonsai VR patch): the tiers rise by the same share whichever tiers are in force
 		int fodder0 = fodder, mid0 = mid;
 		if (cleaver > 0)
@@ -609,7 +609,7 @@ class SSQ_Disc : Actor
 				phase = PH_EMBED;
 				embedIn = victim;
 				embedOfs = pos - victim.pos;
-				embedTics = SSQ_Handler.SVI('ssq_embed_tics', 21);
+				embedTics = ssq_embed_tics;
 				A_StartSound("ssq/hit", CHAN_5);
 				Next(wasLock);
 				return 1;
@@ -618,7 +618,7 @@ class SSQ_Disc : Actor
 			return 1;
 		}
 		// heavy, or tiers off: a glance
-		int dmg = tiers ? int(base * SSQ_Handler.SV('ssq_glance_scale', 0.4)) : base;
+		int dmg = tiers ? int(base * ssq_glance_scale) : base;
 		victim.DamageMobj(self, thrower, max(1, dmg), 'Saw');
 		A_StartSound("ssq/bounce", CHAN_5);
 		SSQ_FX.Sparks(self, pos, (0, 0, 1), 8);
@@ -656,7 +656,7 @@ class SSQ_Disc : Actor
 			int pct = cv ? cv.GetInt() : 300;
 			// a miniboss RSQ Miniboss made legendary with its "LegenDoom: Best Health" on got the HIGHER of the two:
 			// RSQMB_Service "bossfor" "ldhealth", by name (nothing links; without RSQ Miniboss, bBoss alone)
-			String wn = "RSQMB_Ward";
+			Name wn = 'RSQMB_Ward';
 			class<Inventory> wc = wn;
 			if (!v.bBoss && wc && v.FindInventory(wc))
 			{

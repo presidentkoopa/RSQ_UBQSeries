@@ -18,7 +18,7 @@ class RSQMB_BK_RS_WhiteLSoulEX : RSQMB_BigKit
 	static void Orbiting(Actor mb, Array<Actor> res)
 	{
 		res.Clear();
-		String sn = "RS_SkullWSoulEX1";        // EX2 is its subclass; strings: resolved at run time
+		Name sn = 'RS_SkullWSoulEX1';        // EX2 is its subclass; strings: resolved at run time
 		Class<Actor> c = sn;
 		if (!c || !mb) return;
 		static const String TOK[] = { "RS_WhiteSoulAdsOff", "RS_WhiteSoulAdsOff2", "RS_WhiteSoulAdsOff3", "RS_WhiteSoulAdsOff4" };

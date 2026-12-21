@@ -272,5 +272,5 @@ class RSQVR_Scenes : EventHandler
 		else if (hold) SetMusVol(0.0, true);
 	}
 
-	static void Dbg(String s) { let c = RSQTHP_CvKeep.Find('rsqvr_scene_debug'); if (c && c.GetBool()) Console.Printf("RSQVR %s", s); }
+	static void Dbg(String s) {  if (rsqvr_scene_debug) Console.Printf("RSQVR %s", s); }
 }

@@ -353,7 +353,7 @@ class RSQGC_GunCard : EventHandler
 		Vector3 hp = HandNow(pmo, hand);
 		Vector3 to = hp - RSQGC_HandSync.Body(pmo);
 		to.z *= level.pixelstretch;
-		if (to.Length() > cv("rsqgc_eye_reach", 0.30) * cv("vr_vunits_per_meter", 34)) return false;
+		if (to.Length() > cv("rsqgc_eye_reach", 0.30) * vr_vunits_per_meter) return false;
 		Vector3 look = (cos(pmo.angle) * cos(pmo.pitch), sin(pmo.angle) * cos(pmo.pitch), -sin(pmo.pitch));
 		return handDir(pmo, hand) dot look >= cos(25);
 	}
@@ -368,7 +368,7 @@ class RSQGC_GunCard : EventHandler
 		return cn == 'Melee_Attacks' || cn == 'RSQ_Hands' || w is 'Fist';
 	}
 
-	static double cv(string n, double f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetFloat() : f; }
+	static double cv(Name n, double f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetFloat() : f; }
 	// CARDS ALIVE (owner 2026-11-11 23:56: "IF we could give them life like our RSQ bars I would want that as a toggle,
 	// default on"; 11-12 00:44, his pick: the animated look). Cards Alive (rsqgc_alive, on): every card breathes -- its
 	// opacity eases between 82% and 100% of Card Opacity once every 2 s, the off hand's card half a beat behind the main
@@ -384,7 +384,7 @@ class RSQGC_GunCard : EventHandler
 		double ph = (level.maptime % 70) * (360.0 / 70.0) + (hand ? 180.0 : 0.0);
 		return a * (0.91 + 0.09 * sin(ph));
 	}
-	static int ci(string n, int f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetInt() : f; }
+	static int ci(Name n, int f) { let c = RSQGC_CvKeep.Find(n); return c ? c.GetInt() : f; }
 
 	// ---- what the card says ----------------------------------------------------------------------------
 	// BD22 VR'S REAL MAGAZINES (its counters.zs RealTick and GunAmmo, read by name; owner 11-10: a card for every weapon of
@@ -424,7 +424,7 @@ class RSQGC_GunCard : EventHandler
 	}
 	// how many of an inventory class the weapon's owner holds, the class looked up by its name when asked (a quoted class
 	// name is resolved when the script compiles: Grenades, above); 0 when no loaded pack has the class
-	static int CountOf(Weapon w, String cn)
+	static int CountOf(Weapon w, Name cn)
 	{
 		class<Inventory> c = cn;
 		return (c && w && w.Owner) ? w.Owner.CountInv(c) : 0;
@@ -774,8 +774,7 @@ class RSQGC_GunCard : EventHandler
 	// "R" / "L" as the player knows the hands (physical: a left-handed player's main hand is "L")
 	static string HandTag(int hand)
 	{
-		let c = RSQGC_CvKeep.Find("vr_control_scheme");
-		bool rightHanded = !c || c.GetInt() < 10;
+		bool rightHanded = vr_control_scheme < 10;
 		return (hand == 0) == rightHanded ? "R" : "L";
 	}
 
@@ -923,8 +922,7 @@ class RSQGC_GunCard : EventHandler
 		// right hand, its left side for a left hand. (2026-11-27: until now the left hand's sideways part had the wrong
 		// sign, r0 * cos(roll) for both hands, right only at a full 90 degree turn: with the left hand's gun upright it
 		// took the inside of that wrist for the back.)
-		let cs = RSQGC_CvKeep.Find("vr_control_scheme");
-		bool left = (hand == 0) == (cs && cs.GetInt() >= 10);
+		bool left = (hand == 0) == (vr_control_scheme >= 10);
 		double rl = Actor.Normalize180(hand == 1 ? pmo.OffhandRoll : pmo.AttackRoll);
 		Vector3 n = r0 * cos(rl) - u0 * sin(rl);
 		if (left) n = -n;
@@ -951,7 +949,7 @@ class RSQGC_GunCard : EventHandler
 	// hand 0 main, 1 off. The physical left hand is mirrored unless its gun says NoAutoReverse.
 	static bool Mirrored(PlayerInfo p, int hand)
 	{
-		bool rightHanded = ci("vr_control_scheme", 0) < 10;
+		bool rightHanded = vr_control_scheme < 10;
 		bool physLeft = hand == 1 ? rightHanded : !rightHanded;
 		if (!physLeft) return false;
 		Weapon w = hand == 1 ? p.OffhandWeapon : p.ReadyWeapon;
@@ -1005,7 +1003,7 @@ class RSQGC_GunCard : EventHandler
 		Vector3 to = hp - eye;
 		to.z *= level.pixelstretch;        // true proportions
 		double d = to.Length();
-		if (d < 4 || d > cv("rsqgc_glance_reach", 0.7) * cv("vr_vunits_per_meter", 34)) return false;
+		if (d < 4 || d > cv("rsqgc_glance_reach", 0.7) * vr_vunits_per_meter) return false;
 		Vector3 look = (cos(pmo.angle) * cos(pmo.pitch), sin(pmo.angle) * cos(pmo.pitch), -sin(pmo.pitch));
 		return (to / d) dot look >= cos(cv("rsqgc_glance_cone", 30));
 	}
@@ -1128,11 +1126,11 @@ class RSQGC_GunCard : EventHandler
 		sWorld = ci("rsqgc_world", 0); sDebug = ci("rsqgc_debug_log", 0); sFade = ci("rsqgc_fade", 4);
 		sWatchShows = ci("rsqgc_watch_shows", 0); sTint = ci("rsqgc_tint", 0); sColor = ci("rsqgc_color", 0);
 		sStyle = ci("rsqgc_style", 0); sSmallFont = ci("rsqgc_small_font", 0); sLabel = ci("rsqgc_label", 1);
-		sTextQ = ci("rsqgc_text_q", 0); sTilt = ci("rsqgc_tilt", 0); sScheme = ci("vr_control_scheme", 0);
+		sTextQ = ci("rsqgc_text_q", 0); sTilt = ci("rsqgc_tilt", 0); sScheme = vr_control_scheme;
 		sLinger = ci("rsqgc_linger", 70); sLowWarn = ci("rsqgc_lowwarn", 1);
 		let c = RSQGC_CvKeep.Find("rsqgc_alive");
 		sAliveOff = c && !c.GetBool();
-		sAlpha = cv("rsqgc_alpha", 0.85); sTiltMax = cv("rsqgc_tilt_max", 20); sVUnits = cv("vr_vunits_per_meter", 34);
+		sAlpha = cv("rsqgc_alpha", 0.85); sTiltMax = cv("rsqgc_tilt_max", 20); sVUnits = vr_vunits_per_meter;
 		sLowFrac = cv("rsqgc_lowammo_frac", 0.25);
 		sFx = ci("rsqgc_fx", 1);
 	}
@@ -1194,7 +1192,7 @@ class RSQGC_GunCard : EventHandler
 		if (level.maptime % 5 != 0) return;
 		let p = pmo.player;
 		Vector3 m = pmo.AttackPos - pmo.pos, o = pmo.OffhandPos - pmo.pos;
-		string s = String.Format("RSQ hands  vr_mode %d  scheme %d  override %d\n", ci("vr_mode", -1), ci("vr_control_scheme", 0), pmo.OverrideAttackPosDir);
+		string s = String.Format("RSQ hands  vr_mode %d  scheme %d  override %d\n", vr_mode, vr_control_scheme, pmo.OverrideAttackPosDir);
 		s = s .. String.Format("body angle %.0f pitch %.0f  eye %.1f\n", pmo.angle, pmo.pitch, p.viewz - pmo.pos.z);
 		s = s .. String.Format("MAIN  %.1f %.1f %.1f  yaw %.0f pitch %.0f roll %.0f\n", m.x, m.y, m.z, pmo.AttackAngle, pmo.AttackPitch, pmo.AttackRoll);
 		s = s .. String.Format("OFF   %.1f %.1f %.1f  yaw %.0f pitch %.0f roll %.0f\n", o.x, o.y, o.z, pmo.OffhandAngle, pmo.OffhandPitch, pmo.OffhandRoll);
@@ -1727,7 +1725,7 @@ class RSQGC_GunCard : EventHandler
 		if (item) item.mPending.Push(id);
 	}
 	// the watch card's sliders: degrees about the hand (drawn with it), cm (drawn in the world)
-	double WatchNudge(bool up) { return cv(up ? "rsqgc_watch_up" : "rsqgc_watch_side", 0); }
+	double WatchNudge(bool up) { return cv(up ? 'rsqgc_watch_up' : 'rsqgc_watch_side', 0); }
 	// IN AND OUT (owner 2026-10-31): rsqgc_in cm along the forearm, + toward you, in RSQGC_MC.DEPTHS places DEPTH_STEP
 	// apart (-12..12, as the voxel card had them); this picks the nearest (drawn by modelcard.zs McIn)
 	int Depth()

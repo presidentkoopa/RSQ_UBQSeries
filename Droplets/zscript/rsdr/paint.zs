@@ -111,9 +111,9 @@ extend class RSDR_Handler
 	ui transient Canvas uFlags;
 	ui void Looks()
 	{
-		let wv = CVar.GetCVar("rsdr_wet", players[consoleplayer]);
-		let nv = CVar.GetCVar("rsdr_neon", players[consoleplayer]);
-		let rv = CVar.GetCVar("rsdr_ripple", players[consoleplayer]);
+		let wv = RSDR_CvKeep.Get("rsdr_wet", players[consoleplayer]);
+		let nv = RSDR_CvKeep.Get("rsdr_neon", players[consoleplayer]);
+		let rv = RSDR_CvKeep.Get("rsdr_ripple", players[consoleplayer]);
 		bool wet = !wv || wv.GetBool();
 		bool ripple = !rv || rv.GetBool();
 		int nm = nv ? nv.GetInt() : 1;
@@ -122,7 +122,7 @@ extend class RSDR_Handler
 		{
 			// GITD loaded (its own graphic RSQNEDOT is there: a config keeps rsqne_neon after GITD is gone; a class name
 			// would not compile without GITD) and its Neon Walls on
-			let gv = CVar.FindCVar("rsqne_neon");
+			let gv = RSDR_CvKeep.Find("rsqne_neon");
 			neon = gv && gv.GetBool() && TexMan.CheckForTexture("RSQNEDOT", TexMan.Type_Any).IsValid();
 		}
 		int want = 1 | (wet ? 2 : 0) | (neon ? 4 : 0) | (ripple ? 8 : 0);
@@ -189,7 +189,7 @@ extend class RSDR_Handler
 		}
 
 		// Fresh and Dried: marks that have lain long enough, oldest first, with what is left of the tic's fills
-		let dv = CVar.GetCVar("rsdr_dry", players[consoleplayer]);
+		let dv = RSDR_CvKeep.Get("rsdr_dry", players[consoleplayer]);
 		int dry = (dv ? dv.GetInt() : 45) * TICRATE;
 		if (dry <= 0) return;
 		if (lgHead - uDry > LOGCAP) uDry = lgHead - LOGCAP;

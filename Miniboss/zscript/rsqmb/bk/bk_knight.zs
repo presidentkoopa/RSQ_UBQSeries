@@ -35,7 +35,7 @@ class RSQMB_BK_RS_BlackRevenantEX : RSQMB_BigKit
 	}
 	override void OnAct(RSQMB_Tele t, RSQMB_Handler h, int act)
 	{
-		if (act < 2 || RSQMB_Tele.CI('rsqmb_big_bodies', 1) == 0) return;
+		if (act < 2 || (rsqmb_big_bodies ? 1 : 0) == 0) return;
 		t.KnightBody(h);
 		t.ActMark();            // the act's token onto the new body (ActChanged marked the old one)
 	}

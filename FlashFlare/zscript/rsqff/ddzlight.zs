@@ -50,7 +50,7 @@ class RSQFF_DdzType play
 class RSQFF_DdzLight play
 {
 	// Light Style row: 0 FnF's own beam, 1 DarkDoomZ's
-	static bool On() { let c = RSQFF_CvKeep.Find("rsqff_fl_style"); return c && c.GetInt() == 1; }
+	static bool On() {  return rsqff_fl_style == 1; }
 	static int Kind() { let c = RSQFF_CvKeep.Find("rsqff_fl_ddz_type"); return c ? clamp(c.GetInt(), 0, 3) : 1; }
 
 	// a new object: the flashlight keeps it while the type stays the same (torch.zs Beam)

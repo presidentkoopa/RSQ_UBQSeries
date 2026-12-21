@@ -48,9 +48,9 @@ class wr_CompatDRLA
 	const COLOR_MASTER   = 0xE0243E;   // crimson
 	const COLOR_EXOTIC   = 0xFFD700;   // gold -- DRLA's own name for its rarest says so
 
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

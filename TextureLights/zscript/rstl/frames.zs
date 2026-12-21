@@ -291,7 +291,8 @@ extend class RSTL_Handler
 		int ns = level.sectors.Size(), nl = level.lines.Size();
 		useSec.Resize(ns); useLine.Resize(nl);
 		for (int i = 0; i < ns; i++) useSec[i] = 0;
-		for (int i = 0; i < nl; i++) useLine[i] = 0;
+		glPoly = false;
+		for (int i = 0; i < nl; i++) { useLine[i] = 0; let sd = level.lines[i].sidedef[0]; if (sd && (sd.Flags & Side.WALLF_POLYOBJ)) glPoly = true; }
 		for (int i = 0; i < nl; i++)
 		{
 			Line l = level.lines[i];

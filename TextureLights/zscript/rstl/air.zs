@@ -109,7 +109,7 @@ extend class RSTL_Handler
 	// RSQ BALLISTICS, by name (no mod requires another)
 	static clearscope bool HasBallistics()
 	{
-		String n = "RSQBL_Handler";      // (by a string at run time: a class named outright must exist when this is compiled)
+		Name n = 'RSQBL_Handler';      // (by a string at run time: a class named outright must exist when this is compiled)
 		class<Object> c = n;
 		return c != null;
 	}

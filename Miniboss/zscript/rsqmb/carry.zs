@@ -166,7 +166,7 @@ extend class RSQMB_Handler
 	{
 		if (!info || !a) return 0;
 		info.AttachToOwner(a);
-		String hn = "champion_Handler";
+		Name hn = 'champion_Handler';
 		class<StaticEventHandler> hc = hn;
 		let ch = hc ? RSQMB_CvKeep.Handler(hc) : null;   // (EventHandler.Find: StaticEventHandler.Find sees only static ones; rig mbkeep2)
 		if (!ch) return 0;

@@ -40,14 +40,13 @@ class RSQMB_ChampAuraHandler : EventHandler
 	{
 		if (level.maptime % 2 != 1) return;   // (2026-12-16: every 2 tics, was 8, so the ring is under a risen thrall as its beam shows it)
 		for (int i = auras.Size() - 1; i >= 0; --i) if (!auras[i]) auras.Delete(i);
-		let cv = RSQMB_CvKeep.Find("rsqmb_champ_aura");
-		if (cv && !cv.GetBool())
+		if (!rsqmb_champ_aura)
 		{
 			for (int i = 0; i < auras.Size(); ++i) if (auras[i]) auras[i].Destroy();
 			auras.Clear();
 			return;
 		}
-		String ln = "LDLegendaryMonsterToken", kn = "champion_CloneToken";
+		Name ln = 'LDLegendaryMonsterToken', kn = 'champion_CloneToken';
 		class<Inventory> ldt = ln;
 		class<Inventory> clone = kn;
 		if (!ldt) return;

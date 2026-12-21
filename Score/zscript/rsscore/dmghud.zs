@@ -45,15 +45,48 @@ class RS_ScoreDmgReadout ui
 
 	static RS_ScoreDmgReadout Make() { return new("RS_ScoreDmgReadout"); }
 
+	// WORKED OUT ONCE A TIC, DRAWN EVERY FRAME (structure lane, 2026-12-21): the numbers, their words and widths, the face's
+	// place and every animation here run on the tic clock, so nothing in this readout can differ between two frames of one
+	// tic. Reckon works it all out on the first frame of a tic (or when the screen or Score's Size changes); Draw only draws.
+	transient int rAt, rW, rH;
+	transient bool rOk, rCrit;
+	transient double rVw, rVh, rX, rTop, rNx, rK, rFh, rX2, rY2, rPx, rRed;
+	transient String rDn, rPct;
+	transient int rcWhite, rcNum, rcCrit, rcReset;
+	transient Font rFnt;
+
 	void Draw(RS_ScoreTracker tr, int pln, double vw, double vh)
 	{
-		if (!Bool(pln, "rs_score_dmg", true)) return;
+		int sw = Screen.GetWidth(), sh = Screen.GetHeight();
+		if (rAt != gametic + 1 || rW != sw || rH != sh || rVw != vw || rVh != vh)
+		{
+			rAt = gametic + 1; rW = sw; rH = sh; rVw = vw; rVh = vh;   // + 1: a fresh object's zeros never pass for tic 0
+			rOk = Reckon(tr, pln, vw, vh);
+		}
+		if (!rOk) return;
+		drawnTic = gametic;
+		Screen.DrawText(rFnt, rcWhite, rX, rTop, "DMG: ", DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
+		Screen.DrawText(rFnt, rcNum, rNx, rTop + rFh - rFh * rK, rDn,
+			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true, DTA_ScaleX, rK, DTA_ScaleY, rK);
+		if (!rCrit) return;
+		Screen.DrawText(rFnt, rcWhite, rX2, rY2, "CRIT: ", DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
+		Screen.DrawText(rFnt, rcCrit, rPx, rY2, rPct, DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
+		if (rRed > 0.0)
+			Screen.DrawText(rFnt, rcReset, rPx, rY2, rPct,
+				DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true, DTA_Alpha, rRed);
+	}
+
+	// false: nothing to draw this tic
+	private bool Reckon(RS_ScoreTracker tr, int pln, double vw, double vh)
+	{
+		if (!Bool(pln, "rs_score_dmg", true)) return false;
 		curVw = vw; curVh = vh;
 		let mo = players[pln].mo;
-		if (!mo || mo.health <= 0) return;
+		if (!mo || mo.health <= 0) return false;
 
 		Font fnt = Font.GetFont("RSSCFN2");
 		if (!fnt) fnt = smallfont;
+		rFnt = fnt;
 		double W = Screen.GetWidth(), H = Screen.GetHeight();
 
 		// ---- the number
@@ -124,36 +157,31 @@ class RS_ScoreDmgReadout ui
 		bottom = max(bottom, st + totalH);
 		double top = bottom - totalH;
 		topPx = int(floor(top * H / vh));
-		drawnTic = gametic;
 
 		// ---- line 1: DMG: X1.25 (bright gold while the comeback lasts; it pops as it starts, growing right and up from its
 		// own corner so it never covers the label)
-		double x = cx - dW * 0.5;
-		Screen.DrawText(fnt, Font.FindFontColor("RSScore_White"), x, top, dl,
-			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
-		double nx = x + fnt.StringWidth(dl);
+		rcWhite = Font.FindFontColor("RSScore_White");
+		rX = cx - dW * 0.5; rTop = top; rFh = fh;
+		rNx = rX + fnt.StringWidth(dl);
 		double jage = level.maptime - jumpTic;
 		double pop = (jumpTic > 0 && jage >= 0 && jage < JUMP) ? 1.0 - jage / JUMP : 0.0;
-		double k = 1.0 + 0.35 * pop * pop;
-		Screen.DrawText(fnt, Font.FindFontColor(comeback > 0 ? "RSScore_GoldBright" : "RSScore_Gold"),
-			nx, top + fh - fh * k, dn,
-			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true, DTA_ScaleX, k, DTA_ScaleY, k);
+		rK = 1.0 + 0.35 * pop * pop;
+		rDn = dn;
+		rcNum = Font.FindFontColor(comeback > 0 ? "RSScore_GoldBright" : "RSScore_Gold");
 
-		if (!critOn) return;
+		rCrit = critOn;
+		if (!critOn) return true;
 
 		// ---- line 2: CRIT: 22% (cyan; bright at the cap; red on a reset, fading back)
-		double red = RedFlash(tr.critResetTic);
+		rRed = RedFlash(tr.critResetTic);
 		bool atCap = c >= cap - 0.0005;
-		double y2 = top + fh + GAP;
-		double x2 = cx - cW * 0.5;
-		Screen.DrawText(fnt, Font.FindFontColor("RSScore_White"), x2, y2, cl,
-			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
-		double px = x2 + fnt.StringWidth(cl);
-		Screen.DrawText(fnt, Font.FindFontColor(atCap ? "RSScore_CritMax" : "RSScore_Crit"), px, y2, pct,
-			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
-		if (red > 0.0)
-			Screen.DrawText(fnt, Font.FindFontColor("RSScore_CritReset"), px, y2, pct,
-				DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true, DTA_Alpha, red);
+		rY2 = top + fh + GAP;
+		rX2 = cx - cW * 0.5;
+		rPx = rX2 + fnt.StringWidth(cl);
+		rPct = pct;
+		rcCrit = Font.FindFontColor(atCap ? "RSScore_CritMax" : "RSScore_Crit");
+		rcReset = Font.FindFontColor("RSScore_CritReset");
+		return true;
 	}
 
 	double curVw, curVh;
@@ -166,8 +194,8 @@ class RS_ScoreDmgReadout ui
 		if (tex.IsValid()) { Vector2 s = TexMan.GetScaledSize(tex); if (s.x > 0 && s.y > 0) ts = s; }
 
 		// RSQ Gun Bonsai VR's bottom row (it draws whenever its skin and Bottom Row are on, BD22 or not)
-		let gb = CVar.FindCVar("rsq_ui_bottom");
-		let sk = CVar.FindCVar("rsq_ui_skin");
+		let gb = RSSC_CvKeep.Find("rsq_ui_bottom");
+		let sk = RSSC_CvKeep.Find("rsq_ui_skin");
 		if (gb && gb.GetBool() && (!sk || sk.GetInt() != 0))
 		{
 			double f = clamp(SF("rsq_ui_inset", 0.04), 0.0, 0.3);
@@ -175,7 +203,7 @@ class RS_ScoreDmgReadout ui
 			[gx, gy, ok] = RowFace(W, H, f, clamp(SF("rsq_ui_hud_scale", 1.5), 0.4, 2.5), ts);
 			return gx, gy, ok;
 		}
-		let sb = CVar.GetCVar("bd_sbartype", players[pln]);
+		let sb = RSSC_CvKeep.Get("bd_sbartype", players[pln]);
 		if (!sb) return W * 0.5, 0, false;
 		// BD22 VR Reloaded's VR Row (bottomhud.zs RSQ_BottomHud: its Frame is a fixed 4% inset, its units x1.5)
 		if (sb.GetInt() == 6)
@@ -235,6 +263,6 @@ class RS_ScoreDmgReadout ui
 		return r > 0 ? r : 0.0;
 	}
 
-	static double SF(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
-	static bool Bool(int pln, String n, bool d) { let c = CVar.GetCVar(n, players[pln]); return c ? c.GetBool() : d; }
+	static double SF(Name n, double d) { let c = RSSC_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static bool Bool(int pln, Name n, bool d) { let c = RSSC_CvKeep.Get(n, players[pln]); return c ? c.GetBool() : d; }
 }

@@ -207,18 +207,23 @@ float RT_Shaft(vec3 ro, vec3 rd, float t0, float t1, vec3 S)
 		vec3 r1 = floor(texelFetch(hdrtex, RF_H(x, 251), 0).rgb * 255.0 + 0.5);
 		vec3 r2 = floor(texelFetch(hdrtex, RF_H(x, 252), 0).rgb * 255.0 + 0.5);
 		vec3 r3 = floor(texelFetch(hdrtex, RF_H(x, 253), 0).rgb * 255.0 + 0.5);
-		vec3 h0 = floor(texelFetch(hdrtex, RF_H(x + 1, 250), 0).rgb * 255.0 + 0.5);
-		vec3 h1 = floor(texelFetch(hdrtex, RF_H(x + 1, 251), 0).rgb * 255.0 + 0.5);
-		vec3 h2 = floor(texelFetch(hdrtex, RF_H(x + 1, 252), 0).rgb * 255.0 + 0.5);
-		float bot = h0.r * 256.0 + h0.g - 16384.0, top = h1.r * 256.0 + h1.g - 16384.0, fz = h2.r * 256.0 + h2.g - 16384.0;
-		vec3 A = vec3(r0.r * 256.0 + r0.g - 32768.0, bot, r1.r * 256.0 + r1.g - 32768.0);
-		vec3 E = vec3(r2.r * 256.0 + r2.g - 32768.0, bot, r3.r * 256.0 + r3.g - 32768.0) - A;
+		// between the jambs first: it needs none of the heights (nS lies flat), and most lines miss most windows there. The
+		// other two cuts only ever shorten the piece, so one that is gone is gone (structure lane 2026-12-21; the same sum)
+		vec3 A = vec3(r0.r * 256.0 + r0.g - 32768.0, 0.0, r1.r * 256.0 + r1.g - 32768.0);
+		vec3 E = vec3(r2.r * 256.0 + r2.g - 32768.0, 0.0, r3.r * 256.0 + r3.g - 32768.0) - A;
 		float el = length(E);
-		if (el < 1.0 || top - bot < 1.0) continue;
+		if (el < 1.0) continue;
 		E /= el;
 		float u0 = t0, u1 = t1;
 		float hi = el * dot(E, nS);
 		RT_Slab(dot(ro - A, nS), dot(rd, nS), min(0.0, hi), max(0.0, hi), u0, u1);
+		if (u1 <= u0) continue;
+		vec3 h0 = floor(texelFetch(hdrtex, RF_H(x + 1, 250), 0).rgb * 255.0 + 0.5);
+		vec3 h1 = floor(texelFetch(hdrtex, RF_H(x + 1, 251), 0).rgb * 255.0 + 0.5);
+		vec3 h2 = floor(texelFetch(hdrtex, RF_H(x + 1, 252), 0).rgb * 255.0 + 0.5);
+		float bot = h0.r * 256.0 + h0.g - 16384.0, top = h1.r * 256.0 + h1.g - 16384.0, fz = h2.r * 256.0 + h2.g - 16384.0;
+		if (top - bot < 1.0) continue;
+		A.y = bot;
 		vec3 nT = normalize(cross(E, S));
 		hi = (top - bot) * nT.y;
 		RT_Slab(dot(ro - A, nT), dot(rd, nT), min(0.0, hi), max(0.0, hi), u0, u1);
@@ -269,7 +274,7 @@ bool RT_Soft()
 
 void RF_Dust(inout Material m)
 {
-	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
+	float amt = RF_N17.b;
 	if (amt <= 0.0 || texelFetch(hdrtex, RF_H(48, 250), 0).b <= 0.0) return;
 	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
 	if (sn.b <= 0.02 || texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 >= 170.0) return;

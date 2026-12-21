@@ -341,7 +341,7 @@ extend class RSQGO_Manager
 	private bool UpRespawning()
 	{
 		if (deathmatch) return true;
-		if (!upRespawnCv) upRespawnCv = CVar.FindCVar("sv_itemrespawn");
+		if (!upRespawnCv) upRespawnCv = RSQGO_CvKeep.Find("sv_itemrespawn");
 		return upRespawnCv && upRespawnCv.GetBool();
 	}
 

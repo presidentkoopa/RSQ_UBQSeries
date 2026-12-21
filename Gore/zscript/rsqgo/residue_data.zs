@@ -138,7 +138,7 @@ class RSQGO_ResData play
 		for (int k = 0; k < kdCls.Size(); k++) kdCard.Push(CardOf(kdCls[k]));
 		for (int k = 0; k < ruCls.Size(); k++) ruCard.Push(CardOf(ruCls[k]));
 		// by a variable, never a constant: ZScript compiles before DECORATE
-		String n = "Brutal_Blood";
+		Name n = 'Brutal_Blood';
 		Class<Actor> b = n;
 		ok = b != null;
 	}

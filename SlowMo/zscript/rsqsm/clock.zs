@@ -142,17 +142,17 @@ class RSQSM_Clock : EventHandler
 	static RSQSM_Clock Get() { return RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock")); }
 
 	// ---- settings ----------------------------------------------------------------
-	static double Cv(String n, double d)
+	static double Cv(Name n, double d)
 	{
 		let c = RSQSM_CvKeep.Get(n);
 		return c ? c.GetFloat() : d;
 	}
-	static double CvP(String n, PlayerInfo p, double d)
+	static double CvP(Name n, PlayerInfo p, double d)
 	{
 		let c = p ? RSQSM_CvKeep.Get(n, p) : null;
 		return c ? c.GetFloat() : d;
 	}
-	static double CvLocal(String n, double d)
+	static double CvLocal(Name n, double d)
 	{
 		if (!playeringame[consoleplayer]) return d;
 		return CvP(n, players[consoleplayer], d);
@@ -164,7 +164,7 @@ class RSQSM_Clock : EventHandler
 	// curDepth keeps it for the drawing.
 	double Depth()
 	{
-		double d = clamp(Cv("rsm_depth", 0.25), 0.05, 0.95);
+		double d = clamp(rsm_depth, 0.05, 0.95);
 		if (gbOn) { int l = GbMax('Deeper'); if (l >= 1) { static const double DEEP_K[] = { 0.8, 0.6, 0.4 }; double k = DEEP_K[clamp(l, 1, 3) - 1]; return clamp(d * k, 0.05, 0.95); } }
 		return d;
 	}
@@ -224,13 +224,13 @@ class RSQSM_Clock : EventHandler
 	// 11-09.)
 	// LONGER: the burst 4 -> 5, 6, 8 s; a full meter lasts 25% longer a level. CHEAPER: the meter spent 20% slower a level.
 	int BurstMs(int who) { static const int B[] = { 4000, 5000, 6000, 8000 }; int l = Gb(who, 'Longer'); return l < 0 ? BURST_MS : B[clamp(l, 0, 3)]; }
-	double AdrSecs() { int l = GbMax('Longer'); return max(1.0, Cv("rsqsm_adr_secs", 10)) * (1.0 + 0.25 * max(l, 0)); }
+	double AdrSecs() { int l = GbMax('Longer'); return max(1.0, rsqsm_adr_secs) * (1.0 + 0.25 * max(l, 0)); }
 	double CostK() { int l = GbMax('Cheaper'); return 1.0 - 0.2 * clamp(l, 0, 3); }
 	// LEAN DODGE (every machine reads it): the Lean Out of Bullets row always (off is off, with or without the patch;
 	// 0.99a bug 1), and under the patch its Lean Dodge node must be learned as well (the upgrade gates turning it on)
 	static bool LeanOn(int n)
 	{
-		if (Cv("rsqsm_lean", 1) == 0) return false;
+		if ((rsqsm_lean ? 1.0 : 0.0) == 0) return false;
 		let c = Get();
 		int g = c ? c.Gb(n, 'LeanDodge') : -1;
 		return g < 0 || g >= 1;
@@ -244,9 +244,9 @@ class RSQSM_Clock : EventHandler
 		return c && c.GbMax('Matrix') >= 1;
 	}
 	// Slow Motion Length, real seconds (1..30)
-	double HeldSecs() { return clamp(Cv("rsqsm_length", 6), 1.0, 30.0); }
-	double RampIn()  { return max(0.0, Cv("rsm_ramp_in", 0.15)); }
-	double RampOut() { return max(0.0, Cv("rsm_ramp_out", 0.40)); }
+	double HeldSecs() { return clamp(rsqsm_length, 1.0, 30.0); }
+	double RampIn()  { return max(0.0, rsm_ramp_in); }
+	double RampOut() { return max(0.0, rsm_ramp_out); }
 
 	// Slow motion is doing something this tic (the ramps count).
 	bool Active() { return scale < 0.9999 || target < 0.9999; }
@@ -259,7 +259,7 @@ class RSQSM_Clock : EventHandler
 			if (Object.FindClass(rivals[i]) != null) return true;
 		return false;
 	}
-	bool StoodDown() { return rival && Cv("rsm_yield", 1) != 0; }
+	bool StoodDown() { return rival && (rsm_yield ? 1.0 : 0.0) != 0; }
 
 	// OnRegister also runs when a save is loaded, AFTER the synced fields are read back
 	// (p_saveg.cpp), so it touches only this machine's transient state; the synced
@@ -297,7 +297,7 @@ class RSQSM_Clock : EventHandler
 		}
 		// An EventHandler is rebuilt on every map, so the meter is carried on the player.
 		adr = 0;
-		if (Cv("rsqsm_adr_keep", 1) != 0)
+		if ((rsqsm_adr_keep ? 1.0 : 0.0) != 0)
 			for (int i = 0; i < MAXPLAYERS; i++)
 			{
 				if (!playeringame[i] || !players[i].mo) continue;
@@ -443,7 +443,7 @@ class RSQSM_Clock : EventHandler
 				// be held slow for nothing and the meter gated only the key and the wrist. With Adrenaline on, the shove's
 				// pulse takes Shove Cost (rsqsm_shove_adr, 10: what a second of held slow motion costs) from the meter; with
 				// less than that in it, the shove still shoves and staggers, with no slow motion. A kill gives 12.
-				double sc = Cv("rsqsm_adrenaline", 0) != 0 ? clamp(Cv("rsqsm_shove_adr", 10), 0, 100) : 0;
+				double sc = (rsqsm_adrenaline ? 1.0 : 0.0) != 0 ? clamp(rsqsm_shove_adr, 0, 100) : 0;
 				if (sc > 0 && adr < sc) { Log("melee.shove", "no slow motion: not enough adrenaline"); continue; }
 				if (sc > 0) adr = max(0.0, adr - sc);
 				Trigger("melee.shove", CAT_SHOVE, ms, depth, false, who);
@@ -500,13 +500,13 @@ class RSQSM_Clock : EventHandler
 	private void SmokeStart(int who, int ms, double depth, bool move, String how)
 	{
 		// RSQ Tactical Rig's Move at Full Speed While Smoking (owner 11-05): the smoker is not slowed for its length
-		if (move) freeUntil[who] = level.maptime + ms * TICRATE / 1000 + int(Cv("rsm_ramp_out", 0.4) * TICRATE) + 1;
+		if (move) freeUntil[who] = level.maptime + ms * TICRATE / 1000 + int(rsm_ramp_out * TICRATE) + 1;
 		bool ok = Trigger("smoke", CAT_SMOKE, ms, depth, false, who);
 		if (!ok && !(on && !StoodDown() && CatOn(CAT_SMOKE, who))) return;
 		smokeUntil[who] = level.maptime + int(ceil(clamp(ms, 30, PULSE_MAX_MS) * TICRATE / 1000.0));
 		// added on after a running slow (Trigger stacked it): the smoke runs to the combined end, walking free all of it
 		if (ok && pulseUntil > smokeUntil[who]) smokeUntil[who] = pulseUntil;
-		if (move) freeUntil[who] = max(freeUntil[who], smokeUntil[who] + int(Cv("rsm_ramp_out", 0.4) * TICRATE) + 1);
+		if (move) freeUntil[who] = max(freeUntil[who], smokeUntil[who] + int(rsm_ramp_out * TICRATE) + 1);
 		smokeDepth[who] = clamp(depth, 0.05, 1.0);
 		smokeMove[who] = move;
 		Log("smoke", String.Format("%s: player %d's smoke slow motion kept until t%d (%d tics) at %d%%%s", how, who, smokeUntil[who],
@@ -591,8 +591,7 @@ class RSQSM_Clock : EventHandler
 	{
 		if (!Loaded('RS_ScoreHandler')) return false;
 		if (ms == 600 && dp == 35) return true;
-		let c = RSQSM_CvKeep.Find("rsm_ramp_in");
-		return dp == 5 && ms == 115 + int(clamp(c ? c.GetFloat() : 0.0, 0.0, 1.0) * 1000);
+		return dp == 5 && ms == 115 + int(clamp(rsm_ramp_in, 0.0, 1.0) * 1000);
 	}
 	// the Gun Bonsai VR patch's three perks that pulse (up_melee.zs Adrenaline, up_suite.zs Showdown, Time Dilation)
 	static bool IsBonsaiPulse(int ms, int dp)
@@ -601,8 +600,7 @@ class RSQSM_Clock : EventHandler
 		for (int lv = 1; lv <= 20; lv++)
 			if (ms == min(300 + 150 * lv, 1500) && dp == max(60 - 5 * lv, 30)) return true;
 		if (dp == 45 && (ms == 450 || ms == 600 || ms == 750)) return true;
-		let c = RSQSM_CvKeep.Find("rsm_depth");
-		return (ms == 400 || ms == 550 || ms == 700) && dp == int(clamp(c ? c.GetFloat() : 0.25, 0.05, 0.95) * 100);
+		return (ms == 400 || ms == 550 || ms == 700) && dp == int(clamp(rsm_depth, 0.05, 0.95) * 100);
 	}
 
 	private void Aim(bool want, int who, String why = "toggle", int cat = CAT_NONE)
@@ -610,7 +608,7 @@ class RSQSM_Clock : EventHandler
 		if (StoodDown()) return;
 		// a switched-off trigger cannot START it; stopping is never refused
 		if (want && !on && !CatOn(cat, who)) { Log(why, String.Format("refused: its switch is off (%s)", CatName(cat))); return; }
-		if (want && Cv("rsqsm_adrenaline", 0) != 0 && adr < Cv("rsqsm_adr_min", 25))
+		if (want && (rsqsm_adrenaline ? 1.0 : 0.0) != 0 && adr < rsqsm_adr_min)
 		{
 			// Not enough in the meter: a short, low buzz on the hand that asked.
 			if (who >= 0 && who < MAXPLAYERS && playeringame[who] && players[who].mo)
@@ -648,7 +646,7 @@ class RSQSM_Clock : EventHandler
 	enum ECat { CAT_NONE, CAT_CLOSECALL, CAT_RELOAD, CAT_OTHER, CAT_MINIBOSS, CAT_KEY, CAT_WRIST, CAT_BURST, CAT_WHEEL,
 		CAT_SHOVE, CAT_SMOKE, CAT_PARRY, CAT_BLOCK, CAT_SCORE, CAT_GBVR, CAT_DODGE, CAT_GRENADE, CAT_OU, CAT_HEAVY,
 		CAT_BLOCKON, CAT_BMULTI, CAT_BCHAIN, CAT_BNEAR, CAT_QUICKNADE, CAT_REMOTE, CAT_GSLAM, CAT_FORCESPEED, CAT_LIFE }
-	static double CvWho(String n, int who, double d)
+	static double CvWho(Name n, int who, double d)
 	{
 		return (who >= 0 && who < MAXPLAYERS && playeringame[who]) ? CvP(n, players[who], d) : Cv(n, d);
 	}
@@ -661,29 +659,29 @@ class RSQSM_Clock : EventHandler
 		case CAT_WRIST:     return CvWho("rsqsm_gesture", who, 1) != 0;
 		case CAT_BURST:     return CvWho("rsqsm_trig_burst", who, 1) != 0;
 		case CAT_WHEEL:     return CvWho("rsqsm_trig_wheel", who, 1) != 0;
-		case CAT_SHOVE:     return Cv("rsqsm_trig_shove", 1) != 0;
-		case CAT_SMOKE:     return Cv("rsqsm_trig_smoke", 1) != 0;
-		case CAT_PARRY:     return Cv("rsqsm_trig_parry", 1) != 0;
-		case CAT_BLOCK:     return Cv("rsqsm_trig_block", 1) != 0;
-		case CAT_MINIBOSS:  return Cv("rsqsm_auto_miniboss", 1) != 0;
-		case CAT_CLOSECALL: return Cv("rsqsm_closecall", 0) != 0;
+		case CAT_SHOVE:     return (rsqsm_trig_shove ? 1.0 : 0.0) != 0;
+		case CAT_SMOKE:     return (rsqsm_trig_smoke ? 1.0 : 0.0) != 0;
+		case CAT_PARRY:     return (rsqsm_trig_parry ? 1.0 : 0.0) != 0;
+		case CAT_BLOCK:     return (rsqsm_trig_block ? 1.0 : 0.0) != 0;
+		case CAT_MINIBOSS:  return (rsqsm_auto_miniboss ? 1.0 : 0.0) != 0;
+		case CAT_CLOSECALL: return (rsqsm_closecall ? 1.0 : 0.0) != 0;
 		case CAT_RELOAD:    return CvWho("rsqsm_reload", who, 0) != 0;
-		case CAT_SCORE:     return Cv("rsqsm_trig_score", 1) != 0;
-		case CAT_GBVR:      return Cv("rsqsm_trig_gbvr", 1) != 0;
-		case CAT_OTHER:     return Cv("rsqsm_auto_other", 1) != 0;
-		case CAT_GRENADE:   return Cv("rsqsm_trig_grenade", 0) != 0;
-		case CAT_OU:        return Cv("rsqsm_trig_ou", 0) != 0;
-		case CAT_HEAVY:     return Cv("rsqsm_trig_heavy", 1) != 0;
-		case CAT_BLOCKON:   return Cv("rsqsm_trig_barrel_lock", 1) != 0;
-		case CAT_BMULTI:    return Cv("rsqsm_trig_barrel_multi", 1) != 0;
-		case CAT_BCHAIN:    return Cv("rsqsm_trig_barrel_chain", 1) != 0;
-		case CAT_BNEAR:     return Cv("rsqsm_trig_barrel_near", 1) != 0;
-		case CAT_QUICKNADE: return Cv("rsqsm_trig_quicknade", 1) != 0;
-		case CAT_REMOTE:    return Cv("rsqsm_trig_remote", 1) != 0;
-		case CAT_GSLAM:     return Cv("rsqsm_trig_grappleslam", 1) != 0;
+		case CAT_SCORE:     return (rsqsm_trig_score ? 1.0 : 0.0) != 0;
+		case CAT_GBVR:      return (rsqsm_trig_gbvr ? 1.0 : 0.0) != 0;
+		case CAT_OTHER:     return (rsqsm_auto_other ? 1.0 : 0.0) != 0;
+		case CAT_GRENADE:   return (rsqsm_trig_grenade ? 1.0 : 0.0) != 0;
+		case CAT_OU:        return (rsqsm_trig_ou ? 1.0 : 0.0) != 0;
+		case CAT_HEAVY:     return (rsqsm_trig_heavy ? 1.0 : 0.0) != 0;
+		case CAT_BLOCKON:   return (rsqsm_trig_barrel_lock ? 1.0 : 0.0) != 0;
+		case CAT_BMULTI:    return (rsqsm_trig_barrel_multi ? 1.0 : 0.0) != 0;
+		case CAT_BCHAIN:    return (rsqsm_trig_barrel_chain ? 1.0 : 0.0) != 0;
+		case CAT_BNEAR:     return (rsqsm_trig_barrel_near ? 1.0 : 0.0) != 0;
+		case CAT_QUICKNADE: return (rsqsm_trig_quicknade ? 1.0 : 0.0) != 0;
+		case CAT_REMOTE:    return (rsqsm_trig_remote ? 1.0 : 0.0) != 0;
+		case CAT_GSLAM:     return (rsqsm_trig_grappleslam ? 1.0 : 0.0) != 0;
 		// the Saber's Force Speed and Score's life slow motion: CAT_NONE until 2026-12-07 (owner: a switch each)
-		case CAT_FORCESPEED: return Cv("rsqsm_trig_forcespeed", 1) != 0;
-		case CAT_LIFE:      return Cv("rsqsm_trig_life", 1) != 0;
+		case CAT_FORCESPEED: return (rsqsm_trig_forcespeed ? 1.0 : 0.0) != 0;
+		case CAT_LIFE:      return (rsqsm_trig_life ? 1.0 : 0.0) != 0;
 		}
 		return true;
 	}
@@ -696,11 +694,11 @@ class RSQSM_Clock : EventHandler
 			"Force Speed", "Score New Life" };
 		return (cat >= 0 && cat < names.Size()) ? names[cat] : "?";
 	}
-	double Cooldown() { return clamp(Cv("rsqsm_auto_cooldown", 25), 0.0, 120.0); }
+	double Cooldown() { return clamp(double(rsqsm_auto_cooldown), 0.0, 120.0); }
 
 	void Log(String src, String what)
 	{
-		if (Cv("rsqsm_debug", 0) == 0) return;
+		if ((rsqsm_debug ? 1.0 : 0.0) == 0) return;
 		Console.Printf("RSQ_SlowMo: trigger %s t%d: %s", src, level.maptime, what);
 	}
 
@@ -743,7 +741,7 @@ class RSQSM_Clock : EventHandler
 				{
 					// one combined slow: the smoke's own end (and its full-speed walk) runs to the combined end
 					smokeUntil[i] = max(smokeUntil[i], pulseUntil);
-					if (smokeMove[i]) freeUntil[i] = max(freeUntil[i], pulseUntil + int(Cv("rsm_ramp_out", 0.4) * TICRATE) + 1);
+					if (smokeMove[i]) freeUntil[i] = max(freeUntil[i], pulseUntil + int(rsm_ramp_out * TICRATE) + 1);
 				}
 		pulseSrc = src;
 		pulseAuto = isAuto;
@@ -889,11 +887,11 @@ class RSQSM_Clock : EventHandler
 	private void Burst(int who)
 	{
 		if (StoodDown() || on) return;
-		bool adrOn = Cv("rsqsm_adrenaline", 0) != 0;
+		bool adrOn = (rsqsm_adrenaline ? 1.0 : 0.0) != 0;
 		Actor mo = (who >= 0 && who < MAXPLAYERS && playeringame[who]) ? players[who].mo : null;
 		if (!CatOn(CAT_BURST, who)) { Log("wristcross.burst", "refused: its switch is off (Burst)"); return; }
 		int ms = BurstMs(who);
-		if (adrOn && adr < Cv("rsqsm_adr_min", 25))
+		if (adrOn && adr < rsqsm_adr_min)
 		{
 			if (mo) { RSQSM_Buzz.Start(mo, 0, 0.25, 3); mo.A_StartSound("*usefail", CHAN_AUTO, CHANF_LOCAL, 0.6); }
 			Log("wristcross.burst", "refused: not enough adrenaline");
@@ -968,7 +966,7 @@ class RSQSM_Clock : EventHandler
 		bool holding = on || dodge;
 		int holdEnd = pulseUntil;
 		double hl = max(0, holdEnd - level.maptime);
-		bool adrOn = Cv("rsqsm_adrenaline", 0) != 0;
+		bool adrOn = (rsqsm_adrenaline ? 1.0 : 0.0) != 0;
 		if (holding && adrOn) hl = max(hl, adr * AdrSecs() * TICRATE / (100.0 * max(CostK(), 0.05)));
 		bool timed = on && !adrOn && heldUntil > 0;     // held on, Adrenaline off: Slow Motion Length
 		if (timed) hl = max(hl, heldUntil - level.maptime);
@@ -1028,7 +1026,7 @@ class RSQSM_Clock : EventHandler
 	const DODGE_MAX_TICS = 6 * TICRATE;
 	const BURST_TICS = 8;
 	double dodgeBurst[MAXPLAYERS];
-	double DodgeDepth() { return clamp(Cv("rsqsm_dodge_depth", 0.10), 0.05, 0.95); }
+	double DodgeDepth() { return clamp(rsqsm_dodge_depth, 0.05, 0.95); }
 	bool DodgeOn() { for (int n = 0; n < MAXPLAYERS; n++) if (dodgeTic[n] > 0) return true; return false; }
 	// CRISIS DIVE AIR TIME (owner 2026-11-27: "make the dive last longer, not in distance, but time in air, i want more time
 	// to shoot"): Crisis Dive Air Time (rsqsm_dodge_air, 1 to 3, default 1.5) divides the dive's own factor k in SlowMe, so
@@ -1040,7 +1038,7 @@ class RSQSM_Clock : EventHandler
 	// axis). Worked out from the code (flat ground, stick centred, defaults): 69 tics in the air and 355.3 units at 1, 103
 	// tics at 1.5, 208 at 3 (the 6 s end is 210), every one landing at 355.3. Exact to a unit while Leap >= Burst and
 	// Leap + Burst <= 33. Code only: not compiled here, not run on the rig.
-	double DiveAir() { return clamp(Cv("rsqsm_dodge_air", 1.5), 1.0, 3.0); }
+	double DiveAir() { return clamp(rsqsm_dodge_air, 1.0, 3.0); }
 	const DIVE_MAXMOVE = 30.0;
 	// one dive from its leap tic over flat ground at Air Time m: the clock easing from s toward d, Hang dr, the leap tic's
 	// speeds before SlowMe (vz up, sp across), its burst, the floor's friction, gravity g and the speed cap; answers the
@@ -1093,7 +1091,7 @@ class RSQSM_Clock : EventHandler
 		double sp = pmo.vel.xy.Length();
 		if (m <= 1.0001 || sp < 0.5) return 1.0;
 		double d = min(target, DodgeDepth());
-		double dr = clamp(Cv("rsqsm_dodge_me", 0.5), 0.0, 1.0);
+		double dr = clamp(rsqsm_dodge_me, 0.0, 1.0);
 		double fric, mf;
 		[fric, mf] = pmo.GetFriction();
 		double g = level.gravity * pmo.CurSector.gravity * pmo.Gravity * 0.00125;
@@ -1151,7 +1149,7 @@ class RSQSM_Clock : EventHandler
 				Log("shootdodge", "refused: not standing on the ground (or no jumping here)");
 				continue;
 			}
-			if (Cv("rsqsm_adrenaline", 0) != 0 && adr < Cv("rsqsm_adr_min", 25))
+			if ((rsqsm_adrenaline ? 1.0 : 0.0) != 0 && adr < rsqsm_adr_min)
 			{
 				RSQSM_Buzz.Start(pmo, 0, 0.25, 3);
 				pmo.A_StartSound("*usefail", CHAN_AUTO, CHANF_LOCAL, 0.6);
@@ -1183,10 +1181,10 @@ class RSQSM_Clock : EventHandler
 			// higher, longer arc (Dive Lift, rsqsm_dodge_lift, 3: about 22 tics in the air where the jump alone gave 16),
 			// and a BURST at the start that bleeds off over BURST_TICS (Dive Burst, rsqsm_dodge_burst, 8). About 10 m where
 			// it was 5.5. Code only: loads, not run on the rig.
-			double leap = clamp(Cv("rsqsm_dodge_leap", 16), 0.0, 40.0);
-			double burst = clamp(Cv("rsqsm_dodge_burst", 8), 0.0, 30.0);
+			double leap = clamp(rsqsm_dodge_leap, 0.0, 40.0);
+			double burst = clamp(rsqsm_dodge_burst, 0.0, 30.0);
 			pmo.vel.xy += dir * (leap + burst);
-			pmo.vel.z += clamp(Cv("rsqsm_dodge_lift", 3), 0.0, 12.0);
+			pmo.vel.z += clamp(rsqsm_dodge_lift, 0.0, 12.0);
 			// AIR TIME (DiveAir, above): the slower flight's horizontal speed, so it lands where Air Time 1 lands
 			double reach = DiveReach(pmo, burst);
 			pmo.vel.xy *= reach;
@@ -1219,7 +1217,7 @@ class RSQSM_Clock : EventHandler
 			if (scale < 0.9999 && !StoodDown())
 			{
 				// a dive: Hang's share of the world's slowing, then Air Time's (DiveAir) further slowing of the whole flight
-				if (dodgeTic[n] > 0) { double dr = clamp(Cv("rsqsm_dodge_me", 0.5), 0.0, 1.0); if (dr > 0) k = scale ** dr; k /= DiveAir(); }
+				if (dodgeTic[n] > 0) { double dr = clamp(rsqsm_dodge_me, 0.0, 1.0); if (dr > 0) k = scale ** dr; k /= DiveAir(); }
 				else if (CvWho("rsqsm_me", n, 1) != 0 && ratio > 0) k = scale ** ratio;
 			}
 			if (level.maptime < freeUntil[n]) k = 1.0;   // smoking: full speed (Tactical Rig asked, above)
@@ -1287,14 +1285,14 @@ class RSQSM_Clock : EventHandler
 	private Array<Actor> ccWatch;
 	void WatchCloseCall(Actor m)
 	{
-		if (!m || !m.bMISSILE || m is "RSQSM_Round" || Cv("rsqsm_closecall", 0) == 0) return;
+		if (!m || !m.bMISSILE || m is "RSQSM_Round" || (rsqsm_closecall ? 1.0 : 0.0) == 0) return;
 		if (GetDefaultByType(m.GetClass()).Speed >= 40) return;
 		ccWatch.Push(m);
 	}
 	private void CloseCalls()
 	{
 		if (ccWatch.Size() == 0) return;
-		bool want = !on && Cv("rsqsm_closecall", 0) != 0;
+		bool want = !on && (rsqsm_closecall ? 1.0 : 0.0) != 0;
 		for (int i = ccWatch.Size() - 1; i >= 0; i--)
 		{
 			Actor m = ccWatch[i];
@@ -1315,7 +1313,7 @@ class RSQSM_Clock : EventHandler
 				double z = m.pos.z + v.z * t - mo.pos.z;           // its height over his feet then
 				if (miss > mo.radius + m.radius + 8 || z < -m.height || z > mo.height + 8) continue;
 				ccWatch.Delete(i);
-				int ms = int(clamp(Cv("rsqsm_closecall_ms", 700), 100, 5000));
+				int ms = int(clamp(double(rsqsm_closecall_ms), 100, 5000));
 				Trigger("closecall", CAT_CLOSECALL, ms, Depth(), true, p);
 				Dev(String.Format("RSQ_SlowMo: close call at tic %d, %s %.1f tics from player %d (passes %.0f units off)",
 					level.maptime, m.GetClassName(), t, p, miss));
@@ -1326,8 +1324,7 @@ class RSQSM_Clock : EventHandler
 
 	static void Dev(String s)
 	{
-		let dv = RSQSM_CvKeep.Find("developer");
-		if (dv && dv.GetInt() >= 1) Console.Printf("%s", s);
+		if (developer >= 1) Console.Printf("%s", s);
 	}
 	// ---- every tic ---------------------------------------------------------------------
 	override void WorldTick()
@@ -1341,7 +1338,7 @@ class RSQSM_Clock : EventHandler
 		CloseCalls();
 
 		// SLOW MOTION LENGTH: with Adrenaline off, the held slow motion lets go by itself when its time is up
-		if (on && heldUntil > 0 && Cv("rsqsm_adrenaline", 0) == 0 && level.maptime >= heldUntil) Aim(false, heldWho, "length");
+		if (on && heldUntil > 0 && (rsqsm_adrenaline ? 1.0 : 0.0) == 0 && level.maptime >= heldUntil) Aim(false, heldWho, "length");
 		// THE SMOKE KEEPS ITS TIME (owner 11-11): only death and DOWN end it
 		SmokeKeep();
 		// Where the clock is heading: the toggle, then a pulse, then full speed.
@@ -1391,7 +1388,7 @@ class RSQSM_Clock : EventHandler
 		if (gat) { looked = true; Gather(); }
 		Process();
 		// the walkers' steps are spread by a thinker that runs after the actors (smooth.zs)
-		if (running && Cv("rsqsm_smooth", 1) != 0) smooth = RSQSM_Smooth.Ensure(smooth);
+		if (running && (RSQSM_CvKeep.Find('rsqsm_smooth').GetBool() ? 1.0 : 0.0) != 0) smooth = RSQSM_Smooth.Ensure(smooth);
 		if (!running) ClearAll();     // back at full speed and every actor restored
 	}
 
@@ -1400,11 +1397,11 @@ class RSQSM_Clock : EventHandler
 	{
 		if (cvTic == level.maptime) return;
 		cvTic = level.maptime;
-		double r = Cv("rsqsm_radius", 3000);
+		double r = rsqsm_radius;
 		cvRadius2 = r * r;
 		cvDepth = Depth();
-		cvRoundBase = max(1.0, Cv("rsqsm_round_speed", 14)) / cvDepth;
-		cvSlowOwn = Cv("rsqsm_slow_own", 1) != 0;
+		cvRoundBase = max(1.0, rsqsm_round_speed) / cvDepth;
+		cvSlowOwn = (rsqsm_slow_own ? 1.0 : 0.0) != 0;
 	}
 
 	private transient Map<Name, int> byClass;   // 1 real time by name, 2 not, 3 real time while alive (0 unknown)
@@ -1746,8 +1743,8 @@ class RSQSM_Clock : EventHandler
 		{
 			spTic = level.maptime + 1;
 			spDown = StoodDown();
-			spCC = Cv("rsqsm_closecall", 0) != 0;
-			spBlast = Cv("rsqsm_trig_grenade", 0) != 0 || Cv("rsqsm_trig_ou", 0) != 0;
+			spCC = (rsqsm_closecall ? 1.0 : 0.0) != 0;
+			spBlast = (rsqsm_trig_grenade ? 1.0 : 0.0) != 0 || (rsqsm_trig_ou ? 1.0 : 0.0) != 0;
 		}
 		if (spDown) return;
 		if (spCC && e.Thing.bMISSILE) WatchCloseCall(e.Thing);
@@ -1786,7 +1783,7 @@ class RSQSM_Clock : EventHandler
 	{
 		double follow = clamp(CvLocal("rsm_sound_follow", 1.0), 0.0, 1.0);
 		int pt = ++pitchTick;
-		bool wakes = Cv("rsqsm_wakes", 1) != 0;
+		bool wakes = (rsqsm_wakes ? 1.0 : 0.0) != 0;
 		// the clock holding still at a slowed speed: only then may anything nap; any change wakes them all, so a ramp and
 		// the way out work every entry as before (and restore every one)
 		bool steady = scale == target && scale < 0.9999;
@@ -2124,7 +2121,7 @@ class RSQSM_Clock : EventHandler
 	// slow motion runs. Off, slow motion is free.
 	void AddAdrenaline(double n)
 	{
-		if (Cv("rsqsm_adrenaline", 0) == 0) return;
+		if ((rsqsm_adrenaline ? 1.0 : 0.0) == 0) return;
 		// 2026-11-25 (owner: "during combat we generate adrenaline faster than we use it. disable generating during use"):
 		// nothing is earned while the meter is being spent (held slow motion or a shootdodge)
 		if (n > 0 && (on || DodgeOn())) return;
@@ -2137,7 +2134,7 @@ class RSQSM_Clock : EventHandler
 
 	private void Adrenaline()
 	{
-		if (Cv("rsqsm_adrenaline", 0) == 0 || (!on && !DodgeOn())) return;
+		if ((rsqsm_adrenaline ? 1.0 : 0.0) == 0 || (!on && !DodgeOn())) return;
 		adr -= 100.0 / (AdrSecs() * TICRATE) * CostK();	// LONGER and CHEAPER (Gun Bonsai VR)
 		// (owner 2026-11-27: "Same sound and rumble": the meter running dry ends the hold with the cue every other ending
 		// has; it passed -1, no player, so the way-out sound and the rumble were skipped)
@@ -2160,7 +2157,7 @@ class RSQSM_Clock : EventHandler
 		if (!e.Thing || !e.Thing.bISMONSTER || e.Thing == lastKilled) return;
 		Actor src = e.Inflictor;
 		if (src && !src.player) src = src.target;
-		if (src && src.player) AddAdrenaline(Cv("rsqsm_adr_kill", 12));
+		if (src && src.player) AddAdrenaline(rsqsm_adr_kill);
 	}
 
 	override void WorldThingDamaged(WorldEvent e)
@@ -2172,7 +2169,7 @@ class RSQSM_Clock : EventHandler
 		{
 			Actor src = e.DamageSource;
 			if (src && !src.player && src.FriendPlayer > 0) src = players[src.FriendPlayer - 1].mo;
-			if (src && src.player) { lastKilled = e.Thing; AddAdrenaline(Cv("rsqsm_adr_kill", 12)); }
+			if (src && src.player) { lastKilled = e.Thing; AddAdrenaline(rsqsm_adr_kill); }
 		}
 	}
 
@@ -2398,7 +2395,7 @@ class RSQSM_Clock : EventHandler
 	static int OwnerOf(Actor a) { return (a && !a.bDestroyed && a.target && a.target.player) ? a.target.PlayerNumber() : -1; }
 	void WatchBlast(Actor a)
 	{
-		if (Cv("rsqsm_trig_grenade", 0) == 0 && Cv("rsqsm_trig_ou", 0) == 0) return;
+		if ((rsqsm_trig_grenade ? 1.0 : 0.0) == 0 && (rsqsm_trig_ou ? 1.0 : 0.0) == 0) return;
 		int k = BlastKind(a);
 		if (k == 0) return;
 		if (a.GetClassName() == 'RSQGN_HandBlast') { BlastAt(OwnerOf(a), k); return; }   // in the hand: its spawn is the blast
@@ -2435,7 +2432,7 @@ class RSQSM_Clock : EventHandler
 		if (who < 0 || who >= MAXPLAYERS || !playeringame[who]) { Log(src, "blast: not a player's, ignored"); return; }
 		Trigger(src, k == BL_GRENADE ? CAT_GRENADE : CAT_OU, BlastMs(), Depth(), true, who);
 	}
-	int BlastMs() { return int(clamp(Cv("rsqsm_blast_ms", 3000), 100, 5000)); }
+	int BlastMs() { return int(clamp(double(rsqsm_blast_ms), 100, 5000)); }
 	// ---- BARREL CUES (owner 2026-11-07 11:25-11:27, design/SLOWMO_BARRELS.md, approved): four automatic triggers, each its
 	// own row, all ON by default, each with its own cause line; the cooldown, the World Speed slider's speed and the hold
 	// from Blast Time (Trigger), like the grenade's blast.
@@ -2566,7 +2563,7 @@ class RSQSM_Clock : EventHandler
 	}
 
 	// Low Health At (Reload When = Low Health)
-	static int LowAt() { return int(clamp(Cv("rsqsm_lowhp_at", 25), 1, 100)); }
+	static int LowAt() { return int(clamp(double(rsqsm_lowhp_at), 1, 100)); }
 
 	// ---- HEAVY HIT SLOWDOWN (owner 2026-11-06, his approved spec) -------------------------------------------------------
 	// A HEAVY HIT: all the damage a player takes in one tic (what WorldThingDamaged reports: health lost, after armour) adds
@@ -2600,7 +2597,7 @@ class RSQSM_Clock : EventHandler
 	private transient int    hhArm[MAXPLAYERS];   // ... and his armour
 	private transient bool   hhPrimed;
 
-	static bool HasInv(Actor a, String n) { class<Inventory> c = n; return c && a.FindInventory(c, true); }
+	static bool HasInv(Actor a, Name n) { class<Inventory> c = n; return c && a.FindInventory(c, true); }
 	// a big demon: a Cyberdemon, Spider Mastermind, Baron of Hell, Hell Knight, Mancubus, Arch-Vile or Revenant by class or
 	// parent, or a class (or a parent of it) that replaces one. vileOnly: the Arch-Vile alone.
 	static bool Descends(class<Object> c, class<Object> base)
@@ -2646,7 +2643,7 @@ class RSQSM_Clock : EventHandler
 	}
 	private void HeavyNote(WorldEvent e)
 	{
-		if (Cv("rsqsm_trig_heavy", 1) == 0) return;
+		if ((rsqsm_trig_heavy ? 1.0 : 0.0) == 0) return;
 		int n = e.Thing.PlayerNumber();
 		if (n < 0 || n >= MAXPLAYERS) return;
 		if (hhName.Size() < MAXPLAYERS) for (int i = hhName.Size(); i < MAXPLAYERS; i++) hhName.Push("");
@@ -2680,11 +2677,11 @@ class RSQSM_Clock : EventHandler
 			bool special = hhSpecial[n], vile = hhVile[n], behind = hhBehind[n];
 			String name = hhName.Size() > n ? hhName[n] : "";
 			hhDmg[n] = 0; hhSpecial[n] = false; hhVile[n] = false; hhBehind[n] = false;
-			if (dmg <= 0 || !hhPrimed || !playeringame[n] || !players[n].mo || Cv("rsqsm_trig_heavy", 1) == 0) continue;
+			if (dmg <= 0 || !hhPrimed || !playeringame[n] || !players[n].mo || (rsqsm_trig_heavy ? 1.0 : 0.0) == 0) continue;
 			let p = players[n];
 			let pmo = p.mo;
 			int maxHp = max(1, pmo.GetMaxHealth(true));
-			double pct = clamp(Cv("rsqsm_heavy_pct", 75), 1, 1000);
+			double pct = clamp(double(rsqsm_heavy_pct), 1, 1000);
 			double need = maxHp * pct / 100.0;
 			if (p.health <= 0 || pmo.health <= 0) { Log("heavyhit", String.Format("not fired: %d this tic killed player %d (Second Wind's, not ours)", dmg, n)); continue; }
 			let dn = RSQSM_Down.Get();
@@ -2694,10 +2691,10 @@ class RSQSM_Clock : EventHandler
 			if (p.jumpTics == -1) rise -= pmo.JumpZ;
 			bool blasted = rise >= HH_BLAST_VZ;
 			bool broken = hhArm[n] > 0 && ArmourOf(pmo) <= 0;
-			bool xVile = vile && Cv("rsqsm_heavy_vile", 1) != 0;
-			bool xBlast = blasted && Cv("rsqsm_heavy_blasted", 1) != 0;
-			bool xBehind = behind && Cv("rsqsm_heavy_behind", 1) != 0;
-			bool xArm = broken && Cv("rsqsm_heavy_armour", 1) != 0;
+			bool xVile = vile && (rsqsm_heavy_vile ? 1.0 : 0.0) != 0;
+			bool xBlast = blasted && (rsqsm_heavy_blasted ? 1.0 : 0.0) != 0;
+			bool xBehind = behind && (rsqsm_heavy_behind ? 1.0 : 0.0) != 0;
+			bool xArm = broken && (rsqsm_heavy_armour ? 1.0 : 0.0) != 0;
 			String what = String.Format("%d this tic of max health %d (%.0f%% needed %.1f): attacker %s, vile fire %d, vertical speed up %.1f, outside view %d, armor %d -> %d",
 				dmg, maxHp, pct, need, special ? name : "not special", int(vile), rise, int(behind), hhArm[n], ArmourOf(pmo));
 			String cause = "";
@@ -2707,7 +2704,7 @@ class RSQSM_Clock : EventHandler
 			else if (xBehind) cause = "HIT FROM BEHIND";
 			else if (xArm) cause = "ARMOR BROKEN";
 			if (cause == "") { Log("heavyhit", "not fired: heavy, but nothing it needs (" .. what .. ")"); continue; }
-			int mode = int(Cv("rsqsm_heavy_cool", 3));
+			int mode = int(double(rsqsm_heavy_cool));
 			bool fight = BossfightOn();
 			int now = level.maptime;
 			if (!fight && (mode == 0 || mode == 1) && hhLast > 0)
@@ -2755,9 +2752,8 @@ class RSQSM_Clock : EventHandler
 		Vector3 d = mid - head;
 		double ahead = (d.xy dot fwd) / 34.0;
 		double up = d.z * 1.2 / 34.0;
-		let sch = RSQSM_CvKeep.Find("vr_control_scheme");
 		double across = ((a.x - b.x) * sin(pmo.angle) - (a.y - b.y) * cos(pmo.angle)) / 34.0;   // main right of off, metres
-		if (sch && sch.GetInt() >= 10) across = -across;
+		if (vr_control_scheme >= 10) across = -across;
 		bool pose = together < CvP("rsqsm_gesture_gap", p, 0.16) && across <= -CROSS_M
 			&& ahead > 0.12 && ahead < 0.6 && up > -0.40 && up < 0.15;
 		if (!pose) { gestT = 0; gestArmed = true; return; }
@@ -2795,8 +2791,7 @@ class RSQSM_Buzz : Actor
 		if (cv && !cv.GetBool()) return;
 		let q = RSQSM_Buzz(Actor.Spawn("RSQSM_Buzz", who.pos));
 		if (!q) return;
-		let sch = RSQSM_CvKeep.Find("vr_control_scheme");
-		bool lefty = sch && sch.GetInt() >= 10;
+		bool lefty = vr_control_scheme >= 10;
 		q.feels = who;
 		q.left = (hand == 1) != lefty;
 		q.amp = clamp(strength, 0.05, 1.0);
@@ -3062,7 +3057,7 @@ class RSQSM_Service : Service
 		if (request.Left(4) ~== "down") return DownAsk(request, intArg, objectArg);
 		if (request ~== "countdown.bottom")
 		{
-			if (!c || (c.rival && RSQSM_Countdown.SCv("rsm_yield", 1) != 0) || !RSQSM_Countdown.AnyOn()) return -1;
+			if (!c || (c.rival && (rsm_yield ? 1.0 : 0.0) != 0) || !RSQSM_Countdown.AnyOn()) return -1;
 			return RSQSM_Countdown.Bottom();
 		}
 		// THE MENU: "menu.locked", "LeanDodge" -> 1 while the Gun Bonsai VR patch is loaded and the console player has
@@ -3106,6 +3101,6 @@ class RSQSM_ClawDodge : Inventory
 		newdamage = 0;
 		let sc = RSQSM_Lookup.Find("RS_ScoreService").Next();
 		if (sc) sc.GetInt("touch", "lean", n, 0, source);
-		if (RSQSM_Clock.Cv("rsqsm_debug", 0) != 0) Console.Printf("RSQ_SlowMo: leaned out of %s's claw (%.1f across its line)", source.GetClassName(), across);
+		if ((rsqsm_debug ? 1.0 : 0.0) != 0) Console.Printf("RSQ_SlowMo: leaned out of %s's claw (%.1f across its line)", source.GetClassName(), across);
 	}
 }

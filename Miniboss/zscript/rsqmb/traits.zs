@@ -72,15 +72,15 @@ extend class RSQMB_Handler
 {
 	int arrTrait, arrTraitTic;  // the trait rolled for the Boss landing now (its bar shows it from the landing)
 
-	static clearscope bool TraitsOn() { return CI('rsqmb_traits', 1) != 0; }
+	static clearscope bool TraitsOn() { return (rsqmb_traits ? 1 : 0) != 0; }
 	static clearscope bool TraitAllowed(int k)
 	{
 		switch (k)
 		{
-		case RSQMB_Trait.TR_SUMMONER: return CI('rsqmb_trait_summoner', 1) != 0;
-		case RSQMB_Trait.TR_CHARGER:  return CI('rsqmb_trait_charger', 1) != 0;
-		case RSQMB_Trait.TR_SHIELDED: return CI('rsqmb_trait_shielded', 1) != 0;
-		case RSQMB_Trait.TR_SPLITTER: return CI('rsqmb_trait_splitter', 1) != 0;
+		case RSQMB_Trait.TR_SUMMONER: return (rsqmb_trait_summoner ? 1 : 0) != 0;
+		case RSQMB_Trait.TR_CHARGER:  return (rsqmb_trait_charger ? 1 : 0) != 0;
+		case RSQMB_Trait.TR_SHIELDED: return (rsqmb_trait_shielded ? 1 : 0) != 0;
+		case RSQMB_Trait.TR_SPLITTER: return (rsqmb_trait_splitter ? 1 : 0) != 0;
 		}
 		return false;
 	}
@@ -337,7 +337,7 @@ class RSQMB_Trait : Thinker
 	// =====================================================================================================================
 	// SUMMONER
 	// =====================================================================================================================
-	int SumInterval() { return int(clamp(CF('rsqmb_trait_sum_secs', 15.0), 3.0, 120.0) * TICRATE); }
+	int SumInterval() { return int(clamp(rsqmb_trait_sum_secs, 3.0, 120.0) * TICRATE); }
 	int SumAlive()
 	{
 		for (int i = fodder.Size() - 1; i >= 0; i--) if (!fodder[i] || fodder[i].health <= 0) fodder.Delete(i);
@@ -384,8 +384,8 @@ class RSQMB_Trait : Thinker
 	void SumStart(RSQMB_Handler h, int now, PlayerPawn p)
 	{
 		let mb = b.mb;
-		int lo = clamp(CI('rsqmb_trait_sum_min', 2), 1, 8), hi = clamp(CI('rsqmb_trait_sum_max', 3), lo, 8);
-		int want = min(random[rsqmbtr](lo, hi), clamp(CI('rsqmb_trait_sum_cap', 6), 0, 24) - SumAlive());
+		int lo = clamp(rsqmb_trait_sum_min, 1, 8), hi = clamp(rsqmb_trait_sum_max, lo, 8);
+		int want = min(random[rsqmbtr](lo, hi), clamp(rsqmb_trait_sum_cap, 0, 24) - SumAlive());
 		nextAt = 0;
 		if (want <= 0) { nextAt = now + SumInterval(); Dbg(h, String.Format("no cast: %d fodder alive, the cap", SumAlive())); return; }
 		sX.Clear(); sY.Clear(); sZ.Clear(); sCls.Clear();
@@ -412,7 +412,7 @@ class RSQMB_Trait : Thinker
 		}
 		pr.Destroy();
 		if (sX.Size() == 0) { nextAt = now + 3 * TICRATE; Dbg(h, "no room for its fodder: again in 3 s"); return; }
-		int cast = int(max(1.0, CF('rsqmb_trait_sum_cast', 1.5)) * TICRATE);
+		int cast = int(max(1.0, rsqmb_trait_sum_cast) * TICRATE);
 		sumAt = now;
 		sumUntil = now + cast;
 		sumDealt = 0;
@@ -425,7 +425,7 @@ class RSQMB_Trait : Thinker
 		Dbg(h, String.Format("casts: %d rings for [%s], %d tics; each %d damage cuts one", sX.Size(), l, cast, SumCutHP()));
 	}
 
-	int SumCutHP() { return max(1, int(b.maxHP * clamp(CF('rsqmb_trait_sum_cut', 10.0), 1.0, 100.0) / 100.0)); }
+	int SumCutHP() { return max(1, int(b.maxHP * clamp(rsqmb_trait_sum_cut, 1.0, 100.0) / 100.0)); }
 
 	// the rings on the floor where they will land, brighter as the landing nears
 	void SumRings(int now)
@@ -508,8 +508,8 @@ class RSQMB_Trait : Thinker
 	// =====================================================================================================================
 	// CHARGER
 	// =====================================================================================================================
-	int ChgInterval() { return int(clamp(CF('rsqmb_trait_chg_secs', 10.0), 3.0, 120.0) * TICRATE); }
-	int ChgWind() { return int(max(1.0, CF('rsqmb_trait_chg_wind', 1.2)) * TICRATE); }
+	int ChgInterval() { return int(clamp(rsqmb_trait_chg_secs, 3.0, 120.0) * TICRATE); }
+	int ChgWind() { return int(max(1.0, rsqmb_trait_chg_wind) * TICRATE); }
 
 	void ChgStep(RSQMB_Handler h, int now, PlayerPawn p)
 	{
@@ -519,7 +519,7 @@ class RSQMB_Trait : Thinker
 		case CH_IDLE:
 		{
 			int iv = ChgInterval();
-			if (chgSoon && nextAt == 0) iv = int(iv * clamp(CF('rsqmb_trait_chg_sooner', 0.5), 0.1, 1.0));
+			if (chgSoon && nextAt == 0) iv = int(iv * clamp(rsqmb_trait_chg_sooner, 0.1, 1.0));
 			if (!Due(now, iv)) return;
 			if (!p || !mb.CheckSight(p, SF_IGNOREVISIBILITY) || mb.Distance2D(p) < mb.radius + 96 || mb.Distance2D(p) > 2048) { nextAt = now + TICRATE; return; }
 			chgSoon = false;
@@ -617,7 +617,7 @@ class RSQMB_Trait : Thinker
 		chgUntil = now + 3 * TICRATE;      // at most 3 s of rushing
 		chgRun = 0;
 		chgBlocks = 0;
-		chgSpd = clamp(CF('rsqmb_trait_chg_speed', 26.0), 8.0, 64.0);
+		chgSpd = clamp(rsqmb_trait_chg_speed, 8.0, 64.0);
 		if (mb.SeeState) mb.SetState(mb.SeeState);
 		if (!b.mb) return;
 		mb.A_StartSound("skull/attack", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM);
@@ -689,7 +689,7 @@ class RSQMB_Trait : Thinker
 	{
 		chg = CH_STUN;
 		chgAt = now;
-		chgUntil = now + int(clamp(CF('rsqmb_trait_chg_stun', 2.0), 0.5, 10.0) * TICRATE);
+		chgUntil = now + int(clamp(rsqmb_trait_chg_stun, 0.5, 10.0) * TICRATE);
 		if (b.mb) b.mb.vel.xy = (0, 0);
 		Pin(chgUntil, true, true);
 		let vr = h ? h.VrService() : null;
@@ -697,15 +697,15 @@ class RSQMB_Trait : Thinker
 		Dbg(h, String.Format("%s: stunned %d tics, takes x%.2f", wall ? "hits the wall" : "skids to a stop", chgUntil - now, StunMult()));
 	}
 
-	double StunMult() { return clamp(CF('rsqmb_trait_chg_stun_mult', 1.5), 1.0, 5.0); }
+	double StunMult() { return clamp(rsqmb_trait_chg_stun_mult, 1.0, 5.0); }
 
 	void ChgHit(RSQMB_Handler h, int now, PlayerPawn p)
 	{
 		let mb = b.mb;
-		double dmg = clamp(CF('rsqmb_trait_chg_dmg', 20.0), 0.0, 200.0) * (1.0 + clamp(CF('rsqmb_tell_dmg_tier', 0.06), 0.0, 1.0) * (clamp(RSQMB_Handler.WorldTierNow(), 1, 13) - 1));
+		double dmg = clamp(rsqmb_trait_chg_dmg, 0.0, 200.0) * (1.0 + clamp(rsqmb_tell_dmg_tier, 0.0, 1.0) * (clamp(RSQMB_Handler.WorldTierNow(), 1, 13) - 1));
 		int d = int(round(dmg));
 		if (d > 0) p.DamageMobj(mb, mb, d, 'Melee', DMG_THRUSTLESS);
-		double push = clamp(CF('rsqmb_trait_chg_push', 20.0), 0.0, 60.0);
+		double push = clamp(rsqmb_trait_chg_push, 0.0, 60.0);
 		if (p) { p.vel.xy += (chgDX, chgDY) * push; p.vel.z += push * 0.3; }
 		mb.A_StartSound("demon/melee", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM);
 		mb.vel.xy = (0, 0);
@@ -730,7 +730,7 @@ class RSQMB_Trait : Thinker
 	void ShdStep(RSQMB_Handler h, int now, PlayerPawn p)
 	{
 		let mb = b.mb;
-		int every = int(clamp(CF('rsqmb_trait_shd_secs', 12.0), 4.0, 60.0) * TICRATE);
+		int every = int(clamp(rsqmb_trait_shd_secs, 4.0, 60.0) * TICRATE);
 		if (shdNext == 0) shdNext = now + every / 2;       // the first one comes half a wait in
 		if (shdUp)
 		{
@@ -755,10 +755,10 @@ class RSQMB_Trait : Thinker
 	void MakeRim(RSQMB_Handler h, PlayerPawn p)
 	{
 		let mb = b.mb;
-		int n = clamp(CI('rsqmb_trait_shd_points', 3), 1, 6);
-		double arc = clamp(CF('rsqmb_trait_shd_arc', 90.0), 30.0, 180.0);
+		int n = clamp(rsqmb_trait_shd_points, 1, 6);
+		double arc = clamp(rsqmb_trait_shd_arc, 30.0, 180.0);
 		double r = clamp(mb.radius * 0.3, 8.0, 18.0);
-		int hp = max(1, CI('rsqmb_trait_shd_wp_hp', 20));
+		int hp = max(1, rsqmb_trait_shd_wp_hp);
 		let vr = h ? h.VrService() : null;
 		for (int i = 0; i < n; i++)
 		{
@@ -880,7 +880,7 @@ class RSQMB_Trait : Thinker
 		ClearRim(true);
 		shdUp = true;
 		shdRaise = 0;
-		shdDown = level.maptime + int(clamp(CF('rsqmb_trait_shd_up', 3.0), 1.0, 10.0) * TICRATE);
+		shdDown = level.maptime + int(clamp(rsqmb_trait_shd_up, 1.0, 10.0) * TICRATE);
 		if (b.mb) b.mb.A_StartSound("champion/silver/shield", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM);
 		Dbg(h, String.Format("the shell is closed for %d tics (%s)", shdDown - level.maptime, why));
 	}
@@ -890,7 +890,7 @@ class RSQMB_Trait : Thinker
 		bool was = shdUp;
 		shdUp = false;
 		shdRaise = 0;
-		shdNext = level.maptime + int(clamp(CF('rsqmb_trait_shd_secs', 12.0), 4.0, 60.0) * TICRATE);
+		shdNext = level.maptime + int(clamp(rsqmb_trait_shd_secs, 4.0, 60.0) * TICRATE);
 		if (!was || !b.mb) return;
 		b.mb.A_StartSound("plats/pt1_stop", CHAN_AUTO, CHANF_OVERLAP, 0.8, ATTN_NORM, 0.8);
 		Say(h, "OPEN!", 0xFFD030, 0.8, b.mb, false);
@@ -961,7 +961,7 @@ class RSQMB_Trait : Thinker
 		int left = mb.health + CopyHP();
 		double dps = 0;
 		for (int pn = 0; pn < MAXPLAYERS; pn++) if (playeringame[pn] && players[pn].mo) { double v = RSQMB_Handler.DpsOf(players[pn].mo); if (v > 0) dps += v; }
-		double thr = max(b.maxHP * clamp(CF('rsqmb_trait_spl_warn', 15.0), 1.0, 60.0) / 100.0, dps * 1.0);
+		double thr = max(b.maxHP * clamp(rsqmb_trait_spl_warn, 1.0, 60.0) / 100.0, dps * 1.0);
 		if (!splWarn && left <= thr)
 		{
 			splWarn = true;
@@ -1017,7 +1017,7 @@ class RSQMB_Trait : Thinker
 		let mb = b.mb;
 		WarnOff(h, "");
 		if (splSpent) { splSpent = false; Unpin(); }
-		double f = clamp(CF('rsqmb_trait_spl_scale', 0.7), 0.3, 1.0);
+		double f = clamp(rsqmb_trait_spl_scale, 0.3, 1.0);
 		int total = max(2, mb.health);
 		// the copy's spot first: beside it, at the size it will have
 		class<Actor> c = mb.GetClass();
@@ -1061,7 +1061,7 @@ class RSQMB_Trait : Thinker
 		cp.ClearCounters();
 		cp.GiveInventoryType("RSQMB_Called");
 		let tk = RSQMB_SplitTok(cp.GiveInventoryType("RSQMB_SplitTok"));
-		if (tk) tk.outK = clamp(CF('rsqmb_trait_spl_dmg', 0.75), 0.1, 1.0);
+		if (tk) tk.outK = clamp(rsqmb_trait_spl_dmg, 0.1, 1.0);
 		cp.bBRIGHT = true;
 		RSQMB_Handler.Aggressive(cp);
 		let p = Victim();
@@ -1081,7 +1081,7 @@ class RSQMB_Trait : Thinker
 	// what a blow on it keeps: x the stun's multiplier while a CHARGER is stunned
 	clearscope double TakeMult() const
 	{
-		if (kind == TR_CHARGER && chg == CH_STUN && level.maptime < chgUntil) return clamp(CF('rsqmb_trait_chg_stun_mult', 1.5), 1.0, 5.0);
+		if (kind == TR_CHARGER && chg == CH_STUN && level.maptime < chgUntil) return clamp(rsqmb_trait_chg_stun_mult, 1.0, 5.0);
 		return 1.0;
 	}
 	// SPLITTER: while its copy stands the body holds at 2 health
@@ -1095,7 +1095,7 @@ class RSQMB_Trait : Thinker
 	// SPLITTER: a half deals x rsqmb_trait_spl_dmg once it has split
 	clearscope double OutMult() const
 	{
-		if (kind == TR_SPLITTER && splGen > 0) return clamp(CF('rsqmb_trait_spl_dmg', 0.75), 0.1, 1.0);
+		if (kind == TR_SPLITTER && splGen > 0) return clamp(rsqmb_trait_spl_dmg, 0.1, 1.0);
 		return 1.0;
 	}
 

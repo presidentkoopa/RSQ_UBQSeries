@@ -518,29 +518,29 @@ class RSQDG_Reach
 	// Through CVar.GetCVar(name, player) rather than FindCVar, so a `user` cvar
 	// resolves against THAT player. FindCVar reads whatever this client has set,
 	// which is a desync the moment it is used in play scope.
-	static double Num(String n, PlayerInfo p, double d)
+	static double Num(Name n, PlayerInfo p, double d)
 	{
 		let c = RSQDG_CvKeep.Get(n, p);
 		double v = c ? c.GetFloat() : d;
 		// RSQ Gun Bonsai VR's Long Arm card (2026-12-19): reach +15% a level, opted-in players only (RSQDG_Perk; 0 otherwise)
-		if (n == "rsqdg_reach" && p && p.mo) v *= 1.0 + 0.15 * RSQDG_Perk.LongArm(p.mo.PlayerNumber());
+		if (n == 'rsqdg_reach' && p && p.mo) v *= 1.0 + 0.15 * RSQDG_Perk.LongArm(p.mo.PlayerNumber());
 		return v;
 	}
 
 	// a server cvar of another mod, by name: nonzero = on (absent = off)
-	static bool SVOn(String n)
+	static bool SVOn(Name n)
 	{
 		let c = RSQDG_CvKeep.Find(n);
 		return c && c.GetInt() != 0;
 	}
 
-	static bool Flag(String n, PlayerInfo p, bool d)
+	static bool Flag(Name n, PlayerInfo p, bool d)
 	{
 		let c = RSQDG_CvKeep.Get(n, p);
 		return c ? c.GetBool() : d;
 	}
 
-	static int Opt(String n, PlayerInfo p, int d)
+	static int Opt(Name n, PlayerInfo p, int d)
 	{
 		let c = RSQDG_CvKeep.Get(n, p);
 		return c ? c.GetInt() : d;

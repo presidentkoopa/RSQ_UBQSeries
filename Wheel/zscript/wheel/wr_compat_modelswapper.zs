@@ -25,9 +25,9 @@
 // not loaded: nothing is listening, the write is inert.
 class wr_CompatModelSwapper
 {
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 
@@ -150,7 +150,7 @@ class wr_CompatModelSwapper
 	{
 		if (!active()) return;
 		string cvarName = (hand == 1) ? "rs_fm_bridge_cmd_off" : "rs_fm_bridge_cmd_main";
-		let c = CVar.FindCVar(cvarName);
+		let c = RSQWR_CvKeep.Find(cvarName);
 		if (c) c.SetInt(dir);
 	}
 }

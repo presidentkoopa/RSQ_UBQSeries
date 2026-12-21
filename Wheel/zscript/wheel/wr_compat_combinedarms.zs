@@ -48,9 +48,9 @@ class wr_CompatCombinedArms
 	const HEAT_TIER3 = 156;
 	const HEAT_WARN  = 180;
 
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

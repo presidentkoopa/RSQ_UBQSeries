@@ -41,7 +41,7 @@
 class RS_ScoreHitSensors : EventHandler
 {
 	// the switch (server: the same on every machine). With no CVARINFO row it counts as on, like rs_score_hs_bonus.
-	static bool SwitchOn() { let c = CVar.FindCVar("rs_score_hs_sensors"); return !c || c.GetBool(); }
+	static bool SwitchOn() {  return rs_score_hs_sensors; }
 
 	static RS_ScoreHitSensors Get() { return RS_ScoreHitSensors(EventHandler.Find("RS_ScoreHitSensors")); }
 

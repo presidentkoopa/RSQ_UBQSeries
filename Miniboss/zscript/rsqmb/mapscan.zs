@@ -316,7 +316,7 @@ class RSQMB_MapScan : Service
 	// A SET OF ONE OR TWO MAPS (a single map, a hub's map: RAMP, a Lexicon's lobby) has no climb to Red to keep pace with
 	// (rank.zs MapStep: no ceiling under 3 maps), so it takes Doom II's own pace: 3,733 monsters / the same 30 = one every 124.
 	// Gold needs no change: it comes a fight (the fountain), not a monster.
-	static clearscope double Cv(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static clearscope double Cv(Name n, double d) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	clearscope double PackMonsters()
 	{
 		Array<double> fc, fh;
@@ -327,15 +327,15 @@ class RSQMB_MapScan : Service
 	}
 	clearscope double FightEvery()
 	{
-		double target = clamp(Cv("rsqmb_bf_pack_fights", 30), 5, 200);
-		double lo = clamp(Cv("rsqmb_bf_space_min", 60), 10, 2000), hi = max(lo, Cv("rsqmb_bf_space_max", 250));
+		double target = clamp(double(rsqmb_bf_pack_fights), 5, 200);
+		double lo = clamp(double(rsqmb_bf_space_min), 10, 2000), hi = max(lo, double(rsqmb_bf_space_max));
 		Ensure();
 		if (nm.Size() < 3) return clamp(BASE_MON / target, lo, hi);
 		return clamp(PackMonsters() / target, lo, hi);
 	}
 	clearscope int FightsFor(double monsters)
 	{
-		return clamp(int(monsters / FightEvery() + 0.5), 1, clamp(int(Cv("rsqmb_bf_dyn_cap", 5)), 1, 10));
+		return clamp(int(monsters / FightEvery() + 0.5), 1, clamp(int(double(rsqmb_bf_dyn_cap)), 1, 10));
 	}
 	// the map being played, by its live count (what Brutal Doom, XMVE and a spawn adjuster really put there)
 	clearscope int MapFights() { return FightsFor(level.total_monsters); }
@@ -377,13 +377,13 @@ class RSQMB_MapScan : Service
 class RSQMB_MapScanRun : EventHandler
 {
 	bool counted;
-	static bool On() { let c = CVar.FindCVar("rsqmb_scan"); return !c || c.GetBool(); }
+	static bool On() {  return rsqmb_scan; }
 
 	override void WorldLoaded(WorldEvent e)
 	{
 		counted = false;
 		let sc = RSQMB_MapScan.Get();
-		let scv = CVar.FindCVar("rsqmb_set_scale");
+		let scv = RSQMB_CvKeep.Find("rsqmb_set_scale");
 		if (!sc || !On()) { if (scv) scv.SetFloat(1.0); return; }
 		sc.Ensure();
 		sc.Rescale();
@@ -408,15 +408,13 @@ class RSQMB_MapScanRun : EventHandler
 			if (k < 0) { sc.liveNm.Push(level.MapName.MakeUpper()); sc.liveCnt.Push(cnt); sc.liveHp.Push(real); }
 			else { sc.liveCnt[k] = cnt; sc.liveHp[k] = real; }
 			sc.Rescale();
-			let scv = CVar.FindCVar("rsqmb_set_scale");
+			let scv = RSQMB_CvKeep.Find("rsqmb_set_scale");
 			if (scv) scv.SetFloat(sc.scale);
 		}
 		// told once a map, and only when it holds more than one (Minibosses by the Map Pack)
-		let dyn = CVar.FindCVar("rsqmb_bf_dynamic"); let bon = CVar.FindCVar("rsqmb_enabled");
-		if ((!dyn || dyn.GetBool()) && (!bon || bon.GetBool()) && !(level.MapName ~== "RSQCLASS") && sc.MapFights() > 1)
+		if ((rsqmb_bf_dynamic) && (rsqmb_enabled) && !(level.MapName ~== "RSQCLASS") && sc.MapFights() > 1)
 			Console.Printf("This map holds %d minibosses.", sc.MapFights());
-		let dbg = CVar.FindCVar("rsqmb_scan_debug");
-		if (dbg && dbg.GetBool()) sc.Report();
+		if (rsqmb_scan_debug) sc.Report();
 	}
 
 	override void NetworkProcess(ConsoleEvent e)

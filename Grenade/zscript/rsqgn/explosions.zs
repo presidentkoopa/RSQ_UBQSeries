@@ -31,30 +31,30 @@ class RSQGN_Fx play
 {
 	const LIGHT_CAP = 8;   // explosion lights alive at once, at most (past it a new blast goes without: owner, "optimized")
 
-	static bool B(String n, bool d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetBool() : d; }
-	static int N(String n, int d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetInt() : d; }
+	static bool B(Name n, bool d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetBool() : d; }
+	static int N(Name n, int d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetInt() : d; }
 
 	// Grenade Explosion: 1 New (this file), 0 Original (blast.zs, the UAC Survival Pack's)
-	static bool NewGrenade() { return N("rsqgn_blast_style", 1) != 0; }
+	static bool NewGrenade() { return rsqgn_blast_style != 0; }
 	// Explosion Colour: 0 Normal, 1 Room Complement, 2 Kill Colour, 3 Grenade Kind
-	static int ColourMode() { return clamp(N("rsqgn_fx_colour", 0), 0, 3); }
+	static int ColourMode() { return clamp(rsqgn_fx_colour, 0, 3); }
 	// Barrel Explosion Size and Barrel Blast Radius (owner 11-12 01:22), both multipliers
 	static double BarrelSize() { let c = RSQGN_CvKeep.Find("rsqgn_barrel_size"); return c ? clamp(c.GetFloat(), 0.5, 4.0) : 2.0; }
 	// Mega Explosion Size (owner 2026-11-27): the chain's mega blast, scaled down as a whole
 	static double MegaSize() { let c = RSQGN_CvKeep.Find("rsqgn_mega_size"); return c ? clamp(c.GetFloat(), 0.25, 1.5) : 0.6; }
 	static double BarrelReach() { let c = RSQGN_CvKeep.Find("rsqgn_barrel_radius"); return c ? clamp(c.GetFloat(), 1.0, 3.0) : 1.5; }
 	// Explosion Lights: 0 Off, 1 Simple (one flash), 2 Full (stepped)
-	static int Lights() { return clamp(N("rsqgn_fx_lights", 2), 0, 2); }
+	static int Lights() { return clamp(rsqgn_fx_lights, 0, 2); }
 	// a context's row, under the Contexts master switch
-	static bool Ctx(String row) { return B("rsqgn_ctx", true) && B(row, true); }
+	static bool Ctx(Name row) { return rsqgn_ctx && B(row, true); }
 
 	// CHAIN ESCALATION (chain.py LINKS): the blink before a chained barrel goes off, 10 8 6 6 4 tics down the chain
 	// (the look only: the barrel stands longer, the blast keeps stock's tic, barrel.zs Death)
-	static bool Escalates() { return Ctx("rsqgn_ctx_chain") && B("rsqgn_chain_escalate", true); }
+	static bool Escalates() { return Ctx("rsqgn_ctx_chain") && rsqgn_chain_escalate; }
 	// the Kinetic sound: a barrel's (Barrel Sound, default Kinetic) or a grenade's (Grenade Sound, default Kinetic)
 	static bool Kinetic(bool barrel)
 	{
-		let c = RSQGN_CvKeep.Find(barrel ? "rsqgn_barrel_sound" : "rsqgn_grenade_sound");
+		let c = RSQGN_CvKeep.Find(barrel ? 'rsqgn_barrel_sound' : 'rsqgn_grenade_sound');
 		if (!c) return true;
 		return barrel ? c.GetInt() == 2 : c.GetInt() == 0;
 	}
@@ -518,8 +518,7 @@ class RSQGN_Boom : Actor
 	{
 		// the two layered blasts (EoS layers two: the second low and pitched down) and the distant one on its own channel
 		Sound nearSnd = "rsqgn/barrel/near";
-		let sc = RSQGN_CvKeep.Find("rsqgn_barrel_sound");
-		int sm = sc ? sc.GetInt() : 2;
+		int sm = rsqgn_barrel_sound;
 		if (sm == 1) nearSnd = "rsqgn/barrel/test";        // owner 11-09 test candidate
 		else if (sm == 2) nearSnd = "rsqgn/k/boom";        // Kinetic (owner 11-10): his boom, then pops on the child bursts
 		barrel.A_StartSound(nearSnd, CHAN_AUTO);
@@ -563,7 +562,7 @@ class RSQGN_Boom : Actor
 	// a big blast may play here: the option is off, or the sky is over it
 	bool BigHere()
 	{
-		if (!RSQGN_Fx.B("rsqgn_big_outdoors", false)) return true;
+		if (!rsqgn_big_outdoors) return true;
 		return CurSector && CurSector.GetTexture(Sector.ceiling) == skyflatnum;
 	}
 
@@ -578,7 +577,7 @@ class RSQGN_Boom : Actor
 		double zc = isBarrel ? 24 : (air ? 0 : 18);  // where the blast's heart is above its base (EoS 24 up; seqg Z(18))
 
 		// ---- THE ROOM ----
-		if (RSQGN_Fx.B("rsqgn_ctx", true))
+		if (rsqgn_ctx)
 		{
 			// WATER (ctx_a / ctx_g): the blast point under water -- the exploding thing fully submerged (waterlevel 3)
 			waterOn = RSQGN_Fx.Ctx("rsqgn_ctx_water") && ((from && from.waterlevel >= 3) || waterlevel >= 3);
@@ -679,7 +678,7 @@ class RSQGN_Boom : Actor
 		// Colour on Normal, the Neon Crescent (the one barrel blast with a colour of its own) takes the hue of the room's
 		// RSQ Glow In The Dark glow, so it goes with the room it is in. A room with no glow, or no Glow In The Dark: its
 		// own pink, as before. The other five stay fire. Row: Neon Crescent: Room Colour (rsqgn_neon_room, on).
-		if (isBarrel && !waterOn && !finale && s == NEON_CRESCENT && colourMode == 0 && RSQGN_Fx.B("rsqgn_neon_room", true)) RoomHueTint();
+		if (isBarrel && !waterOn && !finale && s == NEON_CRESCENT && colourMode == 0 && rsqgn_neon_room) RoomHueTint();
 		mainSeq = s;
 		if (finale && !waterOn)
 		{
@@ -706,7 +705,7 @@ class RSQGN_Boom : Actor
 		if (!isBarrel) Shrapnel(zc);
 
 		// THE CHAIN'S KICK (chain.py KICK: from the third link up) -- the stock quake, short and small
-		if (isBarrel && depth >= 2 && RSQGN_Fx.Ctx("rsqgn_ctx_chain") && RSQGN_Fx.B("rsqgn_chain_kick", false))   // 2026-12-12 code read: off by default (CVARINFO), the fallback with it
+		if (isBarrel && depth >= 2 && RSQGN_Fx.Ctx("rsqgn_ctx_chain") && rsqgn_chain_kick)   // 2026-12-12 code read: off by default (CVARINFO), the fallback with it
 			A_QuakeEx(0, 0, depth >= 4 ? 2 : 1, depth >= 4 ? 7 : (depth == 3 ? 4 : 3), 0, 640, "", QF_SCALEDOWN);
 
 		// ---- THE LIGHT ----

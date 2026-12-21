@@ -324,9 +324,9 @@ class RSQTR_Rig : EventHandler
 	bool HandBusy(int h) const { return (h == 0 || h == 1) && hoverR[h] >= 0; }
 
 	// ---- settings ----------------------------------------------------------------
-	static double Num(String n, PlayerInfo p, double d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
-	static int Opt(String n, PlayerInfo p, int d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetInt() : d; }
-	static bool Flag(String n, PlayerInfo p, bool d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static double Num(Name n, PlayerInfo p, double d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static int Opt(Name n, PlayerInfo p, int d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetInt() : d; }
+	static bool Flag(Name n, PlayerInfo p, bool d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
 
 	// THE SETTINGS' CVAR OBJECTS, KEPT (performance, 2026-12-03). A setting read by name (CVar.GetCVar) cost 0.5-0.9 us on the
 	// interpreted engine with the series' load order (Linux rig, 2026-12-03: the name is looked up among every cvar each
@@ -347,12 +347,12 @@ class RSQTR_Rig : EventHandler
 	private transient Actor cvMo;
 	CVar CvC(Name n, PlayerInfo p)
 	{
-		if (!p || p != players[consoleplayer] || !p.mo) return CVar.GetCVar(n, p);
+		if (!p || p != players[consoleplayer] || !p.mo) return RSQTR_CvKeep.Get(n, p);
 		if (cvMo != p.mo) { cvIdx.Clear(); cvN = 0; cvMo = p.mo; }
 		bool ok; int i;
 		[i, ok] = cvIdx.CheckValue(n);
 		if (ok) return cvPtr[i];
-		let c = CVar.GetCVar(n, p);
+		let c = RSQTR_CvKeep.Get(n, p);
 		if (c && cvN < CV_MAX && c.GetRealType() != CVar.CVAR_String) { cvIdx.Insert(n, cvN); cvPtr[cvN] = c; cvN++; }
 		return c;
 	}
@@ -629,6 +629,7 @@ class RSQTR_Rig : EventHandler
 		if (!pmo || !pmo.player) return;
 		int home = SaberHome();
 		int away = SaberAway();
+		if (r != home && r != away) return;      // (12-21) no other place holds a saber: the walk found nothing there
 		for (let it = pmo.Inv; it; it = it.Inv)
 		{
 			let w = Weapon(it);
@@ -676,12 +677,7 @@ class RSQTR_Rig : EventHandler
 	static int SaberHome() { return RSQTR_Body.LeftHanded() ? RSQTR_Region.SABER_L : RSQTR_Region.SABER_R; }
 	static int SaberAway() { return RSQTR_Body.LeftHanded() ? RSQTR_Region.SABER_R : RSQTR_Region.SABER_L; }
 
-	static bool IsSecondSaber(Weapon w)
-	{
-		String n = w.GetClassName();
-		n = n.MakeLower();
-		return n == "ubqs_saberoff";
-	}
+	static bool IsSecondSaber(Weapon w) { return (RSQTR_Kinds.Of(w) & RSQTR_Kinds.SABER_OFF) != 0; }
 
 	// The saber's own switches (server cvars, read by name): a second saber at all, and not "one only".
 	static bool SecondSaberAllowed()
@@ -691,22 +687,11 @@ class RSQTR_Rig : EventHandler
 		return (!d || d.GetBool()) && (!m || m.GetInt() != 0);
 	}
 
-	static bool IsSaber(Weapon w)
-	{
-		String n = w.GetClassName();
-		n = n.MakeLower();
-		return n.IndexOf("ubqs_saber") == 0;
-	}
+	static bool IsSaber(Weapon w) { return (RSQTR_Kinds.Of(w) & RSQTR_Kinds.SABER) != 0; }
 
 	// The series' own slot-1 tools are never an "empty hand" (owner 2026-11-02: on the full set the empty hand
 	// was the Whip, RSQWP_WhipWeapon, the highest SelectionOrder in slot 1). Whip, ShieldSaw, Grapple, Grenade.
-	static bool IsSeriesTool(Weapon w)
-	{
-		String n = w.GetClassName();
-		n = n.MakeLower();
-		return n.IndexOf("rsqwp_") == 0 || n.IndexOf("ssq_") == 0 || n.IndexOf("rsqgr_") == 0
-			|| n.IndexOf("rsqgn_") == 0 || n.IndexOf("rsq_grenade") == 0;
-	}
+	static bool IsSeriesTool(Weapon w) { return (RSQTR_Kinds.Of(w) & RSQTR_Kinds.TOOL) != 0; }
 
 	// ---- THE WHIP AND FLARE HOLSTERS (owner 2026-11-03 20:14, "Build both now") ---------------------------------------
 	// Two dedicated holsters, each holding ONE thing and nothing else, found by name (the rig works without either mod):
@@ -727,9 +712,9 @@ class RSQTR_Rig : EventHandler
 	// Each shows on the body as its own model while stored (RSQ Whip's Show Whip / RSQ FnF's Show Flare, by name): the class RSQ Whip /
 	// RSQ FnF ship for it (RSQWP_Stowed, RSQFF_Stowed, MODELDEF in their pk3s), spawned by name; without it, nothing.
 	const WHIP_CLASS = "RSQWP_WhipWeapon";
-	static bool WhipLoaded() { String n = WHIP_CLASS; class<Weapon> c = n; return c != null; }
-	static bool FlareLoaded() { String n = "RSQFF_Held"; class<Weapon> c = n; return c != null; }
-	static bool IsWhip(Weapon w) { if (!w) return false; String n = w.GetClassName(); return n ~== WHIP_CLASS; }
+	static bool WhipLoaded() { Name n = 'RSQWP_WhipWeapon'; class<Weapon> c = n; return c != null; }
+	static bool FlareLoaded() { Name n = 'RSQFF_Held'; class<Weapon> c = n; return c != null; }
+	static bool IsWhip(Weapon w) { return w && (RSQTR_Kinds.Of(w) & RSQTR_Kinds.WHIP) != 0; }
 	static bool WhipHolsterOn(PlayerInfo p) { return Flag("rsqtr_whip_holster", p, true) && WhipLoaded(); }
 	static bool FlareHolsterOn(PlayerInfo p)
 	{
@@ -881,7 +866,7 @@ class RSQTR_Rig : EventHandler
 	}
 	ui int stickSent;
 
-	private ui void Refresh(String cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
+	private ui void Refresh(Name cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
 		let cv = RSQTR_CvKeep.Get(cvn, me);
 		String s = cv ? cv.GetString() : def;
@@ -1682,7 +1667,7 @@ class RSQTR_Rig : EventHandler
 		{
 			String rn = RSQ_GRENADE;
 			class<Weapon> rc = rn;
-			String hn = "RSQGN_Handler";
+			Name hn = 'RSQGN_Handler';
 			class<StaticEventHandler> hc = hn;
 			let c1 = RSQTR_CvKeep.Find("rsg_rsq_nade"), c2 = RSQTR_CvKeep.Find("rsqgn_replace_bd");
 			bool yield = (c1 && c1.GetInt() != 0) || (c2 && c2.GetInt() != 0);
@@ -2989,9 +2974,7 @@ class RSQTR_Rig : EventHandler
 	static bool HoldsGrenade(PlayerInfo p, int h)
 	{
 		let w = h ? p.OffhandWeapon : p.ReadyWeapon;
-		if (!w) return false;
-		String n = w.GetClassName(); n = n.MakeLower();
-		return n.IndexOf("rsqgn_grenade") == 0 || n.IndexOf("rsq_grenade") == 0;
+		return w && (RSQTR_Kinds.Of(w) & RSQTR_Kinds.NADE) != 0;
 	}
 
 	private void StruggleReset(int h)
@@ -3093,8 +3076,7 @@ class RSQTR_Rig : EventHandler
 		if (seatTipDone) return;
 		let tc = RSQTR_CvKeep.Find("rsqtr_tip_seated");
 		if (!tc || tc.GetBool()) { seatTipDone = true; return; }
-		let rc = RSQTR_CvKeep.Find("rsqtr_tip_recentre");
-		if (rc && !rc.GetBool() && FlagC("rsqtr_recenter_hands", p, true)) recentreDue = true;   // shown (or to be shown) this run
+		if (!rsqtr_tip_recentre && FlagC("rsqtr_recenter_hands", p, true)) recentreDue = true;   // shown (or to be shown) this run
 		if (OptC("rsqtr_profile_active", p, 1) < 3) return;
 		if (recentreDue && level.maptime >= TIP_TIC - 175 && level.maptime < TIP_TIC + 175) return;
 		seatTipDone = true;
@@ -3451,7 +3433,7 @@ class RSQTR_Rig : EventHandler
 		editHand = -1; editRegion = -1;
 	}
 
-	static bool CVarOn(String name)
+	static bool CVarOn(Name name)
 	{
 		let cv = RSQTR_CvKeep.Find(name);
 		return cv && cv.GetBool();
@@ -3494,7 +3476,7 @@ class RSQTR_Rig : EventHandler
 
 	static bool SaberLoaded()
 	{
-		String n = "UBQS_Saber";
+		Name n = 'UBQS_Saber';
 		class<Actor> c = n;
 		return c != null;
 	}
@@ -4369,7 +4351,7 @@ class RSQTR_Rig : EventHandler
 		bool whip = r == RSQTR_Region.WHIP;
 		// SHOW WHIP / SHOW FLARE (owner 11-04 menu pass): the item's own mod's row decides (RSQ Whip's rsqwp_show, RSQ FnF's
 		// rsqff_show_flare, read by name; on when that mod has no such row). The rig's old Show ... in Holster rows are gone.
-		bool want = live && FlagC(whip ? "rsqwp_show" : "rsqff_show_flare", p, true);
+		bool want = live && FlagC(whip ? 'rsqwp_show' : 'rsqff_show_flare', p, true);
 		if (want) want = whip ? (WhipOf(pmo) && !WhipInHand(pmo)) : FlareAsk("flare.count", pmo) > 0;
 		String cn = whip ? "RSQWP_Stowed" : "RSQFF_Stowed";
 		class<Actor> c = cn;
@@ -4458,7 +4440,7 @@ class RSQTR_Rig : EventHandler
 	const NADE_BESIDE = 0.12;      // metres (each of forward, left, up) within which the grenade spot is beside the ammo pouch (DrawNade)
 	static bool NadeInHand(PlayerInfo p) { return NadeInHandOf(p, NadeWeapon()); }
 	// the same, NadeWeapon's answer given (wn)
-	static bool NadeInHandOf(PlayerInfo p, String wn)
+	static bool NadeInHandOf(PlayerInfo p, Name wn)
 	{
 		class<Weapon> wc = wn;         // run-time, as NadeWeapon
 		if (!wc || !p) return false;
@@ -4725,7 +4707,7 @@ class RSQTR_NadeShow : Actor
 		Radius 1; Height 1;
 	}
 	States { Spawn: RTGN A -1; Stop; }
-	private void Choose(String ammo)
+	private void Choose(Name ammo)
 	{
 		if (Wads.CheckNumForFullName("models/bd/Grenade/nade.md3") >= 0 && Wads.CheckNumForFullName("models/bd/Grenade/nade.png") >= 0)
 		{
@@ -4828,6 +4810,29 @@ class RSQTR_Loadout : StaticEventHandler
 	}
 }
 
+// WHAT KIND OF WEAPON A CLASS IS, worked out once per class (structure lane, 2026-12-21). These questions depend on the
+// class's name alone, and were asked of every weapon the player carries, several times a tic, by making a lower-case copy of
+// its name and searching it. A Service because it is the one kind of object that lasts the session in every scope.
+class RSQTR_Kinds : Service
+{
+	enum EKind { SABER = 1, SABER_OFF = 2, TOOL = 4, WHIP = 8, NADE = 16 }
+	private Map<Name, int> kinds;
+	static clearscope int Of(Weapon w)
+	{
+		let k = RSQTR_Kinds(Service.Find("RSQTR_Kinds"));
+		Name cn = w.GetClassName();
+		int v; bool ok;
+		if (k) { [v, ok] = k.kinds.CheckValue(cn); if (ok) return v; }
+		String n = cn;
+		n = n.MakeLower();
+		v = (n.IndexOf("ubqs_saber") == 0 ? SABER : 0) | (n == "ubqs_saberoff" ? SABER_OFF : 0)
+			| ((n.IndexOf("rsqwp_") == 0 || n.IndexOf("ssq_") == 0 || n.IndexOf("rsqgr_") == 0 || n.IndexOf("rsqgn_") == 0 || n.IndexOf("rsq_grenade") == 0) ? TOOL : 0)
+			| (n ~== RSQTR_Rig.WHIP_CLASS ? WHIP : 0) | ((n.IndexOf("rsqgn_grenade") == 0 || n.IndexOf("rsq_grenade") == 0) ? NADE : 0);
+		if (k) k.kinds.Insert(cn, v);
+		return v;
+	}
+}
+
 class RSQTR_Marker : Actor
 {
 	Default
@@ -4866,7 +4871,7 @@ class RSQTR_RulePic : RSQTR_Marker
 		picW = max(1, w); picH = max(1, h); picMax = max(picW, picH);
 		A_ChangeModel(GetClassName(), 0, "", "", 0, "", Name(TexMan.GetName(tx)));
 	}
-	static TextureID, double PicOf(String cls)
+	static TextureID, double PicOf(Name cls)
 	{
 		TextureID none;
 		class<Actor> c = cls;

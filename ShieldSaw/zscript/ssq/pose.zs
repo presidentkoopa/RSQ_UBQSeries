@@ -159,8 +159,7 @@ class SSQ_Hand abstract play
 
 	static clearscope double VU()
 	{
-		let cv = SSQ_CvKeep.Find('vr_vunits_per_meter');
-		double vu = cv ? cv.GetFloat() : 34;
+		double vu = vr_vunits_per_meter;
 		return vu > 0 ? vu : 34;
 	}
 

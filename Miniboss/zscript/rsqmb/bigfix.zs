@@ -38,7 +38,7 @@ class RSQMB_Dps : RSQMB_Token
 
 extend class RSQMB_Handler
 {
-	static double BigActSecs() { return clamp(CF('rsqmb_big_actinv', 2.0), 0.0, 30.0); }
+	static double BigActSecs() { return clamp(rsqmb_big_actinv, 0.0, 30.0); }
 
 	// ---- THE BIG BOSS'S LIFE: the player's damage per second x rsqmb_big_ttk ------------------------------------------------
 	const DPS_GAP = 70;           // a blow adds the time since the last one while that is under this (2 s): a walk adds nothing
@@ -101,7 +101,7 @@ extend class RSQMB_Handler
 		if (k == 0 || d.bAct[k - 1] >= TICRATE) { d.bDmg.Push(0); d.bAct.Push(0); k++; }
 		d.bDmg[k - 1] += dealt; d.bAct[k - 1] += dt;
 		d.dmgSum += dealt; d.actSum += dt;
-		int win = int(clamp(CF('rsqmb_big_dpswin', 180), 30, 900) * TICRATE);
+		int win = int(clamp(rsqmb_big_dpswin, 30, 900) * TICRATE);
 		while (d.bAct.Size() > 1 && d.actSum - d.bAct[0] >= win)
 		{
 			d.dmgSum -= d.bDmg[0]; d.actSum -= d.bAct[0];
@@ -112,7 +112,7 @@ extend class RSQMB_Handler
 	static double DpsOf(Actor pmo)
 	{
 		let d = pmo ? RSQMB_Dps(pmo.FindInventory("RSQMB_Dps")) : null;
-		if (!d || d.actSum < int(clamp(CF('rsqmb_big_dpsmin', 10), 1, 120) * TICRATE)) return -1;
+		if (!d || d.actSum < int(clamp(rsqmb_big_dpsmin, 1, 120) * TICRATE)) return -1;
 		return d.dmgSum / (d.actSum / double(TICRATE));
 	}
 	// one life's health: the players' damage per second together x rsqmb_big_ttk; too little data: its spawn health;
@@ -121,7 +121,7 @@ extend class RSQMB_Handler
 	{
 		if (!b || !b.mb) return 1;
 		int spawn = max(1, b.mb.SpawnHealth());
-		double ttk = clamp(CF('rsqmb_big_ttk', 60), 30, 180);
+		double ttk = clamp(rsqmb_big_ttk, 30, 180);
 		double dps = 0;
 		bool any = false;
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
@@ -132,7 +132,7 @@ extend class RSQMB_Handler
 			// from damage measured AFTER every bonus, so a legendary or a crit chain made the miniboss exactly that much
 			// tougher and no fight got shorter. The earned part (RSQMB_Power.Earned: the guns' legendary color bonus, the
 			// colors past Red, crit chance above its start) is taken out of the measure, so it comes off the fight's length.
-			if (v > 0 && CI('rsqmb_boss_ttk_fair', 1) != 0) v /= RSQMB_Power.Earned(players[pn].mo);
+			if (v > 0 && (rsqmb_boss_ttk_fair ? 1 : 0) != 0) v /= RSQMB_Power.Earned(players[pn].mo);
 			if (v > 0) { dps += v; any = true; }
 		}
 		int hp = any ? int(min(dps * ttk, 2e9)) : spawn;
@@ -144,10 +144,10 @@ extend class RSQMB_Handler
 	// A BOSS'S LIFE BY TIME TO KILL TOO (owner 2026-11-23 09:13: "make miniboss fights tougher"; picked "Boss life by
 	// time": the BD rifle melted them). A Boss's (not a Big Boss's) life = the players' damage per second x rsqmb_boss_ttk
 	// (20 s), never under the health it was bound with (its boosted own: floor). Too little measured: that health.
-	static bool BossTtkOn() { return CI('rsqmb_boss_ttk_on', 1) != 0; }
+	static bool BossTtkOn() { return (rsqmb_boss_ttk_on ? 1 : 0) != 0; }
 	int BossLifeHP(RSQMB_Boss b, int floor)
 	{
-		double ttk = clamp(CF('rsqmb_boss_ttk', 20), 5, 120), dps = 0;
+		double ttk = clamp(rsqmb_boss_ttk, 5, 120), dps = 0;
 		bool any = false;
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
 		{
@@ -157,7 +157,7 @@ extend class RSQMB_Handler
 			// from damage measured AFTER every bonus, so a legendary or a crit chain made the miniboss exactly that much
 			// tougher and no fight got shorter. The earned part (RSQMB_Power.Earned: the guns' legendary color bonus, the
 			// colors past Red, crit chance above its start) is taken out of the measure, so it comes off the fight's length.
-			if (v > 0 && CI('rsqmb_boss_ttk_fair', 1) != 0) v /= RSQMB_Power.Earned(players[pn].mo);
+			if (v > 0 && (rsqmb_boss_ttk_fair ? 1 : 0) != 0) v /= RSQMB_Power.Earned(players[pn].mo);
 			if (v > 0) { dps += v; any = true; }
 		}
 		int hp = any ? int(min(dps * ttk, 2e9)) : floor;
@@ -179,11 +179,11 @@ extend class RSQMB_Handler
 	// THE THRALLS, TOUGHER (the same pick): x1.5 health at Rank 0 up to x2 at Rank 100 (rsqmb_thrall_hp, rsqmb_thrall_hp_top)
 	static double ThrallHpMult()
 	{
-		double a = clamp(CF('rsqmb_thrall_hp', 3.0), 0.5, 5.0), z = clamp(CF('rsqmb_thrall_hp_top', 4.0), 0.5, 8.0);
+		double a = clamp(rsqmb_thrall_hp, 0.5, 5.0), z = clamp(rsqmb_thrall_hp_top, 0.5, 8.0);
 		// BOSS THRALL HEALTH (owner 2026-12-15 08:00: "Boss Thrall Health: Double (what we have now) and Normal (half of
 		// what we have now)"): Normal halves the multiplier, never under the monster's own health
 		double m = a + (z - a) * RankFrac();
-		if (CI('rsqmb_thrall_health', 0) == 1) m = max(1.0, m * 0.5);
+		if (rsqmb_thrall_health == 1) m = max(1.0, m * 0.5);
 		return m;
 	}
 

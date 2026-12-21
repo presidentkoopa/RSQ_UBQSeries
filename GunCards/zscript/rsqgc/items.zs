@@ -38,7 +38,7 @@ class RSQGC_Items play
 
 	private static int Pn(Weapon w) { return (w && w.Owner && w.Owner.player) ? w.Owner.PlayerNumber() : -1; }
 	private static int Hand(Weapon w) { return (w.Owner && w.Owner.player && w.Owner.player.OffhandWeapon == w) ? 1 : 0; }
-	private static int Ask(String svc, String req, int intArg, Object obj = null)
+	private static int Ask(Name svc, String req, int intArg, Object obj = null)
 	{
 		let s = RSQGC_Lookup.Find(svc).Next();   // the same first match, found once per name (lookup.zs; performance, 2026-11-27)
 		return s ? s.GetInt(req, "", intArg, 0, obj) : -1;
@@ -58,7 +58,7 @@ class RSQGC_Items play
 		if (n == 'RSQTR_CigWeapon')
 		{
 			// a String first: a quoted class name is resolved when the script compiles (card.zs Grenades)
-			String cn = "RSQTR_CigPack";
+			Name cn = 'RSQTR_CigPack';
 			class<Inventory> c = cn;
 			return c ? w.Owner.CountInv(c) : -1;
 		}

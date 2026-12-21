@@ -85,12 +85,12 @@ class RS_Boost play
 		return false;
 	}
 
-	static int CvarI(Name n) { let c = CVar.FindCVar(n); return c ? c.GetInt() : 0; }
+	static int CvarI(Name n) { let c = RSSC_CvKeep.Find(n); return c ? c.GetInt() : 0; }
 
 	static bool LegenDoomLoaded()
 	{
 		// RSQ 2026-12-08: RSQ Miniboss's built-in LegenDoom Lite counts (Champions' own test accepts it now)
-		let ldl = CVar.FindCVar("rsqmb_ldl");
+		let ldl = RSSC_CvKeep.Find("rsqmb_ldl");
 		return Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1 || (ldl && ldl.GetBool());
 	}
 
@@ -114,7 +114,7 @@ class RS_Boost play
 	// Champions' colour tokens all derive from champion_Token (tokens.txt); a hybrid carries two.
 	static int ColourTokens(Actor v)
 	{
-		String bn = "champion_Token";
+		Name bn = 'champion_Token';
 		class<Inventory> base = bn;
 		if (!v || !base) return 0;
 		int n = 0;

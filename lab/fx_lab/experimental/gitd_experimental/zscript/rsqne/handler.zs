@@ -63,25 +63,25 @@ class RSQNE_Handler : EventHandler
 	// cached each tic from the cvars
 	bool cNeon, cLiquids, cBoss, cSplash, cMuzzle, cBeacons, cBlast, cDown, cShow, cVariety, cSheen;
 
-	static bool B(String n, bool def)
+	static bool B(Name n, bool def)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQGD_CvKeep.Find(n);
 		return c ? c.GetBool() : def;
 	}
 
 	int ReadSwitches()
 	{
-		cNeon = B("rsqne_neon", true);
-		cLiquids = B("rsqne_liquids", false);
-		cBoss = B("rsqne_boss", true);
-		cSplash = B("rsqne_splash", true);
-		cMuzzle = B("rsqne_muzzle", true);
+		cNeon = rsqne_neon;
+		cLiquids = rsqne_liquids;
+		cBoss = rsqne_boss;
+		cSplash = rsqne_splash;
+		cMuzzle = rsqne_muzzle;
 		cBeacons = false;   // Beacons are off for good (owner 2026-12-15 10:09: "well intentioned but disgusting", "just turn it off")
-		cBlast = B("rsqne_blast", true);
-		cDown = B("rsqne_down", true);
-		cShow = B("rsqne_showcase", false);
-		cVariety = B("rsqne_variety", false);
-		cSheen = B("rsqne_sheen", true);
+		cBlast = rsqne_blast;
+		cDown = rsqne_down;
+		cShow = rsqne_showcase;
+		cVariety = rsqne_variety;
+		cSheen = rsqne_sheen;
 		return (cNeon ? 1 : 0) | (cLiquids ? 2 : 0) | (cBoss ? 16 : 0)
 			| (cBeacons ? 32 : 0) | (cDown ? 128 : 0) | (cVariety ? 256 : 0) | (cSheen ? 512 : 0);
 	}
@@ -164,11 +164,11 @@ class RSQNE_Handler : EventHandler
 	{
 		// LIVING LIQUIDS AND LIQUID VARIETY OFF (owner 2026-12-16 14:18-14:19: "TURN IT OFF BY DEFAULT"): the new default, and once for a config that
 		// already has it on (rsqne_cfgver 1); after that the menu decides.
-		let ver = CVar.GetCVar("rsqne_cfgver", players[consoleplayer]);
+		let ver = RSQGD_CvKeep.Get("rsqne_cfgver", players[consoleplayer]);
 		if (ver && ver.GetInt() < 1)
 		{
-			let lq = CVar.GetCVar("rsqne_liquids", players[consoleplayer]);
-			let lv = CVar.GetCVar("rsqne_variety", players[consoleplayer]);
+			let lq = RSQGD_CvKeep.Get("rsqne_liquids", players[consoleplayer]);
+			let lv = RSQGD_CvKeep.Get("rsqne_variety", players[consoleplayer]);
 			if (lq) lq.SetBool(false);
 			if (lv) lv.SetBool(false);
 			ver.SetInt(1);

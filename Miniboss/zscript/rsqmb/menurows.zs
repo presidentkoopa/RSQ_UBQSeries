@@ -119,8 +119,8 @@ class OptionMenuItemRSQMBLDLiteLink : OptionMenuItemSubmenu
 
 	static bool LegenDoomHere()
 	{
-		if (CVar.FindCVar("LD_legendarymonsters")) return true;
-		String n = "LDPistol";
+		if (RSQMB_CvKeep.Find("LD_legendarymonsters")) return true;
+		Name n = 'LDPistol';
 		class<Actor> c = n;
 		return c != null;
 	}

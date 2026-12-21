@@ -132,21 +132,21 @@ class RSQMB_Tele : Thinker
 	// N, in tics (the header)
 	int Interval()
 	{
-		double sSlow = clamp(CF('rsqmb_tell_slow', 20.0), 3.0, 120.0);
-		double sFast = clamp(CF('rsqmb_tell_fast', 10.0), 3.0, 120.0);
+		double sSlow = clamp(rsqmb_tell_slow, 3.0, 120.0);
+		double sFast = clamp(rsqmb_tell_fast, 3.0, 120.0);
 		double k = RSQMB_Handler.RankFrac();   // rank.zs: Rank 0..100 (the World Tier 1..13 with Rank off)
 		double s = sSlow + (sFast - sSlow) * k;
-		s *= max(0.3, 1.0 - clamp(CF('rsqmb_tell_act_sooner', 0.15), 0.0, 0.5) * (act - 1));
+		s *= max(0.3, 1.0 - clamp(rsqmb_tell_act_sooner, 0.0, 0.5) * (act - 1));
 		return max(3 * TICRATE, int(s * TICRATE));
 	}
 
 	// one hit of the big attack (the header)
 	int Damage()
 	{
-		double d = clamp(CF('rsqmb_tell_dmg', 15.0), 1.0, 200.0);
-		d *= 1.0 + clamp(CF('rsqmb_tell_dmg_tier', 0.06), 0.0, 1.0) * (WorldTier() - 1);
-		d *= 1.0 + clamp(CF('rsqmb_tell_act_harder', 0.25), 0.0, 2.0) * (act - 1);
-		if (Big()) d *= clamp(CF('rsqmb_tell_dmg_big', 1.5), 0.5, 5.0);
+		double d = clamp(rsqmb_tell_dmg, 1.0, 200.0);
+		d *= 1.0 + clamp(rsqmb_tell_dmg_tier, 0.0, 1.0) * (WorldTier() - 1);
+		d *= 1.0 + clamp(rsqmb_tell_act_harder, 0.0, 2.0) * (act - 1);
+		if (Big()) d *= clamp(rsqmb_tell_dmg_big, 0.5, 5.0);
 		return max(1, int(round(d)));
 	}
 
@@ -178,7 +178,7 @@ class RSQMB_Tele : Thinker
 		else if (n ~== "RS_BlackFatsoEX") pers = BB_BOG;
 		else if (n ~== "RS_WhiteSGEX") pers = BB_BENELLUS;
 		if (Kit()) pers = BB_NONE;             // bigkit.zs: its own code decides, not the old personality
-		int force = CI('rsqmb_tell_attack', 0);
+		int force = rsqmb_tell_attack;
 		if (force >= 1 && force <= 3) { kind = force; return; }
 		String l = n.MakeLower();
 		static const String GUNNERS[] = { "zombie", "shotgun", "chaingun", "cguy", "sguy", "gunner", "rifle", "sergeant",
@@ -240,13 +240,13 @@ class RSQMB_Tele : Thinker
 	{
 		let mb = b.mb;
 		windAt = now;
-		windLen = int(clamp(CF('rsqmb_tell_windup', 3.0), 1.0, 8.0) * TICRATE);
+		windLen = int(clamp(rsqmb_tell_windup, 1.0, 8.0) * TICRATE);
 		// the roar: its own sight sound across the map, and the Arch-vile's charge
 		mb.A_StartSound(mb.SeeSound, CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NONE);
 		mb.A_StartSound("vile/start", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM);
 		// the room goes red: fight.zs RoomGlow (RSQ Glow In The Dark) while windAt is set; its own red light; a short red
 		// fade on the view of each player near it
-		if (CI('rsqmb_tell_red', 1) != 0)
+		if ((rsqmb_tell_red ? 1 : 0) != 0)
 		{
 			RedLight(true);
 			double al = 0.25;
@@ -290,7 +290,7 @@ class RSQMB_Tele : Thinker
 		return kind == TK_RING ? "shockwave ring" : (kind == TK_BEAM ? "traveling beam" : "projectile fan");
 	}
 
-	int WpHealth() { return max(1, Big() ? CI('rsqmb_wp_hp_big', 60) : CI('rsqmb_wp_hp', 40)); }
+	int WpHealth() { return max(1, Big() ? rsqmb_wp_hp_big : rsqmb_wp_hp); }
 
 	// THE LAYOUTS: (across its width as a share of its radius, up its height as a share of it); on its front
 	void MakeWeakPoints(RSQMB_Handler h, PlayerPawn p)
@@ -426,7 +426,7 @@ class RSQMB_Tele : Thinker
 		if (openSt) { if (mb.CurState != poseSt && !(poseSt == openSt && Actor.InStateSequence(mb.CurState, openSt))) mb.SetState(poseSt, true); }
 		else if (poseSt && mb.MissileState && !Actor.InStateSequence(mb.CurState, mb.MissileState)) mb.SetState(poseSt, true);
 		if (!b.mb) return;
-		if ((now - windAt) % 4 == 0 && CI('rsqmb_tell_red', 1) != 0) RedLight(true);
+		if ((now - windAt) % 4 == 0 && (rsqmb_tell_red ? 1 : 0) != 0) RedLight(true);
 		int left = 0;
 		for (int i = 0; i < wps.Size(); i++)
 		{
@@ -450,7 +450,7 @@ class RSQMB_Tele : Thinker
 		// its WEAK! goes with it (held words fade when their actor dies); the last one is CRITICAL! over the Boss (DoBreak)
 		if (h) { let vr = h.VrService(); if (vr) vr.GetInt("word.clear", "WEAK!", 0, 0, w); }
 		// SECTION 9.1: a fight with no thralls (a Big Boss's) drops a health and armour burst for each one
-		if (DropsOn()) RSQMB_HealthBit.Burst(w.pos + (0, 0, w.height / 2), CI('rsqmb_wp_drop_health', 10), CI('rsqmb_wp_drop_armor', 10));
+		if (DropsOn()) RSQMB_HealthBit.Burst(w.pos + (0, 0, w.height / 2), rsqmb_wp_drop_health, rsqmb_wp_drop_armor);
 		if (h && h.debug) Console.Printf("RSQMB tell t%d: boss %d weak point %d broken (%s)", level.maptime, b.idx, w.slot, by ? by.GetClassName() : 'none');
 	}
 
@@ -468,8 +468,8 @@ class RSQMB_Tele : Thinker
 		RedLight(false);
 		Unpin(mb);
 		bool big = Big();
-		double secs = big ? clamp(CF('rsqmb_break_secs_big', 4.0), 0.5, 15.0) : clamp(CF('rsqmb_break_secs', 3.0), 0.5, 15.0);
-		brkMult = big ? clamp(CF('rsqmb_break_mult_big', 3.0), 1.0, 10.0) : clamp(CF('rsqmb_break_mult', 2.0), 1.0, 10.0);
+		double secs = big ? clamp(rsqmb_break_secs_big, 0.5, 15.0) : clamp(rsqmb_break_secs, 0.5, 15.0);
+		brkMult = big ? clamp(rsqmb_break_mult_big, 1.0, 10.0) : clamp(rsqmb_break_mult, 1.0, 10.0);
 		brkUntil = now + int(secs * TICRATE);
 		brkFinished = false;
 		brkCount++;
@@ -478,9 +478,9 @@ class RSQMB_Tele : Thinker
 		mb.A_StartSound("weapons/rocklx", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NONE);
 		Say(h, "CRITICAL!", mb, p);   // was BREAK! (owner 2026-11-24 23:38)
 		if (h) { h.FxLifeLost(b); let vr = h.VrService(); if (vr) vr.GetInt("pop", "", RGB_XH, 2.0, mb); }
-		if (DropsOn()) RSQMB_HealthBit.Burst(mb.pos + (0, 0, mb.height * 0.5), CI('rsqmb_break_drop_health', 40), CI('rsqmb_break_drop_armor', 25));
+		if (DropsOn()) RSQMB_HealthBit.Burst(mb.pos + (0, 0, mb.height * 0.5), rsqmb_break_drop_health, rsqmb_break_drop_armor);
 		// its thralls stagger with it (section 4: a staggered thrall can be finished)
-		if (CI('rsqmb_break_thralls', 1) != 0)
+		if ((rsqmb_break_thralls ? 1 : 0) != 0)
 			for (int i = 0; i < b.thr.Size(); i++)
 				if (b.thrState[i] == RSQMB_Boss.ST_ALIVE && b.thr[i] && b.thr[i].health > 0) StaggerThrall(h, b.thr[i], int(secs * TICRATE));
 		// the bog's BACKFIRE (BIG_BOSS.md 14): it chokes on its own acid
@@ -678,8 +678,8 @@ class RSQMB_Tele : Thinker
 	// A melee strike on it then is a finisher (finisher.zs).
 	void ThrallStep(RSQMB_Handler h, int now)
 	{
-		double pct = clamp(CF('rsqmb_thrall_stagger_hp', 25.0), 0.0, 90.0) / 100.0;
-		int tics = int(clamp(CF('rsqmb_thrall_stagger_secs', 2.0), 0.0, 10.0) * TICRATE);
+		double pct = clamp(rsqmb_thrall_stagger_hp, 0.0, 90.0) / 100.0;
+		int tics = int(clamp(rsqmb_thrall_stagger_secs, 0.0, 10.0) * TICRATE);
 		if (pct > 0 && tics > 0)
 			for (int i = 0; i < b.thr.Size(); i++)
 			{
@@ -796,7 +796,7 @@ extend class RSQMB_Boss
 
 extend class RSQMB_Handler
 {
-	static clearscope bool TeleOn() { return CI('rsqmb_tell', 1) != 0; }
+	static clearscope bool TeleOn() { return (rsqmb_tell ? 1 : 0) != 0; }
 
 	// WorldTick: a telegraph for every bound Boss (it runs itself, RSQMB_Tele.Tick); the finishers due (finisher.zs)
 	void TeleTick()
@@ -810,7 +810,7 @@ extend class RSQMB_Handler
 	}
 
 	// fight.zs RoomGlow: red while it winds up
-	static bool TeleRed(RSQMB_Boss b) { return b && b.tele && b.tele.windAt > 0 && CI('rsqmb_tell_red', 1) != 0; }
+	static bool TeleRed(RSQMB_Boss b) { return b && b.tele && b.tele.windAt > 0 && (rsqmb_tell_red ? 1 : 0) != 0; }
 }
 
 // ============================================================================

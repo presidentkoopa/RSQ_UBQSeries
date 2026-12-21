@@ -40,8 +40,7 @@ class RS_BDHue : Inventory
 
 	override void DetachFromOwner()
 	{
-		let c = RSQMN_CvKeep.Find('rsq_mon_art_debug');
-		if (c && c.GetBool() && owner && !owner.bDestroyed) Console.Printf("RSART t%d hue %d taken off a living %s", level.maptime, col, owner.GetClassName());
+		if (rsq_mon_art_debug && owner && !owner.bDestroyed) Console.Printf("RSART t%d hue %d taken off a living %s", level.maptime, col, owner.GetClassName());
 		Super.DetachFromOwner();
 	}
 

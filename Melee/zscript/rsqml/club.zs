@@ -77,7 +77,7 @@ class RSQML_ClubSync : StaticEventHandler
 		EventHandler.SendNetworkEvent("RSQML_cs", a, b, yw);
 	}
 
-	static ui bool OpenVR() { let c = RSQML_CvKeep.Find('vr_mode'); return c && c.GetInt() == 10; }
+	static ui bool OpenVR() {  return vr_mode == 10; }
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
@@ -351,14 +351,14 @@ class RSQML_Club : StaticEventHandler
 		flag.SetInt(1);
 		Console.Printf("\c[Gold]rsqml club: BD22 VR Reloaded's settings carried into RSQ Melee (once):%s", said);
 	}
-	static String CopyI(String from, String to)
+	static String CopyI(Name from, String to)
 	{
 		let a = RSQML_CvKeep.Find(from), b = RSQML_CvKeep.Find(to);
 		if (!a || !b) return "";
 		b.SetInt(a.GetInt());
 		return String.Format(" %s=%d", to, a.GetInt());
 	}
-	static String CopyF(String from, String to)
+	static String CopyF(Name from, String to)
 	{
 		let a = RSQML_CvKeep.Find(from), b = RSQML_CvKeep.Find(to);
 		if (!a || !b) return "";
@@ -416,8 +416,7 @@ class RSQML_Club : StaticEventHandler
 		double ps = mo.Level.pixelstretch;
 		if (ps <= 0) ps = 1.2;
 		int btn = ((p.cmd.buttons & BT_ATTACK) != 0 ? 1 : 0) | ((p.cmd.buttons & BT_ALTATTACK) != 0 ? 2 : 0);
-		let cv = RSQML_CvKeep.Find('vr_control_scheme');
-		int lh = (cv && cv.GetInt() >= 10) ? 2 : 0;
+		int lh = (vr_control_scheme >= 10) ? 2 : 0;
 		Send(mo, RSQML_ClubVR.HandPos(mo), RSQML_ClubVR.HandDir(mo, 0, 0, ps), RSQML_ClubVR.HandDir(mo, 90, 0, ps), btn, RSQML_ClubPose.MAIN | lh);
 		Send(mo, RSQML_ClubVR.OffPos(mo), RSQML_ClubVR.OffDir(mo, 0, 0, ps), RSQML_ClubVR.OffDir(mo, 90, 0, ps), btn, RSQML_ClubPose.OFF | lh);
 	}
@@ -666,11 +665,11 @@ class RSQML_ClubHand play
 		pBod = ph.bod[0];
 		pByaw = ph.byaw[0];
 		pStamp = ph.stamp[0];
-		vu = CVarF('vr_vunits_per_meter', 34);
-		ws = CVarF('vr_weaponScale', 1.02);
-		ox = CVarF('vr_3dweaponOffsetX', 0);
-		oy = CVarF('vr_3dweaponOffsetY', 0);
-		oz = CVarF('vr_3dweaponOffsetZ', 0);
+		vu = vr_vunits_per_meter;
+		ws = vr_weaponScale;
+		ox = vr_3dweaponOffsetX;
+		oy = vr_3dweaponOffsetY;
+		oz = vr_3dweaponOffsetZ;
 		return true;
 	}
 
@@ -726,8 +725,7 @@ class RSQML_ClubHand play
 	// -- the tracking space turning, which no pair of arms does. Answers the angle, 0 otherwise. Asked only with no step kept.
 	double FrameTurn(PlayerPawn mo)
 	{
-		let cv = CVar.FindCVar('vr_snapTurn');
-		double snap = cv ? cv.GetFloat() : 45.0;
+		double snap = vr_snapTurn;
 		if (snap <= SNAP_DEG) return 0;
 		let m = RSQML_Club.PoseOf(mo, RSQML_ClubPose.MAIN);
 		let o = RSQML_Club.PoseOf(mo, RSQML_ClubPose.OFF);
@@ -952,7 +950,7 @@ class RSQML_ClubHand play
 			if (RSQML_BarrelAim.Struck(mo, at, at, IsButt(k) ? "butt strike" : "pistol whip", off ? 1 : 0, t)) { if (!off) Buzz(mo); }
 			return;   // a barrel is never clubbed while Any Blow owns it (a second touch inside the cooldown does nothing)
 		}
-		if (RSQML.SVI("rsqml_barrel_launch", 1) != 0 && RSQML_Gloves.IsBarrel(t))
+		if (RSQML.MV((rsqml_barrel_launch ? 1 : 0)) != 0 && RSQML_Gloves.IsBarrel(t))
 		{
 			Vector3 bd = dir.Length() > 0.0001 ? dir : (cos(mo.angle), sin(mo.angle), 0);
 			if (RSQML_FlyingBarrel.Launch(mo, t, bd, IsButt(k) ? "butt strike" : "pistol whip", off ? 1 : 0))
@@ -1139,8 +1137,7 @@ class RSQML_BDPunch play
 		if (!turnG) turnG = new('RSQML_TurnGuard');
 		turnG.Note(mo.angle);
 		if (!on) { count = 0; ready = false; return; }
-		let cv = RSQML_CvKeep.Find('vr_vunits_per_meter');
-		double vu = cv ? cv.GetFloat() : 34;
+		double vu = vr_vunits_per_meter;
 		if (vu <= 0) vu = 34;
 		Vector3 d = hand - RSQML_ClubSync.Body(mo);
 		double c = cos(mo.angle), s = sin(mo.angle);

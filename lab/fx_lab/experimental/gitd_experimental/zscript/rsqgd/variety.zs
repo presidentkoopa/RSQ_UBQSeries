@@ -45,9 +45,9 @@ extend class RSQGD_Handler
 
 	void VarietySettings()
 	{
-		int v = I("rsqgd_variety", 1);
-		vDriftMin = clamp(I("rsqgd_drift_min", 6), 1, 60);
-		vDriftRange = clamp(I("rsqgd_drift_range", 90), 10, 360);
+		int v = rsqgd_variety;
+		vDriftMin = clamp(rsqgd_drift_min, 1, 60);
+		vDriftRange = clamp(rsqgd_drift_range, 10, 360);
 		if (v == 1)
 		{
 			// EXPERIMENTAL: random room colours (owner 2026-12-15: texture-matched rooms made Doom 2 maps all brown, since
@@ -56,8 +56,8 @@ extend class RSQGD_Handler
 		}
 		else if (v == 2)
 		{
-			vRoom = I("rsqgd_roomcol", 0); vHarm = I("rsqgd_harmony", 0); vDrift = B("rsqgd_drift", false);
-			vMixShapes = B("rsqgd_mixpulse", false); vSky = B("rsqgd_skytint", false);
+			vRoom = rsqgd_roomcol; vHarm = rsqgd_harmony; vDrift = rsqgd_drift;
+			vMixShapes = rsqgd_mixpulse; vSky = rsqgd_skytint;
 		}
 		else { vRoom = 0; vHarm = 0; vDrift = false; vMixShapes = false; vSky = false; }
 	}
@@ -392,7 +392,7 @@ extend class RSQGD_Handler
 		int n = group.Size();
 		shp.Clear(); srate.Clear(); sdepth.Clear();
 		anyShape = false;
-		int gb = I("rsqgd_groupby", 0);
+		int gb = rsqgd_groupby;
 		bool byTag = gb == 1 || (gb == 0 && (activeProfile == 2 || activeProfile == 0));
 		bool rooms = roomOf.Size() == n;
 		// (Hue Drift only as the profile's own: a room turning through every colour would undo the texture colours and the scheme)
@@ -526,7 +526,7 @@ extend class RSQGD_Handler
 			hues = hues .. String.Format("%s%.0f", k ? "/" : "", hh - 360 * floor(hh / 360));
 		}
 		Console.Printf("[RSQGD] variety %d: rooms %s, harmony %s (scheme %s, hues %s), drift %s (%d min, range %d), mixed pulses %s, sky %s",
-			I("rsqgd_variety", 1), vRoom == 0 ? "Random" : (vRoom == 1 ? "By Texture" : "Mixed"), SchemeName(vHarm), SchemeName(vScheme),
+			rsqgd_variety, vRoom == 0 ? "Random" : (vRoom == 1 ? "By Texture" : "Mixed"), SchemeName(vHarm), SchemeName(vScheme),
 			hues == "" ? "-" : hues, vDrift ? "on" : "off", vDriftMin, vDriftRange, vMixShapes ? "on" : "off", vSky ? "on" : "off");
 		Console.Printf("[RSQGD] families: warm %d tech %d flesh %d metal %d nature %d unknown %d; sky %s color %06X, %d sky rooms",
 			fc[1], fc[2], fc[3], fc[4], fc[5], fc[0], skyName, skyTint & 0xFFFFFF, nsky);

@@ -423,14 +423,14 @@ class RSQGO_Chunk : Actor
 	// BDCVarInfo[PlayerNumber()] with a chunk as activator, index -1, which is never 1: Phase 0's finding.)
 	action void RSQGO_Janitor()
 	{
-		let cv = CVar.FindCVar('zdoombrutaljanitor');
+		let cv = RSQGO_CvKeep.Find('zdoombrutaljanitor');
 		if ((cv && cv.GetInt() == 1) || deathmatch) invoker.lowGfx = true;
 	}
 
 	// BDCHeckJanitor2: LowGraphicsMode unless bd_infinitecasings is on (a casing rests 210 tics, then goes).
 	action void RSQGO_Janitor2()
 	{
-		let cv = CVar.FindCVar('bd_infinitecasings');
+		let cv = RSQGO_CvKeep.Find('bd_infinitecasings');
 		if (!cv || cv.GetInt() == 0) invoker.lowGfx = true;
 	}
 
@@ -438,7 +438,7 @@ class RSQGO_Chunk : Actor
 	// one tic later; here at once).
 	action state RSQGO_Janitor3(statelabel lbl)
 	{
-		let cv = CVar.FindCVar('zdoombrutaljanitor');
+		let cv = RSQGO_CvKeep.Find('zdoombrutaljanitor');
 		if (cv && cv.GetInt() == 1) return ResolveState(lbl);
 		return null;
 	}

@@ -199,7 +199,7 @@ class RSQML_FlyingBarrel : Actor
 			pmo.A_StartSound("rsqml/buttshove", CHAN_AUTO, 0, 1.0);
 			if (RSQML.Debug() > 0) Console.Printf("RSQML sound t%d: buttshove (a barrel)", level.maptime);
 		}
-		if (RSQML.SVI("rsqml_barrel_slowmo", 1) != 0)
+		if (RSQML.MV((rsqml_barrel_slowmo ? 1 : 0)) != 0)
 		{
 			let sm = RSQML.Svc("RSQSM_Service");
 			if (sm) sm.GetInt("start.barrel", "", SLOW_MS, 0);

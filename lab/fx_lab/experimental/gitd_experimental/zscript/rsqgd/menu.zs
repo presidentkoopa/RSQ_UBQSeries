@@ -12,7 +12,7 @@ class OptionMenuItemRSQGDProfile : OptionMenuItem
 	OptionMenuItemRSQGDProfile Init(String label, Name cv, int namedOnly = 0, String cond = "")
 	{
 		Super.Init(label, cv);
-		mCVar = CVar.FindCVar(cv);
+		mCVar = RSQGD_CvKeep.Find(cv);
 		mFirst = namedOnly ? RSQGD_Profiles.FIRST_NAMED : 0;
 		mCond = RSQGD_Cond.Make(cond);
 		return self;
@@ -66,9 +66,8 @@ class OptionMenuItemRSQGDPairing : OptionMenuItem
 	// none: it switched the darkness off, ddz_mode 0, with no word)
 	override bool IsGrayed()
 	{
-		if (!CVar.FindCVar("ddz_mode")) return true;
-		let pc = CVar.FindCVar("rsqgd_profile");
-		return pc && pc.GetInt() < RSQGD_Profiles.FIRST_NAMED;
+		if (!RSQGD_CvKeep.Find("ddz_mode")) return true;
+		return rsqgd_profile < RSQGD_Profiles.FIRST_NAMED;
 	}
 	override bool Selectable() { return !IsGrayed(); }
 
@@ -80,7 +79,7 @@ class OptionMenuItemRSQGDPairing : OptionMenuItem
 
 	override bool Activate()
 	{
-		let m = CVar.FindCVar("ddz_mode"), pr = CVar.FindCVar("ddz_preset"), pc = CVar.FindCVar("rsqgd_profile");
+		let m = RSQGD_CvKeep.Find("ddz_mode"), pr = RSQGD_CvKeep.Find("ddz_preset"), pc = RSQGD_CvKeep.Find("rsqgd_profile");
 		if (!m || !pr) return false;
 		int p = pc ? pc.GetInt() : 2;
 		if (p < RSQGD_Profiles.FIRST_NAMED) return false;   // Custom, Random Profile: no single pairing (GD6 / NEW-GD-A)
@@ -124,7 +123,7 @@ class RSQGD_Cond ui
 	{
 		for (int i = 0; i < cv.Size(); i++)
 		{
-			let c = CVar.FindCVar(cv[i]);
+			let c = RSQGD_CvKeep.Find(cv[i]);
 			if (!c) continue;
 			bool eq = c.GetInt() == val[i];
 			if (ne[i] ? !eq : eq) return true;
@@ -182,7 +181,7 @@ class OptionMenuItemRSQGDVOption : OptionMenuItemOption
 		mExp = expVal;
 		return self;
 	}
-	static int Variety() { let c = CVar.FindCVar("rsqgd_variety"); return c ? c.GetInt() : 1; }
+	static int Variety() {  return rsqgd_variety; }
 	override int GetSelection()
 	{
 		if (Variety() == 1)

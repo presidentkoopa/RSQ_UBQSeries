@@ -562,7 +562,7 @@ class RSQDG_GrabRuleService : Service play
 		Class<Actor> wcls = 'Weapon';
 		// by name at run time: a game without Doom's barrels (Selaco) has no such classes, and a class written
 		// here as a constant would stop the whole mod compiling there (2026-11-13, Selaco VR)
-		String ebn = "ExplosiveBarrel", bbn = "BurningBarrel";
+		Name ebn = 'ExplosiveBarrel', bbn = 'BurningBarrel';
 		Class<Actor> eb = ebn;
 		Class<Actor> bb = bbn;
 		r.category = RSQDG_Policy.StandsFor(c, wcls) ? 'Weapons'

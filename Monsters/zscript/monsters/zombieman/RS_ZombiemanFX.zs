@@ -71,7 +71,7 @@ class RS_Zom play   // play scope: SetTier touches inventories from PostBeginPla
 		int zv = random(0, 2);
 		int an = random(0, 359);
 		if (!mo) return;
-		if (CV('rs_ch_colorblind', 0) != 1) { random[SpawnActor](0, 255); return; }
+		if (rs_ch_colorblind != 1) { random[SpawnActor](0, 255); return; }
 		mo.A_SpawnItemEx(gem, 0, 0, 32, xv, 0, zv, an, SXF_NOCHECKPOSITION);
 	}
 }
@@ -122,7 +122,7 @@ class RS_ColorTierIconCH : Actor
 	Spawn:
 		TNT1 A 0;
 	Fly:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_colorblind', 0) == 1, "Show");
+		TNT1 A 0 A_JumpIf(rs_ch_colorblind == 1, "Show");
 	Death:
 		TNT1 A 0;
 		Stop;
@@ -296,7 +296,7 @@ class RS_AbyssShotIdentifier : Actor
 	Spawn:
 		TNT1 A 0;
 	Fly:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyssmark', 0) == 1, "Show");
+		TNT1 A 0 A_JumpIf(rs_ch_abyssmark == 1, "Show");
 		Stop;
 	Show:
 		A8Y5 A 6 Bright;

@@ -253,9 +253,9 @@ class wr_StatEvents : EventHandler
 	// were being dropped.
 	const ATTRIB_WINDOW = 70;
 
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 
@@ -711,9 +711,9 @@ class wr_StatEvents : EventHandler
 // mod's fields.
 class wr_StatTracker
 {
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

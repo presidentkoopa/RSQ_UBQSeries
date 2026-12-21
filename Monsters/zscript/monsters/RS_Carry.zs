@@ -48,9 +48,9 @@
 
 class RS_Carry play
 {
-	static bool Debug() { let c = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug'); return c && c.GetBool(); }
-	static clearscope class<Inventory> Inv(String n) { class<Inventory> c = n; return c; }
-	static clearscope bool Has(Actor a, String n) { let c = Inv(n); return a && c && a.FindInventory(c); }
+	static bool Debug() {  return rsq_mon_bdtier_debug; }
+	static clearscope class<Inventory> Inv(Name n) { class<Inventory> c = n; return c; }
+	static clearscope bool Has(Actor a, Name n) { let c = Inv(n); return a && c && a.FindInventory(c); }
 	static int CVI(Name n, int def) { let c = RSQMN_CvKeep.Find(n); return c ? c.GetInt() : def; }
 
 	// LegenDoom's LD_legendarymonsters: 0 a legendary is only marked, 1 it rises at half health (healed, boosted), 2 it is
@@ -268,7 +268,7 @@ class RS_CarryFirst : EventHandler
 			r.info = null;
 			if (r.wake)
 			{
-				String hn = "champion_Handler";
+				Name hn = 'champion_Handler';
 				class<StaticEventHandler> hc = hn;
 				let ch = hc ? RSQMN_CvKeep.Handler(hc) : null;
 				if (ch)

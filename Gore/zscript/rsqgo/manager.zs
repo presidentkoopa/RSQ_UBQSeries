@@ -237,17 +237,17 @@ class RSQGO_Manager : EventHandler
 
 	bool IsOn()
 	{
-		if (!cvOn) cvOn = CVar.FindCVar("rsqgo_on");
+		if (!cvOn) cvOn = RSQGO_CvKeep.Find("rsqgo_on");
 		return cvOn && cvOn.GetBool();
 	}
 
 	// once per install: an ini saved before 2026-11-27 18:37 holds rsqgo_on = false, the old default (CVARINFO rsqgo_cfgver)
 	override void OnRegister()
 	{
-		let ver = CVar.FindCVar("rsqgo_cfgver");
+		let ver = RSQGO_CvKeep.Find("rsqgo_cfgver");
 		if (ver && ver.GetInt() < 1)
 		{
-			let on = CVar.FindCVar("rsqgo_on");
+			let on = RSQGO_CvKeep.Find("rsqgo_on");
 			if (on) on.SetBool(true);
 			ver.SetInt(1);
 		}
@@ -268,7 +268,7 @@ class RSQGO_Manager : EventHandler
 	void Prebuild()
 	{
 		prebuilt = true;
-		String bn = "Brutal_Blood";       // a String, not a literal: a literal would be resolved at compile time
+		Name bn = 'Brutal_Blood';       // a String, not a literal: a literal would be resolved at compile time
 		Class<Actor> bd = bn;
 		if (!bd) return;
 		// 2026-12-12 code read: RSQ FX and Monster Rounds no longer need rsqgo_on (CheckReplacement), so the card table
@@ -502,7 +502,7 @@ class RSQGO_Manager : EventHandler
 	// (p_actionfunctions.cpp DoRadiusGive): a living player whose centre is within `radius` of the blood and who can see
 	// it. One more rule here: that player's own Screen Blood row (rsqgo_screen, userinfo, so every machine reads the
 	// same value for that player). Every player is tested, never just the console player.
-	void GiveScreenBlood(String cls, Vector3 pos, double radius)
+	void GiveScreenBlood(Name cls, Vector3 pos, double radius)
 	{
 		Class<Inventory> ic = cls;
 		if (!ic) return;
@@ -514,7 +514,7 @@ class RSQGO_Manager : EventHandler
 			Vector3 diff = level.Vec3Diff(pos, mo.pos);
 			diff.z += mo.height * 0.5;
 			if (diff.Length() > radius) continue;
-			let cv = CVar.GetCVar("rsqgo_screen", players[i]);
+			let cv = RSQGO_CvKeep.Get("rsqgo_screen", players[i]);
 			if (cv && !cv.GetBool()) continue;
 			if (!SeesPoint(mo, pos)) continue;
 			mo.GiveInventory(ic, 1);

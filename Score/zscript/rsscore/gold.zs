@@ -26,8 +26,7 @@ class RS_ScoreGold : EventHandler
 {
 	static bool LogOn()
 	{
-		let c = CVar.FindCVar("rs_score_gold_log");
-		return c && c.GetBool();
+		return rs_score_gold_log;
 	}
 
 	static RS_ScoreTracker TrackerOf(Actor pawn)

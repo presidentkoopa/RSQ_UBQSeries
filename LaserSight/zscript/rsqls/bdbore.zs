@@ -101,8 +101,7 @@ class RSQLS_BDBore play
 		if (!got || !mo || !mo.OverrideAttackPosDir) return false, (0, 0, 0), (0, 0, 0);
 		double ps = mo.Level.pixelstretch;
 		if (ps <= 0) ps = 1.2;
-		let cv = CVar.FindCVar("vr_vunits_per_meter");
-		double vu = cv ? cv.GetFloat() : 34;
+		double vu = vr_vunits_per_meter;
 		if (vu <= 0) vu = 34;
 		Vector3 hp = (h == 0) ? mo.AttackPos : mo.OffhandPos;
 		Vector3 w3 = (Axis(mo, h, 0, 0, ps) * f + Axis(mo, h, 90, 0, ps) * l + Axis(mo, h, 0, 90, ps) * u) * (vu / 100.0);

@@ -16,7 +16,7 @@ class RSTL_ResetGuard : StaticEventHandler
 		if (rstl_resettest == 1)
 		{
 			if (!test) { test = new("OptionMenuItemRSTLResetSeries").Init(null, "", ""); test.MenuEvent(Menu.MKEY_MBYes, false); }
-			else if (!test.Step()) { test = null; CVar.FindCVar("rstl_resettest").SetInt(0); }
+			else if (!test.Step()) { test = null; RSTL_CvKeep.Find("rstl_resettest").SetInt(0); }
 			return;
 		}
 		// TEST: 1..99 picks style n - 1 as the row would; 1PP SS takes part P (1 Light, 2 Lines, 3 Sky) of style SS - 1
@@ -24,7 +24,7 @@ class RSTL_ResetGuard : StaticEventHandler
 		if (rstl_looktest > 0)
 		{
 			int lt = rstl_looktest;
-			CVar.FindCVar("rstl_looktest").SetInt(0);
+			RSTL_CvKeep.Find("rstl_looktest").SetInt(0);
 			if (lt < 100) RSTL_Looks.Choose(lt - 1);
 			else if (lt < 400) RSTL_Looks.ChoosePart(lt % 100 - 1, lt / 100);
 			else if (lt >= 901 && lt <= 903) Console.Printf("RSTL style test: saved %d settings to slot %d", RSTL_Looks.SaveMine(lt - 901), lt - 900);
@@ -87,7 +87,7 @@ extend class RSTL_Handler
 		}
 		int i = bnStep - 1;
 		String cn = BenchCVar(i);
-		let cv = cn != "" ? CVar.FindCVar(cn) : null;
+		let cv = cn != "" ? RSTL_CvKeep.Find(cn) : null;
 		if (bnTic == 0 && cv) { bnKeep = cv.GetFloat(); cv.SetFloat(0); }
 		int settle = rstl_bench == 2 ? 3 : 35, meas = rstl_bench == 2 ? 6 : 105;
 		if (bnTic == settle) { bnFrames = 0; bnT0 = MSTime(); }      // a second to settle, then three measured
@@ -107,7 +107,7 @@ extend class RSTL_Handler
 		if (BenchName(bnStep - 1) == "")
 		{
 			bnStep = 0;
-			CVar.FindCVar("rstl_bench").SetInt(0);
+			RSTL_CvKeep.Find("rstl_bench").SetInt(0);
 			Console.Printf("\cfRSTL frame rate test done\c-: everything is back as it was. The lines above are in the log too.");
 		}
 	}

@@ -86,10 +86,10 @@ class RSQFF_Handler : EventHandler
 
 	static RSQFF_Handler Get() { return RSQFF_Handler(RSQFF_CvKeep.Handler("RSQFF_Handler")); }
 
-	static bool On() { let c = RSQFF_CvKeep.Find("rsqff_on"); return !c || c.GetBool(); }
-	static bool PFlag(PlayerInfo p, String n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
-	static double PNum(PlayerInfo p, String n, double d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
-	static double SNum(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static bool On() {  return rsqff_on; }
+	static bool PFlag(PlayerInfo p, Name n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static double PNum(PlayerInfo p, Name n, double d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static double SNum(Name n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static bool Debug(PlayerInfo p) { return p && PFlag(p, "rsqff_debug", false); }
 
 	static bool IsLit(int n)
@@ -98,7 +98,7 @@ class RSQFF_Handler : EventHandler
 		return h && n >= 0 && n < MAXPLAYERS && h.phase[n] == PH_LIT;
 	}
 
-	static int BurnTics() { return int(clamp(SNum("rsqff_burn", 60), 5, 900) * TICRATE); }
+	static int BurnTics() { return int(clamp(double(rsqff_burn), 5, 900) * TICRATE); }
 
 	// ================================================================ input (ui)
 	// The off-hand grip as raw keys (RSQ Tactical Rig's way): QuestZDoom sends it as KEY_PAD_RTHUMB (443), or
@@ -190,7 +190,7 @@ class RSQFF_Handler : EventHandler
 		RSQFF_Held(w).burning = false;
 		RSQFF_Held(w).prevOff = prevOff[n];   // 2026-11-27 (owner, F6: "remember it across maps"): it rides the item too
 		takeTic[n] = level.maptime;
-		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);   // FF1: Sounds gates it
+		if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);   // FF1: Sounds gates it
 		RSQFF_Buzzer.Start(pmo, 1, 0.25, 3);
 		if (Debug(p)) Console.Printf("RSQFF take t%d: a flare in the off hand (had %s), %d left in the pocket", level.maptime, prevOff[n] == "" ? "nothing" : prevOff[n], pmo.CountInv("RSQFF_Ammo"));
 	}
@@ -203,7 +203,7 @@ class RSQFF_Handler : EventHandler
 		phase[n] = PH_NONE;
 		pmo.GiveInventory("RSQFF_Ammo", 1);
 		OffBack(pmo, n);
-		if (sound && SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
+		if (sound && (rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
 		if (Debug(pmo.player)) Console.Printf("RSQFF back t%d: in the pocket again (%d)", level.maptime, pmo.CountInv("RSQFF_Ammo"));
 	}
 
@@ -223,7 +223,7 @@ class RSQFF_Handler : EventHandler
 		}
 		carrier[n] = c;
 		carryOk[n] = false;
-		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/strike", CHAN_AUTO, 0, 0.8);
+		if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/strike", CHAN_AUTO, 0, 0.8);
 		RSQFF_Buzzer.Start(pmo, 1, 0.6, 6);
 		if (Debug(pmo.player)) Console.Printf("RSQFF light t%d: struck by %s, burns %d s", level.maptime, how == 1 ? "the trigger" : "a flick", BurnTics() / TICRATE);
 	}
@@ -305,7 +305,7 @@ class RSQFF_Handler : EventHandler
 		if (pc) want = Weapon(pmo.FindInventory(pc));
 		if (!want)
 		{
-			String hn = "RSQ_Hands";      // a String: a quoted class name would be resolved when the script compiles
+			Name hn = 'RSQ_Hands';      // a String: a quoted class name would be resolved when the script compiles
 			class<Weapon> hc = hn;
 			if (hc) want = Weapon(pmo.FindInventory(hc));
 		}
@@ -400,7 +400,7 @@ class RSQFF_Handler : EventHandler
 	// one that went dark last lights again.
 	private void Budget()
 	{
-		int cap = clamp(int(SNum("rsqff_cap", 3)), 0, 32);
+		int cap = clamp(int(double(rsqff_cap)), 0, 32);
 		int live = 0;
 		for (int i = lit.Size() - 1; i >= 0; i--)
 		{
@@ -436,7 +436,7 @@ class RSQFF_Handler : EventHandler
 			int on = 0;
 			for (int i = 0; i < lit.Size(); i++) if (lit[i].lightOn) on++;
 			Console.Printf("RSQFF lights t%d: %d burning, %d giving light (cap %d, radius %d%s), peak %d", level.maptime, lit.Size(), on, cap,
-				int(SNum("rsqff_radius", 140)), SNum("rsqff_subdued", 0) > 0 ? " subdued" : "", lightsPeak);
+				int(double(rsqff_radius)), (rsqff_subdued ? 1.0 : 0.0) > 0 ? " subdued" : "", lightsPeak);
 		}
 	}
 
@@ -721,7 +721,7 @@ class RSQFF_Handler : EventHandler
 		bool first = !pmo.FindInventory("RSQFF_Given");
 		if (!first && !respawn) return;
 		if (first) pmo.GiveInventory("RSQFF_Given", 1);
-		int want = clamp(int(SNum("rsqff_start", 2)), 0, 24);
+		int want = clamp(int(double(rsqff_start)), 0, 24);
 		if (pmo.CountInv("RSQFF_Ammo") < want) pmo.SetInventory("RSQFF_Ammo", want);
 	}
 
@@ -799,9 +799,9 @@ class RSQFF_Handler : EventHandler
 		Migrate();
 		if (e.IsSaveGame || e.IsReopen || !On()) return;
 		// THE POCKET (rsqff_pocket, off): topped up at each new level
-		if (SNum("rsqff_pocket", 0) > 0)
+		if ((rsqff_pocket ? 1.0 : 0.0) > 0)
 		{
-			int want = clamp(int(SNum("rsqff_pocket_n", 4)), 1, 24);
+			int want = clamp(int(double(rsqff_pocket_n)), 1, 24);
 			for (int n = 0; n < MAXPLAYERS; n++)
 				if (playeringame[n] && players[n].mo && players[n].mo.CountInv("RSQFF_Ammo") < want) players[n].mo.SetInventory("RSQFF_Ammo", want);
 		}
@@ -814,8 +814,8 @@ class RSQFF_Handler : EventHandler
 	// netplay (the same items, the same synced random table). Not on a save or a revisited hub map.
 	private void Scatter()
 	{
-		if (SNum("rsqff_scatter", 1) <= 0) return;
-		int cap = clamp(int(SNum("rsqff_boxes", 2)), 0, 16);
+		if ((rsqff_scatter ? 1.0 : 0.0) <= 0) return;
+		int cap = clamp(int(double(rsqff_boxes)), 0, 16);
 		Array<Inventory> items;
 		let it = ThinkerIterator.Create("Inventory");
 		Inventory i;

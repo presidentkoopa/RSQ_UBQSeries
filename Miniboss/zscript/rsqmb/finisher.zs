@@ -65,7 +65,7 @@ extend class RSQMB_Handler
 		if (t == 'Saw' || t == 'Cut')
 		{
 			let v = e.Thing;
-			double reach = clamp(CF('rsqmb_fin_reach', 2.5), 0.5, 10.0) * 32.0;
+			double reach = clamp(rsqmb_fin_reach, 0.5, 10.0) * 32.0;
 			if (v && p && v.Distance2D(p) <= v.radius + p.radius + reach) return FG_BLADES;
 		}
 		return -1;
@@ -97,11 +97,11 @@ extend class RSQMB_Handler
 	{
 		switch (g)
 		{
-		case FG_FISTS: return CI('rsqmb_fin_fists', 1) != 0;
-		case FG_SABER: return CI('rsqmb_fin_saber', 1) != 0;
-		case FG_SHIELDSAW: return CI('rsqmb_fin_shieldsaw', 1) != 0;
-		case FG_WHIP: return CI('rsqmb_fin_whip', 1) != 0;
-		case FG_BLADES: return CI('rsqmb_fin_blades', 1) != 0;
+		case FG_FISTS: return (rsqmb_fin_fists ? 1 : 0) != 0;
+		case FG_SABER: return (rsqmb_fin_saber ? 1 : 0) != 0;
+		case FG_SHIELDSAW: return (rsqmb_fin_shieldsaw ? 1 : 0) != 0;
+		case FG_WHIP: return (rsqmb_fin_whip ? 1 : 0) != 0;
+		case FG_BLADES: return (rsqmb_fin_blades ? 1 : 0) != 0;
 		}
 		return false;
 	}
@@ -114,7 +114,7 @@ extend class RSQMB_Handler
 	// WorldThingDamaged (handler.zs): a melee strike on a staggered thrall or on a Boss in BREAK!
 	void FinDamaged(WorldEvent e)
 	{
-		if (!e.Thing || e.Damage <= 0 || bosses.Size() == 0 || CI('rsqmb_fin', 1) == 0) return;
+		if (!e.Thing || e.Damage <= 0 || bosses.Size() == 0 || (rsqmb_fin ? 1 : 0) == 0) return;
 		let b = RSQMB_Service.BossOf(e.Thing);
 		if (!b || b.done || !b.tele) return;
 		Actor p = PlayerOf(e.DamageSource);
@@ -143,7 +143,7 @@ extend class RSQMB_Handler
 			let b = v ? RSQMB_Service.BossOf(v) : null;
 			bool isBoss = b && b.mb == v;
 			int k = isBoss ? 2 : 1;
-			int hp = max(0, CI('rsqmb_fin_health', 25)) * k, ar = max(0, CI('rsqmb_fin_armor', 15)) * k, sc = max(0, CI('rsqmb_fin_score', 250)) * k;
+			int hp = max(0, rsqmb_fin_health) * k, ar = max(0, rsqmb_fin_armor) * k, sc = max(0, rsqmb_fin_score) * k;
 			int gotH = 0, gotA = 0;
 			int h0 = p.health;
 			if (hp > 0) { p.GiveBody(hp); gotH = p.health - h0; }
@@ -160,7 +160,7 @@ extend class RSQMB_Handler
 			RSQMB_VRFin.FinSlow(p, isBoss, i < finWhy.Size() ? finWhy[i] : "PUNCH");
 			p.A_StartSound("misc/p_pkup", CHAN_AUTO, CHANF_LOCAL | CHANF_OVERLAP, 1.0, ATTN_NONE);
 			// a thrall finished dies (Extreme: Brutal Doom's gibs); never the Boss
-			if (v && !isBoss && v.health > 0 && CI('rsqmb_fin_kill', 1) != 0)
+			if (v && !isBoss && v.health > 0 && (rsqmb_fin_kill ? 1 : 0) != 0)
 				v.DamageMobj(p, p, v.health + 1000, 'Extreme', DMG_FORCED | DMG_NO_ARMOR | DMG_THRUSTLESS);
 			if (debug) Console.Printf("RSQMB FINISHER paid t%d: +%d health, +%d armor, %d Score (%s)", level.maptime, gotH, gotA, sc, isBoss ? "the Boss, x2" : "a thrall");
 		}

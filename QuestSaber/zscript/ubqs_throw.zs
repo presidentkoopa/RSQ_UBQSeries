@@ -124,7 +124,7 @@ class UBQS_Throw play
 
 	// ---- units: map units a tic <-> real m/s. Across the ground a map unit is 1 / vu metres; up and down the engine's
 	// vertical squash (pixelstretch) makes it ps / vu.
-	clearscope static double Vu() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34.0; return v > 0 ? v : 34.0; }
+	clearscope static double Vu() {  double v = vr_vunits_per_meter; return v > 0 ? v : 34.0; }
 	clearscope static double Ps(Actor a) { double p = a ? a.Level.pixelstretch : 1.2; return p > 0.1 ? p : 1.2; }
 	// a map velocity (units a tic) in real m/s
 	clearscope static double Mps(Actor a, Vector3 v) { return (v.x, v.y, v.z * Ps(a)).Length() / Vu() * TICRATE; }
@@ -412,7 +412,7 @@ class UBQS_Throw play
 	// ---- the rig's log: one line a release, only with the throw rig's probe loaded (tools/throwrig)
 	static void Log(PlayerPawn pmo, int h, String what, double readMps, double leaveMps)
 	{
-		if (!CVar.FindCVar("tpr_on")) return;
+		if (!UBQS_CvKeep.Find("tpr_on")) return;
 		Console.Printf("RSQTHROW UBQS t%d hand %d %s read %.2f leave %.2f", pmo ? pmo.Level.maptime : 0, h, what, readMps, leaveMps);
 	}
 }
@@ -513,8 +513,7 @@ class UBQS_ThrowSampler : StaticEventHandler
 		if (!mo || !mo.OverrideAttackPosDir || mo.AttackPos == mo.OffhandPos) return;
 		if (sendRole == 0) sendRole = WhoSends();
 		if (sendRole != 1) return;
-		let c = CVar.FindCVar('vr_mode');
-		Vector3 ref = (c && c.GetInt() == 10) ? e.ViewPos : (mo.pos.x, mo.pos.y, e.ViewPos.z);
+		Vector3 ref = (vr_mode == 10) ? e.ViewPos : (mo.pos.x, mo.pos.y, e.ViewPos.z);
 		int a = PackOff(mo.AttackPos - ref), b = PackOff(mo.OffhandPos - ref);
 		if (a == 0 || b == 0) return;
 		if (a == sentA && b == sentB && level.maptime - sentTic < 2 && level.maptime >= sentTic) return;

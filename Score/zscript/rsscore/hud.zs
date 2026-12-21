@@ -42,6 +42,18 @@
 // nothing.
 // ============================================================================
 
+// THE LAYOUT, WORKED OUT ONCE A TIC (structure lane, 2026-12-21). Measured with the series' full load order: this layout was
+// worked out 31 times a frame. This HUD needed it once; RSQ SlowMo, RSQ Miniboss, RSQ FnF and this HUD's own rows ask for
+// it by name (RS_ScoreService "hud.*"), three asks a place, and through each other. Everything it reads (settings, the
+// screen's size, the guns whose gauges are up) can only change on a tic or in a menu, so one answer serves every ask until
+// one of those does: the same numbers, worked out once. A Service because it is the one kind of object every scope can keep.
+class RSSC_HudKeep : Service
+{
+	int at, who, sw, sh, sig;             // what the kept answer was worked out for
+	double cx, cy, vw, vh;
+	static clearscope RSSC_HudKeep Get() { return RSSC_HudKeep(Service.Find("RSSC_HudKeep")); }
+}
+
 class RS_ScoreHUD : EventHandler
 {
 	const SCREEN_X    = 640;
@@ -59,14 +71,14 @@ class RS_ScoreHUD : EventHandler
 	// Version 1 (owner 11-11): Across 85 (the old default, the line over the main hand gauge's weapon name) becomes 50.
 	static ui void Migrate()
 	{
-		let ver = CVar.FindCVar("rs_score_cfgver");
+		let ver = RSSC_CvKeep.Find("rs_score_cfgver");
 		if (!ver || ver.GetInt() >= 6) return;
 		int from = ver.GetInt();
-		let x = CVar.FindCVar("rs_score_x");
+		let x = RSSC_CvKeep.Find("rs_score_x");
 		if (from < 1 && x && x.GetInt() == 85) x.SetInt(50);
 		// Version 2 (owner 11-11 23:56: "lower Score a few units more"): Down 10 (the old default) becomes 13; any other
 		// saved Down is kept. Between the hand gauges it is 3 units under their middle (GaugeShift keeps the move from 10).
-		let y = CVar.FindCVar("rs_score_y");
+		let y = RSSC_CvKeep.Find("rs_score_y");
 		if (from < 2 && y && y.GetInt() == 10) y.SetInt(13);
 		// Version 3 (owner 11-12 14:11: "i had asked for the bar to be lower, maybe it is and my settings need changed"):
 		// version 2 only moved a saved 10. Any saved Down under 13 becomes 13 now; one already lower on the screen is kept.
@@ -75,15 +87,15 @@ class RS_ScoreHUD : EventHandler
 		// was Nothing by default (rs_score_startmode 0), which set the lives to 0 on every new map, the starting life
 		// included. The default is now Plus Rewards (2), and a saved 0 is moved to it this once; any other saved choice is
 		// kept, and Nothing chosen after this stays. (A server setting: the engine applies the change on the next tic.)
-		let sm = CVar.FindCVar("rs_score_startmode");
+		let sm = RSSC_CvKeep.Find("rs_score_startmode");
 		if (from < 4 && sm && sm.GetInt() == 0) sm.SetInt(2);
 		// Version 5 (owner 2026-12-07 10:53: "score to 10000"): Round To (rs_score_interval) 5000, the old default, becomes
 		// 10000; any other saved value is kept. On most maps the bar is this floor: a Score life every 10000 points.
-		let iv = CVar.FindCVar("rs_score_interval");
+		let iv = RSSC_CvKeep.Find("rs_score_interval");
 		if (from < 5 && iv && iv.GetInt() == 5000) iv.SetInt(10000);
 		// Version 6 (2026-12-19, design/ECONOMY.md 7.15): Fewest Monsters (rs_score_monstermin) 140, the old default, becomes
 		// 1; any other saved value is kept. 140 made a small map of big monsters ask for several times the points it holds.
-		let mm = CVar.FindCVar("rs_score_monstermin");
+		let mm = RSSC_CvKeep.Find("rs_score_monstermin");
 		if (from < 6 && mm && mm.GetInt() == 140) mm.SetInt(1);
 		ver.SetInt(6);
 	}
@@ -102,7 +114,7 @@ class RS_ScoreHUD : EventHandler
 		let tr = RS_ScoreTracker(players[pln].mo.FindInventory("RS_ScoreTracker"));
 		if (!tr) { return; }
 
-		let handler = RS_ScoreHandler(EventHandler.Find("RS_ScoreHandler"));
+		let handler = RS_ScoreHandler(RSSC_CvKeep.Handler("RS_ScoreHandler"));
 		if (!handler) { return; }
 
 		// hideScore = dakka_cl_hidescore | (screenblocks == 12)
@@ -143,6 +155,17 @@ class RS_ScoreHUD : EventHandler
 	// ---- Score_Draw's coordinate space, transcribed: the display's centre and its virtual size ----------------
 	// (a static so RS_ScoreService's "hud.*" reads give other HUDs the same answer: RSQ SlowMo's countdown bar)
 	static ui double, double, double, double Layout(int pln)
+	{
+		let k = RSSC_HudKeep.Get();
+		int sw = Screen.GetWidth(), sh = Screen.GetHeight();
+		int sig = 1 | (menuactive != Menu.Off ? 2 : 0) | (automapactive ? 4 : 0) | (screenblocks << 3);
+		if (k && k.sig == sig && k.at == gametic && k.who == pln && k.sw == sw && k.sh == sh) return k.cx, k.cy, k.vw, k.vh;
+		double cx, cy, vw, vh;
+		[cx, cy, vw, vh] = WorkOutLayout(pln);
+		if (k) { k.sig = sig; k.at = gametic; k.who = pln; k.sw = sw; k.sh = sh; k.cx = cx; k.cy = cy; k.vw = vw; k.vh = vh; }
+		return cx, cy, vw, vh;
+	}
+	static ui double, double, double, double WorkOutLayout(int pln)
 	{
 		int    d      = SUserInt(pln, "rs_score_scale", 150);
 		double aspect = Screen.GetWidth() / double(Screen.GetHeight());
@@ -186,7 +209,7 @@ class RS_ScoreHUD : EventHandler
 		// its toasts above it (owner 2026-12-07 10:40: "move them up some")
 		if (request == "hud.dmg.top")
 		{
-			let hd = RS_ScoreHUD(EventHandler.Find("RS_ScoreHUD"));
+			let hd = RS_ScoreHUD(RSSC_CvKeep.Handler("RS_ScoreHUD"));
 			if (hd && hd.dmg && gametic - hd.dmg.drawnTic <= 2) return hd.dmg.topPx;
 			return -1;
 		}
@@ -236,7 +259,7 @@ class RS_ScoreHUD : EventHandler
 		{
 			// "Letters" (rs_score_letters, owner 11-06): Uniform, the word breathes as one; Wave, the owner's mode 2, each
 			// letter its own colour in a smooth sequence; Chaos, each letter breathes on its own
-			let lcv = CVar.GetCVar("rs_score_letters", players[pln]);
+			let lcv = RSSC_CvKeep.Get("rs_score_letters", players[pln]);
 			int mode = lcv ? lcv.GetInt() : 0;
 			if (mode > 0)
 			{
@@ -284,10 +307,10 @@ class RS_ScoreHUD : EventHandler
 	                        double vw, double vh, double cx, double cy, double flashAlpha, double glow = 0.0)
 	{
 		if (UserBool(pln, "rs_score_norewards", false)) { return; }
-		if (ServerInt("rs_score_rewardtypes", 3) == 4) { return; }
+		if (rs_score_rewardtypes == 4) { return; }
 
 		bool nextIsLife;
-		switch (ServerInt("rs_score_rewardtypes", 3))
+		switch (rs_score_rewardtypes)
 		{
 			default: nextIsLife = (tr.rewardCount % 2) == 1; break;
 			case 1:  nextIsLife = (tr.rewardCount % 2) == 0; break;
@@ -383,7 +406,7 @@ class RS_ScoreHUD : EventHandler
 		{
 			bool newest = i == shown - 1;
 			double p = max(pop, newest ? gpop : 0.0);
-			DrawFace((newest && grinning) ? "STFEVL0" : "STFST01", left + 12.0 * i, y, vw, vh, 1.0 + 0.5 * p, p, 0, 1.0, false);
+			DrawFace((newest && grinning) ? 'STFEVL0' : 'STFST01', left + 12.0 * i, y, vw, vh, 1.0 + 0.5 * p, p, 0, 1.0, false);
 		}
 		// a spent life falls away, OUCH and grey
 		if (fallTic > 0)
@@ -395,10 +418,10 @@ class RS_ScoreHUD : EventHandler
 	}
 
 	// a face centred on (fx, fy), FACE_H x scale tall, lit (added) by lit; desat 255 greys it
-	private ui void DrawFace(String texName, double fx, double fy, double vw, double vh, double scale, double lit, int desat, double alpha, bool tintCold)
+	private ui void DrawFace(Name texName, double fx, double fy, double vw, double vh, double scale, double lit, int desat, double alpha, bool tintCold)
 	{
-		TextureID tex = TexMan.CheckForTexture(texName, TexMan.Type_Any);
-		if (!tex.IsValid()) { tex = TexMan.CheckForTexture("HUD_LIF1", TexMan.Type_Any); if (!tex.IsValid()) return; }
+		TextureID tex = Pic(texName);
+		if (!tex.IsValid()) { tex = Pic("HUD_LIF1"); if (!tex.IsValid()) return; }
 		Vector2 ts = TexMan.GetScaledSize(tex);
 		double h = FACE_H * scale, w = h * ts.x / max(1.0, ts.y);
 		Color tint = tintCold ? Color(255, 205, 212, 230) : Color(255, 255, 255, 255);
@@ -452,7 +475,7 @@ class RS_ScoreHUD : EventHandler
 
 		double half = fnt.GetHeight() * 0.5;
 		double bonusY = cy + 26;
-		bonusY += CountdownShift(bonusY - half, vh);   // below RSQ SlowMo's countdown bar, while its row is on
+		bool placed = false;      // below RSQ SlowMo's countdown bar, while its row is on: asked when the first row is drawn (12-21: it was asked every frame, rows or none)
 		// THREE COLUMNS (owner 2026-11-24 23:06: "with our slowmo, scorebar, and bossbar being in a row now we could show our
 		// score bonuses in 3 columns, sorted by their base category"): the original's three families, one under each bar --
 		// Efficiency under RSQ SlowMo's (left), Style under Score's (middle), Daring under the Boss bar's (right). RSQ's own two
@@ -480,6 +503,7 @@ class RS_ScoreHUD : EventHandler
 			if (alpha <= 0.0) { continue; }
 
 			if (row >= handler.rowName.Size()) { continue; }
+			if (!placed) { placed = true; bonusY += CountdownShift(bonusY - half, vh); }
 			String name  = handler.rowName[row];
 			String color = handler.rowColor[row];
 			String fam = color;
@@ -643,9 +667,22 @@ class RS_ScoreHUD : EventHandler
 		return (t >= 1.0) ? 0.0 : 1.0 - t;
 	}
 
-	private ui void DrawCentered(String texName, double cx, double cy, double vw, double vh, double alpha)
+	// a picture by name, found once (a name's picture is the same for the whole session); one that is missing is asked for again
+	private transient ui Map<Name, int> picAt;   // transient: never in a save
+	private transient ui Array<TextureID> pics;
+	private ui TextureID Pic(Name n)
 	{
-		TextureID tex = TexMan.CheckForTexture(texName, TexMan.Type_Any);
+		int i; bool ok;
+		[i, ok] = picAt.CheckValue(n);
+		if (ok) return pics[i];
+		TextureID t = TexMan.CheckForTexture(n, TexMan.Type_Any);
+		if (t.IsValid()) { picAt.Insert(n, pics.Size()); pics.Push(t); }
+		return t;
+	}
+
+	private ui void DrawCentered(Name texName, double cx, double cy, double vw, double vh, double alpha)
+	{
+		TextureID tex = Pic(texName);
 		if (!tex.IsValid()) { return; }
 
 		Vector2 size = TexMan.GetScaledSize(tex);
@@ -656,10 +693,10 @@ class RS_ScoreHUD : EventHandler
 	}
 
 	// The same centred draw, clipped on the destination -- SetHudClipRect's job.
-	private ui void DrawClipped(String texName, double cx, double cy, double vw, double vh,
+	private ui void DrawClipped(Name texName, double cx, double cy, double vw, double vh,
 	                            double alpha, double clipLeft, double clipRight)
 	{
-		TextureID tex = TexMan.CheckForTexture(texName, TexMan.Type_Any);
+		TextureID tex = Pic(texName);
 		if (!tex.IsValid()) { return; }
 
 		Vector2 size = TexMan.GetScaledSize(tex);
@@ -697,27 +734,27 @@ class RS_ScoreHUD : EventHandler
 		     - downshift * 0.5;
 	}
 
-	private ui int ServerInt(String name, int fallback)
+	private ui int ServerInt(Name name, int fallback)
 	{
-		let cv = CVar.FindCVar(name);
+		let cv = RSSC_CvKeep.Find(name);
 		return cv ? cv.GetInt() : fallback;
 	}
 
-	static ui int SUserInt(int pln, String name, int fallback)
+	static ui int SUserInt(int pln, Name name, int fallback)
 	{
-		let cv = CVar.GetCVar(name, players[pln]);
+		let cv = RSSC_CvKeep.Get(name, players[pln]);
 		return cv ? cv.GetInt() : fallback;
 	}
 
-	private ui int UserInt(int pln, String name, int fallback)
+	private ui int UserInt(int pln, Name name, int fallback)
 	{
-		let cv = CVar.GetCVar(name, players[pln]);
+		let cv = RSSC_CvKeep.Get(name, players[pln]);
 		return cv ? cv.GetInt() : fallback;
 	}
 
-	private ui bool UserBool(int pln, String name, bool fallback)
+	private ui bool UserBool(int pln, Name name, bool fallback)
 	{
-		let cv = CVar.GetCVar(name, players[pln]);
+		let cv = RSSC_CvKeep.Get(name, players[pln]);
 		return cv ? cv.GetBool() : fallback;
 	}
 }

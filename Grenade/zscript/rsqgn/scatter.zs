@@ -51,8 +51,8 @@ class RSQGN_Scatter : EventHandler
 	// players, raises the caps and the odds by half a level (4 + 2 -> 6 + 3, 8 + 4, 10 + 5)
 	static int, int, int, int, int Plan()
 	{
-		int capS = clamp(int(RSQGN_Handler.SNum("rsqgn_singles", 4)), 0, 16);
-		int capP = clamp(int(RSQGN_Handler.SNum("rsqgn_packs", 2)), 0, 16);
+		int capS = clamp(int(double(rsqgn_singles)), 0, 16);
+		int capP = clamp(int(double(rsqgn_packs)), 0, 16);
 		int sv = 0;
 		for (int n = 0; n < MAXPLAYERS; n++) if (playeringame[n] && players[n].mo) sv = max(sv, RSQGN_Upg.Lv(players[n].mo, "Scavenger"));
 		double k = sv > 0 ? RSQGN_Upg.Num("Scavenger.share", sv, 1.0) : 1.0;

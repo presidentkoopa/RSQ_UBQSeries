@@ -178,17 +178,17 @@ class RS_ScoreReadout play
 		// the gates, as the stubs read them (CVARINFO: 1 = colour off and re-rolled;
 		// 3 = half of them re-rolled, brown / cyan / abyss only). By the ladder's numbers (11-11, strength order):
 		// 5 Cyan, 6 Brown, 8 FireBlu, 9 Gray, 10 Red, 11 Abyss, 12 Black, 13 White.
-		int g = Gate('rs_ch_brown');
+		int g = rs_ch_brown;
 		if (g == 1) w[6] = 0; else if (g == 3) w[6] *= 0.5;
-		g = Gate('rs_ch_cyan');
+		g = rs_ch_cyan;
 		if (g == 1) w[5] = 0; else if (g == 3) w[5] *= 0.5;
-		g = Gate('rs_ch_abyss');
+		g = rs_ch_abyss;
 		if (g == 1) w[11] = 0;  else if (g == 3) w[11] *= 0.5;
-		if (Gate('rs_ch_fireblu') == 1) w[8] = 0;
-		if (Gate('rs_ch_gray') == 1) w[9] = 0;
+		if (rs_ch_fireblu == 1) w[8] = 0;
+		if (rs_ch_gray == 1) w[9] = 0;
 		// White Boss off: a White roll becomes a Black roll; Black Boss off: a Black roll becomes Red
-		if (Gate('rs_ch_whiteboss') != 1) { w[12] += w[13]; w[13] = 0; }
-		if (Gate('rs_ch_blackboss') != 1) { w[10] += w[12]; w[12] = 0; }
+		if (rs_ch_whiteboss != 1) { w[12] += w[13]; w[13] = 0; }
+		if (rs_ch_blackboss != 1) { w[10] += w[12]; w[12] = 0; }
 
 		double total = 0;
 		for (int t = 1; t <= 13; t++) total += w[t];
@@ -198,7 +198,7 @@ class RS_ScoreReadout play
 		// the EX share of its boss gate (A_Jump(232) -> 24/256; 2 = half; 3 = always; anything else never)
 		if (IsEX(mo))
 		{
-			int ex = Gate('rs_ch_exboss');
+			int ex = rs_ch_exboss;
 			double f = ex == 1 ? 24.0 / 256.0 : (ex == 2 ? 0.5 : (ex == 3 ? 1.0 : 0.0));
 			p *= f;
 		}
@@ -321,7 +321,7 @@ class RS_BossfightPick play
 			xc = ex;
 		}
 		if (!xc) return "";
-		int gate = RS_ScoreReadout.Gate('rs_ch_exboss');
+		int gate = rs_ch_exboss;
 		bool yes = gate == 3 || (gate == 2 && random[rsqmnex](0, 255) >= 128) || (gate == 1 && random[rsqmnex](0, 255) >= 232);
 		return yes ? ex : "";
 	}

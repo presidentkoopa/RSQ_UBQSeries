@@ -59,7 +59,7 @@ extend class RSQGD_Handler
 		int kind = lnKind[k];
 		int col = kind == TH_LOCKED ? LockColour(lnLock[k]) : KindColour(kind);
 		double base = (kind == TH_LOCKED) ? 0.45 : 1.0;
-		col = (gain <= 0) ? 0 : Scale(col, base * gain * F("rsqgd_things_strength", 1.0));
+		col = (gain <= 0) ? 0 : Scale(col, base * gain * rsqgd_things_strength);
 		if (col == 0 && gain > 0) col = 0x010101;
 		if (kind == TH_DOOR || kind == TH_LOCKED)
 		{
@@ -82,10 +82,10 @@ extend class RSQGD_Handler
 	{
 		for (int k = 0; k < lnIdx.Size(); k++) PaintLine(k, 0);
 		lnIdx.Clear(); lnKind.Clear(); lnLock.Clear();
-		bool on = B("rsqgd_enabled", true) && B("rsqgd_things", true);
+		bool on = rsqgd_enabled && rsqgd_things;
 		if (on)
 		{
-			bool doors = B("rsqgd_things_doors", true);
+			bool doors = rsqgd_things_doors;
 			for (int l = 0; l < Level.Lines.Size(); l++)
 			{
 				Line ln = Level.Lines[l];
@@ -192,8 +192,8 @@ extend class RSQGD_Handler
 
 	bool ItemWanted(int k)
 	{
-		int lvl = I("rsqgd_items", 1);       // 0 off, 1 keys and powerups, 2 + health and armour, 3 + ammo and weapons
-		if (!B("rsqgd_enabled", true) || lvl <= 0) return false;
+		int lvl = rsqgd_items;       // 0 off, 1 keys and powerups, 2 + health and armour, 3 + ammo and weapons
+		if (!rsqgd_enabled || lvl <= 0) return false;
 		int pri = itmPri[k];
 		return (pri >= 2) || (pri == 1 && lvl >= 2) || (pri == 0 && lvl >= 3);
 	}
@@ -229,10 +229,10 @@ extend class RSQGD_Handler
 			}
 			itm.Delete(k); itmCol.Delete(k); itmPri.Delete(k); itmWasBright.Delete(k); itmLit.Delete(k);
 		}
-		String ls = String.Format("%d %d %d %d %d", I("rsqgd_item_lights", 0), I("rsqgd_liq_lights", 0), I("rsqgd_light_style", 1),
-			I("rsqgd_items", 1), B("rsqgd_enabled", true));
+		String ls = String.Format("%d %d %d %d %d", rsqgd_item_lights, rsqgd_liq_lights, rsqgd_light_style,
+			rsqgd_items, rsqgd_enabled);
 		if (ls != lightCfg) { RefreshLights(); }
-		int cap = B("rsqgd_enabled", true) ? clamp(I("rsqgd_item_lights", 0), 0, 32) : 0;
+		int cap = rsqgd_enabled ? clamp(rsqgd_item_lights, 0, 32) : 0;
 		int lit = 0;
 		for (int k = 0; k < itm.Size(); k++) if (itmLit[k]) lit++;
 		for (int pri = 3; pri >= 0 && lit < cap; pri--)
@@ -240,7 +240,7 @@ extend class RSQGD_Handler
 			for (int k = 0; k < itm.Size() && lit < cap; k++)
 			{
 				if (itmLit[k] || itmPri[k] != pri || !ItemWanted(k) || !itm[k]) continue;
-				bool soft = I("rsqgd_light_style", 1) == 1;
+				bool soft = rsqgd_light_style == 1;
 				int col = soft ? Scale(itmCol[k], 0.5) : itmCol[k];
 				int rad = soft ? 96 : 48;
 				itm[k].A_AttachLight('RSQGDItem', DynamicLight.PointLight, col, rad, 0, DynamicLight.LF_ATTENUATE, (0, 0, 16));
@@ -253,8 +253,8 @@ extend class RSQGD_Handler
 	// the lights and the item glow follow their settings (also re-capped when a cap falls)
 	void RefreshLights()
 	{
-		lightCfg = String.Format("%d %d %d %d %d", I("rsqgd_item_lights", 0), I("rsqgd_liq_lights", 0), I("rsqgd_light_style", 1),
-			I("rsqgd_items", 1), B("rsqgd_enabled", true));
+		lightCfg = String.Format("%d %d %d %d %d", rsqgd_item_lights, rsqgd_liq_lights, rsqgd_light_style,
+			rsqgd_items, rsqgd_enabled);
 		for (int k = 0; k < itm.Size(); k++)
 		{
 			if (itmLit[k] && itm[k]) itm[k].A_RemoveLight('RSQGDItem');
@@ -269,7 +269,7 @@ extend class RSQGD_Handler
 	{
 		for (int k = 0; k < liqLights.Size(); k++) if (liqLights[k]) liqLights[k].Destroy();
 		liqLights.Clear();
-		int cap = B("rsqgd_enabled", true) && B("rsqgd_liquids", true) ? clamp(I("rsqgd_liq_lights", 0), 0, 16) : 0;
+		int cap = rsqgd_enabled && rsqgd_liquids ? clamp(rsqgd_liq_lights, 0, 16) : 0;
 		if (cap <= 0) return;
 		Array<int> pick; Array<double> area;
 		for (int q = 0; q < liquids.Size(); q++)
@@ -290,7 +290,7 @@ extend class RSQGD_Handler
 			pick.Insert(at, i); area.Insert(at, ar);
 			if (pick.Size() > cap) { pick.Pop(); area.Pop(); }
 		}
-		bool soft = I("rsqgd_light_style", 1) == 1;
+		bool soft = rsqgd_light_style == 1;
 		for (int j = 0; j < pick.Size(); j++)
 		{
 			int i = pick[j];

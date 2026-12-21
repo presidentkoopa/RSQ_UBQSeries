@@ -57,7 +57,7 @@ extend class RSQMB_Tele
 		return sums.Size();
 	}
 
-	static Class<Actor> ByName(String n, String fallback)
+	static Class<Actor> ByName(Name n, String fallback)
 	{
 		Class<Actor> c = n;
 		if (!c) c = fallback;
@@ -100,11 +100,11 @@ extend class RSQMB_Tele
 	// at the wind-up's start (telegraph.zs WindStart), a Big Boss only; guard: GUARD's wave (GuardStart)
 	void SummonStart(RSQMB_Handler h, PlayerPawn p, bool guard = false)
 	{
-		if (!Big() || CI('rsqmb_big_summons', 1) == 0) return;
+		if (!Big() || (rsqmb_big_summons ? 1 : 0) == 0) return;
 		let mb = b.mb;
 		int ex = act - 1;
-		int n = clamp(CI('rsqmb_big_summon_n', 2), 0, 12) + ex;
-		int room = max(0, clamp(CI('rsqmb_big_summon_max', 6), 0, 24) - SumAlive());
+		int n = clamp(rsqmb_big_summon_n, 0, 12) + ex;
+		int room = max(0, clamp(rsqmb_big_summon_max, 0, 24) - SumAlive());
 		// bigkit.zs: only monsters its own code spawns (none: nothing comes, and no GUARD)
 		let k = Kit();
 		if (k)
@@ -168,7 +168,7 @@ extend class RSQMB_Tele
 			// his two Shotgun Shrines, one each side of him; only while fewer than two of them stand
 			int have = 0;
 			for (int k = 0; k < sums.Size(); k++) if (sums[k] && sums[k].GetClassName() == 'RS_ShotgunShrine') have++;
-			String shn = "RS_ShotgunShrine";     // a string first: resolved at run time, so RSQ Monsters need not be loaded
+			Name shn = 'RS_ShotgunShrine';     // a string first: resolved at run time, so RSQ Monsters need not be loaded
 			Class<Actor> c = shn;
 			if (!c || have >= 2) break;
 			mb.A_StartSound("weapons/sshotl", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NONE);
@@ -210,7 +210,7 @@ extend class RSQMB_Tele
 	void ActChanged(RSQMB_Handler h)
 	{
 		if (!Big()) { BossActUp(h); return; }
-		if (pers == BB_KNIGHT && CI('rsqmb_big_bodies', 1) != 0) KnightBody(h);
+		if (pers == BB_KNIGHT && (rsqmb_big_bodies ? 1 : 0) != 0) KnightBody(h);
 		ActMark();
 		if (Kit()) Kit().OnAct(self, h, act);
 		if (h && h.debug) Console.Printf("RSQMB act t%d: boss %d %s life %d (its own phase %d)", level.maptime, b.idx, b.mb ? b.mb.GetClassName() : 'gone', act, act);
@@ -228,11 +228,11 @@ extend class RSQMB_Tele
 	void BossActUp(RSQMB_Handler h)
 	{
 		let mb = b.mb;
-		if (!mb || !h || CI('rsqmb_boss_actup', 1) == 0) return;
+		if (!mb || !h || (rsqmb_boss_actup ? 1 : 0) == 0) return;
 		int ex = act - 1;
 		// faster
 		if (actBaseSpeed <= 0) actBaseSpeed = mb.Speed;
-		mb.Speed = actBaseSpeed * (1.0 + clamp(CF('rsqmb_boss_act_speed', 0.15), 0.0, 1.0) * ex);
+		mb.Speed = actBaseSpeed * (1.0 + clamp(rsqmb_boss_act_speed, 0.0, 1.0) * ex);
 		// a colour up: its bar, its glow, its light
 		int t0 = h.TierOfMon(mb);
 		int t = clamp((t0 > 0 ? t0 : 1) + ex, 1, 13);
@@ -246,7 +246,7 @@ extend class RSQMB_Tele
 		// THE LIFE'S THRALLS ARE THE WAVE'S TWO (waves.zs ThrallWave, owner 2026-12-15 10:21: "how about every life spawns 2
 		// thralls"); these extras are 0 by default now, and never take the living over what the fight began with
 		if (actThr0 <= 0) actThr0 = b.thr.Size();        // the first step up: nothing has been added yet
-		int n = clamp(CI('rsqmb_boss_act_extra', 0), 0, 6);     // (rsqmb_boss_act_thralls until 2026-12-15: saved configs hold its old 1)
+		int n = clamp(rsqmb_boss_act_extra, 0, 6);     // (rsqmb_boss_act_thralls until 2026-12-15: saved configs hold its old 1)
 		n = clamp(actThr0 - b.Living(), 0, n);
 		let p = Victim();
 		if (h.debug) Console.Printf("RSQMB act t%d: fresh thralls: %d of %s for %s", level.maptime, n, tc ? tc.GetClassName() : 'none', p ? p.GetClassName() : 'nobody');
@@ -306,11 +306,11 @@ extend class RSQMB_Tele
 	// the fight over, drops it.
 	void GuardStart(RSQMB_Handler h, PlayerPawn p)
 	{
-		if (!Big() || (pers == BB_NONE && !Kit()) || CI('rsqmb_big_guard', 1) == 0 || !b.mb || b.mb.health <= 0) return;
+		if (!Big() || (pers == BB_NONE && !Kit()) || (rsqmb_big_guard ? 1 : 0) == 0 || !b.mb || b.mb.health <= 0) return;
 		SummonStart(h, p, true);
 		if (SumAlive() == 0) { if (h && h.debug) Console.Printf("RSQMB GUARD t%d: boss %d has no summons standing: no GUARD", level.maptime, b.idx); return; }
 		b.guardUp = true;
-		b.guardUntil = level.maptime + int(clamp(CF('rsqmb_big_guard_secs', 20.0), 3.0, 120.0) * TICRATE);
+		b.guardUntil = level.maptime + int(clamp(rsqmb_big_guard_secs, 3.0, 120.0) * TICRATE);
 		b.mb.A_StartSound("misc/invuln", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM);
 		if (h && h.debug) Console.Printf("RSQMB GUARD t%d: boss %d shield up, %d summons are the wave, until t%d", level.maptime, b.idx, SumAlive(), b.guardUntil);
 	}
