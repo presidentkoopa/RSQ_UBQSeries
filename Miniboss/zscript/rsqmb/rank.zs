@@ -224,13 +224,19 @@ extend class RSQMB_Handler
 	// the colour a Boss won (+1) or lost (-1) goes to: with Rank on, one colour from RANK's colour, but a win never lowers the
 	// colour the map stands at and a loss never raises it (rig rk3: Rank fell two colours during a fight, the win stepped up
 	// from there and the map went DOWN a colour after a win); off, the World Tier +- 1 as before
+	// ONE FIGHT'S WORTH OF RANK A MAP (2026-12-21; design/ECONOMY.md 12). Slow Rank sized a miniboss win (1.2 points, 2
+	// unhurt) for one a map, "never what decides the tier" (owner: "they can't be the sole arbiter"). With up to five a map
+	// the wins and their lives were 72% of a clean map's Rank. The map's minibosses share that one fight's worth now, as
+	// its kills share RANK_MAP_KILLS: a win, a clean win and a loss are each divided by the minibosses the map holds.
+	double FightShare() { return CI('rsqmb_rank_slow', 1) != 0 ? 1.0 / max(1, MapCap()) : 1.0; }
+	double BossStep(int dir) { return (dir > 0 ? RANK_BOSS_UP : -RANK_BOSS_DOWN) * RankPace() * FightShare(); }
 	int RankStepTier(int was, int dir)
 	{
 		int t = clamp(was + dir, 1, TOP_TIER);
 		if (RankOn() && RankCur() >= 0 && CeilOn())
 		{
 			// the ceiling (above): the colour Rank will stand at after the step, inside the map's window
-			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + (dir > 0 ? RANK_BOSS_UP : -RANK_BOSS_DOWN) * RankPace()), 0.0, 100.0));
+			t = TierOfRank(clamp(RankPlayClamp(RankCur(), RankCur() + BossStep(dir)), 0.0, 100.0));
 			return dir > 0 ? max(t, was) : min(t, was);
 		}
 		if (RankOn() && RankCur() >= 0)
@@ -405,7 +411,7 @@ extend class RSQMB_Handler
 		if (!RankOn()) return;
 		double r = RankCur();
 		if (r < 0) return;
-		if (CeilOn()) { RankSet(r + (up ? RANK_BOSS_UP : -RANK_BOSS_DOWN) * RankPace(), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
+		if (CeilOn()) { RankSet(r + BossStep(up ? 1 : -1), up ? "a Boss won (inside the map's window)" : "a Boss lost (inside the map's window)"); return; }
 		double lo = (t - 1) * RANK_BAND, hi = t * RANK_BAND;
 		if (up) RankSet(max(r, lo + RANK_HYS + 0.5), String.Format("a Boss won: color %s", TierText(t)));
 		else RankSet(min(r, hi - RANK_HYS - 0.5), String.Format("a Boss lost: color %s", TierText(t)));
@@ -455,7 +461,7 @@ extend class RSQMB_Handler
 	// tierup.zs TierUpOnKill: a Boss won without being hurt in its fight
 	void RankCleanWin()
 	{
-		if (!rkFightHurt) RankAdd(RANK_CLEAN, "a clean Boss win");
+		if (!rkFightHurt) RankAdd(RANK_CLEAN * FightShare(), "a clean Boss win");
 	}
 
 	// ---- every tic (handler.zs WorldTick) ------------------------------------------------------------------------------

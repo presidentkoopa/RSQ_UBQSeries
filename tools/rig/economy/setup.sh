@@ -21,5 +21,5 @@ while read -r f; do
     *) [ -e "$ROT/$f" ] && echo "$ROT/$f" >> $RIG/base.txt || echo "MISSING from the rotation folder: $f" >&2 ;;
   esac
 done < $HERE/loadorder.txt
-for p in fin fm kq; do rm -f $RIG/probes/$p.pk3; (cd $HERE/probes/$p && zip -q -r $RIG/probes/$p.pk3 .); done
+for p in fin fm kq run; do rm -f $RIG/probes/$p.pk3; (cd $HERE/probes/$p && zip -q -r $RIG/probes/$p.pk3 .); done
 echo "rig ready in $RIG: $(grep -c . $RIG/base.txt) files in the load order, BD22 VR = $(basename $BDPK)"

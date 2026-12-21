@@ -368,8 +368,8 @@ read. **Rig, two minibosses on MAP09:** both came, each dropped its kiosk, a thi
 everything the player gains from a miniboss (kiosk purchase, gun level, fountain of 200 to 560 gold, life crate,
 cigarette) comes a fight. Aiming every pack at about 30 fights keeps the two in step. **Kiosk prices are not scaled:**
 gold's default source is the fountain, which comes with the fight. **Not sized:** a pack past 250 monsters a fight
-(32 maps of 600) gets more than 30 fights (64), each with its kiosk; and Rank from wins and life crates multiply
-with the fights on a map.
+(32 maps of 600) gets more than 30 fights (64), each with its kiosk. (Rank from wins and life crates multiplied with the fights on a map
+until 12-21: section 12.)
 
 **6.9's gap:** a Brutal Doom death that removes the monster and leaves a separate body (a few of those bodies' raise
 states spawn a fresh monster) is a new monster to both mods and pays as a late arrival (Raised Monster Pay, 100).
@@ -378,3 +378,61 @@ states spawn a fresh monster) is a new monster to both mods and pays as a late a
 miniboss win is not what decides the tier (it is 1.2 Rank of a clean map's 8 to 12).
 **Still cancelled inside a fight:** a legendary's effect itself (Gun Bonsai's gun upgrades count since 07:12, below). **Not fought on the rig:**
 any of it; the figures are the built code's own numbers read out in the owner's load order.
+
+---
+
+## 12. Resized for more than one miniboss a map (2026-12-21; owner 07:44: "isn't there data in there to do something? this is a math thing, not an emotional one")
+
+Lives, Rank and the meter were sized on 12-19 for one miniboss a map; the count then became one to five and they were not
+resized. Worked out over Doom II and 22 of the owner's packs (`tools/econmodel/econmodel.py`: the code's formulas on each
+map's real monsters), then played out on the rig (probe `run`: kills a whole map by the player's hand, calls and kills
+every miniboss), in the owner's load order, Ultra-Violence.
+
+| What was wrong | Now | Rig, before -> after |
+|---|---|---|
+| **All of a map's minibosses came in its first sixth.** The meter filled for each at the first one's rate, so the end of a big map had none | Each later one takes (monsters left) / (minibosses left + 1) kills (`bossfight.zs MapPace`) | MAP19 made to hold 5: at 3, 7, 10, 12, 14% of the kills -> 3, 13, 28, 43, 56%. MAP19 as it is (2): 5, 10% -> 5, 31% |
+| **A fight's own monsters earned the map more fights.** They stay in `level.total_monsters` (208 -> 228 over five fights), which the count was read from | The count a second in (`mapscan.zs MapMonsters`) | - |
+| **Fights decided the tier.** On a five-miniboss map the wins and their lives were 72% of a clean map's Rank (34% on a one-miniboss map), against the owner's "they can't be the sole arbiter" | A map's minibosses share one fight's worth of Rank, won or lost (`rank.zs FightShare`) | 34% on every map (model) |
+| **A life crate every win:** 2 lives a map on Doom II, up to 6 on a big one | Life Crates a Map, `rsqmb_win_crates` 1 (0: every win); a Big Boss always leaves one (`tierup.zs`) | five wins: 5 crates -> 1 |
+| **A fight filled the 1UP bar**, which is sized from the map's own monsters: MAP01's bar is 5,000 and one run's fight paid about 17,000 | A fight's points go on the total only (`handler.zs OfFight`); Boss Fight Points Fill the Bar, `rs_score_fight_fills` off | MAP01: lives 1 -> 6 before, 1 -> 2 after (the crate) |
+
+The probe kills in one unbroken chain, so its bar pays about 2 lives on MAP19 where the sizing expects 1 of a plain player.
+The kills between two minibosses follow the player's style the same way (a full meter is 12 to 25 kills at x1).
+
+**Gold needs nothing:** a fountain pays 1.7 to 2.4 times its own kiosk's average price on every pack.
+
+**Proposed, not built: gun levels by the run's length.** Scale Costs to the Map Set sizes a level by the set's health A
+MAP, so every pack gives the same levels a map; but monsters reach Red over the RUN, whatever its length. A 6 to 9-map
+pack reaches Red with 49 to 67% of Doom II's gun levels, a 67-map one with 160%. Sizing the cost by the whole run (map XP's
+part by the run's health, fight XP's by its fights: `econmodel.py cost_run`) gives 86 to 128%. It changes the rule the owner
+approved on 12-19 05:59, so it is his to pick.
+
+```
+per map: lives, the fights' share of Rank on the busiest map, where its last miniboss comes; gun levels a run against Doom II's
+pack (biggest set)               maps  MBs | lives old new  | Rank old new | last MB old new | levels by run | gold / kiosk price
+UACVPRBRedux.wad                    1    5 |  6.0  2.0     |  72%  34%    |  16%  73%       |    15%    15% | 2.35
+dbp33.zip                           6   23 |  4.8  2.0     |  72%  34%    |  16%  73%       |    49%    98% | 2.05
+FracturedWorlds_9maps.wad           7   26 |  4.7  2.0     |  72%  34%    |  16%  73%       |    56%   101% | 1.88
+TUD_DoubleImpact.wad                9   30 |  4.3  2.0     |  72%  34%    |  16%  73%       |    67%    96% | 1.88
+TUD_TheWay_id_DoIt_Episode4.wad     9   22 |  3.4  2.0     |  72%  34%    |  16%  73%       |    62%    96% | 2.02
+dbp_57.zip                          9   28 |  4.1  2.0     |  72%  34%    |  16%  73%       |    60%    96% | 1.78
+SIGIL_9Maps.wad                     9   14 |  2.6  2.0     |  60%  34%    |  16%  59%       |    53%    86% | 1.87
+dbp25_dbd.zip                      12   13 |  2.1  2.0     |  50%  34%    |  16%  44%       |    57%    86% | 1.87
+Hellcore2.0_12maps.wad             12   28 |  3.3  2.0     |  72%  34%    |  16%  73%       |    69%   100% | 1.83
+DBP_61_v1.zip                      14   29 |  3.1  2.0     |  72%  34%    |  16%  73%       |    69%    98% | 1.84
+dbp50.zip                          16   29 |  2.8  2.0     |  72%  34%    |  16%  73%       |    75%   100% | 1.94
+AugurZenith_21Maps.wad             22   32 |  2.5  2.0     |  60%  34%    |  16%  59%       |    84%   101% | 1.90
+UltimateDoom2_-dv3.2.wad           23   49 |  3.1  2.0     |  72%  34%    |  16%  73%       |    96%   115% | 1.87
+Back_to_Saturn_Ch_One_e1a.wad      27   35 |  2.3  2.0     |  60%  34%    |  16%  59%       |    90%   102% | 1.89
+doom2.wad                          32   35 |  2.1  2.0     |  50%  34%    |  16%  44%       |   100%   100% | 1.83
+Akeldama.wad                       32   44 |  2.4  2.0     |  60%  34%    |  16%  59%       |   103%   112% | 1.84
+AlienVendetta.WAD                  32   48 |  2.5  2.0     |  72%  34%    |  16%  73%       |   107%   117% | 1.79
+MapsOfChaos_OVERKILL.wad           32   35 |  2.1  2.0     |  50%  34%    |  16%  44%       |    94%   101% | 1.85
+TheWay_id_DoIt_DOOM2.wad           33   37 |  2.1  2.0     |  60%  34%    |  16%  59%       |   101%   101% | 1.80
+TUD_Deathless.wad                  36   38 |  2.1  2.0     |  50%  34%    |  16%  44%       |   117%   105% | 1.84
+TUD_NoEndInSight_.wad              37   46 |  2.2  2.0     |  60%  34%    |  16%  59%       |   110%   111% | 1.73
+TUD_2022ADoomOdyssey.wad           50   55 |  2.1  2.0     |  60%  34%    |  16%  59%       |   130%   119% | 1.83
+TUD_D30.Full.wad                   67   67 |  2.0  2.0     |  34%  34%    |  16%  16%       |   160%   128% | 1.85
+```
+Fights' share of Rank and the last miniboss's place are for each pack's busiest map; the last miniboss's place is the
+formula at 18.5 kills a meter. Levels: five guns sharing the XP, plus a level a win.

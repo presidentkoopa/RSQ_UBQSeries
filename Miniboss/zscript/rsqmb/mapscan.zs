@@ -338,7 +338,14 @@ class RSQMB_MapScan : Service
 		return clamp(int(monsters / FightEvery() + 0.5), 1, clamp(int(Cv("rsqmb_bf_dyn_cap", 5)), 1, 10));
 	}
 	// the map being played, by its live count (what Brutal Doom, XMVE and a spawn adjuster really put there)
-	clearscope int MapFights() { return FightsFor(level.total_monsters); }
+	// (2026-12-21: the count a second in, RSQMB_MapScanRun.mapMon, not the running one: a fight's own monsters stay in
+	// level.total_monsters, rig: MAP19 208 -> 228 over five fights, so a map just under the next step earned one more)
+	clearscope int MapFights() { return FightsFor(MapMonsters()); }
+	static clearscope int MapMonsters()
+	{
+		let r = RSQMB_MapScanRun(EventHandler.Find("RSQMB_MapScanRun"));
+		return r && r.mapMon > 0 ? r.mapMon : level.total_monsters;
+	}
 	// the whole set, by the forecast
 	clearscope int PackFights()
 	{
@@ -368,7 +375,7 @@ class RSQMB_MapScan : Service
 		}
 		Console.Printf("RSQMB scan: this set %.0f monsters, %.0f health a map read; Doom II %.1f monsters, %.0f health a map (same health table); SCALE x%.2f; live / scanned x%.2f by count, x%.2f by health",
 			readMaps > 0 ? setMon / readMaps : 0, readMaps > 0 ? setHP / readMaps : 0, double(BASE_MON) / BASE_MAPS, baseHP, scale, rc, rh);
-		Console.Printf("RSQMB scan: minibosses: the set holds %.0f monsters, one every %.0f; this map (%d monsters) holds %d; the set %d in all", PackMonsters(), FightEvery(), level.total_monsters, MapFights(), PackFights());
+		Console.Printf("RSQMB scan: minibosses: the set holds %.0f monsters, one every %.0f; this map (%d monsters) holds %d; the set %d in all", PackMonsters(), FightEvery(), MapMonsters(), MapFights(), PackFights());
 		Console.Printf("RSQMB scan: minibosses a map, in the set's order: %s", per);
 	}
 }
@@ -377,11 +384,12 @@ class RSQMB_MapScan : Service
 class RSQMB_MapScanRun : EventHandler
 {
 	bool counted;
+	int mapMon;                     // this map's monsters, counted a second in (saved with the game)
 	static bool On() { let c = CVar.FindCVar("rsqmb_scan"); return !c || c.GetBool(); }
 
 	override void WorldLoaded(WorldEvent e)
 	{
-		counted = false;
+		counted = false; mapMon = 0;
 		let sc = RSQMB_MapScan.Get();
 		let scv = CVar.FindCVar("rsqmb_set_scale");
 		if (!sc || !On()) { if (scv) scv.SetFloat(1.0); return; }
@@ -402,6 +410,7 @@ class RSQMB_MapScanRun : EventHandler
 		Actor a;
 		while (a = Actor(it.Next())) if (a.bIsMonster && a.bCOUNTKILL && a.health > 0 && !a.bFRIENDLY) { real += a.SpawnHealth(); cnt++; }
 		cnt = max(cnt, level.total_monsters);
+		mapMon = cnt;
 		if (cnt > 0 && !(level.MapName ~== "RSQCLASS"))
 		{
 			int k = sc.LiveAt(level.MapName);

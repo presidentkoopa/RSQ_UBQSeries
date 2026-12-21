@@ -32,6 +32,9 @@ reset); set `rsqmb_rank` only after about 70 tics; server cvar writes apply next
   current fight; op 1 kills it), `fin_gb <op> <n>` (Gun Bonsai upgrades on the main gun, "damage.earned").
 - **fm**: farms (Rank REVIVE/REVENGE, the Saber remote).
 - **kq**: the kiosk's offers, thousands of rolls a tier.
+- **run**: `run_go <tics a kill>` plays the whole map out by the player's hand (kills, calls and kills every miniboss,
+  takes the crates) and prints where each fight came, Rank, lives and points. Start it with `i_timescale 6`,
+  `rsqmb_bf_first 0`, `rsqmb_bf_cooldown 0`, `rsqmb_dir_relax 0`; MAP19 at 40 tics a kill takes about 5 minutes.
 
 Scripted `DamageMobj` from the player without `DMG_FORCED` took no health off a probe-spawned monster on this load order;
 use `DMG_FORCED` (it skips ModifyDamage) or real weapons when the upgrades must apply.

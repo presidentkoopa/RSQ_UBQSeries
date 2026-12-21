@@ -1,0 +1,53 @@
+version "4.14"
+// run_go <kill every n tics>: plays the map out by the player's hand: kills its monsters one at a time, calls every
+// miniboss when the meter is full and kills it, takes the life crates, and prints where each came and what it paid.
+class RUN_Probe : EventHandler
+{
+	int fightPts, ptsAt; int every, said, wins, cap0, crates; bool fightWas; double r0; int lives0; int stuck;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "run_go")) return;
+		every = max(1, e.Args[0]);
+		let h = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		cap0 = h.MapCap(); r0 = CVar.FindCVar("rsqmb_rank").GetFloat(); lives0 = Lives();
+		Console.Printf("RUN start %s: %d monsters, holds %d, Rank %.2f, lives %d", level.MapName, level.total_monsters, cap0, r0, lives0);
+	}
+	static int Lives() { return ServiceIterator.Find("RS_ScoreService").Next().GetInt("lives", "", 0, 0, players[consoleplayer].mo); }
+	static int Pts() { let t = RS_ScoreHandler.GetTracker(players[consoleplayer].mo); return t ? t.displayScore : 0; }
+	static int Bar() { return RS_ScoreHandler(EventHandler.Find("RS_ScoreHandler")).threshold; }
+	override void WorldTick()
+	{
+		if (every <= 0) return;
+		let pm = players[consoleplayer].mo;
+		if (!pm) return;
+		pm.bINVULNERABLE = true; pm.bNODAMAGE = true; pm.health = 100; pm.player.health = 100;
+		let h = RSQMB_Handler(EventHandler.Find("RSQMB_Handler"));
+		let m = h.MeterOf(pm, true);
+		if (m.exReady) { m.exReady = false; m.exFill = 0; }      // no Big Boss: the map's own minibosses only
+		Actor c; let ci = ThinkerIterator.Create("RSQ_ScoreLifeCrate");
+		while (c = Actor(ci.Next())) { if (c.GetAge() == 40) { crates++; c.Touch(pm); } }
+		bool fight = h.BfBusy();
+		if (fight && !fightWas) ptsAt = Pts();
+		if (!fight && fightWas) fightPts += Pts() - ptsAt;
+		if (fight && !fightWas) Console.Printf("RUN fight %d of %d begins at kill %d of %d (%d%% of the map)", h.bfCount, h.MapCap(), level.killed_monsters, level.total_monsters, 100 * level.killed_monsters / max(1, level.total_monsters));
+		if (!fight && fightWas) { wins++; Console.Printf("RUN fight over: Rank %.2f, lives %d, points %d", CVar.FindCVar("rsqmb_rank").GetFloat(), Lives(), Pts() - ptsAt); }
+		fightWas = fight;
+		if (fight)
+		{
+			if (h.bfBoss && !h.bfBoss.done && level.maptime % 10 == 0)
+			{
+				Actor b = Actor(h.bfBoss.mb);
+				if (b && b.health > 0) b.DamageMobj(pm, pm, max(b.health, 1), 'Normal', DMG_FORCED);
+			}
+			return;
+		}
+		if (m.ready) { if (level.maptime % 35 == 0) EventHandler.SendNetworkEvent("rsqmb_callin", 2); stuck++; if (stuck < 35 * 40) return; }
+		stuck = 0;
+		if (level.maptime % every) return;
+		Actor a; let it = ThinkerIterator.Create("Actor");
+		while (a = Actor(it.Next()))
+			if (a.bIsMonster && a.bCOUNTKILL && a.health > 0 && !a.FindInventory("RSQMB_Called")) { a.bINVULNERABLE = false; a.DamageMobj(pm, pm, 1000000, 'None', DMG_FORCED); return; }
+		Console.Printf("RUN end %s: %d of %d killed, %d minibosses, %d crates | Rank %.2f -> %.2f | lives %d -> %d | points %d (fights %d), bar %d", level.MapName, level.killed_monsters, level.total_monsters, wins, crates, r0, CVar.FindCVar("rsqmb_rank").GetFloat(), lives0, Lives(), Pts(), fightPts, Bar());
+		every = 0;
+	}
+}

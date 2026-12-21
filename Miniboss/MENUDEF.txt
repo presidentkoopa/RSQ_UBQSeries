@@ -151,7 +151,7 @@ OptionMenu "RSQMB_Test"
 	StaticText "Boss Meter", 1
 	// tip: Multiplies everything that fills the Boss meter.
 	Slider "Meter Speed", "rsqmb_bf_speed", 0.25, 4, 0.25, 2
-	// tip: The meter fills slower on a map with many monsters and faster on a small one, so each miniboss comes about as far into its share of the map as it does on an average Doom II map. Off: the same fill on every map.
+	// tip: The meter fills slower on a map with many monsters and faster on a small one, so the first miniboss comes about as far into its share of the map as on an average Doom II map. On a map with more than one, each later miniboss waits for its own part of the monsters left, so they spread over the map. Off: the same fill on every map.
 	Option "Meter Follows Map Size", "rsqmb_bf_mapsize", "OnOff"
 	// tip: What fills the meter besides kills, chains and time: Score style, Gun Bonsai XP, or both.
 	Option "Meter Fills From", "rsqmb_bf_from", "RSQMB_FillFrom"
@@ -183,6 +183,8 @@ OptionMenu "RSQMB_Test"
 	Slider "Most Monsters a Miniboss", "rsqmb_bf_space_max", 100, 1000, 50, 0, "rsqmb_bf_dynamic"
 	// tip: The most minibosses on one map with Minibosses by the Map Pack on.
 	Slider "Most Minibosses a Map", "rsqmb_bf_dyn_cap", 1, 10, 1, 0, "rsqmb_bf_dynamic"
+	// tip: How many of a map's miniboss wins leave a life crate (+1 Score life), however many minibosses it holds. 0: every win. A Big Boss always leaves one.
+	Slider "Life Crates a Map", "rsqmb_win_crates", 0, 10, 1, 0
 	// tip: The minibosses on every map with Minibosses by the Map Pack off.
 	Slider "Per Map Cap", "rsqmb_bf_cap1", 1, 10, 1, 0
 	// tip: The Boss waits while your health is under this.

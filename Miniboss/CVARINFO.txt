@@ -21,6 +21,7 @@ nosave int    rsqmb_bf_pack_fights = 30;    // ...the minibosses a whole map pac
 nosave int    rsqmb_bf_space_min  = 60;     // ...never fewer monsters than this between two of them
 nosave int    rsqmb_bf_space_max  = 250;    // ...never more
 nosave int    rsqmb_bf_dyn_cap    = 5;      // ...the most on one map
+nosave int    rsqmb_win_crates    = 1;      // Life Crates a Map (2026-12-21, design/ECONOMY.md 12): how many of a map's miniboss wins leave RSQ Score's life crate (0: every win). A Big Boss always does
 nosave bool   rsqmb_bf_mapsize    = true;   // Meter Follows Map Size (owner 2026-12-19): the meter's fill x 117 / the map's monsters (x0.25 to x2), so the miniboss comes about as far into a big map as into Doom II's
 nosave bool   rsqmb_bf_ignore     = true;  // Ignore Spawn Restrictions (owner 11-06): a due Bossfight comes regardless of Too Early, Low Health, Near Exit, Too Busy and No Room (bossfight.zs Guard / PlanArrival)
 nosave float  rsqmb_bf_near       = 384;    // the arrival spot: at least this far from you (map units; 32 = 1 m)

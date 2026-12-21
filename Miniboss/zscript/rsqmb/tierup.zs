@@ -162,14 +162,21 @@ extend class RSQMB_Handler
 	}
 
 	// ---- THE WIN'S 1UP: RSQ Score's life crate where the miniboss died (BANNERS_AND_HUD.md 6) ---------------------------
+	// ONE A MAP (2026-12-21; design/ECONOMY.md 12): the 1UP bar pays about one life a map and one miniboss a map paid
+	// another; with up to five a map that was up to six lives. Life Crates a Map (rsqmb_win_crates, 1; 0: every win) of
+	// the map's miniboss wins leave one. A Big Boss always does.
+	int winCrates;                // the crates this map's miniboss wins left
 	void DropLifeCrate(RSQMB_Boss b)
 	{
+		int most = CI('rsqmb_win_crates', 1);
+		if (!b.big && most > 0 && winCrates >= most) { if (debug) Console.Printf("RSQMB win: no life crate (this map's minibosses left %d of %d)", winCrates, most); return; }
 		Name cn = 'RSQ_ScoreLifeCrate';
 		class<Actor> cc = cn;
 		if (!cc) { if (debug) Console.Printf("RSQMB win: no life crate (RSQ Score not loaded)"); return; }
 		let mb = b.mb;
 		if (!mb) { if (debug) Console.Printf("RSQMB win: no life crate (the miniboss's body is gone: no spot)"); return; }
 		let c = Actor.Spawn(cc, mb.pos, NO_REPLACE);
+		if (c && !b.big) winCrates++;
 		if (debug) Console.Printf("RSQMB win t%d: RSQ Score's life crate %s at %.0f %.0f %.0f (where %s died)", level.maptime,
 			c ? "dropped" : "could not spawn", mb.pos.x, mb.pos.y, mb.pos.z, mb.GetClassName());
 	}

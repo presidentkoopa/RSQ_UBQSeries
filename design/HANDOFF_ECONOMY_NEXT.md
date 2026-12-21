@@ -10,16 +10,23 @@
 >   repo's; Score, Gun Bonsai VR, VisualRewards, SlowMo, Saber and Monsters match by size.
 > - **Baseline boot 12-21,** his files, his order, Ultra-Violence, Doom II: MAP01 loads with no error outside the known
 >   list. The scan reads 3,733 monsters, one miniboss every 124, 35 in the set, scale x1.00: the same as section 3.
-> - **Still not known: how it plays.** His headset report has not been given yet.
+> - Nothing here has been played in the headset that we know of.
 > - **Deliver to `C:\Users\Command\Desktop\TEST`** (owner 12-21), not the Desktop itself. The rotation folder is
 >   connected read-only and must stay intact ("BE VERY CAREFUL IN MY CURRENTROTATION FOLDER I NEED IT INTACT").
-> - **The plan told to the owner 12-21,** in order: his headset report; big maps (section 4, item 1); the "Boss" wording,
->   banner words shown to him first; the unmeasured upgrade damage; then per-gun cards, one gun first.
+>
+> **Update, 2026-12-21, later the same morning: resized for more than one miniboss a map** (`design/ECONOMY.md` section 12;
+> CHANGELOG). Owner 07:44, asked for a headset report: "why are you asking me that? isn't there data in there to do
+> something? this is a math thing, not an emotional one". **Work balance out from the code and the maps; do not wait for a
+> report.** Built: minibosses spread over the map, one fight's worth of Rank a map, one miniboss life crate a map
+> (`rsqmb_win_crates` 1), a fight's points kept off the 1UP bar (`rs_score_fight_fills` off), the map's count taken once.
+> Delivered to Desktop\TEST: RSQ_Miniboss.pk3 and RSQ_Score.pk3 (both together). **Open with him:** gun level costs by the
+> run's length (section 12's last part). **Then:** the "Boss" wording, banner words shown to him first; the unmeasured
+> upgrade damage; per-gun cards, one gun first.
 
 For the next lane on the RSQ UBQ Series ("Doom Arcade VR", QuestZDoom 17.3) economy. Written 13:05 on 2026-12-19,
 after a session that ran 04:55-08:10. Everything below is committed and pushed to `presidentkoopa/rsq_ubqseries` main
 (last economy commit `9fae2fc0b`, plus this handoff's commit). Nothing has been played in the headset yet: the owner is
-testing it "for a few days", so **his test report is the first input of the next lane.**
+testing it "for a few days".
 
 ## 1. Where it stands
 
@@ -145,7 +152,7 @@ default source is the miniboss fountain (plus the Big Boss's and legendary Champ
 
 ## 4. Open: what the next lane should pick up
 
-**First: the owner's headset report.** Ask him what felt wrong before changing anything. Things most likely to come up:
+**The three below were the likely complaints on 12-19.** Item 1 was worked out and fixed on 12-21 (update above):
 
 1. **Too generous on big maps?** Each extra miniboss on a map also gives its life crate, cigarette, gun level, helmet
    offer and Rank gain. The 1UP bar is sized to about one life a map before life crates, so a five-miniboss map can pay

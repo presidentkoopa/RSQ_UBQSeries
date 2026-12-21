@@ -3,6 +3,21 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-21: resized for more than one miniboss a map (RSQ Miniboss, RSQ Score)
+
+Worked out over Doom II and 22 of the owner's packs, then whole maps played out by script on the rig in his load order
+(design/ECONOMY.md 12 has the numbers). Not in the headset.
+
+- **Minibosses spread over the map.** All of a map's fights came in its first sixth; each later one waits for its own part
+  of the monsters left now. MAP19 made to hold five: 3, 7, 10, 12, 14% of the kills before; 3, 13, 28, 43, 56% now.
+- **A fight's own monsters no longer earn the map another miniboss** (the map's count is taken a second in).
+- **A map's minibosses share one fight's worth of Rank**, won or lost. On a five-miniboss map they were 72% of a clean
+  map's Rank; 34% now, as on a one-miniboss map.
+- **One life crate a map from minibosses** (new row: Life Crates a Map, 1; 0 is every win). A Big Boss always leaves one.
+- **A fight's points no longer fill the 1UP bar** (new row in RSQ Score: Boss Fight Points Fill the Bar, off). MAP01 gave
+  five lives with one fight; it gives one now, the crate.
+- Tools: `tools/econmodel/econmodel.py` (what a run of any pack pays), rig probe `run` (plays a map out).
+
 ## 2026-12-20 RSQ Ballistics: BrutalWolf Reloaded's rounds
 - RSQ Ballistics now knows BrutalWolf Reloaded's True Bullets round (RSQBW_Round) as a player's round, like BD22 VR's and GNRC's.
   BrutalWolf Reloaded test34 stands its own shot impacts down for RSQ Ballistics; before this its rounds' hits were nobody's.
