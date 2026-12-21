@@ -222,20 +222,7 @@ class SSQ_Handler : EventHandler
 	// mMounted stays false, so the saw away is nowhere and the returning disc that is not caught goes away (DiscHome).
 	void MountTick(int i, PlayerPawn mo)
 	{
-		mMounted[i] = false;
-		return;
-		let it = SSQ_Lookup.Find("RSQTR_RigService");
-		Service sv;
-		while (sv = it.Next())
-		{
-			int r = sv.GetInt("rig.locked", "SSQ_ShieldSaw", 0, 0, mo);
-			if (r < 0) continue;
-			double x = sv.GetDouble("region.x", "", r, 0, mo), y = sv.GetDouble("region.y", "", r, 0, mo), z = sv.GetDouble("region.z", "", r, 0, mo);
-			if (x > 9e8 || y > 9e8 || z > 9e8) continue;	// the Rig cannot say where (it is switched off)
-			mMountAt[i] = (x, y, z);
-			mMounted[i] = true;
-			break;
-		}
+		mMounted[i] = false;     // (2026-12-21: the question to the Rig that followed, never reached since 12-14, is gone)
 	}
 	// where the mounted saw hangs (the Rig's off shoulder holster), and where the returning disc flies to when no hand
 	// catches it (disc.zs). Not mounted there is no such place: the disc flies to the middle of the player and goes away

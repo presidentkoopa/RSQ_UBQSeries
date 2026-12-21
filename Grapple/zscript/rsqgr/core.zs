@@ -1293,7 +1293,7 @@ class RSQGR_Core : EventHandler
 				if (airWait[pn]) { airWait[pn] = false; HangEnd(pn); }
 				continue;
 			}
-			ReadHands(pn, pmo);
+			if (SPIKE_ON != 0 || RSQGR_Util.Debug()) ReadHands(pn, pmo);     // (2026-12-21: only the air spike reads the hands, and it is off; the debug line still has them)
 			CheckWait(pn, pmo);
 			if (hanging[pn])
 			{
