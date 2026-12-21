@@ -11,7 +11,6 @@ $ErrorActionPreference = 'Stop'
 
 $src = $PSScriptRoot
 $name = 'RSQ_GunBonsaiVR.pk3'
-$rotation = 'D:\SteamLibrary\steamapps\Common\DooM VR\__CurrentRotationDONOTDELETE'
 
 $staging = Join-Path $env:TEMP 'gbvr_stage'
 if (Test-Path $staging) { Remove-Item -Recurse -Force $staging }
@@ -38,9 +37,5 @@ Move-Item $zip $out
 
 Write-Host "Built $out"
 
-if (Test-Path $rotation) {
-  Copy-Item -Force $out (Join-Path $rotation $name)
-  Write-Host "Deployed to $rotation"
-} else {
-  Write-Host "Rotation folder not found; skipped deploy."
-}
+# 2026-12-21: this script no longer copies the pack anywhere. Nothing is ever written into the rotation folder;
+# builds reach the owner through Desktop\RSQTEST.
