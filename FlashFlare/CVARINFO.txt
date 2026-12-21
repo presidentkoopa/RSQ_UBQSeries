@@ -44,7 +44,7 @@ nosave int    rsqff_fl_ddz_type = 1;      // DarkDoomZ Type: 0 Incandescent, 1 H
 nosave bool   rsqff_fl_cone     = false;  // Show Cone: the visible tapered cone (and its dust); off, the light alone (off by default since 2026-12-15, cfgver 6)
 nosave int    rsqff_fl_weight   = 2;      // Beam Weight (2026-12-15): how far the light trails a fast turn of the hand: 0 Off, 1 Light, 2 Medium, 3 Heavy (a spring's smooth time of 0 / 1.2 / 2 / 3.5 tics)
 nosave int    rsqff_fl_batt     = 1;      // Battery Minutes: minutes of light from full, Ermac's default 3; 0 = never drains (battery.zs)
-nosave int    rsqff_fl_meter    = 2;      // Flashlight Meter (meter.zs): the bulb and bar on the HUD: 0 Off, 1 Helmet Only, 2 Always
+nosave int    rsqff_fl_meter    = 2;      // Flashlight Meter (meter.zs): the bulb and bar on the HUD while the light is on: 0 Off, 1 Helmet Only, 2 hand or helmet
 nosave bool   rsqff_fl_batt_inf = false;  // Battery Never Drains (owner 11-06): no drain, no meter
 nosave bool   rsqff_fl_bits     = false;  // Bones Drop Battery Bits (owner 11-06): Legion of Bones kills drop RSQ VisualRewards battery bits (8%; legendary / champion 3), each +15%
 user   float  rsqff_fl_clip_f   = 0.10;   // m: the flashlight clip, forward of the chest line (body frame); with RSQ Tactical Rig on, the rig places the clip behind its flare holster and these three are not used (owner 11-11)

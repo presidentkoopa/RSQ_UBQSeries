@@ -1,9 +1,10 @@
 // RSQ Controls. RSQCT_HowToStart: How To Play's first-run line (5 s into a new game, once). RSQCT_FirstRun: the
 // first-launch screen that offers RSQoopaControls (once per layout). Both in zscript/rsqct/howto.zs.
+// RSQCT_HudAsk: the VR HUD's question, once, after it (zscript/rsqct/hudset.zs).
 // RSQCT_TrainAsk: the first-load question, PLAY THE TUTORIAL? (zscript/rsqct/trainask.zs), after RSQCT_FirstRun's.
 GameInfo
 {
-	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_TrainAsk", "RSQCT_Classes", "RSQCT_LowJump"
+	AddEventHandlers = "RSQCT_HowToStart", "RSQCT_FirstRun", "RSQCT_HudAsk", "RSQCT_TrainAsk", "RSQCT_Classes", "RSQCT_LowJump"
 }
 
 // THE TUTORIAL (2026-12-14): maps/RSQCLASS.wad, written by tools/classroom/gen_classroom.py; zscript/rsqct/classes.zs.

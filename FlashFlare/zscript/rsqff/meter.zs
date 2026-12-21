@@ -3,7 +3,7 @@
 // 17:58: "why the hell is flashlight shit in miniboss": it was there for an hour, to borrow the Boss meter's drawing code;
 // it lives HERE now, the way RSQ SlowMo owns its own rows, and RSQ Miniboss is untouched).
 //
-// A light bulb (RSQFFLB0 dim, RSQFFLB1 lit while the light is on) and a bar, drawn as the series' bars are (RSQ Miniboss
+// A light bulb (RSQFFLB1; RSQFFLB0, the dim one, is not drawn since 2026-12-21) and a bar, drawn as the series' bars are (RSQ Miniboss
 // hud.zs BarBody / BarIcon, PRESENTATION_GUIDE.md 4: coldcite's well and fill, the fill tinted in 8 steps, the band
 // sweeping through it, the breathing edge). Gold; red under a quarter.
 // WHERE: on the Boss meter's row beside RSQ Score's bar, straight after the Boss meter's bar (the Big Boss bar is drawn
@@ -12,8 +12,9 @@
 // the Boss meter's own (RSQMB_Service "meter.x" / "meter.w" / "meter.h", ui, by name); while that meter hides (its
 // Bossfight) the same place from its formula, so this one does not jump; without RSQ Miniboss this row takes the Boss
 // meter's place. Its bar is WIDE of the Boss meter's. Short of room at the screen's edge, the bar shortens.
-// WHEN: a battery in use (Battery Life above 0, Battery Never Drains off) and Flashlight Meter (rsqff_fl_meter) not
-// Off: 1 only with the flashlight on the helmet (in the hand its own LED meter is on its body), 2 always.
+// WHEN: THE LIGHT IS ON (owner 2026-12-21 15:08: "the flashlight icon needs to only be there when the flashlight is in use, not
+// all the time"), a battery in use (Battery Life above 0, Battery Never Drains off) and Flashlight Meter (rsqff_fl_meter) not
+// Off: 1 only with the flashlight on the helmet (in the hand its own LED meter is on its body), 2 hand or helmet.
 // Read-only ui code: it draws what torch.zs and battery.zs hold.
 class RSQFF_Meter : EventHandler
 {
@@ -31,7 +32,7 @@ class RSQFF_Meter : EventHandler
 	// for its meter by name, six asks a frame. What they answer only changes on a tic or in a menu.
 	transient ui int plAt, plSig, plW, plH;
 	transient ui double plBx, plY, plBw, plBh, plMx, plMw;
-	transient ui TextureID tE, tW, tK0, tK1;   // its four pictures, found once
+	transient ui TextureID tE, tW, tK1;   // its three pictures, found once
 	ui bool looked;
 	ui int said;
 
@@ -112,17 +113,16 @@ class RSQFF_Meter : EventHandler
 		let th = RSQFF_Torches(RSQFF_CvKeep.Handler("RSQFF_Torches"));
 		if (!th) return;
 		int n = consoleplayer;
+		if (th.phase[n] != RSQFF_Torches.T_ON) return;      // off: nothing on screen
 		double c = th.battOk[n] ? clamp(th.charge[n], 0.0, 1.0) : 1.0;
-		bool on = th.phase[n] == RSQFF_Torches.T_ON;
 		if (!tK1.IsValid())
 		{
 			tE = TexMan.CheckForTexture("RSQFFHE", TexMan.Type_Any);
 			tW = TexMan.CheckForTexture("RSQFFHW", TexMan.Type_Any);
-			tK0 = TexMan.CheckForTexture("RSQFFLB0", TexMan.Type_Any);
 			tK1 = TexMan.CheckForTexture("RSQFFLB1", TexMan.Type_Any);
 		}
-		TextureID te = tE, tw = tW, k0 = tK0, k1 = tK1;
-		if (!te.IsValid() || !tw.IsValid() || !k0.IsValid() || !k1.IsValid()) return;
+		TextureID te = tE, tw = tW, k1 = tK1;
+		if (!te.IsValid() || !tw.IsValid() || !k1.IsValid()) return;
 		if (!looked)
 		{
 			looked = true;
@@ -146,7 +146,7 @@ class RSQFF_Meter : EventHandler
 		if (UF("rsqff_debug", 0) != 0 && level.maptime >= said + 70)
 		{
 			said = level.maptime;
-			Console.Printf("RSQFF meter t%d: %.1f%%, %s, bar at %d %d, %d x %d (the Boss meter's bar: %d, %d wide%s)", level.maptime, c * 100, on ? "on" : "off", bx, y, bw, h, mx, mw, mb ? "" : "; no RSQ Miniboss");
+			Console.Printf("RSQFF meter t%d: %.1f%%, bar at %d %d, %d x %d (the Boss meter's bar: %d, %d wide%s)", level.maptime, c * 100, bx, y, bw, h, mx, mw, mb ? "" : "; no RSQ Miniboss");
 		}
 
 		// ---- the bar (Miniboss hud.zs BarBody, never full's beat or glint: a battery has no "ready") ----
@@ -164,9 +164,8 @@ class RSQFF_Meter : EventHandler
 				double k01 = min((i + 0.5) / SLICES, max(c, 0.75));
 				Slab(tw, bx, y, bw, h, int(s0), int(ceil(min(right, s1))), k01 < 0.5 ? Mix(lo, mid, k01 * 2.0) : Mix(mid, hi, (k01 - 0.5) * 2.0), 1.0, false);
 			}
-			if (on)
 			{
-				// alive only while it drains: the band through the fill and the breathing edge
+				// alive while it drains: the band through the fill and the breathing edge
 				double ph = (t % SWEEP) / SWEEP;
 				double band = bw * 0.125;
 				double bR = bx + (bw * c + band) * ph, bL = bR - band;
@@ -174,9 +173,9 @@ class RSQFF_Meter : EventHandler
 				Screen.DrawThickLine(int(right), int(y), int(right), int(y + h), max(1.0, bw / 36.0), hi, int(255 * (0.55 + 0.45 * sin(t * 12.0))));
 			}
 		}
-		// ---- the bulb: dim, lit while the light is on ----
+		// ---- the bulb, lit ----
 		double ks = h * ICON, kx = bx - ks - h * KGAP, ky = y + (h - ks) * 0.5;
-		Screen.DrawTexture(on ? k1 : k0, false, kx, ky, DTA_DestWidthF, ks, DTA_DestHeightF, ks, DTA_Alpha, 0.95);
-		if (on) Screen.DrawTexture(k1, false, kx, ky, DTA_DestWidthF, ks, DTA_DestHeightF, ks, DTA_Color, hi, DTA_Alpha, 0.25 + 0.15 * sin(t * 8.0), DTA_LegacyRenderStyle, STYLE_Add);
+		Screen.DrawTexture(k1, false, kx, ky, DTA_DestWidthF, ks, DTA_DestHeightF, ks, DTA_Alpha, 0.95);
+		Screen.DrawTexture(k1, false, kx, ky, DTA_DestWidthF, ks, DTA_DestHeightF, ks, DTA_Color, hi, DTA_Alpha, 0.25 + 0.15 * sin(t * 8.0), DTA_LegacyRenderStyle, STYLE_Add);
 	}
 }

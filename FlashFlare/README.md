@@ -206,8 +206,8 @@ Written from the code at commit 50f608e63, 2026-11-27.
 Options > RSQ FnF > Flashlight Mount: Hand (as before: on the clip, taken by the off hand) or Helmet. On the helmet the
 flashlight's model sits up and to the left of the head, the beam goes where you look, and two quick presses of the off
 hand's grip switch it on and off (no guard against an accident, by the owner's choice). Its battery meter, a light bulb and a bar in the Boss
-meter's style, is drawn by this mod (`zscript/rsqff/meter.zs`) straight after the Boss meter's bar; Flashlight Meter: Off /
-Helmet Only / Always. Not checked in a headset, a mirror, netplay or with saves.
+meter's style, is drawn by this mod (`zscript/rsqff/meter.zs`) straight after the Boss meter's bar; only while
+the light is on (owner 2026-12-21); Flashlight Meter: Off / Helmet Only / On. Not checked in a headset, a mirror, netplay or with saves.
 
 
 ## The flare gun (2026-12-18, FIELD EXPERIMENTAL)

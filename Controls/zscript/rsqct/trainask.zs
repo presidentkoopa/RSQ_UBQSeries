@@ -45,6 +45,9 @@ class RSQCT_TrainAsk : StaticEventHandler
 		// RSQoopaControls' question first (it is open, or still to come)
 		let lay = CVar.FindCVar("rsqct_layout_asked");
 		if (lay && lay.GetInt() != OptionMenuItemRSQCTStdControls.LAYOUT_ID) return;
+		// ...then the VR HUD's (hudset.zs)
+		let hud = CVar.FindCVar("rsqct_hud_asked");
+		if (hud && hud.GetInt() == 0) return;
 		if (++mTics < WAIT) return;
 		if (gamestate != GS_DEMOSCREEN && gamestate != GS_TITLELEVEL && gamestate != GS_LEVEL) return;
 		if (gamestate == GS_LEVEL && level.MapName ~== RSQCT_Classes.MAPNAME) { cv.SetInt(1); mDone = true; return; }

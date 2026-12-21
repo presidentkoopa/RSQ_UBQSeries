@@ -41,7 +41,7 @@ OptionMenu "RSQFF_Options"
 	Option "Beam Color", "rsqff_fl_color", "RSQFF_BeamColour", "rsqff_fl_style", 0, 1
 	// tip: Infinite battery. No meter.
 	Option "Battery Never Drains", "rsqff_fl_batt_inf", "OnOff"
-	// tip: The light bulb and battery bar on screen, next to the Boss meter. Helmet Only hides it while the flashlight is the hand one, which has its own meter on its body.
+	// tip: The light bulb and battery bar on screen, next to the Boss meter, while the flashlight is lit. Helmet Only: not for the one in your hand, which has its own meter on its body.
 	Option "Flashlight Meter", "rsqff_fl_meter", "RSQFF_MeterShow"
 	StaticText " "
 	// tip: Flare and beam details, hand speeds, pocket and clip spots, and the debug log.
@@ -168,7 +168,7 @@ OptionValue "RSQFF_MeterShow"
 {
 	0, "Off"
 	1, "Helmet Only"
-	2, "Always"
+	2, "On"
 }
 
 OptionValue "RSQFF_Mount"

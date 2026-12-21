@@ -12,6 +12,12 @@ for f in base['files']:
     if b == 'OPTB_Timer.pk3': timer = f; continue
     if b.startswith('OPT6_'):   # that plan swapped these two for test builds: his own packs here
         b = b[5:]; f = r"D:\SteamLibrary\steamapps\Common\DooM VR\__CurrentRotationDONOTDELETE" + "\\" + b
+    # 2026-12-21: the plan names files as they were on 12-20. A run went without Brutal Doom VR because its name had moved on: the newest of
+    # the family is taken now, the FIELD Environment (the one that is delivered), and a file that is missing stops the job.
+    R = r"D:\SteamLibrary\steamapps\Common\DooM VR\__CurrentRotationDONOTDELETE"
+    if b.startswith('1.2_BD22_VR-Reloaded_'):
+        f = max(glob.glob(os.path.join(R, '1.2_BD22_VR-Reloaded_*.pk3')), key=lambda x: [int(n) for n in re.findall(r'\d+', os.path.basename(x))]); b = os.path.basename(f)
+    if b == 'RSQ_Environment_EXPERIMENTAL.pk3' and os.path.exists(os.path.join(R, 'RSQ_Environment_FIELD_EXPERIMENTAL.pk3')): b = 'RSQ_Environment_FIELD_EXPERIMENTAL.pk3'; f = os.path.join(R, b)
     s = os.path.join(SL, swap, b)
     if swap != '-' and os.path.exists(s): f = s; print('swapped in:', b)
     files.append(f)
@@ -29,7 +35,7 @@ DEF = dict(rstl_gdflat='1', rstl_gdledge='1', rstl_lineglow='1', rstl_relief='1'
 GROUPS = {
  'fight': "+wait 140; " + VR + "god; sv_infiniteammo 1; give all; use Rifle; wait 35; +attack; wait 35; echo OPTB PHASE calm0; wait 350; " + "".join(FIGHT + "wait 70; echo OPTB PHASE fight; wait 420; kill monsters; wait 35; echo OPTB PHASE between; " for _ in range(3)) + "-attack; wait 105; echo OPTB PHASE calm; wait 420; quit",
  'floor': "+wait 140; vr_mode 3; vid_scalefactor 0.5; god; sv_infiniteammo 1; give all; use Rifle; wait 35; +attack; wait 35; echo OPTB PHASE calm0; wait 350; " + "".join(FIGHT + "wait 70; echo OPTB PHASE fight; wait 420; kill monsters; wait 35; echo OPTB PHASE between; " for _ in range(3)) + "-attack; wait 105; echo OPTB PHASE calm; wait 420; quit",
- 'load': "+wait 140; quit",
+ 'load': "+wait 140; wait 70; quit",
  # one launch, both questions: the processor alone (small picture), then headset size
  'all': "+wait 140; vr_mode 3; vid_scalefactor 0.5; god; sv_infiniteammo 1; give all; use Rifle; wait 35; +attack; wait 35; echo OPTB PHASE cpu_calm; wait 420; "
    + "".join(FIGHT + "wait 70; echo OPTB PHASE cpu_fight; wait 420; kill monsters; wait 35; echo OPTB PHASE gap; " for _ in range(2)) + "wait 70; vid_scalefactor 1.7; wait 70; echo OPTB PHASE vr_calm; wait 420; "
@@ -50,6 +56,9 @@ if mode == 'prof':
     r = subprocess.run([sys.executable, os.path.join(SL, 'prof4.py'), out] + rsq, capture_output=True, text=True, env=env); print(r.stdout[-200:], r.stderr[-800:])
     files = [os.path.join(out, os.path.basename(f)) if f in rsq else f for f in files]; files = [os.path.join(out, 'OPTB_Prof.pk3')] + files
 files += [os.path.join(SL, x) for x in extra] + [timer]
+gone = [f for f in files if not os.path.exists(f)]
+if gone: print('MISSING, not run:', gone); sys.exit(3)
+print('Brutal Doom VR:', [f for f in files if '1.2_BD22' in f], 'Environment:', [os.path.basename(f) for f in files if 'Environment' in f])
 plan = dict(base, files=files, tag='sl_' + tag, group=GROUPS[script], timeout=900)
 pf = os.path.join(SL, 'plan_%s.json' % tag); json.dump(plan, open(pf, 'w'), indent=1)
 sets = sys.argv[6] if len(sys.argv) > 6 else ''      # settings for this run alone, in the copy of his ini: name=value,name=value

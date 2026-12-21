@@ -161,14 +161,15 @@ class RSTL_Handler : EventHandler
 		// THE NEW LOOKS ON, ONCE (owner 2026-12-18 19:02: "change our defaults to have the new features on, why the fuck do
 		// you send me experimental with optins i have to go fuckin find"). A config that already holds the old numbers
 		// would keep them whatever CVARINFO says, so the sixteenth build's set is written once (rstl_cfgver) and after
-		// that the menu is the player's again: Wireframe World, its grid, kill pings, the neon's sliders.
+		// that the menu is the player's again: the wireframe's grid, kill pings, the neon's sliders. (Wireframe World was in
+		// this set until 2026-12-21: step 20 below.)
 		let cfg = RSTL_CvKeep.Find("rstl_cfgver");
 		// 17 (owner 20:05: "let's table door numbers, turn them off"): Door Numbers off, once
 		if (cfg && cfg.GetInt() < 17) { let dn = RSTL_CvKeep.Find("rstl_doornums"); if (dn) dn.SetBool(false); }
 		if (cfg && cfg.GetInt() < 16)
 		{
-			static const String cn[] = { "rstl_blackout", "rstl_grid", "rstl_neon", "rstl_neonpulse", "rstl_neonstatic", "rstl_gdcorner", "rstl_gdledge" };
-			static const double cv[] = { 1.0, 0.5, 1.3, 0.5, 0.2, 1.0, 1.0 };
+			static const String cn[] = { "rstl_grid", "rstl_neon", "rstl_neonpulse", "rstl_neonstatic", "rstl_gdcorner", "rstl_gdledge" };
+			static const double cv[] = { 0.5, 1.3, 0.5, 0.2, 1.0, 1.0 };
 			for (int i = 0; i < cn.Size(); i++) { let c = RSTL_CvKeep.Find(cn[i]); if (c) c.SetFloat(cv[i]); }
 			let kp = RSTL_CvKeep.Find("rstl_killping");
 			if (kp) kp.SetBool(true);
@@ -180,7 +181,7 @@ class RSTL_Handler : EventHandler
 		if (cfg && cfg.GetInt() < 17)
 		{
 			cfg.SetInt(17);
-			Console.Printf("RSQ Texture Lights: the new looks are switched on (Wireframe World, grid, kill pings, neon pulse and static). Options > Glow In The Dark > Neon has them.");
+			Console.Printf("RSQ Texture Lights: the new looks are switched on (kill pings, neon pulse and static). Options > Glow In The Dark > Neon has them.");
 		}
 		// 19 (owner 2026-12-19 13:00: shadows leave the normal set, "a high end experimental and not recommended feature"): a
 		// config that already holds them on is switched off once; after that the Shadows row is the player's again.
@@ -193,6 +194,19 @@ class RSTL_Handler : EventHandler
 				Console.Printf("RSQ Texture Lights: Shadows are off now: a high-end, experimental feature, not recommended. Its row in the menu still has them.");
 			}
 			cfg.SetInt(19);
+		}
+		// 20 (owner 2026-12-21 14:55, playing on a fresh config: "GITD default is no wireworld, ok?"): the default was off in
+		// CVARINFO and in the style Doom Arcade, but step 16 above wrote it to full on every new config. It no longer does, and a
+		// config it did that to is put right once; after that the row (and the styles that use it) is the player's again.
+		if (cfg && cfg.GetInt() < 20)
+		{
+			let bo = RSTL_CvKeep.Find("rstl_blackout");
+			if (bo && bo.GetFloat() >= 1.0)
+			{
+				bo.SetFloat(0);
+				Console.Printf("RSQ Texture Lights: Wireframe World is off now. Its slider is in Options > Glow In The Dark > Neon.");
+			}
+			cfg.SetInt(20);
 		}
 		ReadTable();
 		FieldAsk();
