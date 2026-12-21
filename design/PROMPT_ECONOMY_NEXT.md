@@ -30,12 +30,12 @@ Where a document and the code disagree, the code wins; say so.
 
 - Never start subagents or parallel agents without asking the owner first: say how many, what each does and roughly how
   much usage. Wait for a clear yes.
-- Commit as `git -c user.name="Claude" -c user.email="noreply@anthropic.com"`, push to main with
+- Commit as `git -c user.name="Claude" -c user.email="noreply@anthropic.com"`, push to the branch `structure-lane`, not `main`, with
   `-c push.negotiate=true`. Fetch and fast-forward before every commit and before any version bump: other lanes push
   to both repos all day.
 - In BD22 VR Reloaded `*.pk3` is gitignored: `git add -f` the release and REMA pk3s.
 - Build every changed pk3, boot it in the owner's load order on the rig (`tools/rig/economy/`), and only then deliver it
-  to `C:\Users\Command\Desktop\TEST`. Never write to the rotation folder; it and `E:\DOOMWork` are read-only.
+  to `C:\Users\Command\Desktop\RSQTEST` (one copy of each file; replace the one there). Never write to the rotation folder; it and `E:\DOOMWork` are read-only.
 - Ask the owner where a file is. Never send folder-permission prompts on guesses.
 - Read data from files before running anything. Measure what matters once; no before/after runs for every change.
 - Update README tables, menu tooltips (`tools/rsmenu/menutool.py tips <Mod>`), `CHANGELOG.md` and `ECONOMY.md` with
