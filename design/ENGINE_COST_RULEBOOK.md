@@ -116,7 +116,18 @@ newest name to the oldest. The settings are among the oldest.
   one launch, which looks like precision. It is not: the same build came out at 10.75 and, twenty minutes later, at 8.47. SteamVR, SteamVR Home
   and Virtual Desktop were open on the PC. Compare builds with three or more launches each, taken in turn, with those closed. What can be
   switched inside one launch (`gpu`, `feat`) should be, with the whole picture between.
-- **Joined programs: start time known, frame time not.** Frozen fight, ms a frame, every launch that was made:
+- **Joined programs: 52 seconds less to start, no frame cost that can be measured.** The fair test (batch 15: SteamVR closed, the two builds in
+  turn, everything else the same, frozen fight, ms a frame):
+
+| Lighting | launches | average | start |
+|---|---|---|---|
+| world in four programs, the twelve tiers apart | 9.0, 10.7, 8.7 | 9.5 | 133 to 137 s |
+| all joined (3 programs) | 9.4, 9.8, 10.1, 9.2 | 9.7 | 82 to 84 s |
+
+  One more launch of the first (12.4) is left out: SteamVR was open in it. One build's launches still differ by 2 ms, so a cost of a few tenths is
+  not ruled out. The picture: every believable color the same (`run2.py`, `run5.py`). So joined is the build's default now.
+
+  The earlier launches, not taken in turn and with VR programs open:
 
 | Lighting | launches | start |
 |---|---|---|
@@ -127,8 +138,7 @@ newest name to the oldest. The settings are among the oldest.
 | world in four narrowed programs, the rotation's tiers | 9.6, 9.7, 10.2 | 127 to 149 s |
 
   In principle a program that can be anything carries everything for every pixel, so few joined kinds are safer than many. That is why
-  `merge_programs.py` fixes the kind in each file (walls, floors, screens), and why the build leaves the twelve tiers apart (`merge_tiers.py` is
-  there to be tried again). **It is a careful choice, not a measured one.**
+  `merge_programs.py <folder> four` can still fix the kind in each file (walls, floors, screens).
 - **Why the start is slow:** about 105 of 142 seconds are the driver translating shaders. The engine translates each one twice (once for ambient
   occlusion) at every start.
 - **The free number:** GLDEFS `glossiness N` on a material reaches the shader as `uSpecularMaterial.x` and costs nothing.
@@ -154,7 +164,14 @@ newest name to the oldest. The settings are among the oldest.
 
 - **Where a fight goes on his PC** (`sl_deep.py`, call tree, both settings fast, small picture): the whole game step with every script is **11%** of
   the processor's time. Drawing is 88%: models and voxels 23%, sprites 19%, the HUD's flat pictures 9%, waiting for the engine's helper
-  thread 8%. **The scripts are no longer where the time is.** What is drawn is.
+  thread 8%. **On average** the scripts are no longer where the time is. What is drawn is.
+- **But the slow frames are the ones with a game step** (`ticframes.py`, the same samples split): 12.7 ms with a step, 9.0 without. The step is 2.9 ms,
+  2.5 of it scripts (handlers' `WorldTick` 1.4, things 1.0). So script work decides how many frames miss 13.9 ms. It is a long tail: the
+  largest single routine is 5% of the step.
+- **`FindInventory` / `CountInv` walk the whole item chain**: about 93 items in play, 230 after `give all`. Asking for something he does not carry costs the
+  full walk, about 0.5 and 1.3 microseconds, and it was 12% of every step. `bag.zs` (Brutal Doom VR `rsq/`, Distance Grab `rsqdg/`) remembers: a thing he
+  has by its pointer while its Owner is still he; "he has none" while the first four of the chain are the same (new items go to the front).
+  `bagcheck.py` compares every answer with the engine's: over 100,000, none wrong.
 - A model costs by its surfaces, each drawn once an eye: the ShieldSaw has 17, Brutal Doom VR's guns 8 to 13. Joined surfaces in a rebuild
   are a real saving, with no script touched. (Counted, not yet timed.)
 

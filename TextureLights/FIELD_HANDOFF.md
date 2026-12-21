@@ -1279,10 +1279,11 @@ at those steps is there but FAINT in the pictures (a slightly glossier band): no
 ### Structure lane: the same picture for less (2026-12-21)
 
 **Build order now:** `build_field.py` -> `build_things.py`, `build_world.py` -> `merge_packs.py` -> unpack -> **`merge_programs.py <folder>`** ->
-pack. `build_tiers.py` as before. The new step writes the ten world programs as four: `world.fp` (walls), `ground.fp` (floors and ceilings),
-`screens.fp`, `liquid.fp`. The first three are one text with the kind of surface fixed in each; GLDEFS `glossiness N` says which lamp or
-liquid it is (`uSpecularMaterial.x`).
-- **`merge_tiers.py` is not used for now.** One program for the twelve tiers starts faster; whether it draws slower is not settled.
+pack. `build_tiers.py`, then **`merge_tiers.py`**. The new step writes the ten world programs as two: `world.fp` (walls, floors, ceilings, screens)
+and `liquid.fp`; GLDEFS `glossiness N` says which kind a surface is (`uSpecularMaterial.x`). `merge_programs.py <folder> four` keeps walls, ground
+and screens in files of their own (what RSQTEST holds since 11:07 on 12-21).
+- **`merge_tiers.py` writes the twelve tier programs as one.** Both joins: 135 s to start becomes 83 s, no frame cost that can be measured
+  (`design/ENGINE_COST_RULEBOOK.md`, section 5). They go together: deliver Glow In The Dark and Tier Lights from the same build.
 - `field.zs FieldAsk` looks for `world.fp` first. It asks a shader file whether the field is in it; without this the merged pack turned the
   whole field off, silently, and everything ran fast.
 

@@ -4,7 +4,43 @@ Goal: Maps of Chaos at a steady 72 frames a second at headset size (13.9 ms a fr
 player sees or can do. One visible change, the owner's own decision: shadows are off by default and marked experimental and not recommended.
 Branch `structure-lane`, here and in `RSQ_BrutalDoom_Reloaded`. Nothing was written into his rotation folder. QuestZDoom was not changed.
 
-## 1. Where it stands
+## 0. START HERE (paused by the owner, 11:54 on 2026-12-21)
+
+**Everything is pushed**: `structure-lane` here and in `RSQ_BrutalDoom_Reloaded`. No timer, test or game copy of this lane is running. Not merged to `main`.
+
+**There are two builds.**
+| | What it is | Where |
+|---|---|---|
+| `newJ` | the delivered one: sections 1 to 3 | `Desktop\RSQTEST` |
+| `newU` | newJ + joined lighting + the kept inventory + each room's glow read once a painting; the branch as it is now | built and complete on his PC, `work\structlane\newU`, **not timed, not delivered** |
+
+**Next step, about 35 minutes of his PC with SteamVR closed:** put `batch16.json` through the bridge again (`sl_batch.py batch16.json`; `pc/sl_batch.py` says how a
+batch works). It was stopped in its first launch when he called the break; no result came of it. It remakes newU, then runs newU and newJ three times
+each in turn (tags ju1 jj2 jj3 ju4 ju5 jj6; script `all`: calm and fight, headset size). Then:
+1. No bad lines and not slower: `sl_final.py newU joined` puts it in RSQTEST. `joined` matters: without it his own Tier Lights pack is put
+   back, which does not start faster. Bring `RSQTEST_README.txt` up to date first (the start time; Tier Lights is no longer his own pack).
+2. Slower, or errors: leave RSQTEST alone and time the parts (`overlay.py` makes a build of any set of packs).
+
+**What newU has over newJ, and how sure it is**
+- *Joined lighting*: 83 s to start, not 135 (four launches each side). Frames: 9.7 against 9.5 on average, inside the PC's wobble. Shader against shader on random
+  scenes the picture is the same; the only differences are in colors quintillions bright, from impossible inputs. No full-screen picture of the real game
+  was compared: two launches of the SAME build do not give the same frozen picture on the rig.
+- *Kept inventory* (`bag.zs`: ammunition counters, dual guns, the rifle's launcher, the legendary step, Distance Grab): over 100,000 answers checked against the
+  engine, none wrong, while guns were fired, emptied, taken away and given back and the map changed. The game step looks about 8% lighter on
+  the rig (two runs each, and they vary as much). Not timed on his PC.
+- *Room glow*: in a cell map a room was read once for every cell it reaches into; half of the readings are gone. Same values.
+- The full load order starts, three maps' fights run without script errors, HUD answers 350 frames, 0 differ. Not checked: multiplayer, old saves, the headset.
+
+**Waiting for the owner**
+- Try `FAST SETTINGS ON.cmd` in the headset. It is the largest gain of the day, and nobody has felt it yet.
+- Gun Bonsai VR's XP bar flash (section 7).
+- May the leftovers be deleted? In `work\structlane`: the builds newA to newS1 (not newJ and newU), `engine_fast` (the test copy of the engine, dropped for good); and
+  `shadercache.zdsc` in `%LOCALAPPDATA%\zdoom\cache`, which that copy made. **Not approved yet: ask.**
+
+**The rules that hold:** QuestZDoom is not changed (hard line). Nothing goes into `__CurrentRotationDONOTDELETE`. RSQTEST only. Batched, silent tests. No `RSQ_Controls.pk3`
+on a rig. Commit and push when he asks. Changes to a picture are shown first and ship as options. No subagents without asking.
+
+## 1. Where it stood at 11:16 (newJ)
 
 His PC (RTX 3080 Ti, i9 9900KF), headset size, Maps of Chaos E1M1, no headset on; ms a frame, average.
 
@@ -34,13 +70,13 @@ Startup, seconds from the double-click to the map running:
 | All lighting shaders joined | 88, 90, 90, 92, 93, 95, 97 |
 | **As delivered** (walls, floors, screens, liquids; the tiers apart) | 147, 149 (127 before its last change) |
 
-**So the delivered build does not start faster.** Joining everything is the one startup gain that is far larger than the PC's wobble. It is held back only because nobody knows yet whether it costs frames.
+**So the delivered build does not start faster.** Joining everything does, by 52 seconds, and the fair test since shows no frame cost (section 0; rulebook, section 5). It is in newU.
 
 ## 2. What was found, largest first
 1. **`gl_pipeline_depth 0` and `r_ticstability true`**, two lines in `qzdoom.ini` that no menu shows. The first makes the processor wait for the
    graphics card every frame; the second makes a frame without a game step wait as long as the last step took. An older note that the first
    "changed nothing" came from a test that set it during play, where it cannot work.
-2. **Drawing is 88% of the processor's work in a fight, every script together 11%** (call tree sampled on his PC). Models and voxels 23%, sprites 19%, HUD pictures 9%.
+2. **Drawing is 88% of the processor's work in a fight, every script together 11% on average** (call tree sampled on his PC). In the frames that carry a game step, the slow ones, scripts are 2.5 of 12.7 ms. Models and voxels 23%, sprites 19%, HUD pictures 9%.
 3. **Searches by name**: text turned into a name at run time is a search through about 90,000 names. It was a third of all script time.
 4. **The lighting is about 4 of 11 ms on the graphics card**, switched off and on inside one launch.
 5. **105 of 142 seconds of a start are the driver translating shaders.** NVIDIA's own store of them on his PC is full (1,023 MB, its limit).
@@ -71,7 +107,7 @@ maps and 300 synthetic scenes, 0 differ. Not checked: multiplayer, saved games m
 2. **Draw less.** Join the surfaces of the ShieldSaw (17) and the guns (8 to 13); each is drawn once an eye. Find what the HUDs draw as flat pictures.
 3. **The frames with a game step.** `sl_deep.py` shows the call tree; the step is thinkers and handlers in about equal parts.
 4. **Lighting by milliseconds**: `sl_job.py ... feat`. First: Neon Walls, dust, the corner lines, the color band.
-5. **Settle joined against separate shaders**: SteamVR closed, three launches each in turn. Joined starts 50 seconds sooner, so it is worth knowing.
+5. ~~Settle joined against separate shaders~~: done, section 0.
 6. **Startup without touching the game:** NVIDIA Control Panel, Shader Cache Size, 10 GB, on his PC. Not tried.
 7. **The code reads**, then the rebuilds: `design/CODE_READ_LANE_HANDOFF.md`.
 
