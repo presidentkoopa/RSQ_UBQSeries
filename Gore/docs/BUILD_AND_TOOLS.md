@@ -116,3 +116,40 @@ Phase 1 on the rig (2026-12-03, QZD 17.3, BD22 + VR Reloaded build, rig01): see 
 section of the README for the numbers. Engine facts measured for it: a falling actor moves, then gets gravity (an actor
 spawned at rest 100 units up is still at 100 after its first tick, with vel.z -1); BD's floor detector dies on its first
 floor contact (BounceFactor 0.01); a detector over a player or monster stops on it and leaves no hole.
+
+## The Blood family: ZBloody Hell and Bloom (2026-12-21)
+
+Owner 2026-12-21: run RSQ Optimize over Bloom and Blood. Neither is built on Brutal Doom (Bloom grew out of ZBloody
+Hell: 431 class names in common), and Brutal Doom's generators do not fit their gore: cards.py leaves Blood_,
+FlyingBlood and HeadBlood (A_SpawnDebris; random branches that spawn different things). What the rig showed instead
+(doom2 + the mod + a 4096-unit room, 40 monsters shot for 140 tics, then killed): in ZBloody Hell about 7,000 actors
+stay after the fight and keep ticking (BloodTrail 4,300 puddles fading 0.07 every 50 tics, FlyingBlood 1,200 splats
+fading every 225 tics, 1,100 of the engine's Hexen BloodPool, invisible and never removed); Bloom keeps about 300 (its
+BloodTrail's A_Jump(92, 2) skips its own long fade). Both spawn 18,000 to 22,000 effects in such a fight.
+
+So the resting part sleeps, and nothing is replayed:
+
+```
+python3 -I Gore/tools/gen_parent_blood.py <_Blood_0b_ZBloody_Hell_v1915.pk3> <BloomFINALVERSION.pk3> <qzdoom.pk3>
+```
+
+- **gen_parent_blood.py** reads each mod's DECORATE (decorate.py; a frame named `"\"` is read as a plain frame) and the
+  engine's zscript, and lists every class the mod spawns that can reach a frame of -1 or 20+ tics (following its flow
+  and jumps), and is no monster, item, weapon, player, SOLID decoration, PUSHABLE thing or target-seeker. Writes
+  `zscript/rsqgo/parents_blood.zs` (each mod's marker class and list) and `generated/parent_rests_zbh.txt`,
+  `generated/parent_rests_bloom.txt` (every spawned class, taken or why not, its long frames, who spawns it).
+- **prests.zs** (hand-written, `RSQGO_Manager`): a listed actor is watched from its spawn; at rest (no speed, on the
+  floor or weightless, not shootable for a timed frame, no wind) in a long frame on a sector that cannot move (no tag,
+  no line special beside it) it moves to STAT_PARKED_ACTOR. A timed frame goes into a ring of per-tic buckets and its
+  next state is entered by the manager on the tic its own Tick would have entered it (SetState of its NextState: the
+  fade, the sound, the next loop pass, a Stop); a next frame of 4+ tics sleeps on, a shorter one wakes it (its tics one
+  more, for this tic's own Tick). A -1 frame sleeps until damage (WorldThingDamaged), a script's state change or a push
+  (a slow check, 96 a tic), or the switch. Sleep Through Rests (rsqgo_up_rests) Off wakes them all with the tics they
+  had left. Saved with the level.
+
+Rig numbers: see the README's Works with rows. The rig's test kit (never packed): `tools/bloodproof/` -- zscript.txt
+and MAPINFO.txt (zip them as gpprobe.pk3: netevents gp_god, gp_fight:<class>:<n>:<hit tics>:<watch tics> with a line
+every 35 tics of handler + thinker ms, actors alive and asleep, spawns; gp_tally, gp_alive, gp_trace:<class>:<n> for
+frame-change traces, gp_lift, gp_zs), make_map.py (GPARENA, the 4096-unit room; `lift` adds a tagged lift),
+zbh.sh / bloom.sh (the load orders; Bloom needs a rig-only pass-through shader pk3 after it), summ.py (the fight
+and after-fight averages), trcheck.py (every traced frame must end on its own tic).

@@ -1,0 +1,198 @@
+version "4.14"
+// TEST ONLY (RSQ Optimization on ZBloody Hell and Bloom, 2026-12-21). Never ships. Packed as gpprobe.pk3 (this file
+// and MAPINFO.txt) for the rig; see docs/BUILD_AND_TOOLS.md "The Blood family".
+// gp_fight:<class>:<n>:<hit tics>:<watch tics>  spawn n monsters in rows north of the player, shoot them with 4 hits a
+// tic for <hit tics>, then kill every one with 10000 damage, and watch for <watch tics> in all.
+// Every 35 tics one line: ms of handlers + thinkers this window (avg and max a tic), actors alive, spawns.
+// gp_tally:1 counts spawns by class (costs time; use in a separate run from the timing runs).
+class GP_Mark : Thinker
+{
+	GP_Probe h; bool last;
+	override void Tick() { if (h) { if (last) h.EndTic(); else h.StartThinkers(); } }
+}
+
+class GP_Probe : EventHandler
+{
+	int fightT, hitT, watchT, killed, tally, nTarget;
+	Array<Actor> mons;
+	double t0, t1, sumMs, maxMs, sumTh;
+	int nTic, spawns, spawnsAll, peak, peakVT;
+	Map<Name, int> byCls;
+	Map<Name, int> aliveCls;
+	GP_Mark mA, mB;
+	Array<Actor> trA; Array<int> trId; Array<State> trS; Array<double> trAl;
+	Map<Name, int> trLeftOf; int trNext; int zsLeft;
+
+	override void OnRegister() { SetOrder(-1000000); }
+
+	override void WorldTick()
+	{
+		if (!mA)
+		{
+			mA = new('GP_Mark'); mA.h = self; mA.ChangeStatNum(Thinker.STAT_FIRST_THINKING);
+			mB = new('GP_Mark'); mB.h = self; mB.last = true; mB.ChangeStatNum(Thinker.MAX_STATNUM);
+		}
+		t0 = MSTimeF();
+		if (fightT <= 0) return;
+		let pm = players[0].mo;
+		if (!pm) return;
+		int t = level.maptime - fightT;
+		if (t == 2)
+		{
+			// a mod's spawner (Bloom's random monster selectors) has put its monster down by now: take every live one
+			mons.Clear();
+			let it = ThinkerIterator.Create('Actor');
+			Actor m;
+			while (m = Actor(it.Next())) if (m.bIsMonster && m.health > 0 && !m.player) { m.Speed = 0; mons.Push(m); }
+			Console.Printf("GP %d monsters %d (%s)", level.maptime, mons.Size(), mons.Size() ? mons[0].GetClassName() : 'none');
+		}
+		if (t < hitT)
+		{
+			for (int i = 0; i < 4; i++)
+			{
+				if (mons.Size() == 0) break;
+				let m = mons[random[GP](0, mons.Size() - 1)];
+				if (!m || m.health <= 0) continue;
+				Vector3 d = m.Vec3Offset(0, 0, m.height * 0.6) - pm.Vec3Offset(0, 0, pm.height * 0.7);
+				double ang = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
+				pm.LineAttack(ang + frandom[GP](-1, 1), 8192, pit, 3, 'None', 'BulletPuff', LAF_NORANDOMPUFFZ, null, pm.height * 0.7 - pm.height / 2);
+			}
+		}
+		else if (!killed)
+		{
+			killed = 1;
+			int k = 0;
+			for (int i = 0; i < mons.Size(); i++) if (mons[i] && mons[i].health > 0) { mons[i].DamageMobj(null, pm, 10000, 'None'); k++; }
+			Console.Printf("GP %d killed %d", level.maptime, k);
+		}
+		if (t >= watchT)
+		{
+			fightT = 0;
+			Console.Printf("GP END peak actors %d, peak visual thinkers %d, spawns %d", peak, peakVT, spawnsAll);
+			if (tally) PrintTally();
+		}
+	}
+
+	void StartThinkers() { t1 = MSTimeF(); }
+
+	void EndTic()
+	{
+		double t2 = MSTimeF();
+		if (zsLeft > 0 && level.maptime % 4 == 0)
+		{
+			zsLeft -= 4;
+			// traced actors on the lift: how far above its floor (0 = lying on it)
+			int on = 0, off0 = 0; double worst = 0;
+			for (int i = 0; i < trA.Size(); i++)
+			{
+				let a = trA[i];
+				if (!a || a.bDestroyed || !a.CurSector || a.CurSector.sectornum != 1) continue;
+				double fl = a.CurSector.floorplane.ZatPoint(a.pos.xy);
+				double d = a.pos.z - fl;
+				if (a.vel.Length() > 0) { if (off0 < 3) Console.Printf("GP ZV %d %s z %.1f floor %.1f floorz %.1f vel %.2f %.2f %.2f tics %d", trId[i], a.GetClassName(), a.pos.z, fl, a.floorz, a.vel.x, a.vel.y, a.vel.z, a.tics); off0++; continue; }
+				on++;
+				if (abs(d) > 0.01) { if (off0 < 3) Console.Printf("GP ZO %d %s z %.1f floor %.1f floorz %.1f tics %d mws %d", trId[i], a.GetClassName(), a.pos.z, fl, a.floorz, a.tics, a.bMoveWithSector); off0++; if (abs(d) > abs(worst)) worst = d; }
+			}
+			Console.Printf("GP ZS %d floor %.1f resting %d off-floor %d worst %.2f", level.maptime, level.sectors[1].floorplane.ZatPoint((0, -600)), on, off0, worst);
+		}
+		for (int i = 0; i < trA.Size(); i++)
+		{
+			let a = trA[i];
+			if (!a || a.bDestroyed) { if (trS[i]) { Console.Printf("GP TR %d %d gone", trId[i], level.maptime); trS[i] = null; } continue; }
+			if (a.CurState != trS[i] || a.alpha != trAl[i])
+			{
+				trS[i] = a.CurState; trAl[i] = a.alpha;
+				Console.Printf("GP TR %d %d %s %d %.3f %d %d", trId[i], level.maptime, String.Format("%d", a.sprite), a.frame, a.alpha, a.CurState.Tics, a.tics);
+			}
+		}
+		if (fightT <= 0) return;
+		double ms = t2 - t0;
+		sumMs += ms; sumTh += t2 - t1; nTic++;
+		if (ms > maxMs) maxMs = ms;
+		if (level.maptime % 35 == 0)
+		{
+			int n = 0, vt = 0;
+			let it = ThinkerIterator.Create('Actor');
+			while (it.Next()) n++;
+			let ip = ThinkerIterator.Create('Actor', 26);	// RSQ Optimization's parked actors (never ticked)
+			int np = 0;
+			while (ip.Next()) np++;
+			n += np;
+			let iv = ThinkerIterator.Create('VisualThinker');
+			while (iv.Next()) vt++;
+			if (n > peak) peak = n;
+			if (vt > peakVT) peakVT = vt;
+			Console.Printf("GP %d t%d ms avg %.3f max %.3f thinkers %.3f actors %d (asleep %d) vt %d spawns %d", level.maptime, level.maptime - fightT,
+				sumMs / max(nTic, 1), maxMs, sumTh / max(nTic, 1), n, np, vt, spawns);
+			sumMs = 0; maxMs = 0; sumTh = 0; nTic = 0; spawns = 0;
+		}
+	}
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (e.Thing && trLeftOf.GetIfExists(e.Thing.GetClassName()) > 0) { Name tn = e.Thing.GetClassName(); trLeftOf.Insert(tn, trLeftOf.Get(tn) - 1); Console.Printf("GP TRC %d %s", trNext, tn); trA.Push(e.Thing); trId.Push(trNext++); trS.Push(null); trAl.Push(-1); }
+		if (fightT <= 0 || !e.Thing) return;
+		spawns++; spawnsAll++;
+		if (tally) { Name n = e.Thing.GetClassName(); byCls.Insert(n, byCls.GetIfExists(n) + 1); }
+	}
+
+	void PrintTally(bool alive = false)
+	{
+		Array<Name> ks; Array<int> vs;
+		MapIterator<Name, int> it; if (alive) it.Init(aliveCls); else it.Init(byCls);
+		while (it.Next()) { ks.Push(it.GetKey()); vs.Push(it.GetValue()); }
+		for (int r = 0; r < 40 && ks.Size(); r++)
+		{
+			int b = 0;
+			for (int i = 1; i < vs.Size(); i++) if (vs[i] > vs[b]) b = i;
+			Console.Printf("GP %s %d %s", alive ? "ALIVE" : "SPAWNED", vs[b], ks[b]);
+			ks.Delete(b); vs.Delete(b);
+		}
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		Array<String> a;
+		e.Name.Split(a, ":");
+		if (a.Size() < 1) return;
+		let pm = players[0].mo;
+		if (!pm) return;
+		if (a[0] == "gp_god") { pm.player.cheats |= CF_GODMODE | CF_NOTARGET; return; }
+		if (a[0] == "gp_trace") { trLeftOf.Insert(a[1], a[2].ToInt()); return; }
+		if (a[0] == "gp_lift")
+		{
+			// gp_lift:<down|up>:<units>: the lift (tag 5) at speed 16
+			int ok = a[1] == "down" ? level.ExecuteSpecial(Floor_LowerByValue, null, null, false, 5, 16, a[2].ToInt())
+				: level.ExecuteSpecial(Floor_RaiseByValue, null, null, false, 5, 16, a[2].ToInt());
+			Console.Printf("GP %d lift %s %s: %d", level.maptime, a[1], a[2], ok);
+			return;
+		}
+		if (a[0] == "gp_zs") zsLeft = a[1].ToInt();
+		if (a[0] == "gp_tally") { tally = a[1].ToInt(); return; }
+		if (a[0] == "gp_alive")
+		{
+			aliveCls.Clear();
+			let it = ThinkerIterator.Create('Actor');
+			Actor m;
+			while (m = Actor(it.Next())) { Name n = m.GetClassName(); aliveCls.Insert(n, aliveCls.GetIfExists(n) + 1); }
+			Console.Printf("GP ALIVE at %d", level.maptime);
+			PrintTally(true);
+			return;
+		}
+		if (a[0] != "gp_fight" || a.Size() < 5) return;
+		Class<Actor> c = a[1];
+		if (!c) { Console.Printf("GP no class %s", a[1]); return; }
+		int n = a[2].ToInt();
+		hitT = a[3].ToInt(); watchT = a[4].ToInt();
+		mons.Clear();
+		for (int i = 0; i < n; i++)
+		{
+			int row = i / 10, col = i % 10;
+			Vector3 p = (pm.pos.x + (col - 4.5) * 72, pm.pos.y + 500 + row * 72, 0);
+			let m = Actor.Spawn(c, p, ALLOW_REPLACE);
+			if (m) { m.angle = 270; m.Speed = 0; m.ClearCounters(); mons.Push(m); }
+		}
+		fightT = level.maptime; killed = 0; peak = 0; peakVT = 0; spawnsAll = 0; spawns = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
+		Console.Printf("GP %d fight %s x%d (%s) hit %d watch %d", level.maptime, a[1], mons.Size(), mons.Size() ? mons[0].GetClassName() : 'none', hitT, watchT);
+	}
+}

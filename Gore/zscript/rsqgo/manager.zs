@@ -155,6 +155,7 @@ class RSQGO_Manager : EventHandler
 			{
 				a.ClearInterpolation();
 				UpWakeMoved(a);
+				if (prSeen == 2) PrMoved(a);    // 2026-12-21 (prests.zs): the Blood family's sleepers
 			}
 		}
 	}
@@ -406,6 +407,7 @@ class RSQGO_Manager : EventHandler
 		WakeTick();                 // 2026-12-12 (upkeep.zs): dozing casings, meat, VisualThinkers and BD rests due now
 		SweepParked();              // parked actors on a moving floor (see SweepParked)
 		UpTick();                   // 2026-12-12 (upkeep.zs): Brutal Doom's tokens, still things, unseen emitters, rests
+		PrTick();                   // 2026-12-21 (prests.zs): ZBloody Hell's and Bloom's resting effects sleep
 		FxTick();                   // RSQ FX (fx.zs): bullet marks that show or go this tic
 		if (res) res.WorldTic();
 		if (!data && !qDue.Size()) return;      // nothing taken over on this level, nothing waiting from a save

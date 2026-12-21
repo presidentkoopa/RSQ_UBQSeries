@@ -3,6 +3,22 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-21 RSQ Optimization: ZBloody Hell and Bloom (owner: "run RSQ Optimize over Bloom and Blood")
+
+Neither is built on Brutal Doom, so Brutal Doom's cards do not fit them; what costs in ZBloody Hell is the blood that
+stays after a fight (about 7,000 actors ticking for a minute or more, among them the engine's invisible Hexen
+BloodPool, which never goes away). With either mod loaded, its resting puddles, splats, gibs, casings and debris now
+sleep in their long frames instead of ticking: their own actors, frames, fades and sounds, each next frame on the very
+tic it would have come. Bloom already fades its own blood quickly, so little changes there. Nothing else is taken over.
+
+- ZBloody Hell, 40 cultists killed on the rig: the tic after the fight 1.2 to 1.5 ms alone, 0.4 to 0.5 ms with it;
+  during the fight 1.3 to 1.4 ms, 1.1 to 1.3 ms. The same number of actors stay (6,400 to 7,000); 6,300 to 6,900 sleep.
+- Bloom, the same fight: about 200 gibs and casings sleep; 0.18 to 0.20 ms becomes 0.14 to 0.17 ms; the fight the same.
+- Switch: Sleep Through Rests (Off: their own, ticking). Brutal Doom 22, Brutal Wolfenstein II and RSQ Optimization
+  alone loaded and fought as before on the rig. Not tested: the headset, Quest, netplay, Blood's and Bloom's own maps
+  (only a test room).
+- Tools: `Gore/tools/gen_parent_blood.py` (the lists, from each mod's own DECORATE), `Gore/tools/bloodproof/` (rig kit).
+
 ## 2026-12-21: resized for more than one miniboss a map (RSQ Miniboss, RSQ Score)
 
 Worked out over Doom II and 22 of the owner's packs, then whole maps played out by script on the rig in his load order

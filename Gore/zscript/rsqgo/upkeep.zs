@@ -277,6 +277,7 @@ extend class RSQGO_Manager
 	{
 		let a = e.Thing;
 		if (!a) return;
+		if (prSeen != 1) PrSpawned(a);    // the Blood family's rests (prests.zs)
 		int k = UpKind(a);
 		if (k == UK_NONE) return;
 		int sw = UpSwitches();
@@ -293,6 +294,7 @@ extend class RSQGO_Manager
 	{
 		let a = e.Thing;
 		if (!a) return;
+		if (prSeen == 2) PrDamaged(a);    // the Blood family's sleepers (prests.zs)
 		// 2026-12-12: UpKind, not the cache alone: the cache is transient, so after a load a parked thing's class was not
 		// in it until another of its class spawned, and its damage did not wake it
 		int k = UpKind(a);
