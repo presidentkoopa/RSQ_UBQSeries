@@ -22,6 +22,8 @@ You write them. One mod at a time, costliest first, one report per mod. **You re
 
 Measured on the owner's PC and on a test rig. Sources are in the rulebook.
 
+> **2026-12-21 14:00: in VR `gl_pipeline_depth` 2 freezes the menus (the cursor moves, the picture does not). Not for players, not for the owner. `STRUCTURE_LANE_HANDOFF_2026-12-21.md`, section 0.**
+
 1. **Two engine settings were the largest cost of all**, and no menu shows them: `gl_pipeline_depth` and `r_ticstability`. Headset size, in a
    fight: 17 ms a frame as shipped, 11 with both changed.
 2. **Asking for anything by name is slow here.** The engine holds about 90,000 names in 1,024 drawers. Text turned into a name is a long

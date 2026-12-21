@@ -24,6 +24,8 @@ Measured on his PC, headset size, the same packs (ms a frame; as shipped twice, 
 | calm | 15.5, 16.3 | 11.3 | 9.8 |
 | fight | 16.9, 17.3 | 11.4 | 10.9 |
 
+> **2026-12-21 14:00: in VR `gl_pipeline_depth` 2 freezes the menus (the cursor moves, the picture does not). Not for players, not for the owner. `STRUCTURE_LANE_HANDOFF_2026-12-21.md`, section 0.**
+
 - **`gl_pipeline_depth` counts only at the start of the game.** On the PC the engine has room for 2; typed in the console, 2 is turned
   back into 0, and a value set during play leaves one buffer, which waits like 0. `MEASUREMENTS_DO_NOT_REMEASURE.md` says "pipelining
   changed nothing": that test (cpu1, 2026-12-19) set it during play. **That line is void.** The ini, or `+gl_pipeline_depth 2` on the
