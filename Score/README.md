@@ -508,6 +508,7 @@ Options > Radiant Silvergun Options > RSQ Score
 | **Reward Target** | | |
 | New Map Keeps | Everything | What a new map keeps of the score: nothing, the total, the total and rewards, or everything. |
 | Lives per Map | 1 (0 to 3) | The Score lives a full map's bar pays, not counting a Boss's life crate. The bar is sized from what the map's monsters, tier and your Rank will pay. 0: the old bar, sized by the four rows below. |
+| Boss Fight Points Fill the Bar | Off | On: the points a miniboss, a Big Boss and their thralls pay also fill the 1UP bar, which can give several lives a fight on a small map. Off: they count on your score only, and the fight's life is its crate. |
 | Target Size | 50 (10 to 200) | The reward target's size against the map's monsters, in percent. |
 | Fewest Monsters | 1 (0 to 500) | The target counts at least this many monsters. |
 | Most Monsters | 800 (100 to 2000) | The target counts at most this many monsters. |

@@ -217,6 +217,21 @@ extend class RSQMB_Handler
 		return max(1, rsqmb_bf_cap1);
 	}
 
+	// HOW FAST THE METER FILLS ON THIS MAP (Meter Follows Map Size). The map's first miniboss as before: 117 x the map's
+	// minibosses / its monsters, x0.1 to x2. EACH LATER ONE WAITS ITS PART OF WHAT IS LEFT (2026-12-21; design/ECONOMY.md
+	// 12): at the first one's rate a map's fights all came one behind the other, in its first sixth whatever their number
+	// (rig, five on MAP19: at 3, 7, 10, 12 and 14% of the kills, and nothing after). Now a full meter takes
+	// (monsters left) / (minibosses left + 1) kills, so two come near the start and the middle, five spread to about
+	// three quarters, and the end of the map is always left without one. Monsters killed while a meter waits or a fight
+	// is on are out of the count by themselves. FILL_KILLS: the kills a full meter takes at x1 (12 to 25).
+	const FILL_KILLS = 18.5;
+	double MapPace()
+	{
+		int cap = MapCap(), more = cap - bfCount;
+		if (bfCount <= 0 || more <= 0) return clamp(117.0 * cap / max(1, level.total_monsters), 0.1, 2.0);
+		return clamp(FILL_KILLS * (more + 1) / max(1, level.total_monsters - level.killed_monsters), 0.02, 2.0);
+	}
+
 	void Fill(RSQMB_Meter m, double pts, String why)
 	{
 		if (!m || m.ready || pts <= 0 || BfBusy() || !BfOn() || DirRelaxing()) return;   // rank.zs: not in the director's relax
@@ -235,7 +250,7 @@ extend class RSQMB_Handler
 		// smallest, so the miniboss comes about as far into any map as it does on Doom II's.
 		// (2026-12-19 06:57: x the map's minibosses, MapCap, so each of a big map's fights comes as far into its own share
 		// of the map; and down to x0.1, so a map of several hundred a fight is not read as 470)
-		if ((rsqmb_bf_mapsize ? 1 : 0) != 0 && level.total_monsters > 0) sp *= clamp(117.0 * MapCap() / level.total_monsters, 0.1, 2.0);
+		if (rsqmb_bf_mapsize && level.total_monsters > 0) sp *= MapPace();
 		m.fill = min(1000.0, m.fill + pts * sp);
 		if (debug) Console.Printf("RSQMB meter +%.1f (%s) -> %.0f", pts * sp, why, m.fill);
 		if (m.fill >= 1000.0) Ready(m);

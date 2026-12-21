@@ -3,6 +3,58 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-21 RSQ Optimization: ZBloody Hell, part 2 (owner's answers)
+
+- **ZBloody Hell's invisible blood pools are gone.** Each floor puddle left one of the engine's Hexen BloodPools, which
+  ZBloody Hell cannot show and which never went away (1,100 to 1,500 after one big fight). They are no longer kept.
+- **Sleeping blood on lifts and doors**: every sleeper is now listed by its floor, and a lift, door or 3D floor that
+  moves wakes what lies on it, so it behaves exactly as before; blood on any floor can sleep now (before, nothing slept
+  on a floor that had a tag or a switch beside it).
+- Rig, ZBloody Hell's own map E1B2 with all 67 monsters killed: after the fight 3.4 to 4.4 ms a tic alone, 0.7 to
+  1.0 ms with it; 10,000 actors stay alone, 8,200 with it. The test room fight: 1.3 to 1.8 ms after, 0.37 to 0.40.
+  Long fights (100 monsters, 2,400 tics), saving and loading, changing maps, Bloom's MAP01/MAP02, Brutal Doom 22,
+  Brutal Wolfenstein II and RSQ Optimization alone: no script errors.
+- **Flying blood measured, not replaced** (owner asked for it): as the mods' own actors it costs less than the same
+  drop drawn by a light visual effect would (the engine gives those no gravity, so script must), so a replay would make
+  fights slower. Numbers in Gore/docs/BUILD_AND_TOOLS.md.
+- Marked for later: Sleep Through Rests' menu tip (it names only Brutal Doom's rests).
+- Not tested: the headset, Quest, netplay.
+
+## 2026-12-21 RSQ Optimization: ZBloody Hell and Bloom (owner: "run RSQ Optimize over Bloom and Blood")
+
+Neither is built on Brutal Doom, so Brutal Doom's cards do not fit them; what costs in ZBloody Hell is the blood that
+stays after a fight (about 7,000 actors ticking for a minute or more, among them the engine's invisible Hexen
+BloodPool, which never goes away). With either mod loaded, its resting puddles, splats, gibs, casings and debris now
+sleep in their long frames instead of ticking: their own actors, frames, fades and sounds, each next frame on the very
+tic it would have come. Bloom already fades its own blood quickly, so little changes there. Nothing else is taken over.
+
+- ZBloody Hell, 40 cultists killed on the rig: the tic after the fight 1.2 to 1.5 ms alone, 0.4 to 0.5 ms with it;
+  during the fight 1.3 to 1.4 ms, 1.1 to 1.3 ms. The same number of actors stay (6,400 to 7,000); 6,300 to 6,900 sleep.
+- Bloom, the same fight: about 200 gibs and casings sleep; 0.18 to 0.20 ms becomes 0.14 to 0.17 ms; the fight the same.
+- Switch: Sleep Through Rests (Off: their own, ticking). Brutal Doom 22, Brutal Wolfenstein II and RSQ Optimization
+  alone loaded and fought as before on the rig. Not tested: the headset, Quest, netplay, Blood's and Bloom's own maps
+  (only a test room).
+- Tools: `Gore/tools/gen_parent_blood.py` (the lists, from each mod's own DECORATE), `Gore/tools/bloodproof/` (rig kit).
+
+## 2026-12-21: resized for more than one miniboss a map (RSQ Miniboss, RSQ Score)
+
+Worked out over Doom II and 22 of the owner's packs, then whole maps played out by script on the rig in his load order
+(design/ECONOMY.md 12 has the numbers). Not in the headset.
+
+- **Minibosses spread over the map.** All of a map's fights came in its first sixth; each later one waits for its own part
+  of the monsters left now. MAP19 made to hold five: 3, 7, 10, 12, 14% of the kills before; 3, 13, 28, 43, 56% now.
+- **A fight's own monsters no longer earn the map another miniboss** (the map's count is taken a second in).
+- **A map's minibosses share one fight's worth of Rank**, won or lost. On a five-miniboss map they were 72% of a clean
+  map's Rank; 34% now, as on a one-miniboss map.
+- **One life crate a map from minibosses** (new row: Life Crates a Map, 1; 0 is every win). A Big Boss always leaves one.
+- **A fight's points no longer fill the 1UP bar** (new row in RSQ Score: Boss Fight Points Fill the Bar, off). MAP01 gave
+  five lives with one fight; it gives one now, the crate.
+- **Gun level costs are sized by the whole run** (RSQ Gun Bonsai VR's Scale Costs to the Map Set; owner 08:41: "I like
+  the sound of that"), not by how big its maps are: a short pack's levels cost less, a long one's more, so every run ends
+  on 86 to 128% of Doom II's gun levels (49 to 160% before).
+- **RSQ Gun Bonsai VR: a new game's first gun level had the last map set's price**; it follows the set you loaded now.
+- Tools: `tools/econmodel/econmodel.py` (what a run of any pack pays), rig probe `run` (plays a map out).
+
 ## 2026-12-20 RSQ Ballistics: BrutalWolf Reloaded's rounds
 - RSQ Ballistics now knows BrutalWolf Reloaded's True Bullets round (RSQBW_Round) as a player's round, like BD22 VR's and GNRC's.
   BrutalWolf Reloaded test34 stands its own shot impacts down for RSQ Ballistics; before this its rounds' hits were nobody's.

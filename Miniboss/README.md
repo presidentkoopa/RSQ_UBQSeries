@@ -50,7 +50,7 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Sidestep a CHARGER! after its two stamps and the line on the floor | It rushes the line, hits the wall or skids, and is stunned 2 s taking x1.5 damage. Caught: 20 damage, knocked back, and the next charge comes sooner | Boss Traits and Charger: On (default) |
 | Wait out a SHIELDED! Boss's shell | Every 12 s: SHIELD! and its aura flares for 1 s, then a shell closes all round it for 3 s and every blow from any side is BLOCKED. Then OPEN!: it takes damage as ever until the next. Nothing to break. A life lost drops the shell; CRITICAL! opens it | Boss Traits and Shielded: On (default) |
 | Kill both halves of a SPLITTER! | SPLITTING! warns near the end of each life but the last; it becomes two at 0.7 size dealing x0.75, the life's health split between them; the life ends when both are down | Boss Traits and Splitter: On (default) |
-| Kill the Boss | BOSS DEFEATED! (with RSQ Gun Bonsai VR's Expanded Gun Bonsai on: +1 level on your top gun of the map; a Big Boss: +1 level on the gun in each hand and +2 PLAYER LEVELS; for every player); the world tier goes up one; Score's Boss row (3 x the Boss's own kill points); RSQ Score's life crate where it died; the Big Boss bar +25%; the Boss kiosk beside it. The thralls left go free | Tier change: RSQ Monsters; crate: RSQ Score; kiosk: see below |
+| Kill the Boss | BOSS DEFEATED! (with RSQ Gun Bonsai VR's Expanded Gun Bonsai on: +1 level on your top gun of the map; a Big Boss: +1 level on the gun in each hand and +2 PLAYER LEVELS; for every player); the world tier goes up one; Score's Boss row (3 x the Boss's own kill points); RSQ Score's life crate where it died (one a map, Life Crates a Map; a Big Boss always); the Big Boss bar +25%; the Boss kiosk beside it. The thralls left go free | Tier change: RSQ Monsters; crate: RSQ Score; kiosk: see below |
 | Walk over the life crate | +1 Score life (RSQ Score's own crate) | RSQ Score |
 | Spend a Score life during the fight, or leave the map with it on | The fight is lost: the Boss and thralls leave on beams (no drops, no kill), BOSS WINS!, the world tier goes down one. The Big Boss bar still gets +25% | Tier change: RSQ Monsters |
 
@@ -93,8 +93,9 @@ The series sizes itself to whatever maps you load. There is no list of supported
 - **A second into each map** it counts what is really there: Brutal Doom's and XMVE's monsters, a spawn multiplier, a
   pack's own monsters. It keeps that count, and corrects its forecast of the maps ahead with it. A pack made mostly of
   its own monsters starts blind and learns from the maps you play.
-- **From those counts:** how many minibosses each map holds (about 30 for the run; a big map more, up to 5), how fast
-  the meter fills, how high the Rank ceiling is on each map, and (with RSQ Gun Bonsai VR) what a gun level costs.
+- **From those counts:** how many minibosses each map holds (about 30 for the run; a big map more, up to 5, spread
+  over the map), how fast the meter fills, how high the Rank ceiling is on each map, and (with RSQ Gun Bonsai VR) what a
+  gun level costs (sized by the whole run, so a 9-map pack and a 32-map one end on about the same gun levels).
 - **A single map, or a map reached from a hub** (RAMP, a Compendium's lobby), stands alone: it gets one miniboss for
   about every 124 monsters, Doom II's pace.
 - **Print Map Set Scan** (Options, Map Set) shows what it read: each map's monsters and health, the forecast, the scale
@@ -166,7 +167,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Boss Kiosk | On | A Boss won drops a kiosk of legendary weapons to buy with gold. |
 | **Boss Meter** | | |
 | Meter Speed | 1 (0.25 to 4) | Multiplies everything that fills the Boss meter. |
-| Meter Follows Map Size | On | The meter fills slower on a map with many monsters and faster on a small one, so each miniboss comes about as far into its share of the map as it does on an average Doom II map. Off: the same fill on every map. |
+| Meter Follows Map Size | On | The meter fills slower on a map with many monsters and faster on a small one, so the first miniboss comes about as far into its share of the map as on an average Doom II map. On a map with more than one, each later miniboss waits for its own part of the monsters left, so they spread over the map. Off: the same fill on every map. |
 | Meter Fills From | Both | What fills the meter besides kills, chains and time: Score style, Gun Bonsai XP, or both. |
 | Score Style Fill | 0.25 (0 to 2) | Meter points for each Score style point. |
 | Gun Bonsai XP Fill | 0.2 (0 to 2) | Meter points for each Gun Bonsai XP point. |
@@ -182,6 +183,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Fewest Monsters a Miniboss | 60 (20 to 200) | Never fewer monsters than this between two minibosses, however short the pack. |
 | Most Monsters a Miniboss | 250 (100 to 1000) | Never more monsters than this between two minibosses, however big the pack. |
 | Most Minibosses a Map | 5 (1 to 10) | The most minibosses on one map with Minibosses by the Map Pack on. |
+| Life Crates a Map | 1 (0 to 10) | How many of a map's miniboss wins leave a life crate (+1 Score life), however many minibosses it holds. 0: every win. A Big Boss always leaves one. |
 | Per Map Cap | 1 (1 to 10) | The minibosses on every map with Minibosses by the Map Pack off. |
 | Wait Under Health | 40 (0 to 100) | The Boss waits while your health is under this. |
 | Wait Over Monsters | 3 (0 to 20) | The Boss waits while more awake monsters than this are after you. |
@@ -314,7 +316,7 @@ Options > Radiant Silvergun Options > RSQ Boss
 | Fill Big Boss Bar | (button) | Fills the Big Boss bar a quarter, as a Boss won (test). |
 | Empty Big Boss Bar | (button) | Empties the Big Boss bar (test). |
 | **Map Set** | | |
-| Map Set Scan | On | Reads the maps of the set you are playing (Doom, Hexen and UDMF formats) and counts their monsters before you play them, sizes the set against Doom II (about 117 monsters a map), and corrects itself from the maps you have played. RSQ Gun Bonsai VR uses the result to scale its level costs with Expanded Gun Bonsai on. Off: everything is sized for Doom II. |
+| Map Set Scan | On | Reads the maps of the set you are playing (Doom, Hexen and UDMF formats) and counts their monsters before you play them, sizes the set against Doom II (about 117 monsters a map), and corrects itself from the maps you have played. RSQ Gun Bonsai VR uses the result to size its level costs to the whole run. Off: everything is sized for Doom II. |
 | Print Map Set Scan | (button) | Prints the scan to the console: each map's monsters and health, Doom II's, and the scale. |
 | **Levels for a Win** | | |
 | Boss Win | 1 (0 to 3) | Free gun levels a won Boss fight gives, on the gun that earned the most XP this map. Needs RSQ Gun Bonsai VR with Expanded Gun Bonsai on. |

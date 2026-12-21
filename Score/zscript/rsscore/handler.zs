@@ -650,7 +650,7 @@ class RS_ScoreHandler : EventHandler
 			for (int b = 0; b < m_bonuses.Size(); b++) { everyMults.Push(0.0); }
 			DebugAward("everyone", ev, everyMults);
 
-			Pay(tr, total);
+			Pay(tr, total, OfFight(ev.victim));
 		}
 	}
 
@@ -744,7 +744,7 @@ class RS_ScoreHandler : EventHandler
 			total += PayRows(tr, b, ev.basePoints, mults[b]);
 		}
 
-		Pay(tr, total);
+		Pay(tr, total, OfFight(ev.victim));
 		RecordKill(ev, total);
 		BigMomentPulse(ev, mults);
 
@@ -855,7 +855,17 @@ class RS_ScoreHandler : EventHandler
 		return 1.0 + (top - 1.0) * clamp(r, 0, 100) / 100.0;
 	}
 
-	private void Pay(RS_ScoreTracker tr, int points)
+	// A MINIBOSS FIGHT'S POINTS ARE SCORE, NOT 1UP BAR (2026-12-21; design/ECONOMY.md 12). The bar is sized from the map's
+	// own monsters to pay Lives per Map (1), and a fight has its own life, the crate. But the miniboss (its row pays 3x its
+	// health) and its thralls filled the bar too: about 17,000 points on MAP01, whose bar is 5,000, so one fight there
+	// paid three to four lives before its crate (rig). They count on the total and not toward the bar now, unless Boss
+	// Fight Points Fill the Bar (rs_score_fight_fills) is on or the bar is sized the old way (Lives per Map 0).
+	static bool OfFight(Actor a)
+	{
+		Name cn = 'RSQMB_Called'; class<Inventory> c = cn;   // RSQ Miniboss's mark on its fights' monsters, by name
+		return c && a && a.FindInventory(c);
+	}
+	private void Pay(RS_ScoreTracker tr, int points, bool fight = false)
 	{
 		if (points == 0) { return; }
 		if (points > 0)
@@ -872,7 +882,8 @@ class RS_ScoreHandler : EventHandler
 		}
 
 		int before = tr.score;
-		tr.AddScore(points);
+		if (fight && expandedBar && CvarInt("rs_score_fight_fills", 0) == 0) tr.displayScore += points;
+		else tr.AddScore(points);
 		tr.flashTic = level.maptime;
 
 		// PUBLISH GAINS TO THE NATIVE SCORE FIELD, AND ONLY GAINS. Actor.Score is a field
@@ -1018,7 +1029,7 @@ class RS_ScoreHandler : EventHandler
 		int row = 0;
 		for (int k = 1; k < rowName.Size(); k++) if (rowName[k] ~== label) { row = k; break; }
 		AddRowAt(tr, row, points);
-		Pay(tr, points);
+		Pay(tr, points, label ~== BOSS_ROW);
 		if (DebugOn()) Console.Printf("RS_Score: award %s paid %d", label, points);
 		return points;
 	}

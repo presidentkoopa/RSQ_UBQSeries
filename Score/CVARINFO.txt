@@ -19,6 +19,7 @@ nosave int  rs_score_interval        = 10000;
 // POINTS PER LIFE (owner 2026-12-15: "has to be forward facing 'this much to get a life'"): 0 sizes the target from the
 // map's monsters (the census below, never less than rs_score_interval); any other value is the target itself, every map.
 nosave float rs_score_lives_per_map  = 1.0;   // Lives per Map (2026-12-19, design/ECONOMY.md 6.1): with RSQ Gun Bonsai VR's Expanded Gun Bonsai on, the Score lives a full map's bar pays (handler.zs ComputeThreshold)
+nosave bool rs_score_fight_fills    = false;  // Boss Fight Points Fill the Bar (2026-12-21, design/ECONOMY.md 12): a miniboss's, a Big Boss's and their thralls' points count toward the 1UP bar (off: on the total only)
 nosave int  rs_score_life_points     = 0;   // owner 2026-12-07 10:53: "score to 10000" (was 5000): the bar's least size and its step
 
 // What crossing the threshold pays out.

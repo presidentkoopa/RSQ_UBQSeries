@@ -145,6 +145,7 @@ class RSQGO_Manager : EventHandler
 	{
 		if (swDone.CheckKey(s.sectornum)) return;
 		swDone.Insert(s.sectornum, 1);
+		if (prSeen == 2) PrSecMoved(s);     // 2026-12-21 (prests.zs): the Blood family's sleepers here wake
 		for (Actor a = s.thinglist; a; a = a.snext)
 		{
 			if (a is 'RSQGO_Chunk' || a is 'RSQGO_ResActor' || a is 'RSQFX_Mark') a.ClearInterpolation();
@@ -324,6 +325,7 @@ class RSQGO_Manager : EventHandler
 	override void CheckReplacement(ReplaceEvent e)
 	{
 		if (!e.Replacee) return;
+		if (prSeen != 1 && PrSkip(e)) return;       // 2026-12-21 (prests.zs): ZBloody Hell's invisible BloodPool
 		bool keep = ParentKeeps(e.Replacee.GetClassName());
 		// 2026-12-12 (souls.zs): Brutal Doom's lost soul trails, behind their own switch (Lost Soul Trails)
 		if (rsqgo_fx_souls && !keep)
@@ -406,6 +408,7 @@ class RSQGO_Manager : EventHandler
 		WakeTick();                 // 2026-12-12 (upkeep.zs): dozing casings, meat, VisualThinkers and BD rests due now
 		SweepParked();              // parked actors on a moving floor (see SweepParked)
 		UpTick();                   // 2026-12-12 (upkeep.zs): Brutal Doom's tokens, still things, unseen emitters, rests
+		PrTick();                   // 2026-12-21 (prests.zs): ZBloody Hell's and Bloom's resting effects sleep
 		FxTick();                   // RSQ FX (fx.zs): bullet marks that show or go this tic
 		if (res) res.WorldTic();
 		if (!data && !qDue.Size()) return;      // nothing taken over on this level, nothing waiting from a save

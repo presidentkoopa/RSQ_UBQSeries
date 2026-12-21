@@ -35,3 +35,10 @@ charging handle, slide or bolt (rBoltGrab), takes it, pulls it back its full tra
 all rack, chamber and fire, both hands (robot_gs_rack, robot_bl_rack, robot_bm_rack, robot_bm_rack_c).
 
 `netevent rbto` prints both hands' guns (loaded, mag, chambered) for dual-wield checks.
+
+2026-12-21: the turn search covers every direction (12 x 12 turns, 30 degrees apart; it was 7 x 7 from pitch -60 and yaw
+-90). Bloom 0.2's Chaingun and Plasma Rifle take their magazine from the top, downward (rail (0, 0, -1)), which the old
+search never reached (best 0.12 along the rail, so the magazine never went in). A gun loaded one round at a time with
+many rounds (Bloom 0.2's 7-rocket drum, about 170 tics a rocket) needs `--window 1600`. Bloom 0.2 (Marine), both hands:
+Shotgun 8, Chaingun 100, Rocket Launcher 7, Plasma Rifle 50 (robot_bm02_m4); Blood 0.2, both hands: Sawed Off 2, Tommy
+Gun 50, Flare Gun 1, Incinerator 50, Tesla Cannon 100 (bl02).

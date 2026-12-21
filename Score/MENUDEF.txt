@@ -235,6 +235,8 @@ OptionMenu "RSQSC_Test"
 	Option "New Map Keeps", "rs_score_startmode", "RSQSC_Start"
 	// tip: The Score lives a full map's bar pays, not counting a Boss's life crate. The bar is sized from what the map's monsters, tier and your Rank will pay. 0: the old bar, sized by the four rows below.
 	Slider "Lives per Map", "rs_score_lives_per_map", 0, 3.0, 0.5, 1
+	// tip: On: the points a miniboss, a Big Boss and their thralls pay also fill the 1UP bar, which can give several lives a fight on a small map. Off: they count on your score only, and the fight's life is its crate.
+	Option "Boss Fight Points Fill the Bar", "rs_score_fight_fills", "OnOff"
 	// tip: The reward target's size against the map's monsters, in percent.
 	Slider "Target Size", "rs_score_monsterscalar", 10, 200, 5, 0
 	// tip: The target counts at least this many monsters.

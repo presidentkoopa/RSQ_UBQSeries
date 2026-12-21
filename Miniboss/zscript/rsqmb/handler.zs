@@ -147,7 +147,7 @@ class RSQMB_Handler : EventHandler
 		if (e.IsReopen) TierReset();
 		if (e.IsSaveGame || e.IsReopen) return;
 		bosses.Clear();
-		bfScanned = false; bfCount = 0; bfLastTic = 0; bfAny = false; bfBoss = null; arrPhase = 0; arrQuiet = false; rerollAt = 0; arrBig = false;
+		bfScanned = false; bfCount = 0; winCrates = 0; bfLastTic = 0; bfAny = false; bfBoss = null; arrPhase = 0; arrQuiet = false; rerollAt = 0; arrBig = false;
 	}
 
 	// Leaving the level with a fight on is a loss (tierup.zs LossOnLeave, rule doc 4, 2026-11-16).

@@ -1,9 +1,34 @@
-# Handoff: the series economy, end of 2026-12-19
+# Handoff: the series economy (built 2026-12-19, brought up to date 2026-12-21)
+
+> **Update, 2026-12-21 07:15. This is the one current set of notes.** The owner had two sets on his Desktop and did not
+> know which was right. The 04:55 set (`RSQ_Economy`) was written before anything was built; the 17:13 set (`RSQ Economy
+> Handoff 2026-12-19`) matched the repo. Both are replaced by the Desktop folder `RSQ Economy Notes 2026-12-21`, which is
+> a copy of this file and the files it names. The repo is the master: change it there first, then hand him a new copy.
+>
+> - **Checked against the code 12-21:** all 34 settings listed in section 2 have the defaults it gives.
+> - **His rotation folder has the economy builds:** its RSQ Miniboss and BD22 VR Reloaded 3.0.6.16 are byte for byte the
+>   repo's; Score, Gun Bonsai VR, VisualRewards, SlowMo, Saber and Monsters match by size.
+> - **Baseline boot 12-21,** his files, his order, Ultra-Violence, Doom II: MAP01 loads with no error outside the known
+>   list. The scan reads 3,733 monsters, one miniboss every 124, 35 in the set, scale x1.00: the same as section 3.
+> - Nothing here has been played in the headset that we know of.
+> - **Deliver to `C:\Users\Command\Desktop\TEST`** (owner 12-21), not the Desktop itself. The rotation folder is
+>   connected read-only and must stay intact ("BE VERY CAREFUL IN MY CURRENTROTATION FOLDER I NEED IT INTACT").
+>
+> **Update, 2026-12-21, later the same morning: resized for more than one miniboss a map** (`design/ECONOMY.md` section 12;
+> CHANGELOG). Owner 07:44, asked for a headset report: "why are you asking me that? isn't there data in there to do
+> something? this is a math thing, not an emotional one". **Work balance out from the code and the maps; do not wait for a
+> report.** Built: minibosses spread over the map, one fight's worth of Rank a map, one miniboss life crate a map
+> (`rsqmb_win_crates` 1), a fight's points kept off the 1UP bar (`rs_score_fight_fills` off), the map's count taken once.
+> Then, owner 08:41 ("I like the sound of that. make those changes, deliver, and I will get you a response"): **gun level
+> costs by the whole run** (section 12) and the first level's stale price. Delivered to Desktop\TEST, all three together:
+> RSQ_Miniboss.pk3, RSQ_Score.pk3, RSQ_GunBonsaiVR.pk3. **He is testing and will answer.** Not read on the rig: ExMy packs
+> (needs his doom.wad). **Next:** the "Boss" wording, banner words shown to him first; the unmeasured
+> upgrade damage; per-gun cards, one gun first.
 
 For the next lane on the RSQ UBQ Series ("Doom Arcade VR", QuestZDoom 17.3) economy. Written 13:05 on 2026-12-19,
 after a session that ran 04:55-08:10. Everything below is committed and pushed to `presidentkoopa/rsq_ubqseries` main
 (last economy commit `9fae2fc0b`, plus this handoff's commit). Nothing has been played in the headset yet: the owner is
-testing it "for a few days", so **his test report is the first input of the next lane.**
+testing it "for a few days".
 
 ## 1. Where it stands
 
@@ -45,7 +70,7 @@ Settings are console names; every one has a menu row with a tooltip and a README
 | What | Setting (default) |
 |---|---|
 | The switch: on by default, renamed so saved "off" does not stick ("Expanded Gun Bonsai"; **the owner does not use that word**, describe what the row does) | `rsq_gb_expanded1` (1) |
-| Level N costs (4000 + 2000 x (N-1)) x the set scale | `rsq_gb_level_step` (2000), `rsq_gb_set_scale` (on) |
+| Level N costs (4000 + 2000 x (N-1)) x the set scale (by the whole run since 12-21) | `rsq_gb_level_step` (2000), `rsq_gb_set_scale` (on) |
 | Cards: Adrenal 6 a level; Regular Customer (3 levels, above); Hard Hitter 0.25 a level; Grenade Belt +2 a level and a gift on a Boss win; Ammo Belt no longer offered | `rsq/zscript/series.zs` |
 | Wins give gun levels through the service: "gun.levels.add", "gun.levels.hands", "boss.won" | `rsq/zscript/service.zs` |
 | **Risen Monster XP:** a raised monster pays 25% of its XP (marked `RSQGB_Risen` on WorldThingRevived) | `rsq_gb_risen_xp` (25) |
@@ -129,10 +154,11 @@ default source is the miniboss fountain (plus the Big Boss's and legendary Champ
 
 ## 4. Open: what the next lane should pick up
 
-**First: the owner's headset report.** Ask him what felt wrong before changing anything. Things most likely to come up:
+**The three below were the likely complaints on 12-19.** Item 1 was worked out and fixed on 12-21 (update above):
 
 1. **Too generous on big maps?** Each extra miniboss on a map also gives its life crate, cigarette, gun level, helmet
-   offer and Rank gain. Five long sets sit at the 250 ceiling and get 46-67 minibosses (TUD D30 67, 2022 A Doom Odyssey
+   offer and Rank gain. The 1UP bar is sized to about one life a map before life crates, so a five-miniboss map can pay
+   about six lives. Five long sets sit at the 250 ceiling and get 46-67 minibosses (TUD D30 67, 2022 A Doom Odyssey
    55, Ultimate Doom 2 49, Alien Vendetta 48, No End In Sight 46). Dials: Most Monsters a Miniboss, Minibosses a Map Pack.
 2. **Huge single maps** (UAC VPRB Redux 1,054 monsters): 5 minibosses and level costs at x10.
 3. **The Ashes games** start blind (55% their own monsters); the forecast fixes itself as maps are played.
@@ -152,7 +178,9 @@ Known gaps, not fixed:
   BD22 VR Reloaded's `decorate.rsqdual`: "Weapon.AmmoGive1 is an unknown actor property") and RAMP 2022 (its own
   `animdefs.cc4`). Ask the owner whether they load for him.
 - **Hang Time** card is still weak (kept as a minor card).
-- **Player-visible "Boss"**: some text still says "Boss" where the owner's terms are **miniboss** and **Big Boss**
+- **Player-visible "Boss"** (about 140 menu and tooltip lines on 12-21, 93 of them RSQ Miniboss's, plus banners such as
+  BOSS DEFEATED!; the owner asked for "Boss" on screen on 2026-11-16, before the 12-19 terms, so show him the banner
+  words first; Monsters' Black / White / EX Boss are tier names): some text still says "Boss" where the owner's terms are **miniboss** and **Big Boss**
   (e.g. Regular Customer's description: "The Boss kiosk treats you better"). Sweep the menus, tooltips and card text.
 - **Melee and Grenade** README corrections are committed; their pk3s were not rebuilt (no code changed).
 - **Series READMEs** (owner 16:49: "I need to make readmes for the series at some point"): RSQ Miniboss's README still
@@ -209,16 +237,17 @@ in the baseline (155 known BD22 "Unknown class" lines). Probes `fin`, `fm`, `kq`
 
 | Path | What | Access |
 |---|---|---|
-| `C:\Users\Command\Desktop` | **Deliver pk3s here**, never to the rotation folder | writable |
+| `C:\Users\Command\Desktop\TEST` | **Deliver pk3s here** (owner 12-21), never to the rotation folder | writable |
 | `D:\SteamLibrary\steamapps\Common\DooM VR\__CurrentRotationDONOTDELETE` | his load order | read-only, never write |
 | `E:\DOOMWork\doom2.wad` | the IWAD | read-only |
 | `D:\SteamLibrary\steamapps\Common\DooM VR\__Levels` | his map library (`_MegaWADs_`, `_Mapsets_`, `_SingleMaps_`, `DoomerBoardProjects`) | read-only |
 | `D:\SteamLibrary\steamapps\Common\DooM VR\__Games` | Ashes, Brutal Wolfenstein and other games | read-only |
 
 He uploaded doom.wad, TNT.WAD and PLUTONIA.WAD to the session (not in any repo). The bridge copies files up to 400 MB.
-A stray `BD22_VR-Reloaded_3.0.6.2-test.pk3` sits in his rotation folder beside the current build; he knows.
+On 12-21 his rotation folder holds three BD22 VR Reloaded builds side by side (3.0.6.6, 3.0.6.6_1 and 3.0.6.16, the
+current one); told to him, his to clean up. His Brutal Difficulties file is named `1.1-Brutal_Difficulties.pk3` now.
 
-**Every delivered pk3 compiled and booted in his load order before it went to the Desktop.** Keep doing that.
+**Every delivered pk3 compiled and booted in his load order before it went to his computer.** Keep doing that.
 
 ## 7. Files
 

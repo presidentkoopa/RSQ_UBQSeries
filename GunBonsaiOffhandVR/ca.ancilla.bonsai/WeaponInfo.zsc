@@ -226,10 +226,10 @@ class TFLV_WeaponInfo : Object play {
     return c ? max(0, c.GetInt()) : 2000;
   }
   // SCALED TO THE MAP SET (owner 2026-12-19 05:59: "adjust this dynamically depending on maps and monsters detected"):
-  // RSQ Miniboss's map set scan (its mapscan.zs) writes rsqmb_set_scale, the loaded set's monster health a map against
-  // Doom II's, which these costs were sized on. With Expanded Gun Bonsai on and Scale Costs to the Map Set on
-  // (rsq_gb_set_scale), every level cost is multiplied by it (0.25 to 10): a set with twice Doom II's monsters a map costs
-  // twice the XP a level, so it pays the same levels a map. 1 without the scan, on Doom II, or with Expanded off.
+  // RSQ Miniboss's map set scan (its mapscan.zs Rescale) writes rsqmb_set_scale: what the loaded set's whole run pays in
+  // gun XP against Doom II's, which these costs were sized on (by the run since 2026-12-21, by the map before). With Scale
+  // Costs to the Map Set on (rsq_gb_set_scale), every level cost is multiplied by it (0.25 to 10): a run half as long costs
+  // about half the XP a level, so it ends on about the same gun levels. 1 without the scan, on Doom II, or with Expanded off.
   static double RSQ_SetScale() {
     if (rsq_gb_set_scale == 0) return 1.0;
     let c = RSQGS_CvKeep.Find("rsqmb_set_scale");
@@ -247,9 +247,14 @@ class TFLV_WeaponInfo : Object play {
   void AddXP(double newXP) {
     if (IsIgnored()) return;
 //    DEBUG("Adding XP: %.3f + %.3f", XP, newXP);
+    // RSQ PATCH (2026-12-21): the level under way is priced at the scale as it stands. maxXP was worked out once, when the
+    // gun was first held or last leveled: the gun a new game starts with is held before RSQ Miniboss's scan has written the
+    // set's scale, so its first level kept the last set's price (4,000 where a 9-map set asks about 1,250)
+    bool waiting = XP >= maxXP;
+    if (!waiting) maxXP = GetXPForLevel(level + 1);
     XP += newXP;
 //    DEBUG("XP is now %.3f", XP);
-    if (XP >= maxXP && XP - newXP < maxXP) {
+    if (!waiting && XP >= maxXP) {
       Fanfare();
     }
   }
