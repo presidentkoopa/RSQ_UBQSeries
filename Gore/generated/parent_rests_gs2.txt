@@ -1187,6 +1187,7 @@ WhiteSparkleSpawner	basestar
 
 # Drawn as light sprites where they are seen (lfx.zs): Beam_GFX, Bloodtrail, BubbleDeath, CometDeathGlow, CometTail, GoldStarAlt_GFX, GoldStarMain_GFX, NoteTail, NoteTailS, OrbitCometTail, SnakeTail10, SnakeTailBig10, SoulBallTrail, StarAlt_GFX, StarMain_GFX, WhipTrail2A, WhipTrail2B, WhipTrail2C, WhipTrail2D, WhipTrail2E, WhipTrail2F, WormTail10, NewBlood, GSBloodPiece
 # Monsters that look every tic or two while idle, and look less often far away and unseen: CometSnifit_Blue, CometSnifit_Green, CometSnifit_Red, FireSkull, FleshSpore, FleshSporeTentacleDown, FleshSporeTentacleUp, Golden_Cacodemon, HellMole, HellsFuryHand, LanternGhoul, LanternGhoulComet, PaintJerk, Snifit_Blue, Snifit_Green, Snifit_Red, Snifit_Yellow, Snifit_YellowComet, Squid, WaterWorm
+# Awake, because a script may look for them, but held on their one frame: none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AfritBall	it damages

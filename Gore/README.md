@@ -71,6 +71,8 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Park Head Boxes | On | Head hitboxes (Brutal Doom's and Venturous') rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is the game's own. |
 | Skip Unseen Effects | On | Smoke, sparks, rain and splashes that no player could see are not made, and what makes them rests until you are near or it is in sight. For the games not built on Brutal Doom. Off is the game's own. |
 | Light Gun Smoke | On | Wardusted's gun smoke is drawn with a few light sprites instead of hundreds of objects; it looks a little simpler up close. Off is the game's own. |
+| Light Blood And Sparks | On | Blood splashes, acid drops and small trails you can see are drawn with light sprites: same pictures, timing and colour. In Golden Souls, Castlevania, Aliens Eradication and others not built on Brutal Doom. Off is the game's own. |
+| Rest Idle Monsters | On | A monster that has not noticed anyone, is far away and out of every player's sight looks for you about four times a second instead of every tick. Near, in sight, hit or awake it is the game's own. For the games not built on Brutal Doom. |
 | Test and Debug | (page) | Blood level, particle budgets, the frame-time guard, residue budgets and the debug log. |
 | Reset All | (button) | Puts every RSQ Optimization setting back to its default. |
 

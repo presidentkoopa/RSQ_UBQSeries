@@ -1600,6 +1600,7 @@ TPortMistSpawner	tportmist
 
 # Drawn as light sprites where they are seen (lfx.zs): FlyingAcidFake2
 # Monsters that look every tic or two while idle, and look less often far away and unseen: Ceilingalien, Facehugger, HandlerAT, SecurityGuardAT, SoldierAT, SoldierST, Wallhugger, XenomorphAT, XenomorphBambiAT, XenomorphDogAT, sentry, sentry2
+# Awake, because a script may look for them, but held on their one frame: none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 acidball	it damages

@@ -889,6 +889,7 @@ SprayTrail
 
 # Drawn as light sprites where they are seen (lfx.zs): none
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
+# Awake, because a script may look for them, but held on their one frame: RadiationExtreme, RadiationHigh, RadiationLow, RadiationMediumHigh, RadiationMediumLow, RadiationVeryHigh, RadiationVeryLow
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AcidDebris	it lives 400 tics

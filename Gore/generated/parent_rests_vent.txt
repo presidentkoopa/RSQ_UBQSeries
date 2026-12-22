@@ -1161,6 +1161,7 @@ TorchSwingPuff	dustpuffsmall
 
 # Drawn as light sprites where they are seen (lfx.zs): Priestball, krasueball
 # Monsters that look every tic or two while idle, and look less often far away and unseen: MummyGroundSpawn, Snake_brown, Snake_green, ZombieSoldier_PlayingDead
+# Awake, because a script may look for them, but held on their one frame: none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 3d_bush_large1	it stays

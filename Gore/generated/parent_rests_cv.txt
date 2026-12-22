@@ -516,6 +516,7 @@ CVBatSpawner	introbat
 
 # Drawn as light sprites where they are seen (lfx.zs): MUMMYPROJGFX3, NewBlood, GSBloodPiece
 # Monsters that look every tic or two while idle, and look less often far away and unseen: AxeKnight, BlueMermanHidden, BonePillar, CVMedusa, CVMummy, CVThornWeed, CvEagle, CvRottenZombie, CvZombie, CvZombie2, DeathScythes, Dracula2, Dracula3, GiantBat, GiantBatFinalLevel, GrimReaper, MermanHidden, MermanHidden2, PurpleKnight, SniperOfGoth, The_Creature
+# Awake, because a script may look for them, but held on their one frame: none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 8BitSimon	it damages
