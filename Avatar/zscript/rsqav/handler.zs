@@ -83,7 +83,7 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
 	transient CVar cvArmLayer;
-	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow;
+	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow, cvDamage;
 	transient bool cvReady;
 
 	private void FindCVars()
@@ -110,6 +110,7 @@ class RSQAV_Handler : EventHandler
 		cvCull = CVar.FindCVar('rsqav_cull');         cvCullFov = CVar.FindCVar('rsqav_cull_fov');
 		cvLit = CVar.FindCVar('rsqav_lit');           cvArmLayer = CVar.FindCVar('rsqav_armlayer');
 		cvArmor = CVar.FindCVar('rsqav_armor');       cvHurt = CVar.FindCVar('rsqav_hurt');
+		cvDamage = CVar.FindCVar('rsqav_damage');
 		cvLow = CVar.FindCVar('rsqtr_vest_low');     // the health under which the body breathes red: the rig torso's own setting, kept under its name so a value already set carries over
 	}
 
@@ -231,6 +232,7 @@ class RSQAV_Handler : EventHandler
 	transient Vector3 cullEye, cullDir;
 	transient double cullCos;
 	transient bool armored, lit;         // this tic's looks (own.zs)
+	transient int hurt;                  // how badly hurt, 0 to 3 (skins.zs)
 
 	// THE RIG TORSO'S TWO SIGNALS, WORN BY THIS BODY (vest.zs, RS_VRBody's rule):
 	//   blue armour    the suit's green plates turn blue: a blue suit worn, 150 armour or more, or armour that saves half
@@ -252,6 +254,7 @@ class RSQAV_Handler : EventHandler
 	{
 		armored = B(cvArmor, true) && RSQAV_Own.Armored(pmo);
 		lit = B(cvLit, false);
+		hurt = B(cvDamage, true) ? RSQAV_Skins.Hurt(pmo) : 0;
 
 		pulseAlpha = 0;
 		double low = cvLow != null ? cvLow.GetInt() : 35;
@@ -326,6 +329,8 @@ class RSQAV_Handler : EventHandler
 		a.fresh = false;
 		int ws = RSQAV_Own.Sprite(pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
+		// (the enum has the right piece before the left one of every pair; the hands stay clean: they are other pictures in most packs)
+		if (pi != P_HAND_R && pi != P_HAND_L) RSQAV_Skins.Piece(a, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored);
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
@@ -895,6 +900,7 @@ class RSQAV_Handler : EventHandler
 				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
 			}
 			RSQAV_ArmNow.Show(p, hw, role, lay, an.frame);
+			if (lay) RSQAV_Skins.Arm(an, hw, RSQAV_Skins.Of(sd, hurt), armored);
 
 			if (wantHands)
 			{

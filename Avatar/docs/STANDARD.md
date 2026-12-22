@@ -80,6 +80,16 @@ Doom lights a body with one flat brightness. The archives of Simon, Little Mac a
 relief as pictures of their own, which nothing here read. `tools/relief.py` works them into the skins once, so they cost nothing
 in the game. The Slayer and Jones came without such pictures and are as they were.
 
+## Damage you can see
+
+As your health drops the body and the arms change to pictures with blood, cuts and dirt, and back as it rises (Your Body, **Show Damage**).
+`tools/wounds.py <body>` paints two pictures beside the clean skin, `_d1` and `_d2`, after `relief.py`; "wounds" in the body's config gives the style:
+blood, armor (soot and bright scratches too) or bruise (Little Mac). It paints by where a spot lies on the body, so nothing breaks at a seam of the
+picture, and it stops short of the wrist, because the hands are pictures of their own. `zscript/rsqav/skins.zs` swaps them by model slot
+(`A_ChangeModel`), only when the level changes. The arm's two layers sit in slot 6 of the weapon that carries them, past any slot a gun uses; `own.zs`
+says where the pictures are, what health means (Little Mac's is his corner's), and which class's models a weapon wears now (`ModelDef`: B.J.'s
+Gun Look). The left arm is always one step behind the right, because both are one model and would otherwise match.
+
 ## The arm layer
 
 A held model follows the controller every frame; an actor moves 35 times a second. So where the weapon's code is ours, the

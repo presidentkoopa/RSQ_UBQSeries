@@ -24,6 +24,16 @@ class RSQAV_Own play
 		return lit ? Actor.GetSpriteIndex('RQAP') : Actor.GetSpriteIndex('RQAV');
 	}
 
+	// the pictures this body wears (tools/wounds.py paints the hurt ones beside them): their folder, and the clean one's name
+	static String SkinPath() { return "models/rsqav/"; }
+	static String Skin(bool armored) { return armored ? "rsqav_blue" : "rsqav"; }
+
+	// your health, 0 to 1 and over: what the skin shows of it (skins.zs)
+	static double Health(PlayerPawn pmo) { return pmo.health / 100.0; }
+
+	// the class whose models a weapon wears now (A_ChangeModel's modeldef), or 'None' when it wears its own
+	static Name ModelDef(Weapon w) { return 'None'; }
+
 	// the hand model's frame for a finger pose (0 open, 1 relax, 2 grip, 3 fist, 4 point, then the pack's own)
 	static int HandFrame(int pose) { return pose; }
 

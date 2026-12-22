@@ -6,6 +6,7 @@
   "list": "../avatar/port.lst",
   "hang": "../avatar/hang.json",
   "parts": "models/rscvav",
+  "wounds": {"style": "blood", "seed": 5},
   "consts": "zscript/rscvav/consts.zs",
   "skin": "models/rscvav/rscvav.png",
   "hands": {"models/rscv/simon_hand.md3": {"skin": "models/rscv/simon_hand.png"}},

@@ -6,6 +6,7 @@
   "list": "../body/port.lst",
   "hang": "../body/hang.json",
   "parts": "models/rsjnav",
+  "wounds": {"style": "blood", "seed": 7},
   "consts": "zscript/rsjnav/consts.zs",
   "skin": "models/rsjnav/rsjnav.png",
   "hands": {"models/rsjn/jones_hand.md3": {"skin": "models/rsjn/jones_hand.png"}},

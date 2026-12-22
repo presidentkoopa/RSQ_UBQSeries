@@ -5,6 +5,7 @@
   "zscript": "zscript.txt",
   "list": "../tools/avatar/port.lst",
   "parts": "models/spoav",
+  "wounds": {"style": "bruise", "seed": 11},
   "consts": "zscript/spo/spo_av_consts.zs",
   "skin": "models/spoav/spoav.png",
   "ball": "arm",

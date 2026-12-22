@@ -73,6 +73,8 @@ OptionMenu "RSQTR_Options"
 	StaticText "Look", "gold"
 	// tip: The suit's green plates turn blue while you wear blue armour.
 	Option "Armor Color", "rsqav_armor", "OnOff"
+	// tip: Blood and wear on your body and arms as your health drops, gone again as it rises.
+	Option "Show Damage", "rsqav_damage", "OnOff"
 	// tip: Your torso and forearms breathe red when your health is low.
 	Option "Low Health Pulse", "rsqav_hurt", "OnOff"
 	// tip: Lights shade the body pixel by pixel. Off is faster, and the pick for a Quest.

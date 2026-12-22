@@ -14,6 +14,7 @@
 class RSQAV_Part : Actor
 {
 	bool fresh;         // set by the handler when it spawns the piece (RSQAV_Handler.Make)
+	int worn;           // the picture it wears (skins.zs): 0 its own
 
 	Default
 	{

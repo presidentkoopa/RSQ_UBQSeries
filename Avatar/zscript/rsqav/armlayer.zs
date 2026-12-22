@@ -50,6 +50,7 @@ class RSQAV_ArmNow play
 	double l1, l2;                       // the bones as drawn, visual units
 	double cm, hs, ps;                   // a centimetre in visual units; the same for a held model; the pixel stretch
 	int frame;
+	Weapon skinOn; int skinKey;          // the picture last given, and to which weapon (skins.zs)
 
 	void Keep(Vector3 sh, Vector3 hint, Vector3 at, double tw)
 	{
