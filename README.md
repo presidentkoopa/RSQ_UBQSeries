@@ -44,6 +44,7 @@ over two dozen modular but interconnected pk3s meant to bring some arcade-ness t
 <td align="center" width="14%"><a href="Environment/README.md"><img src="design/readme_art/mods/environment_icon.png" alt=""><br><b>Environment</b></a></td>
 <td align="center" width="14%"><a href="Droplets/README.md"><img src="design/readme_art/mods/droplets_icon.png" alt=""><br><b>Droplets</b></a></td>
 <td align="center" width="14%"><a href="TextureLights/README.md"><img src="design/readme_art/mods/texturelights_icon.png" alt=""><br><b>Texture Lights</b></a></td>
+<td align="center" width="14%"><a href="Avatar/README.md"><img src="design/readme_art/mods/avatar_icon.png" alt=""><br><b>Avatar</b></a></td>
 </tr>
 </table>
 
@@ -188,7 +189,7 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 
 <table>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_controls_and_body.png" alt="Controls and body"></td></tr>
-<tr><td><a href="Controls/README.md"><img src="design/readme_art/cards/series/controls.png" alt="Controls" width="330"></a></td><td><a href="TacticalRig/README.md"><img src="design/readme_art/cards/series/tacticalrig.png" alt="Tactical Rig" width="330"></a></td><td></td></tr>
+<tr><td><a href="Controls/README.md"><img src="design/readme_art/cards/series/controls.png" alt="Controls" width="330"></a></td><td><a href="TacticalRig/README.md"><img src="design/readme_art/cards/series/tacticalrig.png" alt="Tactical Rig" width="330"></a></td><td><a href="Avatar/README.md"><img src="design/readme_art/cards/series/avatar.png" alt="Avatar" width="330"></a></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_hands.png" alt="Hands"></td></tr>
 <tr><td><a href="QuestSaber/README.md"><img src="design/readme_art/cards/series/saber.png" alt="Saber" width="330"></a></td><td><a href="ShieldSaw/README.md"><img src="design/readme_art/cards/series/shieldsaw.png" alt="ShieldSaw" width="330"></a></td><td><a href="Melee/README.md"><img src="design/readme_art/cards/series/melee.png" alt="Melee" width="330"></a></td></tr>
 <tr><td><a href="Whip/README.md"><img src="design/readme_art/cards/series/whip.png" alt="Whip" width="330"></a></td><td><a href="Grenade/README.md"><img src="design/readme_art/cards/series/grenade.png" alt="Grenade" width="330"></a></td><td><a href="FlashFlare/README.md"><img src="design/readme_art/cards/series/fnf.png" alt="Flash and Flare" width="330"></a></td></tr>
@@ -362,6 +363,20 @@ Six holsters (both hips, both sides of the chest, and one over each shoulder) ca
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
 <p align="center"><img src="design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="avatar"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3"><img src="design/readme_art/mods/avatar_title.gif" alt="RSQ Avatar"></a></p>
+
+[RSQ Avatar - Main Page](Avatar/README.md)
+
+A whole body in VR: a torso, arms that run from your shoulders to your hands, the suit's own gauntlets, legs that bend when you crouch and step when you walk, and a head in mirrors. It is worked out every tic from the headset and the two controllers. **RSQ Avatar is the new Tactical Rig:** it has the whole Rig built in, worn on this body, so load it instead of RSQ_TacticalRig.pk3, never beside it. The old Rig is still here and still works alone. **New and untested: it runs on the test rig, and nobody has worn it in a headset yet.**
+
+<p align="center"><a href="Avatar/README.md"><img src="Avatar/docs/render_body.png" alt="RSQ Avatar: the body from five sides" width="900"></a></p>
+<p align="center"><img src="Avatar/docs/render_first_person.png" alt="Looking down at your own arms and hands" width="440"> <img src="Avatar/docs/render_hands.png" alt="The gauntlet's five standing poses" width="440"></p>
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
+<p align="center"><img src="design/readme_art/mods/avatar_divider.png" alt=""></p>
 
 <a name="slowmo"></a>
 <p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_SlowMo.pk3"><img src="design/readme_art/mods/slowmo_title.gif" alt="RSQ SlowMo"></a></p>
@@ -612,7 +627,7 @@ RSQ Saber
 RSQ Score
 RSQ ShieldSaw
 RSQ SlowMo
-RSQ TacticalRig
+RSQ TacticalRig          (or RSQ Avatar in its place: never both)
 RSQ TextureLights        (in place of Texture Lights)
 RSQ VisualRewards
 RSQ Wheel
@@ -648,6 +663,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | pk3 | What it does |
 |---|---|
 | [RSQ_TacticalRig.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3) | Your guns on your body: six holsters on hips, chest and shoulders, a grenade spot, a keyring and an ammo pouch on the belt, spots for the saber, the whip and the flare, and cigarettes in a chest pocket. |
+| [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) | **New, untested in a headset.** A whole body: torso, arms, gauntlet hands, legs, and a head in mirrors, with RSQ Tactical Rig built in. Load it instead of RSQ_TacticalRig.pk3, never beside it. |
 
 **Hands**
 
@@ -820,7 +836,7 @@ This Monster Pack is for [The RSQ Arcade Modpack](https://www.moddb.com/mods/bru
 
 Every RSQ mod loads without the others and alongside other gameplay mods and weapon sets. RSQ Optimization only does anything with Brutal Doom 22, and the painted tier colors need Brutal Doom 22.
 
-**In short, to play the RSQ Series on desktop, skip:** RSQ Whip, RSQ TacticalRig, RSQ ShieldSaw, RSQ Saber, RSQ Melee, RSQ LaserSight, RSQ GunCards, RSQ GunBonsaiVR, RSQ FnF, RSQ DistanceGrab, RSQ PlayLog, RSQ FXLab Guns, and RSQ Controls (keep it if you want the F1 How To Play pages; say No when it offers to set your buttons).
+**In short, to play the RSQ Series on desktop, skip:** RSQ Whip, RSQ TacticalRig, RSQ Avatar, RSQ ShieldSaw, RSQ Saber, RSQ Melee, RSQ LaserSight, RSQ GunCards, RSQ GunBonsaiVR, RSQ FnF, RSQ DistanceGrab, RSQ PlayLog, RSQ FXLab Guns, and RSQ Controls (keep it if you want the F1 How To Play pages; say No when it offers to set your buttons).
 
 Thank you for your time and attention. Credits listed down below. Play more QZD. Thank you TeamBeef and Emawind84 for QuestZDoom 17.3. One day soon we will rip and tear together, either with my crappy modset or something actually made by a person with more than just vision.
 
@@ -920,6 +936,7 @@ file came from which game is not recorded):
   models, the hand model and the sounds. The owner's RS Combat FX and RS Ballistics.
 - **SlowMo:** the owner's RS_SlowMo design and RS Ballistics' tracer and whiz sounds. coldcite's bar. RSQ Score's
   breakdown font (Jimmy) and JFO (Zedas, Blackmore1014). Kirby Mass Attack (above). Doom's own cues by name.
+- **Avatar:** the body is a Doom Slayer in Praetor armour (id Software), out of the owner's RS_Avatar, where its files name pechenko_121 as the porter. The finger poses are the FBX hand's, through Forge2. Everything of Tactical Rig's, below. Full list: [Avatar/CREDITS.txt](Avatar/CREDITS.txt).
 - **Tactical Rig:** Ermac's Virtual Tactical Vest (the idea, the cigarette, butt and smoke) and his ZBlood-VR Zippo.
   The marine torso and helmet: Doom Eternal's Classic Slayer (id Software), rips shared on Sketchfab. The Quake torso:
   Quake's Grunt, cut by Vittorio Romeo's Quake VR mod. Zippo and cigarette sounds from Pixabay (freesound_community).

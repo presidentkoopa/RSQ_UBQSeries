@@ -9,6 +9,15 @@ mirror and recenter are all there, worn on this body. Load it **instead of** RSQ
 (the two define the same classes and the game will not start). RSQ_TacticalRig.pk3 is still built and still works
 alone, exactly as before.
 
+![RSQ Avatar: the body from five sides](docs/render_body.png)
+
+![Looking down at your own arms and hands, in the engine](docs/render_first_person.png)
+
+![The suit's own gauntlet in its five standing poses](docs/render_hands.png)
+
+The first and third pictures are drawn from the pack's own mesh and skin; the second is QuestZDoom 17.3 itself on the
+series' test rig. Nobody has worn this in a headset yet.
+
 ![The body on the test rig](docs/rig_body.png)
 
 ## Its own hands, the FBX hand's poses
@@ -32,6 +41,11 @@ gun: this suit's finger bones are about half as long again as the FBX hand's (in
 (`VRHANDFIT`, how long the fingers are drawn); that number is not built here yet.
 
 ### What a gun asks of the hand that holds it
+
+> **Known fault, 2026-12-21.** The engine draws a held weapon model over everything in the world, and this body's hand
+> is in the world. So with a `pose` line the fingers never show in front of the gun: the gun is drawn on top of them.
+> The cure, proven on Simon Belmont's body in RSQ_Castlevania (`vr/avatar/README.md` there), is to draw the body's own
+> hand as a model of the weapon and bring the forearm to its wrist with a wrist line. That is not built here yet.
 
 A weapon set says it in a lump named `RSQAVHND`, one line a hand:
 

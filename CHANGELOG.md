@@ -3,6 +3,22 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-21 RSQ Avatar: a whole body (owner: "we will use this as our new TacticalRig ... let's call this RSQ_Avatar")
+
+- **New pk3, RSQ_Avatar.pk3.** A torso, arms from your shoulders to your hands, the suit's own gauntlet hands, legs that
+  bend and step, and a head in mirrors, worked out every tic from the headset and the two controllers. Stock QuestZDoom
+  17.3, script and lumps only.
+- **It has RSQ Tactical Rig built in**, worn on this body. Load it instead of RSQ_TacticalRig.pk3, never beside it.
+  RSQ_TacticalRig.pk3 is still built and still works alone; one line was added to it (the body service answers the
+  head's pitch).
+- Its own hands, bent by the FBX hand's pose data (open, relax, grip, fist, point). Blue armour and a low-health pulse
+  as the Rig's torso has them. Parts that cannot be in view are not drawn (70 to 110 microseconds a tic on the test
+  machine).
+- Front page: its card, title and section, with renders. The status board was not redrawn: the script that draws it
+  no longer finds the three weapon-set pk3s in pk3/, and I left that picture as it was.
+- Known fault: a weapon's held model is drawn over the body's hand (Avatar/README.md says what the cure is).
+- Not tested: the headset, Quest, netplay. Rig only.
+
 ## 2026-12-21 RSQ Optimization: ZBloody Hell, part 2 (owner's answers)
 
 - **ZBloody Hell's invisible blood pools are gone.** Each floor puddle left one of the engine's Hexen BloodPools, which
