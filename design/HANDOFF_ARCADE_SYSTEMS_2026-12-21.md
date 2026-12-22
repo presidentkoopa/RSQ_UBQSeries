@@ -409,7 +409,8 @@
 > - **GAME OVER's middle panel (owner 10:24):** the last enemy that killed him, tier picture and shader, far flames. `RSQAS_Look`.
 > - **STAFF ROLL merged** from `arcade-staff-roll`. 20 work labels in it are Claude's plain words, marked in WORDS.txt: owner to say.
 > - **2026-12-22, the look (Part 1 done):** `design/ARCADE_LOOK.md` (what real screens do, 15 yes/no rules, moves, our screens) and
->   three stat wall stills in `design/arcade_systems/look_2026-12-22/`, drawn by `tools/arcade/look/`. Not built in the game. He picks.
+>   the stat wall as a group portrait in `design/arcade_systems/look_2026-12-22/`
+>   (picture and film, `tools/arcade/look/portrait.py`). Not in the game. The first three stills were rejected as casino: no big gold numbers.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

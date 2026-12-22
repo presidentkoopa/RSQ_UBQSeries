@@ -11,14 +11,17 @@ def ry(d):
 def rz(d):
     a=math.radians(d);c,s=math.cos(a),math.sin(a);return np.array([[c,-s,0],[s,c,0],[0,0,1]])
 v=lambda k:np.array(C[k],float); DN=np.array([0,0,-1.])
-def pose(armr,forer,arml,forel,handr='grip',handl='fist',legs=9,head=0,twist=0,gun=None,gunR=None,gunoff=(0,0,0),kneel=0):
+def pose(armr,forer,arml,forel,handr='grip',handl='fist',legs=9,head=0,twist=0,gun=None,gunR=None,gunoff=(0,0,0),kneel=0,legR=None,shinR=None,legL=None,shinL=None,lean=0):
     """arm*, fore*: rotations (3x3) of upper and lower arm from hanging straight down; gun: parts from modelshot.parts"""
-    neck=np.array([0,0,-C['foot_rest_r'][2]+C['ankle_r']]); pl=[('torso',0,np.eye(3),neck),('collar',0,ry(head*.2),neck),('head',0,rz(twist)@ry(head),neck)]; wr={}
+    neck=np.array([0,0,-C['foot_rest_r'][2]+C['ankle_r']]); pl=[('torso',0,ry(lean),neck),('collar',0,ry(lean+head*.2),neck),('head',0,rz(twist)@ry(head),neck)]; wr={}
     for s,sg in (('r',1),('l',-1)):
-        L=rx(-sg*legs); hip=neck+v('hip_'+s); k=hip+L@DN*C['leg_l1_'+s]; a=k+L@DN*C['leg_l2_'+s]
-        pl+=[('thigh_'+s,0,L,hip),('shin_'+s,0,L,k),('foot_'+s,0,rz(-sg*14),a)]
+        L=rx(-sg*legs); Q=L
+        if s=='r' and legR is not None: L,Q=legR,shinR
+        if s=='l' and legL is not None: L,Q=legL,shinL
+        hip=neck+ry(lean)@v('hip_'+s); k=hip+L@DN*C['leg_l1_'+s]; a=k+Q@DN*C['leg_l2_'+s]
+        pl+=[('thigh_'+s,0,L,hip),('shin_'+s,0,Q,k),('foot_'+s,0,rz(-sg*14),a)]
     for s,A,F,h in (('r',armr,forer,handr),('l',arml,forel,handl)):
-        sh=neck+v('shoulder_'+s); el=sh+A@DN*C['arm_l1_'+s]; w=el+F@DN*C['arm_l2_'+s]; H=F@ry(90)
+        sh=neck+ry(lean)@v('shoulder_'+s); el=sh+A@DN*C['arm_l1_'+s]; w=el+F@DN*C['arm_l2_'+s]; H=F@ry(90)
         pl+=[('uarm_'+s,0,A,sh),('farm_'+s,0,F,el),('hand_'+s,HAND[h],H,w-H@v('wrist_'+s))]; wr[s]=(w,H)
     out=[]
     for n,f,R,T in pl:

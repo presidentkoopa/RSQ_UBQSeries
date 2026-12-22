@@ -7,15 +7,31 @@ What Capcom, Konami and SNK put on a screen when nothing is happening, and how w
 moves table are our own choice. Also not found as pictures: the Metal Slug mission tally, the Sunset Riders bounty count, 3rd
 Strike's grade screen, Vampire Savior, Marvel vs. Capcom, Forgotten Worlds, Radiant Silvergun.
 
-## The three stat walls (drawn from our art, not built yet)
+## The stat wall: the group portrait (a picture and a film, not in the game yet)
 
-| | Idea | Hero |
+![](arcade_systems/look_2026-12-22/portrait.png)
+
+Built on Mystara's player select: one stone room, a storm in the window, everyone in it painted in the room's own brown, and the light
+on one of them at a time (`portrait.mp4`). The marine sits in the middle; the rest are what he killed on the map, and his best
+guns on the wall. A number is a small plate on the thing it counts. Letters are Doom's own from the IWAD: the map's name picture, TIME,
+KILLS, the numerals. The kills are a made-up map.
+
+**Three before it were thrown out** (`look_2026-12-22/rejected/`). Owner, 2026-12-22 11:44: "this is not a casino game, look at all this
+worthless slop ... none of this has anythingt od o with the imagews your research turned up." He was right, and it can be measured:
+
+| | The three | The portrait |
 |---|---|---|
-| ![](arcade_systems/look_2026-12-22/1_heap.png) | **1. The heap.** One body for every kill, in its own color. His guns stuck in it, the best one biggest. The worst thing he killed is the giant behind. | what he killed |
-| ![](arcade_systems/look_2026-12-22/2_bench.png) | **2. The bench.** The gun that did the most, huge, on chains. The rest on the bench. Heads on shields. His armor, bled on. | what he used |
-| ![](arcade_systems/look_2026-12-22/3_stage.png) | **3. The stage.** The map told again as a side-scroller. The floor he walks on is his health. | what happened |
+| Colors in the picture | 35,000 to 55,000 | about 140 |
+| Pixel sizes mixed | three or more | one, 384x272 |
+| Tallest number, share of the height | about 15% | about 5% |
+| Lights | one for every piece | one window |
+| Letters | the same gold slabs on all three | Doom's own |
 
-The numbers in them are a made-up map. Words on them: only the map's name.
+**Rules that come first, before the fifteen below:**
+
+- **A.** One picture, not a pile of pieces. One light, one small palette, one pixel size, posed people.
+- **B.** No big gold numbers. No slab letters with thick sides. That is the casino look.
+- **C.** Name the real screen it is built on, and put the two side by side before he sees it.
 
 ## Seen
 
@@ -45,7 +61,7 @@ The numbers in them are a made-up map. Words on them: only the map's name.
 
 1. Is it a **place**? Could you say where the camera is standing?
 2. Does one thing own it, at least a third of the width or height?
-3. Is the biggest number at least twice as tall as the next?
+3. Are the numbers small, and quieter than the figures?
 4. Is every number **on or beside the thing it counts**, not in a column?
 5. Is every surface a material? No flat color, no thin outline boxes.
 6. Is all black on purpose?
@@ -53,7 +69,7 @@ The numbers in them are a made-up map. Words on them: only the map's name.
 8. Does everything standing or lying have a shadow?
 9. Does one light come from one side, and touch every piece?
 10. Do things sit at different angles?
-11. Do the letters have a face, a lit edge, a side and a dark line around them?
+11. Are the letters drawn for this world, not stamped on it?
 12. Two letter colors at most for ordinary numbers, a third for the bad news?
 13. Could half the words go? Take them out.
 14. Is the thing that does not matter now dimmed instead of removed?
@@ -70,7 +86,6 @@ Timings are ours, to be tuned on film (35 tics a second).
 | Dim the rest, light the one | Mystara, Metal Slug | 8 | alpha and light per sprite | the tier's black picture |
 | Goods lying at angles | Mystara shop | 6 each | real gun models on a real shelf | `GNRC_Reloaded/models` |
 | Bodies stay | Sunset Riders, Red Earth | 5 each | death frames, turned with `roll`, flipped | `RSQ_BabelTiers_*`, the IWAD |
-| Number slams from huge | the size only; the slam is ours | 7 | scale 3 to 1, then a squash | gold and stone letters in `Miniboss/graphics`, cut out |
 | Number floats in the scene | Red Earth end of battle | hold | sprites at the thing's depth | the same |
 | Letters made of the scene | Metal Slug | none | baked picture | OTEX rock, wood, iron |
 | Bar made of its owner | Mystara | none | baked picture | `OCHRM`, `OIRON`, `OWOOD`, `OBONE` |
@@ -83,10 +98,10 @@ Timings are ours, to be tuned on film (35 tics a second).
 
 | Screen | Breaks rules | The one idea that fixes it |
 |---|---|---|
-| Stat wall | 1, 2, 4, 5, 6, 7, 8, 9, 10 | Make it a scene. Three are drawn above. |
+| Stat wall | 1, 2, 4, 5, 6, 7, 8, 9, 10 | The group portrait, above. |
 | GAME OVER | 1, 5, 6, 8 | The thing that killed him stands over him, a third of the screen or more, on real ground. The words are cut into that ground. |
 | Boards over the halls | 1, 5, 7 | A window into the map: its own sky and walls, its worst monster leaning out over the frame. |
-| Ranking | 1, 2, 5 | Iron slabs that drop and hit. Each row has the face of what killed that player. First is twice the size. |
+| Ranking | 1, 2, 5 | Iron slabs that drop and hit. Each row has the face of what killed that player.  |
 | Stage card | 5, 9 | The giant shadow crosses it. |
 | Tally | 1, 4 | It happens where he stands: the numbers come off the bodies. |
 
@@ -97,12 +112,13 @@ Timings are ours, to be tuned on film (35 tics a second).
 - 25,022 of the repo's PNGs are **see-through placeholders** and hold no art: 10,204 of the 10,261 in `QuestSaber/sprites/ubqs`, all
   9,584 in `GunCards/sprites/ws`, all 5,234 in `gnrcblank` and `wosblank`. The other 57 in `ubqs` are good: lightning, blue
   electric balls, star bursts, rings, spark sprays.
-- The gold and stone letters sit in dark tiles. Cut out of them (`cut()` in the kit) and given a side, they become arcade letters.
+- The IWAD has a hand-drawn name for every Doom 2 map (`CWILV00` on), and `WINUM`, `WITIME`, `WIOSTK`. A map that has no name picture
+  needs another way.
 - OTEX has bone, chains, straps, chimneys, tanks and fences: whole back walls without drawing one.
 
 ## The tools
 
-`tools/arcade/look/`: `kit.py` (scale, turn, tint, rim light, outline, shadow, glow, cut letters), `heap.py`, `bench.py`, `stage.py`,
+`tools/arcade/look/`: `kit.py` (scale, turn, tint, rim light, outline, shadow), **`portrait.py`** (`DO=film` for the film), the rejected `heap.py`, `bench.py`, `stage.py`,
 `marines.py` (poses). `tools/arcade/modelshot.py`: a lit picture of any MD3 at any angle and size.
 
 ## Links
