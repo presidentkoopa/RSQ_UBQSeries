@@ -210,3 +210,6 @@
   The small cuts left (scale and stretch read once a tic: about 56 kept reads) are under the clock's 0.03 floor: NOT done, could not be shown.
   The real gain is section 8 step 2 (state on change): highest risk, wants the old mod alongside and his headset. Whole handler is about 0.2 ms a tic on HIS PC. Told him so; did not start it unasked.
   Menu as it is: two entries under Radiant Silvergun Options, "RSQ Tactical Rig" (front: Holsters, Body, Setup + Test and Debug) and "RSQ Avatar" (front: Parts, Look + Test and Debug). Asked him: one entry or leave.
+- 23:00 RSQ Avatar README + build.sh rewritten for what the pack is now (620eb7303, pushed): own folder, the Rig's torso/helmet/throw tracker out, places measured from the body, mirror shows the body. No game change.
+  Hang (the stored gun's re-seat) WAS in the idle split (0.03 inflated ms: guns are stored in his start loadout), so "nothing above 0.05" covers it.
+  Found: Avatar/tools/rigtest/ (mkroom.py + shot.sh) makes a mirror room and takes posed shots: use it for the next body pictures instead of the mod's own mirror.
