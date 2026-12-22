@@ -120,6 +120,18 @@
 >   The marine is turned square to the camera (angle 277). On his order three background workers were started, each in
 >   its own scratch copy under `/home/claude/work/agent_*`, none of them committing: the stage card, the boss warning,
 >   the continue and game over screen. Their work is merged, checked on the rig and pushed by the main session.
+> - **Owner, 20:47 and 20:48 (newest):** "what happend to the backfround for radiant sivlergun? the clouds or whatever",
+>   "that's some uninspired synthwave shit back there do better", "big bosses oinly. stop designing shit bvecause you're
+>   afraid oif me.", "stop just doing quick lazy shit to try and make me happy". Done: the violet-to-orange backdrop is
+>   gone; the title's studio is a black floor open to the game's own sky (the storm with RSQ Environment loaded).
+>   The stage card (worker 1) is merged and in the pack (`stagecard.zs`; route 5 picks, route clear; straight run
+>   unchanged). **The boss warning is NOT in the pack.** The worker built it for any +BOSS monster; he wants it for BIG
+>   BOSSES ONLY, which in this series is RSQ Miniboss's Big Boss, and that already has his own arrival card
+>   (`Miniboss/zscript/rsqmb/bigcard.zs`, House of the Dead look, 3.3 s, the world slowed and dark). The worker's file
+>   is kept at `design/arcade_systems/wip/bosswarn.zs`. Next: read bigcard.zs and bossfight.zs StartArrival whole, then
+>   tie the warning to a Big Boss fight arriving (through RSQMB_Service by name, no hard dependency) so the two do not
+>   fight for the same seconds. **How to work for him: fewer, finished things; no patch-a-minute; no hedging lists of
+>   "say no to these"; decide, build it properly, show it.**
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

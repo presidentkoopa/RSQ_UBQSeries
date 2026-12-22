@@ -92,7 +92,11 @@ def build():
     # shows this room and nothing of the plaza.
     cx, cy, ca = STUDIO
     m.tint = None
-    m.R(cx - 192, cy - 64, cx + 192, cy + 256, floor=0, ceil=256, ftex='RQAC10', ctex='RQAC10', wall='RQATBK', tag=0, light=255)
+    # Open to the sky (owner 20:47: "what happend to the backfround ... the clouds or whatever"): a black floor under
+    # the game's own sky, which is the storm when RSQ Environment is loaded. The outer ring's ceiling sits on its floor,
+    # so no wall stands between the camera and the sky.
+    m.R(cx - 768, cy - 256, cx + 768, cy + 1280, floor=0, ceil=0, ftex='RQAC10', wall='RQAC10', tag=0, light=255)
+    m.R(cx - 704, cy - 192, cx + 704, cy + 1216, floor=0, ftex='RQAC10', wall='RQAC10', tag=0, light=255)
     m.T(cx, cy, 1, angle=ca)
     for k in (2, 3, 4):
         m.T(cx - 96 + 48 * (k - 2), cy - 40, k, angle=ca)

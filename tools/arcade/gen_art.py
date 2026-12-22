@@ -104,17 +104,3 @@ def boot_mark():
 if __name__ == '__main__':
     boot_mark()
 
-
-# ---- THE TITLE'S BACKDROP (render 53's left half): one wall texture, violet at the top falling to orange. textures/rsqas/RQATBK.png
-def backdrop():
-    from PIL import Image
-    import numpy as np
-    here = os.path.dirname(os.path.abspath(__file__))
-    top, mid, low = np.array([70, 44, 150.]), np.array([150, 70, 170.]), np.array([255, 150, 50.])
-    t = np.linspace(0, 1, 256)[:, None]
-    g = np.where(t < 0.55, top + (mid - top) * (t / 0.55), mid + (low - mid) * ((t - 0.55) / 0.45))
-    Image.fromarray(np.repeat(g[:, None, :], 64, 1).astype('uint8'), 'RGB').save(os.path.join(here, '..', '..', 'ArcadeSystems', 'textures', 'rsqas', 'RQATBK.png'))
-    print('backdrop')
-
-if __name__ == '__main__':
-    backdrop()
