@@ -59,14 +59,24 @@ class RSQAV_Own play
 	// can this weapon carry the arm as layers of its own (armlayer.zs)? hand: 0 the gun hand, 1 the other
 	static bool ArmLayer(PlayerInfo p, Weapon w, int hand) { return false; }
 
-	// do the body's own pieces carry both arms (armlayer.zs ByPieces)? With BD22 VR Reloaded: its off hand asks RSQ_Avatar_BD22 where the arms go
-	// (bd22/pk3/zscript/rsqav_bd22/arms.zs). A gun of Brutal Doom's in the off hand cannot, and the arms are world pieces then
+	// do the body's own pieces carry both arms (armlayer.zs ByPieces)? The engine asks the weapon in the OTHER hand where their layers go, so it takes
+	// a set whose off hand hands that question on, and somebody there to take it. Names, looked up while it runs: none of them need be loaded.
+	//   BD22 VR Reloaded: its RSQ_Hands asks RSQ_Avatar_BD22 (bd22/pk3/zscript/rsqav_bd22/arms.zs). A gun of Brutal Doom's own in the off hand
+	//     cannot, and the arms are world pieces then.
+	//   Vanilla Doom VR: its free hand and its second pistol ask VDVR_AvatarArms (RSQ_VanillaDoomGuns avatar/bridge), 2026-12-22.
 	static bool ArmPieces(PlayerInfo p)
 	{
-		String gn = "RSQAV_BD22Arms", hn = "RSQ_Hands";
-		class<Object> g = gn;
-		class<Weapon> h = hn;
-		return g && h && p.OffhandWeapon != null && p.OffhandWeapon is h && p.FindPSprite(PSP_OFFHANDWEAPON) != null;
+		let o = p.OffhandWeapon;
+		if (o == null || p.FindPSprite(PSP_OFFHANDWEAPON) == null) return false;
+		static const String GUEST[] = { "RSQAV_BD22Arms", "VDVR_AvatarArms", "VDVR_AvatarArms" };
+		static const String HANDS[] = { "RSQ_Hands", "VDVR_FreeHand", "VDVR_Gun" };
+		for (int i = 0; i < 3; i++)
+		{
+			class<Object> g = GUEST[i];
+			class<Weapon> h = HANDS[i];
+			if (g && h && o is h) return true;
+		}
+		return false;
 	}
 
 	// ---- what the holsters ask of the weapon set
