@@ -1,68 +1,60 @@
-# HANDOFF: the avatars, 2026-12-22 14:44
+# HANDOFF: the avatars, 2026-12-22 18:45. Branch `avatar-armlayer-vanilla-not-tested`, NOT main
 
-**The owner is disappointed in this session's work, and said to say so.** His words: "what the fuck are you doing over therte? you shoved brown spheres
-into avatars you half assedly ported, and now you're updatting tactical rig?"
+**Nothing here has been in a headset. Ran on the rig, not in a headset.** The owner was disappointed in the session before this one, and its faults are
+still true of everything below that this session did not touch: the bodies are stiff pieces, the wrist is two pieces with a ball in the gap (he hates
+the balls), the Tactical Rig was changed without asking (commit a1216cbea3, on main; do not touch that mod unless he asks).
 
-## THIS PORT IS SUSPECT, and it may have wasted a ton of the owner's time and money
-His ruling, 15:07: "note in the handoff that your port is suspect and you may have wasted a ton of time and money". Read this before building anything on it.
+## What this session did, on his word ("begin this however you see fit, on a new branch")
+**One job: the arms and the guns on the same layer in Vanilla Doom VR.** Both marines, both hands, left-handed, two pistols.
 
-- **It is not really a port of RS Avatar.** RS Avatar is a body with a skeleton, and his own engine (UZDXREMA, about 7,700 lines) solves and bends it every
-  frame. None of that runs on stock QuestZDoom 17.3. This session cut the bodies into stiff pieces, moved them from a script 35 times a second, and called
-  it the Avatar. RS Avatar does not have these faults; they come from doing it this way.
-- **What follows from it:** jittering forearms, wrists with holes in them (then balls in the holes), arms behind the hand, and guns drawn over the arms.
-- **He was never told plainly, before the work, that it could not match RS Avatar.** The limits were known here and were worked around one at a time instead.
-- **He wears it in Vanilla Doom VR** (`Vanilla_Doom_VR_Test_10.pk3`, the body is built into that pack). The arms were never joined to that set's guns, so there
-  they are world pieces: the whole of his 15:03 list. Only Brutal Doom (with its add-on), B.J., Simon, Little Mac and Jones have arms drawn with the gun.
-- **"Fixed" here has meant fixed on the test rig**, and his headset is the only thing that counts.
-- **Put right at 17:10, after looking inside the pack:** `Vanilla_Doom_VR_Test_10.pk3` carries the avatar from BEFORE that day's arm fixes (no `carry.zs`, no
-  `armlayer.zs` at all). So his 15:03 words are about the old arms; the new ones he has not judged. `Vanilla_Doom_VR_0.99.3.pk3` (15:04) has them. **It still has the
-  arms in the world and the guns in front of them:** `own.zs` ArmLayer and ArmPieces both say no to that set's guns. The guns have the engine call it takes
-  (`VDVR_Gun`, `VDVR_FreeHand`: ModifyBobLayer3D), so it can be joined. Not done.
-- The next session's prompt: `Avatar/NEXT_LANE_PROMPT.md`.
-- Before anyone puts more into it: ask him whether he wants this port kept at all, or the bodies left to RS Avatar on his own engine.
+- The pack to wear: RSQ_VanillaDoomGuns, branch `avatar-armlayer-vanilla-not-tested`, `pk3/Vanilla_Doom_VR_Arms_Test_1.pk3`. It is 0.99.3 with four
+  script files changed, the bridge added, the second pistol's two lines in RSQAVHND, and nothing else (`avatar/arms_pack.py` there patches a pack that is; no
+  rebuild). The menu's title says ARMS TEST 1.
+- How: the body's own pieces carry both arms as held layers (`armlayer.zs` ByPieces), as with BD22 VR Reloaded. `own.zs` ArmPieces says yes to that
+  set. The engine asks the weapon in the OTHER hand where such a layer goes; that set's free hand and second pistol now ask a guest
+  (`VDVR_LayerGuest`, Forge 2's kit in that repo: `forge/forge2/kit/gun.zs`, `extras.zs`), and the guest is in the pack (`avatar/bridge`).
+  **Forge2's own repo has not got the kit change**: the next set built from there will not have it until it is copied over.
+- `handler.zs`: a wrist source may answer 4 (the set has this hand on its gun and cannot say where). Then no own hand is put beside the set's on a
+  steadied gun. The other four packs have not been written again (`port.py --check --all` will say so).
 
-## What he is disappointed about
-1. **The brown spheres.** The bodies were cut into stiff pieces. A bent wrist left a hole between hand and forearm, and this session plugged it with a
-   ball on all five bodies (`tools/wrist.py`). He said three times that RS Avatar has this fixed: its arm is one skin that bends. The ball got dressed
-   up (orange cloth on the marine, a gauntlet that slides over it) instead of the wrist being fixed. **It is still a ball in a hole, on all five.**
-2. **The Tactical Rig was changed without asking.** He calls it a dead mod. Commit a1216cbea3, code and pk3, on main. He has not said to pull it out or
-   to keep it. Do not touch that mod unless he asks.
-3. The arms shook and came off the hands in his headset, after this session had called them done from a Quest-only rig.
+## What the rig showed (QuestZDoom 17.3, PC order and Quest order, Freedoom: NOT his doom2.wad)
+| | 0.99.3 | Arms Test 1 |
+|---|---|---|
+| the four arm pieces | in the world, 35 times a second | held layers, every frame, all six runs |
+| an arm crossing in front of the gun | the gun and its hand show through the arm | the arm covers them |
+| gun hand, sleeve to glove, hands moving and walking | 13 mm, worst 25 | 8 mm, worst 18 |
+| other hand, the same, PC order | 16 mm, worst 38 | 13 mm, worst 25 |
+| other hand, the same, Quest order | not run | 8 mm, worst 18 |
+| a pistol steadied with both hands | the other hand is gone | the body's own hand is there |
+| script errors | none | none |
 
-## 15:03, in his headset: "this is all wroing"
-"my forearms are super jittery, parts of the wrist are invisibile, and the weapn seems like it is in a different dimension than my arm, like, they
-obscure one another."
+Pictures: RSQ_VanillaDoomGuns `pictures/arms_test_1/`. The tools: `tools/rigtest/pcvr` (its `cmph.py` leaves the free hand out: its layer number is
+1000000, over the 71000 it stops at).
 
-Reproduced on the rig with the marine and Brutal Doom WITHOUT `RSQ_Avatar_BD22.pk3`. The engine draws a held gun in the front 30% of the picture's depth
-(`hw_models.cpp:92`), so it is always in front of anything that stands in the world; and it moves the gun every frame, the world 35 times a second. When no
-gun can carry the arms (`own.zs` ArmLayer, ArmPieces) they are world pieces: they lag the hand by 11 to 21 mm, and the gun and its hand cover them
-wherever they are. The marine has that with EVERY gun set except BD22 VR Reloaded with the add-on. This session's list of packs left the add-on out.
-He then said what he had: the body built into Vanilla Doom VR (`Vanilla_Doom_VR_Test_10.pk3`), whose guns were never joined to the arms.
+## Limits, all told to him
+- Arms draw over walls, monsters and the holster rings now, as the guns always did. The engine draws what you hold in front of the world.
+- On a PC the other arm is worked out from where that controller was a frame ago, so its sleeve trails the glove by about a centimetre in a fast
+  move. Making that arm a layer of the off-hand weapon itself would cure it and bring back a one-tic blink when a gun is steadied.
+- **Two hands on a shotgun: the sleeve still ends at the real hand while the set's glove sits on the pump.** As in 0.99.3. The set does not say where
+  that wrist is. The numbers are in the set's build (`seats.pkl`), which needs his doom2.wad and the bridge to make again; or they can be worked out
+  from the hand models in the pack. Then the bridge answers 2 with the wrist and the arm goes to the pump.
+- The ball in the Slayer's wrist is still there. Not touched: he said the wrist waits until he has worn this.
+- Not checked: a headset, a Quest's speed, a netgame, his real doom2.wad, a map's mirror, the long weapon checks.
 
-## He said no
-Asked "Do you want me to build that bending wrist for the marine?", he said no. **Do not start it, or anything else here, until he says.**
-If he ever asks for it: forearm and wrist as one skin, its bends baked ahead (stock QuestZDoom 17.3 cannot move bones from a mod). Not tried, not proven.
+## What was not there
+- **His doom2.wad.** Asked for twice; the request to read it from his PC was cut off unanswered. Everything ran on Freedoom.
+- **The bridge to his PC.** Not asked for: this job bakes nothing.
 
-## What is up
+## What he has agreed to next, in order
+1. He wears Arms Test 1 and says.
+2. Only then the wrist: the arm ported again from RS Avatar as ONE SKIN THAT BENDS, pictures of it bent every way before it goes in a pack.
+   Read in the engine's code, never run: a mod can set a boned model's exact pose every FRAME from ui code (`SetAnimationUI`, SAF_INSTANT, frame rate 0:
+   `p_actionfunctions.cpp` 5193-5339, `models.cpp` getCurrentFrame). One number an actor, so an arm is three or four skinned pieces cut where it stays
+   straight, each with a table of bends made ahead. A held layer drawn for an actor wears that actor's pose (B.J.'s fingers do, `tools/fingers.py`).
+   On the rig a boned model needs Forge 2's `nestedmap.so` preloaded (never copied over the rig's libGLESv3.so: that is a link to the system's).
+
+## What is up, besides
 | Body | Where | |
 |---|---|---|
-| Doom Marine | `pk3/RSQ_Avatar.pk3`, `pk3/RSQ_Avatar_BD22.pk3` | arms fixed, ball in orange cloth |
-| B.J. | RSQ_BrutalWolfenstein_Reloaded `builds`, RSQBW-test48 | arms fixed, ball still there |
-| Simon | RSQ_Castlevania `builds`, CastlevaniaVR_13_1K | the same |
-| Little Mac | SuperPunchOut `releases/SuperPunchOutQuest_test5.pk3` | the same |
-| Jones | RSQ_Jones `builds`, RSQ_Jones_main_5d275cc | the same |
-
-**None of it has been in a headset.** What was wrong with the arms and how it was measured: `docs/STANDARD.md`, "On a PC headset, and while you move".
-The rig that runs in a PC headset's order: `tools/rigtest/pcvr`.
-
-## Checked on the rig, and not
-- Checked: marine and B.J. walking and standing, PC and Quest order; the other three with hands moving, PC order only; Simon's load and holster tests;
-  B.J.'s hand reloads (19 on by default pass; the 5 off by default pass with their switches on, the Panzerschreck only when run alone, and the pack from
-  before this change misses it the same way on a busy machine); the whole series loaded with each body, no script errors.
-- Not checked: a headset, a Quest's speed, a netgame, Jones's own weapon check (`jones.check`) on this pack, and two hands on one gun since the last
-  changes to the arm's length.
-
-## Later, 14:52: two marines (another session, on his word: "yes for RSQ avatar ... do this now we will do that later")
-RSQ Avatar has lillwasa's Doomguy as a second body, picked in the menu (Marine). `docs/STANDARD.md`, "A second body in one pack". There is no ball in his wrist: his glove has a cuff that
-runs up inside the sleeve. The Slayer, Tactical Rig and the other four packs were not touched; bringing the four up to date with this code is "later", when he says.
-Left open: with RSQ_Avatar_BD22 the hands on Brutal Doom's guns are the Slayer's on Doomguy too.
+| Doom Marine, both | `pk3/RSQ_Avatar.pk3`, `pk3/RSQ_Avatar_BD22.pk3` on main | NOT rebuilt with this branch's own.zs and handler.zs |
+| B.J., Simon, Little Mac, Jones | their own repos | as the handoff before this one left them |

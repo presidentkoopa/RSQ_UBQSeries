@@ -92,5 +92,7 @@ on `RSQAV_WristSource` instead (`zscript/rsqav/handler.zs`), in its own pk3 load
 
 `role` 0 is the gun hand, 1 the other. Answer 0 for "nothing to say"; 1 with the wrist in centimetres in that hand's own
 controller's frame; 2 with the wrist in the OTHER hand's controller's frame (a hand brought to the gun). The body asks
-every tic, hides its own hand there and runs the forearm to the wrist it was given. The first set to do this is
+every tic, hides its own hand there and runs the forearm to the wrist it was given. 3 is 1 for a hand the engine goes on drawing while the
+gun is steadied. 4: the set has this hand on its gun and cannot say where the wrist is; the arm stays on the real hand, and the body's own hand
+is not put beside the set's on a steadied gun (Vanilla Doom VR). The first set to do this is
 [BD22 VR Reloaded](../bd22/README.md).
