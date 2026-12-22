@@ -1,0 +1,16 @@
+server float rsxp_x = 0;
+server float rsxp_y = 0;
+server float rsxp_a = 0;
+server float rsxp_p = 0;
+server int rsxp_on = 0;
+server int rsxp_list = 0;
+server int rsxp_shot = 0;
+server string rsxp_shotclass = "Rocket";
+server float rsxp_sx = 0;
+server float rsxp_sy = 0;
+server float rsxp_sa = 0;
+server float rsxp_sv = 0;
+server int rsxp_dopen = 0;
+server int rsxp_dclose = 0;
+server int rsxp_dspeed = 8;
+server int rsxp_dtag = 7;

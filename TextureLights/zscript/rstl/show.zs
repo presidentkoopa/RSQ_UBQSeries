@@ -31,7 +31,7 @@ extend class RSTL_Handler
 			int i = sweepAt;
 			if (++sweepAt >= n) sweepAt = 0;
 			int fl = rFlags[i];
-			if ((fl & F_DEAD) || Near2(i) > on) continue;
+			if ((fl & F_DEAD) || (fl & F_THING) || Near2(i) > on) continue;      // (a lamp that is a thing: things.zs keeps it)
 			// still the texture it was read from?
 			if (fl & F_FLAT)
 			{
@@ -72,7 +72,7 @@ extend class RSTL_Handler
 		bool wantLights = rstl_lights && LightBudget() > 0;
 		if (wantLights && !multiplayer)
 		{
-			let cv = CVar.FindCVar("gl_lights");
+			let cv = RSTL_CvKeep.Find("gl_lights");
 			if (cv && !cv.GetBool()) wantLights = false;
 		}
 		if (!wantLights)
@@ -130,6 +130,10 @@ extend class RSTL_Handler
 
 	override void WorldTick()
 	{
+		if (rstl_nopaint == 3) return;      // TEST
+		// A LOADED GAME: the engine calls no map handler's WorldLoaded for one (static handlers only), so what the start of a map
+		// asks once is asked here (rebuild lane 2026-12-22: until then nothing of the field was painted after a load)
+		if (!fldWorld) FieldAsk();
 		if (!rstl_on)
 		{
 			if (wasOn)
@@ -143,8 +147,10 @@ extend class RSTL_Handler
 		}
 		wasOn = true;
 		if (!built) { BuildSlice(); return; }
+		int sk = rstl_skip;      // TEST: pieces of the tic left out (a sum of 1 2 4 8 16 32, or 64 for all of them)
+		if (sk & 64) return;
 		// windows (windows.zs): found after the lamps, given their sheets, and watched for the sky and their doors
-		if (rstl_windows)
+		if (rstl_windows && !(sk & 1))
 		{
 			if (!winStarted || winScan >= 0) WindowSlice();
 			else
@@ -163,13 +169,31 @@ extend class RSTL_Handler
 			lampSig++; yieldDirty = true;
 		}
 		// lamps that have no sheets yet (the map's own at first, a thrown switch's later)
+		if (!(sk & 2))
+		{
 		for (int c = 0; c < PAIR_A_TIC && pairAt < rX.Size(); c++) LampSheets(pairAt++);
 		Sweep();
 		if (jOn) JobStep();
 		if (++lightsAt >= 12) { lightsAt = 0; GiveLights(); }
-		if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); }
+		}
+		// the field keeps the sky's light as geometry and the sheets as colour: on a switch between them every window
+		// sheet is worked out again
+		int fm = FieldMode() ? 1 : 2;
+		if (fm != lastFieldMode)
+		{
+			if (lastFieldMode) for (int p = 0; p < pwS.Size(); p++) if (sState[pwS[p]]) Stale(pwS[p]);
+			lastFieldMode = fm;
+		}
+		if (!(sk & 4)) { if (FieldMode()) GiveField(); else if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); } }
+		if (!(sk & 8)) { DynTick(); RoomTick(); PlaneGlowTick(); TorchTick(); }      // rooms.zs, glow.zs, torch.zs
+		if (!(sk & 16)) { if (!(sk & 128)) DarkTick(); if (!(sk & 256)) FramesTick(); }      // dark.zs, frames.zs
+		if (!(sk & 32))
+		{
+		if (level.maptime % 70 == 23) ThingLamps();      // things.zs
+		if (level.maptime == 3 || level.maptime % 70 == 41) PackLightsOff();
 		if (level.maptime % 35 == 17) YieldCheck();
 		SheetTick();
+		}
 		if (rstl_debug)
 		{
 			double dt = MSTimeF() - t0;
@@ -195,7 +219,16 @@ extend class RSTL_Handler
 	// ---- shooting a lamp out ----
 	override void WorldHitscanFired(WorldEvent e)
 	{
-		if (!rstl_on || !rstl_shoot || !built || !e.Thing || !e.Thing.player) return;
+		if (!rstl_on || !rstl_shoot || !built || !e.Thing) return;
+		// A player's shot. With BD22 VR Reloaded's True Bullets (its default) the hitscan is the flying round's, not the
+		// player's: the thing is an RSQ_PlayerRound whose target is the player (the ballistics lane's note of
+		// 2026-12-19, ask 3: so no lamp could be shot out with True Bullets on).
+		bool mine = e.Thing.player != null;
+		if (!mine && e.Thing.target && e.Thing.target.player)
+		{
+			for (class<Object> c = e.Thing.GetClass(); c && !mine; c = c.GetParentClass()) mine = c.GetClassName() == 'RSQ_PlayerRound';
+		}
+		if (!mine) return;
 		ShotAt(e.DamagePosition);
 	}
 

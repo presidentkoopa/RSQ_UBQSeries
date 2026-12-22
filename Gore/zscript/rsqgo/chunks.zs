@@ -423,14 +423,14 @@ class RSQGO_Chunk : Actor
 	// BDCVarInfo[PlayerNumber()] with a chunk as activator, index -1, which is never 1: Phase 0's finding.)
 	action void RSQGO_Janitor()
 	{
-		let cv = CVar.FindCVar('zdoombrutaljanitor');
+		let cv = RSQGO_CvKeep.Find('zdoombrutaljanitor');
 		if ((cv && cv.GetInt() == 1) || deathmatch) invoker.lowGfx = true;
 	}
 
 	// BDCHeckJanitor2: LowGraphicsMode unless bd_infinitecasings is on (a casing rests 210 tics, then goes).
 	action void RSQGO_Janitor2()
 	{
-		let cv = CVar.FindCVar('bd_infinitecasings');
+		let cv = RSQGO_CvKeep.Find('bd_infinitecasings');
 		if (!cv || cv.GetInt() == 0) invoker.lowGfx = true;
 	}
 
@@ -438,7 +438,7 @@ class RSQGO_Chunk : Actor
 	// one tic later; here at once).
 	action state RSQGO_Janitor3(statelabel lbl)
 	{
-		let cv = CVar.FindCVar('zdoombrutaljanitor');
+		let cv = RSQGO_CvKeep.Find('zdoombrutaljanitor');
 		if (cv && cv.GetInt() == 1) return ResolveState(lbl);
 		return null;
 	}
@@ -495,20 +495,19 @@ class RSQGO_GibRing : Thinker
 		return RSQGO_Gibs.Of(m).Ring(create);
 	}
 
-	// The owner's budget column (design section 6, CVARINFO): All / Some / None by rsqgo_amount, PC / Quest by
-	// rsqgo_platform; Quest at Some is Quest x Some / All (CVARINFO's note).
-	static int Budget(int all, int some, int quest)
+	// The owner's budget column (design section 6, CVARINFO): All / Some / None by rsqgo_amount. (The Quest column and
+	// the Platform row went 2026-12-21.)
+	static int Budget(int all, int some)
 	{
 		int amt = rsqgo_amount;
-		bool q = rsqgo_platform == 1;
-		if (amt >= 2) return q ? quest : all;
-		if (amt == 1) return q ? quest * some / max(1, all) : some;
+		if (amt >= 2) return all;
+		if (amt == 1) return some;
 		return 0;
 	}
 
-	int FlyCap() { return Budget(rsqgo_fly_all, rsqgo_fly_some, rsqgo_fly_quest); }
-	int MeatCap() { return Budget(rsqgo_meat_all, rsqgo_meat_some, rsqgo_meat_quest); }
-	int CasingCap() { return rsqgo_platform == 1 ? rsqgo_meat_quest : rsqgo_meat_all; }
+	int FlyCap() { return Budget(rsqgo_fly_all, rsqgo_fly_some); }
+	int MeatCap() { return Budget(rsqgo_meat_all, rsqgo_meat_some); }
+	int CasingCap() { return rsqgo_meat_all; }
 
 	// A new chunk: refused past the fly cap, unless a limb launched it (a kick's re-launch, a limb bursting)
 	bool Admit(RSQGO_Chunk a)

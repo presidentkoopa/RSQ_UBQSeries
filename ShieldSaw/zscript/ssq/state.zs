@@ -126,8 +126,7 @@ class SSQ_Handler : EventHandler
 	// from the sender's pose; before any pose has arrived the local cvar stands in.
 	static clearscope bool LocalLeftHanded()
 	{
-		let cv = SSQ_CvKeep.Find('vr_control_scheme');
-		return cv && cv.GetInt() >= 10;
+		return vr_control_scheme >= 10;
 	}
 	static clearscope bool LeftHanded(PlayerInfo p)
 	{
@@ -199,8 +198,7 @@ class SSQ_Handler : EventHandler
 			// THE TRACKING SPACE TURNED (snap, smooth, a teleport's facing): SSQ_TurnKeeper, the rig's rule (11-03). The
 			// controller yaws reach the script 0, 1 or 2 tics after the pawn's angle (measured on the rig).
 			if (!kTurns) { kTurns = new('SSQ_TurnKeeper'); kTurns.Prime(kLastA, kLastH0, kLastH1); }
-			let sn = SSQ_CvKeep.Find('vr_snapTurn');
-			kYaw += kTurns.Step(a, h0, h1, mo.AttackPitch, mo.OffhandPitch, Level.maptime, sn ? sn.GetFloat() : 45.0);
+			kYaw += kTurns.Step(a, h0, h1, mo.AttackPitch, mo.OffhandPitch, Level.maptime, vr_snapTurn);
 			kLastA = a; kLastH0 = h0; kLastH1 = h1;
 			// 2026-11-27 (owner: "it does not live anywhere by default"): Body Turns With Hands and Body Catches Up are gone
 			// (they only moved the spot on the body); the keeper's own bookkeeping for them is kept in step, never allowed
@@ -224,20 +222,7 @@ class SSQ_Handler : EventHandler
 	// mMounted stays false, so the saw away is nowhere and the returning disc that is not caught goes away (DiscHome).
 	void MountTick(int i, PlayerPawn mo)
 	{
-		mMounted[i] = false;
-		return;
-		let it = SSQ_Lookup.Find("RSQTR_RigService");
-		Service sv;
-		while (sv = it.Next())
-		{
-			int r = sv.GetInt("rig.locked", "SSQ_ShieldSaw", 0, 0, mo);
-			if (r < 0) continue;
-			double x = sv.GetDouble("region.x", "", r, 0, mo), y = sv.GetDouble("region.y", "", r, 0, mo), z = sv.GetDouble("region.z", "", r, 0, mo);
-			if (x > 9e8 || y > 9e8 || z > 9e8) continue;	// the Rig cannot say where (it is switched off)
-			mMountAt[i] = (x, y, z);
-			mMounted[i] = true;
-			break;
-		}
+		mMounted[i] = false;     // (2026-12-21: the question to the Rig that followed, never reached since 12-14, is gone)
 	}
 	// where the mounted saw hangs (the Rig's off shoulder holster), and where the returning disc flies to when no hand
 	// catches it (disc.zs). Not mounted there is no such place: the disc flies to the middle of the player and goes away
@@ -271,9 +256,9 @@ class SSQ_Handler : EventHandler
 		Vector3 Uh = Fh cross Lh;					// the player's left (shoulder) or right (back)
 		double k = SSQ_Guard.Scale(mo.PlayerNumber());
 		return MountPos(mo)
-			+ Fh * (CM(SV('ssq_plate_f', -15.4)) * k)
-			+ Lh * (CM(SV('ssq_plate_l', -7.5)) * k)
-			+ Uh * (CM(SV('ssq_plate_u', -5.0)) * k);
+			+ Fh * (CM(ssq_plate_f) * k)
+			+ Lh * (CM(ssq_plate_l) * k)
+			+ Uh * (CM(ssq_plate_u) * k);
 	}
 
 	static clearscope Vector3 MountPlateNormal(PlayerPawn mo)
@@ -401,7 +386,7 @@ class SSQ_Handler : EventHandler
 		mState[pnum] = SS_STOWED;
 		mPrevOff[pnum] = null; mPrevMain[pnum] = null;
 		if (!mo.FindInventory('SSQ_Guard')) mo.GiveInventory('SSQ_Guard', 1);
-		if (SVI('ssq_start', 1) == 0) return;
+		if ((ssq_start ? 1 : 0) == 0) return;
 		if (!mo.FindInventory('SSQ_ShieldSaw'))
 		{
 			mo.GiveInventory('SSQ_ShieldSaw', 1);
@@ -499,7 +484,7 @@ class SSQ_Handler : EventHandler
 			// put a weapon in the off hand in the last 2 tics (wr_RigService "offhand.pick", by name). The shield goes away
 			// (to the shoulder when mounted) and the picked weapon stays, under either Off-Hand Switch setting.
 			if (mState[i] == SS_DRAWN && p.OffhandWeapon && p.OffhandWeapon != saw && WheelPickedOff()) YieldToPick(i, saw);
-			if (mState[i] == SS_DRAWN) { if (SVI('ssq_yield_offhand', 0) != 0) HoldOrYield(i, saw); else PinHands(i, saw); }
+			if (mState[i] == SS_DRAWN) { if (ssq_yield_offhand != 0) HoldOrYield(i, saw); else PinHands(i, saw); }
 			if (mState[i] == SS_FLYING && !mDisc[i]) { mState[i] = SS_STOWED; }
 			if (mStartDrawn[i] > 0 && mState[i] == SS_STOWED && --mStartDrawn[i] == 0) Draw(i);
 
@@ -646,7 +631,7 @@ class SSQ_Handler : EventHandler
 	// 0 nobody in reach, 1 a foe (wait for the bash), 2 only allies (a shove that does nothing)
 	int ShoveAtBody(int i, PlayerPawn mo, SSQ_Pose pose)
 	{
-		if (SVI('ssq_bash', 1) == 0) return 0;
+		if ((ssq_bash ? 1 : 0) == 0) return 0;
 		Vector3 hv = pose.ThrowVel(SSQ_Hand.PS(mo), mSwingFrom[i]);
 		double sp = hv.Length();
 		if (sp <= 0) return 0;
@@ -655,7 +640,7 @@ class SSQ_Handler : EventHandler
 		Vector3 u = hv / sp;
 		if (u dot n < 0) n = -n;			// the face that leads
 		if (u dot n < 0.5) return 0;	// edge first: a throw, not a shove
-		double bashK = max(SV('ssq_bash_reach', 1.2), 1.0);
+		double bashK = max(ssq_bash_reach, 1.0);
 		double R = SSQ_Guard.PlateRadius(false, 1.0, i) * bashK;
 		double lead = (u dot n) * sp * SHOVE_LEAD;
 		bool ally = false;
@@ -831,8 +816,8 @@ class SSQ_Handler : EventHandler
 		if (!t || t.health <= 0 || !t.bShootable) return false;
 		Vector3 d = t.pos + (0, 0, t.height * 0.5) - from;
 		double dist = d.Length();
-		if (dist < 1 || dist > SV('ssq_lock_range', 1200.0)) return false;
-		if (acos(clamp((d / dist) dot aim, -1, 1)) > SV('ssq_lock_keep', 60.0)) return false;
+		if (dist < 1 || dist > ssq_lock_range) return false;
+		if (acos(clamp((d / dist) dot aim, -1, 1)) > ssq_lock_keep) return false;
 		return mo.CheckSight(t);
 	}
 
@@ -860,7 +845,7 @@ class SSQ_Handler : EventHandler
 		mMainFrom[i] = pose.pos[0];
 		mMainAim[i] = pose.F;
 		// let go of the lock: the rings stay ssq_keep_marks tics (5 s), long enough to rev and throw
-		if (!aiming && mLockWas[i]) mKeepMarks[i] = Level.maptime + SVI('ssq_keep_marks', 175);
+		if (!aiming && mLockWas[i]) mKeepMarks[i] = Level.maptime + ssq_keep_marks;
 		mLockWas[i] = aiming;
 		// A BRIEF RELEASE DOES NOT COST YOU YOUR MARKS. Let go for under ssq_keep_marks tics --
 		// to re-grip, to steady yourself -- and the list is still there when you take hold again.
@@ -882,7 +867,7 @@ class SSQ_Handler : EventHandler
 
 		// LOCKSTEP (Gun Bonsai VR patch, asked by name): the same count the throw uses
 		int want = SSQ_Disc.WantLocks(mo);
-		int grace = SVI('ssq_lock_grace', 105);
+		int grace = ssq_lock_grace;
 		while (mLockMiss[i].Size() < mLocks[i].Size()) mLockMiss[i].Push(0);
 
 		// hold what is already locked
@@ -899,7 +884,7 @@ class SSQ_Handler : EventHandler
 		// ssq_paint_every tics makes it aiming -- you drag the hand across them and feel each one
 		// go on, which is how the owner's lightsaber does it.
 		int added = 0;
-		if (mLocks[i].Size() < want && Level.maptime - mLastPaint[i] >= SVI('ssq_paint_every', 3))
+		if (mLocks[i].Size() < want && Level.maptime - mLastPaint[i] >= ssq_paint_every)
 		{
 			Array<Actor> fresh;
 			SSQ_Disc.FindTargets(mo, mMainFrom[i], mMainAim[i], fresh);   // the main hand's aim
@@ -948,7 +933,7 @@ class SSQ_Handler : EventHandler
 			// around the actor's own 0.35, not around 1: the one the disc visits first is a
 			// little under twice the others, which is plenty to read at range without
 			// magnifying a 48-pixel picture into a dinner plate.
-			m.A_SetScale(0.35 * (k == 0 ? 1.8 : (k == 1 ? 1.3 : 1.0)) * pulse * SV('ssq_lock_mark_scale', 1.0));
+			m.A_SetScale(0.35 * (k == 0 ? 1.8 : (k == 1 ? 1.3 : 1.0)) * pulse * ssq_lock_mark_scale);
 			m.A_SetRenderStyle(k == 0 ? 1.0 : 0.85, STYLE_AddShaded);	// the ring; its centre copies the alpha
 			m.angle += (k == 0 ? 14 : 8);
 		}
@@ -1220,7 +1205,7 @@ class SSQ_Handler : EventHandler
 	// return trace, not another mod's -- a shield stops what is fired AT you.
 	override bool WorldHitscanPreFired(WorldEvent e)
 	{
-		if (SVI('ssq_guard', 1) == 0 || SVI('ssq_hitscan_guard', 1) == 0) return false;
+		if ((SSQ_CvKeep.Find('ssq_guard').GetBool() ? 1 : 0) == 0 || ssq_hitscan_guard == 0) return false;
 		Actor shooter = e.Thing;
 		if (!shooter || shooter.player) return false;
 		// 2026-12-12 code read: an ally's bullets are not eaten and returned at it (or mirrored) either
@@ -1388,7 +1373,7 @@ class SSQ_Handler : EventHandler
 		{
 			bool b = e.Args[0] != 0 && mState[i] == SS_DRAWN;
 			if (b != mBraced[i] && UVI(players[i], 'ssq_debug', 0))
-				Console.Printf("ssq: p%d saber over shield %s (block x%.2f)", i, b ? "ON" : "off", b ? clamp(SV('ssq_brace_widen', 1.3), 1.0, 2.0) : 1.0);
+				Console.Printf("ssq: p%d saber over shield %s (block x%.2f)", i, b ? "ON" : "off", b ? clamp(ssq_brace_widen, 1.0, 2.0) : 1.0);
 			mBraced[i] = b;
 		}
 	}
@@ -1402,7 +1387,7 @@ class SSQ_Handler : EventHandler
 	// ssq_slam_min or more, is a slam. Once per bash.
 	void ArmSlam(Actor t, int pnum)
 	{
-		if (!t || SVI('ssq_slam', 1) == 0) return;
+		if (!t || (ssq_slam ? 1 : 0) == 0) return;
 		t.MovementBlockingLine = null;	// a stale line from its own walking is not this shove's wall
 		int k = mSlamWho.Find(t);
 		if (k >= mSlamWho.Size())
@@ -1421,7 +1406,7 @@ class SSQ_Handler : EventHandler
 		for (int k = mSlamWho.Size() - 1; k >= 0; k--)
 		{
 			Actor v = mSlamWho[k];
-			if (!v || v.health <= 0 || v.bMissile || Level.maptime > mSlamUntil[k] || SVI('ssq_slam', 1) == 0)
+			if (!v || v.health <= 0 || v.bMissile || Level.maptime > mSlamUntil[k] || (ssq_slam ? 1 : 0) == 0)
 			{
 				mSlamWho.Delete(k); mSlamBy.Delete(k); mSlamUntil.Delete(k); mSlamVX.Delete(k); mSlamVY.Delete(k);
 				continue;
@@ -1439,7 +1424,7 @@ class SSQ_Handler : EventHandler
 					nrm /= nl;
 					if ((v.pos.xy - ln.v1.p) dot nrm < 0) nrm = -nrm;
 					double impact = -((mSlamVX[k], mSlamVY[k]) dot nrm);
-					if (impact >= SV('ssq_slam_min', 3.0))
+					if (impact >= ssq_slam_min)
 					{
 						Slam(v, mSlamBy[k], nrm, impact);
 						mSlamWho.Delete(k); mSlamBy.Delete(k); mSlamUntil.Delete(k); mSlamVX.Delete(k); mSlamVY.Delete(k);
@@ -1456,7 +1441,7 @@ class SSQ_Handler : EventHandler
 		PlayerPawn mo = (pnum >= 0 && pnum < MAXPLAYERS && playeringame[pnum]) ? players[pnum].mo : null;
 		// WALL SLAM (Gun Bonsai VR patch): +50% a level, and stunned 10 + 10 tics a level longer
 		int wsl = mo ? SSQ_Upg.Lv(mo.FindInventory('SSQ_ShieldSaw'), "WallSlam") : 0;
-		int dmg = int(clamp(impact * 2.0, 5, 40) * SV('ssq_slam_damage', 1.0) * (wsl > 0 ? SSQ_Upg.Num("WallSlam.mult", wsl, 1.0) : 1.0));
+		int dmg = int(clamp(impact * 2.0, 5, 40) * ssq_slam_damage * (wsl > 0 ? SSQ_Upg.Num("WallSlam.mult", wsl, 1.0) : 1.0));
 		if (wsl > 0) SSQ_Upg.Touch("slam.saw", mo, v);
 		if (mo) SSQ_Upg.Touch("shield.slam", mo, v);   // RSQ Score (11-03): the wall slam is its own tool, named before its blow
 		Vector3 at = v.pos + (-nrm.x * v.radius, -nrm.y * v.radius, v.height * 0.5);
@@ -1470,7 +1455,7 @@ class SSQ_Handler : EventHandler
 			if (upg && saw) upg.GetInt("credit.pop", "", 0, 0, saw);
 		}
 		if (mo && mo.player && UVI(mo.player, 'ssq_debug', 0))
-			Console.Printf("ssq: WALL SLAM %s at %.1f u/tic into the wall, dmg %d (hp %d -> %d), stun %d", v ? v.GetClassName() : 'gone', impact, dmg, hp, v ? v.health : 0, SVI('ssq_slam_stun', 8));
+			Console.Printf("ssq: WALL SLAM %s at %.1f u/tic into the wall, dmg %d (hp %d -> %d), stun %d", v ? v.GetClassName() : 'gone', impact, dmg, hp, v ? v.health : 0, ssq_slam_stun);
 		if (mo) SSQ_FX.At(mo, at, "ssq/bash", CHAN_5, 0.9, 0.8);
 		if (mo && mo.player && UVI(mo.player, 'ssq_feedback', 1) != 0) SSQ_FX.Sparks(mo, at, (nrm.x, nrm.y, 0.2), 10);
 		if (!v || v.health <= 0) return;
@@ -1480,7 +1465,7 @@ class SSQ_Handler : EventHandler
 		// a bash on an idle BD imp already does this, old pk3 and new, and the camera leaves the player). A wall
 		// must not add a second way in. Plain Pain also takes the stealth flag away.
 		v.TriggerPainChance('None', true);
-		v.freezetics = max(v.freezetics, clamp(SVI('ssq_slam_stun', 8), 0, 35) + (wsl > 0 ? int(SSQ_Upg.Num("WallSlam.stun", wsl, 0)) : 0));
+		v.freezetics = max(v.freezetics, clamp(ssq_slam_stun, 0, 35) + (wsl > 0 ? int(SSQ_Upg.Num("WallSlam.stun", wsl, 0)) : 0));
 		if (!v.bDontThrust && v.Mass < 0x7FFFFFFF) v.vel.xy = nrm * impact * 0.45;
 	}
 
@@ -1494,15 +1479,14 @@ class SSQ_Handler : EventHandler
 	// the blade lie over the plate's face (within its rim) and within ssq_brace_gap of the front.
 	static double SaberAlong(double sz, double mx, double mz)
 	{
-		let wsc = SSQ_CvKeep.Find('vr_weaponScale');
-		double k = 1.6080 * sz * (wsc ? wsc.GetFloat() : 1.0);
+		double k = 1.6080 * sz * (vr_weaponScale);
 		return SSQ_Hand.VU() * 0.01 * ((5.0 - 8.0 + k * mz) * sin(50.0) - (30.0 - 29.0 - k * mx) * cos(50.0));
 	}
 
 	bool BraceNow()
 	{
 		if (consoleplayer < 0 || !playeringame[consoleplayer]) return false;
-		if (SVI('ssq_brace', 1) == 0) return false;
+		if ((ssq_brace ? 1 : 0) == 0) return false;
 		let p = players[consoleplayer];
 		let mo = p.mo;
 		if (!mo || mo.health <= 0 || !SSQ_Hand.InVR(mo) || mState[consoleplayer] != SS_DRAWN) return false;
@@ -1527,7 +1511,7 @@ class SSQ_Handler : EventHandler
 		Vector3 C = SSQ_Guard.PlateCentre(mo, pose, false);
 		Vector3 n = SSQ_Guard.PlateNormal(mo, pose, false);
 		double R = SSQ_Guard.PlateRadius(false, 1.0, mo.PlayerNumber());
-		double gap = CM(SV('ssq_brace_gap', 15.0));
+		double gap = CM(ssq_brace_gap);
 		int over = 0;
 		for (int s = 0; s <= 8; s++)
 		{

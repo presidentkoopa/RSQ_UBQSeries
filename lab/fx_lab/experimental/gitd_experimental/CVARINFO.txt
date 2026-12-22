@@ -11,7 +11,9 @@ nosave bool rsqgd_enabled = true;        // the whole mod
 nosave bool rsqgd_daylight = true;       // Daylight From the Weather: RSQ Environment's day and night darken the rooms under open sky (DarkDoomZ, ddz.zs); rooms indoors are never touched
 nosave float rsqgd_nightin = 0.0;       // Night Indoors: 0 Off, 0.5 Dim, 1 Dark: how much of RSQ Environment's night and storms reach the rooms indoors (ddz.zs)
 nosave string rsqgd_mylook = "";       // My Look: the RSQ Look settings this mod owns, saved by Save My Look (rslook.zs)
-nosave int rsqgd_profile = 2;            // 0 Custom, 1 Random Profile, 2 Classic (1.1), 3.. named (zscript/rsqgd/profiles.zs)
+nosave string rsqgd_mylook2 = "";   // My Style 2 (rslook.zs)
+nosave string rsqgd_mylook3 = "";   // My Style 3 (rslook.zs)
+nosave int rsqgd_profile = 1;            // 0 Custom, 1 Random Profile, 2 Classic (1.1), 3.. named (zscript/rsqgd/profiles.zs)
 nosave int rsqgd_reroll = 1;             // new colors: 0 Never, 1 Every Map (1.1), 2 On Each Death, 3 On Each Level-Up, 4 Every N Minutes, 5 Each Dawn (RSQ Environment's day; Every Map without it)
 nosave int rsqgd_reroll_min = 5;         //   N for Every N Minutes
 nosave int rsqgd_seed = 1337;            //   the colour seed for Never (Shuffle Profile Now writes a new one)
@@ -51,7 +53,7 @@ nosave bool rsqgd_mb_darken = true;      //   the map darkens meanwhile (through
 nosave int rsqgd_mb_dark = 48;           //   by how much light
 nosave bool rsqgd_wave = true;           // Gun Bonsai level-up: a gold wave rolls across the map's glow
 nosave color rsqgd_wave_color = "ff c0 20";
-nosave bool rsqgd_combo = true;          // RSQ Score: the glow climbs with the kill chain
+nosave bool rsqgd_combo = false;         // (off by default since 2026-12-21) RSQ Score: the glow climbs with the kill chain
 nosave float rsqgd_combo_gain = 0.08;    //   per kill in the chain (up to 10)
 nosave bool rsqgd_slowmo = true;         // RSQ SlowMo: the glow drains toward cold grey while time is slowed
 
@@ -102,7 +104,7 @@ nosave bool rsqgd_skytint = false;       // Sky Tint: sky-ceiling rooms take the
 // machine, kept through every load, written to the config.
 nosave bool rsqne_neon = true;       // Neon Walls: a neon line on GITD's glow band, light texels glow, a scan line climbs
 nosave bool rsqne_liquids = false;   // (off by default: owner 2026-12-16 14:18, "TURN IT OFF BY DEFAULT") Living Liquids: liquids and screens glow on their own face, breathe and ripple
-nosave int rsqne_cfgver = 0;         // settings generation: 1 = Living Liquids turned off once (2026-12-16)
+nosave int rsqne_cfgver = 0;         // settings generation: 3 = Combo Glow turned off once (2026-12-21; 2 was a build that wrongly turned ten rows off: 3 puts the other nine back on); 1 = Living Liquids turned off once (2026-12-16)
 nosave bool rsqne_blast = true;      // Explosions: a blast heats its room through Doom's fire ramp and ripples out through the next rooms
 nosave bool rsqne_down = true;       // DOWN Pain Red: while a player is DOWN the map drains toward Doom's pain red; a revive sweeps it white to gold
 nosave bool rsqne_splash = true;     // Splash Flares: a death in a liquid flares the pool and the walls round it

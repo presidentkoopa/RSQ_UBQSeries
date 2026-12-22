@@ -26,6 +26,49 @@ class RSTL_Service : Service
 		if (request ~== "built") return h.built ? 1 : 0;
 		if (request ~== "lamps.sig") return h.lampSig;
 		if (request ~== "sector.colour") return h.SectorColour(intArg);
+		if (request.Left(6) ~== "torch.") return h.TorchAsk(request, stringArg, intArg, doubleArg, objectArg);
+		// "light": A LIGHT AT A PLACE FOR A FEW TICS, with the map's shadows, no dynamic light (the ballistics lane's ask
+		// 4: sparks, ricochets, scorch). stringArg "x y z tics" (tics 1 to 70; left out: 3), intArg the color RRGGBB,
+		// doubleArg how far it reaches in map units (left at 0: 160). 1: taken. 0: the field is off.
+		if (request ~== "light")
+		{
+			Array<String> q; stringArg.Split(q, " ", TOK_SKIPEMPTY);
+			if (q.Size() < 3 || !h.FieldMode()) return 0;
+			h.AddGlow(RSTL_Handler.GV_FLASH, (q[0].ToDouble(), q[1].ToDouble(), q[2].ToDouble()), doubleArg > 0 ? min(doubleArg, 1000.0) : 160.0,
+				intArg & 0xFFFFFF, q.Size() > 3 ? clamp(q[3].ToInt(), 1, 70) : 3);
+			return 1;
+		}
+		// "lamp.shot": a shot landed at "x y z": the lamp within 14 units of it goes out. 1: one did.
+		if (request ~== "lamp.shot")
+		{
+			Array<String> q; stringArg.Split(q, " ", TOK_SKIPEMPTY);
+			if (q.Size() < 3 || !rstl_on || !rstl_shoot || !h.built) return 0;
+			return h.ShotAt((q[0].ToDouble(), q[1].ToDouble(), q[2].ToDouble())) ? 1 : 0;
+		}
+		// "smoke": smoke left in the air at "x y z" (air.zs): doubleArg how much (0 to 1), intArg its color (0: gun smoke gray)
+		if (request ~== "smoke")
+		{
+			Array<String> q; stringArg.Split(q, " ", TOK_SKIPEMPTY);
+			if (q.Size() < 3) return 0;
+			h.SmokeAdd((q[0].ToDouble(), q[1].ToDouble(), q[2].ToDouble()), clamp(doubleArg, 0.0, 1.0), 70, intArg ? (intArg & 0xFFFFFF) : 0xA8A39C);
+			return 1;
+		}
+		// "power.out": the lamps go out from "x y", the dark running outward (director.zs); "power.on": they come back
+		if (request ~== "power.out")
+		{
+			Array<String> q; stringArg.Split(q, " ", TOK_SKIPEMPTY);
+			if (q.Size() < 2) return 0;
+			h.PowerOut((q[0].ToDouble(), q[1].ToDouble()), null); h.drByBoss = true; h.drBy = Actor(objectArg);
+			return 1;
+		}
+		if (request ~== "power.on") { h.PowerOn(); return 1; }
+		if (request ~== "wave")
+		{
+			// a wave of light starts at "x y" (stringArg) in the color intArg
+			Array<String> xy; stringArg.Split(xy, " ");
+			if (xy.Size() >= 2) h.Wave((xy[0].ToDouble(), xy[1].ToDouble()), intArg & 0xFFFFFF);
+			return 1;
+		}
 		return -1;
 	}
 }

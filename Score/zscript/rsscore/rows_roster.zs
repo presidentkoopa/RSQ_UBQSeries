@@ -56,7 +56,7 @@ class RS_Roster play
 	static bool On(Name cv)
 	{
 		if (cv == 'None') return true;
-		let c = CVar.FindCVar(cv);
+		let c = RSSC_CvKeep.Find(cv);
 		return !c || c.GetBool();
 	}
 

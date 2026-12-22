@@ -138,10 +138,10 @@ class RS_ScoreHead : EventHandler
 	// ALWAYS ON (owner 2026-11-09 22:27: "remove it"): "Brutal Doom's Own" (rs_score_hs 0) is gone; on the rig its BD head
 	// kills did not pay Headshot. Its switch, rs_score_hs, is gone too (nothing read it: bugfix SC13, 2026-11-16).
 	static bool On()        { return true; }
-	static bool BonusOn()   { let c = CVar.FindCVar("rs_score_hs_bonus"); return !c || c.GetBool(); }
-	static bool HeadlessOn(){ let c = CVar.FindCVar("rs_score_hs_headless"); return !c || c.GetBool(); }
-	static double Unknown() { let c = CVar.FindCVar("rs_score_hs_unknown"); return c ? clamp(c.GetInt(), 50, 98) / 100.0 : 0.80; }
-	static bool LogOn()     { let c = CVar.FindCVar("rs_score_hs_log"); return c && c.GetBool(); }
+	static bool BonusOn()   {  return rs_score_hs_bonus; }
+	static bool HeadlessOn(){  return rs_score_hs_headless; }
+	static double Unknown() { let c = RSSC_CvKeep.Find("rs_score_hs_unknown"); return c ? clamp(c.GetInt(), 50, 98) / 100.0 : 0.80; }
+	static bool LogOn()     {  return rs_score_hs_log; }
 
 	static RS_ScoreHead Get() { return RS_ScoreHead(EventHandler.Find("RS_ScoreHead")); }
 
@@ -564,7 +564,7 @@ class RS_ScoreHeadBlood : Actor
 		if (invoker.LegUp() >= 0) invoker.Tok("HitLeg", false);
 		return null;
 	}
-	void Tok(String n, bool give)
+	void Tok(Name n, bool give)
 	{
 		class<Inventory> c = n;
 		if (!c || !target) return;

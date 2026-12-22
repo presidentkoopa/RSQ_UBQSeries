@@ -96,7 +96,7 @@ class RSQM play
 	// A BURST (RSQ Melee's kiddolink bursts, sparks.zs RSQML_Burst, by class name: nothing without Melee). size x its 40
 	// map units (x Melee's Hit Spark Size), frames = how many play (0 all): ByLevel gives 3 at level 1, two more a level,
 	// the whole burst at the node's cap.
-	static void Burst(String cls, Vector3 at, double size = 1.0, int frames = 0)
+	static void Burst(Name cls, Vector3 at, double size = 1.0, int frames = 0)
 	{
 		Class<Actor> c = cls;
 		if (!c) return;
@@ -139,21 +139,20 @@ class RSQM play
 
 	// An item another mod may or may not define: reached through a string, never a literal (a
 	// literal of an absent class fails the compile).
-	static Inventory FindByName(Actor who, String cls)
+	static Inventory FindByName(Actor who, Name cls)
 	{
 		if (!who) return null;
 		Class<Inventory> c = cls;
 		return c ? who.FindInventory(c) : null;
 	}
 
-	static double SV(String n, double fb) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : fb; }
-	static int SVI(String n, int fb) { let c = CVar.FindCVar(n); return c ? c.GetInt() : fb; }
+	static double SV(Name n, double fb) { let c = RSQGB_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
+	static int SVI(Name n, int fb) { let c = RSQGB_CvKeep.Find(n); return c ? c.GetInt() : fb; }
 
 	static double UnitsPerMetre()
 	{
 		if (multiplayer) return 34.0;
-		let c = CVar.FindCVar("vr_vunits_per_meter");
-		double u = c ? c.GetFloat() : 34.0;
+		double u = vr_vunits_per_meter;
 		return u < 1.0 ? 34.0 : u;
 	}
 
@@ -183,7 +182,7 @@ class RSQM play
 	// normal legendary health (RSQMB_Service "bossfor" "ldhealth"). Without RSQ Miniboss: false.
 	static bool MinibossLDBoss(Actor v)
 	{
-		String wn = "RSQMB_Ward";
+		Name wn = 'RSQMB_Ward';
 		class<Inventory> wc = wn;
 		if (!v || !wc || !v.FindInventory(wc)) return false;
 		let sv = ServiceIterator.Find("RSQMB_Service").Next();
@@ -197,7 +196,7 @@ class RSQM play
 	{
 		if (!v) return false;
 		if (v.bBoss) return true;
-		String wn = "RSQMB_Ward";
+		Name wn = 'RSQMB_Ward';
 		class<Inventory> wc = wn;
 		return wc && v.FindInventory(wc);
 	}
@@ -206,17 +205,17 @@ class RSQM play
 	{
 		if (!v) return 1;
 		int sh = v.GetSpawnHealth();
-		String tk = "LDLegendaryMonsterToken";
+		Name tk = 'LDLegendaryMonsterToken';
 		class<Inventory> ct = tk;
 		// LegenDoom 3.0 (full) with "Legendary Monsters: Disabled" (LD_legendarymonsters 0) gives a legendary no health
 		// at all (LEGENDMON.acs LDMonsterInit), so there is none to assume; LegenDoom Lite 4.2 has no such cvar (unchanged)
-		let ldon = CVar.FindCVar('LD_legendarymonsters');
+		let ldon = RSQGB_CvKeep.Find('LD_legendarymonsters');
 		if (ct && v.FindInventory(ct) && !(ldon && ldon.GetInt() == 0))
 		{
-			let cv = CVar.FindCVar(v.bBoss ? 'LD_legendaryhealthboss' : 'LD_legendaryhealth');
+			let cv = RSQGB_CvKeep.Find(v.bBoss ? 'LD_legendaryhealthboss' : 'LD_legendaryhealth');
 			int pct = cv ? cv.GetInt() : 300;
 			// a miniboss RSQ Miniboss made legendary with its "LegenDoom: Best Health" on got the HIGHER of the two (by name)
-			if (!v.bBoss && MinibossLDBoss(v)) { let cb = CVar.FindCVar('LD_legendaryhealthboss'); pct = max(pct, cb ? cb.GetInt() : 200); }
+			if (!v.bBoss && MinibossLDBoss(v)) { let cb = RSQGB_CvKeep.Find('LD_legendaryhealthboss'); pct = max(pct, cb ? cb.GetInt() : 200); }
 			let d = GetDefaultByType(v.GetClass());
 			int cls = d ? d.SpawnHealth() : sh;
 			sh = max(sh, cls * (pct / 100));      // the ACS's own integer arithmetic

@@ -1,0 +1,10 @@
+	// tip: Experimental. Takes the room's own light away, pixel by pixel. 1: pure black wherever no lamp, window, liquid, neon line or lit pixel gives light. 0: off. Glow In The Dark's darkness works room by room; this goes all the way to black and leaves every pool of light where it is.
+	Slider "Darkness", "rstl_dark", 0, 1, 0.05, 2, "rstl_field"
+	// tip: Experimental. The room's light fades to black with distance from you: full near you, gone this far away, in map units. Lamps, neon lines and screens still show beyond it. 0: off.
+	Slider "Darkness Distance", "rstl_darkdist", 0, 2048, 64, 0, "rstl_field"
+	// tip: Experimental. Shades the corners: the room's light dims where a floor or a ceiling meets a wall, and along the foot and the top of a wall. 0: off.
+	Slider "Dark Corners", "rstl_darkcorner", 0, 1, 0.1, 1, "rstl_field"
+	// tip: Experimental. How much of the darkness monsters and items take. 1: as dark as the room around them. 0: they keep the room's light and stand out. Fireballs, plasma, lamps and your own hands and gun are never darkened.
+	Slider "Darkness On Monsters", "rstl_darkthings", 0, 1, 0.1, 1, "rstl_field"
+	// tip: Experimental. How much of the darkness the open air takes: yards, streets and everything else under the sky. 0: outdoors keeps the light the weather gives it. 1: as dark as indoors.
+	Slider "Darkness Under The Sky", "rstl_darksky", 0, 1, 0.1, 1, "rstl_field"

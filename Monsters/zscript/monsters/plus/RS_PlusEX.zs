@@ -59,7 +59,7 @@ class RS_PlusEX play
 	static void Icon(Actor mo, int tier)
 	{
 		if (!mo || mo.health <= 0 || mo.bDORMANT || (level.maptime + mo.tid) % 12) return;
-		if (RS_Zom.CV('rs_ch_colorblind', 0) != 1) return;
+		if (rs_ch_colorblind != 1) return;
 		mo.A_SpawnItemEx(tier >= 13 ? "RS_ColorTierIconCH11" : "RS_ColorTierIconCH10", 0, 0, 32,
 			random(1, 4), 0, random(0, 2), random(0, 359), SXF_NOCHECKPOSITION);
 	}
@@ -68,7 +68,7 @@ class RS_PlusEX play
 	// 2 -> half, 3 -> always, anything else never)
 	static bool RollEX()
 	{
-		int g = RS_Zom.CV('rs_ch_exboss', 1);
+		int g = rs_ch_exboss;
 		if (g == 3) return true;
 		if (g == 2) return random[rsplusex](0, 255) >= 128;
 		if (g == 1) return random[rsplusex](0, 255) >= 232;
@@ -91,7 +91,7 @@ class RS_PlusEX play
 	}
 	static class<Actor> WhiteSpiderType()
 	{
-		int t = RS_Zom.CV('rs_chp_whitespider', 1);
+		int t = rs_chp_whitespider;
 		if (t == 2) return "RS_WhiteSP11Old";
 		if (t == 3) return "RS_WhiteSPFusion";
 		if (t == 4) return "RS_WhiteSPPlus";
@@ -102,7 +102,7 @@ class RS_PlusEX play
 	// 1 = 1.04's body (RS_BlackLSoul3, default, unchanged), 2 = Old (RS_BlackLSoulOld3, dormant in 1.04).
 	static class<Actor> BlackSoul()
 	{
-		return RS_Zom.CV('rs_chp_blacksoul', 1) == 2 ? "RS_BlackLSoulOld3" : "RS_BlackLSoul3";
+		return rs_chp_blacksoul == 2 ? "RS_BlackLSoulOld3" : "RS_BlackLSoul3";
 	}
 
 	// The White Mastermind gate (RS_WhiteMind): CHP replaced 1.04's White Mastermind (Heavily Armed Spidey) with
@@ -110,7 +110,7 @@ class RS_PlusEX play
 	// 3 = either, half and half. The Everlasting White Spidey is in RSQ Miniboss's Big Boss pool either way (RSQBIGBS.txt).
 	static class<Actor> WhiteMind()
 	{
-		int t = RS_Zom.CV('rs_chp_whitemind', 1);
+		int t = rs_chp_whitemind;
 		if (t == 2 || (t == 3 && random[rsplusex](0, 1))) return "RS_WhiteMindES";
 		return "RS_WhiteMind2";
 	}
@@ -148,7 +148,7 @@ class RS_PlusEX play
 
 	// [11-16 bugfix MO10] the RSPLUSEX lines are Test and Debug > Logs > Plus Boss Log's (rsq_mon_plus_debug): a Console.Printf
 	// also reaches the notify lines on screen. The countdown itself is the centre print to the target, always.
-	static bool PlusLog() { return RS_Zom.CV('rsq_mon_plus_debug', 0) != 0; }
+	static bool PlusLog() { return (rsq_mon_plus_debug ? 1 : 0) != 0; }
 
 	// WVileEXTimer_C + WVileEXTimer2_C (WVileEX.acs:199, 2130): the 300-second count.
 	static void WVileTimer(Actor vile)

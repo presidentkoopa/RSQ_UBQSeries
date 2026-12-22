@@ -55,6 +55,8 @@ class RSQFF_Handler : EventHandler
 	// ---- synced (every machine) ----
 	int phase[MAXPLAYERS];
 	RSQFF_HeldLight carrier[MAXPLAYERS];
+	Vector3 carryBody[MAXPLAYERS];   // THE FIELD: the body when the held light was last placed (its move is told: Keep)
+	bool carryOk[MAXPLAYERS];
 	String prevOff[MAXPLAYERS];
 	int takeTic[MAXPLAYERS];
 	const TAKE_WAIT = 6 * TICRATE;   // FF4: how long a take waits for the two-hand steadying to let go
@@ -79,14 +81,15 @@ class RSQFF_Handler : EventHandler
 	private ui Array<int> keysOff;
 	private ui String keysFrom;
 	private ui bool keyState;
+	private bool gunAltPrev;          // the flare gun's alt fire as last read (this machine)
 	private ui bool trigKeyState;     // the +oh_attack key as this machine last sent it
 
 	static RSQFF_Handler Get() { return RSQFF_Handler(RSQFF_CvKeep.Handler("RSQFF_Handler")); }
 
-	static bool On() { let c = RSQFF_CvKeep.Find("rsqff_on"); return !c || c.GetBool(); }
-	static bool PFlag(PlayerInfo p, String n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
-	static double PNum(PlayerInfo p, String n, double d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
-	static double SNum(String n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static bool On() {  return rsqff_on; }
+	static bool PFlag(PlayerInfo p, Name n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static double PNum(PlayerInfo p, Name n, double d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static double SNum(Name n, double d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static bool Debug(PlayerInfo p) { return p && PFlag(p, "rsqff_debug", false); }
 
 	static bool IsLit(int n)
@@ -95,7 +98,7 @@ class RSQFF_Handler : EventHandler
 		return h && n >= 0 && n < MAXPLAYERS && h.phase[n] == PH_LIT;
 	}
 
-	static int BurnTics() { return int(clamp(SNum("rsqff_burn", 60), 5, 900) * TICRATE); }
+	static int BurnTics() { return int(clamp(double(rsqff_burn), 5, 900) * TICRATE); }
 
 	// ================================================================ input (ui)
 	// The off-hand grip as raw keys (RSQ Tactical Rig's way): QuestZDoom sends it as KEY_PAD_RTHUMB (443), or
@@ -162,6 +165,8 @@ class RSQFF_Handler : EventHandler
 		if (e.Name == "rsqff_tkey") { trigKeyHeld[n] = e.Args[0] != 0; if (trigKeyHeld[n]) trigKeyTic[n] = level.maptime; return; }
 		if (e.Name == "rsqff_take") { takeWant[n] = level.maptime + 1; return; }
 		if (e.Name == "rsqff_back") { Back(pmo, n, true); return; }
+		if (e.Name == "rsqff_gunfire") { GunFire(pmo, n, e.Args[0] != 0); return; }
+		if (e.Name == "rsqff_gunload") { GunLoad(pmo, n); return; }
 		if (e.Name == "rsqff_light") { Light(pmo, n, e.Args[0]); return; }
 		if (e.Name == "rsqff_at") { throwAt[n] = (e.Args[0], e.Args[1], e.Args[2]) / 8.0; return; }
 		if (e.Name == "rsqff_v") { throwVel[n] = (e.Args[0], e.Args[1], e.Args[2]) / 100.0; return; }
@@ -173,8 +178,9 @@ class RSQFF_Handler : EventHandler
 	{
 		let p = pmo.player;
 		if (phase[n] != PH_NONE || pmo.health <= 0 || pmo.CountInv("RSQFF_Ammo") <= 0) return;
+		if (GunTake(pmo, n)) return;      // gun.zs: Flare Pocket: Flare Gun
 		let cur = p.OffhandWeapon;
-		prevOff[n] = (cur && !(cur is "RSQFF_Held")) ? String.Format("%s", cur.GetClassName()) : "";
+		prevOff[n] = (cur && !(cur is "RSQFF_Held") && !(cur is "RSQFF_Gun")) ? String.Format("%s", cur.GetClassName()) : "";
 		pmo.TakeInventory("RSQFF_Ammo", 1);
 		let w = Weapon(pmo.FindInventory("RSQFF_Held"));
 		if (!w) { pmo.GiveInventory("RSQFF_Held", 1); w = Weapon(pmo.FindInventory("RSQFF_Held")); }
@@ -184,7 +190,7 @@ class RSQFF_Handler : EventHandler
 		RSQFF_Held(w).burning = false;
 		RSQFF_Held(w).prevOff = prevOff[n];   // 2026-11-27 (owner, F6: "remember it across maps"): it rides the item too
 		takeTic[n] = level.maptime;
-		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);   // FF1: Sounds gates it
+		if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);   // FF1: Sounds gates it
 		RSQFF_Buzzer.Start(pmo, 1, 0.25, 3);
 		if (Debug(p)) Console.Printf("RSQFF take t%d: a flare in the off hand (had %s), %d left in the pocket", level.maptime, prevOff[n] == "" ? "nothing" : prevOff[n], pmo.CountInv("RSQFF_Ammo"));
 	}
@@ -192,11 +198,12 @@ class RSQFF_Handler : EventHandler
 	// an unlit flare back in the pocket (refund); the off hand gets back what it had
 	private void Back(PlayerPawn pmo, int n, bool sound)
 	{
+		if (phase[n] == PH_GUN) { GunBack(pmo, n, sound); return; }      // gun.zs
 		if (phase[n] != PH_UNLIT) return;
 		phase[n] = PH_NONE;
 		pmo.GiveInventory("RSQFF_Ammo", 1);
 		OffBack(pmo, n);
-		if (sound && SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
+		if (sound && (rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/take", CHAN_AUTO, CHANF_LOCAL, 0.5);
 		if (Debug(pmo.player)) Console.Printf("RSQFF back t%d: in the pocket again (%d)", level.maptime, pmo.CountInv("RSQFF_Ammo"));
 	}
 
@@ -215,7 +222,8 @@ class RSQFF_Handler : EventHandler
 			lit.Push(c);
 		}
 		carrier[n] = c;
-		if (SNum("rsqff_sound", 1) > 0) pmo.A_StartSound("rsqff/strike", CHAN_AUTO, 0, 0.8);
+		carryOk[n] = false;
+		if ((rsqff_sound ? 1.0 : 0.0) > 0) pmo.A_StartSound("rsqff/strike", CHAN_AUTO, 0, 0.8);
 		RSQFF_Buzzer.Start(pmo, 1, 0.6, 6);
 		if (Debug(pmo.player)) Console.Printf("RSQFF light t%d: struck by %s, burns %d s", level.maptime, how == 1 ? "the trigger" : "a flick", BurnTics() / TICRATE);
 	}
@@ -286,7 +294,10 @@ class RSQFF_Handler : EventHandler
 			if (Debug(p)) Console.Printf("RSQFF t%d: the off hand held %s before the flare (kept on the flare from the last map)", level.maptime, was);
 		}
 		if (hw) hw.prevOff = "";
-		bool ours = p.OffhandWeapon is "RSQFF_Held";
+		let gw = RSQFF_Gun(pmo.FindInventory("RSQFF_Gun"));
+		if (was == "" && gw && gw.prevOff != "") was = gw.prevOff;
+		if (gw) gw.prevOff = "";
+		bool ours = p.OffhandWeapon is "RSQFF_Held" || p.OffhandWeapon is "RSQFF_Gun";
 		if (!ours && p.OffhandWeapon) { prevOff[n] = ""; return; }   // something else took the hand already: it stays
 		p.SetPSprite(RSQFF_Held.EMBER, null);
 		Weapon want = null;
@@ -294,7 +305,7 @@ class RSQFF_Handler : EventHandler
 		if (pc) want = Weapon(pmo.FindInventory(pc));
 		if (!want)
 		{
-			String hn = "RSQ_Hands";      // a String: a quoted class name would be resolved when the script compiles
+			Name hn = 'RSQ_Hands';      // a String: a quoted class name would be resolved when the script compiles
 			class<Weapon> hc = hn;
 			if (hc) want = Weapon(pmo.FindInventory(hc));
 		}
@@ -351,6 +362,7 @@ class RSQFF_Handler : EventHandler
 		{
 			// a flare left in the off hand with no state (a level change, a load from before): an unlit one goes back in the
 			// pocket; a lit one is used up, no refund
+			if (p.OffhandWeapon is "RSQFF_Gun") { OffBack(pmo, n); return; }      // the flare gun carried over a level change: home
 			let hw = RSQFF_Held(p.OffhandWeapon);
 			if (hw)
 			{
@@ -359,6 +371,7 @@ class RSQFF_Handler : EventHandler
 			}
 			return;
 		}
+		if (phase[n] == PH_GUN) { GunKeep(pmo, n); return; }      // gun.zs
 		bool inHand = p.OffhandWeapon is "RSQFF_Held";
 		bool gone = !inHand || pmo.health <= 0 || !On();
 		if (gone)
@@ -370,8 +383,14 @@ class RSQFF_Handler : EventHandler
 		if (phase[n] != PH_LIT) return;
 		let c = carrier[n];
 		if (!c) { phase[n] = PH_NONE; OffBack(pmo, n); return; }
+		Vector3 tipWas = c.pos;
 		if (RSQFF_Geo.InVR(pmo)) c.SetOrigin(RSQFF_Geo.Tip(pmo), true);
 		else c.SetOrigin(pmo.Vec3Angle(12, pmo.angle - 25, pmo.height * 0.6), true);
+		// THE FIELD (field.zs): the hand's move against the body last tic plus the body's move this tic (as the
+		// flashlight's lens is led, torch.zs Beam), so the field carries the light on between tics
+		Vector3 bodyNow = RSQFF_HandSync.Body(pmo);
+		if (carryOk[n]) c.FieldCarry((c.pos - bodyNow) - (tipWas - carryBody[n]) + (pmo.Vel.x, pmo.Vel.y, bodyNow.z - carryBody[n].z));
+		carryBody[n] = bodyNow; carryOk[n] = true;
 		// burnt out in the hand: the spent flare falls
 		if (c.spent) Release(pmo, n, c.pos, pmo.vel, 0, "burned out in the hand");
 	}
@@ -381,7 +400,7 @@ class RSQFF_Handler : EventHandler
 	// one that went dark last lights again.
 	private void Budget()
 	{
-		int cap = clamp(int(SNum("rsqff_cap", 3)), 0, 32);
+		int cap = clamp(int(double(rsqff_cap)), 0, 32);
 		int live = 0;
 		for (int i = lit.Size() - 1; i >= 0; i--)
 		{
@@ -417,7 +436,7 @@ class RSQFF_Handler : EventHandler
 			int on = 0;
 			for (int i = 0; i < lit.Size(); i++) if (lit[i].lightOn) on++;
 			Console.Printf("RSQFF lights t%d: %d burning, %d giving light (cap %d, radius %d%s), peak %d", level.maptime, lit.Size(), on, cap,
-				int(SNum("rsqff_radius", 140)), SNum("rsqff_subdued", 0) > 0 ? " subdued" : "", lightsPeak);
+				int(double(rsqff_radius)), (rsqff_subdued ? 1.0 : 0.0) > 0 ? " subdued" : "", lightsPeak);
 		}
 	}
 
@@ -494,6 +513,33 @@ class RSQFF_Handler : EventHandler
 		double ms, msAll; Vector3 v, vAll; bool ahead, fresh;
 		[ms, v, ahead, fresh] = RSQFF_Throw.Read(pmo, 1);
 		[msAll, vAll] = RSQFF_Throw.Fastest(pmo, 1);
+
+		if (phase[n] == PH_GUN)
+		{
+			// the flare gun (gun.zs): the grip at its place puts it back (the rig's holster sends the same event itself),
+			// the trigger fires. ONE FLARE IN THE BARREL (owner 2026-12-18 18:39: "the flare should flick to reload, or
+			// respond to stock button press"): empty, a sharp flick down of the gun hand (the flare's own strike: Flick
+			// Speed) or the engine's reload buttons load the next one.
+			if (gripEdge && atPocket) { Send("rsqff_back"); Wait(6); return; }
+			if (trigEdge) { Send("rsqff_gunfire"); Wait(2); return; }
+			// THE LONG SHOT (owner 2026-12-18 22:32: "can flare gun get an alt fire for double range?"): the off hand's alt
+			// attack fires the same flare twice as far
+			bool alt = ((p.cmd.buttons | p.original_cmd.buttons) & BT_OFFHANDALTATTACK) != 0;
+			if (alt && !gunAltPrev) { gunAltPrev = true; Send("rsqff_gunfire", 1); Wait(2); return; }
+			gunAltPrev = alt;
+			if (!gunLoaded[n] && level.maptime >= gunNext[n])
+			{
+				bool btn = ((p.cmd.buttons | p.original_cmd.buttons) & (BT_RELOAD | BT_OFFHANDRELOAD)) != 0;
+				double down = -vAll.z * RSQFF_Geo.Ps(pmo) / RSQFF_Geo.Vu() * TICRATE;
+				double need = clamp(PNum(p, "rsqff_strike", 1.4), 0.5, 6.0);
+				if (btn || (down >= need && down >= 0.6 * msAll))
+				{
+					if (dbg) Console.Printf("RSQFF gun reload t%d: %s", level.maptime, btn ? "the reload button" : String.Format("a flick, %.2f m/s down", down));
+					Send("rsqff_gunload"); Wait(8); ClearSamples();
+				}
+			}
+			return;
+		}
 
 		if (phase[n] == PH_UNLIT)
 		{
@@ -675,7 +721,7 @@ class RSQFF_Handler : EventHandler
 		bool first = !pmo.FindInventory("RSQFF_Given");
 		if (!first && !respawn) return;
 		if (first) pmo.GiveInventory("RSQFF_Given", 1);
-		int want = clamp(int(SNum("rsqff_start", 2)), 0, 24);
+		int want = clamp(int(double(rsqff_start)), 0, 24);
 		if (pmo.CountInv("RSQFF_Ammo") < want) pmo.SetInventory("RSQFF_Ammo", want);
 	}
 
@@ -695,7 +741,7 @@ class RSQFF_Handler : EventHandler
 	//     STANDARD THROW, 2026-12-07: Throw Speed, Throw Strength and Arc are the series' one rule now).
 	//   6 (owner 2026-12-15: "our flashlight just needs to be an optimized as hell ... if that means we lose the cool cone
 	//     then so be it"): Show Cone on -> off (rsqff_fl_cone; on was the old default). The beam is one small light now.
-	const CFG_VERSION = 7;
+	const CFG_VERSION = 8;
 	private transient bool migrated;
 	private void Migrate()
 	{
@@ -734,6 +780,17 @@ class RSQFF_Handler : EventHandler
 			let cr = RSQFF_CvKeep.Find("rsqff_fl_clip_r");
 			if (cr && cr.GetFloat() < 0.14) cr.SetFloat(0.14);
 		}
+		// settings version 8 (2026-12-18 19:02, owner: "change our defaults to have the new features on, why the fuck do you
+		// send me experimental with optins i have to go fuckin find"): the flashlight on the helmet (the off hand is the
+		// flare gun's) and the flare gun in the pocket, once; after that the menu decides
+		if (ver.GetInt() < 8)
+		{
+			let fm = RSQFF_CvKeep.Find("rsqff_fl_mount");
+			if (fm) fm.SetInt(1);
+			let fg = RSQFF_CvKeep.Find("rsqff_gun");
+			if (fg) fg.SetBool(true);
+			Console.Printf("RSQ Flash and Flare: the flashlight is on your helmet (off grip twice) and the flare pocket holds the flare gun. Options > RSQ FnF changes both.");
+		}
 		ver.SetInt(CFG_VERSION);
 	}
 
@@ -742,9 +799,9 @@ class RSQFF_Handler : EventHandler
 		Migrate();
 		if (e.IsSaveGame || e.IsReopen || !On()) return;
 		// THE POCKET (rsqff_pocket, off): topped up at each new level
-		if (SNum("rsqff_pocket", 0) > 0)
+		if ((rsqff_pocket ? 1.0 : 0.0) > 0)
 		{
-			int want = clamp(int(SNum("rsqff_pocket_n", 4)), 1, 24);
+			int want = clamp(int(double(rsqff_pocket_n)), 1, 24);
 			for (int n = 0; n < MAXPLAYERS; n++)
 				if (playeringame[n] && players[n].mo && players[n].mo.CountInv("RSQFF_Ammo") < want) players[n].mo.SetInventory("RSQFF_Ammo", want);
 		}
@@ -757,8 +814,8 @@ class RSQFF_Handler : EventHandler
 	// netplay (the same items, the same synced random table). Not on a save or a revisited hub map.
 	private void Scatter()
 	{
-		if (SNum("rsqff_scatter", 1) <= 0) return;
-		int cap = clamp(int(SNum("rsqff_boxes", 2)), 0, 16);
+		if ((rsqff_scatter ? 1.0 : 0.0) <= 0) return;
+		int cap = clamp(int(double(rsqff_boxes)), 0, 16);
 		Array<Inventory> items;
 		let it = ThinkerIterator.Create("Inventory");
 		Inventory i;
@@ -892,7 +949,9 @@ class RSQFF_Service : Service
 		{
 			let h = RSQFF_Handler.Get();
 			if (!h || !RSQFF_Handler.On()) return -1;
-			return h.phase[intArg];
+			// the flare gun in the hand (gun.zs) answers 1: like an unlit flare it can go back where it came from, which is
+			// all the rig asks this for
+			return h.phase[intArg] == RSQFF_Handler.PH_GUN ? 1 : h.phase[intArg];
 		}
 		return -1;
 	}

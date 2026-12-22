@@ -395,8 +395,7 @@ class RS_ScoreCritHandler : StaticEventHandler
 
 	static bool DebugOn()
 	{
-		let cv = CVar.FindCVar("rs_score_debug");
-		return cv ? cv.GetBool() : false;
+		return rs_score_debug;
 	}
 
 	// ---- THE CRIT CHANCE, a tracked stat (the one place: the player's RS_ScoreTracker) ----
@@ -587,7 +586,7 @@ class RS_ScoreCritHandler : StaticEventHandler
 			{
 				if (step < 0)
 				{
-					let cv = CVar.FindCVar("sv_rsq_round_speed");
+					let cv = RSSC_CvKeep.Find("sv_rsq_round_speed");
 					step = cv ? clamp(cv.GetFloat(), 10.0, 1000.0) : ROUND_SPEED;
 				}
 				double cp = cos(r.pitch);

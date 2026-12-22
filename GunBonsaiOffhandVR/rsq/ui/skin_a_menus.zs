@@ -281,7 +281,7 @@ class RSQUI_A_StatusMenu : RSQUI_StatusMenu
 			Body("↵ Toggle upgrade", 94, 453, 15.6, RSQUI_A_Look.WHITE);
 			Body("←→ Adjust upgrade level", 290, 453, 15.6, RSQUI_A_Look.WHITE);
 			// Overcharge (2026-12-19): what switching off and tuning down now do
-			if (RSQGB_Growth.Expanded() && CVar.FindCVar("rsq_gb_overcharge") && CVar.FindCVar("rsq_gb_overcharge").GetInt() > 0)
+			if (RSQGB_Growth.Expanded() && RSQGB_CvKeep.Find("rsq_gb_overcharge") && RSQGB_CvKeep.Find("rsq_gb_overcharge").GetInt() > 0)
 				Body("Off or down: +1 to the others", 866, 453, 15.6, RSQUI_A_Look.OVERCHG, 2);
 		}
 		else if (r)

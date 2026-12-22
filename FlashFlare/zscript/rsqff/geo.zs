@@ -34,8 +34,7 @@ class RSQFF_Geo play
 
 	static double Vu()
 	{
-		let cv = RSQFF_CvKeep.Find("vr_vunits_per_meter");
-		double v = cv ? cv.GetFloat() : 34;
+		double v = vr_vunits_per_meter;
 		return v > 0 ? v : 34;
 	}
 
@@ -48,11 +47,9 @@ class RSQFF_Geo play
 		let p = pmo.player;
 		double vz = p ? p.viewz : pmo.pos.z + pmo.height * 0.9;
 		double hy = pmo.HmdPosition.y;
-		let cb = RSQFF_CvKeep.Find("vr_crouch_use_button");
-		if (p && hy > 0.3 && (!cb || cb.GetBool()))
+		if (p && hy > 0.3 && (vr_crouch_use_button))
 		{
-			let ha = RSQFF_CvKeep.Find("vr_height_adjust");
-			vz += (hy + (ha ? ha.GetFloat() : 0)) * Vu() / Ps(pmo) - StandEyeHeight(pmo);
+			vz += (hy + (vr_height_adjust)) * Vu() / Ps(pmo) - StandEyeHeight(pmo);
 		}
 		return (pmo.pos.x, pmo.pos.y, vz);
 	}
@@ -69,8 +66,7 @@ class RSQFF_Geo play
 
 	static bool LeftHanded()
 	{
-		let cs = RSQFF_CvKeep.Find("vr_control_scheme");
-		return cs && cs.GetInt() >= 10;
+		return vr_control_scheme >= 10;
 	}
 
 	// THE POCKET: on the chest, toward the MAIN hand's side, taken by the OFF hand reaching across (the cigarette pocket of
@@ -142,8 +138,7 @@ class RSQFF_Geo play
 	// transform (RSQ Tactical Rig RSQTR_Cig.HandPoint, unchanged but for the hand: always the off hand here).
 	static Vector3 HandPoint(PlayerPawn pmo, int h, double mx, double my, double mz)
 	{
-		let wsv = RSQFF_CvKeep.Find("vr_weaponScale");
-		double ws = wsv ? wsv.GetFloat() : 1.02;
+		double ws = vr_weaponScale;
 		Vector3 v = (-ws * my, ws * mz - 10 + 5, -ws * mx - 24 + 30) * 0.01;
 		bool rightHanded = !LeftHanded();
 		int idx = (h == 1) ? (rightHanded ? 0 : 1) : (rightHanded ? 1 : 0);

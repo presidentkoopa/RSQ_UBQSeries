@@ -54,8 +54,8 @@ class RS_BrownLSoul : Actor   // CH lostsouls.txt:18 -- gate CH_Brown
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -76,8 +76,8 @@ class RS_CyanLSoul : Actor   // CH lostsouls.txt:131 -- gate CH_Cyan
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -98,8 +98,8 @@ class RS_AbyssLsoul : Actor   // CH lostsouls.txt:285 -- gate CH_Abyssmal
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -121,7 +121,7 @@ class RS_GrayLSoul : Actor   // CH lostsouls.txt:533 -- gate CH_Grayscale
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_gray', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_gray == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_Colourset14",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -140,7 +140,7 @@ class RS_FireBluLSoul : Actor   // CH lostsouls.txt:629 -- gate CH_FireBLUES
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_fireblu', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_fireblu == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_Colourset14",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -159,7 +159,7 @@ class RS_BlackLSoul : Actor   // CH lostsouls.txt:1244 -- gate CH_BlackBossy (no
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_blackboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_blackboss == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx(RS_PlusEX.BlackSoul(),0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);   // CHP (11-16): plus/RS_PlusEX.zs
@@ -178,12 +178,12 @@ class RS_WhiteLSoul : Actor   // CH lostsouls.txt:1870 -- gates CH_WhiteBossy + 
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_whiteboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_whiteboss == 1, "First");
 		Goto Third;
 	First:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 1, "EX1");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 2, "EX2");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 3, "EX3");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 1, "EX1");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 2, "EX2");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 3, "EX3");
 		TNT1 A 0 A_SpawnItemEx("RS_WhiteLSoul2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
 		Stop;
 	Third:

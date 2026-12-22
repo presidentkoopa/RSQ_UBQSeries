@@ -60,3 +60,11 @@ people's work in this pack is the project owner's decision.
   beam + spill spot lights, placed on this pack's flashlight lens. Its licence notice is kept in that file. DarkDoomZ's
   credits.md also names: Kinsie, Gutawer, FishyClockwork, phantombeta, Marisa Kirisame, Accensus (code); Fort of Hard
   Knox, a1337spy, Orange Bomb (testing); mshahen ("Flashlight On/Off Clicks", CC BY 3.0 -- not used in this pack).
+
+The flashlight meter's bar (graphics/RSQFFHE.png, RSQFFHW.png): coldcite's Top HP Bars bar, the same art as RSQ Miniboss's
+meter (its RSQMBHE / RSQMBHW, credited there). The light bulb (RSQFFLB0 / RSQFFLB1): ours.
+
+The flare gun (models/rsqff/flaregun: body.obj, barrels.obj, flaregun.png, WPN-GUNS-k1.png; zscript/rsqff/gun.zs):
+iAmErmac's ZBloody Hell VR weapons pack's flare gun, as RSQ Blood Reloaded builds it (github.com/presidentkoopa/
+RSQ_Blood_Reloaded, pk3 0.2, its CREDITS.txt: "VR weapon meshes and their textures: iAmErmac's ZBloody Hell VR weapons
+pack"). Its flight numbers: Brutal Doom's Toss Grenade, by way of RSQ Grenade's Quick Grenade.

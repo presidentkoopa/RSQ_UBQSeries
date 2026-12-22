@@ -427,8 +427,7 @@ class RS_RosterHandler : EventHandler
 	{
 		int id = RosterIdOf(ladderFam);
 		if (id < 0) return false;
-		let en = RSQMN_CvKeep.Find('rs_roster_enable');
-		if (en && !en.GetBool()) return true;
+		if (!rs_roster_enable) return true;
 		let cv = RSQMN_CvKeep.Find(FamilyCVar(id));
 		return cv && cv.GetInt() >= TIER_MAX;
 	}

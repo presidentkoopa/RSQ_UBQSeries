@@ -12,7 +12,7 @@ class RSEnv_PaletteSwitch : StaticEventHandler
 
 	override void UiTick()
 	{
-		if (!cvOn) { cvOn = CVar.FindCVar('rsenv_palette'); cvAmt = CVar.FindCVar('rsenv_palette_amt'); }
+		if (!cvOn) { cvOn = RSENV_CvKeep.Find('rsenv_palette'); cvAmt = RSENV_CvKeep.Find('rsenv_palette_amt'); }
 		bool want = cvOn && cvOn.GetBool() && cvAmt && cvAmt.GetFloat() > 0.003;
 		if (applied && want == on) return;
 		applied = true;

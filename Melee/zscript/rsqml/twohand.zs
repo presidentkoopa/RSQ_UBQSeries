@@ -1,9 +1,8 @@
 // GROUND POUND and CLEAR OUT (GBOVR_TREES.md 4.1 A, Power; owner 11-02), the Fists tree's two-hand moves.
 //
-// (And "both hands apart", rsqml_pair 1: the Guard's Absorb and Release, guard.zs Release.)
 // MELEE READS THE HANDS ITSELF (owner 2026-11-04 19:45: every mod's standout works alone): its own two-hand reader
-// (gestcopy.zs RSQML_GCopy, tools/gestcopy) sees "both hands down", "both hands apart" and "both palms thrust" on the
-// machine that has them and sends them as the network event rsqml_pair (arg0 the kind: 0 down, 1 apart, 3 palms thrust;
+// (gestcopy.zs RSQML_GCopy, tools/gestcopy) sees "both hands down" and "both palms thrust" on the
+// machine that has them and sends them as the network event rsqml_pair (arg0 the kind: 0 down, 3 palms thrust;
 // arg1 the speed, hundredths of m/s), so the move happens for that player in every game at once. A player who has one of
 // these moves keeps the reader awake by asking it once every ASK_EVERY tics (its "pair.ago" keeps it awake a second).
 // (The reader was RSQ Gestures', then RSQ Accessibility's, until Accessibility was removed 2026-11-27.)
@@ -47,9 +46,6 @@ class RSQML_TwoHand : StaticEventHandler
 	const POUND_STAGGER = 15;     // without Knockdown, what the shockwave does to what it hits
 	const POUND_HEIGHT = 64.0;    // map units above or below your feet that the shockwave still reaches
 	const WEDGE = 45.0;           // degrees either side of where you face
-	const TAUNT_STAGGER = 10;     // Taunt 3: what stands within TAUNT_NEAR m
-	const TAUNT_NEAR = 3.0;
-	int tauntUntil[MAXPLAYERS];   // Taunt: the next punch until this tic does double (gloves.zs Deliver)
 
 	static RSQML_TwoHand Get() { return RSQML_TwoHand(StaticEventHandler.Find("RSQML_TwoHand")); }
 
@@ -59,7 +55,7 @@ class RSQML_TwoHand : StaticEventHandler
 	// your hands are free or full or whatever"): a hand holding a gun counts too, and plays the move by its Melee menu row
 	// (on: level 1). Gun Bonsai VR answers no move levels since 2026-11-25 (its service's Unlocks() is false), so that is
 	// what every hand plays. A fist in the hand still counts as before.
-	static Weapon, int Best(PlayerPawn pmo, String short, String cvarName)
+	static Weapon, int Best(PlayerPawn pmo, String short, Name cvarName)
 	{
 		Weapon best = null;
 		int lv = 0;
@@ -181,10 +177,9 @@ class RSQML_TwoHand : StaticEventHandler
 			int a, b;
 			[g, a] = Best(pmo, "GroundPound", "rsqml_groundpound");
 			[g, b] = Best(pmo, "ClearOut", "rsqml_clearout");
-			int c = max(RSQML_Guard.Node(pmo, "AbsorbRelease"), RSQML_Guard.Node(pmo, "Taunt"));
-			if (a <= 0 && b <= 0 && c <= 0) continue;
+			if (a <= 0 && b <= 0) continue;
 			// wake the reader (it answers only for the console player)
-			own.PairAgoMs(pn, a > 0 ? 0 : b > 0 ? 3 : 1);
+			own.PairAgoMs(pn, a > 0 ? 0 : 3);
 		}
 	}
 
@@ -200,12 +195,6 @@ class RSQML_TwoHand : StaticEventHandler
 		if (!pmo || pmo.health <= 0) return;
 		if (e.Args[0] == 0) Pound(pmo, e.Args[1] / 100.0);
 		else if (e.Args[0] == 3) ClearOut(pmo, e.Args[1] / 100.0);
-		else if (e.Args[0] == 1)
-		{
-			// both hands apart: the Guard's charge goes out if there is one (Absorb and Release, guard.zs), else a Taunt
-			let gd = RSQML_Guard.Get();
-			if (!gd || gd.Release(pmo) == 0) Taunt(pmo);
-		}
 	}
 
 	// a monster's push away from you, by its weight (a boss barely moves)
@@ -225,36 +214,6 @@ class RSQML_TwoHand : StaticEventHandler
 		if (o.bBoss || o.mass >= 1000 || o.bNoGravity || o.bFloat || o.pos.z > o.floorz + 2.0) return 0;
 		double f = 1.0 - 0.6 * clamp(dist / max(r, 1.0), 0.0, 1.0);
 		return POP_VZ * f * clamp(sqrt(300.0 / max(o.mass, 1.0)), 0.55, 1.0);
-	}
-
-	// TAUNT (Gun Bonsai VR's player node, GBOVR_TREES.md 4.1 H): Melee's hands or an empty hand, both thrown apart: every monster
-	// within Taunt.range that can see you turns on you, and your next punch inside Taunt.tics does double; at level 3
-	// what stands within TAUNT_NEAR m staggers.
-	void Taunt(PlayerPawn pmo)
-	{
-		int lv = RSQML_Guard.Node(pmo, "Taunt");
-		if (lv <= 0) return;
-		let p = pmo.player;
-		if ((p.ReadyWeapon && !RSQ_Glove(p.ReadyWeapon)) || (p.OffhandWeapon && !RSQ_Glove(p.OffhandWeapon))) return;
-		int pn = pmo.PlayerNumber();
-		tauntUntil[pn] = level.maptime + int(RSQML.Num("Taunt.tics", lv, 0, 105));
-		double upm = RSQML.UnitsPerMetre();
-		double r = RSQML.Num("Taunt.range", lv, 0, 10.0) * upm;
-		int n = 0;
-		let it = BlockThingsIterator.Create(pmo, r);
-		while (it.Next())
-		{
-			let o = it.thing;
-			if (!RSQML.IsFoe(pmo, o) || pmo.Distance2D(o) > r || !o.CheckSight(pmo, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
-			o.target = pmo;
-			o.lastheard = pmo;
-			if (o.SeeState && (o.CurState == o.SpawnState || o.InStateSequence(o.CurState, o.SpawnState))) o.SetState(o.SeeState);
-			if (lv >= 3 && pmo.Distance2D(o) <= TAUNT_NEAR * upm) RSQML.Stagger(o, TAUNT_STAGGER);
-			RSQML.Touch("taunt", pmo, o);
-			n++;
-		}
-		pmo.A_StartSound("*pain100", CHAN_VOICE, CHANF_OVERLAP, 1.0);
-		if (RSQML.Debug() > 0) Console.Printf("RSQML taunt: level %d, %d turned on you, the next punch inside %d tics doubles", lv, n, tauntUntil[pn] - level.maptime);
 	}
 
 	void Pound(PlayerPawn pmo, double mps)
@@ -336,7 +295,7 @@ class RSQML_TwoHand : StaticEventHandler
 		int dmg = int(RSQML.Num("GroundPound.damage", lv, 0, 30) * k);
 		let gb = RSQML.GB();
 		bool kd = RSQML.GBLevel(g, "Knockdown") > 0;
-		bool bounce = RSQML.SVI("rsqml_pound_bounce", 1) != 0;
+		bool bounce = (rsqml_pound_bounce ? 1 : 0) != 0;
 		Actor inf = RSQML.Blow(pmo, g, at);
 		int n = 0;
 		let it = BlockThingsIterator.Create(pmo, r);
@@ -372,7 +331,7 @@ class RSQML_TwoHand : StaticEventHandler
 			RSQML_Ring.At(at + (0, 0, 2), true, r * 0.6, 0.7, 2);
 		}
 		RSQML_PixelWave.At(at, r);   // THE SHOCKWAVE (owner 11-10): the rainbow pixel ring along the floor out to the reach (sparks.zs)
-		if (RSQML.SVI("rsqml_pound_fx", 1) > 0) RSQML_Pound.Fire(pmo, (at.xy, pmo.floorz), r, lv);   // the cracks, rocks, dust wall and the rest (pound.zs)
+		if (rsqml_pound_fx > 0) RSQML_Pound.Fire(pmo, (at.xy, pmo.floorz), r, lv);   // the cracks, rocks, dust wall and the rest (pound.zs)
 		int q = k > 1.0 ? 2 : 1;
 		pmo.A_QuakeEx(q, q, 2 * q, 8 * q, 0, r, "", QF_SCALEDOWN);
 		RSQ_Buzz.Start(pmo, 0, 1.0, 10 * q);

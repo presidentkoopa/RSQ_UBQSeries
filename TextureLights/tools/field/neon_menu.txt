@@ -1,0 +1,34 @@
+	StaticText " "
+	StaticText "Neon Lines And Wireframe World (RSQ Texture Lights)", "Gold"
+	// tip: Walls, floors and ceilings go black: a room is its neon lines, its grid, its lamps and what stands in it. Your flashlight, flares, shots and explosions show the real walls where their light lands. 0: off.
+	Slider "Wireframe World", "rstl_blackout", 0, 1, 0.1, 1
+	// tip: What stays visible in Wireframe World. Lamps And Light: lit pixels, lit glass, doors and whatever your light or gunfire lands on. Lines Only: nothing but the neon lines. Lamps Only: the lamp textures whole, doors, and whatever your own light lands on.
+	Option "Wireframe Shows", "rstl_wfmode", "RSTL_WfShows"
+	// tip: In Wireframe World: a faint neon grid on the black floors, walls and ceilings, in the room's color. 0: off.
+	Slider "Wireframe Grid", "rstl_grid", 0, 1, 0.1, 1
+	// tip: Every kill sends out a ring of blood-red light. In Wireframe World the ring shows the real walls as it passes.
+	Option "Kill Ping", "rstl_killping", "OnOff"
+	// tip: How bright every neon line is, on its own slider: turn the glow down and the neon stays. 1: normal. 0: no neon.
+	Slider "Neon Brightness", "rstl_neon", 0, 2, 0.1, 1
+	// tip: Packets of white light run along the neon lines. 0: off.
+	Slider "Neon Pulse", "rstl_neonpulse", 0, 1, 0.1, 1
+	// tip: The neon lines flicker like television snow. 0: off.
+	Slider "Neon Static", "rstl_neonstatic", 0, 1, 0.1, 1
+	// tip: A neon line up every corner where walls meet or end. 0: off.
+	Slider "Neon Corners", "rstl_gdcorner", 0, 1, 0.1, 1
+	// tip: A neon line along window sills, the tops of steps and the bottom edges of boxes that hang from the ceiling. 0: off.
+	Slider "Neon Ledges", "rstl_gdledge", 0, 1, 0.1, 1
+	// tip: The same lines on the floors and ceilings themselves: along every wall they meet and every edge they end at, so a step seen from above or the underside of a lowered ceiling has its outline. 0: off.
+	Slider "Neon Floor Edges", "rstl_gdflat", 0, 1, 0.1, 1
+	// tip: Every neon line lights the surface beside it, the way the room's color band lights a wall under the ceiling: the walls beside a corner's line, the face under a ledge's line, the floor along the edge of a step or a pool. 0: off.
+	Slider "Neon Line Glow", "rstl_lineglow", 0, 2, 0.1, 1
+	// tip: Where two rooms of different colors meet along a wall, their neon and their color band fade into each other over a few steps instead of changing at a hard line. 0: off, every room keeps its own color right to its edge.
+	Slider "Blend Room Colors", "rstl_blend", 0, 1, 0.1, 1
+	// tip: The neon lines and their light move with the music: full on the beat, dimmer between beats. It reads the song's own notes, so it works with Doom's own music and with MIDI songs; a song that is a recording (OGG, MP3) has no notes to read and nothing moves. 0: off.
+	Slider "Music Pulse", "rstl_musicamt", 0, 1, 0.1, 1
+	// tip: If the pulse runs ahead of the music or behind it, move it here, in milliseconds.
+	Slider "Music Pulse Offset", "rstl_musicofs", -500, 500, 10, 0
+	// tip: Locked doors get a neon frame in their key's color and switches a pale cyan one, so you can find them in the black.
+	Option "Neon Frames", "rstl_frames", "OnOff"
+	// tip: With RSQ Monsters: a room's neon and grid take the color of the strongest monster alive in it, and breathe.
+	Option "Monster Tier Colors", "rstl_tiercol", "OnOff"

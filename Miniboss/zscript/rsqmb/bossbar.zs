@@ -158,8 +158,7 @@ extend class RSQMB_Handler
 	{
 		double sw = Screen.GetWidth(), shh = Screen.GetHeight();
 		double ptx, pty, gx, gy;
-		let vm = RSQMB_CvKeep.Find("vr_mode");
-		if (!vm || vm.GetInt() == 0)
+		if (vr_mode == 0)
 		{
 			ptx = sw * 0.5 / BB_EYE_TAN; pty = ptx; gx = sw * 0.5; gy = shh * 0.5;
 		}
@@ -494,7 +493,7 @@ extend class RSQMB_Handler
 			if (nw > 530) nh *= 530 / nw;
 			BBWord(nm, "MBFG", 190, 44 + (32 - nh), nh, ar);
 			BBTrait(b, hd, ar);    // traits.zs: its one trait word (SUMMONER! ...) under the bar, in the trait's colour
-			int lives = b ? b.lives : (clamp(CI('rsqmb_lives', 3), 1, 9) + hd.LifeBonusPreview());
+			int lives = b ? b.lives : (clamp(rsqmb_lives, 1, 9) + hd.LifeBonusPreview());
 			if (lives > 1) BBWord(String.Format("X%d", lives), "MBFG", 744, 90, 30, ar);
 		}
 		// THE LED from the bar's first tic (owner 19:20): the landing counts down to the fight's start too

@@ -202,16 +202,14 @@ class TFLV_WeaponInfo : Object play {
   // VR PATCH (owner 2026-12-07 10:53: "gbovr to 2000"): the base level cost is the patch's rsq_gb_level_cost (4000 since 12-16),
   // 0 = Gun Bonsai's own bonsai_base_level_cost
   static double RSQ_LevelCost() {
-    let c = CVar.FindCVar("rsq_gb_level_cost");
-    int v = c ? c.GetInt() : 0;
+    int v = rsq_gb_level_cost;
     return v > 0 ? v : bonsai_base_level_cost;
   }
 
   // VR PATCH (owner 2026-12-16 06:12: "first player level gotten at 3 gun levels"): the gun levels a player level
   // costs are the patch's rsq_gb_player_levels (3), 0 = Gun Bonsai's own bonsai_gun_levels_per_player_level
   clearscope static int RSQ_PlayerLevels() {
-    let c = CVar.FindCVar("rsq_gb_player_levels");
-    int v = c ? c.GetInt() : 0;
+    int v = rsq_gb_player_levels;
     return max(1, v > 0 ? v : bonsai_gun_levels_per_player_level);
   }
 
@@ -224,7 +222,7 @@ class TFLV_WeaponInfo : Object play {
   // about 0.8 player levels a late map and 23 by MAP29 (was 16) on the Doom II model. Step 0, or Expanded off: as before.
   static double RSQ_LevelStep() {
     // (game balance, not an Expanded Gun Bonsai extra: owner 2026-12-19 06:30. Its own row is its switch: 0)
-    let c = CVar.FindCVar("rsq_gb_level_step");
+    let c = RSQGS_CvKeep.Find("rsq_gb_level_step");
     return c ? max(0, c.GetInt()) : 2000;
   }
   // SCALED TO THE MAP SET (owner 2026-12-19 05:59: "adjust this dynamically depending on maps and monsters detected"):
@@ -233,9 +231,8 @@ class TFLV_WeaponInfo : Object play {
   // Costs to the Map Set on (rsq_gb_set_scale), every level cost is multiplied by it (0.25 to 10): a run half as long costs
   // about half the XP a level, so it ends on about the same gun levels. 1 without the scan, on Doom II, or with Expanded off.
   static double RSQ_SetScale() {
-    let on = CVar.FindCVar("rsq_gb_set_scale");
-    if (on && on.GetInt() == 0) return 1.0;
-    let c = CVar.FindCVar("rsqmb_set_scale");
+    if (rsq_gb_set_scale == 0) return 1.0;
+    let c = RSQGS_CvKeep.Find("rsqmb_set_scale");
     return c ? clamp(c.GetFloat(), 0.25, 10.0) : 1.0;   // (0.5 to 4 until 2026-12-19 06:55: packs of several hundred monsters a map)
   }
   static double RSQ_CostOf(double level) {

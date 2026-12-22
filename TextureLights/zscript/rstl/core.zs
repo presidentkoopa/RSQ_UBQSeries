@@ -29,6 +29,7 @@ class RSTL_Handler : EventHandler
 	Array<int> hsX, hsY, hsCol, hsReach;
 	Array<double> hsStr;
 	Array<int> texSlot;             // texture id -> table row + 1 (0: no lamps)
+	int packLamps;                  // lamps read from texture packs' own LTEXDEFS tables
 
 	// ---- the lamps of this map (saved) ----
 	Array<double> rX, rY, rZ, rNx, rNy;
@@ -62,9 +63,47 @@ class RSTL_Handler : EventHandler
 		Array<String> names; Array<int> kinds;
 		Array<String> lines, tok;
 		int lump = -1;
-		while ((lump = Wads.FindLump("RSTLDEFS", lump + 1)) != -1)
+		Array<String> texts;
+		while ((lump = Wads.FindLump("RSTLDEFS", lump + 1)) != -1) texts.Push(Wads.ReadLump(lump));
+		// A TEXTURE PACK'S OWN TABLE (owner 2026-12-18 20:05: "here are the texture packs i mentioned earlier"; 17:40: "your
+		// shader will need to learn some texture packs from me"). D3TX, OTEX for Classic Doom and Heretex each carry
+		// Marisa Kirisame's Texture Lights and its table, LTEXDEFS: for every texture of THEIR art, where its lamps are.
+		// Ours was read from the IWAD's art, so on their pictures our lamps sat in the wrong places. Every LTEXDEFS is
+		// read here as if it were ours, after ours, and a texture it names loses the lamps our table gave it.
+		// Its form: "NAME count [T|F]", then count lines "x y r g b radius [inner outer]" (a radius r lights about 1.6 r).
+		String conv = "";
+		int packs = 0, spots = 0, lt = -1;
+		while ((lt = Wads.FindLump("LTEXDEFS", lt + 1)) != -1)
 		{
-			String txt = Wads.ReadLump(lump);
+			String ltx = Wads.ReadLump(lt);
+			ltx.Replace("\r", ""); ltx.Replace("\t", " ");
+			lines.Clear(); ltx.Split(lines, "\n", TOK_SKIPEMPTY);
+			String nm = "", kd = "W";
+			int left = 0;
+			for (int i = 0; i < lines.Size(); i++)
+			{
+				if (lines[i].Left(1) == "#") continue;
+				tok.Clear(); lines[i].Split(tok, " ", TOK_SKIPEMPTY);
+				if (tok.Size() == 0) continue;
+				if (left <= 0)
+				{
+					if (tok.Size() < 2) continue;
+					nm = tok[0]; left = tok[1].ToInt(); kd = (tok.Size() > 2 && tok[2] ~== "F") ? "F" : "W";
+					conv.AppendFormat("%s %s none\n", nm, kd);
+				}
+				else
+				{
+					left--;
+					if (tok.Size() >= 6) { conv.AppendFormat("%s %s %s %s %s %s %s %d 1.0\n", nm, kd, tok[0], tok[1], tok[2], tok[3], tok[4], clamp(int(tok[5].ToDouble() * 1.6), 48, 320)); spots++; }
+				}
+			}
+			packs++;
+		}
+		if (conv != "") texts.Push(conv);
+		packLamps = spots;
+		for (int tx = 0; tx < texts.Size(); tx++)
+		{
+			String txt = texts[tx];
 			txt.Replace("\r", "");
 			lines.Clear(); txt.Split(lines, "\n", TOK_SKIPEMPTY);
 			for (int i = 0; i < lines.Size(); i++)
@@ -118,7 +157,58 @@ class RSTL_Handler : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		skyTex = skyflatnum;
+		if (rstl_nopaint == 3) return;      // TEST: the whole handler does nothing
+		// THE NEW LOOKS ON, ONCE (owner 2026-12-18 19:02: "change our defaults to have the new features on, why the fuck do
+		// you send me experimental with optins i have to go fuckin find"). A config that already holds the old numbers
+		// would keep them whatever CVARINFO says, so the sixteenth build's set is written once (rstl_cfgver) and after
+		// that the menu is the player's again: the wireframe's grid, kill pings, the neon's sliders. (Wireframe World was in
+		// this set until 2026-12-21: step 20 below.)
+		let cfg = RSTL_CvKeep.Find("rstl_cfgver");
+		// (17 switched Door Numbers off once; they are deleted since 2026-12-21)
+		if (cfg && cfg.GetInt() < 16)
+		{
+			static const String cn[] = { "rstl_grid", "rstl_neon", "rstl_neonpulse", "rstl_neonstatic", "rstl_gdcorner", "rstl_gdledge" };
+			static const double cv[] = { 0.5, 1.3, 0.5, 0.2, 1.0, 1.0 };
+			for (int i = 0; i < cn.Size(); i++) { let c = RSTL_CvKeep.Find(cn[i]); if (c) c.SetFloat(cv[i]); }
+			let kp = RSTL_CvKeep.Find("rstl_killping");
+			if (kp) kp.SetBool(true);
+		}
+		// 18 (owner 2026-12-19 06:23: "texture lights' dynamic lights: off by default, but keep the code and
+		// fucntionality"): a config that already holds "on" would keep it whatever CVARINFO says, so it is switched off
+		// here once; after that the menu row (Dynamic Lights) is the player's again.
+		if (cfg && cfg.GetInt() < 18) { let dl = RSTL_CvKeep.Find("rstl_lights"); if (dl) dl.SetBool(false); }
+		if (cfg && cfg.GetInt() < 17)
+		{
+			cfg.SetInt(17);
+			Console.Printf("RSQ Texture Lights: the new looks are switched on (kill pings, neon pulse and static). Options > Glow In The Dark > Neon has them.");
+		}
+		// 19 (owner 2026-12-19 13:00: shadows leave the normal set, "a high end experimental and not recommended feature"): a
+		// config that already holds them on is switched off once; after that the Shadows row is the player's again.
+		if (cfg && cfg.GetInt() < 19)
+		{
+			let sh = RSTL_CvKeep.Find("rstl_shadow");
+			if (sh && sh.GetFloat() > 0)
+			{
+				sh.SetFloat(0);
+				Console.Printf("RSQ Texture Lights: Shadows are off now: a high-end, experimental feature, not recommended. Its row in the menu still has them.");
+			}
+			cfg.SetInt(19);
+		}
+		// 20 (owner 2026-12-21 14:55, playing on a fresh config: "GITD default is no wireworld, ok?"): the default was off in
+		// CVARINFO and in the style Doom Arcade, but step 16 above wrote it to full on every new config. It no longer does, and a
+		// config it did that to is put right once; after that the row (and the styles that use it) is the player's again.
+		if (cfg && cfg.GetInt() < 20)
+		{
+			let bo = RSTL_CvKeep.Find("rstl_blackout");
+			if (bo && bo.GetFloat() >= 1.0)
+			{
+				bo.SetFloat(0);
+				Console.Printf("RSQ Texture Lights: Wireframe World is off now. Its slider is in Options > Glow In The Dark > Neon.");
+			}
+			cfg.SetInt(20);
+		}
 		ReadTable();
+		FieldAsk();
 		if (e.IsSaveGame || e.IsReopen) return;     // the lamps came back with the save
 		bLine = 0; bSec = 0; built = false; nLamps = 0; yieldKey = -2;
 	}

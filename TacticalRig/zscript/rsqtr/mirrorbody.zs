@@ -265,7 +265,7 @@ class RSQTR_HeldShow : Actor
 		roll = atan2(L dot U0, L dot L0);
 
 		// where the renderer puts the model's offset point, less where the world would
-		Vector3 cust = (CVarF("vr_3dweaponOffsetX"), CVarF("vr_3dweaponOffsetY"), CVarF("vr_3dweaponOffsetZ"));
+		Vector3 cust = (vr_3dweaponOffsetX, vr_3dweaponOffsetY, vr_3dweaponOffsetZ);
 		Vector3 q = (0, 5, 30) + (ofs.x, ofs.z, ofs.y) + (sc.x * -cust.x, sc.z * cust.y, sc.y * cust.z);
 		if (rev) q.x = -q.x;
 		Vector3 h = Turn(ya, pi, ro, q);
@@ -277,5 +277,5 @@ class RSQTR_HeldShow : Actor
 		bINVISIBLE = false;
 	}
 
-	static double CVarF(String n) { let c = RSQTR_CvKeep.Find(n); return c ? c.GetFloat() : 0; }
+	static double CVarF(Name n) { let c = RSQTR_CvKeep.Find(n); return c ? c.GetFloat() : 0; }
 }

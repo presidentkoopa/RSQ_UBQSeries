@@ -308,22 +308,24 @@ class RS_BDKit : Inventory
 		// the tier gem (Colourful Hell's colour-blind aid, Tier Icons Above Monsters), once a second
 		if ((ph % 35) == 17)
 		{
-			let cv = RSQMN_CvKeep.Find('rs_ch_colorblind');
-			if (cv && cv.GetInt() == 1)
+			if (rs_ch_colorblind == 1)
 			{
 				class<Actor> g = GemName(Tier());
 				if (g) o.A_SpawnItemEx(g, 0, 0, o.height + 8, random[rsbdfx](1, 4), 0, random[rsbdfx](0, 2), random[rsbdfx](0, 359), SXF_NOCHECKPOSITION);
 			}
 		}
-		if (!Active()) return;
+		if (hpOnly || rung <= entry) return;     // Active(), and below what each of Rage(), Blinks(), Boss() would ask again
+		                                         // (this runs on every monster, every tic: one look at the rung serves all)
 
 		if (phaseTics > 0 && --phaseTics <= 0) { phaseTics = 1; EndPhase(); }
 
-		int t = Tier();
+		int t = min(13, rung);
+		bool exUp = rung > 13;
 		if (t == 5) { if ((ph % 20) == 0) Hop(); }
 		else if (t == 6) { if ((ph % 105) == 0) SupportPulse(); }
+		if (t < 10) return;                      // no rage, no blink, no call for help under Red
 
-		if (Rage())
+		if (t == 10 || exUp)
 		{
 			if (!raged && (o.health * 2 <= o.GetSpawnHealth() || o.InStateSequence(o.CurState, PainOf(o))))
 			{
@@ -335,7 +337,7 @@ class RS_BDKit : Inventory
 					frandom[rsbdfx](8, o.height), 0, 0, 1.5);
 		}
 
-		if (Blinks())
+		if (t == 11 || t == 13)
 		{
 			if (nextBlink <= 0) nextBlink = level.maptime + random[rsbdkit](6, 10) * 35;
 			else if (level.maptime >= nextBlink)
@@ -348,7 +350,7 @@ class RS_BDKit : Inventory
 
 		// 2026-12-12 code read: a Boss fight's monster (RS_FightHold) calls in no copies: they would be outside RSQ Miniboss's
 		// fight (no thralls, not held, not counted at its end). Every other tier path here asks Bound already.
-		if (Boss() && !helper)
+		if (t >= 12 && !helper)
 		{
 			int full = o.GetSpawnHealth();
 			if (!call50 && o.health * 2 <= full) { call50 = true; if (!RS_FightHold.Bound(o)) CallHelp(); }
@@ -463,14 +465,12 @@ class RS_BDKit : Inventory
 				Actor.Spawn("TeleportFog", o.pos, ALLOW_REPLACE);
 				o.angle = o.AngleTo(tg);
 				o.vel = (0, 0, 0);
-				let dc = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug');
-				if (dc && dc.GetBool()) Console.Printf("BDTIER: %s blinked %d units, try %d", o.GetClassName(), int((o.pos - old).Length()), i);
+				if (rsq_mon_bdtier_debug) Console.Printf("BDTIER: %s blinked %d units, try %d", o.GetClassName(), int((o.pos - old).Length()), i);
 				return;
 			}
 		}
 		o.SetOrigin(old, false);
-		let dc = RSQMN_CvKeep.Find('rsq_mon_bdtier_debug');
-		if (dc && dc.GetBool()) Console.Printf("BDTIER: %s found no room to blink", o.GetClassName());
+		if (rsq_mon_bdtier_debug) Console.Printf("BDTIER: %s found no room to blink", o.GetClassName());
 	}
 
 	// Black and White: two more of its own kind arrive beside it, at the world tier. They never call in turn.
@@ -1138,8 +1138,7 @@ class RS_BDTierHandler : EventHandler
 	private void LogOnce(Actor a, int c, String why)
 	{
 		Name cn = a.GetClassName();
-		let every = RSQMN_CvKeep.Find('rsq_mon_art_debug');
-		if (logged.CheckKey(cn) && !(every && every.GetBool())) return;
+		if (logged.CheckKey(cn) && !(rsq_mon_art_debug)) return;
 		logged.Insert(cn, 1);
 		Console.Printf("BDCARRY t%d %s -> %s (%s)", level.maptime, cn, c ? RS_BDArt.COLOUR[c] : "none", why);
 	}

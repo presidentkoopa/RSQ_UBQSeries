@@ -166,7 +166,7 @@ extend class RSQGO_Data
 		ftType.Push(type);
 	}
 
-	private void FxMarkType(int type, String cls, int life, double grav, double thrust, int ttic, double height, int death,
+	private void FxMarkType(int type, Name cls, int life, double grav, double thrust, int ttic, double height, int death,
 		bool bounce, double bf)
 	{
 		while (mtCls.Size() <= type)

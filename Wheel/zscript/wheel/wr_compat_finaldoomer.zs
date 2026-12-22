@@ -30,9 +30,9 @@
 // projectile-spawn calls confirmed commented out (dead code) in this build.
 class wr_CompatFinalDoomer
 {
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

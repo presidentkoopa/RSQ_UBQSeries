@@ -34,14 +34,14 @@ class RSQUI_Pen ui
 	static double, double, double, double SafeArea()
 	{
 		double w = Screen.GetWidth(), h = Screen.GetHeight();
-		let cv = CVar.FindCVar("rsq_ui_inset");
+		let cv = RSQGB_CvKeep.Find("rsq_ui_inset");
 		double f = cv ? clamp(cv.GetFloat(), 0.0, 0.3) : 0.04;
 		return w * f, h * f, w * (1 - 2 * f), h * (1 - 2 * f);
 	}
 
-	static double Setting(String n, double def)
+	static double Setting(Name n, double def)
 	{
-		let cv = CVar.FindCVar(n);
+		let cv = RSQGB_CvKeep.Find(n);
 		return cv ? cv.GetFloat() : def;
 	}
 
@@ -65,7 +65,7 @@ class RSQUI_Pen ui
 		[sx, sy, sw, sh] = SafeArea();
 		// the mockup's top row (two gauges and the score) needs 660 units across: a near-square
 		// headset layer is narrower than the 16:9 mockup, so it scales by width there
-		u = min(sh / 540.0, sw / 660.0) * clamp(Setting("rsq_ui_hud_scale", 1.5), 0.4, 2.5);
+		u = min(sh / 540.0, sw / 660.0) * clamp(rsq_ui_hud_scale, 0.4, 2.5);
 		ox = sx; oy = sy;
 	}
 	// Design width of the safe area in HUD units (for right-anchoring).

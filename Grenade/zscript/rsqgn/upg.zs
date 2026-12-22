@@ -52,16 +52,13 @@ class RSQGN_Slow play
 		if (own && !own.GetBool()) return 1.0;
 		let f = RSQGN_CvKeep.Find("rsqgn_slowmo_fast");
 		if (!f || !f.GetBool()) return w;
-		let k = RSQGN_CvKeep.Find("rsqgn_slowmo_speed");
-		return w + (1.0 - w) * clamp(k ? k.GetFloat() : 0.5, 0.0, 1.0);
+		return w + (1.0 - w) * clamp(rsqgn_slowmo_speed, 0.0, 1.0);
 	}
 	// "Shoot Grenades" (rsqgn_shoot, on), and "Only in Slow Motion" (rsqgn_shoot_slowmo, off)
 	static bool CanShoot()
 	{
-		let c = RSQGN_CvKeep.Find("rsqgn_shoot");
-		if (c && !c.GetBool()) return false;
-		let o = RSQGN_CvKeep.Find("rsqgn_shoot_slowmo");
-		return !(o && o.GetBool()) || Slowed();
+		if (!rsqgn_shoot) return false;
+		return !(rsqgn_shoot_slowmo) || Slowed();
 	}
 }
 
@@ -166,7 +163,7 @@ class RSQGN_Service : Service
 			if (!g && request == "skeet")
 			{
 				let a = Actor(objectArg);
-				String tn = "RSG_Skeet";
+				Name tn = 'RSG_Skeet';
 				class<Inventory> tc = tn;
 				if (a && tc) return a.FindInventory(tc) ? 1 : 0;
 			}

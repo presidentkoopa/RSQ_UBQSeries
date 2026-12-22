@@ -24,6 +24,33 @@
 // fill's end breathes, a refill glints.
 // VR: every piece is a quad cropped from the SOURCE (DTA_SrcX / DTA_SrcWidth + DTA_DestWidthF) or a thick line: no clip
 // rectangle, whose scissor misses the projected HUD in VR (the old side gauge's Slab, commit ff21977ce).
+// WHERE THE ROWS GO, WORKED OUT ONCE A TIC (structure lane, 2026-12-21). The slot asks RSQ Score for its bar and RSQ Miniboss
+// for its meter by name, and was worked out twice a frame: for these bars and for RSQ Score's rows ("countdown.bottom").
+// What it reads only changes in a menu or as the hand gauges come and go, so an answer serves KEEP tics (a menu, the map, a
+// new screen size or view size ask at once). A Service because it is
+// the one kind of object every scope can keep.
+class RSQSM_HudKeep : Service
+{
+	int sAt, sSig, sW, sH; double sk, cx, y, h;      // the kept slot, and the glide it was worked out for
+	int bAt, bSig, bW, bH, bottom;                   // the kept "countdown.bottom"
+	const KEEP = 6;
+	// a picture by name, found once for the session (a look by name costs more than drawing the bar)
+	private Map<Name, int> picAt; private Array<TextureID> pics;
+	static ui TextureID Pic(Name n)
+	{
+		let k = Get();
+		if (!k) return TexMan.CheckForTexture(n, TexMan.Type_Any);
+		int i; bool ok;
+		[i, ok] = k.picAt.CheckValue(n);
+		if (ok) return k.pics[i];
+		TextureID t = TexMan.CheckForTexture(n, TexMan.Type_Any);
+		k.picAt.Insert(n, k.pics.Size()); k.pics.Push(t);
+		return t;
+	}
+	static clearscope RSQSM_HudKeep Get() { return RSQSM_HudKeep(Service.Find("RSQSM_HudKeep")); }
+	static ui int Sig() { return 1 | (menuactive != Menu.Off ? 2 : 0) | (automapactive ? 4 : 0) | (gamestate == GS_LEVEL ? 8 : 0) | (screenblocks << 4); }
+}
+
 class RSQSM_Countdown : StaticEventHandler
 {
 	const FADE_IN = 5.0;      // tics
@@ -39,14 +66,14 @@ class RSQSM_Countdown : StaticEventHandler
 	ui double lastT;
 	ui int lastStart;
 
-	static clearscope double UCv(String n, double d) { let c = RSQSM_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetFloat() : d; }
-	static clearscope double SCv(String n, double d) { let c = RSQSM_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static clearscope double UCv(Name n, double d) { let c = RSQSM_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetFloat() : d; }
+	static clearscope double SCv(Name n, double d) { let c = RSQSM_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static clearscope bool Enabled() { return UCv("rsqsm_cdbar", 1) != 0; }
 	// WHICH SLOWS SHOW THE BAR (owner 11-06 07:00): with Adrenaline off, every slow motion, his own too (the key, the wrist
 	// cross and its burst, the Wheel, a shootdodge, the cigarette, a shove, a parry or block,
 	// Miniboss's Bossfight landing) as well as every automatic one; with Adrenaline on, only an automatic one (his own
 	// spends the stored bar, which is then the meter)
-	static clearscope bool ShowsFor(RSQSM_Clock clock) { return clock && (clock.cdAuto || SCv("rsqsm_adrenaline", 0) == 0); }
+	static clearscope bool ShowsFor(RSQSM_Clock clock) { return clock && (clock.cdAuto || (rsqsm_adrenaline ? 1.0 : 0.0) == 0); }
 
 	// ---- where it goes, in screen pixels ------------------------------------------------------------------------------
 	// TWO BARS SIDE BY SIDE (owner 2026-11-06, his approved layout): under the SCORE word, then RSQ Miniboss's Bossfight bar,
@@ -90,6 +117,16 @@ class RSQSM_Countdown : StaticEventHandler
 	// adrenaline row shows, and its cause line under it. No side-by-side pair, no glide.
 	const ROW2 = 1.9;    // between Score's bar and the rows, in bar thicknesses (Miniboss's the same)
 	static ui double, double, double Slot(double k = 0)
+	{
+		let kp = RSQSM_HudKeep.Get();
+		int kw = Screen.GetWidth(), kh = Screen.GetHeight(), sig = RSQSM_HudKeep.Sig();
+		if (kp && kp.sSig == sig && gametic - kp.sAt < RSQSM_HudKeep.KEEP && gametic >= kp.sAt && kp.sk == k && kp.sW == kw && kp.sH == kh) return kp.cx, kp.y, kp.h;
+		double cx, y, h;
+		[cx, y, h] = WorkOutSlot(k);
+		if (kp) { kp.sSig = sig; kp.sAt = gametic; kp.sk = k; kp.sW = kw; kp.sH = kh; kp.cx = cx; kp.y = y; kp.h = h; }
+		return cx, y, h;
+	}
+	static ui double, double, double WorkOutSlot(double k)
 	{
 		double sw = Screen.GetWidth(), sh = Screen.GetHeight();
 		double f = clamp(SCv("rsq_ui_inset", 0.04), 0.0, 0.3);
@@ -138,6 +175,15 @@ class RSQSM_Countdown : StaticEventHandler
 	// RSQSM_Service "countdown.bottom"
 	static ui int Bottom()
 	{
+		let kp = RSQSM_HudKeep.Get();
+		int kw = Screen.GetWidth(), kh = Screen.GetHeight(), sig = RSQSM_HudKeep.Sig();
+		if (kp && kp.bSig == sig && kp.bAt == gametic && kp.bW == kw && kp.bH == kh) return kp.bottom;
+		int b = WorkOutBottom();
+		if (kp) { kp.bSig = sig; kp.bAt = gametic; kp.bW = kw; kp.bH = kh; kp.bottom = b; }
+		return b;
+	}
+	static ui int WorkOutBottom()
+	{
 		double cx, y, h;
 		[cx, y, h] = Slot();
 		double bot = y + h * (1.0 + (GLASS - 1.0) * 0.5);
@@ -185,7 +231,7 @@ class RSQSM_Countdown : StaticEventHandler
 		{
 			int c = word.ByteAt(i);
 			TextureID t;
-			if (c >= 33 && c <= 96) t = TexMan.CheckForTexture(String.Format("QVW%03d", c), TexMan.Type_Any);
+			if (c >= 33 && c <= 96) t = RSQSM_HudKeep.Pic(String.Format("QVW%03d", c));
 			if (c < 33 || c > 96 || !t.IsValid()) { cx += hp * 0.5 + gap; continue; }
 			Vector2 ts = TexMan.GetScaledSize(t);
 			double gw = ts.x * px, gh = ts.y * px, half = ts.y * 0.5;
@@ -221,7 +267,7 @@ class RSQSM_Countdown : StaticEventHandler
 		// gold and its bottom half orange on a near-black outline, as THREAT! and Gun Bonsai VR's card title), at CAUSE_H of
 		// the bar's thickness, shrunk to fit the bar. Without RSQ VisualRewards (no QVW glyphs): the plain line below.
 		// CODE ONLY, NOT COMPILED OR SHOWN (owner 11-12 01:19: no rig runs).
-		if (TexMan.CheckForTexture("QVW065", TexMan.Type_Any).IsValid())
+		if (RSQSM_HudKeep.Pic("QVW065").IsValid())
 		{
 			double hp = h * CAUSE_H;
 			double sw = SotnLine(why, 0, 0, hp, 0, 0, 0, true);
@@ -240,7 +286,7 @@ class RSQSM_Countdown : StaticEventHandler
 		Screen.DrawText(fnt, Font.CR_WHITE, tx, ty, why, DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true, DTA_Alpha, alpha);
 	}
 	// either bar can show: the countdown's row, or the stored bar's (it needs Adrenaline on: without it nothing is stored)
-	static clearscope bool StoreOn() { return UCv("rsqsm_storebar", 1) != 0 && SCv("rsqsm_adrenaline", 0) != 0; }
+	static clearscope bool StoreOn() { return UCv("rsqsm_storebar", 1) != 0 && (rsqsm_adrenaline ? 1.0 : 0.0) != 0; }
 	static clearscope bool AnyOn() { return Enabled() || StoreOn(); }
 
 	// RSQ Score's bar: its centre, its bottom edge and its width, in screen pixels, asked by name; without Score (or an older
@@ -302,7 +348,7 @@ class RSQSM_Countdown : StaticEventHandler
 		if (gamestate != GS_LEVEL || !playeringame[consoleplayer] || !players[consoleplayer].mo) return;
 		if (screenblocks > 11 || automapactive || menuactive != Menu.Off) return;   // nothing over a menu (owner 11-11)
 		let clock = RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock"));
-		if (!clock || (clock.rival && SCv("rsm_yield", 1) != 0)) return;
+		if (!clock || (clock.rival && (rsm_yield ? 1.0 : 0.0) != 0)) return;
 		if (!AnyOn()) return;
 		double t = level.maptime + e.FracTic;
 		double dt = clamp(t - lastT, 0.0, 3.0);
@@ -341,8 +387,8 @@ class RSQSM_Countdown : StaticEventHandler
 		else pairK = min(want, pairK + dt / GLIDE);
 		if (!cdVis && !stVis) return;
 
-		TextureID te = TexMan.CheckForTexture("RSQSMHE", TexMan.Type_Any);
-		TextureID tw = TexMan.CheckForTexture("RSQSMHW", TexMan.Type_Any);
+		TextureID te = RSQSM_HudKeep.Pic("RSQSMHE");
+		TextureID tw = RSQSM_HudKeep.Pic("RSQSMHW");
 		if (!te.IsValid() || !tw.IsValid()) return;
 		double cx, y, h;
 		[cx, y, h] = Slot(pairK);   // beside Score: the pair's middle moves with the glide, the row nearest Score stays
@@ -355,7 +401,7 @@ class RSQSM_Countdown : StaticEventHandler
 			// adrenaline meter 0..100, its old colours (deep blue empty, electric cyan half, near white full). Dim below
 			// Adrenaline to Start (a white tick marks that line), pulsing while slow motion spends it.
 			double frac = clamp(clock.adr / 100.0, 0.0, 1.0);
-			double need = clamp(SCv("rsqsm_adr_min", 25), 0, 100) / 100.0;
+			double need = clamp(rsqsm_adr_min, 0, 100) / 100.0;
 			bool spending = clock.on;
 			for (int n = 0; n < MAXPLAYERS; n++) if (clock.dodgeTic[n] > 0) spending = true;
 			double sa = frac < need ? 0.5 : 1.0;
@@ -389,9 +435,9 @@ class RSQSM_Countdown : StaticEventHandler
 			DrawCause(CauseOf(clock), x, y, w, h, alpha);
 		}
 	}
-	static ui void DrawGlass(String tex, double x, double y, double h, double a)
+	static ui void DrawGlass(Name tex, double x, double y, double h, double a)
 	{
-		TextureID hg = TexMan.CheckForTexture(tex, TexMan.Type_Any);
+		TextureID hg = RSQSM_HudKeep.Pic(tex);
 		if (!hg.IsValid()) return;
 		double gx, gy, gs;
 		[gx, gy, gs] = GlassRect(x, y, h);

@@ -325,11 +325,9 @@ class RSQTR_Cig : EventHandler
 	// (cm): (-ws*my, ws*mz - 10, -ws*mx - 24) + (0, 5, 30), x mirrored on the off hand (GetWeaponTransform).
 	static Vector3 HandPoint(PlayerPawn pmo, int h, double mx, double my, double mz)
 	{
-		let wsv = RSQTR_CvKeep.Find("vr_weaponScale");
-		double ws = wsv ? wsv.GetFloat() : 1.02;
+		double ws = vr_weaponScale;
 		Vector3 v = (-ws * my, ws * mz - 10 + 5, -ws * mx - 24 + 30) * 0.01;
-		let cs = RSQTR_CvKeep.Find("vr_control_scheme");
-		bool rightHanded = !cs || cs.GetInt() < 10;
+		bool rightHanded = vr_control_scheme < 10;
 		int idx = (h == 1) ? (rightHanded ? 0 : 1) : (rightHanded ? 1 : 0);
 		Weapon w = h == 0 ? pmo.player.ReadyWeapon : pmo.player.OffhandWeapon;
 		if (idx == 0 && !(w && w.bNoAutoReverse)) v.x = -v.x;
@@ -593,7 +591,7 @@ class RSQTR_Cig : EventHandler
 	private void ShowPack(PlayerPawn pmo, PlayerInfo p, Vector3 pocket)
 	{
 		int cnt = Packs(pmo);
-		if (cnt <= 0 || !RSQTR_Rig.Flag("rsqtr_cig_show", p, true) || !RSQTR_Rig.Flag("rsqtr_on", p, true) || !pmo.OverrideAttackPosDir) { HidePack(); return; }
+		if (cnt <= 0 || !rsqtr_cig_show || !RSQTR_Rig.Flag("rsqtr_on", p, true) || !pmo.OverrideAttackPosDir) { HidePack(); return; }
 		let rig = RSQTR_Rig.Get();
 		double by = rig ? rig.BodyYaw(pmo) : pmo.angle;
 		double u = RSQTR_Body.Upm();
@@ -1449,41 +1447,6 @@ class RSQTR_CigProp : RSQTR_HandProp
 	Lit:
 		RSCG B -1 Bright;
 		Stop;
-	}
-}
-
-class RSQTR_ZippoProp : RSQTR_HandProp
-{
-	int age;
-
-	// The lid opens over 6 tics, then the flame takes.
-	bool Burning() { return age > 7; }
-	// The flame sits ~12 units up the mesh (measured: 10.6-14.1); MODELDEF scales it
-	// by 0.17, so ~2 map units over the hand.
-	const FLAME_UP = 12.0 * 0.17;
-	Vector3 Flame() { return pos + (0, 0, FLAME_UP); }
-
-	override void Tick()
-	{
-		Follow(true);
-		if (bDestroyed) return;
-		Super.Tick();
-		age++;
-		if (age == 7)
-		{
-			A_StartSound("rsqtr/ziplight", CHAN_AUTO, 0, 0.8);
-			RSQTR_FakeLights.Attach(self, "rsqtr_zippo", DynamicLight.RandomFlickerLight, "FFF4A1", 7, 10, DYNAMICLIGHT.LF_ATTENUATE, (0, 0, 2));
-		}
-	}
-
-	States
-	{
-	Spawn:
-		RSZP A 1;
-		RSZP EEFFGG 1;
-	Burn:
-		RSZP BBCCDD 1 Bright;
-		Loop;
 	}
 }
 

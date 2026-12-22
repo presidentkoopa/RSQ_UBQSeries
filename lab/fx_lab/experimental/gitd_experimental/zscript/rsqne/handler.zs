@@ -63,25 +63,25 @@ class RSQNE_Handler : EventHandler
 	// cached each tic from the cvars
 	bool cNeon, cLiquids, cBoss, cSplash, cMuzzle, cBeacons, cBlast, cDown, cShow, cVariety, cSheen;
 
-	static bool B(String n, bool def)
+	static bool B(Name n, bool def)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQGD_CvKeep.Find(n);
 		return c ? c.GetBool() : def;
 	}
 
 	int ReadSwitches()
 	{
-		cNeon = B("rsqne_neon", true);
-		cLiquids = B("rsqne_liquids", false);
-		cBoss = B("rsqne_boss", true);
-		cSplash = B("rsqne_splash", true);
-		cMuzzle = B("rsqne_muzzle", true);
+		cNeon = rsqne_neon;
+		cLiquids = rsqne_liquids;
+		cBoss = rsqne_boss;
+		cSplash = rsqne_splash;
+		cMuzzle = rsqne_muzzle;
 		cBeacons = false;   // Beacons are off for good (owner 2026-12-15 10:09: "well intentioned but disgusting", "just turn it off")
-		cBlast = B("rsqne_blast", true);
-		cDown = B("rsqne_down", true);
-		cShow = B("rsqne_showcase", false);
-		cVariety = B("rsqne_variety", false);
-		cSheen = B("rsqne_sheen", true);
+		cBlast = rsqne_blast;
+		cDown = rsqne_down;
+		cShow = rsqne_showcase;
+		cVariety = rsqne_variety;
+		cSheen = rsqne_sheen;
 		return (cNeon ? 1 : 0) | (cLiquids ? 2 : 0) | (cBoss ? 16 : 0)
 			| (cBeacons ? 32 : 0) | (cDown ? 128 : 0) | (cVariety ? 256 : 0) | (cSheen ? 512 : 0);
 	}
@@ -164,14 +164,30 @@ class RSQNE_Handler : EventHandler
 	{
 		// LIVING LIQUIDS AND LIQUID VARIETY OFF (owner 2026-12-16 14:18-14:19: "TURN IT OFF BY DEFAULT"): the new default, and once for a config that
 		// already has it on (rsqne_cfgver 1); after that the menu decides.
-		let ver = CVar.GetCVar("rsqne_cfgver", players[consoleplayer]);
+		let ver = RSQGD_CvKeep.Get("rsqne_cfgver", players[consoleplayer]);
 		if (ver && ver.GetInt() < 1)
 		{
-			let lq = CVar.GetCVar("rsqne_liquids", players[consoleplayer]);
-			let lv = CVar.GetCVar("rsqne_variety", players[consoleplayer]);
+			let lq = RSQGD_CvKeep.Get("rsqne_liquids", players[consoleplayer]);
+			let lv = RSQGD_CvKeep.Get("rsqne_variety", players[consoleplayer]);
 			if (lq) lq.SetBool(false);
 			if (lv) lv.SetBool(false);
 			ver.SetInt(1);
+		}
+		// COMBO GLOW OFF (owner 2026-12-21 18:49, after a wall was measured 40% brighter ten kills into a fight: "COMBO GLOW"): the
+		// new default, and once for a config that already has it on (rsqne_cfgver 3); after that the menu decides.
+		// Generation 2 was build R1 of the same evening, which wrongly switched ten rows off, nine of them never asked for:
+		// a config that R1 wrote (exactly 2) gets those nine back on here.
+		if (ver && ver.GetInt() < 3)
+		{
+			if (ver.GetInt() == 2)
+			{
+				static const String back[] = { "rsqgd_mb", "rsqgd_mb_darken", "rsqgd_wave", "rsqgd_slowmo", "rsqne_blast", "rsqne_down", "rsqne_splash", "rsqne_muzzle", "rsqne_boss" };
+				for (int i = 0; i < back.Size(); i++) { let c = RSQGD_CvKeep.Get(back[i], players[consoleplayer]); if (c) c.SetBool(true); }
+			}
+			let cg = RSQGD_CvKeep.Get("rsqgd_combo", players[consoleplayer]);
+			if (cg) cg.SetBool(false);
+			ver.SetInt(3);
+			Console.Printf("RSQ Glow In The Dark: Combo Glow is off now. Its row is in Options > RSQ Glow In The Dark.");
 		}
 		if (preview) { Level.setFrozen(previewWasFrozen != 0); preview = false; }
 		int n = Level.Sectors.Size();
@@ -208,9 +224,7 @@ class RSQNE_Handler : EventHandler
 		if (!e.IsSaveGame || varSeed == 0) varSeed = random[RSQNEVar](1, 0x7FFFFF);
 		gdSerial = -1;           // the first read only records GITD's count: a load or a map start keeps its deal
 		AssignLooks();
-		// a saved game keeps its beacons (they are thinkers); a new map gets its own
-		if (!e.IsSaveGame && cBeacons) RSQNE_Beacons.SpawnAll();
-		if (e.IsSaveGame) RSQNE_Beacons.Toggle(false);   // a save made while they were on: its beacons go
+		// (Beacons are deleted, 2026-12-21: a ring or beam an old save carries removes itself, beacons.zs)
 	}
 
 	override void WorldTick()
@@ -219,7 +233,6 @@ class RSQNE_Handler : EventHandler
 		int k = ReadSwitches();
 		if (k != key)
 		{
-			if (key >= 0 && ((k ^ key) & 32)) RSQNE_Beacons.Toggle(cBeacons);
 			key = k;
 			WriteAll();
 		}

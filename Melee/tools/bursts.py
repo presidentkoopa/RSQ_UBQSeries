@@ -28,7 +28,7 @@ LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 BURSTS = [
     ('MLK1', 0, None, 'combos: Three-Hit, Dempsey'),
     ('MLK2', 1, None, 'criticals'),
-    ('MLK3', 2, None, 'launches: the uppercut lift, Juggle'),
+    ('MLK3', 2, None, 'launches: the uppercut lift'),
     ('MLK4', 3, (255, 255, 255), 'perfects, white: Parry, Reflect Guard, Backstab'),
     ('MLK5', 4, None, 'the big ones: Finisher, Meteor, Ground Pound, Slam'),
     ('MLKE', 4, (255, 255, 255), 'Explosive Fist, the Guard\'s release'),

@@ -144,3 +144,29 @@ Model RSQFF_Stowed
 	USEACTORROLL
 	FrameIndex QFFW C 0 0
 }
+
+// THE FLARE GUN (zscript/rsqff/gun.zs, 2026-12-18): iAmErmac's ZBloody Hell VR flare gun as RSQ Blood Reloaded builds it
+// for the off hand (its pk3 0.2: body.obj + barrels.obj in metres, the grip at 0 0 0, its Scale / Offset). No hand drawn.
+Model RSQFF_Gun
+{
+	Path "models/rsqff/flaregun"
+	Model 0 "body.obj"
+	Model 1 "barrels.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex QFFG A 0 0
+	FrameIndex QFFG A 1 0
+}
+// in its place (the pocket, or RSQ Tactical Rig's flare holster): real size in map units (34 a metre, as the flare's
+// 0.34 a cm), turned half round its side axis so that where the flare stands cap up the gun hangs barrel down
+Model RSQFF_Stowed
+{
+	Path "models/rsqff/flaregun"
+	Model 0 "body.obj"
+	Model 1 "barrels.obj"
+	Scale -34 34 -34
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex QFFG B 0 0
+	FrameIndex QFFG B 1 0
+}

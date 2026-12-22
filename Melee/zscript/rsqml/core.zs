@@ -23,8 +23,11 @@
 class RSQML play
 {
 	// ---- settings ------------------------------------------------------------------------------------------
-	static clearscope double SV(String n, double fb) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
-	static clearscope int SVI(String n, int fb)
+	static clearscope double SV(Name n, double fb) { let c = RSQML_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
+	// A move's row, read by its bare name (0.00 us; SVI's asking by name was the costliest single reader in a fight): Real
+	// Melee off reads every move as off, exactly as SVI answers it. SVI stays for a name built at run time.
+	static clearscope int MV(int v) { return v != 0 && On() ? v : 0; }
+	static clearscope int SVI(Name n, int fb)
 	{
 		let c = RSQML_CvKeep.Find(n);
 		int v = c ? c.GetInt() : fb;
@@ -34,17 +37,17 @@ class RSQML play
 		if (IsMove(n) && !On()) return 0;
 		// ONE HADOUKEN ROW (owner 2026-12-15, "we have this twice now?"): the front page's Hadouken is the swat; sending
 		// a shot back at its shooter (rsqml_hadouken, Test and Debug) needs it on too
-		if (n == "rsqml_hadouken" && SVI("rsqml_swat", 1) == 0) return 0;
+		if (n == "rsqml_hadouken" && RSQML.MV((rsqml_swat ? 1 : 0)) == 0) return 0;
 		return v;
 	}
-	static clearscope bool On() { let c = RSQML_CvKeep.Find("rsqml_on"); return !c || c.GetInt() != 0; }
+	static clearscope bool On() {  return (rsqml_on ? 1 : 0) != 0; }
 	// the rows Real Melee switches off with it (every move and both glove rows; tuning numbers are left as they are)
-	static clearscope bool IsMove(String n)
+	static clearscope bool IsMove(Name n)
 	{
-		static const String MOVES[] = {
+		static const Name MOVES[] = {
 			"rsqml_swat", "rsqml_bullets", "rsqml_hadouken", "rsqml_barrel_launch", "rsqml_barrel_point",
 			"rsqml_barrel_anyblow", "rsqml_barrel_slowmo", "rsqml_door", "rsqml_shove", "rsqml_headlock",
-			"rsqml_headlock_shield", "rsqml_guard", "rsqml_guard_start", "rsqml_wallsplat", "rsqml_heavyhands",
+			"rsqml_headlock_shield", "rsqml_guard", "rsqml_guard_start", "rsqml_wallsplat", "rsqml_heavyhands", "rsqml_dempsey",
 			"rsqml_groundpound", "rsqml_clearout", "rsqml_boxing", "rsqml_slappers", "rsqml_punch_use",
 			"rsqml_palm_switch"
 		};
@@ -56,8 +59,7 @@ class RSQML play
 	static clearscope double UnitsPerMetre()
 	{
 		if (multiplayer) return 34.0;
-		let c = RSQML_CvKeep.Find("vr_vunits_per_meter");
-		double u = c ? c.GetFloat() : 34.0;
+		double u = vr_vunits_per_meter;
 		return u < 1.0 ? 34.0 : u;
 	}
 	// THE ENGINE'S FIXED EYE HEIGHT (owner 2026-11-11, design/rigtest_2026-11-10/RESULTS_DOWNSHOT.md). With
@@ -81,7 +83,7 @@ class RSQML play
 	// and remembered; the same first match every time). Every GB() / GBAny() / Touch() goes through here, and the Guard,
 	// the Headlock and the punch reader ask GB() each tic: the raw ServiceIterator.Find walked the engine's whole service
 	// map on every one of those (about 0.01 ms each, 3 or more a tic) (performance, 2026-11-27).
-	static clearscope Service Svc(String name) { return RSQML_Lookup.Find(name).Next(); }
+	static clearscope Service Svc(Name name) { return RSQML_Lookup.Find(name).Next(); }
 	static bool Has(String cls) { return Object.FindClass(cls) != null; }
 
 	// RSQ Gun Bonsai VR (needs ToxicFrog's Gun Bonsai): its upgrade service, or null. GB() is null too while its Unlock RSQ
@@ -89,14 +91,15 @@ class RSQML play
 	// GBAny() is the service whatever that says: the helpers that pay a glove its XP ("claim"), Gun Bonsai's stagger and its
 	// type inference ("is.melee"), which unlock nothing.
 	static Service GBAny() { return Svc("RSQ_MeleeUpgradeService"); }
-	static Service GB() { let s = GBAny(); return (s && s.GetInt("loaded") == 1) ? s : null; }
+	// (asked once a second, RSQML_Sim: it has answered 0 since 2026-11-25, and the Guard and the Headlock asked it every tic)
+	static Service GB() { let k = RSQML_Sim.Get(); return k ? k.Bonsai() : null; }
 
 	// A MOVE THAT IS A GUN BONSAI UPGRADE (Guard, Hadouken, Wall Splat, Heavy Hands). With Gun Bonsai VR loaded:
 	// the level learned (on that glove's record; Guard on the player's), 0 until it is learned -- and 0 while its Melee
 	// row is off (owner 11-04 "Row can still turn it off": the upgrade unlocks the row, the row decides; learning
 	// switches the row on once, GBOVR's RowsOnLearn). Without it: the Melee menu row, which plays it at level 1.
 	// short = the upgrade's class name after RSQ_Upgrade_.
-	static int MoveLevel(Actor pawn, Weapon glove, String short, String cvarName)
+	static int MoveLevel(Actor pawn, Weapon glove, String short, Name cvarName)
 	{
 		let gb = GB();
 		if (gb)
@@ -108,7 +111,7 @@ class RSQML play
 		return SVI(cvarName, 0) != 0 ? 1 : 0;
 	}
 
-	// THE LEVEL a glove has learned of a Gun Bonsai VR node that has no Melee row of its own (Launcher, Juggle, Meteor,
+	// THE LEVEL a glove has learned of a Gun Bonsai VR node that has no Melee row of its own (Launcher, Meteor,
 	// and partners a move reads, like Knockdown): 0 without Gun Bonsai VR, or until learned.
 	static int GBLevel(Weapon glove, String short)
 	{
@@ -136,7 +139,7 @@ class RSQML play
 	// A PUNCH MOVE FOR THE FIST IN THAT HAND (owner, 11-04: "Punch with any fist"). One of the gloves: MoveLevel, as
 	// before. Any other fist (Doom's Fist, Brutal Doom's, an empty hand): Gun Bonsai VR's glove upgrades are offered to
 	// the gloves only, so that fist plays the Melee row at level 1, as without Gun Bonsai VR.
-	static int FistLevel(Actor pawn, Weapon fist, String short, String cvarName)
+	static int FistLevel(Actor pawn, Weapon fist, String short, Name cvarName)
 	{
 		if (fist && IsGloveName(fist.GetClassName())) return MoveLevel(pawn, fist, short, cvarName);
 		return SVI(cvarName, 0) != 0 ? 1 : 0;
@@ -307,6 +310,23 @@ class RSQML_Hands play
 		let sim = RSQML_Sim.Get();
 		int i = pmo.PlayerNumber() * 2 + h;
 		if (sim && sim.simOn[i]) return sim.simHand[i], true;
+		// ONE READING A TIC: eleven askers a tic worked the same hand out afresh. The answer is kept while what it is made
+		// of stands: the tic, the pawn, its place and eye height, the engine's hand
+		Vector3 raw = h == 0 ? pmo.AttackPos : pmo.OffhandPos;
+		if (sim && sim.readTic[i] == level.maptime + 1 && sim.readMo[i] == pmo && sim.readRaw[i] == raw
+			&& sim.readAt[i] == pmo.Pos && sim.readEye[i] == pmo.player.viewz) return sim.readHand[i], sim.readOk[i];
+		Vector3 p; bool ok;
+		[p, ok] = Read(pmo, h);
+		if (sim)
+		{
+			sim.readTic[i] = level.maptime + 1; sim.readMo[i] = pmo; sim.readRaw[i] = raw;
+			sim.readAt[i] = pmo.Pos; sim.readEye[i] = pmo.player.viewz;
+			sim.readHand[i] = p; sim.readOk[i] = ok;
+		}
+		return p, ok;
+	}
+	private static Vector3, bool Read(PlayerPawn pmo, int h)
+	{
 		// out of VR the engine writes both hands to the pawn's chest (hw_vrmodes.cpp SetUp): never a real pose
 		if (!pmo.OverrideAttackPosDir || !pmo.player.PlayInVR) return (0, 0, 0), false;
 		if (pmo.AttackPos == pmo.OffhandPos) return (0, 0, 0), false;
@@ -325,10 +345,8 @@ class RSQML_Hands play
 	static Vector3 EyePos(PlayerPawn pmo)
 	{
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
-		let adj = RSQML_CvKeep.Find("vr_height_adjust");
-		double hmdH = (pmo.HmdPosition.y + (adj ? adj.GetFloat() : 0)) * u / ps;
-		let cb = RSQML_CvKeep.Find("vr_crouch_use_button");
-		double h = (cb && cb.GetBool()) ? RSQML.StandEyeHeight(pmo) : hmdH;
+		double hmdH = (pmo.HmdPosition.y + (vr_height_adjust)) * u / ps;
+		double h = (vr_crouch_use_button) ? RSQML.StandEyeHeight(pmo) : hmdH;
 		return (pmo.Pos.x, pmo.Pos.y, pmo.player.viewz + hmdH - h);
 	}
 
@@ -340,6 +358,39 @@ class RSQML_Sim : StaticEventHandler
 	bool simOn[MAXPLAYERS * 2];
 	Vector3 simHand[MAXPLAYERS * 2];
 	static RSQML_Sim Get() { return RSQML_Sim(StaticEventHandler.Find("RSQML_Sim")); }
+
+	// ---- WHAT IS KEPT FOR THE TIC, or longer (2026-12-22) ----
+	// each hand's reading (RSQML_Hands.Pos)
+	transient int readTic[MAXPLAYERS * 2];
+	transient Actor readMo[MAXPLAYERS * 2];
+	transient Vector3 readRaw[MAXPLAYERS * 2], readAt[MAXPLAYERS * 2], readHand[MAXPLAYERS * 2];
+	transient double readEye[MAXPLAYERS * 2];
+	transient bool readOk[MAXPLAYERS * 2];
+	// RSQ Gun Bonsai VR, or null (RSQML.GB): asked again after a second
+	private transient int gbTic;
+	private transient Service gbNow;
+	Service Bonsai()
+	{
+		if (gbTic > 0 && level.maptime < gbTic + TICRATE && level.maptime >= gbTic) return gbNow;
+		gbTic = max(level.maptime, 1);
+		let s = RSQML.GBAny();
+		gbNow = (s && s.GetInt("loaded") == 1) ? s : null;
+		return gbNow;
+	}
+	// which weapon classes are Brutal Doom's fists (RSQML_Gloves.IsBDFistClass): a class never changes its answer
+	private Map<Name, bool> fistCls;
+	bool BDFist(Class<Actor> c)
+	{
+		if (!c) return false;
+		bool known, yes;
+		[yes, known] = fistCls.CheckValue(c.GetClassName());
+		if (known) return yes;
+		yes = RSQML_Gloves.LooksBDFist(c);
+		fistCls.Insert(c.GetClassName(), yes);
+		return yes;
+	}
+	// each player's RSQML_Body (guard.zs Ensure), so his 200-item inventory is not searched for it every tic
+	transient Inventory body[MAXPLAYERS];
 
 	// THE MENU'S GUN BONSAI VR GATING (RSQML_Service GetIntUI "menu.locked", service.zs): the console player's levels of
 	// the gated rows' upgrades, asked of Gun Bonsai VR once a second here in play (ui code cannot ask it). -1: not asked.
@@ -378,7 +429,7 @@ class RSQ_Buzz : Actor
 	{
 		if (!who || !who.player) return;
 		bool lefty = false;
-		if (!multiplayer) { let cs = RSQML_CvKeep.Find("vr_control_scheme"); lefty = cs && cs.GetInt() >= 10; }
+		if (!multiplayer) {  lefty = vr_control_scheme >= 10; }
 		let q = RSQ_Buzz(Actor.Spawn("RSQ_Buzz", who.pos));
 		if (!q) return;
 		q.feels = who;

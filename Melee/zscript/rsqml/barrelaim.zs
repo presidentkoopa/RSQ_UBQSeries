@@ -64,6 +64,7 @@ class RSQML_BarrelAim : StaticEventHandler
 	RSQML_LandingRing ring[MAXPLAYERS * 3];
 	Actor wordMon[MAXPLAYERS];
 	int gazeTill[MAXPLAYERS];
+	bool idle[MAXPLAYERS];             // no living player in this seat, and nothing of his left up
 	// per player and hand
 	Vector3 aimDir[MAXPLAYERS * 2];
 	int aimTic[MAXPLAYERS * 2];        // maptime + 1 it last came, 0 never
@@ -80,14 +81,14 @@ class RSQML_BarrelAim : StaticEventHandler
 
 	static RSQML_BarrelAim Get() { return RSQML_BarrelAim(StaticEventHandler.Find("RSQML_BarrelAim")); }
 
-	static bool LaunchOn() { return RSQML.SVI("rsqml_barrel_launch", 1) != 0; }
-	static bool PointOn() { return LaunchOn() && RSQML.SVI("rsqml_barrel_point", 1) != 0; }
-	static bool AnyBlowOn() { return LaunchOn() && RSQML.SVI("rsqml_barrel_anyblow", 1) != 0; }
+	static bool LaunchOn() { return RSQML.MV((rsqml_barrel_launch ? 1 : 0)) != 0; }
+	static bool PointOn() { return LaunchOn() && RSQML.MV((rsqml_barrel_point ? 1 : 0)) != 0; }
+	static bool AnyBlowOn() { return LaunchOn() && RSQML.MV((rsqml_barrel_anyblow ? 1 : 0)) != 0; }
 	// the old trigger paint (gloves.zs PaintTick) still has a use while either new row is off: it aims the old uppercut,
 	// shove and whip launch (Any Blow off) or Distance Grab's swing throw (Point And Throw off)
 	static bool PaintWanted() { return !(PointOn() && AnyBlowOn()); }
-	static double BlowReach() { return clamp(RSQML.SV("rsqml_barrel_reach", 44.0), 8.0, 128.0); }
-	static double ConeDeg() { return clamp(RSQML.SV("rsqml_barrel_cone", 9.0), 0.0, 30.0); }
+	static double BlowReach() { return clamp(rsqml_barrel_reach, 8.0, 128.0); }
+	static double ConeDeg() { return clamp(rsqml_barrel_cone, 0.0, 30.0); }
 
 	// what RSQ Distance Grab's hand h carries, when it is a barrel (asked by name; null without Distance Grab, or an
 	// older one that does not answer "hold.thing")
@@ -111,11 +112,14 @@ class RSQML_BarrelAim : StaticEventHandler
 			if (playeringame[pn]) pmo = players[pn].mo;
 			if (!pmo || pmo.health <= 0)
 			{
+				if (idle[pn]) continue;   // put away already
+				idle[pn] = true;
 				for (int k = 0; k < SLOTS; k++) Hide(pn * SLOTS + k);
 				for (int h = 0; h < 2; h++) { carry[pn * 2 + h] = false; heldB[pn * 2 + h] = null; }
 				Words(pmo, pn);
 				continue;
 			}
+			idle[pn] = false;
 			bool carrying = false;
 			for (int h = 0; h < 2; h++)
 			{
@@ -155,7 +159,7 @@ class RSQML_BarrelAim : StaticEventHandler
 	override void WorldUnloaded(WorldEvent e)
 	{
 		for (int s = 0; s < MAXPLAYERS * SLOTS; s++) { live[s] = false; tMon[s] = null; ring[s] = null; }
-		for (int pn = 0; pn < MAXPLAYERS; pn++) { wordMon[pn] = null; gazeTill[pn] = 0; }
+		for (int pn = 0; pn < MAXPLAYERS; pn++) { wordMon[pn] = null; gazeTill[pn] = 0; idle[pn] = false; }
 		for (int i = 0; i < MAXPLAYERS * 2; i++) { carry[i] = false; heldB[i] = null; aimTic[i] = 0; blowTic[i] = 0; }
 	}
 

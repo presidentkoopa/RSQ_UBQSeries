@@ -8,7 +8,7 @@ class wr_ModSupport
 {
 	static bool Parked()
 	{
-		let c = CVar.FindCVar("wr_unpark_mods");
+		let c = RSQWR_CvKeep.Find("wr_unpark_mods");
 		return !(c && c.GetBool());
 	}
 }

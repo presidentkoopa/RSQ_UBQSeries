@@ -47,9 +47,9 @@ class wr_CompatLegenDoom
 	const COLOR_RARE     = 0xA020F0;   // Purple
 	const COLOR_EPIC     = 0xFFA500;   // Orange
 
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

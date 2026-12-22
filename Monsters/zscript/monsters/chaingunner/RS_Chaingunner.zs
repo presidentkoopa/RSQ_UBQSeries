@@ -40,8 +40,8 @@ class RS_BrownCGuy : Actor   // CH Chaingunners.txt:18
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -62,8 +62,8 @@ class RS_CyanCGuy : Actor   // CH Chaingunners.txt:234
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -84,8 +84,8 @@ class RS_AbyssCGuy : Actor   // CH Chaingunners.txt:411
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -107,7 +107,7 @@ class RS_GrayCGuy : Actor   // CH Chaingunners.txt:582
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_gray', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_gray == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_ChaingunnerColourset",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -126,7 +126,7 @@ class RS_FireBluCGuy : Actor   // CH Chaingunners.txt:944
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_fireblu', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_fireblu == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_ChaingunnerColourset",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -145,12 +145,12 @@ class RS_BlackCGuy : Actor   // CH Chaingunners.txt:1873
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_blackboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_blackboss == 1, "First");
 		Goto Third;
 	First:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 1, "EX1");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 2, "EX2");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 3, "EX3");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 1, "EX1");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 2, "EX2");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 3, "EX3");
 		TNT1 A 0 A_SpawnItemEx("RS_BlackCGuy2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
 		Stop;
 	Third:
@@ -181,7 +181,7 @@ class RS_WhiteCGuy : Actor   // CH Chaingunners.txt:2501
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_whiteboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_whiteboss == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_WhiteCguy2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -377,7 +377,7 @@ class RS_CyanCGuy2 : Actor
 		Goto See;
 	Jumpy:
 		RPS2 A 2 A_FastChase;
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyanbounce', 0) == 1, "See2");
+		TNT1 A 0 A_JumpIf(rs_ch_cyanbounce == 1, "See2");
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH12"); }
 		RPS2 A 1 ThrustThingZ(0,64,0,0);
 		RPS2 A 3 ThrustThing(int(angle-randompick(130,180,230)),12,0,0);   // CH: thrustthing(angle-randompick(130,180,230),12,0,0)
@@ -385,12 +385,12 @@ class RS_CyanCGuy2 : Actor
 		RPS2 A 1 ThrustThing(int(angle),24,0,0);   // CH: thrustthing(angle,24,0,0)
 		Goto See;
 	Dodge1:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyanbounce', 0) == 1, "See2");
+		TNT1 A 0 A_JumpIf(rs_ch_cyanbounce == 1, "See2");
 		TNT1 A 0 ThrustThingZ(0,68,0,0);
 		RPS2 A 5 ThrustThing(int(angle*256/360+64),20,0,0);   // CH: ThrustThing(angle*256/360+64,20,0,0)
 		Goto See;
 	Dodge2:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyanbounce', 0) == 1, "See2");
+		TNT1 A 0 A_JumpIf(rs_ch_cyanbounce == 1, "See2");
 		TNT1 A 0 ThrustThingZ(0,68,0,0);
 		RPS2 A 5 ThrustThing(int(angle*256/360+192),20,0,0);   // CH: ThrustThing(angle*256/360+192,20,0,0)
 		Goto See;

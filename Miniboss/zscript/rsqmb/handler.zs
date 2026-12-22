@@ -47,29 +47,29 @@ class RSQMB_Handler : EventHandler
 		let c = RSQMB_CvKeep.Get(n, players[consoleplayer]);
 		return c ? c.GetFloat() : d;
 	}
-	static clearscope bool Has(Actor a, String n)
+	static clearscope bool Has(Actor a, Name n)
 	{
 		class<Inventory> c = n;
 		return a && c && a.FindInventory(c);
 	}
-	static clearscope class<Inventory> InvClass(String n) { class<Inventory> c = n; return c; }
-	static void Give(Actor a, String n) { let c = InvClass(n); if (a && c) a.GiveInventory(c, 1); }
+	static clearscope class<Inventory> InvClass(Name n) { class<Inventory> c = n; return c; }
+	static void Give(Actor a, Name n) { let c = InvClass(n); if (a && c) a.GiveInventory(c, 1); }
 	static clearscope bool Loaded(String cls) { return cls != "" && Object.FindClass(cls) != null; }
 	// BOSS EFFECTS (rsqmb_bossfx, CVARINFO.txt; owner 2026-11-22): Light (0, the default) draws fewer of the repeated pieces,
 	// Full (1) every count as before. A server setting, read where the pieces are made.
-	static clearscope bool FxLight() { return CI('rsqmb_bossfx', 0) == 0; }
+	static clearscope bool FxLight() { return rsqmb_bossfx == 0; }
 
 	void Refresh()
 	{
 		if (cvTic == level.maptime) return;
 		cvTic = level.maptime;
-		invulSecs  = clamp(CF('rsqmb_invuln', 5.0), 0.0, 30.0);
-		int dp     = CI('rsqmb_slow_depth', -1);
+		invulSecs  = clamp(rsqmb_invuln, 0.0, 30.0);
+		int dp     = rsqmb_slow_depth;
 		depthPct   = dp > 0 ? clamp(dp, 5, 95) : int(clamp(CF('rsm_depth', 0.25), 0.05, 0.95) * 100);
-		scoreOn    = CI('rsqmb_score', 1) != 0;
-		debug      = CI('rsqmb_debug', 0) != 0;
-		roarOn     = CI('rsqmb_boss_roar', 0) != 0;
-		noMorphOn  = CI('rsqmb_boss_nomorph', 0) != 0;
+		scoreOn    = (rsqmb_score ? 1 : 0) != 0;
+		debug      = (rsqmb_debug ? 1 : 0) != 0;
+		roarOn     = (rsqmb_boss_roar ? 1 : 0) != 0;
+		noMorphOn  = (rsqmb_boss_nomorph ? 1 : 0) != 0;
 		fxOn       = CLocal('rsqmb_fx', 1) != 0;
 	}
 
@@ -104,18 +104,18 @@ class RSQMB_Handler : EventHandler
 	// still holds the old default (a value the player chose stays).
 	static void RankDefaults()
 	{
-		let v = CVar.FindCVar("rsqmb_rank_defs_v");
+		let v = RSQMB_CvKeep.Find("rsqmb_rank_defs_v");
 		if (!v || v.GetInt() >= 3) return;
 		if (v.GetInt() < 1)
 		{
-			let l = CVar.FindCVar("rsqmb_rank_life_lost");
+			let l = RSQMB_CvKeep.Find("rsqmb_rank_life_lost");
 			if (l && abs(l.GetFloat() - 8.0) < 0.001) l.SetFloat(3.0);
-			let w = CVar.FindCVar("rsqmb_rank_life_won");
+			let w = RSQMB_CvKeep.Find("rsqmb_rank_life_won");
 			if (w && abs(w.GetFloat() - 4.0) < 0.001) w.SetFloat(6.0);   // a Score life earned (a Score milestone) lifts more
 		}
 		// step 3 (owner 2026-12-08: "bring back map limit ... toggle on off"): an ini the step-2 build turned off gets Rank
 		// Ceiling on again, once; after that the menu's on/off stays as set (rsqmb_rank_defs_v is kept in the ini)
-		let cl = CVar.FindCVar("rsqmb_rank_ceiling");
+		let cl = RSQMB_CvKeep.Find("rsqmb_rank_ceiling");
 		if (cl) cl.SetBool(true);
 		v.SetInt(3);
 	}
@@ -128,10 +128,10 @@ class RSQMB_Handler : EventHandler
 	// they transform, then boosted (champion_booster, 1). The menu rows still change them after this.
 	static void ChampDefaults()
 	{
-		let v = CVar.FindCVar("rsqmb_champ_defs_v");
+		let v = RSQMB_CvKeep.Find("rsqmb_champ_defs_v");
 		if (!v || v.GetInt() >= 1) return;
-		let a = CVar.FindCVar("champion_legendoom"), b = CVar.FindCVar("champion_dormant"), c = CVar.FindCVar("champion_OverrideChance");
-		let k = CVar.FindCVar("rsqmb_champ_was");
+		let a = RSQMB_CvKeep.Find("champion_legendoom"), b = RSQMB_CvKeep.Find("champion_dormant"), c = RSQMB_CvKeep.Find("champion_OverrideChance");
+		let k = RSQMB_CvKeep.Find("rsqmb_champ_was");
 		if (a) a.SetInt(1);
 		if (b) b.SetInt(1);
 		if (c) c.SetInt(0);
@@ -227,7 +227,7 @@ class RSQMB_Handler : EventHandler
 		b.wordState = -9;
 		b.glowSent = -1;
 		bool ld = Loaded("LDLegendaryMonsterToken");
-		bool makeLegend = ld && CI('rsqmb_legend_thralls', 1) != 0;
+		bool makeLegend = ld && (rsqmb_legend_thralls ? 1 : 0) != 0;
 		bool anyLegend = false;
 		for (int i = 0; i < th.Size(); i++)
 		{
@@ -250,7 +250,7 @@ class RSQMB_Handler : EventHandler
 		let w = RSQMB_Ward(mb.GiveInventoryType("RSQMB_Ward"));
 		if (w) w.boss = b;
 		int lifeBonus = Inherit(b, anyLegend);
-		b.lives = clamp(CI('rsqmb_lives', 3), 1, 9) + lifeBonus;
+		b.lives = clamp(rsqmb_lives, 1, 9) + lifeBonus;
 		b.ownBuddha = mb.bBUDDHA;
 		b.ownFullSee = mb.bFULLVOLSEE; b.ownFullDeath = mb.bFULLVOLDEATH; b.ownDontMorph = mb.bDONTMORPH;
 		Refresh();
@@ -292,7 +292,7 @@ class RSQMB_Handler : EventHandler
 	// the HUD shows the real count during a Bossfight's landing, so the bars don't jump at the bind (owner 11-10)
 	clearscope int LifeBonusPreview()
 	{
-		if (!CI('rsqmb_inherit', 1) || !Loaded("champion_Token")) return 0;
+		if (!(rsqmb_inherit ? 1 : 0) || !Loaded("champion_Token")) return 0;
 		int cap = PowerCap();
 		Array<String> pw;
 		int lifeBonus = 0;
@@ -314,10 +314,10 @@ class RSQMB_Handler : EventHandler
 	// FIVE POWERS (owner 11-12 14:24: "at most five different powers"): Power Cap's default is 5. The old default 4 lives
 	// on in configs as rsqmb_inherit_max; the cvar is rsqmb_inherit_cap now (2026-12-07), so every value the menu sets,
 	// 4 included, is the cap (before, 4 was read as 5 to drop the stale saved 4, and the menu's 4 did nothing)
-	static clearscope int PowerCap() { return clamp(CI('rsqmb_inherit_cap', 5), 0, 12); }
+	static clearscope int PowerCap() { return clamp(rsqmb_inherit_cap, 0, 12); }
 	int Inherit(RSQMB_Boss b, bool anyLegend)
 	{
-		if (!CI('rsqmb_inherit', 1)) return 0;
+		if (!(rsqmb_inherit ? 1 : 0)) return 0;
 		let mb = b.mb;
 		int cap = PowerCap();
 		int lifeBonus = 0;
@@ -385,7 +385,7 @@ class RSQMB_Handler : EventHandler
 	// the better of, so nothing is asked and "ldhealth" stays 0 (rig 11-04: it answered 1 on a plain 80 hp imp).
 	void LDBossHealth(RSQMB_Boss b)
 	{
-		if (CI('rsqmb_boss_ldhealth', 1) == 0) return;
+		if ((rsqmb_boss_ldhealth ? 1 : 0) == 0) return;
 		let mb = b.mb;
 		if (CI('LD_legendarymonsters', 1) == 0)
 		{
@@ -541,7 +541,7 @@ class RSQMB_Handler : EventHandler
 		if (!ldGhostLooked)
 		{
 			ldGhostLooked = true;
-			String gn = "LDLegendaryMonsterVisualEffectStandard";
+			Name gn = 'LDLegendaryMonsterVisualEffectStandard';
 			class<Actor> gc = gn;
 			ldGhost = gc;
 		}

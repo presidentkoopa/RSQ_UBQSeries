@@ -174,8 +174,7 @@ class RSQVR_Beam : Actor
 	{
 		int k = KindOf(kindName);
 		if (k == 0 || !m || m.bDestroyed || m.health <= 0) return 0;
-		let cv = RSQTHP_CvKeep.Find('rsqvr_beams');
-		if (cv && !cv.GetBool()) return 0;
+		if (!rsqvr_beams) return 0;
 		let h = RSQVR_FxHandler.Get();
 		if (!h) return 0;
 		if (h.BeamOn(m)) return 0;

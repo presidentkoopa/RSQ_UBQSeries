@@ -180,7 +180,7 @@ class RSQLS_Sight : EventHandler
 	transient int m8fState;       // 0 not looked, 1 loaded, -1 not
 	static clearscope bool M8FLoaded()
 	{
-		String hn = "m8f_ls_EventHandler";
+		Name hn = 'm8f_ls_EventHandler';
 		class<Object> hc = hn;
 		return hc != null;
 	}
@@ -200,8 +200,7 @@ class RSQLS_Sight : EventHandler
 		let p = players[consoleplayer];
 		if (menuactive != Menu.Off || gamestate != GS_LEVEL) { M8FGiveBack(p); return; }
 		// back in play: hold it again now, before M8F's next WorldTick (ours may run after it)
-		let on = RSQLS_CvKeep.Get("rsqls_on", p);
-		if (!on || on.GetBool())
+		if (rsqls_on)
 		{
 			let sw = RSQLS_CvKeep.Get("m8f_wm_ShowLaserSight", p);
 			let was = RSQLS_CvKeep.Get("rsqls_m8f_was", p);
@@ -212,7 +211,7 @@ class RSQLS_Sight : EventHandler
 	{
 		if (m8fState == 0)
 		{
-			String hn = "m8f_ls_EventHandler";
+			Name hn = 'm8f_ls_EventHandler';
 			class<Object> hc = hn;
 			m8fState = hc ? 1 : -1;
 		}
@@ -245,9 +244,9 @@ class RSQLS_Sight : EventHandler
 	}
 	// (Gun Bonsai VR's Target Lock and Headshot Reaction levels were read here once a second and gated the three rows;
 	// since 2026-11-25 it unlocks nothing, so the reads went 2026-12-07: the rows decide.)
-	static clearscope bool Lock(PlayerInfo p)    { return RSQLS_Hand.Flag("rsqls_lock", p, true); }
-	static clearscope bool Recolor(PlayerInfo p) { return RSQLS_Hand.Flag("rsqls_target_recolor", p, false); }
-	static clearscope bool Head(PlayerInfo p)    { return RSQLS_Hand.Flag("rsqls_head", p, false); }
+	static clearscope bool Lock(PlayerInfo p)    { return rsqls_lock; }
+	static clearscope bool Recolor(PlayerInfo p) { return rsqls_target_recolor; }
+	static clearscope bool Head(PlayerInfo p)    { return RSQLS_CvKeep.Find('rsqls_head').GetBool(); }
 
 	// BRUTAL DOOM'S HEAD BOXES (head.zs 1a, 1c): the monster classes seen carrying one this map. A box is noted when it
 	// spawns and read a tic later (its master / target are set after the spawn event, InitSpawnedItem); a box the trace
@@ -301,14 +300,14 @@ class RSQLS_Sight : EventHandler
 	private transient bool scopeLooked;
 	private double ScopeFov(int h, PlayerInfo p)
 	{
-		if (RSQLS_Hand.Opt("rsqls_scope_dot", p, 1) == 0) return 0;
+		if (rsqls_scope_dot == 0) return 0;
 		if (!scopeLooked) { scopeLooked = true; scopeService = RSQLS_Lookup.Find("RSQ_ScopeService").Next(); }
 		double fov = 0;
 		if (scopeService && scopeService.GetInt("scope.up", "", h) == 1) fov = max(0.0, scopeService.GetDouble("scope.fov", "", h));
 		// Debug Log: a line when a hand's scope comes up or goes down
 		if ((fov > 0) != scopeWas[h] && RSQLS_Hand.Flag("rsqls_debug", p, false))
 			Console.Printf("[RSQLS] SCOPE h%d t%d %s (field %.1f deg): the dot %s", h, level.maptime, fov > 0 ? "up" : "down", fov,
-				fov <= 0 ? "as usual" : (RSQLS_Hand.Opt("rsqls_scope_dot", p, 1) == 2 ? "hidden" : "a small point, no glow, no light"));
+				fov <= 0 ? "as usual" : (rsqls_scope_dot == 2 ? "hidden" : "a small point, no glow, no light"));
 		scopeWas[h] = fov > 0;
 		return fov;
 	}
@@ -472,7 +471,7 @@ class RSQLS_Sight : EventHandler
 	}
 	private bool HandLive(PlayerInfo p, int h)
 	{
-		if (!RSQLS_Hand.Flag(h == 0 ? "rsqls_main" : "rsqls_off", p, true)) return false;
+		if (!RSQLS_Hand.Flag(h == 0 ? 'rsqls_main' : 'rsqls_off', p, true)) return false;
 		Weapon w = (h == 0) ? p.ReadyWeapon : p.OffhandWeapon;
 		if (!w) return false;
 		// OFF WHILE YOU CHECK YOUR WATCH, BOTH HANDS (owner 11-11 15:05 "watch check causes phantom voxels along the sight";
@@ -521,7 +520,7 @@ class RSQLS_Sight : EventHandler
 		// Found in the rig 2026-10-27: the off-hand copy drew no laser.
 		let bt = RSQLS_Beams.Get();
 		bool measured = bt && bt.Find(w) >= 0 && !w.bMELEEWEAPON;
-		if ((w.bMELEEWEAPON || w.bCHEATNOTWEAPON) && !measured && !RSQLS_Hand.Flag("rsqls_show_melee", p, false)) return false;
+		if ((w.bMELEEWEAPON || w.bCHEATNOTWEAPON) && !measured && !rsqls_show_melee) return false;
 		// OFF WHEN LOWERED (owner 2026-10-31): a gun pointed at the floor past rsqls_lower_deg, or on its way in or out
 		// of the hand (a switch, a holster), draws no laser. 0 = always on.
 		double lower = RSQLS_Hand.Num("rsqls_lower_deg", p, 55.0);
@@ -529,7 +528,7 @@ class RSQLS_Sight : EventHandler
 		// a switch hides it whatever that row says (check 11-16 LS8: the row is "Aim Down Off"; at 0 the dot
 		// stayed through a switch while the beam hid)
 		if (h == 0 && p.PendingWeapon != WP_NOCHANGE) return false;
-		if (RSQLS_Hand.Flag("rsqls_ready_only", p, false))
+		if (rsqls_ready_only)
 		{
 			int ready = (h == 0) ? (WF_WEAPONREADY | WF_WEAPONREADYALT)
 			                     : (WF_OFFHANDREADY | WF_OFFHANDREADYALT);
@@ -565,17 +564,17 @@ class RSQLS_Sight : EventHandler
 
 	private int ColorOf(PlayerInfo p, int h, Weapon w, bool isDot, bool hostile, bool head)
 	{
-		int mode = RSQLS_Hand.Opt("rsqls_color_mode", p, 1);
-		int beamCol = RSQLS_Hand.Opt((mode == 0 || h == 0) ? "rsqls_col_main" : "rsqls_col_off", p, 0xFF2010);
+		int mode = rsqls_color_mode;
+		int beamCol = RSQLS_Hand.Opt((mode == 0 || h == 0) ? 'rsqls_col_main' : 'rsqls_col_off', p, 0xFF2010);
 		int c = beamCol;
 		bool own = false;    // the dot has its own colour (mode 2)
 		if (isDot && mode == 2)
 		{
-			c = RSQLS_Hand.Opt(h == 0 ? "rsqls_col_dot_main" : "rsqls_col_dot_off", p, 0xFF2010);
+			c = RSQLS_Hand.Opt(h == 0 ? 'rsqls_col_dot_main' : 'rsqls_col_dot_off', p, 0xFF2010);
 			own = true;
 		}
 
-		if (w && !own && RSQLS_Hand.Flag("rsqls_col_per_slot", p, false))
+		if (w && !own && rsqls_col_per_slot)
 		{
 			int sl = SlotOf(p, w);
 			if (sl >= 0 && sl <= 9)
@@ -584,9 +583,9 @@ class RSQLS_Sight : EventHandler
 			}
 		}
 
-		if (RSQLS_Hand.Flag("rsqls_cycle", p, false) && (!isDot || RSQLS_Hand.Flag("rsqls_cycle_dot", p, true)))
+		if (rsqls_cycle && (!isDot || rsqls_cycle_dot))
 		{
-			double speed = RSQLS_Hand.Num("rsqls_cycle_speed", p, 60.0);
+			double speed = rsqls_cycle_speed;
 			// 36 hues (10 degrees apart) so the translation cache holds them all.
 			double deg = level.maptime * speed / TICRATE + h * 180.0;
 			c = RSQLS_Colors.Hue(floor(deg / 10.0) * 10.0);
@@ -598,9 +597,9 @@ class RSQLS_Sight : EventHandler
 		if (head && Head(p))
 		{
 			int hc = RSQLS_Hand.Opt("rsqls_col_head", p, 0xFFFFFF);
-			if (RSQLS_Hand.Flag("rsqls_head_pulse", p, true))
+			if (rsqls_head_pulse)
 			{
-				double hz = RSQLS_Hand.Num("rsqls_head_pulse_hz", p, 4.0);
+				double hz = rsqls_head_pulse_hz;
 				double ph = 0.5 + 0.5 * sin(level.maptime * hz * 360.0 / TICRATE);
 				// Quantised to 8 steps, again for the cache.
 				c = RSQLS_Colors.Mix(c, hc, floor(ph * 8.0) / 8.0);
@@ -620,14 +619,14 @@ class RSQLS_Sight : EventHandler
 		NoteTriggers(p);
 
 
-		bool wantDot  = RSQLS_Hand.Flag("rsqls_pointer", p, true);
-		bool wantBeam = RSQLS_Hand.Flag("rsqls_beam", p, true);
+		bool wantDot  = rsqls_pointer;
+		bool wantBeam = rsqls_beam;
 		// IR: invisible to the naked eye. The light amplification goggles
 		// (Doom's PowerLightAmp, from the Infrared pickup) show it.
-		bool ir = RSQLS_Hand.Flag("rsqls_ir", p, false);
+		bool ir = rsqls_ir;
 		bool irVisible = ir && pmo.FindInventory("PowerLightAmp", true) != null;
 
-		bool oursOn = RSQLS_Hand.Flag("rsqls_on", p, true);
+		bool oursOn = rsqls_on;
 		M8FQuiet(p, oursOn);
 		if (pmo.Health <= 0 || !oursOn || WheelOpen()
 			|| (!wantDot && !wantBeam) || (ir && !irVisible))
@@ -705,8 +704,7 @@ class RSQLS_Sight : EventHandler
 		Vector3 beamAt, beamDir;   // the beam's own line (the mesh's muzzle and barrel), kept for BeamLine
 		if (pi >= 0)
 		{
-			let wsc = RSQLS_CvKeep.Find("vr_weaponScale");
-			double ws = wsc ? wsc.GetFloat() : 1.0;
+			double ws = vr_weaponScale;
 			muzzle = RSQLS_Hand.HudPoint(pmo, h, RSQLS_Beams.Offset(pi) + RSQLS_Beams.Muzzle(pi) * ws);
 			dir = RSQLS_Hand.HudDir(pmo, h, RSQLS_Beams.Barrel(pi));
 			beamAt = muzzle; beamDir = dir;
@@ -766,18 +764,18 @@ class RSQLS_Sight : EventHandler
 		// lands (learn.zs). The straight beam would point at the wrong place.
 		bool arcOn = false;
 		double aSp, aGr, aEl, aYw;
-		if (w && RSQLS_Hand.Flag("rsqls_arc", p, true))
+		if (w && rsqls_arc)
 			[arcOn, aSp, aGr, aEl, aYw] = RSQLS_Learn.Arc(w);
 		// THE BEAM BENDS WITH THE ARC (owner 2026-11-06: "the grenade launcher laser is a straight line and not an arc"):
 		// with Arc With Beam on, the beam is drawn along the arc (LayArcBeam), never straight; off, only the dots show
-		bool arcBeam = arcOn && wantBeam && RSQLS_Hand.Flag("rsqls_arc_beam", p, true);
+		bool arcBeam = arcOn && wantBeam && rsqls_arc_beam;
 		if (arcOn) wantBeam = false;
 
 		// ---- the trace: from the muzzle, along the barrel -------------------------
 		// TRF_ABSPOSITION with coordinates computed here and zero offsets:
 		// P_LineTrace accumulates offsets onto an uninitialised vector exactly
 		// when OverrideAttackPosDir is true, which in VR is always.
-		double range = RSQLS_Hand.Num("rsqls_range", p, 2048.0);
+		double range = rsqls_range;
 		FLineTraceData t;
 		bool hit;
 		Vector3 end;
@@ -835,7 +833,7 @@ class RSQLS_Sight : EventHandler
 		}
 
 		// ---- lead (the spot only): a tic ahead, if asked for ---------------------
-		double lead = clamp(RSQLS_Hand.Num("rsqls_lead", p, 0.0), 0.0, 2.0);
+		double lead = clamp(rsqls_lead, 0.0, 2.0);
 		Vector3 drawMuzzle = muzzle, drawEnd = end;
 		if (muzzlePrimed[h])
 		{
@@ -897,7 +895,7 @@ class RSQLS_Sight : EventHandler
 		{
 			Sector bs = Level.PointInSector(muzzle.xy);
 			double blit = bs ? clamp(bs.lightlevel / 255.0, 0.0, 1.0) : 0.5;
-			double ba = RSQLS_Hand.Num("rsqls_beam_a", p, 0.8) * (1.0 - (1.0 - RSQLS_Hand.Num("rsqls_beam_daylight", p, 0.35)) * blit);
+			double ba = rsqls_beam_a * (1.0 - (1.0 - rsqls_beam_daylight) * blit);
 			LayArcBeam(h, beamRgb, clamp(ba, 0.05, 1.0), p);
 			if (segShown[h] && arcX.Size() >= 2)
 			{
@@ -918,14 +916,13 @@ class RSQLS_Sight : EventHandler
 		bool beamOn = false;
 		if (wantBeam && row >= 0)
 		{
-			let wsc = RSQLS_CvKeep.Find("vr_weaponScale");
-			double ws = wsc ? wsc.GetFloat() : 1.0;
-			double fadeCm = clamp(RSQLS_Hand.Num("rsqls_beam_len", p, 3.0), 0.5, RSQLS_Muzzles.FADE_MAX / 100.0) * 100.0;
+			double ws = vr_weaponScale;
+			double fadeCm = clamp(rsqls_beam_len, 0.5, RSQLS_Muzzles.FADE_MAX / 100.0) * 100.0;
 			int k = RSQLS_Beams.Length(hitCm, fadeCm, ws);
 			if (k >= 0)
 			{
-				double litFade = RSQLS_Hand.Num("rsqls_beam_daylight", p, 0.35);
-				double a = RSQLS_Hand.Num("rsqls_beam_a", p, 0.8) * (1.0 - (1.0 - litFade) * lit);
+				double litFade = rsqls_beam_daylight;
+				double a = rsqls_beam_a * (1.0 - (1.0 - litFade) * lit);
 				if (hostile && Lock(p)) a *= 1.35;
 				// the plain beam (Laser: PC VR's halo look went 2026-11-12, its code 2026-12-07); the main hand's md3 rod
 				// takes a table per length and wears a look (Visual Flair on Beam, owner 2026-12-15: beam.zs LookFor)
@@ -946,13 +943,13 @@ class RSQLS_Sight : EventHandler
 
 		// ---- the spot: painted on what it hit ----------------------------------
 		double dist = (end - muzzle).Length();
-		double dotRange = RSQLS_Hand.Num("rsqls_dot_range", p, 0.0);
+		double dotRange = rsqls_dot_range;
 		// DOT ONLY ON ENEMIES (owner 2026-11-06, BUGS_1.0 #38; ON by default since 2026-12-14, owner: "no dot by default, just
 		// a tapered beam, and the dot on enemies only"): the dot shows only on a live hostile monster, never on walls or floors
-		bool enemyOnly = RSQLS_Hand.Flag("rsqls_dot_enemy", p, true);
+		bool enemyOnly = rsqls_dot_enemy;
 		// LASER IN SCOPE (ScopeFov, above): 2 hides the dot while the scope's picture is up on this hand
 		double scopeFov = ScopeFov(h, p);
-		if (scopeFov > 0 && RSQLS_Hand.Opt("rsqls_scope_dot", p, 1) == 2) wantDot = false;
+		if (scopeFov > 0 && rsqls_scope_dot == 2) wantDot = false;
 		if (!wantDot || !hit || sky || (dotRange > 0 && dist > dotRange) || (enemyOnly && !hostile)) { HideSpot(h); Hide(ring[h]); return; }
 
 		let s = spot[h];
@@ -1010,16 +1007,16 @@ class RSQLS_Sight : EventHandler
 		// CONSTANT APPARENT SIZE: about half a degree across at any range (a real
 		// laser sight reads at roughly that), with a floor so it never shrinks to
 		// nothing up close.
-		double sc = RSQLS_Hand.Num("rsqls_spot_size", p, 1.0) * (0.03 + dist / 2000.0);
+		double sc = rsqls_spot_size * (0.03 + dist / 2000.0);
 		// IN A SCOPE: a point 1/24 of the scope's field across (the 64-pixel sprite's whole width), whatever the range
 		// (at 3x, about 0.35 degrees: 1000 units away 0.10 here against 0.53; the bright core is a sixth of that)
-		if (scopeFov > 0) sc = RSQLS_Hand.Num("rsqls_spot_size", p, 1.0) * max(dist, 1.0) * tan(scopeFov / SCOPE_DOT_DIV) / 64.0;
+		if (scopeFov > 0) sc = rsqls_spot_size * max(dist, 1.0) * tan(scopeFov / SCOPE_DOT_DIV) / 64.0;
 		if (hostile && Lock(p))
 		{
 			// TARGET LOCK: it pulses on the target at the pulse rate, a quarter bigger at the default; Lock Tighten
 			// (rsqls_lock_tighten, 0) shrinks that, and below normal size only above 0.2.
-			double tighten = clamp(RSQLS_Hand.Num("rsqls_lock_tighten", p, 0.0), 0.0, 0.9);
-			double hz = RSQLS_Hand.Num("rsqls_lock_rate", p, 2.2);
+			double tighten = clamp(rsqls_lock_tighten, 0.0, 0.9);
+			double hz = rsqls_lock_rate;
 			sc *= (1.0 - tighten) * (1.25 + 0.12 * sin(level.maptime * hz * 360.0 / TICRATE));
 		}
 		// WHAT IT LANDED ON (Quest teardown 99 7: the trace already names the texture it hit). On water, slime, lava or
@@ -1032,17 +1029,17 @@ class RSQLS_Sight : EventHandler
 			sAlphaK = 0.75;
 		}
 		s.Scale = (sc, sc);
-		s.Alpha = clamp(RSQLS_Hand.Num("rsqls_spot_a", p, 1.0) * sAlphaK, 0.0, 1.0);
+		s.Alpha = clamp(rsqls_spot_a * sAlphaK, 0.0, 1.0);
 		s.Translation = dotTint;
 
 		// ---- the spread ring: where this gun's shots can land (learn.zs) -------
 		LayRing(h, w, p, at, dist, wallS, flatS, sAngle, arcOn, dotTint, shownS);
 
 		// ---- the glow: off, a bloom, a real light, or both ----------------------
-		int gmode = RSQLS_Hand.Opt("rsqls_glow", p, 3);
+		int gmode = RSQLS_CvKeep.Find('rsqls_glow').GetInt();
 		if (scopeFov > 0) gmode = 0;   // in a scope: no bloom, no light (ScopeFov)
-		double gscale = clamp(RSQLS_Hand.Num("rsqls_glow_scale", p, 1.8), 1.1, 4.0) * (surf == 2 ? 1.5 : 1.0);
-		double gint = clamp(RSQLS_Hand.Num("rsqls_glow_int", p, 1.0), 0.1, 4.0);
+		double gscale = clamp(rsqls_glow_scale, 1.1, 4.0) * (surf == 2 ? 1.5 : 1.0);
+		double gint = clamp(rsqls_glow_int, 0.1, 4.0);
 		let g = glow[h];
 		if (gmode == 1 || gmode == 3)
 		{
@@ -1122,8 +1119,8 @@ class RSQLS_Sight : EventHandler
 		double total = 0;
 		for (int i = 1; i < n; i++) total += (ArcAt(i) - ArcAt(i - 1)).Length();
 		if (total < 1) { HideArc(h); return; }
-		double size = RSQLS_Hand.Num("rsqls_arc_size", p, 1.0) * 0.022;
-		double alpha = clamp(RSQLS_Hand.Num("rsqls_arc_a", p, 0.8), 0.0, 1.0);
+		double size = rsqls_arc_size * 0.022;
+		double alpha = clamp(rsqls_arc_a, 0.0, 1.0);
 		int seg = 1;
 		double segStart = 0, segLen = (ArcAt(1) - ArcAt(0)).Length();
 		for (int k = 0; k < ARC_N; k++)
@@ -1257,8 +1254,8 @@ class RSQLS_Sight : EventHandler
 	{
 		double sh, sv;
 		[sh, sv] = RSQLS_Learn.Spread(w);
-		double minDeg = RSQLS_Hand.Num("rsqls_spread_min", p, 0.75);
-		if (arcOn || !RSQLS_Hand.Flag("rsqls_spread", p, false) || max(sh, sv) < minDeg)
+		double minDeg = rsqls_spread_min;
+		if (arcOn || !rsqls_spread || max(sh, sv) < minDeg)
 		{
 			Hide(ring[h]);
 			return;
@@ -1275,7 +1272,7 @@ class RSQLS_Sight : EventHandler
 		else if (flatS) rat.z += 0.2;
 		Put(r, spotWasShown && !r.bINVISIBLE, rat);
 		r.Scale = (rh / RING_PX, rv / RING_PX);
-		r.Alpha = clamp(RSQLS_Hand.Num("rsqls_spread_a", p, 0.6), 0.0, 1.0);
+		r.Alpha = clamp(rsqls_spread_a, 0.0, 1.0);
 		r.Translation = tint;
 	}
 
@@ -1304,7 +1301,7 @@ class RSQLS_Sight : EventHandler
 	}
 	private void UpdateReadout(PlayerPawn pmo, PlayerInfo p)
 	{
-		int mode = RSQLS_Hand.Opt("rsqls_readout", p, 0);
+		int mode = rsqls_readout;
 		int h = (rangeM[0] > 0) ? 0 : 1;
 		if (mode <= 0 || rangeM[h] <= 0 || pmo.Health <= 0)
 		{
@@ -1315,7 +1312,7 @@ class RSQLS_Sight : EventHandler
 		readM = rangeM[h];
 		readU = rangeU[h];
 		readRgb = rangeRgb[h];
-		int units = RSQLS_Hand.Opt("rsqls_readout_units", p, 0);
+		int units = rsqls_readout_units;
 		String num, unit;
 		if (units == 1) { num = String.Format("%.0f", readM * 3.28084); unit = "ft"; }
 		else if (units == 2) { num = String.Format("%.0f", readU); unit = "u"; }   // the trace's own map units (11-10: room metres x 34 read short on steep shots)
@@ -1345,7 +1342,7 @@ class RSQLS_Sight : EventHandler
 			double eyeDist = (spot[h].pos - (pmo.pos.x, pmo.pos.y, p.viewz)).Length();
 			sc = max(1.0, eyeDist * tan(READ_DOT_DEG) / READ_DIGIT_U);
 		}
-		sc *= RSQLS_Hand.Num("rsqls_readout_size", p, 1.0);
+		sc *= rsqls_readout_size;
 		double ps = RSQLS_Hand.Ps();
 		double digitU = READ_DIGIT_U * sc;
 		double pxU = digitU / DIGIT_PX;             // map units a glyph pixel

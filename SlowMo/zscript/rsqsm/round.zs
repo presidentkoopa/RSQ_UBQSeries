@@ -23,7 +23,7 @@ class RSQSM_Shots : EventHandler
 		if (!clock || clock.StoodDown() || !clock.Active()) return false;
 		Actor t = e.Thing;
 		if (!t || t.player) return false;
-		if (RSQSM_Clock.Cv("rsqsm_rounds", 1) == 0) return false;
+		if ((rsqsm_rounds ? 1.0 : 0.0) == 0) return false;
 		if ((e.AttackLineFlags & LAF_ISMELEEATTACK) || e.AttackDistance <= 128) return false;
 		// A test trace (no damage, or no interaction: A_CustomBulletAttack aiming its
 		// tracer, for one) is not a bullet. Absolute positions are left to the engine.
@@ -77,7 +77,7 @@ class RSQSM_Shots : EventHandler
 		let clock = RSQSM_Clock.Get();
 		if (!clock || clock.StoodDown() || !clock.Active()) return;
 		if (!e.Thing || !e.Thing.player) return;
-		if (RSQSM_Clock.Cv("rsqsm_trails", 1) == 0) return;	// the Shot Trails row decides, Matrix or not (owner 11-04)
+		if ((rsqsm_trails ? 1.0 : 0.0) == 0) return;	// the Shot Trails row decides, Matrix or not (owner 11-04)
 		if (e.AttackLineFlags & LAF_ISMELEEATTACK) return;
 		Vector3 a = e.AttackPos, b = e.DamagePosition;
 		Vector3 d = level.Vec3Diff(a, b);
@@ -194,14 +194,14 @@ class RSQSM_Round : Actor
 			if (nearD[i] > 64) continue;
 			// It has passed this player's head.
 			passed[i] = true;
-			let dv = RSQSM_CvKeep.Find("developer"); if (dv && dv.GetInt() >= 1) Console.Printf("RSQ_SlowMo: round passed player %d at %.0f units", i, nearD[i]);
+			 if (developer >= 1) Console.Printf("RSQ_SlowMo: round passed player %d at %.0f units", i, nearD[i]);
 			int pick = (int(flown) + i) % 4;
 			if (nearD[i] < 22) A_StartSound(pick % 2 ? "rsqsm/crack2" : "rsqsm/crack1", CHAN_AUTO, 0, 1.0, ATTN_STATIC);
 			else A_StartSound(String.Format("rsqsm/whiz%d", pick + 1), CHAN_AUTO, 0, 1.0, ATTN_STATIC);
 			RSQSM_Buzz.Start(mo, 0, 0.30, 4);
 			RSQSM_Buzz.Start(mo, 1, 0.30, 4);
 			let clock = RSQSM_Clock.Get();
-			if (clock) clock.AddAdrenaline(RSQSM_Clock.Cv("rsqsm_adr_near", 4));
+			if (clock) clock.AddAdrenaline(rsqsm_adr_near);
 		}
 	}
 

@@ -42,7 +42,7 @@ class RSQMB_BK_RS_WhiteSPEX : RSQMB_BigKit
 		let nb = SwapBody(t, h, "RS_WhiteSPEXSplit");
 		if (!nb) return;
 		mine.Push(nb);
-		String cn = "RS_WhiteSPEXSplit";     // a string first: resolved at run time (loads without RSQ Monsters)
+		Name cn = 'RS_WhiteSPEXSplit';     // a string first: resolved at run time (loads without RSQ Monsters)
 		Class<Actor> c = cn;
 		let p = t.Victim();
 		Vector2 rt = (sin(nb.angle), -cos(nb.angle));
@@ -63,7 +63,7 @@ class RSQMB_BK_RS_WhiteSPEX : RSQMB_BigKit
 	}
 
 	// the Black Knight's body swap (bigacts.zs KnightBody), for its own split: the new body where it stands, its health kept
-	static play Actor SwapBody(RSQMB_Tele t, RSQMB_Handler h, String cn)
+	static play Actor SwapBody(RSQMB_Tele t, RSQMB_Handler h, Name cn)
 	{
 		let b = t.b;
 		let old = b ? b.mb : null;
@@ -122,7 +122,7 @@ class RSQMB_BK_WhiteSweep : Thinker
 		Sweep("RS_MiniSpiderL9");
 	}
 
-	void Sweep(String cn)
+	void Sweep(Name cn)
 	{
 		Class<Actor> c = cn;
 		if (!c) return;

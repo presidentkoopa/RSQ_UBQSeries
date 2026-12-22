@@ -169,22 +169,33 @@ class TFLV_EventHandler : StaticEventHandler {
     hud.fracTic = evt.FracTic;   // RSQ PATCH: the XP bars' breath runs smooth between tics (HUD.zsc, RSQGB_BarLife)
 
     let stats = playerstats[consoleplayer];
-    TFLV_CurrentStats cur;
+
+    // RSQ PATCH (structure lane, 2026-12-21): each hand's numbers are gathered once a tic and drawn from every frame of it
+    // (XP, levels, the gun and its tag change on a tic, never between two frames of one).
+    if (gaugeAt != gametic + 1 || gaugeOf != stats) {
+      gaugeAt = gametic + 1; gaugeOf = stats;   // + 1: a fresh object's zero never passes for tic 0
+      gaugeDual = TFLV_Settings.GetBool("bonsai_vr_dual_hud");
+      gaugeOn[0] = gaugeDual ? stats.GetCurrentStatsForHand(0, gaugeMain) : stats.GetCurrentStatsPreferring(TFLV_Settings.GetInt("bonsai_vr_hud_hand"), gaugeMain);
+      gaugeOn[1] = gaugeDual && stats.GetCurrentStatsForHand(1, gaugeOff);
+    }
 
     // VR PATCH: two weapons, two HUDs -- mainhand top right, offhand top left.
     // Each side is skipped independently when that hand is empty, so a single
     // weapon still looks like stock GB, on whichever side it belongs to.
-    if (TFLV_Settings.GetBool("bonsai_vr_dual_hud")) {
-      if (stats.GetCurrentStatsForHand(0, cur)) hud.DrawForHand(cur, 0);
-      if (stats.GetCurrentStatsForHand(1, cur)) hud.DrawForHand(cur, 1);
+    if (gaugeDual) {
+      if (gaugeOn[0]) hud.DrawForHand(gaugeMain, 0);
+      if (gaugeOn[1]) hud.DrawForHand(gaugeOff, 1);
       return;
     }
 
     // Single-HUD mode. bonsai_vr_hud_hand is a user cvar, so it is read here in
     // UI scope and handed down rather than being read inside the playsim.
-    if (stats.GetCurrentStatsPreferring(TFLV_Settings.GetInt("bonsai_vr_hud_hand"), cur))
-      hud.Draw(cur);
+    if (gaugeOn[0]) hud.Draw(gaugeMain);
   }
+  transient ui int gaugeAt;
+  transient ui TFLV_PerPlayerStats gaugeOf;
+  transient ui bool gaugeDual, gaugeOn[2];
+  transient ui TFLV_CurrentStats gaugeMain, gaugeOff;
 
   void ShowInfo(uint p) {
     // Force info creation

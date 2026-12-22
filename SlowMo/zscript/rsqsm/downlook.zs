@@ -272,7 +272,7 @@ extend class RSQSM_Down
 	// game's: single player only (in co-op a downed player's darkness would be everyone's). Its own mode is kept and put
 	// back when DOWN ends (up, dead, the clock out, the row off, the map's end), and copied to rsqsm_ddz_saved only so a
 	// quit or crash mid-DOWN is put right at the next map start (GITD's way with ddz_postgain, react.zs).
-	static clearscope int DdzMode() { int s = int(Cv("rsqsm_down_ddz", 1)); return s == 1 ? 12 : (s == 2 ? 11 : 0); }
+	static clearscope int DdzMode() { int s = int(double(rsqsm_down_ddz)); return s == 1 ? 12 : (s == 2 ? 11 : 0); }
 	private void DdzTick(int cp)
 	{
 		let m = RSQSM_CvKeep.Find("ddz_mode");

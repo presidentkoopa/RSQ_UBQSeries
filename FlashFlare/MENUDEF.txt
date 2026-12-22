@@ -27,16 +27,22 @@ OptionMenu "RSQFF_Options"
 	Class "RSQFF_TipMenu"
 	Title "RSQ FLASH AND FLARE"
 	StaticText "Flares", "Gold"
+	// tip: What the flare pocket holds. Flare Gun: grip there for a flare gun, the off-hand trigger fires your flares out of its barrel, as far as a quick grenade goes. Hand Flares: loose flares to light and throw.
+	Option "Flare Pocket", "rsqff_gun", "RSQFF_PocketHolds"
 	// tip: Boxes of six flares next to each map's items.
 	Option "Boxes in Levels", "rsqff_scatter", "OnOff"
 	StaticText " "
 	StaticText "Flashlight", "Gold"
+	// tip: Where the flashlight lives. Hand: on your chest clip, taken by the off hand. Helmet: up and left of your head. Chest: it stays on the clip and shines from there, which is the one that lets you see the shadows it throws. Worn, it points where you look; press the off hand's grip twice to switch it.
+	Option "Flashlight Mount", "rsqff_fl_mount", "RSQFF_Mount"
 	// tip: How wide the flashlight beam is.
 	Option "Beam Size", "rsqff_fl_size", "RSQFF_BeamSize", "rsqff_fl_style", 0, 1
 	// tip: The beam's color, or a random one each time you switch it on.
 	Option "Beam Color", "rsqff_fl_color", "RSQFF_BeamColour", "rsqff_fl_style", 0, 1
 	// tip: Infinite battery. No meter.
 	Option "Battery Never Drains", "rsqff_fl_batt_inf", "OnOff"
+	// tip: The light bulb and battery bar on screen, next to the Boss meter, while the flashlight is lit. Helmet Only: not for the one in your hand, which has its own meter on its body.
+	Option "Flashlight Meter", "rsqff_fl_meter", "RSQFF_MeterShow"
 	StaticText " "
 	// tip: Flare and beam details, hand speeds, pocket and clip spots, and the debug log.
 	Submenu "Test and Debug", "RSQFF_Test"
@@ -150,6 +156,26 @@ OptionMenu "RSQFF_Test"
 	StaticText " "
 	// tip: Puts every RSQ Flash and Flare setting back to its default.
 	RSQFFResetAll "Reset All", "Reset all RSQ Flash and Flare settings?"
+}
+
+OptionValue "RSQFF_PocketHolds"
+{
+	0, "Hand Flares"
+	1, "Flare Gun"
+}
+
+OptionValue "RSQFF_MeterShow"
+{
+	0, "Off"
+	1, "Helmet Only"
+	2, "On"
+}
+
+OptionValue "RSQFF_Mount"
+{
+	0, "Hand"
+	1, "Helmet"
+	2, "Chest"
 }
 
 OptionValue "RSQFF_BeamSize"

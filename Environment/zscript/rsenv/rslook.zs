@@ -26,11 +26,16 @@ class RSENV_Looks ui
 	static String Look(int i)
 	{
 		static const String LOOKS[] = {
-			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 10 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsenv_weather 1 rsenv_weather_time 1 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0",   // Standard
-			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 5 rsqgd_reroll_min 5 ddz_mode 10 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 1 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsenv_weather 1 rsenv_weather_time 2 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0",   // Arcade
-			"rsqgd_enabled 1 rsqgd_strength 1.3 rsqgd_reroll 4 rsqgd_reroll_min 3 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsenv_weather 1 rsenv_weather_time 3 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rstl_on 1 rstl_windows 1 rstl_bright 0.6 rstl_winbright 0.6",   // Neon
-			"rsqgd_enabled 1 rsqgd_strength 0.7 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 12 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsenv_weather 1 rsenv_weather_time 1 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rstl_on 1 rstl_windows 1 rstl_bright 1.3 rstl_winbright 1.3",   // Blackout
-			"rsqgd_enabled 1 rsqgd_strength 0.6 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 2 ddz_preset 1 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsenv_weather 1 rsenv_weather_time 2 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.3"   // Daylight
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsqgd_profile 1 rsenv_weather 1 rsenv_weather_time 1 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue -1 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 0.0 rstl_wfmode 0 rstl_grid 0.5 rstl_neon 1.3 rstl_gdcorner 1.0 rstl_gdledge 1.0 rstl_gdflat 1.0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.0 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 0 rstl_skyamt 1.0 rstl_skyhue1 300 rstl_skyhue2 185 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 0 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5",   // Doom Arcade
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsqgd_profile 6 rsenv_weather 1 rsenv_weather_time 3 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue 185 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 1 rstl_wfmode 0 rstl_grid 0.5 rstl_neon 1.3 rstl_gdcorner 1.0 rstl_gdledge 1.0 rstl_gdflat 1.0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.0 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 1 rstl_skyamt 0.75 rstl_skyhue1 300 rstl_skyhue2 185 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 0 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5",   // Wireframe
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsqgd_profile 6 rsenv_weather 1 rsenv_weather_time 3 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue 360 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 1 rstl_wfmode 1 rstl_grid 0 rstl_neon 1.3 rstl_gdcorner 1.0 rstl_gdledge 1.0 rstl_gdflat 1.0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.0 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 1 rstl_skyamt 0.75 rstl_skyhue1 210 rstl_skyhue2 360 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 0 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5",   // Lines Only
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 0 rsqgd_darkboost 1 rsqgd_profile 3 rsenv_weather 1 rsenv_weather_time 3 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue -1 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 1 rstl_wfmode 2 rstl_grid 0 rstl_neon 0 rstl_gdcorner 0 rstl_gdledge 0 rstl_gdflat 0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.0 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 1 rstl_skyamt 0.8 rstl_skyhue1 30 rstl_skyhue2 45 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 0 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5",   // Lamps Only
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsqgd_profile 5 rsenv_weather 1 rsenv_weather_time 3 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue 120 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 1 rstl_wfmode 1 rstl_grid 0 rstl_neon 1.3 rstl_gdcorner 1.0 rstl_gdledge 1.0 rstl_gdflat 1.0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.5 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 1 rstl_skyamt 0.75 rstl_skyhue1 120 rstl_skyhue2 165 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 0 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5",   // Liquid And Wire
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 0 rsqgd_darkboost 1 rsqgd_profile 18 rsenv_weather 1 rsenv_weather_time 3 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue -1 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 1 rstl_wfmode 0 rstl_grid 0 rstl_neon 0 rstl_gdcorner 0 rstl_gdledge 0 rstl_gdflat 0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.0 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 1 rstl_skyamt 0.9 rstl_skyhue1 360 rstl_skyhue2 360 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 1 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5",   // Echo
+			"rsqgd_enabled 1 rsqgd_strength 0.6 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 12 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 0 rsqgd_darkboost 1 rsqgd_profile 18 rsenv_weather 1 rsenv_weather_time 3 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue 360 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 0.0 rstl_wfmode 0 rstl_grid 0.5 rstl_neon 0 rstl_gdcorner 0 rstl_gdledge 0 rstl_gdflat 0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 0.4 rstl_gdplanes 0.4 rstl_liqlight 1.0 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 1 rstl_skyamt 0.9 rstl_skyhue1 360 rstl_skyhue2 360 rstl_dark 0.75 rstl_darkcorner 0.5 rstl_darksky 0.6 rstl_echo 0 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5",   // Noir
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 10 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 0 rsqgd_darkboost 1 rsqgd_profile 2 rsenv_weather 1 rsenv_weather_time 0 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 0 rsenv_weather_hue -1 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 0.0 rstl_wfmode 0 rstl_grid 0.5 rstl_neon 0 rstl_gdcorner 0 rstl_gdledge 0 rstl_gdflat 0 rstl_tiercol 1 rstl_smoke 0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.0 rstl_sky 0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 0 rstl_skyamt 1.0 rstl_skyhue1 300 rstl_skyhue2 185 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 0 rstl_lineglow 0 rstl_blend 0 rstl_musicamt 0.5",   // Classic Glow
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsqgd_profile 10 rsenv_weather 1 rsenv_weather_time 3 rsenv_weather_kind 4 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue -1 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 0.0 rstl_wfmode 0 rstl_grid 0.5 rstl_neon 0.6 rstl_gdcorner 1.0 rstl_gdledge 1.0 rstl_gdflat 1.0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.0 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 2 rstl_skyamt 0.7 rstl_skyhue1 225 rstl_skyhue2 190 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 0 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5",   // Storm Night
+			"rsqgd_enabled 1 rsqgd_strength 1.0 rsqgd_reroll 1 rsqgd_reroll_min 5 ddz_mode 11 ddz_preset 3 rsqgd_daylight 1 rsqgd_nightin 0.0 rsqgd_tl_mode 0 rsqne_neon 1 rsqgd_darkboost 1 rsqgd_profile 26 rsenv_weather 6 rsenv_weather_time 3 rsenv_weather_kind 0 rsenv_weather_light 1 rsenv_weather_skies 1 rsenv_weather_hue 15 rstl_on 1 rstl_windows 1 rstl_bright 1.0 rstl_winbright 1.0 rstl_blackout 0.0 rstl_wfmode 0 rstl_grid 0.5 rstl_neon 0.6 rstl_gdcorner 1.0 rstl_gdledge 1.0 rstl_gdflat 1.0 rstl_tiercol 1 rstl_smoke 1.0 rstl_pixglow 1.0 rstl_gdband 1.0 rstl_gdplanes 1.0 rstl_liqlight 1.0 rstl_sky 1.0 rstl_skystars 1.0 rstl_haze 1.0 rstl_wet 1.0 rstl_skymode 2 rstl_skyamt 0.9 rstl_skyhue1 0 rstl_skyhue2 30 rstl_dark 0.0 rstl_darkcorner 0.0 rstl_darksky 0.0 rstl_echo 0 rstl_lineglow 1.0 rstl_blend 1.0 rstl_musicamt 0.5"   // Hell Ember
 		};
 		return (i >= 0 && i < LOOKS.Size()) ? LOOKS[i] : "";
 	}
@@ -40,17 +45,35 @@ class RSENV_Looks ui
 		while (Look(n) != "") n++;
 		return n;
 	}
-	static String MyCVar(int i)
+	// THREE SAVED STYLES (2026-12-19, from the concept note: "My Look 1, 2, 3"): slot 0 keeps the first one's cvar name,
+	// so a style saved before this build is still My Style 1.
+	const SLOTS = 3;
+	static String MyCVar(int i, int slot = 0)
 	{
 		static const String MYCVARS[] = { "rsqgd_mylook", "rsenv_mylook", "rstl_mylook" };
-		return MYCVARS[i];
+		return slot > 0 ? String.Format("%s%d", MYCVARS[i], slot + 1) : MYCVARS[i];
 	}
 
-	static int Count() { return Looks() + 1; }
-	static bool IsMine(int i) { return i == Looks(); }
+	static int Count() { return Looks() + SLOTS; }
+	static bool IsMine(int i) { return i >= Looks() && i < Looks() + SLOTS; }
+
+	// THE PARTS OF A STYLE (2026-12-19, from the concept note): 0 Color, 1 Light, 2 Neon lines, 3 Sky and weather. A part
+	// row takes only its own settings from a style, so the light of one can go with the lines of another.
+	static bool InPart(String cvar, int part)
+	{
+		static const String PARTS[] = {
+			" rsqgd_enabled rsqgd_strength rsqgd_reroll rsqgd_reroll_min rsqgd_profile rsqgd_tl_mode rstl_blend ",   // 0 Color
+			" ddz_mode ddz_preset rsqgd_daylight rsqgd_nightin rsqgd_darkboost rstl_on rstl_windows rstl_bright rstl_winbright rstl_smoke rstl_pixglow rstl_gdband rstl_gdplanes rstl_liqlight rstl_dark rstl_darkcorner rstl_darksky rstl_echo ",   // 1 Light
+			" rsqne_neon rstl_blackout rstl_wfmode rstl_grid rstl_neon rstl_gdcorner rstl_gdledge rstl_gdflat rstl_tiercol rstl_lineglow rstl_musicamt ",   // 2 Lines
+			" rsenv_weather rsenv_weather_time rsenv_weather_kind rsenv_weather_light rsenv_weather_skies rsenv_weather_hue rstl_sky rstl_skystars rstl_haze rstl_wet rstl_skymode rstl_skyamt rstl_skyhue1 rstl_skyhue2 "   // 3 Sky
+		};
+		if (part < 0) return true;
+		if (part >= PARTS.Size()) return false;
+		return PARTS[part].IndexOf(" " .. cvar.MakeLower() .. " ") >= 0;
+	}
 
 	// every setting is right, skipping settings whose mod is not loaded; false when none is loaded
-	static bool Matches(String pairs)
+	static bool Matches(String pairs, int part = -1)
 	{
 		Array<String> t;
 		pairs.Split(t, " ", TOK_SKIPEMPTY);
@@ -59,6 +82,10 @@ class RSENV_Looks ui
 		{
 			let cv = CVar.FindCVar(t[i]);
 			if (!cv) continue;
+			// (the color profile is set by a style but is not part of what it IS: any profile can be picked, or the random
+			// buttons pressed, under any style, and the row keeps the style's name; owner 2026-12-19 02:38)
+			if (t[i] ~== "rsqgd_profile") continue;
+			if (!InPart(t[i], part)) continue;
 			seen++;
 			int ty = cv.GetRealType();
 			if (ty == CVar.CVAR_String || ty == CVar.CVAR_Color)
@@ -70,7 +97,7 @@ class RSENV_Looks ui
 		return seen > 0;
 	}
 
-	static void Apply(String pairs)
+	static void Apply(String pairs, int part = -1)
 	{
 		Array<String> t;
 		pairs.Split(t, " ", TOK_SKIPEMPTY);
@@ -78,6 +105,7 @@ class RSENV_Looks ui
 		{
 			let cv = CVar.FindCVar(t[i]);
 			if (!cv) continue;
+			if (!InPart(t[i], part)) continue;
 			int ty = cv.GetRealType();
 			if (ty == CVar.CVAR_String || ty == CVar.CVAR_Color) cv.SetString(t[i + 1]);
 			else if (ty == CVar.CVAR_Float) cv.SetFloat(t[i + 1].ToDouble());
@@ -86,12 +114,12 @@ class RSENV_Looks ui
 	}
 
 	// the saved My Look, all loaded mods' parts together ("" when nothing is saved)
-	static String Mine()
+	static String Mine(int slot = 0)
 	{
 		String s = "";
 		for (int i = 0; i < 3; i++)
 		{
-			let cv = CVar.FindCVar(MyCVar(i));
+			let cv = CVar.FindCVar(MyCVar(i, slot));
 			if (cv && cv.GetString() != "") s = s .. " " .. cv.GetString();
 		}
 		return s;
@@ -106,11 +134,12 @@ class RSENV_Looks ui
 	}
 
 	// Save My Look: every setting a Look sets, as it is now, into its own mod's string
-	static int SaveMine()
+	// every setting a style sets, as it is now, one string a mod (0 Glow In The Dark, 1 Environment, 2 Texture Lights)
+	static int Now(out Array<String> part)
 	{
 		Array<String> t;
 		Look(0).Split(t, " ", TOK_SKIPEMPTY);
-		Array<String> part;
+		part.Clear();
 		part.Push(""); part.Push(""); part.Push("");
 		int n = 0;
 		for (int i = 0; i + 1 < t.Size(); i += 2)
@@ -126,12 +155,59 @@ class RSENV_Looks ui
 			part[o] = part[o] .. (part[o] == "" ? "" : " ") .. t[i] .. " " .. v;
 			n++;
 		}
+		return n;
+	}
+
+	static int SaveMine(int slot = 0)
+	{
+		Array<String> part;
+		int n = Now(part);
 		for (int o = 0; o < 3; o++)
 		{
-			let cv = CVar.FindCVar(MyCVar(o));
+			let cv = CVar.FindCVar(MyCVar(o, slot));
 			if (cv) cv.SetString(part[o]);
 		}
 		return n;
+	}
+
+	// PRINT THIS STYLE (the concept note's authoring loop: "Send me that line and a name. It becomes a built-in"): the
+	// whole style as one line, to the console and the log.
+	static void PrintNow()
+	{
+		Array<String> part;
+		Now(part);
+		String s = "";
+		for (int o = 0; o < 3; o++) if (part[o] != "") s = s .. (s == "" ? "" : " ") .. part[o];
+		int c = Current();
+		Console.Printf("RSQ STYLE LINE (%s): %s", c >= 0 ? "it matches a style on the list" : "Custom", s);
+	}
+
+	// the style a part's settings match (a built-in or a saved one), or -1: mixed
+	static int CurrentPart(int part)
+	{
+		int n = Looks();
+		for (int i = 0; i < n; i++) if (Matches(Look(i), part)) return i;
+		for (int k = 0; k < SLOTS; k++) { String m = Mine(k); if (m != "" && Matches(m, part)) return n + k; }
+		return -1;
+	}
+
+	static void ChoosePart(int i, int part)
+	{
+		if (i >= 0 && i < Looks()) Apply(Look(i), part);
+		else if (IsMine(i)) { String m = Mine(i - Looks()); if (m != "") Apply(m, part); }
+	}
+
+	// RANDOM STYLE: another built-in style than the one on now. The clock picks, not the game's dice: those are shared
+	// by every player in a net game and a menu must not roll them.
+	static int Shuffle()
+	{
+		int n = Looks();
+		if (n < 2) return -1;
+		int cur = Current();
+		int i = (MSTime() / 7) % n;
+		if (i == cur) i = (i + 1 + (MSTime() / 131) % (n - 1)) % n;
+		Apply(Look(i));
+		return i;
 	}
 
 	// the choice the settings match: a Look, My Look, or -1 (Custom)
@@ -139,15 +215,14 @@ class RSENV_Looks ui
 	{
 		int n = Looks();
 		for (int i = 0; i < n; i++) if (Matches(Look(i))) return i;
-		String m = Mine();
-		if (m != "" && Matches(m)) return n;
+		for (int k = 0; k < SLOTS; k++) { String m = Mine(k); if (m != "" && Matches(m)) return n + k; }
 		return -1;
 	}
 
 	static void Choose(int i)
 	{
 		if (i >= 0 && i < Looks()) Apply(Look(i));
-		else if (IsMine(i)) { String m = Mine(); if (m != "") Apply(m); }
+		else if (IsMine(i)) { String m = Mine(i - Looks()); if (m != "") Apply(m); }
 	}
 }
 
@@ -173,15 +248,42 @@ class OptionMenuItemRSENVLook : OptionMenuItemOptionBase
 	}
 }
 
-// The button:   RSENVLookSave "Save My Look"     (shows Saved for a moment)
-class OptionMenuItemRSENVLookSave : OptionMenuItem
+// A part's row:   RSENVLookPart "Light From", "RSENV_Looks", 1     (1 Light, 2 Neon lines, 3 Sky and weather)
+class OptionMenuItemRSENVLookPart : OptionMenuItemOptionBase
 {
-	int mSavedAt;
+	int mPart;
 
-	OptionMenuItemRSENVLookSave Init(String label)
+	OptionMenuItemRSENVLookPart Init(String label, Name values, int part)
+	{
+		Super.Init(label, 'none', values, null, 0);
+		mPart = part;
+		return self;
+	}
+
+	override int GetSelection() { return RSENV_Looks.CurrentPart(mPart); }
+	override void SetSelection(int sel) { RSENV_Looks.ChoosePart(sel, mPart); }
+
+	override int Draw(OptionMenuDescriptor desc, int y, int indent, bool selected)
+	{
+		drawLabel(indent, y, selected ? OptionMenuSettings.mFontColorSelection : OptionMenuSettings.mFontColor, isGrayed());
+		int sel = GetSelection();
+		String text = sel >= 0 ? StringTable.Localize(OptionValues.GetText(mValues, sel)) : "Mixed";
+		drawValue(indent, y, OptionMenuSettings.mFontColorValue, text, isGrayed());
+		return indent;
+	}
+}
+
+// The buttons:   RSENVLookDo "Random Style", 0     RSENVLookDo "Print This Style", 1     (show a word for a moment)
+class OptionMenuItemRSENVLookDo : OptionMenuItem
+{
+	int mWhat, mDoneAt;
+	String mSaid;
+
+	OptionMenuItemRSENVLookDo Init(String label, int what)
 	{
 		Super.Init(label, 'none');
-		mSavedAt = -1000;
+		mWhat = what;
+		mDoneAt = -1000;
 		return self;
 	}
 
@@ -189,7 +291,43 @@ class OptionMenuItemRSENVLookSave : OptionMenuItem
 
 	override bool Activate()
 	{
-		RSENV_Looks.SaveMine();
+		if (mWhat == 0)
+		{
+			int i = RSENV_Looks.Shuffle();
+			mSaid = i >= 0 ? "Done" : "";
+		}
+		else { RSENV_Looks.PrintNow(); mSaid = "In the console"; }
+		mDoneAt = Menu.MenuTime();
+		Menu.MenuSound("menu/choose");
+		return true;
+	}
+
+	override int Draw(OptionMenuDescriptor desc, int y, int indent, bool selected)
+	{
+		drawLabel(indent, y, selected ? OptionMenuSettings.mFontColorSelection : OptionMenuSettings.mFontColor);
+		if (Menu.MenuTime() - mDoneAt < 50) drawValue(indent, y, OptionMenuSettings.mFontColorValue, mSaid);
+		return indent;
+	}
+}
+
+// The button:   RSENVLookSave "Save My Style 1", 0     (the slot: 0, 1 or 2; shows Saved for a moment)
+class OptionMenuItemRSENVLookSave : OptionMenuItem
+{
+	int mSavedAt, mSlot;
+
+	OptionMenuItemRSENVLookSave Init(String label, int slot = 0)
+	{
+		Super.Init(label, 'none');
+		mSavedAt = -1000;
+		mSlot = slot;
+		return self;
+	}
+
+	override bool Selectable() { return true; }
+
+	override bool Activate()
+	{
+		RSENV_Looks.SaveMine(mSlot);
 		mSavedAt = Menu.MenuTime();
 		Menu.MenuSound("menu/choose");
 		return true;

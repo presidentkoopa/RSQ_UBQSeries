@@ -26,26 +26,8 @@ class RSQML_Guard : StaticEventHandler
 
 	// THE GUARD'S TREE (GBOVR_TREES.md 4.1 D; Gun Bonsai VR player nodes after Guard, owner 11-02):
 	//   START WITH GUARD  row rsqml_guard_start: with Gun Bonsai VR, Guard at level 1 before it is learned
-	//   PARRY             hands driven INTO the blow (PARRY_MPS toward where you face, both hands) inside Parry.window tics
-	//                     before it lands: no damage, the attacker knocked back and staggered
 	//   REFLECT GUARD     a monster's missile about to hit the raised Guard from in front is sent back at its shooter
 	//                     (gloves.zs SendBack); at level 3 a bullet is too (its damage, at the shooter)
-	//   ABSORB / RELEASE  what the Guard takes charges it (up to AbsorbRelease.cap, draining 5 a second); "both hands
-	//                     apart" (rsqml_pair 1 from Melee's own two-hand reader, twohand.zs) throws it out round you
-	const PARRY_MPS = 1.0;
-	const PARRY_KNOCK = 8.0;
-	const DRAIN_PER_SEC = 5.0;
-	int pushTic[MAXPLAYERS];
-	int upTic[MAXPLAYERS];   // the last tic the Guard was up: a parry drives the hands out of the box, so it counts after
-	Vector3 pushPrev[MAXPLAYERS * 2];
-	bool pushOk[MAXPLAYERS * 2];
-	// A SNAP TURN IS NOT A PARRY PUSH (2026-12-12, gloves.zs / shove.zs's rule, rig: /home/claude/proof/snapfire): a hand
-	// that held the pre-turn frame jumped by the turn on the frame that turned it (both hands at once, "forward" already
-	// the new facing). 2026-12-14 code read (owner: "snap turn still fires melee attacks when snap-turning rapidly"): the
-	// 12-12 rule held one stale snap at a time, and a run of snaps broke it. Now the push is read with the turn taken out
-	// (RSQML_TurnGuard, core.zs: the yaw steps of the last second, and the turn that explains the hand's move, if any).
-	RSQML_TurnGuard turnG[MAXPLAYERS];
-	double charge[MAXPLAYERS];
 
 	static RSQML_Guard Get() { return RSQML_Guard(StaticEventHandler.Find("RSQML_Guard")); }
 
@@ -70,17 +52,14 @@ class RSQML_Guard : StaticEventHandler
 		return -1;
 	}
 
-	// 2026-12-12 code read: upTic is reset here too. It was kept across a map change or a load, so after loading a save
-	// with an earlier maptime it lay in the future and the Parry's "Guard was up" test always passed: a two-hand push
-	// parried with no Guard raised.
-	override void WorldLoaded(WorldEvent e) { gdV.Clear(); gdPn.Clear(); gdTic.Clear(); for (int i = 0; i < MAXPLAYERS; i++) { guardTics[i] = 0; poseTics[i] = 0; guardBrokenUntil[i] = 0; pushTic[i] = -1000; upTic[i] = -1000; charge[i] = 0; pushOk[i * 2] = false; pushOk[i * 2 + 1] = false; } }
+	override void WorldLoaded(WorldEvent e) { gdV.Clear(); gdPn.Clear(); gdTic.Clear(); for (int i = 0; i < MAXPLAYERS; i++) { guardTics[i] = 0; poseTics[i] = 0; guardBrokenUntil[i] = 0; } }
 
 	// THE GUARD'S LEVEL: Gun Bonsai VR's (the player's), or the Guard row's level 1 without it; with Gun Bonsai VR and
 	// Start With Guard on, level 1 until it is learned
 	static int GuardLevel(PlayerPawn pmo)
 	{
 		int lv = RSQML.MoveLevel(pmo, null, "Guard", "rsqml_guard");
-		if (lv <= 0 && RSQML.GB() && RSQML.SVI("rsqml_guard_start", 0) != 0 && RSQML.SVI("rsqml_guard", 1) != 0) lv = 1;   // the Guard row still decides
+		if (lv <= 0 && RSQML.GB() && RSQML.MV((rsqml_guard_start ? 1 : 0)) != 0 && RSQML.SVI("rsqml_guard", 1) != 0) lv = 1;   // the Guard row still decides
 		return lv;
 	}
 	// a player node of the Guard's tree (0 without Gun Bonsai VR: these have no row)
@@ -97,7 +76,6 @@ class RSQML_Guard : StaticEventHandler
 			if (!playeringame[pn] || !players[pn].mo || players[pn].mo.health <= 0) { guardTics[pn] = 0; continue; }
 			let pmo = players[pn].mo;
 			RSQML_Body.Ensure(pmo);
-			if (charge[pn] > 0) charge[pn] = max(0.0, charge[pn] - DRAIN_PER_SEC / TICRATE);
 			if (GuardLevel(pmo) <= 0) { guardTics[pn] = 0; continue; }
 			Pose(pn, pmo);
 			if (guardTics[pn] >= HOLD)
@@ -147,39 +125,8 @@ class RSQML_Guard : StaticEventHandler
 			up = false;
 		}
 		else poseTics[pn] = 0;
-		// PARRY's push: both hands driven forward (where you face) at PARRY_MPS or more this tic
-		double upm = RSQML.UnitsPerMetre();
-		Vector2 fwd = (cos(pmo.angle), sin(pmo.angle));
-		int pushing = 0;
-		if (!turnG[pn]) turnG[pn] = new('RSQML_TurnGuard');
-		turnG[pn].Note(pmo.angle);
-		for (int h = 0; h < 2; h++)
-		{
-			Vector3 hp; bool ok;
-			[hp, ok] = RSQML_Hands.Pos(pmo, h);
-			int i = pn * 2 + h;
-			if (ok && pushOk[i])
-			{
-				// 2026-11-03: the hand against the BODY (RSQML_HandSync.Body). This read (hp - pos) - (pushPrev - Prev),
-				// but Prev is already this tic's position when WorldTick runs (P_Ticker clears interpolation first), so it
-				// was the hand's WORLD step: walking forward with the guard up read as a 4.9 m/s push, over PARRY_MPS.
-				Vector3 relNow = hp - RSQML_HandSync.Body(pmo);
-				Vector3 v = relNow - pushPrev[i];
-				double ta = turnG[pn].Fit(pushPrev[i], relNow);
-				if (ta != 0)
-				{
-					Vector3 left = relNow - RSQML_TurnGuard.TurnBy(pushPrev[i], ta);
-					if (left.Length() < v.Length()) v = left;
-				}
-				if ((v.xy dot fwd) * TICRATE / upm >= PARRY_MPS) pushing++;
-			}
-			pushPrev[i] = hp - RSQML_HandSync.Body(pmo);
-			pushOk[i] = ok;
-		}
-		if (pushing == 2) pushTic[pn] = level.maptime;
 		int was = guardTics[pn];
 		guardTics[pn] = up ? min(was + 1, 1000) : 0;
-		if (guardTics[pn] >= HOLD) upTic[pn] = level.maptime;
 		if (RSQML.Debug() > 0 && (guardTics[pn] == HOLD || (was >= HOLD && !up)))
 			Console.Printf("RSQML guard: %s at t%d", up ? "UP" : "down", level.maptime);
 	}
@@ -215,7 +162,7 @@ class RSQML_Guard : StaticEventHandler
 		if (RSQML.Debug() > 0) Console.Printf("RSQML guard flash: %.1f %.1f %.1f from the eyes", d.x * 12, d.y * 12, d.z * 12);
 	}
 
-	// A PERFECT (Parry, Reflect Guard): kiddolink's white burst where the Guard flash is, frames by the node's level
+	// A PERFECT (Reflect Guard): kiddolink's white burst where the Guard flash is, frames by the node's level
 	static void Perfect(PlayerPawn pawn, Actor from, double size, int frames)
 	{
 		Vector3 eye = RSQML_Hands.EyePos(pawn);
@@ -232,12 +179,7 @@ class RSQML_Guard : StaticEventHandler
 	{
 		int pn = pawn.PlayerNumber();
 		if (pn < 0 || pn >= MAXPLAYERS || damage <= 0) return damage;
-		// PARRY's reach: driving the hands into the blow carries them out of the Guard's box, so a parry counts while the
-		// Guard was up within the parry window (both the push and the Guard), not only while it is up now
-		int paLv = Node(pawn, "Parry");
-		int paWin = paLv > 0 ? int(RSQML.Num("Parry.window", paLv, 0, 4)) : -1;
-		bool parry = paLv > 0 && level.maptime - pushTic[pn] <= paWin && level.maptime - upTic[pn] <= paWin;
-		if (guardTics[pn] < HOLD && !parry) return damage;
+		if (guardTics[pn] < HOLD) return damage;
 		int lv = GuardLevel(pawn);
 		if (lv <= 0) return damage;
 		// where the blow came from: a missile from where it is, anything else from who struck (a hazard with no
@@ -246,29 +188,6 @@ class RSQML_Guard : StaticEventHandler
 		if (!from || from == pawn) return damage;
 		if (Actor.absangle(pawn.AngleTo(from), pawn.angle) > ARC) return damage;
 		bool dbg = RSQML.Debug() > 0;
-		int absLv = Node(pawn, "AbsorbRelease");
-		// PARRY: the hands went into the blow just before it landed: nothing gets through, the attacker reels
-		if (parry)
-		{
-			if (source && source != pawn && source.health > 0 && !source.player)
-			{
-				if (!source.bDontThrust)
-				{
-					double a = pawn.AngleTo(source);
-					double k = clamp(100.0 / max(source.mass, 1.0), 0.1, 1.5) * (source.bBoss ? 0.3 : 1.0);
-					source.vel.xy += (cos(a), sin(a)) * PARRY_KNOCK * k;
-				}
-				RSQML.Stagger(source, int(RSQML.Num("Parry.stagger", paLv, 0, 26)));
-				RSQML.Touch("parry", pawn, source);
-			}
-			Flash(pawn, from);
-			Perfect(pawn, from, 1.0, RSQML_Burst.ByLevel(paLv, 3));
-			RSQ_Buzz.Start(pawn, 0, 1.0, 8);
-			RSQ_Buzz.Start(pawn, 1, 1.0, 8);
-			if (absLv > 0) AddCharge(pn, absLv, damage);
-			if (dbg) Console.Printf("RSQML guard: PARRY of %d from %s (pushed %d tics before)", damage, from.GetClassName(), level.maptime - pushTic[pn]);
-			return 0;
-		}
 		// REFLECT GUARD 3: a bullet (no missile) is sent back at whoever fired it
 		int rfLv = Node(pawn, "ReflectGuard");
 		if (rfLv >= 3 && from == source && source && source.health > 0 && !source.player && dtype != 'Melee' && pawn.Distance2D(source) > 96 && damage < RSQML.Num("Guard.break", lv, 0, 35))
@@ -277,7 +196,6 @@ class RSQML_Guard : StaticEventHandler
 			Flash(pawn, from);
 			Perfect(pawn, from, 0.6, 0);
 			RSQML.Touch("guard.reflect", pawn, source);
-			if (absLv > 0) AddCharge(pn, absLv, damage);
 			if (dbg) Console.Printf("RSQML guard: bullet of %d sent back at %s for %d", damage, source.GetClassName(), back);
 			source.DamageMobj(pawn, pawn, back, 'Hitscan', DMG_THRUSTLESS);
 			return 0;
@@ -304,54 +222,10 @@ class RSQML_Guard : StaticEventHandler
 		// A FULL BLOCK (owner 2026-12-15, tooltip sheet: "blocks incoming forward damage"): nothing gets through. It was
 		// 60% at level 1 (Gun Bonsai VR's Guard.soak, 10% less a level); a blow over Guard.break still breaks it, above.
 		int left = 0;
-		if (absLv > 0) AddCharge(pn, absLv, damage - left);
 		if (dbg) Console.Printf("RSQML guard: soaked %d -> %d from %s", damage, left, from.GetClassName());
 		RSQML.Touch("guard", pawn, source);
 		if (source && source != pawn && !source.player) NoteGuarded(source, pn);   // RSQ Score's Rope-a-Dope (11-09)
 		return left;
-	}
-
-	// ABSORB: what the Guard took goes into the charge, up to the cap
-	void AddCharge(int pn, int lv, double amount)
-	{
-		if (amount <= 0) return;
-		charge[pn] = min(charge[pn] + amount, RSQML.Num("AbsorbRelease.cap", lv, 0, 150));
-		if (RSQML.Debug() > 0) Console.Printf("RSQML guard: charge %.0f", charge[pn]);
-	}
-
-	// RELEASE ("both hands apart", twohand.zs): the charge goes out round you, each monster in reach takes
-	// it and is thrown back. 1 when there was a charge to throw.
-	int Release(PlayerPawn pmo)
-	{
-		int pn = pmo.PlayerNumber();
-		int lv = Node(pmo, "AbsorbRelease");
-		if (lv <= 0 || charge[pn] < 1) return 0;
-		int dmg = int(charge[pn]);
-		charge[pn] = 0;
-		double r = RSQML.Num("AbsorbRelease.radius", lv, 0, 4.0) * RSQML.UnitsPerMetre();
-		int n = 0;
-		let it = BlockThingsIterator.Create(pmo, r);
-		while (it.Next())
-		{
-			let o = it.thing;
-			if (!RSQML.IsFoe(pmo, o) || pmo.Distance2D(o) > r + o.radius) continue;
-			if (o.pos.z > pmo.pos.z + pmo.height + 32 || o.pos.z + o.height < pmo.pos.z - 32) continue;
-			n++;
-			RSQML.Touch("guard.release", pmo, o);
-			o.DamageMobj(pmo, pmo, dmg, 'Melee', DMG_THRUSTLESS);
-			if (!o || o.health <= 0 || o.bDontThrust) continue;
-			double a = pmo.AngleTo(o);
-			double k = clamp(100.0 / max(o.mass, 1.0), 0.1, 1.5) * (o.bBoss ? 0.3 : 1.0);
-			o.vel.xy += (cos(a), sin(a)) * 12.0 * k;
-			o.vel.z += 4.0 * k;
-		}
-		pmo.A_StartSound("rsqml/fx/release", CHAN_AUTO, CHANF_OVERLAP, 1.0);
-		RSQML_Spark.Guard(RSQML_Hands.EyePos(pmo) + (cos(pmo.angle), sin(pmo.angle), 0) * 12.0);
-		RSQML_Burst.At("RSQML_BurstE", pmo.pos + (0, 0, pmo.height * 0.5), 2.0, 0);
-		RSQ_Buzz.Start(pmo, 0, 1.0, 12);
-		RSQ_Buzz.Start(pmo, 1, 1.0, 12);
-		if (RSQML.Debug() > 0) Console.Printf("RSQML guard: RELEASE %d round you (%.0f units), %d hit", dmg, r, n);
-		return 1;
 	}
 
 	// REFLECT GUARD: a monster's missile about to hit you from in front, while the Guard is up, goes back at its shooter
@@ -370,15 +244,12 @@ class RSQML_Guard : StaticEventHandler
 			if (pmo.Distance2D(m) > reach) continue;
 			if (m.pos.z + m.height < pmo.pos.z || m.pos.z > pmo.pos.z + pmo.height + 8) continue;
 			if (Actor.absangle(pmo.AngleTo(m), pmo.angle) > ARC) continue;
-			int dmg = m.GetMissileDamage(7, 1);   // the roll it would have hit you for (Doom's own: damage x 1-8)
 			Vector3 d = level.Vec3Diff(eye, m.pos);
 			Vector3 at = eye + (d.Length() > 0.01 ? d.Unit() : (cos(pmo.angle), sin(pmo.angle), 0)) * 12.0;
 			gl.SendBack(pmo, m, from, at, 1.0, RSQML.Num("ReflectGuard.mult", lv, 0, 1.25), null, (cos(pmo.angle), sin(pmo.angle), 0), 2);
 			Flash(pmo, m);
 			Perfect(pmo, m, 0.6, RSQML_Burst.ByLevel(lv, 3));
 			RSQML.Touch("guard.reflect", pmo, from);
-			int absLv = Node(pmo, "AbsorbRelease");
-			if (absLv > 0) AddCharge(pn, absLv, dmg);
 			if (RSQML.Debug() > 0) { String fn = from.GetClassName(); Console.Printf("RSQML guard: REFLECT %s back at %s", m.GetClassName(), fn); }
 		}
 	}
@@ -395,7 +266,13 @@ class RSQML_Body : Inventory
 
 	static void Ensure(PlayerPawn pmo)
 	{
-		if (pmo && !pmo.FindInventory("RSQML_Body")) pmo.GiveInventoryType("RSQML_Body");
+		if (!pmo) return;
+		int n = pmo.PlayerNumber();
+		let k = n >= 0 && n < MAXPLAYERS ? RSQML_Sim.Get() : null;
+		if (k && k.body[n] && k.body[n].owner == pmo) return;
+		Inventory b = pmo.FindInventory("RSQML_Body");
+		if (!b) b = pmo.GiveInventoryType("RSQML_Body");
+		if (k) k.body[n] = b;
 	}
 
 	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)

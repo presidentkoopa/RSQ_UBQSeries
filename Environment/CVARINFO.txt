@@ -1,6 +1,9 @@
+// SCOPE (2026-12-21, rebuild lane; the owner's yes at 15:35): these settings are `nosave`, not `server`, as in the rest of the series since
+// 2026-12-07 (Whip/CVARINFO.txt:4-7): a savegame carries a server cvar and loading it put the saved value back over the menu's.
+// nosave is still the host's setting, the same on every machine, kept in the config. Each started once from its default.
 // RSQ Environment (owner 2026-12-16: FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow, optimized
-// and merged into one series pk3). Looks and sounds only: nosave (this machine), except the voice count, which decides
-// how many actors spawn (server).
+// and merged into one series pk3). Looks and sounds only: nosave. The voice count decides
+// how many actors spawn: the host's value on every machine, which nosave still is (it was `server` until 2026-12-21).
 
 // WORLD (FancyWorld v3: zscript/rsenv/handler.zs, doors.zs, palette.zs)
 nosave bool  rsenv_world       = true;   // World: wall, floor and ceiling textures make their sounds; doors sound like their material; liquid pops
@@ -11,7 +14,7 @@ nosave bool  rsenv_debug       = false;  // print each map's emitter count and b
 
 // AMBIENCE (Universal Ambience + Ambient Decorations: zscript/rsenv/ambience.zs)
 nosave bool  rsenv_ambience    = true;   // Ambience: rooms, liquids, skies and decorations hum, drip and burn
-server int   rsenv_amb_voices  = 6;      // Ambient Voices: pooled voices per player (decides how many actors: server)
+nosave int   rsenv_amb_voices  = 6;      // Ambient Voices: pooled voices per player (decides how many actors: the host's value)
 nosave float rsenv_amb_vol     = 1.0;    // Ambience Volume
 
 // WEATHER (the places: zscript/rsenv/weather.zs)
@@ -20,12 +23,16 @@ nosave int   rsenv_weather_intensity = 1;     // 0 Mild (the storm never past ha
 nosave bool  rsenv_weather_fight     = true;  // Follows the Fight: RSQ Miniboss's director and Boss meter pull the storm up; it breaks when a fight ends
 nosave int   rsenv_weather_skies     = 1;     // Weather Skies: 0 Off, 1 On (the day's sky with a Time of Day; a peak's storm sky), 2 Always (the day's sky even with the map's own time)
 nosave int   rsenv_weather_time      = 1;     // Time of Day: 0 the map's own, 1 Random (each map), 2 Next Each Map (dawn, day, dusk, night, one a map), 3 After Dark (dusk or night), 4 Daytime (dawn or day)
+nosave int   rsenv_weather_daylen    = 24;    // Day Length: minutes for a whole day and night to pass while you play (the sun moves, the time of day changes); 0 the time stands still for the map
 nosave int   rsenv_weather_kind      = 0;     // Kind of Day: 0 Random (each map), 1 Nice, 2 Overcast, 3 Snow, 4 Storm, 5 Dread
 nosave bool  rsenv_weather_light     = true;  // Light the Day: open-sky rooms take the time's and the kind's light colour (never the light level: Glow In The Dark's)
 nosave bool  rsenv_weather_snow      = true;  // Snow Settles: snow and Mars' frost whiten open floors
 nosave float rsenv_weather_size      = 1.0;   // Weather Size: every drop, flake, wisp and ember drawn this much bigger or smaller
+nosave int   rsenv_weather_hue       = -1;    // Weather Color: -1 as it falls; 0 to 359 a hue round the color wheel that the rain, snow, ash and dust take (360: white)
 nosave float rsenv_weather_amount    = 1.0;   // how much falls, blows and rises, 0..3
 nosave string rsenv_mylook          = "";    // My Look: the RSQ Look settings this mod owns, saved by Save My Look (rslook.zs)
+nosave string rsenv_mylook2 = "";   // My Style 2 (rslook.zs)
+nosave string rsenv_mylook3 = "";   // My Style 3 (rslook.zs)
 nosave float rsenv_weather_hold      = 0.0;   // Hold Storm Level: 0 follows the weather; above 0 holds the storm there (testing)
 nosave float rsenv_rain_vol          = 1.0;
 nosave float rsenv_wind_vol          = 1.0;

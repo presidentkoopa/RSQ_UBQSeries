@@ -61,7 +61,7 @@ class RS_ScoreDakkaFire : Actor
 	static bool Wanted(Actor who)
 	{
 		if (!who || !who.player) return true;
-		let cv = CVar.GetCVar("rs_score_revivelook", who.player);
+		let cv = RSSC_CvKeep.Get("rs_score_revivelook", who.player);
 		return !cv || cv.GetInt() == 0;
 	}
 

@@ -29,7 +29,30 @@ extend class RSTL_Handler
 	Array<int> sLamp0;              // the first lamp that reached it (the room whose light dims it)
 	Array<int> sState;              // 0 to be worked out, 1 ready
 	Array<int> sRunFirst, sRunCount;
-	Array<int> runPos, runCol;      // x0 | x1 << 6 | y << 12 ; colour
+	Array<int> runPos, runCol;      // x0 | x1 << 6 | y << 12 | (rows - 1) << 17 ; colour
+	// A run is joined to the same run in the row above it (rebuild lane 2026-12-22): one fill for up to BAND rows, never across a
+	// band's edge, because the field paints a band at a time. A save from before holds runs of one row, which read the same.
+	const BAND = 8;
+	private transient int jnAt[G];      // the last run that began at this texel
+	int RunPut(Array<int> pos, Array<int> cols, int first, int x0, int x1, int y, int c)
+	{
+		int i = jnAt[x0], xx = x0 | (x1 << 6);
+		if ((y & (BAND - 1)) && i >= first && i < pos.Size() && (pos[i] & 4095) == xx && cols[i] == c && ((pos[i] >> 12) & 31) + (pos[i] >> 17) + 1 == y)
+		{
+			pos[i] += 1 << 17;
+			return 0;
+		}
+		jnAt[x0] = pos.Size();
+		pos.Push(xx | (y << 12)); cols.Push(c);
+		return 1;
+	}
+	// FIELD (experimental, field.zs): the same picture's second layer, the strongest lamp's height over each texel
+	// (walls, ceilings and things read it to know how high the light hangs), and each sheet's version.
+	Array<int> sRun2First, sRun2Count, run2Pos, run2Col;
+	// ... and its third: the sky's light as geometry (windows.zs). R: the spill (its square root), G: the sun, B: the door
+	// that light came through (door + 1, wrapped into 1..255; 0 none).
+	Array<int> sRun3First, sRun3Count, run3Pos, run3Col;
+	Array<int> sVer;                // > 0: its runs are good (the number goes up with every new picture); <= 0: none
 	Array<int> sTile;               // the canvas showing it, or -1
 	Array<int> pS, pL;              // which lamp reaches which sheet
 	int pairAt;                     // lamps below this have their sheets
@@ -47,6 +70,7 @@ extend class RSTL_Handler
 	transient bool jLampSet;
 	transient Array<int> jLamps;
 	transient Array<double> gR, gG, gB;
+	transient Array<double> gTv, gTz, gTh;              // the strongest lamp on each texel: its light, its height, its height over this floor
 	transient Array<int> gOk;       // floor texels: -2 not asked, 1 this floor, 0 a drop (the sheet would hang in the air), 2 hidden (rock, or a higher floor)
 	transient double lH, lR, lI, lRf;                   // the lamp on a floor: height, reach, strength, radius on the floor
 	transient double lCx, lCy, lMx0, lMx1, lMy0, lMy1;  // the lamp on a wall: its place and its part, in canvas units
@@ -86,6 +110,8 @@ extend class RSTL_Handler
 		int s = sKey.Size();
 		sKey.Push(key); sOx.Push(ox); sOy.Push(oy); sOz.Push(oz); sUx.Push(ux); sUy.Push(uy); sRef.Push(ref); sLamp0.Push(lamp);
 		sState.Push(0); sRunFirst.Push(0); sRunCount.Push(0); sTile.Push(-1);
+		sRun2First.Push(0); sRun2Count.Push(0); sVer.Push(0);
+		sRun3First.Push(0); sRun3Count.Push(0);
 		keyMap.Insert(key, s);
 		return s;
 	}
@@ -104,6 +130,8 @@ extend class RSTL_Handler
 		double h = rZ[i] - fz, st = rStr[i], reach = rReach[i];
 		if ((fl & F_FLAT) && !(fl & F_CEIL))
 		{
+			// (the field's pools throw a lit floor's light in the floor's own shape: rooms.zs)
+			if (FieldMode() && rstl_room && rstl_liquid) return false;
 			// a lit floor: a glow round it
 			lH = 0; lR = clamp(reach * 0.8, 40, 200); lI = 0.3 * st; lRf = lR;
 			return true;
@@ -190,6 +218,7 @@ extend class RSTL_Handler
 	void Stale(int s)
 	{
 		sState[s] = 0;
+		if (sVer[s] > 0) { sVer[s] = -sVer[s]; fldSerial++; }
 		if (sTile[s] >= 0) Release(sTile[s]);
 		if (jOn && jSheet == s) jOn = false;
 	}
@@ -212,11 +241,12 @@ extend class RSTL_Handler
 	// ======================================================================================================
 	void StartJob(int s)
 	{
+		while (sRun3First.Size() < sKey.Size()) { sRun3First.Push(0); sRun3Count.Push(0); }       // a save from before the sky layer
 		jOn = true; jSheet = s; jStage = 0; jLampAt = 0; jLampSet = false;
 		jLamps.Clear();
 		for (int p = 0; p < pS.Size(); p++) if (pS[p] == s && !(rFlags[pL[p]] & (F_DEAD | F_YIELD))) jLamps.Push(pL[p]);
-		if (gR.Size() != G * G) { gR.Resize(G * G); gG.Resize(G * G); gB.Resize(G * G); gOk.Resize(G * G); }
-		for (int k = 0; k < G * G; k++) { gR[k] = 0; gG[k] = 0; gB[k] = 0; gOk[k] = -2; }
+		if (gR.Size() != G * G) { gR.Resize(G * G); gG.Resize(G * G); gB.Resize(G * G); gOk.Resize(G * G); gTv.Resize(G * G); gTz.Resize(G * G); gTh.Resize(G * G); }
+		for (int k = 0; k < G * G; k++) { gR[k] = 0; gG[k] = 0; gB[k] = 0; gOk[k] = -2; gTv[k] = 0; gTz[k] = 0; gTh[k] = 0; }
 		if (!tracer) tracer = new("LineTracer");
 		WindowJobStart(s);       // windows.zs: the windows that reach it, and the sky's state now
 	}
@@ -331,7 +361,16 @@ extend class RSTL_Handler
 							}
 						}
 					}
-					if (v > 0) { gR[idx] += v * cr; gG[idx] += v * cg; gB[idx] += v * cb; }
+					if (v > 0)
+					{
+						gR[idx] += v * cr; gG[idx] += v * cg; gB[idx] += v * cb;
+						if (!wall && v > gTv[idx])
+						{
+							gTv[idx] = v;
+							if (lH > 0) { gTz[idx] = rZ[i]; gTh[idx] = lH; }
+							else { gTz[idx] = sOz[s] + 14; gTh[idx] = 14; }       // a lit floor: its glow hugs the floor
+						}
+					}
 					if (++jx > jx1) { jx = jx0; if (++jy > jy1) { lampDone = true; break; } }
 				}
 				if (lampDone) { jLampAt++; jLampSet = false; }
@@ -342,6 +381,30 @@ extend class RSTL_Handler
 		{
 			// Light runs up to a wall, not to a texel short of it: a texel hidden in the wall takes the light of the
 			// lit floor beside it, so the smoothing has something to blend toward.
+			if (!wall && FieldMode() && jWins.Size() && gSk.Size() == G * G)
+			{
+				// the sky's layer first, the same way (it marks nothing, so the lamps' pass below is not disturbed)
+				for (int y = 0; y < G; y++)
+					for (int x = 0; x < G; x++)
+					{
+						int idx = y * G + x;
+						if (gOk[idx] == 1 || gOk[idx] == 0 || gSk[idx] > 0 || gSu[idx] > 0) continue;
+						int best = -1; double bv = 0.004;
+						for (int ny = max(0, y - 1); ny <= min(G - 1, y + 1); ny++)
+							for (int nx = max(0, x - 1); nx <= min(G - 1, x + 1); nx++)
+							{
+								int n = ny * G + nx;
+								if (gOk[n] != 1) continue;
+								double sum = gSk[n] + gSu[n];
+								if (sum > bv) { bv = sum; best = n; }
+							}
+						if (best < 0) continue;
+						if (gOk[idx] == -2) gOk[idx] = FloorOk(sOx[s] + (x + 0.5) * TEXEL, sOy[s] - (y + 0.5) * TEXEL, sOz[s]);
+						if (gOk[idx] != 2) continue;
+						gSkTop[idx] = -1;       // filled: marked so it is not a source itself (gOk is left alone)
+						gSk[idx] = gSk[best]; gSu[idx] = gSu[best]; gId[idx] = gId[best];
+					}
+			}
 			if (!wall)
 			{
 				for (int y = 0; y < G; y++)
@@ -363,6 +426,7 @@ extend class RSTL_Handler
 						if (gOk[idx] != 2) continue;
 						gOk[idx] = 3;       // filled: not a source for its own neighbours
 						gR[idx] = gR[best]; gG[idx] = gG[best]; gB[idx] = gB[best];
+						gTv[idx] = gTv[best]; gTz[idx] = gTz[best]; gTh[idx] = gTh[best];
 					}
 			}
 			jStage = 2;
@@ -386,12 +450,71 @@ extend class RSTL_Handler
 				}
 				if (col != last)
 				{
-					if (last) { runPos.Push(x0 | (x << 6) | (y << 12)); runCol.Push(last); n++; }
+					if (last) n += RunPut(runPos, runCol, sRunFirst[s], x0, x, y, last);
 					x0 = x; last = col;
 				}
 			}
 		}
 		sRunCount[s] = n;
+		// FIELD: the second layer, as runs too. R,G: the lamp's height + 16384 (15 bits); B: its height over the floor / 4.
+		sRun2First[s] = run2Pos.Size();
+		int n2 = 0;
+		if (!wall)
+		{
+			for (int y = 0; y < G; y++)
+			{
+				int x0 = 0, last = 0;
+				for (int x = 0; x <= G; x++)
+				{
+					int col = 0;
+					if (x < G)
+					{
+						int idx = y * G + x;
+						int r = int(sqrt(Ease(gR[idx])) * 255) & ~7, g = int(sqrt(Ease(gG[idx])) * 255) & ~7, b = int(sqrt(Ease(gB[idx])) * 255) & ~7;
+						if (r >= 16 || g >= 16 || b >= 16)
+						{
+							double lz = gTz[idx], lh = gTh[idx];
+							if (gTv[idx] <= 0) { lz = sOz[s] + 96; lh = 96; }        // window light: as if from head height and a half
+							int zq = clamp(int(lz) + 16384, 1, 32767), hq = clamp(int(lh / 4), 1, 255);
+							col = 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | hq;
+						}
+					}
+					if (col != last)
+					{
+						if (last) n2 += RunPut(run2Pos, run2Col, sRun2First[s], x0, x, y, last);
+						x0 = x; last = col;
+					}
+				}
+			}
+		}
+		sRun2Count[s] = n2;
+		// FIELD: the third layer, the sky's light
+		sRun3First[s] = run3Pos.Size();
+		int n3 = 0;
+		if (!wall && FieldMode() && jWins.Size() && gSk.Size() == G * G)
+		{
+			for (int y = 0; y < G; y++)
+			{
+				int x0 = 0, last = 0;
+				for (int x = 0; x <= G; x++)
+				{
+					int col = 0;
+					if (x < G)
+					{
+						int idx = y * G + x;
+						int r = int(sqrt(min(1.0, gSk[idx])) * 255) & ~7, g = int(sqrt(min(1.0, gSu[idx])) * 255) & ~7;      // (how much of the texel the sun's patch covers: the patch's edge is soft)
+						if (r >= 16 || g) col = 0xFF000000 | (r << 16) | (g << 8) | (gId[idx] ? ((gId[idx] - 1) % 255) + 1 : 0);
+					}
+					if (col != last)
+					{
+						if (last) n3 += RunPut(run3Pos, run3Col, sRun3First[s], x0, x, y, last);
+						x0 = x; last = col;
+					}
+				}
+			}
+		}
+		sRun3Count[s] = n3;
+		sVer[s] = abs(sVer[s]) + 1; fldSerial++;
 		sState[s] = 1;
 		if (sTile[s] >= 0) tGen[sTile[s]]++;     // shown already (a Rework): the painter paints the new picture
 		if (rstl_debug)

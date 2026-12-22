@@ -76,7 +76,7 @@ class wr_VoxSize play
 			string text = Wads.ReadLump(lump);
 			if (text.IndexOf("RSV_") >= 0) ReadLent(text);
 		}
-		let dc = CVar.FindCVar("wr_debug");
+		let dc = RSQWR_CvKeep.Find("wr_debug");
 		if (dc && dc.GetBool()) Console.Printf("WR voxel sizes: %d VOXELDEF lumps read %d ms, MODELDEF %d ms (%d lent)", mDefs.Size(), t1 - t0, MSTime() - t1, mLW.CountUsed());
 	}
 
@@ -274,7 +274,7 @@ class wr_VoxCache : StaticEventHandler
 			wr_VoxSize.Size(TexMan.GetName(t));
 			n++;
 		}
-		let dc = CVar.FindCVar("wr_debug");
+		let dc = RSQWR_CvKeep.Find("wr_debug");
 		if (dc && dc.GetBool()) Console.Printf("WR voxel sizes ready for %d carried guns: %d ms", n, MSTime() - t0);
 	}
 }

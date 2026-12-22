@@ -61,8 +61,8 @@ class RS_BrownRevenant : Actor   // CH Revenants.txt:19 -- gate CH_Brown
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -83,8 +83,8 @@ class RS_CyanRevenant : Actor   // CH Revenants.txt:249 -- gate CH_Cyan
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -105,8 +105,8 @@ class RS_AbyssRevenant : Actor   // CH Revenants.txt:562 -- gate CH_Abyssmal
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -128,7 +128,7 @@ class RS_FireBLURevenant : Actor   // CH Revenants.txt:805 -- gate CH_FireBLUES
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_fireblu', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_fireblu == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_Colourset1",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -147,7 +147,7 @@ class RS_GrayRevenant : Actor   // CH Revenants.txt:1154 -- gate CH_Grayscale
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_gray', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_gray == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_Colourset1",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -166,12 +166,12 @@ class RS_BlackRevenant : Actor   // CH Revenants.txt:2953 -- gates CH_BlackBossy
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_blackboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_blackboss == 1, "First");
 		Goto Third;
 	First:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 1, "EX1");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 2, "EX2");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 3, "EX3");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 1, "EX1");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 2, "EX2");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 3, "EX3");
 		TNT1 A 0 A_SpawnItemEx("RS_BlackRevenant3",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
 		Stop;
 	EX1No:
@@ -202,7 +202,7 @@ class RS_WhiteRevenant : Actor   // CH Revenants.txt:4457 -- gate CH_WhiteBossy
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_whiteboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_whiteboss == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_WhiteRevenant2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -393,7 +393,7 @@ class RS_CyanRevenant2 : Actor   // CH Revenants.txt:271
 		SREV A 0 A_JumpIfInTargetLOS("Jumpy",0,JLOSF_DEADNOJUMP,750);
 		Goto See;
 	Jumpy:
-		SREV A 2 A_JumpIf(RS_Zom.CV('rs_ch_cyanbounce', 0) == 1, "See2");
+		SREV A 2 A_JumpIf(rs_ch_cyanbounce == 1, "See2");
 		SREV A 1 ThrustThingZ(0,64,0,0);
 		SREV A 1 ThrustThing(int(angle-randompick(90,130,180,230,270)),12,0,0);
 		SREV A 2;
@@ -1577,8 +1577,8 @@ class RS_YellowRevenant : Actor   // CH Revenants.txt:2311
 		REVN A 0;
 		Goto Scripted;
 	Scripted:
-		REVN A 0 A_JumpIf(RS_Zom.CV('rs_ch_yellowrev', 0) == 1, "Script1");
-		REVN A 0 A_JumpIf(RS_Zom.CV('rs_ch_yellowrev', 0) == 2, "Script2");
+		REVN A 0 A_JumpIf(rs_ch_yellowrev == 1, "Script1");
+		REVN A 0 A_JumpIf(rs_ch_yellowrev == 2, "Script2");
 	Script3:
 		REVN A 0 { bNOCLIP = true; }   // CH: a_changeflag("noclip",true)
 		SKUL A 0 A_SpawnItemEx("RS_SpecialSoul",0,-5,6,0,0,0,0,SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_TRANSFERAMBUSHFLAG);

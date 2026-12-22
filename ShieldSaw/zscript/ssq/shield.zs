@@ -42,15 +42,15 @@ class SSQ_ShieldSaw : Weapon
 	// the held frame for the rev: A closed, B-D opening, E-H blades deploying then spinning
 	clearscope int Frame()
 	{
-		int n = SSQ_Handler.SVI('ssq_rev_tics', 21);
+		int n = ssq_rev_tics;
 		if (n <= 0) n = 1;
 		int f = int(floor(rev * 7.0 / n + 0.5));
 		if (rev >= n) f = 5 + (Level.maptime / 2) % 3;	// spinning: F G H cycle the blade frames 5-7
 		return clamp(f, 0, 7);
 	}
 
-	clearscope bool Revved() { return rev >= SSQ_Handler.SVI('ssq_rev_tics', 21); }
-	clearscope double RevFrac() { int n = SSQ_Handler.SVI('ssq_rev_tics', 21); return n > 0 ? clamp(rev / double(n), 0, 1) : 1; }
+	clearscope bool Revved() { return rev >= ssq_rev_tics; }
+	clearscope double RevFrac() { int n = ssq_rev_tics; return n > 0 ? clamp(rev / double(n), 0, 1) : 1; }
 
 	void StopRev()
 	{
@@ -123,7 +123,7 @@ class SSQ_ShieldSaw : Weapon
 		if (!p) return;
 		// no WRF flags that fire: the off trigger is ours
 		A_WeaponReady(WRF_NOFIRE | WRF_NOBOB | WRF_NOSWITCH);
-		int n = SSQ_Handler.SVI('ssq_rev_tics', 21);
+		int n = ssq_rev_tics;
 		bool trig = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;	// the off trigger arrives as alt fire too (state.zs)	// off primary held revs (main primary stays the gun's)
 		if (trig) { if (invoker.rev < n) invoker.rev++; }
 		else if (invoker.rev > 0) invoker.rev = max(0, invoker.rev - 2);

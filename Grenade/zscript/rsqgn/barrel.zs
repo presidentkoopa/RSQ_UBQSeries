@@ -226,15 +226,15 @@ class RSQGN_NeonSpike : RSQGN_Barrel
 // already standing keep their class (ours fall back to the stock death when Barrels is off, see Death above).
 class RSQGN_BarrelSwap : StaticEventHandler
 {
-	static bool On()          { let c = RSQGN_CvKeep.Find("rsqgn_barrel_on"); return !c || c.GetBool(); }
-	static bool ReplacesBD()  { let c = RSQGN_CvKeep.Find("rsqgn_barrel_replace_bd"); return c && c.GetBool(); }
+	static bool On()          {  return rsqgn_barrel_on; }
+	static bool ReplacesBD()  {  return rsqgn_barrel_replace_bd; }
 	static bool BDBarrel()
 	{
-		String n = "ExplosiveBarrel1";
+		Name n = 'ExplosiveBarrel1';
 		class<Actor> c = n;
 		return c != null;
 	}
-	static int Kind()         { let c = RSQGN_CvKeep.Find("rsqgn_barrel_kind"); return c ? c.GetInt() : 0; }
+	static int Kind()         {  return rsqgn_barrel_kind; }
 	static double Debris()    { let c = RSQGN_CvKeep.Find("rsqgn_barrel_debris"); return c ? clamp(c.GetFloat(), 0.0, 1.0) : 1.0; }
 	static int Cap()          { let c = RSQGN_CvKeep.Find("rsqgn_barrel_cap"); return c ? clamp(c.GetInt(), 50, 4000) : 600; }
 

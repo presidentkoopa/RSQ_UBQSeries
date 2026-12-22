@@ -14,13 +14,13 @@
 // gets that many player levels waiting, chosen one at a time as any other. Once a game (rsqStartGiven, saved).
 class RSQGB_Growth : EventHandler
 {
-	static int CI(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
+	static int CI(Name n, int d) { let c = RSQGB_CvKeep.Find(n); return c ? c.GetInt() : d; }
 
 	// EXPANDED GUN BONSAI (owner 2026-12-19 02:55: "i do not want my mods' behavior changed unless the player chooses to opt
 	// into this expanded GB system"): one row, rsq_gb_expanded1, OFF by default. Off: no player XP without a gun, no
 	// Overcharge, none of the series' player upgrades is offered or acts, RSQ Miniboss gives no player levels and no helmet,
 	// and every other RSQ mod reads 0 for its card ("perk") -- each behaves as it does without Gun Bonsai VR.
-	static clearscope bool Expanded() { let c = CVar.FindCVar("rsq_gb_expanded1"); return c && c.GetInt() != 0; }
+	static clearscope bool Expanded() {  return rsq_gb_expanded1 != 0; }
 	// A MONSTER RAISED FROM THE DEAD PAYS A QUARTER OF ITS XP (owner 2026-12-19 06:38, design/ECONOMY.md 6.9): XP is damage
 	// dealt, so an Arch-vile's raise or an Abyss monster's second life paid a body's XP again in full. A raised body is
 	// marked here (RSQGB_Risen) and PerPlayerStats GetXPForDamage reads the mark by name: x Risen Monster XP
@@ -59,7 +59,7 @@ class RSQGB_Growth : EventHandler
 			let st = TFLV_PerPlayerStats.GetStatsFor(players[i].mo);
 			if (!st || st.rsqStartGiven) continue;
 			st.rsqStartGiven = true;
-			int n = clamp(CI("rsq_gb_start_levels", 0), 0, 10);
+			int n = clamp(rsq_gb_start_levels, 0, 10);
 			if (n <= 0 || st.level > 0 || st.XP > 0) continue;
 			st.XP += n * TFLV_WeaponInfo.RSQ_PlayerLevels();
 			st.Fanfare();
@@ -89,7 +89,7 @@ class RSQGB_Growth : EventHandler
 		String gun = info.wpn ? info.wpn.GetTag() : "";
 		String msg = String.Format("+%d LEVEL%s%s", n, n == 1 ? "" : "S", gun != "" ? ": " .. gun : "");
 		if (!RSQGB_MapClear.Toast(pawn, msg)) pawn.A_Print(msg);
-		if (CI("rsqgb_menusound_debug", 0) || CI("bonsai_debug", 0)) Console.Printf("RSQGB: %d gun level%s given (%s) to player %d's %s", n, n == 1 ? "" : "s", why, pawn.PlayerNumber(), gun);
+		if ((rsqgb_menusound_debug ? 1 : 0) || CI("bonsai_debug", 0)) Console.Printf("RSQGB: %d gun level%s given (%s) to player %d's %s", n, n == 1 ? "" : "s", why, pawn.PlayerNumber(), gun);
 	}
 	static int GiveGunLevels(PlayerPawn pawn, int n, String why)
 	{
@@ -135,7 +135,7 @@ class RSQGB_Growth : EventHandler
 		n = min(n, 10);
 		st.XP += n * TFLV_WeaponInfo.RSQ_PlayerLevels();
 		st.Fanfare();
-		if (CI("rsqgb_menusound_debug", 0) || CI("bonsai_debug", 0)) Console.Printf("RSQGB: %d player level%s given (%s) to player %d", n, n == 1 ? "" : "s", why, pawn.PlayerNumber());
+		if ((rsqgb_menusound_debug ? 1 : 0) || CI("bonsai_debug", 0)) Console.Printf("RSQGB: %d player level%s given (%s) to player %d", n, n == 1 ? "" : "s", why, pawn.PlayerNumber());
 		return n;
 	}
 

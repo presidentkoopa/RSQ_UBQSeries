@@ -21,8 +21,7 @@ class RSQUI_Skin ui abstract
 	// GBOVR Menus and HUD: any value but 0 is On (a save from before 11-05 may still hold 2 or 3 until Migrate runs).
 	static clearscope bool On()
 	{
-		let cv = CVar.FindCVar("rsq_ui_skin");
-		return !cv || cv.GetInt() != 0;
+		return rsq_ui_skin != 0;
 	}
 
 	// A new object each call: the caller keeps it, and asks again when rsq_ui_skin changes.

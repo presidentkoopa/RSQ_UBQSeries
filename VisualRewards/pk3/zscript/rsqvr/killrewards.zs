@@ -98,25 +98,25 @@ class RSQ_KRHandler : EventHandler
 	// a BD Cyberdemon also burst its NewCybersHitBox, 1000 bits rolled): the one list the bars and numbers use too,
 	// rsqvr/helpers.zs. By name: no BD, no effect.
 
-	static int SVI(String n, int fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetInt() : fb; }
-	static double SV(String n, double fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
-	static bool SVB(String n, bool fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetBool() : fb; }
+	static int SVI(Name n, int fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetInt() : fb; }
+	static double SV(Name n, double fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetFloat() : fb; }
+	static bool SVB(Name n, bool fb) { let c = RSQTHP_CvKeep.Find(n); return c ? c.GetBool() : fb; }
 
 	// BITS FLY TO ME: the reach in metres is the Bits Fly to Me row alone, 0 = off (2026-11-27: the Magnet node that could
 	// raise it is removed, findings F4, owner: "Remove it"). The pawn is kept so every caller stays as it was.
 	static double MagnetM(Actor pawn)
 	{
-		return max(0.0, SV("rsqgb_kr_magnet", 2.0));
+		return max(0.0, rsqgb_kr_magnet);
 	}
 
 	// health per bit at the Bits per Kill preset
 	static int HpRatio()
 	{
-		switch (SVI("rsqgb_kr_amount", 1))
+		switch (rsqgb_kr_amount)
 		{
 			case 0: return 20;
 			case 2: return 5;
-			case 3: return max(1, SVI("rsqgb_kr_hp_ratio", 10));
+			case 3: return max(1, rsqgb_kr_hp_ratio);
 		}
 		return 10;
 	}
@@ -124,12 +124,12 @@ class RSQ_KRHandler : EventHandler
 	// the three weights at the What Drops preset
 	static int, int, int Mix()
 	{
-		switch (SVI("rsqgb_kr_mix", 4))
+		switch (rsqgb_kr_mix)
 		{
 			case 1: return 4, 1, 1;
 			case 2: return 1, 4, 1;
 			case 3: return 1, 1, 4;
-			case 4: return max(0, SVI("rsqgb_kr_ratio_health", 15)), max(0, SVI("rsqgb_kr_ratio_armor", 20)), max(0, SVI("rsqgb_kr_ratio_ammo", 65));
+			case 4: return max(0, rsqgb_kr_ratio_health), max(0, rsqgb_kr_ratio_armor), max(0, rsqgb_kr_ratio_ammo);
 		}
 		return 1, 1, 1;
 	}
@@ -142,7 +142,7 @@ class RSQ_KRHandler : EventHandler
 	{
 		if (!a) return false;
 		if (a.bBoss) return true;
-		String wn = "RSQMB_Ward";
+		Name wn = 'RSQMB_Ward';
 		class<Inventory> wc = wn;
 		if (!wc || !a.FindInventory(wc)) return false;
 		let sv = RSQTHP_Lookup.Find("RSQMB_Service").Next();
@@ -156,7 +156,7 @@ class RSQ_KRHandler : EventHandler
 	static bool ThrallHere(Actor a)
 	{
 		if (!a) return false;
-		String cn = "RSQMB_Called";
+		Name cn = 'RSQMB_Called';
 		class<Inventory> cc = cn;
 		if (!cc || !a.FindInventory(cc)) return false;
 		let sv = RSQTHP_Lookup.Find("RSQMB_Service").Next();
@@ -181,7 +181,7 @@ class RSQ_KRHandler : EventHandler
 	//   (2026-11-27: kind 3, a map boss paying twice a Boss's fountain, had no path since 2026-11-25; its dead branches
 	//   are deleted.)
 	// All by name: without those mods nothing is a special kill (and with Special Kills Only no gold drops).
-	static bool InvHas(Actor a, String n)
+	static bool InvHas(Actor a, Name n)
 	{
 		if (!a) return false;
 		class<Inventory> c = n;
@@ -206,7 +206,7 @@ class RSQ_KRHandler : EventHandler
 	{
 		let c1 = RSQTHP_CvKeep.Find("champion_Legendoom"), c2 = RSQTHP_CvKeep.Find("champion_Dormant");
 		if (!c1 || !c2 || c1.GetInt() == 0 || c2.GetInt() == 0) return false;
-		let ldl = CVar.FindCVar("rsqmb_ldl");   // RSQ 2026-12-08: RSQ Miniboss's built-in LegenDoom Lite counts
+		let ldl = RSQTHP_CvKeep.Find("rsqmb_ldl");   // RSQ 2026-12-08: RSQ Miniboss's built-in LegenDoom Lite counts
 		return Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1 || (ldl && ldl.GetBool());
 	}
 	static bool ChampOn(Actor a)
@@ -259,7 +259,7 @@ class RSQ_KRHandler : EventHandler
 
 	override void WorldThingDied(WorldEvent e)
 	{
-		if (!SVB("rsqgb_kr_enabled", true)) return;
+		if (!rsqgb_kr_enabled) return;
 		Actor a = e.Thing;
 		if (!a || !a.bIsMonster) return;
 		String cn = a.GetClassName();
@@ -288,14 +288,14 @@ class RSQ_KRHandler : EventHandler
 		// EXPANDED GUN BONSAI: A BOSS'S GOLD IS ITS FOUNTAIN, SIZED BY THE WORLD TIER (RSQ_KRGoldBit.TierSized, below): none of
 		// its own bits turn to gold (they stay health, armor and ammo)
 		if ((gkind == 2 || gkind == 4) && RSQ_KRGoldBit.TierSized()) goldOK = false;
-		int mult = boss ? max(0, SVI("rsqgb_kr_boss", 3)) : 1;
+		int mult = boss ? max(0, rsqgb_kr_boss) : 1;
 		int num = 0;
-		if (SVI("rsqgb_kr_mode", 0) == 1)
+		if (rsqgb_kr_mode == 1)
 		{
 			// Range. The chance is rolled per bit in Burst only (2026-11-03: it was rolled here too, so 50% gave ~25%;
 			// SoM's per-kill som_kr_chance at the owner's 100 = no roll here).
-			int lo = min(SVI("rsqgb_kr_min", 1), SVI("rsqgb_kr_max", 3)), hi = max(SVI("rsqgb_kr_min", 1), SVI("rsqgb_kr_max", 3));
-			num = SVB("rsqgb_kr_rnd", true) ? random[RSQKR](lo * mult, hi * mult) : hi * mult;
+			int lo = min(rsqgb_kr_min, rsqgb_kr_max), hi = max(rsqgb_kr_min, rsqgb_kr_max);
+			num = rsqgb_kr_rnd ? random[RSQKR](lo * mult, hi * mult) : hi * mult;
 		}
 		else
 		{
@@ -309,7 +309,7 @@ class RSQ_KRHandler : EventHandler
 		// Only from a kill within 3x his Bits Fly to Me reach (owner 11-07 06:55): those fly to him quickly, so they bank
 		// before he gets up; a kill farther off drops ordinary bits.
 		bankFor = (killer && DownNow(killer.PlayerNumber()) && a.Distance3D(killer) <= 3.0 * MagnetM(killer) * 34.0) ? killer.PlayerNumber() + 1 : 0;
-		if (killer && !bankFor && DownNow(killer.PlayerNumber()) && SVB("rsqgb_kr_debug", false))
+		if (killer && !bankFor && DownNow(killer.PlayerNumber()) && rsqgb_kr_debug)
 			Console.Printf("RSQ KR t%d: player %d is DOWN but %s died %.0f units away (3x Bits Fly to Me: %.0f): ordinary bits", level.maptime,
 				killer.PlayerNumber(), cn, a.Distance3D(killer), 3.0 * MagnetM(killer) * 34.0);
 		// THE CAP (owner 2026-11-16 11:3x, "100 bits at most"): one death throws at most MAX_BITS bit actors, the gold
@@ -337,16 +337,16 @@ class RSQ_KRHandler : EventHandler
 				econOff ? "Legendary Economy off" : "Gold From: Special Kills Only", thrall || MbThrall(a) ? ", a Boss's thrall" : "");
 		// FIGHT KILL REWARDS: the extra bits, on top (before bankFor is cleared: a DOWN player's fly to his plate too)
 		if (fh + fa > 0) FightBurst(a, fh, fa);
-		if (fwhy != "" && SVB("rsqgb_kr_debug", false))
+		if (fwhy != "" && rsqgb_kr_debug)
 			Console.Printf("RSQ KR fight t%d: %s died %.0f units from player %d during a Boss fight: %s%s", level.maptime, cn,
 				killer ? a.Distance3D(killer) : -1.0, killer ? killer.PlayerNumber() : -1, fwhy,
 				fh + fa > 0 ? String.Format(" -> +%d health, +%d armor bits%s", fh, fa, fhOut > 0 ? String.Format(" (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off)", fhOut) : "")
 				: (fhOut > 0 ? String.Format(" -> nothing (%d health left out: a thrall's, Fight: Thralls Drop Extra Health off; Extra Armor Bits 0)", fhOut) : ""));
-		if (bankFor && SVB("rsqgb_kr_debug", false)) Console.Printf("RSQ KR t%d: player %d is DOWN: these bits fly to his plate and bank", level.maptime, bankFor - 1);
+		if (bankFor && rsqgb_kr_debug) Console.Printf("RSQ KR t%d: player %d is DOWN: these bits fly to his plate and bank", level.maptime, bankFor - 1);
 		bankFor = 0;
 		goldOK = true;
 		// Debug Log (rsqgb_kr_debug, noarchive): one line a kill, the proof a run can grep for
-		if (SVB("rsqgb_kr_debug", false))
+		if (rsqgb_kr_debug)
 			Console.Printf("RSQ KR t%d: %s (%d hp%s) burst into %d bits of %d rolled: %d health, %d armor, %d ammo, %d gold%s; %d bit actors (cap %d, fountain %d of %d)", level.maptime, cn, a.SpawnHealth(),
 				a.bBoss ? ", boss" : (boss ? ", miniboss as boss" : (thrall ? ", miniboss thrall" : "")), nh + na + nm + shared + steelN, num, nh, na, nm, shared,
 				thrall ? String.Format(" (%d health bits left out: a thrall drops none)", lastNoHealth) : "", lastSpawned, burstCap, fountSlots, fountN);
@@ -373,19 +373,19 @@ class RSQ_KRHandler : EventHandler
 	// no fight runs, nobody killed it, or the row is off)
 	int, int, int, String FightBonus(Actor a, Actor killer, bool thrall)
 	{
-		if (!a || !killer || !killer.player || !SVB("rsqvr_fkr", true) || !FightOn()) return 0, 0, 0, "";
+		if (!a || !killer || !killer.player || !rsqvr_fkr || !FightOn()) return 0, 0, 0, "";
 		int pn = killer.PlayerNumber();
-		double range = SV("rsqvr_fkr_range", 256);
-		double chain = SV("rsqvr_fkr_chain", 2.0);
+		double range = double(rsqvr_fkr_range);
+		double chain = rsqvr_fkr_chain;
 		double dist = a.Distance3D(killer);
 		bool close = range > 0 && dist <= range;
 		int since = fkrLast[pn] > 0 ? level.maptime - (fkrLast[pn] - 1) : -1;
 		bool quick = chain > 0 && since >= 0 && since <= int(round(chain * TICRATE));
 		String sinceS = since >= 0 ? String.Format("%.2f s after his last kill", since / double(TICRATE)) : "his first kill";
 		if (!close && !quick) return 0, 0, 0, String.Format("neither close (Close Kill %.0f) nor quick (%s; Quick Kill %.1f s): no extra bits", range, sinceS, chain);
-		int fh = clamp(SVI("rsqvr_fkr_health", 2), 0, 20), fa = clamp(SVI("rsqvr_fkr_armor", 2), 0, 20), hOut = 0;
+		int fh = clamp(rsqvr_fkr_health, 0, 20), fa = clamp(rsqvr_fkr_armor, 0, 20), hOut = 0;
 		// a Boss's thrall drops no health bits (owner 2026-11-12), unless Fight: Thralls Drop Extra Health
-		if (thrall && !SVB("rsqvr_fkr_thrallhp", true)) { hOut = fh; fh = 0; }
+		if (thrall && !rsqvr_fkr_thrallhp) { hOut = fh; fh = 0; }
 		String why = close && quick ? "close and quick" : (close ? "close" : "quick");
 		return fh, fa, hOut, String.Format("%s (%s%s)", why, sinceS, thrall ? ", a thrall" : "");
 	}
@@ -452,7 +452,7 @@ class RSQ_KRHandler : EventHandler
 		int gold0 = RSQ_KRGoldBit.Share(), steel0 = RSQ_KRSteelBit.Share();
 		if (sum <= 0 && gold0 <= 0 && steel0 <= 0) return 0, 0, 0;
 		bool thrall = !boss && (thr >= 0 ? thr > 0 : ThrallHere(a));     // a miniboss fight's thrall: no health bits (ThrallHere)
-		int chance = clamp(SVI("rsqgb_kr_chance", 50), 0, 100);
+		int chance = clamp(rsqgb_kr_chance, 0, 100);
 		int nh = 0, na = 0, nm = 0;
 		int gold = goldOK ? RSQ_KRGoldBit.Share() : 0;   // F1 (2026-11-27): no gold roll for a death that may not drop gold
 		int steel = RSQ_KRSteelBit.Share();
@@ -497,7 +497,7 @@ class RSQ_KRHandler : EventHandler
 		lastNoHealth = 0; lastGold = 0; lastSteel = 0; lastSpawned = 0;
 		if (sum <= 0 && RSQ_KRGoldBit.Share() <= 0 && RSQ_KRSteelBit.Share() <= 0) return 0, 0, 0;   // (C16: as Burst)
 		bool thrall = !boss && (thr >= 0 ? thr > 0 : ThrallHere(a));
-		int chance = clamp(SVI("rsqgb_kr_chance", 50), 0, 100);
+		int chance = clamp(rsqgb_kr_chance, 0, 100);
 		int gold = goldOK ? RSQ_KRGoldBit.Share() : 0;   // F1 (2026-11-27): as Burst, no gold roll for a death that may not drop gold
 		int steel = RSQ_KRSteelBit.Share();
 		int nh = 0, na = 0, nm = 0, no = 0;     // no: Ammo for Other Guns' bits (2026-11-27), counted apart, returned in nm
@@ -563,7 +563,7 @@ class RSQ_KRHandler : EventHandler
 				if (bankFor > 0) BankBit(bit, bankFor);
 			}
 		}
-		if (SVB("rsqgb_kr_debug", false))
+		if (rsqgb_kr_debug)
 			Console.Printf("RSQ KR t%d: %s: %d bits of value over the %d-bit cap -> %d bit actors (health %d/%d, armor %d/%d, ammo %d/%d, gold %d/%d, steel %d/%d, ammo for other guns %d/%d: actors/bits)",
 				level.maptime, a.GetClassName(), total, cap, lastSpawned, slots[0], nh, slots[1], na, slots[2], nm, slots[3], lastGold, slots[4], lastSteel, slots[5], no);
 		return nh, na, nm + no;
@@ -574,7 +574,7 @@ class RSQ_KRHandler : EventHandler
 	const OTHER_SHARE = 20;          // percent: one ammo roll in five (owner 2026-11-27: 80 / 20)
 	static bool OtherRoll()
 	{
-		return SVB("rsqvr_kr_other", true) && random[RSQKR](1, 100) <= OTHER_SHARE;
+		return rsqvr_kr_other && random[RSQKR](1, 100) <= OTHER_SHARE;
 	}
 
 	// AMMO BURST (the header's AMMO BURST; RSQVR_Service "burst.ammo", owner 2026-11-27: "Ammo burst when the Boss steps
@@ -583,7 +583,7 @@ class RSQ_KRHandler : EventHandler
 	// value thrown (0: Kill Rewards off, no actor, n 0).
 	int AmmoBurst(Actor a, int n)
 	{
-		if (!a || n <= 0 || !SVB("rsqgb_kr_enabled", true)) return 0;
+		if (!a || n <= 0 || !rsqgb_kr_enabled) return 0;
 		int no = 0;
 		for (int i = 0; i < n; ++i) if (OtherRoll()) ++no;
 		int nm = n - no;
@@ -602,7 +602,7 @@ class RSQ_KRHandler : EventHandler
 				if (bit) SetWorth(bit, each + (j < extra ? 1 : 0));
 			}
 		}
-		if (SVB("rsqgb_kr_debug", false))
+		if (rsqgb_kr_debug)
 			Console.Printf("RSQ KR t%d: an ammo burst out of %s (RSQVR_Service \"burst.ammo\"): %d ammo bits, %d of them for other guns", level.maptime, a.GetClassName(), n, no);
 		return n;
 	}
@@ -624,7 +624,7 @@ class RSQ_KRHandler : EventHandler
 	override void WorldTick()
 	{
 		// FIGHT KILL REWARDS: the last tic a fight ran (FightOn: the Boss's killing blow still counts)
-		if (SVB("rsqvr_fkr", true) && FightNow()) fkrSeen = level.maptime + 1;
+		if (rsqvr_fkr && FightNow()) fkrSeen = level.maptime + 1;
 	}
 
 	// a bit bound for a DOWN plate: not picked up by touch, no gravity, through walls
@@ -707,7 +707,7 @@ mixin class RSQ_KRBit
 		{
 			int r = 0;
 			if (sv) r = sv.GetInt("down.bank", kind, pn, amt);
-			if (RSQ_KRHandler.SVB("rsqgb_kr_debug", false)) Console.Printf("RSQ KR t%d: a %s bit flew into player %d's DOWN plate: +%.0f banked (%d)", level.maptime, kind, pn, amt, r);
+			if (rsqgb_kr_debug) Console.Printf("RSQ KR t%d: a %s bit flew into player %d's DOWN plate: +%.0f banked (%d)", level.maptime, kind, pn, amt, r);
 			Destroy();
 			return;
 		}
@@ -731,7 +731,7 @@ mixin class RSQ_KRBit
 		// further from the end than either window (BLINK_T, the longer): nothing to do, whichever way it goes -- so the
 		// setting below is not read every tic of a bit's whole life (performance, 2026-11-27)
 		if (left > BLINK_T) return;
-		bool fade = RSQ_KRHandler.SVI("rsqgb_kr_vanish", 0) == 1;
+		bool fade = rsqgb_kr_vanish == 1;
 		if (left > (fade ? FADE_T : BLINK_T)) return;
 		if (!vanishing) { vanishing = true; vanStyle = GetRenderStyle(); vanAlpha = alpha; }
 		if (fade)
@@ -836,7 +836,7 @@ mixin class RSQ_KRBit
 	{
 		if (!cvLife) cvLife = RSQTHP_CvKeep.Find("rsqgb_kr_life");
 		int life = cvLife ? cvLife.GetInt() : 7;
-		if (life > 0 && self is 'RSQ_KRGoldBit') life = max(life, RSQ_KRHandler.SVI("rsqvr_gold_life", 20));
+		if (life > 0 && self is 'RSQ_KRGoldBit') life = max(life, rsqvr_gold_life);
 		if (life > 0 && ++bitLife >= life * TICRATE) { Destroy(); return; }
 		if (life > 0) VanishTick(life * TICRATE - bitLife);
 	}
@@ -906,7 +906,7 @@ mixin class RSQ_KRBit
 		int life = cvLife ? cvLife.GetInt() : 7;
 		// GOLD STAYS LONGER (owner 2026-11-25: "maybe gold bits can last a little bit longer than other bits"): Gold Bits Vanish
 		// After (rsqvr_gold_life, 20 s); bits that never vanish keep never vanishing
-		if (life > 0 && self is 'RSQ_KRGoldBit') life = max(life, RSQ_KRHandler.SVI("rsqvr_gold_life", 20));
+		if (life > 0 && self is 'RSQ_KRGoldBit') life = max(life, rsqvr_gold_life);
 		if (life > 0 && ++bitLife >= life * TICRATE) { Destroy(); return; }
 		if (life > 0) VanishTick(life * TICRATE - bitLife);
 		// Bits Fly to Me: inside the radius a bit drifts to the middle of the nearest player's body
@@ -998,8 +998,8 @@ class RSQ_KRAmmoBit : Inventory
 	static void AmmoOf(Weapon w, Array<Class<Ammo> > list)
 	{
 		if (!w) return;
-		if (RSQ_KRHandler.SVB("rsqgb_kr_ammotype1", true) && w.AmmoType1) list.Push(w.AmmoType1);
-		if (RSQ_KRHandler.SVB("rsqgb_kr_ammotype2", false) && w.AmmoType2) list.Push(w.AmmoType2);
+		if (rsqgb_kr_ammotype1 && w.AmmoType1) list.Push(w.AmmoType1);
+		if (rsqgb_kr_ammotype2 && w.AmmoType2) list.Push(w.AmmoType2);
 	}
 
 	override bool TryPickup(in out Actor toucher)
@@ -1010,7 +1010,7 @@ class RSQ_KRAmmoBit : Inventory
 		// BOTH HANDS (owner 2026-11-24 15:08: "ammo bits need to be given to mainhand and offhand weapons (if there is a held
 		// offhand weapon when we pickup)"): the guns in your hands, each its own ammo, every bit (handAmmo below)
 		Array<Class<Ammo> > handAmmo;
-		bool hands = RSQ_KRHandler.SVI("rsqgb_kr_ammo_give", 0) == 0;
+		bool hands = rsqgb_kr_ammo_give == 0;
 		if (hands)
 		{
 			AmmoOf(pmo.player.ReadyWeapon, handAmmo);
@@ -1102,10 +1102,10 @@ class RSQ_KRGoldBit : Inventory
 	}
 	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
-	static bool LogOn() { return RSQ_KRHandler.SVB("rsqvr_gold_log", false); }
-	static int Value() { return max(0, RSQ_KRHandler.SVI("rsqvr_gold_value", 5)); }
+	static bool LogOn() { return rsqvr_gold_log; }
+	static int Value() { return max(0, rsqvr_gold_value); }
 	// Gold From (owner 2026-11-22): 0 Special Kills Only (RSQ_KRHandler.GoldKind), 1 Every Kill (the old way)
-	static bool EveryKill() { return RSQ_KRHandler.SVI("rsqvr_gold_from", 0) == 1; }
+	static bool EveryKill() { return rsqvr_gold_from == 1; }
 
 	static Service Bank()
 	{
@@ -1118,8 +1118,8 @@ class RSQ_KRGoldBit : Inventory
 	// the share of bits that are gold, 0 when there is no bank or Gold Bits is off
 	static int Share()
 	{
-		if (!RSQ_KRHandler.SVB("rsqvr_gold", true) || !Bank()) return 0;
-		return clamp(RSQ_KRHandler.SVI("rsqvr_gold_share", 25), 0, 100);
+		if (!rsqvr_gold || !Bank()) return 0;
+		return clamp(rsqvr_gold_share, 0, 100);
 	}
 
 	// A CHAMPION HERE is the Series' elite: a Champion (Champions' champion_PersistentInfo, or a colour token given by name)
@@ -1129,10 +1129,10 @@ class RSQ_KRGoldBit : Inventory
 	// gold bits from every kill" (rig kq_econ1: 150 kills, 150 fountains). My reading, design/KIOSK.md.
 	static bool Champion(Actor a)
 	{
-		String ln = "LDLegendaryMonsterToken";
+		Name ln = 'LDLegendaryMonsterToken';
 		class<Inventory> lc = ln;
 		if (!lc || !a.FindInventory(lc)) return false;
-		String pn = "champion_PersistentInfo";
+		Name pn = 'champion_PersistentInfo';
 		class<Inventory> pc = pn;
 		if (pc && a.FindInventory(pc)) return true;
 		for (let i = a.Inv; i; i = i.Inv) { String cn = i.GetClassName(); if (cn.Left(9) ~== "champion_" && cn.IndexOf("Token") >= 0 && !(cn ~== "champion_NullToken")) return true; }
@@ -1158,7 +1158,7 @@ class RSQ_KRGoldBit : Inventory
 	static bool TierSized()
 	{
 		// (game balance, not behind RSQ Gun Bonsai VR's switch: owner 2026-12-19 06:30. Its own row is its switch)
-		return !EveryKill() && RSQ_KRHandler.SVB("rsqvr_gold_tiered", true);
+		return !EveryKill() && rsqvr_gold_tiered;
 	}
 	static int WorldTier()
 	{
@@ -1171,16 +1171,16 @@ class RSQ_KRGoldBit : Inventory
 	{
 		let econ = RSQTHP_CvKeep.Find("rsq_ld_economy");   // Legendary Economy off (BD22 VR Reloaded, by name): no fountain
 		if (econ && !econ.GetBool()) return 0;
-		if (!a || !RSQ_KRHandler.SVB("rsqvr_gold", true) || !Bank()) return 0;
+		if (!a || !rsqvr_gold || !Bank()) return 0;
 		int n;
-		if (EveryKill()) n = boss ? RSQ_KRHandler.SVI("rsqvr_gold_fountain", 20) : (Champion(a) ? RSQ_KRHandler.SVI("rsqvr_gold_champion", 6) : 0);
-		else n = gkind == 4 ? RSQ_KRHandler.SVI("rsqvr_gold_bigboss", 180)   // a Big Boss leaves a lot (owner 2026-11-25)
-			: (gkind == 2 ? RSQ_KRHandler.SVI("rsqvr_gold_fountain", 20) : (gkind == 1 ? RSQ_KRHandler.SVI("rsqvr_gold_champion", 6) : 0));
+		if (EveryKill()) n = boss ? rsqvr_gold_fountain : (Champion(a) ? rsqvr_gold_champion : 0);
+		else n = gkind == 4 ? rsqvr_gold_bigboss   // a Big Boss leaves a lot (owner 2026-11-25)
+			: (gkind == 2 ? rsqvr_gold_fountain : (gkind == 1 ? rsqvr_gold_champion : 0));
 		if ((gkind == 2 || gkind == 4) && TierSized())
 		{
 			int t = WorldTier() - 1;
-			n = gkind == 4 ? RSQ_KRHandler.SVI("rsqvr_gold_bigboss", 180) + clamp(RSQ_KRHandler.SVI("rsqvr_gold_big_step", 20), 0, 100) * t
-				: clamp(RSQ_KRHandler.SVI("rsqvr_gold_boss_base", 40), 0, 200) + clamp(RSQ_KRHandler.SVI("rsqvr_gold_boss_step", 8), 0, 50) * t;
+			n = gkind == 4 ? rsqvr_gold_bigboss + clamp(rsqvr_gold_big_step, 0, 100) * t
+				: clamp(rsqvr_gold_boss_base, 0, 200) + clamp(rsqvr_gold_boss_step, 0, 50) * t;
 			return clamp(n, 0, 1200);   // more bits than slots ride as worth (Fountain)
 		}
 		return clamp(n, 0, 200);
@@ -1237,8 +1237,8 @@ class RSQ_KRSteelBit : Inventory
 	}
 	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
-	static bool LogOn() { return RSQ_KRHandler.SVB("rsqvr_steel_log", false); }
-	static int Value() { return max(0, RSQ_KRHandler.SVI("rsqvr_steel_value", 1)); }
+	static bool LogOn() { return rsqvr_steel_log; }
+	static int Value() { return max(0, rsqvr_steel_value); }
 
 	static Service Cards()
 	{
@@ -1251,10 +1251,10 @@ class RSQ_KRSteelBit : Inventory
 	// the share of bits that are steel, 0 when Weapon Condition is off (or no Gun Cards) or Steel Bits is off
 	static int Share()
 	{
-		if (!RSQ_KRHandler.SVB("rsqvr_steel", true)) return 0;
+		if (!rsqvr_steel) return 0;
 		let s = Cards();
 		if (!s || s.GetInt("cnd.on") != 1) return 0;
-		return clamp(RSQ_KRHandler.SVI("rsqvr_steel_share", 15), 0, 100);
+		return clamp(rsqvr_steel_share, 0, 100);
 	}
 
 	override bool TryPickup(in out Actor toucher)

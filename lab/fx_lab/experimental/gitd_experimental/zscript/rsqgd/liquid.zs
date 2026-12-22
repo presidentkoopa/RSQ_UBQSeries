@@ -104,7 +104,7 @@ class RSQGD_Liquid play
 			int k = KindOf(n);
 			return k > 0 ? k : -1;
 		}
-		if (!RSQGD_Handler.B("rsqgd_guess", true)) return 0;
+		if (!rsqgd_guess) return 0;
 		int h = Heuristic(n, s, pos);
 		return h > 0 ? 100 + h : 0;
 	}

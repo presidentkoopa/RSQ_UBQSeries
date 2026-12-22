@@ -88,7 +88,7 @@ class wr_LookState play
 
 	void Refresh()
 	{
-		let pc = CVar.FindCVar('wr_palette');
+		let pc = RSQWR_CvKeep.Find('wr_palette');
 		string pn = pc ? pc.GetString() : "Standard";
 		// THE WHEEL'S OWN FONT, ALWAYS (owner 2026-11-18 07:02: "force the wheel to use it's own fucking font all the god
 		// damn time"): RSQ Score's font, drawn from the Wheel's own PNGs (WRVS), never a WAD's STCFN/STTNUM. wr_fontset is
@@ -100,7 +100,7 @@ class wr_LookState play
 		mWordPfx = ""; mNumPfx = ""; mWordAsp = 0; mNumAsp = 0; mHalves = false;
 		ReadBlocks("WRPALS", "palette", pn, true);
 		ReadBlocks("WRFONTS", "fontset", fn, false);
-		let dbg = CVar.FindCVar('wr_debug');
+		let dbg = RSQWR_CvKeep.Find('wr_debug');
 		if (dbg && dbg.GetBool())
 			Console.Printf("RSQ Wheel look: palette %s (%d roles), font set %s (words %s, numbers %s)",
 				pn, mFrom.Size(), fn, mWordPfx == "" ? "WRG" : mWordPfx, mNumPfx == "" ? "WRD" : mNumPfx);

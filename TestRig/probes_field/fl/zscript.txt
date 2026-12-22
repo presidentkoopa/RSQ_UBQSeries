@@ -1,0 +1,19 @@
+version "4.14"
+// TEST ONLY: "netevent fltest x y" stands a candle at (x, y) and asks RSQ Texture Lights' field to light it as a flare
+// (reach 700, 24 units up). "netevent fltest 0 0 1" takes it away.
+class FlTest : EventHandler
+{
+	Actor lamp;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "fltest")) return;
+		let it = ServiceIterator.Find("RSTL_Service");
+		Service s = it ? it.Next() : null;
+		if (!s) { Console.Printf("FLTEST no service"); return; }
+		if (lamp) { s.GetInt("torch.flare.off", "", 0, 0, lamp); lamp.Destroy(); lamp = null; }
+		if (e.Args[2]) return;
+		Vector2 at = (e.Args[0], e.Args[1]);
+		lamp = Actor.Spawn("Candlestick", (at.x, at.y, level.PointInSector(at).floorplane.ZatPoint(at)));
+		Console.Printf("FLTEST flare at %d %d -> %d", e.Args[0], e.Args[1], lamp ? s.GetInt("torch.flare", "24 700 16732698 1.5", 0, 0, lamp) : -9);
+	}
+}

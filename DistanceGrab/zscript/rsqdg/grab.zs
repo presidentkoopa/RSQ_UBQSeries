@@ -56,8 +56,10 @@ class RSQDG_Grab : EventHandler
 	// FIGHTING HANDS (reach.zs MeleeHand / Punching): per hand of this machine's player, the tic the
 	// punch-speed stand-down ends, and the tic it was last measured
 	transient int punchUntil[2], punchSeen[2];
+	transient int clockTic[2];   // reach.zs StandClocks: the tic (+ 1) both clocks were last kept
 	private transient bool tokLooked;
 	private transient class<Inventory> tokRifle, tokMelee, tokAimed;
+	private transient RSQDG_Bag bags[MAXPLAYERS];
 	bool TwoHandToken(Actor mo)
 	{
 		if (!tokLooked)
@@ -68,8 +70,13 @@ class RSQDG_Grab : EventHandler
 			Name a = "RSQ_TwoHandRifle", b = "RSVR_MeleeTwo", c = "RSQ_TwoHandAimed";
 			tokRifle = a; tokMelee = b; tokAimed = c;
 		}
-		return mo && ((tokRifle && mo.CountInv(tokRifle) > 0) || (tokMelee && mo.CountInv(tokMelee) > 0)
-			|| (tokAimed && mo.CountInv(tokAimed) > 0));
+		if (!mo) return false;
+		// asked many times a tic, and he hardly ever carries one: what he carries is remembered (bag.zs)
+		int pn = mo.player ? mo.PlayerNumber() : 0;
+		RSQDG_Bag bag = bags[pn];
+		if (!bag) { bag = new('RSQDG_Bag'); bags[pn] = bag; }
+		bag.Open(mo, 3);
+		return bag.Count(0, tokRifle) > 0 || bag.Count(1, tokMelee) > 0 || bag.Count(2, tokAimed) > 0;
 	}
 	private transient bool twoSaid;
 

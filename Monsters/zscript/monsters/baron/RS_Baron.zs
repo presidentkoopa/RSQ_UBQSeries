@@ -59,8 +59,8 @@ class RS_BrownBaron : Actor   // CH Barons.txt:18 -- gate CH_Brown
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -81,8 +81,8 @@ class RS_CyanBaron : Actor   // CH Barons.txt:375 -- gate CH_Cyan
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -103,8 +103,8 @@ class RS_AbyssBaron : Actor   // CH Barons.txt:875 -- gate CH_Abyssmal
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -126,7 +126,7 @@ class RS_GrayBaron : Actor   // CH Barons.txt:1461 -- gate CH_Grayscale
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_gray', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_gray == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_Colourset13",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -145,7 +145,7 @@ class RS_FireBluBaron : Actor   // CH Barons.txt:1738 -- gate CH_FireBLUES
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_fireblu', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_fireblu == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_Colourset13",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -168,8 +168,8 @@ class RS_RedBaron : Actor   // CH Barons.txt:3118 -- gate CH_Red
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_nerfredboss', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_nerfredboss', 1) == 2, "Second");
+		TNT1 A 0 A_JumpIf(rs_ch_nerfredboss == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_nerfredboss == 2, "Second");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_RedBaron3",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -191,7 +191,7 @@ class RS_BlackBaron : Actor   // CH Barons.txt:3857 -- gate CH_BlackBossy
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_blackboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_blackboss == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_BlackBaron2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -210,7 +210,7 @@ class RS_WhiteBaron : Actor   // CH Barons.txt:4459 -- gate CH_WhiteBossy
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_whiteboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_whiteboss == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_WhiteBaron2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -563,7 +563,7 @@ class RS_CyanBaron2 : Actor   // CH Barons.txt:397
 		Goto See;
 	DashBack:
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH12"); }
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyanbounce', 0) == 1, "Dodger");   // CH: CallACS("CH_CyanBounce") == 1
+		TNT1 A 0 A_JumpIf(rs_ch_cyanbounce == 1, "Dodger");   // CH: CallACS("CH_CyanBounce") == 1
 		LOHS G 3 ThrustThingZ(0,72,0,0);
 		TNT1 A 0 A_Jump(102,"Bon");
 		LOHS G 3 ThrustThing(int(angle-180),18,0,0);   // CH: thrustthing(angle-180,18,0,0)
@@ -1103,7 +1103,7 @@ class RS_CommonBaron : BaronOfHell   // CH Barons.txt:1947
 		TNT1 A 0 { RS_Zom.TierIcon(self, "RS_ColorTierIconCH"); }
 		BOSS G 8 A_BruisAttack();
 		BOSS PQ 8 A_FaceTarget();
-		BOSS Q 0 A_JumpIf(RS_Zom.CV('rs_ch_intercept', 0) == 1, "Miss2");   // CH: CallACS("CH_Intercept") == true (CH default false)
+		BOSS Q 0 A_JumpIf(rs_ch_intercept == 1, "Miss2");   // CH: CallACS("CH_Intercept") == true (CH default false)
 		BOSS R 8 { RS_HKLead.FireLead(self, "BaronBall", 32); }   // CH: ACS_NamedExecuteWithResult("BaronMissile",1) -- CHACS.acs:54, rebuilt native
 		BOSS R 0 A_Jump(75,"Missile");
 		Goto See;

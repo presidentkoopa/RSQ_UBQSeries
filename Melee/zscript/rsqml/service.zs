@@ -8,7 +8,7 @@
 //   Doom's fists, BD22 VR's free off fist, Doom's Fist, an empty hand: gloves.zs FistInflictor), with the same record
 //   GetInt "punch.kind"       the glove's last punch: 0 jab, 1 hook, 2 uppercut; -1 not a glove
 //   GetInt "punch.body"       1 landed below the chest            GetInt "punch.counter"  1 into an attack wind-up
-//   GetInt "punch.star"       1 a Star Punch                       GetInt "punch.chain"    One-Two: alternating hits in a row
+//   GetInt "punch.star"       0 (the Star Punch is gone, 12-22)    GetInt "punch.chain"    One-Two: alternating hits in a row
 //   GetInt "punch.hand"       0 main, 1 off
 //   GetInt "punch.height"     where the glove met it, permille of the body's height from its feet (Headshot)
 //   GetInt "punch.kinds"      this player's punches inside 1 s, oldest first, digits kind + 1 (jab, jab, hook = 112)
@@ -20,9 +20,9 @@
 //                             stands down for it); 0 not
 //   GetInt "headlock.holding" objectArg = a monster: 1 while a Headlock holds it
 //   GetInt "returned.by"      objectArg = a missile: which hand sent it back at its shooter: 0 a punch (Hadouken, a punched
-//                             bullet, a catch), 1 Swat Back, 2 the Guard's reflect, 3 a plain swat (aside; since 2026-11-27 any fist's, it was the open palm's); -1 not one of ours (RSQ Score, 11-03)
+//                             bullet), 1 Swat Back, 2 the Guard's reflect, 3 a plain swat (aside; since 2026-11-27 any fist's, it was the open palm's); -1 not one of ours (RSQ Score, 11-03)
 //   GetInt "launch.age"       objectArg = a monster, intArg = a player number: tics since that player's uppercut launched
-//                             it, while it is still off the floor; -1 not (RSQ Gun Bonsai VR's Juggle, launch.zs)
+//                             it, while it is still off the floor; -1 not (RSQ Score's Air Combo, launch.zs)
 //   GetInt "autopunch"        objectArg = a monster, intArg = a player number, doubleArg = a damage share: that player's
 //                             empty fist punches it now, full power, as a counter (1 done, 0 no empty fist; RSQ Grapple's
 //                             Scorpion)
@@ -97,7 +97,7 @@ class RSQML_Service : Service
 		{
 			if (!(stringArg ~== F[i])) continue;
 			// Start With Guard gives Guard at level 1 before it is learned: the Guard row then acts, so it is open
-			if (i == 0 && sim.menuLv[0] >= 0 && RSQML.SVI("rsqml_guard_start", 0) != 0) return 0;
+			if (i == 0 && sim.menuLv[0] >= 0 && RSQML.MV((rsqml_guard_start ? 1 : 0)) != 0) return 0;
 			return sim.menuLv[i] < 0 ? 0 : (sim.menuLv[i] >= 1 ? 0 : 1);
 		}
 		return 0;
@@ -129,7 +129,7 @@ class RSQML_Service : Service
 				if (request == "punch.kind") return g.lastKind;
 				if (request == "punch.body") return g.lastBody ? 1 : 0;
 				if (request == "punch.counter") return g.lastCounter ? 1 : 0;
-				if (request == "punch.star") return g.lastStar ? 1 : 0;
+				if (request == "punch.star") return 0;
 				if (request == "punch.chain") return g.lastChain;
 				if (request == "punch.hand") return g.lastHand;
 				if (request == "punch.kinds") return g.lastKinds;
@@ -144,7 +144,7 @@ class RSQML_Service : Service
 			if (request == "punch.kind") return f.lastKind;
 			if (request == "punch.body") return f.lastBody ? 1 : 0;
 			if (request == "punch.counter") return f.lastCounter ? 1 : 0;
-			if (request == "punch.star") return f.lastStar ? 1 : 0;
+			if (request == "punch.star") return 0;
 			if (request == "punch.chain") return f.lastChain;
 			if (request == "punch.hand") return f.lastHand;
 			if (request == "punch.kinds") return f.lastKinds;
@@ -170,7 +170,7 @@ class RSQML_Service : Service
 			let b = Actor(objectArg);
 			int pn = intArg >> 1, h = intArg & 1;
 			if (!b || intArg < 0 || pn >= MAXPLAYERS || !playeringame[pn] || !players[pn].mo) return 0;
-			if (RSQML.SVI("rsqml_barrel_launch", 1) == 0 || !RSQML_Gloves.IsBarrel(b)) return 0;
+			if (RSQML.MV((rsqml_barrel_launch ? 1 : 0)) == 0 || !RSQML_Gloves.IsBarrel(b)) return 0;
 			let pmo = players[pn].mo;
 			if (pmo.health <= 0) return 0;
 			// stringArg: "painted" and/or " v=<map units a tic>", the throw's own speed (ONE STANDARD THROW, 2026-12-07:

@@ -18,7 +18,7 @@ class RSQGB_MapClear : EventHandler
 {
 	bool done;          // this map's bonus is paid (saved with the map)
 
-	static int CI(String n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
+	static int CI(Name n, int d) { let c = RSQGB_CvKeep.Find(n); return c ? c.GetInt() : d; }
 
 	override void WorldLoaded(WorldEvent e)
 	{
@@ -42,13 +42,13 @@ class RSQGB_MapClear : EventHandler
 	override void WorldTick()
 	{
 		if (done || level.maptime < 35 * 3 || level.maptime % 35) return;
-		if (!CI("rsq_gb_mapclear", 1)) return;
+		if (!rsq_gb_mapclear) return;
 		int goals[3];
-		goals[0] = Goal(CI("rsq_gb_mc_kills", 90), level.killed_monsters, level.total_monsters);
+		goals[0] = Goal(rsq_gb_mc_kills, level.killed_monsters, level.total_monsters);
 		// Expanded Gun Bonsai (2026-12-19, design/ECONOMY.md 6.2): the secrets goal is not asked. At 100% it made the one
 		// level a map guarantees rare; with Expanded on a cleared map is its kills (and items, if that row is set).
-		goals[1] = Goal(RSQGB_Growth.Expanded() ? 0 : CI("rsq_gb_mc_secrets", 100), level.found_secrets, level.total_secrets);
-		goals[2] = Goal(CI("rsq_gb_mc_items", 0), level.found_items, level.total_items);
+		goals[1] = Goal(RSQGB_Growth.Expanded() ? 0 : rsq_gb_mc_secrets, level.found_secrets, level.total_secrets);
+		goals[2] = Goal(rsq_gb_mc_items, level.found_items, level.total_items);
 		int asked = 0;
 		for (int g = 0; g < 3; ++g)
 		{

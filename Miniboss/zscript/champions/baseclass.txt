@@ -342,6 +342,7 @@ class champion_BaseController : thinker
 				champion.starthealth = int(champion.health / G_SkillPropertyFloat(SKILLP_MonsterHealth));
 				starthealth = champion.starthealth;
 				setup = true;
+				RSQMB_ChampAuraHandler.Woke(self);
 				champion.A_SpawnItemEx("champion_ArchvileFire",flags:SXF_TRANSFERTRANSLATION);
 				}
 				

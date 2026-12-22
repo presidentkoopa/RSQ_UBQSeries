@@ -410,8 +410,7 @@ class RS_ScoreRegistry : StaticEventHandler
 		}
 		else
 		{
-			let cv = CVar.FindCVar("rs_score_debug");
-			if (cv && cv.GetBool())
+			if (rs_score_debug)
 			{
 				Console.Printf("RS_Score: %d bonuses registered.", m_bonuses.Size());
 			}

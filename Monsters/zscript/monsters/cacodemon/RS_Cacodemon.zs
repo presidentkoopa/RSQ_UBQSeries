@@ -54,8 +54,8 @@ class RS_BrownCaco : Actor   // CH Cacodemons.txt:18 -- gate CH_Brown
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_brown', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_brown == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -76,8 +76,8 @@ class RS_CyanCaco : Actor   // CH Cacodemons.txt:235 -- gate CH_Cyan
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_cyan', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_cyan == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -98,8 +98,8 @@ class RS_AbyssCaco : Actor   // CH Cacodemons.txt:467 -- gate CH_Abyssmal
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 1, "First");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_abyss', 1) == 3, "Fifty");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_abyss == 3, "Fifty");
 		Goto Third;
 	Fifty:
 		TNT1 A 0 A_Jump(128, "Third");
@@ -121,7 +121,7 @@ class RS_FireBluCaco : Actor   // CH Cacodemons.txt:777 -- gate CH_FireBLUES
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_fireblu', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_fireblu == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_Colourset7",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -140,7 +140,7 @@ class RS_GrayCaco : Actor   // CH Cacodemons.txt:796 -- gate CH_Grayscale
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_gray', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_gray == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_Colourset7",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
@@ -159,12 +159,12 @@ class RS_BlackCaco : Actor   // CH Cacodemons.txt:2073 -- gates CH_BlackBossy + 
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_blackboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_blackboss == 1, "First");
 		Goto Third;
 	First:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 1, "EX1");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 2, "EX2");
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_exboss', 1) == 3, "EX3");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 1, "EX1");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 2, "EX2");
+		TNT1 A 0 A_JumpIf(rs_ch_exboss == 3, "EX3");
 		TNT1 A 0 A_SpawnItemEx("RS_BlackCaco2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);
 		Stop;
 	Third:
@@ -195,7 +195,7 @@ class RS_WhiteCaco : Actor   // CH Cacodemons.txt:3191 -- gate CH_WhiteBossy
 		TNT1 A 0;
 		Goto Scripted;
 	Scripted:
-		TNT1 A 0 A_JumpIf(RS_Zom.CV('rs_ch_whiteboss', 1) == 1, "First");
+		TNT1 A 0 A_JumpIf(rs_ch_whiteboss == 1, "First");
 		Goto Third;
 	First:
 		TNT1 A 0 A_SpawnItemEx("RS_WhiteCaco2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION|SXF_TRANSFERSPECIAL|SXF_TRANSFERAMBUSHFLAG);

@@ -1,0 +1,811 @@
+// RSQ Texture Lights: THE ROOM'S GLOW ON ITS FLOOR AND CEILING (FIELD, experimental, 2026-12-18).
+//
+// Owner 2026-12-18 14:15: "the right side wall is glowing in the first frame, but the floor it is connected to has no
+// neon and no glow? does our floor and ceiling glow have these weird kind of limits?"
+//
+// THE LIMIT. Glow In The Dark's colour is the engine's sector glow: a band on a WALL, strongest where the wall meets
+// the floor (or the ceiling) and gone a "glow height" up. The engine gives that band to walls only. A floor's own face
+// never has it, so the colour stops dead at the foot of the wall.
+//
+// WHAT THIS DOES. The same band, carried on across the floor: as strong as the wall's at the seam, gone one glow height
+// out from the wall. The same under the ceiling. For that a floor pixel has to know two things no shader is given:
+// how far it is from the nearest wall, and its room's glow colour. Both come from canvases of the field:
+//   RSTLGLF  per texel (16 units): the floor's height there (red, green) and the distance to the nearest wall that
+//            rises from that floor, + 32 (blue). A texel inside a wall: red 255, blue 32 - how deep.
+//   RSTLGLC  the same for the ceiling and the walls that come down from it
+//   RSTLGLS  the sector there (red, green); blue: a corner for the vertical neon, see below
+//   RSTLHDR  rows 4 and on, THE PALETTE: every sector's glow, three texels each (x = sector & 255, y = 4 + (sector >> 8) * 3;
+//            a material can be given 9 textures of its own and the field has 9, so the palette lives in the numbers):
+//            its floor's colour, its ceiling's colour, and both glow heights / 2. Read straight from the sector
+//            (Sector.GetGlowColor), so whatever Glow In The Dark does to a room (a pulse, a re-roll, a flash, DOWN
+//            red) is one or two fills, and a map's own glowing sectors work too. Nothing is repainted.
+// A surface compares each texel's height with its own (pixelpos.y): a texel on a higher floor is a wall right there,
+// one on a lower floor says nothing. The colours of the texels on its own level are blended, so two rooms on one
+// level run into each other across a doorway with no seam.
+//
+// Nothing here is saved or changes the game.
+
+extend class RSTL_Handler
+{
+	const GL_WORK = 8000;           // sums a tic (PCVR; owner 2026-12-18 14:15: "fuck quest. pcvr all the way")
+	const GL_FAR = 96;              // distances past this are all "far"
+
+	transient Array<int> glKey, glCx, glCy, glState, glVer, glSum;      // a 512-unit cell each; state 0 to do, 1 done
+	transient Array<int> glFirst, glCount;                              // three run lists a cell (floor, ceiling, sector): cell * 3 + layer
+	transient Array<int> glPos, glCol;
+	transient Array<int> glSecFirst, glSecCount, glSecs;                // the sectors in each cell
+	transient Map<int, int> glMap;
+	transient int glSerial;
+	// the cell being worked out
+	transient int glJob, glStage, glAt;
+	transient Array<int> glTS;                  // per texel: its sector, -1 in a wall, -2 unknown (a slope)
+	transient Array<int> glThin;                // per texel: 1 a thin wall or shut door passes through it (for RF_Shadow)
+	// THE EDGES OF FLOORS AND CEILINGS (owner 2026-12-19 00:43: "if neon is on the wall where it meets the floor, should it
+	// not also be on the floor where it meets the wall?"). Neon's lines were on walls only, so a floor or a ceiling seen
+	// without its wall (a step from above, the underside of a lowered ceiling) had no edge at all. Per texel and layer
+	// (0 floor, 1 ceiling) the three nearest edge LINES within GL_EDGE units of the texel's middle: a wall, or a line the
+	// floor's (ceiling's) height changes at. Each as the distance to the line and the direction to it, so the shader
+	// knows the line to a quarter unit though the picture is 16 units a texel. Only lines whose nearest point to the
+	// texel's middle is inside the line (not its end): a stored line is a real edge there.
+	// A CANVAS IS PAINTED ONLY AS FAR AS THE GAME'S WINDOW IS WIDE (seen on the rig 2026-12-19: in an 800 wide window
+	// nothing landed past x 800 of a 1280 wide canvas, whichever way it was filled; in a 1300 wide one all of it did). So
+	// no canvas is wider than 512 (the smallest window is 640): the three pictures are each two wide, and the right
+	// halves hold the TWO nearest edges (three are kept, so a tie is settled the same way everywhere):
+	//   RSTLGLF x + 256: the floor's   red d1, green a1, blue d2      RSTLGLC x + 256: the ceiling's, the same
+	//   RSTLGLS x + 256: red the floor's a2, green the ceiling's a2
+	// d: 1 + quarter units (0: none); a: the direction, 256 to the turn.
+	const GL_EDGE = 26;
+	transient Array<double> glEd, glEx, glEy;   // texel * 6 + layer * 3 + which
+	// EACH EDGE'S OWN HEIGHT (owner 2026-12-19 07:33: "window side lines closing that gap, figuring out why a shallow ledge
+	// can still show gaps"). WHY: a ledge's height came from the texel whose MIDDLE stands in the sector behind the wall.
+	// A ledge under 16 units deep has no texel middle in it for whole stretches (none at all, when it runs along the
+	// grid), so its line had holes or was missing; and a window's side line asked the same texels where the opening
+	// begins and ends. Now every edge carries the height it is an edge AT: for a floor's edge the higher of the two
+	// floors that meet there (a ledge's top, a sill), for a ceiling's the lower of the two ceilings (an underside, a
+	// lintel), read from the line itself. RSTLGLX (a fourth picture, two wide like the others): left the floor's two
+	// edges, right the ceiling's; each height + 2048 in 12 bits, 0 none. The shader needs no texel behind the wall.
+	transient Array<double> glEh;
+	// NO LEDGE NEAR (structure lane 2026-12-21). A wall pixel looked through eighteen texels for a ledge's edge above it and
+	// an underside's below it, and on most walls there is none: their own foot and top are edges too, and never count
+	// (RF_Ledge: 3 units clear of both). So each texel says it once, in the two bits its pointer leaves free: RSTLGLS
+	// x + 256, blue: + 64 NO floor's edge within a texel stands higher than the lowest floor of the lines that pass here,
+	// + 128 NO ceiling's edge hangs lower than their highest ceiling. With the bit no edge could pass the shader's own
+	// test, so it need not look: the same picture. Wherever it is not certain (a cell's rim, a slope, a door or a lift
+	// near, a cell not worked out or not painted yet) the bits are off and the shader looks as before.
+	transient Array<double> glMn, glMx;         // per texel: the lowest floor and the highest ceiling beside a line that passes through it
+	transient Array<double> glTopF, glLowC;     // per texel: its highest floor's edge, its lowest ceiling's
+	transient bool glPoly;                      // the map has walls that travel (polyobjects): then every wall looks as before
+	int LedgeSpan(Line l, double x0, double y0, double x1, double y1)      // (gives the work done, for the caller's budget)
+	{
+		Sector fs = l.frontsector, bs = l.backsector;
+		if (!fs) return 0;
+		double mn = fs.floorplane.ZatPoint(l.v1.p), mx = fs.ceilingplane.ZatPoint(l.v1.p);
+		if (bs) { mn = min(mn, bs.floorplane.ZatPoint(l.v1.p)); mx = max(mx, bs.ceilingplane.ZatPoint(l.v1.p)); }
+		if (fs.floorplane.isSlope() || fs.ceilingplane.isSlope() || (bs && (bs.floorplane.isSlope() || bs.ceilingplane.isSlope()))) { mn = -1.0e6; mx = 1.0e6; }
+		double ll = max(1.0, l.delta.Length()), st = 6.0 / ll;
+		// only the piece of the line inside the cell
+		double ua = 0, ub = 1;
+		if (abs(l.delta.x) > 0.01) { double p = (x0 - 6 - l.v1.p.x) / l.delta.x, q = (x1 + 6 - l.v1.p.x) / l.delta.x; ua = max(ua, min(p, q)); ub = min(ub, max(p, q)); }
+		if (abs(l.delta.y) > 0.01) { double p = (y0 - 6 - l.v1.p.y) / l.delta.y, q = (y1 + 6 - l.v1.p.y) / l.delta.y; ua = max(ua, min(p, q)); ub = min(ub, max(p, q)); }
+		int done = 0;
+		for (double u = ua; u <= ub + st; u += st)
+		{
+			done++;
+			double qx = l.v1.p.x + l.delta.x * min(u, 1.0), qy = l.v1.p.y + l.delta.y * min(u, 1.0);
+			if (qx < x0 - 6 || qx > x1 + 6 || qy < y0 - 6 || qy > y1 + 6) continue;
+			for (int k = 0; k < 4; k++)      // (the texels round the place: one the line only clips at a corner is not missed)
+			{
+				int i = int(floor((qx + (k & 1 ? 4.5 : -4.5) - x0) / TEXEL)), j = int(floor((y1 - qy + (k & 2 ? 4.5 : -4.5)) / TEXEL));
+				if (i < 0 || i >= G || j < 0 || j >= G) continue;
+				int idx = j * G + i;
+				if (mn < glMn[idx]) glMn[idx] = mn;
+				if (mx > glMx[idx]) glMx[idx] = mx;
+			}
+		}
+		return done;
+	}
+	// AT WHAT HEIGHTS A LEDGE CAN BE (rebuild lane 2026-12-22). The bits above clear a wall with no ledge near; but on a wall that
+	// has one the shader looked through nine texels at every height of it, and on 30 to 80 of 100 wall pixels it found
+	// nothing: the ledge was 100 units further up, or belonged to the wall round the corner. So for every line, and
+	// every texel it passes through, the edges that RF_LedgeAt could take there: along the line (0.94 in the shader), and
+	// through some place on it in that texel (1.25), each with a little to spare. Per texel and layer their heights,
+	// when there are one or two, else the lowest and the highest: RF_Ledge does not look when its pixel is out of reach of them (RF_LedNone). It hangs on
+	// the painted numbers and the lines alone, never on where a floor is now, so a lift or a door cannot make it wrong.
+	transient Array<int> glLAll, glHLo, glHHi, glHMore, glQHave;      // heights + 2048; texel * 2 + layer; glQ*: texel * 4 + layer * 2 + which, its direction as painted
+	transient Array<double> glQx, glQy;
+	int LedgeHeights(Line l, double x0, double y1)
+	{
+		double ll = l.delta.Length();
+		if (ll < 0.01) return 1;
+		double ax = l.v1.p.x - x0, ay = l.v1.p.y - (y1 - SHEET), dx = l.delta.x, dy = l.delta.y, nx = -dy / ll, ny = dx / ll;      // in the cell, y up
+		int i0 = max(0, int(floor((min(ax, ax + dx) - 0.1) / TEXEL))), i1 = min(G - 1, int(floor((max(ax, ax + dx) + 0.1) / TEXEL)));
+		int j0 = max(0, int(floor((min(ay, ay + dy) - 0.1) / TEXEL))), j1 = min(G - 1, int(floor((max(ay, ay + dy) + 0.1) / TEXEL)));
+		int done = 1;
+		for (int j = j0; j <= j1; j++)
+			for (int i = i0; i <= i1; i++)
+			{
+				done++;
+				// the piece of the line in this texel (and a tenth of a unit round it: a line on the seam is in both)
+				double ua = 0, ub = 1, lx = i * TEXEL - 0.1, hx = (i + 1) * TEXEL + 0.1, ly = j * TEXEL - 0.1, hy = (j + 1) * TEXEL + 0.1;
+				if (abs(dx) > 0.0001) { double p = (lx - ax) / dx, q = (hx - ax) / dx; ua = max(ua, min(p, q)); ub = min(ub, max(p, q)); }
+				else if (ax < lx || ax > hx) continue;
+				if (abs(dy) > 0.0001) { double p = (ly - ay) / dy, q = (hy - ay) / dy; ua = max(ua, min(p, q)); ub = min(ub, max(p, q)); }
+				else if (ay < ly || ay > hy) continue;
+				if (ua > ub) continue;
+				int me = ((G - 1 - j) * G + i) * 2;
+				for (int m = 0; m < 9; m++)
+				{
+					int ci = i + m % 3 - 1, cj = j + m / 3 - 1, o = TexAt(ci, G - 1 - cj);
+					double rx = ax - (ci + 0.5) * TEXEL, ry = ay - (cj + 0.5) * TEXEL;
+					for (int k = 0; k < 4; k++)
+					{
+						int at = o * 6 + (k >> 1) * 3 + (k & 1), dq = EdgeD(at);
+						if (!dq) { k |= 1; continue; }                // no nearer one, no further one either
+						done++;
+						int qi = o * 4 + k;
+						if (!glQHave[qi]) { glQHave[qi] = 1; double a = EdgeA(at) * 1.40625; glQx[qi] = cos(a); glQy[qi] = sin(a); }
+						double ex = glQx[qi], ey = glQy[qi];
+						if (abs(ex * nx + ey * ny) < 0.93) continue;
+						double f = rx * ex + ry * ey - (dq - 1) * 0.25, fs = dx * ex + dy * ey, fa = f + fs * ua, fb = f + fs * ub;
+						if (min(fa, fb) > 1.3 || max(fa, fb) < -1.3) continue;
+						int h = EdgeH(at), s2 = me + (k >> 1);
+						if (!h) continue;
+						// (a third height: then only the lowest and the highest are kept)
+						if (glHHi[s2] && glHLo[s2] != glHHi[s2] && h != glHLo[s2] && h != glHHi[s2]) glHMore[s2] = 1;
+						if (h < glHLo[s2]) glHLo[s2] = h;
+						if (h > glHHi[s2]) glHHi[s2] = h;
+					}
+				}
+			}
+		return done;
+	}
+	int LedgeBits(int idx, int x, int y)
+	{
+		if (glPoly) return 0;
+		if (glMn[idx] > 0.9e6) return 0;            // no line passes here: no wall, nobody asks
+		return (x == 0 || y == 0 || x == G - 1 || y == G - 1 ? 0 : LedgeBitsNear(idx)) | (glHHi[idx * 2] ? 0 : 64) | (glHHi[idx * 2 + 1] ? 0 : 128);
+	}
+	int LedgeBitsNear(int idx)
+	{
+		int b = 192;
+		double lo = glMn[idx] + 1.9, hi = glMx[idx] - 1.9;
+		for (int dy = -G; dy <= G; dy += G)
+			for (int dx = -1; dx <= 1; dx++)
+			{
+				int o = idx + dy + dx;
+				if (glUseT[o]) return 0;
+				if (glTopF[o] > lo) b &= ~64;
+				if (glLowC[o] < hi) b &= ~128;
+			}
+		return b;
+	}
+	// THE TWO TEXELS ROUND THE CELL (rebuild lane 2026-12-22): the tables below ask a place's nine texels, and at a cell's rim
+	// some of them are the next cell's. Their edges are worked out here as well, from the same lines in the same order, so
+	// they are the numbers the next cell paints. The sectors those edges take their heights from count as this cell's
+	// (glRimSec): when one of them moves, both cells are worked out again. Column i, row j (down); inside: the cell's own.
+	transient Array<int> glRimSec;
+	int TexAt(int i, int j) { return i >= 0 && i < G && j >= 0 && j < G ? j * G + i : G * G + (j + 2) * (G + 4) + i + 2; }
+	int EdgeH(int at) { return glEd[at] <= GL_EDGE ? clamp(int(floor(glEh[at] + 0.5)) + 2048, 1, 4095) : 0; }
+	void EdgeAdd(int base, double d, double nx, double ny, double h)
+	{
+		for (int k = 0; k < 3; k++) if (glEd[base + k] < 999 && abs(glEd[base + k] - d) < 0.3 && glEx[base + k] * nx + glEy[base + k] * ny > 0.999) return;      // the same line (a wall in two pieces)
+		// (two lines just as far, a 16 deep step's two edges from its middle: the same one of the two wins in every texel,
+		// so the texel next door always holds the other)
+		double key = nx + ny * 0.37;
+		for (int k = 0; k < 3; k++)
+		{
+			if (d > glEd[base + k] + 0.01) continue;
+			if (d > glEd[base + k] - 0.01 && key <= glEx[base + k] + glEy[base + k] * 0.37) continue;
+			for (int m = 2; m > k; m--) { glEd[base + m] = glEd[base + m - 1]; glEx[base + m] = glEx[base + m - 1]; glEy[base + m] = glEy[base + m - 1]; glEh[base + m] = glEh[base + m - 1]; }
+			glEd[base + k] = d; glEx[base + k] = nx; glEy[base + k] = ny; glEh[base + k] = h;
+			return;
+		}
+	}
+	int EdgeD(int at) { return glEd[at] <= GL_EDGE ? 1 + clamp(int(glEd[at] * 4 + 0.5), 0, 254) : 0; }
+	int EdgeA(int at) { return glEd[at] <= GL_EDGE ? int(floor(atan2(glEy[at], glEx[at]) / 360.0 * 256.0 + 0.5)) & 255 : 0; }
+	transient Array<int> glUseT;                // per texel: 1 a door's, lift's, switch's or exit's line passes through it (frames.zs UseBuild; RF_Use)
+	transient Array<double> glZF, glZC, glDF, glDC;
+	transient Array<int> glL;                   // the lines near the cell
+	transient Array<double> glLff, glLbf, glLfc, glLbc;     // each one's floors and ceilings (back: the same as front on a one-sided line)
+	transient Array<int> glLsolid;
+	// VERTICAL NEON (owner 2026-12-18 16:11: "our Neon possibly being vertical? we are one step away from a wild synthwave
+	// / cyberpunk wireframe world"; 16:26 "let's go on vertical neon"). Neon's lines run along the floor and the ceiling.
+	// A wireframe needs the uprights: a line up every CORNER. A corner is a vertex where the walls change direction by
+	// more than about 20 degrees, or where a wall ends (a door's jamb, the side of a step). A wall here is a line with
+	// something to see on it: one-sided, or two floors or two ceilings of different heights. The corner's place goes in
+	// RSTLGLS's blue for the texel it falls in: 1 + 15 * x + y, x and y its place inside the texel in 14ths. A wall
+	// pixel asks the four texels around it and measures its true distance to each corner (field.glsl RF_Corner).
+	// THE LIGHT AN UPRIGHT GIVES OFF (owner 2026-12-19 06:38: "it really does look like the top neon is giving off that
+	// light, what would it take for us to get that vertically"). The shader must know how far a pixel is from the
+	// nearest corner's line, up to 40 units off, and looking through every texel that near is 36 lookups a pixel. So
+	// each texel of open floor carries a pointer: which texel (up to 3 away each way) holds the nearest corner that its
+	// middle can SEE (a corner behind a wall lights nothing on this side). RSTLGLS x + 256, blue: 1 + 7 * (dx + 3) +
+	// (dy + 3), 0 none. (A corner that is an opening's edge counts too: the shader asks RF_Opening at which heights.)
+	transient Array<int> glPt;
+	transient Array<double> glPd;
+	transient bool glCornDone;
+	transient Array<double> glCornX, glCornY;
+	transient Array<int> glCornPart;            // 1: an opening's edge (the wall runs on flat past it at some height: RF_EdgeHere)
+	transient Array<int> glCnP;                 // per texel of the cell being worked out: its corner is such a one
+	transient Array<int> glCn;                  // per texel of the cell being worked out: its corner's code, 0 none
+
+	void GlowCorners()
+	{
+		glCornDone = true;
+		glCornX.Clear(); glCornY.Clear(); glCornPart.Clear();
+		int nv = level.vertexes.Size();
+		Array<int> cnt; Array<double> ax, ay; Array<int> turn;
+		cnt.Resize(nv); ax.Resize(nv); ay.Resize(nv); turn.Resize(nv);
+		for (int v = 0; v < nv; v++) { cnt[v] = 0; turn[v] = 0; }
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			Sector fs = l.frontsector, bs = l.backsector;
+			if (!fs || fs == bs) continue;
+			if (bs)
+			{
+				double ff = fs.floorplane.ZatPoint(l.v1.p), fc = fs.ceilingplane.ZatPoint(l.v1.p);
+				double bf = bs.floorplane.ZatPoint(l.v1.p), bc = bs.ceilingplane.ZatPoint(l.v1.p);
+				if (abs(ff - bf) < 0.5 && abs(fc - bc) < 0.5 && fc - ff >= 2 && bc - bf >= 2) continue;      // nothing to see on it
+			}
+			double len = l.delta.Length();
+			if (len < 1) continue;
+			double dx = l.delta.x / len, dy = l.delta.y / len;
+			for (int e = 0; e < 2; e++)
+			{
+				int v = e ? l.v2.Index() : l.v1.Index();
+				if (cnt[v] == 0) { ax[v] = dx; ay[v] = dy; }
+				else if (abs(ax[v] * dy - ay[v] * dx) > 0.34) turn[v] = 1;
+				cnt[v]++;
+			}
+		}
+		// each corner's lines, to tell an OPENING'S EDGE from a corner that is one at every height. At a window's side the
+		// wall under the sill and over the lintel runs straight on: at those heights exactly two walls meet there, in one
+		// line. Such a corner is marked, and the shader draws its upright line only where the opening is.
+		Array<int> first, fill, vl;
+		first.Resize(nv + 1); fill.Resize(nv);
+		int tot = 0;
+		for (int v = 0; v < nv; v++) { first[v] = tot; fill[v] = 0; tot += (cnt[v] == 1 || turn[v]) ? cnt[v] : 0; }
+		first[nv] = tot;
+		vl.Resize(tot);
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			Sector fs = l.frontsector, bs = l.backsector;
+			if (!fs || fs == bs || l.delta.Length() < 1) continue;
+			if (bs)
+			{
+				double ff = fs.floorplane.ZatPoint(l.v1.p), fc = fs.ceilingplane.ZatPoint(l.v1.p);
+				double bf = bs.floorplane.ZatPoint(l.v1.p), bc = bs.ceilingplane.ZatPoint(l.v1.p);
+				if (abs(ff - bf) < 0.5 && abs(fc - bc) < 0.5 && fc - ff >= 2 && bc - bf >= 2) continue;
+			}
+			for (int e = 0; e < 2; e++)
+			{
+				int v = e ? l.v2.Index() : l.v1.Index();
+				if (!(cnt[v] == 1 || turn[v]) || fill[v] >= cnt[v]) continue;
+				vl[first[v] + fill[v]] = i; fill[v]++;
+			}
+		}
+		Array<double> hs;
+		int parts = 0;
+		for (int v = 0; v < nv; v++)
+		{
+			if (!(cnt[v] == 1 || turn[v])) continue;
+			int part = 0, n = fill[v];
+			if (n >= 2 && n <= 12)
+			{
+				hs.Clear();
+				for (int k = 0; k < n; k++)
+				{
+					Line l = level.lines[vl[first[v] + k]];
+					hs.Push(l.frontsector.floorplane.ZatPoint(l.v1.p)); hs.Push(l.frontsector.ceilingplane.ZatPoint(l.v1.p));
+					if (l.backsector) { hs.Push(l.backsector.floorplane.ZatPoint(l.v1.p)); hs.Push(l.backsector.ceilingplane.ZatPoint(l.v1.p)); }
+				}
+				for (int a = 1; a < hs.Size(); a++)      // sorted (a few numbers)
+					for (int b = a; b > 0 && hs[b] < hs[b - 1]; b--) { double sw = hs[b]; hs[b] = hs[b - 1]; hs[b - 1] = sw; }
+				for (int a = 0; a + 1 < hs.Size() && !part; a++)
+				{
+					if (hs[a + 1] - hs[a] < 4) continue;
+					double z = (hs[a] + hs[a + 1]) * 0.5;
+					int walls = 0, w0 = -1, w1 = -1;
+					for (int k = 0; k < n; k++)
+					{
+						Line l = level.lines[vl[first[v] + k]];
+						double ff = l.frontsector.floorplane.ZatPoint(l.v1.p), fc = l.frontsector.ceilingplane.ZatPoint(l.v1.p);
+						bool wall;
+						if (!l.backsector) wall = z > ff && z < fc;
+						else
+						{
+							double bf = l.backsector.floorplane.ZatPoint(l.v1.p), bc = l.backsector.ceilingplane.ZatPoint(l.v1.p);
+							wall = (z > min(ff, bf) && z < max(ff, bf)) || (z > min(fc, bc) && z < max(fc, bc));
+						}
+						if (!wall) continue;
+						if (walls == 0) w0 = k; else w1 = k;
+						walls++;
+					}
+					if (walls != 2) continue;
+					// two walls at this height: in one line through the corner?
+					Line la = level.lines[vl[first[v] + w0]], lb = level.lines[vl[first[v] + w1]];
+					Vector2 da = (la.v1.Index() == v ? la.delta : -la.delta).Unit(), db = (lb.v1.Index() == v ? lb.delta : -lb.delta).Unit();
+					if (abs(da.x * db.y - da.y * db.x) < 0.34 && da dot db < 0) part = 1;
+				}
+			}
+			glCornX.Push(level.vertexes[v].p.x); glCornY.Push(level.vertexes[v].p.y); glCornPart.Push(part);
+			parts += part;
+		}
+		if (rstl_debug) Console.Printf("RSTL glow: %d corners for the vertical neon (of %d vertexes), %d of them an opening's edge", glCornX.Size(), nv, parts);
+	}
+
+	void GlowClear()
+	{
+		glKey.Clear(); glCx.Clear(); glCy.Clear(); glState.Clear(); glVer.Clear(); glSum.Clear();
+		glFirst.Clear(); glCount.Clear(); glPos.Clear(); glCol.Clear();
+		glSecFirst.Clear(); glSecCount.Clear(); glSecs.Clear(); glMap.Clear();
+		glOpFirst.Clear(); glOpCount.Clear(); glOpKey.Clear(); glOpVal.Clear();
+		glJob = 0; glSerial++;
+	}
+
+	// the heights of a cell's sectors, as one number: it changes when a door or a lift moves
+	int GlowSum(int t)
+	{
+		int sum = 0;
+		for (int k = 0; k < glSecCount[t]; k++)
+		{
+			Sector s = level.sectors[glSecs[glSecFirst[t] + k]];
+			sum = sum * 31 + int(s.floorplane.ZatPoint(s.centerspot) * 8) + int(s.ceilingplane.ZatPoint(s.centerspot) * 8) * 7;
+		}
+		return sum;
+	}
+
+	// THE CORNER TABLE (rebuild lane 2026-12-22; field.glsl RF_OpTab has the why): for every corner of the cell just worked
+	// out, the sill and the lintel of its opening, by RF_Opening's own steps on the very numbers the pictures are painted
+	// from (EdgeD, EdgeA, EdgeH), so the shader reads what it would have found. Left out, and looked for by the shader as
+	// before: a corner that stands within a hair of a limit, where the
+	// graphics card's rounding could fall on the other side of it. field.zs OpenPaint puts them in the picture.
+	const OP_HAIR = 0.02;
+	const OP_LED = 0x1000000;
+	transient Array<int> glOpFirst, glOpCount, glOpKey, glOpVal;      // a cell's: key = place in 14ths of a texel + 1, x << 12 | y; val = sill + 2048 << 12 | lintel + 2048, 0 none
+	void OpenTable(int t, int nn, double y1)
+	{
+		while (glOpFirst.Size() <= t) { glOpFirst.Push(0); glOpCount.Push(0); }
+		glOpFirst[t] = glOpKey.Size();
+		int opAll = glOpKey.Size();
+		int tx0 = glCx[t] * G, ty1 = int(y1 / TEXEL) - 1, cnt = 0;       // the west texel, and the north one, on the map
+		for (int idx = 0; idx < nn; idx++)
+		{
+			if (!glCn[idx]) continue;
+			int c = glCn[idx] - 1, ox = c / 15, oy = c % 15;
+			int bi = idx % G + (ox == 14 ? 1 : 0), bj = idx / G - (oy == 14 ? 1 : 0);      // the texel RF_Opening looks round
+			double fx = (ox == 14 ? 0.0 : ox / 14.0) - 0.5, fy = (oy == 14 ? 0.0 : oy / 14.0) - 0.5;
+			int zs = 0, zl = 0; bool sure = true;
+			for (int i = 0; i < 9 && sure; i++)
+			{
+				int di = i % 3 - 1, dj = i / 3 - 1;                      // dj: north is up, the picture's rows run south
+				int e6 = TexAt(bi + di, bj - dj) * 6;
+				double rx = (fx - di) * 16.0, ry = (fy - dj) * 16.0;
+				double far = sqrt(rx * rx + ry * ry) + 1.32;
+				for (int layer = 0; layer < 2 && sure; layer++)
+				{
+					int eb = e6 + layer * 3;
+					if (!EdgeD(eb)) continue;
+					for (int k = 0; k < 2; k++)
+					{
+						int dq = EdgeD(eb + k);
+						double d = (dq - 1) * 0.25;
+						if (abs(d - far) < OP_HAIR) { sure = false; break; }
+						if (d > far) continue;
+						if (!dq) break;
+						double a = EdgeA(eb + k) * 0.02454369 * 57.29577951308232;
+						double ex = cos(a), ey = sin(a);
+						double off = abs(rx * ex + ry * ey - d);
+						if (abs(off - 1.3) < OP_HAIR) { sure = false; break; }
+						if (off > 1.3) continue;
+						double qx = ex * d - rx, qy = ey * d - ry, q2 = qx * qx + qy * qy;
+						if (abs(q2 - 196.0) < 1.0) { sure = false; break; }
+						if (q2 > 196.0) continue;
+						int h = EdgeH(eb + k);
+						if (!h) continue;
+						if (layer) zl = zl ? min(zl, h) : h; else zs = max(zs, h);
+					}
+				}
+			}
+			if (!sure) continue;
+			int kx = (((tx0 + idx % G) & 255) * 14 + ox) % 3584 + 1, ky = (((ty1 - idx / G) & 255) * 14 + oy) % 3584 + 1;
+			glOpKey.Push((kx << 12) | ky); glOpVal.Push((zs << 12) | zl); cnt++;
+		}
+		// and the ledges' heights (LedgeHeights), for the texels whose bits do not already say none: OP_LED marks them
+		if (!glPoly)
+			for (int y = 0; y < G; y++)
+				for (int x = 0; x < G; x++)
+				{
+					int idx = y * G + x;
+					if (glMn[idx] > 0.9e6) continue;
+					int none = LedgeBits(idx, x, y);
+					for (int layer = 0; layer < 2; layer++)
+					{
+						if ((none & (64 << layer)) || !glHHi[idx * 2 + layer]) continue;
+						glOpKey.Push(OP_LED | ((2 + layer) << 16) | (((ty1 - y) & 255) << 8) | ((tx0 + x) & 255));
+						// the higher first: these two heights and no other. The lower first (or both the same): all from the one to the other
+						int lo = glHLo[idx * 2 + layer], hi = glHHi[idx * 2 + layer];
+						glOpVal.Push(glHMore[idx * 2 + layer] ? (lo << 12) | hi : (hi << 12) | lo);
+					}
+				}
+		glOpCount[t] = glOpKey.Size() - opAll;
+		if (rstl_debug) Console.Printf("RSTL glow cell %d %d: %d corners and %d ledge heights for the table", glCx[t], glCy[t], cnt, glOpCount[t] - cnt);
+	}
+
+	void PlaneGlowTick()
+	{
+		// the pictures are also what the shadows, the upright neon and the ledges read: worked out while any of them is on
+		if (!(rstl_gdfloor || rstl_shadow > 0 || rstl_gdcorner > 0 || rstl_gdledge > 0) || !FieldMode())
+		{
+			if (glKey.Size()) GlowClear();
+			return;
+		}
+		if (level.maptime < 4) return;
+		// a cell whose floors or ceilings moved is worked out again (its old picture stays up meanwhile)
+		if (level.maptime % 35 == 11)
+			for (int t = 0; t < glKey.Size(); t++)
+				if (glState[t] == 1 && glSecCount[t] && GlowSum(t) != glSum[t]) glState[t] = 0;
+		if (!glJob) GlowGive();
+		if (glJob) GlowStep();
+	}
+
+	void GlowGive()
+	{
+		int best = 1000, bx = 0, by = 0, bt = -1;
+		for (int p = 0; p < MAXPLAYERS; p++)
+		{
+			if (!playeringame[p] || !players[p].mo) continue;
+			Vector3 pp = players[p].mo.pos;
+			int pcx = int(floor(pp.x / SHEET)), pcy = int(floor(pp.y / SHEET));
+			for (int dy = -3; dy <= 3; dy++)
+				for (int dx = -3; dx <= 3; dx++)
+				{
+					int d = dx * dx + dy * dy;
+					if (d >= best) continue;
+					int key = ((pcx + dx + 128) & 255) | (((pcy + dy + 128) & 255) << 8);
+					int t = -1;
+					if (glMap.CheckKey(key)) { t = glMap.Get(key); if (glState[t]) continue; }
+					best = d; bx = pcx + dx; by = pcy + dy; bt = t;
+				}
+		}
+		if (best >= 1000) return;
+		if (bt < 0)
+		{
+			bt = glKey.Size();
+			int key = ((bx + 128) & 255) | (((by + 128) & 255) << 8);
+			glKey.Push(key); glCx.Push(bx); glCy.Push(by); glState.Push(0); glVer.Push(0); glSum.Push(0);
+			for (int k = 0; k < 8; k++) { glFirst.Push(0); glCount.Push(0); }
+			glSecFirst.Push(0); glSecCount.Push(0);
+			glMap.Insert(key, bt);
+		}
+		glJob = bt + 1; glStage = 0; glAt = 0;
+	}
+
+	// (No local here may be called g: ZScript does not tell it from G, the texels a side.)
+	void GlowStep()
+	{
+		int t = glJob - 1, left = GL_WORK, nn = G * G;
+		double x0 = glCx[t] * SHEET, y1 = (glCy[t] + 1) * SHEET, x1 = x0 + SHEET, y0 = y1 - SHEET;
+		if (glStage == 0)
+		{
+			if (glTS.Size() != nn) { glTS.Resize(nn); glZF.Resize(nn); glZC.Resize(nn); glDF.Resize(nn); glDC.Resize(nn); }
+			if (glThin.Size() != nn) glThin.Resize(nn);
+			if (glUseT.Size() != nn) glUseT.Resize(nn);
+			if (glMn.Size() != nn) { glMn.Resize(nn); glMx.Resize(nn); glTopF.Resize(nn); glLowC.Resize(nn); }
+			int ne = nn + (G + 4) * (G + 4);
+			if (glEd.Size() != ne * 6) { glEd.Resize(ne * 6); glEx.Resize(ne * 6); glEy.Resize(ne * 6); glEh.Resize(ne * 6); }
+			if (glAt == 0) { for (int k = nn * 6; k < ne * 6; k++) glEd[k] = 1000; glRimSec.Clear(); }
+			if (useLine.Size() != level.lines.Size()) UseBuild();
+			while (left > 0 && glAt < nn)
+			{
+				int idx = glAt++;
+				Vector2 p = (x0 + (idx % G + 0.5) * TEXEL, y1 - (idx / G + 0.5) * TEXEL);
+				Sector sec = level.PointInSector(p);
+				double fz = sec.floorplane.ZatPoint(p), cz = sec.ceilingplane.ZatPoint(p);
+				left -= 3;
+				glDF[idx] = 1000; glDC[idx] = 1000; glZF[idx] = fz; glZC[idx] = cz; glThin[idx] = 0; glUseT[idx] = 0; glMn[idx] = 1.0e6; glMx[idx] = -1.0e6;
+				for (int k = 0; k < 6; k++) glEd[idx * 6 + k] = 1000;
+				if (cz - fz < 2 || !level.IsPointInLevel((p.x, p.y, fz + 1))) glTS[idx] = -1;
+				else if (sec.floorplane.isSlope() || sec.ceilingplane.isSlope()) glTS[idx] = -2;
+				else glTS[idx] = sec.Index();
+			}
+			if (glAt >= nn) { glStage = 1; glAt = 0; glLAll.Clear(); glL.Clear(); glLff.Clear(); glLbf.Clear(); glLfc.Clear(); glLbc.Clear(); glLsolid.Clear(); }
+			return;
+		}
+		if (glStage == 1)
+		{
+			// the lines within reach of the cell
+			int n = level.lines.Size();
+			while (left > 0 && glAt < n)
+			{
+				Line l = level.lines[glAt++];
+				left--;
+				double ax = l.v1.p.x, ay = l.v1.p.y, bx = l.v2.p.x, by = l.v2.p.y;
+				if (max(ax, bx) + GL_FAR < x0 || min(ax, bx) - GL_FAR > x1 || max(ay, by) + GL_FAR < y0 || min(ay, by) - GL_FAR > y1) continue;
+				left -= LedgeSpan(l, x0, y0, x1, y1);
+				if (max(ax, bx) + 1 >= x0 && min(ax, bx) - 1 <= x1 && max(ay, by) + 1 >= y0 && min(ay, by) - 1 <= y1) glLAll.Push(l.Index());
+				Sector fs = l.frontsector, bs = l.backsector;
+				if (!fs || fs == bs) continue;
+				double ff = fs.floorplane.ZatPoint(l.v1.p), fc = fs.ceilingplane.ZatPoint(l.v1.p);
+				bool solid = !bs || fc - ff < 2;
+				double bf = ff, bc = fc;
+				if (bs)
+				{
+					bf = bs.floorplane.ZatPoint(l.v1.p); bc = bs.ceilingplane.ZatPoint(l.v1.p);
+					if (bc - bf < 2) solid = true;          // a shut door is a wall
+					if (!solid && abs(bf - ff) < 0.5 && abs(bc - fc) < 0.5) continue;      // nothing rises or comes down here
+				}
+				glL.Push(l.Index()); glLff.Push(ff); glLbf.Push(bf); glLfc.Push(fc); glLbc.Push(bc); glLsolid.Push(solid ? 1 : 0);
+			}
+			if (glAt >= n) { glStage = 2; glAt = 0; }
+			return;
+		}
+		if (glStage == 2)
+		{
+			while (left > 0 && glAt < glL.Size())
+			{
+				int li = glAt++;
+				Line l = level.lines[glL[li]];
+				double ax = l.v1.p.x, ay = l.v1.p.y, dx = l.delta.x, dy = l.delta.y, bx = ax + dx, by = ay + dy;
+				double l2 = max(1.0, dx * dx + dy * dy);
+				double ff = glLff[li], bf = glLbf[li], fc = glLfc[li], bc = glLbc[li];
+				bool solid = glLsolid[li] != 0;
+				bool fe = solid || abs(ff - bf) >= 0.5, ce = solid || abs(fc - bc) >= 0.5;      // an edge of the floor, of the ceiling
+				double ll = sqrt(l2);
+				if (fe || ce)
+				{
+					int ri0 = max(-2, int(floor((min(ax, bx) - GL_EDGE - 1 - x0) / TEXEL))), ri1 = min(G + 1, int(floor((max(ax, bx) + GL_EDGE + 1 - x0) / TEXEL)));
+					int rj0 = max(-2, int(floor((y1 - max(ay, by) - GL_EDGE - 1) / TEXEL))), rj1 = min(G + 1, int(floor((y1 - min(ay, by) + GL_EDGE + 1) / TEXEL)));
+					bool rim = false;
+					for (int j = rj0; j <= rj1; j++)
+						for (int i = ri0; i <= ri1; i++)
+						{
+							if (i >= 0 && i < G && j >= 0 && j < G) { i = G - 1; continue; }
+							left--;
+							// (word for word the cell's own, below)
+							double wx = x0 + (i + 0.5) * TEXEL - ax, wy = y1 - (j + 0.5) * TEXEL - ay;
+							double tu = (wx * dx + wy * dy) / ll;
+							if (tu < 0.5 || tu > ll - 0.5) continue;
+							double fx = dx / ll * tu - wx, fy = dy / ll * tu - wy;
+							double pd = sqrt(fx * fx + fy * fy);
+							if (pd > GL_EDGE) continue;
+							if (pd < 0.05) { fx = -dy / ll; fy = dx / ll; } else { fx /= pd; fy /= pd; }
+							int rb = TexAt(i, j) * 6;
+							if (fe) EdgeAdd(rb, pd, fx, fy, max(ff, bf));
+							if (ce) EdgeAdd(rb + 3, pd, fx, fy, min(fc, bc));
+							rim = true;
+						}
+					if (rim)
+					{
+						int s0 = l.frontsector.Index(), s1 = l.backsector ? l.backsector.Index() : s0;
+						if (glRimSec.Find(s0) == glRimSec.Size()) glRimSec.Push(s0);
+						if (glRimSec.Find(s1) == glRimSec.Size()) glRimSec.Push(s1);
+					}
+				}
+				int i0 = max(0, int(floor((min(ax, bx) - GL_FAR - x0) / TEXEL))), i1 = min(G - 1, int(floor((max(ax, bx) + GL_FAR - x0) / TEXEL)));
+				int j0 = max(0, int(floor((y1 - max(ay, by) - GL_FAR) / TEXEL))), j1 = min(G - 1, int(floor((y1 - min(ay, by) + GL_FAR) / TEXEL)));
+				for (int j = j0; j <= j1; j++)
+				{
+					double py = y1 - (j + 0.5) * TEXEL;
+					for (int i = i0; i <= i1; i++)
+					{
+						int idx = j * G + i, ts = glTS[idx];
+						left--;
+						if (fe || ce)
+						{
+							double wx = x0 + (i + 0.5) * TEXEL - ax, wy = py - ay;
+							double tu = (wx * dx + wy * dy) / ll;
+							if (tu >= 0.5 && tu <= ll - 0.5)
+							{
+								double fx = dx / ll * tu - wx, fy = dy / ll * tu - wy;      // from the texel's middle to the line
+								double pd = sqrt(fx * fx + fy * fy);
+								if (pd <= GL_EDGE)
+								{
+									if (pd < 0.05) { fx = -dy / ll; fy = dx / ll; } else { fx /= pd; fy /= pd; }
+									if (fe) EdgeAdd(idx * 6, pd, fx, fy, max(ff, bf));          // (a one-sided line: both are its own room's)
+									if (ce) EdgeAdd(idx * 6 + 3, pd, fx, fy, min(fc, bc));
+									left--;
+								}
+							}
+						}
+						if (ts == -2) continue;
+						bool up = solid, down = solid;
+						if (ts == -1) { if (!solid) continue; }
+						else if (!solid)
+						{
+							// a wall rises from this floor where exactly one side of the line is above it
+							double z = glZF[idx] + 0.5;
+							up = (ff > z) != (bf > z);
+							z = glZC[idx] - 0.5;
+							down = (fc < z) != (bc < z);
+							if (!up && !down) continue;
+						}
+						double px = x0 + (i + 0.5) * TEXEL;
+						double u = clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0.0, 1.0);
+						double qx = ax + dx * u - px, qy = ay + dy * u - py;
+						double d2 = qx * qx + qy * qy;
+						if (d2 > GL_FAR * GL_FAR) continue;
+						double d = sqrt(d2);
+						// A THIN WALL OR SHUT DOOR (shadows, field.glsl RF_Shadow): a solid line through this texel's square
+						// with open room again 20 units on its far side. Such a wall can lie between two texel middles and
+						// would let light through; every texel it passes through is marked, so a line of light cannot slip by.
+						if (solid && ts >= 0 && d <= 9.5 && !glThin[idx])
+						{
+							left -= 4;
+							double nx = qx, ny = qy;
+							if (d < 0.5) { double ll = sqrt(l2); nx = -dy / ll; ny = dx / ll; } else { nx /= d; ny /= d; }
+							for (int side = 0; side < (d < 0.5 ? 2 : 1) && !glThin[idx]; side++)
+							{
+								double sg = side ? -1.0 : 1.0;
+								Vector2 far = (px + qx + nx * 20 * sg, py + qy + ny * 20 * sg);
+								Sector fs2 = level.PointInSector(far);
+								double f2 = fs2.floorplane.ZatPoint(far);
+								if (fs2.ceilingplane.ZatPoint(far) - f2 >= 2 && level.IsPointInLevel((far.x, far.y, f2 + 1))) glThin[idx] = 1;
+							}
+						}
+						if (d <= 10.0 && glL[li] < useLine.Size() && useLine[glL[li]]) glUseT[idx] = 1;
+						if (up && d < glDF[idx]) glDF[idx] = d;
+						if (down && d < glDC[idx]) glDC[idx] = d;
+					}
+				}
+			}
+			if (glAt >= glL.Size()) { glStage = 3; glAt = 0; }
+			return;
+		}
+		if (glStage == 3)
+		{
+			if (!glCornDone) GlowCorners();
+			if (!tracer) tracer = new("LineTracer");
+			if (glPt.Size() != nn) { glPt.Resize(nn); glPd.Resize(nn); }
+			if (glAt == 0) for (int k = 0; k < nn; k++) { glPt[k] = 0; glPd[k] = 1000; }
+			int nc = glCornX.Size();
+			int tx0 = int(floor(x0 / TEXEL)), tyTop = int(floor(y1 / TEXEL)) - 1;      // texel (i, j) of the cell is the map's texel (tx0 + i, tyTop - j)
+			while (left > 0 && glAt < nc)
+			{
+				int c = glAt++;
+				left--;
+				double cx = glCornX[c], cy = glCornY[c];
+				if (cx < x0 - 56 || cx > x1 + 56 || cy < y0 - 56 || cy > y1 + 56) continue;
+				int ctx = int(floor(cx / TEXEL)), cty = int(floor(cy / TEXEL));
+				for (int dy = -3; dy <= 3; dy++)
+					for (int dx = -3; dx <= 3; dx++)
+					{
+						int i = ctx - dx - tx0, j = tyTop - (cty - dy);
+						if (i < 0 || i >= G || j < 0 || j >= G) continue;
+						int idx = j * G + i;
+						if (glTS[idx] < 0) continue;
+						double px = x0 + (i + 0.5) * TEXEL, py = y1 - (j + 0.5) * TEXEL;
+						double d = sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+						if (d > 52 || d >= glPd[idx]) continue;
+						if (d > 6)
+						{
+							left -= 25;
+							double zz = (glZF[idx] + glZC[idx]) * 0.5;
+							if (!Reaches((px, py, zz), (cx + (px - cx) / d * 2, cy + (py - cy) / d * 2, zz))) continue;
+						}
+						glPd[idx] = d; glPt[idx] = 1 + (dx + 3) * 7 + (dy + 3);
+					}
+			}
+			if (glAt >= nc) { glStage = 4; glAt = 0; }
+			return;
+		}
+		if (glStage == 4)
+		{
+			// AT WHAT HEIGHTS A LEDGE CAN BE (LedgeHeights, above)
+			if (glHLo.Size() != nn * 2) { glHLo.Resize(nn * 2); glHHi.Resize(nn * 2); glHMore.Resize(nn * 2); int nq = (nn + (G + 4) * (G + 4)) * 4; glQHave.Resize(nq); glQx.Resize(nq); glQy.Resize(nq); }
+			if (glAt == 0)
+			{
+				for (int k = 0; k < nn * 2; k++) { glHLo[k] = 4096; glHHi[k] = 0; glHMore[k] = 0; }
+				for (int k = 0; k < glQHave.Size(); k++) glQHave[k] = 0;
+			}
+			int na = glPoly ? 0 : glLAll.Size();
+			while (left > 0 && glAt < na) left -= LedgeHeights(level.lines[glLAll[glAt++]], x0, y1);
+			if (glAt >= na) { glStage = 5; glAt = 0; }
+			return;
+		}
+		// the corners that fall in this cell
+		if (!glCornDone) GlowCorners();
+		if (glCn.Size() != nn) { glCn.Resize(nn); glCnP.Resize(nn); }
+		for (int k = 0; k < nn; k++) { glCn[k] = 0; glCnP[k] = 0; }
+		for (int c = 0; c < glCornX.Size(); c++)
+		{
+			double cx = glCornX[c], cy = glCornY[c];
+			if (cx < x0 || cx >= x1 || cy < y0 || cy >= y1) continue;
+			int ti = int(floor((cx - x0) / TEXEL)), tyw = int(floor(cy / TEXEL));
+			int tj = int(y1 / TEXEL) - 1 - tyw;
+			if (ti < 0 || ti >= G || tj < 0 || tj >= G) continue;
+			int ox = clamp(int((cx - x0 - ti * TEXEL) / TEXEL * 14 + 0.5), 0, 14), oy = clamp(int((cy - tyw * TEXEL) / TEXEL * 14 + 0.5), 0, 14);
+			glCn[tj * G + ti] = 1 + ox * 15 + oy;
+			glCnP[tj * G + ti] = glCornPart[c];
+		}
+		// the three pictures as runs, and the cell's sectors
+		// (this cell's old runs are left in the lists: a cell is worked out again only when a door or lift moves)
+		for (int k = 0; k < nn; k++)
+		{
+			int a = EdgeH(k * 6), b = EdgeH(k * 6 + 1);
+			glTopF[k] = max(a ? a - 2048 : -1.0e6, b ? b - 2048 : -1.0e6);
+			a = EdgeH(k * 6 + 3); b = EdgeH(k * 6 + 4);
+			glLowC[k] = min(a ? a - 2048 : 1.0e6, b ? b - 2048 : 1.0e6);
+		}
+		for (int layer = 0; layer < 8; layer++)
+		{
+			glFirst[t * 8 + layer] = glPos.Size();
+			int n = 0;
+			for (int y = 0; y < G; y++)
+			{
+				int xs = 0, last = 0;
+				for (int x = 0; x <= G; x++)
+				{
+					int col = 0;
+					if (x < G)
+					{
+						int idx = y * G + x, ts = glTS[idx];
+						if (layer >= 6)
+						{
+							int eb = idx * 6 + (layer == 7 ? 3 : 0);
+							col = (EdgeH(eb) << 12) | EdgeH(eb + 1);
+							if (col) col |= 0xFF000000;
+						}
+						else if (layer >= 3)
+						{
+							int eb = idx * 6 + (layer == 4 ? 3 : 0);
+							if (layer == 5) col = (EdgeA(eb + 1) << 16) | (EdgeA(eb + 4) << 8) | glPt[idx] | LedgeBits(idx, x, y);
+							else col = (EdgeD(eb) << 16) | (EdgeA(eb) << 8) | EdgeD(eb + 1);
+							if (col) col |= 0xFF000000;
+						}
+						else if (layer == 2)
+						{
+							if (ts >= 0) col = 0xFF000000 | ((ts >> 8) << 16) | ((ts & 255) << 8) | glCn[idx];
+							else if (glCn[idx]) col = 0xFF000000 | glCn[idx];       // a corner in a wall's own texel
+							if (glUseT[idx]) col |= 0xFF800000;                     // red + 128: a door's, lift's, switch's or exit's line passes here
+						}
+						else if (ts == -1)
+						{
+							double d = layer ? glDC[idx] : glDF[idx];
+							col = 0xFFFFFF00 | clamp(32 - int(d), 0, 32);
+							if (layer == 1 && glCnP[idx]) col |= 128;       // the ceiling picture's blue + 128: this texel's corner is an opening's edge
+						}
+						else if (ts >= 0)
+						{
+							double d = min(layer ? glDC[idx] : glDF[idx], double(GL_FAR));
+							int zq = clamp(int(floor(layer ? glZC[idx] : glZF[idx])) + 16384, 1, 32767);
+							col = 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | clamp(int(d + 0.5) + 32, 32, 127);
+							if (layer == 0 && glThin[idx]) col |= 128;      // the floor picture's blue + 128: a thin wall passes here
+							if (layer == 1 && glCnP[idx]) col |= 128;
+						}
+					}
+					if (col != last)
+					{
+						if (last) n += RunPut(glPos, glCol, glFirst[t * 8 + layer], xs, x, y, last);
+						xs = x; last = col;
+					}
+				}
+			}
+			glCount[t * 8 + layer] = n;
+		}
+		OpenTable(t, nn, y1);
+		glSecFirst[t] = glSecs.Size();
+		int ns = 0, lastS = -1;
+		for (int idx = 0; idx < nn; idx++)
+		{
+			int ts = glTS[idx];
+			if (ts < 0 || ts == lastS) continue;
+			lastS = ts;
+			bool have = false;
+			for (int k = 0; k < ns && !have; k++) if (glSecs[glSecFirst[t] + k] == ts) have = true;
+			if (!have) { glSecs.Push(ts); ns++; }
+		}
+		for (int r = 0; r < glRimSec.Size(); r++)
+		{
+			bool have = false;
+			for (int k = 0; k < ns && !have; k++) if (glSecs[glSecFirst[t] + k] == glRimSec[r]) have = true;
+			if (!have) { glSecs.Push(glRimSec[r]); ns++; }
+		}
+		glSecCount[t] = ns;
+		glSum[t] = GlowSum(t);
+		glVer[t] = ++glSerial; glState[t] = 1; glJob = 0;
+		if (rstl_debug) Console.Printf("RSTL glow cell %d %d: %d lines, %d sectors, runs %d %d %d, edges %d %d", glCx[t], glCy[t], glL.Size(), ns, glCount[t * 8], glCount[t * 8 + 1], glCount[t * 8 + 2], glCount[t * 8 + 3], glCount[t * 8 + 4]);
+	}
+}

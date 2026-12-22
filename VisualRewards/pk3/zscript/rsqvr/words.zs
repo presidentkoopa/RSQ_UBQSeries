@@ -491,24 +491,24 @@ class RSQVR_FxHandler : EventHandler
 
 	void ReadSettings()
 	{
-		let c = CVar.GetCvar('rsqvr_words', players[consoleplayer]);
+		let c = RSQTHP_CvKeep.Get('rsqvr_words', players[consoleplayer]);
 		wordsOn = !c || c.GetBool();
-		c = CVar.GetCvar('rsqvr_pops', players[consoleplayer]);
+		c = RSQTHP_CvKeep.Get('rsqvr_pops', players[consoleplayer]);
 		popsOn = !c || c.GetBool();
-		c = CVar.GetCvar('rsqthp_dn_wordsize', players[consoleplayer]);
+		c = RSQTHP_CvKeep.Get('rsqthp_dn_wordsize', players[consoleplayer]);
 		wordSize = c ? clamp(c.GetFloat(), 0.25, 4.0) : 1.0;
 		// MONSTER WORD SIZE (owner 11-17 08:39: THREAT! was too large and nothing could change it):
 		// rsqvr_monword_size (user, 0.25..2.0, 1.0 = the size before it) scales every word over a monster, here and only
 		// here. wordSize is the one size every word drawn below reads (Unit: the letters, the smear's slices, the ends kept
 		// out of walls, the ceiling's room; LineH: each line of the "never on top of each other" stack and the room the HP
 		// bar leaves under it, StackOver; the one-off word's drift up), so all of them scale alike in every Word Font.
-		c = CVar.GetCvar('rsqvr_monword_size', players[consoleplayer]);
+		c = RSQTHP_CvKeep.Get('rsqvr_monword_size', players[consoleplayer]);
 		wordSize *= c ? clamp(c.GetFloat(), 0.25, 2.0) : 1.0;
-		c = CVar.GetCvar('rsqvr_ldword', players[consoleplayer]);
+		c = RSQTHP_CvKeep.Get('rsqvr_ldword', players[consoleplayer]);
 		ldWordOn = !c || c.GetBool();
-		c = CVar.GetCvar('rsqvr_lddrop', players[consoleplayer]);
+		c = RSQTHP_CvKeep.Get('rsqvr_lddrop', players[consoleplayer]);
 		ldDropOn = !c || c.GetBool();
-		c = CVar.GetCvar('rsqvr_wordfont', players[consoleplayer]);
+		c = RSQTHP_CvKeep.Get('rsqvr_wordfont', players[consoleplayer]);
 		wfont = WfPick(c ? c.GetInt() : WF_SMALL);
 		let cf = RSQTHP_CvKeep.Find('rsqthp_far');
 		far = cf ? max(1.0, cf.GetFloat()) : 2.0;

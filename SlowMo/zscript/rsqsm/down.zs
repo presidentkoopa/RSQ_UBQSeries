@@ -221,19 +221,19 @@ class RSQSM_Down : EventHandler
 	}
 
 	static RSQSM_Down Get() { return RSQSM_Down(RSQSM_CvKeep.Handler("RSQSM_Down")); }
-	static clearscope double Cv(String n, double d) { let c = RSQSM_CvKeep.Find(n); return c ? c.GetFloat() : d; }
-	static clearscope double CvP(String n, int pn, double d)
+	static clearscope double Cv(Name n, double d) { let c = RSQSM_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static clearscope double CvP(Name n, int pn, double d)
 	{
 		if (pn < 0 || pn >= MAXPLAYERS || !playeringame[pn]) return Cv(n, d);
 		let c = RSQSM_CvKeep.Get(n, players[pn]);
 		return c ? c.GetFloat() : d;
 	}
-	static bool On() { return Cv("rsqsm_down", 0) != 0; }
-	static clearscope double ClockTics() { return clamp(Cv("rsqsm_down_clock", 9), 2, 30) * TICRATE; }
+	static bool On() { return (RSQSM_CvKeep.Find('rsqsm_down').GetBool() ? 1.0 : 0.0) != 0; }
+	static clearscope double ClockTics() { return clamp(rsqsm_down_clock, 2, 30) * TICRATE; }
 	static clearscope double StartShare(int downs) { return downs <= 1 ? 1.0 : (downs == 2 ? 2.0 / 3.0 : 1.0 / 3.0); }
-	static double MinDrain() { return clamp(Cv("rsqsm_down_drain", 0.25), 0.0, 1.0); }
+	static double MinDrain() { return clamp(rsqsm_down_drain, 0.0, 1.0); }
 	static bool LowView(int n) { return CvP("rsqsm_down_kneel", n, 0) != 0; }   // off by default from 11-13 (owner: stay on your feet)
-	static bool Debug() { return Cv("rsqsm_debug", 0) != 0; }
+	static bool Debug() { return (rsqsm_debug ? 1.0 : 0.0) != 0; }
 	static void Log(String s) { if (Debug()) Console.Printf("RSQ_SlowMo: DOWN t%d: %s", level.maptime, s); }
 
 	clearscope bool AnyOn() { for (int n = 0; n < MAXPLAYERS; n++) if (downOn[n]) return true; return false; }
@@ -272,7 +272,7 @@ class RSQSM_Down : EventHandler
 	// with the Slow Fall row off. Synced numbers only: the same on every machine.
 	double DropK(int n)
 	{
-		if (!IsDown(n) || Cv("rsqsm_down_slowfall", 1) == 0) return 1.0;
+		if (!IsDown(n) || (rsqsm_down_slowfall ? 1.0 : 0.0) == 0) return 1.0;
 		if (level.maptime - downStart[n] >= DROP_TICS) return 1.0;
 		return DROP_SLOW + (1.0 - DROP_SLOW) * DropEase(n);
 	}
@@ -574,7 +574,7 @@ class RSQSM_Down : EventHandler
 			if (target >= 1.0) return;
 			cOn[n] = true; cK[n] = 1.0; cVH[n] = pmo.ViewHeight; cFH[n] = pmo.FullHeight; cPawn[n] = pmo; cLogged[n] = 0;
 			Log(String.Format("player %d crouch: down to %.0f%% of standing over %d tics (ViewHeight %.1f FullHeight %.1f saved; crouchfactor %.2f, vr_crouch_use_button %s)",
-				n, CROUCH_K * 100, CROUCH_TICS, cVH[n], cFH[n], p.crouchfactor, n == consoleplayer ? String.Format("%d", int(Cv("vr_crouch_use_button", 1))) : "?"));
+				n, CROUCH_K * 100, CROUCH_TICS, cVH[n], cFH[n], p.crouchfactor, n == consoleplayer ? String.Format("%d", int((vr_crouch_use_button ? 1.0 : 0.0))) : "?"));
 		}
 		if (cPawn[n] != pmo) { cOn[n] = false; return; }       // a new pawn (respawn): never touch it
 		double cf = max(p.crouchfactor, 0.05);   // the head-height mode can read above 1 (a tall player)
@@ -681,17 +681,17 @@ class RSQSM_Down : EventHandler
 	}
 	static double SecsPerMonster(Actor t, out String kind)
 	{
-		if (KindOf(t, 'Cyberdemon') || KindOf(t, 'SpiderMastermind')) { kind = "boss"; return Cv("rsqsm_down_t_boss", 0.5); }
-		if (KindOf(t, 'LostSoul')) { kind = "lost soul"; return Cv("rsqsm_down_t_soul", 0.25); }
+		if (KindOf(t, 'Cyberdemon') || KindOf(t, 'SpiderMastermind')) { kind = "boss"; return rsqsm_down_t_boss; }
+		if (KindOf(t, 'LostSoul')) { kind = "lost soul"; return rsqsm_down_t_soul; }
 		static const Name SMALL[] = { 'ZombieMan', 'ShotgunGuy', 'ChaingunGuy', 'WolfensteinSS', 'DoomImp', 'Demon', 'Spectre' };
-		for (int i = 0; i < SMALL.Size(); i++) if (KindOf(t, SMALL[i])) { kind = "small"; return Cv("rsqsm_down_t_small", 0.25); }
+		for (int i = 0; i < SMALL.Size(); i++) if (KindOf(t, SMALL[i])) { kind = "small"; return rsqsm_down_t_small; }
 		// my reading: a monster that is none of Doom's and replaces none of them -- small by health (up to an Imp's
 		// worth of 150), else above them; a BOSS of 3000+ health counts as the Cyberdemon
 		int sh = t.GetSpawnHealth();
-		if (t.bBOSS && sh >= 3000) { kind = "boss (unknown)"; return Cv("rsqsm_down_t_boss", 0.5); }
-		if (sh <= 150) { kind = "small (unknown)"; return Cv("rsqsm_down_t_small", 0.25); }
+		if (t.bBOSS && sh >= 3000) { kind = "boss (unknown)"; return rsqsm_down_t_boss; }
+		if (sh <= 150) { kind = "small (unknown)"; return rsqsm_down_t_small; }
 		kind = "big";
-		return Cv("rsqsm_down_t_big", 0.5);
+		return rsqsm_down_t_big;
 	}
 
 	override void WorldThingDamaged(WorldEvent e)
@@ -1406,7 +1406,7 @@ class RSQSM_Down : EventHandler
 		let ar = BasicArmor(pmo.FindInventory("BasicArmor"));
 		int ar0 = ar ? ar.Amount : 0;
 		String src;
-		int arCap = int(clamp(Cv("rsqsm_down_bank_armor", 250), 0, 999));
+		int arCap = int(clamp(double(rsqsm_down_bank_armor), 0, 999));
 		if (BankAvailable())
 		{
 			GiveArmor(pmo, min(arCap, ar0 + int(bankAr[n])));
@@ -1562,7 +1562,7 @@ class RSQSM_Down : EventHandler
 		let vr = it.Next();
 		if (!vr) return;
 		String key = String.Format("down%d", n);
-		if (on) { let c = RSQSM_CvKeep.Find("rsqsm_down_music"); if (!c || c.GetBool()) vr.GetInt("scene.push", key, DOWN_SCENE_PRIO, n + 1, null, 'rsqvr/music/down'); }
+		if (on) {  if (rsqsm_down_music) vr.GetInt("scene.push", key, DOWN_SCENE_PRIO, n + 1, null, 'rsqvr/music/down'); }
 		else vr.GetInt("scene.pop", key);
 	}
 

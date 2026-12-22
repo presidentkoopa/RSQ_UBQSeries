@@ -7,6 +7,9 @@ class RSQUI_A_Skin : RSQUI_Skin
 {
 	RSQUI_Pen pen;
 	RSQUI_Data data;
+	int readAt;
+	transient Font big; transient TextureID face; transient int faceAt;
+	transient TextureID medPic, armPic;   // found once: a look by name on every frame cost more than the row's drawing
 
 	override Name StatusMenu() { return 'RSQUI_A_StatusMenu'; }
 	override Name WeaponLevelUpMenu() { return 'RSQUI_A_WeaponLevelUp'; }
@@ -20,12 +23,14 @@ class RSQUI_A_Skin : RSQUI_Skin
 
 	override bool DrawHud(RenderEvent e)
 	{
-		Prepare();
-		data.Read();
-		pen.HudFrame();
-		double W = pen.UnitsWide(), H = pen.UnitsHigh();
 		// Gun Bonsai's XP gauges and RS Score's line draw themselves, untouched (owner, 10-27).
-		if (RSQUI_Dispatch.BottomOn()) DrawBottom(W, H);
+		// (structure lane, 12-21: nothing is read while the bottom row is off, and what it shows is read once a tic, not once
+		// a frame: none of it changes between two frames of one tic)
+		if (!RSQUI_Dispatch.BottomOn()) return true;
+		Prepare();
+		if (readAt != gametic + 1) { readAt = gametic + 1; data.ReadRow(); }   // + 1: a fresh object's zero never passes for tic 0
+		pen.HudFrame();
+		DrawBottom(pen.UnitsWide(), pen.UnitsHigh());
 		return true;
 	}
 
@@ -34,8 +39,7 @@ class RSQUI_A_Skin : RSQUI_Skin
 	// reserve (488..520); health and armour digits 24 tall, the row 506..535.
 	void DrawBottom(double W, double H)
 	{
-		Font big = Font.GetFont("HUDFONT_DOOM");
-		if (!big) big = BigFont;
+		if (!big) { big = Font.GetFont("HUDFONT_DOOM"); if (!big) big = BigFont; }
 		// each hand's counter on that hand's side (RSQUI_Hand.OnLeft: the off hand left for a right-hander, the main hand
 		// left for a left-hander); the magazine's colour is the hand's (off gold, main orange)
 		for (int s = 0; s <= 1; s++)
@@ -62,18 +66,23 @@ class RSQUI_A_Skin : RSQUI_Skin
 		}
 		// centre: health | face | armour
 		double cx = W / 2;
-		TextureID face = StatusBar ? StatusBar.GetMugshot(5) : TexMan.CheckForTexture("STFST01", TexMan.Type_Any);
+		if (faceAt != gametic + 1)   // the face changes on a tic, not between two frames of one
+		{
+			faceAt = gametic + 1;
+			face = StatusBar ? StatusBar.GetMugshot(5) : TexMan.CheckForTexture("STFST01", TexMan.Type_Any);
+		}
 		pen.Picture(face, cx - 17, H - 36, 34, 32);
 		// REMOVE HUD HEALTH AND ARMOR (owner 2026-11-12 15:36, the row in RSQ Gun Cards' options; the cvar is BD22 VR
 		// Reloaded's, rsq_hud_nohp, read by name): the face stays, its health and armour go
-		let nohp = CVar.GetCVar('rsq_hud_nohp', players[consoleplayer]);
+		let nohp = RSQGB_CvKeep.Get('rsq_hud_nohp', players[consoleplayer]);
 		if (nohp && nohp.GetBool()) return;
 		double hw = Digits(big, 24, String.Format("%d", data.health), cx - 26, H - 33, Font.CR_UNTRANSLATED, 2);
-		TextureID med = TexMan.CheckForTexture("MEDIA0", TexMan.Type_Any);
-		pen.Picture(med, cx - 26 - hw - 38, H - 34, 32, 29);
+		if (!medPic.IsValid()) medPic = TexMan.CheckForTexture("MEDIA0", TexMan.Type_Any);
+		pen.Picture(medPic, cx - 26 - hw - 38, H - 34, 32, 29);
 		if (data.armor > 0)
 		{
-			TextureID arm = data.armorIcon.IsValid() ? data.armorIcon : TexMan.CheckForTexture("ARM1A0", TexMan.Type_Any);
+			if (!armPic.IsValid()) armPic = TexMan.CheckForTexture("ARM1A0", TexMan.Type_Any);
+			TextureID arm = data.armorIcon.IsValid() ? data.armorIcon : armPic;
 			pen.Picture(arm, cx + 26, H - 34, 34, 29);
 			Digits(big, 24, String.Format("%d", data.armor), cx + 66, H - 33, Font.CR_UNTRANSLATED, 0);
 		}

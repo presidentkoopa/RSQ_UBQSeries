@@ -11,7 +11,7 @@
 // RSQ Glow In The Dark (2026-12-07): DarkDoomZ's own were server; nosave here, its names, types and defaults unchanged.
 // separate darkdoomz.pk3 must NOT be loaded together with RSQ_GlowInTheDark.pk3 (GITD carries DarkDoomZ now).
 
-nosave int ddz_mode = 10;   // DarkDoom Lite (owner 2026-12-15 18:38: "darkdoom default change to darkdoom lite"); was 2, Compress
+nosave int ddz_mode = 11;   // DarkDoom Lite (owner 2026-12-15 18:38: "darkdoom default change to darkdoom lite"); was 2, Compress
 nosave int ddz_preset = 3;
 nosave int ddz_pregain = 0;
 nosave int ddz_postgain = 0;

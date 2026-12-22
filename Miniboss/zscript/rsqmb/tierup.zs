@@ -75,7 +75,7 @@ extend class RSQMB_Handler
 		let wc0 = TuWorld();
 		// rank.zs RankStepTier: with Rank on, one colour up from RANK's colour (it may have fallen during the fight)
 		int upTo = wc0 ? RankStepTier(wc0.GetInt(), 1) : 0;
-		bool up = CI('rsqmb_tierup', 1) != 0 && wc0 && upTo > wc0.GetInt();
+		bool up = (rsqmb_tierup ? 1 : 0) != 0 && wc0 && upTo > wc0.GetInt();
 		// NO DOUBLING WITH A BANNER (design/PRESENTATION_GUIDE.md 4b, owner 2026-11-16 03:15): when RSQ VisualRewards drew
 		// the BOSSWIN banner (it answered 1), BOSS DEFEATED! and ENEMIES TIER UP! are not also written over the monster;
 		// without its banners (0) they are, as before. A Big Boss: BIGBOSSWIN (BIG BOSS DEFEATED!)
@@ -92,17 +92,17 @@ extend class RSQMB_Handler
 		int pl = 0;
 		if (b.big)
 		{
-			pl = WinPlayerLevels(CI('rsqmb_bigwin_plevels', 2), killer);
-			WinGunLevels(CI('rsqmb_bigwin_guns', 1), true);
+			pl = WinPlayerLevels(rsqmb_bigwin_plevels, killer);
+			WinGunLevels(rsqmb_bigwin_guns, true);
 		}
-		else WinGunLevels(CI('rsqmb_win_plevels', 1), false);
+		else WinGunLevels(rsqmb_win_plevels, false);
 		let gbw = RSQMB_Kiosk.Svc("RSQGB_Service");   // cards that pay on a won fight (Gun Bonsai VR's Grenade Belt)
 		for (int wi = 0; gbw && wi < MAXPLAYERS; wi++) if (playeringame[wi] && players[wi].mo) gbw.GetInt("boss.won", "", b.big, 0, players[wi].mo);
 		String spec = up ? String.Format("%s|tierup:%d", bw, upTo) : bw;
 		if (pl > 0) spec = spec .. String.Format("|plevels:%d", pl);
 		bool drawn = Banner(spec, killer) > 0;
 		if (pl > 0 && !drawn && killer.player) killer.A_Print(String.Format("+%d PLAYER LEVEL%s: THE INFO KEY", pl, pl == 1 ? "" : "S"), 2.0);
-		if (CI('rsqmb_tierup', 1) == 0) { if (debug) Console.Printf("RSQMB tier-up on kill: off (rsqmb_tierup 0)"); return; }
+		if ((rsqmb_tierup ? 1 : 0) == 0) { if (debug) Console.Printf("RSQMB tier-up on kill: off (rsqmb_tierup 0)"); return; }
 		let wc = TuWorld();
 		if (!wc) { if (debug) Console.Printf("RSQMB tier-up on kill: no RSQ Monsters world tier (not loaded, or its ladder off): nothing"); return; }
 		RSQMB_WordSpot spot = null;
@@ -168,7 +168,7 @@ extend class RSQMB_Handler
 	int winCrates;                // the crates this map's miniboss wins left
 	void DropLifeCrate(RSQMB_Boss b)
 	{
-		int most = CI('rsqmb_win_crates', 1);
+		int most = rsqmb_win_crates;
 		if (!b.big && most > 0 && winCrates >= most) { if (debug) Console.Printf("RSQMB win: no life crate (this map's minibosses left %d of %d)", winCrates, most); return; }
 		Name cn = 'RSQ_ScoreLifeCrate';
 		class<Actor> cc = cn;
@@ -362,7 +362,7 @@ extend class RSQMB_Handler
 		// Boss's fight lost fills the Big Boss bar as a win does (bigboss.zs ExStep); a Big Boss's loss fills nothing
 		if (!big && pmo) ExStep(MeterOf(pmo, true), "a Boss lost");
 		if (!leaving) SceneMusic(false);
-		bool on = CI('rsqmb_tierup', 1) != 0;
+		bool on = (rsqmb_tierup ? 1 : 0) != 0;
 		let wc = TuWorld();
 		int was = wc ? wc.GetInt() : 0;
 		int now = (on && wc) ? RankStepTier(was, -1) : was;   // rank.zs

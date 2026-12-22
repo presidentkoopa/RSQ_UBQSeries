@@ -112,7 +112,7 @@ extend class RSQMB_Handler
 	// unhurt), so a miniboss is never what decides the tier (owner: "they can't be the sole arbiter").
 	static double RankPace()
 	{
-		if (CI('rsqmb_rank_slow', 1) == 0) return 1.0;
+		if ((rsqmb_rank_slow ? 1 : 0) == 0) return 1.0;
 		double k = 0.2;
 		if (CeilOn())
 		{
@@ -143,9 +143,9 @@ extend class RSQMB_Handler
 	transient Array<Actor> drCalmA;
 	transient Array<int> drCalmMmc;
 
-	static clearscope bool RankOn() { return CI('rsqmb_rank_on', 1) != 0; }
-	static clearscope bool DirOn() { return CI('rsqmb_dir', 1) != 0; }
-	static clearscope double RankNow() { let c = RSQMB_CvKeep.Find('rsqmb_rank'); return c ? c.GetFloat() : -1; }
+	static clearscope bool RankOn() { return (rsqmb_rank_on ? 1 : 0) != 0; }
+	static clearscope bool DirOn() { return (rsqmb_dir ? 1 : 0) != 0; }
+	static clearscope double RankNow() {  return rsqmb_rank; }
 	// Rank as 0..1, for whatever reads it (the wind-up's timing); the World Tier's place on 1..13 when Rank is off
 	static double RankFrac()
 	{
@@ -228,7 +228,7 @@ extend class RSQMB_Handler
 	// unhurt) for one a map, "never what decides the tier" (owner: "they can't be the sole arbiter"). With up to five a map
 	// the wins and their lives were 72% of a clean map's Rank. The map's minibosses share that one fight's worth now, as
 	// its kills share RANK_MAP_KILLS: a win, a clean win and a loss are each divided by the minibosses the map holds.
-	double FightShare() { return CI('rsqmb_rank_slow', 1) != 0 ? 1.0 / max(1, MapCap()) : 1.0; }
+	double FightShare() { return (rsqmb_rank_slow ? 1 : 0) != 0 ? 1.0 / max(1, MapCap()) : 1.0; }
 	double BossStep(int dir) { return (dir > 0 ? RANK_BOSS_UP : -RANK_BOSS_DOWN) * RankPace() * FightShare(); }
 	int RankStepTier(int was, int dir)
 	{
@@ -267,7 +267,7 @@ extend class RSQMB_Handler
 	// MAP LIMIT BACK, ON/OFF IN THE MENU (owner 2026-12-08: removed it, then "bring back map limit ... raise it to 8 ...
 	// toggle on off ... we are ranking up like 9 ranks in the first map now"): the ceiling starts at CEIL_START (3, Blue: 1 Common, 2 Green, 3 Blue) on
 	// the first map instead of Common, and play moves Rank in a window of CEIL_WINDOW (8) colours under it instead of 3.
-	static bool CeilOn() { let c = RSQMB_CvKeep.Find('rsqmb_rank_ceiling'); return (!c || c.GetBool()) && MapStep() >= 0; }
+	static bool CeilOn() {  return (rsqmb_rank_ceiling) && MapStep() >= 0; }
 	// the map's place in its set: (index from 0, count of maps); -1 when the name says nothing
 	// A SET OF ONE OR TWO MAPS HAS NO CLIMB (2026-12-07): -1, no ceiling (the old name rules gave a 2-map set Red's window,
 	// and a lone map in the WAD's order would have been lifted into it at once)
@@ -336,7 +336,7 @@ extend class RSQMB_Handler
 		int i, n;
 		[i, n] = MapStep();
 		// by the maps' size (mapchain.zs HealthShare), when the set was scanned; else by the map's place in the order
-		if (i >= 0 && n >= 3 && CI('rsqmb_rank_ceil_size', 1) != 0 && CI('rsqmb_scan', 1) != 0)
+		if (i >= 0 && n >= 3 && (rsqmb_rank_ceil_size ? 1 : 0) != 0 && (rsqmb_scan ? 1 : 0) != 0)
 		{
 			let mo = RSQMB_MapOrder.Get();
 			double p = mo ? mo.HealthShare(level.MapName, RSQMB_MapScan.Get()) : -1;
@@ -375,7 +375,7 @@ extend class RSQMB_Handler
 	void RankLife(bool won)
 	{
 		if (!RankOn() || RankCur() < 0) return;
-		double d = (won ? CF('rsqmb_rank_life_won', 6.0) : -CF('rsqmb_rank_life_lost', 3.0)) * RankPace();
+		double d = (won ? rsqmb_rank_life_won : -rsqmb_rank_life_lost) * RankPace();
 		RankSet(RankCur() + d, won ? "a Score life earned" : "a Score life lost");
 	}
 	void RankAdd(double d, String why)
@@ -383,7 +383,7 @@ extend class RSQMB_Handler
 		if (!RankOn()) return;
 		double r = RankCur();
 		if (r < 0) return;
-		RankSet(r + d * clamp(CF('rsqmb_rank_speed', 1.0), 0.0, 4.0) * RankPace(), why);
+		RankSet(r + d * clamp(rsqmb_rank_speed, 0.0, 4.0) * RankPace(), why);
 	}
 
 	// THE COMEBACK (owner 2026-12-07 20:19, "do both right now"): RSQ SlowMo's DOWN tells power.zs RSQMB_RSQDownJoin.
@@ -472,8 +472,8 @@ extend class RSQMB_Handler
 		if (busy && !rkWasBusy) rkFightHurt = false;                    // a fight begins
 		if (!busy && rkWasBusy && DirOn())                              // a fight ends: relax
 		{
-			drRelaxTill = now + clamp(CI('rsqmb_dir_relax', 20), 0, 120) * TICRATE;
-			if (debug) Console.Printf("RSQMB director t%d: a fight ended, relax %d s", now, CI('rsqmb_dir_relax', 20));
+			drRelaxTill = now + clamp(rsqmb_dir_relax, 0, 120) * TICRATE;
+			if (debug) Console.Printf("RSQMB director t%d: a fight ended, relax %d s", now, rsqmb_dir_relax);
 		}
 		rkWasBusy = busy;
 		DirTick(now, busy);
@@ -581,7 +581,7 @@ extend class RSQMB_Handler
 				while (bi.Next())
 				{
 					let a = bi.thing;
-					if (a && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && a.target == p && !a.bCORPSE && a.Distance2D(p) < 1536)
+					if (a && a.target == p && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && !a.bCORPSE && a.Distance2D(p) < 1536)      // (after you, first: nearly nothing in the block is)
 					{
 						n++;
 						if (n >= DIR_BUSY_CAP && !debug) break;
@@ -607,7 +607,7 @@ extend class RSQMB_Handler
 	{
 		if (!DirOn() || !m || (big ? m.exForce : m.force)) { drHoldFrom = 0; return ""; }
 		int now = level.maptime;
-		int cap = clamp(CI('rsqmb_dir_hold', 6), 0, 30) * TICRATE;
+		int cap = clamp(rsqmb_dir_hold, 0, 30) * TICRATE;
 		if (drInt < DIR_HOT || cap <= 0) { drHoldFrom = 0; return ""; }
 		if (drHoldFrom == 0) { drHoldFrom = now; if (debug) Console.Printf("RSQMB director t%d: intensity %.2f, the fight is held (at most %d s)", now, drInt, cap / TICRATE); }
 		if (now - drHoldFrom >= cap) return "";
@@ -666,12 +666,11 @@ class RSQMB_RankNewGame : StaticEventHandler
 	override void NewGame()
 	{
 		if (!RSQMB_Handler.RankOn()) return;
-		let st = RSQMB_CvKeep.Find('rsqmb_rank_start');
-		double r = clamp(st ? st.GetFloat() : 0.0, 0.0, 100.0);
+		double r = clamp(rsqmb_rank_start, 0.0, 100.0);
 		let rc = RSQMB_CvKeep.Find('rsqmb_rank');
 		if (rc) rc.SetFloat(r);
 		let wt = RSQMB_CvKeep.Find('rsq_mon_worldtier');
 		if (wt) wt.SetInt(RSQMB_Handler.TierOfRank(r));
-		if (RSQMB_Handler.CI('rsqmb_debug', 0)) Console.Printf("RSQMB rank: a new game starts at Rank %.0f (Monster Tier %d)", r, RSQMB_Handler.TierOfRank(r));
+		if ((rsqmb_debug ? 1 : 0)) Console.Printf("RSQMB rank: a new game starts at Rank %.0f (Monster Tier %d)", r, RSQMB_Handler.TierOfRank(r));
 	}
 }

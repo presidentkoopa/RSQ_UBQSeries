@@ -148,7 +148,7 @@ extend class RSQMB_Handler
 	transient Service gdSvc, gbService;
 	transient bool gdChecked;
 
-	static clearscope bool BfOn() { return CI('rsqmb_enabled', 1) != 0; }
+	static clearscope bool BfOn() { return (rsqmb_enabled ? 1 : 0) != 0; }
 
 	// ---- the scan ---------------------------------------------------------------------------------------------------
 	void BfScan()
@@ -209,12 +209,12 @@ extend class RSQMB_Handler
 	// with Map Set Scan off, Per Map Cap as before
 	clearscope int MapCap() const
 	{
-		if (CI('rsqmb_bf_dynamic', 1) != 0 && CI('rsqmb_scan', 1) != 0)
+		if ((rsqmb_bf_dynamic ? 1 : 0) != 0 && (rsqmb_scan ? 1 : 0) != 0)
 		{
 			let sc = RSQMB_MapScan.Get();
 			if (sc) return sc.MapFights();
 		}
-		return max(1, CI('rsqmb_bf_cap1', 1));
+		return max(1, rsqmb_bf_cap1);
 	}
 
 	// HOW FAST THE METER FILLS ON THIS MAP (Meter Follows Map Size). The map's first miniboss as before: 117 x the map's
@@ -242,7 +242,7 @@ extend class RSQMB_Handler
 		// ONE BOSS A MAP, THEN THE BIG BOSS BAR (owner 2026-11-25): once this map's Boss has come (Per Map Cap reached), the
 		// meter fills no more this map (the HUD shows the Big Boss bar in its place, hud.zs); it starts again on the next map
 		if (MapBossDone()) return;
-		double sp = clamp(CF('rsqmb_bf_speed', 1.0), 0.0, 8.0);
+		double sp = clamp(rsqmb_bf_speed, 0.0, 8.0);
 		// THE METER FOLLOWS THE MAP'S SIZE (owner 2026-12-19 06:22: "address 3", one miniboss a map kept): the meter fills
 		// in 12 to 25 kills whatever the map holds, which is a fifth of an average Doom II map (117 monsters) but the first
 		// twentieth of a 500-monster one, and most of a 27-monster one. Its fill is scaled by 117 / the map's own monsters
@@ -250,7 +250,7 @@ extend class RSQMB_Handler
 		// smallest, so the miniboss comes about as far into any map as it does on Doom II's.
 		// (2026-12-19 06:57: x the map's minibosses, MapCap, so each of a big map's fights comes as far into its own share
 		// of the map; and down to x0.1, so a map of several hundred a fight is not read as 470)
-		if (CI('rsqmb_bf_mapsize', 1) != 0 && level.total_monsters > 0) sp *= MapPace();
+		if (rsqmb_bf_mapsize && level.total_monsters > 0) sp *= MapPace();
 		m.fill = min(1000.0, m.fill + pts * sp);
 		if (debug) Console.Printf("RSQMB meter +%.1f (%s) -> %.0f", pts * sp, why, m.fill);
 		if (m.fill >= 1000.0) Ready(m);
@@ -265,7 +265,7 @@ extend class RSQMB_Handler
 		let p = m.Owner;
 		// (no sound: it was Doom's Icon of Sin cube, "brain/spit" -- owner 11-12 14:11: "that is not needed")
 		Glow(0xFF2010, 0.6);
-		if (debug) Console.Printf("RSQMB MINIBOSS FIGHT READY (auto in %d s)", CI('rsqmb_bf_auto', 60));
+		if (debug) Console.Printf("RSQMB MINIBOSS FIGHT READY (auto in %d s)", rsqmb_bf_auto);
 	}
 
 	Service GdService()
@@ -292,7 +292,7 @@ extend class RSQMB_Handler
 	bool, bool FillSources()
 	{
 		if (!svcChecked) FindServices();
-		int pick = CI('rsqmb_bf_from', 2);
+		int pick = rsqmb_bf_from;
 		bool sc = scoreSvc != null, gb = GbSvc() != null;
 		bool useScore = sc && (pick != 1 || !gb);
 		bool useGb = gb && (pick != 0 || !sc);
@@ -381,7 +381,7 @@ extend class RSQMB_Handler
 						int style = scoreSvc.GetInt("kill.style", "", pn, k);
 						let vic = Actor(scoreSvc.GetObject("kill.victim", "", pn, k));
 						if (vic && vic.FindInventory("RSQMB_Called")) continue;     // a Bossfight's own monsters never fill it
-						if (style > 0) Fill(m, min(120.0, style * clamp(CF('rsqmb_bf_style', 0.25), 0.0, 4.0)), String.Format("Score style %d", style));
+						if (style > 0) Fill(m, min(120.0, style * clamp(rsqmb_bf_style, 0.0, 4.0)), String.Format("Score style %d", style));
 					}
 					m.seenSerial = serial;
 				}
@@ -424,7 +424,7 @@ extend class RSQMB_Handler
 			if (!playeringame[pn] || !players[pn].mo) continue;
 			let m = MeterOf(players[pn].mo);
 			if (!m || !m.ready) continue;
-			int autoS = CI('rsqmb_bf_auto', 60);
+			int autoS = rsqmb_bf_auto;
 			// rank.zs DirWaited: a coasting player's wait counts double (the director brings the fight in sooner)
 			bool due = m.called || (autoS > 0 && DirWaited(m.readyAt) >= autoS * TICRATE);
 			if (!due) continue;
@@ -445,7 +445,7 @@ extend class RSQMB_Handler
 			int d = 0;
 			if (lv == m.gbLvl) d = xp - m.gbXp;
 			else if (lv > m.gbLvl) d = max(0, m.gbNext - m.gbXp) + xp;
-			if (d > 0) Fill(m, min(40.0, d * clamp(CF('rsqmb_bf_xp', 0.2), 0.0, 4.0)), String.Format("Gun Bonsai XP %d", d));
+			if (d > 0) Fill(m, min(40.0, d * clamp(rsqmb_bf_xp, 0.0, 4.0)), String.Format("Gun Bonsai XP %d", d));
 		}
 		m.gbGun = w; m.gbLvl = lv; m.gbXp = xp; m.gbNext = nx;
 	}
@@ -562,7 +562,7 @@ extend class RSQMB_Handler
 	const WC_GAZE_MAX = 45.0;     // Gun Cards' GAZE_MAX
 	const WC_TWOHAND_NEAR = 16.0; // Gun Cards' TWOHAND_NEAR
 	const WC_TWOHAND_OFF = 8.0;   // Gun Cards' TWOHAND_OFF
-	static int WcCvar(String n, int f) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : f; }
+	static int WcCvar(Name n, int f) { let c = RSQMB_CvKeep.Find(n); return c ? c.GetInt() : f; }
 	// Gun Cards' TwoHanding: the off hand steadying the gun (the engine says so, or it lies on the gun's line near the grip)
 	static bool TwoHanding(PlayerInfo p, PlayerPawn pmo)
 	{
@@ -580,7 +580,7 @@ extend class RSQMB_Handler
 	// Gun Cards' Mirrored, the off hand: the physical left hand is drawn mirrored unless its gun says NoAutoReverse
 	static bool WcMirrored(PlayerInfo p)
 	{
-		bool physLeft = WcCvar("vr_control_scheme", 0) < 10;
+		bool physLeft = vr_control_scheme < 10;
 		if (!physLeft) return false;
 		Weapon w = p.OffhandWeapon;
 		return !(w && w.bNoAutoReverse);
@@ -689,7 +689,7 @@ extend class RSQMB_Handler
 		// (CallIn's card call: called && !force is taken; MB3, 2026-11-16). Never gold with Call It In off (2026-11-27,
 		// owner: "ONLY use on Start Fight (if call it in is on)"): the card then shows grey and Use on it calls nothing.
 		bool exCard = ExDue(m);
-		bool gold = CI('rsqmb_bf_callin', 1) && !BfBusy() && (exCard ? !(m.exCalled && m.exForce) : (m.ready && !(m.called && m.force)));
+		bool gold = (rsqmb_bf_callin ? 1 : 0) && !BfBusy() && (exCard ? !(m.exCalled && m.exForce) : (m.ready && !(m.called && m.force)));
 		bool want = (!wc || wc.GetBool()) && BfOn() && p.health > 0;
 		// the pose, as Gun Cards reads its watch check: never while the off hand steadies the gun
 		bool pose = want && PulseCheck(p) && !TwoHanding(p.player, p);
@@ -738,7 +738,7 @@ extend class RSQMB_Handler
 		if (pn < 0 || pn >= MAXPLAYERS || !playeringame[pn]) return;
 		let m = MeterOf(players[pn].mo);
 		// the card calls only while Call It In is on (2026-11-27); the console door (card 0) is a test call, as before
-		if (card && !CI('rsqmb_bf_callin', 1)) return;
+		if (card && !(rsqmb_bf_callin ? 1 : 0)) return;
 		// a Big Boss due: the call is its (bigboss.zs ExCallIn), by the same rules
 		if (ExDue(m)) { ExCallIn(pn, m, card); return; }
 		if (card)
@@ -793,28 +793,28 @@ extend class RSQMB_Handler
 	// PlanArrival takes the first candidate spot in front of you without the room, sight and thrall-room tests when none passes
 	// them). Left as they are: No Monsters (nothing to send), and Map Limit (rsqmb_bf_cap1) and Cooldown (rsqmb_bf_cooldown):
 	// those limit HOW OFTEN one comes, not where or when it may spawn, and keep their own rows.
-	static bool IgnoreRestrictions() { return CI('rsqmb_bf_ignore', 0) != 0; }
+	static bool IgnoreRestrictions() { return (rsqmb_bf_ignore ? 1 : 0) != 0; }
 	String Guard(PlayerPawn p, bool big = false)
 	{
 		int now = level.maptime;
 		if (rosterCls.Size() == 0) return "No Boss: No Monsters";
 		bool ign = IgnoreRestrictions();
-		if (!ign && now < CI('rsqmb_bf_first', 60) * TICRATE) return "No Boss: Too Early";
+		if (!ign && now < rsqmb_bf_first * TICRATE) return "No Boss: Too Early";
 		if (!big && bfCount >= MapCap()) return "No Boss: Map Limit";   // (a Big Boss is never held by it: bigboss.zs)
-		if (bfAny && now - bfLastTic < CI('rsqmb_bf_cooldown', 90) * TICRATE) return "No Boss: Cooldown";
+		if (bfAny && now - bfLastTic < rsqmb_bf_cooldown * TICRATE) return "No Boss: Cooldown";
 		if (ign)
 		{
 			if (debug) Console.Printf("RSQMB miniboss fight guardrails ignored (Ignore Spawn Restrictions): would have waited for: %s", Waits(p));
 			return "";
 		}
-		if (p.health < CI('rsqmb_bf_minhp', 40)) return "No Boss: Low Health";
-		double ex = CF('rsqmb_bf_exit', 768);
+		if (p.health < rsqmb_bf_minhp) return "No Boss: Low Health";
+		double ex = rsqmb_bf_exit;
 		for (int i = 0; i < exX.Size(); i++)
 		{
 			double dx = exX[i] - p.pos.x, dy = exY[i] - p.pos.y;
 			if (dx * dx + dy * dy < ex * ex) return "No Boss: Near Exit";
 		}
-		int busy = 0, lim = CI('rsqmb_bf_busy', 3);
+		int busy = 0, lim = rsqmb_bf_busy;
 		let bi = BlockThingsIterator.Create(p, 1536);
 		while (bi.Next())
 		{
@@ -829,9 +829,9 @@ extend class RSQMB_Handler
 	String Waits(PlayerPawn p)
 	{
 		String w = "";
-		if (level.maptime < CI('rsqmb_bf_first', 60) * TICRATE) w = w .. " Too Early";
-		if (p.health < CI('rsqmb_bf_minhp', 40)) w = w .. " Low Health";
-		double ex = CF('rsqmb_bf_exit', 768);
+		if (level.maptime < rsqmb_bf_first * TICRATE) w = w .. " Too Early";
+		if (p.health < rsqmb_bf_minhp) w = w .. " Low Health";
+		double ex = rsqmb_bf_exit;
 		for (int i = 0; i < exX.Size(); i++)
 		{
 			double dx = exX[i] - p.pos.x, dy = exY[i] - p.pos.y;
@@ -844,7 +844,7 @@ extend class RSQMB_Handler
 			let a = bi.thing;
 			if (a && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && a.target == p && !a.bCORPSE && a.Distance2D(p) < 1536) busy++;
 		}
-		if (busy > CI('rsqmb_bf_busy', 3)) w = w .. " Too Busy";
+		if (busy > rsqmb_bf_busy) w = w .. " Too Busy";
 		return w == "" ? " nothing" : w;
 	}
 
@@ -891,7 +891,7 @@ extend class RSQMB_Handler
 		// THREE TO FIVE THRALLS (owner 11-12 14:24: "thralls can spawn 3 - 5 so the MB has to absorb 3 - 5 powers plus its
 		// own"): Thralls (rsqmb_thralls, 3) is the fewest; up to two more, by chance, a tier 3+ miniboss never the fewest.
 		// ARRIVAL AROUND YOU (arrival2.zs ThrallWant, design/BOSS_REWORK.md 2): Thralls at tier 0 up to Thralls + 3 at tier 4
-		int tbase = CI('rsqmb_thralls', 3);
+		int tbase = rsqmb_thralls;
 		int want = ThrallWant(tier, big, tbase);
 		// BOSSES FROM THE WHOLE ROSTER, MIXED ESCORTS (variety.zs, owner 2026-11-25): with RSQ Monsters, up to three picks
 		// from every family, the map's own weighted up, Rank's lean kept; each with an escort of 2-3 families with different
@@ -904,7 +904,7 @@ extend class RSQMB_Handler
 		String fbn = "", ftn = "";
 		if (!big && level.MapName ~== "RSQCLASS")
 		{
-			let fbv = CVar.FindCVar('rsqmb_force_boss'), ftv = CVar.FindCVar('rsqmb_force_thrall');
+			let fbv = RSQMB_CvKeep.Find('rsqmb_force_boss'), ftv = RSQMB_CvKeep.Find('rsqmb_force_thrall');
 			fbn = fbv ? fbv.GetString() : ""; ftn = ftv ? ftv.GetString() : "";
 			class<Actor> fbc = fbn, ftc = ftn;
 			if (!fbc || !ftc) { fbn = ""; ftn = ""; }
@@ -952,7 +952,7 @@ extend class RSQMB_Handler
 	{
 		let pr = RSQMB_Probe(Actor.Spawn("RSQMB_Probe", p.pos));
 		if (!pr) return false;
-		double near = CF('rsqmb_bf_near', 384), far = max(near + 64, CF('rsqmb_bf_far', 1024));
+		double near = rsqmb_bf_near, far = max(near + 64, rsqmb_bf_far);
 		// candidates: the map's monster start spots in front of you at that distance, then points along your view
 		Array<double> cx, cy, cz;
 		for (int i = 0; i < spX.Size(); i++)
@@ -1240,17 +1240,17 @@ extend class RSQMB_Handler
 		// staggered landing fits inside it), at most 5.
 		if (!svcChecked) FindServices();
 		// (Around You: the stage turn, about 3 s, rsqmb_arr_stage: owner 2026-11-22 23:2x, design/BOSS_REWORK.md 7)
-		int slowMs = int(clamp(arrAround ? StageSecs() : CF('rsqmb_bf_slow', 4.0), 0.0, 5.0) * 1000) + cardAdd * 1000 / TICRATE;
+		int slowMs = int(clamp(arrAround ? StageSecs() : rsqmb_bf_slow, 0.0, 5.0) * 1000) + cardAdd * 1000 / TICRATE;
 		// owner 2026-11-09: "we go to darkdoomz blackest setting and our slowest slomo so the player can find the miniboss":
 		// Landing At Slowest asks SlowMo for its slowest (0.05); Landing In The Dark asks RSQ Glow In The Dark to hold DarkDoomZ
 		// at DarkDoom Black for the landing ("event.dark", by name; GITD then breathes the miniboss's colour for the fight)
 		// 2026-12-12 code read: GITD holds DarkDoom Lite now, not Black (comfort fix: the landing dims, never goes black; react.zs DropDark)
-		double landDepth = CI('rsqmb_bf_slowest', 1) ? 0.05 : depthPct / 100.0;
+		double landDepth = (rsqmb_bf_slowest ? 1 : 0) ? 0.05 : depthPct / 100.0;
 		if (!quiet && smSvc && slowMs > 0 && smSvc.GetInt("start.bossfight", "bossfight", slowMs, landDepth) < 0)
 			smSvc.GetInt("start", "bossfight", slowMs, landDepth);
 		let gd = GdService();
 		double darkS = arrAround ? max(1.0, slowMs / 1000.0) + 0.25 : max(3.0, slowMs / 1000.0) + 0.5;
-		if (!quiet && gd && CI('rsqmb_bf_dark', 1)) gd.GetInt("event.dark", "", 0, darkS);
+		if (!quiet && gd && (rsqmb_bf_dark ? 1 : 0)) gd.GetInt("event.dark", "", 0, darkS);
 		if (debug) Console.Printf("RSQMB %s FIGHT ARRIVING: tier %d, %s + %d thralls, beams %s, SlowMo %s, VisualRewards %s", big ? "BIG BOSS" : "MINIBOSS", tier, arrCls[0], nth,
 			"V1-V3 thralls (each at random) + V4 miniboss", smSvc ? "asked" : "absent", VrService() ? "asked" : "absent");
 		// THE BOSS INCOMING! BANNER (design/BANNERS_AND_HUD.md 9, owner 2026-11-16 03:06; the contract: "Banner service
@@ -1292,13 +1292,13 @@ extend class RSQMB_Handler
 
 	void Graves(int tier, Actor spot, int thralls)
 	{
-		if (!CI('rsqmb_bf_graves', 0) || !spot || arrCls.Size() < 1) return;
+		if (!(rsqmb_bf_graves ? 1 : 0) || !spot || arrCls.Size() < 1) return;
 		let g = GySvc();
 		if (!g) { if (debug) Console.Printf("RSQMB graves: RSQ Graveyards not loaded"); return; }
 		// WHETHER (owner 2026-11-27: "i need these rising graves to be random, i don't need to know. i just need it to be not all
 		// the time"): Graves Rise Chance (rsqmb_bf_graves_chance, 30%), rolled once at each landing; a fight that loses wakes no
 		// grave, with no word or sign of it
-		int gch = clamp(CI('rsqmb_bf_graves_chance', 30), 0, 100);
+		int gch = clamp(rsqmb_bf_graves_chance, 0, 100);
 		if (gch < 100 && (gch <= 0 || random[rsqmbbf](0, 99) >= gch))
 		{
 			if (debug) Console.Printf("RSQMB graves: the graves stay shut this fight (Graves Rise Chance %d%%)", gch);
@@ -1306,11 +1306,11 @@ extend class RSQMB_Handler
 		}
 		// owner 11-10: four modes. One Per Stone: every tombstone in range raises one. Thralls Per Stone: every tombstone in range
 		// raises one undead for each thrall the fight came with (five thralls: five a stone). Range: the whole map or the radius.
-		int mode = clamp(CI('rsqmb_bf_graves_mode', 0), 0, 3);
+		int mode = clamp(rsqmb_bf_graves_mode, 0, 3);
 		int perStone = mode >= 2 ? clamp(thralls, 1, 32) : 1;
 		String cls = "";
 		for (int i = 1; i < arrCls.Size(); i++) cls = cls .. (i > 1 ? "," : "") .. arrCls[i];
-		double radius = (mode == 1 || mode == 3) ? max(64.0, CF('rsqmb_bf_graves_radius', 1024)) : 0;
+		double radius = (mode == 1 || mode == 3) ? max(64.0, rsqmb_bf_graves_radius) : 0;
 		int n = g.GetInt("bones.graves", cls, arrPn * 1000 + perStone, radius, spot);
 		if (debug) Console.Printf("RSQMB graves: %d thralls, tier %d, %d a stone (%s of the spawn at %.0f %.0f), %d rising", thralls, tier, perStone,
 			radius > 0 ? String.Format("within %.0f", radius) : "whole map", spot.pos.x, spot.pos.y, n);
@@ -1478,7 +1478,7 @@ extend class RSQMB_Handler
 			if (m) { m.called = false; m.force = false; m.exCalled = false; m.exForce = false; }
 		}
 		if (debug) Console.Printf("RSQMB t%d: Bosses switched off: the landing / fight called off, %d monster(s) let go as plain monsters, Champions' own Override Chance back (%d)",
-			level.maptime, freed, CI('champion_OverrideChance', -99));
+			level.maptime, freed, champion_OverrideChance);
 	}
 
 	void ArrivalFailed(String why)
@@ -1509,7 +1509,7 @@ extend class RSQMB_Handler
 	{
 		let vr = VrService();
 		if (!vr) return;
-		if (on && CI('rsqmb_bf_music', 1)) vr.GetInt("scene.push", "bossfight", SCENE_PRIO, 0, null, 'rsqvr/music/boss1');
+		if (on && (rsqmb_bf_music ? 1 : 0)) vr.GetInt("scene.push", "bossfight", SCENE_PRIO, 0, null, 'rsqvr/music/boss1');
 		else if (!on) vr.GetInt("scene.pop", "bossfight");
 	}
 
@@ -1620,13 +1620,13 @@ extend class RSQMB_Handler
 	void MbLegendEarly(Actor a)
 	{
 		arrMbEarly = false;
-		if (!a || !Loaded("LDLegendaryMonsterPickupGuaranteed") || !CI('rsqmb_inherit', 1) || Has(a, "LDLegendaryMonsterToken")) return;
+		if (!a || !Loaded("LDLegendaryMonsterPickupGuaranteed") || !(rsqmb_inherit ? 1 : 0) || Has(a, "LDLegendaryMonsterToken")) return;
 		if (CI('LD_legendarymonsters', 1) == 0) return;
 		bool any = false;
 		for (int k = 1; k < arrMon.Size(); k++) if (arrMon[k] && arrMon[k].CountInv("LDLegendaryMonsterToken") > 0) { any = true; break; }
 		if (!any) return;
 		int nm = CI('LD_legendaryhealth', 300) / 100, bm = CI('LD_legendaryhealthboss', 200) / 100;
-		if (CI('rsqmb_boss_ldhealth', 1) != 0 && bm > nm) return;
+		if ((rsqmb_boss_ldhealth ? 1 : 0) != 0 && bm > nm) return;
 		Give(a, "LDLegendaryMonsterPickupGuaranteed");
 		arrMbEarly = true;
 		if (debug) Console.Printf("RSQMB arrival: the miniboss %s made legendary as it lands", a.GetClassName());
@@ -1686,7 +1686,7 @@ extend class RSQMB_Handler
 	void Boost(Actor a, bool isBoss, int col)
 	{
 		// Legendary Thralls (rsqmb_legend_thralls) rules a Bossfight too (owner 11-10); off, they get the plain health boost
-		bool ld = Loaded("LDLegendaryMonsterPickupGuaranteed") && CI('rsqmb_legend_thralls', 1) != 0;
+		bool ld = Loaded("LDLegendaryMonsterPickupGuaranteed") && (rsqmb_legend_thralls ? 1 : 0) != 0;
 		// legendary: the thralls now (LegenDoom's own guaranteed pickup); the miniboss at the bind (handler.zs Inherit: its
 		// Legendary Boss Health is asked for first)
 		if (ld && !isBoss && !Has(a, "LDLegendaryMonsterToken")) Give(a, "LDLegendaryMonsterPickupGuaranteed");

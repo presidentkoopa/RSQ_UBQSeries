@@ -4,6 +4,7 @@ version "4.14"
 // Ballistics"). For stock QuestZDoom 17.3, mods only. Loads alone; the weapon sets' own guns, rounds, tracers, brass and
 // muzzle work stay theirs.
 
+#include "zscript/rsqbl/cvkeep.zs"   // settings read by name, kept (tools/cvkeep)
 #include "zscript/rsqbl/surfaces.zs"   // what a texture is made of (the SURFACES lumps, as the weapon sets read them)
 #include "zscript/rsqbl/core.zs"       // the handler: every shot that lands, whoever fired it and however it flew
 #include "zscript/rsqbl/marks.zs"      // bullet holes kept as data and drawn by the surface (shaders/rsqbl/marks.fp)

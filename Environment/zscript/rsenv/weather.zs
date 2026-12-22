@@ -493,6 +493,16 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		Actor cam = players[consoleplayer].camera;     // presentation only: nothing below is read back
 		if (!cam) return;
 		if (secKind.Size() != level.Sectors.Size()) BuildCaches();
+		// THE DAY MOVES (owner 2026-12-19 05:27: "that light source needs to move with our clock, right? for time?"). Day
+		// Length: the minutes a whole day and night take; 0: the time stands still for the map, as it always did. The
+		// sun crosses in the first two thirds, so its patch on a floor creeps (the lighting repaints it every 6
+		// degrees), the sky and the rooms' light change at dawn, day, dusk and night as they do between maps.
+		if (rsenv_weather_daylen > 0 && rsenv_weather_time > 0)
+		{
+			dayP += 1.0 / (rsenv_weather_daylen * 60.0 * 35.0);
+			if (dayP >= 1.0) dayP -= 1.0;
+			dayTime = RSEnv_Day.TimeAt(dayP);
+		}
 		if (!svcAsked) FindServices();
 		if (smSvc) { int sc = smSvc.GetInt("scale"); slow = (sc > 0 && sc <= 1000) ? max(0.15, sc / 1000.0) : 1.0; }
 		gs = clamp(rsenv_weather_size, 0.3, 2.0);
@@ -535,7 +545,12 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	override void RenderUnderlay(RenderEvent e)
 	{
 		if (automapactive || !def) return;
-		if (hazeAmt > 0.005) Screen.Dim(def.haze, hazeAmt, 0, 0, Screen.GetWidth(), Screen.GetHeight());
+		// THE AIR (owner 2026-12-18 22:32, the weather plan's 4): with RSQ Texture Lights' field on and its Haze slider up,
+		// the haze is in the air by distance (its field.glsl RF_Haze reads "haze" and "haze.color" from our service): near
+		// things stay clear and far walls sink into the dust. Otherwise the old veil over the whole picture.
+		let hzc = RSENV_CvKeep.Find("rstl_haze"), hzf = RSENV_CvKeep.Find("rstl_field");
+		bool inAir = hzc && hzf && hzc.GetFloat() > 0 && hzf.GetBool();
+		if (hazeAmt > 0.005 && !inAir) Screen.Dim(def.haze, hazeAmt, 0, 0, Screen.GetWidth(), Screen.GetHeight());
 		if (flashT > 0)
 		{
 			double a = flashT >= 4 ? 0.12 : 0.035 * flashT;    // 1 tic up, 3 down (STYLE.md rule 7)
@@ -681,12 +696,16 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		int t = rsenv_weather_time > 0 ? dayTime : RSEnv_Day.T_DAY;
 		static const double lt[] = { 0.78, 1.0, 0.74, 0.48 };
 		double L = lt[t];
+		double mlum = L, mlow = 0;
+		Color mcol = RSEnv_Day.Light(def.id, t);
+		bool moves = DayMoves();
+		if (moves) { mcol = DayCol(dayP, mlum, mlow); L = mlum; }
 		if (def.id == RSEnv_Profile.P_PHOBOS || def.id == RSEnv_Profile.P_DEIMOS) L = t == RSEnv_Day.T_NIGHT ? 0.6 : 1.0;   // no air: hard day, Mars-shine at night
 		if (def.id == RSEnv_Profile.P_HELL) L = 0.9 + 0.1 * (t == RSEnv_Day.T_DAY ? 1 : 0);
 		if (kd == RSEnv_Day.D_OVERCAST) L *= 0.86;
 		if (kd == RSEnv_Day.D_STORM || kd == RSEnv_Day.D_DREAD) L *= 1.0 - 0.3 * sEff;
 		if (kd == RSEnv_Day.D_DREAD) L *= 0.8;
-		if (calmT > 0) L = max(L, lt[t]);
+		if (calmT > 0) L = max(L, moves ? mlum : lt[t]);
 		oLight = int(clamp(L, 0.3, 1.0) * 32) / 32.0;    // steps of 1/32: the rooms are rewritten only when it moves
 		oSkyCol = (int(clamp(tR, 0, 255)) << 16) | (int(clamp(tG, 0, 255)) << 8) | int(clamp(tB, 0, 255));
 		// the sun: up on one side of the map's compass at dawn, highest at noon, down on the other at dusk; the moon at
@@ -701,6 +720,9 @@ class RSEnv_WeatherHandler : StaticEventHandler
 			pitch = 6 + 62 * sin(180.0 * k);
 			sunStr = t == RSEnv_Day.T_DAY ? 1.0 : 0.75;
 			sc = RSEnv_Day.Light(def.id, t);
+			// the day moving: the sun takes the day's own running color and weakens as it nears the horizon, so it
+			// hands over to the moon without a jump
+			if (moves) { sc = mcol; sunStr = (1.0 - 0.25 * mlow) * clamp((pitch - 6.0) / 12.0, 0.2, 1.0); }
 		}
 		else
 		{
@@ -718,7 +740,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		oSpill = int(clamp(0.6 * L * (kd == RSEnv_Day.D_OVERCAST ? 1.15 : 1.0), 0.0, 1.0) * 8) / 8.0;
 		// the key the painted window light repaints on: the time, the kind, the sun's place in 10-degree steps, the
 		// strengths in eighths, the sky's colour in coarse steps
-		int yk = int((yaw - floor(yaw / 360.0) * 360.0) / 10);
+		int yk = int((yaw - floor(yaw / 360.0) * 360.0) / 6);      // (6 degrees: with the day moving, 10 made the patch jump)
 		oKey = t | (kd << 2) | ((yk & 63) << 5) | ((int(pitch / 10) & 7) << 11) | (int(oSunStr * 8) << 14) | (int(oSpill * 8) << 18)
 			| (((oSkyCol >> 21) & 7) << 22) | (((oSkyCol >> 13) & 7) << 25) | (((oSkyCol >> 5) & 7) << 28);
 		SkyLevels();
@@ -744,6 +766,44 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		else level.ChangeSky(t, t);
 	}
 
+	// LONG COLORED DAWNS AND DUSKS (the weather plan's 3; owner's worklist 2026-12-19 07:33, "Weather: the leftovers").
+	// With the day moving (Day Length) the light's color and strength no longer step from one time of day to the next:
+	// they run along the day. Each time stands whole only for a while (day from .16 to .45, night from .72 to .94) and
+	// the turns between are long: dusk comes on over the last quarter of the afternoon, and its afterglow lasts as long
+	// again. Halfway through a turn the color is at its deepest (a low sun's light is most colored then): on Earth gold
+	// going down and rose toward night; the other places deepen their own colors. `lum`: how bright the open rooms are.
+	// `low`: 0 to 1, how deep in a turn the day is. With the day standing still the four times are as they were.
+	bool DayMoves() const { return rsenv_weather_daylen > 0 && rsenv_weather_time > 0; }
+	Color DayCol(double p, out double lum, out double low)
+	{
+		static const double sp[] = { 0.04, 0.16, 0.45, 0.60, 0.72, 0.94, 1.04 };
+		static const int st[] = { 0, 1, 1, 2, 3, 3, 0 };
+		static const double lt[] = { 0.78, 1.0, 0.74, 0.48 };
+		p -= floor(p);
+		if (p < sp[0]) p += 1.0;
+		int i = 0;
+		while (i < 5 && p >= sp[i + 1]) i++;
+		double f = clamp((p - sp[i]) / (sp[i + 1] - sp[i]), 0.0, 1.0);
+		f = f * f * (3.0 - 2.0 * f);
+		int ta = st[i], tb = st[i + 1];
+		Color a = RSEnv_Day.Light(def.id, ta), b = RSEnv_Day.Light(def.id, tb);
+		lum = lt[ta] + (lt[tb] - lt[ta]) * f;
+		double r = a.r + (b.r - a.r) * f, g = a.g + (b.g - a.g) * f, bl = a.b + (b.b - a.b) * f;
+		low = ta != tb ? sin(180.0 * f) : 0.0;
+		if (low > 0)
+		{
+			double m = (r + g + bl) / 3.0, sat = 1.0 + 0.9 * low;
+			r = m + (r - m) * sat; g = m + (g - m) * sat; bl = m + (bl - m) * sat;
+			if (def.id == RSEnv_Profile.P_EARTH)
+			{
+				bool night = ta == RSEnv_Day.T_NIGHT || tb == RSEnv_Day.T_NIGHT;
+				if (night) { r += 22 * low; g -= 24 * low; bl += 14 * low; }     // rose and violet: the afterglow, first light
+				else { r += 8 * low; g -= 4 * low; bl -= 34 * low; }             // gold: the hour before sunset, after sunrise
+			}
+		}
+		return Color(255, int(clamp(r, 0, 255)), int(clamp(g, 0, 255)), int(clamp(bl, 0, 255)));
+	}
+
 	// THE DAY'S LIGHT: every open-sky room's light colour (the time and the kind), snow settling on open floors (day.zs).
 	// Held still while anyone is DOWN in RSQ SlowMo (its grey world writes the same colour).
 	private void DayLight()
@@ -755,6 +815,8 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		int kd = RSEnv_Day.Allowed(def.id, dayKind);
 		// the time's colour, blended into the next one as the day turns
 		Color a = rsenv_weather_time > 0 ? RSEnv_Day.Light(def.id, dayTime) : Color(255, 255, 255);
+		double dlum, dlow;
+		if (DayMoves()) a = DayCol(dayP, dlum, dlow);      // (long colored dawns and dusks)
 		double r = a.r, g = a.g, b = a.b;
 		if (kd == RSEnv_Day.D_OVERCAST || kd == RSEnv_Day.D_SNOW) { r = r * 0.65 + 200 * 0.35 * r / 255; g = g * 0.65 + 205 * 0.35 * g / 255; b = b * 0.65 + 220 * 0.35 * b / 255; }
 		double dark = 1.0 - 0.28 * sEff * (kd == RSEnv_Day.D_NICE ? 0.0 : 1.0);
@@ -833,7 +895,9 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		if (e.Name ~== "RSEnvStrike") Strike(cam, e.Args[0] > 0 ? e.Args[0] : def.strike);
 		else if (e.Name ~== "RSEnvPhase") phaseT = 1;
 		else if (e.Name ~== "RSEnvDevil") { if (def.whirl > 0) SpawnDevil(cam, true); }
-		else if (e.Name ~== "RSEnvTear") StartTear(cam);
+		else if (e.Name ~== "RSEnvTear") { StartTear(cam); if (e.Args[0] > 0) tearT = e.Args[0]; }      // (testing: an argument holds it open that many tics)
+		else if (e.Name ~== "RSEnvDayP") { dayP = clamp(e.Args[0], 0, 99) / 100.0; dayTime = RSEnv_Day.TimeAt(dayP); }      // testing: the day's place, hundredths
+		else if (e.Name ~== "RSEnvSnow") snowAmt = clamp(e.Args[0], 0, 100) / 100.0;      // testing: the snow that lies, hundredths
 		else if (e.Name ~== "RSEnvSun") sunBase = e.Args[0];    // testing: the sun's compass (its noon direction)
 		else if (e.Name ~== "RSEnvTime") { dayP = RSEnv_Day.TimeCentre(clamp(e.Args[0], 0, 3)); dayTime = RSEnv_Day.TimeAt(dayP); }
 		else if (e.Name ~== "RSEnvRandomDay") { RollDay(true); if (rsenv_weather_time == 0) dayP = RSEnv_Day.TimeCentre(RSEnv_Day.T_DAY); }
@@ -923,8 +987,30 @@ class RSEnv_WeatherHandler : StaticEventHandler
 
 	// the colour: the art's own (times the layer's tint), half way to the room's RSQ Glow In The Dark glow where the layer
 	// takes it, with the sector's light baked in (fullbright skips per-eye light gathering; never quite black)
+	// A STYLE'S OWN WEATHER (owner 2026-12-19 02:18: "hell, we can recolor the weather i don't care"): Weather Color, a
+	// hue (rsenv_weather_hue; -1: as it falls). What falls keeps its own light and dark and takes the hue.
+	private Color Styled(Color c)
+	{
+		int h = rsenv_weather_hue;
+		if (h < 0) return c;
+		double l = (c.r * 0.3 + c.g * 0.5 + c.b * 0.2) / 255.0 * 1.25;
+		double sat = h >= 360 ? 0.0 : 0.8, hp = (h % 360) / 60.0, x = sat * (1.0 - abs(hp % 2.0 - 1.0)), m = 1.0 - sat;
+		double r = 0, g = 0, b = 0;
+		switch (int(hp))
+		{
+		case 0: r = sat; g = x; break;
+		case 1: r = x; g = sat; break;
+		case 2: g = sat; b = x; break;
+		case 3: g = x; b = sat; break;
+		case 4: r = x; b = sat; break;
+		default: r = sat; b = x; break;
+		}
+		return Color(c.a, int(clamp((r + m) * l, 0.0, 1.0) * 255), int(clamp((g + m) * l, 0.0, 1.0) * 255), int(clamp((b + m) * l, 0.0, 1.0) * 255));
+	}
+
 	private Color Lit(Color c, Sector s, bool tint)
 	{
+		c = Styled(c);
 		int r = c.r, g = c.g, b = c.b;
 		if (tint)
 		{
@@ -1064,7 +1150,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 			double roll = l.roll ? cfrandom[RSEnv](0.0, 360.0) : 0;
 			double rv = l.roll ? cfrandom[RSEnv](-8.0, 8.0) * slow : 0;
 			TextureID t = cfrandom[RSEnv](0.0, 1.0) < 0.5 ? l.t2 : l.t1;
-			Color c = l.style == STYLE_Add ? l.col : Lit(l.col, s, false);
+			Color c = l.style == STYLE_Add ? Styled(l.col) : Lit(l.col, s, false);
 			Emit(t, l.s1 * cfrandom[RSEnv](0.8, 1.2) * gs, (xy, floorZ + cfrandom[RSEnv](2.0, 24.0)), v, life, c, l.style, l.flags, (0, 0, 0), 0, roll, rv);
 		}
 	}
@@ -1090,7 +1176,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 			if (z + v.z * life < floorZ + 96) life = int((z - floorZ - 96) / (LEAN_Z * sp));
 			if (life < 5) continue;
 			bool far = d > l.lod;
-			Emit(far ? l.tFar : l.t1, (far ? l.sFar : l.s1) * gs, (xy, z), v, life, l.col, STYLE_Add, SPF_FULLBRIGHT);
+			Emit(far ? l.tFar : l.t1, (far ? l.sFar : l.s1) * gs, (xy, z), v, life, Styled(l.col), STYLE_Add, SPF_FULLBRIGHT);
 		}
 	}
 

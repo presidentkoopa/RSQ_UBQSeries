@@ -144,13 +144,13 @@ class RSQLT_Lineup : EventHandler
 		if (e.Name ~== "rsqlt_lineup")
 		{
 			Clear();
-			let cv = CVar.FindCVar('rsqlt_lineup_mon');
+			let cv = RSQMN_CvKeep.Find('rsqlt_lineup_mon');
 			int k = cv ? clamp(cv.GetInt(), 0, MONS.Size() - 1) : 9;
 			class<Actor> want = MONS[k];
 			// rsqlt_lineup_class: any monster by its own class name (an XMVE kind, Brutal Doom's own Baron...), spawned as it
 			// is, so every row of it is the same monster (for screenshots taken over several sittings)
 			bool exact = false;
-			let cc = CVar.GetCVar('rsqlt_lineup_class', players[e.Player]);
+			let cc = RSQMN_CvKeep.Get('rsqlt_lineup_class', players[e.Player]);
 			String cn = cc ? cc.GetString() : "";
 			if (cn != "")
 			{

@@ -1,0 +1,24 @@
+version "4.14"
+class TKSee : EventHandler
+{
+	int n, on, bad;
+	static Vector2 AngleToVec(double g, double l) { return (cos(g) * l, sin(g) * l); }
+	override void WorldTick()
+	{
+		if (level.maptime < 60) return;
+		if (level.maptime % 35 == 0)
+		{
+			let it = ThinkerIterator.Create("Actor"); Actor a; let me = players[0].mo;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && !a.target)
+			{ a.target = me; if (a.Distance2D(me) > 700) { Vector2 v = AngleToVec(random[tk](0, 359), 400); a.SetOrigin((me.pos.x + v.x, me.pos.y + v.y, me.pos.z), false); } if (a.SeeState) a.SetState(a.SeeState); }
+		}
+		let h = RSQLT_Handler(EventHandler.Find("RSQLT_Handler")); if (!h) h = RSQLT_Handler(StaticEventHandler.Find("RSQLT_Handler")); if (!h) return;
+		for (int i = 0; i < h.bus.Size(); i++)
+		{
+			let b = h.bus[i]; if (!b.owned || !b.mo) continue;
+			bool k = h.BusState(b); b.tellSt = null; bool f = h.BusState(b);
+			n++; on += f; if (k != f) bad++;
+		}
+		if (level.maptime % 200 == 0) Console.Printf("TK t%d asked %d attacking %d wrong %d", level.maptime, n, on, bad);
+	}
+}

@@ -34,9 +34,9 @@ class RSQFF_Battery play
 	// the battery is in use: a capacity, and Never Drains off
 	static bool InUse()
 	{
-		return RSQFF_Torches.SInt("rsqff_fl_batt", 3) > 0 && RSQFF_Torches.SInt("rsqff_fl_batt_inf", 0) == 0;
+		return rsqff_fl_batt > 0 && (rsqff_fl_batt_inf ? 1 : 0) == 0;
 	}
-	static int CapTics() { return max(1, RSQFF_Torches.SInt("rsqff_fl_batt", 3)) * 60 * TICRATE; }
+	static int CapTics() { return max(1, rsqff_fl_batt) * 60 * TICRATE; }
 
 	// too empty to switch on: under one second of light left (so a press right after it died is refused, not a click on and
 	// a click off a tic later)
@@ -201,7 +201,7 @@ class RSQFF_Battery play
 			else if (dbg) Console.Printf("RSQFF battery t%d: %s killed outside the beam (%.0f units, %.1f deg off the axis; beam %d units, %.1f deg)", level.maptime, a.GetClassName(), d, ang, h.beamRange[n], h.beamOuter[n]);
 		}
 		// BONES DROP BATTERY BITS
-		if (RSQFF_Torches.SInt("rsqff_fl_bits", 0) <= 0 || !IsLob(a)) return;
+		if ((rsqff_fl_bits ? 1 : 0) <= 0 || !IsLob(a)) return;
 		bool boosted = RSQFF_Fire.Boosted(a);
 		int num = boosted ? BIT_BOOSTED : (random[rsqff_batt](1, 100) <= BIT_CHANCE ? 1 : 0);
 		let it = RSQFF_Lookup.Find("RSQVR_Service");

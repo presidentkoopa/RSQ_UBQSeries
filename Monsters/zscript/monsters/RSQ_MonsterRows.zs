@@ -17,7 +17,7 @@ class OptionMenuItemRSQMNGroup : OptionMenuItemOption
 		return self;
 	}
 
-	static int Raw(Name n) { let c = CVar.FindCVar(n); return c ? c.GetInt() : -99; }
+	static int Raw(Name n) { let c = RSQMN_CvKeep.Find(n); return c ? c.GetInt() : -99; }
 
 	// does choice v of this row match the raw settings now
 	static bool Matches(Name which, int v)
@@ -57,7 +57,7 @@ class OptionMenuItemRSQMNGroup : OptionMenuItemOption
 		if (Selection >= 0 && Selection < OptionValues.GetCount(mValues)) Apply(mAction, int(OptionValues.GetValue(mValues, Selection)));
 	}
 
-	static void Put(Name n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
+	static void Put(Name n, int v) { let c = RSQMN_CvKeep.Find(n); if (c) c.SetInt(v); }
 
 	static void Apply(Name which, int v)
 	{

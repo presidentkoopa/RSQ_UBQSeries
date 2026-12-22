@@ -224,7 +224,7 @@ class RSQGR_Core : EventHandler
 
 		bool air = !RSQGR_Util.OnGround(pmo);
 		double range = RSQGR_Util.Range();
-		if (air && RSQGR_Util.Flag("rsqgr_aim_assist", true))
+		if (air && rsqgr_aim_assist)
 		{
 			double off;
 			Actor t;
@@ -611,7 +611,7 @@ class RSQGR_Core : EventHandler
 		}
 		else if (ht == TRACE_HitFloor)
 		{
-			if (!RSQGR_Util.Flag("rsqgr_ledge_tops", true)) return false, 0, (0, 0, 0);
+			if (!rsqgr_ledge_tops) return false, 0, (0, 0, 0);
 			top = at.z;
 			spot = at.xy;
 		}
@@ -1020,7 +1020,7 @@ class RSQGR_Core : EventHandler
 			Log(pn, String.Format("DIZZY: %s stunned %d tics, RSQ Melee's chicks and stars -> %d", v.GetClassName(), stun, dz));
 		}
 		// the yellow cross: RSQ Melee's own MLK4 burst by name, gold; without Melee, a puff of gold
-		String bn = "RSQML_Burst4";
+		Name bn = 'RSQML_Burst4';
 		class<Actor> bc = bn;
 		Actor burst = bc ? Actor.Spawn(bc, hitAt, NO_REPLACE) : null;
 		if (burst)
@@ -1293,7 +1293,7 @@ class RSQGR_Core : EventHandler
 				if (airWait[pn]) { airWait[pn] = false; HangEnd(pn); }
 				continue;
 			}
-			ReadHands(pn, pmo);
+			if (SPIKE_ON != 0 || RSQGR_Util.Debug()) ReadHands(pn, pmo);     // (2026-12-21: only the air spike reads the hands, and it is off; the debug line still has them)
 			CheckWait(pn, pmo);
 			if (hanging[pn])
 			{
@@ -1357,7 +1357,7 @@ class RSQGR_Core : EventHandler
 		// we do it from kickoff)"): in the air with no kick-off's double jump waiting, a fresh jump press is one double
 		// jump until you land: the same rise, no slow motion, no markers (rsqgr_dj_always, On). Not in water or flying.
 		if (!ground && !(airChain[pn] && djReady[pn]) && !djUsed[pn] && mode[pn] == M_NONE && !airWait[pn] && !rising[pn]
-			&& pmo.waterlevel < 2 && !pmo.bFLY && !(pmo.player.cheats & CF_NOCLIP2) && RSQGR_Util.Flag("rsqgr_dj_always", true))
+			&& pmo.waterlevel < 2 && !pmo.bFLY && !(pmo.player.cheats & CF_NOCLIP2) && rsqgr_dj_always)
 		{
 			int b = players[pn].cmd.buttons;
 			if ((b & BT_JUMP) && !(prevButtons[pn] & BT_JUMP))

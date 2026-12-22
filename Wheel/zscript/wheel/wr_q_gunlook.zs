@@ -27,7 +27,7 @@ class wr_GunLook play
 
 	static bool On()
 	{
-		let c = CVar.FindCVar("wr_look2");
+		let c = RSQWR_CvKeep.Find("wr_look2");
 		return !c || c.GetBool();
 	}
 
@@ -37,7 +37,7 @@ class wr_GunLook play
 	// Cards) -- 0 each gun its own by its slot, 1..10 one colour for every card, 11 by ammo type.
 	static color GunColour(Weapon w, int slot)
 	{
-		let c = CVar.FindCVar("rsqgc_color");
+		let c = RSQWR_CvKeep.Find("rsqgc_color");
 		int pick = c ? c.GetInt() : 0;
 		if (pick == 11) { int a = AmmoColour(w); if (a >= 0) return Rgb(a); }
 		if (pick > 0 && pick < wr_GunLook.PICK_COL.Size()) return Rgb(wr_GunLook.PICK_COL[pick]);

@@ -1,0 +1,50 @@
+version "4.14"
+class TMDummy : Actor
+{
+	Default { Monster; Radius 20; Height 56; Health 100000; Mass 100; +NOBLOOD +DONTTHRUST -COUNTKILL }
+	States { Spawn: PLAY A 10; Loop; See: PLAY A 10; Loop; Pain: PLAY G 4; Goto Spawn; Death: PLAY N -1; Stop; }
+}
+class TMRun : EventHandler
+{
+	Actor dum, bar;
+	int hits;
+	override void WorldThingDamaged(WorldEvent e) { if (e.Thing == dum) { hits++; Console.Printf("TMH t%d dmg %d hits %d", level.maptime, e.Damage, hits); } }
+	override void WorldTick()
+	{
+		let mo = players[0].mo; if (!mo) return;
+		int t = level.maptime;
+		if (t == 100)
+		{
+			let it = ThinkerIterator.Create("Actor"); Actor q; Array<Actor> kill;
+			while (q = Actor(it.Next())) if (q.bISMONSTER || q.bMISSILE) kill.Push(q);
+			for (int i = 0; i < kill.Size(); i++) kill[i].Destroy();
+			mo.GiveInventory("RSQ_Glove", 1); mo.GiveInventory("RSQ_GloveOff", 1);
+		}
+		if (t >= 110 && t <= 1500)
+		{
+			let g = Weapon(mo.FindInventory("RSQ_Glove")), o = Weapon(mo.FindInventory("RSQ_GloveOff"));
+			if (g && mo.player.ReadyWeapon != g) { mo.player.PendingWeapon = g; if (t == 110) { mo.player.ReadyWeapon = g; mo.player.PendingWeapon = WP_NOCHANGE; } }
+			if (o && mo.player.OffhandWeapon != o) mo.player.OffhandWeapon = o;
+		}
+		if (t == 120) { mo.SetOrigin((1056, -3616, 0), false); mo.angle = 90; dum = Actor.Spawn("TMDummy", (1056, -3616 + 46, 0), NO_REPLACE); }
+		if (t == 760 && dum) { dum.Destroy(); }
+		if (t == 770) { bar = Actor.Spawn("ExplosiveBarrel", (1056, -3616 + 170, 0), ALLOW_REPLACE); Console.Printf("TMB %s", bar ? String.Format("%s", bar.GetClassName()) : "none"); }
+		if (t == 1300)
+		{
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (l.special != 12 && l.special != 11 && l.special != 10 && l.special != 13) continue;
+				if (l.args[0] != 0 || !l.backsector || l.locknumber) continue;
+				Vector2 m = l.v1.p + l.delta * 0.5; Vector2 n = (l.delta.y, -l.delta.x).Unit();
+				Vector2 at = m + n * 22;
+				mo.SetOrigin((at.x, at.y, l.frontsector.floorplane.ZatPoint(at)), false); mo.angle = atan2(-n.y, -n.x); mo.vel = (0, 0, 0);
+				Console.Printf("TMD t%d door line %d sector ceil %.1f", t, i, l.backsector.ceilingplane.ZatPoint(m)); dl = i;
+				break;
+			}
+		}
+		if (dl >= 0 && t > 1300 && t % 10 == 0) { Line l = level.lines[dl]; Console.Printf("TMD t%d ceil %.1f", t, l.backsector.ceilingplane.ZatPoint(l.v1.p + l.delta * 0.5)); }
+		if (t == 700 || t == 760) Console.Printf("TMW t%d ready %s off %s hp %s", t, mo.player.ReadyWeapon ? String.Format("%s", mo.player.ReadyWeapon.GetClassName()) : "none", mo.player.OffhandWeapon ? String.Format("%s", mo.player.OffhandWeapon.GetClassName()) : "none", String.Format("%.2f", mo.AttackPos.x - mo.pos.x));
+	}
+	int dl; override void WorldLoaded(WorldEvent e) { dl = -1; }
+}

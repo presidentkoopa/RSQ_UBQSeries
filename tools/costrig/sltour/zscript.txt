@@ -1,0 +1,28 @@
+version "4.14"
+class SLTour : EventHandler
+{
+	Array<double> px, py, pz, pa; int at, nextAt; ui int fr;
+	override void WorldTick()
+	{
+		if (level.maptime == 60)
+		{
+			for (int n = 0; n < level.sectors.Size(); n++)
+			{
+				Sector k = level.sectors[n]; Vector2 c = k.centerspot; if (k.lines.Size() < 4) continue;
+				double fz = k.floorplane.ZatPoint(c), cz = k.ceilingplane.ZatPoint(c);
+				if (cz - fz < 72 || level.PointInSector(c) != k || !level.IsPointInLevel((c.x, c.y, fz + 1))) continue;
+				bool nearby = false; for (int i = 0; i < px.Size(); i++) if (abs(px[i] - c.x) + abs(py[i] - c.y) < 450) nearby = true;
+				if (!nearby) { px.Push(c.x); py.Push(c.y); pz.Push(fz); pa.Push((n * 90) % 360); }
+			}
+			let it = ThinkerIterator.Create("Actor"); Actor a; while (a = Actor(it.Next())) if (a.bIsMonster) a.bInvisible = true;
+			nextAt = 70; Console.Printf("SLTOUR %d places", px.Size());
+		}
+		int every = CVar.FindCVar("sl_every").GetInt();
+		if (nextAt && level.maptime >= nextAt && players[0].mo)
+		{
+			if (at >= px.Size() || at >= CVar.FindCVar("sl_most").GetInt()) { nextAt = 0; Console.Printf("SLTOUR done"); return; }
+			let mo = players[0].mo; mo.SetOrigin((px[at], py[at], pz[at]), false); mo.angle = pa[at]; mo.pitch = 0; mo.vel = (0, 0, 0); at++; nextAt = level.maptime + every;
+		}
+	}
+	override void RenderOverlay(RenderEvent e) { fr++; Console.Printf("SLFR %d place %d tic %d", fr, at, level.maptime); }
+}

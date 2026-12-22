@@ -52,8 +52,7 @@ class RSQGN_Thrown : Actor
 	// make it bigger") x vr_vunits_per_meter, never past SHOT_R
 	static double ShotR()
 	{
-		let c = RSQGN_CvKeep.Find("rsqgn_shot_r");
-		double m = clamp(c ? c.GetFloat() : 0.35, 0.10, 0.35);
+		double m = clamp(rsqgn_shot_r, 0.10, 0.35);
 		return min(m * RSQGN_Geo.Vu(), SHOT_R);
 	}
 	const SHOT_GRACE = 6;
@@ -142,7 +141,7 @@ class RSQGN_Thrown : Actor
 			// lie down: eased onto its side (pitch 90), the short way round
 			roll = Normalize180(roll - Normalize180(roll) * 0.25);
 			pitch = Normalize180(pitch - Normalize180(pitch - 90) * 0.25);
-			double f = clamp(RSQGN_Handler.SNum("rsqgn_friction", 0.82), 0.1, 1.0);
+			double f = clamp(rsqgn_friction, 0.1, 1.0);
 			vel.x *= f;
 			vel.y *= f;
 			if (vel.xy.Length() < 0.12) { vel.x = 0; vel.y = 0; }

@@ -307,8 +307,8 @@ class RSQTHP_DamNumHandler : EventHandler
 
 	// ===================================================================================================================
 	// SETTINGS
-	static clearscope int CvI(Name n, int d) { let c = CVar.GetCvar(n, players[consoleplayer]); return c ? c.GetInt() : d; }
-	static clearscope String CvS(Name n, String d) { let c = CVar.GetCvar(n, players[consoleplayer]); return c ? c.GetString() : d; }
+	static clearscope int CvI(Name n, int d) { let c = RSQTHP_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetInt() : d; }
+	static clearscope String CvS(Name n, String d) { let c = RSQTHP_CvKeep.Get(n, players[consoleplayer]); return c ? c.GetString() : d; }
 
 	void ReadSettings()
 	{
@@ -1265,7 +1265,7 @@ class RSQTHP_DamNumHandler : EventHandler
 				up = bar.Pos.z - bar.who.Pos.z;
 				barHalf = 56 * bar.Scale.X + (bar.stat != null ? 26 * sy : 0) + 2.5;
 			}
-			else if (n.who) { up = RSQTHP_Bar.TopOf(n.who) * 1.15 + 6; let cs = RSQTHP_CvKeep.Find('rsqthp_scale'); sy = cs ? cs.GetFloat() : 0.3; }
+			else if (n.who) { up = RSQTHP_Bar.TopOf(n.who) * 1.15 + 6;  sy = rsqthp_scale; }
 			base = hitH / H;        // no growth with range (headset 11-03): the total 1.2x a hit, the combo a word
 			double grw = 1.0 + 0.06 * min(n.hits, 5);
 			double ab = n.t - n.bumpT;

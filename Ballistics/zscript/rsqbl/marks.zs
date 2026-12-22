@@ -134,7 +134,7 @@ extend class RSQBL_Handler
 		{
 			uWhite = TexMan.CheckForTexture("RSQBLWHT", TexMan.Type_Any);
 			if (!uWhite.IsValid()) return;
-			String ln = "RSTL_Handler";
+			Name ln = 'RSTL_Handler';
 			class<Object> lighting = ln;
 			Canvas shared = lighting ? TexMan.GetCanvas("RSTLRML") : null;
 			uOff = shared ? 256 : 0;

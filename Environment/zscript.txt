@@ -7,6 +7,7 @@ version "4.14"
 //   Ambience  Universal Ambience + Ambient Decorations as one handler and a pool of 6 voices.
 //   Weather   Universal Rain and Snow v3 rebuilt: drops are engine particles, mostly ahead of your head.
 // Reviews: the five code reads of 2026-12-16 (Environment/docs/REVIEWS.md says what each found).
+#include "zscript/rsenv/cvkeep.zs"   // settings read by name, kept (tools/cvkeep)
 #include "zscript/rsenv/rsmenu.zs"     // tools/rsmenu, stamped with the prefix RSENV
 #include "zscript/rsenv/rslook.zs"     // the RSQ Looks row (tools/rsmenu/gen_rslook.py)
 #include "zscript/rsenv/table.zs"      // World: the texture lists, as data

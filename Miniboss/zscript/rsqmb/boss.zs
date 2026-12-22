@@ -446,7 +446,7 @@ class RSQMB_Boss : Thinker
 	// (it gives LDLegendaryMonsterToken first thing, then sets the health, in one run): the monster's own goes back.
 	void LDHealthDone(RSQMB_Handler h)
 	{
-		String tk = "LDLegendaryMonsterToken";
+		Name tk = 'LDLegendaryMonsterToken';
 		class<Inventory> ct = tk;
 		bool got = ct && mb.FindInventory(ct);
 		if (!got && level.maptime < ldShUntil) return;

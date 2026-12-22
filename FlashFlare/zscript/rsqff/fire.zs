@@ -21,12 +21,12 @@ class RSQFF_Fire play
 	const BURN_EVERY = 6;
 	const BURN_DMG = 3;
 
-	static bool Named(String n) { class<Object> c = n; return c != null; }
+	static bool Named(Name n) { class<Object> c = n; return c != null; }
 
 	// Brutal Doom is loaded
 	static bool BrutalDoom() { return Named("BDWeaponSpawner") || Named("BrutalPistol"); }
 
-	static bool Has(Actor t, String n)
+	static bool Has(Actor t, Name n)
 	{
 		class<Inventory> c = n;
 		return c && t.FindInventory(c, true);

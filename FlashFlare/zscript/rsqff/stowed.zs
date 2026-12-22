@@ -13,8 +13,8 @@ class RSQFF_Shown : EventHandler
 	Actor flare[MAXPLAYERS];
 	Actor torch[MAXPLAYERS];
 
-	static bool UFlag(PlayerInfo p, String n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
-	static bool SFlag(String n, bool d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetBool() : d; }
+	static bool UFlag(PlayerInfo p, Name n, bool d) { let c = RSQFF_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static bool SFlag(Name n, bool d) { let c = RSQFF_CvKeep.Find(n); return c ? c.GetBool() : d; }
 
 	// RSQ Tactical Rig's flare holster holds (and draws) the flares for this player: the rig's own answer ("flare.home", owner
 	// 11-11, RSQFF_Geo.RigFlareHome: the pocket is off then), else, from a rig too old to answer, its flare holster row
@@ -37,7 +37,7 @@ class RSQFF_Shown : EventHandler
 			PlayerPawn pmo = (playeringame[n] && players[n].mo) ? PlayerPawn(players[n].mo) : null;
 			bool alive = pmo && pmo.health > 0 && pmo.player.playerstate == PST_LIVE;
 			// the flare at the pocket
-			bool wantF = alive && hd && SFlag("rsqff_on", true) && UFlag(players[n], "rsqff_show_flare", true)
+			bool wantF = alive && hd && rsqff_on && UFlag(players[n], "rsqff_show_flare", true)
 				&& pmo.CountInv("RSQFF_Ammo") > 0 && !RigHolster(players[n]);
 			if (wantF)
 			{
@@ -46,9 +46,12 @@ class RSQFF_Shown : EventHandler
 			}
 			else if (flare[n]) flare[n].bINVISIBLE = true;
 			// the flashlight on its clip
+			// on the helmet (Flashlight Mount: Helmet) it is always there, lens forward, turning with the head
+			bool helm = RSQFF_Torches.Helmet();
 			bool wantT = alive && th && RSQFF_Torches.FlOn() && UFlag(players[n], "rsqff_show_torch", true)
-				&& th.phase[n] == RSQFF_Torches.T_NONE;
-			if (wantT)
+				&& (helm || th.phase[n] == RSQFF_Torches.T_NONE);
+			if (wantT && helm && !RSQFF_Torches.Chest()) torch[n] = Place(torch[n], "RSQFF_TorchStowed", RSQFF_Torches.HelmetAt(pmo), pmo.angle, pmo.pitch, (pmo.Vel.x, pmo.Vel.y, 0));
+			else if (wantT)
 			{
 				double by = th.ShownYaw(pmo);
 				torch[n] = Place(torch[n], "RSQFF_TorchStowed", RSQFF_Torches.Clip(pmo, by), by, -(90 - TORCH_LEAN), (pmo.Vel.x, pmo.Vel.y, 0));

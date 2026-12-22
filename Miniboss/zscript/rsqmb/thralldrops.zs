@@ -122,7 +122,7 @@ class RSQMB_ThrallDrops : EventHandler
 		// where the thrall stood, at least the two bodies' radii away)
 		if (AtPlayer(it))
 		{
-			if (RSQMB_Handler.CI('rsqmb_debug', 0)) Console.Printf("RSQMB thrall drop: %s kept (born at a player: his own)", it.GetClassName());
+			if ((rsqmb_debug ? 1 : 0)) Console.Printf("RSQMB thrall drop: %s kept (born at a player: his own)", it.GetClassName());
 			return;
 		}
 		pend.Push(it);
@@ -144,7 +144,7 @@ class RSQMB_ThrallDrops : EventHandler
 	{
 		if (!pend.Size()) return;
 		Prune();
-		bool dbg = RSQMB_Handler.CI('rsqmb_debug', 0) != 0;
+		bool dbg = (rsqmb_debug ? 1 : 0) != 0;
 		for (int i = 0; i < pend.Size(); i++)
 		{
 			let it = pend[i];

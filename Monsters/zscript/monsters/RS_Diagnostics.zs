@@ -115,8 +115,7 @@ class RS_DiagHandler : EventHandler
 		mo.angle = pmo.angle + 180;
 		let mk = RS_DiagMark(mo.GiveInventoryType('RS_DiagMark'));
 		if (mk) mk.row = row;
-		let cv = RSQMN_CvKeep.Find('rs_mon_dbg_hostile');
-		if (!(cv && cv.GetBool())) mo.Deactivate(pmo);
+		if (!(rs_mon_dbg_hostile)) mo.Deactivate(pmo);
 		Console.Printf("RSDIAG spawned %s %s (%s)", RowCode(row), mo.GetClassName(), mo.GetTag());
 		return mo;
 	}

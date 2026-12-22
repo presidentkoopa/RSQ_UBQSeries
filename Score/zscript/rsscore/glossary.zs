@@ -142,7 +142,7 @@ class RSQSC_GlossaryMenu : ListMenu
 	override void Ticker()
 	{
 		Super.Ticker();
-		CVar cv = CVar.FindCVar("rs_score_glosstest");
+		CVar cv = RSSC_CvKeep.Find("rs_score_glosstest");
 		if (!cv || cv.GetInt() == 0) return;
 		static const int KEYS[] = { MKEY_Up, MKEY_Down, MKEY_Left, MKEY_Right, MKEY_PageDown, MKEY_PageUp };
 		int k = cv.GetInt();

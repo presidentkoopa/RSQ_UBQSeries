@@ -1,0 +1,32 @@
+version "4.14"
+class TARun : EventHandler
+{
+	int n, bad; double worst; Vector3 first;
+	override void WorldTick()
+	{
+		let mo = players[0].mo; if (!mo || level.maptime < 60) return;
+		int t = level.maptime;
+		mo.angle += (t / 40) % 3 == 0 ? 3 : ((t / 40) % 3 == 1 ? -7 : 0);
+		if (t % 50 == 0) mo.angle += 45;
+		mo.pitch = 40 * sin(t * 5);
+		mo.vel = ((t / 30) % 2 ? 8 : -8, 3, mo.vel.z);
+	}
+}
+class TASee : EventHandler
+{
+	int n, bad; double worst;
+	override void WorldTick()
+	{
+		let mo = players[0].mo; let rig = RSQTR_Rig.Get(); if (!mo || !rig || level.maptime < 60) return;
+		let b = rig.GetBody(); if (!b) return;
+		for (int r = 0; r < RSQTR_Region.N; r++)
+		{
+			if (RSQTR_Region.Retired(r)) continue;
+			Vector3 k = rig.RegionAt(mo, r);
+			b.atTic = 0;
+			Vector3 f = rig.RegionAt(mo, r);
+			double d = (k - f).Length(); n++; if (d > 0) bad++; if (d > worst) worst = d;
+		}
+		if (level.maptime % 200 == 0) { Vector3 h = rig.RegionAt(mo, 0); Console.Printf("TA t%d points %d moved %d worst %.6f hip %.3f %.3f %.3f from pawn", level.maptime, n, bad, worst, h.x - mo.pos.x, h.y - mo.pos.y, h.z - mo.pos.z); }
+	}
+}

@@ -30,8 +30,7 @@ class RSQUI_Dispatch ui
 
 	static bool BottomOn()
 	{
-		let cv = CVar.FindCVar("rsq_ui_bottom");
-		return RSQUI_Skin.On() && cv && cv.GetBool();
+		return RSQUI_Skin.On() && rsq_ui_bottom;
 	}
 
 	RSQUI_Skin Current()
@@ -70,12 +69,12 @@ class RSQUI_Dispatch ui
 		Manage("bd_sbartype", "rsq_ui_saved_sbartype", active && BottomOn(), 5);
 	}
 
-	static void Manage(String userVar, String saveVar, bool want, int hideVal)
+	static void Manage(Name userVar, Name saveVar, bool want, int hideVal)
 	{
 		// the local cvar (FindCVar): what the console shows, what is archived, and what reaches
 		// userinfo. Setting the userinfo copy (GetCVar with a player) did not stick on the rig.
-		let uc = CVar.FindCVar(userVar);
-		let sv = CVar.FindCVar(saveVar);
+		let uc = RSQGB_CvKeep.Find(userVar);
+		let sv = RSQGB_CvKeep.Find(saveVar);
 		if (!uc || !sv) return;
 		if (want)
 		{
@@ -112,9 +111,9 @@ class RSQUI_Handler : StaticEventHandler
 	// Menus and HUD On / Off, and every saved look (Gun Bonsai 0, Mockup 1, Hex Rail 2, Terminal 3) becomes On.
 	static void Migrate()
 	{
-		let ver = CVar.FindCVar("rsq_ui_cfgver");
+		let ver = RSQGB_CvKeep.Find("rsq_ui_cfgver");
 		if (!ver || ver.GetInt() >= 1) return;
-		let sk = CVar.FindCVar("rsq_ui_skin");
+		let sk = RSQGB_CvKeep.Find("rsq_ui_skin");
 		if (sk) sk.SetInt(1);
 		ver.SetInt(1);
 	}

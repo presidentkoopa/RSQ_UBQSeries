@@ -51,9 +51,9 @@ class wr_CompatDoomablo
 	const COLOR_MYTHIC    = 0x00FFFF;
 	const COLOR_UNIQUE    = 0xFF0000;
 
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		return c ? c.GetFloat() : fallback;
 	}
 

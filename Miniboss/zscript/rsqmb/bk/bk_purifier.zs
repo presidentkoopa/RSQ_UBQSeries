@@ -36,7 +36,7 @@ class RSQMB_BK_RS_WhiteArchEX : RSQMB_BigKit
 	override int Summon(RSQMB_Tele t, RSQMB_Handler h, PlayerPawn p, bool guard, int n)
 	{
 		if (!guard || t.act < 2 || !t.b.mb) return 0;
-		String cn = "RS_WhiteArchEXClone";        // a string first: resolved at run time
+		Name cn = 'RS_WhiteArchEXClone';        // a string first: resolved at run time
 		Class<Actor> c = cn;
 		if (!c) return 0;
 		int got = 0;

@@ -28,7 +28,7 @@ class WR_Bonsai play
 
 	// RSQWR_Lookup, the remembered ServiceIterator.Find: the same first match, found once a session (performance,
 	// 2026-11-27; lookup.zs)
-	static Service Svc(String name)
+	static Service Svc(Name name)
 	{
 		let it = RSQWR_Lookup.Find(name);
 		return it.Next();

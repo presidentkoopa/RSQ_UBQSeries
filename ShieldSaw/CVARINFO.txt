@@ -26,7 +26,6 @@ nosave float ssq_cut_damage     = 1.0;    // thrown-disc damage scale
 // Slowest Throw, Disc Weight) are gone: the series' one rule decides (zscript/ssq/throw.zs).
 nosave int   ssq_locks          = 5;      // targets one throw visits
 nosave float ssq_lock_cone      = 16;   // half-angle from the MAIN hand's aim in which a target is ringed (2026-11-27; with no rings, from the throw's line at launch)
-nosave int   ssq_lock_button    = 2;   // RETIRED 2026-11-27 (owner): read by nothing (was Throw Button; "there should not be a throw button": the throw is the off arm's swing)
 nosave float ssq_lock_mark_scale = 1.0;   // size of the ring over a locked target
 nosave float ssq_lock_range     = 1200.0;
 nosave float ssq_lock_keep      = 60.0;   // a lock is KEPT out to here, far wider than the cone it was acquired in
@@ -61,7 +60,6 @@ nosave float ssq_rev_throw_bonus = 0.6;   // a throw at 4.4 m/s (twice the serie
 // the block
 nosave bool  ssq_guard          = true;
 nosave bool  ssq_block_double   = false;  // Double Block Radius: the blocking plate is twice as wide (the shield you see is unchanged); on, it is double at once; off, with Gun Bonsai's VR patch unlocking, the plate grows by its Broadening upgrade (guard.zs)
-nosave int   ssq_store_to       = 0;   // RETIRED 2026-11-27 (owner): read by nothing (was On Manual Store; "ONE BUTTON TO PUT SAW IN OFFHAND OR SWAP FOR PREVIOUS WEAPON": always the weapon it held before)
 nosave bool  ssq_guard_stowed   = true;  // off: a shield mounted on the shoulder does not block (2026-11-27: away and not mounted it never does; with RSQ Gun Bonsai VR its Back Plate upgrade replaces this row)
 nosave int   ssq_yield_offhand  = 0;      // 0 pin the hands (v0.6 behaviour); 1 let switchhand take the off hand and stow the shield
 nosave int   ssq_deflect        = 1;      // blocked projectiles: 0 cancelled, 1 return to sender
@@ -135,24 +133,13 @@ user bool  ssq_spatial          = true;   // contacts are heard where they happe
 // 2026-11-27 (owner: "the saw ... lives in the offhand. it gets there with a button press. we can optionally mount it on
 // the offhand shoulder ... it does not live anywhere by default"): ShieldSaw has no spot of its own on the body. Mounted
 // is an assignment RSQ Tactical Rig keeps (made on RSQ Wheel's holster assignment screen), not a setting here.
-user float ssq_mount_fwd        = -27.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-user float ssq_mount_side       = 12.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-user float ssq_mount_up         = -30.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-user float ssq_mount_reach      = 30.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-nosave float ssq_zone_scale     = 2.2;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-user int   ssq_mount_spot       = 2;   // RETIRED 2026-11-27 (owner): read by nothing (was Take It From; "it does not live anywhere by default": the spots on the body are gone)
 user float ssq_back_fwd         = -30.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-user float ssq_back_side        = 10.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_back_up          = -62.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_back_reach       = 30.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_neck_fwd         = -22.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-user float ssq_neck_side        = 8.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_neck_up          = -18.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
 user float ssq_neck_reach       = 26.0;   // RETIRED 2026-11-27 (owner): read by nothing ("it does not live anywhere by default": the spots on the body are gone)
-user float ssq_neck_pivot       = 9.0;   // RETIRED 2026-11-27 (owner): read by nothing (was Eyes to Neck; "it does not live anywhere by default": the spots on the body are gone)
 user int   ssq_body_hands       = 0;   // RETIRED 2026-11-27 (owner): read by nothing (was Body Turns With Hands; it only moved the spot on the body)
-user int   ssq_body_catch       = 0;   // RETIRED 2026-11-27 (owner): read by nothing (was Body Catches Up; it only moved the spot on the body)
-user int   ssq_recenter_hands   = 1;   // RETIRED 2026-11-27 (owner): read by nothing (was Chest Recenter; it only moved the spot on the body)
 user int   ssq_rig_body         = 1;      // with RSQ TacticalRig loaded, the mounted shield turns with the rig's body: shield and holsters turn together (11-03)
 user int   ssq_show             = 1;      // Show ShieldSaw (owner 11-04: "Always show ... saw"): the mounted shield is drawn where it
                                           // hangs, on RSQ Tactical Rig's off shoulder holster (2026-11-27: away and not mounted
@@ -163,10 +150,8 @@ user float ssq_back_yaw        = 0.0;
 user float ssq_back_pitch      = 0.0;
 user float ssq_back_roll       = 0.0;
 user float ssq_mount_scale      = 1.0;
-user bool  ssq_shoulder_use     = false;   // RETIRED 2026-11-27 (owner): read by nothing (was Draw With Use; "it does not live anywhere by default": the spots on the body are gone)
 user bool  ssq_offhand_cycle    = true;  // Next / Prev Offhand Weapon (QuestZDoom's "weapnext 1" / "weapprev 1") reach the shield too, besides every other way to draw it (owner, BUGS_1.0 item 17)
 user int   ssq_lock_input       = 2;   // RETIRED 2026-11-27 (owner): read by nothing (was Lock On With; "MAINHAND FIRE TO PAINT TARGET")
-user int   ssq_marker           = 0;   // RETIRED 2026-11-27 (owner): read by nothing (was Mount Marker; "it does not live anywhere by default": the spots on the body are gone)
 
 // the held shield's placement: read live by the hook every frame (cm and degrees)
 user float ssq_held_x           = 0.0;

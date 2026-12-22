@@ -3,6 +3,7 @@ version "4.14"
 // RSQ FlashFlare -- the Radiant Silvergun Quest series' VR road flare, for stock QuestZDoom 17.3 (ZScript and lumps only).
 #include "zscript/rsqff/lookup.zs"   // RSQFF_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
 #include "zscript/rsqff/fakelight.zs"   // RSQFF_FakeLights: RSQ Glow In The Dark's Fake Lights, asked by name (tools/core/fakelight_template.zs, stamped)
+#include "zscript/rsqff/field.zs"   // RSQFF_Field: RSQ Texture Lights' field shows the beam and the flares' light when it is there (asked by name)
 #include "zscript/rsqff/cvkeep.zs"   // RSQFF_CvKeep: settings by name, each cvar object looked up once and kept (tools/cvkeep)
 #include "zscript/rsqff/rsmenu.zs"    // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/rsqff/handsync.zs"  // tools/handsync: the hand where the last frame put it, carried to the body now (PCVR-aware)
@@ -15,4 +16,6 @@ version "4.14"
 #include "zscript/rsqff/ddzlight.zs"  // the DarkDoomZ light style: a zlib rewrite of DarkDoomZ's flashlight (Caligari87), from our lens
 #include "zscript/rsqff/torch.zs"     // the flashlight: the clip, the switch, the beam (one spot light, the cone, the hotspot)
 #include "zscript/rsqff/battery.zs"   // the flashlight's battery: Ermac's drain / recharge, the meter, the low dim, refills; kept from level to level
+#include "zscript/rsqff/gun.zs"       // THE FLARE GUN (2026-12-18): the pocket holds a flare gun that fires our flares
+#include "zscript/rsqff/meter.zs"     // the flashlight battery on the HUD: a light bulb and a bar after the Boss meter (2026-12-18)
 #include "zscript/rsqff/stowed.zs"    // Show Flare / Show Flashlight: the flare at the pocket, the flashlight on its clip

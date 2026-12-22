@@ -1,0 +1,6 @@
+server bool  rstl_torch      = true;   // FIELD: other mods' flashlights and flares (RSQ FnF) light the surfaces through the field, in place of their dynamic lights (torch.zs)
+nosave float rstl_torchlight = 1.0;    // FIELD: how bright a flashlight's beam is, 0 to 2 (this machine)
+nosave float rstl_torchbounce = 0.5;   // FIELD: how much light the spot a flashlight lands on throws back into the room, 0 to 1 (this machine)
+nosave float rstl_flarelight = 1.0;    // FIELD: how bright a flare's light is, 0 to 2 (this machine)
+nosave bool  rstl_torchsmooth = true;  // FIELD: the beam and the flares' light are placed again every frame, between tics (this machine)
+server int   rstl_torchtest  = 0;      // TEST (no menu row): 1 a flashlight from the first player's eyes, 2 a flare that follows them, 3 both; + 4 the test beam claims a turn it never makes (torch.zs TorchTest)

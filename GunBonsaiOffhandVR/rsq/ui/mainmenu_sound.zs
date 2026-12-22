@@ -63,10 +63,9 @@ class RSQGB_MenuSounds : StaticEventHandler
 
 	ui void PlayPick(Sound snd = "rsqgb/menu/main")
 	{
-		let dbg = CVar.FindCVar("rsqgb_menusound_debug");
-		if (dbg && dbg.GetBool()) Console.Printf("RSQGB menu sound: %s", snd);
+		if (rsqgb_menusound_debug) Console.Printf("RSQGB menu sound: %s", snd);
 		float vol = 1.0;
-		let cv = CVar.FindCVar("snd_menuvolume");
+		let cv = RSQGB_CvKeep.Find("snd_menuvolume");
 		if (cv) vol = cv.GetFloat();
 		S_StartSound(snd, CHAN_VOICE, CHANF_UI, vol, ATTN_NONE);
 	}

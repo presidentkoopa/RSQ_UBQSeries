@@ -84,7 +84,7 @@ class gy_Bones play
 	// LOB_Respawn is never written (it stays what Legion of Bones' menu says).
 	// (owner 2026-11-27: "i need these rising graves to be random, i don't need to know. i just need it to be not all the time"):
 	// the default 50 -> 15, no tell; a saved 50 moves to 15 once (gy_BonesReplacer.Migrate)
-	static int Chance() { return clamp(CI('gy_bones_chance', 15), 0, 100); }
+	static int Chance() { return clamp(gy_bones_chance, 0, 100); }
 	static bool RollRise()
 	{
 		int c = Chance();
@@ -92,7 +92,7 @@ class gy_Bones play
 		if (c <= 0) return false;
 		return random[RSQGY_Rise](0, 99) < c;
 	}
-	static int RollDelay() { return CI('gy_bones_random', 0) != 0 ? random[RSQGY_Rise](0, 4) : -1; }
+	static int RollDelay() { return (gy_bones_random ? 1 : 0) != 0 ? random[RSQGY_Rise](0, 4) : -1; }
 
 	// LEGION OF BONES' OWN RAISERS (decorate/vanilla.txt, read): the 13 its Double Death skills put in (mapinfo.txt), and its
 	// Spider Mastermind, which has the same states though no skill uses it. Found by class name (and parents), so this
@@ -170,7 +170,7 @@ class gy_Bones play
 	static bool LobLoaded() { Name n = 'SkullZombieSpawn'; class<Actor> c = n; return c != null; }
 	static int CI(Name n, int d) { let c = CVar.FindCVar(n); return c ? c.GetInt() : d; }
 	static bool BridgeOn() { return CI('gy_bones', 0) != 0 && LobLoaded(); }
-	static bool Debug() { return CI('gy_bones_debug', 0) != 0; }
+	static bool Debug() { return gy_bones_debug != 0; }
 
 	// which of the 13 a monster stands in for: -1 none (it stays dead)
 	static int KindOf(Actor a)
@@ -189,7 +189,7 @@ class gy_Bones play
 		return -1;
 	}
 	// the same for a class by name (RSQ Miniboss's thrall types)
-	static int KindOfClass(String s)
+	static int KindOfClass(Name s)
 	{
 		class<Actor> c = s;
 		if (!c) return -1;
@@ -558,7 +558,7 @@ class gy_BonesHandler : EventHandler
 			// it came back to life by itself (an Arch-vile, a Miniboss revive): left alone
 			if (a && a.health > 0) { if (dbg) Console.Printf("RSQ Graveyard bones t%d: %s was revived: no rise", now, a.GetClassName()); Drop(i); continue; }
 			Vector3 at = a ? a.pos : (bx[i], by[i], bz[i]);
-			bool hold = !grave[i] && gy_Bones.CI('gy_bones_block', 0) == 0;
+			bool hold = !grave[i] && gy_bones_block == 0;
 			// HELD TOO OFTEN (check 11-16 GY4 / NEW-GY2: a corpse something stays on retried forever, and its entry grew the
 			// saved arrays): after HOLD_MAX holds it rises at the nearest free spot beside the corpse instead (RiseNear);
 			// if none fits either, it stays dead.

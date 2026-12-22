@@ -19,7 +19,7 @@ class RSQGN_BDLaunchers : EventHandler
 	const NEAR = 64.0;                   // its explosion's own actors spawn on it (A_SpawnItemEx at 0,0,13; A_CustomMissile)
 	const HOLD = 6;                      // RocketExplosion's own shockwave and bursts come 0-3 tics after
 
-	static bool On() { let c = RSQGN_CvKeep.Find("rsqgn_bd_launchers"); return !c || c.GetBool(); }
+	static bool On() {  return rsqgn_bd_launchers; }
 
 	static bool IsShot(Name n)
 	{

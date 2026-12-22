@@ -3,7 +3,7 @@
 // WHAT LIVEREVERB DOES (its pk3, read 11-12): an ACS script keeps ONE SoundEnvironment thing (tid 1337) and writes the
 // reverb it measured for the room you are in into that thing's two arguments, then activates it, which sets the
 // environment of the thing's sound zone (a map with no zone lines is one zone). It does that every tic.
-// WHAT THIS DOES, with DOWN on (rsqsm_down) and LiveReverb Only When Down on (rsqsm_down_reverb): standing, your zone's
+// WHAT THIS DOES, with DOWN on (RSQSM_CvKeep.Find('rsqsm_down').GetBool()) and LiveReverb Only When Down on (rsqsm_down_reverb): standing, your zone's
 // environment is put back to 0 (Off); while you are DOWN, it is set from that thing's arguments, the reverb LiveReverb
 // wants right now. Without LiveReverb (its DistanceCheckerCeiling class is how it is recognised), with DOWN off, or with
 // the row off: nothing is touched, and LiveReverb runs as it always did. Single player's view (the console player).
@@ -66,7 +66,7 @@ class RSQSM_Reverb : EventHandler
 	void Hold(int echo)
 	{
 		if (!have) return;
-		if (RSQSM_Down.Cv("rsqsm_down", 0) == 0 || RSQSM_Down.Cv("rsqsm_down_reverb", 1) == 0) return;
+		if ((RSQSM_CvKeep.Find('rsqsm_down').GetBool() ? 1.0 : 0.0) == 0 || (rsqsm_down_reverb ? 1.0 : 0.0) == 0) return;
 		if (consoleplayer < 0 || !playeringame[consoleplayer]) return;
 		let pmo = players[consoleplayer].mo;
 		let d = RSQSM_Down.Get();

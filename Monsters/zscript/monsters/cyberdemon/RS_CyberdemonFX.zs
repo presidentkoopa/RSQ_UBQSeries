@@ -1340,7 +1340,7 @@ class RS_Rocket2 : Actor   // RSQ: was "replaces Rocket"; RS_RosterHandler appli
 		// CHSett.acs:9, whole body: if CVar CH_Rawket == 1, set this
 		// projectile's DamageType to "Normal". Reimplemented natively;
 		// CH's default for CH_Rawket is 1 (CH CVARINFO.txt:16).
-		TNT1 A 0 { if (RS_Zom.CV('rs_ch_rawket', 1) == 1) DamageType = 'Normal'; }
+		TNT1 A 0 { if (rs_ch_rawket == 1) DamageType = 'Normal'; }
 	Fly2:
 		MISL A 1 Bright;
 		Loop;

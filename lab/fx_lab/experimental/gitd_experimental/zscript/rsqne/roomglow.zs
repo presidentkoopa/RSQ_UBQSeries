@@ -20,9 +20,9 @@ class RSQNE_RoomGlow : EventHandler
 	bool was;                // on as of the last tic
 	int phase;
 
-	static bool B(String n, bool def)
+	static bool B(Name n, bool def)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQGD_CvKeep.Find(n);
 		return c ? c.GetBool() : def;
 	}
 
@@ -53,7 +53,7 @@ class RSQNE_RoomGlow : EventHandler
 	{
 		int n = Level.Sectors.Size();
 		if (ownSpr.Size() != n) return;
-		bool on = B("rsqne_roomglow", true) && B("rsqgd_enabled", true);
+		bool on = B("rsqne_roomglow", true) && rsqgd_enabled;
 		if (!on)
 		{
 			if (was) for (int i = 0; i < n; i++) Put(i, 0xFFFFFF);

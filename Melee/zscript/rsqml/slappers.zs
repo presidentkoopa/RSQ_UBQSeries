@@ -177,7 +177,7 @@ class RSQML_Slappers : StaticEventHandler
 		}
 	}
 
-	static void Give(PlayerPawn pmo, String cls)
+	static void Give(PlayerPawn pmo, Name cls)
 	{
 		Class<Inventory> c = cls;
 		if (c && !pmo.FindInventory(c)) pmo.GiveInventory(c, 1);

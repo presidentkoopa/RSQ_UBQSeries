@@ -39,3 +39,13 @@ canvastexture RSTLC36 32 32
 canvastexture RSTLC37 32 32
 canvastexture RSTLC38 32 32
 canvastexture RSTLC39 32 32
+// FIELD (experimental): the light of the map round you, 16 units a texel, wrapped every 4096; its second layer; the moving lights
+canvastexture RSTLFLD 512 256
+canvastexture RSTLFLZ 256 256
+canvastexture RSTLSKY 256 256
+canvastexture RSTLHDR 512 256
+canvastexture RSTLGLX 512 256
+canvastexture RSTLRML 512 256
+canvastexture RSTLGLF 512 256
+canvastexture RSTLGLC 512 256
+canvastexture RSTLGLS 512 256

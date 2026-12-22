@@ -135,21 +135,21 @@ class RSQGD_Look
 	void FromCustom()
 	{
 		title = "Custom";
-		int fm = RSQGD_Handler.I("rsqgd_c_floor_mode", 0), cm = RSQGD_Handler.I("rsqgd_c_ceil_mode", 0);
-		int pal = RSQGD_Handler.I("rsqgd_c_palette", 4);
+		int fm = rsqgd_c_floor_mode, cm = rsqgd_c_ceil_mode;
+		int pal = rsqgd_c_palette;
 		RSQGD_Look src = new("RSQGD_Look");
 		src.FromRow(max(pal, RSQGD_Profiles.FIRST_NAMED));
 		CustomPlane(fm, false, src, floorAny, floorPal);
 		CustomPlane(cm, true, src, ceilAny, ceilPal);
-		jitter = RSQGD_Handler.F("rsqgd_c_jitter", 0.0);
-		strength = RSQGD_Handler.F("rsqgd_c_strength", 1.0);
-		height = RSQGD_Handler.I("rsqgd_height", 64);
-		floorGain = RSQGD_Handler.F("rsqgd_c_floor_gain", 1.0);
-		ceilGain = RSQGD_Handler.F("rsqgd_c_ceil_gain", 1.0);
-		shape = RSQGD_Handler.I("rsqgd_c_shape", 0);
-		rate = RSQGD_Handler.F("rsqgd_c_rate", 10.0);
-		depth = RSQGD_Handler.F("rsqgd_c_depth", 0.3);
-		liquid = RSQGD_Handler.I("rsqgd_c_liquid", 0);
+		jitter = rsqgd_c_jitter;
+		strength = rsqgd_c_strength;
+		height = rsqgd_height;
+		floorGain = rsqgd_c_floor_gain;
+		ceilGain = rsqgd_c_ceil_gain;
+		shape = rsqgd_c_shape;
+		rate = rsqgd_c_rate;
+		depth = rsqgd_c_depth;
+		liquid = rsqgd_c_liquid;
 	}
 
 	// mode 0 any colour (1.1), 1 the fixed colour (1.1's sliders), 2 the chosen profile's palette, 3 off

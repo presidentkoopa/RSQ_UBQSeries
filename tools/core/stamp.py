@@ -57,7 +57,6 @@ THROW_COPIES = [
     ('QuestSaber/zscript/ubqs_throw.zs', 'UBQS'),
     ('DistanceGrab/zscript/rsqdg/throwcore.zs', 'RSQDGT'),	# RSQDGT: RSQDG_Throw is Distance Grab's own impact watcher
     ('Melee/zscript/rsqml/throw.zs', 'RSQML'),
-    ('TacticalRig/zscript/rsqtr/throw.zs', 'RSQTR'),
     # the weapon sets' basic grenade (written by their tools/lib/basics.py with a GENERATED line on top, then renamed)
     ('weaponsets/WoS_Reloaded/zscript/wosb/gn_throw.zs', 'WOSB_GN'),
     ('weaponsets/GNRC_Reloaded/zscript/gnrcb/gn_throw.zs', 'GNRCB_GN'),

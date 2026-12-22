@@ -590,7 +590,7 @@ class RSQGN_VxHiss : RSQGN_VxBit
 class RSQGN_Vx play
 {
 	// the row is on, and this blast won the coin: half the blasts get the extra look, half are the original alone
-	static bool Pick(String cv) { return RSQGN_Fx.B(cv, true) && random[RSQGNVx](0, 1) == 1; }
+	static bool Pick(Name cv) { return RSQGN_Fx.B(cv, true) && random[RSQGNVx](0, 1) == 1; }
 
 	static void Ring(Vector3 p, double reach, int tics, Name trans, int wait = 0, double am = 1.0)
 	{

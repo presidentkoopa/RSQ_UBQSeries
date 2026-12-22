@@ -78,7 +78,7 @@ class RSQDG_Near : EventHandler
 	}
 
 	// ---- the switches --------------------------------------------------------------------
-	static bool On(String n, PlayerInfo p, bool d) { return RSQDG_Reach.Flag(n, p, d); }
+	static bool On(Name n, PlayerInfo p, bool d) { return RSQDG_Reach.Flag(n, p, d); }
 
 	// ---- input ----------------------------------------------------------------------------
 	override bool InputProcess(InputEvent e)
@@ -140,7 +140,7 @@ class RSQDG_Near : EventHandler
 		}
 	}
 
-	private ui void Refresh(String cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
+	private ui void Refresh(Name cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
 		let cv = RSQDG_CvKeep.Get(cvn, me);
 		String s = cv ? cv.GetString() : def;
@@ -281,25 +281,32 @@ class RSQDG_Near : EventHandler
 		bool two = RSQDG_Reach.TwoHanding(p);
 		for (int h = 0; h < 2; h++)
 		{
-			if (RigBusy(pmo, h)) continue;     // holsters first
 			int k = consoleplayer * 2 + h;
-			carryFree[h] = hold && hold.HandIsFull(h) && !owns[k];
-			// TWO-HANDING (reach.zs TwoHanding): the off grip is steadying the gun, not reaching for
-			// what is next to it. A grip already held, or a hand already carrying, keeps what it has.
-			if (two && !gripDown[k] && (!hold || !hold.HandIsFull(h))) continue;
-			// THE OFF GRIP HOLDS RSQ SHIELDSAW'S SAW (2026-12-14: hold the grip, let go mid-swing to throw): with the saw in
-			// the off hand a squeeze there is the saw's, never a walk-up grab (by class name: no link to ShieldSaw)
-			if (h == 1 && !gripDown[k] && (!hold || !hold.HandIsFull(h)) && p.OffhandWeapon)
+			bool full = hold && hold.HandIsFull(h);
+			if (!full && !gripDown[k])
 			{
-				String own = p.OffhandWeapon.GetClassName();
-				if (own.MakeLower().IndexOf("ssq_") == 0) continue;
+				// an empty hand with no grip held: is there anything to take? The cheap answers first, the other mods last
+				// (nearly every tic there is nothing, and none of them is asked)
+				// TWO-HANDING (reach.zs TwoHanding): the off grip is steadying the gun, not reaching for
+				// what is next to it. A grip already held, or a hand already carrying, keeps what it has.
+				if (two) continue;
+				// THE OFF GRIP HOLDS RSQ SHIELDSAW'S SAW (2026-12-14: hold the grip, let go mid-swing to throw): with the saw in
+				// the off hand a squeeze there is the saw's, never a walk-up grab (by class name: no link to ShieldSaw)
+				if (h == 1 && p.OffhandWeapon)
+				{
+					String own = p.OffhandWeapon.GetClassName();
+					if (own.MakeLower().IndexOf("ssq_") == 0) continue;
+				}
+				if (!FindNear(pmo, p, h)) continue;
+				// holsters first; a hand on a door is RSQ Melee's door lift's (2026-12-12); a press RSQ Melee's Headlock takes
+				// is not ours (one mod decides; see the header)
+				ready[h] = !RigBusy(pmo, h) && !MeleeDoor(h) && !MeleeClaims(pmo, h);
+				continue;
 			}
-			// a press RSQ Melee's Headlock takes is not ours (one mod decides; see the header)
+			if (RigBusy(pmo, h)) continue;     // holsters first
 			// a pulled carry the palm caught: the grip takes it over (owner 11-07)
-			ready[h] = gripDown[k]
-				|| (hold && hold.HandIsFull(h) && !owns[k])
-				|| (!MeleeClaims(pmo, h) && !MeleeDoor(h)   // a hand on a door is RSQ Melee's door lift's (2026-12-12)
-				&& (!hold || !hold.HandIsFull(h)) && FindNear(pmo, p, h) != null);
+			carryFree[h] = full && !owns[k];
+			ready[h] = gripDown[k] || carryFree[h];
 		}
 	}
 

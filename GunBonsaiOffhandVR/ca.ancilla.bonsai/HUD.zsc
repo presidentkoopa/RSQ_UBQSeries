@@ -95,7 +95,24 @@ class TFLV_HUD : Object ui {
   // RSQ PATCH (LegenDoom HUD, owner 11-11 15:30): DrawForHand's placement on its own, so a piece drawn under a hand's
   // gauge (rsq/ui/legendoom.zs, the gauge row) reads the very box the gauge is drawn in: hudx, hudy, hudw, hudh, fbw,
   // fbh and mirror after the call. Nothing else changed.
+  // RSQ PATCH (structure lane, 2026-12-21): a hand's box is worked out once a tic and kept. It read ten settings by name and
+  // the control scheme on every call, two to four calls a frame; none of them changes between two frames of one tic.
+  int boxAt[2], boxSW[2], boxSH[2];
+  double boxScale[2], boxScreen[2], boxAlpha[2];
+  uint boxX[2], boxY[2], boxW[2], boxH[2], boxFW[2], boxFH[2], boxMirror[2];
   void CalibrateForHand(int hand) {
+    int i = hand ? 1 : 0;
+    if (boxAt[i] == gametic + 1 && boxSW[i] == Screen.GetWidth() && boxSH[i] == Screen.GetHeight()) {
+      scale = boxScale[i]; screenscale = boxScreen[i]; alpha = boxAlpha[i]; mirror = boxMirror[i];
+      hudx = boxX[i]; hudy = boxY[i]; hudw = boxW[i]; hudh = boxH[i]; fbw = boxFW[i]; fbh = boxFH[i];
+      return;
+    }
+    WorkOutBox(hand);
+    boxAt[i] = gametic + 1; boxSW[i] = Screen.GetWidth(); boxSH[i] = Screen.GetHeight();   // + 1: a fresh object's zeros never pass for tic 0
+    boxScale[i] = scale; boxScreen[i] = screenscale; boxAlpha[i] = alpha; boxMirror[i] = mirror;
+    boxX[i] = hudx; boxY[i] = hudy; boxW[i] = hudw; boxH[i] = hudh; boxFW[i] = fbw; boxFH[i] = fbh;
+  }
+  void WorkOutBox(int hand) {
     double x, y, sc, al; uint mi;
     // Scale and alpha stay shared -- two HUDs at different sizes reads as a
     // bug rather than as a choice.
@@ -157,8 +174,7 @@ class TFLV_HUD : Object ui {
 
   // QuestZDoom's own Control Scheme (10 and up: left-handed).
   static clearscope bool RSQ_LeftLayout() {
-    let cs = CVar.FindCVar("vr_control_scheme");
-    return cs && cs.GetInt() >= 10;
+    return vr_control_scheme >= 10;
   }
 
   // at scale 1.0, the framebuffer height is 512 and the width is whatever is
@@ -280,14 +296,8 @@ class TFLV_HUD : Object ui {
     // a one-letter StringWidth is GetCharWidth + the font's kerning (font.cpp), so the letters land where they did.
     // A colour escape (0x1C, a weapon tag from some mod) is still drawn the old way: DrawText reads it, DrawChar not.
     double lx = x;
-    int kern = thefont.GetDefaultKerning();
     int n = text.CodePointCount();
-    bool esc = false;
-    for (int ci = 0, pos = 0; ci < n && !esc; ci++) {
-      int ch; [ch, pos] = text.GetNextCodePoint(pos);
-      if (ch == 0x1C) esc = true;
-    }
-    if (esc) {
+    if (text.IndexOf("\x1c") >= 0) {
       for (int ci = 0, pos = 0; ci < n; ci++) {
         int ch; [ch, pos] = text.GetNextCodePoint(pos);
         string one = string.Format("%c", ch);
@@ -299,12 +309,19 @@ class TFLV_HUD : Object ui {
       }
       return;
     }
+    // (structure lane, 12-21: Tint's sums, with what is the same for every letter of the line taken out of the loop: only
+    // the breath's step differs from letter to letter)
+    int kern = thefont.GetDefaultKerning();
+    double br, bg, bb, amp, hot;
+    [br, bg, bb, amp, hot] = lf.TintLine(colour, frac, kick, flare, t, ready, cyc);
     for (int ci = 0, pos = 0; ci < n; ci++) {
       int ch; [ch, pos] = text.GetNextCodePoint(pos);
-      uint c = lf.Tint(colour, frac, phase + 55.0 * ci, kick, flare, t, ready, cyc);
+      double k = 1.0 - amp + amp * (0.5 + 0.5 * sin(phase + 55.0 * ci));
+      double cr = br * k, cg = bg * k, cb = bb * k;
+      cr += (255 - cr) * hot; cg += (255 - cg) * hot; cb += (255 - cb) * hot;
       screen.DrawChar(thefont, thefont.CR_WHITE, lx, y, ch,
         DTA_VirtualWidth, fbw, DTA_VirtualHeight, fbh, DTA_KeepRatio, true,
-        DTA_Color, c, DTA_Alpha, alpha);
+        DTA_Color, 0xFF000000 | (uint(clamp(cr, 0, 255)) << 16) | (uint(clamp(cg, 0, 255)) << 8) | uint(clamp(cb, 0, 255)), DTA_Alpha, alpha);
       lx += thefont.GetCharWidth(ch) + kern;
     }
   }
@@ -383,8 +400,8 @@ class TFLV_HUD : Object ui {
   string CyclePrefix() {
     return lifeSlot == 1 ? "bonsai_vr_hud_off_" : "bonsai_vr_hud_main_";
   }
-  double CycleF(string cvn, double def) {
-    CVar c = CVar.GetCVar(cvn, players[consoleplayer]);
+  double CycleF(Name cvn, double def) {
+    CVar c = RSQGS_CvKeep.Find(cvn);      // (always this machine's own player: his own setting itself, kept)
     return c ? c.GetFloat() : def;
   }
   // 2026-12-12 code read: GetShinyColour read three cvars and CycleOn one, by a built name, several times a gauge,
@@ -398,12 +415,16 @@ class TFLV_HUD : Object ui {
   int CycleSlot() {
     int sl = clamp(lifeSlot, 0, 3);
     if (cycReadTic[sl] != gametic + 1) {
-      string p = CyclePrefix();
-      CVar c = CVar.GetCVar(p.."cycle", players[consoleplayer]);
+      // (structure lane 2026-12-21: the eight names written out. Built from CyclePrefix, each was a new string searched for
+      // among all the engine's names, four times a tic per hand)
+      bool off = lifeSlot == 1;
+      CVar c;
+      if (off) c = RSQGS_CvKeep.Find('bonsai_vr_hud_off_cycle');
+      else c = RSQGS_CvKeep.Find('bonsai_vr_hud_main_cycle');
       cycOnC[sl] = c && c.GetBool();
-      cycSpeedC[sl] = CycleF(p.."cyclespeed", 1.0);
-      cycGradC[sl] = CycleF(p.."gradient", 1.0);
-      cycIntenC[sl] = CycleF(p.."intensity", 1.0);
+      cycSpeedC[sl] = off ? CycleF('bonsai_vr_hud_off_cyclespeed', 1.0) : CycleF('bonsai_vr_hud_main_cyclespeed', 1.0);
+      cycGradC[sl] = off ? CycleF('bonsai_vr_hud_off_gradient', 1.0) : CycleF('bonsai_vr_hud_main_gradient', 1.0);
+      cycIntenC[sl] = off ? CycleF('bonsai_vr_hud_off_intensity', 1.0) : CycleF('bonsai_vr_hud_main_intensity', 1.0);
       cycReadTic[sl] = gametic + 1;   // + 1: a fresh object's zeros never pass for tic 0
     }
     return sl;
@@ -440,19 +461,58 @@ class TFLV_HUD : Object ui {
     return stats.wxp >= stats.wmax || stats.pxp >= stats.pmax;
   }
 
-  void DrawHUD(TFLV_CurrentStats stats) {
-    string frame_tex, weapon_tex, player_tex;
-    [frame_tex, weapon_tex, player_tex] = TFLV_Settings.hud_skin();
-    uint frame_rgb, weapon_rgb, player_rgb;
-    [frame_rgb, weapon_rgb, player_rgb] = TFLV_Settings.hud_colours();
+  // RSQ PATCH (structure lane, 2026-12-21): what a gauge shows, read once a tic per gauge and kept: the skin's three
+  // pictures, its colours and its four lines of words. They were read by name and put together again on every frame.
+  int saidAt[4];
+  uint saidMirror[4];
+  bool saidOn[4], saidLive[4];
+  uint saidFrame[4], saidWeapon[4], saidPlayer[4];
+  TextureID picFrame[4], picWeapon[4], picPlayer[4];
+  string saidLv[4], saidPxp[4], saidName[4], saidWxp[4];
+  // (12-22: the look is read again after half a second, or when the mirror turns: it is only changed in a menu, and no gauge
+  // is drawn under one. The words are put together again only when a number or the gun changes.)
+  int lookAt[4]; uint lookMirror[4];
+  uint hadPl[4], hadPx[4], hadPm[4], hadWl[4]; double hadWx[4], hadWm[4]; string hadEff[4], hadGun[4];
+  void Said(int i, TFLV_CurrentStats stats) {
+    saidAt[i] = gametic + 1;   // + 1: a fresh object's zeros never pass for tic 0
+    saidMirror[i] = mirror;
+    if (lookAt[i] == 0 || gametic >= lookAt[i] || lookMirror[i] != mirror) Look(i);
+    if (!saidOn[i]) return;
+    if (saidLv[i] != "" && hadPl[i] == stats.plvl && hadPx[i] == stats.pxp && hadPm[i] == stats.pmax && hadWl[i] == stats.wlvl
+        && hadWx[i] == stats.wxp && hadWm[i] == stats.wmax && hadEff[i] == stats.effect && hadGun[i] == stats.wname) return;
+    hadPl[i] = stats.plvl; hadPx[i] = stats.pxp; hadPm[i] = stats.pmax; hadWl[i] = stats.wlvl;
+    hadWx[i] = stats.wxp; hadWm[i] = stats.wmax; hadEff[i] = stats.effect; hadGun[i] = stats.wname;
+    saidLv[i] = string.format(StringTable.Localize("$TFLV_HUD_LV"), stats.plvl);
+    saidPxp[i] = string.format("%d/%d", stats.pxp, stats.pmax);
+    saidName[i] = string.format("%s%s%s", stats.effect, stats.effect == "" ? "" : " ", stats.wname);
+    saidWxp[i] = string.format(StringTable.Localize("$TFLV_HUD_LVXP"), stats.wlvl, stats.wxp, stats.wmax);
+  }
+  string lookF[4]; uint lookFace[4];
+  void Look(int i) {
+    lookAt[i] = gametic + 17;
+    lookMirror[i] = mirror;
+    string f, w, p;
+    [f, w, p] = TFLV_Settings.hud_skin();
+    saidOn[i] = f != "";
+    if (!saidOn[i]) return;
+    [saidFrame[i], saidWeapon[i], saidPlayer[i]] = TFLV_Settings.hud_colours();
     uint face = 2;
     if (mirror & HUD_MIRROR_V) face = 4;
     if (mirror & HUD_MIRROR_H) face = 10 - face;
+    saidLive[i] = RSQGB_BarLife.MockupOn();
+    if (lookF[i] == f && lookFace[i] == face) return;   // the same skin: its three pictures stand
+    lookF[i] = f; lookFace[i] = face;
+    picFrame[i] = tex(f..face); picWeapon[i] = tex(w..face); picPlayer[i] = tex(p..face);
+  }
 
+  void DrawHUD(TFLV_CurrentStats stats) {
+    int si = clamp(lifeSlot, 0, 3);
+    if (saidAt[si] != gametic + 1 || saidMirror[si] != mirror) Said(si, stats);
     // HUD disabled completely?
-    if (frame_tex == "") return;
+    if (!saidOn[si]) return;
+    uint frame_rgb = saidFrame[si], weapon_rgb = saidWeapon[si], player_rgb = saidPlayer[si];
 
-    Screen.DrawTexture(tex(frame_tex..face), false, hudx, hudy,
+    Screen.DrawTexture(picFrame[si], false, hudx, hudy,
         DTA_VirtualWidth, fbw, DTA_VirtualHeight, fbh, DTA_KeepRatio, true,
         DTA_Color, LevelUp(stats) ? GetShinyColour(0, LEVELUP_CYCLE) : CycleOr(frame_rgb, 0),
         DTA_Alpha, alpha,
@@ -464,7 +524,7 @@ class TFLV_HUD : Object ui {
     uint wcol = LevelUp(stats) ? GetShinyColour(34, LEVELUP_CYCLE) : CycleOr(weapon_rgb, 34);
     uint pcol = LevelUp(stats) ? GetShinyColour(68, LEVELUP_CYCLE) : CycleOr(player_rgb, 68);
     bool cyc = CycleOn();
-    if (RSQGB_BarLife.MockupOn()) {
+    if (saidLive[si]) {
       let lf = Life(lifeSlot);
       double t = gametic + fracTic;
       lf.Watch(stats, t);
@@ -474,40 +534,39 @@ class TFLV_HUD : Object ui {
       pcol = lf.Tint(pcol, pf, lf.phaseP, lf.kickP, lf.flareP, t, LevelUp(stats), cyc);
     }
     DrawProgressBar(
-        tex(weapon_tex..face), wcol,
+        picWeapon[si], wcol,
         stats.wxp/stats.wmax, HUD_WXP_X, HUD_WXP_W);
     DrawProgressBar(
-        tex(player_tex..face), pcol,
+        picPlayer[si], pcol,
         double(stats.pxp)/(stats.pmax), HUD_PXP_X, HUD_PXP_W);
 
     // RSQ PATCH (11-13): with GBOVR Menus and HUD On the words and numbers breathe too, letter by letter (TextLive)
-    bool live = RSQGB_BarLife.MockupOn();
+    bool live = saidLive[si];
     let lfT = Life(lifeSlot);
     double tT = gametic + fracTic;
     double wfT = stats.wmax > 0 ? stats.wxp / stats.wmax : 0;
     double pfT = stats.pmax > 0 ? double(stats.pxp) / stats.pmax : 0;
     if (live) {
-      TextLive(string.format(StringTable.Localize("$TFLV_HUD_LV"), stats.plvl),
+      TextLive(saidLv[si],
         player_rgb, HUD_TOPTEXT_X, HUD_TOPTEXT_Y, HUD_GRAV_NW, lfT, pfT, lfT.phaseP, lfT.kickP, lfT.flareP, tT, LevelUp(stats), cyc);
-      TextLive(string.format("%d/%d", stats.pxp, stats.pmax),
+      TextLive(saidPxp[si],
         player_rgb, HUD_BOTTEXT_X, HUD_BOTTEXT_Y, HUD_GRAV_SE, lfT, pfT, lfT.phaseP, lfT.kickP, lfT.flareP, tT, LevelUp(stats), cyc);
     } else {
     Text(
-      string.format(StringTable.Localize("$TFLV_HUD_LV"), stats.plvl),
+      saidLv[si],
       player_rgb, HUD_TOPTEXT_X, HUD_TOPTEXT_Y, HUD_GRAV_NW);
     Text(
-      string.format("%d/%d", stats.pxp, stats.pmax),
+      saidPxp[si],
       player_rgb, HUD_BOTTEXT_X, HUD_BOTTEXT_Y, HUD_GRAV_SE);
     }
 
-    let spacer = stats.effect == "" ? "" : " ";
     if (live)
-      TextLive(string.format("%s%s%s", stats.effect, spacer, stats.wname),
+      TextLive(saidName[si],
         weapon_rgb, HUD_INFOTEXT_X, HUD_INFOTEXT_Y - NewSmallFont.GetHeight()/scale/screenscale, HUD_GRAV_SW,
         lfT, wfT, lfT.phaseW, lfT.kickW, lfT.flareW, tT, LevelUp(stats), cyc);
     else
     Text(
-      string.format("%s%s%s", stats.effect, spacer, stats.wname),
+      saidName[si],
       weapon_rgb, HUD_INFOTEXT_X,
       // HACK HACK HACK, we adjust y in HUD coordinate space so that it ends up
       // in the right place (directly above the weapon name) when it gets rendered.
@@ -517,14 +576,13 @@ class TFLV_HUD : Object ui {
       Text(
         StringTable.Localize("$TFLV_HUD_LV_IGNORED"),
         weapon_rgb, HUD_INFOTEXT_X, HUD_INFOTEXT_Y, HUD_GRAV_SW);
-      DrawProgressBar(tex(weapon_tex..face), 0xFF808080, 1.0, HUD_WXP_X, HUD_WXP_W);
+      DrawProgressBar(picWeapon[si], 0xFF808080, 1.0, HUD_WXP_X, HUD_WXP_W);
     } else if (live) {
-      TextLive(string.format(StringTable.Localize("$TFLV_HUD_LVXP"), stats.wlvl, stats.wxp, stats.wmax),
+      TextLive(saidWxp[si],
         weapon_rgb, HUD_INFOTEXT_X, HUD_INFOTEXT_Y, HUD_GRAV_SW, lfT, wfT, lfT.phaseW, lfT.kickW, lfT.flareW, tT, LevelUp(stats), cyc);
     } else {
       Text(
-        string.format(StringTable.Localize("$TFLV_HUD_LVXP"),
-          stats.wlvl, stats.wxp, stats.wmax),
+        saidWxp[si],
         weapon_rgb, HUD_INFOTEXT_X, HUD_INFOTEXT_Y, HUD_GRAV_SW);
     }
   }
@@ -554,8 +612,7 @@ class RSQGB_BarLife ui {
   double kickW, kickP, flareW, flareP;
 
   static bool MockupOn() {
-    let cv = CVar.FindCVar("rsq_ui_skin");
-    return !cv || cv.GetInt() != 0;
+    return rsq_ui_skin != 0;
   }
 
   // Each frame, before the bars are drawn: what changed since the last one, and the breaths' phases.
@@ -598,6 +655,18 @@ class RSQGB_BarLife ui {
   static double Fade(double since, double len) {
     double k = clamp(1.0 - since / len, 0.0, 1.0);
     return k * k;
+  }
+
+  // Tint's sums that do not depend on the breath's phase: the warmed colour, the breath's depth and the push toward white.
+  // TextLive finishes them letter by letter (the last lines of Tint). Keep the two in step.
+  double, double, double, double, double TintLine(uint base, double frac, double kick, double flare, double t, bool ready, bool cycling) {
+    double r = (base >> 16) & 0xFF, g = (base >> 8) & 0xFF, b = base & 0xFF;
+    double near = ready ? 1.0 : Near(frac);
+    if (!ready && !cycling) {
+      double w = 0.35 * near;
+      r += (255 - r) * w; g += (190 - g) * w; b += (90 - b) * w;
+    }
+    return r, g, b, 0.25 + 0.10 * near, max(0.6 * Fade(t - kick, KICK), 0.85 * Fade(t - flare, FLARE));
   }
 
   // The bar's colour this frame (ARGB). ready: a level waits (the colour is Gun Bonsai's cycle; it is not warmed).

@@ -43,20 +43,19 @@ class UBQS_HipShow : EventHandler
 	private ui String keysMainFrom, keysOffFrom;
 
 	static bool RigLoaded() { return UBQS_Lookup.Find("RSQTR_RigService").Next() != null; }
-	static bool LeftHanded() { let cv = CVar.FindCVar("vr_control_scheme"); return cv && cv.GetInt() >= 10; }
-	static double Upm() { let c = CVar.FindCVar("vr_vunits_per_meter"); double v = c ? c.GetFloat() : 34.0; return v > 0 ? v : 34.0; }
+	static bool LeftHanded() {  return vr_control_scheme >= 10; }
+	static double Upm() {  double v = vr_vunits_per_meter; return v > 0 ? v : 34.0; }
 	static double Ps() { double v = level ? level.pixelstretch : 1.2; return v > 0 ? v : 1.2; }
 
 	override void WorldTick()
 	{
 		bool rig = RigLoaded();
-		let m = CVar.FindCVar("ubqs_dual_mode");
-		bool dualOk = !m || m.GetInt() != 0;
+		bool dualOk = ubqs_dual_mode != 0;
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
 			PlayerPawn pmo = (!rig && playeringame[n] && players[n].mo) ? PlayerPawn(players[n].mo) : null;
 			bool on = pmo && pmo.health > 0 && players[n].playerstate == PST_LIVE;
-			if (on) { let c = CVar.GetCVar("ubqs_show", players[n]); on = !c || c.GetBool(); }
+			if (on) { let c = UBQS_CvKeep.Get("ubqs_show", players[n]); on = !c || c.GetBool(); }
 			for (int k = 0; k < 2; k++)
 			{
 				let w = on ? Weapon(pmo.FindInventory(k == 0 ? "UBQS_Saber" : "UBQS_SaberOff")) : null;
@@ -83,7 +82,7 @@ class UBQS_HipShow : EventHandler
 		Vector3 d = level.Vec3Diff(SpotOf(pmo, k), hand);
 		double u = Upm();
 		double m = sqrt(d.x * d.x + d.y * d.y + (d.z * Ps()) * (d.z * Ps())) / u;
-		let dg = CVar.GetCVar("ubqs_diag", players[n]);
+		let dg = UBQS_CvKeep.Get("ubqs_diag", players[n]);
 		if (dg && dg.GetInt() != 0) Console.Printf("UBQS hip t%d: %s hand pressed %.2f m from its saber's spot (reach %.2f)", level.maptime, k ? "off" : "main", m, REACH_M);
 		if (m > REACH_M) return;
 		if (k == 0)
@@ -117,9 +116,9 @@ class UBQS_HipShow : EventHandler
 		}
 		return false;   // never eaten
 	}
-	private ui void Refresh(String cvn, String def, out Array<int> keys, out String from)
+	private ui void Refresh(Name cvn, String def, out Array<int> keys, out String from)
 	{
-		let cv = CVar.FindCVar(cvn);
+		let cv = UBQS_CvKeep.Find(cvn);
 		String s = cv ? cv.GetString() : def;
 		if (s == from) return;
 		from = s;

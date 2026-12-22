@@ -99,8 +99,28 @@ class RSQDG_Reach
 	// below level, and a hand reaching at something does not.
 	static play bool PalmOk(PlayerPawn pmo, PlayerInfo p, int hand)
 	{
-		if (HandBusy(p, hand)) return false;
-		return PalmPose(pmo, p, hand);
+		// THE PALM FIRST: it is not turned out for nearly all of play, and whose the hand is (the Tactical Rig, RSQ Melee, the
+		// weapons) is asked only when it is. The two clocks that answer runs on are kept going either way.
+		if (!PalmPose(pmo, p, hand)) { StandClocks(p, hand); return false; }
+		return !HandBusy(p, hand);
+	}
+
+	// the 0.5 s after two-handing and the 0.75 s after a punch count from the last tic of either, so both are measured on
+	// every tic (once), the palm turned out or not: BusyWhyNow's own order
+	private static play void StandClocks(PlayerInfo p, int hand)
+	{
+		RSQDG_Grab gr = (p && p.mo && (hand == 0 || hand == 1)) ? RSQDG_Grab.Get() : null;
+		if (!gr || gr.clockTic[hand] == level.maptime + 1) return;
+		gr.clockTic[hand] = level.maptime + 1;
+		if (TwoHanding(p))
+		{
+			let hd = RSQDG_Hold.Get();
+			if (!hd || !hd.HandIsFull(hand)) return;
+		}
+		if (!Flag("rsqdg_yield", p, true)) return;
+		// something locked, flying or held: not a punch now; asked again this tic, should it let go meanwhile
+		if (HandIdle(hand)) MeleeHand(p, hand);
+		else gr.clockTic[hand] = 0;
 	}
 
 	// The pose half alone (palm turned out, hand raised), whoever else wants the hand: the refusal log
@@ -518,29 +538,29 @@ class RSQDG_Reach
 	// Through CVar.GetCVar(name, player) rather than FindCVar, so a `user` cvar
 	// resolves against THAT player. FindCVar reads whatever this client has set,
 	// which is a desync the moment it is used in play scope.
-	static double Num(String n, PlayerInfo p, double d)
+	static double Num(Name n, PlayerInfo p, double d)
 	{
 		let c = RSQDG_CvKeep.Get(n, p);
 		double v = c ? c.GetFloat() : d;
 		// RSQ Gun Bonsai VR's Long Arm card (2026-12-19): reach +15% a level, opted-in players only (RSQDG_Perk; 0 otherwise)
-		if (n == "rsqdg_reach" && p && p.mo) v *= 1.0 + 0.15 * RSQDG_Perk.LongArm(p.mo.PlayerNumber());
+		if (n == 'rsqdg_reach' && p && p.mo) v *= 1.0 + 0.15 * RSQDG_Perk.LongArm(p.mo.PlayerNumber());
 		return v;
 	}
 
 	// a server cvar of another mod, by name: nonzero = on (absent = off)
-	static bool SVOn(String n)
+	static bool SVOn(Name n)
 	{
 		let c = RSQDG_CvKeep.Find(n);
 		return c && c.GetInt() != 0;
 	}
 
-	static bool Flag(String n, PlayerInfo p, bool d)
+	static bool Flag(Name n, PlayerInfo p, bool d)
 	{
 		let c = RSQDG_CvKeep.Get(n, p);
 		return c ? c.GetBool() : d;
 	}
 
-	static int Opt(String n, PlayerInfo p, int d)
+	static int Opt(Name n, PlayerInfo p, int d)
 	{
 		let c = RSQDG_CvKeep.Get(n, p);
 		return c ? c.GetInt() : d;

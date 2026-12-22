@@ -3,11 +3,24 @@ version "4.14"
 // RSQ Texture Lights -- Texture Lights (Marisa Kirisame) rebuilt for stock QuestZDoom 17.3. Lamps where the textures
 // show lamps: found by arithmetic a slice a tic, kept as rows of numbers, shown only near a player. A lamp glows in the dark and its
 // light is painted onto the room, with the game's dynamic lights off. README.md says how and what it costs.
+#include "zscript/rstl/cvkeep.zs"   // settings read by name, kept (tools/cvkeep)
 #include "zscript/rstl/rsmenu.zs"   // tools/rsmenu, stamped with the prefix RSTL
 #include "zscript/rstl/rslook.zs"   // the RSQ Looks row (tools/rsmenu/gen_rslook.py)
 #include "zscript/rstl/core.zs"     // the table (RSTLDEFS) and the build
 #include "zscript/rstl/sheets.zs"   // the light a lamp throws, worked out a sheet at a time
 #include "zscript/rstl/windows.zs"  // light through windows: the sky's spill and the sun, from RSQ Environment's weather (experimental)
+#include "zscript/rstl/field.zs"    // FIELD (experimental): the light read by the surfaces themselves, no sheets
+#include "zscript/rstl/rooms.zs"    // FIELD: soft room light, a bright sector's light with a soft edge and its lamps' colour
+#include "zscript/rstl/glow.zs"     // FIELD: the room's glow carried across its floor and ceiling
+#include "zscript/rstl/torch.zs"    // FIELD: the flashlight and flares
+#include "zscript/rstl/dark.zs"     // FIELD: darkness
+#include "zscript/rstl/things.zs"   // FIELD: lamps that are things (tech lamps, candelabras, torches, burning barrels; Brutal Doom 22's too)
+#include "zscript/rstl/frames.zs"   // FIELD: neon frames on locked doors and switches, door numbers, monster-tier colors, the kill streak
+#include "zscript/rstl/events.zs"   // FIELD: blasts, their rings and a gun's flash as light
+#include "zscript/rstl/air.zs"      // FIELD: things cast shadows, and the smoke a fight leaves in the air
+#include "zscript/rstl/guard.zs"    // the reset guard (the series reset's crash) and the frame rate test
+#include "zscript/rstl/music.zs"    // FIELD: the lights move with the music (the song's own score, read note by note)
+#include "zscript/rstl/director.zs" // FIELD: the lights as a director (a boss puts the power out), and see by sound
 #include "zscript/rstl/paint.zs"    // ... and painted into canvases (ui)
 #include "zscript/rstl/service.zs"  // what RSQ Glow In The Dark asks, and the liquids left to it
 #include "zscript/rstl/show.zs"     // what changes near a player, the dynamic light pool, shooting a lamp out

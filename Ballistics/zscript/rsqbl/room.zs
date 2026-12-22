@@ -168,7 +168,7 @@ extend class RSQBL_Handler
 	// Effects Amount scales every limit here and in dust.zs: 0.5 Low, 1 Normal, 1.5 High, 2.5 Lobby Fight
 	static double Amt()
 	{
-		return clamp(rsqbl_amount, 0.5, 2.5) * (OnQuest() ? 0.5 : 1.0);
+		return clamp(rsqbl_amount, 0.5, 2.5);
 	}
 
 	// THE COSMETIC GATE (RSQ Optimization's emit.zs Accept): asked before anything that is only a picture is made.
@@ -178,16 +178,10 @@ extend class RSQBL_Handler
 	// game still makes the same ones whatever its own eye let it draw.
 	// THE BUDGET AND THE GUARD (emit.zs PartCap, CosmeticFrame). Every particle of ours is counted until its life is
 	// out; together they may hold no more than a share of the engine's particle pool (r_maxparticles, shared with every
-	// other mod): 30% on PC, 12% on Quest. The guard watches real time between tics on this machine: when frames run
+	// other mod): 30%. The guard watches real time between tics on this machine: when frames run
 	// slower than a tic (under 35 a second) it lets half of the pictures through, under 25 a quarter.
-	// PLATFORM is RSQ Optimization's own switch (rsqgo_platform: 0 PC, 1 Quest) when it is loaded; PC without it.
 	transient int partLive, partBucket[512], partTic, partCap;
 	transient double gapLast, gapEma, guardNow;
-	static bool OnQuest()
-	{
-		let c = CVar.FindCVar('rsqgo_platform');
-		return c && c.GetInt() == 1;
-	}
 	// count n particles that will live `life` tics
 	void Count(int n, int life)
 	{
@@ -202,11 +196,10 @@ extend class RSQBL_Handler
 		double now = MSTimeF();
 		if (gapLast > 0) gapEma = gapEma * 0.9 + (now - gapLast) * 0.1;
 		gapLast = now;
-		bool quest = OnQuest();
-		bool guard = rsqbl_guard == 1 || (rsqbl_guard == 0 && quest);
+		bool guard = rsqbl_guard == 1;     // (Auto was "on for Quest": RSQ Optimization's Platform row went 2026-12-21, so Auto is off)
 		guardNow = !guard ? 1.0 : gapEma > 40 ? 0.25 : gapEma > 31 ? 0.5 : 1.0;
-		let mp = CVar.FindCVar('r_maxparticles');
-		partCap = (mp ? max(100, mp.GetInt()) : 4000) * (quest ? 12 : 30) / 100;
+		let mp = RSQBL_CvKeep.Find('r_maxparticles');
+		partCap = (mp ? max(100, mp.GetInt()) : 4000) * 30 / 100;
 	}
 
 	transient int eyeTic;
@@ -232,7 +225,7 @@ extend class RSQBL_Handler
 
 	static bool CvarOn(Name n)
 	{
-		let c = CVar.FindCVar(n);
+		let c = RSQBL_CvKeep.Find(n);
 		return c && c.GetFloat() > 0;
 	}
 

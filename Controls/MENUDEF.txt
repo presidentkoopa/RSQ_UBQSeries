@@ -33,6 +33,8 @@ AddOptionMenu "RSQ_RSOptions"
 	// tip: Every RSQ mod's moves, buttons and gestures, a page each.
 	RSQCTHowToLink "How To Play", "RSQCT_HowTo"
 	// tip-for "Controls": Switches your buttons: RSQoopaControls for the right or left hand, or your own. Asks first.
+	// tip: Sets the VR HUD's size and place to RSQ Controls', or puts your own back. Asks first.
+	RSQCTHudRow "VR HUD"
 	// THE TUTORIAL'S ROW: one press starts the map RSQCLASS (zscript/rsqct/trainask.zs). The How To Play row puts it at the
 	// foot, in gold, above Reset All RSQ Mods to Default (owner 2026-12-16 07:40).
 	// tip: Takes you to the Tutorial map now. The game you are in is left behind.
@@ -67,6 +69,24 @@ OptionMenu "RSQCT_FirstRun" protected
 	RSQCTAnswer "Yes: RSQ Controls, right-handed", 1
 	RSQCTAnswer "Yes: RSQ Controls, left-handed", 2
 	RSQCTAnswer "No: keep my buttons", 0
+}
+// ----------------------------------------------------------------------------------------------------
+
+// ---- The VR HUD's question (RSQCT_HudAsk, zscript/rsqct/hudset.zs) ---------------------------------------------------
+// Opened once, after the buttons' screen (owner 2026-12-21 14:49: "if the player opts in for them"). No is selected first.
+OptionMenu "RSQCT_HudAsk" protected
+{
+	Class "RSQCT_BigAsk"
+	Title "USE RSQ'S VR HUD?"
+	StaticText " "
+	StaticText "Sets how big your HUD is in the headset"
+	StaticText "and where it floats. Your own is saved first."
+	StaticText " "
+	StaticText "Switch any time in Options >"
+	StaticText "Radiant Silvergun Options > VR HUD."
+	StaticText " "
+	RSQCTHudAnswer "No: keep my HUD as it is", 0
+	RSQCTHudAnswer "Yes: use RSQ's VR HUD", 1
 }
 // ----------------------------------------------------------------------------------------------------
 

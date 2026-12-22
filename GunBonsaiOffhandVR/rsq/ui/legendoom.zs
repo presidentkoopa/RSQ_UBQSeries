@@ -82,11 +82,14 @@ class RSQGB_LDHud : StaticEventHandler
 	}
 
 	// ---- settings ----
-	static ui bool Row(String n)
+	static ui bool Row(Name n)
 	{
-		let cv = CVar.GetCVar(n, players[consoleplayer]);
+		let cv = RSQGB_CvKeep.Get(n, players[consoleplayer]);
 		return !cv || cv.GetBool();
 	}
+	// the two rows' switches, read once a tic (12-21)
+	transient ui int rowsAt; transient ui bool cardOnT, rowOnT;
+	ui void RowsNow() { if (rowsAt != gametic + 1) { rowsAt = gametic + 1; cardOnT = CardOn(); rowOnT = RowOn(); } }
 	static ui bool CardOn() { return Row("rsqgb_ld_card"); }
 	static ui bool RowOn() { return Row("rsqgb_ld_row"); }
 
@@ -103,13 +106,20 @@ class RSQGB_LDHud : StaticEventHandler
 		}
 		return "";
 	}
-	static ui void Scan(Actor mo, out Array<String> into)
+	// (structure lane, 2026-12-21: what a class name says is worked out once per class and kept. A Brutal Doom player carries
+	// over 200 items, and each one's name was taken apart, up to nine string joins, on every tic.)
+	transient ui Map<Name, int> clsAt;       // a class -> its place in clsKey
+	transient ui Array<String> clsKey;       // "Slot|Power", "" for a class that is not a LegenDoom weapon power
+	ui void Scan(Actor mo, out Array<String> into)
 	{
 		into.Clear();
 		for (let i = mo.Inv; i; i = i.Inv)
 		{
-			String k = Parse(i.GetClassName());
-			if (k != "") into.Push(k);
+			Name n = i.GetClassName();
+			int at; bool ok;
+			[at, ok] = clsAt.CheckValue(n);
+			if (!ok) { at = clsKey.Size(); clsKey.Push(Parse(n)); clsAt.Insert(n, at); }
+			if (clsKey[at].Length()) into.Push(clsKey[at]);
 		}
 	}
 	// UiTick's scan (performance, 2026-11-27). Scan ran every tic over the whole inventory (a Brutal Doom player carries a
@@ -128,6 +138,24 @@ class RSQGB_LDHud : StaticEventHandler
 		}
 		if (ldKinds == 1) Scan(mo, into);
 		else into.Clear();
+	}
+	// WHAT IS NEW, NOT EVERYTHING (12-22): a thing picked up goes to the front of the inventory, so a tic looks only at what
+	// stands before the first item of the last look. A LegenDoom power among them, that item gone, another body, or half a
+	// second: the whole inventory is read (a power taken away shows by then).
+	transient ui Inventory headWas; transient ui Actor headOf; transient ui int fullAt;
+	ui bool Changed(Actor mo)
+	{
+		bool full = gametic >= fullAt || fullAt - gametic > 17 || headOf != mo || !headWas;
+		for (let i = mo.Inv; i && !full; i = i.Inv)
+		{
+			if (i == headWas) break;
+			int at; bool ok;
+			[at, ok] = clsAt.CheckValue(i.GetClassName());
+			full = !ok || clsKey[at].Length() > 0;
+		}
+		headWas = mo.Inv; headOf = mo;
+		if (full) fullAt = gametic + 17;
+		return full;
 	}
 	// LegenDoom's icon for a power: LEGENDINF.acs effectIcons[] is "E_" + the first six letters, one exception
 	static ui String IconName(String pow)
@@ -264,12 +292,15 @@ class RSQGB_LDHud : StaticEventHandler
 			cLive = false;
 			return;
 		}
-		Array<String> now;
-		ScanHeld(p.mo, now);
 		String fresh = "";
-		for (int i = 0; i < now.Size(); i++) if (have.Find(now[i]) == have.Size()) fresh = now[i];
-		have.Move(now);
-		SplitHave();
+		if (ldKinds == 1 && Changed(p.mo))
+		{
+			Array<String> now;
+			ScanHeld(p.mo, now);
+			for (int i = 0; i < now.Size(); i++) if (have.Find(now[i]) == have.Size()) fresh = now[i];
+			have.Move(now);
+			SplitHave();
+		}
 		if (fresh != "")
 		{
 			Array<String> parts; fresh.Split(parts, "|");
@@ -280,7 +311,7 @@ class RSQGB_LDHud : StaticEventHandler
 			cLive = true;
 		}
 		if (cLive && gametic - cT0 > CARD_T + FOLD_T) cLive = false;
-		if (cLive && CardOn()) HideLD();
+		if (cLive) { RowsNow(); if (cardOnT) HideLD(); }
 	}
 
 	// LegenDoom's pickup screen: EffectScreen's four HudMessages (ids 12300..12303). The engine files an ACS message under
@@ -405,9 +436,12 @@ class RSQGB_LDHud : StaticEventHandler
 		if (menuactive != Menu.Off || automapactive || screenblocks > 11) return;
 		let p = players[consoleplayer];
 		if (!p.mo || !primed) return;
-		bool card = CardOn(), rowOn = RowOn();
+		RowsNow();
+		bool card = cardOnT, rowOn = rowOnT;
 		if (!card && !rowOn) return;
 		if (cLive && card) HideLD();
+		// no LegenDoom power held and no card up: nothing below draws (12-21)
+		if (!havePow.Size() && !(cLive && card && gametic - cT0 + e.FracTic < CARD_T + FOLD_T)) return;
 		let gb = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));
 		if (!geo) geo = new("TFLV_HUD");
 		if (!white.IsValid()) white = TexMan.CheckForTexture("RSQWHITE", TexMan.Type_Any);

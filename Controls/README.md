@@ -16,7 +16,9 @@ opened by making that room's move.
 |---|---|---|
 | Start QuestZDoom with RSQ_Controls.pk3 loaded for the first time | About a second after the title is up, a big screen says RSQOOPACONTROLS ARE ON. The first thing you do on it (a key, a button, moving the pointer) saves your own buttons, then writes every bind, double-press bind and setting of the layout (natural crouch on). OK or Back keeps it; No puts your own buttons back. The screen says where to switch later: Options > Radiant Silvergun Options > Controls. A player whose last set was his own is asked instead (Yes is selected first; Back counts as No) | No menu open at that moment (it waits until none is) |
 | Start QuestZDoom again | Nothing: the screen asked once and does not come back until the layout itself changes | |
-| Answer that screen (or have it answered before) | A second screen asks once, PLAY THE TUTORIAL? Yes starts the Tutorial; No (or Back) changes nothing: it is always on How To Play's TUTORIAL tab and the Tutorial row of Radiant Silvergun Options | No menu open |
+| Answer that screen (or have it answered before) | A second screen asks once, USE RSQ'S VR HUD? Yes saves your own VR HUD settings, then sets the HUD's size and place in the headset to RSQ Controls'. No (selected first) or Back changes nothing. Not asked if your HUD is already set that way | No menu open |
+| Press VR HUD (Options > Radiant Silvergun Options, right under Controls), then Yes | Switches between RSQ Controls' VR HUD and your own: your eight settings are saved when you leave them and put back exactly. The row says which is on. With nothing of your own saved, it goes back to QuestZDoom's defaults | |
+| Answer the VR HUD's screen | A third screen asks once, PLAY THE TUTORIAL? Yes starts the Tutorial; No (or Back) changes nothing: it is always on How To Play's TUTORIAL tab and the Tutorial row of Radiant Silvergun Options | No menu open |
 | Open Options > Radiant Silvergun Options > How To Play, or press F1 | The How To Play page opens on its CONTROLS tab: two panels, LEFT CONTROLLER and RIGHT CONTROLLER, each button's press, double press and right grip + press, a dash where nothing is bound | |
 | Push left or right on the page | The next tab: CONTROLS (your controllers), BODY (the places on your body and what each holds), HANDS (the moves your hands make, a few words each, by mod), ARCADE (score, lives, the Boss, gold, colors, gun levels), TUTORIAL. A row shows only when its mod is loaded | |
 | Open How To Play with the left-handed control scheme | The LEFT CONTROLLER panel shows the main hand's buttons with X and Y where A and B were, and the modifier column reads LEFT GRIP + PRESS, as QuestZDoom swaps the hands | Control scheme: left-handed |
@@ -52,11 +54,12 @@ Options > Radiant Silvergun Options > Play The Tutorial?
 | No: not now |  |  |
 <!-- /GEN:options -->
 
-Its two rows sit first in Options > Radiant Silvergun Options, put there by the How To Play row itself:
+Its three rows sit first in Options > Radiant Silvergun Options, put there by the How To Play row itself:
 
 | Option | Default | What it does |
 |---|---|---|
 | How To Play | (page) | Opens the How To Play page (the same as F1). |
+| VR HUD | RSQ Controls / My Own (shows which is on) | Sets eight of QuestZDoom's own settings (Options > VR Options > VR HUD/Automap Options): VR HUD Scale 0.50, HUD Item Scale to fullscreen, Alt-HUD Item Scale default, Stereo Effect 1.40, Distance 1.00, Pitch Rotate 10, Fix Pitch off, Fix Roll on. Asks first; your own are saved. Never changed by the Controls row. |
 | Controls | RSQ Controls (Right Hand) / RSQ Controls (Left Hand) / My Own (shows which is on) | Asks "Switch to ...? Do you really want to do this?"; Yes switches: to RSQoopaControls (your own set saved first, every button set, natural crouch on) or back to My Own (your saved binds and setting written back). |
 
 ## Works with

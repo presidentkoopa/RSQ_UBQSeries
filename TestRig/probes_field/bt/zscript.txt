@@ -1,0 +1,12 @@
+version "4.14"
+// TEST ONLY: "netevent bttest <percent>" takes that much out of RSQ FnF's flashlight battery (its service, "battery.add").
+class BtTest : EventHandler
+{
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "bttest")) return;
+		let it = ServiceIterator.Find("RSQFF_TorchService");
+		Service s = it ? it.Next() : null;
+		Console.Printf("BTTEST service %s -> %d", s ? "found" : "missing", s ? s.GetInt("battery.add", "", e.Player, -e.Args[0] / 100.0, null) : -9);
+	}
+}

@@ -28,7 +28,7 @@ class wr_Watch : EventHandler
 
 	override void OnRegister() { mHand = -1; }
 
-	private static double cv(string n, double f) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : f; }
+	private static double cv(Name n, double f) { let c = RSQWR_CvKeep.Find(n); return c ? c.GetFloat() : f; }
 
 	// Is this hand in the watch pose?
 	private bool watching(PlayerPawn pmo, int h)
@@ -56,7 +56,7 @@ class wr_Watch : EventHandler
 		let pmo = PlayerPawn(players[consoleplayer].mo);
 		if (!pmo || players[consoleplayer].playerstate != PST_LIVE) { hide(); return; }
 		// RSQ Gun Cards' watch card replaces this one when that mod is loaded and its watch card is on
-		let gcw = CVar.FindCVar("rsqgc_watch");
+		let gcw = RSQWR_CvKeep.Find("rsqgc_watch");
 		if (gcw && gcw.GetInt() > 0) { hide(); return; }
 		// WEAPON WHEEL OFF stops the wrist card too (2026-12-07, owner: Wheel F10)
 		if (cv("wr_wheel_mode", 1) == 0) { hide(); return; }
@@ -65,7 +65,7 @@ class wr_Watch : EventHandler
 		int dwell = int(cv("wr_watch_dwell", 8));
 		for (int h = 0; h < 2; h++)
 		{
-			if (CVar.FindCVar("wr_watch") && CVar.FindCVar("wr_watch").GetBool() && !ringUp && watching(pmo, h)) mDwell[h]++;
+			if (RSQWR_CvKeep.Find("wr_watch") && RSQWR_CvKeep.Find("wr_watch").GetBool() && !ringUp && watching(pmo, h)) mDwell[h]++;
 			else mDwell[h] = 0;
 		}
 		int want = -1;

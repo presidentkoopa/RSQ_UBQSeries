@@ -96,7 +96,7 @@ extend class RSQVR_FxHandler
 	static clearscope int RewardPlace(int pn)
 	{
 		if (pn < 0 || pn >= MAXPLAYERS || !playeringame[pn]) pn = consoleplayer;
-		let c = CVar.GetCvar('rsqvr_rewardwords', players[pn]);
+		let c = RSQTHP_CvKeep.Get('rsqvr_rewardwords', players[pn]);
 		return c ? clamp(c.GetInt(), RW_WORLD, RW_BOTH) : RW_WORLD;
 	}
 	static clearscope bool RewardWorld(int pn) { return RewardPlace(pn) != RW_HUD; }
@@ -295,8 +295,7 @@ extend class RSQVR_FxHandler
 	static Vector3 HandAt(PlayerPawn pmo, int hand, double f, double u)
 	{
 		if (!pmo) return (0, 0, 0);
-		let vc = RSQTHP_CvKeep.Find("vr_vunits_per_meter");
-		double vu = vc ? vc.GetFloat() : 34.0;
+		double vu = vr_vunits_per_meter;
 		if (vu <= 0) vu = 34.0;
 		double ps = pmo.Level.pixelstretch;
 		if (ps <= 0) ps = 1.2;
@@ -308,7 +307,7 @@ extend class RSQVR_FxHandler
 	// ---- each tic (DrawStep, after the monster words) -----------------------------------------------------------------
 	void WorldStep(Vector3 eye, bool haveCam, double ps)
 	{
-		let c = CVar.GetCvar('rsqthp_dn_wordsize', players[consoleplayer]);
+		let c = RSQTHP_CvKeep.Get('rsqthp_dn_wordsize', players[consoleplayer]);
 		wwSize = c ? clamp(c.GetFloat(), 0.25, 4.0) : 1.0;
 		wwPlace = RewardPlace(consoleplayer);
 		for (int i = wwords.Size() - 1; i >= 0; i--)

@@ -29,7 +29,7 @@ extend class RSQGD_Handler
 	void PollMiniboss()
 	{
 		int n = 0;
-		if (B("rsqgd_mb", true))
+		if (rsqgd_mb)
 		{
 			let s = FindSvc("RSQMB_Service");
 			if (s) n = max(0, s.GetInt("miniboss"));
@@ -64,7 +64,7 @@ extend class RSQGD_Handler
 	{
 		bool may = MayhemOn() && cOn;
 		int dropMode = may ? 12 : 10;   // DarkDoom Black for the mayhem, DarkDoom Lite for a landing
-		let m = CVar.FindCVar("ddz_mode");
+		let m = RSQGD_CvKeep.Find("ddz_mode");
 		if (!m) return;
 		bool want = !multiplayer && (darkUntil > Level.maptime || may);
 		if (want && !ddzModeHeld)
@@ -73,7 +73,7 @@ extend class RSQGD_Handler
 			ddzModeSaved = m.GetInt();
 			ddzModeHeld = true;
 			ddzHeldAt = 0;
-			let ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
+			let ds = RSQGD_CvKeep.Find("rsqgd_ddz_mode_saved");
 			if (ds) ds.SetInt(ddzModeSaved);
 			if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] drop darkness: DarkDoomZ mode %d kept, %s (or his own darker DarkDoom mode)", ddzModeSaved, may ? "DarkDoom Black (smoke mayhem)" : "DarkDoom Lite");
 		}
@@ -88,7 +88,7 @@ extend class RSQGD_Handler
 		{
 			ddzModeHeld = false;
 			if (!AnyDown()) m.SetInt(ddzModeSaved);
-			let ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
+			let ds = RSQGD_CvKeep.Find("rsqgd_ddz_mode_saved");
 			if (ds) ds.SetInt(-9999);
 			if (I("rsqgd_debug", 0) > 0) Console.Printf("[RSQGD] drop darkness over: mode %d %s", ddzModeSaved, AnyDown() ? "left to DOWN" : "back");
 		}
@@ -104,7 +104,7 @@ extend class RSQGD_Handler
 
 	int MinibossColour(Service s)
 	{
-		int mode = I("rsqgd_mb_colour", 1);      // 0 blood red, 1 the miniboss's own (red if RSQ Miniboss gives none), 2 custom
+		int mode = rsqgd_mb_colour;      // 0 blood red, 1 the miniboss's own (red if RSQ Miniboss gives none), 2 custom
 		if (mode == 2) return I("rsqgd_mb_custom", 0xFF0000) & 0xFFFFFF;
 		if (mode == 1 && s)
 		{
@@ -136,10 +136,10 @@ extend class RSQGD_Handler
 	{
 		if (want && darkened && Level.maptime > ddzWroteAt + 3)
 		{
-			let pg0 = CVar.FindCVar("ddz_postgain"), sv0 = CVar.FindCVar("rsqgd_ddz_saved");
+			let pg0 = RSQGD_CvKeep.Find("ddz_postgain"), sv0 = RSQGD_CvKeep.Find("rsqgd_ddz_saved");
 			if (pg0 && sv0 && pg0.GetInt() != ddzWrote)
 			{
-				int amt0 = clamp(I("rsqgd_mb_dark", 48), 0, 160);
+				int amt0 = clamp(rsqgd_mb_dark, 0, 160);
 				ddzSaved = pg0.GetInt();
 				sv0.SetInt(ddzSaved);
 				ddzWrote = ddzSaved - amt0;
@@ -150,9 +150,9 @@ extend class RSQGD_Handler
 		}
 		if (want == darkened) return;
 		if (want && Level.maptime < restoreAt + 3) return;     // a put-back is still on its way through the network
-		int amt = clamp(I("rsqgd_mb_dark", 48), 0, 160);
-		let pg = CVar.FindCVar("ddz_postgain");
-		let saved = CVar.FindCVar("rsqgd_ddz_saved");
+		int amt = clamp(rsqgd_mb_dark, 0, 160);
+		let pg = RSQGD_CvKeep.Find("ddz_postgain");
+		let saved = RSQGD_CvKeep.Find("rsqgd_ddz_saved");
 		if (want)
 		{
 			if (pg && saved)
@@ -180,16 +180,16 @@ extend class RSQGD_Handler
 	void RestoreDarkDoomZ()
 	{
 		// the drop darkness's mode, left at Black by a quit or a map change inside its window
-		let dm = CVar.FindCVar("ddz_mode");
-		let ds = CVar.FindCVar("rsqgd_ddz_mode_saved");
+		let dm = RSQGD_CvKeep.Find("ddz_mode");
+		let ds = RSQGD_CvKeep.Find("rsqgd_ddz_mode_saved");
 		if (dm && ds && ds.GetInt() != -9999 && !ddzModeHeld)
 		{
 			int mv = ds.GetInt();
 			dm.SetInt(mv >= 0 && mv <= 12 ? mv : 2);
 			ds.SetInt(-9999);
 		}
-		let pg = CVar.FindCVar("ddz_postgain");
-		let saved = CVar.FindCVar("rsqgd_ddz_saved");
+		let pg = RSQGD_CvKeep.Find("ddz_postgain");
+		let saved = RSQGD_CvKeep.Find("rsqgd_ddz_saved");
 		if (!pg || !saved || saved.GetInt() == -9999) return;
 		int v = saved.GetInt();
 		if (v < -256 || v > 256) v = 0;      // never trust a value outside DarkDoomZ's range
@@ -202,7 +202,7 @@ extend class RSQGD_Handler
 	void PollSlowMo()
 	{
 		double target = 0;
-		if (B("rsqgd_slowmo", true))
+		if (rsqgd_slowmo)
 		{
 			int scale = 1000;
 			let s = FindSvc("RSQSM_Service");
@@ -227,7 +227,7 @@ extend class RSQGD_Handler
 	// ---- RSQ Score ----
 	void PollScore()
 	{
-		if (!B("rsqgd_combo", true)) return;
+		if (!rsqgd_combo) return;
 		let s = FindSvc("RS_ScoreService");
 		if (!s) return;
 		while (lastSerial.Size() < MAXPLAYERS) lastSerial.Push(-1);
@@ -240,7 +240,7 @@ extend class RSQGD_Handler
 			{
 				comboN = (Level.maptime - comboTic < 35 * 4) ? comboN + 1 : 1;
 				comboTic = Level.maptime;
-				combo = min(comboN, 10) * F("rsqgd_combo_gain", 0.08);
+				combo = min(comboN, 10) * rsqgd_combo_gain;
 			}
 			lastSerial[p] = ser;
 		}
@@ -255,7 +255,7 @@ extend class RSQGD_Handler
 	void BonsaiEvent(ConsoleEvent e)
 	{
 		if (e.Args[0] != 1) return;
-		if (!B("rsqgd_wave", true) && I("rsqgd_reroll", 1) != 3) return;
+		if (!rsqgd_wave && rsqgd_reroll != 3) return;
 		if (FindSvc("RSQGB_Service")) return;
 		if (multiplayer)
 		{
@@ -270,7 +270,7 @@ extend class RSQGD_Handler
 	// ---- Gun Bonsai (the VR patch's service) ----
 	void PollBonsai()
 	{
-		if (!B("rsqgd_wave", true) && I("rsqgd_reroll", 1) != 3) return;
+		if (!rsqgd_wave && rsqgd_reroll != 3) return;
 		let s = FindSvc("RSQGB_Service");
 		if (!s) return;
 		while (gbLvl.Size() < MAXPLAYERS * 2) { gbLvl.Push(-1); gbWeap.Push(""); }

@@ -20,7 +20,7 @@ class RSQMB_BK_RS_WhiteSGEX : RSQMB_BigKit
 	override int Summon(RSQMB_Tele t, RSQMB_Handler h, PlayerPawn p, bool guard, int n)
 	{
 		let mb = t.b.mb;
-		String sn = "RS_ShotgunShrine";       // a string first: resolved at run time, so RSQ Monsters need not be loaded
+		Name sn = 'RS_ShotgunShrine';       // a string first: resolved at run time, so RSQ Monsters need not be loaded
 		Class<Actor> c = sn;
 		if (!c || !mb) return 0;
 		Vector2 fw = (cos(mb.angle), sin(mb.angle)), lf = (-sin(mb.angle), cos(mb.angle));

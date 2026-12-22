@@ -38,7 +38,7 @@ class RSQSM_Body : EventHandler
 
 	static RSQSM_Body Get() { return RSQSM_Body(RSQSM_CvKeep.Handler("RSQSM_Body")); }
 
-	static bool Dev() { let dv = RSQSM_CvKeep.Find("developer"); return dv && dv.GetInt() >= 1; }
+	static bool Dev() {  return developer >= 1; }
 
 	// ---- shared tests ------------------------------------------------------------------------------
 	// A slowed enemy bullet: one of this mod's rounds, or a fast small missile (Brutal Doom fires its
@@ -97,13 +97,13 @@ class RSQSM_Body : EventHandler
 		if (pmo.OverrideAttackPosDir && pmo.health > 0 && RSQSM_Clock.LeanOn(consoleplayer))
 		{
 			double hx = pmo.HmdPosition.x, hz = pmo.HmdPosition.z;
-			double k = 1.0 / max(1.0, RSQSM_Clock.Cv("rsqsm_lean_secs", 2.0) * TICRATE);
+			double k = 1.0 / max(1.0, rsqsm_lean_secs * TICRATE);
 			if (!haveHead) { haveHead = true; hbx = hx; hbz = hz; pbx = pmo.pos.x; pby = pmo.pos.y; }
 			double lean = (hx - hbx, hz - hbz).Length();               // metres, the head off its baseline
 			Vector2 dw = (pmo.pos.x - pbx, pmo.pos.y - pby);          // map units, the pawn off its baseline
 			double dwm = dw.Length() / 34.0;
 			bool stick = p.cmd.forwardmove != 0 || p.cmd.sidemove != 0;
-			if (!stick && lean >= RSQSM_Clock.Cv("rsqsm_lean_m", 0.06) && dwm >= lean * 0.5 && dwm <= lean * 1.5)
+			if (!stick && lean >= rsqsm_lean_m && dwm >= lean * 0.5 && dwm <= lean * 1.5)
 			{
 				lx = int(round(dw.x));
 				ly = int(round(dw.y));
@@ -198,8 +198,7 @@ class RSQSM_Body : EventHandler
 		if (!drainSeen) { drainSeen = true; drainOn = false; PPShader.SetEnabled("RSQSM_Drain", false); }
 		double amt = 0;
 		let cv = RSQSM_CvKeep.Get("rsqsm_drain", me);
-		let yv = RSQSM_CvKeep.Find("rsm_yield");
-		bool stood = clock && clock.rival && (!yv || yv.GetBool());
+		bool stood = clock && clock.rival && (rsm_yield);
 		bool matrix = RSQSM_Clock.MatrixOn();	// MATRIX (Gun Bonsai VR): the full drain while slowed, while the Colour Drain row is on
 		if (cv && cv.GetBool() && clock && !stood)
 		{

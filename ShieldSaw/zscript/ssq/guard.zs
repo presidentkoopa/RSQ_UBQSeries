@@ -90,7 +90,7 @@ class SSQ_Guard : Inventory
 	// this is clearscope. pnum -1: the row alone.
 	static clearscope double Scale(int pnum = -1)
 	{
-		double k = clamp(SSQ_Handler.SV('ssq_shield_scale', 1.0), 1.0, 1.5);
+		double k = clamp(ssq_shield_scale, 1.0, 1.5);
 		if (pnum >= 0 && pnum < MAXPLAYERS) { let h = SSQ_Handler.Get(); if (h) k = max(k, h.mSizeK[pnum]); }
 		return k;
 	}
@@ -107,9 +107,9 @@ class SSQ_Guard : Inventory
 		double s = Side(p);
 		double k = Scale(mo.PlayerNumber());
 		return pose.pos[0]
-			+ pose.F * (SSQ_Handler.CM(SSQ_Handler.SV('ssq_plate_f', -15.4)) * k)
-			+ pose.L * (SSQ_Handler.CM(SSQ_Handler.SV('ssq_plate_l', -7.5)) * s * k)
-			+ pose.U * (SSQ_Handler.CM(SSQ_Handler.SV('ssq_plate_u', -5.0)) * k);
+			+ pose.F * (SSQ_Handler.CM(ssq_plate_f) * k)
+			+ pose.L * (SSQ_Handler.CM(ssq_plate_l) * s * k)
+			+ pose.U * (SSQ_Handler.CM(ssq_plate_u) * k);
 	}
 
 	// OUTWARD: away from the forearm, which the mesh puts on the plate's +L side.
@@ -126,7 +126,7 @@ class SSQ_Guard : Inventory
 	// doubles it outright.
 	static clearscope double PlateRadius(bool blades, double grow = 1.0, int pnum = -1)
 	{
-		return SSQ_Handler.CM((SSQ_Handler.SV('ssq_plate_radius', 29.2) + (blades ? SSQ_Handler.SV('ssq_plate_blades', 6.0) : 0)) * Scale(pnum) * grow);
+		return SSQ_Handler.CM((ssq_plate_radius + (blades ? ssq_plate_blades : 0)) * Scale(pnum) * grow);
 	}
 
 	// the plate's width factor for this player, asked once a second (a service call by name)
@@ -146,7 +146,7 @@ class SSQ_Guard : Inventory
 		// THE OPTION ALWAYS WINS (the owner, 10-27: "2x as large doesn't seem to visibly increase the
 		// plate"): with Gun Bonsai's VR patch loaded the option used to be ignored in favour of the
 		// Broadening upgrade. Double Block Radius on is double, at once; off, Broadening grows it.
-		if (SSQ_Handler.SV('ssq_block_double', 0) > 0.5) return 2.0;
+		if ((ssq_block_double ? 1.0 : 0.0) > 0.5) return 2.0;
 		return 1.0;   // (Gun Bonsai VR's Broadening grew it; it unlocks nothing since 2026-11-25, the read went 2026-12-07)
 	}
 
@@ -162,7 +162,7 @@ class SSQ_Guard : Inventory
 
 	bool Crosses(Vector3 A, Vector3 B, Vector3 C, Vector3 n, double R)
 	{
-		double thick = SSQ_Handler.CM(SSQ_Handler.SV('ssq_plate_thick', 4.0));
+		double thick = SSQ_Handler.CM(ssq_plate_thick);
 		Vector3 d = B - A;
 		double dd = d dot d;
 		if (dd <= 0 || dd != dd) return false;
@@ -255,7 +255,7 @@ class SSQ_Guard : Inventory
 	// "Row can still turn it off": the node unlocks the row, the row decides; learning switches it on once, GBOVR).
 	static int BackPlate(PlayerPawn mo)
 	{
-		bool row = SSQ_Handler.SVI('ssq_guard_stowed', 0) != 0;
+		bool row = (ssq_guard_stowed ? 1 : 0) != 0;
 		if (!SSQ_Upg.On()) return row ? 2 : 0;
 		if (!row) return 0;
 		return clamp(SSQ_Upg.Lv(mo ? mo.FindInventory('SSQ_ShieldSaw') : null, "BackPlate"), 0, 2);
@@ -268,7 +268,7 @@ class SSQ_Guard : Inventory
 	// is on (owner 11-04 "Row can still turn it off").
 	static int ShieldWallMs(PlayerPawn mo)
 	{
-		bool row = SSQ_Handler.SVI('ssq_perfect_slowmo', 0) != 0;
+		bool row = (ssq_perfect_slowmo ? 1 : 0) != 0;
 		if (!SSQ_Upg.On()) return row ? 500 : 0;
 		if (!row) return 0;
 		int lv = SSQ_Upg.Lv(mo ? mo.FindInventory('SSQ_ShieldSaw') : null, "ShieldWall");
@@ -291,7 +291,7 @@ class SSQ_Guard : Inventory
 	static int GrindDamage(PlayerPawn mo)
 	{
 		int lv = SSQ_Upg.Lv(mo ? mo.FindInventory('SSQ_ShieldSaw') : null, "HungryBlades");
-		return SSQ_Handler.SVI('ssq_grind_damage', 6) + (lv > 0 ? int(SSQ_Upg.Num("HungryBlades.grind", lv, 0)) : 0);
+		return ssq_grind_damage + (lv > 0 ? int(SSQ_Upg.Num("HungryBlades.grind", lv, 0)) : 0);
 	}
 	// REV SHIELD (Gun Bonsai VR patch, GBOVR_TREES.md 4.3 Grind): its level while the shield is held up AND revving, else 0.
 	// 1: what claws the plate is ground (ClawGrind); 2: a blocked missile is turned even with the Deflect row off.
@@ -337,8 +337,8 @@ class SSQ_Guard : Inventory
 	static clearscope double BraceK(SSQ_Handler h, int pnum)
 	{
 		if (!h || pnum < 0 || pnum >= MAXPLAYERS || !h.mBraced[pnum]) return 1.0;
-		if (SSQ_Handler.SVI('ssq_brace', 1) == 0) return 1.0;
-		return clamp(SSQ_Handler.SV('ssq_brace_widen', 1.3), 1.0, 2.0);
+		if ((ssq_brace ? 1 : 0) == 0) return 1.0;
+		return clamp(ssq_brace_widen, 1.0, 2.0);
 	}
 
 	// HIT-STOP (pick 13, off by default; surveys/01_MELEE.md 3.6): the monster stops dead for a beat --
@@ -354,17 +354,17 @@ class SSQ_Guard : Inventory
 	// it off"), never more than the Hit-Stop Tics slider (owner 11-04: the slider caps the upgrade); without it the rows.
 	static int HitStopTics(PlayerPawn by)
 	{
-		if (SSQ_Handler.SVI('ssq_hitstop', 0) == 0) return 0;
-		if (!SSQ_Upg.On()) return clamp(SSQ_Handler.SVI('ssq_hitstop_tics', 4), 1, 10);
+		if ((ssq_hitstop ? 1 : 0) == 0) return 0;
+		if (!SSQ_Upg.On()) return clamp(ssq_hitstop_tics, 1, 10);
 		int lv = SSQ_Upg.Lv(by ? by.FindInventory('SSQ_ShieldSaw') : null, "BashHitStop");
 		if (lv <= 0) return 0;
-		return min(int(SSQ_Upg.Num("BashHitStop.tics", lv, 0)), clamp(SSQ_Handler.SVI('ssq_hitstop_tics', 4), 1, 10));
+		return min(int(SSQ_Upg.Num("BashHitStop.tics", lv, 0)), clamp(ssq_hitstop_tics, 1, 10));
 	}
 
 	// ---- the block ----------------------------------------------------------------------
 	override void AbsorbDamage(int damage, Name damageType, out int newdamage, Actor inflictor, Actor source, int flags)
 	{
-		if (damage <= 0 || SSQ_Handler.SVI('ssq_guard', 1) == 0) return;
+		if (damage <= 0 || (SSQ_CvKeep.Find('ssq_guard').GetBool() ? 1 : 0) == 0) return;
 		let mo = PlayerPawn(Owner);
 		if (!mo) return;
 		if (!Plate()) return;
@@ -440,7 +440,7 @@ class SSQ_Guard : Inventory
 			if (swMs > 0 && mo.PlayerNumber() == consoleplayer)
 				EventHandler.SendNetworkEvent("rsm_pulse", swMs, 35);
 			if (SSQ_Handler.UVI(mo.player, 'ssq_debug', 0))
-				Console.Printf("ssq: perfect block of %s, hitstop %d slowmo %d", source.GetClassName(), SSQ_Handler.SVI('ssq_hitstop', 0), SSQ_Handler.SVI('ssq_perfect_slowmo', 0));
+				Console.Printf("ssq: perfect block of %s, hitstop %d slowmo %d", source.GetClassName(), (ssq_hitstop ? 1 : 0), (ssq_perfect_slowmo ? 1 : 0));
 		}
 
 		bool fb = SSQ_Handler.UVI(mo.player, 'ssq_feedback', 1) != 0;
@@ -469,18 +469,18 @@ class SSQ_Guard : Inventory
 		int revLv = RevShield(mo, held);
 		if (revLv >= 1 && kind == 2 && source && !source.player)
 			ClawGrind(mo, SSQ_ShieldSaw(mo.FindInventory('SSQ_ShieldSaw')), source);
-		int melee = SSQ_Handler.SVI('ssq_melee', 2);
+		int melee = ssq_melee;
 		if (kind == 2 && source && (melee != 0 || perfect))
 		{
 			SSQ_FX.Pain(source, 'Melee');
 			if (melee == 2 || perfect)
 			{
 				Vector3 away = (source.pos - mo.pos); away.z = 0;
-				if (away.Length() > 0) source.Thrust(SSQ_Handler.SV('ssq_stagger_push', 12.0) / 10.0 * (perfect ? 2.0 : 1.0), atan2(away.y, away.x));
+				if (away.Length() > 0) source.Thrust(ssq_stagger_push / 10.0 * (perfect ? 2.0 : 1.0), atan2(away.y, away.x));
 			}
 		}
 		int spartan = Spartan(mo);
-		if (kind == 0 && inflictor && (SSQ_Handler.SVI('ssq_deflect', 1) != 0 || perfect || revLv >= 2 || spartan >= 1) && PlateTurns())
+		if (kind == 0 && inflictor && (ssq_deflect != 0 || perfect || revLv >= 2 || spartan >= 1) && PlateTurns())
 		{
 			if (spartan >= 1) SSQ_Upg.Touch("spartan", mo, source);
 			Deflect(mo, inflictor, source, P, outward, perfect ? 1.6 : 1.0);
@@ -547,12 +547,12 @@ class SSQ_Guard : Inventory
 	// moving that way at ssq_perfect_speed (units/sec). Needs Plate() this tic (plateHeld).
 	bool PerfectInto(PlayerPawn mo, Vector3 outward)
 	{
-		if (plateHeld == 0 || SSQ_Handler.SVI('ssq_perfect', 1) == 0) return false;
+		if (plateHeld == 0 || (ssq_perfect ? 1 : 0) == 0) return false;
 		let h = SSQ_Handler.Get();
 		let pose = h ? h.PoseOf(mo.PlayerNumber()) : null;
 		if (!pose) return false;
 		// BULWARK (Gun Bonsai): a slower plate still counts, 1 / (1 + 0.35 x level) of the speed
-		double need = SSQ_Handler.SV('ssq_perfect_speed', 25.0) / (1.0 + 0.35 * SSQ_Upg.Lv(mo.FindInventory('SSQ_ShieldSaw'), "Bulwark"));
+		double need = ssq_perfect_speed / (1.0 + 0.35 * SSQ_Upg.Lv(mo.FindInventory('SSQ_ShieldSaw'), "Bulwark"));
 		// THE FASTEST MOMENT, NOT THE LAST TWO SAMPLES (Quest teardown apply/03 1.4): a hard parry is often past its
 		// peak by the tic the shot lands, so the newest pair under-reads it -- the best of the last few 2-tic
 		// windows decides, as the throw already does.
@@ -580,7 +580,7 @@ class SSQ_Guard : Inventory
 			if (swMs > 0 && mo.PlayerNumber() == consoleplayer)
 				EventHandler.SendNetworkEvent("rsm_pulse", swMs, 35);
 			if (SSQ_Handler.UVI(mo.player, 'ssq_debug', 0))
-				Console.Printf("ssq: perfect block of %s's shot, hitstop %d slowmo %d", source.GetClassName(), SSQ_Handler.SVI('ssq_hitstop', 0), SSQ_Handler.SVI('ssq_perfect_slowmo', 0));
+				Console.Printf("ssq: perfect block of %s's shot, hitstop %d slowmo %d", source.GetClassName(), (ssq_hitstop ? 1 : 0), (ssq_perfect_slowmo ? 1 : 0));
 		}
 		if (SSQ_Handler.UVI(mo.player, 'ssq_feedback', 1) != 0)
 		{
@@ -598,7 +598,7 @@ class SSQ_Guard : Inventory
 		if (!mo || !mo.player || mo.health <= 0) return false;
 		if (!shooter || shooter == mo) return false;
 		if (!Plate()) return false;
-		double R = plateR + SSQ_Handler.CM(SSQ_Handler.SV('ssq_sweep_pad', 0.0));
+		double R = plateR + SSQ_Handler.CM(ssq_sweep_pad);
 		Vector3 B = A + dir * max(dist, 1.0);
 		Vector3 travel = PlateTravel();
 		bool got = false;
@@ -633,12 +633,12 @@ class SSQ_Guard : Inventory
 		// shield. The return is a trace of our own from the plate, so it uses the same aim rule
 		// as every other deflection (ssq_deflect_aim), and because it is ours it cannot be
 		// eaten by this same hook -- a player's shots are never tested.
-		if (SSQ_Handler.SVI('ssq_hitscan_return', 1) != 0 && damage > 0 && PlateTurns())
+		if (ssq_hitscan_return != 0 && damage > 0 && PlateTurns())
 		{
 			Vector3 back = DeflectDir(mo, P, dir * max(dist, 1.0), outward, shooter, PlateSwing());
 			double ang = atan2(back.y, back.x);
 			double pit = -asin(clamp(back.z, -1, 1));
-			int dmg = int(max(1, damage * SSQ_Handler.SV('ssq_hitscan_damage', 1.0)));
+			int dmg = int(max(1, damage * ssq_hitscan_damage));
 			// REBOUND (Gun Bonsai): a returned bullet hits harder. (A turned missile gets the same from the
 			// patch itself, which can see it; this return is traced by a helper the patch cannot credit.)
 			int rb = SSQ_Upg.Lv(mo.FindInventory('SSQ_ShieldSaw'), "Rebound");
@@ -711,13 +711,13 @@ class SSQ_Guard : Inventory
 	{
 		Super.DoEffect();
 		{ let dm = PlayerPawn(Owner); if (dm) DashTick(dm); }
-		if (SSQ_Handler.SVI('ssq_guard', 1) == 0 || SSQ_Handler.SVI('ssq_sweep', 1) == 0) return;
+		if ((SSQ_CvKeep.Find('ssq_guard').GetBool() ? 1 : 0) == 0 || ssq_sweep == 0) return;
 		let mo = PlayerPawn(Owner);
 		if (!mo || !mo.player || mo.health <= 0) return;
 		if (!Plate() || !PlateTurns()) return;	// the sweep only TURNS: a Back Plate 1 shield just blocks
 		Vector3 C = plateC, n = plateN;
-		double R = plateR + SSQ_Handler.CM(SSQ_Handler.SV('ssq_sweep_pad', 0.0));
-		double lead = clamp(SSQ_Handler.SV('ssq_sweep_lead', 1.0), 1.0, 6.0);
+		double R = plateR + SSQ_Handler.CM(ssq_sweep_pad);
+		double lead = clamp(ssq_sweep_lead, 1.0, 6.0);
 		Vector3 travel = PlateTravel();
 		double reach = R + 320.0 + travel.Length();	// a fast bolt, and a fast arm, cover ground
 		// the missiles in flight (SSQ_Handler.mMissiles: a projectile is never in the blockmap)
@@ -758,7 +758,7 @@ class SSQ_Guard : Inventory
 		Vector3 look = (cos(mo.angle) * cos(mo.pitch), sin(mo.angle) * cos(mo.pitch), -sin(mo.pitch));
 		Actor best = null;
 		double bestOff = cone;
-		double range = SSQ_Handler.SV('ssq_lock_range', 1200.0);
+		double range = ssq_lock_range;
 		let it = BlockThingsIterator.CreateFromPos(eye.x, eye.y, eye.z - range, range * 2.0, range, false);
 		while (it.Next())
 		{
@@ -792,7 +792,7 @@ class SSQ_Guard : Inventory
 	// (PlateSwing: body-relative since 2026-12-12, so the player's own walking and turning are not a swing).
 	static Vector3 DeflectDir(PlayerPawn mo, Vector3 from, Vector3 vel, Vector3 n, Actor shooter, Vector3 swing = (0, 0, 0))
 	{
-		int aim = SSQ_Handler.SVI('ssq_deflect_aim', 3);
+		int aim = ssq_deflect_aim;
 		if (shooter && shooter.health > 0 && shooter != mo && Spartan(mo) >= 1) aim = 0;	// SPARTAN: parried, at the shooter
 		Vector3 d = (0, 0, 0);
 		if (aim == 3)
@@ -803,13 +803,13 @@ class SSQ_Guard : Inventory
 			double sl = swing.Length();
 			if (sl > 0.3)
 			{
-				double k = min(2.0, sl / max(vl, 8.0) * SSQ_Handler.SV('ssq_deflect_swing', 3.0));
+				double k = min(2.0, sl / max(vl, 8.0) * ssq_deflect_swing);
 				d = d.Unit() + swing / sl * k;
 			}
 		}
 		if (aim == 1)
 		{
-			let pick = GazeTarget(mo, SSQ_Handler.SV('ssq_deflect_assist', 14.0));
+			let pick = GazeTarget(mo, ssq_deflect_assist);
 			if (pick) d = (pick.pos + (0, 0, pick.height * 0.55)) - from;
 			else d = (cos(mo.angle) * cos(mo.pitch), sin(mo.angle) * cos(mo.pitch), -sin(mo.pitch));
 		}
@@ -833,7 +833,7 @@ class SSQ_Guard : Inventory
 	{
 		Actor shooter = sh.target;
 		bool perfect = PerfectInto(mo, n);
-		double sp = max(sh.vel.Length(), sh.speed, 8.0) * SSQ_Handler.SV('ssq_sweep_boost', 1.0) * (perfect ? 1.6 : 1.0);
+		double sp = max(sh.vel.Length(), sh.speed, 8.0) * ssq_sweep_boost * (perfect ? 1.6 : 1.0);
 		Vector3 dir = DeflectDir(mo, sh.pos, sh.vel, n, shooter, PlateSwing());
 		sh.target = mo;						// ours now: it hurts them, never us
 		// and the ShieldSaw turned it: Gun Bonsai's VR patch pays a missile to its master weapon
@@ -844,7 +844,7 @@ class SSQ_Guard : Inventory
 		// Rebound, read it (the sweep never told them, so a swept shot was never a returned one)
 		{ let shh = SSQ_Handler.Get(); if (shh && shh.score) shh.score.Turned(sh, shooter); }
 		// a seeker only seeks its shooter when it was sent back AT him (0 / 1); glanced off the plate it flies on as sent
-		if (sh.bSeekerMissile) sh.tracer = SSQ_Handler.SVI('ssq_deflect_aim', 3) >= 2 ? null : shooter;
+		if (sh.bSeekerMissile) sh.tracer = ssq_deflect_aim >= 2 ? null : shooter;
 		sh.vel = dir * sp;
 		sh.angle = atan2(dir.y, dir.x);
 		sh.pitch = -asin(clamp(dir.z, -1, 1));
@@ -897,7 +897,7 @@ class SSQ_Guard : Inventory
 		let p = mo.player;
 		let upg = SSQ_Upg.Any();
 		Vector3 tc = t.pos + (0, 0, t.height * 0.5);
-		int dmg = int(clamp(10 + 0.15 * eff, 10, 40) * SSQ_Handler.SV('ssq_bash_damage', 1.0));
+		int dmg = int(clamp(10 + 0.15 * eff, 10, 40) * ssq_bash_damage);
 		if (upg) upg.GetInt("credit.push", "", 2, 0, saw);
 		SSQ_FX.Hit(t, mo, mo, dmg, 'Melee');
 		if (upg) upg.GetInt("credit.pop", "", 0, 0, saw);
@@ -930,10 +930,10 @@ class SSQ_Guard : Inventory
 		// (a LegenDoom Lite legendary boss once risen) and a max-mass body (Champions' Bronze,
 		// Mass 0x7FFFFFFF, its way of saying "immovable") slid like anything else.
 		double mk = clamp(100.0 / max(t.mass, 1.0), 0.08, 2.0);
-		double knock = clamp(eff / 20.0, 4, 16) * SSQ_Handler.SV('ssq_bash_knock', 1.35) * mk;
+		double knock = clamp(eff / 20.0, 4, 16) * ssq_bash_knock * mk;
 		if (!t.bDontThrust && t.Mass < 0x7FFFFFFF) t.Thrust(knock, atan2(n.y, n.x));
 		if (!t.bNoGravity && !t.bDontThrust && t.Mass < 0x7FFFFFFF)
-			t.vel.z += SSQ_Handler.SV('ssq_bash_lift', 2.5) * mk * (t.player ? 0.5 : 1.0);
+			t.vel.z += ssq_bash_lift * mk * (t.player ? 0.5 : 1.0);
 		SSQ_FX.At(mo, C + n * (t.radius * 0.5), "ssq/bash", CHAN_5);
 		SSQ_FX.Buzz(mo, 1.0, 8);
 		// A BASH THAT LANDS READS (owner 2026-10-31: "a little more visual feedback"). It had a sound and
@@ -1013,7 +1013,7 @@ class SSQ_Guard : Inventory
 		if (!mo) return;
 		dashDir = n.xy.Length() > 0.01 ? n.xy.Unit() : (cos(mo.angle), sin(mo.angle));
 		dashLeft = SSQ_Handler.CM(100.0) * SSQ_Upg.Num("ShieldDash.m", lv, 2.0);
-		dashEff = max(eff, SSQ_Handler.SV('ssq_bash_speed', 45.0) * 2.0);
+		dashEff = max(eff, ssq_bash_speed * 2.0);
 		dashTics = 0; dashSent = 0; dashLast = mo.pos;
 		SSQ_FX.At(mo, mo.pos + (0, 0, mo.height * 0.5), "ssq/dash", CHAN_6, 1.0);
 	}
@@ -1068,8 +1068,8 @@ class SSQ_Guard : Inventory
 		// see grindWho/grindWhen. ssq_grind_every means the same thing to the player -- tics
 		// between grind hits, the menu's "Grind Gap" -- it is only counted for each body
 		// separately now, so nothing is skipped and nothing is hurt faster.
-		int grindRate = max(1, SSQ_Handler.SVI('ssq_grind_every', 4));
-		bool grindNow = saw.Revved() && SSQ_Handler.SVI('ssq_grind_damage', 6) > 0;
+		int grindRate = max(1, ssq_grind_every);
+		bool grindNow = saw.Revved() && ssq_grind_damage > 0;
 		Vector3 v = pose.Vel() * TICRATE;
 		double shove = v dot n;
 		// A COMMITTED PUSH IS A BASH TOO. `shove` is ONE tic of plate travel along the face, so
@@ -1083,23 +1083,23 @@ class SSQ_Guard : Inventory
 		if (mo.Level.maptime != g.lastPushTic + 1) g.pushPath = 0;
 		g.lastPushTic = mo.Level.maptime;
 		g.pushPath = g.pushPath * 0.75 + max(shove, 0.0);
-		double eff = max(shove, g.pushPath * clamp(SSQ_Handler.SV('ssq_bash_sustain', 0.6), 0.0, 1.0));
+		double eff = max(shove, g.pushPath * clamp(ssq_bash_sustain, 0.0, 1.0));
 		// SHIELD DASH (Gun Bonsai VR patch): the shield thrust forward at 3 m/s or more with the stick pushed forward
 		if (g.dashLeft <= 0 && g.dashCool <= 0 && p.cmd.forwardmove > 0 && shove >= 3.0 * SSQ_Handler.CM(100.0))
 		{
 			int dl = SSQ_Upg.Lv(saw, "ShieldDash");
 			if (dl > 0) g.StartDash(mo, n, dl, eff);
 		}
-		bool bashNow = SSQ_Handler.SVI('ssq_bash', 1) != 0 && g.bashCool == 0 && eff >= SSQ_Handler.SV('ssq_bash_speed', 45.0);
+		bool bashNow = (ssq_bash ? 1 : 0) != 0 && g.bashCool == 0 && eff >= ssq_bash_speed;
 		if (!grindNow && !bashNow) return;
 
 		// THE BASH REACHES FURTHER THAN THE GRIND. A shove is the whole shield and your whole
 		// arm behind it, not the rim touching something: ssq_bash_reach opens the disc and its
 		// depth by a fifth for the bash test only. The grind still has to actually be on them.
-		double bashK = max(SSQ_Handler.SV('ssq_bash_reach', 1.2), 1.0);
+		double bashK = max(ssq_bash_reach, 1.0);
 		double bashR = R * bashK;
 		// read above the iterator, like everything else here: SVI is an uncached lookup by name
-		bool los = SSQ_Handler.SVI('ssq_bash_los', 1) != 0;
+		bool los = (ssq_bash_los ? 1 : 0) != 0;
 		// AND THE PLATE WALKS ITS OWN TIC HERE TOO. This loop tested ONE plate centre -- the one
 		// the tic ended at -- while both block paths have walked the plate across its travel all
 		// along (StopsHitscan and DoEffect, and PlateTravel's own comment says

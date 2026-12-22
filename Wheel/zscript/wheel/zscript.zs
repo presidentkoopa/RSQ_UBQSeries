@@ -766,10 +766,10 @@ class wr_Rig : EventHandler
 		// to trust it after a save load.
 		{
 			int mode = 1;
-			let mc = CVar.FindCVar("wr_wheel_mode");
+			let mc = RSQWR_CvKeep.Find("wr_wheel_mode");
 			if (mc) mode = mc.GetInt();
 
-			let sup = CVar.FindCVar("wr_suppress_native_wheel");
+			let sup = RSQWR_CvKeep.Find("wr_suppress_native_wheel");
 			// (performance, 2026-11-27, owner's pick: every handler is handed every event, ~10 a tic in a fight, so this
 			// wrote the cvar ~350 times a second; it is still checked on every event, written only when it differs)
 			if (sup && sup.GetBool() != (mode != 2)) sup.SetBool(mode != 2);
@@ -1453,8 +1453,7 @@ class wr_Rig : EventHandler
 		}
 		double dA = Actor.DeltaAngle(mTurnA, a);
 		double d0 = Actor.DeltaAngle(mTurnH0, h0), d1 = Actor.DeltaAngle(mTurnH1, h1);
-		let sc = CVar.FindCVar("vr_snapTurn");
-		double snap = sc ? sc.GetFloat() : 45.0;
+		double snap = vr_snapTurn;
 		if (cvBool("wr_debug", false) && (abs(dA) > 0.05 || abs(d0) > 0.05 || abs(d1) > 0.05))
 			Console.Printf("RSQ Wheel t%d: turn view %.1f, hands %.1f %.1f, last tic's view turn %.1f", level.maptime, dA, d0, d1, mTurnPend);
 		if (snap > 10.0)
@@ -3713,7 +3712,7 @@ class wr_Rig : EventHandler
 		// wrote was kept. Generations 16..24 never reached a QuestZDoom config, and today's defaults already
 		// hold what they set, so a config without the stamp is only stamped: the player's own values stay.
 		// A future generation goes here, written with setCv (FindCVar) and guarded by `from < N`.
-		let stamp = CVar.FindCVar("wr_cfgver");
+		let stamp = RSQWR_CvKeep.Find("wr_cfgver");
 		if (stamp == null || stamp.GetInt() >= CFG_VERSION) return;
 		int from = stamp.GetInt();
 		// Gen 25 (owner 2026-10-31: "off by default"): the Wheel's own wrist card off; RSQ_GunCards has the watch card.
@@ -3730,7 +3729,7 @@ class wr_Rig : EventHandler
 		// digits with DoomFont words) moves to JFO; a font set the player picked otherwise stays.
 		if (from < 28)
 		{
-			let fs = CVar.FindCVar("wr_fontset");
+			let fs = RSQWR_CvKeep.Find("wr_fontset");
 			if (fs && fs.GetString() ~== "Ermac") fs.SetString("JFO");
 		}
 		// Gen 29 (owner's headset 2026-11-09: "my weapon wheel is unreadable, why? we have all these fonts to pick from"):
@@ -3738,21 +3737,21 @@ class wr_Rig : EventHandler
 		// font (font set Score, tools/gen_score_font.py). A config on JFO or the older default moves; another pick stays.
 		if (from < 29)
 		{
-			let fs = CVar.FindCVar("wr_fontset");
+			let fs = RSQWR_CvKeep.Find("wr_fontset");
 			if (fs && (fs.GetString() ~== "JFO" || fs.GetString() ~== "Ermac")) fs.SetString("Score");
 		}
 		// Gen 30 (11-10, one key): Opens On lost "Whichever key you press" (-1), which with the one key always opened on
 		// the main hand. A config on it (or any value but 1) moves to Main hand: what it already did, now named.
 		if (from < 30)
 		{
-			let oh = CVar.FindCVar("wr_toggle_prefer_hand");
+			let oh = RSQWR_CvKeep.Find("wr_toggle_prefer_hand");
 			if (oh && oh.GetInt() != 1) oh.SetInt(0);
 		}
 		// Gen 31 (owner 11-11 23:56: "change default option to not group cards past a certain point"): Flat Ring Up To
 		// 10 (the old default) becomes 99, so every weapon keeps its own card; a number the player chose stays.
 		if (from < 31)
 		{
-			let sm = CVar.FindCVar("wr_subcards_max");
+			let sm = RSQWR_CvKeep.Find("wr_subcards_max");
 			if (sm && sm.GetInt() == 10) sm.SetInt(99);
 		}
 		// Gen 32 (owner 2026-11-17 08:35: three choices for how weapons go round the wheel, wr_ring_layout): Group by Slot
@@ -3762,9 +3761,9 @@ class wr_Rig : EventHandler
 		// 10, the limit Group When Crowded starts at (99 only stood in for the choice that is its own row now).
 		if (from < 32)
 		{
-			let gs = CVar.FindCVar("wr_group_slots");
-			let sm = CVar.FindCVar("wr_subcards_max");
-			let rl = CVar.FindCVar("wr_ring_layout");
+			let gs = RSQWR_CvKeep.Find("wr_group_slots");
+			let sm = RSQWR_CvKeep.Find("wr_subcards_max");
+			let rl = RSQWR_CvKeep.Find("wr_ring_layout");
 			if (gs && rl && !gs.GetBool())
 				rl.SetInt((sm == null || sm.GetInt() >= 99) ? LAYOUT_OWN : LAYOUT_CROWDED);
 			if (sm && sm.GetInt() == 99) sm.SetInt(10);
@@ -3775,10 +3774,10 @@ class wr_Rig : EventHandler
 		// (no SlowMo) Freeze Without SlowMo on is Frozen and off is Normal.
 		if (from < 33)
 		{
-			let fz = CVar.FindCVar("wr_freeze");
-			let bt = CVar.FindCVar("wr_bullettime");
-			let own = CVar.FindCVar("wr_own_freeze");
-			let tm = CVar.FindCVar("wr_time");
+			let fz = RSQWR_CvKeep.Find("wr_freeze");
+			let bt = RSQWR_CvKeep.Find("wr_bullettime");
+			let own = RSQWR_CvKeep.Find("wr_own_freeze");
+			let tm = RSQWR_CvKeep.Find("wr_time");
 			if (tm)
 			{
 				bool hasSlow = RSQWR_Lookup.Find("RSQSM_Service").Next() != null;
@@ -3792,9 +3791,9 @@ class wr_Rig : EventHandler
 		stamp.SetInt(CFG_VERSION);
 	}
 
-	private static void setCv(string name, double value)
+	private static void setCv(Name name, double value)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		if (c != null) c.SetFloat(value);
 	}
 
@@ -3803,18 +3802,18 @@ class wr_Rig : EventHandler
 	// RSQ: THE LOCAL VALUE. QuestZDoom has no netplay, and on QZD 17.3 a user cvar's per-player
 	// copy (CVar.GetCVar with a player) read 0 for a new bool whose local value was 1 (measured:
 	// wr_models, "player copy 0 local 1"). FindCVar reads what the menu and console set.
-	private static double cv(string name, double fallback)
+	private static double cv(Name name, double fallback)
 	{
-		let c = CVar.FindCVar(name);
+		let c = RSQWR_CvKeep.Find(name);
 		if (c == null) return fallback;
 		return (c.GetRealType() == CVar.CVAR_Bool) ? (c.GetBool() ? 1.0 : 0.0) : c.GetFloat();
 	}
 
 	// A bool cvar holds an int, and GetFloat on one returns zero -- which is why
 	// wr_autoopen read false no matter what it was set to.
-	private static bool cvBool(string name, bool fallback)
+	private static bool cvBool(Name name, bool fallback)
 	{
-		let c = CVar.FindCVar(name);   // RSQ: the local value -- see cv()
+		let c = RSQWR_CvKeep.Find(name);   // RSQ: the local value -- see cv()
 		if (c == null) return fallback;
 		return (c.GetRealType() == CVar.CVAR_Bool) ? c.GetBool() : (c.GetInt() != 0);
 	}
@@ -4206,7 +4205,7 @@ class wr_Rig : EventHandler
 	// WH7: wr_slot_order holds each arranged slot as "slot:Class,Class,...;" (class names, first = the slot's card).
 	static clearscope string slotOrderStr()
 	{
-		let c = CVar.FindCVar("wr_slot_order");
+		let c = RSQWR_CvKeep.Find("wr_slot_order");
 		return c ? c.GetString() : "";
 	}
 
@@ -4263,7 +4262,7 @@ class wr_Rig : EventHandler
 		res = res .. slot .. ":";
 		for (int i = 0; i < v.Size(); ++i) res = res .. (i ? "," : "") .. v[i].GetClassName();
 		res = res .. ";";
-		let c = CVar.FindCVar("wr_slot_order");
+		let c = RSQWR_CvKeep.Find("wr_slot_order");
 		if (c) c.SetString(res);
 	}
 
@@ -9542,7 +9541,7 @@ class wr_Rig : EventHandler
 		// the off hand's own fist in a VR weapon set (BD22 VR-Reloaded's RSQ_Hands) first
 		if (h == 1)
 		{
-			String fcn = "RSQ_Hands";        // a run-time lookup: null when that set is not loaded
+			Name fcn = 'RSQ_Hands';        // a run-time lookup: null when that set is not loaded
 			class<Inventory> fc = fcn;
 			if (fc) bare = Weapon(pmo.FindInventory(fc));
 		}
@@ -10202,7 +10201,7 @@ class wr_Rig : EventHandler
 		a.tics   = -1;
 		if (row == wr_CardProp.FBXFIST && !multiplayer)
 		{
-			let tc = CVar.FindCVar("rsq_hand_tone");   // the local value (cv's note on QZD 17.3's per-player copies)
+			let tc = RSQWR_CvKeep.Find("rsq_hand_tone");   // the local value (cv's note on QZD 17.3's per-player copies)
 			int tone = tc ? clamp(tc.GetInt(), 0, 17) : 0;
 			if (tone > 0 && Wads.CheckNumForFullName(String.Format("models/rsq/fbx/tones/fbx_hand_t%02d.png", tone)) >= 0)
 				a.A_ChangeModel('None', 0, "", 'None', 0, "models/rsq/fbx/tones/", Name(String.Format("fbx_hand_t%02d.png", tone)));

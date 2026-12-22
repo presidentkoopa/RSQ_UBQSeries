@@ -17,7 +17,7 @@ class RSQGB_Series play
 		while (s = it.Next()) if (s.GetClassName() == n) return s;
 		return null;
 	}
-	static bool CvOn(String n, bool d) { let c = CVar.FindCVar(n); return c ? c.GetInt() != 0 : d; }
+	static bool CvOn(Name n, bool d) { let c = RSQGB_CvKeep.Find(n); return c ? c.GetInt() != 0 : d; }
 	// the working level of a player's card (the service's "perk"): 0 unless Expanded Gun Bonsai is on and the card is taken and on
 	static int Perk(PlayerPawn p, String shortName)
 	{
@@ -224,7 +224,7 @@ class RSQGB_Upgrade_GrenadeBelt : RSQGB_CapUpgrade
 	// RSQ Miniboss's won Boss fight (RSQGB_Service "boss.won"): one grenade, with the card taken and on
 	static void BossWon(PlayerPawn p)
 	{
-		String gn = "RSQGN_Ammo";	// by name: a literal would be checked at compile time, and Gun Bonsai VR must load without RSQ Grenade
+		Name gn = 'RSQGN_Ammo';	// by name: a literal would be checked at compile time, and Gun Bonsai VR must load without RSQ Grenade
 		class<Inventory> gc = gn;
 		if (gc && RSQGB_Series.Perk(p, "GrenadeBelt") > 0) p.GiveInventory(gc, 1);
 	}

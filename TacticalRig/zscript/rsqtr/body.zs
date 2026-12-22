@@ -53,8 +53,7 @@ class RSQTR_Body play
 	// out of reach the moment either is changed.
 	static clearscope double Upm()
 	{
-		let c = RSQTR_CvKeep.Find("vr_vunits_per_meter");
-		double v = c ? c.GetFloat() : 34.0;
+		double v = vr_vunits_per_meter;
 		return v > 0 ? v : 34.0;
 	}
 	static clearscope double Ps()
@@ -174,8 +173,7 @@ class RSQTR_Body play
 		if (level.maptime < settleUntil) { yaw = a; turns.Prime(a, h0, h1); roomWHave = false; return; }
 		// The tracking space turned (snap, smooth, or a teleport's new facing): the body turns with it, exactly
 		// (RSQTR_TurnKeeper, 11-03). Never paused: a snap while looking down at a holster still carries the holsters round.
-		let sn = RSQTR_CvKeep.Find("vr_snapTurn");
-		double snapv = sn ? sn.GetFloat() : 45.0;
+		double snapv = vr_snapTurn;
 		double kept;
 		if (snapv > 0 && snapv <= 10 && (stickDir != 0 || level.maptime <= stickUntil))
 		{
@@ -463,10 +461,9 @@ class RSQTR_Body play
 
 	void UpdateSeat(PlayerPawn pmo)
 	{
-		let c = RSQTR_CvKeep.Find("rsqtr_seated");
 		double h = pmo.HmdPosition.y;
 		// this mod's own Seated row (rsqtr_seated) decides
-		seatOn = c && c.GetBool() && h > 0.3;     // no headset height read: the standing rule
+		seatOn = rsqtr_seated && h > 0.3;     // no headset height read: the standing rule
 		UpdateStand(pmo);
 		if (!seatOn) { seatEye = 0; seatLow = 0; return; }
 		seatLow = h < seatEye - SEAT_DROP ? seatLow + 1 : 0;
@@ -508,8 +505,7 @@ class RSQTR_Body play
 		standOn = false;
 		let p = pmo.player;
 		if (!p || seatOn) return;
-		let cb = RSQTR_CvKeep.Find("vr_crouch_use_button");
-		if (cb && !cb.GetBool()) return;          // viewz follows your eyes already
+		if (!vr_crouch_use_button) return;          // viewz follows your eyes already
 		int mode = int(RSQTR_Rig.Num("rsqtr_anchor", p, 1));
 		if (mode == 1 && standEye > 0.3) { standAt = standEye; standOn = true; }
 		else if (mode == 2)
@@ -537,15 +533,13 @@ class RSQTR_Body play
 	{
 		let p = pmo.player;
 		if (!p) return pmo.pos.z;
-		let cb = RSQTR_CvKeep.Find("vr_crouch_use_button");
-		if (!cb || cb.GetBool()) return p.viewz - StandEyeHeight(pmo);
+		if (vr_crouch_use_button) return p.viewz - StandEyeHeight(pmo);
 		return p.viewz - EyeUnits(pmo, pmo.HmdPosition.y);
 	}
 
 	static double EyeUnits(PlayerPawn pmo, double metres)
 	{
-		let ha = RSQTR_CvKeep.Find("vr_height_adjust");
-		return (metres + (ha ? ha.GetFloat() : 0)) * Upm() / Ps();
+		return (metres + (vr_height_adjust)) * Upm() / Ps();
 	}
 
 	Vector3 SeatedHead(PlayerPawn pmo)
@@ -614,8 +608,7 @@ class RSQTR_Body play
 	// A local cvar, read only for local feedback (rumble), never for the playsim.
 	static bool LeftHanded()
 	{
-		let cv = RSQTR_CvKeep.Find("vr_control_scheme");
-		return cv && cv.GetInt() >= 10;
+		return vr_control_scheme >= 10;
 	}
 
 	// Which way the BODY LAYOUT goes where no hand owns the spot (the cigarette pocket, the way a

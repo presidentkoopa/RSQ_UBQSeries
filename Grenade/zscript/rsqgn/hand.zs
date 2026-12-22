@@ -60,8 +60,7 @@ class RSQGN_Geo play
 
 	static double Vu()
 	{
-		let cv = RSQGN_CvKeep.Find("vr_vunits_per_meter");
-		double v = cv ? cv.GetFloat() : 34;
+		double v = vr_vunits_per_meter;
 		return v > 0 ? v : 34;
 	}
 
@@ -106,11 +105,9 @@ class RSQGN_Geo play
 		let p = pmo.player;
 		double vz = p ? p.viewz : pmo.pos.z + pmo.height * 0.9;
 		double hy = pmo.HmdPosition.y;
-		let cb = RSQGN_CvKeep.Find("vr_crouch_use_button");
-		if (p && hy > 0.3 && (!cb || cb.GetBool()))
+		if (p && hy > 0.3 && (vr_crouch_use_button))
 		{
-			let ha = RSQGN_CvKeep.Find("vr_height_adjust");
-			vz += (hy + (ha ? ha.GetFloat() : 0)) * Vu() / Ps(pmo) - StandEyeHeight(pmo);
+			vz += (hy + (vr_height_adjust)) * Vu() / Ps(pmo) - StandEyeHeight(pmo);
 		}
 		return (pmo.pos.x, pmo.pos.y, vz);
 	}
@@ -297,7 +294,7 @@ class RSQGN_Handler : EventHandler
 	// default since 11-16; with it off its grenade does everything and this pack does nothing: Active)
 	static bool BDVR()
 	{
-		String n = "RSG_Handler";
+		Name n = 'RSG_Handler';
 		class<Object> c = n;
 		return c != null;
 	}
@@ -306,8 +303,7 @@ class RSQGN_Handler : EventHandler
 	// BD22 VR Reloaded. BD22 VR reads the same cvar by name and stands ITS grenade down (CVARINFO.txt says the handshake).
 	static bool ReplacesBD()
 	{
-		let cv = RSQGN_CvKeep.Find("rsqgn_replace_bd");
-		if (cv && cv.GetBool()) return true;
+		if (rsqgn_replace_bd) return true;
 		// BD22 VR's own "Use RSQ Grenade Instead" row (rsg_rsq_nade) means the same thing from its side
 		let bd = RSQGN_CvKeep.Find("rsg_rsq_nade");
 		return bd && bd.GetBool();
@@ -316,8 +312,7 @@ class RSQGN_Handler : EventHandler
 	static bool Active()
 	{
 		if (BDVR() && !ReplacesBD()) return false;
-		let cv = RSQGN_CvKeep.Find("rsqgn_on");
-		return !cv || cv.GetBool();
+		return rsqgn_on;
 	}
 
 	// A GRENADE IN A HAND ALWAYS WORKS (owner 2026-11-09 17:41, PC VR with BD22 VR Reloaded: "there is no way to throw
@@ -334,15 +329,15 @@ class RSQGN_Handler : EventHandler
 	}
 	static bool Live() { return Active() || Held(); }
 
-	static bool PFlag(PlayerInfo p, String n, bool d) { let c = RSQGN_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
-	static double PNum(PlayerInfo p, String n, double d) { let c = RSQGN_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
-	static double SNum(String n, double d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetFloat() : d; }
+	static bool PFlag(PlayerInfo p, Name n, bool d) { let c = RSQGN_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	static double PNum(PlayerInfo p, Name n, double d) { let c = RSQGN_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static double SNum(Name n, double d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 	static bool Debug(PlayerInfo p) { return PFlag(p, "rsqgn_debug", false); }
 
 	// SHORT FUSE (Gun Bonsai VR patch): the Fuse row less 0.5 s a level, never under half a second
 	static int FuseTics(Actor who = null)
 	{
-		double s = clamp(SNum("rsqgn_fuse", 3.0), 0.5, 10.0);
+		double s = clamp(rsqgn_fuse, 0.5, 10.0);
 		int lv = RSQGN_Upg.Lv(who, "ShortFuse");
 		if (lv > 0) s = max(0.5, s - RSQGN_Upg.Num("ShortFuse.secs", lv, 0));
 		return int(s * TICRATE);
@@ -402,7 +397,7 @@ class RSQGN_Handler : EventHandler
 		let pmo = players[n].mo;
 		if (!pmo || pmo.FindInventory("RSQGN_Grenade")) return;
 		pmo.GiveInventory("RSQGN_Grenade", 1);
-		int want = clamp(int(SNum("rsqgn_start", 3)), 0, 8);
+		int want = clamp(int(double(rsqgn_start)), 0, 8);
 		int have = pmo.CountInv("RSQGN_Ammo");
 		if (want > have) pmo.GiveInventory("RSQGN_Ammo", want - have);
 		if (Debug(players[n])) Console.Printf("RSQGN equip p%d: grenade + %d (start %d)", n, pmo.CountInv("RSQGN_Ammo"), want);
@@ -946,8 +941,8 @@ class RSQGN_Handler : EventHandler
 		g.dropped = dropped;
 		int bo = RSQGN_Upg.Lv(pmo, "Bounce");
 		g.Gravity = RSQGN_Throw.FALL_GRAVITY;	// ONE STANDARD THROW: a falling thing falls at 0.35 of Doom's
-		g.BounceFactor = clamp(SNum("rsqgn_bounce", 0.5), 0.0, 0.9);
-		g.WallBounceFactor = clamp(SNum("rsqgn_wallbounce", 0.25) + (bo > 0 ? RSQGN_Upg.Num("Bounce.wall", bo, 0) : 0), 0.0, 0.9);	// BOUNCE
+		g.BounceFactor = clamp(rsqgn_bounce, 0.0, 0.9);
+		g.WallBounceFactor = clamp(rsqgn_wallbounce + (bo > 0 ? RSQGN_Upg.Num("Bounce.wall", bo, 0) : 0), 0.0, 0.9);	// BOUNCE
 		if (!dropped)
 		{
 			pmo.A_StartSound("rsqgn/toss", CHAN_WEAPON, CHANF_OVERLAP);

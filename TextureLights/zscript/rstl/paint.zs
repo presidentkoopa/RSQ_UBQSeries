@@ -23,6 +23,7 @@ extend class RSTL_Handler
 
 	override void UiTick()
 	{
+		if (rstl_nopaint == 1 || rstl_nopaint == 3) return;      // TEST: no canvas is touched at all
 		if (!uInit)
 		{
 			uInit = true;
@@ -31,7 +32,10 @@ extend class RSTL_Handler
 			uXf = new("Shape2DTransform");
 			uXf.Scale((16, 16));
 		}
+		BenchTick();      // guard.zs: the frame rate test
 		if (automapactive) return;      // with the automap's fixed pitch the HUD plane can turn edge-on to the eye
+		if (FieldMode()) { FieldPaint(clamp(rstl_fills, 40, 4000) * 3); return; }     // (x 3: the field has seven canvases to fill; x 6 until its fills were joined, 2026-12-22)     // field.zs: no sheets, the surfaces read the light
+		FieldClear();
 		// Each fill is a draw call into a canvas: a tic paints at most rstl_fills of them, nearest canvases first
 		// come first served; a sheet fades in over the next third of a second, so a late row is not seen arriving.
 		int left = clamp(rstl_fills, 40, 4000);
@@ -50,7 +54,8 @@ extend class RSTL_Handler
 			while (uAt[k] < n && left > 0)
 			{
 				int q = runPos[first + uAt[k]];
-				Fill(c, q & 63, q >> 12, (q >> 6) & 63, (q >> 12) + 1, runCol[first + uAt[k]]);
+				int qy = (q >> 12) & 31;
+				Fill(c, q & 63, qy, (q >> 6) & 63, qy + (q >> 17) + 1, runCol[first + uAt[k]]);
 				uAt[k]++; left--;
 			}
 			c.ClearTransform();

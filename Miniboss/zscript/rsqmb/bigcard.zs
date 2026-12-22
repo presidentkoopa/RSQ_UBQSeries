@@ -30,8 +30,8 @@ extend class RSQMB_Handler
 	Array<double> cardSX, cardSY;
 	bool cardSlamDue;
 
-	static clearscope bool CardOn() { return CI('rsqmb_big_card', 1) != 0; }
-	static int CardTics() { return int(clamp(CF('rsqmb_big_card_secs', 3.3), 1.0, 8.0) * TICRATE); }
+	static clearscope bool CardOn() { return (rsqmb_big_card ? 1 : 0) != 0; }
+	static int CardTics() { return int(clamp(rsqmb_big_card_secs, 1.0, 8.0) * TICRATE); }
 
 	// bossfight.zs StartArrival: a Big Boss's card, its landing put back by the card's length. Answers the tics added.
 	int CardPlan(class<Actor> cls, int tier)
@@ -49,7 +49,7 @@ extend class RSQMB_Handler
 		// HP: all its lives as it will be bound (bigfix.zs BigLifeHP's rule, from its default health)
 		let def = GetDefaultByType(cls);
 		int spawn = def ? max(1, def.Health) : 1000;
-		double ttk = clamp(CF('rsqmb_big_ttk', 60), 30, 180), dps = 0;
+		double ttk = clamp(rsqmb_big_ttk, 30, 180), dps = 0;
 		bool any = false;
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
 		{
@@ -59,7 +59,7 @@ extend class RSQMB_Handler
 		}
 		int life = any ? int(min(dps * ttk, 2e8)) : spawn;
 		life = max(life, max(1, spawn / 2));
-		cardHP = int(min(double(life) * clamp(CI('rsqmb_lives', 3), 1, 9), 2e9));
+		cardHP = int(min(double(life) * clamp(rsqmb_lives, 1, 9), 2e9));
 		cardSlamDue = true;
 		if (debug) Console.Printf("RSQMB BIG BOSS CARD t%d: %s (%s, EX-%d, HP %d), %d tics; its landing put back as long", level.maptime, cardName, cardKind, tier, cardHP, len);
 		return len;

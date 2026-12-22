@@ -299,7 +299,7 @@ extend class wr_Rig
 	ui bool webCycleKey(InputEvent e)
 	{
 		if (e.Type != InputEvent.Type_KeyDown) return false;
-		let mc = CVar.FindCVar("wr_wheel_mode");
+		let mc = RSQWR_CvKeep.Find("wr_wheel_mode");
 		if (mc && mc.GetInt() != 1) return false;     // the Wheel switched off: the engine's own next / prev
 		String b = Bindings.GetBinding(e.KeyScan);
 		b = b.MakeLower();
@@ -767,7 +767,7 @@ extend class wr_Rig
 	}
 
 	// the active profile's place r on the body, metres from the eyes: forward, left, up (the Rig's own settings)
-	static double webCv(String n, double d) { let c = CVar.FindCVar(n); return c ? c.GetFloat() : d; }
+	static double webCv(Name n, double d) { let c = RSQWR_CvKeep.Find(n); return c ? c.GetFloat() : d; }
 
 	static double webEase(double t) { t = clamp(t, 0.0, 1.0); return 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t); }
 

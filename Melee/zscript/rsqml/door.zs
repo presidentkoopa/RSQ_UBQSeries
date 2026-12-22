@@ -277,6 +277,15 @@ class RSQML_Door : StaticEventHandler
 				held[h] = -1; onFace[h] = false; pressWas[h] = false; swTried[h] = -1;
 				continue;
 			}
+			// NOTHING TO DO (nearly every tic): no door held, none at the hand, no grip, no Use, palm not turned out
+			Line face = held[h] < 0 ? FindDoor(hp) : null;
+			if (held[h] < 0 && !face && !useDown && !gripDown[n * 2 + h] && !PalmOut(pmo, h))
+			{
+				onFace[h] = false; pressWas[h] = false; tried[h] = -1; swTried[h] = -1;
+				handAt[h] = (handAt[h] + 1) % 8;
+				handZ[h * 8 + handAt[h]] = hp.z;
+				continue;
+			}
 			// ANY HAND LIFTS (owner 2026-12-12): a gun hand, a fist or an empty hand. A hand carrying something (Distance
 			// Grab's carry, the Headlock) never takes a door or flips a switch (a held door is kept).
 			bool busy = HandBusy(pmo, h);
@@ -290,9 +299,6 @@ class RSQML_Door : StaticEventHandler
 			// never STARTS a hold there (a held door is not dropped by drifting into one).
 			// Asked of the rig by name; no rig, no holsters.
 			bool inRegion = RigRegion(pmo, h) >= 0;
-			// the door face is looked up once a tic and kept for the take-hold below (BD22 VR's performance pass)
-			Line face = null;
-			if (held[h] < 0) face = FindDoor(hp);
 			onFace[h] = face != null && !inRegion;
 
 			if (!pressing) tried[h] = -1;
@@ -607,7 +613,7 @@ class RSQML_Door : StaticEventHandler
 		}
 	}
 
-	private ui void Refresh(String cv, String def, PlayerInfo me, out Array<int> keys, out String from)
+	private ui void Refresh(Name cv, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
 		let c = RSQML_CvKeep.Get(cv, me);
 		String s = c ? c.GetString() : def;
