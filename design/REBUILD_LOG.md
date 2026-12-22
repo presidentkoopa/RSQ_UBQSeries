@@ -136,3 +136,18 @@
   15 body pieces, ONE surface each, 12,067 triangles in all (torso 3,440; shins 1,061 each; head 815; hands 770 each). Rig av1 (his full order with RSQ_Avatar in place of RSQ_TacticalRig, his settings file, idle then a fight):
   starts, no script errors; its own debug line: **the body's tic 143-155 microseconds on the Linux rig** (about 0.045 ms on his PC at 3.4x), 3 of 15 pieces in view looking level, 68 sphere tests.
   Its code already keeps its settings (FindCVars), culls, and looks for the rig's torso once in RIG_LOOK tics. The Rig inside it was 0.66 ms a tic idle (12-03): four times the body. NEXT: prof4.py on this pack for today's split, hands posed.
+- 20:02 RSQ AVATAR, THE "BEFORE" (prof4.py clocks round every handler of the pack; rig p_av: his full order, his settings file, hands at the rig's rest pose; ms a tic on the Linux rig, his PC is about 3.4 times faster):
+  the whole pack: idle 1.43, fight 1.39 (7 and 6 reports).
+  | handler | idle | fight |
+  | RSQTR_Rig.WorldTick | 0.868 | 0.840 |
+  | RSQTR_Torso.WorldTick | 0.170 | 0.164 |   <- the Rig's own torso, worked out every tic although the Avatar's torso stands in for it and hides it
+  | RSQAV_Handler.WorldTick (the body) | 0.118 | 0.118 |
+  | RSQTR_MirrorBody.WorldTick | 0.073 | |
+  | RSQTR_Cig.WorldTick | 0.070 | |
+  | RSQTR_Keyring.WorldTick | 0.056 | |
+  | RSQTR_Mirror.WorldTick | 0.024 | |
+  | RSQTR_ThrowSampler.WorldTick | 0.024 | |   <- dead; already removed on rebuild-lane
+  | RSQTR_HandSync.RenderOverlay | 0.023 a frame | |   (RSQAV_HandSync runs beside it: two copies in one pack)
+  So on his PC the pack is roughly 0.4 ms a tic, paid on every frame (r_ticstability). The Rig's main handler is 60% of it.
+  FIRST CANDIDATES, none done: (1) the Rig's torso sleeps while the Avatar's torso is worn (0.17); (2) the throw tracker out (0.024; merge rebuild-lane's Rig clean-up into the Avatar's base);
+  (3) one HandSync; (4) MirrorBody only with a mirror about (0.07); (5) the Rig's main tick: the report's steps 1 and 2 (draw only what shows; state on change).
