@@ -195,6 +195,26 @@
 >   needs design work WITH him.** Stop building new screens from them unasked. A goal screen copied from render 18 was
 >   started and thrown away, never committed. Next step is his: which screen to work on, and what he wants it to be.
 >   No scheduled check-ins are running; do not start building again until he says what.
+> - **Owner, 22:25 to 22:39 (newest).** "fuck you this is what you're for" and "what the fuck was the point of all the
+>   fuckin arcade research": **designing these screens is this session's job; do not hand it back to him and do not
+>   copy the renders. Design from: his renders' direction (colour, chunky letters, tape, energy), what real machines do
+>   (the two research reports, the disc), and what the game truly knows. No invented flavour text.** "set reminders
+>   to try not to drift": a drift-check reminder runs every 15 minutes while a job is open; one job at a time.
+>   Then, pointing at the room's boards and renders 03, 04, 24: **"monsters items and secrets, turn this shit up to 11.
+>   consider it an art project."**
+>   BUILT (all pushed): (a) the end of a route: totals on the card (`run.zs` tKills/tTics/tCont/tScore, the map just
+>   left held as p* until the room finds it won), `tally.zs`: the tally counting up on the room's boards, then the
+>   ranking (RANK NAME SCORE ROUTE, `rsqas_rank`, best five), and the title's RANKING row opens `RSQAS_RankMenu`.
+>   (b) `roomart.zs`: **each offered map is read from its own lumps without loading it** (`RSQAS_MapData`: THINGS,
+>   LINEDEFS, VERTEXES, SECTORS; Doom and Hexen format, WAD or maps/NAME.wad in a pk3; skill flags honoured) and the
+>   room shows, per lane: a tape with name and author, THE MAP DRAWN from its lines in the lane's colour (a 64 x 40 grid
+>   of flat pieces, coming in), its name, MONSTERS / ITEMS / SECRETS racing and locking, and the map's own monster kinds
+>   standing in the lane's mouth at true size; between them the stage and the route's fifteen places. About 540 actors.
+>   Canvas textures do NOT draw on this engine/rig (tested: stays black), hence the flat pieces.
+>   Rig: whole route (5 picks, clear, tally, 5 rooms of art), straight run with the shipped Miniboss unchanged.
+>   GAPS: a UDMF map shows its name only (no drawing, no counts); items and monsters are counted by Doom's own
+>   editor numbers, so a pack's new monsters or items are not counted; the tally showed zeros (the test driver kills
+>   nothing); the title's ranking page not pictured; frame cost of 540 actors on a Quest not measured; headset unseen.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

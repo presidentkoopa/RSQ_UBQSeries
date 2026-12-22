@@ -11,3 +11,4 @@ version "4.14"
 #include "zscript/rsqas/stagecard.zs" // RSQAS_StageCard: the card a route map opens with (STAGE:n, the name, the count)
 #include "zscript/rsqas/continue.zs"  // RSQAS_Continue: CONTINUE? 9 to 0 and GAME OVER when the player falls on a route map
 #include "zscript/rsqas/tally.zs"     // RSQAS_Tally: the end of a route: the tally, then the ranking
+#include "zscript/rsqas/roomart.zs"   // RSQAS_RoomArt: the route room's two cards: each map drawn, its monsters, items and secrets
