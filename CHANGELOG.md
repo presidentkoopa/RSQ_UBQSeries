@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Gun Cards: its settings are found once (rig-run, not headset tested)
+
+- Its 24 settings were looked up by name every tic. Each is found once now and only read after that. Nothing to see.
+- The wrist card drawn by models (your word of 11-15) is the real gain in this mod and is not built yet: it is shown to you first.
+
 ## 2026-12-22 RSQ Score: the HUD only draws (rig-proven, not headset tested)
 
 - Every frame the Score HUD found its fonts and colors by name, looked for your tracker in your whole inventory, and made each bonus row's "+N" as text, twice. Now all of that is kept and made again only when the number behind it changes.

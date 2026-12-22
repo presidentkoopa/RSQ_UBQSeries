@@ -1119,20 +1119,66 @@ class RSQGC_GunCard : EventHandler
 	bool sAliveOff;
 	double sAlpha, sTiltMax, sVUnits, sLowFrac;
 	int mFuse[2];
+	// (2026-12-22, design/codereads/GunCards.md step 4: each of these 24 settings was found by its name every tic. A setting's
+	// object is the same for the whole session, so each is found once and only read after that: the same values.)
+	private transient CVar rc[24];
+	private transient bool rcHave;
 	void ReadTic()
 	{
-		sShowHands = ci("rsqgc_show_hands", 0); sWatch = ci("rsqgc_watch", 1); sCard = ci("rsqgc_card", 1);
-		sLook = ci("rsqgc_look", 1); sHands = ci("rsqgc_hands", 0); sHideEye = ci("rsqgc_hide_eye", 0);
-		sWorld = ci("rsqgc_world", 0); sDebug = ci("rsqgc_debug_log", 0); sFade = ci("rsqgc_fade", 4);
-		sWatchShows = ci("rsqgc_watch_shows", 0); sTint = ci("rsqgc_tint", 0); sColor = ci("rsqgc_color", 0);
-		sStyle = ci("rsqgc_style", 0); sSmallFont = ci("rsqgc_small_font", 0); sLabel = ci("rsqgc_label", 1);
-		sTextQ = ci("rsqgc_text_q", 0); sTilt = ci("rsqgc_tilt", 0); sScheme = vr_control_scheme;
-		sLinger = ci("rsqgc_linger", 70); sLowWarn = ci("rsqgc_lowwarn", 1);
-		let c = RSQGC_CvKeep.Find("rsqgc_alive");
-		sAliveOff = c && !c.GetBool();
-		sAlpha = cv("rsqgc_alpha", 0.85); sTiltMax = cv("rsqgc_tilt_max", 20); sVUnits = vr_vunits_per_meter;
-		sLowFrac = cv("rsqgc_lowammo_frac", 0.25);
-		sFx = ci("rsqgc_fx", 1);
+		if (!rcHave)
+		{
+			rcHave = true;
+			rc[0] = RSQGC_CvKeep.Find("rsqgc_show_hands");
+			rc[1] = RSQGC_CvKeep.Find("rsqgc_watch");
+			rc[2] = RSQGC_CvKeep.Find("rsqgc_card");
+			rc[3] = RSQGC_CvKeep.Find("rsqgc_look");
+			rc[4] = RSQGC_CvKeep.Find("rsqgc_hands");
+			rc[5] = RSQGC_CvKeep.Find("rsqgc_hide_eye");
+			rc[6] = RSQGC_CvKeep.Find("rsqgc_world");
+			rc[7] = RSQGC_CvKeep.Find("rsqgc_debug_log");
+			rc[8] = RSQGC_CvKeep.Find("rsqgc_fade");
+			rc[9] = RSQGC_CvKeep.Find("rsqgc_watch_shows");
+			rc[10] = RSQGC_CvKeep.Find("rsqgc_tint");
+			rc[11] = RSQGC_CvKeep.Find("rsqgc_color");
+			rc[12] = RSQGC_CvKeep.Find("rsqgc_style");
+			rc[13] = RSQGC_CvKeep.Find("rsqgc_small_font");
+			rc[14] = RSQGC_CvKeep.Find("rsqgc_label");
+			rc[15] = RSQGC_CvKeep.Find("rsqgc_text_q");
+			rc[16] = RSQGC_CvKeep.Find("rsqgc_tilt");
+			rc[17] = RSQGC_CvKeep.Find("rsqgc_linger");
+			rc[18] = RSQGC_CvKeep.Find("rsqgc_lowwarn");
+			rc[19] = RSQGC_CvKeep.Find("rsqgc_alpha");
+			rc[20] = RSQGC_CvKeep.Find("rsqgc_tilt_max");
+			rc[21] = RSQGC_CvKeep.Find("rsqgc_lowammo_frac");
+			rc[22] = RSQGC_CvKeep.Find("rsqgc_fx");
+			rc[23] = RSQGC_CvKeep.Find("rsqgc_alive");
+		}
+		sShowHands = rc[0] ? rc[0].GetInt() : 0;
+		sWatch = rc[1] ? rc[1].GetInt() : 1;
+		sCard = rc[2] ? rc[2].GetInt() : 1;
+		sLook = rc[3] ? rc[3].GetInt() : 1;
+		sHands = rc[4] ? rc[4].GetInt() : 0;
+		sHideEye = rc[5] ? rc[5].GetInt() : 0;
+		sWorld = rc[6] ? rc[6].GetInt() : 0;
+		sDebug = rc[7] ? rc[7].GetInt() : 0;
+		sFade = rc[8] ? rc[8].GetInt() : 4;
+		sWatchShows = rc[9] ? rc[9].GetInt() : 0;
+		sTint = rc[10] ? rc[10].GetInt() : 0;
+		sColor = rc[11] ? rc[11].GetInt() : 0;
+		sStyle = rc[12] ? rc[12].GetInt() : 0;
+		sSmallFont = rc[13] ? rc[13].GetInt() : 0;
+		sLabel = rc[14] ? rc[14].GetInt() : 1;
+		sTextQ = rc[15] ? rc[15].GetInt() : 0;
+		sTilt = rc[16] ? rc[16].GetInt() : 0;
+		sLinger = rc[17] ? rc[17].GetInt() : 70;
+		sLowWarn = rc[18] ? rc[18].GetInt() : 1;
+		sAlpha = rc[19] ? rc[19].GetFloat() : 0.85;
+		sTiltMax = rc[20] ? rc[20].GetFloat() : 20;
+		sLowFrac = rc[21] ? rc[21].GetFloat() : 0.25;
+		sFx = rc[22] ? rc[22].GetInt() : 1;
+		sScheme = vr_control_scheme;
+		sVUnits = vr_vunits_per_meter;
+		sAliveOff = rc[23] && !rc[23].GetBool();
 	}
 	// the statics above, from this tic's settings
 	double AlphaT(int hand)
