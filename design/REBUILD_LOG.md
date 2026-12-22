@@ -120,3 +120,6 @@
 - 19:45 Owner on Melee's nine old moves: "I want some of them back". So NOTHING is deleted in Melee. Which ones, and how they are unlocked (default on? a Melee row each?), is his to say; its own job after the clean-up.
   The Boxing Gloves path (slappers.zs:111, held off) also stays untouched until then.
 - Piece 1 left: 1C Saber (sprite sets S, L, M, N: files, MODELDEF blocks and names in ONE step), then 1E READMEs, CHANGELOG, the delivery. 1D (tier art) only with the start time in hand: ask.
+- 19:39 Owner, Melee: "just 9" = DEMPSEY comes back; confirmed "yes" to: on by default, its own On/Off row in Melee's menu, the glove's re-hit wait 4 tics (6 normally) in a run of alternating hooks each inside 21 tics;
+  the other eight (Star Punch, Juggle, Catch, Parry, Release, Taunt, Slam, Headlock Uppercut) DELETED. After the clean-up build; shown on the rig old against new first.
+  His message ended "yes, and": the rest did not arrive. Asked.
