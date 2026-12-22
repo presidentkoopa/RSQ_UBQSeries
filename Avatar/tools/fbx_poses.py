@@ -12,7 +12,7 @@ every grip it solves (.vrhandpose, hand.engine_pose). This writes tools/handpose
 standing poses, taken from Forge2's hand (the FBX's own open hand and fist, and Forge2's free-hand poses). A gun's own
 grips are not written here: the .vrhandpose file Forge2 wrote for the gun goes into poses/ as it is. tools/bake.py
 bends the body's own finger bones by every line it finds in both places and writes each pose as a frame of the hand
-model, because stock QuestZDoom cannot bend a bone while it runs.
+model. (It can bend one while it runs: tools/fingers.py, 2026-12-22.)
 """
 import os, sys
 if len(sys.argv) < 2: sys.exit('usage: fbx_poses.py <Forge2 checkout> [the Avatar folder]')

@@ -185,6 +185,24 @@ class RSQAV_ArmNow play
 		return n.uT, n.uR;
 	}
 
+	// for a layer on the main controller that is to be where the OTHER controller is: a hand that the engine must not drop when a gun is steadied, or one
+	// with bones in it (an animation belongs to an actor, so that hand is an actor of its own). Its model: a right hand's, Scale 1 1 1, Offset 0 -30 -5
+	static ui Vector3, Vector3 PlaceOther(Weapon w, double f)
+	{
+		let av = RSQAV_Handler(EventHandler.Find("RSQAV_Handler"));
+		let pmo = w ? PlayerPawn(w.owner) : null;
+		let n = av && pmo ? av.armNow[1] : null;
+		if (!n || n.cm <= 0) return (0, 0, 0), (0, 0, 0);
+		n.pivot = w.ModifyBobPivotLayer3D(0, f);
+		Vector3 c, cx, cy, cz, h, hx, hy, hz;
+		[c, cx, cy, cz] = Controller(pmo, 0, f, n.ps);
+		[h, hx, hy, hz] = Controller(pmo, 1, f, n.ps);
+		if (n.left) { hx = -hx; hy = -hy; }                             // (Turn takes it for a piece mirrored along the hinge: a hand is, side to side)
+		Vector3 t, r;
+		[t, r] = n.Turn(h, hx, hy, hz, c, cx, cy, cz);
+		return t, r;
+	}
+
 	// ------------------------------------------------------------------ the layers themselves, a tic
 
 	// one layer of `w`'s, or none

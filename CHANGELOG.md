@@ -30,6 +30,8 @@ All five: the Doom Slayer, B.J. Blazkowicz, Indiana Jones, Simon Belmont, Little
 - **B.J.'s left hand holds the front of each gun**, 30 of them: under the forend or tube, round a front handle, round the gun hand on a pistol. It
   rides the kick and the trench gun's pump. It also closes on each magazine, drum and tank as he reloads.
 - **B.J.'s trigger finger pulls.** The Panzerfaust and Nebelwerfer are held from underneath.
+- **B.J.'s fingers move** from hold to hold instead of jumping (Moving Fingers, on), a trial of Forge 2's one hand. The other bodies wait for a verdict from the
+  headset.
 - **Show Damage** (on): blood, cuts and dirt as your health drops, bruises on Little Mac; gone again as it rises.
 - **Shine** (on): sweat, leather, metal and wet blood catch the light as you move. Off, no shader runs: try that if a Quest stutters.
 - **The Slayer's arms in Brutal Doom** are drawn with his hands, every frame. Needs BD22 VR Reloaded 3.0.6.17 with the new RSQ_Avatar_BD22.
