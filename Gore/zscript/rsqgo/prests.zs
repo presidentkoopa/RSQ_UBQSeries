@@ -142,6 +142,7 @@ extend class RSQGO_Manager
 	int prTNext;
 	int prAsleep;                   // sleepers now
 	// 2026-12-22
+	transient int prGrace;          // nothing sleeps before this tic (parents_rests.zs: a game whose scripts walk the map at its start)
 	transient int prTickAt;         // the map tic of the last PrTick
 	transient Array<Actor> prLateA; // hit inside the thinkers: awake from the next tic
 	transient Array<int> prLateX;
@@ -184,6 +185,7 @@ extend class RSQGO_Manager
 				// the engine's own map markers: nothing to see, nothing to do, and a script finds them by TID asleep or not
 				PrAdd('MapSpot', PK_STILL | PK_MARK);
 				PrAdd('SoundEnvironment', PK_STILL | PK_MARK);
+				PrDeh();
 			}
 			// a save from before the clock (2026-12-21): its due tics were map tics
 			if (prClock == 0) prClock = level.maptime;
@@ -192,6 +194,26 @@ extend class RSQGO_Manager
 			if (rsqgo_debug && prSeen == 2) Console.Printf("[RSQGO] A game not built on Brutal Doom: %d of its classes sleep when nothing changes", prKind.CountUsed());
 		}
 		return prSeen == 2;
+	}
+
+	// A DEHACKED patch that changes frames (Pirate Doom 2: 551 of them) can make a torch's loop shoot or look for you, and no script can
+	// see what a frame does: where one is loaded, the engine's own things sleep on a -1 frame only
+	private void PrDeh()
+	{
+		int l = -1;
+		while ((l = Wads.FindLump("DEHACKED", l + 1)) >= 0)
+		{
+			String t = Wads.ReadLump(l);
+			if (t.IndexOf("\nFrame ") < 0 && t.IndexOf("[CODEPTR]") < 0) continue;
+			for (int i = 0; i < RSQGO_ParentsRests.ENG_LOOPS.Size(); i++)
+			{
+				Name n = RSQGO_ParentsRests.ENG_LOOPS[i];
+				int k = prKind.GetIfExists(n);
+				if (k) prKind.Insert(n, k & ~(PK_LOOP | PK_SPLOOP | PK_TIMED));
+			}
+			if (rsqgo_debug) Console.Printf("[RSQGO] A DEHACKED patch changes frames: the engine's own things sleep only where they stand still");
+			return;
+		}
 	}
 
 	// CheckReplacement (manager.zs), first of all: ZBloody Hell's invisible BloodPool is never kept (RSQGO_Gone). Not
@@ -222,7 +244,9 @@ extend class RSQGO_Manager
 		int k = prKind.GetIfExists(a.GetClassName());
 		if (!k) return;
 		if (k & PK_LOOKER) { LkAdd(a); k &= ~PK_LOOKER; if (!k) return; }
+		if (k & PK_SPRAY) { spA.Push(a); spHeld.Push(0); k &= ~PK_SPRAY; if (!k) return; }     // flecks.zs
 		if (k & PK_PROX) { pxA.Push(a); return; }
+		if (k & (PK_FOLLOW | PK_FOLLOWT)) { FoAdd(a, (k & PK_FOLLOWT) != 0); return; }     // follow.zs
 		if (k & PK_LFX) { LfSpawned(a, k); return; }      // lfx.zs (gone in a moment: a sleep in it costs more than it saves)
 		if (k & PK_HEAD) { HbAdd(a); return; }
 		if (k & PK_STREAK) { if (rsqgo_fx_combat) prStk.Push(a); return; }
@@ -407,6 +431,7 @@ extend class RSQGO_Manager
 		if (a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0) return false;
 		if (!a.bNoGravity && a.pos.z > a.floorz) return false;
 		if (a.player || a.bIsMonster) return false;
+		if (a.bVisibilityPulse) return false;       // the engine's Tick fades it up and down (a blur sphere, 2026-12-22)
 		let s = a.CurSector;
 		if (!s) return false;
 		if (s.floordata || s.ceilingdata) return false;
@@ -677,6 +702,8 @@ extend class RSQGO_Manager
 		LfTick();
 		LkTick(now);
 		if (pxA.Size()) PxTick();
+		if (spA.Size()) SpTick(rsqgo_lfx_blood);
+		if (foA.Size()) FoTick((sw & 2) != 0);
 		// due now: the frame runs out on this tic's own tick
 		if (prRing.Size() == PR_RING)
 		{
@@ -735,7 +762,7 @@ extend class RSQGO_Manager
 		}
 		// the watched: a quarter of the list a tic (a rest lasts PR_MIN tics or more)
 		int n = prW.Size();
-		int todo = (n + 3) / 4;
+		int todo = now < prGrace ? 0 : (n + 3) / 4;
 		if (prWNext >= n) prWNext = 0;
 		for (int k = 0; k < todo && prW.Size(); k++)
 		{
@@ -803,8 +830,8 @@ extend class RSQGO_Manager
 
 	String PrDebugText()
 	{
-		String s = String.Format("\cfRSQ Sleep\c- asleep %d (%d loops, %d groups) | watched %d | %d fell asleep, %d frames stepped asleep, %d woke early | %d streaks | %d BloodPools skipped | %.3f ms a tic",
-			prAsleep, prL.Size(), prG.Size(), prW.Size(), prStatPark, prStatWake, prStatEarly, prStatStreak, prStatSkip, prMs / DEBUG_EVERY);
+		String s = String.Format("\cfRSQ Sleep\c- asleep %d (%d loops, %d groups) | watched %d | %d fell asleep, %d frames stepped asleep, %d woke early | %d streaks | %d BloodPools skipped | %d of %d riders rest | %.3f ms a tic",
+			prAsleep, prL.Size(), prG.Size(), prW.Size(), prStatPark, prStatWake, prStatEarly, prStatStreak, prStatSkip, FoAsleep(), foA.Size(), prMs / DEBUG_EVERY);
 		prStatPark = prStatWake = prStatEarly = prStatSkip = prStatStreak = 0;
 		prMs = 0;
 		return s;

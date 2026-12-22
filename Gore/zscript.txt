@@ -13,6 +13,7 @@ version "4.12"
 #include "zscript/rsqgo/cards.zs"
 #include "zscript/rsqgo/cards_bw.zs"   // generated: Brutal Wolfenstein II's own phase 1 set (tools/gen_parent_bw.py)
 #include "zscript/rsqgo/parents.zs"   // generated: what another parent mod keeps for itself (tools/parent_skip.py)
+#include "zscript/rsqgo/parents_bd.zs"   // generated: Brutal Doom 21 and 21 Lite, and which parent is loaded (tools/gen_parent_bd.py)
 #include "zscript/rsqgo/manager.zs"
 #include "zscript/rsqgo/emit.zs"
 #include "zscript/rsqgo/rsmenu.zs"
@@ -40,3 +41,4 @@ version "4.12"
 #include "zscript/rsqgo/prests.zs"
 #include "zscript/rsqgo/lfx.zs"
 #include "zscript/rsqgo/flecks.zs"
+#include "zscript/rsqgo/follow.zs"

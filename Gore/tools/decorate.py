@@ -12,6 +12,7 @@ Class names are case-insensitive everywhere (keys are lower case; the record kee
 A class defined twice keeps its FIRST definition, as the engine does (thingdef_parse.cpp: the later one is renamed
 'Name@file' with a warning); the later definitions are kept in `dups` for the report.
 """
+import os
 import re
 import zipfile
 import posixpath
@@ -23,6 +24,7 @@ JUMP_RE = re.compile(r'\bA_(?:Jump\w*|Check\w*)\s*\(', re.I)
 MODIFIERS = {'bright', 'fast', 'slow', 'nodelay', 'canraise'}
 MODIFIERS_ARGS = {'light', 'offset'}
 FLOW = {'stop', 'loop', 'wait', 'fail'}
+LOOP_ENDS = os.environ.get('RSQGO_LOOP_ENDS') == '1'
 
 
 # ------------------------------------------------------------------ text helpers
@@ -163,7 +165,9 @@ def parse_states(t):
         for lb in pending:
             st.labels[lb] = ('flow', f)
         pending.clear()
-        if st.S:
+        # A `Label: goto X` after a loop is the label's own: the loop before it has ended already. Read so for the games of 2026-12-22 on
+        # (LOOP_ENDS); Brutal Doom 22's tables were made without it and one class would change (XDeathDarkImpArm2Green, a limb's flight)
+        if st.S and (st.nxt[-1] == ('seq',) or not LOOP_ENDS):
             st.nxt[-1] = f
 
     while True:

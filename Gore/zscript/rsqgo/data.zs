@@ -179,15 +179,15 @@ class RSQGO_Data play
 		BuildTexBW();           // Brutal Wolfenstein II's own set (cards_bw.zs), numbered from 0 and moved here
 		BuildCardsBW();
 		texBase = 0; cardBase = 0;
-		Class<Actor> mark = RSQGO_Parents.BW_MARK[0];
-		parentBW = mark != null;
-		if (parentBW) for (int i = 0; i < RSQGO_Parents.BW_SKIP.Size(); i++) bwSkip.Insert(RSQGO_Parents.BW_SKIP[i], 1);
+		int pw = RSQGO_ParentsBD.Which();      // Brutal Doom 21 and 21 Lite have a list alone (2026-12-22)
+		parentBW = pw != 0;
+		RSQGO_ParentsBD.Skip(pw, bwSkip);
 		for (int c = 0; c < cName.Size(); c++)
 		{
 			String cn = (c >= bwC0 ? "RSQGO_W_" : "RSQGO_K_") .. cName[c];
 			Class<Actor> cl = cn;
 			cCls.Push(cl);
-			if (cl && c >= bwC0) byNameBW.Insert(cName[c], c);
+			if (cl && c >= bwC0) { if (pw == 1) byNameBW.Insert(cName[c], c); }
 			else if (cl) byName.Insert(cName[c], c);
 		}
 		for (int k = 0; k < kCls.Size(); k++)
