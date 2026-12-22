@@ -53,6 +53,9 @@
 //                 the player's pawn (none: the console player's). Every scope; RSQ Score's DMG readout reads it (owner 2026-12-07)
 //   power.colour  the colour's part alone, permille
 //   power.comeback  the comeback's tics left (0 none)
+//   bigcard.start / bigcard.end / bigcard.hp / bigcard.tier   the Big Boss arrival card's map tics (start 0: none), the
+//                 health and EX tier on it; GetString "bigcard.name" / "bigcard.kind" its name and kind. RSQ Arcade
+//                 Systems writes the arrival from these and this mod's own card stands down (bigcard.zs ArcadeDraws)
 // GetObject("boss", "", 0, 0, thrall) -> the thrall's miniboss; ("boss", "", n) -> the n-th miniboss.
 // GetObject("thrall", "", n, 0, miniboss) -> its n-th thrall (dead or alive), null past the end.
 // GetObject("fight.target", "", 0, 0, player) -> RSQ SlowMo DOWN's target in a miniboss fight (design/
@@ -79,6 +82,12 @@ class RSQMB_Service : Service
 	{
 		let h = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
 		if (!h) return -1;
+		// THE BIG BOSS ARRIVAL, for RSQ Arcade Systems' warning (bigcard.zs): the map tics the arrival card stands from and
+		// to (0: none planned), the health and EX tier it shows
+		if (request ~== "bigcard.start") return (h.cardEnd > 0 && RSQMB_Handler.CardOn()) ? h.cardStart : 0;
+		if (request ~== "bigcard.end") return h.cardEnd;
+		if (request ~== "bigcard.hp") return h.cardHP;
+		if (request ~== "bigcard.tier") return h.cardTier;
 		let a = Actor(objectArg);
 		let b = BossOf(a);
 		bool isBoss = b && a && b.mb == a && !b.done && a.health > 0;
@@ -218,6 +227,11 @@ class RSQMB_Service : Service
 	{
 		// "bigname", stringArg its class: a Big Boss's own name (bigkit.zs), "" if it has none (RSQ VisualRewards' banner)
 		if (request ~== "bigname") { let k = RSQMB_BigKit.Lookup(stringArg); return k ? k.Card() : ""; }
+		if (request ~== "bigcard.name" || request ~== "bigcard.kind")
+		{
+			let h = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
+			return !h ? "" : (request ~== "bigcard.name") ? h.cardName : h.cardKind;
+		}
 		if (!(request ~== "powers")) return "";
 		let b = BossOf(objectArg);
 		if (!b) return "";

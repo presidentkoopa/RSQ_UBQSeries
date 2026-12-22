@@ -30,6 +30,11 @@ extend class RSQMB_Handler
 	Array<double> cardSX, cardSY;
 	bool cardSlamDue;
 
+	// RSQ ARCADE SYSTEMS TAKES THE ARRIVAL (owner 2026-12-21 21:36: "Replace the card"): while its RSQAS_BigWarnService is
+	// loaded (found by name, nothing links) this card is not drawn; the landing still waits the card's length, slowed and
+	// dark, and Arcade Systems writes its warning over those tics from the service's "bigcard.*" answers (service.zs).
+	static ui bool ArcadeDraws() { let it = ServiceIterator.Find("RSQAS_BigWarnService"); return it && it.Next() != null; }
+
 	static clearscope bool CardOn() { return CI('rsqmb_big_card', 1) != 0; }
 	static int CardTics() { return int(clamp(CF('rsqmb_big_card_secs', 3.3), 1.0, 8.0) * TICRATE); }
 
@@ -146,6 +151,7 @@ extend class RSQMB_Handler
 		if (cardEnd <= 0) return;
 		double t = level.maptime + e.FracTic;
 		if (t < cardStart || t > cardEnd + 10) return;
+		if (ArcadeDraws()) return;     // RSQ Arcade Systems writes the Big Boss's arrival itself (its bigwarn.zs)
 		TextureID wh = TexMan.CheckForTexture("RSQMBWH", TexMan.Type_Any);
 		if (!wh.IsValid()) return;
 		double len = max(1, cardEnd - cardStart);

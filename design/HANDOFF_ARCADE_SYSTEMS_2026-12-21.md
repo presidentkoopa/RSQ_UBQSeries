@@ -140,6 +140,20 @@
 >   unchanged and silent. The worker's own run saw 9 to 0, GAME OVER and the title. NOT proven: where the text sits
 >   for a real head after death (the rig's fallen eye is 6 units up), fire during GAME OVER still restarts the map,
 >   netplay (idle by code), saves mid-count.
+> - **The Big Boss warning, 21:50 (newest).** Owner 21:36, asked where the Silvergun warning goes beside RSQ Miniboss's
+>   own Big Boss arrival card: **"Replace the card"**. Built: `ArcadeSystems/zscript/rsqas/bigwarn.zs` (`RSQAS_BigWarn`,
+>   and `RSQAS_BigWarnService`, whose being loaded is the sign). **RSQ Miniboss source changed on this branch**:
+>   `bigcard.zs` does not draw its card while that service is loaded (`ArcadeDraws`), and `service.zs` answers
+>   "bigcard.start/end/hp/tier" and GetString "bigcard.name/kind". The landing still waits the card's length, slowed and
+>   dark; the warning is written in the air ahead of the player for those tics (WARNING / ENCOUNTERED AN ASSAILANT. /
+>   its name / BE ATTITUDE FOR GAINS... / 1:HP n / 2:its kind / 3:WEAK POINT 3), typed to fit, figures lock, fades
+>   before the landing. Rig (Miniboss built from this branch, a Big Boss called in by the test doors on MAP01): the
+>   warning shows, Miniboss's card does not, the boss lands after. Route 5 picks and route clear; straight run with
+>   the SHIPPED Miniboss unchanged (no warning there: it has no such requests, its own card plays).
+>   **It reaches players only when RSQ_Miniboss.pk3 is rebuilt from a branch that has these two Miniboss files' changes
+>   and the economy lane's work; not rebuilt or delivered from here.** Not checked: with RSQ Monsters' real EX bosses
+>   and long names, with SlowMo and Glow In The Dark loaded (the dark behind the letters), netplay, the headset
+>   (the page is placed along the pawn's angle).
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

@@ -1,26 +1,23 @@
-// RSQAS_BossWarn -- THE BOSS WARNING. The first time a player comes within sight of a boss-class monster on a map (any
-// monster with +BOSS: the Cyberdemon and the Spider Mastermind have it), Radiant Silvergun's warning is written in the
-// air between the two, in the disc's own words:
+// RSQ_ArcadeSystems -- THE BIG BOSS WARNING. Big Bosses only (owner 2026-12-21 20:47), and it IS the Big Boss's arrival
+// (owner 21:36: "Replace the card"): RSQ Miniboss holds a Big Boss's landing back for its arrival card's length with the
+// world slowed and dark (Miniboss bigcard.zs). While this pack is loaded Miniboss does not draw its own card (it finds
+// RSQAS_BigWarnService by name) and this handler writes the warning in the air in front of the player for those same
+// tics, from what Miniboss answers by name: RSQMB_Service "bigcard.start", "bigcard.end", "bigcard.hp", "bigcard.tier",
+// "bigcard.name", "bigcard.kind". Nothing links: without RSQ Miniboss, or with a Miniboss older than those requests,
+// nothing is shown and Miniboss's own card plays as before.
 //
-//        WARNING                    big, red
-//   -------------------             one white rule
-//   ENCOUNTERED AN ASSAILANT.       small
-//        CYBERDEMON                 big: the monster's own name (GetTag)
-//   BE ATTITUDE FOR GAINS...        small
-//   1:HP 4000                       small: its health,
-//   2:RANGE 512                     how far it stands (map units),
-//   3:ENEMY 17                      monsters still alive on the map
-//
-// It is IN THE WORLD (the headset's overlay is unreliable): one actor a letter (RSQAS_Glyph, handler.zs), the thin
-// letters of the main menu (RQTSnnn small, RQTBnnn big). Placed once, about 200 units out on the line to the boss,
-// pulled in and shrunk by the same measure if a wall is nearer, so it always fills the same part of the view; it does
-// not follow the head. Letters land one every 2 tics behind a solid block; the figures race and lock digit by digit;
-// it holds 4 seconds and fades. Nothing blinks, nothing shakes, the game is not paused and the monster is not touched.
-// Once a map, the first boss only. Not in the route's rooms, the class room or the title map.
-// Play scope only, and decided from play data only (the players in the game, in order: never consoleplayer).
-class RSQAS_BossWarn : EventHandler
+// The lines are the Radiant Silvergun disc's own: WARNING / ENCOUNTERED AN ASSAILANT. / its name / BE ATTITUDE FOR
+// GAINS... / three numbered lines (digit, colon, no space): its health, its kind, its weak points. Thin letters, one
+// actor a letter; they type in, the figures race and lock, it holds fadeAt the landing and fades. Nothing blinks; the
+// camera and the monster are not touched. First built by a background worker for any +BOSS monster (2026-12-21), then
+// tied to the Big Boss arrival here.
+
+// Its being loaded is the sign RSQ Miniboss looks for.
+class RSQAS_BigWarnService : Service {}
+
+class RSQAS_BigWarn : EventHandler
 {
-	const CHECK_EVERY = 8;      // tics between two looks for a boss
+	const CHECK_EVERY = 4;      // tics between two looks for a Big Boss on its way
 	const SEE_RANGE = 3000.0;   // a boss further off than this is not yet "encountered"
 	const SEE_CONE = 60.0;      // and it must be this near the middle of the player's view, or the words are behind him
 	const DIST = 200.0;         // the words stand this far out
@@ -34,11 +31,13 @@ class RSQAS_BossWarn : EventHandler
 	const PAGE_H = 278.0;
 	const HALF_CONE = 23.0;     // the page's half width as an angle (atan(273 * PX_AT_DIST / DIST), and a little)
 	const TYPE_EVERY = 2;       // tics a letter
-	const LOCK_EVERY = 5;       // tics between one digit locking and the next
+	const LOCK_EVERY = 2;       // tics between one digit locking and the next
 	const HOLD = 35 * 4;
 	const FADE_TICS = 12;
 
-	Array<Actor> bosses;        // every boss-class monster the map has made
+	int lastStart;              // the arrival already shown (its bigcard.start)
+	int fadeAt;                  // the map tic the fade begins: the landing, less the fade
+	int perTic;                 // letters typed a tic, so the typing fits the arrival
 	int stage;                  // 0 looking, 1 typing, 2 the figures lock, 3 held, 4 fading, 5 done for this map
 	int clock;
 	bool skipMap, named;
@@ -54,13 +53,6 @@ class RSQAS_BossWarn : EventHandler
 	Vector2 rvec;
 	TranslationID redMap;
 	bool redMade;
-
-	override void WorldThingSpawned(WorldEvent e)
-	{
-		let t = e.thing;
-		if (!t || stage == 5 || !t.bIsMonster || !t.bBoss) return;
-		if (bosses.Find(t) == bosses.Size()) bosses.Push(t);
-	}
 
 	bool Skipped()
 	{
@@ -78,37 +70,36 @@ class RSQAS_BossWarn : EventHandler
 		if (stage == 5) return;
 		if (stage == 0)
 		{
-			if (level.maptime % CHECK_EVERY != 0 || bosses.Size() == 0) return;
-			if (Skipped()) { stage = 5; bosses.Clear(); return; }
+			if (level.maptime % CHECK_EVERY != 0) return;
+			if (Skipped()) { stage = 5; return; }
 			Look();
 			return;
 		}
 		clock++;
+		if (stage < 4 && level.maptime >= fadeAt) { stage = 4; clock = 0; }
 		if (stage == 1) Typing();
 		else if (stage == 2) Locking();
-		else if (stage == 3) { if (clock >= HOLD) { stage = 4; clock = 0; } }
 		else if (stage == 4) Fading();
 	}
 
+	// Is a Big Boss on its way? RSQ Miniboss answers by name; an older Miniboss answers -1 or 0 and nothing happens.
 	void Look()
 	{
-		for (int b = bosses.Size() - 1; b >= 0; b--)
+		let it = ServiceIterator.Find("RSQMB_Service");
+		Service sv = it ? it.Next() : null;
+		if (!sv) return;
+		int st = sv.GetInt("bigcard.start");
+		if (st <= 0 || st == lastStart || level.maptime < st) return;
+		int en = sv.GetInt("bigcard.end");
+		lastStart = st;
+		if (en - level.maptime < 40) return;
+		for (int p = 0; p < MAXPLAYERS; p++)
 		{
-			let m = bosses[b];
-			if (!m || m.health <= 0) { bosses.Delete(b); continue; }
-			if (m.bFriendly || m.bDormant) continue;
-			for (int p = 0; p < MAXPLAYERS; p++)
-			{
-				if (!playeringame[p]) continue;
-				let mo = players[p].mo;
-				if (!mo || players[p].health <= 0) continue;
-				if (mo.Distance2D(m) > SEE_RANGE) continue;
-				if (abs(Actor.DeltaAngle(mo.angle, mo.AngleTo(m))) > SEE_CONE) continue;
-				if (!mo.CheckSight(m)) continue;
-				Show(mo, m);
-				bosses.Clear();
-				return;
-			}
+			if (!playeringame[p]) continue;
+			let mo = players[p].mo;
+			if (!mo || players[p].health <= 0) continue;
+			Show(mo, sv.GetString("bigcard.name"), sv.GetString("bigcard.kind"), sv.GetInt("bigcard.hp"), en);
+			return;
 		}
 	}
 
@@ -122,11 +113,11 @@ class RSQAS_BossWarn : EventHandler
 		return min(want, d.Distance * c - 12);
 	}
 
-	void Show(Actor mo, Actor boss)
+	void Show(Actor mo, String tag, String kind, int hp, int en)
 	{
-		double ang = mo.AngleTo(boss);
+		double ang = mo.angle;
 		double eye = mo.player.viewz - mo.pos.z;
-		double want = min(DIST, mo.Distance2D(boss) * 0.6);
+		double want = DIST;
 		double d = Reach(mo, ang, 0, eye, want);
 		d = min(d, Reach(mo, ang, HALF_CONE, eye, want));
 		d = min(d, Reach(mo, ang, -HALF_CONE, eye, want));
@@ -151,10 +142,11 @@ class RSQAS_BossWarn : EventHandler
 		if (room > 8) cz = clamp(cz, f + 4 + half, c - 4 - half);
 		Vector3 top = (mid.x, mid.y, cz + half);
 
-		String tag = boss.GetTag();
-		if (tag == "") tag = boss.GetClassName();
+		if (tag == "") tag = "BIG BOSS";
 		tag = tag.MakeUpper();
-		int remain = max(0, level.total_monsters - level.killed_monsters);
+		kind = kind.MakeUpper();
+		if (kind == "") kind = "BIG BOSS";
+		if (kind.Length() > 22) kind = kind.Left(22);
 		Color red = Color(255, 255, 80, 64);
 		Color white = Color(255, 255, 255, 255);
 		double numX = -12 * SMALL_ADV;      // the three figures start under the B of BE ATTITUDE
@@ -163,9 +155,9 @@ class RSQAS_BossWarn : EventHandler
 		Line(top, "ENCOUNTERED AN ASSAILANT.", 0, 68, false, white, true);
 		Line(top, tag, 0, 102, true, red, true);
 		Line(top, "BE ATTITUDE FOR GAINS...", 0, 162, false, white, true);
-		Line(top, String.Format("1:HP %d", max(0, boss.health)), numX, 196, false, white, false);
-		Line(top, String.Format("2:RANGE %d", int(mo.Distance2D(boss))), numX, 224, false, white, false);
-		Line(top, String.Format("3:ENEMY %d", remain), numX, 252, false, white, false);
+		Line(top, String.Format("1:HP %d", max(0, hp)), numX, 196, false, white, false);
+		Line(top, String.Format("2:%s", kind), numX, 224, false, white, false);
+		Line(top, "3:WEAK POINT 3", numX, 252, false, white, false);
 		block = Actor.Spawn("RSQAS_Glyph", top, NO_REPLACE);
 		if (block)
 		{
@@ -173,6 +165,8 @@ class RSQAS_BossWarn : EventHandler
 			block.picnum = TexMan.CheckForTexture("RQAC00", TexMan.Type_Any);
 		}
 		stage = 1; clock = 0; typed = 0; locked = 0;
+		fadeAt = en - FADE_TICS;
+		perTic = max(1, int(ceil(glyphs.Size() / max(1.0, (fadeAt - level.maptime) * 0.45))));
 		MoveBlock();
 	}
 
@@ -269,12 +263,12 @@ class RSQAS_BossWarn : EventHandler
 
 	void Typing()
 	{
-		if (clock % TYPE_EVERY == 0 && typed < glyphs.Size())
+		for (int k = 0; k < perTic && typed < glyphs.Size(); k++)
 		{
 			if (glyphs[typed]) glyphs[typed].bInvisible = false;
 			typed++;
-			MoveBlock();
 		}
+		MoveBlock();
 		Race();
 		if (typed >= glyphs.Size()) { stage = 2; clock = 0; }
 	}
@@ -316,6 +310,7 @@ class RSQAS_BossWarn : EventHandler
 		for (int i = 0; i < extras.Size(); i++) if (extras[i]) extras[i].Destroy();
 		if (block) block.Destroy();
 		glyphs.Clear(); glyphBig.Clear(); glyphDigit.Clear(); extras.Clear(); block = null;
-		stage = 5;
+		digits = 0;
+		stage = 0;		// the next Big Boss gets its own
 	}
 }
