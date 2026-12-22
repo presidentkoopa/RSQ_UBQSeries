@@ -44,6 +44,7 @@ With Holsters and Cigarettes both off, nothing of the holsters runs except the b
     python3 Avatar/tools/port.py --all            write the copies (Avatar/tools/port.py --check --all: which are out of date)
     <the pack's own baker>                        only when the body's model or its poses change
     python3 Avatar/tools/wrist.py <body>          close the hands, put the wrist in the sleeve, thin a heavy hand (after a baker)
+    python3 Avatar/tools/relief.py <body> <npz>   the shading from the model's own relief pictures, worked into the skin (after a baker)
     python3 Avatar/tools/armlayer.py <body>       the arm as layers of the weapons (after wrist.py)
     python3 Avatar/tools/hang.py <body>           the hanging copies of the pack's weapons (after a weapon's model changes)
 
@@ -70,6 +71,12 @@ A line in this folder that must keep its name in the copies (another mod's name)
 - The Slayer's arms are not layers: his guns are Brutal Doom's classes, which cannot hand a layer on without a change inside
   BD22 VR Reloaded. There the closed end of a held hand still covers a little of the sleeve.
 - In low health the red pulse does not show on an arm that is a layer (it still does on the torso).
+
+## The skins
+
+Doom lights a body with one flat brightness. The archives of Simon, Little Mac and B.J. carry the creases, contact shadows and
+relief as pictures of their own, which nothing here read. `tools/relief.py` works them into the skins once, so they cost nothing
+in the game. The Slayer and Jones came without such pictures and are as they were.
 
 ## The arm layer
 
