@@ -11,6 +11,8 @@
   "consts": "zscript/rsbwav/consts.zs",
   "skin": "models/rsbwav/rsbwav.png",
   "hands": {"models/rs_hands/bj_hand.md3": {"skin": "models/rs_hands/bj_hand.png", "tris": 3000}, "models/rs_hands/bj_oh_free.md3": {"skin": "models/rs_hands/bj_hand.png", "tris": 3000}, "models/rs_hands/bj_oh_hold.md3": {"skin": "models/rs_hands/bj_hand.png", "tris": 3000}, "models/rs_hands/bj_oh_mag.md3": {"skin": "models/rs_hands/bj_hand.png", "tris": 3000}, "models/rs_hands/bj_support.md3": {"skin": "models/rs_hands/bj_hand.png", "tris": 3000}},
+  "ballsize": 0.56,
+  "held": "^(RSQBW[CF]_)?(RSQBW_(?!DropMag|Thrown|Stick|Fists)|RSQ_Hands|BW)|^RSBW_AvGunHand$", "heldhand": "^bj_",
   "arm": ["RSQ_Hands", "re:^RSQBW[CF]?_"],
   "tiles": [2, null],
   "reliefhands": [],

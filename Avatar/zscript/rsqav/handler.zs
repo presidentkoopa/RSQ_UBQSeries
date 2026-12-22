@@ -958,12 +958,18 @@ class RSQAV_Handler : EventHandler
 			if (wantHands)
 			{
 				// A weapon that draws the hand itself (a wrist line of RSQAVHND): the engine draws no held model in a
-				// mirror, so there this piece stands in for it, closed, and only there.
+				// mirror, so there this piece stands in for it, closed, and only there: its wrist on that hand's wrist, where
+				// the forearm ends (2026-12-22, seen in the wall mirror: at the controller it hung beside the arm's end).
+				if (gun >= 0 || srcMode > 0) handPos = wrist - (ax * wr.x + ay * wr.y + az * wr.z) * s;
 				Place(pHand, handPos, ha, hpi, hr, s, ps);
 				if (parts[pHand] != null)
 				{
 					parts[pHand].frame = RSQAV_Own.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose);
-					if (gun >= 0 || srcMode > 0 || (lay && steady)) parts[pHand].bOnlyVisibleInMirrors = true;
+					bool drawn = gun >= 0 || srcMode > 0 || (lay && steady);
+					if (drawn) parts[pHand].bOnlyVisibleInMirrors = true;
+					// (and where the copy of what it holds brings the hand along, that one is the hand in the mirror: mirrorbody.zs)
+					let mb = drawn ? RSQTR_MirrorBody(RSQTR_CvKeep.Handler("RSQTR_MirrorBody")) : null;
+					parts[pHand].bInvisible = mb && mb.handIn[role];
 				}
 			}
 			else Drop(pHand);

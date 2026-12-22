@@ -8,7 +8,7 @@ Run after a body's baker. Three things, each done once (a second run finds nothi
                          hand turns about that joint, so however far it bends there is wrist between sleeve and hand, not a gap.
   a light hand           a hand model with more than "tris" triangles is thinned to that many, every pose kept.
 The body's config (tools/bodies/<body>.json) says where: "parts" the folder of the body's pieces, "skin" its picture, "consts" its
-measurements, "hands" {held model: {"skin": picture, "tris": n}}, "ball" "hand" (default) or "arm": whose colour the wrist takes.
+measurements, "hands" {held model: {"skin": picture, "tris": n}}, "ball" "hand" (default) or "arm": whose colour the wrist takes; "ballsize" its size against the hand's own end (.93: B.J.'s ends in a sleeve, his wrist is thinner).
 """
 import argparse, json, os, re, sys
 import numpy as np

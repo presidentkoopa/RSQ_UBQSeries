@@ -67,6 +67,8 @@ class RSQTR_LayerTable play
 	// left in sc and off (this VM passes no vectors by reference).
 	// (performance 2026-12-14: each class's rows are split once, on its first Find, into the arrays below; same answers)
 	Vector3 sc, off;
+	int hand;                        // ... and whether that block draws a hand (a row's tenth word, tools/held.py): 1 "H", the body's own; 2 "h", another set's, alone
+	Array<int> eHand;
 	Map<Name, int> runAt;            // class -> its parsed rows (start) in the arrays
 	Map<Name, int> runN;             // ... and how many
 	Array<int> eSpr, eLo;            // sprite index; frames listed, bit k = letter 65 + k (k < 32)
@@ -85,6 +87,7 @@ class RSQTR_LayerTable play
 			eSpr.Push(Actor.GetSpriteIndex(Name(t[1]))); eLo.Push(lo); eFr.Push(t[2]);
 			eSx.Push(t[3].ToDouble()); eSy.Push(t[4].ToDouble()); eSz.Push(t[5].ToDouble());
 			eOx.Push(t[6].ToDouble()); eOy.Push(t[7].ToDouble()); eOz.Push(t[8].ToDouble());
+			eHand.Push(t.Size() > 9 ? (t[9].ByteAt(0) == 0x48 ? 1 : 2) : 0);
 			n++;
 		}
 		runAt.Insert(c, at); runN.Insert(c, n);
@@ -102,6 +105,7 @@ class RSQTR_LayerTable play
 			if (fr == "" ? (eLo[i] & (1 << frame)) == 0 : eFr[i].IndexOf(fr) < 0) continue;
 			sc = (eSx[i], eSy[i], eSz[i]);
 			off = (eOx[i], eOy[i], eOz[i]);
+			hand = eHand[i];
 			return true;
 		}
 		return false;
@@ -114,6 +118,7 @@ class RSQTR_MirrorBody : EventHandler
 	private transient Array<RSQTR_LayerMemo> memo;   // per layer id: the frame last looked up, and its block
 	private transient RSQTR_LayerTable table;
 	private transient int lastWant;            // 0 none yet (a new level or a load), 1 off, 2 on
+	transient bool handIn[2];                  // a stand-in draws the hand too (0 the gun hand, 1 the other): the body's own closed hand stays out of the mirror (rsqav/handler.zs)
 
 	override void WorldTick()
 	{
@@ -128,7 +133,9 @@ class RSQTR_MirrorBody : EventHandler
 		// Tutorial's figure) the stand-ins are made with the torso off too, and the copy wears their reflections
 		// (mirror.zs Held). They are still seen by no one but a mirror; the sprite marine is hidden only with the torso on.
 		let mir = RSQTR_Mirror(RSQTR_CvKeep.Handler("RSQTR_Mirror"));
-		bool held = want || (pmo && pmo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true) && mir && mir.upTic > 0 && level.maptime - mir.upTic <= 2);
+		// WHAT YOU HOLD IS COPIED ONLY WHERE SOMETHING REFLECTS (2026-12-22): most maps have no mirror, and the copies cost a little every tic
+		let wm = RSQAV_WallMirror(RSQTR_CvKeep.Handler("RSQAV_WallMirror"));
+		bool held = (want && wm && wm.Any()) || (pmo && pmo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true) && mir && mir.upTic > 0 && level.maptime - mir.upTic <= 2);
 
 		// THE SPRITE MARINE leaves the mirror while the torso stands in for it. Set when that
 		// changes, and on the first tic of a level or a load (the pawn and its flag carry over
@@ -140,6 +147,7 @@ class RSQTR_MirrorBody : EventHandler
 		}
 
 		for (int i = 0; i < shows.Size(); i++) if (shows[i]) shows[i].used = false;
+		handIn[0] = handIn[1] = false;
 		if (held)
 		{
 			if (!table) table = RSQTR_LayerTable.Load();
@@ -150,19 +158,25 @@ class RSQTR_MirrorBody : EventHandler
 				if (!s.CurState || !s.Caller) continue;
 				bool off = s.Caller == p.OffhandWeapon;
 				if (steady && off) continue;          // the renderer hides the off hand's layers then
+				// what it is for a mirror: a weapon can wear another class's models (Brutal Wolfenstein's Gun Look), and a hand that
+				// bends has a frozen twin (its Moving Fingers). own.zs HeldAs
+				Name cls; SpriteID spr; int fr;
+				[cls, spr, fr, off] = RSQAV_Own.HeldAs(p, s, off);
+				if (cls == 'None') continue;
 				// the table is searched only when the layer's frame changes
 				let m = MemoFor(s.ID);
-				Name cls = s.Caller.GetClassName();
-				if (m.st != s.CurState || m.cls != cls || m.spr != s.Sprite || m.fr != s.Frame)
+				if (m.cls != cls || m.spr != spr || m.fr != fr)
 				{
-					m.st = s.CurState; m.cls = cls; m.spr = s.Sprite; m.fr = s.Frame;
-					m.ok = table.Find(cls, s.Sprite, s.Frame);
-					if (m.ok) { m.sc = table.sc; m.off = table.off; }
+					m.cls = cls; m.spr = spr; m.fr = fr;
+					m.ok = table.Find(cls, spr, fr);
+					if (m.ok) { m.sc = table.sc; m.off = table.off; m.hand = table.hand; }
 				}
 				if (!m.ok) continue;                  // no model: a flat sprite is not stood in for
+				if (m.hand == 2 && av && av.parts[(off == RSQTR_Body.LeftHanded()) ? RSQAV_Handler.P_HAND_R : RSQAV_Handler.P_HAND_L] != null) continue;      // the body shows its own hand there
 				let sh = ShowFor(s.ID, pmo);
 				if (!sh) continue;
-				sh.Stand(pmo, s, off, m.sc, m.off);
+				sh.Stand(pmo, s, off, m.sc, m.off, cls, spr, fr);
+				if (m.hand == 1) handIn[off ? 1 : 0] = true;
 				sh.used = true;
 			}
 		}
@@ -192,11 +206,11 @@ class RSQTR_MirrorBody : EventHandler
 class RSQTR_LayerMemo play
 {
 	int id;
-	State st;
 	Name cls;
 	SpriteID spr;
 	int fr;
 	bool ok;
+	int hand;
 	Vector3 sc, off;
 }
 
@@ -229,19 +243,18 @@ class RSQTR_HeldShow : Actor
 		return (q.x, -q.z, q.y);                 // GL (x, up, -mapY) to map (x, y, z)
 	}
 
-	void Stand(PlayerPawn pmo, PSprite s, bool off, Vector3 sc, Vector3 ofs)
+	void Stand(PlayerPawn pmo, PSprite s, bool off, Vector3 sc, Vector3 ofs, Name cls, SpriteID spr, int fr)
 	{
 		let p = pmo.player;
 		offHand = off;
-		Name cls = s.Caller.GetClassName();
 		if (cls != wearing)
 		{
 			wearing = cls;
 			A_ChangeModel(cls);
 			SetModelFlag(MDL_USEACTORPITCH | MDL_USEACTORROLL);
 		}
-		sprite = s.Sprite;
-		frame = s.Frame;
+		sprite = spr;
+		frame = fr;
 
 		Vector3 at = off ? pmo.OffhandPos : pmo.AttackPos;
 		double ya = off ? pmo.OffhandAngle : pmo.AttackAngle;
