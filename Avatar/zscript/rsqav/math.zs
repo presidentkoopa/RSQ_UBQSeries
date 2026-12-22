@@ -146,6 +146,24 @@ class RSQAV_Seg
 	}
 }
 
+// THE SLEEVE GOES WITH THE WRIST. The hand and the forearm are two stiff pieces that meet at the wrist joint, so a bent wrist opened between them on
+// the outside of the bend and showed the plain ball in there ("the mesh seperates"). A stiff tube closes that gap by reaching further over the
+// joint, the more the wrist bends: this is how much further, in lengths of the forearm.
+class RSQAV_Cuff
+{
+	const THICK = 0.20;                  // half the wrist's thickness, in forearms (5 cm of 26, armour and all)
+	const EASY = 8.0;                    // degrees a wrist bends before anything shows
+	const MOST = 1.0;                    // never further than this many times THICK
+
+	static clearscope double Reach(Vector3 fore, Vector3 hand)
+	{
+		if (hand.Length() < 0.0001) return 0;
+		double bend = acos(clamp(fore dot hand.Unit(), -1.0, 1.0)) - EASY;
+		if (bend <= 0) return 0;
+		return THICK * min(2.0 * tan(min(bend, 100.0) * 0.5), MOST);
+	}
+}
+
 class RSQAV_Limb
 {
 	double l1, l2;          // upper and lower bone, model units

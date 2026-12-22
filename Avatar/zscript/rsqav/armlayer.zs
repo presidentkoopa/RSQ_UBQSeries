@@ -77,33 +77,34 @@ class RSQAV_ArmNow play
 	double tw0, tw1;                     // the forearm's twist
 	double len0, len1;                   // how long the arm is, visual units a model unit: the solve's, which glides
 	double b1, b2;                       // the bones, model units
-	double drawn;                        // how long the pictures of it are: the nearest of the 26 there are
+	double drawn, drawnF;                // how long the pictures of it are, the upper arm's and the forearm's: the nearest of the 26 there are
+	double cuff0, cuff1;                 // how far the sleeve reaches over a bent wrist, in forearms (math.zs RSQAV_Cuff)
 	double cm, hs, ps;                   // a centimetre in visual units; the same for a held model; the pixel stretch
-	int frame;
+	int frame, frameF;
 	bool braced;                         // the gun is steadied with this hand
 	bool own;                            // a steadied gun that has not got this hand: the body's own is drawn, on its own controller
 	Vector3 pAt, pX, pY, pZ;            // where: its place (cm) and its axes in that controller's frame
 	double pK;                           // what its model is scaled by (tools/armlayer.py)
 	Weapon skinOn; int skinKey;          // the picture last given, and to which weapon (skins.zs)
 
-	void Keep(Vector3 sh, Vector3 hint, Vector3 at, double tw, double len)
+	void Keep(Vector3 sh, Vector3 hint, Vector3 at, double tw, double len, double cuff)
 	{
 		anew = !has;
-		if (!has) { sh0 = sh; hint0 = hint; at0 = at; tw0 = tw; len0 = len; }
-		else { sh0 = sh1; hint0 = hint1; at0 = at1; tw0 = tw1; len0 = len1; }
+		if (!has) { sh0 = sh; hint0 = hint; at0 = at; tw0 = tw; len0 = len; cuff0 = cuff; }
+		else { sh0 = sh1; hint0 = hint1; at0 = at1; tw0 = tw1; len0 = len1; cuff0 = cuff1; }
 		if ((sh - sh0).Length() > 96.0) { sh0 = sh; hint0 = hint; }        // a teleport: no streak
 		if ((at - at0).Length() > 8.0) at0 = at;                           // the hand has gone to another place on the gun
-		sh1 = sh; hint1 = hint; at1 = at; tw1 = tw; len1 = len;
+		sh1 = sh; hint1 = hint; at1 = at; tw1 = tw; len1 = len; cuff1 = cuff;
 		has = true;
 	}
 
 	// the length to draw, out of the 26 there are: `f` times the length at a 1.65 m eye
-	double Length(double f)
+	double, int Length(double f, int now)
 	{
 		double k = STEPS * log(max(f, 0.01) / LEN_LO) / log(LEN_HI / LEN_LO);
-		if (!has || abs(k - frame) > 0.8) frame = int(k + 0.5);        // (not back and forth between two steps for a millimetre)
-		frame = clamp(frame, 0, STEPS);
-		return LEN_LO * exp(log(LEN_HI / LEN_LO) * frame / STEPS);
+		if (!has || abs(k - now) > 0.8) now = int(k + 0.5);            // (not back and forth between two steps for a millimetre)
+		now = clamp(now, 0, STEPS);
+		return LEN_LO * exp(log(LEN_HI / LEN_LO) * now / STEPS), now;
 	}
 
 	// ------------------------------------------------------------------ a frame
@@ -190,7 +191,7 @@ class RSQAV_ArmNow play
 		// The pictures come in 26 lengths and the arm in any: what is over or short (2 to 5 mm) goes into the elbow, inside the sleeve. Solved with
 		// the pictures' own length the elbow jumped 2 to 4 cm whenever they changed (rig, 2026-12-22).
 		[uT, uR] = Turn(sh, hinge, hinge cross u, -u, c, cx, cy, cz);
-		[fT, fR] = Turn(wrist - fo * (b2 * drawn), h2, h2 cross fo, -fo, c, cx, cy, cz);
+		[fT, fR] = Turn(wrist + fo * (l2 * (cuff0 + (cuff1 - cuff0) * f) - b2 * drawnF), h2, h2 cross fo, -fo, c, cx, cy, cz);
 		if (!own) return;
 		// the hand is a right hand's model too, but its left one is mirrored side to side, where the arm's pieces are along the hinge
 		Vector3 px = hx * pX.x + hy * pX.y + hz * pX.z, py = hx * pY.x + hy * pY.y + hz * pY.z;
@@ -258,19 +259,19 @@ class RSQAV_ArmNow play
 		ps.x = 0; ps.y = WEAPONTOP; ps.oldx = 0; ps.oldy = WEAPONTOP;
 	}
 
-	static void Show(PlayerInfo p, Weapon w, int hand, bool on, int fr)
+	static void Show(PlayerInfo p, Weapon w, int hand, bool on, int fr, int frF)
 	{
 		Layer(p, FIRST + hand * 2, on ? w : null, 'RQAU', fr);
-		Layer(p, FIRST + hand * 2 + 1, on ? w : null, 'RQAF', fr);
+		Layer(p, FIRST + hand * 2 + 1, on ? w : null, 'RQAF', frF);
 		if (hand) Layer(p, HAND_LAYER, null, 'RQBH', 0);
 	}
 
 	// the arm carried by the body's own pieces, on the main controller: the other arm while the gun is steadied (`piece` null: a gun has the hand), and
 	// both arms where no weapon can carry them (own.zs ArmPieces)
-	static void ByPieces(PlayerInfo p, int hand, Actor upper, Actor fore, Actor piece, int fr, int pose)
+	static void ByPieces(PlayerInfo p, int hand, Actor upper, Actor fore, Actor piece, int fr, int frF, int pose)
 	{
 		Layer(p, FIRST + hand * 2, upper, hand ? 'RQBU' : 'RQAU', fr);
-		Layer(p, FIRST + hand * 2 + 1, fore, hand ? 'RQBF' : 'RQAF', fr);
+		Layer(p, FIRST + hand * 2 + 1, fore, hand ? 'RQBF' : 'RQAF', frF);
 		if (hand) Layer(p, HAND_LAYER, piece, 'RQBH', pose);
 	}
 }

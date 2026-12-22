@@ -60,6 +60,7 @@ class RSQAV_Handler : EventHandler
 	transient bool shine;                    // Your Body, Shine
 	transient Weapon handOn[2];              // the last hand told to shine or not, by role: which weapon, and the picture (skins.zs Hand)
 	transient String handIs[2];
+	transient double cuffNow[2];              // how far each sleeve reaches over its wrist (math.zs RSQAV_Cuff)
 	transient RSQAV_ArmEar ear;
 	transient RSQAV_ArmNow armNow[2];         // the arms as the weapons' own layers (armlayer.zs): 0 the main hand's, 1 the other's
 	transient RSQAV_Limb leg[2];
@@ -190,7 +191,7 @@ class RSQAV_Handler : EventHandler
 	{
 		for (int h = 0; h < 2; h++)
 		{
-			RSQAV_ArmNow.Show(players[consoleplayer], null, h, false, 0);
+			RSQAV_ArmNow.Show(players[consoleplayer], null, h, false, 0, 0);
 			if (armNow[h] != null) armNow[h].has = false;
 		}
 		for (int i = 0; i < P_COUNT; i++) Drop(i);
@@ -778,7 +779,7 @@ class RSQAV_Handler : EventHandler
 			if (!wantArms && !wantHands)
 			{
 				Drop(pUArm); Drop(pFArm); Drop(pHand);
-				RSQAV_ArmNow.Show(p, null, role, false, 0);
+				RSQAV_ArmNow.Show(p, null, role, false, 0, 0);
 				continue;
 			}
 
@@ -929,10 +930,15 @@ class RSQAV_Handler : EventHandler
 			double tw = clamp(arm[sd].HandTwist(ax * kh.x + ay * kh.y + az * kh.z), -120.0, 120.0);
 			arm[sd].Solve(sh, wrist, hint, s * lk, tw * 0.5);
 
+			// which way the hand goes on from its wrist: to the middle of what the controller holds, where a gun says where the wrist is
+			Vector3 along = gunAt - wrist;
+			if (!(tracked && (gun >= 0 || srcMode == 1)) || along.Length() < 4.0 * cm || along.Length() > 16.0 * cm) along = -(ax * wr.x + ay * wr.y + az * wr.z);
+			cuffNow[sd] += clamp(RSQAV_Cuff.Reach(arm[sd].fore, along) - cuffNow[sd], -0.04, 0.04);
+
 			if (wantArms)
 			{
 				Place(pUArm, sh, arm[sd].upper.angle, arm[sd].upper.pitch, arm[sd].upper.roll, s, ps, lk);
-				Place(pFArm, arm[sd].mid, arm[sd].lower.angle, arm[sd].lower.pitch, arm[sd].lower.roll, s, ps, lk);
+				Place(pFArm, arm[sd].mid, arm[sd].lower.angle, arm[sd].lower.pitch, arm[sd].lower.roll, s, ps, lk * (1.0 + cuffNow[sd]));
 			}
 			else
 			{
@@ -958,7 +964,9 @@ class RSQAV_Handler : EventHandler
 				an.left = sd == 1; an.fromLeft = (srcMode == 2) != an.left;
 				an.cm = cm; an.hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0); an.ps = ps;
 				double ref = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT * an.hs;      // a model unit of the arm, as the layers' models have it
-				an.drawn = an.Length(s * lk / ref) * ref;
+				[an.drawn, an.frame] = an.Length(s * lk / ref, an.frame);
+				[an.drawnF, an.frameF] = an.Length(s * lk * (1.0 + cuffNow[sd]) / ref, an.frameF);
+				an.drawn *= ref; an.drawnF *= ref;
 				an.b1 = arm[sd].l1; an.b2 = arm[sd].l2;
 				Vector3 at = srcAt;
 				if (gun >= 0) at = (gunWrist[gun * 3], gunWrist[gun * 3 + 1], gunWrist[gun * 3 + 2]);
@@ -975,13 +983,13 @@ class RSQAV_Handler : EventHandler
 					an.pZ = (az dot gunX, az dot gunY, az dot gunZ);
 					an.pK = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT;
 				}
-				an.Keep(sh, hint, at, tw * 0.5, s * lk);
+				an.Keep(sh, hint, at, tw * 0.5, s * lk, cuffNow[sd]);
 				if (parts[pUArm] != null) parts[pUArm].bOnlyVisibleInMirrors = true;
 				if (parts[pFArm] != null) parts[pFArm].bOnlyVisibleInMirrors = true;
 				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
 			}
-			if (lay && own) RSQAV_ArmNow.ByPieces(p, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, RSQAV_Own.HandFrame(pose));
-			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame);
+			if (lay && own) RSQAV_ArmNow.ByPieces(p, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, an.frameF, RSQAV_Own.HandFrame(pose));
+			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame, an.frameF);
 			if (lay && !own) RSQAV_Skins.Arm(an, hw, RSQAV_Skins.Of(sd, hurt), armored, shine);
 			for (int k = 0; k < 2; k++)
 			{
