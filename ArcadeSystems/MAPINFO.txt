@@ -1,7 +1,7 @@
 // RSQ Arcade Systems. STAGE 1: the route.
 GameInfo
 {
-	AddEventHandlers = "RSQAS_Handler", "RSQAS_Title", "RSQAS_Session", "RSQAS_StageCard", "RSQAS_Continue", "RSQAS_ContinueOver", "RSQAS_BigWarn"
+	AddEventHandlers = "RSQAS_Handler", "RSQAS_Title", "RSQAS_Session", "RSQAS_StageCard", "RSQAS_Continue", "RSQAS_ContinueOver"
 }
 
 // THE ROUTE IS STARTED FROM NEW GAME: its own episode beside the game's own (no clearepisodes), as the Tutorial is

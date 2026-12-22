@@ -10,4 +10,3 @@ version "4.14"
 #include "zscript/rsqas/mainmenu.zs"
 #include "zscript/rsqas/stagecard.zs" // RSQAS_StageCard: the card a route map opens with (STAGE:n, the name, the count)
 #include "zscript/rsqas/continue.zs"  // RSQAS_Continue: CONTINUE? 9 to 0 and GAME OVER when the player falls on a route map
-#include "zscript/rsqas/bigwarn.zs"   // RSQAS_BigWarn: the Big Boss warning, in place of RSQ Miniboss's arrival card

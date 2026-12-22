@@ -180,6 +180,14 @@
 >   Rig: a Big Boss called in on MAP01 (an Imp, nothing else loaded); route 5 picks and clear; straight run with the
 >   shipped Miniboss unchanged. Not in it from render 13: RANK and tier top right, the row of small monsters at the
 >   foot. Tape words and the tape's band no longer fight for depth (the words stand 0.8 nearer).
+> - **Owner, 22:17 (newest), on the Big Boss card beside render 13: "eh, i liked our older one better. maybe we could
+>   blend them."** The replacement is switched OFF: `bigwarn.zs` is out of the pack (kept at
+>   `design/arcade_systems/wip/bigwarn.zs`), so RSQ Miniboss's own arrival card plays again, with any Miniboss. The
+>   Miniboss service's "bigcard.*" answers and `ArcadeDraws` stay in source (harmless: nothing asks). A blend is his
+>   to describe; nothing built toward it. He also asked what render 13's "RANK 72 / TIER 8 FIREBLU" and "HE TAKES FIRE
+>   AT HALF. HIT THE WEAK POINTS." are: the render's own invented text, never in the game. **Text from the renders is
+>   not a spec: he did not write it and calls it slop. The renders give the look only.** The rig cannot picture
+>   Miniboss's card (it is drawn on the HUD, which the rig's frame dumps do not hold).
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
