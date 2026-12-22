@@ -28,7 +28,7 @@
 extend class RSTL_Handler
 {
 	const GL_WORK = 8000;           // sums a tic (PCVR; owner 2026-12-18 14:15: "fuck quest. pcvr all the way")
-	const GL_FAR = 96;              // distances past this are all "far"
+	const GL_FAR = 96;              // distances past this are all "far" (GL_BIN below reaches farther than this)
 
 	transient Array<int> glKey, glCx, glCy, glState, glVer, glSum;      // a 512-unit cell each; state 0 to do, 1 done
 	transient Array<int> glFirst, glCount;                              // three run lists a cell (floor, ceiling, sector): cell * 3 + layer
@@ -528,9 +528,69 @@ extend class RSTL_Handler
 	}
 
 	// (No local here may be called g: ZScript does not tell it from G, the texels a side.)
+	// THE MAP'S LINES AND CORNERS, SORTED INTO THE CELLS (rebuild 2026-12-22, blueprint step 6): once a map. Until then every new
+	// cell went over every line and every corner of the map to find the few near it. A cell's list holds what comes within GL_BIN of it,
+	// in the map's own order, so what is worked out from it is the same. (A map with walls that wander, polyobjects: all, as before.)
+	const GL_BIN = 98.0;            // no less than GL_FAR + 1, and the corners' 56
+	transient bool glBinned, glBinAll;
+	transient int glBx, glBy, glBw, glBh;           // the grid: its first cell, its size
+	transient Array<int> glBLf, glBL, glBCf, glBC;      // each cell's first line (and the end of the last), the lines; the corners
+	void GlowBins()
+	{
+		glBinned = true;
+		int nl = level.lines.Size(), nc = glCornX.Size();
+		glBinAll = false;
+		for (int i = 0; i < nl && !glBinAll; i++) { let sd = level.lines[i].sidedef[0]; if (sd && (sd.Flags & Side.WALLF_POLYOBJ)) glBinAll = true; }
+		if (glBinAll) return;
+		double mx0 = 1e9, my0 = 1e9, mx1 = -1e9, my1 = -1e9;
+		for (int i = 0; i < level.vertexes.Size(); i++) { Vector2 p = level.vertexes[i].p; mx0 = min(mx0, p.x); mx1 = max(mx1, p.x); my0 = min(my0, p.y); my1 = max(my1, p.y); }
+		glBx = int(floor((mx0 - GL_BIN) / SHEET)); glBy = int(floor((my0 - GL_BIN) / SHEET));
+		glBw = int(floor((mx1 + GL_BIN) / SHEET)) - glBx + 1; glBh = int(floor((my1 + GL_BIN) / SHEET)) - glBy + 1;
+		int cells = glBw * glBh;
+		for (int what = 0; what < 2; what++)
+		{
+			Array<int> at;
+			at.Resize(cells + 1);
+			for (int c = 0; c <= cells; c++) at[c] = 0;
+			int n = what ? nc : nl, total = 0;
+			// counted, then put in
+			for (int pass = 0; pass < 2; pass++)
+			{
+				for (int i = 0; i < n; i++)
+				{
+					double ax, ay, bx, by;
+					if (what) { ax = glCornX[i]; ay = glCornY[i]; bx = ax; by = ay; }
+					else { Line l = level.lines[i]; ax = l.v1.p.x; ay = l.v1.p.y; bx = l.v2.p.x; by = l.v2.p.y; }
+					int cx0 = int(floor((min(ax, bx) - GL_BIN) / SHEET)) - glBx, cx1 = int(floor((max(ax, bx) + GL_BIN) / SHEET)) - glBx;
+					int cy0 = int(floor((min(ay, by) - GL_BIN) / SHEET)) - glBy, cy1 = int(floor((max(ay, by) + GL_BIN) / SHEET)) - glBy;
+					for (int cy = cy0; cy <= cy1; cy++)
+						for (int cx = cx0; cx <= cx1; cx++)
+						{
+							int c = cy * glBw + cx;
+							if (!pass) at[c]++;
+							else if (what) glBC[at[c]++] = i;
+							else glBL[at[c]++] = i;
+						}
+				}
+				if (pass) break;
+				for (int c = 0; c <= cells; c++) { int k = at[c]; at[c] = total; total += k; }
+				if (what) { glBCf.Copy(at); glBC.Resize(total); } else { glBLf.Copy(at); glBL.Resize(total); }
+			}
+		}
+		if (rstl_debug) Console.Printf("RSTL glow: %d lines and %d corners sorted into %d x %d cells", nl, nc, glBw, glBh);
+	}
+	int GlowBin(int t)      // the cell's place in the grid, -1: nothing of the map near it
+	{
+		int cx = glCx[t] - glBx, cy = glCy[t] - glBy;
+		return (cx < 0 || cy < 0 || cx >= glBw || cy >= glBh) ? -1 : cy * glBw + cx;
+	}
+
 	void GlowStep()
 	{
 		int t = glJob - 1, left = GL_WORK, nn = G * G;
+		if (!glCornDone) GlowCorners();
+		if (!glBinned) GlowBins();
+		int bin = glBinAll ? -1 : GlowBin(t);
 		double x0 = glCx[t] * SHEET, y1 = (glCy[t] + 1) * SHEET, x1 = x0 + SHEET, y0 = y1 - SHEET;
 		if (glStage == 0)
 		{
@@ -570,10 +630,11 @@ extend class RSTL_Handler
 		if (glStage == 1)
 		{
 			// the lines within reach of the cell
-			int n = level.lines.Size();
+			int n = glBinAll ? level.lines.Size() : bin < 0 ? 0 : glBLf[bin + 1] - glBLf[bin];
 			while (left > 0 && glAt < n)
 			{
-				Line l = level.lines[glAt++];
+				int lk = glAt++;
+				Line l = level.lines[glBinAll ? lk : glBL[glBLf[bin] + lk]];
 				left--;
 				double ax = l.v1.p.x, ay = l.v1.p.y, bx = l.v2.p.x, by = l.v2.p.y;
 				if (max(ax, bx) + GL_FAR < x0 || min(ax, bx) - GL_FAR > x1 || max(ay, by) + GL_FAR < y0 || min(ay, by) - GL_FAR > y1) continue;
@@ -709,15 +770,15 @@ extend class RSTL_Handler
 		}
 		if (glStage == 3)
 		{
-			if (!glCornDone) GlowCorners();
 			if (!tracer) tracer = new("LineTracer");
 			if (glPt.Size() != nn) { glPt.Resize(nn); glPd.Resize(nn); }
 			if (glAt == 0) for (int k = 0; k < nn; k++) { glPt[k] = 0; glPd[k] = 1000; }
-			int nc = glCornX.Size();
+			int nc = glBinAll ? glCornX.Size() : bin < 0 ? 0 : glBCf[bin + 1] - glBCf[bin];
 			int tx0 = int(floor(x0 / TEXEL)), tyTop = int(floor(y1 / TEXEL)) - 1;      // texel (i, j) of the cell is the map's texel (tx0 + i, tyTop - j)
 			while (left > 0 && glAt < nc)
 			{
 				int c = glAt++;
+				if (!glBinAll) c = glBC[glBCf[bin] + c];
 				left--;
 				double cx = glCornX[c], cy = glCornY[c];
 				if (cx < x0 - 56 || cx > x1 + 56 || cy < y0 - 56 || cy > y1 + 56) continue;
@@ -759,11 +820,12 @@ extend class RSTL_Handler
 			return;
 		}
 		// the corners that fall in this cell
-		if (!glCornDone) GlowCorners();
 		if (glCn.Size() != nn) { glCn.Resize(nn); glCnP.Resize(nn); }
 		for (int k = 0; k < nn; k++) { glCn[k] = 0; glCnP[k] = 0; }
-		for (int c = 0; c < glCornX.Size(); c++)
+		int ncc = glBinAll ? glCornX.Size() : bin < 0 ? 0 : glBCf[bin + 1] - glBCf[bin];
+		for (int ck = 0; ck < ncc; ck++)
 		{
+			int c = glBinAll ? ck : glBC[glBCf[bin] + ck];
 			double cx = glCornX[c], cy = glCornY[c];
 			if (cx < x0 || cx >= x1 || cy < y0 || cy >= y1) continue;
 			int ti = int(floor((cx - x0) / TEXEL)), tyw = int(floor(cy / TEXEL));
