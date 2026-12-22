@@ -13,7 +13,12 @@ His ruling, 15:07: "note in the handoff that your port is suspect and you may ha
 - **He was never told plainly, before the work, that it could not match RS Avatar.** The limits were known here and were worked around one at a time instead.
 - **He wears it in Vanilla Doom VR** (`Vanilla_Doom_VR_Test_10.pk3`, the body is built into that pack). The arms were never joined to that set's guns, so there
   they are world pieces: the whole of his 15:03 list. Only Brutal Doom (with its add-on), B.J., Simon, Little Mac and Jones have arms drawn with the gun.
-- **"Fixed" here has meant fixed on the test rig**, twice, and it was wrong in his headset both times. Trust his headset over any number in these docs.
+- **"Fixed" here has meant fixed on the test rig**, and his headset is the only thing that counts.
+- **Put right at 17:10, after looking inside the pack:** `Vanilla_Doom_VR_Test_10.pk3` carries the avatar from BEFORE that day's arm fixes (no `carry.zs`, no
+  `armlayer.zs` at all). So his 15:03 words are about the old arms; the new ones he has not judged. `Vanilla_Doom_VR_0.99.3.pk3` (15:04) has them. **It still has the
+  arms in the world and the guns in front of them:** `own.zs` ArmLayer and ArmPieces both say no to that set's guns. The guns have the engine call it takes
+  (`VDVR_Gun`, `VDVR_FreeHand`: ModifyBobLayer3D), so it can be joined. Not done.
+- The next session's prompt: `Avatar/NEXT_LANE_PROMPT.md`.
 - Before anyone puts more into it: ask him whether he wants this port kept at all, or the bodies left to RS Avatar on his own engine.
 
 ## What he is disappointed about
