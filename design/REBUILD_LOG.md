@@ -316,3 +316,4 @@
   So: SlowMo's bar follows a moved Score display up to 0.17 s late; DMG / CRIT up to 0.14 s; a LegenDoom power taken away up to 0.5 s.
   Proof: pictures on the steady clock, small order: old against new differs by no more than old against old (767 to 837 of 262,144 pixels against 881 to 928: a message line and animation). Looked at: the same. (The first comparison was of the loading screen and proved nothing.) Fight, save, load, next map: clean.
   NOT yet in RSQTEST: his PC was not reachable at 04:35.
+- 04:15 Correction: the "next map" in the 04:30 check did not happen (`changemap` did nothing there). Done again with `nextmap`: E1M1 to E1M2, a shot, a slow-motion pulse: clean. Delivery of the three waits for his PC: outputs/dl/newH1, README_H1.txt, rb023_putH1.req are ready. Next alarm 04:38.
