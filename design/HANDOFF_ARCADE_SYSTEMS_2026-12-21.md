@@ -372,6 +372,11 @@
 > - **MENU SONG** `music/RSQASMNU.ogg` (owner 09:25: "this should be on the menu and just playu while im doing menu stuff, including
 >   the staff roll"; 09:27 it needs no loop point). Long Distance, a cover by MaestroDraven, credited. The Shining Force song: "i'll
 >   find a use for that other song".
+> - **THE STAT NAMES, picked and written by the owner (card, 2026-12-22 09:45).** That matter, his 09:16 words: TIME, KILLS, DAMAGE,
+>   SHOTS, JUMPS, CROUCHES. Goofy: HURT YOURSELF, MISSED, WALLS PUNCHED, LIQUID TENSION EXPERIMENT (time stood in slime), DISTANCE
+>   COVERED, DEGREES TURNED, IDLIN' (time stood still), VERTICAL DROP (longest fall), BLOWN BARRELS, RIP'D AND TORN (kills with bare
+>   hands), INFIGHTING (monsters killed by monsters), CORPSES DISRESPECTED (bodies stepped on), DOORS OPENED, WEAPONS SWITCHED,
+>   TIMES QUICKER THAN DEAD (under 10 health and lived), RELOADS. No other stat name goes on a screen without him.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
