@@ -438,3 +438,7 @@ No alarm is set. If one fires anyway: fetch every repo, look for new commits tha
 - Released: RSQ_UBQSeries pk3/RSQ_Avatar.pk3 and RSQ_Avatar_BD22.pk3; Wolf `builds` RSQBW-test48; Castlevania `builds` CastlevaniaVR_13_1K; SuperPunchOut
   releases/SuperPunchOutQuest_test5; Jones `builds` RSQ_Jones_main_5d275cc.
 - His PC has not been reachable from here: he downloads them.
+
+## 2026-12-22, 14:42-14:44
+- He stopped the work: disappointed. "you shoved brown spheres into avatars you half assedly ported, and now you're updatting tactical rig?" The bending wrist: he said no.
+  See Avatar/HANDOFF.md. Nothing is to be started until he says.
