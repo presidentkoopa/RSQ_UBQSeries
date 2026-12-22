@@ -60,6 +60,14 @@ class RSQAS_Handler : EventHandler
 	// blinks): a line's letters are made hidden and shown TYPE_RATE a tic, in the order they were made
 	const TYPE_RATE = 2;
 	Array<Actor> typing;
+	Actor cursor;               // the solid block that rides the typing (letter 127); it does not blink, it leaves
+	// THE NUMBERS ARE ALIVE (the handoff's rule): a lane's ENEMY and HP figures race, then lock one digit at a time from
+	// the left. num*: the true line, how many of its digits are locked, and the letters now on the board.
+	const LOCK_EVERY = 5;       // tics between one digit locking and the next
+	const RACE_EVERY = 2;       // tics between two changes of the racing digits
+	String numLeft, numRight;
+	int lockLeft, lockRight, numStart;
+	Array<Actor> numL, numR;
 	int signPick;               // the lane whose sign is white now (-1 none)
 	bool typeNext;              // the lines made now type themselves in (a new stage), or stand at once (a colour change)
 
@@ -229,13 +237,43 @@ class RSQAS_Handler : EventHandler
 
 	void Wipe(out Array<Actor> a) { for (int i = 0; i < a.Size(); i++) if (a[i]) a[i].Destroy(); a.Clear(); }
 
-	// one lane's board: the map's name big, its lump name, its monsters and their health
-	void Board(out Array<Actor> into, double cx, String l1, String l2, String l3, String set)
+	// one lane's board: the map's name big, its lump name. (Its third line, the figures, is Numbers'.)
+	void Board(out Array<Actor> into, double cx, String l1, String l2, String set)
 	{
 		Wipe(into);
 		Sign(into, l2, cx, 136, 16, set, BOARD_W);
 		Sign(into, l1, cx, 113, 10, "W", BOARD_W);
-		Sign(into, l3, cx, 96, 11, set, BOARD_W);
+	}
+
+	// a figures line with its first `locked` digits true and the rest racing
+	static String Raced(String txt, int locked)
+	{
+		String o = "";
+		int seen = 0;
+		for (int i = 0; i < txt.Length(); i++)
+		{
+			int ch = txt.ByteAt(i);
+			if (ch >= 48 && ch <= 57) { o = o .. String.Format("%c", seen < locked ? ch : 48 + Random[rsqasfx](0, 9)); seen++; }
+			else o = o .. String.Format("%c", ch);
+		}
+		return o;
+	}
+
+	static int Digits(String txt)
+	{
+		int n = 0;
+		for (int i = 0; i < txt.Length(); i++) { int ch = txt.ByteAt(i); if (ch >= 48 && ch <= 57) n++; }
+		return n;
+	}
+
+	void Numbers()
+	{
+		bool was = typeNext;
+		typeNext = false;
+		Wipe(numL); Wipe(numR);
+		Sign(numL, Raced(numLeft, lockLeft), BOARD_LX, 96, 11, uPick == 0 ? "W" : "G", BOARD_W);
+		Sign(numR, Raced(numRight, lockRight), BOARD_RX, 96, 11, uPick == 1 ? "W" : "R", BOARD_W);
+		typeNext = was;
 	}
 
 	// the three boards from the u* lines. The board of the lane being stood in goes white.
@@ -250,8 +288,10 @@ class RSQAS_Handler : EventHandler
 		for (int i = 0; i < hw.Size(); i++) { Sign(signHead, hw[i], 0, hz, 11, "Y", 50); hz -= 14; }
 		Sign(signHead, uSub, 0, 84, 6, "W", 50);
 		signPick = uPick;
-		Board(signLeft, BOARD_LX, uLeft1, uLeft2, uLeft3, uPick == 0 ? "W" : "G");
-		Board(signRight, BOARD_RX, uRight1, uRight2, uRight3, uPick == 1 ? "W" : "R");
+		Board(signLeft, BOARD_LX, uLeft1, uLeft2, uPick == 0 ? "W" : "G");
+		Board(signRight, BOARD_RX, uRight1, uRight2, uPick == 1 ? "W" : "R");
+		if (type) { numLeft = uLeft3; numRight = uRight3; lockLeft = 0; lockRight = 0; numStart = level.maptime; }
+		Numbers();
 	}
 
 	// ---- what the two alcoves hold
@@ -360,7 +400,29 @@ class RSQAS_Handler : EventHandler
 	override void WorldTick()
 	{
 		if (!inRoom || leaving) return;
+		// the typing: the next letters are shown, and the block stands where the one after them will land
 		for (int k = 0; k < TYPE_RATE && typing.Size() > 0; k++) { if (typing[0]) typing[0].bInvisible = false; typing.Delete(0); }
+		if (typing.Size() > 0 && typing[0])
+		{
+			if (!cursor)
+			{
+				cursor = Actor.Spawn("RSQAS_Glyph", typing[0].pos, NO_REPLACE);
+				if (cursor) { cursor.angle = 270; cursor.picnum = TexMan.CheckForTexture("graphics/rsqas/RQAW127.png", TexMan.Type_Any); }
+			}
+			if (cursor) { cursor.SetOrigin(typing[0].pos, false); cursor.scale = typing[0].scale; }
+		}
+		else if (cursor) { cursor.Destroy(); cursor = null; }
+		// the figures: racing, locking one digit at a time once the words are in
+		if (!building && (numLeft != "" || numRight != ""))
+		{
+			int dl = Digits(numLeft), dr = Digits(numRight);
+			if (lockLeft < dl || lockRight < dr)
+			{
+				int age = level.maptime - numStart;
+				if (typing.Size() == 0 && age % LOCK_EVERY == 0) { if (lockLeft < dl) lockLeft++; if (lockRight < dr) lockRight++; }
+				if (age % RACE_EVERY == 0) Numbers();
+			}
+		}
 		if (building) { BuildStep(); return; }
 		if (!run || !run.valid) return;
 		if (run.state == RSQAS_Run.FINISHED)

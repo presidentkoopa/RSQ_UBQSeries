@@ -92,7 +92,7 @@ def build():
     # ---- the lanes
     for (lx0, lx1), liquid, ctex, rgb, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), (C_GREEN, C_RED), (GREEN, RED), (5, 6)):
         cx = (lx0 + lx1) // 2
-        m.tint = lean(rgb, 0.60)
+        m.tint = lean(rgb, 0.88)
 
         def slab(ya, yb, ceil, light):
             m.R(lx0, ya, lx1, yb, ceil=ceil, tag=tag, light=light)

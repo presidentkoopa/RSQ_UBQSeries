@@ -60,6 +60,11 @@
 >   colour; liquids and pads move; the floor's colour lines and the pads swell and fall; the boards' words type
 >   themselves in. The title map is rebuilt in the same look (`mktitle.py`: plaza, a six-colour stair, four liquids,
 >   light pylons, a gate, the plinth). **The rig has no sound: the music has not been heard.**
+> - **19:45 (newest), after the owner's "continue":** the boards' figures race and lock one digit at a time, a solid block
+>   rides the typing (it leaves, it does not blink), the lanes' own light colour is strong enough to read without Glow
+>   In The Dark, and the title's camera stands on a small tower looking out over the stair, with a nukage pool and a
+>   line of the six colours near it. Rig: route and straight mapset pass. Not done: monsters of each map in its lane's
+>   mouth (the scanner counts monsters, it does not say which), the wording list, the marine (his answer on the body).
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

@@ -54,6 +54,15 @@ def build():
     m.R(128, -64, 256, 1472, floor=-8, ftex='0NUKEA01', tag=12, light=255)
     m.R(-640, 192, -384, 1280, floor=-8, ftex='0LAVAD01', tag=13, light=255)
     m.R(384, 192, 640, 1280, floor=-8, ftex='0WATER01', tag=14, light=255)
+    # near the camera: a pool of nukage to the right ringed in hazard stripes, a line of the six colours across the plaza,
+    # two light pylons framing the view
+    m.R(272, -416, 528, -224, floor=0, ftex=HAZARD, tag=30, light=255)
+    m.R(288, -400, 512, -240, floor=-8, ftex='0NUKEA01', tag=30, light=255)
+    for k in range(6):
+        m.R(-384 + 128 * k, -96, -256 + 128 * k, -84, ftex='RQAC%02d' % (4 + k), tag=10, light=255, special=8)
+    for px, rgb in ((-48, 0xFF3850), (232, 0x48FF78)):
+        m.R(px, -208, px + 16, -192, floor=176, side=RIB, tag=10, light=255)
+        m.light(px + 8, -224, 120, rgb, 160)
     # the stair: six slabs, each edged in its colour
     for k, rgb in enumerate(SIX):
         ya = -64 + 256 * k
@@ -82,9 +91,11 @@ def build():
     m.light((px0 + px1) // 2 + 72, (py0 + py1) // 2 - 48, 96, 0xFFFFFF, 192)
 
     cx, cy, ca = CAMERA
+    # the camera stands on a small tower, so the view looks out over the plaza and not along the ground at its feet
+    m.R(cx - 32, cy - 32, cx + 32, cy + 32, floor=104, tag=10, light=144)
     m.T(cx, cy, 1, angle=ca)
     for k in (2, 3, 4):
-        m.T(cx + 48 * (k - 1), cy - 32, k, angle=ca)
+        m.T(cx + 64 * (k - 1) + 16, cy - 96, k, angle=ca)
     for lx, ly in ((-592, -400), (592, -400), (-592, 1616), (592, 1616), (-336, 48), (336, 48)):
         m.T(lx, ly, TECHLAMP)
     # the dead: dead marines, dead demons, blood, gibs

@@ -2,6 +2,7 @@ version "4.14"
 // TEST ONLY, never ships (TestRig/arcade): plays RSQ Arcade Systems' route with nobody at the controls.
 //   rsqast_picks "LRLRL"   in the room, the player is put in the left or right lane (one letter a stage)
 //   rsqast_exit  0 none, 1 ExitLevel, 2 SecretExitLevel, 3 Exit_Normal as a line special, 4 Exit_Secret, 5 the map's "next" with no tally screen  (on any other map, 2 seconds in)
+//   rsqast_at   "x,y,angle": in the room, the player is put there (for pictures)
 //   rsqast_die   1: on the first route map the player is killed once first (the map restarts)
 class RSQAST_Driver : EventHandler
 {
@@ -19,6 +20,8 @@ class RSQAST_Driver : EventHandler
 		bool room = level.MapName.Left(5) ~== "RSQAR";
 		if (room)
 		{
+			let at = CVar.FindCVar("rsqast_at");
+			if (level.maptime == 30 && at && at.GetString() != "") { Array<String> f; at.GetString().Split(f, ","); if (f.Size() == 3) { mo.SetOrigin((f[0].ToDouble(), f[1].ToDouble(), mo.pos.z), false); mo.angle = f[2].ToDouble(); mo.A_SetAngle(f[2].ToDouble()); } }
 			if (level.maptime != 70) return;
 			String p = CVar.FindCVar("rsqast_picks").GetString();
 			let cnt = CVar.FindCVar("rsqast_n");

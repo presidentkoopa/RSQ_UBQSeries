@@ -50,6 +50,8 @@ def main():
         for c, rgb in COLOURS.items():
             tinted(g, rgb).save(os.path.join(gdir, 'RQA%s%s.png' % (c, code)))
             n += 1
+    for c, rgb in COLOURS.items():      # the cursor: a solid block, letter 127
+        Image.new('RGBA', (18, 28), rgb + (255,)).save(os.path.join(gdir, 'RQA%s127.png' % c))
     for k, rgb in FLAT.items():
         Image.new('RGB', (64, 16), rgb).save(os.path.join(tdir, 'RQAC%02d.png' % k))
     board(640, 320).save(os.path.join(tdir, 'RQABRD.png'))
