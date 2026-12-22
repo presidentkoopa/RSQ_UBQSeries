@@ -74,6 +74,7 @@ class RSQAV_ArmNow play
 	ui int seenTic;
 	ui double seenF;
 	ui Vector3 uT, uR, fT, fR;
+	ui Vector3 pivot;                    // the fixed point this weapon's layers turn about (Weapon.ModifyBobPivotLayer3D): a gun that kicks about the wrist has one
 
 	// a controller in visual space, now: where it is and its three axes. The engine writes these fields every frame, against
 	// the pawn's place this tic; the view runs between the last tic's place and this one's, so that is put right here.
@@ -105,7 +106,9 @@ class RSQAV_ArmNow play
 		Vector3 c2 = (z.y, z.z, -z.x);
 		Vector3 c3 = (-x.y, -x.z, x.x);
 		Vector3 lw = (w.y, w.z, -w.x);
-		return (c1 dot lw, c2 dot lw, c3 dot lw), (atan2(c3.x, c3.z), asin(clamp(-c3.y, -1.0, 1.0)), atan2(c1.y, c2.y));
+		// the engine draws a point v at C + R(v + t - C), C the weapon's pivot: t = R'(lw - C) + C
+		lw -= pivot;
+		return (c1 dot lw, c2 dot lw, c3 dot lw) + pivot, (atan2(c3.x, c3.z), asin(clamp(-c3.y, -1.0, 1.0)), atan2(c1.y, c2.y));
 	}
 
 	private ui void SolveNow(PlayerPawn pmo, double f)
@@ -150,6 +153,7 @@ class RSQAV_ArmNow play
 		let pmo = w ? PlayerPawn(w.owner) : null;
 		let n = av && pmo ? av.armNow[(layer - FIRST) >> 1] : null;
 		if (!n) return (0, 0, 0), (0, 0, 0);
+		n.pivot = w.ModifyBobPivotLayer3D(0, f);          // (17.3 asks every layer for layer 0's)
 		n.SolveNow(pmo, f);
 		if ((layer - FIRST) & 1) return n.fT, n.fR;
 		return n.uT, n.uR;

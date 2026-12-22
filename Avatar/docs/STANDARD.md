@@ -94,5 +94,7 @@ writes the two models and a MODELDEF block for each class (a held model belongs 
 The maths: for a model with Scale -1 1 1 and Offset 0 -30 -5, `RenderHUDModel` (models.cpp) comes down to controller x mirror x
 Ry(r.x) Rx(r.y) Rz(r.z) x move(t) x (y, z, -x), in centimetres. To put a piece at w with axes ax, ay, az (all in the
 controller's frame: forward, left, up): the turn's columns are (ay.y, ay.z, -ay.x), (az.y, az.z, -az.x), (-ax.y, -ax.z, ax.x);
-r.y = asin(-c3.y), r.x = atan2(c3.x, c3.z), r.z = atan2(c1.y, c2.y); t is each column dotted with (w.y, w.z, -w.x). The blocks
+r.y = asin(-c3.y), r.x = atan2(c3.x, c3.z), r.z = atan2(c1.y, c2.y); t is each column dotted with (w.y, w.z, -w.x). A weapon
+with a turning point C (`ModifyBobPivotLayer3D`: Jones's guns kick about his wrist) is drawn at C + R(v + t - C), for every layer, so
+there t is C plus each column dotted with (w.y, w.z, -w.x) - C; `Place3D` asks the weapon for it. The blocks
 carry NoInterpolation: the 26 frames are lengths, and the engine would blend one into the next.
