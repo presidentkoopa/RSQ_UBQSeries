@@ -26,6 +26,114 @@
 // VR: boxes and textures only (no clip rectangle, no Screen.Dim).
 // ============================================================================
 
+// A BAR'S ROWS, KEPT (rebuild lane 2026-12-22). The leaning bar is rows 2 mockup pixels high, each a step further to the side, and
+// every row up to five boxes (rim, well, trail, fill, flash): about 100 a frame with three thralls. The boxes are as they were, in
+// the same order; their places are worked out when the bar moves or grows, the rows' colors when the bar's color changes.
+// NOT ONE SHAPE A LAYER (Screen.DrawShape), which is less script still: the engine keeps a buffer on the card for every shape and
+// makes it again at every change of color (v_2ddrawer.cpp AddShape), while boxes of one picture all go in one draw. It also hands
+// a shape's color over with red and blue swapped.
+class RSQMB_Bar ui
+{
+	const LEAN = 0.4877;     // tan 26 degrees
+	private double gx, gy, gsx, gsy, gw, gh, gr, gg;      // what the rows were worked out for: place, scale, size, rim, grow
+	private Array<double> x, y, k;                        // a row's left end and top, screen pixels; its height inside the rim, 0 to 1
+	private int rows, r0, r1;                             // all of them; the first and the last inside the rim
+	private double hh, wide, inner, rimX;                 // a row's height; the rim's and the well's width; the rim's own, screen pixels
+	private Array<int> tone, tone2;                       // the rows' colors ...
+	private int toneOf, tone2Of; private bool tube;       // ... and what they were worked out from (0: not yet)
+
+	// x, y: the bar's own corner on the screen; sx, sy: screen pixels a mockup pixel
+	void Place(double ax, double ay, double sx, double sy, double w, double h, double rim, double grow)
+	{
+		if (rows && ax == gx && ay == gy && sx == gsx && sy == gsy && w == gw && h == gh && rim == gr && grow == gg) return;
+		gx = ax; gy = ay; gsx = sx; gsy = sy; gw = w; gh = h; gr = rim; gg = grow;
+		rows = max(4, int(h / 2.0)); r0 = rows; r1 = -1;
+		x.Clear(); y.Clear(); k.Clear(); toneOf = 0; tone2Of = 0;
+		double rh = h / rows, gwide = w * grow, x0 = (w - gwide) * 0.5;
+		hh = (rh + 0.4) * sy; wide = gwide * sx; inner = (gwide - 2 * rim) * sx; rimX = rim * sx;
+		for (int r = 0; r < rows; r++)
+		{
+			double ym = r * rh + rh * 0.5;
+			x.Push(ax + (x0 + (h * 0.5 - ym) * LEAN) * sx); y.Push(ay + r * rh * sy); k.Push((ym - rim) / max(1.0, h - 2 * rim));
+			if (ym < rim || h - ym < rim) continue;
+			r0 = min(r0, r); r1 = r;
+		}
+		if (inner <= 0) r1 = -1;
+	}
+
+	// THE SOTN GLASS TUBE (the boss bar in Richter's fight, owner 18:26): round across its height, dark at the edges, a bright
+	// streak running its length a little above the middle
+	private static Color TubeTone(Color c, double k)
+	{
+		double hl = (k - 0.3) / 0.13; hl = 1.0 / (1.0 + hl * hl * hl * hl);
+		double ed = abs(k - 0.5) * 2.0; ed *= ed;
+		return RSQMB_Handler.Mix(RSQMB_Handler.Mix(c, Color(255, 0, 0, 0), 0.55 * ed), Color(255, 255, 255, 255), 0.5 * hl);
+	}
+	private void Tones(Color c, bool asTube)
+	{
+		if (toneOf == int(c) && tube == asTube) return;
+		toneOf = c; tube = asTube; tone.Resize(rows);
+		if (asTube) { for (int r = r0; r <= r1; r++) tone[r] = TubeTone(c, k[r]); return; }
+		// a thrall's: light at the top, deep at the foot
+		Color top = RSQMB_Handler.Mix(c, Color(255, 255, 255, 255), 0.4), deep = RSQMB_Handler.Mix(c, Color(255, 0, 0, 0), 0.25);
+		for (int r = r0; r <= r1; r++)
+			tone[r] = k[r] < 0.45 ? RSQMB_Handler.Mix(top, c, k[r] / 0.45) : RSQMB_Handler.Mix(c, deep, (k[r] - 0.45) / 0.55);
+	}
+
+	// the trail to lag, the fill to frac, a white flash over it all
+	void Draw(TextureID wh, double frac, Color c, double lag, double flash, double a, bool asTube)
+	{
+		if (a <= 0) return;
+		frac = clamp(frac, 0.0, 1.0); lag = min(lag, 1.0);
+		if (frac > 0.001) Tones(c, asTube);
+		for (int r = 0; r < rows; r++)
+		{
+			double xx = x[r], yy = y[r];
+			Screen.DrawTexture(wh, false, xx, yy, DTA_DestWidthF, wide, DTA_DestHeightF, hh, DTA_Color, 0xFFE8ECF4, DTA_Alpha, a);
+			if (r < r0 || r > r1) continue;
+			xx += rimX;
+			Screen.DrawTexture(wh, false, xx, yy, DTA_DestWidthF, inner, DTA_DestHeightF, hh, DTA_Color, 0xFF120E1A, DTA_Alpha, a);
+			if (lag > frac) Screen.DrawTexture(wh, false, xx + inner * frac, yy, DTA_DestWidthF, inner * (lag - frac), DTA_DestHeightF, hh, DTA_Color, 0xFF7C1422, DTA_Alpha, a);
+			if (frac > 0.001) Screen.DrawTexture(wh, false, xx, yy, DTA_DestWidthF, inner * frac, DTA_DestHeightF, hh, DTA_Color, tone[r], DTA_Alpha, a);
+			if (flash > 0.01) Screen.DrawTexture(wh, false, xx, yy, DTA_DestWidthF, inner, DTA_DestHeightF, hh, DTA_Alpha, a * flash);
+		}
+	}
+	// the guard's gray over the fill, from the left
+	void DrawGrey(TextureID wh, double frac, Color c, double a)
+	{
+		if (frac <= 0.001) return;
+		if (tone2Of != int(c)) { tone2Of = c; tone2.Resize(rows); for (int r = r0; r <= r1; r++) tone2[r] = TubeTone(c, k[r]); }
+		double w = inner * min(frac, 1.0);
+		for (int r = r0; r <= r1; r++) Screen.DrawTexture(wh, false, x[r] + rimX, y[r], DTA_DestWidthF, w, DTA_DestHeightF, hh, DTA_Color, tone2[r], DTA_Alpha, a);
+	}
+}
+
+// A WORD IN THE SCORE FONT, its letters found once (each was asked for by name, twice a frame). Places and widths are kept for a
+// letter 48 high and scaled when drawn.
+class RSQMB_BarWord ui
+{
+	String s, face;
+	Array<TextureID> t;
+	Array<double> x, w;
+	double wide;
+	void Say(String word, String set)
+	{
+		if (word == s && set == face) return;
+		s = word; face = set; t.Clear(); x.Clear(); w.Clear(); wide = 0;
+		for (int i = 0; i < int(word.Length()); i++)
+		{
+			int ch = word.ByteAt(i);
+			if (ch >= 97 && ch <= 122) ch -= 32;
+			TextureID g = TexMan.CheckForTexture(String.Format("%s%03d", set, ch), TexMan.Type_Any);
+			if (ch == 32 || !g.IsValid()) { wide += 18; continue; }
+			Vector2 z = TexMan.GetScaledSize(g);
+			double gs = z.x;
+			t.Push(g); x.Push(wide); w.Push(gs);
+			wide += gs + 2;
+		}
+	}
+}
+
 extend class RSQMB_Handler
 {
 	// THE BOSS'S NAME FOR THE PLAYER (owner 2026-11-16 03:06, design/BANNERS_AND_HUD.md section 9): never a code name
@@ -127,7 +235,6 @@ extend class RSQMB_Handler
 	const BB_TFILL = 17.0;      // ... then its fill (4%)
 	const BB_ARRIVE = 10.0;     // the head, name and X2 coming in (2.5%)
 	const BB_FLASH = 18.0;      // the white flash going (4%)
-	const BB_LEAN = 0.4877;     // tan 26 degrees
 	// the mockup's frame: what is drawn spans x 14..922, y 36..254; its middle goes under the gaze, its foot where Be
 	// Quick or Be Dead's foot is
 	const BB_MW = 908.0;
@@ -150,13 +257,25 @@ extend class RSQMB_Handler
 	ui double bbSx, bbSy, bbFx, bbFy;
 	ui double bbA;
 
+	// (kept, 2026-12-22)
+	ui transient RSQMB_Bar bbBar, bbThr[8];
+	ui transient RSQMB_BarWord bbName, bbLives, bbGuard, bbGuard2, bbTrWord;
+	ui transient int bbMapTic, bbMapW, bbMapH, bbLivesN, bbDownTic;
+	ui transient bool bbDownNow;
+	ui transient int bbThrAsk;                      // the tic the thralls' icons were last asked for
+	ui transient Actor bbNameOf; ui transient class<Actor> bbNameCls;
+	ui transient TextureID bbXh[8], bbIc[17]; ui transient bool bbPics;
+
 	ui double BX(double mx) { return bbFx + (mx - BB_MCX) * bbSx; }
 	ui double BY(double my) { return bbFy - (BB_MFOOT - my) * bbSy; }
 
 	// the HUD in the eye, as RSQ SlowMo's Be Quick or Be Dead panel maps it (downhud.zs EyeMap), and its placement
+	// (once a tic: it reads settings and the screen's size)
 	ui void BBMap()
 	{
 		double sw = Screen.GetWidth(), shh = Screen.GetHeight();
+		if (bbMapTic == gametic + 1 && bbMapW == int(sw) && bbMapH == int(shh)) return;
+		bbMapTic = gametic + 1; bbMapW = int(sw); bbMapH = int(shh);
 		double ptx, pty, gx, gy;
 		if (vr_mode == 0)
 		{
@@ -196,104 +315,28 @@ extend class RSQMB_Handler
 			DTA_Color, c, DTA_Alpha, a * bbA);
 	}
 
-	static ui Color BBGrad(Color top, Color mid, Color bot, double k)
+	// a bar at mockup x, y, w, h (leaning 26 degrees about its middle): RSQMB_Bar above
+	ui RSQMB_Bar BBPlace(RSQMB_Bar b, double mx, double my, double mw, double mh, double rim, double grow = 1.0)
 	{
-		return k < 0.45 ? Mix(top, mid, k / 0.45) : Mix(mid, bot, (k - 0.45) / 0.55);
+		if (!b) b = new("RSQMB_Bar");
+		b.Place(BX(mx), BY(my), bbSx, bbSy, mw, mh, rim, grow);
+		return b;
 	}
 
-	// the slanted bar at mockup x, y, w, h (leaning 26 degrees about its middle), rim rim: the trail to lag, the fill to frac
-	// (light top, c, deep foot), a white flash over it all; grow scales it across about its middle
-	// the guard's grey over the fill, from the left, as BBBar lays its rows (the same lean and rim), the glass-tube shading
-	ui void BBGreyOver(TextureID wh, double mx, double my, double mw, double mh, double rim, double frac, Color top, Color c, Color bot, double grow = 1.0)
+	// a word (MBFG gold / MBFS silver), hgt mockup px tall, from mockup x (right: ending at x)
+	ui RSQMB_BarWord BBSay(RSQMB_BarWord w, String s, String set) { if (!w) w = new("RSQMB_BarWord"); w.Say(s, set); return w; }
+	ui void BBWord(RSQMB_BarWord w, double mx, double my, double hgt, double a = 1.0, bool right = false, Color c = 0xFFFFFFFF)
 	{
-		if (frac <= 0.001) return;
-		int rows = max(4, int(mh / 2.0));
-		double rh = mh / rows;
-		double w = mw * grow, x0 = mx + (mw - w) * 0.5;
-		for (int r = 0; r < rows; r++)
-		{
-			double yy = my + r * rh, ym = yy + rh * 0.5;
-			double off = (mh * 0.5 - (ym - my)) * BB_LEAN;
-			if (ym - my < rim || my + mh - ym < rim) continue;
-			double ix = x0 + off + rim, iw = w - 2 * rim;
-			if (iw <= 0) continue;
-			double k = (ym - my - rim) / max(1.0, mh - 2 * rim);
-			double hl = (k - 0.3) / 0.13; hl = 1.0 / (1.0 + hl * hl * hl * hl);
-			double ed = abs(k - 0.5) * 2.0; ed *= ed;
-			Color fc = Mix(Mix(c, Color(255, 0, 0, 0), 0.55 * ed), Color(255, 255, 255, 255), 0.5 * hl);
-			BBBox(wh, ix, yy, iw * min(frac, 1.0), rh + 0.4, fc, 1.0);
-		}
-	}
-
-	ui void BBBar(TextureID wh, double mx, double my, double mw, double mh, double rim, double frac, Color top, Color c,
-		Color bot, double lag, double flash, double grow = 1.0, double a = 1.0, bool tube = false)
-	{
-		if (a <= 0) return;
-		int rows = max(4, int(mh / 2.0));
-		double rh = mh / rows;
-		double w = mw * grow, x0 = mx + (mw - w) * 0.5;
-		Color rimc = Color(255, 0xE8, 0xEC, 0xF4), well = Color(255, 0x12, 0x0E, 0x1A), trail = Color(255, 0x7C, 0x14, 0x22);
-		frac = clamp(frac, 0.0, 1.0);
-		for (int r = 0; r < rows; r++)
-		{
-			double yy = my + r * rh, ym = yy + rh * 0.5;
-			double off = (mh * 0.5 - (ym - my)) * BB_LEAN;
-			BBBox(wh, x0 + off, yy, w, rh + 0.4, rimc, a);
-			if (ym - my < rim || my + mh - ym < rim) continue;
-			double ix = x0 + off + rim, iw = w - 2 * rim;
-			if (iw <= 0) continue;
-			BBBox(wh, ix, yy, iw, rh + 0.4, well, a);
-			if (lag > frac) BBBox(wh, ix + iw * frac, yy, iw * (min(lag, 1.0) - frac), rh + 0.4, trail, a);
-			double k = (ym - my - rim) / max(1.0, mh - 2 * rim);
-			Color fc = BBGrad(top, c, bot, k);
-			if (tube)
-			{
-				// THE SOTN GLASS TUBE (the boss bar in Richter's fight, owner 18:26): round across its height, dark at the
-				// edges, a bright streak running its length a little above the middle
-				double hl = (k - 0.3) / 0.13; hl = 1.0 / (1.0 + hl * hl * hl * hl);
-				double ed = abs(k - 0.5) * 2.0; ed *= ed;
-				fc = Mix(Mix(c, Color(255, 0, 0, 0), 0.55 * ed), Color(255, 255, 255, 255), 0.5 * hl);
-			}
-			if (frac > 0.001) BBBox(wh, ix, yy, iw * frac, rh + 0.4, fc, a);
-			if (flash > 0.01) BBBox(wh, ix, yy, iw, rh + 0.4, Color(255, 255, 255, 255), a * flash);
-		}
-	}
-
-	// a word in the baked score font (MBFG gold / MBFS silver), hgt mockup px tall, from mockup x (right: ending at x);
-	// returns its width in mockup px; measure: nothing drawn
-	ui double BBWord(String s, String set, double mx, double my, double hgt, double a = 1.0, bool right = false, bool measure = false)
-	{
-		double k = hgt / 48.0;
-		double w = 0;
-		for (int i = 0; i < int(s.Length()); i++)
-		{
-			int ch = s.ByteAt(i);
-			if (ch >= 97 && ch <= 122) ch -= 32;
-			TextureID g = TexMan.CheckForTexture(String.Format("%s%03d", set, ch), TexMan.Type_Any);
-			if (ch == 32 || !g.IsValid()) { w += 18 * k; continue; }
-			Vector2 gs = TexMan.GetScaledSize(g);
-			w += gs.x * k + 2 * k;
-		}
-		if (measure) return w;
-		double cx = right ? mx - w : mx;
-		for (int i = 0; i < int(s.Length()); i++)
-		{
-			int ch = s.ByteAt(i);
-			if (ch >= 97 && ch <= 122) ch -= 32;
-			TextureID g = TexMan.CheckForTexture(String.Format("%s%03d", set, ch), TexMan.Type_Any);
-			if (ch == 32 || !g.IsValid()) { cx += 18 * k; continue; }
-			Vector2 gs = TexMan.GetScaledSize(g);
-			double gw = gs.x * k;
-			Screen.DrawTexture(g, false, BX(cx), BY(my), DTA_DestWidthF, gw * bbSx, DTA_DestHeightF, hgt * bbSy, DTA_Alpha, a * bbA);
-			cx += gw + 2 * k;
-		}
-		return w;
+		double k = hgt / 48.0, kx = k * bbSx, y = BY(my), hh = hgt * bbSy;
+		double x0 = BX(right ? mx - w.wide * k : mx);
+		a *= bbA;
+		for (int i = 0; i < w.t.Size(); i++)
+			Screen.DrawTexture(w.t[i], false, x0 + w.x[i] * kx, y, DTA_DestWidthF, w.w[i] * kx, DTA_DestHeightF, hh, DTA_Color, c, DTA_Alpha, a);
 	}
 
 	// a texture at mockup x, y, w, h, scaled about its middle by sc
-	ui void BBTex(String name, double mx, double my, double mw, double mh, double a = 1.0, double sc = 1.0, Color c = 0xFFFFFFFF)
+	ui void BBTex(TextureID g, double mx, double my, double mw, double mh, double a = 1.0, double sc = 1.0, Color c = 0xFFFFFFFF)
 	{
-		TextureID g = TexMan.CheckForTexture(name, TexMan.Type_Any);
 		if (!g.IsValid() || a <= 0) return;
 		double cx = mx + mw * 0.5, cy = my + mh * 0.5;
 		mw *= sc; mh *= sc;
@@ -339,12 +382,14 @@ extend class RSQMB_Handler
 	}
 
 	// a Champion power's icon for this monster (graphics/RSQMBC00..16), -1 none
+	// (names, not texts put together: a thrall that has none is asked every tic)
 	static clearscope int ChampIconOf(Actor a)
 	{
 		if (!a) return -1;
-		static const String COL[] = { "DarkRed", "Red", "Orange", "Yellow", "DarkGreen", "Green", "Cyan", "Blue", "Indigo",
-			"Violet", "Pink", "Black", "Grey", "White", "Bronze", "Silver", "Gold" };
-		for (int i = 0; i < 17; i++) { class<Inventory> c = "champion_" .. COL[i] .. "Token"; if (c && a.FindInventory(c)) return i; }
+		static const Name COL[] = { 'champion_DarkRedToken', 'champion_RedToken', 'champion_OrangeToken', 'champion_YellowToken', 'champion_DarkGreenToken',
+			'champion_GreenToken', 'champion_CyanToken', 'champion_BlueToken', 'champion_IndigoToken', 'champion_VioletToken', 'champion_PinkToken',
+			'champion_BlackToken', 'champion_GreyToken', 'champion_WhiteToken', 'champion_BronzeToken', 'champion_SilverToken', 'champion_GoldToken' };
+		for (int i = 0; i < 17; i++) { class<Inventory> c = COL[i]; if (c && a.FindInventory(c)) return i; }
 		return -1;
 	}
 
@@ -364,19 +409,27 @@ extend class RSQMB_Handler
 	}
 
 	// the console player is DOWN (RSQ SlowMo, by name): Be Quick or Be Dead has the spot
-	static ui bool BBDown()
+	ui bool BBDown()
 	{
-		let it = RSQMB_Lookup.Find("RSQSM_Service");
-		Service s;
-		while (s = it.Next()) return s.GetIntUI("down", "", consoleplayer, 0, null) > 0;
-		return false;
+		if (bbDownTic == gametic + 1) return bbDownNow;
+		bbDownTic = gametic + 1;
+		let s = RSQMB_Lookup.Find("RSQSM_Service").Next();
+		bbDownNow = s && s.GetIntUI("down", "", consoleplayer, 0, null) > 0;
+		return bbDownNow;
 	}
 
 	ui void DrawBossBar(RenderEvent e)
 	{
-		TextureID wh = TexMan.CheckForTexture("RSQMBWH", TexMan.Type_Any);
+		TextureID wh = Tex('RSQMBWH');
 		let hd = HD();
 		if (!wh.IsValid() || !hd) return;
+		if (!bbPics)
+		{
+			bbPics = true;
+			static const int XH[] = { 3, 7, 5, 4, 6, 1, 2, 8 };
+			for (int i = 0; i < 8; i++) bbXh[i] = TexMan.CheckForTexture(String.Format("RSQMBX%02d", XH[i]), TexMan.Type_Any);
+			for (int i = 0; i < 17; i++) bbIc[i] = TexMan.CheckForTexture(String.Format("RSQMBC%02d", i), TexMan.Type_Any);
+		}
 		if (BBDown()) return;
 		double t = level.maptime + e.FracTic;
 		int now = level.maptime;
@@ -404,8 +457,7 @@ extend class RSQMB_Handler
 		bool mbIn = b != null || (hd.arrState.Size() && hd.arrState[0] == 2);
 		if (mbIn && bbMbT <= 0) bbMbT = landing ? t : t - BB_ARRIVE;
 		Color col = b ? b.col : (hd.arrCol.Size() ? RGBc(hd.arrCol[0]) : Color(255, 0xFF, 0x46, 0x32));
-		Color lite = Mix(col, Color(255, 255, 255, 255), 0.5), deep = Mix(col, Color(255, 0, 0, 0), 0.25);
-		Color g1 = Color(255, 0xB9, 0xBD, 0xC8), g2 = Color(255, 0x8A, 0x8F, 0x9C), g3 = Color(255, 0x6A, 0x6E, 0x7A);
+		Color g2 = Color(255, 0x8A, 0x8F, 0x9C);      // the guard's gray
 
 		double frac = 0, flash = 0, clock = -1, gLeft = 0;
 		bool guard = false;
@@ -430,7 +482,6 @@ extend class RSQMB_Handler
 					double k = (since + e.FracTic) / REFILL;   // a life lost: the next bar rises, white into its colour
 					frac = min(frac, k);
 					col = Mix(Color(255, 255, 255, 255), b.col, k);
-					lite = Mix(col, Color(255, 255, 255, 255), 0.5); deep = Mix(col, Color(255, 0, 0, 0), 0.25);
 					bbLag = 0;
 				}
 				guard = b.Invulnerable() || b.guardUp;   // it cannot be hurt (a lost life; a Big Boss's GUARD, bigacts.zs)
@@ -457,12 +508,9 @@ extend class RSQMB_Handler
 		// out; gone, it can be hurt. The landing's charge (no time on its guard here) stays all grey, filling, as before
 		bool drain = guard && gLeft > 0 && bbGuardMax > 0;
 		if (!guard) bbGuardMax = 0;
-		if (guard && !drain) BBBar(wh, 186, 90, 540, 30, 4, frac, g1, g2, g3, bbLag, flash, g, 1.0, true);
-		else
-		{
-			BBBar(wh, 186, 90, 540, 30, 4, frac, lite, col, deep, bbLag, flash, g, 1.0, true);
-			if (drain) BBGreyOver(wh, 186, 90, 540, 30, 4, frac * clamp(gLeft / bbGuardMax, 0.0, 1.0), g1, g2, g3, g);
-		}
+		bbBar = BBPlace(bbBar, 186, 90, 540, 30, 4, g);
+		bbBar.Draw(wh, frac, guard && !drain ? g2 : col, bbLag, flash, bbA, true);
+		if (drain) bbBar.DrawGrey(wh, frac * clamp(gLeft / bbGuardMax, 0.0, 1.0), g2, bbA);
 
 		// ---- GUARD, silver, over the bar's right end while it cannot be hurt; it SHAKES when a blow on it is shrugged off
 		// (owner 15:56: "the word GUARD in the healthbar shakes and vibrates when the guarded miniboss is hit ... to help give
@@ -477,24 +525,30 @@ extend class RSQMB_Handler
 				lit = k;
 				jx = sin(t * 97.0) * 5.0 * k + sin(t * 151.0) * 2.0 * k; jy = cos(t * 113.0) * 2.5 * k;
 			}
-			BBWord("GUARD", "MBFS", 706 + jx, 94 + jy, 22, 1.0, true);
-			if (lit > 0.01) BBWord("GUARD", "MBFG", 706 + jx, 94 + jy, 22, lit * 0.8, true);
+			bbGuard = BBSay(bbGuard, "GUARD", "MBFS");
+			BBWord(bbGuard, 706 + jx, 94 + jy, 22, 1.0, true);
+			if (lit > 0.01) { bbGuard2 = BBSay(bbGuard2, "GUARD", "MBFG"); BBWord(bbGuard2, 706 + jx, 94 + jy, 22, lit * 0.8, true); }
 		}
 
 		// ---- its head, its name, X2 and the clock: they come in with it ----
 		if (mbIn && mb)
 		{
 			double ar = clamp((t - bbMbT) / BB_ARRIVE, 0.0, 1.0);
-			BBTex("RSQMBHD", 14, 36, 150, 150, ar, 1.5 - 0.5 * ar);
+			BBTex(Tex('RSQMBHD'), 14, 36, 150, 150, ar, 1.5 - 0.5 * ar);
 			// the clean name (section 9, owner 11-16 03:06; was the internal Species, a code name)
-			String nm = BossName(mb);
+			// (worked out once a Boss: it goes through the class's ancestors and what each replaces)
+			if (mb != bbNameOf || mb.GetClass() != bbNameCls || !bbName) { bbNameOf = mb; bbNameCls = mb.GetClass(); bbName = BBSay(bbName, BossName(mb), "MBFG"); }
 			double nh = 32;
-			double nw = BBWord(nm, "MBFG", 0, 0, nh, 1.0, false, true);
+			double nw = bbName.wide * nh / 48.0;
 			if (nw > 530) nh *= 530 / nw;
-			BBWord(nm, "MBFG", 190, 44 + (32 - nh), nh, ar);
+			BBWord(bbName, 190, 44 + (32 - nh), nh, ar);
 			BBTrait(b, hd, ar);    // traits.zs: its one trait word (SUMMONER! ...) under the bar, in the trait's colour
 			int lives = b ? b.lives : (clamp(rsqmb_lives, 1, 9) + hd.LifeBonusPreview());
-			if (lives > 1) BBWord(String.Format("X%d", lives), "MBFG", 744, 90, 30, ar);
+			if (lives > 1)
+			{
+				if (lives != bbLivesN || !bbLives) { bbLivesN = lives; bbLives = BBSay(bbLives, String.Format("X%d", lives), "MBFG"); }
+				BBWord(bbLives, 744, 90, 30, ar);
+			}
 		}
 		// THE LED from the bar's first tic (owner 19:20): the landing counts down to the fight's start too
 		if (landing && hd.arrEnd > 0) clock = max(0.0, (hd.arrEnd - t) / TICRATE);
@@ -508,7 +562,6 @@ extend class RSQMB_Handler
 		if (n <= 0) return;
 		bool fresh = bbIcTic == 0 || (now != bbIcTic && now % 10 == 0);
 		if (fresh) bbIcTic = now;
-		static const int XH[] = { 3, 7, 5, 4, 6, 1, 2, 8 };
 		double k = n > 5 ? 910.0 / (n * 190 - 40) : 1.0;
 		double tot = (n * 150 + (n - 1) * 40) * k;
 		double x0 = 456 - tot * 0.5;
@@ -527,7 +580,7 @@ extend class RSQMB_Handler
 			{
 				a = i < b.thr.Size() ? b.thr[i] : null;
 				shown = true;
-				for (int k = 1; k < hd.arrMon.Size() && k < hd.arrCol.Size(); k++) if (a && hd.arrMon[k] == a) { tc = RGBc(hd.arrCol[k]); break; }
+				if (bbThrIc[i] < 0) for (int k = 1; k < hd.arrMon.Size() && k < hd.arrCol.Size(); k++) if (a && hd.arrMon[k] == a) { tc = RGBc(hd.arrCol[k]); break; }
 			}
 			if (!shown) continue;
 			if (bbThrT[i] <= 0) bbThrT[i] = landing ? t : t - BB_POP - BB_TFILL;
@@ -538,19 +591,24 @@ extend class RSQMB_Handler
 			double hf = alive ? a.health / max(1.0, bbThrMax[i]) : 0.0;
 			// every tic until it has one (Champions turns a legendary thrall into a Champion a few tics after it lands), then
 			// twice a second
-			if (a && (fresh || bbThrIc[i] < 0)) bbThrIc[i] = ChampIconOf(a);
+			if (a && (fresh || (bbThrIc[i] < 0 && bbThrAsk != now))) bbThrIc[i] = ChampIconOf(a);
 			// IN ITS OWN COLOUR (owner 15:56: "those bars will be the color of the boosted legendary champion thrall"): its
 			// Champion colour, else the colour it landed in
 			if (bbThrIc[i] >= 0) tc = ChampColour(bbThrIc[i]);
 			double tx = x0 + i * 190 * k;
-			BBBar(wh, tx, 238, 150 * k, 16, 3, hf * fillIn, Mix(tc, Color(255, 255, 255, 255), 0.4), tc, Mix(tc, Color(255, 0, 0, 0), 0.25), 0, 0, 1.0, pop);
+			if (pop > 0)
+			{
+				bbThr[i] = BBPlace(bbThr[i], tx, 238, 150 * k, 16, 3);
+				bbThr[i].Draw(wh, hf * fillIn, tc, 0, 0, pop * bbA, false);
+			}
 			// the pair, side by side and centred over its bar (the mockup: crosshair 52, the icon 48, 112 in all; x k past five),
 			// standing on the bar
 			double ia = (alive ? 1.0 : 0.3) * pop, ps = 0.2 + 0.8 * pop;
 			bool two = bbThrIc[i] >= 0;
 			double px = tx + 75 * k - (two ? 56 : 26) * k;
-			BBTex(String.Format("RSQMBX%02d", XH[i]), px, 228 - 52 * k, 52 * k, 52 * k, ia, ps, tc);
-			if (two) BBTex(String.Format("RSQMBC%02d", bbThrIc[i]), px + 60 * k, 230 - 52 * k, 48 * k, 48 * k, ia, ps);
+			BBTex(bbXh[i], px, 228 - 52 * k, 52 * k, 52 * k, ia, ps, tc);
+			if (two) BBTex(bbIc[bbThrIc[i]], px + 60 * k, 230 - 52 * k, 48 * k, 48 * k, ia, ps);
 		}
+		bbThrAsk = now;
 	}
 }

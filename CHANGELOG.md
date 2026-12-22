@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Miniboss: the Boss bar redrawn for less (rig-run, not headset tested)
+
+- Meant to look the same as before, at about a fifth of the time a frame (0.386 to 0.073 ms on the rig).
+- Not looked at yet: more than five thralls, a Big Boss, a lost life. If a thrall's bar looks wrong at its end, say so.
+
 ## 2026-12-22 RSQ Avatar and RSQ Tactical Rig: what you wear keeps up with you (rig-run as a PC headset does it, not headset tested)
 
 - Walking and running, the body, arms and holsters no longer trail a step behind you. That is what made the arms look short and the hands come off.

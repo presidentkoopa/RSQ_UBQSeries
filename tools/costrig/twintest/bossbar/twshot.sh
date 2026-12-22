@@ -1,0 +1,2 @@
+# twshot.sh <tag> <wait after the call> : a paused fight, old bar then new bar
+cd /home/claude/rig; rm -rf dump_$1; mkdir dump_$1; MAP=E1M1 DUMP=1 RES=${RES:-800} EXTRA="+gl_bloom 0 +screenblocks 11 +rstl_on 0" INI=$PWD/data/qzdoom.ini ORDER=$PWD/ombt.txt bash run_g.sh $1 900 "+wait 100; god; notarget; netevent rsqmb_fill 1000; wait 5; netevent rsqmb_callin 1; rsqmb_tw 2; wait $2; $3; wait 2; pause; rsqmb_tw 1; wait 350; echo TWO; rsqmb_tw 0; wait 350; quit" | head -1; ls dump_$1 | wc -l; grep -a "TWO\|frame" logs/$1.log | tail -2
