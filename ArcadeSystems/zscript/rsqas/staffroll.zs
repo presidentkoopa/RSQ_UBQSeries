@@ -223,7 +223,7 @@ class RSQAS_RollBand play
 			int d = t - dead;
 			if (d >= 12) { blood.Destroy(); blood = null; return; }
 			blood.picnum = TexMan.CheckForTexture(d < 4 ? "BLUDC0" : d < 8 ? "BLUDB0" : "BLUDA0", TexMan.Type_Any);
-			blood.SetOrigin((mon.x + 1, RSQAS_Roll.PY - 8, z + mon.lift + chest - d * 0.4), true);
+			blood.SetOrigin((mon.x + 1, RSQAS_Roll.PY - 8, z + mon.lift + chest - d * 0.4), d > 0);
 		}
 	}
 	int turned;
