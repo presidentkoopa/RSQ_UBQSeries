@@ -362,6 +362,16 @@
 >   which is tallied above it from 0 smoothly up... instead of the cyberdemon, we can have our Avatar standing looking solemn."
 >   Offered: the goofy ones are the run's most extreme, not random; one tracker feeds this, the stat wall and the gun bench.
 >   Order offered: hallways, tracker + GAME OVER, stat wall, radio, bench.
+> - **NEON ROOM AND HALLS, built 2026-12-22 (his 09:07 order).** Surfaces: `tools/arcade/hallart.py` paints the neon into OTEX
+>   textures (its README allows changes under new names) and writes `TEXTURES.halls`; geometry: `tools/arcade/mkroom.py` (BAY 96:
+>   posts, beam, ledge, cornice, raised ceiling, honeycomb floor whose frames in ANIMDEFS run away from the player); light:
+>   `zscript/rsqas/halls.zs` (a frame of light on the mouth and 7 ribs, a 3 second swell down the hall, and the halls' own green
+>   and red written over Glow In The Dark's room color, SetOrder 30000). Don't change the halls' `lightlevel` in play: Glow In
+>   The Dark samples light levels and rebuilds its look when they move. Rig: whole route, save and fresh load, with and without
+>   Glow In The Dark. A save made in the older room will not load into the new one (the map changed).
+> - **MENU SONG** `music/RSQASMNU.ogg` (owner 09:25: "this should be on the menu and just playu while im doing menu stuff, including
+>   the staff roll"; 09:27 it needs no loop point). Long Distance, a cover by MaestroDraven, credited. The Shining Force song: "i'll
+>   find a use for that other song".
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
