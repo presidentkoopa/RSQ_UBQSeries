@@ -38,6 +38,7 @@ extend class RSTL_Handler
 	const RM_WORK = 2500;           // texel sums a tic (a sector asked counts 2, a trace 4)
 
 	transient bool rmBuilt;
+	transient Array<int> rmRoom, rmSRoom;      // how many runs, how many rooms fit in each cell's place (sheets.zs StoreRuns)
 	transient int rmSerial;         // goes up with every picture and every new set of rooms
 	transient int rmBuildN;         // how many times the rooms were found (the painter paints their numbers again)
 	transient Array<int> rmSecG, rmBase;                    // per sector: its group + 1; its light when the rooms were found
@@ -70,7 +71,7 @@ extend class RSTL_Handler
 		rmEx.Clear(); rmEy.Clear(); rmEdx.Clear(); rmEdy.Clear(); rmEg.Clear(); rmEs.Clear();
 		rmTKey.Clear(); rmTCx.Clear(); rmTCy.Clear(); rmTState.Clear(); rmTVer.Clear(); rmTFirst.Clear(); rmTCount.Clear();
 		rmTSum.Clear(); rmTSecFirst.Clear(); rmTSecCount.Clear(); rmTSecs.Clear();
-		rmPos.Clear(); rmCol.Clear(); rmTMap.Clear();
+		rmPos.Clear(); rmCol.Clear(); rmTMap.Clear(); rmRoom.Clear(); rmSRoom.Clear();
 		rmSerial++; giveN++;
 	}
 
@@ -455,8 +456,7 @@ extend class RSTL_Handler
 					}
 				rmBe[idx] = bestc;          // kept aside: a filled texel is not a source for the next one
 			}
-		rmTFirst[t] = rmPos.Size();
-		int n = 0;
+		tPos.Clear(); tCol.Clear();
 		for (int y = 0; y < G; y++)
 		{
 			int xs = 0, last = 0;
@@ -470,24 +470,25 @@ extend class RSTL_Handler
 				}
 				if (col != last)
 				{
-					if (last) n += RunPut(rmPos, rmCol, rmTFirst[t], xs, x, y, last);
+					if (last) RunPut(tPos, tCol, 0, xs, x, y, last);
 					xs = x; last = col;
 				}
 			}
 		}
+		int n = tPos.Size();
+		while (rmRoom.Size() < rmTKey.Size()) { rmRoom.Push(0); rmSRoom.Push(0); }
+		rmTFirst[t] = StoreRuns(rmPos, rmCol, rmTFirst[t], rmRoom[t]); rmRoom[t] = max(rmRoom[t], n);
 		rmTCount[t] = n; rmTVer[t] = ++rmSerial; rmTState[t] = 1;
 		// the sectors this cell's light was worked out through, for RoomSum
-		rmTSecFirst[t] = rmTSecs.Size();
-		int ns = 0;
+		tSecs.Clear();
 		for (int y = 0; y < G; y += 2)
 			for (int x = 0; x < G; x += 2)
 			{
 				int si = level.PointInSector((x0 + (x + 0.5) * TEXEL, y1 - (y + 0.5) * TEXEL)).Index();
-				bool have = false;
-				for (int k = 0; k < ns && !have; k++) if (rmTSecs[rmTSecFirst[t] + k] == si) have = true;
-				if (!have) { rmTSecs.Push(si); ns++; }
+				if (tSecs.Find(si) == tSecs.Size()) tSecs.Push(si);
 			}
-		rmTSecCount[t] = ns; rmTSum[t] = RoomSum(t);
+		rmTSecFirst[t] = StoreSecs(rmTSecs, rmTSecFirst[t], rmSRoom[t]); rmTSecCount[t] = tSecs.Size(); rmSRoom[t] = max(rmSRoom[t], tSecs.Size());
+		rmTSum[t] = RoomSum(t);
 		rmJob = 0;
 		if (rstl_debug)
 		{

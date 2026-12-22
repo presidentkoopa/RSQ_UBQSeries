@@ -35,6 +35,7 @@ extend class RSTL_Handler
 	transient Array<int> glPos, glCol;
 	transient Array<int> glSecFirst, glSecCount, glSecs;                // the sectors in each cell
 	transient Map<int, int> glMap;
+	transient Array<int> glRoom, glSRoom, glORoom;      // how much fits in each cell's places: its eight layers' runs, its rooms, its table (sheets.zs StoreRuns)
 	transient int glSerial;
 	// the cell being worked out
 	transient int glJob, glStage, glAt;
@@ -412,7 +413,7 @@ extend class RSTL_Handler
 	void GlowClear()
 	{
 		glKey.Clear(); glCx.Clear(); glCy.Clear(); glState.Clear(); glVer.Clear(); glSum.Clear();
-		glFirst.Clear(); glCount.Clear(); glPos.Clear(); glCol.Clear();
+		glFirst.Clear(); glCount.Clear(); glPos.Clear(); glCol.Clear(); glRoom.Clear(); glSRoom.Clear(); glORoom.Clear();
 		glSecFirst.Clear(); glSecCount.Clear(); glSecs.Clear(); glMap.Clear();
 		glOpFirst.Clear(); glOpCount.Clear(); glOpKey.Clear(); glOpVal.Clear();
 		glJob = 0; glSerial++; giveN++;
@@ -441,8 +442,7 @@ extend class RSTL_Handler
 	void OpenTable(int t, int nn, double y1)
 	{
 		while (glOpFirst.Size() <= t) { glOpFirst.Push(0); glOpCount.Push(0); }
-		glOpFirst[t] = glOpKey.Size();
-		int opAll = glOpKey.Size();
+		tPos.Clear(); tCol.Clear();
 		int tx0 = glCx[t] * G, ty1 = int(y1 / TEXEL) - 1, cnt = 0;       // the west texel, and the north one, on the map
 		for (int idx = 0; idx < nn; idx++)
 		{
@@ -484,7 +484,7 @@ extend class RSTL_Handler
 			}
 			if (!sure) continue;
 			int kx = (((tx0 + idx % G) & 255) * 14 + ox) % 3584 + 1, ky = (((ty1 - idx / G) & 255) * 14 + oy) % 3584 + 1;
-			glOpKey.Push((kx << 12) | ky); glOpVal.Push((zs << 12) | zl); cnt++;
+			tPos.Push((kx << 12) | ky); tCol.Push((zs << 12) | zl); cnt++;
 		}
 		// and the ledges' heights (LedgeHeights), for the texels whose bits do not already say none: OP_LED marks them
 		if (!glPoly)
@@ -497,13 +497,13 @@ extend class RSTL_Handler
 					for (int layer = 0; layer < 2; layer++)
 					{
 						if ((none & (64 << layer)) || !glHHi[idx * 2 + layer]) continue;
-						glOpKey.Push(OP_LED | ((2 + layer) << 16) | (((ty1 - y) & 255) << 8) | ((tx0 + x) & 255));
+						tPos.Push(OP_LED | ((2 + layer) << 16) | (((ty1 - y) & 255) << 8) | ((tx0 + x) & 255));
 						// the higher first: these two heights and no other. The lower first (or both the same): all from the one to the other
 						int lo = glHLo[idx * 2 + layer], hi = glHHi[idx * 2 + layer];
-						glOpVal.Push(glHMore[idx * 2 + layer] ? (lo << 12) | hi : (hi << 12) | lo);
+						tCol.Push(glHMore[idx * 2 + layer] ? (lo << 12) | hi : (hi << 12) | lo);
 					}
 				}
-		glOpCount[t] = glOpKey.Size() - opAll;
+		glOpFirst[t] = StoreRuns(glOpKey, glOpVal, glOpFirst[t], glORoom[t]); glOpCount[t] = tPos.Size(); glORoom[t] = max(glORoom[t], tPos.Size());
 		if (rstl_debug) Console.Printf("RSTL glow cell %d %d: %d corners and %d ledge heights for the table", glCx[t], glCy[t], cnt, glOpCount[t] - cnt);
 	}
 
@@ -862,7 +862,9 @@ extend class RSTL_Handler
 			glCnP[tj * G + ti] = glCornPart[c];
 		}
 		// the three pictures as runs, and the cell's sectors
-		// (this cell's old runs are left in the lists: a cell is worked out again only when a door or lift moves)
+		// (they take the place of this cell's last ones: sheets.zs StoreRuns)
+		while (glRoom.Size() < glKey.Size() * 8) glRoom.Push(0);
+		while (glSRoom.Size() < glKey.Size()) { glSRoom.Push(0); glORoom.Push(0); }
 		for (int k = 0; k < nn; k++) { glTopF[k] = -1.0e6; glLowC[k] = 1.0e6; }
 		for (int j = 0; j < glEList.Size(); j++)
 		{
@@ -874,8 +876,7 @@ extend class RSTL_Handler
 		}
 		for (int layer = 0; layer < 8; layer++)
 		{
-			glFirst[t * 8 + layer] = glPos.Size();
-			int n = 0;
+			tPos.Clear(); tCol.Clear();
 			for (int y = 0; y < G; y++)
 			{
 				int xs = 0, last = 0;
@@ -925,32 +926,30 @@ extend class RSTL_Handler
 					}
 					if (col != last)
 					{
-						if (last) n += RunPut(glPos, glCol, glFirst[t * 8 + layer], xs, x, y, last);
+						if (last) RunPut(tPos, tCol, 0, xs, x, y, last);
 						xs = x; last = col;
 					}
 				}
 			}
-			glCount[t * 8 + layer] = n;
+			int li = t * 8 + layer;
+			glFirst[li] = StoreRuns(glPos, glCol, glFirst[li], glRoom[li]); glCount[li] = tPos.Size(); glRoom[li] = max(glRoom[li], tPos.Size());
 		}
 		OpenTable(t, nn, y1);
-		glSecFirst[t] = glSecs.Size();
-		int ns = 0, lastS = -1;
+		tSecs.Clear();
+		int lastS = -1;
 		for (int idx = 0; idx < nn; idx++)
 		{
 			int ts = glTS[idx];
 			if (ts < 0 || ts == lastS) continue;
 			lastS = ts;
-			bool have = false;
-			for (int k = 0; k < ns && !have; k++) if (glSecs[glSecFirst[t] + k] == ts) have = true;
-			if (!have) { glSecs.Push(ts); ns++; }
+			if (tSecs.Find(ts) == tSecs.Size()) tSecs.Push(ts);
 		}
 		for (int r = 0; r < glRimSec.Size(); r++)
 		{
-			bool have = false;
-			for (int k = 0; k < ns && !have; k++) if (glSecs[glSecFirst[t] + k] == glRimSec[r]) have = true;
-			if (!have) { glSecs.Push(glRimSec[r]); ns++; }
+			if (tSecs.Find(glRimSec[r]) == tSecs.Size()) tSecs.Push(glRimSec[r]);
 		}
-		glSecCount[t] = ns;
+		int ns = tSecs.Size();
+		glSecFirst[t] = StoreSecs(glSecs, glSecFirst[t], glSRoom[t]); glSecCount[t] = ns; glSRoom[t] = max(glSRoom[t], ns);
 		glSum[t] = GlowSum(t);
 		glVer[t] = ++glSerial; glState[t] = 1; glJob = 0;
 		if (rstl_debug) Console.Printf("RSTL glow cell %d %d: %d lines, %d sectors, runs %d %d %d, edges %d %d", glCx[t], glCy[t], glL.Size(), ns, glCount[t * 8], glCount[t * 8 + 1], glCount[t * 8 + 2], glCount[t * 8 + 3], glCount[t * 8 + 4]);

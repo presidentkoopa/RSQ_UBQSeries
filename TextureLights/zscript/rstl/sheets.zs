@@ -46,6 +46,34 @@ extend class RSTL_Handler
 		pos.Push(xx | (y << 12)); cols.Push(c);
 		return 1;
 	}
+	// A PICTURE WORKED OUT AGAIN TAKES ITS OLD PLACE (rebuild 2026-12-22). The runs are gathered in tPos, tCol and put where this picture's
+	// last ones were, if they fit; only a picture that grew goes to the end of the list. Until then every new picture went to
+	// the end and the old one stayed for good: the sun moves four degrees every quarter of a minute, a lift goes up and down, and
+	// the lists grew for as long as the map was played, in memory and in every save. Gives where they start; room: how many fit there.
+	transient Array<int> tPos, tCol, tSecs;
+	transient Array<int> sRoom1, sRoom2, sRoom3;      // room: 0 not known (a loaded game): what stands there now
+	int StoreRuns(Array<int> pos, Array<int> cols, int first, int room)
+	{
+		int n = tPos.Size();
+		if (n > room && first + room != pos.Size()) first = pos.Size();
+		for (int k = 0; k < n; k++)
+		{
+			int at = first + k;
+			if (at < pos.Size()) { pos[at] = tPos[k]; cols[at] = tCol[k]; }
+			else { pos.Push(tPos[k]); cols.Push(tCol[k]); }
+		}
+		return first;
+	}
+
+	// the same for a cell's rooms (tSecs)
+	int StoreSecs(Array<int> all, int first, int room)
+	{
+		int n = tSecs.Size();
+		if (n > room && first + room != all.Size()) first = all.Size();
+		for (int k = 0; k < n; k++) { if (first + k < all.Size()) all[first + k] = tSecs[k]; else all.Push(tSecs[k]); }
+		return first;
+	}
+
 	// FIELD (experimental, field.zs): the same picture's second layer, the strongest lamp's height over each texel
 	// (walls, ceilings and things read it to know how high the light hangs), and each sheet's version.
 	Array<int> sRun2First, sRun2Count, run2Pos, run2Col;
@@ -69,6 +97,7 @@ extend class RSTL_Handler
 	transient int jSheet, jStage, jLampAt, jx, jy, jx0, jx1, jy0, jy1;
 	transient bool jLampSet;
 	transient Array<int> jLamps;
+	transient Array<int> gC;                            // the color of each texel, as it is painted
 	transient Array<double> gR, gG, gB;
 	transient Array<double> gTv, gTz, gTh;              // the strongest lamp on each texel: its light, its height, its height over this floor
 	transient Array<int> gOk;       // floor texels: -2 not asked, 1 this floor, 0 a drop (the sheet would hang in the air), 2 hidden (rock, or a higher floor)
@@ -435,32 +464,32 @@ extend class RSTL_Handler
 		}
 		// The picture as runs of one colour (its square root, in steps of 8: the shader squares it). Many lamps on one
 		// spot do not add up to white: the sum is eased toward a ceiling, as an eye would.
-		sRunFirst[s] = runPos.Size();
-		int n = 0;
+		if (gC.Size() != G * G) gC.Resize(G * G);
+		for (int idx = 0; idx < G * G; idx++)
+		{
+			double vr = gR[idx], vg = gG[idx], vb = gB[idx];
+			if (vr <= 0 && vg <= 0 && vb <= 0) { gC[idx] = 0; continue; }      // (most of a picture)
+			int r = int(sqrt(Ease(vr)) * 255) & ~7, g = int(sqrt(Ease(vg)) * 255) & ~7, b = int(sqrt(Ease(vb)) * 255) & ~7;
+			gC[idx] = (r >= 16 || g >= 16 || b >= 16) ? 0xFF000000 | (r << 16) | (g << 8) | b : 0;
+		}
+		while (sRoom1.Size() < sKey.Size()) { int k = sRoom1.Size(); sRoom1.Push(sRunCount[k]); sRoom2.Push(sRun2Count[k]); sRoom3.Push(k < sRun3Count.Size() ? sRun3Count[k] : 0); }
+		tPos.Clear(); tCol.Clear();
 		for (int y = 0; y < G; y++)
 		{
 			int x0 = 0, last = 0;
 			for (int x = 0; x <= G; x++)
 			{
-				int col = 0;
-				if (x < G)
-				{
-					int idx = y * G + x;
-					int r = int(sqrt(Ease(gR[idx])) * 255) & ~7, g = int(sqrt(Ease(gG[idx])) * 255) & ~7, b = int(sqrt(Ease(gB[idx])) * 255) & ~7;
-					if (r >= 16 || g >= 16 || b >= 16) col = 0xFF000000 | (r << 16) | (g << 8) | b;
-				}
-				if (col != last)
-				{
-					if (last) n += RunPut(runPos, runCol, sRunFirst[s], x0, x, y, last);
-					x0 = x; last = col;
-				}
+				int col = x < G ? gC[y * G + x] : 0;
+				if (col == last) continue;
+				if (last) RunPut(tPos, tCol, 0, x0, x, y, last);
+				x0 = x; last = col;
 			}
 		}
-		sRunCount[s] = n;
+		int n = tPos.Size();
+		sRunFirst[s] = StoreRuns(runPos, runCol, sRunFirst[s], sRoom1[s]); sRunCount[s] = n; sRoom1[s] = max(sRoom1[s], n);
 		// FIELD: the second layer, as runs too. R,G: the lamp's height + 16384 (15 bits); B: its height over the floor / 4.
-		sRun2First[s] = run2Pos.Size();
-		int n2 = 0;
-		if (!wall)
+		tPos.Clear(); tCol.Clear();
+		if (!wall && n)
 		{
 			for (int y = 0; y < G; y++)
 			{
@@ -468,30 +497,24 @@ extend class RSTL_Handler
 				for (int x = 0; x <= G; x++)
 				{
 					int col = 0;
-					if (x < G)
+					if (x < G && gC[y * G + x])
 					{
 						int idx = y * G + x;
-						int r = int(sqrt(Ease(gR[idx])) * 255) & ~7, g = int(sqrt(Ease(gG[idx])) * 255) & ~7, b = int(sqrt(Ease(gB[idx])) * 255) & ~7;
-						if (r >= 16 || g >= 16 || b >= 16)
-						{
-							double lz = gTz[idx], lh = gTh[idx];
-							if (gTv[idx] <= 0) { lz = sOz[s] + 96; lh = 96; }        // window light: as if from head height and a half
-							int zq = clamp(int(lz) + 16384, 1, 32767), hq = clamp(int(lh / 4), 1, 255);
-							col = 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | hq;
-						}
+						double lz = gTz[idx], lh = gTh[idx];
+						if (gTv[idx] <= 0) { lz = sOz[s] + 96; lh = 96; }        // window light: as if from head height and a half
+						int zq = clamp(int(lz) + 16384, 1, 32767), hq = clamp(int(lh / 4), 1, 255);
+						col = 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | hq;
 					}
-					if (col != last)
-					{
-						if (last) n2 += RunPut(run2Pos, run2Col, sRun2First[s], x0, x, y, last);
-						x0 = x; last = col;
-					}
+					if (col == last) continue;
+					if (last) RunPut(tPos, tCol, 0, x0, x, y, last);
+					x0 = x; last = col;
 				}
 			}
 		}
-		sRun2Count[s] = n2;
+		int n2 = tPos.Size();
+		sRun2First[s] = StoreRuns(run2Pos, run2Col, sRun2First[s], sRoom2[s]); sRun2Count[s] = n2; sRoom2[s] = max(sRoom2[s], n2);
 		// FIELD: the third layer, the sky's light
-		sRun3First[s] = run3Pos.Size();
-		int n3 = 0;
+		tPos.Clear(); tCol.Clear();
 		if (!wall && FieldMode() && jWins.Size() && gSk.Size() == G * G)
 		{
 			for (int y = 0; y < G; y++)
@@ -503,18 +526,21 @@ extend class RSTL_Handler
 					if (x < G)
 					{
 						int idx = y * G + x;
-						int r = int(sqrt(min(1.0, gSk[idx])) * 255) & ~7, g = int(sqrt(min(1.0, gSu[idx])) * 255) & ~7;      // (how much of the texel the sun's patch covers: the patch's edge is soft)
-						if (r >= 16 || g) col = 0xFF000000 | (r << 16) | (g << 8) | (gId[idx] ? ((gId[idx] - 1) % 255) + 1 : 0);
+						double sk = gSk[idx], su = gSu[idx];
+						if (sk > 0 || su > 0)
+						{
+							int r = int(sqrt(min(1.0, sk)) * 255) & ~7, g = int(sqrt(min(1.0, su)) * 255) & ~7;      // (how much of the texel the sun's patch covers: the patch's edge is soft)
+							if (r >= 16 || g) col = 0xFF000000 | (r << 16) | (g << 8) | (gId[idx] ? ((gId[idx] - 1) % 255) + 1 : 0);
+						}
 					}
-					if (col != last)
-					{
-						if (last) n3 += RunPut(run3Pos, run3Col, sRun3First[s], x0, x, y, last);
-						x0 = x; last = col;
-					}
+					if (col == last) continue;
+					if (last) RunPut(tPos, tCol, 0, x0, x, y, last);
+					x0 = x; last = col;
 				}
 			}
 		}
-		sRun3Count[s] = n3;
+		int n3 = tPos.Size();
+		sRun3First[s] = StoreRuns(run3Pos, run3Col, sRun3First[s], sRoom3[s]); sRun3Count[s] = n3; sRoom3[s] = max(sRoom3[s], n3);
 		sVer[s] = abs(sVer[s]) + 1; fldSerial++;
 		sState[s] = 1;
 		if (sTile[s] >= 0) tGen[sTile[s]]++;     // shown already (a Rework): the painter paints the new picture

@@ -1,0 +1,2 @@
+version "4.14"
+class EN8 : EventHandler { override void WorldTick() { if (level.maptime % 700 != 699) return; let h = RSTL_Handler(EventHandler.Find("RSTL_Handler")); int live = 0, l2 = 0, l3 = 0; for (int s = 0; s < h.sKey.Size(); s++) { live += h.sRunCount[s]; l2 += h.sRun2Count[s]; if (s < h.sRun3Count.Size()) l3 += h.sRun3Count[s]; } Console.Printf("EN8 t%d: runs kept %d + %d + %d, in use %d + %d + %d; glow %d", level.maptime, h.runPos.Size(), h.run2Pos.Size(), h.run3Pos.Size(), live, l2, l3, h.glPos.Size()); } }
