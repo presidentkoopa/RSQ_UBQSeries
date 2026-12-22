@@ -11,6 +11,7 @@
   "consts": "zscript/rscvav/consts.zs",
   "skin": "models/rscvav/rscvav.png",
   "hands": {"models/rscv/simon_hand.md3": {"skin": "models/rscv/simon_hand.png"}},
+  "held": "^(RSQ_Off_)?RSCV_(?!Av|RSQTR|Fly|Crash|Dangle)", "heldhand": "^simon_hand",
   "arm": ["RSCV_VampireKiller", "RSCV_BareHand", "RSCV_BareHandMain", "RSCV_Dagger", "RSQ_Off_RSCV_Dagger", "RSCV_Stopwatch", "RSQ_Off_RSCV_Stopwatch", "RSCV_HolyWater", "RSQ_Off_RSCV_HolyWater", "RSCV_Cross", "RSQ_Off_RSCV_Cross", "RSCV_Axe", "RSQ_Off_RSCV_Axe", "RSCV_Bible", "RSQ_Off_RSCV_Bible"],
   "tiles": [4, null],
   "reliefhands": ["models/rscv/simon_hand.png"],

@@ -176,7 +176,7 @@ def build(c):
         out[L(n) if n != 'GLDEFS' else 'GLDEFS.%s' % c['ext']] = note + N.code(read(os.path.join(AV, n + '.txt')), False).lstrip('\n')
     # TRNSLATE names are global: this pack's own copy of each, so two packs never define one name twice
     out[L('TRNSLATE')] = note + N.code(read(os.path.join(AV, 'TRNSLATE.txt')), False).lstrip('\n')
-    out[L('KEYCONF')] = note + 'alias rsqtr_recenter "netevent rsqtr_recenter"\naddkeysection "%s" %skeys\naddmenukey "Recenter Torso" rsqtr_recenter\n' % (c['title'], c['trc'])
+    out[L('KEYCONF')] = note + 'alias rsqtr_recenter "netevent rsqtr_recenter"\naddkeysection "%s" %skeys\naddmenukey "Recenter Torso" rsqtr_recenter\nalias rsqav_wallmirror "netevent rsqav_wallmirror"\naddmenukey "Wall Mirror" rsqav_wallmirror\n' % (c['title'], c['trc'])
     for d in ('models/rsqtr', 'sprites/rsqtr', 'sprites/qfkl', 'sounds/rsqtr', 'graphics'):
         for r, _, fs in os.walk(os.path.join(AV, d)):
             rel = os.path.relpath(r, AV).replace(os.sep, '/')

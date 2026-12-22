@@ -3,3 +3,5 @@
 alias rsqtr_recenter "netevent rsqtr_recenter"
 addkeysection "RSQ Tactical Rig" rsqtr_keys
 addmenukey "Recenter Torso" rsqtr_recenter
+alias rsqav_wallmirror "netevent rsqav_wallmirror"
+addmenukey "Wall Mirror" rsqav_wallmirror

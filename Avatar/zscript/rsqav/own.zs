@@ -34,6 +34,16 @@ class RSQAV_Own play
 	// the class whose models a weapon wears now (A_ChangeModel's modeldef), or 'None' when it wears its own
 	static Name ModelDef(Weapon w) { return 'None'; }
 
+	// what a mirror shows for a held layer (mirrorbody.zs): the class whose models it wears ('None': nothing), its sprite and frame, and whether it
+	// is at the other hand's controller. The pack's RSQTRLAY (tools/held.py) must know the class
+	static Name, SpriteID, int, bool HeldAs(PlayerInfo p, PSprite s, bool off)
+	{
+		let w = Weapon(s.Caller);
+		Name c = w ? ModelDef(w) : 'None';
+		if (c == 'None') c = s.Caller.GetClassName();
+		return c, s.Sprite, s.Frame, off;
+	}
+
 	// the hand model's frame for a finger pose (0 open, 1 relax, 2 grip, 3 fist, 4 point, then the pack's own)
 	static int HandFrame(int pose) { return pose; }
 

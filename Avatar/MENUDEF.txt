@@ -105,8 +105,10 @@ OptionMenu "RSQTR_Options"
 	StaticText "Setup", "gold"
 	// tip: Grip a holster, carry it where you want it, let go.
 	Option "Move Holsters by Hand", "rsqtr_edit", "OnOff", "rsqtr_on"
-	// tip: A mirror in front of you: while moving holsters, always, or never.
-	Option "Mirror", "rsqtr_mirror", "RSQTR_Mirror"
+	// tip: Face a plain wall and press: that wall is a real mirror. Press again to take it down. It draws the room twice, so do.
+	Command "Wall Mirror", "netevent rsqav_wallmirror", 0, 1
+	// tip: A copy of you in front of you: while moving holsters, always, or never.
+	Option "Floating Copy", "rsqtr_mirror", "RSQTR_Mirror"
 	StaticText " "
 	// tip: Rarer switches, holster profiles, positions, numbers and the debug log.
 	Submenu "Test and Debug", "RSQTR_Test"
