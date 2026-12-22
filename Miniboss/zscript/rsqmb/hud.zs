@@ -215,6 +215,23 @@ extend class RSQMB_Handler
 			DTA_Color, c, DTA_Alpha, alpha, DTA_LegacyRenderStyle, add ? STYLE_Add : STYLE_Translucent);
 	}
 
+	// KEPT, NOT FOUND (rebuild lane 2026-12-22): the meter was looked for in the whole inventory and four pictures by name, every frame
+	ui transient RSQMB_Meter hudM;
+	ui transient Array<Name> txName;
+	ui transient Array<TextureID> txId;
+	ui RSQMB_Meter HudMeter()
+	{
+		let mo = players[consoleplayer].mo;
+		if (!hudM || hudM.owner != mo) hudM = RSQMB_Meter(mo.FindInventory("RSQMB_Meter"));
+		return hudM;
+	}
+	ui TextureID Tex(Name n)
+	{
+		for (int i = 0; i < txName.Size(); i++) if (txName[i] == n) return txId[i];
+		TextureID t = TexMan.CheckForTexture(n, TexMan.Type_Any);
+		txName.Push(n); txId.Push(t);
+		return t;
+	}
 	override void RenderOverlay(RenderEvent e)
 	{
 		if (gamestate != GS_LEVEL || !playeringame[consoleplayer] || !players[consoleplayer].mo) return;
@@ -223,10 +240,10 @@ extend class RSQMB_Handler
 		if (StackShown()) { DrawBossBar(e); return; }   // the miniboss bar (bossbar.zs, owner 11-12)
 		bbWas = false;
 		if (!MeterShown()) return;
-		TextureID te = TexMan.CheckForTexture("RSQMBHE", TexMan.Type_Any);
-		TextureID tw = TexMan.CheckForTexture("RSQMBHW", TexMan.Type_Any);
+		TextureID te = Tex('RSQMBHE');
+		TextureID tw = Tex('RSQMBHW');
 		if (!te.IsValid() || !tw.IsValid()) return;
-		let m = RSQMB_Meter(players[consoleplayer].mo.FindInventory("RSQMB_Meter"));
+		let m = HudMeter();
 		double t = level.maptime + e.FracTic;
 		double dt = clamp(t - hudLastT, 0.0, 3.0);
 		hudLastT = t;
@@ -319,10 +336,10 @@ extend class RSQMB_Handler
 	}
 
 	// ---- the icon at its left: dim, the lit one rising from the bottom with the fill; full, it beats ----
-	ui void BarIcon(String dim, String lit, double x, double y, double h, double shown, bool full, Color hi, double t)
+	ui void BarIcon(Name dim, Name lit, double x, double y, double h, double shown, bool full, Color hi, double t)
 	{
-		TextureID k0 = TexMan.CheckForTexture(dim, TexMan.Type_Any);
-		TextureID k1 = TexMan.CheckForTexture(lit, TexMan.Type_Any);
+		TextureID k0 = Tex(dim);
+		TextureID k1 = Tex(lit);
 		if (!k0.IsValid() || !k1.IsValid()) return;
 		double beat = full ? 0.5 + 0.5 * sin(t * BEAT) : 0.0;
 		double kx, ky, ks;

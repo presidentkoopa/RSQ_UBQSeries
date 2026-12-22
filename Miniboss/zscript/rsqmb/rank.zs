@@ -581,7 +581,7 @@ extend class RSQMB_Handler
 				while (bi.Next())
 				{
 					let a = bi.thing;
-					if (a && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && a.target == p && !a.bCORPSE && a.Distance2D(p) < 1536)
+					if (a && a.target == p && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && !a.bCORPSE && a.Distance2D(p) < 1536)      // (after you, first: nearly nothing in the block is)
 					{
 						n++;
 						if (n >= DIR_BUSY_CAP && !debug) break;

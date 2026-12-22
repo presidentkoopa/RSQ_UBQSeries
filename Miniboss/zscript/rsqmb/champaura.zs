@@ -13,6 +13,16 @@
 class RSQMB_ChampAuraHandler : EventHandler
 {
 	Array<RSQMB_ChampAura> auras;
+	// THE CHAMPIONS THAT ARE AWAKE (rebuild lane 2026-12-22). Each says so itself, once, as its powers come on
+	// (champions/baseclass.txt, setup). The look below walked every thinker of the map for them, 17 times a second.
+	// walked: the one walk, for a save from before this, whose champions woke without a word.
+	Array<champion_BaseController> awake;
+	bool walked;
+	static void Woke(champion_BaseController c)
+	{
+		let h = RSQMB_ChampAuraHandler(RSQMB_CvKeep.Handler("RSQMB_ChampAuraHandler"));
+		if (h && h.awake.Find(c) == h.awake.Size()) h.awake.Push(c);
+	}
 
 	static bool NearPlayer(Actor m, double dist)
 	{
@@ -50,10 +60,17 @@ class RSQMB_ChampAuraHandler : EventHandler
 		class<Inventory> ldt = ln;
 		class<Inventory> clone = kn;
 		if (!ldt) return;
-		let it = ThinkerIterator.Create("champion_BaseController", Thinker.STAT_DEFAULT);
-		champion_BaseController c;
-		while (c = champion_BaseController(it.Next()))
+		if (!walked)
 		{
+			walked = true;
+			let it = ThinkerIterator.Create("champion_BaseController", Thinker.STAT_DEFAULT);
+			champion_BaseController w;
+			while (w = champion_BaseController(it.Next())) if (w.setup && awake.Find(w) == awake.Size()) awake.Push(w);
+		}
+		for (int i = 0; i < awake.Size(); ++i)
+		{
+			let c = awake[i];
+			if (!c) { awake.Delete(i); --i; continue; }
 			Actor m = c.champion;
 			if (!m || m.health <= 0 || !c.setup || c.ld_dormant) continue;
 			if (!m.FindInventory(ldt) || (clone && m.FindInventory(clone)) || Has(m)) continue;
