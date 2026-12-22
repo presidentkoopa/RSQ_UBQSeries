@@ -81,8 +81,22 @@ class RSQTR_Hooks play
 // being drawn, and a held show comes back when the rig is on again.
 class RSQTR_RigService : Service
 {
+	// ONE ANSWER (2026-12-22): beside RSQ Tactical Rig or RSQ Avatar this copy stands down (rig.zs Outranked), and whoever
+	// asked it by name -- they ask for any service whose name contains this one's -- gets the loaded rig's answer.
+	private static clearscope Service Loaded()
+	{
+		let r = RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig"));
+		if (!r || r.outrank != 2) return null;
+		let it = ServiceIterator.Find(/*keep*/"RSQTR_RigService");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == /*keep*/'RSQTR_RigService') return s;
+		return null;
+	}
+
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		let ld = Loaded();
+		if (ld) return ld.GetInt(request, stringArg, intArg, doubleArg, objectArg, nameArg);
 		let rig = RSQTR_Rig.Get();
 		if (!rig) return -1;
 		int h = intArg & 1;
@@ -254,6 +268,8 @@ class RSQTR_RigService : Service
 	private bool torchLastOk;
 	override double GetDouble(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		let ld = Loaded();
+		if (ld) return ld.GetDouble(request, stringArg, intArg, doubleArg, objectArg, nameArg);
 		String req = request;
 		if (req == "torch.y.last" || req == "torch.z.last")
 		{
@@ -310,6 +326,8 @@ class RSQTR_RigService : Service
 	// "mirror.hide", more than 0 that many tics. "mirror.hide": GetIntUI 1, GetStringUI the event that hides it.
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		let ld = Loaded();
+		if (ld) return ld.GetIntUI(request, stringArg, intArg, doubleArg, objectArg, nameArg);
 		if (request == "ghost.demo") return RSQTR_Ghost.CanDemo(stringArg) ? 1 : 0;
 		if (request == "mirror.show") return (intArg < 0 ? RSQTR_Ghost.CanHold(stringArg) : RSQTR_Ghost.CanLight(stringArg)) ? 1 : 0;
 		if (request == "mirror.hide") return RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig")) ? 1 : 0;
@@ -318,6 +336,8 @@ class RSQTR_RigService : Service
 
 	override String GetStringUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		let ld = Loaded();
+		if (ld) return ld.GetStringUI(request, stringArg, intArg, doubleArg, objectArg, nameArg);
 		if (request == "ghost.demo") return RSQTR_Ghost.CanDemo(stringArg) ? "rsqtr_ghostdemo:" .. stringArg.MakeLower() : "";
 		if (request == "mirror.show")
 		{
@@ -331,6 +351,8 @@ class RSQTR_RigService : Service
 
 	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		let ld = Loaded();
+		if (ld) return ld.GetString(request, stringArg, intArg, doubleArg, objectArg, nameArg);
 		if (request == "rig.regionname") return (intArg >= 0 && intArg < RSQTR_Region.N) ? RSQTR_Region.NAMES[intArg] : "";
 		// THE HOLSTER WEB (11-07): the gun gun holster intArg is assigned to ("" none)
 		if (request == "rig.owner")
@@ -375,7 +397,7 @@ class RSQTR_RSQDownJoin : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		if (request != "down.revive") return 0;
+		if (request != "down.revive" || RSQTR_Rig.StandDown()) return 0;
 		let pmo = PlayerPawn(objectArg);
 		if (!pmo || !pmo.player) return 0;
 		let p = pmo.player;

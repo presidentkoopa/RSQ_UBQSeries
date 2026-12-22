@@ -116,6 +116,7 @@ class RSQTR_MirrorBody : EventHandler
 
 	override void WorldTick()
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		let p = players[consoleplayer];
 		let pmo = p ? p.mo : null;
 		// "the torso is on" is RSQ Avatar's own torso now (2026-12-21: it was the rig's, rsqtr_vest): the piece exists while it is worn

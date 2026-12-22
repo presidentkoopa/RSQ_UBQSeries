@@ -188,6 +188,7 @@ class RSQTR_Cig : EventHandler
 	// no WorldLoaded on a load (events.cpp), so this runs for new levels only.
 	override void WorldLoaded(WorldEvent e)
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			phase[i] = PH_NONE; zipOpen[i] = false; zipSeen[i] = false; swGone[i] = 0; mainWant[i] = ""; offDue[i] = false; exitTic[i] = 0;
@@ -243,6 +244,7 @@ class RSQTR_Cig : EventHandler
 	// carried on the pocket's token to the next level (WorldLoaded), so it ends when the smoke's slow motion ends.
 	override void WorldUnloaded(WorldEvent e)
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			// the 80s moment goes on too (smoke80.zs): what is left of its window, on the pocket's token
@@ -417,6 +419,7 @@ class RSQTR_Cig : EventHandler
 	}
 	override void WorldThingDied(WorldEvent e)
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		let a = e.Thing;
 		if (!a || !a.bISMONSTER) return;
 		let it = RSQTR_Lookup.Find("RSQMB_Service");
@@ -433,6 +436,7 @@ class RSQTR_Cig : EventHandler
 
 	override void WorldTick()
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		Steps();
 		CigEarn();
 
@@ -895,6 +899,7 @@ class RSQTR_Cig : EventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		int n = e.Player;
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		let pmo = players[n].mo;

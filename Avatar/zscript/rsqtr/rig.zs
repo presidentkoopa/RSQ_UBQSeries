@@ -278,6 +278,23 @@ class RSQTR_Rig : EventHandler
 
 	static RSQTR_Rig Get() { return RSQTR_Rig(RSQTR_CvKeep.Handler("RSQTR_Rig")); }
 
+	// ONE SET OF HOLSTERS AT A TIME (2026-12-22, owner: "we need a standard"). The packs that carry a body carry this code
+	// too, under names of their own (Avatar/tools/port.py). With RSQ Tactical Rig or RSQ Avatar loaded beside such a pack,
+	// the loaded one's holsters are the ones worn and the pack's own stand down: nothing drawn, no event answered, and what
+	// other mods ask its services is passed on (hooks.zs). In this file under its first names the answer is always no.
+	transient int outrank;              // 0 not asked yet, 1 no, 2 yes
+	bool Outranked()
+	{
+		if (outrank == 0)
+		{
+			Name n = /*keep*/'RSQTR_Rig';
+			class<StaticEventHandler> c = n;
+			outrank = c != null && c != GetClass() ? 2 : 1;
+		}
+		return outrank == 2;
+	}
+	static bool StandDown() { let r = Get(); return r && r.Outranked(); }
+
 	// ---- THE GUN BONSAI VR PATCH'S LEVELS (GBOVR_TREES.md 4.8), asked by name once a second per player ----------------
 	// Without the patch Gb is -1 and every row works as before. With it, Smoker lengthens the smoke's slow motion and makes
 	// you untouchable through it (cig.zs); Chain Smoker adds to the pack. (Gun Toss and Boomerang Gun acted on a thrown gun:
@@ -923,6 +940,7 @@ class RSQTR_Rig : EventHandler
 	// ---- actions (every machine) -----------------------------------------------------
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		if (Outranked()) return;
 		int n = e.Player;
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		let pmo = players[n].mo;
@@ -1685,7 +1703,7 @@ class RSQTR_Rig : EventHandler
 	// such service) leaves the rules below exactly as they were.
 	static Service NadeService()
 	{
-		return RSQTR_Lookup.Find("RSQTR_NadeService").Next();
+		return RSQTR_Lookup.Find(/*keep*/"RSQTR_NadeService").Next();
 	}
 	static String NadeWeapon()
 	{
@@ -2673,6 +2691,10 @@ class RSQTR_Rig : EventHandler
 	// ---- the local loop (console player) ----------------------------------------------
 	override void WorldTick()
 	{
+		if (Outranked()) return;
+		// SWITCHED OFF, AND NOTHING LEFT TO PUT AWAY (2026-12-22): the body still needs its heading, nothing else runs. A pack
+		// whose hero carries nothing (Little Mac) ships like this.
+		if (Resting()) return;
 		for (int gn = 0; gn < MAXPLAYERS; gn++) GbRefresh(gn);
 		AxeTick();
 		TickPairs();
@@ -2867,6 +2889,23 @@ class RSQTR_Rig : EventHandler
 		ghost.Tick(self, pmo, p);      // the holster tip's ghost hand (ghost.zs), after the rings
 		nadeTicOn = false;
 		rlOn = false;
+	}
+
+	// Holsters and cigarettes both off, no gun on its way to a hand, and the last tic had already put everything away
+	private transient int restTics;
+	private bool Resting()
+	{
+		let p = players[consoleplayer];
+		if (multiplayer || !p || !p.mo || FlagC("rsqtr_on", p, true) || FlagC("rsqtr_cig", p, true) || offNext[consoleplayer] != "")
+		{
+			restTics = 0;
+			return false;
+		}
+		if (restTics < 2) { restTics++; return false; }       // two whole tics off first: HideAll and the rest have run
+		if (!body) body = new("RSQTR_Body");
+		body.Update(p.mo);
+		body.FrameNow(p.mo);
+		return true;
 	}
 
 	// ---- SHOULDER GRACE (Report rec 10): on the Quest a hand reaching behind the head can leave the headset cameras' view,
@@ -4596,6 +4635,7 @@ class RSQTR_Rig : EventHandler
 
 	override void WorldLoaded(WorldEvent e)
 	{
+		if (Outranked()) return;
 		hoverR[0] = -1; hoverR[1] = -1;
 		if (body) body.primed = false;     // a new map: the torso starts facing where the head faces (RECENTER)
 		afterLoad = false;

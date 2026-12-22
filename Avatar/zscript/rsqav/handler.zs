@@ -223,32 +223,21 @@ class RSQAV_Handler : EventHandler
 	transient bool cullOn;
 	transient Vector3 cullEye, cullDir;
 	transient double cullCos;
-	transient int wantSprite;
+	transient bool armored, lit;         // this tic's looks (look.zs)
 
 	// THE RIG TORSO'S TWO SIGNALS, WORN BY THIS BODY (vest.zs, RS_VRBody's rule):
 	//   blue armour    the suit's green plates turn blue: a blue suit worn, 150 armour or more, or armour that saves half
 	//   low health     red breathing over it: a second copy of the torso and of both forearms (what you see of yourself
 	//                  while you fight), a hair bigger, drawn as a flat red that swells and fades. Under Low Health
 	//                  (rsqtr_vest_low, 35: the rig torso's setting, kept under its name).
+	// Which skins those are, and whether armour shows at all, is each body's own answer: look.zs.
 	const PULSE_GROW = 1.012;
 	transient double pulseAlpha;         // this tic's red: 0 none
 
 	private void Look(PlayerPawn pmo)
 	{
-		bool blue = false;
-		if (B(cvArmor, true))
-		{
-			let armor = BasicArmor(pmo.FindInventory("BasicArmor"));
-			if (armor != null && armor.Amount > 0)
-			{
-				String t = armor.ArmorType;
-				t = t.MakeLower();
-				blue = armor.Amount >= 150 || t.IndexOf("blue") >= 0 || armor.SavePercent >= 0.5;
-			}
-		}
-		bool lit = B(cvLit, false);
-		if (blue) wantSprite = lit ? Actor.GetSpriteIndex('RQBP') : Actor.GetSpriteIndex('RQBV');
-		else wantSprite = lit ? Actor.GetSpriteIndex('RQAP') : Actor.GetSpriteIndex('RQAV');
+		armored = B(cvArmor, true) && RSQAV_Look.Armored(pmo);
+		lit = B(cvLit, false);
 
 		pulseAlpha = 0;
 		double low = cvLow != null ? cvLow.GetInt() : 35;
@@ -320,7 +309,8 @@ class RSQAV_Handler : EventHandler
 		bool jump = a.fresh || (mp - a.pos).Length() > 96.0;
 		a.SetOrigin(mp, !jump);
 		a.fresh = false;
-		if (a.sprite != wantSprite) a.sprite = wantSprite;
+		int ws = RSQAV_Look.Sprite(pi, lit, armored);
+		if (a.sprite != ws) a.sprite = ws;
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s);
 		PlacePulse(pi, a, mp, s, jump);
@@ -334,8 +324,14 @@ class RSQAV_Handler : EventHandler
 		if (!rigLooked)
 		{
 			rigLooked = true;
-			let it = ServiceIterator.Find("RSQTR_BodyService");
-			rigBody = it.Next();
+			// (a pack that carries this code under its own names, with RSQ Tactical Rig or RSQ Avatar loaded beside it: the
+			// loaded one's heading, because its holsters are the ones worn then: rig.zs Outranked)
+			let it = ServiceIterator.Find(/*keep*/"RSQTR_BodyService");
+			Service sv;
+			while ((sv = it.Next()) != null)
+			{
+				if (rigBody == null || sv.GetClassName() == /*keep*/'RSQTR_BodyService') rigBody = sv;
+			}
 		}
 		if (rigBody == null) return 999;
 		return rigBody.GetDouble("body.yaw", "", 0, 0, pmo);
@@ -656,7 +652,7 @@ class RSQAV_Handler : EventHandler
 		bool wantTorso = B(cvTorso, true);
 		bool wantArms = B(cvArms, true);
 		bool wantHands = B(cvHands, true);
-		bool wantLegs = B(cvLegs, true);
+		bool wantLegs = B(cvLegs, true) && RSQAV_Look.Legs(p);
 
 		if (wantTorso)
 		{
@@ -856,7 +852,7 @@ class RSQAV_Handler : EventHandler
 				Place(pHand, handPos, ha, hpi, hr, s, ps);
 				if (parts[pHand] != null)
 				{
-					parts[pHand].frame = (gun >= 0 || srcMode > 0) ? 2 : pose;
+					parts[pHand].frame = RSQAV_Look.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose);
 					if (gun >= 0 || srcMode > 0) parts[pHand].bOnlyVisibleInMirrors = true;
 				}
 			}
@@ -924,7 +920,7 @@ class RSQAV_Handler : EventHandler
 			}
 			Console.Printf("RSQ_Avatar: tic %.0f us, in view %d of %d pieces, %d sphere tests, head pitch %.0f (pawn %.0f), blue %d, red copies %d, gun's own hand: main %d off %d",
 				costN > 0 ? costMs * 1000.0 / costN : 0.0, shown, P_COUNT, tests, hp, pmo.pitch,
-				wantSprite == Actor.GetSpriteIndex('RQBV') || wantSprite == Actor.GetSpriteIndex('RQBP'), np, gunFound[0] >= 0, gunFound[1] >= 0);
+				armored, np, gunFound[0] >= 0, gunFound[1] >= 0);
 			costMs = 0; costN = 0;
 			Console.Printf("RSQ_Avatar: hands main %s source %d, off %s source %d", p.ReadyWeapon != null ? p.ReadyWeapon.GetClassName() : 'none', srcWas0,
 				p.OffhandWeapon != null ? p.OffhandWeapon.GetClassName() : 'none', srcWas1);
@@ -953,6 +949,6 @@ class RSQAV_Handler : EventHandler
 		pulseAlpha = 0;
 		Place(i, at, pmo.angle + F(cvBA, 0.0), F(cvBP, 0.0), F(cvBR, 0.0), 1.0, ps);
 		let a = parts[i];
-		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = clamp(cvBF ? cvBF.GetInt() : 0, 0, 25);
+		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = RSQAV_Look.HandFrame(clamp(cvBF ? cvBF.GetInt() : 0, 0, 25));
 	}
 }

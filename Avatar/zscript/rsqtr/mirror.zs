@@ -478,6 +478,7 @@ class RSQTR_Mirror : EventHandler
 
 	override void WorldTick()
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		if (webView && webTic > 0 && gametic > webTic + 1) { webView.Hide(); webTic = 0; }
 		let p = players[consoleplayer];
 		let rig = RSQTR_Rig.Get();

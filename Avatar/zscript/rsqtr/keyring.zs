@@ -232,6 +232,7 @@ class RSQTR_Keyring : EventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		if (e.Name == "rsqtr_keybtn")
 		{
 			int b = e.Player;
@@ -259,6 +260,7 @@ class RSQTR_Keyring : EventHandler
 
 	override void WorldTick()
 	{
+		if (RSQTR_Rig.StandDown()) return;      // the loaded rig's (rig.zs Outranked)
 		let p = players[consoleplayer];
 		let pmo = p ? p.mo : null;
 		let rig = RSQTR_Rig.Get();

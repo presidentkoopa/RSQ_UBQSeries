@@ -449,8 +449,6 @@ OptionMenu "RSQTR_Test"
 	Slider "View Angle", "rsqav_cull_fov", 80, 160, 2, 0
 	StaticText " "
 	StaticText "Other", "gold"
-	// tip: Wear the body in a net game. Only you see it.
-	Option "Net Games", "rsqav_netplay", "OnOff"
 	// tip: Prints the body's timing and state to the console.
 	Option "Debug Log", "rsqav_debug", "OnOff"
 }
