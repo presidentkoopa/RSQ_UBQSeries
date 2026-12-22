@@ -40,6 +40,8 @@ class RSQAV_WristSource play
 	// centimetres in THIS hand's controller's frame (x along the aim, y left, z up; as drawn for a right hand).
 	// 2: the same, but drawn on the OTHER hand's controller (a hand brought to the gun).
 	// 3: as 1, and the engine goes on drawing it while the gun is steadied (its layer is not the off-hand weapon's)
+	// 4: the set is drawing this hand, on the gun, and cannot say where its wrist is: the arm stays on your real hand, as with 0, and the body's
+	//    own hand is not put there beside the set's when the gun is steadied (Vanilla Doom VR, 2026-12-22)
 	virtual int, Vector3 Wrist(PlayerInfo p, int role) { return 0, (0, 0, 0); }
 }
 
@@ -819,6 +821,7 @@ class RSQAV_Handler : EventHandler
 			bool kept = false;                               // that hand is carried by the main controller already, and so is its arm (no blink when a gun is steadied)
 			bool steady = false;                             // the gun is steadied with this hand: what belongs to it is not drawn (armlayer.zs)
 			int srcMode = 0;                                 // a set that says where this hand is, this tic (RSQAV_WristSource)
+			bool setsHand = false;                           // the set has this hand on the gun, somewhere (a wrist source's 4)
 			Vector3 srcAt;
 			Vector3 gunAt, gunX, gunY, gunZ;
 			if (!tracked)
@@ -841,6 +844,8 @@ class RSQAV_Handler : EventHandler
 				{
 					if (wristSrc[k] != null) [srcMode, srcAt] = wristSrc[k].Wrist(p, isMain ? 0 : 1);
 				}
+				setsHand = srcMode == 4;
+				if (setsHand) srcMode = 0;
 				steady = !isMain && (p.WeaponState & WF_TWOHANDSTABILIZED) != 0 && p.OffhandWeapon != null && B(cvArmLayer, true) && (pieces || RSQAV_Own.ArmLayer(p, p.OffhandWeapon, 1)) && (srcMode == 2 || wantHands);
 				if (srcMode == 3) { srcMode = 1; kept = true; }      // a hand of its own that the engine does not drop
 				else if (steady && srcMode == 1) srcMode = 0;     // said by a layer that is not drawn now
@@ -997,7 +1002,7 @@ class RSQAV_Handler : EventHandler
 				an.b1 = arm[sd].l1; an.b2 = arm[sd].l2;
 				Vector3 at = srcAt;
 				if (gun >= 0) at = (gunWrist[gun * 3], gunWrist[gun * 3 + 1], gunWrist[gun * 3 + 2]);
-				an.own = steady && srcMode == 0 && wantHands;
+				an.own = steady && srcMode == 0 && wantHands && !setsHand;
 				if (steady && srcMode == 0)
 				{
 					// no gun has it: his own hand where the controller is, and the arm to its wrist
