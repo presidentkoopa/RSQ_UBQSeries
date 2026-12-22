@@ -226,3 +226,8 @@
 - 22:10 Menu merged, pushed (rsq-avatar-holsters 11fb32114): one entry "RSQ Avatar" -> RSQTR_Options (Body, Parts, Look, Holsters, Height, Setup) + RSQTR_Test with the body's five sections; 16 new tips; rsqav/rsmenu.zs gone; menutool check OK; av7 clean (both pages opened).
 - 22:15 DELIVERED to Desktop\RSQTEST (bridge rb008, rb_avatar.py): RSQ_Avatar.pk3 (build of 11fb32114, 7,040,149 bytes, crc 67b9e407: the delivered file reads back the same). RSQ_TacticalRig.pk3 there was MOVED (not deleted) to work\structlane\rsqtest_set_aside. README.txt got an RSQ AVATAR note on top. 34 entries in the folder.
   RSQTEST is otherwise still build R2 (R3 was never delivered; the structlane RSQTEST_README.txt holds R3's text and must not be copied over the Desktop one as it is).
+- 22:20 (local) RSQ Avatar: static Num/Opt/Flag took `String n`; `Name n` = about 0.22 ms a tic less on the rig (long clock, in turn: old 1.18, 1.17; new 0.96, 0.95). Pushed 98c956055. The calibration before it: the RigU cut was real too (1.30, 1.23 -> 1.11, 1.15).
+  The state functions the review wanted rebuilt (ReconcileTick, ShieldTick, TickLoadout, EmptyHand, ClutterSig) are about 0.06 rig-ms together idle: the "state on change" rewrite is NOT where the time is. Not started.
+- 22:30 FOUND: the Avatar's holster code was the Tactical Rig of rsq-avatar (18:06), OLDER than this lane's Rig (which already had Name n, the keeper changes, and today's 1B). Merged this lane's Rig work into the Avatar's copy, three-way, one trivial conflict. Pushed (av9, av9a clean; not timed).
+  LESSON: before optimizing a copy, diff it against its source.
+- 22:36 Owner: where are we on the work order; "both, get the fuck going" = finish the Avatar merge (done) and go to the lighting (step 3).
