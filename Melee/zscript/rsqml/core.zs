@@ -47,7 +47,7 @@ class RSQML play
 		static const Name MOVES[] = {
 			"rsqml_swat", "rsqml_bullets", "rsqml_hadouken", "rsqml_barrel_launch", "rsqml_barrel_point",
 			"rsqml_barrel_anyblow", "rsqml_barrel_slowmo", "rsqml_door", "rsqml_shove", "rsqml_headlock",
-			"rsqml_headlock_shield", "rsqml_guard", "rsqml_guard_start", "rsqml_wallsplat", "rsqml_heavyhands",
+			"rsqml_headlock_shield", "rsqml_guard", "rsqml_guard_start", "rsqml_wallsplat", "rsqml_heavyhands", "rsqml_dempsey",
 			"rsqml_groundpound", "rsqml_clearout", "rsqml_boxing", "rsqml_slappers", "rsqml_punch_use",
 			"rsqml_palm_switch"
 		};

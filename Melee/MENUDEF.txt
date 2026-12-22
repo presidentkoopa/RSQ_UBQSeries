@@ -77,6 +77,8 @@ OptionMenu "RSQML_Test"
 	RSQMLGbOption "Guard", "rsqml_guard", "OnOff", "RSQML_Service", "Guard"
 	// tip: Punches freeze monsters for a beat and knock them further.
 	Option "Heavy Hands", "rsqml_heavyhands", "OnOff"
+	// tip: Alternate left and right hooks quickly and each fist is ready to hit again sooner.
+	Option "Dempsey", "rsqml_dempsey", "OnOff"
 	// tip: Slam both fists down: a shockwave hits everything within 2.5 m.
 	RSQMLGbOption "Ground Pound", "rsqml_groundpound", "OnOff", "RSQML_Service", "GroundPound"
 	// tip: Thrust both palms forward to shove back everything in front of you.

@@ -58,6 +58,7 @@ nosave bool  rsqml_guard = true;        // both fists up at your face soak a blo
 nosave bool  rsqml_hadouken = true;     // a punch knocks a monster's missile back at its shooter
 nosave bool  rsqml_wallsplat = true;    // a monster punched into a wall slams into it
 nosave bool  rsqml_heavyhands = true;   // a landed punch freezes the monster for a beat and knocks it further
+nosave bool  rsqml_dempsey = true;      // Dempsey: in a run of alternating hooks, each inside 0.6 s of the last, a fist can hit again after 4 tics instead of Punch Rehit's 6 (2026-12-21)
 nosave bool  rsqml_guard_start = false; // with RSQ Gun Bonsai VR: Guard at level 1 before it is learned (owner, 11-02)
 nosave bool  rsqml_groundpound = true;  // both fists swung down together: a shockwave round you (Melee reads both hands itself, gestcopy.zs)
 nosave int   rsqml_pound_fx = 1;      // Pound Effects (owner 2026-12-14): 0 Classic (the thud, the rainbow wave, the dust, the shake), 1 Full (those plus glowing cracks, rocks, a dust wall, sparks: pound.zs)

@@ -123,3 +123,8 @@
 - 19:39 Owner, Melee: "just 9" = DEMPSEY comes back; confirmed "yes" to: on by default, its own On/Off row in Melee's menu, the glove's re-hit wait 4 tics (6 normally) in a run of alternating hooks each inside 21 tics;
   the other eight (Star Punch, Juggle, Catch, Parry, Release, Taunt, Slam, Headlock Uppercut) DELETED. After the clean-up build; shown on the rig old against new first.
   His message ended "yes, and": the rest did not arrive. Asked.
+- 19:40 Owner: "go". 20:05 Melee: DEMPSEY IS BACK as a row of its own: `rsqml_dempsey` (nosave bool, on), row "Dempsey" on RSQ Melee's Test and Debug page under Heavy Hands (where the other move rows are), a tip,
+  a README row, in IsMove's list (Real Melee switches it off with the other moves). gloves.zs: in a run of alternating hooks each inside DEMPSEY_TICS (21), `rehit = min(rehit, DEMPSEY_REHIT)` (4; Punch Rehit is 6).
+  No Gun Bonsai question is asked for it any more. `menutool.py tips Melee`, `check Melee`: OK.
+  Rig ml1: compiles, the full order starts, the setting is there and on. **NOT YET SHOWN: the faster re-hit itself.** A first scripted run of ten alternating hooks (hk1, hk0) did not throw hooks at all:
+  the main hand held the Pistol (a shove, not a punch) and the poses only took at two tics. A proper punch script (fists in both hands, Melee's rigtest/punch.py as the model) is the next step, and is needed anyway before the eight old moves are cut out of gloves.zs, guard.zs, twohand.zs and headlock.zs.

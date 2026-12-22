@@ -245,6 +245,7 @@ class RSQML_Gloves : StaticEventHandler
 	int runCount[MAXPLAYERS], runHand[MAXPLAYERS], runTic[MAXPLAYERS];
 	const COMBO_TICS = 35;     // Three-Hit's "inside 1 s"
 	const DEMPSEY_TICS = 21;   // Dempsey's "each inside 0.6 s"
+	const DEMPSEY_REHIT = 4;   // ... and the tics a fist waits before it can hit again in such a run (Punch Rehit, 6, otherwise)
 
 	// push this punch, and return the punches inside COMBO_TICS as digits (kind + 1), oldest first
 	int NoteKind(int pn, int kind, int now)
@@ -678,13 +679,12 @@ class RSQML_Gloves : StaticEventHandler
 		double ps = level.pixelstretch > 0.1 ? level.pixelstretch : 1.2;
 		double minSpeed = rsqml_punch_min_speed;   // spo_min_speed's default
 		int rehit = rsqml_punch_rehit;               // spo_rehit_tics' default
-		// DEMPSEY (GBOVR_TREES.md 4.1 C): in a run of alternating hooks, a glove that has it re-arms faster
+		// DEMPSEY: in a run of alternating hooks (each inside DEMPSEY_TICS of the last) a fist is ready to hit again sooner.
+		// It was a Gun Bonsai VR glove upgrade (GBOVR_TREES.md 4.1 C) and could not be had from 2026-11-25, when Gun Bonsai VR
+		// stopped unlocking moves. Back as a Melee row of its own (rsqml_dempsey, on; owner 2026-12-21: "just 9", "yes"), for any
+		// fist, at the wait its first level gave: DEMPSEY_REHIT tics.
 		int dpn = pmo.PlayerNumber();
-		if (runCount[dpn] > 0 && level.maptime - runTic[dpn] <= DEMPSEY_TICS)
-		{
-			int dpLv = RSQML.GBLevel(g, "Dempsey");
-			if (dpLv > 0) rehit = min(rehit, int(RSQML.Num("Dempsey.rehit", dpLv, 0, 4)));
-		}
+		if (rsqml_dempsey && runCount[dpn] > 0 && level.maptime - runTic[dpn] <= DEMPSEY_TICS) rehit = min(rehit, DEMPSEY_REHIT);
 		Vector3 v = st.vel;
 		v.z *= ps;
 		double mps = v.Length() / upm;
