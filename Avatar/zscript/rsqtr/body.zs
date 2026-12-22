@@ -582,8 +582,34 @@ class RSQTR_Body play
 		double c = cos(yaw), s = sin(yaw);
 		double fx = c * fwdMetres - s * leftMetres;
 		double fy = s * fwdMetres + c * leftMetres;
-		Vector3 h = (seatOn && pmo.player == players[consoleplayer]) ? SeatedHead(pmo) : Head(pmo);
-		return h + NeckShift(pmo) + (fx * Upm(), fy * Upm(), (upMetres + RigU(pmo)) * Upm() / Ps());
+		return Origin(pmo) + (fx * Upm(), fy * Upm(), (upMetres + RigU(pmo)) * Upm() / Ps());
+	}
+
+	// WHAT EVERY PLACE IS MEASURED FROM. ON THE BODY (2026-12-21, the owner: "we want the holsters on body now"): where
+	// this mod's body has its eyes when it looks level (rsqav/handler.zs PinOrigin), so a holster stays on the hip the
+	// body draws through a nod, a lean and a crouch; standing level it is the same point as before, so no place a player
+	// set has moved. Seated, another player's pawn, or no body shown: the head with the nod taken out, as it was.
+	Vector3 Origin(PlayerPawn pmo)
+	{
+		bool mine = pmo.player == players[consoleplayer];
+		if (seatOn && mine) return SeatedHead(pmo) + NeckShift(pmo);
+		if (mine)
+		{
+			if (!av) av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+			if (av)
+			{
+				bool ok; Vector3 o;
+				[ok, o] = av.PinOrigin(pmo);
+				if (ok) return o;
+			}
+		}
+		return Head(pmo) + NeckShift(pmo);
+	}
+	transient RSQAV_Handler av;
+	void FrameNow(PlayerPawn pmo)
+	{
+		if (!av) av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+		if (av) av.FrameNow(pmo);
 	}
 
 	// THE NOD TAKEN OUT (rsqtr_neck, see the top): how far, along the floor, the neck is from where it would be at

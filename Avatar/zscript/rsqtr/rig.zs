@@ -583,7 +583,7 @@ class RSQTR_Rig : EventHandler
 	void BodyOffsets(PlayerPawn pmo, Vector3 at, out double f, out double l, out double u)
 	{
 		double yaw = (body && body.primed) ? body.yaw : pmo.angle;
-		Vector3 d = at - RSQTR_Body.Head(pmo) - RSQTR_Body.NeckShift(pmo);
+		Vector3 d = at - ((body && body.primed) ? body.Origin(pmo) : RSQTR_Body.Head(pmo) + RSQTR_Body.NeckShift(pmo));
 		double k = BodyScaleC(pmo.player);
 		f = (d.x * cos(yaw) + d.y * sin(yaw)) / RSQTR_Body.Upm() / k;
 		l = (-d.x * sin(yaw) + d.y * cos(yaw)) / RSQTR_Body.Upm() / k;
@@ -2672,6 +2672,7 @@ class RSQTR_Rig : EventHandler
 		let pmo = p.mo;
 		if (!body) body = new("RSQTR_Body");
 		body.Update(pmo);
+		body.FrameNow(pmo);     // the body's frame for this tic, from the heading just turned (body.zs Origin)
 
 		// NOT IN VR, NO RIG (Quest teardown, apply/06 1.9): without OverrideAttackPosDir the hand fields are not the
 		// controllers -- both collapse to one point -- and a hand "in" a holster there held the rig busy for good,

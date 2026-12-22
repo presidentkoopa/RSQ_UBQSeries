@@ -458,8 +458,7 @@ class RSQAV_Handler : EventHandler
 
 		PlayerInfo p = players[consoleplayer];
 		PlayerPawn pmo = p.mo;
-		if (pmo == null || !playeringame[consoleplayer] || pmo.health <= 0
-			|| !B(cvEnable, true) || (multiplayer && !B(cvNet, false)))
+		if (!Live(pmo))
 		{
 			DropAll();
 			PawnInMirrors(pmo, false);
@@ -494,7 +493,43 @@ class RSQAV_Handler : EventHandler
 	transient double costMs;
 	transient int costN;
 
-	private void SolveBody(PlayerInfo p, PlayerPawn pmo)
+	// the body is shown for this pawn: yours, alive, the mod on (and in a net game only with its own switch)
+	private bool Live(PlayerPawn pmo)
+	{
+		return pmo != null && playeringame[consoleplayer] && pmo == players[consoleplayer].mo && pmo.health > 0
+			&& B(cvEnable, true) && (!multiplayer || B(cvNet, false));
+	}
+
+	// ---- THE BODY'S FRAME, ONCE A TIC, FOR THE BODY AND FOR WHAT HANGS ON IT (2026-12-21, the owner: "we want the
+	// holsters on body now"). Where the eyes, the neck and the heading are and how big the body is. The holster code
+	// asks first (rig.zs WorldTick, right after its heading is turned), the body is then built from the same numbers,
+	// so a holster and the hip under it are placed from one neck in one tic.
+	transient int frTic;
+	transient double frPs, frCm, frS, frHy, frHp, frFloorZ;
+	transient bool frVr, frRig;
+	transient double frStandM;
+	transient Vector3 frEye, frBodyRef, frNeck;
+
+	// Where the body's eyes are when it looks level, in the map: the point every place on the rig is measured from
+	// (body.zs At). False when no body is shown for this pawn: the place then hangs from the head as it always did.
+	bool, Vector3 PinOrigin(PlayerPawn pmo)
+	{
+		if (!cvReady) FindCVars();
+		if (!Live(pmo)) return false, (0, 0, 0);
+		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
+		Vector3 e = RSQAV_C.Eye();
+		double by = bodyYaw;
+		double f = e.x * frS + F(cvBack, 6.0) * frCm;
+		return true, (frNeck.x + cos(by) * f, frNeck.y + sin(by) * f, (frNeck.z + e.z * frS + F(cvDown, 0.0) * frCm) / frPs);
+	}
+
+	void FrameNow(PlayerPawn pmo)
+	{
+		if (!cvReady) FindCVars();
+		if (Live(pmo)) SolveFrame(pmo.player, pmo);
+	}
+
+	private void SolveFrame(PlayerInfo p, PlayerPawn pmo)
 	{
 		double ps = Level.pixelstretch;
 		if (ps <= 0.01) ps = 1.2;
@@ -541,14 +576,6 @@ class RSQAV_Handler : EventHandler
 		double hy = pmo.angle;
 		double hp = clamp(HeadPitch(pmo), -89.0, 89.0);
 
-		// this tic's view, for the cull. Only your own eyes: a chase camera or another camera sees the whole body.
-		cullOn = vr && B(cvCull, true) && p.camera == pmo && (p.cheats & CF_CHASECAM) == 0;
-		cullEye = eye;
-		cullDir = (cos(hp) * cos(hy), cos(hp) * sin(hy), -sin(hp));
-		cullCos = cos(clamp(F(cvCullFov, 108.0) * 0.5 + CULL_SLACK, 30.0, 180.0));
-		Look(pmo);
-		tests = 0;
-
 		// ---- the body's heading: the rig's when it is loaded, else the head's past a dead band
 		double ry = RigYaw(pmo);
 		if (ry < 900.0)
@@ -576,7 +603,30 @@ class RSQAV_Handler : EventHandler
 		Vector3 nx = RSQAV_M.AxX(hy, hp * 0.5);
 		Vector3 nz = RSQAV_M.AxZ(hy, hp * 0.5, 0);
 		Vector3 e = RSQAV_C.Eye();
-		Vector3 neck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
+		frNeck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
+		frPs = ps; frCm = cm; frS = s; frHy = hy; frHp = hp; frFloorZ = floorZ; frVr = vr; frEye = eye; frBodyRef = bodyRef;
+		frRig = ry < 900.0; frStandM = standM;
+		frTic = level.maptime + 1;      // + 1: 0 is 'never', and the map's first tic is 0
+	}
+
+	private void SolveBody(PlayerInfo p, PlayerPawn pmo)
+	{
+		if (frTic != level.maptime + 1) SolveFrame(p, pmo);
+		double ps = frPs, cm = frCm, s = frS, hy = frHy, hp = frHp, floorZ = frFloorZ;
+		bool vr = frVr;
+		Vector3 eye = frEye, bodyRef = frBodyRef, neck = frNeck;
+		double by = bodyYaw;
+		Vector3 fw = (cos(by), sin(by), 0);
+		Vector3 lf = (-fw.y, fw.x, 0);
+		Vector3 up = (0, 0, 1);
+
+		// this tic's view, for the cull. Only your own eyes: a chase camera or another camera sees the whole body.
+		cullOn = vr && B(cvCull, true) && p.camera == pmo && (p.cheats & CF_CHASECAM) == 0;
+		cullEye = eye;
+		cullDir = (cos(hp) * cos(hy), cos(hp) * sin(hy), -sin(hp));
+		cullCos = cos(clamp(F(cvCullFov, 108.0) * 0.5 + CULL_SLACK, 30.0, 180.0));
+		Look(pmo);
+		tests = 0;
 
 		bool wantTorso = B(cvTorso, true);
 		bool wantArms = B(cvArms, true);
@@ -824,7 +874,7 @@ class RSQAV_Handler : EventHandler
 				wantSprite == Actor.GetSpriteIndex('RQBV') || wantSprite == Actor.GetSpriteIndex('RQBP'), np, gunFound[0] >= 0, gunFound[1] >= 0);
 			costMs = 0; costN = 0;
 			Console.Printf("RSQ_Avatar: pieces %d vr %d tracked %d rig %d scale %.3f stand %.2fm yaw %.0f | arm r upper (%.0f %.0f %.0f) fore (%.0f %.0f %.0f) | leg r upper (%.0f %.0f %.0f)",
-				n, vr, tracked, ry < 900.0, s, standM, by,
+				n, vr, tracked, frRig, s, frStandM, by,
 				arm[0].upper.angle, arm[0].upper.pitch, arm[0].upper.roll, arm[0].lower.angle, arm[0].lower.pitch, arm[0].lower.roll,
 				leg[0].upper.angle, leg[0].upper.pitch, leg[0].upper.roll);
 		}
