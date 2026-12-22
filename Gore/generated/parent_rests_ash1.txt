@@ -10,7 +10,7 @@ ArmorCombat	8	a pickup, its Spawn loop
 ArmorLeather	8	a pickup, its Spawn loop
 ArmorScrap	8	a pickup, its Spawn loop
 AshesBronzeKey	8	a pickup, its Spawn loop
-AshesFirebomb	0	a script may look for it by name
+AshesFirebomb	0	a script may look for it by name (rocket)
 AshesGoldKey	8	a pickup, its Spawn loop
 Ashesmap	8	a pickup, its Spawn loop
 AshesSilverKey	8	a pickup, its Spawn loop
@@ -29,7 +29,7 @@ Batteries	2	a pickup, -1: LANT A
 berserk	2	a pickup, -1: PSTR A
 BetAccepted	0	a pickup with no Spawn of its own
 BetLost	0	a pickup with no Spawn of its own
-BetWon	0	a script may look for it by name
+BetWon	0	a script may look for it by name (betwon)
 bigtree	2	SOLID; -1: TRE2 A
 Bikefastcrash	0	no frame of -1 or 8+ tics, no loop
 Bikefastglance	0	no frame of -1 or 8+ tics, no loop
@@ -40,9 +40,9 @@ Bikeslowglance	0	no frame of -1 or 8+ tics, no loop
 bloodytwitch	4	SOLID; loops: 1, no action
 bluearmor	0	a pickup: bright and dark frames
 bluearmorformegasphere	0	a pickup: bright and dark frames
-bluecard	0	a script may look for it by name
+bluecard	0	a pickup: bright and dark frames
 BluePassCard	8	a pickup, its Spawn loop
-blueskull	0	a script may look for it by name
+blueskull	0	a script may look for it by name (blueskull)
 bluetorch	4	SOLID; loops: 1, no action
 blursphere	0	a pickup: a light on some frames only
 BoltSpark	0	no states
@@ -71,8 +71,8 @@ cflamefloor	0	no frame of -1 or 8+ tics, no loop
 cflamemissile	0	its own Tick (fastprojectile)
 Chips	0	a pickup with no Spawn of its own
 circleflame	0	no frame of -1 or 8+ tics, no loop
-clip	0	a script may look for it by name
-clipbox	0	a script may look for it by name
+clip	0	a script may look for it by name (clip)
+clipbox	0	a script may look for it by name (clip)
 CollectibleGuitar	8	a pickup, its Spawn loop
 CollectibleHissy	8	a pickup, its Spawn loop
 CollectibleNMAcap	8	a pickup, its Spawn loop
@@ -103,16 +103,16 @@ deadstick	2	SOLID; -1: POL1 A
 DeadThug	0	monster
 DebrisPiece1	1	long: DEB1 A 30, DEB1 A 500, DEB1 B 30, DEB1 B 500, DEB1 C 500, DEB1 D 500; loops awake: an action in its loop (A_Jump(128, "DeathB"))
 DebrisPiece2	1	long: DEB2 A 30, DEB2 A 500, DEB2 B 30, DEB2 B 500, DEB2 C 500, DEB2 D 500; loops awake: an action in its loop (A_Jump(128, "DeathB"))
-doomkey	0	a script may look for it by name
+doomkey	0	a pickup with no Spawn of its own
 Drift	0	a pickup with no Spawn of its own
 DustCloud2	0	no frame of -1 or 8+ tics, no loop
-ElecSpark	0	a script may look for it by name
+ElecSpark	0	a script may look for it by name (elecspark)
 evileye	4	SOLID; loops: 1, no action
 FAL	8	a pickup, its Spawn loop
 Falammo	8	a pickup, its Spawn loop
 Falloaded	0	a pickup with no Spawn of its own
 FiendSpit	0	its only loop is its flight
-FirePatch	0	a script may look for it by name
+FirePatch	0	a script may look for it by name (firepatch)
 FireSmoke	0	no frame of -1 or 8+ tics, no loop
 FireStream	0	no frame of -1 or 8+ tics, no loop
 firething	4	SOLID; loops: 1, no action
@@ -148,8 +148,8 @@ fortyfivecylinder	8	a pickup, its Spawn loop
 fortyfiveLoose	8	a pickup, its Spawn loop
 Gasbag	0	monster
 GasbagNursery	6	SOLID; -1: NURS I; loops: 1, no action
-GasExplosion	0	a script may look for it by name
-GasLeak	0	a script may look for it by name
+GasExplosion	0	a script may look for it by name (gasexplosion)
+GasLeak	0	a script may look for it by name (gasleak)
 GasSpark	0	no frame of -1 or 8+ tics, no loop
 Gemini	0	monster
 GeminiCheck	0	a pickup with no Spawn of its own
@@ -157,8 +157,8 @@ GenericDebris	0	no states
 GibbedBandit	0	monster
 GibbedThug	0	monster
 GlassDebris	5	long: GLAS C 20; loops: 1, no action
-Glassspawner	0	a script may look for it by name
-Glock	0	a script may look for it by name
+Glassspawner	0	a script may look for it by name (glassspawner)
+Glock	0	a script may look for it by name (glock)
 Glockloaded	0	a pickup with no Spawn of its own
 GlowPlant1	0	monster
 GoonFear	0	a pickup with no Spawn of its own
@@ -194,14 +194,14 @@ heartcolumn	4	SOLID; loops: 1, no action
 HEExplode	0	no frame of -1 or 8+ tics, no loop
 HEMISFIRE	0	no frame of -1 or 8+ tics, no loop
 HitPuff	0	no frame of -1 or 8+ tics, no loop
-Holsterweapon	0	a script may look for it by name
+Holsterweapon	0	a script may look for it by name (holsterweapon)
 hundredchips	0	a pickup with no Spawn of its own
 ignition	0	a pickup with no Spawn of its own
 Impaled	4	SOLID; loops: 1, no action
 infrared	0	a pickup: bright and dark frames
-Ingram	0	a script may look for it by name
-Ingram2	0	a script may look for it by name
-Ingram3	0	a script may look for it by name
+Ingram	0	a script may look for it by name (ingram)
+Ingram2	0	a script may look for it by name (ingram2)
+Ingram3	0	a script may look for it by name (ingram)
 IngramBuild2	8	a pickup, its Spawn loop
 IngramBuild3	8	a pickup, its Spawn loop
 Ingramloaded	0	a pickup with no Spawn of its own
@@ -236,10 +236,10 @@ lightlit	0	a pickup with no Spawn of its own
 livestick	4	SOLID; loops: 1, no action
 LoserStanding	0	monster
 LoserWalking	0	monster
-LosingTicket	0	a script may look for it by name
+LosingTicket	0	a script may look for it by name (losingticket)
 Lurker	0	monster
 Master	0	monster
-MasterFirebomb	0	a script may look for it by name
+MasterFirebomb	0	a script may look for it by name (rocket)
 meat2	2	SOLID; -1: GOR2 A
 meat3	2	SOLID; -1: GOR3 A
 meat4	2	SOLID; -1: GOR4 A
@@ -253,7 +253,7 @@ MilitiaStayStill	0	monster
 MiniDemon	2	-1: SPID A
 Motohandles	2	a pickup, -1: TNT1 A
 Motorcycle	2	a pickup, -1: BIKE A
-MurdererMark	0	a script may look for it by name
+MurdererMark	0	a script may look for it by name (murderermark)
 MusketLoaded	0	a pickup with no Spawn of its own
 Musketpuff	0	no frame of -1 or 8+ tics, no loop
 MusketTracer	0	its own Tick (fastprojectile)
@@ -369,25 +369,25 @@ PurgeStimpack	8	a pickup, its Spawn loop
 QuarterMasterRJ	0	monster
 QuestBriefcase	2	a pickup, -1: BCAS A
 QuestCodebook	2	a pickup, -1: CODB A
-QuestJerryCan	0	a script may look for it by name
-QuestRadio	0	a script may look for it by name
-QuestTicketJojo10	0	a script may look for it by name
-QuestTicketJojo20	0	a script may look for it by name
-QuestTicketJojo30	0	a script may look for it by name
-QuestTicketToof10	0	a script may look for it by name
-QuestTicketToof20	0	a script may look for it by name
-QuestTicketToof30	0	a script may look for it by name
-Radcount	0	a script may look for it by name
+QuestJerryCan	0	a script may look for it by name (questjerrycan)
+QuestRadio	0	a script may look for it by name (questradio)
+QuestTicketJojo10	0	a script may look for it by name (questticketjojo10)
+QuestTicketJojo20	0	a script may look for it by name (questticketjojo20)
+QuestTicketJojo30	0	a script may look for it by name (questticketjojo30)
+QuestTicketToof10	0	a script may look for it by name (questtickettoof10)
+QuestTicketToof20	0	a script may look for it by name (questtickettoof20)
+QuestTicketToof30	0	a script may look for it by name (questtickettoof30)
+Radcount	0	a script may look for it by name (radcount)
 Radgiver	2	a pickup, -1: TNT1 A
 RadRoach	0	monster
 radsuit	2	a pickup, -1: SUIT A
-redcard	0	a script may look for it by name
+redcard	0	a pickup: bright and dark frames
 RedPassCard	8	a pickup, its Spawn loop
-redskull	0	a script may look for it by name
+redskull	0	a pickup: bright and dark frames
 redtorch	4	SOLID; loops: 1, no action
 RegenStimpack	8	a pickup, its Spawn loop
 Revdown	0	a pickup with no Spawn of its own
-revolver	0	a script may look for it by name
+revolver	0	a script may look for it by name (revolver)
 revolverloaded	0	a pickup with no Spawn of its own
 RevolverThug	0	monster
 Revup	0	a pickup with no Spawn of its own
@@ -399,20 +399,20 @@ RipperSpawner	0	its own Tick (randomspawner)
 RipperThug	0	monster
 RJBuyGun	2	a pickup, -1: SEL1 D
 RJFREEDOM	0	monster
-RJToken_HaveIngram	0	a script may look for it by name
-RJToken_HaveSawedOff	0	a script may look for it by name
+RJToken_HaveIngram	0	a script may look for it by name (rjtoken_haveingram)
+RJToken_HaveSawedOff	0	a script may look for it by name (rjtoken_havesawedoff)
 RJTownMilitia	0	monster
 rocketammo	2	a pickup, -1: ROCK A
 rocketbox	2	a pickup, -1: BROK A
 RueFlower	2	-1: RUEF A
-SawedOff	0	a script may look for it by name
+SawedOff	0	a script may look for it by name (sawedoff)
 ScabbieSavage	0	monster
 Scavenger	0	a playerpawn
 ScopeCheck	0	a pickup with no Spawn of its own
 ScopeCheckFAL	0	a pickup with no Spawn of its own
 ShadyTrader	0	monster
-shell	0	a script may look for it by name
-shellbox	0	a script may look for it by name
+shell	0	a script may look for it by name (shell)
+shellbox	0	a script may look for it by name (shell)
 shellCasing	1	long: SCAS A 500, SCAS E 500; loops awake: an action in its loop (A_CheckSight(1))
 shellCasingSpawner	0	no frame of -1 or 8+ tics, no loop
 shortbluetorch	4	SOLID; loops: 1, no action
@@ -486,10 +486,10 @@ TripPipeMine	0	a switchabledecoration
 Turnlevel	0	a pickup with no Spawn of its own
 VehicleMotorcycle	0	a switchabledecoration
 VIOLET	0	monster
-WinningTicket	0	a script may look for it by name
-yellowcard	0	a script may look for it by name
+WinningTicket	0	a script may look for it by name (winningticket)
+yellowcard	0	a pickup: bright and dark frames
 YellowPassCard	8	a pickup, its Spawn loop
-yellowskull	0	a script may look for it by name
+yellowskull	0	a pickup: bright and dark frames
 zbannertattered	2	SOLID; -1: BNR1 A
 zbarrel	2	SOLID; -1: ZBAR A
 zbluecandle	4	loops: 1, no action
@@ -601,6 +601,7 @@ StrobeEmitterRed	light, stroberayred
 
 # Drawn as light sprites where they are seen (lfx.zs): GasSpark
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
+# Riders, resting while what they ride on stands still (follow.zs): none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AcidDebris	it lives 400 tics

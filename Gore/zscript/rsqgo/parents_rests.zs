@@ -92,6 +92,9 @@ class RSQGO_ParentsRests
 		'Dracula3', 'GiantBat', 'GiantBatFinalLevel', 'GrimReaper', 'MermanHidden', 'MermanHidden2',
 		'PurpleKnight', 'SniperOfGoth', 'The_Creature'
 	};
+	static const Name CV_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	// Venturous 1.7.2: 712 classes
 	static const Name VENT_MARK[] = { 'EbuGogo' };
 	static const Name VENT_K1[] = {
@@ -714,7 +717,10 @@ class RSQGO_ParentsRests
 		'PaintJerk', 'Snifit_Blue', 'Snifit_Green', 'Snifit_Red', 'Snifit_Yellow', 'Snifit_YellowComet',
 		'Squid', 'WaterWorm'
 	};
-	// Aliens Eradication 2.0: 615 classes
+	static const Name GS2_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
+	// Aliens Eradication 2.0: 624 classes
 	static const Name AE_MARK[] = { 'EradicationBox' };
 	static const Name AE_K1[] = {
 		'acidball', 'AlienGibDragonWing', 'AlienGibDroneHead', 'AlienGibRunnerArm1', 'AlienGibRunnerArm2', 'AlienGibRunnerHead',
@@ -748,72 +754,73 @@ class RSQGO_ParentsRests
 	static const Name AE_K2[] = {
 		'AEBackPack', 'AEBerserk', 'Airtank', 'Airtanks1', 'Airtanks2', 'Airtanks3',
 		'Alienpillar', 'AliensShell', 'AliensShellBox', 'Alienstump', 'ATBreakBox', 'backpack',
-		'berserk', 'Bigbox', 'BigGas', 'bigtree', 'Bluecase1', 'Bluecase2',
-		'Bluecasestack1', 'Bluecasestack2', 'BolsaBasura', 'Boots', 'bottle', 'bottle1',
-		'brainstem', 'BreakBox', 'BreakBox2', 'burger1', 'burger2', 'burger3',
-		'burger4', 'Cafe1', 'Cafe2', 'camara', 'candelabra', 'candlestick',
-		'canister', 'Cardboardbox', 'cell', 'cellpack', 'Chair', 'clip',
-		'clipbox', 'ClipBundle', 'CloudFX', 'ColBox', 'ColBox2', 'colongibs',
-		'column', 'CommSatelite', 'Complexpipes', 'Cone', 'Coveredbody', 'Coveredbody2',
-		'Coveredbody3', 'Coveredbody4', 'dbox', 'Deadalien', 'DeadcolonialfemalemarineBonus', 'Deadcolonialmarine',
-		'Deadcolonialmarine3', 'Deadcolonialmarine3Bonus', 'DeadcolonialmarineBonus', 'Deadcolonist', 'Deadhugger', 'deadlight',
-		'Deadmerc', 'deadstick', 'defunctsentry', 'destroyableslimecolumn', 'donuts', 'drink',
-		'Dropship', 'dudegg', 'EradicationBox', 'EradicationBox2', 'FaceHuggerDead', 'FallenAirtank1',
-		'FallenAirtank2', 'FallenBigBox1', 'FallenBigBox2', 'FallenBlueBarrel1', 'FallenBlueBarrel2', 'FallenBlueCase1',
-		'FallenBlueCase2', 'FallenBlueCase3', 'FallenCardboardbox1', 'FallenCardboardbox2', 'FallenCardboardbox3', 'FallenCone1',
-		'FallenCone2', 'FallenCone3', 'FallenFireExtinguisher1', 'FallenFireExtinguisher2', 'FallenOrangeBox1', 'FallenOrangeBox2',
-		'FallenOrangeBox3', 'FallenSilverCase1', 'FallenSilverCase2', 'FallenSilverCase3', 'FallenSmallorangebox1', 'FallenSmallorangebox2',
-		'FDrone', 'Flamerspawner', 'flamethrower', 'flamethrower1', 'Flare', 'FlareBox',
-		'FlareGreen', 'flaskblueA', 'flaskblueB', 'flaskgreenA', 'flaskgreenB', 'flaskgreyA',
-		'flaskgreyB', 'flaskpurpleA', 'flaskpurpleB', 'flaskredA', 'flaskredB', 'flaskyellowA',
-		'flaskyellowB', 'FloorLampBig1', 'FloorLampBig2', 'FloorLampblue', 'Flor1', 'Flor2',
-		'FlyingAcidFake2', 'fries1', 'fries2', 'fuel', 'Gas', 'GasB',
-		'glassblue', 'glassgreen', 'glassgrey', 'glasspurple', 'glassred', 'glassyellow',
-		'gotera', 'grenade1', 'GrenadeAmmo', 'GrenadeBox', 'HandtruckpalletBigbox1', 'HandtruckpalletBigbox2',
-		'Handtruckpalletcarboardbox1', 'Handtruckpalletcarboardbox2', 'hangbnobrain', 'hangnoguts', 'hangtlookingdown', 'hangtlookingup',
-		'hangtnobrain', 'hangtskull', 'hatchedegg', 'hatchedegg2', 'headonastick', 'headsonastick',
-		'JunkPile1', 'JunkPile2', 'Knifespawner', 'Knifespawner_3D', 'Ladder', 'Lampara_mesa1',
-		'Lampara_mesa2', 'LBerserk', 'Loaderpickup', 'M240Flamethrower', 'M4A3Pistol', 'meat2',
-		'meat3', 'meat4', 'meat5', 'MercBox', 'MercBox2', 'MercPistol',
-		'Microscopio', 'NewShotgun', 'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4', 'nonsolidmeat5',
-		'NRock1', 'NRock10', 'NRock10small', 'NRock1small', 'NRock2', 'NRock2small',
-		'NRock3', 'NRock3small', 'NRock4', 'NRock4small', 'NRock5', 'NRock5small',
-		'NRock6', 'NRock6small', 'NRock7', 'NRock7small', 'NRock8', 'NRock8small',
-		'NRock9', 'NRock9small', 'Nube1', 'Nube2', 'Nube3', 'Nube4',
-		'OrangeBox1', 'OrangeBox2', 'PaperMess', 'PDA', 'PistolClip', 'Pistolspawner',
-		'PowerLoaderdecorative', 'predflash', 'PSXBloodyChain', 'PulseRifle', 'PulseRifleAmmoBox', 'PulseRifleClip',
-		'Pulsespawner', 'Quirofano', 'radsuit', 'RealAirtank', 'RealAirtanks1', 'RealAirtanks2',
-		'RealAirtanks3', 'RealBigbox', 'RealBlueBarrel', 'RealBluecase1', 'RealBluecase2', 'RealBluecasestack1',
-		'RealBluecasestack2', 'RealCardboardbox', 'RealCone', 'RealCoveredbody', 'RealCoveredbody2', 'RealCoveredbody3',
-		'RealCoveredbody4', 'RealGlassBottle', 'RealGlassBottleBrokenLeft', 'RealGlassBottleBrokenRight', 'RealGlassBottleLowerBrokenLeft', 'RealGlassBottleRightBrokenRight',
-		'RealGlassBottleTippedLeft', 'RealHandtruckpalletBigbox1', 'RealHandtruckpalletBigbox2', 'RealHandtruckpalletcarboardbox1', 'RealHandtruckpalletcarboardbox2', 'RealOrangeBox1',
-		'RealOrangeBox2', 'RealSilvercase1', 'RealSilvercase2', 'RealSilvercasestack1', 'RealSilvercasestack2', 'RealSmallorangebox1',
-		'RealSmallorangebox2', 'Redlamp', 'rocketammo', 'rocketbox', 'Satcheler', 'Satchelspawner',
-		'sentrygun', 'shell', 'shellbox', 'shortgreencolumn', 'shortredcolumn', 'Shotgunspawner',
-		'Silvercase1', 'Silvercase2', 'Silvercasestack1', 'Silvercasestack2', 'skullcolumn', 'slimecolumn',
-		'slimecolumn2', 'smallbloodpool', 'Smallorangebox1', 'Smallorangebox2', 'SmallWorklight', 'Smartgun',
-		'Smartgunbullets', 'Smartgunspawner', 'SmartLoaded', 'SpecialBox1', 'stalagmite', 'stalagtite',
+		'berserk', 'Bigbox', 'BigGas', 'BiggerBonusStimpack', 'BiggestBonusStimpack', 'bigtree',
+		'Bluecase1', 'Bluecase2', 'Bluecasestack1', 'Bluecasestack2', 'BolsaBasura', 'BonusStimpack',
+		'Boots', 'bottle', 'bottle1', 'brainstem', 'BreakBox', 'BreakBox2',
+		'burger1', 'burger2', 'burger3', 'burger4', 'Cafe1', 'Cafe2',
+		'camara', 'candelabra', 'candlestick', 'canister', 'Cardboardbox', 'cell',
+		'cellpack', 'Chair', 'clip', 'clipbox', 'ClipBundle', 'CloudFX',
+		'ColBox', 'ColBox2', 'colongibs', 'column', 'CommSatelite', 'Complexpipes',
+		'Cone', 'Coveredbody', 'Coveredbody2', 'Coveredbody3', 'Coveredbody4', 'dbox',
+		'Deadalien', 'DeadcolonialfemalemarineBonus', 'Deadcolonialmarine', 'Deadcolonialmarine3', 'Deadcolonialmarine3Bonus', 'DeadcolonialmarineBonus',
+		'Deadcolonist', 'Deadhugger', 'deadlight', 'Deadmerc', 'deadstick', 'defunctsentry',
+		'destroyableslimecolumn', 'donuts', 'drink', 'Dropship', 'dudegg', 'EradicationBox',
+		'EradicationBox2', 'FaceHuggerDead', 'FallenAirtank1', 'FallenAirtank2', 'FallenBigBox1', 'FallenBigBox2',
+		'FallenBlueBarrel1', 'FallenBlueBarrel2', 'FallenBlueCase1', 'FallenBlueCase2', 'FallenBlueCase3', 'FallenCardboardbox1',
+		'FallenCardboardbox2', 'FallenCardboardbox3', 'FallenCone1', 'FallenCone2', 'FallenCone3', 'FallenFireExtinguisher1',
+		'FallenFireExtinguisher2', 'FallenOrangeBox1', 'FallenOrangeBox2', 'FallenOrangeBox3', 'FallenSilverCase1', 'FallenSilverCase2',
+		'FallenSilverCase3', 'FallenSmallorangebox1', 'FallenSmallorangebox2', 'FDrone', 'Flamerspawner', 'flamethrower',
+		'flamethrower1', 'Flare', 'FlareBox', 'FlareGreen', 'flaskblueA', 'flaskblueB',
+		'flaskgreenA', 'flaskgreenB', 'flaskgreyA', 'flaskgreyB', 'flaskpurpleA', 'flaskpurpleB',
+		'flaskredA', 'flaskredB', 'flaskyellowA', 'flaskyellowB', 'FloorLampBig1', 'FloorLampBig2',
+		'FloorLampblue', 'Flor1', 'Flor2', 'FlyingAcidFake2', 'fries1', 'fries2',
+		'fuel', 'Gas', 'GasB', 'glassblue', 'glassgreen', 'glassgrey',
+		'glasspurple', 'glassred', 'glassyellow', 'gotera', 'grenade1', 'GrenadeAmmo',
+		'GrenadeBox', 'HandtruckpalletBigbox1', 'HandtruckpalletBigbox2', 'Handtruckpalletcarboardbox1', 'Handtruckpalletcarboardbox2', 'hangbnobrain',
+		'hangnoguts', 'hangtlookingdown', 'hangtlookingup', 'hangtnobrain', 'hangtskull', 'hatchedegg',
+		'hatchedegg2', 'headonastick', 'headsonastick', 'JunkPile1', 'JunkPile2', 'Knifespawner',
+		'Knifespawner_3D', 'Ladder', 'Lampara_mesa1', 'Lampara_mesa2', 'LBerserk', 'Loaderpickup',
+		'M240Flamethrower', 'M4A3Pistol', 'meat2', 'meat3', 'meat4', 'meat5',
+		'medikit', 'MercBox', 'MercBox2', 'MercPistol', 'Microscopio', 'NewShotgun',
+		'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4', 'nonsolidmeat5', 'NRock1', 'NRock10',
+		'NRock10small', 'NRock1small', 'NRock2', 'NRock2small', 'NRock3', 'NRock3small',
+		'NRock4', 'NRock4small', 'NRock5', 'NRock5small', 'NRock6', 'NRock6small',
+		'NRock7', 'NRock7small', 'NRock8', 'NRock8small', 'NRock9', 'NRock9small',
+		'Nube1', 'Nube2', 'Nube3', 'Nube4', 'OrangeBox1', 'OrangeBox2',
+		'PaperMess', 'PDA', 'PistolClip', 'Pistolspawner', 'PowerLoaderdecorative', 'predflash',
+		'PSXBloodyChain', 'PulseRifle', 'PulseRifleAmmoBox', 'PulseRifleClip', 'Pulsespawner', 'Quirofano',
+		'radsuit', 'RealAirtank', 'RealAirtanks1', 'RealAirtanks2', 'RealAirtanks3', 'RealBigbox',
+		'RealBlueBarrel', 'RealBluecase1', 'RealBluecase2', 'RealBluecasestack1', 'RealBluecasestack2', 'RealCardboardbox',
+		'RealCone', 'RealCoveredbody', 'RealCoveredbody2', 'RealCoveredbody3', 'RealCoveredbody4', 'RealGlassBottle',
+		'RealGlassBottleBrokenLeft', 'RealGlassBottleBrokenRight', 'RealGlassBottleLowerBrokenLeft', 'RealGlassBottleRightBrokenRight', 'RealGlassBottleTippedLeft', 'RealHandtruckpalletBigbox1',
+		'RealHandtruckpalletBigbox2', 'RealHandtruckpalletcarboardbox1', 'RealHandtruckpalletcarboardbox2', 'RealOrangeBox1', 'RealOrangeBox2', 'RealSilvercase1',
+		'RealSilvercase2', 'RealSilvercasestack1', 'RealSilvercasestack2', 'RealSmallorangebox1', 'RealSmallorangebox2', 'Redlamp',
+		'rocketammo', 'rocketbox', 'Satcheler', 'Satchelspawner', 'sentrygun', 'shell',
+		'shellbox', 'shortgreencolumn', 'shortredcolumn', 'Shotgunspawner', 'Silvercase1', 'Silvercase2',
+		'Silvercasestack1', 'Silvercasestack2', 'skullcolumn', 'slimecolumn', 'slimecolumn2', 'smallbloodpool',
+		'SmallerBonusStimpack', 'Smallorangebox1', 'Smallorangebox2', 'SmallWorklight', 'Smartgun', 'Smartgunbullets',
+		'Smartgunspawner', 'SmartLoaded', 'SpecialBox1', 'stalagmite', 'stalagtite', 'stimpack',
 		'SynthBox', 'SynthBox2', 'SynthClip', 'SynthPistol', 'tableshit1', 'tableshit10',
 		'tableshit2', 'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6', 'tableshit7',
 		'tableshit8', 'tableshit9', 'tallgreencolumn', 'tallredcolumn', 'TallWorklight', 'TankAmmo',
 		'techpillar', 'torchtree', 'twinpipes', 'UniformA', 'WasteBin', 'WasteBinFilthy',
-		'YSmartLoaded', 'YutaniClip', 'YutaniFlamer', 'YutaniPistol', 'YutaniRifle', 'YutaniSatchel',
-		'YutaniShotgun', 'YutaniSmartgun', 'YutBox', 'YutBox2', 'zbannertattered', 'zbarrel',
-		'zbucket', 'zchainbit32', 'zchainbit64', 'zchainendheart', 'zchainendhook1', 'zchainendhook2',
-		'zchainendskull', 'zchainendspike', 'zchandelierunlit', 'zcorpsehanging', 'zcorpsekabob', 'zcorpselynched',
-		'zcorpsesleeping', 'zironmaiden', 'zlog', 'zmossceiling1', 'zmossceiling2', 'zrock1',
-		'zrock2', 'zrock3', 'zrock4', 'zrockblack', 'zrockbrown1', 'zrockbrown2',
-		'zrubble1', 'zrubble2', 'zrubble3', 'zshroomlarge1', 'zshroomlarge2', 'zshroomlarge3',
-		'zshroomsmall1', 'zshroomsmall2', 'zshroomsmall3', 'zshroomsmall4', 'zshroomsmall5', 'zstalactiteicelarge',
-		'zstalactiteicemedium', 'zstalactiteicesmall', 'zstalactiteicetiny', 'zstalactitelarge', 'zstalactitemedium', 'zstalactitesmall',
-		'zstalagmiteicelarge', 'zstalagmiteicemedium', 'zstalagmiteicesmall', 'zstalagmiteicetiny', 'zstalagmitelarge', 'zstalagmitemedium',
-		'zstalagmitepillar', 'zstalagmitesmall', 'zstatuegargoyleblueshort', 'zstatuegargoylebluetall', 'zstatuegargoyledarkredshort', 'zstatuegargoyledarkredtall',
-		'zstatuegargoylegreenshort', 'zstatuegargoylegreentall', 'zstatuegargoyleredshort', 'zstatuegargoyleredtall', 'zstatuegargoylerustshort', 'zstatuegargoylerusttall',
-		'zstatuegargoylestripetall', 'zstatuegargoyletanshort', 'zstatuegargoyletantall', 'zstumpbare', 'zstumpburned', 'zstumpswamp1',
-		'zstumpswamp2', 'zswampvine', 'ztombstonebigcross', 'ztombstonebrianp', 'ztombstonebrianr', 'ztombstonecrosscircle',
-		'ztombstonerip', 'ztombstoneshane', 'ztombstonesmallcross', 'ztree', 'ztreedead', 'ztreegnarled1',
-		'ztreegnarled2', 'ztreelarge1', 'ztreelarge2', 'ztreeswamp120', 'ztreeswamp150', 'zvasepillar',
-		'zwingedstatue'
+		'weather_actor', 'YSmartLoaded', 'YutaniClip', 'YutaniFlamer', 'YutaniPistol', 'YutaniRifle',
+		'YutaniSatchel', 'YutaniShotgun', 'YutaniSmartgun', 'YutBox', 'YutBox2', 'zbannertattered',
+		'zbarrel', 'zbucket', 'zchainbit32', 'zchainbit64', 'zchainendheart', 'zchainendhook1',
+		'zchainendhook2', 'zchainendskull', 'zchainendspike', 'zchandelierunlit', 'zcorpsehanging', 'zcorpsekabob',
+		'zcorpselynched', 'zcorpsesleeping', 'zironmaiden', 'zlog', 'zmossceiling1', 'zmossceiling2',
+		'zrock1', 'zrock2', 'zrock3', 'zrock4', 'zrockblack', 'zrockbrown1',
+		'zrockbrown2', 'zrubble1', 'zrubble2', 'zrubble3', 'zshroomlarge1', 'zshroomlarge2',
+		'zshroomlarge3', 'zshroomsmall1', 'zshroomsmall2', 'zshroomsmall3', 'zshroomsmall4', 'zshroomsmall5',
+		'zstalactiteicelarge', 'zstalactiteicemedium', 'zstalactiteicesmall', 'zstalactiteicetiny', 'zstalactitelarge', 'zstalactitemedium',
+		'zstalactitesmall', 'zstalagmiteicelarge', 'zstalagmiteicemedium', 'zstalagmiteicesmall', 'zstalagmiteicetiny', 'zstalagmitelarge',
+		'zstalagmitemedium', 'zstalagmitepillar', 'zstalagmitesmall', 'zstatuegargoyleblueshort', 'zstatuegargoylebluetall', 'zstatuegargoyledarkredshort',
+		'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort', 'zstatuegargoylegreentall', 'zstatuegargoyleredshort', 'zstatuegargoyleredtall', 'zstatuegargoylerustshort',
+		'zstatuegargoylerusttall', 'zstatuegargoylestripetall', 'zstatuegargoyletanshort', 'zstatuegargoyletantall', 'zstumpbare', 'zstumpburned',
+		'zstumpswamp1', 'zstumpswamp2', 'zswampvine', 'ztombstonebigcross', 'ztombstonebrianp', 'ztombstonebrianr',
+		'ztombstonecrosscircle', 'ztombstonerip', 'ztombstoneshane', 'ztombstonesmallcross', 'ztree', 'ztreedead',
+		'ztreegnarled1', 'ztreegnarled2', 'ztreelarge1', 'ztreelarge2', 'ztreeswamp120', 'ztreeswamp150',
+		'zvasepillar', 'zwingedstatue'
 	};
 	static const Name AE_K3[] = {
 		'ActiveFlare', 'ActiveFlare2', 'FlareThrow', 'FlyingGlass1', 'FlyingGlass2', 'FlyingGlass3',
@@ -831,8 +838,8 @@ class RSQGO_ParentsRests
 		'nonsolidtwitch'
 	};
 	static const Name AE_K8[] = {
-		'Apesuit', 'armorbonus', 'ColonialmarineArmor', 'cweapflame', 'Greenlens', 'invulnerabilitysphere',
-		'megasphere'
+		'Apesuit', 'armorbonus', 'ColonialmarineArmor', 'cweapflame', 'Greenlens', 'healthbonus',
+		'invulnerabilitysphere', 'megasphere', 'soulsphere'
 	};
 	static const Name AE_SHOW[] = {
 		'AcidSmoke', 'AcidSmoke1', 'AcidSmoke2', 'AcidSmoke3', 'AcidSmoke4', 'BasicSmokeTrail',
@@ -888,6 +895,9 @@ class RSQGO_ParentsRests
 	static const Name AE_LOOKER[] = {
 		'Ceilingalien', 'Facehugger', 'HandlerAT', 'SecurityGuardAT', 'SoldierAT', 'SoldierST',
 		'Wallhugger', 'XenomorphAT', 'XenomorphBambiAT', 'XenomorphDogAT', 'sentry', 'sentry2'
+	};
+	static const Name AE_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
 	};
 	// Ashes 2063 Enriched 2.23: 337 classes
 	static const Name ASH1_MARK[] = { 'LanternFound' };
@@ -975,12 +985,16 @@ class RSQGO_ParentsRests
 	static const Name ASH1_FLY[] = {
 		'GasSpark'
 	};
-	// Ashes Afterglow 1.16: 442 classes
+	static const Name ASH1_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender', 'radiusdebugme'
+	};
+	// Ashes Afterglow 1.16: 453 classes
 	static const Name ASH2_MARK[] = { 'FloraWitchesLantern1' };
 	static const Name ASH2_K1[] = {
 		'AcidDebris', 'DebrisPiece1', 'DebrisPiece2', 'DustLauncher', 'FlyingBlood', 'MutantCrowd',
-		'NapalmDebris', 'pistolCasing', 'PropElectricLamp', 'rifleCasing', 'shellCasing', 'SlugCasing',
-		'WoodDebris', 'WoodDebrisslow'
+		'NapalmDebris', 'pistolCasing', 'PropElectricLamp', 'rifleCasing', 'RJBullshitHack', 'RJDebrisBase',
+		'RJRiotShieldChunk', 'RJShieldChunk1', 'RJShieldChunk2', 'RJShieldChunk3', 'RJShieldChunk4', 'RJShieldChunk5',
+		'RJShieldChunk6', 'RJShieldChunk7', 'shellCasing', 'SlugCasing', 'WoodDebris', 'WoodDebrisslow'
 	};
 	static const Name ASH2_K2[] = {
 		'AngleCheckToken', 'ArcadeProp1', 'ArcadeProp2', 'ArcadeProp3', 'ArcadeProp4', 'ArcadeProp5',
@@ -994,43 +1008,43 @@ class RSQGO_ParentsRests
 		'FloraArchingBetty2', 'FloraBlackHagsHat', 'FloraDyingCorn1', 'FloraDyingCorn2', 'FloraLiveCorn1', 'FloraLiveCorn2',
 		'FlyingGibArm', 'FlyingGibEntrails', 'FlyingGibOffal', 'FlyingGibRib', 'Hammergas', 'hangbnobrain',
 		'hangnoguts', 'hangtlookingdown', 'hangtlookingup', 'hangtnobrain', 'hangtskull', 'headonastick',
-		'headsonastick', 'JACKHAMMER', 'JACKHAMMER2', 'JACKHAMMER3', 'KillerPig', 'KillerPig2',
-		'KillerPig3', 'LucyPickup', 'M16', 'M162', 'M163', 'meat2',
-		'meat3', 'meat4', 'meat5', 'medikit', 'Motohandles', 'Motorcycle',
-		'Motorcycle2', 'NightvisorBattery', 'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4', 'nonsolidmeat5',
-		'PropATHENA', 'PropBarBulb', 'PropBarBulb2', 'PropBarBulb3', 'PropBarStool', 'PropBigCat',
-		'propbiglight', 'PropBonePile', 'PropBottlescrate1', 'PropBottlescrate2', 'PropBottlescrate3', 'PropBricks1',
-		'PropBricks2', 'PropBricks3', 'PropbucketFallen', 'PropBucketStanding', 'PropDrumkit', 'PropExtinguisher',
-		'PropFungusAmungus', 'PropGeneric', 'PropGrasstuft', 'PROPHospitalDrip', 'PropJessyMan', 'PropLabBeaker1',
-		'PropLabBeaker2', 'PropLabCactus1', 'PropLabCactus2', 'PropLabMicroscope', 'PropLabPetri1', 'PropLabPetri2',
-		'PropLabTubes1', 'PropLabTubes2', 'PropMannequin1', 'PropMannequin2', 'PropMannequin3', 'PropMannequin4',
-		'PropMicrophoneStand', 'Propminehat', 'PropMonitor', 'PropMotorcycle', 'PropMotorcycleBroke', 'PropMotorcycleBroke2',
-		'PropMotorcycleBroke3', 'PropMusuemStatue', 'Proppickaxe', 'PropRJMotorcycle2', 'PropRubbishBagEmpty', 'PropRubbishBagJunk',
-		'PropScrub', 'PropSewerbush', 'PROPToilet', 'PropXmasTree', 'Radgiver', 'radsuit',
-		'RJBunkerTerminal', 'RJCattails1', 'RJCattails2', 'RJSubTerminal', 'RJTree1', 'RJTree2',
-		'RJTree3', 'RJTree4', 'RJTree5', 'rocketammo', 'rocketbox', 'rockettoken',
-		'shell', 'shellbox', 'shortgreencolumn', 'shortredcolumn', 'Shotguntoken', 'skullcolumn',
-		'SkullTrophy1', 'SkullTrophy2', 'SkullTrophy3', 'SkullTrophy4', 'SkullTrophy5', 'smallbloodpool',
-		'SprayCan', 'stalagmite', 'stalagtite', 'stimpack', 'tableshit1', 'tableshit10',
-		'tableshit2', 'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6', 'tableshit7',
-		'tableshit8', 'tableshit9', 'tallgreencolumn', 'tallredcolumn', 'techpillar', 'torchtree',
-		'Trash2', 'Trash4', 'Trash5', 'Trash6', 'VarniCutscene', 'VarniThing1',
-		'VarniThing2', 'VarniThing3', 'VarniThing4', 'VarniThing5', 'VarniThing6', 'WoodBarricade',
-		'Woodbarricadecutscene', 'zbannertattered', 'zbarrel', 'zbucket', 'zchainbit32', 'zchainbit64',
-		'zchainendheart', 'zchainendhook1', 'zchainendhook2', 'zchainendskull', 'zchainendspike', 'zchandelierunlit',
-		'zcorpsehanging', 'zcorpsekabob', 'zcorpselynched', 'zcorpsesleeping', 'zironmaiden', 'zlog',
-		'zmossceiling1', 'zmossceiling2', 'zrock1', 'zrock2', 'zrock3', 'zrock4',
-		'zrockblack', 'zrockbrown1', 'zrockbrown2', 'zrubble1', 'zrubble2', 'zrubble3',
-		'zshroomlarge1', 'zshroomlarge2', 'zshroomlarge3', 'zshroomsmall1', 'zshroomsmall2', 'zshroomsmall3',
-		'zshroomsmall4', 'zshroomsmall5', 'zstalactiteicelarge', 'zstalactiteicemedium', 'zstalactiteicesmall', 'zstalactiteicetiny',
-		'zstalactitelarge', 'zstalactitemedium', 'zstalactitesmall', 'zstalagmiteicelarge', 'zstalagmiteicemedium', 'zstalagmiteicesmall',
-		'zstalagmiteicetiny', 'zstalagmitelarge', 'zstalagmitemedium', 'zstalagmitepillar', 'zstalagmitesmall', 'zstatuegargoyleblueshort',
-		'zstatuegargoylebluetall', 'zstatuegargoyledarkredshort', 'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort', 'zstatuegargoylegreentall', 'zstatuegargoyleredshort',
-		'zstatuegargoyleredtall', 'zstatuegargoylerustshort', 'zstatuegargoylerusttall', 'zstatuegargoylestripetall', 'zstatuegargoyletanshort', 'zstatuegargoyletantall',
-		'zstumpbare', 'zstumpburned', 'zstumpswamp1', 'zstumpswamp2', 'zswampvine', 'ztombstonebigcross',
-		'ztombstonebrianp', 'ztombstonebrianr', 'ztombstonecrosscircle', 'ztombstonerip', 'ztombstoneshane', 'ztombstonesmallcross',
-		'ztree', 'ztreedead', 'ztreegnarled1', 'ztreegnarled2', 'ztreelarge1', 'ztreelarge2',
-		'ztreeswamp120', 'ztreeswamp150', 'zvasepillar', 'zwingedstatue'
+		'headsonastick', 'ICBMFlare', 'JACKHAMMER', 'JACKHAMMER2', 'JACKHAMMER3', 'KillerPig',
+		'KillerPig2', 'KillerPig3', 'LucyPickup', 'M16', 'M162', 'M163',
+		'meat2', 'meat3', 'meat4', 'meat5', 'medikit', 'Motohandles',
+		'Motorcycle', 'Motorcycle2', 'NightvisorBattery', 'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4',
+		'nonsolidmeat5', 'PropATHENA', 'PropBarBulb', 'PropBarBulb2', 'PropBarBulb3', 'PropBarStool',
+		'PropBigCat', 'propbiglight', 'PropBonePile', 'PropBottlescrate1', 'PropBottlescrate2', 'PropBottlescrate3',
+		'PropBricks1', 'PropBricks2', 'PropBricks3', 'PropbucketFallen', 'PropBucketStanding', 'PropDrumkit',
+		'PropExtinguisher', 'PropFungusAmungus', 'PropGeneric', 'PropGrasstuft', 'PROPHospitalDrip', 'PropJessyMan',
+		'PropLabBeaker1', 'PropLabBeaker2', 'PropLabCactus1', 'PropLabCactus2', 'PropLabMicroscope', 'PropLabPetri1',
+		'PropLabPetri2', 'PropLabTubes1', 'PropLabTubes2', 'PropMannequin1', 'PropMannequin2', 'PropMannequin3',
+		'PropMannequin4', 'PropMicrophoneStand', 'Propminehat', 'PropMonitor', 'PropMotorcycle', 'PropMotorcycleBroke',
+		'PropMotorcycleBroke2', 'PropMotorcycleBroke3', 'PropMusuemStatue', 'Proppickaxe', 'PropRJMotorcycle2', 'PropRubbishBagEmpty',
+		'PropRubbishBagJunk', 'PropScrub', 'PropSewerbush', 'PROPToilet', 'PropXmasTree', 'Radgiver',
+		'radsuit', 'RJBunkerTerminal', 'RJCattails1', 'RJCattails2', 'RJSubTerminal', 'RJTree1',
+		'RJTree2', 'RJTree3', 'RJTree4', 'RJTree5', 'rocketammo', 'rocketbox',
+		'rockettoken', 'shell', 'shellbox', 'shortgreencolumn', 'shortredcolumn', 'Shotguntoken',
+		'skullcolumn', 'SkullTrophy1', 'SkullTrophy2', 'SkullTrophy3', 'SkullTrophy4', 'SkullTrophy5',
+		'smallbloodpool', 'SprayCan', 'stalagmite', 'stalagtite', 'stimpack', 'tableshit1',
+		'tableshit10', 'tableshit2', 'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6',
+		'tableshit7', 'tableshit8', 'tableshit9', 'tallgreencolumn', 'tallredcolumn', 'techpillar',
+		'torchtree', 'Trash2', 'Trash4', 'Trash5', 'Trash6', 'VarniCutscene',
+		'VarniThing1', 'VarniThing2', 'VarniThing3', 'VarniThing4', 'VarniThing5', 'VarniThing6',
+		'WoodBarricade', 'Woodbarricadecutscene', 'zbannertattered', 'zbarrel', 'zbucket', 'zchainbit32',
+		'zchainbit64', 'zchainendheart', 'zchainendhook1', 'zchainendhook2', 'zchainendskull', 'zchainendspike',
+		'zchandelierunlit', 'zcorpsehanging', 'zcorpsekabob', 'zcorpselynched', 'zcorpsesleeping', 'zironmaiden',
+		'zlog', 'zmossceiling1', 'zmossceiling2', 'zrock1', 'zrock2', 'zrock3',
+		'zrock4', 'zrockblack', 'zrockbrown1', 'zrockbrown2', 'zrubble1', 'zrubble2',
+		'zrubble3', 'zshroomlarge1', 'zshroomlarge2', 'zshroomlarge3', 'zshroomsmall1', 'zshroomsmall2',
+		'zshroomsmall3', 'zshroomsmall4', 'zshroomsmall5', 'zstalactiteicelarge', 'zstalactiteicemedium', 'zstalactiteicesmall',
+		'zstalactiteicetiny', 'zstalactitelarge', 'zstalactitemedium', 'zstalactitesmall', 'zstalagmiteicelarge', 'zstalagmiteicemedium',
+		'zstalagmiteicesmall', 'zstalagmiteicetiny', 'zstalagmitelarge', 'zstalagmitemedium', 'zstalagmitepillar', 'zstalagmitesmall',
+		'zstatuegargoyleblueshort', 'zstatuegargoylebluetall', 'zstatuegargoyledarkredshort', 'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort', 'zstatuegargoylegreentall',
+		'zstatuegargoyleredshort', 'zstatuegargoyleredtall', 'zstatuegargoylerustshort', 'zstatuegargoylerusttall', 'zstatuegargoylestripetall', 'zstatuegargoyletanshort',
+		'zstatuegargoyletantall', 'zstumpbare', 'zstumpburned', 'zstumpswamp1', 'zstumpswamp2', 'zswampvine',
+		'ztombstonebigcross', 'ztombstonebrianp', 'ztombstonebrianr', 'ztombstonecrosscircle', 'ztombstonerip', 'ztombstoneshane',
+		'ztombstonesmallcross', 'ztree', 'ztreedead', 'ztreegnarled1', 'ztreegnarled2', 'ztreelarge1',
+		'ztreelarge2', 'ztreeswamp120', 'ztreeswamp150', 'zvasepillar', 'zwingedstatue'
 	};
 	static const Name ASH2_K3[] = {
 		'PROPEyesInTheDark'
@@ -1074,11 +1088,14 @@ class RSQGO_ParentsRests
 	static const Name ASH2_SHOW[] = {
 		'Blood', 'BursterBloodTrail', 'BursterMist', 'DukhAfterImage', 'DukhChargeImage', 'DukhDeathImage',
 		'DustCloud2', 'GasSpark', 'GlassDebrisLarge', 'GunSmoke', 'HauntAfterImage', 'HauntDeathImage',
-		'LeakFlame', 'Leakacid', 'PsychicballAfterImage', 'PsychicballSmallTrail', 'ShotSmoke', 'Sporetrail',
-		'SprayTrail', 'TraumaBallAfterImage'
+		'LeakFlame', 'Leakacid', 'PsychicballAfterImage', 'PsychicballSmallTrail', 'RJShieldSpark', 'ShotSmoke',
+		'Sporetrail', 'SprayTrail', 'TraumaBallAfterImage'
 	};
 	static const Name ASH2_FLY[] = {
 		'GasSpark'
+	};
+	static const Name ASH2_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender', 'RadiusDebugMe'
 	};
 	// Ashes Hard Reset 1.05: 457 classes
 	static const Name ASH3_MARK[] = { 'Token_Parry' };
@@ -1189,6 +1206,9 @@ class RSQGO_ParentsRests
 	};
 	static const Name ASH3_PROX[] = {
 		'SearchlightEffect'
+	};
+	static const Name ASH3_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender', 'radiusdebugme'
 	};
 	// LegenDoom 3.0: 499 classes
 	static const Name LD_MARK[] = { 'LDPlayer' };
@@ -3842,6 +3862,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.CV_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.CV_SPLASH.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_SPLASH[i], 4096);
 			for (int i = 0; i < RSQGO_ParentsRests.CV_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.CV_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.VENT_MARK[0];
 		if (c)
@@ -3919,6 +3940,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.GS2_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.GS2_SPLASH.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_SPLASH[i], 4096);
 			for (int i = 0; i < RSQGO_ParentsRests.GS2_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.GS2_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.AE_MARK[0];
 		if (c)
@@ -3936,6 +3958,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.AE_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_LIGHTMAKER[i], 512);
 			for (int i = 0; i < RSQGO_ParentsRests.AE_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.AE_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.AE_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.ASH1_MARK[0];
 		if (c)
@@ -3951,6 +3974,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.ASH1_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH1_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH1_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH1_LIGHTMAKER[i], 512);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH1_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH1_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.ASH1_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH1_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.ASH2_MARK[0];
 		if (c)
@@ -3966,6 +3990,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.ASH2_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.ASH3_MARK[0];
 		if (c)
@@ -3982,6 +4007,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.ASH3_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH3_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH3_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH3_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH3_PROX.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH3_PROX[i], 32768);
+			for (int i = 0; i < RSQGO_ParentsRests.ASH3_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH3_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.LD_MARK[0];
 		if (c)

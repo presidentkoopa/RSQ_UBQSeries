@@ -32,11 +32,11 @@ ArchHellion	0	monster
 Archvile_Boss	0	monster
 ArchvileBall	0	+SEEKERMISSILE
 armorbonus	8	a pickup, its Spawn loop
-AssaultRifle	0	a script may look for it by name
+AssaultRifle	0	a script may look for it by name (assaultrifle)
 Azazel	0	monster
 Babel_SkullFogSky	2	-1: HFOG A
 Babel_SkullFogSky2	2	-1: HFOG A
-backpack	0	a script may look for it by name
+backpack	0	a script may look for it by name (backpack)
 BaronBallWeak	0	its only loop is its flight
 BaronOfHellComet	0	monster
 BaronOfHellNew	0	monster
@@ -51,8 +51,8 @@ berserk	2	a pickup, -1: PSTR A
 BerserkDMG	2	a pickup, -1: TNT1 A
 BerserkPotion	2	a pickup, -1: POHA C
 BerserkRegen	2	a pickup, -1: TNT1 A
-Big_Coin	0	a script may look for it by name
-Big_Coin_pickup	0	a script may look for it by name
+Big_Coin	0	a script may look for it by name (big_coin)
+Big_Coin_pickup	0	a script may look for it by name (big_coin_pickup)
 Big_Fucking_Jewel	8	a pickup, its Spawn loop
 bigtree	2	SOLID; -1: TRE2 A
 BlockDebris	0	loops awake: an action in its loop (A_Jump(127, "Spawn2", "Spawn3", "Spawn4")
@@ -102,8 +102,8 @@ burningbarrel	4	SOLID; loops: 1, no action
 CacodemonNew	0	monster
 CacoGoldNormalSpawner	0	its own Tick (randomspawner)
 Cactus1	2	SOLID; -1: CACN A
-Cactus2	0	a script may look for it by name
-Cactus3	0	a script may look for it by name
+Cactus2	0	a script may look for it by name (cactus2)
+Cactus3	0	a script may look for it by name (cactus3)
 Cactus4	2	SOLID; -1: CACN D
 Cactus_Body	3	-1: TNT1 A; long: POKY R 300
 Cactus_Head	3	-1: POKY R, RISH A; long: POKY Q 300
@@ -129,18 +129,18 @@ cflamemissile	0	its own Tick (fastprojectile)
 Chandelier1On	0	loops awake: a light on some frames only
 checkpointarmor	8	a pickup, its Spawn loop
 circleflame	0	no frame of -1 or 8+ tics, no loop
-clip	0	a script may look for it by name
-clipbox	0	a script may look for it by name
-ClipBoxNew	0	a script may look for it by name
-ClipNew	0	a script may look for it by name
-CoalBucket	0	a script may look for it by name
+clip	0	a script may look for it by name (clip)
+clipbox	0	a script may look for it by name (clip)
+ClipBoxNew	0	a script may look for it by name (clip)
+ClipNew	0	a script may look for it by name (clip)
+CoalBucket	0	a script may look for it by name (coalbucket)
 CoalSmokeGFX	0	no frame of -1 or 8+ tics, no loop
-CoalSmokeSpawner	0	a script may look for it by name
+CoalSmokeSpawner	0	a script may look for it by name (coalsmokespawner)
 Coin_Disappear	0	a pickup: a pickup whose Spawn neither rests nor loops
 Coin_Disappear_Move	0	no frame of -1 or 8+ tics, no loop
-Coin_pickup	0	a script may look for it by name
-Coin_pickup_fly	0	a script may look for it by name
-Coin_pickup_fly_FORCEXY	0	a script may look for it by name
+Coin_pickup	0	a script may look for it by name (coin_pickup)
+Coin_pickup_fly	0	a script may look for it by name (coin_pickup)
+Coin_pickup_fly_FORCEXY	0	a script may look for it by name (coin_pickup)
 colongibs	2	-1: POB1 A
 column	2	SOLID; -1: COLU A
 Comet	0	its only loop is its flight
@@ -165,10 +165,10 @@ CrowStill1L	0	looks for or chases targets
 CrowStill1R	0	looks for or chases targets
 CrowWander1L	0	looks for or chases targets
 CrowWander1R	0	looks for or chases targets
-Cupid	0	a script may look for it by name
+Cupid	0	a script may look for it by name (cupid)
 Cupid_Shot	0	a pickup with no Spawn of its own
 CustomBossEye	1	long: TNT1 A 150
-Cutscene_Paper	0	a script may look for it by name
+Cutscene_Paper	0	a script may look for it by name (cutscene_paper)
 cweapflame	8	a pickup, its Spawn loop
 Cyberdemon_Boss	0	monster
 Cyberdemon_Statue	2	SOLID; -1: STCB A
@@ -193,7 +193,7 @@ DeepOne	0	monster
 DeepOneBall	0	+SEEKERMISSILE
 DeepOneWater	0	loops awake: an action in its loop (A_Jump(128, "Spawn2"))
 DeepOneWaterSpawner	0	no frame of -1 or 8+ tics, no loop
-DefenceSphere	0	a script may look for it by name
+DefenceSphere	0	a script may look for it by name (defencesphere)
 DefenceSphere_PU	8	a pickup, its Spawn loop
 DemonNew	0	monster
 DestroyableBlock_1	2	SOLID; -1: DBL2 A
@@ -214,7 +214,7 @@ DrumMag	2	a pickup, -1: CUPW B
 DryBones	0	monster
 Dwango_Trophy	2	-1: GSTE E
 Dynamite	2	-1: GSDY A, TNT1 A
-DynamiteExplosion	0	a script may look for it by name
+DynamiteExplosion	0	a script may look for it by name (dynamiteexplosion)
 EnergyBlaster	2	a pickup, -1: METW A
 evileye	4	SOLID; loops: 1, no action
 FaceTorch	0	loops awake: a light on some frames only
@@ -225,7 +225,7 @@ FatsoComet	0	monster
 FatsoNew	0	monster
 Final_CyberDemon	5	long: GSCY A 8, GSCY B 8, GSCY D 8, GSCY E 8, GSCY F 8, GSCY G 8, GSCY H 8, GSCY I 8; loops: 5, no action
 Final_CyberDemon_Defeat	5	long: CYBR U 8; loops: 2, no action
-Final_IconOfSin_Defeat	0	a script may look for it by name
+Final_IconOfSin_Defeat	0	a script may look for it by name (final_iconofsin_defeat)
 FireBowl	4	SOLID; loops: 1, no action
 FireBowl_UpsideDown	4	SOLID; loops: 1, no action
 FireFist	2	a pickup, -1: TNT1 A
@@ -304,17 +304,17 @@ GhoulHellFire2	1	long: TNT1 A 10, TNT1 A 8
 GhoulLanternDeath	1	long: NBAL N 10; its only loop is its flight
 Gold_Coin	0	a pickup with no Spawn of its own
 GoldAmmo1887	0	a pickup with no Spawn of its own
-GoldAssaultRifle	0	a script may look for it by name
-GoldCupid	0	a script may look for it by name
+GoldAssaultRifle	0	a script may look for it by name (goldassaultrifle)
+GoldCupid	0	a script may look for it by name (goldcupid)
 GoldCupid_Shot	0	a pickup with no Spawn of its own
 Golden_Cacodemon	0	monster
 GoldenCoinSparkle	0	no frame of -1 or 8+ tics, no loop
 GoldenCrab	0	monster
 GoldenCrabSparkle	0	no frame of -1 or 8+ tics, no loop
-GoldenSoulThrower	0	a script may look for it by name
-GoldHandgun	0	a script may look for it by name
-GoldHuntingShotgun	0	a script may look for it by name
-GoldLeverShotgun	0	a script may look for it by name
+GoldenSoulThrower	0	a script may look for it by name (goldensoulthrower)
+GoldHandgun	0	a script may look for it by name (goldhandgun)
+GoldHuntingShotgun	0	a script may look for it by name (goldhuntingshotgun)
+GoldLeverShotgun	0	a script may look for it by name (goldlevershotgun)
 GoldSpider_Ceiling	0	loops awake: an action in its loop (A_PlaySound("SKULTUL1", 0, 1, 1, 2))
 GoldSpider_Floor	0	loops awake: an action in its loop (A_PlaySound("SKULTUL1", 0, 1, 1, 2))
 GoldSpider_Wall	0	loops awake: an action in its loop (A_PlaySound("SKULTUL1", 0, 1, 1, 2))
@@ -322,9 +322,9 @@ GoldStarAlt_GFX	0	no frame of -1 or 8+ tics, no loop
 GoldStarMain_GFX	0	no frame of -1 or 8+ tics, no loop
 GoldStarProjAlt	0	its only loop is its flight
 GoldStarProjMain	0	its only loop is its flight
-GoldStarShooter	0	a script may look for it by name
+GoldStarShooter	0	a script may look for it by name (goldstarshooter)
 GoldTorch	4	SOLID; loops: 1, no action
-GoldTrumpetBuss	0	a script may look for it by name
+GoldTrumpetBuss	0	a script may look for it by name (goldtrumpetbuss)
 Gore_VeinPillar	2	SOLID; -1: PHEK E
 GothicDemonStatue	2	SOLID; -1: GSKN D
 greenarmor	0	a pickup: bright and dark frames
@@ -349,13 +349,13 @@ Gs2AntiqueStatue3	2	SOLID; -1: GSGK C
 Gs2ArtStatue1	2	SOLID; -1: GSGK D
 Gs2ArtStatue2	2	SOLID; -1: GSGK E
 Gs2BabelFlag	6	-1: GSWZ E; loops: 1, no action
-Gs2BeachBush1	0	a script may look for it by name
-Gs2BeachGrass1	0	a script may look for it by name
+Gs2BeachBush1	0	a script may look for it by name (gs2beachbush1)
+Gs2BeachGrass1	0	a script may look for it by name (gs2beachgrass1)
 Gs2BeatBush	2	-1: GS3B D
 Gs2BeatFlower	2	-1: GS3B F
 Gs2BeatGrass	2	-1: GS3B E
 Gs2BeatTree	2	SOLID; -1: GS2T G
-Gs2BigBush1	0	a script may look for it by name
+Gs2BigBush1	0	a script may look for it by name (gs2bigbush1)
 Gs2BonusTent	4	SOLID; loops: 1, no action
 Gs2BrambleBush1	2	-1: GS3B R
 Gs2BrambleBush2	2	-1: GS3B S
@@ -395,13 +395,13 @@ Gs2GiantSpineSkull	2	-1: ABLN A
 Gs2GoldKnight	2	SOLID; -1: GSKN E
 Gs2Gras3	2	-1: GS2B H
 Gs2Grass1	2	-1: GS2B A
-Gs2Grass2	0	a script may look for it by name
+Gs2Grass2	0	a script may look for it by name (gs2grass2)
 Gs2Grass4	2	-1: GS2B I
-Gs2Grass5	0	a script may look for it by name
+Gs2Grass5	0	a script may look for it by name (gs2grass5)
 Gs2GrassPort1	2	-1: GS2B M
 Gs2GrassPort2	2	-1: GS2B N
-Gs2HappyTree1	0	a script may look for it by name
-Gs2HappyTree2	0	a script may look for it by name
+Gs2HappyTree1	0	a script may look for it by name (gs2happytree1)
+Gs2HappyTree2	0	a script may look for it by name (gs2happytree2)
 Gs2HappyTree3	2	SOLID; -1: GS2T C
 Gs2IconDefeated	6	SOLID; -1: GSWZ D; loops: 1, no action
 Gs2KnightArmor	2	SOLID; -1: GSKN A
@@ -483,7 +483,7 @@ Gs2YelFlag	4	loops: 1, no action
 Gs2Zeppelin	0	+FLOATBOB
 GS_Sign1	2	SOLID; -1: SIGN A
 GS_Wasp	0	monster
-GSBeachPalmTree	0	a script may look for it by name
+GSBeachPalmTree	0	a script may look for it by name (gsbeachpalmtree)
 GSBloodPiece	0	no frame of -1 or 8+ tics, no loop
 GsBubbleSpawner	0	loops awake: an action in its loop (A_SpawnItemEx("Bubble2", random (-16, 16)
 GSBulletPiece	0	no frame of -1 or 8+ tics, no loop
@@ -498,10 +498,10 @@ GSJapanTree2	2	SOLID; -1: GSJP B
 GsMovingBubbleSpawner	0	loops awake: an action in its loop (A_SpawnItemEx("Bubble4", random (-16, 16)
 GSMummy	0	monster
 GSOrangeTree	2	SOLID; -1: GS2T F
-GSPalmTree1	0	a script may look for it by name
-GSPalmTree2	0	a script may look for it by name
+GSPalmTree1	0	a script may look for it by name (gspalmtree1)
+GSPalmTree2	0	a script may look for it by name (gspalmtree2)
 GSPalmTree3	2	SOLID; -1: PAMN C
-GSPalmTree4	0	a script may look for it by name
+GSPalmTree4	0	a script may look for it by name (gspalmtree4)
 GsPlantPot1	2	SOLID; -1: GSFU B
 GsPlantPot2	2	SOLID; -1: GSFU C
 GSPlayer	0	a playerpawn
@@ -525,7 +525,7 @@ GSWizard	0	monster
 Hammer_Proj	0	its only loop is its flight
 HammerKnight	0	monster
 HammerTrail	0	no frame of -1 or 8+ tics, no loop
-Handgun	0	a script may look for it by name
+Handgun	0	a script may look for it by name (handgun)
 hangbnobrain	2	SOLID; -1: HDB2 A
 hangnoguts	2	SOLID; -1: HDB1 A
 hangtlookingdown	2	SOLID; -1: HDB3 A
@@ -540,7 +540,7 @@ healthbonus	8	a pickup, its Spawn loop
 HealthOvercharge10	0	a pickup with no Spawn of its own
 Heart_10	8	a pickup, its Spawn loop
 Heart_100	8	a pickup, its Spawn loop
-Heart_25	0	a script may look for it by name
+Heart_25	0	a script may look for it by name (heart_25)
 Heart_Ghost_Trick	0	monster
 heartcolumn	4	SOLID; loops: 1, no action
 HeartHurter	0	no frame of -1 or 8+ tics, no loop
@@ -571,11 +571,11 @@ HieroBall2	0	loops awake: an action in its loop (A_Weave(3, 3, 1.0, 1.0))
 HieroFX	0	loops awake: an action in its loop (A_FadeOut(0.10))
 Hierophant	0	monster
 Hissy_Plush	2	-1: PHIS A
-HMMegaPortal	0	a script may look for it by name
-HMMegaPortalBorder1	0	a script may look for it by name
-HMMegaPortalBorder2	0	a script may look for it by name
+HMMegaPortal	0	a script may look for it by name (hmmegaportal)
+HMMegaPortalBorder1	0	a script may look for it by name (hmmegaportalborder1)
+HMMegaPortalBorder2	0	a script may look for it by name (hmmegaportalborder2)
 Hugeshine	5	long: SPKO A 8, SPKO B 8, SPKO C 8; loops: 1, no action
-HuntingShotgun	0	a script may look for it by name
+HuntingShotgun	0	a script may look for it by name (huntingshotgun)
 IconFireBallShot	0	its only loop is its flight
 IconFlame	1	long: ICBA G 8, ICBA H 8, ICBA I 8, ICBA J 8, ICBA K 8, NBAL A 8, NBAL B 8, NBAL C 8, 
 IconHead	4	SOLID; loops: 1, no action
@@ -607,7 +607,7 @@ LavaBallSpawner	0	loops awake: an action in its loop (A_JumpIf(Args[3] > 0, 2))
 LavaBallTrail	0	no frame of -1 or 8+ tics, no loop
 LavaBallTrail_Orb	0	no frame of -1 or 8+ tics, no loop
 LavaExplosion	0	no frame of -1 or 8+ tics, no loop
-LeverShotgun	0	a script may look for it by name
+LeverShotgun	0	a script may look for it by name (levershotgun)
 livestick	4	SOLID; loops: 1, no action
 Madame_Caco'	0	a quote in its name (ZScript cannot write it)
 Marine_Picnic	4	loops: 2, no action
@@ -619,7 +619,7 @@ meat5	2	SOLID; -1: GOR5 A
 medikit	2	a pickup, -1: MEDI A
 megasphere	8	a pickup, its Spawn loop
 megaspherehealth	0	a pickup with no Spawn of its own
-MetalChair1	0	a script may look for it by name
+MetalChair1	0	a script may look for it by name (metalchair1)
 MiniPlayer	0	a playerpawn
 MiniSphere	8	a pickup, its Spawn loop
 MinorPowExplosion	0	no frame of -1 or 8+ tics, no loop
@@ -627,7 +627,7 @@ Mirror_Bush1_Light	2	-1: GS2B W
 Mirror_Bush2_Light	2	-1: GS2B X
 Mirror_Bush_Dark	2	-1: GS2B Z
 Mirror_Flower_Light	2	-1: GS2B Y
-Mirror_Grass_Light	0	a script may look for it by name
+Mirror_Grass_Light	0	a script may look for it by name (mirror_grass_light)
 Mirror_Tree_Light	2	SOLID; -1: GS2B T
 Mirror_Tree_Light_NOCOLLISION	2	-1: GS2B T
 MoleBall	0	its only loop is its flight
@@ -635,9 +635,9 @@ Mountain_Butterfly	0	+FLOATBOB
 Mountain_Daffodil	2	-1: GS2B Q
 Mountain_Grass	2	-1: GS2B R
 Mountain_Sunflower	2	-1: GS2B P
-Mountain_Tree	0	a script may look for it by name
-MountainRock1	0	a script may look for it by name
-MountainRock2	0	a script may look for it by name
+Mountain_Tree	0	a script may look for it by name (mountain_tree)
+MountainRock1	0	a script may look for it by name (mountainrock1)
+MountainRock2	0	a script may look for it by name (mountainrock2)
 MountainRockSmall	2	-1: ROK3 A
 MovingCactus	0	monster
 MovingCactusIce	0	monster
@@ -697,7 +697,7 @@ PumpkinLight1	0	loops awake: a light on some frames only
 PumpkinLight2	0	loops awake: a light on some frames only
 PumpkinLightRedKey	0	loops awake: a light on some frames only
 PurpleSparkleSpawner	0	loops awake: an action in its loop (A_SpawnItemEx("BaseStar", random(-Args[0)
-PurpleTeleportFog	0	a script may look for it by name
+PurpleTeleportFog	0	a script may look for it by name (teleportfog)
 PushBlock_1	0	+PUSHABLE
 PushBlock_2	0	+PUSHABLE
 radsuit	2	a pickup, -1: SUIT A
@@ -764,8 +764,8 @@ ShotgunCasing	0	its only loop is its flight
 ShotgunCasingSpawner	0	no frame of -1 or 8+ tics, no loop
 SilverTorch	4	SOLID; loops: 1, no action
 Sin_Boss	0	monster
-Skull_Coin	0	a script may look for it by name
-Skull_Coin_All	0	a script may look for it by name
+Skull_Coin	0	a script may look for it by name (skull_coin)
+Skull_Coin_All	0	a script may look for it by name (skull_coin_all)
 Skull_Coin_pickup	0	+FLOATBOB
 skullcolumn	2	SOLID; -1: COL6 A
 SkullSparkleStar	0	no frame of -1 or 8+ tics, no loop
@@ -805,9 +805,9 @@ Snifit_Yellow	0	monster
 Snifit_YellowComet	0	monster
 SnifitBall	0	its only loop is its flight
 SnifitBallPuff	0	no frame of -1 or 8+ tics, no loop
-Snow_Tree1	0	a script may look for it by name
-Snow_Tree2	0	a script may look for it by name
-Snowman	0	a script may look for it by name
+Snow_Tree1	0	a script may look for it by name (snow_tree1)
+Snow_Tree2	0	a script may look for it by name (snow_tree2)
+Snowman	0	a script may look for it by name (snowman)
 Snowman_Scrooge	2	SOLID; -1: SNOG B
 SnowParticle	0	loops awake: an action in its loop (A_FadeIn(0.1))
 SnowSpawner	0	looks for or chases targets
@@ -845,7 +845,7 @@ SquidInk	0	its only loop is its flight
 stalagmite	2	SOLID; -1: SMT2 A
 stalagtite	2	SOLID; -1: SMIT A
 StandBlock_Grey	2	SOLID; -1: DBL2 A
-Star_Soul	0	a script may look for it by name
+Star_Soul	0	a script may look for it by name (star_soul)
 Star_Soul_fake	0	a pickup: an action in its loop (A_SpawnItemEx("Starsoulshine", 0, 0, 0, )
 Star_Soul_pickup	0	a pickup: an action in its loop (A_SpawnItemEx("Starsoulshine", 0, 0, 0, )
 Star_Soul_Pickup_FORCEXY	0	a pickup: an action in its loop (A_SpawnItemEx("Starsoulshine", 0, 0, 0, )
@@ -856,7 +856,7 @@ StarMain_GFX	0	no frame of -1 or 8+ tics, no loop
 StarProjAlt	0	its only loop is its flight
 StarProjMain	0	its only loop is its flight
 StarShCounter	0	a pickup with no Spawn of its own
-StarShooter	0	a script may look for it by name
+StarShooter	0	a script may look for it by name (starshooter)
 StarSoul_Cutscene	0	+FLOATBOB
 Starsoulshine	1	long: SPKO A 13
 StarWhip	2	a pickup, -1: VKIW A
@@ -881,8 +881,8 @@ tableshit8	2	-1: TST8 A
 tableshit9	2	-1: TST9 A
 tallgreencolumn	2	SOLID; -1: COL1 A
 tallredcolumn	2	SOLID; -1: COL3 A
-Tea1	0	a script may look for it by name
-Tea2	0	a script may look for it by name
+Tea1	0	a script may look for it by name (tea1)
+Tea2	0	a script may look for it by name (tea2)
 Tea3	2	-1: GSTE C
 techlamp	0	loops awake: a light on some frames only
 techlamp2	4	SOLID; loops: 1, no action
@@ -894,12 +894,12 @@ TentacleBall1	0	its only loop is its flight
 TentacleBall2	0	its only loop is its flight
 Toilet1	8	SOLID; its Spawn loop only
 Token_Bankcheck	0	a pickup with no Spawn of its own
-Token_FullComplete	0	a script may look for it by name
-Token_HudEnabler	0	a script may look for it by name
+Token_FullComplete	0	a script may look for it by name (token_fullcomplete)
+Token_HudEnabler	0	a script may look for it by name (token_hudenabler)
 Token_PlantPain	0	a pickup with no Spawn of its own
-Token_PostGame	0	a script may look for it by name
-Token_SkullBigJewel	0	a script may look for it by name
-Token_SpiderKey	0	a script may look for it by name
+Token_PostGame	0	a script may look for it by name (token_postgame)
+Token_SkullBigJewel	0	a script may look for it by name (token_skullbigjewel)
+Token_SpiderKey	0	a script may look for it by name (token_spiderkey)
 torchtree	2	SOLID; -1: TRE1 A
 Trader_Bedouin	2	SOLID; -1: ZHRT A
 Trader_CacoHippie	0	+FLOATBOB
@@ -925,7 +925,7 @@ Trumpet_Note_Upgrade	0	its only loop is its flight
 Trumpet_Note_UpgradeLow	0	its only loop is its flight
 Trumpet_NoteBox	2	a pickup, -1: TRPA A
 Trumpet_NoteLow	0	its only loop is its flight
-TrumpetBuss	0	a script may look for it by name
+TrumpetBuss	0	a script may look for it by name (trumpetbuss)
 UacScient	2	SOLID; -1: UASC A
 UacWorker	2	SOLID; -1: WORK A
 Vase4	2	SOLID; -1: EGIP D
@@ -957,7 +957,7 @@ WhipTrailD	0	no frame of -1 or 8+ tics, no loop
 WhipTrailE	0	no frame of -1 or 8+ tics, no loop
 WhipTrailF	0	no frame of -1 or 8+ tics, no loop
 WhiteSparkleSpawner	0	loops awake: an action in its loop (A_SpawnItemEx("BaseStar", random(-Args[0)
-WingSphere	0	a script may look for it by name
+WingSphere	0	a script may look for it by name (wingsphere)
 WingSphere_PU	8	a pickup, its Spawn loop
 WoodenBarrel1	2	SOLID; -1: GSBA A
 WoodenBarrel2	2	SOLID; -1: GSBA B
@@ -1219,6 +1219,7 @@ WhiteSparkleSpawner	basestar
 
 # Drawn as light sprites where they are seen (lfx.zs): Beam_GFX, Bloodtrail, BubbleDeath, CometDeathGlow, CometTail, GoldStarAlt_GFX, GoldStarMain_GFX, NoteTail, NoteTailS, OrbitCometTail, SnakeTail10, SnakeTailBig10, SoulBallTrail, StarAlt_GFX, StarMain_GFX, WhipTrail2A, WhipTrail2B, WhipTrail2C, WhipTrail2D, WhipTrail2E, WhipTrail2F, WormTail10, NewBlood, GSBloodPiece
 # Monsters that look every tic or two while idle, and look less often far away and unseen: CometSnifit_Blue, CometSnifit_Green, CometSnifit_Red, FireSkull, FleshSpore, FleshSporeTentacleDown, FleshSporeTentacleUp, Golden_Cacodemon, HellMole, HellsFuryHand, LanternGhoul, LanternGhoulComet, PaintJerk, Snifit_Blue, Snifit_Green, Snifit_Red, Snifit_Yellow, Snifit_YellowComet, Squid, WaterWorm
+# Riders, resting while what they ride on stands still (follow.zs): none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AfritBall	it damages

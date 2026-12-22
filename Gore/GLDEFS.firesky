@@ -1,0 +1,12 @@
+// Light Fire Sky (zscript/rsqgo/firesky.zs)
+Skybox "textures/rsqgo/fireskybox"
+{
+	"textures/rsqgo/firesky"
+	"textures/rsqgo/firesky"
+	"textures/rsqgo/firesky"
+}
+material texture "textures/rsqgo/firesky"
+{
+	shader "shaders/rsqgo/firesky.fp"
+	texture fireTex "graphics/rsqgo/firesky.png"
+}

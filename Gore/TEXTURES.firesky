@@ -1,0 +1,3 @@
+// Light Fire Sky (zscript/rsqgo/firesky.zs): two names to hang the shader on
+Texture "textures/rsqgo/firesky", 32, 32 { Patch "graphics/rsqgo/firesky.png", 0, 0 }
+Texture "textures/rsqgo/fireskybox", 32, 32 { Patch "graphics/rsqgo/firesky.png", 0, 0 }
