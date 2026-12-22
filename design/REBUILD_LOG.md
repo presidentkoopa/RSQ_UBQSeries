@@ -151,3 +151,16 @@
   So on his PC the pack is roughly 0.4 ms a tic, paid on every frame (r_ticstability). The Rig's main handler is 60% of it.
   FIRST CANDIDATES, none done: (1) the Rig's torso sleeps while the Avatar's torso is worn (0.17); (2) the throw tracker out (0.024; merge rebuild-lane's Rig clean-up into the Avatar's base);
   (3) one HandSync; (4) MirrorBody only with a mirror about (0.07); (5) the Rig's main tick: the report's steps 1 and 2 (draw only what shows; state on change).
+- 20:03-20:04 Owner, RSQ Avatar: "the rig pk3 is not going to be loaded any longer ... what are you doing building on top of it"; then, to my plan of deleting the Rig's torso and helmet:
+  "we want the holsters on body now, like the shoulder holsters worked in the TacRig. don't delete it for good ... avatar is a separate mod".
+  SO: (1) RSQ Avatar is its OWN mod, not an "over" pack on TacticalRig. (2) It gets HOLSTERS ON ITS BODY, as the Rig's shoulder holsters worked. (3) NOTHING of the Tactical Rig is deleted; the Rig simply is not loaded.
+  My plan of 20:03 (strip the Rig inside the Avatar pack) is WITHDRAWN. Not asked for and not assumed: the keyring, cigarette, grenade spot, mirror.
+- 20:12 RSQ Avatar's holsters, what the code says (nothing changed anywhere):
+  THE RIG hangs every place from the HEAD: `RegionAt` = `BodyPoint(pmo, f, l, u)`, metres forward / left / up from the head in the body's heading (rig.zs:440, :565; defaults in RSQTR_Region), with its own stretch and down-lift rules.
+  THE AVATAR hangs its torso from the NECK: `neck = eye - (half the head's pitch) - back - down`, heading `bodyYaw`, scale `s` (handler.zs SolveBody); the torso is rigid and upright from there, the hips are the legs' roots.
+  So in a real crouch or a nod the Avatar's body moves by its neck rule and the Rig's places by the head rule: the README's own "Known gap: holsters stay where the rig hangs them".
+  "ON THE BODY" = a place is an offset from the Avatar's neck in the torso's frame, times the body's scale: standing upright it can be made to land exactly where the Rig puts it today; ducking, it goes with the body.
+  THE HARD PART is not where they hang but the 5,011 lines of rig.zs behind them (assignment, dual guns, sabers, refusals, feel, ghosts, the stored guns' fit tables RSQTRLAY 514 KB) and the dozen mods that ask it by name
+  (RSQTR_RigService "pouch.at", "rig.busy", "rig.locked", the rsqtr_ events, the Wheel's assignment screen). Two ways: (A) the Avatar carries its own COPY of the Rig's holster code under the same names (every rule, his tuned
+  rsqtr_r* places and every other mod keep working; the Rig's torso, helmet and vest are left out of the copy; places pinned to the body); (B) new, smaller holsters written for the Avatar (his rules and tuning are lost until rebuilt, other mods must be taught the new names).
+  ASK HIM: A or B. Advice: A.
