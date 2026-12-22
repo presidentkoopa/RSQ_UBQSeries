@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Optimization: the rebuild lane's changes are in main (rig-run, not headset tested)
+
+- Owner: "yes, merge them". Its settings are kept across engines, and its chunk, death, paint and leftover changes, are now in the same
+  pack as the work on the nine games. Rig-run together on six of them and Brutal Doom 22: no script error.
+
 ## 2026-12-22 RSQ Optimization: effects nobody sees are not made (rig-run, not headset tested)
 
 Owner: "why didn't we change our parameters?" The rule that everything must be made exactly as the game makes it, seen or
