@@ -188,6 +188,13 @@
 >   AT HALF. HIT THE WEAK POINTS." are: the render's own invented text, never in the game. **Text from the renders is
 >   not a spec: he did not write it and calls it slop. The renders give the look only.** The rig cannot picture
 >   Miniboss's card (it is drawn on the HUD, which the rig's frame dumps do not hold).
+> - **Owner, 22:20 (newest): "WHY ARE YOU SHITTING OUT SO MUCH SLOP WHEN I TOLD YOU ALL THE RENDERS NEEDED WORK AND ARE
+>   FIRST DRAFT".** His first message said it: the renders are early work in progress and almost everything about them
+>   will change; they only come close to a visual identity. **So the renders are neither a spec to copy screen by screen
+>   nor a thing to ignore: they show a direction (the colour, the chunky letters, the tape, the energy) that still
+>   needs design work WITH him.** Stop building new screens from them unasked. A goal screen copied from render 18 was
+>   started and thrown away, never committed. Next step is his: which screen to work on, and what he wants it to be.
+>   No scheduled check-ins are running; do not start building again until he says what.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
