@@ -1,7 +1,10 @@
 # BD22 VR Reloaded in the Avatar's hands: what it would take
 
-Scoped 2026-12-21 from RSQ_BD_VR_Reloaded 3.0.6.16 (commit 099dbff) and RS_Avatar. **Nothing is built.** This is the
-count and the choice, for the owner.
+Scoped 2026-12-21 from RSQ_BD_VR_Reloaded 3.0.6.16 (commit 099dbff) and RS_Avatar.
+
+**Built the same day: the cheap way below, as an add-on. See [../bd22/README.md](../bd22/README.md).** It did not need
+RS_Avatar's tables: all 138 frames, the 25 uncovered ones too, were solved from BD22's own models. The rest of this
+page is the scope as it was written before the build.
 
 ## What BD22 VR Reloaded has today
 
