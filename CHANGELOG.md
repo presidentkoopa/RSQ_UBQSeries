@@ -12,7 +12,9 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   worst point 3.3 mm off); `tools/bake.py` writes the suit's hand in each; `tools/bd22_pack.py` builds and checks the pk3.
 - RSQ Avatar: a new hook, `RSQAV_WristSource`, for a set whose hands move from tic to tic (Avatar/docs/FOR_WEAPON_SETS.md).
   With no such set loaded nothing changes. `pk3/RSQ_Avatar.pk3` rebuilt.
-- Rig: twelve BD22 weapons, the other hand brought to the rifle, the pistol fired, the Avatar alone. No headset.
+- Rig: 27 BD22 weapon classes cycled (both hands found for each), twelve looked at, the other hand brought to the rifle,
+  left-handed play, two pistols, the pistol fired, the Avatar alone. No headset.
+- The held hand's open wrist is closed with a lid (`tools/bake.py`): it showed the dark inside of the hand over the forearm.
 
 ## 2026-12-21 RSQ Avatar: the hand a gun draws
 

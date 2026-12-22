@@ -321,7 +321,7 @@ def bake_hand(s):
         # What of the hand the forearm piece already covers is left off the held hand: a held model is drawn over the
         # world, so a wrist that should be inside the forearm's end would be drawn on top of it.
         along = ((v0 - Rg @ (H0 - P0)) @ MIRROR)[:, 0] * HAND_SIZE / U
-        HELD.update(pos=[q / U for q in fp], nrm=fn, used=used, tris=t[~(along[t] < FOREARM_PAST).all(1)], wrist=wrist / U)
+        HELD.update(pos=[q / U for q in fp], nrm=fn, used=used, tris=t[~(along[t] < FOREARM_PAST).all(1)], wrist=wrist / U, along=along)
         HELD.update(posed=posed, fitted=fitted, home=home, wrist0=Rg @ (H0 - P0), bone_cm=bone_cm, thick_cm=thick_cm)   # for a set whose hands are somewhere else (BD22, below)
         print('hand_r: middle finger %.1f cm (Forge2\'s hand: %.1f), %d poses, %d fitted to it' % (sum(bone_cm[2]), sum(FBX_BONE[2][0]) if FBX_BONE else 0, len(HAND_POSES), len([n for n in HAND_POSES if n in FITTED])))
     return dict(wrist=wrist, hinge=turn(Rg @ A['hf']))
@@ -333,7 +333,48 @@ hands = {s.lower(): bake_hand(s) for s in 'RL'}
 # held model for the left). tools/hand.json lists the poses in frame order and where the wrist is; the set says which
 # classes do this in RSQAVHND (docs/FOR_WEAPON_SETS.md), and the body then keeps its own hand piece for mirrors and
 # brings the forearm to that wrist.
-write_md3(os.path.join(MDIR, 'held_hand.md3'), HELD['pos'], HELD['nrm'], uv[HELD['used']], HELD['tris'], SKIN, HAND_POSES, 'held_hand')
+# THE WRIST IS CLOSED. The held hand ends where the forearm piece begins, and a held model is drawn over the world: looking
+# down your own arm you saw into the open end of the hand, dark, on top of the forearm. So the open end gets a lid, in
+# one plain colour of the suit taken from the cuff's own rim, facing the forearm.
+def wrist_lid():
+    P0 = HELD['pos'][0]; t = HELD['tris']
+    key = {}; weld = np.array([key.setdefault(tuple(np.round(q, 3)), len(key)) for q in P0])     # points split by the texture's seams are one point
+    edge = {}
+    for tri in t:
+        for a_, b_ in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+            edge.setdefault((min(weld[a_], weld[b_]), max(weld[a_], weld[b_])), []).append((a_, b_))
+    nxt = {}
+    for k, v in edge.items():
+        if len(v) == 1: nxt.setdefault(weld[v[0][0]], []).append(v[0])
+    loops, seen = [], set()
+    for start in list(nxt):
+        if start in seen: continue
+        loop, w = [], start
+        while w not in seen and w in nxt:
+            seen.add(w); a_, b_ = nxt[w][0]; loop.append(a_); w = weld[b_]
+        if len(loop) >= 6 and w == start: loops.append(loop)
+    loop = min(loops, key=lambda l: HELD['along'][l].mean())                                      # the open end nearest the forearm
+    tex = np.asarray(_PIL.open(os.path.join(MDIR, SKIN)).convert('RGB'), float); hu = uv[HELD['used']]
+    col = np.array([tex[min(int(v_ * tex.shape[0]), tex.shape[0] - 1), min(int(u_ * tex.shape[1]), tex.shape[1] - 1)] for u_, v_ in hu[loop]])
+    plain = hu[loop[int(np.argmin(np.linalg.norm(col - np.median(col, 0), axis=1)))]]
+    nv = len(P0); n = len(loop)
+    tris = np.array([[nv + i, nv + (i + 1) % n, nv + n] for i in range(n)])
+    # the mesh's own winding, read off one of its triangles, and the lid turned to face away from the fingers
+    a_, b_, c_ = t[0]; conv = np.sign(np.cross(P0[b_] - P0[a_], P0[c_] - P0[a_]) @ HELD['nrm'][0][[a_, b_, c_]].sum(0))
+    cen = P0[loop].mean(0); out = cen - P0.mean(0)
+    geo = sum(np.cross(P0[loop[i]] - cen, P0[loop[(i + 1) % n]] - cen) for i in range(n))
+    if conv * (geo @ out) < 0: tris = tris[:, ::-1]
+    def lid(P, N):
+        c = P[loop].mean(0)
+        g = sum(np.cross(P[loop[i]] - c, P[loop[(i + 1) % n]] - c) for i in range(n)); g = g / np.linalg.norm(g)
+        if g @ (c - P.mean(0)) < 0: g = -g
+        return np.vstack([P, P[loop], c[None]]), np.vstack([N, np.tile(g, (n + 1, 1))])
+    return lid, np.vstack([t, tris]), np.vstack([hu, np.tile(plain, (n + 1, 1))]), n
+from PIL import Image as _PIL
+LID, HELD_TRIS, HELD_UV, _n = wrist_lid()
+_lidded = [LID(P_, N_) for P_, N_ in zip(HELD['pos'], HELD['nrm'])]
+write_md3(os.path.join(MDIR, 'held_hand.md3'), [x[0] for x in _lidded], [x[1] for x in _lidded], HELD_UV, HELD_TRIS, SKIN, HAND_POSES, 'held_hand')
+print('held_hand.md3: the wrist closed with a lid of %d triangles' % _n)
 json.dump(dict(poses=HAND_POSES, wrist_cm=[round(float(x), 3) for x in HELD['wrist']], hand_size=HAND_SIZE, model='models/rsqav/held_hand.md3', skin='models/rsqav/' + SKIN,
                modeldef='Scale -1.0 1.0 1.0 / Offset 0.0 -30.0 -5.0, as every held model made in the controller\'s frame'),
           open(os.path.join(OUT, 'tools', 'hand.json'), 'w'), indent=1)
@@ -360,7 +401,7 @@ if os.path.exists(BDF) and FBX_BONE:
     hu = uv[HELD['used']]; im = _I.open(os.path.join(MDIR, SKIN)).convert('RGB'); Wd, Ht = im.size
     x0, y0 = int(max(np.floor(hu[:, 0].min() * Wd) - 4, 0)), int(max(np.floor(hu[:, 1].min() * Ht) - 4, 0))
     x1, y1 = int(min(np.ceil(hu[:, 0].max() * Wd) + 4, Wd)), int(min(np.ceil(hu[:, 1].max() * Ht) + 4, Ht))
-    crop = im.crop((x0, y0, x1, y1)); buv = (hu * (Wd, Ht) - (x0, y0)) / (x1 - x0, y1 - y0)
+    crop = im.crop((x0, y0, x1, y1)); buv = (HELD_UV * (Wd, Ht) - (x0, y0)) / (x1 - x0, y1 - y0)
     crop.save(os.path.join(bdir, 'fbx_hand.png'))
     for tone in range(1, 18): crop.save(os.path.join(bdir, 'tones', 'fbx_hand_t%02d.png' % tone))     # BD22's "Hand Skin Tone" option swaps the skin for one of these: a gauntlet has no skin tone
     table = {}
@@ -373,9 +414,10 @@ if os.path.exists(BDF) and FBX_BONE:
             p, n = HELD['posed'](HELD['fitted'](rot, S) if fit else rot)
             M = np.array(fr['M']); Rm = M[:, :3] / S; c = M[:, :3] @ HOLD + M[:, 3]
             place = lambda q: (((q - HELD['home']) * HAND_SIZE / U - hold_g) @ Rm.T + c) * side
-            fp.append(place(p)); fn.append((n @ Rm.T) * side)
+            lp, ln = LID(place(p) * side, n @ Rm.T)          # the lid is put on a right hand, then a left hand is mirrored
+            fp.append(lp * side); fn.append(ln * side)
             rows.append(dict(name=fr['name'], wrist=[round(float(x), 3) for x in place(HELD['wrist0'])]))
-        tr = HELD['tris'][:, ::-1] if mdl['left'] else HELD['tris']
+        tr = HELD_TRIS[:, ::-1] if mdl['left'] else HELD_TRIS
         write_md3(os.path.join(bdir, name + '.md3'), fp, fn, buv, tr, 'fbx_hand.png', [r['name'] for r in rows], name)
         table[name] = dict(left=mdl['left'], fitted=fit, frames=rows)
     json.dump(dict(source=bd['source'], note='wrist: where this body\'s wrist joint is in each frame, the model\'s own units (cm), before the block\'s Offset', models=table),

@@ -426,6 +426,7 @@ class RSQAV_Handler : EventHandler
 	transient Array<RSQAV_WristSource> wristSrc;    // every set that says where its hands are tic by tic
 	transient Vector3 ctlAt0, ctlX0, ctlY0, ctlZ0, ctlAt1, ctlX1, ctlY1, ctlZ1;    // each controller's frame as last worked out (0 right, 1 left)
 	transient bool ctlHas0, ctlHas1;
+	transient int srcWas0, srcWas1;                 // rsqav_debug: what the sets' wrist sources last said for the gun hand and the other hand
 	transient Map<Name, int> gunLine;        // class name + ":0" or ":1" -> index into gunWrist
 	transient Array<double> gunWrist;        // x, y, z a line
 	transient Array<int> gunPose;            // a line's pose (a frame of the hand), or -1 for a line that gives a wrist
@@ -714,6 +715,7 @@ class RSQAV_Handler : EventHandler
 					if (wristSrc[k] != null) [srcMode, srcAt] = wristSrc[k].Wrist(p, isMain ? 0 : 1);
 				}
 				gun = srcMode == 0 ? GunHand(p, isMain ? 0 : 1) : -1;
+				if (isMain) srcWas0 = srcMode; else srcWas1 = srcMode;
 				int asked = -1;
 				if (gun >= 0 && gunPose[gun] >= 0)
 				{
@@ -908,6 +910,8 @@ class RSQAV_Handler : EventHandler
 				costN > 0 ? costMs * 1000.0 / costN : 0.0, shown, P_COUNT, tests, hp, pmo.pitch,
 				wantSprite == Actor.GetSpriteIndex('RQBV') || wantSprite == Actor.GetSpriteIndex('RQBP'), np, gunFound[0] >= 0, gunFound[1] >= 0);
 			costMs = 0; costN = 0;
+			Console.Printf("RSQ_Avatar: hands main %s source %d, off %s source %d", p.ReadyWeapon != null ? p.ReadyWeapon.GetClassName() : 'none', srcWas0,
+				p.OffhandWeapon != null ? p.OffhandWeapon.GetClassName() : 'none', srcWas1);
 			Console.Printf("RSQ_Avatar: pieces %d vr %d tracked %d rig %d scale %.3f stand %.2fm yaw %.0f | arm r upper (%.0f %.0f %.0f) fore (%.0f %.0f %.0f) | leg r upper (%.0f %.0f %.0f)",
 				n, vr, tracked, ry < 900.0, s, standM, by,
 				arm[0].upper.angle, arm[0].upper.pitch, arm[0].upper.roll, arm[0].lower.angle, arm[0].lower.pitch, arm[0].lower.roll,
