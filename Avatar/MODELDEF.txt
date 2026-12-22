@@ -1,3 +1,416 @@
+// The region marker: the owner's wireframe sphere from RS_Holsters (three rings, radius 1.0,
+// so the actor's scale is the region's radius in map units). Blue idle, green with a hand inside.
+// THE AMMO LIGHT (owner 2026-10-31): a small sphere in a full holster, green half full or more, yellow low or
+// needing a reload, red empty (RSQTR_AmmoPip; rig.zs DrawMarkers)
+Model RSQTR_AmmoPip
+{
+	Path "models/rsqtr"
+	Model 0 "rtwire.obj"
+	Skin 0 "rtwireht.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSTM A 0 0
+	Skin 0 "rtwireye.png"
+	FrameIndex RSTM B 0 0
+	Skin 0 "rtwirerd.png"
+	FrameIndex RSTM C 0 0
+}
+
+// THE AMMO ARC (Report rec 7, not colour alone; rig.zs DrawMarkers, RSQTR_AmmoArc): a thin wire arc round a full holster's
+// ammo light, k/12 of a circle for fill step k (tools/gen_ammoarc.py, radius 1.0 as rtwire.obj), in the pip's own skins:
+// A-L green steps 1-12, M-X yellow steps 1-12 (an empty gun has no arc). Turned to the eyes by the actor's angle, pitch, roll.
+// One block per frame (a block's model is fixed; the series' RSQFF_Held does the same).
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc01.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM A 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc02.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM B 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc03.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM C 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc04.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM D 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc05.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM E 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc06.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM F 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc07.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM G 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc08.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM H 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc09.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM I 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc10.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM J 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc11.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM K 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc12.obj" Skin 0 "rtwireht.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM L 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc01.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM M 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc02.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM N 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc03.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM O 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc04.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM P 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc05.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM Q 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc06.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM R 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc07.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM S 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc08.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM T 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc09.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM U 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc10.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM V 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc11.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM W 0 0 }
+Model RSQTR_AmmoArc { Path "models/rsqtr" Model 0 "rtarc12.obj" Skin 0 "rtwireye.png" Scale 1.0 1.0 1.0 USEACTORPITCH USEACTORROLL FrameIndex RSTM X 0 0 }
+
+Model RSQTR_Marker
+{
+	Path "models/rsqtr"
+	Model 0 "rtwire.obj"
+	Skin 0 "rtwireid.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSTM A 0 0
+	Skin 0 "rtwireht.png"
+	FrameIndex RSTM B 0 0
+	// the holster profiles' idle colours (profile 1 blue above): 2 orange, 3 purple, 4 yellow
+	Skin 0 "rtwireor.png"
+	FrameIndex RSTM C 0 0
+	Skin 0 "rtwirepu.png"
+	FrameIndex RSTM D 0 0
+	Skin 0 "rtwireye.png"
+	FrameIndex RSTM E 0 0
+	// utility places (owner 11-05; rig.zs MarkerFrame): magenta
+	Skin 0 "rtwireut.png"
+	FrameIndex RSTM U 0 0
+	// the rules' ring flashes (owner 11-08, rig.zs ShowRule): red, a refused gun; white, a holster freed by hand
+	Skin 0 "rtwirerd.png"
+	FrameIndex RSTM Y 0 0
+	Skin 0 "rtwirewh.png"
+	FrameIndex RSTM Z 0 0
+}
+
+// THE RULE PICTURE (owner 11-08, rig.zs DrawRulePic): a flat card (tools/gen_rule_quad.py) the rig turns to your eyes each
+// tic (angle and pitch), wearing the gun's own pickup sprite by texture name (A_ChangeModel): a model, so a voxel pack does
+// not turn it into a voxel, and turned by the rig, not by the engine's sprite billboard (which faces the view's yaw).
+Model RSQTR_RulePic
+{
+	Path "models/rsqtr"
+	Model 0 "rtquad.obj"
+	Skin 0 "rtwirewh.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex RSTM A 0 0
+}
+
+// ITS GLOW: the same card again, wearing the same gun picture (A_ChangeModel), drawn by the rig as a solid fill of the
+// flash's colour (AddStencil) shifted round the gun's outline, so a dark gun reads on a dark floor with no card behind it.
+Model RSQTR_RulePicGlow
+{
+	Path "models/rsqtr"
+	Model 0 "rtquad.obj"
+	Skin 0 "rtwirewh.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex RSTM A 0 0
+}
+
+// AN ITEM SPOT (owner 11-08, not colour alone; rig.zs RSQTR_ItemMarker): grenade spot, keyring, saber spots, whip, flare and
+// pouch draw a wire DIAMOND (tools/gen_octawire.py, radius 1.0 as rtwire.obj) with the same frames and skins.
+Model RSQTR_ItemMarker
+{
+	Path "models/rsqtr"
+	Model 0 "rtwoct.obj"
+	Skin 0 "rtwireid.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RSTM A 0 0
+	Skin 0 "rtwireht.png"
+	FrameIndex RSTM B 0 0
+	// the holster profiles' idle colours (profile 1 blue above): 2 orange, 3 purple, 4 yellow
+	Skin 0 "rtwireor.png"
+	FrameIndex RSTM C 0 0
+	Skin 0 "rtwirepu.png"
+	FrameIndex RSTM D 0 0
+	Skin 0 "rtwireye.png"
+	FrameIndex RSTM E 0 0
+	// utility places (owner 11-05; rig.zs MarkerFrame): magenta
+	Skin 0 "rtwireut.png"
+	FrameIndex RSTM U 0 0
+	// the rules' ring flashes (owner 11-08, rig.zs ShowRule): red, a refused gun; white, a holster freed by hand
+	Skin 0 "rtwirerd.png"
+	FrameIndex RSTM Y 0 0
+	Skin 0 "rtwirewh.png"
+	FrameIndex RSTM Z 0 0
+}
+
+// Ermac's cigarette (his Virtual Tactical Vest) and his voxel Zippo (ZBlood-VR), held in the hand.
+// Measured: the cigarette mesh runs 9.5 units along X; the Zippo stands 13.4 units tall, its flame at 10.6-14.1.
+Model RSQTR_CigProp
+{
+	Path "models/rsqtr"
+	Model 0 "rtcig.md3"
+	Skin 0 "rtcig.jpg"
+	Scale 0.3 0.3 0.3
+	// The mesh lies tipped 22 degrees (filter end -3.8,+2.1 to the burning end +5.7,-1.8 in X,Z):
+	// levelled here so it points along the hand.
+	PitchOffset 22
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex RSCG A 0 0
+	Skin 0 "rtciglit.jpg"
+	FrameIndex RSCG B 0 0
+}
+
+// A cigarette standing in the pocket (RSQTR_CigStowed): the held cigarette's mesh, unlit, levelled the same way.
+Model RSQTR_CigStowed
+{
+	Path "models/rsqtr"
+	Model 0 "rtcig.md3"
+	Skin 0 "rtcig.jpg"
+	Scale 0.3 0.3 0.3
+	PitchOffset 22
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex RSCG A 0 0
+}
+
+Model RSQTR_Butt
+{
+	Path "models/rsqtr"
+	Model 0 "rtbutt.md3"
+	Skin 0 "rtciglit.jpg"
+	Scale 0.3 0.3 0.3
+	USEACTORPITCH		// it turns end over end as it flies (cig.zs RSQTR_Butt)
+	FrameIndex RSCB A 0 0
+}
+
+// The whole cigarette flicked from the hand (cig.zs RSQTR_FlickedCig), and lying where it lands.
+Model RSQTR_FlickedCig
+{
+	Path "models/rsqtr"
+	Model 0 "rtcig.md3"
+	Skin 0 "rtcig.jpg"
+	Scale 0.3 0.3 0.3
+	PitchOffset 22
+	USEACTORPITCH
+	FrameIndex RSCF A 0 0
+}
+
+Model RSQTR_CigLying
+{
+	Path "models/rsqtr"
+	Model 0 "rtcig.md3"
+	Skin 0 "rtcig.jpg"
+	Scale 0.3 0.3 0.3
+	PitchOffset 22
+	FrameIndex RSCF A 0 0
+}
+
+Model RSQTR_ButtLying
+{
+	Path "models/rsqtr"
+	Model 0 "rtbutt.md3"
+	Skin 0 "rtciglit.jpg"
+	Scale 0.3 0.3 0.3
+	FrameIndex RSCB A 0 0
+}
+
+// THE CIGARETTE AND THE ZIPPO IN THE HAND (owner 2026-10-31: "we put it in hand"): weapons on the hand's own layer, drawn
+// where Brutal Doom VR's FBX hand pinches (frame 2) and makes a fist (frame 1), in that hand's block (Scale -1 1 1, Offset
+// 0 -24 -10). The props are baked into the hand's space by tools/gen_handprops.py (measured from BD's ring pinch and
+// the fist's grip hole). The hand itself is not drawn (owner 2026-10-31: hands off).
+Model RSQTR_CigWeapon
+{
+	Path "models"
+	Model 0 "rsqtr/rtcig_h.md3"
+	Skin 0 "rsqtr/rtcig.jpg"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex RTCW A 0 0
+}
+
+Model RSQTR_ZippoWeapon
+{
+	Path "models"
+	Model 0 "rsqtr/rtzip_h.md3"
+	Skin 0 "rsqtr/rtzippo.png"
+	Model 1 "rsqtr/rtzipfl_h.md3"
+	Skin 1 "rsqtr/rtzippo.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	// closed, the lid opening, lit with the flame flickering (the mesh's own frames, as RSQTR_ZippoProp)
+	FrameIndex RTZW A 0 0
+	FrameIndex RTZW E 0 1
+	FrameIndex RTZW F 0 2
+	FrameIndex RTZW G 0 3
+	FrameIndex RTZW B 0 4
+	FrameIndex RTZW B 1 1
+	FrameIndex RTZW C 0 5
+	FrameIndex RTZW C 1 2
+	FrameIndex RTZW D 0 6
+	FrameIndex RTZW D 1 3
+}
+
+// the keyring (tools/gen_keyring.py), in map units
+Model RSQTR_RingShow
+{
+	Path "models/rsqtr"
+	Model 0 "rtkeyring.md3"
+	Skin 0 "rtkeyring.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex RTKR A 0 0
+}
+
+// THE GRENADE IN ITS HOLSTER (rig.zs DrawNade, RSQTR_NadeShow; owner 2026-11-03). A carrier only: the wire sphere with
+// the invisible skin; RSQTR_NadeShow swaps in the grenade mesh and skin by path (BD22 VR Reloaded's
+// models/bd/Grenade/nade.md3, else RSQ Grenade's models/rsqgn/nade.md3, the same file) with A_ChangeModel. Frame 2 (ring
+// and spoon on), its body centred on the actor: Offset = -(28.53, -0.02, -1.28), measured with Grenade/tools/md3info.py.
+Model RSQTR_NadeShow
+{
+	Path "models/rsqtr"
+	Model 0 "rtwire.obj"
+	Skin 0 "rtinvis.png"
+	Scale 1.0 1.0 1.0
+	Offset -28.53 0.02 1.28
+	NoInterpolation
+	FrameIndex RTGN A 0 2
+}
+
+// THE HOLSTER TIP'S GHOST HAND (ghost.zs RSQTR_GhostHand; 11-08). A carrier only, as
+// RSQTR_NadeShow: the wire sphere with the invisible skin; the ghost swaps in Brutal Doom VR's FBX hand by path
+// (models/rsq/fbx/fbx_oh_free_R.md3, fbx_hand.png) with A_ChangeModel. Frame 1: the fist BD's own RSQ_GunSide RQGF draws.
+// Scale and Offset are BD's hand block's (RSQTRLAY: -1 1 1 / 0 -24 -10), the numbers RSQTR_GhostHand.Pose solves with.
+Model RSQTR_GhostHand
+{
+	Path "models/rsqtr"
+	Model 0 "rtwire.obj"
+	Skin 0 "rtinvis.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex RSTM A 0 1
+}
+
+// THE AMMO POUCH on the belt (RSQTR_PouchShow, rig.zs DrawPouch): tools/gen_pouch.py, map units at scale 1 (5 x 8 x 10 cm),
+// centred, X out from the belt.
+Model RSQTR_PouchShow
+{
+	Path "models/rsqtr"
+	Model 0 "rtpouch.md3"
+	Skin 0 "rtpouch.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RTGN A 0 0
+}
+
+// ---- VANILLA (tools/vanilla_holsters.py; do not edit by hand) ----
+// THE VANILLA GUNS ON THE BODY (owner 11-04): BD22 VR's held meshes, one frame each, carried by RSQTR_VH_* (vanilla.zs),
+// so the rig draws them with no Brutal Doom loaded. From 01_brutal22test6.pk3 -> 03_BD22_VR-Reloaded_2.0.3u.pk3.
+// Pistol wears BrutalPistol's held mesh (2IST E, models/bd/BrutalPistol/BrutalPistol.md3)
+Model RSQTR_VH_Pistol
+{
+	Path "models/rsqtr/vanilla"
+	Model 0 "pistol_0.md3"
+	Skin 0 "pistol_0.png"
+	Scale -1 1 1
+	Offset 0.82 -8.333 0
+	ZOffset -1.408
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RTGN A 0 0
+}
+// Shotgun wears Shot_Gun's held mesh (SHTN A, models/bd/ShotGun/Shotgun.md3)
+Model RSQTR_VH_Shotgun
+{
+	Path "models/rsqtr/vanilla"
+	Model 0 "shotgun_0.md3"
+	Skin 0 "shotgun_0.png"
+	Scale -1 1 1
+	Offset -3.502 -4.257 0
+	ZOffset -8.973
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RTGN A 0 0
+}
+// SuperShotgun wears SSG's held mesh (SHTN A, models/bd/SSG/SSG.md3)
+Model RSQTR_VH_SuperShotgun
+{
+	Path "models/rsqtr/vanilla"
+	Model 0 "supershotgun_0.md3"
+	Skin 0 "supershotgun_0.png"
+	Scale -1 1 1
+	Offset -3.813 -3.959 0
+	ZOffset -12.773
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RTGN A 0 0
+}
+// Chaingun wears Minigun's held mesh (CHAG A, models/bd/Minigun/Minigun.md3)
+Model RSQTR_VH_Chaingun
+{
+	Path "models/rsqtr/vanilla"
+	Model 0 "chaingun_0.md3"
+	Skin 0 "chaingun_0.png"
+	Scale -1 1 1
+	Offset -1.156 -5.106 0
+	ZOffset -1.923
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RTGN A 0 0
+}
+// RocketLauncher wears Rocket_Launcher's held mesh (MISS W, models/bd/RPG/RPG.md3)
+Model RSQTR_VH_RocketLauncher
+{
+	Path "models/rsqtr/vanilla"
+	Model 0 "rocketlauncher_0.md3"
+	Skin 0 "rocketlauncher_0.png"
+	Scale -1 1 1
+	Offset 0.259 -4.608 0
+	ZOffset 0.657
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RTGN A 0 0
+}
+// PlasmaRifle wears Plasma_Gun's held mesh (PRSG F, models/bd/Plasma_Gun/Plasma.md3)
+Model RSQTR_VH_PlasmaRifle
+{
+	Path "models/rsqtr/vanilla"
+	Model 0 "plasmarifle_0.md3"
+	Skin 0 "plasmarifle_0.png"
+	Scale -1 1 1
+	Offset -0.978 -4.369 0
+	ZOffset -0.265
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RTGN A 0 0
+}
+// BFG9000 wears BIG_FUCKING_GUN's held mesh (BFGN A, models/bd/BFG/BFG.md3)
+Model RSQTR_VH_BFG9000
+{
+	Path "models/rsqtr/vanilla"
+	Model 0 "bfg9000_0.md3"
+	Skin 0 "bfg9000_0.png"
+	Scale -1 1 1
+	Offset -0.338 -2.964 0
+	ZOffset -0.782
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RTGN A 0 0
+}
+// Chainsaw wears Chain_saw's held mesh (PAWG A, models/bd/Chain_saw/Chain_saw.md3)
+Model RSQTR_VH_Chainsaw
+{
+	Path "models/rsqtr/vanilla"
+	Model 0 "chainsaw_0.md3"
+	Skin 0 "chainsaw_0.png"
+	Scale -1.5 1.5 1.5
+	Offset 3.195 9.817 0
+	ZOffset -13.64
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RTGN A 0 0
+}
+// ---- END VANILLA ----
+
 // RSQ_Avatar -- the pieces' models. GENERATED by tools/bake.py -- DO NOT EDIT BY HAND.
 //
 // USEACTORPITCH and USEACTORROLL: the script aims every piece with all three angles.

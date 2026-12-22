@@ -4,10 +4,10 @@ A whole body in VR for stock QuestZDoom 17.3: a torso, arms that run from your s
 legs that bend when you crouch and step when you walk, and in mirrors a head. It is solved every tic from the headset
 and the two controllers. ZScript and lumps only; no engine changes.
 
-**RSQ_Avatar.pk3 is the new Tactical Rig.** It has RSQ Tactical Rig built in: the holsters, keyring, cigarette,
-mirror and recenter are all there, worn on this body. Load it **instead of** RSQ_TacticalRig.pk3, never beside it
-(the two define the same classes and the game will not start). RSQ_TacticalRig.pk3 is still built and still works
-alone, exactly as before.
+**RSQ_Avatar.pk3 is the body and what hangs on it.** It carries its own copy of RSQ Tactical Rig's holsters,
+keyring, cigarette, mirror and recenter, under the same setting, class and event names, worn on this body. Load it
+**instead of** RSQ_TacticalRig.pk3, never beside it (the two define the same classes and the game will not start).
+RSQ_TacticalRig.pk3 is a separate mod, still built from its own folder, and nothing here changes it.
 
 ![RSQ Avatar: the body from five sides](docs/render_body.png)
 
@@ -68,10 +68,11 @@ forearm to that wrist. `main` is the gun hand, `off` the other. No set ships thi
 | Arms solved to your real hand positions, elbows that bend the right way | The body's heading: it turns with the stick, not with your head, and recenters with both hands to the chest |
 | Legs that follow a real crouch and walk under you | The mirror, the held gun shown in map mirrors, the sprite marine kept out of them |
 | Parts you cannot see are not drawn | The honest head pitch the torso's fade and the cull both read |
-| | The rig torso's two signals, now on this body: blue plates with blue armour, red breathing at low health (the rig's own threshold) |
+| | The two body signals: blue plates with blue armour, red breathing at low health (Low Health Glow, `rsqtr_vest_low`) |
 
-While the Avatar's torso is worn, the rig's own torso and helmet stand down. Turn **Torso** off in RSQ Avatar and
-the rig's torso and helmet come back, with the Avatar's arms and legs still on if you want them.
+The Tactical Rig's own torso and helmet are not in this pack (2026-12-21): this body is the only one. Its nine
+settings (`rsqtr_vest`, `rsqtr_vest_u`, `rsqtr_vest_style`, `rsqtr_helmet` and the rest) went with it; a value left in
+a settings file is ignored. Gun throwing's tracker, retired on 2026-12-14, is gone too. The mod's mirror shows this body.
 
 ## Options
 
@@ -141,9 +142,11 @@ are a first guess), frame rate on a Quest (the rig draws in software), and how t
 - **Weapon sets that draw their own hands** show two pairs until the set ships an `RSQAVHND` lump, or you turn
   Hands off. None of the series' sets ships one yet.
 - **Fingertips on a particular gun**: the poses are the FBX hand's, and this suit's fingers are longer (above).
-- **Holsters stay where the rig hangs them.** Standing, they sit on this body's hips, chest and shoulders. In a real
-  crouch the body ducks with your head and the holsters keep the rig's own height rule.
-- **The mouth cigarette in mirrors** is placed for the rig's helmet, a little lower than this head's mouth.
+- **Holsters are measured from this body** (2026-12-21): every place on the rig hangs from the point where the
+  body's eyes are when it looks level, worked out once a tic with the body itself, so a holster stays on the hip, chest
+  or shoulder drawn through a nod, a lean and a crouch. Standing level that is the same point as before, so a place a
+  player moved has not moved. Seated, or with the body off, places hang from the head as they did. Rig run only; not
+  yet judged in a headset.
 - **Net games**: only the player at this machine gets a body, and it is off in a net game unless Net Games is on.
 - **No bones.** The first build bent skinned IQM limbs by keyframe. On the rig the renderer never applies an IQM's
   bones (Mesa reports the bone buffer mapped twice), so every piece here is a rigid MD3 and a limb is two of them.
@@ -153,8 +156,8 @@ are a first guess), frame rate on a Quest (the rig draws in software), and how t
 
     python3 tools/build_all.py Avatar        # or Avatar/build.sh
 
-writes `pk3/RSQ_Avatar.pk3`: this folder laid over TacticalRig exactly as that mod ships. Lumps both have are merged
-at build time (`merge()` in tools/build_all.py), so neither folder holds a copy of the other's text.
+writes `pk3/RSQ_Avatar.pk3` from this folder alone. Since 2026-12-21 the folder holds everything the pack ships,
+its copy of the holster code included (`zscript/rsqtr/`); nothing is taken from `TacticalRig/` at build time.
 
 The models, `MODELDEF.txt` and `zscript/rsqav/consts.zs` are generated:
 
