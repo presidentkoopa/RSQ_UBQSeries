@@ -42,6 +42,8 @@ class RSQLT_BusMon play
 	int wipeStart, wipeStamp;
 	int code;
 	bool want;              // picked by this round of BusSelect
+	transient State tellSt; // the state its attack tell was last worked out for (BusState), and the answer
+	transient bool tellOn;
 }
 
 extend class RSQLT_Handler
@@ -295,10 +297,15 @@ extend class RSQLT_Handler
 			case 11:    // Abyss: its second life
 				return b.rose;
 		}
-		// every other tier: the tell while it winds up an attack (Blue: the charge)
-		if (mo.MissileState && Actor.InStateSequence(mo.CurState, mo.MissileState)) return true;
-		if (mo.MeleeState && Actor.InStateSequence(mo.CurState, mo.MeleeState)) return true;
-		return false;
+		// every other tier: the tell while it winds up an attack (Blue: the charge). The answer hangs on the state it stands
+		// in alone, and it stands in one for several tics: the two walks along its attack are made when the state changes
+		if (b.tellSt != mo.CurState)
+		{
+			b.tellSt = mo.CurState;
+			b.tellOn = (mo.MissileState && Actor.InStateSequence(mo.CurState, mo.MissileState))
+				|| (mo.MeleeState && Actor.InStateSequence(mo.CurState, mo.MeleeState));
+		}
+		return b.tellOn;
 	}
 
 	void BusApply(RSQLT_BusMon b)
