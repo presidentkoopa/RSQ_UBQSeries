@@ -61,3 +61,26 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+# ---- THE THIN LETTERS (the title screen): design/arcade_systems/art_scripts/thin.py's strokes as one texture a letter.
+# graphics/rsqas/RQTBnnn.png (big: the game's name) and RQTSnnn.png (small: every other line), nnn the ASCII code.
+# White; the menu colours them as it draws (DTA_Color). The advance is in THIN below and in mainmenu.zs.
+THIN = {'B': (5.8, 3, 7), 'S': (2.6, 2, 5)}
+def thin_letters():
+    import importlib.util, numpy as np
+    from PIL import Image
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location('thin', os.path.join(here, '..', '..', 'design', 'arcade_systems', 'art_scripts', 'thin.py'))
+    thin = importlib.util.module_from_spec(spec); spec.loader.exec_module(thin)
+    out = os.path.join(here, '..', '..', 'ArcadeSystems', 'graphics', 'rsqas')
+    n = 0
+    for tag, (k, t, sp) in THIN.items():
+        for ch in thin.G:
+            m = thin.glyph(ch, k, t)
+            a = np.zeros(m.shape + (4,), np.uint8); a[m] = 255
+            Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQT%s%03d.png' % (tag, ord(ch)))); n += 1
+    print('thin letters', n)
+
+if __name__ == '__main__':
+    thin_letters()

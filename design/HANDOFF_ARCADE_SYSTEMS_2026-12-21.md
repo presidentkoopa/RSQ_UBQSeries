@@ -92,6 +92,18 @@
 >   the title menu. Dropping them was my mistake: his list of rows was a question about the standard ones, not an order
 >   to remove the others. **The title menu's rows: NEW GAME, LOAD GAME, TRAINING ROOM, MEMORY CARD, RADIO, RANKING,
 >   OPTIONS, CREDITS, QUIT.** Never remove a row, a feature or a design element he has seen without his word for it.
+> - **The title screen is in the pack, 20:10 (newest).** Owner 20:02: the mock-up's rows plus Training Room ("option
+>   A"); also "where the hell is anything from the Renders folder i sent you? why is nothing fucking done?". **From here
+>   the renders' screens are built in the game, one at a time, each sent to him as a rig picture; no more mock-ups,
+>   sheets or research before a screen exists.** Built: `zscript/rsqas/mainmenu.zs` (`RSQAS_MainMenu`, replaces the
+>   game's MainMenu; thin letters as textures RQTB/RQTS from `gen_art.py thin_letters`; rows GAME START, ARCADE ROUTE,
+>   TRAINING ROOM (only with RSQ Controls loaded), MEMORY CARD (the load screen), RADIO and RANKING (dim, not built),
+>   OPTION; the map count is real), the menu always up on the title map (`RSQAS_Title.UiTick`), and the marine:
+>   RSQ Avatar's 15 pieces posed once with the Silvergun by `tools/arcade/pose_avatar.py` into `models/rsqas`.
+>   Rig: title pictures alone and with Glow In The Dark + Environment; the route (5 picks, route clear) and the straight
+>   run still pass. NOT checked: pressing the rows (no input on the rig), the menu beside Controls' first-launch
+>   screen, the headset's 4.0:4.5 panel (the rig's picture is square). Known: the name's line crosses the marine's
+>   legs; VER 3.00 and CREDITS 00 are stand-ins; no boot intro yet.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

@@ -47,3 +47,10 @@ OptionMenu "RSQAS_Test"
 	// tip: 0 draws a new route each time. Any other number gives the same route to everyone with the same maps loaded.
 	NumberField "Seed", "rsqas_seed", 0, 999999
 }
+
+// The title screen (zscript/rsqas/mainmenu.zs): our own rows, drawn by the class over the title map. The game's own
+// main menu is replaced whole; its New Game, Load Game and Options screens are reached from our rows.
+ListMenu "MainMenu"
+{
+	Class "RSQAS_MainMenu"
+}
