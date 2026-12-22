@@ -104,10 +104,69 @@ extend class RSTL_Handler
 		}
 		return done;
 	}
+	// AT WHAT HEIGHTS A LEDGE CAN BE (rebuild lane 2026-12-22). The bits above clear a wall with no ledge near; but on a wall that
+	// has one the shader looked through nine texels at every height of it, and on 30 to 80 of 100 wall pixels it found
+	// nothing: the ledge was 100 units further up, or belonged to the wall round the corner. So for every line, and
+	// every texel it passes through, the edges that RF_LedgeAt could take there: along the line (0.94 in the shader), and
+	// through some place on it in that texel (1.25), each with a little to spare. Per texel and layer their heights,
+	// when there are one or two, else the lowest and the highest: RF_Ledge does not look when its pixel is out of reach of them (RF_LedNone). It hangs on
+	// the painted numbers and the lines alone, never on where a floor is now, so a lift or a door cannot make it wrong.
+	transient Array<int> glLAll, glHLo, glHHi, glHMore, glQHave;      // heights + 2048; texel * 2 + layer; glQ*: texel * 4 + layer * 2 + which, its direction as painted
+	transient Array<double> glQx, glQy;
+	int LedgeHeights(Line l, double x0, double y1)
+	{
+		double ll = l.delta.Length();
+		if (ll < 0.01) return 1;
+		double ax = l.v1.p.x - x0, ay = l.v1.p.y - (y1 - SHEET), dx = l.delta.x, dy = l.delta.y, nx = -dy / ll, ny = dx / ll;      // in the cell, y up
+		int i0 = max(0, int(floor((min(ax, ax + dx) - 0.1) / TEXEL))), i1 = min(G - 1, int(floor((max(ax, ax + dx) + 0.1) / TEXEL)));
+		int j0 = max(0, int(floor((min(ay, ay + dy) - 0.1) / TEXEL))), j1 = min(G - 1, int(floor((max(ay, ay + dy) + 0.1) / TEXEL)));
+		int done = 1;
+		for (int j = j0; j <= j1; j++)
+			for (int i = i0; i <= i1; i++)
+			{
+				done++;
+				// the piece of the line in this texel (and a tenth of a unit round it: a line on the seam is in both)
+				double ua = 0, ub = 1, lx = i * TEXEL - 0.1, hx = (i + 1) * TEXEL + 0.1, ly = j * TEXEL - 0.1, hy = (j + 1) * TEXEL + 0.1;
+				if (abs(dx) > 0.0001) { double p = (lx - ax) / dx, q = (hx - ax) / dx; ua = max(ua, min(p, q)); ub = min(ub, max(p, q)); }
+				else if (ax < lx || ax > hx) continue;
+				if (abs(dy) > 0.0001) { double p = (ly - ay) / dy, q = (hy - ay) / dy; ua = max(ua, min(p, q)); ub = min(ub, max(p, q)); }
+				else if (ay < ly || ay > hy) continue;
+				if (ua > ub) continue;
+				int me = ((G - 1 - j) * G + i) * 2;
+				for (int m = 0; m < 9; m++)
+				{
+					int ci = i + m % 3 - 1, cj = j + m / 3 - 1, o = TexAt(ci, G - 1 - cj);
+					double rx = ax - (ci + 0.5) * TEXEL, ry = ay - (cj + 0.5) * TEXEL;
+					for (int k = 0; k < 4; k++)
+					{
+						int at = o * 6 + (k >> 1) * 3 + (k & 1), dq = EdgeD(at);
+						if (!dq) { k |= 1; continue; }                // no nearer one, no further one either
+						done++;
+						int qi = o * 4 + k;
+						if (!glQHave[qi]) { glQHave[qi] = 1; double a = EdgeA(at) * 1.40625; glQx[qi] = cos(a); glQy[qi] = sin(a); }
+						double ex = glQx[qi], ey = glQy[qi];
+						if (abs(ex * nx + ey * ny) < 0.93) continue;
+						double f = rx * ex + ry * ey - (dq - 1) * 0.25, fs = dx * ex + dy * ey, fa = f + fs * ua, fb = f + fs * ub;
+						if (min(fa, fb) > 1.3 || max(fa, fb) < -1.3) continue;
+						int h = EdgeH(at), s2 = me + (k >> 1);
+						if (!h) continue;
+						// (a third height: then only the lowest and the highest are kept)
+						if (glHHi[s2] && glHLo[s2] != glHHi[s2] && h != glHLo[s2] && h != glHHi[s2]) glHMore[s2] = 1;
+						if (h < glHLo[s2]) glHLo[s2] = h;
+						if (h > glHHi[s2]) glHHi[s2] = h;
+					}
+				}
+			}
+		return done;
+	}
 	int LedgeBits(int idx, int x, int y)
 	{
-		if (glPoly || x == 0 || y == 0 || x == G - 1 || y == G - 1) return 0;
+		if (glPoly) return 0;
 		if (glMn[idx] > 0.9e6) return 0;            // no line passes here: no wall, nobody asks
+		return (x == 0 || y == 0 || x == G - 1 || y == G - 1 ? 0 : LedgeBitsNear(idx)) | (glHHi[idx * 2] ? 0 : 64) | (glHHi[idx * 2 + 1] ? 0 : 128);
+	}
+	int LedgeBitsNear(int idx)
+	{
 		int b = 192;
 		double lo = glMn[idx] + 1.9, hi = glMx[idx] - 1.9;
 		for (int dy = -G; dy <= G; dy += G)
@@ -120,6 +179,12 @@ extend class RSTL_Handler
 			}
 		return b;
 	}
+	// THE TWO TEXELS ROUND THE CELL (rebuild lane 2026-12-22): the tables below ask a place's nine texels, and at a cell's rim
+	// some of them are the next cell's. Their edges are worked out here as well, from the same lines in the same order, so
+	// they are the numbers the next cell paints. The sectors those edges take their heights from count as this cell's
+	// (glRimSec): when one of them moves, both cells are worked out again. Column i, row j (down); inside: the cell's own.
+	transient Array<int> glRimSec;
+	int TexAt(int i, int j) { return i >= 0 && i < G && j >= 0 && j < G ? j * G + i : G * G + (j + 2) * (G + 4) + i + 2; }
 	int EdgeH(int at) { return glEd[at] <= GL_EDGE ? clamp(int(floor(glEh[at] + 0.5)) + 2048, 1, 4095) : 0; }
 	void EdgeAdd(int base, double d, double nx, double ny, double h)
 	{
@@ -295,27 +360,28 @@ extend class RSTL_Handler
 	// THE CORNER TABLE (rebuild lane 2026-12-22; field.glsl RF_OpTab has the why): for every corner of the cell just worked
 	// out, the sill and the lintel of its opening, by RF_Opening's own steps on the very numbers the pictures are painted
 	// from (EdgeD, EdgeA, EdgeH), so the shader reads what it would have found. Left out, and looked for by the shader as
-	// before: a corner whose nine texels are not all in this cell, and one that stands within a hair of a limit, where the
+	// before: a corner that stands within a hair of a limit, where the
 	// graphics card's rounding could fall on the other side of it. field.zs OpenPaint puts them in the picture.
 	const OP_HAIR = 0.02;
+	const OP_LED = 0x1000000;
 	transient Array<int> glOpFirst, glOpCount, glOpKey, glOpVal;      // a cell's: key = place in 14ths of a texel + 1, x << 12 | y; val = sill + 2048 << 12 | lintel + 2048, 0 none
 	void OpenTable(int t, int nn, double y1)
 	{
 		while (glOpFirst.Size() <= t) { glOpFirst.Push(0); glOpCount.Push(0); }
 		glOpFirst[t] = glOpKey.Size();
+		int opAll = glOpKey.Size();
 		int tx0 = glCx[t] * G, ty1 = int(y1 / TEXEL) - 1, cnt = 0;       // the west texel, and the north one, on the map
 		for (int idx = 0; idx < nn; idx++)
 		{
 			if (!glCn[idx]) continue;
 			int c = glCn[idx] - 1, ox = c / 15, oy = c % 15;
 			int bi = idx % G + (ox == 14 ? 1 : 0), bj = idx / G - (oy == 14 ? 1 : 0);      // the texel RF_Opening looks round
-			if (bi < 1 || bj < 1 || bi > G - 2 || bj > G - 2) continue;
 			double fx = (ox == 14 ? 0.0 : ox / 14.0) - 0.5, fy = (oy == 14 ? 0.0 : oy / 14.0) - 0.5;
 			int zs = 0, zl = 0; bool sure = true;
 			for (int i = 0; i < 9 && sure; i++)
 			{
 				int di = i % 3 - 1, dj = i / 3 - 1;                      // dj: north is up, the picture's rows run south
-				int e6 = ((bj - dj) * G + bi + di) * 6;
+				int e6 = TexAt(bi + di, bj - dj) * 6;
 				double rx = (fx - di) * 16.0, ry = (fy - dj) * 16.0;
 				double far = sqrt(rx * rx + ry * ry) + 1.32;
 				for (int layer = 0; layer < 2 && sure; layer++)
@@ -347,7 +413,25 @@ extend class RSTL_Handler
 			int kx = (((tx0 + idx % G) & 255) * 14 + ox) % 3584 + 1, ky = (((ty1 - idx / G) & 255) * 14 + oy) % 3584 + 1;
 			glOpKey.Push((kx << 12) | ky); glOpVal.Push((zs << 12) | zl); cnt++;
 		}
-		glOpCount[t] = cnt;
+		// and the ledges' heights (LedgeHeights), for the texels whose bits do not already say none: OP_LED marks them
+		if (!glPoly)
+			for (int y = 0; y < G; y++)
+				for (int x = 0; x < G; x++)
+				{
+					int idx = y * G + x;
+					if (glMn[idx] > 0.9e6) continue;
+					int none = LedgeBits(idx, x, y);
+					for (int layer = 0; layer < 2; layer++)
+					{
+						if ((none & (64 << layer)) || !glHHi[idx * 2 + layer]) continue;
+						glOpKey.Push(OP_LED | ((2 + layer) << 16) | (((ty1 - y) & 255) << 8) | ((tx0 + x) & 255));
+						// the higher first: these two heights and no other. The lower first (or both the same): all from the one to the other
+						int lo = glHLo[idx * 2 + layer], hi = glHHi[idx * 2 + layer];
+						glOpVal.Push(glHMore[idx * 2 + layer] ? (lo << 12) | hi : (hi << 12) | lo);
+					}
+				}
+		glOpCount[t] = glOpKey.Size() - opAll;
+		if (rstl_debug) Console.Printf("RSTL glow cell %d %d: %d corners and %d ledge heights for the table", glCx[t], glCy[t], cnt, glOpCount[t] - cnt);
 	}
 
 	void PlaneGlowTick()
@@ -410,7 +494,9 @@ extend class RSTL_Handler
 			if (glThin.Size() != nn) glThin.Resize(nn);
 			if (glUseT.Size() != nn) glUseT.Resize(nn);
 			if (glMn.Size() != nn) { glMn.Resize(nn); glMx.Resize(nn); glTopF.Resize(nn); glLowC.Resize(nn); }
-			if (glEd.Size() != nn * 6) { glEd.Resize(nn * 6); glEx.Resize(nn * 6); glEy.Resize(nn * 6); glEh.Resize(nn * 6); }
+			int ne = nn + (G + 4) * (G + 4);
+			if (glEd.Size() != ne * 6) { glEd.Resize(ne * 6); glEx.Resize(ne * 6); glEy.Resize(ne * 6); glEh.Resize(ne * 6); }
+			if (glAt == 0) { for (int k = nn * 6; k < ne * 6; k++) glEd[k] = 1000; glRimSec.Clear(); }
 			if (useLine.Size() != level.lines.Size()) UseBuild();
 			while (left > 0 && glAt < nn)
 			{
@@ -425,7 +511,7 @@ extend class RSTL_Handler
 				else if (sec.floorplane.isSlope() || sec.ceilingplane.isSlope()) glTS[idx] = -2;
 				else glTS[idx] = sec.Index();
 			}
-			if (glAt >= nn) { glStage = 1; glAt = 0; glL.Clear(); glLff.Clear(); glLbf.Clear(); glLfc.Clear(); glLbc.Clear(); glLsolid.Clear(); }
+			if (glAt >= nn) { glStage = 1; glAt = 0; glLAll.Clear(); glL.Clear(); glLff.Clear(); glLbf.Clear(); glLfc.Clear(); glLbc.Clear(); glLsolid.Clear(); }
 			return;
 		}
 		if (glStage == 1)
@@ -439,6 +525,7 @@ extend class RSTL_Handler
 				double ax = l.v1.p.x, ay = l.v1.p.y, bx = l.v2.p.x, by = l.v2.p.y;
 				if (max(ax, bx) + GL_FAR < x0 || min(ax, bx) - GL_FAR > x1 || max(ay, by) + GL_FAR < y0 || min(ay, by) - GL_FAR > y1) continue;
 				left -= LedgeSpan(l, x0, y0, x1, y1);
+				if (max(ax, bx) + 1 >= x0 && min(ax, bx) - 1 <= x1 && max(ay, by) + 1 >= y0 && min(ay, by) - 1 <= y1) glLAll.Push(l.Index());
 				Sector fs = l.frontsector, bs = l.backsector;
 				if (!fs || fs == bs) continue;
 				double ff = fs.floorplane.ZatPoint(l.v1.p), fc = fs.ceilingplane.ZatPoint(l.v1.p);
@@ -467,6 +554,36 @@ extend class RSTL_Handler
 				bool solid = glLsolid[li] != 0;
 				bool fe = solid || abs(ff - bf) >= 0.5, ce = solid || abs(fc - bc) >= 0.5;      // an edge of the floor, of the ceiling
 				double ll = sqrt(l2);
+				if (fe || ce)
+				{
+					int ri0 = max(-2, int(floor((min(ax, bx) - GL_EDGE - 1 - x0) / TEXEL))), ri1 = min(G + 1, int(floor((max(ax, bx) + GL_EDGE + 1 - x0) / TEXEL)));
+					int rj0 = max(-2, int(floor((y1 - max(ay, by) - GL_EDGE - 1) / TEXEL))), rj1 = min(G + 1, int(floor((y1 - min(ay, by) + GL_EDGE + 1) / TEXEL)));
+					bool rim = false;
+					for (int j = rj0; j <= rj1; j++)
+						for (int i = ri0; i <= ri1; i++)
+						{
+							if (i >= 0 && i < G && j >= 0 && j < G) { i = G - 1; continue; }
+							left--;
+							// (word for word the cell's own, below)
+							double wx = x0 + (i + 0.5) * TEXEL - ax, wy = y1 - (j + 0.5) * TEXEL - ay;
+							double tu = (wx * dx + wy * dy) / ll;
+							if (tu < 0.5 || tu > ll - 0.5) continue;
+							double fx = dx / ll * tu - wx, fy = dy / ll * tu - wy;
+							double pd = sqrt(fx * fx + fy * fy);
+							if (pd > GL_EDGE) continue;
+							if (pd < 0.05) { fx = -dy / ll; fy = dx / ll; } else { fx /= pd; fy /= pd; }
+							int rb = TexAt(i, j) * 6;
+							if (fe) EdgeAdd(rb, pd, fx, fy, max(ff, bf));
+							if (ce) EdgeAdd(rb + 3, pd, fx, fy, min(fc, bc));
+							rim = true;
+						}
+					if (rim)
+					{
+						int s0 = l.frontsector.Index(), s1 = l.backsector ? l.backsector.Index() : s0;
+						if (glRimSec.Find(s0) == glRimSec.Size()) glRimSec.Push(s0);
+						if (glRimSec.Find(s1) == glRimSec.Size()) glRimSec.Push(s1);
+					}
+				}
 				int i0 = max(0, int(floor((min(ax, bx) - GL_FAR - x0) / TEXEL))), i1 = min(G - 1, int(floor((max(ax, bx) + GL_FAR - x0) / TEXEL)));
 				int j0 = max(0, int(floor((y1 - max(ay, by) - GL_FAR) / TEXEL))), j1 = min(G - 1, int(floor((y1 - min(ay, by) + GL_FAR) / TEXEL)));
 				for (int j = j0; j <= j1; j++)
@@ -571,7 +688,21 @@ extend class RSTL_Handler
 						glPd[idx] = d; glPt[idx] = 1 + (dx + 3) * 7 + (dy + 3);
 					}
 			}
-			if (glAt >= nc) glStage = 4;
+			if (glAt >= nc) { glStage = 4; glAt = 0; }
+			return;
+		}
+		if (glStage == 4)
+		{
+			// AT WHAT HEIGHTS A LEDGE CAN BE (LedgeHeights, above)
+			if (glHLo.Size() != nn * 2) { glHLo.Resize(nn * 2); glHHi.Resize(nn * 2); glHMore.Resize(nn * 2); int nq = (nn + (G + 4) * (G + 4)) * 4; glQHave.Resize(nq); glQx.Resize(nq); glQy.Resize(nq); }
+			if (glAt == 0)
+			{
+				for (int k = 0; k < nn * 2; k++) { glHLo[k] = 4096; glHHi[k] = 0; glHMore[k] = 0; }
+				for (int k = 0; k < glQHave.Size(); k++) glQHave[k] = 0;
+			}
+			int na = glPoly ? 0 : glLAll.Size();
+			while (left > 0 && glAt < na) left -= LedgeHeights(level.lines[glLAll[glAt++]], x0, y1);
+			if (glAt >= na) { glStage = 5; glAt = 0; }
 			return;
 		}
 		// the corners that fall in this cell
@@ -665,6 +796,12 @@ extend class RSTL_Handler
 			bool have = false;
 			for (int k = 0; k < ns && !have; k++) if (glSecs[glSecFirst[t] + k] == ts) have = true;
 			if (!have) { glSecs.Push(ts); ns++; }
+		}
+		for (int r = 0; r < glRimSec.Size(); r++)
+		{
+			bool have = false;
+			for (int k = 0; k < ns && !have; k++) if (glSecs[glSecFirst[t] + k] == glRimSec[r]) have = true;
+			if (!have) { glSecs.Push(glRimSec[r]); ns++; }
 		}
 		glSecCount[t] = ns;
 		glSum[t] = GlowSum(t);

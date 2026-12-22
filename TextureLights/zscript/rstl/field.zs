@@ -142,7 +142,10 @@ extend class RSTL_Handler
 	int skStrikeAt; Vector2 skStrikeXY;      // the last lightning strike: when and where (for the sky)
 	// the corner table (glow.zs OpenTable): what stands in each of its places (0 free), and for
 	// each cell of the picture its places, the glow cell (+ 1) and version its corners are from, and the one painted but not yet entered
-	const OP_ROW = 122; const OP_N = 16384;
+	// (rows 58 to 185: the ledges' heights, 16384 places; rows 186 to 249: the corners, 8192. The numbers' marker says in its
+	// green which of them the map has room for beside the palette: 4 the ledges, 8 the corners.)
+	const OP_ROW = 58; const OP_LN = 16384; const OP_CN = 8192; const OP_N = 24576;
+	ui transient int opN;
 	ui transient Array<int> opKey, opNext;                   // opNext: the next place (+ 1) of the same cell, 0 the last
 	ui transient int opT[64], opV[64], opPT[64], opPV[64], opHead[64], opNow, opNowV;
 	ui void OpenReset()
@@ -166,9 +169,11 @@ extend class RSTL_Handler
 		opHead[c] = 0;
 	}
 	// ... and enter only once the whole of it is up, a painting later.
+	// which of the two tables the palette leaves room for (4 the ledges: up to 4,608 sectors; 8 the corners: 15,360)
+	ui int OpenRoom() { int n = level.sectors.Size(); return (n <= 4608 ? 4 : 0) | (n <= 15360 ? 8 : 0); }
 	ui void OpenEnter()
 	{
-		if (level.sectors.Size() > ((OP_ROW - 4) / 3) * 256) return;      // the palette needs these rows (a map of 9,984 sectors and more)
+		int has = OpenRoom();
 		for (int c = 0; c < 64; c++)
 		{
 			if (!opPT[c]) continue;
@@ -178,9 +183,22 @@ extend class RSTL_Handler
 			for (int j = 0; j < glOpCount[t]; j++)
 			{
 				int k = glOpKey[glOpFirst[t] + j], v = glOpVal[glOpFirst[t] + j];
-				int h = ((k >> 12) * 613 + (k & 4095) * 1753) & (OP_N - 1), at = -1; bool have = false;
-				for (int p = 0; p < 2 && !have; p++) { int i = (h + p) & (OP_N - 1); if (opKey[i] == k) have = true; else if (at < 0 && !opKey[i]) at = i; }
-				if (have || at < 0) continue;
+				int h, first = 0, size = OP_LN;
+				if (k & OP_LED)
+				{
+					if (!(has & 4)) continue;
+					k &= 0xFFFFFF;
+					h = (k & 255) * 37 + ((k >> 8) & 255) * 1031 + (k >> 16) * 7919;
+				}
+				else
+				{
+					if (!(has & 8)) continue;
+					first = OP_LN; size = OP_CN;
+					h = (k >> 12) * 613 + (k & 4095) * 1753;
+				}
+				int at = -1; bool have = false;
+				for (int p = 0; p < 4 && !have; p++) { int i = first + ((h + p) & (size - 1)); if (opKey[i] == k) have = true; else if (at < 0 && !opKey[i]) at = i; }
+				if (have || at < 0) { opN += have ? 0 : 1; continue; }
 				opKey[at] = k; opNext[at] = opHead[c]; opHead[c] = at + 1;
 				int x = (at & 127) * 2, y = OP_ROW + (at >> 7);
 				Fill(fCh, x + 1, y, x + 2, y + 1, 0xFF000000 | v);
@@ -608,7 +626,7 @@ extend class RSTL_Handler
 			}
 			for (; n < 6; n++) { Fill(fCh, 32 + n, 250, 33 + n, 251, 0xFF000000); Fill(fCh, 32 + n, 252, 33 + n, 253, 0xFF000000); }
 		}
-		Fill(fCh, 15, 250 + 0, 16, 250 + 1, 0xFFFF00FF);
+		Fill(fCh, 15, 250 + 0, 16, 250 + 1, 0xFFFF00FF | (OpenRoom() << 8));      // (the green: OpenRoom; the readers of the marker ask for under a tenth)
 		Fill(fCh, 15, 250 + 3, 16, 250 + 4, 0xFF00FF00);
 		fCh.ClearTransform();
 

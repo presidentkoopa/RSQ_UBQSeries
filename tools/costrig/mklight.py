@@ -7,15 +7,17 @@ REP = {'CVARINFO.rstl': T + 'CVARINFO.txt', 'zscript/rstl/frames.zs': T + 'zscri
        'CVARINFO.txt': G + 'CVARINFO.txt', 'zscript/rsqne/handler.zs': G + 'zscript/rsqne/handler.zs', 'zscript/rsqne/beacons.zs': G + 'zscript/rsqne/beacons.zs'}
 GONE = {'graphics/rsqne/RSNEBEAM.png', 'sprites/rsqne/RSNRA0.png'}
 MENU_OUT = [b'tip: Over each door, in red digits: how many monsters wait close behind it.', b'Option "Door Numbers", "rstl_doornums", "OnOff"']
-# the shaders: his, with the corner table spliced in word for word from tools/field/field.glsl (2026-12-22). A full rebuild of them needs the
-# structure lane's inputs; RF_Opening in his pack is the source's, word for word, so the splice gives what a rebuild would.
-SRC = open(T + 'tools/field/field.glsl', encoding='latin-1').read().replace('\r\n', '\n')
+# the shaders: his, with every change made to tools/field/field.glsl since his pack was built (54a8cde9a) laid on: the source's own diff, each piece at the one
+# place in his world.fp and liquid.fp where its old text and the three lines round it stand, word for word (2026-12-22). A full rebuild needs the structure lane's inputs.
+import subprocess, difflib
+F = 'TextureLights/tools/field/field.glsl'; txt = lambda b: b.decode('latin-1').replace('\r\n', '\n').split('\n')
+OLD = txt(subprocess.check_output(['git', '-C', R, 'show', '54a8cde9a:' + F])); NEW = txt(open(R + '/' + F, 'rb').read())
 def splice(d):
-    t = d.decode('latin-1'); head = 'bool RF_Opening(vec2 cat, out float zs, out float zl)\n{\n\tif (RF_opOk && cat == RF_opAt) { zs = RF_opS; zl = RF_opL; return RF_opRes; }\n'
-    assert t.count(head) == 1 and '\r' not in t and 'RF_OpTab' not in t
-    a = SRC.index('// THE CORNER TABLE'); b = SRC.index('\n', SRC.index('if (RF_OpTab(cat')) + 1
-    t = t.replace(head, SRC[a:b]); c = lambda x: x[x.index(head):x.index('\n}\n', x.index(head))]
-    assert c(t) == c(SRC); return t.encode('latin-1')
+    t = '\n' + d.decode('latin-1') + '\n'; assert '\r' not in t; n = 0
+    for g in difflib.SequenceMatcher(None, OLD, NEW, autojunk=False).get_grouped_opcodes(3):
+        a = '\n' + '\n'.join(OLD[g[0][1]:g[-1][2]]) + '\n'; b = '\n' + '\n'.join(NEW[g[0][3]:g[-1][4]]) + '\n'
+        assert t.count(a) == 1, ('not in his shader once', t.count(a), a[:200]); t = t.replace(a, b); n += 1
+    print('  shader: %d changes laid on' % n); return t[1:-1].encode('latin-1')
 z = zipfile.ZipFile(sys.argv[1]); names = {i.filename for i in z.infolist()}
 for k in list(REP) + list(GONE): assert k in names, 'not in his pack: ' + k
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as o:

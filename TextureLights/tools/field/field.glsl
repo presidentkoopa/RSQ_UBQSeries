@@ -57,9 +57,11 @@ bool RF_weOk; float RF_weM, RF_weP;                                             
 #define RF_N18 texelFetch(hdrtex, RF_H(18, 0), 0).rgb
 #endif
 
+int RF_tabs;       // which tables the numbers hold beside the palette (field.zs OpenRoom): 4 the ledges' heights, 8 the corners
 bool RF_Mark(ivec2 at, bool green)
 {
 	vec3 a = texelFetch(hdrtex, at, 0).rgb;
+	if (!green) RF_tabs = int(a.g * 255.0 + 0.5);
 	return green ? (a.r < 0.1 && a.g > 0.9 && a.b < 0.1) : (a.r > 0.9 && a.g < 0.1 && a.b > 0.9);
 }
 
@@ -565,20 +567,21 @@ bool RF_EdgeGet(ivec2 w, bool top, int which, vec3 qa, out vec2 e, out float d)
 // false: no edge was found through the corner (zs, zl then say nothing).
 // THE CORNER TABLE (rebuild lane 2026-12-22): the answer below hangs on the corner alone, yet it was worked out for every
 // pixel within 40 units of one, from 18 to 40 reads. glow.zs OpenTable works it out ONCE a corner by these very rules
-// from the very numbers it paints, and field.zs keeps it in the free rows of the numbers (122 to 249; the palette
-// ends far above them on any map under 10,000 sectors): 16384 places, two texels each, by the corner's own place in
+// from the very numbers it paints, and field.zs keeps it in the free rows of the numbers (186 to 249; the palette
+// ends far above them on any map under 15,000 sectors): 8192 places, two texels each, by the corner's own place in
 // 14ths of a texel: first its key, then the sill and the lintel, + 2048 in 12 bits each, 0 none. A corner that is not there
-// (at the rim of a cell, too near one of the limits below, not painted yet) is looked for as before.
+// (too near one of the limits below, not painted yet, no place free) is looked for as before.
 bool RF_OpTab(vec2 cat, out float zs, out float zl, out bool any)
 {
 	zs = -1.0e6; zl = 1.0e6; any = false;
+	if ((RF_tabs & 8) == 0) return false;
 	ivec2 k = ivec2(floor(cat * 0.875 + 0.5));
 	k = k - 3584 * ivec2(floor(vec2(k) / 3584.0)) + 1;
-	int h = (k.x * 613 + k.y * 1753) & 16383;
+	int h = (k.x * 613 + k.y * 1753) & 8191;
 	ivec3 want = ivec3(k.x >> 4, ((k.x & 15) << 4) | (k.y >> 8), k.y & 255);
-	for (int i = 0; i < 2; i++)
+	for (int i = 0; i < 4; i++)
 	{
-		ivec2 at = RF_H((h & 127) * 2, 122 + (h >> 7));
+		ivec2 at = RF_H((h & 127) * 2, 186 + (h >> 7));
 		if (ivec3(texelFetch(hdrtex, at, 0).rgb * 255.0 + 0.5) == want)
 		{
 			ivec3 v = ivec3(texelFetch(hdrtex, at + ivec2(1, 0), 0).rgb * 255.0 + 0.5);
@@ -587,7 +590,7 @@ bool RF_OpTab(vec2 cat, out float zs, out float zl, out bool any)
 			if (b > 0) { zl = float(b - 2048); any = true; }
 			return true;
 		}
-		h = (h + 1) & 16383;
+		h = (h + 1) & 8191;
 	}
 	return false;
 }
@@ -732,6 +735,31 @@ float RF_LedgeAt(vec2 nb, vec2 tg, bool top, float reach)
 	return best;
 }
 
+// AT WHAT HEIGHTS A LEDGE CAN BE (glow.zs LedgeHeights has the story): true, no edge RF_LedgeAt could take in this texel
+// is within its reach of this pixel, so it need not look. Two reads for its nine to twenty. Not in the table (
+// not painted yet, a map with walls that travel): false, look.
+bool RF_LedNone(ivec2 t, bool top, float reach)
+{
+	if ((RF_tabs & 4) == 0) return false;
+	t &= 255;
+	ivec3 want = ivec3(top ? 3 : 2, t.y, t.x);
+	int h = (t.x * 37 + t.y * 1031 + want.r * 7919) & 16383;
+	for (int i = 0; i < 4; i++)
+	{
+		ivec2 at = RF_H((h & 127) * 2, 58 + (h >> 7));
+		if (ivec3(texelFetch(hdrtex, at, 0).rgb * 255.0 + 0.5) == want)
+		{
+			ivec3 v = ivec3(texelFetch(hdrtex, at + ivec2(1, 0), 0).rgb * 255.0 + 0.5);
+			vec2 e = vec2(float(v.r * 16 + (v.g >> 4) - 2048), float((v.g & 15) * 256 + v.b - 2048));
+			vec2 d = top ? pixelpos.y - e : e - pixelpos.y;                       // how far away each is, the way RF_LedgeAt looks
+			if (e.x > e.y) return (d.x < -0.5 || d.x >= reach) && (d.y < -0.5 || d.y >= reach);      // these two and no other
+			return max(d.x, d.y) < -0.5 || min(d.x, d.y) >= reach;               // all from the one to the other
+		}
+		h = (h + 1) & 16383;
+	}
+	return false;
+}
+
 const float RF_LEDGEGLOW = 32.0;       // how far down a wall the light of a ledge's line reaches
 float RF_Ledge(vec3 n, out vec3 c, float amount)
 {
@@ -748,9 +776,11 @@ float RF_Ledge(vec3 n, out vec3 c, float amount)
 	float reach = max(w1, RF_LEDGEGLOW);
 	// is there a ledge or an underside near at all? (glow.zs LedgeBits; structure lane 2026-12-21: one read, for the
 	// eighteen and more that found nothing on most walls)
-	int none = int(texelFetch(glstex, RF_W(ivec2(floor(pixelpos.xz / 16.0))) + ivec2(256, 0), 0).b * 255.0 + 0.5);
+	ivec2 tt = ivec2(floor(pixelpos.xz / 16.0));
+	int none = int(texelFetch(glstex, RF_W(tt) + ivec2(256, 0), 0).b * 255.0 + 0.5);
 	if (none > 191) return 0.0;
-	float vf = (none & 64) == 0 ? RF_LedgeAt(nb, tg, false, reach) : 1000.0, vc = none < 128 ? RF_LedgeAt(nb, tg, true, reach) : 1000.0;
+	float vf = (none & 64) == 0 && !RF_LedNone(tt, false, reach) ? RF_LedgeAt(nb, tg, false, reach) : 1000.0;
+	float vc = none < 128 && !RF_LedNone(tt, true, reach) ? RF_LedgeAt(nb, tg, true, reach) : 1000.0;
 	if (vf > 999.0 && vc > 999.0) return 0.0;
 	float lo = 1.0 - smoothstep(w0, w1, vf), hi = 1.0 - smoothstep(w0, w1, vc);
 	float gf = RF_Fall(1.0 - max(vf, 0.0) / RF_LEDGEGLOW), gc = RF_Fall(1.0 - max(vc, 0.0) / RF_LEDGEGLOW);
