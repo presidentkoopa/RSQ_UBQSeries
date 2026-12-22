@@ -61,15 +61,19 @@ class RSQAS_Halls : EventHandler
 		Light();
 	}
 
+	RSQAS_Radio radio;
 	// how bright bay k of a hall is now, 0..1: dimmer with each rib, and the swell on its way down
 	double Swell(int k, int h)
 	{
 		double far = max(0.0, 1.0 - k / 7.2);
+		double b = radio ? radio.Beat(k * 5) : -1;                 // our own song plays: the light goes down the hall with it (radio.zs)
+		if (b >= 0) return far * (0.62 + 0.38 * b);
 		return far * (0.80 + 0.20 * sin(level.maptime * (360.0 / 105) - k * 52 + h * (h == 2 ? 45 : 180)));
 	}
 
 	void Light()
 	{
+		if (!radio) radio = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
 		for (int i = 0; i < rings.Size(); i++)
 		{
 			let a = rings[i];

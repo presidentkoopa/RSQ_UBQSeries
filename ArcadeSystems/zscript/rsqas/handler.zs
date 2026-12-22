@@ -562,6 +562,8 @@ class RSQAS_Loaded : StaticEventHandler
 		if (hl) hl.Lay();
 		let fa = RSQAS_Fallen(EventHandler.Find("RSQAS_Fallen"));
 		if (fa && fa.up) fa.Again();
+		let ra = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
+		if (ra) ra.Again();
 		Console.Printf("RSQAS loaded: %s, %s", level.MapName, h.run && h.run.valid ? String.Format("stage %d, seed %d", h.run.row + 1, h.run.seed) : "no run");
 	}
 }

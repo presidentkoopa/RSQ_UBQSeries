@@ -8,6 +8,8 @@ nosave string rsqas_rank = "";
 nosave string rsqas_best = "";
 // what the player did over the route, counted (stats.zs is the only reader and writer)
 nosave string rsqas_stats = "";
+// the radio's station (radio.zs)
+nosave string rsqas_radio = "";
 // everyone he killed on the last map, for the third hall (fallen.zs)
 nosave string rsqas_fallen = "";
 // the three letters he last put on the ranking (gameover.zs)
