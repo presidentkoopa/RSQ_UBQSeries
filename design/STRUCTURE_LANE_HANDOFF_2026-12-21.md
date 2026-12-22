@@ -118,7 +118,7 @@ maps and 300 synthetic scenes, 0 differ. Not checked: multiplayer, saved games m
 - A wait-until-idle rule in my own test script held the PC's bridge for an hour.
 
 ## 5. For the next person
-1. ~~Try the two settings in the headset~~: they freeze the menus in VR (section 0). `r_ticstability` off alone is still to be tried.
+1. ~~Try the two settings in the headset~~: they freeze the menus in VR (section 0). (Owner 2026-12-22 17:37: tried in the headset too. Do not propose either setting again.)
 2. **Draw less.** Join the surfaces of the ShieldSaw (17) and the guns (8 to 13); each is drawn once an eye. Find what the HUDs draw as flat pictures.
 3. **The frames with a game step.** `sl_deep.py` shows the call tree; the step is thinkers and handlers in about equal parts.
 4. **Lighting by milliseconds**: `sl_job.py ... feat`. First: Neon Walls, dust, the corner lines, the color band.

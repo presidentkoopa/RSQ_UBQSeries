@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ ShieldSaw, RSQ Saber, RSQ FnF, stored guns: fewer draws, the same picture (rig-proven, not headset tested)
+
+- The engine draws every surface of a model with a call of its own, once an eye. Surfaces that always wear the same skin are now one.
+- **ShieldSaw in the hand: 23 draws an eye became 3** (the saw was 17 surfaces in one skin, the shield 5). **A saber: 11 became 7.** FnF's beam cone: 2 became 1.
+- The stored guns of plain Doom (RSQ Avatar, RSQ Tactical Rig): 50 surfaces became 8. With Brutal Doom those guns are Brutal Doom VR's and are not touched.
+- Nothing to see: the same triangles in the same order with the same skins. The ShieldSaw's pictures, three poses, old pack against new: every pixel the same. The saber's 10,957 skin lines: each surface wears what it wore.
+- The tool is `tools/joinsurf.py` (`--list <mod>` shows what a mod's models cost; `--check` fails if something could still be joined).
+
 ## 2026-12-22 RSQ Avatar: two marines (rig-run, not headset tested)
 
 - **Marine** in the menu: the Doom Slayer, or classic Doomguy (lillwasa's) in black gloves. It changes while you play.

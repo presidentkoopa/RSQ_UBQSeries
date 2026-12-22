@@ -26,7 +26,7 @@ MODS = {
     'DistanceGrab': ('RSQ_DistanceGrab.pk3', 'list', PACK_LIST_FILES + ['README.md', 'zscript', 'graphics', 'sprites', 'sounds', 'models/rsqdg']),
     'TacticalRig':  ('RSQ_TacticalRig.pk3', 'list', PACK_LIST_FILES + ['README.md', 'zscript', 'graphics', 'sprites', 'sounds', 'models/rsqtr']),
     'SlowMo':       ('RSQ_SlowMo.pk3', 'list', PACK_LIST_FILES + ['README.md', 'zscript', 'graphics', 'textures', 'sprites', 'sounds', 'models/rsqsm']),
-    'Avatar':       ('RSQ_Avatar.pk3', 'all', ['tools/*', 'docs/*', 'poses/*', 'bd22/*', '*.sh', '.gitignore']),   # RSQ Avatar: ITS OWN MOD since 2026-12-21 20:17 (owner: "avatar is a separate mod", holsters on the body).
+    'Avatar':       ('RSQ_Avatar.pk3', 'all', ['tools/*', 'docs/*', 'poses/*', 'bd22/*', '*.sh', '.gitignore', 'HANDOFF.md', 'NEXT_LANE_PROMPT.md']),   # RSQ Avatar: ITS OWN MOD since 2026-12-21 20:17 (owner: "avatar is a separate mod", holsters on the body).
                      # It was an 'over' pack laid on TacticalRig; the folder now holds everything it ships, its own copy of the Rig's holster code under the Rig's names included (zscript/rsqtr, models/rsqtr ...),
                      # so every rule, the rsqtr_ settings and what other mods ask by name carry over. TacticalRig/ is untouched and no longer built into it. Never load the two packs together.
     'ShieldSaw':    ('RSQ_ShieldSaw.pk3', 'all', ['docs/*', 'tools/*', '*.sh', '.gitignore', 'HANDOFF.md', 'README_draft.md']),

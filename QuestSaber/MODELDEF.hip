@@ -7,16 +7,12 @@ Model UBQS_HipSaber
 	Path "models/ubqs"
 	Model 0 "ubqs_saber.md3"
 	SurfaceSkin 0 0 "saber.jpg"
-	SurfaceSkin 0 1 "saber.jpg"
-	SurfaceSkin 0 2 "saber.jpg"
-	SurfaceSkin 0 3 "saber.jpg"
-	SurfaceSkin 0 4 "saber.jpg"
-	SurfaceSkin 0 5 "blade_core.png"
-	SurfaceSkin 0 6 "blade_inner_B.png"
-	SurfaceSkin 0 7 "blade_mid_B.png"
-	SurfaceSkin 0 8 "clear.png"
-	SurfaceSkin 0 9 "clear.png"
-	SurfaceSkin 0 10 "clear.png"
+	SurfaceSkin 0 1 "blade_core.png"
+	SurfaceSkin 0 2 "blade_inner_B.png"
+	SurfaceSkin 0 3 "blade_mid_B.png"
+	SurfaceSkin 0 4 "clear.png"
+	SurfaceSkin 0 5 "clear.png"
+	SurfaceSkin 0 6 "clear.png"
 	Scale -1.608 1.608 1.608
 	Offset 0.0 -29.0 -8.0
 	USEACTORPITCH

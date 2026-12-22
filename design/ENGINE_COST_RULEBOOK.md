@@ -24,6 +24,8 @@ Measured on his PC, headset size, the same packs (ms a frame; as shipped twice, 
 | calm | 15.5, 16.3 | 11.3 | 9.8 |
 | fight | 16.9, 17.3 | 11.4 | 10.9 |
 
+> **OWNER, 2026-12-22 17:37: BOTH SETTINGS HAVE BEEN TRIED IN THE HEADSET. Do not propose either again, together or alone, and never write that one "is still to be tried". QuestZDoom itself is not changed.**
+>
 > **2026-12-21 14:00: in VR `gl_pipeline_depth` 2 freezes the menus (the cursor moves, the picture does not). Not for players, not for the owner. `STRUCTURE_LANE_HANDOFF_2026-12-21.md`, section 0.**
 
 - **`gl_pipeline_depth` counts only at the start of the game.** On the PC the engine has room for 2; typed in the console, 2 is turned
