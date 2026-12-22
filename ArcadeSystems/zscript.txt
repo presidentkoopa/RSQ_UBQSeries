@@ -21,5 +21,5 @@ version "4.14"
 #include "zscript/rsqas/memcard.zs"   // RSQAS_MemCardRoom: the memory card floating in the break room: touch it to save
 #include "zscript/rsqas/stats.zs"     // RSQAS_Stats: what the player did over the route, counted
 #include "zscript/rsqas/gameover.zs"  // RSQAS_GameOver: GAME OVER as three panels: the count, the marine, the score and three letters
-#include "zscript/rsqas/statwall.zs"  // RSQAS_StatWall: the map just played, told on the break room's south wall
+#include "zscript/rsqas/fallen.zs"  // RSQAS_Fallen: the third neon hall, behind the stand, and everyone he killed on the map just left
 #include "zscript/rsqas/continue.zs"  // RSQAS_Continue: CONTINUE? 9 to 0 and GAME OVER when the player falls on a route map

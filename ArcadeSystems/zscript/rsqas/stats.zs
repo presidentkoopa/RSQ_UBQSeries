@@ -57,8 +57,7 @@ class RSQAS_Stats : EventHandler
 	int still;
 	Weapon held[2];
 	Array<Actor> underfoot;
-	// THIS MAP ALONE, for the room's wall (statwall.zs), written to rsqas_wall when it is left
-	const WALL = "rsqas_wall";
+	// THIS MAP ALONE (GAME OVER asks it who hurt him last; the rest was the stat wall's and is kept for what comes)
 	const DIRS = 24;                                            // where a hit came from, round him from ahead, to his right
 	Array<String> gunN; Array<int> gunK, gunD;                  // each gun: its kills, the damage it did
 	Array<String> foeN; Array<int> foeT, foeK;                  // each kind of monster and its color: how many he killed
@@ -133,7 +132,7 @@ class RSQAS_Stats : EventHandler
 		for (int i = 0; i < STATS; i++) s = s .. (i ? "," : "") .. String.Format("%.0f", Total(i));
 		cv.SetString(s);
 	}
-	static void Empty() { let cv = CVar.FindCVar(CARD); if (cv) cv.SetString(""); cv = CVar.FindCVar(WALL); if (cv) cv.SetString(""); }
+	static void Empty() { let cv = CVar.FindCVar(CARD); if (cv) cv.SetString(""); cv = CVar.FindCVar(RSQAS_Fallen.CARD); if (cv) cv.SetString(""); }
 
 	override void WorldLoaded(WorldEvent e)
 	{
@@ -150,7 +149,7 @@ class RSQAS_Stats : EventHandler
 		tookAll = 0; life.Clear(); lifeStep = 35;
 		Fetch();
 	}
-	override void WorldUnloaded(WorldEvent e) { if (on) { Pulled(true); Keep(); Record(); } }
+	override void WorldUnloaded(WorldEvent e) { if (on) { Pulled(true); Keep(); RSQAS_Fallen.Take(); } }
 
 	// ---- the map's own record
 	int Gun(String c) { for (int i = 0; i < gunN.Size(); i++) if (gunN[i] ~== c) return i; gunN.Push(c); gunK.Push(0); gunD.Push(0); return gunN.Size() - 1; }
@@ -184,35 +183,6 @@ class RSQAS_Stats : EventHandler
 		return w ? Gun(w.GetClassName()) : -1;
 	}
 	override bool WorldHitscanPreFired(WorldEvent e) { if (on && Him(e.Thing)) offNow = (e.AttackLineFlags & LAF_ISOFFHAND) ? 1 : 0; return false; }
-
-	void Record()
-	{
-		let cv = CVar.FindCVar(WALL);
-		if (!cv) return;
-		// every kind that was there, killed or not
-		Array<String> kn; Array<int> kt, kv;
-		let it = ThinkerIterator.Create("Actor");
-		Actor a;
-		while (a = Actor(it.Next())) if (a.bCountKill && a.health > 0 && Foe(a)) { int i = Kind(kn, kt, kv, a.GetClassName(), TierOf(a)); kv[i]++; }
-		String nm = level.LevelName; nm.Replace("|", " ");
-		String s = String.Format("%s|%s|%d|%d|%d|", level.MapName, nm, level.maptime, level.killed_monsters, level.total_monsters);
-		for (int i = 0; i < gunN.Size(); i++) s = s .. (i ? "," : "") .. String.Format("%s:%d:%d", gunN[i], gunK[i], gunD[i]);
-		s = s .. "|" .. tookAll .. "|";
-		for (int i = 0; i < DIRS; i++) s = s .. (i ? "," : "") .. took[i];
-		s = s .. "|";
-		for (int i = 0; i < hurtN.Size(); i++) s = s .. (i ? "," : "") .. String.Format("%s:%d:%d", hurtN[i], hurtT[i], hurtD[i]);
-		s = s .. "|";
-		for (int i = 0; i < life.Size(); i++) s = s .. (i ? "," : "") .. life[i];
-		s = s .. "|";
-		for (int i = 0; i < foeN.Size(); i++)
-		{
-			int left = 0;
-			for (int j = 0; j < kn.Size(); j++) if (kn[j] ~== foeN[i] && kt[j] == foeT[i]) { left = kv[j]; kv[j] = 0; }
-			s = s .. (i ? "," : "") .. String.Format("%s:%d:%d:%d", foeN[i], foeT[i], foeK[i], foeK[i] + left);
-		}
-		for (int j = 0, n = foeN.Size(); j < kn.Size(); j++) if (kv[j] > 0) { s = s .. (n ? "," : "") .. String.Format("%s:%d:0:%d", kn[j], kt[j], kv[j]); n++; }
-		cv.SetString(s);
-	}
 
 	bool Him(Actor a) { return a && a.player && a.player.mo == a; }
 	static bool Foe(Actor a) { return a && a.bIsMonster && !a.bFriendly; }

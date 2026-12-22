@@ -411,6 +411,11 @@
 > - **2026-12-22, the look (Part 1 done):** `design/ARCADE_LOOK.md` (what real screens do, 15 yes/no rules, moves, our screens) and
 >   four stat walls drawn, **all four rejected**: no
 >   numbers, no color bursts, no copying one screen. Read the top of `design/ARCADE_LOOK.md` first.
+> - **2026-12-22 12:56, THE THEME IS THE NEON HALL** (read the top of `design/ARCADE_LOOK.md`). The stat wall is gone; a third neon hall stands in its
+>   place behind the stand (sector tag 9, `fallen.zs`, light in `halls.zs`, art `RQHV*` from `hallart.py`), and in it lies everyone he killed on the last
+>   map, from cvar `rsqas_fallen`. Rig: MAP15's exit into the room with RSQ Monsters, eight tier packs and Glow In The Dark, 64 bodies in 28 looks; the real
+>   build's bodies measured at y -279 to -888; saved in the room and loaded in a fresh config, 65 of 65 back. Not tried: a headset, Quest speed.
+>   `MKNORTH=1` makes the room with the hall in the north wall for the rig's camera (`mkroom.py`). Saves made in the old room do not load.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

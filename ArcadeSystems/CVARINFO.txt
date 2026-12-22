@@ -8,8 +8,8 @@ nosave string rsqas_rank = "";
 nosave string rsqas_best = "";
 // what the player did over the route, counted (stats.zs is the only reader and writer)
 nosave string rsqas_stats = "";
-// the last map played, for the room's wall (stats.zs Record writes it, statwall.zs reads it)
-nosave string rsqas_wall = "";
+// everyone he killed on the last map, for the third hall (fallen.zs)
+nosave string rsqas_fallen = "";
 // the three letters he last put on the ranking (gameover.zs)
 nosave string rsqas_name = "";
 // The route's seed: 0 draws one, any other number gives everyone the same route from the same maps.

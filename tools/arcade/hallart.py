@@ -17,8 +17,9 @@ OT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/otex'
 # foot, top, tube, honeycomb
 PAL = {'G': dict(foot=(.62, 1., .10), top=(.08, 1., .38), tube=(.30, 1., .22), comb=(.10, .95, .55)),
        'R': dict(foot=(1., .56, .06), top=(1., .13, .04), tube=(1., .26, .05), comb=(1., .34, .05)),
+       'V': dict(foot=(.56, .16, 1.), top=(.20, .30, 1.), tube=(.56, .34, 1.), comb=(.50, .28, 1.)),        # the third, behind the stand
        'W': dict(foot=(.34, .22, 1.), top=(.20, .34, 1.), tube=(.62, .56, 1.), comb=(.36, .24, 1.))}      # the room itself
-WALLS = {'G': ('OBASEL38', 'OBASEL48', 'OBASEL44'), 'R': ('OBRCKQ43', 'OBASEL3A', 'OBRCKQ13')}
+WALLS = {'G': ('OBASEL38', 'OBASEL48', 'OBASEL44'), 'R': ('OBRCKQ43', 'OBASEL3A', 'OBRCKQ13'), 'V': ('OBASEL34', 'OBASEL48', 'OBASEL38')}
 DEFS = []
 
 
@@ -159,7 +160,7 @@ def ring(name, fn, w, h, cut, r, solid):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    for n in 'GR':
+    for n in 'GRV':
         for k, t in enumerate(WALLS[n]):
             wall(k, t, n)
         strip(n); post(n); flats(n)

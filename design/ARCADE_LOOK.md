@@ -7,20 +7,26 @@ What Capcom, Konami and SNK put on a screen when nothing is happening, and how w
 moves table are our own choice. Also not found as pictures: the Metal Slug mission tally, the Sunset Riders bounty count, 3rd
 Strike's grade screen, Vampire Savior, Marvel vs. Capcom, Forgotten Worlds, Radiant Silvergun.
 
-## Where this stands, 2026-12-22 12:05: nothing is chosen
+## THE THEME IS THE NEON HALL. It is settled.
 
-**Four stat walls were drawn and all four are out** (`look_2026-12-22/rejected/`):
+![](arcade_systems/look_2026-12-22/third_hall.jpg)
 
-- The heap, the bench, the stage. Owner 11:44: "this is not a casino game, look at all this worthless slop".
-- The group portrait. Owner 11:51: "WHAT THE FUCK ARE ALL THE FUCKIN NUMBERS ... WHY THE FUCK IS EVERYTGHING FUCKING COLOR EXPLOSIUON REWARD
-  MEGABUCKS BONUS". Owner 11:56: "you saw one screen from Mystara ... and stole it for your bullshit end of level screen". True: it is Mystara's
-  player select with our monsters in the same places.
+Owner, 2026-12-22 12:56, of the film of the green hall: "i like how you made this ... it's fucking upsetting you can't just settle on a theme. that was the
+whole point of this lane".
 
-**His rules out of it, before anything else in this file:**
+**Everything still to be made in this mod is made of what the halls are made of**, and nothing else: OTEX panels with neon painted in
+(`tools/arcade/hallart.py`), the honeycomb floor, posts and beams with a tube down each, rings with cut corners, real depth going away into
+the dark, Doom's own figures standing or lying in it, and one slow swell of light running down it. One color to a place: green, red, violet.
 
-- **A.** No numbers on the picture. No KILLS, no TIME. No scoreboard.
-- **B.** Nothing bursts into color. No gold, no reward look.
-- **C.** Never copy one screen's layout. Look at many, of the kind being made, and beyond the games he names.
+- No numbers and no words where the figures can say it (owner 11:51).
+- No new style, no other game's screen, no gold.
+
+**The stat wall is out. In its place is a third hall, behind the stand, violet, with everyone he killed on the map lying in it**
+(`zscript/rsqas/fallen.zs`): a few by the mouth, or a hall full. The two halls ahead hold what is alive in the maps to come; the one behind,
+the dead of the last. Still in the old look and due for this one: GAME OVER's panels, the ranking, the tally, the stage card, the two boards.
+
+Five walls were made before it and are out: the bars (last in commit `5e92c08c6`), and the four pictures in `look_2026-12-22/rejected/`: the heap, the bench,
+the stage ("this is not a casino game") and the group portrait ("you saw one screen from Mystara ... and stole it").
 
 ## End of level screens, looked at in full playthroughs (archive.org, "Arcade Longplay")
 
@@ -101,7 +107,7 @@ Timings are ours, to be tuned on film (35 tics a second).
 
 | Screen | Breaks rules | The one idea that fixes it |
 |---|---|---|
-| Stat wall | 1, 2, 4, 5, 6, 7, 8, 9, 10 | Not chosen. See the top. |
+| Stat wall | 1, 2, 4, 5, 6, 7, 8, 9, 10 | Done: the third hall. |
 | GAME OVER | 1, 5, 6, 8 | The thing that killed him stands over him, a third of the screen or more, on real ground. The words are cut into that ground. |
 | Boards over the halls | 1, 5, 7 | A window into the map: its own sky and walls, its worst monster leaning out over the frame. |
 | Ranking | 1, 2, 5 | Iron slabs that drop and hit. Each row has the face of what killed that player.  |
