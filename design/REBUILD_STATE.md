@@ -87,9 +87,11 @@ return `bool, Vector3`); a "this tic" stamp must be `level.maptime + 1` because 
 
 ## 6. The lighting (piece 3): the finding and the plan
 
-**Finding (his PC, 23:20, one pair so far; batch rb010 still running when this was written):**
-with `RF_Opening` answering "nothing known" at once, the frozen-fight frame goes from 15.5-15.9 ms to 11.3-11.8 ms.
-About 4 ms in one shader function. From rb009 the same night: corner lines off -1.4..-1.7 ms, line glow off
+**Finding, corrected at 23:55:** the first pair on his PC said `RF_Opening` answering "nothing known" at once takes
+the frozen-fight frame from 15.5-15.9 ms to 11.3-11.8 ms. The second round said 15.6 to 13.8. His card was 20-49%
+busy with something else during the batch, so between-launch numbers from tonight are not to be trusted: **the size
+of the gain is between 1.5 and 4 ms and is not settled.** Measure it inside one launch before building (the log's
+entry of 23:55 says how: gate the stub on a setting that costs nothing and toggle it, as `feat` does). From rb009 the same night: corner lines off -1.4..-1.7 ms, line glow off
 -1.1..-1.4, ledge lines off -0.7..-1.4; floor glow, relief, blend, pixel glow, bullet marks: nothing measurable.
 
 **Why:** `RF_Opening` (`TextureLights/tools/field/field.glsl:566`) finds how high the opening at a corner is (the
