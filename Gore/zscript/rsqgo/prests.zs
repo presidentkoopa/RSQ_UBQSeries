@@ -431,6 +431,7 @@ extend class RSQGO_Manager
 		if (a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0) return false;
 		if (!a.bNoGravity && a.pos.z > a.floorz) return false;
 		if (a.player || a.bIsMonster) return false;
+		if (a.bVisibilityPulse) return false;       // the engine's Tick fades it up and down (a blur sphere, 2026-12-22)
 		let s = a.CurSector;
 		if (!s) return false;
 		if (s.floordata || s.ceilingdata) return false;

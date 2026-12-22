@@ -153,36 +153,6 @@ class RSQGO_ParentsBD
 		'ZombiemanHeadExplode', 'ZombieManTracer', 'ZombieXDeath', 'ZSpecOpsHead', 'ZSpecOpsXDeath'
 	};
 	static const Name B64_MARK[] = { 'FireballExplosionFlamesBigDamaging' };
-	static const Name B64_SKIP[] = {
-		'100SmallFireFocusSpawnerz', '50CaseSpawn', 'BallGettingReadyGreen', 'BarrelExplosionSmokeColumn', 'BigBlackSmoke', 'BigBloodSpot',
-		'BigSmokes', 'BloodDripingFromCeiling', 'BloodDripingFromCeilingBig', 'Bloodmist', 'BloodmistBig', 'BloodmistExtraBig',
-		'BloodmistSmall', 'BloodParticleX', 'BloodParticleXFaster', 'BloodParticleXSpawner', 'BloodSPlatterReplacer', 'BlueFlameTrails',
-		'BlueFlare22', 'BlueFlareMedium', 'BlueFlareMedium2', 'BlueFlareMedium3', 'BlueFlareSmallItem', 'BlueLensFlareAltSmallZZ',
-		'BootSmearerGreen', 'BootSmearerRed', 'Brains1', 'Brains2', 'Brains3', 'Brutal_Blood',
-		'Brutal_BloodSpot', 'Brutal_FlyingBlood', 'Brutal_FlyingBloodFake', 'Brutal_FlyingBloodTrail', 'Brutal_FlyingBloodTrail5', 'CeilBloodLargeBloodSpawner',
-		'CeilBloodLauncher', 'CeilBloodSpot', 'CeilBloodSpotLarge', 'CeilBloodTinyBloodSpawner', 'CeilXDeath2', 'CeilXDeath2Green',
-		'CeilXDeath3', 'CeilXDeath3Green', 'CoolandNewFlameTrails', 'CoolandNewFlameTrailsLong', 'CoolandNewFlameTrailsLongAlpha', 'DetectCeilBullet',
-		'DetectFloorBullet', 'DripingBlood', 'DripingBloodLeavesPool', 'DripingBloodLeavesSmallPool', 'EmptyBrass', 'EmptyCell',
-		'EmptyClip', 'EmptyClipSpawn', 'EmptyRocketChamber', 'EXPLOSIONBUBULZ', 'ExplosionFlamesGiant', 'ExplosionParticleHeavy',
-		'ExplosionParticleVeryFast', 'ExplosionSimpleSmokeColumn', 'ExplosionSmoke', 'ExplosionSmokeFast22', 'FireballExplosionFlames', 'FireballExplosionFlamesMedium',
-		'FireballFlare', 'FireFightFlare', 'FlameTrails', 'FlashlightSource', 'GiantBloodSpot', 'GreenFlameTrails',
-		'GreenFlare3', 'GreenFlareMedium', 'GreenFlareSmall2', 'GreenFlareSmall22', 'GreenLensFlareAltSmall', 'GreenLensFlareAltSmallZZ',
-		'GrowingBloodPool', 'ImBallGettingReady', 'LensFlare', 'LensFlareAlt', 'LensFlareAltLonger', 'MastermindCaseSpawn',
-		'MediumBlackSmoke', 'MediumBloodSpot', 'MeleeSmoke', 'MinuscleBloodSpot', 'NukageParticleX', 'NukageParticleXFaster',
-		'OldschoolRocketSmokeTrail2', 'PlasmaCaseSpawn', 'PlasmaSmoke', 'PlayerMuzzle3', 'RealFlameTrailsMedium', 'RealFlameTrailsSmall',
-		'RedBloodFootPrintLeft', 'RedBloodFootPrintRight', 'RedFlare', 'RedFlare3', 'RedFlareBig', 'RedFlareLarge1X',
-		'RedFlareMedium', 'RedFlareSmall', 'RedFlareSmall22', 'RedFlareVerySmall', 'RicoChet', 'RocketCaseSpawn',
-		'SawBlood', 'ShotCaseSpawn', 'ShotgunCasing', 'SlimeParticleX', 'SlimeParticleXFaster', 'SlimeParticleXSpawner',
-		'SmallBlueFlameTrails', 'SmallBrainPiece', 'SmallExplosionFlames', 'SmallFlameTrails', 'SmallGreenFlameTrails', 'SmearingBrain',
-		'SmearingXDeath2', 'SmearingXDeath2Green', 'SmearingXDeath3', 'SmearingXDeath3Green', 'SplatteredLarge', 'SplatteredSmall',
-		'SSGCaseSpawner', 'SuperGore', 'SuperGoreMistSmall', 'SuperGoreSpawner', 'SuperGoreSpawner2', 'TinyBurningPiece',
-		'TinyBurningPiece2', 'TinyBurningPiece3', 'Underblood1', 'Underblood2', 'Underblood3', 'UnderwaterEmptyBrass',
-		'UnmakerLaserTrail', 'WhiteFlareSmall', 'XDeath1', 'XDeath1Green', 'XDeath2', 'XDeath2b',
-		'XDeath2Green', 'XDeath2NoStick', 'XDeath3', 'XDeath3b', 'XDeath3Green', 'XDeath3NoStick',
-		'XDeath4', 'XDeath5', 'XDeath5Green', 'XDeathOrgan1', 'XDeathOrgan1Green', 'XDeathOrgan2',
-		'XDeathOrgan2Green', 'YellowFlare22', 'YellowFlareLarge1X', 'YellowFlareMedium', 'YellowFlareSmall', 'YellowFlareSmall22',
-		'YellowFlareSmall22Long', 'YellowLensFlareAlt', 'YellowLensFlareAltLong'
-	};
 	static const Name B21L_MARK[] = { 'GibbedMarineExtraVanilla' };
 	static const Name B21L_SKIP[] = {
 		'100SmallFireFocusSpawnerz', '20mmBrass', '40mmBrass', '50CaseSpawn', '50CaseSpawn2', 'ArachnotronBlood',
@@ -355,14 +325,10 @@ class RSQGO_ParentsBD
 		return 0;
 	}
 
-	// has it a set of its own (1, 2, 3)? Lite has only the list
-	static bool HasSet(int w) { return w >= 1 && w <= 3; }
-
 	static void Skip(int w, out Map<Name, int> m)
 	{
 		if (w == 1) for (int i = 0; i < RSQGO_Parents.BW_SKIP.Size(); i++) m.Insert(RSQGO_Parents.BW_SKIP[i], 1);
 		else if (w == 2) for (int i = 0; i < RSQGO_ParentsBD.B21_SKIP.Size(); i++) m.Insert(RSQGO_ParentsBD.B21_SKIP[i], 1);
-		else if (w == 3) for (int i = 0; i < RSQGO_ParentsBD.B64_SKIP.Size(); i++) m.Insert(RSQGO_ParentsBD.B64_SKIP[i], 1);
 		else if (w == 4) for (int i = 0; i < RSQGO_ParentsBD.B21L_SKIP.Size(); i++) m.Insert(RSQGO_ParentsBD.B21L_SKIP[i], 1);
 	}
 }

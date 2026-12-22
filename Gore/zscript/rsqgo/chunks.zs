@@ -742,13 +742,11 @@ class RSQGO_Gibs play
 	{
 		built = true;
 		BuildTable();
-		int pw = RSQGO_ParentsBD.Which();
-		parentBW = RSQGO_ParentsBD.HasSet(pw);
+		Class<Actor> mark = RSQGO_Parents.BW_MARK[0];
+		parentBW = mark != null;
 		// its liquid floors are its own (its tokens keep Brutal Doom's bits, with its purple blood after): every chunk,
 		// ours or its own, tests a liquid by the same bit
-		if (pw == 1) { BuildTableBW(); BuildLiquidsBW(); }
-		else if (pw == 2) { BuildTableB21(); BuildLiquidsB21(); }
-		else if (pw == 3) { BuildTableB64(); BuildLiquidsB64(); }
+		if (parentBW) { BuildTableBW(); BuildLiquidsBW(); }
 		else BuildLiquids();
 	}
 

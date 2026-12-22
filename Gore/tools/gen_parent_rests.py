@@ -77,6 +77,7 @@ GAMES = (
     ('META', 'MetaDoom 7.1', ('meta.pk3',), 'Meta64UnmakerUpgradeGrayedOut'),
     ('PRO', 'ProDoomer 3.1', ('pro.pk3',), 'DoubleCannonShotgun_Mejora_block8'),
     ('BOA', 'Blade of Agony 3.1.4', ('boa.ipk3',), 'BoAPlayer'),
+    ('B64', 'Brutal Doom 64 2.666', ('bd64s.pk3', 'bd64maps.wad'), 'FireballExplosionFlamesBigDamaging'),
     ('HOCUS', 'Hocus Pocus Doom', ('hocusbase.pk3', 'hocus.pk3'), ''),
     ('PD2', 'Pirate Doom 2', ('pd2.wad', 'pirate.pk3'), ''),
 )
