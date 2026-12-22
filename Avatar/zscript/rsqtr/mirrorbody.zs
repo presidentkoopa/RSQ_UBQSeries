@@ -118,7 +118,9 @@ class RSQTR_MirrorBody : EventHandler
 	{
 		let p = players[consoleplayer];
 		let pmo = p ? p.mo : null;
-		bool want = pmo && pmo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true) && RSQTR_Rig.Flag("rsqtr_vest", p, false);
+		// "the torso is on" is RSQ Avatar's own torso now (2026-12-21: it was the rig's, rsqtr_vest): the piece exists while it is worn
+		let av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+		bool want = pmo && pmo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true) && av && av.parts[RSQAV_Handler.P_TORSO] != null;
 		// THE RIG'S OWN MIRROR SHOWS WHAT YOU HOLD (owner 2026-12-15 03:42: "it would be extremely helpful if we could see
 		// weapons in hand in mirror"): while the copy of you stands (RSQTR_Mirror.upTic: the Mirror, Show On My Body, the
 		// Tutorial's figure) the stand-ins are made with the torso off too, and the copy wears their reflections

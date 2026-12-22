@@ -24,8 +24,7 @@
 //     and seven of the draws. It is still drawn in mirrors, where the whole body shows.
 //   - light: by default dynamic lights tint a piece whole, as they tint a sprite; per pixel is a setting (rsqav_lit).
 //   - the tic: two arm solves, two leg solves and the cull are plain arithmetic on a few dozen numbers; the debug
-//     line prints what a tic took. Nothing walks the map's actors except a look for the rig's own torso, once in
-//     RIG_LOOK tics, done by the engine's own filtered walk.
+//     line prints what a tic took. Nothing walks the map's actors.
 //   - each piece is 1 unit big with a 16 unit render radius, so moving one relinks it into as few sectors as can be.
 //
 // ONE PLAYER, ONE MACHINE. Hand and head tracking exist only for the player at this machine (survey
@@ -70,7 +69,7 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
-	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvRigLow;
+	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow;
 	transient bool cvReady;
 
 	private void FindCVars()
@@ -97,7 +96,7 @@ class RSQAV_Handler : EventHandler
 		cvCull = CVar.FindCVar('rsqav_cull');         cvCullFov = CVar.FindCVar('rsqav_cull_fov');
 		cvLit = CVar.FindCVar('rsqav_lit');
 		cvArmor = CVar.FindCVar('rsqav_armor');       cvHurt = CVar.FindCVar('rsqav_hurt');
-		cvRigLow = CVar.FindCVar('rsqtr_vest_low');   // the rig's own "health under which it breathes red", when the rig is loaded
+		cvLow = CVar.FindCVar('rsqtr_vest_low');     // the health under which the body breathes red: the rig torso's own setting, kept under its name so a value already set carries over
 	}
 
 	private static double F(CVar c, double def)
@@ -217,8 +216,8 @@ class RSQAV_Handler : EventHandler
 	// THE RIG TORSO'S TWO SIGNALS, WORN BY THIS BODY (vest.zs, RS_VRBody's rule):
 	//   blue armour    the suit's green plates turn blue: a blue suit worn, 150 armour or more, or armour that saves half
 	//   low health     red breathing over it: a second copy of the torso and of both forearms (what you see of yourself
-	//                  while you fight), a hair bigger, drawn as a flat red that swells and fades. Under the rig's own
-	//                  threshold (rsqtr_vest_low) when the rig is loaded, else 35.
+	//                  while you fight), a hair bigger, drawn as a flat red that swells and fades. Under Low Health
+	//                  (rsqtr_vest_low, 35: the rig torso's setting, kept under its name).
 	const PULSE_GROW = 1.012;
 	transient double pulseAlpha;         // this tic's red: 0 none
 
@@ -240,7 +239,7 @@ class RSQAV_Handler : EventHandler
 		else wantSprite = lit ? Actor.GetSpriteIndex('RQAP') : Actor.GetSpriteIndex('RQAV');
 
 		pulseAlpha = 0;
-		double low = cvRigLow != null ? cvRigLow.GetInt() : 35;
+		double low = cvLow != null ? cvLow.GetInt() : 35;
 		if (B(cvHurt, true) && pmo.health < low) pulseAlpha = 0.04 + 0.16 * (0.5 + 0.5 * sin(Level.maptime * 9.0));   // a flat colour reads far stronger than a red skin would: on the rig 0.38 hid the armour
 	}
 
@@ -341,39 +340,6 @@ class RSQAV_Handler : EventHandler
 		return pmo.pitch;
 	}
 
-	// The rig draws its own torso and helmet. While this body's torso is worn they would be two torsos in one place,
-	// so the rig's are kept from drawing, in mirrors too. The rig shows them again every tic of its own (vest.zs
-	// Place), and this handler is registered after it, so this has the last word each tic and the rig's come back by
-	// themselves the tic this torso is switched off. Its holsters, rings, stored guns and mirror are not touched.
-	// Finding them walks the map's actors (inside the engine, filtered by class), so that is done once in RIG_LOOK
-	// tics and the finds are kept; the rig's red low-health torso, a new actor, is caught within that time.
-	const RIG_LOOK = 12;
-	transient Array<Actor> rigParts;
-	transient int rigLookAt;
-
-	private void HideRigTorso()
-	{
-		if (Level.maptime >= rigLookAt)
-		{
-			rigLookAt = Level.maptime + RIG_LOOK;
-			rigParts.Clear();
-			static const String names[] = { "RSQTR_MarinePart", "RSQTR_TorsoPart", "RSQTR_HelmetPart" };
-			for (int k = 0; k < names.Size(); k++)
-			{
-				class<Actor> c = (class<Actor>)(names[k]);
-				if (c == null) continue;
-				// a walk filtered by class is done inside the engine: only the matches come back to the script
-				let it = ThinkerIterator.Create(c);
-				Actor a;
-				while ((a = Actor(it.Next())) != null) rigParts.Push(a);
-			}
-		}
-		for (int i = 0; i < rigParts.Size(); i++)
-		{
-			if (rigParts[i] != null) rigParts[i].bInvisible = true;
-		}
-	}
-
 	// THE SPRITE MARINE LEAVES THE MIRROR while this body stands in for it: a map mirror draws every actor, your own
 	// pawn's sprite included (mirrorbody.zs measured it), so without this a mirror shows two bodies. The rig does the
 	// same for its own torso and writes the flag only when its own answer changes, so when this body goes, the flag
@@ -391,9 +357,7 @@ class RSQAV_Handler : EventHandler
 		else if (hidPawn)
 		{
 			hidPawn = false;
-			let on = CVar.FindCVar('rsqtr_on');
-			let vest = CVar.FindCVar('rsqtr_vest');
-			pmo.bInvisibleInMirrors = RigYaw(pmo) < 900.0 && on != null && on.GetInt() != 0 && vest != null && vest.GetInt() != 0;
+			pmo.bInvisibleInMirrors = false;     // (2026-12-21: there is no rig torso in this mod to stand in for the sprite marine)
 		}
 	}
 
@@ -634,7 +598,6 @@ class RSQAV_Handler : EventHandler
 			}
 			Place(P_COLLAR, neck, by, 0, 0, s, ps);
 			Place(P_HEAD, neck, hy, hp, 0, s, ps);
-			if (rigBody != null) HideRigTorso();
 			PawnInMirrors(pmo, true);
 		}
 		else

@@ -107,16 +107,7 @@ user bool  rsqtr_cig_sounds  = true;    // Smoke Sounds: one synth a smoke, neve
 user bool  rsqtr_cig_mayhem  = true;    // Smoke Mayhem: RSQ Glow In The Dark's black plunge and deep red, asked by name
 
 // The torso (optional).
-user bool  rsqtr_vest       = true;    // wear a torso the holsters sit on. ON by default since 2026-11-16 (owner: "Torso on")
-user int   rsqtr_vest_style = 0;       // 0 the Doom marine, 1 Quake's Grunt
-user float rsqtr_vest_u     = -0.05;   // metres from your eyes down to its collar (2026-12-14: -0.05, a small gap under the helmet; 0 meshed them, -0.20 hung it low)
-user float rsqtr_vest_f     = -0.05;   // metres forward of your eyes
-user float rsqtr_vest_size  = 0.8;
-user int   rsqtr_vest_low   = 35;      // health under which it breathes red
-nosave bool rsqtr_vest_fade = true;   // the torso fades as you look down (local look only)
-user float rsqtr_vest_fade_min = 0.2;  // how far it fades: its opacity at 35 degrees down and below (solid above 10; 2026-12-14, owner's note 33: it was 0.53)
-nosave bool rsqtr_helmet    = true;   // a helmet on your head with the marine torso (seen only in mirrors)
-nosave float rsqtr_helmet_u = 0.0;    // metres to raise (+) or lower (-) the helmet from where it rests on the torso
+user int   rsqtr_vest_low   = 35;      // health under which RSQ Avatar's body breathes red (the rig torso's setting, kept under its name)
 user int    rsqtr_cfgver      = 0;       // settings version this machine has been moved to (internal)
 user int   rsqtr_swap        = 0;       // a gun in the hand at another gun's holster: that gun comes to the hand; yours goes 0 Into the Wheel (its own holster if it has one), 1 Takes That Holster (owner 11-12; Big Pass 5: Options revisits it)
 user bool  rsqtr_quickswap   = true;    // a gun in the hand at a full holster swaps at once (no Press Delay)

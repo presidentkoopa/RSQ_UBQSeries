@@ -40,12 +40,6 @@ OptionValue "RSQTR_Mirror"
 	2, "Always"
 }
 
-OptionValue "RSQTR_VestStyle"
-{
-	0, "Doom Marine"
-	1, "Quake Grunt"
-}
-
 OptionValue "RSQTR_Anchor"
 {
 	0, "Game View"
@@ -76,10 +70,6 @@ OptionMenu "RSQTR_Options"
 	Slider "Rig Height", "rsqtr_rig_u", -0.30, 0.30, 0.01, 2
 	// tip: Hips and belt lower or higher. Shoulders stay put.
 	Slider "Rig Length", "rsqtr_rig_stretch", 0.8, 1.2, 0.05, 2
-	// tip: A torso your holsters sit on.
-	Option "Torso", "rsqtr_vest", "OnOff"
-	// tip: Which torso you wear.
-	Option "Torso Style", "rsqtr_vest_style", "RSQTR_VestStyle"
 	StaticText " "
 	StaticText "Setup", "gold"
 	// tip: Grip a holster, carry it where you want it, let go.
@@ -170,12 +160,6 @@ OptionMenu "RSQTR_Test"
 	TextField "Flip These Guns", "rsqtr_icon_flip"
 	StaticText " "
 	StaticText "Body", "gold"
-	// tip: A helmet on your head with the marine torso, seen only in mirrors.
-	Option "Helmet", "rsqtr_helmet", "OnOff"
-	// tip: The torso fades as you look down.
-	Option "Torso Fades", "rsqtr_vest_fade", "OnOff"
-	// tip: How see-through the torso gets looking down (solid above 10 degrees, this by 35; 1 never fades).
-	Slider "Torso Fades To", "rsqtr_vest_fade_min", 0.0, 1.0, 0.05, 2, "rsqtr_vest_fade"
 	// tip: The torso turns with your head; it holds still while you look down or a hand is in a holster.
 	Option "Torso Follows Head", "rsqtr_body_follow", "OnOff"
 	// tip: With Torso Follows Head off: the torso follows a real turn you make in the room.
@@ -211,16 +195,8 @@ OptionMenu "RSQTR_Test"
 	// tip: The weapon an empty hand holds (blank is the fist).
 	TextField "Empty Hand Weapon", "rsqtr_empty"
 	StaticText " "
-	StaticText "Torso Fit", "gold"
-	// tip: How far below your eyes the torso's collar sits.
-	Slider "Torso Height", "rsqtr_vest_u", -0.45, 0.0, 0.01, 2
-	// tip: How far forward of your eyes the torso sits.
-	Slider "Torso Forward", "rsqtr_vest_f", -0.20, 0.15, 0.01, 2
-	// tip: Size of the torso.
-	Slider "Torso Size", "rsqtr_vest_size", 0.6, 1.5, 0.05, 2
-	// tip: Raises or lowers the helmet from where it rests.
-	Slider "Helmet Height", "rsqtr_helmet_u", -0.15, 0.15, 0.01, 2
-	// tip: Health under which the torso breathes red.
+	StaticText "Body Signals", "gold"
+	// tip: Health under which your body breathes red.
 	Slider "Low Health Glow", "rsqtr_vest_low", 0, 100, 5, 0
 	StaticText " "
 	StaticText "Cigarettes", "gold"

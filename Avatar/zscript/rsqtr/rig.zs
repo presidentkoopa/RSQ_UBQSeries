@@ -3267,8 +3267,7 @@ class RSQTR_Rig : EventHandler
 		// settings version 11 (owner 2026-12-08, "tacrig: body ON by default"): the torso goes on, whatever was saved
 		if (ver && ver.GetInt() < 11)
 		{
-			let vs = RSQTR_CvKeep.Find("rsqtr_vest");
-			if (vs) vs.SetBool(true);
+			// (it switched the rig's own torso on; RSQ Avatar has no rig torso: 2026-12-21)
 			ver.SetInt(11);
 		}
 		// settings version 12 (2026-12-12, the standing anchor: RSQTR_Body.UpdateStand): the rig now hangs from your eyes
@@ -3307,8 +3306,7 @@ class RSQTR_Rig : EventHandler
 		// sits too low", notes 5 and 6) moves to -0.05; one set by hand is kept
 		if (ver && ver.GetInt() < 13)
 		{
-			let vu = RSQTR_CvKeep.Find("rsqtr_vest_u");
-			if (vu && (abs(vu.GetFloat()) < 0.001 || abs(vu.GetFloat() + 0.20) < 0.001)) vu.SetFloat(-0.05);
+			// (it moved the rig torso's height; RSQ Avatar has no rig torso: 2026-12-21)
 			ver.SetInt(13);
 		}
 		// settings version 14 (2026-12-14):
@@ -4666,7 +4664,7 @@ class RSQTR_Rig : EventHandler
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(it.Next()))
-			if (a is "RSQTR_Marker" || a is "RSQTR_Icon" || a is "RSQTR_TorsoPart" || a is "RSQTR_MarinePart" || a is "RSQTR_HelmetPart" || a is "RSQTR_MirrorCig" || a is "RSQTR_HeldShow" || a is "RSQTR_AmmoDigit"
+			if (a is "RSQTR_Marker" || a is "RSQTR_Icon" || a is "RSQTR_HeldShow" || a is "RSQTR_AmmoDigit"
 				|| a.GetClassName() == 'RSQWP_Stowed' || a.GetClassName() == 'RSQFF_Stowed' || a is "RSQTR_CigStowed" || a is "RSQTR_NadeShow" || a is "RSQTR_PouchShow"
 				|| a.special2 == RSQTR_MirrorView.MIRROR_MARK) a.Destroy();
 	}

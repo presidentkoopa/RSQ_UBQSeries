@@ -27,7 +27,7 @@
 // your left), shrunk so the highest and lowest gun holsters land where the Wheel asks, its front at the panel's middle.
 class RSQTR_MirrorView play
 {
-	Actor mBody, mBreath, mHelmet, mMouthCig;
+	Actor mAv[RSQAV_Handler.P_COUNT], mAvPulse[RSQAV_Handler.P_COUNT];     // this body's own pieces and its red low-health copies (RSQ Avatar, 2026-12-21: the rig's torso and helmet are not in this mod)
 	Actor mMark[RSQTR_Region.N];
 	Actor mIcon[RSQTR_Region.N];
 	Actor mHand[2];
@@ -222,15 +222,18 @@ class RSQTR_MirrorView play
 		return m;
 	}
 
-	void Update(PlayerPawn pmo, RSQTR_Rig rig, RSQTR_Torso tor)
+	void Update(PlayerPawn pmo, RSQTR_Rig rig)
 	{
-		mBody = Copy(mBody, tor ? tor.body : null);
-		mBreath = Copy(mBreath, tor ? tor.breath : null);
-		mHelmet = Copy(mHelmet, tor ? tor.helmet : null);
-		if (mHelmet) mHelmet.bONLYVISIBLEINMIRRORS = false;     // the copy IS the mirror
-		// the mouth cigarette on the helmet's mouthpiece, not your real mouth (vest.zs PlaceMouthCig, owner's note 23)
-		mMouthCig = Copy(mMouthCig, tor ? tor.mouthCig : null);
-		if (mMouthCig) mMouthCig.bONLYVISIBLEINMIRRORS = false;
+		// THE BODY IN THIS MIRROR IS RSQ AVATAR'S OWN (2026-12-21). A piece kept out of your own view (its cull, or the head and
+		// collar, which only mirrors show) is still a piece of the body: the copy IS the mirror, so it is always drawn.
+		let av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+		for (int i = 0; i < RSQAV_Handler.P_COUNT; i++)
+		{
+			mAv[i] = Copy(mAv[i], av ? av.parts[i] : null);
+			if (mAv[i]) mAv[i].bONLYVISIBLEINMIRRORS = false;
+			mAvPulse[i] = Copy(mAvPulse[i], av ? av.pulse[i] : null);
+			if (mAvPulse[i]) mAvPulse[i].bONLYVISIBLEINMIRRORS = false;
+		}
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			mMark[r] = Copy(mMark[r], rig.marker[r]);
@@ -359,10 +362,11 @@ class RSQTR_MirrorView play
 
 	void Hide()
 	{
-		if (mBody) mBody.bINVISIBLE = true;
-		if (mBreath) mBreath.bINVISIBLE = true;
-		if (mHelmet) mHelmet.bINVISIBLE = true;
-		if (mMouthCig) mMouthCig.bINVISIBLE = true;
+		for (int i = 0; i < RSQAV_Handler.P_COUNT; i++)
+		{
+			if (mAv[i]) mAv[i].bINVISIBLE = true;
+			if (mAvPulse[i]) mAvPulse[i].bINVISIBLE = true;
+		}
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			if (mMark[r]) mMark[r].bINVISIBLE = true;
@@ -460,7 +464,7 @@ class RSQTR_Mirror : EventHandler
 		v.wk = (uHi - uLo) > 1.0 ? (top - bottom) / (uHi - uLo) : 0.4;
 		double front = fHi + WEB_FRONT_M * upm;
 		v.wO = c + v.wUp * (top - v.wk * uHi) - v.wN * (v.wk * front);
-		v.Update(pmo, rig, RSQTR_Torso(RSQTR_CvKeep.Handler("RSQTR_Torso")));
+		v.Update(pmo, rig);
 		webTic = gametic;
 		String ans = String.Format("%.3f", v.wk * (front - (fLo - WEB_BACK_M * upm)));
 		for (int r = 0; r < RSQTR_Region.N; r++)
@@ -518,7 +522,6 @@ class RSQTR_Mirror : EventHandler
 				anchored = true; farFor = 0;
 			}
 		}
-		let tor = RSQTR_Torso(RSQTR_CvKeep.Handler("RSQTR_Torso"));
 		for (int i = 0; i < 2; i++)
 		{
 			// view 0: the front only; 1: the back only; 2: both, front left, back right
@@ -537,14 +540,14 @@ class RSQTR_Mirror : EventHandler
 			if (asked)
 			{
 				String pl = RSQTR_Ghost.PLACES[clamp(gh.litPlace, 0, RSQTR_Ghost.PLACES.Size() - 1)];
-				if (pl == "MOUTH") { v.litPt[0] = tor ? tor.MirrorMouth(pmo) : RSQTR_Cig.Mouth(pmo); v.litN = 1; }   // the helmet's mouth (2026-12-14)
+				if (pl == "MOUTH") { v.litPt[0] = RSQTR_Cig.Mouth(pmo); v.litN = 1; }
 				else if (pl == "CHEST") { let cg = RSQTR_Cig.Get(); if (cg && RSQTR_Rig.Flag("rsqtr_cig", p, false)) { v.litPt[0] = cg.Pocket(pmo); v.litN = 1; } }
 				else if (pl == "MAIN") v.litHand = 1;
 				else if (pl == "OFF") v.litHand = 2;
 				else if (pl == "BOTH") v.litHand = 3;
 			}
 			upTic = level.maptime;
-			v.Update(pmo, rig, tor);
+			v.Update(pmo, rig);
 		}
 	}
 }
