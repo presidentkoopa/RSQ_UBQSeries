@@ -387,3 +387,4 @@
   Old saves (this morning's, and one with the walls' sheets) load and go on: RSTL_Sheet, SheetF, SheetW stay as empty classes, OldSheets() clears the rest. Menu pages open.
   mklight.py takes MENUDEF.rstl, language.rstltips and ANIMDEFS.rstl from the repo now. Tips: tools/rsmenu/menutool.py tips TextureLights.
   Environment asked "rstl_field" whether the haze is in the air: line gone. AN OLDER ENVIRONMENT WITH THIS LIGHTING SHOWS THE HAZE TWICE: deliver both.
+- 12:26 (12-22) Owner stopped the session: "why have you not done more than 6 mods". He is right, and it is fewer: one family rewritten to the end. Handoff ordered: design/HANDOFF_2026-12-22_1230.md. Miniboss's new Boss bar is on branch miniboss-bossbar-wip, not fully tested.

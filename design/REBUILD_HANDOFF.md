@@ -1,3 +1,5 @@
+> **HIS ORDER, 2026-12-22, above everything below about proofs and measuring: this is a CODE rewrite, the reports are the testing, checks come in ONE BATCH at the end of a whole mod. Start with [HANDOFF_2026-12-22_1230.md](HANDOFF_2026-12-22_1230.md).**
+
 # Handoff: the rebuild lane
 
 Written by the structure lane, 2026-12-21, 15:30, for the agent that rebuilds the RSQ mods. **The work order in section 4 is the one put to the owner today; he said at 15:20 that a new lane is to take it.**

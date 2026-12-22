@@ -37,13 +37,13 @@ def bend(b,i):
         if d==0: return m.start()
     raise ValueError('unbalanced')
 DEF=re.compile(r'\s*=\s*(\([^()]*\)|[^,()]+(\([^()]*\))?)')   # a parameter's default, (0, 0, 0) too
-def args(a): return ', '.join(p.strip().split()[-1] for p in DEF.sub('',a).split(',') if p.strip())
+def args(a): return ', '.join(p.strip().split()[-1] for p in DEF.sub('',a).split(',') if p.strip() and p.strip() != 'void')
 out=sys.argv[1]; os.makedirs(out,exist_ok=True); ids=[]; counts=[c for c in os.environ.get('COUNT','').split(',') if c]
 for pk in sys.argv[2:]:
     name=os.path.basename(pk); zi=zipfile.ZipFile(pk); zo=zipfile.ZipFile(os.path.join(out,name),'w',zipfile.ZIP_STORED); n=0
     for it in zi.infolist():
         data=zi.read(it); l=it.filename.lower()
-        if l.endswith(('.zs','.zsc')) or (os.path.basename(l).startswith('zscript') and l.endswith('.txt')):
+        if l.endswith(('.zs','.zsc')) or ('zscript' in l and l.endswith('.txt')):
             s=data.decode('latin-1'); b=blank(s); cl=[(m.start(),m.group(1)) for m in CLS.finditer(b)]
             for m in re.finditer(r'\bclass\s+(\w+)[^{;]*?\bui\b[^{;]*\{',b,re.I): clsui[m.group(1).lower()]='ui'
             def at(p):

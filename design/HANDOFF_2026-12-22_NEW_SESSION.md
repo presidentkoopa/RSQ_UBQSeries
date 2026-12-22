@@ -1,3 +1,5 @@
+> **Newer: [HANDOFF_2026-12-22_1230.md](HANDOFF_2026-12-22_1230.md). Start there.**
+
 # Handoff to a new session, 2026-12-22 09:20 EST
 
 The last session ran in the cloud and could not reach his PC, although he was typing on it. Everything it had is on GitHub.

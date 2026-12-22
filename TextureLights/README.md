@@ -89,13 +89,9 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 - **A lamp glows in the dark.** `tools/gen_lights.py` also writes a brightmap for every lamp texture: the lamp's own
   pixels in white (`brightmaps/rstl/`, `GLDEFS.rstl`). The engine draws those pixels at full brightness whatever the
   room's light is. It costs one more texture read in a shader the wall already runs.
-- **The light is painted onto the room** (`zscript/rstl/sheets.zs`, `paint.zs`). The floor and the walls are cut into
-  sheets 512 units a side. Each sheet a lamp reaches has a picture of the light on it, 32 x 32 texels: every floor texel
-  sums the lamps that reach it, and a line is traced from the lamp to the texel, so a wall or a pillar in the way
-  leaves it dark. A lamp over a ledge lights the floor below the ledge too. The picture is worked out once, a slice a
-  tic, and painted into a canvas with RSQ Droplets' scissored fills (a canvas is drawn wrong in VR; a clip rectangle is
-  not). The 24 sheets nearest you are each ONE flat model, drawn additive, whose shader blends the texels into soft
-  light. However many lamps light a stretch of floor, it is one quad to draw.
+- **The light is worked out for the floor** (`zscript/rstl/sheets.zs`), in sheets 512 units a side, 32 x 32 texels each: every floor texel
+  takes light from the lamps that reach it, and a line traced from the lamp leaves it dark where a wall is in the way. `field.zs` paints
+  the sheets near you into one picture that every wall, floor, ceiling and thing reads in its own shader.
 - **With RSQ Glow In The Dark** (`zscript/rstl/service.zs`): its Texture Lights Mode row turns its colored bands off so
   the lamps light the rooms, or gives each room the color of its own lamps (asked from this mod by name). With GITD's
   Liquids Glow on, a liquid floor (lava, nukage, slime) is left to GITD, which already lights it: no double glow.
@@ -142,7 +138,6 @@ MAP15 and MAP29 run at 0.03 to 0.05 ms a tic. A save, a new map and a load bring
 
 - `tools/gen_lights.py <iwad>`: writes `RSTLDEFS.txt`, the brightmaps, `GLDEFS.rstl` and `tools/lights_preview.png`.
   `tools/wadtex.py` reads the IWAD.
-- `tools/gen_data.py`: writes the sheets' canvases, skins, materials and models (run after changing the sheet count).
 - `tools/rigtest/`: the test room, the timed copy of the original, and the probes: one shoots lamps, one darkens a
   map, one stands the player in front of a lamp (`look.sh` takes the picture).
 - `build.sh`: packs `RSQ_TextureLights.pk3`.
