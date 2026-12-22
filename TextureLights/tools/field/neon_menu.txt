@@ -30,7 +30,5 @@
 	Slider "Music Pulse Offset", "rstl_musicofs", -500, 500, 10, 0
 	// tip: Locked doors get a neon frame in their key's color and switches a pale cyan one, so you can find them in the black.
 	Option "Neon Frames", "rstl_frames", "OnOff"
-	// tip: Over each door, in red digits: how many monsters wait close behind it.
-	Option "Door Numbers", "rstl_doornums", "OnOff"
 	// tip: With RSQ Monsters: a room's neon and grid take the color of the strongest monster alive in it, and breathe.
 	Option "Monster Tier Colors", "rstl_tiercol", "OnOff"

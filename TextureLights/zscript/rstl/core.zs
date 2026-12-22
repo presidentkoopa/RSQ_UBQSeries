@@ -164,8 +164,7 @@ class RSTL_Handler : EventHandler
 		// that the menu is the player's again: the wireframe's grid, kill pings, the neon's sliders. (Wireframe World was in
 		// this set until 2026-12-21: step 20 below.)
 		let cfg = RSTL_CvKeep.Find("rstl_cfgver");
-		// 17 (owner 20:05: "let's table door numbers, turn them off"): Door Numbers off, once
-		if (cfg && cfg.GetInt() < 17) { let dn = RSTL_CvKeep.Find("rstl_doornums"); if (dn) dn.SetBool(false); }
+		// (17 switched Door Numbers off once; they are deleted since 2026-12-21)
 		if (cfg && cfg.GetInt() < 16)
 		{
 			static const String cn[] = { "rstl_grid", "rstl_neon", "rstl_neonpulse", "rstl_neonstatic", "rstl_gdcorner", "rstl_gdledge" };

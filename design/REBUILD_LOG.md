@@ -101,3 +101,11 @@
 - **Ballistics: the repo is AHEAD of the pack in his rotation** (pack of 12-20; the repo has the Ballistics lane's later work: room.zs HearLanding, core.zs, marks.zs, SURFACES.rsqbl, zscript.txt, README).
   That work is not this lane's to ship. For his pack only CVARINFO.txt is replaced (1A). The Quest removal in Ballistics/zscript/rsqbl/room.zs (OnQuest gone, Auto = off) is in the repo and waits for whoever ships Ballistics next;
   his present pack asks for `rsqgo_platform` through the keeper, finds nothing and says PC, which is right.
+- 19:00 Owner's answers: next RSQTEST build WHEN THE CLEAN-UP IS DONE; Ballistics' newer repo work: LEAVE ALONE; Door Numbers: DELETE.
+  Decals, his words: "bad outlines, wrong shape, inconsistent seating... for ballistics specifically a lot of the hit-reaction-on-surfaces are the same thing, not even randomly rotated or slightly recolored."
+  That is a look: investigate (Ballistics marks.zs, the hole pictures), show him before and after, change nothing unasked. After piece 1.
+- 19:25 1B, Texture Lights: DOOR NUMBERS DELETED (owner 19:00). frames.zs: no digit bars are made any more (two hidden actors per self-opening door, every map), DoorNumbers() and its once-a-second walk are gone,
+  dnLine / dnTens / dnOnes too. Kept for saves made before: the Digits state, the ten RSTN pictures, kind 2. core.zs step 17, CVARINFO's rstl_doornums, the row in tools/field/neon_menu.txt: gone.
+  The pack's own MENUDEF.txt loses the row and its tip (mkfield.sh does it now, as it does its other menu fixes).
+  THE LIGHTING PACK'S SOURCE: his pack as it stands, with Texture Lights' rstl/*.zs, CVARINFO.rstl, and the named Glow In The Dark files replaced. /home/claude/rig/fp (mkfield.sh's folder) is not set up; the packs are made by replacing files in his.
+  Rig tr8 (his settings file; fight, save, load), and a real old-save proof: a save with a Cyberdemon made in his packs (sv_mark), loaded in the new ones (sv_chk): "Killed 1 monsters of type Cyberdemon". Same complaint lines.

@@ -89,7 +89,6 @@ nosave int   rstl_skyhue2    = 185;    // FIELD: Sky Color, High
 nosave float rstl_skystars   = 1.0;    // FIELD: Stars: in the dark of a dark hour's sky, 0 to 1
 nosave bool  rstl_packlights = true;   // FIELD: Texture Packs' Lights: a texture pack's own lamp table lights the field and its dynamic lights are put out (things.zs)
 nosave bool  rstl_thinglamps = true;   // FIELD: Lamps That Are Things: tech lamps, candelabras, torches and burning barrels light the field (things.zs)
-nosave bool  rstl_doornums   = false;  // FIELD: Door Numbers (OFF: owner 2026-12-18 20:05, "no door numbers, at least not in that font ... let's table door numbers, turn them off"): over a door, how many monsters wait behind it
 nosave bool  rstl_tiercol    = true;   // FIELD: Monster Tier Colors: a room's neon and grid take its strongest monster's tier color
 nosave int   rstl_tiertest   = 0;      // FIELD: test: every monster counts as this tier (0: ask RSQ Monsters)
 nosave int   rstl_cfgver     = 0;      // settings generation: 20 = Wireframe World off for new players; 16 = the sixteenth build's new looks switched on once (core.zs)

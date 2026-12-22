@@ -6,9 +6,8 @@
 //    ACS_LockedExecute, Generic_Door, a line's own lock) in its key's color, a switch (a use line with an SW1 / SW2
 //    texture) in pale cyan, breathing. The bars are actors (RSTL_Bar: a white square drawn as a wall sprite in one flat
 //    color), so they are not the world: nothing blacks them out and they need no shader. Neon Frames (rstl_frames).
-// 3. DOOR NUMBERS (the owner is not sure he wants them: Door Numbers, rstl_doornums): over each door that opens by
-//    itself, in red seven-segment digits, how many living monsters stand within 640 units on its far side. Nothing: no
-//    number. Counted once a second.
+// 3. (DOOR NUMBERS went 2026-12-21, owner: "Delete it". The Digits state, the RSTN pictures and kind 2 stay only so
+//    that a save made while they existed still finds its bars; nothing makes a digit any more.)
 // 2. MONSTER-TIER COLOR (Monster Tier Colors, rstl_tiercol): a room's neon and grid take the color of the strongest
 //    living monster in it and breathe. The tier is RSQ Monsters' (RSQMN_RosterService "tier", 2 Green .. 13 White; 1
 //    Common changes nothing); it spreads from the monster's sector to the open sectors round it (three steps). Each
@@ -50,8 +49,6 @@ class RSTL_Bar : Actor
 extend class RSTL_Handler
 {
 	Array<RSTL_Bar> fbBars;
-	Array<int> dnLine;
-	Array<RSTL_Bar> dnTens, dnOnes;
 	bool fbBuilt;
 	Array<int> tSec;             // each sector's monster tier (0: none)
 	transient Service tSvc;
@@ -154,15 +151,8 @@ extend class RSTL_Handler
 					}
 				}
 			}
-			if (selfDoor && top - fz >= 40 && len >= 32)
-			{
-				Vector2 at = mid + nrm * 1.6;
-				let t = Bar(i, (at.x - dir.x * 7, at.y - dir.y * 7, top - 27), ang, 12 * 0.5, 20 * (8.0 / 24.0), 0xFF3020, 2);
-				let o = Bar(i, (at.x + dir.x * 7, at.y + dir.y * 7, top - 27), ang, 12 * 0.5, 20 * (8.0 / 24.0), 0xFF3020, 2);
-				if (t && o) { t.bInvisible = true; o.bInvisible = true; dnLine.Push(i); dnTens.Push(t); dnOnes.Push(o); }
-			}
 		}
-		if (rstl_debug) Console.Printf("RSTL frames: %d bars, %d door numbers", fbBars.Size(), dnLine.Size());
+		if (rstl_debug) Console.Printf("RSTL frames: %d bars", fbBars.Size());
 		if (rstl_debug) for (int i = 0; i < fbBars.Size() && i < 40; i += 4) if (fbBars[i]) Console.Printf("RSTL bar %d kind %d at %d %d %d angle %d", i, fbBars[i].kind, fbBars[i].pos.x, fbBars[i].pos.y, fbBars[i].pos.z, fbBars[i].angle);
 	}
 
@@ -192,46 +182,7 @@ extend class RSTL_Handler
 			double a = 0.55 + 0.45 * sin(level.maptime * 5.0);
 			for (int i = 0; i < fbBars.Size(); i++) if (fbBars[i] && fbBars[i].kind == 1) fbBars[i].alpha = a;
 		}
-		if (ph == 17) DoorNumbers();
 		if (ph == 9) TierTick();
-	}
-
-	void DoorNumbers()
-	{
-		bool on = rstl_doornums && FieldMode();
-		Array<double> mx, my;
-		if (on)
-		{
-			MonSeed();
-			for (int i = mMon.Size() - 1; i >= 0; i--)
-			{
-				Actor a = mMon[i];
-				if (!a) { mMon.Delete(i); continue; }
-				if (a.bIsMonster && a.health > 0 && !a.bFriendly) { mx.Push(a.pos.x); my.Push(a.pos.y); }
-			}
-		}
-		for (int d = 0; d < dnLine.Size(); d++)
-		{
-			if (!dnTens[d] || !dnOnes[d]) continue;
-			int n = 0;
-			if (on)
-			{
-				Line l = level.lines[dnLine[d]];
-				Vector2 mid = l.v1.p + l.delta * 0.5;
-				double len = l.delta.Length();
-				Vector2 nrm = (l.delta.y, -l.delta.x) / len;
-				for (int k = 0; k < mx.Size(); k++)
-				{
-					double dx = mx[k] - mid.x, dy = my[k] - mid.y;
-					if (dx * nrm.x + dy * nrm.y < -8 && dx * dx + dy * dy < 640 * 640) n++;
-				}
-			}
-			n = min(n, 99);
-			dnTens[d].bInvisible = n < 10;
-			dnOnes[d].bInvisible = n < 1;
-			if (n >= 1) { dnOnes[d].SetStateLabel("Digits"); dnOnes[d].frame = 1 + n % 10; }
-			if (n >= 10) { dnTens[d].SetStateLabel("Digits"); dnTens[d].frame = 1 + n / 10; }
-		}
 	}
 
 	void TierTick()
