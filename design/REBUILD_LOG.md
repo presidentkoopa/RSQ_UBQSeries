@@ -198,3 +198,8 @@
 - 22:10 RSQ Avatar step 3 TIMED (prof4, old d2ac401ab and new 9d2c35647 in turn o1 n1 n2 o2, hands posed apart, ms a tic idle, Linux rig): old 1.02, 1.08; new 0.98, 1.01. The pin costs nothing measurable (inside the run-to-run wobble).
   RSQTR_Rig.WorldTick 0.73, 0.78 / 0.70, 0.72: still three quarters of the mod. That is the next piece (design/codereads/TacticalRig.md section 8). How: FIRST=<prof dir>/OPTB_Prof.pk3 must load before the timed pack.
   Mod so far today, idle: 1.43 (the 'over' build at 20:02, different hand pose) -> about 1.0.
+- 22:25 RSQ Avatar, the holster handler, first look inside (prof4 with SUB=RSQTR_Rig,RSQTR_Ghost,RSQTR_Body; the wrappers double the total, so read the calls a tic, not the ms):
+  a tic idle: CvC 150, NumC 119, IsGunRegion 98, RoomMetres 80, Settings 74, RegionRadius 45, RegionLive 44, static Num 37 (RigU 31 of them), static Flag 33, Body.At 31, RegionAt 26, RingAlpha 16, DrawMarkers 1, DrawStowed about 6.
+  LESSON: the SUB run said static Flag cost 7.8 us a call; cutting RigU's 31 by-name reads and the 31 origin sums showed NOTHING in the plain run (old 1.03, 1.00; new 1.07, 0.91). The SUB ms are not to be trusted for small functions; and four runs of 6 reports cannot see under about 8%.
+  Pushed anyway (less work, same answers; fight/save/load av5 clean). NEXT: a steadier clock before more small cuts (longer idle, more reports, or count VM instructions), then step 1 of section 8 properly: nothing drawn or measured for a place no hand is near.
+  COUNT= in prof4 does not compile for play functions (cN is ui).
