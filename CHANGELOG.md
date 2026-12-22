@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Miniboss: less work outside a fight, nothing to see (rig-run, not headset tested)
+
+- **The director's "how many are after you"** looked at every thing within 1,536 units, all map long. Now it walks one kept list of the map's monsters. The same count; so does the "Too Busy" check before a Boss.
+- **The meter** is no longer looked for in your whole inventory several times a tic.
+- **Champions asked every second whether LegenDoom's library file is loaded**, which can walk the whole load order. Asked once a session now.
+- The watcher on each monster in a map's first 3 seconds finds the legendary token's class once, not every tic. The wrist card's two angles are worked out only while the card can show.
+- No economy number, setting or name changed. Not written yet: see design/REBUILD_LOG.md, 12-22 evening.
+
 ## 2026-12-22 RSQ Melee and RSQ Distance Grab: less work a tic, nothing to see or feel (rig-run, not headset tested)
 
 - **Melee, doors:** the lines round each hand were searched every tic for a door. Now one wider look says "no door near", and nothing is searched until the hand has moved 48 units or a second has gone. Next to a door it works as before.

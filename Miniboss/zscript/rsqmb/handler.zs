@@ -537,6 +537,7 @@ class RSQMB_Handler : EventHandler
 	transient class<Actor> ldGhost;
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		if (e.Thing && e.Thing.bISMONSTER) DirBorn(e.Thing);   // rank.zs: the kept list of the map's monsters
 		if (e.Thing && e.Thing.bISMONSTER && bosses.Size()) BigAdopt(e.Thing);   // bigkit.zs
 		if (!ldGhostLooked)
 		{

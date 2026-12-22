@@ -406,4 +406,13 @@
    - Melee's pose messages (report step 4, not in the owner's list): two network events a tic with a gun in hand, the dearest thing left in Melee. Taking them out moves the tic the body and its angle are read by one: feel. His call.
   THE BATCH (rig, Freedoom, 22 packs): each loads alone; menus open; a fight with hands posed, imps, a barrel; a save made with the old packs loads, fights, saves again; the next map loads. No script error. NOT tried: a carried barrel stopping a fireball (ShieldWatch's gather), a hand at a real door.
   NOT TIMED, not seen in the headset. By the reports the two mods are 2% of the game step together, so this is microseconds.
+- to 18:24 (12-22) ORDER ITEM 3, MINIBOSS (design/ECONOMY.md read first; no number changed).
+  WRITTEN: bossfight.zs MeterOf keeps each player's meter (RSQMB_MeterKeep, a Service; good while its Owner is he). rank.zs DirMonsters: one kept list of the map's monsters (born: handler.zs WorldThingSpawned; walked afresh every 5 s and after a load; not saved); DirTick's count and Guard's "Too Busy" walk it with the old test plus "in the block map", so the count is the same. RelaxTick keeps its own search: it has no distance test, so what it finds depends on the block map's cells and a list cannot give the same monsters. zscript.txt champion_LegendoomCheck: the LEGNDLIB lump asked once a session (RSQMB_LumpKeep). champions/delayer.txt: the token's class once a watcher. bossfight.zs WristCard: the two angles only when the card can show.
+  NOT WRITTEN, THE OWNER DECIDES:
+   - One legendary pass (step 2): with LegenDoom 3.0 itself loaded, as he plays, its token arrives on its own and has to be looked for; one pass would only serve LegenDoom Lite.
+   - Quiet means quiet (the rest of step 3): outside a fight FightTick, CampTick and TeleTick are loops over empty lists; nothing to gain.
+   - Powers as bits (4) and one spawn, damage and death hook (5): not started. The order of who hears a kill has to be written down first.
+   - The kiosk asleep while shut (7): a kiosk stands only after a win; not started.
+  THE BATCH (rig, Freedoom, 22 packs): loads alone; the menu opens; a Boss called in (rsqmb_callin), fought, saved in the fight; the next map; a save made in a fight with the old pack loads, fights, saves again, next map. No script error.
+  NOT TIMED, not seen in the headset.
 

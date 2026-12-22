@@ -188,15 +188,23 @@ extend class RSQMB_Handler
 	}
 
 	// ---- the meter --------------------------------------------------------------------------------------------------
+	// THE METER IS KEPT PER PLAYER (2026-12-22, design/codereads/Miniboss.md step 3): it was looked for by name in his whole
+	// inventory at every ask, several times a tic all map long (the fill, the call, the lost-life check, the card, the Big
+	// Boss). The one found is good for as long as it is his (RSQMB_MeterKeep, below); "he has none" is still asked each time.
 	static RSQMB_Meter MeterOf(Actor p, bool make = false)
 	{
 		if (!p || !p.player) return null;
+		let k = RSQMB_MeterKeep(Service.Find("RSQMB_MeterKeep"));
+		int pn = p.PlayerNumber();
+		if (pn < 0 || pn >= MAXPLAYERS) k = null;
+		if (k && k.m[pn] && k.m[pn].Owner == p) return k.m[pn];
 		let m = RSQMB_Meter(p.FindInventory("RSQMB_Meter"));
 		if (!m && make)
 		{
 			m = RSQMB_Meter(p.GiveInventoryType("RSQMB_Meter"));
 			if (m) { m.scoreBase = -1; m.lastX = p.pos.x; m.lastY = p.pos.y; }
 		}
+		if (k) k.m[pn] = m;
 		return m;
 	}
 
@@ -699,8 +707,12 @@ extend class RSQMB_Handler
 		if (pose) wcTill = now + max(WcCvar("rsqgc_linger", WC_LINGER), 70);
 		bool shown = want && now < wcTill;          // held or lingering: Use on the gold card calls the fight in
 		// Gun Cards' Watch Card: Always On (rsqgc_watch 2): shown too while its face is turned to your eyes and you look its way
-		bool faces = InnerDot(p, 1) >= WC_FACE_MIN && GazeOff(p, 1) <= WC_GAZE_MAX;
-		bool always = want && WcCvar("rsqgc_watch", 1) == 2 && faces;
+		// (2026-12-22, design/codereads/Miniboss.md step 3: the two angles were worked out every tic, card or no card. They
+		// are asked only while the card is held or lingering, or Gun Cards' Watch is "always": in every other case nothing
+		// below reads them, so the same card shows at the same tics)
+		bool watch2 = want && WcCvar("rsqgc_watch", 1) == 2;
+		bool faces = (shown || watch2) && InnerDot(p, 1) >= WC_FACE_MIN && GazeOff(p, 1) <= WC_GAZE_MAX;
+		bool always = watch2 && faces;
 		bool drawn = shown || always;
 		wcUp = drawn && faces;
 		wcHand = 1;
@@ -815,12 +827,14 @@ extend class RSQMB_Handler
 			if (dx * dx + dy * dy < ex * ex) return "No Boss: Near Exit";
 		}
 		int busy = 0, lim = rsqmb_bf_busy;
-		let bi = BlockThingsIterator.Create(p, 1536);
-		while (bi.Next())
+		// (2026-12-22: from the kept list of the map's monsters, rank.zs DirMonsters, not from every thing in the blocks
+		// round him; the same test)
+		DirMonsters(level.maptime);
+		for (int k = dirMon.Size() - 1; k >= 0; k--)
 		{
-			let a = bi.thing;
+			let a = dirMon[k];
 			// (performance, 2026-11-27) only "more than lim" is asked: the scan stops once it is
-			if (a && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && a.target == p && !a.bCORPSE && a.Distance2D(p) < 1536 && ++busy > lim) break;
+			if (a && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && a.target == p && !a.bCORPSE && !a.bNOBLOCKMAP && a.Distance2D(p) < 1536 && ++busy > lim) break;
 		}
 		if (busy > lim) return "No Boss: Too Busy";
 		return "";
@@ -1884,4 +1898,17 @@ class RSQMB_WCItem : CustomInventory
 		}
 		Loop;
 	}
+}
+
+// each player's meter as last found (RSQMB_Handler.MeterOf). A Service: the one kind of object a static function can keep
+// something in; never in a save.
+class RSQMB_MeterKeep : Service
+{
+	RSQMB_Meter m[MAXPLAYERS];
+}
+
+// LegenDoom's library lump, looked for once a session (zscript.txt champion_LegendoomCheck): 0 not asked, 1 there, 2 not
+class RSQMB_LumpKeep : Service
+{
+	int legndlib;
 }

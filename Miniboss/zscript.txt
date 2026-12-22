@@ -171,8 +171,12 @@ class champion_static
 		{
 		if(champion_Static.champion_ReturnCVAR('champion_Legendoom'))
 			{
-			if(	Wads.FindLump("LEGNDLIB") 					!= -1 ||
-				Wads.CheckNumForFullName("acs/LEGNDLIB.o") 	!= -1)
+			// RSQ (2026-12-22): which files are loaded cannot change while the game runs, and Wads.FindLump walks every lump of
+			// the load order when the name is not there. This was asked once a second all map long (handler.txt
+			// champion_ReadOptions). Asked once now, the answer kept (RSQMB_LumpKeep).
+			let lk = RSQMB_LumpKeep(Service.Find("RSQMB_LumpKeep"));
+			if (lk && lk.legndlib == 0) lk.legndlib = (Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1) ? 1 : 2;
+			if(lk ? lk.legndlib == 1 : (Wads.FindLump("LEGNDLIB") != -1 || Wads.CheckNumForFullName("acs/LEGNDLIB.o") != -1))
 				{
 				if(champion_static.champion_ReturnCVAR('champion_Debug'))
 					console.printf("Legendoom Compat Identified"); 

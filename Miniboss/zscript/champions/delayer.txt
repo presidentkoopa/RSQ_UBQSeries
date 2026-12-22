@@ -18,6 +18,7 @@ class champion_LDoomDelayer : thinker {
    
    bool given; //This is new.
    int waited; // RSQ 2026-12-08: tics looked so far (see Tick)
+   transient class<Inventory> tokCls; transient bool tokLooked; // RSQ 2026-12-22: the token's class, found once (see Tick)
    
    double icon_scale;
    double icon_alpha;
@@ -33,8 +34,10 @@ class champion_LDoomDelayer : thinker {
       super.Tick();
       
       if (level.time >= 3) {
-         string ldtoken = "LDLegendaryMonsterToken";
-         if (holder &&  holder.CountInv(ldtoken)) {
+         // RSQ (2026-12-22): the token's class is found from its name once for each watcher, not every tic it looks (a
+         // watcher sits on every counting monster for the first 3 seconds of a map). The same question, the same answer.
+         if (!tokLooked) { tokLooked = true; string ldtoken = "LDLegendaryMonsterToken"; tokCls = ldtoken; }
+         if (holder && tokCls && holder.CountInv(tokCls)) {
             holder.A_GiveInventory("champion_PersistentInfo");
             let info = champion_PersistentInfo(holder.FindInventory("champion_PersistentInfo"));
             
