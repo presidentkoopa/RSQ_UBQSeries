@@ -44,8 +44,12 @@ read = lambda p: open(p, encoding='utf-8-sig', errors='surrogateescape').read().
 TOKEN = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'[^\'\n]*\'|[A-Za-z_][A-Za-z0-9_]*|.', re.S)
 
 
+DECL = re.compile(r'((?:\b(?:nosave|noarchive|cheat|user|server|latch)\s+)*\b(?:bool|int|float|string|color)\s+)(\w+)(\s*=\s*)("[^"]*"|[^;]+);')
+
+
 def cvars():
-    return re.findall(r'^\s*(?:nosave |noarchive |cheat |user |server |latch )*(?:bool|int|float|string|color)\s+(\w+)\s*=', read(os.path.join(AV, 'CVARINFO.txt')), re.M)
+    """every setting there is; several can stand on one line"""
+    return [m[2] for l in read(os.path.join(AV, 'CVARINFO.txt')).split('\n') for m in DECL.finditer(re.sub(r'//.*', '', l))]
 
 
 class Names:
@@ -129,13 +133,12 @@ def build(c):
     # ---- settings
     t = note; seen = set()
     for ln in read(os.path.join(AV, 'CVARINFO.txt')).split('\n'):
-        m = re.match(r'^(\s*(?:\w+\s+)+)(\w+)(\s*=\s*)("[^"]*"|[^;]+);(.*)$', ln)
-        if not m or m[2] not in N.cv: continue
-        if m[2] == 'rsqav_armor' and not c['armor']: continue
-        v = m[4]
-        if m[2] in c['defaults']: v = json.dumps(c['defaults'][m[2]]); seen.add(m[2])
-        cm = m[5].strip()
-        t += '%s%s = %s;%s\n' % (m[1], N.cv[m[2]], v, '    ' + N.text(cm) if cm else '')
+        ds, cm = list(DECL.finditer(re.sub(r'//.*', '', ln))), ln[ln.index('//'):] if '//' in ln else ''
+        for k, m in enumerate(ds):
+            if m[2] == 'rsqav_armor' and not c['armor']: continue
+            v = m[4]
+            if m[2] in c['defaults']: v = json.dumps(c['defaults'][m[2]]); seen.add(m[2])
+            t += '%s%s = %s;%s\n' % (m[1], N.cv[m[2]], v, '    ' + N.text(cm) if cm and k == len(ds) - 1 else '')
     if set(c['defaults']) - seen: sys.exit('port: no such setting: %s' % (set(c['defaults']) - seen))
     out[L('CVARINFO')] = t
     # ---- the pages: this folder's own, without the series' menu pieces

@@ -62,6 +62,8 @@ A line in this folder that must keep its name in the copies (another mod's name)
 
 - **RSQ Wheel** and the other mods find a pack's holsters as they find RSQ Tactical Rig's: the service names contain the same
   words and the events are the same.
+- **Beside RSQ Tactical Rig the body stays and the Rig's torso goes.** Each copy has a service with `RSQ_BodyWorn` in its name (end of
+  `handler.zs`); the Rig asks it and takes its torso and helmet off while a body is worn (`TacticalRig/zscript/rsqtr/body.zs` `Other`).
 - **RSQ Tactical Rig loaded too:** the pack's holsters stand down and the rig's are worn. Not tried on the rig yet.
 - **RSQ Avatar loaded beside one of these packs:** two bodies. Do not.
 

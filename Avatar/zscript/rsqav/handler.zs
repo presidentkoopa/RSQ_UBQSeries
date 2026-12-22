@@ -1001,3 +1001,14 @@ class RSQAV_Handler : EventHandler
 		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = RSQAV_Own.HandFrame(clamp(cvBF ? cvBF.GetInt() : 0, 0, 25));
 	}
 }
+
+// A BODY IS WORN, for other mods: RSQ Tactical Rig takes its own torso and helmet off while one is (vest.zs, 2026-12-22). Found by the
+// "RSQ_BodyWorn" in its name, which every pack's copy keeps: GetInt("worn", "", 0, 0, pawn) is 1 while this body stands on that pawn.
+class RSQAV_RSQ_BodyWorn : Service
+{
+	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		let h = RSQAV_Handler(EventHandler.Find("RSQAV_Handler"));
+		return request == "worn" && h && h.Worn(PlayerPawn(objectArg)) ? 1 : 0;
+	}
+}

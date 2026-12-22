@@ -17,6 +17,13 @@ not, is gone for the nine games not built on Brutal Doom.
 - A fight that is all in front of you gains nothing from this. The numbers: Gore/docs/BUILD_AND_TOOLS.md.
 - Not tested: the headset, Quest, netplay.
 
+## 2026-12-22 RSQ Tactical Rig beside Simon, B.J., Jones or Little Mac (rig-run, not headset tested)
+
+- The game would not start with RSQ_TacticalRig.pk3 and one of those packs loaded together (since this morning's standard: 24
+  of their holster settings still had the Rig's names). Fixed.
+- With one of those bodies on, the Rig takes its own torso and helmet off and its holsters hang on that body. With the body
+  switched off, or no such pack loaded, the Rig's torso is there as before.
+
 ## 2026-12-22 One standard for the five bodies (rig-run, not headset tested)
 
 - RSQ Avatar is now the one source of the body and holsters for Little Mac, Simon Belmont, Jones and B.J. too.

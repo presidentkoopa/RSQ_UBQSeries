@@ -9,6 +9,8 @@
   "consts": "zscript/rsjnav/consts.zs",
   "skin": "models/rsjnav/rsjnav.png",
   "hands": {"models/rsjn/jones_hand.md3": {"skin": "models/rsjn/jones_hand.png"}},
+  "arm": ["@CLS@"],
+  "arm_to": "../weapons/kit/arms.modeldef",
   "ext": "yourbody",
   "av": "RSJN_Av",
   "avc": "rsjn_av_",

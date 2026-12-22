@@ -140,7 +140,7 @@ class RSQTR_Torso : EventHandler
 	{
 		let p = players[consoleplayer];
 		let rig = RSQTR_Rig.Get();
-		bool want = p && p.mo && p.mo.health > 0 && rig && RSQTR_Rig.Flag("rsqtr_vest", p, false) && RSQTR_Rig.Flag("rsqtr_on", p, true);
+		bool want = p && p.mo && p.mo.health > 0 && rig && RSQTR_Rig.Flag("rsqtr_vest", p, false) && RSQTR_Rig.Flag("rsqtr_on", p, true) && !RSQTR_BodyService.Other(p.mo);
 		if (!want) { Hide(); return; }
 		let pmo = p.mo;
 		double k = RSQTR_Rig.BodyScale(p);

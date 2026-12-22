@@ -41,7 +41,7 @@ def main():
         for i, (m, spr) in enumerate((('arm_upper', 'RQAU'), ('arm_fore', 'RQAF'))):
             md += 'Model %s\n{\n\tPath "%s"\n\tModel 0 "%s.md3"\n\tSkin 0 "%s"\n\tScale -1.0 1.0 1.0\n\tOffset 0.0 -30.0 -5.0\n\tNoInterpolation\n' % (n, c['parts'], m, os.path.basename(c['skin']))
             md += ''.join('\tFrameIndex %s %s 0 %d\n' % (spr, chr(65 + k), k) for k in range(STEPS + 1)) + '}\n'
-    f = j('MODELDEF.%sarm' % c['ext'])
+    f = j(c['arm_to']) if 'arm_to' in c else j('MODELDEF.%sarm' % c['ext'])         # (Jones: a template his weapons' own build fills in)
     if a.check:
         ok = os.path.exists(f) and open(f).read() == md; print('%-6s %s' % (a.body, 'arm layer: up to date' if ok else 'arm layer: OUT OF DATE')); return int(not ok)
     open(f, 'w', newline='\n').write(md); os.makedirs(j('sprites', 'hung'), exist_ok=True)
