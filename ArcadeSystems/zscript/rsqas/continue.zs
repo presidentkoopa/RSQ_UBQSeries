@@ -24,6 +24,17 @@ class RSQAS_ContinueOver : StaticEventHandler
 	bool toTitle;
 }
 
+// a flame, or an ember: an upright sprite that turns to whoever looks at it
+class RSQAS_Flame : RSQAS_Glyph
+{
+	Default { -WALLSPRITE +NOSAVEGAME }
+}
+
+class RSQAS_White : RSQAS_Flame
+{
+	Default { RenderStyle "Add"; Alpha 0; }
+}
+
 class RSQAS_Continue : EventHandler
 {
 	const APPEAR = 35;          // tics from the death to the words
@@ -41,11 +52,11 @@ class RSQAS_Continue : EventHandler
 	const SMALL_Z = 86.0;       // the small line's top
 	const PAGE_H = 128.0;       // the whole page's height: a low ceiling makes it smaller, and nearer
 	const NEARER = 72.0;        // the page is brought this near (it fills the same part of the view), so that the fire closes in behind it
-	const SHEETS = 12;          // sheets of flame in a ring
 	const FAR_RING = 230.0;     // the ring's first radius
-	const TALL = 126.0;         // a sheet's height (the film's flames fill an eighth of it at 9, two thirds at 0)
-	const FIRE_COUNT = 117;     // the fire's film (tools/arcade/gen_art.py continue_art): the count's frames...
-	const FIRE_ALL = 163;       // ...and with GAME OVER's; 3 tics a frame
+	const FLAMES = 230;         // flames at most
+	const EMBERS = 44;
+	const WHITES = 20;          // the soft lights that wash the ring white as it comes through
+	const COUNT_TICS = SECOND * (FROM + 1);     // the count, 9 to the end of 0
 	const EYE_Z = 6.0;           // a fallen player's eyes over the floor: pulled in, the lines shrink toward this height
 
 	enum EPhase { IDLE, FALLING, COUNTING, OVER, GONE, LEAVING };
@@ -61,10 +72,12 @@ class RSQAS_Continue : EventHandler
 	int tracking;               // 0 not known yet, 1 a route map, 2 not
 	RSQAS_MapData data; RSQAS_Page page; RSQAS_FallMap chart;
 	Actor killer;
-	Array<Actor> fire;          // the two rings' sheets
-	DynamicLight fireLight; Actor dark;
+	Array<Actor> white;         // the white the ring swells to
+	Array<Actor> fire;          // the flames, then the embers
+	DynamicLight fireLight; Actor dark, floorGlow;
 	Vector3 heart;              // where he lies: the ring's middle
 	int fireFrom, killedAt, mapGoes;
+	double size0;               // the page's size while it counts (GAME OVER stands nearer, and smaller)
 
 	// the route handler's own verdict on this map (handler.zs WorldLoaded: card valid, PLAYING, this very map)
 	bool OnRoute()
@@ -212,61 +225,112 @@ class RSQAS_Continue : EventHandler
 			}
 	}
 
-	// ---- THE FIRE (owner 2026-12-22 00:45: "flame in a ring around the player growing higher and closing in"): two rings of
-	// upright sheets, one a little behind the other, round where he lies. While the count runs down they climb and close
-	// in until they stand just behind the page; at 0 they come through it. Each stands on the floor under it. The flames are
-	// one film (tools/arcade/gen_art.py), each sheet a few frames off its neighbour so no two are alike.
+	// ---- THE FIRE (owner 2026-12-22 00:45: "flame in a ring around the player growing higher and closing in"; of the first
+	// one, a dozen flat strips in a circle: "that ring looks like shit"). RSQ Score's own PSX Doom flames, the ones a
+	// revival burns with (Score/sprites/revivefire, copied as RQPF by tools/arcade/gen_art.py), a great many small ones
+	// standing round him, each at its own depth, size and moment, so there is no panel and no edge to see. While the
+	// count runs down they grow and close in until they stand just behind the page; at 0 they come through it, stand over
+	// everything, and burn down.
+	// Their places go round by the golden angle: the first n of them, whatever n is, are spread evenly. A small ring
+	// needs fewer, and the last of them shrink away as it closes.
 	void LightFire()
 	{
 		// a dark sheet behind the page, so that a bright room, and the fire, do not wash its lights out
 		dark = Actor.Spawn("RSQAS_Dark", page.At(-130, 134, -34), NO_REPLACE);
 		if (dark) { dark.angle = facing; dark.picnum = TexMan.CheckForTexture("graphics/rsqas/RQHBACK.png", TexMan.Type_Any); dark.scale = (260.0 / 64 * size, 134.0 / 40 * size); dark.alpha = 0.7; }
 		heart = (mid.xy + page.near * (DIST * size), mid.z);
-		for (int i = 0; i < SHEETS * 2; i++)
+		for (int i = 0; i < FLAMES + EMBERS; i++) { let g = Actor.Spawn("RSQAS_Flame", heart, NO_REPLACE); if (g) g.bInvisible = true; fire.Push(g); }
+		for (int i = 0; i < WHITES; i++)
 		{
-			let g = Actor.Spawn("RSQAS_HoloPiece", heart, NO_REPLACE);
-			if (g) { g.alpha = i < SHEETS ? 0.85 : 0.5; g.bXFlip = i % 2; }
-			fire.Push(g);
+			let g = Actor.Spawn("RSQAS_White", heart, NO_REPLACE);
+			if (g) { g.picnum = TexMan.CheckForTexture("graphics/rsqas/RQWHITE.png", TexMan.Type_Any); g.bInvisible = true; }
+			white.Push(g);
 		}
+		floorGlow = Actor.Spawn("RSQAS_HoloFlat", heart + (0, 0, 0.6), NO_REPLACE);
+		if (floorGlow) { floorGlow.picnum = TexMan.CheckForTexture("graphics/rsqas/RQFLOOR.png", TexMan.Type_Any); floorGlow.bInvisible = true; }
 		fireLight = DynamicLight(Actor.Spawn("PointLight", heart + (0, 0, 40), NO_REPLACE));
 		if (fireLight) { fireLight.args[0] = 255; fireLight.args[1] = 96; fireLight.args[2] = 24; fireLight.args[3] = 0; }
-		fireFrom = level.maptime;
+		fireFrom = level.maptime; size0 = size;
 	}
+	static double Chance(int i, int k) { double v = sin(i * 127.1 + k * 311.7) * 43758.5453; return v - floor(v); }     // the same every time
+
 	void Burn()
 	{
 		if (fire.Size() == 0) return;
-		double now = (level.maptime - fireFrom) / 3.0;
-		int f = min(int(now), FIRE_ALL - 1);
-		double back = DIST * size + 16;                         // just behind the page
-		double r;
-		if (now < FIRE_COUNT) { double u = now / FIRE_COUNT; r = FAR_RING + (back - FAR_RING) * (u * (1.6 - 0.6 * u)); }
-		else r = back + (max(26.0, back * 0.5) - back) * clamp((now - FIRE_COUNT) / 12.0, 0, 1);
-		for (int i = 0; i < fire.Size(); i++)
+		int t = level.maptime - fireFrom;
+		double u = clamp(double(t) / COUNT_TICS, 0, 1), o = clamp(double(t - COUNT_TICS) / OVER_HOLD, 0, 1);      // through the count, through GAME OVER
+		double back = DIST * size0 + 22;                        // just behind the page
+		double shut = Shut();
+		double r = t < COUNT_TICS ? FAR_RING + (back - FAR_RING) * (u * (1.5 - 0.5 * u)) : back + (shut - back) * clamp(o * 5, 0, 1);
+		double tall = t < COUNT_TICS ? 20 + 66 * u ** 1.2 : (86 + 10 * clamp(o * 5, 0, 1)) * (1 - clamp((o - 0.5) / 0.46, 0, 1));
+		double wide = clamp(tall * 0.5, 14, 34);
+		double need = 2 * 180 / 57.2958 * r / (wide * 0.30);    // how many it takes to stand shoulder to shoulder, three deep
+		for (int i = 0; i < FLAMES; i++)
 		{
-			if (!fire[i]) continue;
-			bool second = i >= SHEETS;
-			double a = facing + 180 + (i % SHEETS + (second ? 0.5 : 0)) * 360.0 / SHEETS;
-			double rr = r * (second ? 1.16 : 1.0) + (second ? 5 : 0);
-			// (close in, a sheet keeps its width, or the flames are squeezed to columns: they cross, and each is fainter for it)
-			double own = 2 * rr * tan(180.0 / SHEETS) * 1.4, w = max(own, 74.0);
-			fire[i].alpha = (second ? 0.5 : 0.85) * clamp(own / w * 1.1, 0.34, 1.0);
-			int n = clamp(f + (i * 7) % 11 - 5, 0, FIRE_ALL - 1);
-			fire[i].picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQFIRE%03d.png", n), TexMan.Type_Any);
+			let g = fire[i];
+			if (!g) continue;
+			double s = clamp(need - i, 0, 8) / 8.0;             // the last few are on their way out
+			if (s <= 0 || tall < 3) { g.bInvisible = true; continue; }
+			g.bInvisible = false;
+			double a = i * 137.50776 + 6 * sin(t * 1.1 + i * 57), rr = r * (0.97 + 0.20 * Chance(i, 1));
+			double h = tall * (0.62 + 0.62 * Chance(i, 2)) * (1 + 0.10 * sin(t * 7 + i * 91)) * s;
+			int kind = 1 + int(Chance(i, 3) * 6);
+			if (h > 60 && (kind == 2 || kind == 3)) kind = 6;    // (a short picture is not stretched tall: its dots would grow into blocks)
+			g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQPF%d%02d.png", kind, (t / 2 + int(Chance(i, 4) * 16)) % 16), TexMan.Type_Any);
+			double k = min(h / PicTall(kind), 1.4);
+			g.scale = (k * (0.95 + 0.4 * Chance(i, 5)), k);
+			g.bXFlip = Chance(i, 6) > 0.5;
 			Vector2 at = heart.xy + (cos(a), sin(a)) * rr;
 			double z = clamp(level.PointInSector(at).floorplane.ZatPoint(at), heart.z - 48, heart.z + 48);
-			fire[i].angle = a + 180;
-			fire[i].scale = (w / 112, TALL / 72);
-			// (a sheet hangs from its top left corner)
-			fire[i].SetOrigin((at - (cos(a - 90), sin(a - 90)) * (w * 0.5), z + TALL), now > 0.4);
+			g.SetOrigin((at, z - 3 * k), t > 1);                // (its white-hot foot a little under the floor: no line where it stands)
 		}
-		if (dark && f > FIRE_COUNT) dark.alpha = 0.8 * (FIRE_ALL - 1 - f) / (FIRE_ALL - FIRE_COUNT);
-		if (fireLight) fireLight.args[3] = int(clamp(f < FIRE_COUNT ? 60 + 180.0 * f / FIRE_COUNT : 260.0 * (FIRE_ALL - f) / (FIRE_ALL - FIRE_COUNT), 0, 260));
+		// embers: up off the ring, round and in, and out
+		for (int i = 0; i < EMBERS; i++)
+		{
+			let g = fire[FLAMES + i];
+			if (!g) continue;
+			int life = 40 + int(Chance(i, 7) * 40), age = (t + int(Chance(i, 8) * life)) % life, turn = (t + int(Chance(i, 8) * life)) / life;
+			double f = double(age) / life;
+			g.bInvisible = tall < 12 || t < 20;
+			double a = 360 * Chance(i + turn * 53, 9) + 24 * f, rr = r * (1.04 - 0.22 * f);
+			g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQPFE%02d.png", (i % 3) * 4 + min(3, int(f * 4))), TexMan.Type_Any);
+			g.scale = (0.24, 0.24);
+			g.SetOrigin((heart.xy + (cos(a), sin(a)) * rr, heart.z + tall * (0.4 + 1.5 * f)), age > 0);
+		}
+		// THE WHITE (owner 2026-12-22 01:15, of the first ring: "the ring closing and the screen going white right before you're
+		// engulfed was a nice touch"): it swells through the last of the 0, is at its height as the ring comes through, and
+		// leaves the fire standing. A swell, not a flash.
+		double hot = t < COUNT_TICS ? clamp(double(t - COUNT_TICS + 26) / 32, 0, 1) : t < COUNT_TICS + 6 ? clamp(double(t - COUNT_TICS + 26) / 32, 0, 1) : clamp(1 - double(t - COUNT_TICS - 12) / 44, 0, 1);
+		hot = hot * hot * (3 - 2 * hot);
+		for (int i = 0; i < white.Size(); i++)
+		{
+			let g = white[i];
+			if (!g) continue;
+			g.bInvisible = hot <= 0;
+			g.alpha = hot * 0.62;
+			double a = 360.0 * i / WHITES;
+			g.scale = (r * 0.9 / 64 * 1.25, tall * 1.3 / 124);
+			g.SetOrigin((heart.xy + (cos(a), sin(a)) * r * 0.9, heart.z - 10), t > 1);
+		}
+		if (floorGlow)
+		{
+			floorGlow.bInvisible = tall < 3;
+			floorGlow.scale = (r * 1.05 / 0.80 / 128, r * 1.05 / 0.80 / 128); floorGlow.alpha = clamp(tall / 60, 0.25, 0.9);
+		}
+		if (dark && t > COUNT_TICS) dark.alpha = 0.7 * (1 - clamp(o * 5, 0, 1));
+		if (fireLight) fireLight.args[3] = int(clamp(60 + tall * 2.0, 0, 280) * clamp(tall / 20, 0, 1));
 	}
+	double Shut() { return max(34.0, (DIST * size0 + 22) * 0.74); }      // how near the ring comes at GAME OVER
+	static double PicTall(int kind) { return kind == 1 ? 58 : kind == 2 ? 48 : kind == 3 ? 34 : kind == 4 ? 56 : kind == 5 ? 54 : 84; }
+
 	void PutOut()
 	{
 		for (int i = 0; i < fire.Size(); i++) if (fire[i]) fire[i].Destroy();
 		fire.Clear();
 		if (dark) dark.Destroy();
+		if (floorGlow) floorGlow.Destroy();
+		for (int i = 0; i < white.Size(); i++) if (white[i]) white[i].Destroy();
+		white.Clear();
 		if (fireLight) fireLight.Destroy();
 		if (chart) chart.Wipe();
 		chart = null;
@@ -293,7 +357,7 @@ class RSQAS_Continue : EventHandler
 	{
 		// a save made while the words stood brings them and this handler's state back as they were; anything else starts clean
 		if (e.IsSaveGame) return;
-		phase = IDLE; words.Clear(); digit = null; fire.Clear(); fireLight = null; dark = null; chart = null; data = null; killer = null;
+		phase = IDLE; words.Clear(); digit = null; fire.Clear(); fireLight = null; dark = null; floorGlow = null; chart = null; data = null; killer = null;
 		tracking = 0; wayX.Clear(); wayY.Clear(); wayZ.Clear(); wayGap.Clear();
 		// the room after GAME OVER: nothing is built or offered, the game goes on to the title
 		let st = RSQAS_ContinueOver(StaticEventHandler.Find("RSQAS_ContinueOver"));
@@ -371,7 +435,7 @@ class RSQAS_Continue : EventHandler
 			Wipe();
 			// the flames take the page: they stand over it now, and the map goes in them
 			// ...and the words stand on this side of them
-			double nigh = max(26.0, (DIST * size + 16) * 0.5) * 0.7;
+			double nigh = Shut() * 0.44;
 			mid = (heart.xy - page.near * nigh, mid.z); size = nigh / DIST;
 			Line("GAME OVER", -Width("GAME OVER", "W", 1.3) * 0.5, 84, "W", 1.3);     // (white: the big letters are the flames' own colours)
 			mapGoes = level.maptime + 26;

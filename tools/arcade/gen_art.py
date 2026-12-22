@@ -279,11 +279,10 @@ if __name__ == '__main__':
 
 # ---- THE CONTINUE SCREEN (renders 06 and 47): zscript/rsqas/continue.zs, fallmap.zs.
 #   RQHL<c>    flat pieces for lines: Y the way walked, R its end, D a dim line, G a gold one; RQHND a place not taken
-#   RQFIRE<nnn>  THE FIRE that climbs while the count runs down: one film, 3 tics a frame. The first FIRE_COUNT frames
-#              are the ten seconds of the count, the flames rising all the way; the rest are GAME OVER: they flare up
-#              over everything and die down.
+#   RQPF<k><ff>  THE FIRE: RSQ Score's own PSX Doom flames (Score/sprites/revivefire RVF1..RVF6, made by its
+#              gen_revivefire.py), copied here as they are, so the ring burns whether or not Score is loaded; RQPFE<nn> its embers
+#   RQFLOOR    the light the ring throws on the floor, for a flat sheet; its bright circle at 0.80 of its half width
 #   models/rsqas/sheet.md3  a unit sheet (64 x 64, foot and left end at its origin), for walls at any tilt
-FIRE_W, FIRE_H, FIRE_COUNT, FIRE_OVER = 112, 72, 117, 46
 def continue_art():
     import struct, numpy as np
     from PIL import Image
@@ -309,46 +308,30 @@ def continue_art():
     soft = np.clip(np.minimum(xx, 63 - xx) / 12.0, 0, 1) * np.clip(yy / 9.0, 0, 1); soft = soft * soft * (3 - 2 * soft)
     bk = np.zeros((40, 64, 4), np.uint8); bk[..., 3] = (soft * 255).astype(np.uint8)
     Image.fromarray(bk, 'RGBA').save(os.path.join(out, 'RQHBACK.png'))
-    # the fire: tongues, cut by a slow smoke of noise that streams upward through them
-    rng = np.random.default_rng(1998)
-    W, H = FIRE_W, FIRE_H
-    def field(cx, cy, size=(64, 400)):                      # smooth noise with cells cx by cy dots, asked at any height
-        g = rng.random((size[1], size[0]))
-        def at(xs, ys):
-            fx, fy = xs / cx, ys / cy
-            x0, y0 = np.floor(fx).astype(int), np.floor(fy).astype(int); tx, ty = fx - x0, fy - y0
-            tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
-            v = lambda i, j: g[j % size[1], i % size[0]]
-            return (v(x0, y0) * (1 - tx) + v(x0 + 1, y0) * tx) * (1 - ty) + (v(x0, y0 + 1) * (1 - tx) + v(x0 + 1, y0 + 1) * tx) * ty
-        return at
-    big, mid, fine = field(15, 24), field(7, 11), field(3, 5)
-    stops = [(0, (0, 0, 0)), (.12, (40, 4, 6)), (.3, (150, 14, 6)), (.5, (240, 66, 10)), (.7, (255, 150, 26)), (.86, (255, 224, 80)), (1, (255, 252, 214))]
-    pal = np.zeros((256, 3))
-    for i in range(256):
-        v = i / 255
-        for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
-            if p0 <= v <= p1: pal[i] = np.array(c0) + (np.array(c1) - np.array(c0)) * (v - p0) / (p1 - p0); break
-    total = FIRE_COUNT + FIRE_OVER
-    def tall(f):                                            # how high the flames stand, in dots, at frame f
-        if f < FIRE_COUNT: return 9 + 41 * (f / FIRE_COUNT) ** 1.15
-        g = (f - FIRE_COUNT) / FIRE_OVER
-        return 50 + 46 * min(1, g / .22) if g < .5 else 96 * max(0, 1 - (g - .5) / .42)
+    # the fire: Score's, and nothing drawn here
+    import glob
     n = 0
-    yy, xx = np.mgrid[0:H, 0:W].astype(float); yy = H - 1 - yy        # 0 at the foot
-    for f in range(total):
-        want = max(1.0, tall(f)); t = f * 3.0
-        w = xx + 2.2 * np.sin(yy / 9.0 + f * .21)                     # they sway
-        nz = .56 * big(w, 900 - 0 + yy * .9 - t * 1.0 + 4000) + .30 * mid(w, yy - t * 1.5 + 4000) + .14 * fine(xx, yy - t * 1.9 + 4000)
-        h = yy / want
-        heat = .98 - h * .95 + (nz - .5) * (0.9 + 1.9 * np.clip(h, 0, 1)) - 1.5 * np.clip(h - .95, 0, 9)
-        heat = heat * min(1, want / 6)
-        v = np.clip(heat, 0, 1) ** 1.25
-        v = np.round(v * 22) / 22                                      # in steps, as the series' art is
-        # the two ends of the row of flames thin out, so the sheet has no edge
-        ends = np.clip(np.minimum(np.arange(W), np.arange(W)[::-1]) / 14.0, 0, 1)
-        v = np.clip(v - (1 - ends) * .8, 0, 1)
-        im = Image.fromarray((v * 255).astype(np.uint8), 'P'); im.putpalette(pal.astype(np.uint8).flatten().tolist())
-        im.save(os.path.join(out, 'RQFIRE%03d.png' % n)); n += 1
+    for old in glob.glob(os.path.join(out, 'RQFIRE*.png')) + glob.glob(os.path.join(out, 'RQFL[0-9]*.png')): os.remove(old)
+    src = os.path.join(here, '..', '..', 'Score', 'sprites', 'revivefire')
+    for k in range(1, 7):
+        for f in range(16):
+            open(os.path.join(out, 'RQPF%d%02d.png' % (k, f)), 'wb').write(open(os.path.join(src, 'RVF%d%s0.png' % (k, chr(65 + f))), 'rb').read()); n += 1
+    for f in range(12):
+        open(os.path.join(out, 'RQPFE%02d.png' % f), 'wb').write(open(os.path.join(src, 'RVF9%s0.png' % chr(65 + f)), 'rb').read())
+    import zlib
+    yy, xx = np.mgrid[0:256, 0:256]; r = np.hypot(xx - 127.5, yy - 127.5) / 128
+    g = np.clip((np.exp(-((r - .80) / .085) ** 2) * .95 + np.exp(-((r - .74) / .2) ** 2) * .30) * np.clip((1 - r) / .06, 0, 1), 0, 1)
+    im = np.zeros((256, 256, 4), np.uint8); im[..., :3] = (255, 104, 22); im[..., 3] = (g * 200).astype(np.uint8)
+    fp = os.path.join(out, 'RQFLOOR.png'); Image.fromarray(im, 'RGBA').save(fp)
+    d = open(fp, 'rb').read(); c = b'grAb' + struct.pack('>ii', 128, 128)
+    open(fp, 'wb').write(d[:33] + struct.pack('>I', 8) + c + struct.pack('>I', zlib.crc32(c)) + d[33:])
+    # the white the ring swells to as it comes through (the owner liked the first ring's): a soft glow, no edge anywhere
+    yy, xx = np.mgrid[0:128, 0:64]; u = (xx - 31.5) / 32; v = (yy - 63.5) / 64
+    g = np.clip(1 - u * u, 0, 1) ** 2 * np.clip(1 - v * v, 0, 1) ** 1.2
+    im = np.zeros((128, 64, 4), np.uint8); im[..., 0] = 255; im[..., 1] = 244; im[..., 2] = 214; im[..., 3] = (g * 255).astype(np.uint8)
+    fp = os.path.join(out, 'RQWHITE.png'); Image.fromarray(im, 'RGBA').save(fp)
+    d = open(fp, 'rb').read(); c = b'grAb' + struct.pack('>ii', 32, 124)
+    open(fp, 'wb').write(d[:33] + struct.pack('>I', 8) + c + struct.pack('>I', zlib.crc32(c)) + d[33:])
     # the unit sheet
     sys_path = os.path.join(mod, 'models', 'rsqas', 'sheet.md3')
     q = lambda v: struct.pack('<3hH', *[int(round(x * 64)) for x in v], 0)
@@ -368,7 +351,8 @@ def continue_art():
     md = os.path.join(mod, 'MODELDEF.txt'); t = open(md).read(); mark = '// GENERATED by tools/arcade/gen_art.py continue_art'
     if mark in t: t = t[:t.index(mark)]
     open(md, 'w').write(t.rstrip('\n') + '\n\n' + a)
-    print('continue art', n, 'frames of fire')
+    print('continue art', n, 'frames of Score fire')
 
 if __name__ == '__main__':
     continue_art()
+

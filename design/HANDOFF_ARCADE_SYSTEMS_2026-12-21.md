@@ -273,6 +273,16 @@
 >   in its corner from the stand. TestRig/arcade/fall is the test that walks and dies.
 >   NOT known: the headset (after death the engine's eye sinks to 6 over the floor; the real head's height there is
 >   unproven); cost: a two-map room is about 2,000 pieces now. Net games: the continue screen does nothing.
+> - 2026-12-22 01:20 **THE RING OF FIRE, AGAIN** (`continue.zs`). The first ring (12 flat strips) "looks like shit", and flames
+>   drawn by code "where are you getting that godawful art?": **fire is not drawn by script.** It is RSQ Score's own PSX revival
+>   flames now (`Score/sprites/revivefire` RVF1-6 and 9, copied as `RQPF*`), up to 230 single flames placed by the golden angle,
+>   44 embers, a glow on the floor. The first ring's film is gone. Kept from the first ring on his word ("the screen going
+>   white right before you're engulfed was a nice touch"): the white, now a soft light that swells for about a second as the ring
+>   comes through (`RSQAS_White`). GAME OVER stands inside the ring. Rig: MAP01 and MAP02 count to GAME OVER to the title, route 5
+>   picks, clear, tally; straight MAP01 to MAP06. Not seen in a headset; how bright the white is there is his call.
+> - Route map board: he asked "why does it say goal and easy and hard?" They were mine (GOAL from OutRun, EASY/HARD = the route's
+>   sorting by monster health). Told him so and offered to take them off; still on the board until he says.
+> - The plan he asked for: `design/BREAK_ROOM_TO_3.0.md`. Nothing of it is started.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
