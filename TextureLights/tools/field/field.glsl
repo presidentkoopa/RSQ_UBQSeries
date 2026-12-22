@@ -57,11 +57,13 @@ bool RF_weOk; float RF_weM, RF_weP;                                             
 #define RF_N18 texelFetch(hdrtex, RF_H(18, 0), 0).rgb
 #endif
 
+int RF_off;        // WHAT IS NOT THERE (field.zs FieldPaint; read with the marker): a set bit says none, 0 says look. 1 moving lights, 2 rings,
+                   // 4 flashlight and flares, 8 smoke, 16 dust in sunbeams, 32 haze, 64 Wireframe World, 128 the power cut and the surge
 int RF_tabs;       // which tables the numbers hold beside the palette (field.zs OpenRoom): 4 the ledges' heights, 8 the corners
 bool RF_Mark(ivec2 at, bool green)
 {
 	vec3 a = texelFetch(hdrtex, at, 0).rgb;
-	if (!green) RF_tabs = int(a.g * 255.0 + 0.5);
+	if (green) RF_off = int(a.r * 255.0 + 0.5) + 16 * int(a.b * 255.0 + 0.5); else RF_tabs = int(a.g * 255.0 + 0.5);
 	return green ? (a.r < 0.1 && a.g > 0.9 && a.b < 0.1) : (a.r > 0.9 && a.g < 0.1 && a.b > 0.9);
 }
 
@@ -181,6 +183,7 @@ vec3 RF_Sky(vec3 n, bool onFloor)
 // the moving lights: 4 texels each in rows 250 to 253 of RSTLHDR (x, y, z and reach, colour)
 vec3 RF_Moving(vec3 n)
 {
+	if ((RF_off & 1) != 0) return vec3(0.0);
 	vec3 sum = vec3(0.0);
 	for (int i = 0; i < 4; i++)
 	{
@@ -206,6 +209,7 @@ vec3 RF_Moving(vec3 n)
 // the rings (zscript/rstl/events.zs): a shell of light running out from a blast, columns 4 and 5 of RSTLDYN
 vec3 RF_Rings()
 {
+	if ((RF_off & 2) != 0) return vec3(0.0);
 	vec3 sum = vec3(0.0);
 	for (int i = 4; i < 7; i++)
 	{
@@ -1359,6 +1363,7 @@ vec3 RF_Wet(inout Material m, vec3 n)
 // x11 blue: how thick (the weather's "haze" x the slider), x12: its color. Wireframe World's black stays black.
 void RF_Haze(inout Material m)
 {
+	if ((RF_off & 32) != 0) return;
 	float hz = texelFetch(hdrtex, RF_H(11, 0), 0).b;
 	if (hz <= 0.0) return;
 	float f = (1.0 - exp(-distance(pixelpos.xyz, uCameraPos.xyz) * 0.0011)) * hz * 0.85 * (1.0 - texelFetch(hdrtex, RF_H(6, 0), 0).g);
@@ -1442,7 +1447,7 @@ bool RF_Use(vec3 n)
 // RSTLHDR x6 green: how black (0: off, and none of this runs), blue: the grid's strength.
 void RF_Blackout(inout Material m, vec3 n)
 {
-	if (!RF_on) return;
+	if (!RF_on || (RF_off & 64) != 0) return;
 	vec3 sw = texelFetch(hdrtex, RF_H(6, 0), 0).rgb;
 	float k = sw.g;
 	if (k <= 0.0) return;
@@ -1673,6 +1678,7 @@ float RF_Out()
 {
 	if (RF_outOk) return RF_out;
 	RF_outOk = true; RF_out = 0.0;
+	if ((RF_off & 128) != 0) return 0.0;
 	float amt = texelFetch(hdrtex, RF_H(40, 252), 0).r;
 	if (amt <= 0.0) return 0.0;
 	vec3 bx = floor(texelFetch(hdrtex, RF_H(40, 250), 0).rgb * 255.0 + 0.5), by = floor(texelFetch(hdrtex, RF_H(40, 251), 0).rgb * 255.0 + 0.5);
@@ -1702,6 +1708,7 @@ float RF_Cut()
 
 vec3 RF_Power(vec3 l)
 {
+	if ((RF_off & 128) != 0) return l;
 	if (!RF_pstOk) { RF_pstOk = true; RF_pst = texelFetch(hdrtex, RF_H(40, 252), 0).rgb; }
 	vec3 st = RF_pst;
 	if (st.r + st.g + st.b <= 0.0) return l;

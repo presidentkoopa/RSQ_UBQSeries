@@ -61,6 +61,7 @@ extend class RSTL_Handler
 	const TQ_KEPT = 24;             // flares kept
 	const TQ_FLARES = 8;            // flares the shaders are given
 	const TQ_ROW = 254;
+	ui transient int tqHead;      // how many beams and flares are painted (field.zs, what is not there)
 	const TQ_STALE = 3;             // a beam not told again for this many tics is out
 	const TQ_TEST = 7;              // the id of rstl_torchtest's beam
 
@@ -405,7 +406,8 @@ extend class RSTL_Handler
 		}
 		if (rstl_debug && level.maptime % 35 == 12) Console.Printf("RSTL torch paint t%d: %d beams %d flares, a frame %.2f of a tic, moves %d, %d frames (%d painted) since the last line", level.maptime, tqNB, tqNF, tqDt, tqMoves, tqFrames, tqPainted);
 		if (level.maptime % 35 == 12) { tqFrames = 0; tqPainted = 0; }
-		Fill(fCh, 0, TQ_ROW, 1, TQ_ROW + 1, 0xFF000000 | (tqNB << 16) | (tqNF << 8) | clamp(int(level.pixelstretch * 100 + 0.5), 50, 255));
+		tqHead = (tqNB << 16) | (tqNF << 8);
+		Fill(fCh, 0, TQ_ROW, 1, TQ_ROW + 1, 0xFF000000 | tqHead | clamp(int(level.pixelstretch * 100 + 0.5), 50, 255));
 	}
 
 	// BETWEEN TICS. The game ticks 35 times a second and a headset draws 72 to 144 frames in that second; the

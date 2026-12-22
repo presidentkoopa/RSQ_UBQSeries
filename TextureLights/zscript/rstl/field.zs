@@ -148,8 +148,20 @@ extend class RSTL_Handler
 	ui transient int opN;
 	ui transient Array<int> opKey, opNext;                   // opNext: the next place (+ 1) of the same cell, 0 the last
 	ui transient int opT[64], opV[64], opPT[64], opPV[64], opHead[64], opNow, opNowV;
+	// PAINTED WHEN THEY CHANGE (rebuild lane 2026-12-22): the numbers of rows 250 to 253, columns 0 to 63 (the moving lights, the rings,
+	// the markers, the power, the shafts, the smoke, the things that cast shadows) were painted every tic, each one a draw into the
+	// picture, though in a quiet room not one of them changes. fNum keeps what stands there.
+	ui transient int fNum[256];
+	ui void Num(int x, int row, int col)
+	{
+		int i = row * 64 + x;
+		if (fNum[i] == col) return;
+		fNum[i] = col;
+		Fill(fCh, x, 250 + row, x + 1, 251 + row, col);
+	}
 	ui void OpenReset()
 	{
+		for (int i = 0; i < 256; i++) fNum[i] = 0;      // (a number is never 0: its alpha is full)
 		opKey.Resize(OP_N); opNext.Resize(OP_N);
 		for (int i = 0; i < OP_N; i++) { opKey[i] = 0; opNext[i] = 0; }
 		for (int c = 0; c < 64; c++) { opT[c] = 0; opV[c] = 0; opPT[c] = 0; opPV[c] = 0; opHead[c] = 0; }
@@ -516,21 +528,21 @@ extend class RSTL_Handler
 		// the rings: columns 4 to 6, the same four rows; a ring's reach is kept in 16s
 		for (int k = 0; k < 3; k++)
 		{
-			if (k >= rn) { Fill(fCh, 4 + k, 250 + 2, 5 + k, 250 + 3, 0xFF000000); continue; }
+			if (k >= rn) { Num(4 + k, 2, 0xFF000000); continue; }
 			int xq = clamp(int(rgx[k]) + 32768, 0, 65535), yq = clamp(int(rgy[k]) + 32768, 0, 65535), zq = clamp(int(rgz[k]) + 16384, 0, 32767);
-			Fill(fCh, 4 + k, 250 + 0, 5 + k, 250 + 1, 0xFF000000 | ((xq >> 8) << 16) | ((xq & 255) << 8) | rgw[k]);     // blue: the band's half width / 2 (0: an explosion's own)
-			Fill(fCh, 4 + k, 250 + 1, 5 + k, 250 + 2, 0xFF000000 | ((yq >> 8) << 16) | ((yq & 255) << 8));
-			Fill(fCh, 4 + k, 250 + 2, 5 + k, 250 + 3, 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | clamp(int(rgr[k] / 16), 1, 255));
-			Fill(fCh, 4 + k, 250 + 3, 5 + k, 250 + 4, 0xFF000000 | rgc[k]);
+			Num(4 + k, 0, 0xFF000000 | ((xq >> 8) << 16) | ((xq & 255) << 8) | rgw[k]);     // blue: the band's half width / 2 (0: an explosion's own)
+			Num(4 + k, 1, 0xFF000000 | ((yq >> 8) << 16) | ((yq & 255) << 8));
+			Num(4 + k, 2, 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | clamp(int(rgr[k] / 16), 1, 255));
+			Num(4 + k, 3, 0xFF000000 | rgc[k]);
 		}
 		for (int k = 0; k < DYN_MAX; k++)
 		{
-			if (k >= pd.Size()) { Fill(fCh, k, 250 + 2, k + 1, 250 + 3, 0xFF000000); continue; }
+			if (k >= pd.Size()) { Num(k, 2, 0xFF000000); continue; }
 			int xq = clamp(int(px[k]) + 32768, 0, 65535), yq = clamp(int(py[k]) + 32768, 0, 65535), zq = clamp(int(pz[k]) + 16384, 0, 32767);
-			Fill(fCh, k, 250 + 0, k + 1, 250 + 1, 0xFF000000 | ((xq >> 8) << 16) | ((xq & 255) << 8));
-			Fill(fCh, k, 250 + 1, k + 1, 250 + 2, 0xFF000000 | ((yq >> 8) << 16) | ((yq & 255) << 8));
-			Fill(fCh, k, 250 + 2, k + 1, 250 + 3, 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | clamp(int(pr[k] / 4), 1, 255));
-			Fill(fCh, k, 250 + 3, k + 1, 250 + 4, 0xFF000000 | pc[k]);
+			Num(k, 0, 0xFF000000 | ((xq >> 8) << 16) | ((xq & 255) << 8));
+			Num(k, 1, 0xFF000000 | ((yq >> 8) << 16) | ((yq & 255) << 8));
+			Num(k, 2, 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | clamp(int(pr[k] / 4), 1, 255));
+			Num(k, 3, 0xFF000000 | pc[k]);
 		}
 		// THE MARKER. Whether texelFetch's row 0 is the canvas's top row is the graphics driver's business, and it was
 		// only ever looked at on the rig (GLES). So the shader is told: magenta at the top of column 15, green at the
@@ -542,9 +554,9 @@ extend class RSTL_Handler
 			double want = 0.0;      // NO EMERGENCY RED (owner 2026-12-19 04:54, asked whether the red lamps at 25 health should go too: "yep out."); the shader's side of it is left, unused
 			fEmer += (want - fEmer) * 0.08;
 			int xq = clamp(int(drX) + 32768, 0, 65535), yq = clamp(int(drY) + 32768, 0, 65535);
-			Fill(fCh, 40, 250, 41, 251, 0xFF000000 | (xq << 8) | clamp(int(drFront / 16), 0, 255));
-			Fill(fCh, 40, 251, 41, 252, 0xFF000000 | (yq << 8));
-			Fill(fCh, 40, 252, 41, 253, 0xFF000000 | (clamp(int(drAmt * 255), 0, 255) << 16) | (clamp(int(fEmer * 255), 0, 255) << 8) | clamp(int(drSurge * 255), 0, 255));
+			Num(40, 0, 0xFF000000 | (xq << 8) | clamp(int(drFront / 16), 0, 255));
+			Num(40, 1, 0xFF000000 | (yq << 8));
+			Num(40, 2, 0xFF000000 | (clamp(int(drAmt * 255), 0, 255) << 16) | (clamp(int(fEmer * 255), 0, 255) << 8) | clamp(int(drSurge * 255), 0, 255));
 		}
 		// LIGHT SHAFTS (air.zs ShaftsTick): the four sunlit openings nearest the eye, two columns each from 48. First
 		// column, rows 250 to 253: one end's x (blue: how much of the opening the sun reaches, 0 none and the list ends),
@@ -566,22 +578,22 @@ extend class RSTL_Handler
 			for (int k = 0; k < 4; k++)
 			{
 				int x = 48 + k * 2;
-				if (k >= ord.Size()) { Fill(fCh, x, 250, x + 1, 251, 0xFF000000); continue; }
+				if (k >= ord.Size()) { Num(x, 0, 0xFF000000); continue; }
 				int j = ord[k];
 				int ax = clamp(int(wAx[j]) + 32768, 0, 65535), ay = clamp(int(wAy[j]) + 32768, 0, 65535), bx = clamp(int(wBx[j]) + 32768, 0, 65535), by = clamp(int(wBy[j]) + 32768, 0, 65535);
 				bool left = -(wBy[j] - wAy[j]) * wNx[j] + (wBx[j] - wAx[j]) * wNy[j] > 0;
-				Fill(fCh, x, 250, x + 1, 251, 0xFF000000 | (ax << 8) | clamp(int(shS[j] * 255), 1, 255));
+				Num(x, 0, 0xFF000000 | (ax << 8) | clamp(int(shS[j] * 255), 1, 255));
 				// blue: + 128 the side, and in the seven bits below it how far from this end the beam can reach at all, / 16 (127: do not
 				// ask): RT_Shaft passes over a beam its line stays farther from than that after two numbers of the seven (structure lane
 				// 2026-12-21). The opening's width, the shadow's throw at this sun, and the 8 units more the shader gives it, seen along
 				// a wall the sun barely meets (air.zs: 0.06 is the least), and 8 for the rounding of the numbers.
 				double thr = (wAx[j] - wBx[j], wAy[j] - wBy[j]).Length() + max(shTop[j] - shFz[j] + 2, 0) / max(tan(max(shPitch - 1, 7.0)), 0.1) + 8 / 0.05 + 8;
-				Fill(fCh, x, 251, x + 1, 252, 0xFF000000 | (ay << 8) | (left ? 128 : 0) | clamp(int(thr / 16) + 1, 1, 127));
-				Fill(fCh, x, 252, x + 1, 253, 0xFF000000 | (bx << 8));
-				Fill(fCh, x, 253, x + 1, 254, 0xFF000000 | (by << 8));
-				Fill(fCh, x + 1, 250, x + 2, 251, 0xFF000000 | (clamp(int(shBot[j]) + 16384, 0, 65535) << 8));
-				Fill(fCh, x + 1, 251, x + 2, 252, 0xFF000000 | (clamp(int(shTop[j]) + 16384, 0, 65535) << 8));
-				Fill(fCh, x + 1, 252, x + 2, 253, 0xFF000000 | (clamp(int(shFz[j]) + 16384, 0, 65535) << 8));
+				Num(x, 1, 0xFF000000 | (ay << 8) | (left ? 128 : 0) | clamp(int(thr / 16) + 1, 1, 127));
+				Num(x, 2, 0xFF000000 | (bx << 8));
+				Num(x, 3, 0xFF000000 | (by << 8));
+				Num(x + 1, 0, 0xFF000000 | (clamp(int(shBot[j]) + 16384, 0, 65535) << 8));
+				Num(x + 1, 1, 0xFF000000 | (clamp(int(shTop[j]) + 16384, 0, 65535) << 8));
+				Num(x + 1, 2, 0xFF000000 | (clamp(int(shFz[j]) + 16384, 0, 65535) << 8));
 			}
 		}
 		// THINGS CAST SHADOWS (air.zs): the 8 nearest the eye, columns 16 to 23. Row 250: x, blue its radius; 251: y;
@@ -600,12 +612,12 @@ extend class RSTL_Handler
 			}
 			for (int k = 0; k < 8; k++)
 			{
-				if (k >= ord.Size()) { Fill(fCh, 16 + k, 252, 17 + k, 253, 0xFF000000); continue; }
+				if (k >= ord.Size()) { Num(16 + k, 2, 0xFF000000); continue; }
 				int j = ord[k];
 				int xq = clamp(int(tbX[j]) + 32768, 0, 65535), yq = clamp(int(tbY[j]) + 32768, 0, 65535), zq = clamp(int(tbZ[j]) + 16384, 0, 65535);
-				Fill(fCh, 16 + k, 250, 17 + k, 251, 0xFF000000 | (xq << 8) | clamp(int(tbR[j]), 4, 255));
-				Fill(fCh, 16 + k, 251, 17 + k, 252, 0xFF000000 | (yq << 8));
-				Fill(fCh, 16 + k, 252, 17 + k, 253, 0xFF000000 | (zq << 8) | clamp(int(tbH[j] / 2), 1, 255));
+				Num(16 + k, 0, 0xFF000000 | (xq << 8) | clamp(int(tbR[j]), 4, 255));
+				Num(16 + k, 1, 0xFF000000 | (yq << 8));
+				Num(16 + k, 2, 0xFF000000 | (zq << 8) | clamp(int(tbH[j] / 2), 1, 255));
 			}
 		}
 		// THE SMOKE (air.zs): columns 32 to 37. Row 250: x, blue its radius / 2; 251: y; 252: z, blue how thick (0: none,
@@ -618,16 +630,29 @@ extend class RSTL_Handler
 				int dn = int(smD[j] * sk * 255);
 				if (dn < 1) continue;
 				int xq = clamp(int(smX[j]) + 32768, 0, 65535), yq = clamp(int(smY[j]) + 32768, 0, 65535), zq = clamp(int(smZ[j]) + 16384, 0, 65535);
-				Fill(fCh, 32 + n, 250, 33 + n, 251, 0xFF000000 | (xq << 8) | clamp(int(smR[j] / 2), 1, 255));
-				Fill(fCh, 32 + n, 251, 33 + n, 252, 0xFF000000 | (yq << 8));
-				Fill(fCh, 32 + n, 252, 33 + n, 253, 0xFF000000 | (zq << 8) | min(dn, 255));
-				Fill(fCh, 32 + n, 253, 33 + n, 254, 0xFF000000 | smC[j]);
+				Num(32 + n, 0, 0xFF000000 | (xq << 8) | clamp(int(smR[j] / 2), 1, 255));
+				Num(32 + n, 1, 0xFF000000 | (yq << 8));
+				Num(32 + n, 2, 0xFF000000 | (zq << 8) | min(dn, 255));
+				Num(32 + n, 3, 0xFF000000 | smC[j]);
 				n++;
 			}
-			for (; n < 6; n++) { Fill(fCh, 32 + n, 250, 33 + n, 251, 0xFF000000); Fill(fCh, 32 + n, 252, 33 + n, 253, 0xFF000000); }
+			for (; n < 6; n++) { Num(32 + n, 0, 0xFF000000); Num(32 + n, 2, 0xFF000000); }
 		}
-		Fill(fCh, 15, 250 + 0, 16, 250 + 1, 0xFFFF00FF | (OpenRoom() << 8));      // (the green: OpenRoom; the readers of the marker ask for under a tenth)
-		Fill(fCh, 15, 250 + 3, 16, 250 + 4, 0xFF00FF00);
+		Num(15, 0, 0xFFFF00FF | (OpenRoom() << 8));      // (the green: OpenRoom; the readers of the marker ask for under a tenth)
+		// WHAT IS NOT THERE (rebuild lane 2026-12-22): in the second marker's red and blue (0 before; its readers ask for under a
+		// tenth), so every pixel knows it from a number it reads anyway and does not ask each of them. A set bit says NONE; 0
+		// says look, which is all an older painter ever said. Red: 1 moving lights, 2 rings, 4 flashlight and flares, 8 smoke.
+		// Blue: 1 dust in sunbeams, 2 haze, 4 Wireframe World, 8 the power cut and the surge.
+		int no = 0;
+		if (!((fNum[128] | fNum[129] | fNum[130] | fNum[131]) & 255)) no |= 0x10000;
+		if (!((fNum[132] | fNum[133] | fNum[134]) & 255)) no |= 0x20000;
+		if (!(tqHead & 0xFFFF00)) no |= 0x40000;
+		if (!(fNum[128 + 32] & 255)) no |= 0x80000;
+		if (!(fNum[48] & 255) || !(fSk17Last & 255)) no |= 1;
+		if (!(fSk11Last & 255)) no |= 2;
+		if (!(fSw4Last & 0xFF00)) no |= 4;
+		if (!(fNum[128 + 40] & 0xFFFFFF)) no |= 8;
+		Num(15, 3, 0xFF00FF00 | no);
 		fCh.ClearTransform();
 
 		// ---- what each cell of the canvas should hold now: the good sheets within 1792 units of the eye ----

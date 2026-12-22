@@ -36,6 +36,7 @@ float RT_Fall(float d2, float reach)
 
 vec3 RF_Torch(vec3 n)
 {
+	if ((RF_off & 4) != 0) return vec3(0.0);
 	vec3 head = RT_B(0);
 	if (head.r + head.g <= 0.0) return vec3(0.0);
 	vec3 sum = vec3(0.0);
@@ -279,6 +280,7 @@ bool RT_Soft()
 
 void RF_Dust(inout Material m)
 {
+	if ((RF_off & 16) != 0) return;
 	float amt = RF_N17.b;
 	if (amt <= 0.0 || texelFetch(hdrtex, RF_H(48, 250), 0).b <= 0.0) return;
 	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
@@ -302,6 +304,7 @@ void RF_Dust(inout Material m)
 // glow, a shot lights it from inside. In a dark room unlit smoke is dark. In Wireframe World only lit smoke shows.
 void RF_Smoke(inout Material m)
 {
+	if ((RF_off & 8) != 0) return;
 	vec3 a0 = floor(texelFetch(hdrtex, RF_H(32, 252), 0).rgb * 255.0 + 0.5);
 	if (a0.b <= 0.0) return;
 	vec3 ro = uCameraPos.xyz, rd = pixelpos.xyz - ro;
