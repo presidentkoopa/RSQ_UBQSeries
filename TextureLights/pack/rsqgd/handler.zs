@@ -658,24 +658,76 @@ class RSQGD_Handler : EventHandler
 		hh = hh + (max(hh, 160.0) - hh) * k;
 	}
 
+	// Nothing is laid over the rooms' own glow just now (every reaction ComputePlane knows; a room's own flare is asked apart).
+	bool Calm()
+	{
+		int now = Level.maptime;
+		return !(mbMix > 0) && !(smMix > 0) && !(dnMix > 0) && !(mayMix > 0) && !(combo > 0) && tintUntil <= now && !waveOn && !(lfEnd > 0 && lfEnd + LF_SETTLE > now);
+	}
+
+	// A ROOM'S GLOW, WRITTEN (rebuild 2026-12-22, blueprint step 2). Floor and ceiling were each worked out from nothing, with every
+	// question and the pulse's sines asked twice. In a room with no liquid and nothing special about it, while nothing is
+	// going on (nearly every write), both share one pulse and one darkness boost, worked out once here; the sums are ComputePlane's
+	// own, in its order. Everything else goes to ComputePlane as before.
+	// (Not moved into the shader, which the blueprint proposed: the engine draws the wall's glow from the room's own color, and Environment's
+	// rain, the monsters' tint and Miniboss read it there. They would all stand still.)
 	transient RSTL_Handler field;      // the painter's log (rstl/field.zs LogGlow)
 	void WriteSector(int i)
 	{
 		Sector s = Level.Sectors[i];
 		int was = writes;
-		int c; double h;
-		ComputePlane(i, false, c, h);
-		int hi = int(h);
-		if (c != last0[i] || hi != lastH0[i]) { s.SetGlowColor(Sector.floor, c); s.SetGlowHeight(Sector.floor, h); last0[i] = c; lastH0[i] = hi; writes++; }
-		ComputePlane(i, true, c, h);
-		hi = int(h);
-		if (c != last1[i] || hi != lastH1[i]) { s.SetGlowColor(Sector.ceiling, c); s.SetGlowHeight(Sector.ceiling, h); last1[i] = c; lastH1[i] = hi; writes++; }
+		if (cOn && cPlanes && !liq0[i] && !liq1[i] && !special[i] && flareUntil[i] <= Level.maptime && Calm())
+		{
+			int b0 = driftOn ? dbase0[i] : base0[i], b1 = driftOn ? dbase1[i] : base1[i];
+			double t = Level.maptime / 35.0, km = 1, hm = 1, turn = 0, dk = 0;
+			int sh = shp[i];
+			if (b0 >= 0 || b1 >= 0)
+			{
+				if (sh == 4) turn = t * clamp(srate[i], 0.0, HUE_MAX) * 6.0;
+				else if (sh > 0) ShapeMul(sh, t, srate[i], sdepth[i], hsh[i], cdist[i], km, hm);
+				if (cDark) dk = clamp((200 - s.lightlevel) / 200.0, 0.0, 1.0);
+			}
+			for (int p = 0; p < 2; p++)
+			{
+				int c = p ? b1 : b0;
+				double h;
+				if (c < 0) { c = p ? origCol1[i] : origCol0[i]; h = p ? origH1[i] : origH0[i]; }
+				else
+				{
+					double k = 1;
+					h = look.height;
+					k *= look.strength * (p ? look.ceilGain : look.floorGain);
+					if (sh == 4) c = RotHue(c, turn);
+					else if (sh > 0) { k *= km; h *= hm; }
+					if (cDark) { k *= 1 + 0.6 * dk; h *= 1 + 0.4 * dk; }
+					c = Scale(c, k);
+					if (c == 0) c = 0x010101;
+					h = clamp(h, 0.0, 2048.0);
+				}
+				PutPlane(s, i, p, c, h);
+			}
+		}
+		else
+		{
+			int c; double h;
+			ComputePlane(i, false, c, h);
+			PutPlane(s, i, 0, c, h);
+			ComputePlane(i, true, c, h);
+			PutPlane(s, i, 1, c, h);
+		}
 		if (writes == was) return;
 		if (!field) field = RSTL_Handler(EventHandler.Find("RSTL_Handler"));
 		if (field) field.LogGlow(i);
 	}
+	void PutPlane(Sector s, int i, int p, int c, double h)
+	{
+		int hi = int(h);
+		if (p) { if (c == last1[i] && hi == lastH1[i]) return; last1[i] = c; lastH1[i] = hi; }
+		else { if (c == last0[i] && hi == lastH0[i]) return; last0[i] = c; lastH0[i] = hi; }
+		s.SetGlowColor(p, c); s.SetGlowHeight(p, h);      // (Sector.floor 0, Sector.ceiling 1)
+		writes++;
+	}
 
-	// a reaction is running (anything in Animating but the rooms' own pulses)
 	bool Reacting()
 	{
 		return mbMix > 0.001 || smMix > 0.001 || dnMix > 0.001 || combo > 0.001 || tintUntil > Level.maptime - 2
