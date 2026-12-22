@@ -47,14 +47,16 @@ def main():
             place.append(('thigh_' + s, 0, I, hip))
             place.append(('shin_' + s, 0, I, hip - [0, 0, C['leg_l1_' + s]]))
             place.append(('foot_' + s, 0, I, hip - [0, 0, C['leg_l1_' + s] + C['leg_l2_' + s]]))
-        # the gun arm: straight out and level, a touch across the body, the hand closed on the grip
+        # the gun arm: the Silvergun raised beside his head, muzzle up (owner 2026-12-21 20:24: a close shot of him
+        # facing forward, so the gun is held where a front view shows it whole)
         sh = neck + up + v('shoulder_r')
-        A = rz(6) @ ry(-90 + 1.5 * b)
-        d = A @ np.array([0, 0, -1.0])
-        el = sh + d * C['arm_l1_r']; wr = el + d * C['arm_l2_r']
-        H = rz(6) @ ry(1.5 * b)
+        A = rx(-10) @ ry(-25)
+        el = sh + (A @ np.array([0, 0, -1.0])) * C['arm_l1_r']
+        A2 = ry(-160 + 1.5 * b)
+        wr = el + (A2 @ np.array([0, 0, -1.0])) * C['arm_l2_r']
+        H = ry(-70 + 1.5 * b)
         grip = wr - H @ v('wrist_r')
-        place += [('uarm_r', 0, A, sh), ('farm_r', 0, A, el), ('hand_r', HAND['grip'], H, grip)]
+        place += [('uarm_r', 0, A, sh), ('farm_r', 0, A2, el), ('hand_r', HAND['grip'], H, grip)]
         hands.append((grip, H @ np.array([1.0, 0, 0])))
         # the other arm: down at his side, a little out and bent, the hand relaxed
         sh = neck + up + v('shoulder_l')

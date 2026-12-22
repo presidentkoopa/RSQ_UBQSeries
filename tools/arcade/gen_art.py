@@ -84,3 +84,37 @@ def thin_letters():
 
 if __name__ == '__main__':
     thin_letters()
+
+
+# ---- THE BOOT MARK (render 54): the coin going into the cartridge. graphics/rsqas/RQABOOT.png, drawn 4x and shrunk.
+def boot_mark():
+    from PIL import Image, ImageDraw
+    here = os.path.dirname(os.path.abspath(__file__))
+    S = 4; W, H = 368 * S, 256 * S
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    cx, cy, r = 112 * S, 128 * S, 108 * S
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 144, 24, 255))
+    r2 = 84 * S; d.ellipse((cx - r2, cy - r2, cx + r2, cy + r2), outline=(255, 196, 88, 255), width=10 * S)
+    d.rectangle((104 * S, 0, 120 * S, H), fill=(0, 0, 0, 0))                          # the gap between coin and cartridge
+    d.rectangle((120 * S, 0, 368 * S, H), fill=(34, 22, 92, 255))
+    d.rectangle((306 * S, 40 * S, 322 * S, 216 * S), fill=(255, 144, 24, 255))
+    im.resize((368, 256), Image.LANCZOS).save(os.path.join(here, '..', '..', 'ArcadeSystems', 'graphics', 'rsqas', 'RQABOOT.png'))
+    print('boot mark')
+
+if __name__ == '__main__':
+    boot_mark()
+
+
+# ---- THE TITLE'S BACKDROP (render 53's left half): one wall texture, violet at the top falling to orange. textures/rsqas/RQATBK.png
+def backdrop():
+    from PIL import Image
+    import numpy as np
+    here = os.path.dirname(os.path.abspath(__file__))
+    top, mid, low = np.array([70, 44, 150.]), np.array([150, 70, 170.]), np.array([255, 150, 50.])
+    t = np.linspace(0, 1, 256)[:, None]
+    g = np.where(t < 0.55, top + (mid - top) * (t / 0.55), mid + (low - mid) * ((t - 0.55) / 0.45))
+    Image.fromarray(np.repeat(g[:, None, :], 64, 1).astype('uint8'), 'RGB').save(os.path.join(here, '..', '..', 'ArcadeSystems', 'textures', 'rsqas', 'RQATBK.png'))
+    print('backdrop')
+
+if __name__ == '__main__':
+    backdrop()

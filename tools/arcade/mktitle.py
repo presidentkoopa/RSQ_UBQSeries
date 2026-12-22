@@ -28,6 +28,7 @@ SKY, TOP = 'F_SKY1', 640
 HAZARD, RIB, PAD = '0WRNGA01', 'OLGHTB01', '0TLPTA01'
 SIX = (0xFF3850, 0xFF9028, 0xFFE038, 0x48FF78, 0x40B0FF, 0xA860FF)
 ANIMS = ('0NUKEA01', '0LAVAD01', '0TLPTA01', '0BLODA01', '0WATER01')
+STUDIO = (4000, 0, 90)     # the title's camera: x, y, facing
 CAMERA = (104, -272, 98)    # x, y, facing: a little right of centre, looking up the stair
 PLINTH = (-112, -24, 16, 104)     # on the stair's first slab, left of the camera's line
 TECHLAMP = 86
@@ -86,12 +87,15 @@ def build():
     m.R(px0, py0, px1, py1, floor=40, tag=28, light=224)
     m.light((px0 + px1) // 2 + 72, (py0 + py1) // 2 - 48, 96, 0xFFFFFF, 192)
 
-    cx, cy, ca = CAMERA
-    # the camera stands on a small tower, so the view looks out over the plaza and not along the ground at its feet
-    m.R(cx - 32, cy - 32, cx + 32, cy + 32, floor=104, tag=10, light=144)
+    # THE STUDIO (owner 2026-12-21 20:24: "just do a torso up close shot of our boi facing forward, that map is
+    # disgusting"): a closed room far from the plaza, one plain backdrop, the camera and the marine in it. The title
+    # shows this room and nothing of the plaza.
+    cx, cy, ca = STUDIO
+    m.tint = None
+    m.R(cx - 192, cy - 64, cx + 192, cy + 256, floor=0, ceil=256, ftex='RQAC10', ctex='RQAC10', wall='RQATBK', tag=0, light=255)
     m.T(cx, cy, 1, angle=ca)
     for k in (2, 3, 4):
-        m.T(cx + 64 * (k - 1) + 16, cy - 96, k, angle=ca)
+        m.T(cx - 96 + 48 * (k - 2), cy - 40, k, angle=ca)
     for lx, ly in ((-592, -400), (592, -400), (-592, 1616), (592, 1616), (-336, 48), (336, 48)):
         m.T(lx, ly, TECHLAMP)
     # the dead: dead marines, dead demons, blood, gibs

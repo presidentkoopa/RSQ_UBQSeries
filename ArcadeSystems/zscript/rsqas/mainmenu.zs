@@ -7,6 +7,7 @@
 // The screen is one flat panel in the headset, taller than wide (4.0 : 4.5), so everything is laid out on an 800 x 900
 // page and stretched to the panel. The letters are textures (tools/arcade/gen_art.py thin_letters): RQTBnnn the big
 // alphabet, RQTSnnn the small one, nnn the ASCII code.
+// Nothing stands in the black half (owner 20:24: no monster there).
 //
 // THE ROWS. GAME START is Doom's own New Game (class, episode, skill). ARCADE ROUTE and TRAINING ROOM jump straight to
 // the skill question for their episode, found by name in the game's own episode list, so they work whatever else is
@@ -30,6 +31,10 @@ class RSQAS_MainMenu : ListMenu
 	int age;			// tics since the menu opened: the type-in runs on it
 	double slide[16];	// each row's slide, eased
 	int routeEp, trainEp, mapCount;
+	bool boot;			// the boot screen runs first, once a session (render 54)
+	RSQAS_Session session;
+	const BOOT_END = 120;	// tics the boot screen holds
+	const BOOT_FADE = 14;	// and the tics it takes to go
 
 	override void Init(Menu parent, ListMenuDescriptor desc)
 	{
@@ -47,6 +52,9 @@ class RSQAS_MainMenu : ListMenu
 		Add("OPTION", R_OPTION, true);
 		sel = (desc && desc.mSelectedItem >= 0 && desc.mSelectedItem < label.Size() && live[desc.mSelectedItem]) ? desc.mSelectedItem : 0;
 		mapCount = CountMaps();
+		session = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
+		boot = session && !session.booted;
+		if (!boot) age = 200;		// the name types in once a session, after the boot screen
 	}
 
 	void Add(String s, int k, bool on) { label.Push(s); kind.Push(k); live.Push(on); }
@@ -86,6 +94,7 @@ class RSQAS_MainMenu : ListMenu
 	{
 		Super.Ticker();
 		age++;
+		if (boot && age >= BOOT_END + BOOT_FADE) { boot = false; age = 0; if (session) session.booted = true; }
 		for (int i = 0; i < label.Size(); i++)
 		{
 			double want = (i == sel) ? SLIDE_OUT : 0;
@@ -107,6 +116,11 @@ class RSQAS_MainMenu : ListMenu
 
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
+		if (boot)
+		{
+			if (mkey == MKEY_Enter && age < BOOT_END) age = BOOT_END;		// a press skips the boot screen
+			return true;
+		}
 		if (mkey == MKEY_Up) { Step(-1); return true; }
 		if (mkey == MKEY_Down) { Step(1); return true; }
 		if (mkey == MKEY_Enter)
@@ -149,8 +163,37 @@ class RSQAS_MainMenu : ListMenu
 		Screen.Dim(c, alpha, int(x * sx), int(y * sy), int(ceil(w * sx)), int(ceil(h * sy)));
 	}
 
+	// The page's shadowed letters (render 53): the same line once in the shadow colour, down and right, then on top.
+	ui void Shadowed(String s, double x, double y, int typed)
+	{
+		Txt(s, x + 4, y + 4, true, Color(255, 96, 72, 168), typed);
+		Txt(s, x, y, true, Color(255, 255, 255, 255), typed);
+		// SILVER in the gun's own light
+		int a = s.IndexOf("SILVER");
+		if (a >= 0 && typed > a) Txt("SILVER", x + a * 42.0, y, true, Color(255, 190, 236, 255), min(6, typed - a));
+	}
+
+	// THE BOOT SCREEN (render 54): the off-white page, the coin going into the cartridge, the series' name typed in.
+	ui void DrawBoot()
+	{
+		double a = clamp(1.0 - double(age - BOOT_END) / BOOT_FADE, 0, 1);
+		Box(0, 0, PW, PH, Color(255, 0, 0, 0));
+		Box(0, 0, PW, PH, Color(255, 236, 234, 228), a);
+		if (age < 10 || a < 1) return;
+		let tx = TexMan.CheckForTexture("RQABOOT", TexMan.Type_Any);
+		double ma = clamp((age - 10) / 16.0, 0, 1);
+		if (tx.IsValid())
+			Screen.DrawTexture(tx, false, 290, 290 + (1 - ma) * 10, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true,
+				DTA_DestWidthF, 220.0, DTA_DestHeightF, 153.0, DTA_Alpha, ma);
+		String s = "UBQ SERIES";
+		Txt(s, 400 - s.Length() * 21.0 * 0.5, 500, false, Color(255, 58, 58, 66), clamp((age - 30) / 3, 0, s.Length()));
+		if (age > 68) Txt("2026", 400 - 42, 552, false, Color(255, 58, 58, 66));
+	}
+
 	override void Drawer()
 	{
+		if (boot) { DrawBoot(); return; }
+
 		// the scene falls to black on the right
 		int x0 = int(470 * Screen.GetWidth() / PW), x1 = int(600 * Screen.GetWidth() / PW), step = max(2, (x1 - x0) / 48);
 		for (int x = x0; x < x1; x += step)
@@ -159,14 +202,13 @@ class RSQAS_MainMenu : ListMenu
 
 		// the name types in, then the line is drawn under it from the left
 		String name = "RADIANT SILVERGUN";
-		int typed = min(name.Length(), age / 2);
-		Txt(name, 36, 522, true, Color(255, 255, 255, 255), typed);
+		Shadowed(name, 36, 522, min(name.Length(), age / 2));
 		double ln = clamp((age - 34) / 14.0, 0, 1);
-		Box(0, 594, PW * ln, 3, Color(255, 255, 255, 255));
+		Box(0, 596, PW * ln, 3, Color(255, 255, 255, 255));
 		if (ln < 1) return;
 
-		Txt("DOOM ARCADE VR", 36, 610, false, Color(255, 255, 176, 64));
-		Txt("VER 3.00", PW - 36, 610, false, Color(255, 255, 96, 72), -1, true);
+		Txt("DOOM ARCADE VR", 36, 612, false, Color(255, 255, 176, 64));
+		Txt("VER 3.00", PW - 36, 612, false, Color(255, 255, 96, 72), -1, true);
 
 		for (int i = 0; i < label.Size(); i++)
 		{
@@ -184,4 +226,10 @@ class RSQAS_MainMenu : ListMenu
 		Txt(String.Format("MAPS %04d", mapCount), 36, 860, false, Color(255, 255, 255, 255));
 		Txt("CREDITS 00", PW - 36, 860, false, Color(255, 255, 208, 64), -1, true);
 	}
+}
+
+// What must outlive a map change but not the session: whether the boot screen has run.
+class RSQAS_Session : StaticEventHandler
+{
+	ui bool booted;
 }

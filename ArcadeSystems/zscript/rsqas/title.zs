@@ -6,7 +6,7 @@
 // because it has its own skin.
 class RSQAS_TitleMarine : Actor
 {
-	Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +BRIGHT Scale 2.6; }
+	Default { +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +BRIGHT Scale 1.35; }
 	States { Spawn: BAL1 ABCDEFGH 11; Loop; }
 }
 class RSQAS_TitleGun : RSQAS_TitleMarine {}
@@ -16,10 +16,11 @@ class RSQAS_Title : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (!(level.MapName ~== "TITLEMAP")) return;
-		// on the plinth (tools/arcade/mktitle.py PLINTH), aiming across the picture into the black half
-		Vector3 at = (-48, 40, 40);
-		let m = Actor.Spawn("RSQAS_TitleMarine", at); if (m) m.angle = 10;
-		let g = Actor.Spawn("RSQAS_TitleGun", at); if (g) g.angle = 10;
+		// THE STUDIO (tools/arcade/mktitle.py STUDIO: the camera at 4000,0 facing north). He stands close, left of
+		// centre, facing the camera, from the waist up (owner 20:24). His legs are under the floor.
+		Vector3 at = (3986, 44, -15);
+		let m = Actor.Spawn("RSQAS_TitleMarine", at); if (m) m.angle = 272;
+		let g = Actor.Spawn("RSQAS_TitleGun", at); if (g) g.angle = 272;
 	}
 
 	// The title screen is always up on the title map: no "press a key" step.

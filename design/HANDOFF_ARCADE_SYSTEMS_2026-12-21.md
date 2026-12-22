@@ -104,6 +104,15 @@
 >   run still pass. NOT checked: pressing the rows (no input on the rig), the menu beside Controls' first-launch
 >   screen, the headset's 4.0:4.5 panel (the rig's picture is square). Known: the name's line crosses the marine's
 >   legs; VER 3.00 and CREDITS 00 are stand-ins; no boot intro yet.
+> - **Owner, 20:24 (newest): "just do a torso up close shot of our boi facing forward, that map is disgusting" and
+>   "when did i ask you to put a baron on the black side? or anywhere?"** Done: the title's camera and marine are in a
+>   plain closed studio (`mktitle.py` STUDIO, one backdrop `RQATBK`, violet falling to orange as in render 53); nothing
+>   of the plaza is seen (its sectors are still in the map file, unused). The marine is close, from the waist up,
+>   facing the camera, the Silvergun raised beside his head (`pose_avatar.py`). The red baron I had drawn in the black
+>   half from render 53 is gone: **nothing goes on a screen because a render shows it; only what he has asked for.**
+>   Also built this round: the boot screen (render 54: off-white page, coin and cartridge mark, UBQ SERIES typed in,
+>   2026), once a session before the title (`RSQAS_Session`), and the name's shadowed letters with SILVER in the gun's
+>   light. Known: most of the gun is hidden behind his hand from this side.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
