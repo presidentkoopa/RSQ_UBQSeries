@@ -4,3 +4,28 @@ Flat Optional 0LAVAD01 Range 0LAVAD08 Tics 5
 Flat Optional 0TLPTA01 Range 0TLPTA08 Tics 3
 Flat Optional 0BLODA01 Range 0BLODA08 Tics 5
 Flat Optional 0WATER01 Range 0WATER08 Tics 5
+// the halls' floors (tools/arcade/hallart.py): the honeycomb's light runs along the floor, away into the dark
+Texture Optional RQXHGF00
+	Pic RQXHGF01 Tics 4
+	Pic RQXHGF02 Tics 4
+	Pic RQXHGF03 Tics 4
+	Pic RQXHGF04 Tics 4
+	Pic RQXHGF05 Tics 4
+	Pic RQXHGF06 Tics 4
+	Pic RQXHGF07 Tics 4
+	Pic RQXHGF08 Tics 4
+	Pic RQXHGF09 Tics 4
+	Pic RQXHGF10 Tics 4
+	Pic RQXHGF11 Tics 4
+Texture Optional RQXHRF00
+	Pic RQXHRF01 Tics 4
+	Pic RQXHRF02 Tics 4
+	Pic RQXHRF03 Tics 4
+	Pic RQXHRF04 Tics 4
+	Pic RQXHRF05 Tics 4
+	Pic RQXHRF06 Tics 4
+	Pic RQXHRF07 Tics 4
+	Pic RQXHRF08 Tics 4
+	Pic RQXHRF09 Tics 4
+	Pic RQXHRF10 Tics 4
+	Pic RQXHRF11 Tics 4

@@ -32,8 +32,8 @@ COPIES = 13
 HALL = (-448, -256, 448, 256)
 LANES = ((-400, -208), (208, 400))      # x from, x to; y 256 to 1088
 LANE_END = 1088
+BAY = 96                # a hall's posts and beam come every BAY units
 PIT = (-184, -24, 184, 224)
-GREEN, RED, WHITE, GOLD = 0x40FF80, 0xFF6030, 0xFFFFFF, 0xFFD040
 C_WHITE, C_GREEN, C_RED, C_GOLD = 'RQAC00', 'RQAC01', 'RQAC02', 'RQAC03'
 HAZARD, PANEL, RIB, PAD = '0WRNGA01', '0LGHTI01', 'OLGHTB01', '0TLPTA01'
 TECHLAMP, TALLLAMP = 86, 85
@@ -98,37 +98,43 @@ def build():
     for lx in (-48, 48):                                        # behind the stand (its corners are kept clear: the route map
         m.T(lx, -184, TECHLAMP, angle=90, z=0)                  # stands to the left of it, zscript/rsqas/routemap.zs)
     # ---- the lanes: each runs north and FADES TO DARKNESS (owner 2026-12-21 19:42: "the level select corridors end in a
-    # fade to darkness, once we walk in we 'end' or 'teleport' to next maop"). Rib by rib the light falls, the colour
-    # line and the channels with it, and the last ribs are black: there is no end wall to see. Walking into the dark is
-    # the choice (the handler's LANE_GO). No torches (owner 19:43).
-    for (lx0, lx1), liquid, ctex, rgb, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), (C_GREEN, C_RED), (GREEN, RED), (5, 6)):
-        m.tint = lean(rgb, 0.70)
-        m.R(lx0 + 40, y1, lx1 - 40, y1 + 16, ceil=160, ftex=HAZARD, tag=tag, light=255)        # the mouth
-        n = (LANE_END - y1) // 128
-        for k in range(n):
-            ya = y1 + 128 * k
-            f = max(0.0, 1.0 - k / (n - 2.0))                   # 1 at the mouth, 0 two ribs before the end
-            body, lit = int(152 * f), int(255 * f)
-
-            def slab(a, b, ceil, light):
-                m.R(lx0, a, lx1, b, ceil=ceil, tag=tag, light=light)
-                m.R(lx0, a, lx0 + 40, b, floor=-8, ceil=ceil, ftex=liquid, tag=tag, light=lit)
-                m.R(lx1 - 40, a, lx1, b, floor=-8, ceil=ceil, ftex=liquid, tag=tag, light=lit)
-
-            slab(ya, ya + 128, 160, body)
-            if k == 0:
-                m.R(lx0 + 40, y1, lx1 - 40, y1 + 16, ceil=160, ftex=HAZARD, tag=tag, light=255)
-            if lit > 0:
-                m.R(lx0 - 2, ya, lx0, ya + 128, floor=98, ceil=114, light=lit, wall=ctex)      # the colour line, dimming
-                m.R(lx1, ya, lx1 + 2, ya + 128, floor=98, ceil=114, light=lit, wall=ctex)
-            if k > 0:                                           # the rib at this slab's start
-                slab(ya - 8, ya + 8, 144, min(255, body + 24))
-                if lit > 0:
-                    m.R(lx0, ya - 8, lx0 + 8, ya + 8, floor=160, ceil=160, tag=tag, side=RIB, light=lit)
-                    m.R(lx1 - 8, ya - 8, lx1, ya + 8, floor=160, ceil=160, tag=tag, side=RIB, light=lit)
-                if f > 0.5:
-                    m.light(lx0 + 14, ya, 110, rgb, 80)
-                    m.light(lx1 - 14, ya, 110, rgb, 80)
+    # fade to darkness, once we walk in we 'end' or 'teleport' to next maop"). No torches (owner 19:43). Walking into the
+    # dark is the choice (the handler's LANE_GO).
+    # NEON HALLS (owner 2026-12-22 09:07, of his render 15: "maybe something like this for our hallways, remember we have
+    # GITD and the neon shader could really kickass in this tiny room if we build enough steps and details in the walls",
+    # 09:07 "or floor or ceiling"). From the middle out: a floor of honeycomb whose light runs away into the dark, a line
+    # of light at its edge, the channel of nukage or lava, a ledge with a tube along its lip, the panelled wall set back
+    # behind it, a cornice with a tube along its lip, and a raised ceiling with one along its edge. Every BAY a pair of
+    # posts and a beam, each with its tube, and a line across the floor under them: a ring of light, eight of them, each
+    # dimmer than the last. The surfaces carry their neon painted in (tools/arcade/hallart.py); the handler of
+    # zscript/rsqas/halls.zs hangs a glowing ring on each rib and lets the light run down the hall.
+    m.tint = None
+    for (lx0, lx1), liquid, ctex, n, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), (C_GREEN, C_RED), 'GR', (5, 6)):
+        T = lambda q: 'RQXH%s%s' % (n, q)
+        trim, lip, post = T('T'), T('S'), T('P')
+        bays = (LANE_END - y1) // BAY
+        pan = ' xpanningfloor = %d.0; xpanningceiling = %d.0;' % ((-(lx0 + 32)) % 128, (-(lx0 + 32)) % 128)
+        for k in range(bays):
+            ya, yb = y1 + BAY * k, y1 + BAY * (k + 1)
+            lit = int(255 * max(0.0, 1.0 - k / (bays - 1.5)) ** 1.25)
+            over = dict(tag=tag, light=lit)
+            wall = T('W%d' % (k % 3))
+            # the wall, set back behind a ledge and under a cornice (its lips carry the tubes)
+            m.R(lx0 - 10, ya, lx0, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
+            m.R(lx1, ya, lx1 + 10, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
+            # the channel, and the lower ceiling over it
+            m.R(lx0, ya, lx1, yb, floor=-8, ceil=160, ftex=liquid, ctex=trim, side=m.wall if k == 0 else lip, **over)
+            # the walk, its two edges a line of light, under the raised ceiling
+            m.R(lx0 + 30, ya, lx1 - 30, yb, floor=0, ceil=160, ftex=ctex, ctex=trim, side=lip, **over)
+            m.R(lx0 + 32, ya, lx1 - 32, yb, floor=0, ceil=172, ftex=T('F00'), ctex=T('C'), side=lip, extra=pan, **over)
+            # the rib: the beam, the posts, and the line across the floor
+            m.R(lx0 + 10, ya, lx1 - 10, ya + 10, floor=-8, ceil=144, ftex=liquid, ctex=trim, side=lip, **over)
+            m.R(lx0 + 30, ya, lx1 - 30, ya + 10, floor=0, ceil=144, ftex=ctex, ctex=trim, side=lip, **over)
+            m.R(lx0 + 32, ya, lx1 - 32, ya + 10, floor=0, ceil=144, ftex=T('F00'), ctex=trim, side=lip, extra=pan, **over)
+            m.R(lx0 + 32, ya + 4, lx1 - 32, ya + 6, floor=0, ceil=144, ftex=ctex, ctex=ctex, side=lip, **over)
+            for xa, xb in ((lx0 - 10, lx0 + 10), (lx1 - 10, lx1 + 10)):
+                m.R(xa, ya, xb, ya + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, **over)
+        m.R(lx0 + 30, y1, lx1 - 30, y1 + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, tag=tag, light=255)     # the mouth
     m.tint = None
     # the players, on the stand, looking at the boards
     m.T(0, -128, 1, angle=90)

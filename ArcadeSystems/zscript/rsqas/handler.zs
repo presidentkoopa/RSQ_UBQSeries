@@ -554,6 +554,8 @@ class RSQAS_Loaded : StaticEventHandler
 		if (r) r.Fresh();
 		let m = RSQAS_MemCardRoom(EventHandler.Find("RSQAS_MemCardRoom"));
 		if (m) m.Forget();
+		let hl = RSQAS_Halls(EventHandler.Find("RSQAS_Halls"));
+		if (hl) hl.Lay();
 		Console.Printf("RSQAS loaded: %s, %s", level.MapName, h.run && h.run.valid ? String.Format("stage %d, seed %d", h.run.row + 1, h.run.seed) : "no run");
 	}
 }

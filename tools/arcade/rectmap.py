@@ -17,7 +17,7 @@ class RectMap:
         self.tint = None        # the light colour (0xRRGGBB) of the sectors made from now on, None plain
 
     def R(self, x0, y0, x1, y1, floor=0, ceil=None, ftex=None, ctex=None, light=None, tag=0, wall=None, side=None, **k):
-        """A sector. wall: its one-sided walls. side: what its step faces show from outside (default: its wall)."""
+        """A sector. extra: more UDMF for it, as text (a floor's panning). wall: its one-sided walls. side: what its step faces show from outside (default: its wall)."""
         ceil = self.height if ceil is None else ceil
         light = self.lightlevel if light is None else light
         wall = wall or self.wall
@@ -122,7 +122,7 @@ class RectMap:
             r = rects[n]
             out.append('sector { heightfloor = %d; heightceiling = %d; texturefloor = "%s"; textureceiling = "%s"; lightlevel = %d;%s%s }' % (
                 r['floor'], r['ceil'], r['ftex'], r['ctex'], r['light'], (' id = %d;' % r['tag']) if r['tag'] else '',
-                ((' lightcolor = %d;' % r['tint']) if r.get('tint') else '') + ((' special = %d;' % r['special']) if r.get('special') else '')))
+                ((' lightcolor = %d;' % r['tint']) if r.get('tint') else '') + ((' special = %d;' % r['special']) if r.get('special') else '') + r.get('extra', '')))
         for t in self.things:
             out.append('thing { x = %d.0; y = %d.0; height = %d.0; angle = %d; type = %d;%s skill1 = true; skill2 = true; skill3 = true; skill4 = true; skill5 = true; single = true; coop = true; dm = true; }' % (
                 t['x'], t['y'], t['z'], t['angle'], t['type'], ((' id = %d;' % t['tid']) if t['tid'] else '') +

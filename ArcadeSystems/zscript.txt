@@ -16,5 +16,6 @@ version "4.14"
 #include "zscript/rsqas/fallmap.zs"   // RSQAS_FallMap: the continue screen's map, tilted, with the way walked and the X
 #include "zscript/rsqas/shards.zs"      // the pieces the route map breaks into (written by tools/arcade/gen_art.py)
 #include "zscript/rsqas/handboard.zs"  // RSQAS_HandBoard: the route map in the hand: touch a map to see it, slap one to go
+#include "zscript/rsqas/halls.zs"     // RSQAS_Halls: the two halls' frames of light and the swell that runs down them
 #include "zscript/rsqas/memcard.zs"   // RSQAS_MemCardRoom: the memory card floating in the break room: touch it to save
 #include "zscript/rsqas/continue.zs"  // RSQAS_Continue: CONTINUE? 9 to 0 and GAME OVER when the player falls on a route map
