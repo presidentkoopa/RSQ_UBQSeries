@@ -24,13 +24,13 @@ class RSQAV_Skins play
 	private static Name Pic(int lv, bool armored) { return Name(String.Format("%s_d%d.png", RSQAV_Own.Skin(armored), lv)); }
 	private static int Key(int lv, bool armored) { return lv * 2 + (armored ? 1 : 0); }
 
-	// a piece of the body
-	static void Piece(RSQAV_Part a, int lv, bool armored)
+	// a piece of the body. `held`: it is carrying the arm of a steadied gun, under a sprite with only one picture (armlayer.zs): always told
+	static void Piece(RSQAV_Part a, int lv, bool armored, bool held = false)
 	{
-		int k = lv ? Key(lv, armored) : 0;
+		int k = held ? 100 + Key(lv, armored) : lv ? Key(lv, armored) : 0;
 		if (a.worn == k) return;
 		a.worn = k;
-		if (lv) a.A_ChangeModel('None', 0, "", 'None', 0, RSQAV_Own.SkinPath(), Pic(lv, armored));
+		if (lv || held) a.A_ChangeModel('None', 0, "", 'None', 0, RSQAV_Own.SkinPath(), lv ? Pic(lv, armored) : Name(RSQAV_Own.Skin(armored) .. ".png"));
 		else a.A_ChangeModel('None', 0, "", 'None', 0, "", 'None');      // back to what its sprite says
 	}
 
