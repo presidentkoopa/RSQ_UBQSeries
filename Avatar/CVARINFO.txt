@@ -163,6 +163,7 @@ user bool  rsqav_armlayer     = true;    // the arms drawn with what the hands h
 user bool  rsqav_armor      = true;
 user bool  rsqav_hurt       = true;
 user bool  rsqav_damage     = true;    // blood and wear on the body and the arms as health drops (skins.zs)
+user bool  rsqav_shine      = true;    // sweat, leather and metal catch the light as you move (tools/skin.fp); off, no shader runs
 
 user bool  rsqav_debug      = false;   // print the solve once a second
 

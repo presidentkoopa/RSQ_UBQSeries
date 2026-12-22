@@ -21,27 +21,36 @@ class RSQAV_Skins play
 	// how bad one side looks (0 the right, 1 the left, 2 the middle): 0 clean, 1 hurt, 2 badly
 	static int Of(int side, int hurt) { return clamp(side == 1 ? hurt - 1 : hurt, 0, 2); }
 
-	private static Name Pic(int lv, bool armored) { return Name(String.Format("%s_d%d.png", RSQAV_Own.Skin(armored), lv)); }
-	private static int Key(int lv, bool armored) { return lv * 2 + (armored ? 1 : 0); }
+	// SKIN THAT CATCHES LIGHT (Your Body, Shine): every picture has a second name, <picture>_l, and a shader belongs to those (tools/shine.py). Off, no
+	// piece wears one and the shader never runs.
+	private static Name Pic(int lv, bool armored, bool shine) { return Name(String.Format("%s%s%s.png", RSQAV_Own.Skin(armored), lv ? String.Format("_d%d", lv) : "", shine ? "_l" : "")); }
+	private static int Key(int lv, bool armored, bool shine) { return lv * 2 + (armored ? 1 : 0) + (shine ? 8 : 0); }
 
 	// a piece of the body. `held`: it is carrying the arm of a steadied gun, under a sprite with only one picture (armlayer.zs): always told
-	static void Piece(RSQAV_Part a, int lv, bool armored, bool held = false)
+	static void Piece(RSQAV_Part a, int lv, bool armored, bool shine, bool held = false)
 	{
-		int k = held ? 100 + Key(lv, armored) : lv ? Key(lv, armored) : 0;
+		int k = held || shine || lv ? 100 + Key(lv, armored, shine) : 0;
 		if (a.worn == k) return;
 		a.worn = k;
-		if (lv || held) a.A_ChangeModel('None', 0, "", 'None', 0, RSQAV_Own.SkinPath(), lv ? Pic(lv, armored) : Name(RSQAV_Own.Skin(armored) .. ".png"));
+		if (k) a.A_ChangeModel('None', 0, "", 'None', 0, RSQAV_Own.SkinPath(), Pic(lv, armored, shine));
 		else a.A_ChangeModel('None', 0, "", 'None', 0, "", 'None');      // back to what its sprite says
 	}
 
 	// the arm that rides on a weapon. A weapon keeps what it was last given, so each one is told as it comes into the hand
-	static void Arm(RSQAV_ArmNow an, Weapon w, int lv, bool armored)
+	static void Arm(RSQAV_ArmNow an, Weapon w, int lv, bool armored, bool shine)
 	{
-		int k = Key(lv, armored);
+		int k = Key(lv, armored, shine);
 		if (an.skinOn == w && an.skinKey == k) return;
 		an.skinOn = w;
 		an.skinKey = k;
-		if (lv || armored) w.A_ChangeModel(RSQAV_Own.ModelDef(w), 0, "", 'None', ARM_SLOT, RSQAV_Own.SkinPath(), lv ? Pic(lv, armored) : Name(RSQAV_Own.Skin(armored) .. ".png"));
+		if (k) w.A_ChangeModel(RSQAV_Own.ModelDef(w), 0, "", 'None', ARM_SLOT, RSQAV_Own.SkinPath(), Pic(lv, armored, shine));
 		else w.A_ChangeModel(RSQAV_Own.ModelDef(w), 0, "", 'None', ARM_SLOT, "", 'None');
+	}
+
+	// a held hand with a picture of its own: which weapon draws it, in which slot, and what (own.zs HandPic). `pic` without its .png
+	static void Hand(Weapon w, int slot, String path, String pic, bool shine)
+	{
+		if (shine) w.A_ChangeModel(RSQAV_Own.ModelDef(w), 0, "", 'None', slot, path, Name(pic .. "_l.png"));
+		else w.A_ChangeModel(RSQAV_Own.ModelDef(w), 0, "", 'None', slot, "", 'None');
 	}
 }

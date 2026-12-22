@@ -3,6 +3,7 @@
   "repo": "", "pk3": "",
   "parts": "models/rsqav",
   "wounds": {"style": "armor", "seed": 3, "skins": ["models/rsqav/rsqav.png", "models/rsqav/rsqav_blue.png"]},
+  "shine": {"kinds": ["armor"], "cols": 1},
   "consts": "zscript/rsqav/consts.zs",
   "skin": "models/rsqav/rsqav.png",
   "hands": {"models/rsqav/held_hand.md3": {"skin": "models/rsqav/rsqav.png"}}

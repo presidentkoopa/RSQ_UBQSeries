@@ -40,6 +40,10 @@ class RSQAV_Own play
 	// draw the legs now? (a pack with a seated mode of its own answers false while it is on)
 	static bool Legs(PlayerInfo p) { return true; }
 
+	// the hand a weapon draws, where that hand has a picture of its own that can shine (skins.zs Hand): its model slot (-1: none), the picture's folder,
+	// and its name without .png
+	static int, String, String HandPic(PlayerInfo p, Weapon w, int hand) { return -1, "", ""; }
+
 	// can this weapon carry the arm as layers of its own (armlayer.zs)? hand: 0 the gun hand, 1 the other
 	static bool ArmLayer(PlayerInfo p, Weapon w, int hand) { return false; }
 

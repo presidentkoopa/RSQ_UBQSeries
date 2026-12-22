@@ -56,6 +56,9 @@ class RSQAV_Handler : EventHandler
 	transient RSQAV_Part parts[P_COUNT];
 	transient RSQAV_Part pulse[P_COUNT];     // the red breathing at low health: a second copy of a few pieces (Place)
 	transient RSQAV_Limb arm[2];
+	transient bool shine;                    // Your Body, Shine
+	transient Weapon handOn[2];              // the last hand told to shine or not, by role: which weapon, and the picture (skins.zs Hand)
+	transient String handIs[2];
 	transient RSQAV_ArmNow armNow[2];         // the arms as the weapons' own layers (armlayer.zs): 0 the main hand's, 1 the other's
 	transient RSQAV_Limb leg[2];
 	transient bool swept;
@@ -83,7 +86,7 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
 	transient CVar cvArmLayer;
-	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow, cvDamage;
+	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow, cvDamage, cvShine;
 	transient bool cvReady;
 
 	private void FindCVars()
@@ -111,6 +114,7 @@ class RSQAV_Handler : EventHandler
 		cvLit = CVar.FindCVar('rsqav_lit');           cvArmLayer = CVar.FindCVar('rsqav_armlayer');
 		cvArmor = CVar.FindCVar('rsqav_armor');       cvHurt = CVar.FindCVar('rsqav_hurt');
 		cvDamage = CVar.FindCVar('rsqav_damage');
+		cvShine = CVar.FindCVar('rsqav_shine');
 		cvLow = CVar.FindCVar('rsqtr_vest_low');     // the health under which the body breathes red: the rig torso's own setting, kept under its name so a value already set carries over
 	}
 
@@ -255,6 +259,7 @@ class RSQAV_Handler : EventHandler
 		armored = B(cvArmor, true) && RSQAV_Own.Armored(pmo);
 		lit = B(cvLit, false);
 		hurt = B(cvDamage, true) ? RSQAV_Skins.Hurt(pmo) : 0;
+		shine = B(cvShine, true);
 
 		pulseAlpha = 0;
 		double low = cvLow != null ? cvLow.GetInt() : 35;
@@ -330,7 +335,7 @@ class RSQAV_Handler : EventHandler
 		int ws = RSQAV_Own.Sprite(pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
 		// (the enum has the right piece before the left one of every pair; the hands stay clean: they are other pictures in most packs)
-		if (pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored);
+		if (pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored, shine);
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
@@ -920,11 +925,28 @@ class RSQAV_Handler : EventHandler
 			}
 			if (lay && steady) RSQAV_ArmNow.Steady(p, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, RSQAV_Own.HandFrame(pose));
 			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame);
-			if (lay && !steady) RSQAV_Skins.Arm(an, hw, RSQAV_Skins.Of(sd, hurt), armored);
+			if (lay && !steady) RSQAV_Skins.Arm(an, hw, RSQAV_Skins.Of(sd, hurt), armored, shine);
 			for (int k = 0; k < 2; k++)
 			{
 				let q = parts[k ? pFArm : pUArm];                        // (a steadied gun's arm wears its piece's picture)
-				if (q != null) RSQAV_Skins.Piece(q, RSQAV_Skins.Of(sd, hurt), armored, lay && steady);
+				if (q != null) RSQAV_Skins.Piece(q, RSQAV_Skins.Of(sd, hurt), armored, shine, lay && steady);
+			}
+
+			// the hand it draws, where that has a picture of its own that can shine
+			if (hw != null)
+			{
+				int slot; String path, pic;
+				[slot, path, pic] = RSQAV_Own.HandPic(p, hw, role);
+				if (slot >= 0)
+				{
+					String now = wantHands && shine ? pic : "";
+					if (handOn[role] != hw || !(handIs[role] == now))
+					{
+						handOn[role] = hw;
+						handIs[role] = now;
+						RSQAV_Skins.Hand(hw, slot, path, pic, wantHands && shine);
+					}
+				}
 			}
 
 			if (wantHands)

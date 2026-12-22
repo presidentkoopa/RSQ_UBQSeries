@@ -90,6 +90,21 @@ picture, and it stops short of the wrist, because the hands are pictures of thei
 says where the pictures are, what health means (Little Mac's is his corner's), and which class's models a weapon wears now (`ModelDef`: B.J.'s
 Gun Look). The left arm is always one step behind the right, because both are one model and would otherwise match.
 
+
+## Skin that catches light
+
+Doom lights a body with one flat brightness, so sweat, leather and plate look like cloth. **Shine** (Your Body, on) adds what moves over them as you
+turn your arm: two lamps, a sky and the ground, seen in the surface from each eye, so it needs no lamp in the map. Wet blood shines too.
+Off, no shader runs at all: that is the switch for a Quest that stutters.
+
+    python3 Avatar/tools/shine.py <body> [<npz>]      after wounds.py: the picture (<skin>_m.png), the shader's copy, TEXTURES and GLDEFS .<ext>shine
+
+- One picture beside the skin says which way each spot leans, how much it gives back and how polished it is. Simon's, Little Mac's and B.J.'s come from
+  the pictures their models came with; the Slayer's and Jones's are worked out from the paint. `"shine"` in `tools/bodies/<body>.json` says what each part is made of.
+- A shader belongs to a picture's name, so each skin has a second name, `<skin>_l`, for the same file (nothing is stored twice). `skins.zs` picks the name.
+- A held hand with a picture of its own is told by `own.zs` `HandPic`. Jones's hand always shines, as his guns do: they cannot change it. B.J.'s gloves are wool.
+- The Slayer's hand on Brutal Doom's guns does not shine yet.
+
 ## The arm layer
 
 A held model follows the controller every frame; an actor moves 35 times a second. So where the weapon's code is ours, the
