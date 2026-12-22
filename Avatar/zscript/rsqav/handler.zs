@@ -536,7 +536,7 @@ class RSQAV_Handler : EventHandler
 		double s = standM * vu / RSQAV_C.EYEHEIGHT;
 
 		Vector3 eye = (pmo.pos.x, pmo.pos.y, eyeZ);
-		Vector3 bodyRef = (pmo.pos.x, pmo.pos.y, p.viewz * ps);       // what the hands hang off (RSQAV_HandSync.Body)
+		Vector3 bodyRef = (pmo.pos.x, pmo.pos.y, p.viewz * ps);       // what the hands hang off (RSQTR_HandSync.Body)
 		double floorZ = pmo.pos.z * ps;
 		double hy = pmo.angle;
 		double hp = clamp(HeadPitch(pmo), -89.0, 89.0);
@@ -658,13 +658,13 @@ class RSQAV_Handler : EventHandler
 				}
 				if (isMain)
 				{
-					raw = RSQAV_HandSync.Fix(pmo, pmo.AttackPos, 0);
+					raw = RSQTR_HandSync.Fix(pmo, pmo.AttackPos, 0);
 					cy = pmo.AttackAngle + 90.0; cp = -pmo.AttackPitch; cr = RSQAV_M.ROLL_SIGN * pmo.AttackRoll;
 					if (p.ReadyWeapon != null) pose = 2;     // grip
 				}
 				else
 				{
-					raw = RSQAV_HandSync.Fix(pmo, pmo.OffhandPos, 1);
+					raw = RSQTR_HandSync.Fix(pmo, pmo.OffhandPos, 1);
 					cy = pmo.OffhandAngle + 90.0; cp = -pmo.OffhandPitch; cr = RSQAV_M.ROLL_SIGN * pmo.OffhandRoll;
 					if (p.OffhandWeapon != null) pose = 2;
 				}
