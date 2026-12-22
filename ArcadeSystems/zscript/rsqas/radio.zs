@@ -169,7 +169,7 @@ class RSQAS_Radio : EventHandler
 			{
 				int w, h; [w, h] = TexMan.GetSize(q); double k = min(216.0 / w, (high - 26) / h); Vector2 o = TexMan.GetScaledOffset(q);
 				let g = Actor.Spawn("RSQAS_CardGlyph", Spot(x + 122 - w * k * 0.5 + o.x * k, y + high * 0.5 - h * k * 0.5 + o.y * k, 26), NO_REPLACE);
-				if (g) { g.angle = page.facing; g.picnum = q; g.scale = (k * SIZE, k * SIZE / page.stretch); g.A_SetTranslation(String.Format("RSQASRad%d", c)); rowBits.Push(g); }
+				if (g) { g.angle = page.facing; g.picnum = q; g.scale = (k * SIZE, k * SIZE / page.stretch); g.A_SetTranslation("rsqasrad" .. c); rowBits.Push(g); }
 			}
 			Lettered(st[i].title, x + 245, y + high * 0.5, 535, seen > 4 ? 2.4 : 3.0);
 		}
