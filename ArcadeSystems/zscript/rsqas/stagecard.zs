@@ -62,7 +62,8 @@ class RSQAS_StageCard : EventHandler
 		txt = txt.MakeUpper();
 		int n = txt.Length();
 		if (n <= 0) return 0;
-		bool big = font == "G";
+		bool rainbow = font == "N";		// a Big Boss's name: the big letters, the six hues across it (bigwarn.zs)
+		bool big = font == "G" || rainbow;
 		double adv = big ? 32 : 16;
 		if (n * adv * scale > FIT_W) scale = FIT_W / (n * adv);
 		scale *= fit;
@@ -71,7 +72,7 @@ class RSQAS_StageCard : EventHandler
 		for (int i = 0; i < n; i++)
 		{
 			int ch = txt.ByteAt(i);
-			TextureID t = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQC%s%03d.png", i >= split ? font2 : font, ch), TexMan.Type_Any);
+			TextureID t = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQC%s%03d.png", rainbow ? String.Format("%c", 72 + (i * 6) / n) : i >= split ? font2 : font, ch), TexMan.Type_Any);
 			if (ch > 32 && t.IsValid())
 			{
 				let g = Actor.Spawn("RSQAS_CardGlyph", (origin + right * x, eyeZ + top * fit), NO_REPLACE);
@@ -131,7 +132,8 @@ class RSQAS_StageCard : EventHandler
 			if (x < -TAPE_W) x += tapeSpan;
 			tapeX[i] = x;
 			tapeG[i].bInvisible = x > TAPE_W - 8;
-			tapeG[i].SetOrigin((origin + right * (x * fit), eyeZ + tapeZ[i] * fit), true);
+			// (a hair nearer the reader than the band they run on, so the two never fight for the same depth)
+			tapeG[i].SetOrigin((origin + right * (x * fit) + (right.y, -right.x) * 0.8, eyeZ + tapeZ[i] * fit), true);
 		}
 	}
 

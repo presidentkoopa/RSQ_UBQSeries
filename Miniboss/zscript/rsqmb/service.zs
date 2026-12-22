@@ -54,7 +54,7 @@
 //   power.colour  the colour's part alone, permille
 //   power.comeback  the comeback's tics left (0 none)
 //   bigcard.start / bigcard.end / bigcard.hp / bigcard.tier   the Big Boss arrival card's map tics (start 0: none), the
-//                 health and EX tier on it; GetString "bigcard.name" / "bigcard.kind" its name and kind. RSQ Arcade
+//                 health and EX tier on it; GetString "bigcard.name" / "bigcard.kind" / "bigcard.class" its name, kind and class. RSQ Arcade
 //                 Systems writes the arrival from these and this mod's own card stands down (bigcard.zs ArcadeDraws)
 // GetObject("boss", "", 0, 0, thrall) -> the thrall's miniboss; ("boss", "", n) -> the n-th miniboss.
 // GetObject("thrall", "", n, 0, miniboss) -> its n-th thrall (dead or alive), null past the end.
@@ -227,10 +227,10 @@ class RSQMB_Service : Service
 	{
 		// "bigname", stringArg its class: a Big Boss's own name (bigkit.zs), "" if it has none (RSQ VisualRewards' banner)
 		if (request ~== "bigname") { let k = RSQMB_BigKit.Lookup(stringArg); return k ? k.Card() : ""; }
-		if (request ~== "bigcard.name" || request ~== "bigcard.kind")
+		if (request ~== "bigcard.name" || request ~== "bigcard.kind" || request ~== "bigcard.class")
 		{
 			let h = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
-			return !h ? "" : (request ~== "bigcard.name") ? h.cardName : h.cardKind;
+			return !h ? "" : (request ~== "bigcard.name") ? h.cardName : (request ~== "bigcard.class") ? h.cardCls : h.cardKind;
 		}
 		if (!(request ~== "powers")) return "";
 		let b = BossOf(objectArg);

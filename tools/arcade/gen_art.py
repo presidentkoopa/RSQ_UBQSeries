@@ -168,3 +168,46 @@ def chunky():
 
 if __name__ == '__main__':
     chunky()
+
+
+# ---- THE BIG BOSS CARD (render 13): the name's letters in six hues (RQCH..RQCM nnn: red, orange, yellow, green, cyan,
+# violet, each pale at the top and deep at the foot, a dark edge), and the sunburst behind the monster (RQCSUN).
+def bigboss_art():
+    import re, math, numpy as np
+    from PIL import Image
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = open(os.path.join(here, '..', '..', 'design', 'arcade_systems', 'art_scripts', 'kit.py')).read()
+    G = {c: np.array([[ch == '1' for ch in r] for r in s.split()], bool) for c, s in re.findall(r"^g\('(.)','([01 ]+)'\)", src, re.M)}
+    out = os.path.join(here, '..', '..', 'ArcadeSystems', 'graphics', 'rsqas')
+    def epx(m):
+        a = np.pad(m, 1); p = a[1:-1, 1:-1]; u = a[:-2, 1:-1]; d = a[2:, 1:-1]; l = a[1:-1, :-2]; r = a[1:-1, 2:]
+        o = np.zeros((m.shape[0] * 2, m.shape[1] * 2), bool)
+        o[0::2, 0::2] = np.where((l == u) & (l != d) & (u != r), u, p); o[0::2, 1::2] = np.where((u == r) & (u != l) & (r != d), r, p)
+        o[1::2, 0::2] = np.where((d == l) & (d != r) & (l != u), l, p); o[1::2, 1::2] = np.where((r == d) & (r != u) & (d != l), d, p)
+        return o
+    hues = {'H': (255, 64, 56), 'I': (255, 144, 32), 'J': (255, 224, 56), 'K': (88, 224, 88), 'L': (64, 208, 240), 'M': (176, 112, 255)}
+    for ch, m in G.items():
+        if ch in ' #_' or ord(ch) > 126: continue
+        big = epx(epx(m)); p = np.pad(big, 2); edge = np.zeros_like(p)
+        for dy in range(-2, 3):
+            for dx in range(-2, 3): edge |= np.roll(np.roll(p, dy, 0), dx, 1)
+        t = np.linspace(0, 1, p.shape[0])[:, None, None]
+        for tag, c in hues.items():
+            c = np.array(c, float); col = np.where(t < .35, 255 + (c - 255) * (t / .35), c * (1 - .45 * (t - .35) / .65))
+            a = np.zeros(p.shape + (4,), np.uint8); a[edge] = (20, 8, 24, 255)
+            a[p, :3] = np.broadcast_to(col, p.shape + (3,))[p]; a[p, 3] = 255
+            Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQC%s%03d.png' % (tag, ord(ch))))
+    W, H = 256, 160; a = np.zeros((H, W, 4), np.uint8); cx, cy = W / 2, H * 0.62
+    for y in range(H):
+        for x in range(W):
+            k = int((math.degrees(math.atan2(y - cy, x - cx)) + 360) / 15) % 2
+            d = min(1.0, math.hypot(x - cx, y - cy) / 150)
+            c = (255, 176 - 60 * d, 40) if k else (40, 96 + 60 * (1 - d), 216)
+            a[y, x] = (int(c[0]), int(c[1]), int(c[2]), 255)
+    a[H - 30:, :, :3] = (a[H - 30:, :, :3] * 0.55).astype(np.uint8)        # the floor under him
+    a[:2] = a[-2:] = (255, 224, 48, 255)
+    Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQCSUN.png'))
+    print('big boss art')
+
+if __name__ == '__main__':
+    bigboss_art()

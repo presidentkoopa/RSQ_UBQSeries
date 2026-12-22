@@ -171,6 +171,15 @@
 >   NOT built from those renders: the hologram of the map (09), the map of where he fell, the route tree and the
 >   credit coins (06). The Big Boss arrival is still the thin red warning (render 50); render 13's sunburst card is
 >   next. The boot screen shows again after GAME OVER returns to the title.
+> - **The Big Boss card, 22:25 (newest), to render 13.** `bigwarn.zs` rewritten on the stage card's pieces
+>   (`RSQAS_BigWarn : RSQAS_StageCard`): a hazard tape running "WARNING   BIG BOSS", a sunburst (`RQCSUN`) with the
+>   monster's own first sprite before it, BIG BOSS in the chunky letters on its top edge, its name in the big letters
+>   in six hues (`RQCH..M`, font "N" in stagecard.zs Line), "HP n.  WEAK POINT 3." in white. It types in to fit the
+>   arrival and goes as the boss lands. The thin red warning page of render 50 is no longer shown (the arrival is 3.3
+>   s: one page). Miniboss service also answers GetString "bigcard.class" (source on this branch; pk3 not rebuilt).
+>   Rig: a Big Boss called in on MAP01 (an Imp, nothing else loaded); route 5 picks and clear; straight run with the
+>   shipped Miniboss unchanged. Not in it from render 13: RANK and tier top right, the row of small monsters at the
+>   foot. Tape words and the tape's band no longer fight for depth (the words stand 0.8 nearer).
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
