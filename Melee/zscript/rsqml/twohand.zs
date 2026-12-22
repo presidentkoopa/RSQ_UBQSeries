@@ -41,6 +41,7 @@ class RSQML_TwoHand : StaticEventHandler
 	transient bool nadeLooked;
 	transient Class<Inventory> nadeFired, nadeToss;
 	transient int nadeGRTH;
+	transient RSQML_Bag nadeBag[MAXPLAYERS];   // each player's two toss tokens, kept (NadeInHands)
 
 	const ASK_EVERY = 17;
 	const POUND_STAGGER = 15;     // without Knockdown, what the shockwave does to what it hits
@@ -121,7 +122,16 @@ class RSQML_TwoHand : StaticEventHandler
 			nadeToss = tn;
 			nadeGRTH = Actor.GetSpriteIndex('GRTH');           // BD22's toss frames; -1 without Brutal Doom
 		}
-		if ((nadeFired && pmo.CountInv(nadeFired) > 0) || (nadeToss && pmo.CountInv(nadeToss) > 0)) return true;
+		// (2026-12-22: the two tokens were looked for in his whole inventory, every tic, for every player. Kept now: RSQML_Bag,
+		// bag.zs, the engine's own answers remembered until something is added or a second has gone)
+		int bn = pmo.PlayerNumber();
+		if (bn >= 0 && bn < MAXPLAYERS)
+		{
+			if (!nadeBag[bn]) nadeBag[bn] = new('RSQML_Bag');
+			nadeBag[bn].Open(pmo, 2);
+			if ((nadeFired && nadeBag[bn].Count(0, nadeFired) > 0) || (nadeToss && nadeBag[bn].Count(1, nadeToss) > 0)) return true;
+		}
+		else if ((nadeFired && pmo.CountInv(nadeFired) > 0) || (nadeToss && pmo.CountInv(nadeToss) > 0)) return true;
 		if (nadeGRTH >= 0)
 		{
 			let ps = p.FindPSprite(PSP_WEAPON);
@@ -138,9 +148,9 @@ class RSQML_TwoHand : StaticEventHandler
 		return NadeInHands(pmo) || (pn >= 0 && level.maptime < nadeUntil[pn]);
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (called by RSQML_Gloves.WorldThingSpawned, the mod's one spawn hook, 2026-12-22; it was a hook of its own)
+	void Spawned(Actor a)
 	{
-		let a = e.Thing;
 		if (a && a.bMissile && IsThrownNade(a) && nadeNew.Size() < 16) nadeNew.Push(a);
 	}
 

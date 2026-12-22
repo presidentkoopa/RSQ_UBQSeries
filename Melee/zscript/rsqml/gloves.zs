@@ -1010,11 +1010,28 @@ class RSQML_Gloves : StaticEventHandler
 	// Only a missile that can hurt: Brutal Doom's fireballs spawn three trail puffs a tic (ImpFireBallTrail1-3, missiles
 	// with the imp as their shooter and no damage), and its gore flies as missiles too. Listing those cost a scan each
 	// and, punched, each played a punch sound of its own.
+	// ONE SPAWN HOOK FOR THE MOD (2026-12-22, design/codereads/Melee.md step 6): this handler, Slappers Only, the shove and
+	// the two-hand moves each heard every object born in the game. Now the engine calls this one, and it passes the object on
+	// in the order the four were called in (MAPINFO: Gloves, Slappers, Shove, TwoHand), each with its own test as before.
+	private transient RSQML_Slappers spSlap;
+	private transient RSQML_Shove spShove;
+	private transient RSQML_TwoHand spTwo;
+	private transient bool spLooked;
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let m = e.Thing;
-		if (m && m.bMissile && m.GetClassName() == 'RSQSM_Round') return;      // RSQ SlowMo's slowed bullets are not missiles to swat
-		if (m && m.bMissile && !(m.target && m.target.player) && m.GetMissileDamage(0, 1) > 0) missiles.Push(m);
+		// (RSQ SlowMo's slowed bullets, RSQSM_Round, are not missiles to swat)
+		if (m && m.bMissile && m.GetClassName() != 'RSQSM_Round' && !(m.target && m.target.player) && m.GetMissileDamage(0, 1) > 0) missiles.Push(m);
+		if (!spLooked)
+		{
+			spLooked = true;
+			spSlap = RSQML_Slappers(StaticEventHandler.Find("RSQML_Slappers"));
+			spShove = RSQML_Shove(StaticEventHandler.Find("RSQML_Shove"));
+			spTwo = RSQML_TwoHand(StaticEventHandler.Find("RSQML_TwoHand"));
+		}
+		if (spSlap) spSlap.Spawned(m);
+		if (spShove) spShove.Spawned(m);
+		if (spTwo) spTwo.Spawned(m);
 	}
 
 	// ---- BULLETS (owner 11-03; the README limit "the swat and the Hadouken see a monster's missiles only"). A bullet is

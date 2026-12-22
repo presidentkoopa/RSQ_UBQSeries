@@ -687,6 +687,7 @@ class RSQDG_Hold : EventHandler
 
 		let aim = RSQDG_Aim.Get();
 		bool good = aim && aim.PoseGood();
+		ShieldWatch();   // the missile list, begun when a carry begins and emptied when the last one ends
 
 		for (int h = 0; h < 2; h++)
 		{
@@ -1082,11 +1083,28 @@ class RSQDG_Hold : EventHandler
 	// every missile spawned -- 0.7 ms a tic measured on the rig; now pruned at most once a tic. ShieldTick still skips a
 	// dead or non-missile entry itself.)
 	private transient int pruneTic;
+	// ONLY WHILE SOMETHING IS CARRIED (2026-12-22, design/codereads/DistanceGrab.md step 4): every missile anyone fired was
+	// written down all map long, for a shield that is rarely up. Now none is while both hands are empty; the tic a carry
+	// begins the map's missiles are looked for once (ShieldWatch, in the order they were born, as the list had them), so a
+	// shot already on its way when the barrel is picked up is stopped as before. The list is emptied when the last carry ends.
+	private transient bool shieldWas;
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		if (!e.Thing || !e.Thing.bMISSILE) return;
+		if (!held[0] && !held[1]) return;
 		if (flying.Size() >= 64 && pruneTic != level.maptime) { pruneTic = level.maptime; PruneFlying(); }
 		flying.Push(e.Thing);
+	}
+	private void ShieldWatch()
+	{
+		bool now = held[0] || held[1];
+		if (now == shieldWas) return;
+		shieldWas = now;
+		flying.Clear();
+		if (!now) return;
+		let it = ThinkerIterator.Create('Actor');
+		Actor m;
+		while (m = Actor(it.Next())) if (m.bMISSILE) flying.Push(m);
 	}
 	private void PruneFlying()
 	{
@@ -1145,6 +1163,7 @@ class RSQDG_Hold : EventHandler
 	// from anywhere never works in VR. Given and taken HERE, every tic, by the
 	// thing that knows what is held: a flag set in one place and cleared in
 	// another is the bug that outlives the session.
+	private transient RSQDG_Bag burdenBag;
 	private void UpdateBurden(PlayerPawn pmo, PlayerInfo p)
 	{
 		double factor = 1.0;
@@ -1156,7 +1175,11 @@ class RSQDG_Hold : EventHandler
 			factor = 1.0 / (1.0 + CarriedKg() / ref);
 		}
 
-		let tok = RSQDG_Burden(pmo.FindInventory("RSQDG_Burden"));
+		// (2026-12-22: the token was looked for in his whole inventory every tic, though Heavy Slows You is off as shipped
+		// and he rarely has one. RSQDG_Bag keeps the engine's answer until something is added or a second has gone: bag.zs)
+		if (!burdenBag) burdenBag = new('RSQDG_Bag');
+		burdenBag.Open(pmo, 1);
+		let tok = RSQDG_Burden(burdenBag.Find(0, 'RSQDG_Burden'));
 		if (factor > 0.99)
 		{
 			if (tok) tok.Destroy();

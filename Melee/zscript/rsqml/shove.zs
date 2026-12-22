@@ -517,13 +517,14 @@ class RSQML_Shove : StaticEventHandler
 		return n == 'Rifle' || n == 'Shot_Gun' || n == 'SSG' || n == 'AssaultShotgun' || n == 'MP40' || n == 'BrutalSMG'
 			|| n == 'Machinegun' || n == 'MG42';
 	}
-	override void WorldThingSpawned(WorldEvent e)
+	// (called by RSQML_Gloves.WorldThingSpawned, the mod's one spawn hook, 2026-12-22; it was a hook of its own)
+	void Spawned(Actor thing)
 	{
-		if (!bdq || clubOn || !e.Thing || !Opt("rsqml_shove_slowmo", 1)) return;
-		Name n = e.Thing.GetClassName();
+		if (!bdq || clubOn || !thing || !Opt("rsqml_shove_slowmo", 1)) return;
+		Name n = thing.GetClassName();
 		if (n != 'KickAttack' && n != 'SuperKickAttack') return;
 		// its target is set just after it spawns (melee.zs Launch), so it is looked at from the next tic
-		bdKicks.Push(e.Thing);
+		bdKicks.Push(thing);
 		bdKickAt.Push(gametic);
 	}
 	void WatchBDButt()

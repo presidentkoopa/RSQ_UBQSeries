@@ -79,12 +79,13 @@ class RSQML_Slappers : StaticEventHandler
 		return !(n ~== "Fist" || n ~== "Melee_Attacks" || n ~== "RSQ_Hands");
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (called by RSQML_Gloves.WorldThingSpawned, the mod's one spawn hook, 2026-12-22; it was a hook of its own)
+	void Spawned(Actor thing)
 	{
 		// anything that reached the world as a gun anyway (spawned with NO_REPLACE): a gun
 		// lying on the floor with no owner goes
 		// (performance 2026-11-27: a weapon first, the setting after: most things spawned are no weapon)
-		let w = Weapon(e.thing);
+		let w = Weapon(thing);
 		if (!w || w.owner || !On()) return;
 		if (IsGun(w.GetClass())) w.Destroy();
 	}

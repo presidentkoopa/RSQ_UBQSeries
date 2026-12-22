@@ -395,3 +395,15 @@
   NOT DONE HERE: Grenade's body and spoon (5 to 3; its MODELDEF is made by tools/gen_kinds.py, change that first). Brutal Doom VR Reloaded's guns: looked at, only 26 of 334 surfaces could be joined this way; its guns are many separate models, not many surfaces.
   build_all.py: Avatar's HANDOFF.md and NEXT_LANE_PROMPT.md no longer go into its pk3. RSQ_FnF_FIELD_EXPERIMENTAL.pk3 is RSQ_FnF.pk3 under its other name, as before.
   NOT TIMED on his PC, not seen in the headset.
+- 18:06 to 18:16 (12-22) Owner: "continue with the work order ... all rig checks are to be batched per mod group and done at the end of all changes". ORDER ITEM 2, MELEE AND DISTANCE GRAB.
+  WRITTEN. Melee: door.zs NoDoorNear / DoorWithin (FindDoor is skipped while the hand stays within 48 units of a spot with no manual door's line within TOUCH + 48; asked again after 35 tics; Touching() and the grip press eaten on a door's face are as before); bag.zs RSQML_Bag (Distance Grab's bag under Melee's name) keeps BD22's two toss tokens (twohand.zs NadeInHands); ONE WorldThingSpawned (gloves.zs) that calls Slappers, Shove and TwoHand in their old order. Distance Grab: hold.zs ShieldWatch (the missile list only while a hand carries; the map's missiles gathered once, in birth order, the tic a carry begins); the burden token through RSQDG_Bag.
+  FOUND DONE ALREADY (12-22 03:45): each hand read once a tic (RSQML_Sim), the body token and Brutal Doom's fists kept.
+  NOT WRITTEN, ONE LINE EACH, THE OWNER DECIDES:
+   - One hands record stamped into both mods: the hands are already read once a tic in each; a record on top saves a few subtractions. The two mods cannot share one object without one needing the other's class.
+   - Melee, hand state told by its owners: it is two asks a tic of a kept service (barrelaim.zs HeldBarrel). Nothing to gain.
+   - Distance Grab asleep: RSQDG_Reach.PalmOk has work of its own (the stand-down clocks) and may change inside a tic, so it cannot be kept whole; each handler's quiet path is a handful of kept lookups. A few microseconds a tic on the rig for ten handlers read line by line.
+   - Distance Grab, one handler for twelve: an empty handler costs nothing that can be measured (175 were tried, 12-19), and the twelve are level handlers whose names are in every save with a carry.
+   - Melee's pose messages (report step 4, not in the owner's list): two network events a tic with a gun in hand, the dearest thing left in Melee. Taking them out moves the tic the body and its angle are read by one: feel. His call.
+  THE BATCH (rig, Freedoom, 22 packs): each loads alone; menus open; a fight with hands posed, imps, a barrel; a save made with the old packs loads, fights, saves again; the next map loads. No script error. NOT tried: a carried barrel stopping a fireball (ShieldWatch's gather), a hand at a real door.
+  NOT TIMED, not seen in the headset. By the reports the two mods are 2% of the game step together, so this is microseconds.
+

@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Melee and RSQ Distance Grab: less work a tic, nothing to see or feel (rig-run, not headset tested)
+
+- **Melee, doors:** the lines round each hand were searched every tic for a door. Now one wider look says "no door near", and nothing is searched until the hand has moved 48 units or a second has gone. Next to a door it works as before.
+- **Melee:** Brutal Doom's two grenade tokens are no longer looked for in your whole inventory every tic. One spawn listener in place of four.
+- **Distance Grab:** missiles are written down only while you carry something (the body shield); the moment a carry begins, the shots already in the air are found once. The burden token is no longer looked for every tic.
+- No number, setting or name changed. Not written, each for your word: see design/REBUILD_LOG.md, 12-22 evening.
+
 ## 2026-12-22 RSQ ShieldSaw, RSQ Saber, RSQ FnF, stored guns: fewer draws, the same picture (rig-proven, not headset tested)
 
 - The engine draws every surface of a model with a call of its own, once an eye. Surfaces that always wear the same skin are now one.

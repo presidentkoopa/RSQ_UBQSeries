@@ -130,7 +130,7 @@ class RSQML_Door : StaticEventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		for (int i = 0; i < MAXPLAYERS; i++) { dLine[i] = -1; voiceOf[i] = null; }
-		for (int h = 0; h < 2; h++) { held[h] = -1; tried[h] = -1; swTried[h] = -1; onFace[h] = false; pressWas[h] = false; confirmed[h] = false; }
+		for (int h = 0; h < 2; h++) { held[h] = -1; tried[h] = -1; swTried[h] = -1; onFace[h] = false; pressWas[h] = false; confirmed[h] = false; clearTill[h] = 0; nearTill[h] = 0; }
 		loadPending = e.IsSaveGame;
 		Migrate();
 	}
@@ -225,6 +225,43 @@ class RSQML_Door : StaticEventHandler
 		return best;
 	}
 
+	// NO DOOR NEAR: THE SEARCH IS NOT MADE (2026-12-22, design/codereads/Melee.md step 3). FindDoor walked the lines round
+	// each hand every tic, though nearly always no door is in reach. Its answer is still needed every tic a door is near (a
+	// grip press is eaten only on a door's face: Touching), so the search is not tied to a press. Instead one wider look says
+	// "no manual door's line within TOUCH + CLEAR_M of here"; while the hand stays within CLEAR_M of that spot no door can be
+	// within TOUCH of it, and FindDoor would answer null. Asked again when the hand has moved that far, and once a second in
+	// any case (a script may turn a line into a door). With a door that near, FindDoor runs every tic as before.
+	const CLEAR_M = 48.0;       // map units the hand may move from a spot found clear
+	const CLEAR_TICS = 35;      // tics a clear spot stands at most
+	const NEAR_TICS = 8;        // tics the wider look is not repeated after it found a door near
+	private transient Vector2 clearAt[2];
+	private transient int clearTill[2], nearTill[2];
+	private bool NoDoorNear(int h, Vector3 hp)
+	{
+		int now = level.maptime;
+		if (now < nearTill[h] && now >= nearTill[h] - NEAR_TICS) return false;
+		if (now < clearTill[h] && now >= clearTill[h] - CLEAR_TICS && (hp.xy - clearAt[h]).Length() <= CLEAR_M) return true;
+		if (DoorWithin(hp, TOUCH + CLEAR_M)) { nearTill[h] = now + NEAR_TICS; clearTill[h] = 0; return false; }
+		clearAt[h] = hp.xy; clearTill[h] = now + CLEAR_TICS; nearTill[h] = 0;
+		return true;
+	}
+	// a manual door's line (FindDoor's own test, either side) nearer than reach to the hand
+	static bool DoorWithin(Vector3 hand, double reach)
+	{
+		let it = BlockLinesIterator.CreateFromPos(hand, 8, reach + 1);
+		while (it.Next())
+		{
+			Line l = it.CurLine;
+			if (!l || !IsDoorSpecial(l.special) || l.args[0] != 0 || !l.backsector) continue;
+			Vector2 a = l.v1.p, d = l.delta;
+			double len2 = d dot d;
+			if (len2 < 1) continue;
+			double t = clamp(((hand.xy - a) dot d) / len2, 0.0, 1.0);
+			if ((hand.xy - (a + d * t)).Length() < reach) return true;
+		}
+		return false;
+	}
+
 	// a hand another series mod holds something with is not a door hand: Distance Grab's carry (asked by name)
 	static bool HandBusy(PlayerPawn pmo, int h)
 	{
@@ -278,7 +315,7 @@ class RSQML_Door : StaticEventHandler
 				continue;
 			}
 			// NOTHING TO DO (nearly every tic): no door held, none at the hand, no grip, no Use, palm not turned out
-			Line face = held[h] < 0 ? FindDoor(hp) : null;
+			Line face = (held[h] < 0 && !NoDoorNear(h, hp)) ? FindDoor(hp) : null;
 			if (held[h] < 0 && !face && !useDown && !gripDown[n * 2 + h] && !PalmOut(pmo, h))
 			{
 				onFace[h] = false; pressWas[h] = false; tried[h] = -1; swTried[h] = -1;
