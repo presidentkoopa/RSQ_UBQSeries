@@ -548,3 +548,88 @@ ztreeswamp120	2	SOLID; -1: TRE3 A
 ztreeswamp150	2	SOLID; -1: TRES A
 zvasepillar	2	SOLID; -1: VASE A
 zwingedstatue	2	SOLID; -1: STTW A
+
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (13 classes)
+Blood
+BursterBloodTrail
+BursterMist
+DustCloud2
+GasSpark
+GunSmoke
+HauntAfterImage
+HauntDeathImage
+LeakFlame
+Leakacid
+PsychicballAfterImage
+ShotSmoke
+StrobeRayRed
+
+# Makers of such things, resting where no player could see them (1; "light": also not within 1024 units)
+StrobeEmitterRed	light, stroberayred
+
+# What a class that only shows itself does otherwise (kept): the spawned ones
+AcidDebris	it lives 400 tics
+AshesFirebomb	it damages
+BashPuff	it is heard (activesound)
+Bikefastcrash	it does something (A_TakeFromTarget("speedo", 100))
+Bikefastglance	it does something (A_TakeFromTarget("speedo", 1))
+Bikemediumcrash	it does something (A_TakeFromTarget("speedo", 100))
+Bikemediumglance	it does something (A_TakeFromTarget("speedo", 1))
+Bikeslowcrash	it does something (A_TakeFromTarget("speedo", 100))
+Bikeslowglance	it does something (A_TakeFromTarget("speedo", 1))
+BulletTracer	it damages
+BulletTracerFriend	it damages
+BulletTracerLarge	it damages
+BulletTracermedium	it damages
+BulletTracerSmall	it damages
+BursterBlood	it damages
+CrowbarPuff	it is heard (activesound)
+DarkSmoke	it does something (A_ChangeFlag("SPRITEFLIP", random(0,1)))
+ElecSpark	it does something (A_PlaySound("special/sparkin"))
+FiendSpit	it damages
+FireSmoke	it does something (A_ChangeFlag("SPRITEFLIP", random(0,1)))
+FireStream	it damages
+FlyingBlood	it does something (A_SpawnItem("blood",0,0,0,1))
+FlyingGibArm	it does something (A_SpawnItem("blood",0,0,0,1))
+FlyingGibEntrails	it does something (A_SpawnItem("blood",0,0,0,1))
+FlyingGibOffal	it does something (A_SpawnItem("blood",0,0,0,1))
+FlyingGibRib	it does something (A_SpawnItem("blood",0,0,0,1))
+GlassDebris	it stays (a loop)
+GrizzlySpawner	it does something (Thing_ChangeTID(0,390))
+GunSmokeSpawner	it does something (Thing_ChangeTID(0,390))
+HEExplode	it is heard (seesound)
+HEMISFIRE	it damages
+HitPuff	it does something (A_PlaySound("Bullet/ricochet"))
+KnifePuff	it is heard (activesound)
+MasterFirebomb	it damages
+MGTracer	it damages
+Musketpuff	it does something (A_PlaySound("Bullet/ricochet"))
+MusketTracer	it damages
+NapalmDebris	it lives 841 tics
+OverchargePuff	it is heard (seesound)
+PipeBomb1	it damages
+Pipebomb10	it damages
+Pipebomb11	it damages
+Pipebomb2	it damages
+Pipebomb3	it damages
+Pipebomb4	it damages
+Pipebomb5	it damages
+Pipebomb6	it damages
+Pipebomb7	it damages
+Pipebomb8	it damages
+Pipebomb9	it damages
+pistolCasing	it is heard (bouncesound)
+pistolCasingSpawner	it does something (Thing_ChangeTID(0,390))
+PropBarBulb	it stays
+PropBarBulb2	it stays
+PropBarBulb3	it stays
+PROPBeacon	it stays
+PropCamera	it stays
+PropLamp	it stays
+PsychicBall	it damages
+rifleCasing	it is heard (bouncesound)
+rifleCasingSpawner	it does something (Thing_ChangeTID(0,390))
+shellCasing	it is heard (bouncesound)
+shellCasingSpawner	it does something (Thing_ChangeTID(0,390))
+SlugCasing	it is heard (bouncesound)
+SlugCasingSpawner	it does something (Thing_ChangeTID(0,390))

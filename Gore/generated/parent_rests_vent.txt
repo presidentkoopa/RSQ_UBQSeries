@@ -1115,3 +1115,221 @@ ztreeswamp120	2	SOLID; -1: TRE3 A
 ztreeswamp150	2	SOLID; -1: TRES A
 zvasepillar	2	SOLID; -1: VASE A
 zwingedstatue	2	SOLID; -1: STTW A
+
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (33 classes)
+Blood
+DustPuff
+DustPuffsmall
+EmberParticle
+FlamerBallPlayerExtra
+HeadsplatBlood
+HeadsplatDust
+MummyBlood
+MuzzleMG
+Pinesplatsauce
+PistolPuff
+Priestball
+RailPuff
+RainDropSplash
+RicoPuff
+RiflePuff
+Secondaryexplosions
+Shockwave
+ShockwaveBlack
+ShockwaveVertical
+ShockwaveVerticalSmall
+Shockwavebig
+ShotgunPuff
+SmokePlume
+SnowParticle
+SnowParticleB
+Spikeballexplode
+Splash_small
+StrongPuff
+Teleportdust
+VenBlood
+heartShockwave
+krasueball
+
+# Makers of such things, resting where no player could see them (6; "light": also not within 1024 units)
+DesiccatePuff	dustpuff
+HeartPuff	dustpuff
+MachetePuff	dustpuffsmall
+RainSpawner	(by hand: lfx.zs)
+SpadePuff	dustpuffsmall
+TorchSwingPuff	dustpuffsmall
+
+# What a class that only shows itself does otherwise (kept): the spawned ones
+3d_bush_large1	it stays
+3d_Tree_1_big_nocollision	it stays
+AbomBlegh	it damages
+AscendedCasting	it damages
+AutoPlasma	it damages
+Barreltoss	it damages
+BaseBlueEmber	it lives 342 tics
+BaseEmber	it lives 342 tics
+BashPuff	it is heard (seesound)
+Bouldertoss	it damages
+BulletCrackPlayer	it stays
+CacodemonBallFast	it damages
+Cannonball	it damages
+ChineseLantern	it does something (A_AttachLightDef("barreltorch", "Chinese)
+ChineseLanternB	it does something (A_AttachLightDef("barreltorch", "Chinese)
+Crossbowbolt	it damages
+Crossbowboltunlit	it damages
+Crossbowembers	it does something (A_SpawnItemEx("Flamerfire"))
+CrossbowembersBlue	it does something (A_SpawnItemEx("Flamerfire"))
+Dead_abomonation	it stays
+Dead_legionaire	it stays
+DeadKing	it stays (a loop)
+DesiccatePuff	it is heard (seesound)
+DiagonalBeam	it stays (a loop)
+DiverCloud	it does something (A_Fire)
+DivingGear	it stays (a loop)
+DustPuffblack	it does something (A_SetRenderStyle(alpha,STYLE_stencil))
+ElectricRipple	it does something (A_AttachLightDef("zap", "Whitelight"))
+ElectricRippleattack	it damages
+EmberSpawner	it does something (A_SpawnItemEx("BaseEmber", random(-Args[)
+EmberSpawnerBlue	it does something (A_SpawnItemEx("BaseBlueEmber", random(-A)
+EmberSpawnerOld	it does something (A_CheckSight("Unsighted"))
+EvoPlasma	it damages
+explosionOnDemand	it does something (A_playsound("Explod",CHAN_AUTO,1.0,0,ATT)
+FernsBurned	it stays
+Firebreath	it damages
+FlagWind	it does something (A_Playsound("flagwind", 0, 2.0,600,1.0))
+FlamerBall	it damages
+FlamerBallmonster	it does something (A_SpawnItemEx("Flamerfire"))
+FlamerBallPlayer	it damages
+FlamerBallPlayer2	it does something (A_SpawnItemEx("Flamerfire"))
+Flamerfire	it damages
+FlamingHairdo	it does something (A_Warp(AAPTR_MASTER, 0,0,18, 0, WARPF_IN)
+FlareBlue	it damages
+FlareGreen	it damages
+FlareGreenEnemy	it damages
+FlareMagic	it damages
+FlareRed	it damages
+FlareRedEnemy	it damages
+FlareRedSpinEnemy	it damages
+FlareWhite	it damages
+FlareYellow	it damages
+FlareYellowEnemy	it damages
+Fog	it stays
+FrozenBody1	it stays (a loop)
+Generator	it does something (A_Playsound("gener", 0, 1.0,1,3))
+Godrays	it stays
+GoldKing	it stays (a loop)
+HangingBody1	it stays (a loop)
+HangingChain	it stays (a loop)
+HarbingerBall	it damages
+HarbingerBallold	it damages
+HeadRico	it does something (A_startsound("rico", CHAN_auto, 1.0,0,AT)
+HeartPuff	it is heard (seesound)
+Hoplitemissile	it damages
+Iceattack	it damages
+IncendiaryPuff	it does something (A_SpawnItemEx("FlamerBallPlayer2",0,0,0,)
+JapaneseBody1	it stays (a loop)
+JellyLight	it stays (a loop)
+KARBullet	it damages
+KhopeshAttack	it damages
+krasueCloud	it does something (A_Fire)
+krasuePlasma	it damages
+LavaPlop	it does something (A_Playsound("Lavasplat", 0, 2.0,0,1.0))
+Leafy_Plane	it stays
+Lightning_A	it damages
+Lightning_B	it damages
+Lightning_chain	it damages
+Lightning_Enemy	it damages
+LightningPuff	it does something (A_SpawnItemEx("electricripple",0,0,0,0,0)
+LookatThis	it does something (A_checkrange(400,"NoShow",true))
+MachetePuff	it is heard (seesound)
+MacuaShard	it damages
+MejdayPlasma	it damages
+Mist	it stays
+Mist2	it stays
+MonkBody1snow	it stays (a loop)
+MonkBody2	it stays (a loop)
+Mp40torchBullet	it damages
+MummyArrow	it damages
+Mummybolt	it damages
+Officerfireball	it damages
+Old_prisoner	it stays (a loop)
+Papers	it stays (a loop)
+PharoahCloud	it does something (A_Fire)
+Pileofweapons	it stays (a loop)
+Plant1	it stays (a loop)
+Plant2fern	it stays (a loop)
+Plant2fernSnow	it stays
+PlasmaBallbouncing	it damages
+PlasmaBallnew	it damages
+Pretafireball	it damages
+PriestPlasma	it damages
+Propellor	it stays (a loop)
+Quetzl_Head	it stays (a loop)
+RainDrop	it stays (a loop)
+RainLeafSound	it does something (A_Playsound("rainleaf", 0, 1.0,1,1.0))
+RainSpawner	it does something (A_SpawnItemEx("RainDrop", Random(-1024, )
+RainSpawnerGrid	it does something (A_checkrange(1024,"NoShow",true))
+RainSpawnerGridVortex	it does something (A_checkrange(1024,"NoShow",true))
+Riflecasings	it is heard (bouncesound)
+RiverSound	it does something (A_Playsound("stream", 0, 2.0,600,1.0))
+RockA	it stays
+RocketBaddie	it damages
+RocketHOMING	it damages
+Rocketnew	it damages
+RocketTank	it damages
+RocketType	it damages
+RoofA	it stays
+RoofABig	it stays
+RoofC	it stays
+RoofC2	it stays
+RoofD	it stays
+SacrificialVictimSoldier	it stays (a loop)
+Sandfall	it lives 207 tics
+SandPour	it does something (A_playsound("Sandpour", 0, 2.0,0,1.0))
+Shotguncasings	it is heard (bouncesound)
+Shotgunpellet	it damages
+Skeleton1	it does something (A_Chase)
+Skeleton2	it does something (A_Chase)
+Skeleton3	it does something (A_Chase)
+SMGcasings	it is heard (bouncesound)
+SnowSpawnerGridVortex	it does something (A_checkrange(1024,"NoShow",true))
+SnowSpawnerTor	it does something (A_CheckSight("Unsighted"))
+SpadePuff	it is heard (seesound)
+Speedline	it stays
+SpeedlineSpawner	it does something (A_SpawnItemEx("Speedline",random(-200,20)
+Spike	it damages
+Spikeball	it damages
+SpikeDecal	it is heard (deathsound)
+SpikeTri	it damages
+StandingSkeleton	it stays (a loop)
+StandingSkeletonLooking	it stays (a loop)
+Submarine	it stays (a loop)
+Throwingknife	it damages
+ThrowingTorch	it damages
+ThrowingTorchEnemy	it damages
+ThrownSpear	it damages
+throwntorchfalling	it damages
+TorchSwingPuff	it is heard (seesound)
+TossedDynamite	it damages
+TossedDynamiteB	it damages
+Tossedgrenade	it damages
+TossedgrenadeB	it damages
+TossedgrenadeEnemy	it damages
+TossedgrenadeEnemyTyp	it damages
+TossedgrenadeTyp	it damages
+TossedgrenadeTypB	it damages
+TossedHeart	it damages
+Totemhang1	it does something (a_changeflag("SPRITEFLIP", false))
+Totemhang2	it does something (a_changeflag("SPRITEFLIP", false))
+Totemhang3	it does something (a_changeflag("SPRITEFLIP", false))
+Train1	it does something (A_Playsound("train1", 0, 1.0,600,1.0))
+Train2	it does something (A_Playsound("train2", 0, 1.0,600,1.0))
+UnquietExplode	it damages
+UnquietExplodeRegular	it damages
+Unquietmissile	it damages
+VerticalBeam	it stays (a loop)
+Wanted_Poster	it stays
+WaterfallSmall	it stays (a loop)
+WaterfallSound	it does something (A_Playsound("Waterfall", 0, 2.0,600,1.0))
+WebleyBullet	it damages
+Webroof	it stays (a loop)

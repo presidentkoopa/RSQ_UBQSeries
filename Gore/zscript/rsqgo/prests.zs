@@ -214,6 +214,7 @@ extend class RSQGO_Manager
 		if (!PrActive()) return;
 		int k = prKind.GetIfExists(a.GetClassName());
 		if (!k) return;
+		if (k & PK_LFX) { if (LfSpawned(a, k)) return; if (!(k & ~PK_LFX)) return; }      // lfx.zs
 		if (k & PK_HEAD) { HbAdd(a); return; }
 		if (k & PK_STREAK) { if (rsqgo_fx_combat) prStk.Push(a); return; }
 		PrWatch(a, k);
@@ -648,11 +649,12 @@ extend class RSQGO_Manager
 		int sw = (rsqgo_up_rests ? 1 : 0) | (rsqgo_up_still ? 2 : 0);
 		if (prSwWas & ~sw) PrWakeAll(now);
 		prSwWas = sw;
-		if (rsqgo_debug && now % DEBUG_EVERY == 0) Console.Printf("%s", PrDebugText());
+		if (rsqgo_debug && now % DEBUG_EVERY == 0) { Console.Printf("%s", PrDebugText()); Console.Printf("%s", LfDebugText()); }
 		double t0 = rsqgo_debug ? MSTimeF() : 0;
 		if (prStk.Size() || prStA.Size()) PrStreaks(now);
 		if (prMvSec.Size()) PrMoversDone();
 		if (prG.Size()) PrLoopStep(now);
+		LfTick();
 		// due now: the frame runs out on this tic's own tick
 		if (prRing.Size() == PR_RING)
 		{

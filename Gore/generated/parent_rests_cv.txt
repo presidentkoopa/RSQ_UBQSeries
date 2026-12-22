@@ -486,3 +486,98 @@ ztreeswamp120	2	SOLID; -1: TRE3 A
 ztreeswamp150	2	SOLID; -1: TRES A
 zvasepillar	2	SOLID; -1: VASE A
 zwingedstatue	2	SOLID; -1: STTW A
+
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (22 classes)
+Blood
+BpillTrail
+CrossTrail
+DAGGERGFX
+DeathFire
+EctoTrail
+GSBloodPiece
+GbatBTrail
+Globeshine
+GrimPTrail
+IGORGFX
+IntroBat
+MUMMYPROJGFX
+MUMMYPROJGFX2
+MUMMYPROJGFX3
+MedLTrail
+MerPTrail
+MerSplash
+NewBlood
+NewBloodSplatter
+RipPuff
+WhipSlash
+
+# Makers of such things, resting where no player could see them (1; "light": also not within 1024 units)
+CVBatSpawner	introbat
+
+# What a class that only shows itself does otherwise (kept): the spawned ones
+8BitSimon	it damages
+AngelDebris	it stays (a loop)
+AxeProj	it damages
+BibleProj	it damages
+BibleProj10	it damages
+BibleProj11	it damages
+BibleProj12	it damages
+BibleProj13	it damages
+BibleProj14	it damages
+BibleProj15	it damages
+BibleProj16	it damages
+BibleProj17	it damages
+BibleProj18	it damages
+BibleProj19	it damages
+BibleProj2	it damages
+BibleProj20	it damages
+BibleProj3	it damages
+BibleProj4	it damages
+BibleProj5	it damages
+BibleProj6	it damages
+BibleProj7	it damages
+BibleProj8	it damages
+BibleProj9	it damages
+BibleTail	it does something (A_SetRenderStyle(0.2,STYLE_Add))
+BigCrossChrist	it damages
+BigCrossProj	it damages
+BlockDebris	it stays (a loop)
+BrassDebris	it stays (a loop)
+Chain_HitBox	it damages
+Chain_HitBox2	it damages
+CrossProj	it damages
+CVBatSpawner	it stays (a loop that makes things)
+CVChandelier1	it stays
+CVSpikeCeiling_Nohurt	it stays (a loop)
+DaggerProj	it damages
+DracDeadBat	it does something (A_Playsound("batfam/idle"))
+DracDemonCrosshair	it does something (A_Fire)
+DracFlame	it damages
+DracFloorDamage	it damages
+DracThunBall	it damages
+DraDamage	it does something (A_Explode(5, 40, 0))
+DraThunder	it does something (A_Quake(3, 15, 0, 128, "Null"))
+DraThunderLowDMG	it does something (A_Quake(3, 15, 0, 128, "Null"))
+FinalBossDebris	it stays (a loop)
+FinalDebrisSpawner	it does something (A_Look)
+Holy_HitBox	it damages
+Holy_HitBox2	it damages
+HolyFire	it does something (A_CustomMissile("HolyFire1", 1, 0, 0,CMF)
+HolyFire1	it does something (A_CustomMissile("HolyFire2", 1, 8, 0,CMF)
+HolyFire2	it does something (A_Explode((1 * 1), 64,0,0))
+HunchDamage	it does something (A_Explode(5, 40, 0))
+HWatProj	it damages
+IgorProj	it damages
+JarDebris	it stays (a loop)
+Leather_HitBox	it damages
+Leather_HitBox2	it damages
+MedusaLaser	it damages
+MedusaSpawner_Hor	it does something (A_SpawnItemEx("MedusaHead",0,0,0,5))
+MedusaSpawner_Ver	it does something (A_SpawnItemEx("MedusaHead2",0,0,0,5))
+MummyHook	it damages
+NovaBeam	it damages
+PSXBloodyChain	it stays
+StatueDebris	it stays (a loop)
+TubeDebris	it stays (a loop)
+UkoFire2	it damages
+WineGlass	it damages

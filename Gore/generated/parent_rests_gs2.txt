@@ -1042,3 +1042,357 @@ ztreeswamp120	2	SOLID; -1: TRE3 A
 ztreeswamp150	2	SOLID; -1: TRES A
 zvasepillar	2	SOLID; -1: VASE A
 zwingedstatue	2	SOLID; -1: STTW A
+
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (124 classes)
+1000_Score
+100_Score
+2000_Score
+200_Score
+4000_Score
+400_Score
+5000_Score
+500_Score
+8000_Score
+800_Score
+AcolFX2
+BaseStar
+Beam_GFX
+Blood
+Bloodtrail
+BubbleDeath
+CactusBloodTrail
+CactusSnowTrail
+CasingSmoke
+CoalSmokeGFX
+CometDeath
+CometDeathGlow
+CometTail
+Drt1
+Drt2
+Drt3
+FireSkullSmoke
+Firefly
+FireflyBlue
+FireflyRed
+FireflyTrail
+FireflyTrailBlue
+FireflyTrailRed
+GSBloodPiece
+GSBulletPiece
+GSBulletPuff
+GSWimpyBulletPuff
+GoldStarAlt_GFX
+GoldStarMain_GFX
+GoldenCoinSparkle
+GoldenCrabSparkle
+Gs2PlayerShadow
+HammerTrail
+HeartHurter
+HeartSparkleStar
+HellionPuff
+HellsFurySkull
+HieroFX
+LavaBallTrail
+LavaBallTrail_Orb
+Lava_Ball_GFX
+Lava_Ball_GFX_Orb
+NewBlood
+NoteGFXExplosion
+NoteTail
+NoteTailS
+OrbitCometTail
+PoeSparkleBlue
+PoeSparkleGreen
+PoeSparkleOrange
+PoeSparkleRed
+Pow_Effect
+RRoad_Cacodemon
+RRoad_Daisy
+RRoad_Doomguy
+RRoad_GoldenSoul
+RRoad_Revenant
+RRoad_Shotgun
+SLM1Trail
+SLM2Trail
+SLMD1RTrail
+SLMD2RTrail
+SkullSparkleStar
+SnakeTail
+SnakeTail10
+SnakeTail2
+SnakeTail3
+SnakeTail4
+SnakeTail5
+SnakeTail6
+SnakeTail7
+SnakeTail8
+SnakeTail9
+SnakeTailBig
+SnakeTailBig10
+SnakeTailBig2
+SnakeTailBig3
+SnakeTailBig4
+SnakeTailBig5
+SnakeTailBig6
+SnakeTailBig7
+SnakeTailBig8
+SnakeTailBig9
+SnifitBallPuff
+SoulBallTrail
+SplatBloodTrail
+SquareBloodTrail
+StarAlt_GFX
+StarMain_GFX
+Starsoulshine
+SteamGFX
+WhipTrail2A
+WhipTrail2B
+WhipTrail2C
+WhipTrail2D
+WhipTrail2E
+WhipTrail2F
+WhipTrailA
+WhipTrailB
+WhipTrailC
+WhipTrailD
+WhipTrailE
+WhipTrailF
+WormTail
+WormTail10
+WormTail2
+WormTail3
+WormTail4
+WormTail5
+WormTail6
+WormTail7
+WormTail8
+WormTail9
+smokebullet
+
+# Makers of such things, resting where no player could see them (14; "light": also not within 1024 units)
+BlueFireflySpawner	light, fireflyblue
+BlueSparkleSpawner	basestar
+CoalSmokeSpawner	coalsmokegfx
+FireflySpawner	light, firefly
+GreenSparkleSpawner	basestar
+HeartParticle	heartsparklestar
+OrangeSparkleSpawner	basestar
+PurpleSparkleSpawner	basestar
+RainbowRoadSpawner	rroad_cacodemon, rroad_daisy, rroad_doomguy, rroad_goldensoul, rroad_revenant, rroad_shotgun
+RedFireflySpawner	fireflyred
+RedSparkleSpawner	basestar
+SteamGFXSpawner	steamgfx
+SteamGFXSpawner_Up	steamgfx
+WhiteSparkleSpawner	basestar
+
+# What a class that only shows itself does otherwise (kept): the spawned ones
+AfritBall	it damages
+AfritBallStrong	it damages
+Airballoon_1	it stays
+Airballoon_2	it stays
+Airballoon_3	it stays
+Airballoon_4	it stays
+AnuBall	it damages
+ArchvileBall	it damages
+Babel_SkullFogSky	it stays
+Babel_SkullFogSky2	it stays
+BaronBallWeak	it damages
+BeamStrong	it damages
+BeamWeak	it damages
+BlockDebris	it stays (a loop)
+BlockDebris2	it stays (a loop)
+BloodSlicerHitbox	it damages
+BlueFireflySpawner	it stays (a loop that makes things)
+BlueSparkleSpawner	it stays (a loop that makes things)
+BoneProj	it damages
+BruiserMissile	it damages
+BruiserMissileHoming	it damages
+Bubble1	it does something (A_Recoil(0.1))
+Bubble2	it does something (A_Recoil(0.1))
+Bubble3	it does something (A_Recoil(0.1))
+Bubble4	it does something (A_Recoil(0.1))
+Bulletbill	it damages
+Cactus_Body	it is heard (seesound)
+Cactus_Head	it lives 370 tics
+CactusBlood	it stays (a loop that makes things)
+CactusIcicle	it damages
+CactusSnow	it stays (a loop that makes things)
+CactusSpike	it damages
+CandleGS	it does something (A_PlaySound("DSCHAFIR", CHAN_BODY, 0.1, )
+CandleGSx3	it does something (A_PlaySound("DSCHAFIR", CHAN_BODY, 0.1, )
+CandleVania	it does something (A_PlaySound("DSCHAFIR", CHAN_BODY, 0.1, )
+Chandelier1On	it does something (A_PlaySound("DSCHAFIR", CHAN_BODY, 1.0, )
+CoalSmokeSpawner	it stays (a loop that makes things)
+Coin_Disappear_Move	it does something (A_SpawnItemEx("Coin_disappear",0,0,0))
+Comet	it damages
+CometBulletbill	it damages
+CometCacoFlame	it damages
+CometDoomImpBall	it damages
+CometSnifitBall	it damages
+CometSnifitSpike	it damages
+CustomBossEye	it does something (A_BrainSpit("SpawnShotFast"))
+CyberMissile	it damages
+CyberMissileHoming	it damages
+DeepOneBall	it is heard (seesound)
+DeepOneWater	it damages
+DeepOneWaterSpawner	it does something (A_CustomMissile("DeepOneWater",0,0,0,2))
+DracFloorDamage	it damages
+DraDamage	it does something (A_Explode(5, 40, 0))
+DynamiteExplosion	it damages
+FaceTorch	it does something (A_PlaySound("DSCHAFIR", CHAN_BODY, 0.1, )
+FaceTorch_UpsideDown	it does something (A_PlaySound("DSCHAFIR", CHAN_BODY, 0.1, )
+Final_CyberDemon	it stays (a loop)
+Final_CyberDemon_Defeat	it stays (a loop)
+Final_IconOfSin_Defeat	it does something (A_SpawnItemEX("IconHead",0,0,1300))
+FireflySpawner	it stays (a loop that makes things)
+FireShooter_Floor	it does something (A_playsound("BOWSFR2", 0, 1, 0, 2))
+FireShooter_Floor_Alt	it does something (A_playsound("BOWSFR2", 0, 1, 0, 2))
+FireShooter_Floor_Burst	it does something (A_playsound("BOWSFR1", 0, 1, 0, 2))
+FireShooter_Floor_Burst_Alt	it does something (A_playsound("BOWSFR1", 0, 1, 0, 2))
+Fireshooter_Up	it damages
+Fireshooter_Up_Hires	it damages
+FireSkullDamage	it damages
+FistKnockback	it damages
+FlameOrbBall	it damages
+flameshot	it damages
+FloorFogCloud_Generator	it does something (A_SpawnItemEx("FloorFogCloud_V1", random)
+FloorFogCloud_V1	it lives 512 tics
+FloorFogCloud_V2	it lives 512 tics
+FlyingGoldenSoul	it does something (A_Playsound("GSOULFLY"))
+FogCloud_Generator	it does something (A_SpawnItemEx("FogCloud_V1", random(rand)
+FogCloud_V1	it lives 512 tics
+FogCloud_V2	it lives 960 tics
+FogCloud_V3	it lives 1016 tics
+FrostFiendBall	it damages
+FrostFiendFlame	it damages
+FrostFiendIcicle	it damages
+FrozenBJ	it stays
+GhoulFlame	it damages
+GhoulHellFire	it does something (A_CustomMissile("GhoulHellFire1", 1, 0, )
+GhoulHellFire1	it does something (A_CustomMissile("GhoulHellFire2", 1, 0, )
+GhoulLanternDeath	it damages
+GoldenSoulThrower	it does something (A_SpawnItemEx("FlyingGoldenSoul", random)
+GoldStarProjAlt	it damages
+GoldStarProjMain	it damages
+GreenSparkleSpawner	it stays (a loop that makes things)
+GreenSwampBall	it damages
+Gs1Vine	it stays
+Gs2_Icicle_Proj	it damages
+Gs2BrambleSpikeHor	it stays
+Gs2CornFlake1	it stays
+Gs2CornFlake2	it stays
+Gs2CornFlake3	it stays
+Gs2CornFlake4	it stays
+Gs2GiantSpineSkull	it stays
+Gs2Lmanvine	it stays
+Gs2Logo	it stays
+Gs2ShockCable_Ceiling	it does something (A_SpawnItemEx("ShockCableShock", random )
+Gs2SpookyGore1	it stays
+Gs2SpookyGore2	it stays
+Gs2SpookyGore3	it stays
+Gs2SpookyGore4	it stays
+Gs2TowerGrass_UpsideDown	it stays (a loop)
+Gs2UwGrassCeiling1	it stays
+Gs2UwGrassCeiling2	it stays
+Gs2Vine_1	it stays
+Gs2Vine_2	it stays
+Gs2Zeppelin	it stays
+GsBubbleSpawner	it does something (A_SpawnItemEx("Bubble1", random (-16, 16)
+GsMovingBubbleSpawner	it does something (A_SpawnItemEx("Bubble3", random (-16, 16)
+GSTorch_Wall	it stays (a loop)
+Hammer_Proj	it damages
+HeartParticle	it stays (a loop that makes things)
+Hell_Eye1	it stays (a loop)
+HellArachnotronPlasma	it damages
+HellFire	it does something (A_CustomMissile("HellFire1", 0, 0, -180))
+HellFire1	it does something (A_CustomMissile("HellFire2", 0, 0, 0))
+HellsFuryBall	it damages
+HMMegaPortal	it does something (A_PlaySound("Portal/Appear",5,1.0,0,ATTN)
+HMMegaPortalBorder1	it stays (a loop)
+HMMegaPortalBorder2	it stays (a loop)
+Hugeshine	it stays (a loop)
+IconFireBallShot	it damages
+IconFlame	it damages
+Kamekball	it damages
+KillerPlantBall	it damages
+KillerPlantBallVenom	it damages
+Lava_Ball_FlameThrower	it damages
+Lava_Ball_Mighty	it damages
+LavaBall	it damages
+LavaBallNoDamage	it is heard (deathsound)
+LavaBallSpawner	it does something (A_SpawnItemEx("LavaBall", Random(-Args[0)
+MinorPowExplosion	it damages
+MoleBall	it damages
+Mountain_Butterfly	it does something (Thing_Hate(0,args[0],6))
+NoEnBeamStrong	it damages
+NoEnBeamWeak	it damages
+NoteRadExplosion	it does something (A_Explode(10,256,0))
+OrangeSparkleSpawner	it stays (a loop that makes things)
+OrbDamage	it does something (A_Explode(70, 96))
+PaintJerkBall	it damages
+Phantom_Blue_Cutscene	it stays
+Phantom_Green_Cutscene	it stays
+Phantom_Orange_Cutscene	it stays
+Phantom_Red_Cutscene	it stays
+PistolCasing	it is heard (seesound)
+PistolCasingSpawner	it does something (A_CustomMissile("PistolCasing",-5,0,rand)
+Plantball	it damages
+Plantvenomball	it damages
+PortalReleaseFlare	it stays (a loop)
+POWExplosion	it damages
+PowGrenadeProj	it damages
+PurpleSparkleSpawner	it stays (a loop that makes things)
+PurpleTeleportFog	it lives 210 tics
+RainbowRoadSpawner	it lives 229 tics
+RedFireflySpawner	it stays (a loop that makes things)
+RedSoil_CeilingPlant1	it stays (a loop)
+RedSoil_CeilingPlant2	it stays (a loop)
+RedSparkleSpawner	it stays (a loop that makes things)
+RedSwampBall	it damages
+RevenantCrosshair	it does something (A_Fire)
+RevenantTracerNew	it damages
+RifleCasingSpawner	it does something (A_CustomMissile("PistolCasing",-5,0,rand)
+SatyrLordMissile1	it damages
+SatyrLordMissile2	it damages
+SatyrLordMissileDual1Fake	it is heard (seesound)
+SatyrLordMissileDual1Real	it damages
+SatyrLordMissileDual2Fake	it is heard (seesound)
+SatyrLordMissileDual2Real	it damages
+ShockCableShock	it damages
+ShotgunCasing	it is heard (seesound)
+ShotgunCasingSpawner	it does something (A_CustomMissile("ShotgunCasing",-5,0,ran)
+SkullTeleport	it is heard (seesound)
+SnifitBall	it damages
+SnowParticle	it stays (a loop)
+SnowSpawner	it does something (A_LookEx(LOF_NOSOUNDCHECK))
+SnowSpawnerWorldMap	it does something (A_SpawnItemEx("SnowParticle", Random(-Ar)
+SnowZombieBall	it damages
+SoulHarvesterBall	it damages
+SpawnShotFast	it damages
+Spike_ball_Explo	it damages
+Spike_ball_Proj	it damages
+SpikeHitbox	it damages
+SplatBlood	it stays (a loop that makes things)
+SporeEyeBall	it damages
+SporeTentacleBall	it damages
+SquareBlood	it stays (a loop that makes things)
+SquareMushroomHuge	it stays
+SquidInk	it damages
+StarProjAlt	it damages
+StarProjMain	it damages
+StarSoul_Cutscene	it does something (A_Hidething)
+SteamGFXSpawner	it stays (a loop that makes things)
+SteamGFXSpawner_Up	it stays (a loop that makes things)
+SuperRevenantTracer	it damages
+SwitchBlock_Blue	it stays
+SwitchBlock_Red	it stays
+SwitchBlock_Yellow	it stays
+TentacleBall1	it damages
+TentacleBall2	it damages
+Trumpet_Note	it damages
+Trumpet_Note_Seeker	it damages
+Trumpet_Note_Upgrade	it damages
+Trumpet_Note_UpgradeLow	it damages
+Trumpet_NoteLow	it damages
+WhipProj	it damages
+WhiteSparkleSpawner	it stays (a loop that makes things)

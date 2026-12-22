@@ -55,6 +55,13 @@ GAMES = (
 # flown straight, harming nothing: their end is one trace, their flight the engine's cheapest (prests.zs PrStreak)
 # (Aliens Eradication's beacon beams were tried and left: they live 4 tics, so the trace costs what it saves)
 STREAKS = {'VENT': ('Speedline',)}
+# makers taken by hand: Aliens Eradication's steam jets (their bursts are heard, so only the steady ones rest, lfx.zs)
+# and the rain
+MAKERS = ('SteamSpawner', 'RainSpawner')
+# never dropped, whatever they look like: what a script may put down once, and what is drawn on the player's own screen
+KEEP_RE = re.compile(r'spawner|emitter|title|sollight|flashlight|laserdot|lanternglow', re.I)
+# a puff that makes a trail of itself every tic: 324 objects a shot, drawn as seven light sprites (lfx.zs)
+PUFFS = {'WARD': ('ShotSmoke',)}
 # head hitboxes that warp onto their master every tic (upkeep.zs HbTick): parked while the monster stands still
 HEADS = {'VENT': ('HeadshotHitbox', 'HeadshotHitboxHigher', 'HeadshotHitboxHigherRiccochet', 'FlamerTankHitbox')}
 NO_KINDS = ('inventory', 'playerpawn', 'dynamiclight', 'sectoraction', 'mapspot', 'ambientsound', 'soundsequence',
@@ -103,6 +110,119 @@ if not getattr(decorate.Pk3, '_rsqgo_wad', False):
     decorate.Pk3.__init__ = _init_wad
     decorate.Pk3.read = _read_wad
     decorate.Pk3._rsqgo_wad = True
+
+
+# an actor's own text, for the properties decorate.py does not keep (Damage, the sounds)
+if not getattr(decorate.Actor, '_rsqgo_raw', False):
+    _pb = decorate.Actor._parse_body
+
+    def _pb_raw(self, body):
+        self.raw = body
+        _pb(self, body)
+    decorate.Actor._parse_body = _pb_raw
+    decorate.Actor._rsqgo_raw = True
+
+# ---- owner 2026-12-22 03:22 ("why didn't we change our parameters?"): what nobody can see is not made
+SHOW_OK = re.compile(r'^(A_FadeOut|A_FadeIn|A_FadeTo|A_SetTranslucent|A_SetTransparent|A_SetScale|A_SetRoll|A_SetAngle|A_SetPitch|A_Jump|A_JumpIf|'
+                     r'A_ChangeVelocity|A_ScaleVelocity|A_Gravity|A_NoGravity|A_LowGravity|A_Stop|A_SetGravity|A_BishopMissileWeave|'
+                     r'ThrustThingZ|ThrustThing|A_CheckFloor|A_Fall|A_NoBlocking|A_Weave)\b', re.I)
+SPAWN_ANY = re.compile(r'\b(A_SpawnItemEx|A_SpawnItem|A_CustomMissile|A_SpawnProjectile|A_SpawnDebris|A_TossGib|A_SpawnParticle)\s*\(\s*"?([^",)]*)', re.I)
+SHOW_LIFE = 200                 # tics: longer than this and someone may walk up to it
+
+
+def raw_prop(w, k, name):
+    """A property's text from the nearest class that sets it, or None."""
+    for c in w.chain(k):
+        m = re.search(r'(?im)^\s*%s\s*\(?\s*("?[^\n"]*"?)' % name, decorate.strip_comments(w.cls[c].raw))
+        if m:
+            return m.group(1).strip().strip('"').strip()
+    return None
+
+
+def show_only(w, k, gl, eng, show=()):
+    """'' when the class is a short-lived thing made only to be looked at, else why not."""
+    fl = w.flags(k)
+    if fl.get('ismonster') or fl.get('shootable') or fl.get('solid') or fl.get('special') or fl.get('countkill'):
+        return 'solid, shootable or a monster'
+    if not (fl.get('missile') or fl.get('noblockmap') or fl.get('nointeraction') or fl.get('noclip') or fl.get('nogravity')
+            or fl.get('clientsideonly')):
+        return 'a thing of its own'
+    d = raw_prop(w, k, 'damage')
+    if d and not re.match(r'^[(\s]*0[)\s]*$', d) and fl.get('missile'):
+        return 'it damages'
+    for snd in ('seesound', 'deathsound', 'activesound', 'bouncesound'):
+        v = raw_prop(w, k, snd)
+        if v and v.lower() not in ('null', 'none', '', 'misc/null'):
+            return 'it is heard (%s)' % snd
+    if fl.get('seekermissile'):
+        return 'it seeks'
+    st = gb.chain_states(w, k)
+    if not st:
+        return 'no states'
+    life, lit = 0, False
+    for c, s in st:
+        a = s.get('action', '').strip()
+        m = SPAWN_ANY.match(a) if a else None
+        if m and m.group(2).lower() in show:
+            pass                    # it makes only such things itself (a smoke puff, a blood hit)
+        elif a and not SHOW_OK.match(a):
+            return 'it does something (%s)' % a[:40]
+        if s['tics'][0] < 0:
+            if fl.get('missile') and not fl.get('nogravity') and w.find_label(k, 'death'):
+                life += 35          # the frame it falls in; it ends where it lands
+                continue
+            return 'it stays'
+        life += s['tics'][1]
+        lit |= bool(lights_of(gl, k, s))
+    if life > SHOW_LIFE:
+        return 'it lives %d tics' % life
+    # a loop with nothing that ends it never goes away (A_FadeOut ends it; a falling missile leaves its
+    # flight where it lands). What makes other things may not loop at all
+    idx = {id(x): (c, i) for c in w.chain(k) if w.cls[c].states for i, x in enumerate(w.cls[c].states.S)}
+    sp = w.find_label(k, 'spawn')
+    flight = cycle_from(w, (sp[0], sp[1][1])) if sp and sp[1][0] == 'idx' else None
+    for c, s in st:
+        cy = cycle_from(w, idx.get(id(s)))
+        if cy and any(SPAWN_ANY.match(x.get('action', '').strip()) for _, x in st):
+            return 'it stays (a loop that makes things)'
+        if not cy or any(re.match(r'A_FadeOut\b', w.cls[d].states.S[i].get('action', '').strip(), re.I) for d, i in cy):
+            continue
+        if fl.get('missile') and w.find_label(k, 'death') and flight and set(cy) == set(flight):
+            continue
+        return 'it stays (a loop)'
+    return 'LIT' if lit else ''
+
+
+def emitter(w, k, show, gl):
+    """('', kinds of child) when all the class does is make things to look at, over and over; else why not."""
+    st = gb.chain_states(w, k)
+    kids = set()
+    for c, s in st:
+        a = s.get('action', '').strip()
+        if not a:
+            continue
+        m = SPAWN_ANY.match(a)
+        if m:
+            kids.add(m.group(2).lower())
+        elif re.match(r'^A_PlaySoundEx\s*\(\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*1\b', a, re.I):
+            continue                # a looping sound: it plays on while its maker rests
+        elif not SHOW_OK.match(a) and not re.match(r'^random\b', a, re.I):
+            return 'it does something else (%s)' % a[:40], kids
+    if not kids:
+        return 'it makes nothing', kids
+    lit = {x for x in kids if x in w.cls and any(lights_of(gl, x, s) for _, s in gb.chain_states(w, x))}
+    for x in kids:
+        if x in show:
+            continue
+        if x in lit and x in w.cls:
+            f = w.flags(x)
+            d = raw_prop(w, x, 'damage')
+            if f.get('missile') and f.get('nogravity') and (not d or re.match(r'^[(\s]*0', d)):
+                continue
+        return 'it makes %s' % x, kids
+    if any(s['tics'][0] < 0 for _, s in st):
+        return 'it comes to rest', kids
+    return '', (kids, bool(lit))
 
 
 def wad_lumps(b):
@@ -269,6 +389,46 @@ def classify(paths, eng0, lights_pk3):
         w.cls[k] = a
         w.order.append(k)
     rows, take = [], {}
+    show, showno, slit = {}, {}, set()
+    while True:                     # until no more classes come in by making only such things
+        n0 = len(show)
+        showno = {}
+        for k in w.order:
+            if k in show or w.cls[k].source.startswith('engine:') or "'" in w.cls[k].name:
+                continue
+            ep = w.engine_parent(k)
+            eb = next((x for x in NO_KINDS if x in w.chain(k) + gb.engine_chain(eng, ep)), None)
+            why = ('a %s' % eb) if eb else 'monster' if gb.engine_monster(eng, ep) else show_only(w, k, gl, eng, show)
+            if why in ('', 'LIT') and any(x in named or x in words for x in w.chain(k)):
+                why = 'a script looks for it'
+            if why in ('', 'LIT') and KEEP_RE.search(k):
+                why = 'kept by name'
+            if why in ('', 'LIT'):
+                show[k] = w.cls[k].name
+                if why:
+                    slit.add(w.cls[k].name)
+            else:
+                showno[k] = why
+        if len(show) == n0:
+            break
+    if 'blood' not in w.cls:
+        show['blood'] = 'Blood'     # the engine's own hit blood: three frames and gone
+    emit = {}
+    for k in w.order:
+        if k in show or w.cls[k].source.startswith('engine:') or "'" in w.cls[k].name or w.flags(k).get('ismonster') or w.flags(k).get('missile'):
+            continue
+        ep = w.engine_parent(k)
+        if any(x in w.chain(k) + gb.engine_chain(eng, ep) for x in NO_KINDS) or gb.engine_monster(eng, ep):
+            continue
+        if not (w.flags(k).get('nogravity') or w.flags(k).get('nointeraction')):
+            continue                # it hangs where the map put it: anything else may be a ball or a wreck
+        why, kids = emitter(w, k, show, gl)
+        if not why:
+            emit[w.cls[k].name] = (512 if kids[1] else 256, sorted(kids[0]))
+    for k in MAKERS:
+        if k.lower() in w.cls and k.lower() not in show:
+            emit[w.cls[k.lower()].name] = (256, ['(by hand: lfx.zs)'])
+    w.show, w.emit, w.showno, w.slit = show, emit, showno, slit
     for k in sorted(w.order):
         a = w.cls[k]
         nm = a.name
@@ -374,6 +534,12 @@ def main(argv):
              '# %s: known by the class %s. %d classes read, %d may sleep. Columns: class, kinds (1 timed, 2 still, 4 loops,' % (title, mark, len(rows), len(take)),
              '# 8 its Spawn loop), why.']
         L += ['%s\t%d\t%s' % r for r in rows]
+        L += ['', '# Made only to be looked at, gone within %d tics: not made where no player could see it (%d classes)' % (SHOW_LIFE, len(w.show))]
+        L += sorted(w.show.values())
+        L += ['', '# Makers of such things, resting where no player could see them (%d; "light": also not within 1024 units)' % len(w.emit)]
+        L += ['%s\t%s%s' % (n, 'light, ' if v[0] == 512 else '', ', '.join(v[1])) for n, v in sorted(w.emit.items())]
+        L += ['', '# What a class that only shows itself does otherwise (kept): the spawned ones']
+        L += ['%s\t%s' % (w.cls[k].name, v) for k, v in sorted(w.showno.items()) if v.startswith('it ')]
         open(os.path.join(GORE, 'generated', 'parent_rests_%s.txt' % key.lower()), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
         by = collections.defaultdict(list)
         for n, b in take.items():
@@ -381,11 +547,12 @@ def main(argv):
         out.append('\t// %s: %d classes' % (title, len(take)))
         out.append("\tstatic const Name %s_MARK[] = { '%s' };" % (key, mark))
         body = []
-        for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
+        for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('SHOW', 128, sorted(set(w.show.values()) - w.slit)), ('LITSHOW', 640, sorted(w.slit)), ('MAKER', 256, sorted(n for n, v in w.emit.items() if v[0] == 256)),
+                 ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
             if not names:
                 continue
             for n in names:
-                assert n.lower() in w.cls, '%s: no class %s' % (key, n)
+                assert n.lower() in w.cls or n == 'Blood', '%s: no class %s' % (key, n)
                 if b == 32:
                     f = w.flags(n.lower())
                     assert f.get('missile') and f.get('nogravity'), n
@@ -397,6 +564,7 @@ def main(argv):
             body.append('\t\t\tfor (int i = 0; i < RSQGO_ParentsRests.%s_%s.Size(); i++) m.PrAdd(RSQGO_ParentsRests.%s_%s[i], %d);' % (key, tag, key, tag, b))
         fill.append('\t\tc = RSQGO_ParentsRests.%s_MARK[0];\n\t\tif (c)\n\t\t{\n\t\t\tany = true;\n%s\n\t\t}' % (key, '\n'.join(body)))
         c = collections.Counter(take.values())
+        print('      looked at only: %d, makers: %d (%s)' % (len(w.show), len(w.emit), ', '.join(sorted(w.emit))[:150]))
         print('%-5s mark %-24s %4d classes, %4d may sleep %s; not read: %s' % (key, mark, len(rows), len(take), dict(c), w.missing[:3]))
     out += ['', '\t// fills the manager\'s kinds from every game loaded; false: none of them is', '\tstatic play bool Fill(RSQGO_Manager m)', '\t{',
             '\t\tClass<Actor> c;', '\t\tbool any = false;'] + fill + ['\t\treturn any;', '\t}', '}', '']

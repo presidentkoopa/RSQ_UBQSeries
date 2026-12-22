@@ -1358,3 +1358,524 @@ ztreeswamp120	2	SOLID; -1: TRE3 A
 ztreeswamp150	2	SOLID; -1: TRES A
 zvasepillar	2	SOLID; -1: VASE A
 zwingedstatue	2	SOLID; -1: STTW A
+
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (228 classes)
+AcidSmoke
+AcidSmoke1
+AcidSmoke2
+AcidSmoke3
+AcidSmoke4
+BasicSmokeTrail
+BigSpark
+Blood
+BlueProjectile1
+BoxShard
+BoxShards
+BulletSpark
+DroneShotTrail
+DummyProjectile1
+DummyProjectile2
+DummyProjectile3
+DummyProjectile4
+Ember1
+Ember2
+ExplosionParticle
+FastSpark
+Flame1A
+Flame1B
+Flame2A
+Flame2B
+Flame3A
+Flame3B
+Flame4A
+Flame4B
+Flame5A
+Flame5B
+Flame6A
+Flame6B
+Flame7A
+Flame7B
+Flame8A
+Flame8B
+Flame9A
+Flame9B
+FlameBarrelSmoke
+FlyingAcidFake2
+GreenProjectile1
+GunBarrelSmoke
+HitDust
+HitMetal
+LargeFlame
+MediumFlame
+RainDrop
+RedProjectile1
+RifleBarrelSmoke
+ShotSmoke
+ShotSmokeTrail
+ShotgunBarrelSmoke
+SmallFlame
+SmartgunBarrelSmoke
+Smoke_General
+Spark2
+SparkFlare_B1
+SparkFlare_B2
+SparkFlare_B3
+SparkFlare_B4
+SparkFlare_B5
+SparkFlare_B6
+SparkFlare_G1
+SparkFlare_G2
+SparkFlare_G3
+SparkFlare_G4
+SparkFlare_G5
+SparkFlare_G6
+SparkFlare_O1
+SparkFlare_O2
+SparkFlare_O3
+SparkFlare_O4
+SparkFlare_O5
+SparkFlare_O6
+SparkFlare_P1
+SparkFlare_P2
+SparkFlare_P3
+SparkFlare_P4
+SparkFlare_P5
+SparkFlare_P6
+SparkFlare_R1
+SparkFlare_R2
+SparkFlare_R3
+SparkFlare_R4
+SparkFlare_R5
+SparkFlare_R6
+SparkFlare_W1
+SparkFlare_W2
+SparkFlare_W3
+SparkFlare_W4
+SparkFlare_W5
+SparkFlare_W6
+SparkFlare_Y1
+SparkFlare_Y2
+SparkFlare_Y3
+SparkFlare_Y4
+SparkFlare_Y5
+SparkFlare_Y6
+Spark_B1
+Spark_B10
+Spark_B11
+Spark_B12
+Spark_B13
+Spark_B14
+Spark_B15
+Spark_B16
+Spark_B2
+Spark_B3
+Spark_B4
+Spark_B5
+Spark_B6
+Spark_B7
+Spark_B8
+Spark_B9
+Spark_G1
+Spark_G10
+Spark_G11
+Spark_G12
+Spark_G13
+Spark_G14
+Spark_G15
+Spark_G16
+Spark_G2
+Spark_G3
+Spark_G4
+Spark_G5
+Spark_G6
+Spark_G7
+Spark_G8
+Spark_G9
+Spark_O1
+Spark_O10
+Spark_O11
+Spark_O12
+Spark_O13
+Spark_O14
+Spark_O15
+Spark_O16
+Spark_O2
+Spark_O3
+Spark_O4
+Spark_O5
+Spark_O6
+Spark_O7
+Spark_O8
+Spark_O9
+Spark_P1
+Spark_P10
+Spark_P11
+Spark_P12
+Spark_P13
+Spark_P14
+Spark_P15
+Spark_P16
+Spark_P2
+Spark_P3
+Spark_P4
+Spark_P5
+Spark_P6
+Spark_P7
+Spark_P8
+Spark_P9
+Spark_R1
+Spark_R10
+Spark_R11
+Spark_R12
+Spark_R13
+Spark_R14
+Spark_R15
+Spark_R16
+Spark_R2
+Spark_R3
+Spark_R4
+Spark_R5
+Spark_R6
+Spark_R7
+Spark_R8
+Spark_R9
+Spark_W1
+Spark_W10
+Spark_W11
+Spark_W12
+Spark_W13
+Spark_W14
+Spark_W15
+Spark_W16
+Spark_W2
+Spark_W3
+Spark_W4
+Spark_W5
+Spark_W6
+Spark_W7
+Spark_W8
+Spark_W9
+Spark_Y1
+Spark_Y10
+Spark_Y11
+Spark_Y12
+Spark_Y13
+Spark_Y14
+Spark_Y15
+Spark_Y16
+Spark_Y2
+Spark_Y3
+Spark_Y4
+Spark_Y5
+Spark_Y6
+Spark_Y7
+Spark_Y8
+Spark_Y9
+SteamParticle
+StrobeRayBlue
+StrobeRayGreen
+StrobeRayRed
+StrobeRayYellow
+TPortLightning
+TPortLightningHuge
+TPortLightningLarge
+TPortLightningMedium
+TPortLightningSmall
+TPortLightningWave
+TPortMist
+TracerTrail
+WallPart
+WeaponSmoke
+WeaponSmokeTrail
+YellowProjectile1
+
+# Makers of such things, resting where no player could see them (7; "light": also not within 1024 units)
+RainSpawner	(by hand: lfx.zs)
+SteamSpawner	(by hand: lfx.zs)
+StrobeEmitterBlue	light, blueprojectile1
+StrobeEmitterGreen	light, greenprojectile1
+StrobeEmitterRed	light, redprojectile1
+StrobeEmitterYellow	light, yellowprojectile1
+TPortMistSpawner	tportmist
+
+# What a class that only shows itself does otherwise (kept): the spawned ones
+acidball	it damages
+AEHeavyTracer	it damages
+AEShotgunTracer	it damages
+AESmartgunTracer	it damages
+AESmartgunTracer2	it damages
+AESmartTracer	it damages
+AETracer	it damages
+AirtankFlying1	it is heard (seesound)
+AirtankFlying2	it is heard (seesound)
+AlienBlood	it does something (A_CustomMissile("FlyingAcid1", 1, 0, ran)
+AlienBloodBig	it does something (A_Explode(2, 100))
+AlienGibDragonWing	it damages
+AlienGibDroneHead	it damages
+AlienGibRunnerArm1	it damages
+AlienGibRunnerArm2	it damages
+AlienGibRunnerHead	it is heard (seesound)
+AlienGibRunnerLeg	it damages
+AlienGibRunnerTail	it damages
+AlienGibTorso	it damages
+AlienGibTorso2	it damages
+AlienGibTorso3	it damages
+AlienGibTorso4	it damages
+AlienGibTorsoRunner	it damages
+AlienGibWarriorArm1	it damages
+AlienGibWarriorArm2	it damages
+AlienGibWarriorHead	it damages
+AlienGibWarriorHEADREAL	it damages
+AlienGibWarriorLeg	it damages
+AlienGibWarriorTail	it damages
+AlienTarget	it damages
+Ammospawn	it does something (A_SpawnItemEx("Ammospawner1", 0, 0, 0, 0)
+BambiArmGib1	it damages
+BambiArmGib2	it damages
+BambiHead	it damages
+BambiLegGib1	it damages
+BambiLegGib2	it damages
+Bambitailgib	it damages
+BarrelFire	it damages
+BigBoxFlying1	it is heard (seesound)
+BigBoxFlying2	it is heard (seesound)
+BlueBarrelFlying1	it is heard (seesound)
+BlueBarrelFlying2	it is heard (seesound)
+BlueCaseFlying1	it is heard (seesound)
+BlueCaseFlying2	it is heard (seesound)
+camara	it stays
+CardboardboxFlying1	it is heard (seesound)
+CardboardboxFlying2	it is heard (seesound)
+ceilinghole	it does something (A_Playsound("sparks"))
+ClassEnemies	it does something (A_SpawnItemEx("ClassEnemySpawner1", 0, 0)
+CloudCaller	it does something (A_SpawnItemEx("CloudFX", random(-50,50),)
+CloudFX	it stays
+Clutterspawn	it does something (A_SpawnItemEx("Clutterspawner",random (-)
+ColPistol	it damages
+ConeFlying1	it is heard (seesound)
+ConeFlying2	it is heard (seesound)
+coveredcorpsespawn	it does something (A_SpawnItemEx("Realcoveredcorpsespawner")
+CustomPuff1	it does something (A_Playsound("HITWALL"))
+deadlight	it stays
+DemonAttack	it damages
+DogArmGib1	it damages
+DogArmGib2	it damages
+DogHead	it damages
+DogLegGib1	it damages
+DogLegGib2	it damages
+Dogtailgib	it damages
+drippingwater	it does something (A_playsound("ambie3",chan_Auto,0.2,1))
+DroidArm1	it damages
+Droidguts1	it damages
+DroidHead	it is heard (seesound)
+DroidLeg	it damages
+Droidspawner	it does something (A_Wander)
+DroidTarget	it damages
+Droidtorso	it damages
+DroneACidBall	it damages
+DroneShot	it damages
+DropFire	it damages
+DropFireSM	it damages
+EggGib	it is heard (seesound)
+EggGib1	it is heard (seesound)
+EggGib2	it is heard (seesound)
+EggGib3	it is heard (seesound)
+EggGib4	it is heard (seesound)
+EggGib5	it is heard (seesound)
+EggGib6	it is heard (seesound)
+EggGib7	it is heard (seesound)
+EggGib8	it is heard (seesound)
+EggGib9	it is heard (seesound)
+empressacidball	it damages
+EnemyShotgun	it damages
+EnemyTracer	it damages
+EnhancedKnifePuff	it does something (A_PlaySound("knife/hitwall"))
+EnhancedLoaderPuff	it does something (A_PlaySound("melee/hitwall"))
+ExplodSmokeCaller	it does something (A_SpawnItemEx("ExplodSmokeFX", 0, 0, 0, )
+ExplodSmokeFX	it lives 368 tics
+ExplosionFire	it damages
+ExplosionImpact	it damages
+FireExtinguisherFlying1	it is heard (seesound)
+FireExtinguisherFlying2	it is heard (seesound)
+FlareThrow	it does something (A_GiveInventory("Gas", 25))
+flaskshard1	it stays (a loop)
+flaskshard2	it stays (a loop)
+FlyingAcid1	it damages
+FlyingAcidBig1	it damages
+FlyingAcidBig1B	it damages
+FlyingAcidBig2	it damages
+FlyingAcidFake	it damages
+FlyingAcidFakeNoGravity	it damages
+FlyingAcidRidiculous	it damages
+FlyingBlood1	it lives 1065 tics
+FlyingBloodBig1	it is heard (seesound)
+FlyingBloodBig1B	it lives 1065 tics
+FlyingBloodBig2	it is heard (seesound)
+FlyingBloodFake	it lives 315 tics
+FlyingBloodFake2	it lives 391 tics
+FlyingBloodRidiculous	it is heard (seesound)
+FlyingDroneTorso	it is heard (seesound)
+FlyingDroneTorsoBothArmless	it is heard (seesound)
+FlyingDroneTorsoLeftArmless	it is heard (seesound)
+FlyingDroneTorsoRightArmless	it is heard (seesound)
+FlyingGlass1	it lives 380 tics
+FlyingGlass2	it lives 380 tics
+FlyingGlass3	it lives 380 tics
+FlyingGlass4	it lives 380 tics
+FlyingPaper1	it lives 2394 tics
+FlyingPaperBig1	it does something (A_CustomMissile("FlyingPaperFake2", 1, 0)
+FlyingPaperBig1B	it lives 2394 tics
+FlyingPaperBig2	it does something (A_CustomMissile("FlyingPaperFake2", 1, 0)
+FlyingPaperFake	it lives 2361 tics
+FlyingPaperFake2	it lives 2392 tics
+FlyingPaperRidiculous	it does something (A_CustomMissile("FlyingPaperFake2", 1, 0)
+FlyingWarriorTorso	it is heard (seesound)
+FlyingWarriorTorsoBothArmless	it is heard (seesound)
+FlyingWarriorTorsoLeftArmless	it is heard (seesound)
+FlyingWarriorTorsoRightArmless	it is heard (seesound)
+FlyingWhiteBlood1	it lives 533 tics
+FlyingWhiteBloodBig1	it is heard (seesound)
+FlyingWhiteBloodBig1B	it lives 533 tics
+FlyingWhiteBloodBig2	it is heard (seesound)
+FlyingWhiteBloodFake	it lives 315 tics
+FlyingWhiteBloodFake2	it lives 531 tics
+FlyingWhiteBloodRidiculous	it is heard (seesound)
+FriendlyTracer	it damages
+FTFire	it damages
+GibPuff	it does something (A_Playsound("HITWALL"))
+GlassBlood	it does something (A_CustomMissile("FlyingGlass1", 1, 0, ra)
+GlassShardspawner	it does something (A_Wander)
+gotera	it stays
+Handlerarm1	it damages
+Handlerarm2	it damages
+HandlerHead	it damages
+HandlerLegGib1	it damages
+HandlerLegGib2	it damages
+HeavyTracer	it damages
+Humanbicep	it damages
+HumanBit1	it damages
+HumanBit2	it damages
+HumanBit3	it damages
+HumanChunk1	it damages
+HumanChunk2	it damages
+HumanInternalguts1	it damages
+HumanInternalguts2	it damages
+HumanInternalguts3	it damages
+HumanInternalguts4	it damages
+HumanInternalguts5	it damages
+HumanInternalguts6	it damages
+HumanInternalgutsBigger1	it damages
+HumanInternalgutsBigger2	it damages
+HumanInternalgutsBigger3	it damages
+Internalguts1	it damages
+Internalguts2	it damages
+Internalguts3	it damages
+Internalguts4	it damages
+Internalguts5	it damages
+Internalguts6	it damages
+InternalgutsBigger1	it damages
+InternalgutsBigger2	it damages
+InternalgutsBigger3	it damages
+Intestines1	it damages
+Intestines2	it damages
+Lampara_mesa1	it stays
+Lampara_mesa2	it stays
+livechester	it does something (A_look)
+livechester3	it does something (A_look)
+livelight	it does something (A_playsound("light",chan_Auto,0.5,1))
+LOADERFire	it damages
+MarineTarget	it damages
+meatX	it damages
+MerPistol	it damages
+MetalSpear	it damages
+Microscopio	it stays
+MinigunTracer	it damages
+NJGlassShard	it lives 520 tics
+NormalBlood	it does something (A_CustomMissile("FlyingBlood1", 1, 0, ra)
+Nube1	it stays
+Nube2	it stays
+Nube3	it stays
+Nube4	it stays
+OrangeBoxFlying1	it is heard (seesound)
+OrangeBoxFlying2	it is heard (seesound)
+PaperBlood	it does something (A_CustomMissile("FlyingPaper1", 1, 0, ra)
+PFlyingBlood1	it lives 348 tics
+PFlyingBloodBig1	it is heard (seesound)
+PFlyingBloodBig1B	it lives 348 tics
+PFlyingBloodBig2	it is heard (seesound)
+PFlyingBloodFake	it lives 315 tics
+PFlyingBloodFake2	it lives 411 tics
+PFlyingBloodRidiculous	it is heard (seesound)
+PredatorBlood	it does something (A_CustomMissile("PFlyingBlood1", 1, 0, r)
+PredatorTarget	it damages
+predball	it damages
+predflash	it stays
+predlaser	it seeks
+PSXBloodyChain	it stays
+PulseGrenade	it damages
+QueenAcidBall	it damages
+QueenAttack	it damages
+Sarm1	it damages
+Sarm2	it damages
+SatchelFire	it does something (A_PlaySound("GRENTME", 7))
+SatchelImpact	it damages
+SatchelThrow	it damages
+SeekerDisk	it damages
+Sentryspawner	it does something (A_playsound("sentdeth"))
+SGarm1	it damages
+SGarm2	it damages
+SGHead	it damages
+SGLegGib1	it damages
+SGLegGib2	it damages
+SHead	it damages
+ShotgunTracer	it damages
+SilverCaseFlying1	it is heard (seesound)
+SilverCaseFlying2	it is heard (seesound)
+SLegGib1	it damages
+SLegGib2	it damages
+SmallorangeboxFlying1	it is heard (seesound)
+SmallorangeboxFlying2	it is heard (seesound)
+SmartgunTracer	it damages
+SmartgunTracer2	it damages
+SmartTracer	it damages
+SniperTracer	it damages
+Soldierarm1	it damages
+Soldierarm2	it damages
+SoldierHead	it damages
+SoldierLegGib1	it damages
+SoldierLegGib2	it damages
+SOLGRENADE	it damages
+SpoutFire	it damages
+StrobeEmitterBlue	it stays (a loop that makes things)
+StrobeEmitterGreen	it stays (a loop that makes things)
+StrobeEmitterRed	it stays (a loop that makes things)
+StrobeEmitterYellow	it stays (a loop that makes things)
+StrobeLightBlue	it does something (A_SpawnItem("StrobeEmitterBlue"))
+StrobeLightGreen	it does something (A_SpawnItem("StrobeEmitterGreen"))
+StrobeLightRed	it does something (A_SpawnItem("StrobeEmitterRed"))
+StrobeLightYellow	it does something (A_SpawnItem("StrobeEmitterYellow"))
+SynPistol	it damages
+TankThrow	it is heard (deathsound)
+TPortLightningWaveSpawner	it does something (A_PlaySound("TPortalZap"))
+Tracer	it damages
+WanderingXenoHordespawner	it does something (A_Wander)
+WarriorAttack	it damages
+WhiteBlood	it does something (A_CustomMissile("FlyingWhiteBlood1", 1, )
+Xenobicep	it damages
+XenoBit1	it damages
+XenoBit2	it damages
+XenoBit3	it damages
+XenoChunk1	it damages
+XenoChunk2	it damages
+Xenospawner	it does something (A_Wander)
+Xenothigh	it damages
+XenoTorsochunk	it damages
+XenRbicep	it damages
+XenRBit1	it damages
+XenRBit2	it damages
+XenRBit3	it damages
+XenRChunk1	it damages
+XenRChunk2	it damages
+XenRthigh	it damages
+XenRTorsochunk	it damages
+YutPistol	it damages

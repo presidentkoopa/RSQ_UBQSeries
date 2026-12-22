@@ -71,6 +71,10 @@ OptionMenu "RSQGO_Options"
 	Option "Sleep Through Rests", "rsqgo_up_rests", "OnOff"
 	// tip: Head hitboxes (Brutal Doom's and Venturous') rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is the game's own.
 	Option "Park Head Boxes", "rsqgo_up_heads", "OnOff"
+	// tip: Smoke, sparks, rain and splashes that no player could see are not made, and what makes them rests until you are near or it is in sight. For the games not built on Brutal Doom. Off is the game's own.
+	Option "Skip Unseen Effects", "rsqgo_lfx_unseen", "OnOff"
+	// tip: Wardusted's gun smoke is drawn with a few light sprites instead of hundreds of objects; it looks a little simpler up close. Off is the game's own.
+	Option "Light Gun Smoke", "rsqgo_lfx_smoke", "OnOff"
 	// tip: Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard).
 	Option "Platform", "rsqgo_platform", "RSQGO_Platform"
 	StaticText " "

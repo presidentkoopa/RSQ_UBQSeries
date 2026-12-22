@@ -864,3 +864,199 @@ ztreeswamp120	2	SOLID; -1: TRE3 A
 ztreeswamp150	2	SOLID; -1: TRES A
 zvasepillar	2	SOLID; -1: VASE A
 zwingedstatue	2	SOLID; -1: STTW A
+
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (18 classes)
+BallPitSplash
+Blood
+BursterBloodTrail
+BursterMist
+Effect_Parry_Circle1
+EmptyBloodTrail
+GasSpark
+GlassDebrisLarge
+GunSmoke
+HauntAfterImage
+HauntDeathImage
+LeakFlame
+Leakacid
+PsychicballAfterImage
+RJRainDrop
+SearchlightGlow
+ShotSmoke
+SprayTrail
+
+# Makers of such things, resting where no player could see them (0; "light": also not within 1024 units)
+
+# What a class that only shows itself does otherwise (kept): the spawned ones
+AcidDebris	it lives 400 tics
+AnimatronicAndyHikler	it stays
+AnimatronicBaby	it stays
+AnimatronicBimp	it stays
+AnimatronicBJArm	it stays
+AnimatronicColaCar	it stays
+AnimatronicCrapAstronaut	it stays
+AnimatronicHippyGirl	it stays
+AnimatronicInventorArm	it stays
+AshesFirebomb	it damages
+AshesFirebombHiPres	it damages
+BashPuff	it is heard (activesound)
+BLOODYMESS	it does something (A_SpawnDebris("FlyingBlood",1))
+blooper	it damages
+Blooperbounce	it is heard (seesound)
+BowlBallGhost	it does something (A_spawnprojectile("bowlballmissile",30,0)
+BowlBallMissile	it damages
+BulletTracer	it damages
+BulletTracerFriend	it damages
+BulletTracerFriendHeavy	it damages
+BulletTracerFriendMagnum	it damages
+BulletTracerLarge	it damages
+BulletTracermedium	it damages
+BulletTracerSmall	it damages
+BursterBlood	it damages
+Chokafall	it does something (A_playsound("Chokatom/splash",CHAN_VOICE)
+ChokaOverseerBolt	it damages
+Creeperspray	it damages
+CroHamPuff	it does something (A_PlaySound("Croham/hit1"))
+CrowbarPuff	it is heard (activesound)
+CutsceneTracer	it damages
+DarkSmoke	it does something (A_ChangeFlag("SPRITEFLIP", random(0,1)))
+DeadMannequin1	it stays
+DeadMannequin2	it stays
+DeadMannequin3	it stays
+DeadMannequin4	it stays
+DestroyerStream	it damages
+Driverpuff	it does something (A_PlaySound("Bullet/ricochet"))
+DustLauncher	it does something (A_spawnitemex("Dustcloud", 0, 0, 0, 5, 0)
+Effect_Parry_Circle_Spawner	it does something (()
+Effect_ParrySparkSpawner	it does something (()
+Effect_ParrySparkSpawner1	it does something (0.065)
+Effect_ParrySparkSpawner2	it does something (0.045)
+Effect_ParryTokenGiver	it does something (A_GiveToTarget("Token_Parry", 1, AAPTR_P)
+EmptyBlood	it is heard (deathsound)
+EnemyEyesInTheDark	it does something (A_explode(30,192))
+FiendSpit	it damages
+FireSmoke	it does something (A_ChangeFlag("SPRITEFLIP", random(0,1)))
+FireStream	it damages
+FirestreamHIPRES	it damages
+FirestreamMega	it damages
+FistPuff	it is heard (activesound)
+Flareshot	it does something (A_PlaySound("weapons/flaresignal",CHAN_7)
+FlareSignal	it stays
+FlashMissile	it damages
+FlyingBlood	it does something (A_SpawnItem("blood",0,0,0,1))
+FlyingGibArm	it does something (A_SpawnItem("blood",0,0,0,1))
+FlyingGibEntrails	it does something (A_SpawnItem("blood",0,0,0,1))
+FlyingGibOffal	it does something (A_SpawnItem("blood",0,0,0,1))
+FlyingGibRib	it does something (A_SpawnItem("blood",0,0,0,1))
+Footstepsrunner	it does something (a_playsound("footstep/default",CHAN_BODY)
+FootstepsWalker	it does something (a_playsound("footstep/default",CHAN_BODY)
+GlassDebris	it stays (a loop)
+GunSmokeSpawner	it does something (Thing_ChangeTID(0,390))
+HammerBlasterTrail	it does something (A_PlaySound("blaster/molotov", CHAN_ITEM)
+HammerChain	it does something (A_recoil(15))
+HammerHarpoon	it damages
+HammerHook2	it does something (A_recoil(15))
+HeavyBoltFX	it damages
+HeavyOverseerBolt	it damages
+HEExplode	it is heard (seesound)
+HEMISFIRE	it damages
+HitPuff	it does something (A_PlaySound("Bullet/ricochet"))
+HPHitPuff	it does something (A_PlaySound("Bullet/ricochet"))
+HyperBlasterTrail	it does something (A_PlaySound("blaster/molotov", CHAN_ITEM)
+HyperNapalmBlast	it damages
+KnifePuff	it is heard (activesound)
+MaglitePuff	it is heard (activesound)
+MasterFirebomb	it damages
+Megapuff	it does something (A_PlaySound("Bullet/ricochet"))
+MGTracer	it damages
+Musketpuff	it does something (A_PlaySound("Bullet/ricochet"))
+NapalmBlast	it damages
+NapalmBlastHammer	it damages
+NapalmDebris	it lives 841 tics
+OverseerBolt	it damages
+Overseerbomblong	it damages
+Overseerbombmid	it damages
+OverseerbombShort	it damages
+OverseerFirebomb	it damages
+PBlasterTrail	it does something (A_PlaySound("blaster/molotov", CHAN_ITEM)
+PipeBomb1	it damages
+Pipebomb10	it damages
+Pipebomb11	it damages
+Pipebomb2	it damages
+Pipebomb3	it damages
+Pipebomb4	it damages
+Pipebomb5	it damages
+Pipebomb6	it damages
+Pipebomb7	it damages
+Pipebomb8	it damages
+Pipebomb9	it damages
+pistolCasing	it is heard (bouncesound)
+pistolCasingSpawner	it does something (Thing_ChangeTID(0,390))
+PlayerOverseerBolt	it damages
+PossessorBlood	it does something (A_SpawnItem("blood",0,0,0,1))
+Prop_Bush_1	it stays
+Prop_Bush_2	it stays
+Prop_DeadGrass_1	it stays
+Prop_DeadGrass_2	it stays
+PropBarBulb	it stays
+PropBarBulb2	it stays
+PropBarBulb3	it stays
+PropBarStool	it stays
+PropBonePile	it stays
+PropBricks1	it stays
+PropBricks2	it stays
+PropBricks3	it stays
+PropElectricLamp	it stays (a loop)
+PROPEyesInTheDark	it stays
+PropFungusAmungus	it stays
+PropGeneric	it stays
+PropGrasstuft	it stays
+PROPLensFlare	it stays
+Propminehat	it stays
+PropMothra	it stays (a loop)
+Proppickaxe	it stays
+PropScrub	it stays
+PropSewerbush	it stays
+PropWaterDrops	it stays (a loop)
+PsychicBall	it damages
+Psychicpuff	it does something (A_PlaySound("psychic/push"))
+RadiationExtreme	it stays (a loop)
+RadiationHigh	it stays (a loop)
+RadiationLow	it stays (a loop)
+RadiationMediumHigh	it stays (a loop)
+RadiationMediumLow	it stays (a loop)
+RadiationVeryHigh	it stays (a loop)
+RadiationVeryLow	it stays (a loop)
+rifleCasing	it is heard (bouncesound)
+rifleCasingSpawner	it does something (Thing_ChangeTID(0,390))
+RJCattails1	it stays
+RJCattails2	it stays
+RJTree1	it stays
+RJTree2	it stays
+RJTree3	it stays
+RJTree4	it stays
+RJTree5	it stays
+SearchlightEffect	it does something (A_checkproximity("alert","playerpawn",96)
+shellCasing	it is heard (bouncesound)
+shellCasingSpawner	it does something (Thing_ChangeTID(0,390))
+SpinCockSpawner	it does something (Thing_ChangeTID(0,390))
+spraypaint	it is heard (deathsound)
+Trash1	it stays
+Trash2	it stays
+Trash3	it stays
+Trash4	it stays
+Trash5	it stays
+Trash6	it stays
+Trash7	it stays
+Trash8	it stays
+UnderbarrelSpawner	it does something (Thing_ChangeTID(0,390))
+VarniThing4	it stays
+VomitStream	it damages
+WalkerCutscene	it stays (a loop)
+WalkerCutscene2	it does something (A_playsound("weapons/grizlygun",CHAN_WEA)
+WalkerCutscene3	it stays (a loop)
+WitherBalls	it damages
+WoodDebris	it does something (Thing_ChangeTID(0,390))
+WoodDebrisslow	it does something (Thing_ChangeTID(0,390))
+XbowBoltBWB	it damages
+XbowBoltFX	it damages

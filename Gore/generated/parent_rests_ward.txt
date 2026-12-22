@@ -1199,3 +1199,635 @@ ztreeswamp120	2	SOLID; -1: TRE3 A
 ztreeswamp150	2	SOLID; -1: TRES A
 zvasepillar	2	SOLID; -1: VASE A
 zwingedstatue	2	SOLID; -1: STTW A
+
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (195 classes)
+ATSTSmoke
+ATSTTrail
+AUTOGUNREDimpact
+AUTOGUNimpact
+BHExplosion
+BHSmoke
+BIGShotSmoke
+BSmoke
+Barbtrail
+BarrelExplosion
+BasicSmokeTrail
+Blood
+BlueParticle
+BlueParticlemedium
+BlueParticlesmall
+BlueSpark1
+BlueSpark2
+BlueSpark3
+DMBTrail
+DebrisParticle
+DebrisParticlemedium
+DebrisParticlesmall
+DetonatorExplosion
+FlameSmoke
+Flametrail
+Fusionimpact
+GreenParticle
+GreenParticlemedium
+GreenParticlesmall
+GreenSpark1
+GreenSpark1half
+GreenSpark2
+GreenSpark2half
+GreenSpark3
+GreenSpark3half
+Greenimpact
+ICEBODY
+ICEBODYbaby
+ICEBODYbig
+ICEBODYboss
+ICEBODYmedium
+ICEBODYsmall
+ICEBODYv1
+ICEBODYv1baby
+ICEBODYv1big
+ICEBODYv1boss
+ICEBODYv1medium
+ICEBODYv1small
+ICEBODYv2
+ICEBODYv2baby
+ICEBODYv2big
+ICEBODYv2boss
+ICEBODYv2medium
+ICEBODYv2small
+ICELEG1
+ICELEG1baby
+ICELEG1big
+ICELEG1boss
+ICELEG1medium
+ICELEG1small
+ICELEG2
+ICELEG2baby
+ICELEG2big
+ICELEG2boss
+ICELEG2medium
+ICELEG2small
+ICELEG3
+ICELEG3baby
+ICELEG3big
+ICELEG3boss
+ICELEG3medium
+ICELEG3small
+ICELEGv1_1
+ICELEGv1_1baby
+ICELEGv1_1big
+ICELEGv1_1boss
+ICELEGv1_1medium
+ICELEGv1_1small
+ICELEGv1_2
+ICELEGv1_2baby
+ICELEGv1_2big
+ICELEGv1_2boss
+ICELEGv1_2medium
+ICELEGv1_2small
+ICELEGv1_3
+ICELEGv1_3baby
+ICELEGv1_3big
+ICELEGv1_3boss
+ICELEGv1_3medium
+ICELEGv1_3small
+ICELEGv2_1
+ICELEGv2_1baby
+ICELEGv2_1big
+ICELEGv2_1boss
+ICELEGv2_1medium
+ICELEGv2_1small
+ICELEGv2_2
+ICELEGv2_2baby
+ICELEGv2_2big
+ICELEGv2_2boss
+ICELEGv2_2medium
+ICELEGv2_2small
+ICELEGv2_3
+ICELEGv2_3baby
+ICELEGv2_3big
+ICELEGv2_3boss
+ICELEGv2_3medium
+ICELEGv2_3small
+ICEPIECE5
+ICEPIECE5baby
+ICEPIECE5big
+ICEPIECE5boss
+ICEPIECE5medium
+ICEPIECE5small
+ICEPIECE6
+ICEPIECE6baby
+ICEPIECE6big
+ICEPIECE6boss
+ICEPIECE6medium
+ICEPIECE6small
+ICEPIECE7
+ICEPIECE7baby
+ICEPIECE7big
+ICEPIECE7boss
+ICEPIECE7medium
+ICEPIECE7small
+ICEPIECEv1_5
+ICEPIECEv1_5baby
+ICEPIECEv1_5big
+ICEPIECEv1_5boss
+ICEPIECEv1_5medium
+ICEPIECEv1_5small
+ICEPIECEv1_6
+ICEPIECEv1_6baby
+ICEPIECEv1_6big
+ICEPIECEv1_6boss
+ICEPIECEv1_6medium
+ICEPIECEv1_6small
+ICEPIECEv1_7
+ICEPIECEv1_7baby
+ICEPIECEv1_7big
+ICEPIECEv1_7boss
+ICEPIECEv1_7medium
+ICEPIECEv1_7small
+ICEPIECEv2_5
+ICEPIECEv2_5baby
+ICEPIECEv2_5big
+ICEPIECEv2_5boss
+ICEPIECEv2_5medium
+ICEPIECEv2_5small
+ICEPIECEv2_6
+ICEPIECEv2_6baby
+ICEPIECEv2_6big
+ICEPIECEv2_6boss
+ICEPIECEv2_6medium
+ICEPIECEv2_6small
+ICEPIECEv2_7
+ICEPIECEv2_7baby
+ICEPIECEv2_7big
+ICEPIECEv2_7boss
+ICEPIECEv2_7medium
+ICEPIECEv2_7small
+KyleFistPuff
+MortarShellExplode
+OWNRocketSmokeTrail
+Phase1Explosion
+RedSpark1
+RedSpark2
+RedSpark3
+ShadowGhostA
+ShadowGhostB
+ShadowGhostC
+ShadowGhostD
+ShadowSoldierA
+ShadowSoldierB
+ShadowSoldierC
+ShadowSoldierD
+ShadowSoldierE
+ShadowSoldierF
+ShotSmoke
+ShotSmokeTrail
+Smoke_General
+SniperLaserBeam
+SniperLaserPuff
+SpiderBarbtrail
+StunTrail
+TIEExplode
+WeaponSmokeTrail
+WhiteShotSmokeTrail
+YellowParticle
+YellowParticle_Smalltrail
+YellowParticlemedium
+YellowParticlesmall
+blasterimpact
+blueimpact
+
+# Makers of such things, resting where no player could see them (2; "light": also not within 1024 units)
+SaberSpark	yellowparticle, yellowparticlemedium, yellowparticlesmall
+SaberSpark2	yellowparticle, yellowparticlemedium, yellowparticlesmall
+
+# What a class that only shows itself does otherwise (kept): the spawned ones
+ArachnoGreenBolt	it damages
+AssaultMissile	it damages
+AssaultPlasmaBall	it damages
+AssaultPlasmaBall2	it damages
+ASTRExplode	it damages
+ATATHEADSTORM1	it is heard (bouncesound)
+ATATHEADSTORM2	it is heard (bouncesound)
+ATATHEADSTORM3	it is heard (bouncesound)
+ATATHEADSTORM4	it is heard (bouncesound)
+ATATHEADSTORM5	it is heard (bouncesound)
+ATATSTORMPIECE1	it is heard (bouncesound)
+ATATSTORMPIECE2	it is heard (bouncesound)
+ATPTboltexplode	it does something (A_Quake(4,12,0,400))
+ATPTExplosion	it damages
+ATSTBolt	it damages
+ATSTExplosion	it damages
+ATSTExplosion2	it damages
+ATSTExplosion3	it damages
+ATSTMissile	it damages
+ATSTMissile2	it damages
+ATSTMissile3	it damages
+ATSTPILOTPlasmaBall	it damages
+AutoGun	it damages
+AutoGunRed	it damages
+AutoGunstorm	it damages
+BackExplosion	it damages
+BigBlasterShot	it damages
+BlackBlood	it does something (A_CustomMissile("BlackFlyingBlood", 0, 0)
+Blackbloodspot	it lives 3005 tics
+BlackFlyingBlood	it does something (A_SpawnItem("BlackBloodspot", 0, 5))
+BlackFlyingBloodFast	it does something (A_SpawnItem("BlackBloodspot", 0, 5))
+BlackGibs1	it does something (a_spawnitemex("flyingblood"))
+BlackGibs2	it lives 535 tics
+BlackHole	it damages
+BlasterRedBolt	it damages
+BlasterRedBoltfake	it does something (A_PlaySound("BoltHit"))
+BlasterShot	it damages
+BlasterShot2	it damages
+BlasterShot3	it damages
+BlasterShot4	it damages
+BlasterShot5	it damages
+BlasterShot5B	it damages
+BlasterShot6	it damages
+BLBPlasmaBall	it damages
+BlueBlood	it does something (A_CustomMissile("BlueFlyingBlood", 0, 0,)
+Bluebloodspot	it lives 3005 tics
+BlueFlyingBlood	it does something (A_SpawnItem("BlueBloodspot", 0, 5))
+BlueFlyingBloodFast	it does something (A_SpawnItem("BlueBloodspot", 0, 5))
+BlueGibs1	it does something (a_spawnitemex("flyingblood"))
+BlueGibs2	it lives 535 tics
+BobaMissile	it damages
+BOBFx	it is heard (deathsound)
+BonceThermalDetonator	it damages
+BonceThermalDetonator16	it damages
+BonceThermalDetonator17	it damages
+BonceThermalDetonator18	it damages
+BonceThermalDetonator19	it damages
+BonceThermalDetonator20	it damages
+BonceThermalDetonator21	it damages
+BonceThermalDetonator22	it damages
+BonceThermalDetonator23	it damages
+BonceThermalDetonator24	it damages
+BonceThermalDetonator25	it damages
+BonceThermalDetonator26	it damages
+BonceThermalDetonator27	it damages
+BonceThermalDetonator28	it damages
+BonceThermalDetonator29	it damages
+BonceThermalDetonator30	it damages
+BonceThermalDetonator31	it damages
+BonceThermalDetonator32	it damages
+BonceThermalDetonator33	it damages
+BonceThermalDetonator34	it damages
+BonceThermalDetonator35	it damages
+BowCasterRedBolt	it damages
+BRBAMissile	it damages
+CatharsiBall	it damages
+CentralYellowBolt	it damages
+COMHEAD1	it is heard (bouncesound)
+COMHEAD2	it is heard (bouncesound)
+COMHEAD3	it is heard (bouncesound)
+CommandoRedBolt	it damages
+COMPIECE0	it is heard (bouncesound)
+COMPIECE1	it is heard (bouncesound)
+COMPIECE2	it is heard (bouncesound)
+COMPIECE3	it is heard (bouncesound)
+COMPIECE4	it is heard (bouncesound)
+ConcussionRifleExplode	it does something (A_PlaySound("MineExplode"))
+ConcussionRifleExtra	it does something (A_PlaySound("MineExplode"))
+ConcussionRifleProjectile	it damages
+DARKHEAD1	it is heard (bouncesound)
+DARKHEAD2	it is heard (bouncesound)
+DARKHEAD3	it is heard (bouncesound)
+DARKPIECE0	it is heard (bouncesound)
+DARKPIECE1	it is heard (bouncesound)
+DARKPIECE2	it is heard (bouncesound)
+DARKPIECE3	it is heard (bouncesound)
+DARKPIECE4	it is heard (bouncesound)
+DEVMISIL	it damages
+DisruptorShot	it damages
+DisruptorShot2	it damages
+DisruptorShot3	it damages
+DLT19RedBolt	it damages
+DLT19RedBoltSUPER	it damages
+DLTHEADSTORM1	it is heard (bouncesound)
+DLTHEADSTORM2	it is heard (bouncesound)
+DLTMUDHEADMUDTm1	it is heard (bouncesound)
+DLTMUDHEADMUDTm2	it is heard (bouncesound)
+DMBall	it damages
+DROIDPIECE1	it is heard (bouncesound)
+DROIDPIECE2	it is heard (bouncesound)
+DROIDPIECE3	it is heard (bouncesound)
+DROIDPIECE4	it is heard (bouncesound)
+DROIDPIECE5	it is heard (bouncesound)
+DROIDPIECE6	it is heard (bouncesound)
+DROIDPIECE7	it is heard (bouncesound)
+DROIDPIECE8	it is heard (bouncesound)
+DROIDPIECE9	it is heard (bouncesound)
+DropFire	it damages
+DropFireFake	it damages
+DuneWarriorGrenade	it is heard (seesound)
+FIREGLOWBlood	it does something (A_CustomMissile("FIREGLOWFlyingBlood", 0)
+FIREGLOWbloodspot	it lives 3005 tics
+FIREGLOWFlyingBlood	it does something (A_SpawnItem("FIREGLOWBloodspot", 0, 5))
+FIREGLOWFlyingBloodFast	it does something (A_SpawnItem("FIREGLOWBloodspot", 0, 5))
+FIREGLOWGibs1	it does something (a_spawnitemex("flyingblood"))
+FIREGLOWGibs2	it lives 535 tics
+FlamethrowerFlame2	it damages
+FlyingBlood	it does something (A_SpawnItem("XBloodspot", 0, 5))
+FlyingBloodFast	it does something (A_SpawnItem("XBloodspot", 0, 5))
+FlyingMine	it damages
+ForceBLOCKMISSILE	it damages
+ForcePush	it damages
+ForcePushVader	it damages
+FusionBolt	it damages
+FusionMissile	it damages
+FusionMissile2	it damages
+FusionMissile3	it damages
+FusionMissileFAKE	it damages
+geringarota1	it is heard (bouncesound)
+geringarota2	it is heard (bouncesound)
+Gibs1	it does something (a_spawnitemex("flyingblood"))
+Gibs2	it lives 535 tics
+GONKExplode	it damages
+GreenBlood	it does something (A_CustomMissile("GreenFlyingBlood", 0, 0)
+Greenbloodspot	it lives 3005 tics
+GreenFlyingBlood	it does something (A_SpawnItem("GreenBloodspot", 0, 5))
+GreenFlyingBloodFast	it does something (A_SpawnItem("GreenBloodspot", 0, 5))
+GreenGibs1	it does something (a_spawnitemex("flyingblood"))
+GreenGibs2	it lives 535 tics
+GREENGLOWBlood	it does something (A_CustomMissile("GREENGLOWFlyingBlood", )
+GREENGLOWbloodspot	it lives 3005 tics
+GREENGLOWFlyingBlood	it does something (A_SpawnItem("GREENGLOWBloodspot", 0, 5))
+GREENGLOWFlyingBloodFast	it does something (A_SpawnItem("GREENGLOWBloodspot", 0, 5))
+GREENGLOWGibs1	it does something (a_spawnitemex("flyingblood"))
+GREENGLOWGibs2	it lives 535 tics
+GreenshotFake	it does something (A_PlaySound("BoltHit"))
+HEADDROID1	it is heard (bouncesound)
+HEADDROID2	it is heard (bouncesound)
+HEADDROID3	it is heard (bouncesound)
+HEADDROID4	it is heard (bouncesound)
+HEADHK871	it is heard (bouncesound)
+HEADHK872	it is heard (bouncesound)
+HEADHK873	it is heard (bouncesound)
+HEADHK881	it is heard (bouncesound)
+HEADHK882	it is heard (bouncesound)
+HEADHK883	it is heard (bouncesound)
+HEADsecDROID1	it is heard (bouncesound)
+HEADsecDROID2	it is heard (bouncesound)
+HEADsecDROID3	it is heard (bouncesound)
+HEADSHORE1	it is heard (bouncesound)
+HEADSHORE2	it is heard (bouncesound)
+HEADSHORE3	it is heard (bouncesound)
+HEADSHORE4	it is heard (bouncesound)
+HEADSHORE5	it is heard (bouncesound)
+HEADSTORM1	it is heard (bouncesound)
+HEADSTORM2	it is heard (bouncesound)
+HEADSTORM3	it is heard (bouncesound)
+HEADSTORM4	it is heard (bouncesound)
+HEADSTORM5	it is heard (bouncesound)
+HK87Melee	it damages
+HK87PIECE1	it is heard (bouncesound)
+HK87PIECE2	it is heard (bouncesound)
+HK87PIECE3	it is heard (bouncesound)
+HK87PIECE4	it is heard (bouncesound)
+HK87PIECE5	it is heard (bouncesound)
+HK87PIECE6	it is heard (bouncesound)
+HK87PIECE7	it is heard (bouncesound)
+HK87PIECE8	it is heard (bouncesound)
+HK87PIECE9	it is heard (bouncesound)
+HK88Melee	it damages
+HK88PIECE1	it is heard (bouncesound)
+HK88PIECE2	it is heard (bouncesound)
+HK88PIECE3	it is heard (bouncesound)
+HK88PIECE4	it is heard (bouncesound)
+HK88PIECE5	it is heard (bouncesound)
+HK88PIECE6	it is heard (bouncesound)
+HK88PIECE7	it is heard (bouncesound)
+HK88PIECE8	it is heard (bouncesound)
+HK88PIECE9	it is heard (bouncesound)
+IGPIECE1	it is heard (bouncesound)
+IGPIECE2	it is heard (bouncesound)
+IGPIECE2A	it is heard (bouncesound)
+IGPIECE3	it is heard (bouncesound)
+IGPIECE3A	it is heard (bouncesound)
+IGPIECE4	it is heard (bouncesound)
+IGPIECE4A	it is heard (bouncesound)
+IGPIECE5	it is heard (bouncesound)
+IGPIECE6	it is heard (bouncesound)
+IGPIECE7	it is heard (bouncesound)
+InfantrymanRedBolt	it damages
+INIDROIDExplosion	it damages
+InitialDroidPlasma	it damages
+INQ3piece1	it damages
+INQ3piece2	it damages
+INQ3piece3	it damages
+INQRays	it damages
+INTXPIECE1	it is heard (bouncesound)
+INTXPIECE2	it is heard (bouncesound)
+INTXPIECE3	it is heard (bouncesound)
+INTXPIECE4	it is heard (bouncesound)
+INTXPIECE5	it is heard (bouncesound)
+INTXPIECE6	it is heard (bouncesound)
+INTXPIECE7	it is heard (bouncesound)
+JEDISABER	it damages
+KateConcusionMissile	it is heard (deathsound)
+KateConcusionMissileExplode	it does something (A_PlaySound("MineExplode"))
+KateConcusionMissileExtra	it does something (A_PlaySound("MineExplode"))
+LAUNCHERHEADSTORM1	it is heard (bouncesound)
+LAUNCHERHEADSTORM2	it is heard (bouncesound)
+LAUNCHERSTORMPIECE1	it is heard (bouncesound)
+LAUNCHERSTORMPIECE2	it is heard (bouncesound)
+LAUNCHERSTORMPIECE3	it is heard (bouncesound)
+LAUNCHERSTORMPIECE4	it is heard (bouncesound)
+LILAGLOWBlood	it does something (A_CustomMissile("LILAGLOWFlyingBlood", 0)
+LILAGLOWbloodspot	it lives 3005 tics
+LILAGLOWFlyingBlood	it does something (A_SpawnItem("LILAGLOWBloodspot", 0, 5))
+LILAGLOWFlyingBloodFast	it does something (A_SpawnItem("LILAGLOWBloodspot", 0, 5))
+LILAGLOWGibs1	it does something (a_spawnitemex("flyingblood"))
+LILAGLOWGibs2	it lives 535 tics
+MEKBlood	it does something (A_CustomMissile("MEKFlyingBlood", 0, 0, )
+MEKbloodspot	it lives 3005 tics
+MEKFlyingBlood	it does something (A_SpawnItem("MEKBloodspot", 0, 5))
+MEKFlyingBloodFast	it does something (A_SpawnItem("MEKBloodspot", 0, 5))
+MEKGibs1	it does something (a_spawnitemex("flyingblood"))
+MEKGibs2	it lives 535 tics
+MortarMisil	it damages
+MortarShell	it damages
+MouseExplode	it damages
+MUDHEADMUDTm1	it is heard (bouncesound)
+MUDHEADMUDTm2	it is heard (bouncesound)
+MUDHEADMUDTm3	it is heard (bouncesound)
+MUDHEADMUDTm4	it is heard (bouncesound)
+MUDHEADMUDTm5	it is heard (bouncesound)
+MUDMUDTmPIECE0	it is heard (bouncesound)
+MUDMUDTmPIECE1	it is heard (bouncesound)
+MUDMUDTmPIECE2	it is heard (bouncesound)
+MUDMUDTmPIECE3	it is heard (bouncesound)
+MUDMUDTmPIECE4	it is heard (bouncesound)
+MUDMUDTmPIECE5	it is heard (bouncesound)
+MUDMUDTmPIECE6	it is heard (bouncesound)
+MUDMUDTmPIECE7	it is heard (bouncesound)
+MUDMUDTmPIECE7DLT	it is heard (bouncesound)
+MUDMUDTmPIECE8	it is heard (bouncesound)
+MynockBall	it damages
+OfficerRedBolt	it damages
+Phase2Missile	it damages
+Phase2PlasmaBall	it damages
+Phase3Missile	it damages
+piece1A	it is heard (bouncesound)
+piece2A	it is heard (bouncesound)
+piece3A	it is heard (bouncesound)
+piece4A	it is heard (bouncesound)
+PistolGreenBolt	it damages
+PistolRedBolt	it damages
+PistolRedBoltfake	it does something (A_PlaySound("BoltHit"))
+PlayerBlasterShot	it damages
+Pointer	it does something (A_Fire)
+ProbeExplode	it does something (A_Explode(30, 100))
+ProbeExplosion	it does something (A_Quake(4,12,0,400))
+PROBEPIECE1	it is heard (bouncesound)
+PROBEPIECE10	it is heard (bouncesound)
+PROBEPIECE2	it is heard (bouncesound)
+PROBEPIECE3	it is heard (bouncesound)
+PROBEPIECE4	it is heard (bouncesound)
+PROBEPIECE5	it is heard (bouncesound)
+PROBEPIECE6	it is heard (bouncesound)
+PROBEPIECE7	it is heard (bouncesound)
+PROBEPIECE8	it is heard (bouncesound)
+PROBEPIECE9	it is heard (bouncesound)
+ProbeRedBolt	it damages
+RancorExplosion	it damages
+RancorMelee	it damages
+RayForce	it does something (A_StartFire)
+REDDARKHEAD1	it is heard (bouncesound)
+REDDARKHEAD2	it is heard (bouncesound)
+REDDARKHEAD3	it is heard (bouncesound)
+REDDARKPIECE4	it is heard (bouncesound)
+ReeYeesDetonator	it damages
+RemoteBolt	it damages
+RemoteDroidgroup	it does something (A_CustomMissile("RemoteDroid3",0,0,rando)
+RemoteExplosion	it damages
+SaberMelee	it damages
+sBSmoke	it lives 270 tics
+SCOHEAD1	it is heard (bouncesound)
+SCOHEAD2	it is heard (bouncesound)
+SCOHEAD3	it is heard (bouncesound)
+SCOHEAD4	it is heard (bouncesound)
+SCOPIECE0	it is heard (bouncesound)
+SCOPIECE1	it is heard (bouncesound)
+SCOPIECE2	it is heard (bouncesound)
+SCOPIECE3	it is heard (bouncesound)
+SCOPIECE4	it is heard (bouncesound)
+SCOPIECE5	it is heard (bouncesound)
+SCORPBolt	it damages
+SecDMelee	it damages
+SECDROIDPIECE1	it is heard (bouncesound)
+SECDROIDPIECE2	it is heard (bouncesound)
+SECDROIDPIECE3	it is heard (bouncesound)
+SECDROIDPIECE4	it is heard (bouncesound)
+SECDROIDPIECE5	it is heard (bouncesound)
+SECDROIDPIECE6	it is heard (bouncesound)
+SECDROIDPIECE7	it is heard (bouncesound)
+SECDROIDPIECE8	it is heard (bouncesound)
+SECDROIDPIECE9	it is heard (bouncesound)
+SeekerExplosion	it damages
+SEIJHEADSTORM1	it is heard (bouncesound)
+SEIJHEADSTORM2	it is heard (bouncesound)
+SEIJHEADSTORM3	it is heard (bouncesound)
+SHOHEAD1	it is heard (bouncesound)
+SHOHEAD2	it is heard (bouncesound)
+SHOHEAD3	it is heard (bouncesound)
+SHOHEAD4	it is heard (bouncesound)
+SHOPIECE0	it is heard (bouncesound)
+SHOPIECE1	it is heard (bouncesound)
+SHOPIECE2	it is heard (bouncesound)
+SHOPIECE3	it is heard (bouncesound)
+SHOPIECE4	it is heard (bouncesound)
+SHOPIECE5	it is heard (bouncesound)
+SHOREPIECE0	it is heard (bouncesound)
+SHOREPIECE1	it is heard (bouncesound)
+SHOREPIECE2	it is heard (bouncesound)
+SHOREPIECE3	it is heard (bouncesound)
+SHOREPIECE4	it is heard (bouncesound)
+SHOREPIECE7	it is heard (bouncesound)
+SniperBlasterShot	it damages
+SniperBlasterShot2	it damages
+SniperBlasterShotScoped	it damages
+SPIDERPROBEPIECE1	it is heard (bouncesound)
+SpiderRays	it does something (A_GiveInventory("MynockSlowdown", 1, AAP)
+SpiderRedBolt	it damages
+Spidersplit	it damages
+Spidersplit2	it damages
+Spidersplit3	it damages
+SpideyExplosion	it damages
+SpideyPainExplosion	it damages
+StandartGreenBolt	it is heard (deathsound)
+StandartRedBolt	it does something (A_PlaySound("BoltExplode"))
+StormMissile	it damages
+STORMPIECE0	it is heard (bouncesound)
+STORMPIECE0LAUNCHER	it is heard (bouncesound)
+STORMPIECE1	it is heard (bouncesound)
+STORMPIECE2	it is heard (bouncesound)
+STORMPIECE3	it is heard (bouncesound)
+STORMPIECE4	it is heard (bouncesound)
+STORMPIECE5	it is heard (bouncesound)
+STORMPIECE6	it is heard (bouncesound)
+STORMPIECE7	it is heard (bouncesound)
+STORMPIECE7ATAT	it is heard (bouncesound)
+STORMPIECE7DLT	it is heard (bouncesound)
+STORMPIECE7LAUNCHER	it is heard (bouncesound)
+STORMPIECE7SEIJ	it is heard (bouncesound)
+STORMPIECE8	it is heard (bouncesound)
+StunBlast	it damages
+SUPERMortarMisil	it damages
+SUPERMortarMisilExplode	it damages
+TanBlood	it does something (A_CustomMissile("TanFlyingBlood", 0, 0, )
+Tanbloodspot	it lives 3005 tics
+TanFlyingBlood	it does something (A_SpawnItem("TanBloodspot", 0, 5))
+TanFlyingBloodFast	it does something (A_SpawnItem("TanBloodspot", 0, 5))
+TanGibs1	it does something (a_spawnitemex("flyingblood"))
+TanGibs2	it lives 535 tics
+ThermalDetonator	it damages
+ThermalDetonator16	it damages
+ThermalDetonator17	it damages
+ThermalDetonator18	it damages
+ThermalDetonator19	it damages
+ThermalDetonator20	it damages
+ThermalDetonator21	it damages
+ThermalDetonator22	it damages
+ThermalDetonator23	it damages
+ThermalDetonator24	it damages
+ThermalDetonator25	it damages
+ThermalDetonator26	it damages
+ThermalDetonator27	it damages
+ThermalDetonator28	it damages
+ThermalDetonator29	it damages
+ThermalDetonator30	it damages
+ThermalDetonator31	it damages
+ThermalDetonator32	it damages
+ThermalDetonator33	it damages
+ThermalDetonator34	it damages
+ThermalDetonator35	it damages
+TIEBolt	it damages
+TIEHEAD1	it is heard (bouncesound)
+TIEHEAD2	it is heard (bouncesound)
+TIEHEAD3	it is heard (bouncesound)
+TIEPIECE0	it is heard (bouncesound)
+TIEPIECE1	it is heard (bouncesound)
+TIEPIECE4	it is heard (bouncesound)
+TRASH1A	it is heard (bouncesound)
+TRASH2A	it is heard (bouncesound)
+TRASH3A	it is heard (bouncesound)
+TRASH4A	it is heard (bouncesound)
+TrashFAKE	it is heard (bouncesound)
+vaderpiece1	it damages
+vaderpiece2	it damages
+vaderpiece3	it damages
+vaderpiece4	it damages
+VADERSABER	it damages
+VileBlood	it does something (A_CustomMissile("VileFlyingBlood", 0, 0,)
+Vilebloodspot	it lives 3005 tics
+VileFlyingBlood	it does something (A_SpawnItem("VileBloodspot", 0, 5))
+VileFlyingBloodFast	it does something (A_SpawnItem("vileBloodspot", 0, 5))
+VileGibs1	it does something (a_spawnitemex("flyingblood"))
+VileGibs2	it lives 535 tics
+WallTorchnew	it stays (a loop)
+WEBINDAFACE	it does something (A_Fire)
+XBlood	it does something (A_CustomMissile("FlyingBlood", 0, 0, ran)
+XBloodSpot	it lives 3005 tics
