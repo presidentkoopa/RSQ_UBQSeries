@@ -53,6 +53,13 @@
 >   series' Score Small letters on black boards with a white frame (`gen_art.py`; the letters are actors, because the
 >   words change every stage). The title map is still the first pass in Doom II's own textures: it gets the same
 >   treatment next.
+> - **Owner, 19:21 and 19:25 (newest):** "great, thank you, good work so far", then, with an mp3 of Phantasy Star IV's
+>   "Machine Center": "spice up the room more, some life. a lamp maybe? ... muysic from phantasy star 4, like in the rest
+>   of the series". Done: the room's music is that track (`ArcadeSystems/music/RSQASRM.ogg`, credited as Visual Rewards
+>   credits its two); tech lamps flank the boards, the lanes' mouths and the stand; fire burns down each lane in its
+>   colour; liquids and pads move; the floor's colour lines and the pads swell and fall; the boards' words type
+>   themselves in. The title map is rebuilt in the same look (`mktitle.py`: plaza, a six-colour stair, four liquids,
+>   light pylons, a gate, the plinth). **The rig has no sound: the music has not been heard.**
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

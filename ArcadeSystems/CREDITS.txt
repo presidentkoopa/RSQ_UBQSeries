@@ -4,7 +4,9 @@ The engine: QuestZDoom 17.3 (Team Beef, emawind84).
 
 OTEX 1.1 by Ola Bjorling (ukiro) -- doom.ukiro.com, ukiro@ukiro.com
   A few of its textures and flats, their names kept: textures/otex/ (OCONCA49, OLGHTB01) and flats/otex/ (0CONCD01,
-  0HEXAA01, 0LGHTI01, 0WRNGA01, 0NUKEA01-08, 0LAVAD01-08, 0TLPTA01-08). OTEX's terms: free to use in free
+  0HEXAA01, 0LGHTI01, 0WRNGA01, 0NUKEA01-08, 0LAVAD01-08, 0BLODA01-08, 0WATER01-08, 0TLPTA01-08). OTEX's terms: free to use in free
   (non-commercial) levels, with credit; partial redistribution allowed.
 The boards' letters (graphics/rsqas/) are the series' Score Small letters, from RSQ Visual Rewards (its CREDITS.txt).
 The route room is built the way RSQ Controls' Tutorial is (tools/classroom/gen_classroom.py).
+The route room's music (music/RSQASRM.ogg): "Machine Center", from Phantasy Star IV (Sega), supplied by the owner
+  (2026-12-21), as the series' DOWN and miniboss music are (RSQ Visual Rewards).

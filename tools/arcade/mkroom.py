@@ -10,6 +10,9 @@
 #   orange hazard stripes ring the stand, the lanes' mouths and the pads, and nothing else
 #   the floor shows what a lane is: the left lane runs between two channels of nukage, the right one of lava
 #   light panels in the ceiling, light ribs on the walls with a small light in the place's colour, tech lamps
+# LIFE (owner 19:25: "spice up the room more, some life. a lamp maybe?"): tech lamps flank the boards, the lanes' mouths
+# and the stand; fire burns down each lane in its colour; the liquids and pads move (ANIMDEFS.txt); the floor's colour
+# lines and the pads swell and fall slowly; the boards' words type themselves in (the handler).
 # A HALL and TWO LANES (render 04, "the fork in world"): the lanes run 832 units north to a pad, ribbed every 128 units
 # (a rib of light on each wall and the ceiling dropped across), which is what gives them a vanishing point. A line of
 # colour in the hall's floor runs from the stand to each lane.
@@ -33,7 +36,9 @@ LANE_END = 1088
 GREEN, RED, WHITE, GOLD = 0x40FF80, 0xFF6030, 0xFFFFFF, 0xFFD040
 C_WHITE, C_GREEN, C_RED, C_GOLD = 'RQAC00', 'RQAC01', 'RQAC02', 'RQAC03'
 HAZARD, PANEL, RIB, PAD = '0WRNGA01', '0LGHTI01', 'OLGHTB01', '0TLPTA01'
-TECHLAMP = 86
+TECHLAMP, TALLLAMP = 86, 85
+GLOW = 8                # the sector special: its light swells and falls, slowly (nothing flashes)
+FIRE = {5: 56, 6: 57}   # short green firestick down the left lane, short red down the right
 ANIMS = ('0NUKEA01', '0LAVAD01', '0TLPTA01')
 
 
@@ -58,8 +63,8 @@ def build():
     for (lx0, lx1), tex, sx in zip(LANES, (C_GREEN, C_RED), (-1, 1)):
         cx = (lx0 + lx1) // 2
         a, b = sorted((sx * 144, cx + sx * 8))
-        m.R(a, -136, b, -120, ftex=tex, tag=1, light=255)
-        m.R(cx - 8, -136, cx + 8, 256, ftex=tex, tag=1, light=255)
+        m.R(a, -136, b, -120, ftex=tex, tag=1, light=255, special=GLOW)
+        m.R(cx - 8, -136, cx + 8, 256, ftex=tex, tag=1, light=255, special=GLOW)
     # the white line round the hall's walls (not across the lanes' mouths or the boards)
     m.strip(x0 - 2, y0, x0, y1, C_WHITE)
     m.strip(x1, y0, x1 + 2, y1, C_WHITE)
@@ -76,7 +81,14 @@ def build():
             m.R(xa, ry - 8, xb, ry + 8, floor=224, ceil=224, tag=1, side=RIB, light=255)
             m.light(xa + (12 if wx == x0 else -4), ry, 110, 0xB0A0FF, 96)
     for lx, ly in ((x0 + 24, y0 + 24), (x1 - 24, y0 + 24)):
-        m.T(lx, ly, TECHLAMP, angle=90)
+        m.T(lx, ly, TALLLAMP, angle=90)
+    for lx in (-204, -33, 33, 204):                             # between and beside the boards
+        m.T(lx, y1 - 14, TECHLAMP, angle=270)
+    for (la, lb) in LANES:                                      # a tall lamp each side of each lane's mouth
+        m.T(la - 20, y1 - 20, TALLLAMP, angle=270)
+        m.T(lb + 20, y1 - 20, TALLLAMP, angle=270)
+    for lx in (-112, 112):                                      # the stand's back corners
+        m.T(lx, -176, TECHLAMP, angle=90, z=0)
     # ---- the lanes
     for (lx0, lx1), liquid, ctex, rgb, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), (C_GREEN, C_RED), (GREEN, RED), (5, 6)):
         cx = (lx0 + lx1) // 2
@@ -98,9 +110,12 @@ def build():
             m.R(lx1 - 8, ry - 8, lx1, ry + 8, floor=160, ceil=160, tag=tag, side=RIB, light=255)
             m.light(lx0 + 14, ry, 110, rgb, 80)
             m.light(lx1 - 14, ry, 110, rgb, 80)
+        for ry in range(y1 + 64, LANE_END - 128, 128):           # fire between the ribs, by the channels
+            m.T(lx0 + 52, ry, FIRE[tag])
+            m.T(lx1 - 52, ry, FIRE[tag])
         # the pad at the far end, ringed in hazard stripes
         m.R(cx - 56, LANE_END - 96, cx + 56, LANE_END - 16, ceil=160, ftex=HAZARD, tag=tag + 2, light=255)
-        m.R(cx - 44, LANE_END - 88, cx + 44, LANE_END - 24, ceil=160, ftex=PAD, tag=tag + 2, light=255)
+        m.R(cx - 44, LANE_END - 88, cx + 44, LANE_END - 24, ceil=160, ftex=PAD, tag=tag + 2, light=255, special=GLOW)
         m.light(cx, LANE_END - 56, 48, rgb, 128)
     m.tint = None
     # the players, on the stand, looking at the boards

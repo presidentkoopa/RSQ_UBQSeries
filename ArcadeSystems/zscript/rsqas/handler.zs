@@ -56,7 +56,12 @@ class RSQAS_Handler : EventHandler
 	const BOARD_LX = -116.0; const BOARD_RX = 116.0;    // the lane boards' middles; each is 160 wide, 64..144 up
 	const BOARD_W = 146.0;      // the widest a line may be on one
 	Array<Actor> signHead, signLeft, signRight;
+	// THE WORDS TYPE THEMSELVES IN (the handoff's rule for every arcade screen: letters land one at a time, nothing
+	// blinks): a line's letters are made hidden and shown TYPE_RATE a tic, in the order they were made
+	const TYPE_RATE = 2;
+	Array<Actor> typing;
 	int signPick;               // the lane whose sign is white now (-1 none)
+	bool typeNext;              // the lines made now type themselves in (a new stage), or stand at once (a colour change)
 
 	// the room's state, play side
 	bool inRoom;
@@ -211,7 +216,12 @@ class RSQAS_Handler : EventHandler
 			if (tx[i].IsValid())
 			{
 				let g = Actor.Spawn("RSQAS_Glyph", (x, BOARD_Y, z), NO_REPLACE);
-				if (g) { g.angle = 270; g.picnum = tx[i]; g.scale = (scale, scale); into.Push(g); }
+				if (g)
+				{
+					g.angle = 270; g.picnum = tx[i]; g.scale = (scale, scale);
+					into.Push(g);
+					if (typeNext) { g.bInvisible = true; typing.Push(g); }
+				}
 			}
 			x += wd[i] * scale;
 		}
@@ -229,8 +239,10 @@ class RSQAS_Handler : EventHandler
 	}
 
 	// the three boards from the u* lines. The board of the lane being stood in goes white.
-	void Signs()
+	void Signs(bool type = true)
 	{
+		typing.Clear();
+		typeNext = type;
 		Wipe(signHead);
 		Array<String> hw; uHead.Split(hw, " ");
 		// the narrow middle board (60 wide): the head's words one under another, the small line at the foot
@@ -258,7 +270,7 @@ class RSQAS_Handler : EventHandler
 		if (!run || !run.valid) return;
 		String l = resume ? run.Current() : run.Offer(prevCol, false);
 		String r = resume ? run.Current() : run.Offer(prevCol, true);
-		uHead = String.Format("STAGE %d OF %d", run.row + 1, RSQAS_Run.ROWS);
+		uHead = String.Format("STAGE %d/%d", run.row + 1, RSQAS_Run.ROWS);
 		uSub = String.Format("SEED %06d", run.seed);
 		[uLeft1, uLeft2, uLeft3] = Card(l);
 		[uRight1, uRight2, uRight3] = Card(r);
@@ -348,6 +360,7 @@ class RSQAS_Handler : EventHandler
 	override void WorldTick()
 	{
 		if (!inRoom || leaving) return;
+		for (int k = 0; k < TYPE_RATE && typing.Size() > 0; k++) { if (typing[0]) typing[0].bInvisible = false; typing.Delete(0); }
 		if (building) { BuildStep(); return; }
 		if (!run || !run.valid) return;
 		if (run.state == RSQAS_Run.FINISHED)
@@ -369,7 +382,7 @@ class RSQAS_Handler : EventHandler
 		else if (side >= 0) dwellTics++;
 		uPick = side;
 		uFill = side >= 0 ? clamp(double(dwellTics) / DWELL, 0, 1) : 0;
-		if (side != signPick) Signs();
+		if (side != signPick) Signs(false);
 		if (side >= 0 && dwellTics >= DWELL) Go(side == 1);
 	}
 

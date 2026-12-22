@@ -1,4 +1,6 @@
-// RSQ Arcade Systems: the OTEX liquids and pad the route room uses, moving as OTEX's own ANIMDEFS moves them.
+// RSQ Arcade Systems: the OTEX liquids and pad the route room and the title map use, moving as OTEX's own ANIMDEFS moves them.
 Flat Optional 0NUKEA01 Range 0NUKEA08 Tics 5
 Flat Optional 0LAVAD01 Range 0LAVAD08 Tics 5
 Flat Optional 0TLPTA01 Range 0TLPTA08 Tics 3
+Flat Optional 0BLODA01 Range 0BLODA08 Tics 5
+Flat Optional 0WATER01 Range 0WATER08 Tics 5

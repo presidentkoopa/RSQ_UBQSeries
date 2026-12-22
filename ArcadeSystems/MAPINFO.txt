@@ -23,6 +23,7 @@ map RSQAR00 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -34,6 +35,7 @@ map RSQAR01 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -45,6 +47,7 @@ map RSQAR02 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -56,6 +59,7 @@ map RSQAR03 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -67,6 +71,7 @@ map RSQAR04 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -78,6 +83,7 @@ map RSQAR05 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -89,6 +95,7 @@ map RSQAR06 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -100,6 +107,7 @@ map RSQAR07 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -111,6 +119,7 @@ map RSQAR08 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -122,6 +131,7 @@ map RSQAR09 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -133,6 +143,7 @@ map RSQAR10 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -144,6 +155,7 @@ map RSQAR11 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -155,6 +167,7 @@ map RSQAR12 "Route Room"
 	noclustertext
 	noautosavehint
 	sky1 = "SKY1"
+	music = "music/RSQASRM.ogg"
 	allowjump
 	allowcrouch
 }
@@ -163,6 +176,6 @@ map RSQAR12 "Route Room"
 // Environment gives it weather and an hour.
 map TITLEMAP "Title"
 {
-	sky1 = "SKY3"
+	sky1 = "SKY1"
 	music = ""
 }
