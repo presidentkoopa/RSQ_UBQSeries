@@ -1,0 +1,53 @@
+ae.pk3	__Games/Aliens/Eradication/_A01_ALIENS_ERADICATION_TC_2_0.pk3  
+ae2014.pk3	__Games/Aliens/Eradication/_A04_Aliens2014.pk3  
+aemap.wad	__Games/Aliens/Eradication/_A02_ERADICATION_MAPSET_2_0.wad  
+aevr.pk3	__Games/Aliens/Eradication/_A03_AliensEradication_VR_addon_v1.0.pk3  
+ash1.pk3	__Games/Ashes/AshesStandalone_V1_51/Ashes2063Enriched2_23.pk3  
+ash1fd.pk3	__Games/Ashes/AshesStandalone_V1_51/Ashes2063EnrichedFDPatch.pk3  
+ash2.pk3	__Games/Ashes/AshesStandalone_V1_51/AshesAfterglow1_16.pk3  
+ash3.pk3	__Games/Ashes/AshesStandalone_V1_51/AshesHardReset_105.pk3  
+ashlight.pk3	__Games/Ashes/AshesStandalone_V1_51/lightmodepatch.pk3  
+bd21lite.pk3	__Games/BrutalDoom/brutalv21.lite-wo.pk3  
+bd21patch.pk3	__Games/BrutalDoom/_BD_1.00a_bd21.0.3patch.pk3  
+bd21pe.pk3	__Games/BrutalDoom/_BD_1.00_Brutal_v21-PerformanceEdition.zip  
+bd21wm.pk3	__Games/BrutalDoom/_BD_1.01_WeaponModels.pk3  
+bd21xmve.pk3	__Games/BrutalDoom/_BD_1.03-_MonsterExpansion1.3.1.pk3  
+bd22.pk3	__Games/BD22/1.0-_brutal22test6.pk3  
+bd22vox.pk3	__Games/BD22/02_BD22_VoxelPack.pk3  
+bd22vr.pk3	__Games/BD22/03_BD22_VR-Reloaded_2.0.3x.pk3  
+bd22xmve.pk3	__Games/BD22/04_XMVE_MonsterExpansion1.3.1-BD22.pk3  
+bd64.pk3	__Games/DooM_64_Res_Brut_UnseenEvil/_BD64_00_game_v2.666-main.zip  
+bd64maps.lnk	__Games/DooM_64_Res_Brut_UnseenEvil/_BD64_00a_bd64mapsV2.pk3  
+bd64maps.pk3	bd64maps.wad  
+bd64vr.pk3	__Games/DooM_64_Res_Brut_UnseenEvil/_BD64_01_v2.66VR_VoxelWeapons.pk3  
+bdvox.pk3	__Games/BrutalDoom/BD_VoxelPack.pk3  
+boa.ipk3	(unpacked) boa.ipk3  
+ca.pk3	AHHHHHHHHHHHH/Combined_Arms_V2.3.pk3  
+cag.pk3	AHHHHHHHHHHHH/Combined_Arms Gaiden_V2.1.pk3 
+cv.ipk3	__Games/Castlevania/_CSTL_01_SimonDestiny.pk3  
+d64ret.wad	__Games/DooM_64_Res_Brut_UnseenEvil/_D64_Retribution_15.WAD  
+d64ue.pk3	__Games/DooM_64_Res_Brut_UnseenEvil/D64UE_00_UnseenEvil-v1.0.3.zip  
+d64uem.pk3	__Games/DooM_64_Res_Brut_UnseenEvil/D64UE_01_UnseenEvilMonsters2x.zip  
+dablo.pk3	AHHHHHHHHHHHH/doomablo_0.9.1a.pk3  
+di.pk3	AHHHHHHHHHHHH/DOOM_Infinite_DEMO_0978_6.pk3  
+dn3.pk3	__Games/Duke/DN3DooM.pk3  
+dn3vr.pk3	__Games/Duke/DN3DooM_weapons_VR_Ermac_WIP.zip  
+drla.pk3	AHHHHHHHHHHHH/DoomRL_Arsenal_1.1.5.pk3  
+duke6.pk3	__Games/Duke/dukenukem3d_v6.pk3  
+fd.pk3	AHHHHHHHHHHHH/FinalDoomer_v3.4.pk3  
+gmota.pk3	AHHHHHHHHHHHH/GMOTA_V.1.8.4.pk3  
+gs1.pk3	__Games/GoldenSouls/00_SMD2_A1_GoldenSouls1_Full_1.4.pk3  
+gs2.pk3	__Games/GoldenSouls/00_SMD2_B1_GoldenSouls2_1.4.pk3  
+hocus.pk3	__Games/HocusDoom/Hocus-Doom-VR_v1.0.pk3  
+hocusbase.pk3	HOCUS.pk3  
+meta.pk3	(unpacked) metadoom_v7.1_ghost.pk3  
+mg.pk3	__Games/MeatGrinder/meatgrinderV2C.pk3  
+mgvr.pk3	__Games/MeatGrinder/BR_VR_MeatGrinder.zip  
+para.pk3	__Games/Paranoid/paranoidiac-master.pk3  
+paravr.pk3	__Games/Paranoid/Paranoid.zip  
+pd2.wad	(unpacked) PD2.wad  
+pro.pk3	(unpacked) PRODOOMERV3.1.pk3  
+sw.pk3	__Games/ShadowWarrior/SWTest12Maps/ShadowWarriorBackup.pk3  
+swmaps.pk3	__Games/ShadowWarrior/SWTest12Maps/SWMapPack.pk3  
+tt.pk3	AHHHHHHHHHHHH/TTechV1.2.pk3  
+ward.pk3	__Games/Wardusted/01_WARDUSTs_ROGUEREBEL_10_06_2024.pk3  

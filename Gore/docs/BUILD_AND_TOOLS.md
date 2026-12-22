@@ -402,8 +402,37 @@ and load (2 of 3 runs with the pack, 1 of 1 without it); DOOM Infinite's own abo
 
 - MetaDoom's fight column is the first seconds, monsters still alive: up to 1 ms more, the pack stepping blood stains that sleep. Over a whole
   fight of 760 tics the engine's samples in the tic went from 3,280 to 1,201. Blade of Agony's fight, sampled the same way: 878 and 887, no change.
-- No use: DN3DooM (it has performance code of its own), DOOM Infinite, Doomablo, Unseen Evil, Retribution: up to 0.1 ms for the asking.
+- DN3DooM and Unseen Evil as above are from before the next section.
 - ProDoomer's MAP15 has 13,060 monsters; at rest its cost is those looking for you every 10 tics, which nothing here changes.
 - Rig only: Blade of Agony (4 lines) and DOOM Infinite (2 lines) do not compile on QuestZDoom 17.3 as they are, and Ermac's Pirate Doom VR add-on
   stops on a class that only the first Pirate Doom has. They were run with those lines changed (`tools/restproof/rigfix.py`), Pirate Doom 2 without the add-on.
   DN3DooM's VR weapons (WIP) do not load over 1.08c. Drawing was not timed. Not tested: the headset, Quest, netplay.
+
+### Why it worked for some and not for others (2026-12-22, afternoon)
+
+The owner: "I'm not leaving it out. Why does it work for some and not others?" Because only things that lie around had been looked at. The sampler
+(`tools/restproof/prof2.py`, `frame.py`, `who.py`) names the scripts that cost most; run it first on any new game.
+
+- **Unseen Evil** (`zscript/rsqgo/firesky.zs`): 83% of its logic was D64UE_FireSkyThinker: 8,192 cells worked out in script and 8,192 squares drawn, every
+  second tic, on every map. In VR it is thrown away: `Dim` marks its squares "outside 2D" (engine v_draw.cpp:1742) and a script's canvas leaves those out
+  (hw_draw2d.cpp:127): the sky is black. Now the thinker rests and `shaders/rsqgo/firesky.fp` shows 128 ready frames (`tools/gen_firesky.py`). Picture:
+  `docs/pictures/unseen_evil_fire_sky.jpg`. A canvas a script draws with DrawTexture came out black in the rig as well: use a shader.
+- **DN3DooM** (`carried.zs`, PK_CARE, PK_STEP, PK_DHEAD): its own performance code only takes note of what is far away; the rest may sleep. It walks the list of
+  ordinary things every 8 tics, and what sleeps is not on it.
+- **Carried things** (`carried.zs`, PK_OWNTICK): Inventory.Tick was up to 19% (Golden Souls 1). The lists name what has a Tick of its own. Not in Venturous and
+  LegenDoom: their packs are not at hand.
+- **It must pay** (prests.zs PrLearn): a class whose timed rests last under 90 tics on average, over 12 of them, is left awake until the next map.
+- **Doomablo**'s rarity indicators rest above an item that lies still (PK_PIN).
+- The rig's engine has no script compiler, as the Quest's has none, so its numbers are of interpreted scripts.
+
+| Game (ms of logic a tic, plain -> with) | at rest | fight | after |
+|---|---|---|---|
+| Unseen Evil, 64UE_SIN | 1.25 -> 0.13 (-90%) | 1.34 -> 0.17 (-88%) | 1.37 -> 0.12 (-91%) |
+| DN3DooM | 1.61 -> 0.73 (-55%) | 2.02 -> 1.14 (-43%) | 2.46 -> 1.41 (-43%) |
+| Shadow Warrior | 0.22 -> 0.18 (-18%) | 0.62 -> 0.51 (-17%) | 3.17 -> 1.41 (-56%) |
+| MeatGrinder | 0.21 -> 0.18 (-16%) | 0.90 -> 0.55 (-39%) | 1.10 -> 0.71 (-36%) |
+| Doom 64 Retribution | 0.20 -> 0.16 (-17%) | 0.46 -> 0.56 (noise: a second pair was even) | 0.20 -> 0.18 (-9%) |
+| Doomablo | 0.45 -> 0.41 (-9%) | 0.70 -> 0.76 (+8%) | 0.58 -> 0.57 |
+| DOOM Infinite | 0.34 -> 0.33 | 0.33 -> 0.30 (-7%) | 0.32 -> 0.32 |
+
+The other games were not timed again. Not done: tic by tic for the new code (the owner stopped it), the headset, Quest, netplay.

@@ -22,6 +22,14 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - The three old pk3s are not needed any more. A game saved with LiveReverb loads only while its pk3 is still there: finish those first.
 - Bullet holes: no pale outline, never cut off straight, each at its own angle, size, width and shade, lit on the lower lip. With and
   without the lighting pack.
+## 2026-12-22 RSQ Optimization: no game is left out (rig-run, not headset tested)
+
+- Doom 64: Unseen Evil: 90% less game logic. Its burning sky was black in VR (the engine drops what the game draws into it); it burns now. New switch: Light Fire Sky.
+- DN3DooM: 55% less at rest, 43% less in and after a fight. Its gibs, blood pools, items and head boxes rest.
+- What you and the monsters carry no longer ticks. New switch: Sleep Carried Things.
+- A gib or blood drop that rests only a moment is left alone: putting it to sleep cost more than it saved (Doom 64 Retribution's fights).
+- "No use in ..." below was wrong for Unseen Evil and DN3DooM. Checked with one batched run a game, not tic by tic as the entry below.
+
 ## 2026-12-22 RSQ Optimization: 21 more games (rig-run, not headset tested)
 
 - New: MeatGrinder, Paranoid, Duke Nukem 3D v6, DN3DooM, Shadow Warrior, Doom 64 Retribution, Unseen Evil, Brutal Doom 64, Hocus Doom, Pirate Doom 2,
