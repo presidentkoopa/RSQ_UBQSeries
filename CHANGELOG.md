@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Score: the HUD only draws (rig-proven, not headset tested)
+
+- Every frame the Score HUD found its fonts and colors by name, looked for your tracker in your whole inventory, and made each bonus row's "+N" as text, twice. Now all of that is kept and made again only when the number behind it changes.
+- The same words and pictures at the same places: a test copy compared every kept value with a fresh one on every frame of two fights (about 2,100 frames, 2,200 rows drawn, 5,700 letters): none differed.
+- One spawn listener for the level in place of three. The crit listener keeps its own: it rolls dice, and moving it would change the order of the rolls.
+- Not written yet: the one blow record, tools and tags as numbers, bonuses by kind of kill. See design/REBUILD_LOG.md, 12-22 evening.
+
 ## 2026-12-22 RSQ Miniboss: less work outside a fight, nothing to see (rig-run, not headset tested)
 
 - **The director's "how many are after you"** looked at every thing within 1,536 units, all map long. Now it walks one kept list of the map's monsters. The same count; so does the "Too Busy" check before a Boss.

@@ -945,9 +945,22 @@ class RS_ScoreShots : EventHandler
 
 	// WorldThingSpawned runs from PostBeginPlay, on the actor's first tic -- after the spawner
 	// has set its target, before it has moved.
+	// ONE SPAWN LISTENER FOR THE LEVEL'S THREE (2026-12-22, design/codereads/Score.md step 7): this handler, RS_ScorePanels and
+	// RS_ScoreHead each heard every object born. Now the engine calls this one, and it passes the object on in the order the
+	// three were called in (MAPINFO), each with its own test as before. RS_ScoreCritHandler keeps its own: it is a static
+	// handler, called before every level handler of every mod, and it rolls dice; moving it would change the order of rolls.
+	private transient RS_ScorePanels spPanels;
+	private transient RS_ScoreHead spHead;
 	override void WorldThingSpawned(WorldEvent e)
 	{
-		let a = e.Thing;
+		OwnSpawned(e.Thing);
+		if (!spPanels) spPanels = RS_ScorePanels(EventHandler.Find("RS_ScorePanels"));
+		if (!spHead) spHead = RS_ScoreHead(EventHandler.Find("RS_ScoreHead"));
+		if (spPanels) spPanels.Spawned(e.Thing);
+		if (spHead) spHead.Spawned(e.Thing);
+	}
+	private void OwnSpawned(Actor a)
+	{
 		if (!a) return;
 		Classes();
 		class<Actor> c = a.GetClass();

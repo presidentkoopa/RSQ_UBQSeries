@@ -87,9 +87,9 @@ class RS_ScorePanels : EventHandler
 		return -1;
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (called by RS_ScoreShots.WorldThingSpawned, the level's one spawn listener, 2026-12-22; it was a listener of its own)
+	void Spawned(Actor m)
 	{
-		let m = e.Thing;
 		if (!m || !m.bMissile) return;
 		let src = m.target;
 		if (!src || src.player || !src.bIsMonster || src.bFriendly) return;

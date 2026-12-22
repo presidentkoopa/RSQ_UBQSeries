@@ -415,4 +415,14 @@
    - The kiosk asleep while shut (7): a kiosk stands only after a win; not started.
   THE BATCH (rig, Freedoom, 22 packs): loads alone; the menu opens; a Boss called in (rsqmb_callin), fought, saved in the fight; the next map; a save made in a fight with the old pack loads, fights, saves again, next map. No script error.
   NOT TIMED, not seen in the headset.
+- to 18:32 (12-22) ORDER ITEM 4, SCORE.
+  WRITTEN: hud.zs step 6, DRAWING CODE ONLY DRAWS: Keep() (the three fonts, the four font colors, "Score: " and its letters' widths, once), the number's text and width made again when displayScore changes, KeepRows / the rw arrays (each row's column and font color from its color name, its "+N" from its value, its icon), the tracker kept while its Owner is he, the words to VisualRewards' "banner.lives" made again on a change. melee.zs step 7: RS_ScoreShots.WorldThingSpawned is the level's one spawn listener and calls RS_ScorePanels.Spawned and RS_ScoreHead.Spawned in their old order. RS_ScoreCritHandler keeps its own: it is static (called before every level handler of every mod) and rolls dice.
+  PROOF: a test-only copy of hud.zs (not in the repo) compares every kept value with a fresh one each frame and prints a line on a difference. Two fights, Letters Uniform with Score Small and Letters Chaos with SOTN: 1,000 and 1,050 frames, 1,085 and 1,114 rows drawn, 5,698 letters: no line. Not reached in those runs: a champion row's icon, the lives' words to VisualRewards.
+  THE RIG HIDES THE HUD BY DEFAULT (screenblocks 12: RenderOverlay returns before it draws). Type "screenblocks 11" in any rig run that is to draw Score's HUD. The left eye's picture does not show the HUD either way.
+  NOT WRITTEN, THE OWNER DECIDES OR IT IS TOO DEEP FOR ONE EVENING:
+   - One blow record and tools and tags as numbers (steps 2, 3): RS_Tool gives a tool as text, the ledger keeps tags as text and about 200 bonuses ask by text. Turning that into numbers touches every bonus; the report itself asks for old and new run side by side on recorded fights with every award compared. Not started.
+   - Bonuses sorted by kind of kill (5): not started; "Supersedes" and the caps depend on the order.
+   - Crits judged on his side, two items off every monster (1): his call 1, not answered. It moves a crit's doubling before a monster's own protection.
+  THE BATCH (rig, Freedoom, 22 packs, HUD on): loads alone; the menu opens; a fight with rows on screen; a save made with the old pack loads, fights, saves again; the next map loads. No script error.
+  NOT TIMED, not seen in the headset.
 

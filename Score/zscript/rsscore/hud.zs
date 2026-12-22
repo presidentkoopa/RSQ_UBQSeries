@@ -111,8 +111,18 @@ class RS_ScoreHUD : EventHandler
 		if (pln < 0 || pln >= MAXPLAYERS || !playeringame[pln]) { return; }
 		if (!players[pln].mo) { return; }
 
-		let tr = RS_ScoreTracker(players[pln].mo.FindInventory("RS_ScoreTracker"));
+		// (2026-12-22, design/codereads/Score.md step 6: DRAWING CODE ONLY DRAWS. The tracker was looked for in his whole
+		// inventory every frame; it is kept while it is his. Fonts, font colors, each row's column, color, "+N" text and icon
+		// were found by name or made as text every frame for every row; they are kept and made again only when what they are
+		// made from changes: Keep(), the rw arrays. The same pictures and words at the same places.)
+		let tr = keptTr;
+		if (!tr || tr.Owner != players[pln].mo)
+		{
+			tr = RS_ScoreTracker(players[pln].mo.FindInventory("RS_ScoreTracker"));
+			keptTr = tr;
+		}
 		if (!tr) { return; }
+		Keep();
 
 		let handler = RS_ScoreHandler(RSSC_CvKeep.Handler("RS_ScoreHandler"));
 		if (!handler) { return; }
@@ -150,6 +160,47 @@ class RS_ScoreHUD : EventHandler
 		dmg.Draw(tr, pln, vw, vh);
 
 		if (!hideBonuses) { DrawBreakdown(tr, handler, pln, vw, vh, centerX, centerY); }
+	}
+
+	// ---- WHAT IS KEPT BETWEEN FRAMES (2026-12-22; ui, never in a save) -----------------------------------------------
+	private transient ui RS_ScoreTracker keptTr;
+	private transient ui bool kHave;
+	private transient ui Font kLine, kRow, kSotn;                   // RSSCFON, RSSCFN2 (smallfont without them), RSSCSOTN or null
+	private transient ui int cWhite, cGold, cWhiteFlash, cGoldFlash, cNone;   // the font colors by name, found once
+	private transient ui double kLabelW;                            // "Score: " in the line's font
+	private transient ui Array<String> kLetCh;                      // its letters and their widths (Letters: Wave, Chaos)
+	private transient ui Array<double> kLetW;
+	private transient ui bool kNumHave;                             // the number as text, made again when the number changes
+	private transient ui int kNumFor;
+	private transient ui String kNumText;
+	private transient ui double kNumTotal;
+	private transient ui String kLivesText;                         // DrawLives' words to RSQ VisualRewards, made again on a change
+	private transient ui int kLivesFor;
+	private transient ui double kLivesH;
+	// each row: the color name its column and font color were worked out from, its "+N" and the value that is, its icon
+	private transient ui Array<String> rwColStr, rwTxt;
+	private transient ui Array<int> rwCol, rwFam, rwVal, rwIconFor;
+	private transient ui Array<TextureID> rwIcon;
+	private ui void Keep()
+	{
+		if (kHave) return;
+		kHave = true;
+		kLine = Font.GetFont("RSSCFON"); if (!kLine) kLine = smallfont;
+		kRow = Font.GetFont("RSSCFN2"); if (!kRow) kRow = smallfont;
+		kSotn = Font.GetFont("RSSCSOTN");
+		cWhite = Font.FindFontColor("RSScore_White"); cGold = Font.FindFontColor("RSScore_Gold");
+		cWhiteFlash = Font.FindFontColor("RSScore_WhiteFlash"); cGoldFlash = Font.FindFontColor("RSScore_GoldFlash");
+		cNone = Font.FindFontColor("");
+		String label = "Score: ";
+		kLabelW = kLine.StringWidth(label);
+		for (int i = 0; i < label.Length(); i++) { String ch = label.Mid(i, 1); kLetCh.Push(ch); kLetW.Push(kLine.StringWidth(ch)); }
+	}
+	private ui void KeepRows(int n)
+	{
+		if (rwCol.Size() == n) return;
+		int was = rwCol.Size();
+		rwColStr.Resize(n); rwTxt.Resize(n); rwCol.Resize(n); rwFam.Resize(n); rwVal.Resize(n); rwIconFor.Resize(n); rwIcon.Resize(n);
+		for (int i = was; i < n; i++) { rwColStr[i] = ""; rwTxt[i] = ""; rwCol[i] = ColumnOf(""); rwFam[i] = cNone; rwVal[i] = -1; rwIconFor[i] = -2; }
 	}
 
 	// ---- Score_Draw's coordinate space, transcribed: the display's centre and its virtual size ----------------
@@ -245,13 +296,18 @@ class RS_ScoreHUD : EventHandler
 
 	private ui void DrawScoreLine(RS_ScoreTracker tr, RS_ScoreHandler handler, int pln, double vw, double vh, double cx, double cy, double flashAlpha)
 	{
-		Font fnt = Font.GetFont("RSSCFON");
-		if (!fnt) { fnt = smallfont; }
+		Font fnt = kLine;
 
 		String label = "Score: ";
-		String num   = String.Format("%d", tr.displayScore);
+		if (!kNumHave || kNumFor != tr.displayScore)
+		{
+			kNumHave = true; kNumFor = tr.displayScore;
+			kNumText = String.Format("%d", kNumFor);
+			kNumTotal = fnt.StringWidth(label .. kNumText);
+		}
+		String num   = kNumText;
 
-		double total = fnt.StringWidth(label .. num);
+		double total = kNumTotal;
 		double x     = cx - total * 0.5;            // x fraction .4: centred
 		double y     = (cy + 7) - fnt.GetHeight();  // y fraction .2: bottom edge
 
@@ -267,32 +323,32 @@ class RS_ScoreHUD : EventHandler
 				double lx = x;
 				for (int i = 0; i < n; i++)
 				{
-					String ch = label.Mid(i, 1);
-					Screen.DrawText(fnt, Font.FindFontColor("RSScore_White"), lx, y, ch,
+					String ch = kLetCh[i];
+					Screen.DrawText(fnt, cWhite, lx, y, ch,
 						DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
 						DTA_Color, LabelColor(tr, handler, i, n, mode == 2));
-					lx += fnt.StringWidth(ch);
+					lx += kLetW[i];
 				}
 			}
 			else
-				Screen.DrawText(fnt, Font.FindFontColor("RSScore_White"), x, y, label,
+				Screen.DrawText(fnt, cWhite, x, y, label,
 					DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
 					DTA_Color, LabelColor(tr, handler));
 		}
 		else
-			Screen.DrawText(fnt, Font.FindFontColor("RSScore_White"), x, y, label,
+			Screen.DrawText(fnt, cWhite, x, y, label,
 				DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
 
-		Screen.DrawText(fnt, Font.FindFontColor("RSScore_Gold"), x + fnt.StringWidth(label), y, num,
+		Screen.DrawText(fnt, cGold, x + kLabelW, y, num,
 			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
 
 		if (flashAlpha <= 0.0) { return; }
 
-		Screen.DrawText(fnt, Font.FindFontColor("RSScore_WhiteFlash"), x, y, label,
+		Screen.DrawText(fnt, cWhiteFlash, x, y, label,
 			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
 			DTA_Alpha, flashAlpha);
 
-		Screen.DrawText(fnt, Font.FindFontColor("RSScore_GoldFlash"), x + fnt.StringWidth(label), y, num,
+		Screen.DrawText(fnt, cGoldFlash, x + kLabelW, y, num,
 			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
 			DTA_Alpha, flashAlpha);
 	}
@@ -381,7 +437,9 @@ class RS_ScoreHUD : EventHandler
 		if (vr)
 		{
 			double W = Screen.GetWidth(), H = Screen.GetHeight();
-			hold = vr.GetIntUI("banner.lives", String.Format("%d %.2f", lives, FACE_H * H / vh), int((left + 12.0 * (slots - 1)) * W / vw), y * H / vh, null);
+			double fh = FACE_H * H / vh;
+			if (kLivesText == "" || kLivesFor != lives || kLivesH != fh) { kLivesFor = lives; kLivesH = fh; kLivesText = String.Format("%d %.2f", lives, fh); }
+			hold = vr.GetIntUI("banner.lives", kLivesText, int((left + 12.0 * (slots - 1)) * W / vw), y * H / vh, null);
 		}
 		int shown = clamp(lives - hold, 0, lives);
 		if (!livesSeen) { livesSeen = true; shownLives = shown; }
@@ -461,15 +519,15 @@ class RS_ScoreHUD : EventHandler
 	{
 		int showTics = clamp(UserInt(pln, "rs_score_bonustime", 35), 7, 196);
 
-		Font fnt = Font.GetFont("RSSCFN2");
-		if (!fnt) { fnt = smallfont; }
+		Font fnt = kRow;
+		KeepRows(tr.rowValue.Size());
 		// BONUS FONT (owner 2026-11-24 23:07): 0 Score Small (RSSCFN2, as before), 1 SOTN (fonts/RSSCSOTN: the letters
 		// RSQ VisualRewards' SOTN words are drawn in, its owner's word sheet), drawn at Score Small's row height
 		Font wf = fnt;
 		double ws = 1.0;
 		if (UserInt(pln, "rs_score_bonusfont", 0) == 1)
 		{
-			Font so = Font.GetFont("RSSCSOTN");
+			Font so = kSotn;
 			if (so) { wf = so; ws = fnt.GetHeight() * 1.1 / so.GetHeight(); }
 		}
 
@@ -492,7 +550,13 @@ class RS_ScoreHUD : EventHandler
 
 			// Counted for every row that has a value -- this is what keeps the slots
 			// stable, and it happens before the visibility test on purpose.
-			int colN = row < handler.rowColor.Size() ? ColumnOf(handler.rowColor[row]) : 1;
+			int colN = 1;
+			if (row < handler.rowColor.Size())
+			{
+				// (the column and the font color of this row's family, worked out again only if its color name changes)
+				if (rwColStr[row] != handler.rowColor[row]) { rwColStr[row] = handler.rowColor[row]; rwCol[row] = ColumnOf(rwColStr[row]); rwFam[row] = Font.FindFontColor(rwColStr[row]); }
+				colN = rwCol[row];
+			}
 			offs[colN] += 1;
 			int offset = offs[colN];
 			double ccx = cx + (colN - 1) * COL_STEP;
@@ -517,13 +581,15 @@ class RS_ScoreHUD : EventHandler
 			double k = age < 4 ? 1.0 - age / 4.0 : 0.0;
 			double sx = 1.0 + 0.3 * k;
 			bool lit = age >= 4 && age < 28 && ((age - 4) / 4) % 2 == 0;
-			int famCol = Font.FindFontColor(fam);
+			int famCol = rwFam[row];
+			if (rwVal[row] != tr.rowValue[row]) { rwVal[row] = tr.rowValue[row]; rwTxt[row] = String.Format("+%d", rwVal[row]); }
+			String plus = rwTxt[row];
 			double wy = rowY + (fnt.GetHeight() - wf.GetHeight() * ws) * 0.5;
 			// the SOTN letters carry no outline of their own (it took the row's colour): a dark drop shadow, one letter pixel
 			if (wf != fnt)
 			{
 				double sh = ws;
-				Screen.DrawText(wf, Font.CR_BLACK, ccx - 55 + sh, wy + sh, String.Format("+%d", tr.rowValue[row]),
+				Screen.DrawText(wf, Font.CR_BLACK, ccx - 55 + sh, wy + sh, plus,
 					DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
 					DTA_ScaleX, ws * sx, DTA_ScaleY, ws, DTA_Alpha, alpha * 0.9);
 				Screen.DrawText(wf, Font.CR_BLACK, ccx - 12 + sh, wy + sh, name,
@@ -531,8 +597,8 @@ class RS_ScoreHUD : EventHandler
 					DTA_ScaleX, ws * sx, DTA_ScaleY, ws, DTA_Alpha, alpha * 0.9);
 			}
 			// (owner 23:11: "maybe have the numbers be white and the word be colored")
-			Screen.DrawText(wf, Font.FindFontColor("RSScore_White"), ccx - 55, wy,
-				String.Format("+%d", tr.rowValue[row]),
+			Screen.DrawText(wf, cWhite, ccx - 55, wy,
+				plus,
 				DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true,
 				DTA_ScaleX, ws * sx, DTA_ScaleY, ws, DTA_Alpha, alpha, DTA_ColorOverlay, lit ? 0x70FFFFFF : 0);
 
@@ -543,7 +609,8 @@ class RS_ScoreHUD : EventHandler
 			int ic = row < handler.rowIcon.Size() ? handler.rowIcon[row] : -1;
 			if (ic >= 0)
 			{
-				TextureID it = TexMan.CheckForTexture(String.Format("RSSCCH%02d", ic), TexMan.Type_Any);
+				if (rwIconFor[row] != ic) { rwIconFor[row] = ic; rwIcon[row] = TexMan.CheckForTexture(String.Format("RSSCCH%02d", ic), TexMan.Type_Any); }
+				TextureID it = rwIcon[row];
 				double isz = fnt.GetHeight() * 1.1;
 				double ix = ccx - 55 - isz - 3;
 				if (it.IsValid())

@@ -269,9 +269,9 @@ class RS_ScoreHead : EventHandler
 		return !Kept(v);
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (called by RS_ScoreShots.WorldThingSpawned, the level's one spawn listener, 2026-12-22; it was a listener of its own)
+	void Spawned(Actor a)
 	{
-		let a = e.Thing;
 		if (!a) return;
 		Classes();
 		if (cHitbox && a is cHitbox) keptHb.Push(a);
