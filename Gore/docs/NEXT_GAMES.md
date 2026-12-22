@@ -18,7 +18,13 @@ What he has answered already: small look changes are allowed, each with its own 
 
 ## WHERE IT STANDS
 
-@@STATE@@
+The pack of 12:55 is on **main**, and in RSQTEST. The one batch was run (30 set-ups): 26 passed at once. The other four:
+- Unseen Evil: turning Light Fire Sky off in play broke the game's own fire script. Fixed, passes now.
+- DOOM Infinite: one script error of the game's own (SwitchableLight.SpawnAmbientParticles after a load), there without the pack too.
+- Blade of Agony crashed after the load, and Hocus Doom once out of two: the engine's own bug, `VRMode::SetUp` from `RenderTextureView`, when a camera screen is
+  drawn right after a load or map change. The same without the pack for Blade of Agony (earlier today). Only an engine change can mend it.
+
+NOT tested: the headset, the Quest, netplay. The percentages are the bench's, of the game's logic, not of the whole frame.
 
 | Game | logic saved: at rest / after a fight |
 |---|---|

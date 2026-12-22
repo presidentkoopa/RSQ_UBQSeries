@@ -29,7 +29,8 @@ extend class RSQGO_Manager
 				fsSky = TexMan.CheckForTexture("textures/d64/skybox_fire", TexMan.Type_Any);
 			}
 		}
-		if (!fsCls || now % 7 != 1 || !fsOurs.IsValid() || !fsSky.IsValid()) return;
+		// (not in the first tics: put to sleep before its PostBeginPlay it would never get one, and break when the switch wakes it)
+		if (!fsCls || level.maptime < 8 || now % 7 != 1 || !fsOurs.IsValid() || !fsSky.IsValid()) return;
 		if (!rsqgo_lfx_sky)
 		{
 			if (fsT) { fsT.ChangeStatNum(Thinker.STAT_DEFAULT); fsT = null; }
