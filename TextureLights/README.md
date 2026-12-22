@@ -21,7 +21,6 @@ through the doorway onto the floor. No dynamic light is on.
 | Press Go to a Window (Test and Debug) | You are taken inside the next big window or doorway to the open sky, looking out at it | |
 | Walk into a dark room with lamps in it | The lamps themselves are bright: their own pixels ignore the room's darkness | |
 | Look at the floor near a lamp | Its light lies on the floor in its color, wide and soft under a high lamp, tight under a low one. A wall, a pillar or a door frame in the way leaves a shadow | Light On Floors: On (default) |
-| Look at the wall round a lamp | A glow in the lamp's color | Light On Walls: On (default) |
 | Turn on the game's Dynamic Lights | The lamps nearest you also cast real light, from a pool of 16 | Dynamic Lights: On (default) |
 | Shoot a lamp | It goes out for the rest of the map: sparks, a break, a dark mark | Shoot Out Lamps: On (default) |
 | Throw a switch | The switch's lamp is read again from its new texture | |
@@ -55,7 +54,6 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 | Save My Style |  | Saves your current settings as My Style. Pick My Style in Global Style to get them back. |
 | Texture Lights | On | Every lamp drawn on a wall, floor or ceiling texture gives light. Off removes them all. |
 | Light On Floors | On | Lamps light the floor under and in front of them, and walls and pillars shadow it. It needs no dynamic lights. |
-| Light On Walls | On | A lamp's glow on the wall round it. It needs no dynamic lights. |
 | Dynamic Lights | On | Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on. |
 | Light Through Windows | On | Experimental. With RSQ Environment's weather, daylight spills in at every window and doorway to the open sky, and the sun lands on the floor in the window's shape. |
 | Shoot Out Lamps | On | A shot on a lamp puts it out for the rest of the map. |
@@ -68,7 +66,6 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 | Option | Default | What it does |
 |---|---|---|
 | Range | 1100 (400 to 2000) | Lamps farther than this from every player are not shown. |
-| Lit Stretches At Once | 24 (4 to 40) | The most stretches of lit floor and wall shown at once, nearest first. Each is one draw per eye, however many lamps light it. |
 | Paint Speed | 300 (40 to 1000) | How much light is painted in a tic. Lower is lighter on the Quest; light then takes longer to appear. |
 | Dynamic Lights At Once | 16 (0 to 64) | The most dynamic lights at once, given to the lamps nearest you. |
 | Window Brightness | 1 (0.25 to 2) | Experimental. How bright the sky's light through windows is, the spill and the sun's patches. |
