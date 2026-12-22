@@ -229,7 +229,7 @@ def holo_art():
         import struct, zlib                                 # the picture's own middle, where its actor stands (grAb)
         d = open(f, 'rb').read(); c = b'grAb' + struct.pack('>ii', ox, oy)
         open(f, 'wb').write(d[:33] + struct.pack('>I', 8) + c + struct.pack('>I', zlib.crc32(c)) + d[33:])
-    hues = {'G': (40, 255, 120), 'R': (255, 78, 30), 'Y': (255, 176, 40)}
+    hues = {'G': (40, 255, 120), 'R': (255, 78, 30), 'Y': (255, 176, 40), 'C': (30, 190, 215)}
     for tag, c in hues.items():
         c = np.array(c, float); hot = c + (255 - c) * 0.72
         for wi in range(6):
@@ -275,3 +275,87 @@ def holo_art():
 
 if __name__ == '__main__':
     holo_art()
+
+
+# ---- THE CONTINUE SCREEN (renders 06 and 47): zscript/rsqas/continue.zs, fallmap.zs.
+#   RQHL<c>    flat pieces for lines: Y the way walked, R its end, D a dim line, G a gold one; RQHND a place not taken
+#   RQFIRE<nnn>  THE FIRE that climbs while the count runs down: one film, 3 tics a frame. The first FIRE_COUNT frames
+#              are the ten seconds of the count, the flames rising all the way; the rest are GAME OVER: they flare up
+#              over everything and die down.
+#   models/rsqas/sheet.md3  a unit sheet (64 x 64, foot and left end at its origin), for walls at any tilt
+FIRE_W, FIRE_H, FIRE_COUNT, FIRE_OVER = 112, 72, 117, 46
+def continue_art():
+    import struct, numpy as np
+    from PIL import Image
+    here = os.path.dirname(os.path.abspath(__file__))
+    mod = os.path.join(here, '..', '..', 'ArcadeSystems'); out = os.path.join(mod, 'graphics', 'rsqas')
+    for n, c in {'RQHLY': (255, 214, 40), 'RQHLR': (255, 50, 30), 'RQHLD': (92, 26, 30), 'RQHLG': (255, 208, 64), 'RQHND': (84, 34, 40)}.items():
+        Image.new('RGB', (16, 16), c).save(os.path.join(out, n + '.png'))
+    # the dark behind the page: soft at its sides and top, whole at the floor
+    yy, xx = np.mgrid[0:40, 0:64]
+    soft = np.clip(np.minimum(xx, 63 - xx) / 12.0, 0, 1) * np.clip(yy / 9.0, 0, 1); soft = soft * soft * (3 - 2 * soft)
+    bk = np.zeros((40, 64, 4), np.uint8); bk[..., 3] = (soft * 255).astype(np.uint8)
+    Image.fromarray(bk, 'RGBA').save(os.path.join(out, 'RQHBACK.png'))
+    # the fire: tongues, cut by a slow smoke of noise that streams upward through them
+    rng = np.random.default_rng(1998)
+    W, H = FIRE_W, FIRE_H
+    def field(cx, cy, size=(64, 400)):                      # smooth noise with cells cx by cy dots, asked at any height
+        g = rng.random((size[1], size[0]))
+        def at(xs, ys):
+            fx, fy = xs / cx, ys / cy
+            x0, y0 = np.floor(fx).astype(int), np.floor(fy).astype(int); tx, ty = fx - x0, fy - y0
+            tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+            v = lambda i, j: g[j % size[1], i % size[0]]
+            return (v(x0, y0) * (1 - tx) + v(x0 + 1, y0) * tx) * (1 - ty) + (v(x0, y0 + 1) * (1 - tx) + v(x0 + 1, y0 + 1) * tx) * ty
+        return at
+    big, mid, fine = field(15, 24), field(7, 11), field(3, 5)
+    stops = [(0, (0, 0, 0)), (.12, (40, 4, 6)), (.3, (150, 14, 6)), (.5, (240, 66, 10)), (.7, (255, 150, 26)), (.86, (255, 224, 80)), (1, (255, 252, 214))]
+    pal = np.zeros((256, 3))
+    for i in range(256):
+        v = i / 255
+        for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+            if p0 <= v <= p1: pal[i] = np.array(c0) + (np.array(c1) - np.array(c0)) * (v - p0) / (p1 - p0); break
+    total = FIRE_COUNT + FIRE_OVER
+    def tall(f):                                            # how high the flames stand, in dots, at frame f
+        if f < FIRE_COUNT: return 9 + 41 * (f / FIRE_COUNT) ** 1.15
+        g = (f - FIRE_COUNT) / FIRE_OVER
+        return 50 + 46 * min(1, g / .22) if g < .5 else 96 * max(0, 1 - (g - .5) / .42)
+    n = 0
+    yy, xx = np.mgrid[0:H, 0:W].astype(float); yy = H - 1 - yy        # 0 at the foot
+    for f in range(total):
+        want = max(1.0, tall(f)); t = f * 3.0
+        w = xx + 2.2 * np.sin(yy / 9.0 + f * .21)                     # they sway
+        nz = .56 * big(w, 900 - 0 + yy * .9 - t * 1.0 + 4000) + .30 * mid(w, yy - t * 1.5 + 4000) + .14 * fine(xx, yy - t * 1.9 + 4000)
+        h = yy / want
+        heat = .98 - h * .95 + (nz - .5) * (0.9 + 1.9 * np.clip(h, 0, 1)) - 1.5 * np.clip(h - .95, 0, 9)
+        heat = heat * min(1, want / 6)
+        v = np.clip(heat, 0, 1) ** 1.25
+        v = np.round(v * 22) / 22                                      # in steps, as the series' art is
+        # the two ends of the row of flames thin out, so the sheet has no edge
+        ends = np.clip(np.minimum(np.arange(W), np.arange(W)[::-1]) / 14.0, 0, 1)
+        v = np.clip(v - (1 - ends) * .8, 0, 1)
+        im = Image.fromarray((v * 255).astype(np.uint8), 'P'); im.putpalette(pal.astype(np.uint8).flatten().tolist())
+        im.save(os.path.join(out, 'RQFIRE%03d.png' % n)); n += 1
+    # the unit sheet
+    sys_path = os.path.join(mod, 'models', 'rsqas', 'sheet.md3')
+    q = lambda v: struct.pack('<3hH', *[int(round(x * 64)) for x in v], 0)
+    pts = [(0, 0, 0), (64, 0, 0), (64, 0, 64), (0, 0, 64)]; uv = [(0, 1), (1, 1), (1, 0), (0, 0)]
+    tri = struct.pack('<6i', 0, 1, 2, 0, 2, 3); sh = struct.pack('<64si', b'sheet', 0); st = b''.join(struct.pack('<2f', *u) for u in uv); xyz = b''.join(q(v) for v in pts)
+    ot = 108; osh = ot + len(tri); ost = osh + len(sh); ox = ost + len(st); oe = ox + len(xyz)
+    surf = struct.pack('<4s64s10i', b'IDP3', b'sheet', 0, 1, 1, 4, 2, ot, osh, ost, ox, oe) + tri + sh + st + xyz
+    fr = struct.pack('<10f16s', 0, 0, 0, 64, 0, 64, 0, 0, 0, 91, b'f0')
+    open(sys_path, 'wb').write(struct.pack('<4si64s9i', b'IDP3', 15, b'sheet', 0, 1, 0, 1, 0, 108, 108 + len(fr), 108 + len(fr), 108 + len(fr) + len(surf)) + fr + surf)
+    # its skins: one block a picture
+    a = '// GENERATED by tools/arcade/gen_art.py continue_art: the unit sheet in each size of the hologram\'s wall pictures\n// (hologram.zs) and in each colour of line (fallmap.zs).\n'
+    def block(cls, frame, skin):
+        return 'Model %s\n{\n\tPath "models/rsqas"\n\tModel 0 "sheet.md3"\n\tPath "graphics/rsqas"\n\tSkin 0 "%s.png"\n\tUSEACTORPITCH\n\tUSEACTORROLL\n\tCORRECTPIXELSTRETCH\n\tNOPERPIXELLIGHTING\n\tDONTCULLBACKFACES\n\tFrameIndex BAL1 %s 0 0\n}\n' % (cls, skin, frame)
+    for w in range(6):
+        for h in range(4): a += block('RSQAS_TiltWall', chr(65 + w * 4 + h), 'RQHC%d%d' % (w, h))
+    for i, c in enumerate('YRDG'): a += block('RSQAS_TiltLine', chr(65 + i), 'RQHL' + c)
+    md = os.path.join(mod, 'MODELDEF.txt'); t = open(md).read(); mark = '// GENERATED by tools/arcade/gen_art.py continue_art'
+    if mark in t: t = t[:t.index(mark)]
+    open(md, 'w').write(t.rstrip('\n') + '\n\n' + a)
+    print('continue art', n, 'frames of fire')
+
+if __name__ == '__main__':
+    continue_art()

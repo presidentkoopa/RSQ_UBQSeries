@@ -426,7 +426,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 			for (int c = 0; c <= r; c++)
 			{
 				bool offer = r == run.row && (run.row == 0 || c == prev || c == prev + 1);
-				String tex = offer ? "textures/rsqas/RQAC00.png" : r < run.row ? "textures/rsqas/RQAC03.png" : "textures/rsqas/RQAC05.png";
+				String tex = offer ? "textures/rsqas/RQAC00.png" : run.Took(r, c) ? "textures/rsqas/RQAC03.png" : "graphics/rsqas/RQHND.png";
 				double w = offer ? 12 : 8;
 				Slab(tex, (c - r * 0.5) * 18 - w * 0.5, 8 + r * 16 + w * 0.5, w, w, 64, 16);
 			}

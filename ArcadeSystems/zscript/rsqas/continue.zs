@@ -1,12 +1,12 @@
-// RSQ_ArcadeSystems -- THE CONTINUE SCREEN.
+// RSQ_ArcadeSystems -- THE CONTINUE SCREEN (the owner's renders 06 and 47, 2026-12-22 00:31).
 //
-// The player dies on a ROUTE map: a second later (he has fallen) the words stand in the world in front of where he was
-// looking when he died, low, where a fallen player's eyes are:
-//     CONTINUE? 9          the thin big letters; the digit counts 9 to 0, one a second
-//     ___________          one white rule
-//     PRESS FIRE           the thin small letters
-// He comes back the game's own way (the map restarts) and the words go with the map. At 0 the words become GAME OVER,
-// stand 4 seconds, the route is thrown away and the game goes to the title.
+// The player dies on a ROUTE map: a second later (he has fallen) it stands in the world in front of him:
+//     CONTINUE?  09        the chunky letters and the seven-segment figures; the count goes 9 to 0, one a second
+//     the map he fell on   a hologram tilted up to face him, the way he walked drawn from START to an X (fallmap.zs)
+//     the route            its fifteen places as a tree, the way taken in gold, this map red; ENEMY and TIME
+//     THE FIRE             along the foot of it all, climbing while the count runs down
+// He comes back the game's own way (the map restarts) and all of it goes with the map. At 0 the flames take the page and
+// GAME OVER stands over them as they die down; the route is thrown away and the game goes to the title.
 //
 // Nothing blinks, nothing shakes, the camera is never moved. Monsters, gold, XP and Rank are not touched.
 // A straight map (no route, or not the route's map) shows nothing. In a net game this handler does nothing at all.
@@ -31,15 +31,18 @@ class RSQAS_Continue : EventHandler
 	const FROM = 9;             // the first digit
 	const OVER_HOLD = 35 * 4;   // tics GAME OVER stands
 	const DIST = 160.0;         // how far in front of him the words stand (nearer if a wall is nearer)
-	const NEAR = 40.0;          // never nearer than this
+	const NEAR = 28.0;          // never nearer than this
 	const SC_BIG = 0.50;         // the big chunky letters' scale at DIST (32 pixels tall, 32 apart)
 	const SC_SMALL = 0.50;       // the small chunky letters' scale at DIST (16 pixels tall, 16 apart)
 	const SEG_S = 0.35;          // the seven-segment figures' scale (40 x 88 pixels)
-	const TOP = 58.0;           // the figures' top over the floor, at DIST
-	const RULE_Z = 23.0;        // the red line's top
+	const TOP = 124.0;          // the figures' top over the floor, at DIST
+	const RULE_Z = 90.0;        // the red line's top
 	const RULE_H = 1.2;         // and its thickness
-	const SMALL_Z = 18.0;       // the small line's top
-	const EYE = 6.0;            // a fallen player's eyes over the floor: pulled in, the lines shrink toward this height
+	const SMALL_Z = 86.0;       // the small line's top
+	const PAGE_H = 128.0;       // the whole page's height: a low ceiling makes it smaller, and nearer
+	const FIRE_COUNT = 117;     // the fire's film (tools/arcade/gen_art.py continue_art): the count's frames...
+	const FIRE_ALL = 163;       // ...and with GAME OVER's; 3 tics a frame
+	const EYE_Z = 6.0;           // a fallen player's eyes over the floor: pulled in, the lines shrink toward this height
 
 	enum EPhase { IDLE, FALLING, COUNTING, OVER, GONE, LEAVING };
 	int phase, who, at, count;
@@ -48,7 +51,15 @@ class RSQAS_Continue : EventHandler
 	// where the words stand: the middle of the lines on the floor, the unit vector to the reader's right, the angle the
 	// letters face, and the size (1 at DIST, less when a wall pulled them in)
 	Vector3 mid; Vector2 right; double facing, size;
-	double look;                // where he was looking when he died
+	// THE WAY HE CAME, for the map of where he fell (fallmap.zs): a point every so often while a route map is played
+	Array<double> wayX, wayY, wayZ; Array<int> wayGap;
+	double wayStep;             // how far apart the points are kept; doubled each time there are too many
+	int tracking;               // 0 not known yet, 1 a route map, 2 not
+	RSQAS_MapData data; RSQAS_Page page; RSQAS_FallMap chart;
+	Actor killer;
+	Array<Actor> fire;          // two sheets of flame: one before the map, one behind it
+	DynamicLight fireLight; Actor dark;
+	int fireFrom, killedAt, mapGoes;
 
 	// the route handler's own verdict on this map (handler.zs WorldLoaded: card valid, PLAYING, this very map)
 	bool OnRoute()
@@ -77,7 +88,7 @@ class RSQAS_Continue : EventHandler
 	Actor Put(TextureID tx, double x, double z, double sx, double sy, bool amber = false)
 	{
 		if (!tx.IsValid()) return null;
-		Vector3 p = (mid.x + right.x * x * size, mid.y + right.y * x * size, mid.z + EYE + (z - EYE) * size);
+		Vector3 p = (mid.x + right.x * x * size, mid.y + right.y * x * size, mid.z + EYE_Z + (z - EYE_Z) * size);
 		let g = Actor.Spawn(amber ? "RSQAS_ContGlyph" : "RSQAS_Glyph", p, NO_REPLACE);
 		if (!g) return null;
 		g.angle = facing;
@@ -113,11 +124,12 @@ class RSQAS_Continue : EventHandler
 	}
 	static double Width(String s, String font, double sc) { return s.Length() * ((font == "G") ? 32.0 : 16.0) * sc; }
 
-	// where the words go: in front of where he looked as he died, from where he lies now, pulled in if a wall is nearer (the line's two ends are
-	// tried as well as its middle, so that it does not run into the side of a corridor)
+	// where the page stands: in front of where he is looking now, from where he lies, pulled in if a wall is nearer (its two
+	// ends are tried as well as its middle, so that it does not run into the side of a corridor) and made smaller under
+	// a low ceiling
 	void Place(PlayerPawn mo)
 	{
-		double a = look;
+		double a = mo.angle;
 		Vector3 eye = (mo.pos.x, mo.pos.y, mo.floorz + 32);
 		double half = 100.0;
 		double spread = atan2(half, DIST);
@@ -128,28 +140,138 @@ class RSQAS_Continue : EventHandler
 			if (e < d) d = e;
 		}
 		d = clamp(d, NEAR, DIST);
+		for (int n = 0; n < 2; n++)
+		{
+			double room = 1e9;
+			for (int s = 1; s <= 3; s++)
+			{
+				Vector2 q = mo.pos.xy + (cos(a), sin(a)) * (d * s / 3.0);
+				let sec = level.PointInSector(q);
+				room = min(room, sec.ceilingplane.ZatPoint(q) - mo.floorz);
+			}
+			d = clamp(min(d, DIST * (room - 2) / PAGE_H), NEAR, DIST);
+		}
 		size = d / DIST;
 		facing = a + 180;
 		right = (cos(a - 90), sin(a - 90));
 		mid = (mo.pos.x + cos(a) * d, mo.pos.y + sin(a) * d, mo.floorz);
+		page = new("RSQAS_Page");
+		page.mid = mid; page.right = right; page.near = (-cos(a), -sin(a)); page.facing = facing; page.size = size; page.eye = EYE_Z;
+		page.stretch = level.pixelstretch;
+	}
+
+	// ---- the way he came
+	void Track()
+	{
+		if (level.maptime < 6 || level.maptime % 4) return;
+		if (tracking == 0) { tracking = OnRoute() ? 1 : 2; wayStep = 48; }
+		if (tracking != 1) return;
+		PlayerPawn mo = null;
+		for (int i = 0; i < MAXPLAYERS && !mo; i++) if (playeringame[i]) mo = players[i].mo;
+		if (!mo || mo.health <= 0) return;
+		int n = wayX.Size();
+		double far = n ? (mo.pos.xy - (wayX[n - 1], wayY[n - 1])).Length() : 1e9;
+		if (far < wayStep && !(n && abs(mo.floorz - wayZ[n - 1]) > 40)) return;
+		Mark(mo, n && far > max(400.0, wayStep * 2));
+		if (wayX.Size() < 300) return;
+		// too many: every second one goes (never one that begins again after a teleport)
+		for (int i = wayX.Size() - 2; i > 0; i -= 2)
+			if (!wayGap[i]) { wayX.Delete(i); wayY.Delete(i); wayZ.Delete(i); wayGap.Delete(i); }
+		wayStep *= 2;
+	}
+	void Mark(Actor mo, bool gap) { wayX.Push(mo.pos.x); wayY.Push(mo.pos.y); wayZ.Push(mo.floorz); wayGap.Push(gap ? 1 : 0); }
+
+	// ---- THE ROUTE: its fifteen places as a tree, the way taken in gold, the map he fell on red
+	void Tree(RSQAS_Run run, double cx, double z0)
+	{
+		if (!run || !run.valid) return;
+		for (int r = 0; r < RSQAS_Run.ROWS; r++)
+			for (int c = 0; c <= r; c++)
+			{
+				double x = cx + (c - r * 0.5) * 13.5, z = z0 + r * 11.0;
+				for (int s = 0; s < 2 && r + 1 < RSQAS_Run.ROWS; s++)
+				{
+					double x1 = cx + (c + s - (r + 1) * 0.5) * 13.5, z1 = z + 11.0;
+					bool took = run.Took(r, c) && run.Took(r + 1, c + s) && r + 1 <= run.row;
+					double w = took ? 1.3 : 0.5;
+					Vector3 a = (x, z, -0.8), b = (x1, z1, -0.8), run2 = b - a, up = (-run2.y, run2.x, 0);
+					up /= up.Length();
+					let g = page.Sheet("RSQAS_TiltLine", took ? 3 : 2, a - up * w * 0.5, b - up * w * 0.5, up, w);
+					if (g) words.Push(g);
+				}
+				bool here = r == run.row && c == run.col, took = run.Took(r, c) && r <= run.row;
+				double w = here ? 6.5 : took ? 5.5 : 4;
+				Put(TexMan.CheckForTexture(here ? "textures/rsqas/RQAC02.png" : took ? "textures/rsqas/RQAC03.png" : "graphics/rsqas/RQHND.png", TexMan.Type_Any),
+					x - w * 0.5, z + w * 0.5, w / (here || took ? 64.0 : 16.0), w / 16.0);
+			}
+	}
+
+	// ---- the fire: it climbs while the count runs down, and takes the page at 0
+	void LightFire()
+	{
+		// a dark sheet behind it all, so that a bright room does not wash the lights out
+		dark = Actor.Spawn("RSQAS_Dark", page.At(-130, 134, -34), NO_REPLACE);
+		if (dark) { dark.angle = facing; dark.picnum = TexMan.CheckForTexture("graphics/rsqas/RQHBACK.png", TexMan.Type_Any); dark.scale = (260.0 / 64 * size, 134.0 / 40 * size); dark.alpha = 0.8; }
+		for (int i = 0; i < 2; i++)
+		{
+			let g = Actor.Spawn("RSQAS_HoloPiece", page.At(-112, 0, i ? -26 : 46), NO_REPLACE);
+			if (!g) continue;
+			g.angle = facing; g.scale = (224.0 / 112 * size, 126.0 / 72 * size);
+			g.alpha = i ? 0.35 : 0.8;
+			if (i) g.bXFlip = true;
+			fire.Push(g);
+		}
+		fireLight = DynamicLight(Actor.Spawn("PointLight", page.At(0, 20, 60), NO_REPLACE));
+		if (fireLight) { fireLight.args[0] = 255; fireLight.args[1] = 96; fireLight.args[2] = 24; fireLight.args[3] = 0; }
+		fireFrom = level.maptime;
+	}
+	void Burn()
+	{
+		if (fire.Size() == 0) return;
+		int f = min((level.maptime - fireFrom) / 3, FIRE_ALL - 1);
+		for (int i = 0; i < fire.Size(); i++)
+		{
+			if (!fire[i]) continue;
+			int n = i ? min(f + 5, FIRE_ALL - 1) : f;
+			fire[i].picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQFIRE%03d.png", n), TexMan.Type_Any);
+			fire[i].SetZ(mid.z + EYE_Z + (126.0 - EYE_Z) * size);       // (a sheet hangs from its top)
+		}
+		if (dark && f > FIRE_COUNT) dark.alpha = 0.8 * (FIRE_ALL - 1 - f) / (FIRE_ALL - FIRE_COUNT);
+		if (fireLight) fireLight.args[3] = int(clamp((f < FIRE_COUNT ? 30 + 110.0 * f / FIRE_COUNT : 200.0 * (FIRE_ALL - f) / (FIRE_ALL - FIRE_COUNT)) * size, 0, 200));
+	}
+	void PutOut()
+	{
+		for (int i = 0; i < fire.Size(); i++) if (fire[i]) fire[i].Destroy();
+		fire.Clear();
+		if (dark) dark.Destroy();
+		if (fireLight) fireLight.Destroy();
+		if (chart) chart.Wipe();
+		chart = null;
 	}
 
 	void ShowCount()
 	{
 		Wipe();
-		// CONTINUE? and two figures, centred together: 144 + 12 + 14 + 3 + 14
-		double x = Line("CONTINUE?", -93.5, TOP - 8, "G", SC_BIG);
-		Put(Seg(0), x + 12, TOP, SEG_S, SEG_S);
-		digit = Put(Seg(count), x + 12 + 40 * SEG_S + 3, TOP, SEG_S, SEG_S);
-		Put(TexMan.CheckForTexture("RQAC02", TexMan.Type_Any), -93.5, RULE_Z, 187.0 / 64.0, RULE_H / 16.0);
-		Line("PRESS FIRE", -Width("PRESS FIRE", "A", SC_SMALL) * 0.5, SMALL_Z, "A", SC_SMALL);
+		Line("CONTINUE?", -96, TOP - 6, "G", SC_BIG);
+		Put(Seg(0), 64, TOP, SEG_S, SEG_S);
+		digit = Put(Seg(count), 64 + 40 * SEG_S + 3, TOP, SEG_S, SEG_S);
+		Put(TexMan.CheckForTexture("RQAC02", TexMan.Type_Any), -96, RULE_Z, 192.0 / 64.0, RULE_H / 16.0);
+		// the right-hand side: the route, and how far this map was got through
+		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		RSQAS_Run run = h ? h.run : null;
+		Tree(run, 64, 38);
+		Line("PRESS FIRE", 64 - Width("PRESS FIRE", "A", 0.36) * 0.5, TOP - 36, "A", 0.36);
+		int t = killedAt / 35;
+		Line(String.Format("ENEMY %5s", String.Format("%d/%d", level.killed_monsters, level.total_monsters)), 34, 31, "W", 0.32);
+		Line(String.Format("TIME  %5s", String.Format("%d:%02d", t / 60, t % 60)), 34, 24, "W", 0.32);
 	}
 
 	override void WorldLoaded(WorldEvent e)
 	{
 		// a save made while the words stood brings them and this handler's state back as they were; anything else starts clean
 		if (e.IsSaveGame) return;
-		phase = IDLE; words.Clear(); digit = null;
+		phase = IDLE; words.Clear(); digit = null; fire.Clear(); fireLight = null; dark = null; chart = null; data = null; killer = null;
+		tracking = 0; wayX.Clear(); wayY.Clear(); wayZ.Clear(); wayGap.Clear();
 		// the room after GAME OVER: nothing is built or offered, the game goes on to the title
 		let st = RSQAS_ContinueOver(StaticEventHandler.Find("RSQAS_ContinueOver"));
 		if (!st || !st.toTitle) return;
@@ -165,7 +287,10 @@ class RSQAS_Continue : EventHandler
 		if (multiplayer || phase != IDLE) return;
 		if (!OnRoute()) return;
 		who = e.PlayerNumber;
-		look = players[who].mo ? players[who].mo.angle : 0;
+		killedAt = level.maptime;
+		killer = players[who].attacker;
+		if (players[who].mo) Mark(players[who].mo, false);
+		data = RSQAS_MapData.Read(level.MapName, RSQAS_RoomArt.SkillBit());
 		phase = FALLING;
 		at = level.maptime + APPEAR;
 		Console.Printf("RSQAS continue: the player fell on route map %s", level.MapName);
@@ -173,7 +298,10 @@ class RSQAS_Continue : EventHandler
 
 	override void WorldTick()
 	{
+		if (phase == IDLE && !multiplayer) Track();
 		if (phase == IDLE || phase == GONE || multiplayer) return;
+		if (chart) chart.Step();
+		Burn();
 		if (phase == LEAVING)
 		{
 			phase = GONE;
@@ -185,8 +313,9 @@ class RSQAS_Continue : EventHandler
 		// up again without a map restart (a resurrection): the words go, and a later death counts afresh
 		if (!mo || mo.health > 0 || players[who].playerstate != PST_DEAD)
 		{
-			if (phase != OVER) { Wipe(); phase = IDLE; Console.Printf("RSQAS continue: the player is up again, the words are gone"); return; }
+			if (phase != OVER) { Wipe(); PutOut(); phase = IDLE; Console.Printf("RSQAS continue: the player is up again, the words are gone"); return; }
 		}
+		if (phase == OVER && chart && level.maptime >= mapGoes) { chart.Wipe(); chart = null; }
 		if (level.maptime < at) return;
 		if (phase == FALLING)
 		{
@@ -194,6 +323,14 @@ class RSQAS_Continue : EventHandler
 			Place(mo);
 			count = FROM;
 			ShowCount();
+			if (data && data.ok)
+			{
+				chart = RSQAS_FallMap.Stand(page, data, -40, 48, 4, 112, 106, 260);
+				chart.Marks(data, killer);
+				chart.Way(wayX, wayY, wayZ, wayGap);
+				Console.Printf("RSQAS continue: the map of the fall: %d walls, the way in %d pieces from %d points", chart.wall.Size(), chart.trail.Size(), wayX.Size());
+			}
+			LightFire();
 			phase = COUNTING;
 			at = level.maptime + SECOND;
 			Console.Printf("RSQAS continue: CONTINUE? %d (%.0f units ahead, size %.2f)", count, DIST * size, size);
@@ -209,7 +346,9 @@ class RSQAS_Continue : EventHandler
 				return;
 			}
 			Wipe();
-			Line("GAME OVER", -Width("GAME OVER", "G", 0.62) * 0.5, TOP, "G", 0.62);
+			// the flames take the page: they stand over it now, and the map goes in them
+			Line("GAME OVER", -Width("GAME OVER", "W", 1.3) * 0.5, 84, "W", 1.3);     // (white: the big letters are the flames' own colours)
+			mapGoes = level.maptime + 26;
 			phase = OVER;
 			at = level.maptime + OVER_HOLD;
 			Console.Printf("RSQAS continue: GAME OVER");

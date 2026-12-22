@@ -309,7 +309,7 @@ class RSQAS_Hologram play
 		a.ChangeStatNum(Thinker.STAT_INFO);
 	}
 
-	void Step()
+	virtual void Step()
 	{
 		age++;
 		if (!risen)

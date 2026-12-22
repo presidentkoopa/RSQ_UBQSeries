@@ -437,6 +437,7 @@ class RSQAS_Handler : EventHandler
 		if (leaving || !run || !run.valid) return;
 		if (!resume) { run.col = run.row == 0 ? 0 : prevCol + (right ? 1 : 0); }
 		run.state = RSQAS_Run.PLAYING;
+		run.path[run.row] = run.col;
 		run.Save();
 		String m = run.Current();
 		if (!LevelInfo.MapExists(m))

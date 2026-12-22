@@ -1,0 +1,3 @@
+nosave noarchive int fallt_at = 400;
+nosave noarchive float fallt_ang = -1;
+nosave noarchive bool fallt_home = true;

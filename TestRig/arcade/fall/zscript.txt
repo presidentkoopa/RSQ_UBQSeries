@@ -1,0 +1,39 @@
+version "4.14"
+// TEST ONLY, never ships: on any map but the room and the title the player is slid in straight lines (through walls)
+// from item to item, some monsters are killed, and at tic fallt_at a monster kills him: the continue screen's map, its
+// way walked and its lights have something to show.
+class FALLT : EventHandler
+{
+	Array<Actor> goals; int g; Vector3 home;
+	override void WorldTick()
+	{
+		let mo = players[0].mo;
+		if (!mo || level.MapName.Left(5) ~== "RSQAR" || level.MapName ~== "TITLEMAP") return;
+		// (the rig's camera looks north whatever the player does: the dead are kept facing it)
+		if (mo.health <= 0) { players[0].attacker = null; mo.A_SetAngle(90); return; }
+		if (level.maptime == 8)
+		{
+			home = mo.pos;
+			let it = ThinkerIterator.Create("Inventory"); Actor a; int n = 0;
+			while (a = Actor(it.Next())) if (!Inventory(a).owner && n++ % 5 == 0) goals.Push(a);
+			mo.bNoClip = true;
+			let mt = ThinkerIterator.Create("Actor"); n = 0;
+			while (a = Actor(mt.Next())) if (a.bIsMonster && n++ % 3 == 0) a.DamageMobj(mo, mo, 10000, 'Telefrag');
+		}
+		if (level.maptime > 8 && g < goals.Size())
+		{
+			if (!goals[g]) { g++; return; }
+			Vector2 d = goals[g].pos.xy - mo.pos.xy;
+			if (d.Length() < 24) { g++; return; }
+			d = d.Unit() * 20;
+			mo.SetOrigin((mo.pos.x + d.x, mo.pos.y + d.y, mo.floorz), true);
+		}
+		if (level.maptime != CVar.FindCVar("fallt_at").GetInt()) return;
+		mo.bNoClip = false;
+		if (CVar.FindCVar("fallt_home").GetBool()) mo.SetOrigin(home, false);
+		double t = CVar.FindCVar("fallt_ang").GetFloat(); if (t >= 0) mo.A_SetAngle(t);
+		Actor by = null, a; let it = ThinkerIterator.Create("Actor");
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && (!by || a.Distance2D(mo) < by.Distance2D(mo))) by = a;
+		mo.DamageMobj(by, by, 10000, 'Hitscan');
+	}
+}

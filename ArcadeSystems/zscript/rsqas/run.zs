@@ -30,12 +30,17 @@ class RSQAS_Run
 	// death's restart leaves the map the same way an exit does).
 	int tKills, tTics, tCont, tScore;     // enemies killed, tics played, continues used, the score at the last map's end
 	int pKills, pTics, pScore;            // the map just left
+	int path[5];                          // the column taken in each row so far, -1 not yet (the route's tree)
+
+	// was this place on the way taken?
+	clearscope bool Took(int r, int c) const { return r >= 0 && r < ROWS && path[r] == c; }
 
 	static clearscope int Index(int r, int c) { return r * (r + 1) / 2 + c; }
 
 	static clearscope RSQAS_Run Load()
 	{
 		let r = new("RSQAS_Run");
+		for (int i = 0; i < ROWS; i++) r.path[i] = -1;
 		let cv = CVar.FindCVar(CARD);
 		if (!cv) return r;
 		Array<String> f;
@@ -45,10 +50,11 @@ class RSQAS_Run
 		{
 			Array<String> t;
 			f[6].Split(t, ",");
-			if (t.Size() == 7)
+			if (t.Size() == 7 || t.Size() == 8)
 			{
 				r.tKills = t[0].ToInt(10); r.tTics = t[1].ToInt(10); r.tCont = t[2].ToInt(10); r.tScore = t[3].ToInt(10);
 				r.pKills = t[4].ToInt(10); r.pTics = t[5].ToInt(10); r.pScore = t[6].ToInt(10);
+				if (t.Size() == 8) for (int i = 0; i < t[7].Length() && i < ROWS; i++) r.path[i] = t[7].ByteAt(i) - 48;
 			}
 		}
 		r.seed = f[1].ToInt(10); r.row = f[2].ToInt(10); r.col = f[3].ToInt(10); r.state = f[4].ToInt(10);
@@ -64,8 +70,10 @@ class RSQAS_Run
 		if (!cv) return;
 		String m = "";
 		for (int i = 0; i < maps.Size(); i++) m = m .. (i ? "," : "") .. maps[i];
-		cv.SetString(String.Format("%d|%d|%d|%d|%d|%s|%d,%d,%d,%d,%d,%d,%d", CARDVER, seed, row, col, state, m,
-			tKills, tTics, tCont, tScore, pKills, pTics, pScore));
+		String way = "";
+		for (int i = 0; i < ROWS && path[i] >= 0; i++) way = way .. path[i];
+		cv.SetString(String.Format("%d|%d|%d|%d|%d|%s|%d,%d,%d,%d,%d,%d,%d,%s", CARDVER, seed, row, col, state, m,
+			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way));
 	}
 
 	static void Clear()
