@@ -273,18 +273,20 @@ def bake_hand(s):
     # A GUN'S GRIP, FITTED. A grip is solved on Forge2's hand; this suit's fingers are half as long again, so with the
     # same turns they would stand off the handle. Each joint of a grip (not of the five standing poses) closes further,
     # until this body's bones lie on the handle the grip was solved on (fit_curl). The thumb's base is left as solved.
-    rots = {}
-    for name in HAND_POSES:
-        rots[name] = dict(HAND_ROT[name])
-        if name not in FITTED or not FBX_BONE: continue
+    def fitted(rot, big=1.0):
+        """`rot` closed onto the handle it was solved on, for this body's bones. `big`: the size of the hand it was solved on, Forge2's being 1."""
+        out = dict(rot)
         for i in range(5):
             (fl, ft), sl_, st = FBX_BONE[i], bone_cm[i], thick_cm[i]
+            fl = [x * big for x in fl]; ft = ft * big
             for k in range(3):
                 if i == 0 and k == 0: continue
-                q = HAND_ROT[name][(i, k)]; deg = quat_deg(q)
+                q = rot[(i, k)]; deg = quat_deg(q)
                 most = max(quat_deg(HAND_ROT['fist'][(i, k)]) * 1.1, deg) if i else 60.0
                 a, b, a2, b2 = (fl[0], fl[0], fl[0], sl_[0]) if k == 0 else (fl[k - 1], fl[k], sl_[k - 1], sl_[k])
-                if deg >= 3.0: rots[name][(i, k)] = quat_scaled(q, fit_curl(deg, a, b, a2, b2, ft, st, most) / deg)
+                if deg >= 3.0: out[(i, k)] = quat_scaled(q, fit_curl(deg, a, b, a2, b2, ft, st, most) / deg)
+        return out
+    rots = {name: fitted(HAND_ROT[name]) if name in FITTED and FBX_BONE else dict(HAND_ROT[name]) for name in HAND_POSES}
     # into the controller's frame, at Forge2's seat: the handle lies under the fingers' first bones, as far along this
     # hand's first bone as it was along that hand's
     home = Rg @ (base[2] - P0)                                               # the middle knuckle: Forge2's hand space starts there
@@ -292,8 +294,8 @@ def bake_hand(s):
     off = (GRIP - H2C @ hold) * U
     to_ctl = lambda q: (((q - home) @ MIRROR * HAND_SIZE) @ H2C.T + off) @ MIRROR
     turn = lambda q: ((q @ MIRROR) @ H2C.T) @ MIRROR
-    fp, fn = [], []
-    for name in HAND_POSES:
+    def posed(rot):
+        """The hand with its fifteen joints turned by `rot`: points and normals, the palm where it was."""
         wf = [(np.eye(3), pivots[0])]
         for i in range(5):
             R = np.eye(3)
@@ -301,12 +303,16 @@ def bake_hand(s):
                 j = 1 + 3 * i + k
                 c = pivots[j] if k == 0 else wf[j - 1][1] + R @ (pivots[j] - pivots[j - 1])
                 Fm = frames[(i, k)]
-                R = R @ (MIRROR @ Fm @ quat_mat(rots[name][(i, k)]) @ Fm.T @ MIRROR)
+                R = R @ (MIRROR @ Fm @ quat_mat(rot[(i, k)]) @ Fm.T @ MIRROR)
                 wf.append((R, c))
         p = np.zeros_like(v0); n = np.zeros_like(n0)                         # skin it here, once, instead of in the engine
         for j, (R, c) in enumerate(wf):
             w = wj[:, j:j + 1]
             p += w * ((v0 - pivots[j]) @ R.T + c); n += w * (n0 @ R.T)
+        return p, n
+    fp, fn = [], []
+    for name in HAND_POSES:
+        p, n = posed(rots[name])
         fp.append(to_ctl(p)); fn.append(turn(n))
     save(pn, fp, fn, used, t, HAND_POSES)
     A = limb['arm_' + sl]
@@ -316,6 +322,7 @@ def bake_hand(s):
         # world, so a wrist that should be inside the forearm's end would be drawn on top of it.
         along = ((v0 - Rg @ (H0 - P0)) @ MIRROR)[:, 0] * HAND_SIZE / U
         HELD.update(pos=[q / U for q in fp], nrm=fn, used=used, tris=t[~(along[t] < FOREARM_PAST).all(1)], wrist=wrist / U)
+        HELD.update(posed=posed, fitted=fitted, home=home, wrist0=Rg @ (H0 - P0), bone_cm=bone_cm, thick_cm=thick_cm)   # for a set whose hands are somewhere else (BD22, below)
         print('hand_r: middle finger %.1f cm (Forge2\'s hand: %.1f), %d poses, %d fitted to it' % (sum(bone_cm[2]), sum(FBX_BONE[2][0]) if FBX_BONE else 0, len(HAND_POSES), len([n for n in HAND_POSES if n in FITTED])))
     return dict(wrist=wrist, hinge=turn(Rg @ A['hf']))
 hands = {s.lower(): bake_hand(s) for s in 'RL'}
@@ -331,6 +338,49 @@ json.dump(dict(poses=HAND_POSES, wrist_cm=[round(float(x), 3) for x in HELD['wri
                modeldef='Scale -1.0 1.0 1.0 / Offset 0.0 -30.0 -5.0, as every held model made in the controller\'s frame'),
           open(os.path.join(OUT, 'tools', 'hand.json'), 'w'), indent=1)
 print('held_hand.md3: %d poses, wrist at (%s) cm' % (len(HAND_POSES), ', '.join('%.2f' % x for x in HELD['wrist'])))
+
+# ---------------------------------------------------------------- BD22 VR Reloaded: this body's hand in each of its hands' places
+# BD22 VR Reloaded draws the FBX hand as 36 models, each frame the hand in one pose, where one gun wants it, all with one
+# fit and one skin. tools/bd22_solve.py read every frame back as data (bd22/frames.json: where the palm is, the fifteen
+# turns). Here this body's own hand is written in each of those poses and places, under the same model names, with this
+# body's skin under their skin's name: an add-on pk3 loaded after BD22 VR Reloaded, which is not changed (bd22/README.md).
+# BD22's hand is the FBX hand drawn about a third bigger than Forge2's, and its guns are sized for that. This body's hand
+# stays its own size (it has to meet this body's forearm) and is put on the handle: the handle is where it was, as thick
+# as it was, and the fingers close onto it (fit_curl) as for any other gun.
+BDF = os.path.join(OUT, 'bd22', 'frames.json')
+if os.path.exists(BDF) and FBX_BONE:
+    bd = json.load(open(BDF)); S = bd['scale']
+    bdir = os.path.join(OUT, 'bd22', 'pk3', 'models', 'rsq', 'fbx'); os.makedirs(os.path.join(bdir, 'tones'), exist_ok=True)
+    for f in os.listdir(bdir):
+        if f.endswith('.md3'): os.remove(os.path.join(bdir, f))
+    bone_g, thick_g = HELD['bone_cm'], HELD['thick_cm']
+    hold_g = np.array([HOLD[0] * bone_g[2][0] / FBX_BONE[2][0][0], S * (HOLD[1] - FBX_BONE[2][1] / 2) + thick_g[2] / 2, 0.0])   # cm from this hand's middle knuckle to the handle's middle
+    # the skin: only the part of the body's picture the hand uses, so a phone does not hold the whole suit twice
+    from PIL import Image as _I
+    hu = uv[HELD['used']]; im = _I.open(os.path.join(MDIR, SKIN)).convert('RGB'); Wd, Ht = im.size
+    x0, y0 = int(max(np.floor(hu[:, 0].min() * Wd) - 4, 0)), int(max(np.floor(hu[:, 1].min() * Ht) - 4, 0))
+    x1, y1 = int(min(np.ceil(hu[:, 0].max() * Wd) + 4, Wd)), int(min(np.ceil(hu[:, 1].max() * Ht) + 4, Ht))
+    crop = im.crop((x0, y0, x1, y1)); buv = (hu * (Wd, Ht) - (x0, y0)) / (x1 - x0, y1 - y0)
+    crop.save(os.path.join(bdir, 'fbx_hand.png'))
+    for tone in range(1, 18): crop.save(os.path.join(bdir, 'tones', 'fbx_hand_t%02d.png' % tone))     # BD22's "Hand Skin Tone" option swaps the skin for one of these: a gauntlet has no skin tone
+    table = {}
+    for name, mdl in sorted(bd['models'].items()):
+        fit = not name.startswith('fbx_oh_')                 # the free hand and the hand holding a magazine or a shell are not a grip on a handle
+        side = np.array([1.0, -1.0, 1.0]) if mdl['left'] else np.ones(3)
+        fp, fn, rows = [], [], []
+        for fr in mdl['frames']:
+            rot = {(i, k): np.array(fr['rot'][3 * i + k]) for i in range(5) for k in range(3)}
+            p, n = HELD['posed'](HELD['fitted'](rot, S) if fit else rot)
+            M = np.array(fr['M']); Rm = M[:, :3] / S; c = M[:, :3] @ HOLD + M[:, 3]
+            place = lambda q: (((q - HELD['home']) * HAND_SIZE / U - hold_g) @ Rm.T + c) * side
+            fp.append(place(p)); fn.append((n @ Rm.T) * side)
+            rows.append(dict(name=fr['name'], wrist=[round(float(x), 3) for x in place(HELD['wrist0'])]))
+        tr = HELD['tris'][:, ::-1] if mdl['left'] else HELD['tris']
+        write_md3(os.path.join(bdir, name + '.md3'), fp, fn, buv, tr, 'fbx_hand.png', [r['name'] for r in rows], name)
+        table[name] = dict(left=mdl['left'], fitted=fit, frames=rows)
+    json.dump(dict(source=bd['source'], note='wrist: where this body\'s wrist joint is in each frame, the model\'s own units (cm), before the block\'s Offset', models=table),
+              open(os.path.join(OUT, 'bd22', 'hands.json'), 'w'), indent=1)
+    print('bd22: %d models, %d frames of this body\'s hand; skin %d x %d of the body\'s %d x %d' % (len(table), sum(len(m['frames']) for m in table.values()), x1 - x0, y1 - y0, Wd, Ht))
 
 # ---------------------------------------------------------------- texture, constants, the placeholder sprite
 img, _ = read_vtf(TEX)

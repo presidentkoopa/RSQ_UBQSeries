@@ -1,0 +1,1326 @@
+{
+ "source": "RSQ_BD_VR_Reloaded 3.0.6.16 (099dbff), solved on Forge2 940c4ba",
+ "note": "wrist: where this body's wrist joint is in each frame, the model's own units (cm), before the block's Offset",
+ "models": {
+  "fbx_b1_L": {
+   "left": true,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Brutal_sup",
+     "wrist": [
+      5.196,
+      6.8,
+      -4.487
+     ]
+    },
+    {
+     "name": "Flamet_sup",
+     "wrist": [
+      40.93,
+      4.389,
+      -13.635
+     ]
+    }
+   ]
+  },
+  "fbx_b1_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Brutal_gun",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    },
+    {
+     "name": "Flamet_gun",
+     "wrist": [
+      -2.73,
+      -0.16,
+      -2.26
+     ]
+    },
+    {
+     "name": "Brutal_sqz",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    },
+    {
+     "name": "Flamet_sqz",
+     "wrist": [
+      -2.729,
+      -0.16,
+      -2.261
+     ]
+    }
+   ]
+  },
+  "fbx_b2_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "SMG_trg",
+     "wrist": [
+      2.069,
+      -1.029,
+      -2.625
+     ]
+    },
+    {
+     "name": "SMG_sqz",
+     "wrist": [
+      2.069,
+      -1.029,
+      -2.625
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_b3_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "MP40_trg",
+     "wrist": [
+      2.078,
+      -0.561,
+      -2.685
+     ]
+    },
+    {
+     "name": "MP40_sqz",
+     "wrist": [
+      2.078,
+      -0.561,
+      -2.684
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_b4_BrutalRevolver_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "BrutalRevolver_",
+     "wrist": [
+      1.894,
+      -0.378,
+      -3.443
+     ]
+    },
+    {
+     "name": "BrutalRevolver_",
+     "wrist": [
+      1.894,
+      -0.378,
+      -3.443
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_b4_Revolver_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Revolver_trg",
+     "wrist": [
+      2.001,
+      -0.56,
+      -3.087
+     ]
+    },
+    {
+     "name": "Revolver_sqz",
+     "wrist": [
+      2.001,
+      -0.559,
+      -3.087
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_b4_Rifle_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Rifle_trg",
+     "wrist": [
+      2.069,
+      -0.707,
+      -2.723
+     ]
+    },
+    {
+     "name": "Rifle_sqz",
+     "wrist": [
+      2.069,
+      -0.707,
+      -2.723
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_BFG10k_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "BFG10k_trg",
+     "wrist": [
+      2.078,
+      -0.083,
+      -2.411
+     ]
+    },
+    {
+     "name": "BFG10k_sqz",
+     "wrist": [
+      2.078,
+      -0.083,
+      -2.412
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_BIG_FUCKING_GUN_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "BIG_FUCKING_GUN",
+     "wrist": [
+      2.085,
+      -0.28,
+      -2.516
+     ]
+    },
+    {
+     "name": "BIG_FUCKING_GUN",
+     "wrist": [
+      2.085,
+      -0.28,
+      -2.516
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_BrutalAxe_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "BrutalAxe_trg",
+     "wrist": [
+      1.76,
+      -1.536,
+      -3.678
+     ]
+    },
+    {
+     "name": "BrutalAxe_sqz",
+     "wrist": [
+      1.759,
+      -1.535,
+      -3.678
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_Chain_saw_rear_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Chain_saw__trg",
+     "wrist": [
+      0.603,
+      -1.733,
+      -5.456
+     ]
+    },
+    {
+     "name": "Chain_saw__sqz",
+     "wrist": [
+      0.603,
+      -1.733,
+      -5.456
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_DSweap_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "DSweap_trg",
+     "wrist": [
+      1.975,
+      -1.978,
+      -2.0
+     ]
+    },
+    {
+     "name": "DSweap_sqz",
+     "wrist": [
+      1.975,
+      -1.978,
+      -1.999
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_Devastator_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Devastator_trg",
+     "wrist": [
+      2.119,
+      -0.62,
+      -1.538
+     ]
+    },
+    {
+     "name": "Devastator_sqz",
+     "wrist": [
+      2.119,
+      -0.62,
+      -1.538
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_GrenadeLauncher_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "GrenadeLauncher",
+     "wrist": [
+      0.176,
+      0.903,
+      -5.68
+     ]
+    },
+    {
+     "name": "GrenadeLauncher",
+     "wrist": [
+      0.176,
+      0.904,
+      -5.68
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_HellishMissileLauncher_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "HellishMissileL",
+     "wrist": [
+      2.135,
+      -0.677,
+      -2.019
+     ]
+    },
+    {
+     "name": "HellishMissileL",
+     "wrist": [
+      2.135,
+      -0.677,
+      -2.019
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_IncendiaryLauncher_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "IncendiaryLaunc",
+     "wrist": [
+      0.087,
+      1.28,
+      -5.578
+     ]
+    },
+    {
+     "name": "IncendiaryLaunc",
+     "wrist": [
+      0.087,
+      1.28,
+      -5.577
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_MG42_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "MG42_trg",
+     "wrist": [
+      2.111,
+      -0.491,
+      -2.429
+     ]
+    },
+    {
+     "name": "MG42_sqz",
+     "wrist": [
+      2.111,
+      -0.491,
+      -2.429
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_Machinegun_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Machinegun_trg",
+     "wrist": [
+      2.041,
+      -0.66,
+      -2.895
+     ]
+    },
+    {
+     "name": "Machinegun_sqz",
+     "wrist": [
+      2.041,
+      -0.659,
+      -2.895
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_Minigun_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Minigun_trg",
+     "wrist": [
+      2.102,
+      -0.434,
+      -2.403
+     ]
+    },
+    {
+     "name": "Minigun_sqz",
+     "wrist": [
+      2.102,
+      -0.434,
+      -2.402
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_NukeLauncher_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "NukeLauncher_tr",
+     "wrist": [
+      2.108,
+      -0.275,
+      -1.541
+     ]
+    },
+    {
+     "name": "NukeLauncher_sq",
+     "wrist": [
+      2.108,
+      -0.275,
+      -1.541
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_Plasma_Gun_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Plasma_Gun_trg",
+     "wrist": [
+      2.114,
+      -0.584,
+      -2.373
+     ]
+    },
+    {
+     "name": "Plasma_Gun_sqz",
+     "wrist": [
+      2.114,
+      -0.584,
+      -2.373
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_RailGun_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "RailGun_trg",
+     "wrist": [
+      2.09,
+      -0.833,
+      -2.549
+     ]
+    },
+    {
+     "name": "RailGun_sqz",
+     "wrist": [
+      2.09,
+      -0.833,
+      -2.548
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_Rocket_Launcher_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Rocket_Launcher",
+     "wrist": [
+      2.104,
+      -0.593,
+      -2.447
+     ]
+    },
+    {
+     "name": "Rocket_Launcher",
+     "wrist": [
+      2.104,
+      -0.593,
+      -2.448
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_SSG_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "SSG_trg",
+     "wrist": [
+      0.601,
+      0.699,
+      -5.351
+     ]
+    },
+    {
+     "name": "SSG_sqz",
+     "wrist": [
+      0.601,
+      0.699,
+      -5.351
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_hv_Unmaker_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Unmaker_trg",
+     "wrist": [
+      1.898,
+      -2.198,
+      -2.236
+     ]
+    },
+    {
+     "name": "Unmaker_sqz",
+     "wrist": [
+      1.898,
+      -2.198,
+      -2.236
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_melee_Chain_saw_sup_L": {
+   "left": true,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Chain_saw_sup",
+     "wrist": [
+      2.078,
+      1.038,
+      -2.628
+     ]
+    }
+   ]
+  },
+  "fbx_melee_DSweap_sup_L": {
+   "left": true,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "DSweap_sup",
+     "wrist": [
+      2.076,
+      1.036,
+      -2.63
+     ]
+    }
+   ]
+  },
+  "fbx_nade_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "HandGrenades_tr",
+     "wrist": [
+      2.068,
+      -1.033,
+      -2.623
+     ]
+    },
+    {
+     "name": "HandGrenades_sq",
+     "wrist": [
+      2.068,
+      -1.033,
+      -2.623
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_oh_free_R": {
+   "left": false,
+   "fitted": false,
+   "frames": [
+    {
+     "name": "free_open",
+     "wrist": [
+      -2.433,
+      -0.237,
+      -1.664
+     ]
+    },
+    {
+     "name": "free_fist",
+     "wrist": [
+      -2.108,
+      -0.347,
+      -2.264
+     ]
+    },
+    {
+     "name": "free_pinch",
+     "wrist": [
+      -1.926,
+      -0.4,
+      -2.451
+     ]
+    }
+   ]
+  },
+  "fbx_oh_hold_R": {
+   "left": false,
+   "fitted": false,
+   "frames": [
+    {
+     "name": "rsr01_Rifle",
+     "wrist": [
+      -1.955,
+      -1.312,
+      -2.194
+     ]
+    },
+    {
+     "name": "rsr02_BrutalPis",
+     "wrist": [
+      -1.765,
+      0.003,
+      -2.044
+     ]
+    },
+    {
+     "name": "rsr03_BrutalSMG",
+     "wrist": [
+      -1.724,
+      -0.244,
+      -2.147
+     ]
+    },
+    {
+     "name": "rsr04_MP40",
+     "wrist": [
+      -1.602,
+      -0.27,
+      -1.725
+     ]
+    },
+    {
+     "name": "rsr05_AssaultSh",
+     "wrist": [
+      -2.844,
+      -1.27,
+      -2.036
+     ]
+    },
+    {
+     "name": "rsr06_RailGun",
+     "wrist": [
+      -2.57,
+      -1.478,
+      -1.567
+     ]
+    },
+    {
+     "name": "rsr07_Plasma_Gu",
+     "wrist": [
+      -3.447,
+      -0.622,
+      -2.036
+     ]
+    },
+    {
+     "name": "rsr08_Sniper",
+     "wrist": [
+      -2.037,
+      0.29,
+      -1.777
+     ]
+    },
+    {
+     "name": "rsr09_Rocket_La",
+     "wrist": [
+      -2.886,
+      -0.668,
+      -1.631
+     ]
+    },
+    {
+     "name": "rsr10_MG42",
+     "wrist": [
+      -2.611,
+      -1.15,
+      -2.11
+     ]
+    },
+    {
+     "name": "rsr11_Flamethro",
+     "wrist": [
+      -3.655,
+      -0.597,
+      -1.419
+     ]
+    },
+    {
+     "name": "rsr12_Incendiar",
+     "wrist": [
+      -2.885,
+      0.299,
+      -2.009
+     ]
+    },
+    {
+     "name": "rsr13_Unmaker",
+     "wrist": [
+      -1.987,
+      0.323,
+      -1.908
+     ]
+    },
+    {
+     "name": "rsr14_Devastato",
+     "wrist": [
+      -2.253,
+      0.139,
+      -1.019
+     ]
+    },
+    {
+     "name": "rsr15_NukeLaunc",
+     "wrist": [
+      -2.143,
+      -0.069,
+      -2.365
+     ]
+    },
+    {
+     "name": "rsr16_HellishMi",
+     "wrist": [
+      -1.735,
+      -0.085,
+      -1.94
+     ]
+    },
+    {
+     "name": "rsr17_Minigun",
+     "wrist": [
+      -2.129,
+      -0.268,
+      -1.494
+     ]
+    },
+    {
+     "name": "rsr18_Machinegu",
+     "wrist": [
+      -2.629,
+      -1.765,
+      -1.758
+     ]
+    },
+    {
+     "name": "rsb01_SSG",
+     "wrist": [
+      -1.019,
+      -0.116,
+      -2.226
+     ]
+    },
+    {
+     "name": "rsb02_GrenadeLa",
+     "wrist": [
+      -1.7,
+      -0.034,
+      -1.594
+     ]
+    },
+    {
+     "name": "rsb03_Revolver",
+     "wrist": [
+      -1.964,
+      -0.697,
+      -2.118
+     ]
+    },
+    {
+     "name": "rsb10_BrutalRev",
+     "wrist": [
+      -1.647,
+      0.349,
+      -1.386
+     ]
+    },
+    {
+     "name": "rsb11_BrutalRev",
+     "wrist": [
+      -1.004,
+      -0.26,
+      -2.352
+     ]
+    },
+    {
+     "name": "rsp01_Shot_Gun",
+     "wrist": [
+      -0.99,
+      -0.133,
+      -2.166
+     ]
+    },
+    {
+     "name": "rsm_M203_round",
+     "wrist": [
+      -1.971,
+      0.436,
+      -2.623
+     ]
+    }
+   ]
+  },
+  "fbx_r4_FlameCannon_under40_L": {
+   "left": true,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "FlameCannon_und",
+     "wrist": [
+      40.968,
+      4.47,
+      -13.691
+     ]
+    }
+   ]
+  },
+  "fbx_r4_Minigun_bar_L": {
+   "left": true,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Minigun_bar",
+     "wrist": [
+      40.954,
+      4.507,
+      -13.732
+     ]
+    }
+   ]
+  },
+  "fbx_r9_Sniper_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Sniper_trg",
+     "wrist": [
+      2.077,
+      -0.701,
+      -2.731
+     ]
+    },
+    {
+     "name": "Sniper_sqz",
+     "wrist": [
+      2.077,
+      -0.701,
+      -2.731
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_s192_L": {
+   "left": true,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "SSG",
+     "wrist": [
+      20.533,
+      11.112,
+      -4.958
+     ]
+    },
+    {
+     "name": "Shot_Gun",
+     "wrist": [
+      42.667,
+      11.913,
+      -1.74
+     ]
+    },
+    {
+     "name": "AssaultShotgun",
+     "wrist": [
+      43.789,
+      13.353,
+      -5.12
+     ]
+    },
+    {
+     "name": "Rifle",
+     "wrist": [
+      43.201,
+      10.224,
+      3.02
+     ]
+    },
+    {
+     "name": "Devastator",
+     "wrist": [
+      40.405,
+      11.336,
+      3.377
+     ]
+    },
+    {
+     "name": "IncendiaryLaunc",
+     "wrist": [
+      47.823,
+      18.742,
+      -9.051
+     ]
+    },
+    {
+     "name": "GrenadeLauncher",
+     "wrist": [
+      28.294,
+      12.992,
+      -9.119
+     ]
+    },
+    {
+     "name": "Rocket_Launcher",
+     "wrist": [
+      26.222,
+      1.832,
+      10.894
+     ]
+    },
+    {
+     "name": "Plasma_Gun",
+     "wrist": [
+      44.648,
+      12.311,
+      0.027
+     ]
+    },
+    {
+     "name": "RailGun",
+     "wrist": [
+      45.102,
+      12.069,
+      1.288
+     ]
+    },
+    {
+     "name": "Sniper",
+     "wrist": [
+      32.585,
+      9.224,
+      7.307
+     ]
+    },
+    {
+     "name": "MG42",
+     "wrist": [
+      31.01,
+      2.703,
+      7.135
+     ]
+    },
+    {
+     "name": "Machinegun",
+     "wrist": [
+      41.422,
+      8.036,
+      0.366
+     ]
+    },
+    {
+     "name": "NukeLauncher",
+     "wrist": [
+      22.795,
+      14.229,
+      4.729
+     ]
+    },
+    {
+     "name": "BFG10k",
+     "wrist": [
+      23.202,
+      15.191,
+      2.397
+     ]
+    },
+    {
+     "name": "BIG_FUCKING_GUN",
+     "wrist": [
+      24.615,
+      14.987,
+      1.205
+     ]
+    },
+    {
+     "name": "Unmaker",
+     "wrist": [
+      31.4,
+      8.588,
+      0.595
+     ]
+    },
+    {
+     "name": "HellishMissileL",
+     "wrist": [
+      33.798,
+      12.842,
+      -9.814
+     ]
+    },
+    {
+     "name": "BrutalAxe",
+     "wrist": [
+      5.186,
+      5.187,
+      -4.16
+     ]
+    }
+   ]
+  },
+  "fbx_sg_AssaultShotgun_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "AssaultShotgun_",
+     "wrist": [
+      1.042,
+      0.271,
+      -4.976
+     ]
+    },
+    {
+     "name": "AssaultShotgun_",
+     "wrist": [
+      1.042,
+      0.271,
+      -4.976
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  },
+  "fbx_sg_Shot_Gun_R": {
+   "left": false,
+   "fitted": true,
+   "frames": [
+    {
+     "name": "Shot_Gun_trg",
+     "wrist": [
+      1.176,
+      0.47,
+      -4.719
+     ]
+    },
+    {
+     "name": "Shot_Gun_sqz",
+     "wrist": [
+      1.176,
+      0.47,
+      -4.72
+     ]
+    },
+    {
+     "name": "PISTOL_chk",
+     "wrist": [
+      2.07,
+      -1.029,
+      -2.626
+     ]
+    }
+   ]
+  }
+ }
+}

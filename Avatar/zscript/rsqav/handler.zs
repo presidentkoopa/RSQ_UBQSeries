@@ -31,6 +31,18 @@
 // ONE PLAYER, ONE MACHINE. Hand and head tracking exist only for the player at this machine (survey
 // 22_NETPLAY_SYNC), so only that player gets a body, and not in a net game unless rsqav_netplay.
 
+// A SET WHOSE HANDS MOVE. A wrist line of RSQAVHND is one place a class. A set that draws its hands somewhere else from
+// one moment to the next (BD22 VR Reloaded: a hand model a gun, a frame a pose, the other hand come to the gun or
+// holding a magazine) makes a class of this instead, in its own pk3. The handler makes one object of every such class
+// it finds and asks it each tic, before it looks at RSQAVHND.
+class RSQAV_WristSource play
+{
+	// role 0 the gun hand, 1 the other. Answer 0: nothing to say. 1: the set is drawing this hand, its wrist `at`
+	// centimetres in THIS hand's controller's frame (x along the aim, y left, z up; as drawn for a right hand).
+	// 2: the same, but drawn on the OTHER hand's controller (a hand brought to the gun).
+	virtual int, Vector3 Wrist(PlayerInfo p, int role) { return 0, (0, 0, 0); }
+}
+
 class RSQAV_Handler : EventHandler
 {
 	enum EPart
@@ -411,6 +423,9 @@ class RSQAV_Handler : EventHandler
 	// is the one hand you see and the arm meets it. Every lump of the name is read; a later line for a class wins.
 	// "main" is the gun hand (ReadyWeapon), "off" the other (OffhandWeapon).
 	transient bool gunRead;
+	transient Array<RSQAV_WristSource> wristSrc;    // every set that says where its hands are tic by tic
+	transient Vector3 ctlAt0, ctlX0, ctlY0, ctlZ0, ctlAt1, ctlX1, ctlY1, ctlZ1;    // each controller's frame as last worked out (0 right, 1 left)
+	transient bool ctlHas0, ctlHas1;
 	transient Map<Name, int> gunLine;        // class name + ":0" or ":1" -> index into gunWrist
 	transient Array<double> gunWrist;        // x, y, z a line
 	transient Array<int> gunPose;            // a line's pose (a frame of the hand), or -1 for a line that gives a wrist
@@ -420,6 +435,12 @@ class RSQAV_Handler : EventHandler
 	private void ReadGunHands()
 	{
 		gunRead = true;
+		wristSrc.Clear();
+		for (int i = 0; i < AllClasses.Size(); i++)
+		{
+			class<RSQAV_WristSource> c = (class<RSQAV_WristSource>)(AllClasses[i]);
+			if (c != null && c != "RSQAV_WristSource") wristSrc.Push(RSQAV_WristSource(new(c)));
+		}
 		gunSeen[0] = null; gunSeen[1] = null; gunFound[0] = -1; gunFound[1] = -1;
 		int l = -1;
 		while ((l = Wads.FindLump("RSQAVHND", l + 1, Wads.AnyNamespace)) >= 0)
@@ -669,6 +690,8 @@ class RSQAV_Handler : EventHandler
 			double ha, hpi, hr;
 			int pose = 1;                                    // relax
 			int gun = -1;                                    // a line of RSQAVHND: the gun in this hand draws its own
+			int srcMode = 0;                                 // a set that says where this hand is, this tic (RSQAV_WristSource)
+			Vector3 srcAt;
 			Vector3 gunAt, gunX, gunY, gunZ;
 			if (!tracked)
 			{
@@ -686,7 +709,11 @@ class RSQAV_Handler : EventHandler
 				// rig against the weapon the engine draws there; hw_openxrdevice.cpp:446-466).
 				// The position goes through the series' hand sync: the field is only as fresh as the last FRAME,
 				// and the pawn has walked on since (handsync.zs).
-				gun = GunHand(p, isMain ? 0 : 1);
+				for (int k = 0; k < wristSrc.Size() && srcMode == 0; k++)
+				{
+					if (wristSrc[k] != null) [srcMode, srcAt] = wristSrc[k].Wrist(p, isMain ? 0 : 1);
+				}
+				gun = srcMode == 0 ? GunHand(p, isMain ? 0 : 1) : -1;
 				int asked = -1;
 				if (gun >= 0 && gunPose[gun] >= 0)
 				{
@@ -746,6 +773,8 @@ class RSQAV_Handler : EventHandler
 				Vector3 cyv = RSQAV_M.AxY(cy, cp, cr);
 				Vector3 cz = RSQAV_M.AxZ(cy, cp, cr);
 				gunAt = hv; gunX = cx; gunY = cyv; gunZ = cz;        // the controller itself, for a gun's own wrist (below)
+				if (sd == 0) { ctlAt0 = hv; ctlX0 = cx; ctlY0 = cyv; ctlZ0 = cz; ctlHas0 = true; }
+				else { ctlAt1 = hv; ctlX1 = cx; ctlY1 = cyv; ctlZ1 = cz; ctlHas1 = true; }
 				handPos = hv + cx * (F(cvGF, 0.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, 0.0) * cm);       // the hand piece is made in the controller's own frame: these only tune it
 				ha = cy - sign * F(cvHY, 0.0);
 				hpi = cp + F(cvHP, 0.0);
@@ -763,6 +792,19 @@ class RSQAV_Handler : EventHandler
 				// controller's frame, sized as the engine sizes a held model (a right hand's; the left is its mirror)
 				double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
 				wrist = gunAt + (gunX * gunWrist[gun * 3] + gunY * (gunWrist[gun * 3 + 1] * (sd == 0 ? 1.0 : -1.0)) + gunZ * gunWrist[gun * 3 + 2]) * hs;
+			}
+			else if (srcMode == 1)
+			{
+				double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
+				wrist = gunAt + (gunX * srcAt.x + gunY * (srcAt.y * (sd == 0 ? 1.0 : -1.0)) + gunZ * srcAt.z) * hs;
+			}
+			else if (srcMode == 2 && (sd == 0 ? ctlHas1 : ctlHas0))
+			{
+				// this hand is drawn on the other hand's controller (it has come to the gun): the arm goes there.
+				// When the other hand is the left one its frame is from the tic before: it is worked out second.
+				double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
+				if (sd == 0) wrist = ctlAt1 + (ctlX1 * srcAt.x - ctlY1 * srcAt.y + ctlZ1 * srcAt.z) * hs;
+				else wrist = ctlAt0 + (ctlX0 * srcAt.x + ctlY0 * srcAt.y + ctlZ0 * srcAt.z) * hs;
 			}
 
 			// a shoulder shrugs toward a reach it cannot quite make
@@ -796,8 +838,8 @@ class RSQAV_Handler : EventHandler
 				Place(pHand, handPos, ha, hpi, hr, s, ps);
 				if (parts[pHand] != null)
 				{
-					parts[pHand].frame = gun >= 0 ? 2 : pose;
-					if (gun >= 0) parts[pHand].bOnlyVisibleInMirrors = true;
+					parts[pHand].frame = (gun >= 0 || srcMode > 0) ? 2 : pose;
+					if (gun >= 0 || srcMode > 0) parts[pHand].bOnlyVisibleInMirrors = true;
 				}
 			}
 			else Drop(pHand);
