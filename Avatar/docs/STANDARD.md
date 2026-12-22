@@ -97,6 +97,13 @@ forearm and upper arm are two layers of the weapon in that hand (`zscript/rsqav/
 where the controller is. On the rig, standing, twisted, left-handed and running, the arm stays on the hand in every frame.
 Your Body > Test and Debug > **Locked Arms** switches it off.
 
+**A gun steadied with both hands.** While the other hand's grip button is held near the gun (Two-Hand Grip, on by default), the engine
+aims the gun from hand to hand and draws nothing that belongs to the off-hand weapon: that hand and its whole arm were gone. Now the body's own pieces
+carry that arm then (`armlayer.zs` `Steady`, `MODELDEF.<ext>steady`, written by `armlayer.py`), and its own bare hand too when no gun has the hand.
+A set that draws a hand on the front of its gun says so through its wrist source (mode 2) and the arm goes there: B.J.'s guns and Jones's do.
+For the one tic it takes the scripts to hear of it, that hand is still missing.
+
+
 A weapon joins in three steps: its class is listed under "arm" in `tools/bodies/<body>.json`; its `ModifyBobLayer3D` hands
 layers `ArmNow.FIRST` to `LAST` to `ArmNow.Place3D`; `own.zs` `ArmLayer` says yes to it. `tools/armlayer.py <body>` then
 writes the two models and a MODELDEF block for each class (a held model belongs to the class that draws it).
