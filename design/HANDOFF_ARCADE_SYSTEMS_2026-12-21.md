@@ -355,6 +355,13 @@
 >   always ours at first". Answered: no limit (`Wads.GetLumpContainer` groups songs by file, so each pack is a station); packs that
 >   replace the same lump name: only the last loaded is reachable; a script can't hear the music, so the scope and pulse need
 >   `song_reader/beat_reader.py`'s table (ours: the real wave, baked).
+> - **GAME OVER as a triptych (owner 2026-12-22 09:16; "thoughts?").** "when the continue runs out and the game over appears and
+>   we fade to white, let's have the GAME OVER smoothly move to the top center... tryptch... the left side counts up total stats
+>   like time, kills, damamge, shots, jumps, crouches, all sorts of wacky shit im sure we can track like 50 things. and we pick
+>   four or five goofy ones in addition to the ones that matter. on the right side we enter a 3 character handle for our score,
+>   which is tallied above it from 0 smoothly up... instead of the cyberdemon, we can have our Avatar standing looking solemn."
+>   Offered: the goofy ones are the run's most extreme, not random; one tracker feeds this, the stat wall and the gun bench.
+>   Order offered: hallways, tracker + GAME OVER, stat wall, radio, bench.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
