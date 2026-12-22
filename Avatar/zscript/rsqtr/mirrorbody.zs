@@ -118,7 +118,7 @@ class RSQTR_MirrorBody : EventHandler
 	private transient Array<RSQTR_LayerMemo> memo;   // per layer id: the frame last looked up, and its block
 	private transient RSQTR_LayerTable table;
 	private transient int lastWant;            // 0 none yet (a new level or a load), 1 off, 2 on
-	transient bool handIn[2];                  // a stand-in draws the hand too (0 the gun hand, 1 the other): the body's own closed hand stays out of the mirror (rsqav/handler.zs)
+	transient int handIn[2];                   // how many hands the stand-ins draw at each controller (0 the gun hand's, 1 the other's): rsqav/handler.zs leaves the body's own closed hand out of the mirror then
 
 	override void WorldTick()
 	{
@@ -127,7 +127,8 @@ class RSQTR_MirrorBody : EventHandler
 		let pmo = p ? p.mo : null;
 		// "the torso is on" is RSQ Avatar's own torso now (2026-12-21: it was the rig's, rsqtr_vest): the piece exists while it is worn
 		let av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
-		bool want = pmo && pmo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true) && av && av.parts[RSQAV_Handler.P_TORSO] != null;
+		// (whether or not the holsters are on: 2026-12-22, with Holsters off the gun was missing from the mirror)
+		bool want = pmo && pmo.health > 0 && av && av.parts[RSQAV_Handler.P_TORSO] != null;
 		// THE RIG'S OWN MIRROR SHOWS WHAT YOU HOLD (owner 2026-12-15 03:42: "it would be extremely helpful if we could see
 		// weapons in hand in mirror"): while the copy of you stands (RSQTR_Mirror.upTic: the Mirror, Show On My Body, the
 		// Tutorial's figure) the stand-ins are made with the torso off too, and the copy wears their reflections
@@ -147,7 +148,7 @@ class RSQTR_MirrorBody : EventHandler
 		}
 
 		for (int i = 0; i < shows.Size(); i++) if (shows[i]) shows[i].used = false;
-		handIn[0] = handIn[1] = false;
+		handIn[0] = handIn[1] = 0;
 		if (held)
 		{
 			if (!table) table = RSQTR_LayerTable.Load();
@@ -176,7 +177,7 @@ class RSQTR_MirrorBody : EventHandler
 				let sh = ShowFor(s.ID, pmo);
 				if (!sh) continue;
 				sh.Stand(pmo, s, off, m.sc, m.off, cls, spr, fr);
-				if (m.hand == 1) handIn[off ? 1 : 0] = true;
+				if (m.hand == 1) handIn[off ? 1 : 0]++;
 				sh.used = true;
 			}
 		}

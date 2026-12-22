@@ -969,7 +969,8 @@ class RSQAV_Handler : EventHandler
 					if (drawn) parts[pHand].bOnlyVisibleInMirrors = true;
 					// (and where the copy of what it holds brings the hand along, that one is the hand in the mirror: mirrorbody.zs)
 					let mb = drawn ? RSQTR_MirrorBody(RSQTR_CvKeep.Handler("RSQTR_MirrorBody")) : null;
-					parts[pHand].bInvisible = mb && mb.handIn[role];
+					// A hand that has come to the other one's gun is the second hand there
+					parts[pHand].bInvisible = mb && (srcMode == 2 ? mb.handIn[1 - role] >= 2 : mb.handIn[role] >= 1);
 				}
 			}
 			else Drop(pHand);

@@ -144,3 +144,24 @@ r.y = asin(-c3.y), r.x = atan2(c3.x, c3.z), r.z = atan2(c1.y, c2.y); t is each c
 with a turning point C (`ModifyBobPivotLayer3D`: Jones's guns kick about his wrist) is drawn at C + R(v + t - C), for every layer, so
 there t is C plus each column dotted with (w.y, w.z, -w.x) - C; `Place3D` asks the weapon for it. The blocks
 carry NoInterpolation: the 26 frames are lengths, and the engine would blend one into the next.
+
+## The Wall Mirror (2026-12-22)
+
+Face a plain wall and pick **Wall Mirror** (Your Body page; or bind the key): that wall is a mirror until you pick it again. It is stock
+QuestZDoom's own mirror (`Line_Mirror`, line special 182), which the renderer looks for every frame and a script may set, so it has depth in a
+headset and works on any map (`rsqav/wallmirror.zs`: one at a time, kept in a save, the same wall on every machine in a netgame).
+
+The engine draws nothing you *hold* in a mirror, so each held layer gets a stand-in there (`rsqtr/mirrorbody.zs`), only while something reflects.
+For that a pack has to list what its hands hold: `RSQTRLAY.<ext>`, written from its MODELDEFs by
+
+    python3 Avatar/tools/held.py <body>      "held" and "heldhand" in the body's config; Jones's build writes his own (weapons/jones/held.py)
+
+`own.zs` `HeldAs` says what a layer is for a mirror (B.J.'s bending hands: their frozen twins). Where the list has the pack's real hand on the
+gun, that hand is in the mirror; everywhere else the body's plain closed hand is, its wrist on the arm's end.
+
+**A new body: look at him in it.** What it showed on the first day, none of it visible from inside: two bodies with blank eyes (the iris is a picture of
+its own, laid over the white: `picture()` in their bakers), shoulders torn open (a body whose file holds its arms straight out is cut with them down
+and forward now: `ARMS_DOWN`, `ARMS_FORE`), and a scrap of collar tied to an arm.
+
+RS_Avatar's mirror was tried beside it on 17.3 and not taken: a camera picture is no mirror to the engine, so it shows the sprite marine and not the
+body, flat, and only when playing alone.

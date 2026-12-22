@@ -21,6 +21,14 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - LegenDoom 3.0 is known now. It costs little to begin with: 9 to 13% less.
 - Not tested: the headset, Quest, netplay.
 
+## 2026-12-22 The Wall Mirror, on all five bodies (rig-run, not headset tested)
+
+- **Wall Mirror** (Your Body page, or bind the key): face a plain wall and pick it, and that wall is a real mirror, with depth, until you pick it
+  again. Your whole 3D body is in it, with the guns in your hands and your hands on them. Any map. The old Mirror row is now called Floating Copy.
+- What it showed, fixed: Simon and Little Mac had no irises in their eyes; their shoulders and Jones's were torn open; a scrap of collar floated by
+  Jones's neck; B.J.'s wrist was a ball too big for his glove; the stand-in hand hung beside the arm's end on every body.
+- A mirror draws the room twice while you look at it: take it down when you are done, on a Quest above all.
+
 ## 2026-12-22 The five bodies: both hands on a gun, trigger fingers, damage, shine (rig-run, not headset tested)
 
 All five: the Doom Slayer, B.J. Blazkowicz, Indiana Jones, Simon Belmont, Little Mac. New rows on their Your Body page.
