@@ -1,0 +1,338 @@
+// MTO LIQUIDS by MObreck, whole (owner 2026-12-22: "do not fuck with those"): its splashes, its floors, its names. The one change:
+// every floor is "optional", so a game without a flat (Doom 1 has no RROCK) says nothing about it. The actors: zscript/rsenv/mto.zs.
+
+// Splashes ----------------------------------------------------------------
+
+splash MOWater
+{
+   smallclass     MOBlueSplashBase
+   smallclip      12
+   smallsound     mto/water
+
+   baseclass      MOBlueSplashBase
+   chunkclass     MOBlueSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/water
+   noalert
+}
+
+splash MOYellowWater
+{
+   smallclass     MOYellowSplashBase
+   smallclip      12
+   smallsound     mto/water
+
+   baseclass      MOYellowSplashBase
+   chunkclass     MOYellowSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/water
+   noalert
+}
+
+splash MOGreenGoo
+{
+   smallclass     MOGreenSplashBase
+   smallclip      12
+   smallsound     mto/muck
+
+   baseclass      MOGreenSplashBase
+   chunkclass     MOGreenSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/muck
+   noalert
+}
+
+splash MOGunkGoo
+{
+   smallclass     MOGunkSplashBase
+   smallclip      12
+   smallsound     mto/muck
+
+   baseclass      MOGunkSplashBase
+   chunkclass     MOGunkSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/muck
+   noalert
+}
+
+splash MORedGoo
+{
+   smallclass     MORedSplashBase
+   smallclip      12
+   smallsound     mto/muck
+
+   baseclass      MORedSplashBase
+   chunkclass     MORedSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/muck
+   noalert
+}
+
+splash MOBrownWater
+{
+   smallclass     MOBrownSplashBase
+   smallclip      12
+   smallsound     mto/water
+
+   baseclass      MOBrownSplashBase
+   chunkclass     MOBrownSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/water
+   noalert
+}
+
+splash MOBrownGoo
+{
+   smallclass     MOBrownSplashBase
+   smallclip      12
+   smallsound     mto/muck
+
+   baseclass      MOBrownSplashBase
+   chunkclass     MOBrownSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/muck
+   noalert
+}
+
+splash MOMilkGoo
+{
+   smallclass     MOMilkSplashBase
+   smallclip      12
+   smallsound     mto/water
+
+   baseclass      MOMilkSplashBase
+   chunkclass     MOMilkSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/water
+   noalert
+}
+
+splash MOPurpleGoo
+{
+   smallclass     MOPurpleSplashBase
+   smallclip      12
+   smallsound     mto/muck
+
+   baseclass      MOPurpleSplashBase
+   chunkclass     MOPurpleSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/muck
+   noalert
+}
+
+splash MOBlackGoo
+{
+   smallclass     MOBlackSplashBase
+   smallclip      12
+   smallsound     mto/muck
+
+   baseclass      MOBlackSplashBase
+   chunkclass     MOBlackSplash
+   chunkxvelshift   8
+   chunkyvelshift   8
+   chunkzvelshift   8
+   chunkbasezvel   2
+   sound         mto/muck
+   noalert
+}
+
+splash MOLava
+{
+   smallclass     MOLavaSplash
+   smallclip      12
+   smallsound     mto/lava
+
+   baseclass      MOLavaSplash
+   chunkclass     MOLavaSmoke
+   chunkxvelshift   -1
+   chunkyvelshift   -1
+   chunkzvelshift   7
+   chunkbasezvel   1
+   sound         mto/lava
+   noalert
+}
+
+splash MOYellowLava
+{
+   smallclass     MOLavaYellow
+   smallclip      12
+   smallsound     mto/lava
+
+   baseclass      MOLavaYellow
+   chunkclass     MOLavaSmoke
+   chunkxvelshift   -1
+   chunkyvelshift   -1
+   chunkzvelshift   7
+   chunkbasezvel   1
+   sound         mto/lava
+   noalert
+}
+
+// Terrain types -----------------------------------------------------------
+
+terrain MOWater
+{
+	splash			MOWater
+	footclip		10
+	liquid
+}
+
+terrain MOYellowWater
+{
+	splash			MOYellowWater
+	footclip		10
+	liquid
+}
+
+terrain MOGreenGoo
+{
+	splash			MOGreenGoo
+	footclip		10
+	liquid
+}
+
+terrain MOGunkGoo
+{
+	splash			MOGunkGoo
+	footclip		10
+	liquid
+}
+
+terrain MORedGoo
+{
+	splash			MORedGoo
+	footclip		10
+	liquid
+}
+
+terrain MOBrownWater
+{
+	splash			MOBrownWater
+	footclip		10
+	liquid
+}
+
+terrain MOBrownGoo
+{
+	splash			MOBrownGoo
+	footclip		10
+	liquid
+}
+
+terrain MOMilkGoo
+{
+	splash			MOMilkGoo
+	footclip		10
+	liquid
+}
+
+terrain MOPurpleGoo
+{
+	splash			MOPurpleGoo
+	footclip		10
+	liquid
+}
+
+terrain MOBlackGoo
+{
+	splash			MOBlackGoo
+	footclip		10
+	liquid
+}
+
+terrain MOLava
+{
+	splash			MOLava
+	footclip		10
+	liquid
+}
+
+terrain MOYellowLava
+{
+	splash			MOYellowLava
+	footclip		10
+	liquid
+}
+
+terrain MOLavaSolid
+{
+	splash			MOLava
+}
+
+// Floor -> terrain mappings -----------------------------------------------
+
+floor optional FWATER1 MOWater
+floor optional FWATER2 MOWater
+floor optional FWATER3 MOWater
+floor optional FWATER4 MOWater
+floor optional NUKAGE1 MOGreenGoo
+floor optional NUKAGE2 MOGreenGoo
+floor optional NUKAGE3 MOGreenGoo
+floor optional BLOOD1 MORedGoo
+floor optional BLOOD2 MORedGoo
+floor optional BLOOD3 MORedGoo
+floor optional SLIME01 MOBrownWater
+floor optional SLIME02 MOBrownWater
+floor optional SLIME03 MOBrownWater
+floor optional SLIME04 MOBrownWater
+floor optional SLIME05 MOBrownGoo
+floor optional SLIME06 MOBrownGoo
+floor optional SLIME07 MOBrownGoo
+floor optional SLIME08 MOBrownGoo
+floor optional RROCK01 MOLavaSolid
+floor optional RROCK05 MOLavaSolid
+floor optional RROCK06 MOLavaSolid
+floor optional RROCK07 MOLavaSolid
+floor optional RROCK08 MOLavaSolid
+floor optional SLIME09 MOLavaSolid
+floor optional SLIME10 MOLavaSolid
+floor optional SLIME11 MOLavaSolid
+floor optional SLIME12 MOLavaSolid
+floor optional LAVA1 MOLava
+floor optional LAVA2 MOLava
+floor optional LAVA3 MOLava
+floor optional LAVA4 MOLava
+
+//FreedOOM extras
+floor optional SWATER1 MOYellowWater
+floor optional SWATER2 MOYellowWater
+floor optional SWATER3 MOYellowWater
+floor optional SWATER4 MOYellowWater
+
+//Eviternity extras
+floor optional OBLODA01 MORedGoo
+floor optional ONUKEA01 MOGreenGoo
+floor optional OSLUDG01 MOGunkGoo
+floor optional OWATER01 MOWater
+floor optional OICYWA01 MOMilkGoo
+floor optional OGOOPY01 MOPurpleGoo
+floor optional OTAR__01 MOBlackGoo
+floor optional OLAVAC01 MOLava
+floor optional OLAVAD01 MOYellowLava

@@ -161,10 +161,7 @@ $alias    rsenv/door/heavyclose doors/dr1_clos
 $pitchset rsenv/door/heavyclose 0.88 0.92
 $limit    rsenv/door/heavyclose 2
 
-// a thing falling into a liquid (splash.zs): Heretic's and Hexen's splashes, by way of MObreck's MTO Liquids
-rsenv/splash/water  "sounds/rsenv/splash/water.wav"
-rsenv/splash/lava   "sounds/rsenv/splash/lava.wav"
-rsenv/splash/muck   "sounds/rsenv/splash/muck.wav"
-$limit rsenv/splash/water 4
-$limit rsenv/splash/lava 3
-$limit rsenv/splash/muck 4
+// MTO Liquids by MObreck: its three sounds (Heretic's and Hexen's), its names
+mto/water  "sounds/mto/DSWATER.lmp"
+mto/lava   "sounds/mto/DSLAVA.lmp"
+mto/muck   "sounds/mto/DSMUCK.lmp"

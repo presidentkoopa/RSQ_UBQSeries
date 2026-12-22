@@ -10,7 +10,7 @@ nosave bool  rsenv_world       = true;   // World: wall, floor and ceiling textu
 nosave float rsenv_pops        = 6.0;    // Liquid Pops: pops a second near you (particles), 0 none
 nosave bool  rsenv_palette     = false;  // 30th Anniversary Palette: Doom II's 30th-anniversary palette as a colour grade (a full-screen pass per eye while on)
 nosave float rsenv_palette_amt = 0.75;   // Palette Strength, 0.1..1 (bound to the shader in GLDEFS.rsenv)
-nosave bool  rsenv_splash      = true;   // Liquid Splashes: what falls into a liquid splashes, by its weight, in the liquid's color (splash.zs, TERRAIN.rsenv)
+nosave bool  rsenv_splash      = true;   // Liquid Splashes: MTO Liquids by MObreck, whole (mto.zs, TERRAIN.mto)
 nosave bool  rsenv_windows     = true;   // Open Windows: windows with nothing in them can be climbed through (windows.zs)
 nosave bool  rsenv_debug       = false;  // print each map's emitter count and build time
 

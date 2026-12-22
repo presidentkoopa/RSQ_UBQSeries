@@ -50,8 +50,7 @@ class RSEnv_RoomEcho : EventHandler
 	transient bool aside;
 	void FindOwn()
 	{
-		String cn = "DistanceCheckerCeiling"; class<Actor> old = cn;
-		aside = old != null;
+		aside = Wads.CheckNumForFullName("acs/lr_script.o") >= 0;
 		own.Clear();
 		let it = ThinkerIterator.Create("SoundEnvironment"); Actor a;
 		while (a = Actor(it.Next()))

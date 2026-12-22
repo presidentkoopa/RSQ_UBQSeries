@@ -115,7 +115,7 @@ OptionMenu "RSENV_Options"
 	StaticText "World", "Gold"
 	// tip: Walls, floors and ceilings sound like what they are: computers hum, lava bubbles, water runs, doors sound like their material.
 	Option "World", "rsenv_world", "OnOff"
-	// tip: Whatever falls into water, nukage, blood, slime or lava splashes: bigger the heavier it is, in the liquid's own color.
+	// tip: Whatever falls into water, nukage, blood, slime or lava splashes. MObreck's MTO Liquids, with Heretic's splash.
 	Option "Liquid Splashes", "rsenv_splash", "OnOff"
 	// tip: Climb through windows and other openings with nothing in them. Monsters that were kept out stay out. Off shuts them again at once.
 	Option "Open Windows", "rsenv_windows", "OnOff"
