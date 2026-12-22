@@ -380,11 +380,17 @@ class RSQTR_Rig : EventHandler
 	// costliest handler, 0.37-0.54 ms/tic on BD22Q).
 	private transient double cF[RSQTR_Region.N], cL[RSQTR_Region.N], cU[RSQTR_Region.N], cR[RSQTR_Region.N];
 	private transient int cTic, cWho;
+	private transient bool cEdit;
+	const C_KEEP = 6;
 	private transient bool cOk;
 	private void Settings(PlayerInfo p)
 	{
 		int who = p ? p.mo.PlayerNumber() : -1;
-		if (cOk && cTic == level.maptime && cWho == who) return;
+		// (12-22: read again every C_KEEP tics, not every one: 60 settings a tic that only a menu changes. At once when a
+		// profile is loaded, and on every tic in Move Holsters by Hand)
+		int age = level.maptime - cTic;
+		if (cOk && cWho == who && age >= 0 && (age == 0 || (age < C_KEEP && !cEdit))) return;
+		cEdit = editHand >= 0 || FlagC('rsqtr_edit', p, false);
 		cOk = true; cTic = level.maptime; cWho = who;
 		double reach = NumC('rsqtr_reach', p, 1.0) * BodyScaleC(p);
 		if (!nmOk) RegionNames();
@@ -606,14 +612,18 @@ class RSQTR_Rig : EventHandler
 
 	Vector3 BodyPoint(PlayerPawn pmo, double f, double l, double u)
 	{
-		double k = BodyScaleC(pmo.player);
-		if (u < STRETCH_FROM) u = STRETCH_FROM + (u - STRETCH_FROM) * RigStretch(pmo.player);
-		f *= k; l *= k; u *= k;
+		// the two scales, read once a tic (thirty points a tic ask)
+		if (bpTic != level.maptime + 1 || bpMo != pmo) { bpK = BodyScaleC(pmo.player); bpS = RigStretch(pmo.player); bpTic = level.maptime + 1; bpMo = pmo; }
+		if (u < STRETCH_FROM) u = STRETCH_FROM + (u - STRETCH_FROM) * bpS;
+		f *= bpK; l *= bpK; u *= bpK;
 		if (body && body.primed) return body.At(pmo, f, l, u);
 		RSQTR_Body tmp = new("RSQTR_Body");
 		tmp.yaw = pmo.angle; tmp.primed = true;
 		return tmp.At(pmo, f, l, u);
 	}
+
+	private transient Weapon emptyKept, emptyR, emptyO;
+	private transient int bpTic; private transient PlayerPawn bpMo; private transient double bpK, bpS;
 
 	double BodyYaw(PlayerPawn pmo) { return (body && body.primed) ? body.yaw : pmo.angle; }
 
@@ -1017,7 +1027,7 @@ class RSQTR_Rig : EventHandler
 					RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r)).GetFloat(), RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_rad", r)).GetFloat());
 			}
 			pc.SetString(txt);
-			RSQTR_CvKeep.Find("rsqtr_profile_active").SetInt(k);
+			RSQTR_CvKeep.Find("rsqtr_profile_active").SetInt(k); { let me = Get(); if (me) me.cOk = false; }
 			if (who) who.A_Print(String.Format("Tactical Rig: holsters saved to %s", ProfileName(k)), 0);
 			return;
 		}
@@ -1055,7 +1065,7 @@ class RSQTR_Rig : EventHandler
 			RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_u", r)).SetFloat(f[2].ToDouble());
 			RSQTR_CvKeep.Find(String.Format("rsqtr_r%d_rad", r)).SetFloat(f[3].ToDouble());
 		}
-		RSQTR_CvKeep.Find("rsqtr_profile_active").SetInt(k);
+		RSQTR_CvKeep.Find("rsqtr_profile_active").SetInt(k); { let me = Get(); if (me) me.cOk = false; }
 		if (who) who.A_Print(String.Format("Tactical Rig: holsters loaded from %s", ProfileName(k)), 0);
 	}
 
@@ -2720,7 +2730,11 @@ class RSQTR_Rig : EventHandler
 		// only outside it. Each is worked out where the loop first asked for it, and handed to the second hand.
 		bool shared = !editing && editHand < 0;
 		for (int i = 0; i < RSQTR_Region.N; i++) { handAtOk[i] = false; handLiveOk[i] = false; }
-		Weapon emptyW = EmptyHand(pmo);
+		// (12-22: the walk through his 200 items for the empty hand's weapon, every 6th tic, at once when that weapon is gone
+		// or a hand changes)
+		if (!emptyKept || emptyKept.owner != pmo || emptyKept.Amount <= 0 || level.maptime % 6 == 0 || emptyR != p.ReadyWeapon || emptyO != p.OffhandWeapon)
+		{ emptyKept = EmptyHand(pmo); emptyR = p.ReadyWeapon; emptyO = p.OffhandWeapon; }
+		Weapon emptyW = emptyKept;
 		bool gunIn0 = HoldsGun(pmo, true, emptyW), gunIn1 = OffHoldsGun(pmo);
 		int kind0 = editing ? 2 : (gunIn0 ? 1 : HandKind(pmo, 0, true, emptyW));
 		int kind1 = editing ? 2 : HandKind(pmo, 1);
@@ -3991,15 +4005,18 @@ class RSQTR_Rig : EventHandler
 		// FnF's pocket and clip, as FnF publishes them (DrawFnFMarkers draws them from here)
 		let svc = RSQTR_Lookup.Find("RSQFF_Service").Next();
 		double by = BodyYaw(pmo);
-		static const String Z[] = { "pocket", "clip" };
+		static const String ZX[] = { "pocket.x", "clip.x" };
+		static const String ZY[] = { "pocket.y", "clip.y" };
+		static const String ZZ[] = { "pocket.z", "clip.z" };
+		static const String ZR[] = { "pocket.r", "clip.r" };
 		for (int k = 0; k < 2; k++)
 		{
 			fnfRad[k] = 0;
 			if (!svc) continue;
-			double x = svc.GetDouble(Z[k] .. ".x", "", 0, by, pmo);
-			double rr = svc.GetDouble(Z[k] .. ".r", "", 0, by, pmo);
+			double x = svc.GetDouble(ZX[k], "", 0, by, pmo);
+			double rr = svc.GetDouble(ZR[k], "", 0, by, pmo);
 			if (x >= 1e8 || rr <= 0 || rr >= 1e8) continue;
-			fnfAt[k] = (x, svc.GetDouble(Z[k] .. ".y", "", 0, by, pmo), svc.GetDouble(Z[k] .. ".z", "", 0, by, pmo));
+			fnfAt[k] = (x, svc.GetDouble(ZY[k], "", 0, by, pmo), svc.GetDouble(ZZ[k], "", 0, by, pmo));
 			fnfRad[k] = rr;
 		}
 		let cig = RSQTR_Cig.Get();
@@ -4012,7 +4029,10 @@ class RSQTR_Rig : EventHandler
 		// phases below; ClutterSig sums them up, and HandActs runs again only when that changes, and at least every
 		// CLUTTER_REFRESH tics (anything the sig does not see: another mod claiming a place, a setting). The nearest place
 		// is still measured every tic.
-		String sig = ClutterSig(pmo, p, cig, cigOn);
+		// (12-22: the sum itself walks the inventory twice and joins thirty words: every 4th tic, at once when a hand changes)
+		bool look = clutSig == "" || (level.maptime & 3) == 0 || clutR != p.ReadyWeapon || clutO != p.OffhandWeapon || clutP != p.PendingWeapon;
+		clutR = p.ReadyWeapon; clutO = p.OffhandWeapon; clutP = p.PendingWeapon;
+		String sig = look ? ClutterSig(pmo, p, cig, cigOn) : clutSig;
 		bool fresh = sig != clutSig || level.maptime >= clutNext || level.maptime < clutTic;
 		if (fresh)
 		{
@@ -4074,6 +4094,7 @@ class RSQTR_Rig : EventHandler
 	}
 	const CLUTTER_REFRESH = 35;
 	private transient String clutSig;
+	private transient Weapon clutR, clutO, clutP;
 	private transient int clutTic, clutNext;
 	// everything HandActs' answers turn on that can change from one tic to the next, as one string
 	String ClutterSig(PlayerPawn pmo, PlayerInfo p, RSQTR_Cig cig, bool cigOn)
@@ -4145,8 +4166,8 @@ class RSQTR_Rig : EventHandler
 			if (live && StruggleShows(r)) a = 1.0;      // HELP AFTER REPEATED FAILURE (11-08): full, even with Holster Rings Never
 			DrawRulePic(pmo, r, at, rad, rf);
 			// NOT BY COLOUR ALONE (11-08): an item spot is a wire diamond (RSQTR_ItemMarker), a gun holster the wire sphere
-			String mk = IsGunRegion(r) ? "RSQTR_Marker" : "RSQTR_ItemMarker";
-			if (marker[r] && marker[r].GetClassName() != Name(mk)) { marker[r].Destroy(); marker[r] = null; }
+			Name mk = IsGunRegion(r) ? 'RSQTR_Marker' : 'RSQTR_ItemMarker';
+			if (marker[r] && marker[r].GetClassName() != mk) { marker[r].Destroy(); marker[r] = null; }
 			if (a > 0.01)
 			{
 				if (!marker[r]) marker[r] = Actor.Spawn(mk, at);
