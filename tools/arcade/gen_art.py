@@ -104,3 +104,67 @@ def boot_mark():
 if __name__ == '__main__':
     boot_mark()
 
+
+
+# ---- THE CHUNKY LETTERS (the renders' own alphabet: design/arcade_systems/art_scripts/kit.py, 7 x 7 dots a letter).
+# The owner's renders are the look (2026-12-21 21:43); the thin letters are only for the screens his renders use them on.
+#   RQCGnnn  the big ones: 4 x, corners smoothed as kit.py does, pale yellow falling through orange to red, a dark edge
+#   RQCWnnn / RQCAnnn / RQCRnnn / RQCYnnn  the small ones (2 x): white, amber, red, yellow, a dark edge
+#   RQC7n    the countdown's seven-segment figures 0..9, red on dark red (kit.py seg7)
+#   RQCHAZ   the hazard tape's edge: yellow and red slanted stripes
+def chunky():
+    import re, numpy as np
+    from PIL import Image
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = open(os.path.join(here, '..', '..', 'design', 'arcade_systems', 'art_scripts', 'kit.py')).read()
+    G = {c: np.array([[ch == '1' for ch in r] for r in s.split()], bool) for c, s in re.findall(r"^g\('(.)','([01 ]+)'\)", src, re.M)}
+    out = os.path.join(here, '..', '..', 'ArcadeSystems', 'graphics', 'rsqas')
+    def epx(m):
+        a = np.pad(m, 1); p = a[1:-1, 1:-1]; u = a[:-2, 1:-1]; d = a[2:, 1:-1]; l = a[1:-1, :-2]; r = a[1:-1, 2:]
+        o = np.zeros((m.shape[0] * 2, m.shape[1] * 2), bool)
+        o[0::2, 0::2] = np.where((l == u) & (l != d) & (u != r), u, p); o[0::2, 1::2] = np.where((u == r) & (u != l) & (r != d), r, p)
+        o[1::2, 0::2] = np.where((d == l) & (d != r) & (l != u), l, p); o[1::2, 1::2] = np.where((r == d) & (r != u) & (d != l), d, p)
+        return o
+    def grow(m, t):
+        p = np.pad(m, t); o = np.zeros_like(p)
+        for dy in range(-t, t + 1):
+            for dx in range(-t, t + 1):
+                o |= np.roll(np.roll(p, dy, 0), dx, 1)
+        return p, o
+    def ramp(h, stops):
+        o = np.zeros((h, 3))
+        for i, y in enumerate(np.linspace(0, 1, h)):
+            for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+                if p0 <= y <= p1:
+                    o[i] = np.array(c0) + (np.array(c1) - np.array(c0)) * ((y - p0) / max(p1 - p0, 1e-6)); break
+        return o
+    n = 0
+    for ch, m in G.items():
+        if ch in ' #_' or ord(ch) > 126: continue
+        big = epx(epx(m)); p, edge = grow(big, 2)
+        a = np.zeros(p.shape + (4,), np.uint8); a[edge] = (40, 6, 10, 255)
+        r = ramp(p.shape[0], [(0, (255, 244, 170)), (.3, (255, 208, 64)), (.62, (255, 128, 28)), (1, (232, 44, 24))])
+        a[p, :3] = np.repeat(r[:, None, :], p.shape[1], 1)[p]; a[p, 3] = 255
+        Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQCG%03d.png' % ord(ch)))
+        sm = epx(m); p, edge = grow(sm, 1)
+        for tag, col in (('W', (255, 255, 255)), ('A', (255, 176, 48)), ('R', (255, 72, 48)), ('Y', (255, 232, 64))):
+            a = np.zeros(p.shape + (4,), np.uint8); a[edge] = (24, 6, 10, 255); a[p] = col + (255,)
+            Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQC%s%03d.png' % (tag, ord(ch))))
+        n += 5
+    S = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
+    s = 40; t = 8; w = h = s
+    R = {'a': (t, 0, w - 2 * t, t), 'g': (t, h, w - 2 * t, t), 'd': (t, 2 * h, w - 2 * t, t), 'f': (0, t, t, h - t), 'b': (w - t, t, t, h - t), 'e': (0, h + t, t, h - t), 'c': (w - t, h + t, t, h - t)}
+    for dg, on in S.items():
+        a = np.zeros((2 * h + t, w, 4), np.uint8)
+        for k, (x, y, ww, hh) in R.items():
+            a[y:y + hh, x:x + ww] = (255, 42, 26, 255) if k in on else (58, 8, 8, 255)
+        Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQC7%s.png' % dg))
+    hz = np.zeros((8, 256, 4), np.uint8)
+    for y in range(8):
+        for x in range(256):
+            hz[y, x] = (255, 224, 48, 255) if ((x + y) // 8) % 2 == 0 else (232, 40, 24, 255)
+    Image.fromarray(hz, 'RGBA').save(os.path.join(out, 'RQCHAZ.png'))
+    print('chunky letters', n, 'keys', ''.join(sorted(k for k in G if 32 < ord(k) < 127)))
+
+if __name__ == '__main__':
+    chunky()

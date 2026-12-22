@@ -154,6 +154,23 @@
 >   and the economy lane's work; not rebuilt or delivered from here.** Not checked: with RSQ Monsters' real EX bosses
 >   and long names, with SlowMo and Glow In The Dark loaded (the dark behind the letters), netplay, the headset
 >   (the page is placed along the pawn's angle).
+> - **THE RENDERS ARE THE LOOK, 22:05 (newest).** Owner 21:43, on the thin white Radiant Silvergun letters put on every
+>   screen: "it flies in the face of my bvisual presentation and all the renders WHAT THE FUCK ARE YOU DOING TO MY
+>   PROEJCGFT". **Rule: every screen is built to its render (the chunky colour letters, hazard tape, seven-segment
+>   figures, sunbursts); the thin letters only where his renders use them (50, 51, 53, 54: boot, title, the red
+>   WARNING page). Look at the render before building; send the game picture beside it.** The Big Boss warning is Big
+>   Bosses only (confirmed); something like it for minibosses only if he asks.
+>   Done to that rule: `gen_art.py chunky()` turns the renders' own alphabet (art_scripts/kit.py) into textures: RQCG
+>   big, pale yellow to red; RQCW/A/R/Y small; RQC7n seven-segment figures; RQCHAZ tape edge. **Stage card** rebuilt
+>   to renders 05/09: two hazard tapes with yellow words running along them, STAGE n chunky, the name, "n ENEMY. n
+>   SECRETS."; owner 21:56: the top tape carries **the map's name and author from its MAPINFO** ("NAME   BY AUTHOR",
+>   `level.AuthorName`; no author: the name alone), the bottom one the lump and STAGE n OF 5; the card goes if the
+>   player falls. **Continue** rebuilt to render 06: CONTINUE? chunky, two red seven-segment figures counting 09 to
+>   00, a red line, PRESS FIRE amber; GAME OVER chunky. Rig: both seen (stage card with an author added by a test
+>   MAPINFO), the count to GAME OVER to the title; route 5 picks and route clear; straight run unchanged.
+>   NOT built from those renders: the hologram of the map (09), the map of where he fell, the route tree and the
+>   credit coins (06). The Big Boss arrival is still the thin red warning (render 50); render 13's sunburst card is
+>   next. The boot screen shows again after GAME OVER returns to the title.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

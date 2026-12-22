@@ -32,12 +32,13 @@ class RSQAS_Continue : EventHandler
 	const OVER_HOLD = 35 * 4;   // tics GAME OVER stands
 	const DIST = 160.0;         // how far in front of him the words stand (nearer if a wall is nearer)
 	const NEAR = 40.0;          // never nearer than this
-	const SC_BIG = 0.40;         // the big letters' scale at DIST (57 pixels tall, 42 apart)
-	const SC_SMALL = 0.40;       // the small letters' scale at DIST (27 pixels tall, 21 apart)
-	const TOP = 54.0;           // the big line's top over the floor, at DIST
-	const RULE_Z = 28.0;        // the rule's top
+	const SC_BIG = 0.50;         // the big chunky letters' scale at DIST (32 pixels tall, 32 apart)
+	const SC_SMALL = 0.50;       // the small chunky letters' scale at DIST (16 pixels tall, 16 apart)
+	const SEG_S = 0.35;          // the seven-segment figures' scale (40 x 88 pixels)
+	const TOP = 58.0;           // the figures' top over the floor, at DIST
+	const RULE_Z = 23.0;        // the red line's top
 	const RULE_H = 1.2;         // and its thickness
-	const SMALL_Z = 22.0;       // the small line's top
+	const SMALL_Z = 18.0;       // the small line's top
 	const EYE = 6.0;            // a fallen player's eyes over the floor: pulled in, the lines shrink toward this height
 
 	enum EPhase { IDLE, FALLING, COUNTING, OVER, GONE, LEAVING };
@@ -87,30 +88,30 @@ class RSQAS_Continue : EventHandler
 		return g;
 	}
 
-	static TextureID Letter(int ch, bool big)
+	// THE LOOK IS THE OWNER'S RENDER 06 (owner 2026-12-21 21:43: the renders are the look, not thin white letters):
+	// CONTINUE? in the renders' chunky letters, pale yellow falling to red, and the count beside it in big red
+	// seven-segment figures; a red line; PRESS FIRE in amber. Letters graphics/rsqas/RQCGnnn, RQCAnnn, the figures
+	// RQC7n (tools/arcade/gen_art.py chunky()). The map of where he fell and the route tree of render 06 are not built.
+	static TextureID Letter(int ch, String font)
 	{
-		return TexMan.CheckForTexture(String.Format("RQT%s%03d", big ? "B" : "S", ch), TexMan.Type_Any);
+		return TexMan.CheckForTexture(String.Format("RQC%s%03d", font, ch), TexMan.Type_Any);
 	}
+	static TextureID Seg(int d) { return TexMan.CheckForTexture(String.Format("RQC7%d", clamp(d, 0, 9)), TexMan.Type_Any); }
 
-	// a line in the thin letters, centred, its top at z. The letter at `amberAt` is amber and is handed back.
-	Actor Line(String s, double z, bool big, int amberAt = -1)
+	// a line of the chunky letters, its left end at x and its top at z. font "G" the big ones (32 apart), else the small
+	// ones (16 apart). Returns the x after its last letter.
+	double Line(String s, double x, double z, String font, double sc)
 	{
-		double a = (big ? 42.0 : 21.0), sc = big ? SC_BIG : SC_SMALL;
-		// (the pictures are 45 and 22 wide with the letter at their left: the line's ink is 4 and 3 short of its advance)
-		double x = -(s.Length() * a - (big ? 4 : 3)) * sc * 0.5;
-		Actor got = null;
+		double a = (font == "G") ? 32.0 : 16.0;
 		int n = s.Length();
 		for (int i = 0; i < n; i++)
 		{
 			int ch = s.ByteAt(i);
-			if (ch == 32) continue;
-			let g = Put(Letter(ch, big), x + i * a * sc, z, sc, sc, i == amberAt);
-			if (i == amberAt) got = g;
+			if (ch != 32) Put(Letter(ch, font), x + i * a * sc, z, sc, sc);
 		}
-		return got;
+		return x + n * a * sc;
 	}
-
-	double BigWidth(String s) { return (s.Length() * 42.0 - 4) * SC_BIG; }
+	static double Width(String s, String font, double sc) { return s.Length() * ((font == "G") ? 32.0 : 16.0) * sc; }
 
 	// where the words go: in front of where he looked as he died, from where he lies now, pulled in if a wall is nearer (the line's two ends are
 	// tried as well as its middle, so that it does not run into the side of a corridor)
@@ -118,7 +119,7 @@ class RSQAS_Continue : EventHandler
 	{
 		double a = look;
 		Vector3 eye = (mo.pos.x, mo.pos.y, mo.floorz + 32);
-		double half = BigWidth("CONTINUE? 9") * 0.5 + 6;
+		double half = 100.0;
 		double spread = atan2(half, DIST);
 		double d = Reach(mo, eye, a, DIST + 8) - 8;
 		for (int s = -1; s <= 1; s += 2)
@@ -136,11 +137,12 @@ class RSQAS_Continue : EventHandler
 	void ShowCount()
 	{
 		Wipe();
-		String s = String.Format("CONTINUE? %d", count);
-		digit = Line(s, TOP, true, s.Length() - 1);
-		double w = BigWidth(s);
-		Put(TexMan.CheckForTexture("RQAC00", TexMan.Type_Any), -w * 0.5, RULE_Z, w / 64.0, RULE_H / 16.0);
-		Line("PRESS FIRE", SMALL_Z, false);
+		// CONTINUE? and two figures, centred together: 144 + 12 + 14 + 3 + 14
+		double x = Line("CONTINUE?", -93.5, TOP - 8, "G", SC_BIG);
+		Put(Seg(0), x + 12, TOP, SEG_S, SEG_S);
+		digit = Put(Seg(count), x + 12 + 40 * SEG_S + 3, TOP, SEG_S, SEG_S);
+		Put(TexMan.CheckForTexture("RQAC02", TexMan.Type_Any), -93.5, RULE_Z, 187.0 / 64.0, RULE_H / 16.0);
+		Line("PRESS FIRE", -Width("PRESS FIRE", "A", SC_SMALL) * 0.5, SMALL_Z, "A", SC_SMALL);
 	}
 
 	override void WorldLoaded(WorldEvent e)
@@ -201,13 +203,13 @@ class RSQAS_Continue : EventHandler
 			if (count > 0)
 			{
 				count--;
-				if (digit) digit.picnum = Letter(48 + count, true); else ShowCount();
+				if (digit) digit.picnum = Seg(count); else ShowCount();
 				at = level.maptime + SECOND;
 				Console.Printf("RSQAS continue: CONTINUE? %d", count);
 				return;
 			}
 			Wipe();
-			Line("GAME OVER", TOP, true);
+			Line("GAME OVER", -Width("GAME OVER", "G", 0.62) * 0.5, TOP, "G", 0.62);
 			phase = OVER;
 			at = level.maptime + OVER_HOLD;
 			Console.Printf("RSQAS continue: GAME OVER");
