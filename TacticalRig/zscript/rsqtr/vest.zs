@@ -127,7 +127,7 @@ class RSQTR_Torso : EventHandler
 		double u = RSQTR_Body.Upm();
 		double tilt = RSQTR_Cig.MOUTH_TILT;
 		// the cigarette's centre: its filter end on the face plate, FILTER_LEN on along it (map units)
-		mouthCig.SetOrigin(HelmetMouth(RSQTR_Cig.FILTER_LEN * u * cos(tilt), -RSQTR_Cig.FILTER_LEN * u * sin(tilt)), true);
+		RSQTR_Carry.Put(mouthCig, HelmetMouth(RSQTR_Cig.FILTER_LEN * u * cos(tilt), -RSQTR_Cig.FILTER_LEN * u * sin(tilt)));
 		mouthCig.angle = helmet.angle;
 		mouthCig.pitch = helmet.pitch - tilt;
 		mouthCig.roll = 0;
@@ -201,7 +201,7 @@ class RSQTR_Torso : EventHandler
 				// sits DROP lower, scaled with the body; rsqtr_helmet_u fine-tunes it in metres.
 				double hs0 = RSQTR_Rig.Num("rsqtr_vest_size", p, 1.0) * k;
 				double lift = rsqtr_helmet_u * RSQTR_Body.Upm() / RSQTR_Body.Ps();
-				helmet.SetOrigin(RSQTR_Body.LiveHead(pmo) + (0, 0, lift - HELMET_DROP * hs0), true);
+				RSQTR_Carry.Put(helmet, RSQTR_Body.LiveHead(pmo) + (0, 0, lift - HELMET_DROP * hs0));
 				double ha, hp, hr;
 				[ha, hp, hr] = HelmetPose(pmo);     // the pawn's pose, kept sane (above)
 				helmet.angle = ha;
@@ -232,7 +232,7 @@ class RSQTR_Torso : EventHandler
 
 	private static void Place(Actor a, Vector3 at, double yaw, double sz, int fr, double alpha)
 	{
-		a.SetOrigin(at, true);
+		RSQTR_Carry.Put(a, at);
 		a.angle = yaw;
 		a.Scale = (sz, sz);
 		a.frame = fr;

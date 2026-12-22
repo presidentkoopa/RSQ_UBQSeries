@@ -1401,7 +1401,7 @@ class RSQTR_Rig : EventHandler
 		double yaw = atan2(d.y, d.x);
 		double pit = -atan2(d.z * ps, max(0.001, d.xy.Length()));   // looking up at the eyes: a negative pitch
 		Vector3 dir = (cos(pit) * cos(yaw), cos(pit) * sin(yaw), -sin(pit) / ps);
-		q.SetOrigin(c + dir * 0.4, true);                      // the picture just in front of its glow
+		RSQTR_Carry.Put(q, c + dir * 0.4);                      // the picture just in front of its glow
 		// UPRIGHT AS YOU SEE IT: turned about its face so its top is toward the top of your view (the head's own up, from its
 		// yaw and pitch), not the world's up -- looking down at a hip the world's up leaned the picture on its side
 		Vector3 n = (cos(pit) * cos(yaw), cos(pit) * sin(yaw), -sin(pit));
@@ -1444,7 +1444,7 @@ class RSQTR_Rig : EventHandler
 				g.Wear(tx, ruleCls[r]);
 				double t = 360.0 * (j + 0.5 * (i & 1)) / GLOW_DIRS;     // every other ring turned half a step: rounder
 				Vector3 o = (side * cos(t) + up * sin(t)) * (GLOW_PX[i] * pxm * gk);
-				g.SetOrigin(gc + (o.x * u, o.y * u, o.z * u / ps), true);
+				RSQTR_Carry.Put(g, gc + (o.x * u, o.y * u, o.z * u / ps));
 				g.angle = yaw; g.pitch = pit; g.roll = rl;
 				g.Scale = q.Scale * gk;
 				if (gnew) g.ClearInterpolation();                    // a new one is not drawn sliding in from its spawn spot
@@ -3784,7 +3784,7 @@ class RSQTR_Rig : EventHandler
 		Vector3 up = hu - n * (hu dot n);
 		double rl = 0;
 		if (up.Length() > 0.01) { up = up.Unit(); rl = RULE_ROLL_SIGN * atan2((u0 cross up) dot n, u0 dot up); }
-		c.SetOrigin(at, true);
+		RSQTR_Carry.Put(c, at);
 		c.angle = yaw; c.pitch = pit; c.roll = rl;
 		if (fresh) c.ClearInterpolation();
 		c.frame = (q.frame == 1 ? ARC_STEPS : 0) + step - 1;   // MODELDEF: A-L green, M-X yellow
@@ -4111,7 +4111,7 @@ class RSQTR_Rig : EventHandler
 				let m = marker[r];
 				if (m)
 				{
-					m.SetOrigin(at, true);
+					RSQTR_Carry.Put(m, at);
 					m.bINVISIBLE = false;
 					m.Alpha = clamp(a, 0.0, 1.0);
 					// THE PROFILE IN USE SHOWS IN THE COLOUR (the owner, 10-27): idle blue, orange,
@@ -4161,7 +4161,7 @@ class RSQTR_Rig : EventHandler
 						Vector3 pat = at;
 						if (nades >= 0 && nadeShow && !nadeShow.bINVISIBLE)
 							pat.z += NADE_M * NumC("rsqtr_icon_scale", p, 1.0) * 0.5 * RSQTR_Body.Upm() / RSQTR_Body.Ps() + ps;
-						q.SetOrigin(pat, true);
+						RSQTR_Carry.Put(q, pat);
 						q.Scale = (ps, ps);
 						q.bINVISIBLE = false;
 						q.Alpha = clamp(la + 0.2, 0.0, 1.0);
@@ -4283,7 +4283,7 @@ class RSQTR_Rig : EventHandler
 					let m = fnfMark[k];
 					if (m)
 					{
-						m.SetOrigin(at, true);
+						RSQTR_Carry.Put(m, at);
 						m.bINVISIBLE = false;
 						m.Alpha = clamp(a, 0.0, 1.0);
 						double s = min(rad, gunMax) * RSQTR_Body.Upm() * (inside ? 1.15 : 1.0);
@@ -4330,7 +4330,7 @@ class RSQTR_Rig : EventHandler
 		double by = (body && body.primed) ? body.yaw : pmo.angle;
 		double side = (whip != RSQTR_Body.LeftHanded()) ? -1 : 1;     // +1 the body's left side, -1 its right
 		double sc = NumC("rsqtr_icon_scale", p, 1.0);
-		a.SetOrigin(at, true);
+		RSQTR_Carry.Put(a, at);
 		a.Scale = (sc, sc);
 		if (whip) { a.angle = by; a.pitch = 0; a.roll = -side * STOW_WHIP_ROLL; }
 		else { a.angle = by; a.pitch = -(90 - STOW_FLARE_LEAN); a.roll = 0; }
@@ -4365,7 +4365,7 @@ class RSQTR_Rig : EventHandler
 		if (icon[r] && !(icon[r] is "RSQTR_PouchShow")) { icon[r].Destroy(); icon[r] = null; }
 		if (!icon[r]) icon[r] = Actor.Spawn("RSQTR_PouchShow", at);
 		let a = icon[r];
-		if (a) { a.SetOrigin(at, true); a.angle = by; a.pitch = 0; a.roll = 0; a.bINVISIBLE = false; }
+		if (a) { RSQTR_Carry.Put(a, at); a.angle = by; a.pitch = 0; a.roll = 0; a.bINVISIBLE = false; }
 		int st = ReserveState(p.ReadyWeapon);
 		if (st < 0) { if (pip[r]) pip[r].bINVISIBLE = true; return; }
 		double u = RSQTR_Body.Upm();
@@ -4375,7 +4375,7 @@ class RSQTR_Rig : EventHandler
 		if (!pip[r]) pip[r] = Actor.Spawn("RSQTR_AmmoPip", lp);
 		let q = pip[r];
 		if (!q) return;
-		q.SetOrigin(lp, true);
+		RSQTR_Carry.Put(q, lp);
 		q.frame = st;
 		double ps = POUCH_LIGHT_M * u;      // (red is told apart by its blink, not by a smaller size: on the belt it vanished)
 		q.Scale = (ps, ps);
@@ -4543,7 +4543,7 @@ class RSQTR_Rig : EventHandler
 			let q = ammoDig[slot];
 			if (!q) continue;
 			double off = (i - (n - 1) * 0.5) * 8.5 * sc;
-			q.SetOrigin(pos + (right.x * off, right.y * off, 0), true);
+			RSQTR_Carry.Put(q, pos + (right.x * off, right.y * off, 0));
 			q.frame = txt.ByteAt(i) - 48;
 			q.Scale = (sc, sc);
 			q.A_SetRenderStyle(clamp(a + 0.6, 0.0, 1.0), STYLE_AddShaded);
@@ -4713,13 +4713,13 @@ class RSQTR_NadeShow : Actor
 		{
 			double s = metres * u / sprH;
 			Scale = (s, s);
-			SetOrigin(at - (0, 0, metres * u * 0.5), true);   // a sprite stands on its origin
+			RSQTR_Carry.Put(self, at - (0, 0, metres * u * 0.5));   // a sprite stands on its origin
 		}
 		else
 		{
 			double s = metres * u / BODY_H;
 			Scale = (s, s);
-			SetOrigin(at, true);                              // centred by MODELDEF
+			RSQTR_Carry.Put(self, at);                              // centred by MODELDEF
 			// upright, ring and spoon out from its side of the body (UPRIGHT, above)
 			angle = side > 0 ? yaw + 90 : (side < 0 ? yaw - 90 : yaw + 180);
 			pitch = 0;
@@ -4931,7 +4931,7 @@ class RSQTR_Icon : Actor
 	{
 		placed = at;
 		hasOff = false;
-		SetOrigin(at, true);
+		RSQTR_Carry.Put(self, at);
 	}
 
 	// SIZED AND TURNED BY MEASURE (fit.zs): a measured gun is shown `metres` long whatever
@@ -4973,6 +4973,6 @@ class RSQTR_Icon : Actor
 		Vector3 c = fit.Centre(at) * s;
 		cOff = c; hasOff = true;
 		// (the model's squash by the pixel stretch is in the table: tools/measure_pickups.py place())
-		SetOrigin(pos - (F * c.x + L * c.y + U * c.z), true);
+		RSQTR_Carry.Put(self, pos - (F * c.x + L * c.y + U * c.z));
 	}
 }

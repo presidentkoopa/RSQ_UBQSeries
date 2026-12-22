@@ -215,7 +215,7 @@ class RSQTR_Ghost play
 			m.frame = RSQTR_Rig.MarkerFrame(inside, RSQTR_Rig.Opt("rsqtr_profile_active", p, 1), false);
 			m.Scale = (sz, sz);
 			m.Alpha = RING_ALPHA;
-			m.SetOrigin(at, true);
+			RSQTR_Carry.Put(m, at);
 			m.bINVISIBLE = false;
 		}
 		else if (m.Alpha < RING_ALPHA) m.Alpha = RING_ALPHA;
@@ -496,7 +496,7 @@ class RSQTR_Ghost play
 		m.frame = RSQTR_Rig.MarkerFrame(true, RSQTR_Rig.Opt("rsqtr_profile_active", p, 1), false);
 		m.Scale = (sz, sz);
 		m.Alpha = LIT_ALPHA;
-		m.SetOrigin(at, true);
+		RSQTR_Carry.Put(m, at);
 		m.bINVISIBLE = false;
 	}
 
@@ -588,7 +588,7 @@ class RSQTR_GhostHand : RSQTR_Marker
 		h.z /= RSQTR_Body.Ps();
 		Vector3 hud = at + h * cm;
 		Vector3 wrl = (F * ofs.x + U * ofs.z + L * ofs.y) * k;
-		SetOrigin(hud - wrl + move, true);
+		RSQTR_Carry.Put(self, hud - wrl + move);
 		Alpha = RSQTR_Ghost.HAND_ALPHA;
 		bINVISIBLE = false;
 	}

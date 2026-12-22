@@ -272,7 +272,7 @@ class RSQTR_HeldShow : Actor
 		h.z /= RSQTR_Body.Ps();
 		Vector3 hud = at + h * cm;
 		Vector3 wrl = (F * ofs.x + U * ofs.z + L * ofs.y) * k;
-		SetOrigin(hud - wrl, true);
+		RSQTR_Carry.Put(self, hud - wrl);
 		Alpha = s.alpha;
 		bINVISIBLE = false;
 	}

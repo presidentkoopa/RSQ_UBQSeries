@@ -67,7 +67,7 @@ class RSQTR_MirrorView play
 		[F0, L0, U0] = RSQTR_Fit.Basis(m.angle, m.pitch, 0);
 		m.roll = atan2(L dot U0, L dot L0);
 		m.Scale = (s.Scale.X, sy);
-		m.SetOrigin(Map(s.pos), true);
+		RSQTR_Carry.Put(m, Map(s.pos));
 		m.Alpha = s.Alpha;
 		m.bINVISIBLE = false;
 		return m;
@@ -143,7 +143,7 @@ class RSQTR_MirrorView play
 		[F0, L0, U0] = RSQTR_Fit.Basis(m.angle, m.pitch, 0);
 		m.roll = atan2(L dot U0, L dot L0);
 		m.Scale = (src.Scale.X, sy);
-		m.SetOrigin(Map(src.pos), true);
+		RSQTR_Carry.Put(m, Map(src.pos));
 		m.A_SetRenderStyle(alpha, STYLE_Translucent);
 		m.bINVISIBLE = false;
 		m.liveTo = level.maptime + 1;
@@ -182,7 +182,7 @@ class RSQTR_MirrorView play
 		if (si && mi && si.wearing != "") mi.Wear(si.wearing, si.Scale.X, si.Alpha);
 		let sn = RSQTR_NadeShow(src), mn = RSQTR_NadeShow(m);
 		if (sn && mn) mn.Mimic(sn);
-		m.SetOrigin(Map(src.pos), true);
+		RSQTR_Carry.Put(m, Map(src.pos));
 		if (web)
 		{
 			// reflected as the front view is: forward and up carried over, left made from them (the mesh is not turned
@@ -210,7 +210,7 @@ class RSQTR_MirrorView play
 		{
 			Vector3 F, L, U;
 			[F, L, U] = RSQTR_Fit.Basis(m.angle, m.pitch, m.roll);
-			m.SetOrigin(Map(si.placed) - (F * si.cOff.x + L * si.cOff.y + U * si.cOff.z) * (web ? wk : 1.0), true);
+			RSQTR_Carry.Put(m, Map(si.placed) - (F * si.cOff.x + L * si.cOff.y + U * si.cOff.z) * (web ? wk : 1.0));
 		}
 		m.sprite = src.sprite;
 		m.frame = src.frame;
@@ -302,7 +302,7 @@ class RSQTR_MirrorView play
 					mGun[h].special2 = MIRROR_MARK;
 				}
 			}
-			if (mGun[h]) { mGun[h].SetOrigin(Map(RSQTR_Body.Hand(pmo, h)) - (0, 0, 6), true); mGun[h].bINVISIBLE = false; }
+			if (mGun[h]) { RSQTR_Carry.Put(mGun[h], Map(RSQTR_Body.Hand(pmo, h)) - (0, 0, 6)); mGun[h].bINVISIBLE = false; }
 			if (meshHands)
 			{
 				// the hand, posed where the controller is (unseen: your own is there), then reflected; a lit hand (Show On
@@ -325,7 +325,7 @@ class RSQTR_MirrorView play
 			if (mHandM[h]) mHandM[h].bINVISIBLE = true;
 			if (!mHand[h]) mHand[h] = Actor.Spawn("RSQTR_Marker", head);
 			if (!mHand[h]) continue;
-			mHand[h].SetOrigin(Map(RSQTR_Body.Hand(pmo, h)), true);
+			RSQTR_Carry.Put(mHand[h], Map(RSQTR_Body.Hand(pmo, h)));
 			bool lit = litHand == 3 || litHand == h + 1;
 			double s = 0.035 * RSQTR_Body.Upm() * (web ? wk : 1.0) * (lit ? 2.5 : 1.0);
 			mHand[h].Scale = (s, s);
@@ -348,7 +348,7 @@ class RSQTR_MirrorView play
 			if (k >= litN) { if (mLit[k]) mLit[k].bINVISIBLE = true; continue; }
 			if (!mLit[k]) mLit[k] = Actor.Spawn("RSQTR_Marker", head);
 			if (!mLit[k]) continue;
-			mLit[k].SetOrigin(Map(litPt[k]), true);
+			RSQTR_Carry.Put(mLit[k], Map(litPt[k]));
 			double s = 0.06 * RSQTR_Body.Upm() * (web ? wk : 1.0);
 			mLit[k].Scale = (s, s);
 			mLit[k].frame = RSQTR_Rig.MarkerFrame(true, 1);

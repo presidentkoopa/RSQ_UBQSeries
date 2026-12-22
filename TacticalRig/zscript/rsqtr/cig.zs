@@ -603,7 +603,7 @@ class RSQTR_Cig : EventHandler
 			let a = packShow[k];
 			if (!a) continue;
 			double side = (k - (shown - 1) * 0.5) * PACK_GAP * u;
-			a.SetOrigin(pocket + (-sin(by) * side, cos(by) * side, PACK_UP * u / RSQTR_Body.Ps()), true);
+			RSQTR_Carry.Put(a, pocket + (-sin(by) * side, cos(by) * side, PACK_UP * u / RSQTR_Body.Ps()));
 			a.angle = by;
 			a.pitch = 90;            // nose (the burning end) down: the filter up, out of the pocket
 			a.roll = 0;
@@ -629,7 +629,7 @@ class RSQTR_Cig : EventHandler
 		if (a <= 0.01) { HideMark(); return; }
 		if (!pocketMark) pocketMark = Actor.Spawn("RSQTR_ItemMarker", at);   // an item spot: a wire diamond (rig.zs, 11-08)
 		if (!pocketMark) return;
-		pocketMark.SetOrigin(at, true);
+		RSQTR_Carry.Put(pocketMark, at);
 		pocketMark.bINVISIBLE = false;
 		pocketMark.Alpha = clamp(a, 0.0, 1.0);
 		pocketMark.Scale = (pr * RSQTR_Body.Upm(), pr * RSQTR_Body.Upm());   // the wireframe sphere: radius 1.0
@@ -641,7 +641,7 @@ class RSQTR_Cig : EventHandler
 	{
 		if (!cue) cue = Actor.Spawn("RSQTR_Cue", at);
 		if (!cue) return;
-		cue.SetOrigin(at, true);
+		RSQTR_Carry.Put(cue, at);
 	}
 	private void HideCue() { if (cue) cue.Destroy(); cue = null; cueWas = false; }
 
