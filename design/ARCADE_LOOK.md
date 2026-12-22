@@ -7,31 +7,34 @@ What Capcom, Konami and SNK put on a screen when nothing is happening, and how w
 moves table are our own choice. Also not found as pictures: the Metal Slug mission tally, the Sunset Riders bounty count, 3rd
 Strike's grade screen, Vampire Savior, Marvel vs. Capcom, Forgotten Worlds, Radiant Silvergun.
 
-## The stat wall: the group portrait (a picture and a film, not in the game yet)
+## Where this stands, 2026-12-22 12:05: nothing is chosen
 
-![](arcade_systems/look_2026-12-22/portrait.png)
+**Four stat walls were drawn and all four are out** (`look_2026-12-22/rejected/`):
 
-Built on Mystara's player select: one stone room, a storm in the window, everyone in it painted in the room's own brown, and the light
-on one of them at a time (`portrait.mp4`). The marine sits in the middle; the rest are what he killed on the map, and his best
-guns on the wall. A number is a small plate on the thing it counts. Letters are Doom's own from the IWAD: the map's name picture, TIME,
-KILLS, the numerals. The kills are a made-up map.
+- The heap, the bench, the stage. Owner 11:44: "this is not a casino game, look at all this worthless slop".
+- The group portrait. Owner 11:51: "WHAT THE FUCK ARE ALL THE FUCKIN NUMBERS ... WHY THE FUCK IS EVERYTGHING FUCKING COLOR EXPLOSIUON REWARD
+  MEGABUCKS BONUS". Owner 11:56: "you saw one screen from Mystara ... and stole it for your bullshit end of level screen". True: it is Mystara's
+  player select with our monsters in the same places.
 
-**Three before it were thrown out** (`look_2026-12-22/rejected/`). Owner, 2026-12-22 11:44: "this is not a casino game, look at all this
-worthless slop ... none of this has anythingt od o with the imagews your research turned up." He was right, and it can be measured:
+**His rules out of it, before anything else in this file:**
 
-| | The three | The portrait |
-|---|---|---|
-| Colors in the picture | 35,000 to 55,000 | about 140 |
-| Pixel sizes mixed | three or more | one, 384x272 |
-| Tallest number, share of the height | about 15% | about 5% |
-| Lights | one for every piece | one window |
-| Letters | the same gold slabs on all three | Doom's own |
+- **A.** No numbers on the picture. No KILLS, no TIME. No scoreboard.
+- **B.** Nothing bursts into color. No gold, no reward look.
+- **C.** Never copy one screen's layout. Look at many, of the kind being made, and beyond the games he names.
 
-**Rules that come first, before the fifteen below:**
+## End of level screens, looked at in full playthroughs (archive.org, "Arcade Longplay")
 
-- **A.** One picture, not a pile of pieces. One light, one small palette, one pixel size, posed people.
-- **B.** No big gold numbers. No slab letters with thick sides. That is the casino look.
-- **C.** Name the real screen it is built on, and put the two side by side before he sees it.
+| Game | What happens when the level ends |
+|---|---|
+| The Punisher (Capcom) | The picture goes dim. Both players stay where they stand, the boss's body stays on the floor, plain white words over it. About six seconds later the words are gone and the two of them talk. |
+| Shock Troopers 2nd Squad | The level grays out and stops. The hero steps in front of it, half the screen. |
+| Mutation Nation (SNK) | He stands in the room he cleared and points. One line of words slides in. |
+| Burning Fight (SNK) | He poses in the street he cleared. One word. |
+| Ninja Commando (ADK) | No words. They fly on through the way out. |
+| The Simpsons (Konami) | No tally. She rides on, then a small game. |
+
+**What they share: the level is never left.** The end of a level is the place you just fought in, gone quiet. The hero is still in it, the
+bodies are still in it, and there is one line of words or none. Only The Punisher and Shock Troopers count anything.
 
 ## Seen
 
@@ -98,7 +101,7 @@ Timings are ours, to be tuned on film (35 tics a second).
 
 | Screen | Breaks rules | The one idea that fixes it |
 |---|---|---|
-| Stat wall | 1, 2, 4, 5, 6, 7, 8, 9, 10 | The group portrait, above. |
+| Stat wall | 1, 2, 4, 5, 6, 7, 8, 9, 10 | Not chosen. See the top. |
 | GAME OVER | 1, 5, 6, 8 | The thing that killed him stands over him, a third of the screen or more, on real ground. The words are cut into that ground. |
 | Boards over the halls | 1, 5, 7 | A window into the map: its own sky and walls, its worst monster leaning out over the frame. |
 | Ranking | 1, 2, 5 | Iron slabs that drop and hit. Each row has the face of what killed that player.  |
