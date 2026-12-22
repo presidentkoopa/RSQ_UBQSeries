@@ -1,10 +1,11 @@
 import re,sys
 t=sys.argv[1]; print('%-6s %-24s %-24s %-24s'%('game','idle ms  plain -> with','fight','after'))
-for g in 'cv vent ward gs1 gs2 ae ash1 ash2 ash3 ld'.split():
+import os
+for g in (sys.argv[2].split(',') if len(sys.argv)>2 else [l.split()[0] for l in open('games.txt')]):
     R={}
     for v in 'AB':
         P={'idle':[],'fight':[],'after':[]}
-        for r in '01':
+        for r in '01234567':
             cur=None
             try: L=open(f'logs/{t}.{v}{r}.{g}.log',errors='replace')
             except OSError: continue

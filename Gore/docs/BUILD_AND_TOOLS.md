@@ -336,3 +336,74 @@ map change and switching on and off in play: no script error in five of the game
 Two runs each; the Aliens rows of this table and the one above differ by up to 15 points with little changed between them, so take single
 percentages as +-10 or so. Not tested: headset, Quest, netplay.
 
+### The second batch: 21 more games, and ZScript (2026-12-22, owner's folders `__Games` and `AHHHHHHHHHHHH`)
+
+MeatGrinder, Paranoid, DN3DooM, Duke Nukem 3D v6, Shadow Warrior, Doom 64 Retribution, Doom 64: Unseen Evil, Brutal Doom 64, Hocus Doom, Pirate
+Doom 2, Combined Arms and its Gaiden, DOOM Infinite, Doomablo, DoomRL Arsenal, Final Doomer, GMOTA, TTech, MetaDoom, ProDoomer, Blade of Agony.
+
+- **ZScript classes are read now** (`tools/zsread.py`). Until then the generator read only DECORATE, and MetaDoom, DOOM Infinite, TTech, Doomablo,
+  Unseen Evil and Blade of Agony have nearly nothing else. A class with a Tick of its own, or that answers to being used or hit in its own way,
+  stays awake; so does what a mod's script asks for by class while it walks the thinkers (DN3DooM takes an ammo box far away off the map and
+  must find it again when you come near). Three Tick functions were read by hand and do nothing for a thing at rest (TICK_OK).
+- Nothing sleeps in the first three seconds of a map in the six games whose scripts walk the map while it is set up (GRACE).
+- A game whose packs are not at hand keeps the lists it has: Venturous and LegenDoom are in neither folder.
+- **Riders** (`zscript/rsqgo/follow.zs`, Park Still Things): 241 classes in five games that warp onto a pickup or a torch every tic to draw it. They
+  rest while what they ride on stands still. Most of what Final Doomer and Combined Arms cost at rest.
+- **MetaDoom's gibs** (flecks.zs SpTick, Light Blood And Sparks): each makes a blood drop a tic, and every spawn goes through MetaDoom's own
+  replacement handlers, long lists of names, 44 us a drop: 48,000 drops, 52 to 69 ms a tic, in the second after 160 monsters died at once. The
+  drops leave nothing where they land, so they are light sprites and are never spawned. The other half of that second is MetaDoom's blood stains:
+  each looks through every thinker of the map (A_RadiusGive with RGF_MISSILES), and what sleeps is not in that list. That second: 61 -> 17 ms a tic, the
+  one after it 26 -> 5. Filmed: the same trails.
+- **A DEHACKED patch that changes frames** (Pirate Doom 2: 551) can make a torch's loop do something, and a script cannot see it. Where one is
+  loaded the engine's own things sleep on a -1 frame only (prests.zs PrDeh), in every game.
+- **A blur sphere stopped pulsing** when it slept: the engine's own Tick fades +VISIBILITYPULSE. Found by the tic-by-tic check in DoomRL Arsenal
+  and Final Doomer; such things stay awake now, in the earlier games too.
+- **Brutal Doom 21, 21 Lite and 64** share up to 994 of Brutal Doom 22's class names, and got 22's gore in place of their own. Class by class (with
+  their ancestors, pictures and what they make) 113, 21 and 0 are the same thing. 21 and 21 Lite keep the rest for themselves
+  (`tools/gen_parent_bd.py`); little is gained there. A set of cards for each of 21 and 64 was made as for Brutal Wolfenstein II and taken out: the owner
+  does not want time spent on 21, and 64's, filmed beside the game, had a thinner cloud, more blood on the floor and no gain (commit 7971cdff1).
+  Brutal Doom 64 is in the list as a game of its own, and nothing made for Brutal Doom runs in it.
+
+**Proof** (`tools/restproof/`, 759 tics a game, every monster of the map killed): with Sleep Through Rests off, sleeping against awake, every tic of
+20 of the 21 is the same; Blade of Agony differs on 3 of 758. With it on, 16 are the same on every tic; MeatGrinder, MetaDoom, Blade of Agony, Hocus
+Doom and Brutal Doom 64 roll their dice in another order from the moment a timed frame ends, as before. Taking every pickup, twice and after a load, gives the
+same in all 21. Save, load, the switches off and on in play and the next map: no script error of this pack. Blade of Agony crashes the rig on that save
+and load (2 of 3 runs with the pack, 1 of 1 without it); DOOM Infinite's own aborted script is there without it, too.
+
+**Cost** (two runs each, cores swapped; ms of game logic a tic, plain -> with):
+
+| Game, map | at rest | fight | after |
+|---|---|---|---|
+| MeatGrinder V2C, doom2 MAP15 | 0.20 -> 0.17 (-16%) | 0.76 -> 0.54 (-29%) | 0.87 -> 0.61 (-30%) |
+| Paranoid P1M4 | 2.10 -> 1.16 (-45%) | 2.20 -> 1.30 (-41%) | 5.57 -> 1.60 (-71%) |
+| DN3DooM 1.08c, doom2 MAP15 | 1.45 -> 1.48 (+2%) | 1.75 -> 1.77 (+2%) | 2.49 -> 2.62 (+5%) |
+| Duke Nukem 3D v6, doom2 MAP15 | 0.20 -> 0.16 (-16%) | 0.35 -> 0.32 (-7%) | 0.64 -> 0.43 (-34%) |
+| Shadow Warrior, TANK | 0.22 -> 0.18 (-19%) | 0.52 -> 0.52 (+0%) | 3.23 -> 1.31 (-59%) |
+| Doom 64 Retribution MAP05 | 0.18 -> 0.18 (+2%) | 0.48 -> 0.57 (+18%) | 0.20 -> 0.19 (-4%) |
+| Unseen Evil, 64UE_SIN | 1.17 -> 1.17 (-0%) | 1.22 -> 1.21 (-1%) | 1.18 -> 1.12 (-5%) |
+| Combined Arms 2.3, doom2 MAP15 | 0.53 -> 0.40 (-23%) | 0.83 -> 0.68 (-18%) | 1.05 -> 0.68 (-35%) |
+| Combined Arms Gaiden 2.1, doom2 MAP15 | 0.31 -> 0.20 (-34%) | 0.59 -> 0.48 (-18%) | 0.64 -> 0.36 (-45%) |
+| DOOM Infinite demo, doom2 MAP15 | 0.29 -> 0.31 (+7%) | 0.31 -> 0.32 (+3%) | 0.32 -> 0.32 (-2%) |
+| Doomablo 0.9.1a, doom2 MAP15 | 0.48 -> 0.53 (+10%) | 0.77 -> 0.81 (+5%) | 0.62 -> 0.68 (+9%) |
+| DoomRL Arsenal 1.1.5, doom2 MAP15 | 1.39 -> 1.09 (-22%) | 1.60 -> 1.38 (-14%) | 1.66 -> 1.61 (-3%) |
+| Final Doomer 3.4, doom2 MAP15 | 0.45 -> 0.24 (-47%) | 0.71 -> 0.54 (-24%) | 0.88 -> 0.42 (-52%) |
+| GMOTA 1.8.4, doom2 MAP15 | 0.75 -> 0.60 (-20%) | 1.33 -> 1.37 (+3%) | 2.04 -> 1.62 (-21%) |
+| TTech 1.2, TT01 | 0.68 -> 0.43 (-37%) | 0.87 -> 0.62 (-29%) | 0.77 -> 0.46 (-40%) |
+| MetaDoom 7.1, doom2 MAP15 | 0.85 -> 0.78 (-8%) | 2.95 -> 3.94 (+34%) | 10.40 -> 3.83 (-63%) |
+| ProDoomer 3.1 MAP15 | 5.33 -> 4.94 (-7%) | 5.21 -> 4.92 (-5%) | 7.79 -> 3.79 (-51%) |
+| Blade of Agony 3.1.4 C1M1 | 1.54 -> 1.48 (-4%) | 2.30 -> 2.78 (+21%) | 2.89 -> 2.30 (-20%) |
+| Brutal Doom 64 2.666 MAP05 | 0.81 -> 0.79 (-2%) | 1.50 -> 1.55 (+3%) | 1.89 -> 1.32 (-30%) |
+| Hocus Doom MAP05 | 3.51 -> 3.28 (-7%) | 3.89 -> 3.83 (-2%) | 4.11 -> 3.68 (-11%) |
+| Pirate Doom 2 MAP05 | 0.13 -> 0.14 (+10%) | 0.47 -> 0.47 (+2%) | 0.27 -> 0.19 (-29%) |
+| (before) Golden Souls 1 MAP15 | 1.10 -> 0.60 (-45%) | 2.11 -> 1.02 (-52%) | 1.31 -> 0.77 (-41%) |
+| (before) Castlevania MAP01 | 0.48 -> 0.21 (-56%) | 1.37 -> 0.55 (-59%) | 0.55 -> 0.23 (-58%) |
+| (before) Wardusted, doom2 MAP15 | 0.67 -> 0.61 (-10%) | 2.12 -> 1.74 (-18%) | 1.67 -> 0.69 (-59%) |
+| (before) Brutal Doom 22, voxels, VR, XMVE, doom2 MAP15 | 1.36 -> 1.00 (-27%) | 3.11 -> 1.94 (-38%) | 7.10 -> 1.74 (-75%) |
+
+- MetaDoom's fight column is the first seconds, monsters still alive: up to 1 ms more, the pack stepping blood stains that sleep. Over a whole
+  fight of 760 tics the engine's samples in the tic went from 3,280 to 1,201. Blade of Agony's fight, sampled the same way: 878 and 887, no change.
+- No use: DN3DooM (it has performance code of its own), DOOM Infinite, Doomablo, Unseen Evil, Retribution: up to 0.1 ms for the asking.
+- ProDoomer's MAP15 has 13,060 monsters; at rest its cost is those looking for you every 10 tics, which nothing here changes.
+- Rig only: Blade of Agony (4 lines) and DOOM Infinite (2 lines) do not compile on QuestZDoom 17.3 as they are, and Ermac's Pirate Doom VR add-on
+  stops on a class that only the first Pirate Doom has. They were run with those lines changed (`tools/restproof/rigfix.py`), Pirate Doom 2 without the add-on.
+  DN3DooM's VR weapons (WIP) do not load over 1.08c. Drawing was not timed. Not tested: the headset, Quest, netplay.

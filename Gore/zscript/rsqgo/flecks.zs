@@ -87,15 +87,16 @@ extend class RSQGO_Manager
 	{
 		Name n = a.GetClassName();
 		int s = flSetOf.GetIfExists(n);
-		if (s) return s - 1;
+		return s ? s - 1 : FlSetNew(n, a.SpawnState, a.FindState('Death'));
+	}
+
+	private int FlSetNew(Name n, State sp, State ds)
+	{
+		int s;
 		int f0 = flTex.Size(), fn, fl;
-		[fn, fl] = FlFrames(a.SpawnState);
+		[fn, fl] = FlFrames(sp);
 		int d0 = flTex.Size(), dn = 0, dl = -1;
-		if (fn > 0)
-		{
-			State ds = a.FindState('Death');
-			if (ds) [dn, dl] = FlFrames(ds);
-		}
+		if (fn > 0 && ds) [dn, dl] = FlFrames(ds);
 		if (fn <= 0 || dn < 0 || dl >= 0) { flSetOf.Insert(n, -1); return -1; }
 		s = flS0.Size();
 		flS0.Push(f0); flSN.Push(fn); flSLoop.Push(fl); flD0.Push(d0); flDN.Push(dn);
@@ -132,6 +133,61 @@ extend class RSQGO_Manager
 		let f = FlMake(t, flBright[flS0[s]], a.pos, (a.vel.xy, a.vel.z - g * 0.5), a.alpha, a.scale, a.GetRenderStyle(), a.Translation);
 		if (f) { f.set = s; f.g = g; f.fz = a.floorz; f.sec = a.CurSector; }
 		return true;
+	}
+
+	// A SPRAYING GIB (PK_SPRAY: MetaDoom's gibs, 2026-12-22). In flight it makes a drop (FlyingBloodCheap) every tic; each spawn is put to
+	// MetaDoom's own replacement handlers, long lists of names, 44 us a drop whatever becomes of it: 48,000 drops, 65 ms a tic, in the
+	// second after 160 monsters were killed at once. Its loop is three frames: the drop (0 tics), the fall (0), the turn (1). Here
+	// the loop's own turn round is held back, and the next tic, before anything moves, the gib is put into the fall frame: it falls and
+	// turns by its own frames as before, and the drop, which leaves nothing where it lands, is a light sprite of the same class.
+	// A bounce or its end is its own and is not touched. Only while Light Blood And Sparks is on.
+	const PK_SPRAY = 262144;
+	Array<Actor> spA;
+	Array<int> spHeld;                      // its loop is held back since the last tic
+	transient Name spDrop;                  // the class of its drops (parents_rests.zs)
+
+	private void SpTick(bool on)
+	{
+		Class<Actor> dc = spDrop;
+		if (!dc) return;
+		int set = flSetOf.GetIfExists(spDrop);
+		let d = GetDefaultByType(dc);
+		if (!set) { FlSetNew(spDrop, d.SpawnState, null); set = flSetOf.GetIfExists(spDrop); }
+		for (int i = spA.Size() - 1; i >= 0; i--)
+		{
+			let a = spA[i];
+			State see, alt;
+			if (a && !a.bDestroyed) { see = a.FindState('See'); alt = a.FindState('Alt'); }
+			if (!see || a.vel == (0, 0, 0) && a.tics == -1)
+			{
+				int n = spA.Size() - 1;
+				spA[i] = spA[n]; spHeld[i] = spHeld[n];
+				spA.Pop(); spHeld.Pop();
+				continue;
+			}
+			// the frame it waits in: the third of either loop
+			State first = null, s = a.CurState;
+			if (s && s == see.NextState.NextState) first = see;
+			else if (s && alt && s == alt.NextState.NextState) first = alt;
+			if (!first || a.tics != 1) { spHeld[i] = 0; continue; }
+			if (spHeld[i])
+			{
+				if (set > 0) SpShow(a, d, set - 1);
+				a.SetState(first.NextState);            // the fall, the turn, and it waits again
+				if (!a || a.bDestroyed) continue;
+			}
+			spHeld[i] = on;
+			if (on) a.tics = 2;
+		}
+	}
+
+	private void SpShow(Actor a, readonly<Actor> d, int s)
+	{
+		if (rsqgo_lfx_unseen && !LfSeen(a, 0)) { lfStatDrop++; return; }
+		flStat++;
+		double g = d.Gravity * a.CurSector.gravity * level.gravity * 0.00125;
+		let f = FlMake(flTex[flS0[s]], flBright[flS0[s]], a.pos, (0, 0, -g * 0.5), d.Alpha, d.Scale, d.GetRenderStyle(), d.Translation);
+		if (f) { f.set = s; f.g = g; f.fz = a.floorz; f.sec = a.CurSector; }
 	}
 
 	// NewBlood, from the frame it starts on (a light hit starts it later: the engine's own rule)
