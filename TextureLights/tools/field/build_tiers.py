@@ -24,7 +24,7 @@ funcs, body = thing[:cut], thing[cut:]
 a = '\tSetMaterialProps(material, vTexCoord.st);\n'
 assert body.count(a) == 1
 body = body.replace(a, '\tLT_Setup(material);      // the tier\'s own look first\n')
-tx = ' texture fldtex "RSTLFLD" texture flztex "RSTLFLZ" texture skytex "RSTLSKY" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" }'
+tx = ' texture fldtex "RSTLFLD" texture hdrtex "RSTLHDR" texture rmltex "RSTLRML" }'
 pat = re.compile(r'^(material texture "[^"]+" \{ shader ")shaders/rsqlt/(\w+)\.fp(".*?) \}\s*$')
 shaders, lines, seen = {}, [], set()
 packs = sorted(glob.glob(os.path.join(series, 'RSQ_*Tiers_*.pk3')))

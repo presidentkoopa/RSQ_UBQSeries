@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Glow In The Dark: the lighting's scripts rebuilt (rig-run, not headset tested)
+
+- Same picture, half the script time. The painter is told what changed instead of looking at everything 35 times a second; monsters'
+  tint, the rooms' pulses, the sun through the windows and new ground are each worked out once, when something changed.
+- Fixed: the light's memory grew for as long as a map was played, and with it every save.
+- Load RSQ_GlowInTheDark and RSQ_TierLights of the same day together. Old saves load.
+
 ## 2026-12-22 RSQ Environment takes in MTO Liquids, OpenWindows and LiveReverb; new bullet holes (rig-run, not headset tested)
 
 - MTO Liquids by MObreck is in RSQ Environment whole: its own sprites, sounds, colors, floors and timing. New row: Liquid Splashes.

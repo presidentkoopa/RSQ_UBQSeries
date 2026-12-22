@@ -141,7 +141,6 @@ extend class RSTL_Handler
 	// ======================================================================================================
 	ui transient bool fInit;
 	ui transient Canvas fCv, fCz, fCh, fCr, fCg[4];      // (the sky's light is the numbers' right half since 2026-12-19: fCh at x + 256)
-	ui transient double fEmer;      // the emergency red, eased
 	ui transient int fGT, fA5[8];                   // the glow cell being painted, and its next run in each layer
 	ui transient Array<int> fPal0, fPal1, fPalH;    // the palette as painted: each sector's floor colour, ceiling colour, heights
 	ui transient Array<int> fPalAt;                     // the painting each room's glow was last read in
@@ -678,15 +677,12 @@ extend class RSTL_Handler
 		// only ever looked at on the rig (GLES). So the shader is told: magenta at the top of column 15, green at the
 		// bottom. It reads both; anything else there means "no field" and it adds no light at all.
 		// THE LIGHTS AS A DIRECTOR (director.zs): column 40. Row 250: where the power went out, x, blue how far the dark
-		// has run / 16; row 251: y; row 252: red how dark, green the emergency red (this player nearly dead), blue the surge.
+		// has run / 16; row 251: y; row 252: red how dark, green 0 (the emergency red's place: out since 2026-12-19), blue the surge.
 		{
-			let pm = players[consoleplayer].mo;
-			double want = 0.0;      // NO EMERGENCY RED (owner 2026-12-19 04:54, asked whether the red lamps at 25 health should go too: "yep out."); the shader's side of it is left, unused
-			fEmer += (want - fEmer) * 0.08;
 			int xq = clamp(int(drX) + 32768, 0, 65535), yq = clamp(int(drY) + 32768, 0, 65535);
 			Num(40, 0, 0xFF000000 | (xq << 8) | clamp(int(drFront / 16), 0, 255));
 			Num(40, 1, 0xFF000000 | (yq << 8));
-			Num(40, 2, 0xFF000000 | (clamp(int(drAmt * 255), 0, 255) << 16) | (clamp(int(fEmer * 255), 0, 255) << 8) | clamp(int(drSurge * 255), 0, 255));
+			Num(40, 2, 0xFF000000 | (clamp(int(drAmt * 255), 0, 255) << 16) | clamp(int(drSurge * 255), 0, 255));
 		}
 		// LIGHT SHAFTS (air.zs ShaftsTick): the four sunlit openings nearest the eye, two columns each from 48. First
 		// column, rows 250 to 253: one end's x (blue: how much of the opening the sun reaches, 0 none and the list ends),

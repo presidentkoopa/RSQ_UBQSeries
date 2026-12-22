@@ -208,7 +208,7 @@ def sprites(wad):
     return out
 s1, s2 = sprites(wad1), sprites(wad2)
 things = {'doom': s1 & s2, 'doom.id.doom1': s1 - s2, 'doom.id.doom2': s2 - s1}
-stx = 'Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML"'
+stx = 'Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML"'
 fdir = os.path.join(root, 'filter')
 if os.path.isdir(fdir): shutil.rmtree(fdir)
 for game in sorted(set(lines) | set(things)):

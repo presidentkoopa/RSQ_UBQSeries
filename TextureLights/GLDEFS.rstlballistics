@@ -2,20 +2,20 @@
 // The line is HERE, in the lighting pack, so the shader file it names is always there; without RSQ Ballistics the
 // sprite is not there and the engine passes the line over. A VisualThinker or a particle wearing it needs
 // SPF_ALLOWSHADERS (that lane's finding).
-HardwareShader Sprite "RSBDA0" { Shader "shaders/rstl/field_thing.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader Sprite "RSBDA0" { Shader "shaders/rstl/field_thing.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
 
 // RSQ Ballistics' RUBBLE (its lane's note of 2026-12-19, section 7: "My rubble is now 3D models ... They take the
 // sector's light only, so in your dark they are dim gray and your torch does not light them"). The ten skins of
 // RSQBL_Chip take the model-skin shader, as the VR hands and guns do: the flashlight, flares, shots and lamps light a
 // chip, and the darkness takes it as it takes any thing. Without RSQ Ballistics the skins are not there and the engine
 // passes the lines over (it prints a line for each in the log; it does no harm).
-HardwareShader "models/rsqbl/debris/skin_brick.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_concrete.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_dirt.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_glass.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_light.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_marble.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_metal.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_tech.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_tile.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
-HardwareShader "models/rsqbl/debris/skin_wood.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "flztex" "RSTLFLZ" Texture "skytex" "RSTLSKY" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_brick.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_concrete.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_dirt.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_glass.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_light.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_marble.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_metal.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_tech.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_tile.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }
+HardwareShader "models/rsqbl/debris/skin_wood.png" { Shader "shaders/rstl/field_skin.fp" Texture "fldtex" "RSTLFLD" Texture "hdrtex" "RSTLHDR" Texture "rmltex" "RSTLRML" }

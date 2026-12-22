@@ -25,6 +25,9 @@ def splice(d, name):      # the walls, floors and liquids need every change; the
         c = t.count(a); assert c == 1 or (c == 0 and '/rsqne/' not in name), (name, f, c, a[:300])
         if c: t = t.replace(a, b); n += 1
     print('  %s: %d of %d changes laid on' % (name, n, len(HUNKS))); return t[1:-1].encode('latin-1')
+# TWO DEAD PICTURES (2026-12-22): every thing's entry bound RSTLFLZ and RSTLSKY, which no shader has read since the heights and the sky's light moved into others
+import re
+DEAD = re.compile(rb'\s+texture\s+"?flztex"?\s+"RSTLFLZ"\s+texture\s+"?skytex"?\s+"RSTLSKY"', re.I)
 z = zipfile.ZipFile(sys.argv[1]); names = {i.filename for i in z.infolist()}
 for k in list(REP) + list(GONE): assert k in names, 'not in his pack: ' + k
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as o:
@@ -36,5 +39,16 @@ with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as o:
         elif i.filename == 'MENUDEF.txt':
             nl = b'\r\n' if b'\r\n' in d else b'\n'; ls = d.split(nl); out = [l for l in ls if not any(m in l for m in MENU_OUT)]
             assert len(ls) - len(out) == len(MENU_OUT), 'menu rows not found'; d = nl.join(out)
+        if os.path.basename(i.filename).lower().startswith('gldefs'): d = DEAD.sub(b'', d)
         o.writestr(i.filename, d)
+# the tier lights' pack beside it: mklight.py <his> <out> <his tier pack> <out tier pack>
+if len(sys.argv) > 4:
+    zt = zipfile.ZipFile(sys.argv[3])
+    with zipfile.ZipFile(sys.argv[4], 'w', zipfile.ZIP_DEFLATED) as o:
+        for i in zt.infolist():
+            if i.is_dir(): continue
+            d = zt.read(i)
+            if os.path.basename(i.filename).lower().startswith('gldefs'): d, k = DEAD.subn(b'', d); print('  %s: %d entries' % (i.filename, k))
+            o.writestr(i.filename, d)
+    print('wrote', sys.argv[4])
 print('wrote', sys.argv[2])
