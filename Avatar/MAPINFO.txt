@@ -1,6 +1,4 @@
 GameInfo
 {
-	// RSQAV_HandSync FIRST (tools/handsync): it must see the hands before anything this tic moves the pawn.
-	// RSQAV_Handler LAST of all (tools/build_all.py merge() keeps it after the rig's handlers): it has the last word on what the rig's own torso shows.
-	AddEventHandlers = "RSQAV_HandSync", "RSQAV_Handler"
+	AddEventHandlers = "RSQTR_HandSync", "RSQAV_HandSync", "RSQTR_ThrowSampler", "RSQTR_GCopy", "RSQTR_Loadout", "RSQTR_Rig", "RSQTR_Cig", "RSQTR_CigKeep", "RSQTR_Keyring", "RSQTR_Torso", "RSQTR_Mirror", "RSQTR_MirrorBody", "RSQAV_Handler"
 }
