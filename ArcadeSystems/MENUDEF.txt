@@ -54,3 +54,9 @@ ListMenu "MainMenu"
 {
 	Class "RSQAS_MainMenu"
 }
+
+// The ranking table, opened by the title's RANKING row (zscript/rsqas/mainmenu.zs RSQAS_RankMenu).
+ListMenu "RSQAS_Ranking"
+{
+	Class "RSQAS_RankMenu"
+}

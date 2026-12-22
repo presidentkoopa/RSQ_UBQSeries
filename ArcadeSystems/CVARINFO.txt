@@ -2,6 +2,8 @@
 // THE RUN (zscript/rsqas/run.zs is the only reader and writer). nosave: kept in the engine's ini, never in a savegame,
 // so a run is there again after the game is closed.
 nosave string rsqas_card = "";
+// the ranking: the best five finished routes, "NAME,score,seed,goal;..." (run.zs Ranking). Kept in the config.
+nosave string rsqas_rank = "";
 // The route's seed: 0 draws one, any other number gives everyone the same route from the same maps.
 server int rsqas_seed = 0;
 // Between a route's maps: off, everything you carry comes with you; on, every map starts with the pistol.

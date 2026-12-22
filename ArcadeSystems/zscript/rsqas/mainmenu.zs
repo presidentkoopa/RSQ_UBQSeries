@@ -11,8 +11,9 @@
 //
 // THE ROWS. GAME START is Doom's own New Game (class, episode, skill). ARCADE ROUTE and TRAINING ROOM jump straight to
 // the skill question for their episode, found by name in the game's own episode list, so they work whatever else is
-// loaded; TRAINING ROOM shows only when RSQ Controls (its map's home) is loaded. MEMORY CARD is the load screen. RADIO
-// and RANKING are not built yet: they show dim and the cursor passes over them.
+// loaded; TRAINING ROOM shows only when RSQ Controls (its map's home) is loaded. MEMORY CARD is the load screen. RANKING
+// opens the table of the best five routes (RSQAS_RankMenu below; tally.zs fills it). RADIO is not built yet: it
+// shows dim and the cursor passes over it.
 class RSQAS_MainMenu : ListMenu
 {
 	const PW = 800.0;
@@ -48,7 +49,7 @@ class RSQAS_MainMenu : ListMenu
 		if (trainEp >= 0) Add("TRAINING ROOM", R_TRAIN, true);
 		Add("MEMORY CARD", R_CARD, true);
 		Add("RADIO", R_RADIO, false);
-		Add("RANKING", R_RANK, false);
+		Add("RANKING", R_RANK, true);
 		Add("OPTION", R_OPTION, true);
 		sel = (desc && desc.mSelectedItem >= 0 && desc.mSelectedItem < label.Size() && live[desc.mSelectedItem]) ? desc.mSelectedItem : 0;
 		mapCount = CountMaps();
@@ -131,6 +132,7 @@ class RSQAS_MainMenu : ListMenu
 			else if (k == R_ROUTE) { if (routeEp >= 0) Menu.SetMenu('Skillmenu', routeEp); else Menu.SetMenu('PlayerclassMenu'); }
 			else if (k == R_TRAIN) Menu.SetMenu('Skillmenu', trainEp);
 			else if (k == R_CARD) Menu.SetMenu('LoadGameMenu');
+			else if (k == R_RANK) Menu.SetMenu('RSQAS_Ranking');
 			else if (k == R_OPTION) Menu.SetMenu('OptionsMenu');
 			return true;
 		}
@@ -232,4 +234,38 @@ class RSQAS_MainMenu : ListMenu
 class RSQAS_Session : StaticEventHandler
 {
 	ui bool booted;
+}
+
+// THE RANKING, from the title: the best five finished routes (run.zs Ranking; a route goes onto it at its tally,
+// tally.zs). The columns are Radiant Silvergun's own table's: RANK NAME SCORE ROUTE. ROUTE is the goal the route
+// ended at and its seed. Any press goes back.
+class RSQAS_RankMenu : RSQAS_MainMenu
+{
+	Array<String> rkName;
+	Array<int> rkScore, rkSeed, rkGoal;
+
+	override void Init(Menu parent, ListMenuDescriptor desc)
+	{
+		Super.Init(parent, desc);
+		boot = false;
+		RSQAS_Run.Ranking(rkName, rkScore, rkSeed, rkGoal);
+	}
+
+	override bool MenuEvent(int mkey, bool fromcontroller)
+	{
+		if (mkey == MKEY_Enter || mkey == MKEY_Back) { MenuSound("menu/clear"); Close(); return true; }
+		return true;
+	}
+
+	override void Drawer()
+	{
+		Box(0, 0, PW, PH, Color(255, 0, 0, 0));
+		Txt("RANKING", 36, 120, true, Color(255, 255, 255, 255));
+		Box(0, 194, PW, 3, Color(255, 255, 255, 255));
+		Txt("RANK  NAME     SCORE  ROUTE", 36, 230, false, Color(255, 255, 176, 64));
+		if (rkName.Size() == 0) Txt("NO RECORD", 36, 290, false, Color(255, 150, 150, 160));
+		for (int i = 0; i < rkName.Size(); i++)
+			Txt(String.Format("%d     %s  %8d  G%d %06d", i + 1, rkName[i], rkScore[i], rkGoal[i], rkSeed[i]), 36, 290 + i * 44, false, Color(255, 255, 255, 255));
+		Txt("PRESS ANY BUTTON", PW - 36, 860, false, Color(255, 150, 150, 160), -1, true);
+	}
 }

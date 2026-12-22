@@ -59,7 +59,7 @@ class RSQAS_Handler : EventHandler
 	const ROOMS = 13;
 	const SAMPLE = 60;          // maps read for one route
 	const PER_TIC = 3;          // of them a tic (a UDMF map's text is slow to read in script)
-	const END_WAIT = 35 * 6;    // the finished route's line stays this long before the game ends
+	const END_WAIT = 35 * 18;    // the finished route's line stays this long before the game ends
 	// THE ROOM (tools/arcade/mkroom.py): the two lanes' boxes and the three boards in the hall's north wall (y 256)
 	const LANE_L0 = -400.0; const LANE_L1 = -208.0;
 	const LANE_R0 = 208.0;  const LANE_R1 = 400.0;
@@ -371,7 +371,10 @@ class RSQAS_Handler : EventHandler
 		Darken();
 		if (run.valid && run.state == RSQAS_Run.CLEARED)
 		{
-			// the map just played is counted
+			// the map just played is counted, and added to the route's totals (run.zs)
+			run.tKills += run.pKills; run.tTics += run.pTics;
+			if (run.pScore >= 0) run.tScore = run.pScore;
+			run.pKills = 0; run.pTics = 0; run.pScore = 0;
 			if (run.row >= RSQAS_Run.ROWS - 1)
 			{
 				run.state = RSQAS_Run.FINISHED;
@@ -403,6 +406,29 @@ class RSQAS_Handler : EventHandler
 		if (inRoom || !run || !run.valid || run.state != RSQAS_Run.PLAYING) return;
 		if (!(run.Current() ~== level.MapName)) return;
 		run.state = RSQAS_Run.CLEARED;
+		// the map as it stood on leaving it, for the route's totals (run.zs): the room adds it when it finds the map won
+		run.pKills = level.killed_monsters;
+		run.pTics = level.maptime;
+		run.pScore = ScoreNow();
+		run.Save();
+	}
+
+	// RSQ Score's running total for the first player, asked by name; -1 without RSQ Score
+	static int ScoreNow()
+	{
+		let it = ServiceIterator.Find("RS_ScoreService");
+		Service sv = it ? it.Next() : null;
+		if (!sv) return -1;
+		for (int p = 0; p < MAXPLAYERS; p++) if (playeringame[p] && players[p].mo) return sv.GetInt("score", "", 0, 0, players[p].mo);
+		return -1;
+	}
+
+	// a fall on a route map is a continue used (single player; the count is shown on the tally)
+	override void PlayerDied(PlayerEvent e)
+	{
+		if (inRoom || multiplayer || !run || !run.valid || run.state != RSQAS_Run.PLAYING) return;
+		if (!(run.Current() ~== level.MapName)) return;
+		run.tCont++;
 		run.Save();
 	}
 
