@@ -75,6 +75,11 @@
 > - **Owner, 19:49 (newest): "DROP THE WORD QUEST".** The title screen reads RADIANT SILVERGUN (the mock-up was redone).
 >   Whether the series' own name (Radiant Silvergun Quest, the RSQ prefixes, the Options menu's heading) changes too has
 >   not been asked or answered: nothing else was renamed.
+> - **The wording list exists, 20:00 (newest):** a Sheet titled "Radiant Silvergun wording list", 53 rows, one per line a
+>   player can read: ours now, what a real machine says in that spot, up to three candidates built only from verified
+>   words, a Pick column (A, B, C, Mine, Cut it) and a column for his own wording. Sources: the Radiant Silvergun disc
+>   (primary), the Sega ST-V, NAOMI, Neo Geo, Capcom, Williams and NBA Jam manuals, the Smash TV voice rip. The sheet
+>   is his, not in this repo. **No on-screen text is final until he has picked it there.**
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
