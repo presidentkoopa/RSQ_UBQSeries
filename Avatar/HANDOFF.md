@@ -11,6 +11,16 @@ into avatars you half assedly ported, and now you're updatting tactical rig?"
    to keep it. Do not touch that mod unless he asks.
 3. The arms shook and came off the hands in his headset, after this session had called them done from a Quest-only rig.
 
+## 15:03, in his headset: "this is all wroing"
+"my forearms are super jittery, parts of the wrist are invisibile, and the weapn seems like it is in a different dimension than my arm, like, they
+obscure one another."
+
+Reproduced on the rig with the marine and Brutal Doom WITHOUT `RSQ_Avatar_BD22.pk3`. The engine draws a held gun in the front 30% of the picture's depth
+(`hw_models.cpp:92`), so it is always in front of anything that stands in the world; and it moves the gun every frame, the world 35 times a second. When no
+gun can carry the arms (`own.zs` ArmLayer, ArmPieces) they are world pieces: they lag the hand by 11 to 21 mm, and the gun and its hand cover them
+wherever they are. The marine has that with EVERY gun set except BD22 VR Reloaded with the add-on. This session's list of packs left the add-on out.
+Not known yet: which body and which pk3s he had loaded. If the add-on was there, or it was another body, the cause is something else.
+
 ## He said no
 Asked "Do you want me to build that bending wrist for the marine?", he said no. **Do not start it, or anything else here, until he says.**
 If he ever asks for it: forearm and wrist as one skin, its bends baked ahead (stock QuestZDoom 17.3 cannot move bones from a mod). Not tried, not proven.
