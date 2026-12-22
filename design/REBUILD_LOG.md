@@ -170,3 +170,8 @@
   | shoulders | -8, +-18, -10 | 11.4, +-18, -1.5 |   12 cm in front of and 8 above the shoulder joint
   | chest | 10, +-12, -46 | 29.4, +-12, -37.5 |
   So today's places are not seated on this body even standing: they are the Rig's, measured from the head. Seating them means choosing each spot on the torso's and hips' own surface (from the model), then pinning it to the neck frame. Needs a rig picture for him to judge.
+- 20:17 Owner: "which do you recommend? i don't mind and budget isn't a concern" -> A (the Avatar's own copy of the Rig's holster code, same names, pinned to the body).
+- 20:25 **Branch `rsq-avatar-holsters`** (off rsq-avatar 233a20cda; worktree /home/claude/av_wt, sparse: Avatar, TacticalRig, tools). STEP 1 DONE AND PUSHED: Avatar/ holds everything it ships
+  (the built 'over' pack unpacked into the folder; tools/build_all.py packs it with mode 'all', excluding tools, docs, poses). The new pack against the 'over' pack: 186 files, 0 differ. TacticalRig/ untouched.
+  NEXT: 2) out of the Avatar's copy: vest.zs (the Rig's torso, helmet, marine vest), HideRigTorso, the dead throw tracker, one hand reader of the two; 3) the places pinned to the Avatar's neck frame, seated on the model; a rig picture for him;
+  4) prof4 against 1.43 ms a tic; then the Rig handler's rebuild inside the Avatar (report steps 1 and 2).
