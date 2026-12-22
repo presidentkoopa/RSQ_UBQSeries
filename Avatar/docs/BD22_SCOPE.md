@@ -14,8 +14,8 @@ count and the choice, for the owner.
 
 `VRHANDS.rsq` and `VRHANDPOSE.rsq` (made from BD Reloaded 2.0.4e) say, for a hand frame, where its palm is and the
 fifteen finger turns. They cover **85 of the 110** frames in use today. The 25 they do not cover are all left-hand
-models: the 19 frames of the shotgun's reloading hand, and six support hands (first left hand, minigun bar, flame
-cannon, chainsaw, the big sword, one more).
+models: the 19 frames of `fbx_s192_L` (the shotgun's reloading hand), and six frames of support hands (`fbx_b1_L`
+twice, the minigun's bar, the flame cannon, the chainsaw, `fbx_melee_DSweap_sup_L`).
 
 ## The cheap way: swap the files, change nothing in BD22
 
