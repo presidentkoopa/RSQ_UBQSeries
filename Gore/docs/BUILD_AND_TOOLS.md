@@ -216,6 +216,10 @@ a game; the rig is noisy by about 0.1 ms):
 
 (The Aliens and Wardusted rows are the final build; the others were timed just before RSQGO_Take, which only lowers them.)
 
+Aliens Eradication was run six more times on the finished build: MAP01 at rest -3%, +4%, -1%, in the fight +7%, +4%, +13%,
+after it -2%, +4%, +21%; MAP05 at rest +9%, fight -4%, after +6%. So no gain: 462 of its 2,044 actors sleep, but its cost is
+rain, sparks and alien brains, which nothing here touches, and it spawns 40 to 70 things a tic.
+
 **Brutal Doom 22** (his load order: Brutal_Difficulties, VR Reloaded 3.0.6.16, XMVE; doom2 MAP15, every monster killed):
 without RSQ Optimization 87,007 spawns and 20,816 actors at peak, with it 14,165 and 2,106. What was left was our own:
 
@@ -227,6 +231,7 @@ without RSQ Optimization 87,007 spawns and 20,816 actors at peak, with it 14,165
 
 Whole tic, old build -> new, two runs of two maps: MAP15 at rest 1.01 -> 0.89 and 1.02, after a fight 2.11 -> 1.73 and
 2.05 -> 1.79; MAP20 at rest 0.85 -> 0.71 and 0.96 -> 0.80, fight 1.89 -> 1.74 and 1.97 -> 1.76. MAP15's fight did not
-change beyond the noise. The 111 effects that failed the phase 3 proof and the 95 never tested were counted, not
+change beyond the noise. Four later runs of MAP15 (with the rebuild lane's build): after a fight 1.96 -> 1.57 and
+1.93 -> 1.64, at rest 0.91 -> 0.98 and 0.88 -> 0.84. The 111 effects that failed the phase 3 proof and the 95 never tested were counted, not
 taken: the flares among them are about 4 spawns a tic in that fight, some 0.02 ms. The five findings of the 2026-12-12
 code read are all fixed. Not tested: the headset, Quest, netplay.

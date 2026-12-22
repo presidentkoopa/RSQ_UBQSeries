@@ -9,12 +9,12 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
   Hard Reset.** Most of what these games keep working on stands still. Trees, grass, wrecks, gibs and casings now sleep
   until something touches them, and torches and lanterns are shown their frames in groups. At rest the game logic takes
   about half the time in Castlevania, Venturous and both Golden Souls, a third less in Afterglow, a fifth less in 2063.
-  Aliens gains 5 to 13% at rest. Hard Reset does not change; Wardusted gains only after a fight (15%) and costs a little
-  before it. Numbers: Gore/docs/BUILD_AND_TOOLS.md.
+  Aliens Eradication and Hard Reset gain nothing that can be measured (repeated runs fall on both sides of zero);
+  Wardusted gains after a fight (15 to 27%) and costs about 0.1 ms before and in it. Numbers: Gore/docs/BUILD_AND_TOOLS.md.
 - **The old build made all of these a little slower**: it did Brutal Doom's bookkeeping without Brutal Doom. Gone.
 - **Brutal Doom 22:** fresh blood no longer looks for your boots every tic from across the map, lamps are not asked again
   whether you see them while you stand still, and blinking lights are no longer checked as if they were lifts. After a
-  fight on MAP15 the tic is 13 to 18% cheaper, MAP20 at rest 17%.
+  fight on MAP15 the tic is 13 to 20% cheaper; at rest and in the fight it is the same within the noise.
 - Switches: Park Still Things, Sleep Through Rests, Park Head Boxes (their tips now say so).
 - Checked tic by tic, every object's picture and place, with the switches off and on: the same, but for the order of
   dice rolls and one-tic starts (the table is in BUILD_AND_TOOLS.md). Not tested: the headset, Quest, netplay.
