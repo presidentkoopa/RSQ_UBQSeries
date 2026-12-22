@@ -5,10 +5,9 @@ his PC and could not read the files. Everything it made is on main; this is what
 
 ## To do
 
-1. Put `pk3/RSQ_Optimization.pk3` (main) in `C:\Users\Command\Desktop\RSQTEST`. The one there is from about 03:20 on 2026-12-22 and is old. Look
-   at that folder's README.txt first: other chats write in it too, so add to it and keep their text.
-2. The games, in `D:\SteamLibrary\steamapps\Common\DooM VR\__Games` (he also named `C:\Users\Command\Desktop\AHHHHHHHHHHHH`, contents
-   never seen): **BrutalDoom, DooM_64_Res_Brut_UnseenEvil, Duke, HocusDoom, MeatGrinder, Paranoid, Pirate Doom, ShadowWarrior**.
+1. Put `pk3/RSQ_Optimization.pk3` (main) in `C:\Users\Command\Desktop\RSQTEST`. The one there is from about 03:20 on 2026-12-22 and is old. If the
+   folder is gone, make it. Look at that folder's README.txt first: other chats write in it too, so add to it and keep their text.
+2. The games, in `D:\SteamLibrary\steamapps\Common\DooM VR\__Games`: **BrutalDoom, DooM_64_Res_Brut_UnseenEvil, Duke, HocusDoom, MeatGrinder, Paranoid, Pirate Doom, ShadowWarrior**.
    doom2.wad is in `E:\doomwork`. The game folders are read only: never write there.
 3. Any that is built on Brutal Doom is the Brutal Doom part's work (cards), not the generator below: check first.
 
