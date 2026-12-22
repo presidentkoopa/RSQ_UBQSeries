@@ -128,3 +128,11 @@
   No Gun Bonsai question is asked for it any more. `menutool.py tips Melee`, `check Melee`: OK.
   Rig ml1: compiles, the full order starts, the setting is there and on. **NOT YET SHOWN: the faster re-hit itself.** A first scripted run of ten alternating hooks (hk1, hk0) did not throw hooks at all:
   the main hand held the Pistol (a shove, not a punch) and the poses only took at two tics. A proper punch script (fists in both hands, Melee's rigtest/punch.py as the model) is the next step, and is needed anyway before the eight old moves are cut out of gloves.zs, guard.zs, twohand.zs and headlock.zs.
+- 19:45 Owner: "forget the tac rig your attention is on RSQ Avatar". **RSQ AVATAR = branch `rsq-avatar` of RSQ_UBQSeries, folder `Avatar/`** (another chat's work of today, last commit 18:37): a full body for QuestZDoom 17.3
+  WITH THE WHOLE TACTICAL RIG BUILT IN (tools/build_all.py, an "over" pack: Avatar laid over TacticalRig); loaded INSTEAD of RSQ_TacticalRig.pk3. So the handoff's piece 2 (Tactical Rig) is now RSQ Avatar.
+  MY MISTAKES here: I searched only my own branch, told him it did not exist, then went to the unrelated RS_Avatar repo (UZDXREMA) and reported on that. RS_Avatar is NOT this job. Search every branch before saying something is not there.
+- 19:50 R3 (everything finished but Melee) is prepared on his PC (work\structlane\overlay_R3.zip) but NOT delivered: the app's safety check refused the bridge request. RSQTEST holds R2. Deliver only on his clear word.
+- 19:55 RSQ Avatar, first numbers (nothing changed on its branch; worktree /home/claude/av_wt, pack /home/claude/b_av/RSQ_Avatar.pk3, 186 files):
+  15 body pieces, ONE surface each, 12,067 triangles in all (torso 3,440; shins 1,061 each; head 815; hands 770 each). Rig av1 (his full order with RSQ_Avatar in place of RSQ_TacticalRig, his settings file, idle then a fight):
+  starts, no script errors; its own debug line: **the body's tic 143-155 microseconds on the Linux rig** (about 0.045 ms on his PC at 3.4x), 3 of 15 pieces in view looking level, 68 sphere tests.
+  Its code already keeps its settings (FindCVars), culls, and looks for the rig's torso once in RIG_LOOK tics. The Rig inside it was 0.66 ms a tic idle (12-03): four times the body. NEXT: prof4.py on this pack for today's split, hands posed.
