@@ -140,8 +140,15 @@ extend class RSTL_Handler
 	// box the sun's rays draw through its four edges, and the smoke's shader cuts the eye's line by that box exactly
 	// (torch.glsl RT_Shaft). Here, nine times a second: for each opening, does the sun stand outside it, and how much of it
 	// do its rays reach from the sky (six rays; a courtyard's wall can stand in the way of a low sun).
+	// EACH OPENING'S ANSWER IS KEPT (rebuild 2026-12-22; blueprint step 4). Until then all of them were asked again nine times a
+	// second, 6 rays each, up to 576 rays in one tic with nothing moved. An answer is asked again when the sun has moved a degree
+	// since they were asked, when its own opening has moved (a door on its way: nine times a second, as before), and, for
+	// whatever else may have moved in the sun's way (a lift in the yard), one opening in turn each time.
 	Array<double> shS, shBot, shTop, shFz;
 	double shYaw, shPitch;
+	transient Array<double> skS, skBot, skTop;       // kept: how much of it the sun reaches (-1: not asked), its bottom and top then
+	transient double skYaw, skPitch;                 // the sun they were asked for
+	transient int skNext, skRays;                    // the turn; rays sent (the log)
 
 	void ShaftsTick()
 	{
@@ -153,32 +160,47 @@ extend class RSTL_Handler
 		if (rstl_dust <= 0 && (!rstl_smoke || smX.Size() == 0)) return;      // nothing in the air to show a beam
 		let e = Env();
 		if (!e || e.GetInt("sun.strength") < 50 || e.GetInt("day.time") == 3) return;
-		if (rstl_debug) Console.Printf("RSTL shaft t%d: %d windows, sun %d", level.maptime, n, e.GetInt("sun.strength"));
 		shYaw = e.GetInt("sun.yaw") / 10.0; shPitch = max(8.0, e.GetInt("sun.pitch") / 10.0);
 		Vector3 sd = (cos(shYaw) * cos(shPitch), sin(shYaw) * cos(shPitch), sin(shPitch));
 		if (!tracer) tracer = new("LineTracer");
-		for (int w = 0; w < n && w < 96; w++)
+		int m = min(n, 96);
+		if (skS.Size() != m) { skS.Resize(m); skBot.Resize(m); skTop.Resize(m); skYaw = 1e9; }
+		if (abs(shPitch - skPitch) >= 1 || skYaw > 1e8 || Actor.absangle(shYaw, skYaw) >= 1)
 		{
-			if (sd.x * wNx[w] + sd.y * wNy[w] > -0.06) continue;      // the sun is on the room's side of this wall
+			skYaw = shYaw; skPitch = shPitch;
+			for (int w = 0; w < m; w++) skS[w] = -1;
+		}
+		skNext = (skNext + 1) % m; skS[skNext] = -1;
+		skRays = 0;
+		for (int w = 0; w < m; w++)
+		{
+			if (sd.x * wNx[w] + sd.y * wNy[w] > -0.06) { skS[w] = -1; continue; }      // the sun is on the room's side of this wall
 			double bot, top;
-			if (Opening(w, bot, top) < 4) continue;      // as it stands now: a door half up lets half a beam in, a shut one none
-			int ok = 0;
-			for (int k = 0; k < 6; k++)
-			{
-				double t = 0.2 + 0.3 * (k % 3), hz = bot + (top - bot) * (k < 3 ? 0.3 : 0.75);
-				Vector3 from = (wAx[w] + (wBx[w] - wAx[w]) * t - wNx[w] * 5, wAy[w] + (wBy[w] - wAy[w]) * t - wNy[w] * 5, hz);
-				Sector fs = level.PointInSector(from.xy);
-				bool hit = tracer.Trace(from, fs, sd, 2048, TRACE_HitSky, 0, true);
-				int ht = tracer.Results.HitType;
-				Sector hsec = tracer.Results.HitSector;
-				if (ht == TRACE_HasHitSky || (!hit && ht == TRACE_HitNone)) ok++;
-				else if ((ht == TRACE_HitWall || ht == TRACE_HitFloor) && hsec && hsec.GetTexture(Sector.ceiling) == skyflatnum && tracer.Results.Distance > 96) ok++;      // a yard's far wall stands for the horizon (as the sun's patches take it)
-			}
-			if (!ok) continue;
-			shS[w] = ok / 6.0; shBot[w] = bot; shTop[w] = top;
-			if (rstl_debug) Console.Printf("RSTL shaft t%d: window %d at %.0f %.0f to %.0f %.0f, %.0f to %.0f high, sun reaches %d of 6 (yaw %.0f pitch %.0f)", level.maptime, w, wAx[w], wAy[w], wBx[w], wBy[w], bot, top, ok, shYaw, shPitch);
+			if (Opening(w, bot, top) < 4) { skS[w] = -1; continue; }      // as it stands now: a door half up lets half a beam in, a shut one none
+			if (skS[w] < 0 || skBot[w] != bot || skTop[w] != top) { skS[w] = ShaftSun(w, bot, top, sd); skBot[w] = bot; skTop[w] = top; }
+			if (skS[w] <= 0) continue;
+			shS[w] = skS[w]; shBot[w] = bot; shTop[w] = top;
 			Vector2 c = ((wAx[w] + wBx[w]) / 2 + wNx[w] * 12, (wAy[w] + wBy[w]) / 2 + wNy[w] * 12);
 			shFz[w] = level.PointInSector(c).floorplane.ZatPoint(c);
 		}
+		if (rstl_debug) Console.Printf("RSTL shaft t%d: %d windows, sun %d (yaw %.0f pitch %.0f), %d rays", level.maptime, n, e.GetInt("sun.strength"), shYaw, shPitch, skRays);
+	}
+
+	// how much of an opening the sun reaches from outside, 0 to 1: six rays from just outside it
+	double ShaftSun(int w, double bot, double top, Vector3 sd)
+	{
+		int ok = 0;
+		for (int k = 0; k < 6; k++)
+		{
+			double t = 0.2 + 0.3 * (k % 3), hz = bot + (top - bot) * (k < 3 ? 0.3 : 0.75);
+			Vector3 from = (wAx[w] + (wBx[w] - wAx[w]) * t - wNx[w] * 5, wAy[w] + (wBy[w] - wAy[w]) * t - wNy[w] * 5, hz);
+			bool hit = tracer.Trace(from, level.PointInSector(from.xy), sd, 2048, TRACE_HitSky, 0, true);
+			skRays++;
+			int ht = tracer.Results.HitType;
+			Sector hsec = tracer.Results.HitSector;
+			if (ht == TRACE_HasHitSky || (!hit && ht == TRACE_HitNone)) ok++;
+			else if ((ht == TRACE_HitWall || ht == TRACE_HitFloor) && hsec && hsec.GetTexture(Sector.ceiling) == skyflatnum && tracer.Results.Distance > 96) ok++;      // a yard's far wall stands for the horizon (as the sun's patches take it)
+		}
+		return ok / 6.0;
 	}
 }

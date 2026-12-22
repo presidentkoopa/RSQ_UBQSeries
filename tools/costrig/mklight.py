@@ -3,8 +3,11 @@
 # (mkfield.sh is the structure lane's full recipe and needs /home/claude/rig/fp; this one needs only his pack.)
 import sys, zipfile, os
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); T = R + '/TextureLights/'; G = R + '/lab/fx_lab/experimental/gitd_experimental/'
-REP = {'CVARINFO.rstl': T + 'CVARINFO.txt', 'zscript/rstl/frames.zs': T + 'zscript/rstl/frames.zs', 'zscript/rstl/core.zs': T + 'zscript/rstl/core.zs', 'zscript/rstl/glow.zs': T + 'zscript/rstl/glow.zs', 'zscript/rstl/field.zs': T + 'zscript/rstl/field.zs', 'zscript/rstl/show.zs': T + 'zscript/rstl/show.zs', 'zscript/rstl/paint.zs': T + 'zscript/rstl/paint.zs', 'zscript/rstl/rooms.zs': T + 'zscript/rstl/rooms.zs', 'zscript/rstl/sheets.zs': T + 'zscript/rstl/sheets.zs', 'zscript/rstl/torch.zs': T + 'zscript/rstl/torch.zs',
-       'CVARINFO.txt': G + 'CVARINFO.txt', 'zscript/rsqne/handler.zs': G + 'zscript/rsqne/handler.zs', 'zscript/rsqne/beacons.zs': G + 'zscript/rsqne/beacons.zs'}
+REP = {'CVARINFO.rstl': T + 'CVARINFO.txt', 'zscript/rstl/frames.zs': T + 'zscript/rstl/frames.zs', 'zscript/rstl/core.zs': T + 'zscript/rstl/core.zs', 'zscript/rstl/glow.zs': T + 'zscript/rstl/glow.zs', 'zscript/rstl/field.zs': T + 'zscript/rstl/field.zs', 'zscript/rstl/show.zs': T + 'zscript/rstl/show.zs', 'zscript/rstl/paint.zs': T + 'zscript/rstl/paint.zs', 'zscript/rstl/rooms.zs': T + 'zscript/rstl/rooms.zs', 'zscript/rstl/sheets.zs': T + 'zscript/rstl/sheets.zs', 'zscript/rstl/torch.zs': T + 'zscript/rstl/torch.zs', 'zscript/rstl/air.zs': T + 'zscript/rstl/air.zs', 'zscript/rstl/dark.zs': T + 'zscript/rstl/dark.zs',
+       'CVARINFO.txt': G + 'CVARINFO.txt', 'zscript/rsqne/beacons.zs': G + 'zscript/rsqne/beacons.zs'}
+# Glow In The Dark's own scripts as they run in this pack: REAL SOURCE since 2026-12-22 (they were made by build_field.py laying edits on another folder).
+for _d in ('rsqgd', 'rsqne'):
+    for _f in sorted(os.listdir(T + 'pack/' + _d)): REP['zscript/%s/%s' % (_d, _f)] = T + 'pack/%s/%s' % (_d, _f)
 GONE = {'graphics/rsqne/RSNEBEAM.png', 'sprites/rsqne/RSNRA0.png'}
 MENU_OUT = [b'tip: Over each door, in red digits: how many monsters wait close behind it.', b'Option "Door Numbers", "rstl_doornums", "OnOff"']
 # the shaders: his, with every change made to tools/field/field.glsl since his pack was built (54a8cde9a) laid on: the source's own diff, each piece at the one

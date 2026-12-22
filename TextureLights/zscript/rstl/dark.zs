@@ -55,8 +55,7 @@
 // THE OPEN SKY. A room with a sky for a ceiling is marked too, so the shader can leave it its daylight:
 //   its floor's and its walls' color (white only; a map's own color is left alone) becomes 255 255 254;
 //   green's lowest bit of its sprite color is set (and cleared in every other room: in one of the marks above, or in
-//   Neon's own tint, where it moves the tint by 1/255). Neon writes its tint again whenever a glow moves, so the
-//   sprite colors are gone over EVERY tic, from a thinker (after every handler has ticked: any load order).
+//   Neon's own tint, where it moves the tint by 1/255). Neon lays it together with its tint (DarkMarkOf).
 // rstl_darkmark off takes every mark back off (sprite colors 254 254 255 and 254 253 255 and floor and wall colors
 // 255 255 254 go back to white).
 
@@ -86,44 +85,51 @@ extend class RSTL_Handler
 		return (b & 1) == 1 && r >= 190 && gr >= 190 && b >= 190 && col != 0xFFFFFF;
 	}
 
-	// THE MARKS. Called by RSTL_DarkMarker, a thinker: thinkers tick after EVERY event handler's WorldTick, so Neon's
-	// tint of this tic is already written whichever of the two mods loaded first (from DarkTick itself the sky bit
-	// was wrong about four sector-tics a tic with Texture Lights loaded first; rig, E1M1).
+	transient int dkOwned;                      // the last tic Neon's room glow laid the marks with its tint (then nothing is left to do here for the sprites)
+	bool DarkWant() { return rstl_darkmark && FieldMode(); }
+
+	// a room's sprite color with the marks on it (want) or off it
+	static int DarkMarkOf(int col, bool want, bool sky)
+	{
+		if (!want) return (col == DK_MARK || col == DK_SKYMARK) ? 0xFFFFFF : col;
+		if (col == 0xFFFFFF || col == DK_MARK || col == DK_SKYMARK) return sky ? DK_SKYMARK : DK_MARK;
+		if (!DarkCoded(col)) return col;
+		int put = sky ? (col | 0x100) : (col & ~0x100);
+		return put == 0xFFFFFF ? 0xFFFDFF : put;
+	}
+
+	// THE MARKS. The sprites' colors have one owner since 2026-12-22: Neon's room glow (pack/rsqne/roomglow.zs) lays the marks
+	// together with its tint, a quarter of the map a tic, and says so in dkOwned. Here: the floors and walls of the rooms under
+	// the open sky, an eighth of the map a tic, all of it when the switch moves; and the sprites too where that file is not
+	// running (this pack without Glow In The Dark). Called by RSTL_DarkMarker, a thinker: after EVERY event handler's WorldTick.
 	void DarkMarks()
 	{
-		// ---- the marks: every room's sprite color every tic (Neon writes its tint again whenever a glow moves), the
-		//      sky rooms' floor and wall colors an eighth of the map a tic; a change of the switch: the whole map at once ----
 		int n = level.sectors.Size();
-		bool want = rstl_darkmark && FieldMode();
-		if (want || dkMarked != 2)
+		bool want = DarkWant();
+		if (!want && dkMarked == 2) return;
+		bool spr = dkOwned != level.maptime;
+		bool all = dkMarked != (want ? 1 : 2);          // (or the first tic, or a loaded game)
+		int w0 = all ? 0 : dkScan, w1 = all ? n : min(n, dkScan + (n + 7) / 8);
+		dkScan = w1 >= n ? 0 : w1;
+		if (spr) for (int i = 0; i < n; i++)
 		{
-			bool all = dkMarked != (want ? 1 : 2);          // (or the first tic, or a loaded game)
-			int w0 = all ? 0 : dkScan, w1 = all ? n : dkScan + (n + 7) / 8;
-			dkScan = w1 >= n ? 0 : w1;
-			for (int i = 0; i < n; i++)
-			{
-				Sector sec = level.sectors[i];
-				bool sky = sec.GetTexture(Sector.ceiling) == skyflatnum;
-				int col = int(sec.SpecialColors[Sector.sprites]) & 0xFFFFFF, put = col;
-				if (!want) { if (col == DK_MARK || col == DK_SKYMARK) put = 0xFFFFFF; }
-				else if (col == 0xFFFFFF || col == DK_MARK || col == DK_SKYMARK) put = sky ? DK_SKYMARK : DK_MARK;
-				else if (DarkCoded(col))
-				{
-					put = sky ? (col | 0x100) : (col & ~0x100);
-					if (put == 0xFFFFFF) put = 0xFFFDFF;
-				}
-				if (put != col) sec.SetSpecialColor(Sector.sprites, 0xFF000000 | put);
-				if (i < w0 || i >= w1) continue;
-				for (int sl = Sector.floor; sl <= Sector.wallbottom; sl++)
-				{
-					if (sl == Sector.ceiling) continue;
-					col = int(sec.SpecialColors[sl]) & 0xFFFFFF;
-					if (want && sky) { if (col == 0xFFFFFF) sec.SetSpecialColor(sl, 0xFF000000 | DK_WORLD); }
-					else if (col == DK_WORLD) sec.SetSpecialColor(sl, 0xFFFFFFFF);
-				}
-			}
-			dkMarked = want ? 1 : 2;
+			Sector sec = level.sectors[i];
+			int col = int(sec.SpecialColors[Sector.sprites]) & 0xFFFFFF, put = DarkMarkOf(col, want, sec.GetTexture(Sector.ceiling) == skyflatnum);
+			if (put != col) sec.SetSpecialColor(Sector.sprites, 0xFF000000 | put);
 		}
+		for (int i = w0; i < w1; i++)
+		{
+			Sector sec = level.sectors[i];
+			bool sky = want && sec.GetTexture(Sector.ceiling) == skyflatnum;
+			for (int sl = Sector.floor; sl <= Sector.wallbottom; sl++)
+			{
+				if (sl == Sector.ceiling) continue;
+				int col = int(sec.SpecialColors[sl]) & 0xFFFFFF;
+				if (sky) { if (col == 0xFFFFFF) sec.SetSpecialColor(sl, 0xFF000000 | DK_WORLD); }
+				else if (col == DK_WORLD) sec.SetSpecialColor(sl, 0xFFFFFFFF);
+			}
+		}
+		dkMarked = want ? 1 : 2;
 	}
 
 	void DarkTick()
