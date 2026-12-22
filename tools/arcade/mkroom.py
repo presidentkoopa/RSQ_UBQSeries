@@ -103,8 +103,8 @@ def build():
     for (la, lb) in LANES:                                      # a tall lamp each side of each lane's mouth
         m.T(la - 20, y1 - 20, TALLLAMP, angle=270)
         m.T(lb + 20, y1 - 20, TALLLAMP, angle=270)
-    for lx in (-48, 48):                                        # behind the stand (its corners are kept clear: the route map
-        m.T(lx, -184, TECHLAMP, angle=90, z=0)                  # stands to the left of it, zscript/rsqas/routemap.zs)
+    for lx in (-168, 168):                                      # one each side of the stat wall (zscript/rsqas/statwall.zs),
+        m.T(lx, -238, TECHLAMP, angle=90, z=0)                  # which is behind the stand
     # ---- the lanes: each runs north and FADES TO DARKNESS (owner 2026-12-21 19:42: "the level select corridors end in a
     # fade to darkness, once we walk in we 'end' or 'teleport' to next maop"). No torches (owner 19:43). Walking into the
     # dark is the choice (the handler's LANE_GO).

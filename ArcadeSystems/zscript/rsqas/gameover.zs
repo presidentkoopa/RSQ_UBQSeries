@@ -7,7 +7,11 @@
 //
 //   out of the white   GAME OVER, big, then on its way up to the top as the white goes
 //   LEFT               what he did over the whole route (stats.zs): the six that matter, then the five that stand out most
-//   MIDDLE             the marine, his head down (models/rsqas/marinelow.md3, tools/arcade/pose_avatar.py low)
+//   MIDDLE             THE ENEMY THAT KILLED HIM (owner 10:24, of the marine that stood there first: "the middle screen is bad ...
+//                      can we do a tiered sprite of the last enemy that killed you, complete with it's shader fx, against a
+//                      black background with flames in the distance?"): walking on the spot in its own tier's picture and
+//                      shader, now and then at its attack, and the series' flames small and far behind it. Killed by nothing
+//                      alive and never hurt by an enemy: the marine, his head down (marinelow.md3)
 //   RIGHT              the score, counted up from nothing; three letters; the ranking with this run's row in it
 // The letters: forward and back change one, left and right go along, fire (or use) takes it. His last three stand there to
 // begin with. With no place on the ranking there is nothing to write.
@@ -65,7 +69,8 @@ class RSQAS_GameOver play
 	const HOLD = 35 * 5;        // after the last letter
 	const PATIENCE = 35 * 60;   // and with nobody at the buttons
 	const GOOFY = 5;
-	const L0 = -101.0; const L1 = -25.0; const M1 = 23.0; const R0 = 25.0; const R1 = 101.0;
+	const L0 = -105.0; const L1 = -34.0; const M1 = 32.0; const R0 = 34.0; const R1 = 105.0;
+	const RC = 69.5;            // the right panel's middle
 	const TOPZ = 103.0; const PH = 100.0;
 
 	RSQAS_Page page;
@@ -74,6 +79,10 @@ class RSQAS_GameOver play
 	bool ready, wrote;
 	Array<Actor> title, all;
 	Actor pan[3], back, him, ruleTop;
+	Actor ground;
+	String foe; int tier;       // the enemy, and its color
+	Actor beast; State act; int actTics, acts; double beastK;
+	Array<Actor> far;           // the flames behind it
 	Actor cell[3], glyph[3];
 	Array<int> stat; Array<double> want; Array<int> from;
 	Array<Object> figs;
@@ -83,7 +92,7 @@ class RSQAS_GameOver play
 	int shown;
 	int prevButtons;
 
-	static RSQAS_GameOver Begin(RSQAS_Page p, int who, RSQAS_Run run)
+	static RSQAS_GameOver Begin(RSQAS_Page p, int who, RSQAS_Run run, String killer, int killerTier)
 	{
 		let g = new("RSQAS_GameOver");
 		g.page = p; g.who = who; g.done = -1;
@@ -91,6 +100,8 @@ class RSQAS_GameOver play
 		g.seedNo = run ? run.seed : 0;
 		g.goal = run ? -(run.row + 1) : -1;
 		let st = RSQAS_Stats(EventHandler.Find("RSQAS_Stats"));
+		g.foe = killer; g.tier = killerTier;
+		if (g.foe == "" && st) { g.foe = st.foeLast; g.tier = st.foeLastTier; }
 		int s = RSQAS_Handler.ScoreNow();
 		g.score = s >= 0 ? s : (st ? int(st.Total(RSQAS_Stats.KILLS)) : 0);
 		if (st)
@@ -153,21 +164,109 @@ class RSQAS_GameOver play
 
 	Actor Card(String tex, double x, double z, double near, double w, double h) { let g = page.Flat("graphics/rsqas/" .. tex .. ".png", x, z, near, w, h); if (g) all.Push(g); return g; }
 
+	const FEET = 13.0;          // where it stands on the page
+	bool StandIt()
+	{
+		class<Actor> c = foe;
+		if (!c) return false;
+		act = Of("See");
+		if (!act) act = GetDefaultByType(c).SpawnState;
+		TextureID x = RSQAS_Look.Of(act, tier);
+		if (!x.IsValid()) return false;
+		int w, h; [w, h] = TexMan.GetSize(x);
+		if (w < 4) return false;
+		beastK = min(62.0 / w, 82.0 / h);
+		beast = Actor.Spawn("RSQAS_CardGlyph", page.At(0, FEET, 7), NO_REPLACE);
+		if (!beast) return false;
+		beast.angle = page.facing; beast.scale = (beastK * page.size, beastK * page.size);
+		all.Push(beast);
+		actTics = 0;
+		Console.Printf("RSQAS game over: killed by %s, tier %d, drawn as %s", foe, tier, TexMan.GetName(x));
+		return true;
+	}
+	State Of(StateLabel l) { class<Actor> c = foe; return c ? GetDefaultByType(c).FindState(l) : null; }
+	// its own frames, one after another: its walk, and after every few steps of it its attack once
+	void Move()
+	{
+		if (!beast) return;
+		if (--actTics > 0) return;
+		State nx = act ? act.NextState : null;
+		acts++;
+		State see = Of("See");
+		if (acts > 0 && acts > 34 && see) { State m = Of("Missile"); if (!m) m = Of("Melee"); if (m) { nx = m; acts = -30; } else acts = 0; }
+		else if (acts < 0 && nx && see && nx.InStateSequence(see)) acts = 0;           // (the attack is over)
+		else if (acts == -1) nx = see;
+		for (int i = 0; i < 12; i++)                                                   // past frames that last no time or show nothing
+		{
+			if (!nx) { nx = see; acts = max(acts, 0); }
+			if (!nx) return;
+			TextureID x; bool fl;
+			[x, fl] = RSQAS_Look.Of(nx, tier);
+			int w = 0, h = 0;
+			if (x.IsValid()) [w, h] = TexMan.GetSize(x);
+			if (nx.Tics != 0 && w > 4)
+			{
+				beast.picnum = x; beast.bXFlip = fl;
+				break;
+			}
+			nx = nx.NextState;
+		}
+		act = nx;
+		actTics = act.Tics < 0 ? 20 : clamp(act.Tics, 2, 20);
+	}
+	// the flames far off, along the panel's horizon: three rows, the furthest the smallest and dimmest
+	void Kindle()
+	{
+		for (int i = 0; i < 45; i++)
+		{
+			let g = Actor.Spawn("RSQAS_White", page.At(0, 20, 0.5), NO_REPLACE);
+			if (!g) continue;
+			g.angle = page.facing; g.bWallSprite = true; g.bInvisible = true;
+			far.Push(g); all.Push(g);
+		}
+	}
+	void Flicker(double lift, double show)
+	{
+		for (int i = 0; i < far.Size(); i++)
+		{
+			let g = far[i];
+			if (!g) continue;
+			int row = i % 3, kind = 1 + int(RSQAS_Continue.Chance(i, 3) * 6);
+			g.bInvisible = show < 0.3;
+			g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQPF%d%02d.png", kind, (t / 2 + int(RSQAS_Continue.Chance(i, 4) * 16)) % 16), TexMan.Type_Any);
+			double tall = (row == 0 ? 6 : row == 1 ? 9 : 13) * (0.7 + 0.6 * RSQAS_Continue.Chance(i, 2)), k = tall / RSQAS_Continue.PicTall(kind);
+			double x = (L1 + 5) + (M1 - L1 - 10) * ((i / 3) + RSQAS_Continue.Chance(i, 1)) / 15.0;
+			g.scale = (k * 1.25 * page.size, k * page.size);
+			g.alpha = show * (row == 0 ? 0.35 : row == 1 ? 0.6 : 0.9);
+			g.SetOrigin(page.At(x, (row == 0 ? 24.5 : row == 1 ? 22.5 : 19.5) + lift, 0.4 + row * 0.5), true);
+		}
+	}
+
 	// the three panels, coming in from the left, from below and from the right
 	void Panels()
 	{
 		if (t == PANEL)
 		{
-			back = Card("RQGOB", -112, 132, -10, 224, 134);
+			back = Card("RQGOB", -114, 132, -10, 228, 134);
 			if (back) back.alpha = 0;
 			pan[0] = Card("RQGOL", L0, TOPZ, 0, L1 - L0, PH);
 			pan[1] = Card("RQGOM", L1 + 2, TOPZ, 0, M1 - L1 - 2, PH);
 			pan[2] = Card("RQGOR", R0, TOPZ, 0, R1 - R0, PH);
-			him = Actor.Spawn("RSQAS_LowMarine", page.At(0, 7, 9), NO_REPLACE);
-			if (him) { him.angle = page.facing; him.scale = (1.42 * page.size, 1.42 * page.size); all.Push(him); }
+			if (!StandIt())
+			{
+				him = Actor.Spawn("RSQAS_LowMarine", page.At(0, 7, 9), NO_REPLACE);
+				if (him) { him.angle = page.facing; him.scale = (1.42 * page.size, 1.42 * page.size); all.Push(him); }
+			}
+			Kindle();
+			ground = Card("RQGOG", L1 + 2.7, 26, 2.4, M1 - L1 - 3.4, 22.3);         // the near ground, over the flames' feet
 		}
-		if (t < PANEL || t > PANEL + COMEIN + 1) return;
+		if (t < PANEL) return;
 		double u = Settle(double(t - PANEL) / COMEIN), v = 1 - u;
+		Move();
+		Flicker(-60 * v, u);
+		if (t > PANEL + COMEIN + 1) return;
+		if (ground) { ground.SetOrigin(page.At(L1 + 2.7, 26 - 60 * v, 2.4), t > PANEL); ground.alpha = u; }
+		if (beast) { beast.SetOrigin(page.At(0, FEET - 60 * v, 7), t > PANEL); beast.bInvisible = u < 0.35; }
 		if (back) back.alpha = 0.92 * u;
 		if (pan[0]) { pan[0].SetOrigin(page.At(L0 - 90 * v, TOPZ, 0), t > PANEL); pan[0].alpha = u; }
 		if (pan[1]) { pan[1].SetOrigin(page.At(L1 + 2, TOPZ - 60 * v, 0), t > PANEL); pan[1].alpha = u; }
@@ -186,7 +285,7 @@ class RSQAS_GameOver play
 			String nm = RSQAS_Stats.NameOf(stat[i]);
 			String font = core ? "W" : "A";
 			int cut = -1;
-			if (nm.Length() > 18)                               // two lines: cut at the space nearest the middle
+			if (nm.Length() > 13)                               // two lines: cut at the space nearest the middle
 				for (int c = 0; c < nm.Length(); c++) if (nm.ByteAt(c) == 32 && (cut < 0 || abs(c - int(nm.Length()) / 2) < abs(cut - int(nm.Length()) / 2))) cut = c;
 			if (cut < 0) page.Text(nm, font, 0.17, L0 + 3.5, z, 1.2, all);
 			else
@@ -209,8 +308,8 @@ class RSQAS_GameOver play
 	{
 		if (t == ROWS_AT)
 		{
-			page.Text("SCORE", "A", 0.22, 63 - 5 * 16 * 0.22 * 0.5, 98.5, 1.2, all);
-			total = RSQAS_Figures.Make(page, "Y", 0.42, 63 + 0.5 * 16 * 0.42 * RSQAS_Stats.Commas(score).Length(), 93, 1.2, 11);
+			page.Text("SCORE", "A", 0.22, RC - 5 * 16 * 0.22 * 0.5, 98.5, 1.2, all);
+			total = RSQAS_Figures.Make(page, "Y", 0.42, RC + 0.5 * 16 * 0.42 * RSQAS_Stats.Commas(score).Length(), 93, 1.2, 11);
 		}
 		if (t >= ROWS_AT && total) total.Show(RSQAS_Stats.Commas(int(score * Ease(double(t - ROWS_AT) / SCORE_TICS))));
 		int up = ROWS_AT + SCORE_TICS + 4;
@@ -218,7 +317,7 @@ class RSQAS_GameOver play
 		{
 			for (int i = 0; i < rkName.Size(); i++)
 			{
-				double z = (place >= 0 ? 47 : 74) - i * 8;
+				double z = (place >= 0 ? 46 : 74) - i * 8;
 				String f = i == place ? "Y" : "W";
 				page.Text(String.Format("%d", i + 1), f, 0.24, R0 + 5, z, 1.2, all);
 				let nm = RSQAS_Figures.Make(page, f, 0.24, R0 + 14 + 3 * 16 * 0.24, z, 1.2, 3);
@@ -229,8 +328,8 @@ class RSQAS_GameOver play
 			if (place >= 0)
 				for (int i = 0; i < 3; i++)
 				{
-					cell[i] = Card("RQGOC", 63 + (i - 1.5) * 20 + 1, 78, 1, 18, 24);
-					glyph[i] = Actor.Spawn("RSQAS_CardGlyph", page.At(63 + (i - 1) * 20 - 7.6, 73.4, 1.8), NO_REPLACE);
+					cell[i] = Card("RQGOC", RC + (i - 1.5) * 20 + 1, 78, 1, 18, 24);
+					glyph[i] = Actor.Spawn("RSQAS_CardGlyph", page.At(RC + (i - 1) * 20 - 7.6, 73.4, 1.8), NO_REPLACE);
 					if (glyph[i]) { glyph[i].angle = page.facing; glyph[i].scale = (0.46 * page.size, 0.46 * page.size); all.Push(glyph[i]); }
 				}
 			else done = t;

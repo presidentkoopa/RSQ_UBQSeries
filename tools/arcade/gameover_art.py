@@ -21,15 +21,14 @@ def side(n, w, h, tint, edge):
     save(n, a)
 
 
-def burst(n, w, h):
-    W, H = w * S, h * S; y, x = np.mgrid[0:H, 0:W].astype(float); cx, cy = W / 2, H * .30
-    ang = np.degrees(np.arctan2(y - cy, x - cx)); r = np.hypot(x - cx, y - cy)
-    ray = np.clip(np.sin(np.radians(ang * 9 + 90)) * r * .35, -.5, .5) + .5
-    a = np.array((96, 6, 34.))[None, None] * (1 - ray[..., None]) + np.array((186, 18, 62.))[None, None] * ray[..., None]
-    a *= (1.12 - .55 * np.clip(r / (H * .8), 0, 1))[..., None]                        # brightest behind his head
-    a *= np.clip(1.35 - np.maximum(0, y / H - .72) * 4.2, .10, 1)[..., None]           # and dark where he stands
+def night(n, w, h):
+    """black, a fire's light low along the horizon and on the ground before it; the flames themselves are the script's (Score's own)"""
+    W, H = w * S, h * S; y, x = np.mgrid[0:H, 0:W].astype(float); hz = H * .775
+    up = np.exp(-np.maximum(0, hz - y) / (H * .10)); dn = np.exp(-np.maximum(0, y - hz) / (H * .07))
+    a = np.array((150, 44, 8.))[None, None] * (np.where(y < hz, up * .55, dn * .5) * (.75 + .25 * np.cos((x - W / 2) / W * np.pi)))[..., None]
+    a += np.array((70, 8, 4.))[None, None] * (np.exp(-np.maximum(0, hz - y) / (H * .26)) * (y < hz) * .35)[..., None]
     d = np.minimum(np.minimum(x, W - 1 - x), np.minimum(y, H - 1 - y))[..., None]
-    a = np.where(d < 4, np.array((255, 84, 120.))[None, None], a)
+    a = np.where(d < 4, np.array((255, 72, 40.))[None, None], a)
     save(n, a)
 
 
@@ -40,11 +39,16 @@ def cell(n, col, fill, glow):
     save(n, np.where(d < 5, c, a))
 
 
-side('RQGOL', 76, 100, (2, 26, 12), (60, 220, 110))
-burst('RQGOM', 46, 100)
-side('RQGOR', 76, 100, (24, 14, 2), (255, 176, 48))
+side('RQGOL', 71, 100, (2, 26, 12), (60, 220, 110))
+night('RQGOM', 64, 100)
+y, x = np.mgrid[0:132, 0:384].astype(float); q = np.clip((y - 6 - 5 * np.sin(x / 31) - 3 * np.sin(x / 11 + 1)) / 14, 0, 1)      # the ground before the flames
+c = np.exp(-np.maximum(0, y - 14) / 26)[..., None] * np.array((120, 34, 6.))[None, None] * .8
+save('RQGOG', np.dstack([c, q * 255]))
+side('RQGOR', 71, 100, (24, 14, 2), (255, 176, 48))
 cell('RQGOC', (112, 62, 40), (18, 10, 6), .10); cell('RQGOS', (255, 232, 64), (44, 26, 4), .45)
 save('RQGOB', np.zeros((8, 8, 3)))
+# the stat wall's bars (statwall.zs) are cut into blocks by this
+g = np.zeros((28, 224, 4)); g[:, 6::8, 3] = 255; g[:, 7::8, 3] = 255; g[:7, :, :] = np.where(g[:7, :, 3:] > 0, g[:7], np.array((255, 255, 255, 70.))); save('RQSWG', g)
 # the apostrophe, which the owner's stat names need: the comma, up at the top
 for f in 'GWARY':
     im = Image.open(os.path.join(OUT, 'RQC%s044.png' % f)); b = im.getbbox(); t = Image.new('RGBA', im.size)

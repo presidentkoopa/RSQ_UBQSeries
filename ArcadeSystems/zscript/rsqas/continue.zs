@@ -78,6 +78,7 @@ class RSQAS_Continue : EventHandler
 	Vector3 heart;              // where he lies: the ring's middle
 	int fireFrom, killedAt, mapGoes;
 	RSQAS_GameOver ends;        // GAME OVER's three panels (gameover.zs)
+	String killedBy; int killedTier;    // the enemy that did it, "" if it was none
 	int prevB;                  // his buttons last tic
 	double size0;               // the page's size while it counts (GAME OVER stands nearer, and smaller)
 
@@ -381,6 +382,8 @@ class RSQAS_Continue : EventHandler
 		who = e.PlayerNumber;
 		killedAt = level.maptime;
 		killer = players[who].attacker;
+		let sc = RSQAS_Stats(EventHandler.Find("RSQAS_Stats"));
+		killedBy = RSQAS_Stats.Foe(killer) ? String.Format("%s", killer.GetClassName()) : ""; killedTier = killedBy != "" && sc ? sc.TierOf(killer) : 0;
 		if (players[who].mo) Mark(players[who].mo, false);
 		data = RSQAS_MapData.Read(level.MapName, RSQAS_RoomArt.SkillBit());
 		phase = FALLING;
@@ -450,7 +453,7 @@ class RSQAS_Continue : EventHandler
 			Wipe();
 			// the white takes the page, and GAME OVER comes out of it (gameover.zs)
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
-			ends = RSQAS_GameOver.Begin(page, who, h ? h.run : null);
+			ends = RSQAS_GameOver.Begin(page, who, h ? h.run : null, killedBy, killedTier);
 			mapGoes = level.maptime + 3;
 			phase = OVER;
 			Console.Printf("RSQAS continue: GAME OVER");
