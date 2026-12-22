@@ -425,6 +425,11 @@
 >   first in the room, save and load, eight mods, with RSQ Monsters and Glow In The Dark. NOT checked: the real SynthDoom, Yamaha and Cosmic Horror
 >   files, a headset, how it sounds. The wave and the meter follow our own song only (measured beforehand); a script cannot hear another's. The
 >   halls' light goes with our song too. A net game has no radio.
+> - **ON MAIN SINCE 2026-12-22 14:10** (owner 13:37 "get this mod into the rsq ubqseries repo with a readme and redners", 13:41 "merge the
+>   series", 13:51 "merge to main"). `ArcadeSystems/README.md`, `ArcadeSystems/renders/`, the front page, `tools/build_all.py`, `pk3/`. Work from
+>   `main` now. This branch's Miniboss changes were left out: nothing here needs them. Merged with it: optimization-plan, field-experimental
+>   (notes). Left out because their own notes say not tested: miniboss-bossbar-wip, wip-body-standard. optimization-fixes: its shader
+>   changes were made to lighting code that has since been rewritten. The rest were already in main.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
