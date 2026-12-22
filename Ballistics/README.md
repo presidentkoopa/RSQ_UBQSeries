@@ -10,7 +10,7 @@ Built 2026-12-19. **Rig only: nothing here has been seen in a headset yet.**
 
 | Do this | What happens | Needs |
 |---|---|---|
-| Shoot a wall, a floor or a ceiling | The hit leaves a hole that stays for the whole map: a dark pit with a chipped pale rim on plaster, brick and wood, a bare bright scar on metal and computer panels. More hits in the same spot make the hole bigger | Bullet Holes: On (default); `RSQ_Ballistics_Holes.pk3` when playing without the series' lighting, the lighting's newest pack when playing with it (see Limits) |
+| Shoot a wall, a floor or a ceiling | The hit leaves a hole that stays for the whole map: a dark pit with broken edges, lit from above, on plaster, brick and wood, no two turned or shaped alike, a bare bright scar on metal and computer panels. More hits in the same spot make the hole bigger | Bullet Holes: On (default); `RSQ_Ballistics_Holes.pk3` when playing without the series' lighting, the lighting's newest pack when playing with it (see Limits) |
 | Fire a rocket, a grenade or plasma at a surface | A patch of soot where it burst | The same |
 | Shoot a wall, a floor or a ceiling | A puff of dust hangs in the air and drifts for three to four seconds. A long burst leaves the room hazy | Hanging Dust: On (default) |
 | Get shot at and missed | A bullet that passes within about two meters of your head whizzes on the side it passed; within about 80 cm it cracks. Both hands tick | Near Misses: On (default) |

@@ -20,3 +20,4 @@ version "4.14"
 #include "zscript/rsenv/ambience.zs"   // Ambience
 #include "zscript/rsenv/day.zs"        // Weather: the kinds of day, times of day, and the day's light (RSEnv_DayKeeper keeps the originals)
 #include "zscript/rsenv/weather.zs"    // Weather
+#include "zscript/rsenv/oldmods.zs"    // empty stand-ins, for saves made with OpenWindows and LiveReverb

@@ -7,9 +7,9 @@ made of. Rooms, liquids, skies and decorations hum, drip and burn. Under open sk
 over an airless moon, Deimos' sky tearing open onto Hell, Mars' dust storms, dust devils and CO2 frost, Earth's rain,
 snow and thunder, Hell's ash, fire whirls and hellfire. Every map gets its own kind of day (nice, overcast, snow, a storm
 or a bad day) at its own time (dawn, day, dusk or night), with animated skies and the light of the hour; the storm comes
-and goes in fronts and follows your fight. Three parts, each with its own switch, built from four community mods that the
-series used to load separately (FancyWorld v2, Universal Ambience, Ambient Decorations and
-Universal Rain and Snow v3). Doom II's 30th-anniversary palette comes with it as an optional color grade.
+and goes in fronts and follows your fight. Three parts, each with its own switch, built from seven community mods that the
+series used to load separately (FancyWorld v2, Universal Ambience, Ambient Decorations, Universal Rain and Snow v3,
+MTO Liquids, OpenWindows and LiveReverb). Doom II's 30th-anniversary palette comes with it as an optional color grade.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -21,8 +21,11 @@ Nothing to press: it plays around you. Every row is a switch or a slider on the 
 | Walk past a computer wall, a waterfall, a lava fall, a fire wall or a slime drip | Its sound plays from the wall: computers hum and chatter, falls rush, fire roars. Walls with the same sound close together sound as one | World: On (default) |
 | Walk over or beside water, nukage, slime, lava or blood | Its flow or bubbling plays from the liquid; inside a big pool it plays round you | World: On (default) |
 | Stand near lava, nukage or slime | Bubbles pop on its surface near you, in pixel art | World: On (default); Liquid Pops (default 6 a second) |
+| Drop something into water, nukage, blood, slime or lava, or walk or jump in | MTO Liquids' splash, in the liquid's color, with its sound | Liquid Splashes: On (default) |
+| Walk or shoot through a window with nothing in it | You climb through where Doom had an invisible wall. Monsters it kept out stay out. Openings under 40 units high stay shut | Open Windows: On (default) |
 | Open a door | It sounds like what it is made of: wood, stone or heavy metal, read from its texture | World: On (default) |
 | Walk through rooms | Each room hums, drips, burns or howls by its floor and ceiling: halls echo, caves drip, hell floors churn, skies blow | Ambience: On (default) |
+| Walk from a small room into a hall, a cave or the open | Every sound echoes as that room would, by its size, its height and what its walls are made of. With RSQ SlowMo's Reverb When Down on (its default), only while you are DOWN | Room Echo: On (default), and Sound Engine Reverb: On (the engine's own switch; restart the game after changing it) |
 | Walk past a torch, a burning barrel, a tech column, an evil eye, or a heart column | It crackles, buzzes, drones or beats. Brutal Doom 22's and its voxel pack's versions are found as their vanilla originals | Ambience: On (default) |
 | Start a map with Weather on Auto (default) | The weather is the place the map is in: Doom's E1 Phobos, E2 Deimos, E3 Hell, E4 Earth; Doom II's hell sky Hell, its other skies Earth; a custom sky by its name; else Hell if the open floors burn, else Mars | Weather: Auto (default) |
 | Start a map | A kind of day and a time are picked for it, and the sky, the light of the open rooms and the weather follow them. Your console says which: "Weather: Mars, a dust storm, dusk" when you press Random Day | Kind of Day: Random (default); Time of Day: Random (default) |
@@ -60,18 +63,30 @@ Options > Radiant Silvergun Options > RSQ Environment
 
 | Option | Default | What it does |
 |---|---|---|
-| Global Style |  | Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom. |
-| Save My Style |  | Saves your current settings as My Style. Pick My Style in Global Style to get them back. |
+| Global Style |  | One choice sets the whole look at once: color, darkness, neon, Wireframe World, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style. |
+| Light From |  | Takes only the light of a style: darkness, smoke and glow. Everything else stays as it is, so the light of one style can go with the lines of another. Mixed: the light matches no style. |
+| Neon Lines From |  | Takes only the lines of a style: neon, Wireframe World, grid and Music Pulse. Mixed: the lines match no style. |
+| Sky And Weather From |  | Takes only the sky and weather of a style: time of day, weather, sky color, stars, haze and wet ground. Mixed: they match no style. |
+| Random Style |  | Switches to another style, picked at random. |
+| Save My Style 1 |  | Saves your current settings as My Style 1. Pick My Style 1 in Global Style to get them back. |
+| Save My Style 2 |  | Saves your current settings as My Style 2. |
+| Save My Style 3 |  | Saves your current settings as My Style 3. |
+| Print This Style |  | Writes your current settings as one line to the console and the log file. Send that line and a name, and it can be built in as a style for everyone. |
 | **World** | | |
 | World | On | Walls, floors and ceilings sound like what they are: computers hum, lava bubbles, water runs, doors sound like their material. |
+| Liquid Splashes | On | Whatever falls into water, nukage, blood, slime or lava splashes. MObreck's MTO Liquids, with Heretic's splash. |
+| Open Windows | On | Climb through windows and other openings with nothing in them. Monsters that were kept out stay out. Off shuts them again at once. |
 | 30th Anniversary Palette | Off | Doom II's 30th-anniversary palette over the whole view. Costs a little on Quest while it is on. |
 | **Ambience** | | |
 | Ambience | On | Rooms, liquids, skies and decorations hum, drip and burn. |
 | Ambience Volume | 1 (0 to 1) | How loud the room sounds are. |
+| Room Echo | On | Every sound takes the echo of the room you stand in: halls ring, caves boom, wooden rooms are dry, outside there is hardly any. Sound Engine Reverb must be on to hear it. |
+| Sound Engine Reverb |  | The game engine's own switch for all echo. Room Echo is silent while it is off. Restart the game after changing it. |
 | **Weather** | | |
 | Weather | Auto | The place's weather under open sky: Phobos' meteors, Deimos' tears, Mars' dust, Earth's storms, Hell's fire. Auto reads the map. |
 | Kind of Day | Random | What kind of day it is: nice, overcast, snow or Mars frost, a storm, or a bad day. Random picks one each map. |
-| Time of Day | Random | The map's own time, a random one each map, the next one each map (dawn, then day, dusk, night), only dusk and night, or only dawn and day. It never changes during a map. |
+| Time of Day | Random | The map's own time, a random one each map, the next one each map (dawn, then day, dusk, night), only dusk and night, or only dawn and day. This is the time a map starts at; Day Length moves it on from there. |
+| Day Length | 24 (0 to 120) | How many minutes a whole day and night take while you play. The sun moves across the sky, its light through the windows creeps across the floor, and dawn, day, dusk and night follow each other. 0: the time stands still for the whole map. |
 | Random Day | (button) | A new kind of day and time now, easing in over a few seconds. |
 | Intensity | Stormy | Mild keeps it gentle; Stormy runs the full fronts; Unbelievable sets the storm on the monsters and turns a Bossfight's sky to Hell. |
 | Follows the Fight | On | With RSQ Miniboss: the fight's heat and the Boss meter build the storm, a Bossfight is its peak, and it breaks when a fight ends. |
@@ -79,7 +94,7 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Test and Debug | (page) | The palette's strength, liquid pops, the ambient voices, the weather's amount, size, light and volumes, buttons to see each effect now, and the debug log. |
 | Reset All | (button) | Puts every RSQ Environment setting back to its default. Asks first. |
 
-<details><summary>RSQ Environment: Test And Debug (23 rows)</summary>
+<details><summary>RSQ Environment: Test And Debug (26 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -88,8 +103,11 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Liquid Pops | 6 (0 to 16) | Bubbles a second popping on lava, nukage and slime near you; 0 for none. |
 | **Ambience** | | |
 | Ambient Voices | 6 (0 to 16) | How many room sounds play at once round each player. More is richer and costs more sound channels. |
+| Low Health Muffle | On | At 25 health or less every sound is muffled, as if under water. |
+| Invulnerable Echo | On | While you are invulnerable every sound swims. |
 | **Weather** | | |
 | Amount | 1 (0 to 3) | How much falls, blows and rises; 1 is the designed amount. |
+| Weather Color | -1 (-1 to 360) | Recolors what falls: rain, snow, ash and dust take this color and keep their own light and dark. -1: as it falls. 0 red, 60 yellow, 120 green, 180 cyan, 240 blue, 300 magenta, 360 white. Each Global Style picks its own. |
 | Weather Size | 1 (0.3 to 2) | Every drop, flake, wisp and ember drawn bigger or smaller; 1 is the designed size. |
 | Light the Day | On | Open-sky rooms take the color of the time and the weather: night blue, golden dusk, Mars' blue dusk. Never the light level. |
 | Snow Settles | On | On a snow day the open floors whiten as it settles; Mars' night frost too. It melts after. |
@@ -120,6 +138,7 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Mod | What happens |
 |---|---|
 | RSQ SlowMo | World asks its service ("scale") every 8 tics: the voices pitch down and the pops thin with the world's speed. |
+| RSQ SlowMo | Room Echo asks "echo.hold": Reverb When Down keeps the echo for when you are DOWN. |
 | RSQ Miniboss | World asks its service ("bossfight"): the voices duck while a Boss fight is on. |
 | RSQ Glow In The Dark | Weather reads each sector's glow color and tints the rain with it; a strike asks its service for "event.flare" on the struck room and "event.wave" from it. The day's light is the open rooms' light COLOR only: Glow In The Dark's light levels, fog density, glows, wall colors and sprite colors are never written. Glow In The Dark's DarkDoomZ asks Weather's "sky.light" and darkens the rooms under open sky by it (it stays the only writer of light levels); its Sky Tint takes "sky.color". Without Glow In The Dark, Weather darkens those rooms itself. |
 | RSQ Texture Lights | Its window light asks Weather's service ("outside", "sky.color", "sun.color", "sun.yaw", "sun.pitch", "sun.strength", "spill.strength", "sky.key", "flash"). Experimental. |
@@ -127,7 +146,8 @@ Options > Radiant Silvergun Options > RSQ Environment
 | RSQ SlowMo | Weather asks "scale" every tic (everything new falls at the world's speed) and "down.any": while anyone is DOWN the day's light holds still, and both mods treat a color changed since they wrote it as the other's, so neither overwrites the other. |
 | RSQ Melee | Can ask RSQ Environment's service which sound a door makes ("door.sound", intArg the door's sector), for its door lift. Not asked yet. |
 | Brutal Doom 22, its voxel pack, XMVE | Their decorations are mapped back to the vanilla ones they replace, so they sound as Doom's would. |
-| The four mods it rebuilds | Do not load them with it: each part does what its old mod did, and the old ones would play everything twice. |
+| FancyWorld, Universal Ambience, Ambient Decorations, Universal Rain and Snow | Do not load them with it: each part does what its old mod did, and the old ones would play everything twice. |
+| LiveReverb, MTO Liquids, OpenWindows | Not needed any more. Left in the load order before this pk3 they do no harm. A game saved with LiveReverb loads only while its pk3 is still there, so finish those saves first, then take the three out. |
 
 Inside the mod, the parts do not double up: with World on, Ambience leaves the liquids to World; with Weather on, it leaves
 the sky to Weather.
@@ -169,6 +189,11 @@ rooms.
   Nintendo, Epic Games, Valve, Bungie, Bethesda, Volition and Remedy/Rockstar, as v2's credits list them.
 - **Universal Ambience** and **Ambient Decorations**: their author; their sounds as shipped (many named from Valve's games).
 - **Universal Rain and Snow v3**: its author (its LICENSE and credits.txt); its rain, wind and thunder sounds.
+- **MTO Liquids** by MObreck, after Heretic's water terrain effects: the splashes, whole. Its sprites and sounds are
+  Heretic's and Hexen's (Raven Software), its own files unchanged (`sprites/mto`, `sounds/mto`), and so are its floors, colors
+  and timing (`TERRAIN.mto`, `zscript/rsenv/mto.zs`). The series added the on/off switch.
+- **OpenWindows** and **LiveReverb**: their authors (neither pk3 names one; still to be credited). The ideas are theirs; the
+  code here is new.
 - **The weather's art**: Pokemon Mystery Dungeon: Red Rescue Team (Chunsoft / Nintendo, GBA): the rain, the splash, the hail
   and its sparkle, the blizzard's flakes, and its Meteor event (the fireball coming down, the dust shockwave), from the
   owner's rips, recolored to Doom's palette. RPG Maker VX Ace's Exclusive Battle Animations "Meteor" (Enterbrain /

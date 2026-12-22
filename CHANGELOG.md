@@ -3,6 +3,17 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Environment takes in MTO Liquids, OpenWindows and LiveReverb; new bullet holes (rig-run, not headset tested)
+
+- MTO Liquids by MObreck is in RSQ Environment whole: its own sprites, sounds, colors, floors and timing. New row: Liquid Splashes.
+- Open Windows: the same windows open, and the row works in the middle of a map, both ways. A window that also stops monsters goes on
+  stopping them. Openings under 40 units high stay shut.
+- Room Echo: the room is measured by looking, not by firing eight invisible missiles twice a second; walls of stone, wood and metal
+  sound different. RSQ SlowMo's Reverb When Down still keeps it for when you are DOWN. It needs Sound Engine Reverb on.
+- The three old pk3s are not needed any more. A game saved with LiveReverb loads only while its pk3 is still there: finish those first.
+- Bullet holes: no pale outline, never cut off straight, each at its own angle, size, width and shade, lit on the lower lip. With and
+  without the lighting pack.
+
 ## 2026-12-22 RSQ Optimization: the rebuild lane's changes are in main (rig-run, not headset tested)
 
 - Owner: "yes, merge them". Its settings are kept across engines, and its chunk, death, paint and leftover changes, are now in the same

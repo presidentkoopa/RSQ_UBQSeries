@@ -54,6 +54,14 @@ gains features when another is loaded.
 | The gun's own side of a shot: muzzle, flash, tracers, the flying round (True Bullets), brass, recoil | Each weapon set |
 | The wall impact pack (chips, dust by material, the material's sound, the ricochet sound) | RSQ Ballistics since 2026-12-19 04:33 (its Wall Impacts row, default RSQ Ballistics); a weapon set's own pack stands down when RSQ Ballistics answers `RSQBL_Service` "owns.impacts" 1 (owner 2026-12-19: the set gives way). It answers 0 until the pack has moved |
 
+## The world
+
+| Mechanic | Home |
+|---|---|
+| What falls into a liquid splashes; which floors are liquid (TERRAIN) | RSQ Environment since 2026-12-22: MTO Liquids by MObreck, whole, its look not to be changed (owner). Brutal Doom's own 3D splash models are Brutal Doom's |
+| Windows you can climb through | RSQ Environment since 2026-12-22 (it was OpenWindows) |
+| The room's echo | RSQ Environment's Room Echo since 2026-12-22 (it was LiveReverb). When it may sound: RSQ SlowMo's Reverb When Down ("echo.hold") |
+
 ## Shared services (read by others, own no gameplay)
 
 | Service | Home | Read by |

@@ -584,10 +584,7 @@ RSQ Doom VR Arcade is STRONGLY meant to be paired with [SynthDoom Enchanted Edit
 2.3  - SliderBar10.5x
 3.1  - BloomBoost
 3.2  - SubtleLights
-3.3  - LiveReverb
-3.4  - MTO Liquids
 3.5  - NiceWallBlood
-3.6  - OpenWindows
 4.0  - GunBonsai 0.10.6
 4.1  - ShotgunSpawner
 4.2  - RegenShield
@@ -595,7 +592,7 @@ RSQ Doom VR Arcade is STRONGLY meant to be paired with [SynthDoom Enchanted Edit
 RSQ Controls
 RSQ DistanceGrab
 RSQ Droplets             (in place of Droplets; vanilla blood only, Brutal Doom keeps its own)
-RSQ Environment          (in place of FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow)
+RSQ Environment          (in place of FancyWorld, Universal Ambience, Ambient Decorations, Universal Rain and Snow, LiveReverb, MTO Liquids and OpenWindows)
 RSQ FnF
 RSQ FXLab Guns
 RSQ FXLab Hits
@@ -881,6 +878,9 @@ file came from which game is not recorded):
 
 - **Distance Grab:** presidentkoopa's RS_WorldHands (the pull, tumble, gravity and sag); Doom's own sounds. Ideas only:
   QuestZDoom's bundled laser sight, DXR's debug cone.
+- **Environment:** MTO Liquids by MObreck, after Heretic's water terrain effects: the splashes, whole, with Heretic's and
+  Hexen's sprites and sounds (Raven Software). OpenWindows and LiveReverb (their authors still to be credited): the ideas.
+  Everything else of its is in [Environment/README.md](Environment/README.md#credits).
 - **FnF:** the flare model is the owner's; the hands are BD22 VR Reloaded's FBX hand. saegiru's Emergency Flare (UDV
   Survival Flares, in JohnnyDoom's UAC Survival Pack): box and flare sprites and the three flare sounds. DooMAD's ammo
   box voxel from BD_VoxelPack (its voxel authors: Ghostpilot, DooMAD, Monfriez, DooMGoaT, Exl, Scott_AW, ReaperMan, 4mer,

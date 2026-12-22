@@ -114,17 +114,3 @@ class MOLavaSmoke : Actor
 		Stop;
 	}
 }
-
-// Empty, for saves made with OpenWindows and LiveReverb loaded (a save names its classes, and does not load without them).
-class windows_EventHandler : EventHandler {}
-class DistanceCheckerCeiling : Actor
-{
-	States
-	{
-	Spawn:
-	Death:
-		TNT1 A 1;
-		TNT1 A 3;
-		Stop;
-	}
-}

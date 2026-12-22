@@ -30,7 +30,6 @@ class RSEnv_RoomEcho : EventHandler
 		if (!rsenv_reverb) { if (begun) { Give(cam, -1); begun = false; } return; }
 		int t = level.maptime, si = cam.CurSector.Index();
 		if (!begun) FindOwn();
-		if (aside) return;
 		if (!begun || si != lastSec || t - lastTic >= 70 || level.Vec3Diff(lastAt, cam.pos).Length() > 96) { begun = true; lastSec = si; lastAt = cam.pos; lastTic = t; room = Measure(cam); }
 		int want = room;
 		if (!smAsked) { smAsked = true; let it = ServiceIterator.Find("RSQSM_Service"); Service s; while (s = it.Next()) if (s.GetClassName() == 'RSQSM_Service') sm = s; }
@@ -45,12 +44,9 @@ class RSEnv_RoomEcho : EventHandler
 		Give(cam, want);
 	}
 
-	// The echoes the map's maker set (its SoundEnvironment things; the engine does not tell what a zone has now). And LiveReverb
-	// itself, still in somebody's load order: it writes its own every tic, so this one stands aside.
-	transient bool aside;
+	// The echoes the map's maker set (its SoundEnvironment things; the engine does not tell what a zone has now).
 	void FindOwn()
 	{
-		aside = Wads.CheckNumForFullName("acs/lr_script.o") >= 0;
 		own.Clear();
 		let it = ThinkerIterator.Create("SoundEnvironment"); Actor a;
 		while (a = Actor(it.Next()))
