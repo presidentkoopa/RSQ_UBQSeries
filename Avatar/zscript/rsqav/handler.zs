@@ -223,20 +223,20 @@ class RSQAV_Handler : EventHandler
 	transient bool cullOn;
 	transient Vector3 cullEye, cullDir;
 	transient double cullCos;
-	transient bool armored, lit;         // this tic's looks (look.zs)
+	transient bool armored, lit;         // this tic's looks (own.zs)
 
 	// THE RIG TORSO'S TWO SIGNALS, WORN BY THIS BODY (vest.zs, RS_VRBody's rule):
 	//   blue armour    the suit's green plates turn blue: a blue suit worn, 150 armour or more, or armour that saves half
 	//   low health     red breathing over it: a second copy of the torso and of both forearms (what you see of yourself
 	//                  while you fight), a hair bigger, drawn as a flat red that swells and fades. Under Low Health
 	//                  (rsqtr_vest_low, 35: the rig torso's setting, kept under its name).
-	// Which skins those are, and whether armour shows at all, is each body's own answer: look.zs.
+	// Which skins those are, and whether armour shows at all, is each body's own answer: own.zs.
 	const PULSE_GROW = 1.012;
 	transient double pulseAlpha;         // this tic's red: 0 none
 
 	private void Look(PlayerPawn pmo)
 	{
-		armored = B(cvArmor, true) && RSQAV_Look.Armored(pmo);
+		armored = B(cvArmor, true) && RSQAV_Own.Armored(pmo);
 		lit = B(cvLit, false);
 
 		pulseAlpha = 0;
@@ -309,7 +309,7 @@ class RSQAV_Handler : EventHandler
 		bool jump = a.fresh || (mp - a.pos).Length() > 96.0;
 		a.SetOrigin(mp, !jump);
 		a.fresh = false;
-		int ws = RSQAV_Look.Sprite(pi, lit, armored);
+		int ws = RSQAV_Own.Sprite(pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s);
@@ -652,7 +652,7 @@ class RSQAV_Handler : EventHandler
 		bool wantTorso = B(cvTorso, true);
 		bool wantArms = B(cvArms, true);
 		bool wantHands = B(cvHands, true);
-		bool wantLegs = B(cvLegs, true) && RSQAV_Look.Legs(p);
+		bool wantLegs = B(cvLegs, true) && RSQAV_Own.Legs(p);
 
 		if (wantTorso)
 		{
@@ -852,7 +852,7 @@ class RSQAV_Handler : EventHandler
 				Place(pHand, handPos, ha, hpi, hr, s, ps);
 				if (parts[pHand] != null)
 				{
-					parts[pHand].frame = RSQAV_Look.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose);
+					parts[pHand].frame = RSQAV_Own.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose);
 					if (gun >= 0 || srcMode > 0) parts[pHand].bOnlyVisibleInMirrors = true;
 				}
 			}
@@ -949,6 +949,6 @@ class RSQAV_Handler : EventHandler
 		pulseAlpha = 0;
 		Place(i, at, pmo.angle + F(cvBA, 0.0), F(cvBP, 0.0), F(cvBR, 0.0), 1.0, ps);
 		let a = parts[i];
-		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = RSQAV_Look.HandFrame(clamp(cvBF ? cvBF.GetInt() : 0, 0, 25));
+		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = RSQAV_Own.HandFrame(clamp(cvBF ? cvBF.GetInt() : 0, 0, 25));
 	}
 }

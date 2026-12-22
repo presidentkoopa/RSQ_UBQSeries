@@ -79,8 +79,14 @@ OptionMenu "RSQTR_Options"
 	Option "Per Pixel Light", "rsqav_lit", "OnOff"
 	StaticText " "
 	StaticText "Holsters", "gold"
+	// tip: Guns hang on your body. Off: nothing is worn, and nothing of the holsters runs.
+	Option "Holsters", "rsqtr_on", "OnOff"
 	// tip: Hand reloads take ammo from your belt pouch only. Off: grab ammo anywhere.
-	Option "Ammo Pouch", "rsqtr_pouch", "OnOff"
+	Option "Ammo Pouch", "rsqtr_pouch", "OnOff", "rsqtr_on"
+	// tip: A pocket of cigarettes on your left chest; smoking one can slow time.
+	Option "Cigarettes", "rsqtr_cig", "OnOff"
+	// tip: The keys you carry hang on a ring on your belt.
+	Option "Keyring", "rsqtr_keyring", "OnOff"
 	StaticText " "
 	StaticText "Height", "gold"
 	// tip: Playing sitting down? The rig hangs from your seated eye height.
@@ -94,7 +100,7 @@ OptionMenu "RSQTR_Options"
 	StaticText " "
 	StaticText "Setup", "gold"
 	// tip: Grip a holster, carry it where you want it, let go.
-	Option "Move Holsters by Hand", "rsqtr_edit", "OnOff"
+	Option "Move Holsters by Hand", "rsqtr_edit", "OnOff", "rsqtr_on"
 	// tip: A mirror in front of you: while moving holsters, always, or never.
 	Option "Mirror", "rsqtr_mirror", "RSQTR_Mirror"
 	StaticText " "
@@ -111,8 +117,6 @@ OptionMenu "RSQTR_Test"
 	Title "RSQ AVATAR: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
-	// tip: Turns the whole tactical rig on or off.
-	Option "Tactical Rig", "rsqtr_on", "OnOff"
 	// tip: Scales how big every holster's reach is.
 	Slider "Holster Reach", "rsqtr_reach", 0.5, 2.0, 0.05, 2
 	// tip: Shows a ring round a holster when your hand comes near it.
@@ -123,8 +127,6 @@ OptionMenu "RSQTR_Test"
 	Option "Show Stored Guns", "rsqtr_icons", "OnOff"
 	// tip: What the standing rig hangs from: your eyes (the default), your measured height, or the game's fixed view height (the old way).
 	Option "Rig Anchor", "rsqtr_anchor", "RSQTR_Anchor"
-	// tip: A pocket of cigarettes on your left chest; smoking one can slow time.
-	Option "Cigarettes", "rsqtr_cig", "OnOff"
 	StaticText " "
 	StaticText "Holsters", "gold"
 	// tip: The grip buttons draw and holster guns.
@@ -159,8 +161,6 @@ OptionMenu "RSQTR_Test"
 	Option "Show Ammo Pouch", "rsqtr_pouch_show", "OnOff"
 	// tip: While slow motion holds the view low, the holsters under your head squeeze up above the floor.
 	Option "Holsters Ride Up", "rsqtr_down_lift", "OnOff"
-	// tip: The keys you carry hang on a ring on your belt.
-	Option "Keyring", "rsqtr_keyring", "OnOff"
 	// tip: Grip the keyring to take the keys and touch them to a locked door to open it.
 	Option "Keys Open Doors", "rsqtr_key_doors", "OnOff"
 	StaticText " "
@@ -424,15 +424,15 @@ OptionMenu "RSQTR_Test"
 	StaticText " "
 	StaticText "Hand On Controller", "gold"
 	// tip: Slides the body's hand forward or back on the controller.
-	Slider "Palm Forward", "rsqav_grip_fwd", -20, 10, 0.5, 1
+	Slider "Palm Forward", "rsqav_grip_fwd", -20, 20, 0.5, 1
 	// tip: Raises or lowers the body's hand on the controller.
-	Slider "Palm Up", "rsqav_grip_up", -15, 10, 0.5, 1
+	Slider "Palm Up", "rsqav_grip_up", -20, 20, 0.5, 1
 	// tip: Moves the body's hand toward or away from the other hand.
 	Slider "Palm Inward", "rsqav_grip_in", -10, 10, 0.5, 1
 	// tip: Turns the body's hand left or right on the controller.
-	Slider "Hand Yaw", "rsqav_hand_yaw", -90, 90, 5, 0
+	Slider "Hand Yaw", "rsqav_hand_yaw", -180, 180, 5, 0
 	// tip: Tips the body's hand up or down on the controller.
-	Slider "Hand Pitch", "rsqav_hand_pitch", -90, 90, 5, 0
+	Slider "Hand Pitch", "rsqav_hand_pitch", -180, 180, 5, 0
 	// tip: Rolls the body's hand around the grip.
 	Slider "Hand Roll", "rsqav_hand_roll", -180, 180, 5, 0
 	StaticText " "

@@ -819,7 +819,7 @@ class RSQTR_Rig : EventHandler
 	// Live with Ammo Pouch on (rsqtr_pouch) and Brutal Doom 22 VR loaded (its RSQ_Hands, by name: the pouch is for its hand
 	// reloads). Published as RSQTR_RigService "pouch.at": 1 the hand is in the pouch, 0 it is not, -1 no pouch (off, no BD22
 	// VR, the rig off or out of VR) -- then BD22 VR keeps its own rule. Pressing in it does nothing of the rig's own.
-	static bool PouchOn(PlayerInfo p) { return Flag("rsqtr_pouch", p, true) && OffEmptyName(p ? p.mo : null) != ""; }
+	static bool PouchOn(PlayerInfo p) { return Flag("rsqtr_pouch", p, true) && RSQAV_Own.Pouch(); }
 	transient bool rigLive;          // the rig ran this tic (on, alive, in VR): hover is meaningful
 	int PouchAt(PlayerPawn pmo, int h)
 	{
@@ -856,6 +856,7 @@ class RSQTR_Rig : EventHandler
 		String want = "";
 		let cv = RSQTR_CvKeep.Get("rsqtr_empty", pmo.player);
 		if (cv) want = cv.GetString();
+		if (want == "") want = RSQAV_Own.BareHand(0);      // the pack's own answer (own.zs)
 		if (want != "")
 		{
 			class<Weapon> wc = want;
@@ -2019,6 +2020,8 @@ class RSQTR_Rig : EventHandler
 	// itself for anything else, and without BD22 VR.
 	static String MainOf(String cls)
 	{
+		String own = RSQAV_Own.MainOf(cls);      // the pack's own copies (own.zs)
+		if (own != "") return own;
 		let sv = RSQTR_Lookup.Find("RSQ_BD22OffhandService").Next();
 		if (!sv || cls == "") return cls;
 		String m = sv.GetString("main.of", cls);
@@ -2215,7 +2218,7 @@ class RSQTR_Rig : EventHandler
 		{
 			w = GunFor(pmo, c);
 		}
-		if (!w || w == p.ReadyWeapon) return;
+		if (!w || w == p.ReadyWeapon || !RSQAV_Own.OffHand(c)) return;
 		w.bOffhandWeapon = true;
 		lastPut[pmo.PlayerNumber() * RSQTR_Region.N + r] = "";
 		QueueOff(pmo.PlayerNumber(), w.GetClassName());     // the version owned (the copy when only it is): never a gun given free
@@ -2603,7 +2606,8 @@ class RSQTR_Rig : EventHandler
 	// What the off hand holds when it is empty: the pack's own hands weapon (BD22Q's RSQ_Hands).
 	static String OffEmptyName(PlayerPawn pmo)
 	{
-		String hn = "RSQ_Hands";        // a run-time lookup: null without Brutal Doom Quest
+		String hn = RSQAV_Own.BareHand(1);      // the pack's own answer (own.zs)
+		if (hn == "") hn = "RSQ_Hands";        // a run-time lookup: null without Brutal Doom Quest
 		class<Weapon> h = hn;
 		return h ? hn : "";
 	}
@@ -4940,6 +4944,21 @@ class RSQTR_RulePicGlow : RSQTR_RulePic
 	Default { RenderStyle "AddStencil"; }
 }
 
+// WHAT A HOLSTERED WEAPON OF A BODY'S OWN PACK IS DRAWN BY (2026-12-22): one frame a weapon, a light mesh made for hanging
+// (tools/hang.py writes the meshes, this class's MODELDEF and the RSQTRFIT rows that name it). Never spawned: RSQTR_Icon
+// borrows its models. The states only make the engine know the sprite names.
+class RSQTR_Hung : Actor
+{
+	States
+	{
+	Spawn:
+		RQHG ABCDEFGHIJKLMNOPQRSTUVWXYZ -1;
+		RQHH ABCDEFGHIJKLMNOPQRSTUVWXYZ -1;
+		RQHI ABCDEFGHIJKLMNOPQRSTUVWXYZ -1;
+		Stop;
+	}
+}
+
 // A weapon shown by its own pickup sprite: the frame its Spawn state starts on.
 // Sprites and voxels show; a pickup drawn by a MODEL shows its sprite instead
 // (MODELDEF is keyed to the pickup's own class).
@@ -5036,6 +5055,7 @@ class RSQTR_Icon : Actor
 		// A squat pickup (a missile pod, a box) is not a long gun: it never grows past a
 		// pistol's size, even on the back.
 		if (fit.squat[at] > 0.7) metres = min(metres, RSQTR_Rig.Num("rsqtr_icon_m", players[consoleplayer], 0.25));
+		if (fit.real[at] > 0) metres = min(metres, fit.real[at]);     // never bigger than it is in the hand (2026-12-22)
 		double s = metres * RSQTR_Body.Upm() / fit.len[at];
 		Scale = (s, s);
 		// still backwards in your pack? listed in "Flip These Guns" (rsqtr_icon_flip)

@@ -3,7 +3,7 @@
 // port tool never writes: which skin each piece wears, whether armour shows, and what its game asks of the legs.
 //
 // This is the Doom Slayer's: blue plates with blue armour, eight finger poses, legs always.
-class RSQAV_Look play
+class RSQAV_Own play
 {
 	// the skin with armour on: the suit's green plates turn blue with a blue suit worn, 150 armour or more, or armour that
 	// saves half (RS_VRBody's rule). A body with one set of clothes answers false.
@@ -29,4 +29,23 @@ class RSQAV_Look play
 
 	// draw the legs now? (a pack with a seated mode of its own answers false while it is on)
 	static bool Legs(PlayerInfo p) { return true; }
+
+	// ---- what the holsters ask of the weapon set
+	// the weapon a hand holds when it is empty (0 the gun hand, 1 the other): a class name, or "" to look for one
+	// (rig.zs EmptyHand: the slot-1 fist; OffEmptyName: Brutal Doom 22 VR's RSQ_Hands)
+	static String BareHand(int hand) { return ""; }
+
+	// the gun an off-hand copy belongs to, or "" when the set files its copies itself (RSQ_BD22OffhandService) or has none
+	static String MainOf(String cls) { return ""; }
+
+	// may the other hand draw this weapon from a holster?
+	static bool OffHand(String cls) { return true; }
+
+	// is ammunition taken from a pouch on the belt? (Brutal Doom 22 VR's hand reloads, and sets made like it)
+	static bool Pouch()
+	{
+		String hn = "RSQ_Hands";
+		class<Weapon> h = hn;
+		return h != null;
+	}
 }
