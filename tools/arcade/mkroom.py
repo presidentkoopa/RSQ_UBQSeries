@@ -11,10 +11,9 @@
 #   the floor shows what a lane is: the left lane runs between two channels of nukage, the right one of lava
 #   light panels in the ceiling, light ribs on the walls with a small light in the place's colour, tech lamps
 # LIFE (owner 19:25: "spice up the room more, some life. a lamp maybe?"): tech lamps flank the boards, the lanes' mouths
-# and the stand; fire burns down each lane in its colour; the liquids and pads move (ANIMDEFS.txt); the floor's colour
-# lines and the pads swell and fall slowly; the boards' words type themselves in (the handler).
-# A HALL and TWO LANES (render 04, "the fork in world"): the lanes run 832 units north to a pad, ribbed every 128 units
-# (a rib of light on each wall and the ceiling dropped across), which is what gives them a vanishing point. A line of
+# and the stand; the liquids move (ANIMDEFS.txt); the floor's colour lines swell and fall slowly; the boards' words type themselves in (the handler).
+# A HALL and TWO LANES (render 04, "the fork in world"): the lanes run 832 units north into darkness, ribbed every 128
+# units (a rib of light on each wall and the ceiling dropped across), which is what gives them a vanishing point. A line of
 # colour in the hall's floor runs from the stand to each lane.
 #
 # Nothing is a line special and nothing hurts: zscript/rsqas/handler.zs reads where the player stands. Its copies of
@@ -38,8 +37,7 @@ C_WHITE, C_GREEN, C_RED, C_GOLD = 'RQAC00', 'RQAC01', 'RQAC02', 'RQAC03'
 HAZARD, PANEL, RIB, PAD = '0WRNGA01', '0LGHTI01', 'OLGHTB01', '0TLPTA01'
 TECHLAMP, TALLLAMP = 86, 85
 GLOW = 8                # the sector special: its light swells and falls, slowly (nothing flashes)
-FIRE = {5: 56, 6: 57}   # short green firestick down the left lane, short red down the right
-ANIMS = ('0NUKEA01', '0LAVAD01', '0TLPTA01')
+ANIMS = ('0NUKEA01', '0LAVAD01')
 
 
 def lean(rgb, share):
@@ -89,34 +87,38 @@ def build():
         m.T(lb + 20, y1 - 20, TALLLAMP, angle=270)
     for lx in (-112, 112):                                      # the stand's back corners
         m.T(lx, -176, TECHLAMP, angle=90, z=0)
-    # ---- the lanes
+    # ---- the lanes: each runs north and FADES TO DARKNESS (owner 2026-12-21 19:42: "the level select corridors end in a
+    # fade to darkness, once we walk in we 'end' or 'teleport' to next maop"). Rib by rib the light falls, the colour
+    # line and the channels with it, and the last ribs are black: there is no end wall to see. Walking into the dark is
+    # the choice (the handler's LANE_GO). No torches (owner 19:43).
     for (lx0, lx1), liquid, ctex, rgb, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), (C_GREEN, C_RED), (GREEN, RED), (5, 6)):
-        cx = (lx0 + lx1) // 2
-        m.tint = lean(rgb, 0.88)
-
-        def slab(ya, yb, ceil, light):
-            m.R(lx0, ya, lx1, yb, ceil=ceil, tag=tag, light=light)
-            m.R(lx0, ya, lx0 + 40, yb, floor=-8, ceil=ceil, ftex=liquid, tag=tag, light=255)
-            m.R(lx1 - 40, ya, lx1, yb, floor=-8, ceil=ceil, ftex=liquid, tag=tag, light=255)
-
-        slab(y1, LANE_END, 160, 152)
+        m.tint = lean(rgb, 0.70)
         m.R(lx0 + 40, y1, lx1 - 40, y1 + 16, ceil=160, ftex=HAZARD, tag=tag, light=255)        # the mouth
-        m.strip(lx0 - 2, y1, lx0, LANE_END, ctex)
-        m.strip(lx1, y1, lx1 + 2, LANE_END, ctex)
-        m.strip(lx0, LANE_END, lx1, LANE_END + 2, ctex)
-        for ry in range(y1 + 128, LANE_END, 128):               # the ribs: the ceiling dropped across, a light on each wall
-            slab(ry - 8, ry + 8, 144, 176)
-            m.R(lx0, ry - 8, lx0 + 8, ry + 8, floor=160, ceil=160, tag=tag, side=RIB, light=255)
-            m.R(lx1 - 8, ry - 8, lx1, ry + 8, floor=160, ceil=160, tag=tag, side=RIB, light=255)
-            m.light(lx0 + 14, ry, 110, rgb, 80)
-            m.light(lx1 - 14, ry, 110, rgb, 80)
-        for ry in range(y1 + 64, LANE_END - 128, 128):           # fire between the ribs, by the channels
-            m.T(lx0 + 52, ry, FIRE[tag])
-            m.T(lx1 - 52, ry, FIRE[tag])
-        # the pad at the far end, ringed in hazard stripes
-        m.R(cx - 56, LANE_END - 96, cx + 56, LANE_END - 16, ceil=160, ftex=HAZARD, tag=tag + 2, light=255)
-        m.R(cx - 44, LANE_END - 88, cx + 44, LANE_END - 24, ceil=160, ftex=PAD, tag=tag + 2, light=255, special=GLOW)
-        m.light(cx, LANE_END - 56, 48, rgb, 128)
+        n = (LANE_END - y1) // 128
+        for k in range(n):
+            ya = y1 + 128 * k
+            f = max(0.0, 1.0 - k / (n - 2.0))                   # 1 at the mouth, 0 two ribs before the end
+            body, lit = int(152 * f), int(255 * f)
+
+            def slab(a, b, ceil, light):
+                m.R(lx0, a, lx1, b, ceil=ceil, tag=tag, light=light)
+                m.R(lx0, a, lx0 + 40, b, floor=-8, ceil=ceil, ftex=liquid, tag=tag, light=lit)
+                m.R(lx1 - 40, a, lx1, b, floor=-8, ceil=ceil, ftex=liquid, tag=tag, light=lit)
+
+            slab(ya, ya + 128, 160, body)
+            if k == 0:
+                m.R(lx0 + 40, y1, lx1 - 40, y1 + 16, ceil=160, ftex=HAZARD, tag=tag, light=255)
+            if lit > 0:
+                m.R(lx0 - 2, ya, lx0, ya + 128, floor=98, ceil=114, light=lit, wall=ctex)      # the colour line, dimming
+                m.R(lx1, ya, lx1 + 2, ya + 128, floor=98, ceil=114, light=lit, wall=ctex)
+            if k > 0:                                           # the rib at this slab's start
+                slab(ya - 8, ya + 8, 144, min(255, body + 24))
+                if lit > 0:
+                    m.R(lx0, ya - 8, lx0 + 8, ya + 8, floor=160, ceil=160, tag=tag, side=RIB, light=lit)
+                    m.R(lx1 - 8, ya - 8, lx1, ya + 8, floor=160, ceil=160, tag=tag, side=RIB, light=lit)
+                if f > 0.5:
+                    m.light(lx0 + 14, ya, 110, rgb, 80)
+                    m.light(lx1 - 14, ya, 110, rgb, 80)
     m.tint = None
     # the players, on the stand, looking at the boards
     m.T(0, -128, 1, angle=90)

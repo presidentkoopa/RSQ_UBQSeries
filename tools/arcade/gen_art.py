@@ -2,7 +2,7 @@
 #   ArcadeSystems/graphics/rsqas/RQA<c>nnn.png   the series' Score Small letters (Visual Rewards' QWSWnnn, the letters the
 #                                                Tutorial's boards are drawn in) in four colours: W white, G green, R red,
 #                                                Y gold. The room's signs are made of them, a letter an actor.
-#   ArcadeSystems/textures/rsqas/RQACnn.png      flat colours for the colour lines: 00 white, 01 green, 02 red, 03 gold, 04 to 09 the title stair's six
+#   ArcadeSystems/textures/rsqas/RQACnn.png      flat colours for the colour lines: 00 white, 01 green, 02 red, 03 gold, 04 to 09 the title stair's six, 10 black (the lanes' dark)
 #   ArcadeSystems/textures/rsqas/RQABRD.png      a board (640 x 320, 4 pixels a map unit: 160 x 80): black, a white frame
 #   ArcadeSystems/textures/rsqas/RQABHD.png      the narrow middle board (240 x 320: 60 x 80)
 #   python3 tools/arcade/gen_art.py
@@ -16,7 +16,7 @@ MOD = os.path.join(HUB, 'ArcadeSystems')
 COLOURS = {'W': (255, 255, 255), 'G': (64, 255, 128), 'R': (255, 96, 48), 'Y': (255, 208, 64)}
 FLAT = {0: (255, 255, 255), 1: (64, 255, 128), 2: (255, 96, 48), 3: (255, 208, 64),
         # the title stair's six: red, orange, yellow, green, blue, violet
-        4: (255, 56, 80), 5: (255, 144, 40), 6: (255, 224, 56), 7: (72, 255, 120), 8: (64, 176, 255), 9: (168, 96, 255)}
+        10: (0, 0, 0), 4: (255, 56, 80), 5: (255, 144, 40), 6: (255, 224, 56), 7: (72, 255, 120), 8: (64, 176, 255), 9: (168, 96, 255)}
 
 
 def tinted(g, rgb):

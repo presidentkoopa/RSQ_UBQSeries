@@ -10,7 +10,7 @@
 // killed BossBrain; Teleport_NewMap goes where the map says, and such maps are rare).
 //
 // IN THE ROOM: the two lanes off the north wall are the two maps of the next row, the easier on the left (green), the
-// harder on the right (red). Each door has the map's sign over it. Standing in a lane for a second picks it. With no run on the card, or a finished one, a new route is built first: the loaded maps are
+// harder on the right (red). Each lane has the map's board beside it, and runs into darkness: walking into the dark picks it. With no run on the card, or a finished one, a new route is built first: the loaded maps are
 // drawn by the seed, a few read each tic by RSQ Miniboss's scanner (asked by name: without it the maps are drawn but not
 // measured), the fifteen kept sorted from the least health to the most.
 // ONE LETTER OF THE ROOM'S BOARDS. The series' Score Small letters (Visual Rewards' QWSW, the letters the Tutorial's
@@ -40,18 +40,31 @@ class RSQAS_Glyph : Actor
 	}
 }
 
+// A SHEET OF DARK across a lane. The lanes fade to darkness by their light, but RSQ Glow In The Dark lights dark rooms'
+// walls all the more, so the dark is also laid in the air: a row of these thin black sheets, each letting most of what
+// is behind it through, ends in black whatever the walls do.
+class RSQAS_Dark : RSQAS_Glyph
+{
+	Default
+	{
+		-BRIGHT
+		RenderStyle "Translucent";
+		Alpha 0.38;
+	}
+}
+
 class RSQAS_Handler : EventHandler
 {
 	const ROOM = "RSQAR";
 	const ROOMS = 13;
 	const SAMPLE = 60;          // maps read for one route
 	const PER_TIC = 3;          // of them a tic (a UDMF map's text is slow to read in script)
-	const DWELL = 35;           // tics in an alcove to pick it
 	const END_WAIT = 35 * 6;    // the finished route's line stays this long before the game ends
 	// THE ROOM (tools/arcade/mkroom.py): the two lanes' boxes and the three boards in the hall's north wall (y 256)
 	const LANE_L0 = -400.0; const LANE_L1 = -208.0;
 	const LANE_R0 = 208.0;  const LANE_R1 = 400.0;
-	const LANE_Y = 288.0;       // past the mouth
+	const LANE_Y = 272.0;       // past the mouth: the lane's board goes white
+	const LANE_GO = 560.0;      // into the dark: the choice is made (owner 2026-12-21 19:42: walking in takes you)
 	const BOARD_Y = 256.5;      // in the boards' recess (its back is y 257)
 	const BOARD_LX = -116.0; const BOARD_RX = 116.0;    // the lane boards' middles; each is 160 wide, 64..144 up
 	const BOARD_W = 146.0;      // the widest a line may be on one
@@ -82,13 +95,11 @@ class RSQAS_Handler : EventHandler
 	Array<int> gotMon;
 	Array<int> gotHp;
 	int toRead, seedNow, rng;
-	int dwellSide, dwellTics;
 	int endTic;
 	bool leaving;
 	// what the overlay shows (written in play, read in ui)
 	String uHead, uSub, uLeft1, uLeft2, uLeft3, uRight1, uRight2, uRight3;
 	int uPick;                  // -1 none, 0 left, 1 right: the alcove being stood in
-	double uFill;               // 0..1 of DWELL
 
 	static clearscope bool IsRoom(String m) { return m.Left(5) ~== ROOM; }
 
@@ -193,6 +204,25 @@ class RSQAS_Handler : EventHandler
 		prevCol = 0; resume = false;
 		Console.Printf("RSQAS route built: seed %d, %d maps kept of %d read", seedNow, have, toRead);
 		Offer();
+	}
+
+	// ---- THE LANES' DARK: sheets across each lane from where the light has gone to its end
+	void Darken()
+	{
+		TextureID black = TexMan.CheckForTexture("RQAC10", TexMan.Type_Any);
+		if (!black.IsValid()) return;
+		for (int s = 0; s < 2; s++)
+		{
+			double x0 = s == 0 ? LANE_L0 : LANE_R0, x1 = s == 0 ? LANE_L1 : LANE_R1;
+			for (double y = LANE_GO - 96; y < 1080; y += 40)
+			{
+				let d = Actor.Spawn("RSQAS_Dark", (x0, y, 176), NO_REPLACE);
+				if (!d) continue;
+				d.angle = 270;
+				d.picnum = black;
+				d.scale = ((x1 - x0) / 64.0, 192.0 / 16.0);
+			}
+		}
 	}
 
 	// ---- THE BOARDS' WORDS
@@ -338,6 +368,7 @@ class RSQAS_Handler : EventHandler
 			return;
 		}
 		// THE ROOM
+		Darken();
 		if (run.valid && run.state == RSQAS_Run.CLEARED)
 		{
 			// the map just played is counted
@@ -430,22 +461,22 @@ class RSQAS_Handler : EventHandler
 			if (endTic > 0 && level.maptime >= endTic) { leaving = true; level.ExitLevel(0, false); }   // MAPINFO: next = EndTitle
 			return;
 		}
-		// which lane the first player in one stands in
+		// which lane a player is in, and whether one has walked on into its dark
 		int side = -1;
-		for (int i = 0; i < MAXPLAYERS && side < 0; i++)
+		bool gone = false;
+		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if (!playeringame[i] || !players[i].mo) continue;
 			Vector3 p = players[i].mo.pos;
 			if (p.y < LANE_Y) continue;
-			if (p.x > LANE_L0 && p.x < LANE_L1) side = 0;
-			else if (p.x > LANE_R0 && p.x < LANE_R1) side = 1;
+			int here = (p.x > LANE_L0 && p.x < LANE_L1) ? 0 : ((p.x > LANE_R0 && p.x < LANE_R1) ? 1 : -1);
+			if (here < 0) continue;
+			if (side < 0 || p.y >= LANE_GO) side = here;
+			if (p.y >= LANE_GO) { gone = true; break; }
 		}
-		if (side != dwellSide) { dwellSide = side; dwellTics = 0; }
-		else if (side >= 0) dwellTics++;
 		uPick = side;
-		uFill = side >= 0 ? clamp(double(dwellTics) / DWELL, 0, 1) : 0;
 		if (side != signPick) Signs(false);
-		if (side >= 0 && dwellTics >= DWELL) Go(side == 1);
+		if (gone) Go(side == 1);
 	}
 
 	// "netevent rsqas_new": the card is cleared; in the room a new route is built at once
@@ -456,16 +487,6 @@ class RSQAS_Handler : EventHandler
 		run = null;
 		Console.Printf("RSQAS route: a new route will be drawn in the room");
 		if (inRoom && !leaving) { resume = false; BeginBuild(); }
-	}
-
-	// ---- ON THE HUD: only the bar that fills while you stand in a lane. Everything else is a sign in the room.
-	override void RenderOverlay(RenderEvent e)
-	{
-		if (!inRoom || automapactive || uPick < 0 || uFill <= 0) return;
-		int n = int(uFill * 10);
-		String bar = "";
-		for (int i = 0; i < 10; i++) bar = bar .. (i < n ? "#" : "-");
-		Line(smallfont, bar, 160, 112, Font.CR_WHITE, 1, 320, 200);
 	}
 
 	ui void Line(Font f, String s, double x, double y, int col, int align, int W, int H)

@@ -16,7 +16,7 @@ the mod only acts on a map when its own saved route says that map is the one bei
 | Do this | What happens |
 |---|---|
 | New Game > **Arcade Route** | You start in the route room. The first time, it reads the loaded maps (a second or two) and draws a route |
-| Walk into the **green** lane (left) or the **red** one (right) and stand there for a second | That map starts. The sign over each door gives its map's name, monsters and health |
+| Walk into the **green** lane (left) or the **red** one (right), on into the dark | That map starts. The board beside each lane gives its map's name, monsters and health |
 | Finish the map by any exit | The map's usual tally screen, then the room again with the next two maps |
 | Finish the fifth map | ROUTE CLEAR, and the game returns to the title |
 | Close the game in the middle | The route is kept. Arcade Route puts you back in the room with the map you were on |

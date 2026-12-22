@@ -29,7 +29,7 @@ HAZARD, RIB, PAD = '0WRNGA01', 'OLGHTB01', '0TLPTA01'
 SIX = (0xFF3850, 0xFF9028, 0xFFE038, 0x48FF78, 0x40B0FF, 0xA860FF)
 ANIMS = ('0NUKEA01', '0LAVAD01', '0TLPTA01', '0BLODA01', '0WATER01')
 CAMERA = (104, -272, 98)    # x, y, facing: a little right of centre, looking up the stair
-PLINTH = (-256, -160, -128, -32)
+PLINTH = (-112, -24, 16, 104)     # on the stair's first slab, left of the camera's line
 TECHLAMP = 86
 
 
@@ -54,15 +54,11 @@ def build():
     m.R(128, -64, 256, 1472, floor=-8, ftex='0NUKEA01', tag=12, light=255)
     m.R(-640, 192, -384, 1280, floor=-8, ftex='0LAVAD01', tag=13, light=255)
     m.R(384, 192, 640, 1280, floor=-8, ftex='0WATER01', tag=14, light=255)
-    # near the camera: a pool of nukage to the right ringed in hazard stripes, a line of the six colours across the plaza,
-    # two light pylons framing the view
+    # near the camera: a pool of nukage to the right ringed in hazard stripes, a line of the six colours across the plaza
     m.R(272, -416, 528, -224, floor=0, ftex=HAZARD, tag=30, light=255)
     m.R(288, -400, 512, -240, floor=-8, ftex='0NUKEA01', tag=30, light=255)
     for k in range(6):
         m.R(-384 + 128 * k, -96, -256 + 128 * k, -84, ftex='RQAC%02d' % (4 + k), tag=10, light=255, special=8)
-    for px, rgb in ((-48, 0xFF3850), (232, 0x48FF78)):
-        m.R(px, -208, px + 16, -192, floor=176, side=RIB, tag=10, light=255)
-        m.light(px + 8, -224, 120, rgb, 160)
     # the stair: six slabs, each edged in its colour
     for k, rgb in enumerate(SIX):
         ya = -64 + 256 * k
@@ -86,8 +82,8 @@ def build():
     # the plinth
     m.tint = None
     px0, py0, px1, py1 = PLINTH
-    m.R(px0 - 16, py0 - 16, px1 + 16, py1 + 16, floor=8, ftex=HAZARD, tag=28, light=255)
-    m.R(px0, py0, px1, py1, floor=16, tag=28, light=224)
+    m.R(px0 - 16, py0 - 16, px1 + 16, py1 + 16, floor=24, ftex=HAZARD, tag=28, light=255)
+    m.R(px0, py0, px1, py1, floor=40, tag=28, light=224)
     m.light((px0 + px1) // 2 + 72, (py0 + py1) // 2 - 48, 96, 0xFFFFFF, 192)
 
     cx, cy, ca = CAMERA

@@ -65,6 +65,13 @@
 >   In The Dark, and the title's camera stands on a small tower looking out over the stair, with a nukage pool and a
 >   line of the six colours near it. Rig: route and straight mapset pass. Not done: monsters of each map in its lane's
 >   mouth (the scanner counts monsters, it does not say which), the wording list, the marine (his answer on the body).
+> - **Owner, 19:42 and 19:43 (newest):** "the level select corridors end in a fade to darkness, once we walk in we 'end'
+>   or 'teleport' to next maop or whatever, let me see mock upo of title screen", and "no torches". Done: each lane's
+>   light, colour line and channels fall rib by rib to black, a row of thin black sheets in the air (`RSQAS_Dark`) keeps
+>   the end black under Glow In The Dark too, and walking into the dark (`LANE_GO`, y 560) is the choice: no standing
+>   and waiting, no bar. The firesticks are gone; the tech lamps stay. The title's plinth is on the stair's first slab,
+>   in the camera's view. A title screen mock-up was sent (the real title map, the proof-2 marine on the plinth, the thin
+>   letters): a picture, not in the pack.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
