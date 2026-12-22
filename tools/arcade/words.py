@@ -13,6 +13,7 @@ STR = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 def wordy(s):
     if re.search(r'[/$]', s) and not ' ' in s: return False                       # a path
+    if re.fullmatch(r'(RS[A-Z]*_\w+|RQ[\w%]+)', s): return False                     # a class's or a picture's name: one word with a line under or our prefix
     return bool(re.search(r'[A-Za-z]{3,}.* .*[A-Za-z%]', s) or re.search(r'(?<![A-Za-z])[A-Z]{3,}(?![a-z_0-9])', s))
 
 

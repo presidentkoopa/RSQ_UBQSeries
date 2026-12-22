@@ -6,3 +6,6 @@ rsqas/cardsaved   DSGETPOW
 rsqas/boardtouch  DSITMBK
 rsqas/boardslap   DSPUNCH
 rsqas/boardgo     DSTELEPT
+rsqas/boardrip    DSSWTCHX
+rsqas/boarddeal   DSSWTCHN
+rsqas/boardsmash  DSBAREXP

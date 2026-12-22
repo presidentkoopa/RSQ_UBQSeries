@@ -262,6 +262,16 @@ class RSQAS_RoomArt : RSQAS_Tally
 	Array<Actor> wG; Array<double> wX, wZ, wOx, wSpan; Array<int> wDir;      // both cards' tape words
 
 	override void WorldLoaded(WorldEvent e) { Fresh(); }
+	// taken down and laid out again for a route that has changed (handboard.zs); the board stays unless it is gone itself
+	void Redo()
+	{
+		let keep = hands;
+		if (holoL) holoL.Clear();
+		if (holoR) holoR.Clear();
+		Wipe();
+		Fresh();
+		hands = keep;
+	}
 	void Fresh()
 	{
 		reveal.Clear(); marks.Clear(); glyphs.Clear(); wG.Clear(); wX.Clear(); wZ.Clear(); wOx.Clear(); wSpan.Clear(); wDir.Clear();
@@ -448,7 +458,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 		if (clock == 2 && dataL)
 			holoL = oneMap ? RSQAS_Hologram.Build(dataL, (0, 96), 344, 208, "Y", 460) : RSQAS_Hologram.Build(dataL, (-94, 96), 172, 208, "G", 300);
 		if (clock == 4 && dataR && !oneMap) holoR = RSQAS_Hologram.Build(dataR, (94, 96), 172, 208, "R", 300);
-		if (clock == 6 && !multiplayer)
+		if (clock == 6 && !multiplayer && !hands)
 		{
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
 			if (h && h.run && h.run.valid) hands = RSQAS_HandBoard.Hang(h, self);

@@ -128,15 +128,9 @@ class RSQAS_Handler : EventHandler
 	}
 
 	// ---- A NEW ROUTE
-	void BeginBuild()
+	// every loaded map a route may hold
+	static void MapList(out Array<String> all)
 	{
-		building = true;
-		cand.Clear(); gotNm.Clear(); gotMon.Clear(); gotHp.Clear();
-		let sc = CVar.FindCVar("rsqas_seed");
-		seedNow = sc ? sc.GetInt() : 0;
-		if (seedNow <= 0) seedNow = Random[rsqasseed](1, 999999);
-		rng = seedNow;
-		Array<String> all;
 		int n = LevelInfo.GetLevelInfoCount();
 		for (int i = 0; i < n; i++)
 		{
@@ -147,6 +141,19 @@ class RSQAS_Handler : EventHandler
 			if (!LevelInfo.MapExists(m)) continue;
 			all.Push(m);
 		}
+	}
+
+	// fresh: a new draw even if a seed is set (the board was punched to pieces)
+	void BeginBuild(bool fresh = false)
+	{
+		building = true;
+		cand.Clear(); gotNm.Clear(); gotMon.Clear(); gotHp.Clear();
+		let sc = CVar.FindCVar("rsqas_seed");
+		seedNow = sc && !fresh ? sc.GetInt() : 0;
+		if (seedNow <= 0) seedNow = Random[rsqasseed](1, 999999);
+		rng = seedNow;
+		Array<String> all;
+		MapList(all);
 		// a draw of SAMPLE of them, by the seed
 		int want = min(SAMPLE, all.Size());
 		for (int i = 0; i < want; i++)
@@ -193,6 +200,7 @@ class RSQAS_Handler : EventHandler
 		for (int i = 1; i < pick.Size(); i++)
 			for (int j = i; j > 0 && gotHp[pick[j]] < gotHp[pick[j - 1]]; j--) { int t = pick[j]; pick[j] = pick[j - 1]; pick[j - 1] = t; }
 		run = new("RSQAS_Run");
+		for (int i = 0; i < RSQAS_Run.ROWS; i++) { run.path[i] = -1; run.rTics[i] = -1; }        // (nothing taken yet: the board showed a gold way up its left side)
 		run.valid = true; run.seed = seedNow; run.row = 0; run.col = 0; run.state = RSQAS_Run.CHOOSING;
 		for (int i = 0; i < pick.Size(); i++) run.maps.Push(gotNm[pick[i]]);
 		run.Save();
@@ -375,12 +383,14 @@ class RSQAS_Handler : EventHandler
 		{
 			// the map just played is counted, and added to the route's totals (run.zs)
 			run.tKills += run.pKills; run.tTics += run.pTics;
+			run.rTics[run.row] = run.pTics; run.rKills[run.row] = run.pKills; run.rAll[run.row] = run.pAll;
 			if (run.pScore >= 0) run.tScore = run.pScore;
-			run.pKills = 0; run.pTics = 0; run.pScore = 0;
+			run.pKills = 0; run.pTics = 0; run.pScore = 0; run.pAll = 0;
 			if (run.row >= RSQAS_Run.ROWS - 1)
 			{
 				run.state = RSQAS_Run.FINISHED;
 				run.Save();
+				if (!multiplayer) run.KeepBest();
 				uHead = "ROUTE CLEAR";
 				uSub = String.Format("SEED %06d", run.seed);
 				uLeft1 = ""; uLeft2 = ""; uLeft3 = ""; uRight1 = ""; uRight2 = ""; uRight3 = "";
@@ -410,6 +420,7 @@ class RSQAS_Handler : EventHandler
 		run.state = RSQAS_Run.CLEARED;
 		// the map as it stood on leaving it, for the route's totals (run.zs): the room adds it when it finds the map won
 		run.pKills = level.killed_monsters;
+		run.pAll = level.total_monsters;
 		run.pTics = level.maptime;
 		run.pScore = ScoreNow();
 		run.Save();

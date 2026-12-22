@@ -31,6 +31,8 @@ class RSQAS_Run
 	int tKills, tTics, tCont, tScore;     // enemies killed, tics played, continues used, the score at the last map's end
 	int pKills, pTics, pScore;            // the map just left
 	int path[5];                          // the column taken in each row so far, -1 not yet (the route's tree)
+	int pAll;                             // how many there were to kill in the map just left
+	int rTics[5], rKills[5], rAll[5];     // each map won: its time, its kills, of how many (rTics -1: not known)
 
 	// was this place on the way taken?
 	clearscope bool Took(int r, int c) const { return r >= 0 && r < ROWS && path[r] == c; }
@@ -40,7 +42,7 @@ class RSQAS_Run
 	static clearscope RSQAS_Run Load()
 	{
 		let r = new("RSQAS_Run");
-		for (int i = 0; i < ROWS; i++) r.path[i] = -1;
+		for (int i = 0; i < ROWS; i++) { r.path[i] = -1; r.rTics[i] = -1; }
 		let cv = CVar.FindCVar(CARD);
 		if (!cv) return r;
 		Array<String> f;
@@ -50,11 +52,23 @@ class RSQAS_Run
 		{
 			Array<String> t;
 			f[6].Split(t, ",");
-			if (t.Size() == 7 || t.Size() == 8)
+			if (t.Size() >= 7)
 			{
 				r.tKills = t[0].ToInt(10); r.tTics = t[1].ToInt(10); r.tCont = t[2].ToInt(10); r.tScore = t[3].ToInt(10);
 				r.pKills = t[4].ToInt(10); r.pTics = t[5].ToInt(10); r.pScore = t[6].ToInt(10);
-				if (t.Size() == 8) for (int i = 0; i < t[7].Length() && i < ROWS; i++) r.path[i] = t[7].ByteAt(i) - 48;
+				if (t.Size() >= 8) for (int i = 0; i < t[7].Length() && i < ROWS; i++) r.path[i] = t[7].ByteAt(i) - 48;
+				if (t.Size() >= 10)
+				{
+					r.pAll = t[8].ToInt(10);
+					Array<String> w;
+					t[9].Split(w, "/");
+					for (int i = 0; i < w.Size() && i < ROWS; i++)
+					{
+						Array<String> g;
+						w[i].Split(g, ":");
+						if (g.Size() == 3) { r.rTics[i] = g[0].ToInt(10); r.rKills[i] = g[1].ToInt(10); r.rAll[i] = g[2].ToInt(10); }
+					}
+				}
 			}
 		}
 		r.seed = f[1].ToInt(10); r.row = f[2].ToInt(10); r.col = f[3].ToInt(10); r.state = f[4].ToInt(10);
@@ -72,14 +86,48 @@ class RSQAS_Run
 		for (int i = 0; i < maps.Size(); i++) m = m .. (i ? "," : "") .. maps[i];
 		String way = "";
 		for (int i = 0; i < ROWS && path[i] >= 0; i++) way = way .. path[i];
-		cv.SetString(String.Format("%d|%d|%d|%d|%d|%s|%d,%d,%d,%d,%d,%d,%d,%s", CARDVER, seed, row, col, state, m,
-			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way));
+		String won = "";
+		for (int i = 0; i < ROWS && path[i] >= 0; i++) won = won .. (i ? "/" : "") .. String.Format("%d:%d:%d", rTics[i], rKills[i], rAll[i]);
+		cv.SetString(String.Format("%d|%d|%d|%d|%d|%s|%d,%d,%d,%d,%d,%d,%d,%s,%d,%s", CARDVER, seed, row, col, state, m,
+			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way, pAll, won));
 	}
 
 	static void Clear()
 	{
 		let cv = CVar.FindCVar(CARD);
 		if (cv) cv.SetString("");
+	}
+
+	// THE RUN TO BEAT (the route map's pink line, handboard.zs): the fastest finished route's way through the tree and its
+	// time at each map's end, "<columns>|<tics>,<tics>,..." . Only a route whose every map's time is known counts.
+	const BESTVAR = "rsqas_best";
+	static bool Best(out Array<int> cols, out Array<int> tics)
+	{
+		cols.Clear(); tics.Clear();
+		let cv = CVar.FindCVar(BESTVAR);
+		if (!cv) return false;
+		Array<String> f, t;
+		cv.GetString().Split(f, "|");
+		if (f.Size() != 2 || f[0].Length() != ROWS) return false;
+		f[1].Split(t, ",");
+		if (t.Size() != ROWS) return false;
+		for (int i = 0; i < ROWS; i++) { cols.Push(clamp(f[0].ByteAt(i) - 48, 0, i)); tics.Push(t[i].ToInt(10)); }
+		return true;
+	}
+	void KeepBest()
+	{
+		int sum = 0;
+		String way = "", at = "";
+		for (int i = 0; i < ROWS; i++)
+		{
+			if (path[i] < 0 || rTics[i] < 0) return;
+			sum += rTics[i]; way = way .. path[i]; at = at .. (i ? "," : "") .. sum;
+		}
+		Array<int> c, t;
+		if (Best(c, t) && t[ROWS - 1] <= sum) return;
+		let cv = CVar.FindCVar(BESTVAR);
+		if (cv) cv.SetString(way .. "|" .. at);
+		Console.Printf("RSQAS the run to beat is now %d s", sum / 35);
 	}
 
 	// THE RANKING (tally.zs, the title's RANKING row): the best five routes, kept in the config beside the card.

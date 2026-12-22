@@ -65,7 +65,12 @@ class RSQAS_RouteMap play
 
 	void Tile(RSQAS_Run run, int skill)
 	{
-		int i = next++, r = 0;
+		Put(next++, run, skill);
+	}
+	// one map's tile, new or again
+	void Put(int i, RSQAS_Run run, int skill)
+	{
+		int r = 0;
 		while (RSQAS_Run.Index(r + 1, 0) <= i) r++;
 		int c = i - RSQAS_Run.Index(r, 0);
 		bool took = r < run.row && run.Took(r, c), offer = r == run.row && Open(run.row, prev, r, c), can = Open(run.row, prev, r, c);
@@ -79,10 +84,20 @@ class RSQAS_RouteMap play
 		to[i] = bits.Size();
 		if (!d.ok) return;
 		if (hand) data[i] = d;
+		if (took && run.rTics[r] >= 0)
+		{
+			// a map won: its time and its kills stand where its lines were
+			int sec = run.rTics[r] / 35;
+			String tm = String.Format("%d:%02d", sec / 60, sec % 60), kl = String.Format("%d/%d", run.rKills[r], run.rAll[r]);
+			double s1 = min(0.46, 34.0 / (16 * tm.Length())), s2 = min(0.34, 34.0 / (16 * kl.Length()));
+			page.Text(tm, "Y", s1, x + 6.5 - tm.Length() * 8.0 * s1, z + 27, 2.0, bits);
+			page.Text(kl, "W", s2, x + 6.5 - kl.Length() * 8.0 * s2, z + 16.5, 2.0, bits);
+			to[i] = bits.Size();
+		}
 		int colour = took ? 3 : offer ? (run.row == 0 ? 3 : c == prev ? 7 : 8) : can ? 5 : 6;
-		RSQAS_Plan.Draw(page, d, colour, x, z + 19.5, 4.0, TILE_W - 6, TILE_H - 11.5, (offer ? 0.8 : 0.65) * (hand ? 1.5 : 1), (offer ? 90 : took ? 70 : can ? 60 : 40) * (hand ? 6 : 10) / 10, bits, true);
+		if (!took || run.rTics[r] < 0) RSQAS_Plan.Draw(page, d, colour, x, z + 19.5, 4.0, TILE_W - 6, TILE_H - 11.5, (offer ? 0.8 : 0.65) * (hand ? 1.5 : 1), (offer ? 90 : took ? 70 : can ? 60 : 40) * (hand ? 6 : 10) / 10, bits, true);
 		to[i] = bits.Size();
-		if (!took && !can) return;
+		if ((!took && !can) || d.health <= 0) return;
 		String hp = d.health >= 1000 ? String.Format("HP %dK", (d.health + 500) / 1000) : String.Format("HP %d", d.health);
 		page.Text(hp, "W", 0.36, x - hp.Length() * 16 * 0.36 * 0.5, z + 6.9, 2.0, bits);
 		to[i] = bits.Size();

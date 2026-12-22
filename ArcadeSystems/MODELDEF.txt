@@ -458,3 +458,16 @@ Model RSQAS_TiltLine
 	DONTCULLBACKFACES
 	FrameIndex BAL1 I 0 0
 }
+Model RSQAS_TiltLine
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Path "graphics/rsqas"
+	Skin 0 "RQHLP.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}

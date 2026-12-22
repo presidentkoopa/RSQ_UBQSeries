@@ -46,11 +46,19 @@ class RSQAST_Driver : EventHandler
 			if (w >= 140) { w -= 140; tl = CVar.FindCVar("rsqast_tile2").GetInt(); tg = CVar.FindCVar("rsqast_tilego2").GetFloat(); }
 			if (ra && ra.hands && ra.hands.bd.done && tl > 0 && w >= 0 && w < 100)
 			{
-				int r = 0; while (RSQAS_Run.Index(r + 1, 0) <= tl - 1) r++;
+				int r = 0; while (r < 4 && RSQAS_Run.Index(r + 1, 0) <= tl - 1) r++;
 				int c = tl - 1 - RSQAS_Run.Index(r, 0);
 				double deep = w < 70 ? max(-1.0, 14 - w * tg) : 30;
 				Vector3 q = ra.hands.bd.page.At(ra.hands.bd.TileX(r, c), ra.hands.bd.TileZ(r) + 15, 0) + (ra.hands.face.x * deep, ra.hands.face.y * deep, 0);
 				double fa = atan2(-ra.hands.face.y, -ra.hands.face.x);
+				// tilego over 10: it takes hold (the grip), draws the map off for forty tics, and throws it to its right; tile 20: a punch, 3 a tic
+				if (tl == 20) { deep = w < 40 ? 14 - w * 3.0 : 30; q = ra.hands.bd.page.At(-110, 40, 0) + (ra.hands.face.x * deep, ra.hands.face.y * deep, 0); }
+				if (tg > 10)
+				{
+					double go = w < 24 ? max(1.0, 14 - w * 0.7) : w < 64 ? 1 + (w - 24) * 0.6 : 25 + (w - 64) * 2.0;
+					q = ra.hands.bd.page.At(ra.hands.bd.TileX(r, c), ra.hands.bd.TileZ(r) + 15, 0) + (ra.hands.face.x * go, ra.hands.face.y * go, w < 64 ? 0 : (w - 64) * 0.8);
+					ra.hands.grip2 = w >= 24 && w < 72;
+				}
 				ra.hands.Feel(2, q - (cos(fa) * 7, sin(fa) * 7, 0), mo.pos, fa, 0);
 				if (w == 0) Console.Printf("RSQAST hand to tile %d, %.1f a tic", tl, tg);
 			}

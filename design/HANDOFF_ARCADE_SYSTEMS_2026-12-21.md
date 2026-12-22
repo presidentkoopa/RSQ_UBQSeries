@@ -324,6 +324,21 @@
 >     SLAP TO SAVE are gone, and `build.sh` now runs `tools/arcade/words.py`: the pack does not build with a word that is not in
 >     `design/arcade_systems/WORDS.txt`, and a word goes in there only with his own message or pick beside it. 52 of Claude's older
 >     words are marked there as not his.
+> - 2026-12-22 08:40 **FIVE THINGS THE ROUTE MAP DOES** (07:24 "show me the ideas for this board and i can select a few"; from seven drawings,
+>   07:34, he took 1 2 4 5 6: "rip a map out is fun, like a re-roll"; not taken: the worst monster on each map, a face where he
+>   died). `handboard.zs`, `routemap.zs`, `run.zs`, `shards.zs`:
+>   a map won shows its time and kills (kept on the run card, field 8, `/` between maps); a punch of 2.1 units a tic anywhere but on a
+>   map breaks the board into forty pieces and a new random route is drawn, the current one is thrown away; Doom's face climbs from
+>   won map to won map, as hurt as the player; the fastest finished route is a pink line with its times (`rsqas_best`); the grip takes
+>   a map still ahead off the board, thrown or let go it is replaced by a loaded one of about its strength, as often as he likes.
+>   Grips are read as Distance Grab reads them (keys 446; 443 436), and taken from other mods only with the hand on a map.
+> - **Found on the way:** with the Miniboss pack the owner has, no route was ever sorted easy to hard (only this branch's own Miniboss
+>   answered the "scan" question). The mod counts maps itself now, with or without Miniboss. And every new route showed a gold way up
+>   its left side (path[] began as zeros).
+> - 07:45 he sent Machine Center again, no words. It was already the room's music, but it faded to silence for 8 seconds in every 72. Now
+>   cut at 58.55 s and looped from 12.47 s inside its own repeat (LOOP_START, LOOP_END; the waves match 0.98). Not heard by anyone yet.
+> - Rig: `SLOW=6` before `work/agent_cont/shots.sh` slows the clock the game sees (LD_PRELOAD shim), so a film has about 40 pictures a
+>   game second. The real grip button was not pressed on the rig (its made up hand sets the grip itself).
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
