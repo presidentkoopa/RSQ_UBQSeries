@@ -52,14 +52,14 @@ class RSQAS_MemCardRoom : EventHandler
 	double lastAngle;
 	double yaw;
 	Actor card, face, glow, light, back, sun, pins;       // back: the dark behind SAVED
-	Array<Actor> ring, bits, hint, word, small;
+	Array<Actor> ring, bits, word, small;
 	RSQAS_Page page;
 
 	override void WorldLoaded(WorldEvent e) { Forget(); }
 	void Forget()
 	{
 		phase = AWAY; armed = true; page = null; card = face = glow = light = back = sun = pins = null; spun = rate = 0; off = shove = (0, 0, 0); hurt = 0; for (int i = 0; i < 4; i++) { felt[i] = -9; cool[i] = 0; }
-		ring.Clear(); bits.Clear(); hint.Clear(); word.Clear(); small.Clear();
+		ring.Clear(); bits.Clear(); word.Clear(); small.Clear();
 	}
 
 	Actor Piece(String tex, class<Actor> cls = "RSQAS_CardGlyph")
@@ -83,7 +83,6 @@ class RSQAS_MemCardRoom : EventHandler
 		page = new("RSQAS_Page");
 		page.size = 1; page.eye = 0; page.stretch = level.pixelstretch; page.mid = (X, Y, FLOOR); blow = -999; hurtAt = -999;
 		Turn(270);
-		page.Text("SLAP TO SAVE", "W", 0.17, -12 * 16 * 0.17 * 0.5, 15.5, 0, hint);
 		phase = IDLE; armed = false;
 		yaw = 270;
 	}
@@ -258,14 +257,6 @@ class RSQAS_MemCardRoom : EventHandler
 		}
 		if (light) { light.args[1] = int(80 + 130 * hot); light.args[2] = int(130 + 10 * hot); light.args[3] = int(44 + 70 * hot); }
 		if (phase == IDLE || s < POP) Turn(yaw);
-		for (int i = 0; i < hint.Size(); i++)
-		{
-			if (!hint[i]) continue;
-			hint[i].bInvisible = phase == SAVING;
-			hint[i].angle = page.facing;
-			int col = i < 4 ? i : i < 6 ? i + 1 : i + 2;       // (SLAP TO SAVE: its spaces have no piece)
-			hint[i].SetOrigin(page.At((col - 6) * 16 * 0.17, 15.5, 4), true);
-		}
 		if (phase != SAVING) return;
 
 		// THE DATA: three thin lines of light to each contact, straight in along the floor, one contact after the other

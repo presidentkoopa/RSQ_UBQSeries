@@ -1,12 +1,13 @@
 // RSQ_ArcadeSystems -- THE ROUTE MAP (the owner's render 03, 2026-12-22 00:32: "work something like this into our break
-// room"): a board standing in the route room's south-west corner, to the left of the stand, turned to face it. All fifteen
-// maps of the route as tiles on its tree, the first at the foot, the five goals along the top, each with the map drawn
+// room"): a board on the wall (handboard.zs hangs it and feels the hands on it). All fifteen
+// maps of the route as tiles on its tree, the first at the foot, the five last along the top, each with the map drawn
 // from its own lines (roomart.zs reads them) and the health of its monsters added up:
 //   gold       the maps played, and the way between them
 //   white      the two on offer now, their maps in their lanes' colours
 //   teal       the ones that can still be reached from here
 //   dark       the ones this route has passed by
-// The route is sorted (handler.zs BeginBuild), so further up and further right is harder: EASY and HARD say so.
+// The route is sorted (handler.zs BeginBuild), so further up and further right is harder. (It said GOAL, EASY and HARD until the
+// owner, 2026-12-22: "what is this why does it say goal and easy and hard?", and then: take all of them off.)
 // The tiles come up one after the other, a map read every few tics, so the room does not stop to read fifteen maps.
 class RSQAS_RouteMap play
 {
@@ -14,11 +15,14 @@ class RSQAS_RouteMap play
 	const TILE_H = 31.0;
 	const STEP_X = 58.0;
 	const STEP_Z = 38.0;
+	const HAND_NEAR = 3.0;
 	const FOOT = 10.0;          // the first tile's foot over the floor
 	RSQAS_Page page;
 	Array<Actor> bits;
 	int next, prev;
-	bool done;
+	bool done, hand;            // hand: the small one
+	int from[15], to[15];       // each tile's pieces in `bits`
+	RSQAS_MapData data[15];     // and its map as read (the hand's only, for its hologram)
 
 	double TileX(int r, int c) { return (c - r * 0.5) * STEP_X; }
 	double TileZ(int r) { return FOOT + r * STEP_Z; }
@@ -31,19 +35,20 @@ class RSQAS_RouteMap play
 		return c >= prev && c <= prev + (r - row) + 1;
 	}
 
-	static RSQAS_RouteMap Stand(RSQAS_Run run, int prev, Vector3 foot, Vector2 to)
+	static RSQAS_RouteMap Stand(RSQAS_Run run, int prev, Vector3 foot, Vector2 to, double size = 1)
 	{
 		let m = new("RSQAS_RouteMap");
 		Vector2 d = to - foot.xy; d /= d.Length();
 		let p = new("RSQAS_Page");
-		p.mid = foot; p.near = d; p.right = (-d.y, d.x); p.facing = atan2(d.y, d.x); p.size = 1; p.eye = 0; p.stretch = level.pixelstretch;
+		p.mid = foot; p.near = d; p.right = (-d.y, d.x); p.facing = atan2(d.y, d.x); p.size = size; p.eye = 0;
+		m.hand = size < 1;
+		if (m.hand) p.near = d * HAND_NEAR;     // (its layers stand as far apart as a line needs to be seen before a tile)
+		 p.stretch = level.pixelstretch;
 		m.page = p; m.prev = prev;
 		m.bits.Push(p.Flat("graphics/rsqas/RQTBOARD.png", -152, 222, 0, 304, 220));
-		p.Text("ROUTE MAP", "A", 0.62, -146, 219, 1.2, m.bits);
 		String seed = String.Format("SEED %06d", run.seed);
+		p.Text("ROUTE MAP", "A", 0.62, -146, 219, 1.2, m.bits);
 		p.Text(seed, "A", 0.62, 146 - seed.Length() * 16 * 0.62, 219, 1.2, m.bits);
-		p.Text("EASY", "W", 0.5, -146, 20, 1.2, m.bits);
-		p.Text("HARD", "R", 0.5, 146 - 4 * 8, 20, 1.2, m.bits);
 		// the ways between the places (lines are models, tiles are sprites, and the engine draws a sprite as if it stood a
 		// little nearer than it does: a line must stand well before what it is drawn on)
 		for (int r = 0; r + 1 < RSQAS_Run.ROWS; r++)
@@ -66,17 +71,21 @@ class RSQAS_RouteMap play
 		bool took = r < run.row && run.Took(r, c), offer = r == run.row && Open(run.row, prev, r, c), can = Open(run.row, prev, r, c);
 		double x = TileX(r, c), z = TileZ(r);
 		String fr = took ? "G" : offer ? "W" : can ? "C" : "T";
+		from[i] = to[i] = bits.Size();
 		bits.Push(page.Flat(String.Format("graphics/rsqas/RQTF%s.png", fr), x - TILE_W * 0.5, z + TILE_H, 1.2, TILE_W, TILE_H));
-		if (r == RSQAS_Run.ROWS - 1) page.Text(String.Format("GOAL %d", c + 1), "W", 0.34, x - 16, z + TILE_H + 7, 1.2, bits);
 		String m = run.maps[i];
 		if (!LevelInfo.MapExists(m)) return;
 		let d = RSQAS_MapData.Read(m, skill);
+		to[i] = bits.Size();
 		if (!d.ok) return;
+		if (hand) data[i] = d;
 		int colour = took ? 3 : offer ? (run.row == 0 ? 3 : c == prev ? 7 : 8) : can ? 5 : 6;
-		RSQAS_Plan.Draw(page, d, colour, x, z + 19.5, 4.0, TILE_W - 6, TILE_H - 11.5, offer ? 0.8 : 0.65, offer ? 90 : took ? 70 : can ? 60 : 40, bits, true);
+		RSQAS_Plan.Draw(page, d, colour, x, z + 19.5, 4.0, TILE_W - 6, TILE_H - 11.5, (offer ? 0.8 : 0.65) * (hand ? 1.5 : 1), (offer ? 90 : took ? 70 : can ? 60 : 40) * (hand ? 6 : 10) / 10, bits, true);
+		to[i] = bits.Size();
 		if (!took && !can) return;
 		String hp = d.health >= 1000 ? String.Format("HP %dK", (d.health + 500) / 1000) : String.Format("HP %d", d.health);
 		page.Text(hp, "W", 0.36, x - hp.Length() * 16 * 0.36 * 0.5, z + 6.9, 2.0, bits);
+		to[i] = bits.Size();
 	}
 
 	// a tile every third tic, then all of it is laid to rest

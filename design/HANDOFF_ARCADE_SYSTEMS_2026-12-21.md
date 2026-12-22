@@ -310,6 +310,20 @@
 >   (TEXTURES.txt, grAb): the engine moves an off-centre piece along a straight line between tics and it sinks into the card.
 >   Rig: made up swings from both sides, a slow hand, still hands resting on it, 17 slaps = 17 saves, a load, route, straight run.
 >   **How hard a real slap has to be is a guess** (`FAST`): nobody has done it with a real arm yet.
+> - 2026-12-22 07:20 **THE ROUTE MAP ON THE WALL, AND THE LOCK ON WORDS.** His answers at 06:54 (question card): slap a map to go;
+>   take GOAL, EASY and HARD off; next machine: "none of it for now"; and **"if it is proven in rig it is e[n]ough for m[e], i've got
+>   30 projects going and i can't test them all"**: rig-proven work goes to `main`.
+>   - `handboard.zs`: the board hangs on the hall's west wall at arm's height, on the way to the left lane (07:06: "that thing should
+>     be on a wall somewhere, we can walk up to i[t]"); the five meter one in the corner is gone. A hand near a map draws it
+>     forward; touched, it stands alone in the pit as the big hologram with its name and counts; slapped (into the board at 1.5 units
+>     a tic), one of the two on offer, it goes there. Without a headset: look and USE (not tested, the rig always has hands).
+>   - He asked **"what does that screen offer us?"** Told him: seeing past the next choice, looking at a map early; the slap is a
+>     shortcut for the lanes. Offered two things that would make it worth the walk, neither built: his time and kills on each map
+>     beaten, and smashing it for a new route. Waiting for his answer.
+>   - **07:05: "what kind of jargon slop is TOUCH TO SEE SLAP TO GO who asked for that? how can you STOP doing that".** Those and
+>     SLAP TO SAVE are gone, and `build.sh` now runs `tools/arcade/words.py`: the pack does not build with a word that is not in
+>     `design/arcade_systems/WORDS.txt`, and a word goes in there only with his own message or pick beside it. 52 of Claude's older
+>     words are marked there as not his.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

@@ -43,6 +43,9 @@ class RSQAS_Hologram play
 	Array<Actor> wall;
 	Array<int> startAt;
 	Array<Actor> later;         // the lights, stalks and words: shown once the walls stand
+	Array<Actor> base;          // the projector's own: its beam, its two flat sheets, its light
+	int lightSize;
+	bool isAway;                // put away for another (handboard.zs)
 	Actor scan;                 // the sheet of light that travels slowly up and down through it
 	double k, kz, midx, midy, minFloor, top;
 	Vector2 mid;
@@ -307,11 +310,11 @@ class RSQAS_Hologram play
 	void Projector(double wide, double deep)
 	{
 		let b = Actor.Spawn("RSQAS_HoloBeam", (mid, PIT_Z), NO_REPLACE);
-		if (b) { b.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHB%s.png", hue), TexMan.Type_Any); b.scale = (wide * 0.94 / 128, (BASE_Z - PIT_Z) / 64); }
+		if (b) { b.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHB%s.png", hue), TexMan.Type_Any); b.scale = (wide * 0.94 / 128, (BASE_Z - PIT_Z) / 64); base.Push(b); }
 		let p = Actor.Spawn("RSQAS_HoloFlat", (mid, PIT_Z + 0.5), NO_REPLACE);
-		if (p) { p.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHP%s.png", hue), TexMan.Type_Any); p.scale = (wide * 0.4 / 64, wide * 0.5 / 64); }
+		if (p) { p.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHP%s.png", hue), TexMan.Type_Any); p.scale = (wide * 0.4 / 64, wide * 0.5 / 64); base.Push(p); }
 		let g = Actor.Spawn("RSQAS_HoloFlat", (mid, BASE_Z - 0.5), NO_REPLACE);
-		if (g) { g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHF%s.png", hue), TexMan.Type_Any); g.scale = (deep / 256, wide / 256); }       // (a flat sheet's own across runs north)
+		if (g) { g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHF%s.png", hue), TexMan.Type_Any); g.scale = (deep / 256, wide / 256); base.Push(g); }       // (a flat sheet's own across runs north)
 		scan = Actor.Spawn("RSQAS_HoloFlat", (mid, BASE_Z), NO_REPLACE);
 		if (scan) { scan.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHS%s.png", hue), TexMan.Type_Any); scan.scale = (deep / 256, wide / 256); scan.bInvisible = true; }
 		let l = DynamicLight(Actor.Spawn("RSQAS_CardLight", (mid, BASE_Z + 14), NO_REPLACE));
@@ -319,6 +322,8 @@ class RSQAS_Hologram play
 		{
 			l.args[0] = hue == "G" ? 40 : 255; l.args[1] = hue == "G" ? 255 : hue == "R" ? 90 : 190; l.args[2] = hue == "G" ? 120 : hue == "R" ? 30 : 60;
 			l.args[3] = int(min(wide, 240) * 0.75);
+			if (hue == "C") { l.args[0] = 30; l.args[1] = 190; l.args[2] = 215; }
+			lightSize = l.args[3]; light = l;
 		}
 	}
 
@@ -331,8 +336,31 @@ class RSQAS_Hologram play
 		a.ChangeStatNum(Thinker.STAT_INFO);
 	}
 
+	DynamicLight light;
+
+	// put away, or back as it was: it waits where it had got to
+	void Away(bool a)
+	{
+		if (isAway == a) return;
+		isAway = a;
+		for (int i = 0; i < wall.Size(); i++) if (wall[i]) wall[i].bInvisible = a || age <= startAt[i];
+		for (int i = 0; i < later.Size(); i++) if (later[i]) later[i].bInvisible = a || !risen;
+		for (int i = 0; i < base.Size(); i++) if (base[i]) base[i].bInvisible = a;
+		if (scan) scan.bInvisible = a || !risen;
+		if (light) light.args[3] = a ? 0 : lightSize;
+	}
+	void Clear()
+	{
+		for (int i = 0; i < wall.Size(); i++) if (wall[i]) wall[i].Destroy();
+		for (int i = 0; i < later.Size(); i++) if (later[i]) later[i].Destroy();
+		for (int i = 0; i < base.Size(); i++) if (base[i]) base[i].Destroy();
+		if (scan) scan.Destroy();
+		if (light) light.Destroy();
+	}
+
 	virtual void Step()
 	{
+		if (isAway) return;
 		age++;
 		if (!risen)
 		{

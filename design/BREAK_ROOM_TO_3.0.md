@@ -23,6 +23,8 @@ of it run by us.
 **Built since (2026-12-22 02:20): the memory card**, floating on the stand's right: slap it and the run is saved in a new slot. It is the first
 thing in the room a hand can touch, and its touch code is what the steps below would use.
 
+**And (07:20): step 1, the board**, on the west wall. After it he said "none of it for now" to the rest.
+
 ## The steps, on QuestZDoom
 
 Each is finished and worth having alone. Order is a proposal.

@@ -258,7 +258,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 	void Fresh()
 	{
 		reveal.Clear(); marks.Clear(); glyphs.Clear(); wG.Clear(); wX.Clear(); wZ.Clear(); wOx.Clear(); wSpan.Clear(); wDir.Clear();
-		want = false; placed = false; phase = 0; up = false; tries = 0; rested = false; board = null; dataL = dataR = null; holoL = holoR = null;
+		want = false; placed = false; phase = 0; up = false; tries = 0; rested = false; hands = null; dataL = dataR = null; holoL = holoR = null;
 	}
 
 	void RunWords()
@@ -305,7 +305,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 	RSQAS_MapData dataL, dataR; // the two maps as read, for their holograms
 	RSQAS_Hologram holoL, holoR;
 	bool rested;
-	RSQAS_RouteMap board;       // the route map in the corner
+	RSQAS_HandBoard hands;      // the route map on the wall
 	bool oneMap;                // the first stage: both lanes lead to one map, and it stands alone and large
 
 	// a small picture beside a count: a sprite by name, its foot at `foot`
@@ -441,16 +441,12 @@ class RSQAS_RoomArt : RSQAS_Tally
 		if (clock == 2 && dataL)
 			holoL = oneMap ? RSQAS_Hologram.Build(dataL, (0, 96), 344, 208, "Y", 460) : RSQAS_Hologram.Build(dataL, (-94, 96), 172, 208, "G", 300);
 		if (clock == 4 && dataR && !oneMap) holoR = RSQAS_Hologram.Build(dataR, (94, 96), 172, 208, "R", 300);
-		if (clock == 6)
+		if (clock == 6 && !multiplayer)
 		{
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
-			if (h && h.run && h.run.valid) board = RSQAS_RouteMap.Stand(h.run, h.run.row == 0 ? 0 : h.prevCol, (-318, -150, 0), (0, -112));
+			if (h && h.run && h.run.valid) hands = RSQAS_HandBoard.Hang(h, self);
 		}
-		if (board && !board.done)
-		{
-			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
-			if (h && h.run) board.Step(h.run, SkillBit(), clock);
-		}
+		if (hands) hands.Step();
 		if (holoL) holoL.Step();
 		if (holoR) holoR.Step();
 	}

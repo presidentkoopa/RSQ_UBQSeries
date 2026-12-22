@@ -1,0 +1,162 @@
+# EVERY WORD A PLAYER CAN READ IN RSQ_ArcadeSystems, and who said so. Checked by tools/arcade/words.py: the pack does not build
+# with a word that is not here. A line is: the words, a tab, where they came from.
+# TO ADD ONE: the owner's own message, quoted, or his pick. Nothing else is a reason. (Owner, 2026-12-22 07:05: "who asked for that?
+# how can you STOP doing that".)
+
+# ---- HIS
+ARCADE ROUTE	his pick, 12-21 title menu option A
+CARD	the card's name (memory card)
+CONTINUE?	his: "for a continue countdown it could be useful"
+GAME START	his pick, 12-21 title menu option A
+ITEMS    %5d	his: "monsters items and secrets"
+MEMORY	the card's name (memory card)
+MEMORY CARD	his pick, 12-21 title menu option A; "mock us up a memory card"
+MEMORY CARD %02d  STAGE %d/%d  SEED %06d	the save's name in the list; shown to him 12-22 03:55
+MONSTERS %5d	his: "monsters items and secrets"
+MONSTERS %d   ITEMS %d   SECRETS %d	his: "monsters items and secrets"
+OPTION	his pick, 12-21 title menu option A
+RADIANT SILVERGUN	the series' name, as he writes it
+RADIO	his pick, 12-21 title menu option A
+RANKING	his pick, 12-21 title menu option A
+ROUTE MAP	his pick, 12-22 06:54: the board keeps ROUTE MAP, the seed and HP
+RSQ	the series' name
+SAVED	on the card he answered "nice," to, 12-22 02:39
+SECRETS  %5d	his: "monsters items and secrets"
+SEED %06d	his pick, 12-22 06:54: the board keeps ROUTE MAP, the seed and HP
+STAGE %d/%d	on the card he answered "nice," to, 12-22 02:39
+TRAINING ROOM	his: "how about an option for training room?"
+VER 2.83	his: "version 2.83"
+
+# ---- NOT HIS: written by Claude before the lock, already in what he has seen. He has not picked them. None may be added here.
+%d ENEMY.  %d SECRETS.	Claude's, before 2026-12-22 07:05
+%s   STAGE %d OF %d	Claude's, before 2026-12-22 07:05
+0 draws a new route each time. Any other number gives the same route to everyone with the same maps loaded.	Claude's, before 2026-12-22 07:05
+Arcade Route	Claude's, before 2026-12-22 07:05
+Are you sure? Every RSQ mod goes back to its default settings.	Claude's, before 2026-12-22 07:05
+Are you sure? The route in progress is thrown away.	Claude's, before 2026-12-22 07:05
+CONTINUE %7d	Claude's, before 2026-12-22 07:05
+CREDITS 00	Claude's, before 2026-12-22 07:05
+DOOM ARCADE VR	Claude's, before 2026-12-22 07:05
+ENEMY    %7d	Claude's, before 2026-12-22 07:05
+ENEMY %5s	Claude's, before 2026-12-22 07:05
+ENEMY %d  HP %d	Claude's, before 2026-12-22 07:05
+EXIT	Claude's, before 2026-12-22 07:05
+Every map of a route starts with the pistol and full health. Off: what you carry comes with you.	Claude's, before 2026-12-22 07:05
+GAME OVER	Claude's, before 2026-12-22 07:05
+LOAD A MAP PACK	Claude's, before 2026-12-22 07:05
+MAP CHECK %02d/%02d	Claude's, before 2026-12-22 07:05
+MAPS %04d	Claude's, before 2026-12-22 07:05
+NO MAPS	Claude's, before 2026-12-22 07:05
+NO RECORD	Claude's, before 2026-12-22 07:05
+New Route	Claude's, before 2026-12-22 07:05
+PLEASE WAIT	Claude's, before 2026-12-22 07:05
+PRESS ANY BUTTON	Claude's, before 2026-12-22 07:05
+PRESS FIRE	Claude's, before 2026-12-22 07:05
+Pistol Start	Claude's, before 2026-12-22 07:05
+Puts every RSQ Arcade Systems setting back to its default. The saved route is kept.	Claude's, before 2026-12-22 07:05
+Puts every RSQ mod back to its default settings. Asks first.	Claude's, before 2026-12-22 07:05
+RADIANT SILVERGUN OPTIONS	Claude's, before 2026-12-22 07:05
+RANK  NAME     SCORE  ROUTE	Claude's, before 2026-12-22 07:05
+RANK NAME   SCORE ROUTE	Claude's, before 2026-12-22 07:05
+ROUTE CLEAR	Claude's, before 2026-12-22 07:05
+ROUTE CLEAR   SEED %06d	Claude's, before 2026-12-22 07:05
+RSQ ARCADE SYSTEMS	Claude's, before 2026-12-22 07:05
+RSQ ARCADE SYSTEMS: TEST AND DEBUG	Claude's, before 2026-12-22 07:05
+RSQ Arcade Systems	Claude's, before 2026-12-22 07:05
+Radiant Silvergun Options	Claude's, before 2026-12-22 07:05
+Reset All	Claude's, before 2026-12-22 07:05
+Reset All RSQ Mods to Default	Claude's, before 2026-12-22 07:05
+Reset all RSQ Arcade Systems settings?	Claude's, before 2026-12-22 07:05
+Route Room	Claude's, before 2026-12-22 07:05
+SCORE    %7d	Claude's, before 2026-12-22 07:05
+STAGE	Claude's, before 2026-12-22 07:05
+STAGE    %7s	Claude's, before 2026-12-22 07:05
+STAGE %d	Claude's, before 2026-12-22 07:05
+START	Claude's, before 2026-12-22 07:05
+Start the route from New Game: pick Arcade Route. This row throws the saved route away, and the next one is drawn fresh.	Claude's, before 2026-12-22 07:05
+TIME     %7s	Claude's, before 2026-12-22 07:05
+TIME  %5s	Claude's, before 2026-12-22 07:05
+Test and Debug	Claude's, before 2026-12-22 07:05
+The arcade route: five maps picked from whatever you loaded, a choice of two after each one.	Claude's, before 2026-12-22 07:05
+The route's seed, for testing and for sharing a route.	Claude's, before 2026-12-22 07:05
+UBQ SERIES	Claude's, before 2026-12-22 07:05
+
+# ---- NOT WORDS: names the engine reads, never shown
+ACCENT	a name in the code
+BEHAVIOR	a name in the code
+BLOCKMAP	a name in the code
+GunBonsaiOVR detected. Mod features unlocked via upgrades.	a name in the code
+ICON	a name in the code
+LINEDEFS	a name in the code
+MEDIA0	a name in the code
+NODES	a name in the code
+REJECT	a name in the code
+RQABOOT	a name in the code
+RQAC02	a name in the code
+RQAC10	a name in the code
+RQC%s%03d	a name in the code
+RQEVL%d	a name in the code
+RQOUCH%d	a name in the code
+RQST%d%d	a name in the code
+RQST01	a name in the code
+RQT%s%03d	a name in the code
+RSQ Arcade Tutorial	a name in the code
+RSQAR	a name in the code
+RSQAS_CardBack	a name in the code
+RSQAS_CardGlow	a name in the code
+RSQAS_CardGlyph	a name in the code
+RSQAS_CardLight	a name in the code
+RSQAS_ContGlyph	a name in the code
+RSQAS_Continue	a name in the code
+RSQAS_ContinueOver	a name in the code
+RSQAS_Dark	a name in the code
+RSQAS_FallMap	a name in the code
+RSQAS_Flame	a name in the code
+RSQAS_GbGate	a name in the code
+RSQAS_Glyph	a name in the code
+RSQAS_HandBoard	a name in the code
+RSQAS_Handler	a name in the code
+RSQAS_HoloBeam	a name in the code
+RSQAS_HoloDot	a name in the code
+RSQAS_HoloFlat	a name in the code
+RSQAS_HoloPiece	a name in the code
+RSQAS_Hologram	a name in the code
+RSQAS_Loaded	a name in the code
+RSQAS_MainMenu	a name in the code
+RSQAS_MapData	a name in the code
+RSQAS_MemCard	a name in the code
+RSQAS_MemCardRoom	a name in the code
+RSQAS_Options	a name in the code
+RSQAS_Page	a name in the code
+RSQAS_Plan	a name in the code
+RSQAS_RSMenu	a name in the code
+RSQAS_RankMenu	a name in the code
+RSQAS_Ranking	a name in the code
+RSQAS_RoomArt	a name in the code
+RSQAS_RouteMap	a name in the code
+RSQAS_Run	a name in the code
+RSQAS_Session	a name in the code
+RSQAS_StageCard	a name in the code
+RSQAS_Tally	a name in the code
+RSQAS_Test	a name in the code
+RSQAS_TiltLine	a name in the code
+RSQAS_TiltWall	a name in the code
+RSQAS_TipMenu	a name in the code
+RSQAS_Title	a name in the code
+RSQAS_TitleMarine	a name in the code
+RSQAS_White	a name in the code
+RSQCLASS	a name in the code
+RSQMB_MapScan	a name in the code
+RSTIP_	a name in the code
+SECTORS	a name in the code
+SEGS	a name in the code
+SIDEDEFS	a name in the code
+SILVER	a name in the code
+SSECTORS	a name in the code
+TEXTMAP	a name in the code
+THINGS	a name in the code
+TITLEMAP	a name in the code
+TROOA1	a name in the code
+VERTEXES	a name in the code
+netevent rsqas_new	a name in the code
+stage %d, seed %d	a name in the code
