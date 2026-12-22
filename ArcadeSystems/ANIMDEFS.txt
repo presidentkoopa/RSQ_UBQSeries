@@ -29,3 +29,15 @@ Texture Optional RQXHRF00
 	Pic RQXHRF09 Tics 4
 	Pic RQXHRF10 Tics 4
 	Pic RQXHRF11 Tics 4
+Texture Optional RQXHWF00
+	Pic RQXHWF01 Tics 5
+	Pic RQXHWF02 Tics 5
+	Pic RQXHWF03 Tics 5
+	Pic RQXHWF04 Tics 5
+	Pic RQXHWF05 Tics 5
+	Pic RQXHWF06 Tics 5
+	Pic RQXHWF07 Tics 5
+	Pic RQXHWF08 Tics 5
+	Pic RQXHWF09 Tics 5
+	Pic RQXHWF10 Tics 5
+	Pic RQXHWF11 Tics 5

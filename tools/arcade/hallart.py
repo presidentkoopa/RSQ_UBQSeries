@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# TOOL ONLY. The two halls' walls, floors and ceilings (owner 2026-12-22 09:07, of his render 15: "maybe something like this
+# TOOL ONLY. The two halls' walls, floors and ceilings, and the main room's (owner 2026-12-22 09:07, of his render 15: "maybe something like this
 # for our hallways, remember we have GITD and the neon shader could really kickass in this tiny room if we build enough
 # steps and details in the walls"). Each surface is an OTEX texture (its README lets them be changed under new names) with
 # the hall's neon painted into it: bright at the seams with the floor and the ceiling, falling off across the panel, the
@@ -16,7 +16,8 @@ OUT = os.path.join(MOD, 'graphics', 'rsqas', 'hall')
 OT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/otex'
 # foot, top, tube, honeycomb
 PAL = {'G': dict(foot=(.62, 1., .10), top=(.08, 1., .38), tube=(.30, 1., .22), comb=(.10, .95, .55)),
-       'R': dict(foot=(1., .56, .06), top=(1., .13, .04), tube=(1., .26, .05), comb=(1., .34, .05))}
+       'R': dict(foot=(1., .56, .06), top=(1., .13, .04), tube=(1., .26, .05), comb=(1., .34, .05)),
+       'W': dict(foot=(.34, .22, 1.), top=(.20, .34, 1.), tube=(.62, .56, 1.), comb=(.36, .24, 1.))}      # the room itself
 WALLS = {'G': ('OBASEL38', 'OBASEL48', 'OBASEL44'), 'R': ('OBRCKQ43', 'OBASEL3A', 'OBRCKQ13')}
 DEFS = []
 
@@ -70,6 +71,18 @@ def wall(k, n, name):
     save('RQH%sW%d' % (name, k), o, 96, 132)
 
 
+def roomwall(fn, n, units, lit_foot):
+    """the main room's wall, dimmer than a hall's, lit from one end: the lower piece from the floor, the upper from the top"""
+    p = PAL['W']; W = 256; H = int(units * 256 / 96.)
+    a = np.repeat(np.repeat(art(n), 2, 0), 2, 1); a = np.concatenate([a, a], 0)[:H, :W]
+    y = np.repeat(np.arange(H)[:, None] / H * units, W, 1)
+    d = units - y if lit_foot else y
+    c = np.array(p['foot' if lit_foot else 'top'], np.float32)
+    g = np.clip(lum(a) * 2.2, 0, 1)[..., None] ** .85
+    o = g * (.05 + c * np.exp(-d / 22)[..., None] * .8 + c * .08) + c * np.exp(-d / 8)[..., None] * .22 + neon(d, p['tube'], .9) * .9
+    save(fn, o, 96, units)
+
+
 def strip(name):                                        # the lip of a step: steel with a tube along it, 32 x 16 units
     p = PAL[name]; a = art('OMETLC43')[:128, :128]
     a = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize((128, 64))).astype(np.float32) / 255
@@ -77,6 +90,10 @@ def strip(name):                                        # the lip of a step: ste
     d = np.abs(y - 8)
     o = np.clip(lum(a) * 2, 0, 1)[..., None] * np.array(p['tube'], np.float32) * np.exp(-d / 5)[..., None] + neon(d, p['tube'], 1.1)
     save('RQH%sS' % name, o, 32, 16)
+    # the lines in the room's floor: light laid in dark steel, along (L) and across (A), 16 wide
+    col = np.array(p['tube'], np.float32)
+    o = np.clip(lum(a) * 1.2, 0, 1)[..., None] * (.05 + col * np.exp(-d / 4)[..., None] * .8) + neon(d, col, .8)
+    save('RQH%sL' % name, o, 32, 16); save('RQH%sA' % name, o.transpose(1, 0, 2), 16, 32)
 
 
 def post(name):                                         # a post: 10 x 160, a tube down its middle, held by clamps
@@ -92,22 +109,23 @@ def post(name):                                         # a post: 10 x 160, a tu
     save('RQH%sP' % name, o + t, 10, 160)
 
 
-def flats(name):
+def flats(name, edge=1.0, glow=1.0):
+    """edge: how much the hall's own seams light it (0 in the room, which has none beside it); glow: the honeycomb's strength"""
     p = PAL[name]; F, T, C = (np.array(p[q], np.float32) for q in ('foot', 'top', 'comb'))
     H, W = 128, 256                                     # 64 x 128 units
     x = np.arange(W) / 2.; e = np.minimum(x, 128 - x); e = np.repeat(e[None], H, 0)
     still = art('OIRONL80')
     base = np.clip(lum(still) * 2.6, 0, 1)[..., None]
-    side = F * np.exp(-e / 17)[..., None]
+    side = F * np.exp(-e / 17)[..., None] * edge
     for i in range(12):
         o = base * (.16 * C + .06 + side * 1.0) + side * .16
         if i:
             b = np.clip(lum(np.clip(art('OIRONL%d' % (80 + i)) - still, 0, 1)) * 1.7, 0, 1)
             blur = np.asarray(Image.fromarray((np.tile(b, (3, 3)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32)[H:2 * H, W:2 * W] / 255
-            o = o + b[..., None] * (C * .85 + .12) + blur[..., None] * C * .5
+            o = o + (b[..., None] * (C * .85 + .12) + blur[..., None] * C * .5) * glow
         save('RQH%sF%02d' % (name, i), o, 128, 64)
     a = art('OIRONL33'); g = np.clip(lum(a) * 2.6, 0, 1)[..., None]
-    side = T * np.exp(-e / 14)[..., None]
+    side = T * np.exp(-e / 14)[..., None] * edge
     save('RQH%sC' % name, g * (.05 + side * 1.1) + side * .10, 128, 64)
     a = art('OMETLC57')[:128, :128]
     save('RQH%sT' % name, np.clip(lum(a) * 1.5, 0, 1)[..., None] * (.18 + .35 * T), 64, 64)      # plain steel, the ledges and beams
@@ -147,6 +165,8 @@ if __name__ == '__main__':
         strip(n); post(n); flats(n)
         ring(n, 'RQH%sR' % n, 166, 140, 22, 1.3, False)
         ring(n, 'RQH%sM' % n, 192, 160, 30, 2.4, True)
+    flats('W', 0, .36); strip('W')
+    roomwall('RQHWL', 'OBASEL34', 98, True); roomwall('RQHWU', 'OBASEL44', 110, False)
     open(os.path.join(MOD, 'TEXTURES.halls'), 'w').write(
         '// Written by tools/arcade/hallart.py: the halls\' surfaces, painted with their neon, at their size in the map.\n' + '\n'.join(DEFS) + '\n')
     print(len(DEFS), 'surfaces,', sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024, 'KB')

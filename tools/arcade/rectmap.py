@@ -39,9 +39,9 @@ class RectMap:
     def light(self, x, y, z, rgb, radius):
         self.T(x, y, POINTLIGHT, z=z, args=((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, radius))
 
-    def strip(self, x0, y0, x1, y1, tex, lo=98, hi=114, base=0, room_wall=None):
+    def strip(self, x0, y0, x1, y1, tex, lo=98, hi=114, base=0, room_wall=None, over=None):
         """A piece of a colour line: a shallow recess in a wall, lit full, its back the colour texture."""
-        self.R(x0, y0, x1, y1, floor=base + lo, ceil=base + hi, light=255, wall=tex, side=room_wall or self.wall)
+        self.R(x0, y0, x1, y1, floor=base + lo, ceil=base + hi, light=255, wall=tex, side=room_wall or self.wall, sidetop=over)
 
     def udmf(self):
         rects = self.rects
@@ -91,7 +91,7 @@ class RectMap:
                     extra += ' offsetx = %d;' % r['woff']
                 return 'sidedef { sector = %d; texturemiddle = "%s";%s }' % (sec[n], r['wall'], extra)
             o = rects[other]
-            return 'sidedef { sector = %d; texturetop = "%s"; texturebottom = "%s"; }' % (sec[n], o['side'], o['side'])
+            return 'sidedef { sector = %d; texturetop = "%s"; texturebottom = "%s"; }' % (sec[n], o.get('sidetop') or o['side'], o['side'])
 
         for (a, b, axis, fixed, d), runs in sorted(segs.items()):
             runs.sort()

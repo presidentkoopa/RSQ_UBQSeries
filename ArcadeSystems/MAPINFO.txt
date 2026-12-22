@@ -177,5 +177,5 @@ map RSQAR12 "Route Room"
 map TITLEMAP "Title"
 {
 	sky1 = "SKY1"
-	music = ""
+	music = "music/RSQASMNU.ogg"	// the owner, 2026-12-22: it plays through all of the menus, and under the staff roll
 }

@@ -51,42 +51,50 @@ def build():
     x0, y0, x1, y1 = HALL
     # ---- the hall
     m.tint = lean(0x8070FF, 0.25)
-    m.R(x0, y0, x1, y1, tag=1)
-    for ya, yb in ((-176, -80),):                               # a light panel over the stand (none over the pit) down the middle
-        m.R(-48, ya, 48, yb, ceil=232, ctex=PANEL, tag=1, light=152)
-        m.light(0, (ya + yb) // 2, 208, lean(0x8070FF, 0.4), 256)
+    # its floor is the halls' honeycomb, faint, in the room's own violet; its ceiling steps up from the walls to the middle,
+    # a tube along the step; its walls are lit from their feet and their tops (tools/arcade/hallart.py)
+    m.tint = None
+    low, high, floor, roof, trim, lip = 'RQXHWL', 'RQXHWU', 'RQXHWF00', 'RQXHWC', 'RQXHWT', 'RQXHWS'
+    up = dict(ceil=240, ctex=roof)
+    m.R(x0, y0, x1, y1, tag=1, ftex=floor, ctex=trim, wall=trim, side=lip, light=255)
+    m.R(x0 + 48, y0 + 48, x1 - 48, y1 - 20, tag=1, ftex=floor, side=lip, light=255, **up)
+    m.R(-48, -176, 48, -80, ceil=248, ctex=PANEL, ftex=floor, side=lip, tag=1, light=255)       # the light panel over the stand
     # the stand, ringed in hazard stripes: three steps up (2026-12-22), so the eye looks down into the pit
-    m.R(-144, -208, 144, -48, floor=16, ftex=HAZARD, tag=2, light=255)
-    m.R(-128, -192, 128, -64, floor=32, tag=2, light=152)
-    m.R(-112, -176, 112, -80, floor=48, tag=2, light=176)
+    m.R(-144, -208, 144, -48, floor=16, ftex=HAZARD, side=lip, tag=2, light=255, **up)
+    m.R(-128, -192, 128, -64, floor=32, ftex=trim, side=lip, tag=2, light=255, **up)
+    m.R(-112, -176, 112, -80, floor=48, ftex=trim, side=lip, tag=2, light=255, **up)
+    m.R(-48, -176, 48, -80, floor=48, ftex=trim, side=lip, ceil=248, ctex=PANEL, tag=2, light=255)
     # THE PIT (2026-12-22): where the holograms of the maps stand (zscript/rsqas/hologram.zs: BASE_Z, PIT_Z and the
     # places in roomart.zs). Two steps of 20 down, a hazard ring round it; the projectors' light is the script's. All of it is black, so that
     # RSQ Glow In The Dark, which lights dark walls, leaves nothing bright behind the holograms. There
-    # is a way round it on both sides to the lanes, and it can be walked out of.
+    # is a way round it on both sides to the lanes, and it can be walked out of. The ceiling over it goes up, a tube round it.
     px0, py0, px1, py1 = PIT
-    m.R(px0 - 8, py0 - 8, px1 + 8, py1 + 8, ftex=HAZARD, side='RQAC10', tag=1, light=255)
-    m.R(px0, py0, px1, py1, floor=-20, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side='RQAC10', tag=1, light=96)
-    m.R(px0 + 16, py0 + 16, px1 - 16, py1 - 16, floor=-40, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side='RQAC10', tag=1, light=72)
+    m.R(px0 - 8, py0 - 8, px1 + 8, py1 + 8, ftex=HAZARD, side='RQAC10', sidetop=lip, tag=1, light=255, ceil=256, ctex='RQAC10')
+    m.R(px0, py0, px1, py1, floor=-20, ceil=256, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side='RQAC10', tag=1, light=96)
+    m.R(px0 + 16, py0 + 16, px1 - 16, py1 - 16, floor=-40, ceil=256, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side='RQAC10', tag=1, light=72)
     # a line of colour in the floor from the stand to each lane
-    for (lx0, lx1), tex, sx in zip(LANES, (C_GREEN, C_RED), (-1, 1)):
+    for (lx0, lx1), n, sx in zip(LANES, 'GR', (-1, 1)):
         cx = (lx0 + lx1) // 2
+        along, across = 'RQXH%sA' % n, 'RQXH%sL' % n
         a, b = sorted((sx * 144, cx + sx * 8))
-        m.R(a, -136, b, -120, ftex=tex, tag=1, light=255, special=GLOW)
-        m.R(cx - 8, -136, cx + 8, 256, ftex=tex, tag=1, light=255, special=GLOW)
+        m.R(a, -136, b, -120, ftex=across, side=lip, tag=1, light=255, extra=' ypanningfloor = 8.0;', **up)
+        pan = ' xpanningfloor = 8.0;'
+        m.R(cx - 8, -128, cx + 8, y1 - 20, ftex=along, side=lip, tag=1, light=255, extra=pan, **up)
+        m.R(cx - 8, y1 - 20, cx + 8, y1, ftex=along, ctex=trim, side=lip, tag=1, light=255, extra=pan)
     # the white line round the hall's walls (not across the lanes' mouths or the boards)
-    m.strip(x0 - 2, y0, x0, y1, C_WHITE)
-    m.strip(x1, y0, x1 + 2, y1, C_WHITE)
-    m.strip(x0, y0 - 2, x1, y0, C_WHITE)
+    m.strip(x0 - 2, y0, x0, y1, lip, room_wall=low, over=high)
+    m.strip(x1, y0, x1 + 2, y1, lip, room_wall=low, over=high)
+    m.strip(x0, y0 - 2, x1, y0, lip, room_wall=low, over=high)
     for a, b in ((x0, LANES[0][0]), (LANES[0][1], -196), (196, LANES[1][0]), (LANES[1][1], x1)):
-        m.strip(a, y1, b, y1 + 2, C_WHITE)
+        m.strip(a, y1, b, y1 + 2, lip, room_wall=low, over=high)
     # the three boards in the north wall: the left lane's, the stage's, the right lane's
-    m.R(-196, y1, -36, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', wscale=4.0, woff=0)
-    m.R(-30, y1, 30, y1 + 1, floor=64, ceil=144, light=255, wall='RQABHD', wscale=4.0, woff=0)
-    m.R(36, y1, 196, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', wscale=4.0, woff=0)
+    m.R(-196, y1, -36, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', side='RQAC10', wscale=4.0, woff=0)
+    m.R(-30, y1, 30, y1 + 1, floor=64, ceil=144, light=255, wall='RQABHD', side='RQAC10', wscale=4.0, woff=0)
+    m.R(36, y1, 196, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', side='RQAC10', wscale=4.0, woff=0)
     # light ribs and lamps
     for wx, xa, xb in ((x0, x0, x0 + 8), (x1, x1 - 8, x1)):
         for ry in (-160, 128):
-            m.R(xa, ry - 8, xb, ry + 8, floor=224, ceil=224, tag=1, side=RIB, light=255)
+            m.R(xa, ry - 8, xb, ry + 8, floor=224, ceil=224, tag=1, side=RIB, light=255, ftex=trim, ctex=trim)
             m.light(xa + (12 if wx == x0 else -4), ry, 110, 0xB0A0FF, 96)
     for lx, ly in ((x0 + 24, y0 + 24), (x1 - 24, y0 + 24)):
         m.T(lx, ly, TALLLAMP, angle=90)
@@ -119,11 +127,12 @@ def build():
             lit = int(255 * max(0.0, 1.0 - k / (bays - 1.5)) ** 1.25)
             over = dict(tag=tag, light=lit)
             wall = T('W%d' % (k % 3))
+            yw = ya + 11 if k == 0 else ya                      # nothing of the hall is wider than its mouth in the room's wall
             # the wall, set back behind a ledge and under a cornice (its lips carry the tubes)
-            m.R(lx0 - 10, ya, lx0, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
-            m.R(lx1, ya, lx1 + 10, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
+            m.R(lx0 - 10, yw, lx0, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
+            m.R(lx1, yw, lx1 + 10, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
             # the channel, and the lower ceiling over it
-            m.R(lx0, ya, lx1, yb, floor=-8, ceil=160, ftex=liquid, ctex=trim, side=m.wall if k == 0 else lip, **over)
+            m.R(lx0, ya, lx1, yb, floor=-8, ceil=160, ftex=liquid, ctex=trim, side=lip, **over)
             # the walk, its two edges a line of light, under the raised ceiling
             m.R(lx0 + 30, ya, lx1 - 30, yb, floor=0, ceil=160, ftex=ctex, ctex=trim, side=lip, **over)
             m.R(lx0 + 32, ya, lx1 - 32, yb, floor=0, ceil=172, ftex=T('F00'), ctex=T('C'), side=lip, extra=pan, **over)
@@ -132,9 +141,10 @@ def build():
             m.R(lx0 + 30, ya, lx1 - 30, ya + 10, floor=0, ceil=144, ftex=ctex, ctex=trim, side=lip, **over)
             m.R(lx0 + 32, ya, lx1 - 32, ya + 10, floor=0, ceil=144, ftex=T('F00'), ctex=trim, side=lip, extra=pan, **over)
             m.R(lx0 + 32, ya + 4, lx1 - 32, ya + 6, floor=0, ceil=144, ftex=ctex, ctex=ctex, side=lip, **over)
-            for xa, xb in ((lx0 - 10, lx0 + 10), (lx1 - 10, lx1 + 10)):
+            for xa, xb in ((lx0 - (10 if k else 0), lx0 + 10), (lx1 - 10, lx1 + (10 if k else 0))):
                 m.R(xa, ya, xb, ya + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, **over)
-        m.R(lx0 + 30, y1, lx1 - 30, y1 + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, tag=tag, light=255)     # the mouth
+        m.R(lx0, y1, lx1, y1 + 1, ceil=160, ftex=trim, ctex=trim, side='RQXHWT', tag=tag, light=200)     # the wall over the mouth
+        m.R(lx0 + 30, y1 + 1, lx1 - 30, y1 + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, tag=tag, light=255)     # the mouth
     m.tint = None
     # the players, on the stand, looking at the boards
     m.T(0, -128, 1, angle=90)
