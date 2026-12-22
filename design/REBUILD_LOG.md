@@ -187,3 +187,6 @@
   ONE RUN IS NOT ENOUGH HERE EITHER: a single run after the change read 1.57 against the first "before" of 1.43. This machine wobbles by 10%: always alternate.
   Mirror picture (avm before, avm2 after; /mnt/user-data/outputs/avatar_mirror_before_after.png): before, rings only and no body; after, the body front and back with the rings.
   NOT DONE: language.rstips not regenerated for the removed rows (check menutool on the Avatar folder); README still describes the old build; the dead throw tracker and the second hand reader still in; the rings are still the Rig's head-hung places (step 3).
+- 21:00 RSQ Avatar, pushed (rsq-avatar-holsters): throw.zs + RSQTR_ThrowSampler out; rsqav/handsync.zs out (an identical stamped copy; the body calls RSQTR_HandSync.Fix). Rig av3 (full order, his settings; fight, save, load, fight), av3a (alone): no script errors. 163 files.
+  OPEN, found by `menutool.py check Avatar` (the same before my changes): the pack has TWO menus (RSQTR_Options and RSQAV_Options with RSQAV_Test: "ORPHAN page", "Options link is not one RSLink row"), the Rig's and the Avatar's, merged side by side;
+  one mod wants one menu. That is a change he sees: show him the row list first. Tips not regenerated until the menu is one.
