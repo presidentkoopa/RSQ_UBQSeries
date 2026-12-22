@@ -58,12 +58,14 @@ class RSQAS_StatWall : EventHandler
 		}
 	}
 
-	bool Read()
+	String told;                // the record itself: a savegame carries it
+	bool Read(bool saved = false)
 	{
 		let cv = CVar.FindCVar(RSQAS_Stats.WALL);
 		if (!cv) return false;
+		if (!saved) told = cv.GetString();
 		Array<String> f;
-		cv.GetString().Split(f, "|");
+		told.Split(f, "|");
 		if (f.Size() != 11) return false;
 		mapLump = f[0]; mapTitle = f[1]; tics = f[2].ToInt(10); kills = f[3].ToInt(10); total = f[4].ToInt(10);
 		Array<int> none;
@@ -164,7 +166,7 @@ class RSQAS_StatWall : EventHandler
 		for (int i = 0; i < n; i++) best = max(best, gunD[i]);
 		for (int i = 0; i < n; i++)
 		{
-			double z = TOP - 30 - i * 12.6;
+			double z = TOP - 27 - i * 11.4;
 			Stood("RSQAS_CardGlyph", Picture(gunN[i], 0), -HW + 17, z - 10, 1, 23, 10);
 			l = Strip(-HW + 32, z - 1.5, 56, 7, 0.8, 7);
 			bar.Push(Strip(-HW + 32, z - 1.5, 0.01, 7, 1.0, i)); barW.Push(56.0 * gunD[i] / best);
@@ -188,8 +190,8 @@ class RSQAS_StatWall : EventHandler
 		// WHO DID IT
 		for (int i = 0; i < min(4, hurtN.Size()); i++)
 		{
-			double z = TOP - 28 - i * 21.5;
-			Stood("RSQAS_CardGlyph", Picture(hurtN[i], hurtT[i]), HW - 62, z - 20, 1, 24, 19);
+			double z = TOP - 25 - i * 20.0;
+			Stood("RSQAS_CardGlyph", Picture(hurtN[i], hurtT[i]), HW - 62, z - 19, 1, 24, 18);
 			fHurt.Push(RSQAS_Figures.Make(page, "R", 0.36, HW - 5, z - 9, 1, 7));
 		}
 		// WHO WAS THERE
@@ -249,7 +251,7 @@ class RSQAS_StatWall : EventHandler
 		{
 			double w = (HW * 2 - 8) / (n - 1), x = -HW + 4 + drawn * w;
 			int h0 = min(life[drawn], 100), h1 = min(life[drawn + 1], 100);
-			let g = page.Stroke(h1 > 60 ? 7 : h1 > 30 ? 3 : 8, x, 78 + h0 * 0.13, x + w, 78 + h1 * 0.13, 1, 0.9);
+			let g = page.Stroke(h1 > 60 ? 7 : h1 > 30 ? 3 : 8, x, 76.5 + h0 * 0.115, x + w, 76.5 + h1 * 0.115, 1, 0.9);
 			if (g) all.Push(g);
 		}
 		// they come in from the right as dark shapes, and each one killed lights up
@@ -270,7 +272,7 @@ class RSQAS_StatWall : EventHandler
 	override void WorldLoaded(WorldEvent e) { if (!e.IsSaveGame) { up = false; page = null; all.Clear(); } }
 
 	// a saved room comes back with the wall told
-	void Again() { Wipe(); drawn = 0; if (Read()) { Lay(); while (t < LAST) Tell(); } }
+	void Again() { Wipe(); drawn = 0; if (Read(true)) { Lay(); while (t < LAST) Tell(); } }
 
 	override void WorldTick()
 	{

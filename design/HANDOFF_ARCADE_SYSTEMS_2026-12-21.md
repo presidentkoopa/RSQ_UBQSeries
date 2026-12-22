@@ -401,6 +401,13 @@
 >     credits no file gives a name for: Universal Ambience, Ambient Decorations, the Z-Fighter sheet, the saber model and sounds, li-gnrcwpn.
 >   - Rig: a whole route to the title, only the IWAD and this pk3, the skip. NOT tested: a real button press (the rig has none; the skip's own
 >     event and the key table were), sound (the dying cries at 0.35 are a guess), a headset, a save made in the middle, net play.
+> - **STAT WALL, built 2026-12-22** (`statwall.zs`; `stats.zs` Record writes `rsqas_wall` when a route map is left; the save carries
+>   it too). South wall of the room, he arrives facing it (A_SetAngle 270 at tic 2, only after a map). Bars are damage, numbers
+>   kills. Its board is `mkroom.py`'s. Not built: touching a gun to see only its kills; the all-time collection wall.
+>   ENGINE TRAP: a sprite with RenderStyle Stencil makes the sprites drawn after it come out as stencils too (black came out
+>   white): no Stencil in our pages, plain colored pictures instead (`RQSCnn`).
+> - **GAME OVER's middle panel (owner 10:24):** the last enemy that killed him, tier picture and shader, far flames. `RSQAS_Look`.
+> - **STAFF ROLL merged** from `arcade-staff-roll`. 20 work labels in it are Claude's plain words, marked in WORDS.txt: owner to say.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
