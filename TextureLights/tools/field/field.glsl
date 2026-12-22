@@ -455,6 +455,11 @@ vec3 RF_BlendBand()
 #endif
 }
 
+// ONE ROOM ALL ROUND (zscript/rstl/glow.zs has the bits): what the sector picture's blue b says of its texel. 1 the nine
+// places a pixel in it asks are in its room, 2 no floor edge near it and the three to its east and north, 4 no ceiling edge, 8 those
+// four are one room.
+bool RF_OneRoom(float b, int bit) { return b > 226.5 && ((int(b) - 227) & bit) != 0; }
+
 // THE ROOM'S GLOW ON ITS FLOOR AND CEILING (zscript/rstl/glow.zs has the whole story). The engine's glow band is on
 // walls only: colour * (1 - height up the wall / glow height). This is the same sum with the distance from the wall
 // in place of the height, so the band runs on round the corner at the same strength.
@@ -473,7 +478,7 @@ vec3 RF_Glow(vec3 n, float amount)
 	vec3 col = vec3(0.0);
 	// the last sector's two palette texels, kept: the four corners are mostly one sector (optimization lane 2026-12-19,
 	// plan A6; the same values)
-	int lastSec = -1;
+	int lastSec = -1; bool one = false;                      // one: all four are in that sector (RF_OneRoom)
 	vec3 lcol = vec3(0.0), lhh = vec3(0.0);
 	for (int i = 0; i < 4; i++)
 	{
@@ -491,8 +496,10 @@ vec3 RF_Glow(vec3 n, float amount)
 		if (dz > 4.0) { dw += w; continue; }                 // a higher floor (a lower ceiling): a wall right there
 		if (dz < -4.0) continue;                             // a drop: it says nothing about this level
 		ds += (q.b - 32.0) * w; dw += w;
+		if (one) { col += lcol * w; hs += (top ? lhh.g : lhh.r) * 510.0 * w; cw += w; continue; }
 		vec3 s = floor(texelFetch(glstex, t, 0).rgb * 255.0 + 0.5); if (s.r > 127.5) s.r -= 128.0;
 		int sec = int(s.r) * 256 + int(s.g);
+		one = i == 0 && RF_OneRoom(s.b, 8);
 		if (sec != lastSec)
 		{
 			lastSec = sec;
@@ -526,7 +533,7 @@ float RF_Corner(out vec2 at, out ivec2 tex)
 	{
 		ivec2 t = b + ivec2(i & 1, i >> 1);
 		float c = floor(texelFetch(glstex, RF_W(t), 0).b * 255.0 + 0.5);
-		if (c < 1.0) continue;
+		if (c < 1.0 || c > 226.5) continue;                      // (above: RF_OneRoom's)
 		c -= 1.0;
 		vec2 p = (vec2(t) + vec2(floor(c / 15.0), mod(c, 15.0)) / 14.0) * 16.0;
 		float d = distance(p, pixelpos.xz);
@@ -691,7 +698,7 @@ void RF_WallEnds(vec2 nb, vec2 tg, out float sm, out float sp)
 	{
 		ivec2 t = b + ivec2(i % 3 - 1, i / 3 - 1);
 		float c = floor(texelFetch(glstex, RF_W(t), 0).b * 255.0 + 0.5);
-		if (c < 1.0) continue;
+		if (c < 1.0 || c > 226.5) continue;                      // (above: RF_OneRoom's)
 		c -= 1.0;
 		vec2 rp = (vec2(t) + vec2(floor(c / 15.0), mod(c, 15.0)) / 14.0) * 16.0 - pixelpos.xz;
 		if (abs(dot(rp, nb)) > 1.6) continue;                // not on this wall's line
@@ -844,6 +851,15 @@ float RF_E1(vec2 c, float dq, float aq, vec2 cat, float cd)
 // distance, so where two rooms of different colors share a floor the color slides from one to the other over about
 // 100 units and never steps. Everything on a floor or ceiling that takes the room's color takes this: the room's band
 // (RF_Glow), the edges' lines and their light, a ledge's line, an upright's light.
+void RF_FlatPal(bool top, int sec)
+{
+	if (sec == RF_psec && top == RF_pTop) return;           // the last sector's numbers, kept: the places round a pixel are mostly one or two sectors
+	RF_psec = sec; RF_pTop = top;
+	int py = 4 + (sec >> 8) * 3;
+	vec3 hh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
+	RF_pHas = top ? hh.g : hh.r;
+	RF_pCol = RF_pHas > 0.0 ? texelFetch(hdrtex, RF_H(sec & 255, py + (top ? 1 : 0)), 0).rgb : vec3(0.0);
+}
 void RF_FlatTap(bool top, ivec2 w, float z, float wt, inout vec3 g, inout vec3 g2, inout float have, inout float have2)
 {
 	vec3 f;
@@ -851,15 +867,7 @@ void RF_FlatTap(bool top, ivec2 w, float z, float wt, inout vec3 g, inout vec3 g
 	f = floor(f * 255.0 + 0.5);
 	if (f.r > 200.0 || f.r + f.g <= 0.0) return;
 	vec3 q = floor(texelFetch(glstex, w, 0).rgb * 255.0 + 0.5); if (q.r > 127.5) q.r -= 128.0;
-	int sec = int(q.r) * 256 + int(q.g);
-	if (sec != RF_psec || top != RF_pTop)                   // the last sector's numbers, kept: the places round a pixel are mostly one or two sectors
-	{
-		RF_psec = sec; RF_pTop = top;
-		int py = 4 + (sec >> 8) * 3;
-		vec3 hh = texelFetch(hdrtex, RF_H(sec & 255, py + 2), 0).rgb;
-		RF_pHas = top ? hh.g : hh.r;
-		RF_pCol = RF_pHas > 0.0 ? texelFetch(hdrtex, RF_H(sec & 255, py + (top ? 1 : 0)), 0).rgb : vec3(0.0);
-	}
+	RF_FlatPal(top, int(q.r) * 256 + int(q.g));
 	if (RF_pHas <= 0.0) return;                             // that sector has no glow
 	vec3 k = RF_pCol;
 	if (abs(f.r * 256.0 + f.g - 16384.0 - z) <= 4.0) { g += k * wt; have += wt; }
@@ -872,6 +880,12 @@ bool RF_FlatColNew(bool top, vec2 at, float z, out vec3 g)
 	vec3 ga = vec3(0.0), ga2 = vec3(0.0), gb = vec3(0.0), gb2 = vec3(0.0);
 	float ha = 0.0, ha2 = 0.0, hb = 0.0, hb2 = 0.0;
 	g = vec3(0.0);
+	// one room all round: every one of the nine places below would say its color (at full Blend Room Colors the four are not asked)
+	if (amt >= 0.999)
+	{
+		vec3 q = floor(texelFetch(glstex, RF_W(ivec2(floor(at / 16.0))), 0).rgb * 255.0 + 0.5); if (q.r > 127.5) q.r -= 128.0;
+		if (RF_OneRoom(q.b, 1)) { RF_FlatPal(top, int(q.r) * 256 + int(q.g)); g = RF_pCol; return RF_pHas > 0.0; }
+	}
 	if (amt < 0.999)
 	{
 		ivec2 b = ivec2(floor(at / 16.0 - 0.5));
@@ -919,6 +933,7 @@ float RF_FlatEdge(vec3 n, out vec3 c, float amount)
 	float fade = 1.0 - smoothstep(1400.0, 1536.0, max(eye.x, eye.y));
 	if (fade <= 0.0) return 0.0;
 	ivec2 b = ivec2(floor(pixelpos.xz / 16.0 - 0.5));
+	if (RF_OneRoom(floor(texelFetch(glstex, RF_W(b), 0).b * 255.0 + 0.5), top ? 4 : 2)) return 0.0;      // no edge near
 	vec2 cat; ivec2 ctx;
 	float cd = RF_Corner(cat, ctx);
 	float dm = 1000.0;
@@ -975,7 +990,7 @@ float RF_Post(out vec2 at, out bool part)
 		if (ct == was) continue;
 		was = ct;
 		float c = floor(texelFetch(glstex, RF_W(ct), 0).b * 255.0 + 0.5);
-		if (c < 1.0) continue;
+		if (c < 1.0 || c > 226.5) continue;
 		c -= 1.0;
 		vec2 p = (vec2(ct) + vec2(floor(c / 15.0), mod(c, 15.0)) / 14.0) * 16.0;
 		float d = distance(p, pixelpos.xz);
@@ -1090,6 +1105,26 @@ float RF_MHash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719)))
 // a shader a material; here there is one shader), but a metal scar is still a gouge or a cut and a burn a scorch.
 // The pixel's place is NOT snapped to whole map units (that lane: snapped, the pictures were black blobs). The
 // picture is read by its place in the whole (not by texel number): a player's texture upscaling cannot shift it.
+// Is there a mark in none of the eight places a pixel looks (rebuild lane 2026-12-22)? Two reads, each of four places at
+// once, instead of eight: most of a map has no hole in it. Where the four do not lie side by side in the picture, and on
+// a card without such a read: false, and the eight are asked as before.
+bool RF_NoMarks(ivec3 base)
+{
+#if defined(GL_ES) || __VERSION__ >= 400
+	int x = base.x & 31, y = base.y & 31;
+	if (x == 31 || y == 31) return false;
+	vec4 k = vec4(0.0);
+	for (int i = 0; i < 2; i++)
+	{
+		int z = base.z + i, v = y + 32 * ((z >> 3) & 7);
+		k = max(k, textureGather(rmltex, vec2(float(257 + x + 32 * (z & 7)) / 512.0, float(RF_up ? v + 1 : 255 - v) / 256.0), 0));
+	}
+	return max(max(k.x, k.y), max(k.z, k.w)) < 0.002;
+#else
+	return false;
+#endif
+}
+
 int RF_MPic(int kind, int size, float h)
 {
 	if (kind == 3) return size >= 2 ? 9 : 8;
@@ -1106,6 +1141,7 @@ vec3 RF_Marks(vec3 col)
 	vec3 t1 = abs(nm.z) > 0.7 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-nm.y, nm.x, 0.0));
 	vec3 t2 = abs(nm.z) > 0.7 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
 	ivec3 base = ivec3(floor((p - 4.0) / 8.0));
+	if (RF_NoMarks(base)) return col;
 	float soot = 0.0, hole = 0.0, bare = 0.0;
 	for (int k = 0; k < 8; k++)
 	{
@@ -1147,6 +1183,7 @@ vec3 RF_Marks(vec3 col)
 	if (distance(pixelpos.xyz, uCameraPos.xyz) > 900.0) return col;
 	vec3 p = floor(vec3(pixelpos.x, pixelpos.z, pixelpos.y)) + 0.5;
 	ivec3 base = ivec3(floor((p - 4.0) / 8.0));
+	if (RF_NoMarks(base)) return col;
 	float pit = 0.0, rim = 0.0, scar = 0.0, soot = 0.0;
 	for (int k = 0; k < 8; k++)
 	{

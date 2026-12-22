@@ -203,6 +203,47 @@ extend class RSTL_Handler
 	}
 	int EdgeD(int at) { return glEd[at] <= GL_EDGE ? 1 + clamp(int(glEd[at] * 4 + 0.5), 0, 254) : 0; }
 	int EdgeA(int at) { return glEd[at] <= GL_EDGE ? int(floor(atan2(glEy[at], glEx[at]) / 360.0 * 256.0 + 0.5)) & 255 : 0; }
+	// ONE ROOM ALL ROUND (rebuild lane 2026-12-22). A floor's pixel asks nine places round it which room they are in, to blend
+	// the rooms' colors, and the four texels it lies between for the room and the edges near it; mostly they say the same. The
+	// sector picture's blue is a corner's code (1 to 225) or 0: a texel with no corner of its own now says there what the
+	// script knows, 227 +
+	//   1  the nine places a pixel IN this texel asks (field.glsl RF_FlatColNew: they depend on its 32 unit square alone) are in
+	//      this texel's own room or in none, and one of them is in it
+	//   2, 4  none of the four texels from this one on (it, east, north, north-east) has an edge of the floor (of the ceiling)
+	//   8  those four are in this one's room, or in none
+	const RS_N = G + 4;
+	transient Array<int> glRS, glFl;            // the sectors of the cell and 2 texels round it (rows from the south; -1 none); the bits
+	int EdgeFree(int i, int j, int layer)       // (the picture's row j - 1 is the texel to the north)
+	{
+		int k = layer * 3;
+		return glEd[TexAt(i, j) * 6 + k] > GL_EDGE && glEd[TexAt(i + 1, j) * 6 + k] > GL_EDGE && glEd[TexAt(i, j - 1) * 6 + k] > GL_EDGE && glEd[TexAt(i + 1, j - 1) * 6 + k] > GL_EDGE;
+	}
+	void OneRooms()
+	{
+		for (int j = 0; j < G; j++) for (int i = 0; i < G; i++) { glRS[(G + 1 - j) * RS_N + i + 2] = max(-1, glTS[j * G + i]); glFl[j * G + i] = 0; }
+		for (int ly = 0; ly < G / 2; ly++)
+			for (int lx = 0; lx < G / 2; lx++)
+			{
+				int one = -1; bool same = true, there = false;
+				for (int k = 0; k < 9 && same; k++)
+				{
+					int x = lx * 2 + (k % 3) * 2 - 1, y = ly * 2 + (k / 3) * 2 - 1, sc = glRS[(y + 2) * RS_N + x + 2];
+					if (sc < 0) continue;
+					if (one < 0) one = sc; else if (sc != one) same = false;
+					if (x >= 0 && x < G && y >= 0 && y < G) there = true;       // (beyond the cell a room's number does not say there is floor)
+				}
+				if (!same || !there) continue;
+				for (int k = 0; k < 4; k++) { int idx = (G - 1 - ly * 2 - (k >> 1)) * G + lx * 2 + (k & 1); if (glTS[idx] == one) glFl[idx] = 1; }
+			}
+		for (int y = 0; y < G; y++)
+			for (int x = 0; x < G; x++)
+			{
+				int at = (y + 2) * RS_N + x + 2, me = glRS[at];
+				if (me < 0) continue;
+				int e = glRS[at + 1], n = glRS[at + RS_N], ne = glRS[at + RS_N + 1];
+				if ((e < 0 || e == me) && (n < 0 || n == me) && (ne < 0 || ne == me)) glFl[(G - 1 - y) * G + x] |= 8;
+			}
+	}
 	transient Array<int> glUseT;                // per texel: 1 a door's, lift's, switch's or exit's line passes through it (frames.zs UseBuild; RF_Use)
 	transient Array<double> glZF, glZC, glDF, glDC;
 	transient Array<int> glL;                   // the lines near the cell
@@ -511,7 +552,16 @@ extend class RSTL_Handler
 				else if (sec.floorplane.isSlope() || sec.ceilingplane.isSlope()) glTS[idx] = -2;
 				else glTS[idx] = sec.Index();
 			}
-			if (glAt >= nn) { glStage = 1; glAt = 0; glLAll.Clear(); glL.Clear(); glLff.Clear(); glLbf.Clear(); glLfc.Clear(); glLbc.Clear(); glLsolid.Clear(); }
+			// and which room is where in the 2 texels round it (OneRooms)
+			if (glRS.Size() != RS_N * RS_N) { glRS.Resize(RS_N * RS_N); glFl.Resize(nn); }
+			while (left > 0 && glAt >= nn && glAt < nn + RS_N * RS_N)
+			{
+				int k = glAt++ - nn, x = k % RS_N, y = k / RS_N;
+				if (x >= 2 && x < G + 2 && y >= 2 && y < G + 2) { glAt += G - 1; continue; }
+				left -= 2;
+				glRS[k] = level.PointInSector((x0 + (x - 2 + 0.5) * TEXEL, y0 + (y - 2 + 0.5) * TEXEL)).Index();
+			}
+			if (glAt >= nn + RS_N * RS_N) { OneRooms(); glStage = 1; glAt = 0; glLAll.Clear(); glL.Clear(); glLff.Clear(); glLbf.Clear(); glLfc.Clear(); glLbc.Clear(); glLsolid.Clear(); }
 			return;
 		}
 		if (glStage == 1)
@@ -757,7 +807,12 @@ extend class RSTL_Handler
 						}
 						else if (layer == 2)
 						{
-							if (ts >= 0) col = 0xFF000000 | ((ts >> 8) << 16) | ((ts & 255) << 8) | glCn[idx];
+							if (ts >= 0)
+							{
+								int bl = glCn[idx];
+								if (!bl) { bl = glFl[idx] | (EdgeFree(x, y, 0) << 1) | (EdgeFree(x, y, 1) << 2); if (bl) bl += 227; }
+								col = 0xFF000000 | ((ts >> 8) << 16) | ((ts & 255) << 8) | bl;
+							}
 							else if (glCn[idx]) col = 0xFF000000 | glCn[idx];       // a corner in a wall's own texel
 							if (glUseT[idx]) col |= 0xFF800000;                     // red + 128: a door's, lift's, switch's or exit's line passes here
 						}
