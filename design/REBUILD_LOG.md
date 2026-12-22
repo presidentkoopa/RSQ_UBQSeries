@@ -213,3 +213,5 @@
 - 23:00 RSQ Avatar README + build.sh rewritten for what the pack is now (620eb7303, pushed): own folder, the Rig's torso/helmet/throw tracker out, places measured from the body, mirror shows the body. No game change.
   Hang (the stored gun's re-seat) WAS in the idle split (0.03 inflated ms: guns are stored in his start loadout), so "nothing above 0.05" covers it.
   Found: Avatar/tools/rigtest/ (mkroom.py + shot.sh) makes a mirror room and takes posed shots: use it for the next body pictures instead of the mod's own mirror.
+- 23:10 Pin picture that shows something (Avatar/tools/rigtest/shot.sh, mirror room, rsqtr_edit 1; old d2ac401ab vs new eccdb563b; /mnt/user-data/outputs/avatar_holsters_three_poses.png): standing level the two are the same; head down 40 and crouched head down 30 the rings sit a few cm differently (they follow the body's neck, not the head's nod). Small, as the numbers said. Headset is the judge.
+  shot.sh: poses by environment from the first tic (reliable); negative head pitch looks DOWN; RIG=/home/claude/avw/rig WORK=/home/claude/avw.
