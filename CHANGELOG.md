@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Optimization: light blood, resting idle monsters, sprites at their true size (rig-run, not headset tested)
+
+- **Light Blood And Sparks** (new row, On): blood splashes and harmless acid you can see are light sprites, a close match. A fight all in
+  front of you, which gained nothing before: Golden Souls 1 31% less game logic, Golden Souls 2 20% less. Aliens: no real change there.
+- **Rest Idle Monsters** (new row, On): a monster that has noticed nobody, is far away and out of sight looks for you about four times a
+  second. Aliens Eradication, whole map: 51% less at rest (was 38%), 48% less in a fight (was 34%).
+- Every light sprite of the mod, Brutal Doom's sparks and blood drops too, was drawn smaller than the original (a small spark by
+  29%). They have their true size now.
+- Hard Reset still gains almost nothing, Wardusted only after a fight. Not tested: the headset, Quest, netplay.
+
 ## 2026-12-22 RSQ Optimization: the rebuild lane's changes are in main (rig-run, not headset tested)
 
 - Owner: "yes, merge them". Its settings are kept across engines, and its chunk, death, paint and leftover changes, are now in the same

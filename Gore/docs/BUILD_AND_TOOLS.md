@@ -271,3 +271,40 @@ what this skips. The same fight with all 40 monsters in one room in front of the
 0.24 -> 0.25: no gain in game logic, and up to 0.1 ms for the asking. Drawing was not timed. (The Aliens MAP05 and
 Wardusted MAP20 rows are from builds a few minutes older; the difference is the sight test and the smoke's density.)
 
+### Light blood, idle monsters, and the true size of a light sprite (2026-12-22, the owner's answers of 06:55)
+
+His answers: visible blood and sparks "close match"; idle monsters "yes, far and unseen only". zscript/rsqgo/flecks.zs, lists FLY,
+SPLASH, LOOKER, PROX from gen_parent_rests.py.
+
+- **Light Blood And Sparks** (rsqgo_lfx_blood). Golden Souls' and Castlevania's blood splash (a drop and about 15 falling pieces, 17
+  objects a hit) and simple fliers (Aliens Eradication's harmless acid, missile trails) are light sprites with the same pictures,
+  speeds, fall and fade. Golden Souls side by side, the game's own above: `tools/restproof/blood_original_and_light.png`. What differs:
+  the scatter of the pieces is not the game's own dice, acid drops do not stop on a wall's face, and they leave no mark on it (the acid
+  that harms still does).
+- **Rest Idle Monsters** (rsqgo_lfx_idle). A monster that has noticed nobody, more than 1,024 units from every player and in no player's
+  sight, runs its look every 8 tics instead of every 1 or 2. A hit takes it out at once, a noise reaches it within 0.2 s.
+  Friendly monsters and any with a target: never. Hard Reset's searchlights no longer search the whole map for a player who is not
+  near.
+- MapSpot and SoundEnvironment markers sleep (Park Still Things); a script still finds them by TID.
+- **The engine draws a light sprite smaller than the same picture on an object**: the empty texel round a picture is squeezed into the
+  frame instead of added to it. 7% for a barrel, 29% for a 5-texel spark, two thirds for a one-texel dot. All of this mod's light sprites had it,
+  Brutal Doom's sparks and blood drops too; `FlGrow` gives the size back (rig-measured on three pictures).
+
+Whole maps, ms of game logic a tic, plain -> with (the machine was faster than for the table above: compare the percentages):
+
+| Game, map | at rest | fight | after |
+|---|---|---|---|
+| Castlevania MAP01 | 0.35 -> 0.19 (-47%) | 1.22 -> 0.48 (-60%) | 0.45 -> 0.21 (-53%) |
+| Venturous MAP23 | 1.27 -> 0.62 (-51%) | 1.79 -> 1.23 (-31%) | 0.99 -> 0.66 (-33%) |
+| Wardusted, doom2 MAP15 | 0.65 -> 0.65 (0%) | 1.79 -> 1.63 (-9%) | 1.33 -> 0.66 (-51%) |
+| Golden Souls 1 MAP15 | 0.80 -> 0.45 (-44%) | 1.68 -> 0.66 (-61%) | 1.07 -> 0.59 (-45%) |
+| Golden Souls 2 MAP17 | 1.69 -> 0.63 (-63%) | 2.73 -> 0.98 (-64%) | 1.98 -> 1.00 (-49%) |
+| Aliens Eradication MAP01 | 1.78 -> 0.87 (-51%) | 2.76 -> 1.44 (-48%) | 2.81 -> 1.75 (-38%) |
+| Ashes 2063 MAP51 | 0.35 -> 0.28 (-20%) | 0.71 -> 0.61 (-14%) | 0.74 -> 0.69 (-6%) |
+| Ashes Afterglow MAP25 | 0.66 -> 0.46 (-30%) | 0.88 -> 0.65 (-26%) | 0.98 -> 0.69 (-30%) |
+| Ashes Hard Reset MAP08 | 0.46 -> 0.43 (-8%) | 0.91 -> 0.96 (+6%) | 0.86 -> 0.81 (-5%) |
+
+40 monsters fought in one room, all in sight: Golden Souls 1 0.351 -> 0.243 (-31%), Golden Souls 2 0.357 -> 0.285 (-20%), both with
+the worst tic halved; Aliens 0.609 -> 0.598, within the noise. With the new switches off the tic-by-tic check is as before. Save, load,
+map change and switching on and off in play: no script error in five of the games and Brutal Doom 22. Not tested: headset, Quest, netplay.
+
