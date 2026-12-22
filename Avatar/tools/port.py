@@ -143,7 +143,7 @@ def build(c):
     out[L('CVARINFO')] = t
     # ---- the pages: this folder's own, without the series' menu pieces
     src = re.sub(r'(?m)^\s*//.*\n', '', read(os.path.join(AV, 'MENUDEF.txt')))
-    t = note + ('AddOptionMenu "%s"\n{\n%s\tSubmenu "Your Body", "%s"\n}\n' % (c['menu'], '' if c.get('nogap') else '\tStaticText " "\n', c['page']) if c['menu'] else '')
+    t = note + ('AddOptionMenu "%s"\n{\n%s\t// tip: The body you see in VR, and the holsters on it.\n\tSubmenu "Your Body", "%s"\n}\n' % (c['menu'], '' if c.get('nogap') else '\tStaticText " "\n', c['page']) if c['menu'] else '')
     pages = {'RSQTR_Options': c['page'], 'RSQTR_Test': c['page'] + 'Test'}
     for kind, name, body in re.findall(r'(?ms)^(OptionValue|OptionMenu) "(\w+)"[^\n]*\n\{\n(.*?)^\}', src):
         if kind == 'OptionValue':
