@@ -407,3 +407,9 @@ No alarm is set. If one fires anyway: fetch every repo, look for new commits tha
   SuperPunchOut `releases/SuperPunchOutQuest_test2.pk3`; RSQ_UBQSeries `pk3/RSQ_Avatar.pk3`, `pk3/RSQ_TacticalRig.pk3`.
 - His PC was not connected: nothing is on his Desktop.
 - Open: the Slayer's arm layer (inside BD22 VR Reloaded); a hand on Wolf's Panzerfaust, Nebelwerfer, Gatling, Leichenfaust; the Wolf series batch's own numbers.
+
+## 2026-12-22 07:00, HIS ANSWERS (asked with choices)
+- Next, all four, in this order: "Trigger fingers that pull", "Damage you can see", "B.J.'s other hand", "Skin that catches light".
+- The Slayer's arms: "Fix it, get push access" (RSQ_BD_VR_Reloaded).
+- B.J.'s magazines: "Anywhere, like before" (the pouch stays as decoration).
+- B.J.'s Panzerfaust and Nebelwerfer: "From underneath" (palm up under the tube, ready to go on the shoulder).
