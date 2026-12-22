@@ -265,7 +265,7 @@ class RSQAS_RankMenu : RSQAS_MainMenu
 		Txt("RANK  NAME     SCORE  ROUTE", 36, 230, false, Color(255, 255, 176, 64));
 		if (rkName.Size() == 0) Txt("NO RECORD", 36, 290, false, Color(255, 150, 150, 160));
 		for (int i = 0; i < rkName.Size(); i++)
-			Txt(String.Format("%d     %s  %8d  G%d %06d", i + 1, rkName[i], rkScore[i], rkGoal[i], rkSeed[i]), 36, 290 + i * 44, false, Color(255, 255, 255, 255));
+			Txt(String.Format("%d     %s  %8d  %s", i + 1, rkName[i], rkScore[i], RSQAS_Run.Reached(rkGoal[i], rkSeed[i])), 36, 290 + i * 44, false, Color(255, 255, 255, 255));
 		Txt("PRESS ANY BUTTON", PW - 36, 860, false, Color(255, 150, 150, 160), -1, true);
 	}
 }

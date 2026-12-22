@@ -107,3 +107,26 @@ TROOA1	a name in the code
 VERTEXES	a name in the code
 netevent rsqas_new	a name in the code
 stage %d, seed %d	a name in the code
+TIME	owner 2026-12-22 09:16: "total stats like time, kills, damamge, shots, jumps, crouches"
+KILLS	owner 09:16, the same
+DAMAGE	owner 09:16, the same
+SHOTS	owner 09:16, the same
+JUMPS	owner 09:16, the same
+CROUCHES	owner 09:16, the same
+HURT YOURSELF	owner's pick, card 2026-12-22 09:45
+MISSED	owner's pick, card 09:45
+WALLS PUNCHED	owner's pick, card 09:45
+LIQUID TENSION EXPERIMENT	owner's own name, card 09:45: "rename STOOD IN SLIME to Liquid Tension Experiment"
+DISTANCE COVERED	owner's own name, card 09:45: "distance covered, degrees turned, idlin', vertical drop"
+DEGREES TURNED	owner's own name, card 09:45
+IDLIN'	owner's own name, card 09:45
+VERTICAL DROP	owner's own name, card 09:45
+BLOWN BARRELS	owner's own name, card 09:45: "blown barrels, rip'd and torn, infighting, corpses disrespected"
+RIP'D AND TORN	owner's own name, card 09:45
+INFIGHTING	owner's own name, card 09:45
+CORPSES DISRESPECTED	owner's own name, card 09:45
+DOORS OPENED	owner's pick, card 09:45
+WEAPONS SWITCHED	owner's own name, card 09:45: "weapons switched, times Quicker than Dead, reloads"
+TIMES QUICKER THAN DEAD	owner's own name, card 09:45
+RELOADS	owner's own name, card 09:45
+SCORE	owner 09:16: "we enter a 3 character handle for our score"

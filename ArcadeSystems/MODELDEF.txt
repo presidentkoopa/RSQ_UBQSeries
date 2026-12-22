@@ -15,6 +15,20 @@ Model RSQAS_TitleMarine
 	FrameIndex BAL1 H 0 7
 }
 
+// GAME OVER's marine, his head down (tools/arcade/pose_avatar.py low; zscript/rsqas/gameover.zs)
+Model RSQAS_LowMarine
+{
+	Path "models/rsqas"
+	Model 0 "marinelow.md3"
+	Skin 0 "rsqav.png"
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+	FrameIndex BAL1 E 0 4
+	FrameIndex BAL1 F 0 5
+}
+
 // THE MEMORY CARD (tools/arcade/memcard.py; zscript/rsqas/memcard.zs)
 Model RSQAS_MemCard
 {

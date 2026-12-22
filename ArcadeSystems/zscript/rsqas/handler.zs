@@ -449,6 +449,7 @@ class RSQAS_Handler : EventHandler
 	{
 		if (leaving || !run || !run.valid) return;
 		if (!resume) { run.col = run.row == 0 ? 0 : prevCol + (right ? 1 : 0); }
+		if (run.row == 0 && !resume) RSQAS_Stats.Empty();
 		run.state = RSQAS_Run.PLAYING;
 		run.path[run.row] = run.col;
 		run.Save();

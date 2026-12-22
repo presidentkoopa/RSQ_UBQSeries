@@ -377,6 +377,16 @@
 >   COVERED, DEGREES TURNED, IDLIN' (time stood still), VERTICAL DROP (longest fall), BLOWN BARRELS, RIP'D AND TORN (kills with bare
 >   hands), INFIGHTING (monsters killed by monsters), CORPSES DISRESPECTED (bodies stepped on), DOORS OPENED, WEAPONS SWITCHED,
 >   TIMES QUICKER THAN DEAD (under 10 health and lived), RELOADS. No other stat name goes on a screen without him.
+> - **THE COUNTER AND GAME OVER, built 2026-12-22.** `stats.zs`: 22 counts over the whole route, every try included, kept in
+>   `rsqas_stats` beside the card and in savegames; `Pick()` takes the five goofy ones furthest over what is usual for the time
+>   played. `gameover.zs`: GAME OVER in the white, up to the top, three panels (count; the marine with his head down,
+>   `marinelow.md3`; score, three letters, ranking), stepped by `continue.zs`. Panels' art: `tools/arcade/gameover_art.py`. A run
+>   that ended early goes on the ranking with its stage as a minus goal, shown as 3/5. The use button restarts a map for a fallen
+>   player: held off while GAME OVER stands. PRESS FIRE did nothing before (the engine takes only use): fire now continues.
+>   The marine's right arm and left leg pieces were on backward on the title too (pose_avatar.py TURN): fixed.
+>   Rig: staged jump, crouch, drop, barrel, infight, body, door, two weapon switches, melee kill, self damage, close calls all
+>   counted right; letters by keys. NOT proven: RELOADS (needs a gun with a reload), LIQUID TENSION EXPERIMENT, stick letters in
+>   a headset, RSQ Melee's own punches as WALLS PUNCHED.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

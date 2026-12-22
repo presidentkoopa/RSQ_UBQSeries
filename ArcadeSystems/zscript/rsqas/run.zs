@@ -149,6 +149,8 @@ class RSQAS_Run
 			names.Push(f[0]); scores.Push(f[1].ToInt(10)); seeds.Push(f[2].ToInt(10)); goals.Push(f[3].ToInt(10));
 		}
 	}
+	// a line's ROUTE: the goal a finished route ended at, or how far one that ended in GAME OVER came (kept as a minus)
+	static clearscope String Reached(int goal, int seed) { return goal < 0 ? String.Format("%d/%d %06d", -goal, ROWS, seed) : String.Format("G%d %06d", goal, seed); }
 	// Puts a finished route on the table. Answers its place, 0 the best, or -1 if it did not make the table.
 	static int Rank(String name, int score, int seed, int goal)
 	{

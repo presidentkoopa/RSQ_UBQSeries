@@ -120,7 +120,7 @@ class RSQAS_Tally : RSQAS_StageCard
 		Row("RANKING", "G", 0.62, 54);
 		Row("RANK NAME   SCORE ROUTE    ", "A", 0.44, 28);
 		for (int i = 0; i < n.Size(); i++)
-			Row(String.Format("%d    %s %8d G%d %06d", i + 1, n[i], sc[i], g[i], sd[i]), i == place ? "Y" : "W", 0.44, 17 - i * 10);
+			Row(String.Format("%d    %s %8d %s", i + 1, n[i], sc[i], RSQAS_Run.Reached(g[i], sd[i])), i == place ? "Y" : "W", 0.44, 17 - i * 10);
 		// the table's figures are true at once: it is a record, not a count
 		for (int i = 0; i < digG.Size(); i++)
 			if (digG[i]) digG[i].picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQC%s%03d.png", digFont[i], digCh[i]), TexMan.Type_Any);

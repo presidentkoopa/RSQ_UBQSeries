@@ -5,8 +5,8 @@
 //     the map he fell on   a hologram tilted up to face him, the way he walked drawn from START to an X (fallmap.zs)
 //     the route            its fifteen places as a tree, the way taken in gold, this map red; ENEMY and TIME
 //     THE FIRE             in a ring round him, climbing and closing in while the count runs down
-// He comes back the game's own way (the map restarts) and all of it goes with the map. At 0 the flames take the page and
-// GAME OVER stands over them as they die down; the route is thrown away and the game goes to the title.
+// Fire (or use) and the map restarts; all of it goes with the map. At 0 the ring comes through in white and GAME OVER stands
+// in it, then its three panels (gameover.zs); the route is thrown away and the game goes to the title.
 //
 // Nothing blinks, nothing shakes, the camera is never moved. Monsters, gold, XP and Rank are not touched.
 // A straight map (no route, or not the route's map) shows nothing. In a net game this handler does nothing at all.
@@ -77,6 +77,8 @@ class RSQAS_Continue : EventHandler
 	DynamicLight fireLight; Actor dark, floorGlow;
 	Vector3 heart;              // where he lies: the ring's middle
 	int fireFrom, killedAt, mapGoes;
+	RSQAS_GameOver ends;        // GAME OVER's three panels (gameover.zs)
+	int prevB;                  // his buttons last tic
 	double size0;               // the page's size while it counts (GAME OVER stands nearer, and smaller)
 
 	// the route handler's own verdict on this map (handler.zs WorldLoaded: card valid, PLAYING, this very map)
@@ -262,7 +264,7 @@ class RSQAS_Continue : EventHandler
 		double back = DIST * size0 + 22;                        // just behind the page
 		double shut = Shut();
 		double r = t < COUNT_TICS ? FAR_RING + (back - FAR_RING) * (u * (1.5 - 0.5 * u)) : back + (shut - back) * clamp(o * 5, 0, 1);
-		double tall = t < COUNT_TICS ? 20 + 66 * u ** 1.2 : (86 + 10 * clamp(o * 5, 0, 1)) * (1 - clamp((o - 0.5) / 0.46, 0, 1));
+		double tall = t < COUNT_TICS ? 20 + 66 * u ** 1.2 : 96 * (1 - clamp((t - COUNT_TICS - 8) / 46.0, 0, 1));
 		double wide = clamp(tall * 0.5, 14, 34);
 		double need = 2 * 180 / 57.2958 * r / (wide * 0.30);    // how many it takes to stand shoulder to shoulder, three deep
 		for (int i = 0; i < FLAMES; i++)
@@ -300,8 +302,9 @@ class RSQAS_Continue : EventHandler
 		// THE WHITE (owner 2026-12-22 01:15, of the first ring: "the ring closing and the screen going white right before you're
 		// engulfed was a nice touch"): it swells through the last of the 0, is at its height as the ring comes through, and
 		// leaves the fire standing. A swell, not a flash.
-		double hot = t < COUNT_TICS ? clamp(double(t - COUNT_TICS + 26) / 32, 0, 1) : t < COUNT_TICS + 6 ? clamp(double(t - COUNT_TICS + 26) / 32, 0, 1) : clamp(1 - double(t - COUNT_TICS - 12) / 44, 0, 1);
+		double hot = t < COUNT_TICS ? clamp(double(t - COUNT_TICS + 26) / 32, 0, 1) : t < COUNT_TICS + 6 ? clamp(double(t - COUNT_TICS + 26) / 32, 0, 1) : clamp(1 - double(t - COUNT_TICS - 40) / 44, 0, 1);
 		hot = hot * hot * (3 - 2 * hot);
+		if (hot > 0.3 && t < COUNT_TICS && words.Size() > 0) { Wipe(); if (chart) chart.Wipe(); chart = null; }     // the white swallows the count
 		for (int i = 0; i < white.Size(); i++)
 		{
 			let g = white[i];
@@ -309,7 +312,7 @@ class RSQAS_Continue : EventHandler
 			g.bInvisible = hot <= 0;
 			g.alpha = hot * 0.62;
 			double a = 360.0 * i / WHITES;
-			g.scale = (r * 0.9 / 64 * 1.25, tall * 1.3 / 124);
+			g.scale = (r * 0.9 / 64 * 1.25, (t < COUNT_TICS ? tall : 110.0) * 1.3 / 124);     // (and it stands after the fire has burned down)
 			g.SetOrigin((heart.xy + (cos(a), sin(a)) * r * 0.9, heart.z - 10), t > 1);
 		}
 		if (floorGlow)
@@ -334,6 +337,8 @@ class RSQAS_Continue : EventHandler
 		if (fireLight) fireLight.Destroy();
 		if (chart) chart.Wipe();
 		chart = null;
+		if (ends) ends.Wipe();
+		ends = null;
 	}
 
 	void ShowCount()
@@ -403,6 +408,16 @@ class RSQAS_Continue : EventHandler
 			if (phase != OVER) { Wipe(); PutOut(); phase = IDLE; Console.Printf("RSQAS continue: the player is up again, the words are gone"); return; }
 		}
 		if (phase == OVER && chart && level.maptime >= mapGoes) { chart.Wipe(); chart = null; }
+		// PRESS FIRE: the engine itself takes only the use button from a fallen player, so fire is taken here, a press begun
+		// after the count stands (a trigger still held from the fight is not one)
+		int b = players[who].cmd.buttons & (BT_ATTACK | BT_OFFHANDATTACK), press = b & ~prevB;
+		prevB = b;
+		if (phase == COUNTING && press && players[who].playerstate == PST_DEAD)
+		{
+			players[who].playerstate = (level.AllowRespawn || sv_singleplayerrespawn || G_SkillPropertyInt(SKILLP_PlayerRespawn)) ? PST_REBORN : PST_ENTER;
+			Console.Printf("RSQAS continue: fire: he goes on");
+			return;
+		}
 		if (level.maptime < at) return;
 		if (phase == FALLING)
 		{
@@ -427,24 +442,24 @@ class RSQAS_Continue : EventHandler
 			if (count > 0)
 			{
 				count--;
-				if (digit) digit.picnum = Seg(count); else ShowCount();
+				if (digit) digit.picnum = Seg(count); else if (count > 0) ShowCount();
 				at = level.maptime + SECOND;
 				Console.Printf("RSQAS continue: CONTINUE? %d", count);
 				return;
 			}
 			Wipe();
-			// the flames take the page: they stand over it now, and the map goes in them
-			// ...and the words stand on this side of them
-			double nigh = Shut() * 0.44;
-			mid = (heart.xy - page.near * nigh, mid.z); size = nigh / DIST;
-			Line("GAME OVER", -Width("GAME OVER", "W", 1.3) * 0.5, 84, "W", 1.3);     // (white: the big letters are the flames' own colours)
-			mapGoes = level.maptime + 26;
+			// the white takes the page, and GAME OVER comes out of it (gameover.zs)
+			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+			ends = RSQAS_GameOver.Begin(page, who, h ? h.run : null);
+			mapGoes = level.maptime + 3;
 			phase = OVER;
-			at = level.maptime + OVER_HOLD;
 			Console.Printf("RSQAS continue: GAME OVER");
 		}
 		else if (phase == OVER)
 		{
+			// the use button starts the map again for a fallen player (PlayerPawn.DeathThink): not from here
+			if (players[who].playerstate == PST_ENTER || players[who].playerstate == PST_REBORN) players[who].playerstate = PST_DEAD;
+			if (ends && ends.Step()) return;
 			phase = GONE;
 			// the route is thrown away, as "netevent rsqas_new" does. The route handler forgets it too, so that its
 			// WorldUnloaded does not write this map back onto the card as a cleared one.
