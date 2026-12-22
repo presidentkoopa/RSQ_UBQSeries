@@ -383,6 +383,7 @@ class GP_Probe : EventHandler
 		}
 		if (a[0] == "gp_census") { Census(); return; }
 		if (a[0] == "gp_cost") { Cost(); return; }
+		if (a[0] == "gp_touchall") { TouchAll(); return; }
 		if (a[0] == "gp_heads") { Heads(a[1]); return; }
 		if (a[0] == "gp_killat") { killAt = a[1].ToInt(); killHit = a[2].ToInt(); killWatch = a[3].ToInt(); return; }
 		if (a[0] == "gp_dump") { dumpCls = a[1]; dump0 = a[2].ToInt(); dump1 = a[3].ToInt(); return; }
@@ -414,5 +415,39 @@ class GP_Probe : EventHandler
 		fightT = level.maptime; killed = 0; peak = 0; peakVT = 0; spawnsAll = 0; spawns = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
 		rebuildMons = true;
 		Console.Printf("GP %d fight %s x%d (%s) hit %d watch %d", level.maptime, a[1], mons.Size(), mons.Size() ? mons[0].GetClassName() : 'none', hitT, watchT);
+	}
+
+	// gp_touchall: the player takes everything on the map that can be taken, asleep or not, in the order of place; then what he
+	// carries, on which list, and what is left
+	void TouchAll()
+	{
+		let pm = players[consoleplayer].mo;
+		Array<Inventory> v; Array<double> k;
+		int asleep = 0;
+		for (int st = 0; st < 128; st++)
+		{
+			let it = ThinkerIterator.Create('Inventory', st);
+			Inventory m;
+			while (m = Inventory(it.Next()))
+			{
+				if (m.Owner || !m.bSpecial) continue;
+				if (st == 26) asleep++;
+				double q = m.pos.x * 7919 + m.pos.y * 13 + m.pos.z * 0.01;
+				int i = v.Size(); v.Push(m); k.Push(q);
+				while (i > 0 && k[i - 1] > q) { v[i] = v[i - 1]; k[i] = k[i - 1]; i--; }
+				v[i] = m; k[i] = q;
+			}
+		}
+		int n = v.Size();
+		for (int i = 0; i < n; i++) if (v[i] && !v[i].Owner) v[i].Touch(pm);
+		int left = 0, own = 0, bad = 0, sum = 0;
+		for (int i = 0; i < n; i++) if (v[i] && !v[i].bDestroyed && !v[i].Owner) left++;
+		for (Inventory x = pm.Inv; x; x = x.Inv) { own++; sum += x.Amount * (int(x.GetClassName()) & 1023); bad++; }
+		{
+			let it = ThinkerIterator.Create('Inventory', Thinker.STAT_INVENTORY);
+			Inventory m;
+			while (m = Inventory(it.Next())) if (m.Owner == pm) bad--;
+		}
+		Console.Printf("GP TOUCH %d things (%d asleep), left %d | carries %d kinds, sum %d, %d on a wrong list, health %d", n, asleep, left, own, sum, bad, pm.health);
 	}
 }

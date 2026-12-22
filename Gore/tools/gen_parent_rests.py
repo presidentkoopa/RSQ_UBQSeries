@@ -51,6 +51,7 @@ GAMES = (
     ('ASH1', 'Ashes 2063 Enriched 2.23', ('ash1.pk3', 'ash1fd.pk3'), ''),
     ('ASH2', 'Ashes Afterglow 1.16', ('ash2.pk3',), 'FloraWitchesLantern1'),
     ('ASH3', 'Ashes Hard Reset 1.05', ('ash3.pk3',), ''),
+    ('LD', 'LegenDoom 3.0', ('ld.pk3',), ''),
 )
 # flown straight, harming nothing: their end is one trace, their flight the engine's cheapest (prests.zs PrStreak)
 # (Aliens Eradication's beacon beams were tried and left: they live 4 tics, so the trace costs what it saves)
@@ -290,10 +291,13 @@ def wad_lumps(b):
 def text_and_acs(paths):
     """(gldefs texts, modeldef texts, decorate+zscript text, the words inside every compiled ACS lump)"""
     gl, md, code, words = [], [], [], set()
+    text_and_acs.finds = finds = set()      # what a script may LOOK for by name (2026-12-22): see finders()
 
-    def acs(b):
+    def acs(b, lib=False):
         for m in re.finditer(rb'[A-Za-z0-9_\-+. ]{3,64}', b):
             words.add(m.group(0).decode('latin-1').strip().lower())
+            if not lib:
+                finds.add(m.group(0).decode('latin-1').strip().lower())
     for p in paths:
         if p.lower().endswith('.wad'):
             for n, b in wad_lumps(open(p, 'rb').read()):
@@ -303,11 +307,25 @@ def text_and_acs(paths):
                     gl.append(b.decode('latin-1'))
             continue
         z = zipfile.ZipFile(p)
+        # Most names in a script are what it gives, takes, checks or spawns; an actor asleep is only missed by a script that
+        # COUNTS or looks by class name. A library whose source is in the pack says which those are; a map's own script, or
+        # a library with no source here, may look for any name in it.
+        srcs = {}
+        for n in z.namelist():
+            if z.getinfo(n).file_size < 1000000 and not n.lower().endswith(('.png', '.ogg', '.wav', '.mp3', '.wad')):
+                b = z.read(n)
+                if b'\0' not in b[:500] and re.search(rb'(?im)#include\s+"zcommon|#library|^\s*(strict\s+)?script\s+["\d(]', b):
+                    srcs[re.sub(r'\.\w+$', '', n.lower().rsplit('/', 1)[-1])] = b.decode('latin-1')
+        for t in srcs.values():
+            for m in re.finditer(r'(?i)\b(ThingCountName\w*|CheckProximity|CheckActorClass)\s*\(([^;]*)', decorate.strip_comments(t)):
+                finds.update(x.lower() for x in re.findall(r'"([^"]+)"', m.group(2)))
+                if m.group(1).lower() != 'checkactorclass' and not re.search(r'"', m.group(2)):
+                    finds.add('*' + m.group(2)[:60])
         for n in z.namelist():
             ln = n.lower()
             base = ln.rsplit('/', 1)[-1]
             if ln.startswith('acs/'):
-                acs(z.read(n))
+                acs(z.read(n), re.sub(r'\.\w+$', '', base) in srcs)
             elif ln.endswith('.wad'):
                 for m, b in wad_lumps(z.read(n)):
                     if m == 'behavior':
@@ -403,6 +421,8 @@ def classify(paths, eng0, lights_pk3):
     packs = [(p, 'P%d' % i) for i, p in enumerate(paths)]
     w = decorate.World(packs)
     gl_t, md_t, code, words = text_and_acs(paths)
+    finds = text_and_acs.finds
+    print('      looked for by scripts, no name known:', sorted(x for x in finds if x[0] == '*') or 'none')
     base_gl, _, _, _ = text_and_acs([lights_pk3])
     gl = gl_lights(base_gl + gl_t)
     models = {m.group(1).lower() for t in md_t for m in re.finditer(r'(?im)^\s*model\s+"?([\w.+\-]+)"?\s*\{?', decorate.strip_comments(t))}
@@ -431,7 +451,7 @@ def classify(paths, eng0, lights_pk3):
     named.discard('actor')
     # the mod's own classes, then the engine's scenery its maps use
     eworld = {k: v for k, v in eng0.items() if re.search(r'(doom|heretic|hexen|strife)/\w*(decorations|flame|trees|torch)\w*\.zs$', v[2].lower())
-              or v[2].lower().endswith('doom/doomdecorations.zs')}
+              or v[2].lower().endswith('doom/doomdecorations.zs') or re.search(r'doom/doom(ammo|armor|artifacts|health|keys)\.zs$', v[2].lower())}
     for k, (par, body, fn) in eworld.items():
         if k in w.cls:
             continue
@@ -506,20 +526,38 @@ def classify(paths, eng0, lights_pk3):
         if fl.get('ismonster') or fl.get('countkill') or gb.engine_monster(eng, ep):
             no('monster'); continue
         bad = next((x for x in NO_KINDS if x in anc), None)
-        if bad:
+        item = bad == 'inventory'       # a thing to pick up (owner 2026-12-22 08:01: "let's go big")
+        if bad and not item:
             no('a %s' % bad); continue
-        tick = next((x for x in gb.engine_chain(eng, ep) if x != 'actor' and re.search(r'override\s+void\s+Tick\b', eng[x][1], re.I)), None)
+        tick = next((x for x in gb.engine_chain(eng, ep) if x not in ('actor', 'inventory') and re.search(r'override\s+void\s+Tick\b', eng[x][1], re.I)), None)
         if tick:
             no('its own Tick (%s)' % tick); continue
-        f = next((x for x in ('pushable', 'special', 'floatbob', 'seekermissile', 'countitem', 'countsecret') if fl.get(x)), None)
+        f = next((x for x in ('pushable', 'special', 'floatbob', 'seekermissile', 'countitem', 'countsecret') if fl.get(x) and not (item and x in ('special', 'countitem', 'countsecret'))), None)
         if f:
             no('+' + f.upper()); continue
         if any(x in ('redparticlefountain',) or 'fountain' in x for x in anc) or any('fountain' in x for x in fl):
             no('a particle fountain'); continue
         if any(x in named for x in anc):
             no('a script looks for it'); continue
-        if any(x in words for x in chain):
-            no('named in the ACS'); continue
+        if any(x in finds for x in anc):
+            no('a script may look for it by name'); continue
+        if item:
+            # on the ground it runs its Spawn states only (what Pickup runs is the toucher's affair); once taken the engine moves
+            # it to another list and Held (Inventory.BecomeItem), and dropped it is awake again (BecomePickup)
+            sp = w.find_label(k, 'spawn')
+            if not sp or sp[1][0] != 'idx':
+                no('a pickup with no Spawn of its own'); continue
+            d, i = sp[0], sp[1][1]
+            S = w.cls[d].states.S
+            if S[i]['tics'][0] == -1:
+                rows.append((nm, 2, 'a pickup, -1: %s %s' % (S[i]['sprite'], S[i]['frame']))); take[nm] = 2; continue
+            c = cycle_from(w, (d, i))
+            why = plain_cycle(w, k, c, gl, any(x in models for x in chain)) if c else 'a pickup whose Spawn neither rests nor loops'
+            if why and not c and any(s['tics'][0] == -1 for _, s in gb.chain_states(w, k)):
+                rows.append((nm, 2, 'a pickup that comes to rest on a -1 frame')); take[nm] = 2; continue
+            if why:
+                no('a pickup: ' + why); continue
+            rows.append((nm, 8, 'a pickup, its Spawn loop')); take[nm] = 8; continue
         reach = gb.chain_states(w, k)
         if not reach:
             no('no states'); continue
