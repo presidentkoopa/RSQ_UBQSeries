@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Avatar and RSQ Tactical Rig: what you wear keeps up with you (rig-run as a PC headset does it, not headset tested)
+
+- Walking and running, the body, arms and holsters no longer trail a step behind you. That is what made the arms look short and the hands come off.
+- On a PC headset the arms no longer shake: your own walking was counted twice.
+- An arm never lets go of its hand, and it learns how long your arms are.
+- The Doom Marine's bent wrist stays closed, in his own suit's ribbed cloth.
+- The same in Little Mac's, Simon's, Jones's and B.J.'s packs.
+
 ## 2026-12-22 RSQ Arcade Systems: a new mod (rig-run, not headset tested)
 
 - Five maps picked from whatever you have loaded, the easier one on the left and the harder one on the right after each. Maps played the

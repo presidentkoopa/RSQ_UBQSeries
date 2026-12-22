@@ -430,3 +430,11 @@ No alarm is set. If one fires anyway: fetch every repo, look for new commits tha
   RSQ_UBQSeries `pk3/RSQ_Avatar.pk3`; Jones `builds` (the commit is in the file's name).
 - Seen and left alone: the cigarette pocket (cig.zs POCKET_L, a place he set on the Tactical Rig) floats a few cm off Jones's narrower chest.
 - Ideas, not started: Moving Fingers for the others; a Costume row (Simon c01-c07, Mac c01-c07); off-hand poses for a riding slide or bolt.
+
+## 2026-12-22, 12:45 on: his headset: "why are arms jittery, some hands are doiscponnected from arms, why"
+- "the arms were long enough to the hands just fucked off. RS Avatar fdixed this"; "it is c doom marine the arms are short so the hands evidently stretch
+  out and the mesh seperates". Then 13:39 "commit and pushj,. wha is the answe ron the fcuking arms.,", 13:40 "push, then packs, trhen checks".
+- Four faults, all ours: docs/STANDARD.md "On a PC headset, and while you move". A rig that runs the PC's order: Avatar/tools/rigtest/pcvr.
+- Released: RSQ_UBQSeries pk3/RSQ_Avatar.pk3 and RSQ_Avatar_BD22.pk3; Wolf `builds` RSQBW-test48; Castlevania `builds` CastlevaniaVR_13_1K; SuperPunchOut
+  releases/SuperPunchOutQuest_test5; Jones `builds` RSQ_Jones_main_5d275cc.
+- His PC has not been reachable from here: he downloads them.

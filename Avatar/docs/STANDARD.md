@@ -145,6 +145,33 @@ with a turning point C (`ModifyBobPivotLayer3D`: Jones's guns kick about his wri
 there t is C plus each column dotted with (w.y, w.z, -w.x) - C; `Place3D` asks the weapon for it. The blocks
 carry NoInterpolation: the 26 frames are lengths, and the engine would blend one into the next.
 
+## On a PC headset, and while you move (2026-12-22)
+
+His words from the headset: "why are arms jittery, some hands are doiscponnected from arms", "the arms are short so the hands evidently stretch out and
+the mesh seperates". Four faults, all of them ours, none visible on the rig until it was made to run the way SteamVR does (`tools/rigtest/pcvr`):
+
+1. **The body came a step late.** WorldTick runs before the player moves in the same tic (p_tick.cpp:168), so everything hung on you there was drawn
+   where you had been: 14 cm behind at a walk, more at a run. `rsqtr/carry.zs`: `RSQTR_Carry.Put` places a worn thing, and a thinker that runs right
+   after the players moves all of them on by the step you took. **Anything worn that a WorldTick places goes through Put, never SetOrigin.**
+2. **The PC's hands were read as the Quest's.** Quest (`hw_openxrdevice.cpp`): AttackPos is measured from where the pawn is this tic, and a steadied gun's
+   turn is in the angles. PC (`gl_openvr.cpp`): it is measured from this frame's eye, with last frame's controller, and the angles are the bare
+   controller's. `math.zs` `Ctl.Pc()` and `Ctl.Turn()` are the one place that knows; ask them.
+3. **The arm let go of the hand** past 1.3 times its length. It never lets go now, and it learns how long your arms are (`rsqav_armfit`, saved).
+4. **The drawn arm's length went in 26 steps** and the elbow jumped 2 to 4 cm at each. The arm is solved at its true length; the picture is the
+   nearest step and the few millimetres over go into the elbow.
+
+And the marine's wrist: glove and gauntlet are stiff, so a bent wrist showed the plain brown ball between them and it read as a gap. His sleeve reaches
+over the joint as it bends (`math.zs` `Cuff`, `own.zs` `SLEEVE_REACH` 1, for him alone: the others' came out past the hand), and the ball and the glove's lid
+wear the ribbed cloth of his own suit (`ballcloth`, `lidcloth` in his config).
+
+| Rig, PC order, hands moving, walking | before | now |
+|---|---|---|
+| hip behind where it is standing | 140 mm | 0 |
+| marine's far reach, wrist to hand | 74 mm, worst 162 | 3 mm, worst 12 |
+| B.J.: drawn arm starts this far from his shoulder | 97 mm, worst 144 | 8 mm, worst 11 |
+| B.J.: shoulder and elbow shake | 83 and 91 mm | 1 and 2.4 mm |
+| marine with Brutal Doom's rifle: shoulders shake | 37 and 61 mm | 0.5 and 0.4 mm |
+
 ## The Wall Mirror (2026-12-22)
 
 Face a plain wall and pick **Wall Mirror** (Your Body page; or bind the key): that wall is a mirror until you pick it again. It is stock
