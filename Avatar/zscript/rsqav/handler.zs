@@ -39,6 +39,7 @@ class RSQAV_WristSource play
 	// role 0 the gun hand, 1 the other. Answer 0: nothing to say. 1: the set is drawing this hand, its wrist `at`
 	// centimetres in THIS hand's controller's frame (x along the aim, y left, z up; as drawn for a right hand).
 	// 2: the same, but drawn on the OTHER hand's controller (a hand brought to the gun).
+	// 3: as 1, and the engine goes on drawing it while the gun is steadied (its layer is not the off-hand weapon's)
 	virtual int, Vector3 Wrist(PlayerInfo p, int role) { return 0, (0, 0, 0); }
 }
 
@@ -733,6 +734,7 @@ class RSQAV_Handler : EventHandler
 			double ha, hpi, hr;
 			int pose = 1;                                    // relax
 			int gun = -1;                                    // a line of RSQAVHND: the gun in this hand draws its own
+			bool kept = false;                               // that hand is carried by the main controller already, and so is its arm (no blink when a gun is steadied)
 			bool steady = false;                             // the gun is steadied with this hand: what belongs to it is not drawn (armlayer.zs)
 			int srcMode = 0;                                 // a set that says where this hand is, this tic (RSQAV_WristSource)
 			Vector3 srcAt;
@@ -758,7 +760,8 @@ class RSQAV_Handler : EventHandler
 					if (wristSrc[k] != null) [srcMode, srcAt] = wristSrc[k].Wrist(p, isMain ? 0 : 1);
 				}
 				steady = !isMain && (p.WeaponState & WF_TWOHANDSTABILIZED) != 0 && p.OffhandWeapon != null && B(cvArmLayer, true) && (pieces || RSQAV_Own.ArmLayer(p, p.OffhandWeapon, 1)) && (srcMode == 2 || wantHands);
-				if (steady && srcMode == 1) srcMode = 0;     // said by a layer that is not drawn now
+				if (srcMode == 3) { srcMode = 1; kept = true; }      // a hand of its own that the engine does not drop
+				else if (steady && srcMode == 1) srcMode = 0;     // said by a layer that is not drawn now
 				gun = srcMode == 0 && !steady ? GunHand(p, isMain ? 0 : 1) : -1;
 				if (isMain) srcWas0 = srcMode; else srcWas1 = srcMode;
 				int asked = -1;
@@ -889,11 +892,12 @@ class RSQAV_Handler : EventHandler
 			// is kept, and the two actors are left to the mirrors
 			Weapon hw = role == 0 ? p.ReadyWeapon : p.OffhandWeapon;
 			bool lay = wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0 || steady) && B(cvArmLayer, true) && (steady || pieces || !hw.bNoAutoReverse) && (pieces || RSQAV_Own.ArmLayer(p, hw, role));
-			bool own = steady || pieces;                     // the pieces carry it, on the main controller
+			bool own = steady || pieces || kept;                     // the pieces carry it, on the main controller
 			if (armNow[role] == null) armNow[role] = new("RSQAV_ArmNow");
 			let an = armNow[role];
 			if (!lay || an.left != (sd == 1)) an.has = false;
 			an.on = lay;
+			an.left = sd == 1; an.cm = cm; an.ps = ps;
 			if (lay)
 			{
 				int from = srcMode == 2 ? 1 - role : role;

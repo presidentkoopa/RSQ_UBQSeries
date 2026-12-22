@@ -92,6 +92,19 @@ says where the pictures are, what health means (Little Mac's is his corner's), a
 Gun Look). The left arm is always one step behind the right, because both are one model and would otherwise match.
 
 
+## A hand that bends (B.J. first, a trial)
+
+Until 2026-12-22 every pose of a held hand was a frozen copy of the whole hand, so fingers jumped from one to the next. `tools/fingers.py` writes one hand
+with bones in it instead, every pose a clip of a few numbers, after Forge 2's one hand (`forge2/onehand.py`), and the engine moves the fingers between
+them at the headset's own rate. B.J.'s 132 poses: 176 KB where the frozen ones took 2.4 MB, within 0.02 cm of them.
+
+- "Stock QuestZDoom never bends an IQM" (this repo, until now) was wrong: the headless test rig dropped the bones. Preload Forge 2's
+  `forge2/robot/nestedmap.c` on the rig, or boned hands stand in their rest pose there.
+- An animation belongs to an actor, not to a layer, so each hand is an actor of its own that its layer is drawn for. The other hand's is carried by the
+  main controller and put at its own each frame (`armlayer.zs` `PlaceOther`), so it does not blink out when a gun is steadied. Its wrist source answers 3.
+- The baker writes `rig.npz` (his finer hand, its bones and weights) and `clips.npz` (every pose's turns and place) for it. Only B.J.'s does so far.
+- Moving Fingers (`rsqbw_fingers`) off gives the frozen hands back. The other bodies wait for a verdict from the headset.
+
 ## Skin that catches light
 
 Doom lights a body with one flat brightness, so sweat, leather and plate look like cloth. **Shine** (Your Body, on) adds what moves over them as you
