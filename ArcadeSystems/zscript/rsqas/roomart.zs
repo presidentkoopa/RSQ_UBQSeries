@@ -8,14 +8,23 @@
 //   figures racing and locking;
 // and in the lane's mouth THE MAP'S OWN MONSTERS stand, at their true size: the kinds it holds most of, the big ones
 // at the back. Between the cards: the stage, and the route's fifteen places with the way come so far.
-// Read: Doom and Hexen format maps, in a WAD or as maps/NAME.wad in a pk3. A UDMF map shows its name and no drawing
-// or counts yet. Nothing blinks; the camera is not touched; the lanes, the walk-in choice and the fade are handler.zs's.
+// On the floor before the cards stand THE HOLOGRAMS of the same maps (hologram.zs).
+// Read: Doom, Hexen and UDMF format maps, in a WAD or as maps/NAME.wad in a pk3. Nothing blinks; the camera is not touched; the lanes, the walk-in choice and the fade are handler.zs's.
 
-// What a map's lumps say, without loading it.
+// What a map's lumps say, without loading it. Doom, Hexen and UDMF format; a map in a WAD or kept as maps/NAME.wad.
 class RSQAS_MapData
 {
 	bool ok;
 	int monsters, items, secrets;
+	// the map as it is written: vertexes, lines (their ends, the sectors in front and behind, -1 none), sectors, things
+	Array<double> vx, vy;
+	Array<int> la, lb, lfront, lback, lspec;
+	Array<int> sfloor, sceil, ssecret;
+	Array<int> sideSec;
+	Array<double> tx, ty;
+	Array<int> tnum;                    // only the things there at this skill
+	bool parmSpecials;                  // the lines' specials are Hexen's numbers (Hexen format, UDMF's zdoom namespace)
+	// what the drawings use
 	Array<int> lx0, ly0, lx1, ly1;
 	int minx, miny, maxx, maxy;
 	Array<int> kindNum, kindCount;      // monster kinds by editor number, and how many of each
@@ -52,8 +61,8 @@ class RSQAS_MapData
 	{
 		let o = new("RSQAS_MapData");
 		m = m.MakeUpper();
-		String th, ld, vx, sc;
-		bool hexen = false, udmf = false;
+		String th, ld, vt, sc, sd, tm;
+		bool hexen = false;
 		int l = Wads.CheckNumForName(m, Wads.ns_global);
 		int f = Wads.CheckNumForFullName(String.Format("maps/%s.wad", m));
 		if (f >= 0)
@@ -70,11 +79,12 @@ class RSQAS_MapData
 				String nm = "";
 				for (int k = 0; k < 8; k++) { int ch = d.ByteAt(e + 8 + k); if (!ch) break; nm.AppendCharacter(ch); }
 				nm = nm.MakeUpper();
-				if (nm == "TEXTMAP") udmf = true;
+				if (nm == "TEXTMAP") { tm = d.Mid(pos, size); break; }
 				else if (nm == "BEHAVIOR") hexen = true;
 				else if (nm == "THINGS") th = d.Mid(pos, size);
 				else if (nm == "LINEDEFS") ld = d.Mid(pos, size);
-				else if (nm == "VERTEXES") vx = d.Mid(pos, size);
+				else if (nm == "SIDEDEFS") sd = d.Mid(pos, size);
+				else if (nm == "VERTEXES") vt = d.Mid(pos, size);
 				else if (nm == "SECTORS") sc = d.Mid(pos, size);
 			}
 		}
@@ -83,51 +93,146 @@ class RSQAS_MapData
 			for (int i = 1; i <= 11; i++)
 			{
 				String nm = Wads.GetLumpName(l + i); nm = nm.MakeUpper();
-				if (nm == "TEXTMAP") { udmf = true; break; }
+				if (nm == "TEXTMAP") { tm = Wads.ReadLump(l + i); break; }
 				if (nm == "THINGS") th = Wads.ReadLump(l + i);
 				else if (nm == "LINEDEFS") ld = Wads.ReadLump(l + i);
-				else if (nm == "VERTEXES") vx = Wads.ReadLump(l + i);
+				else if (nm == "SIDEDEFS") sd = Wads.ReadLump(l + i);
+				else if (nm == "VERTEXES") vt = Wads.ReadLump(l + i);
 				else if (nm == "SECTORS") sc = Wads.ReadLump(l + i);
 				else if (nm == "BEHAVIOR") hexen = true;
-				else if (i > 1 && nm != "SIDEDEFS" && nm != "SEGS" && nm != "SSECTORS" && nm != "NODES" && nm != "REJECT" && nm != "BLOCKMAP") break;
+				else if (i > 1 && nm != "SEGS" && nm != "SSECTORS" && nm != "NODES" && nm != "REJECT" && nm != "BLOCKMAP") break;
 			}
 		}
 		else return o;
-		if (udmf || th.Length() == 0 || ld.Length() == 0 || vx.Length() == 0) return o;
+		if (tm.Length() > 0) o.ReadText(tm, skillBit);
+		else if (th.Length() == 0 || ld.Length() == 0 || vt.Length() == 0) return o;
+		else o.ReadBinary(th, ld, sd, vt, sc, hexen, skillBit);
+		o.Finish();
+		return o;
+	}
 
+	void ReadBinary(String th, String ld, String sd, String vt, String sc, bool hexen, int skillBit)
+	{
+		parmSpecials = hexen;
 		int ts = hexen ? 20 : 10, tt = hexen ? 10 : 6, tf = hexen ? 12 : 8;
 		for (int i = 0; i + ts <= th.Length(); i += ts)
 		{
-			int num = U16(th, i + tt), fl = U16(th, i + tf);
+			int fl = U16(th, i + tf);
 			if (!(fl & skillBit)) continue;
 			if (!hexen && (fl & 16)) continue;                  // multiplayer only
-			int mk = num == 1 ? 0 : (num == 5 || num == 40) ? 2 : (num == 6 || num == 39) ? 3 : (num == 13 || num == 38) ? 4 : -1;
-			if (mk >= 0) { o.markX.Push(S16(th, i + (hexen ? 2 : 0))); o.markY.Push(S16(th, i + (hexen ? 4 : 2))); o.markKind.Push(mk); }
-			if (MonsterOf(num) != "") { o.monsters++; o.Kind(num); }
-			else if (IsItem(num)) o.items++;
+			tx.Push(S16(th, i + (hexen ? 2 : 0))); ty.Push(S16(th, i + (hexen ? 4 : 2))); tnum.Push(U16(th, i + tt));
 		}
 		for (int i = 0; i + 26 <= sc.Length(); i += 26)
 		{
 			int sp = U16(sc, i + 22);
-			if (sp == 9 || (sp & 1024)) o.secrets++;
+			sfloor.Push(S16(sc, i)); sceil.Push(S16(sc, i + 2)); ssecret.Push((sp == 9 || (sp & 1024)) ? 1 : 0);
 		}
-		int ls = hexen ? 16 : 14, nv = vx.Length() / 4;
-		o.minx = o.miny = 99999; o.maxx = o.maxy = -99999;
+		for (int i = 0; i + 30 <= sd.Length(); i += 30) sideSec.Push(U16(sd, i + 28));
+		for (int i = 0; i + 4 <= vt.Length(); i += 4) { vx.Push(S16(vt, i)); vy.Push(S16(vt, i + 2)); }
+		int ls = hexen ? 16 : 14, fs = hexen ? 12 : 10;
 		for (int i = 0; i + ls <= ld.Length(); i += ls)
+			AddLine(U16(ld, i), U16(ld, i + 2), U16(ld, i + fs), U16(ld, i + fs + 2), hexen ? ld.ByteAt(i + 6) : U16(ld, i + 6));
+	}
+
+	void AddLine(int a, int b, int front, int back, int spec)
+	{
+		la.Push(a); lb.Push(b); lfront.Push(front); lback.Push(back); lspec.Push(spec);
+	}
+
+	// UDMF: the text is cut at its closing braces, and each block's few fields are looked for by name
+	static bool Letter(int c) { return (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c == 95; }
+	static int Field(String s, String key)        // where the value starts, -1 no such field
+	{
+		int at = -1, n = key.Length();
+		while (true)
 		{
-			int a = U16(ld, i), b = U16(ld, i + 2);
-			if (a >= nv || b >= nv) continue;
-			int x0 = S16(vx, a * 4), y0 = S16(vx, a * 4 + 2), x1 = S16(vx, b * 4), y1 = S16(vx, b * 4 + 2);
-			o.lx0.Push(x0); o.ly0.Push(y0); o.lx1.Push(x1); o.ly1.Push(y1);
-			// an exit: Doom's exit switches and walk-over lines, Hexen format's Exit_Normal, Exit_Secret and Teleport_NewMap
-			int sp = hexen ? ld.ByteAt(i + 6) : U16(ld, i + 6);
-			if (hexen ? (sp == 243 || sp == 244 || sp == 74) : (sp == 11 || sp == 51 || sp == 52 || sp == 124 || sp == 197 || sp == 198))
-			{ o.markX.Push((x0 + x1) / 2); o.markY.Push((y0 + y1) / 2); o.markKind.Push(1); }
-			o.minx = min(o.minx, min(x0, x1)); o.maxx = max(o.maxx, max(x0, x1));
-			o.miny = min(o.miny, min(y0, y1)); o.maxy = max(o.maxy, max(y0, y1));
+			at = s.IndexOf(key, at + 1);
+			if (at < 0) return -1;
+			if (at > 0 && Letter(s.ByteAt(at - 1))) continue;
+			int q = at + n;
+			while (q < s.Length() && s.ByteAt(q) <= 32) q++;
+			if (q < s.Length() && s.ByteAt(q) == 61) return q + 1;
 		}
-		o.ok = o.lx0.Size() > 0;
-		return o;
+		return -1;
+	}
+	static double Num(String s, String key, double none)
+	{
+		int q = Field(s, key);
+		if (q < 0) return none;
+		while (q < s.Length() && s.ByteAt(q) <= 32) q++;
+		String v = s.Mid(q, 24);
+		return v.ToDouble();
+	}
+	static bool Yes(String s, String key)
+	{
+		int q = Field(s, key);
+		return q >= 0 && s.Mid(q, 8).IndexOf("true") >= 0;
+	}
+
+	void ReadText(String t, int skillBit)
+	{
+		Array<String> bl;
+		t.Split(bl, "}");
+		String sk = skillBit == 1 ? "skill2" : skillBit == 2 ? "skill3" : "skill4";
+		String head = t.Left(400); head = head.MakeLower();
+		parmSpecials = head.IndexOf("\"doom\"") < 0;
+		for (int i = 0; i < bl.Size(); i++)
+		{
+			int o = bl[i].IndexOf("{");
+			if (o < 0) continue;
+			String h = bl[i].Left(o), s = bl[i].Mid(o + 1);
+			if (h.IndexOf("vertex") >= 0) { vx.Push(Num(s, "x", 0)); vy.Push(Num(s, "y", 0)); }
+			else if (h.IndexOf("linedef") >= 0)
+				AddLine(int(Num(s, "v1", 0)), int(Num(s, "v2", 0)), int(Num(s, "sidefront", 65535)), int(Num(s, "sideback", 65535)), int(Num(s, "special", 0)));
+			else if (h.IndexOf("sidedef") >= 0) sideSec.Push(int(Num(s, "sector", 0)));
+			else if (h.IndexOf("sector") >= 0)
+			{
+				int sp = int(Num(s, "special", 0));
+				sfloor.Push(int(Num(s, "heightfloor", 0))); sceil.Push(int(Num(s, "heightceiling", 0)));
+				ssecret.Push((sp == 9 || (sp & 1024)) ? 1 : 0);
+			}
+			else if (h.IndexOf("thing") >= 0)
+			{
+				int n = int(Num(s, "type", 0));
+				if (n != 1 && (!Yes(s, sk) || !Yes(s, "single"))) continue;
+				tx.Push(Num(s, "x", 0)); ty.Push(Num(s, "y", 0)); tnum.Push(n);
+			}
+		}
+	}
+
+	int SideSector(int side) { return side >= 0 && side < sideSec.Size() && sideSec[side] < sfloor.Size() ? sideSec[side] : -1; }
+
+	static bool IsExit(int sp, bool parm)
+	{
+		return parm ? (sp == 243 || sp == 244 || sp == 74 || sp == 75) : (sp == 11 || sp == 51 || sp == 52 || sp == 124 || sp == 197 || sp == 198);
+	}
+
+	void Finish()
+	{
+		for (int i = 0; i < tnum.Size(); i++)
+		{
+			int num = tnum[i];
+			int mk = num == 1 ? 0 : (num == 5 || num == 40) ? 2 : (num == 6 || num == 39) ? 3 : (num == 13 || num == 38) ? 4 : -1;
+			if (mk >= 0) { markX.Push(int(tx[i])); markY.Push(int(ty[i])); markKind.Push(mk); }
+			if (MonsterOf(num) != "") { monsters++; Kind(num); }
+			else if (IsItem(num)) items++;
+		}
+		for (int i = 0; i < ssecret.Size(); i++) secrets += ssecret[i];
+		minx = miny = 99999; maxx = maxy = -99999;
+		int nv = vx.Size();
+		for (int i = 0; i < la.Size(); i++)
+		{
+			int a = la[i], b = lb[i];
+			// (from here a line's sides are its sectors)
+			lfront[i] = SideSector(lfront[i]); lback[i] = SideSector(lback[i]);
+			if (a < 0 || b < 0 || a >= nv || b >= nv) { la[i] = lb[i] = 0; continue; }
+			int x0 = int(vx[a]), y0 = int(vy[a]), x1 = int(vx[b]), y1 = int(vy[b]);
+			lx0.Push(x0); ly0.Push(y0); lx1.Push(x1); ly1.Push(y1);
+			if (IsExit(lspec[i], parmSpecials)) { markX.Push((x0 + x1) / 2); markY.Push((y0 + y1) / 2); markKind.Push(1); }
+			minx = min(minx, min(x0, x1)); maxx = max(maxx, max(x0, x1));
+			miny = min(miny, min(y0, y1)); maxy = max(maxy, max(y0, y1));
+		}
+		ok = lx0.Size() > 0;
 	}
 }
 
@@ -142,7 +247,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 
 	Array<Actor> wG; Array<double> wX, wZ, wOx, wSpan; Array<int> wDir;      // both cards' tape words
 
-	override void WorldLoaded(WorldEvent e) { want = false; placed = false; phase = 0; up = false; tries = 0; }
+	override void WorldLoaded(WorldEvent e) { want = false; placed = false; phase = 0; up = false; tries = 0; rested = false; dataL = dataR = null; holoL = holoR = null; }
 
 	void RunWords()
 	{
@@ -227,6 +332,10 @@ class RSQAS_RoomArt : RSQAS_Tally
 		origin = keep;
 	}
 	Array<Actor> marks;         // shown when the drawing is whole
+	RSQAS_MapData dataL, dataR; // the two maps as read, for their holograms
+	RSQAS_Hologram holoL, holoR;
+	bool rested;
+	bool oneMap;                // the first stage: both lanes lead to one map, and it stands alone and large
 
 	// a small picture beside a count: a sprite by name, its foot at `foot`
 	void Icon(String sprite, double x, double foot, double tall)
@@ -261,6 +370,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 		String name = li ? li.LookupLevelName() : m;
 		String who = li ? li.AuthorName : "";
 		let d = RSQAS_MapData.Read(m, SkillBit());
+		if (d.ok) { if (lane == 0) dataL = d; else dataR = d; }
 		fit = 0.68;
 		origin = (x, 252);
 		eyeZ = 112;
@@ -272,7 +382,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 		for (int i = 0; i < tapeG.Size(); i++) { wG.Push(tapeG[i]); wX.Push(tapeX[i]); wZ.Push(tapeZ[i]); wDir.Push(tapeDir[i]); wOx.Push(x); wSpan.Push(tapeSpan); }
 		tapeG.Clear(); tapeX.Clear(); tapeZ.Clear(); tapeDir.Clear();
 		if (d.ok) Drawing(d, lane == 0 ? "textures/rsqas/RQAC01.png" : "textures/rsqas/RQAC02.png", 116);
-		Row(name, "W", 0.6, -16);
+		Row(name, "G", 0.42, -15);
 		if (d.ok)
 		{
 			Row(String.Format("MONSTERS %5d", d.monsters), "A", 0.62, -34);
@@ -338,6 +448,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 			Card(h.run.Offer(h.prevCol, true), 124, 1);
 			Middle(h.run, h.prevCol);
 			typing.Clear(); curW.Clear(); curH.Clear();
+			oneMap = h.run.row == 0;
 			up = true; clock = 0; lockedAt = 0;
 			Console.Printf("RSQAS room art: %d pieces, %d of them the drawings", glyphs.Size(), reveal.Size());
 			return;
@@ -347,7 +458,19 @@ class RSQAS_RoomArt : RSQAS_Tally
 		// `origin`, so each card's words are moved by where they were put)
 		for (int n = 0; n < 12 && reveal.Size() > 0; n++) { if (reveal[0]) reveal[0].bInvisible = false; reveal.Delete(0); }
 		if (reveal.Size() == 0 && marks.Size() > 0) { for (int i = 0; i < marks.Size(); i++) if (marks[i]) marks[i].bInvisible = false; marks.Clear(); }
+		if (!rested && clock > 120 && reveal.Size() == 0 && digG.Size() == 0)
+		{
+			// all but the tapes' running words now stands still for good (hologram.zs Rest)
+			rested = true;
+			for (int i = 0; i < glyphs.Size(); i++) if (glyphs[i] && wG.Find(glyphs[i]) == wG.Size()) RSQAS_Hologram.Rest(glyphs[i]);
+		}
 		RunWords();
 		Figures();
+		// the holograms are worked out one after the other, so a big map does not hold up one tic for both
+		if (clock == 2 && dataL)
+			holoL = oneMap ? RSQAS_Hologram.Build(dataL, (0, 96), 344, 208, "Y", 460) : RSQAS_Hologram.Build(dataL, (-94, 96), 172, 208, "G", 300);
+		if (clock == 4 && dataR && !oneMap) holoR = RSQAS_Hologram.Build(dataR, (94, 96), 172, 208, "R", 300);
+		if (holoL) holoL.Step();
+		if (holoR) holoR.Step();
 	}
 }

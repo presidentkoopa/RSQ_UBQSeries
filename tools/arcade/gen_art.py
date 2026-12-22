@@ -211,3 +211,67 @@ def bigboss_art():
 
 if __name__ == '__main__':
     bigboss_art()
+
+
+# ---- THE HOLOGRAM (render 09): zscript/rsqas/hologram.zs.
+#   RQH<hue><w><h>  a wall sheet, 8<<w by 8<<h pixels, 4 pixels a room unit: a hot top edge, dim foot and ends
+#   RQHB<hue> the projector's light, RQHF<hue> the grid it stands on, RQHS<hue> the sheet of light through it
+#   RQHD<c>   a small light: Y monsters, W items, G start, O exit, B R keys
+def holo_art():
+    import numpy as np
+    from PIL import Image
+    here = os.path.dirname(os.path.abspath(__file__))
+    out = os.path.join(here, '..', '..', 'ArcadeSystems', 'graphics', 'rsqas')
+    def save(a, n, ox=None, oy=None):
+        f = os.path.join(out, n + '.png')
+        Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').save(f)
+        if ox is None: return
+        import struct, zlib                                 # the picture's own middle, where its actor stands (grAb)
+        d = open(f, 'rb').read(); c = b'grAb' + struct.pack('>ii', ox, oy)
+        open(f, 'wb').write(d[:33] + struct.pack('>I', 8) + c + struct.pack('>I', zlib.crc32(c)) + d[33:])
+    hues = {'G': (40, 255, 120), 'R': (255, 78, 30), 'Y': (255, 176, 40)}
+    for tag, c in hues.items():
+        c = np.array(c, float); hot = c + (255 - c) * 0.72
+        for wi in range(6):
+            for hi in range(4):
+                w, h = 8 << wi, 8 << hi
+                a = np.zeros((h, w, 4)); a[..., :3] = c
+                a[..., 3] = np.linspace(34, 6, h)[:, None]
+                a[:, 0, 3] = a[:, -1, 3] = 150
+                a[-1, :, 3] = 190
+                a[2:4, :, 3] = np.maximum(a[2:4, :, 3], [[110], [60]])
+                a[0:2, :, :3] = hot; a[0:2, :, 3] = 255
+                save(a, 'RQH%s%d%d' % (tag, wi, hi))
+        # the beam: narrow and bright at the foot, wide and gone at the top
+        a = np.zeros((64, 128, 4)); a[..., :3] = c
+        for y in range(64):
+            f = 1 - y / 63.0                                # 1 at the top
+            half = 9 + 55 * f
+            x = np.abs(np.arange(128) - 63.5)
+            a[y, :, 3] = np.clip((half - x) / (half * 0.55), 0, 1) * (150 * (1 - f) + 26)
+        save(a, 'RQHB' + tag, 64, 64)
+        # the grid, brighter at its middle, gone at its edge
+        yy, xx = np.mgrid[0:256, 0:256]; r = np.maximum(np.abs(xx - 127.5), np.abs(yy - 127.5)) / 128
+        a = np.zeros((256, 256, 4)); a[..., :3] = c
+        a[..., 3] = np.where((xx % 32 < 2) | (yy % 32 < 2), 70, 7) * np.clip(1.25 - r, 0, 1)
+        a[(r > .985)] = [*c, 120]
+        save(a, 'RQHF' + tag, 128, 128)
+        a = np.zeros((256, 256, 4)); a[..., :3] = c; a[..., 3] = 7
+        a[r > .975] = [*hot, 85]
+        save(a, 'RQHS' + tag, 128, 128)
+        # the projector: a pool of light on the pit's floor
+        yy2, xx2 = np.mgrid[0:64, 0:64]; r2 = np.hypot(xx2 - 31.5, yy2 - 31.5) / 32
+        core = np.clip(1 - r2 * 2.6, 0, 1)[..., None]
+        a = np.zeros((64, 64, 4)); a[..., :3] = c + (255 - c) * core * 0.8
+        a[..., 3] = 165 * np.clip(1 - r2, 0, 1) ** 1.6
+        save(a, 'RQHP' + tag, 32, 32)
+    yy, xx = np.mgrid[0:16, 0:16]; r = np.hypot(xx - 7.5, yy - 7.5) / 7.5
+    for tag, c in {'Y': (255, 232, 64), 'W': (150, 210, 255), 'G': (80, 255, 130), 'O': (255, 190, 50), 'B': (70, 150, 255), 'R': (255, 50, 60)}.items():
+        a = np.zeros((16, 16, 4)); core = np.clip(1.5 - r * 2.2, 0, 1)[..., None]
+        a[..., :3] = np.array(c) + (255 - np.array(c)) * core * 0.7
+        a[..., 3] = 255 * np.clip(1.35 - r * 1.35, 0, 1)
+        save(a, 'RQHD' + tag, 8, 8)
+    print('hologram art')
+
+if __name__ == '__main__':
+    holo_art()

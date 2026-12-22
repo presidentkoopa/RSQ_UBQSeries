@@ -215,7 +215,7 @@
 >   GAPS: a UDMF map shows its name only (no drawing, no counts); items and monsters are counted by Doom's own
 >   editor numbers, so a pack's new monsters or items are not counted; the tally showed zeros (the test driver kills
 >   nothing); the title's ranking page not pictured; frame cost of 540 actors on a Quest not measured; headset unseen.
-> - **PAUSED, 23:06 (newest). START HERE NEXT TIME.** Owner 23:05: "lets pause here". 23:06, with his render 09 (the
+> - **PAUSED, 23:06 (picked up again 2026-12-22 00:10).** Owner 23:05: "lets pause here". 23:06, with his render 09 (the
 >   picture is kept at `design/arcade_systems/next/`): **"im looking for this next time we pick this upo"**: THE MAP AS
 >   A HOLOGRAM: the level as a glowing wireframe MODEL standing in the room in front of the player, seen at an angle
 >   from above, its walls with height, small lights in it, a START marker on a stalk, the name and the counts above
@@ -231,6 +231,24 @@
 >   the lamps. Rig: route 5 picks, clear, tally; five rooms of art; straight run with the shipped Miniboss unchanged.
 >   No reminders are scheduled. HOW HE WANTS THE WORK DONE is in the notes above this one: design it yourself, one job
 >   at a time, finished, no invented flavour text, the renders are a direction and their words are not his.
+> - **THE MAP AS A HOLOGRAM IS BUILT, 2026-12-22 00:30 (newest).** Owner 00:24, seeing it on the way: **"i am liking what
+>   i see!!!"**. `zscript/rsqas/hologram.zs` (`RSQAS_Hologram`, built and stepped by `RSQAS_RoomArt`): each offered map
+>   stands in the route room's new pit as a glowing wireframe model with its walls' height and its floors at their own
+>   levels; small lights for monsters (yellow) and items (blue-white), "?" over secret places, keys on stalks, START and
+>   EXIT; projector light, grid, a sheet of light passing slowly up and down; it rises from the near side to the far
+>   one. Left lane green, right lane orange; stage 1 (one map) alone, large, gold. The name on each card is now in the
+>   big chunky letters. HOW: one additive WALLSPRITE a wall (`RQH<hue><w><h>`, gen_art.py `holo_art`), FLATSPRITE sheets
+>   for the grid and light; lines snapped to a grid, doubles dropped, straight runs joined until they fit (300 walls a
+>   map, 460 for the single one). Settled pieces are taken off the tick list (`Rest`).
+>   THE ROOM (mkroom.py): the stand is 48 high in three steps; the PIT is 40 deep in two steps of 20, all black (Glow In
+>   The Dark lit concrete there cyan and washed the hologram out), with a way round it to both lanes.
+>   **UDMF maps are read now** (`RSQAS_MapData.ReadText`): two Doom II maps rewritten as UDMF gave the same lines, walls
+>   and marks as the originals (TestRig/arcade/udmf/conv.py).
+>   Rig: route 5 picks, clear, tally, 9 holograms; straight run unchanged; with Glow In The Dark + Environment.
+>   NOT known: the headset (size, how thin lines look, the look down); cost: about 1,500 pieces in a two-map room, the
+>   software rig drew it about a third slower than the room before (20 frames against 14 in the same time). If it is
+>   heavy, the first thing to go is the flat drawing on the cards (about 600 pieces, the hologram now shows the same
+>   map), but that is his call. Trap: a ZScript `Map` declared inside a loop keeps its contents between passes.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

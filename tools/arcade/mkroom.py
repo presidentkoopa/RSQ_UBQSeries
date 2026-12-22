@@ -32,6 +32,7 @@ COPIES = 13
 HALL = (-448, -256, 448, 256)
 LANES = ((-400, -208), (208, 400))      # x from, x to; y 256 to 1088
 LANE_END = 1088
+PIT = (-184, -24, 184, 224)
 GREEN, RED, WHITE, GOLD = 0x40FF80, 0xFF6030, 0xFFFFFF, 0xFFD040
 C_WHITE, C_GREEN, C_RED, C_GOLD = 'RQAC00', 'RQAC01', 'RQAC02', 'RQAC03'
 HAZARD, PANEL, RIB, PAD = '0WRNGA01', '0LGHTI01', 'OLGHTB01', '0TLPTA01'
@@ -51,12 +52,21 @@ def build():
     # ---- the hall
     m.tint = lean(0x8070FF, 0.25)
     m.R(x0, y0, x1, y1, tag=1)
-    for ya, yb in ((-176, -80), (32, 128)):                    # light panels down the middle
+    for ya, yb in ((-176, -80),):                               # a light panel over the stand (none over the pit) down the middle
         m.R(-48, ya, 48, yb, ceil=232, ctex=PANEL, tag=1, light=152)
         m.light(0, (ya + yb) // 2, 208, lean(0x8070FF, 0.4), 256)
-    # the stand, ringed in hazard stripes
-    m.R(-144, -208, 144, -48, floor=8, ftex=HAZARD, tag=2, light=255)
-    m.R(-128, -192, 128, -64, floor=16, tag=2, light=176)
+    # the stand, ringed in hazard stripes: three steps up (2026-12-22), so the eye looks down into the pit
+    m.R(-144, -208, 144, -48, floor=16, ftex=HAZARD, tag=2, light=255)
+    m.R(-128, -192, 128, -64, floor=32, tag=2, light=152)
+    m.R(-112, -176, 112, -80, floor=48, tag=2, light=176)
+    # THE PIT (2026-12-22): where the holograms of the maps stand (zscript/rsqas/hologram.zs: BASE_Z, PIT_Z and the
+    # places in roomart.zs). Two steps of 20 down, a hazard ring round it; the projectors' light is the script's. All of it is black, so that
+    # RSQ Glow In The Dark, which lights dark walls, leaves nothing bright behind the holograms. There
+    # is a way round it on both sides to the lanes, and it can be walked out of.
+    px0, py0, px1, py1 = PIT
+    m.R(px0 - 8, py0 - 8, px1 + 8, py1 + 8, ftex=HAZARD, side='RQAC10', tag=1, light=255)
+    m.R(px0, py0, px1, py1, floor=-20, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side='RQAC10', tag=1, light=96)
+    m.R(px0 + 16, py0 + 16, px1 - 16, py1 - 16, floor=-40, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side='RQAC10', tag=1, light=72)
     # a line of colour in the floor from the stand to each lane
     for (lx0, lx1), tex, sx in zip(LANES, (C_GREEN, C_RED), (-1, 1)):
         cx = (lx0 + lx1) // 2
@@ -86,7 +96,7 @@ def build():
         m.T(la - 20, y1 - 20, TALLLAMP, angle=270)
         m.T(lb + 20, y1 - 20, TALLLAMP, angle=270)
     for lx in (-112, 112):                                      # the stand's back corners
-        m.T(lx, -176, TECHLAMP, angle=90, z=0)
+        m.T(lx + (8 if lx > 0 else -8), -184, TECHLAMP, angle=90, z=0)
     # ---- the lanes: each runs north and FADES TO DARKNESS (owner 2026-12-21 19:42: "the level select corridors end in a
     # fade to darkness, once we walk in we 'end' or 'teleport' to next maop"). Rib by rib the light falls, the colour
     # line and the channels with it, and the last ribs are black: there is no end wall to see. Walking into the dark is
