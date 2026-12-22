@@ -573,13 +573,27 @@ class RSQTR_Body play
 	// A point fwd / left / up METRES from the head, in the body's frame.
 	Vector3 At(PlayerPawn pmo, double fwdMetres, double leftMetres, double upMetres)
 	{
-		double c = cos(yaw), s = sin(yaw);
-		double fx = c * fwdMetres - s * leftMetres;
-		double fy = s * fwdMetres + c * leftMetres;
-		// Rig Height, read once a tic: a body point is asked for about 30 times a tic and each read was a lookup by name
-		if (ruTic != level.maptime + 1 || ruMo != pmo) { ru = RigU(pmo); ruTic = level.maptime + 1; ruMo = pmo; }
-		return Origin(pmo) + (fx * Upm(), fy * Upm(), (upMetres + ru) * Upm() / Ps());
+		// WHAT EVERY POINT SHARES, WORKED OUT ONCE (12-22): thirty points a tic each found the origin, the heading's sine and
+		// the scale again. Kept while all it is made of stands: the tic, the body's frame (its serial), the heading, the seat,
+		// where the pawn is and looks, the headset's height
+		if (!av) av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+		if (atTic != level.maptime + 1 || atMo != pmo || atYaw != yaw || atSeat != seatOn || atPos != pmo.pos || atAng != pmo.angle
+			|| atPit != pmo.pitch || atHmd != pmo.HmdPosition.y || atEye != (pmo.player ? pmo.player.viewz : 0) || (av && atFr != av.frN))
+		{
+			// Rig Height, read once a tic: a body point is asked for about 30 times a tic and each read was a lookup by name
+			if (ruTic != level.maptime + 1 || ruMo != pmo) { ru = RigU(pmo); ruTic = level.maptime + 1; ruMo = pmo; }
+			atO = Origin(pmo);      // (may solve the body's frame: its serial is read after)
+			atTic = level.maptime + 1; atMo = pmo; atYaw = yaw; atSeat = seatOn; atPos = pmo.pos; atAng = pmo.angle;
+			atPit = pmo.pitch; atHmd = pmo.HmdPosition.y; atEye = pmo.player ? pmo.player.viewz : 0; atFr = av ? av.frN : 0;
+			atC = cos(yaw); atS = sin(yaw); atU = Upm(); atUp = atU / Ps();
+		}
+		return atO + ((atC * fwdMetres - atS * leftMetres) * atU, (atS * fwdMetres + atC * leftMetres) * atU, (upMetres + ru) * atUp);
 	}
+	transient int atTic, atFr;
+	transient PlayerPawn atMo;
+	transient bool atSeat;
+	transient double atYaw, atAng, atPit, atHmd, atEye, atC, atS, atU, atUp;
+	transient Vector3 atPos, atO;
 	transient double ru;
 	transient int ruTic;
 	transient PlayerPawn ruMo;

@@ -541,6 +541,7 @@ class RSQAV_Handler : EventHandler
 	// asks first (rig.zs WorldTick, right after its heading is turned), the body is then built from the same numbers,
 	// so a holster and the hip under it are placed from one neck in one tic.
 	transient int frTic;
+	transient int frN;      // how many times it was solved: whoever keeps a point of it looks here (body.zs At)
 	transient double frPs, frCm, frS, frHy, frHp, frFloorZ;
 	transient bool frVr, frRig;
 	transient double frStandM;
@@ -643,6 +644,7 @@ class RSQAV_Handler : EventHandler
 		double of = e.x * s + F(cvBack, 6.0) * cm;
 		frOrigin = (frNeck.x + fw.x * of, frNeck.y + fw.y * of, (frNeck.z + e.z * s + F(cvDown, 0.0) * cm) / ps);
 		frTic = level.maptime + 1;      // + 1: 0 is 'never', and the map's first tic is 0
+		frN++;
 	}
 
 	private void SolveBody(PlayerInfo p, PlayerPawn pmo)
