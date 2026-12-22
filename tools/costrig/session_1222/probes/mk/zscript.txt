@@ -1,0 +1,34 @@
+version "4.14"
+class MKSee : EventHandler
+{
+	double fa; Vector3 fp;
+	override void WorldTick()
+	{
+		let mo = players[0].mo;
+		if (level.maptime > 150 && mo) { mo.SetOrigin(fp, true); mo.vel = (0, 0, 0); }
+		if (level.maptime != 150) return; let h = RSQBL_Handler(EventHandler.Find("RSQBL_Handler"));
+		// the longest plain wall near: look for a one-sided line at least 200 long, 120 high
+		Line best; double bl = 0; Console.Printf("MK view angle %.1f", mo.angle);
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			let l = level.lines[i]; if (l.backsector || !l.frontsector) continue;
+			double hh = l.frontsector.ceilingplane.ZatPoint(l.v1.p) - l.frontsector.floorplane.ZatPoint(l.v1.p);
+			if (hh < 112 || l.delta.Length() < 128) continue;
+			String tx = TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)); if (tx.Left(4) != "STAR" && tx.Left(5) != "BROWN" && tx.Left(4) != "GRAY" && tx.Left(5) != "STONE" && tx.Left(5) != "BRICK" && tx.Left(4) != "ICKW") continue;
+			Vector2 nn = l.delta.Unit(); if (Actor.absangle(VectorAngle(-nn.y, nn.x), mo.angle) > 1) continue;
+			double sc = l.frontsector.lightlevel * 2 + min(l.delta.Length(), 400);
+			if (l.delta.x != 0 && l.delta.y != 0) sc -= 200;
+			if (sc > bl) { bl = sc; best = l; }
+		}
+		Vector2 d = best.delta.Unit(), n = (d.y, -d.x), m = best.v1.p + best.delta * 0.5;
+		double fz = best.frontsector.floorplane.ZatPoint(m);
+		mo.SetOrigin((m.x + n.x * 60, m.y + n.y * 60, fz), false); mo.pitch = 0; mo.vel = (0, 0, 0); fa = mo.angle; fp = mo.pos;
+		Console.Printf("MK wall line %d len %.0f at %.0f %.0f light %d tex %s", best.Index(), best.delta.Length(), m.x, m.y, best.frontsector.lightlevel, TexMan.GetName(best.sidedef[0].GetTexture(Side.mid)));
+		if (!h) { Console.Printf("MK no ballistics"); return; }
+		for (int r = 0; r < 4; r++) for (int c = 0; c < 6; c++)
+		{
+			double x = (c - 2.5) * 19 + frandom[mk](-4, 4), z = fz + 16 + r * 17 + frandom[mk](-3, 3);
+			h.AddMark((m.x + d.x * x + n.x * 0.5, m.y + d.y * x + n.y * 0.5, z), c == 5 ? 2 : 1, r);
+		}
+	}
+}

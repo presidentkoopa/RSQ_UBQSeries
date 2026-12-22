@@ -1,0 +1,16 @@
+version "4.14"
+class EN5 : EventHandler
+{
+	Vector3 c; Vector3 fp; double fa;
+	override void WorldTick()
+	{
+		let mo = players[0].mo; int t = level.maptime; if (!mo) return;
+		if (t == 100) { double best = 0; for (int i = 0; i < level.Sectors.Size(); i++) { let s = level.Sectors[i]; let td = s.GetFloorTerrain(0); if (!td || !td.IsLiquid || s.lines.Size() < 4) continue;
+			if (level.PointInSector(s.centerspot) != s) continue; let q = Actor.Spawn("MapSpot", (s.centerspot, s.floorplane.ZatPoint(s.centerspot))); 
+			{ int a = int(mo.angle); FLineTraceData d; q.LineTrace(a + 180, 400, 0, TRF_THRUACTORS, 40, 0, 0, d); double w = min(d.Distance, 150) + s.lightlevel * 0.1; Vector3 p = c; double b0 = best; if (d.Distance > 100 && w > best) { best = w; c = q.pos; fa = a; fp = c - (cos(a) * 84, sin(a) * 84, 0); } }
+			q.Destroy(); }
+			mo.SetOrigin(fp, false); Console.Printf("EN5 at %.0f %.0f %.0f", c.x, c.y, c.z); }
+		if (t > 100) { mo.SetOrigin(fp, false); mo.vel = (0, 0, 0); }
+		if (t > 150 && t % 9 == 0) { let a = Actor.Spawn("Clip", c + (frandom(-26, 26), frandom(-26, 26), 24)); }
+	}
+}

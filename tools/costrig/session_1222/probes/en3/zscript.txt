@@ -1,0 +1,31 @@
+version "4.14"
+class EN3 : EventHandler
+{
+	int made[24];
+	static const String N[] = { "MOBlueSplash","MOGreenSplash","MOGunkSplash","MORedSplash","MOBrownSplash","MOMilkSplash","MOPurpleSplash","MOBlackSplash","MOYellowSplash","MOBlueSplashBase","MOGreenSplashBase","MOGunkSplashBase","MORedSplashBase","MOBrownSplashBase","MOMilkSplashBase","MOPurpleSplashBase","MOBlackSplashBase","MOYellowSplashBase","MOLavaSplash","MOLavaYellow","MOLavaSmoke" };
+	void St(String w, State s) { for (int i = 0; i < 14 && s; i++) { TextureID t; bool f; Vector2 sc; [t, f, sc] = s.GetSpriteTexture(0); int x, y; [x, y] = TexMan.GetSize(t); Vector2 o = TexMan.GetScaledOffset(t); Console.Printf("EN3 %s %d: %s t%d b%d %dx%d o%.0f,%.0f", w, i, TexMan.GetName(t), s.tics, s.bFullbright, x, y, o.x, o.y); State q = s.NextState; if (q == s) break; s = q; } }
+	int drops; int pal;
+	override void WorldThingSpawned(WorldEvent e) { if (!e.Thing) return; String c = e.Thing.GetClassName(); for (int i = 0; i < 21; i++) if (c ~== N[i]) made[i]++; }
+	override void WorldTick()
+	{
+		int t = level.maptime;
+		if (t == 5) for (int i = 0; i < 21; i++)
+		{
+			String nm = N[i]; class<Actor> c = nm; if (!c) { Console.Printf("EN3 MISSING %s", N[i]); continue; }
+			let d = GetDefaultByType(c);
+			Console.Printf("EN3 %s r%.0f h%.0f g%.3f a%.2f rs%d tr%d sp%.1f m%d nb%d mi%d dr%d nt%d cp%d ds%d db%d nc%d ng%d", N[i], d.radius, d.height, d.gravity, d.alpha, d.GetRenderStyle(), int(d.translation), d.speed, d.mass, d.bNoBlockmap, d.bMissile, d.bDropoff, d.bNoTeleport, d.bCannotPush, d.bDontSplash, d.bDontBlast, d.bNoClip, d.bNoGravity);
+			St(N[i], d.SpawnState); St(N[i] .. " death", d.FindState("Death"));
+		}
+		if (t == 40 || t == 140)
+		{
+			Array<int> seen; int k = 0;
+			for (int i = 0; i < level.Sectors.Size() && k < 40; i++)
+			{
+				let s = level.Sectors[i]; TerrainDef td = s.GetFloorTerrain(0); if (!td || !td.IsLiquid || s.lines.Size() < 4) continue;
+				let a = Actor.Spawn("Clip", (s.centerspot, s.floorplane.ZatPoint(s.centerspot) + 48)); if (a && a.CurSector == s) { k++; drops++; } else if (a) a.Destroy();
+				
+			}
+		}
+		if (t == 138 || t == 238) { String o; for (int i = 0; i < 21; i++) if (made[i]) o = o .. " " .. N[i] .. "=" .. made[i]; Console.Printf("EN4 at %d: %d dropped;%s", t, drops, o); }
+	}
+}

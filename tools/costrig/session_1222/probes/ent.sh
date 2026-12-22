@@ -1,0 +1,2 @@
+cd /home/claude/rsq_ubqseries; python3 tools/costrig/build_to.py /tmp/envb Environment | tail -1; cp /tmp/envb/RSQ_Environment.pk3 /home/claude/b_main/RSQ_Environment_FIELD_EXPERIMENTAL.pk3; cd /home/claude/rig
+MAP=${MAP:-E1M1} ORDER=$PWD/oenv.txt INI=$PWD/data/qzdoom.ini timeout 280 bash /home/claude/rsq_ubqseries/tools/costrig/run.sh en1 270 "+rsenv_debug 1; $1; echo RBT_OK; quit" $2 | grep -v -i "gldefs\|drop item"; grep -a -A1 "error, .RSQ_Env" logs/en1.log | head -20; grep -a "^RSEnv\|RBT_OK\|aborted\|^EN \|^E[0-9]M" logs/en1.log | grep -v "WorldTick" | head -${N:-24}

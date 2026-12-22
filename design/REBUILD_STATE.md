@@ -1,5 +1,7 @@
 # Rebuild lane: where it stands (written 2026-12-21 23:05 EST, for whoever picks this up)
 
+**Newer: `design/HANDOFF_2026-12-22_NEW_SESSION.md`. Read that first.**
+
 Read this first, then `design/REBUILD_HANDOFF.md` (the job and its rules) and the tail of `design/REBUILD_LOG.md`
 (every decision, check and mistake, in order). This file is the short version of the log plus how to run things.
 

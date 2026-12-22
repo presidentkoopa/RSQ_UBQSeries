@@ -1,0 +1,2 @@
+version "4.14"
+class EN2 : EventHandler { override void WorldTick() { if (level.maptime != 5) return; int n = 0, b = 0, both = 0; for (int i = 0; i < level.Lines.Size(); i++) { let l = level.Lines[i]; if (!l.backsector || !l.sidedef[1] || l.sidedef[0].GetTexture(1).IsValid() || l.sidedef[1].GetTexture(1).IsValid()) continue; n++; if (l.flags & 1) { b++; if (l.flags & 2) both++; } } Console.Printf("EN2 %d see-through lines, %d shut (%d of them stop monsters too)", n, b, both); } }
