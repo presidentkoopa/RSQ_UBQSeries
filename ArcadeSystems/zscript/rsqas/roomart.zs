@@ -254,7 +254,12 @@ class RSQAS_RoomArt : RSQAS_Tally
 
 	Array<Actor> wG; Array<double> wX, wZ, wOx, wSpan; Array<int> wDir;      // both cards' tape words
 
-	override void WorldLoaded(WorldEvent e) { want = false; placed = false; phase = 0; up = false; tries = 0; rested = false; board = null; dataL = dataR = null; holoL = holoR = null; }
+	override void WorldLoaded(WorldEvent e) { Fresh(); }
+	void Fresh()
+	{
+		reveal.Clear(); marks.Clear(); glyphs.Clear(); wG.Clear(); wX.Clear(); wZ.Clear(); wOx.Clear(); wSpan.Clear(); wDir.Clear();
+		want = false; placed = false; phase = 0; up = false; tries = 0; rested = false; board = null; dataL = dataR = null; holoL = holoR = null;
+	}
 
 	void RunWords()
 	{

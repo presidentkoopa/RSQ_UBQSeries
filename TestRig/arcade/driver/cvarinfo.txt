@@ -3,3 +3,4 @@ nosave noarchive int rsqast_n = 0;
 nosave noarchive int rsqast_exit = 1;
 nosave noarchive int rsqast_die = 0;
 nosave noarchive string rsqast_at = "";
+nosave noarchive int rsqast_card = 0;

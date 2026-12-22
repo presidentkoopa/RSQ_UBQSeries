@@ -348,11 +348,17 @@ class RSQAS_Handler : EventHandler
 		Console.Printf("RSQAS room %s: stage %d of %d, left %s, right %s%s", level.MapName, run.row + 1, RSQAS_Run.ROWS, l, r, resume ? " (resume)" : "");
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	override void WorldLoaded(WorldEvent e) { Enter(false); }
+
+	// a map begins; or, `loaded`, a saved one comes back (RSQAS_Loaded below)
+	void Enter(bool loaded)
 	{
 		inRoom = IsRoom(level.MapName);
 		uPick = -1;
+		// A SAVED GAME brings its own run back: what was saved with it is what the run card says from now on (memcard.zs)
+		if (loaded && run && run.valid) run.Save();
 		run = RSQAS_Run.Load();
+		leaving = false;
 		if (!inRoom)
 		{
 			// a route map, and only that: the card says this map is being played (or was just left and is loaded again)
@@ -367,8 +373,8 @@ class RSQAS_Handler : EventHandler
 			else run = null;    // not ours: nothing is touched
 			return;
 		}
-		// THE ROOM
-		Darken();
+		// THE ROOM (a loaded one still has its lanes' dark)
+		if (!loaded) Darken();
 		if (run.valid && run.state == RSQAS_Run.CLEARED)
 		{
 			// the map just played is counted, and added to the route's totals (run.zs)
@@ -523,5 +529,24 @@ class RSQAS_Handler : EventHandler
 		double sx = align == 1 ? x - w / 2 : (align == 2 ? x - w : x);
 		double vw = W, vh = H;
 		Screen.DrawText(f, col, sx, y, s, DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
+	}
+}
+
+// A SAVED GAME LOADED: this engine calls WorldLoaded on static handlers only then (rsq_enginesurvey 23_SAVEGAMES 5), and what
+// the room draws is never in a save, so without this a save made in the room came back as an empty room (found on the rig
+// 2026-12-22, and as true of the autosave on entering it). The room is laid out again as if it had just been entered.
+class RSQAS_Loaded : StaticEventHandler
+{
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!e.IsSaveGame) return;
+		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (!h) return;
+		h.Enter(true);
+		let r = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt"));
+		if (r) r.Fresh();
+		let m = RSQAS_MemCardRoom(EventHandler.Find("RSQAS_MemCardRoom"));
+		if (m) m.Forget();
+		Console.Printf("RSQAS loaded: %s, %s", level.MapName, h.run && h.run.valid ? String.Format("stage %d, seed %d", h.run.row + 1, h.run.seed) : "no run");
 	}
 }

@@ -283,6 +283,18 @@
 > - Route map board: he asked "why does it say goal and easy and hard?" They were mine (GOAL from OutRun, EASY/HARD = the route's
 >   sorting by monster health). Told him so and offered to take them off; still on the board until he says.
 > - The plan he asked for: `design/BREAK_ROOM_TO_3.0.md`. Nothing of it is started.
+> - 2026-12-22 02:20 **THE MEMORY CARD** (`zscript/rsqas/memcard.zs`, `tools/arcade/memcard.py`; owner 02:02: "mock us up a memory
+>   card we can have [float]ing in the break room a player can touch to save, with some fanfare and i'll find a sound"; his render
+>   26). Working, not a mock: it floats at (64, -92) on the stand, turns to him, Doom's marine in its window. Touched by either
+>   hand (without a headset: by walking up to it) it saves a named game, one per run (`SavegameManager.DoSave` from
+>   `InterfaceProcess`), 26 tics after the touch, with a 4 second fanfare. **Sounds are the owner's to find**: `SNDINFO.txt`
+>   `rsqas/cardtouch` and `rsqas/cardsaved`, Doom's own standing in.
+>   **Found on the way: any save made in the room (the entry autosave too) loaded as an empty room**, because this engine gives
+>   `WorldLoaded` after a load to static handlers only. `RSQAS_Loaded` (handler.zs) lays the room out again and puts the saved run
+>   back on the run card. Rig: saved, loaded in a fresh config, saved again over itself, touched by the rig's own stand-in
+>   controller; route 5 picks, clear, tally; straight MAP01 to MAP06. Not tested: a headset; the walk-up touch (the rig always has
+>   hands); a save made on a route map in the middle of a stage; the MEMORY CARD row on the title.
+> - The rig DOES have hands: they hang 10 in front of him, 8.5 to each side, 37 up (`rsqast_at` puts them on things).
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

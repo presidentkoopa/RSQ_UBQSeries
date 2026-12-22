@@ -22,6 +22,10 @@ class RSQAST_Driver : EventHandler
 		{
 			let at = CVar.FindCVar("rsqast_at");
 			if (level.maptime == 30 && at && at.GetString() != "") { Array<String> f; at.GetString().Split(f, ","); if (f.Size() == 3) { mo.SetOrigin((f[0].ToDouble(), f[1].ToDouble(), mo.pos.z), false); mo.angle = f[2].ToDouble(); mo.A_SetAngle(f[2].ToDouble()); } }
+			// rsqast_card n: at tic n of the room the memory card is touched (the rig has no hands); it prints what it did
+			let ct = CVar.FindCVar("rsqast_card");
+			if (ct && ct.GetInt() > 0 && level.maptime == ct.GetInt()) { let mc = RSQAS_MemCardRoom(EventHandler.Find("RSQAS_MemCardRoom")); if (mc) { Console.Printf("RSQAST touches the card (phase %d)", mc.phase); mc.Begin(); } }
+			if (level.maptime == 60) Console.Printf("RSQAST hands: real %d, main %.1f %.1f %.1f, off %.1f %.1f %.1f, him %.1f %.1f %.1f", mo.OverrideAttackPosDir, mo.AttackPos.x, mo.AttackPos.y, mo.AttackPos.z, mo.OffhandPos.x, mo.OffhandPos.y, mo.OffhandPos.z, mo.pos.x, mo.pos.y, mo.pos.z);
 			if (level.maptime != 70) return;
 			String p = CVar.FindCVar("rsqast_picks").GetString();
 			let cnt = CVar.FindCVar("rsqast_n");

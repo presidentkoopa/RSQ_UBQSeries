@@ -314,7 +314,7 @@ class RSQAS_Hologram play
 		if (g) { g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHF%s.png", hue), TexMan.Type_Any); g.scale = (deep / 256, wide / 256); }       // (a flat sheet's own across runs north)
 		scan = Actor.Spawn("RSQAS_HoloFlat", (mid, BASE_Z), NO_REPLACE);
 		if (scan) { scan.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQHS%s.png", hue), TexMan.Type_Any); scan.scale = (deep / 256, wide / 256); scan.bInvisible = true; }
-		let l = DynamicLight(Actor.Spawn("PointLight", (mid, BASE_Z + 14), NO_REPLACE));
+		let l = DynamicLight(Actor.Spawn("RSQAS_CardLight", (mid, BASE_Z + 14), NO_REPLACE));
 		if (l)
 		{
 			l.args[0] = hue == "G" ? 40 : 255; l.args[1] = hue == "G" ? 255 : hue == "R" ? 90 : 190; l.args[2] = hue == "G" ? 120 : hue == "R" ? 30 : 60;
