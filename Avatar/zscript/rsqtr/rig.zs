@@ -324,9 +324,11 @@ class RSQTR_Rig : EventHandler
 	bool HandBusy(int h) const { return (h == 0 || h == 1) && hoverR[h] >= 0; }
 
 	// ---- settings ----------------------------------------------------------------
-	static double Num(String n, PlayerInfo p, double d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
-	static int Opt(String n, PlayerInfo p, int d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetInt() : d; }
-	static bool Flag(String n, PlayerInfo p, bool d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
+	// (Name, not String, 2026-12-21: every caller passes a literal, and a String parameter made the engine build and free a
+	// string and look its name up at each call; a Name literal is settled when the script is compiled)
+	static double Num(Name n, PlayerInfo p, double d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetFloat() : d; }
+	static int Opt(Name n, PlayerInfo p, int d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetInt() : d; }
+	static bool Flag(Name n, PlayerInfo p, bool d) { let c = RSQTR_CvKeep.Get(n, p); return c ? c.GetBool() : d; }
 
 	// THE SETTINGS' CVAR OBJECTS, KEPT (performance, 2026-12-03). A setting read by name (CVar.GetCVar) cost 0.5-0.9 us on the
 	// interpreted engine with the series' load order (Linux rig, 2026-12-03: the name is looked up among every cvar each
