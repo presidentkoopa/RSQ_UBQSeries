@@ -27,7 +27,7 @@
 // the world freezes instead and every change is written to the whole map in the same tic (UiTick, SetPreview, WriteNow);
 // RSQGD_Service answers "look.serial" and "seed" so RSQ GITD Neon can follow a re-roll live.
 
-class RSQGD_Handler : EventHandler
+class RSQGD_Handler : RSTL_Watcher
 {
 	const NOWRITE = 0x7FFFFFF0;            // "never written" in the last-written tables
 	const NEAR_R = 1280.0;                 // the rooms re-written first while something moves
@@ -752,13 +752,18 @@ class RSQGD_Handler : EventHandler
 	void BuildNear()
 	{
 		nearSet.Clear();
+		int n = group.Size(), ps = 0;
 		for (int p = 0; p < MAXPLAYERS; p++)
 		{
 			if (!playeringame[p] || !players[p].mo) continue;
 			Vector2 at = players[p].mo.pos.xy;
-			for (int i = 0; i < group.Size(); i++)
+			ps++;
+			for (int i = 0; i < n; i++)
 			{
-				if ((Level.Sectors[i].centerspot - at).Length() < NEAR_R && nearSet.Find(i) == nearSet.Size()) nearSet.Push(i);
+				Vector2 d = Level.Sectors[i].centerspot - at;
+				if (d.x * d.x + d.y * d.y >= NEAR_R * NEAR_R) continue;
+				if (ps > 1 && nearSet.Find(i) != nearSet.Size()) continue;      // (a second player's rooms may be in it already)
+				nearSet.Push(i);
 			}
 		}
 	}

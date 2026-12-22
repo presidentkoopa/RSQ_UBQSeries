@@ -16,7 +16,7 @@
 // to BLAST_DEPTH steps out, each cooler; the revive sweep runs out the same way, white to gold, further and faster. Each
 // room's heat drops 1 a tic, its flash 1 a tic.
 
-class RSQNE_Handler : EventHandler
+class RSQNE_Handler : RSTL_Watcher
 {
 	const SL_FLOOR = 0;     // Sector.floor
 	const SL_CEIL = 1;      // Sector.ceiling
@@ -473,12 +473,18 @@ class RSQNE_Handler : EventHandler
 		return !mo.bIsMonster && !mo.player && n.IndexOf("BARREL") >= 0;
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (told by the lighting's one watcher: rstl/events.zs RSTL_Watcher). Whether a missile explodes is its class's name alone, so it is
+	// worked out once a class: every flying bullet of a True Bullets gun came through nine searches in its name.
+	transient Map<Name, int> boomOf;
+	override void Spawned(Actor mo)
 	{
-		let mo = e.Thing;
-		if (!mo || !cBlast) return;
-		if (mo.GetClassName() == 'RSQGN_Boom') { Blast(mo.pos); return; }
-		if (mo.bMissile && Explosive(mo)) shots.Push(mo);
+		if (!cBlast) return;
+		Name n = mo.GetClassName();
+		if (n == 'RSQGN_Boom') { Blast(mo.pos); return; }
+		if (!mo.bMissile) return;
+		int k = boomOf.GetIfExists(n);
+		if (!k) { k = Explosive(mo) ? 2 : 1; boomOf.Insert(n, k); }
+		if (k == 2) shots.Push(mo);
 	}
 
 	void WatchShots()

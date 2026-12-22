@@ -12,8 +12,30 @@
 // (field.zs). So everything here is counted and held back: a blast needs real damage (25) or a real cause, blasts
 // nearer than 96 units and 3 tics are one, no more than a ring every 6 tics, a flash from one hand every 2.
 
+// ONE WATCHER (rebuild 2026-12-22, blueprint step 8). Three handlers of this pack were called for every object the game spawned (casings,
+// smoke, blood: hundreds a second in a fight), each to look at it and mostly to let it go. Now the engine calls one, and it
+// tells the others, found by name: this pack still works without them.
+class RSTL_Watcher : EventHandler
+{
+	virtual void Spawned(Actor t) {}
+}
+
 extend class RSTL_Handler
 {
+	transient bool earsAsked;
+	transient Array<RSTL_Watcher> ears;
+	void EarsAsk()
+	{
+		earsAsked = true;
+		static const String N[] = { "RSQGD_Handler", "RSQNE_Handler" };
+		for (int i = 0; i < N.Size(); i++)
+		{
+			class<StaticEventHandler> c = N[i];
+			let w = c ? RSTL_Watcher(EventHandler.Find(c)) : null;
+			if (w) ears.Push(w);
+		}
+	}
+
 	const GV_MAX = 24;
 	const GV_FLASH = 0;
 	const GV_RING = 1;

@@ -61,7 +61,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 
 	// RSQ (GD16, 2026-11-16): the network event only when a setting it reads has moved (the shipped DarkDoomZ sent one
 	// every tic), and once a second besides, so nothing can be missed
-	ui String uiSig;
+	ui int uiI[8]; ui double uiD[2];      // the ten settings as last seen (rebuild 2026-12-22: until then written into one text and compared, every tic)
 	ui int uiAt;
 	override void UiTick() {
 		// RSQ: the weather's daylight is a setting it reads too (RSQ Environment, "sky.light")
@@ -72,9 +72,11 @@ class RSQGD_DDZ_Handler : EventHandler {
 			while (sv = it.Next()) if (sv.GetClassName() == 'RSEnv_Service') uiEnv = sv;
 		}
 		int day = (uiEnv && (rsqgd_daylight)) ? uiEnv.GetIntUI("sky.light") : 1000;
-		String s = String.Format("%d %d %d %d %f %d %d %d %d %f", ddz_mode, ddz_preset, ddz_pregain, ddz_postgain, ddz_skymode, ddz_fog, ddz_minlight, (rsqgd_enabled) ? 1 : 0, day, rsqgd_nightin);
-		if (s == uiSig && gametic < uiAt) return;
-		uiSig = s;
+		int on = rsqgd_enabled ? 1 : 0;
+		if (gametic < uiAt && uiI[0] == ddz_mode && uiI[1] == ddz_preset && uiI[2] == ddz_pregain && uiI[3] == ddz_postgain && uiD[0] == ddz_skymode
+			&& uiI[4] == ddz_fog && uiI[5] == ddz_minlight && uiI[6] == on && uiI[7] == day && uiD[1] == rsqgd_nightin) return;
+		uiI[0] = ddz_mode; uiI[1] = ddz_preset; uiI[2] = ddz_pregain; uiI[3] = ddz_postgain; uiD[0] = ddz_skymode;
+		uiI[4] = ddz_fog; uiI[5] = ddz_minlight; uiI[6] = on; uiI[7] = day; uiD[1] = rsqgd_nightin;
 		uiAt = gametic + 35;
 		EventHandler.SendNetworkEvent("UpdateLights");
 	}

@@ -80,21 +80,25 @@ extend class RSTL_Handler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		Actor t = e.Thing;
-		if (t && t.bIsMonster && mMonSeeded) { if (mMon.Size() < 8192) mMon.Push(t); else mMonSeeded = false; }      // frames.zs: the monster list (B2; past 8192 it is walked afresh)
+		if (!t) return;
+		if (!earsAsked) EarsAsk();
+		for (int k = 0; k < ears.Size(); k++) if (ears[k]) ears[k].Spawned(t);
+		if (t.bIsMonster && mMonSeeded) { if (mMon.Size() < 8192) mMon.Push(t); else mMonSeeded = false; }      // frames.zs: the monster list (B2; past 8192 it is walked afresh)
 		if (rstl_nopaint == 3) return;      // TEST
-		if (t) DirectorSpawn(t);      // director.zs: a boss is remembered
-		if (t && t.GetClassName() == 'RSQGN_Boom') { Boom(t.pos, 1.3, true); return; }
+		DirectorSpawn(t);      // director.zs: a boss is remembered
+		Name tn = t.GetClassName();
+		if (tn == 'RSQGN_Boom') { Boom(t.pos, 1.3, true); return; }
 		// LIGHTNING IS LIGHT (owner 2026-12-18 20:25, the weather plan's 1): RSQ Environment's bolt (RSEnv_Bolt, where a
 		// strike hits) is a light of the field's own for a quarter of a second, 1000 units of reach, from 160 up the
 		// bolt: it comes through the windows and doorways that face the strike and the map throws shadows in it
 		// (RF_Moving, RF_Shadow). The sky's shader is told which way the strike was (RSTLHDR x9; Environment sky.fp).
-		if (t && t.GetClassName() == 'RSEnv_Bolt' && rstl_strikelight && FieldMode())
+		if (tn == 'RSEnv_Bolt' && rstl_strikelight && FieldMode())
 		{
 			AddGlow(GV_FLASH, t.pos + (0, 0, 160), 1000, 0xC8D8FF, 9);
 			skStrikeAt = level.maptime; skStrikeXY = t.pos.xy; skStrikeZ = t.pos.z;
 			return;
 		}
-		if (!t || !t.bMissile || mAct.Size() >= DYN_TRACK || t.IsZeroDamage()) return;
+		if (!t.bMissile || mAct.Size() >= DYN_TRACK || t.IsZeroDamage()) return;
 		mAct.Push(t); mBoom.Push(0); mLit.Push(0);
 	}
 

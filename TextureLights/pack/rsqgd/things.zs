@@ -179,10 +179,10 @@ extend class RSQGD_Handler
 		return pri;
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (told by the lighting's one watcher: rstl/events.zs RSTL_Watcher)
+	override void Spawned(Actor a)
 	{
-		let a = e.thing;
-		if (!a || !(a is "Inventory") || Inventory(a).Owner) return;
+		if (!(a is "Inventory") || Inventory(a).Owner) return;
 		int col;
 		int pri = ItemKindOf(a, col);
 		if (pri < 0) return;

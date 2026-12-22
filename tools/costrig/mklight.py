@@ -8,6 +8,7 @@ REP = {'CVARINFO.rstl': T + 'CVARINFO.txt', 'zscript/rstl/frames.zs': T + 'zscri
 # Glow In The Dark's own scripts as they run in this pack: REAL SOURCE since 2026-12-22 (they were made by build_field.py laying edits on another folder).
 for _d in ('rsqgd', 'rsqne'):
     for _f in sorted(os.listdir(T + 'pack/' + _d)): REP['zscript/%s/%s' % (_d, _f)] = T + 'pack/%s/%s' % (_d, _f)
+for _f in sorted(os.listdir(T + 'zscript/rstl')): REP['zscript/rstl/' + _f] = T + 'zscript/rstl/' + _f      # (all of the lighting's own scripts too)
 GONE = {'graphics/rsqne/RSNEBEAM.png', 'sprites/rsqne/RSNRA0.png'}
 MENU_OUT = [b'tip: Over each door, in red digits: how many monsters wait close behind it.', b'Option "Door Numbers", "rstl_doornums", "OnOff"']
 # the shaders: his, with every change made to tools/field/field.glsl since his pack was built (54a8cde9a) laid on: the source's own diff, each piece at the one
