@@ -3,30 +3,31 @@
 // oscilloscope ... when we load into the map, we always hear our PSIV music unless the player goes to the radio and makes a change,
 // then their selection takes over and that music mod continues on the next map, but when we load into our map it is always ours at first."
 //
+// It is his picture 32 (sent again 13:23: "NO THE FUCK IT IS NOT"), and no words on it but the stations' names (13:24, 13:25).
 // It hangs on the break room's east wall at arm's height, across from the route map. A STATION is a music mod that is loaded: every
-// file that brings songs and no maps is one, by its own file's name, as many as there are. The first is the maps' own music.
+// file that brings songs and no maps is one, as many as there are; the maps' own music is one too.
 //   TOUCH a station: it plays, now, and on the maps from then on. Touch it again: another of its songs.
-//   THE KNOB: take hold of it (the grip) and turn it: the next station, and the next. With more than six the list moves along.
-//   Without a headset: look at a station, or the knob, from close by and press USE.
+//   THE RIGHT KNOB: take hold of it (the grip) and turn it: the next station, and the next; the needle goes along. THE LEFT KNOB: how loud.
+//   Up to four stations are the picture's four; up to six stand three high; with more than six they move along.
+//   Without a headset: look at a station, or a knob, from close by and press USE.
 // Nothing picked, it does nothing at all: every map and every music mod is as it was. It works on the maps of a route only, not in a net game.
 // The first song heard is the one picked here; each map after it draws another of the station's.
-class RSQAS_Station { String title, box; Array<String> songs; }
+class RSQAS_Station { String title, box; int look; Array<String> songs; }
 
 class RSQAS_Radio : EventHandler
 {
 	const CARD = "rsqas_radio";                 // "<file>|<song>|<1 while the song has not been on a map>"; the maps' own music is file "*"
-	const X = 444.0; const Y = -16.0; const FOOT = 12.0; const SIZE = 0.27;
-	const SEEN = 6; const TOPROW = 158.0; const HIGH = 21.5; const LEFTX = -124.0; const WIDE = 172.0;
-	const KX = 87.0; const KZ = 96.0;
-	const BARS = 58;
+	const X = 444.0; const Y = -16.0; const FOOT = 14.0; const SIZE = 0.048;       // the panel is 1740 by 1100 of these
+	const BARS = 130; const COLS = 44;
+	const KY = 999.0; const VX = 187.0; const TX = 1553.0;                          // the knobs' middles
 	Array<RSQAS_Station> st;
 	int scan;                                   // the next lump to look at, -1 done
 	Array<int> boxNo, boxSt;                    // each file met, and its station (-1 none)
 	RSQAS_Page page; Vector2 face;
-	Array<Actor> all, rowBits, bar; Actor plate[SEEN], knob;
-	int first, on, knobAt;                        // the row at the top; the station picked, -1 none; the knob's step
-	double push[SEEN];
-	bool freed[2], held[2]; double heldAt[2]; bool usedDown;
+	Array<Actor> all, rowBits, bar, col; Actor plate[6], knob, vknob, needle;
+	int first, on, knobAt, seen;                // the station at the top left; the station picked, -1 none; the knob's step; how many show
+	double push[6], needleX, vol; bool made;
+	bool freed[2]; int held[2]; double heldAt[2]; bool usedDown;
 	String loud; int songAt, tall; bool ours;
 	bool inRoom, onMap, mine; String want;
 
@@ -79,7 +80,15 @@ class RSQAS_Radio : EventHandler
 		if (scan < n) return;
 		scan = -1;
 		for (int i = st.Size() - 1; i > 0; i--) if (st[i].songs.Size() < 2) st.Delete(i);
-		for (int i = 0; i < st.Size(); i++) Console.Printf("RSQAS radio %d: %s, %d songs", i, st[i].title, st[i].songs.Size());
+		// the three of the picture first, by the names it gives them, then the maps' own music in its fourth place, then the others
+		Array<RSQAS_Station> was; was.Move(st);
+		static const String KEY[] = { "SYNTHDOOM", "YAMAHA", "SOUNDSCAPE" }; static const String CALLED[] = { "SYNTHDOOM", "YAMAHA", "COSMIC HORROR" };
+		for (int k = 0; k < 3; k++) for (int i = 1; i < was.Size(); i++) if (was[i] && was[i].box.IndexOf(KEY[k]) >= 0) { was[i].title = CALLED[k]; was[i].look = k; st.Push(was[i]); was[i] = null; break; }
+		int n4 = 4;
+		for (int i = 1; i < was.Size() && st.Size() < 3; i++) if (was[i]) { was[i].look = n4++; st.Push(was[i]); was[i] = null; }
+		was[0].look = 3; st.Push(was[0]); was[0] = null;
+		for (int i = 1; i < was.Size(); i++) if (was[i]) { was[i].look = n4++; st.Push(was[i]); }
+		for (int i = 0; i < st.Size(); i++) Console.Printf("RSQAS radio %d: %s (%s), %d songs", i, st[i].title, st[i].box, st[i].songs.Size());
 	}
 	void Begin()
 	{
@@ -108,82 +117,122 @@ class RSQAS_Radio : EventHandler
 		CVar.FindCVar(CARD).SetString(String.Format("%s|%s|1", s.box, song));
 		S_ChangeMusic(song, 0, true, true);
 		ours = song == "*"; songAt = level.maptime;
-		if (i < first) first = i; else if (i >= first + SEEN) first = i - SEEN + 1;
 		Rows();
 		if (knob) knob.A_StartSound("rsqas/boardtouch", CHAN_AUTO);
 		Console.Printf("RSQAS radio: %s, %s", s.title, song);
 	}
 
-	// ---- on the wall
-	Actor Put(String tex, double x, double z, double t, double w, double h) { let g = page.Flat("graphics/rsqas/radio/" .. tex .. ".png", x, z, t, w, h); if (g) all.Push(g); return g; }
+	// ---- on the wall: x and y as in the picture, from the panel's top left corner; t before it
+	Vector3 Spot(double x, double y, double t) { return page.At(x - 870, (1100 - y) / page.stretch, t); }
+	Actor Put(String tex, double x, double y, double t, double w, double h) { let g = page.Flat("graphics/rsqas/radio/" .. tex .. ".png", x - 870, (1100 - y) / page.stretch, t, w, h / page.stretch); if (g) all.Push(g); return g; }
 	void Hang()
 	{
 		page = new("RSQAS_Page");
 		face = (-1, 0);
 		page.mid = (X, Y, FOOT); page.near = face; page.right = (-face.y, face.x); page.facing = atan2(face.y, face.x); page.size = SIZE; page.eye = 0; page.stretch = level.pixelstretch;
-		let p = Put("RQRDP", -134, 230, 0, 268, 238);
-		for (int i = 0; i < BARS; i++) bar.Push(page.Flat("graphics/rsqas/RQSC08.png", -116 + i * 4, 192, 1.5, 4.1, 1));
-		for (int i = 0; i < BARS; i++) if (bar[i]) all.Push(bar[i]);
-		int bw; [bw, tall] = TexMan.GetSize(TexMan.CheckForTexture("graphics/rsqas/RQSC08.png", TexMan.Type_Any));
-		knob = Put("RQRDK00", KX - 37, KZ + 37 / page.stretch, 2.5, 74, 74 / page.stretch);
-		Read(); first = max(0, on - SEEN + 1);
-		Rows();
+		Put("RQRDP", -30, -30, 0, 1800, 1160);
+		for (int i = 0; i < BARS; i++) bar.Push(Put("RQRDW", 90 + i * 12, 160, 14, 12.4, 6));
+		for (int i = 0; i < COLS; i++) col.Push(Put("RQRDM00", 345 + i * 24, 909, 10, 18, 120));
+		needle = Put("RQRDN", 0, 55, 20, 40, 210);
+		vknob = Put("RQRDK00", VX - 88, KY - 88, 14, 176, 176);
+		knob = Put("RQRDK00", TX - 88, KY - 88, 14, 176, 176);
 		loud = Wads.ReadLump(Wads.CheckNumForFullName("zscript/rsqas/RSQASRM.txt"));
-		ours = true; songAt = 0;
+		Read(); Rows(); needleX = NeedleAt();
+		ours = true; songAt = 0; made = true;
 	}
+	double NeedleAt() { return on < 0 ? 100 : 100 + 1536 * (on + 0.5) / max(1, st.Size()); }      // where on the dial the needle belongs
+	double RowHigh() { return seen > 4 ? 187 : 288; }
 	void Rows()
 	{
-		static const String WHO[] = { "DoomImp", "Cacodemon", "Cyberdemon", "Revenant", "HellKnight", "Fatso", "LostSoul", "Arachnotron" };
+		static const class<Actor> WHO[] = { "Cacodemon", "Cyberdemon", "DoomImp", "HellKnight", "Revenant", "Fatso", "BaronOfHell", "Arachnotron", "Demon", "Archvile", "ZombieMan", "PainElemental" };
+		static const int TONE[] = { 0, 1, 2, 3, 4, 5 };
 		for (int i = 0; i < rowBits.Size(); i++) if (rowBits[i]) rowBits[i].Destroy();
 		rowBits.Clear();
-		for (int r = 0; r < SEEN; r++)
+		int n = st.Size();
+		seen = n > 4 ? 6 : 4;
+		if (n <= seen) first = 0;
+		else if (on >= 0) { while (on < first) first -= 2; while (on >= first + seen) first += 2; }
+		double high = seen > 4 ? 172 : 258;
+		for (int r = 0; r < 6; r++)
 		{
 			plate[r] = null;
 			int i = first + r;
-			if (i >= st.Size()) continue;
-			double z = TOPROW - r * HIGH;
-			plate[r] = page.Flat(i == on ? "graphics/rsqas/radio/RQRDL.png" : "graphics/rsqas/radio/RQRDS.png", LEFTX, z, 1.2, WIDE, 20);
+			if (r >= seen || i >= n) continue;
+			double x = r % 2 ? 882 : 55, y = 300 + (r / 2) * RowHigh();
+			int c = TONE[st[i].look % 6];
+			plate[r] = page.Flat(String.Format("graphics/rsqas/radio/RQRD%d%d%d.png", seen, c, i == on), x - 16 - 870, (1100 - y + 16) / page.stretch, 8, 835, (high + 32) / page.stretch);
 			if (plate[r]) rowBits.Push(plate[r]);
-			let d = GetDefaultByType((class<Actor>)(WHO[i % 8]));
-			TextureID x; if (d && d.SpawnState) x = RSQAS_Look.Of(d.SpawnState, 0);
-			if (x.IsValid())
+			// the monster, in the station's color, whole in the card's left end
+			let d = GetDefaultByType(WHO[st[i].look % 12]);
+			TextureID q; if (d && d.SpawnState) q = RSQAS_Look.Of(d.SpawnState, 0);
+			if (q.IsValid())
 			{
-				int w, h; [w, h] = TexMan.GetSize(x); double k = min(22.0 / w, 21.0 / h); Vector2 o = TexMan.GetScaledOffset(x);
-				let g = Actor.Spawn("RSQAS_CardGlyph", page.At(LEFTX + 14 - w * k * 0.5 + o.x * k, z - 20 + h * k - o.y * k, 3.0), NO_REPLACE);
-				if (g) { g.angle = page.facing; g.picnum = x; g.scale = (k * SIZE, k * SIZE); if (i != on) g.alpha = 0.55; rowBits.Push(g); }
+				int w, h; [w, h] = TexMan.GetSize(q); double k = min(216.0 / w, (high - 26) / h); Vector2 o = TexMan.GetScaledOffset(q);
+				let g = Actor.Spawn("RSQAS_CardGlyph", Spot(x + 122 - w * k * 0.5 + o.x * k, y + high * 0.5 - h * k * 0.5 + o.y * k, 26), NO_REPLACE);
+				if (g) { g.angle = page.facing; g.picnum = q; g.scale = (k * SIZE, k * SIZE / page.stretch); g.A_SetTranslation(String.Format("RSQASRad%d", c)); rowBits.Push(g); }
 			}
-			String s = st[i].title; double sc = min(0.5, 138.0 / (16 * max(1, int(s.Length()))));
-			page.Text(s, i == on ? "W" : "A", sc, LEFTX + 30, z - 10 + 8 * sc, 2.0, rowBits);
+			Lettered(st[i].title, x + 245, y + high * 0.5, 535, seen > 4 ? 2.4 : 3.0);
+		}
+	}
+	// a station's name, middle height y, in one line or, when it is long, in two
+	void Lettered(String s, double x, double y, double wide, double sc)
+	{
+		String b = "";
+		int n = s.Length();
+		if (n * 16 * 2.0 > wide)
+		{
+			int cut = -1;
+			for (int i = 1; i < n - 1; i++) if (s.ByteAt(i) == 32 && (cut < 0 || abs(i * 2 - n) < abs(cut * 2 - n))) cut = i;
+			if (cut > 0) { b = s.Mid(cut + 1); s = s.Left(cut); }
+		}
+		sc = min(sc, wide / (16.0 * max(1, max(int(s.Length()), int(b.Length())))));
+		double top = b == "" ? y - 8 * sc : y - 19 * sc;
+		for (int l = 0; l < 2; l++)
+		{
+			int k = rowBits.Size();
+			String t = l ? b : s;
+			if (t != "") page.Text(t, "W", sc, x - 870, (1100 - top - l * 22 * sc) / page.stretch, 22, rowBits);
+			for (; k < rowBits.Size(); k++) rowBits[k].scale.y /= page.stretch;
 		}
 	}
 
-	// ---- the hands
-	Vector3 Spot(Vector3 p) { Vector2 d = p.xy - (X, Y); return ((d dot page.right) / SIZE, (p.z - FOOT) / SIZE, d dot face); }
-	int Row(double x, double z) { if (x < LEFTX || x > LEFTX + WIDE || z > TOPROW) return -1; int r = int((TOPROW - z) / HIGH); return r < SEEN && first + r < st.Size() ? r : -1; }
+	// ---- the hands. A point of the world on the panel: x, y, and how far before it, in map units
+	Vector3 Spot3(Vector3 p) { Vector2 d = p.xy - (X, Y); return ((d dot page.right) / SIZE + 870, 1100 - (p.z - FOOT) / SIZE * page.stretch, d dot face); }
+	int Row(double x, double y)
+	{
+		if (x < 55 || x > 1685 || (x > 858 && x < 882) || y < 300 || y > 846) return -1;
+		int r = int((y - 300) / RowHigh()) * 2 + (x > 870);
+		return r < seen && first + r < st.Size() ? r : -1;
+	}
 	void Turn(int by) { int n = st.Size(); if (n < 1) return; knobAt = (knobAt + by * 2 + 24) % 24; Pick(on < 0 ? (by > 0 ? 0 : n - 1) : (on + by + n) % n); }
+	void SetVol(double v) { vol = clamp(v, 0.0, 1.0); CVar.FindCVar("rsqas_radiovol").SetFloat(vol); SetMusicVolume(vol); }
+	int Which(double x, double y, double far) { if ((x - TX) ** 2 + (y - KY) ** 2 < far * far) return 1; return (x - VX) ** 2 + (y - KY) ** 2 < far * far ? 2 : 0; }
 
 	void Feel(int i, Vector3 where, double ang, double pit)
 	{
 		Vector3 tip = where + (cos(ang) * cos(pit), sin(ang) * cos(pit), -sin(pit)) * 7;
-		Vector3 a = Spot(tip), b = Spot(where);
-		if (Row(a.x, a.y) < 0 && b.z < a.z) a = b;
-		// the knob
-		double kx = a.x - KX, kz = a.y - KZ;
-		bool near = held[i] ? abs(a.z) < 22 && kx * kx + kz * kz < 80 * 80 : abs(a.z) < 9 && kx * kx + kz * kz < 44 * 44;
-		if (near) RSQAS_Grips.Ready(i, true);
-		if (near && RSQAS_Grips.Down(i))
+		Vector3 a = Spot3(tip), b = Spot3(where);
+		if (abs(b.z) < abs(a.z)) a = b;
+		// a knob: 1 the stations', 2 how loud. Once taken it is held until the grip opens or the hand is well away
+		int w = held[i];
+		if (w) { if (abs(a.z) > 6 || abs(a.x - (w == 1 ? TX : VX)) > 320 || abs(a.y - KY) > 320) w = 0; }
+		else if (abs(a.z) < 3) w = Which(a.x, a.y, 125);
+		if (w) RSQAS_Grips.Ready(i, true);
+		if (w && RSQAS_Grips.Down(i))
 		{
-			double at = kx * kx + kz * kz > 36 ? atan2(kx, kz) : heldAt[i];        // clockwise from the top
-			if (!held[i]) { held[i] = true; heldAt[i] = at; if (knob) knob.A_StartSound("rsqas/boardtouch", CHAN_AUTO); return; }
+			double kx = a.x - (w == 1 ? TX : VX), ky = KY - a.y;
+			double at = kx * kx + ky * ky > 400 ? atan2(kx, ky) : heldAt[i];        // clockwise from the top
+			if (!held[i]) { held[i] = w; heldAt[i] = at; if (knob) knob.A_StartSound("rsqas/boardtouch", CHAN_AUTO); return; }
 			double d = Actor.DeltaAngle(heldAt[i], at);
-			if (abs(d) >= 32) { heldAt[i] = at; Turn(d > 0 ? 1 : -1); }
+			if (w == 2) { heldAt[i] = at; SetVol(vol + d / 270.0); }
+			else if (abs(d) >= 32) { heldAt[i] = at; Turn(d > 0 ? 1 : -1); }
 			return;
 		}
-		held[i] = false;
-		int r = abs(a.z) < 11 ? Row(a.x, a.y) : -1;
-		if (r < 0 || a.z > 5) { freed[i] = true; if (r >= 0) push[r] = max(push[r], 1.5); return; }
-		if (!freed[i] || a.z > 3) return;
-		freed[i] = false; push[r] = -1.0;
+		held[i] = 0;
+		int r = abs(a.z) < 3 ? Row(a.x, a.y) : -1;
+		if (r < 0 || a.z > 1.4) { freed[i] = true; if (r >= 0) push[r] = max(push[r], 1.0); return; }
+		if (!freed[i] || a.z > 0.8) return;
+		freed[i] = false; push[r] = -0.4;
 		Pick(first + r);
 	}
 	void Eye(PlayerPawn mo)
@@ -194,10 +243,11 @@ class RSQAS_Radio : EventHandler
 		double toward = -(d dot face), away = (e.xy - (X, Y)) dot face;
 		if (toward < 0.2 || away < 0 || away > 100) return;
 		double far = away / toward;
-		Vector3 p = Spot((e.xy + d * far, e.z - tan(mo.pitch) * far));
+		Vector3 p = Spot3((e.xy + d * far, e.z - tan(mo.pitch) * far));
 		int r = Row(p.x, p.y);
-		if (r >= 0) { push[r] = max(push[r], 1.5); if (press) Pick(first + r); }
-		else if (press && abs(p.x - KX) < 44 && abs(p.y - KZ) < 44) Turn(1);
+		if (r >= 0) { push[r] = max(push[r], 1.0); if (press) Pick(first + r); return; }
+		int w = press ? Which(p.x, p.y, 110) : 0;
+		if (w == 1) Turn(1); else if (w == 2) SetVol(vol < 0.05 ? 1.0 : vol - 0.1);
 	}
 
 	// how loud our own song was q tics into it, 0..1 (a script cannot hear: tools/arcade/radio_art.py measured the song beforehand)
@@ -205,21 +255,28 @@ class RSQAS_Radio : EventHandler
 	// the halls' light goes with the song (halls.zs): `late` tics behind it, and softened so that nothing flashes. Under 0: not our song
 	double Beat(int late) { if (!page || !ours) return -1; int q = level.maptime - songAt - late; return (Volume(q) + Volume(q - 3) * 2 + Volume(q - 6) * 2 + Volume(q - 9)) / 6; }
 
-	void Wave()                                 // the oscilloscope: one bright line, a piece of it to each step across
+	static Actor Show(Actor a, String n) { if (a) { let x = TexMan.CheckForTexture("graphics/rsqas/radio/" .. n .. ".png", TexMan.Type_Any); if (x.IsValid()) a.picnum = x; } return a; }
+	void Wave()                                 // the oscilloscope on the dial, one bright line; and the meter below
 	{
 		int t = level.maptime - songAt; double y0;
 		for (int i = 0; i <= BARS; i++)
 		{
 			double a, m = i - BARS * 0.5, wide = 0.35 + 0.65 * cos(m * 180 / BARS);
-			if (ours) a = 0.08 + 0.92 * Volume(t - int(abs(m)) / 6 * 3);                       // our own song: as loud as it is
-			else a = 0.45 + 0.20 * sin(t * 13.0) + 0.15 * sin(t * 5.1 + 40);                // another's cannot be known: only a wave
-			double y = 19 * a * wide * (0.62 * sin(i * 47.0 + t * 23) + 0.38 * sin(i * 101.0 - t * 37));
-			if (i && bar[i - 1])
+			if (ours) a = 0.08 + 0.92 * Volume(t - int(abs(m)) / 12 * 3);                    // our own song: as loud as it is
+			else a = 0.45 + 0.20 * sin(t * 13.0) + 0.15 * sin(t * 5.1 + 40);                 // another's cannot be known: only a wave
+			double y = 72 * a * wide * (0.62 * sin(i * 23.5 + t * 23) + 0.38 * sin(i * 50.5 - t * 37));
+			if (i && i <= bar.Size() && bar[i - 1])
 			{
-				double lo = min(y, y0) - 0.9, h = abs(y - y0) + 1.8;
-				bar[i - 1].scale.y = h * SIZE / tall; bar[i - 1].SetOrigin(page.At(-116 + (i - 1) * 4, 192 + lo + h, 1.5), true);
+				double top = min(y, y0) - 3, h = abs(y - y0) + 6;
+				bar[i - 1].scale.y = h / page.stretch * SIZE / 16; bar[i - 1].SetOrigin(Spot(90 + (i - 1) * 12, 128 + top, 14), true);
 			}
 			y0 = y;
+		}
+		if (level.maptime % 2) for (int i = 0; i < col.Size(); i++)
+		{
+			double v = ours ? Volume(t - (i % 5)) : 0.60 + 0.25 * sin(t * 13.0) * sin(t * 3.1);
+			v *= 0.62 + 0.24 * sin(i * 47.0 + t * 9) + 0.20 * sin(i * 13.0 - t * 5);
+			Show(col[i], String.Format("RQRDM%02d", clamp(int(v * 11), 1, 10)));
 		}
 	}
 
@@ -231,7 +288,9 @@ class RSQAS_Radio : EventHandler
 		inRoom = level.MapName.Left(5) ~== "RSQAR";
 		onMap = !inRoom && c && c.OnRoute();
 		if (e.IsSaveGame) return;
-		all.Clear(); bar.Clear(); rowBits.Clear(); page = null; on = -1; first = 0; want = ""; mine = false;
+		all.Clear(); bar.Clear(); col.Clear(); rowBits.Clear(); page = null; on = -1; held[0] = held[1] = 0;
+		vol = clamp(CVar.FindCVar("rsqas_radiovol").GetFloat(), 0.0, 1.0); first = 0; want = ""; mine = false;
+		if ((inRoom || onMap) && vol < 1) SetMusicVolume(vol);
 		if (inRoom || (onMap && CVar.FindCVar(CARD).GetString() != "")) Begin(); else scan = -1;
 	}
 	// a room loaded from a save: hung again
@@ -240,7 +299,8 @@ class RSQAS_Radio : EventHandler
 		if (!page) return;
 		for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy();
 		for (int i = 0; i < rowBits.Size(); i++) if (rowBits[i]) rowBits[i].Destroy();
-		all.Clear(); bar.Clear(); rowBits.Clear();
+		all.Clear(); bar.Clear(); col.Clear(); rowBits.Clear();
+		if (vol < 1) SetMusicVolume(vol);
 		Hang();
 	}
 
@@ -259,12 +319,15 @@ class RSQAS_Radio : EventHandler
 			if (!mo.OverrideAttackPosDir) Eye(mo);
 			else { Feel(0, mo.AttackPos, mo.AttackAngle, mo.AttackPitch); Feel(1, mo.OffhandPos, mo.OffhandAngle, mo.OffhandPitch); }
 		}
-		for (int r = 0; r < SEEN; r++)
+		for (int r = 0; r < 6; r++)
 		{
-			if (plate[r]) { Vector3 q = page.At(LEFTX, TOPROW - r * HIGH, 1.2 + push[r] * 1.6); plate[r].SetOrigin(q, true); }
+			if (plate[r]) plate[r].SetOrigin(Spot((r % 2 ? 882 : 55) - 16, 300 + (r / 2) * RowHigh() - 16, 8 + push[r] * 8), true);
 			push[r] *= 0.8;
 		}
-		if (knob) knob.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/radio/RQRDK%02d.png", knobAt), TexMan.Type_Any);
+		needleX += (NeedleAt() - needleX) * 0.18;
+		if (needle) needle.SetOrigin(Spot(needleX - 20, 55, 20), true);
+		Show(knob, String.Format("RQRDK%02d", knobAt));
+		Show(vknob, String.Format("RQRDK%02d", (24 + int(round((vol - 0.5) * 18))) % 24));
 	}
 
 	// ---- on a map: the station's song, and for its first seconds nobody else's (the music mods start their own as a map begins)

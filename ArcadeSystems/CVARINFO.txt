@@ -10,6 +10,7 @@ nosave string rsqas_best = "";
 nosave string rsqas_stats = "";
 // the radio's station (radio.zs)
 nosave string rsqas_radio = "";
+nosave float rsqas_radiovol = 1.0;
 // everyone he killed on the last map, for the third hall (fallen.zs)
 nosave string rsqas_fallen = "";
 // the three letters he last put on the ranking (gameover.zs)
