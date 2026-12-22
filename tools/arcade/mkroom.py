@@ -1,0 +1,192 @@
+# TOOL ONLY. Writes RSQ Arcade Systems' route room, ArcadeSystems/maps/RSQAR00.wad to RSQAR12.wad: one copy per
+# cluster number (the handoff's trap 1: a room in the leaving map's own cluster shows no story text).
+#
+# THE ROOM, IN THE TUTORIAL'S LOOK (owner 2026-12-21 19:11: "look at mod RSQ Control and it's training room, use that
+# as an inspriation"; 18:58, of the bare first room: "those renders i sent you promised a big game"). The Tutorial's
+# six rules (tools/classroom/gen_classroom.py), kept here:
+#   the same clean OTEX tile over the dark hex floor, the rooms dark, so RSQ Glow In The Dark carries the colour
+#   a COLOUR LINE round the walls at 98..114: white in the hall, green down the left lane, red down the right one
+#   the words are that colour (the handler's letters, the series' Score Small, on black boards with a white frame)
+#   orange hazard stripes ring the stand, the lanes' mouths and the pads, and nothing else
+#   the floor shows what a lane is: the left lane runs between two channels of nukage, the right one of lava
+#   light panels in the ceiling, light ribs on the walls with a small light in the place's colour, tech lamps
+# LIFE (owner 19:25: "spice up the room more, some life. a lamp maybe?"): tech lamps flank the boards, the lanes' mouths
+# and the stand; the liquids move (ANIMDEFS.txt); the floor's colour lines swell and fall slowly; the boards' words type themselves in (the handler).
+# A HALL and TWO LANES (render 04, "the fork in world"): the lanes run 832 units north into darkness, ribbed every 128
+# units (a rib of light on each wall and the ceiling dropped across), which is what gives them a vanishing point. A line of
+# colour in the hall's floor runs from the stand to each lane.
+#
+# Nothing is a line special and nothing hurts: zscript/rsqas/handler.zs reads where the player stands. Its copies of
+# the numbers here: LANE_* and the boards' places (BOARD_*).
+#   python3 tools/arcade/mkroom.py [OTEX pk3 folder, unpacked]
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rectmap import RectMap  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MOD = os.path.normpath(os.path.join(HERE, '..', '..', 'ArcadeSystems'))
+OUT = os.path.join(MOD, 'maps')
+COPIES = 13
+HALL = (-448, -256, 448, 256)
+LANES = ((-400, -208), (208, 400))      # x from, x to; y 256 to 1088
+LANE_END = 1088
+BAY = 96                # a hall's posts and beam come every BAY units
+PIT = (-184, -24, 184, 224)
+C_WHITE, C_GREEN, C_RED, C_GOLD = 'RQAC00', 'RQAC01', 'RQAC02', 'RQAC03'
+HAZARD, PANEL, RIB, PAD = '0WRNGA01', '0LGHTI01', 'OLGHTB01', '0TLPTA01'
+TECHLAMP, TALLLAMP = 86, 85
+GLOW = 8                # the sector special: its light swells and falls, slowly (nothing flashes)
+ANIMS = ('0NUKEA01', '0LAVAD01')
+
+
+def lean(rgb, share):
+    ch = [int(255 * (1 - share) + ((rgb >> sh) & 255) * share) for sh in (16, 8, 0)]
+    return (ch[0] << 16) | (ch[1] << 8) | ch[2]
+
+
+def build():
+    m = RectMap(height=224, light=128)
+    x0, y0, x1, y1 = HALL
+    # ---- the hall
+    m.tint = lean(0x8070FF, 0.25)
+    # its floor is the halls' honeycomb, faint, in the room's own violet; its ceiling steps up from the walls to the middle,
+    # a tube along the step; its walls are lit from their feet and their tops (tools/arcade/hallart.py)
+    m.tint = None
+    low, high, floor, roof, trim, lip = 'RQXHWL', 'RQXHWU', 'RQXHWF00', 'RQXHWC', 'RQXHWT', 'RQXHWS'
+    up = dict(ceil=240, ctex=roof)
+    m.R(x0, y0, x1, y1, tag=1, ftex=floor, ctex=trim, wall=trim, side=lip, light=255)
+    m.R(x0 + 48, y0 + 48, x1 - 48, y1 - 20, tag=1, ftex=floor, side=lip, light=255, **up)
+    m.R(-48, -176, 48, -80, ceil=248, ctex=PANEL, ftex=floor, side=lip, tag=1, light=255)       # the light panel over the stand
+    # the stand, ringed in hazard stripes: three steps up (2026-12-22), so the eye looks down into the pit
+    m.R(-144, -208, 144, -48, floor=16, ftex=HAZARD, side=lip, tag=2, light=255, **up)
+    m.R(-128, -192, 128, -64, floor=32, ftex=trim, side=lip, tag=2, light=255, **up)
+    m.R(-112, -176, 112, -80, floor=48, ftex=trim, side=lip, tag=2, light=255, **up)
+    m.R(-48, -176, 48, -80, floor=48, ftex=trim, side=lip, ceil=248, ctex=PANEL, tag=2, light=255)
+    # THE PIT (2026-12-22): where the holograms of the maps stand (zscript/rsqas/hologram.zs: BASE_Z, PIT_Z and the
+    # places in roomart.zs). Two steps of 20 down, a hazard ring round it; the projectors' light is the script's. All of it is black, so that
+    # RSQ Glow In The Dark, which lights dark walls, leaves nothing bright behind the holograms. There
+    # is a way round it on both sides to the lanes, and it can be walked out of. The ceiling over it goes up, a tube round it.
+    px0, py0, px1, py1 = PIT
+    m.R(px0 - 8, py0 - 8, px1 + 8, py1 + 8, ftex=HAZARD, side='RQAC10', sidetop=lip, tag=1, light=255, ceil=256, ctex='RQAC10')
+    m.R(px0, py0, px1, py1, floor=-20, ceil=256, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side='RQAC10', tag=1, light=96)
+    m.R(px0 + 16, py0 + 16, px1 - 16, py1 - 16, floor=-40, ceil=256, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side='RQAC10', tag=1, light=72)
+    # a line of colour in the floor from the stand to each lane
+    for (lx0, lx1), n, sx in zip(LANES, 'GR', (-1, 1)):
+        cx = (lx0 + lx1) // 2
+        along, across = 'RQXH%sA' % n, 'RQXH%sL' % n
+        a, b = sorted((sx * 144, cx + sx * 8))
+        m.R(a, -136, b, -120, ftex=across, side=lip, tag=1, light=255, extra=' ypanningfloor = 8.0;', **up)
+        pan = ' xpanningfloor = 8.0;'
+        m.R(cx - 8, -128, cx + 8, y1 - 20, ftex=along, side=lip, tag=1, light=255, extra=pan, **up)
+        m.R(cx - 8, y1 - 20, cx + 8, y1, ftex=along, ctex=trim, side=lip, tag=1, light=255, extra=pan)
+    # the white line round the hall's walls (not across the lanes' mouths or the boards)
+    m.strip(x0 - 2, y0, x0, y1, lip, room_wall=low, over=high)
+    m.strip(x1, y0, x1 + 2, y1, lip, room_wall=low, over=high)
+    m.strip(x0, y0 - 2, -120, y0, lip, room_wall=low, over=high)
+    m.strip(120, y0 - 2, x1, y0, lip, room_wall=low, over=high)
+    for a, b in ((x0, LANES[0][0]), (LANES[0][1], -196), (196, LANES[1][0]), (LANES[1][1], x1)):
+        m.strip(a, y1, b, y1 + 2, lip, room_wall=low, over=high)
+    # the three boards in the north wall: the left lane's, the stage's, the right lane's
+    m.R(-196, y1, -36, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', side='RQAC10', wscale=4.0, woff=0)
+    m.R(-30, y1, 30, y1 + 1, floor=64, ceil=144, light=255, wall='RQABHD', side='RQAC10', wscale=4.0, woff=0)
+    m.R(36, y1, 196, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', side='RQAC10', wscale=4.0, woff=0)
+    # THE THIRD HALL, behind the stand (zscript/rsqas/fallen.zs): built as the two ahead, in the room's violet, its walk as wide as itself.
+    # MKNORTH=1 puts it in the north wall between the other two, for the test rig, whose camera only looks north.
+    north = bool(os.environ.get('MKNORTH'))
+    T = lambda q: 'RQXHV%s' % q
+    trim, lip, post = T('T'), T('S'), T('P')
+    vx0, vx1 = -96, 96
+
+    def V(xa, a, xb, b, **k):                                   # a and b: how far into the hall
+        ya, yb = (y1 + a, y1 + b) if north else (y0 - b, y0 - a)
+        m.R(xa, ya, xb, yb, tag=9, **k)
+    for k in range(8):
+        a, b = BAY * k, BAY * (k + 1)
+        lit = int(255 * max(0.0, 1.0 - k / 6.5) ** 1.25)
+        wall, aw = T('W%d' % (k % 3)), a + 11 if k == 0 else a
+        V(vx0 - 10, aw, vx0, b, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, light=lit)
+        V(vx1, aw, vx1 + 10, b, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, light=lit)
+        V(vx0, a, vx1, b, floor=0, ceil=160, ftex=T('F00'), ctex=trim, side=lip, light=lit)
+        V(vx0 + 32, a, vx1 - 32, b, floor=0, ceil=172, ftex=T('F00'), ctex=T('C'), side=lip, light=lit)
+        V(vx0 + 10, a, vx1 - 10, a + 10, floor=0, ceil=144, ftex=T('F00'), ctex=trim, side=lip, light=lit)
+        for xa, xb in ((vx0 - (10 if k else 0), vx0 + 10), (vx1 - 10, vx1 + (10 if k else 0))):
+            V(xa, a, xb, a + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, light=lit)
+    V(vx0, 0, vx1, 1, ceil=160, ftex=trim, ctex=trim, side='RQXHWT', light=200)
+    V(vx0 + 10, 1, vx1 - 10, 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, light=255)
+    m.R(-8, y0, 8, -208, ftex='RQXHVL', ctex=trim, side='RQXHWS', tag=1, light=255)     # a line in the floor to the stand
+    trim, lip = 'RQXHWT', 'RQXHWS'
+    # light ribs and lamps
+    for wx, xa, xb in ((x0, x0, x0 + 8), (x1, x1 - 8, x1)):
+        for ry in (-160, 128):
+            m.R(xa, ry - 8, xb, ry + 8, floor=224, ceil=224, tag=1, side=RIB, light=255, ftex=trim, ctex=trim)
+            m.light(xa + (12 if wx == x0 else -4), ry, 110, 0xB0A0FF, 96)
+    for lx, ly in ((x0 + 24, y0 + 24), (x1 - 24, y0 + 24)):
+        m.T(lx, ly, TALLLAMP, angle=90)
+    for lx in ((-204, 204) if north else (-204, -33, 33, 204)):                             # between and beside the boards
+        m.T(lx, y1 - 14, TECHLAMP, angle=270)
+    for (la, lb) in LANES:                                      # a tall lamp each side of each lane's mouth
+        m.T(la - 20, y1 - 20, TALLLAMP, angle=270)
+        m.T(lb + 20, y1 - 20, TALLLAMP, angle=270)
+    for lx in (-116, 116):                                      # and each side of the third's
+        m.T(lx, y0 + 20, TALLLAMP, angle=90)
+    # ---- the lanes: each runs north and FADES TO DARKNESS (owner 2026-12-21 19:42: "the level select corridors end in a
+    # fade to darkness, once we walk in we 'end' or 'teleport' to next maop"). No torches (owner 19:43). Walking into the
+    # dark is the choice (the handler's LANE_GO).
+    # NEON HALLS (owner 2026-12-22 09:07, of his render 15: "maybe something like this for our hallways, remember we have
+    # GITD and the neon shader could really kickass in this tiny room if we build enough steps and details in the walls",
+    # 09:07 "or floor or ceiling"). From the middle out: a floor of honeycomb whose light runs away into the dark, a line
+    # of light at its edge, the channel of nukage or lava, a ledge with a tube along its lip, the panelled wall set back
+    # behind it, a cornice with a tube along its lip, and a raised ceiling with one along its edge. Every BAY a pair of
+    # posts and a beam, each with its tube, and a line across the floor under them: a ring of light, eight of them, each
+    # dimmer than the last. The surfaces carry their neon painted in (tools/arcade/hallart.py); the handler of
+    # zscript/rsqas/halls.zs hangs a glowing ring on each rib and lets the light run down the hall.
+    m.tint = None
+    for (lx0, lx1), liquid, ctex, n, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), (C_GREEN, C_RED), 'GR', (5, 6)):
+        T = lambda q: 'RQXH%s%s' % (n, q)
+        trim, lip, post = T('T'), T('S'), T('P')
+        bays = (LANE_END - y1) // BAY
+        pan = ' xpanningfloor = %d.0; xpanningceiling = %d.0;' % ((-(lx0 + 32)) % 128, (-(lx0 + 32)) % 128)
+        for k in range(bays):
+            ya, yb = y1 + BAY * k, y1 + BAY * (k + 1)
+            lit = int(255 * max(0.0, 1.0 - k / (bays - 1.5)) ** 1.25)
+            over = dict(tag=tag, light=lit)
+            wall = T('W%d' % (k % 3))
+            yw = ya + 11 if k == 0 else ya                      # nothing of the hall is wider than its mouth in the room's wall
+            # the wall, set back behind a ledge and under a cornice (its lips carry the tubes)
+            m.R(lx0 - 10, yw, lx0, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
+            m.R(lx1, yw, lx1 + 10, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
+            # the channel, and the lower ceiling over it
+            m.R(lx0, ya, lx1, yb, floor=-8, ceil=160, ftex=liquid, ctex=trim, side=lip, **over)
+            # the walk, its two edges a line of light, under the raised ceiling
+            m.R(lx0 + 30, ya, lx1 - 30, yb, floor=0, ceil=160, ftex=ctex, ctex=trim, side=lip, **over)
+            m.R(lx0 + 32, ya, lx1 - 32, yb, floor=0, ceil=172, ftex=T('F00'), ctex=T('C'), side=lip, extra=pan, **over)
+            # the rib: the beam, the posts, and the line across the floor
+            m.R(lx0 + 10, ya, lx1 - 10, ya + 10, floor=-8, ceil=144, ftex=liquid, ctex=trim, side=lip, **over)
+            m.R(lx0 + 30, ya, lx1 - 30, ya + 10, floor=0, ceil=144, ftex=ctex, ctex=trim, side=lip, **over)
+            m.R(lx0 + 32, ya, lx1 - 32, ya + 10, floor=0, ceil=144, ftex=T('F00'), ctex=trim, side=lip, extra=pan, **over)
+            m.R(lx0 + 32, ya + 4, lx1 - 32, ya + 6, floor=0, ceil=144, ftex=ctex, ctex=ctex, side=lip, **over)
+            for xa, xb in ((lx0 - (10 if k else 0), lx0 + 10), (lx1 - 10, lx1 + (10 if k else 0))):
+                m.R(xa, ya, xb, ya + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, **over)
+        m.R(lx0, y1, lx1, y1 + 1, ceil=160, ftex=trim, ctex=trim, side='RQXHWT', tag=tag, light=200)     # the wall over the mouth
+        m.R(lx0 + 30, y1 + 1, lx1 - 30, y1 + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, tag=tag, light=255)     # the mouth
+    m.tint = None
+    # the players, on the stand, looking at the boards
+    m.T(0, -128, 1, angle=90)
+    for k, x in ((2, -64), (3, 64), (4, -96)):
+        m.T(x, -128, k, angle=90)
+    return m
+
+
+if __name__ == '__main__':
+    pack = sys.argv[1] if len(sys.argv) > 1 else None
+    os.makedirs(OUT, exist_ok=True)
+    m = build()
+    for c in range(COPIES):
+        n = 'RSQAR%02d' % c
+        data, (nv, nl, ns) = m.wad(n)
+        open(os.path.join(OUT, n + '.wad'), 'wb').write(data)
+    missing = m.copy_textures(pack, MOD, ANIMS)
+    print('wrote %d rooms: %d vertices, %d lines, %d sectors, %d things%s' % (COPIES, nv, nl, ns, len(m.things),
+          ('; MISSING: ' + ' '.join(missing)) if missing else ''))

@@ -1,0 +1,43 @@
+version "4.10"
+// PROBE: does writing Level.NextMap at WorldLoaded send every kind of exit to one map? (test only)
+class ICP_Handler : EventHandler
+{
+	string from;
+	override void WorldLoaded(WorldEvent e)
+	{
+		Console.Printf("ICP loaded %s stock next=%s secret=%s", level.MapName, level.NextMap, level.NextSecretMap);
+		if (level.MapName ~== "MAP05") { Console.Printf("ICP ARRIVED at the junction map"); return; }
+		level.NextMap = "MAP05"; level.NextSecretMap = "MAP05";
+		Console.Printf("ICP now next=%s secret=%s info.next=%s", level.NextMap, level.NextSecretMap, level.info ? level.info.NextMap : "?");
+	}
+	override void WorldUnloaded(WorldEvent e) { Console.Printf("ICP unloaded %s going to %s", level.MapName, e.NextMap); }
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar("icp_way");
+		if (!c || level.maptime != 40 || level.MapName ~== "MAP05") return;
+		let p = players[consoleplayer].mo;
+		int w = c.GetInt();
+		Console.Printf("ICP way %d", w);
+		if (w == 1) level.ExecuteSpecial(243, p, null, false, 0);        // Exit_Normal
+		if (w == 2) level.ExecuteSpecial(244, p, null, false, 0);        // Exit_Secret
+		if (w == 3) level.ExitLevel(0, false);
+		if (w == 4) level.SecretExitLevel(0);
+		if (w == 5)                                                     // the boss brain's own death
+		{
+			let b = Actor.Spawn("BossBrain", p.pos + (200, 0, 0));
+			if (b) b.DamageMobj(p, p, 100000, 'None');
+		}
+		if (w == 6) level.ExecuteSpecial(74, p, null, false, 7);         // Teleport_NewMap: names the map itself
+		if (w == 7)                                                     // walk through or press the map's own exit line
+		{
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				let l = level.lines[i];
+				if (l.special != 243) continue;
+				Console.Printf("ICP exit line %d activation %d", i, l.activation);
+				l.Activate(p, 0, l.activation);
+				break;
+			}
+		}
+	}
+}

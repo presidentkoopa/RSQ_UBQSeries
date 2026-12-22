@@ -1,0 +1,28 @@
+version "4.10"
+// PROBE 2 (test only): walk a route of named maps, each reached through a stand-in for the fork room (MAP05 of the IWAD)
+class ICR_Handler : EventHandler
+{
+	static int At() { let c = CVar.FindCVar("icr_card"); String s = c.GetString(); Array<String> p; s.Split(p, "|"); return p.Size() > 1 ? p[1].ToInt() : 0; }
+	override void WorldLoaded(WorldEvent e)
+	{
+		Array<String> r; CVar.FindCVar("icr_route").GetString().Split(r, ",");
+		int n = 0; let it = ThinkerIterator.Create("Actor"); Actor a; while (a = Actor(it.Next())) if (a.bIsMonster) n++;
+		Console.Printf("ICR %s \"%s\" file %s | monsters %d | health %d bullets %d | cluster %d step %d", level.MapName, level.LevelName, Wads.GetLumpFullName(max(0, Wads.CheckNumForFullName("maps/" .. level.MapName .. ".wad"))), n, players[0].mo ? players[0].mo.health : -1, players[0].mo ? players[0].mo.CountInv("Clip") : -1, level.cluster, At());
+		if (level.MapName.Left(4) != "RSQJ") { String j = String.Format("RSQJ%02d", level.cluster); if (!LevelInfo.MapExists(j)) j = "RSQJ00"; level.NextMap = j; level.NextSecretMap = j; }
+	}
+	override void WorldTick()
+	{
+		if (level.maptime != 20) return;
+		Array<String> r; CVar.FindCVar("icr_route").GetString().Split(r, ",");
+		int i = At();
+		let c = CVar.FindCVar("icr_card");
+		if (level.MapName.Left(4) == "RSQJ")
+		{
+			if (i >= r.Size()) { String pad = ""; for (int k = 0; k < 500; k++) pad = pad .. "abcdefgh"; c.SetString("done|0|" .. pad); Console.Printf("ICR ROUTE DONE, card holds %d letters", c.GetString().Length()); return; }
+			c.SetString(String.Format("run|%d", i + 1));
+			Console.Printf("ICR junction sends you to %s, exists %d", r[i], LevelInfo.MapExists(r[i]));
+			level.ChangeLevel(r[i], 0, CHANGELEVEL_NOINTERMISSION);
+		}
+		else { players[0].mo.GiveInventory("Clip", 5); level.ChangeLevel(level.NextMap, 0, CHANGELEVEL_NOINTERMISSION); }
+	}
+}

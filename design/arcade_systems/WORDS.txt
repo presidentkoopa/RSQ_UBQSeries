@@ -1,0 +1,168 @@
+# EVERY WORD A PLAYER CAN READ IN RSQ_ArcadeSystems, and who said so. Checked by tools/arcade/words.py: the pack does not build
+# with a word that is not here. A line is: the words, a tab, where they came from.
+# TO ADD ONE: the owner's own message, quoted, or his pick. Nothing else is a reason. (Owner, 2026-12-22 07:05: "who asked for that?
+# how can you STOP doing that".)
+
+# ---- HIS
+ARCADE ROUTE	his pick, 12-21 title menu option A
+CARD	the card's name (memory card)
+CONTINUE?	his: "for a continue countdown it could be useful"
+GAME START	his pick, 12-21 title menu option A
+ITEMS    %5d	his: "monsters items and secrets"
+MEMORY	the card's name (memory card)
+MEMORY CARD	his pick, 12-21 title menu option A; "mock us up a memory card"
+MEMORY CARD %02d  STAGE %d/%d  SEED %06d	the save's name in the list; shown to him 12-22 03:55
+MONSTERS %5d	his: "monsters items and secrets"
+MONSTERS %d   ITEMS %d   SECRETS %d	his: "monsters items and secrets"
+OPTION	his pick, 12-21 title menu option A
+RADIANT SILVERGUN	the series' name, as he writes it
+RADIO	his pick, 12-21 title menu option A
+RANKING	his pick, 12-21 title menu option A
+ROUTE MAP	his pick, 12-22 06:54: the board keeps ROUTE MAP, the seed and HP
+RSQ	the series' name
+SAVED	on the card he answered "nice," to, 12-22 02:39
+SECRETS  %5d	his: "monsters items and secrets"
+SEED %06d	his pick, 12-22 06:54: the board keeps ROUTE MAP, the seed and HP
+STAGE %d/%d	on the card he answered "nice," to, 12-22 02:39
+TRAINING ROOM	his: "how about an option for training room?"
+VER 2.83	his: "version 2.83"
+
+# ---- THE STAFF ROLL (STAFFROLL.txt). Its names, and the mods' own names, are checked against the CREDITS and README files by words.py; what
+# is written here is only the plain name of a kind of work, where no file has it in those words.
+CHAMPIONS ART	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+CHAMPIONS, CRITICAL SHOTS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+DESIGN AND DIRECTION	on the picture he answered 12-22 09:11: "i like that visual style there"
+DOOM IN VR	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+GRENADES AND FLARES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+HANDS, HUD AND VR MODELS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+HIT EFFECTS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+LIGHTSABER PICTURE	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+OTEX TEXTURES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SCORE LETTERS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SOUND EFFECTS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SOUND RIPS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SPRITE FIXES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SPRITE RIPS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+STAFF ROLL	his, 12-22 09:11: "the staff roll hasn't started yet"; the picture's title (he took off the rest of it 09:10: "get rid of the sloppy jargon at the bottom AND THE GAMES THAT RAISED US")
+THE GRAPPLE	on the picture he answered 12-22 09:11: "i like that visual style there"
+THE MARINE'S MODEL	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+THE WHIP'S PHYSICS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+TOMBSTONES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+WEAPON CODE	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+WEAPON RESOURCES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+WEAPON SPRITES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+WEAPON VOXELS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+
+# ---- NOT HIS: written by Claude before the lock, already in what he has seen. He has not picked them. None may be added here.
+%d ENEMY.  %d SECRETS.	Claude's, before 2026-12-22 07:05
+%s   STAGE %d OF %d	Claude's, before 2026-12-22 07:05
+0 draws a new route each time. Any other number gives the same route to everyone with the same maps loaded.	Claude's, before 2026-12-22 07:05
+Arcade Route	Claude's, before 2026-12-22 07:05
+Are you sure? Every RSQ mod goes back to its default settings.	Claude's, before 2026-12-22 07:05
+Are you sure? The route in progress is thrown away.	Claude's, before 2026-12-22 07:05
+CONTINUE %7d	Claude's, before 2026-12-22 07:05
+CREDITS 00	Claude's, before 2026-12-22 07:05
+DOOM ARCADE VR	Claude's, before 2026-12-22 07:05
+ENEMY    %7d	Claude's, before 2026-12-22 07:05
+ENEMY %5s	Claude's, before 2026-12-22 07:05
+ENEMY %d  HP %d	Claude's, before 2026-12-22 07:05
+EXIT	Claude's, before 2026-12-22 07:05
+Every map of a route starts with the pistol and full health. Off: what you carry comes with you.	Claude's, before 2026-12-22 07:05
+GAME OVER	Claude's, before 2026-12-22 07:05
+LOAD A MAP PACK	Claude's, before 2026-12-22 07:05
+MAP CHECK %02d/%02d	Claude's, before 2026-12-22 07:05
+MAPS %04d	Claude's, before 2026-12-22 07:05
+NO MAPS	Claude's, before 2026-12-22 07:05
+NO RECORD	Claude's, before 2026-12-22 07:05
+New Route	Claude's, before 2026-12-22 07:05
+PLEASE WAIT	Claude's, before 2026-12-22 07:05
+PRESS ANY BUTTON	Claude's, before 2026-12-22 07:05
+PRESS FIRE	Claude's, before 2026-12-22 07:05
+Pistol Start	Claude's, before 2026-12-22 07:05
+Puts every RSQ Arcade Systems setting back to its default. The saved route is kept.	Claude's, before 2026-12-22 07:05
+Puts every RSQ mod back to its default settings. Asks first.	Claude's, before 2026-12-22 07:05
+RADIANT SILVERGUN OPTIONS	Claude's, before 2026-12-22 07:05
+RANK  NAME     SCORE  ROUTE	Claude's, before 2026-12-22 07:05
+RANK NAME   SCORE ROUTE	Claude's, before 2026-12-22 07:05
+ROUTE CLEAR	Claude's, before 2026-12-22 07:05
+ROUTE CLEAR   SEED %06d	Claude's, before 2026-12-22 07:05
+RSQ ARCADE SYSTEMS	Claude's, before 2026-12-22 07:05
+RSQ ARCADE SYSTEMS: TEST AND DEBUG	Claude's, before 2026-12-22 07:05
+RSQ Arcade Systems	Claude's, before 2026-12-22 07:05
+Radiant Silvergun Options	Claude's, before 2026-12-22 07:05
+Reset All	Claude's, before 2026-12-22 07:05
+Reset All RSQ Mods to Default	Claude's, before 2026-12-22 07:05
+Reset all RSQ Arcade Systems settings?	Claude's, before 2026-12-22 07:05
+Route Room	Claude's, before 2026-12-22 07:05
+SCORE    %7d	Claude's, before 2026-12-22 07:05
+STAGE	Claude's, before 2026-12-22 07:05
+STAGE    %7s	Claude's, before 2026-12-22 07:05
+STAGE %d	Claude's, before 2026-12-22 07:05
+START	Claude's, before 2026-12-22 07:05
+Start the route from New Game: pick Arcade Route. This row throws the saved route away, and the next one is drawn fresh.	Claude's, before 2026-12-22 07:05
+TIME     %7s	Claude's, before 2026-12-22 07:05
+TIME  %5s	Claude's, before 2026-12-22 07:05
+Test and Debug	Claude's, before 2026-12-22 07:05
+The arcade route: five maps picked from whatever you loaded, a choice of two after each one.	Claude's, before 2026-12-22 07:05
+The route's seed, for testing and for sharing a route.	Claude's, before 2026-12-22 07:05
+UBQ SERIES	Claude's, before 2026-12-22 07:05
+
+# ---- NOT WORDS: names the engine reads, never shown
+BLUDA0	a name in the code
+BLUDB0	a name in the code
+BLUDC0	a name in the code
+GHIJKLMNOP	frames of a sprite
+STAFFROLL.txt	a file's name
+ACCENT	a name in the code
+BEHAVIOR	a name in the code
+BLOCKMAP	a name in the code
+GunBonsaiOVR detected. Mod features unlocked via upgrades.	a name in the code
+ICON	a name in the code
+LINEDEFS	a name in the code
+MEDIA0	a name in the code
+NODES	a name in the code
+REJECT	a name in the code
+RSQ Arcade Tutorial	a name in the code
+RSQAR	a name in the code
+RSQCLASS	a name in the code
+RSTIP_	a name in the code
+SECTORS	a name in the code
+SEGS	a name in the code
+SIDEDEFS	a name in the code
+SILVER	a name in the code
+SSECTORS	a name in the code
+TEXTMAP	a name in the code
+THINGS	a name in the code
+TITLEMAP	a name in the code
+TROOA1	a name in the code
+VERTEXES	a name in the code
+netevent rsqas_new	a name in the code
+stage %d, seed %d	a name in the code
+TIME	owner 2026-12-22 09:16: "total stats like time, kills, damamge, shots, jumps, crouches"
+KILLS	owner 09:16, the same
+DAMAGE	owner 09:16, the same
+SHOTS	owner 09:16, the same
+JUMPS	owner 09:16, the same
+CROUCHES	owner 09:16, the same
+HURT YOURSELF	owner's pick, card 2026-12-22 09:45
+MISSED	owner's pick, card 09:45
+WALLS PUNCHED	owner's pick, card 09:45
+LIQUID TENSION EXPERIMENT	owner's own name, card 09:45: "rename STOOD IN SLIME to Liquid Tension Experiment"
+DISTANCE COVERED	owner's own name, card 09:45: "distance covered, degrees turned, idlin', vertical drop"
+DEGREES TURNED	owner's own name, card 09:45
+IDLIN'	owner's own name, card 09:45
+VERTICAL DROP	owner's own name, card 09:45
+BLOWN BARRELS	owner's own name, card 09:45: "blown barrels, rip'd and torn, infighting, corpses disrespected"
+RIP'D AND TORN	owner's own name, card 09:45
+INFIGHTING	owner's own name, card 09:45
+CORPSES DISRESPECTED	owner's own name, card 09:45
+DOORS OPENED	owner's pick, card 09:45
+WEAPONS SWITCHED	owner's own name, card 09:45: "weapons switched, times Quicker than Dead, reloads"
+TIMES QUICKER THAN DEAD	owner's own name, card 09:45
+RELOADS	owner's own name, card 09:45
+SCORE	owner 09:16: "we enter a 3 character handle for our score"
+OG MAP MUSIC	owner 2026-12-22 09:14, of the radio: "choose Synth of Yamaha or OG Map Music for next map"
+SYNTHDOOM	owner 2026-12-22 13:23, on his picture of the radio
+YAMAHA	owner 2026-12-22 13:23, on his picture of the radio
+COSMIC HORROR	owner 2026-12-22 13:23, on his picture of the radio
+SOUNDSCAPE	not shown: part of a music mod's file name, to know it by

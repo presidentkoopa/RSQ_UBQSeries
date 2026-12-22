@@ -1,0 +1,569 @@
+// RSQ_ArcadeSystems -- STAGE 1: walk a route.
+//
+// THE ROUTE IS OPT-IN (owner 2026-12-21: "many players just want to play a mapset straight through"). This handler
+// touches a map only when the card says that this very map is the one the run is playing. Any other map (a new game on
+// MAP01, a save, a warp) is left exactly as the pack made it, and the card is left alone too.
+//
+// ON A ROUTE MAP (WorldLoaded): Level.NextMap and Level.NextSecretMap are pointed at the room, the copy whose cluster is
+// this map's (maps RSQAR00 to RSQAR12, tools/arcade/mkroom.py; MAPINFO.txt: the handoff's trap 1). Every kind of exit
+// then leads there (rig 2026-12-21: Exit_Normal, Exit_Secret, ExitLevel, SecretExitLevel, the map's own exit line, a
+// killed BossBrain; Teleport_NewMap goes where the map says, and such maps are rare).
+//
+// IN THE ROOM: the two lanes off the north wall are the two maps of the next row, the easier on the left (green), the
+// harder on the right (red). Each lane has the map's board beside it, and runs into darkness: walking into the dark picks it. With no run on the card, or a finished one, a new route is built first: the loaded maps are
+// drawn by the seed, a few counted each tic (roomart.zs RSQAS_MapData), the fifteen kept sorted from the least health to the most.
+// ONE LETTER OF THE ROOM'S BOARDS. The series' Score Small letters (Visual Rewards' QWSW, the letters the Tutorial's
+// boards are drawn in), a letter an actor, standing flat against its board at full brightness. The boards themselves
+// are wall textures (tools/arcade/gen_art.py); only what changes from stage to stage is made of these. A real sprite
+// name on purpose (an actor on TNT1 is thrown out before the renderer looks at it); the letter is its picnum.
+class RSQAS_Glyph : Actor
+{
+	Default
+	{
+		Radius 1;
+		Height 1;
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOTELEPORT
+		+DONTSPLASH
+		+NOTONAUTOMAP
+		+WALLSPRITE
+		+BRIGHT
+	}
+	States
+	{
+	Spawn:
+		BAL1 A -1;
+		Stop;
+	}
+}
+
+// A SHEET OF DARK across a lane. The lanes fade to darkness by their light, but RSQ Glow In The Dark lights dark rooms'
+// walls all the more, so the dark is also laid in the air: a row of these thin black sheets, each letting most of what
+// is behind it through, ends in black whatever the walls do.
+class RSQAS_Dark : RSQAS_Glyph
+{
+	Default
+	{
+		-BRIGHT
+		RenderStyle "Translucent";
+		Alpha 0.38;
+	}
+}
+
+class RSQAS_Handler : EventHandler
+{
+	const ROOM = "RSQAR";
+	const ROOMS = 13;
+	const SAMPLE = 60;          // maps read for one route
+	const PER_TIC = 3;          // of them a tic (a UDMF map's text is slow to read in script)
+	const END_WAIT = 35 * 18;    // the finished route's tally and ranking stay this long, then the staff roll plays
+	// THE ROOM (tools/arcade/mkroom.py): the two lanes' boxes and the three boards in the hall's north wall (y 256)
+	const LANE_L0 = -400.0; const LANE_L1 = -208.0;
+	const LANE_R0 = 208.0;  const LANE_R1 = 400.0;
+	const LANE_Y = 272.0;       // past the mouth: the lane's board goes white
+	const LANE_GO = 560.0;      // into the dark: the choice is made (owner 2026-12-21 19:42: walking in takes you)
+	const BOARD_Y = 256.5;      // in the boards' recess (its back is y 257)
+	const BOARD_LX = -116.0; const BOARD_RX = 116.0;    // the lane boards' middles; each is 160 wide, 64..144 up
+	const BOARD_W = 146.0;      // the widest a line may be on one
+	Array<Actor> signHead, signLeft, signRight;
+	// THE WORDS TYPE THEMSELVES IN (the handoff's rule for every arcade screen: letters land one at a time, nothing
+	// blinks): a line's letters are made hidden and shown TYPE_RATE a tic, in the order they were made
+	const TYPE_RATE = 2;
+	Array<Actor> typing;
+	Actor cursor;               // the solid block that rides the typing (letter 127); it does not blink, it leaves
+	// THE NUMBERS ARE ALIVE (the handoff's rule): a lane's ENEMY and HP figures race, then lock one digit at a time from
+	// the left. num*: the true line, how many of its digits are locked, and the letters now on the board.
+	const LOCK_EVERY = 5;       // tics between one digit locking and the next
+	const RACE_EVERY = 2;       // tics between two changes of the racing digits
+	String numLeft, numRight;
+	int lockLeft, lockRight, numStart;
+	Array<Actor> numL, numR;
+	int signPick;               // the lane whose sign is white now (-1 none)
+	bool typeNext;              // the lines made now type themselves in (a new stage), or stand at once (a colour change)
+
+	// the room's state, play side
+	bool inRoom;
+	RSQAS_Run run;
+	int prevCol;                // the column of the map just played (the offer is prevCol and prevCol + 1)
+	bool resume;                // the card said PLAYING: both alcoves go back to that map
+	bool building;
+	Array<String> cand;         // maps still to read
+	Array<String> gotNm;        // maps read and kept
+	Array<int> gotMon;
+	Array<int> gotHp;
+	int toRead, seedNow, rng;
+	int endTic;
+	bool leaving;
+	// what the overlay shows (written in play, read in ui)
+	String uHead, uSub, uLeft1, uLeft2, uLeft3, uRight1, uRight2, uRight3;
+	int uPick;                  // -1 none, 0 left, 1 right: the alcove being stood in
+
+	static clearscope bool IsRoom(String m) { return m.Left(5) ~== ROOM; }
+
+	static clearscope String RoomFor(int cluster)
+	{
+		String j = String.Format("%s%02d", ROOM, cluster);
+		return (cluster >= 0 && cluster < ROOMS && LevelInfo.MapExists(j)) ? j : String.Format("%s00", ROOM);
+	}
+
+	// ---- the route's own dice: the same seed draws the same route on every machine
+	int Dice(int n)
+	{
+		rng = (rng * 1103515245 + 12345) & 0x7fffffff;
+		return n > 0 ? (rng >> 8) % n : 0;
+	}
+
+	// a loaded map's monsters and their health, (-1, 0) when it cannot be read or nothing stands in it. Counted by this mod's own
+	// reader (roomart.zs) since 2026-12-22: it asked RSQ Miniboss, whose shipped pack does not know the question, and so every
+	// route there was in the order drawn, not from easy to hard. The same skill is always counted, so a seed is one route.
+	static int, int Scan(String m, int skill = 4)
+	{
+		let d = RSQAS_MapData.Read(m, skill, true);
+		int n = d.tnum.Size();
+		if (n == 0) return -1, 0;
+		if (d.monsters == 0) return n >= 20 ? 1 : 0, n * 30;    // another game's monsters have numbers of their own: a guess by its size
+		return d.monsters, d.health;
+	}
+
+	// ---- A NEW ROUTE
+	// every loaded map a route may hold
+	static void MapList(out Array<String> all)
+	{
+		int n = LevelInfo.GetLevelInfoCount();
+		for (int i = 0; i < n; i++)
+		{
+			let li = LevelInfo.GetLevelInfo(i);
+			if (!li) continue;
+			String m = li.MapName.MakeUpper();
+			if (m == "" || IsRoom(m) || m == "RSQCLASS" || m == "TITLEMAP" || all.Find(m) < all.Size()) continue;
+			if (!LevelInfo.MapExists(m)) continue;
+			all.Push(m);
+		}
+	}
+
+	// fresh: a new draw even if a seed is set (the board was punched to pieces)
+	void BeginBuild(bool fresh = false)
+	{
+		building = true;
+		cand.Clear(); gotNm.Clear(); gotMon.Clear(); gotHp.Clear();
+		let sc = CVar.FindCVar("rsqas_seed");
+		seedNow = sc && !fresh ? sc.GetInt() : 0;
+		if (seedNow <= 0) seedNow = Random[rsqasseed](1, 999999);
+		rng = seedNow;
+		Array<String> all;
+		MapList(all);
+		// a draw of SAMPLE of them, by the seed
+		int want = min(SAMPLE, all.Size());
+		for (int i = 0; i < want; i++)
+		{
+			int k = i + Dice(all.Size() - i);
+			String t = all[i]; all[i] = all[k]; all[k] = t;
+			cand.Push(all[i]);
+		}
+		toRead = cand.Size();
+		Console.Printf("RSQAS route: seed %d, %d maps loaded, reading %d", seedNow, all.Size(), toRead);
+	}
+
+	void BuildStep()
+	{
+		for (int k = 0; k < PER_TIC && cand.Size() > 0; k++)
+		{
+			String m = cand[cand.Size() - 1];
+			cand.Pop();
+			int c, h;
+			[c, h] = Scan(m);
+			if (c <= 0) continue;                         // empty, or not readable: not a map for a route
+			gotNm.Push(m); gotMon.Push(c); gotHp.Push(h);
+		}
+		uHead = "PLEASE WAIT";
+		uSub = String.Format("MAP CHECK %02d/%02d", toRead - cand.Size(), toRead);
+		if ((toRead - cand.Size()) % 9 == 0 || cand.Size() == 0) { uLeft1 = ""; uLeft2 = ""; uLeft3 = ""; uRight1 = ""; uRight2 = ""; uRight3 = ""; Signs(); }
+		if (cand.Size() > 0) return;
+		building = false;
+		if (gotNm.Size() == 0)
+		{
+			uHead = "NO MAPS";
+			uSub = "LOAD A MAP PACK";
+			Signs();
+			Console.Printf("RSQAS route: no map with monsters could be read");
+			return;
+		}
+		// the fifteen: drawn by the seed (a short list is used round and round), then from the least health to the most
+		Array<int> pick;
+		int have = gotNm.Size();
+		Array<int> order;
+		for (int i = 0; i < have; i++) order.Push(i);
+		for (int i = 0; i < have; i++) { int k = i + Dice(have - i); int t = order[i]; order[i] = order[k]; order[k] = t; }
+		for (int i = 0; i < RSQAS_Run.COUNT; i++) pick.Push(order[i % have]);
+		for (int i = 1; i < pick.Size(); i++)
+			for (int j = i; j > 0 && gotHp[pick[j]] < gotHp[pick[j - 1]]; j--) { int t = pick[j]; pick[j] = pick[j - 1]; pick[j - 1] = t; }
+		run = new("RSQAS_Run");
+		for (int i = 0; i < RSQAS_Run.ROWS; i++) { run.path[i] = -1; run.rTics[i] = -1; }        // (nothing taken yet: the board showed a gold way up its left side)
+		run.valid = true; run.seed = seedNow; run.row = 0; run.col = 0; run.state = RSQAS_Run.CHOOSING;
+		for (int i = 0; i < pick.Size(); i++) run.maps.Push(gotNm[pick[i]]);
+		run.Save();
+		prevCol = 0; resume = false;
+		String hps = ""; for (int i = 0; i < pick.Size(); i++) hps.AppendFormat(" %s %d", gotNm[pick[i]], gotHp[pick[i]]);
+		Console.Printf("RSQAS route built: seed %d, %d maps kept of %d read:%s", seedNow, have, toRead, hps);
+		Offer();
+	}
+
+	// ---- THE LANES' DARK: sheets across each lane from where the light has gone to its end
+	void Darken()
+	{
+		TextureID black = TexMan.CheckForTexture("RQAC10", TexMan.Type_Any);
+		if (!black.IsValid()) return;
+		for (int s = 0; s < 2; s++)
+		{
+			double x0 = s == 0 ? LANE_L0 : LANE_R0, x1 = s == 0 ? LANE_L1 : LANE_R1;
+			for (double y = LANE_GO - 96; y < 1080; y += 40)
+			{
+				let d = Actor.Spawn("RSQAS_Dark", (x0, y, 176), NO_REPLACE);
+				if (!d) continue;
+				d.angle = 270;
+				d.picnum = black;
+				d.scale = ((x1 - x0) / 64.0, 192.0 / 16.0);
+			}
+		}
+	}
+
+	// ---- THE BOARDS' WORDS
+	// a line of letters centred on x, its top at z, in one of the four colours (W white, G green, R red, Y gold); `size`
+	// is the letters' height in map units (the art is 28 pixels tall), shrunk if the line is wider than `fit`
+	void Sign(out Array<Actor> into, String txt, double cx, double z, double size, String set, double fit)
+	{
+		txt = txt.MakeUpper();
+		Array<TextureID> tx; Array<double> wd;
+		double total = 0;
+		for (int i = 0; i < txt.Length(); i++)
+		{
+			int ch = txt.ByteAt(i);
+			TextureID t;
+			double w = 14;
+			if (ch > 32 && ch <= 96)
+			{
+				t = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQA%s%03d.png", set, ch), TexMan.Type_Any);
+				if (t.IsValid()) { int tw, th; [tw, th] = TexMan.GetSize(t); w = tw + 1; }
+			}
+			tx.Push(t); wd.Push(w); total += w;
+		}
+		if (total <= 0) return;
+		double scale = size / 28.0;
+		if (fit > 0 && total * scale > fit) scale = fit / total;
+		double x = cx - total * scale * 0.5;
+		for (int i = 0; i < tx.Size(); i++)
+		{
+			if (tx[i].IsValid())
+			{
+				let g = Actor.Spawn("RSQAS_Glyph", (x, BOARD_Y, z), NO_REPLACE);
+				if (g)
+				{
+					g.angle = 270; g.picnum = tx[i]; g.scale = (scale, scale);
+					into.Push(g);
+					if (typeNext) { g.bInvisible = true; typing.Push(g); }
+				}
+			}
+			x += wd[i] * scale;
+		}
+	}
+
+	void Wipe(out Array<Actor> a) { for (int i = 0; i < a.Size(); i++) if (a[i]) a[i].Destroy(); a.Clear(); }
+
+	// one lane's board: the map's name big, its lump name. (Its third line, the figures, is Numbers'.)
+	void Board(out Array<Actor> into, double cx, String l1, String l2, String set)
+	{
+		Wipe(into);
+		Sign(into, l2, cx, 136, 16, set, BOARD_W);
+		Sign(into, l1, cx, 113, 10, "W", BOARD_W);
+	}
+
+	// a figures line with its first `locked` digits true and the rest racing
+	static String Raced(String txt, int locked)
+	{
+		String o = "";
+		int seen = 0;
+		for (int i = 0; i < txt.Length(); i++)
+		{
+			int ch = txt.ByteAt(i);
+			if (ch >= 48 && ch <= 57) { o = o .. String.Format("%c", seen < locked ? ch : 48 + Random[rsqasfx](0, 9)); seen++; }
+			else o = o .. String.Format("%c", ch);
+		}
+		return o;
+	}
+
+	static int Digits(String txt)
+	{
+		int n = 0;
+		for (int i = 0; i < txt.Length(); i++) { int ch = txt.ByteAt(i); if (ch >= 48 && ch <= 57) n++; }
+		return n;
+	}
+
+	void Numbers()
+	{
+		bool was = typeNext;
+		typeNext = false;
+		Wipe(numL); Wipe(numR);
+		Sign(numL, Raced(numLeft, lockLeft), BOARD_LX, 96, 11, uPick == 0 ? "W" : "G", BOARD_W);
+		Sign(numR, Raced(numRight, lockRight), BOARD_RX, 96, 11, uPick == 1 ? "W" : "R", BOARD_W);
+		typeNext = was;
+	}
+
+	// the three boards from the u* lines. The board of the lane being stood in goes white.
+	void Signs(bool type = true)
+	{
+		typing.Clear();
+		typeNext = type;
+		Wipe(signHead);
+		Array<String> hw; uHead.Split(hw, " ");
+		// the narrow middle board (60 wide): the head's words one under another, the small line at the foot
+		double hz = 136;
+		for (int i = 0; i < hw.Size(); i++) { Sign(signHead, hw[i], 0, hz, 11, "Y", 50); hz -= 14; }
+		Sign(signHead, uSub, 0, 84, 6, "W", 50);
+		signPick = uPick;
+		Board(signLeft, BOARD_LX, uLeft1, uLeft2, uPick == 0 ? "W" : "G");
+		Board(signRight, BOARD_RX, uRight1, uRight2, uPick == 1 ? "W" : "R");
+		if (type) { numLeft = uLeft3; numRight = uRight3; lockLeft = 0; lockRight = 0; numStart = level.maptime; }
+		Numbers();
+	}
+
+	// ---- what the two alcoves hold
+	String, String, String Card(String m)
+	{
+		let li = LevelInfo.FindLevelInfo(m);
+		String nm = li ? li.LookupLevelName() : m;
+		int c, h;
+		[c, h] = Scan(m, RSQAS_RoomArt.SkillBit());
+		String l3 = c > 0 ? String.Format("ENEMY %d  HP %d", c, h) : "";
+		return m, nm.MakeUpper(), l3;
+	}
+
+	void Offer()
+	{
+		if (!run || !run.valid) return;
+		String l = resume ? run.Current() : run.Offer(prevCol, false);
+		String r = resume ? run.Current() : run.Offer(prevCol, true);
+		uHead = String.Format("STAGE %d/%d", run.row + 1, RSQAS_Run.ROWS);
+		uSub = String.Format("SEED %06d", run.seed);
+		[uLeft1, uLeft2, uLeft3] = Card(l);
+		[uRight1, uRight2, uRight3] = Card(r);
+		Signs();
+		Console.Printf("RSQAS room %s: stage %d of %d, left %s, right %s%s", level.MapName, run.row + 1, RSQAS_Run.ROWS, l, r, resume ? " (resume)" : "");
+	}
+
+	override void WorldLoaded(WorldEvent e) { Enter(false); }
+
+	// a map begins; or, `loaded`, a saved one comes back (RSQAS_Loaded below)
+	void Enter(bool loaded)
+	{
+		inRoom = IsRoom(level.MapName);
+		uPick = -1;
+		// A SAVED GAME brings its own run back: what was saved with it is what the run card says from now on (memcard.zs)
+		if (loaded && run && run.valid) run.Save();
+		run = RSQAS_Run.Load();
+		leaving = false;
+		if (!inRoom)
+		{
+			// a route map, and only that: the card says this map is being played (or was just left and is loaded again)
+			if (run.valid && (run.state == RSQAS_Run.PLAYING || run.state == RSQAS_Run.CLEARED) && run.Current() ~== level.MapName)
+			{
+				String j = RoomFor(level.cluster);
+				level.NextMap = j;
+				level.NextSecretMap = j;
+				if (run.state != RSQAS_Run.PLAYING) { run.state = RSQAS_Run.PLAYING; run.Save(); }
+				Console.Printf("RSQAS route map %s (stage %d of %d): exits lead to %s", level.MapName, run.row + 1, RSQAS_Run.ROWS, j);
+			}
+			else run = null;    // not ours: nothing is touched
+			return;
+		}
+		// THE ROOM (a loaded one still has its lanes' dark)
+		if (!loaded) Darken();
+		if (run.valid && run.state == RSQAS_Run.CLEARED)
+		{
+			// the map just played is counted, and added to the route's totals (run.zs)
+			run.tKills += run.pKills; run.tTics += run.pTics;
+			run.rTics[run.row] = run.pTics; run.rKills[run.row] = run.pKills; run.rAll[run.row] = run.pAll;
+			if (run.pScore >= 0) run.tScore = run.pScore;
+			run.pKills = 0; run.pTics = 0; run.pScore = 0; run.pAll = 0;
+			if (run.row >= RSQAS_Run.ROWS - 1)
+			{
+				run.state = RSQAS_Run.FINISHED;
+				run.Save();
+				if (!multiplayer) run.KeepBest();
+				uHead = "ROUTE CLEAR";
+				uSub = String.Format("SEED %06d", run.seed);
+				uLeft1 = ""; uLeft2 = ""; uLeft3 = ""; uRight1 = ""; uRight2 = ""; uRight3 = "";
+				endTic = level.maptime + END_WAIT;
+				Signs();
+				Console.Printf("RSQAS route clear: seed %d", run.seed);
+				return;
+			}
+			prevCol = run.col;
+			run.row++;
+			run.state = RSQAS_Run.CHOOSING;
+			run.Save();
+			resume = false;
+			Offer();
+		}
+		else if (run.valid && run.state == RSQAS_Run.CHOOSING) { prevCol = run.col; resume = false; Offer(); }
+		else if (run.valid && run.state == RSQAS_Run.PLAYING) { resume = true; Offer(); }      // the game was closed in the map
+		else BeginBuild();                                                                    // no run, or a finished one
+	}
+
+	override void WorldUnloaded(WorldEvent e)
+	{
+		// a route map left by its exit (the engine is going to the room): the room counts it when it loads. A death and
+		// a restart come through here too, and the map's own WorldLoaded then puts PLAYING back.
+		if (inRoom || !run || !run.valid || run.state != RSQAS_Run.PLAYING) return;
+		if (!(run.Current() ~== level.MapName)) return;
+		run.state = RSQAS_Run.CLEARED;
+		// the map as it stood on leaving it, for the route's totals (run.zs): the room adds it when it finds the map won
+		run.pKills = level.killed_monsters;
+		run.pAll = level.total_monsters;
+		run.pTics = level.maptime;
+		run.pScore = ScoreNow();
+		run.Save();
+	}
+
+	// RSQ Score's running total for the first player, asked by name; -1 without RSQ Score
+	static int ScoreNow()
+	{
+		let it = ServiceIterator.Find("RS_ScoreService");
+		Service sv = it ? it.Next() : null;
+		if (!sv) return -1;
+		for (int p = 0; p < MAXPLAYERS; p++) if (playeringame[p] && players[p].mo) return sv.GetInt("score", "", 0, 0, players[p].mo);
+		return -1;
+	}
+
+	// a fall on a route map is a continue used (single player; the count is shown on the tally)
+	override void PlayerDied(PlayerEvent e)
+	{
+		if (inRoom || multiplayer || !run || !run.valid || run.state != RSQAS_Run.PLAYING) return;
+		if (!(run.Current() ~== level.MapName)) return;
+		run.tCont++;
+		run.Save();
+	}
+
+	void Go(bool right)
+	{
+		if (leaving || !run || !run.valid) return;
+		if (!resume) { run.col = run.row == 0 ? 0 : prevCol + (right ? 1 : 0); }
+		if (run.row == 0 && !resume) RSQAS_Stats.Empty();
+		run.state = RSQAS_Run.PLAYING;
+		run.path[run.row] = run.col;
+		run.Save();
+		String m = run.Current();
+		if (!LevelInfo.MapExists(m))
+		{
+			Console.Printf("RSQAS route: %s is not loaded any more; the route is dropped", m);
+			RSQAS_Run.Clear();
+			BeginBuild();
+			return;
+		}
+		leaving = true;
+		int fl = CHANGELEVEL_NOINTERMISSION;
+		let ps = CVar.FindCVar("rsqas_pistolstart");
+		if (ps && ps.GetBool()) fl |= CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH;
+		Console.Printf("RSQAS room sends you to %s (stage %d of %d, %s)", m, run.row + 1, RSQAS_Run.ROWS, right ? "right" : "left");
+		level.ChangeLevel(m, 0, fl);
+	}
+
+	override void WorldTick()
+	{
+		if (!inRoom || leaving) return;
+		// the typing: the next letters are shown, and the block stands where the one after them will land
+		for (int k = 0; k < TYPE_RATE && typing.Size() > 0; k++) { if (typing[0]) typing[0].bInvisible = false; typing.Delete(0); }
+		if (typing.Size() > 0 && typing[0])
+		{
+			if (!cursor)
+			{
+				cursor = Actor.Spawn("RSQAS_Glyph", typing[0].pos, NO_REPLACE);
+				if (cursor) { cursor.angle = 270; cursor.picnum = TexMan.CheckForTexture("graphics/rsqas/RQAW127.png", TexMan.Type_Any); }
+			}
+			if (cursor) { cursor.SetOrigin(typing[0].pos, false); cursor.scale = typing[0].scale; }
+		}
+		else if (cursor) { cursor.Destroy(); cursor = null; }
+		// the figures: racing, locking one digit at a time once the words are in
+		if (!building && (numLeft != "" || numRight != ""))
+		{
+			int dl = Digits(numLeft), dr = Digits(numRight);
+			if (lockLeft < dl || lockRight < dr)
+			{
+				int age = level.maptime - numStart;
+				if (typing.Size() == 0 && age % LOCK_EVERY == 0) { if (lockLeft < dl) lockLeft++; if (lockRight < dr) lockRight++; }
+				if (age % RACE_EVERY == 0) Numbers();
+			}
+		}
+		if (building) { BuildStep(); return; }
+		if (!run || !run.valid) return;
+		if (run.state == RSQAS_Run.FINISHED)
+		{
+			if (endTic <= 0 || level.maptime < endTic) return;
+			let end = RSQAS_Tally(EventHandler.Find("RSQAS_Tally"));
+			if (end && !end.RollOver()) return;             // the staff roll plays (staffroll.zs), to its end or to a button
+			leaving = true; level.ExitLevel(0, false);      // MAPINFO: next = EndTitle
+			return;
+		}
+		// which lane a player is in, and whether one has walked on into its dark
+		int side = -1;
+		bool gone = false;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			Vector3 p = players[i].mo.pos;
+			if (p.y < LANE_Y) continue;
+			int here = (p.x > LANE_L0 && p.x < LANE_L1) ? 0 : ((p.x > LANE_R0 && p.x < LANE_R1) ? 1 : -1);
+			if (here < 0) continue;
+			if (side < 0 || p.y >= LANE_GO) side = here;
+			if (p.y >= LANE_GO) { gone = true; break; }
+		}
+		uPick = side;
+		if (side != signPick) Signs(false);
+		if (gone) Go(side == 1);
+	}
+
+	// "netevent rsqas_new": the card is cleared; in the room a new route is built at once
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "rsqas_new")) return;
+		RSQAS_Run.Clear();
+		run = null;
+		Console.Printf("RSQAS route: a new route will be drawn in the room");
+		if (inRoom && !leaving) { resume = false; BeginBuild(); }
+	}
+
+	ui void Line(Font f, String s, double x, double y, int col, int align, int W, int H)
+	{
+		if (s == "") return;
+		double w = f.StringWidth(s);
+		double sx = align == 1 ? x - w / 2 : (align == 2 ? x - w : x);
+		double vw = W, vh = H;
+		Screen.DrawText(f, col, sx, y, s, DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh, DTA_KeepRatio, true);
+	}
+}
+
+// A SAVED GAME LOADED: this engine calls WorldLoaded on static handlers only then (rsq_enginesurvey 23_SAVEGAMES 5), and what
+// the room draws is never in a save, so without this a save made in the room came back as an empty room (found on the rig
+// 2026-12-22, and as true of the autosave on entering it). The room is laid out again as if it had just been entered.
+class RSQAS_Loaded : StaticEventHandler
+{
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!e.IsSaveGame) return;
+		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (!h) return;
+		h.Enter(true);
+		let r = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt"));
+		if (r) r.Fresh();
+		let m = RSQAS_MemCardRoom(EventHandler.Find("RSQAS_MemCardRoom"));
+		if (m) m.Forget();
+		let hl = RSQAS_Halls(EventHandler.Find("RSQAS_Halls"));
+		if (hl) hl.Lay();
+		let fa = RSQAS_Fallen(EventHandler.Find("RSQAS_Fallen"));
+		if (fa && fa.up) fa.Again();
+		let ra = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
+		if (ra) ra.Again();
+		Console.Printf("RSQAS loaded: %s, %s", level.MapName, h.run && h.run.valid ? String.Format("stage %d, seed %d", h.run.row + 1, h.run.seed) : "no run");
+	}
+}

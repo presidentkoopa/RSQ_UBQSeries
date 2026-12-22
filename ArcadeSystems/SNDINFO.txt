@@ -1,0 +1,11 @@
+// RSQ_ArcadeSystems. The memory card and the hand board (zscript/rsqas/memcard.zs, handboard.zs). Doom's own sounds stand in until the owner's are found: put
+// the file in ArcadeSystems/sounds/ and its name here.
+rsqas/cardslap    DSPUNCH
+rsqas/cardouch    DSOOF
+rsqas/cardsaved   DSGETPOW
+rsqas/boardtouch  DSITMBK
+rsqas/boardslap   DSPUNCH
+rsqas/boardgo     DSTELEPT
+rsqas/boardrip    DSSWTCHX
+rsqas/boarddeal   DSSWTCHN
+rsqas/boardsmash  DSBAREXP

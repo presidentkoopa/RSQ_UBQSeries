@@ -1,0 +1,1 @@
+server int icp_way = 0;

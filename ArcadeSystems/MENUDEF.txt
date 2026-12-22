@@ -1,0 +1,62 @@
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQAS_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQASRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: The arcade route: five maps picked from whatever you loaded, a choice of two after each one.
+	Submenu "RSQ Arcade Systems", "RSQAS_Options"
+	RSQASResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+// The series' menu standard (design/MENU_STANDARD.md): the front page holds the choices a player makes; everything else
+// is on "Test and Debug". Reset All at the foot covers both.
+OptionMenu "RSQAS_Options"
+{
+	Class "RSQAS_TipMenu"
+	Title "RSQ ARCADE SYSTEMS"
+	// tip: Start the route from New Game: pick Arcade Route. This row throws the saved route away, and the next one is drawn fresh.
+	SafeCommand "New Route", "netevent rsqas_new", "Are you sure? The route in progress is thrown away."
+	// tip: Every map of a route starts with the pistol and full health. Off: what you carry comes with you.
+	Option "Pistol Start", "rsqas_pistolstart", "OnOff"
+	StaticText " "
+	// tip: The route's seed, for testing and for sharing a route.
+	Submenu "Test and Debug", "RSQAS_Test"
+	StaticText " "
+	// tip: Puts every RSQ Arcade Systems setting back to its default. The saved route is kept.
+	RSQASResetAll "Reset All", "Reset all RSQ Arcade Systems settings?"
+}
+
+OptionMenu "RSQAS_Test"
+{
+	Class "RSQAS_TipMenu"
+	Title "RSQ ARCADE SYSTEMS: TEST AND DEBUG"
+	// tip: 0 draws a new route each time. Any other number gives the same route to everyone with the same maps loaded.
+	NumberField "Seed", "rsqas_seed", 0, 999999
+}
+
+// The title screen (zscript/rsqas/mainmenu.zs): our own rows, drawn by the class over the title map. The game's own
+// main menu is replaced whole; its New Game, Load Game and Options screens are reached from our rows.
+ListMenu "MainMenu"
+{
+	Class "RSQAS_MainMenu"
+}
+
+// The ranking table, opened by the title's RANKING row (zscript/rsqas/mainmenu.zs RSQAS_RankMenu).
+ListMenu "RSQAS_Ranking"
+{
+	Class "RSQAS_RankMenu"
+}

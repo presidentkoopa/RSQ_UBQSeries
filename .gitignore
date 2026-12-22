@@ -5,7 +5,8 @@
 !weaponsets/*/*.pk3
 
 # agent worktrees (temporary, never committed)
-.claude/
+.claude/*
+!.claude/skills/
 __pycache__/
 *.pyc
 

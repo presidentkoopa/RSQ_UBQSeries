@@ -1,0 +1,271 @@
+// RSQ_ArcadeSystems -- THE TITLE SCREEN: our own main menu, drawn over the title map (maps/TITLEMAP.wad).
+// The owner's layout (2026-12-21, the mock-up he was shown and his choice of rows at 20:02): the scene on the left
+// falling to pure black on the right, the game's name in the thin letters over one white line, the rows on the black
+// side with a solid block cursor. The title screen says RADIANT SILVERGUN ("DROP THE WORD QUEST", 19:49).
+// Nothing here blinks or flashes: letters type in once, the chosen row slides out, the cursor is a solid block.
+//
+// The screen is one flat panel in the headset, taller than wide (4.0 : 4.5), so everything is laid out on an 800 x 900
+// page and stretched to the panel. The letters are textures (tools/arcade/gen_art.py thin_letters): RQTBnnn the big
+// alphabet, RQTSnnn the small one, nnn the ASCII code.
+// Nothing stands in the black half (owner 20:24: no monster there).
+//
+// THE ROWS. GAME START is Doom's own New Game (class, episode, skill). ARCADE ROUTE and TRAINING ROOM jump straight to
+// the skill question for their episode, found by name in the game's own episode list, so they work whatever else is
+// loaded; TRAINING ROOM shows only when RSQ Controls (its map's home) is loaded. MEMORY CARD is the load screen. RANKING
+// opens the table of the best five routes (RSQAS_RankMenu below; tally.zs fills it). RADIO is not built yet: it
+// shows dim and the cursor passes over it.
+class RSQAS_MainMenu : ListMenu
+{
+	const PW = 800.0;
+	const PH = 900.0;
+	const ROW_X = 480.0;
+	const ROW_Y = 644.0;
+	const ROW_H = 29.0;
+	const SLIDE_OUT = 14.0;
+
+	enum ERow { R_START, R_ROUTE, R_TRAIN, R_CARD, R_RADIO, R_RANK, R_OPTION };
+
+	Array<String> label;
+	Array<int> kind;
+	Array<bool> live;
+	int sel;
+	int age;			// tics since the menu opened: the type-in runs on it
+	double slide[16];	// each row's slide, eased
+	int routeEp, trainEp, mapCount;
+	bool boot;			// the boot screen runs first, once a session (render 54)
+	RSQAS_Session session;
+	const BOOT_END = 120;	// tics the boot screen holds
+	const BOOT_FADE = 14;	// and the tics it takes to go
+
+	override void Init(Menu parent, ListMenuDescriptor desc)
+	{
+		Super.Init(parent, desc);
+		DontDim = true;
+		DontBlur = true;
+		routeEp = FindEpisode("Arcade Route");
+		trainEp = FindEpisode("RSQ Arcade Tutorial");
+		Add("GAME START", R_START, true);
+		Add("ARCADE ROUTE", R_ROUTE, true);
+		if (trainEp >= 0) Add("TRAINING ROOM", R_TRAIN, true);
+		Add("MEMORY CARD", R_CARD, true);
+		Add("RADIO", R_RADIO, false);
+		Add("RANKING", R_RANK, true);
+		Add("OPTION", R_OPTION, true);
+		sel = (desc && desc.mSelectedItem >= 0 && desc.mSelectedItem < label.Size() && live[desc.mSelectedItem]) ? desc.mSelectedItem : 0;
+		mapCount = CountMaps();
+		session = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
+		boot = session && !session.booted;
+		if (!boot) age = 200;		// the name types in once a session, after the boot screen
+	}
+
+	void Add(String s, int k, bool on) { label.Push(s); kind.Push(k); live.Push(on); }
+
+	// The episode's number in the game's own list, by its name on the episode menu. -1: not loaded.
+	static int FindEpisode(String want)
+	{
+		let d = ListMenuDescriptor(MenuDescriptor.GetDescriptor('EpisodeMenu'));
+		if (!d) return -1;
+		for (int i = 0; i < d.mItems.Size(); i++)
+		{
+			let t = ListMenuItemTextItem(d.mItems[i]);
+			if (!t || !(StringTable.Localize(t.mText) ~== want)) continue;
+			Name a; int p;
+			[a, p] = t.GetAction();
+			return p;
+		}
+		return -1;
+	}
+
+	// Maps a player can be sent to: everything loaded but our own rooms, the title and the training room.
+	static int CountMaps()
+	{
+		int n = 0;
+		for (int i = 0; i < LevelInfo.GetLevelInfoCount(); i++)
+		{
+			let li = LevelInfo.GetLevelInfo(i);
+			if (!li) continue;
+			String m = li.MapName;
+			if (m.Left(5) ~== "RSQAR" || m ~== "TITLEMAP" || m ~== "RSQCLASS") continue;
+			if (LevelInfo.MapExists(m)) n++;
+		}
+		return n;
+	}
+
+	override void Ticker()
+	{
+		Super.Ticker();
+		age++;
+		if (boot && age >= BOOT_END + BOOT_FADE) { boot = false; age = 0; if (session) session.booted = true; }
+		for (int i = 0; i < label.Size(); i++)
+		{
+			double want = (i == sel) ? SLIDE_OUT : 0;
+			slide[i] += (want - slide[i]) * 0.35;
+		}
+		if (mDesc) mDesc.mSelectedItem = sel;
+	}
+
+	void Step(int d)
+	{
+		int n = label.Size();
+		for (int k = 0; k < n; k++)
+		{
+			sel = (sel + d + n) % n;
+			if (live[sel]) break;
+		}
+		MenuSound("menu/cursor");
+	}
+
+	override bool MenuEvent(int mkey, bool fromcontroller)
+	{
+		if (boot)
+		{
+			if (mkey == MKEY_Enter && age < BOOT_END) age = BOOT_END;		// a press skips the boot screen
+			return true;
+		}
+		if (mkey == MKEY_Up) { Step(-1); return true; }
+		if (mkey == MKEY_Down) { Step(1); return true; }
+		if (mkey == MKEY_Enter)
+		{
+			MenuSound("menu/choose");
+			int k = kind[sel];
+			if (k == R_START) Menu.SetMenu('PlayerclassMenu');
+			else if (k == R_ROUTE) { if (routeEp >= 0) Menu.SetMenu('Skillmenu', routeEp); else Menu.SetMenu('PlayerclassMenu'); }
+			else if (k == R_TRAIN) Menu.SetMenu('Skillmenu', trainEp);
+			else if (k == R_CARD) Menu.SetMenu('LoadGameMenu');
+			else if (k == R_RANK) Menu.SetMenu('RSQAS_Ranking');
+			else if (k == R_OPTION) Menu.SetMenu('OptionsMenu');
+			return true;
+		}
+		if (mkey == MKEY_Back) return true;		// the title screen is the bottom of the stack: nothing to go back to
+		return Super.MenuEvent(mkey, fromcontroller);
+	}
+
+	// One line in the thin letters. big: the game's name alphabet. n: letters typed so far (-1 all).
+	ui double Txt(String s, double x, double y, bool big, Color c, int n = -1, bool right = false)
+	{
+		double a = big ? 42.0 : 21.0;		// the advance: round(6k) + spacing (gen_art.py THIN)
+		double w = s.Length() * a;
+		if (right) x -= w - (big ? 4 : 3);
+		if (n < 0 || n > s.Length()) n = s.Length();
+		for (int i = 0; i < n; i++)
+		{
+			int ch = s.ByteAt(i);
+			if (ch == 32) continue;
+			let tx = TexMan.CheckForTexture(String.Format("RQT%s%03d", big ? "B" : "S", ch), TexMan.Type_Any);
+			if (!tx.IsValid()) continue;
+			Screen.DrawTexture(tx, false, x + i * a, y, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_Color, c);
+		}
+		return x + n * a;
+	}
+
+	// A solid box on the page.
+	ui void Box(double x, double y, double w, double h, Color c, double alpha = 1.0)
+	{
+		double sx = Screen.GetWidth() / PW, sy = Screen.GetHeight() / PH;
+		Screen.Dim(c, alpha, int(x * sx), int(y * sy), int(ceil(w * sx)), int(ceil(h * sy)));
+	}
+
+	// The page's shadowed letters (render 53): the same line once in the shadow colour, down and right, then on top.
+	ui void Shadowed(String s, double x, double y, int typed)
+	{
+		Txt(s, x + 4, y + 4, true, Color(255, 96, 72, 168), typed);
+		Txt(s, x, y, true, Color(255, 255, 255, 255), typed);
+		// SILVER in the gun's own light
+		int a = s.IndexOf("SILVER");
+		if (a >= 0 && typed > a) Txt("SILVER", x + a * 42.0, y, true, Color(255, 190, 236, 255), min(6, typed - a));
+	}
+
+	// THE BOOT SCREEN (render 54): the off-white page, the coin going into the cartridge, the series' name typed in.
+	ui void DrawBoot()
+	{
+		double a = clamp(1.0 - double(age - BOOT_END) / BOOT_FADE, 0, 1);
+		Box(0, 0, PW, PH, Color(255, 0, 0, 0));
+		Box(0, 0, PW, PH, Color(255, 236, 234, 228), a);
+		if (age < 10 || a < 1) return;
+		let tx = TexMan.CheckForTexture("RQABOOT", TexMan.Type_Any);
+		double ma = clamp((age - 10) / 16.0, 0, 1);
+		if (tx.IsValid())
+			Screen.DrawTexture(tx, false, 290, 290 + (1 - ma) * 10, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true,
+				DTA_DestWidthF, 220.0, DTA_DestHeightF, 153.0, DTA_Alpha, ma);
+		String s = "UBQ SERIES";
+		Txt(s, 400 - s.Length() * 21.0 * 0.5, 500, false, Color(255, 58, 58, 66), clamp((age - 30) / 3, 0, s.Length()));
+		if (age > 68) Txt("2026", 400 - 42, 552, false, Color(255, 58, 58, 66));
+	}
+
+	override void Drawer()
+	{
+		if (boot) { DrawBoot(); return; }
+
+		// the scene falls to black on the right
+		int x0 = int(470 * Screen.GetWidth() / PW), x1 = int(600 * Screen.GetWidth() / PW), step = max(2, (x1 - x0) / 48);
+		for (int x = x0; x < x1; x += step)
+			Screen.Dim(Color(255, 0, 0, 0), double(x + step - x0) / (x1 - x0), x, 0, min(step, x1 - x), Screen.GetHeight());
+		Screen.Dim(Color(255, 0, 0, 0), 1.0, x1, 0, Screen.GetWidth() - x1, Screen.GetHeight());
+
+		// the name types in, then the line is drawn under it from the left
+		String name = "RADIANT SILVERGUN";
+		Shadowed(name, 36, 522, min(name.Length(), age / 2));
+		double ln = clamp((age - 34) / 14.0, 0, 1);
+		Box(0, 596, PW * ln, 3, Color(255, 255, 255, 255));
+		if (ln < 1) return;
+
+		Txt("DOOM ARCADE VR", 36, 612, false, Color(255, 255, 176, 64));
+		Txt("VER 2.83", PW - 36, 612, false, Color(255, 255, 96, 72), -1, true);
+
+		for (int i = 0; i < label.Size(); i++)
+		{
+			double y = ROW_Y + i * ROW_H;
+			double x = ROW_X + slide[i];
+			if (i == sel)
+			{
+				Box(ROW_X - 10, y, 8, 24, Color(255, 255, 80, 64));
+				double e = Txt(label[i], x, y, false, Color(255, 255, 255, 255));
+				Box(e + 2, y, 17, 23, Color(255, 255, 255, 255));
+			}
+			else Txt(label[i], x, y, false, live[i] ? Color(255, 150, 150, 160) : Color(255, 70, 70, 78));
+		}
+
+		Txt(String.Format("MAPS %04d", mapCount), 36, 860, false, Color(255, 255, 255, 255));
+		Txt("CREDITS 00", PW - 36, 860, false, Color(255, 255, 208, 64), -1, true);
+	}
+}
+
+// What must outlive a map change but not the session: whether the boot screen has run.
+class RSQAS_Session : StaticEventHandler
+{
+	ui bool booted;
+}
+
+// THE RANKING, from the title: the best five finished routes (run.zs Ranking; a route goes onto it at its tally,
+// tally.zs). The columns are Radiant Silvergun's own table's: RANK NAME SCORE ROUTE. ROUTE is the goal the route
+// ended at and its seed. Any press goes back.
+class RSQAS_RankMenu : RSQAS_MainMenu
+{
+	Array<String> rkName;
+	Array<int> rkScore, rkSeed, rkGoal;
+
+	override void Init(Menu parent, ListMenuDescriptor desc)
+	{
+		Super.Init(parent, desc);
+		boot = false;
+		RSQAS_Run.Ranking(rkName, rkScore, rkSeed, rkGoal);
+	}
+
+	override bool MenuEvent(int mkey, bool fromcontroller)
+	{
+		if (mkey == MKEY_Enter || mkey == MKEY_Back) { MenuSound("menu/clear"); Close(); return true; }
+		return true;
+	}
+
+	override void Drawer()
+	{
+		Box(0, 0, PW, PH, Color(255, 0, 0, 0));
+		Txt("RANKING", 36, 120, true, Color(255, 255, 255, 255));
+		Box(0, 194, PW, 3, Color(255, 255, 255, 255));
+		Txt("RANK  NAME     SCORE  ROUTE", 36, 230, false, Color(255, 255, 176, 64));
+		if (rkName.Size() == 0) Txt("NO RECORD", 36, 290, false, Color(255, 150, 150, 160));
+		for (int i = 0; i < rkName.Size(); i++)
+			Txt(String.Format("%d     %s  %8d  %s", i + 1, rkName[i], rkScore[i], RSQAS_Run.Reached(rkGoal[i], rkSeed[i])), 36, 290 + i * 44, false, Color(255, 255, 255, 255));
+		Txt("PRESS ANY BUTTON", PW - 36, 860, false, Color(255, 150, 150, 160), -1, true);
+	}
+}

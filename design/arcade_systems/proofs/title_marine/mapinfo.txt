@@ -1,0 +1,6 @@
+map TITLEMAP "Title"
+{
+	sky1 = "SKY1"
+	music = ""
+}
+gameinfo { AddEventHandlers = "P2_Handler" }

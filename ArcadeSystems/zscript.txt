@@ -1,0 +1,26 @@
+version "4.14"
+
+// RSQ_ArcadeSystems -- the Radiant Silvergun Quest series' arcade layer, for stock QuestZDoom 17.3 (ZScript and lumps
+// only, no engine changes). STAGE 1 (owner 2026-12-21): walk a route. One bare room with two alcoves; five maps
+// picked from whatever is loaded; a straight mapset plays exactly as before. design/HANDOFF_ARCADE_SYSTEMS_2026-12-21.md
+#include "zscript/rsqas/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
+#include "zscript/rsqas/run.zs"      // RSQAS_Run: THE RUN, kept in one place (the card)
+#include "zscript/rsqas/handler.zs"  // RSQAS_Handler: builds a route, points a route map's exits at the room, runs the room
+#include "zscript/rsqas/title.zs"    // RSQAS_Title: the title map's colours (the scene behind the main menu)
+#include "zscript/rsqas/mainmenu.zs"
+#include "zscript/rsqas/stagecard.zs" // RSQAS_StageCard: the card a route map opens with (STAGE:n, the name, the count)
+#include "zscript/rsqas/staffroll.zs" // RSQAS_Roll: the staff roll after the ranking; its list is STAFFROLL.txt
+#include "zscript/rsqas/tally.zs"         // RSQAS_Tally: the end of a route: the tally, then the ranking
+#include "zscript/rsqas/routemap.zs"  // RSQAS_RouteMap: the board with all fifteen maps on the route's tree
+#include "zscript/rsqas/hologram.zs"  // RSQAS_Hologram: a map as a glowing model standing in the route room
+#include "zscript/rsqas/roomart.zs"   // RSQAS_RoomArt: the route room's two cards: each map drawn, its monsters, items and secrets
+#include "zscript/rsqas/fallmap.zs"   // RSQAS_FallMap: the continue screen's map, tilted, with the way walked and the X
+#include "zscript/rsqas/shards.zs"      // the pieces the route map breaks into (written by tools/arcade/gen_art.py)
+#include "zscript/rsqas/handboard.zs"  // RSQAS_HandBoard: the route map in the hand: touch a map to see it, slap one to go
+#include "zscript/rsqas/halls.zs"     // RSQAS_Halls: the two halls' frames of light and the swell that runs down them
+#include "zscript/rsqas/memcard.zs"   // RSQAS_MemCardRoom: the memory card floating in the break room: touch it to save
+#include "zscript/rsqas/stats.zs"     // RSQAS_Stats: what the player did over the route, counted
+#include "zscript/rsqas/gameover.zs"  // RSQAS_GameOver: GAME OVER as three panels: the count, the marine, the score and three letters
+#include "zscript/rsqas/radio.zs"  // RSQAS_Radio: the radio on the break room's wall
+#include "zscript/rsqas/fallen.zs"  // RSQAS_Fallen: the third neon hall, behind the stand, and everyone he killed on the map just left
+#include "zscript/rsqas/continue.zs"  // RSQAS_Continue: CONTINUE? 9 to 0 and GAME OVER when the player falls on a route map

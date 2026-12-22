@@ -1,0 +1,21 @@
+// RSQ Arcade Systems
+// THE RUN (zscript/rsqas/run.zs is the only reader and writer). nosave: kept in the engine's ini, never in a savegame,
+// so a run is there again after the game is closed.
+nosave string rsqas_card = "";
+// the ranking: the best five finished routes, "NAME,score,seed,goal;..." (run.zs Ranking). Kept in the config.
+nosave string rsqas_rank = "";
+// the run to beat: the fastest finished route, "<columns>|<tics at each map's end>" (run.zs Best). Kept in the config.
+nosave string rsqas_best = "";
+// what the player did over the route, counted (stats.zs is the only reader and writer)
+nosave string rsqas_stats = "";
+// the radio's station (radio.zs)
+nosave string rsqas_radio = "";
+nosave float rsqas_radiovol = 1.0;
+// everyone he killed on the last map, for the third hall (fallen.zs)
+nosave string rsqas_fallen = "";
+// the three letters he last put on the ranking (gameover.zs)
+nosave string rsqas_name = "";
+// The route's seed: 0 draws one, any other number gives everyone the same route from the same maps.
+server int rsqas_seed = 0;
+// Between a route's maps: off, everything you carry comes with you; on, every map starts with the pistol.
+server bool rsqas_pistolstart = false;
