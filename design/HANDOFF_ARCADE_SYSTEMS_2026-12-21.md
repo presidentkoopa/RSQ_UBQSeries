@@ -116,6 +116,10 @@
 > - **Owner, 20:31 (newest): "drop the gun, just make ghim look dignified" and "version 2.83".** The title marine
 >   holds no gun: he stands straight, square to the camera, arms at his sides (`pose_avatar.py`, the gun model and its
 >   skin are out of the pack). The title reads VER 2.83.
+> - **Owner, 20:33 (newest): "get him faceing foreard and come on do other stuff ... GET SOME FUCKING AGENTS WOKRING".**
+>   The marine is turned square to the camera (angle 277). On his order three background workers were started, each in
+>   its own scratch copy under `/home/claude/work/agent_*`, none of them committing: the stage card, the boss warning,
+>   the continue and game over screen. Their work is merged, checked on the rig and pushed by the main session.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

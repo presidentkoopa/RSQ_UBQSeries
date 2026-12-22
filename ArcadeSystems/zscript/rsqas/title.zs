@@ -18,7 +18,7 @@ class RSQAS_Title : EventHandler
 		// THE STUDIO (tools/arcade/mktitle.py STUDIO: the camera at 4000,0 facing north). He stands close, left of
 		// centre, facing the camera, from the waist up (owner 20:24). His legs are under the floor.
 		Vector3 at = (3986, 44, -15);
-		let m = Actor.Spawn("RSQAS_TitleMarine", at); if (m) m.angle = 270;
+		let m = Actor.Spawn("RSQAS_TitleMarine", at); if (m) m.angle = 277;
 	}
 
 	// The title screen is always up on the title map: no "press a key" step.
