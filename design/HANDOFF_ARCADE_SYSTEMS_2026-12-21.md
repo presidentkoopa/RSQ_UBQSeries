@@ -416,6 +416,8 @@
 >   map, from cvar `rsqas_fallen`. Rig: MAP15's exit into the room with RSQ Monsters, eight tier packs and Glow In The Dark, 64 bodies in 28 looks; the real
 >   build's bodies measured at y -279 to -888; saved in the room and loaded in a fresh config, 65 of 65 back. Not tried: a headset, Quest speed.
 >   `MKNORTH=1` makes the room with the hall in the north wall for the rig's camera (`mkroom.py`). Saves made in the old room do not load.
+> - **2026-12-22 13:16, our sprites can be cut up and animated:** `design/SPRITE_CUTUP.md`, tool `tools/arcade/cutup/`, skill `.claude/skills/sprite-cutup`. The
+>   Cyberdemon breathes, stomps, roars and fires from one still sprite, in all twelve colors. A film, not in the game. Made for figures like the ones in the halls.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
