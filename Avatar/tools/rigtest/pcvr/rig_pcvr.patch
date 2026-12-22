@@ -1,0 +1,103 @@
+--- /home/claude/rsq_ubqseries/tools/rig/engine/glue/qz_linux_glue.cpp	2026-12-21 17:08:42.421172689 -0500
++++ glue/qz_linux_glue.cpp	2026-12-22 12:48:57.372220923 -0500
+@@ -44,6 +44,7 @@
+ #include <time.h>
+ #include <signal.h>
+ #include <execinfo.h>
++#include <dlfcn.h>
+ #include <EGL/egl.h>
+ #include <EGL/eglext.h>
+ #include "VrInput.h"
+@@ -131,11 +132,35 @@
+ EXTERN_CVAR(Float, vr_weaponRotate)
+ EXTERN_CVAR(Float, vr_snapTurn)
+ 
++// TEST ONLY (qz_motion): the head and the hands move as a person's do, a new place every FRAME. bit 1 the hands, bit 2 the head, bit 4 tracking noise
++CVAR(Int, qz_motion, atoi(envor("QZ_MOTION", "0")), 0)
++long g_qzFrame = 0; int g_qzEye = 0;
++static double QzT() { static double dt = getenv("QZ_DT") ? atof(getenv("QZ_DT")) : 1.0 / 90; return g_qzFrame * dt; }
++static float QzN(int k) { unsigned h = (unsigned)(g_qzFrame * 7919 + k * 104729); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return ((h & 0xffff) / 65535.f - .5f) * 2.f; }
++static void QzMove(int who, float *v)     // who 0 left, 1 right, 2 the head
++{
++	const double t = QzT(), w = 2 * M_PI;
++	if (who < 2 && (qz_motion & 1))
++	{
++		const double p = who ? 0.0 : 1.7;
++		v[0] += (float)(.14 * sin(w * .8 * t + p)); v[1] += (float)(.10 * sin(w * 1.1 * t + p * 2)); v[2] += (float)(.12 * sin(w * .6 * t + p * 3));
++		v[3] += (float)(18 * sin(w * .9 * t + p)); v[4] += (float)(20 * sin(w * .7 * t + p * 2)); v[5] += (float)(12 * sin(w * .5 * t + p));
++	}
++	if (qz_motion & 2)
++	{
++		const float hx = (float)(.10 * sin(w * .45 * t)), hz = (float)(.08 * sin(w * .35 * t + 1)), hy = (float)(.03 * sin(w * .6 * t));
++		v[0] += hx; v[1] += hy; v[2] += hz;
++		if (who == 2) { v[3] += (float)(6 * sin(w * .4 * t)); v[4] += (float)(14 * sin(w * .3 * t)); }
++	}
++	if (qz_motion & 4) { for (int i = 0; i < 3; i++) v[i] += .0008f * QzN(who * 8 + i); for (int i = 3; i < 6; i++) v[i] += .15f * QzN(who * 8 + i); }
++}
++
+ // hand = true for a controller: with qz_aimroll the roll goes after the engine's vr_weaponRotate
+-static XrPosef ParsePose(const char *s, bool hand = false)
++static XrPosef ParsePose(const char *s, bool hand = false, int who = 2)
+ {
+ 	float v[6] = {0, 0, 0, 0, 0, 0};
+ 	sscanf(s, "%f %f %f %f %f %f", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
++	if (qz_motion) QzMove(who, v);
+ 	XrPosef p;
+ 	p.position.x = v[0]; p.position.y = v[1]; p.position.z = v[2];
+ 	XrQuaternionf qy, qx, qz, t;
+@@ -272,7 +297,7 @@
+ 		ovrTrackedController &c = gAppState.TrackedController[i];
+ 		memset(&c, 0, sizeof(c));
+ 		c.Active = GL_TRUE;
+-		c.Pose = ParsePose(i == 0 ? PoseOr("qzt_lhand", *qz_lhand) : PoseOr("qzt_rhand", *qz_rhand), true);
++		c.Pose = ParsePose(i == 0 ? PoseOr("qzt_lhand", *qz_lhand) : PoseOr("qzt_rhand", *qz_rhand), true, i);
+ 		c.Velocity.type = XR_TYPE_SPACE_VELOCITY;
+ 	}
+ 	leftRemoteTracking_new = gAppState.TrackedController[0];
+@@ -281,6 +306,17 @@
+ 	FillRemote(&rightTrackedRemoteState_new, AxisOr("qzt_rtrigger", qz_rtrigger), AxisOr("qzt_rgrip", qz_rgrip), qz_rbuttons, *qz_rstick);
+ }
+ 
++// the controller's own angles, as gl_openvr.cpp getMainHandAngles has them (a steadied gun's turn not in them)
++void QZ_RawHandAngles(int main, float *out)
++{
++	const bool rh = vr_control_scheme < 10;
++	const ovrTrackedController &c = (main != 0) == rh ? rightRemoteTracking_new : leftRemoteTracking_new;
++	vec3_t rotation = {0, 0, 0}, a = {0, 0, 0};
++	rotation[0] = vr_weaponRotate;
++	QuatToYawPitchRoll(c.Pose.orientation, rotation, a);
++	out[0] = a[0]; out[1] = a[1]; out[2] = a[2];
++}
++
+ void VR_HandleControllerInput()
+ {
+ 	TBXR_UpdateControllers();
+@@ -332,7 +368,8 @@
+ bool TBXR_FrameSetup()
+ {
+ 	if (gAppState.FrameSetupRefCount > 0) return false;
+-	g_frames++;
++	g_frames++; g_qzFrame++;
++	{ static void (*step)(double) = (void (*)(double))dlsym(RTLD_DEFAULT, "vclock_step"); static double dt = getenv("QZ_DT") ? atof(getenv("QZ_DT")) : 1.0 / 90; if (step) step(dt); }
+ 	VR_FrameSetup();
+ 	TBXR_GetHMDOrientation();
+ 	VR_HandleControllerInput();
+@@ -343,6 +380,7 @@
+ 
+ void TBXR_prepareEyeBuffer(int eye)
+ {
++	g_qzEye = eye;
+ 	glBindFramebuffer(GL_FRAMEBUFFER, g_fbo);
+ 	glEnable(GL_SCISSOR_TEST);
+ 	glViewport(0, 0, g_width, g_height);
+--- /home/claude/rsq_ubqseries/tools/rig/engine/Makefile	2026-12-21 17:08:42.421011635 -0500
++++ Makefile	2026-12-22 12:48:57.590622855 -0500
+@@ -4,7 +4,7 @@
+ CC  := clang
+ CXX := clang++
+ # ndk-build release builds define NDEBUG
+-OPT ?= -O2 -g0 -DNDEBUG
++OPT ?= -O1 -g0 -DNDEBUG
+ # Android flags straight from Android_src.mk (+ __ANDROID__, which the NDK predefines)
+ CFLAGS   := $(OPT) -D__ANDROID__ $(ANDROID_CFLAGS) -I$(CURDIR)/shim $(ENGINE_INC) -w -fsigned-char
+ CXXFLAGS := $(CFLAGS) $(ANDROID_CPPFLAGS)
