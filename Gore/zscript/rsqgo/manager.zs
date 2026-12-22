@@ -107,7 +107,9 @@ class RSQGO_Manager : EventHandler
 	// a moved sector: its parked actors, the ones across its lines, and those in the sectors its 3D floor is drawn in
 	private void SweepMover(Sector s)
 	{
-		SweepNear(s);
+		PrMover(s);                             // 2026-12-22 (prests.zs): what sleeps on it wakes
+		bool bd = BdHere();                     // nothing below parks without Brutal Doom
+		if (bd) SweepNear(s);
 		if (!x3Built)
 		{
 			x3Built = true;
@@ -125,7 +127,11 @@ class RSQGO_Manager : EventHandler
 			}
 		}
 		for (int i = 0; i < x3Model.Size(); i++)
-			if (x3Model[i] == s.sectornum) SweepNear(level.sectors[x3Target[i]]);
+			if (x3Model[i] == s.sectornum)
+			{
+				PrMover(level.sectors[x3Target[i]]);
+				if (bd) SweepNear(level.sectors[x3Target[i]]);
+			}
 	}
 
 	private void SweepNear(Sector s)
@@ -145,7 +151,6 @@ class RSQGO_Manager : EventHandler
 	{
 		if (swDone.CheckKey(s.sectornum)) return;
 		swDone.Insert(s.sectornum, 1);
-		if (prSeen == 2) PrSecMoved(s);     // 2026-12-21 (prests.zs): the Blood family's sleepers here wake
 		for (Actor a = s.thinglist; a; a = a.snext)
 		{
 			if (a is 'RSQGO_Chunk' || a is 'RSQGO_ResActor' || a is 'RSQFX_Mark') a.ClearInterpolation();
@@ -322,10 +327,26 @@ class RSQGO_Manager : EventHandler
 		return parentSeen == 2 && parentSkip.CheckKey(rn);
 	}
 
+	// Is a mod with Brutal Doom's names loaded (Brutal Doom 22, Brutal Wolfenstein II)? 2026-12-22: without one nothing
+	// here has anything to take, but every spawn still paid for the asking, and a game that happens to share a name
+	// (Aliens Eradication: 24) had that class taken for Brutal Doom's.
+	transient int bdSeen;
+	bool BdHere()
+	{
+		if (!bdSeen)
+		{
+			String n = "Brutal_Blood";      // a String: ZScript compiles before DECORATE
+			Class<Actor> c = n;
+			bdSeen = c ? 2 : 1;
+		}
+		return bdSeen == 2;
+	}
+
 	override void CheckReplacement(ReplaceEvent e)
 	{
 		if (!e.Replacee) return;
 		if (prSeen != 1 && PrSkip(e)) return;       // 2026-12-21 (prests.zs): ZBloody Hell's invisible BloodPool
+		if (!BdHere()) return;
 		bool keep = ParentKeeps(e.Replacee.GetClassName());
 		// 2026-12-12 (souls.zs): Brutal Doom's lost soul trails, behind their own switch (Lost Soul Trails)
 		if (rsqgo_fx_souls && !keep)
@@ -408,7 +429,7 @@ class RSQGO_Manager : EventHandler
 		WakeTick();                 // 2026-12-12 (upkeep.zs): dozing casings, meat, VisualThinkers and BD rests due now
 		SweepParked();              // parked actors on a moving floor (see SweepParked)
 		UpTick();                   // 2026-12-12 (upkeep.zs): Brutal Doom's tokens, still things, unseen emitters, rests
-		PrTick();                   // 2026-12-21 (prests.zs): ZBloody Hell's and Bloom's resting effects sleep
+		PrTick();                   // 2026-12-21 (prests.zs): what stands still in games not built on Brutal Doom sleeps
 		FxTick();                   // RSQ FX (fx.zs): bullet marks that show or go this tic
 		if (res) res.WorldTic();
 		if (!data && !qDue.Size()) return;      // nothing taken over on this level, nothing waiting from a save

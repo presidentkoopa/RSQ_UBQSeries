@@ -122,9 +122,41 @@ class GP_Probe : EventHandler
 
 	void StartThinkers() { t1 = MSTimeF(); }
 
+	// gp_sum:<every>: one number a tic over every actor's class, picture, place, fade and health, asleep or not, in no
+	// order: two runs with the same -rngseed agree on every tic when a mod changes nothing. Every <every> tics by class.
+	int sumEvery;
+	int HashOf(Actor m)
+	{
+		int h = int(m.GetClassName()) * 31 + m.sprite * 7919 + m.frame * 104729;
+		h = h * 33 + int(m.pos.x * 4); h = h * 33 + int(m.pos.y * 4); h = h * 33 + int(m.pos.z * 4);
+		h = h * 33 + int(m.alpha * 100); h = h * 33 + m.health; h = h * 33 + int(m.angle * 8);
+		return h;
+	}
+	void SumTic()
+	{
+		int all = 0, n = 0;
+		bool by = level.maptime % sumEvery == 0;
+		Map<Name, int> ch; Map<Name, int> cn;
+		for (int pass = 0; pass < 2; pass++)
+		{
+			let it = pass ? ThinkerIterator.Create('Actor', 26) : ThinkerIterator.Create('Actor');
+			Actor m;
+			while (m = Actor(it.Next()))
+			{
+				if (m is 'Inventory' && Inventory(m).Owner) continue;
+				int h = HashOf(m);
+				all += h; n++;
+				if (by) { Name c = m.GetClassName(); ch.Insert(c, ch.GetIfExists(c) + h); cn.Insert(c, cn.GetIfExists(c) + 1); }
+			}
+		}
+		Console.Printf("GP H %d %d %d", level.maptime, n, all);
+		if (by) { MapIterator<Name, int> i; i.Init(ch); while (i.Next()) Console.Printf("GP HC %d %s %d %d", level.maptime, i.GetKey(), cn.GetIfExists(i.GetKey()), i.GetValue()); }
+	}
+
 	void EndTic()
 	{
 		double t2 = MSTimeF();
+		if (sumEvery) SumTic();
 		if (zsLeft > 0 && level.maptime % 4 == 0)
 		{
 			zsLeft -= 4;
@@ -183,6 +215,73 @@ class GP_Probe : EventHandler
 		if (tally) { Name n = e.Thing.GetClassName(); byCls.Insert(n, byCls.GetIfExists(n) + 1); }
 	}
 
+	// what every ticking actor is doing: by class, how many lie still in a -1 frame, in a frame of 20+ tics, in a
+	// shorter one, or move; and which are monsters, items, solid, shootable
+	void Census()
+	{
+		Map<Name, int> ix; Array<Name> nm; Array<int> c, c1, c20, cs, cm; Array<String> fl;
+		int T = 0, T1 = 0, T20 = 0, TS = 0, TM = 0, TMon = 0, TInv = 0;
+		let it = ThinkerIterator.Create('Actor');
+		Actor m;
+		while (m = Actor(it.Next()))
+		{
+			T++;
+			Name n = m.GetClassName();
+			int i = ix.GetIfExists(n) - 1;
+			if (i < 0)
+			{
+				i = nm.Size(); ix.Insert(n, i + 1); nm.Push(n); c.Push(0); c1.Push(0); c20.Push(0); cs.Push(0); cm.Push(0);
+				fl.Push(String.Format("%s%s%s%s%s%s", m.bIsMonster ? "M" : "", m is 'Inventory' ? "I" : "", m.bSolid ? "S" : "", m.bShootable ? "H" : "", m is 'DynamicLight' ? "L" : "", m.bNoInteraction ? "n" : ""));
+			}
+			c[i]++;
+			if (m.vel.Length() > 0) { cm[i]++; TM++; }
+			else if (m.tics == -1) { c1[i]++; T1++; }
+			else if (m.tics >= 20) { c20[i]++; T20++; }
+			else { cs[i]++; TS++; }
+			if (m.bIsMonster) TMon++;
+			if (m is 'Inventory') TInv++;
+		}
+		Console.Printf("GP CENSUS %d ticking %d | still -1: %d, still 20+: %d, still short: %d, moving %d | monsters %d items %d", level.maptime, T, T1, T20, TS, TM, TMon, TInv);
+		for (int r = 0; r < 45 && nm.Size(); r++)
+		{
+			int b = 0;
+			for (int i = 1; i < c.Size(); i++) if (c[i] > c[b]) b = i;
+			Console.Printf("GP C %d %s [%s] -1:%d 20+:%d short:%d moving:%d", c[b], nm[b], fl[b], c1[b], c20[b], cs[b], cm[b]);
+			nm.Delete(b); c.Delete(b); c1.Delete(b); c20.Delete(b); cs.Delete(b); cm.Delete(b); fl.Delete(b);
+		}
+	}
+
+	// what one Tick of every actor costs, by class (it ticks each once more, so use it last in a run)
+	void Cost()
+	{
+		Array<Actor> all; Map<Name, int> ix; Array<Name> nm; Array<int> c; Array<double> us;
+		let it = ThinkerIterator.Create('Actor');
+		Actor m;
+		while (m = Actor(it.Next())) if (!m.player) all.Push(m);
+		double tot = 0;
+		for (int i = 0; i < all.Size(); i++)
+		{
+			m = all[i];
+			if (!m || m.bDestroyed) continue;
+			Name n = m.GetClassName();
+			double a0 = MSTimeF();
+			m.Tick();
+			double d = MSTimeF() - a0;
+			tot += d;
+			int k = ix.GetIfExists(n) - 1;
+			if (k < 0) { k = nm.Size(); ix.Insert(n, k + 1); nm.Push(n); c.Push(0); us.Push(0); }
+			c[k]++; us[k] += d;
+		}
+		Console.Printf("GP COST %d: %d actors %.3f ms", level.maptime, all.Size(), tot);
+		for (int r = 0; r < 30 && nm.Size(); r++)
+		{
+			int b = 0;
+			for (int i = 1; i < us.Size(); i++) if (us[i] > us[b]) b = i;
+			Console.Printf("GP K %.4f ms %d %s (%.2f us each)", us[b], c[b], nm[b], us[b] * 1000 / c[b]);
+			nm.Delete(b); c.Delete(b); us.Delete(b);
+		}
+	}
+
 	void PrintTally(bool alive = false)
 	{
 		Array<Name> ks; Array<int> vs;
@@ -235,6 +334,17 @@ class GP_Probe : EventHandler
 			fightT = level.maptime; hitT = 0; watchT = rainLeft + 200; killed = 1; peak = 0; spawnsAll = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
 			return;
 		}
+		if (a[0] == "gp_idle")
+		{
+			// gp_idle:<tics>: the map as it stands, nothing fought (a line every 35 tics)
+			mons.Clear(); rebuildMons = false;
+			fightT = level.maptime; hitT = 0; watchT = a[1].ToInt(); killed = 1; peak = 0; peakVT = 0; spawnsAll = 0; spawns = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
+			Console.Printf("GP %d idle %d", level.maptime, watchT);
+			return;
+		}
+		if (a[0] == "gp_census") { Census(); return; }
+		if (a[0] == "gp_cost") { Cost(); return; }
+		if (a[0] == "gp_sum") { sumEvery = a[1].ToInt(); return; }
 		if (a[0] == "gp_tally") { tally = a[1].ToInt(); return; }
 		if (a[0] == "gp_alive")
 		{
