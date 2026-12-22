@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Optimization: pickups sleep, and LegenDoom (rig-run, not headset tested)
+
+- Pickups lying on the ground stop costing anything until they are taken (Park Still Things), in all the games not built on Brutal Doom.
+  Wardusted now gains at rest too (12%), Ashes 2063 a third, Hard Reset 13%. Taking everything on a map gives exactly the same.
+- LegenDoom 3.0 is known now. It costs little to begin with: 9 to 13% less.
+- Not tested: the headset, Quest, netplay.
+
 ## 2026-12-22 RSQ Optimization: light blood, resting idle monsters, sprites at their true size (rig-run, not headset tested)
 
 - **Light Blood And Sparks** (new row, On): blood splashes and harmless acid you can see are light sprites, a close match. A fight all in

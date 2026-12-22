@@ -308,3 +308,31 @@ Whole maps, ms of game logic a tic, plain -> with (the machine was faster than f
 the worst tic halved; Aliens 0.609 -> 0.598, within the noise. With the new switches off the tic-by-tic check is as before. Save, load,
 map change and switching on and off in play: no script error in five of the games and Brutal Doom 22. Not tested: headset, Quest, netplay.
 
+### Pickups sleep too, and LegenDoom (2026-12-22, owner 08:01: "let's go big")
+
+- A pickup lying still on a -1 frame, or in a loop of frames that do nothing, sleeps (Park Still Things). The engine moves it to the carried
+  things' list when it is taken and back when it is dropped, so nothing here has to. Not where items respawn, not one with a TID, not
+  one whose loop goes bright and dark or carries a different light a frame, nor +FLOATBOB.
+- Names in scripts: most are what a script gives, takes or spawns. Only what it LOOKS for by class (ThingCountName, CheckProximity) must
+  stay awake. Where a library's source is in the pack, only those names count; a map's own script or a library without
+  source still keeps every name in it awake (gen_parent_rests.py text_and_acs). Ashes' radiation markers stay awake by this rule.
+- LegenDoom 3.0 is the tenth game: its pickups, its Former Humans' and Imps' idle look, and Doom's own scenery and pickups.
+- `tools/restproof/touch.sh`: the player takes everything on a map, then again, then after a load. What he carries, his health and what is left are
+  the same with pickups asleep and awake on all ten maps.
+
+| Game, map | at rest | fight | after |
+|---|---|---|---|
+| Castlevania MAP01 | 0.33 -> 0.19 (-43%) | 1.04 -> 0.46 (-56%) | 0.40 -> 0.19 (-52%) |
+| Venturous MAP23 | 1.03 -> 0.46 (-55%) | 1.40 -> 0.98 (-30%) | 0.80 -> 0.50 (-37%) |
+| Wardusted, doom2 MAP15 | 0.54 -> 0.47 (-12%) | 1.50 -> 1.26 (-16%) | 1.14 -> 0.49 (-57%) |
+| Golden Souls 1 MAP15 | 0.71 -> 0.41 (-43%) | 1.47 -> 0.64 (-57%) | 0.94 -> 0.51 (-45%) |
+| Golden Souls 2 MAP17 | 1.55 -> 0.53 (-66%) | 2.28 -> 0.79 (-65%) | 2.16 -> 1.00 (-54%) |
+| Aliens Eradication MAP01 | 1.41 -> 0.78 (-45%) | 2.08 -> 1.39 (-33%) | 2.29 -> 1.60 (-30%) |
+| Ashes 2063 MAP51 | 0.33 -> 0.22 (-34%) | 0.66 -> 0.54 (-18%) | 0.74 -> 0.61 (-17%) |
+| Ashes Afterglow MAP25 | 0.71 -> 0.44 (-37%) | 0.87 -> 0.68 (-22%) | 1.03 -> 0.69 (-33%) |
+| Ashes Hard Reset MAP08 | 0.44 -> 0.38 (-13%) | 0.84 -> 0.78 (-8%) | 0.82 -> 0.72 (-13%) |
+| LegenDoom, doom2 MAP15 | 0.30 -> 0.26 (-13%) | 0.57 -> 0.52 (-9%) | 0.43 -> 0.40 (-9%) |
+
+Two runs each; the Aliens rows of this table and the one above differ by up to 15 points with little changed between them, so take single
+percentages as +-10 or so. Not tested: headset, Quest, netplay.
+
