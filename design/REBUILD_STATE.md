@@ -115,6 +115,20 @@ on the corner.
   `TextureLights/tools/field/field.glsl`, built by `tools/field/build_field.py` (never edit a `.fp` by hand for
   shipping; rebuild in a scratch copy). `FieldAsk` finds the light by the word `RF_Field` in a shader file: do not
   rename it. Glow In The Dark and Tier Lights are one build: always delivered together.
+- What the script side looks like (read 23:30, `rstl/glow.zs`): the map is worked out in cells of G x G texels
+  (`GlowStep`), each kept as runs for 8 layers and painted later; a cell is worked out again only when a door or
+  lift moves. Layers: 0 floor (height in red and green, distance + 32 in blue, + 128 a thin wall), 1 ceiling (the
+  same; blue + 128: this texel's corner is an opening's edge), 2 the sector and the corner's code (`glCn`: 1 + 15 x +
+  y in 14ths; red + 128: a door's, lift's, switch's or exit's line passes, `glUseT`), 3 and 4 the floor's and the
+  ceiling's two nearest edges (`EdgeD` = 1 + quarter units, `EdgeA` = 256 to the turn), 5 the second edges' angles
+  with the pointer `glPt` and `LedgeBits`, 6 and 7 the edges' heights (`EdgeH` = height + 2048 in 12 bits). The
+  shader's `RF_Opening` reads exactly these numbers for the 3 x 3 texels round the corner, so the script can run the
+  same rule on `EdgeD` / `EdgeA` / `EdgeH` of those nine texels.
+- Three rules that keep the picture the same: (1) a corner's nine texels can lie in up to four cells: store its
+  answer only when every one of them is worked out AND painted, and paint the table entry at least a tic AFTER the
+  cells (an entry that arrives late costs nothing, the shader looks for itself; one that arrives early would differ);
+  (2) a corner with `glUseT` on any of its nine texels, or in a cell that is ever worked out again, is never stored;
+  (3) the borderline rule above (within a hair of a limit: not stored).
 - Proof: the twin test below with `DIFF=1`, several maps, from the first frame, moving. Reads on a wall pixel should
   fall from 104 by about 12. Then the milliseconds on his PC.
 
