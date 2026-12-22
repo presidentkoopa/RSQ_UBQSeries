@@ -71,11 +71,10 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Park Head Boxes | On | Head hitboxes (Brutal Doom's and Venturous') rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is the game's own. |
 | Skip Unseen Effects | On | Smoke, sparks, rain and splashes that no player could see are not made, and what makes them rests until you are near or it is in sight. For the games not built on Brutal Doom. Off is the game's own. |
 | Light Gun Smoke | On | Wardusted's gun smoke is drawn with a few light sprites instead of hundreds of objects; it looks a little simpler up close. Off is the game's own. |
-| Platform | PC | Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard). |
 | Test and Debug | (page) | Blood level, particle budgets, the frame-time guard, residue budgets and the debug log. |
 | Reset All | (button) | Puts every RSQ Optimization setting back to its default. |
 
-<details><summary>RSQ Optimization: Test And Debug (28 rows)</summary>
+<details><summary>RSQ Optimization: Test And Debug (22 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -83,28 +82,22 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Blood Level | Normal | Brutal Doom's blood level a hit plays: Normal is its level 2 (today's look); Lots, Extreme and Comical add its extras. |
 | **Particles** | | |
 | Share All | 50 (5 to 100) | Most live particles at Spray And Mist All on PC, as a share of the engine's particle pool. |
-| Share Some | 25 (5 to 100) | The same at Some on PC. |
-| Share Quest | 25 (5 to 100) | The same at All on Quest. |
+| Share Some | 25 (5 to 100) | The same at Some. |
 | Share None | 5 (0 to 50) | The same at None. |
-| Frame Guard PC | Off | Thins sprays and mist when frames run slow, on PC. |
-| Frame Guard Quest | On | Thins sprays and mist when frames run slow, on Quest. |
+| Frame Guard PC | Off | Thins sprays and mist when frames run slow. |
 | **Budgets** | | |
 | Flying All | 192 (0 to 512) | Flying meat and limbs at once, PC All. |
 | Flying Some | 96 (0 to 512) | Flying meat and limbs at once, PC Some. |
-| Flying Quest | 96 (0 to 512) | Flying meat and limbs at once, Quest. |
 | Floor All | 512 (0 to 2048) | Floor spots and pools kept, PC All. |
 | Floor Some | 192 (0 to 2048) | Floor spots and pools kept, PC Some. |
-| Floor Quest | 160 (0 to 2048) | Floor spots and pools kept, Quest. |
 | Floor Fade | 10 (1 to 60) | At None, a floor spot fades after this many seconds. |
 | Ceiling All | 128 (0 to 512) | Ceiling spots kept, PC All. |
 | Ceiling Some | 48 (0 to 512) | Ceiling spots kept, PC Some. |
-| Ceiling Quest | 48 (0 to 512) | Ceiling spots kept, Quest. |
 | Merge Spots | On | A new floor spot inside or near one of its color grows that spot instead of adding another. |
 | Painted Floors | 12 (2 to 16) | How many 512-unit stretches of floor can hold painted blood at once; the oldest is used again. |
 | Smear Everyone | Off | Bloody boots for every player who walks through a spot, not only the one it saw first. |
 | Meat All | 160 (0 to 512) | Landed meat and limbs kept, PC All. |
 | Meat Some | 64 (0 to 512) | Landed meat and limbs kept, PC Some. |
-| Meat Quest | 64 (0 to 512) | Landed meat and limbs kept, Quest. |
 | **Bullet Impacts** | | |
 | Bullet Holes Kept | 512 (0 to 4096) | Bullet holes kept at once; past it the oldest goes (Brutal Doom keeps each for about a minute, with no cap). |
 | **Decorations** | | |

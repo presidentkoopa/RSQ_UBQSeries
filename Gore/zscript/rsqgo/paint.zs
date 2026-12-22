@@ -248,22 +248,22 @@ class RSQGO_FloorPaint : EventHandler
 	}
 
 	// The looks the shared shader reads (RSQ Droplets' settings; its defaults when it is not loaded).
-	ui static bool LookB(String n, bool def)
+	ui static bool LookB(Name n, bool def)
 	{
-		let v = CVar.GetCVar(n, players[consoleplayer]);
+		let v = RSQGO_CvKeep.Get(n, players[consoleplayer]);
 		return v ? v.GetBool() : def;
 	}
 	ui void Looks()
 	{
 		bool wet = LookB("rsdr_wet", true), ripple = LookB("rsdr_ripple", true);
-		let nv = CVar.GetCVar("rsdr_neon", players[consoleplayer]);
+		let nv = RSQGO_CvKeep.Get("rsdr_neon", players[consoleplayer]);
 		int nm = nv ? nv.GetInt() : 1;
 		bool neon = nm >= 2;
 		if (nm == 1)
 		{
 			// GITD loaded (its own graphic RSQNEDOT is there: a config keeps rsqne_neon after GITD is gone; a class name
 			// would not compile without GITD) and its Neon Walls on
-			let gv = CVar.FindCVar("rsqne_neon");
+			let gv = RSQGO_CvKeep.Find("rsqne_neon");
 			neon = gv && gv.GetBool() && TexMan.CheckForTexture("RSQNEDOT", TexMan.Type_Any).IsValid();
 		}
 		int want = 1 | (wet ? 2 : 0) | (neon ? 4 : 0) | (ripple ? 8 : 0);
@@ -364,7 +364,7 @@ class RSQGO_FloorPaint : EventHandler
 			uCur++;
 		}
 		// Fresh and Dried: marks that have lain long enough, oldest first, with what is left of the tic's fills
-		let dv = CVar.GetCVar("rsdr_dry", players[consoleplayer]);
+		let dv = RSQGO_CvKeep.Get("rsdr_dry", players[consoleplayer]);
 		int dry = (dv ? dv.GetInt() : 45) * TICRATE;
 		if (dry <= 0) return;
 		if (lgHead - uDry > LOGCAP) uDry = lgHead - LOGCAP;
