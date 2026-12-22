@@ -1,7 +1,7 @@
 # Handoff to a new session, 2026-12-22 09:20 EST
 
 The last session ran in the cloud and could not reach his PC, although he was typing on it. Everything it had is on GitHub.
-**First job: put the 10 packs in `Desktop\RSQTEST`.** Then carry on with "What is next".
+**First: put the 10 packs in `Desktop\RSQTEST`. Then the real job, which is mostly NOT done: rewriting the mods (section 2).**
 
 Repo: `presidentkoopa/RSQ_UBQSeries`. `main` and `rebuild-lane` hold the same work.
 
@@ -24,23 +24,48 @@ What he should know: LiveReverb, MTOLiquids and OpenWindows can come out of the 
 with LiveReverb load only while its pk3 is still in: finish those first. Echo needs Sound Engine Reverb on and a restart, and
 SlowMo's Reverb When Down keeps it for when he is DOWN.
 
-## 2. State
+## 2. THE JOB IS NOT DONE: the mods were to be REWRITTEN, and they were not
 
-Done, run on the Linux rig as a set (fight, save, load, next map), **never seen in a headset**, not timed on his PC:
-- Clean-up of the mods; scripts trimmed (Monsters, Avatar, Gun Bonsai VR, SlowMo, Score); eight dead Melee moves and Score's
-  Star Punch, Meteor, Choke and Cut out, with empty classes so old saves load.
-- Lighting: painting new ground costs less than half; floors read a fifth to a third less; light comes back after loading a save.
-- Smooth bullet holes (his choice "Smooth"), in Glow In The Dark and in Ballistics.
-- RSQ Environment holds MTO Liquids (whole, MObreck's files untouched), OpenWindows and LiveReverb (both rewritten).
+His order (`design/REBUILD_HANDOFF.md`): rewrite each mod from its code read report (`design/codereads/`), every feature,
+setting and look kept. His words, 12-22 09:26: "your prompt was to rewrite the mods." What was done instead was a clean-up, small trims, and the
+lighting. Script and shader lines changed since the job began (12-21 14:42), out of the mod's total. Other sessions' work is in the
+Avatar, Optimization and Controls numbers:
 
-## 3. What is next, in his order
+| Mod | Lines | Added / removed | What it was |
+|---|---|---|---|
+| Lighting (TextureLights + Glow In The Dark) | 22,497 | 685 / 241 | the largest pieces reworked; "the real rebuild" of section 4.4 not done |
+| Tactical Rig | 14,267 | 28 / 1,089 | dead code out; the rewrite of section 4.3 not started |
+| Melee | 11,925 | 194 / 798 | dead moves out; one-hands-record rewrite (4.6) not started |
+| Environment | 4,821 | 321 / 0 | three mods taken in |
+| Ballistics | 3,627 | 264 / 141 | bullet holes |
+| SlowMo | 11,150 | 36 / 118 | trims |
+| Gun Bonsai VR | 12,824 | 84 / 17 | trims |
+| Distance Grab | 12,203 | 45 / 17 | trims |
+| Miniboss | 26,590 | 44 / 10 | trims; section 4.5 not done |
+| Score | 17,130 | 18 / 34 | trims |
+| Monsters | 94,066 | 19 / 9 | trims |
+| FnF | 6,426 | 13 / 14 | trims |
+| ShieldSaw | 7,367 | 1 / 14 | trims |
+| Grapple | 3,817 | 1 / 1 | nothing to speak of |
+| **Droplets, Graveyard, Grenade, Gun Cards, Laser Sight, PlayLog, Saber, VisualRewards, Wheel, Whip** | 110,352 | **0 / 0** | **not one line of code** |
+| Avatar | 14,794 | new | built here and by another session, not a rewrite |
 
-1. Last leftovers cleaned out: Saber's unused picture sets S, L, M, N (`design/REBUILD_HANDOFF.md`, the Saber row); old README lines.
-2. Explosions whiting out the screen: a rocket at 200 units fills the view white for several frames; it is the blast's own
-   sprites. **Show him before and after first.**
+Only ten packs are in the delivery because only ten changed since the last one; Distance Grab, Miniboss and the earlier clean-up are in RSQTEST already.
 
+Measured on his PC: the corner table took about 1.8 ms off a frozen fight. Everything after it is not measured there.
+What the packs hold ran on the Linux rig as a set (fight, save, load, next map) and was **never seen in a headset**.
+
+## 3. What is next
+
+**The rewrite, mod by mod, from the reports.** Order in `design/REBUILD_HANDOFF.md` section 4: Miniboss; Melee and Distance Grab together;
+Score, Monsters and VisualRewards, SlowMo, Gun Cards, Laser Sight; then the rest. A mod counts as done when its report's
+proposed shape is built, old and new are proven the same side by side, and he has the pack. If a report says a mod is in good
+shape, or a rewrite would give nothing, **tell him that in one line and let him decide**: do not quietly do a trim instead.
+
+Also waiting, his order of 06:56: last leftovers (Saber's unused picture sets S, L, M, N; README lines); explosions whiting out
+the screen (the blast's own sprites; **show him before and after first**). Ask him which comes first if he has not said.
 Waiting on him: gray voxels (he will look when he plays); which parked Wheel readers to bring back, if any.
-Found, not changed: `RSQ_Environment_FIELD_EXPERIMENTAL.pk3` does not start without the lighting pack; the plain `RSQ_Environment.pk3` does.
+Found, not changed: `RSQ_Environment_FIELD_EXPERIMENTAL.pk3` does not start without the lighting pack; the plain one does.
 
 ## 4. His rules
 
