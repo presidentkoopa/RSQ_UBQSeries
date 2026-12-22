@@ -7,10 +7,10 @@ Repo: `presidentkoopa/RSQ_UBQSeries`. `main` and `rebuild-lane` hold the same wo
 
 ## 1. The packs
 
-Branch **`delivery-2026-12-22`**: ten finished pk3s and a README, nothing else. Copy them over the ones in `Desktop\RSQTEST`:
+Branch **`delivery-2026-12-22`**: eleven finished pk3s and a README, nothing else. Copy them over the ones in `Desktop\RSQTEST`:
 
     RSQ_Avatar, RSQ_Ballistics, RSQ_Environment_FIELD_EXPERIMENTAL, RSQ_GlowInTheDark_FIELD_EXPERIMENTAL, RSQ_GunBonsaiVR,
-    RSQ_Melee, RSQ_Monsters, RSQ_Optimization, RSQ_Score, RSQ_SlowMo
+    RSQ_Melee, RSQ_Monsters, RSQ_Optimization, RSQ_Score, RSQ_SlowMo, RSQ_TierLights_FIELD_EXPERIMENTAL (new 11:25, goes with GlowInTheDark)
 
 - Move the replaced ones aside, delete nothing. **Never write into `__CurrentRotationDONOTDELETE`.**
 - Close the game first. Read each file back and compare its size or hash with `SHA256.txt` in that branch.
@@ -33,7 +33,7 @@ Avatar, Optimization and Controls numbers:
 
 | Mod | Lines | Added / removed | What it was |
 |---|---|---|---|
-| Lighting (TextureLights + Glow In The Dark) | 22,497 | 685 / 241 | the largest pieces reworked; "the real rebuild" of section 4.4 not done |
+| Lighting (TextureLights + Glow In The Dark) | 22,497 | see the log, 09:30 to 11:25 | **DONE 12-22 11:25**: rebuilt after its blueprint; two calls of his open |
 | Tactical Rig | 14,267 | 28 / 1,089 | dead code out; the rewrite of section 4.3 not started |
 | Melee | 11,925 | 194 / 798 | dead moves out; one-hands-record rewrite (4.6) not started |
 | Environment | 4,821 | 321 / 0 | three mods taken in |
