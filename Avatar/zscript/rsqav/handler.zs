@@ -508,7 +508,7 @@ class RSQAV_Handler : EventHandler
 	transient double frPs, frCm, frS, frHy, frHp, frFloorZ;
 	transient bool frVr, frRig;
 	transient double frStandM;
-	transient Vector3 frEye, frBodyRef, frNeck;
+	transient Vector3 frEye, frBodyRef, frNeck, frOrigin;
 
 	// Where the body's eyes are when it looks level, in the map: the point every place on the rig is measured from
 	// (body.zs At). False when no body is shown for this pawn: the place then hangs from the head as it always did.
@@ -517,10 +517,7 @@ class RSQAV_Handler : EventHandler
 		if (!cvReady) FindCVars();
 		if (!Live(pmo)) return false, (0, 0, 0);
 		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
-		Vector3 e = RSQAV_C.Eye();
-		double by = bodyYaw;
-		double f = e.x * frS + F(cvBack, 6.0) * frCm;
-		return true, (frNeck.x + cos(by) * f, frNeck.y + sin(by) * f, (frNeck.z + e.z * frS + F(cvDown, 0.0) * frCm) / frPs);
+		return true, frOrigin;
 	}
 
 	void FrameNow(PlayerPawn pmo)
@@ -606,6 +603,9 @@ class RSQAV_Handler : EventHandler
 		frNeck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
 		frPs = ps; frCm = cm; frS = s; frHy = hy; frHp = hp; frFloorZ = floorZ; frVr = vr; frEye = eye; frBodyRef = bodyRef;
 		frRig = ry < 900.0; frStandM = standM;
+		// the level-eye point, in the map: the neck with the eye's rest offset put back along the body's own heading
+		double of = e.x * s + F(cvBack, 6.0) * cm;
+		frOrigin = (frNeck.x + fw.x * of, frNeck.y + fw.y * of, (frNeck.z + e.z * s + F(cvDown, 0.0) * cm) / ps);
 		frTic = level.maptime + 1;      // + 1: 0 is 'never', and the map's first tic is 0
 	}
 

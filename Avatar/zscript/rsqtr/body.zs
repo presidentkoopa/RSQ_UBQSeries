@@ -582,8 +582,13 @@ class RSQTR_Body play
 		double c = cos(yaw), s = sin(yaw);
 		double fx = c * fwdMetres - s * leftMetres;
 		double fy = s * fwdMetres + c * leftMetres;
-		return Origin(pmo) + (fx * Upm(), fy * Upm(), (upMetres + RigU(pmo)) * Upm() / Ps());
+		// Rig Height, read once a tic: a body point is asked for about 30 times a tic and each read was a lookup by name
+		if (ruTic != level.maptime + 1 || ruMo != pmo) { ru = RigU(pmo); ruTic = level.maptime + 1; ruMo = pmo; }
+		return Origin(pmo) + (fx * Upm(), fy * Upm(), (upMetres + ru) * Upm() / Ps());
 	}
+	transient double ru;
+	transient int ruTic;
+	transient PlayerPawn ruMo;
 
 	// WHAT EVERY PLACE IS MEASURED FROM. ON THE BODY (2026-12-21, the owner: "we want the holsters on body now"): where
 	// this mod's body has its eyes when it looks level (rsqav/handler.zs PinOrigin), so a holster stays on the hip the
