@@ -469,9 +469,28 @@ class TFLV_HUD : Object ui {
   uint saidFrame[4], saidWeapon[4], saidPlayer[4];
   TextureID picFrame[4], picWeapon[4], picPlayer[4];
   string saidLv[4], saidPxp[4], saidName[4], saidWxp[4];
+  // (12-22: the look is read again after half a second, or when the mirror turns: it is only changed in a menu, and no gauge
+  // is drawn under one. The words are put together again only when a number or the gun changes.)
+  int lookAt[4]; uint lookMirror[4];
+  uint hadPl[4], hadPx[4], hadPm[4], hadWl[4]; double hadWx[4], hadWm[4]; string hadEff[4], hadGun[4];
   void Said(int i, TFLV_CurrentStats stats) {
     saidAt[i] = gametic + 1;   // + 1: a fresh object's zeros never pass for tic 0
     saidMirror[i] = mirror;
+    if (lookAt[i] == 0 || gametic >= lookAt[i] || lookMirror[i] != mirror) Look(i);
+    if (!saidOn[i]) return;
+    if (saidLv[i] != "" && hadPl[i] == stats.plvl && hadPx[i] == stats.pxp && hadPm[i] == stats.pmax && hadWl[i] == stats.wlvl
+        && hadWx[i] == stats.wxp && hadWm[i] == stats.wmax && hadEff[i] == stats.effect && hadGun[i] == stats.wname) return;
+    hadPl[i] = stats.plvl; hadPx[i] = stats.pxp; hadPm[i] = stats.pmax; hadWl[i] = stats.wlvl;
+    hadWx[i] = stats.wxp; hadWm[i] = stats.wmax; hadEff[i] = stats.effect; hadGun[i] = stats.wname;
+    saidLv[i] = string.format(StringTable.Localize("$TFLV_HUD_LV"), stats.plvl);
+    saidPxp[i] = string.format("%d/%d", stats.pxp, stats.pmax);
+    saidName[i] = string.format("%s%s%s", stats.effect, stats.effect == "" ? "" : " ", stats.wname);
+    saidWxp[i] = string.format(StringTable.Localize("$TFLV_HUD_LVXP"), stats.wlvl, stats.wxp, stats.wmax);
+  }
+  string lookF[4]; uint lookFace[4];
+  void Look(int i) {
+    lookAt[i] = gametic + 17;
+    lookMirror[i] = mirror;
     string f, w, p;
     [f, w, p] = TFLV_Settings.hud_skin();
     saidOn[i] = f != "";
@@ -480,12 +499,10 @@ class TFLV_HUD : Object ui {
     uint face = 2;
     if (mirror & HUD_MIRROR_V) face = 4;
     if (mirror & HUD_MIRROR_H) face = 10 - face;
-    picFrame[i] = tex(f..face); picWeapon[i] = tex(w..face); picPlayer[i] = tex(p..face);
     saidLive[i] = RSQGB_BarLife.MockupOn();
-    saidLv[i] = string.format(StringTable.Localize("$TFLV_HUD_LV"), stats.plvl);
-    saidPxp[i] = string.format("%d/%d", stats.pxp, stats.pmax);
-    saidName[i] = string.format("%s%s%s", stats.effect, stats.effect == "" ? "" : " ", stats.wname);
-    saidWxp[i] = string.format(StringTable.Localize("$TFLV_HUD_LVXP"), stats.wlvl, stats.wxp, stats.wmax);
+    if (lookF[i] == f && lookFace[i] == face) return;   // the same skin: its three pictures stand
+    lookF[i] = f; lookFace[i] = face;
+    picFrame[i] = tex(f..face); picWeapon[i] = tex(w..face); picPlayer[i] = tex(p..face);
   }
 
   void DrawHUD(TFLV_CurrentStats stats) {

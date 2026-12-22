@@ -45,6 +45,15 @@ class RSQUI_Hand ui
 		bag = info.upgrades;
 	}
 
+	void ReadRow(int which)
+	{
+		hand = which;
+		reserve = -1; mag = -1; ammoIcon.SetInvalid();
+		let p = players[consoleplayer];
+		wpn = which == 1 ? p.OffhandWeapon : p.ReadyWeapon;
+		if (wpn) ReadAmmo();
+	}
+
 	// Which counter is the magazine is the weapon's business: Brutal Doom's guns keep the round in
 	// the chamber count as Ammo1 and the pouch as Ammo2, Doom's keep one pool as Ammo1. The rule
 	// that holds for both: with two pools the smaller one (by MaxAmount) is the magazine.
@@ -113,6 +122,20 @@ class RSQUI_Data ui
 			if (ba) { armor = ba.Amount; armorIcon = ba.Icon; }
 		}
 		return stats != null;
+	}
+
+	// what the bottom row draws, and nothing else: each hand's ammo, health and armour (skin_a_hud.zs, every tic)
+	transient BasicArmor armorItem;   // kept: his inventory holds 200 items
+	void ReadRow()
+	{
+		for (int h = 0; h < 2; h++) hands[h].ReadRow(h);
+		let mo = players[consoleplayer].mo;
+		health = mo ? mo.health : 0;
+		armor = 0;
+		armorIcon.SetInvalid();
+		if (!mo) return;
+		if (!armorItem || armorItem.owner != mo) armorItem = BasicArmor(mo.FindInventory("BasicArmor"));
+		if (armorItem) { armor = armorItem.Amount; armorIcon = armorItem.Icon; }
 	}
 
 	// (ReadScore, four RS Score numbers asked on every HUD frame and drawn nowhere, went 2026-12-07)

@@ -48,6 +48,10 @@ class RS_ScoreDmgReadout ui
 	// WORKED OUT ONCE A TIC, DRAWN EVERY FRAME (structure lane, 2026-12-21): the numbers, their words and widths, the face's
 	// place and every animation here run on the tic clock, so nothing in this readout can differ between two frames of one
 	// tic. Reckon works it all out on the first frame of a tic (or when the screen or Score's Size changes); Draw only draws.
+	// (12-22: with nothing moving in it, the comeback's pop or the reset's red, every REST tics; a gun change at once.)
+	const REST = 5;
+	transient Weapon rGun, rOffGun;
+	transient int rCritTic;
 	transient int rAt, rW, rH;
 	transient bool rOk, rCrit;
 	transient double rVw, rVh, rX, rTop, rNx, rK, rFh, rX2, rY2, rPx, rRed;
@@ -58,8 +62,12 @@ class RS_ScoreDmgReadout ui
 	void Draw(RS_ScoreTracker tr, int pln, double vw, double vh)
 	{
 		int sw = Screen.GetWidth(), sh = Screen.GetHeight();
-		if (rAt != gametic + 1 || rW != sw || rH != sh || rVw != vw || rVh != vh)
+		int age = gametic + 1 - rAt;
+		let gun = players[pln].ReadyWeapon; let offGun = players[pln].OffhandWeapon;
+		if (rAt == 0 || age < 0 || age >= REST || (age > 0 && (rK != 1.0 || rRed > 0.0)) || rGun != gun || rOffGun != offGun || rCritTic != tr.critResetTic
+			|| rW != sw || rH != sh || rVw != vw || rVh != vh)
 		{
+			rGun = gun; rOffGun = offGun; rCritTic = tr.critResetTic;
 			rAt = gametic + 1; rW = sw; rH = sh; rVw = vw; rVh = vh;   // + 1: a fresh object's zeros never pass for tic 0
 			rOk = Reckon(tr, pln, vw, vh);
 		}

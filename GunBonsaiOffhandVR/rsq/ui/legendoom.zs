@@ -139,6 +139,24 @@ class RSQGB_LDHud : StaticEventHandler
 		if (ldKinds == 1) Scan(mo, into);
 		else into.Clear();
 	}
+	// WHAT IS NEW, NOT EVERYTHING (12-22): a thing picked up goes to the front of the inventory, so a tic looks only at what
+	// stands before the first item of the last look. A LegenDoom power among them, that item gone, another body, or half a
+	// second: the whole inventory is read (a power taken away shows by then).
+	transient ui Inventory headWas; transient ui Actor headOf; transient ui int fullAt;
+	ui bool Changed(Actor mo)
+	{
+		bool full = gametic >= fullAt || fullAt - gametic > 17 || headOf != mo || !headWas;
+		for (let i = mo.Inv; i && !full; i = i.Inv)
+		{
+			if (i == headWas) break;
+			int at; bool ok;
+			[at, ok] = clsAt.CheckValue(i.GetClassName());
+			full = !ok || clsKey[at].Length() > 0;
+		}
+		headWas = mo.Inv; headOf = mo;
+		if (full) fullAt = gametic + 17;
+		return full;
+	}
 	// LegenDoom's icon for a power: LEGENDINF.acs effectIcons[] is "E_" + the first six letters, one exception
 	static ui String IconName(String pow)
 	{
@@ -274,12 +292,15 @@ class RSQGB_LDHud : StaticEventHandler
 			cLive = false;
 			return;
 		}
-		Array<String> now;
-		ScanHeld(p.mo, now);
 		String fresh = "";
-		for (int i = 0; i < now.Size(); i++) if (have.Find(now[i]) == have.Size()) fresh = now[i];
-		have.Move(now);
-		SplitHave();
+		if (ldKinds == 1 && Changed(p.mo))
+		{
+			Array<String> now;
+			ScanHeld(p.mo, now);
+			for (int i = 0; i < now.Size(); i++) if (have.Find(now[i]) == have.Size()) fresh = now[i];
+			have.Move(now);
+			SplitHave();
+		}
 		if (fresh != "")
 		{
 			Array<String> parts; fresh.Split(parts, "|");
