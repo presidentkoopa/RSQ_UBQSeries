@@ -227,9 +227,19 @@ class RSQTR_HeldShow : Actor
 	{
 		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP
 		+ONLYVISIBLEINMIRRORS
+		+INTERPOLATEANGLES       // (as the arms have: without it a gun turned 35 times a second beside an arm that glided, 2026-12-22)
 		Radius 1; Height 1;
 	}
 	States { Spawn: TNT1 A -1; Stop; }
+	private bool turned;                 // the angles it had last tic are good: the next ones are the nearest of the two answers there are
+	// this model with its X axis along F and its Y along L
+	void Face(Vector3 F, Vector3 L, bool fresh)
+	{
+		double a, p, r;
+		[a, p, r] = RSQAV_M.AxesToEuler(F, L, turned && !fresh, angle, pitch, roll);
+		angle = a; pitch = p; roll = r;
+		turned = true;
+	}
 
 	// The renderer's controller frame turned into the map: x right, y up, z back (GL axes,
 	// hw_openxrdevice.cpp GetHandTransform: yaw, then pitch, then roll).
@@ -248,6 +258,7 @@ class RSQTR_HeldShow : Actor
 	{
 		let p = pmo.player;
 		offHand = off;
+		bool fresh = bINVISIBLE || cls != wearing;             // it was not here last tic: no gliding from where it was
 		if (cls != wearing)
 		{
 			wearing = cls;
@@ -261,6 +272,17 @@ class RSQTR_HeldShow : Actor
 		double ya = off ? pmo.OffhandAngle : pmo.AttackAngle;
 		double pi = off ? pmo.OffhandPitch : pmo.AttackPitch;
 		double ro = -(off ? pmo.OffhandRoll : pmo.AttackRoll);
+		// THE SAME HAND THE ARM WAS SOLVED FOR (2026-12-22, his PC: "some hands are disconnected from arms"). The fields above are the last frame's,
+		// against another place of the body than this tic's; the arm has them put right, and a steadied gun's turn (rsqav/handler.zs)
+		let av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+		int side = off == RSQTR_Body.LeftHanded() ? 0 : 1;             // 0 the right hand, 1 the left
+		if (av && av.ctlTic == level.maptime + 1 && (side ? av.ctlHas1 : av.ctlHas0))
+		{
+			at = side ? av.ctlAt1 : av.ctlAt0;
+			at.z /= RSQTR_Body.Ps();
+			Vector3 e = side ? av.ctlE1 : av.ctlE0;
+			ya = e.x - 90.0; pi = -e.y; ro = -e.z * RSQAV_M.ROLL_SIGN;
+		}
 		// the left controller's model is mirrored (hw_vrmodes.cpp GetWeaponTransform)
 		let w = off ? p.OffhandWeapon : p.ReadyWeapon;
 		bool rev = (off != RSQTR_Body.LeftHanded()) && (!w || !w.bNoAutoReverse);
@@ -275,12 +297,7 @@ class RSQTR_HeldShow : Actor
 		Vector3 L = rev ? R * -sg : R * sg;
 		Vector3 Up = rev ? U : -U;
 		Scale = (k, rev ? k : -k);
-		// angles from the basis (RSQTR_Fit.Basis's convention)
-		angle = atan2(F.y, F.x);
-		pitch = -asin(clamp(F.z, -1.0, 1.0));
-		Vector3 F0, L0, U0;
-		[F0, L0, U0] = RSQTR_Fit.Basis(angle, pitch, 0);
-		roll = atan2(L dot U0, L dot L0);
+		Face(F, L, fresh);
 
 		// where the renderer puts the model's offset point, less where the world would
 		Vector3 cust = (vr_3dweaponOffsetX, vr_3dweaponOffsetY, vr_3dweaponOffsetZ);
@@ -290,7 +307,8 @@ class RSQTR_HeldShow : Actor
 		h.z /= RSQTR_Body.Ps();
 		Vector3 hud = at + h * cm;
 		Vector3 wrl = (F * ofs.x + U * ofs.z + L * ofs.y) * k;
-		SetOrigin(hud - wrl, true);
+		RSQTR_Carry.Put(self, hud - wrl, !fresh);
+		if (fresh) ClearInterpolation();
 		Alpha = s.alpha;
 		bINVISIBLE = false;
 	}

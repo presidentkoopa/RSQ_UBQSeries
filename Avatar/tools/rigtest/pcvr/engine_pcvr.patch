@@ -1,0 +1,128 @@
+diff --git a/src/common/rendering/hwrenderer/data/hw_openxrdevice.cpp b/src/common/rendering/hwrenderer/data/hw_openxrdevice.cpp
+index 962500d..e955591 100644
+--- a/src/common/rendering/hwrenderer/data/hw_openxrdevice.cpp
++++ b/src/common/rendering/hwrenderer/data/hw_openxrdevice.cpp
+@@ -142,6 +142,12 @@ void VR_GetMove( float *joy_forward, float *joy_side, float *hmd_forward, float
+ bool VR_GetVRProjection(int eye, float zNear, float zFar, float* projection);
+ void VR_HapticEnable();
+ 
++// TEST ONLY (QZ_PCVR): the PC's order of things, gl_openvr.cpp OpenVRMode::SetUp: the controller fields are written from this frame's
++// interpolated eye and LAST frame's controller offset, with the controller's own angles (before a steadied gun is turned), and the head's
++// step is last frame's
++void QZ_RawHandAngles(int main, float *out);
++static bool QzPc() { static int on = -1; if (on < 0) on = getenv("QZ_PCVR") != nullptr; return on != 0; }
++
+ 
+ double P_XYMovement(AActor *mo, DVector2 scroll);
+ void ST_Endoom();
+@@ -522,6 +528,9 @@ namespace s3d
+     {
+         super::SetUp();
+ 
++        float pcW[3] = { weaponoffset[0], weaponoffset[1], weaponoffset[2] }, pcO[3] = { offhandoffset[0], offhandoffset[1], offhandoffset[2] };
++        float pcF = 0, pcS = 0, pcD = 0;
++        VR_GetMove(&pcD, &pcD, &pcF, &pcS, &pcD, &pcD, &pcD, &pcD);
+         TBXR_FrameSetup();
+ 
+         static bool enabled = false;
+@@ -609,6 +618,21 @@ namespace s3d
+                             getDoomPlayerHeightWithoutCrouch(player); // Fixes wrong shot height when in water
+                 }
+ 
++                if (QzPc())
++                {
++                    float raw[3];
++                    QZ_RawHandAngles(1, raw);
++                    player->mo->AttackPitch = DAngle::fromDeg(-raw[PITCH]);
++                    player->mo->AttackAngle = DAngle::fromDeg(-90 + getViewpointYaw() + (raw[YAW] - playerYaw));
++                    player->mo->AttackRoll = DAngle::fromDeg(raw[ROLL]);
++                    player->mo->AttackPos.X = r_viewpoint.CenterEyePos.X - pcW[0] * vr_vunits_per_meter;
++                    player->mo->AttackPos.Y = r_viewpoint.CenterEyePos.Y - pcW[2] * vr_vunits_per_meter;
++                    player->mo->AttackPos.Z = r_viewpoint.CenterEyePos.Z + (((hmdPosition[1] + pcW[1] + vr_height_adjust) * vr_vunits_per_meter) / pixelstretch) - getDoomPlayerHeightWithoutCrouch(player);
++                    player->mo->OffhandPos.X = r_viewpoint.CenterEyePos.X - pcO[0] * vr_vunits_per_meter;
++                    player->mo->OffhandPos.Y = r_viewpoint.CenterEyePos.Y - pcO[2] * vr_vunits_per_meter;
++                    player->mo->OffhandPos.Z = r_viewpoint.CenterEyePos.Z + (((hmdPosition[1] + pcO[1] + vr_height_adjust) * vr_vunits_per_meter) / pixelstretch) - getDoomPlayerHeightWithoutCrouch(player);
++                }
++
+                 if (vr_teleport && player->mo->health > 0) {
+ 
+                     DAngle yaw = DAngle::fromDeg(getViewpointYaw() - hmdorientation[YAW] + offhandangles[YAW]);
+@@ -667,6 +691,7 @@ namespace s3d
+                 float hmd_side=0;
+                 float dummy=0;
+                 VR_GetMove(&dummy, &dummy, &hmd_forward, &hmd_side, &dummy, &dummy, &dummy, &dummy);
++                if (QzPc()) { hmd_forward = pcF; hmd_side = pcS; }
+ 
+                 //Positional movement - Thanks fishbiter!!
+                 auto vel = player->mo->Vel;
+diff --git a/src/common/rendering/hwrenderer/data/hw_vrmodes.cpp b/src/common/rendering/hwrenderer/data/hw_vrmodes.cpp
+index deb680a..fa41cf4 100644
+--- a/src/common/rendering/hwrenderer/data/hw_vrmodes.cpp
++++ b/src/common/rendering/hwrenderer/data/hw_vrmodes.cpp
+@@ -56,8 +56,9 @@
+ CUSTOM_CVAR(Int, vr_mode, 0, CVAR_GLOBALCONFIG|CVAR_ARCHIVE)
+ {
+ #ifdef USE_OPENXR
+-	if (self != 15)
+-		self = 15;
++	const int want = getenv("QZ_PCVR") ? 10 : 15;     // TEST ONLY: 10 is the PC's
++	if (self != want)
++		self = want;
+ #endif
+ #if 0 //def USE_OPENVR
+ 	if (self != 10)
+@@ -221,6 +222,7 @@ const VRMode *VRMode::GetVRMode(bool toscreen)
+ #endif
+ 
+ 	int mode = !toscreen || (sysCallbacks.DisableTextureFilter && sysCallbacks.DisableTextureFilter()) ? 0 : vr_mode;
++	if (mode == VR_OPENVR && getenv("QZ_PCVR")) mode = VR_OPENXR_MOBILE;     // TEST ONLY: the PC's mode number, this rig's own device
+ 
+ 	switch (mode)
+ 	{
+diff --git a/src/r_data/models.cpp b/src/r_data/models.cpp
+index 28c1b78..7188490 100644
+--- a/src/r_data/models.cpp
++++ b/src/r_data/models.cpp
+@@ -68,6 +68,26 @@ extern TDeletingArray<FVoxelDef *> VoxelDefs;
+ void RenderFrameModels(FModelRenderer* renderer, FLevelLocals* Level, const FSpriteModelFrame *smf, const FState* curState, const int curTics, FTranslationID translation, AActor* actor);
+ 
+ 
++// TEST ONLY (QZ_LOGM=<file>): every drawn model's matrix, a line a model a frame
++extern long g_qzFrame; extern int gametic; extern int g_qzEye;
++static void QzLog(const char *kind, const char *who, int id, const VSMatrix &m, const FVector3 &extra)
++{
++	static FILE *f = nullptr; static int tried = 0;
++	if (!tried) { tried = 1; if (getenv("QZ_LOGM")) f = fopen(getenv("QZ_LOGM"), "w"); }
++	if (!f) return;
++	static long lastC = -1;
++	if (lastC != g_qzFrame && players[consoleplayer].mo)
++	{
++		lastC = g_qzFrame; auto mo = players[consoleplayer].mo;
++		fprintf(f, "%ld %d %.4f C hands 0 %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.3f %.3f %.3f %.4f %.4f %.4f\n", g_qzFrame, gametic, r_viewpoint.TicFrac, mo->AttackPos.X, mo->AttackPos.Y, mo->AttackPos.Z,
++			mo->OffhandPos.X, mo->OffhandPos.Y, mo->OffhandPos.Z, mo->X(), mo->Y(), mo->Prev.Y, mo->AttackAngle.Degrees(), mo->AttackPitch.Degrees(), mo->AttackRoll.Degrees(), r_viewpoint.CenterEyePos.X, r_viewpoint.CenterEyePos.Z, r_viewpoint.CenterEyePos.Y);
++	}
++	const FLOATTYPE *q = m.get();
++	fprintf(f, "%ld %d %.4f %s %s %d", g_qzFrame, gametic, r_viewpoint.TicFrac, kind, who, id);
++	for (int i = 0; i < 16; i++) if (i % 4 != 3) fprintf(f, " %.5f", (double)q[i]);
++	fprintf(f, " %.4f %.4f %.4f\n", r_viewpoint.CenterEyePos.X, r_viewpoint.CenterEyePos.Z, r_viewpoint.CenterEyePos.Y);
++}
++
+ void RenderModel(FModelRenderer *renderer, float x, float y, float z, FSpriteModelFrame *smf, AActor *actor, double ticFrac)
+ {
+ 	// Setup transformation.
+@@ -200,6 +220,7 @@ void RenderModel(FModelRenderer *renderer, float x, float y, float z, FSpriteMod
+ 
+ 	float orientation = scaleFactorX * scaleFactorY * scaleFactorZ;
+ 
++	QzLog("W", actor->GetClass()->TypeName.GetChars(), actor->sprite * 64 + actor->frame, objectToWorldMatrix, FVector3());
+ 	renderer->BeginDrawModel(actor->RenderStyle, smf_flags, objectToWorldMatrix, orientation < 0);
+ 	RenderFrameModels(renderer, actor->Level, smf, actor->state, actor->tics, translation, actor);
+ 	renderer->EndDrawModel(actor->RenderStyle, smf_flags);
+@@ -278,6 +299,7 @@ void RenderHUDModel(FModelRenderer *renderer, DPSprite *psp, FVector3 translatio
+ 
+ 	float orientation = smf->xscale * smf->yscale * smf->zscale;
+ 
++	QzLog("H", psp->Caller->GetClass()->TypeName.GetChars(), psp->GetID(), objectToWorldMatrix, FVector3());
+ 	renderer->BeginDrawHUDModel(playermo->RenderStyle, objectToWorldMatrix, orientation < 0, smf_flags);
+ 	auto trans = psp->GetTranslation();
+ 	if ((psp->Flags & PSPF_PLAYERTRANSLATED)) trans = psp->Owner->mo->Translation;

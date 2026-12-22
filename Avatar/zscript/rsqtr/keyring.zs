@@ -283,7 +283,7 @@ class RSQTR_Keyring : EventHandler
 		if (!ring) ring = Actor.Spawn("RSQTR_RingShow", at);
 		if (ring)
 		{
-			ring.SetOrigin(at, true);
+			RSQTR_Carry.Put(ring, at);
 			ring.angle = yaw;
 			ring.bINVISIBLE = false;
 		}
@@ -302,7 +302,7 @@ class RSQTR_Keyring : EventHandler
 			double drop = (0.02 + KEY_H + 0.008 * abs(k - (n - 1) * 0.5)) * upm / RSQTR_Body.Ps();
 			Vector3 kp = keysAt + (across.x * off + swing.x, across.y * off + swing.y, -drop);
 			ks.Show(keys[k].GetClassName(), KEY_H * upm);
-			ks.SetOrigin(kp, true);
+			RSQTR_Carry.Put(ks, kp);
 			ks.angle = yaw + 180;     // facing you
 		}
 	}

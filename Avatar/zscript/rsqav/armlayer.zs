@@ -41,6 +41,21 @@ class RSQAV_ArmSkins : Weapon        // a Weapon only because its states have to
 	}
 }
 
+// the shoulders go on by your step too (rsqtr/carry.zs)
+class RSQAV_ArmEar : RSQTR_CarryEar
+{
+	RSQAV_Handler av;
+	override void Carried(Vector3 d)
+	{
+		if (!av) return;
+		for (int i = 0; i < 2; i++)
+		{
+			let n = av.armNow[i];
+			if (n && n.has) { Vector3 v = (d.x, d.y, d.z * n.ps); n.sh1 += v; if (n.anew) n.sh0 += v; }
+		}
+	}
+}
+
 class RSQAV_ArmNow play
 {
 	const FIRST = 71270;                 // the layers: 71270 the main hand's upper arm, 71271 its forearm, 71272 and 71273 the other's, 71274 its hand (a steadied gun)
@@ -52,7 +67,7 @@ class RSQAV_ArmNow play
 	const EYE_CM = 165.0;
 
 	// what the tic's solve leaves for the frames in between: 0 the tic before, 1 this one
-	bool on, has;
+	bool on, has, anew;                  // (anew: there is no tic before this one)
 	int hand;                            // 0 the main hand, 1 the other: whose controller the layers ride on
 	int from;                            // whose controller the drawn hand rides on
 	bool left, fromLeft;                 // sides
@@ -60,7 +75,9 @@ class RSQAV_ArmNow play
 	Vector3 hint0, hint1;                // where the elbow wants to be
 	Vector3 at0, at1;                    // the wrist in that controller's frame, centimetres, a right hand's
 	double tw0, tw1;                     // the forearm's twist
-	double l1, l2;                       // the bones as drawn, visual units
+	double len0, len1;                   // how long the arm is, visual units a model unit: the solve's, which glides
+	double b1, b2;                       // the bones, model units
+	double drawn;                        // how long the pictures of it are: the nearest of the 26 there are
 	double cm, hs, ps;                   // a centimetre in visual units; the same for a held model; the pixel stretch
 	int frame;
 	bool braced;                         // the gun is steadied with this hand
@@ -69,13 +86,14 @@ class RSQAV_ArmNow play
 	double pK;                           // what its model is scaled by (tools/armlayer.py)
 	Weapon skinOn; int skinKey;          // the picture last given, and to which weapon (skins.zs)
 
-	void Keep(Vector3 sh, Vector3 hint, Vector3 at, double tw)
+	void Keep(Vector3 sh, Vector3 hint, Vector3 at, double tw, double len)
 	{
-		if (!has) { sh0 = sh; hint0 = hint; at0 = at; tw0 = tw; }
-		else { sh0 = sh1; hint0 = hint1; at0 = at1; tw0 = tw1; }
+		anew = !has;
+		if (!has) { sh0 = sh; hint0 = hint; at0 = at; tw0 = tw; len0 = len; }
+		else { sh0 = sh1; hint0 = hint1; at0 = at1; tw0 = tw1; len0 = len1; }
 		if ((sh - sh0).Length() > 96.0) { sh0 = sh; hint0 = hint; }        // a teleport: no streak
 		if ((at - at0).Length() > 8.0) at0 = at;                           // the hand has gone to another place on the gun
-		sh1 = sh; hint1 = hint; at1 = at; tw1 = tw;
+		sh1 = sh; hint1 = hint; at1 = at; tw1 = tw; len1 = len;
 		has = true;
 	}
 
@@ -83,7 +101,8 @@ class RSQAV_ArmNow play
 	double Length(double f)
 	{
 		double k = STEPS * log(max(f, 0.01) / LEN_LO) / log(LEN_HI / LEN_LO);
-		frame = clamp(int(k + 0.5), 0, STEPS);
+		if (!has || abs(k - frame) > 0.8) frame = int(k + 0.5);        // (not back and forth between two steps for a millimetre)
+		frame = clamp(frame, 0, STEPS);
 		return LEN_LO * exp(log(LEN_HI / LEN_LO) * frame / STEPS);
 	}
 
@@ -91,19 +110,21 @@ class RSQAV_ArmNow play
 
 	ui int seenTic;
 	ui double seenF;
+	ui Vector3 seenA, seenB, seenC;      // the hands it was solved for: with the clock standing (a pause, a frozen world) they still move
 	ui Vector3 uT, uR, fT, fR, hT, hR;
 	ui Vector3 pivot;                    // the fixed point this weapon's layers turn about (Weapon.ModifyBobPivotLayer3D): a gun that kicks about the wrist has one
 
-	// a controller in visual space, now: where it is and its three axes. The engine writes these fields every frame, against
-	// the pawn's place this tic; the view runs between the last tic's place and this one's, so that is put right here.
+	// a controller in visual space, now: where it is and its three axes. The engine writes these fields every frame. On the Quest they are
+	// written against the pawn's place this tic, while the view runs between the last tic's place and this one's: that is put right here.
+	// On the PC they already stand where the view does (math.zs RSQAV_Ctl).
 	private static ui Vector3, Vector3, Vector3, Vector3 Controller(PlayerPawn pmo, int which, double f, double ps)
 	{
 		Vector3 raw = which == 0 ? pmo.AttackPos : pmo.OffhandPos;
-		double a = (which == 0 ? pmo.AttackAngle : pmo.OffhandAngle) + 90.0;
-		double p = -(which == 0 ? pmo.AttackPitch : pmo.OffhandPitch);
-		double r = RSQAV_M.ROLL_SIGN * (which == 0 ? pmo.AttackRoll : pmo.OffhandRoll);
+		Vector3 d = pmo.OffhandPos - pmo.AttackPos;
+		double a, p, r;
+		[a, p, r] = RSQAV_Ctl.Turn(pmo, which, (d.x, d.y, d.z * ps));
 		Vector3 back = (pmo.prev - pmo.pos) * (1.0 - f);
-		if (back.Length() > 64.0) back = (0, 0, 0);
+		if (RSQAV_Ctl.Pc() || back.Length() > 64.0) back = (0, 0, 0);
 		return (raw.x + back.x, raw.y + back.y, raw.z * ps), RSQAV_M.AxX(a, p), RSQAV_M.AxY(a, p, r), RSQAV_M.AxZ(a, p, r);
 	}
 
@@ -132,8 +153,10 @@ class RSQAV_ArmNow play
 
 	private ui void SolveNow(PlayerPawn pmo, double f)
 	{
-		if (seenTic == level.maptime + 1 && seenF == f) return;       // both layers, both eyes: solved once
+		Vector3 turned = (pmo.AttackAngle + pmo.OffhandAngle * 3, pmo.AttackPitch + pmo.OffhandPitch * 3, pmo.AttackRoll + pmo.OffhandRoll * 3);
+		if (seenTic == level.maptime + 1 && seenF == f && seenA == pmo.AttackPos && seenB == pmo.OffhandPos && seenC == turned) return;       // both layers, both eyes: solved once
 		seenTic = level.maptime + 1; seenF = f;
+		seenA = pmo.AttackPos; seenB = pmo.OffhandPos; seenC = turned;
 		Vector3 c, cx, cy, cz, h, hx, hy, hz;
 		[c, cx, cy, cz] = Controller(pmo, hand, f, ps);
 		if (from == hand) { h = c; hx = cx; hy = cy; hz = cz; }
@@ -143,6 +166,9 @@ class RSQAV_ArmNow play
 		Vector3 sh = sh0 + (sh1 - sh0) * f;
 		Vector3 hint = hint0 + (hint1 - hint0) * f;
 		double tw = tw0 + RSQAV_M.Wrap(tw1 - tw0) * f;
+
+		double len = len0 + (len1 - len0) * f;
+		double l1 = b1 * len, l2 = b2 * len;
 
 		// the same two-bone solve as the tic's (math.zs RSQAV_Limb.Solve), with one difference: when the arm is too short this
 		// frame the shoulder gives, never the wrist
@@ -161,8 +187,10 @@ class RSQAV_ArmNow play
 		Vector3 hinge = wn cross b;
 		Vector3 h2 = hinge * cos(tw) + (fo cross hinge) * sin(tw);
 
+		// The pictures come in 26 lengths and the arm in any: what is over or short (2 to 5 mm) goes into the elbow, inside the sleeve. Solved with
+		// the pictures' own length the elbow jumped 2 to 4 cm whenever they changed (rig, 2026-12-22).
 		[uT, uR] = Turn(sh, hinge, hinge cross u, -u, c, cx, cy, cz);
-		[fT, fR] = Turn(el, h2, h2 cross fo, -fo, c, cx, cy, cz);
+		[fT, fR] = Turn(wrist - fo * (b2 * drawn), h2, h2 cross fo, -fo, c, cx, cy, cz);
 		if (!own) return;
 		// the hand is a right hand's model too, but its left one is mirrored side to side, where the arm's pieces are along the hinge
 		Vector3 px = hx * pX.x + hy * pX.y + hz * pX.z, py = hx * pY.x + hy * pY.y + hz * pY.z;

@@ -93,6 +93,37 @@ class RSQAV_M
 	}
 }
 
+// WHERE A CONTROLLER IS, ON EITHER BUILD OF QUESTZDOOM (2026-12-22, his PC: "why are arms jittery, some hands are disconnected from
+// arms". Everything here had been checked on the rig, which runs the Quest's half of the engine only).
+//
+//                          the Quest (OpenXR, vr_mode 15)                     the PC (OpenVR through SteamVR, vr_mode 10)
+//                          hw_openxrdevice.cpp SetUp                          gl_openvr.cpp SetUp
+//   AttackPos X and Y      the pawn's place THIS TIC, less the controller's   the frame's own eye, already between the tics, less the
+//                          offset                                             controller's offset of the frame before
+//   AttackAngle, Pitch     as the gun is drawn, a steadied one's turn in it   the controller's own: a gun steadied with both hands is drawn
+//                                                                             turned from hand to hand, and these fields do not say so
+//
+// So on the PC a frame must not carry the pawn's own step into the hand a second time (it shook the arm by a whole tic's walk), and a
+// steadied gun's heading has to be worked out from the two hands, as the engine does (HandleInput_Default).
+class RSQAV_Ctl
+{
+	static clearscope bool Pc() { return vr_mode == 10; }
+
+	// a controller's angle, pitch and roll as an actor would have them, of the gun as it is DRAWN. d: from the main hand to the other, visual space
+	static clearscope double, double, double Turn(PlayerPawn pmo, int which, Vector3 d)
+	{
+		double a = (which == 0 ? pmo.AttackAngle : pmo.OffhandAngle) + 90.0;
+		double p = -(which == 0 ? pmo.AttackPitch : pmo.OffhandPitch);
+		double r = RSQAV_M.ROLL_SIGN * (which == 0 ? pmo.AttackRoll : pmo.OffhandRoll);
+		if (which == 0 && Pc() && pmo.player && (pmo.player.WeaponState & WF_TWOHANDSTABILIZED) != 0)
+		{
+			double flat = d.xy.Length();
+			if (flat > 0.01) { a = atan2(d.y, d.x); p = -atan2(d.z, flat); }
+		}
+		return a, p, r;
+	}
+}
+
 // One two-bone limb: an arm or a leg, drawn as two rigid pieces.
 //
 // Each piece's model has its near joint at the origin, its bone straight down -Z and the limb's hinge along X

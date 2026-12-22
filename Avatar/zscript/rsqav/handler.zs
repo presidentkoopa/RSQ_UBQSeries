@@ -60,6 +60,7 @@ class RSQAV_Handler : EventHandler
 	transient bool shine;                    // Your Body, Shine
 	transient Weapon handOn[2];              // the last hand told to shine or not, by role: which weapon, and the picture (skins.zs Hand)
 	transient String handIs[2];
+	transient RSQAV_ArmEar ear;
 	transient RSQAV_ArmNow armNow[2];         // the arms as the weapons' own layers (armlayer.zs): 0 the main hand's, 1 the other's
 	transient RSQAV_Limb leg[2];
 	transient bool swept;
@@ -83,7 +84,7 @@ class RSQAV_Handler : EventHandler
 	transient bool rigLooked;
 
 	transient CVar cvEnable, cvHands, cvArms, cvTorso, cvLegs, cvNet, cvEye, cvBack, cvDown, cvFade;
-	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvPredict, cvTurn, cvDebug;
+	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvArmFit, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
 	transient CVar cvArmLayer;
@@ -101,7 +102,8 @@ class RSQAV_Handler : EventHandler
 		cvGF = CVar.FindCVar('rsqav_grip_fwd');       cvGU = CVar.FindCVar('rsqav_grip_up');
 		cvGI = CVar.FindCVar('rsqav_grip_in');        cvHY = CVar.FindCVar('rsqav_hand_yaw');
 		cvHP = CVar.FindCVar('rsqav_hand_pitch');     cvHR = CVar.FindCVar('rsqav_hand_roll');
-		cvPredict = CVar.FindCVar('rsqav_predict');   cvTurn = CVar.FindCVar('rsqav_body_turn');
+		cvPredict = CVar.FindCVar('rsqav_predict');
+		cvArmFit = CVar.FindCVar('rsqav_armfit');   cvTurn = CVar.FindCVar('rsqav_body_turn');
 		cvDebug = CVar.FindCVar('rsqav_debug');
 		// the engine's own, read only
 		cvVu = CVar.FindCVar('vr_vunits_per_meter');  cvHAdj = CVar.FindCVar('vr_height_adjust');
@@ -250,9 +252,21 @@ class RSQAV_Handler : EventHandler
 	// AN ARM REACHES ITS HAND (2026-12-22). The bodies were made for games, not for your arms: at a 1.65 m eye B.J.'s is 44 cm
 	// from shoulder to wrist, where a person's is about 53. A hand held out was then drawn past the end of the sleeve. So an
 	// arm is never shorter than a person's for the eye height (ARM_PERSON, shoulder to wrist over eye height), and past its
-	// full reach it stretches, up to ARM_STRETCH, before it lets go of the hand. Each piece is drawn longer along its bone.
+	// full reach it stretches as far as it has to. Each piece is drawn longer along its bone.
+	// IT NEVER LETS GO OF THE HAND (2026-12-22, his PC, the Slayer: "the arms are short so the hands evidently stretch out and the mesh
+	// seperates". It used to stop at 1.3 times). And IT LEARNS YOUR ARM: each time you reach past it, it grows a little toward the length
+	// that takes, up to ARM_FIT_MAX, and keeps it (rsqav_armfit), so it bends at the elbow like yours and has no need to stretch.
 	const ARM_PERSON = 0.321;
-	const ARM_STRETCH = 1.3;
+	const ARM_STRETCH = 4.0;             // only against a controller that has lost its tracking
+	const ARM_FIT_MAX = 1.4;
+	const ARM_FIT_STEP = 0.004;          // a tic: a third of the way in a second of reaching
+	transient double armFit;             // 0 not read yet
+	private void Learn(double need)
+	{
+		if (need <= armFit || need > 1.7) return;                       // (further than any arm: a hand put down, or lost)
+		armFit = min(min(need, armFit + ARM_FIT_STEP), ARM_FIT_MAX);
+		if (cvArmFit && armFit - cvArmFit.GetFloat() > 0.02) cvArmFit.SetFloat(armFit);
+	}
 	transient double pulseAlpha;         // this tic's red: 0 none
 
 	private void Look(PlayerPawn pmo)
@@ -288,7 +302,7 @@ class RSQAV_Handler : EventHandler
 		q.angle = a.angle;
 		q.pitch = a.pitch;
 		q.roll = a.roll;
-		q.SetOrigin(mp, !(jump || made));
+		RSQTR_Carry.Put(q, mp, !(jump || made));
 		q.bOnlyVisibleInMirrors = a.bOnlyVisibleInMirrors;
 		// the torso's own fade carries over, so a faded torso does not come back as a red one
 		q.A_SetRenderStyle(pulseAlpha * (pi == P_TORSO ? torsoFade : 1.0), STYLE_TranslucentStencil);
@@ -331,7 +345,7 @@ class RSQAV_Handler : EventHandler
 		a.roll = rol;
 		// A new piece, or a teleport: land there, do not streak across the map through the interpolation.
 		bool jump = a.fresh || (mp - a.pos).Length() > 96.0;
-		a.SetOrigin(mp, !jump);
+		RSQTR_Carry.Put(a, mp, !jump);
 		a.fresh = false;
 		int ws = RSQAV_Own.Sprite(pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
@@ -412,6 +426,39 @@ class RSQAV_Handler : EventHandler
 	transient Array<RSQAV_WristSource> wristSrc;    // every set that says where its hands are tic by tic
 	transient Vector3 ctlAt0, ctlX0, ctlY0, ctlZ0, ctlAt1, ctlX1, ctlY1, ctlZ1;    // each controller's frame as last worked out (0 right, 1 left)
 	transient bool ctlHas0, ctlHas1;
+	transient Vector3 ctlE0, ctlE1;       // the same as an actor's angle, pitch and roll; what is held is stood in the mirror by these (mirrorbody.zs), so it moves with the arm
+	transient int ctlTic;                 // maptime + 1 they were worked out in
+
+	// THE HANDS AS THE LAST FRAME DREW THEM, AT FULL PRECISION (2026-12-22). The series' hand sync carries them in quarter units, 7 mm, through a
+	// network event: fine for a punch, but an arm led a tic ahead shook by twice that beside a hand that did not. This body is drawn on this
+	// machine alone, so its hands go straight across, in settings no config or save ever sees (nosave noarchive; a frame may write those).
+	ui transient CVar toTic[7];
+	transient CVar fromFrame[7];
+	static const Name HANDS[] = { 'rsqav_h0x', 'rsqav_h0y', 'rsqav_h0z', 'rsqav_h1x', 'rsqav_h1y', 'rsqav_h1z', 'rsqav_hat' };
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (consoleplayer < 0 || !playeringame[consoleplayer]) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo || !mo.OverrideAttackPosDir || mo.AttackPos == mo.OffhandPos) return;
+		if (!toTic[6]) for (int i = 0; i < 7; i++) toTic[i] = CVar.FindCVar(HANDS[i]);
+		if (!toTic[6]) return;
+		// from what this build of the engine hung them on (math.zs RSQAV_Ctl)
+		Vector3 on = RSQAV_Ctl.Pc() ? e.ViewPos : (mo.pos.x, mo.pos.y, e.ViewPos.z);
+		Vector3 a = mo.AttackPos - on, b = mo.OffhandPos - on;
+		toTic[0].SetFloat(a.x); toTic[1].SetFloat(a.y); toTic[2].SetFloat(a.z);
+		toTic[3].SetFloat(b.x); toTic[4].SetFloat(b.y); toTic[5].SetFloat(b.z);
+		toTic[6].SetInt(level.maptime + 1);
+	}
+	// a hand against the body, in the map, now
+	private Vector3 HandNow(PlayerPawn pmo, int which)
+	{
+		if (!fromFrame[6]) for (int i = 0; i < 7; i++) fromFrame[i] = CVar.FindCVar(HANDS[i]);
+		int at = fromFrame[6] ? fromFrame[6].GetInt() : 0;
+		int age = level.maptime + 1 - at;
+		if (at <= 0 || age < 0 || age > 10) return RSQTR_HandSync.Fix(pmo, which ? pmo.OffhandPos : pmo.AttackPos, which);
+		int k = which * 3;
+		return (pmo.pos.x + fromFrame[k].GetFloat(), pmo.pos.y + fromFrame[k + 1].GetFloat(), pmo.player.viewz + fromFrame[k + 2].GetFloat());
+	}
 	transient int srcWas0, srcWas1;                 // rsqav_debug: what the sets' wrist sources last said for the gun hand and the other hand
 	transient Map<Name, int> gunLine;        // class name + ":0" or ":1" -> index into gunWrist
 	transient Array<double> gunWrist;        // x, y, z a line
@@ -498,6 +545,11 @@ class RSQAV_Handler : EventHandler
 	{
 		if (!cvReady) FindCVars();
 		if (!gunRead) ReadGunHands();
+		if (!ear)
+		{
+			let c = RSQTR_Carry(EventHandler.Find("RSQTR_Carry"));
+			if (c) { ear = new("RSQAV_ArmEar"); ear.av = self; c.ears.Push(ear); }
+		}
 		if (!swept) Sweep();
 
 		PlayerInfo p = players[consoleplayer];
@@ -711,11 +763,13 @@ class RSQAV_Handler : EventHandler
 		bool tracked = vr && pmo.OverrideAttackPosDir && (pmo.AttackPos - pmo.OffhandPos).Length() > 0.05;
 		bool rightMain = true;
 		if (cvScheme != null && cvScheme.GetInt() >= 10) rightMain = false;
-		double lead = clamp(F(cvPredict, 1.0), 0.0, 2.0);
+		double led = clamp(F(cvPredict, 1.0), 0.0, 2.0);
+		ctlTic = level.maptime + 1;
 
 		bool pieces = B(cvArmLayer, true) && RSQAV_Own.ArmPieces(p);      // the arms ride on the body's own pieces (armlayer.zs)
-		for (int sd = 0; sd < 2; sd++)
+		for (int turnN = 0; turnN < 2; turnN++)
 		{
+			int sd = rightMain ? turnN : 1 - turnN;          // the main hand first: the other one may have come to its gun, and needs where that is NOW
 			double sign = sd == 0 ? -1.0 : 1.0;
 			int pUArm = sd == 0 ? P_UARM_R : P_UARM_L;
 			int pFArm = sd == 0 ? P_FARM_R : P_FARM_L;
@@ -770,18 +824,10 @@ class RSQAV_Handler : EventHandler
 					asked = gunPose[gun];                    // this body's own hand, in the pose the gun asks for
 					gun = -1;
 				}
-				if (isMain)
-				{
-					raw = RSQTR_HandSync.Fix(pmo, pmo.AttackPos, 0);
-					cy = pmo.AttackAngle + 90.0; cp = -pmo.AttackPitch; cr = RSQAV_M.ROLL_SIGN * pmo.AttackRoll;
-					if (p.ReadyWeapon != null) pose = 2;     // grip
-				}
-				else
-				{
-					raw = RSQTR_HandSync.Fix(pmo, pmo.OffhandPos, 1);
-					cy = pmo.OffhandAngle + 90.0; cp = -pmo.OffhandPitch; cr = RSQAV_M.ROLL_SIGN * pmo.OffhandRoll;
-					if (p.OffhandWeapon != null) pose = 2;
-				}
+				raw = HandNow(pmo, isMain ? 0 : 1);
+				Vector3 across = HandNow(pmo, isMain ? 1 : 0) - raw;
+				if ((isMain ? p.ReadyWeapon : p.OffhandWeapon) != null) pose = 2;     // grip
+				[cy, cp, cr] = RSQAV_Ctl.Turn(pmo, isMain ? 0 : 1, (across.x, across.y, across.z * ps));
 				if (asked >= 0) pose = asked;
 				Vector3 hv = (raw.x, raw.y, raw.z * ps);
 
@@ -789,6 +835,8 @@ class RSQAV_Handler : EventHandler
 				Vector3 rel = hv - bodyRef;
 				Vector3 prevRel = prevRel0;
 				if (sd == 1) prevRel = prevRel1;
+				// (not where the arm is drawn with the hand every frame: the pieces are for mirrors alone then, and so is what is held there)
+				double lead = armNow[role] != null && armNow[role].on ? 0.0 : led;
 				if (hasPrevRel[sd] && lead > 0)
 				{
 					Vector3 dv = rel - prevRel;
@@ -823,8 +871,8 @@ class RSQAV_Handler : EventHandler
 				Vector3 cyv = RSQAV_M.AxY(cy, cp, cr);
 				Vector3 cz = RSQAV_M.AxZ(cy, cp, cr);
 				gunAt = hv; gunX = cx; gunY = cyv; gunZ = cz;        // the controller itself, for a gun's own wrist (below)
-				if (sd == 0) { ctlAt0 = hv; ctlX0 = cx; ctlY0 = cyv; ctlZ0 = cz; ctlHas0 = true; }
-				else { ctlAt1 = hv; ctlX1 = cx; ctlY1 = cyv; ctlZ1 = cz; ctlHas1 = true; }
+				if (sd == 0) { ctlAt0 = hv; ctlX0 = cx; ctlY0 = cyv; ctlZ0 = cz; ctlE0 = (cy, cp, cr); ctlHas0 = true; }
+				else { ctlAt1 = hv; ctlX1 = cx; ctlY1 = cyv; ctlZ1 = cz; ctlE1 = (cy, cp, cr); ctlHas1 = true; }
 				handPos = hv + cx * (F(cvGF, 0.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, 0.0) * cm);       // the hand piece is made in the controller's own frame: these only tune it
 				ha = cy - sign * F(cvHY, 0.0);
 				hpi = cp + F(cvHP, 0.0);
@@ -861,7 +909,10 @@ class RSQAV_Handler : EventHandler
 			Vector3 w = wrist - sh;
 			double d = w.Length();
 			double full = arm[sd].l1 + arm[sd].l2;
-			double lk = max(1.0, ARM_PERSON * RSQAV_C.EYEHEIGHT / full);
+			if (armFit <= 0) armFit = clamp(F(cvArmFit, 1.0), 1.0, ARM_FIT_MAX);
+			double base = max(1.0, ARM_PERSON * RSQAV_C.EYEHEIGHT / full);
+			if (tracked) Learn((d - 2.2 * s) / (full * s * 0.985 * base));
+			double lk = base * armFit;
 			double over = d - full * s * lk * 0.985;
 			if (over > 0 && d > 0.001)
 			{
@@ -907,8 +958,8 @@ class RSQAV_Handler : EventHandler
 				an.left = sd == 1; an.fromLeft = (srcMode == 2) != an.left;
 				an.cm = cm; an.hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0); an.ps = ps;
 				double ref = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT * an.hs;      // a model unit of the arm, as the layers' models have it
-				double len = an.Length(s * lk / ref) * ref;
-				an.l1 = arm[sd].l1 * len; an.l2 = arm[sd].l2 * len;
+				an.drawn = an.Length(s * lk / ref) * ref;
+				an.b1 = arm[sd].l1; an.b2 = arm[sd].l2;
 				Vector3 at = srcAt;
 				if (gun >= 0) at = (gunWrist[gun * 3], gunWrist[gun * 3 + 1], gunWrist[gun * 3 + 2]);
 				an.own = steady && srcMode == 0 && wantHands;
@@ -924,7 +975,7 @@ class RSQAV_Handler : EventHandler
 					an.pZ = (az dot gunX, az dot gunY, az dot gunZ);
 					an.pK = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT;
 				}
-				an.Keep(sh, hint, at, tw * 0.5);
+				an.Keep(sh, hint, at, tw * 0.5, s * lk);
 				if (parts[pUArm] != null) parts[pUArm].bOnlyVisibleInMirrors = true;
 				if (parts[pFArm] != null) parts[pFArm].bOnlyVisibleInMirrors = true;
 				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
