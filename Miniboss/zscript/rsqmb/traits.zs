@@ -121,24 +121,9 @@ extend class RSQMB_Handler
 		if (k <= 0 || ar <= 0) return;
 		String w = RSQMB_Trait.NameOf(k);
 		Color c = RGBc(RSQMB_Trait.RGBOf(k));
-		BBWordTint(w, 192, 132, 24, Color(255, 0, 0, 0), ar * 0.7);   // a dark drop shadow
-		BBWordTint(w, 190, 130, 24, c, ar);
-	}
-	ui void BBWordTint(String s, double mx, double my, double hgt, Color c, double a)
-	{
-		double k = hgt / 48.0;
-		double cx = mx;
-		for (int i = 0; i < int(s.Length()); i++)
-		{
-			int ch = s.ByteAt(i);
-			if (ch >= 97 && ch <= 122) ch -= 32;
-			TextureID g = TexMan.CheckForTexture(String.Format("MBFS%03d", ch), TexMan.Type_Any);
-			if (ch == 32 || !g.IsValid()) { cx += 18 * k; continue; }
-			Vector2 gs = TexMan.GetScaledSize(g);
-			double gw = gs.x * k;
-			Screen.DrawTexture(g, false, BX(cx), BY(my), DTA_DestWidthF, gw * bbSx, DTA_DestHeightF, hgt * bbSy, DTA_Color, c, DTA_Alpha, a * bbA);
-			cx += gw + 2 * k;
-		}
+		bbTrWord = BBSay(bbTrWord, w, "MBFS");
+		BBWord(bbTrWord, 192, 132, 24, ar * 0.7, false, Color(255, 0, 0, 0));   // a dark drop shadow
+		BBWord(bbTrWord, 190, 130, 24, ar, false, c);
 	}
 }
 
