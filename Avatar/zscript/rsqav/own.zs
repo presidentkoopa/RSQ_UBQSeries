@@ -30,6 +30,9 @@ class RSQAV_Own play
 	// draw the legs now? (a pack with a seated mode of its own answers false while it is on)
 	static bool Legs(PlayerInfo p) { return true; }
 
+	// can this weapon carry the arm as layers of its own (armlayer.zs)? hand: 0 the gun hand, 1 the other
+	static bool ArmLayer(PlayerInfo p, Weapon w, int hand) { return false; }
+
 	// ---- what the holsters ask of the weapon set
 	// the weapon a hand holds when it is empty (0 the gun hand, 1 the other): a class name, or "" to look for one
 	// (rig.zs EmptyHand: the slot-1 fist; OffEmptyName: Brutal Doom 22 VR's RSQ_Hands)

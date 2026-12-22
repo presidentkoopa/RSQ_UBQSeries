@@ -18,6 +18,7 @@ copies; nobody edits them by hand. A pack says what it needs in tools/bodies/<na
     sprites     the sprite names its pieces wear (parts.zs lists them so the game loads them)
     menu        the page the "Your Body" row goes on ("" when the pack's own menu has the row)        page      the name of the page it opens
     hang        the list of the pack's weapons as they hang on the body (tools/hang.py)
+    arm         the weapon classes that carry the arm as layers of their own (armlayer.zs, tools/armlayer.py)
     his         what the menu calls the hands ("Hands", "Gloves")
     armor       false leaves the Armor Color row and setting out
     zscript     the pack's include file; two marker lines in it say where the body's files go
@@ -153,6 +154,7 @@ def build(c):
             s = s.replace('"RSQ AVATAR"', '"%s"' % c.get('pagetitle', 'YOUR BODY')).replace('RSQ AVATAR:', c.get('pagetitle', 'YOUR BODY') + ':')
             s = s.replace('"RSQTR_Test"', '"%s"' % pages['RSQTR_Test'])
             if c['his'] != 'Hands': s = s.replace('Option "Hands"', 'Option "%s"' % c['his']).replace('"Hand On Controller"', '"%s On Controller"' % c['his'].rstrip('s')).replace('"Hand ', '"%s ' % c['his'].rstrip('s'))
+            if s.startswith('Slider "Arm Lead"') and c.get('arm'): rows.append('\tOption "Locked Arms", "%s", "OnOff"' % N.word('rsqav_armlayer'))
             rows.append('\t' + re.sub(r'"(\w+)"', lambda m: '"%s"' % N.word(m[1]), s))
         t += 'OptionMenu "%s"\n{\n%s\n}\n' % (pages[name], '\n'.join(rows))
     out[L('MENUDEF')] = t

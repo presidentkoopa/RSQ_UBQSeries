@@ -24,6 +24,8 @@ not, is gone for the nine games not built on Brutal Doom.
 - Options: Holsters, Cigarettes and Keyring are on the front page. The Net Games row is gone (QuestZDoom has no netplay).
 - With Holsters and Cigarettes off, nothing of the holsters runs but the body's heading.
 - Every hand is closed at the wrist and every sleeve has a wrist in it.
+- The arms can be drawn with what the hand holds, every frame, instead of 35 times a second (`Avatar/tools/armlayer.py`): on
+  Simon first. No seam at the wrist or elbow, and no trailing when you swing or run.
 - Arms are never shorter than a person's for your eye height and stretch past full reach, so a sleeve no longer falls short
   of a hand held out.
 - A gun with a true length in RSQTRFIT is never hung bigger than it is.

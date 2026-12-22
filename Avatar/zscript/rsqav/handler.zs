@@ -56,6 +56,7 @@ class RSQAV_Handler : EventHandler
 	transient RSQAV_Part parts[P_COUNT];
 	transient RSQAV_Part pulse[P_COUNT];     // the red breathing at low health: a second copy of a few pieces (Place)
 	transient RSQAV_Limb arm[2];
+	transient RSQAV_ArmNow armNow[2];         // the arms as the weapons' own layers (armlayer.zs): 0 the main hand's, 1 the other's
 	transient RSQAV_Limb leg[2];
 	transient bool swept;
 
@@ -81,6 +82,7 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
+	transient CVar cvArmLayer;
 	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow;
 	transient bool cvReady;
 
@@ -106,7 +108,7 @@ class RSQAV_Handler : EventHandler
 		cvBP = CVar.FindCVar('rsqav_bench_p');        cvBR = CVar.FindCVar('rsqav_bench_r');
 		cvBF = CVar.FindCVar('rsqav_bench_f');        cvBD = CVar.FindCVar('rsqav_bench_d');
 		cvCull = CVar.FindCVar('rsqav_cull');         cvCullFov = CVar.FindCVar('rsqav_cull_fov');
-		cvLit = CVar.FindCVar('rsqav_lit');
+		cvLit = CVar.FindCVar('rsqav_lit');           cvArmLayer = CVar.FindCVar('rsqav_armlayer');
 		cvArmor = CVar.FindCVar('rsqav_armor');       cvHurt = CVar.FindCVar('rsqav_hurt');
 		cvLow = CVar.FindCVar('rsqtr_vest_low');     // the health under which the body breathes red: the rig torso's own setting, kept under its name so a value already set carries over
 	}
@@ -178,6 +180,11 @@ class RSQAV_Handler : EventHandler
 
 	private void DropAll()
 	{
+		for (int h = 0; h < 2; h++)
+		{
+			RSQAV_ArmNow.Show(players[consoleplayer], null, h, false, 0);
+			if (armNow[h] != null) armNow[h].has = false;
+		}
 		for (int i = 0; i < P_COUNT; i++) Drop(i);
 		hasBodyYaw = false;
 		hasLastPawn = false;
@@ -699,9 +706,11 @@ class RSQAV_Handler : EventHandler
 			int pUArm = sd == 0 ? P_UARM_R : P_UARM_L;
 			int pFArm = sd == 0 ? P_FARM_R : P_FARM_L;
 			int pHand = sd == 0 ? P_HAND_R : P_HAND_L;
+			int role = (sd == 0) == rightMain ? 0 : 1;       // 0 the main hand, 1 the other
 			if (!wantArms && !wantHands)
 			{
 				Drop(pUArm); Drop(pFArm); Drop(pHand);
+				RSQAV_ArmNow.Show(p, null, role, false, 0);
 				continue;
 			}
 
@@ -859,6 +868,31 @@ class RSQAV_Handler : EventHandler
 			{
 				Drop(pUArm); Drop(pFArm);
 			}
+
+			// THE ARM AS LAYERS OF THE WEAPON IN THE HAND, where that weapon can (armlayer.zs): what the frames in between need
+			// is kept, and the two actors are left to the mirrors
+			Weapon hw = role == 0 ? p.ReadyWeapon : p.OffhandWeapon;
+			bool lay = wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0) && B(cvArmLayer, true) && !hw.bNoAutoReverse && RSQAV_Own.ArmLayer(p, hw, role);
+			if (armNow[role] == null) armNow[role] = new("RSQAV_ArmNow");
+			let an = armNow[role];
+			if (!lay || an.left != (sd == 1)) an.has = false;
+			an.on = lay;
+			if (lay)
+			{
+				an.hand = role; an.from = srcMode == 2 ? 1 - role : role;
+				an.left = sd == 1; an.fromLeft = (srcMode == 2) != an.left;
+				an.cm = cm; an.hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0); an.ps = ps;
+				double ref = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT * an.hs;      // a model unit of the arm, as the layers' models have it
+				double len = an.Length(s * lk / ref) * ref;
+				an.l1 = arm[sd].l1 * len; an.l2 = arm[sd].l2 * len;
+				Vector3 at = srcAt;
+				if (gun >= 0) at = (gunWrist[gun * 3], gunWrist[gun * 3 + 1], gunWrist[gun * 3 + 2]);
+				an.Keep(sh, hint, at, tw * 0.5);
+				if (parts[pUArm] != null) parts[pUArm].bOnlyVisibleInMirrors = true;
+				if (parts[pFArm] != null) parts[pFArm].bOnlyVisibleInMirrors = true;
+				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
+			}
+			RSQAV_ArmNow.Show(p, hw, role, lay, an.frame);
 
 			if (wantHands)
 			{

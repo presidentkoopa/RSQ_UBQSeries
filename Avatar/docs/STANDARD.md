@@ -44,6 +44,7 @@ With Holsters and Cigarettes both off, nothing of the holsters runs except the b
     python3 Avatar/tools/port.py --all            write the copies (Avatar/tools/port.py --check --all: which are out of date)
     <the pack's own baker>                        only when the body's model or its poses change
     python3 Avatar/tools/wrist.py <body>          close the hands, put the wrist in the sleeve, thin a heavy hand (after a baker)
+    python3 Avatar/tools/armlayer.py <body>       the arm as layers of the weapons (after wrist.py)
     python3 Avatar/tools/hang.py <body>           the hanging copies of the pack's weapons (after a weapon's model changes)
 
 The packs' checkouts sit beside this one. `wrist.py --check --all` says what is left to do. `hang.py` reads the pack's own list
@@ -66,5 +67,23 @@ A line in this folder that must keep its name in the copies (another mod's name)
 ## Not done
 
 - Held guns are not shown in a map's mirror for the four packs (the Slayer has the table for Brutal Doom's guns only).
-- The closed end of a held hand covers a little of the sleeve, because a held model is drawn over the world. The forearm on
-  the weapon layer is the cure (PARITY_2026-12-22.md, step 2).
+- The Slayer's arms are not layers: his guns are Brutal Doom's classes, which cannot hand a layer on without a change inside
+  BD22 VR Reloaded. There the closed end of a held hand still covers a little of the sleeve.
+- In low health the red pulse does not show on an arm that is a layer (it still does on the torso).
+
+## The arm layer
+
+A held model follows the controller every frame; an actor moves 35 times a second. So where the weapon's code is ours, the
+forearm and upper arm are two layers of the weapon in that hand (`zscript/rsqav/armlayer.zs`), solved again every frame from
+where the controller is. On the rig, standing, twisted, left-handed and running, the arm stays on the hand in every frame.
+Your Body > Test and Debug > **Locked Arms** switches it off.
+
+A weapon joins in three steps: its class is listed under "arm" in `tools/bodies/<body>.json`; its `ModifyBobLayer3D` hands
+layers `ArmNow.FIRST` to `LAST` to `ArmNow.Place3D`; `own.zs` `ArmLayer` says yes to it. `tools/armlayer.py <body>` then
+writes the two models and a MODELDEF block for each class (a held model belongs to the class that draws it).
+
+The maths: for a model with Scale -1 1 1 and Offset 0 -30 -5, `RenderHUDModel` (models.cpp) comes down to controller x mirror x
+Ry(r.x) Rx(r.y) Rz(r.z) x move(t) x (y, z, -x), in centimetres. To put a piece at w with axes ax, ay, az (all in the
+controller's frame: forward, left, up): the turn's columns are (ay.y, ay.z, -ay.x), (az.y, az.z, -az.x), (-ax.y, -ax.z, ax.x);
+r.y = asin(-c3.y), r.x = atan2(c3.x, c3.z), r.z = atan2(c1.y, c2.y); t is each column dotted with (w.y, w.z, -w.x). The blocks
+carry NoInterpolation: the 26 frames are lengths, and the engine would blend one into the next.

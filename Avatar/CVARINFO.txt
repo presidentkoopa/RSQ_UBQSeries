@@ -157,6 +157,7 @@ user bool  rsqav_cull       = true;
 user float rsqav_cull_fov   = 108;
 // Dynamic lights shade the body pixel by pixel. Off: a light tints each part whole, as it tints a sprite. Dearer on a Quest.
 user bool  rsqav_lit        = false;
+user bool  rsqav_armlayer     = true;    // the arms drawn with what the hands hold, every frame, where the weapon can (armlayer.zs)
 
 // The rig torso's two signals, on this body: blue plates with blue armour, red breathing at low health.
 user bool  rsqav_armor      = true;
