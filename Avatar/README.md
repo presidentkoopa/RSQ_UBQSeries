@@ -20,6 +20,11 @@ series' test rig. Nobody has worn this in a headset yet.
 
 ![The body on the test rig](docs/rig_body.png)
 
+## The same body in four other packs
+
+Little Mac, Simon Belmont, Jones and B.J. wear this body and these holsters under names of their own. This folder is the one
+source; `tools/port.py` writes the copies. [docs/STANDARD.md](docs/STANDARD.md).
+
 ## Its own hands, the FBX hand's poses
 
 As in RS_Avatar: no mesh surgery. The body keeps its own gauntlet hands, and the FBX hand is only the pose data. A

@@ -3,6 +3,17 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 One standard for the five bodies (rig-run, not headset tested)
+
+- RSQ Avatar is now the one source of the body and holsters for Little Mac, Simon Belmont, Jones and B.J. too.
+  `Avatar/tools/port.py` writes their copies and says when one is out of date. Avatar/docs/STANDARD.md.
+- Options: Holsters, Cigarettes and Keyring are on the front page. The Net Games row is gone (QuestZDoom has no netplay).
+- With Holsters and Cigarettes off, nothing of the holsters runs but the body's heading.
+- Every hand is closed at the wrist and every sleeve has a wrist in it.
+- Arms are never shorter than a person's for your eye height and stretch past full reach, so a sleeve no longer falls short
+  of a hand held out.
+- A gun with a true length in RSQTRFIT is never hung bigger than it is.
+
 ## 2026-12-22 RSQ Optimization: nine more games, and Brutal Doom 22 again (rig-run, not headset tested)
 
 - **Castlevania: Simon's Destiny, Venturous, Wardusted, Golden Souls 1 and 2, Aliens Eradication, Ashes 2063, Afterglow and
