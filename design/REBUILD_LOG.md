@@ -117,3 +117,6 @@
   What holds is the trend INSIDE one launch: with Combo Glow on, 72 -> 98 over ten kills; off, no climb in two launches.
 - **Miniboss's leftovers (the old wrist quad, RageLegacy for saves before 11-17) are NOT taken in piece 1:** they sit inside bossfight.zs and handler.zs, which the economy lane changed today, run once a load, and give nothing a tic. They go with Miniboss's own piece (4), after its report and ECONOMY.md are read whole.
 - **Melee's nine old moves: ASK FIRST.** The report's own advice is "either give them back by default or delete them": that is his choice, not a clean-up.
+- 19:45 Owner on Melee's nine old moves: "I want some of them back". So NOTHING is deleted in Melee. Which ones, and how they are unlocked (default on? a Melee row each?), is his to say; its own job after the clean-up.
+  The Boxing Gloves path (slappers.zs:111, held off) also stays untouched until then.
+- Piece 1 left: 1C Saber (sprite sets S, L, M, N: files, MODELDEF blocks and names in ONE step), then 1E READMEs, CHANGELOG, the delivery. 1D (tier art) only with the start time in hand: ask.
