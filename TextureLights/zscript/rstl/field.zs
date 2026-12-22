@@ -140,6 +140,54 @@ extend class RSTL_Handler
 	ui transient int fPalRun;
 	double skStrikeZ;
 	int skStrikeAt; Vector2 skStrikeXY;      // the last lightning strike: when and where (for the sky)
+	// the corner table (glow.zs OpenTable): what stands in each of its places (0 free), and for
+	// each cell of the picture its places, the glow cell (+ 1) and version its corners are from, and the one painted but not yet entered
+	const OP_ROW = 122; const OP_N = 16384;
+	ui transient Array<int> opKey, opNext;                   // opNext: the next place (+ 1) of the same cell, 0 the last
+	ui transient int opT[64], opV[64], opPT[64], opPV[64], opHead[64], opNow, opNowV;
+	ui void OpenReset()
+	{
+		opKey.Resize(OP_N); opNext.Resize(OP_N);
+		for (int i = 0; i < OP_N; i++) { opKey[i] = 0; opNext[i] = 0; }
+		for (int c = 0; c < 64; c++) { opT[c] = 0; opV[c] = 0; opPT[c] = 0; opPV[c] = 0; opHead[c] = 0; }
+	}
+	// the canvas's transform is set by the caller. A cell's corners leave BEFORE its picture changes ...
+	ui void OpenLeave(int c)
+	{
+		opPT[c] = 0;
+		opT[c] = 0;
+		for (int n = opHead[c]; n; n = opNext[n - 1])
+		{
+			int i = n - 1;
+			opKey[i] = 0;
+			int x = (i & 127) * 2, y = OP_ROW + (i >> 7);
+			Fill(fCh, x, y, x + 2, y + 1, 0xFF000000);
+		}
+		opHead[c] = 0;
+	}
+	// ... and enter only once the whole of it is up, a painting later.
+	ui void OpenEnter()
+	{
+		if (level.sectors.Size() > ((OP_ROW - 4) / 3) * 256) return;      // the palette needs these rows (a map of 9,984 sectors and more)
+		for (int c = 0; c < 64; c++)
+		{
+			if (!opPT[c]) continue;
+			int t = opPT[c] - 1; opPT[c] = 0;
+			if (t >= glVer.Size() || t >= glOpCount.Size() || glVer[t] != opPV[c]) continue;      // worked out anew since: its picture comes again
+			opT[c] = t + 1; opV[c] = glVer[t];
+			for (int j = 0; j < glOpCount[t]; j++)
+			{
+				int k = glOpKey[glOpFirst[t] + j], v = glOpVal[glOpFirst[t] + j];
+				int h = ((k >> 12) * 613 + (k & 4095) * 1753) & (OP_N - 1), at = -1; bool have = false;
+				for (int p = 0; p < 2 && !have; p++) { int i = (h + p) & (OP_N - 1); if (opKey[i] == k) have = true; else if (at < 0 && !opKey[i]) at = i; }
+				if (have || at < 0) continue;
+				opKey[at] = k; opNext[at] = opHead[c]; opHead[c] = at + 1;
+				int x = (at & 127) * 2, y = OP_ROW + (at >> 7);
+				Fill(fCh, x + 1, y, x + 2, y + 1, 0xFF000000 | v);
+				Fill(fCh, x, y, x + 1, y + 1, 0xFF000000 | k);
+			}
+		}
+	}
 	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fSw4Last, fSw5Last, fSw6Last, fSk9Last, fSk10Last, fSk11Last, fSk12Last, fSk13Last, fSk14Last, fSk15Last, fSk16Last, fSk17Last, fSk18Last, fEyeLast, fTmN, fGrpLast[256], fGrpN;
 	ui transient Array<int> fA3;
 	ui transient int fDoorLast[256], fSkyLast, fSunLast, fFlashLast;
@@ -371,7 +419,7 @@ extend class RSTL_Handler
 			fCv = TexMan.GetCanvas("RSTLFLD"); fCz = TexMan.GetCanvas("RSTLFLZ"); 
 			fCh = TexMan.GetCanvas("RSTLHDR"); fCr = TexMan.GetCanvas("RSTLRML");
 			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS"); fCg[3] = TexMan.GetCanvas("RSTLGLX");
-			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear();
+			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear(); OpenReset();
 			for (int k = 0; k < 4; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
 			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fSk9Last = -1; fSk10Last = -1; fSk11Last = -1; fSk12Last = -1; fSk13Last = -1; fSk14Last = -1; fSk15Last = -1; fSk16Last = -1; fSk17Last = -1; fSk18Last = -1; fEyeLast = -1; fTmN = 0; fGrpN = -1; fTile = -1;
 			for (int c = 0; c < 256; c++) fDoorLast[c] = -1;
@@ -614,6 +662,7 @@ extend class RSTL_Handler
 		if (fCell >= 0 && fNow[fCell] != fSig[fCell]) fCell = -1;       // it changed while being painted: start it again
 		fCv.SetTransform(uXf); fCz.SetTransform(uXf); fCh.SetTransform(uXf); fCr.SetTransform(uXf);
 		for (int k = 0; k < 4; k++) fCg[k].SetTransform(uXf);
+		OpenEnter();
 		while (budget > 0)
 		{
 			if (fCell < 0)
@@ -645,6 +694,8 @@ extend class RSTL_Handler
 					if ((glCy[t] & 7) * 8 + (glCx[t] & 7) == fCell) fGT = t;
 				}
 				for (int k = 0; k < 8; k++) fA5[k] = 0;
+				opNow = fGT + 1; opNowV = fGT >= 0 ? glVer[fGT] : 0;
+				if (opNow != opT[fCell] || opNowV != opV[fCell]) OpenLeave(fCell);
 				fCellN++;
 			}
 			if (fTile >= nt) fTile = -1;
@@ -716,7 +767,11 @@ extend class RSTL_Handler
 					}
 				}
 			}
-			if (fRow >= G) fCell = -1;
+			if (fRow >= G)
+			{
+				if (opNow && opNow != opT[fCell]) { opPT[fCell] = opNow; opPV[fCell] = opNowV; }
+				fCell = -1;
+			}
 		}
 		fCv.ClearTransform(); fCz.ClearTransform(); fCh.ClearTransform(); fCr.ClearTransform();
 		for (int k = 0; k < 4; k++) fCg[k].ClearTransform();

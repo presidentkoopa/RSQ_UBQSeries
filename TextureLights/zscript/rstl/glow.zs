@@ -276,6 +276,7 @@ extend class RSTL_Handler
 		glKey.Clear(); glCx.Clear(); glCy.Clear(); glState.Clear(); glVer.Clear(); glSum.Clear();
 		glFirst.Clear(); glCount.Clear(); glPos.Clear(); glCol.Clear();
 		glSecFirst.Clear(); glSecCount.Clear(); glSecs.Clear(); glMap.Clear();
+		glOpFirst.Clear(); glOpCount.Clear(); glOpKey.Clear(); glOpVal.Clear();
 		glJob = 0; glSerial++;
 	}
 
@@ -289,6 +290,64 @@ extend class RSTL_Handler
 			sum = sum * 31 + int(s.floorplane.ZatPoint(s.centerspot) * 8) + int(s.ceilingplane.ZatPoint(s.centerspot) * 8) * 7;
 		}
 		return sum;
+	}
+
+	// THE CORNER TABLE (rebuild lane 2026-12-22; field.glsl RF_OpTab has the why): for every corner of the cell just worked
+	// out, the sill and the lintel of its opening, by RF_Opening's own steps on the very numbers the pictures are painted
+	// from (EdgeD, EdgeA, EdgeH), so the shader reads what it would have found. Left out, and looked for by the shader as
+	// before: a corner whose nine texels are not all in this cell, and one that stands within a hair of a limit, where the
+	// graphics card's rounding could fall on the other side of it. field.zs OpenPaint puts them in the picture.
+	const OP_HAIR = 0.02;
+	transient Array<int> glOpFirst, glOpCount, glOpKey, glOpVal;      // a cell's: key = place in 14ths of a texel + 1, x << 12 | y; val = sill + 2048 << 12 | lintel + 2048, 0 none
+	void OpenTable(int t, int nn, double y1)
+	{
+		while (glOpFirst.Size() <= t) { glOpFirst.Push(0); glOpCount.Push(0); }
+		glOpFirst[t] = glOpKey.Size();
+		int tx0 = glCx[t] * G, ty1 = int(y1 / TEXEL) - 1, cnt = 0;       // the west texel, and the north one, on the map
+		for (int idx = 0; idx < nn; idx++)
+		{
+			if (!glCn[idx]) continue;
+			int c = glCn[idx] - 1, ox = c / 15, oy = c % 15;
+			int bi = idx % G + (ox == 14 ? 1 : 0), bj = idx / G - (oy == 14 ? 1 : 0);      // the texel RF_Opening looks round
+			if (bi < 1 || bj < 1 || bi > G - 2 || bj > G - 2) continue;
+			double fx = (ox == 14 ? 0.0 : ox / 14.0) - 0.5, fy = (oy == 14 ? 0.0 : oy / 14.0) - 0.5;
+			int zs = 0, zl = 0; bool sure = true;
+			for (int i = 0; i < 9 && sure; i++)
+			{
+				int di = i % 3 - 1, dj = i / 3 - 1;                      // dj: north is up, the picture's rows run south
+				int e6 = ((bj - dj) * G + bi + di) * 6;
+				double rx = (fx - di) * 16.0, ry = (fy - dj) * 16.0;
+				double far = sqrt(rx * rx + ry * ry) + 1.32;
+				for (int layer = 0; layer < 2 && sure; layer++)
+				{
+					int eb = e6 + layer * 3;
+					if (!EdgeD(eb)) continue;
+					for (int k = 0; k < 2; k++)
+					{
+						int dq = EdgeD(eb + k);
+						double d = (dq - 1) * 0.25;
+						if (abs(d - far) < OP_HAIR) { sure = false; break; }
+						if (d > far) continue;
+						if (!dq) break;
+						double a = EdgeA(eb + k) * 0.02454369 * 57.29577951308232;
+						double ex = cos(a), ey = sin(a);
+						double off = abs(rx * ex + ry * ey - d);
+						if (abs(off - 1.3) < OP_HAIR) { sure = false; break; }
+						if (off > 1.3) continue;
+						double qx = ex * d - rx, qy = ey * d - ry, q2 = qx * qx + qy * qy;
+						if (abs(q2 - 196.0) < 1.0) { sure = false; break; }
+						if (q2 > 196.0) continue;
+						int h = EdgeH(eb + k);
+						if (!h) continue;
+						if (layer) zl = zl ? min(zl, h) : h; else zs = max(zs, h);
+					}
+				}
+			}
+			if (!sure) continue;
+			int kx = (((tx0 + idx % G) & 255) * 14 + ox) % 3584 + 1, ky = (((ty1 - idx / G) & 255) * 14 + oy) % 3584 + 1;
+			glOpKey.Push((kx << 12) | ky); glOpVal.Push((zs << 12) | zl); cnt++;
+		}
+		glOpCount[t] = cnt;
 	}
 
 	void PlaneGlowTick()
@@ -595,6 +654,7 @@ extend class RSTL_Handler
 			}
 			glCount[t * 8 + layer] = n;
 		}
+		OpenTable(t, nn, y1);
 		glSecFirst[t] = glSecs.Size();
 		int ns = 0, lastS = -1;
 		for (int idx = 0; idx < nn; idx++)

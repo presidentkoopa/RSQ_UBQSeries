@@ -34,9 +34,9 @@ def FEAT():
 DEF = dict(rstl_gdflat='1', rstl_gdledge='1', rstl_lineglow='1', rstl_relief='1', rstl_blend='1', rstl_gdplanes='1', rstl_gdcorner='1', rstl_neon='1.3', rstl_neonpulse='0.5', rstl_neonstatic='0.2', rstl_pixglow='1', rstl_roomlight='1', rstl_marks='true', rstl_haze='1', rstl_wet='1', rstl_dust='0.35', rstl_smoke='1', rstl_dyn='4', rstl_gdband='1', rsqne_neon='true')
 MAPN = ["NE_Setup", "RF_BlendGlow", "RF_Halo", "RF_Glow", "RF_Room", "RF_Field", "RF_Sky", "RF_Moving", "RF_Rings", "RF_Wet", "RF_Dark", "RF_Upright", "RF_Ledge", "RF_LedgeAt", "RF_FlatEdge", "RF_PostLight", "RF_Post", "RF_Opening", "RF_FlatCol", "RF_Dust", "RF_Smoke", "RF_Haze", "RF_Band", "RF_BlendBand", "RF_Torch", "RF_Power"]
 GROUPS = {
- # rebuild lane: the cost map. With the lv_map pack, Pixel Relief = k / 127.5 switches shader function k off (names: lv_map_names.json); 1 is its own value again.
+ # rebuild lane: the cost map. With the lv_map pack, Pixel Relief = (k + 0.5) / 127.5 switches shader function k off (names: lv_map_names.json); 1 is its own value again.
  'map': "+wait 140; " + VR + "god; sv_infiniteammo 1; give all; use Rifle; wait 35; " + FIGHT + "wait 40; freeze; wait 10; vid_scalefactor 0.85; wait 20; vid_scalefactor 1.7; wait 35; echo OPTB PHASE full; wait 140; "
-   + "".join("rstl_relief %.5f; wait 15; echo OPTB PHASE %s; wait 105; rstl_relief 1; wait 15; echo OPTB PHASE full; wait 70; " % (k / 127.5, n) for k, n in enumerate(MAPN, 1)) + "quit",
+   + "".join("rstl_relief %.5f; wait 15; echo OPTB PHASE %s; wait 105; rstl_relief 1; wait 15; echo OPTB PHASE full; wait 70; " % ((k + 0.5) / 127.5, n) for k, n in enumerate(MAPN, 1)) + "quit",
  # rebuild lane 2026-12-21: two settings that cost nothing by themselves, toggled inside ONE launch; with the lv_gate pack each switches one shader
  # function off (Pixel Relief: RF_Opening; Lit Pixel Glow: RF_LedgeAt). The fight is frozen and the trigger is let go first.
  'gate': "+wait 140; " + VR + "god; sv_infiniteammo 1; give all; use Rifle; wait 35; " + FIGHT + "wait 40; freeze; wait 10; vid_scalefactor 0.85; wait 20; vid_scalefactor 1.7; wait 35; echo OPTB PHASE full; wait 140; "

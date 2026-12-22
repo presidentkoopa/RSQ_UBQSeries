@@ -563,9 +563,39 @@ bool RF_EdgeGet(ivec2 w, bool top, int which, vec3 qa, out vec2 e, out float d)
 // own heights, exact, so the upright meets the sill's and the lintel's lines (owner 2026-12-19 07:33: "window side
 // lines closing that gap"; it asked texels 16 units wide before and stopped short or ran over).
 // false: no edge was found through the corner (zs, zl then say nothing).
+// THE CORNER TABLE (rebuild lane 2026-12-22): the answer below hangs on the corner alone, yet it was worked out for every
+// pixel within 40 units of one, from 18 to 40 reads. glow.zs OpenTable works it out ONCE a corner by these very rules
+// from the very numbers it paints, and field.zs keeps it in the free rows of the numbers (122 to 249; the palette
+// ends far above them on any map under 10,000 sectors): 16384 places, two texels each, by the corner's own place in
+// 14ths of a texel: first its key, then the sill and the lintel, + 2048 in 12 bits each, 0 none. A corner that is not there
+// (at the rim of a cell, too near one of the limits below, not painted yet) is looked for as before.
+bool RF_OpTab(vec2 cat, out float zs, out float zl, out bool any)
+{
+	zs = -1.0e6; zl = 1.0e6; any = false;
+	ivec2 k = ivec2(floor(cat * 0.875 + 0.5));
+	k = k - 3584 * ivec2(floor(vec2(k) / 3584.0)) + 1;
+	int h = (k.x * 613 + k.y * 1753) & 16383;
+	ivec3 want = ivec3(k.x >> 4, ((k.x & 15) << 4) | (k.y >> 8), k.y & 255);
+	for (int i = 0; i < 2; i++)
+	{
+		ivec2 at = RF_H((h & 127) * 2, 122 + (h >> 7));
+		if (ivec3(texelFetch(hdrtex, at, 0).rgb * 255.0 + 0.5) == want)
+		{
+			ivec3 v = ivec3(texelFetch(hdrtex, at + ivec2(1, 0), 0).rgb * 255.0 + 0.5);
+			int a = v.r * 16 + (v.g >> 4), b = (v.g & 15) * 256 + v.b;
+			if (a > 0) { zs = float(a - 2048); any = true; }
+			if (b > 0) { zl = float(b - 2048); any = true; }
+			return true;
+		}
+		h = (h + 1) & 16383;
+	}
+	return false;
+}
+
 bool RF_Opening(vec2 cat, out float zs, out float zl)
 {
 	if (RF_opOk && cat == RF_opAt) { zs = RF_opS; zl = RF_opL; return RF_opRes; }
+	if (RF_OpTab(cat, zs, zl, RF_opRes)) { RF_opOk = true; RF_opAt = cat; RF_opS = zs; RF_opL = zl; return RF_opRes; }
 	zs = -1.0e6; zl = 1.0e6;
 	bool any = false;
 	ivec2 b = ivec2(floor(cat / 16.0));
