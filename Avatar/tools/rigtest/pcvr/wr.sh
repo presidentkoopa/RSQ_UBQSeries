@@ -1,0 +1,3 @@
+# wr.sh <tag>: wrists bent up, down, in, out: the marine with BD22's rifle and without
+cd /home/claude/pcrig; P=${PK:-$PWD/new/RSQ_Avatar.pk3}; BD="/mnt/user-data/uploads/DOOMWork/1.00_brutal22test6.pk3 /home/claude/rsq_bd_vr_reloaded/pk3/1.2_BD22_VR-Reloaded_3.0.6.17.pk3"
+DT=0.04 HEAD="0 1.65 0 -35 0 0" RH="0.20 1.30 -0.40 0 5 0" LH="-0.20 1.28 -0.40 10 -5 0" RES=800 EV=5 T=900 ./run.sh wr_$1 pc 0 "wait 50; give Rifle; use Rifle; wait 60; qz_rhand \"0.20 1.30 -0.40 -30 5 0\"; qz_lhand \"-0.20 1.28 -0.40 -30 -5 0\"; wait 20; qz_rhand \"0.20 1.30 -0.40 60 5 0\"; qz_lhand \"-0.20 1.28 -0.40 60 -5 0\"; wait 20; qz_rhand \"0.20 1.30 -0.40 20 45 0\"; qz_lhand \"-0.20 1.28 -0.40 20 -45 0\"; wait 20" $BD $P /home/claude/rsq_ubqseries/pk3/RSQ_Avatar_BD22.pk3

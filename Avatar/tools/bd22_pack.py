@@ -48,6 +48,13 @@ for (spr, letter), (name, fi) in sorted(table.items()):
     m = hands['models'][name]; w = m['frames'][fi]['wrist']
     L.append('%s %s  %8.3f %8.3f %8.3f  %s   // %s frame %d' % (spr, letter, w[0] + shift[0], w[1] + shift[1], w[2] + shift[2], 'L' if m['left'] else 'R', name, fi))
 open(os.path.join(PK, 'RSQAVBDH.txt'), 'w').write('\n'.join(L) + '\n')
+# the wrist's lid on each hand in the suit's own ribbed cloth (wrist.py lidcloth): one plain dark colour read as a hole when the wrist bent
+sys.path.insert(0, os.path.join(AV, 'tools')); import mesh, wrist
+from PIL import Image
+size = Image.open(os.path.join(PK, 'models/rsq/fbx/fbx_hand.png')).size
+for f in sorted(glob.glob(os.path.join(PK, 'models/rsq/fbx/fbx_*.md3'))):
+    s = mesh.read(f); w = wrist.lidcloth(mesh.join(s, s[0]['name']), [[61, 95], [93, 95], [93, 111], [61, 111]], size)
+    if w: mesh.write(f, [w])
 want = {os.path.basename(f)[:-4] for f in glob.glob(os.path.join(BD, 'src/models/rsq/fbx/fbx_*.md3'))}
 have = {os.path.basename(f)[:-4] for f in glob.glob(os.path.join(PK, 'models/rsq/fbx/fbx_*.md3'))}
 assert want == have, 'hand models BD22 has and the add-on has not, or the other way: %s' % sorted(want ^ have)
