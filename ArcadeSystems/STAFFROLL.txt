@@ -1,0 +1,114 @@
+// THE STAFF ROLL (zscript/rsqas/staffroll.zs): this file is the whole list. Edit it, build, done.
+//
+//   what he did | name, name, ... | monster | color | the file that says so
+//
+// One line is one band, shown in this order, two to a row; an odd last line stands alone in the middle. One name is
+// written big, several are written smaller. Letters are written in capitals whatever is typed here.
+// The last field is not shown. tools/arcade/words.py reads it: the pack does not build when a name is not in the file
+// named there (a web address is taken as it is), or when the words of the first field are neither in that file nor in
+// design/arcade_systems/WORDS.txt.
+// A monster and color that were not used before need their pictures: python3 tools/arcade/staffroll.py
+//
+// Monsters: the "monster" lines at the foot. Colors: Red White Abyss Blue FireBlu Green Purple Yellow Cyan Brown Gray
+
+design and direction      | presidentkoopa                                  | cyber    | Red     | README.md
+programmed by             | Claude                                          | vile     | White   | ArcadeSystems/CREDITS.txt
+the engine                | Team Beef, emawind84                            | spider   | Abyss   | README.md
+Brutal Doom               | Sergeant Mark IV                                | baron    | FireBlu | Gore/README.md
+Gun Bonsai                | ToxicFrog                                       | fatso    | Green   | README.md
+Colourful Hell            | Hege Cactus                                     | caco     | Purple  | Monsters/CREDITS.txt
+the scoring               | ijon                                            | rev      | Yellow  | Score/CREDITS.md
+the grapple               | jpalomo                                         | knight   | Cyan    | Grapple/CREDITS.txt
+damage numbers            | Xaser Acheron                                   | imp      | Blue    | VisualRewards/pk3/CREDITS.txt
+HP bars                   | coldcite                                        | chain    | White   | VisualRewards/pk3/CREDITS.txt
+hands, HUD and VR models  | Ermac                                           | arach    | Green   | README.md
+Doom in VR                | biospud, Fishbiter, hh79                        | pain     | Brown   | README.md
+Champions, Critical Shots | Mikk-                                           | baron    | Red     | README.md
+Minibosses!               | Tartlman                                        | cyber    | Yellow  | Miniboss/CREDITS.txt
+Monster Expansion         | XV117                                           | demon    | Abyss   | Gore/README.md
+Project Babel             | datanon                                         | caco     | FireBlu | MonsterRecolour/babel/CREDITS.txt
+Colourful Hell Plus       | Dewzanity                                       | vile     | Purple  | Monsters/CREDITS.txt
+RandomCrits               | cyber_c001                                      | imp      | Cyan    | Score/CREDITS.md
+Kill Rewards              | SoM                                             | soul     | Green   | VisualRewards/pk3/CREDITS.txt
+Graveyards                | m8f                                             | rev      | White   | Graveyard/README.md
+LegenDoom                 | Yholl                                           | fatso    | Yellow  | Wheel/CREDITS.txt
+LegenDoom Lite            | Kyle873, Marrub                         | shotgunx | Red     | Miniboss/CREDITS.ldlite, README.md
+LegenDoom Lite            | Edward850, TerminusEst13                | imp      | Purple  | Miniboss/CREDITS.ldlite, README.md
+Droplets                  | Josh771                                         | demon    | Red     | Droplets/README.md
+Texture Lights            | Marisa Kirisame                                 | arach    | Yellow  | TextureLights/README.md
+DarkDoomZ                 | Caligari87                                      | knight   | Gray    | GlowInTheDark/CREDITS.txt
+More Lights               | Jakie                                           | caco     | Yellow  | GlowInTheDark/CREDITS.txt
+DarkDoomZ                 | Kinsie, Gutawer                         | imp      | Green   | GlowInTheDark/DarkDoomZ/credits.md
+DarkDoomZ                 | FishyClockwork, phantombeta, Accensus   | knight   | Blue    | GlowInTheDark/DarkDoomZ/credits.md
+ColorfulMaps              | Solid_Head, NightFright                         | baron    | Purple  | GlowInTheDark/CREDITS.txt
+GlowingLiquids            | Finder153                                       | demon    | Green   | GlowInTheDark/CREDITS.txt
+Nice Blood On The Walls   | Stiegi                                          | zombiex  | Red     | Droplets/README.md
+blood decals              | Ghastly_Dragon, Major Cooke                     | fatso    | Purple  | Droplets/README.md, Score/CREDITS.md
+SpriteShadow              | Nash Muhandes                                   | rev      | Abyss   | VisualRewards/pk3/CREDITS.txt
+FancyWorld                | Kinsie                                          | pain     | Cyan    | Environment/README.md, https://github.com/TheKins/FancyWorld
+Universal Rain and Snow   | Boondorl                                        | soul     | Blue    | Environment/README.md, https://forum.zdoom.org/viewtopic.php?p=1171546
+the weather skies         | Eradrop                                         | caco     | Blue    | Environment/README.md
+palette shader            | Plasma Donor                                    | imp      | Brown   | Environment/README.md
+UAC Survival Pack         | JohnnyDoom                                      | chainx   | Green   | Grenade/CREDITS.txt
+grenades and flares       | Saegiru, Froon                          | shotgun  | Brown   | Grenade/CREDITS.txt
+grenades and flares       | Pa1nki113r, Gomuz                       | fatso    | Cyan    | Grenade/CREDITS.txt
+explosions                | Reactorcore                                     | cyber    | FireBlu | Grenade/CREDITS.txt
+hit effects               | kiddolink                                       | knight   | Yellow  | Melee/CREDITS.txt
+sprite rips               | Rufaswan, Magma MK-II                   | impx     | White   | Grenade/CREDITS.txt
+sprite rips               | shezzor, Neoworm                        | rev      | Green   | Melee/CREDITS.txt, Score/CREDITS.md
+sprite rips               | Kevin Huff, Dazz                        | impx     | Blue    | Score/CREDITS.md, Miniboss/CREDITS.txt
+Champions art             | game-icons.net, Yuyu3                   | pain     | Red     | Miniboss/CREDITS.txt
+Champions art             | Edmund McMillen, Amuscaria              | caco     | White   | Miniboss/CREDITS.txt
+sprite fixes              | Revenant100                                     | rev      | Cyan    | https://mirrors.lug.mtu.edu/idgames/graphics/sprfix20.txt
+tombstones                | Captain J                                       | zombie   | White   | Graveyard/credits.txt
+Punch Out Doom            | DerrickDavison                                  | demon    | Yellow  | Melee/CREDITS.txt
+JFO letters               | Zedas, Blackmore1014                            | chain    | Cyan    | VisualRewards/pk3/CREDITS.txt
+score letters             | Blue Shadow, Jimmy                              | shotgun  | Cyan    | Score/CREDITS.md
+OTEX textures             | ukiro                                           | arach    | Blue    | Controls/CREDITS.txt
+the whip's physics        | Moses C. Nah                                    | knight   | Green   | Whip/CREDITS.txt
+voxels                    | Ghostpilot, Voxelbro, DooMAD                    | soul     | Cyan    | GunCards/CREDITS.txt, FlashFlare/CREDITS.txt
+lightsaber picture        | danger_doughnut52                               | imp      | Red     | QuestSaber/CREDITS.txt
+Quake VR                  | Vittorio Romeo                                  | fatso    | Gray    | TacticalRig/CREDITS.txt
+the marine's model        | pechenko_121                                    | baron    | Green   | https://github.com/presidentkoopa/RSQ_UBQSeries/blob/rsq-avatar/Avatar/CREDITS.txt
+NoMoreHitscans            | Agent_Ash                                       | chain    | Purple  | Gore/README.md
+Dynamic Enemy Reinforcements | Joshua Hard                                  | demon    | Cyan    | Miniboss/CREDITS.txt
+Weapons of Saturn         | Lippeth                                         | vile     | Yellow  | weaponsets/WoS_Reloaded/CREDITS.txt, weaponsets/WoS_Reloaded/README.md
+Led's Generic Weapon Mod  | LedIris                                         | caco     | Green   | weaponsets/GNRC_Reloaded/README.md
+weapon sprites            | Tormentor667, Mike12                    | zombie   | Yellow  | weaponsets/WoS_Reloaded/CREDITS.txt
+weapon sprites            | perkristian, JoeyTD                     | chain    | Red     | weaponsets/WoS_Reloaded/CREDITS.txt
+weapon sprites            | Marty Kirra, Eriance, Z86               | shotgunx | Purple  | weaponsets/WoS_Reloaded/CREDITS.txt
+weapon sprites            | Minigunner, David G                     | imp      | Yellow  | weaponsets/GNRC_Reloaded/CREDITS_GNRC.txt
+weapon code               | wildweasel, Ed the Bat                  | chainx   | FireBlu | weaponsets/WoS_Reloaded/CREDITS.txt
+weapon code               | Patriot1776, faslrn                     | baron    | White   | weaponsets/WoS_Reloaded/CREDITS.txt
+weapon resources          | zer0, DoomNukem                         | rev      | Red     | weaponsets/WoS_Reloaded/CREDITS.txt
+weapon resources          | SoloSpaghetti, Sgt. Shivers, Magmacow   | arach    | Purple  | weaponsets/WoS_Reloaded/CREDITS.txt, weaponsets/GNRC_Reloaded/CREDITS_GNRC.txt
+pistol marine sprite      | Mark Quinn, Grimm                               | zombie   | Cyan    | weaponsets/WoS_Reloaded/CREDITS.txt
+weapon voxels             | Dr_Cosmobyte                                    | knight   | Red     | weaponsets/GNRC_Reloaded/CREDITS_GNRC.txt
+Brutal Wolfenstein        | ZioMcCall                                       | baron    | Yellow  | weaponsets/WoS_Reloaded/README.md
+the tutorial's music      | FSCHR, L'Empereur, Heavy swag                   | soul     | Purple  | Controls/CREDITS.txt
+sound effects             | freesound_community, Dragon_Studio      | pain     | Abyss   | TacticalRig/CREDITS.txt
+sound rips                | Team Kiira                              | demon    | Gray    | Score/CREDITS.md
+Freedoom                  | the Freedoom Project                            | impx     | FireBlu | GunBonsaiOffhandVR/COPYING.md
+Doom                      | id Software                                     | cyber    | Brown   | ShieldSaw/CREDITS.txt
+
+// monster | name | sprite | walking frames | hurt | dying frames | how it stands (floor, air) | its own death sound
+monster | zombie   | POSS | ABCD   | G | HIJKL      | floor | grunt/death
+monster | zombiex  | POSS | ABCD   | G | MNOPQRSTU  | floor | misc/gibbed
+monster | shotgun  | SPOS | ABCD   | G | HIJKL      | floor | shotguy/death
+monster | shotgunx | SPOS | ABCD   | G | MNOPQRSTU  | floor | misc/gibbed
+monster | chain    | CPOS | ABCD   | G | HIJKLMN    | floor | chainguy/death
+monster | chainx   | CPOS | ABCD   | G | OPQRST     | floor | misc/gibbed
+monster | imp      | TROO | ABCD   | H | IJKLM      | floor | imp/death
+monster | impx     | TROO | ABCD   | H | NOPQRSTU   | floor | misc/gibbed
+monster | demon    | SARG | ABCD   | H | IJKLMN     | floor | demon/death
+monster | caco     | HEAD | A      | E | GHIJKL     | air   | caco/death
+monster | knight   | BOS2 | ABCD   | H | IJKLMNO    | floor | knight/death
+monster | baron    | BOSS | ABCD   | H | IJKLMNO    | floor | baron/death
+monster | rev      | SKEL | ABCDEF | L | MNOPQ      | floor | skeleton/death
+monster | fatso    | FATT | ABCDEF | J | KLMNOPQRST | floor | fatso/death
+monster | pain     | PAIN | ABCD   | G | HIJKLM     | air   | pain/death
+monster | arach    | BSPI | ABCDEF | I | JKLMNOP    | floor | baby/death
+monster | vile     | VILE | ABCDEF | Q | RSTUVWXYZ  | floor | vile/death
+monster | spider   | SPID | ABCDEF | I | JKLMNOPQRS | floor | spider/death
+monster | cyber    | CYBR | ABCD   | G | HIJKLMNOP  | floor | cyber/death
+monster | soul     | SKUL | AB     | E | FGHIJK     | air   | skull/death

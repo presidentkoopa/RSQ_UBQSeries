@@ -387,6 +387,20 @@
 >   Rig: staged jump, crouch, drop, barrel, infight, body, door, two weapon switches, melee kill, self damage, close calls all
 >   counted right; letters by keys. NOT proven: RELOADS (needs a gun with a reload), LIQUID TENSION EXPERIMENT, stick letters in
 >   a headset, RSQ Melee's own punches as WALLS PUNCHED.
+> - 2026-12-22 10:15 **THE STAFF ROLL** (branch `arcade-staff-roll`; `zscript/rsqas/staffroll.zs`, `tally.zs` RollOver, `STAFFROLL.txt`,
+>   `tools/arcade/staffroll.py`; owner 09:10 "get rid of the sloppy jargon at the bottom AND THE GAMES THAT RAISED US", 09:11 "i like that
+>   visual style there", 09:25 the menu's song plays under it). After the tally and the ranking a black screen comes down over the room's
+>   pit and the credits rise out of its floor, two to a row, 79 bands, 113 names, about two minutes. Monsters march in (the right ones haul
+>   the name in behind them), turn to face us, are shot near the top and fall with their own frames. At the end the dead lie on three
+>   shelves, the white Arch-vile raises his arms, they get up, walk together, and march off. Then the title, as before. Any button ends it.
+>   - **The list is `ArcadeSystems/STAFFROLL.txt` and nothing else.** `words.py` now also checks it: a name must stand in the CREDITS or README
+>     file its line gives, and what the person did must stand there or in WORDS.txt. A new monster and color pair needs `staffroll.py` run.
+>   - The frames are RSQ Babel Tiers' own (2.3 MB, in graphics/, so none of the sprite frame limit is used); only this pk3 and the IWAD are needed.
+>   - Trap: a part transparent PNG on a Translucent actor is cut hard at half (`gl_mask_sprite_threshold`): fades are strips of thin sheets.
+>   - Not in the list on purpose: game companies (he took the games off), ideas only (m8f's laser sight, runevision, End of Starchild), and
+>     credits no file gives a name for: Universal Ambience, Ambient Decorations, the Z-Fighter sheet, the saber model and sounds, li-gnrcwpn.
+>   - Rig: a whole route to the title, only the IWAD and this pk3, the skip. NOT tested: a real button press (the rig has none; the skip's own
+>     event and the key table were), sound (the dying cries at 0.35 are a guess), a headset, a save made in the middle, net play.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

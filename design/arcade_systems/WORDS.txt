@@ -27,6 +27,32 @@ STAGE %d/%d	on the card he answered "nice," to, 12-22 02:39
 TRAINING ROOM	his: "how about an option for training room?"
 VER 2.83	his: "version 2.83"
 
+# ---- THE STAFF ROLL (STAFFROLL.txt). Its names, and the mods' own names, are checked against the CREDITS and README files by words.py; what
+# is written here is only the plain name of a kind of work, where no file has it in those words.
+CHAMPIONS ART	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+CHAMPIONS, CRITICAL SHOTS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+DESIGN AND DIRECTION	on the picture he answered 12-22 09:11: "i like that visual style there"
+DOOM IN VR	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+GRENADES AND FLARES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+HANDS, HUD AND VR MODELS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+HIT EFFECTS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+LIGHTSABER PICTURE	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+OTEX TEXTURES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SCORE LETTERS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SOUND EFFECTS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SOUND RIPS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SPRITE FIXES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+SPRITE RIPS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+STAFF ROLL	his, 12-22 09:11: "the staff roll hasn't started yet"; the picture's title (he took off the rest of it 09:10: "get rid of the sloppy jargon at the bottom AND THE GAMES THAT RAISED US")
+THE GRAPPLE	on the picture he answered 12-22 09:11: "i like that visual style there"
+THE MARINE'S MODEL	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+THE WHIP'S PHYSICS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+TOMBSTONES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+WEAPON CODE	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+WEAPON RESOURCES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+WEAPON SPRITES	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+WEAPON VOXELS	plain name of the work, for the staff roll he ordered 12-22 09:11: "the staff roll hasn't started yet we can get an agent on it, yes agent". Claude's wording, not his
+
 # ---- NOT HIS: written by Claude before the lock, already in what he has seen. He has not picked them. None may be added here.
 %d ENEMY.  %d SECRETS.	Claude's, before 2026-12-22 07:05
 %s   STAGE %d OF %d	Claude's, before 2026-12-22 07:05
@@ -82,6 +108,11 @@ The route's seed, for testing and for sharing a route.	Claude's, before 2026-12-
 UBQ SERIES	Claude's, before 2026-12-22 07:05
 
 # ---- NOT WORDS: names the engine reads, never shown
+BLUDA0	a name in the code
+BLUDB0	a name in the code
+BLUDC0	a name in the code
+GHIJKLMNOP	frames of a sprite
+STAFFROLL.txt	a file's name
 ACCENT	a name in the code
 BEHAVIOR	a name in the code
 BLOCKMAP	a name in the code
