@@ -232,6 +232,13 @@ class RSQAV_Handler : EventHandler
 	//                  (rsqtr_vest_low, 35: the rig torso's setting, kept under its name).
 	// Which skins those are, and whether armour shows at all, is each body's own answer: own.zs.
 	const PULSE_GROW = 1.012;
+
+	// AN ARM REACHES ITS HAND (2026-12-22). The bodies were made for games, not for your arms: at a 1.65 m eye B.J.'s is 44 cm
+	// from shoulder to wrist, where a person's is about 53. A hand held out was then drawn past the end of the sleeve. So an
+	// arm is never shorter than a person's for the eye height (ARM_PERSON, shoulder to wrist over eye height), and past its
+	// full reach it stretches, up to ARM_STRETCH, before it lets go of the hand. Each piece is drawn longer along its bone.
+	const ARM_PERSON = 0.321;
+	const ARM_STRETCH = 1.3;
 	transient double pulseAlpha;         // this tic's red: 0 none
 
 	private void Look(PlayerPawn pmo)
@@ -261,7 +268,7 @@ class RSQAV_Handler : EventHandler
 			if (q == null) return;
 			q.SetShade("d01010");
 		}
-		q.Scale = (s * PULSE_GROW, s * PULSE_GROW);
+		q.Scale = a.Scale * PULSE_GROW;
 		q.angle = a.angle;
 		q.pitch = a.pitch;
 		q.roll = a.roll;
@@ -273,7 +280,7 @@ class RSQAV_Handler : EventHandler
 	transient double torsoFade;
 	transient int tests;                 // spheres tested this tic (debug)
 
-	private bool InView(int pi, Vector3 vis, double ang, double pit, double rol, double s)
+	private bool InView(int pi, Vector3 vis, double ang, double pit, double rol, double s, double lk = 1.0)
 	{
 		Vector3 ax = RSQAV_M.AxX(ang, pit);
 		Vector3 ay = RSQAV_M.AxY(ang, pit, rol);
@@ -282,8 +289,8 @@ class RSQAV_Handler : EventHandler
 		for (int i = RSQAV_C.SPH_AT[pi] * 4; i < to; i += 4)
 		{
 			tests++;
-			Vector3 d = vis + (ax * RSQAV_C.SPH[i] + ay * RSQAV_C.SPH[i + 1] + az * RSQAV_C.SPH[i + 2]) * s - cullEye;
-			double r = RSQAV_C.SPH[i + 3] * s;
+			Vector3 d = vis + (ax * RSQAV_C.SPH[i] + ay * RSQAV_C.SPH[i + 1] + az * (RSQAV_C.SPH[i + 2] * lk)) * s - cullEye;
+			double r = RSQAV_C.SPH[i + 3] * s * lk;
 			double l = d.Length();
 			if (l <= r) return true;                           // the eye is inside it
 			double c = (d dot cullDir) / l;                    // cosine of the angle from where the head points
@@ -296,12 +303,13 @@ class RSQAV_Handler : EventHandler
 	}
 
 	// Put a piece where the solve wants it. Position is visual space; the map's z is that over the stretch.
-	private void Place(int pi, Vector3 vis, double ang, double pit, double rol, double s, double ps)
+	// (lk: how much longer than it was modelled a limb's piece is drawn, along its own bone: see ARM_PERSON above)
+	private void Place(int pi, Vector3 vis, double ang, double pit, double rol, double s, double ps, double lk = 1.0)
 	{
 		RSQAV_Part a = Make(pi, players[consoleplayer].mo.pos);
 		if (a == null) return;
 		Vector3 mp = (vis.x, vis.y, vis.z / ps);
-		a.Scale = (s, s);
+		a.Scale = (s, s * lk);
 		a.angle = ang;
 		a.pitch = pit;
 		a.roll = rol;
@@ -312,7 +320,7 @@ class RSQAV_Handler : EventHandler
 		int ws = RSQAV_Own.Sprite(pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
 		// the head and the collar are mirror-only always (parts.zs)
-		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s);
+		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
 	}
 
@@ -824,21 +832,28 @@ class RSQAV_Handler : EventHandler
 			// a shoulder shrugs toward a reach it cannot quite make
 			Vector3 w = wrist - sh;
 			double d = w.Length();
-			double over = d - (arm[sd].l1 + arm[sd].l2) * s * 0.985;
-			if (over > 0 && d > 0.001) sh += (w / d) * min(over, 2.2 * s);
+			double full = arm[sd].l1 + arm[sd].l2;
+			double lk = max(1.0, ARM_PERSON * RSQAV_C.EYEHEIGHT / full);
+			double over = d - full * s * lk * 0.985;
+			if (over > 0 && d > 0.001)
+			{
+				sh += (w / d) * min(over, 2.2 * s);
+				over -= 2.2 * s;
+				if (over > 0) lk = min(lk + over / (full * s * 0.985), lk * ARM_STRETCH);
+			}
 
 			// where the elbow wants to be: down, out and a little back, and it follows the hand's own roll
 			Vector3 hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45;
 			// two passes: the forearm's twist needs the forearm, which needs the solve
-			arm[sd].Solve(sh, wrist, hint, s, 0);
+			arm[sd].Solve(sh, wrist, hint, s * lk, 0);
 			Vector3 kh = RSQAV_C.HandHinge(sd);
 			double tw = clamp(arm[sd].HandTwist(ax * kh.x + ay * kh.y + az * kh.z), -120.0, 120.0);
-			arm[sd].Solve(sh, wrist, hint, s, tw * 0.5);
+			arm[sd].Solve(sh, wrist, hint, s * lk, tw * 0.5);
 
 			if (wantArms)
 			{
-				Place(pUArm, sh, arm[sd].upper.angle, arm[sd].upper.pitch, arm[sd].upper.roll, s, ps);
-				Place(pFArm, arm[sd].mid, arm[sd].lower.angle, arm[sd].lower.pitch, arm[sd].lower.roll, s, ps);
+				Place(pUArm, sh, arm[sd].upper.angle, arm[sd].upper.pitch, arm[sd].upper.roll, s, ps, lk);
+				Place(pFArm, arm[sd].mid, arm[sd].lower.angle, arm[sd].lower.pitch, arm[sd].lower.roll, s, ps, lk);
 			}
 			else
 			{

@@ -46,7 +46,8 @@ class RSQTR_LayerTable play
 			Array<String> ls;
 			Map<Name, int> here;
 			Wads.ReadLump(l).Split(ls, "\n");
-			for (int i = 0; i < ls.Size(); i++)
+			int nl = ls.Size();
+			for (int i = 0; i < nl; i++)
 			{
 				String s = ls[i];
 				s.StripRight();
@@ -80,7 +81,7 @@ class RSQTR_LayerTable play
 			lines[i].Split(t, " ", TOK_SKIPEMPTY);
 			if (t.Size() < 9 || Name(t[0]) != c) break;
 			int lo = 0;
-			for (int k = 0; k < t[2].Length(); k++) { int b = t[2].ByteAt(k) - 65; if (b >= 0 && b < 32) lo |= 1 << b; }
+			for (uint k = 0; k < t[2].Length(); k++) { int b = t[2].ByteAt(k) - 65; if (b >= 0 && b < 32) lo |= 1 << b; }
 			eSpr.Push(Actor.GetSpriteIndex(Name(t[1]))); eLo.Push(lo); eFr.Push(t[2]);
 			eSx.Push(t[3].ToDouble()); eSy.Push(t[4].ToDouble()); eSz.Push(t[5].ToDouble());
 			eOx.Push(t[6].ToDouble()); eOy.Push(t[7].ToDouble()); eOz.Push(t[8].ToDouble());

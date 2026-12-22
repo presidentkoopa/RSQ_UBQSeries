@@ -11,6 +11,8 @@ each pack still stands alone. The copies are written by a tool and are never edi
 - The body: torso, arms, hands, legs, the solve, the view cull, the armour and low-health signals.
 - The holsters: six gun holsters, ammo pouch, keyring, cigarettes, mirror, recenter, profiles, moving them by hand.
 - One options page, **Your Body**, with **Test and Debug** under it. Same rows, same order.
+- Arms that reach your hands: never shorter than a person's for your eye height, and past full reach they stretch (up to 1.3)
+  before letting go. As modelled, B.J.'s were 9 cm short of a person's, Simon's and Jones's 3.
 - Closed hands, and a wrist inside every sleeve, so a bent hand never leaves a gap.
 - Weapons on the body are light copies made for hanging: about 1,800 triangles and one 512 skin each, never drawn bigger
   than they are in the hand.
