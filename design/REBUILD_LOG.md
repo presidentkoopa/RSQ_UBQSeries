@@ -425,4 +425,8 @@
    - Crits judged on his side, two items off every monster (1): his call 1, not answered. It moves a crit's doubling before a monster's own protection.
   THE BATCH (rig, Freedoom, 22 packs, HUD on): loads alone; the menu opens; a fight with rows on screen; a save made with the old pack loads, fights, saves again; the next map loads. No script error.
   NOT TIMED, not seen in the headset.
+- 18:34 (12-22) ORDER ITEM 5, MONSTERS AND VISUAL REWARDS: NOTHING WRITTEN, and why (read from the code, nothing timed).
+  Monsters. "A record a monster, work only for colored ones" (step 2) takes RS_BDKit off the monster; the engine calls every item a monster holds every tic and nothing short of taking the item away stops that call. The report's own risk: "A move to records breaks saves made before." The owner's word is needed before that. RS_BDKit.DoEffect itself already leaves after a handful of tests below Red. "One birth listener" (3): the six listeners each leave on a flag test; what costs at a birth is BDTier's Carry and Shot, which are needed.
+  Visual Rewards. Resting bits already skip the engine's tick (12-14); what they still do each tic is their frames, their life and the vanish. Taking them off the engine's list stops the sparkle's frames unless one keeper turns them, which is the same work: his eye decides whether a resting bit must sparkle. Bar parts from a pool: a bar's parts are made once a hurt monster; a pooled part must be reset to a new one's state in every field the bar sets (not read to the end).
+  NEXT: item 6, SlowMo. Its step 2 has a measured cost (the walk over every actor every 17 tics, about 1.3 ms on those tics on the rig). Its step 1 is his call 1.
 
