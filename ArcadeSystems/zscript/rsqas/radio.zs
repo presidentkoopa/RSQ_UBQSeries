@@ -29,7 +29,7 @@ class RSQAS_Radio : EventHandler
 	double push[6], needleX, vol; bool made;
 	bool freed[2]; int held[2]; double heldAt[2]; bool usedDown;
 	String loud; int songAt, tall; bool ours;
-	bool inRoom, onMap, mine; String want;
+	bool inRoom, onMap, mine; String kept; String want;
 
 	static bool Song(String f, int ns)
 	{
@@ -114,7 +114,8 @@ class RSQAS_Radio : EventHandler
 			for (int k = 0; k < 8; k++) { song = s.songs[Random[rsqasradio](0, s.songs.Size() - 1)]; if (!(song ~== was)) break; }
 		}
 		on = i; mine = true;
-		CVar.FindCVar(CARD).SetString(String.Format("%s|%s|1", s.box, song));
+		kept = String.Format("%s|%s|1", s.box, song);
+		CVar.FindCVar(CARD).SetString(kept);
 		S_ChangeMusic(song, 0, true, true);
 		ours = song == "*"; songAt = level.maptime;
 		Rows();
@@ -301,7 +302,10 @@ class RSQAS_Radio : EventHandler
 		for (int i = 0; i < rowBits.Size(); i++) if (rowBits[i]) rowBits[i].Destroy();
 		all.Clear(); bar.Clear(); col.Clear(); rowBits.Clear();
 		if (vol < 1) SetMusicVolume(vol);
+		bool o = ours; int at = songAt;
+		if (kept != "") CVar.FindCVar(CARD).SetString(kept);     // the save's own station
 		Hang();
+		ours = o; songAt = at;
 	}
 
 	override void WorldTick()

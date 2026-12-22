@@ -418,6 +418,13 @@
 >   `MKNORTH=1` makes the room with the hall in the north wall for the rig's camera (`mkroom.py`). Saves made in the old room do not load.
 > - **2026-12-22 13:16, our sprites can be cut up and animated:** `design/SPRITE_CUTUP.md`, tool `tools/arcade/cutup/`, skill `.claude/skills/sprite-cutup`. The
 >   Cyberdemon breathes, stomps, roars and fires from one still sprite, in all twelve colors. A film, not in the game. Made for figures like the ones in the halls.
+> - **THE RADIO (2026-12-22, `zscript/rsqas/radio.zs`, art `tools/arcade/radio_art.py`).** Built to the owner's picture 32 (he sent it again at
+>   13:23 when the first look was not it). NO WORDS on it but the stations' names (13:24: "NO FUCKIN SLOP JAGON AT THE BOTTO OR TOP"). On the
+>   break room's east wall. Stations are the loaded files that bring two songs or more and no maps, no limit (4 cards, 6, then they move along).
+>   Rig checked with stand-in music files: touch, tune knob, volume knob, the song on the next maps (also when a mod starts its own), our song
+>   first in the room, save and load, eight mods, with RSQ Monsters and Glow In The Dark. NOT checked: the real SynthDoom, Yamaha and Cosmic Horror
+>   files, a headset, how it sounds. The wave and the meter follow our own song only (measured beforehand); a script cannot hear another's. The
+>   halls' light goes with our song too. A net game has no radio.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
