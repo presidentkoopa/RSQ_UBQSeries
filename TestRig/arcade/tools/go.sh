@@ -1,0 +1,3 @@
+rm -f /home/claude/stills/h2.jpg
+/home/claude/work/hbv.sh h2 ${S:-45} "+rsqast_at m240,-150,90 +set rsqas_best 01112|2275,13300,24780,39970,57785 +rsqast_tile ${T1:-9} +rsqast_tileat ${TA:-260} +rsqast_tilego ${G1:-11} +rsqast_tile2 ${T2:-20} +rsqast_tilego2 ${G2:-0.6}"; grep -B1 -A3 "Script error\|zs, line\|VM exec\|Unknown" /home/claude/rigdata/logs/h2.log | grep -v "signed\|arning\|^--" | cut -c1-180 | head -20; grep "RSQAS route" /home/claude/rigdata/logs/h2.log | cut -c1-140
+N=$(ls /home/claude/work/agent_cont/frames/h2 | wc -l); [ $N -gt 5 ] && python3 -I /home/claude/work/idx.py h2 ${F0:-0} ${F1:-$N} ${K:-$((N/12+1))} /home/claude/stills/h2.jpg ${W:-500} ${C:-4}

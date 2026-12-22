@@ -1,0 +1,8 @@
+server int got_die = 60;
+server bool got_play = false;
+server bool got_rank = false;
+server int got_keys = 0;
+server bool got_odd = false;
+server string got_by = "";
+server int got_tier = 0;
+server bool got_leave = false;

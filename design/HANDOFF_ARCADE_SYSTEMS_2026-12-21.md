@@ -1,5 +1,7 @@
 # Handoff: INSERT COIN (the arcade layer of Doom Arcade VR)
 
+> **START WITH `HANDOFF_ARCADE_SYSTEMS_2026-12-22.md`.** This file is the history.
+
 > **Update, 2026-12-21 16:00 (owner's answers, newest).**
 > - **The name "INSERT COIN" is rejected** (owner: "garbage ai slop"). The mod is **RSQ Arcade Systems**, its own pk3,
 >   `RSQ_ArcadeSystems.pk3`. Where this file says INSERT COIN as a project name, read RSQ Arcade Systems. Player-facing

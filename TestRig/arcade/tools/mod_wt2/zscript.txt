@@ -1,0 +1,34 @@
+version "4.14"
+// TEST ONLY: on a map, his shots kill whoever is near the crowd, then the place is taken and the room follows
+class WinTest : EventHandler
+{
+	override void WorldTick()
+	{
+		if (level.MapName.Left(5) == "RSQAR") { let mo = players[0].mo; 		return; }
+		if (level.MapName == "TITLEMAP") return;
+		let mo = players[0].mo;
+		if (level.maptime == 30)
+		{
+			Array<Actor> m; let it = ThinkerIterator.Create("Actor"); Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) m.Push(a);
+			int best = 0, most = 0;
+			for (int i = 0; i < m.Size(); i++) { int n = 0; for (int j = 0; j < m.Size(); j++) if ((m[i].pos - m[j].pos).Length() < 280) n++; if (n > most) { most = n; best = i; } }
+			let c = m[best];
+			for (int i = 0; i < m.Size(); i++) if ((c.pos - m[i].pos).Length() < 1600) { m[i].bAMBUSH = true; m[i].DamageMobj(mo, mo, m[i].health, 'None', DMG_FORCED); }
+			Console.Printf("wintest: %s killed near a crowd of %d", level.MapName, most);
+		}
+		if (level.maptime == 148 && CVar.FindCVar('win_tier') )
+		{
+			static const String C[] = { "green", "blue", "purple", "yellow", "red" };
+			let it = ThinkerIterator.Create("Actor"); Actor a; int k = 0;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health <= 0 && a.CurState)
+			{
+				TextureID x; bool fl; [x, fl] = a.CurState.GetSpriteTexture(0); let p = TexMan.CheckForTexture(String.Format("rsrecolour/%s/%s.png", C[k % 5], TexMan.GetName(x)), TexMan.Type_Any);
+				if (k++ % 2 == 0 && p.IsValid()) a.picnum = p;
+			}
+		}
+		let st = RSQAS_Stats(EventHandler.Find("RSQAS_Stats")); if (level.maptime == 150 && st && st.on) { level.ChangeLevel("RSQAR07", 0, CHANGELEVEL_NOINTERMISSION); return; }
+		if (level.maptime == 150) { RSQAS_Fallen.Take(); Console.Printf("wintest card: %s", CVar.FindCVar('rsqas_fallen').GetString()); }
+		if (level.maptime == 154 && !(st && st.on)) { int q = level.levelnum; level.ChangeLevel(q <= 6 ? "RSQAR05" : q <= 11 ? "RSQAR06" : q <= 20 ? "RSQAR07" : "RSQAR08", 0, CHANGELEVEL_NOINTERMISSION); }
+	}
+}

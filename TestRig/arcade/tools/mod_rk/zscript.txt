@@ -1,0 +1,27 @@
+version "4.14"
+class RadTest : EventHandler
+{
+	int k, last, n;
+	override void WorldTick()
+	{
+		let mo = players[0].mo; let r = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
+		if (level.MapName.Left(5) != "RSQAR") return;
+		if (mo) mo.A_SetAngle(90);
+		if (!r || !r.page) return;
+		if (level.maptime > 60 && !k) { k = level.maptime; last = -9; }
+		if (!k) return;
+		int t = level.maptime - k;
+		// a hand takes the knob at its top, turns it once and a half round clockwise in five seconds, and lets go
+		if (t >= 10 && t < 400)
+		{
+			bool grip = t >= 15 && t < 395;
+			double a = clamp(t - 15, 0, 380) * 1.3;
+			RSQAS_Grips(EventHandler.Find("RSQAS_Grips")).shut[0] = grip;
+			Vector3 w = r.Spot(r.TX + 60 * sin(a), r.KY - 60 * cos(a), 0) + (r.face * 1, 0);
+			r.Feel(0, w - (0, 7, 0), 90, 0);
+		}
+		if (r.on != last) { last = r.on; Console.Printf("radtest: tic %d station %d of %d, top row %d, plays %s", t, r.on, r.st.Size(), r.first, musplaying.name); }
+		if (t == 230) level.MakeAutoSave();
+		if (t == 260) Console.Printf("radtest: before load, on %d, song %s", r.on, musplaying.name);
+	}
+}

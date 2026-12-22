@@ -1,0 +1,22 @@
+version "4.14"
+class RadNear : EventHandler
+{
+	int k; double v0;
+	override void WorldTick()
+	{
+		if (level.MapName.Left(5) != "RSQAR") return;
+		let r = RSQAS_Radio(EventHandler.Find("RSQAS_Radio")); if (!r || !r.page) return;
+		if (++k == 60)
+		{
+			Array<String> n; let it = ThinkerIterator.Create("Actor"); Actor a; int c = 0;
+			while (a = Actor(it.Next())) if (a.pos.x > 390 && abs(a.pos.y + 16) < 60 && r.all.Find(a) == r.all.Size() && r.rowBits.Find(a) == r.rowBits.Size()) { c++; if (c < 14) Console.Printf("near the radio: %s %d %d %d", a.GetClassName(), int(a.pos.x), int(a.pos.y), int(a.pos.z)); }
+			Vector3 lo = r.Spot(0, 1130, 0), hi = r.Spot(0, -30, 0); Sector s = level.PointInSector((440.0, -16.0)); Console.Printf("radnear: %d others; floor %d ceiling %d; panel foot %.1f, top %.1f; pieces %d", c, int(s.floorplane.ZAtPoint((440, -16))), int(s.ceilingplane.ZAtPoint((440, -16))), lo.z, hi.z, r.all.Size() + r.rowBits.Size());
+			v0 = r.vol;
+		}
+		// the left knob, half a turn back
+		if (k >= 70 && k < 130) { RSQAS_Grips(EventHandler.Find("RSQAS_Grips")).shut[1] = k > 74 && k < 125; double g = -clamp(k - 75, 0, 45) * 3; r.Feel(1, r.Spot(r.VX + 60 * sin(g), r.KY - 60 * cos(g), 0) + (r.face * 1, 0) + (-7, 0, 0), 0, 0); }
+		if (k == 135) { Console.Printf("radnear: volume %.2f, then %.2f, kept %.2f", v0, r.vol, CVar.FindCVar("rsqas_radiovol").GetFloat()); r.Pick(1); }
+		if (k == 150) level.MakeAutoSave();
+		if (k == 170 || k == 300) Console.Printf("radnear: tic %d on %d, vol %.2f, pieces %d, song %s", level.maptime, r.on, r.vol, r.all.Size() + r.rowBits.Size(), musplaying.name);
+	}
+}

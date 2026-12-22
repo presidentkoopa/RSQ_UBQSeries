@@ -1,0 +1,1 @@
+nosave int rad_go = 2;
