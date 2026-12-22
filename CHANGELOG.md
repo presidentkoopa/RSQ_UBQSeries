@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Avatar: two marines (rig-run, not headset tested)
+
+- **Marine** in the menu: the Doom Slayer, or classic Doomguy (lillwasa's) in black gloves. It changes while you play.
+- Blue armour, wounds, Shine, the holsters and the mirror work on both. The Slayer is as he was.
+- With Brutal Doom the hands on the guns are still the Slayer's, whichever you are.
+
 ## 2026-12-22 RSQ Miniboss: the Boss bar redrawn for less (rig-run, not headset tested)
 
 - Meant to look the same as before, at about a fifth of the time a frame (0.386 to 0.073 ms on the rig).

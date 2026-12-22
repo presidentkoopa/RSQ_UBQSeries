@@ -33,3 +33,8 @@ The rig that runs in a PC headset's order: `tools/rigtest/pcvr`.
   before this change misses it the same way on a busy machine); the whole series loaded with each body, no script errors.
 - Not checked: a headset, a Quest's speed, a netgame, Jones's own weapon check (`jones.check`) on this pack, and two hands on one gun since the last
   changes to the arm's length.
+
+## Later, 14:52: two marines (another session, on his word: "yes for RSQ avatar ... do this now we will do that later")
+RSQ Avatar has lillwasa's Doomguy as a second body, picked in the menu (Marine). `docs/STANDARD.md`, "A second body in one pack". There is no ball in his wrist: his glove has a cuff that
+runs up inside the sleeve. The Slayer, Tactical Rig and the other four packs were not touched; bringing the four up to date with this code is "later", when he says.
+Left open: with RSQ_Avatar_BD22 the hands on Brutal Doom's guns are the Slayer's on Doomguy too.

@@ -67,6 +67,17 @@ A line in this folder that must keep its name in the copies (another mod's name)
 - **RSQ Tactical Rig loaded too:** the pack's holsters stand down and the rig's are worn. Tried on the rig with Simon and B.J.
 - **RSQ Avatar loaded beside one of these packs:** two bodies. Do not.
 
+## A second body in one pack (2026-12-22)
+
+RSQ Avatar has both marines (the owner: "rsq avatar has two bodies now like it always did?"). The other packs have one each and stay so.
+
+- `zscript/rsqav/which.zs` (`RSQAV_B`) is where the code asks for whatever differs: measurements, cull spheres, sprites, pictures. The handler keeps the number
+  (`body`, the setting `rsqav_body`) and hands it over. Body 0 is the pack's own: `RSQAV_C` and `own.zs`, unchanged.
+- A second body has its own `consts_<name>.zs`, `models/rsqav<xx>`, `MODELDEF.rsqav<xx>` and sprite names, and a config with `layers` and its own `parts` (`tools/bodies/doomguy.json`).
+- `tools/port.py` leaves it out of the other packs: what is marked `// body 1` goes, the number is always 0, there is no menu row. Checked by writing all four in memory
+  (no trace of it in the code). **The four packs have not been written again yet**: the owner said that is for later. `port.py --check --all` will call them out of date until then.
+- `RSQAVHND` has two more kinds of line, `mainglove` and `offglove`: where the set's own glove ends, for a body that wears it. An older avatar skips them.
+
 ## Not done
 
 - Held guns are not shown in a map's mirror for the four packs (the Slayer has the table for Brutal Doom's guns only).

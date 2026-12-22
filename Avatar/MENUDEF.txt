@@ -40,6 +40,12 @@ OptionValue "RSQTR_Mirror"
 	2, "Always"
 }
 
+OptionValue "RSQAV_Marine"
+{
+	0, "Doom Slayer"
+	1, "Doomguy"
+}
+
 OptionValue "RSQTR_Anchor"
 {
 	0, "Game View"
@@ -59,6 +65,8 @@ OptionMenu "RSQTR_Options"
 	Title "RSQ AVATAR"
 	// tip: Wear the body. Off: nothing of it is drawn.
 	Option "Body", "rsqav_enable", "OnOff"
+	// tip: Which marine you are: the Doom Slayer in Praetor armor, or classic Doomguy in black gloves.
+	Option "Marine", "rsqav_body", "RSQAV_Marine"
 	StaticText " "
 	StaticText "Parts", "gold"
 	// tip: The torso and, in mirrors, the head.

@@ -122,6 +122,7 @@ user bool  rsqtr_down_lift  = true;    // Holsters Ride Up When Down (owner 11-1
 // RSQ_Avatar settings. All saved with the player's config.
 
 user bool  rsqav_enable     = true;    // the whole body
+user int   rsqav_body       = 0;       // which marine: 0 the Doom Slayer, 1 Doomguy (which.zs)
 user bool  rsqav_hands      = true;    // draw the body's own hands (switch off with weapon packs that bring hands)
 user bool  rsqav_arms       = true;
 user bool  rsqav_torso      = true;

@@ -37,6 +37,11 @@ class RSQAV_ArmSkins : Weapon        // a Weapon only because its states have to
 		RQBU A -1;                       // the same for a steadied gun, and the hand
 		RQBF A -1;
 		RQBH A -1;
+		RQDU A -1;                       // a second body's (which.zs)
+		RQDF A -1;
+		RQEU A -1;
+		RQEF A -1;
+		RQEH A -1;
 		Stop;
 	}
 }
@@ -268,10 +273,10 @@ class RSQAV_ArmNow play
 
 	// the arm carried by the body's own pieces, on the main controller: the other arm while the gun is steadied (`piece` null: a gun has the hand), and
 	// both arms where no weapon can carry them (own.zs ArmPieces)
-	static void ByPieces(PlayerInfo p, int hand, Actor upper, Actor fore, Actor piece, int fr, int frF, int pose)
+	static void ByPieces(PlayerInfo p, int body, int hand, Actor upper, Actor fore, Actor piece, int fr, int frF, int pose)
 	{
-		Layer(p, FIRST + hand * 2, upper, hand ? 'RQBU' : 'RQAU', fr);
-		Layer(p, FIRST + hand * 2 + 1, fore, hand ? 'RQBF' : 'RQAF', frF);
-		if (hand) Layer(p, HAND_LAYER, piece, 'RQBH', pose);
+		Layer(p, FIRST + hand * 2, upper, RSQAV_B.Layer(body, 0, hand > 0), fr);
+		Layer(p, FIRST + hand * 2 + 1, fore, RSQAV_B.Layer(body, 1, hand > 0), frF);
+		if (hand) Layer(p, HAND_LAYER, piece, RSQAV_B.Layer(body, 2, true), pose);
 	}
 }

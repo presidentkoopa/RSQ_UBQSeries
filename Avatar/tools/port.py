@@ -103,6 +103,14 @@ def blocks(t):
     for m in re.finditer(r'^\s*Model\s+(\w+)\s*\{.*?\}', t, re.M | re.S): yield m[1], m[0].strip()
 
 
+def one_body(t):
+    """the code without the second body this folder has and no other pack does (which.zs): what is marked "body 1" goes, and the number is always 0"""
+    t = re.sub(r'if \(b == 1\)[^\n]*?;?[ \t]*\}?\t// body 1\n[ \t]*', '', t)
+    t = re.sub(r'(?m)^[^\n]*\t// body 1\n', '', t)
+    t = re.sub(r'(?m)^\t\tRQ[DE][UFH] A -1;[^\n]*\n', '', t)
+    return t.replace('const COUNT = 2;', 'const COUNT = 1;')
+
+
 def build(c):
     """{path in the pack's root: text or bytes}"""
     N = Names(c); out = {}
@@ -110,7 +118,7 @@ def build(c):
                          + ('' if n else '// (its comments stay behind: read the reasons in that file)\n'))
     sl = c.get('slashes', False)
     def code(f, dst, comments):
-        t = read(os.path.join(AV, 'zscript', f))
+        t = one_body(read(os.path.join(AV, 'zscript', f)))
         if f == 'rsqav/parts.zs':
             a = '\t\tRQAP A -1;\n\t\tRQBV A -1;\n\t\tRQBP A -1;\n'
             if t.count(a) != 1: sys.exit('port: parts.zs no longer lists its sprites the way this expects')
@@ -120,7 +128,7 @@ def build(c):
     order = re.findall(r'^#include "zscript/(\S+)"', read(os.path.join(AV, 'zscript.txt')), re.M)
     for f in order:
         d, b = f.split('/')
-        if b in RIG_LEFT_OUT: continue
+        if b in RIG_LEFT_OUT or b == 'consts_doomguy.zs': continue
         if b == 'handsync.zs' and c['handsync']: continue
         if f in ('rsqav/consts.zs', 'rsqav/own.zs'): dst = b
         else:
@@ -135,7 +143,7 @@ def build(c):
     for ln in read(os.path.join(AV, 'CVARINFO.txt')).split('\n'):
         ds, cm = list(DECL.finditer(re.sub(r'//.*', '', ln))), ln[ln.index('//'):] if '//' in ln else ''
         for k, m in enumerate(ds):
-            if m[2] == 'rsqav_armor' and not c['armor']: continue
+            if m[2] == 'rsqav_armor' and not c['armor'] or m[2] == 'rsqav_body': continue
             v = m[4]
             if m[2] in c['defaults']: v = json.dumps(c['defaults'][m[2]]); seen.add(m[2])
             t += '%s%s = %s;%s\n' % (m[1], N.cv[m[2]], v, '    ' + N.text(cm) if cm and k == len(ds) - 1 else '')
@@ -146,6 +154,7 @@ def build(c):
     t = note + ('AddOptionMenu "%s"\n{\n%s\t// tip: The body you see in VR, and the holsters on it.\n\tSubmenu "Your Body", "%s"\n}\n' % (c['menu'], '' if c.get('nogap') else '\tStaticText " "\n', c['page']) if c['menu'] else '')
     pages = {'RSQTR_Options': c['page'], 'RSQTR_Test': c['page'] + 'Test'}
     for kind, name, body in re.findall(r'(?ms)^(OptionValue|OptionMenu) "(\w+)"[^\n]*\n\{\n(.*?)^\}', src):
+        if name == 'RSQAV_Marine': continue
         if kind == 'OptionValue':
             t += 'OptionValue "%s"\n{\n%s}\n' % (N.word(name), body); continue
         if name not in pages: continue
@@ -153,7 +162,7 @@ def build(c):
         for r in body.split('\n'):
             s = r.strip()
             if not s or s.startswith(('Class', 'RSQTRReset')): continue
-            if '"rsqav_armor"' in s and not c['armor']: continue
+            if '"rsqav_armor"' in s and not c['armor'] or '"rsqav_body"' in s: continue
             s = s.replace('"RSQ AVATAR"', '"%s"' % c.get('pagetitle', 'YOUR BODY')).replace('RSQ AVATAR:', c.get('pagetitle', 'YOUR BODY') + ':')
             s = s.replace('"RSQTR_Test"', '"%s"' % pages['RSQTR_Test'])
             if c['his'] != 'Hands': s = s.replace('Option "Hands"', 'Option "%s"' % c['his']).replace('"Hand On Controller"', '"%s On Controller"' % c['his'].rstrip('s')).replace('"Hand ', '"%s ' % c['his'].rstrip('s'))

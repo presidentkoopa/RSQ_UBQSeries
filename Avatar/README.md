@@ -20,6 +20,18 @@ series' test rig. Nobody has worn this in a headset yet.
 
 ![The body on the test rig](docs/rig_body.png)
 
+## Two marines
+
+**Marine** in the menu picks who you are, and it changes while you play:
+
+- **Doom Slayer**: Praetor armour, his own gauntlets. As before.
+- **Doomguy**: lillwasa's classic marine, bare upper arms, in black fingerless gloves (Forge2's glove: his model's own hands are eighty triangles each).
+
+Both have blue armour, wounds as your health drops, Shine, holsters and the mirror. He is made by `tools/build_doomguy.sh` from RS_Avatar's
+`lillwasa_doomguy`. With RSQ_Avatar_BD22.pk3 the hands on Brutal Doom's guns are still the Slayer's on either of them.
+
+![The two marines, front and back: Doomguy, the Slayer](docs/two_marines.jpg)
+
 ## The same body in four other packs
 
 Little Mac, Simon Belmont, Jones and B.J. wear this body and these holsters under names of their own. This folder is the one
@@ -86,6 +98,7 @@ Options > Radiant Silvergun Options > RSQ Avatar.
 | Row | Default | What it does |
 |---|---|---|
 | Body | On | Wear the body. Off: nothing of it is drawn. |
+| Marine | Doom Slayer | Which marine you are: the Doom Slayer in Praetor armour, or classic Doomguy in black gloves. |
 | Torso | On | The torso and, in mirrors, the head. Off: Tactical Rig's own torso comes back. |
 | Arms | On | Upper arms and forearms, from your shoulders to your wrists. |
 | Hands | On | The body's own gloved hands on your controllers. Turn off with a weapon set that brings its own hands. |

@@ -56,6 +56,14 @@ hand's. `main` is the gun hand (`ReadyWeapon`), `off` the other (`OffhandWeapon`
 takes its line. With a line, the body keeps its own hand piece for mirrors only (the engine draws no held model in a
 mirror) and brings the forearm to that wrist.
 
+**Two marines (2026-12-22).** `rsqav_body` 1 is Doomguy, who wears gloves and not the Slayer's gauntlets. A set that has gloves of its own shows those on him, and says
+where they end, a little behind the open end, with two more lines a class (an older avatar skips them):
+
+    <weapon class>  mainglove  <x> <y> <z>
+    <weapon class>  offglove   <x> <y> <z>
+
+Without them the `main` and `off` lines are used. Forge2's kit does all of it.
+
 ## What it looks like, and what is not solved
 
 ![Empty hands at Forge2's seat; a test gun in each hand drawing the held hand; another pose](rig_held_hand.png)

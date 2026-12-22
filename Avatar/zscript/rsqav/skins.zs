@@ -23,27 +23,27 @@ class RSQAV_Skins play
 
 	// SKIN THAT CATCHES LIGHT (Your Body, Shine): every picture has a second name, <picture>_l, and a shader belongs to those (tools/shine.py). Off, no
 	// piece wears one and the shader never runs.
-	private static Name Pic(int lv, bool armored, bool shine) { return Name(String.Format("%s%s%s.png", RSQAV_Own.Skin(armored), lv ? String.Format("_d%d", lv) : "", shine ? "_l" : "")); }
+	private static Name Pic(int body, int lv, bool armored, bool shine) { return Name(String.Format("%s%s%s.png", RSQAV_B.Skin(body, armored), lv ? String.Format("_d%d", lv) : "", shine ? "_l" : "")); }
 	private static int Key(int lv, bool armored, bool shine) { return lv * 2 + (armored ? 1 : 0) + (shine ? 8 : 0); }
 
 	// a piece of the body. `held`: it is carrying the arm of a steadied gun, under a sprite with only one picture (armlayer.zs): always told
-	static void Piece(RSQAV_Part a, int lv, bool armored, bool shine, bool held = false)
+	static void Piece(RSQAV_Part a, int body, int lv, bool armored, bool shine, bool held = false)
 	{
 		int k = held || shine || lv ? 100 + Key(lv, armored, shine) : 0;
 		if (a.worn == k) return;
 		a.worn = k;
-		if (k) a.A_ChangeModel('None', 0, "", 'None', 0, RSQAV_Own.SkinPath(), Pic(lv, armored, shine));
+		if (k) a.A_ChangeModel('None', 0, "", 'None', 0, RSQAV_B.SkinPath(body), Pic(body, lv, armored, shine));
 		else a.A_ChangeModel('None', 0, "", 'None', 0, "", 'None');      // back to what its sprite says
 	}
 
 	// the arm that rides on a weapon. A weapon keeps what it was last given, so each one is told as it comes into the hand
-	static void Arm(RSQAV_ArmNow an, Weapon w, int lv, bool armored, bool shine)
+	static void Arm(RSQAV_ArmNow an, Weapon w, int body, int lv, bool armored, bool shine)
 	{
 		int k = Key(lv, armored, shine);
 		if (an.skinOn == w && an.skinKey == k) return;
 		an.skinOn = w;
 		an.skinKey = k;
-		if (k) w.A_ChangeModel(RSQAV_Own.ModelDef(w), 0, "", 'None', ARM_SLOT, RSQAV_Own.SkinPath(), Pic(lv, armored, shine));
+		if (k) w.A_ChangeModel(RSQAV_Own.ModelDef(w), 0, "", 'None', ARM_SLOT, RSQAV_B.SkinPath(body), Pic(body, lv, armored, shine));
 		else w.A_ChangeModel(RSQAV_Own.ModelDef(w), 0, "", 'None', ARM_SLOT, "", 'None');
 	}
 

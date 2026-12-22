@@ -65,6 +65,10 @@ class RSQAV_Handler : EventHandler
 	transient RSQAV_ArmNow armNow[2];         // the arms as the weapons' own layers (armlayer.zs): 0 the main hand's, 1 the other's
 	transient RSQAV_Limb leg[2];
 	transient bool swept;
+	transient int body;                      // which body is worn (which.zs)
+	transient bool bodySet;
+	transient Array<double> sph;             // its cull spheres
+	transient Array<int> sphAt;
 
 	transient bool hasBodyYaw;
 	transient double bodyYaw;
@@ -88,13 +92,14 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvArmFit, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
-	transient CVar cvArmLayer;
+	transient CVar cvArmLayer, cvBody;
 	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow, cvDamage, cvShine;
 	transient bool cvReady;
 
 	private void FindCVars()
 	{
 		cvReady = true;
+		cvBody = CVar.FindCVar('rsqav_body');
 		cvEnable = CVar.FindCVar('rsqav_enable');     cvHands = CVar.FindCVar('rsqav_hands');
 		cvArms = CVar.FindCVar('rsqav_arms');         cvTorso = CVar.FindCVar('rsqav_torso');
 		cvLegs = CVar.FindCVar('rsqav_legs');         cvNet = CVar.FindCVar('rsqav_netplay');
@@ -176,6 +181,20 @@ class RSQAV_Handler : EventHandler
 			parts[i] = null;
 		}
 		DropPulse(i);
+	}
+
+	// WHICH BODY (Your Body, Marine). Another one: every piece goes and is made again, the limbs are measured again, and what was learned of the reach is kept.
+	private void Wear()
+	{
+		int b = cvBody ? clamp(cvBody.GetInt(), 0, RSQAV_B.COUNT - 1) : 0;
+		if (bodySet && b == body) return;
+		if (bodySet) DropAll();
+		bodySet = true;
+		body = b;
+		RSQAV_B.Spheres(b, sph, sphAt);
+		arm[0] = null;
+		frTic = 0;
+		for (int h = 0; h < 2; h++) { armNow[h] = null; handOn[h] = null; gunSeen[h] = null; gunFound[h] = -1; }
 	}
 
 	private void DropPulse(int i)
@@ -316,12 +335,12 @@ class RSQAV_Handler : EventHandler
 		Vector3 ax = RSQAV_M.AxX(ang, pit);
 		Vector3 ay = RSQAV_M.AxY(ang, pit, rol);
 		Vector3 az = RSQAV_M.AxZ(ang, pit, rol);
-		int to = RSQAV_C.SPH_AT[pi + 1] * 4;
-		for (int i = RSQAV_C.SPH_AT[pi] * 4; i < to; i += 4)
+		int to = sphAt[pi + 1] * 4;
+		for (int i = sphAt[pi] * 4; i < to; i += 4)
 		{
 			tests++;
-			Vector3 d = vis + (ax * RSQAV_C.SPH[i] + ay * RSQAV_C.SPH[i + 1] + az * (RSQAV_C.SPH[i + 2] * lk)) * s - cullEye;
-			double r = RSQAV_C.SPH[i + 3] * s * lk;
+			Vector3 d = vis + (ax * sph[i] + ay * sph[i + 1] + az * (sph[i + 2] * lk)) * s - cullEye;
+			double r = sph[i + 3] * s * lk;
 			double l = d.Length();
 			if (l <= r) return true;                           // the eye is inside it
 			double c = (d dot cullDir) / l;                    // cosine of the angle from where the head points
@@ -348,10 +367,10 @@ class RSQAV_Handler : EventHandler
 		bool jump = a.fresh || (mp - a.pos).Length() > 96.0;
 		RSQTR_Carry.Put(a, mp, !jump);
 		a.fresh = false;
-		int ws = RSQAV_Own.Sprite(pi, lit, armored);
+		int ws = RSQAV_B.Sprite(body, pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
 		// (the enum has the right piece before the left one of every pair; the hands stay clean: they are other pictures in most packs)
-		if (pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored, shine);
+		if (pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored, shine);
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
@@ -493,8 +512,9 @@ class RSQAV_Handler : EventHandler
 				t.Split(w, " ", TOK_SKIPEMPTY);
 				if (w.Size() < 4) continue;
 				String role = w[1].MakeLower();
-				if (role != "main" && role != "off") continue;
-				Name key = w[0].MakeLower() .. (role == "main" ? ":0" : ":1");
+				bool glove = role == "mainglove" || role == "offglove";                 // where the set's own glove ends, for a body that wears it (which.zs Gloves)
+				if (role != "main" && role != "off" && !glove) continue;
+				Name key = w[0].MakeLower() .. (glove ? ":g" : ":") .. (role.Left(4) == "main" ? "0" : "1");
 				if (w[2] ~== "pose")
 				{
 					int f = RSQAV_C.HandPose(w[3]);
@@ -530,6 +550,11 @@ class RSQAV_Handler : EventHandler
 		{
 			String nm = k.GetClassName();
 			Name key = nm.MakeLower() .. tail;
+			if (RSQAV_B.Gloves(body))
+			{
+				Name g = nm.MakeLower() .. ":g" .. (role == 0 ? "0" : "1");
+				if (gunLine.CheckKey(g)) key = g;
+			}
 			if (gunLine.CheckKey(key))
 			{
 				gunFound[role] = gunLine.Get(key);
@@ -546,6 +571,7 @@ class RSQAV_Handler : EventHandler
 	{
 		if (!cvReady) FindCVars();
 		if (!gunRead) ReadGunHands();
+		Wear();
 		if (!ear)
 		{
 			let c = RSQTR_Carry(EventHandler.Find("RSQTR_Carry"));
@@ -565,8 +591,8 @@ class RSQAV_Handler : EventHandler
 		{
 			for (int i = 0; i < 2; i++)
 			{
-				arm[i] = RSQAV_Limb.Create(RSQAV_C.ArmL1(i), RSQAV_C.ArmL2(i), RSQAV_C.ARM_TH_MIN);
-				leg[i] = RSQAV_Limb.Create(RSQAV_C.LegL1(i), RSQAV_C.LegL2(i), RSQAV_C.LEG_TH_MIN);
+				arm[i] = RSQAV_Limb.Create(RSQAV_B.ArmL1(body, i), RSQAV_B.ArmL2(body, i), RSQAV_C.ARM_TH_MIN);
+				leg[i] = RSQAV_Limb.Create(RSQAV_B.LegL1(body, i), RSQAV_B.LegL2(body, i), RSQAV_C.LEG_TH_MIN);
 			}
 			gaitDir = (1, 0, 0);
 		}
@@ -598,7 +624,7 @@ class RSQAV_Handler : EventHandler
 	}
 
 	// the same, for the holster code (rig.zs BodyDefaults)
-	bool Worn(PlayerPawn pmo) { if (!cvReady) FindCVars(); return Live(pmo); }
+	bool Worn(PlayerPawn pmo) { if (!cvReady) FindCVars(); Wear(); return Live(pmo); }
 
 	// ---- THE BODY'S FRAME, ONCE A TIC, FOR THE BODY AND FOR WHAT HANGS ON IT (2026-12-21, the owner: "we want the
 	// holsters on body now"). Where the eyes, the neck and the heading are and how big the body is. The holster code
@@ -629,6 +655,7 @@ class RSQAV_Handler : EventHandler
 
 	private void SolveFrame(PlayerInfo p, PlayerPawn pmo)
 	{
+		Wear();
 		double ps = Level.pixelstretch;
 		if (ps <= 0.01) ps = 1.2;
 		double vu = F(cvVu, 34.0);
@@ -666,7 +693,7 @@ class RSQAV_Handler : EventHandler
 		}
 		double eyeCm = F(cvEye, 0.0);
 		if (eyeCm > 50.0) standM = eyeCm / 100.0;
-		double s = standM * vu / RSQAV_C.EYEHEIGHT;
+		double s = standM * vu / RSQAV_B.EyeHeight(body);
 
 		Vector3 eye = (pmo.pos.x, pmo.pos.y, eyeZ);
 		Vector3 bodyRef = (pmo.pos.x, pmo.pos.y, p.viewz * ps);       // what the hands hang off (RSQTR_HandSync.Body)
@@ -700,7 +727,7 @@ class RSQAV_Handler : EventHandler
 		// ---- the neck hangs behind and below the eyes; half the head's pitch, because a neck bends along its length
 		Vector3 nx = RSQAV_M.AxX(hy, hp * 0.5);
 		Vector3 nz = RSQAV_M.AxZ(hy, hp * 0.5, 0);
-		Vector3 e = RSQAV_C.Eye();
+		Vector3 e = RSQAV_B.Eye(body);
 		frNeck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
 		frPs = ps; frCm = cm; frS = s; frHy = hy; frHp = hp; frFloorZ = floorZ; frVr = vr; frEye = eye; frBodyRef = bodyRef;
 		frRig = ry < 900.0; frStandM = standM;
@@ -783,7 +810,7 @@ class RSQAV_Handler : EventHandler
 				continue;
 			}
 
-			Vector3 shc = RSQAV_C.Shoulder(sd);
+			Vector3 shc = RSQAV_B.Shoulder(body, sd);
 			Vector3 sh = neck + (fw * shc.x + lf * shc.y + up * shc.z) * s;
 			Vector3 handPos;
 			double ha, hpi, hr;
@@ -883,7 +910,7 @@ class RSQAV_Handler : EventHandler
 			Vector3 ax = RSQAV_M.AxX(ha, hpi);
 			Vector3 ay = RSQAV_M.AxY(ha, hpi, hr);
 			Vector3 az = RSQAV_M.AxZ(ha, hpi, hr);
-			Vector3 wr = RSQAV_C.Wrist(sd);
+			Vector3 wr = RSQAV_B.Wrist(body, sd);
 			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * s;
 			if (gun >= 0)
 			{
@@ -911,7 +938,7 @@ class RSQAV_Handler : EventHandler
 			double d = w.Length();
 			double full = arm[sd].l1 + arm[sd].l2;
 			if (armFit <= 0) armFit = clamp(F(cvArmFit, 1.0), 1.0, ARM_FIT_MAX);
-			double base = max(1.0, ARM_PERSON * RSQAV_C.EYEHEIGHT / full);
+			double base = max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / full);
 			if (tracked) Learn((d - 2.2 * s) / (full * s * 0.985 * base));
 			double lk = base * armFit;
 			double over = d - full * s * lk * 0.985;
@@ -926,7 +953,7 @@ class RSQAV_Handler : EventHandler
 			Vector3 hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45;
 			// two passes: the forearm's twist needs the forearm, which needs the solve
 			arm[sd].Solve(sh, wrist, hint, s * lk, 0);
-			Vector3 kh = RSQAV_C.HandHinge(sd);
+			Vector3 kh = RSQAV_B.HandHinge(body, sd);
 			double tw = clamp(arm[sd].HandTwist(ax * kh.x + ay * kh.y + az * kh.z), -120.0, 120.0);
 			arm[sd].Solve(sh, wrist, hint, s * lk, tw * 0.5);
 
@@ -963,7 +990,7 @@ class RSQAV_Handler : EventHandler
 				an.hand = own ? 0 : role; an.from = from;
 				an.left = sd == 1; an.fromLeft = (srcMode == 2) != an.left;
 				an.cm = cm; an.hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0); an.ps = ps;
-				double ref = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT * an.hs;      // a model unit of the arm, as the layers' models have it
+				double ref = RSQAV_ArmNow.EYE_CM / RSQAV_B.EyeHeight(body) * an.hs;      // a model unit of the arm, as the layers' models have it
 				[an.drawn, an.frame] = an.Length(s * lk / ref, an.frame);
 				[an.drawnF, an.frameF] = an.Length(s * lk * (1.0 + cuffNow[sd]) / ref, an.frameF);
 				an.drawn *= ref; an.drawnF *= ref;
@@ -981,20 +1008,20 @@ class RSQAV_Handler : EventHandler
 					an.pX = (ax dot gunX, ax dot gunY, ax dot gunZ);
 					an.pY = (ay dot gunX, ay dot gunY, ay dot gunZ);
 					an.pZ = (az dot gunX, az dot gunY, az dot gunZ);
-					an.pK = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT;
+					an.pK = RSQAV_ArmNow.EYE_CM / RSQAV_B.EyeHeight(body);
 				}
 				an.Keep(sh, hint, at, tw * 0.5, s * lk, cuffNow[sd]);
 				if (parts[pUArm] != null) parts[pUArm].bOnlyVisibleInMirrors = true;
 				if (parts[pFArm] != null) parts[pFArm].bOnlyVisibleInMirrors = true;
 				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
 			}
-			if (lay && own) RSQAV_ArmNow.ByPieces(p, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, an.frameF, RSQAV_Own.HandFrame(pose));
+			if (lay && own) RSQAV_ArmNow.ByPieces(p, body, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, an.frameF, RSQAV_Own.HandFrame(pose));
 			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame, an.frameF);
-			if (lay && !own) RSQAV_Skins.Arm(an, hw, RSQAV_Skins.Of(sd, hurt), armored, shine);
+			if (lay && !own) RSQAV_Skins.Arm(an, hw, body, RSQAV_Skins.Of(sd, hurt), armored, shine);
 			for (int k = 0; k < 2; k++)
 			{
 				let q = parts[k ? pFArm : pUArm];                        // (a steadied gun's arm wears its piece's picture)
-				if (q != null) RSQAV_Skins.Piece(q, RSQAV_Skins.Of(sd, hurt), armored, shine, lay && own);
+				if (q != null) RSQAV_Skins.Piece(q, body, RSQAV_Skins.Of(sd, hurt), armored, shine, lay && own);
 			}
 
 			// the hand it draws, where that has a picture of its own that can shine
@@ -1060,14 +1087,14 @@ class RSQAV_Handler : EventHandler
 				Drop(pThigh); Drop(pShin); Drop(pFoot);
 				continue;
 			}
-			Vector3 hipC = RSQAV_C.Hip(sd);
+			Vector3 hipC = RSQAV_B.Hip(body, sd);
 			Vector3 hip = neck + (fw * hipC.x + lf * hipC.y + up * hipC.z) * s;
-			Vector3 fr = RSQAV_C.FootRest(sd);
+			Vector3 fr = RSQAV_B.FootRest(body, sd);
 			Vector3 rest = neck + (fw * fr.x + lf * fr.y + up * fr.z) * s;
 			double ph = gaitPhase + (sd == 0 ? 0.0 : 180.0);
 			double swing = gaitAmp * sin(ph);
 			double lift = max(0.0, cos(ph)) * gaitAmp * 0.35;
-			Vector3 ankle = (rest.x, rest.y, floorZ + RSQAV_C.Ankle(sd) * s + lift) + gaitDir * swing;
+			Vector3 ankle = (rest.x, rest.y, floorZ + RSQAV_B.Ankle(body, sd) * s + lift) + gaitDir * swing;
 			double fyaw = by + sign * 7.0;
 			Vector3 ff = (cos(fyaw), sin(fyaw), 0);
 			Vector3 hint = ff + fw * 0.25 + lf * (sign * 0.12);     // knees point where the feet point

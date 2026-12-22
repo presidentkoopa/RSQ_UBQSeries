@@ -452,16 +452,16 @@ class RSQTR_Rig : EventHandler
 		if (!p || p != players[consoleplayer] || !p.mo) return;
 		let av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
 		if (!av || !av.Worn(p.mo)) return;
-		double m = REF_EYE / RSQAV_C.EYEHEIGHT;       // metres a model unit at the height the defaults are written for
-		Vector3 e = RSQAV_C.Eye();
+		double m = REF_EYE / RSQAV_B.EyeHeight(av.body);       // metres a model unit at the height the defaults are written for
+		Vector3 e = RSQAV_B.Eye(av.body);
 		bool bdSay = !bdSaid && FlagC("rsqtr_messages", p, false);     // Messages On: the numbers, once a map
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			if (!IsGunRegion(r)) continue;
 			if (abs(cF[r] - RSQTR_Region.DF[r]) >= 0.0005 || abs(cL[r] - RSQTR_Region.DL[r]) >= 0.0005 || abs(cU[r] - RSQTR_Region.DU[r]) >= 0.0005) continue;
 			int side = RSQTR_Region.DL[r] > 0 ? 1 : 0;      // consts.zs: side 1 is the left limb, +Y is left
-			Vector3 h = (RSQAV_C.Hip(side) - e) * m;
-			Vector3 s = (RSQAV_C.Shoulder(side) - e) * m;
+			Vector3 h = (RSQAV_B.Hip(av.body, side) - e) * m;
+			Vector3 s = (RSQAV_B.Shoulder(av.body, side) - e) * m;
 			if (r == 0 || r == 1) { cF[r] = h.x + BD_HIP_F; cL[r] = h.y * BD_HIP_LK; cU[r] = h.z + BD_HIP_U; }
 			else if (r == 4 || r == 5) { cF[r] = s.x + BD_SH_F; cL[r] = s.y * BD_SH_LK; cU[r] = s.z + BD_SH_U; }
 			else { cF[r] = s.x + (h.x - s.x) * BD_CH_T + BD_CH_F; cL[r] = s.y * BD_CH_LK; cU[r] = s.z + (h.z - s.z) * BD_CH_T; }

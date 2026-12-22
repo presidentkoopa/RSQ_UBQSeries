@@ -24,13 +24,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from srcmdl import read_mdl, read_vvd, read_vtx, read_vtf, read_bones
 from md3io import write_md3
 
-if len(sys.argv) < 2: sys.exit('usage: bake.py <RS_Avatar checkout> [the Avatar folder]   (the body is read from RS_Avatar, never copied here)')
+DOOMGUY = '--doomguy' in sys.argv      # the second body: lillwasa's classic Doomguy (tools/doomguy.py), in models/rsqavdg, consts_doomguy.zs and MODELDEF.rsqavdg
+if DOOMGUY: sys.argv.remove('--doomguy')
+if len(sys.argv) < 2: sys.exit('usage: bake.py [--doomguy] <RS_Avatar checkout> [the Avatar folder]   (the body is read from RS_Avatar, never copied here)')
 SRC = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MODEL = os.path.join(SRC, 'models/avatars/pechenko_doomslayer/doomslayer')
 TEX = os.path.join(SRC, 'materials/models/pechenko_121/doomslayer/slayer.vtf')
-MDIR = os.path.join(OUT, 'models/rsqav')
-SKIN = 'rsqav.png'
+MDIR = os.path.join(OUT, 'models/rsqavdg' if DOOMGUY else 'models/rsqav')
+SKIN = 'doomguy.png' if DOOMGUY else 'rsqav.png'
 EYE_CUT = 8.5      # torso triangles this close to the eye (model units, about 22 cm) go to the mirror-only collar piece
 
 P = 'ValveBiped.Bip01_'
@@ -45,9 +47,13 @@ def frame_map(a0, b0, a1, b1):
 def orth(v, against): return norm(v - against * (v @ against))
 
 # ---------------------------------------------------------------- read the body
-mdl = read_mdl(MODEL + '.mdl'); vv = read_vvd(MODEL + '.vvd'); bones = read_bones(MODEL + '.mdl')
-tris = np.concatenate([t for _, t in read_vtx(MODEL + '.dx90.vtx', mdl)])
-pos = vv['pos'].astype(float); nrm = vv['nrm'].astype(float); uv = vv['uv'].astype(float)
+if DOOMGUY:
+    import doomguy
+    pos, nrm, uv, tris, bones, vv, ATLAS = doomguy.body(SRC)
+else:
+    mdl = read_mdl(MODEL + '.mdl'); vv = read_vvd(MODEL + '.vvd'); bones = read_bones(MODEL + '.mdl')
+    tris = np.concatenate([t for _, t in read_vtx(MODEL + '.dx90.vtx', mdl)])
+    pos = vv['pos'].astype(float); nrm = vv['nrm'].astype(float); uv = vv['uv'].astype(float)
 NB = len(bones); bname = [b['name'] for b in bones]
 bid = {n: i for i, n in enumerate(bname)}
 bpos = lambda n: bones[bid[P + n] if (P + n) in bid else bid[n]]['world'][:3, 3].copy()
@@ -121,6 +127,7 @@ def save(pn, frames_pos, frames_nrm, used, t, names=None):
 
 Rb = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]], float)      # body (forward -Y, left +X) -> piece (+X forward, +Y left)
 os.makedirs(MDIR, exist_ok=True)
+if DOOMGUY: ATLAS.save(os.path.join(MDIR, SKIN))
 for f in os.listdir(MDIR):
     if f.endswith(('.iqm', '.md3')): os.remove(os.path.join(MDIR, f))
 
@@ -146,7 +153,7 @@ for s in 'RL':
 
 # ---------------------------------------------------------------- rigid pieces: torso, collar, head, feet
 neck0 = bpos('Neck1')
-eye0 = np.array([0.0, bpos('ValveBiped.forward')[1], 65.022727])            # .avatar eyeheight, at the model's own eye marker
+eye0 = np.array([0.0, bpos('ValveBiped.forward')[1], doomguy.EYE if DOOMGUY else 65.022727])            # .avatar eyeheight, at the model's own eye marker
 eye_c = Rb @ (eye0 - neck0)
 EYE_C = eye_c + (2.46, 0, 0)       # where the eye is from the neck with rsqav_torso_back at its default (6 cm), for the torso's cull spheres
 def bake_rigid(pn, origin, src=None, pick=None):
@@ -375,7 +382,9 @@ LID, HELD_TRIS, HELD_UV, _n = wrist_lid()
 _lidded = [LID(P_, N_) for P_, N_ in zip(HELD['pos'], HELD['nrm'])]
 write_md3(os.path.join(MDIR, 'held_hand.md3'), [x[0] for x in _lidded], [x[1] for x in _lidded], HELD_UV, HELD_TRIS, SKIN, HAND_POSES, 'held_hand')
 print('held_hand.md3: the wrist closed with a lid of %d triangles' % _n)
-json.dump(dict(poses=HAND_POSES, wrist_cm=[round(float(x), 3) for x in HELD['wrist']], hand_size=HAND_SIZE, model='models/rsqav/held_hand.md3', skin='models/rsqav/' + SKIN,
+if DOOMGUY:                     # he wears Forge2's glove: his own hands are eighty triangles each. No weapon draws it: held_hand.md3 is the Slayer's alone
+    os.remove(os.path.join(MDIR, 'held_hand.md3')); doomguy.gloves(MDIR, SKIN, U, hands, HAND_POSES, SPHERES, spheres_of)
+else: json.dump(dict(poses=HAND_POSES, wrist_cm=[round(float(x), 3) for x in HELD['wrist']], hand_size=HAND_SIZE, model='models/rsqav/held_hand.md3', skin='models/rsqav/' + SKIN,
                modeldef='Scale -1.0 1.0 1.0 / Offset 0.0 -30.0 -5.0, as every held model made in the controller\'s frame'),
           open(os.path.join(OUT, 'tools', 'hand.json'), 'w'), indent=1)
 print('held_hand.md3: %d poses, wrist at (%s) cm' % (len(HAND_POSES), ', '.join('%.2f' % x for x in HELD['wrist'])))
@@ -389,7 +398,7 @@ print('held_hand.md3: %d poses, wrist at (%s) cm' % (len(HAND_POSES), ', '.join(
 # stays its own size (it has to meet this body's forearm) and is put on the handle: the handle is where it was, as thick
 # as it was, and the fingers close onto it (fit_curl) as for any other gun.
 BDF = os.path.join(OUT, 'bd22', 'frames.json')
-if os.path.exists(BDF) and FBX_BONE:
+if not DOOMGUY and os.path.exists(BDF) and FBX_BONE:
     bd = json.load(open(BDF)); S = bd['scale']
     bdir = os.path.join(OUT, 'bd22', 'pk3', 'models', 'rsq', 'fbx'); os.makedirs(os.path.join(bdir, 'tones'), exist_ok=True)
     for f in os.listdir(bdir):
@@ -425,13 +434,13 @@ if os.path.exists(BDF) and FBX_BONE:
     print('bd22: %d models, %d frames of this body\'s hand; skin %d x %d of the body\'s %d x %d' % (len(table), sum(len(m['frames']) for m in table.values()), x1 - x0, y1 - y0, Wd, Ht))
 
 # ---------------------------------------------------------------- texture, constants, the placeholder sprite
-img, _ = read_vtf(TEX)
+img = ATLAS if DOOMGUY else read_vtf(TEX)[0]
 img.convert('RGB').save(os.path.join(MDIR, SKIN), optimize=False)
 # BLUE ARMOUR. Tactical Rig's torso turns blue with blue armour (RS_VRBody's rule); this suit does the same with a
 # second skin made here: the green plates' hue is moved onto blue, each pixel keeping its own brightness and
 # saturation, and the brown undersuit, the orange and the visor are left alone. The edge of the green band is
 # feathered so no single pixel flips colour.
-SKIN_BLUE = 'rsqav_blue.png'
+SKIN_BLUE = SKIN[:-4] + '_blue.png'
 def blue_skin(im):
     hsv = np.asarray(im.convert('HSV')).astype(float)
     h = hsv[..., 0] * 360 / 255; sat = hsv[..., 1] / 255
@@ -460,7 +469,7 @@ Z = ['// GENERATED BY tools/bake.py -- DO NOT EDIT BY HAND.',
      '// Every number here was measured from the body the models were cut from. Model units; the script',
      '// multiplies by the body scale. Positions are in the torso piece\'s own space: origin at the neck joint,',
      '// +X forward, +Y left, +Z up. side 0 is the right limb, side 1 the left.',
-     '', 'class RSQAV_C', '{',
+     '', 'class RSQAV_C' + ('_Doomguy' if DOOMGUY else ''), '{',
      '\tconst EYEHEIGHT = %.6f;      // sole to eye' % C['eyeheight'],
      '\tconst ARM_TH_MIN = 22.0;     // the tightest an elbow closes, degrees between the bones',
      '\tconst LEG_TH_MIN = 30.0;     // and a knee', '',
@@ -482,18 +491,18 @@ for pn in ORDER:
     for sp in SPHERES[pn]: flat += ['%.3f' % v for v in sp]
     at.append(len(flat) // 4)
 C['spheres'] = {pn: SPHERES[pn] for pn in ORDER}
-json.dump(C, open(os.path.join(OUT, 'tools', 'consts.json'), 'w'), indent=1)
+json.dump(C, open(os.path.join(OUT, 'tools', 'consts_doomguy.json' if DOOMGUY else 'consts.json'), 'w'), indent=1)
 Z.append('\t// THE CULL SPHERES (tools/bake.py): each piece\'s mesh wrapped in spheres, in the piece\'s own space: x, y, z, radius.')
 Z.append('\t// Piece i (RSQAV_Handler.EPart) owns spheres SPH_AT[i] up to, not including, SPH_AT[i + 1].')
 Z.append('\tstatic const double SPH[] = {\n\t\t' + ',\n\t\t'.join(', '.join(flat[i:i + 4]) for i in range(0, len(flat), 4)) + '\n\t};')
 Z.append('\tstatic const int SPH_AT[] = { ' + ', '.join(str(x) for x in at) + ' };')
 Z.append('}')
-open(os.path.join(OUT, 'zscript', 'rsqav', 'consts.zs'), 'w').write('\n'.join(Z) + '\n')
+open(os.path.join(OUT, 'zscript', 'rsqav', 'consts_doomguy.zs' if DOOMGUY else 'consts.zs'), 'w').write('\n'.join(Z) + '\n')
 
 # ---------------------------------------------------------------- MODELDEF: two blocks a piece
 CLASS = dict(torso='Torso', collar='Collar', head='Head', uarm_r='UArmR', uarm_l='UArmL', farm_r='FArmR', farm_l='FArmL', hand_r='HandR', hand_l='HandL',
              thigh_r='ThighR', thigh_l='ThighL', shin_r='ShinR', shin_l='ShinL', foot_r='FootR', foot_l='FootL')
-M = ['// RSQ_Avatar -- the pieces\' models. GENERATED by tools/bake.py -- DO NOT EDIT BY HAND.',
+M = ['// RSQ_Avatar -- ' + ('the second body\'s pieces: Doomguy\'s models (RQDV, RQDP, RQEV, RQEP below, for RQAV and so on)' if DOOMGUY else 'the pieces\' models') + '. GENERATED by tools/bake.py -- DO NOT EDIT BY HAND.',
      '//',
      '// USEACTORPITCH and USEACTORROLL: the script aims every piece with all three angles.',
      '// CORRECTPIXELSTRETCH: squash the model for Doom\'s tall pixels AFTER rotating it, not before',
@@ -508,13 +517,13 @@ M = ['// RSQ_Avatar -- the pieces\' models. GENERATED by tools/bake.py -- DO NOT
      '//   RQBV, RQBP  the same two in the blue skin: blue armour worn (rsqav_armor).', '']
 for pn in ORDER:
     nf = len(HAND_POSES) if pn.startswith('hand') else 1
-    for spr, cheap, skin in (('RQAV', True, SKIN), ('RQAP', False, SKIN), ('RQBV', True, SKIN_BLUE), ('RQBP', False, SKIN_BLUE)):
-        M += ['Model RSQAV_%s' % CLASS[pn], '{', '\tPath "models/rsqav"', '\tModel 0 "%s.md3"' % pn, '\tSkin 0 "%s"' % skin, '\tScale 1.0 1.0 1.0',
+    for spr, cheap, skin in zip(('RQDV', 'RQDP', 'RQEV', 'RQEP') if DOOMGUY else ('RQAV', 'RQAP', 'RQBV', 'RQBP'), (True, False) * 2, (SKIN, SKIN, SKIN_BLUE, SKIN_BLUE)):
+        M += ['Model RSQAV_%s' % CLASS[pn], '{', '\tPath "models/%s"' % os.path.basename(MDIR), '\tModel 0 "%s.md3"' % pn, '\tSkin 0 "%s"' % skin, '\tScale 1.0 1.0 1.0',
               '\tUSEACTORPITCH', '\tUSEACTORROLL', '\tCORRECTPIXELSTRETCH']
         if cheap: M.append('\tNOPERPIXELLIGHTING')
         M += ['\tFrameIndex %s %s 0 %d' % (spr, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[f], f) for f in range(nf)]
         M += ['}', '']
-open(os.path.join(OUT, 'MODELDEF.txt'), 'w').write('\n'.join(M))
+open(os.path.join(OUT, 'MODELDEF.rsqavdg' if DOOMGUY else 'MODELDEF.txt'), 'w').write('\n'.join(M))
 from PIL import Image as _I
 os.makedirs(os.path.join(OUT, 'sprites'), exist_ok=True)
-for spr in ('RQAVA0', 'RQAPA0', 'RQBVA0', 'RQBPA0'): _I.new('RGBA', (1, 1), (0, 0, 0, 0)).save(os.path.join(OUT, 'sprites', spr + '.png'))
+for spr in ('RQDVA0', 'RQDPA0', 'RQEVA0', 'RQEPA0') if DOOMGUY else ('RQAVA0', 'RQAPA0', 'RQBVA0', 'RQBPA0'): _I.new('RGBA', (1, 1), (0, 0, 0, 0)).save(os.path.join(OUT, 'sprites', spr + '.png'))

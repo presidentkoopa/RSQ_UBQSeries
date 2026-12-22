@@ -60,6 +60,11 @@ WHAT THE AVATAR ADDS, AND WHOSE IT IS
       Here it is cut into fifteen rigid pieces and written as MD3 by tools/bake.py, the hands with five
       finger poses baked in; the 1024 skin is the model's own, converted to PNG. The blue-armour skin
       (rsqav_blue.png) is that skin with its green plates' hue moved to blue by the same script.
+  lillwasa
+      The second body (models/rsqavdg/*.md3, doomguy.png): Doomguy, the classic marine, a Valve Source player model by lillwasa, from the project owner's RS_Avatar
+      (models/avatars/lillwasa_doomguy; its pictures are named LiandriTrooper). RS_Avatar records nothing further about where it was shared. Cut and written the same
+      way by tools/bake.py --doomguy, his gauntlets' cuffs drawn in, his three pictures joined into one. Doomguy is id Software's.
+      His gloves are Forge2's (github.com/presidentkoopa/Forge2): its detailed hand, made on the FBX hand's bones, in its black fingerless glove.
   The finger poses (tools/handposes.txt, baked into models/rsqav/hand_r.md3 and hand_l.md3 as frames)
       The FBX hand's, as pose data only: hand_final.fbx out of RS_Avatar (from the archived DXR repo; its own
       author and licence were never recorded), through Forge2 (github.com/presidentkoopa/Forge2), which reads its

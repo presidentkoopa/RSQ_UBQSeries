@@ -49,6 +49,10 @@ class RSQAV_Part : Actor
 		RQAP A -1;
 		RQBV A -1;
 		RQBP A -1;
+		RQDV A -1;	// body 1
+		RQDP A -1;	// body 1
+		RQEV A -1;	// body 1
+		RQEP A -1;	// body 1
 		Stop;
 	}
 }

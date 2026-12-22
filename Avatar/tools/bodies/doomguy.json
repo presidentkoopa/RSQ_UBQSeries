@@ -1,0 +1,37 @@
+{
+  "source": "this folder too: the second body in it, lillwasa's Doomguy. port.py has nothing to write for it",
+  "repo": "",
+  "pk3": "",
+  "ext": "rsqavdg",
+  "av": "RSQAV_",
+  "arm": [],
+  "pieces": true,
+  "parts": "models/rsqavdg",
+  "layers": [
+    "RQDU",
+    "RQDF",
+    "RQEU",
+    "RQEF",
+    "RQEH"
+  ],
+  "wrist": false,
+  "wounds": {
+    "style": "armor",
+    "seed": 7,
+    "skins": [
+      "models/rsqavdg/doomguy.png",
+      "models/rsqavdg/doomguy_blue.png"
+    ]
+  },
+  "shine": {
+    "kinds": [
+      "armor",
+      "cloth",
+      "armor"
+    ],
+    "cols": 2
+  },
+  "consts": "zscript/rsqav/consts_doomguy.zs",
+  "skin": "models/rsqavdg/doomguy.png",
+  "hands": {}
+}
