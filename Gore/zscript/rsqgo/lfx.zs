@@ -11,10 +11,11 @@
 //      stays within LF_LIT units of a player, whose walls its light may reach. Never anything the map itself placed.
 //   2. ITS MAKERS REST THERE TOO: a rain maker, a steam jet, a beacon, a sparkle spot (MAKER, LIGHTMAKER) stops where no
 //      player could see it for LF_HOLD tics, and goes on when one could, or comes within LF_NEAR units, before it is in
-//      sight. A looping sound it started plays on. One with a TID is a script's, and is left alone.
+//      sight. A looping sound it started plays on. A script that
+//      knows its TID still finds it, and what the script sets shows when it goes on.
 //   3. THE PUFF OF SMOKE (Light Gun Smoke, rsqgo_lfx_smoke). Wardusted's ShotSmoke makes a trail puff every tic for 18
 //      tics, each 18 tics long: 324 object-ticks and 19 objects a shot. Here it is seven light sprites: the puff itself and
-//      six trail puffs, one for every three, as dark as the three together (1 - 0.9^3), each frame held two tics.
+//      six trail puffs, one for every three, a little darker than the three together (1 - 0.9^3 is 0.27), each frame held two tics.
 //
 // Every choice about an ACTOR uses every player's eyes, the same on every machine. The sprites are this machine's own and
 // take their small scatter from the cosmetic random (emit.zs Rand01), never the game's.
@@ -64,29 +65,57 @@ extend class RSQGO_Manager
 		return false;
 	}
 
+	// Could a player see this effect? As FxSeenAny (nearer than FX_NEAR, or in sight within Decoration Distance), but by the
+	// engine's own sight test from the effect itself (REJECT first, 2 to 4 us where a trace costs 15 to 20), one answer a
+	// 64-unit cell for FX_SEEN_TICS tics
 	private bool LfSeen(Actor a, int k)
 	{
-		if ((k & PK_LIT) && LfNear(a.pos, LF_LIT)) return true;
-		return FxSeenAny(a.pos + (0, 0, a.height * 0.5));
+		bool lit = (k & PK_LIT) != 0;
+		int far = rsqgo_fx_decor_dist;
+		int key = 0;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let mo = players[i].mo;
+			double d = level.Vec3Diff(mo.pos, a.pos).Length();
+			if (d <= (lit ? LF_LIT : FX_NEAR)) return true;
+			if (far > 0 && d > far) continue;
+			if (!key)
+			{
+				key = (int(a.pos.x) >> 6) * 73856093 ^ (int(a.pos.y) >> 6) * 19349663 ^ (int(a.pos.z) >> 6) * 83492791;
+				bool has;
+				int t;
+				[t, has] = lfSeenTic.CheckValue(key);
+				if (has && level.maptime - abs(t) < FX_SEEN_TICS) return t > 0;
+			}
+			if (a.CheckSight(mo, SF_SEEPASTSHOOTABLELINES | SF_SEEPASTBLOCKEVERYTHING | SF_IGNOREWATERBOUNDARY))
+			{
+				lfSeenTic.Insert(key, level.maptime);
+				return true;
+			}
+		}
+		if (key) lfSeenTic.Insert(key, -level.maptime);
+		return false;
 	}
+	transient Map<int, int> lfSeenTic;      // a cell -> the tic of its answer, minus it for "not seen"
 
-	// PrSpawned (prests.zs): a listed effect or maker, on its first tic (its speed is set). True: nothing more to do
-	bool LfSpawned(Actor a, int k)
+
+	// PrSpawned (prests.zs): a listed effect or maker, on its first tic (its speed is set). 
+	void LfSpawned(Actor a, int k)
 	{
 		if (k & PK_MAKER || (k & PK_LFX) == PK_LIT)
 		{
-			if (a.TID == 0 && !(a.GetClassName() == 'SteamSpawner' && a.args[1] > 0)) { mkA.Push(a); mkPark.Push(0); mkSeen.Push(prClock); mkK.Push(k); }
-			return true;
+			if (!(a.GetClassName() == 'SteamSpawner' && a.args[1] > 0)) { mkA.Push(a); mkPark.Push(0); mkSeen.Push(prClock); mkK.Push(k); }
+			return;
 		}
-		if (level.maptime <= 2 || a.TID != 0) return false;     // the map's own
+		if (level.maptime <= 2 || a.TID != 0) return;     // the map's own
 		if (rsqgo_lfx_unseen && !LfSeen(a, k))
 		{
 			a.Destroy();
 			lfStatDrop++;
-			return true;
+			return;
 		}
-		if ((k & PK_PUFF) && rsqgo_lfx_smoke && LfPuff(a)) { a.Destroy(); return true; }
-		return false;
+		if ((k & PK_PUFF) && rsqgo_lfx_smoke && LfPuff(a)) a.Destroy();
 	}
 
 	// ---- the puff
@@ -146,12 +175,13 @@ extend class RSQGO_Manager
 	private void LfTick()
 	{
 		lfClock++;
+		if (lfClock % 2100 == 0) lfSeenTic.Clear();
 		if (ljDue.Size())
 		{
 			int w = 0;
 			for (int i = 0; i < ljDue.Size(); i++)
 			{
-				if (ljDue[i] <= lfClock) { LfSprite(ljSet[i], (ljX[i], ljY[i], ljZ[i]), (0, 0, 0), 0.271, 0.16); continue; }
+				if (ljDue[i] <= lfClock) { LfSprite(ljSet[i], (ljX[i], ljY[i], ljZ[i]), (0, 0, 0), 0.31, 0.16); continue; }
 				if (w != i) { ljDue[w] = ljDue[i]; ljX[w] = ljX[i]; ljY[w] = ljY[i]; ljZ[w] = ljZ[i]; ljSet[w] = ljSet[i]; }
 				w++;
 			}
@@ -188,7 +218,7 @@ extend class RSQGO_Manager
 				continue;
 			}
 			if (!mkPark[i] && prClock - mkSeen[i] < FX_SEEN_SKIP) continue;
-			bool seen = !rsqgo_lfx_unseen || a.vel != (0, 0, 0) || a.TID != 0 || LfNear(a.pos, LF_NEAR + min(abs(a.args[0]), 1024)) || LfMakerSeen(a);
+			bool seen = !rsqgo_lfx_unseen || a.vel != (0, 0, 0) || LfNear(a.pos, LF_NEAR + min(abs(a.args[0]), 1024)) || LfMakerSeen(a);
 			if (seen) mkSeen[i] = prClock;
 			bool rest = prClock - mkSeen[i] > LF_HOLD;
 			if (rest && !mkPark[i])

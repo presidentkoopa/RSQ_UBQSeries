@@ -3,6 +3,20 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Optimization: effects nobody sees are not made (rig-run, not headset tested)
+
+Owner: "why didn't we change our parameters?" The rule that everything must be made exactly as the game makes it, seen or
+not, is gone for the nine games not built on Brutal Doom.
+
+- **Skip Unseen Effects** (new row, On): smoke, sparks, blood drops, rain and splashes no player could see are not made; rain
+  makers, steam jets and beacons rest until you are near. Aliens Eradication, which gained nothing before: at rest 38 to
+  51% less game logic, 35 to 39% less over a whole map's fight. The same fights in Castlevania and both Golden Souls: about 60%
+  less.
+- **Light Gun Smoke** (new row, On): Wardusted's shot smoke is 7 light sprites instead of 19 objects a shot; a little simpler
+  up close. After a fight 46 to 51% less; at rest it still costs up to 0.1 ms more than without the mod.
+- A fight that is all in front of you gains nothing from this. The numbers: Gore/docs/BUILD_AND_TOOLS.md.
+- Not tested: the headset, Quest, netplay.
+
 ## 2026-12-22 One standard for the five bodies (rig-run, not headset tested)
 
 - RSQ Avatar is now the one source of the body and holsters for Little Mac, Simon Belmont, Jones and B.J. too.

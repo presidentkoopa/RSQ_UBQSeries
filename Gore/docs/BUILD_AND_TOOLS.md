@@ -235,3 +235,39 @@ change beyond the noise. Four later runs of MAP15 (with the rebuild lane's build
 1.93 -> 1.64, at rest 0.91 -> 0.98 and 0.88 -> 0.84. The 111 effects that failed the phase 3 proof and the 95 never tested were counted, not
 taken: the flares among them are about 4 spawns a tic in that fight, some 0.02 ms. The five findings of the 2026-12-12
 code read are all fixed. Not tested: the headset, Quest, netplay.
+
+### Effects nobody sees, and light smoke (2026-12-22, later the same night)
+
+Owner 03:22, on "Aliens and Wardusted spend their time on rain, sparks and smoke, which this doesn't touch": "why didn't we
+change our parameters? RSQ Optimise will never be all it can be if you treat it like this". The rule until then was the
+same look thing for thing. Now (zscript/rsqgo/lfx.zs, lists from gen_parent_rests.py: SHOW, LITSHOW, MAKER, LIGHTMAKER, PUFF):
+
+- An effect made only to be looked at (no damage, no sound, nothing left behind, gone within 200 tics) is not made where no
+  player could see it. The generator lets a class in only when every state it can reach ends; the map's own things and
+  anything with a TID are never dropped. What it costs: a wall decal that such a drop would have left out of sight.
+- Rain makers, steam jets, beacons and sparkle spots rest where nobody could see them, and start again within 1,024 units.
+- Wardusted's ShotSmoke (a puff making a trail puff every tic: 19 objects) is seven light sprites. The two side by side:
+  `tools/restproof/puff_original_and_light.png`.
+- Switches: Skip Unseen Effects (rsqgo_lfx_unseen), Light Gun Smoke (rsqgo_lfx_smoke). With both off the tic-by-tic check
+  gives the table above again.
+
+| Game, map | at rest | fight | after |
+|---|---|---|---|
+| Castlevania MAP01 | 0.54 -> 0.22 | 1.45 -> 0.56 | 0.58 -> 0.23 |
+| Venturous MAP23 | 1.67 -> 0.73 | 2.03 -> 1.46 | 1.25 -> 0.79 |
+| Golden Souls 1 MAP15 | 1.09 -> 0.58 | 2.31 -> 0.95 | 1.45 -> 0.84 |
+| Golden Souls 2 MAP17 | 2.42 -> 0.84 | 3.61 -> 1.43 | 2.71 -> 1.27 |
+| Aliens Eradication MAP01 | 1.94 -> 1.20 | 2.93 -> 1.90 | 3.22 -> 2.29 |
+| Aliens Eradication MAP05 | 3.18 -> 1.55 | 4.33 -> 2.64 | 4.87 -> 3.29 |
+| Wardusted, doom2 MAP15 | 0.72 -> 0.78 | 2.07 -> 1.94 | 1.88 -> 0.92 |
+| Wardusted, doom2 MAP20 | 0.36 -> 0.44 | 1.78 -> 1.54 | 1.43 -> 0.77 |
+| Ashes 2063 MAP51 (three runs) | 0.44 -> 0.38 | 0.86 -> 0.81 | 1.01 -> 0.91 |
+| Ashes Afterglow MAP25 | 1.02 -> 0.71 | 1.48 -> 1.01 | 1.60 -> 1.09 |
+| Ashes Hard Reset MAP08 | 0.64 -> 0.62 | 1.09 -> 1.14 | 1.12 -> 1.01 |
+
+**Read the fight column with care.** The rig kills every monster of the map at once, most of them out of sight, which is
+what this skips. The same fight with all 40 monsters in one room in front of the player (`arena.sh`): Golden Souls 2 0.70 ->
+0.77, Golden Souls 1 0.66 -> 0.76, Wardusted 0.42 -> 0.43 (its spawns 9,019 -> 1,377), Aliens 1.03 -> 1.06, Ashes 2063
+0.24 -> 0.25: no gain in game logic, and up to 0.1 ms for the asking. Drawing was not timed. (The Aliens MAP05 and
+Wardusted MAP20 rows are from builds a few minutes older; the difference is the sight test and the smoke's density.)
+
