@@ -179,3 +179,11 @@
   and the Rig's own mirror (mirror.zs:225-232, :463, :521-547) copies tor.body, tor.breath, tor.helmet and tor.mouthCig into its picture; mirrorbody.zs runs on rsqtr_vest; rig.zs has two settings steps for rsqtr_vest / rsqtr_vest_u and a clean-up list naming the three part classes.
   So vest.zs cannot simply leave the Avatar's copy. SAFE VARIANT (to do next): RSQTR_Torso stays; while the Avatar's torso is worn it skips placing the torso, breath and helmet (the 0.17 ms a tic) and keeps the mouth-cigarette part;
   the Avatar's HideRigTorso and its once-in-12-tics walk then have nothing to hide and go. The Rig's mirror must then show the AVATAR'S pieces where it showed the Rig's torso: check what it shows today (rig picture) before changing.
+- 20:23 Owner: "you can't be littering my modset"; "we started this as an optimization and rebuild pass, you can't throw junk in there". So: no code left in place switched off. The old torso leaves the Avatar's copy properly.
+- 20:50 RSQ AVATAR STEP 2 DONE, pushed (rsq-avatar-holsters 26bd48be2). Out of Avatar/ only: vest.zs, four MODELDEF blocks, 20 model files (13.4 MB; pack 19.9 -> 7.1 MB), nine settings and rows, HideRigTorso and its walk.
+  Kept: rsqtr_vest_low ("Low Health Glow": the Avatar's red-breathing threshold under its old name). mirror.zs copies the Avatar's 15 pieces (and red copies); mirrorbody.zs's "torso on" = the Avatar's torso piece exists;
+  the mouth cigarette in mirrors is the real one at the real mouth.
+  Rig av2: full order, his settings file, fight: no script errors. prof4, old and new IN TURN (a1 b1 b2 a2; ms a tic idle): old 1.67, 1.56; new 1.51, 1.41: about 0.15 less, the torso handler's share. RSQTR_Rig.WorldTick itself unchanged (1.03, 0.98 / 1.05, 0.99).
+  ONE RUN IS NOT ENOUGH HERE EITHER: a single run after the change read 1.57 against the first "before" of 1.43. This machine wobbles by 10%: always alternate.
+  Mirror picture (avm before, avm2 after; /mnt/user-data/outputs/avatar_mirror_before_after.png): before, rings only and no body; after, the body front and back with the rings.
+  NOT DONE: language.rstips not regenerated for the removed rows (check menutool on the Avatar folder); README still describes the old build; the dead throw tracker and the second hand reader still in; the rings are still the Rig's head-hung places (step 3).
