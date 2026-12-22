@@ -132,6 +132,14 @@
 >   tie the warning to a Big Boss fight arriving (through RSQMB_Service by name, no hard dependency) so the two do not
 >   fight for the same seconds. **How to work for him: fewer, finished things; no patch-a-minute; no hedging lists of
 >   "say no to these"; decide, build it properly, show it.**
+> - **The continue screen is in the pack, 21:05 (newest)** (worker 3, `zscript/rsqas/continue.zs`). Fall on a route
+>   map, single player: "CONTINUE? 9" in the world ahead of where you faced, the digit counting to 0 a second at a
+>   time, PRESS FIRE under it; the normal restart clears it; at 0 GAME OVER holds 4 s, the route is thrown away and
+>   the game goes to the title (by way of the route room for one tic: the direct ways showed Doom II's story text or
+>   did nothing). Rig, merged build: the count runs on a route map; route 5 picks and route clear; straight MAP01
+>   unchanged and silent. The worker's own run saw 9 to 0, GAME OVER and the title. NOT proven: where the text sits
+>   for a real head after death (the rig's fallen eye is 6 units up), fire during GAME OVER still restarts the map,
+>   netplay (idle by code), saves mid-count.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
