@@ -143,6 +143,9 @@ rm -f "$OUT/RSQ_Controls.pk3"
 zip -q -r -X "$OUT/RSQ_Controls.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt README.md CREDITS.txt VOXELDEF.txt zscript maps voxels sprites textures flats
 echo "built pk3/RSQ_Controls.pk3"
 
+# Arcade Systems: its own build.sh checks every word a player reads (tools/arcade/words.py), then packs
+sh "$HUB/ArcadeSystems/build.sh" && mv "$HUB/ArcadeSystems/RSQ_ArcadeSystems.pk3" "$OUT/RSQ_ArcadeSystems.pk3"
+
 # Graveyard: m8f's Graveyards (GPLv3), RSQ Edition (presidentkoopa's changes); the folder ships, its licence
 # (copying.txt), credits.txt and README.md included; tools/ (rig probes, generators), add-ons/ and docs/ (the README's
 # GIFs) stay out, as tools/build_all.py has them (check 11-16 GY12).

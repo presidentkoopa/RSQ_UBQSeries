@@ -45,6 +45,7 @@ over two dozen modular but interconnected pk3s meant to bring some arcade-ness t
 <td align="center" width="14%"><a href="Droplets/README.md"><img src="design/readme_art/mods/droplets_icon.png" alt=""><br><b>Droplets</b></a></td>
 <td align="center" width="14%"><a href="TextureLights/README.md"><img src="design/readme_art/mods/texturelights_icon.png" alt=""><br><b>Texture Lights</b></a></td>
 <td align="center" width="14%"><a href="Avatar/README.md"><img src="design/readme_art/mods/avatar_icon.png" alt=""><br><b>Avatar</b></a></td>
+<td align="center" width="14%"><a href="ArcadeSystems/README.md"><img src="design/readme_art/mods/arcadesystems_icon.png" alt=""><br><b>Arcade Systems</b></a></td>
 </tr>
 </table>
 
@@ -520,6 +521,21 @@ Texture Lights by Marisa Kirisame, rebuilt. Every lamp drawn on a wall, floor or
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
+<p align="center"><img src="design/readme_art/mods/arcadesystems_divider.png" alt=""></p>
+
+<a name="arcade-systems"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3"><img src="design/readme_art/mods/arcadesystems_title.gif" alt="RSQ Arcade Systems"></a></p>
+
+[RSQ Arcade Systems - Main Page](ArcadeSystems/README.md)
+
+A run through your own map packs. Five maps are picked from whatever you have loaded, and after each one you come back to the break room and choose the next: the easier map down the green hallway, the harder one down the red. Both stand in front of you as holograms first. On the walls hang a radio that plays any music mod you have loaded and a map of the whole route; slap the memory card to save. Maps played the normal way are not touched. New, and not tested in a headset yet.
+
+<p align="center"><img src="ArcadeSystems/renders/break_room.jpg" alt="The break room" width="600"></p>
+
+<p align="center"><img src="ArcadeSystems/renders/radio.gif" alt="The radio" width="500"></p>
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
 <p align="center"><img src="design/readme_art/divider_imps.gif" alt="" width="840"></p>
 
 <a name="fx-lab"></a>
@@ -696,6 +712,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_Monsters.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Monsters.pk3) | The owner's RS Monsters, Quest edition: one thirteen-color ladder, numbered by strength, for Brutal Doom's, XMVE's or Colourful Hell's monsters. The Monster Tier moves the whole map; a monster flashes in its new color before it changes. |
 | [RSQ_Graveyard.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3) | m8f's Graveyards, RSQ Edition: a gravestone stands where you died the next time you play the map. A spent Score life leaves a gold one. |
 | [RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3) | Brutal Doom 22's and XMVE's gore and bullet impacts replayed cheaply: the same look, far fewer actors; old blood painted onto the floor instead of removed. Scenery, debris and torches in Castlevania, Venturous, Wardusted, Golden Souls 1 and 2, Aliens Eradication, Ashes and 21 more games stop costing anything while they stand still. On by default; load it after the game's own files. |
+| [RSQ_ArcadeSystems.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3) | **New, untested in a headset.** A run of five maps picked from your own map packs, with a break room between them: pick the next map, tune the radio to your music mods, slap the memory card to save. |
 | [RSQ_PlayLog.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PlayLog.pk3) | A recorder for tuning: with Record Play Log on it writes each map, swing, kill, hit and death to the console. It changes nothing in the game. |
 | [RSQ_FXLab_Guns.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Guns.pk3) | FX Lab: pixel effects on BD22 VR Reloaded's guns. |
 | [RSQ_FXLab_Hits.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FXLab_Hits.pk3) | FX Lab: pixel-art hits and tier deaths, Cyan echoes, Abyss ghosts. |

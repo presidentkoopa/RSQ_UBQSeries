@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Arcade Systems: a new mod (rig-run, not headset tested)
+
+- Five maps picked from whatever you have loaded, the easier one on the left and the harder one on the right after each. Maps played the
+  normal way are not touched.
+- The break room: both maps as holograms, the green, red and purple hallways, the route map on the wall, the memory card you slap to save.
+- The radio: every music mod you have loaded is on it. Touch one or turn the knob, and it plays there and on the maps after.
+- A title screen, a card at the start of each map, CONTINUE? in a ring of fire, GAME OVER, a ranking and the staff roll.
+
 ## 2026-12-22 RSQ Glow In The Dark: the lighting's scripts rebuilt (rig-run, not headset tested)
 
 - Same picture, half the script time. The painter is told what changed instead of looking at everything 35 times a second; monsters'

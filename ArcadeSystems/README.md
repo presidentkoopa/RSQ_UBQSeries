@@ -1,25 +1,70 @@
-# RSQ Arcade Systems
+<p align="center"><img src="../design/readme_art/mods/arcadesystems_title.gif" alt="RSQ Arcade Systems"></p>
 
-The arcade layer of the Radiant Silvergun Quest series, for stock QuestZDoom 17.3. ZScript and lumps only; no engine
-changes. **Stage 1: walk a route.** The words are placeholders.
+A run through your own map packs, for stock QuestZDoom 17.3. Five maps are picked from whatever you have loaded. After each
+one you come back to the break room and choose the next: the easier map on the left, the harder one on the right.
 
-The room and the title map are built for **RSQ Glow In The Dark** and **RSQ Environment**: every part has its own sector
-tag (its own pair of glow colours), the liquids are real liquid flats (they glow and breathe), and the title is under
-open sky (weather and an hour). Without them each part still has its own light colour.
+Maps played the normal way are not touched.
 
-A route is five maps picked from whatever map packs you loaded. After each map you stand in a small room and choose
-the next one: the easier map on the left, the harder on the right. **A mapset played straight through is not touched**:
-the mod only acts on a map when its own saved route says that map is the one being played.
+<p align="center"><img src="renders/break_room.jpg" alt="The break room: both maps standing as holograms, their names and counts on the board, a hallway to each" width="720"></p>
 
-## How to play
+**[Download RSQ_ArcadeSystems.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3)**. It needs no other mod. **Not tested in a headset yet.**
 
-| Do this | What happens |
-|---|---|
-| New Game > **Arcade Route** | You start in the route room. The first time, it reads the loaded maps (a second or two) and draws a route |
-| Walk into the **green** lane (left) or the **red** one (right), on into the dark | That map starts. The board beside each lane gives its map's name, monsters and health |
-| Finish the map by any exit | The map's usual tally screen, then the room again with the next two maps |
-| Finish the fifth map | ROUTE CLEAR: the tally, the ranking, then the STAFF ROLL (about two minutes; any button ends it), and the game returns to the title |
-| Close the game in the middle | The route is kept. Arcade Route puts you back in the room with the map you were on |
+## How to start
+
+Pick **ARCADE ROUTE** on the title screen, or New Game > Arcade Route.
+
+<p align="center"><img src="renders/title.jpg" alt="The title screen" width="420"></p>
+
+## The break room
+
+**Pick a map.** Both maps stand in front of you as holograms, with their monsters, items and secrets counted. Walk down the green
+hallway for the easier one or the red hallway for the harder one.
+
+<p align="center"><img src="renders/hallways.jpg" alt="The green and the red hallway, the next map's monsters standing in each" width="720"></p>
+
+**The radio** hangs on the right wall. It finds every music mod you have loaded, with no limit.
+
+- Touch one, or turn the right knob, and it plays now and on the maps after. Touch it again for another of its songs.
+- OG MAP MUSIC gives you the maps' own songs.
+- The left knob is the volume.
+- The break room always starts with its own song.
+- The wave and the meter follow the break room's own song. A mod cannot hear the others, so there they only move.
+
+<p align="center"><img src="renders/radio.gif" alt="The radio: the needle goes along as the knob is turned" width="620"></p>
+
+**The route map** hangs on the left wall. It shows the whole route, your time and kills on the maps you have won, and your fastest route in pink.
+
+- Touch a map to see it as a hologram. Slap one of the next two to go there.
+- Grab a map still ahead and pull it off: another one takes its place.
+- Punch the board to break it and get a new route.
+
+<p align="center"><img src="renders/route_map.jpg" alt="The route map" width="460"></p>
+
+**The memory card** floats by the stand. Slap it to save. Every slap is a new save.
+
+<p align="center"><img src="renders/memory_card.jpg" alt="The memory card" width="420"></p>
+
+**The purple hallway** behind you holds everything you killed on the last map.
+
+<p align="center"><img src="renders/purple_hallway.jpg" alt="The purple hallway, full of the last map's dead" width="420"></p>
+
+## On a map
+
+A card shows the stage, the map's name and who made it.
+
+<p align="center"><img src="renders/stage_card.jpg" alt="The stage card" width="460"></p>
+
+Die, and you have ten seconds to press fire and try the map again. The map of where you fell stands in front of you, and the fire closes in.
+
+<p align="center"><img src="renders/continue.gif" alt="CONTINUE? counting down in a ring of fire" width="420"></p>
+
+Let it run out and the route is over: your numbers, the monster that killed you, and three letters for the ranking.
+
+<p align="center"><img src="renders/game_over.jpg" alt="GAME OVER" width="560"></p>
+
+Win all five and you get your totals, the ranking and the staff roll.
+
+<p align="center"><img src="renders/staff_roll.jpg" alt="The staff roll" width="420"></p>
 
 ## Options
 
@@ -27,27 +72,28 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 
 | Row | Default | What it does |
 |---|---|---|
-| New Route | | Throws the saved route away. The next one is drawn fresh |
-| Pistol Start | Off | On: every map of a route starts with the pistol and full health. Off: what you carry comes with you |
-| Test and Debug > Seed | 0 | 0 draws a new route each time. Any other number gives the same route to everyone with the same maps loaded |
+| New Route | | Throws the route away. The next one is new |
+| Pistol Start | Off | On: every map starts with the pistol and full health. Off: you keep what you carry |
+| Test and Debug > Seed | 0 | 0 gives a new route each time. Any other number gives the same route to everyone with the same maps loaded |
 
-## With the rest of the series
+## With other mods
 
-No mod is required. With **RSQ Miniboss** loaded (a build from 2026-12-21 on), its map scanner measures each map, the
-route runs from the least monster health to the most, and the room shows the numbers. Without it the maps are drawn but
-not measured.
+- **RSQ Glow In The Dark** and **RSQ Environment** light the room and put weather over the title.
+- **RSQ Score** fills in the score.
+- **RSQ Monsters**: the dead in the purple hallway keep their colors.
+- **SynthDoom, Yamaha Overdrive, Soundscapes of Cosmic Horror** and other music mods show up on the radio.
 
-## What is not there yet
+## What was tested
 
-- The title map is not in the Tutorial's look yet (the route room is).
-- The title map is a first pass: the scene and its colours. The marine, the boot intro and our own menu are not in yet.
-- A secret exit leads to the same room as a normal one.
-- Maps that jump to a named map by script (a few in the Compendium) are not left out yet.
-- Net play: the route is kept on one machine only.
+On the test rig, with doom2.wad: whole routes, dying, saving and loading, the hallways, the route map, the memory card, and Doom II's MAP01
+to MAP06 played the normal way with nothing changed. The radio was tested with stand-in music files.
 
-## Tested
+**Not tested:** a headset, a Quest's speed, how it sounds, and the real music mods on the radio.
 
-On the series' test rig only (2026-12-21, doom2.wad): a full five-map route with and without RSQ Miniboss, Pistol Start
-on and off, the same seed giving the same route, and Doom II MAP01 to MAP06 played straight with the mod loaded and
-every "next map" unchanged. **Not tested: a headset, a Quest, the tally screen between a map and the room (the rig has
-nobody to press a button on it), dying on a route map, saves, net play, any pack but Doom II.**
+- Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing.
+- Games saved in the break room with an older version do not load.
+- RADIO on the title screen does nothing yet. The radio itself is in the break room.
+
+## Credits
+
+[CREDITS.txt](CREDITS.txt). The staff roll in the game names everybody credited in the series.
