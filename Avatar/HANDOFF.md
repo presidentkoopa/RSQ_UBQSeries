@@ -3,6 +3,19 @@
 **The owner is disappointed in this session's work, and said to say so.** His words: "what the fuck are you doing over therte? you shoved brown spheres
 into avatars you half assedly ported, and now you're updatting tactical rig?"
 
+## THIS PORT IS SUSPECT, and it may have wasted a ton of the owner's time and money
+His ruling, 15:07: "note in the handoff that your port is suspect and you may have wasted a ton of time and money". Read this before building anything on it.
+
+- **It is not really a port of RS Avatar.** RS Avatar is a body with a skeleton, and his own engine (UZDXREMA, about 7,700 lines) solves and bends it every
+  frame. None of that runs on stock QuestZDoom 17.3. This session cut the bodies into stiff pieces, moved them from a script 35 times a second, and called
+  it the Avatar. RS Avatar does not have these faults; they come from doing it this way.
+- **What follows from it:** jittering forearms, wrists with holes in them (then balls in the holes), arms behind the hand, and guns drawn over the arms.
+- **He was never told plainly, before the work, that it could not match RS Avatar.** The limits were known here and were worked around one at a time instead.
+- **He wears it in Vanilla Doom VR** (`Vanilla_Doom_VR_Test_10.pk3`, the body is built into that pack). The arms were never joined to that set's guns, so there
+  they are world pieces: the whole of his 15:03 list. Only Brutal Doom (with its add-on), B.J., Simon, Little Mac and Jones have arms drawn with the gun.
+- **"Fixed" here has meant fixed on the test rig**, twice, and it was wrong in his headset both times. Trust his headset over any number in these docs.
+- Before anyone puts more into it: ask him whether he wants this port kept at all, or the bodies left to RS Avatar on his own engine.
+
 ## What he is disappointed about
 1. **The brown spheres.** The bodies were cut into stiff pieces. A bent wrist left a hole between hand and forearm, and this session plugged it with a
    ball on all five bodies (`tools/wrist.py`). He said three times that RS Avatar has this fixed: its arm is one skin that bends. The ball got dressed
@@ -19,7 +32,7 @@ Reproduced on the rig with the marine and Brutal Doom WITHOUT `RSQ_Avatar_BD22.p
 (`hw_models.cpp:92`), so it is always in front of anything that stands in the world; and it moves the gun every frame, the world 35 times a second. When no
 gun can carry the arms (`own.zs` ArmLayer, ArmPieces) they are world pieces: they lag the hand by 11 to 21 mm, and the gun and its hand cover them
 wherever they are. The marine has that with EVERY gun set except BD22 VR Reloaded with the add-on. This session's list of packs left the add-on out.
-Not known yet: which body and which pk3s he had loaded. If the add-on was there, or it was another body, the cause is something else.
+He then said what he had: the body built into Vanilla Doom VR (`Vanilla_Doom_VR_Test_10.pk3`), whose guns were never joined to the arms.
 
 ## He said no
 Asked "Do you want me to build that bending wrist for the marine?", he said no. **Do not start it, or anything else here, until he says.**
