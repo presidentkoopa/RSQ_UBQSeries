@@ -1,0 +1,100 @@
+# The standard: one body, five packs
+
+Written 2026-12-22. The owner: "we need a standard". Rig-run only; no headset yet.
+
+Doom Slayer (this folder), Little Mac (SuperPunchOut), Simon Belmont (RSQ_Castlevania), Jones (RSQ_Jones), B.J. Blazkowicz
+(RSQ_BrutalWolfenstein_Reloaded). **This folder is the one source.** The other four carry copies under names of their own, so
+each pack still stands alone. The copies are written by a tool and are never edited by hand.
+
+## What is the same in all five
+
+- The body: torso, arms, hands, legs, the solve, the view cull, the armour and low-health signals.
+- The holsters: six gun holsters, ammo pouch, keyring, cigarettes, mirror, recenter, profiles, moving them by hand.
+- One options page, **Your Body**, with **Test and Debug** under it. Same rows, same order.
+- Arms that reach your hands: never shorter than a person's for your eye height, and past full reach they stretch (up to 1.3)
+  before letting go. As modelled, B.J.'s were 9 cm short of a person's, Simon's and Jones's 3.
+- Closed hands, and a wrist inside every sleeve, so a bent hand never leaves a gap.
+- Weapons on the body are light copies made for hanging: about 1,800 triangles and one 512 skin each, never drawn bigger
+  than they are in the hand.
+
+## What each pack decides for itself
+
+`tools/bodies/<name>.json` (names, folders, defaults) and the pack's own small file `own.zs` next to the copies:
+
+| Question in `own.zs` | Slayer | Little Mac | Simon | Jones | B.J. |
+|---|---|---|---|---|---|
+| Which skin a piece wears | green, blue with blue armour | his gloves follow the game's five looks | one | one | one |
+| Legs | always | not in Seated Play | always | always | always |
+| What an empty hand holds | looked up | looked up | his bare hands | looked up | fists; the free hand |
+| Off-hand copies | the set's own service | none | `RSQ_Off_<it>` is `<it>` | none | the set's own service |
+| Can the other hand draw? | yes | yes | yes | no, it works the guns | yes |
+| Ammo from the belt pouch | with BD22 VR | no | no | no | yes |
+
+| Shipped setting | Slayer | Little Mac | Simon | Jones | B.J. |
+|---|---|---|---|---|---|
+| Holsters | on | **off** | on | on | on |
+| Cigarettes | on | off | off | on | on |
+| Keyring | on | off | on | on | on |
+| Low Health Pulse | on | off | on | on | on |
+
+With Holsters and Cigarettes both off, nothing of the holsters runs except the body's heading.
+
+## The tools, in the order they run
+
+    python3 Avatar/tools/port.py --all            write the copies (Avatar/tools/port.py --check --all: which are out of date)
+    <the pack's own baker>                        only when the body's model or its poses change
+    python3 Avatar/tools/wrist.py <body>          close the hands, put the wrist in the sleeve, thin a heavy hand (after a baker)
+    python3 Avatar/tools/relief.py <body> <npz>   the shading from the model's own relief pictures, worked into the skin (after a baker)
+    python3 Avatar/tools/armlayer.py <body>       the arm as layers of the weapons (after wrist.py)
+    python3 Avatar/tools/hang.py <body>           the hanging copies of the pack's weapons (after a weapon's model changes)
+
+The packs' checkouts sit beside this one. `wrist.py --check --all` says what is left to do. `hang.py` reads the pack's own list
+of weapons: `vr/avatar/hang.json`, `body/hang.json`, `tools/avatar/hang.json` (B.J.'s is written by `hang_list.py` from his
+MODELDEF). They need numpy, Pillow, scipy, meshoptimizer and xatlas.
+
+## Changing the body or the holsters
+
+1. Change it here. 2. `port.py --all`. 3. Load each pack in the game. 4. Push all five.
+
+A line in this folder that must keep its name in the copies (another mod's name) carries `/*keep*/` in front of it.
+
+## Beside another RSQ mod
+
+- **RSQ Wheel** and the other mods find a pack's holsters as they find RSQ Tactical Rig's: the service names contain the same
+  words and the events are the same.
+- **Beside RSQ Tactical Rig the body stays and the Rig's torso goes.** Each copy has a service with `RSQ_BodyWorn` in its name (end of
+  `handler.zs`); the Rig asks it and takes its torso and helmet off while a body is worn (`TacticalRig/zscript/rsqtr/body.zs` `Other`).
+- **RSQ Tactical Rig loaded too:** the pack's holsters stand down and the rig's are worn. Tried on the rig with Simon and B.J.
+- **RSQ Avatar loaded beside one of these packs:** two bodies. Do not.
+
+## Not done
+
+- Held guns are not shown in a map's mirror for the four packs (the Slayer has the table for Brutal Doom's guns only).
+- The Slayer's arms are not layers: his guns are Brutal Doom's classes, which cannot hand a layer on without a change inside
+  BD22 VR Reloaded. There the closed end of a held hand still covers a little of the sleeve.
+- In low health the red pulse does not show on an arm that is a layer (it still does on the torso).
+
+## The skins
+
+Doom lights a body with one flat brightness. The archives of Simon, Little Mac and B.J. carry the creases, contact shadows and
+relief as pictures of their own, which nothing here read. `tools/relief.py` works them into the skins once, so they cost nothing
+in the game. The Slayer and Jones came without such pictures and are as they were.
+
+## The arm layer
+
+A held model follows the controller every frame; an actor moves 35 times a second. So where the weapon's code is ours, the
+forearm and upper arm are two layers of the weapon in that hand (`zscript/rsqav/armlayer.zs`), solved again every frame from
+where the controller is. On the rig, standing, twisted, left-handed and running, the arm stays on the hand in every frame.
+Your Body > Test and Debug > **Locked Arms** switches it off.
+
+A weapon joins in three steps: its class is listed under "arm" in `tools/bodies/<body>.json`; its `ModifyBobLayer3D` hands
+layers `ArmNow.FIRST` to `LAST` to `ArmNow.Place3D`; `own.zs` `ArmLayer` says yes to it. `tools/armlayer.py <body>` then
+writes the two models and a MODELDEF block for each class (a held model belongs to the class that draws it).
+
+The maths: for a model with Scale -1 1 1 and Offset 0 -30 -5, `RenderHUDModel` (models.cpp) comes down to controller x mirror x
+Ry(r.x) Rx(r.y) Rz(r.z) x move(t) x (y, z, -x), in centimetres. To put a piece at w with axes ax, ay, az (all in the
+controller's frame: forward, left, up): the turn's columns are (ay.y, ay.z, -ay.x), (az.y, az.z, -az.x), (-ax.y, -ax.z, ax.x);
+r.y = asin(-c3.y), r.x = atan2(c3.x, c3.z), r.z = atan2(c1.y, c2.y); t is each column dotted with (w.y, w.z, -w.x). A weapon
+with a turning point C (`ModifyBobPivotLayer3D`: Jones's guns kick about his wrist) is drawn at C + R(v + t - C), for every layer, so
+there t is C plus each column dotted with (w.y, w.z, -w.x) - C; `Place3D` asks the weapon for it. The blocks
+carry NoInterpolation: the 26 frames are lengths, and the engine would blend one into the next.

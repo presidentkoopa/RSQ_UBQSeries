@@ -87,6 +87,12 @@ class RSQGO_ResidueRings : Thinker
 	// smear-zone looks (BD's smearer looks every tic forever; these are the named budget, deterministic order)
 	const LOOK_YOUNG = 700;         // a zone younger than this (20 s) looks every tic
 	const LOOK_BUDGET_YOUNG = 128;  // ... at most this many sight tests a tic across young zones
+	// 2026-12-22 (the rig, the owner's load order: 0.45 to 0.57 ms a tic for the 20 s after a fight on MAP15, the
+	// dearest thing left in RSQ Optimization): a look only starts the window in which a player within 60 units gets
+	// bloody boots, so a zone no player is near looks less often, and spots lying together share one sight test a tic
+	// (each still makes its own every LOOK_OWN tics).
+	const LOOK_FAR = 512.0;         // farther than this from every player a young zone looks every 4 tics, twice as far every 8
+	const LOOK_OWN = 8;
 	const LOOK_OLD_PERIOD = 8;      // an older zone looks every this many tics
 	const LOOK_BUDGET_OLD = 32;     // ... at most this many sight tests a tic across old zones
 	const MAX_ZONES = 8192;         // live zones (about 20 array slots each); a full table evicts, never refuses
@@ -1596,7 +1602,7 @@ class RSQGO_ResidueRings : Thinker
 		}
 		if (young ? lookYoung >= LOOK_BUDGET_YOUNG : lookOld >= LOOK_BUDGET_OLD)
 		{
-			WheelIn(z, now + (young ? 1 : LOOK_OLD_PERIOD));
+			WheelIn(z, now + (young ? LookGap(p) : LOOK_OLD_PERIOD));
 			return;
 		}
 		probeSet = false;
@@ -1625,8 +1631,21 @@ class RSQGO_ResidueRings : Thinker
 			if (!skipSight && (first || rolled)) pn = LookForPlayers(z, p, young);
 		}
 		if (pn >= 0 && players[pn].mo) { LockOn(z, players[pn].mo, now); return; }
-		WheelIn(z, now + (young ? 1 : LOOK_OLD_PERIOD));
+		WheelIn(z, now + (young ? LookGap(p) : LOOK_OLD_PERIOD));
 	}
+
+	// how long a young zone at p may wait for its next look: by the nearest player (every machine agrees)
+	int LookGap(Vector3 p)
+	{
+		double best = 1e18;
+		for (int i = 0; i < MAXPLAYERS; i++)
+			if (playeringame[i] && players[i].mo) best = min(best, (players[i].mo.pos.xy - p.xy).LengthSquared());
+		if (best < LOOK_FAR * LOOK_FAR) return 1;
+		return best < LOOK_FAR * LOOK_FAR * 4 ? 4 : 8;
+	}
+
+	transient Map<int, int> lkNeg;          // a 32-unit cell and a player -> the last tic a spot there could not see them
+	transient int lkSweep;
 
 	// The smearer has a target: a monster (infighting, or the noise of one) means it smears no player's boots.
 	void LockOn(int z, Actor mo, int now)
@@ -1663,8 +1682,16 @@ class RSQGO_ResidueRings : Thinker
 			if (!mo || !mo.bShootable) continue;
 			if (pl.cheats & CF_NOTARGET) continue;
 			if (pl.health <= 0) continue;
+			int now = level.maptime;
+			int cell = ((int(p.x) >> 5) * 73856093 ^ (int(p.y) >> 5) * 19349663 ^ (int(p.z) >> 5) * 83492791) * MAXPLAYERS + pn;
+			if ((z + now) % LOOK_OWN != 0 && lkNeg.GetIfExists(cell) == now) continue;
 			if (young) lookYoung++; else lookOld++;
-			if (!SightFrom(p, mo)) continue;
+			if (!SightFrom(p, mo))
+			{
+				if (now - lkSweep > 2100 || now < lkSweep) { lkSweep = now; lkNeg.Clear(); }
+				lkNeg.Insert(cell, now);
+				continue;
+			}
 			if ((mo.bShadow && !(level.compatflags & COMPATF_INVISIBILITY)) || mo.bGhost)
 			{
 				if ((mo.pos.xy - p.xy).Length() > 128 && mo.vel.xy.LengthSquared() < 25) continue;   // sneaking

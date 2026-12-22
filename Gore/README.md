@@ -65,15 +65,16 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Rounds Near You | On | Near you a monster bullet stays a light round unless you could block, swat or catch it (the ShieldSaw out, a free fist, a held thing); every hit is still Brutal Doom's. Off: Brutal Doom's own bullet within Hand Back Distance. |
 | Lost Soul Trails | On | Lost souls' flame trails play as light visual effects with Brutal Doom's frames; the look can differ a little where a trail sits inside the soul. Off is Brutal Doom's own. |
 | Park Tokens | On | Brutal Doom's hidden counters on every monster and corpse stop ticking; they work exactly as before. Off is Brutal Doom's own. |
-| Park Still Things | On | Brutal Doom's grass, wrecks, torch poles and pickups that never move stop ticking until hit, moved or picked up. Off is Brutal Doom's own. |
+| Park Still Things | On | Grass, trees, wrecks, torches, lanterns and pickups that only stand there stop ticking until hit, moved or picked up; torches and lanterns still flicker. Brutal Doom's, and the scenery of the other games it knows. Off is the game's own. |
 | Park Unseen Emitters | On | Lamps, burning tires, barrels and pickups that keep spawning flares rest where no player could see them, and wake in sight. Off is Brutal Doom's own. |
-| Sleep Through Rests | On | Brutal Doom's resting bone dust and distant gunfire sounds sleep until their frame runs out, then go as before. Off is Brutal Doom's own. |
-| Park Head Boxes | On | Brutal Doom's head hitboxes rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is Brutal Doom's own. |
-| Platform | PC | Picks the budget set: PC, or Quest (smaller budgets and the frame-time guard). |
+| Sleep Through Rests | On | Resting gibs, casings, blood and dust sleep until their frame runs out, then go on as before. Brutal Doom's, and the other games it knows. Off is the game's own. |
+| Park Head Boxes | On | Head hitboxes (Brutal Doom's and Venturous') rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is the game's own. |
+| Skip Unseen Effects | On | Smoke, sparks, rain and splashes that no player could see are not made, and what makes them rests until you are near or it is in sight. For the games not built on Brutal Doom. Off is the game's own. |
+| Light Gun Smoke | On | Wardusted's gun smoke is drawn with a few light sprites instead of hundreds of objects; it looks a little simpler up close. Off is the game's own. |
 | Test and Debug | (page) | Blood level, particle budgets, the frame-time guard, residue budgets and the debug log. |
 | Reset All | (button) | Puts every RSQ Optimization setting back to its default. |
 
-<details><summary>RSQ Optimization: Test And Debug (28 rows)</summary>
+<details><summary>RSQ Optimization: Test And Debug (22 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -81,28 +82,22 @@ Options > Radiant Silvergun Options > RSQ Optimization
 | Blood Level | Normal | Brutal Doom's blood level a hit plays: Normal is its level 2 (today's look); Lots, Extreme and Comical add its extras. |
 | **Particles** | | |
 | Share All | 50 (5 to 100) | Most live particles at Spray And Mist All on PC, as a share of the engine's particle pool. |
-| Share Some | 25 (5 to 100) | The same at Some on PC. |
-| Share Quest | 25 (5 to 100) | The same at All on Quest. |
+| Share Some | 25 (5 to 100) | The same at Some. |
 | Share None | 5 (0 to 50) | The same at None. |
-| Frame Guard PC | Off | Thins sprays and mist when frames run slow, on PC. |
-| Frame Guard Quest | On | Thins sprays and mist when frames run slow, on Quest. |
+| Frame Guard PC | Off | Thins sprays and mist when frames run slow. |
 | **Budgets** | | |
 | Flying All | 192 (0 to 512) | Flying meat and limbs at once, PC All. |
 | Flying Some | 96 (0 to 512) | Flying meat and limbs at once, PC Some. |
-| Flying Quest | 96 (0 to 512) | Flying meat and limbs at once, Quest. |
 | Floor All | 512 (0 to 2048) | Floor spots and pools kept, PC All. |
 | Floor Some | 192 (0 to 2048) | Floor spots and pools kept, PC Some. |
-| Floor Quest | 160 (0 to 2048) | Floor spots and pools kept, Quest. |
 | Floor Fade | 10 (1 to 60) | At None, a floor spot fades after this many seconds. |
 | Ceiling All | 128 (0 to 512) | Ceiling spots kept, PC All. |
 | Ceiling Some | 48 (0 to 512) | Ceiling spots kept, PC Some. |
-| Ceiling Quest | 48 (0 to 512) | Ceiling spots kept, Quest. |
 | Merge Spots | On | A new floor spot inside or near one of its color grows that spot instead of adding another. |
 | Painted Floors | 12 (2 to 16) | How many 512-unit stretches of floor can hold painted blood at once; the oldest is used again. |
 | Smear Everyone | Off | Bloody boots for every player who walks through a spot, not only the one it saw first. |
 | Meat All | 160 (0 to 512) | Landed meat and limbs kept, PC All. |
 | Meat Some | 64 (0 to 512) | Landed meat and limbs kept, PC Some. |
-| Meat Quest | 64 (0 to 512) | Landed meat and limbs kept, Quest. |
 | **Bullet Impacts** | | |
 | Bullet Holes Kept | 512 (0 to 4096) | Bullet holes kept at once; past it the oldest goes (Brutal Doom keeps each for about a minute, with no cap). |
 | **Decorations** | | |
@@ -223,26 +218,29 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
 
 | Mod | What changes |
 |---|---|
-| Brutal Doom 22 (brutal22test6) | Its gore classes, its effects (RSQ FX) and its monsters' bullets (Monster Rounds) are taken over by name as they spawn (`RSQGO_Manager.CheckReplacement`); none of its files are edited. Without it RSQ Optimization does nothing |
+| Brutal Doom 22 (brutal22test6) | Its gore classes, its effects (RSQ FX) and its monsters' bullets (Monster Rounds) are taken over by name as they spawn (`RSQGO_Manager.CheckReplacement`); none of its files are edited. Without it nothing of this part runs |
 | XMVE Monster Expansion | Its gore and death classes, and its QuadTracer and QuadSingeTracer bullets, are taken over the same way |
 | Brutal Wolfenstein II v0.2 (ZioMcCall) | Built on an older Brutal Doom: it reuses Brutal Doom 22's class names, many with older recipes. Its pk3 is only read, never edited. `tools/gen_parent_bw.py` reads its DECORATE and makes its own sets, used while it is loaded (known by BW3DDoomImp, a class only it defines): phase 1 bloods (138 cards, `zscript/rsqgo/cards_bw.zs`, `graphics/rsqgw`), meat, limbs and casings (391 classes, `chunk_cards_bw.zs`, its purple blood liquid included), floor and ceiling blood, drips and boot smears (90 cards, `residue_cards_bw.zs`, purple blood included) and death groups and wall blood (55 recipes, 14 wall cards, `death_cards_bw.zs`), from its own takeover table (`generated/takeover_table_bw.txt`). The residue and death sets are built in place of Brutal Doom's. The names it shares with Brutal Doom 22 and defines the same way stay on Brutal Doom's cards; of the 210 it defines differently (`tools/parent_skip.py`, `generated/parent_skip_bw.txt`) its own sets cover 134. The rest stay its own: 35 smoke, fire, torch and spark classes (rare on its maps: none in the busiest classes of BW3E1M1 in a woken-monster fight), and classes that run its ACS or give inventory. Rig, rig01: the scripted fight 388 actors at peak alone, 114 with RSQ Optimization (thinkers 0.45 ms a tic mid fight alone, 0.14 with it); eight of its soldiers blown up by barrels 630 alone, 195 with it; BW3E1M1 with every monster woken 319 alone, 192 with it |
 | ZBloody Hell 1.915 (a Blood conversion: 0a-0d) | Not built on Brutal Doom, so nothing is replayed: its effects that come to rest in a long frame sleep there instead of ticking (`zscript/rsqgo/prests.zs`, behind Sleep Through Rests). Its own actor stays where it landed, in its own state, and its next state is entered on the very tic its frame runs out: BloodTrail's floor puddles (50-tic fades, about 750 tics), FlyingBlood's splats (225-tic fades, about 2,250 tics), gibs, casings and debris; 21 classes, read from its own DECORATE by `tools/gen_parent_blood.py` (`generated/parent_rests_zbh.txt`), known by ZBlood_GibGenerator, a class only it defines. A lift, door or 3D floor that moves under a sleeper wakes it first, so its blood moves (or stays) as before. The engine's invisible Hexen BloodPool that each puddle leaves (a -1 frame forever: neither mod has its BDPL sprite) is not kept at all (owner 2026-12-21). Rig, rig01, three runs each: 40 of its cultists shot and killed in a 4096-unit room: after the fight 1.3 to 1.8 ms a tic alone, 0.37 to 0.40 ms with it (6,100 to 7,000 of its actors asleep, no BloodPools); its own map E1B2 with all 67 monsters killed: after the fight 3.4 to 4.4 ms alone, 0.7 to 1.0 ms with it (10,000 actors stay alone, 8,200 with it, 7,500 to 7,800 asleep). During the fight about the same (1.4 to 2.5 ms, the rig shared). Traced one by one (thousands of puddles, splats, gibs and casings), every long frame ended on the very tic its own tics say, as alone. Not changed: its flying blood (see Limits) |
 | Bloom (BloomFINALVERSION) | The same, its own list (42 classes, `generated/parent_rests_bloom.txt`; known by BlooMClass). Bloom already fades its blood on its own (its BloodTrail's A_Jump(92, 2) skips the long fade), so little stays to sleep: about 140 gibs and casings after the same fight; the tic about the same (0.17 to 0.21 ms after, 0.9 to 1.1 during). Its cost is its flying blood (16,000 to 22,000 spawns in that fight: HeadBlood, BloodTrail, RainBlood), which nothing here changes |
+| Games not built on Brutal Doom (2026-12-22): Castlevania: Simon's Destiny, Venturous 1.7.2, Wardust's Rogue Rebel (Wardusted), Golden Souls 1.4, Golden Souls 2 1.4, Aliens Eradication 2.0 (with its mapset, VR add-on and Aliens2014), Ashes 2063 Enriched 2.23, Ashes Afterglow 1.16, Ashes Hard Reset 1.05 | Nothing of theirs is replayed or edited. What stands still stops ticking until something touches it (Park Still Things: scenery, wrecks, trees; Sleep Through Rests: resting gibs, casings, blood), and torches, lanterns and plants whose loop only changes frame are shown their frames in groups, on the same tics. Venturous also: its head hitboxes rest while their monster stands still (Park Head Boxes), and its wind streaks fly on one trace (Fire And Smoke). Which classes: read from each game's own files by `tools/gen_parent_rests.py` (`generated/parent_rests_<game>.txt` says why for each). Left awake: monsters, items, anything with a TID or a master, and anything a map script looks for by name (Ashes' Geiger counter finds its radiation markers that way). Short effects no player could see are not made and their makers rest (Skip Unseen Effects); Wardusted's gun smoke is drawn with a few light sprites (Light Gun Smoke). Numbers and how it was checked: [docs/BUILD_AND_TOOLS.md](docs/BUILD_AND_TOOLS.md) |
 | RSQ SlowMo | While anything is slowed, monster bullets stay Brutal Doom's own and monster hitscans are left to SlowMo's own dodgeable rounds |
 | RSQ ShieldSaw, Melee, Distance Grab | Near a player who has the shield out, a free fist or something held, every monster bullet is Brutal Doom's own, spawned in time for them to block, swat or grab it (read by name: none of them is changed); converted hitscans are fired again as ordinary hitscans, which they see as before |
 | RSQ Score | Its head bloods and head sensors are never touched. The Brutal Doom head hitboxes Score leaves to Brutal Doom rest while their monster stands still (Park Head Boxes) and still take every shot, so their head-shot damage, typed "head", reaches Score's combo ledger as before. XMVE's head and leg helpers become Score's sensors (Score's XMVE Hit Sensors row) |
 
 ## Limits
 
-- Load it after Brutal Doom 22 and XMVE (or after ZBloody Hell or Bloom).
+- Load it after Brutal Doom 22 and XMVE (or after the other game it is used with).
 - ZBloody Hell and Bloom: only their resting effects sleep. Their flying blood (Blood_, FlyingBlood, BloodTrail,
   RainBlood, HeadBlood) stays their own actors. Measured on the rig (2026-12-21) before building anything: their
   flying blood ticks at about 0.2 to 0.35 microseconds a thing a tic as the engine's own actors; the same drop flown
   as a light visual effect costs 0.25 to 0.45 (its gravity has to be ticked in script; the engine's visual effects
   have none), so replaying it would make the fight slower, not faster. Left as it is until a way is found that is
   cheaper and looks the same.
-- To do (owner 2026-12-21, "mark for later"): Sleep Through Rests' menu tip still names only Brutal Doom's rests; it
-  also covers ZBloody Hell's and Bloom's resting blood, gibs and casings now.
+- The games not built on Brutal Doom: a sleeping thing touched by something that moves before it in the same tic can
+  start its reaction one tic (1/35 s) sooner or later than alone. Animated candles whose light changes with the frame,
+  hazards, sound makers and anything that acts in its loop stay awake. Only the versions named above are read; another
+  version works, but a class it adds stays awake.
 - RSQ FX: Brutal Doom's ricochet sparks are 3D models, which only an actor can draw, so they stay Brutal Doom's own
   (1 to 6 a hit). Its random picks use the same odds as Brutal Doom's in a different order, as the gore's blood does.
 - 13 of Brutal Doom's hit-blood classes stay Brutal Doom's own: the metal and bone "bloods", the player's bloods and the

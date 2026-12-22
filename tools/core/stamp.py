@@ -40,6 +40,7 @@ HANDSYNC_COPIES = [
     ('QuestSaber/zscript/ubqs_handsync.zs', 'UBQS'),
     ('ShieldSaw/zscript/ssq/handsync.zs', 'SSQ'),
     ('TacticalRig/zscript/rsqtr/handsync.zs', 'RSQTR'),
+    ('Avatar/zscript/rsqtr/handsync.zs', 'RSQTR'),        # RSQ Avatar is its own mod and carries the rig's code under the rig's names (never loaded with Tactical Rig)
     ('PlayLog/zscript/rsqpl/handsync.zs', 'RSQPL'),
     ('VisualRewards/pk3/zscript/rsqvr/handsync.zs', 'RSQVR'),
     ('Score/zscript/rsscore/handsync.zs', 'RSSC'),

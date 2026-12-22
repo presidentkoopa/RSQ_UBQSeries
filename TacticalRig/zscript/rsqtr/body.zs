@@ -989,8 +989,28 @@ class RSQTR_TurnKeeper play
 // other pawn, or a body not yet started, answers 999. GetDouble("body.recenter", ...) recenters it (11-03 18:56).
 class RSQTR_BodyService : Service
 {
+	// a whole body from another pack is worn (Simon's, B.J.'s, Jones's, Little Mac's: RSQ Avatar's code inside their own packs, which
+	// answer "RSQ_BodyWorn"): this mod's torso and helmet stay off, the holsters hang on that body (2026-12-22)
+	static play bool Other(PlayerPawn pmo)
+	{
+		let it = RSQTR_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		while (s = it.Next()) if (s.GetInt("worn", "", 0, 0, pmo) == 1) return true;
+		return false;
+	}
+
 	override double GetDouble(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		// "head.pitch" (2026-12-21, for RSQ Avatar's view cull and torso fade): the head's pitch, degrees down, kept honest (TrackPitch)
+		if (request == "head.pitch")
+		{
+			let hp = PlayerPawn(objectArg);
+			let hr = RSQTR_Rig.Get();
+			let hb = hr ? hr.GetBody() : null;
+			if (!hp || !hp.player || hp.player != players[consoleplayer] || !hb || !hb.primed) return 999;
+			hb.Update(hp);
+			return hb.headPitch;
+		}
 		if (request != "body.yaw" && request != "body.recenter") return 999;
 		let pmo = PlayerPawn(objectArg);
 		let rig = RSQTR_Rig.Get();

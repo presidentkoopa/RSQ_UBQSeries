@@ -97,7 +97,8 @@ def armoury(setdir, rows, cols, title, look, out):
 # Frag + eight), Monsters' ladder (Monsters/MENUDEF.txt RSQMN_TierNames + the boss colours).
 SERIES = [
     ('CONTROLS AND BODY', 'green', [('controls', 'Controls', 'Buttons, and How To Play (F1)'),
-                                   ('tacticalrig', 'Tactical Rig', 'Six holsters, a belt, smokes')]),
+                                   ('tacticalrig', 'Tactical Rig', 'Six holsters, a belt, smokes'),
+                                   ('avatar', 'Avatar', 'A whole body, with the Rig on it')]),
     ('HANDS', 'red', [('questsaber', 'Saber', 'Lightsabers and the Force'),
                       ('shieldsaw', 'ShieldSaw', 'Shield with a saw rim; throw it'),
                       ('melee', 'Melee', 'Punches, shoves, the Headlock'),
@@ -178,7 +179,7 @@ def series_map():
     return im.size
 
 # ---------------------------------------------------------------------------------------- the status board
-PK3 = [('Controls', 'Controls', 'controls'), ('TacticalRig', 'TacticalRig', 'tacticalrig'), ('Saber', 'QuestSaber', 'questsaber'),
+PK3 = [('Controls', 'Controls', 'controls'), ('TacticalRig', 'TacticalRig', 'tacticalrig'), ('Avatar', 'Avatar', 'avatar'), ('Saber', 'QuestSaber', 'questsaber'),
        ('ShieldSaw', 'ShieldSaw', 'shieldsaw'), ('Melee', 'Melee', 'melee'), ('Whip', 'Whip', 'whip'), ('Grenade', 'Grenade', 'grenade'),
        ('FnF', 'FlashFlare', 'flashflare'), ('Grapple', 'Grapple', 'grapple'), ('DistanceGrab', 'DistanceGrab', 'distancegrab'),
        ('LaserSight', 'LaserSight', 'lasersight'), ('SlowMo', 'SlowMo', 'slowmo'), ('Score', 'Score', 'score'),

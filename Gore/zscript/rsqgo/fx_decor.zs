@@ -32,6 +32,7 @@ extend class RSQGO_Manager
 	const FX_NEAR = 384.0;          // nearer than this to a player's eye a decoration always shows (no sight test)
 	const FX_SEEN_TICS = 8;         // a cell's sight answer is kept this long
 	const FX_SHOW_HOLD = 35;        // an emitter keeps its actor this long after it was last in sight (no flicker)
+	const FX_SEEN_SKIP = 12;        // seen this recently: not looked at again yet (it is shown FX_SHOW_HOLD tics anyway)
 	const FX_EMIT_PER_TIC = 48;     // emitters looked at a tic (round robin)
 
 	// ---- the loop emitters (saved with the level: the decorations that made them stay)
@@ -57,10 +58,41 @@ extend class RSQGO_Manager
 		int t;
 		[t, has] = fxSeenTic.CheckValue(key);
 		if (has && level.maptime - t < FX_SEEN_TICS) return fxSeenVal.Get(key) != 0;
+		// 2026-12-22 (a trace across doom2 MAP15 costs 15 to 20 us, and 4 to 5 a tic were made for a player standing still):
+		// while no player's eye has moved FX_EYE_MOVE units and no floor, door or lift moves, the answer is the same one
+		int ser = FxEyes();
+		if (has && swSec.Size() == 0 && level.maptime - t < FX_SEEN_STILL && fxSeenSer.GetIfExists(key) == ser) return fxSeenVal.Get(key) != 0;
+		fxSeenSer.Insert(key, ser);
 		bool seen = FxSight(p);
 		fxSeenTic.Insert(key, level.maptime);
 		fxSeenVal.Insert(key, seen ? 1 : 0);
 		return seen;
+	}
+
+	const FX_EYE_MOVE = 4.0;
+	const FX_SEEN_STILL = 105;
+	transient Map<int, int> fxSeenSer;      // a cell -> where the eyes were at its last look (fxEyeSer)
+	transient int fxEyeSer, fxEyeTic;
+	transient double fxEyeX[MAXPLAYERS];
+	transient double fxEyeY[MAXPLAYERS];
+	transient double fxEyeZ[MAXPLAYERS];
+
+	// a number that changes whenever some player's eye has moved (looked at once a tic)
+	int FxEyes()
+	{
+		if (fxEyeTic == level.maptime && fxEyeSer) return fxEyeSer;
+		fxEyeTic = level.maptime;
+		bool moved = !fxEyeSer;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			Vector3 e = (players[i].mo.pos.xy, players[i].viewz);
+			if (abs(e.x - fxEyeX[i]) + abs(e.y - fxEyeY[i]) + abs(e.z - fxEyeZ[i]) < FX_EYE_MOVE) continue;
+			fxEyeX[i] = e.x; fxEyeY[i] = e.y; fxEyeZ[i] = e.z;
+			moved = true;
+		}
+		if (moved) fxEyeSer++;
+		return fxEyeSer;
 	}
 
 	bool FxSight(Vector3 p)
@@ -127,10 +159,13 @@ extend class RSQGO_Manager
 		if (!n || !data) return;
 		int now = level.maptime;
 		bool on = rsqgo_fx_decor;
-		for (int k = 0; k < min(n, FX_EMIT_PER_TIC); k++)
+		// (a cell's answer is kept FX_SEEN_TICS tics: asking each emitter more often than every 4 tics gets the same one)
+		for (int k = 0, m = min((n + 3) / 4, FX_EMIT_PER_TIC); k < m; k++)
 		{
 			if (emNext >= n) emNext = 0;
 			int i = emNext++;
+			// 2026-12-22: a trace costs 2 to 4 us, and one seen a moment ago stays FX_SHOW_HOLD tics whatever it says
+			if (emActor[i] && now - emSeen[i] < FX_SEEN_SKIP) continue;
 			Vector3 p = (emX[i], emY[i], emZ[i]);
 			if (!on || FxSeenAny(p)) emSeen[i] = now;
 			bool want = now - emSeen[i] <= FX_SHOW_HOLD;

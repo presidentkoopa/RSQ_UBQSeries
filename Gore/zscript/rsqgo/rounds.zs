@@ -645,15 +645,27 @@ class RSQGO_TracerLook : EventHandler
 		"MarineTracer", "MastermindTracer", "DecorativeTracer", "MarineStrongTracer", "HeavyMachinegunProjectile" };
 	static const int KINDS[] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3 };
 	private transient Map<Name, int> kind;
-	private transient bool built;
+	private transient bool built, none;
+
+	// no Brutal Doom, no tracers: off the list, so the spawns are not told to it (manager.zs RSQGO_Take)
+	override void WorldLoaded(WorldEvent e)
+	{
+		String n = "MonsterTracer";
+		Class<Actor> c = n;
+		if (!c) Destroy();
+	}
 
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		if (none) return;
 		let a = e.Thing;
 		if (!a) return;
 		if (!built)
 		{
 			built = true;
+			String n = "MonsterTracer";     // 2026-12-22: no Brutal Doom, no tracers: nothing to ask on every spawn
+			Class<Actor> c = n;
+			if (!c) { none = true; return; }
 			for (int i = 0; i < NAMES.Size(); i++) kind.Insert(NAMES[i], KINDS[i]);
 		}
 		int k = kind.GetIfExists(a.GetClassName());

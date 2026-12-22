@@ -1,0 +1,8 @@
+{
+  "source": "this folder itself: port.py has nothing to write for it",
+  "repo": "", "pk3": "",
+  "parts": "models/rsqav",
+  "consts": "zscript/rsqav/consts.zs",
+  "skin": "models/rsqav/rsqav.png",
+  "hands": {"models/rsqav/held_hand.md3": {"skin": "models/rsqav/rsqav.png"}}
+}

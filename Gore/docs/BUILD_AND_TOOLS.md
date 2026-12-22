@@ -162,3 +162,112 @@ every 35 tics of handler + thinker ms, actors alive and asleep, spawns; gp_tally
 frame-change traces, gp_lift, gp_zs), make_map.py (GPARENA, the 4096-unit room; `lift` adds a tagged lift),
 zbh.sh / bloom.sh (the load orders; Bloom needs a rig-only pass-through shader pk3 after it), summ.py (the fight
 and after-fight averages), trcheck.py (every traced frame must end on its own tic).
+
+## Games not built on Brutal Doom, and Brutal Doom 22's second pass (2026-12-22)
+
+Owner 2026-12-22: RSQ Optimization on Castlevania, Venturous, Wardusted, Golden Souls 1 and 2, Aliens Eradication and
+Ashes, and Brutal Doom 22 again "to see what we missed".
+
+```
+python3 -I Gore/tools/gen_parent_rests.py <game folder> <qzdoom.pk3> <lights.pk3>
+```
+
+- **gen_parent_rests.py** reads each game's DECORATE, ZScript, GLDEFS, MODELDEF and compiled ACS (the packs under the names
+  in its GAMES table) and writes `zscript/rsqgo/parents_rests.zs` and `generated/parent_rests_<game>.txt`: what each
+  class may sleep through, or why it stays awake. A class a script could look for is never listed: sleeping actors are
+  not in the lists such a search walks (Ashes' GEIGER.acs looks for its radiation markers by class).
+- **prests.zs** grew from the Blood family's rests: -1 frames of scenery, loops with no action shown in groups (one per
+  loop and phase), its own clock (stopped by a time freeze), movers by their boxes (a sleeper near a lift wakes once and
+  stays awake until the lift stops), PrStreaks, a back-off for what lies still in frames it may not sleep in.
+- **Where nothing can be replaced** (no Brutal Doom, no ZBloody Hell) RSQGO_Take and RSQGO_TracerLook take themselves
+  off the handler list at WorldLoaded: called for every spawn, they cost Aliens Eradication (50 spawns a tic) more than the
+  sleep saved. Before this build the pack made every one of these games a little slower (Castlevania's fight 1.20 to
+  1.67 ms a tic) and took any class sharing a Brutal Doom name for Brutal Doom's.
+
+**Proof** (rig 17.3, `-rngseed 4711`; `tools/bloodproof/` gp_sum: one number a tic over every actor's class, picture,
+place, fade, angle and health; the switches off against on; about 750 tics a game: 330 at rest, then every monster of
+the map killed):
+
+| Game | Every tic the same | Otherwise |
+|---|---|---|
+| Golden Souls 1, Golden Souls 2, Ashes 2063, ZBloody Hell (E1B2), Bloom (BLM01) | yes | |
+| Castlevania, Wardusted, Ashes Afterglow, Ashes Hard Reset | yes with Sleep Through Rests off | a timed sleeper's next state rolls its dice earlier in the tic, so later rolls come out differently; nothing else |
+| Venturous | to tic 559 with Sleep Through Rests off | a shot light bulb starts to break one tic off (which of two things ticks first) |
+| Aliens Eradication | to tic 325 | a silver case that dies when touched, the same one-tic order |
+
+Golden Souls 1 and Ashes Afterglow also after a save, a load and a 47-tic time freeze (run before the 8-tic rule for
+Afterglow: the same; after it: dice order). Venturous: 52 sleeping head boxes shot, 52 monsters dead.
+
+**Cost** (ms a tic of handlers and thinkers, plain -> with; the two run side by side on two cores, cores swapped, four runs
+a game; the rig is noisy by about 0.1 ms):
+
+| Game, map | at rest | fight | after |
+|---|---|---|---|
+| Castlevania MAP01 | 0.53 -> 0.22 | 1.40 -> 1.18 | 0.59 -> 0.30 |
+| Venturous MAP23 | 1.59 -> 0.70 | 2.03 -> 1.46 | 1.21 -> 0.81 |
+| Golden Souls 1 MAP15 | 1.12 -> 0.56 | 2.16 -> 1.76 | 1.36 -> 0.90 |
+| Golden Souls 2 MAP17 | 2.40 -> 1.16 | 3.70 -> 2.48 | 2.72 -> 1.37 |
+| Ashes Afterglow MAP25 | 0.97 -> 0.66 | 1.31 -> 1.01 | 1.52 -> 1.08 |
+| Ashes 2063 MAP51 | 0.44 -> 0.36 | 0.92 -> 0.76 | 1.08 -> 0.88 |
+| Ashes Hard Reset MAP08 | 0.59 -> 0.59 | 1.16 -> 1.15 | 1.01 -> 1.07 |
+| Aliens Eradication MAP05 | 2.71 -> 2.36 | 3.73 -> 3.70 | 4.52 -> 4.15 |
+| Aliens Eradication MAP01 | 2.06 -> 1.96 | 2.74 -> 2.97 | 3.15 -> 3.08 |
+| Wardusted, doom2 MAP15 | 0.65 -> 0.77 | 2.00 -> 2.27 | 1.65 -> 1.41 |
+
+(The Aliens and Wardusted rows are the final build; the others were timed just before RSQGO_Take, which only lowers them.)
+
+Aliens Eradication was run six more times on the finished build: MAP01 at rest -3%, +4%, -1%, in the fight +7%, +4%, +13%,
+after it -2%, +4%, +21%; MAP05 at rest +9%, fight -4%, after +6%. So no gain: 462 of its 2,044 actors sleep, but its cost is
+rain, sparks and alien brains, which nothing here touches, and it spawns 40 to 70 things a tic.
+
+**Brutal Doom 22** (his load order: Brutal_Difficulties, VR Reloaded 3.0.6.16, XMVE; doom2 MAP15, every monster killed):
+without RSQ Optimization 87,007 spawns and 20,816 actors at peak, with it 14,165 and 2,106. What was left was our own:
+
+- The boot-smear looks (residue.zs LookTic): each fresh blood spot looked for the player every tic. 0.49 -> 0.16 ms a tic
+  for the 20 s after a fight.
+- The decorations' and emitters' sight traces (15 to 20 us each on a big map), asked again for a player standing still.
+  0.14 -> 0.09 ms a tic.
+- The parked actors' sweep looked at every blinking light as if it were a lift.
+
+Whole tic, old build -> new, two runs of two maps: MAP15 at rest 1.01 -> 0.89 and 1.02, after a fight 2.11 -> 1.73 and
+2.05 -> 1.79; MAP20 at rest 0.85 -> 0.71 and 0.96 -> 0.80, fight 1.89 -> 1.74 and 1.97 -> 1.76. MAP15's fight did not
+change beyond the noise. Four later runs of MAP15 (with the rebuild lane's build): after a fight 1.96 -> 1.57 and
+1.93 -> 1.64, at rest 0.91 -> 0.98 and 0.88 -> 0.84. The 111 effects that failed the phase 3 proof and the 95 never tested were counted, not
+taken: the flares among them are about 4 spawns a tic in that fight, some 0.02 ms. The five findings of the 2026-12-12
+code read are all fixed. Not tested: the headset, Quest, netplay.
+
+### Effects nobody sees, and light smoke (2026-12-22, later the same night)
+
+Owner 03:22, on "Aliens and Wardusted spend their time on rain, sparks and smoke, which this doesn't touch": "why didn't we
+change our parameters? RSQ Optimise will never be all it can be if you treat it like this". The rule until then was the
+same look thing for thing. Now (zscript/rsqgo/lfx.zs, lists from gen_parent_rests.py: SHOW, LITSHOW, MAKER, LIGHTMAKER, PUFF):
+
+- An effect made only to be looked at (no damage, no sound, nothing left behind, gone within 200 tics) is not made where no
+  player could see it. The generator lets a class in only when every state it can reach ends; the map's own things and
+  anything with a TID are never dropped. What it costs: a wall decal that such a drop would have left out of sight.
+- Rain makers, steam jets, beacons and sparkle spots rest where nobody could see them, and start again within 1,024 units.
+- Wardusted's ShotSmoke (a puff making a trail puff every tic: 19 objects) is seven light sprites. The two side by side:
+  `tools/restproof/puff_original_and_light.png`.
+- Switches: Skip Unseen Effects (rsqgo_lfx_unseen), Light Gun Smoke (rsqgo_lfx_smoke). With both off the tic-by-tic check
+  gives the table above again.
+
+| Game, map | at rest | fight | after |
+|---|---|---|---|
+| Castlevania MAP01 | 0.54 -> 0.22 | 1.45 -> 0.56 | 0.58 -> 0.23 |
+| Venturous MAP23 | 1.67 -> 0.73 | 2.03 -> 1.46 | 1.25 -> 0.79 |
+| Golden Souls 1 MAP15 | 1.09 -> 0.58 | 2.31 -> 0.95 | 1.45 -> 0.84 |
+| Golden Souls 2 MAP17 | 2.42 -> 0.84 | 3.61 -> 1.43 | 2.71 -> 1.27 |
+| Aliens Eradication MAP01 | 1.94 -> 1.20 | 2.93 -> 1.90 | 3.22 -> 2.29 |
+| Aliens Eradication MAP05 | 3.18 -> 1.55 | 4.33 -> 2.64 | 4.87 -> 3.29 |
+| Wardusted, doom2 MAP15 | 0.72 -> 0.78 | 2.07 -> 1.94 | 1.88 -> 0.92 |
+| Wardusted, doom2 MAP20 | 0.36 -> 0.44 | 1.78 -> 1.54 | 1.43 -> 0.77 |
+| Ashes 2063 MAP51 (three runs) | 0.44 -> 0.38 | 0.86 -> 0.81 | 1.01 -> 0.91 |
+| Ashes Afterglow MAP25 | 1.02 -> 0.71 | 1.48 -> 1.01 | 1.60 -> 1.09 |
+| Ashes Hard Reset MAP08 | 0.64 -> 0.62 | 1.09 -> 1.14 | 1.12 -> 1.01 |
+
+**Read the fight column with care.** The rig kills every monster of the map at once, most of them out of sight, which is
+what this skips. The same fight with all 40 monsters in one room in front of the player (`arena.sh`): Golden Souls 2 0.70 ->
+0.77, Golden Souls 1 0.66 -> 0.76, Wardusted 0.42 -> 0.43 (its spawns 9,019 -> 1,377), Aliens 1.03 -> 1.06, Ashes 2063
+0.24 -> 0.25: no gain in game logic, and up to 0.1 ms for the asking. Drawing was not timed. (The Aliens MAP05 and
+Wardusted MAP20 rows are from builds a few minutes older; the difference is the sight test and the smoke's density.)
+

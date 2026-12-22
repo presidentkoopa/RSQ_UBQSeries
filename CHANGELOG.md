@@ -3,6 +3,116 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Optimization: the rebuild lane's changes are in main (rig-run, not headset tested)
+
+- Owner: "yes, merge them". Its settings are kept across engines, and its chunk, death, paint and leftover changes, are now in the same
+  pack as the work on the nine games. Rig-run together on six of them and Brutal Doom 22: no script error.
+
+## 2026-12-22 RSQ Optimization: effects nobody sees are not made (rig-run, not headset tested)
+
+Owner: "why didn't we change our parameters?" The rule that everything must be made exactly as the game makes it, seen or
+not, is gone for the nine games not built on Brutal Doom.
+
+- **Skip Unseen Effects** (new row, On): smoke, sparks, blood drops, rain and splashes no player could see are not made; rain
+  makers, steam jets and beacons rest until you are near. Aliens Eradication, which gained nothing before: at rest 38 to
+  51% less game logic, 35 to 39% less over a whole map's fight. The same fights in Castlevania and both Golden Souls: about 60%
+  less.
+- **Light Gun Smoke** (new row, On): Wardusted's shot smoke is 7 light sprites instead of 19 objects a shot; a little simpler
+  up close. After a fight 46 to 51% less; at rest it still costs up to 0.1 ms more than without the mod.
+- A fight that is all in front of you gains nothing from this. The numbers: Gore/docs/BUILD_AND_TOOLS.md.
+- Not tested: the headset, Quest, netplay.
+
+## 2026-12-22 The five bodies, continued: Jones, and B.J.'s hands (rig-run, not headset tested)
+
+- Jones is on the standard: holsters for all his guns, his arms drawn with his guns every frame, and his arm goes where his other hand goes (the
+  front of the gun, the magazine). His weapons' own checks pass.
+- B.J.'s hand is closed on each of 21 guns, finger on the trigger; a gun in each hand is held by both hands. His magazines come from the
+  pouch on his belt (Rig Pouch Only switches that off).
+- The arm layer works for a gun that turns about a fixed point when it kicks.
+- All five load with the whole series at once, no script error.
+- The same day, for Simon: every light Castlevania pack until now had shrunk his skin to 512 x 256. It is full size in the new one.
+
+## 2026-12-22 RSQ Tactical Rig beside Simon, B.J., Jones or Little Mac (rig-run, not headset tested)
+
+- The game would not start with RSQ_TacticalRig.pk3 and one of those packs loaded together (since this morning's standard: 24
+  of their holster settings still had the Rig's names). Fixed.
+- With one of those bodies on, the Rig takes its own torso and helmet off and its holsters hang on that body. With the body
+  switched off, or no such pack loaded, the Rig's torso is there as before.
+
+## 2026-12-22 One standard for the five bodies (rig-run, not headset tested)
+
+- RSQ Avatar is now the one source of the body and holsters for Little Mac, Simon Belmont, Jones and B.J. too.
+  `Avatar/tools/port.py` writes their copies and says when one is out of date. Avatar/docs/STANDARD.md.
+- Options: Holsters, Cigarettes and Keyring are on the front page. The Net Games row is gone (QuestZDoom has no netplay).
+- With Holsters and Cigarettes off, nothing of the holsters runs but the body's heading.
+- Every hand is closed at the wrist and every sleeve has a wrist in it.
+- The arms can be drawn with what the hand holds, every frame, instead of 35 times a second (`Avatar/tools/armlayer.py`): on
+  Simon first. No seam at the wrist or elbow, and no trailing when you swing or run.
+- Simon, Little Mac and B.J.: the shading that came with their models as separate pictures is worked into their skins
+  (`Avatar/tools/relief.py`). No cost in the game.
+- Arms are never shorter than a person's for your eye height and stretch past full reach, so a sleeve no longer falls short
+  of a hand held out.
+- A gun with a true length in RSQTRFIT is never hung bigger than it is.
+
+## 2026-12-22 RSQ Optimization: nine more games, and Brutal Doom 22 again (rig-run, not headset tested)
+
+- **Castlevania: Simon's Destiny, Venturous, Wardusted, Golden Souls 1 and 2, Aliens Eradication, Ashes 2063, Afterglow and
+  Hard Reset.** Most of what these games keep working on stands still. Trees, grass, wrecks, gibs and casings now sleep
+  until something touches them, and torches and lanterns are shown their frames in groups. At rest the game logic takes
+  about half the time in Castlevania, Venturous and both Golden Souls, a third less in Afterglow, a fifth less in 2063.
+  Aliens Eradication and Hard Reset gain nothing that can be measured (repeated runs fall on both sides of zero);
+  Wardusted gains after a fight (15 to 27%) and costs about 0.1 ms before and in it. Numbers: Gore/docs/BUILD_AND_TOOLS.md.
+- **The old build made all of these a little slower**: it did Brutal Doom's bookkeeping without Brutal Doom. Gone.
+- **Brutal Doom 22:** fresh blood no longer looks for your boots every tic from across the map, lamps are not asked again
+  whether you see them while you stand still, and blinking lights are no longer checked as if they were lifts. After a
+  fight on MAP15 the tic is 13 to 20% cheaper; at rest and in the fight it is the same within the noise.
+- Switches: Park Still Things, Sleep Through Rests, Park Head Boxes (their tips now say so).
+- Checked tic by tic, every object's picture and place, with the switches off and on: the same, but for the order of
+  dice rolls and one-tic starts (the table is in BUILD_AND_TOOLS.md). Not tested: the headset, Quest, netplay.
+
+## 2026-12-21 RSQ Avatar for BD22 VR Reloaded (add-on, rig-run, not headset tested)
+
+- New `pk3/RSQ_Avatar_BD22.pk3`: BD22 VR Reloaded's guns in the Avatar's own hands. It carries the suit's hand in each
+  of BD22's 138 hand frames under BD22's own model names, the suit's skin under BD22's hand skin's name, and a script
+  that tells the Avatar where each hand's wrist is tic by tic. BD22 VR Reloaded is not changed. Avatar/bd22/README.md.
+- `Avatar/tools/bd22_solve.py` reads BD22's hand frames back as data (palm placement and fifteen finger turns a frame;
+  worst point 3.3 mm off); `tools/bake.py` writes the suit's hand in each; `tools/bd22_pack.py` builds and checks the pk3.
+- RSQ Avatar: a new hook, `RSQAV_WristSource`, for a set whose hands move from tic to tic (Avatar/docs/FOR_WEAPON_SETS.md).
+  With no such set loaded nothing changes. `pk3/RSQ_Avatar.pk3` rebuilt.
+- Rig: 27 BD22 weapon classes cycled (both hands found for each), twelve looked at, the other hand brought to the rifle,
+  left-handed play, two pistols, the pistol fired, the Avatar alone. No headset.
+- The held hand's open wrist is closed with a lid (`tools/bake.py`): it showed the dark inside of the hand over the forearm.
+
+## 2026-12-21 RSQ Avatar: the hand a gun draws
+
+- **New: `models/rsqav/held_hand.md3`.** The engine draws a held weapon over everything in the world, so a hand that is
+  a piece of the body can never show a finger in front of a gun. A weapon set now draws the suit's own gauntlet as one
+  more model of each gun, and the body brings the forearm to its wrist and keeps its own hand piece for mirrors.
+  Avatar/docs/FOR_WEAPON_SETS.md is rewritten around this; its first version told sets to do the opposite.
+- **The hands sit at Forge2's seat on the controller** (they were 7 cm back and 4 down from it, by eye). Palm Forward
+  and Palm Up now start at 0 and only tune.
+- **A gun's grip is fitted to the suit's longer fingers** when it is baked; the five standing poses are as they were.
+- Rig: empty hands, and a test gun in each hand drawing the held hand. Not tested: the headset, Quest, netplay, any
+  real weapon set.
+- The copies of the Avatar in RSQ_Castlevania, SuperPunchOut and RSQ_Jones are not updated by this; each has its own
+  port script, which will say so the next time it is run.
+
+## 2026-12-21 RSQ Avatar: a whole body (owner: "we will use this as our new TacticalRig ... let's call this RSQ_Avatar")
+
+- **New pk3, RSQ_Avatar.pk3.** A torso, arms from your shoulders to your hands, the suit's own gauntlet hands, legs that
+  bend and step, and a head in mirrors, worked out every tic from the headset and the two controllers. Stock QuestZDoom
+  17.3, script and lumps only.
+- **It has RSQ Tactical Rig built in**, worn on this body. Load it instead of RSQ_TacticalRig.pk3, never beside it.
+  RSQ_TacticalRig.pk3 is still built and still works alone; one line was added to it (the body service answers the
+  head's pitch).
+- Its own hands, bent by the FBX hand's pose data (open, relax, grip, fist, point). Blue armour and a low-health pulse
+  as the Rig's torso has them. Parts that cannot be in view are not drawn (70 to 110 microseconds a tic on the test
+  machine).
+- Front page: its card, title and section, with renders. The status board was not redrawn: the script that draws it
+  no longer finds the three weapon-set pk3s in pk3/, and I left that picture as it was.
+- Known fault: a weapon's held model is drawn over the body's hand (Avatar/README.md says what the cure is).
+- Not tested: the headset, Quest, netplay. Rig only.
+
 ## 2026-12-21 RSQ Optimization: ZBloody Hell, part 2 (owner's answers)
 
 - **ZBloody Hell's invisible blood pools are gone.** Each floor puddle left one of the engine's Hexen BloodPools, which

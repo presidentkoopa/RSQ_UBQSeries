@@ -1,0 +1,1016 @@
+// RSQ_Avatar -- the handler: reads the head and hands, solves the body, places the pieces.
+//
+// PROVEN ON THE SERIES' TEST RIG (tools/rig: the real QuestZDoom 17.3, head and hands posed from the console).
+// The angle rules in math.zs were checked there piece by piece with the bench at the bottom of this file, and the
+// whole body in a map mirror and through the eyes (docs/). Where this file and the rig disagree, the rig decides.
+//
+// WHEN IT RUNS, AND WHY THAT IS THE RIGHT MOMENT. Each tic the engine first copies every actor's position and
+// angles into its "previous" slots, then runs the players, then calls WorldTick, then runs the actors
+// (p_tick.cpp:153-171). So what is written here is this tic's pose with last tic's still in the previous slots,
+// and the renderer glides from one to the other over the next tic.
+//
+// THE COST OF THAT GLIDE is that a piece is drawn one tic behind where it was told to be. The hands the weapons
+// are drawn on are not: they are fresh every frame. rsqav_predict leads the arm targets by the hand's own last
+// movement to close that gap.
+//
+// THE BODY IS NOT THE HEAD. With RSQ Tactical Rig loaded (it is part of RSQ_Avatar.pk3) the torso takes the
+// rig's own heading, by name (RSQTR_BodyService "body.yaw"), so the body and the holsters on it turn together
+// and every rule the rig learned in the headset applies here too: stick turns carry it, a look round does not,
+// both hands to the chest recentres it. Without the rig it follows the head past a dead band.
+//
+// WHAT IT COSTS, AND WHAT IS DONE ABOUT IT (this runs on a Quest as well as on a PC headset):
+//   - drawing: the body is fifteen pieces, about 20,000 triangles. A piece that cannot be in your view this tic is
+//     kept out of it (Cull, below): looking level, that is the torso and both legs, about two thirds of the triangles
+//     and seven of the draws. It is still drawn in mirrors, where the whole body shows.
+//   - light: by default dynamic lights tint a piece whole, as they tint a sprite; per pixel is a setting (rsqav_lit).
+//   - the tic: two arm solves, two leg solves and the cull are plain arithmetic on a few dozen numbers; the debug
+//     line prints what a tic took. Nothing walks the map's actors.
+//   - each piece is 1 unit big with a 16 unit render radius, so moving one relinks it into as few sectors as can be.
+//
+// ONE PLAYER, ONE MACHINE. Hand and head tracking exist only for the player at this machine (survey
+// 22_NETPLAY_SYNC), so only that player gets a body, and not in a net game unless rsqav_netplay.
+
+// A SET WHOSE HANDS MOVE. A wrist line of RSQAVHND is one place a class. A set that draws its hands somewhere else from
+// one moment to the next (BD22 VR Reloaded: a hand model a gun, a frame a pose, the other hand come to the gun or
+// holding a magazine) makes a class of this instead, in its own pk3. The handler makes one object of every such class
+// it finds and asks it each tic, before it looks at RSQAVHND.
+class RSQAV_WristSource play
+{
+	// role 0 the gun hand, 1 the other. Answer 0: nothing to say. 1: the set is drawing this hand, its wrist `at`
+	// centimetres in THIS hand's controller's frame (x along the aim, y left, z up; as drawn for a right hand).
+	// 2: the same, but drawn on the OTHER hand's controller (a hand brought to the gun).
+	virtual int, Vector3 Wrist(PlayerInfo p, int role) { return 0, (0, 0, 0); }
+}
+
+class RSQAV_Handler : EventHandler
+{
+	enum EPart
+	{
+		P_TORSO, P_COLLAR, P_HEAD,
+		P_UARM_R, P_UARM_L, P_FARM_R, P_FARM_L, P_HAND_R, P_HAND_L,
+		P_THIGH_R, P_THIGH_L, P_SHIN_R, P_SHIN_L, P_FOOT_R, P_FOOT_L,
+		P_COUNT
+	};
+
+	// Nothing here is worth a save game: it is all rebuilt from the headset in one tic.
+	transient RSQAV_Part parts[P_COUNT];
+	transient RSQAV_Part pulse[P_COUNT];     // the red breathing at low health: a second copy of a few pieces (Place)
+	transient RSQAV_Limb arm[2];
+	transient RSQAV_ArmNow armNow[2];         // the arms as the weapons' own layers (armlayer.zs): 0 the main hand's, 1 the other's
+	transient RSQAV_Limb leg[2];
+	transient bool swept;
+
+	transient bool hasBodyYaw;
+	transient double bodyYaw;
+	transient double standEye;          // metres: the highest the head has been
+	transient double lastHmd;
+	transient double gaitPhase, gaitAmp;
+	transient Vector3 gaitDir;
+	transient Vector3 lastPawn;
+	transient bool hasLastPawn;
+
+	// per hand: 0 right, 1 left
+	transient bool hasPrevRel[2];
+	transient Vector3 prevRel0, prevRel1;
+	transient double prevYaw[2], prevPitch[2], prevRoll[2];
+
+	// RSQ Tactical Rig, found by name: no rig, no change
+	transient Service rigBody;
+	transient bool rigLooked;
+
+	transient CVar cvEnable, cvHands, cvArms, cvTorso, cvLegs, cvNet, cvEye, cvBack, cvDown, cvFade;
+	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvPredict, cvTurn, cvDebug;
+	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
+	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
+	transient CVar cvArmLayer;
+	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow;
+	transient bool cvReady;
+
+	private void FindCVars()
+	{
+		cvReady = true;
+		cvEnable = CVar.FindCVar('rsqav_enable');     cvHands = CVar.FindCVar('rsqav_hands');
+		cvArms = CVar.FindCVar('rsqav_arms');         cvTorso = CVar.FindCVar('rsqav_torso');
+		cvLegs = CVar.FindCVar('rsqav_legs');         cvNet = CVar.FindCVar('rsqav_netplay');
+		cvEye = CVar.FindCVar('rsqav_eyeheight');     cvBack = CVar.FindCVar('rsqav_torso_back');
+		cvDown = CVar.FindCVar('rsqav_torso_down');   cvFade = CVar.FindCVar('rsqav_torso_fade');
+		cvGF = CVar.FindCVar('rsqav_grip_fwd');       cvGU = CVar.FindCVar('rsqav_grip_up');
+		cvGI = CVar.FindCVar('rsqav_grip_in');        cvHY = CVar.FindCVar('rsqav_hand_yaw');
+		cvHP = CVar.FindCVar('rsqav_hand_pitch');     cvHR = CVar.FindCVar('rsqav_hand_roll');
+		cvPredict = CVar.FindCVar('rsqav_predict');   cvTurn = CVar.FindCVar('rsqav_body_turn');
+		cvDebug = CVar.FindCVar('rsqav_debug');
+		// the engine's own, read only
+		cvVu = CVar.FindCVar('vr_vunits_per_meter');  cvHAdj = CVar.FindCVar('vr_height_adjust');
+		cvCrouchBtn = CVar.FindCVar('vr_crouch_use_button');
+		cvScheme = CVar.FindCVar('vr_control_scheme');
+		cvWScale = CVar.FindCVar('vr_weaponScale');
+		cvBench = CVar.FindCVar('rsqav_bench');       cvBA = CVar.FindCVar('rsqav_bench_a');
+		cvBP = CVar.FindCVar('rsqav_bench_p');        cvBR = CVar.FindCVar('rsqav_bench_r');
+		cvBF = CVar.FindCVar('rsqav_bench_f');        cvBD = CVar.FindCVar('rsqav_bench_d');
+		cvCull = CVar.FindCVar('rsqav_cull');         cvCullFov = CVar.FindCVar('rsqav_cull_fov');
+		cvLit = CVar.FindCVar('rsqav_lit');           cvArmLayer = CVar.FindCVar('rsqav_armlayer');
+		cvArmor = CVar.FindCVar('rsqav_armor');       cvHurt = CVar.FindCVar('rsqav_hurt');
+		cvLow = CVar.FindCVar('rsqtr_vest_low');     // the health under which the body breathes red: the rig torso's own setting, kept under its name so a value already set carries over
+	}
+
+	private static double F(CVar c, double def)
+	{
+		if (c == null) return def;
+		return c.GetFloat();
+	}
+
+	private static bool B(CVar c, bool def)
+	{
+		if (c == null) return def;
+		return c.GetInt() != 0;
+	}
+
+	// ------------------------------------------------------------------ pieces
+
+	private static class<Actor> PartClass(int i)
+	{
+		switch (i)
+		{
+		case P_TORSO:   return (class<Actor>)("RSQAV_Torso");
+		case P_COLLAR:  return (class<Actor>)("RSQAV_Collar");
+		case P_HEAD:    return (class<Actor>)("RSQAV_Head");
+		case P_UARM_R:  return (class<Actor>)("RSQAV_UArmR");
+		case P_UARM_L:  return (class<Actor>)("RSQAV_UArmL");
+		case P_FARM_R:  return (class<Actor>)("RSQAV_FArmR");
+		case P_FARM_L:  return (class<Actor>)("RSQAV_FArmL");
+		case P_HAND_R:  return (class<Actor>)("RSQAV_HandR");
+		case P_HAND_L:  return (class<Actor>)("RSQAV_HandL");
+		case P_THIGH_R: return (class<Actor>)("RSQAV_ThighR");
+		case P_THIGH_L: return (class<Actor>)("RSQAV_ThighL");
+		case P_SHIN_R:  return (class<Actor>)("RSQAV_ShinR");
+		case P_SHIN_L:  return (class<Actor>)("RSQAV_ShinL");
+		case P_FOOT_R:  return (class<Actor>)("RSQAV_FootR");
+		case P_FOOT_L:  return (class<Actor>)("RSQAV_FootL");
+		}
+		return null;
+	}
+
+	private RSQAV_Part Make(int i, Vector3 at)
+	{
+		if (parts[i] != null) return parts[i];
+		let a = RSQAV_Part(Actor.Spawn(PartClass(i), at));
+		if (a != null) a.fresh = true;
+		parts[i] = a;
+		return a;
+	}
+
+	private void Drop(int i)
+	{
+		if (parts[i] != null)
+		{
+			parts[i].Destroy();
+			parts[i] = null;
+		}
+		DropPulse(i);
+	}
+
+	private void DropPulse(int i)
+	{
+		if (pulse[i] != null)
+		{
+			pulse[i].Destroy();
+			pulse[i] = null;
+		}
+	}
+
+	private void DropAll()
+	{
+		for (int h = 0; h < 2; h++)
+		{
+			RSQAV_ArmNow.Show(players[consoleplayer], null, h, false, 0);
+			if (armNow[h] != null) armNow[h].has = false;
+		}
+		for (int i = 0; i < P_COUNT; i++) Drop(i);
+		hasBodyYaw = false;
+		hasLastPawn = false;
+		hasPrevRel[0] = false;
+		hasPrevRel[1] = false;
+	}
+
+	// A loaded save or a revisited hub map can hold pieces this handler no longer has pointers to.
+	private void Sweep()
+	{
+		swept = true;
+		let it = ThinkerIterator.Create("RSQAV_Part");
+		RSQAV_Part a;
+		while ((a = RSQAV_Part(it.Next())) != null)
+		{
+			bool mine = false;
+			for (int i = 0; i < P_COUNT; i++)
+			{
+				if (parts[i] == a || pulse[i] == a) mine = true;
+			}
+			if (!mine) a.Destroy();
+		}
+	}
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		swept = false;
+	}
+
+	override void WorldUnloaded(WorldEvent e)
+	{
+		DropAll();
+	}
+
+	// THE VIEW CULL. A piece none of which can be in your view is flagged +ONLYVISIBLEINMIRRORS for the tic: the
+	// renderer drops it before any model work (hw_sprites.cpp:844) and still draws it in a mirror. "Can be in view"
+	// is a cone round where the head points, CULL_SLACK wider than the headset's own field of view (rsqav_cull_fov) to
+	// cover the head turning on between tics; a piece is its spheres (RSQAV_C.SPH, measured from the meshes by
+	// tools/bake.py; tools/cull_check.py checks they never hide a vertex that is in view).
+	// The head's pitch is the rig's, kept honest (RSQTR_BodyService "head.pitch"), when the rig is loaded: the pawn's
+	// own pitch can sit off the headset's for good after a pause or a scope (body.zs TrackPitch).
+	const CULL_SLACK = 8.0;
+	transient bool cullOn;
+	transient Vector3 cullEye, cullDir;
+	transient double cullCos;
+	transient bool armored, lit;         // this tic's looks (own.zs)
+
+	// THE RIG TORSO'S TWO SIGNALS, WORN BY THIS BODY (vest.zs, RS_VRBody's rule):
+	//   blue armour    the suit's green plates turn blue: a blue suit worn, 150 armour or more, or armour that saves half
+	//   low health     red breathing over it: a second copy of the torso and of both forearms (what you see of yourself
+	//                  while you fight), a hair bigger, drawn as a flat red that swells and fades. Under Low Health
+	//                  (rsqtr_vest_low, 35: the rig torso's setting, kept under its name).
+	// Which skins those are, and whether armour shows at all, is each body's own answer: own.zs.
+	const PULSE_GROW = 1.012;
+
+	// AN ARM REACHES ITS HAND (2026-12-22). The bodies were made for games, not for your arms: at a 1.65 m eye B.J.'s is 44 cm
+	// from shoulder to wrist, where a person's is about 53. A hand held out was then drawn past the end of the sleeve. So an
+	// arm is never shorter than a person's for the eye height (ARM_PERSON, shoulder to wrist over eye height), and past its
+	// full reach it stretches, up to ARM_STRETCH, before it lets go of the hand. Each piece is drawn longer along its bone.
+	const ARM_PERSON = 0.321;
+	const ARM_STRETCH = 1.3;
+	transient double pulseAlpha;         // this tic's red: 0 none
+
+	private void Look(PlayerPawn pmo)
+	{
+		armored = B(cvArmor, true) && RSQAV_Own.Armored(pmo);
+		lit = B(cvLit, false);
+
+		pulseAlpha = 0;
+		double low = cvLow != null ? cvLow.GetInt() : 35;
+		if (B(cvHurt, true) && pmo.health < low) pulseAlpha = 0.04 + 0.16 * (0.5 + 0.5 * sin(Level.maptime * 9.0));   // a flat colour reads far stronger than a red skin would: on the rig 0.38 hid the armour
+	}
+
+	private void PlacePulse(int pi, RSQAV_Part a, Vector3 mp, double s, bool jump)
+	{
+		bool want = pulseAlpha > 0 && (pi == P_TORSO || pi == P_FARM_R || pi == P_FARM_L);
+		if (!want)
+		{
+			DropPulse(pi);
+			return;
+		}
+		RSQAV_Part q = pulse[pi];
+		bool made = q == null;
+		if (made)
+		{
+			q = RSQAV_Part(Actor.Spawn(PartClass(pi), mp));
+			pulse[pi] = q;
+			if (q == null) return;
+			q.SetShade("d01010");
+		}
+		q.Scale = a.Scale * PULSE_GROW;
+		q.angle = a.angle;
+		q.pitch = a.pitch;
+		q.roll = a.roll;
+		q.SetOrigin(mp, !(jump || made));
+		q.bOnlyVisibleInMirrors = a.bOnlyVisibleInMirrors;
+		// the torso's own fade carries over, so a faded torso does not come back as a red one
+		q.A_SetRenderStyle(pulseAlpha * (pi == P_TORSO ? torsoFade : 1.0), STYLE_TranslucentStencil);
+	}
+	transient double torsoFade;
+	transient int tests;                 // spheres tested this tic (debug)
+
+	private bool InView(int pi, Vector3 vis, double ang, double pit, double rol, double s, double lk = 1.0)
+	{
+		Vector3 ax = RSQAV_M.AxX(ang, pit);
+		Vector3 ay = RSQAV_M.AxY(ang, pit, rol);
+		Vector3 az = RSQAV_M.AxZ(ang, pit, rol);
+		int to = RSQAV_C.SPH_AT[pi + 1] * 4;
+		for (int i = RSQAV_C.SPH_AT[pi] * 4; i < to; i += 4)
+		{
+			tests++;
+			Vector3 d = vis + (ax * RSQAV_C.SPH[i] + ay * RSQAV_C.SPH[i + 1] + az * (RSQAV_C.SPH[i + 2] * lk)) * s - cullEye;
+			double r = RSQAV_C.SPH[i + 3] * s * lk;
+			double l = d.Length();
+			if (l <= r) return true;                           // the eye is inside it
+			double c = (d dot cullDir) / l;                    // cosine of the angle from where the head points
+			if (c >= cullCos) return true;                     // its middle is in the cone
+			// its edge: cos(angle - the angle its radius covers) against the cone's
+			double sr = r / l;
+			if (c * sqrt(1.0 - sr * sr) + sqrt(max(0.0, 1.0 - c * c)) * sr > cullCos) return true;
+		}
+		return false;
+	}
+
+	// Put a piece where the solve wants it. Position is visual space; the map's z is that over the stretch.
+	// (lk: how much longer than it was modelled a limb's piece is drawn, along its own bone: see ARM_PERSON above)
+	private void Place(int pi, Vector3 vis, double ang, double pit, double rol, double s, double ps, double lk = 1.0)
+	{
+		RSQAV_Part a = Make(pi, players[consoleplayer].mo.pos);
+		if (a == null) return;
+		Vector3 mp = (vis.x, vis.y, vis.z / ps);
+		a.Scale = (s, s * lk);
+		a.angle = ang;
+		a.pitch = pit;
+		a.roll = rol;
+		// A new piece, or a teleport: land there, do not streak across the map through the interpolation.
+		bool jump = a.fresh || (mp - a.pos).Length() > 96.0;
+		a.SetOrigin(mp, !jump);
+		a.fresh = false;
+		int ws = RSQAV_Own.Sprite(pi, lit, armored);
+		if (a.sprite != ws) a.sprite = ws;
+		// the head and the collar are mirror-only always (parts.zs)
+		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
+		PlacePulse(pi, a, mp, s, jump);
+	}
+
+	// ------------------------------------------------------------------ RSQ Tactical Rig, by name
+
+	// the rig's body heading for this pawn, or 999 when there is no rig or its body has not started
+	private double RigYaw(PlayerPawn pmo)
+	{
+		if (!rigLooked)
+		{
+			rigLooked = true;
+			// (a pack that carries this code under its own names, with RSQ Tactical Rig or RSQ Avatar loaded beside it: the
+			// loaded one's heading, because its holsters are the ones worn then: rig.zs Outranked)
+			let it = ServiceIterator.Find(/*keep*/"RSQTR_BodyService");
+			Service sv;
+			while ((sv = it.Next()) != null)
+			{
+				if (rigBody == null || sv.GetClassName() == /*keep*/'RSQTR_BodyService') rigBody = sv;
+			}
+		}
+		if (rigBody == null) return 999;
+		return rigBody.GetDouble("body.yaw", "", 0, 0, pmo);
+	}
+
+	// the head's pitch, degrees down: the rig's, kept honest, when it is loaded and answers; else the pawn's own
+	private double HeadPitch(PlayerPawn pmo)
+	{
+		if (rigBody != null)
+		{
+			double hp = rigBody.GetDouble("head.pitch", "", 0, 0, pmo);
+			if (hp < 900.0) return hp;
+		}
+		return pmo.pitch;
+	}
+
+	// THE SPRITE MARINE LEAVES THE MIRROR while this body stands in for it: a map mirror draws every actor, your own
+	// pawn's sprite included (mirrorbody.zs measured it), so without this a mirror shows two bodies. The rig does the
+	// same for its own torso and writes the flag only when its own answer changes, so when this body goes, the flag
+	// is handed back as the rig would have it.
+	transient bool hidPawn;
+
+	private void PawnInMirrors(PlayerPawn pmo, bool hide)
+	{
+		if (pmo == null) return;
+		if (hide)
+		{
+			pmo.bInvisibleInMirrors = true;
+			hidPawn = true;
+		}
+		else if (hidPawn)
+		{
+			hidPawn = false;
+			pmo.bInvisibleInMirrors = false;     // (2026-12-21: there is no rig torso in this mod to stand in for the sprite marine)
+		}
+	}
+
+	// ------------------------------------------------------------------ guns that bring their own hand (RSQAVHND)
+
+	// WHAT A GUN ASKS OF THE HAND THAT HOLDS IT, in a lump named RSQAVHND, one line a hand. Two kinds of line:
+	//     <weapon class>  main|off  pose <name>       this body's own hand holds it, in that finger pose: a pose of
+	//                                                 tools/handposes.txt (the FBX hand's pose data, bent into this
+	//                                                 body's own finger bones and baked as a frame of the hand)
+	//     <weapon class>  main|off  <x> <y> <z>       the set draws its own hand on the gun:
+	// x y z is where that hand's WRIST is, in centimetres in the controller's own frame (x along the aim, y left, z up),
+	// given for a right hand; the left is its mirror. That is the frame a held model is made in, so a set knows the
+	// numbers already. While the player holds that class (or one built on it) in that hand, this body does not draw its
+	// own hand there and runs the forearm to the wrist the set gave, so the set's hand, drawn on the gun every frame,
+	// is the one hand you see and the arm meets it. Every lump of the name is read; a later line for a class wins.
+	// "main" is the gun hand (ReadyWeapon), "off" the other (OffhandWeapon).
+	transient bool gunRead;
+	transient Array<RSQAV_WristSource> wristSrc;    // every set that says where its hands are tic by tic
+	transient Vector3 ctlAt0, ctlX0, ctlY0, ctlZ0, ctlAt1, ctlX1, ctlY1, ctlZ1;    // each controller's frame as last worked out (0 right, 1 left)
+	transient bool ctlHas0, ctlHas1;
+	transient int srcWas0, srcWas1;                 // rsqav_debug: what the sets' wrist sources last said for the gun hand and the other hand
+	transient Map<Name, int> gunLine;        // class name + ":0" or ":1" -> index into gunWrist
+	transient Array<double> gunWrist;        // x, y, z a line
+	transient Array<int> gunPose;            // a line's pose (a frame of the hand), or -1 for a line that gives a wrist
+	transient class<Weapon> gunSeen[2];      // per role (0 main, 1 off): the class last looked up...
+	transient int gunFound[2];               // ...and its line, or -1
+
+	private void ReadGunHands()
+	{
+		gunRead = true;
+		wristSrc.Clear();
+		for (int i = 0; i < AllClasses.Size(); i++)
+		{
+			class<RSQAV_WristSource> c = (class<RSQAV_WristSource>)(AllClasses[i]);
+			if (c != null && c != "RSQAV_WristSource") wristSrc.Push(RSQAV_WristSource(new(c)));
+		}
+		gunSeen[0] = null; gunSeen[1] = null; gunFound[0] = -1; gunFound[1] = -1;
+		int l = -1;
+		while ((l = Wads.FindLump("RSQAVHND", l + 1, Wads.AnyNamespace)) >= 0)
+		{
+			Array<String> ls;
+			Wads.ReadLump(l).Split(ls, "\n");
+			for (int i = 0; i < ls.Size(); i++)
+			{
+				String t = ls[i];
+				int cut = t.IndexOf("//");
+				if (cut >= 0) t = t.Left(cut);
+				t.Replace("\t", " ");
+				t.Replace("\r", " ");
+				Array<String> w;
+				t.Split(w, " ", TOK_SKIPEMPTY);
+				if (w.Size() < 4) continue;
+				String role = w[1].MakeLower();
+				if (role != "main" && role != "off") continue;
+				Name key = w[0].MakeLower() .. (role == "main" ? ":0" : ":1");
+				if (w[2] ~== "pose")
+				{
+					int f = RSQAV_C.HandPose(w[3]);
+					if (f < 0)
+					{
+						Console.Printf("RSQ_Avatar: RSQAVHND names a hand pose this body does not have: %s", w[3]);
+						continue;
+					}
+					gunLine.Insert(key, gunPose.Size());
+					gunPose.Push(f);
+					gunWrist.Push(0); gunWrist.Push(0); gunWrist.Push(0);
+					continue;
+				}
+				if (w.Size() < 5) continue;
+				gunLine.Insert(key, gunPose.Size());
+				gunPose.Push(-1);
+				gunWrist.Push(w[2].ToDouble()); gunWrist.Push(w[3].ToDouble()); gunWrist.Push(w[4].ToDouble());
+			}
+		}
+	}
+
+	// the line for what this hand holds, or -1. role 0 the gun hand, 1 the other. Looked up when the class changes.
+	private int GunHand(PlayerInfo p, int role)
+	{
+		Weapon w = role == 0 ? p.ReadyWeapon : p.OffhandWeapon;
+		class<Weapon> c = w != null ? w.GetClass() : null;
+		if (c == gunSeen[role]) return gunFound[role];
+		gunSeen[role] = c;
+		gunFound[role] = -1;
+		String tail = role == 0 ? ":0" : ":1";
+		class<Object> k = c;
+		while (k != null && k != "Weapon")
+		{
+			String nm = k.GetClassName();
+			Name key = nm.MakeLower() .. tail;
+			if (gunLine.CheckKey(key))
+			{
+				gunFound[role] = gunLine.Get(key);
+				break;
+			}
+			k = k.GetParentClass();
+		}
+		return gunFound[role];
+	}
+
+	// ------------------------------------------------------------------ the tic
+
+	override void WorldTick()
+	{
+		if (!cvReady) FindCVars();
+		if (!gunRead) ReadGunHands();
+		if (!swept) Sweep();
+
+		PlayerInfo p = players[consoleplayer];
+		PlayerPawn pmo = p.mo;
+		if (!Live(pmo))
+		{
+			DropAll();
+			PawnInMirrors(pmo, false);
+			return;
+		}
+		if (arm[0] == null)
+		{
+			for (int i = 0; i < 2; i++)
+			{
+				arm[i] = RSQAV_Limb.Create(RSQAV_C.ArmL1(i), RSQAV_C.ArmL2(i), RSQAV_C.ARM_TH_MIN);
+				leg[i] = RSQAV_Limb.Create(RSQAV_C.LegL1(i), RSQAV_C.LegL2(i), RSQAV_C.LEG_TH_MIN);
+			}
+			gaitDir = (1, 0, 0);
+		}
+		int bench = cvBench ? cvBench.GetInt() : 0;
+		if (bench > 0 && bench <= P_COUNT)
+		{
+			PawnInMirrors(pmo, false);
+			Bench(pmo, bench - 1);
+			return;
+		}
+		// what the tic costs, for the debug line: wall-clock, so only read it on a quiet machine
+		bool dbg = B(cvDebug, false);
+		double t0 = dbg ? MSTimeF() : 0.0;
+		SolveBody(p, pmo);
+		if (dbg)
+		{
+			costMs += MSTimeF() - t0;
+			costN++;
+		}
+	}
+	transient double costMs;
+	transient int costN;
+
+	// the body is shown for this pawn: yours, alive, the mod on (and in a net game only with its own switch)
+	private bool Live(PlayerPawn pmo)
+	{
+		return pmo != null && playeringame[consoleplayer] && pmo == players[consoleplayer].mo && pmo.health > 0
+			&& B(cvEnable, true) && (!multiplayer || B(cvNet, false));
+	}
+
+	// the same, for the holster code (rig.zs BodyDefaults)
+	bool Worn(PlayerPawn pmo) { if (!cvReady) FindCVars(); return Live(pmo); }
+
+	// ---- THE BODY'S FRAME, ONCE A TIC, FOR THE BODY AND FOR WHAT HANGS ON IT (2026-12-21, the owner: "we want the
+	// holsters on body now"). Where the eyes, the neck and the heading are and how big the body is. The holster code
+	// asks first (rig.zs WorldTick, right after its heading is turned), the body is then built from the same numbers,
+	// so a holster and the hip under it are placed from one neck in one tic.
+	transient int frTic;
+	transient int frN;      // how many times it was solved: whoever keeps a point of it looks here (body.zs At)
+	transient double frPs, frCm, frS, frHy, frHp, frFloorZ;
+	transient bool frVr, frRig;
+	transient double frStandM;
+	transient Vector3 frEye, frBodyRef, frNeck, frOrigin;
+
+	// Where the body's eyes are when it looks level, in the map: the point every place on the rig is measured from
+	// (body.zs At). False when no body is shown for this pawn: the place then hangs from the head as it always did.
+	bool, Vector3 PinOrigin(PlayerPawn pmo)
+	{
+		if (!cvReady) FindCVars();
+		if (!Live(pmo)) return false, (0, 0, 0);
+		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
+		return true, frOrigin;
+	}
+
+	void FrameNow(PlayerPawn pmo)
+	{
+		if (!cvReady) FindCVars();
+		if (Live(pmo)) SolveFrame(pmo.player, pmo);
+	}
+
+	private void SolveFrame(PlayerInfo p, PlayerPawn pmo)
+	{
+		double ps = Level.pixelstretch;
+		if (ps <= 0.01) ps = 1.2;
+		double vu = F(cvVu, 34.0);
+		if (vu <= 1.0) vu = 34.0;
+		double cm = vu / 100.0;
+
+		// ---- the eye, in visual space
+		bool vr = p.PlayInVR;
+		double standM;
+		double eyeZ;
+		if (vr)
+		{
+			double hmdM = pmo.HmdPosition.y + F(cvHAdj, 0.0);
+			if (hmdM < 0.3)                                   // no sample yet
+			{
+				if (lastHmd > 0.3) hmdM = lastHmd;
+				else hmdM = 1.6;
+			}
+			lastHmd = hmdM;
+			double hmdU = hmdM * vu;
+			// the same floor the engine hangs the hands from (hw_openxrdevice.cpp:593-596, :158-171)
+			double feet;
+			if (B(cvCrouchBtn, true)) feet = (p.viewz - pmo.ViewHeight) * ps;
+			else feet = p.viewz * ps - hmdU;
+			eyeZ = feet + hmdU;
+			if (standEye < 1.5) standEye = 1.5;
+			if (hmdM > standEye && hmdM < 2.3) standEye = hmdM;
+			standM = standEye;
+		}
+		else
+		{
+			// no headset: stand the body under the ordinary view, so it can be looked at with the chase camera
+			eyeZ = p.viewz * ps;
+			standM = (pmo.ViewHeight * ps) / vu;
+		}
+		double eyeCm = F(cvEye, 0.0);
+		if (eyeCm > 50.0) standM = eyeCm / 100.0;
+		double s = standM * vu / RSQAV_C.EYEHEIGHT;
+
+		Vector3 eye = (pmo.pos.x, pmo.pos.y, eyeZ);
+		Vector3 bodyRef = (pmo.pos.x, pmo.pos.y, p.viewz * ps);       // what the hands hang off (RSQTR_HandSync.Body)
+		double floorZ = pmo.pos.z * ps;
+		double hy = pmo.angle;
+		double hp = clamp(HeadPitch(pmo), -89.0, 89.0);
+
+		// ---- the body's heading: the rig's when it is loaded, else the head's past a dead band
+		double ry = RigYaw(pmo);
+		if (ry < 900.0)
+		{
+			bodyYaw = ry;
+			hasBodyYaw = true;
+		}
+		else
+		{
+			double turn = F(cvTurn, 35.0);
+			if (!hasBodyYaw) { bodyYaw = hy; hasBodyYaw = true; }
+			double dy = RSQAV_M.Wrap(hy - bodyYaw);
+			if (abs(dy) > turn)
+			{
+				if (dy > 0) bodyYaw = RSQAV_M.Wrap(bodyYaw + dy - turn);
+				else bodyYaw = RSQAV_M.Wrap(bodyYaw + dy + turn);
+			}
+		}
+		double by = bodyYaw;
+		Vector3 fw = (cos(by), sin(by), 0);
+		Vector3 lf = (-fw.y, fw.x, 0);
+		Vector3 up = (0, 0, 1);
+
+		// ---- the neck hangs behind and below the eyes; half the head's pitch, because a neck bends along its length
+		Vector3 nx = RSQAV_M.AxX(hy, hp * 0.5);
+		Vector3 nz = RSQAV_M.AxZ(hy, hp * 0.5, 0);
+		Vector3 e = RSQAV_C.Eye();
+		frNeck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
+		frPs = ps; frCm = cm; frS = s; frHy = hy; frHp = hp; frFloorZ = floorZ; frVr = vr; frEye = eye; frBodyRef = bodyRef;
+		frRig = ry < 900.0; frStandM = standM;
+		// the level-eye point, in the map: the neck with the eye's rest offset put back along the body's own heading
+		double of = e.x * s + F(cvBack, 6.0) * cm;
+		frOrigin = (frNeck.x + fw.x * of, frNeck.y + fw.y * of, (frNeck.z + e.z * s + F(cvDown, 0.0) * cm) / ps);
+		frTic = level.maptime + 1;      // + 1: 0 is 'never', and the map's first tic is 0
+		frN++;
+	}
+
+	private void SolveBody(PlayerInfo p, PlayerPawn pmo)
+	{
+		if (frTic != level.maptime + 1) SolveFrame(p, pmo);
+		double ps = frPs, cm = frCm, s = frS, hy = frHy, hp = frHp, floorZ = frFloorZ;
+		bool vr = frVr;
+		Vector3 eye = frEye, bodyRef = frBodyRef, neck = frNeck;
+		double by = bodyYaw;
+		Vector3 fw = (cos(by), sin(by), 0);
+		Vector3 lf = (-fw.y, fw.x, 0);
+		Vector3 up = (0, 0, 1);
+
+		// this tic's view, for the cull. Only your own eyes: a chase camera or another camera sees the whole body.
+		cullOn = vr && B(cvCull, true) && p.camera == pmo && (p.cheats & CF_CHASECAM) == 0;
+		cullEye = eye;
+		cullDir = (cos(hp) * cos(hy), cos(hp) * sin(hy), -sin(hp));
+		cullCos = cos(clamp(F(cvCullFov, 108.0) * 0.5 + CULL_SLACK, 30.0, 180.0));
+		Look(pmo);
+		tests = 0;
+
+		bool wantTorso = B(cvTorso, true);
+		bool wantArms = B(cvArms, true);
+		bool wantHands = B(cvHands, true);
+		bool wantLegs = B(cvLegs, true) && RSQAV_Own.Legs(p);
+
+		if (wantTorso)
+		{
+			// THE TORSO FADES AS YOU LOOK DOWN, the rig's own rule and numbers (vest.zs FADE_FROM, FADE_TO): solid
+			// to 10 degrees of head pitch, down to rsqav_torso_fade by 35. A chest this deep fills the view otherwise.
+			double low = clamp(F(cvFade, 0.2), 0.0, 1.0);
+			torsoFade = 1.0 - clamp((hp - 10.0) / 25.0, 0.0, 1.0) * (1.0 - low);
+			Place(P_TORSO, neck, by, 0, 0, s, ps);
+			let t = parts[P_TORSO];
+			if (t != null)
+			{
+				if (torsoFade > 0.99) t.A_SetRenderStyle(1.0, STYLE_Normal);
+				else t.A_SetRenderStyle(torsoFade, STYLE_Translucent);
+			}
+			Place(P_COLLAR, neck, by, 0, 0, s, ps);
+			Place(P_HEAD, neck, hy, hp, 0, s, ps);
+			PawnInMirrors(pmo, true);
+		}
+		else
+		{
+			Drop(P_TORSO); Drop(P_COLLAR); Drop(P_HEAD);
+			PawnInMirrors(pmo, false);
+		}
+
+		// ---- hands and arms
+		// Tracked this tic? Not on the first tic after a load, and with a menu open both hands sit on the
+		// body-centred fallback, which is the same point (survey 27_VR_LAYER 4.4).
+		bool tracked = vr && pmo.OverrideAttackPosDir && (pmo.AttackPos - pmo.OffhandPos).Length() > 0.05;
+		bool rightMain = true;
+		if (cvScheme != null && cvScheme.GetInt() >= 10) rightMain = false;
+		double lead = clamp(F(cvPredict, 1.0), 0.0, 2.0);
+
+		for (int sd = 0; sd < 2; sd++)
+		{
+			double sign = sd == 0 ? -1.0 : 1.0;
+			int pUArm = sd == 0 ? P_UARM_R : P_UARM_L;
+			int pFArm = sd == 0 ? P_FARM_R : P_FARM_L;
+			int pHand = sd == 0 ? P_HAND_R : P_HAND_L;
+			int role = (sd == 0) == rightMain ? 0 : 1;       // 0 the main hand, 1 the other
+			if (!wantArms && !wantHands)
+			{
+				Drop(pUArm); Drop(pFArm); Drop(pHand);
+				RSQAV_ArmNow.Show(p, null, role, false, 0);
+				continue;
+			}
+
+			Vector3 shc = RSQAV_C.Shoulder(sd);
+			Vector3 sh = neck + (fw * shc.x + lf * shc.y + up * shc.z) * s;
+			Vector3 handPos;
+			double ha, hpi, hr;
+			int pose = 1;                                    // relax
+			int gun = -1;                                    // a line of RSQAVHND: the gun in this hand draws its own
+			int srcMode = 0;                                 // a set that says where this hand is, this tic (RSQAV_WristSource)
+			Vector3 srcAt;
+			Vector3 gunAt, gunX, gunY, gunZ;
+			if (!tracked)
+			{
+				// nothing to follow: hang the arm at the side
+				handPos = sh + (fw * 2.0 + lf * (sign * 3.0) - up * 21.0) * s;
+				ha = by; hpi = 80.0; hr = 0;
+				hasPrevRel[sd] = false;
+			}
+			else
+			{
+				bool isMain = (sd == 0) == rightMain;
+				Vector3 raw;
+				double cy, cp, cr;
+				// As a world actor, the controller's frame is angle + 90, minus pitch, and the roll (checked on the
+				// rig against the weapon the engine draws there; hw_openxrdevice.cpp:446-466).
+				// The position goes through the series' hand sync: the field is only as fresh as the last FRAME,
+				// and the pawn has walked on since (handsync.zs).
+				for (int k = 0; k < wristSrc.Size() && srcMode == 0; k++)
+				{
+					if (wristSrc[k] != null) [srcMode, srcAt] = wristSrc[k].Wrist(p, isMain ? 0 : 1);
+				}
+				gun = srcMode == 0 ? GunHand(p, isMain ? 0 : 1) : -1;
+				if (isMain) srcWas0 = srcMode; else srcWas1 = srcMode;
+				int asked = -1;
+				if (gun >= 0 && gunPose[gun] >= 0)
+				{
+					asked = gunPose[gun];                    // this body's own hand, in the pose the gun asks for
+					gun = -1;
+				}
+				if (isMain)
+				{
+					raw = RSQTR_HandSync.Fix(pmo, pmo.AttackPos, 0);
+					cy = pmo.AttackAngle + 90.0; cp = -pmo.AttackPitch; cr = RSQAV_M.ROLL_SIGN * pmo.AttackRoll;
+					if (p.ReadyWeapon != null) pose = 2;     // grip
+				}
+				else
+				{
+					raw = RSQTR_HandSync.Fix(pmo, pmo.OffhandPos, 1);
+					cy = pmo.OffhandAngle + 90.0; cp = -pmo.OffhandPitch; cr = RSQAV_M.ROLL_SIGN * pmo.OffhandRoll;
+					if (p.OffhandWeapon != null) pose = 2;
+				}
+				if (asked >= 0) pose = asked;
+				Vector3 hv = (raw.x, raw.y, raw.z * ps);
+
+				// lead the hand by its own last movement, measured against the body so walking is not counted
+				Vector3 rel = hv - bodyRef;
+				Vector3 prevRel = prevRel0;
+				if (sd == 1) prevRel = prevRel1;
+				if (hasPrevRel[sd] && lead > 0)
+				{
+					Vector3 dv = rel - prevRel;
+					if (dv.Length() < 40.0)
+					{
+						hv += dv * lead;
+						// the angles too, except near straight up or down, where yaw and roll stop meaning much
+						if (abs(cp) < 70.0)
+						{
+							double dyaw = clamp(RSQAV_M.Wrap(cy - prevYaw[sd]), -30.0, 30.0);
+							double dpit = clamp(RSQAV_M.Wrap(cp - prevPitch[sd]), -30.0, 30.0);
+							double drol = clamp(RSQAV_M.Wrap(cr - prevRoll[sd]), -30.0, 30.0);
+							prevYaw[sd] = cy; prevPitch[sd] = cp; prevRoll[sd] = cr;
+							cy += dyaw * lead;
+							cp += dpit * lead;
+							cr += drol * lead;
+						}
+						else
+						{
+							prevYaw[sd] = cy; prevPitch[sd] = cp; prevRoll[sd] = cr;
+						}
+					}
+				}
+				else
+				{
+					prevYaw[sd] = cy; prevPitch[sd] = cp; prevRoll[sd] = cr;
+				}
+				if (sd == 0) prevRel0 = rel; else prevRel1 = rel;
+				hasPrevRel[sd] = true;
+
+				Vector3 cx = RSQAV_M.AxX(cy, cp);
+				Vector3 cyv = RSQAV_M.AxY(cy, cp, cr);
+				Vector3 cz = RSQAV_M.AxZ(cy, cp, cr);
+				gunAt = hv; gunX = cx; gunY = cyv; gunZ = cz;        // the controller itself, for a gun's own wrist (below)
+				if (sd == 0) { ctlAt0 = hv; ctlX0 = cx; ctlY0 = cyv; ctlZ0 = cz; ctlHas0 = true; }
+				else { ctlAt1 = hv; ctlX1 = cx; ctlY1 = cyv; ctlZ1 = cz; ctlHas1 = true; }
+				handPos = hv + cx * (F(cvGF, 0.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, 0.0) * cm);       // the hand piece is made in the controller's own frame: these only tune it
+				ha = cy - sign * F(cvHY, 0.0);
+				hpi = cp + F(cvHP, 0.0);
+				hr = cr - sign * F(cvHR, 0.0);
+			}
+
+			Vector3 ax = RSQAV_M.AxX(ha, hpi);
+			Vector3 ay = RSQAV_M.AxY(ha, hpi, hr);
+			Vector3 az = RSQAV_M.AxZ(ha, hpi, hr);
+			Vector3 wr = RSQAV_C.Wrist(sd);
+			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * s;
+			if (gun >= 0)
+			{
+				// the set's own hand is on the gun: the forearm goes to the wrist the set gave, in centimetres in the
+				// controller's frame, sized as the engine sizes a held model (a right hand's; the left is its mirror)
+				double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
+				wrist = gunAt + (gunX * gunWrist[gun * 3] + gunY * (gunWrist[gun * 3 + 1] * (sd == 0 ? 1.0 : -1.0)) + gunZ * gunWrist[gun * 3 + 2]) * hs;
+			}
+			else if (srcMode == 1)
+			{
+				double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
+				wrist = gunAt + (gunX * srcAt.x + gunY * (srcAt.y * (sd == 0 ? 1.0 : -1.0)) + gunZ * srcAt.z) * hs;
+			}
+			else if (srcMode == 2 && (sd == 0 ? ctlHas1 : ctlHas0))
+			{
+				// this hand is drawn on the other hand's controller (it has come to the gun): the arm goes there.
+				// When the other hand is the left one its frame is from the tic before: it is worked out second.
+				double hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0);
+				if (sd == 0) wrist = ctlAt1 + (ctlX1 * srcAt.x - ctlY1 * srcAt.y + ctlZ1 * srcAt.z) * hs;
+				else wrist = ctlAt0 + (ctlX0 * srcAt.x + ctlY0 * srcAt.y + ctlZ0 * srcAt.z) * hs;
+			}
+
+			// a shoulder shrugs toward a reach it cannot quite make
+			Vector3 w = wrist - sh;
+			double d = w.Length();
+			double full = arm[sd].l1 + arm[sd].l2;
+			double lk = max(1.0, ARM_PERSON * RSQAV_C.EYEHEIGHT / full);
+			double over = d - full * s * lk * 0.985;
+			if (over > 0 && d > 0.001)
+			{
+				sh += (w / d) * min(over, 2.2 * s);
+				over -= 2.2 * s;
+				if (over > 0) lk = min(lk + over / (full * s * 0.985), lk * ARM_STRETCH);
+			}
+
+			// where the elbow wants to be: down, out and a little back, and it follows the hand's own roll
+			Vector3 hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45;
+			// two passes: the forearm's twist needs the forearm, which needs the solve
+			arm[sd].Solve(sh, wrist, hint, s * lk, 0);
+			Vector3 kh = RSQAV_C.HandHinge(sd);
+			double tw = clamp(arm[sd].HandTwist(ax * kh.x + ay * kh.y + az * kh.z), -120.0, 120.0);
+			arm[sd].Solve(sh, wrist, hint, s * lk, tw * 0.5);
+
+			if (wantArms)
+			{
+				Place(pUArm, sh, arm[sd].upper.angle, arm[sd].upper.pitch, arm[sd].upper.roll, s, ps, lk);
+				Place(pFArm, arm[sd].mid, arm[sd].lower.angle, arm[sd].lower.pitch, arm[sd].lower.roll, s, ps, lk);
+			}
+			else
+			{
+				Drop(pUArm); Drop(pFArm);
+			}
+
+			// THE ARM AS LAYERS OF THE WEAPON IN THE HAND, where that weapon can (armlayer.zs): what the frames in between need
+			// is kept, and the two actors are left to the mirrors
+			Weapon hw = role == 0 ? p.ReadyWeapon : p.OffhandWeapon;
+			bool lay = wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0) && B(cvArmLayer, true) && !hw.bNoAutoReverse && RSQAV_Own.ArmLayer(p, hw, role);
+			if (armNow[role] == null) armNow[role] = new("RSQAV_ArmNow");
+			let an = armNow[role];
+			if (!lay || an.left != (sd == 1)) an.has = false;
+			an.on = lay;
+			if (lay)
+			{
+				an.hand = role; an.from = srcMode == 2 ? 1 - role : role;
+				an.left = sd == 1; an.fromLeft = (srcMode == 2) != an.left;
+				an.cm = cm; an.hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0); an.ps = ps;
+				double ref = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT * an.hs;      // a model unit of the arm, as the layers' models have it
+				double len = an.Length(s * lk / ref) * ref;
+				an.l1 = arm[sd].l1 * len; an.l2 = arm[sd].l2 * len;
+				Vector3 at = srcAt;
+				if (gun >= 0) at = (gunWrist[gun * 3], gunWrist[gun * 3 + 1], gunWrist[gun * 3 + 2]);
+				an.Keep(sh, hint, at, tw * 0.5);
+				if (parts[pUArm] != null) parts[pUArm].bOnlyVisibleInMirrors = true;
+				if (parts[pFArm] != null) parts[pFArm].bOnlyVisibleInMirrors = true;
+				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
+			}
+			RSQAV_ArmNow.Show(p, hw, role, lay, an.frame);
+
+			if (wantHands)
+			{
+				// A weapon that draws the hand itself (a wrist line of RSQAVHND): the engine draws no held model in a
+				// mirror, so there this piece stands in for it, closed, and only there.
+				Place(pHand, handPos, ha, hpi, hr, s, ps);
+				if (parts[pHand] != null)
+				{
+					parts[pHand].frame = RSQAV_Own.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose);
+					if (gun >= 0 || srcMode > 0) parts[pHand].bOnlyVisibleInMirrors = true;
+				}
+			}
+			else Drop(pHand);
+		}
+
+		// ---- legs: a walk cycle driven by how far the body has moved, feet under the hips when it stands still
+		Vector3 vel = (0, 0, 0);
+		if (hasLastPawn)
+		{
+			vel = (pmo.pos.x - lastPawn.x, pmo.pos.y - lastPawn.y, 0);
+			if (vel.Length() > 64.0) vel = (0, 0, 0);       // a teleport is not a stride
+		}
+		lastPawn = pmo.pos;
+		hasLastPawn = true;
+		double sp = vel.Length();
+		if (sp > 0.3) gaitDir = vel / sp;
+		gaitAmp += (min(sp * 2.2, 9.0 * s) - gaitAmp) * 0.35;
+		gaitPhase = (gaitPhase + sp / (22.0 * s) * 180.0) % 360.0;
+
+		for (int sd = 0; sd < 2; sd++)
+		{
+			double sign = sd == 0 ? -1.0 : 1.0;
+			int pThigh = sd == 0 ? P_THIGH_R : P_THIGH_L;
+			int pShin = sd == 0 ? P_SHIN_R : P_SHIN_L;
+			int pFoot = sd == 0 ? P_FOOT_R : P_FOOT_L;
+			if (!wantLegs)
+			{
+				Drop(pThigh); Drop(pShin); Drop(pFoot);
+				continue;
+			}
+			Vector3 hipC = RSQAV_C.Hip(sd);
+			Vector3 hip = neck + (fw * hipC.x + lf * hipC.y + up * hipC.z) * s;
+			Vector3 fr = RSQAV_C.FootRest(sd);
+			Vector3 rest = neck + (fw * fr.x + lf * fr.y + up * fr.z) * s;
+			double ph = gaitPhase + (sd == 0 ? 0.0 : 180.0);
+			double swing = gaitAmp * sin(ph);
+			double lift = max(0.0, cos(ph)) * gaitAmp * 0.35;
+			Vector3 ankle = (rest.x, rest.y, floorZ + RSQAV_C.Ankle(sd) * s + lift) + gaitDir * swing;
+			double fyaw = by + sign * 7.0;
+			Vector3 ff = (cos(fyaw), sin(fyaw), 0);
+			Vector3 hint = ff + fw * 0.25 + lf * (sign * 0.12);     // knees point where the feet point
+			leg[sd].Solve(hip, ankle, hint, s, 0);
+
+			Place(pThigh, hip, leg[sd].upper.angle, leg[sd].upper.pitch, leg[sd].upper.roll, s, ps);
+			Place(pShin, leg[sd].mid, leg[sd].lower.angle, leg[sd].lower.pitch, leg[sd].lower.roll, s, ps);
+			Place(pFoot, leg[sd].end, fyaw, 0, 0, s, ps);
+		}
+
+		if (B(cvDebug, false) && (Level.maptime % 35) == 0)
+		{
+			// every piece on the map, counted: more than this handler made means a load or a map change left some behind
+			int n = 0;
+			let it = ThinkerIterator.Create("RSQAV_Part");
+			while (it.Next() != null) n++;
+			int shown = 0;
+			for (int i = 0; i < P_COUNT; i++)
+			{
+				if (parts[i] != null && !parts[i].bOnlyVisibleInMirrors) shown++;
+			}
+			int np = 0;
+			for (int i = 0; i < P_COUNT; i++)
+			{
+				if (pulse[i] != null) np++;
+			}
+			Console.Printf("RSQ_Avatar: tic %.0f us, in view %d of %d pieces, %d sphere tests, head pitch %.0f (pawn %.0f), blue %d, red copies %d, gun's own hand: main %d off %d",
+				costN > 0 ? costMs * 1000.0 / costN : 0.0, shown, P_COUNT, tests, hp, pmo.pitch,
+				armored, np, gunFound[0] >= 0, gunFound[1] >= 0);
+			costMs = 0; costN = 0;
+			Console.Printf("RSQ_Avatar: hands main %s source %d, off %s source %d", p.ReadyWeapon != null ? p.ReadyWeapon.GetClassName() : 'none', srcWas0,
+				p.OffhandWeapon != null ? p.OffhandWeapon.GetClassName() : 'none', srcWas1);
+			Console.Printf("RSQ_Avatar: pieces %d vr %d tracked %d rig %d scale %.3f stand %.2fm yaw %.0f | arm r upper (%.0f %.0f %.0f) fore (%.0f %.0f %.0f) | leg r upper (%.0f %.0f %.0f)",
+				n, vr, tracked, frRig, s, frStandM, by,
+				arm[0].upper.angle, arm[0].upper.pitch, arm[0].upper.roll, arm[0].lower.angle, arm[0].lower.pitch, arm[0].lower.roll,
+				leg[0].upper.angle, leg[0].upper.pitch, leg[0].upper.roll);
+		}
+	}
+
+	// THE BENCH (rsqav_bench, test only). One piece alone, hung in front of the pawn at the angles the
+	// rsqav_bench_* settings give, at scale 1. It is how the angle conventions in math.zs were checked against the
+	// engine on the series' test rig, piece by piece, instead of trusted.
+	private void Bench(PlayerPawn pmo, int i)
+	{
+		for (int k = 0; k < P_COUNT; k++)
+		{
+			if (k != i) Drop(k);
+		}
+		double ps = Level.pixelstretch;
+		if (ps <= 0.01) ps = 1.2;
+		double d = F(cvBD, 50.0);
+		Vector3 at = (pmo.pos.x + cos(pmo.angle) * d, pmo.pos.y + sin(pmo.angle) * d, (pmo.pos.z + 40.0) * ps);
+		cullOn = false;
+		Look(pmo);
+		pulseAlpha = 0;
+		Place(i, at, pmo.angle + F(cvBA, 0.0), F(cvBP, 0.0), F(cvBR, 0.0), 1.0, ps);
+		let a = parts[i];
+		if (a != null && (i == P_HAND_R || i == P_HAND_L)) a.frame = RSQAV_Own.HandFrame(clamp(cvBF ? cvBF.GetInt() : 0, 0, 25));
+	}
+}
+
+// A BODY IS WORN, for other mods: RSQ Tactical Rig takes its own torso and helmet off while one is (vest.zs, 2026-12-22). Found by the
+// "RSQ_BodyWorn" in its name, which every pack's copy keeps: GetInt("worn", "", 0, 0, pawn) is 1 while this body stands on that pawn.
+class RSQAV_RSQ_BodyWorn : Service
+{
+	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		let h = RSQAV_Handler(EventHandler.Find("RSQAV_Handler"));
+		return request == "worn" && h && h.Worn(PlayerPawn(objectArg)) ? 1 : 0;
+	}
+}

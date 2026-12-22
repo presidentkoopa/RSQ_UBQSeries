@@ -63,14 +63,18 @@ OptionMenu "RSQGO_Options"
 	Option "Lost Soul Trails", "rsqgo_fx_souls", "OnOff"
 	// tip: Brutal Doom's hidden counters on every monster and corpse stop ticking; they work exactly as before. Off is Brutal Doom's own.
 	Option "Park Tokens", "rsqgo_up_tokens", "OnOff"
-	// tip: Brutal Doom's grass, wrecks, torch poles and pickups that never move stop ticking until hit, moved or picked up. Off is Brutal Doom's own.
+	// tip: Grass, trees, wrecks, torches, lanterns and pickups that only stand there stop ticking until hit, moved or picked up; torches and lanterns still flicker. Brutal Doom's, and the scenery of the other games it knows. Off is the game's own.
 	Option "Park Still Things", "rsqgo_up_still", "OnOff"
 	// tip: Lamps, burning tires, barrels and pickups that keep spawning flares rest where no player could see them, and wake in sight. Off is Brutal Doom's own.
 	Option "Park Unseen Emitters", "rsqgo_up_unseen", "OnOff"
-	// tip: Brutal Doom's resting bone dust and distant gunfire sounds sleep until their frame runs out, then go as before. Off is Brutal Doom's own.
+	// tip: Resting gibs, casings, blood and dust sleep until their frame runs out, then go on as before. Brutal Doom's, and the other games it knows. Off is the game's own.
 	Option "Sleep Through Rests", "rsqgo_up_rests", "OnOff"
-	// tip: Brutal Doom's head hitboxes rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is Brutal Doom's own.
+	// tip: Head hitboxes (Brutal Doom's and Venturous') rest while their monster stands still and follow it again the moment it moves; head shots count exactly as before. Off is the game's own.
 	Option "Park Head Boxes", "rsqgo_up_heads", "OnOff"
+	// tip: Smoke, sparks, rain and splashes that no player could see are not made, and what makes them rests until you are near or it is in sight. For the games not built on Brutal Doom. Off is the game's own.
+	Option "Skip Unseen Effects", "rsqgo_lfx_unseen", "OnOff"
+	// tip: Wardusted's gun smoke is drawn with a few light sprites instead of hundreds of objects; it looks a little simpler up close. Off is the game's own.
+	Option "Light Gun Smoke", "rsqgo_lfx_smoke", "OnOff"
 	StaticText " "
 	// tip: Blood level, particle budgets, the frame-time guard, residue budgets and the debug log.
 	Submenu "Test and Debug", "RSQGO_Test"

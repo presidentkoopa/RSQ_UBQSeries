@@ -118,7 +118,7 @@ class RSQTR_MirrorBody : EventHandler
 	{
 		let p = players[consoleplayer];
 		let pmo = p ? p.mo : null;
-		bool want = pmo && pmo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true) && RSQTR_Rig.Flag("rsqtr_vest", p, false);
+		bool want = pmo && pmo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true) && RSQTR_Rig.Flag("rsqtr_vest", p, false) && !RSQTR_BodyService.Other(pmo);
 		// THE RIG'S OWN MIRROR SHOWS WHAT YOU HOLD (owner 2026-12-15 03:42: "it would be extremely helpful if we could see
 		// weapons in hand in mirror"): while the copy of you stands (RSQTR_Mirror.upTic: the Mirror, Show On My Body, the
 		// Tutorial's figure) the stand-ins are made with the torso off too, and the copy wears their reflections

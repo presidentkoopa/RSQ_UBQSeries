@@ -17,6 +17,8 @@ M={ # folder: (title, sprite prefix, colour)
 # the other READMEs (key: title, sprite, colour)
 'MonsterRecolour':('RSQ MONSTER RECOLOUR','CYBR','red'),'GNRC_Reloaded':('GNRC RELOADED VR','CPOS','yellow'),'WoS_Reloaded':('WOS RELOADED','SPOS','purple'),
 'WADs':('WADS','SARG','green'),
+# RSQ Avatar (2026-12-21): the player's own sprite, since the mod is the player's body
+'Avatar':('RSQ AVATAR','PLAY','cyan'),
 # the FX Lab packs and Vanilla+ (2026-12-15)
 'FXLabGuns':('RSQ FX LAB GUNS','CPOS','fireblu'),'FXLabHits':('RSQ FX LAB HITS','HEAD','red'),'FXLabEnemies':('RSQ FX LAB ENEMIES','BOSS','abyss'),
 'GITDExperimental':('GLOW IN THE DARK EXPERIMENTAL','PAIN','cyan'),'Environment':('RSQ ENVIRONMENT','HEAD','cyan'),'Droplets':('RSQ DROPLETS','CPOS','red'),'TextureLights':('RSQ TEXTURE LIGHTS','PAIN','yellow'),'VanillaPlus':('VANILLA PLUS','SPOS','green'),'Renders':('RENDERS','HEAD','red'),'TestRig':('TESTRIG','BSPI','cyan'),'front':('RSQ UBQ SERIES','TROO','yellow')}
