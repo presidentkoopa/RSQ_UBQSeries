@@ -138,6 +138,28 @@ class GP_Probe : EventHandler
 		Console.Printf("GP %d killall %d monsters", level.maptime, mons.Size());
 	}
 
+	// gp_heads:<class>: every head box of that class, parked or not, is shot once; then gp_headsafter counts
+	Array<Actor> hdM; int hdParked;
+	void Heads(Name cls)
+	{
+		if (cls == 'after')
+		{
+			int dead = 0;
+			for (int i = 0; i < hdM.Size(); i++) if (!hdM[i] || hdM[i].health <= 0) dead++;
+			Console.Printf("GP HEADS %d shot (%d of them parked), %d of their monsters dead", hdM.Size(), hdParked, dead);
+			return;
+		}
+		hdM.Clear(); hdParked = 0;
+		Array<Actor> b;
+		for (int pass = 0; pass < 2; pass++)
+		{
+			let it = pass ? ThinkerIterator.Create('Actor', 26) : ThinkerIterator.Create('Actor');
+			Actor m;
+			while (m = Actor(it.Next())) if (m.GetClassName() == cls && m.master) { b.Push(m); hdM.Push(m.master); if (pass) hdParked++; }
+		}
+		for (int i = 0; i < b.Size(); i++) b[i].DamageMobj(players[0].mo, players[0].mo, 1000, 'None');
+	}
+
 	int sumEvery;
 	int killAt, killHit, killWatch;                 // gp_killat:<map tic>:<hit tics>:<watch tics>: gp_killall on that very tic
 	Name dumpCls; int dump0, dump1;                 // gp_dump:<class>:<from tic>:<to tic>: every one of it, every tic
@@ -361,6 +383,7 @@ class GP_Probe : EventHandler
 		}
 		if (a[0] == "gp_census") { Census(); return; }
 		if (a[0] == "gp_cost") { Cost(); return; }
+		if (a[0] == "gp_heads") { Heads(a[1]); return; }
 		if (a[0] == "gp_killat") { killAt = a[1].ToInt(); killHit = a[2].ToInt(); killWatch = a[3].ToInt(); return; }
 		if (a[0] == "gp_dump") { dumpCls = a[1]; dump0 = a[2].ToInt(); dump1 = a[3].ToInt(); return; }
 		if (a[0] == "gp_sum") { sumEvery = a[1].ToInt(); return; }

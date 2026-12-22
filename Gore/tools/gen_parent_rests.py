@@ -7,7 +7,7 @@ showed what they share: most of what ticks is standing still (Golden Souls 2 MAP
 frame; Castlevania MAP01: 1,540 of 1,790), and torches, candles and lanterns that only change frame.
 
 One line a class, by what its own actor may do (zscript/rsqgo/prests.zs):
-  1  sleep through a timed frame of 20+ tics (not SOLID: a gib, a casing, a blood spot)
+  1  sleep through a timed frame of 8+ tics (not SOLID: a gib, a casing, a blood spot)
   2  sleep on a -1 frame (scenery, wrecks, gibs)
   4  sleep in a loop of frames with no action: every such loop the class has; the manager shows the frames on time
   8  the same, only the loop its Spawn state runs into (its other loops do something)
@@ -39,7 +39,7 @@ import gen_parent_blood as gb  # noqa: E402
 
 GORE = os.path.dirname(HERE)
 OUT_ZS = os.path.join(GORE, 'zscript', 'rsqgo', 'parents_rests.zs')
-REST_MIN = 20
+REST_MIN = 8                    # prests.zs PR_MIN2
 # key, title, packs in load order (the map pack last: its scripts are read, too), preferred marker
 GAMES = (
     ('CV', "Castlevania: Simon's Destiny", ('cv.ipk3',), 'CVGrass1'),
@@ -53,7 +53,8 @@ GAMES = (
     ('ASH3', 'Ashes Hard Reset 1.05', ('ash3.pk3',), ''),
 )
 # flown straight, harming nothing: their end is one trace, their flight the engine's cheapest (prests.zs PrStreak)
-STREAKS = {'VENT': ('Speedline',), 'AE': ('YellowProjectile1', 'BlueProjectile1', 'RedProjectile1')}
+# (Aliens Eradication's beacon beams were tried and left: they live 4 tics, so the trace costs what it saves)
+STREAKS = {'VENT': ('Speedline',)}
 # head hitboxes that warp onto their master every tic (upkeep.zs HbTick): parked while the monster stands still
 HEADS = {'VENT': ('HeadshotHitbox', 'HeadshotHitboxHigher', 'HeadshotHitboxHigherRiccochet', 'FlamerTankHitbox')}
 NO_KINDS = ('inventory', 'playerpawn', 'dynamiclight', 'sectoraction', 'mapspot', 'ambientsound', 'soundsequence',
@@ -329,10 +330,13 @@ def classify(paths, eng0, lights_pk3):
             bads = {key: plain_cycle(w, k, c, gl, mod) for key, c in cycles.items()}
             sp = w.find_label(k, 'spawn')
             sc = cycle_from(w, (sp[0], sp[1][1])) if sp and sp[1][0] == 'idx' else None
-            if not any(bads.values()):
+            flight = fl.get('missile') and sc and set(cycles) == {tuple(sorted(sc))}
+            if flight:
+                why.append('its only loop is its flight')      # never still in it: watching for that is all cost
+            elif not any(bads.values()):
                 bits |= 4
                 why.append('loops: %d, no action' % len(cycles))
-            elif sc and not bads[tuple(sorted(sc))]:
+            elif sc and not fl.get('missile') and not bads[tuple(sorted(sc))]:
                 bits |= 8
                 why.append('its Spawn loop only')
             else:

@@ -344,7 +344,8 @@ class RSQGO_Manager : EventHandler
 		return bdSeen == 2;
 	}
 
-	override void CheckReplacement(ReplaceEvent e)
+	// asked by RSQGO_Take (below) for every spawn
+	void Take(ReplaceEvent e)
 	{
 		if (bdSeen == 1 && prSeen && !prZbh) return;    // neither Brutal Doom nor ZBloody Hell: nothing to replace
 		if (!e.Replacee) return;
@@ -599,5 +600,26 @@ class RSQGO_Manager : EventHandler
 		statTake.Clear();
 		statTakeAll = statParticles = statAvoided = statSpots = statQueued = statCulled = 0;
 		statMs = 0;
+	}
+}
+
+// The spawns' ear (2026-12-22). A handler that listens to CheckReplacement or WorldThingSpawned is called for every
+// spawn, about 1.5 us each; Aliens Eradication spawns 50 things a tic (rain, sparks, beacon beams), and there the three
+// ears cost more than the sleep saved. So this one is apart from the manager, and where nothing can be replaced (no Brutal
+// Doom, no ZBloody Hell) it takes itself off the list once the map is up. Every new map makes it anew.
+class RSQGO_Take : EventHandler
+{
+	transient RSQGO_Manager m;
+
+	override void CheckReplacement(ReplaceEvent e)
+	{
+		if (!m) m = RSQGO_Manager.Get();
+		if (m) m.Take(e);
+	}
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!m) m = RSQGO_Manager.Get();
+		if (m && !m.BdHere() && !(m.PrActive() && m.prZbh)) Destroy();
 	}
 }

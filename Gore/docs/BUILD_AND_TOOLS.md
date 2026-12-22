@@ -162,3 +162,71 @@ every 35 tics of handler + thinker ms, actors alive and asleep, spawns; gp_tally
 frame-change traces, gp_lift, gp_zs), make_map.py (GPARENA, the 4096-unit room; `lift` adds a tagged lift),
 zbh.sh / bloom.sh (the load orders; Bloom needs a rig-only pass-through shader pk3 after it), summ.py (the fight
 and after-fight averages), trcheck.py (every traced frame must end on its own tic).
+
+## Games not built on Brutal Doom, and Brutal Doom 22's second pass (2026-12-22)
+
+Owner 2026-12-22: RSQ Optimization on Castlevania, Venturous, Wardusted, Golden Souls 1 and 2, Aliens Eradication and
+Ashes, and Brutal Doom 22 again "to see what we missed".
+
+```
+python3 -I Gore/tools/gen_parent_rests.py <game folder> <qzdoom.pk3> <lights.pk3>
+```
+
+- **gen_parent_rests.py** reads each game's DECORATE, ZScript, GLDEFS, MODELDEF and compiled ACS (the packs under the names
+  in its GAMES table) and writes `zscript/rsqgo/parents_rests.zs` and `generated/parent_rests_<game>.txt`: what each
+  class may sleep through, or why it stays awake. A class a script could look for is never listed: sleeping actors are
+  not in the lists such a search walks (Ashes' GEIGER.acs looks for its radiation markers by class).
+- **prests.zs** grew from the Blood family's rests: -1 frames of scenery, loops with no action shown in groups (one per
+  loop and phase), its own clock (stopped by a time freeze), movers by their boxes (a sleeper near a lift wakes once and
+  stays awake until the lift stops), PrStreaks, a back-off for what lies still in frames it may not sleep in.
+- **Where nothing can be replaced** (no Brutal Doom, no ZBloody Hell) RSQGO_Take and RSQGO_TracerLook take themselves
+  off the handler list at WorldLoaded: called for every spawn, they cost Aliens Eradication (50 spawns a tic) more than the
+  sleep saved. Before this build the pack made every one of these games a little slower (Castlevania's fight 1.20 to
+  1.67 ms a tic) and took any class sharing a Brutal Doom name for Brutal Doom's.
+
+**Proof** (rig 17.3, `-rngseed 4711`; `tools/bloodproof/` gp_sum: one number a tic over every actor's class, picture,
+place, fade, angle and health; the switches off against on; about 750 tics a game: 330 at rest, then every monster of
+the map killed):
+
+| Game | Every tic the same | Otherwise |
+|---|---|---|
+| Golden Souls 1, Golden Souls 2, Ashes 2063, ZBloody Hell (E1B2), Bloom (BLM01) | yes | |
+| Castlevania, Wardusted, Ashes Afterglow, Ashes Hard Reset | yes with Sleep Through Rests off | a timed sleeper's next state rolls its dice earlier in the tic, so later rolls come out differently; nothing else |
+| Venturous | to tic 559 with Sleep Through Rests off | a shot light bulb starts to break one tic off (which of two things ticks first) |
+| Aliens Eradication | to tic 325 | a silver case that dies when touched, the same one-tic order |
+
+Golden Souls 1 and Ashes Afterglow also after a save, a load and a 47-tic time freeze (run before the 8-tic rule for
+Afterglow: the same; after it: dice order). Venturous: 52 sleeping head boxes shot, 52 monsters dead.
+
+**Cost** (ms a tic of handlers and thinkers, plain -> with; the two run side by side on two cores, cores swapped, four runs
+a game; the rig is noisy by about 0.1 ms):
+
+| Game, map | at rest | fight | after |
+|---|---|---|---|
+| Castlevania MAP01 | 0.53 -> 0.22 | 1.40 -> 1.18 | 0.59 -> 0.30 |
+| Venturous MAP23 | 1.59 -> 0.70 | 2.03 -> 1.46 | 1.21 -> 0.81 |
+| Golden Souls 1 MAP15 | 1.12 -> 0.56 | 2.16 -> 1.76 | 1.36 -> 0.90 |
+| Golden Souls 2 MAP17 | 2.40 -> 1.16 | 3.70 -> 2.48 | 2.72 -> 1.37 |
+| Ashes Afterglow MAP25 | 0.97 -> 0.66 | 1.31 -> 1.01 | 1.52 -> 1.08 |
+| Ashes 2063 MAP51 | 0.44 -> 0.36 | 0.92 -> 0.76 | 1.08 -> 0.88 |
+| Ashes Hard Reset MAP08 | 0.59 -> 0.59 | 1.16 -> 1.15 | 1.01 -> 1.07 |
+| Aliens Eradication MAP05 | 2.71 -> 2.36 | 3.73 -> 3.70 | 4.52 -> 4.15 |
+| Aliens Eradication MAP01 | 2.06 -> 1.96 | 2.74 -> 2.97 | 3.15 -> 3.08 |
+| Wardusted, doom2 MAP15 | 0.65 -> 0.77 | 2.00 -> 2.27 | 1.65 -> 1.41 |
+
+(The Aliens and Wardusted rows are the final build; the others were timed just before RSQGO_Take, which only lowers them.)
+
+**Brutal Doom 22** (his load order: Brutal_Difficulties, VR Reloaded 3.0.6.16, XMVE; doom2 MAP15, every monster killed):
+without RSQ Optimization 87,007 spawns and 20,816 actors at peak, with it 14,165 and 2,106. What was left was our own:
+
+- The boot-smear looks (residue.zs LookTic): each fresh blood spot looked for the player every tic. 0.49 -> 0.16 ms a tic
+  for the 20 s after a fight.
+- The decorations' and emitters' sight traces (15 to 20 us each on a big map), asked again for a player standing still.
+  0.14 -> 0.09 ms a tic.
+- The parked actors' sweep looked at every blinking light as if it were a lift.
+
+Whole tic, old build -> new, two runs of two maps: MAP15 at rest 1.01 -> 0.89 and 1.02, after a fight 2.11 -> 1.73 and
+2.05 -> 1.79; MAP20 at rest 0.85 -> 0.71 and 0.96 -> 0.80, fight 1.89 -> 1.74 and 1.97 -> 1.76. MAP15's fight did not
+change beyond the noise. The 111 effects that failed the phase 3 proof and the 95 never tested were counted, not
+taken: the flares among them are about 4 spawns a tic in that fight, some 0.02 ms. The five findings of the 2026-12-12
+code read are all fixed. Not tested: the headset, Quest, netplay.

@@ -27,9 +27,8 @@
 //     member the new frame (sprite and frame, nothing else of a loop shows). Woken, it is put into the very state and
 //     tics it would have reached by itself.
 // Left awake at run time: anything with a TID (ACS finds it by that) or a master (A_KillChildren), and anything found
-// at another place than a look earlier (a scrolling floor carries it). Venturous' wind streaks and Aliens Eradication's
-// beacon beams (straight, harmless) end where one trace says and fly as the engine's cheapest flight until then
-// (PrStreak, behind Fire And Smoke); Venturous' head hitboxes rest as Brutal Doom's do (upkeep.zs HbTick).
+// at another place than a look earlier (a scrolling floor carries it). Venturous' wind streaks (straight, harmless) end
+// where one trace says and fly as the engine's cheapest flight until then (PrStreaks, behind Fire And Smoke); Venturous' head hitboxes rest as Brutal Doom's do (upkeep.zs HbTick).
 //
 // Which classes: zscript/rsqgo/parents_blood.zs, generated from each mod's own DECORATE by tools/gen_parent_blood.py;
 // each mod is known by a class only it defines. Without either mod this is one class lookup per level, and nothing.
@@ -92,6 +91,7 @@ class RSQGO_LoopGroup : Thinker
 	RSQGO_Loop lp;
 	int t0;                         // the phase is (clock - t0) mod the loop
 	int cur;                        // the state shown now
+	transient int due;              // the clock its frame changes next (0: not known, after a load)
 	Array<Actor> mem;
 	Array<int> slot;
 }
@@ -99,9 +99,11 @@ class RSQGO_LoopGroup : Thinker
 extend class RSQGO_Manager
 {
 	const PR_MIN = 20;              // tools/gen_parent_blood.py REST_MIN: a shorter frame is not worth a sleep
+	const PR_MIN2 = 8;              // tools/gen_parent_rests.py REST_MIN: the games of 2026-12-22 (Aliens Eradication's gibs lie
+	                                // through twenty 12-tic frames)
 	const PR_KEEP = 4;              // once asleep, a next frame this long is slept through too (stepped here, not ticked)
 	const PR_WATCH_TICS = 1400;     // a watched actor not at rest by then is dropped (it can still be watched again)
-	const PR_CHECK = 64;            // sleepers looked at a tic (pushed, or given another state)
+	const PR_CHECK = 32;            // sleepers looked at a tic (pushed, or given another state)
 	const PR_RING = 8192;           // the wake ring: one bucket a tic, 8192 tics ahead (a longer frame is not slept)
 	const PR_LOOP_MAX = 64;         // tools/gen_parent_rests.py: no longer loop is listed
 	// what a class may do (parents_rests.zs)
@@ -119,6 +121,7 @@ extend class RSQGO_Manager
 	transient Array<Actor> prW;     // watched: a listed class, not asleep
 	transient Array<int> prWT0;
 	transient Array<int> prWK;      // its kinds
+	transient Array<int> prWB;      // lying still but in no frame to sleep in: looks to skip, and (x16) how often it said so
 	transient Array<double> prWP;   // where it was at the last look (one number; -1e9: not looked at yet)
 	transient int prWNext;
 	transient int prSwWas;
@@ -200,6 +203,7 @@ extend class RSQGO_Manager
 		prW.Push(a);
 		prWT0.Push(prClock);
 		prWK.Push(k);
+		prWB.Push(0);
 		prWP.Push(-1e9);
 	}
 
@@ -216,6 +220,8 @@ extend class RSQGO_Manager
 	}
 
 	// ---- loops
+	transient Map<Name, int> prLFirst;      // a class -> its first loop in prL, plus one
+	transient int prLMapped;
 	transient Map<Name, int> prSpAsked;     // PK_SPLOOP classes whose Spawn loop has been looked at
 
 	// the loop this actor is in, or null (its state is in no loop, or one it may not sleep in)
@@ -224,38 +230,38 @@ extend class RSQGO_Manager
 		State s = a.CurState;
 		if (!s) return null;
 		Name n = a.GetClassName();
-		for (int i = 0; i < prL.Size(); i++)
+		if (prLMapped != prL.Size())        // (after a load too)
+		{
+			prLFirst.Clear();
+			for (int i = 0; i < prL.Size(); i++) if (!prLFirst.CheckKey(prL[i].cls)) prLFirst.Insert(prL[i].cls, i + 1);
+			prLMapped = prL.Size();
+		}
+		int at = prLFirst.GetIfExists(n);
+		for (int i = at ? at - 1 : prL.Size(); i < prL.Size(); i++)
 		{
 			let l = prL[i];
 			if (l.cls != n) continue;
 			for (int j = 0; j < l.st.Size(); j++) if (l.st[j] == s) return l;
 		}
-		// not met before: follow it round
-		State w;
+		// not met before: follow it round. A PK_SPLOOP class is asked once: the loop its Spawn state runs into, or none
+		State w = s;
 		if (!(k & PK_LOOP))
 		{
-			// (asked once a class: its Spawn loop, or that it has none)
 			if (prSpAsked.CheckKey(n)) return null;
-			// only the loop Spawn runs into: this state must be on the way from it
-			bool on = false;
-			w = a.SpawnState;
-			for (int i = 0; i < PR_LOOP_MAX * 2 && w; i++) { if (w == s) { on = true; break; } w = w.NextState; }
-			if (!on) return null;
-			// on the way to it, but not in it yet: asked again when it is
-			w = s.NextState;
-			for (int i = 0; i < PR_LOOP_MAX && w && w != s; i++) w = w.NextState;
-			if (w != s) return null;
 			prSpAsked.Insert(n, 1);
+			w = a.SpawnState;
+			for (int i = 0; i < PR_LOOP_MAX * 2 && w; i++) w = w.NextState;     // far enough on, it is in the loop
+			if (!w) return null;
 		}
+		State first = w;
 		Array<State> cyc;
-		w = s;
 		bool closed = false;
 		for (int i = 0; i < PR_LOOP_MAX && w; i++)
 		{
 			if (w.Tics < 1 || w.TicRange != 0) return null;
 			cyc.Push(w);
 			w = w.NextState;
-			if (w == s) { closed = true; break; }
+			if (w == first) { closed = true; break; }
 		}
 		if (!closed) return null;
 		let l = RSQGO_Loop(new('RSQGO_Loop'));
@@ -273,7 +279,8 @@ extend class RSQGO_Manager
 		l.off.Push(t);
 		for (int i = 0; i < t; i++) l.grp.Push(-1);
 		prL.Push(l);
-		return l;
+		for (int i = 0; i < cyc.Size(); i++) if (cyc[i] == s) return l;
+		return null;                    // (its Spawn loop, and it is not in it now)
 	}
 
 	private int PrPhase(RSQGO_LoopGroup g, int clock)
@@ -309,6 +316,7 @@ extend class RSQGO_Manager
 		prTGi[x] = g.mem.Size();
 		g.mem.Push(a);
 		g.slot.Push(x);
+		if (g.mem.Size() == 1) { g.due = 0; prLoopDue = 0; }    // its first: its frames are kept from the next tic on
 		if (!l.plain) { State s = l.st[l.At(PrPhase(g, now))]; a.sprite = s.sprite; a.frame = s.Frame; }
 	}
 
@@ -331,19 +339,23 @@ extend class RSQGO_Manager
 	}
 
 	// every group whose frame changes on this tic
+	transient int prLoopDue;        // the clock the next group of all changes
 	private void PrLoopStep(int now)
 	{
+		if (now < prLoopDue) return;
+		prLoopDue = now + 35;
 		for (int i = 0; i < prG.Size(); i++)
 		{
 			let g = prG[i];
 			int n = g.mem.Size();
-			if (g.lp.plain || n == 0) continue;
+			if (n == 0 || g.lp.plain) continue;
+			if (now < g.due) { prLoopDue = min(prLoopDue, g.due); continue; }
 			int ph = PrPhase(g, now);
 			let l = g.lp;
-			int c = g.cur;
-			if (ph >= l.off[c] && ph < l.off[c + 1]) continue;
-			c = l.At(ph);
+			int c = l.At(ph);
 			g.cur = c;
+			g.due = now + l.off[c + 1] - ph;
+			prLoopDue = min(prLoopDue, g.due);
 			State s = l.st[c];
 			SpriteID sp = s.sprite;
 			int f = s.Frame;
@@ -372,7 +384,7 @@ extend class RSQGO_Manager
 			if (prFound) return 3;
 		}
 		// (not shootable: a hit must find its frame's tics right)
-		if ((k & PK_TIMED) && (sw & 1) && a.tics >= PR_MIN && a.tics < PR_RING && !a.bShootable) return 1;
+		if ((k & PK_TIMED) && (sw & 1) && a.tics >= PR_KEEP && a.CurState && a.CurState.Tics >= PR_MIN2 && a.tics < PR_RING && !a.bShootable) return 1;
 		return 0;
 	}
 
@@ -709,9 +721,16 @@ extend class RSQGO_Manager
 			bool drop = !a || a.bDestroyed || now - prWT0[i] > PR_WATCH_TICS;
 			int kd = prWK[i];
 			if (!drop && !(kd & PK_BLOOD) && (a.TID != 0 || a.master)) drop = true;     // a script or a master can look for it
-			if (!drop)
+			// (moving: the cheapest answer first, most of what is watched in a fight is falling)
+			if (!drop && (prWB[i] & 15)) { prWB[i]--; prWNext++; continue; }
+			if (!drop && a.vel.x == 0 && a.vel.y == 0 && a.vel.z == 0)
 			{
 				int how = PrHow(a, kd, sw);
+				if (!how && !(kd & PK_BLOOD))
+				{
+					int c = min((prWB[i] >> 4) + 1, 32);
+					prWB[i] = (c << 4) | min(c >> 2, 8);
+				}
 				if (how && PrAtRest(a))
 				{
 					double p = a.pos.x + a.pos.y * 1.37 + a.pos.z * 1.73;
@@ -727,8 +746,8 @@ extend class RSQGO_Manager
 			if (drop)
 			{
 				int last = prW.Size() - 1;
-				prW[i] = prW[last]; prWT0[i] = prWT0[last]; prWK[i] = prWK[last]; prWP[i] = prWP[last];
-				prW.Pop(); prWT0.Pop(); prWK.Pop(); prWP.Pop();
+				prW[i] = prW[last]; prWT0[i] = prWT0[last]; prWK[i] = prWK[last]; prWP[i] = prWP[last]; prWB[i] = prWB[last];
+				prW.Pop(); prWT0.Pop(); prWK.Pop(); prWP.Pop(); prWB.Pop();
 				continue;       // the one moved into i is looked at next
 			}
 			prWNext++;

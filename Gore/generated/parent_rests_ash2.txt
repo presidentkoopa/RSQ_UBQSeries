@@ -8,8 +8,8 @@ Ar15Build2	0	a inventory
 Ar15Build3	0	a inventory
 Ar15Spawn	0	a inventory
 ArcadeHearts	0	a inventory
-ArcadeMissile	0	loops awake: an action in its loop (A_CustomMissile("arcademissiletrail",0,0)
-ArcadeMissileTrail	0	no frame of -1 or 20+ tics, no loop
+ArcadeMissile	0	its only loop is its flight
+ArcadeMissileTrail	0	no frame of -1 or 8+ tics, no loop
 ArcadeProp1	2	-1: APR1 A
 ArcadeProp2	2	-1: APR2 A
 ArcadeProp3	2	-1: APR3 A
@@ -58,23 +58,23 @@ BarrettDazed	0	monster
 Barrettfired	0	a inventory
 BarrettInsane	0	monster
 BarWater	0	a inventory
-BashPuff	0	no frame of -1 or 20+ tics, no loop
+BashPuff	0	no frame of -1 or 8+ tics, no loop
 Batteries	0	a inventory
 Beastchecktoken	0	a inventory
 Beastmaster	0	monster
 BigBagOAmmo	0	a inventory
 bigtree	2	SOLID; -1: TRE2 A
 bikeAmmo	0	a inventory
-Bikefastcrash	0	no frame of -1 or 20+ tics, no loop
-Bikefastglance	0	no frame of -1 or 20+ tics, no loop
-Bikemediumcrash	0	no frame of -1 or 20+ tics, no loop
-Bikemediumglance	0	no frame of -1 or 20+ tics, no loop
-Bikeslowcrash	0	no frame of -1 or 20+ tics, no loop
-Bikeslowglance	0	no frame of -1 or 20+ tics, no loop
+Bikefastcrash	0	no frame of -1 or 8+ tics, no loop
+Bikefastglance	0	no frame of -1 or 8+ tics, no loop
+Bikemediumcrash	0	no frame of -1 or 8+ tics, no loop
+Bikemediumglance	0	no frame of -1 or 8+ tics, no loop
+Bikeslowcrash	0	no frame of -1 or 8+ tics, no loop
+Bikeslowglance	0	no frame of -1 or 8+ tics, no loop
 BLACKHAWK	0	monster
 BlackWaterSurvivor	0	monster
 bloodytwitch	4	SOLID; loops: 1, no action
-Bloopbomb	0	loops awake: an action in its loop (A_Countdown)
+Bloopbomb	0	its only loop is its flight
 bluetorch	4	SOLID; loops: 1, no action
 BoltSpark	0	no states
 brainstem	2	-1: BRS1 A
@@ -90,17 +90,17 @@ BulletTracermedium	0	its own Tick (fastprojectile)
 BulletTracerSmall	0	its own Tick (fastprojectile)
 BurnDeathHuman	0	looks for or chases targets
 burningbarrel	4	SOLID; loops: 1, no action
-BursterBlood	0	loops awake: an action in its loop (A_SpawnItemEX("bursterbloodtrail", rando)
-BursterBloodTrail	0	no frame of -1 or 20+ tics, no loop
-BursterMist	0	no frame of -1 or 20+ tics, no loop
+BursterBlood	0	its only loop is its flight
+BursterBloodTrail	0	no frame of -1 or 8+ tics, no loop
+BursterMist	0	no frame of -1 or 8+ tics, no loop
 candelabra	2	SOLID; -1: CBRA A
 candlestick	2	-1: CAND A
 CanneryReplacer	0	its own Tick (randomspawner)
-cflamefloor	0	no frame of -1 or 20+ tics, no loop
+cflamefloor	0	no frame of -1 or 8+ tics, no loop
 cflamemissile	0	its own Tick (fastprojectile)
 Chasetarget	0	monster
 Chips	0	a inventory
-circleflame	0	no frame of -1 or 20+ tics, no loop
+circleflame	0	no frame of -1 or 8+ tics, no loop
 CLYDE	0	monster
 CollectableD20	0	a inventory
 CollectablePrime	0	a inventory
@@ -131,16 +131,16 @@ Corpse6	0	monster
 Corpse7	0	monster
 Corpse8	0	monster
 CrapJunk	0	its own Tick (randomspawner)
-Creeperspray	0	loops awake: an action in its loop (A_SpawnItem("Leakacid",8+random(-5,5),8+)
+Creeperspray	0	its only loop is its flight
 Crowbar	0	a inventory
 Crowbar2	0	a inventory
-CrowbarMissile	0	no frame of -1 or 20+ tics, no loop
-CrowbarPuff	0	no frame of -1 or 20+ tics, no loop
+CrowbarMissile	0	no frame of -1 or 8+ tics, no loop
+CrowbarPuff	0	no frame of -1 or 8+ tics, no loop
 Cutscenehidden	0	a inventory
 CutsceneSkull	0	its own Tick (fastprojectile)
 CutsceneTracer	0	its own Tick (fastprojectile)
 cweapflame	0	a inventory
-DarkSmoke	0	no frame of -1 or 20+ tics, no loop
+DarkSmoke	0	no frame of -1 or 8+ tics, no loop
 DeadBandit	0	monster
 DeadNewGuard1	0	monster
 DeadNewGuard2	0	monster
@@ -154,7 +154,7 @@ DeadTurret	0	monster
 DebrisPiece1	1	long: DEB1 A 30, DEB1 A 500, DEB1 B 30, DEB1 B 500, DEB1 C 500, DEB1 D 500; loops awake: an action in its loop (A_Jump(128, "DeathB"))
 DebrisPiece2	1	long: DEB2 A 30, DEB2 A 500, DEB2 B 30, DEB2 B 500, DEB2 C 500, DEB2 D 500; loops awake: an action in its loop (A_Jump(128, "DeathB"))
 Destroyer	0	monster
-DestroyerStream	0	no frame of -1 or 20+ tics, no loop
+DestroyerStream	0	no frame of -1 or 8+ tics, no loop
 Dialogtoken1	0	a inventory
 Dialogtoken10	0	a inventory
 Dialogtoken11	0	a inventory
@@ -181,15 +181,15 @@ DocCheckToken	0	a inventory
 DocHeal	0	a inventory
 Drift	0	a inventory
 DriverCharge	0	a inventory
-DriverOvercharge	0	no frame of -1 or 20+ tics, no loop
-Driverpuff	0	no frame of -1 or 20+ tics, no loop
-DukhAfterImage	0	no frame of -1 or 20+ tics, no loop
+DriverOvercharge	0	no frame of -1 or 8+ tics, no loop
+Driverpuff	0	no frame of -1 or 8+ tics, no loop
+DukhAfterImage	0	no frame of -1 or 8+ tics, no loop
 DukhChargeImage	0	loops awake: an action in its loop (A_fadeout(0.02))
 DukhDeathImage	0	loops awake: an action in its loop (A_fadeout(0.02))
 DummyQuestSpores	0	named in the ACS
 DummyTripPipeMine	0	a switchabledecoration
 DustCloud	0	named in the ACS
-DustCloud2	0	no frame of -1 or 20+ tics, no loop
+DustCloud2	0	no frame of -1 or 8+ tics, no loop
 DustLauncher	1	long: TNT1 A 300, TNT1 A 50; loops awake: an action in its loop (A_spawnitemex("Dustcloud", 0, 0, 0, 5, 0)
 EightyChips	0	a inventory
 Elecspark	0	named in the ACS
@@ -197,10 +197,10 @@ evileye	4	SOLID; loops: 1, no action
 ExcessTracer	0	its own Tick (fastprojectile)
 EyeballSeeker	0	+SEEKERMISSILE
 FiddyChips	0	a inventory
-FiendSpit	4	loops: 1, no action
-FireSmoke	0	no frame of -1 or 20+ tics, no loop
-FireStream	0	no frame of -1 or 20+ tics, no loop
-FirestreamHIPRES	0	no frame of -1 or 20+ tics, no loop
+FiendSpit	0	its only loop is its flight
+FireSmoke	0	no frame of -1 or 8+ tics, no loop
+FireStream	0	no frame of -1 or 8+ tics, no loop
+FirestreamHIPRES	0	no frame of -1 or 8+ tics, no loop
 firething	4	SOLID; loops: 1, no action
 firingdelay	0	a inventory
 firingswitch	0	a inventory
@@ -208,9 +208,9 @@ Firstaid	0	a inventory
 flamelarge	0	a switchabledecoration
 flamelarge2	0	a switchabledecoration
 flamelargetemp	0	loops awake: an action in its loop (A_CountdownArg(0))
-flamemissile	0	loops awake: an action in its loop (A_Countdown)
-flamepuff	0	no frame of -1 or 20+ tics, no loop
-flamepuff2	0	no frame of -1 or 20+ tics, no loop
+flamemissile	0	its only loop is its flight
+flamepuff	0	no frame of -1 or 8+ tics, no loop
+flamepuff2	0	no frame of -1 or 8+ tics, no loop
 flamesmall	0	a switchabledecoration
 flamesmall2	0	a switchabledecoration
 flamesmalltemp	0	loops awake: an action in its loop (A_CountdownArg(0))
@@ -235,7 +235,7 @@ FloraLopingLonghair	0	monster
 FloraWitchesLantern1	4	loops: 1, no action
 FloraWitchesLantern2	4	loops: 1, no action
 FloraWitchesLantern3	4	loops: 1, no action
-FlyingBlood	0	loops awake: an action in its loop (A_SpawnItem("blood",0,0,0,1))
+FlyingBlood	1	long: GIBL G 10, GIBL G 8; its only loop is its flight
 FlyingGibArm	2	-1: GIRA G; loops awake: an action in its loop (A_SpawnItem("blood",0,0,0,1))
 FlyingGibEntrails	2	-1: GIEN E; loops awake: an action in its loop (A_SpawnItem("blood",0,0,0,1))
 FlyingGibOffal	2	-1: GIIN B; loops awake: an action in its loop (A_SpawnItem("blood",0,0,0,1))
@@ -257,7 +257,7 @@ Gamerchecktoken	0	a inventory
 GARAVITO	0	monster
 Gasbag	0	monster
 GasBagNursery	0	monster
-GasSpark	0	no frame of -1 or 20+ tics, no loop
+GasSpark	0	no frame of -1 or 8+ tics, no loop
 Gemini	0	monster
 GeminiCheck	0	a inventory
 GenericDebris	0	no states
@@ -265,7 +265,7 @@ GibbedBandit	0	monster
 GibbedThug	0	monster
 GlassDebris	0	named in the ACS
 GlassDebrisLarge	0	loops awake: an action in its loop (A_FadeOut(0.01))
-Glassspawner	0	no frame of -1 or 20+ tics, no loop
+Glassspawner	0	no frame of -1 or 8+ tics, no loop
 Glock	0	a inventory
 Glock2	0	a inventory
 Glock3	0	a inventory
@@ -283,10 +283,10 @@ GoonScared	0	a inventory
 GoonWimp	0	a inventory
 greentorch	4	SOLID; loops: 1, no action
 grizzlyfired	0	a inventory
-GrizzlySpawner	0	no frame of -1 or 20+ tics, no loop
+GrizzlySpawner	0	no frame of -1 or 8+ tics, no loop
 GrrlThug	0	monster
-GunSmoke	0	no frame of -1 or 20+ tics, no loop
-GunSmokeSpawner	0	no frame of -1 or 20+ tics, no loop
+GunSmoke	0	no frame of -1 or 8+ tics, no loop
+GunSmokeSpawner	0	no frame of -1 or 8+ tics, no loop
 HammerBuild2	0	a inventory
 HammerBuild3	0	a inventory
 Hammercount	0	a inventory
@@ -303,7 +303,7 @@ hangtskull	2	SOLID; -1: HDB4 A
 Hauer	0	monster
 HauerHostile	0	monster
 Haunt	0	monster
-HauntAfterImage	0	no frame of -1 or 20+ tics, no loop
+HauntAfterImage	0	no frame of -1 or 8+ tics, no loop
 HauntDeathImage	0	loops awake: an action in its loop (A_fadeout(0.02))
 HauntPainSphere	0	a inventory
 HazardSuitOverlay	0	a inventory
@@ -312,9 +312,9 @@ HeadlightGlow	0	named in the ACS
 headonastick	2	SOLID; -1: POL4 A
 headsonastick	2	SOLID; -1: POL2 A
 heartcolumn	4	SOLID; loops: 1, no action
-HEExplode	0	no frame of -1 or 20+ tics, no loop
-HEMISFIRE	0	no frame of -1 or 20+ tics, no loop
-HitPuff	0	no frame of -1 or 20+ tics, no loop
+HEExplode	0	no frame of -1 or 8+ tics, no loop
+HEMISFIRE	0	no frame of -1 or 8+ tics, no loop
+HitPuff	0	no frame of -1 or 8+ tics, no loop
 HundredChips	0	a inventory
 HundredEightyChips	0	a inventory
 HundredTwentyChips	0	a inventory
@@ -356,18 +356,18 @@ JUNKtools	0	a inventory
 KillerPig	0	a inventory
 KillerPig2	0	a inventory
 KillerPig3	0	a inventory
-KnifePuff	0	no frame of -1 or 20+ tics, no loop
+KnifePuff	0	no frame of -1 or 8+ tics, no loop
 Kyle	0	monster
 Lantern	0	a inventory
 Lantern1	0	monster
 Lantern2	0	monster
-LanternGlow	0	no frame of -1 or 20+ tics, no loop
+LanternGlow	0	no frame of -1 or 8+ tics, no loop
 LARRY	0	monster
 LaserDot	0	its own Tick (fastprojectile)
-Laserdot100w	0	no frame of -1 or 20+ tics, no loop
+Laserdot100w	0	no frame of -1 or 8+ tics, no loop
 LaserDotGreen	0	its own Tick (fastprojectile)
-Laserdotpuff	0	no frame of -1 or 20+ tics, no loop
-Laserdotpuffgreen	0	no frame of -1 or 20+ tics, no loop
+Laserdotpuff	0	no frame of -1 or 8+ tics, no loop
+Laserdotpuffgreen	0	no frame of -1 or 8+ tics, no loop
 LaughingTom	0	monster
 LazerAmmo	0	a inventory
 Lazergun	0	a inventory
@@ -375,8 +375,8 @@ Lazergun2	0	a inventory
 Lazergun3	0	a inventory
 Lazerswap1	0	a inventory
 Lazerswap2	0	a inventory
-Leakacid	0	no frame of -1 or 20+ tics, no loop
-LeakFlame	0	no frame of -1 or 20+ tics, no loop
+Leakacid	0	no frame of -1 or 8+ tics, no loop
+LeakFlame	0	no frame of -1 or 8+ tics, no loop
 LeatherWorker	0	monster
 LeftTurn	0	a inventory
 lightcount	0	a inventory
@@ -388,9 +388,9 @@ LosingTicket	0	a inventory
 LUCY	0	monster
 Lucyhandles	0	a inventory
 LucyPickup	0	a inventory
-LucyPuff	0	no frame of -1 or 20+ tics, no loop
+LucyPuff	0	no frame of -1 or 8+ tics, no loop
 LucyRun	0	a inventory
-LucySpit	4	loops: 1, no action
+LucySpit	0	its only loop is its flight
 Lucywalk	0	a inventory
 Lurker	0	monster
 M16	0	a inventory
@@ -406,7 +406,7 @@ meat2	2	SOLID; -1: GOR2 A
 meat3	2	SOLID; -1: GOR3 A
 meat4	2	SOLID; -1: GOR4 A
 meat5	2	SOLID; -1: GOR5 A
-Megapuff	0	no frame of -1 or 20+ tics, no loop
+Megapuff	0	no frame of -1 or 8+ tics, no loop
 MEL	0	monster
 MGTracer	0	its own Tick (fastprojectile)
 MilitiaLeader	0	monster
@@ -427,7 +427,7 @@ Motorcycle2	0	a inventory
 MusketBuild2	0	a inventory
 MusketBuild3	0	a inventory
 MusketLoaded	0	a inventory
-Musketpuff	0	no frame of -1 or 20+ tics, no loop
+Musketpuff	0	no frame of -1 or 8+ tics, no loop
 MusketSpawn	0	a inventory
 MusketTracer	0	its own Tick (fastprojectile)
 MutantCrowd	1	long: MCRD A 35; loops awake: random tics
@@ -451,10 +451,10 @@ nonsolidmeat2	2	-1: GOR2 A
 nonsolidmeat3	2	-1: GOR3 A
 nonsolidmeat4	2	-1: GOR4 A
 nonsolidmeat5	2	-1: GOR5 A
-nonsolidtwitch	4	loops: 1, no action
+nonsolidtwitch	5	long: GOR1 A 10, GOR1 B 15, GOR1 C 8; loops: 1, no action
 Nuke	0	named in the ACS
-NukeBoom	0	no frame of -1 or 20+ tics, no loop
-NukeBoomLethal	0	no frame of -1 or 20+ tics, no loop
+NukeBoom	0	no frame of -1 or 8+ tics, no loop
+NukeBoomLethal	0	no frame of -1 or 8+ tics, no loop
 Nukecutscene	0	named in the ACS
 NukeFire	0	named in the ACS
 NukeFlare	0	named in the ACS
@@ -469,7 +469,7 @@ NukeSmokering	0	named in the ACS
 NVGSwitch	0	a inventory
 OldCoot	0	monster
 Onefiddychips	0	a inventory
-OverchargePuff	0	no frame of -1 or 20+ tics, no loop
+OverchargePuff	0	no frame of -1 or 8+ tics, no loop
 Overseer	0	monster
 OverseerBolt	0	its own Tick (fastprojectile)
 Overseerbomblong	0	+SEEKERMISSILE
@@ -485,28 +485,28 @@ PIGBuild3	0	a inventory
 PigPieceOne	0	a inventory
 PigPiecethree	0	a inventory
 PigPiecetwo	0	a inventory
-PigShell	0	loops awake: an action in its loop (A_CountDown)
+PigShell	0	its only loop is its flight
 PIGSpawn	0	a inventory
 PigTracer	0	its own Tick (fastprojectile)
 PigWeaponPieces	0	a inventory
-PileDriverPuff	0	no frame of -1 or 20+ tics, no loop
+PileDriverPuff	0	no frame of -1 or 8+ tics, no loop
 PipeAmmo	0	a inventory
 pipebomb	0	a inventory
-PipeBomb1	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb10	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb11	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb2	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb3	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb4	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb5	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb6	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb7	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb8	0	loops awake: an action in its loop (A_Countdown)
-Pipebomb9	0	loops awake: an action in its loop (A_Countdown)
+PipeBomb1	0	its only loop is its flight
+Pipebomb10	0	its only loop is its flight
+Pipebomb11	0	its only loop is its flight
+Pipebomb2	0	its only loop is its flight
+Pipebomb3	0	its only loop is its flight
+Pipebomb4	0	its only loop is its flight
+Pipebomb5	0	its only loop is its flight
+Pipebomb6	0	its only loop is its flight
+Pipebomb7	0	its only loop is its flight
+Pipebomb8	0	its only loop is its flight
+Pipebomb9	0	its only loop is its flight
 PipeCharge	0	a inventory
 Pipeloaded	0	a inventory
-pistolCasing	5	long: CAS1 I 200, CAS1 J 200, CAS1 K 200, CAS1 L 200, CAS1 M 200, CAS1 N 200; loops: 1, no action
-pistolCasingSpawner	0	no frame of -1 or 20+ tics, no loop
+pistolCasing	1	long: CAS1 I 200, CAS1 J 200, CAS1 K 200, CAS1 L 200, CAS1 M 200, CAS1 N 200; its only loop is its flight
+pistolCasingSpawner	0	no frame of -1 or 8+ tics, no loop
 PistolDropper	0	its own Tick (randomspawner)
 PistolThug	0	monster
 Pitfiend	0	monster
@@ -551,7 +551,7 @@ PropCeilingLightunlit	0	a switchabledecoration
 PropChairStanding	0	+PUSHABLE
 PropDrumkit	2	SOLID; -1: DRUM A
 PROPDustFall	0	named in the ACS
-PropElectricLamp	0	loops awake: an action in its loop (A_Jump(240, 2))
+PropElectricLamp	1	long: SLMP A 10; loops awake: an action in its loop (A_Jump(240, 2))
 PropEmergencyLight	0	a switchabledecoration
 PropEmergencyLightunlit	0	a switchabledecoration
 PROPExplosiveCylinder	8	SOLID; its Spawn loop only
@@ -600,18 +600,18 @@ PROPSpitroast	4	SOLID; loops: 1, no action
 PROPToilet	2	SOLID; -1: TOIL A, TOIL B, TOIL C
 PropWaterDrops	0	loops awake: an action in its loop (a_jump(128,"looping"))
 PropXmasTree	2	SOLID; -1: XTRE A
-PsychicBall	0	loops awake: an action in its loop (A_SpawnItemEX("PsychicBallAfterImage", 0)
-PsychicballAfterImage	0	no frame of -1 or 20+ tics, no loop
-PsychicBallSmall	0	loops awake: an action in its loop (A_SpawnItemEX("PsychicBallSmallTrail", 0)
-PsychicballSmallTrail	0	no frame of -1 or 20+ tics, no loop
+PsychicBall	0	its only loop is its flight
+PsychicballAfterImage	0	no frame of -1 or 8+ tics, no loop
+PsychicBallSmall	0	its only loop is its flight
+PsychicballSmallTrail	0	no frame of -1 or 8+ tics, no loop
 PsychicMissile	0	+SEEKERMISSILE
 PsychicMutantCutscene	0	monster
-PsychicMutantFakeBoss	4	loops: 5, no action
+PsychicMutantFakeBoss	5	long: PSYM P 10; loops: 5, no action
 PsychicMutantForcefieldFake	4	SOLID; loops: 1, no action
-PsychicMutantStanding	4	loops: 1, no action
-Psychicpuff	0	no frame of -1 or 20+ tics, no loop
-PsychicShockBall	0	loops awake: an action in its loop (A_SpawnItemEX("PsychicShockwave", 0, 0, )
-PsychicShockwave	0	no frame of -1 or 20+ tics, no loop
+PsychicMutantStanding	5	long: PSYS A 10; loops: 1, no action
+Psychicpuff	0	no frame of -1 or 8+ tics, no loop
+PsychicShockBall	0	its only loop is its flight
+PsychicShockwave	0	no frame of -1 or 8+ tics, no loop
 pumpaction	0	a inventory
 pumpaction2	0	a inventory
 pumpaction3	0	a inventory
@@ -644,7 +644,7 @@ QuestticketMojo30	0	a inventory
 QuestticketMojo60	0	a inventory
 QuestTitanBad	0	a inventory
 Radgiver	0	a inventory
-RadGrenade	0	loops awake: an action in its loop (A_Countdown)
+RadGrenade	0	its only loop is its flight
 Radiationcount	0	a inventory
 RadiationExtreme	0	named in the ACS
 RadiationHigh	0	named in the ACS
@@ -672,8 +672,8 @@ RevolverSpawn	0	a inventory
 RevolverThug	0	monster
 Revup	0	a inventory
 RifleAmmo	0	a inventory
-rifleCasing	9	long: RCAS I 500, RCAS J 500, RCAS K 500, RCAS L 500, RCAS M 500, RCAS N 500; its Spawn loop only
-rifleCasingSpawner	0	no frame of -1 or 20+ tics, no loop
+rifleCasing	1	long: RCAS I 500, RCAS J 500, RCAS K 500, RCAS L 500, RCAS M 500, RCAS N 500; loops awake: an action in its loop (A_CheckSight(1))
+rifleCasingSpawner	0	no frame of -1 or 8+ tics, no loop
 RifleMagDouble	0	a inventory
 RifleMagFull	0	a inventory
 RightTurn	0	a inventory
@@ -746,8 +746,8 @@ ScopeCheck	0	a inventory
 ShadyDealer	0	monster
 ShadyTrader1	0	monster
 ShadyTrader2	0	monster
-shellCasing	9	long: SCAS A 500, SCAS E 500; its Spawn loop only
-shellCasingSpawner	0	no frame of -1 or 20+ tics, no loop
+shellCasing	1	long: SCAS A 500, SCAS E 500; loops awake: an action in its loop (A_CheckSight(1))
+shellCasingSpawner	0	no frame of -1 or 8+ tics, no loop
 shortbluetorch	4	SOLID; loops: 1, no action
 shortgreencolumn	2	SOLID; -1: COL2 A
 shortgreentorch	4	SOLID; loops: 1, no action
@@ -761,7 +761,7 @@ ShotgunChambered	0	a inventory
 ShotgunLoaded	0	a inventory
 shotgunthug	0	monster
 Shotguntoken	0	a inventory
-ShotSmoke	0	no frame of -1 or 20+ tics, no loop
+ShotSmoke	0	no frame of -1 or 8+ tics, no loop
 SILVER	0	monster
 SixtyChips	0	a inventory
 skullcolumn	2	SOLID; -1: COL6 A
@@ -771,8 +771,8 @@ SkullTrophy3	2	SOLID; -1: SKPL C
 SkullTrophy4	2	SOLID; -1: SKPL D
 SkullTrophy5	2	SOLID; -1: SKPL E
 Slugammo	0	a inventory
-SlugCasing	9	long: LCAS I 500, LCAS J 500, LCAS K 500, LCAS L 500, LCAS M 500, LCAS N 500; its Spawn loop only
-SlugCasingSpawner	0	no frame of -1 or 20+ tics, no loop
+SlugCasing	1	long: LCAS I 500, LCAS J 500, LCAS K 500, LCAS L 500, LCAS M 500, LCAS N 500; loops awake: an action in its loop (A_CheckSight(1))
+SlugCasingSpawner	0	no frame of -1 or 8+ tics, no loop
 Slugpack	0	a inventory
 smallbloodpool	2	-1: POB2 A
 SMILEYPRISON	0	monster
@@ -781,14 +781,14 @@ SporeBomb	0	+SEEKERMISSILE
 SporeBomblong	0	+SEEKERMISSILE
 SporeBombmid	0	+SEEKERMISSILE
 SporeBombShort	0	+SEEKERMISSILE
-Sporecloud	0	no frame of -1 or 20+ tics, no loop
+Sporecloud	0	no frame of -1 or 8+ tics, no loop
 SporeMortar	0	monster
 SporeOpen	0	a inventory
-Sporesmoke	0	no frame of -1 or 20+ tics, no loop
+Sporesmoke	0	no frame of -1 or 8+ tics, no loop
 Sporetrail	0	loops awake: an action in its loop (A_fadeout(0.5))
 SprayCan	2	SOLID; -1: SPRY A
-spraypaint	0	loops awake: an action in its loop (A_SpawnItemEX("spraytrail", random(-2, 2)
-SprayTrail	0	no frame of -1 or 20+ tics, no loop
+spraypaint	0	its only loop is its flight
+SprayTrail	0	no frame of -1 or 8+ tics, no loop
 stalagmite	2	SOLID; -1: SMT2 A
 stalagtite	2	SOLID; -1: SMIT A
 StimHealthUp	0	a inventory
@@ -832,8 +832,8 @@ Trash5	2	-1: TRSH E
 Trash6	2	-1: TRSH F
 Trash7	0	named in the ACS
 Trash8	0	named in the ACS
-TraumaBall	0	loops awake: an action in its loop (A_SpawnItemEX("TraumaBallAfterImage", 0,)
-TraumaBallAfterImage	0	no frame of -1 or 20+ tics, no loop
+TraumaBall	0	its only loop is its flight
+TraumaBallAfterImage	0	no frame of -1 or 8+ tics, no loop
 TripPipe	0	a switchabledecoration
 TripPipeMine	0	a switchabledecoration
 Turnlevel	0	a inventory
@@ -867,8 +867,8 @@ Wheeler	0	monster
 WinningTicket	0	a inventory
 WoodBarricade	2	SOLID; -1: TNT1 A
 Woodbarricadecutscene	2	SOLID; -1: TNT1 A
-WoodDebris	5	long: WDB1 J 200, WDB1 K 200, WDB1 L 200; loops: 1, no action
-WoodDebrisslow	1	long: WDB1 J 200, WDB1 K 200, WDB1 L 200; loops awake: an action in its loop (Thing_ChangeTID(0,390))
+WoodDebris	1	long: WDB1 J 200, WDB1 K 200, WDB1 L 200; its only loop is its flight
+WoodDebrisslow	1	long: WDB1 J 200, WDB1 K 200, WDB1 L 200; its only loop is its flight
 WorkBenchTalker	0	monster
 YourStuff	0	a inventory
 zbannertattered	2	SOLID; -1: BNR1 A

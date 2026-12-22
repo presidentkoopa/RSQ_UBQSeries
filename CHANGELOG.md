@@ -3,6 +3,22 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Optimization: nine more games, and Brutal Doom 22 again (rig-run, not headset tested)
+
+- **Castlevania: Simon's Destiny, Venturous, Wardusted, Golden Souls 1 and 2, Aliens Eradication, Ashes 2063, Afterglow and
+  Hard Reset.** Most of what these games keep working on stands still. Trees, grass, wrecks, gibs and casings now sleep
+  until something touches them, and torches and lanterns are shown their frames in groups. At rest the game logic takes
+  about half the time in Castlevania, Venturous and both Golden Souls, a third less in Afterglow, a fifth less in 2063.
+  Aliens gains 5 to 13% at rest. Hard Reset does not change; Wardusted gains only after a fight (15%) and costs a little
+  before it. Numbers: Gore/docs/BUILD_AND_TOOLS.md.
+- **The old build made all of these a little slower**: it did Brutal Doom's bookkeeping without Brutal Doom. Gone.
+- **Brutal Doom 22:** fresh blood no longer looks for your boots every tic from across the map, lamps are not asked again
+  whether you see them while you stand still, and blinking lights are no longer checked as if they were lifts. After a
+  fight on MAP15 the tic is 13 to 18% cheaper, MAP20 at rest 17%.
+- Switches: Park Still Things, Sleep Through Rests, Park Head Boxes (their tips now say so).
+- Checked tic by tic, every object's picture and place, with the switches off and on: the same, but for the order of
+  dice rolls and one-tic starts (the table is in BUILD_AND_TOOLS.md). Not tested: the headset, Quest, netplay.
+
 ## 2026-12-21 RSQ Avatar for BD22 VR Reloaded (add-on, rig-run, not headset tested)
 
 - New `pk3/RSQ_Avatar_BD22.pk3`: BD22 VR Reloaded's guns in the Avatar's own hands. It carries the suit's hand in each

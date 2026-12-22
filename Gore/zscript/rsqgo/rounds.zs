@@ -647,6 +647,14 @@ class RSQGO_TracerLook : EventHandler
 	private transient Map<Name, int> kind;
 	private transient bool built, none;
 
+	// no Brutal Doom, no tracers: off the list, so the spawns are not told to it (manager.zs RSQGO_Take)
+	override void WorldLoaded(WorldEvent e)
+	{
+		String n = "MonsterTracer";
+		Class<Actor> c = n;
+		if (!c) Destroy();
+	}
+
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		if (none) return;
