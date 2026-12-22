@@ -88,6 +88,10 @@
 >   QUEST survives only in CREDITS.txt and README files and in code comments, which were not changed here. The title
 >   menu's rows as he listed them: NEW GAME, LOAD GAME, OPTIONS, CREDITS, QUIT, and a row for the training room
 >   (Controls' RSQCLASS, already an episode in New Game).
+> - **Owner, 19:59 (newest): "i wanted those why did you fuckin move them".** MEMORY CARD, RADIO and RANKING stay on
+>   the title menu. Dropping them was my mistake: his list of rows was a question about the standard ones, not an order
+>   to remove the others. **The title menu's rows: NEW GAME, LOAD GAME, TRAINING ROOM, MEMORY CARD, RADIO, RANKING,
+>   OPTIONS, CREDITS, QUIT.** Never remove a row, a feature or a design element he has seen without his word for it.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
