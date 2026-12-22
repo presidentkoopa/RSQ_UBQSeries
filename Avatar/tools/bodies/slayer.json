@@ -1,6 +1,6 @@
 {
   "source": "this folder itself: port.py has nothing to write for it",
-  "repo": "", "pk3": "",
+  "repo": "", "pk3": "", "ext": "rsqav", "av": "RSQAV_", "arm": [], "pieces": true,
   "parts": "models/rsqav",
   "wounds": {"style": "armor", "seed": 3, "skins": ["models/rsqav/rsqav.png", "models/rsqav/rsqav_blue.png"]},
   "shine": {"kinds": ["armor"], "cols": 1},

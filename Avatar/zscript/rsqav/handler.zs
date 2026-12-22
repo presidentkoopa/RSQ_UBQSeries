@@ -712,6 +712,7 @@ class RSQAV_Handler : EventHandler
 		if (cvScheme != null && cvScheme.GetInt() >= 10) rightMain = false;
 		double lead = clamp(F(cvPredict, 1.0), 0.0, 2.0);
 
+		bool pieces = B(cvArmLayer, true) && RSQAV_Own.ArmPieces(p);      // the arms ride on the body's own pieces (armlayer.zs)
 		for (int sd = 0; sd < 2; sd++)
 		{
 			double sign = sd == 0 ? -1.0 : 1.0;
@@ -756,7 +757,7 @@ class RSQAV_Handler : EventHandler
 				{
 					if (wristSrc[k] != null) [srcMode, srcAt] = wristSrc[k].Wrist(p, isMain ? 0 : 1);
 				}
-				steady = !isMain && (p.WeaponState & WF_TWOHANDSTABILIZED) != 0 && p.OffhandWeapon != null && B(cvArmLayer, true) && RSQAV_Own.ArmLayer(p, p.OffhandWeapon, 1) && (srcMode == 2 || wantHands);
+				steady = !isMain && (p.WeaponState & WF_TWOHANDSTABILIZED) != 0 && p.OffhandWeapon != null && B(cvArmLayer, true) && (pieces || RSQAV_Own.ArmLayer(p, p.OffhandWeapon, 1)) && (srcMode == 2 || wantHands);
 				if (steady && srcMode == 1) srcMode = 0;     // said by a layer that is not drawn now
 				gun = srcMode == 0 && !steady ? GunHand(p, isMain ? 0 : 1) : -1;
 				if (isMain) srcWas0 = srcMode; else srcWas1 = srcMode;
@@ -887,7 +888,8 @@ class RSQAV_Handler : EventHandler
 			// THE ARM AS LAYERS OF THE WEAPON IN THE HAND, where that weapon can (armlayer.zs): what the frames in between need
 			// is kept, and the two actors are left to the mirrors
 			Weapon hw = role == 0 ? p.ReadyWeapon : p.OffhandWeapon;
-			bool lay = wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0 || steady) && B(cvArmLayer, true) && (steady || !hw.bNoAutoReverse) && RSQAV_Own.ArmLayer(p, hw, role);
+			bool lay = wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0 || steady) && B(cvArmLayer, true) && (steady || pieces || !hw.bNoAutoReverse) && (pieces || RSQAV_Own.ArmLayer(p, hw, role));
+			bool own = steady || pieces;                     // the pieces carry it, on the main controller
 			if (armNow[role] == null) armNow[role] = new("RSQAV_ArmNow");
 			let an = armNow[role];
 			if (!lay || an.left != (sd == 1)) an.has = false;
@@ -897,7 +899,7 @@ class RSQAV_Handler : EventHandler
 				int from = srcMode == 2 ? 1 - role : role;
 				if (from != an.from || steady != an.braced) an.has = false;
 				an.braced = steady;
-				an.hand = steady ? 1 - role : role; an.from = from;
+				an.hand = own ? 0 : role; an.from = from;
 				an.left = sd == 1; an.fromLeft = (srcMode == 2) != an.left;
 				an.cm = cm; an.hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0); an.ps = ps;
 				double ref = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT * an.hs;      // a model unit of the arm, as the layers' models have it
@@ -923,13 +925,13 @@ class RSQAV_Handler : EventHandler
 				if (parts[pFArm] != null) parts[pFArm].bOnlyVisibleInMirrors = true;
 				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
 			}
-			if (lay && steady) RSQAV_ArmNow.Steady(p, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, RSQAV_Own.HandFrame(pose));
+			if (lay && own) RSQAV_ArmNow.ByPieces(p, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, RSQAV_Own.HandFrame(pose));
 			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame);
-			if (lay && !steady) RSQAV_Skins.Arm(an, hw, RSQAV_Skins.Of(sd, hurt), armored, shine);
+			if (lay && !own) RSQAV_Skins.Arm(an, hw, RSQAV_Skins.Of(sd, hurt), armored, shine);
 			for (int k = 0; k < 2; k++)
 			{
 				let q = parts[k ? pFArm : pUArm];                        // (a steadied gun's arm wears its piece's picture)
-				if (q != null) RSQAV_Skins.Piece(q, RSQAV_Skins.Of(sd, hurt), armored, shine, lay && steady);
+				if (q != null) RSQAV_Skins.Piece(q, RSQAV_Skins.Of(sd, hurt), armored, shine, lay && own);
 			}
 
 			// the hand it draws, where that has a picture of its own that can shine

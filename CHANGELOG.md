@@ -10,6 +10,20 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - LegenDoom 3.0 is known now. It costs little to begin with: 9 to 13% less.
 - Not tested: the headset, Quest, netplay.
 
+## 2026-12-22 The five bodies: both hands on a gun, trigger fingers, damage, shine (rig-run, not headset tested)
+
+All five: the Doom Slayer, B.J. Blazkowicz, Indiana Jones, Simon Belmont, Little Mac. New rows on their Your Body page.
+
+- **Both hands on a gun.** Hold the other hand's grip near the gun and the engine aims it with both hands, but it also stopped drawing that hand and its
+  whole arm. The arm stays now, on all five. Little Mac's left glove no longer vanishes when the gloves are close.
+- **B.J.'s left hand holds the front of each gun**, 30 of them: under the forend or tube, round a front handle, round the gun hand on a pistol. It
+  rides the kick and the trench gun's pump. It also closes on each magazine, drum and tank as he reloads.
+- **B.J.'s trigger finger pulls.** The Panzerfaust and Nebelwerfer are held from underneath.
+- **Show Damage** (on): blood, cuts and dirt as your health drops, bruises on Little Mac; gone again as it rises.
+- **Shine** (on): sweat, leather, metal and wet blood catch the light as you move. Off, no shader runs: try that if a Quest stutters.
+- **The Slayer's arms in Brutal Doom** are drawn with his hands, every frame. Needs BD22 VR Reloaded 3.0.6.17 with the new RSQ_Avatar_BD22.
+- Not tested: a headset, a Quest's speed, netplay. With a gun in each hand in Brutal Doom the arms are as they were.
+
 ## 2026-12-22 RSQ Optimization: light blood, resting idle monsters, sprites at their true size (rig-run, not headset tested)
 
 - **Light Blood And Sparks** (new row, On): blood splashes and harmless acid you can see are light sprites, a close match. A fight all in

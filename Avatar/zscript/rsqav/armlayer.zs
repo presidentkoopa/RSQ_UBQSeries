@@ -17,6 +17,9 @@
 // off-hand weapon where it goes. Those are the same models turned inside out (sprites RQBU and RQBF, a positive Scale), and HAND_LAYER is
 // the body's own hand (RQBH) for when no gun says that it has the hand.
 //
+// WEAPONS THAT CANNOT CARRY AN ARM (Brutal Doom's: they are not ours, and are written in DECORATE) leave both arms to the pieces, in the same way: all it
+// takes is an off-hand weapon that hands the layers on (own.zs ArmPieces; the Slayer's, with BD22 VR Reloaded).
+//
 // A LAYER CANNOT BE SCALED, only moved and turned, and your arm's length depends on your height. So the two models carry
 // their length in 26 frames, LEN_LO to LEN_HI times the length at a 1.65 m eye, and the solve uses exactly the length drawn.
 class RSQAV_ArmSkins : Weapon        // a Weapon only because its states have to be good for a weapon's layer; never given
@@ -216,11 +219,12 @@ class RSQAV_ArmNow play
 		if (hand) Layer(p, HAND_LAYER, null, 'RQBH', 0);
 	}
 
-	// the other arm while the gun is steadied: the body's own pieces carry it (`piece` null: a gun has the hand)
-	static void Steady(PlayerInfo p, Actor upper, Actor fore, Actor piece, int fr, int pose)
+	// the arm carried by the body's own pieces, on the main controller: the other arm while the gun is steadied (`piece` null: a gun has the hand), and
+	// both arms where no weapon can carry them (own.zs ArmPieces)
+	static void ByPieces(PlayerInfo p, int hand, Actor upper, Actor fore, Actor piece, int fr, int pose)
 	{
-		Layer(p, FIRST + 2, upper, 'RQBU', fr);
-		Layer(p, FIRST + 3, fore, 'RQBF', fr);
-		Layer(p, HAND_LAYER, piece, 'RQBH', pose);
+		Layer(p, FIRST + hand * 2, upper, hand ? 'RQBU' : 'RQAU', fr);
+		Layer(p, FIRST + hand * 2 + 1, fore, hand ? 'RQBF' : 'RQAF', fr);
+		if (hand) Layer(p, HAND_LAYER, piece, 'RQBH', pose);
 	}
 }

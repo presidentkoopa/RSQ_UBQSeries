@@ -47,6 +47,16 @@ class RSQAV_Own play
 	// can this weapon carry the arm as layers of its own (armlayer.zs)? hand: 0 the gun hand, 1 the other
 	static bool ArmLayer(PlayerInfo p, Weapon w, int hand) { return false; }
 
+	// do the body's own pieces carry both arms (armlayer.zs ByPieces)? With BD22 VR Reloaded: its off hand asks RSQ_Avatar_BD22 where the arms go
+	// (bd22/pk3/zscript/rsqav_bd22/arms.zs). A gun of Brutal Doom's in the off hand cannot, and the arms are world pieces then
+	static bool ArmPieces(PlayerInfo p)
+	{
+		String gn = "RSQAV_BD22Arms", hn = "RSQ_Hands";
+		class<Object> g = gn;
+		class<Weapon> h = hn;
+		return g && h && p.OffhandWeapon != null && p.OffhandWeapon is h && p.FindPSprite(PSP_OFFHANDWEAPON) != null;
+	}
+
 	// ---- what the holsters ask of the weapon set
 	// the weapon a hand holds when it is empty (0 the gun hand, 1 the other): a class name, or "" to look for one
 	// (rig.zs EmptyHand: the slot-1 fist; OffEmptyName: Brutal Doom 22 VR's RSQ_Hands)

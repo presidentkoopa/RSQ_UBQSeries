@@ -1,7 +1,7 @@
 # RSQ Avatar for BD22 VR Reloaded
 
 **`pk3/RSQ_Avatar_BD22.pk3`: an add-on. BD22 VR Reloaded's guns, in the Avatar's own hands.**
-BD22 VR Reloaded is not changed. Take the add-on out and it is exactly as it was.
+Take the add-on out and BD22 VR Reloaded is exactly as it was.
 
 | Before: BD22's hands, the body's arms somewhere else | After: the body's hands on the gun, the arms run to them |
 |---|---|
@@ -12,7 +12,7 @@ Both pictures are the test rig (QuestZDoom 17.3 on Linux), not a headset.
 ## Load order
 
 1. `doom2.wad`, Brutal Doom (`brutal22test6.pk3`)
-2. BD22 VR Reloaded
+2. BD22 VR Reloaded **3.0.6.17 or newer** (2026-12-22: it passes the arms on; an older one will not start with this)
 3. `RSQ_Avatar.pk3` (instead of `RSQ_TacticalRig.pk3`, never with it)
 4. `RSQ_Avatar_BD22.pk3`
 
@@ -80,6 +80,8 @@ Left-handed play, two pistols, and the wrist seen from behind (closed now):
   `give` and `use`. Their hands are solved and in the add-on like the rest.
 
 Known:
+- Since 2026-12-22 the forearm and upper arm are drawn with the hands, every frame (Locked Arms): no trailing, no cuff over the sleeve. With a gun in each
+  hand they are world pieces as before: the off-hand gun is Brutal Doom's own.
 - A recoil kick or a punch turns BD22's hand layer for a few frames. The arm does not follow that; it goes to where
   the hand rests.
 - The wrist's end is closed with a plain lid in the cuff's colour. It used to show the dark inside of the hand.

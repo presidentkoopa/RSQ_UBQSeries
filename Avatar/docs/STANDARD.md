@@ -70,8 +70,9 @@ A line in this folder that must keep its name in the copies (another mod's name)
 ## Not done
 
 - Held guns are not shown in a map's mirror for the four packs (the Slayer has the table for Brutal Doom's guns only).
-- The Slayer's arms are not layers: his guns are Brutal Doom's classes, which cannot hand a layer on without a change inside
-  BD22 VR Reloaded. There the closed end of a held hand still covers a little of the sleeve.
+- With a gun in each hand in Brutal Doom the Slayer's arms are world pieces, as before 2026-12-22: the off-hand gun is Brutal Doom's own and cannot hand
+  a layer on. Everything else there is layers: the body's own pieces carry them (`armlayer.zs` `ByPieces`, `own.zs` `ArmPieces`), and BD22 VR Reloaded
+  3.0.6.17's off hand passes the engine's question to the add-on (`bd22/pk3/zscript/rsqav_bd22/arms.zs`).
 - In low health the red pulse does not show on an arm that is a layer (it still does on the torso).
 
 ## The skins
@@ -103,7 +104,7 @@ Off, no shader runs at all: that is the switch for a Quest that stutters.
   the pictures their models came with; the Slayer's and Jones's are worked out from the paint. `"shine"` in `tools/bodies/<body>.json` says what each part is made of.
 - A shader belongs to a picture's name, so each skin has a second name, `<skin>_l`, for the same file (nothing is stored twice). `skins.zs` picks the name.
 - A held hand with a picture of its own is told by `own.zs` `HandPic`. Jones's hand always shines, as his guns do: they cannot change it. B.J.'s gloves are wool.
-- The Slayer's hand on Brutal Doom's guns does not shine yet.
+- The Slayer's hand on Brutal Doom's guns does not shine yet: that set picks its hands' skin itself.
 
 ## The arm layer
 
