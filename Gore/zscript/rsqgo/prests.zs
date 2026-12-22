@@ -140,6 +140,33 @@ extend class RSQGO_Manager
 	Array<int> prRing;              // PR_RING buckets: the first slot due on that tic (-1: none); empty until used
 	Array<int> prSecHead;           // per sector: its first sleeper's slot (-1: none)
 	int prTNext;
+	// DOES IT PAY? (2026-12-22, Doom 64 Retribution: 725 gibs put to sleep in ten seconds for one short rest each, and the fight cost 17%
+	// more than without.) Putting a thing to sleep and waking it costs as much as some PR_PAY tics of its own; a class whose timed rests
+	// turn out shorter than that, on the average of PR_LEARN of them, is left alone until the next map. One that ends asleep for good
+	// (a -1 frame) counts PR_FOREVER tics.
+	const PR_PAY = 90;
+	const PR_LEARN = 12;
+	const PR_FOREVER = 1000;
+	Array<int> prTT0;               // slot -> the clock it fell asleep in a timed frame (-1: not one)
+	Array<Name> prTCls;
+	transient Map<Name, int> prLrN; // a class -> timed rests ended, and the tics they lasted
+	transient Map<Name, int> prLrT;
+
+	private void PrLearn(int x, int tics)
+	{
+		prTT0[x] = -1;
+		Name n = prTCls[x];
+		int c = prLrN.GetIfExists(n);
+		if (c > PR_LEARN) return;
+		int t = prLrT.GetIfExists(n) + min(tics, PR_FOREVER);
+		prLrN.Insert(n, c + 1);
+		prLrT.Insert(n, t);
+		if (c + 1 == PR_LEARN && t < PR_LEARN * PR_PAY)
+		{
+			prKind.Insert(n, prKind.GetIfExists(n) & ~PK_TIMED);
+			if (rsqgo_debug) Console.Printf("[RSQGO] %s rests %d tics on average: left awake", n, t / PR_LEARN);
+		}
+	}
 	int prAsleep;                   // sleepers now
 	// 2026-12-22
 	transient int prGrace;          // nothing sleeps before this tic (parents_rests.zs: a game whose scripts walk the map at its start)
@@ -195,6 +222,7 @@ extend class RSQGO_Manager
 			// a save from before the loops: every slot has their columns
 			while (prTG.Size() < prTA.Size()) { prTG.Push(-1); prTGi.Push(-1); prTSt.Push(prTA[prTSt.Size()] ? prTA[prTSt.Size()].CurState : null); }
 			while (prTMs.Size() < prTA.Size()) prTMs.Push(0);
+			while (prTT0.Size() < prTA.Size()) { prTT0.Push(-1); prTCls.Push('None'); }
 			if (rsqgo_debug && prSeen == 2) Console.Printf("[RSQGO] A game not built on Brutal Doom: %d of its classes sleep when nothing changes", prKind.CountUsed());
 		}
 		return prSeen == 2;
@@ -236,7 +264,7 @@ extend class RSQGO_Manager
 		prW.Push(a);
 		prWT0.Push(prClock);
 		prWK.Push(k);
-		prWB.Push(0);
+		prWB.Push(a.bMissile || a.vel != (0, 0, 0) ? 3 : 0);     // (thrown: it flies a while first)
 		prWP.Push(-1e9);
 	}
 
@@ -253,6 +281,7 @@ extend class RSQGO_Manager
 			return;
 		}
 		if (k & PK_DHEAD) { DhAdd(a); return; }
+		if (k & PK_PIN) { PnAdd(a); return; }
 		if (k & PK_STEP) stA.Push(a);
 		if (k & PK_LOOKER) { LkAdd(a); k &= ~PK_LOOKER; if (!k) return; }
 		if (k & PK_SPRAY) { spA.Push(a); spHeld.Push(0); k &= ~PK_SPRAY; if (!k) return; }     // flecks.zs
@@ -513,7 +542,7 @@ extend class RSQGO_Manager
 		if (prTFree.Size()) { x = prTFree[prTFree.Size() - 1]; prTFree.Pop(); return x; }
 		x = prTA.Size();
 		prTA.Push(null); prTDue.Push(-1); prTTics.Push(0); prTLink.Push(-1); prTSec.Push(-1); prSNext.Push(-1); prSPrev.Push(-1);
-		prTG.Push(-1); prTGi.Push(-1); prTSt.Push(null); prTMs.Push(0);
+		prTG.Push(-1); prTGi.Push(-1); prTSt.Push(null); prTMs.Push(0); prTT0.Push(-1); prTCls.Push('None');
 		return x;
 	}
 
@@ -545,6 +574,7 @@ extend class RSQGO_Manager
 	// slot x's sleeper is gone or awake: out of every list (its bucket, if it has one, frees it)
 	private void PrSlotOut(int x)
 	{
+		if (prTT0[x] >= 0) PrLearn(x, prClock - prTT0[x]);
 		prTA[x] = null;
 		PrSecUnlink(x);
 		PrLeave(x);
@@ -577,6 +607,8 @@ extend class RSQGO_Manager
 		if (how == 3) { PrJoin(x, a, prFound, now); return; }
 		// its Tick this tic would have counted one down: the frame runs out on tic now + tics - 1 (upkeep.zs rests)
 		prTDue[x] = now + a.tics - 1;
+		prTT0[x] = now;
+		prTCls[x] = a.GetClassName();
 		PrRingAdd(x);
 	}
 
@@ -592,7 +624,7 @@ extend class RSQGO_Manager
 	{
 		a.ChangeStatNum(Thinker.STAT_DEFAULT);
 		int k = prKind.GetIfExists(a.GetClassName());
-		if (k) PrWatch(a, k);
+		if (k & (PK_TIMED | PK_STILL | PK_LOOP | PK_SPLOOP)) PrWatch(a, k);
 	}
 
 	// slot x's sleeper wakes now, before its frame ran out: the frame keeps the tics it had left; a loop goes on from the
@@ -720,6 +752,7 @@ extend class RSQGO_Manager
 		if (foA.Size()) FoTick((sw & 2) != 0);
 		if (ivBad.Size()) IvTick();
 		if (dhA.Size()) DhTick(now);
+		if (pnA.Size()) PnTick(now);
 		if (stA.Size()) StTick(now);
 		FsTick(now);
 		// due now: the frame runs out on this tic's own tick
@@ -768,6 +801,7 @@ extend class RSQGO_Manager
 				{
 					prTDue[x] = -1;
 					prTTics[x] = -1;
+					if (prTT0[x] >= 0) PrLearn(x, PR_FOREVER);
 					x = nx;
 					continue;
 				}
@@ -786,15 +820,17 @@ extend class RSQGO_Manager
 		{
 			if (prWNext >= prW.Size()) prWNext = 0;
 			int i = prWNext;
+			if (prWB[i] & 15) { prWB[i]--; prWNext++; continue; }       // the cheapest answers first
 			let a = prW[i];
-			bool drop = !a || a.bDestroyed || now - prWT0[i] > PR_WATCH_TICS || PrOwned(a);
+			bool drop = !a || a.bDestroyed || now - prWT0[i] > PR_WATCH_TICS;
+			if (!drop && (a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0)) { prWB[i]++; prWNext++; continue; }    // moving: one look skipped
+			if (!drop && PrOwned(a)) drop = true;
 			int kd = prWK[i];
 			if (!drop && !(kd & (PK_BLOOD | PK_MARK)) && (a.TID != 0 || (a.master && !(kd & PK_CARE)))) drop = true;     // a script or a master can look for it
-			// (moving: the cheapest answer first, most of what is watched in a fight is falling)
-			if (!drop && (prWB[i] & 15)) { prWB[i]--; prWNext++; continue; }
-			if (!drop && a.vel.x == 0 && a.vel.y == 0 && a.vel.z == 0)
+			if (!drop)
 			{
 				int how = PrHow(a, kd, sw);
+				if (how == 1 && !(prKind.GetIfExists(a.GetClassName()) & PK_TIMED)) { prWK[i] = kd = kd & ~PK_TIMED; how = 0; }      // it does not pay (PrLearn)
 				if (!how && !(kd & PK_BLOOD))
 				{
 					int c = min((prWB[i] >> 4) + 1, 32);

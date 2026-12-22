@@ -2228,34 +2228,35 @@ class RSQGO_ParentsRests
 		'basicarmor', 'FistInfinite', 'HUDDamageTracker', 'HUDMonsterHealthBarTracker', 'InfiniteWeapon', 'PowerActive',
 		'powerflight', 'powerstrength', 'powerup', 'PowerupInfinite', 'proglevelender', 'Token'
 	};
-	// Doomablo 0.9.1a: 152 classes
+	// Doomablo 0.9.1a: 166 classes
 	static const Name DABLO_MARK[] = { 'RwMonsterAffixator' };
 	static const Name DABLO_K1[] = {
 		'RwBFGExtra'
 	};
 	static const Name DABLO_K2[] = {
-		'bigtree', 'brainstem', 'candelabra', 'candlestick', 'colongibs', 'column',
-		'deadstick', 'hangbnobrain', 'hangnoguts', 'hangtlookingdown', 'hangtlookingup', 'hangtnobrain',
-		'hangtskull', 'headonastick', 'headsonastick', 'meat2', 'meat3', 'meat4',
-		'meat5', 'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4', 'nonsolidmeat5', 'shortgreencolumn',
-		'shortredcolumn', 'skullcolumn', 'smallbloodpool', 'stalagmite', 'stalagtite', 'tableshit1',
-		'tableshit10', 'tableshit2', 'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6',
-		'tableshit7', 'tableshit8', 'tableshit9', 'tallgreencolumn', 'tallredcolumn', 'techpillar',
-		'torchtree', 'zbannertattered', 'zbarrel', 'zbucket', 'zchainbit32', 'zchainbit64',
-		'zchainendheart', 'zchainendhook1', 'zchainendhook2', 'zchainendskull', 'zchainendspike', 'zchandelierunlit',
-		'zcorpsehanging', 'zcorpsekabob', 'zcorpselynched', 'zcorpsesleeping', 'zironmaiden', 'zlog',
-		'zmossceiling1', 'zmossceiling2', 'zrock1', 'zrock2', 'zrock3', 'zrock4',
-		'zrockblack', 'zrockbrown1', 'zrockbrown2', 'zrubble1', 'zrubble2', 'zrubble3',
-		'zshroomlarge1', 'zshroomlarge2', 'zshroomlarge3', 'zshroomsmall1', 'zshroomsmall2', 'zshroomsmall3',
-		'zshroomsmall4', 'zshroomsmall5', 'zstalactiteicelarge', 'zstalactiteicemedium', 'zstalactiteicesmall', 'zstalactiteicetiny',
-		'zstalactitelarge', 'zstalactitemedium', 'zstalactitesmall', 'zstalagmiteicelarge', 'zstalagmiteicemedium', 'zstalagmiteicesmall',
-		'zstalagmiteicetiny', 'zstalagmitelarge', 'zstalagmitemedium', 'zstalagmitepillar', 'zstalagmitesmall', 'zstatuegargoyleblueshort',
-		'zstatuegargoylebluetall', 'zstatuegargoyledarkredshort', 'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort', 'zstatuegargoylegreentall', 'zstatuegargoyleredshort',
-		'zstatuegargoyleredtall', 'zstatuegargoylerustshort', 'zstatuegargoylerusttall', 'zstatuegargoylestripetall', 'zstatuegargoyletanshort', 'zstatuegargoyletantall',
-		'zstumpbare', 'zstumpburned', 'zstumpswamp1', 'zstumpswamp2', 'zswampvine', 'ztombstonebigcross',
-		'ztombstonebrianp', 'ztombstonebrianr', 'ztombstonecrosscircle', 'ztombstonerip', 'ztombstoneshane', 'ztombstonesmallcross',
-		'ztree', 'ztreedead', 'ztreegnarled1', 'ztreegnarled2', 'ztreelarge1', 'ztreelarge2',
-		'ztreeswamp120', 'ztreeswamp150', 'zvasepillar', 'zwingedstatue'
+		'berserk', 'bigtree', 'brainstem', 'candelabra', 'candlestick', 'colongibs',
+		'column', 'deadstick', 'flamethrower', 'hangbnobrain', 'hangnoguts', 'hangtlookingdown',
+		'hangtlookingup', 'hangtnobrain', 'hangtskull', 'headonastick', 'headsonastick', 'meat2',
+		'meat3', 'meat4', 'meat5', 'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4',
+		'nonsolidmeat5', 'radsuit', 'RwMedikit', 'RwStimpack', 'shortgreencolumn', 'shortredcolumn',
+		'skullcolumn', 'smallbloodpool', 'stalagmite', 'stalagtite', 'tableshit1', 'tableshit10',
+		'tableshit2', 'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6', 'tableshit7',
+		'tableshit8', 'tableshit9', 'tallgreencolumn', 'tallredcolumn', 'techpillar', 'torchtree',
+		'zbannertattered', 'zbarrel', 'zbucket', 'zchainbit32', 'zchainbit64', 'zchainendheart',
+		'zchainendhook1', 'zchainendhook2', 'zchainendskull', 'zchainendspike', 'zchandelierunlit', 'zcorpsehanging',
+		'zcorpsekabob', 'zcorpselynched', 'zcorpsesleeping', 'zironmaiden', 'zlog', 'zmossceiling1',
+		'zmossceiling2', 'zrock1', 'zrock2', 'zrock3', 'zrock4', 'zrockblack',
+		'zrockbrown1', 'zrockbrown2', 'zrubble1', 'zrubble2', 'zrubble3', 'zshroomlarge1',
+		'zshroomlarge2', 'zshroomlarge3', 'zshroomsmall1', 'zshroomsmall2', 'zshroomsmall3', 'zshroomsmall4',
+		'zshroomsmall5', 'zstalactiteicelarge', 'zstalactiteicemedium', 'zstalactiteicesmall', 'zstalactiteicetiny', 'zstalactitelarge',
+		'zstalactitemedium', 'zstalactitesmall', 'zstalagmiteicelarge', 'zstalagmiteicemedium', 'zstalagmiteicesmall', 'zstalagmiteicetiny',
+		'zstalagmitelarge', 'zstalagmitemedium', 'zstalagmitepillar', 'zstalagmitesmall', 'zstatuegargoyleblueshort', 'zstatuegargoylebluetall',
+		'zstatuegargoyledarkredshort', 'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort', 'zstatuegargoylegreentall', 'zstatuegargoyleredshort', 'zstatuegargoyleredtall',
+		'zstatuegargoylerustshort', 'zstatuegargoylerusttall', 'zstatuegargoylestripetall', 'zstatuegargoyletanshort', 'zstatuegargoyletantall', 'zstumpbare',
+		'zstumpburned', 'zstumpswamp1', 'zstumpswamp2', 'zswampvine', 'ztombstonebigcross', 'ztombstonebrianp',
+		'ztombstonebrianr', 'ztombstonecrosscircle', 'ztombstonerip', 'ztombstoneshane', 'ztombstonesmallcross', 'ztree',
+		'ztreedead', 'ztreegnarled1', 'ztreegnarled2', 'ztreelarge1', 'ztreelarge2', 'ztreeswamp120',
+		'ztreeswamp150', 'zvasepillar', 'zwingedstatue'
 	};
 	static const Name DABLO_K4[] = {
 		'bloodytwitch', 'bluetorch', 'brasstorch', 'burningbarrel', 'evileye', 'firething',
@@ -2265,6 +2266,10 @@ class RSQGO_ParentsRests
 	};
 	static const Name DABLO_K5[] = {
 		'nonsolidtwitch'
+	};
+	static const Name DABLO_K8[] = {
+		'ActiveItemRecharger', 'allmap', 'cweapflame', 'InfernoBook', 'InfernoSigil', 'invulnerabilitysphere',
+		'RwHealthBonus', 'RwMegasphere', 'RwSoulsphere'
 	};
 	static const Name DABLO_SHOW[] = {
 		'Blood', 'RwBFGExtra', 'RwGrenadeSmoke'
@@ -2278,6 +2283,9 @@ class RSQGO_ParentsRests
 	static const Name DABLO_OWNTICK[] = {
 		'ArcSplitController', 'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender',
 		'RwArmor', 'RwStatusEffectToken'
+	};
+	static const Name DABLO_PIN[] = {
+		'RarityIndicator'
 	};
 	// DoomRL Arsenal 1.1.5: 1547 classes
 	static const Name DRLA_MARK[] = { 'RLPermanentInventory' };
@@ -4150,10 +4158,12 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_K2[i], 2);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_K4.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_K4[i], 4);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_K5.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_K5[i], 5);
+			for (int i = 0; i < RSQGO_ParentsRests.DABLO_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_LOOKER[i], 8192);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_OWNTICK[i], 4194304);
+			for (int i = 0; i < RSQGO_ParentsRests.DABLO_PIN.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_PIN[i], 8388608);
 		}
 		c = RSQGO_ParentsRests.DRLA_MARK[0];
 		if (c)

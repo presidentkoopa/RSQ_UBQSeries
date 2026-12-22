@@ -108,11 +108,15 @@ GRACE = ('DN3', 'D64UE', 'DI', 'DABLO', 'META', 'BOA')
 # and what makes one of them every tic in a loop of three frames, See or Alt: the drop, the fall, the turn (flecks.zs SpTick)
 SPRAY = {'META': 'FlyingBloodCheap'}
 # asked about by class while a script walks the thinkers, and only two numbers for its own Tick are set on it (DN3DooM's performance code)
-NAMED_OK = {'DN3': {'zobject', 'inventory', 'zmissile', 'zredbloodpool', 'zgreenbloodpool', 'zcasing'}}     # (the rest: what a missile is touching)
+NAMED_OK = {'DABLO': {'inventory'}, 'DN3': {'zobject', 'inventory', 'zmissile', 'zredbloodpool', 'zgreenbloodpool', 'zcasing'}}     # (the rest: what a missile is touching)
 # the same, with care (carried.zs PK_CARE; read by hand, 2026-12-22): DN3DooM marks what is far from you and unlinks it; what it has marked
 # stays awake at run time, the rest may sleep. A class of its own Tick stays out unless it stands here: the babes, the bodies, what blinks
 CARE = {'DN3': {'zammo': 524288, 'zweapon': 524288, 'zcustominventory': 524288, 'zbasicarmorpickup': 524288, 'zmissilegibs': 524288,
                 'zmissilemetal': 524288, 'zcasing': 524288, 'zcheckstep': 524288 | 1048576}}
+# Doomablo's walks (unclumping drops, ten backpacks in one place) keep only its own five kinds of gear; the other items may sleep
+NAMED_ADD = {'DABLO': {'rwweapon', 'rwarmor', 'rwbackpack', 'rwactiveslotitem', 'rwrelic'}}
+# a thing its own Tick puts above a pickup every tic (carried.zs PK_PIN)
+PINS = {'DABLO': ('RarityIndicator',)}
 # head boxes the game warps from ZScript (carried.zs PK_DHEAD)
 DHEADS = {'DN3': ('HeadshotTarget', 'HeadshotTargetb')}
 # a puff that makes a trail of itself every tic: 324 objects a shot, drawn as seven light sprites (lfx.zs)
@@ -623,6 +627,7 @@ def classify(paths, eng0, lights_pk3, key=''):
             w.owntick.append(w.cls[k].name if k in w.cls else k)
     w.isactor = lambda k: 'actor' in w.chain(k) + gb.engine_chain(eng, w.engine_parent(k)) or w.engine_parent(k) is None and k not in zs
     named -= {'actor', 'playerpawn', 'thinker', 'vector3', 'name'}
+    named |= NAMED_ADD.get(key, set())
     # the mod's own classes, then the engine's scenery its maps use
     eworld = {k: v for k, v in eng0.items() if re.search(r'(doom|heretic|hexen|strife)/\w*(decorations|flame|trees|torch)\w*\.zs$', v[2].lower())
               or v[2].lower().endswith('doom/doomdecorations.zs') or re.search(r'doom/doom(ammo|armor|artifacts|health|keys)\.zs$', v[2].lower())}
@@ -909,7 +914,7 @@ def main(argv):
             head = '%s: %d classes' % (title, len(take))
             S = []
             for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('SHOW', 128, sorted(set(w.show.values()) - w.slit)), ('LITSHOW', 640, sorted(w.slit)), ('MAKER', 256, sorted(n for n, v in w.emit.items() if v[0] == 256)),
-                     ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('OWNTICK', 4194304, w.owntick), ('DHEAD', 2097152, [n for n in DHEADS.get(key, ()) if n.lower() in w.cls]), ('SPRAY', 262144, w.spray), ('FOLLOW', 65536, sorted(n for n, f in w.follow.items() if f == 65536)), ('FOLLOWT', 131072, sorted(n for n, f in w.follow.items() if f == 131072)), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
+                     ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('OWNTICK', 4194304, w.owntick), ('PIN', 8388608, [n for n in PINS.get(key, ()) if n.lower() in w.cls]), ('DHEAD', 2097152, [n for n in DHEADS.get(key, ()) if n.lower() in w.cls]), ('SPRAY', 262144, w.spray), ('FOLLOW', 65536, sorted(n for n, f in w.follow.items() if f == 65536)), ('FOLLOWT', 131072, sorted(n for n, f in w.follow.items() if f == 131072)), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
                 if not names:
                     continue
                 for n in names:

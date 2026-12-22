@@ -24,6 +24,7 @@ extend class RSQGO_Manager
 	const PK_STEP = 1048576;
 	const PK_DHEAD = 2097152;
 	const PK_OWNTICK = 4194304;
+	const PK_PIN = 8388608;
 	const IV_CHECK = 6;
 	const CARE_LOOKS = 10;          // looks (4 tics apart) at rest before a careful one sleeps
 	const STEP_WAKE = 192.0;
@@ -180,6 +181,57 @@ extend class RSQGO_Manager
 			}
 			dhStill[i] = 0;
 			if (dhPark[i]) DhSet(i, 0);
+		}
+	}
+
+	// ---- PK_PIN: Doomablo's rarity indicator: its Tick sets it above its item every tic, and takes it off the map when the item is taken. While
+	// the item lies there it rests. Which item: the one right under it when it has stood still a while
+	Array<Actor> pnA;
+	Array<Actor> pnOn;              // the item (null: awake)
+	Array<int> pnPark;
+	Array<double> pnX;              // where it is; awake: where it was at the last look
+	Array<double> pnY;
+	Array<double> pnZ;
+	const PN_UP = 15.0;
+
+	private void PnAdd(Actor a) { pnA.Push(a); pnOn.Push(null); pnPark.Push(0); pnX.Push(-1e9); pnY.Push(0); pnZ.Push(0); }
+
+	private void PnTick(int now)
+	{
+		for (int i = now & 3; i < pnA.Size(); i += 4)
+		{
+			let a = pnA[i];
+			if (!a || a.bDestroyed)
+			{
+				int l = pnA.Size() - 1;
+				pnA[i] = pnA[l]; pnOn[i] = pnOn[l]; pnPark[i] = pnPark[l]; pnX[i] = pnX[l]; pnY[i] = pnY[l]; pnZ[i] = pnZ[l];
+				pnA.Pop(); pnOn.Pop(); pnPark.Pop(); pnX.Pop(); pnY.Pop(); pnZ.Pop();
+				continue;
+			}
+			if (pnPark[i])
+			{
+				let it = pnOn[i];
+				if (it && rsqgo_up_still && !it.bDestroyed && !it.bNoSector && it.pos.x == pnX[i] && it.pos.y == pnY[i] && it.pos.z == pnZ[i]) continue;
+				pnOn[i] = null;
+				pnPark[i] = 0;
+				pnX[i] = -1e9;
+				a.ChangeStatNum(Thinker.STAT_DEFAULT);      // its own Tick follows the item, hides it or removes it
+				continue;
+			}
+			if (!rsqgo_up_still || a.bNoSector) continue;
+			if (a.pos.x != pnX[i] || a.pos.y != pnY[i] || a.pos.z != pnZ[i]) { pnX[i] = a.pos.x; pnY[i] = a.pos.y; pnZ[i] = a.pos.z; continue; }
+			let bt = BlockThingsIterator.Create(a, 8);
+			while (bt.Next())
+			{
+				let t = Inventory(bt.thing);
+				if (!t || t.Owner || t.bNoSector || t.pos.x != a.pos.x || t.pos.y != a.pos.y || t.pos.z + PN_UP != a.pos.z) continue;
+				pnOn[i] = t;
+				pnPark[i] = 1;
+				pnZ[i] = t.pos.z;
+				a.ClearInterpolation();
+				a.ChangeStatNum(STAT_PARKED_ACTOR);
+				break;
+			}
 		}
 	}
 
