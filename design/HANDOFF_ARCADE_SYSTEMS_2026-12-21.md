@@ -37,6 +37,14 @@
 >   `TestRig/arcade/driver`. **Not walked on the rig: the tally screen between a map and the room, a death on a route
 >   map, saves.** `pk3/RSQ_Miniboss.pk3` is NOT rebuilt (the economy lane's build is the one in use): until it is, the
 >   route draws maps unmeasured. Next: the owner's headset, then the wording list.
+> - **Owner, 18:58 (newest): the bare room was not good enough** ("those renders i sent you promised a big game and you
+>   delieved some poop with that room dawg, spice up the title map as well, more colors n shit, come on GITD can do wild
+>   shit"). Rebuilt the same hour: `tools/arcade/mapkit.py` (a grid map builder), `mkroom.py` (a hall, a green nukage
+>   lane and a red lava lane running to a vanishing point, rivers, torches, coloured signs over the doors in the
+>   world, not on the HUD) and `mktitle.py` (the first title scene: a six-step stair in six colours to a gate, lakes
+>   of blood and nukage, a lava moat, the dead, open sky). Every part has its own sector tag for Glow In The Dark.
+>   **The lesson: nothing goes to him looking like a test.** Rig: the full route and the straight mapset pass again.
+>   **Open: RSQ Avatar is baked from `pechenko_doomslayer`, and he named `c_doom_marine` for the title. Ask which.**
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

@@ -6,3 +6,4 @@ version "4.14"
 #include "zscript/rsqas/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/rsqas/run.zs"      // RSQAS_Run: THE RUN, kept in one place (the card)
 #include "zscript/rsqas/handler.zs"  // RSQAS_Handler: builds a route, points a route map's exits at the room, runs the room
+#include "zscript/rsqas/title.zs"    // RSQAS_Title: the title map's colours (the scene behind the main menu)

@@ -1,7 +1,11 @@
 # RSQ Arcade Systems
 
 The arcade layer of the Radiant Silvergun Quest series, for stock QuestZDoom 17.3. ZScript and lumps only; no engine
-changes. **Stage 1: walk a route.** Everything about how it looks and reads is a placeholder.
+changes. **Stage 1: walk a route.** The words are placeholders.
+
+The room and the title map are built for **RSQ Glow In The Dark** and **RSQ Environment**: every part has its own sector
+tag (its own pair of glow colours), the liquids are real liquid flats (they glow and breathe), and the title is under
+open sky (weather and an hour). Without them each part still has its own light colour.
 
 A route is five maps picked from whatever map packs you loaded. After each map you stand in a small room and choose
 the next one: the easier map on the left, the harder on the right. **A mapset played straight through is not touched**:
@@ -12,7 +16,7 @@ the mod only acts on a map when its own saved route says that map is the one bei
 | Do this | What happens |
 |---|---|
 | New Game > **Arcade Route** | You start in the route room. The first time, it reads the loaded maps (a second or two) and draws a route |
-| Stand in the **blue** alcove (left) or the **red** one (right) for a second | That map starts. The HUD shows each one's map name, monsters and health |
+| Walk into the **green** lane (left) or the **red** one (right) and stand there for a second | That map starts. The sign over each door gives its map's name, monsters and health |
 | Finish the map by any exit | The map's usual tally screen, then the room again with the next two maps |
 | Finish the fifth map | ROUTE CLEAR, and the game returns to the title |
 | Close the game in the middle | The route is kept. Arcade Route puts you back in the room with the map you were on |
@@ -35,7 +39,8 @@ not measured.
 
 ## What is not there yet
 
-- The room is bare and its text is the engine's own letters on the HUD.
+- The room's signs are the engine's own small letters, coloured and hung in the room. The series' letters come later.
+- The title map is a first pass: the scene and its colours. The marine, the boot intro and our own menu are not in yet.
 - A secret exit leads to the same room as a normal one.
 - Maps that jump to a named map by script (a few in the Compendium) are not left out yet.
 - Net play: the route is kept on one machine only.

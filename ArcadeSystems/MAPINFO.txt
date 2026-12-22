@@ -1,7 +1,7 @@
 // RSQ Arcade Systems. STAGE 1: the route.
 GameInfo
 {
-	AddEventHandlers = "RSQAS_Handler"
+	AddEventHandlers = "RSQAS_Handler", "RSQAS_Title"
 }
 
 // THE ROUTE IS STARTED FROM NEW GAME: its own episode beside the game's own (no clearepisodes), as the Tutorial is
@@ -157,4 +157,12 @@ map RSQAR12 "Route Room"
 	sky1 = "SKY1"
 	allowjump
 	allowcrouch
+}
+
+// THE TITLE MAP (tools/arcade/mktitle.py): the engine loads a map named TITLEMAP as the title screen. Open sky, so RSQ
+// Environment gives it weather and an hour.
+map TITLEMAP "Title"
+{
+	sky1 = "SKY3"
+	music = ""
 }
