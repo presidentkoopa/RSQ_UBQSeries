@@ -224,9 +224,7 @@ class RSQNE_Handler : EventHandler
 		if (!e.IsSaveGame || varSeed == 0) varSeed = random[RSQNEVar](1, 0x7FFFFF);
 		gdSerial = -1;           // the first read only records GITD's count: a load or a map start keeps its deal
 		AssignLooks();
-		// a saved game keeps its beacons (they are thinkers); a new map gets its own
-		if (!e.IsSaveGame && cBeacons) RSQNE_Beacons.SpawnAll();
-		if (e.IsSaveGame) RSQNE_Beacons.Toggle(false);   // a save made while they were on: its beacons go
+		// (Beacons are deleted, 2026-12-21: a ring or beam an old save carries removes itself, beacons.zs)
 	}
 
 	override void WorldTick()
@@ -235,7 +233,6 @@ class RSQNE_Handler : EventHandler
 		int k = ReadSwitches();
 		if (k != key)
 		{
-			if (key >= 0 && ((k ^ key) & 32)) RSQNE_Beacons.Toggle(cBeacons);
 			key = k;
 			WriteAll();
 		}

@@ -109,3 +109,11 @@
   The pack's own MENUDEF.txt loses the row and its tip (mkfield.sh does it now, as it does its other menu fixes).
   THE LIGHTING PACK'S SOURCE: his pack as it stands, with Texture Lights' rstl/*.zs, CVARINFO.rstl, and the named Glow In The Dark files replaced. /home/claude/rig/fp (mkfield.sh's folder) is not set up; the packs are made by replacing files in his.
   Rig tr8 (his settings file; fight, save, load), and a real old-save proof: a save with a Cyberdemon made in his packs (sv_mark), loaded in the new ones (sv_chk): "Killed 1 monsters of type Cyberdemon". Same complaint lines.
+- 19:40 1B, Glow In The Dark: BEACONS DELETED (150 lines; could not be switched on since 12-15). beacons.zs is two empty stand-in classes (RSQNE_Ring, RSQNE_Beam: a save may hold them; either removes itself on its first tic);
+  the handler's three calls are gone; RSNEBEAM.png and RSNRA0.png leave the pack. tools/costrig/mklight.py is the lighting pack's recipe now (his pack + the named files).
+  Rig tr9 (his settings file; fight, save, load), sv_chk9 (the marker save loads: the Cyberdemon is there): same complaint lines.
+  Ten kills with the new pack and his settings file (wo_k_r3): the wall stays at 84-85 throughout: no climb.
+  CAUTION on the Combo Glow numbers: a room's level differs from launch to launch (69, 55, 85 with no climb in three launches: the variety seed is random), as the handoff warned.
+  What holds is the trend INSIDE one launch: with Combo Glow on, 72 -> 98 over ten kills; off, no climb in two launches.
+- **Miniboss's leftovers (the old wrist quad, RageLegacy for saves before 11-17) are NOT taken in piece 1:** they sit inside bossfight.zs and handler.zs, which the economy lane changed today, run once a load, and give nothing a tic. They go with Miniboss's own piece (4), after its report and ECONOMY.md are read whole.
+- **Melee's nine old moves: ASK FIRST.** The report's own advice is "either give them back by default or delete them": that is his choice, not a clean-up.
