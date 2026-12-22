@@ -44,12 +44,33 @@ class RSQAV_WallMirror : EventHandler
 	{
 		if (e.Name == "rsqav_wallmirror")
 		{
-			if (e.Player == consoleplayer && !RSQTR_Rig.StandDown()) Ask();
+			if (e.Player == consoleplayer && Mine()) Ask();
 		}
 		else if (e.Name == "rsqav_wallmirror_set")
 		{
-			if (!RSQTR_Rig.StandDown()) Put(e.Args[0] - 1);
+			if (Mine()) Put(e.Args[0] - 1);
 		}
+	}
+
+	// ONE ANSWER. Two packs with a body can be loaded together, each with this under a name of its own: the first of them answers. (Not
+	// "who has the holsters", rig.zs StandDown: RSQ Tactical Rig has those beside any body, and no wall mirror. Seen on the rig, 2026-12-22)
+	private transient int answer;      // 0 not asked yet, 1 no, 2 yes
+	private bool Mine()
+	{
+		if (!answer)
+		{
+			answer = 2;
+			for (int i = 0; i < AllClasses.Size(); i++)
+			{
+				let c = (class<StaticEventHandler>)(AllClasses[i]);
+				if (!c) continue;
+				String n = c.GetClassName();
+				if (n.IndexOf("WallMirror") < 0 || !EventHandler.Find(c)) continue;
+				answer = c == GetClass() ? 2 : 1;
+				break;
+			}
+		}
+		return answer == 2;
 	}
 
 	private void Ask()
