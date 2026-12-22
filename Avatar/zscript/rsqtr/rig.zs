@@ -396,6 +396,7 @@ class RSQTR_Rig : EventHandler
 			cR[r] = NumC(nmR[r], p, RSQTR_Region.DR[r]) * reach;
 		}
 		SeatedDefaults(p);
+		BodyDefaults(p);
 		// the keyring's "left" is toward the off hand (RSQTR_Region.DL's note)
 		if (RSQTR_Body.LayoutLeft()) cL[RSQTR_Region.KEYRING] = -cL[RSQTR_Region.KEYRING];
 		// the whip's "left" is toward the main hand, the flare's toward the off hand (RSQTR_Region.DL's note)
@@ -405,6 +406,46 @@ class RSQTR_Rig : EventHandler
 		if (lh) cL[RSQTR_Region.POUCH] = -cL[RSQTR_Region.POUCH];
 		if (lh) cL[RSQTR_Region.GRENADES] = -cL[RSQTR_Region.GRENADES];     // toward the OFF hand since 2026-12-14 17:22 (as the pouch; 15:13 to 17:22 toward the main hand)
 	}
+
+	// THE GUN HOLSTERS' DEFAULTS COME FROM THE BODY WORN (2026-12-21; the owner: several bodies now -- Doom, Simon Belmont,
+	// Little Mac, Jones -- each a copy of this mod with its own model; asked "the holster defaults from each body's own
+	// hips and shoulders, so the same code fits all four": "yes"). A gun holster still at its standing default (all
+	// three of f, l, u, as SeatedDefaults tells) is placed from that body's own joints (rsqav/consts.zs, generated with
+	// the model: Eye, Hip, Shoulder, EYEHEIGHT) instead of fixed metres:
+	//   hips       the hip joint, BD_HIP_F forward, BD_HIP_LK times as far out, BD_HIP_U up
+	//   shoulders  the shoulder joint, BD_SH_F forward, BD_SH_LK times as far out, BD_SH_U up
+	//   chest      BD_CH_T of the way down from the shoulder joint to the hip joint, BD_CH_F forward, BD_CH_LK of the
+	//              shoulder's distance out
+	// The numbers are where today's defaults (RSQTR_Region.DF / DL / DU) sit against the Doom body's joints, so on that
+	// body every default lands within a millimetre of where it was. A place moved by hand, a seated profile's place,
+	// another player's pawn and a body not worn keep what they had. The menu's sliders still show the plain defaults
+	// for a place never moved. After SeatedDefaults, before the "toward a hand" flips.
+	const BD_HIP_F = 0.0729;  const BD_HIP_LK = 1.8762;  const BD_HIP_U = -0.0467;
+	const BD_SH_F = 0.0642;   const BD_SH_LK = 1.1191;   const BD_SH_U = 0.0818;
+	const BD_CH_T = 0.59;     const BD_CH_F = 0.2021;    const BD_CH_LK = 0.7461;
+	private void BodyDefaults(PlayerInfo p)
+	{
+		if (!p || p != players[consoleplayer] || !p.mo) return;
+		let av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+		if (!av || !av.Worn(p.mo)) return;
+		double m = REF_EYE / RSQAV_C.EYEHEIGHT;       // metres a model unit at the height the defaults are written for
+		Vector3 e = RSQAV_C.Eye();
+		bool bdSay = !bdSaid && FlagC("rsqtr_messages", p, false);     // Messages On: the numbers, once a map
+		for (int r = 0; r < RSQTR_Region.N; r++)
+		{
+			if (!IsGunRegion(r)) continue;
+			if (abs(cF[r] - RSQTR_Region.DF[r]) >= 0.0005 || abs(cL[r] - RSQTR_Region.DL[r]) >= 0.0005 || abs(cU[r] - RSQTR_Region.DU[r]) >= 0.0005) continue;
+			int side = RSQTR_Region.DL[r] > 0 ? 1 : 0;      // consts.zs: side 1 is the left limb, +Y is left
+			Vector3 h = (RSQAV_C.Hip(side) - e) * m;
+			Vector3 s = (RSQAV_C.Shoulder(side) - e) * m;
+			if (r == 0 || r == 1) { cF[r] = h.x + BD_HIP_F; cL[r] = h.y * BD_HIP_LK; cU[r] = h.z + BD_HIP_U; }
+			else if (r == 4 || r == 5) { cF[r] = s.x + BD_SH_F; cL[r] = s.y * BD_SH_LK; cU[r] = s.z + BD_SH_U; }
+			else { cF[r] = s.x + (h.x - s.x) * BD_CH_T + BD_CH_F; cL[r] = s.y * BD_CH_LK; cU[r] = s.z + (h.z - s.z) * BD_CH_T; }
+			if (bdSay) Console.Printf("T_BODYDEF %s f %.4f l %.4f u %.4f (plain %.2f %.2f %.2f)", RSQTR_Region.NAMES[r], cF[r], cL[r], cU[r], RSQTR_Region.DF[r], RSQTR_Region.DL[r], RSQTR_Region.DU[r]);
+		}
+		if (bdSay) bdSaid = true;
+	}
+	private transient bool bdSaid;
 
 	// SEATED DEFAULTS (Report rec 8, 11-08): in a seated profile, a place of RSQTR_Region.SeatedMoves still at its
 	// standing default (all three of f, l, u) takes the seated default (SDF / SDL / SDU); a place moved by hand keeps its

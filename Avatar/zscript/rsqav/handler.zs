@@ -500,6 +500,9 @@ class RSQAV_Handler : EventHandler
 			&& B(cvEnable, true) && (!multiplayer || B(cvNet, false));
 	}
 
+	// the same, for the holster code (rig.zs BodyDefaults)
+	bool Worn(PlayerPawn pmo) { if (!cvReady) FindCVars(); return Live(pmo); }
+
 	// ---- THE BODY'S FRAME, ONCE A TIC, FOR THE BODY AND FOR WHAT HANGS ON IT (2026-12-21, the owner: "we want the
 	// holsters on body now"). Where the eyes, the neck and the heading are and how big the body is. The holster code
 	// asks first (rig.zs WorldTick, right after its heading is turned), the body is then built from the same numbers,
