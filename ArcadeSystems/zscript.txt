@@ -9,7 +9,8 @@ version "4.14"
 #include "zscript/rsqas/title.zs"    // RSQAS_Title: the title map's colours (the scene behind the main menu)
 #include "zscript/rsqas/mainmenu.zs"
 #include "zscript/rsqas/stagecard.zs" // RSQAS_StageCard: the card a route map opens with (STAGE:n, the name, the count)
-#include "zscript/rsqas/tally.zs"     // RSQAS_Tally: the end of a route: the tally, then the ranking
+#include "zscript/rsqas/staffroll.zs" // RSQAS_Roll: the staff roll after the ranking; its list is STAFFROLL.txt
+#include "zscript/rsqas/tally.zs"         // RSQAS_Tally: the end of a route: the tally, then the ranking
 #include "zscript/rsqas/routemap.zs"  // RSQAS_RouteMap: the board with all fifteen maps on the route's tree
 #include "zscript/rsqas/hologram.zs"  // RSQAS_Hologram: a map as a glowing model standing in the route room
 #include "zscript/rsqas/roomart.zs"   // RSQAS_RoomArt: the route room's two cards: each map drawn, its monsters, items and secrets

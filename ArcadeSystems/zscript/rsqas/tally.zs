@@ -9,7 +9,8 @@
 //   THE RANKING   after the tally has stood a few seconds: the best five routes (run.zs Ranking, kept in the config),
 //                 this one in yellow if it made the table. NAME is the first three letters of the player's name.
 //                 ROUTE is the goal the route ended at (G1..G5) and its seed.
-// Nothing blinks; the camera is not touched. The room leaves for the title after handler.zs END_WAIT.
+//   THE STAFF ROLL after the ranking (staffroll.zs), as arcade machines do. Any button ends it.
+// Nothing blinks; the camera is not touched. The room leaves for the title when the staff roll is over (handler.zs WorldTick).
 class RSQAS_Tally : RSQAS_StageCard
 {
 	const LINE_EVERY = 18;      // tics between one tally line starting and the next
@@ -18,12 +19,13 @@ class RSQAS_Tally : RSQAS_StageCard
 	Array<String> rows;         // the tally's lines, in order
 	Array<Actor> digG;          // every figure on show that has not locked yet...
 	Array<int> digCh;           // ...and what it locks to
-	int clock, shown, phase;    // phase 0 not up, 1 the tally, 2 the ranking
+	int clock, shown, phase;    // phase 0 not up, 1 the tally, 2 the ranking, 3 the staff roll, 4 all of it is over
+	RSQAS_Roll roll;
 	int lockedAt;
 	int place;                  // this route's place on the table, -1 not on it
 	RSQAS_Run fin;
 
-	override void WorldLoaded(WorldEvent e) { want = false; placed = false; phase = 0; }
+	override void WorldLoaded(WorldEvent e) { want = false; placed = false; phase = 0; roll = null; }
 
 	static String Initials(PlayerInfo p)
 	{
@@ -129,8 +131,47 @@ class RSQAS_Tally : RSQAS_StageCard
 		phase = 2;
 	}
 
+	// THE STAFF ROLL. The handler asks for it when the ranking has stood its time, and leaves for the title once this says it is over.
+	bool RollOver()
+	{
+		if (phase == 1 || phase == 2) { roll = RSQAS_Roll.Begin(); phase = roll ? 3 : 4; }
+		return phase != 3;
+	}
+	// ANY BUTTON ENDS IT, but not what only moves, turns or touches: the sticks, the wheel, a thumb on its rest, a movement key.
+	ui static bool IsButton(int k)
+	{
+		if (k >= InputEvent.Key_JoyAxis1Plus && k <= InputEvent.Key_JoyAxis8Minus) return false;
+		if (k == InputEvent.Key_MWheelUp || k == InputEvent.Key_MWheelDown || k == InputEvent.Key_MWheelLeft || k == InputEvent.Key_MWheelRight) return false;
+		if (k >= InputEvent.Key_Joy5 && k <= InputEvent.Key_Joy8) return false;
+		String b = Bindings.GetBinding(k);
+		b = b.MakeLower();
+		static const String no[] = { "+forward", "+back", "+moveleft", "+moveright", "+left", "+right", "+lookup", "+lookdown", "+strafe", "+mlook", "toggleconsole", "screenshot" };
+		for (int i = 0; i < 12; i++) if (b == no[i]) return false;
+		return true;
+	}
+	override bool InputProcess(InputEvent e)
+	{
+		if (phase != 3 || e.Type != InputEvent.Type_KeyDown || !IsButton(e.KeyScan)) return false;
+		EventHandler.SendNetworkEvent("rsqas_rollskip");
+		return true;
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (phase == 3 && e.Name ~== "rsqas_rollskip") { phase = 4; Console.Printf("RSQAS staff roll: a button ends it"); }
+	}
+
 	override void WorldTick()
 	{
+		if (phase == 3)
+		{
+			// (a game saved in the middle and loaded: the pictures are not in it, and the room draws a new route)
+			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+			if (!h || !h.run || h.run.state != RSQAS_Run.FINISHED) { roll.Wipe(); roll = null; phase = 0; return; }
+			if (roll.t == RSQAS_Roll.DARK) Wipe();
+			if (!roll.Step()) { phase = 4; Console.Printf("RSQAS staff roll: over after %d s", roll.t / 35); }
+			return;
+		}
+		if (phase == 4) return;
 		if (phase == 0)
 		{
 			if (level.maptime != 12) return;

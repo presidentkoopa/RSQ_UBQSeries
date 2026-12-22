@@ -33,6 +33,24 @@ def strings():
         for m in re.finditer(r"\('([A-Z][A-Z ]+)', *\d+", line) if 'word(' in line or 'for s, x, y' in line else re.finditer(r"word\('([A-Z ]+)'", line): yield m.group(1), 'memcard.py:%d' % n
 
 
+def staff():
+    """THE STAFF ROLL (STAFFROLL.txt): its words, and what is wrong with them. A name has to stand in a file it gives as its source; what
+    the person did has to stand there too (a mod's own name), or in WORDS.txt."""
+    ok = allowed()
+    yield from ([] if ok.get('STAFF ROLL') else [('STAFF ROLL', 'the staff roll\'s title')])
+    for n, line in enumerate(open(os.path.join(MOD, 'STAFFROLL.txt'), encoding='utf8'), 1):
+        if not line.strip() or line.startswith('//') or line.startswith('monster'): continue
+        f = [x.strip() for x in line.split('|')]; t = ''; web = False
+        for src in f[4].split(','):
+            src = src.strip()
+            if src.startswith('https://'): web = True; continue
+            if not os.path.exists(os.path.join(ROOT, src)): yield src + ' (no such file)', 'STAFFROLL.txt:%d' % n; continue
+            t += ' ' + ' '.join(open(os.path.join(ROOT, src), encoding='utf8', errors='replace').read().lower().split())
+        for who in f[1].split(','):
+            if not web and not re.search(r'(?<![a-z0-9])' + re.escape(who.strip().lower()) + r'(?![a-z0-9])', t): yield who.strip() + ' (not in its source)', 'STAFFROLL.txt:%d' % n
+        if f[0].lower() not in t and not ok.get(f[0].upper()): yield f[0].upper(), 'STAFFROLL.txt:%d' % n
+
+
 def allowed():
     out = {}
     for line in open(LIST, encoding='utf8'):
@@ -42,7 +60,7 @@ def allowed():
 
 
 if __name__ == '__main__':
-    ok = allowed(); bad = [(s, at) for s, at in strings() if not ok.get(s)]
+    ok = allowed(); bad = [(s, at) for s, at in strings() if not ok.get(s)] + list(staff())
     if '--dump' in sys.argv:
         for s in sorted(set(s for s, _ in bad)): print(s)
         sys.exit()

@@ -58,7 +58,7 @@ class RSQAS_Handler : EventHandler
 	const ROOMS = 13;
 	const SAMPLE = 60;          // maps read for one route
 	const PER_TIC = 3;          // of them a tic (a UDMF map's text is slow to read in script)
-	const END_WAIT = 35 * 18;    // the finished route's line stays this long before the game ends
+	const END_WAIT = 35 * 18;    // the finished route's tally and ranking stay this long, then the staff roll plays
 	// THE ROOM (tools/arcade/mkroom.py): the two lanes' boxes and the three boards in the hall's north wall (y 256)
 	const LANE_L0 = -400.0; const LANE_L1 = -208.0;
 	const LANE_R0 = 208.0;  const LANE_R1 = 400.0;
@@ -498,7 +498,10 @@ class RSQAS_Handler : EventHandler
 		if (!run || !run.valid) return;
 		if (run.state == RSQAS_Run.FINISHED)
 		{
-			if (endTic > 0 && level.maptime >= endTic) { leaving = true; level.ExitLevel(0, false); }   // MAPINFO: next = EndTitle
+			if (endTic <= 0 || level.maptime < endTic) return;
+			let end = RSQAS_Tally(EventHandler.Find("RSQAS_Tally"));
+			if (end && !end.RollOver()) return;             // the staff roll plays (staffroll.zs), to its end or to a button
+			leaving = true; level.ExitLevel(0, false);      // MAPINFO: next = EndTitle
 			return;
 		}
 		// which lane a player is in, and whether one has walked on into its dark
