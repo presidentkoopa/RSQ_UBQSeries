@@ -244,7 +244,7 @@ class RSQTR_MirrorView play
 		src[ns++] = rig.nadeShow;
 		let cig = RSQTR_Cig.Get();
 		for (int k = 0; k < RSQTR_Cig.PACK_SHOWN; k++) src[ns++] = cig ? cig.packShow[k] : null;
-		String sn = "SSQ_Prop";
+		Name sn = 'SSQ_Prop';
 		class<Actor> sc = sn;
 		Actor shield = null;
 		Vector3 mid = pmo.pos + (0, 0, pmo.height * 0.5);

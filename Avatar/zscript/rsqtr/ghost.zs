@@ -88,7 +88,7 @@ class RSQTR_Ghost play
 	int demoMesh;                  // as meshState, for Show Me (kept apart so the tip's own first look is unchanged)
 	int homeR1;                    // holster + 1 the holster / draw / off draw moves show (hooks.zs "ghost.home"); 0: their own rule
 
-	static bool Done() { let c = RSQTR_CvKeep.Find("rsqtr_tip_holster"); return !c || c.GetBool(); }
+	static bool Done() {  return rsqtr_tip_holster; }
 	static bool Dbg(PlayerInfo p) { return RSQTR_Rig.Flag("rsqtr_messages", p, false); }
 
 	// ---- the console player's tic (RSQTR_Rig.WorldTick, after DrawMarkers) ----------------------------------------------
@@ -581,7 +581,7 @@ class RSQTR_GhostHand : RSQTR_Marker
 		Vector3 F0, L0, U0;
 		[F0, L0, U0] = RSQTR_Fit.Basis(angle, pitch, 0);
 		roll = atan2(L dot U0, L dot L0);
-		Vector3 cust = (RSQTR_HeldShow.CVarF("vr_3dweaponOffsetX"), RSQTR_HeldShow.CVarF("vr_3dweaponOffsetY"), RSQTR_HeldShow.CVarF("vr_3dweaponOffsetZ"));
+		Vector3 cust = (vr_3dweaponOffsetX, vr_3dweaponOffsetY, vr_3dweaponOffsetZ);
 		Vector3 q = (0, 5, 30) + (ofs.x, ofs.z, ofs.y) + (sc.x * -cust.x, sc.z * cust.y, sc.y * cust.z);
 		if (rev) q.x = -q.x;
 		Vector3 h = RSQTR_HeldShow.Turn(ya, pi, ro, q);

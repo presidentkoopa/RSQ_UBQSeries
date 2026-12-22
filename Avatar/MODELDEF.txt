@@ -197,28 +197,6 @@ Model RSQTR_ButtLying
 	FrameIndex RSCB A 0 0
 }
 
-Model RSQTR_ZippoProp
-{
-	Path "models/rsqtr"
-	Model 0 "rtzippo.md3"
-	Skin 0 "rtzippo.png"
-	Model 1 "rtzipfl.md3"
-	Skin 1 "rtzippo.png"
-	Scale 0.17 0.17 0.17
-	// closed, then the lid opening
-	FrameIndex RSZP A 0 0
-	FrameIndex RSZP E 0 1
-	FrameIndex RSZP F 0 2
-	FrameIndex RSZP G 0 3
-	// lit, the flame flickering
-	FrameIndex RSZP B 0 4
-	FrameIndex RSZP B 1 1
-	FrameIndex RSZP C 0 5
-	FrameIndex RSZP C 1 2
-	FrameIndex RSZP D 0 6
-	FrameIndex RSZP D 1 3
-}
-
 // THE CIGARETTE AND THE ZIPPO IN THE HAND (owner 2026-10-31: "we put it in hand"): weapons on the hand's own layer, drawn
 // where Brutal Doom VR's FBX hand pinches (frame 2) and makes a fist (frame 1), in that hand's block (Scale -1 1 1, Offset
 // 0 -24 -10). The props are baked into the hand's space by tools/gen_handprops.py (measured from BD's ring pinch and

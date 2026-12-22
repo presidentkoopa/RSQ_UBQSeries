@@ -46,17 +46,7 @@ class RSQTR_Hooks play
 	// ShieldSaw follows handedness (the engine's vr_control_scheme) -- while RSQ
 	// ShieldSaw is loaded, this player carries the saw, and Shoulder for Shield is on. -1: none. By name only.
 	// 2026-12-14 (owner): the ShieldSaw takes no holster: never a slot (the rest is kept, read by nothing)
-	static int SawSlot(PlayerPawn pmo)
-	{
-		return -1;
-		if (!pmo || !pmo.player) return -1;
-		// SHOULDER TO SHIELDSAW OFF GIVES THE SHOULDER BACK TO THE GUNS (2026-11-16, owner: "Fix it")
-		if (!RSQTR_Rig.Flag("rsqtr_yield_shield", pmo.player, true)) return -1;
-		String cn = "SSQ_ShieldSaw";      // a run-time lookup: null when the ShieldSaw is not loaded
-		class<Inventory> c = cn;
-		if (!c || !pmo.FindInventory(c)) return -1;
-		return RSQTR_Body.LeftHanded() ? 5 : 4;
-	}
+	static int SawSlot(PlayerPawn pmo) { return -1; }     // (2026-12-21: the code it guarded is gone; "rig.lockable" still asks)
 
 	// THE SHIELDSAW'S HOLSTER (owner 2026-11-07 10:31; 2026-11-27: "we can optionally mount it on the offhand shoulder.
 	// when doing so, it takes the left shoulder slot"): while the saw is MOUNTED (assigned from RSQ Wheel's holster
@@ -64,34 +54,9 @@ class RSQTR_Hooks play
 	// the Wheel, whether the saw hangs there, is in the hand or is thrown; a gun that had it loses it (rig.zs ShieldTick).
 	// Clear on the assignment screen gives it back. -1: none. It followed the ShieldSaw's own "Take It From: Shoulder"
 	// setting (ssq_mount_spot 0) until 2026-11-27; that setting is gone.
-	static int ShieldHolster(PlayerPawn pmo)
-	{
-		int r = SawSlot(pmo);
-		if (r < 0) return -1;
-		let rig = RSQTR_Rig.Get();
-		int n = pmo.PlayerNumber();
-		return (rig && n >= 0 && n < MAXPLAYERS && rig.sawMount[n]) ? r : -1;
-	}
-
-	// Where the saw is, for the grip at its shoulder (rig.zs Press): 1 in the off hand, 2 thrown (its disc, RSQ
-	// ShieldSaw's SSQ_Disc, is in the map with this player as its target), 0 neither (it hangs on the shoulder). By name.
-	static int SawState(PlayerPawn pmo)
-	{
-		String cn = "SSQ_ShieldSaw";
-		class<Inventory> c = cn;
-		if (!c || !pmo || !pmo.player) return 0;
-		let s = pmo.FindInventory(c);
-		if (s && pmo.player.OffhandWeapon == s) return 1;
-		String dn = "SSQ_Disc";
-		class<Actor> dc = dn;
-		if (dc)
-		{
-			let it = ThinkerIterator.Create(dc);
-			Actor a;
-			while (a = Actor(it.Next())) if (a.target == pmo) return 2;
-		}
-		return 0;
-	}
+	// 2026-12-21: always -1 since 2026-12-14 (SawSlot); it was SawSlot while rig.sawMount was set. SawState, which answered
+	// the grip at that shoulder, went with the code that could never run.
+	static int ShieldHolster(PlayerPawn pmo) { return -1; }
 }
 
 // THE MIRROR'S API (2026-12-14, owner's notes 4, 9, 13: the Tutorial's mirror "keeps appearing and disappearing" and

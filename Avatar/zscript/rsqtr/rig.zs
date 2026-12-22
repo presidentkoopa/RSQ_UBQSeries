@@ -219,7 +219,6 @@ class RSQTR_Rig : EventHandler
 		return false;
 	}
 
-	const STEADY_RANGE = 0.50;    // metres: the engine's own two-hand steadying distance
 
 	// ---- synced state (written by NetworkProcess on every machine) --------------
 	bool   gripDown[MAXPLAYERS * 2];
@@ -349,12 +348,12 @@ class RSQTR_Rig : EventHandler
 	private transient Actor cvMo;
 	CVar CvC(Name n, PlayerInfo p)
 	{
-		if (!p || p != players[consoleplayer] || !p.mo) return CVar.GetCVar(n, p);
+		if (!p || p != players[consoleplayer] || !p.mo) return RSQTR_CvKeep.Get(n, p);
 		if (cvMo != p.mo) { cvIdx.Clear(); cvN = 0; cvMo = p.mo; }
 		bool ok; int i;
 		[i, ok] = cvIdx.CheckValue(n);
 		if (ok) return cvPtr[i];
-		let c = CVar.GetCVar(n, p);
+		let c = RSQTR_CvKeep.Get(n, p);
 		if (c && cvN < CV_MAX && c.GetRealType() != CVar.CVAR_String) { cvIdx.Insert(n, cvN); cvPtr[cvN] = c; cvN++; }
 		return c;
 	}
@@ -672,6 +671,7 @@ class RSQTR_Rig : EventHandler
 		if (!pmo || !pmo.player) return;
 		int home = SaberHome();
 		int away = SaberAway();
+		if (r != home && r != away) return;      // (12-21) no other place holds a saber: the walk found nothing there
 		for (let it = pmo.Inv; it; it = it.Inv)
 		{
 			let w = Weapon(it);
@@ -719,12 +719,7 @@ class RSQTR_Rig : EventHandler
 	static int SaberHome() { return RSQTR_Body.LeftHanded() ? RSQTR_Region.SABER_L : RSQTR_Region.SABER_R; }
 	static int SaberAway() { return RSQTR_Body.LeftHanded() ? RSQTR_Region.SABER_R : RSQTR_Region.SABER_L; }
 
-	static bool IsSecondSaber(Weapon w)
-	{
-		String n = w.GetClassName();
-		n = n.MakeLower();
-		return n == "ubqs_saberoff";
-	}
+	static bool IsSecondSaber(Weapon w) { return (RSQTR_Kinds.Of(w) & RSQTR_Kinds.SABER_OFF) != 0; }
 
 	// The saber's own switches (server cvars, read by name): a second saber at all, and not "one only".
 	static bool SecondSaberAllowed()
@@ -734,22 +729,11 @@ class RSQTR_Rig : EventHandler
 		return (!d || d.GetBool()) && (!m || m.GetInt() != 0);
 	}
 
-	static bool IsSaber(Weapon w)
-	{
-		String n = w.GetClassName();
-		n = n.MakeLower();
-		return n.IndexOf("ubqs_saber") == 0;
-	}
+	static bool IsSaber(Weapon w) { return (RSQTR_Kinds.Of(w) & RSQTR_Kinds.SABER) != 0; }
 
 	// The series' own slot-1 tools are never an "empty hand" (owner 2026-11-02: on the full set the empty hand
 	// was the Whip, RSQWP_WhipWeapon, the highest SelectionOrder in slot 1). Whip, ShieldSaw, Grapple, Grenade.
-	static bool IsSeriesTool(Weapon w)
-	{
-		String n = w.GetClassName();
-		n = n.MakeLower();
-		return n.IndexOf("rsqwp_") == 0 || n.IndexOf("ssq_") == 0 || n.IndexOf("rsqgr_") == 0
-			|| n.IndexOf("rsqgn_") == 0 || n.IndexOf("rsq_grenade") == 0;
-	}
+	static bool IsSeriesTool(Weapon w) { return (RSQTR_Kinds.Of(w) & RSQTR_Kinds.TOOL) != 0; }
 
 	// ---- THE WHIP AND FLARE HOLSTERS (owner 2026-11-03 20:14, "Build both now") ---------------------------------------
 	// Two dedicated holsters, each holding ONE thing and nothing else, found by name (the rig works without either mod):
@@ -770,9 +754,9 @@ class RSQTR_Rig : EventHandler
 	// Each shows on the body as its own model while stored (RSQ Whip's Show Whip / RSQ FnF's Show Flare, by name): the class RSQ Whip /
 	// RSQ FnF ship for it (RSQWP_Stowed, RSQFF_Stowed, MODELDEF in their pk3s), spawned by name; without it, nothing.
 	const WHIP_CLASS = "RSQWP_WhipWeapon";
-	static bool WhipLoaded() { String n = WHIP_CLASS; class<Weapon> c = n; return c != null; }
-	static bool FlareLoaded() { String n = "RSQFF_Held"; class<Weapon> c = n; return c != null; }
-	static bool IsWhip(Weapon w) { if (!w) return false; String n = w.GetClassName(); return n ~== WHIP_CLASS; }
+	static bool WhipLoaded() { Name n = 'RSQWP_WhipWeapon'; class<Weapon> c = n; return c != null; }
+	static bool FlareLoaded() { Name n = 'RSQFF_Held'; class<Weapon> c = n; return c != null; }
+	static bool IsWhip(Weapon w) { return w && (RSQTR_Kinds.Of(w) & RSQTR_Kinds.WHIP) != 0; }
 	static bool WhipHolsterOn(PlayerInfo p) { return Flag("rsqtr_whip_holster", p, true) && WhipLoaded(); }
 	static bool FlareHolsterOn(PlayerInfo p)
 	{
@@ -924,7 +908,7 @@ class RSQTR_Rig : EventHandler
 	}
 	ui int stickSent;
 
-	private ui void Refresh(String cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
+	private ui void Refresh(Name cvn, String def, PlayerInfo me, out Array<int> keys, out String from)
 	{
 		let cv = RSQTR_CvKeep.Get(cvn, me);
 		String s = cv ? cv.GetString() : def;
@@ -1626,13 +1610,7 @@ class RSQTR_Rig : EventHandler
 				if (lockCls[kj] != "" && OwnHome(lockCls[kj])) lockCls[kj] = "";
 				if (lastPut[kj] != "" && IsGunRegion(j) && Dedicated(lastPut[kj])) { lastPut[kj] = ""; lastPair[kj] = false; }
 			}
-			int r = RSQTR_Hooks.ShieldHolster(players[n].mo);
-			if (r < 0) continue;
-			int k = n * RSQTR_Region.N + r;
-			if (lockCls[k] == "" && lastPut[k] == "") continue;
-			if (FlagC("rsqtr_messages", players[n], false))
-				Console.Printf("T_ASSIGN t%d: %s is the ShieldSaw's: %s loses it", level.maptime, RSQTR_Region.NAMES[r], lockCls[k] != "" ? lockCls[k] : lastPut[k]);
-			lockCls[k] = ""; lastPut[k] = ""; lastPair[k] = false;
+			// (2026-12-21: what followed took the mounted ShieldSaw's shoulder from a gun; nothing has been mounted since 2026-12-14)
 		}
 	}
 	// THE WEB'S CLEAR ("rsqtr_unassign:<gun>"): no holster is assigned to the gun, and it is in none (inventory only)
@@ -1725,7 +1703,7 @@ class RSQTR_Rig : EventHandler
 		{
 			String rn = RSQ_GRENADE;
 			class<Weapon> rc = rn;
-			String hn = "RSQGN_Handler";
+			Name hn = 'RSQGN_Handler';
 			class<StaticEventHandler> hc = hn;
 			let c1 = RSQTR_CvKeep.Find("rsg_rsq_nade"), c2 = RSQTR_CvKeep.Find("rsqgn_replace_bd");
 			bool yield = (c1 && c1.GetInt() != 0) || (c2 && c2.GetInt() != 0);
@@ -1787,10 +1765,6 @@ class RSQTR_Rig : EventHandler
 		String an = NadeAmmo();        // run-time, as above
 		class<Inventory> ac = an;
 		return ac ? pmo.CountInv(ac) : 0;
-	}
-	static bool HasGrenadeWeapon()
-	{
-		return NadeWeapon() != "";
 	}
 	private void Nade(PlayerPawn pmo)
 	{
@@ -2410,7 +2384,6 @@ class RSQTR_Rig : EventHandler
 				}
 			}
 		}
-		if (IsGunRegion(r) && HoldsGun(pmo) && r == RSQTR_Hooks.ShieldHolster(pmo)) { Refused(pmo, 0, cls, r); return; }   // the ShieldSaw's shoulder
 		int lockHome = IsGunRegion(r) && HoldsGun(pmo) ? LockedTo(n, cls) : -1;
 		// A GUN IN THE HAND AT ANOTHER GUN'S HOLSTER (owner 11-12, SwapMode): the gun there (or the holster's own gun from
 		// the Wheel) comes to this hand; cls goes into the Wheel (0) or takes that holster (1)
@@ -3033,9 +3006,7 @@ class RSQTR_Rig : EventHandler
 	static bool HoldsGrenade(PlayerInfo p, int h)
 	{
 		let w = h ? p.OffhandWeapon : p.ReadyWeapon;
-		if (!w) return false;
-		String n = w.GetClassName(); n = n.MakeLower();
-		return n.IndexOf("rsqgn_grenade") == 0 || n.IndexOf("rsq_grenade") == 0;
+		return w && (RSQTR_Kinds.Of(w) & RSQTR_Kinds.NADE) != 0;
 	}
 
 	private void StruggleReset(int h)
@@ -3137,8 +3108,7 @@ class RSQTR_Rig : EventHandler
 		if (seatTipDone) return;
 		let tc = RSQTR_CvKeep.Find("rsqtr_tip_seated");
 		if (!tc || tc.GetBool()) { seatTipDone = true; return; }
-		let rc = RSQTR_CvKeep.Find("rsqtr_tip_recentre");
-		if (rc && !rc.GetBool() && FlagC("rsqtr_recenter_hands", p, true)) recentreDue = true;   // shown (or to be shown) this run
+		if (!rsqtr_tip_recentre && FlagC("rsqtr_recenter_hands", p, true)) recentreDue = true;   // shown (or to be shown) this run
 		if (OptC("rsqtr_profile_active", p, 1) < 3) return;
 		if (recentreDue && level.maptime >= TIP_TIC - 175 && level.maptime < TIP_TIC + 175) return;
 		seatTipDone = true;
@@ -3493,7 +3463,7 @@ class RSQTR_Rig : EventHandler
 		editHand = -1; editRegion = -1;
 	}
 
-	static bool CVarOn(String name)
+	static bool CVarOn(Name name)
 	{
 		let cv = RSQTR_CvKeep.Find(name);
 		return cv && cv.GetBool();
@@ -3536,7 +3506,7 @@ class RSQTR_Rig : EventHandler
 
 	static bool SaberLoaded()
 	{
-		String n = "UBQS_Saber";
+		Name n = 'UBQS_Saber';
 		class<Actor> c = n;
 		return c != null;
 	}
@@ -3587,28 +3557,6 @@ class RSQTR_Rig : EventHandler
 		{
 			RefuseFeel(pmo, h);
 			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: %s refused, a lit flare is in the off hand", level.maptime, RSQTR_Region.NAMES[r]);
-			return;
-		}
-		// THE MOUNTED SHIELDSAW (owner 2026-11-27: "we can optionally mount it on the offhand shoulder"): the OFF hand's GRIP
-		// at its shoulder draws the saw, and with the saw in the hand puts it back, through RSQ ShieldSaw's own event, the one
-		// its key sends ("ssq-draw", by name). Whatever the off hand held steps aside, as with the key. The grip only: a Use
-		// press there takes no saw (the saw is not drawn with Use). While it is thrown nothing happens (the refusal): its own
-		// key calls it home.
-		if (h == 1 && IsGunRegion(r) && r == RSQTR_Hooks.ShieldHolster(pmo))
-		{
-			if (!gripDown[pmo.PlayerNumber() * 2 + 1]) return;
-			int ss = RSQTR_Hooks.SawState(pmo);
-			if (ss == 2) { RefuseFeel(pmo, h); return; }
-			EventHandler.SendNetworkEvent("ssq-draw");
-			StoreDrawFeel(pmo, h, ss == 0);
-			if (FlagC("rsqtr_messages", p, false)) Console.Printf("T_RIG t%d: off hand grip at %s: the ShieldSaw %s (ssq-draw sent)", level.maptime, RSQTR_Region.NAMES[r], ss == 0 ? "is drawn" : "is put back");
-			return;
-		}
-		// THE SHIELDSAW'S SHOULDER (owner 11-07 10:31, hooks.zs ShieldHolster): a gun put there by hand is refused, a dull tick
-		if (IsGunRegion(r) && r == RSQTR_Hooks.ShieldHolster(pmo) && (h == 0 ? HoldsGun(pmo) : OffHoldsGun(pmo)))
-		{
-			let hw = h == 0 ? p.ReadyWeapon : p.OffhandWeapon;
-			Refused(pmo, h, hw ? MainOf(HeldAs(pmo, hw)) : "", r);
 			return;
 		}
 		if (r == RSQTR_Region.POUCH) return;     // the pouch is Brutal Doom VR's: its reload reads "pouch.at" (no rig action here)
@@ -3989,9 +3937,6 @@ class RSQTR_Rig : EventHandler
 		}
 		if (h == 1 && FlareAsk("flare.phase", pmo) == 2) return false;      // a lit flare: refused everywhere
 		bool gunIn = gunKnown >= 0 ? gunKnown == 1 : (h == 0 ? HoldsGun(pmo) : OffHoldsGun(pmo));
-		// (2026-11-27: the off hand's grip at the mounted ShieldSaw's shoulder draws it or puts it back, Press)
-		if (h == 1 && IsGunRegion(r) && r == RSQTR_Hooks.ShieldHolster(pmo)) return true;
-		if (IsGunRegion(r) && r == RSQTR_Hooks.ShieldHolster(pmo) && gunIn) return false;
 		// THE POUCH: no rig action; Brutal Doom 22 VR's reload reads "pouch.at" for either hand. Shown while the main hand's
 		// gun has reserve there (SpotHolds), to both hands: which hand its reload asks for is BD22 VR's
 		if (r == RSQTR_Region.POUCH) return SpotHolds(pmo, p, r);
@@ -4411,7 +4356,7 @@ class RSQTR_Rig : EventHandler
 		bool whip = r == RSQTR_Region.WHIP;
 		// SHOW WHIP / SHOW FLARE (owner 11-04 menu pass): the item's own mod's row decides (RSQ Whip's rsqwp_show, RSQ FnF's
 		// rsqff_show_flare, read by name; on when that mod has no such row). The rig's old Show ... in Holster rows are gone.
-		bool want = live && FlagC(whip ? "rsqwp_show" : "rsqff_show_flare", p, true);
+		bool want = live && FlagC(whip ? 'rsqwp_show' : 'rsqff_show_flare', p, true);
 		if (want) want = whip ? (WhipOf(pmo) && !WhipInHand(pmo)) : FlareAsk("flare.count", pmo) > 0;
 		String cn = whip ? "RSQWP_Stowed" : "RSQFF_Stowed";
 		class<Actor> c = cn;
@@ -4498,9 +4443,8 @@ class RSQTR_Rig : EventHandler
 	const NADE_M = 0.13;           // the grenade's height on the belt, metres (x Stored Gun Size), BD's chunky grenade
 	const NADE_SIDE = 0.06;        // metres off the body's middle line past which the grenade spot is on a side (DrawNade)
 	const NADE_BESIDE = 0.12;      // metres (each of forward, left, up) within which the grenade spot is beside the ammo pouch (DrawNade)
-	static bool NadeInHand(PlayerInfo p) { return NadeInHandOf(p, NadeWeapon()); }
-	// the same, NadeWeapon's answer given (wn)
-	static bool NadeInHandOf(PlayerInfo p, String wn)
+	// the grenade weapon wn (NadeWeapon's answer) is in a hand
+	static bool NadeInHandOf(PlayerInfo p, Name wn)
 	{
 		class<Weapon> wc = wn;         // run-time, as NadeWeapon
 		if (!wc || !p) return false;
@@ -4767,7 +4711,7 @@ class RSQTR_NadeShow : Actor
 		Radius 1; Height 1;
 	}
 	States { Spawn: RTGN A -1; Stop; }
-	private void Choose(String ammo)
+	private void Choose(Name ammo)
 	{
 		if (Wads.CheckNumForFullName("models/bd/Grenade/nade.md3") >= 0 && Wads.CheckNumForFullName("models/bd/Grenade/nade.png") >= 0)
 		{
@@ -4870,6 +4814,29 @@ class RSQTR_Loadout : StaticEventHandler
 	}
 }
 
+// WHAT KIND OF WEAPON A CLASS IS, worked out once per class (structure lane, 2026-12-21). These questions depend on the
+// class's name alone, and were asked of every weapon the player carries, several times a tic, by making a lower-case copy of
+// its name and searching it. A Service because it is the one kind of object that lasts the session in every scope.
+class RSQTR_Kinds : Service
+{
+	enum EKind { SABER = 1, SABER_OFF = 2, TOOL = 4, WHIP = 8, NADE = 16 }
+	private Map<Name, int> kinds;
+	static clearscope int Of(Weapon w)
+	{
+		let k = RSQTR_Kinds(Service.Find("RSQTR_Kinds"));
+		Name cn = w.GetClassName();
+		int v; bool ok;
+		if (k) { [v, ok] = k.kinds.CheckValue(cn); if (ok) return v; }
+		String n = cn;
+		n = n.MakeLower();
+		v = (n.IndexOf("ubqs_saber") == 0 ? SABER : 0) | (n == "ubqs_saberoff" ? SABER_OFF : 0)
+			| ((n.IndexOf("rsqwp_") == 0 || n.IndexOf("ssq_") == 0 || n.IndexOf("rsqgr_") == 0 || n.IndexOf("rsqgn_") == 0 || n.IndexOf("rsq_grenade") == 0) ? TOOL : 0)
+			| (n ~== RSQTR_Rig.WHIP_CLASS ? WHIP : 0) | ((n.IndexOf("rsqgn_grenade") == 0 || n.IndexOf("rsq_grenade") == 0) ? NADE : 0);
+		if (k) k.kinds.Insert(cn, v);
+		return v;
+	}
+}
+
 class RSQTR_Marker : Actor
 {
 	Default
@@ -4908,7 +4875,7 @@ class RSQTR_RulePic : RSQTR_Marker
 		picW = max(1, w); picH = max(1, h); picMax = max(picW, picH);
 		A_ChangeModel(GetClassName(), 0, "", "", 0, "", Name(TexMan.GetName(tx)));
 	}
-	static TextureID, double PicOf(String cls)
+	static TextureID, double PicOf(Name cls)
 	{
 		TextureID none;
 		class<Actor> c = cls;

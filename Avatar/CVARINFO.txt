@@ -20,7 +20,6 @@ user float  rsqtr_icon_turn   = 0;       // degrees: turn every stored weapon (f
 user bool   rsqtr_haptics     = true;
 user bool   rsqtr_messages    = false;
 user float  rsqtr_reach       = 1.0;     // scales every region's radius
-user bool   rsqtr_yield_shield = true;   // RETIRED 2026-12-14 (owner: the ShieldSaw takes no holster): read by nothing. Was: RSQ ShieldSaw's saw can be mounted on the off shoulder gun holster (2026-11-27, owner: "we can optionally mount it on the offhand shoulder"; it was: leave that shoulder to the shield stowed there). Off: no mount
 user float  rsqtr_eye_m       = 0;       // your eye height in metres ("Measure my height"; 0 = the 1.62 m the defaults are made for)
 user int    rsqtr_anchor      = 1;       // Rig Anchor (2026-12-12): what the standing rig hangs from: 0 Game View (the pawn's fixed 1.45 m eye, as before), 1 Your Eyes (the room floor + your kept standing eye height), 2 Measured Height (rsqtr_eye_m). Settings version 12 sets 0 for a hand-placed layout or a saved profile
 user float  rsqtr_rig_u       = 0.0;     // Rig Height (2026-12-12): metres the whole rig is raised (+) or lowered (-), -0.30 to 0.30, not scaled by Measure Height
@@ -43,7 +42,6 @@ user bool   rsqtr_body_follow = true;    // the torso follows the head, held sti
 user bool   rsqtr_body_room   = true;    // the torso follows a real turn in the room: head held rsqtr_body_turn degrees off it for rsqtr_body_secs with the hands anywhere but a holster or a reach to the side (11-03 19:31, 11-05 00:57, 2026-12-14)
 user bool   rsqtr_body_room_fast = true; // ...and sooner (0.26 s) while both controllers turned with the head in the room: a real body turn (2026-12-14, owner's note 26)
 user bool   rsqtr_recenter_hands = true; // both hands held to your chest for 0.4 s turn the torso to where your head faces (11-03)
-user bool   rsqtr_saber_hip   = false;   // RETIRED 2026-11-27 (owner: Remove the row): read by nothing
 nosave bool rsqtr_seated     = false;   // you play sitting down: the rig hangs from your seated eyes, not the standing view height (this machine only)
 user string rsqtr_empty       = "";      // the weapon an empty hand holds (blank: the slot-1 weapon with the highest SelectionOrder, the fist)
 
