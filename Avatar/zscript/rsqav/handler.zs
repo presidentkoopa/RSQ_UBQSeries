@@ -933,7 +933,7 @@ class RSQAV_Handler : EventHandler
 			// which way the hand goes on from its wrist: to the middle of what the controller holds, where a gun says where the wrist is
 			Vector3 along = gunAt - wrist;
 			if (!(tracked && (gun >= 0 || srcMode == 1)) || along.Length() < 4.0 * cm || along.Length() > 16.0 * cm) along = -(ax * wr.x + ay * wr.y + az * wr.z);
-			cuffNow[sd] += clamp(RSQAV_Cuff.Reach(arm[sd].fore, along) - cuffNow[sd], -0.04, 0.04);
+			cuffNow[sd] += clamp(RSQAV_Cuff.Reach(arm[sd].fore, along) * RSQAV_Own.SLEEVE_REACH - cuffNow[sd], -0.04, 0.04);
 
 			if (wantArms)
 			{

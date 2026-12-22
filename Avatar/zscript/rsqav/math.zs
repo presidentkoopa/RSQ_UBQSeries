@@ -149,6 +149,7 @@ class RSQAV_Seg
 // THE SLEEVE GOES WITH THE WRIST. The hand and the forearm are two stiff pieces that meet at the wrist joint, so a bent wrist opened between them on
 // the outside of the bend and showed the plain ball in there ("the mesh seperates"). A stiff tube closes that gap by reaching further over the
 // joint, the more the wrist bends: this is how much further, in lengths of the forearm.
+// For a body in stiff armour alone (own.zs SLEEVE_REACH): a loose sleeve or a bare arm reaching so came out past the hand.
 class RSQAV_Cuff
 {
 	const THICK = 0.20;                  // half the wrist's thickness, in forearms (5 cm of 26, armour and all)

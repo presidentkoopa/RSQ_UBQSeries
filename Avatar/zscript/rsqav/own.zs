@@ -5,6 +5,8 @@
 // This is the Doom Slayer's: blue plates with blue armour, eight finger poses, legs always.
 class RSQAV_Own play
 {
+	const SLEEVE_REACH = 1.0;             // how much his sleeve reaches over a bent wrist (math.zs the Cuff class): his gauntlets are stiff and end short of the wrist
+
 	// the skin with armour on: the suit's green plates turn blue with a blue suit worn, 150 armour or more, or armour that
 	// saves half (RS_VRBody's rule). A body with one set of clothes answers false.
 	static bool Armored(PlayerPawn pmo)

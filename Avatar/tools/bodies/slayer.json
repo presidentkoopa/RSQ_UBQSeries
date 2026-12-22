@@ -6,6 +6,7 @@
   "shine": {"kinds": ["armor"], "cols": 1},
   "consts": "zscript/rsqav/consts.zs",
   "skin": "models/rsqav/rsqav.png",
+  "ballback": 0.09,
   "ballcloth": [[92, 768], [120, 794], [92, 831], [63, 802]],
   "hands": {"models/rsqav/held_hand.md3": {"skin": "models/rsqav/rsqav.png", "lidcloth": [[92, 768], [120, 794], [92, 831], [63, 802]]}}
 }

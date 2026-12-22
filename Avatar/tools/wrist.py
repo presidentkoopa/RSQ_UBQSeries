@@ -9,6 +9,7 @@ Run after a body's baker. Three things, each done once (a second run finds nothi
   a light hand           a hand model with more than "tris" triangles is thinned to that many, every pose kept.
 The body's config (tools/bodies/<body>.json) says where: "parts" the folder of the body's pieces, "skin" its picture, "consts" its
 measurements, "hands" {held model: {"skin": picture, "tris": n}}, "ball" "hand" (default) or "arm": whose colour the wrist takes; "ballsize" its size against the hand's own end (.93: B.J.'s ends in a sleeve, his wrist is thinner).
+"ballback": how far behind the joint it sits, in forearms: where the sleeve reaches over a bent wrist (own.zs SLEEVE_REACH) it brings the ball along.
 "ballcloth": a piece of the skin the ball wears instead of one plain colour, its four corners in pixels, the first side round the wrist and the
 second along the arm; "lidcloth" beside a hand's "skin": the same for that hand's lid (the Slayer's: the orange ribs of his undersuit. In plain brown it read as a hole between glove and gauntlet).
 """
@@ -19,7 +20,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mesh, port
 
 
-BACK = .09        # the ball sits this much of a forearm behind the joint: a bent wrist's sleeve reaches forward over it (math.zs RSQAV_Cuff) and brings the ball along
 BALL = 96         # its points, the last ones of the piece
 
 
@@ -112,7 +112,7 @@ def main():
         for i, side in enumerate('rl'):
             p = '%s/farm_%s.md3' % (c['parts'], side); s = mesh.join(mesh.read(j(p)), mesh.read(j(p))[0]['name'])
             if s['name'].endswith('_w'):
-                w = cloth(s, c['ballcloth'], tex) if c.get('ballcloth') else s; Q = w['pos'][:, -BALL:]; at = (Q[0].min(0) + Q[0].max(0)) / 2; want = -l2[i] * (1 - BACK)
+                w = cloth(s, c['ballcloth'], tex) if c.get('ballcloth') else s; Q = w['pos'][:, -BALL:]; at = (Q[0].min(0) + Q[0].max(0)) / 2; want = -l2[i] * (1 - c.get('ballback', 0))
                 if np.abs(at[:2]).max() > .3 or np.ptp(np.linalg.norm(Q[0] - at, axis=1)) > .2: print('  %s: its last %d points are not the ball' % (p, BALL)); continue
                 if abs(at[2] - want) > .05: q = w['pos'].copy(); q[:, -BALL:, 2] += want - at[2]; w = dict(w, pos=q)
                 if np.abs(w['uv'] - s['uv']).max() > 1e-3 or w['pos'] is not s['pos']: put(p, w, 'the wrist seated for a sleeve that reaches')
@@ -122,7 +122,7 @@ def main():
                 f, o = next(iter(c['hands'].items())); q = mesh.join(mesh.read(j(f))); sk = img(o['skin']); r = rims(q); want = (plain(q, max(r, key=len), sk) if r else (0, sk[tuple(np.minimum((q['uv'][-1][::-1] % 1 * sk.shape[:2]).astype(int), np.array(sk.shape[:2]) - 1))]))[1]
                 hu = full[side]['uv']; h, w = tex.shape[:2]; px = tex[np.minimum((hu[:, 1] % 1 * h).astype(int), h - 1), np.minimum((hu[:, 0] % 1 * w).astype(int), w - 1)].astype(float); uv = hu[int(np.argmin(np.linalg.norm(px - np.asarray(want, float), axis=1)))]
             if c.get('ball') == 'arm': k = min(rims(s), key=lambda l: s['pos'][0][l][:, 2].mean()); uv = plain(s, k, tex)[0]
-            w = ball(s, np.array([0, 0, -l2[i] * (1 - BACK)]), end[side][0] * c.get('ballsize', .93), uv); put(p, cloth(w, c['ballcloth'], tex) if c.get('ballcloth') else w, 'a wrist in the sleeve')
+            w = ball(s, np.array([0, 0, -l2[i] * (1 - c.get('ballback', 0))]), end[side][0] * c.get('ballsize', .93), uv); put(p, cloth(w, c['ballcloth'], tex) if c.get('ballcloth') else w, 'a wrist in the sleeve')
         # THE VIEW CULL'S SPHERES (consts.zs SPH) were measured before the ball: the one nearest the wrist grows until it holds it
         i0 = t.index('double SPH[] = {'); i1 = t.index('};', i0); rows = [r for r in t[i0:i1].split('\n')[1:] if r.strip()]; at = [int(x) for x in re.search(r'SPH_AT\[\] = \{([^}]*)\}', t)[1].split(',')]; grew = False
         for i, side in enumerate('rl'):
