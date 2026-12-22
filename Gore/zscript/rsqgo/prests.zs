@@ -142,6 +142,7 @@ extend class RSQGO_Manager
 	int prTNext;
 	int prAsleep;                   // sleepers now
 	// 2026-12-22
+	transient int prGrace;          // nothing sleeps before this tic (parents_rests.zs: a game whose scripts walk the map at its start)
 	transient int prTickAt;         // the map tic of the last PrTick
 	transient Array<Actor> prLateA; // hit inside the thinkers: awake from the next tic
 	transient Array<int> prLateX;
@@ -223,6 +224,7 @@ extend class RSQGO_Manager
 		if (!k) return;
 		if (k & PK_LOOKER) { LkAdd(a); k &= ~PK_LOOKER; if (!k) return; }
 		if (k & PK_PROX) { pxA.Push(a); return; }
+		if (k & (PK_FOLLOW | PK_FOLLOWT)) { FoAdd(a, (k & PK_FOLLOWT) != 0); return; }     // follow.zs
 		if (k & PK_LFX) { LfSpawned(a, k); return; }      // lfx.zs (gone in a moment: a sleep in it costs more than it saves)
 		if (k & PK_HEAD) { HbAdd(a); return; }
 		if (k & PK_STREAK) { if (rsqgo_fx_combat) prStk.Push(a); return; }
@@ -677,6 +679,7 @@ extend class RSQGO_Manager
 		LfTick();
 		LkTick(now);
 		if (pxA.Size()) PxTick();
+		if (foA.Size()) FoTick((sw & 2) != 0);
 		// due now: the frame runs out on this tic's own tick
 		if (prRing.Size() == PR_RING)
 		{
@@ -735,7 +738,7 @@ extend class RSQGO_Manager
 		}
 		// the watched: a quarter of the list a tic (a rest lasts PR_MIN tics or more)
 		int n = prW.Size();
-		int todo = (n + 3) / 4;
+		int todo = now < prGrace ? 0 : (n + 3) / 4;
 		if (prWNext >= n) prWNext = 0;
 		for (int k = 0; k < todo && prW.Size(); k++)
 		{
@@ -803,8 +806,8 @@ extend class RSQGO_Manager
 
 	String PrDebugText()
 	{
-		String s = String.Format("\cfRSQ Sleep\c- asleep %d (%d loops, %d groups) | watched %d | %d fell asleep, %d frames stepped asleep, %d woke early | %d streaks | %d BloodPools skipped | %.3f ms a tic",
-			prAsleep, prL.Size(), prG.Size(), prW.Size(), prStatPark, prStatWake, prStatEarly, prStatStreak, prStatSkip, prMs / DEBUG_EVERY);
+		String s = String.Format("\cfRSQ Sleep\c- asleep %d (%d loops, %d groups) | watched %d | %d fell asleep, %d frames stepped asleep, %d woke early | %d streaks | %d BloodPools skipped | %d of %d riders rest | %.3f ms a tic",
+			prAsleep, prL.Size(), prG.Size(), prW.Size(), prStatPark, prStatWake, prStatEarly, prStatStreak, prStatSkip, FoAsleep(), foA.Size(), prMs / DEBUG_EVERY);
 		prStatPark = prStatWake = prStatEarly = prStatSkip = prStatStreak = 0;
 		prMs = 0;
 		return s;

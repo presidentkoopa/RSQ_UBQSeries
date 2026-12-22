@@ -429,6 +429,7 @@ UnmakerLaserTrail
 
 # Drawn as light sprites where they are seen (lfx.zs): OriginalUnmakerLaserTrail, UnmakerLaserTrail
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
+# Riders, resting while what they ride on stands still (follow.zs): none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 64BossExplosion	it does something (A_PlaySoundEx("weapons/rocklx", "BODY"))

@@ -1500,6 +1500,7 @@ FastSteamFXSpawner	steamfx
 
 # Drawn as light sprites where they are seen (lfx.zs): CoinDebris2, EGemRockSmall, FireBottleShrapnel1, FireBottleShrapnel2, FireBottleShrapnel3, SpinelGib1, SpinelGib2, SpinelGib3, TrackCursor, bombsmoke, bonergib1, bonergib2, bonergib3, bullettrail, skuttleboost1, skuttleboost2, skuttleboost3, skuttleboost4, slimeparticle
 # Monsters that look every tic or two while idle, and look less often far away and unseen: BadSpirit, DarkBlaz, DarkKustam, DarkSlayer, Goldenboner, SvenPrecursor, broodling, icebroodling
+# Riders, resting while what they ride on stands still (follow.zs): BlazChainSprite, BlazCleaveSprite, BlazFatalDrawSprite, BlazOverloadSprite, BlazShatterSprite, BlazTerrorSprite, BlazThrowBoostSprite, DoomSlayerBerserkSprite, DoomSlayerChainGunSprite, DoomSlayerLauncherSprite, DoomSlayerPlasmaSprite, DoomSlayerSSGSprite, DoomSlayerShotgunSprite, DoomSlayerStunSprite, KustamGlaiveBoostSprite, KustamLaserComboSprite, KustamOverclockSprite, KustamReclaimatorSprite, KustamScatterComboSprite, KustamScatterUpgradeSprite, KustamStaffSprite
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 armorexplode	it does something (a_playsound("subweapons/crushmissileexpl)

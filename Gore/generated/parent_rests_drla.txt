@@ -7060,6 +7060,7 @@ RLTriadCannonTrailSpawner	rltriadcannontrail
 
 # Drawn as light sprites where they are seen (lfx.zs): RLBlazingPhoenixDeviceSuitWave, RLDuke2BarrelPart1, RLDuke2BarrelPart2, RLDuke2BarrelPart3, RLDuke2BarrelPart4, RLDuke2CrateExplosionEffectBlue, RLDuke2CrateExplosionEffectGreen, RLDuke2CrateExplosionEffectOrange, RLDuke2ShockwaveLeft, RLDuke2ShockwaveRight, RLDuke2SodaHalf1, RLDuke2SodaHalf2, RLNapalmFX, RLSoulshatterArmorWave, RLTerminusMissileTrail
 # Monsters that look every tic or two while idle, and look less often far away and unseen: RLDefenceDroneStationary, RLDisapprovingRenegade, RLamv2k9Spider
+# Riders, resting while what they ride on stands still (follow.zs): none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 DroppedRLAgilityMod	it is heard (deathsound)

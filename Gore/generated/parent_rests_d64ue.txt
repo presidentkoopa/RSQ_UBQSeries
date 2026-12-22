@@ -510,6 +510,7 @@ D64UE_RocketSmoke
 
 # Drawn as light sprites where they are seen (lfx.zs): none
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
+# Riders, resting while what they ride on stands still (follow.zs): none
 # ZScript that walks the thinkers (what it picks by class stays awake): zscript/d64ue/debug/coolcam.zsc: ThinkerIterator.Create("Actor"); zscript/d64ue/weapons/aaa-spawners.zsc: ThinkerIterator.Create(thing); zscript/enemies/imps.zsc: ThinkerIterator.Create("Actor", STAT_DEFAULT); zscript/enemies/marines.zsc: ThinkerIterator.Create("Actor"); zscript/enemies/pinkies.zsc: ThinkerIterator.Create("Actor", STAT_DEFAULT)
 
 # What a class that only shows itself does otherwise (kept): the spawned ones

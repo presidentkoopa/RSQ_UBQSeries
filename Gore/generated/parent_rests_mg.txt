@@ -417,6 +417,7 @@ SawPuff
 
 # Drawn as light sprites where they are seen (lfx.zs): ExplSmokeParticle, ExplSmokeSmall, ExplSmokeTiny, ExplosionFire, ExplosionFireSmall, ExplosionShrapnel, ExplosionShrapnelSmall, FlyingBloodParticleCrushed, FlyingBloodParticleCrushedBlue, FlyingBloodParticleCrushedGreen, LostSoulGib1, LostSoulGib1b, LostSoulGib2, LostSoulGib3, LostSoulGib3b, RocketTrails
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
+# Riders, resting while what they ride on stands still (follow.zs): none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 ArachnotronPlasma22	it damages

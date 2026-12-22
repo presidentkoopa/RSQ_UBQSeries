@@ -1018,7 +1018,7 @@ ztreeswamp150	2	SOLID; -1: TRES A
 zvasepillar	2	SOLID; -1: VASE A
 zwingedstatue	2	SOLID; -1: STTW A
 
-# Made only to be looked at, gone within 200 tics: not made where no player could see it (68 classes)
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (69 classes)
 AssassinTentacleTrail
 BFGTrail
 BFGTrailSmall
@@ -1033,6 +1033,7 @@ CyberdemonExplosionParticle
 CyberdemonExplosionShockwave
 DoomImpBallEffect
 FiendJetTrail
+FlyingBloodCheap
 GrenadeTrailSmoke
 HellKnightShockwave
 HellRazerRailCore
@@ -1091,8 +1092,9 @@ WretchedTongueTrail
 # Makers of such things, resting where no player could see them (1; "light": also not within 1024 units)
 MetaLightningStunFX	light, metalightningstunfxzappy
 
-# Drawn as light sprites where they are seen (lfx.zs): MetaKronosExplosionParticle
+# Drawn as light sprites where they are seen (lfx.zs): FlyingBloodCheap, MetaKronosExplosionParticle
 # Monsters that look every tic or two while idle, and look less often far away and unseen: MetaMarauderSpawner
+# Riders, resting while what they ride on stands still (follow.zs): MetaBlueTorch_Glow, MetaColumn_Glow, MetaGreenTorch_Glow, MetaRedTorch_Glow, MetaShortBlueTorch_Glow, MetaShortGreenTorch_Glow, MetaShortRedTorch_Glow, MetaTechLamp2_Glow, MetaTechLamp_Glow
 # ZScript that walks the thinkers (what it picks by class stays awake): actors/base_thrower.zsc: ThinkerIterator.Create(AOEActor, STAT_DEFAULT); actors/monsters/metapainelemental.zsc: ThinkerIterator.Create(spawntype)
 
 # What a class that only shows itself does otherwise (kept): the spawned ones

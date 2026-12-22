@@ -87,13 +87,27 @@ STREAKS = {'VENT': ('Speedline',)}
 MAKERS = {'AE': ('SteamSpawner', 'RainSpawner')}
 # never dropped, whatever they look like: what a script may put down once, and what is drawn on the player's own screen
 KEEP_RE = re.compile(r'spawner|emitter|title|sollight|flashlight|laserdot|lanternglow', re.I)
-# a mod's own Tick that does nothing for most of its classes: the words that, in a class or an ancestor below it, mean it does
-# (Paranoid's ModelBase carries blocks and riders along, and only the osprey, the trains and a few others have any)
-TICK_OK = {'PARA': {'modelbase': r'\b(blockmax|ridermax|BuildBlock|BuildRider|block\s*\[|rider\s*\[)'}}
+# a mod's own Tick that changes nothing for a thing at rest (each read by hand, 2026-12-22). A class may sleep through it when
+# every Tick it inherits stands here and none of its own words matches: those would give that Tick something to do.
+#   Paranoid's ModelBase warps its collision blocks and its riders to where they are: riders walk, blocks do not.
+#   Blade of Agony's SimpleActor is the engine's Tick cut short; ParticleBase adds a look whether it left the map.
+#   DN3DooM's ZObject skips tics when far away, then runs the engine's.
+TICK_OK = {'PARA': {'modelbase': r'\b(ridermax|BuildRider)\b|\brider\s*\['},
+           'BOA': {'simpleactor': r'(?!)', 'particlebase': r'\+\s*(ParticleBase\.)?CHECKPOSITION|\bbCheckPosition\s*='},
+           'DN3': {'zobject': r'(?!)'}}
+# looked at only, though its words say otherwise (read by hand): MetaDoom's FlyingBloodCheap ends in its own Tick on the tic its fall
+# ends, so the stain in its Death frames is never made: it falls from a gib and is gone
+SHOW_HAND = {'META': ('FlyingBloodCheap',)}
+# scripts that walk everything on the map while it is being set up (they put down keys, clear a room, count items): nothing sleeps in
+# the map's first three seconds
+GRACE = ('DN3', 'D64UE', 'DI', 'DABLO', 'META', 'BOA')
+# asked about by class while a script walks the thinkers, and only two numbers for its own Tick are set on it (DN3DooM's performance code)
+NAMED_OK = {'DN3': {'zobject'}}
 # a puff that makes a trail of itself every tic: 324 objects a shot, drawn as seven light sprites (lfx.zs)
 PUFFS = {'WARD': ('ShotSmoke',)}
 # head hitboxes that warp onto their master every tic (upkeep.zs HbTick): parked while the monster stands still
 HEADS = {'VENT': ('HeadshotHitbox', 'HeadshotHitboxHigher', 'HeadshotHitboxHigherRiccochet', 'FlamerTankHitbox')}
+PLAIN = {'actor', 'thinker', 'object', 'inventory', 'health', 'armor', 'ammo', 'weapon', 'key', 'powerup', 'custominventory', 'doomkey', 'doomweapon'}
 NO_KINDS = ('inventory', 'playerpawn', 'dynamiclight', 'sectoraction', 'mapspot', 'ambientsound', 'soundsequence',
             'particlefountain', 'skypicker', 'skyviewpoint', 'interpolationpoint', 'pathfollower', 'decal', 'mapmarker',
             'movingcamera', 'securitycamera', 'aimingcamera', 'switchabledecoration', 'bridge', 'custombridge', 'spark',
@@ -216,7 +230,7 @@ def show_only(w, k, gl, eng, show=()):
     st = gb.chain_states(w, k)
     if not st:
         return 'no states'
-    ov = overrides(w, eng, k) - {'postbeginplay', 'beginplay'}
+    ov = overrides(w, eng, k) - {'postbeginplay', 'beginplay'} - ({'tick'} if w.tick_ok(k) else set())
     if ov:
         return 'it does something (its own %s)' % ', '.join(sorted(ov))[:60]
     life, lit = 0, False
@@ -257,7 +271,7 @@ def emitter(w, k, show, gl, eng):
     """('', kinds of child) when all the class does is make things to look at, over and over; else why not."""
     st = gb.chain_states(w, k)
     kids = set()
-    ov = overrides(w, eng, k) - {'postbeginplay', 'beginplay'}
+    ov = overrides(w, eng, k) - {'postbeginplay', 'beginplay'} - ({'tick'} if w.tick_ok(k) else set())
     if ov:
         return 'its own %s' % ', '.join(sorted(ov))[:60], kids
     for c, s in st:
@@ -319,6 +333,32 @@ def flier(w, k, gl):
     if raw_prop(w, k, 'bouncetype') and not re.match(r'(?i)(doom|hexen|heretic|none)', raw_prop(w, k, 'bouncetype')):
         return 'bounces its own way'
     return ''
+
+
+FOLLOW_OK = re.compile(r'^(A_Jump\s*\(\s*256\b|A_Warp\s*\(\s*AAPTR_(MASTER|TARGET)\b|A_CheckFlag\s*\(\s*"\w*?SPECIAL"\s*,[^,]+,\s*AAPTR_(MASTER|TARGET)\b)', re.I)
+
+
+def follower(w, k, gl, eng):
+    """0, or the kind of a thing that does nothing but warp onto its master (65536) or its target (131072) every tic."""
+    fl = w.flags(k)
+    if fl.get('solid') or fl.get('shootable') or fl.get('special') or fl.get('ismonster') or overrides(w, eng, k):
+        return 0
+    who, looks, warp = set(), set(), False
+    sp = w.find_label(k, 'spawn')
+    if not sp or sp[1][0] != 'idx':
+        return 0
+    for c, s in gb.chain_states(w, k):
+        for a in calls(s.get('action', '')):
+            m = FOLLOW_OK.match(a)
+            if not m:
+                return 0
+            who.update(x.lower() for x in m.groups()[1:] if x)
+            warp |= a.lower().startswith('a_warp')
+        if s['tics'][0] < 0 or s['tics'][1] > 2:
+            return 0
+        if s['tics'][0] and s['sprite'] != 'TNT1':
+            looks.add((s['sprite'], s['frame'], s['bright'], lights_of(gl, k, s)))
+    return (65536 if who == {'master'} else 131072) if warp and len(who) == 1 and len(looks) == 1 else 0
 
 
 def slow_looker(w, k):
@@ -500,8 +540,9 @@ def classify(paths, eng0, lights_pk3, key=''):
         if w.cls[k].pkey:
             w.children.setdefault(w.cls[k].pkey, []).append(k)
     finds = text_and_acs.finds
-    finds -= {'actor', 'thinker', 'object', 'inventory'}      # plain words in a map's messages, and every class's ancestors
-    words -= {'actor', 'thinker', 'object', 'inventory'}
+    # plain words in a map's messages, and engine classes nothing on a map is an instance of (a count by name is of that very class)
+    finds -= PLAIN
+    words -= PLAIN
     print('      looked for by scripts, no name known:', sorted(x for x in finds if x[:1] == '*') or 'none')
     base_gl, _, _, _ = text_and_acs([lights_pk3])
     gl = gl_lights(base_gl + gl_t)
@@ -546,6 +587,14 @@ def classify(paths, eng0, lights_pk3, key=''):
                     re.findall(r'GetClassName\s*\(\s*\)\s*==\s*["\'](\w+)["\']', t, re.I):
                 named.add(x.lower())
     w.walks = walks
+    named -= NAMED_OK.get(key, set())
+
+    def tick_ok(k):
+        ok = TICK_OK.get(key, {})
+        anc = [x for x in dict.fromkeys(w.chain(k) + gb.engine_chain(eng, w.engine_parent(k))) if x in eng and x not in ('actor', 'inventory', 'thinker', 'object')]
+        T = [x for x in anc if re.search(r'override\s+void\s+Tick\b', eng[x][1], re.I)]
+        return bool(T) and all(x in ok for x in T) and not any(re.search(ok[t], eng[x][1], re.I) for t in T for x in anc if x != t)
+    w.tick_ok = tick_ok
     w.isactor = lambda k: 'actor' in w.chain(k) + gb.engine_chain(eng, w.engine_parent(k)) or w.engine_parent(k) is None and k not in zs
     named -= {'actor', 'playerpawn', 'thinker', 'vector3', 'name'}
     # the mod's own classes, then the engine's scenery its maps use
@@ -608,6 +657,15 @@ def classify(paths, eng0, lights_pk3, key=''):
     for k in MAKERS.get(key, ()):
         if k.lower() in w.cls and k.lower() not in show:
             emit[w.cls[k.lower()].name] = (256, ['(by hand: lfx.zs)'])
+    for n in SHOW_HAND.get(key, ()):
+        show[n.lower()] = w.cls[n.lower()].name
+        w.fly = sorted(set(w.fly) | {w.cls[n.lower()].name})
+    w.follow = {}
+    for k in w.order:
+        if not w.cls[k].source.startswith('engine:') and "'" not in w.cls[k].name and not any(x in named or x in finds for x in w.chain(k)):
+            f = follower(w, k, gl, eng)
+            if f:
+                w.follow[w.cls[k].name] = f
     w.show, w.emit, w.showno, w.slit = show, emit, showno, slit
     for k in sorted(w.order):
         a = w.cls[k]
@@ -631,8 +689,7 @@ def classify(paths, eng0, lights_pk3, key=''):
         if bad and not item:
             no('a %s' % bad); continue
         tick = next((x for x in anc if x in eng and x not in ('actor', 'inventory') and re.search(r'override\s+void\s+Tick\b', eng[x][1], re.I)), None)
-        if tick and tick in TICK_OK.get(key, {}) and sum(1 for x in anc if x in eng and re.search(r'override\s+void\s+Tick\b', eng[x][1], re.I)) == 1 \
-                and not any(re.search(TICK_OK[key][tick], eng[x][1], re.I) for x in anc if x in eng and x != tick and x != 'actor'):
+        if tick and tick_ok(k):
             tick = None
         if tick:
             no('its own Tick (%s)' % tick); continue
@@ -788,6 +845,7 @@ def main(argv):
             L += ['%s\t%s%s' % (n, 'light, ' if v[0] == 512 else '', ', '.join(v[1])) for n, v in sorted(w.emit.items())]
             L += ['', '# Drawn as light sprites where they are seen (lfx.zs): %s' % (', '.join(w.fly + w.splash) or 'none')]
             L += ['# Monsters that look every tic or two while idle, and look less often far away and unseen: %s' % (', '.join(w.look) or 'none')]
+            L += ['# Riders, resting while what they ride on stands still (follow.zs): %s' % (', '.join(sorted(w.follow)) or 'none')]
             if w.walks:
                 L += ['# ZScript that walks the thinkers (what it picks by class stays awake): %s' % '; '.join(sorted(set(w.walks)))]
             L += ['', '# What a class that only shows itself does otherwise (kept): the spawned ones']
@@ -799,7 +857,7 @@ def main(argv):
             head = '%s: %d classes' % (title, len(take))
             S = []
             for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('SHOW', 128, sorted(set(w.show.values()) - w.slit)), ('LITSHOW', 640, sorted(w.slit)), ('MAKER', 256, sorted(n for n, v in w.emit.items() if v[0] == 256)),
-                     ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
+                     ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('FOLLOW', 65536, sorted(n for n, f in w.follow.items() if f == 65536)), ('FOLLOWT', 131072, sorted(n for n, f in w.follow.items() if f == 131072)), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
                 if not names:
                     continue
                 for n in names:
@@ -812,6 +870,7 @@ def main(argv):
             print('%-5s mark %-24s %4d classes, %4d may sleep %s; not read: %s' % (key, mark, len(rows), len(take), dict(c), w.missing[:3]))
             print('      looked at only: %d, makers: %d (%s)' % (len(w.show), len(w.emit), ', '.join(sorted(w.emit))[:150]))
             print('      drawn light: %s | slow lookers: %d %s' % (', '.join(w.fly + w.splash)[:260], len(w.look), ', '.join(w.look)[:200]))
+            print('      riders: %d %s' % (len(w.follow), ', '.join(sorted(w.follow))[:200]))
             for x in sorted(set(w.walks)):
                 print('      walks ' + x)
         out.append('\t// ' + head)
@@ -824,7 +883,7 @@ def main(argv):
             out[-1] = out[-1].rstrip(',')
             out.append('\t};')
             body.append('\t\t\tfor (int i = 0; i < RSQGO_ParentsRests.%s_%s.Size(); i++) m.PrAdd(RSQGO_ParentsRests.%s_%s[i], %d);' % (key, tag, key, tag, b))
-        fill.append('\t\tc = RSQGO_ParentsRests.%s_MARK[0];\n\t\tif (c)\n\t\t{\n\t\t\tany = true;\n%s\n\t\t}' % (key, '\n'.join(body)))
+        fill.append('\t\tc = RSQGO_ParentsRests.%s_MARK[0];\n\t\tif (c)\n\t\t{\n\t\t\tany = true;\n%s%s\n\t\t}' % (key, '\t\t\tm.prGrace = 105;\n' if key in GRACE else '', '\n'.join(body)))
     out += ['', '\t// fills the manager\'s kinds from every game loaded; false: none of them is', '\tstatic play bool Fill(RSQGO_Manager m)', '\t{',
             '\t\tClass<Actor> c;', '\t\tbool any = false;'] + fill + ['\t\treturn any;', '\t}', '}', '']
     open(OUT_ZS, 'w', encoding='utf-8', newline='\n').write('\n'.join(out))

@@ -147,6 +147,8 @@ class RSQGO_Data play
 	// after RSQ FX's cards. Its frame and child numbers are its own (from 0), so they are moved by the set's first texture
 	// and card while it is built. While it is loaded, Card() takes a name from its set first, leaves the names parents.zs
 	// lists to it, and falls back to Brutal Doom's set (the classes that are the same in both).
+	// Since 2026-12-22 the same for Brutal Doom 21 (RSQGO_X_) and 64 (RSQGO_Y_), and a list alone for 21 Lite: "BW" in the names
+	// below means whichever parent is loaded (tools/gen_parent_bd.py).
 	bool parentBW;
 	int bwC0;                   // its first card (its classes carry RSQGO_Card.Set 1: emit.zs RunActor adds this)
 	Map<Name, int> byNameBW;
@@ -176,15 +178,18 @@ class RSQGO_Data play
 		BuildFx();              // RSQ FX (fx_cards.zs): its cards come after RSQ Gore's own
 		bwC0 = cName.Size();
 		texBase = tTex.Size(); cardBase = bwC0;
-		BuildTexBW();           // Brutal Wolfenstein II's own set (cards_bw.zs), numbered from 0 and moved here
-		BuildCardsBW();
+		// the loaded parent's own set, numbered from 0 and moved here (2026-12-22: Brutal Doom 21 and 64 too, parents_bd.zs)
+		int pw = RSQGO_ParentsBD.Which();
+		if (pw == 1) { BuildTexBW(); BuildCardsBW(); }
+		else if (pw == 2) { BuildTexB21(); BuildCardsB21(); }
+		else if (pw == 3) { BuildTexB64(); BuildCardsB64(); }
 		texBase = 0; cardBase = 0;
-		Class<Actor> mark = RSQGO_Parents.BW_MARK[0];
-		parentBW = mark != null;
-		if (parentBW) for (int i = 0; i < RSQGO_Parents.BW_SKIP.Size(); i++) bwSkip.Insert(RSQGO_Parents.BW_SKIP[i], 1);
+		parentBW = pw != 0;
+		RSQGO_ParentsBD.Skip(pw, bwSkip);
+		String pre = pw == 2 ? "RSQGO_X_" : pw == 3 ? "RSQGO_Y_" : "RSQGO_W_";
 		for (int c = 0; c < cName.Size(); c++)
 		{
-			String cn = (c >= bwC0 ? "RSQGO_W_" : "RSQGO_K_") .. cName[c];
+			String cn = (c >= bwC0 ? pre : "RSQGO_K_") .. cName[c];
 			Class<Actor> cl = cn;
 			cCls.Push(cl);
 			if (cl && c >= bwC0) byNameBW.Insert(cName[c], c);

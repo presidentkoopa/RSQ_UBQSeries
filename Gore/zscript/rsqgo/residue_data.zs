@@ -114,11 +114,13 @@ class RSQGO_ResData play
 	void Build()
 	{
 		// by a variable, never a constant: ZScript compiles before DECORATE
-		Class<Actor> mark = RSQGO_Parents.BW_MARK[0];
-		parentBW = mark != null;
-		if (parentBW) BuildCardsBW();
+		int pw = RSQGO_ParentsBD.Which();
+		parentBW = RSQGO_ParentsBD.HasSet(pw);
+		if (pw == 1) BuildCardsBW();
+		else if (pw == 2) BuildCardsB21();
+		else if (pw == 3) BuildCardsB64();
 		else BuildCards();
-		String pre = parentBW ? "RSQGO_RW_" : "RSQGO_R_";
+		String pre = pw == 1 ? "RSQGO_RW_" : pw == 2 ? "RSQGO_RX_" : pw == 3 ? "RSQGO_RY_" : "RSQGO_R_";
 		for (int c = 0; c < cName.Size(); c++)
 		{
 			String cn = pre .. cName[c];

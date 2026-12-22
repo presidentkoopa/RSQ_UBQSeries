@@ -1007,6 +1007,7 @@ walltrail
 
 # Drawn as light sprites where they are seen (lfx.zs): Brickdebris, CurseFX, POWbreakage, QuickPOWBreakage, daggershard
 # Monsters that look every tic or two while idle, and look less often far away and unseen: ArtiDupe, PinataBullet, PinataCell, PinataRocket, PinataShell
+# Riders, resting while what they ride on stands still (follow.zs): BMGrenaderSprite, BMPlasmaGunSprite, BMSSGSprite, BMShotgunsprite, BombBagSprite, BoomerangUpgradeSprite, BusterCarbineSprite, ClashBallSprite, CrisSwordSprite, CyclopsSprite, DefianceSprite, GauntletSprite, HandBeamAugSprite, KameBombSprite, LinkedBowSprite, LinkedCandleSprite, MagicalRodSprite, MantisBunkerSprite, PearlLaserSprite, SharpShooterSprite, SkillAxeSprite, StrikerBeamSprite, SwordUpgradeSprite, VenterSprite, VultureSMGSprite, WaveBallSprite, WhiplashSprite
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AugBeamShot	it damages

@@ -449,7 +449,7 @@ DoomImpStatic	2	-1: DIMP F
 DoomImpStaticFriendly	2	-1: VOID A
 DoomInfiniteHandler	0	no states
 DoomInfiniteStaticHandler	0	no states
-doomkey	0	a script may look for it by name (key)
+doomkey	0	a pickup with no Spawn of its own
 DoubleFireEffect	0	its own Tick (powerup)
 Dummy_AltRepulsor	0	its own Tick (dummy_altrepulsor)
 Dummy_AltRepulsorSphere	0	its own Tick (dummy_altrepulsorsphere)
@@ -845,7 +845,7 @@ MedikitS	0	a script looks for it (medikits)
 MedikitS_Respawning	0	a script looks for it (medikits)
 MedikitSCursed	0	a script looks for it (medikitscursed)
 megasphere	0	a script may look for it by name (megasphere)
-megaspherehealth	0	a script may look for it by name (health)
+megaspherehealth	0	a pickup with no Spawn of its own
 MegasphereS	0	a script looks for it (megaspheres)
 MegasphereS_Shop	4	loops: 1, no action
 MeinTurtle	5	long: MTUR A 30; loops: 1, no action
@@ -1470,6 +1470,7 @@ RocketAtomShockwaveB
 
 # Drawn as light sprites where they are seen (lfx.zs): HitscanTracer
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
+# Riders, resting while what they ride on stands still (follow.zs): none
 # ZScript that walks the thinkers (what it picks by class stays awake): zscript/managers/zlimbomanager.zsc: ThinkerIterator.Create("Actor"); zscript/modes/zclassicmode.zsc: ThinkerIterator.Create("Actor"); zscript/system/zmixins.zsc: ThinkerIterator.Create(_class); zscript/system/zmixins.zsc: ThinkerIterator.Create(_type)
 
 # What a class that only shows itself does otherwise (kept): the spawned ones

@@ -467,6 +467,7 @@ WeakViperTrail
 
 # Drawn as light sprites where they are seen (lfx.zs): BlueKnifeRebound, HammerDust, RedKnifeRebound
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
+# Riders, resting while what they ride on stands still (follow.zs): FireFlowerSprite, HuntersKnivesSprite, LanceSpreadGunsprite, MagicBookSprite, MetafighterSprite, RizerSpreadGunSprite, SolarPistolsSprite, SophiaSprite, SpaceHunterRifleSprite, SvenPickupSprite, VicViperSprite, WreckingCrewSprite
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AspectCrystal	it damages

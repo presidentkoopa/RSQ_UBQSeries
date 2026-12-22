@@ -698,6 +698,7 @@ SlimerDukeGibs6
 
 # Drawn as light sprites where they are seen (lfx.zs): AlienBulletTrail, AlienDukeGibs6, DukeGibs6, HoloDukeBulletTrail, LizardSpitTrail, ShellCasing, ShotgunShellCasing, SlimerDukeGibs6
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
+# Riders, resting while what they ride on stands still (follow.zs): none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AlienBullet	it damages

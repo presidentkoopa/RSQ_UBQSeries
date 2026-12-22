@@ -12,22 +12,31 @@ version "4.12"
 #include "zscript/rsqgo/actors.zs"
 #include "zscript/rsqgo/cards.zs"
 #include "zscript/rsqgo/cards_bw.zs"   // generated: Brutal Wolfenstein II's own phase 1 set (tools/gen_parent_bw.py)
+#include "zscript/rsqgo/cards_b21.zs"   // generated: Brutal Doom 21's own (tools/gen_parent_bd.py)
+#include "zscript/rsqgo/cards_b64.zs"   // generated: Brutal Doom 64's own
 #include "zscript/rsqgo/parents.zs"   // generated: what another parent mod keeps for itself (tools/parent_skip.py)
+#include "zscript/rsqgo/parents_bd.zs"   // generated: Brutal Doom 21, 64 and 21 Lite (tools/gen_parent_bd.py)
 #include "zscript/rsqgo/manager.zs"
 #include "zscript/rsqgo/emit.zs"
 #include "zscript/rsqgo/rsmenu.zs"
 #include "zscript/rsqgo/residue_data.zs"
 #include "zscript/rsqgo/residue_cards.zs"
 #include "zscript/rsqgo/residue_cards_bw.zs"
+#include "zscript/rsqgo/residue_cards_b21.zs"   // generated: Brutal Doom 21's own (tools/gen_parent_bd.py)
+#include "zscript/rsqgo/residue_cards_b64.zs"   // generated: Brutal Doom 64's own
 #include "zscript/rsqgo/residue.zs"
 #include "zscript/rsqgo/paint_data.zs"
 #include "zscript/rsqgo/paint.zs"
 #include "zscript/rsqgo/chunks.zs"
 #include "zscript/rsqgo/chunk_cards.zs"
 #include "zscript/rsqgo/chunk_cards_bw.zs"   // generated: Brutal Wolfenstein II's own phase 3 (tools/gen_parent_bw.py)
+#include "zscript/rsqgo/chunk_cards_b21.zs"   // generated: Brutal Doom 21's own (tools/gen_parent_bd.py)
+#include "zscript/rsqgo/chunk_cards_b64.zs"   // generated: Brutal Doom 64's own
 #include "zscript/rsqgo/deaths.zs"
 #include "zscript/rsqgo/death_cards.zs"
 #include "zscript/rsqgo/death_cards_bw.zs"
+#include "zscript/rsqgo/death_cards_b21.zs"   // generated: Brutal Doom 21's own (tools/gen_parent_bd.py)
+#include "zscript/rsqgo/death_cards_b64.zs"   // generated: Brutal Doom 64's own
 #include "zscript/rsqgo/fx.zs"
 #include "zscript/rsqgo/fx_cards.zs"
 #include "zscript/rsqgo/fx_decor.zs"
@@ -40,3 +49,4 @@ version "4.12"
 #include "zscript/rsqgo/prests.zs"
 #include "zscript/rsqgo/lfx.zs"
 #include "zscript/rsqgo/flecks.zs"
+#include "zscript/rsqgo/follow.zs"

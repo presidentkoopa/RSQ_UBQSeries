@@ -547,6 +547,7 @@ RwGrenadeSmoke
 
 # Drawn as light sprites where they are seen (lfx.zs): RwGrenadeSmoke
 # Monsters that look every tic or two while idle, and look less often far away and unseen: BaseRwTurretActor
+# Riders, resting while what they ride on stands still (follow.zs): none
 # ZScript that walks the thinkers (what it picks by class stays awake): zscript/affix/affixes/active_slot_items/turret_item_suffixes.zs: ThinkerIterator.Create('Actor'); zscript/affix/affixes/armor_suffixes.zs: ThinkerIterator.Create('Actor'); zscript/affix/affixes/backpack_suffixes.zs: ThinkerIterator.Create('Actor'); zscript/affix/affixes/monster_affixes.zs: ThinkerIterator.Create('Actor'); zscript/affix/affixes/weapon_suffixes.zs: ThinkerIterator.Create('Actor'); zscript/drops/dropped_items_unclump_handler.zs: ThinkerIterator.Create('Inventory'); zscript/drops/map_placed_items_replacements_handler.zs: ThinkerIterator.Create('Inventory'); zscript/player/current_target_handler.zs: ThinkerIterator.Create('Actor'); zscript/rweapons/projectiles/rwbfg10kball.zs: ThinkerIterator.Create('Actor'); zscript/status_effect/radiation_token.zs: ThinkerIterator.Create('Actor')
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
