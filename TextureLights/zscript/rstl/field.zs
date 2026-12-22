@@ -228,6 +228,7 @@ extend class RSTL_Handler
 	ui transient int fCell, fRow;                   // the cell's picture being painted (-1 none) and its next row
 	ui transient Array<int> fList, fA1, fA2;        // its sheets, and each one's next run in both layers
 	ui transient int fFills, fCellN;
+	ui transient int fNear;                         // 1 asked, 2 RSQ Ballistics writes "a mark is near" round its marks (RF_Marks)
 
 	ui static int DynColor(Actor a)
 	{
@@ -361,9 +362,10 @@ extend class RSTL_Handler
 		// x14 to x16: A STYLE'S OWN SKY (Environment's sky.fp): which (x 60) and how much, and its two colors
 		int sk14 = (clamp(rstl_skymode, 0, 2) * 60 << 16) | (int(clamp(rstl_skyamt, 0.0, 1.0) * 255) << 8);
 		int sk15 = HueRGB(rstl_skyhue1), sk16 = HueRGB(rstl_skyhue2);
-		// x17 red: BULLET MARKS are painted (RSQ Ballistics is loaded, or the test is on) and wanted
+		// x17 red: BULLET MARKS are painted (RSQ Ballistics is loaded, or the test is on) and wanted; full: with "a mark is near" round them
 		// x17 green: PIXEL RELIEF's amount / 2
-		int sk17 = ((rstl_marks && (HasBallistics() || rstl_markstest > 0)) ? 0xFF0000 : 0) | (clamp(int(rstl_relief * 127.5), 0, 255) << 8)
+		if (!fNear) { fNear = 1; let bit = ServiceIterator.Find("RSQBL_Service"); Service bs; while (bs = bit.Next()) if (bs.GetClassName() == 'RSQBL_Service' && bs.GetIntUI("marks.near") == 1) fNear = 2; }
+		int sk17 = ((rstl_marks && (HasBallistics() || rstl_markstest > 0)) ? (fNear == 2 && rstl_markstest <= 0 ? 0xFF0000 : 0x800000) : 0) | (clamp(int(rstl_relief * 127.5), 0, 255) << 8)
 			| (rstl_shafts ? clamp(int(rstl_dust * 255), 0, 255) : 0);      // blue: DUST IN SUNBEAMS' amount
 		if (sk17 != fSk17Last) { fSk17Last = sk17; Fill(fCh, 17, 0, 18, 1, 0xFF000000 | sk17); }
 		// x18 red: NEON LINE GLOW's amount / 2 (the light every neon line gives the surface beside it)

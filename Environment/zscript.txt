@@ -12,6 +12,9 @@ version "4.14"
 #include "zscript/rsenv/rslook.zs"     // the RSQ Looks row (tools/rsmenu/gen_rslook.py)
 #include "zscript/rsenv/table.zs"      // World: the texture lists, as data
 #include "zscript/rsenv/handler.zs"    // World: emitters, pooled voices, pops
+#include "zscript/rsenv/splash.zs"     // World: what a thing falling into a liquid does (TERRAIN.rsenv; was MTO Liquids)
+#include "zscript/rsenv/windows.zs"    // World: windows you can climb through (was OpenWindows)
+#include "zscript/rsenv/reverb.zs"     // Ambience: the room's own echo on every sound (was LiveReverb)
 #include "zscript/rsenv/doors.zs"      // World: door sound sequences by door texture (RSEnv_Service "door.sound")
 #include "zscript/rsenv/palette.zs"    // World: the 30th-anniversary palette pass switch
 #include "zscript/rsenv/ambience.zs"   // Ambience

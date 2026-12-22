@@ -228,7 +228,7 @@ OptionMenu "RSQSM_Test"
 	Option "Music", "rsqsm_down_music", "OnOff", "rsqsm_down"
 	// tip: A heavy hit and ringing as you go down, a heartbeat, a relief when you get up.
 	Option "Sounds", "rsqsm_down_audio", "OnOff", "rsqsm_down"
-	// tip: LiveReverb's reverb is held off until you are DOWN.
+	// tip: The room's echo on every sound is held off until you are DOWN.
 	Option "Reverb When Down", "rsqsm_down_reverb", "OnOff", "rsqsm_down"
 	// tip: The real seconds the DEATH IN clock starts at.
 	Slider "Clock", "rsqsm_down_clock", 2, 30, 1, 0, "rsqsm_down"

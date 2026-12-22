@@ -10,12 +10,17 @@ nosave bool  rsenv_world       = true;   // World: wall, floor and ceiling textu
 nosave float rsenv_pops        = 6.0;    // Liquid Pops: pops a second near you (particles), 0 none
 nosave bool  rsenv_palette     = false;  // 30th Anniversary Palette: Doom II's 30th-anniversary palette as a colour grade (a full-screen pass per eye while on)
 nosave float rsenv_palette_amt = 0.75;   // Palette Strength, 0.1..1 (bound to the shader in GLDEFS.rsenv)
+nosave bool  rsenv_splash      = true;   // Liquid Splashes: what falls into a liquid splashes, by its weight, in the liquid's color (splash.zs, TERRAIN.rsenv)
+nosave bool  rsenv_windows     = true;   // Open Windows: windows with nothing in them can be climbed through (windows.zs)
 nosave bool  rsenv_debug       = false;  // print each map's emitter count and build time
 
 // AMBIENCE (Universal Ambience + Ambient Decorations: zscript/rsenv/ambience.zs)
 nosave bool  rsenv_ambience    = true;   // Ambience: rooms, liquids, skies and decorations hum, drip and burn
 nosave int   rsenv_amb_voices  = 6;      // Ambient Voices: pooled voices per player (decides how many actors: the host's value)
 nosave float rsenv_amb_vol     = 1.0;    // Ambience Volume
+nosave bool  rsenv_reverb      = true;   // Room Echo: every sound takes the echo of the room you are in (reverb.zs); heard while the engine's snd_efx is on
+nosave bool  rsenv_reverb_low  = true;   // Low Health Muffle: at 25 health or less every sound is muffled, as under water
+nosave bool  rsenv_reverb_inv  = true;   // Invulnerable Echo: a sphere's sounds swim
 
 // WEATHER (the places: zscript/rsenv/weather.zs)
 nosave int   rsenv_weather           = 1;     // Weather: 0 Off, 1 Auto (the map decides), 2 Phobos, 3 Deimos, 4 Mars, 5 Earth, 6 Hell

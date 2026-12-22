@@ -115,6 +115,10 @@ OptionMenu "RSENV_Options"
 	StaticText "World", "Gold"
 	// tip: Walls, floors and ceilings sound like what they are: computers hum, lava bubbles, water runs, doors sound like their material.
 	Option "World", "rsenv_world", "OnOff"
+	// tip: Whatever falls into water, nukage, blood, slime or lava splashes: bigger the heavier it is, in the liquid's own color.
+	Option "Liquid Splashes", "rsenv_splash", "OnOff"
+	// tip: Climb through windows and other openings with nothing in them. Monsters that were kept out stay out. Off shuts them again at once.
+	Option "Open Windows", "rsenv_windows", "OnOff"
 	// tip: Doom II's 30th-anniversary palette over the whole view. Costs a little on Quest while it is on.
 	Option "30th Anniversary Palette", "rsenv_palette", "OnOff"
 	StaticText " "
@@ -123,6 +127,10 @@ OptionMenu "RSENV_Options"
 	Option "Ambience", "rsenv_ambience", "OnOff"
 	// tip: How loud the room sounds are.
 	Slider "Ambience Volume", "rsenv_amb_vol", 0.0, 1.0, 0.05, 2, "rsenv_ambience"
+	// tip: Every sound takes the echo of the room you stand in: halls ring, caves boom, wooden rooms are dry, outside there is hardly any. Sound Engine Reverb must be on to hear it.
+	Option "Room Echo", "rsenv_reverb", "OnOff"
+	// tip: The game engine's own switch for all echo. Room Echo is silent while it is off. Restart the game after changing it.
+	Option "Sound Engine Reverb", "snd_efx", "OnOff"
 	StaticText " "
 	StaticText "Weather", "Gold"
 	// tip: The place's weather under open sky: Phobos' meteors, Deimos' tears, Mars' dust, Earth's storms, Hell's fire. Auto reads the map.
@@ -161,6 +169,10 @@ OptionMenu "RSENV_Test"
 	StaticText "Ambience", "Gold"
 	// tip: How many room sounds play at once round each player. More is richer and costs more sound channels.
 	Slider "Ambient Voices", "rsenv_amb_voices", 0, 16, 1, 0, "rsenv_ambience"
+	// tip: At 25 health or less every sound is muffled, as if under water.
+	Option "Low Health Muffle", "rsenv_reverb_low", "OnOff", "rsenv_reverb"
+	// tip: While you are invulnerable every sound swims.
+	Option "Invulnerable Echo", "rsenv_reverb_inv", "OnOff", "rsenv_reverb"
 	StaticText " "
 	StaticText "Weather", "Gold"
 	// tip: How much falls, blows and rises; 1 is the designed amount.

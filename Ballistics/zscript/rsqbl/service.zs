@@ -6,6 +6,7 @@
 //                               1 since 2026-12-19 04:33 (owner: "that is MY repo, those are MY weapon sets"): the chunks,
 //                               grit, dust and the material's sound are made here, from his RS_Ballistics library, for
 //                               every gun of every set. 0 with Wall Impacts set to Weapon Set (rsqbl_impacts 0).
+//   s.GetIntUI("marks.near")    1: the empty cubes round every mark say that one is near (marks.zs PaintNear)
 //   s.GetInt("marks")           how many marks are kept on this map
 class RSQBL_Service : Service
 {
@@ -22,7 +23,7 @@ class RSQBL_Service : Service
 	}
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg)
 	{
-		if (request ~== "loaded") return 1;
+		if (request ~== "loaded" || request ~== "marks.near") return 1;
 		return 0;
 	}
 }

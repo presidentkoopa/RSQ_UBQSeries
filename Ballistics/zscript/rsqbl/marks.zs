@@ -120,6 +120,24 @@ extend class RSQBL_Handler
 	ui transient Shape2DTransform uXf;
 	ui transient int uCur;          // marks painted so far (counted as mkMade counts them)
 	ui transient int uOff;          // 256 in the lighting's canvas, 0 in our own
+	ui transient Map<int, int> uHas;    // what each texel holds: 1 a mark, 2 "a mark is near"
+
+	// "A MARK IS NEAR" (rebuild lane 2026-12-22): blue 1 and no kind, into the 26 cubes round a mark that hold none. The shader
+	// looks at a pixel's own cube first and is done where it is all 0: a hole is wider than its cube, and most walls have none.
+	ui int PaintNear(int u, int v)
+	{
+		int x = u & 31, y = v & 31, z = ((v >> 5) << 3) | (u >> 5), n = 0;
+		for (int i = 0; i < 27; i++)
+		{
+			int nx = (x + i % 3 - 1) & 31, ny = (y + (i / 3) % 3 - 1) & 31, nz = (z + i / 9 - 1) & 63;
+			int nu = nx + 32 * (nz & 7), nv = ny + 32 * (nz >> 3), key = nu | (nv << 8);
+			if (uHas.CheckKey(key)) continue;
+			uHas.Insert(key, 2);
+			Fill(uOff + nu, nv, uOff + nu + 1, nv + 1, 0xFF000001);
+			n++;
+		}
+		return n;
+	}
 
 	ui void Fill(int x0, int y0, int x1, int y1, Color col)
 	{
@@ -141,6 +159,7 @@ extend class RSQBL_Handler
 			uCv = shared ? shared : TexMan.GetCanvas("RSQBLIMP");
 			if (!uCv) return;
 			uInit = true;
+			uHas.Clear();
 			uXf = new("Shape2DTransform");
 			uXf.Scale((16, 16));
 			// a new map, or a loaded game: our part of the picture starts black and every kept mark is painted again
@@ -159,12 +178,14 @@ extend class RSQBL_Handler
 		if (uCur >= mkMade) return;
 		if (mkMade - uCur > MK_KEEP) uCur = mkMade - MK_KEEP;
 		uCv.SetTransform(uXf);
-		int left = 600;                 // fills a tic: a long burst is caught up over a few tics
+		int left = 900;                 // fills a tic: a long burst is caught up over a few tics
 		while (uCur < mkMade && left > 0)
 		{
 			int k = uCur % MK_KEEP;
 			Fill(uOff + mkU[k], mkV[k], uOff + mkU[k] + 1, mkV[k] + 1, mkCol[k]);
 			uCur++; left--;
+			int key = mkU[k] | (mkV[k] << 8);
+			if (uHas.GetIfExists(key) != 1) { uHas.Insert(key, 1); left -= PaintNear(mkU[k], mkV[k]); }
 		}
 		uCv.ClearTransform();
 	}

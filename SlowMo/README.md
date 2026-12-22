@@ -163,7 +163,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | **Last Stand** | | |
 | Music | On | The red alert music loop while you are DOWN. |
 | Sounds | On | A heavy hit and ringing as you go down, a heartbeat, a relief when you get up. |
-| Reverb When Down | On | LiveReverb's reverb is held off until you are DOWN. |
+| Reverb When Down | On | The room's echo on every sound is held off until you are DOWN. |
 | Clock | 9 (2 to 30) | The real seconds the DEATH IN clock starts at. |
 | Slowest Clock Drain | 0.25 (0 to 1) | Bought time pours in, but the clock still drains at least this fast. |
 | Time Small | 0.25 (0 to 10) | Seconds a whole humanoid, Imp or Pinky's worth of damage buys. |
@@ -228,7 +228,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | RSQ VisualRewards | Shows the REVIVE banner and the MAGS REFILLED line, plays the DOWN music, holds the TARGET and "+N SEC" words over monsters, and banks kill bits as armour for getting up, up to 250, in place of the 100, 66 or 33 (Kill Rewards). Its glyphs draw the cause word under the countdown bar. Its level up pulse counts as Other Mods |
 | RSQ Glow In The Dark | Turns the map red while you are DOWN (Red Map row). Fog Colour: Complementary takes the opposite of its glow colour in each room |
 | DarkDoomZ | While you are DOWN its mode is set to DarkDoom Black (or Classic) and put back after. Single player only |
-| LiveReverb | Its reverb is held off while you stand and let through while you are DOWN (Reverb When Down row) |
+| RSQ Environment | Its Room Echo is held off while you stand and let through while you are DOWN (Reverb When Down row) |
 | LegenDoom | The DOWN target is made a legendary. A legendary's hit counts for Heavy Hit Slowdown |
 | Champions | The DOWN target is a champion made by Champions itself; the monster that downed you is swapped for a champion copy. A champion playing dead at 1 HP counts as killed. A champion's hit counts for Heavy Hit Slowdown |
 | Brutal Doom, BD22 VR Reloaded | Its bullets, fired as fast small projectiles, are slowed to the round speed and can be leaned out of. Its reload states, hand grenade, over-under grenade and barrel are known by name. DOWN's heartbeat uses its heartbeat sounds when the Sounds row is off |

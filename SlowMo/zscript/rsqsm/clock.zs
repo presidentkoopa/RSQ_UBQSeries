@@ -2879,6 +2879,7 @@ class RSQSM_Service : Service
 		// "down" (is player intArg DOWN), asked every tic by several mods, answered here rather than after twenty other tests:
 		// none of them is "down", so it reached DownAsk at the bottom just the same (performance, 2026-11-27)
 		if (request ~== "down") return DownAsk(request, intArg, objectArg);
+		if (request ~== "echo.hold") return RSQSM_Reverb.EchoHold(intArg);
 		if (request ~== "adrenaline.add") { c.AddAdrenaline(intArg); return int(c.adr); }
 		if (request ~== "adrenaline") return int(c.adr);
 		if (request ~== "slowmo.active") return (!c.StoodDown() && c.Active()) ? 1 : 0;

@@ -9,6 +9,7 @@
 // THE LOOK OF A MARK is a picture: RSQBLATL (512 x 384), the owner's RS_Ballistics wall-damage brushes, 48 tiles of
 // 64 x 64, 8 across, tile = picture * 4 + variant; red soot, green hole depth. Which picture: RB_Pic. RB_MAT is what this
 // surface is made of (0 stone, 1 wood, 2 metal, 3 glass): one generated shader a material (tools/gen_damage.py).
+//   a cube with no mark but one beside it: blue 1, kind 0 (one look says "nothing near" where all three are 0)
 // TO READ IT FROM ANOTHER SHADER (the lighting lane's world shader): everything below RB_Mark is the reader; it needs
 // the map place of the pixel and the sampler, nothing else.
 bool RB_up;
@@ -36,22 +37,42 @@ int RB_Pic(int kind, int size, float h)
 	// (the soft 'pit' and the powder 'stipple' pictures are in the atlas, tiles 12-15 and 44-47, and not used yet)
 }
 
-// what the marks do to this pixel's own color
+vec3 RB_MCell(ivec3 c) { return texelFetch(rsqblimp, RB_T((c.x & 31) + 32 * (c.z & 7), (c.y & 31) + 32 * ((c.z >> 3) & 7)), 0).rgb; }
+float RB_H1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float RB_MHash(vec3 p) { return RB_Hash(p); }
+vec2 RB_MTap(int tile, vec2 q)
+{
+	if (abs(q.x) >= 1.0 || abs(q.y) >= 1.0) return vec2(0.0);
+	vec2 px = vec2(float((tile & 7) * 64), float((tile >> 3) * 64)) + clamp((q * 0.5 + 0.5) * 64.0, 0.6, 63.4);
+	return textureLod(rsqblatl, px / vec2(512.0, 384.0), 0.0).rg;
+}
+vec3 RB_Raw(float tone)
+{
+	if (RB_MAT == 1) return mix(vec3(0.72, 0.52, 0.32), vec3(0.58, 0.40, 0.24), tone);
+	if (RB_MAT == 2) return mix(vec3(0.74, 0.76, 0.80), vec3(0.60, 0.62, 0.66), tone);
+	if (RB_MAT == 3) return mix(vec3(0.80, 0.88, 0.92), vec3(0.66, 0.74, 0.80), tone);
+	return mix(vec3(0.62, 0.60, 0.57), vec3(0.50, 0.45, 0.40), tone);
+}
+
+// what the marks do to this pixel's own color. The same as the lighting's RF_Marks (TextureLights/tools/field/field.glsl): change both.
+// The owner's choice, 2026-12-22 ("Smooth bullet holes"; design/decals_2026-12-22): the 27 cubes round the pixel, so no hole is
+// cut off; any angle, its own size, width and shade; light on the lower lip and no outline.
+// A cube with nothing in it has nothing round it: marks.zs writes "a mark is near" (blue 1) into the empty cubes round a mark.
 vec3 RB_Marks(vec3 col)
 {
-	// the map's own axes: x, y, height. NOT snapped to whole map units: the pictures are finer than Doom's texels (8 of
-	// their pixels to a map unit), and snapped they were black blobs (rig 12-19).
+	// NOT snapped to whole map units: the pictures are finer than Doom's texels, and snapped they were black blobs (rig 12-19)
 	vec3 p = vec3(pixelpos.x, pixelpos.z, pixelpos.y);
-	// two axes lying in this surface, to lay the picture flat on it
+	ivec3 cc = ivec3(floor(p / 8.0));
+	vec3 here = RB_MCell(cc);
+	if (here.r + here.g + here.b < 0.002) return col;
 	vec3 nm = normalize(vec3(vWorldNormal.x, vWorldNormal.z, vWorldNormal.y));
 	vec3 t1 = abs(nm.z) > 0.7 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-nm.y, nm.x, 0.0));
 	vec3 t2 = abs(nm.z) > 0.7 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
-	ivec3 base = ivec3(floor((p - 4.0) / 8.0));
-	float soot = 0.0, hole = 0.0, bare = 0.0, grit = 0.0;
-	for (int k = 0; k < 8; k++)
+	float soot = 0.0, deep = 0.0, bare = 0.0, slope = 0.0, scuff = 0.0, tone = 0.0, grit = 0.0;
+	for (int k = 0; k < 27; k++)
 	{
-		ivec3 c = base + ivec3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
-		vec3 t = texelFetch(rsqblimp, RB_T((c.x & 31) + 32 * (c.z & 7), (c.y & 31) + 32 * ((c.z >> 3) & 7)), 0).rgb;
+		ivec3 c = cc + ivec3(k % 3 - 1, (k / 3) % 3 - 1, k / 9 - 1);
+		vec3 t = RB_MCell(c);
 		int r = int(t.r * 255.0 + 0.5), g = int(t.g * 255.0 + 0.5), b = int(t.b * 255.0 + 0.5);
 		int kind = r & 3;
 		if (kind == 0) continue;
@@ -59,31 +80,37 @@ vec3 RB_Marks(vec3 col)
 		// kind 3 with the height offset's lowest bit set is RUBBLE that lay here (marks.zs AddRubble); a scorch's is clear
 		bool rubble = kind == 3 && ((g >> 5) & 1) == 1;
 		vec3 at = vec3(c) * 8.0 + vec3(float((r >> 5) & 7), float((r >> 2) & 7), float((g >> 5) & (kind == 3 ? 6 : 7))) + 0.5;
-		int size = (g >> 3) & 3;
-		float he = (kind == 3 ? 6.0 : 4.5) + float(size) * 1.5;         // half the picture's width, map units
 		vec3 dp = p - at;
-		vec2 q = vec2(dot(dp, t1), dot(dp, t2)) / he;
-		if (abs(q.x) >= 1.0 || abs(q.y) >= 1.0) continue;
-		// each mark is turned a quarter turn at a time and flipped by its own place, so no two look the same
-		float h = RB_Hash(vec3(c));
-		int turn = int(h * 4.0), var = int(fract(h * 7.3) * 4.0);
-		if (turn == 1) q = vec2(-q.y, q.x); else if (turn == 2) q = -q; else if (turn == 3) q = vec2(q.y, -q.x);
-		if (fract(h * 13.7) > 0.5) q.x = -q.x;
-		int tile = (rubble ? 11 : RB_Pic(kind, size, fract(h * 3.1))) * 4 + var;
-		ivec2 px = ivec2((tile & 7) * 64, (tile >> 3) * 64) + ivec2(clamp((q * 0.5 + 0.5) * 64.0, 0.0, 63.0));
-		vec3 m = texelFetch(rsqblatl, px, 0).rgb;
-		if (rubble) { grit = max(grit, max(m.r, m.g)); continue; }      // the powder-stipple picture: specks
-		soot = max(soot, m.r);
-		if (kind == 2 || RB_MAT == 2) bare = max(bare, m.g); else hole = max(hole, m.g);
+		if (abs(dot(dp, nm)) > 6.0) continue;                                   // on another surface
+		int size = (g >> 3) & 3;
+		// no two alike: its size, its turn, its width, its side and its picture are its own place's
+		float h = fract(sin(dot(at, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+		float he = min(((kind == 3 ? 6.0 : 4.2) + float(size) * 1.45) * mix(0.78, 1.18, RB_H1(h)), 8.0);      // (8: as far as the 27 are sure to reach)
+		float an = RB_H1(h + 1.0) * 6.2832, wide = mix(0.82, 1.2, RB_H1(h + 2.0)) * (RB_H1(h + 3.0) > 0.5 ? -1.0 : 1.0);
+		mat2 M = mat2(cos(an), sin(an), -sin(an), cos(an));
+		vec2 w = vec2(dot(dp, t1), dot(dp, t2)) / he, q = M * w, dq = M * vec2(0.0, 0.55 / he);
+		q.x *= wide; dq.x *= wide;
+		int tile = (rubble ? 11 : RB_Pic(kind, size, RB_H1(h + 4.0))) * 4 + int(RB_H1(h + 5.0) * 4.0);
+		vec2 m = RB_MTap(tile, q);
+		if (rubble) { grit = max(grit, max(m.x, m.y)); continue; }
+		soot = max(soot, m.x);
+		if (kind == 2 || RB_MAT == 2) { bare = max(bare, m.y); continue; }
+		float dg = smoothstep(0.12, 0.72, m.y);
+		if (dg > 0.02) tone = RB_H1(h + 6.0);
+		deep = max(deep, dg); slope += dg - smoothstep(0.12, 0.72, RB_MTap(tile, q + dq).y);
+		scuff = max(scuff, (1.0 - smoothstep(0.35, 0.95, length(w) + 0.18 * (RB_H1(floor(atan(w.y, w.x) * 3.5) + h) - 0.5))) * 0.44);
 	}
-	// grit left where rubble lay: specks, some paler than the floor and some darker
-	col = mix(col, RB_Hash(floor(p * 3.0)) > 0.5 ? min(vec3(1.0), col * 1.5 + 0.08) : col * 0.45, smoothstep(0.15, 0.5, grit));
-	col = mix(col, col * 0.30, soot);                                                    // burnt
-	float rim = smoothstep(0.10, 0.22, hole) * (1.0 - smoothstep(0.24, 0.48, hole));
-	col = mix(col, min(vec3(1.0), col * 1.5 + 0.14), rim);                        // chipped, paler round the hole
-	col = mix(col, col * 0.08, smoothstep(0.40, 0.70, hole));                            // the hole
-	col = mix(col, vec3(0.78, 0.80, 0.84), smoothstep(0.22, 0.50, bare) * 0.9);          // bare bright metal
-	col = mix(col, col * 0.15, smoothstep(0.75, 0.95, bare));                            // punched right through
+	if (soot + deep + bare + scuff + grit <= 0.0) return col;
+	col = mix(col, RB_MHash(floor(p * 3.0)) > 0.5 ? min(vec3(1.0), col * 1.5 + 0.08) : col * 0.45, smoothstep(0.15, 0.5, grit));      // grit where rubble lay
+	float lum = dot(col, vec3(0.3, 0.59, 0.11));
+	vec3 raw = RB_Raw(tone);      // what is under the paint, a little different each time
+	col = mix(col, mix(col, raw * (0.35 + lum), 0.55), scuff);                        // knocked bare round it: no outline
+	col *= 1.0 - 0.45 * soot * (1.0 - deep);                                          // burnt
+	col = mix(col, mix(raw * (0.30 + 0.6 * lum), vec3(0.018, 0.016, 0.015), smoothstep(0.25, 0.9, deep)), smoothstep(0.02, 0.35, deep));      // the hole
+	col *= 1.0 + clamp(-slope, 0.0, 1.0) * 1.1;                                       // its lower lip catches the light
+	col *= 1.0 - clamp(slope, 0.0, 1.0) * 0.75;                                       // its upper one throws a shadow in
+	col = mix(col, vec3(0.70, 0.72, 0.76) * mix(0.8, 1.1, tone), smoothstep(0.22, 0.50, bare) * 0.85);      // bare bright metal
+	col = mix(col, col * 0.15, smoothstep(0.75, 0.95, bare));                         // cut right through
 	return col;
 }
 
