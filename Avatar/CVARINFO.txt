@@ -1,3 +1,124 @@
+// SETTINGS ARE nosave, NOT server (owner 2026-12-07: options reverted on every load). A savegame carries server cvars and
+// loading it put the saved values back, a death's reload included; nosave keeps the menu's value through a load and is
+// still kept in the config (its own section, so each starts once from its default). None kept server.
+// RSQ_TacticalRig. Almost all per player (user): the rig is read from your own hands, and the actions it sends are
+// applied the same on every machine. Three are nosave settings (the torso's fade, the helmet and its height; server until 2026-12-07, above); some are
+// nosave (internal state, not kept between sessions).
+user bool   rsqtr_on          = true;
+user bool   rsqtr_grip        = true;    // the grips draw and holster
+user bool   rsqtr_use         = true;    // Use draws and holsters too
+user bool   rsqtr_watch_move  = false;   // Use during RSQ Gestures' watch check moves that hand's gun to the other hand (a gun there swaps)
+user string rsqtr_keys_main   = "446";   // key codes that are the MAIN grip (446 KEY_PAD_LTRIGGER: only with vr_secondary_button_mappings 0)
+user string rsqtr_keys_off    = "443 436"; // key codes that are the OFF grip (443 KEY_PAD_RTHUMB, 436 KEY_PAD_DPAD_UP with the main grip held)
+user int    rsqtr_markers     = 1;       // region rings: 0 never, 1 when a hand is near, (2, "Always While Moving Holsters", left the menu 2026-11-16: it drew as 1; a saved 2 still reads as 1)
+user bool   rsqtr_icons       = true;
+user float  rsqtr_icon_scale  = 1.0;
+user float  rsqtr_icon_m      = 0.25;    // metres: every measured gun stored on the body (a pistol's length)
+user string rsqtr_icon_flip    = "";      // weapon class names shown turned round (if still backwards in your pack)
+user float  rsqtr_icon_back_m = 0.70;    // metres: one over the shoulders, on the back
+user float  rsqtr_icon_turn   = 0;       // degrees: turn every stored weapon (for a pack whose models face another way)
+user bool   rsqtr_haptics     = true;
+user bool   rsqtr_messages    = false;
+user float  rsqtr_reach       = 1.0;     // scales every region's radius
+user float  rsqtr_eye_m       = 0;       // your eye height in metres ("Measure my height"; 0 = the 1.62 m the defaults are made for)
+user int    rsqtr_anchor      = 1;       // Rig Anchor (2026-12-12): what the standing rig hangs from: 0 Game View (the pawn's fixed 1.45 m eye, as before), 1 Your Eyes (the room floor + your kept standing eye height), 2 Measured Height (rsqtr_eye_m). Settings version 12 sets 0 for a hand-placed layout or a saved profile
+user float  rsqtr_rig_u       = 0.0;     // Rig Height (2026-12-12): metres the whole rig is raised (+) or lowered (-), -0.30 to 0.30, not scaled by Measure Height
+user float  rsqtr_rig_stretch = 1.0;     // Rig Length (2026-12-12): the places more than 0.40 m under the eyes move away from that line by this factor (0.8-1.2): the hips lower or higher, the shoulders stay
+nosave bool rsqtr_tip_recentre = false;  // the one-time recentre tip has been shown (owner 11-08; rig.zs RecentreTip): this machine only, kept
+nosave bool rsqtr_tip_holster = false;   // a gun has been holstered by hand on this machine: the ghost-hand holster tip is done (11-08; ghost.zs): this machine only, kept
+nosave bool rsqtr_tip_seated = false;    // the one-time seated note has been shown (Report rec 8, 11-08; rig.zs SeatedTip): this machine only, kept
+user bool   rsqtr_edit        = false;   // move the regions with your hands: grip in one, carry it, let go
+user int    rsqtr_mirror      = 1;       // a mirror in front of you: 0 off, 1 while moving the regions, 2 always
+user int    rsqtr_mirror_view = 2;       // the mirror shows 0 your front, 1 your back, 2 both side by side
+user float  rsqtr_mirror_m    = 1.0;     // metres from your eyes to the mirror
+user int    rsqtr_dwell       = 3;       // tics a hand must be in a region before a press counts
+user float  rsqtr_body_turn   = 30.0;    // degrees: a head turned further than this takes the body round with it (30 since 2026-12-14, was 35; cfgver 14 moves an untouched 35)
+user float  rsqtr_body_secs   = 0.5;     // seconds to wait first (0: at once) (0.5 since 2026-12-14, was 1.0; cfgver 14 moves an untouched 1.0)
+user float  rsqtr_body_down   = 25.0;    // degrees: looking further down than this never turns the torso (11-03)
+user bool   rsqtr_neck        = true;    // the holsters hang from your neck, not your face: a nod does not slide them (11-03)
+user bool   rsqtr_body_hands  = false;   // the torso turns at once when your head and both hands turn together (11-03; OFF since 18:56: a guess)
+user bool   rsqtr_body_catch  = false;   // a head held past rsqtr_body_turn for rsqtr_body_secs eases the torso round (OFF since 11-03 18:56: a guess)
+user bool   rsqtr_body_follow = true;    // the torso follows the head, held still only while looking down or a hand is in a holster (owner 2026-12-16 13:57)
+user bool   rsqtr_body_room   = true;    // the torso follows a real turn in the room: head held rsqtr_body_turn degrees off it for rsqtr_body_secs with the hands anywhere but a holster or a reach to the side (11-03 19:31, 11-05 00:57, 2026-12-14)
+user bool   rsqtr_body_room_fast = true; // ...and sooner (0.26 s) while both controllers turned with the head in the room: a real body turn (2026-12-14, owner's note 26)
+user bool   rsqtr_recenter_hands = true; // both hands held to your chest for 0.4 s turn the torso to where your head faces (11-03)
+nosave bool rsqtr_seated     = false;   // you play sitting down: the rig hangs from your seated eyes, not the standing view height (this machine only)
+user string rsqtr_empty       = "";      // the weapon an empty hand holds (blank: the slot-1 weapon with the highest SelectionOrder, the fist)
+
+// The places (RSQTR_Region): metres from the head, in the body's frame (forward, left, up), and radius.
+// 0 1 hips, 3 the grenade spot (below), 4 5 shoulders, 6 7 chest, 8 the keyring, 9 10 saber spots; 2 is a
+// retired index with no settings. The keyring's "left" is toward the off hand (mirrored for a left-handed layout).
+user float rsqtr_r0_f = 0.00;  user float rsqtr_r0_l =  0.18; user float rsqtr_r0_u = -0.70; user float rsqtr_r0_rad = 0.14;
+user float rsqtr_r1_f = 0.00;  user float rsqtr_r1_l = -0.18; user float rsqtr_r1_u = -0.70; user float rsqtr_r1_rad = 0.14;
+user float rsqtr_r4_f = -0.08; user float rsqtr_r4_l =  0.18; user float rsqtr_r4_u = -0.10; user float rsqtr_r4_rad = 0.14;
+user float rsqtr_r5_f = -0.08; user float rsqtr_r5_l = -0.18; user float rsqtr_r5_u = -0.10; user float rsqtr_r5_rad = 0.14;
+user float rsqtr_r6_f =  0.10; user float rsqtr_r6_l =  0.12; user float rsqtr_r6_u = -0.46; user float rsqtr_r6_rad = 0.13;
+user float rsqtr_r7_f =  0.10; user float rsqtr_r7_l = -0.12; user float rsqtr_r7_u = -0.46; user float rsqtr_r7_rad = 0.13;
+// the keyring's place: this machine only (nosave: only this machine draws the ring and reads where it is), so it
+// adds nothing to the user settings' shared size limit
+nosave float rsqtr_r8_f = 0.14; nosave float rsqtr_r8_l = 0.13; nosave float rsqtr_r8_u = -0.70; nosave float rsqtr_r8_rad = 0.12;
+user float rsqtr_r9_f = 0.02;  user float rsqtr_r9_l =  0.21; user float rsqtr_r9_u = -0.84; user float rsqtr_r9_rad = 0.10;
+user float rsqtr_r10_f = 0.02; user float rsqtr_r10_l = -0.21; user float rsqtr_r10_u = -0.84; user float rsqtr_r10_rad = 0.10;
+// 11 the whip holster, 12 the flare holster (owner 11-03 20:14): behind and outside the saber spots, the same height.
+// Their "left" is toward a hand: the whip's toward the MAIN hand, the flare's toward the OFF hand. This machine only
+// (nosave, as the keyring's): only this machine reads where its own hands reach.
+nosave float rsqtr_r11_f = -0.06; nosave float rsqtr_r11_l = 0.30; nosave float rsqtr_r11_u = -0.84; nosave float rsqtr_r11_rad = 0.08;
+nosave float rsqtr_r12_f = 0.033; nosave float rsqtr_r12_l = 0.411; nosave float rsqtr_r12_u = -0.632; nosave float rsqtr_r12_rad = 0.15;   // owner 2026-12-16 15:16 "i want this to be my new defaults": his config's place (was -0.12 / 0.34 / -0.88)
+user bool   rsqtr_whip_holster = true;   // RSQ Whip's whip has its own holster on the main hand's hip (and never goes into a gun holster)
+user bool   rsqtr_flare_holster = true;  // RSQ FnF's flares have their own holster on the off hand's hip (the same flares as its pocket)
+// 13 the ammo pouch (owner 11-03 20:46), left of the buckle (toward the off hand): BD22 VR's reloads take from it only
+nosave float rsqtr_r13_f = 0.22; nosave float rsqtr_r13_l = 0.18; nosave float rsqtr_r13_u = -0.64; nosave float rsqtr_r13_rad = 0.11;   // 11-09: x2.6 the grenade spot's zone (tools/measure_pouch.py)
+user bool   rsqtr_pouch       = true;    // the ammo pouch: Brutal Doom 22 VR's hand reloads take magazines, shells and rounds from it only
+nosave bool rsqtr_pouch_reach = true;    // Pouch Reaches for Your Hand (owner 11-09): the pouch eases up to 3.5 cm toward the off hand as it comes near (rig.zs PouchReach)
+nosave bool rsqtr_pouch_show  = true;    // the pouch drawn on the belt, with a light for the gun in hand's reserve
+
+user int    rsqtr_profile_active = 1;     // the holster profile in use: its colour on the spheres (1 blue, 2 orange, 3 purple, 4 yellow)
+// Profiles are this machine's alone (nosave: never sent to other players). As user settings they
+// hit the engine's per-setting limit: one user cvar's name plus value may not pass 256 bytes
+// (d_netinfo.cpp, "User info descriptor too big"), and a profile of every place is longer.
+nosave string rsqtr_profile1 = ""; nosave string rsqtr_profile2 = ""; nosave string rsqtr_profile3 = ""; nosave string rsqtr_profile4 = "";
+
+
+// Ermac's cigarette (optional tribute).
+user bool  rsqtr_cig         = true;    // a pocket of cigarettes on the left chest. ON by default since 2026-11-16 (owner: "Cigarettes on")
+user float rsqtr_cig_smoke   = 2.0;     // seconds you smoke once it is lit, before it flicks out of the mouth (1-5)
+user float rsqtr_cig_secs    = 15.0;     // how long RSQ_SlowMo runs after it flicks out of the mouth
+user bool  rsqtr_cig_slowmo  = true;    // RSQ_SlowMo starts as it flicks out of the mouth (if loaded)
+user int   rsqtr_cig_depth   = 25;      // how slow, percent speed
+user int   rsqtr_cig_count   = 3;       // how many in the pocket
+user bool  rsqtr_cig_move    = true;    // Move at Full Speed While Smoking: you are not slowed in the smoke's slow motion (11-05)
+user int   rsqtr_cig_score   = 0;       // Cigarette Every N Score: RSQ Score earns one per this many points (0 off), up to the Pack Size
+user bool  rsqtr_cig_boss    = true;    // Miniboss Kill Gives a Cigarette: killing a miniboss (RSQ Miniboss) gives +1 (owner 11-12; it filled the pocket before)
+user bool  rsqtr_cig_refill  = false;   // the pocket refills on a new level (owner 11-09: off, cigarettes are precious: earned only)
+user bool  rsqtr_cig_unlit   = true;    // Unlit Cigarette Goes Away: in the mouth and not lit in time, it drops (used up) (11-05)
+user int   rsqtr_cig_unlit_secs = 7;    // ...after this many seconds (3-20)
+nosave bool rsqtr_cig_show   = true;    // the cigarettes left in the pocket stand in it on your chest (11-03)
+user float rsqtr_cig_mouth   = 1.0;     // Mouth Zone Size: scales the mouth zone's 0.08 m radius (0.5-1.5)
+user float rsqtr_cig_mouth_f = 0.12;    // Mouth Cigarette Forward: metres from your eyes to the cigarette in your mouth (11-03: in view)
+user float rsqtr_cig_mouth_d = 0.07;    // Mouth Cigarette Down: metres under your eyes
+// The smoke's 80s action movie moment (owner 2026-12-15, zscript/rsqtr/smoke80.zs): each part for the smoke's slow time
+user bool  rsqtr_cig_ammo    = true;    // Bottomless Magazine: no reloads and no ammo used
+user bool  rsqtr_cig_tough   = true;    // Hard to Kill: a quarter of the damage, and nothing pushes you
+user bool  rsqtr_cig_hits    = true;    // Big Hits: monsters take more, fly farther, gib more easily
+user bool  rsqtr_cig_lit     = false;    // Lit Through Slow Mo: it stays lit in your mouth for the slow time, then the flick and the exhale
+user bool  rsqtr_cig_sounds  = true;    // Smoke Sounds: one synth a smoke, never the last one's (epic at the light; pad or drop at 1.25 s)
+user bool  rsqtr_cig_mayhem  = true;    // Smoke Mayhem: RSQ Glow In The Dark's black plunge and deep red, asked by name
+
+// The torso (optional).
+user int   rsqtr_vest_low   = 35;      // health under which RSQ Avatar's body breathes red (the rig torso's setting, kept under its name)
+user int    rsqtr_cfgver      = 0;       // settings version this machine has been moved to (internal)
+user int   rsqtr_swap        = 0;       // a gun in the hand at another gun's holster: that gun comes to the hand; yours goes 0 Into the Wheel (its own holster if it has one), 1 Takes That Holster (owner 11-12; Big Pass 5: Options revisits it)
+user bool  rsqtr_quickswap   = true;    // a gun in the hand at a full holster swaps at once (no Press Delay)
+user bool  rsqtr_keep        = true;    // what each holster holds is kept from level to level
+user bool  rsqtr_ammo_light  = true;    // a full holster shows its gun's ammo: green, yellow (low / reload), red (empty)
+user bool  rsqtr_grenades    = true;    // the grenade spot, a side pouch behind the main hip (the belt buckle until 2026-12-14): grip it for the pack's hand grenade (BD's HandGrenades)
+user bool  rsqtr_nade_show   = true;    // a grenade hangs at the grenade spot while you have one and it is not in your hand (11-03)
+user bool  rsqtr_keyring     = true;    // the keys you carry hang on a ring on your belt
+user bool  rsqtr_key_doors   = false;   // grip the keyring to take the keys, touch them to a locked door to open it
+user bool  rsqtr_ammo_count  = false;   // a full gun holster shows its gun's rounds as a small number while its ring shows
+user float rsqtr_r3_f = 0.22; user float rsqtr_r3_l = -0.18; user float rsqtr_r3_u = -0.64; user float rsqtr_r3_rad = 0.16;   // 2026-12-15 02:18: the ammo pouch's mirror on the main hand's side (2026-12-14 17:22 to 02:18 0.24 / 0.11 / -0.66, beside the pouch), "left" toward the off hand, the main hand's alone (07:12 to 17:22 -0.22 / 0.24 / -0.60, a pouch behind a hip; was 0.12 / 0 / -0.62, the buckle)
+user bool  rsqtr_down_lift  = true;    // Holsters Ride Up When Down (owner 11-12): while RSQ SlowMo's DOWN holds the view low, the places under the head squeeze up so none is under the floor (rig.zs DownLift)
+
 // RSQ_Avatar settings. All saved with the player's config.
 
 user bool  rsqav_enable     = true;    // the whole body

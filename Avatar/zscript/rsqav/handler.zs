@@ -24,8 +24,7 @@
 //     and seven of the draws. It is still drawn in mirrors, where the whole body shows.
 //   - light: by default dynamic lights tint a piece whole, as they tint a sprite; per pixel is a setting (rsqav_lit).
 //   - the tic: two arm solves, two leg solves and the cull are plain arithmetic on a few dozen numbers; the debug
-//     line prints what a tic took. Nothing walks the map's actors except a look for the rig's own torso, once in
-//     RIG_LOOK tics, done by the engine's own filtered walk.
+//     line prints what a tic took. Nothing walks the map's actors.
 //   - each piece is 1 unit big with a 16 unit render radius, so moving one relinks it into as few sectors as can be.
 //
 // ONE PLAYER, ONE MACHINE. Hand and head tracking exist only for the player at this machine (survey
@@ -82,7 +81,7 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
-	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvRigLow;
+	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow;
 	transient bool cvReady;
 
 	private void FindCVars()
@@ -109,7 +108,7 @@ class RSQAV_Handler : EventHandler
 		cvCull = CVar.FindCVar('rsqav_cull');         cvCullFov = CVar.FindCVar('rsqav_cull_fov');
 		cvLit = CVar.FindCVar('rsqav_lit');
 		cvArmor = CVar.FindCVar('rsqav_armor');       cvHurt = CVar.FindCVar('rsqav_hurt');
-		cvRigLow = CVar.FindCVar('rsqtr_vest_low');   // the rig's own "health under which it breathes red", when the rig is loaded
+		cvLow = CVar.FindCVar('rsqtr_vest_low');     // the health under which the body breathes red: the rig torso's own setting, kept under its name so a value already set carries over
 	}
 
 	private static double F(CVar c, double def)
@@ -229,8 +228,8 @@ class RSQAV_Handler : EventHandler
 	// THE RIG TORSO'S TWO SIGNALS, WORN BY THIS BODY (vest.zs, RS_VRBody's rule):
 	//   blue armour    the suit's green plates turn blue: a blue suit worn, 150 armour or more, or armour that saves half
 	//   low health     red breathing over it: a second copy of the torso and of both forearms (what you see of yourself
-	//                  while you fight), a hair bigger, drawn as a flat red that swells and fades. Under the rig's own
-	//                  threshold (rsqtr_vest_low) when the rig is loaded, else 35.
+	//                  while you fight), a hair bigger, drawn as a flat red that swells and fades. Under Low Health
+	//                  (rsqtr_vest_low, 35: the rig torso's setting, kept under its name).
 	const PULSE_GROW = 1.012;
 	transient double pulseAlpha;         // this tic's red: 0 none
 
@@ -252,7 +251,7 @@ class RSQAV_Handler : EventHandler
 		else wantSprite = lit ? Actor.GetSpriteIndex('RQAP') : Actor.GetSpriteIndex('RQAV');
 
 		pulseAlpha = 0;
-		double low = cvRigLow != null ? cvRigLow.GetInt() : 35;
+		double low = cvLow != null ? cvLow.GetInt() : 35;
 		if (B(cvHurt, true) && pmo.health < low) pulseAlpha = 0.04 + 0.16 * (0.5 + 0.5 * sin(Level.maptime * 9.0));   // a flat colour reads far stronger than a red skin would: on the rig 0.38 hid the armour
 	}
 
@@ -353,39 +352,6 @@ class RSQAV_Handler : EventHandler
 		return pmo.pitch;
 	}
 
-	// The rig draws its own torso and helmet. While this body's torso is worn they would be two torsos in one place,
-	// so the rig's are kept from drawing, in mirrors too. The rig shows them again every tic of its own (vest.zs
-	// Place), and this handler is registered after it, so this has the last word each tic and the rig's come back by
-	// themselves the tic this torso is switched off. Its holsters, rings, stored guns and mirror are not touched.
-	// Finding them walks the map's actors (inside the engine, filtered by class), so that is done once in RIG_LOOK
-	// tics and the finds are kept; the rig's red low-health torso, a new actor, is caught within that time.
-	const RIG_LOOK = 12;
-	transient Array<Actor> rigParts;
-	transient int rigLookAt;
-
-	private void HideRigTorso()
-	{
-		if (Level.maptime >= rigLookAt)
-		{
-			rigLookAt = Level.maptime + RIG_LOOK;
-			rigParts.Clear();
-			static const String names[] = { "RSQTR_MarinePart", "RSQTR_TorsoPart", "RSQTR_HelmetPart" };
-			for (int k = 0; k < names.Size(); k++)
-			{
-				class<Actor> c = (class<Actor>)(names[k]);
-				if (c == null) continue;
-				// a walk filtered by class is done inside the engine: only the matches come back to the script
-				let it = ThinkerIterator.Create(c);
-				Actor a;
-				while ((a = Actor(it.Next())) != null) rigParts.Push(a);
-			}
-		}
-		for (int i = 0; i < rigParts.Size(); i++)
-		{
-			if (rigParts[i] != null) rigParts[i].bInvisible = true;
-		}
-	}
-
 	// THE SPRITE MARINE LEAVES THE MIRROR while this body stands in for it: a map mirror draws every actor, your own
 	// pawn's sprite included (mirrorbody.zs measured it), so without this a mirror shows two bodies. The rig does the
 	// same for its own torso and writes the flag only when its own answer changes, so when this body goes, the flag
@@ -403,9 +369,7 @@ class RSQAV_Handler : EventHandler
 		else if (hidPawn)
 		{
 			hidPawn = false;
-			let on = CVar.FindCVar('rsqtr_on');
-			let vest = CVar.FindCVar('rsqtr_vest');
-			pmo.bInvisibleInMirrors = RigYaw(pmo) < 900.0 && on != null && on.GetInt() != 0 && vest != null && vest.GetInt() != 0;
+			pmo.bInvisibleInMirrors = false;     // (2026-12-21: there is no rig torso in this mod to stand in for the sprite marine)
 		}
 	}
 
@@ -516,8 +480,7 @@ class RSQAV_Handler : EventHandler
 
 		PlayerInfo p = players[consoleplayer];
 		PlayerPawn pmo = p.mo;
-		if (pmo == null || !playeringame[consoleplayer] || pmo.health <= 0
-			|| !B(cvEnable, true) || (multiplayer && !B(cvNet, false)))
+		if (!Live(pmo))
 		{
 			DropAll();
 			PawnInMirrors(pmo, false);
@@ -552,7 +515,43 @@ class RSQAV_Handler : EventHandler
 	transient double costMs;
 	transient int costN;
 
-	private void SolveBody(PlayerInfo p, PlayerPawn pmo)
+	// the body is shown for this pawn: yours, alive, the mod on (and in a net game only with its own switch)
+	private bool Live(PlayerPawn pmo)
+	{
+		return pmo != null && playeringame[consoleplayer] && pmo == players[consoleplayer].mo && pmo.health > 0
+			&& B(cvEnable, true) && (!multiplayer || B(cvNet, false));
+	}
+
+	// the same, for the holster code (rig.zs BodyDefaults)
+	bool Worn(PlayerPawn pmo) { if (!cvReady) FindCVars(); return Live(pmo); }
+
+	// ---- THE BODY'S FRAME, ONCE A TIC, FOR THE BODY AND FOR WHAT HANGS ON IT (2026-12-21, the owner: "we want the
+	// holsters on body now"). Where the eyes, the neck and the heading are and how big the body is. The holster code
+	// asks first (rig.zs WorldTick, right after its heading is turned), the body is then built from the same numbers,
+	// so a holster and the hip under it are placed from one neck in one tic.
+	transient int frTic;
+	transient double frPs, frCm, frS, frHy, frHp, frFloorZ;
+	transient bool frVr, frRig;
+	transient double frStandM;
+	transient Vector3 frEye, frBodyRef, frNeck, frOrigin;
+
+	// Where the body's eyes are when it looks level, in the map: the point every place on the rig is measured from
+	// (body.zs At). False when no body is shown for this pawn: the place then hangs from the head as it always did.
+	bool, Vector3 PinOrigin(PlayerPawn pmo)
+	{
+		if (!cvReady) FindCVars();
+		if (!Live(pmo)) return false, (0, 0, 0);
+		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
+		return true, frOrigin;
+	}
+
+	void FrameNow(PlayerPawn pmo)
+	{
+		if (!cvReady) FindCVars();
+		if (Live(pmo)) SolveFrame(pmo.player, pmo);
+	}
+
+	private void SolveFrame(PlayerInfo p, PlayerPawn pmo)
 	{
 		double ps = Level.pixelstretch;
 		if (ps <= 0.01) ps = 1.2;
@@ -594,18 +593,10 @@ class RSQAV_Handler : EventHandler
 		double s = standM * vu / RSQAV_C.EYEHEIGHT;
 
 		Vector3 eye = (pmo.pos.x, pmo.pos.y, eyeZ);
-		Vector3 bodyRef = (pmo.pos.x, pmo.pos.y, p.viewz * ps);       // what the hands hang off (RSQAV_HandSync.Body)
+		Vector3 bodyRef = (pmo.pos.x, pmo.pos.y, p.viewz * ps);       // what the hands hang off (RSQTR_HandSync.Body)
 		double floorZ = pmo.pos.z * ps;
 		double hy = pmo.angle;
 		double hp = clamp(HeadPitch(pmo), -89.0, 89.0);
-
-		// this tic's view, for the cull. Only your own eyes: a chase camera or another camera sees the whole body.
-		cullOn = vr && B(cvCull, true) && p.camera == pmo && (p.cheats & CF_CHASECAM) == 0;
-		cullEye = eye;
-		cullDir = (cos(hp) * cos(hy), cos(hp) * sin(hy), -sin(hp));
-		cullCos = cos(clamp(F(cvCullFov, 108.0) * 0.5 + CULL_SLACK, 30.0, 180.0));
-		Look(pmo);
-		tests = 0;
 
 		// ---- the body's heading: the rig's when it is loaded, else the head's past a dead band
 		double ry = RigYaw(pmo);
@@ -634,7 +625,33 @@ class RSQAV_Handler : EventHandler
 		Vector3 nx = RSQAV_M.AxX(hy, hp * 0.5);
 		Vector3 nz = RSQAV_M.AxZ(hy, hp * 0.5, 0);
 		Vector3 e = RSQAV_C.Eye();
-		Vector3 neck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
+		frNeck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
+		frPs = ps; frCm = cm; frS = s; frHy = hy; frHp = hp; frFloorZ = floorZ; frVr = vr; frEye = eye; frBodyRef = bodyRef;
+		frRig = ry < 900.0; frStandM = standM;
+		// the level-eye point, in the map: the neck with the eye's rest offset put back along the body's own heading
+		double of = e.x * s + F(cvBack, 6.0) * cm;
+		frOrigin = (frNeck.x + fw.x * of, frNeck.y + fw.y * of, (frNeck.z + e.z * s + F(cvDown, 0.0) * cm) / ps);
+		frTic = level.maptime + 1;      // + 1: 0 is 'never', and the map's first tic is 0
+	}
+
+	private void SolveBody(PlayerInfo p, PlayerPawn pmo)
+	{
+		if (frTic != level.maptime + 1) SolveFrame(p, pmo);
+		double ps = frPs, cm = frCm, s = frS, hy = frHy, hp = frHp, floorZ = frFloorZ;
+		bool vr = frVr;
+		Vector3 eye = frEye, bodyRef = frBodyRef, neck = frNeck;
+		double by = bodyYaw;
+		Vector3 fw = (cos(by), sin(by), 0);
+		Vector3 lf = (-fw.y, fw.x, 0);
+		Vector3 up = (0, 0, 1);
+
+		// this tic's view, for the cull. Only your own eyes: a chase camera or another camera sees the whole body.
+		cullOn = vr && B(cvCull, true) && p.camera == pmo && (p.cheats & CF_CHASECAM) == 0;
+		cullEye = eye;
+		cullDir = (cos(hp) * cos(hy), cos(hp) * sin(hy), -sin(hp));
+		cullCos = cos(clamp(F(cvCullFov, 108.0) * 0.5 + CULL_SLACK, 30.0, 180.0));
+		Look(pmo);
+		tests = 0;
 
 		bool wantTorso = B(cvTorso, true);
 		bool wantArms = B(cvArms, true);
@@ -656,7 +673,6 @@ class RSQAV_Handler : EventHandler
 			}
 			Place(P_COLLAR, neck, by, 0, 0, s, ps);
 			Place(P_HEAD, neck, hy, hp, 0, s, ps);
-			if (rigBody != null) HideRigTorso();
 			PawnInMirrors(pmo, true);
 		}
 		else
@@ -724,13 +740,13 @@ class RSQAV_Handler : EventHandler
 				}
 				if (isMain)
 				{
-					raw = RSQAV_HandSync.Fix(pmo, pmo.AttackPos, 0);
+					raw = RSQTR_HandSync.Fix(pmo, pmo.AttackPos, 0);
 					cy = pmo.AttackAngle + 90.0; cp = -pmo.AttackPitch; cr = RSQAV_M.ROLL_SIGN * pmo.AttackRoll;
 					if (p.ReadyWeapon != null) pose = 2;     // grip
 				}
 				else
 				{
-					raw = RSQAV_HandSync.Fix(pmo, pmo.OffhandPos, 1);
+					raw = RSQTR_HandSync.Fix(pmo, pmo.OffhandPos, 1);
 					cy = pmo.OffhandAngle + 90.0; cp = -pmo.OffhandPitch; cr = RSQAV_M.ROLL_SIGN * pmo.OffhandRoll;
 					if (p.OffhandWeapon != null) pose = 2;
 				}
@@ -913,7 +929,7 @@ class RSQAV_Handler : EventHandler
 			Console.Printf("RSQ_Avatar: hands main %s source %d, off %s source %d", p.ReadyWeapon != null ? p.ReadyWeapon.GetClassName() : 'none', srcWas0,
 				p.OffhandWeapon != null ? p.OffhandWeapon.GetClassName() : 'none', srcWas1);
 			Console.Printf("RSQ_Avatar: pieces %d vr %d tracked %d rig %d scale %.3f stand %.2fm yaw %.0f | arm r upper (%.0f %.0f %.0f) fore (%.0f %.0f %.0f) | leg r upper (%.0f %.0f %.0f)",
-				n, vr, tracked, ry < 900.0, s, standM, by,
+				n, vr, tracked, frRig, s, frStandM, by,
 				arm[0].upper.angle, arm[0].upper.pitch, arm[0].upper.roll, arm[0].lower.angle, arm[0].lower.pitch, arm[0].lower.roll,
 				leg[0].upper.angle, leg[0].upper.pitch, leg[0].upper.roll);
 		}

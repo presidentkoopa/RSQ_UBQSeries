@@ -1,4 +1,4 @@
-// RSQAV_HandSync -- the hands where the last FRAME put them, carried to where the BODY is now (tools/handsync/
+// RSQTR_HandSync -- the hands where the last FRAME put them, carried to where the BODY is now (tools/handsync/
 // handsync_template.zs, one copy per mod under its own prefix, written by tools/handsync/gen_handsync.sh; the same
 // fix as BD22 VR Reloaded 2.0.3s rsvr/vrhand.zs RSVR_HandSync). Every mod still loads and plays alone.
 //
@@ -38,8 +38,8 @@
 // the first of SENDERS that is loaded, registered and this new (it has a <P>_HandSyncShared class; an older pk3 of the
 // series, which would only send its own name, is passed over). A mod loaded alone sends for itself, as before. The
 // offsets are the same numbers every copy would have worked out from the same frame, so every copy holds what it held.
-class RSQAV_HandSyncShared {}
-class RSQAV_HandSync : StaticEventHandler
+class RSQTR_HandSyncShared {}
+class RSQTR_HandSync : StaticEventHandler
 {
 	const FRESH = 10;								// tics a per-frame offset stands without a newer one (no frames: a hitch)
 	const RESEND = 2;								// an unchanged offset is sent again this often, so it stays fresh
@@ -56,7 +56,7 @@ class RSQAV_HandSync : StaticEventHandler
 	ui int sent0, sent1, sentTic;					// the last offsets this machine sent (packed), and when
 	ui bool sentAny;
 
-	static RSQAV_HandSync Get() { return RSQAV_HandSync(StaticEventHandler.Find("RSQAV_HandSync")); }
+	static RSQTR_HandSync Get() { return RSQTR_HandSync(StaticEventHandler.Find("RSQTR_HandSync")); }
 
 	override void WorldLoaded(WorldEvent e) { for (int i = 0; i < MAXPLAYERS; i++) { seen[i] = 0; offAt[i] = 0; } }
 
@@ -108,7 +108,7 @@ class RSQAV_HandSync : StaticEventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
-		if (!(e.Name ~== "RSQ_hs") && !(e.Name ~== "RSQAV_hs")) return;	// (the engine may hand the name back in another case)
+		if (!(e.Name ~== "RSQ_hs") && !(e.Name ~== "RSQTR_hs")) return;	// (the engine may hand the name back in another case)
 		int i = e.Player;
 		if (i < 0 || i >= MAXPLAYERS || !playeringame[i]) return;
 		off0[i] = Unpack(e.Args[0]);
