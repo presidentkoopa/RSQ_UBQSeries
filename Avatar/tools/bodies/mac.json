@@ -9,6 +9,7 @@
   "skin": "models/spoav/spoav.png",
   "ball": "arm",
   "hands": {"models/spoav/glove_held.md3": {"skin": "models/spoav/spoav.png"}},
+  "arm": ["SPO_Glove", "SPO_GloveOff"],
   "ext": "yourbody",
   "av": "SPO_Av",
   "avc": "spo_av_",
