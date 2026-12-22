@@ -164,3 +164,9 @@
   (RSQTR_RigService "pouch.at", "rig.busy", "rig.locked", the rsqtr_ events, the Wheel's assignment screen). Two ways: (A) the Avatar carries its own COPY of the Rig's holster code under the same names (every rule, his tuned
   rsqtr_r* places and every other mod keep working; the Rig's torso, helmet and vest are left out of the copy; places pinned to the body); (B) new, smaller holsters written for the Avatar (his rules and tuning are lost until rebuilt, other mods must be taught the new names).
   ASK HIM: A or B. Advice: A.
+- 20:20 The six gun holsters against the Avatar's body, by arithmetic (a 1.60 m stand, looking level; cm forward / left / up). The Avatar's neck is 19.4 behind and 8.5 below the eyes; its shoulder joints are 0.8 behind, 15.9 out, 9.5 below the neck; its hip joints 6.2 forward, 9.5 out, 56.1 below.
+  | holster | the Rig's place, from the head | the same place from the Avatar's neck |
+  | hips | 0, +-18, -70 | 19.4, +-18, -61.5 |   about 13 cm in FRONT of the hip joint and 8.5 further out
+  | shoulders | -8, +-18, -10 | 11.4, +-18, -1.5 |   12 cm in front of and 8 above the shoulder joint
+  | chest | 10, +-12, -46 | 29.4, +-12, -37.5 |
+  So today's places are not seated on this body even standing: they are the Rig's, measured from the head. Seating them means choosing each spot on the torso's and hips' own surface (from the model), then pinning it to the neck frame. Needs a rig picture for him to judge.
