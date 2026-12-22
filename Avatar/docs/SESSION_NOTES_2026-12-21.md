@@ -379,3 +379,22 @@ No alarm is set. If one fires anyway: fetch every repo, look for new commits tha
 - Other lanes' unfinished work still on their own branches (all carry the avatar): Jones weapons/batch-2, weapons/magazine-guns;
   Wolf forged-wave1; Castlevania forge2-materials. Not merged: marked unfinished by their sessions, lanes active.
 - His Desktop drive is FULL (commit refused). Delete question unanswered.
+
+## 2026-12-22 03:25 his time -- PARITY JOB, STEP 1 GO
+- He asked for parity of the five avatars + best per engine survey. Note: UBQ Avatar/docs/PARITY_2026-12-22.md (fe8033cdbb).
+- He answered: "little mac won't use them so they can be switched off but we need a standard" = ALL FIVE get the same code incl.
+  holsters, per-body default (Mac off). DOING: one source (Avatar/), one tool writes all five, stale-copy check.
+- Desktop RSQTEST\BODIES was gone (not by me). Desktop RSQ_Avatar.pk3 (rebuild lane R4) is older than main; main is a superset.
+
+## 2026-12-22, PARITY JOB (his go: "yes, and we need to talk about geting these avatars parity with each other, and the best we can make them looking at our engine survey"; "little mac won't use them so they can be switched off but we need a standard")
+- Step 1 (standard, holsters in all five) and step 2 (arms as layers of the held weapon) are done and on main for the Slayer (no arm layer: needs a
+  change inside BD22 VR Reloaded, not ours), Simon, Little Mac (holsters off), B.J. Jones: written, waiting for his guns' build and a rig run.
+- Step 3, part: the relief that came with the models is worked into Simon's, Mac's and B.J.'s skins. Left: damage skins (Mac's archive has them).
+- Step 4 left: fitted grips and trigger fingers (B.J.'s guns first).
+- FOUND AND FIXED 2026-12-22 04:30-05:00:
+  - Tactical Rig + any of the four packs did not start (24 settings, more than one on a line in CVARINFO, kept the rig's names). port.py renames all.
+  - Two torsos with the Tactical Rig: a body answers "RSQ_BodyWorn", the rig takes its torso off.
+  - B.J.'s belt pouch makes the pack's own "Rig Pouch Only" rule count: his magazines come from the pouch now. allguns.py run from it: all 24 load.
+- Checked with the whole RSQ series (27 mods) loaded at once: B.J. (BWII), Simon (real Castlevania), Little Mac: no script error.
+- Delivered: Wolf builds branch test41; Castlevania builds branch CastlevaniaVR_main_90b8dd9_1K; SuperPunchOut releases/SuperPunchOutQuest_test2.pk3.
+- His PC was not connected this night; nothing went to his Desktop.
