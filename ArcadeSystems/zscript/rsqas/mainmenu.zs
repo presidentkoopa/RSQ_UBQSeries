@@ -208,7 +208,7 @@ class RSQAS_MainMenu : ListMenu
 		if (ln < 1) return;
 
 		Txt("DOOM ARCADE VR", 36, 612, false, Color(255, 255, 176, 64));
-		Txt("VER 3.00", PW - 36, 612, false, Color(255, 255, 96, 72), -1, true);
+		Txt("VER 2.83", PW - 36, 612, false, Color(255, 255, 96, 72), -1, true);
 
 		for (int i = 0; i < label.Size(); i++)
 		{

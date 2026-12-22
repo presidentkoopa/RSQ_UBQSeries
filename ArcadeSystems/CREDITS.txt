@@ -13,6 +13,4 @@ The route room's music (music/RSQASRM.ogg): "Machine Center", from Phantasy Star
 
 The title screen's marine (models/rsqas/marine.md3, rsqav.png): RSQ Avatar's own pieces (this series, Avatar/), posed
 once by tools/arcade/pose_avatar.py; their credits are in Avatar/CREDITS.txt on branch rsq-avatar.
-The Silvergun in his hand (models/rsqas/gun.md3, WPN-REV.png): the Moonlight revolver's model from
-RSQ_BrutalDoom_Reloaded (src/models/bd/Moonlight), same terms as there.
 The thin letters (graphics/rsqas/RQTB*, RQTS*): drawn for this series (design/arcade_systems/art_scripts/thin.py).

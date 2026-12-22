@@ -113,6 +113,9 @@
 >   Also built this round: the boot screen (render 54: off-white page, coin and cartridge mark, UBQ SERIES typed in,
 >   2026), once a session before the title (`RSQAS_Session`), and the name's shadowed letters with SILVER in the gun's
 >   light. Known: most of the gun is hidden behind his hand from this side.
+> - **Owner, 20:31 (newest): "drop the gun, just make ghim look dignified" and "version 2.83".** The title marine
+>   holds no gun: he stands straight, square to the camera, arms at his sides (`pose_avatar.py`, the gun model and its
+>   skin are out of the pack). The title reads VER 2.83.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
