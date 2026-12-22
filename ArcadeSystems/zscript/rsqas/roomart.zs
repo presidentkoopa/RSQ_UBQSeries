@@ -58,10 +58,13 @@ class RSQAS_MapData
 		kindNum.Push(num); kindCount.Push(1);
 	}
 
-	static RSQAS_MapData Read(String m, int skillBit)
+	// counting: only what stands in it, for sorting a route (handler.zs Scan); its lines are not looked at
+	bool counting;
+	static RSQAS_MapData Read(String m, int skillBit, bool counting = false)
 	{
 		let o = new("RSQAS_MapData");
 		m = m.MakeUpper();
+		o.counting = counting;
 		String th, ld, vt, sc, sd, tm;
 		bool hexen = false;
 		int l = Wads.CheckNumForName(m, Wads.ns_global);
@@ -105,7 +108,9 @@ class RSQAS_MapData
 			}
 		}
 		else return o;
+		if (counting) { ld = ""; sd = ""; vt = ""; sc = ""; }
 		if (tm.Length() > 0) o.ReadText(tm, skillBit);
+		else if (counting && th.Length() > 0) o.ReadBinary(th, ld, sd, vt, sc, hexen, skillBit);
 		else if (th.Length() == 0 || ld.Length() == 0 || vt.Length() == 0) return o;
 		else o.ReadBinary(th, ld, sd, vt, sc, hexen, skillBit);
 		o.Finish();
@@ -181,7 +186,9 @@ class RSQAS_MapData
 		{
 			int o = bl[i].IndexOf("{");
 			if (o < 0) continue;
-			String h = bl[i].Left(o), s = bl[i].Mid(o + 1);
+			String h = bl[i].Left(o);
+			if (counting && h.IndexOf("thing") < 0) continue;
+			String s = bl[i].Mid(o + 1);
 			if (h.IndexOf("vertex") >= 0) { vx.Push(Num(s, "x", 0)); vy.Push(Num(s, "y", 0)); }
 			else if (h.IndexOf("linedef") >= 0)
 				AddLine(int(Num(s, "v1", 0)), int(Num(s, "v2", 0)), int(Num(s, "sidefront", 65535)), int(Num(s, "sideback", 65535)), int(Num(s, "special", 0)));

@@ -11,8 +11,7 @@
 //
 // IN THE ROOM: the two lanes off the north wall are the two maps of the next row, the easier on the left (green), the
 // harder on the right (red). Each lane has the map's board beside it, and runs into darkness: walking into the dark picks it. With no run on the card, or a finished one, a new route is built first: the loaded maps are
-// drawn by the seed, a few read each tic by RSQ Miniboss's scanner (asked by name: without it the maps are drawn but not
-// measured), the fifteen kept sorted from the least health to the most.
+// drawn by the seed, a few counted each tic (roomart.zs RSQAS_MapData), the fifteen kept sorted from the least health to the most.
 // ONE LETTER OF THE ROOM'S BOARDS. The series' Score Small letters (Visual Rewards' QWSW, the letters the Tutorial's
 // boards are drawn in), a letter an actor, standing flat against its board at full brightness. The boards themselves
 // are wall textures (tools/arcade/gen_art.py); only what changes from stage to stage is made of these. A real sprite
@@ -116,19 +115,16 @@ class RSQAS_Handler : EventHandler
 		return n > 0 ? (rng >> 8) % n : 0;
 	}
 
-	// "<monsters>|<health>" of a loaded map from RSQ Miniboss's scanner, (-2, 0) without it
-	static int, int Scan(String m)
+	// a loaded map's monsters and their health, (-1, 0) when it cannot be read or nothing stands in it. Counted by this mod's own
+	// reader (roomart.zs) since 2026-12-22: it asked RSQ Miniboss, whose shipped pack does not know the question, and so every
+	// route there was in the order drawn, not from easy to hard. The same skill is always counted, so a seed is one route.
+	static int, int Scan(String m, int skill = 4)
 	{
-		// (by name through the iterator: Service.Find wants a class the compiler knows, and RSQ Miniboss may not be loaded)
-		let it = ServiceIterator.Find("RSQMB_MapScan");
-		let sv = it ? it.Next() : null;
-		if (!sv) return -2, 0;
-		String a = sv.GetStringData("scan", m);
-		if (a == "") return -2, 0;      // an RSQ Miniboss from before 2026-12-21 does not know the request: as without it
-		Array<String> f;
-		a.Split(f, "|");
-		if (f.Size() != 2) return -1, 0;
-		return f[0].ToInt(10), f[1].ToInt(10);
+		let d = RSQAS_MapData.Read(m, skill, true);
+		int n = d.tnum.Size();
+		if (n == 0) return -1, 0;
+		if (d.monsters == 0) return n >= 20 ? 1 : 0, n * 30;    // another game's monsters have numbers of their own: a guess by its size
+		return d.monsters, d.health;
 	}
 
 	// ---- A NEW ROUTE
@@ -171,7 +167,6 @@ class RSQAS_Handler : EventHandler
 			cand.Pop();
 			int c, h;
 			[c, h] = Scan(m);
-			if (c == -2) { c = 1; h = gotNm.Size(); }     // no scanner: kept in the order drawn
 			if (c <= 0) continue;                         // empty, or not readable: not a map for a route
 			gotNm.Push(m); gotMon.Push(c); gotHp.Push(h);
 		}
@@ -202,7 +197,8 @@ class RSQAS_Handler : EventHandler
 		for (int i = 0; i < pick.Size(); i++) run.maps.Push(gotNm[pick[i]]);
 		run.Save();
 		prevCol = 0; resume = false;
-		Console.Printf("RSQAS route built: seed %d, %d maps kept of %d read", seedNow, have, toRead);
+		String hps = ""; for (int i = 0; i < pick.Size(); i++) hps.AppendFormat(" %s %d", gotNm[pick[i]], gotHp[pick[i]]);
+		Console.Printf("RSQAS route built: seed %d, %d maps kept of %d read:%s", seedNow, have, toRead, hps);
 		Offer();
 	}
 
@@ -330,7 +326,7 @@ class RSQAS_Handler : EventHandler
 		let li = LevelInfo.FindLevelInfo(m);
 		String nm = li ? li.LookupLevelName() : m;
 		int c, h;
-		[c, h] = Scan(m);
+		[c, h] = Scan(m, RSQAS_RoomArt.SkillBit());
 		String l3 = c > 0 ? String.Format("ENEMY %d  HP %d", c, h) : "";
 		return m, nm.MakeUpper(), l3;
 	}
