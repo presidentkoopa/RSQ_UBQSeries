@@ -120,18 +120,6 @@ are the constants in Melee's own two-hand reader (gestcopy.zs).
 | H42 | VR Punch (rsqml_bd_punch, default 0), only while the club runs: Melee_Attacks in the main hand or RSQ_Hands' free closed hand | K:393, K:438, K:441, K:442, CVARINFO.txt:76 | RSQML_Club.WorldTick; Punches |
 | H42 | 2.5 m/s, 0.7 of it forward, the hand 0.25 m ahead, 0.15 m of forward travel; Brutal Doom's strike actor flies from the hand | K:1026, K:1028, K:1029, K:1030, K:1072, K:1075, K:1082 | RSQML_BDPunch.Tick |
 | H42 | Melee's own punch then deals no damage and still does the rest | G:541, G:1520, G:1523 | RSQML_Gloves.BD22Punches; Deliver |
-| H43 | Star Punch: Gun Bonsai VR level on a glove, a banked star, an uppercut, that hand's fire or alt fire down | G:1468, G:1472, G:1473, G:1474 | RSQML_Gloves.Deliver |
-| H43 | The star sound and a longer, stronger buzz; a star banked on a counter, the first landed punch and every second after, 3 at most | G:1533, G:1535, G:1583, G:1585, G:1588 | RSQML_Gloves.Deliver |
-| H44 | Juggle: the glove's level, the monster this player launched still off the floor, within 70 tics: launched again | G:1481, G:1482, G:1596, G:1551, N:40 | RSQML_Gloves.Deliver; RSQML_Launched.AgeFor |
-| H45 | Catch: the glove's level, a fist under 1.5 m/s, a monster's missile at the hand still coming in; held at the hand | G:1229, G:1230, G:1239, G:1225 | RSQML_Gloves.CatchTick |
-| H45 | Thrown by the hand at Min Speed or more, 6 tics after the catch, onto a monster within 12 degrees; held past its time it goes off | G:1205, G:1209, G:1256, G:1217, G:1221 | RSQML_Gloves.CatchTick; CatchAim |
-| H46 | Parry: a player node; both hands driven forward at 1.0 m/s, the push and the Guard both inside the node's window | D:200, D:142, D:34, D:147, D:202 | RSQML_Guard.Soak; Pose |
-| H46 | No damage; the attacker knocked back and staggered | D:222, D:224, D:233 | RSQML_Guard.Soak |
-| H47 | rsqml_pair kind 1 (both hands apart): the Guard's charge released if there is one, else the Taunt | T:74, T:78, D:289, D:290, D:303, D:307 | RSQML_TwoHand.NetworkProcess; RSQML_Guard.Release |
-| H47 | Taunt: a player node; monsters in range that see you target you; the next punch in the window does double | T:100, T:113, T:114, T:105, G:1502 | RSQML_TwoHand.Taunt; RSQML_Gloves.Deliver |
-| H48 | Slam: the off glove's level; the off hand's move this tic 0.7 or more downward at the node's speed | H:444, H:449, H:451 | RSQML_Headlock.SlamSwing |
-| H48 | Let go, put on the floor, hurt by mass, weight share and speed squared; monsters round it staggered | H:536, H:538, H:543, H:558, H:562 | RSQML_Headlock.Slam |
-| H49 | Headlock Uppercut: the off glove's level, an uppercut on the monster you hold: more damage, let go, a higher launch | G:1488, G:1489, G:1542, G:1551 | RSQML_Gloves.Deliver |
 | H50 | Brutal Doom Fists off: Melee_Attacks (and what is made from it) and RSQ_Hands are not fists | G:444, G:447, G:467 | RSQML_Gloves.IsFist; BDFistsOn |
 | H51 | Palm Swat off: no fist swats a missile or a bullet; the Hadouken is read before it and does not ask the row | G:672, G:1008, G:665, G:1006 | RSQML_Gloves.Swing; WorldHitscanPreFired |
 | H52 | Gun Butt Shove off: no shove; with BD22 VR Reloaded and Brutal Doom loaded the reader runs on Shove Slow Mo instead | S:286, S:125, S:138 | RSQML_Shove.ShoveAct; Wanted; WorldTick |

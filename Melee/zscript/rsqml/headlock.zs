@@ -7,9 +7,8 @@
 //           With RSQ Gun Bonsai VR it is the off glove's Human Shield node instead (GBOVR_TREES.md 4.1 E): level 1 that hold;
 //           2 it takes the shots meant for you from its side (guard.zs RSQML_Body); 3 those hurt it x1.5.
 //   THE GRAPPLER'S NODES (Gun Bonsai VR, the off glove): Heavier Headlock (heavier monsters, + Distance Grab's Iron Grip),
-//           Slam (the off hand swung DOWN hard while holding: the monster hits the floor, a shockwave round it),
 //           Throw Into (the throw hits harder; Melee's own toss bends onto a monster), Chokehold (a held monster is
-//           hurt every second), Headlock Uppercut (gloves.zs: an uppercut on the monster you hold launches it).
+//           hurt every second).
 //   THROW   HOLD AND RELEASE (owner 2026-12-14, as Half-Life: Alyx: "release, not speed alone"): holding the off grip
 //           carries the monster and NEVER throws it, whatever the hand does. LETTING GO of the grip mid-swing throws it,
 //           read as the series' release velocity at the let-go (RSQML_Throw.Read, as RSQ ShieldSaw's hold-and-release and
@@ -40,13 +39,7 @@ class RSQML_Headlock : StaticEventHandler
 	int flinchEnd[MAXPLAYERS];    // the held monster shows its pain frame until this tic (a punch's flinch)
 	bool holdInit[MAXPLAYERS];
 	int heldSprite[MAXPLAYERS], heldFrame[MAXPLAYERS];   // the frame it was caught in: shown between flinches
-	// the Slam's reading: the off hand's last palm and body, and its last per-tic movements
-	Vector3 cPalm[MAXPLAYERS], cBody[MAXPLAYERS];
-	bool cHave[MAXPLAYERS];
 	RSQML_ThrowRelease rel[MAXPLAYERS];	// a grip let go with a monster held, waiting (at most a tic) for its pose (LetGoTick)
-	const VWIN = 6;
-	Vector3 armRing[VWIN];
-	int armAt, armN;
 
 	// local (console player): read by InputProcess
 	transient bool ready;
@@ -178,6 +171,10 @@ class RSQML_Headlock : StaticEventHandler
 	{
 		if (!pmo || pmo.health <= 0 || pmo.PlayerNumber() != consoleplayer) return false;
 		if (gripDown[consoleplayer]) return true;
+		// nobody to hold (nearly every tic): the other mods need not be asked whose press it is
+		Actor m; double dm;
+		[m, dm] = FindMonster(pmo);
+		if (!m) return false;
 		if (RigBusy(pmo)) return false;     // holsters first
 		// THE OFF GRIP HOLDS RSQ SHIELDSAW'S SAW (2026-12-14: hold the grip, let go mid-swing to throw): with the saw in the
 		// off hand a squeeze is the saw's, never a headlock (by class name: no link to ShieldSaw)
@@ -191,9 +188,6 @@ class RSQML_Headlock : StaticEventHandler
 		// "near.dist" used to answer -2 for it)
 		let door = RSQML_Door.Get();
 		if (door && (door.WantsGrip(1) || door.Holding(1))) return false;
-		Actor m; double dm;
-		[m, dm] = FindMonster(pmo);
-		if (!m) return false;
 		let dg = RSQML.Svc("RSQDG_ThrowService");
 		if (!dg) return true;
 		int dd = dg.GetInt("near.dist", "", 1, 0, pmo);
@@ -256,8 +250,6 @@ class RSQML_Headlock : StaticEventHandler
 		// and handed back like NOGRAVITY.
 		a.bFORCEINFIGHTING = true;
 		a.Vel = (0, 0, 0);
-		cHave[n] = false;
-		armN = 0;
 		if (rel[n]) rel[n].Cancel();
 		// the grab is no throw: the off hand's throw history starts here (ONE STANDARD THROW's Forget)
 		RSQML_Throw.Forget(pmo, 1);
@@ -324,14 +316,6 @@ class RSQML_Headlock : StaticEventHandler
 		if (RSQML.Debug() > 0) Console.Printf("RSQML headlock combo: third blow, %s %s flies at %.1f a tic (heft %.2f)", v.GetClassName(), v.health > 0 ? "alive" : "dead", sp, heft);
 	}
 
-	// LET GO NOW (Headlock Uppercut): the hold ends and the freeze with it, so the blow can move it this tic
-	void LetGo(int n)
-	{
-		let a = collar[n];
-		EndCollar(n);
-		if (a) a.freezetics = 0;
-	}
-
 	private void EndCollar(int n)
 	{
 		let a = collar[n];
@@ -358,7 +342,6 @@ class RSQML_Headlock : StaticEventHandler
 			Vector3 hp; bool ok;
 			[hp, ok] = RSQML_Hands.Pos(p.mo, 1);
 			if (!ok) hp = (p.mo.pos.x, p.mo.pos.y, p.mo.player.viewz - 8);
-			if (n == consoleplayer && ok && !letting && SlamSwing(n, p, a, hp)) continue;
 			if (!Hold(n, p.mo, a, hp)) { EndCollar(n); continue; }   // no room for it (a wall at your hand)
 			// freezetics, re-asserted every tic before the thinkers run: the monster's Tick returns early (no states,
 			// movement or AI) but it KEEPS its blockmap link, so it stays solid and shootable. RSQ HP Bars reads this
@@ -440,55 +423,6 @@ class RSQML_Headlock : StaticEventHandler
 	}
 
 	// ---- THROWING THE MONSTER YOU HOLD --------------------------------------------------------------------------
-	// The off palm's speed: its movement against the body's, each tic, the fastest 2-tic average of the last VWIN
-	// (Distance Grab's PalmVelocity rule, owner pick 24: a 1-tic delta carries twice the jitter, and the maximum of a
-	// noisy set turns that into an over-read). Map units a tic, in the world.
-	Vector3 PalmVel()
-	{
-		Vector3 best = (0, 0, 0);
-		double bl = -1;
-		for (int i = 0; i + 1 < armN; i++)
-		{
-			int a = (armAt - i + VWIN * 4) % VWIN, b = (armAt - i - 1 + VWIN * 4) % VWIN;
-			Vector3 v = (armRing[a] + armRing[b]) * 0.5;
-			double l = RSQML.Metres(v);
-			if (l > bl) { bl = l; best = v; }
-		}
-		return best;
-	}
-
-	// the off hand's swing while it holds one: only the SLAM reads it (a downward smash, not a throw). The grip held never
-	// throws (HOLD AND RELEASE, owner 2026-12-14): the throw is the let-go's (LetGoTick).
-	private bool SlamSwing(int n, PlayerInfo p, Actor a, Vector3 hp)
-	{
-		let pmo = p.mo;
-		Vector3 arm = (0, 0, 0);
-		if (cHave[n])
-		{
-			arm = (hp - cPalm[n]) - (RSQML_HandSync.Body(pmo) - cBody[n]);	// 2026-11-03: the body at the view's height (the hands hang off the view)
-			if (arm.Length() > 64.0) arm = (0, 0, 0);    // moved, not swung
-			armAt = (armAt + 1) % VWIN;
-			armRing[armAt] = arm;
-			if (armN < VWIN) armN++;
-		}
-		cPalm[n] = hp;
-		cBody[n] = RSQML_HandSync.Body(pmo);
-		cHave[n] = true;
-		// SLAM (Gun Bonsai VR, the off glove): the off hand swung DOWN hard while holding drives it into the floor
-		int slLv = RSQML.GrappleLevel(pmo, "Slam");
-		if (slLv > 0)
-		{
-			double armM = RSQML.Metres(arm);
-			double downM = -arm.z * RSQML.Stretch() / RSQML.UnitsPerMetre();
-			if (armM > 0.0001 && downM >= 0.7 * armM && armM * TICRATE >= RSQML.Num("Slam.speed", slLv, 0, 3.0))
-			{
-				Slam(n, pmo, a, armM * TICRATE, slLv);
-				return true;
-			}
-		}
-		return false;
-	}
-
 	// HOLD AND RELEASE (owner 2026-12-14, as Half-Life: Alyx): the off grip let go with a monster held. Read as the series'
 	// release velocity (RSQML_Throw.Read: 0 unless the hand moved away from you), the same reading and the same RELEASE_MPS
 	// (1.5 m/s) as RSQ ShieldSaw's grip let-go: under it the monster is only dropped (the hold ends where it is); else it is
@@ -578,39 +512,6 @@ class RSQML_Headlock : StaticEventHandler
 		return (cos(na) * sp, sin(na) * sp, v.z);
 	}
 
-	// SLAM: the held monster is driven into the floor under it -- the toss's blow x Slam.mult, paid to the off glove --
-	// and what stands within Slam.radius of it staggers
-	private void Slam(int n, PlayerPawn pmo, Actor a, double mps, int lv)
-	{
-		EndCollar(n);
-		a.freezetics = 0;
-		a.SetOrigin((a.pos.x, a.pos.y, a.floorz), true);
-		a.Vel = (0, 0, 0);
-		State pain = a.FindState("Pain");
-		if (pain) a.SetState(pain);
-		double pct = clamp(Num("rsqml_headlock_weight", 30.0), 1.0, 100.0) / 100.0;
-		int dmg = int(0.5 * max(1.0, a.Mass) * pct * mps * mps / RSQML_Tossed.J_PER_POINT * RSQML.Num("Slam.mult", lv, 0, 1.25));
-		Weapon off = RSQML.OffGlove(pmo);
-		Actor inf = RSQML.Blow(pmo, off, a.pos);
-		RSQML.Touch("slam", pmo, a);
-		RSQML_Burst.At("RSQML_Burst5", a.pos + (0, 0, 4), 1.0, RSQML_Burst.ByLevel(lv, 3));
-		a.A_StartSound("rsqml/fx/thud", CHAN_AUTO, CHANF_OVERLAP, 1.0);
-		RSQ_Buzz.Start(pmo, 1, 1.0, 10);
-		double r = RSQML.Num("Slam.radius", lv, 0, 1.5) * RSQML.UnitsPerMetre();
-		int st = int(RSQML.Num("Slam.stagger", lv, 0, 15));
-		int k = 0;
-		let it = BlockThingsIterator.Create(a, r);
-		while (it.Next())
-		{
-			let o = it.thing;
-			if (o == a || !RSQML.IsFoe(pmo, o) || a.Distance2D(o) > r + o.radius) continue;
-			RSQML.Stagger(o, st);
-			k++;
-		}
-		if (RSQML.Debug() > 0) Console.Printf("RSQML slam: %s into the floor at %.1f m/s -> %d, %d staggered round it", a.GetClassName(), mps, dmg, k);
-		a.DamageMobj(inf, pmo, max(1, dmg), 'Melee', DMG_THRUSTLESS);
-	}
-
 	// HEADLOCK PUNCH EXTRA BLOOD (the owner, 11-01: "first punch 1.3 gore, second 1.6, third and beyond 2.0"):
 	// a blow the holder lands on the monster he is holding bleeds again -- the hit's own blood (SpawnBlood +
 	// TraceBleed, as the F.E.A.R. window does) -- sized by 0.3 of the blow on the first, 0.6 on the second, and a
@@ -628,7 +529,7 @@ class RSQML_Headlock : StaticEventHandler
 		flinchEnd[n] = level.maptime + FLINCH_TICS;
 		if (t.health > 0) Flinch(n, t);
 		if (t.bNoBlood || !Flag("rsqml_headlock_blood", true)) return;
-		if (e.Inflictor && e.Inflictor.GetClassName() == 'RSQML_GloveBlow') return;   // a Chokehold squeeze or a Slam, not a punch
+		if (e.Inflictor && e.Inflictor.GetClassName() == 'RSQML_GloveBlow') return;   // a Chokehold squeeze, not a punch
 		punches[n]++;
 		double extra = punches[n] == 1 ? 0.3 : punches[n] == 2 ? 0.6 : 1.0;
 		int amt = max(1, int(e.Damage * extra + 0.5));

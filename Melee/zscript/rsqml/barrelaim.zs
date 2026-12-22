@@ -64,6 +64,7 @@ class RSQML_BarrelAim : StaticEventHandler
 	RSQML_LandingRing ring[MAXPLAYERS * 3];
 	Actor wordMon[MAXPLAYERS];
 	int gazeTill[MAXPLAYERS];
+	bool idle[MAXPLAYERS];             // no living player in this seat, and nothing of his left up
 	// per player and hand
 	Vector3 aimDir[MAXPLAYERS * 2];
 	int aimTic[MAXPLAYERS * 2];        // maptime + 1 it last came, 0 never
@@ -111,11 +112,14 @@ class RSQML_BarrelAim : StaticEventHandler
 			if (playeringame[pn]) pmo = players[pn].mo;
 			if (!pmo || pmo.health <= 0)
 			{
+				if (idle[pn]) continue;   // put away already
+				idle[pn] = true;
 				for (int k = 0; k < SLOTS; k++) Hide(pn * SLOTS + k);
 				for (int h = 0; h < 2; h++) { carry[pn * 2 + h] = false; heldB[pn * 2 + h] = null; }
 				Words(pmo, pn);
 				continue;
 			}
+			idle[pn] = false;
 			bool carrying = false;
 			for (int h = 0; h < 2; h++)
 			{
@@ -155,7 +159,7 @@ class RSQML_BarrelAim : StaticEventHandler
 	override void WorldUnloaded(WorldEvent e)
 	{
 		for (int s = 0; s < MAXPLAYERS * SLOTS; s++) { live[s] = false; tMon[s] = null; ring[s] = null; }
-		for (int pn = 0; pn < MAXPLAYERS; pn++) { wordMon[pn] = null; gazeTill[pn] = 0; }
+		for (int pn = 0; pn < MAXPLAYERS; pn++) { wordMon[pn] = null; gazeTill[pn] = 0; idle[pn] = false; }
 		for (int i = 0; i < MAXPLAYERS * 2; i++) { carry[i] = false; heldB[i] = null; aimTic[i] = 0; blowTic[i] = 0; }
 	}
 

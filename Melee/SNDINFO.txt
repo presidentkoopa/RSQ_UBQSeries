@@ -1,5 +1,5 @@
 // RSQ Melee -- the gloves' sounds, from SuperPunchOut (presidentkoopa), which took them from Punch Out Doom /
-// Virtual Punch Out (plspnch* as rsqpnch*, STAR, HITTHE). Full paths, under rsqml/, so nothing here can replace
+// Virtual Punch Out (plspnch* as rsqpnch*, HITTHE). Full paths, under rsqml/, so nothing here can replace
 // Brutal Doom's own punch sounds or Gun Bonsai VR's.
 $random rsqml/punch { rsqml/punch1 rsqml/punch2 rsqml/punch3 rsqml/punch4 rsqml/punch5 rsqml/punch6 }
 rsqml/punch1	"sounds/rsqml/rsqpnch1.ogg"
@@ -8,7 +8,6 @@ rsqml/punch3	"sounds/rsqml/rsqpnch3.ogg"
 rsqml/punch4	"sounds/rsqml/rsqpnch4.ogg"
 rsqml/punch5	"sounds/rsqml/rsqpnch5.ogg"
 rsqml/punch6	"sounds/rsqml/rsqpnch6.ogg"
-rsqml/star		"sounds/rsqml/STAR.wav"
 rsqml/smash		"sounds/rsqml/HITTHE.wav"
 $limit rsqml/punch 4
 $limit rsqml/smash 2
@@ -39,7 +38,6 @@ $random rsqml/fx/blast   { rsqml/fx/blast1 rsqml/fx/blast2 rsqml/fx/blast3 }    
 $random rsqml/fx/thud    { rsqml/fx/thud1 rsqml/fx/thud2 }                         // Ground Pound, Slam, Meteor, a toss landing
 $random rsqml/fx/heavy   { rsqml/fx/heavy1 rsqml/fx/heavy2 rsqml/fx/heavy3 }        // criticals, Three-Hit, Finisher, Headshot
 $random rsqml/fx/whoosh  { rsqml/fx/whoosh1 rsqml/fx/whoosh2 rsqml/fx/whoosh3 }     // Clear Out, the uppercut's lift, a throw
-$random rsqml/fx/release { rsqml/fx/release1 rsqml/fx/release2 }                    // the Guard's release
 $random rsqml/fx/clang   { rsqml/fx/clang1 rsqml/fx/clang2 rsqml/fx/clang3 }        // Parry, Reflect Guard
 $random rsqml/fx/zap     { rsqml/fx/zap1 rsqml/fx/zap2 rsqml/fx/zap3 }              // Shock Fist
 rsqml/fx/blast1   "sounds/rsqml/fx/blast1.ogg"
@@ -53,8 +51,6 @@ rsqml/fx/heavy3   "sounds/rsqml/fx/heavy3.ogg"
 rsqml/fx/whoosh1  "sounds/rsqml/fx/whoosh1.ogg"
 rsqml/fx/whoosh2  "sounds/rsqml/fx/whoosh2.ogg"
 rsqml/fx/whoosh3  "sounds/rsqml/fx/whoosh3.ogg"
-rsqml/fx/release1 "sounds/rsqml/fx/release1.ogg"
-rsqml/fx/release2 "sounds/rsqml/fx/release2.ogg"
 rsqml/fx/clang1   "sounds/rsqml/fx/clang1.ogg"
 rsqml/fx/clang2   "sounds/rsqml/fx/clang2.ogg"
 rsqml/fx/clang3   "sounds/rsqml/fx/clang3.ogg"

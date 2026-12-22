@@ -5,7 +5,7 @@
 //   MZO S/M/L  orange-white   jab, hook, the palm swat; the size row by swing speed (slow small, mid, fast large)
 //   MZV S/M/L  violet-white   uppercut (size by speed too), the Hadouken's return (mid)
 //   MZBM       blue-white     the Guard soaking a blow
-//   MZRM       red-white      a counter punch (the monster in its wind-up), a perfect (Parry, Reflect Guard)
+//   MZRM       red-white      a counter punch (the monster in its wind-up), a perfect (Reflect Guard)
 //   MZSH       the orange starburst as drawn, Melee's own gun-butt shove
 //   MZDU       dust: Ground Pound, Wall Splat, the uppercut barrel kick (5 frames); the uppercut's launch (the first 2)
 //   MZDZ       Heavy Hands' freeze: yellow chicks and stars circling over the monster's head
@@ -301,9 +301,9 @@ class RSQML_Impact play
 //   RSQML_Burst1  impact 1, as drawn            combos (Three-Hit, Dempsey)
 //   RSQML_Burst2  impact 2, as drawn            criticals
 //   RSQML_Burst3  impact 3, as drawn            launches (the uppercut's lift)
-//   RSQML_Burst4  impact 4, white               perfects (Parry, Reflect Guard), Juggle, Backstab, Clear Out
-//   RSQML_Burst5  impact 5, as drawn            the big ones (Finisher, Meteor, Ground Pound, Slam)
-//   RSQML_BurstE  impact 5, white               Explosive Fist, the Guard's release
+//   RSQML_Burst4  impact 4, white               perfects (Reflect Guard), Backstab, Clear Out
+//   RSQML_Burst5  impact 5, as drawn            the big ones (Finisher, Meteor, Ground Pound)
+//   RSQML_BurstE  impact 5, white               Explosive Fist, the Ground Pound from high
 //   RSQML_BurstF  impact 2, frost               Frost Fist's shatter
 //   RSQML_BurstS  impact 4, shock yellow        Shock Fist's arc
 //   RSQML_BurstR  impact 1, fire                Fire Fist

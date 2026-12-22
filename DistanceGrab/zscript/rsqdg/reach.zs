@@ -99,8 +99,28 @@ class RSQDG_Reach
 	// below level, and a hand reaching at something does not.
 	static play bool PalmOk(PlayerPawn pmo, PlayerInfo p, int hand)
 	{
-		if (HandBusy(p, hand)) return false;
-		return PalmPose(pmo, p, hand);
+		// THE PALM FIRST: it is not turned out for nearly all of play, and whose the hand is (the Tactical Rig, RSQ Melee, the
+		// weapons) is asked only when it is. The two clocks that answer runs on are kept going either way.
+		if (!PalmPose(pmo, p, hand)) { StandClocks(p, hand); return false; }
+		return !HandBusy(p, hand);
+	}
+
+	// the 0.5 s after two-handing and the 0.75 s after a punch count from the last tic of either, so both are measured on
+	// every tic (once), the palm turned out or not: BusyWhyNow's own order
+	private static play void StandClocks(PlayerInfo p, int hand)
+	{
+		RSQDG_Grab gr = (p && p.mo && (hand == 0 || hand == 1)) ? RSQDG_Grab.Get() : null;
+		if (!gr || gr.clockTic[hand] == level.maptime + 1) return;
+		gr.clockTic[hand] = level.maptime + 1;
+		if (TwoHanding(p))
+		{
+			let hd = RSQDG_Hold.Get();
+			if (!hd || !hd.HandIsFull(hand)) return;
+		}
+		if (!Flag("rsqdg_yield", p, true)) return;
+		// something locked, flying or held: not a punch now; asked again this tic, should it let go meanwhile
+		if (HandIdle(hand)) MeleeHand(p, hand);
+		else gr.clockTic[hand] = 0;
 	}
 
 	// The pose half alone (palm turned out, hand raised), whoever else wants the hand: the refusal log

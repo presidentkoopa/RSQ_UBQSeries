@@ -1,11 +1,9 @@
-// THE LAUNCH (GBOVR_TREES.md 4.1 A, Power: Uppercut, Launcher, Juggle, Meteor; owner 11-02). What a glove's uppercut
+// THE LAUNCH (GBOVR_TREES.md 4.1 A, Power: Uppercut, Launcher, Meteor; owner 11-02). What a glove's uppercut
 // lifts carries this until it lands (or LIFE tics): who launched it, with which glove, and that glove's Launcher and
 // Meteor levels as they were at the launch. With it:
-//   JUGGLE    a second punch from the same player while it is still in the air (RSQ Gun Bonsai VR's Juggle asks
-//             "launch.age" on RSQML_Service for the harder hit; the gloves re-lift it, gloves.zs Deliver)
 //   LAUNCHER  it staggers when it lands (the stagger is RSQ_Upgrade_Launcher.Stagger, "upgrade.num")
 //   METEOR    it hurts what it comes down on, and itself, paid to the glove (RSQ_Upgrade_Meteor.Damage)
-// Without RSQ Gun Bonsai VR the levels are 0: it only marks the flight (nothing reads it).
+// Without RSQ Gun Bonsai VR the levels are 0: it only marks the flight ("launch.age", RSQML_Service: RSQ Score's Air Combo).
 class RSQML_Launched : Inventory
 {
 	PlayerPawn by;

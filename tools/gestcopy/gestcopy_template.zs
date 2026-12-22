@@ -19,7 +19,7 @@
 //            nothing on screen.
 @END@
 @IF PAIR@
-//   PAIR     both hands down, both thrown apart, both palms out, both palms thrust, sent as the network event
+//   PAIR     both hands down, both palms thrust, sent as the network event
 //            @p@_pair (arg0 the kind, arg1 hundredths).
 @END@
 // Nothing is measured unless someone asked in the last IDLE tics.
@@ -86,9 +86,7 @@ class @P@_GCopy : StaticEventHandler
 	const NEVER = -1000000.0;
 	const SAME_PEAK = 30.0;
 @IF PAIR@
-	const PAIR_DOWN  = 0;
-	const PAIR_APART = 1;
-	const PAIR_PALMS = 2;
+	const PAIR_DOWN  = 0;		// (1 both hands apart and 2 both palms held out went 2026-12-22: nothing read them)
 	const PAIR_THRUST = 3;
 	const PAIR_KINDS = 4;
 @END@
@@ -115,10 +113,8 @@ class @P@_GCopy : StaticEventHandler
 	int quietTill;
 	transient Service svcGrapple, svcWheel;
 	transient int svcLook;
-	double downAt[2], downMps[2], apartAt[2], palmsAt[2], thrustAt[2], thrustMps[2], saidAt[PAIR_KINDS];
+	double downAt[2], downMps[2], thrustAt[2], thrustMps[2], saidAt[PAIR_KINDS];
 	int pairAsk;
-	double palmsHeldFor;
-	bool palmsSaid;
 @END@
 
 	static @P@_GCopy Get() { return @P@_GCopy(StaticEventHandler.Find("@P@_GCopy")); }
@@ -142,13 +138,12 @@ class @P@_GCopy : StaticEventHandler
 			insState[h] = 0; insTics[h] = 0; pulState[h] = 0;
 @END@
 @IF PAIR@
-			downAt[h] = NEVER; downMps[h] = 0; apartAt[h] = NEVER; palmsAt[h] = NEVER; thrustAt[h] = NEVER; thrustMps[h] = 0;
+			downAt[h] = NEVER; downMps[h] = 0; thrustAt[h] = NEVER; thrustMps[h] = 0;
 @END@
 		}
 @IF PAIR@
 		for (int k = 0; k < PAIR_KINDS; k++) saidAt[k] = NEVER;
 		pairAsk = -1000;
-		palmsHeldFor = 0; palmsSaid = false;
 @END@
 	}
 
@@ -265,10 +260,21 @@ class @P@_GCopy : StaticEventHandler
 		s /= n;
 		return s.Length();
 	}
+@IF PAIR@
+	// the fastest sample's age, found once for each hand's newest sample (the two-hand events ask four times a tic)
+	int peakKept[2], peakKey[2];
+@END@
 	int PeakAgo(int h)
 	{
+@IF PAIR@
+		int key = ((gametic + 1) << 8) | (ringAt[h] << 4) | ringN[h];
+		if (peakKey[h] == key) return peakKept[h];
+@END@
 		int best = -1; double bs = -1;
 		for (int i = 0; i < ringN[h]; i++) { double s = VelAgo(h, i).Length(); if (s > bs) { bs = s; best = i; } }
+@IF PAIR@
+		peakKept[h] = best; peakKey[h] = key;
+@END@
 		return best;
 	}
 	Vector3 PeakVel(int h) { int a = PeakAgo(h); return a < 0 ? (0, 0, 0) : VelAgo(h, a); }
@@ -513,26 +519,17 @@ class @P@_GCopy : StaticEventHandler
 	// ---- BOTH HANDS ---------------------------------------------------------------------------------------------------
 	// the old reader's two-hand numbers: the window both hands must land in, how old a peak may be, how soon the same
 	// gesture may come again (ms); speeds in m/s and the share of a move that must go the named way; heights and reaches
-	// in metres from the eyes; the pitch a palm or a thrust must point up (degrees); how long palms are held out (ms)
+	// in metres from the eyes
 	const TWO_WINDOW_MS = 120.0;
 	const TWO_AGE_MS = 180.0;
 	const TWO_REPEAT_MS = 500.0;
 	const TWO_DOWN_MPS = 2.0;
 	const TWO_DOWN_FRAC = 0.5;
 	const TWO_HIP_M = 0.60;
-	const TWO_APART_MPS = 2.0;
-	const TWO_CHEST_M = 0.40;
-	const TWO_CHEST_R = 0.50;
-	const TWO_FRONT_M = 0.25;
 	const TWO_THRUST_MPS = 2.0;      // (2.5 until 2026-12-14, owner 15:53: "why is clear out SO hard to pull off"; Ground Pound's)
 	const TWO_THRUST_FRAC = 0.6;
-	const TWO_THRUST_PITCH = 20.0;
-	const TWO_PALMS_PITCH = 40.0;
-	const TWO_PALMS_GAP = 0.25;
 	const TWO_THRUST_GAP = 0.15;     // the thrust's own: hands this far apart sideways (it was the palms' 0.25)
 	const TWO_THRUST_WINDOW_MS = 200.0;   // the thrust's own window for the two hands (it was the pairs' 120)
-	const TWO_HOLD_MS = 400.0;
-	const STILL_MPS = 0.3;
 	static clearscope bool IsBraced(PlayerInfo p) { return p && (p.WeaponState & WF_TWOHANDSTABILIZED) != 0; }
 	double PeakTimeMs(int h, double maxAgeMs)
 	{
@@ -541,87 +538,47 @@ class @P@_GCopy : StaticEventHandler
 		if (maxAgeMs > 0 && age > maxAgeMs) return NEVER;
 		return NowMs() - age;
 	}
-	bool PalmOut(PlayerPawn pmo, int h, double frontM, double hipM, double stillMps)
-	{
-		if (!live[h] || ringN[h] <= 0) return false;
-		if (pmo.player.cmd.buttons & (BT_ATTACK | BT_ALTATTACK)) return false;
-		if (PeakVel(h).Length() >= stillMps) return false;
-		if (Actor.Normalize180(@P@_GPose.Pitch(pmo, h)) < TWO_PALMS_PITCH) return false;
-		Vector3 b = @P@_GPose.Body(pmo, h);
-		return b.x >= frontM && b.z >= -hipM;
-	}
-
 	void TwoHand(PlayerPawn pmo, bool quiet)
 	{
-		if (quiet || !live[0] || !live[1]) { for (int h = 0; h < 2; h++) { downAt[h] = NEVER; apartAt[h] = NEVER; palmsAt[h] = NEVER; thrustAt[h] = NEVER; } palmsHeldFor = 0; palmsSaid = false; return; }
+		if (quiet || !live[0] || !live[1]) { for (int h = 0; h < 2; h++) { downAt[h] = NEVER; thrustAt[h] = NEVER; } return; }
 		double now = NowMs();
-		double windowMs = TWO_WINDOW_MS, ageMs = TWO_AGE_MS, repeatMs = TWO_REPEAT_MS;
-		double hipM = TWO_HIP_M, chestM = TWO_CHEST_M, chestR = TWO_CHEST_R, frontM = TWO_FRONT_M;
 		bool doThrust = !IsBraced(pmo.player);
 		double fc = cos(pmo.Angle), fs = sin(pmo.Angle);
 
 		for (int h = 0; h < 2; h++)
 		{
-			double peakAt = PeakTimeMs(h, ageMs);
 			Vector3 vel = PeakVel(h);
-			Vector3 rel = @P@_GPose.FromEyes(pmo, h);
 			double speed = vel.Length();
+			if (speed < TWO_DOWN_MPS && speed < TWO_THRUST_MPS) continue;	// too slow for either: nothing to look at
+			double peakAt = PeakTimeMs(h, TWO_AGE_MS);
+			if (peakAt <= NEVER) continue;
+			Vector3 rel = @P@_GPose.FromEyes(pmo, h);
 
 			double downMove = -vel.z;
-			bool downish = speed > 0.0001 && downMove / speed >= TWO_DOWN_FRAC;
-			if (peakAt > NEVER && peakAt > saidAt[PAIR_DOWN] + SAME_PEAK && downMove >= TWO_DOWN_MPS && downish && rel.z <= -hipM)
+			if (peakAt > saidAt[PAIR_DOWN] + SAME_PEAK && downMove >= TWO_DOWN_MPS && downMove / speed >= TWO_DOWN_FRAC && rel.z <= -TWO_HIP_M)
 			{
 				downAt[h] = peakAt;
 				downMps[h] = downMove;
 			}
 
-			Vector3 fromChest = (rel.x, rel.y, rel.z + chestM);
-			double chestDist = fromChest.Length();
-			if (peakAt > NEVER && peakAt > saidAt[PAIR_APART] + SAME_PEAK && chestDist > 0.0001 && chestDist <= chestR)
-			{
-				if ((vel dot fromChest.Unit()) >= TWO_APART_MPS * 0.5) apartAt[h] = peakAt;
-			}
-
-			if (PalmOut(pmo, h, frontM, hipM, STILL_MPS)) { if (palmsAt[h] <= NEVER) palmsAt[h] = now; }
-			else palmsAt[h] = NEVER;
-
 			double fwd = vel.x * fc + vel.y * fs;
-			if (doThrust && peakAt > NEVER && peakAt > saidAt[PAIR_THRUST] + SAME_PEAK && fwd >= TWO_THRUST_MPS && speed > 0.0001
-				&& fwd / speed >= TWO_THRUST_FRAC && rel.z >= -hipM)   // (no tilt test since 2026-12-14: a fist thrown straight counts; TWO_THRUST_PITCH unread)
+			if (doThrust && peakAt > saidAt[PAIR_THRUST] + SAME_PEAK && fwd >= TWO_THRUST_MPS
+				&& fwd / speed >= TWO_THRUST_FRAC && rel.z >= -TWO_HIP_M)   // (no tilt test since 2026-12-14: a fist thrown straight counts)
 			{
 				thrustAt[h] = peakAt;
 				thrustMps[h] = fwd;
 			}
 		}
 
-		double capMs = ageMs > 0 ? ageMs : RING * 1000.0 / TICRATE;
-		double liveMs = capMs + windowMs;
-
-		if (Together(downAt[0], downAt[1], windowMs, now, liveMs))
+		if (Together(downAt[0], downAt[1], TWO_WINDOW_MS, now, TWO_AGE_MS + TWO_WINDOW_MS))
 		{
-			if (Announce(PAIR_DOWN, min(downMps[0], downMps[1]), now, repeatMs)) { downAt[0] = NEVER; downAt[1] = NEVER; }
+			if (Announce(PAIR_DOWN, min(downMps[0], downMps[1]), now, TWO_REPEAT_MS)) { downAt[0] = NEVER; downAt[1] = NEVER; }
 		}
-		if (Together(apartAt[0], apartAt[1], windowMs, now, liveMs))
+		if (doThrust && Together(thrustAt[0], thrustAt[1], TWO_THRUST_WINDOW_MS, now, TWO_AGE_MS + TWO_THRUST_WINDOW_MS))
 		{
-			Vector3 sep = @P@_GPose.FromEyes(pmo, 0) - @P@_GPose.FromEyes(pmo, 1);
-			double rate = 0;
-			if (sep.Length() > 0.0001) { Vector3 closing = PeakVel(0) - PeakVel(1); rate = closing dot sep.Unit(); }
-			if (rate >= TWO_APART_MPS && Announce(PAIR_APART, rate, now, repeatMs)) { apartAt[0] = NEVER; apartAt[1] = NEVER; }
+			Vector3 b0 = @P@_GPose.Body(pmo, 0), b1 = @P@_GPose.Body(pmo, 1);
+			if (abs(b0.y - b1.y) >= TWO_THRUST_GAP && Announce(PAIR_THRUST, min(thrustMps[0], thrustMps[1]), now, TWO_REPEAT_MS)) { thrustAt[0] = NEVER; thrustAt[1] = NEVER; }
 		}
-
-		Vector3 b0 = @P@_GPose.Body(pmo, 0), b1 = @P@_GPose.Body(pmo, 1);
-		bool apartEnough = abs(b0.y - b1.y) >= TWO_PALMS_GAP;
-		bool thrustApart = abs(b0.y - b1.y) >= TWO_THRUST_GAP;
-		if (doThrust && thrustApart && Together(thrustAt[0], thrustAt[1], TWO_THRUST_WINDOW_MS, now, capMs + TWO_THRUST_WINDOW_MS))
-		{
-			if (Announce(PAIR_THRUST, min(thrustMps[0], thrustMps[1]), now, repeatMs)) { thrustAt[0] = NEVER; thrustAt[1] = NEVER; }
-		}
-		if (palmsAt[0] > NEVER && palmsAt[1] > NEVER && apartEnough)
-		{
-			palmsHeldFor = (now - max(palmsAt[0], palmsAt[1])) / 1000.0;
-			if (!palmsSaid && palmsHeldFor * 1000.0 >= TWO_HOLD_MS && Announce(PAIR_PALMS, palmsHeldFor, now, 0)) palmsSaid = true;
-		}
-		else { palmsHeldFor = 0; palmsSaid = false; }
 	}
 
 	bool Together(double a, double b, double windowMs, double now, double liveMs)
@@ -639,8 +596,7 @@ class @P@_GCopy : StaticEventHandler
 		saidAt[which] = now;
 		if (Dbg())
 		{
-			static const String pairName[] = { "both hands down", "both hands apart", "both palms out", "both palms thrust" };
-			Console.Printf("@P@ pair: %s, %.2f (t%d)", pairName[which], mag, level.maptime);
+			Console.Printf("@P@ pair: %s, %.2f (t%d)", which == PAIR_DOWN ? "both hands down" : "both palms thrust", mag, level.maptime);
 		}
 		return true;
 	}
@@ -665,7 +621,7 @@ class @P@_GCopy : StaticEventHandler
 //                check is not met (which of the two tests fails, with its numbers), or "met"
 @END@
 @IF PAIR@
-//   "pair.reader" 1: this mod reads both hands itself (both hands down / apart / palms / palms thrust)
+//   "pair.reader" 1: this mod reads both hands itself (both hands down, both palms thrust)
 //   "pair.ago"   ms since that two-hand gesture (intArg the kind) fired, -1 never; asking keeps the reader awake
 @END@
 class @P@_GCopyService : Service

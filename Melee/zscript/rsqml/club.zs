@@ -279,13 +279,20 @@ class RSQML_Club : StaticEventHandler
 	int punchBAt[MAXPLAYERS];
 	bool wasOn;
 
-	static RSQML_Club Get() { return RSQML_Club(StaticEventHandler.Find("RSQML_Club")); }
+	static clearscope RSQML_Club Get() { return RSQML_Club(StaticEventHandler.Find("RSQML_Club")); }
 
 	// BD22 VR Reloaded is loaded AND hands these moves over (2.0.4u and later: RSVR_MeleeYield). Class names through a
 	// String, so nothing is linked.
 	// Brutal Doom too (BrutalWeapon): the weapon sets carry BD22 VR's hands under its class names but not its guns, and
 	// with them RSQ Melee's own shove is the one (shove.zs BD22QLoaded, owner 2026-11-13)
 	static clearscope bool On()
+	{
+		let k = Get();
+		if (k && k.asked) return k.bdHere;
+		return Loaded();
+	}
+	private bool asked, bdHere;      // what is loaded cannot change while the game runs: asked once (OnRegister)
+	private static clearscope bool Loaded()
 	{
 		return Object.FindClass("BrutalWeapon") != null && Object.FindClass("RSVR_MeleeHandler") != null
 			&& Object.FindClass("RSVR_MeleeYield") != null;
@@ -304,6 +311,7 @@ class RSQML_Club : StaticEventHandler
 
 	override void OnRegister()
 	{
+		bdHere = Loaded(); asked = true;
 		for (int i = 0; i < MAXPLAYERS; i++) { poseMain[i] = new('RSQML_ClubPose'); poseOff[i] = new('RSQML_ClubPose'); }
 	}
 
@@ -413,6 +421,9 @@ class RSQML_Club : StaticEventHandler
 		let p = players[consoleplayer];
 		let mo = p ? PlayerPawn(p.mo) : null;
 		if (!mo || !RSQML_ClubVR.InVR(mo)) return;
+		// only while a hand holds a club: the history is read by RSQML_ClubHand alone, which starts afresh when the gun changes
+		// (both hands' then: a turn shows as both going round together, FrameTurn)
+		if (RSQML_ClubHand.KindOf(mo) == 0 && RSQML_ClubHand.KindOfOff(mo) == 0) return;
 		double ps = mo.Level.pixelstretch;
 		if (ps <= 0) ps = 1.2;
 		int btn = ((p.cmd.buttons & BT_ATTACK) != 0 ? 1 : 0) | ((p.cmd.buttons & BT_ALTATTACK) != 0 ? 2 : 0);
@@ -443,8 +454,7 @@ class RSQML_Club : StaticEventHandler
 		punchOff[n].handIdx = 1;
 		bool vr = RSQML_ClubVR.InVR(mo) && p.playerstate == PST_LIVE && mo.health > 0 && UserI(mo, 'rsqml_bd_punch', 0) != 0;
 		class<Inventory> mc = (class<Inventory>)(RSQML_ClubHand.Cls('Melee_Attacks'));
-		let fw = mc ? Weapon(mo.FindInventory(mc)) : null;
-		bool mainFist = vr && p.ReadyWeapon && fw && p.ReadyWeapon == fw;
+		bool mainFist = vr && mc && p.ReadyWeapon && p.ReadyWeapon.GetClass() == mc;   // (his 200-item inventory was searched for it)
 		bool offFist = vr && OffFist(mo);
 		Vector3 hm = RSQML_ClubVR.HandPos(mo);
 		Vector3 ho = RSQML_ClubVR.OffPos(mo);

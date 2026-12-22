@@ -7,8 +7,8 @@ below comes with the code it credits.
 
 THE BOXING GLOVES AND THE PUNCH (from RSQ Gun Bonsai VR)
   Gloves, punch reader and sounds from SuperPunchOut (presidentkoopa): the glove weapons, the Arcade punch
-  reader and ClassifyPunch, Star Punch's banking rule. The glove mesh and its fit are Ermac's (iAmErmac,
-  PunchOutVR / Virtual Punch Out); punch and star sounds from Punch Out Doom (DerrickDavison) through
+  reader and ClassifyPunch. The glove mesh and its fit are Ermac's (iAmErmac,
+  PunchOutVR / Virtual Punch Out); punch sounds from Punch Out Doom (DerrickDavison) through
   Virtual Punch Out, as SuperPunchOut ships them. Punch-Out!! is Nintendo's.
   A glove's punch is Brutal Doom's own fist numbers (MeleeStrikeNormal 10, MeleeStrike2 20; brutal22test6
   Melee.dec), parsed, not shipped.

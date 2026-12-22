@@ -12,7 +12,7 @@ SIG = re.compile(r'override\s+((?:ui\s+|play\s+|clearscope\s+|virtual\s+)*)void\
 CLS = re.compile(r'\bclass\s+(\w+)\b', re.I)
 FN = re.compile(r'(?<=[\n;}{])[ \t]*((?:(?:static|private|protected|ui|play|clearscope|override|virtual|final|native|abstract)\s+)*)((?:[A-Za-z_]\w*(?:<[^>()]*>)?)(?:\s*,\s*[A-Za-z_]\w*(?:<[^>()]*>)?)*)\s+([A-Za-z_]\w*)\s*\(([^(){};]*(?:\([^()]*\)[^(){};]*)*)\)\s*\{', re.I)
 SKIP = {'if','while','for','switch','return','else'}; subs={x.lower() for x in os.environ.get('SUB','').split(',') if x}
-clsui = {}
+clsui = {}; playonly={x.lower() for x in os.environ.get('PLAYONLY','').split(',') if x}   # classes of data scope: only their play functions are timed
 def blank(t):
     o=list(t); i=0; n=len(t)
     while i<n:
@@ -36,7 +36,8 @@ def bend(b,i):
         d += 1 if m.group()=='{' else -1
         if d==0: return m.start()
     raise ValueError('unbalanced')
-def args(a): return ', '.join(p.split('=')[0].strip().split()[-1] for p in a.split(',') if p.strip())
+DEF=re.compile(r'\s*=\s*(\([^()]*\)|[^,()]+(\([^()]*\))?)')   # a parameter's default, (0, 0, 0) too
+def args(a): return ', '.join(p.strip().split()[-1] for p in DEF.sub('',a).split(',') if p.strip())
 out=sys.argv[1]; os.makedirs(out,exist_ok=True); ids=[]; counts=[c for c in os.environ.get('COUNT','').split(',') if c]
 for pk in sys.argv[2:]:
     name=os.path.basename(pk); zi=zipfile.ZipFile(pk); zo=zipfile.ZipFile(os.path.join(out,name),'w',zipfile.ZIP_STORED); n=0
@@ -65,7 +66,8 @@ for pk in sys.argv[2:]:
                     c=at(m.start())
                     if c.lower() not in subs: continue
                     q=m.group(1).lower(); fn=m.group(3)
-                    if any(x in q.split() for x in ('clearscope','override','virtual','native','abstract')) or fn.lower() in SKIP: continue
+                    if (c.lower() in playonly or c.lower().endswith('service')) and 'play' not in q.split() and 'override' not in q.split(): continue
+                    if any(x in q.split() for x in ('clearscope','virtual','native','abstract')) or ('override' in q.split() and fn.lower()!='getint') or fn.lower() in SKIP: continue   # a service's answers (GetInt) count
                     if any(a0<=m.start()<b0 for a0,b0,_ in ed): continue
                     ui=' ui' in ' '+q; a=s[m.start(4):m.end(4)]
                     if 'ui' in clsui.get(c.lower(),''): ui=True
@@ -75,7 +77,7 @@ for pk in sys.argv[2:]:
                     call=f'{fn}__optb{pid}({args(a)})'
                     if not void: call=(f'[{", ".join(vs)}] = ' if len(vs)>1 else f'{vs[0]} = ')+call
                     head=s[m.start():m.end()]
-                    new=re.sub(r'\b'+fn+r'(\s*\()',lambda x: f'{fn}__optb{pid}'+x.group(1),head,count=1); new=re.sub(r'\s*=\s*[^,()]+(\([^()]*\))?(?=[,)])','',new)
+                    new=re.sub(r'\b'+fn+r'(\s*\()',lambda x: f'{fn}__optb{pid}'+x.group(1),head,count=1); new=re.sub(r'\boverride\s+','play ',new[:new.index('(')])+DEF.sub('',new[new.index('('):])
                     w=f'{head} {decl} double optb_t0 = MSTimeF(); double optb_c0 = OPTB_Prof.{k}In(); {call}; OPTB_Prof.{k}({pid}, MSTimeF() - optb_t0, optb_c0); '+('' if void else 'return '+', '.join(vs)+';')+' }\n'+new
                     ed.append((m.start(),m.end(),w)); n+=1
             for ci,c in enumerate(counts):

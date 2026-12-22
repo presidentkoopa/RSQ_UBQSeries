@@ -56,6 +56,7 @@ class RSQDG_Grab : EventHandler
 	// FIGHTING HANDS (reach.zs MeleeHand / Punching): per hand of this machine's player, the tic the
 	// punch-speed stand-down ends, and the tic it was last measured
 	transient int punchUntil[2], punchSeen[2];
+	transient int clockTic[2];   // reach.zs StandClocks: the tic (+ 1) both clocks were last kept
 	private transient bool tokLooked;
 	private transient class<Inventory> tokRifle, tokMelee, tokAimed;
 	private transient RSQDG_Bag bags[MAXPLAYERS];
