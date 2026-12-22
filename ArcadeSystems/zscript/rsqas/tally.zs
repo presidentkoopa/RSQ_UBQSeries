@@ -44,7 +44,7 @@ class RSQAS_Tally : RSQAS_StageCard
 		faceAngle = a + 180;
 		right = (cos(a - 90), sin(a - 90));
 		origin = (0, 252);
-		eyeZ = 90;
+		eyeZ = 97;
 		block = TexMan.CheckForTexture("graphics/rsqas/RQAW127.png", TexMan.Type_Any);
 		Slab("textures/rsqas/RQAC10.png", -120, 74, 240, 112, 64, 16);
 		origin = (0, 249);

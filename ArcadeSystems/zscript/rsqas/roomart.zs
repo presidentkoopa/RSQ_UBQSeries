@@ -19,6 +19,7 @@ class RSQAS_MapData
 	Array<int> lx0, ly0, lx1, ly1;
 	int minx, miny, maxx, maxy;
 	Array<int> kindNum, kindCount;      // monster kinds by editor number, and how many of each
+	Array<int> markX, markY, markKind;  // what is marked on the drawing: 0 the start, 1 an exit, 2 3 4 a blue, yellow, red key
 
 	static int U16(String d, int at) { return d.ByteAt(at) | (d.ByteAt(at + 1) << 8); }
 	static int S16(String d, int at) { int v = U16(d, at); return v > 32767 ? v - 65536 : v; }
@@ -100,6 +101,8 @@ class RSQAS_MapData
 			int num = U16(th, i + tt), fl = U16(th, i + tf);
 			if (!(fl & skillBit)) continue;
 			if (!hexen && (fl & 16)) continue;                  // multiplayer only
+			int mk = num == 1 ? 0 : (num == 5 || num == 40) ? 2 : (num == 6 || num == 39) ? 3 : (num == 13 || num == 38) ? 4 : -1;
+			if (mk >= 0) { o.markX.Push(S16(th, i + (hexen ? 2 : 0))); o.markY.Push(S16(th, i + (hexen ? 4 : 2))); o.markKind.Push(mk); }
 			if (MonsterOf(num) != "") { o.monsters++; o.Kind(num); }
 			else if (IsItem(num)) o.items++;
 		}
@@ -116,6 +119,10 @@ class RSQAS_MapData
 			if (a >= nv || b >= nv) continue;
 			int x0 = S16(vx, a * 4), y0 = S16(vx, a * 4 + 2), x1 = S16(vx, b * 4), y1 = S16(vx, b * 4 + 2);
 			o.lx0.Push(x0); o.ly0.Push(y0); o.lx1.Push(x1); o.ly1.Push(y1);
+			// an exit: Doom's exit switches and walk-over lines, Hexen format's Exit_Normal, Exit_Secret and Teleport_NewMap
+			int sp = hexen ? ld.ByteAt(i + 6) : U16(ld, i + 6);
+			if (hexen ? (sp == 243 || sp == 244 || sp == 74) : (sp == 11 || sp == 51 || sp == 52 || sp == 124 || sp == 197 || sp == 198))
+			{ o.markX.Push((x0 + x1) / 2); o.markY.Push((y0 + y1) / 2); o.markKind.Push(1); }
 			o.minx = min(o.minx, min(x0, x1)); o.maxx = max(o.maxx, max(x0, x1));
 			o.miny = min(o.miny, min(y0, y1)); o.maxy = max(o.maxy, max(y0, y1));
 		}
@@ -126,9 +133,9 @@ class RSQAS_MapData
 
 class RSQAS_RoomArt : RSQAS_Tally
 {
-	const GW = 64;              // the map drawing's grid, in dots
-	const GH = 40;
-	const CELL = 3.2;            // a dot's size on the card (card units)
+	const GW = 96;              // the map drawing's grid, in dots
+	const GH = 60;
+	const CELL = 2.14;            // a dot's size on the card (card units)
 	Array<Actor> reveal;        // the drawing's pieces not yet shown, top row first
 	bool up;
 	int tries;
@@ -171,20 +178,65 @@ class RSQAS_RoomArt : RSQAS_Tally
 			}
 		}
 		double left = -GW * CELL * 0.5;
+		// the pieces: first every run of two dots or more along a row, then what is left as runs down the columns,
+		// so a wall running up the drawing is one piece and not one a row
 		for (int y = 0; y < GH; y++)
 		{
 			int x = 0;
 			while (x < GW)
 			{
-				if (!g[y * GW + x]) { x++; continue; }
+				if (g[y * GW + x] != 1) { x++; continue; }
 				int e = x;
-				while (e < GW && g[y * GW + e]) e++;
-				int before = glyphs.Size();
-				Slab(colour, left + x * CELL, top - y * CELL, (e - x) * CELL, CELL, 64, 16);
-				if (glyphs.Size() > before) { glyphs[before].bInvisible = true; reveal.Push(glyphs[before]); }
+				while (e < GW && g[y * GW + e] == 1) e++;
+				if (e - x >= 2)
+				{
+					for (int q = x; q < e; q++) g[y * GW + q] = 2;
+					int before = glyphs.Size();
+					Slab(colour, left + x * CELL, top - y * CELL, (e - x) * CELL, CELL, 64, 16);
+					if (glyphs.Size() > before) { glyphs[before].bInvisible = true; reveal.Push(glyphs[before]); }
+				}
 				x = e;
 			}
 		}
+		for (int x = 0; x < GW; x++)
+		{
+			int y = 0;
+			while (y < GH)
+			{
+				if (g[y * GW + x] != 1) { y++; continue; }
+				int e = y;
+				while (e < GH && g[e * GW + x] == 1) e++;
+				int before = glyphs.Size();
+				Slab(colour, left + x * CELL, top - y * CELL, CELL, (e - y) * CELL, 64, 16);
+				if (glyphs.Size() > before) { glyphs[before].bInvisible = true; reveal.Push(glyphs[before]); }
+				y = e;
+			}
+		}
+		// WHAT IS MARKED: the start white, an exit gold, the keys in their own colours; a little nearer than the lines
+		static const String mc[] = { "textures/rsqas/RQAC00.png", "textures/rsqas/RQAC03.png", "textures/rsqas/RQAC08.png", "textures/rsqas/RQAC06.png", "textures/rsqas/RQAC04.png" };
+		Vector2 keep = origin;
+		origin = keep + (0, -0.6);
+		for (int i = 0; i < d.markX.Size() && i < 24; i++)
+		{
+			double mx = ox + (d.markX[i] - d.minx) * k, my = oy + (d.maxy - d.markY[i]) * k;
+			int before = glyphs.Size();
+			double sz = d.markKind[i] < 2 ? 4.0 : 3.0;
+			Slab(mc[d.markKind[i]], left + mx * CELL - sz * CELL * 0.5, top - my * CELL + sz * CELL * 0.5, sz * CELL, sz * CELL, 64, 16);
+			if (glyphs.Size() > before) { glyphs[before].bInvisible = true; marks.Push(glyphs[before]); }
+		}
+		origin = keep;
+	}
+	Array<Actor> marks;         // shown when the drawing is whole
+
+	// a small picture beside a count: a sprite by name, its foot at `foot`
+	void Icon(String sprite, double x, double foot, double tall)
+	{
+		TextureID t = TexMan.CheckForTexture(sprite, TexMan.Type_Sprite);
+		if (!t.IsValid()) return;
+		Vector2 sz = TexMan.GetScaledSize(t);
+		double k = tall / max(1.0, sz.y) * fit;
+		let g = Actor.Spawn("RSQAS_CardGlyph", (origin + right * (x * fit) + (0, -0.6), eyeZ + foot * fit), NO_REPLACE);
+		if (g) { g.angle = faceAngle; g.picnum = t; g.scale = (k, k); glyphs.Push(g); }
 	}
 
 	// a monster kind stood in the lane's mouth at its true size, facing the stand
@@ -226,6 +278,10 @@ class RSQAS_RoomArt : RSQAS_Tally
 			Row(String.Format("MONSTERS %5d", d.monsters), "A", 0.62, -34);
 			Row(String.Format("ITEMS    %5d", d.items), "A", 0.62, -48);
 			Row(String.Format("SECRETS  %5d", d.secrets), "A", 0.62, -62);
+			// beside each count, one of Doom's own: an imp's head height of monster, a medikit, and a mark for the unknown
+			Icon("TROOA1", -84, -45, 13);
+			Icon("MEDIA0", -84, -58, 9);
+			Slab("graphics/rsqas/RQCM063.png", -90, -62, 12, 12, 32, 32);
 			// its monsters in the lane's mouth: the six kinds it holds most of, the tallest at the back
 			double lx = lane == 0 ? -304 : 304;
 			for (int n = 0; n < 6; n++)
@@ -289,7 +345,8 @@ class RSQAS_RoomArt : RSQAS_Tally
 		clock++;
 		// the tapes of both cards run (their words keep their own card's place: RunTapes moves them along `right` from
 		// `origin`, so each card's words are moved by where they were put)
-		for (int n = 0; n < 8 && reveal.Size() > 0; n++) { if (reveal[0]) reveal[0].bInvisible = false; reveal.Delete(0); }
+		for (int n = 0; n < 12 && reveal.Size() > 0; n++) { if (reveal[0]) reveal[0].bInvisible = false; reveal.Delete(0); }
+		if (reveal.Size() == 0 && marks.Size() > 0) { for (int i = 0; i < marks.Size(); i++) if (marks[i]) marks[i].bInvisible = false; marks.Clear(); }
 		RunWords();
 		Figures();
 	}

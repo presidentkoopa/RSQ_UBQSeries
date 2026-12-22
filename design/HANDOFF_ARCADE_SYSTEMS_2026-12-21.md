@@ -215,6 +215,22 @@
 >   GAPS: a UDMF map shows its name only (no drawing, no counts); items and monsters are counted by Doom's own
 >   editor numbers, so a pack's new monsters or items are not counted; the tally showed zeros (the test driver kills
 >   nothing); the title's ranking page not pictured; frame cost of 540 actors on a Quest not measured; headset unseen.
+> - **PAUSED, 23:06 (newest). START HERE NEXT TIME.** Owner 23:05: "lets pause here". 23:06, with his render 09 (the
+>   picture is kept at `design/arcade_systems/next/`): **"im looking for this next time we pick this upo"**: THE MAP AS
+>   A HOLOGRAM: the level as a glowing wireframe MODEL standing in the room in front of the player, seen at an angle
+>   from above, its walls with height, small lights in it, a START marker on a stalk, the name and the counts above
+>   it. That is the next job, and the only one. What is already there to build it from: `roomart.zs RSQAS_MapData`
+>   reads a map's VERTEXES and LINEDEFS (and THINGS, SECTORS) from its lumps without loading it; the flat drawing on
+>   the cards is made of flat pieces because canvas textures do not draw on this engine. For the hologram: the lines
+>   as thin stretched pieces laid FLAT in the world (not on a wall) on a table-sized footprint, floor and ceiling
+>   heights from SECTORS through SIDEDEFS (not read yet) for the walls' height, the piece count kept in hand
+>   (the cards are 580 to 790 pieces a room now), +BRIGHT in the lane's colour, the things as small dots. His render's
+>   words (ZONE H, HOSTILES) are not his: ours are STAGE n, the map's name, MONSTERS / ITEMS / SECRETS.
+>   LAST BUILT BEFORE THE PAUSE (pushed, in the pack): the cards' drawings finer (96 x 60, runs merged along rows then
+>   columns), the start, exits and keys marked on them, a small picture beside each count, the tally lifted clear of
+>   the lamps. Rig: route 5 picks, clear, tally; five rooms of art; straight run with the shipped Miniboss unchanged.
+>   No reminders are scheduled. HOW HE WANTS THE WORK DONE is in the notes above this one: design it yourself, one job
+>   at a time, finished, no invented flavour text, the renders are a direction and their words are not his.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
