@@ -413,3 +413,20 @@ No alarm is set. If one fires anyway: fetch every repo, look for new commits tha
 - The Slayer's arms: "Fix it, get push access" (RSQ_BD_VR_Reloaded).
 - B.J.'s magazines: "Anywhere, like before" (the pouch stays as decoration).
 - B.J.'s Panzerfaust and Nebelwerfer: "From underneath" (palm up under the tube, ready to go on the shoulder).
+
+## 2026-12-22, 08:00-09:50: his four picks, all done (rig-run, nothing in a headset)
+- Trigger fingers that pull; damage you can see; B.J.'s other hand on 30 guns and his magazines; Shine with an off switch; the Slayer's arms in
+  RSQ_BD_VR_Reloaded (3.0.6.17). Forge2's one bending hand tried on B.J. (Moving Fingers, on): waits for his word in a headset before the others get it.
+
+## 2026-12-22, 09:50 on: "what can we get from RS Avatar's mirror code, as the TacRig never had a great mirror"
+- Answer: the idea and nothing else. Its camera panel runs on 17.3 but shows the flat sprite marine, no depth, playing alone only.
+- Built instead: THE WALL MIRROR, on all five (docs/STANDARD.md "The Wall Mirror"). His words on it: "i expect to see my 3d avatar in front of me on
+  the mirror" (it does), then "excellent, continue".
+- It showed faults and they are fixed: Simon's and Mac's irises, torn shoulders (Simon, Mac, Jones), Jones's collar scrap, B.J.'s wrist ball, the
+  stand-in hand off the arm's end (all five), Little Mac's bruises looked at (good).
+- Checked: on, off, saved and loaded, next map; both hands on the gun; left-handed; holsters off; hurt; the whole RSQ series with RSQ_TacticalRig beside
+  each body (it did nothing there at first: fixed); Simon t_load and t_holster; B.J. allguns 24 of 24. NOT checked: a headset, a Quest's speed, a netgame.
+- Released: Wolf `builds` RSQBW-test46; Castlevania `builds` CastlevaniaVR_main_cf6f8cd_1K; SuperPunchOut `releases/SuperPunchOutQuest_test4.pk3`;
+  RSQ_UBQSeries `pk3/RSQ_Avatar.pk3`; Jones `builds` (the commit is in the file's name).
+- Seen and left alone: the cigarette pocket (cig.zs POCKET_L, a place he set on the Tactical Rig) floats a few cm off Jones's narrower chest.
+- Ideas, not started: Moving Fingers for the others; a Costume row (Simon c01-c07, Mac c01-c07); off-hand poses for a riding slide or bolt.
