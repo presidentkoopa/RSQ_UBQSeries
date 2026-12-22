@@ -1,90 +1,123 @@
 # TOOL ONLY. Writes RSQ Arcade Systems' route room, ArcadeSystems/maps/RSQAR00.wad to RSQAR12.wad: one copy per
 # cluster number (the handoff's trap 1: a room in the leaving map's own cluster shows no story text).
 #
-# THE ROOM (owner 2026-12-21 18:58, after the bare one: "those renders i sent you promised a big game"; render 04,
-# "the fork in world"). A hall, and in its north wall two doors onto two long lanes that run to a vanishing point:
-# the LEFT LANE is the easier map and runs in nukage (green), the RIGHT LANE is the harder one and runs in lava
-# (red). Both lanes are ribbed (every other 64 units the ceiling drops and the light falls) and end on a gate pad.
-# The hall has a raised stand to start on, six pylons along its outer walls, a nukage river up its west side that runs on into the left lane, and a
-# lava river up its east side that runs on into the right one.
+# THE ROOM, IN THE TUTORIAL'S LOOK (owner 2026-12-21 19:11: "look at mod RSQ Control and it's training room, use that
+# as an inspriation"; 18:58, of the bare first room: "those renders i sent you promised a big game"). The Tutorial's
+# six rules (tools/classroom/gen_classroom.py), kept here:
+#   the same clean OTEX tile over the dark hex floor, the rooms dark, so RSQ Glow In The Dark carries the colour
+#   a COLOUR LINE round the walls at 98..114: white in the hall, green down the left lane, red down the right one
+#   the words are that colour (the handler's letters, the series' Score Small, on black boards with a white frame)
+#   orange hazard stripes ring the stand, the lanes' mouths and the pads, and nothing else
+#   the floor shows what a lane is: the left lane runs between two channels of nukage, the right one of lava
+#   light panels in the ceiling, light ribs on the walls with a small light in the place's colour, tech lamps
+# A HALL and TWO LANES (render 04, "the fork in world"): the lanes run 832 units north to a pad, ribbed every 128 units
+# (a rib of light on each wall and the ceiling dropped across), which is what gives them a vanishing point. A line of
+# colour in the hall's floor runs from the stand to each lane.
 #
-# BUILT FOR RSQ GLOW IN THE DARK. It gives each sector TAG its own pair of colours, makes liquids glow and breathe in
-# their own colour and shimmers gate pads cyan, so every part here has its own tag and the liquids are real liquid
-# flats. Nothing is a line special and nothing hurts: zscript/rsqas/handler.zs reads where the player stands (the lanes'
-# boxes are in LANES below and in the handler) and gives the three parts their own light colour when it loads.
-#   python3 tools/arcade/mkroom.py
+# Nothing is a line special and nothing hurts: zscript/rsqas/handler.zs reads where the player stands. Its copies of
+# the numbers here: LANE_* and the boards' places (BOARD_*).
+#   python3 tools/arcade/mkroom.py [OTEX pk3 folder, unpacked]
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map  # noqa: E402
+from rectmap import RectMap  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', '..', 'ArcadeSystems', 'maps')
+MOD = os.path.normpath(os.path.join(HERE, '..', '..', 'ArcadeSystems'))
+OUT = os.path.join(MOD, 'maps')
 COPIES = 13
-# the lanes: x from, x to; they start at y 256 and run to y 1088. The handler's copy: RSQAS_Handler.LANE_*.
-LANES = ((-320, -64), (64, 320))
-TAG_HALL, TAG_STAND, TAG_WEST, TAG_EAST, TAG_LEFT, TAG_RIGHT, TAG_GATE_L, TAG_GATE_R = 1, 2, 3, 4, 5, 6, 7, 8
+HALL = (-448, -256, 448, 256)
+LANES = ((-400, -208), (208, 400))      # x from, x to; y 256 to 1088
+LANE_END = 1088
+GREEN, RED, WHITE, GOLD = 0x40FF80, 0xFF6030, 0xFFFFFF, 0xFFD040
+C_WHITE, C_GREEN, C_RED, C_GOLD = 'RQAC00', 'RQAC01', 'RQAC02', 'RQAC03'
+HAZARD, PANEL, RIB, PAD = '0WRNGA01', '0LGHTI01', 'OLGHTB01', '0TLPTA01'
+TECHLAMP = 86
+ANIMS = ('0NUKEA01', '0LAVAD01', '0TLPTA01')
+
+
+def lean(rgb, share):
+    ch = [int(255 * (1 - share) + ((rgb >> sh) & 255) * share) for sh in (16, 8, 0)]
+    return (ch[0] << 16) | (ch[1] << 8) | ch[2]
 
 
 def build():
-    m = Map(64)
-    m.sector('hall', 0, 256, 'FLOOR4_8', 'CEIL5_1', 232, TAG_HALL, 'TEKWALL4')
-    m.sector('stand', 24, 256, 'FLAT23', 'CEIL5_1', 255, TAG_STAND, 'SUPPORT2')
-    m.sector('step', 8, 256, 'FLAT5_4', 'CEIL5_1', 240, TAG_STAND, 'SUPPORT2')
-    m.sector('west', -16, 256, 'NUKAGE1', 'CEIL5_1', 255, TAG_WEST, 'TEKWALL4')
-    m.sector('east', -16, 256, 'LAVA1', 'CEIL5_1', 255, TAG_EAST, 'TEKWALL4')
-    # the lanes: a walkway between two channels, in ribs
-    for side, liq, wall, tag, gtag in (('l', 'NUKAGE1', 'COMPBLUE', TAG_LEFT, TAG_GATE_L), ('r', 'LAVA1', 'REDWALL', TAG_RIGHT, TAG_GATE_R)):
-        m.sector(side + 'walk_hi', 0, 176, 'FLAT20', 'CEIL3_5', 255, tag, wall)
-        m.sector(side + 'walk_lo', 0, 144, 'FLAT20', 'CEIL3_5', 176, tag, 'SUPPORT2')
-        m.sector(side + 'liq_hi', -16, 176, liq, 'CEIL3_5', 255, tag, wall)
-        m.sector(side + 'liq_lo', -16, 144, liq, 'CEIL3_5', 192, tag, 'SUPPORT2')
-        m.sector(side + 'gate', 8, 176, 'GATE1', 'CEIL3_5', 255, gtag, wall)
-    # the hall
-    m.fill('hall', -448, -384, 448, 256)
-    # the two rivers: each runs up the hall and on into its lane's outer channel
-    m.fill('west', -320, -384, -256, 256)
-    m.fill('east', 256, -384, 320, 256)
-    m.fill('step', -192, -320, 192, -128)
-    m.fill('stand', -128, -256, 128, -192)
-    # pylons along the outer walls, clear of the view from the stand to the doors
-    for px in (-448, 384):
-        for py in (-256, -64, 128):
-            m.fill(None, px, py, px + 64, py + 64)
-    # the lanes
-    for (x0, x1), side in zip(LANES, 'lr'):
-        for k, y in enumerate(range(256, 1024, 64)):
-            r = 'hi' if k % 2 == 0 else 'lo'
-            m.fill(side + 'liq_' + r, x0, y, x1, y + 64)
-            m.fill(side + 'walk_' + r, x0 + 64, y, x1 - 64, y + 64)
-        m.fill(side + 'liq_hi', x0, 1024, x1, 1088)
-        m.fill(side + 'gate', x0 + 64, 1024, x1 - 64, 1088)
-    # the players, on the stand, looking at the doors
-    m.thing(0, -224, 90, 1)
+    m = RectMap(height=224, light=128)
+    x0, y0, x1, y1 = HALL
+    # ---- the hall
+    m.tint = lean(0x8070FF, 0.25)
+    m.R(x0, y0, x1, y1, tag=1)
+    for ya, yb in ((-176, -80), (32, 128)):                    # light panels down the middle
+        m.R(-48, ya, 48, yb, ceil=232, ctex=PANEL, tag=1, light=152)
+        m.light(0, (ya + yb) // 2, 208, lean(0x8070FF, 0.4), 256)
+    # the stand, ringed in hazard stripes
+    m.R(-144, -208, 144, -48, floor=8, ftex=HAZARD, tag=2, light=255)
+    m.R(-128, -192, 128, -64, floor=16, tag=2, light=176)
+    # a line of colour in the floor from the stand to each lane
+    for (lx0, lx1), tex, sx in zip(LANES, (C_GREEN, C_RED), (-1, 1)):
+        cx = (lx0 + lx1) // 2
+        a, b = sorted((sx * 144, cx + sx * 8))
+        m.R(a, -136, b, -120, ftex=tex, tag=1, light=255)
+        m.R(cx - 8, -136, cx + 8, 256, ftex=tex, tag=1, light=255)
+    # the white line round the hall's walls (not across the lanes' mouths or the boards)
+    m.strip(x0 - 2, y0, x0, y1, C_WHITE)
+    m.strip(x1, y0, x1 + 2, y1, C_WHITE)
+    m.strip(x0, y0 - 2, x1, y0, C_WHITE)
+    for a, b in ((x0, LANES[0][0]), (LANES[0][1], -196), (196, LANES[1][0]), (LANES[1][1], x1)):
+        m.strip(a, y1, b, y1 + 2, C_WHITE)
+    # the three boards in the north wall: the left lane's, the stage's, the right lane's
+    m.R(-196, y1, -36, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', wscale=4.0, woff=0)
+    m.R(-30, y1, 30, y1 + 1, floor=64, ceil=144, light=255, wall='RQABHD', wscale=4.0, woff=0)
+    m.R(36, y1, 196, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', wscale=4.0, woff=0)
+    # light ribs and lamps
+    for wx, xa, xb in ((x0, x0, x0 + 8), (x1, x1 - 8, x1)):
+        for ry in (-160, 128):
+            m.R(xa, ry - 8, xb, ry + 8, floor=224, ceil=224, tag=1, side=RIB, light=255)
+            m.light(xa + (12 if wx == x0 else -4), ry, 110, 0xB0A0FF, 96)
+    for lx, ly in ((x0 + 24, y0 + 24), (x1 - 24, y0 + 24)):
+        m.T(lx, ly, TECHLAMP, angle=90)
+    # ---- the lanes
+    for (lx0, lx1), liquid, ctex, rgb, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), (C_GREEN, C_RED), (GREEN, RED), (5, 6)):
+        cx = (lx0 + lx1) // 2
+        m.tint = lean(rgb, 0.60)
+
+        def slab(ya, yb, ceil, light):
+            m.R(lx0, ya, lx1, yb, ceil=ceil, tag=tag, light=light)
+            m.R(lx0, ya, lx0 + 40, yb, floor=-8, ceil=ceil, ftex=liquid, tag=tag, light=255)
+            m.R(lx1 - 40, ya, lx1, yb, floor=-8, ceil=ceil, ftex=liquid, tag=tag, light=255)
+
+        slab(y1, LANE_END, 160, 152)
+        m.R(lx0 + 40, y1, lx1 - 40, y1 + 16, ceil=160, ftex=HAZARD, tag=tag, light=255)        # the mouth
+        m.strip(lx0 - 2, y1, lx0, LANE_END, ctex)
+        m.strip(lx1, y1, lx1 + 2, LANE_END, ctex)
+        m.strip(lx0, LANE_END, lx1, LANE_END + 2, ctex)
+        for ry in range(y1 + 128, LANE_END, 128):               # the ribs: the ceiling dropped across, a light on each wall
+            slab(ry - 8, ry + 8, 144, 176)
+            m.R(lx0, ry - 8, lx0 + 8, ry + 8, floor=160, ceil=160, tag=tag, side=RIB, light=255)
+            m.R(lx1 - 8, ry - 8, lx1, ry + 8, floor=160, ceil=160, tag=tag, side=RIB, light=255)
+            m.light(lx0 + 14, ry, 110, rgb, 80)
+            m.light(lx1 - 14, ry, 110, rgb, 80)
+        # the pad at the far end, ringed in hazard stripes
+        m.R(cx - 56, LANE_END - 96, cx + 56, LANE_END - 16, ceil=160, ftex=HAZARD, tag=tag + 2, light=255)
+        m.R(cx - 44, LANE_END - 88, cx + 44, LANE_END - 24, ceil=160, ftex=PAD, tag=tag + 2, light=255)
+        m.light(cx, LANE_END - 56, 48, rgb, 128)
+    m.tint = None
+    # the players, on the stand, looking at the boards
+    m.T(0, -128, 1, angle=90)
     for k, x in ((2, -64), (3, 64), (4, -96)):
-        m.thing(x, -224, 90, k)
-    # lamps: blue on the stand's corners, green by the left door, red by the right one, down each lane
-    for x in (-176, 176):
-        m.thing(x, -144, 0, 44)             # tall blue firestick
-    for x in (-336, -48):
-        m.thing(x, 224, 0, 45)              # tall green
-    for x in (48, 336):
-        m.thing(x, 224, 0, 46)              # tall red
-    for (x0, x1), short in zip(LANES, (56, 57)):   # short green, short red
-        for y in range(416, 1024, 256):
-            m.thing((x0 + x1) // 2 - 28, y, 0, short)
-            m.thing((x0 + x1) // 2 + 28, y, 0, short)
-    for x in (-352, 352):
-        for y in (-160, 32):
-            m.thing(x, y, 0, 85)            # tall techno lamp
+        m.T(x, -128, k, angle=90)
     return m
 
 
 if __name__ == '__main__':
+    pack = sys.argv[1] if len(sys.argv) > 1 else None
     os.makedirs(OUT, exist_ok=True)
     m = build()
     for c in range(COPIES):
         n = 'RSQAR%02d' % c
-        open(os.path.join(OUT, n + '.wad'), 'wb').write(m.wad(n))
-    print('wrote', COPIES, 'rooms to', os.path.normpath(OUT), 'cells', len(m.cells))
+        data, (nv, nl, ns) = m.wad(n)
+        open(os.path.join(OUT, n + '.wad'), 'wb').write(data)
+    missing = m.copy_textures(pack, MOD, ANIMS)
+    print('wrote %d rooms: %d vertices, %d lines, %d sectors, %d things%s' % (COPIES, nv, nl, ns, len(m.things),
+          ('; MISSING: ' + ' '.join(missing)) if missing else ''))

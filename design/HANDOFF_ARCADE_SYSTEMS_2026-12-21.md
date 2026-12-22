@@ -45,6 +45,14 @@
 >   of blood and nukage, a lava moat, the dead, open sky). Every part has its own sector tag for Glow In The Dark.
 >   **The lesson: nothing goes to him looking like a test.** Rig: the full route and the straight mapset pass again.
 >   **Open: RSQ Avatar is baked from `pechenko_doomslayer`, and he named `c_doom_marine` for the title. Ask which.**
+> - **Owner, 19:11 (newest): "look at mod RSQ Control and it's training room, use that as an inspriation"** (with OTEX 1.1
+>   attached). The route room is now built the Tutorial's way and in its look: `tools/arcade/rectmap.py` is
+>   `gen_classroom.py`'s rectangle-to-line code as a class (UDMF), `mkroom.py` keeps its six rules (the clean OTEX tile
+>   over the dark hex floor, a colour line round the walls, words in that colour, hazard stripes round the stand, the
+>   lanes' mouths and the pads only, the floor shows what a lane is, light panels and ribs), and the signs are the
+>   series' Score Small letters on black boards with a white frame (`gen_art.py`; the letters are actors, because the
+>   words change every stage). The title map is still the first pass in Doom II's own textures: it gets the same
+>   treatment next.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

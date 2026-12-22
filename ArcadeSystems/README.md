@@ -39,7 +39,7 @@ not measured.
 
 ## What is not there yet
 
-- The room's signs are the engine's own small letters, coloured and hung in the room. The series' letters come later.
+- The title map is not in the Tutorial's look yet (the route room is).
 - The title map is a first pass: the scene and its colours. The marine, the boot intro and our own menu are not in yet.
 - A secret exit leads to the same room as a normal one.
 - Maps that jump to a named map by script (a few in the Compendium) are not left out yet.

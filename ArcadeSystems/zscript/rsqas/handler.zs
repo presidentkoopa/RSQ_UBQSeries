@@ -13,10 +13,10 @@
 // harder on the right (red). Each door has the map's sign over it. Standing in a lane for a second picks it. With no run on the card, or a finished one, a new route is built first: the loaded maps are
 // drawn by the seed, a few read each tic by RSQ Miniboss's scanner (asked by name: without it the maps are drawn but not
 // measured), the fifteen kept sorted from the least health to the most.
-// ONE LETTER OF THE ROOM'S OWN SIGNS. The engine's small font, a letter an actor, standing flat like a sign and drawn in
-// one bright colour (Shaded: the letter's own brightness is how solid it is, the colour is ours), so a sign can be any colour and any size with no art
-// of ours. A real sprite name on purpose (an actor on TNT1 is thrown out before the renderer looks at it); the letter is
-// its picnum. Stage 1's stand-in for the series' letters (track D).
+// ONE LETTER OF THE ROOM'S BOARDS. The series' Score Small letters (Visual Rewards' QWSW, the letters the Tutorial's
+// boards are drawn in), a letter an actor, standing flat against its board at full brightness. The boards themselves
+// are wall textures (tools/arcade/gen_art.py); only what changes from stage to stage is made of these. A real sprite
+// name on purpose (an actor on TNT1 is thrown out before the renderer looks at it); the letter is its picnum.
 class RSQAS_Glyph : Actor
 {
 	Default
@@ -31,7 +31,6 @@ class RSQAS_Glyph : Actor
 		+NOTONAUTOMAP
 		+WALLSPRITE
 		+BRIGHT
-		RenderStyle "Shaded";
 	}
 	States
 	{
@@ -49,13 +48,13 @@ class RSQAS_Handler : EventHandler
 	const PER_TIC = 3;          // of them a tic (a UDMF map's text is slow to read in script)
 	const DWELL = 35;           // tics in an alcove to pick it
 	const END_WAIT = 35 * 6;    // the finished route's line stays this long before the game ends
-	// THE ROOM (tools/arcade/mkroom.py): the two lanes' boxes, where the signs hang, and the parts' light by sector tag
-	const LANE_L0 = -320.0; const LANE_L1 = -64.0;
-	const LANE_R0 = 64.0;   const LANE_R1 = 320.0;
-	const LANE_Y = 288.0;       // past the door
-	const SIGN_Y = 250.0;       // just in front of the wall over the doors (the hall's north wall is y 256)
-	const C_HEAD = 0xFFD040; const C_SUB = 0xB0B0C0;
-	const C_LEFT = 0x40FF80; const C_RIGHT = 0xFF6030; const C_PICK = 0xFFFFFF;
+	// THE ROOM (tools/arcade/mkroom.py): the two lanes' boxes and the three boards in the hall's north wall (y 256)
+	const LANE_L0 = -400.0; const LANE_L1 = -208.0;
+	const LANE_R0 = 208.0;  const LANE_R1 = 400.0;
+	const LANE_Y = 288.0;       // past the mouth
+	const BOARD_Y = 256.5;      // in the boards' recess (its back is y 257)
+	const BOARD_LX = -116.0; const BOARD_RX = 116.0;    // the lane boards' middles; each is 160 wide, 64..144 up
+	const BOARD_W = 146.0;      // the widest a line may be on one
 	Array<Actor> signHead, signLeft, signRight;
 	int signPick;               // the lane whose sign is white now (-1 none)
 
@@ -183,9 +182,10 @@ class RSQAS_Handler : EventHandler
 		Offer();
 	}
 
-	// ---- THE SIGNS
-	// a line of letters centred on x, its top at z, facing the stand (south); returns nothing, keeps the letters in `into`
-	void Sign(out Array<Actor> into, String txt, double cx, double y, double z, double scale, int col, double fit = 0)
+	// ---- THE BOARDS' WORDS
+	// a line of letters centred on x, its top at z, in one of the four colours (W white, G green, R red, Y gold); `size`
+	// is the letters' height in map units (the art is 28 pixels tall), shrunk if the line is wider than `fit`
+	void Sign(out Array<Actor> into, String txt, double cx, double z, double size, String set, double fit)
 	{
 		txt = txt.MakeUpper();
 		Array<TextureID> tx; Array<double> wd;
@@ -194,28 +194,24 @@ class RSQAS_Handler : EventHandler
 		{
 			int ch = txt.ByteAt(i);
 			TextureID t;
-			double w = 4;
-			if (ch > 32 && ch < 96) { t = TexMan.CheckForTexture(String.Format("STCFN%03d", ch), TexMan.Type_Any); if (t.IsValid()) { int tw, th; [tw, th] = TexMan.GetSize(t); w = tw; } }
+			double w = 14;
+			if (ch > 32 && ch <= 96)
+			{
+				t = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQA%s%03d.png", set, ch), TexMan.Type_Any);
+				if (t.IsValid()) { int tw, th; [tw, th] = TexMan.GetSize(t); w = tw + 1; }
+			}
 			tx.Push(t); wd.Push(w); total += w;
 		}
 		if (total <= 0) return;
+		double scale = size / 28.0;
 		if (fit > 0 && total * scale > fit) scale = fit / total;
 		double x = cx - total * scale * 0.5;
 		for (int i = 0; i < tx.Size(); i++)
 		{
 			if (tx[i].IsValid())
 			{
-				// twice, a hair apart: one Shaded letter is thin against a busy wall
-				for (int k = 0; k < 2; k++)
-				{
-					let g = Actor.Spawn("RSQAS_Glyph", (x, y - 0.5 * k, z), NO_REPLACE);
-					if (!g) continue;
-					g.angle = 270;
-					g.picnum = tx[i];
-					g.scale = (scale, scale);
-					g.SetShade(col);
-					into.Push(g);
-				}
+				let g = Actor.Spawn("RSQAS_Glyph", (x, BOARD_Y, z), NO_REPLACE);
+				if (g) { g.angle = 270; g.picnum = tx[i]; g.scale = (scale, scale); into.Push(g); }
 			}
 			x += wd[i] * scale;
 		}
@@ -223,46 +219,27 @@ class RSQAS_Handler : EventHandler
 
 	void Wipe(out Array<Actor> a) { for (int i = 0; i < a.Size(); i++) if (a[i]) a[i].Destroy(); a.Clear(); }
 
-	void Tint(Array<Actor> a, int col) { for (int i = 0; i < a.Size(); i++) if (a[i]) a[i].SetShade(col); }
-
-	// the three signs from the u* lines: the head hangs in the hall, a card hangs over each door
-	void Signs()
+	// one lane's board: the map's name big, its lump name, its monsters and their health
+	void Board(out Array<Actor> into, double cx, String l1, String l2, String l3, String set)
 	{
-		Wipe(signHead); Wipe(signLeft); Wipe(signRight);
-		signPick = -1;
-		// the head on the block between the two doors (128 wide), its words one under another
-		Array<String> hw; uHead.Split(hw, " ");
-		double hz = 200;
-		if (hw.Size() <= 1) { Sign(signHead, uHead, 0, SIGN_Y, hz, 3.0, C_HEAD, 116); hz -= 30; }
-		else
-		{
-			Sign(signHead, hw[0], 0, SIGN_Y, hz, 3.0, C_HEAD, 116); hz -= 28;
-			String rest = "";
-			for (int i = 1; i < hw.Size(); i++) rest = rest .. (i > 1 ? " " : "") .. hw[i];
-			Sign(signHead, rest, 0, SIGN_Y, hz, 3.0, C_HEAD, 116); hz -= 30;
-		}
-		Sign(signHead, uSub, 0, SIGN_Y, hz, 1.6, C_SUB, 116);
-		double lx = (LANE_L0 + LANE_L1) * 0.5, rx = (LANE_R0 + LANE_R1) * 0.5;
-		Sign(signLeft, uLeft2, lx, SIGN_Y, 250, 3.0, C_LEFT, 240);
-		Sign(signLeft, uLeft1, lx, SIGN_Y, 224, 2.0, C_LEFT, 240);
-		Sign(signLeft, uLeft3, lx, SIGN_Y, 204, 2.0, C_LEFT, 240);
-		Sign(signRight, uRight2, rx, SIGN_Y, 250, 3.0, C_RIGHT, 240);
-		Sign(signRight, uRight1, rx, SIGN_Y, 224, 2.0, C_RIGHT, 240);
-		Sign(signRight, uRight3, rx, SIGN_Y, 204, 2.0, C_RIGHT, 240);
+		Wipe(into);
+		Sign(into, l2, cx, 136, 16, set, BOARD_W);
+		Sign(into, l1, cx, 113, 10, "W", BOARD_W);
+		Sign(into, l3, cx, 96, 11, set, BOARD_W);
 	}
 
-	// the parts' own light, by sector tag: the hall violet, the left lane and its trough green, the right ones red.
-	// RSQ Glow In The Dark adds its glow on top; without it this is all the colour the room has.
-	void Paint()
+	// the three boards from the u* lines. The board of the lane being stood in goes white.
+	void Signs()
 	{
-		static const int TAGS[] = { 1, 2, 3, 4, 5, 6, 7, 8 };
-		static const int COLS[] = { 0x9078FF, 0xC0B0FF, 0x50FF80, 0xFF6838, 0x50FF80, 0xFF6838, 0x60FFFF, 0x60FFFF };
-		for (int k = 0; k < 8; k++)
-		{
-			let it = level.CreateSectorTagIterator(TAGS[k]);
-			int n;
-			while ((n = it.Next()) >= 0) level.sectors[n].SetColor(COLS[k], 0);
-		}
+		Wipe(signHead);
+		Array<String> hw; uHead.Split(hw, " ");
+		// the narrow middle board (60 wide): the head's words one under another, the small line at the foot
+		double hz = 136;
+		for (int i = 0; i < hw.Size(); i++) { Sign(signHead, hw[i], 0, hz, 11, "Y", 50); hz -= 14; }
+		Sign(signHead, uSub, 0, 84, 6, "W", 50);
+		signPick = uPick;
+		Board(signLeft, BOARD_LX, uLeft1, uLeft2, uLeft3, uPick == 0 ? "W" : "G");
+		Board(signRight, BOARD_RX, uRight1, uRight2, uRight3, uPick == 1 ? "W" : "R");
 	}
 
 	// ---- what the two alcoves hold
@@ -309,7 +286,6 @@ class RSQAS_Handler : EventHandler
 			return;
 		}
 		// THE ROOM
-		Paint();
 		if (run.valid && run.state == RSQAS_Run.CLEARED)
 		{
 			// the map just played is counted
@@ -393,12 +369,7 @@ class RSQAS_Handler : EventHandler
 		else if (side >= 0) dwellTics++;
 		uPick = side;
 		uFill = side >= 0 ? clamp(double(dwellTics) / DWELL, 0, 1) : 0;
-		if (side != signPick)
-		{
-			Tint(signLeft, side == 0 ? C_PICK : C_LEFT);
-			Tint(signRight, side == 1 ? C_PICK : C_RIGHT);
-			signPick = side;
-		}
+		if (side != signPick) Signs();
 		if (side >= 0 && dwellTics >= DWELL) Go(side == 1);
 	}
 

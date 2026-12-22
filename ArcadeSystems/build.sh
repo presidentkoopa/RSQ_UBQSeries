@@ -2,4 +2,4 @@
 # build.sh -- pack RSQ_ArcadeSystems.pk3 (explicit include list, as tools/build_all.py and build_all.sh).
 # Run tools/arcade/mkroom.py first if the room changed: maps/ is generated.
 cd "$(dirname "$0")" && rm -f RSQ_ArcadeSystems.pk3 && \
-zip -q -r -X RSQ_ArcadeSystems.pk3 zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt README.md CREDITS.txt language.rstips zscript maps && echo "built RSQ_ArcadeSystems.pk3"
+zip -q -r -X RSQ_ArcadeSystems.pk3 zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt README.md CREDITS.txt ANIMDEFS.txt language.rstips zscript maps textures flats graphics && echo "built RSQ_ArcadeSystems.pk3"

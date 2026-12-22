@@ -1,0 +1,59 @@
+# TOOL ONLY. Writes RSQ Arcade Systems' own small art:
+#   ArcadeSystems/graphics/rsqas/RQA<c>nnn.png   the series' Score Small letters (Visual Rewards' QWSWnnn, the letters the
+#                                                Tutorial's boards are drawn in) in four colours: W white, G green, R red,
+#                                                Y gold. The room's signs are made of them, a letter an actor.
+#   ArcadeSystems/textures/rsqas/RQACnn.png      flat colours for the colour lines: 00 white, 01 green, 02 red, 03 gold
+#   ArcadeSystems/textures/rsqas/RQABRD.png      a board (640 x 320, 4 pixels a map unit: 160 x 80): black, a white frame
+#   ArcadeSystems/textures/rsqas/RQABHD.png      the narrow middle board (240 x 320: 60 x 80)
+#   python3 tools/arcade/gen_art.py
+import glob
+import os
+
+from PIL import Image, ImageDraw
+
+HUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+MOD = os.path.join(HUB, 'ArcadeSystems')
+COLOURS = {'W': (255, 255, 255), 'G': (64, 255, 128), 'R': (255, 96, 48), 'Y': (255, 208, 64)}
+FLAT = {0: (255, 255, 255), 1: (64, 255, 128), 2: (255, 96, 48), 3: (255, 208, 64)}
+
+
+def tinted(g, rgb):
+    px = g.load()
+    out = Image.new('RGBA', g.size)
+    op = out.load()
+    for y in range(g.size[1]):
+        for x in range(g.size[0]):
+            r, gg, b, a = px[x, y]
+            l = min(1.0, max(r, gg, b) / 255.0 * 1.35)
+            op[x, y] = (int(rgb[0] * l), int(rgb[1] * l), int(rgb[2] * l), a)
+    return out
+
+
+def board(w, h):
+    im = Image.new('RGB', (w, h), (10, 8, 14))
+    d = ImageDraw.Draw(im)
+    d.rectangle((6, 6, w - 7, h - 7), outline=(240, 240, 240), width=4)
+    return im
+
+
+def main():
+    gdir = os.path.join(MOD, 'graphics', 'rsqas')
+    tdir = os.path.join(MOD, 'textures', 'rsqas')
+    os.makedirs(gdir, exist_ok=True)
+    os.makedirs(tdir, exist_ok=True)
+    n = 0
+    for f in sorted(glob.glob(os.path.join(HUB, 'VisualRewards', 'pk3', 'graphics', 'rsqvrwf', 'QWSW*.png'))):
+        code = os.path.basename(f)[4:7]
+        g = Image.open(f).convert('RGBA')
+        for c, rgb in COLOURS.items():
+            tinted(g, rgb).save(os.path.join(gdir, 'RQA%s%s.png' % (c, code)))
+            n += 1
+    for k, rgb in FLAT.items():
+        Image.new('RGB', (64, 16), rgb).save(os.path.join(tdir, 'RQAC%02d.png' % k))
+    board(640, 320).save(os.path.join(tdir, 'RQABRD.png'))
+    board(240, 320).save(os.path.join(tdir, 'RQABHD.png'))
+    print('wrote', n, 'letters, 4 colours, 2 boards')
+
+
+if __name__ == '__main__':
+    main()
