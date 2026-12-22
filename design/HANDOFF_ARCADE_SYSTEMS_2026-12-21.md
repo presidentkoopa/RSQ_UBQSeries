@@ -299,6 +299,17 @@
 >   game....."**. Reworked: thin lines run in, one hard drop, one ring along the floor, SAVED typed in in the continue screen's
 >   letters. The save is still 26 tics after the touch; the whole of it is 3.3 s. Rule for anything after this: no rainbow
 >   words, no confetti, no spinning, no bouncing letters. The card itself (his render 26) and its three resting rings are kept.
+> - 2026-12-22 03:55 **SLAP TO SAVE** (`memcard.zs`; owner 03:28: "the player should be able to physically slap the card to spin
+>   in around, saving the game in a new slot without menus. the expression can be ouch face o[r] grinning face and the background
+>   behind the head can have some spin or life to it"). Replaces the touch. `Feel()` reads each hand against his feet over two tics
+>   and sweeps it (and 7 units ahead of it) through the card: over 1.25 units a tic it is a `Slap` (spin from the swing's speed
+>   and side, the save asked for in the same tic), under it a push that saves nothing. OUCH while it spins, the grin when it has come
+>   round; each slap within 12 s of the last takes him one down the status bar's five faces, and he heals. Every save is a new
+>   numbered file: `MEMORY CARD 01  STAGE 2/5  SEED 001221`; there is no limit on how many. Sounds for him to find:
+>   `rsqas/cardslap`, `rsqas/cardouch`, `rsqas/cardsaved`. Pieces that turn with the card must have their own middle on its axis
+>   (TEXTURES.txt, grAb): the engine moves an off-centre piece along a straight line between tics and it sinks into the card.
+>   Rig: made up swings from both sides, a slow hand, still hands resting on it, 17 slaps = 17 saves, a load, route, straight run.
+>   **How hard a real slap has to be is a guess** (`FAST`): nobody has done it with a real arm yet.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

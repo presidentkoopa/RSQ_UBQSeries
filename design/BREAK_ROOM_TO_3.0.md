@@ -20,7 +20,7 @@ The board is a picture: nothing on it can be touched. You pick a map by walking 
 Sources: `RSQ_EngineSurvey` QZD_17.3 surveys 06, 19 (§11), 22; UZDXREMA reports 04, 05, 06, 11. All read from code there, none
 of it run by us.
 
-**Built since (2026-12-22 02:20): the memory card**, floating on the stand's right: touch it and the run is saved. It is the first
+**Built since (2026-12-22 02:20): the memory card**, floating on the stand's right: slap it and the run is saved in a new slot. It is the first
 thing in the room a hand can touch, and its touch code is what the steps below would use.
 
 ## The steps, on QuestZDoom

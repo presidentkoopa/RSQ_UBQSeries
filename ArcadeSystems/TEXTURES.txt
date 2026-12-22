@@ -1,0 +1,27 @@
+// THE MEMORY CARD'S FACES (zscript/rsqas/memcard.zs): the status bar's own, whichever game is loaded, stood on the middle of their
+// lower edge, so that they turn on the card's axis. Nothing of the pictures is in this file. Written by hand once from Doom II's sizes.
+Graphic "RQST00", 36, 32 { Offset 18, 32 Patch "STFST00", 6, 3 }
+Graphic "RQST01", 36, 32 { Offset 18, 32 Patch "STFST01", 6, 3 }
+Graphic "RQST02", 36, 32 { Offset 18, 32 Patch "STFST02", 6, 3 }
+Graphic "RQST10", 36, 32 { Offset 18, 32 Patch "STFST10", 6, 3 }
+Graphic "RQST11", 36, 32 { Offset 18, 32 Patch "STFST11", 6, 3 }
+Graphic "RQST12", 36, 32 { Offset 18, 32 Patch "STFST12", 6, 3 }
+Graphic "RQST20", 36, 32 { Offset 18, 32 Patch "STFST20", 6, 2 }
+Graphic "RQST21", 36, 32 { Offset 18, 32 Patch "STFST21", 6, 2 }
+Graphic "RQST22", 36, 32 { Offset 18, 32 Patch "STFST22", 6, 2 }
+Graphic "RQST30", 36, 32 { Offset 18, 32 Patch "STFST30", 6, 1 }
+Graphic "RQST31", 36, 32 { Offset 18, 32 Patch "STFST31", 6, 1 }
+Graphic "RQST32", 36, 32 { Offset 18, 32 Patch "STFST32", 6, 1 }
+Graphic "RQST40", 36, 32 { Offset 18, 32 Patch "STFST40", 6, 1 }
+Graphic "RQST41", 36, 32 { Offset 18, 32 Patch "STFST41", 6, 1 }
+Graphic "RQST42", 36, 32 { Offset 18, 32 Patch "STFST42", 6, 1 }
+Graphic "RQOUCH0", 36, 32 { Offset 18, 32 Patch "STFOUCH0", 6, 1 }
+Graphic "RQOUCH1", 36, 32 { Offset 18, 32 Patch "STFOUCH1", 6, 1 }
+Graphic "RQOUCH2", 36, 32 { Offset 18, 32 Patch "STFOUCH2", 6, 1 }
+Graphic "RQOUCH3", 36, 32 { Offset 18, 32 Patch "STFOUCH3", 6, 1 }
+Graphic "RQOUCH4", 36, 32 { Offset 18, 32 Patch "STFOUCH4", 6, 1 }
+Graphic "RQEVL0", 36, 32 { Offset 18, 32 Patch "STFEVL0", 6, 2 }
+Graphic "RQEVL1", 36, 32 { Offset 18, 32 Patch "STFEVL1", 6, 2 }
+Graphic "RQEVL2", 36, 32 { Offset 18, 32 Patch "STFEVL2", 6, 2 }
+Graphic "RQEVL3", 36, 32 { Offset 18, 32 Patch "STFEVL3", 6, 2 }
+Graphic "RQEVL4", 36, 32 { Offset 18, 32 Patch "STFEVL4", 6, 2 }

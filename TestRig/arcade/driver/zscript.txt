@@ -23,8 +23,21 @@ class RSQAST_Driver : EventHandler
 			let at = CVar.FindCVar("rsqast_at");
 			if (level.maptime == 30 && at && at.GetString() != "") { Array<String> f; at.GetString().Split(f, ","); if (f.Size() == 3) { mo.SetOrigin((f[0].ToDouble(), f[1].ToDouble(), mo.pos.z), false); mo.angle = f[2].ToDouble(); mo.A_SetAngle(f[2].ToDouble()); } }
 			// rsqast_card n: at tic n of the room the memory card is touched (the rig has no hands); it prints what it did
+			// (a made up hand swings across the card, from his right to his left, rsqast_swing units a tic, and in at it a little)
 			let ct = CVar.FindCVar("rsqast_card");
-			if (ct && ct.GetInt() > 0 && level.maptime == ct.GetInt()) { let mc = RSQAS_MemCardRoom(EventHandler.Find("RSQAS_MemCardRoom")); if (mc) { Console.Printf("RSQAST touches the card (phase %d)", mc.phase); mc.Begin(); } }
+			let mc = RSQAS_MemCardRoom(EventHandler.Find("RSQAS_MemCardRoom"));
+			int sw = ct ? level.maptime - ct.GetInt() : -1;
+			// rsqast_again n: and again every n tics, the other way each time
+			int again = CVar.FindCVar("rsqast_again").GetInt(), nth = 0;
+			if (again > 0 && sw >= 0) { nth = sw / again; sw %= again; }
+			if (mc && ct && ct.GetInt() > 0 && sw >= 0 && sw < 24)
+			{
+				double go = CVar.FindCVar("rsqast_swing").GetFloat(); if (go > 10) go = 10 - go;
+				if (nth & 1) go = -go;      // (over 10: the other way)
+				mc.Feel(2, (64 + 10 * abs(go) / go - (sw - 6) * go, -101, 48 + 34), mo.pos, 90, 0);
+				if (sw == 0) Console.Printf("RSQAST swings at the card, %.1f a tic", go);
+				if (sw == 23) Console.Printf("RSQAST card: phase %d, rate %.1f, turn %.1f, hurt %d", mc.phase, mc.rate, mc.spun, mc.hurt);
+			}
 			if (level.maptime == 60) Console.Printf("RSQAST hands: real %d, main %.1f %.1f %.1f, off %.1f %.1f %.1f, him %.1f %.1f %.1f", mo.OverrideAttackPosDir, mo.AttackPos.x, mo.AttackPos.y, mo.AttackPos.z, mo.OffhandPos.x, mo.OffhandPos.y, mo.OffhandPos.z, mo.pos.x, mo.pos.y, mo.pos.z);
 			if (level.maptime != 70) return;
 			String p = CVar.FindCVar("rsqast_picks").GetString();

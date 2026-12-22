@@ -99,6 +99,29 @@ def model():
     print('memory card', len(v), 'points', len(TRI), 'triangles')
 
 
+def bursts():
+    """RQMS<v|r><nn>: the window's sunburst turning, and a wave of light going out from behind his head. Fifteen pictures of
+    two degrees are one ray's width and its neighbour's: they run round without a seam."""
+    wd, hg = WX1 - WX0, WY1 - WY0; cx, cy = wd / 2 - .5, 25.5
+    for tag, lo, hi, hot in (('v', (74, 26, 158), (150, 82, 236), (214, 170, 255)), ('r', (168, 22, 10), (255, 104, 20), (255, 232, 120))):
+        for f in range(15):
+            im = np.zeros((hg, wd, 4), np.uint8); im[..., 3] = 255
+            for y in range(hg):
+                for x in range(wd):
+                    r = math.hypot(x - cx, y - cy); an = math.degrees(math.atan2(y - cy, x - cx)) + f * 2
+                    c = np.array(hi if int(math.floor((an % 360) / 15)) & 1 else lo, float) * (1.12 - .5 * round(min(1, r / 40) * 5) / 5)
+                    w = ((r / 30 - f / 15) % 1.0)
+                    if w > .86: c = c + (np.array(hot) - c) * .5
+                    im[y, x, :3] = np.clip(c, 0, 255)
+            im[:2, :, :3] = (im[:2, :, :3] * .55).astype(np.uint8); im[:, :2, :3] = (im[:, :2, :3] * .7).astype(np.uint8)
+            grab(im, 'RQMS%s%02d.png' % (tag, f), wd // 2, 0)
+    for n in range(1, PINS + 1):                            # the first n contacts lit
+        im = np.zeros((10, 56, 4), np.uint8)
+        for i in range(n):
+            x = i * 7; im[:, x:x + 6] = (255, 226, 40, 255); im[0, x:x + 6] = (255, 255, 190, 255); im[:, x + 5] = (236, 150, 20, 255)
+        grab(im, 'RQMP%d.png' % n, 28, 0)
+
+
 def grab(im, name, ox, oy):
     f = os.path.join(MOD, 'graphics', 'rsqas', name); Image.fromarray(im, 'RGBA').save(f)
     b = open(f, 'rb').read(); c = b'grAb' + struct.pack('>ii', ox, oy)
@@ -118,4 +141,4 @@ def rings():
 
 
 if __name__ == '__main__':
-    skin(); model(); rings()
+    skin(); model(); rings(); bursts()
