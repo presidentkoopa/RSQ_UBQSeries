@@ -383,7 +383,7 @@ extend class RSTL_Handler
 		glFirst.Clear(); glCount.Clear(); glPos.Clear(); glCol.Clear();
 		glSecFirst.Clear(); glSecCount.Clear(); glSecs.Clear(); glMap.Clear();
 		glOpFirst.Clear(); glOpCount.Clear(); glOpKey.Clear(); glOpVal.Clear();
-		glJob = 0; glSerial++;
+		glJob = 0; glSerial++; giveN++;
 	}
 
 	// the heights of a cell's sectors, as one number: it changes when a door or a lift moves
@@ -487,13 +487,16 @@ extend class RSTL_Handler
 		// a cell whose floors or ceilings moved is worked out again (its old picture stays up meanwhile)
 		if (level.maptime % 35 == 11)
 			for (int t = 0; t < glKey.Size(); t++)
-				if (glState[t] == 1 && glSecCount[t] && GlowSum(t) != glSum[t]) glState[t] = 0;
+				if (glState[t] == 1 && glSecCount[t] && GlowSum(t) != glSum[t]) { glState[t] = 0; giveN++; }
 		if (!glJob) GlowGive();
 		if (glJob) GlowStep();
 	}
 
+	transient int glIdle, glIdleN;
 	void GlowGive()
 	{
+		int cells = PlayerCells(SHEET);
+		if (glIdle == cells && glIdleN == giveN + 1) return;
 		int best = 1000, bx = 0, by = 0, bt = -1;
 		for (int p = 0; p < MAXPLAYERS; p++)
 		{
@@ -511,7 +514,7 @@ extend class RSTL_Handler
 					best = d; bx = pcx + dx; by = pcy + dy; bt = t;
 				}
 		}
-		if (best >= 1000) return;
+		if (best >= 1000) { glIdle = cells; glIdleN = giveN + 1; return; }
 		if (bt < 0)
 		{
 			bt = glKey.Size();

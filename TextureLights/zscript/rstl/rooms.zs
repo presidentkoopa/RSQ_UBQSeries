@@ -71,7 +71,7 @@ extend class RSTL_Handler
 		rmTKey.Clear(); rmTCx.Clear(); rmTCy.Clear(); rmTState.Clear(); rmTVer.Clear(); rmTFirst.Clear(); rmTCount.Clear();
 		rmTSum.Clear(); rmTSecFirst.Clear(); rmTSecCount.Clear(); rmTSecs.Clear();
 		rmPos.Clear(); rmCol.Clear(); rmTMap.Clear();
-		rmSerial++;
+		rmSerial++; giveN++;
 	}
 
 	static bool RoomShut(Sector o)
@@ -291,14 +291,17 @@ extend class RSTL_Handler
 		if (!tracer) tracer = new("LineTracer");
 		if (level.maptime % 35 == 5)
 			for (int t = 0; t < rmTKey.Size(); t++)
-				if (rmTState[t] == 1 && rmTSecCount[t] && t != rmJob - 1 && RoomSum(t) != rmTSum[t]) { rmTState[t] = 0; rmTSum[t] = RoomSum(t); }
+				if (rmTState[t] == 1 && rmTSecCount[t] && t != rmJob - 1 && RoomSum(t) != rmTSum[t]) { rmTState[t] = 0; giveN++; rmTSum[t] = RoomSum(t); }
 		if (!rmJob) RoomGive();
 		if (rmJob) RoomStep();
 	}
 
 	// The nearest cell to a player that has no picture yet.
+	transient int rmIdle, rmIdleN;
 	void RoomGive()
 	{
+		int cells = PlayerCells(SHEET);
+		if (rmIdle == cells && rmIdleN == giveN + 1) return;
 		int best = 1000, bx = 0, by = 0, bt = -1;
 		for (int p = 0; p < MAXPLAYERS; p++)
 		{
@@ -316,7 +319,7 @@ extend class RSTL_Handler
 					best = d; bx = pcx + dx; by = pcy + dy; bt = tt;
 				}
 		}
-		if (best >= 1000) return;
+		if (best >= 1000) { rmIdle = cells; rmIdleN = giveN + 1; return; }
 		if (bt >= 0) { rmJob = bt + 1; rmStage = 0; rmAt = 0; return; }
 		int t = rmTKey.Size();
 		int key = ((bx + 128) & 255) | (((by + 128) & 255) << 8);

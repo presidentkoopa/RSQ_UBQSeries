@@ -108,6 +108,7 @@ extend class RSTL_Handler
 			return s;
 		}
 		int s = sKey.Size();
+		giveN++;
 		sKey.Push(key); sOx.Push(ox); sOy.Push(oy); sOz.Push(oz); sUx.Push(ux); sUy.Push(uy); sRef.Push(ref); sLamp0.Push(lamp);
 		sState.Push(0); sRunFirst.Push(0); sRunCount.Push(0); sTile.Push(-1);
 		sRun2First.Push(0); sRun2Count.Push(0); sVer.Push(0);
@@ -217,7 +218,7 @@ extend class RSTL_Handler
 	// again the next time it is wanted.
 	void Stale(int s)
 	{
-		sState[s] = 0;
+		sState[s] = 0; giveN++;
 		if (sVer[s] > 0) { sVer[s] = -sVer[s]; fldSerial++; }
 		if (sTile[s] >= 0) Release(sTile[s]);
 		if (jOn && jSheet == s) jOn = false;
@@ -227,7 +228,7 @@ extend class RSTL_Handler
 	// (sheets.zs JobStep's end tells the painter to paint it again). Window sheets use it on a change of the sky.
 	void Rework(int s)
 	{
-		sState[s] = 0;
+		sState[s] = 0; giveN++;
 		if (jOn && jSheet == s) jOn = false;
 	}
 

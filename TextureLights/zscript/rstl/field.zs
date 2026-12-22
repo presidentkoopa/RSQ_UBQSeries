@@ -58,11 +58,14 @@ extend class RSTL_Handler
 	int mTnt;                       // the empty sprite's index + 1 (0: not asked yet)
 
 	// The nearest floor sheet in range that has no picture is worked out next. No canvas count to respect here.
+	transient int gfIdle, gfIdleN; transient double gfIdleR;
 	void GiveField()
 	{
+		int cells = PlayerCells(64);
+		if (gfIdle == cells && gfIdleN == giveN + 1 && gfIdleR == rstl_range + (rstl_pools ? 100000 : 0)) return;
 		for (int k = 0; k < SMAX; k++) if (tSheet[k]) Release(k);
 		if (jOn || !rstl_pools) return;
-		double range = rstl_range + 300; range *= range;
+		double range = rstl_range + 392; range *= range;      // (300, and as far as one square's walk reaches)
 		int best = -1; double bd = range;
 		for (int s = 0; s < sKey.Size(); s++)
 		{
@@ -71,6 +74,7 @@ extend class RSTL_Handler
 			if (d < bd) { bd = d; best = s; }
 		}
 		if (best >= 0) StartJob(best);
+		else { gfIdle = cells; gfIdleN = giveN + 1; gfIdleR = rstl_range + (rstl_pools ? 100000 : 0); }
 	}
 
 	override void WorldThingSpawned(WorldEvent e)

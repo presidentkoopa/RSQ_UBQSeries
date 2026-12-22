@@ -19,17 +19,44 @@ extend class RSTL_Handler
 		return best;
 	}
 
+	// A SEARCH THAT FOUND NOTHING SLEEPS (rebuild 2026-12-22): the four searches for work near a player (the next sheet, the next room
+	// picture, the next glow cell, the lamps to look at) went over everything every tic, though once the ground round him
+	// is done there is nothing to find until he moves on or something is taken back. giveN goes up whenever something becomes
+	// work again; PlayerCells changes when a player steps into another square.
+	transient int giveN;
+	int PlayerCells(double grid)
+	{
+		int h = 7;
+		for (int p = 0; p < MAXPLAYERS; p++)
+			if (playeringame[p] && players[p].mo) h = h * 40503 + (p + 1) * 911 + int(floor(players[p].mo.pos.x / grid)) * 7919 + int(floor(players[p].mo.pos.y / grid)) * 104729;
+		return h;
+	}
+
+	// the lamps a player could see change: made again when he has moved 64 units, or a lamp was added or went out
+	transient Array<int> swNear;
+	transient int swCells, swN; transient double swRange;
+
 	// A slice of the lamps a tic: what can change near a player is checked (the wall's texture, a ceiling that moved).
 	void Sweep()
 	{
 		int n = rX.Size();
 		if (!n) return;
 		double on = rstl_range; on *= on;
-		int todo = min(n, SWEEP_N);
+		int cells = PlayerCells(64);
+		if (cells != swCells || swN != n || swRange != on)
+		{
+			swCells = cells; swN = n; swRange = on;
+			swNear.Clear();
+			double far = rstl_range + 92; far *= far;      // (as far as one square's walk reaches past the range)
+			for (int i = 0; i < n; i++) if (!(rFlags[i] & (F_DEAD | F_THING)) && Near2(i) <= far) swNear.Push(i);
+		}
+		// each lamp as often as when all of them were gone over: SWEEP_N of the map's lamps a tic
+		int m = swNear.Size();
+		int todo = n <= SWEEP_N ? m : min(m, (m * SWEEP_N + n - 1) / n);
 		for (int c = 0; c < todo; c++)
 		{
-			int i = sweepAt;
-			if (++sweepAt >= n) sweepAt = 0;
+			if (sweepAt >= m) sweepAt = 0;
+			int i = swNear[sweepAt++];
 			int fl = rFlags[i];
 			if ((fl & F_DEAD) || (fl & F_THING) || Near2(i) > on) continue;      // (a lamp that is a thing: things.zs keeps it)
 			// still the texture it was read from?
@@ -181,6 +208,7 @@ extend class RSTL_Handler
 		int fm = FieldMode() ? 1 : 2;
 		if (fm != lastFieldMode)
 		{
+			giveN++;
 			if (lastFieldMode) for (int p = 0; p < pwS.Size(); p++) if (sState[pwS[p]]) Stale(pwS[p]);
 			lastFieldMode = fm;
 		}
