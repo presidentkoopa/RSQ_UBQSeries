@@ -366,3 +366,16 @@ No alarm is set. If one fires anyway: fetch every repo, look for new commits tha
   t_load live clean. COULD NOT be put on his Desktop: "device disk full". It is in the chat as a file.
 - Jones: RSQ_Jones main pk3/ (body); tools/pack.py output = same file as test2 on his Desktop. Weapons session makes the full pack.
 - BJ: Wolf qzd-reload 6487b3d; build RSQBW-test39 on the `builds` branch (d6b79cf), two 7z parts, test38 untouched.
+
+## 2026-12-22 ~03:30 his time -- "ensure we have the avatars and weaponsets together, i can't risk losing this work"
+- UBQSeries: branch rsq-avatar-holsters (10 commits of RSQ Avatar work by another session: Avatar as its own mod + holsters)
+  was NOT on main. MERGED into main e315431b99 (no conflicts; stamp.py entry -> Avatar/zscript/rsqtr/handsync.zs, tips
+  regenerated, build_all leaves Avatar/bd22 out). Rig: Avatar alone + BD22 add-on OK. RSQ_Avatar.pk3 rebuilt (7 MB now).
+- Safety copies: branches safe-2026-12-22/<branch> on GitHub for every default branch and every branch holding work not on
+  it (tags are refused by the session's git proxy; branches work). UBQ 10, SPO 2, Castlevania 6, Jones 3, Wolf 4.
+- Built packs with body + weapons now on GitHub in every repo: UBQ pk3/, SPO releases/, Wolf builds (test39, test40 by
+  another session), Castlevania NEW `builds` branch (1K pack, two 7z parts, from 77d2f5a), Jones NEW `builds` branch
+  (full pack 23 MB from 3e4c7b9, built here with weapons/jones.build; jones.check NOT run).
+- Other lanes' unfinished work still on their own branches (all carry the avatar): Jones weapons/batch-2, weapons/magazine-guns;
+  Wolf forged-wave1; Castlevania forge2-materials. Not merged: marked unfinished by their sessions, lanes active.
+- His Desktop drive is FULL (commit refused). Delete question unanswered.
