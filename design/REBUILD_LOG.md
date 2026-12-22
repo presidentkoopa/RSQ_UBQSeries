@@ -231,3 +231,9 @@
 - 22:30 FOUND: the Avatar's holster code was the Tactical Rig of rsq-avatar (18:06), OLDER than this lane's Rig (which already had Name n, the keeper changes, and today's 1B). Merged this lane's Rig work into the Avatar's copy, three-way, one trivial conflict. Pushed (av9, av9a clean; not timed).
   LESSON: before optimizing a copy, diff it against its source.
 - 22:36 Owner: where are we on the work order; "both, get the fuck going" = finish the Avatar merge (done) and go to the lighting (step 3).
+- 22:45 (local) PIECE 3, THE LIGHTING, STARTED (reading; nothing changed yet). Read: handoff 4.4, blueprint section 8, tools/field/build_field.py's main sequence, field.glsl RF_Post / RF_PostLight / RF_Line.
+  My own baseline on his PC (16:23): the field 4.5 ms; by part (two launches): line glow 1.2/1.7, ledge lines 0.7/1.5, corner lines 0.85/1.2, GITD neon 1.0/0.8, color band 0.8/0.8. Dust and smoke: nothing measurable.
+  The main sequence per pixel (build_field.py:69-95): Marks, Power, Halo, Out, Glow (band), Band, BlendBand, All, Wet, Dark, then the three line makers (Upright on walls, Ledge on walls, FlatEdge on floors/ceilings), then PostLight if line glow > 0, then Dust, Smoke, Haze.
+  PostLight already leaves early (off, far from the eye, no glow on a wall, farther than 40 units from a corner); RF_Post costs 4 fetches before it can say "far".
+  PLAN: (1) get the exact-picture proof going on the rig (tools/costrig/twin.sh DIFF=1, run1..5.py) with the pack built by mklight.py; (2) one candidate at a time, proven pixel-equal; (3) batches on his PC (sl_job gpu/feat) for the milliseconds, only when he is not playing. The rig's software renderer cannot time a graphics card.
+  RSQTEST holds the Avatar build 11fb32114; branch head is d9715dabd (Name fix + lane merge): not redelivered.
