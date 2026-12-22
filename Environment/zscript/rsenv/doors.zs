@@ -103,13 +103,13 @@ class RSEnv_Service : Service
 
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		if (request ~== "version") return 4;
+		if (request ~== "version") return 5;
 		return Outside(request);
 	}
 
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		if (request ~== "version") return 4;
+		if (request ~== "version") return 5;
 		return Outside(request);
 	}
 
@@ -130,6 +130,8 @@ class RSEnv_Service : Service
 	{
 		let h = RSEnv_WeatherHandler(StaticEventHandler.Find("RSEnv_WeatherHandler"));
 		if (!h || !h.def) return -1;
+		// "now" (version 5): what the lighting asks every tic, in one answer: 1 outside, + 2 x flash (0 to 127), + 256 x tear
+		if (request ~== "now") return (h.oOn ? 1 : 0) | (clamp(h.flashT, 0, 127) << 1) | (clamp(h.tearT, 0, 0xFFFF) << 8);
 		if (request ~== "outside") return h.oOn ? 1 : 0;
 		if (request ~== "sky.light") return int(h.oLight * 1000);
 		if (request ~== "sky.color") return h.oSkyCol;

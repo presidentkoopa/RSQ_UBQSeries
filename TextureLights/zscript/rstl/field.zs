@@ -220,6 +220,8 @@ extend class RSTL_Handler
 	}
 	ui transient int fTile, fA4, fSwLast, fSw2Last, fSw3Last, fSw4Last, fSw5Last, fSw6Last, fSk9Last, fSk10Last, fSk11Last, fSk12Last, fSk13Last, fSk14Last, fSk15Last, fSk16Last, fSk17Last, fSk18Last, fEyeLast, fTmN, fGrpLast[256], fGrpN;
 	ui transient Array<int> fA3;
+	ui transient double fDoorD[256];
+	ui transient int fGrpLL[256]; ui transient double fGrpK;      // each bright room's light level as last painted, and Room Tint then
 	ui transient int fDoorLast[256], fSkyLast, fSunLast, fFlashLast;
 	ui transient Service fEnv;
 	ui transient bool fEnvAsked;
@@ -265,6 +267,19 @@ extend class RSTL_Handler
 	//                light when it was worked out, / 2
 	//   row 3   x = the same: red = the light round it, green = how high its ceiling lamps hang (z / 8 + 128; 255 none),
 	//                blue = its own light level when it was worked out
+	// WHAT THE SKY DOES, asked of RSQ Environment by name. Every question costs it a walk through its list of names, and there were
+	// twenty a tic (most of what this function cost). Now: a flash and a tear every tic, in one question; everything else moves over
+	// seconds and is asked four questions a tic, so each is at most three tics old. (An older Environment has no "now".)
+	enum EEnvAsk { EA_SPILL, EA_SUN, EA_SKYCOL, EA_SUNCOL, EA_YAW, EA_PITCH, EA_WET, EA_DAY, EA_HAZE, EA_HAZECOL, EA_FALL, EA_FALLAMT, EA_SNOW, EA_N };
+	ui transient int eV[EA_N], eAt, eNew;
+	ui void EnvAsk()
+	{
+		static const String Q[] = { "spill.strength", "sun.strength", "sky.color", "sun.color", "sun.yaw", "sun.pitch", "wet", "day.time", "haze", "haze.color", "fall", "fall.amount", "snow" };
+		int m = 4;
+		if (!eNew) { eNew = fEnv.GetIntUI("version") >= 5 ? 2 : 1; m = EA_N; }      // the first time: all of them
+		for (int k = 0; k < m; k++) { eV[eAt] = fEnv.GetIntUI(Q[eAt]); if (++eAt >= EA_N) eAt = 0; }
+	}
+
 	ui void HeaderPaint()
 	{
 		if (!fEnvAsked)
@@ -275,19 +290,25 @@ extend class RSTL_Handler
 			while (s = it.Next()) if (s.GetClassName() == 'RSEnv_Service') fEnv = s;
 		}
 		int sky = 0, sun = 0, flash = 0;
-		if (fEnv && rstl_windows && fEnv.GetIntUI("outside") == 1)
+		int now = 0;
+		if (fEnv)
+		{
+			EnvAsk();
+			now = eNew == 2 ? max(0, fEnv.GetIntUI("now")) : (fEnv.GetIntUI("outside") == 1 ? 1 : 0) | (clamp(fEnv.GetIntUI("flash"), 0, 127) << 1) | (clamp(fEnv.GetIntUI("tear"), 0, 0xFFFF) << 8);
+		}
+		if (rstl_windows && (now & 1))
 		{
 			double k = clamp(rstl_winbright, 0.0, 2.0);
-			double sp = clamp(fEnv.GetIntUI("spill.strength") / 1000.0, 0.0, 1.0) * 1.6 * k / 4.0;
-			double su = clamp(fEnv.GetIntUI("sun.strength") / 1000.0, 0.0, 1.0) * 0.5 * k / 2.0;
-			int sc = fEnv.GetIntUI("sky.color"), uc = fEnv.GetIntUI("sun.color");
+			double sp = clamp(eV[EA_SPILL] / 1000.0, 0.0, 1.0) * 1.6 * k / 4.0;
+			double su = clamp(eV[EA_SUN] / 1000.0, 0.0, 1.0) * 0.5 * k / 2.0;
+			int sc = eV[EA_SKYCOL], uc = eV[EA_SUNCOL];
 			sky = (int(((sc >> 16) & 255) * sp) << 16) | (int(((sc >> 8) & 255) * sp) << 8) | int((sc & 255) * sp);
 			sun = (int(((uc >> 16) & 255) * su) << 16) | (int(((uc >> 8) & 255) * su) << 8) | int((uc & 255) * su);
-			flash = clamp(fEnv.GetIntUI("flash"), 0, 8) * 31;
+			flash = clamp((now >> 1) & 127, 0, 8) * 31;
 			// THE DEIMOS TEAR AS A REAL LIGHT (the weather plan's 5): while the sky is torn the light it sends through
 			// every window and doorway is Hell's red, strong, and it beats (the tear has a heartbeat). The sky's light is
 			// one number for the whole map, so this costs one fill a tic for the half second it lasts.
-			int tear = fEnv.GetIntUI("tear");
+			int tear = now >> 8;
 			if (tear > 0)
 			{
 				double tb = (0.8 + 0.2 * sin(level.maptime * 40.0)) * clamp(k, 0.5, 1.0);      // (about five times a clear day's spill: it floods the room)
@@ -303,6 +324,10 @@ extend class RSTL_Handler
 		int nd = min(dSec.Size(), 255);
 		for (int d = 0; d < nd; d++)
 		{
+			Sector ds = level.sectors[dSec[d]];
+			double dz = ds.ceilingplane.D * 3.0 + ds.floorplane.D;      // (a door that did not move stands as it stood)
+			if (dz == fDoorD[d + 1] && fDoorLast[d + 1] >= 0) continue;
+			fDoorD[d + 1] = dz;
 			int v = int(DoorOpen(d) * 255);
 			if (v == fDoorLast[d + 1]) continue;
 			fDoorLast[d + 1] = v;
@@ -342,17 +367,17 @@ extend class RSTL_Handler
 		int sk10 = 0, sk11 = 0, sk12 = 0, sk13 = 0;
 		if (fEnv)
 		{
-			double sy = fEnv.GetIntUI("sun.yaw") / 10.0, sp2 = fEnv.GetIntUI("sun.pitch") / 10.0;
+			double sy = eV[EA_YAW] / 10.0, sp2 = eV[EA_PITCH] / 10.0;
 			sy -= floor(sy / 360.0) * 360.0;
-			sk10 = (clamp(int(sy * 255 / 360), 0, 255) << 16) | (clamp(int(sp2 * 255 / 90), 0, 255) << 8) | clamp(fEnv.GetIntUI("sun.strength") * 255 / 1000, 0, 255);
-			sk11 = (clamp(int(fEnv.GetIntUI("wet") * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255) << 16) | (clamp(fEnv.GetIntUI("day.time") * 60 + 20, 0, 255) << 8)
-				| clamp(int(max(0, fEnv.GetIntUI("haze")) * 4 * clamp(rstl_haze, 0.0, 1.0) * 255 / 1000), 0, 255);      // blue: THE AIR's haze (x12: its color)
-			sk12 = max(0, fEnv.GetIntUI("haze.color")) & 0xFFFFFF;
+			sk10 = (clamp(int(sy * 255 / 360), 0, 255) << 16) | (clamp(int(sp2 * 255 / 90), 0, 255) << 8) | clamp(eV[EA_SUN] * 255 / 1000, 0, 255);
+			sk11 = (clamp(int(eV[EA_WET] * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255) << 16) | (clamp(eV[EA_DAY] * 60 + 20, 0, 255) << 8)
+				| clamp(int(max(0, eV[EA_HAZE]) * 4 * clamp(rstl_haze, 0.0, 1.0) * 255 / 1000), 0, 255);      // blue: THE AIR's haze (x12: its color)
+			sk12 = max(0, eV[EA_HAZECOL]) & 0xFFFFFF;
 			// x13: WHAT FALLS under the open sky (RSQ Environment's "fall": 1 rain 2 snow 3 ash 4 blood rain 5 dust) x 40 in
 			// red, how much of it in green: each liquid answers each in its own way (field.glsl RF_Wet)
 			// blue: how much snow has SETTLED on the open ground (Environment's "snow": it builds and melts slowly)
-			sk13 = (clamp(fEnv.GetIntUI("fall"), 0, 6) * 40 << 16) | (clamp(int(max(0, fEnv.GetIntUI("fall.amount")) * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255) << 8)
-				| clamp(int(max(0, fEnv.GetIntUI("snow")) * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255);
+			sk13 = (clamp(eV[EA_FALL], 0, 6) * 40 << 16) | (clamp(int(max(0, eV[EA_FALLAMT]) * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255) << 8)
+				| clamp(int(max(0, eV[EA_SNOW]) * clamp(rstl_wet, 0.0, 1.0) * 255 / 1000), 0, 255);
 		}
 		if (sk9 != fSk9Last) { fSk9Last = sk9; Fill(fCh, 9, 0, 10, 1, 0xFF000000 | sk9); }
 		if (sk10 != fSk10Last) { fSk10Last = sk10; Fill(fCh, 10, 0, 11, 1, 0xFF000000 | sk10); }
@@ -405,9 +430,13 @@ extend class RSTL_Handler
 		if (fGrpN != rmBuildN) { fGrpN = rmBuildN; for (int c = 0; c < 256; c++) fGrpLast[c] = -1; }
 		int ng = rmBuilt ? min(rmGL.Size(), 255) : 0;
 		double tk = clamp(rstl_roomtint, 0.0, 1.0);
+		if (tk != fGrpK) { fGrpK = tk; for (int c = 0; c < 256; c++) fGrpLL[c] = -1; }
 		for (int g = 0; g < ng; g++)
 		{
-			double f = clamp(level.sectors[rmGSec[g]].lightlevel / double(max(1, rmGL[g])), 0.0, 2.0) * 127.5;
+			int ll = level.sectors[rmGSec[g]].lightlevel;
+			if (rmGL[g] && ll == fGrpLL[g + 1] && fGrpLast[g + 1] != -1) continue;      // (a pool's color is Glow In The Dark's: asked every tic)
+			fGrpLL[g + 1] = ll;
+			double f = clamp(ll / double(max(1, rmGL[g])), 0.0, 2.0) * 127.5;
 			int col = rmGCol[g];
 			if (!rmGL[g])
 			{

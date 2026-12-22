@@ -1,0 +1,10 @@
+version "4.14"
+class EN7 : EventHandler
+{
+	override void WorldTick()
+	{
+		if (level.maptime < 160 || level.maptime % 90 != 0) return;
+		for (int i = 0; i < level.Lines.Size(); i++) { Line l = level.Lines[i]; int sp = l.special; if (sp == 12 || sp == 11 || sp == 13 || sp == 202 || sp == 62) l.Activate(players[0].mo, 0, SPAC_Use); }
+		for (int i = 0; i < level.Sectors.Size(); i += 5) level.Sectors[i].SetLightLevel(random[en7](60, 255));
+	}
+}
