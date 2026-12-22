@@ -176,6 +176,10 @@ class RS_RowM2_SeeingStars : RS_ScoreBonus
 	}
 }
 
+// Rows that are gone (2026-12-22), by name only: a game saved before then holds them, and will not load without the class.
+class RS_RowM2_Meteor : RS_ScoreBonus {}
+class RS_RowM2_StarPunch : RS_ScoreBonus {}
+
 // E12 DOWN FOR THE COUNT: a monster your Rifle Butt shove knocked down (Gun Bonsai VR; Melee's butt.knockdown tag) is
 // killed inside the chain's 3 s.
 class RS_RowM2_DownForTheCount : RS_ScoreBonus
