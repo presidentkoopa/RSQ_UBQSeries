@@ -195,3 +195,6 @@
   Model measured (torso.md3, cm from the neck at 1.60 m): belt z -50..-55 half-width 21.5, front 20.6; chest front 22-24; shoulder front 14-17. The Rig's default places already sit on that surface standing level (hips at the belt's front corner, shoulders on the front of the shoulder, chest 7 cm proud). So no default was moved.
   Pictures: chase camera is no use (shows the BD player, no rings); the mod's mirror with rsqtr_edit 1 shows the rings. qz_hmd positive pitch looks UP. /mnt/user-data/outputs/avatar_holsters_on_body.png: before and after look the same to the eye in that pose, as designed.
   Rig frame dumps lag the tics on this machine: one pose per run, take the last frame.
+- 22:10 RSQ Avatar step 3 TIMED (prof4, old d2ac401ab and new 9d2c35647 in turn o1 n1 n2 o2, hands posed apart, ms a tic idle, Linux rig): old 1.02, 1.08; new 0.98, 1.01. The pin costs nothing measurable (inside the run-to-run wobble).
+  RSQTR_Rig.WorldTick 0.73, 0.78 / 0.70, 0.72: still three quarters of the mod. That is the next piece (design/codereads/TacticalRig.md section 8). How: FIRST=<prof dir>/OPTB_Prof.pk3 must load before the timed pack.
+  Mod so far today, idle: 1.43 (the 'over' build at 20:02, different hand pose) -> about 1.0.
