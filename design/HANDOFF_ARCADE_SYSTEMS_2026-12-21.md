@@ -295,6 +295,10 @@
 >   controller; route 5 picks, clear, tally; straight MAP01 to MAP06. Not tested: a headset; the walk-up touch (the rig always has
 >   hands); a save made on a route map in the middle of a stage; the MEMORY CARD row on the title.
 > - The rig DOES have hands: they hang 10 in front of him, 8.5 to each side, 37 up (`rsqast_at` puts them on things).
+> - 02:28 of the memory card's first fanfare (letters in six colours, squares everywhere, a double spin): **"looks like a casino
+>   game....."**. Reworked: thin lines run in, one hard drop, one ring along the floor, SAVED typed in in the continue screen's
+>   letters. The save is still 26 tics after the touch; the whole of it is 3.3 s. Rule for anything after this: no rainbow
+>   words, no confetti, no spinning, no bouncing letters. The card itself (his render 26) and its three resting rings are kept.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

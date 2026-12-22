@@ -3,10 +3,12 @@
 //
 // It floats on the stand's right side in the break room and turns to whoever is in the room, Doom's own marine looking out
 // of its window. Touch it with either hand (without a headset: walk up against it) and it saves:
-//   0.0 s   squares of light fly in out of the room, into its contacts, which light one after another
-//   0.75 s  the save; he grins; the card hops and spins twice; three rings climb through it; the squares burst out of it;
-//           S A V E D lands letter by letter over it, and the stage under that
-//   4 s     it is as it was, and can be touched again once the hand has left it
+//   0.0 s   it snaps square to him; its data is written: thin lines of light run in to its contacts, which light in order
+//   0.75 s  the save, and it LANDS: the card drops hard and comes back up white hot, one ring goes out along the floor,
+//           he grins; SAVED types itself in over it in the continue screen's letters, and the stage under that
+//   3.3 s   it is as it was, and can be touched again once the hand has left it
+// (The first one had letters in six colours, squares flying everywhere and a double spin. Owner, 02:28: "looks like a casino
+// game". So: the card's own red and gold and white, one blow, no bounce, no spin, no confetti.)
 // Nothing blinks: every light swells and goes.
 //
 // THE SAVE is the game's own (SavegameManager.DoSave, a ui call, so it is asked for by an interface event), a named one, not
@@ -20,6 +22,7 @@ class RSQAS_MemCard : RSQAS_CardGlyph       // models/rsqas/memcard.md3 (tools/a
 	Default { -WALLSPRITE }
 }
 class RSQAS_CardGlow : RSQAS_HoloPiece { Default { -WALLSPRITE Alpha 0; } }
+class RSQAS_CardBack : RSQAS_CardGlyph { Default { -BRIGHT RenderStyle "Translucent"; Alpha 0; } }
 class RSQAS_CardLight : PointLight { Default { +NOSAVEGAME } }
 
 class RSQAS_MemCardRoom : EventHandler
@@ -28,24 +31,21 @@ class RSQAS_MemCardRoom : EventHandler
 	const HIGH = 33.0;          // its middle over the stand
 	const REACH = 12.5;         // a hand this near its middle, across, and 15 up or down, touches it
 	const PINS = 8;
-	const SQUARES = 64;
+	const LINES = 24;           // three to a contact
 	const POP = 26;             // tics from the touch to the save
-	const REST = 142;           // and to the end of it all
+	const REST = 116;           // and to the end of it all
 	enum EPhase { AWAY, IDLE, SAVING };
 	int phase, t0;
 	bool armed;                 // the hand has been away since the last save
 	double yaw;
-	Actor card, face, glow, light;
+	Actor card, face, glow, light, back;       // back: the dark behind SAVED
 	Array<Actor> pin, ring, bits, hint, word, small;
-	Array<double> bx, by, bz, vx, vy, vz;
 	RSQAS_Page page;
-
-	static double Dice(int i, int k) { double v = sin(i * 127.1 + k * 311.7) * 43758.5453; return v - floor(v); }
 
 	override void WorldLoaded(WorldEvent e) { Forget(); }
 	void Forget()
 	{
-		phase = AWAY; armed = true; page = null; card = face = glow = light = null;
+		phase = AWAY; armed = true; page = null; card = face = glow = light = back = null;
 		pin.Clear(); ring.Clear(); bits.Clear(); hint.Clear(); word.Clear(); small.Clear();
 	}
 
@@ -63,8 +63,7 @@ class RSQAS_MemCardRoom : EventHandler
 		glow = Piece("graphics/rsqas/RQMGLOW.png", "RSQAS_CardGlow");
 		for (int i = 0; i < PINS; i++) { let g = Piece("graphics/rsqas/RQHLY.png"); if (g) { g.bInvisible = true; } pin.Push(g); }
 		for (int i = 0; i < 3; i++) ring.Push(Piece(String.Format("graphics/rsqas/RQMR%d.png", i), "RSQAS_HoloFlat"));
-		static const String hue[] = { "R", "O", "Y", "G", "C", "W" };
-		for (int i = 0; i < SQUARES; i++) { let g = Piece(String.Format("graphics/rsqas/RQHL%s.png", hue[i % 6])); if (g) g.bInvisible = true; bits.Push(g); bx.Push(0); by.Push(0); bz.Push(0); vx.Push(0); vy.Push(0); vz.Push(0); }
+		for (int i = 0; i < LINES; i++) { let g = Piece(i % 3 ? "graphics/rsqas/RQHLO.png" : "graphics/rsqas/RQHLW.png", "RSQAS_HoloFlat"); if (g) g.bInvisible = true; bits.Push(g); }
 		light = Actor.Spawn("RSQAS_CardLight", (X, Y, FLOOR + HIGH), NO_REPLACE);
 		if (light) { light.args[0] = 255; light.args[1] = 80; light.args[2] = 130; light.args[3] = 44; }
 		page = new("RSQAS_Page");
@@ -104,11 +103,6 @@ class RSQAS_MemCardRoom : EventHandler
 		if (phase != IDLE) return;
 		phase = SAVING; t0 = level.maptime; armed = false;
 		if (card) card.A_StartSound("rsqas/cardtouch", CHAN_AUTO);
-		for (int i = 0; i < SQUARES; i++)
-		{
-			double a = 360 * Dice(i, 1), r = 46 + 60 * Dice(i, 2);
-			bx[i] = X + cos(a) * r; by[i] = Y + sin(a) * r; bz[i] = FLOOR + 6 + 74 * Dice(i, 3);
-		}
 	}
 
 	override void WorldTick()
@@ -126,19 +120,19 @@ class RSQAS_MemCardRoom : EventHandler
 		// it turns to him, slowly, and never quite stands still
 		double to = (mo.pos.xy - (X, Y)).Length() > 4 ? atan2(mo.pos.y - Y, mo.pos.x - X) : yaw;
 		if (phase == IDLE) yaw += Actor.DeltaAngle(yaw, to) * 0.09;
-		double sway = 9 * sin(t * 2.1), hop = 0, spin = 0;
+		double sway = 9 * sin(t * 2.1), drop = 0;
 		bool grin = false;
-		if (phase == SAVING && s >= POP)
+		if (phase == SAVING)
 		{
-			double u = clamp((s - POP) / 46.0, 0, 1);
-			spin = 720 * (1 - (1 - u) ** 3);
-			hop = 7 * sin(180 * clamp((s - POP) / 30.0, 0, 1));
-			grin = true;
-			sway *= clamp((s - POP - 46) / 30.0, 0, 1);
+			yaw += Actor.DeltaAngle(yaw, to) * 0.4;                     // it snaps square to him and holds still
+			sway *= clamp((s - REST + 24) / 24.0, 0, 1);
+			grin = s >= POP;
+			// the blow: down in two tics, back up in ten, and dead
+			int k = s - POP;
+			if (k >= 0 && k < 14) drop = k < 2 ? 9.0 * (k + 1) / 2 : 9.0 * (1 - (k - 1) / 12.0) ** 2;
 		}
-		double a = yaw + sway + spin;
-		Vector3 c = (X, Y, FLOOR + HIGH + 1.3 * sin(t * 3.1) + hop);
-		if (phase == SAVING && s < POP) c.z += 0.5 * sin(s * 97) * s / POP;       // it hums as it fills
+		double a = yaw + sway;
+		Vector3 c = (X, Y, FLOOR + HIGH + (phase == SAVING ? 0.0 : 1.3 * sin(t * 3.1)) - drop);
 		card.angle = a - 90; card.SetOrigin(c, true);       // (the model looks to its own left)
 		// HIS FACE: Doom's own, as the status bar has it: he looks about, and he grins as he does over a new gun
 		int look = (t / 26) % 7;
@@ -170,25 +164,25 @@ class RSQAS_MemCardRoom : EventHandler
 			double wide = 11 + i * 4.2, z = 1.0 + i * 0.3, al = 0.55 + 0.25 * sin(t * 3.1 - i * 60);
 			if (phase == SAVING && s >= POP)
 			{
-				double u = (s - POP - i * 7) / 40.0;
-				if (u > 0 && u < 1) { z += 62 * (1 - (1 - u) ** 2); wide = 13 + 10 * sin(180 * u) + i * 2; al = 1.0 - u ** 3; }
-				else if (u >= 1) al *= clamp((u - 1) * 1.6, 0, 1);
+				double u = (s - POP) / 22.0;
+				if (i == 0 && u < 1) { wide = 11 + 74 * (1 - (1 - u) ** 2); al = 1.0 - u * u; }
+				else if (i == 0) al *= clamp((u - 1) * 1.6, 0, 1);
 			}
 			ring[i].alpha = al;
 			ring[i].scale = (wide / (0.86 * 128), wide / (0.86 * 128));
-			ring[i].SetOrigin((X, Y, FLOOR + z), z > 2.2);
+			ring[i].SetOrigin((X, Y, FLOOR + z), false);
 		}
 		// the light on it
-		double hot = phase != SAVING ? 0 : s < POP ? 0.35 * s / POP : clamp(1 - (s - POP - 8) / 40.0, 0, 1) * (0.35 + 0.65 * clamp((s - POP) / 6.0, 0, 1));
+		double hot = phase != SAVING ? 0 : s < POP ? 0.35 * s / POP : clamp(1 - (s - POP - 3) / 26.0, 0, 1) ** 2 * (0.35 + 0.65 * clamp((s - POP + 1) / 3.0, 0, 1));
 		if (glow)
 		{
 			Vector2 behind = (-cos(yaw), -sin(yaw)) * 5;
 			glow.alpha = hot * 0.95; glow.bInvisible = hot <= 0;
-			glow.scale = ((34 + 26 * hot) / 32, (34 + 26 * hot) / 32);
+			glow.scale = ((20 + 12 * hot) / 32, (24 + 12 * hot) / 32);
 			glow.SetOrigin((c.xy + behind, c.z), true);
 		}
 		if (light) { light.args[1] = int(80 + 130 * hot); light.args[2] = int(130 + 10 * hot); light.args[3] = int(44 + 70 * hot); }
-		Turn(phase == IDLE ? yaw : page.facing);
+		if (phase == IDLE || s < POP) Turn(yaw);
 		for (int i = 0; i < hint.Size(); i++)
 		{
 			if (!hint[i]) continue;
@@ -199,66 +193,43 @@ class RSQAS_MemCardRoom : EventHandler
 		}
 		if (phase != SAVING) return;
 
-		// THE SQUARES: in, and at the save out again
-		for (int i = 0; i < SQUARES; i++)
+		// THE DATA: three thin lines of light to each contact, straight in along the floor, one contact after the other
+		for (int i = 0; i < LINES; i++)
 		{
 			let g = bits[i];
 			if (!g) continue;
+			int p = i / 3;
+			double u = clamp((s - p * 2.2 + 1) / 9.0, 0, 1);
+			g.bInvisible = s >= POP || u <= 0 || u >= 1;
+			if (g.bInvisible) continue;
 			Vector2 ps = TexMan.GetScaledSize(g.picnum);
-			double sz = 0.9 + 0.9 * Dice(i, 5);
-			if (s < POP)
-			{
-				int p = i % PINS;
-				double u = clamp((s - (i / PINS) * 1.1 - p * 0.9) / 13.0, 0, 1);
-				g.bInvisible = u <= 0 || u >= 1;
-				Vector3 from = (bx[i], by[i], bz[i] + 10 * sin(180 * u));
-				Vector3 pt = (c.xy + (-sin(a), cos(a)) * (-7 + p * 1.75) + (cos(a), sin(a)) * 1.4, c.z - 8.6);
-				Vector3 at = from + (pt - from) * (u * u);
-				g.angle = yaw; g.scale = (sz / ps.x, sz / level.pixelstretch / ps.y);
-				g.SetOrigin(at, u > 0.09);
-				continue;
-			}
-			if (s == POP)
-			{
-				double w = 360.0 * i / SQUARES + 20 * Dice(i, 6), f = 0.7 + 1.9 * Dice(i, 7);
-				bx[i] = X; by[i] = Y; bz[i] = c.z;
-				vx[i] = cos(w) * f; vy[i] = sin(w) * f; vz[i] = 2.6 + 2.4 * Dice(i, 8);
-			}
-			int age = s - POP;
-			bx[i] += vx[i]; by[i] += vy[i]; bz[i] += vz[i]; vz[i] -= 0.16;
-			if (bz[i] < FLOOR + 0.5 && vz[i] < 0) { bz[i] = FLOOR + 0.5; vz[i] *= -0.4; vx[i] *= 0.6; vy[i] *= 0.6; }
-			double k = sz * 1.25 * clamp((74 + 24 * Dice(i, 9) - age) / 18.0, 0, 1);
-			g.bInvisible = k <= 0;
-			g.angle = yaw; g.scale = (k / ps.x, k / level.pixelstretch / ps.y);
-			g.SetOrigin((bx[i], by[i], bz[i]), age > 0);
+			double w = yaw + 180 + (p - 3.5) * 22 + (i % 3 - 1) * 5, far = 96 * (1 - u) + 5, lng = 46 * (1 - u) + 6;
+			g.angle = w - 90;
+			g.scale = (1.3 / ps.x, lng / ps.y);
+			g.SetOrigin((X + cos(w) * far, Y + sin(w) * far, FLOOR + 1.2), false);
 		}
 		if (s == POP)
 		{
 			card.A_StartSound("rsqas/cardsaved", CHAN_AUTO);
 			EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave", h && h.run ? h.run.seed : 0, h && h.run ? h.run.row + 1 : 0);
-			static const String hues[] = { "H", "I", "J", "K", "L" };
-			String w = "SAVED";
-			for (int i = 0; i < 5; i++) { let g = Piece(String.Format("graphics/rsqas/RQC%s%03d.png", hues[i], w.ByteAt(i))); if (g) g.bInvisible = true; word.Push(g); }
-			if (h && h.run) { page.Text(String.Format("STAGE %d/%d", h.run.row + 1, RSQAS_Run.ROWS), "W", 0.25, -9 * 16 * 0.25 * 0.5, 0, 4, small); for (int i = 0; i < small.Size(); i++) small[i].bInvisible = true; }
+			page.Text("SAVED", "G", 0.32, -5 * 32 * 0.32 * 0.5, 60, 5, word);
+			for (int i = 0; i < word.Size(); i++) word[i].bInvisible = true;
+			if (h && h.run) { page.Text(String.Format("STAGE %d/%d", h.run.row + 1, RSQAS_Run.ROWS), "W", 0.22, -9 * 16 * 0.22 * 0.5, 47, 5, small); for (int i = 0; i < small.Size(); i++) small[i].bInvisible = true; }
 		}
-		// S A V E D: each letter drops in large and lands; at the end they go up, one after another
-		for (int i = 0; i < word.Size(); i++)
+		if (s == POP)
 		{
-			if (!word[i]) continue;
-			double u = clamp((s - POP - 9 - i * 4) / 7.0, 0, 1), q = clamp((s - REST + 34 - i * 3) / 14.0, 0, 1);
-			word[i].bInvisible = u <= 0 || q >= 1;
-			double k = 0.36 * (1 + 1.4 * (1 - u) ** 2) * (1 + 0.16 * sin(180 * clamp((s - POP - 16 - i * 4) / 9.0, 0, 1))) * (1 - q);
-			Vector2 ps = TexMan.GetScaledSize(word[i].picnum);
-			double z = 63 + 1.2 * sin(t * 6 - i * 40) + 26 * (1 - u) ** 2 + 16 * q * q;
-			word[i].angle = page.facing; word[i].scale = (k, k);
-			word[i].SetOrigin(page.At((i - 2) * 12.0 - ps.x * k * 0.5, z + ps.y * k * 0.5, 5), u > 0.15);
+			back = Piece("graphics/rsqas/RQHBACK.png", "RSQAS_CardBack");
+			if (back) { back.angle = page.facing; back.scale = (84.0 / 64, 42.0 / 40); back.SetOrigin(page.At(-42, 72, -7), false); }
 		}
-		for (int i = 0; i < small.Size(); i++) if (small[i]) small[i].bInvisible = s < POP + 36 || s > REST - 30;
-		for (int i = 0; i < small.Size(); i++) if (small[i] && s == POP + 36) small[i].SetOrigin(small[i].pos + (0, 0, 54), false);
+		if (back) back.alpha = 0.8 * clamp((s - POP) / 8.0, 0, 1) * clamp((REST - s) / 14.0, 0, 1);
+		// SAVED types itself in, as every board in this room does, and the stage after it; both leave the way they came
+		for (int i = 0; i < word.Size(); i++) if (word[i]) word[i].bInvisible = s < POP + 6 + i * 3 || s >= REST - 16 + i * 2;
+		for (int i = 0; i < small.Size(); i++) if (small[i]) small[i].bInvisible = s < POP + 26 + i || s >= REST - 16 + i;
 		if (s >= REST)
 		{
 			for (int i = 0; i < word.Size(); i++) if (word[i]) word[i].Destroy();
 			for (int i = 0; i < small.Size(); i++) if (small[i]) small[i].Destroy();
+			if (back) back.Destroy();
 			word.Clear(); small.Clear();
 			phase = IDLE;
 		}
