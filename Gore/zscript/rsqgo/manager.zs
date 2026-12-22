@@ -60,7 +60,9 @@ class RSQGO_Manager : EventHandler
 		// sectors with a mover now
 		swSeen.Clear();
 		// 2026-12-12 code read: one iterator for the level, rewound each tic (was a new one every tic)
-		if (!swIt) swIt = ThinkerIterator.Create('SectorEffect', Thinker.STAT_SECTOREFFECT);
+		// 2026-12-22: movers only. Every blinking, glowing or flickering light is a SectorEffect too, and each was looked
+		// at every tic for the whole map (doom2 MAP15: 0.1 ms a tic) though no light moves a floor
+		if (!swIt) swIt = ThinkerIterator.Create('Mover', Thinker.STAT_SECTOREFFECT);
 		else swIt.Reinit();
 		let mi = swIt;
 		SectorEffect se;
@@ -344,6 +346,7 @@ class RSQGO_Manager : EventHandler
 
 	override void CheckReplacement(ReplaceEvent e)
 	{
+		if (bdSeen == 1 && prSeen && !prZbh) return;    // neither Brutal Doom nor ZBloody Hell: nothing to replace
 		if (!e.Replacee) return;
 		if (prSeen != 1 && PrSkip(e)) return;       // 2026-12-21 (prests.zs): ZBloody Hell's invisible BloodPool
 		if (!BdHere()) return;
@@ -426,11 +429,12 @@ class RSQGO_Manager : EventHandler
 	override void WorldTick()
 	{
 		if (!prebuilt) Prebuild();  // the first tic after a load (see Prebuild)
-		WakeTick();                 // 2026-12-12 (upkeep.zs): dozing casings, meat, VisualThinkers and BD rests due now
-		SweepParked();              // parked actors on a moving floor (see SweepParked)
+		bool bd = BdHere();
+		if (bd) WakeTick();         // 2026-12-12 (upkeep.zs): dozing casings, meat, VisualThinkers and BD rests due now
+		if (bd || prAsleep) SweepParked();  // parked actors on a moving floor (see SweepParked)
 		UpTick();                   // 2026-12-12 (upkeep.zs): Brutal Doom's tokens, still things, unseen emitters, rests
 		PrTick();                   // 2026-12-21 (prests.zs): what stands still in games not built on Brutal Doom sleeps
-		FxTick();                   // RSQ FX (fx.zs): bullet marks that show or go this tic
+		if (bd) FxTick();           // RSQ FX (fx.zs): bullet marks that show or go this tic
 		if (res) res.WorldTic();
 		if (!data && !qDue.Size()) return;      // nothing taken over on this level, nothing waiting from a save
 		double t0 = rsqgo_debug ? MSTimeF() : 0;

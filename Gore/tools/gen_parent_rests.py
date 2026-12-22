@@ -78,6 +78,32 @@ if not getattr(decorate.Pk3, '_rsqgo_inc', False):
     decorate.Pk3._rsqgo_inc = True
 
 
+# a map pack's own DECORATE (Aliens Eradication's mapset: its work lights, chairs and bins)
+if not getattr(decorate.Pk3, '_rsqgo_wad', False):
+    _init, _readp = decorate.Pk3.__init__, decorate.Pk3.read
+
+    def _init_wad(self, path, short):
+        if not path.lower().endswith('.wad'):
+            self.wad = None
+            _init(self, path, short)
+            return
+        self.path, self.short, self.z, self.wad, self.names = path, short, None, {}, {}
+        for n, b in wad_lumps(open(path, 'rb').read()):
+            if n not in ('things', 'linedefs', 'sidedefs', 'vertexes', 'segs', 'ssectors', 'nodes', 'sectors', 'reject',
+                         'blockmap', 'behavior', 'textmap', 'znodes'):
+                k = n
+                while k in self.wad:            # several DECORATE lumps: all are read
+                    k = 'decorate.%d' % len(self.wad) if n == 'decorate' else k + '~'
+                self.wad[k] = b
+                self.names[k] = k
+
+    def _read_wad(self, lname):
+        return _readp(self, lname) if self.wad is None else self.wad[lname].decode('latin-1')
+    decorate.Pk3.__init__ = _init_wad
+    decorate.Pk3.read = _read_wad
+    decorate.Pk3._rsqgo_wad = True
+
+
 def wad_lumps(b):
     if len(b) < 12 or b[1:4] != b'WAD':
         return
@@ -200,7 +226,7 @@ def plain_cycle(w, k, cyc, gl, modelled):
 
 
 def classify(paths, eng0, lights_pk3):
-    packs = [(p, 'P%d' % i) for i, p in enumerate(paths) if not p.lower().endswith('.wad')]
+    packs = [(p, 'P%d' % i) for i, p in enumerate(paths)]
     w = decorate.World(packs)
     gl_t, md_t, code, words = text_and_acs(paths)
     base_gl, _, _, _ = text_and_acs([lights_pk3])
@@ -208,6 +234,8 @@ def classify(paths, eng0, lights_pk3):
     models = {m.group(1).lower() for t in md_t for m in re.finditer(r'(?im)^\s*model\s+"?([\w.+\-]+)"?\s*\{?', decorate.strip_comments(t))}
     eng = dict(eng0)
     for p, _ in packs:
+        if p.lower().endswith('.wad'):
+            continue
         z = zipfile.ZipFile(p)
         for n in z.namelist():
             if re.search(r'(\.z[cs]c?|\.zsc|zscript[^/]*)$', n.lower()) or 'zscript' in n.lower():

@@ -275,6 +275,7 @@ extend class RSQGO_Manager
 
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		if (prSeen == 1 && bdSeen == 1) return;
 		let a = e.Thing;
 		if (!a) return;
 		if (prSeen != 1) PrSpawned(a);    // games not built on Brutal Doom (prests.zs)
@@ -404,7 +405,7 @@ extend class RSQGO_Manager
 		}
 		// unseen emitters, a few a tic
 		n = uuA.Size();
-		for (int k = 0; k < min(n, UP_U_PER_TIC); k++)
+		for (int k = 0, m = min((n + 3) / 4, UP_U_PER_TIC); k < m; k++)      // (as FxDecorTick)
 		{
 			if (uuNext >= uuA.Size()) uuNext = 0;
 			int i = uuNext++;
@@ -424,6 +425,7 @@ extend class RSQGO_Manager
 				bool moving = a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0 || (!a.bNoGravity && a.pos.z > a.floorz);
 				let s = a.CurSector;
 				if (moving || (s && (s.floordata || s.ceilingdata))) uuSeen[i] = now;
+				else if (!uuPark[i] && now - uuSeen[i] < FX_SEEN_SKIP) {}     // seen a moment ago (fx_decor.zs)
 				else if (FxSeenAny(a.pos + (0, 0, a.height * 0.5))) uuSeen[i] = now;
 				want = now - uuSeen[i] > FX_SHOW_HOLD;
 			}

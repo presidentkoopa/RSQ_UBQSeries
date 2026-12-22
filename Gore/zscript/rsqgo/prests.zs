@@ -138,6 +138,9 @@ extend class RSQGO_Manager
 	int prTNext;
 	int prAsleep;                   // sleepers now
 	// 2026-12-22
+	transient int prTickAt;         // the map tic of the last PrTick
+	transient Array<Actor> prLateA; // hit inside the thinkers: awake from the next tic
+	transient Array<int> prLateX;
 	int prClock;                    // tics that were not frozen (a stopwatch stops every frame, so it stops the sleep)
 	Array<int> prTG;                // slot -> its loop group (-1: none)
 	Array<int> prTGi;               // and its place in it
@@ -213,6 +216,8 @@ extend class RSQGO_Manager
 	}
 
 	// ---- loops
+	transient Map<Name, int> prSpAsked;     // PK_SPLOOP classes whose Spawn loop has been looked at
+
 	// the loop this actor is in, or null (its state is in no loop, or one it may not sleep in)
 	private RSQGO_Loop PrLoopOf(Actor a, int k)
 	{
@@ -229,11 +234,18 @@ extend class RSQGO_Manager
 		State w;
 		if (!(k & PK_LOOP))
 		{
+			// (asked once a class: its Spawn loop, or that it has none)
+			if (prSpAsked.CheckKey(n)) return null;
 			// only the loop Spawn runs into: this state must be on the way from it
 			bool on = false;
 			w = a.SpawnState;
 			for (int i = 0; i < PR_LOOP_MAX * 2 && w; i++) { if (w == s) { on = true; break; } w = w.NextState; }
 			if (!on) return null;
+			// on the way to it, but not in it yet: asked again when it is
+			w = s.NextState;
+			for (int i = 0; i < PR_LOOP_MAX && w && w != s; i++) w = w.NextState;
+			if (w != s) return null;
+			prSpAsked.Insert(n, 1);
 		}
 		Array<State> cyc;
 		w = s;
@@ -548,12 +560,35 @@ extend class RSQGO_Manager
 		if (k & PK_HEAD) { HbWake(a); return; }
 		int sn = a.CurSector.sectornum;
 		if (sn >= prSecHead.Size()) return;
-		for (int x = prSecHead[sn]; x >= 0; x = prSNext[x]) if (prTA[x] == a) { PrWakeSlot(x, prClock + 1); return; }
+		for (int x = prSecHead[sn]; x >= 0; x = prSNext[x])
+		{
+			if (prTA[x] != a) continue;
+			// hit by a player's shot, before the thinkers: it ticks this tic, as it would. Hit by a missile or a blast,
+			// inside the thinkers: its own turn this tic was before the missile's (it was there first), so it wakes with the
+			// next tic. Woken at once it ran its death a tic early (the rig, 2026-12-22: a light bulb, a traffic cone).
+			if (prTickAt == level.maptime) { prLateA.Push(a); prLateX.Push(x); }
+			else PrWakeSlot(x, prClock + 1);
+			return;
+		}
 	}
 
 	// ---- streaks: a missile that flies straight, harms nothing and only ends. The engine steps it by its 2-unit radius
 	// through every wall and thing it passes, 15 us a tic; here one trace says on which tic it will be stopped, and it
 	// flies there with +NOINTERACTION (its own actor, look and frames)
+	// the tic it is stopped, or minus the tic to look again: a trace no longer than it can fly in its frame, or in
+	// PR_STREAK_T tics
+	const PR_STREAK_T = 24;
+	private int PrStreakEnd(Actor a, double v, int now)
+	{
+		if (v <= 0) return now;
+		int n = a.tics > 0 ? min(a.tics + 1, PR_STREAK_T) : PR_STREAK_T;
+		FLineTraceData t;
+		bool hit = a.LineTrace(atan2(a.vel.y, a.vel.x), v * n + a.radius, -atan2(a.vel.z, a.vel.xy.Length()),
+			a.bThruActors ? TRF_THRUACTORS : TRF_SOLIDACTORS, a.height * 0.5, 0, 0, t);
+		if (!hit || t.HitType == TRACE_HitNone) return -(now + n);
+		return now + max(0, int((t.Distance - a.radius) / v));
+	}
+
 	private void PrStreaks(int now)
 	{
 		for (int i = 0; i < prStk.Size(); i++)
@@ -562,13 +597,10 @@ extend class RSQGO_Manager
 			if (!a || a.bDestroyed || !a.bMissile) continue;
 			double v = a.vel.Length();
 			if (v <= 0) continue;
-			FLineTraceData t;
-			double z = a.height * 0.5;
-			a.LineTrace(atan2(a.vel.y, a.vel.x), 16384, -atan2(a.vel.z, a.vel.xy.Length()), a.bThruActors ? TRF_THRUACTORS : TRF_SOLIDACTORS, z, 0, 0, t);
-			double d = t.HitType == TRACE_HitNone ? 16384 : t.Distance;
+			int end = PrStreakEnd(a, v, now);
 			a.bNoInteraction = true;
 			prStA.Push(a);
-			prStD.Push(now + max(0, int((d - a.radius) / v)));
+			prStD.Push(end);
 			prStatStreak++;
 		}
 		prStk.Clear();
@@ -577,7 +609,8 @@ extend class RSQGO_Manager
 		{
 			let a = prStA[i];
 			if (!a || a.bDestroyed) continue;
-			if (now >= prStD[i])
+			if (prStD[i] < 0 && now >= -prStD[i]) prStD[i] = PrStreakEnd(a, a.vel.Length(), now);    // the next stretch
+			if (prStD[i] >= 0 && now >= prStD[i])
 			{
 				a.vel = (0, 0, 0);
 				State ds = a.FindState('Death');
@@ -596,6 +629,10 @@ extend class RSQGO_Manager
 		if (!PrActive()) return;
 		if (level.IsFrozen()) return;
 		int now = ++prClock;
+		prTickAt = level.maptime;
+		for (int i = 0; i < prLateA.Size(); i++) if (prLateA[i] && prTA[prLateX[i]] == prLateA[i]) PrWakeSlot(prLateX[i], now);
+		prLateA.Clear();
+		prLateX.Clear();
 		int sw = (rsqgo_up_rests ? 1 : 0) | (rsqgo_up_still ? 2 : 0);
 		if (prSwWas & ~sw) PrWakeAll(now);
 		prSwWas = sw;
@@ -698,7 +735,7 @@ extend class RSQGO_Manager
 		}
 		// the sleepers, a few a tic: pushed, or given another state or a TID by a script
 		int nt = prTA.Size();
-		for (int k = 0; k < min(PR_CHECK, nt); k++)
+		for (int k = 0, m = min(nt, clamp(nt / 16, 8, PR_CHECK)); k < m; k++)
 		{
 			if (prTNext >= nt) prTNext = 0;
 			int x = prTNext++;

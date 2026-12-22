@@ -54,6 +54,7 @@ class GP_Probe : EventHandler
 			mA = new('GP_Mark'); mA.h = self; mA.ChangeStatNum(Thinker.STAT_FIRST_THINKING);
 			mB = new('GP_Mark'); mB.h = self; mB.last = true; mB.ChangeStatNum(Thinker.MAX_STATNUM);
 		}
+		if (killAt && level.maptime == killAt) KillAll(killHit, killWatch);
 		t0 = MSTimeF();
 		// central gravity loop for free VTs (one ZScript loop, no per-thinker Tick)
 		int w = 0, now = level.maptime;
@@ -124,7 +125,29 @@ class GP_Probe : EventHandler
 
 	// gp_sum:<every>: one number a tic over every actor's class, picture, place, fade and health, asleep or not, in no
 	// order: two runs with the same -rngseed agree on every tic when a mod changes nothing. Every <every> tics by class.
+	void KillAll(int h, int w)
+	{
+		// every monster on the map: hurt a few times (blood), then killed; watched like a fight
+		mons.Clear();
+		let it = ThinkerIterator.Create('Actor');
+		Actor m;
+		while (m = Actor(it.Next())) if (m.bIsMonster && m.health > 0 && !m.player) mons.Push(m);
+		hitT = h; watchT = w;
+		fightT = level.maptime; killed = 0; peak = 0; peakVT = 0; spawnsAll = 0; spawns = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
+		rebuildMons = false;
+		Console.Printf("GP %d killall %d monsters", level.maptime, mons.Size());
+	}
+
 	int sumEvery;
+	int killAt, killHit, killWatch;                 // gp_killat:<map tic>:<hit tics>:<watch tics>: gp_killall on that very tic
+	Name dumpCls; int dump0, dump1;                 // gp_dump:<class>:<from tic>:<to tic>: every one of it, every tic
+	void DumpTic()
+	{
+		let it = ThinkerIterator.Create('Actor');
+		Actor m;
+		while (m = Actor(it.Next())) if (dumpCls == 'all' ? (m.vel.Length() > 0) : m.GetClassName() == dumpCls)
+			Console.Printf("GP D %d %s %.2f %.2f %.2f v %.2f %.2f %.2f %d/%d tgt %s", level.maptime, m.GetClassName(), m.pos.x, m.pos.y, m.pos.z, m.vel.x, m.vel.y, m.vel.z, m.frame, m.tics, m.blockingmobj ? m.blockingmobj.GetClassName() : 'none');
+	}
 	int HashOf(Actor m)
 	{
 		int h = int(m.GetClassName()) * 31 + m.sprite * 7919 + m.frame * 104729;
@@ -157,6 +180,7 @@ class GP_Probe : EventHandler
 	{
 		double t2 = MSTimeF();
 		if (sumEvery) SumTic();
+		if (dump1 && level.maptime >= dump0 && level.maptime <= dump1) DumpTic();
 		if (zsLeft > 0 && level.maptime % 4 == 0)
 		{
 			zsLeft -= 4;
@@ -304,6 +328,7 @@ class GP_Probe : EventHandler
 		let pm = players[0].mo;
 		if (!pm) return;
 		if (a[0] == "gp_god") { pm.player.cheats |= CF_GODMODE | CF_NOTARGET; return; }
+		if (a[0] == "gp_godonly") { pm.player.cheats |= CF_GODMODE | CF_GODMODE2 | CF_BUDDHA; return; }     // seen by monsters, as a player is
 		if (a[0] == "gp_trace") { trLeftOf.Insert(a[1], a[2].ToInt()); return; }
 		if (a[0] == "gp_lift")
 		{
@@ -316,15 +341,7 @@ class GP_Probe : EventHandler
 		if (a[0] == "gp_zs") zsLeft = a[1].ToInt();
 		if (a[0] == "gp_killall")
 		{
-			// every monster on the map: hurt a few times (blood), then killed; watched like a fight
-			mons.Clear();
-			let it = ThinkerIterator.Create('Actor');
-			Actor m;
-			while (m = Actor(it.Next())) if (m.bIsMonster && m.health > 0 && !m.player) mons.Push(m);
-			hitT = a[1].ToInt(); watchT = a[2].ToInt();
-			fightT = level.maptime; killed = 0; peak = 0; peakVT = 0; spawnsAll = 0; spawns = 0; sumMs = 0; maxMs = 0; nTic = 0; sumTh = 0;
-			rebuildMons = false;
-			Console.Printf("GP %d killall %d monsters", level.maptime, mons.Size());
+			KillAll(a[1].ToInt(), a[2].ToInt());
 			return;
 		}
 		if (a[0] == "gp_rain")
@@ -344,6 +361,8 @@ class GP_Probe : EventHandler
 		}
 		if (a[0] == "gp_census") { Census(); return; }
 		if (a[0] == "gp_cost") { Cost(); return; }
+		if (a[0] == "gp_killat") { killAt = a[1].ToInt(); killHit = a[2].ToInt(); killWatch = a[3].ToInt(); return; }
+		if (a[0] == "gp_dump") { dumpCls = a[1]; dump0 = a[2].ToInt(); dump1 = a[3].ToInt(); return; }
 		if (a[0] == "gp_sum") { sumEvery = a[1].ToInt(); return; }
 		if (a[0] == "gp_tally") { tally = a[1].ToInt(); return; }
 		if (a[0] == "gp_alive")
