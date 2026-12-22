@@ -398,3 +398,12 @@ No alarm is set. If one fires anyway: fetch every repo, look for new commits tha
 - Checked with the whole RSQ series (27 mods) loaded at once: B.J. (BWII), Simon (real Castlevania), Little Mac: no script error.
 - Delivered: Wolf builds branch test41; Castlevania builds branch CastlevaniaVR_main_90b8dd9_1K; SuperPunchOut releases/SuperPunchOutQuest_test2.pk3.
 - His PC was not connected this night; nothing went to his Desktop.
+
+## 2026-12-22, end of the parity job (all rig-run, nothing in a headset)
+- Step 1 (standard + holsters) and 2 (arm layers): DONE for all five (the Slayer's arms cannot be layers without a change inside BD22 VR Reloaded).
+- Step 3 (skins): relief worked in for Simon, Mac, B.J. Mac's "damage skins" turned out to be two flat colours for lumps on his face: dropped.
+- Step 4 (grips): B.J. done (21 guns, both hands). Jones's grips were fitted by his own weapons build. Simon's weapons had theirs.
+- Delivered: Wolf `builds` RSQBW-test42; Castlevania `builds` CastlevaniaVR_main_90b8dd9_1K; Jones `builds` RSQ_Jones_main_9e988a8;
+  SuperPunchOut `releases/SuperPunchOutQuest_test2.pk3`; RSQ_UBQSeries `pk3/RSQ_Avatar.pk3`, `pk3/RSQ_TacticalRig.pk3`.
+- His PC was not connected: nothing is on his Desktop.
+- Open: the Slayer's arm layer (inside BD22 VR Reloaded); a hand on Wolf's Panzerfaust, Nebelwerfer, Gatling, Leichenfaust; the Wolf series batch's own numbers.

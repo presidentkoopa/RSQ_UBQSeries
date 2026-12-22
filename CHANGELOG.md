@@ -17,6 +17,16 @@ not, is gone for the nine games not built on Brutal Doom.
 - A fight that is all in front of you gains nothing from this. The numbers: Gore/docs/BUILD_AND_TOOLS.md.
 - Not tested: the headset, Quest, netplay.
 
+## 2026-12-22 The five bodies, continued: Jones, and B.J.'s hands (rig-run, not headset tested)
+
+- Jones is on the standard: holsters for all his guns, his arms drawn with his guns every frame, and his arm goes where his other hand goes (the
+  front of the gun, the magazine). His weapons' own checks pass.
+- B.J.'s hand is closed on each of 21 guns, finger on the trigger; a gun in each hand is held by both hands. His magazines come from the
+  pouch on his belt (Rig Pouch Only switches that off).
+- The arm layer works for a gun that turns about a fixed point when it kicks.
+- All five load with the whole series at once, no script error.
+- The same day, for Simon: every light Castlevania pack until now had shrunk his skin to 512 x 256. It is full size in the new one.
+
 ## 2026-12-22 RSQ Tactical Rig beside Simon, B.J., Jones or Little Mac (rig-run, not headset tested)
 
 - The game would not start with RSQ_TacticalRig.pk3 and one of those packs loaded together (since this morning's standard: 24
