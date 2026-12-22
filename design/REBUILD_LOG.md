@@ -175,3 +175,7 @@
   (the built 'over' pack unpacked into the folder; tools/build_all.py packs it with mode 'all', excluding tools, docs, poses). The new pack against the 'over' pack: 186 files, 0 differ. TacticalRig/ untouched.
   NEXT: 2) out of the Avatar's copy: vest.zs (the Rig's torso, helmet, marine vest), HideRigTorso, the dead throw tracker, one hand reader of the two; 3) the places pinned to the Avatar's neck frame, seated on the model; a rig picture for him;
   4) prof4 against 1.43 ms a tic; then the Rig handler's rebuild inside the Avatar (report steps 1 and 2).
+- 20:30 RSQ Avatar step 2, what the code says before any cut: the Rig's torso handler (vest.zs RSQTR_Torso) is not only the torso. It also owns the mouth cigarette as mirrors show it (mouthCig, MirrorMouth, PlaceMouthCig),
+  and the Rig's own mirror (mirror.zs:225-232, :463, :521-547) copies tor.body, tor.breath, tor.helmet and tor.mouthCig into its picture; mirrorbody.zs runs on rsqtr_vest; rig.zs has two settings steps for rsqtr_vest / rsqtr_vest_u and a clean-up list naming the three part classes.
+  So vest.zs cannot simply leave the Avatar's copy. SAFE VARIANT (to do next): RSQTR_Torso stays; while the Avatar's torso is worn it skips placing the torso, breath and helmet (the 0.17 ms a tic) and keeps the mouth-cigarette part;
+  the Avatar's HideRigTorso and its once-in-12-tics walk then have nothing to hide and go. The Rig's mirror must then show the AVATAR'S pieces where it showed the Rig's torso: check what it shows today (rig picture) before changing.
