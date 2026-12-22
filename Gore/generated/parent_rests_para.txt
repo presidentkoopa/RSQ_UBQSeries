@@ -487,7 +487,7 @@ smallbloodpool	2	-1: POB2 A
 SoapDispenser	2	SOLID; -1: HLI1 A
 Sofa	2	SOLID; -1: HLI1 A
 soulsphere	8	a pickup, its Spawn loop
-Spark_BB1	2	-1: SPKB E
+Spark_BB1	2	-1: SPKB E; loops awake: an action in its loop (A_FadeOut)
 Spark_O1	2	-1: SPKO E; loops awake: an action in its loop (A_FadeOut)
 SparkFlare_BB1	0	its only loop is its flight
 SparkFlare_O1	0	its only loop is its flight

@@ -1468,7 +1468,7 @@ RocketAtomShockwaveB
 
 # Makers of such things, resting where no player could see them (0; "light": also not within 1024 units)
 
-# Drawn as light sprites where they are seen (lfx.zs): HitscanTracer
+# Drawn as light sprites where they are seen (lfx.zs): none
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
 # Riders, resting while what they ride on stands still (follow.zs): none
 # ZScript that walks the thinkers (what it picks by class stays awake): zscript/managers/zlimbomanager.zsc: ThinkerIterator.Create("Actor"); zscript/modes/zclassicmode.zsc: ThinkerIterator.Create("Actor"); zscript/system/zmixins.zsc: ThinkerIterator.Create(_class); zscript/system/zmixins.zsc: ThinkerIterator.Create(_type)

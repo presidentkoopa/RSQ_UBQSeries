@@ -427,7 +427,7 @@ UnmakerLaserTrail
 
 # Makers of such things, resting where no player could see them (0; "light": also not within 1024 units)
 
-# Drawn as light sprites where they are seen (lfx.zs): OriginalUnmakerLaserTrail, UnmakerLaserTrail
+# Drawn as light sprites where they are seen (lfx.zs): none
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
 # Riders, resting while what they ride on stands still (follow.zs): none
 

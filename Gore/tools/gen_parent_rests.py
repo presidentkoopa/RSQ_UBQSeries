@@ -41,6 +41,7 @@ sys.path.insert(0, HERE)
 import decorate  # noqa: E402
 import gen_parent_blood as gb  # noqa: E402
 import zsread  # noqa: E402
+decorate.LOOP_ENDS = True
 
 GORE = os.path.dirname(HERE)
 OUT_ZS = os.path.join(GORE, 'zscript', 'rsqgo', 'parents_rests.zs')
@@ -76,6 +77,8 @@ GAMES = (
     ('META', 'MetaDoom 7.1', ('meta.pk3',), 'Meta64UnmakerUpgradeGrayedOut'),
     ('PRO', 'ProDoomer 3.1', ('pro.pk3',), 'DoubleCannonShotgun_Mejora_block8'),
     ('BOA', 'Blade of Agony 3.1.4', ('boa.ipk3',), 'BoAPlayer'),
+    ('HOCUS', 'Hocus Pocus Doom', ('hocusbase.pk3', 'hocus.pk3'), ''),
+    ('PD2', 'Pirate Doom 2', ('pd2.wad', 'pirate.pk3'), ''),
 )
 # flown straight, harming nothing: their end is one trace, their flight the engine's cheapest (prests.zs PrStreak)
 # (Aliens Eradication's beacon beams were tried and left: they live 4 tics, so the trace costs what it saves)
@@ -86,7 +89,7 @@ STREAKS = {'VENT': ('Speedline',)}
 # and the rain
 MAKERS = {'AE': ('SteamSpawner', 'RainSpawner')}
 # never dropped, whatever they look like: what a script may put down once, and what is drawn on the player's own screen
-KEEP_RE = re.compile(r'spawner|emitter|title|sollight|flashlight|laserdot|lanternglow', re.I)
+KEEP_RE = re.compile(r'spawner|emitter|title|sollight|flashlight|laserdot|lanternglow|splatmaker', re.I)
 # a mod's own Tick that changes nothing for a thing at rest (each read by hand, 2026-12-22). A class may sleep through it when
 # every Tick it inherits stands here and none of its own words matches: those would give that Tick something to do.
 #   Paranoid's ModelBase warps its collision blocks and its riders to where they are: riders walk, blocks do not.
@@ -101,6 +104,8 @@ SHOW_HAND = {'META': ('FlyingBloodCheap',)}
 # scripts that walk everything on the map while it is being set up (they put down keys, clear a room, count items): nothing sleeps in
 # the map's first three seconds
 GRACE = ('DN3', 'D64UE', 'DI', 'DABLO', 'META', 'BOA')
+# and what makes one of them every tic in a loop of three frames, See or Alt: the drop, the fall, the turn (flecks.zs SpTick)
+SPRAY = {'META': 'FlyingBloodCheap'}
 # asked about by class while a script walks the thinkers, and only two numbers for its own Tick are set on it (DN3DooM's performance code)
 NAMED_OK = {'DN3': {'zobject'}}
 # a puff that makes a trail of itself every tic: 324 objects a shot, drawn as seven light sprites (lfx.zs)
@@ -646,7 +651,8 @@ def classify(paths, eng0, lights_pk3, key=''):
         why, kids = emitter(w, k, show, gl, eng)
         if not why:
             emit[w.cls[k].name] = (512 if kids[1] else 256, sorted(kids[0]))
-    w.fly = sorted(show[k] for k in show if k in w.cls and k not in {x.lower() for v in PUFFS.values() for x in v} and not flier(w, k, gl))
+    w.fly = sorted(show[k] for k in show if k in w.cls and k not in {x.lower() for v in PUFFS.values() for x in v} and not flier(w, k, gl)
+                   and 'fastprojectile' not in gb.engine_chain(eng, w.engine_parent(k)))      # its own way of flying, and a trail
     w.look = sorted(w.cls[k].name for k in w.order if not w.cls[k].source.startswith('engine:') and "'" not in w.cls[k].name
                     and (w.flags(k).get('ismonster') or w.flags(k).get('countkill')) and not w.flags(k).get('dormant') and slow_looker(w, k))
     w.splash = []
@@ -660,6 +666,20 @@ def classify(paths, eng0, lights_pk3, key=''):
     for n in SHOW_HAND.get(key, ()):
         show[n.lower()] = w.cls[n.lower()].name
         w.fly = sorted(set(w.fly) | {w.cls[n.lower()].name})
+    w.spray = []
+    for k in w.order if key in SPRAY else ():
+        see = w.find_label(k, 'see')
+        if not see or see[1][0] != 'idx' or getattr(w.cls[k], 'abstract', False):
+            continue
+        ok = True
+        for lb in ('see', 'alt'):
+            t = w.find_label(k, lb)
+            if t:
+                d, i = t[0], t[1][1]
+                S, nx = w.cls[d].states.S[i:i + 3], w.cls[d].states.nxt[i:i + 3]
+                ok &= len(S) == 3 and S[0]['action'].replace(' ', '') == 'A_SpawnItem("%s")' % SPRAY[key] and [x['tics'] for x in S] == [(0, 0), (0, 0), (1, 1)] and nx[2] == ('loop', i)
+        if ok:
+            w.spray.append(w.cls[k].name)
     w.follow = {}
     for k in w.order:
         if not w.cls[k].source.startswith('engine:') and "'" not in w.cls[k].name and not any(x in named or x in finds for x in w.chain(k)):
@@ -818,6 +838,12 @@ def main(argv):
            '// Games not built on Brutal Doom (owner 2026-12-22): what may sleep in each (prests.zs). Kinds: 1 a timed frame of',
            '// %d+ tics, 2 a -1 frame, 4 any loop with no action, 8 only the loop its Spawn runs into; added together.' % REST_MIN,
            '// Each game is known by a class only it defines.', 'class RSQGO_ParentsRests', '{']
+    # the engine's own things that loop (Doom's torches, lamps, bonuses): a DEHACKED patch can give those frames something to do
+    engloop = sorted({nm for w, take, rows in res.values() for nm, b in take.items() if b & 12 and w.cls[nm.lower()].source.startswith('engine:')})
+    old_eng = re.search(r'static const Name ENG_LOOPS\[\] = \{(.*?)\};', open(OUT_ZS, encoding='utf-8').read(), re.S)
+    engloop = sorted(set(engloop) | set(re.findall(r"'([^']+)'", old_eng.group(1)) if old_eng else ()))
+    out += ['\t// the engine\'s own things among them that loop: not trusted where a DEHACKED patch changes frames (prests.zs PrDeh)',
+            '\tstatic const Name ENG_LOOPS[] = { %s };' % ', '.join("'%s'" % n for n in engloop)]
     fill = []
     for key, title, packs, mark in GAMES:
         others = set().union(*(own[o] for o in own if o != key))
@@ -857,7 +883,7 @@ def main(argv):
             head = '%s: %d classes' % (title, len(take))
             S = []
             for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('SHOW', 128, sorted(set(w.show.values()) - w.slit)), ('LITSHOW', 640, sorted(w.slit)), ('MAKER', 256, sorted(n for n, v in w.emit.items() if v[0] == 256)),
-                     ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('FOLLOW', 65536, sorted(n for n, f in w.follow.items() if f == 65536)), ('FOLLOWT', 131072, sorted(n for n, f in w.follow.items() if f == 131072)), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
+                     ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('SPRAY', 262144, w.spray), ('FOLLOW', 65536, sorted(n for n, f in w.follow.items() if f == 65536)), ('FOLLOWT', 131072, sorted(n for n, f in w.follow.items() if f == 131072)), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
                 if not names:
                     continue
                 for n in names:
@@ -870,6 +896,7 @@ def main(argv):
             print('%-5s mark %-24s %4d classes, %4d may sleep %s; not read: %s' % (key, mark, len(rows), len(take), dict(c), w.missing[:3]))
             print('      looked at only: %d, makers: %d (%s)' % (len(w.show), len(w.emit), ', '.join(sorted(w.emit))[:150]))
             print('      drawn light: %s | slow lookers: %d %s' % (', '.join(w.fly + w.splash)[:260], len(w.look), ', '.join(w.look)[:200]))
+            print('      sprayers: %s' % ', '.join(w.spray)) if w.spray else None
             print('      riders: %d %s' % (len(w.follow), ', '.join(sorted(w.follow))[:200]))
             for x in sorted(set(w.walks)):
                 print('      walks ' + x)
@@ -883,7 +910,7 @@ def main(argv):
             out[-1] = out[-1].rstrip(',')
             out.append('\t};')
             body.append('\t\t\tfor (int i = 0; i < RSQGO_ParentsRests.%s_%s.Size(); i++) m.PrAdd(RSQGO_ParentsRests.%s_%s[i], %d);' % (key, tag, key, tag, b))
-        fill.append('\t\tc = RSQGO_ParentsRests.%s_MARK[0];\n\t\tif (c)\n\t\t{\n\t\t\tany = true;\n%s%s\n\t\t}' % (key, '\t\t\tm.prGrace = 105;\n' if key in GRACE else '', '\n'.join(body)))
+        fill.append('\t\tc = RSQGO_ParentsRests.%s_MARK[0];\n\t\tif (c)\n\t\t{\n\t\t\tany = true;\n%s%s\n\t\t}' % (key, ('\t\t\tm.prGrace = 105;\n' if key in GRACE else '') + ("\t\t\tm.spDrop = '%s';\n" % SPRAY[key] if key in SPRAY else ''), '\n'.join(body)))
     out += ['', '\t// fills the manager\'s kinds from every game loaded; false: none of them is', '\tstatic play bool Fill(RSQGO_Manager m)', '\t{',
             '\t\tClass<Actor> c;', '\t\tbool any = false;'] + fill + ['\t\treturn any;', '\t}', '}', '']
     open(OUT_ZS, 'w', encoding='utf-8', newline='\n').write('\n'.join(out))

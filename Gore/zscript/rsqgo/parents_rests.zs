@@ -4,6 +4,8 @@
 // Each game is known by a class only it defines.
 class RSQGO_ParentsRests
 {
+	// the engine's own things among them that loop: not trusted where a DEHACKED patch changes frames (prests.zs PrDeh)
+	static const Name ENG_LOOPS[] = { 'allmap', 'armorbonus', 'bloodytwitch', 'bluetorch', 'brasstorch', 'burningbarrel', 'cweapflame', 'evileye', 'firething', 'floatingskull', 'greentorch', 'headcandles', 'healthbonus', 'heartcolumn', 'invulnerabilitysphere', 'livestick', 'megasphere', 'nonsolidtwitch', 'redtorch', 'shortbluetorch', 'shortgreentorch', 'shortredtorch', 'soulsphere', 'techlamp2', 'telesmoke', 'zbluecandle', 'zcandle', 'zchandelier' };
 	// Castlevania: Simon's Destiny: 272 classes
 	static const Name CV_MARK[] = { 'CVGrass1' };
 	static const Name CV_K1[] = {
@@ -1769,9 +1771,6 @@ class RSQGO_ParentsRests
 		'64BarrelExplosion', '64BigFire', '64MotherFireTrail', 'DummyProjectile1', 'DummyProjectile2', 'DummyProjectile3',
 		'DummyProjectile4'
 	};
-	static const Name D64R_FLY[] = {
-		'OriginalUnmakerLaserTrail', 'UnmakerLaserTrail'
-	};
 	// Doom 64: Unseen Evil 1.0.3: 283 classes
 	static const Name D64UE_MARK[] = { 'D64UE_HitSoundPlayer' };
 	static const Name D64UE_K1[] = {
@@ -2119,9 +2118,6 @@ class RSQGO_ParentsRests
 		'BFGSlicer_Shadow', 'BFGSuperNova_Shockwave2', 'Blood', 'HitscanTracer', 'NukeChunk', 'NukeSplash',
 		'NukeSplashSmall', 'RocketAtomShockwaveB'
 	};
-	static const Name DI_FLY[] = {
-		'HitscanTracer'
-	};
 	// Doomablo 0.9.1a: 152 classes
 	static const Name DABLO_MARK[] = { 'RwMonsterAffixator' };
 	static const Name DABLO_K1[] = {
@@ -2169,7 +2165,7 @@ class RSQGO_ParentsRests
 	static const Name DABLO_LOOKER[] = {
 		'BaseRwTurretActor'
 	};
-	// DoomRL Arsenal 1.1.5: 1548 classes
+	// DoomRL Arsenal 1.1.5: 1547 classes
 	static const Name DRLA_MARK[] = { 'RLPermanentInventory' };
 	static const Name DRLA_K1[] = {
 		'DroppedRLBloodSkull', 'DroppedRLCombatBackpack', 'DroppedRLDedicatedBackpack', 'DroppedRLFireSkull', 'DroppedRLHatredSkull', 'DroppedRLNuclearBackpack',
@@ -2244,10 +2240,10 @@ class RSQGO_ParentsRests
 	static const Name DRLA_K4[] = {
 		'bloodytwitch', 'bluetorch', 'brasstorch', 'burningbarrel', 'evileye', 'firething',
 		'floatingskull', 'greentorch', 'headcandles', 'heartcolumn', 'livestick', 'redtorch',
-		'RLArachnotronPlasma', 'RLCombatTranslocatorShot', 'RLCorruptedTechnicianHPPlasmaBall', 'RLDarkMartyLightningPuff', 'RLDirectHitMissile', 'RLFrontlineEngineerSentryDemolitionistRocket',
-		'RLHurricaneMissile', 'RLNeuralStunnerBlast', 'RLNeuralStunnerBlastF', 'RLNeuralStunnerBlastSharpshooter', 'RLNeuralStunnerBlastSharpshooterF', 'RLSussGunBall',
-		'RLSussGunBall2', 'RLSussGunBallF', 'RLSussGunBallN', 'RLSussGunBallP', 'shortbluetorch', 'shortgreentorch',
-		'shortredtorch', 'techlamp2', 'telesmoke', 'zbluecandle', 'zcandle', 'zchandelier'
+		'RLArachnotronPlasma', 'RLCombatTranslocatorShot', 'RLCorruptedTechnicianHPPlasmaBall', 'RLDirectHitMissile', 'RLFrontlineEngineerSentryDemolitionistRocket', 'RLHurricaneMissile',
+		'RLNeuralStunnerBlast', 'RLNeuralStunnerBlastF', 'RLNeuralStunnerBlastSharpshooter', 'RLNeuralStunnerBlastSharpshooterF', 'RLSussGunBall', 'RLSussGunBall2',
+		'RLSussGunBallF', 'RLSussGunBallN', 'RLSussGunBallP', 'shortbluetorch', 'shortgreentorch', 'shortredtorch',
+		'techlamp2', 'telesmoke', 'zbluecandle', 'zcandle', 'zchandelier'
 	};
 	static const Name DRLA_K5[] = {
 		'nonsolidtwitch'
@@ -2750,7 +2746,7 @@ class RSQGO_ParentsRests
 		'DoomSlayerShotgunSprite', 'DoomSlayerStunSprite', 'KustamGlaiveBoostSprite', 'KustamLaserComboSprite', 'KustamOverclockSprite', 'KustamReclaimatorSprite',
 		'KustamScatterComboSprite', 'KustamScatterUpgradeSprite', 'KustamStaffSprite'
 	};
-	// TTech 1.2: 478 classes
+	// TTech 1.2: 479 classes
 	static const Name TT_MARK[] = { 'TT_Chest_DoogDelba_Lid' };
 	static const Name TT_K1[] = {
 		'Box', 'BoxGold', 'FiftySprite', 'FiveHunSprite', 'GFX_RealisticWfall', 'HundredSprite',
@@ -2844,7 +2840,7 @@ class RSQGO_ParentsRests
 		'LargeBee', 'Largebullets', 'LargeFire', 'LargeShells', 'Mariah', 'MegaClassSingle',
 		'megasphere', 'MetalCore', 'MetalCorePower', 'OneShell', 'Questionator', 'RedCrystal',
 		'RedCrystal_Fly', 'Rock_Cannon', 'SmallBee', 'SmallBullets', 'SmallFire', 'SmallShells',
-		'soulsphere', 'SpareMags', 'SpeedCola', 'Suit', 'TutorialGP'
+		'soulsphere', 'SpareMags', 'SpeedCola', 'SpeedColaPower', 'Suit', 'TutorialGP'
 	};
 	static const Name TT_SHOW[] = {
 		'ABulletPuff', 'ArchBody', 'BaronBody', 'Blood', 'BusterTracer1', 'CacBody',
@@ -2971,6 +2967,11 @@ class RSQGO_ParentsRests
 	};
 	static const Name META_LOOKER[] = {
 		'MetaMarauderSpawner'
+	};
+	static const Name META_SPRAY[] = {
+		'MetaGib1', 'MetaGib2', 'MetaGib3', 'MetaGib4', 'MetaGib5', 'MetaGib6',
+		'MetaGib7', 'MetaGib8', 'MetaGib9', 'MetaGib10', 'MetaGib11', 'MetaGib12',
+		'MetaHellRazerArmGib', 'MalwraithGib2'
 	};
 	static const Name META_FOLLOW[] = {
 		'MetaBlueTorch_Glow', 'MetaColumn_Glow', 'MetaGreenTorch_Glow', 'MetaRedTorch_Glow', 'MetaShortBlueTorch_Glow', 'MetaShortGreenTorch_Glow',
@@ -3266,16 +3267,15 @@ class RSQGO_ParentsRests
 		'Harpoon_TrailX', 'Harpoon_TrailY', 'HealingParticle', 'IceTrail', 'KD_HL2ExplosionBase', 'KD_HL2Flash',
 		'KD_HL2FlashAstrostein', 'KD_HL2FlashProto', 'KD_HL2Smoke', 'KD_HL2Spark', 'KD_LagsFlash', 'KD_LagsSmoke',
 		'KD_LagsSpark', 'MengeleBombFire', 'MutFire', 'MutantFlame', 'MutantSmoke', 'NailBlur',
-		'NashGore_SplatMaker', 'Nothing', 'OccultBlazeFX3', 'Pain_Overlay', 'PistolSmoke', 'RPG8RocketTrail',
-		'RedFire', 'RocketFlame', 'ShotSmoke', 'SkullBloodDrip', 'SkyboxTracerTrail', 'SleepEffect',
-		'Smoke_Huge', 'Smoke_Immense', 'Smoke_Inferno', 'Smoke_Large', 'Smoke_Medium', 'Smoke_Small',
-		'SparkFlareB', 'SparkFlareG', 'SparkFlareO', 'SparkFlareP', 'SparkFlareR', 'SparkFlareW',
-		'SparkFlareY', 'SteamParticle', 'SwordPuffSpark', 'TPortLightning', 'TPortLightningHuge', 'TPortLightningHugeH',
-		'TPortLightningLarge', 'TPortLightningLargeH', 'TPortLightningMedium', 'TPortLightningMediumH', 'TPortLightningSmall', 'TPortLightningSmallH',
-		'TPortLightningWave', 'TPortLightningWave2', 'TPortLightningWaveZap', 'TargetActor2', 'TorchFireBase', 'TurrCoolSmoke',
-		'TurrSmoke', 'UndeadFartCloud', 'UndeadSmoke', 'WaterSplashCloud', 'WaterSplashObject', 'ZBloodSpitTrail',
-		'ZPain_Overlay', 'ZSkullBloodDrip', 'ZombieFlame', 'Zombie_SplatMaker', 'ZykFire', 'ZyklonBlazeFX3',
-		'ZyklonZCloud3', 'ZyklonZCloud5'
+		'Nothing', 'OccultBlazeFX3', 'Pain_Overlay', 'PistolSmoke', 'RPG8RocketTrail', 'RedFire',
+		'RocketFlame', 'ShotSmoke', 'SkullBloodDrip', 'SkyboxTracerTrail', 'SleepEffect', 'Smoke_Huge',
+		'Smoke_Immense', 'Smoke_Inferno', 'Smoke_Large', 'Smoke_Medium', 'Smoke_Small', 'SparkFlareB',
+		'SparkFlareG', 'SparkFlareO', 'SparkFlareP', 'SparkFlareR', 'SparkFlareW', 'SparkFlareY',
+		'SteamParticle', 'SwordPuffSpark', 'TPortLightning', 'TPortLightningHuge', 'TPortLightningHugeH', 'TPortLightningLarge',
+		'TPortLightningLargeH', 'TPortLightningMedium', 'TPortLightningMediumH', 'TPortLightningSmall', 'TPortLightningSmallH', 'TPortLightningWave',
+		'TPortLightningWave2', 'TPortLightningWaveZap', 'TargetActor2', 'TorchFireBase', 'TurrCoolSmoke', 'TurrSmoke',
+		'UndeadFartCloud', 'UndeadSmoke', 'WaterSplashCloud', 'WaterSplashObject', 'ZBloodSpitTrail', 'ZPain_Overlay',
+		'ZSkullBloodDrip', 'ZombieFlame', 'ZykFire', 'ZyklonBlazeFX3', 'ZyklonZCloud3', 'ZyklonZCloud5'
 	};
 	static const Name BOA_LITSHOW[] = {
 		'AODEPlasmaBlastTrail', 'UGoreLShooter', 'UHazardLShooter', 'ULavaLShooter', 'UWaterLShooter'
@@ -3284,11 +3284,220 @@ class RSQGO_ParentsRests
 		'BoA_LavaSplash', 'CODStukaF', 'CreepyCloudSpawner'
 	};
 	static const Name BOA_FLY[] = {
-		'AODEBlastPodTrail', 'BloodFly2', 'BloodSpitTrail', 'BloodTrail', 'BloodTrailSM', 'NashGore_SplatMaker',
-		'OccultBlazeFX3', 'ZBloodSpitTrail', 'Zombie_SplatMaker', 'ZyklonBlazeFX3'
+		'AODEBlastPodTrail', 'BloodFly2', 'BloodSpitTrail', 'BloodTrail', 'BloodTrailSM', 'OccultBlazeFX3',
+		'ZBloodSpitTrail', 'ZyklonBlazeFX3'
 	};
 	static const Name BOA_LOOKER[] = {
 		'AngelOfDeath', 'AngelOfDeath_End', 'ProtoDrone', 'SmokeMonster', 'ZyklonMonster'
+	};
+	// Hocus Pocus Doom: 623 classes
+	static const Name HOCUS_MARK[] = { 'HocusBridgeZBase' };
+	static const Name HOCUS_K1[] = {
+		'DeathSkullSpawner', 'Display100', 'Display1000', 'Display100k', 'Display10k', 'Display150',
+		'Display1500', 'Display150k', 'Display2000', 'Display250', 'Display25k', 'Display500',
+		'Display5000', 'Display50k', 'Display750', 'Display75k', 'DisplayBomb', 'DisplayFireball',
+		'DisplayGod', 'DisplayHide', 'DisplayJump', 'DisplayKey', 'DisplayKnife', 'DisplayLaser',
+		'DisplayPower', 'DisplaySaw', 'DisplayShoot', 'DisplaySplit', 'DisplayTwin', 'DisplayWarp',
+		'ElectroTeleport', 'ElectroTeleport2', 'Firespout', 'Firespout2', 'Grayfog', 'Greenfog',
+		'HealthSparkSpawner', 'HocusWizard', 'JazzFloorShooter', 'JazzPowerlinePiece', 'JillParticle1', 'JillParticle2',
+		'JillParticle3', 'LeafBit', 'LeafBit2', 'OreRockA', 'OreRockB', 'PlayerWin',
+		'Raindrop', 'Raindrop2', 'Rainstormdrop', 'Snowfall', 'Tesla_BigShotDown', 'Tesla_BigShotUp',
+		'TeslaDownSpawn', 'TeslaUpSpawn', 'TrolodonTeleport'
+	};
+	static const Name HOCUS_K2[] = {
+		'backpack', 'berserk', 'bigtree', 'BlueBush', 'BonePile1', 'BonePile2',
+		'BoneThing', 'Bonevase', 'brainstem', 'Breakbox1', 'Breakbox10', 'Breakbox11',
+		'Breakbox12', 'Breakbox13', 'Breakbox2', 'Breakbox3', 'Breakbox4', 'Breakbox5',
+		'Breakbox6', 'Breakbox7', 'Breakbox8', 'Breakbox9', 'candelabra', 'candlestick',
+		'CeilingMoss', 'cell', 'cellpack', 'ChaseCam', 'clip', 'clipbox',
+		'colongibs', 'column', 'Cookie', 'DarkForestTreeBush', 'DarkwolfGrass', 'DarkWolfStatue',
+		'DarkwolfStone', 'DarkwolfTree', 'DarkwolfWizardCorpse', 'DarkwolfWizardHat', 'deadstick', 'DeadTree1',
+		'DeadTree2', 'DeadTree3', 'DeadTree4', 'DeathSign', 'DinoBush', 'DinoFlower',
+		'DinoGrass', 'DinoPalmTree', 'DinoPlant', 'DinoVaseFlower', 'EgyptBonePile1', 'EgyptBonePile2',
+		'EgyptGoldPile', 'EgyptGoldStatue1', 'EgyptGoldStatue2', 'EgyptGoldStatue3', 'EgyptGoldVase', 'EgyptHangingDude',
+		'EgyptPillow1', 'EgyptPillow2', 'EgyptPillow3', 'EgyptPot1', 'EgyptPot2', 'EgyptPot3',
+		'EgyptShrubbery1', 'EgyptShrubbery2', 'EgyptShrubbery3', 'EgyptShrubbery4', 'EgyptShrubbery5', 'EgyptSkullFace',
+		'ElectroFloorShooter', 'ElectromanGun', 'ElectromanGunPickup', 'ElectroWall1', 'ElectroWall8', 'ElectroWall9',
+		'flamethrower', 'Forest_ShortStatue', 'Forest_TallStatue', 'ForestBushA', 'ForestBushB', 'ForestGiantTree1',
+		'ForestGiantTree2', 'ForestGiantTree3', 'ForestTree1', 'ForestTree2', 'ForestTree3', 'ForestTree4',
+		'ForestTree5', 'ForestTreeBush', 'FrozenBJ', 'GiantArmorSuit', 'Goatshrine', 'Goatshrine2',
+		'hangbnobrain', 'HangingDude', 'hangnoguts', 'hangtlookingdown', 'hangtlookingup', 'hangtnobrain',
+		'hangtskull', 'headonastick', 'headsonastick', 'HealthPotion', 'HocusBigTree', 'HocusBush',
+		'HocusCavernLamp', 'HocusDino3dBush', 'HocusDino3dBushHanging', 'HocusDinoBonePillar', 'HocusDinoBoneRib', 'HocusDinoBoneSkull',
+		'HocusDinoBoneSpine', 'HocusDinoWall', 'HocusGlassCeiling', 'HocusGlassFloor', 'HocusGlassWall', 'HocusMetalWall',
+		'HocusMidTree', 'HocusShroomShortPillar', 'HocusShroomTreeTall', 'HocusShroomTreeTall2', 'HocusShroomTreeTall3', 'HocusSmallTree',
+		'HocusSpookWall', 'HocusTorch_Cavern', 'HocusTorchCavern', 'HocusTorchIce', 'HocusTorchMezzo', 'HocusTorchMoon',
+		'HocusTorchNight', 'HocusTorchWood', 'IceCrystal1', 'IceCrystal2', 'IceCrystal3', 'IceCrystal4',
+		'IceFlowers', 'IcyRockBit', 'IcyTree', 'JazzAmmo0Show', 'JazzAmmo1Show', 'JazzAmmo2Show',
+		'JazzAmmo3Show', 'JazzAmmotype', 'JazzBossSign', 'JazzCarrot', 'JazzCarrotCONTRA', 'JazzCarrotHealth',
+		'JazzCheckpointSign', 'JazzDarkTreestump', 'JazzFern1', 'JazzFern2', 'JazzFern3', 'JazzFlower',
+		'JazzGrass', 'JazzGun', 'JazzGunPickup', 'JazzGunUpgrade', 'JazzLetniBank', 'JazzLetniCapacitor1',
+		'JazzLetniCapacitor2', 'JazzLetniCapacitor3', 'JazzLight1', 'JazzLight2', 'JazzLight3', 'JazzRabbitSign',
+		'JazzRFMode', 'JazzRFMode2', 'JazzSign', 'JazzSpike', 'JazzStatue', 'JazzTreesBig',
+		'JazzTreesBig2', 'JazzTreesBig3', 'JazzTreesMid', 'JazzTreesMid2', 'JazzTreesSmall', 'JazzTreestump',
+		'JazzTreestumpMed', 'JazzWeaponPowerup', 'JillAppleHealth', 'JillBottom', 'JillBOX1', 'JillKnifePickup',
+		'JillMushroom', 'JillRock', 'JillSawPickup', 'JillShrub', 'JillStalagtite', 'JillTopper',
+		'JillTorch', 'JillTree', 'JillTree2', 'JillVines', 'Labyrinth_GoldenLion', 'Labyrinth_TowerLarge4',
+		'Labyrinth_TowerLarge5', 'Labyrinth_TowerLarge6', 'Labyrinth_TowerSmall1', 'Labyrinth_TowerSmall2', 'Labyrinth_TowerSmall3', 'Labyrinth_Tree1',
+		'Labyrinth_Tree2', 'Labyrinth_Tree3', 'Lightning_Spell', 'LightningAmmo', 'LightningAmmoMeter', 'LightningAmmoMeterMax',
+		'LightningFireballPickup', 'LightningFollowerPickup', 'LightningLaserPickup', 'LightningPowerPickup', 'LightningSplitterPickup', 'MCrystal',
+		'MCrystalCeiling', 'MDeadTree1', 'MDeadTree2', 'MDeadTree3', 'MDeadTree4', 'meat2',
+		'meat3', 'meat4', 'meat5', 'medikit', 'MenuStar', 'MetalPike1',
+		'MetalPike2', 'MetalPike3', 'MetalStalagmite', 'MetalStalagtite', 'MezzoVines', 'MonsterMaxHealth',
+		'MoonFlowers', 'MoonGargoyle', 'MoonGargoyle2', 'MOreWallA', 'MOreWallB', 'MOreWallC',
+		'MOreWallD', 'NightChain', 'NightFlowers', 'NightSkullFace', 'NiteStalagmite', 'NiteStalagmite2',
+		'NiteStalagtite', 'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4', 'nonsolidmeat5', 'Obelisk',
+		'Obelisk_L', 'Obelisk_SM', 'OreWallA', 'OreWallB', 'OreWallC', 'OreWallD',
+		'ORKCorpse', 'ORKGrayCorpse', 'Plates', 'PowerAmmo', 'PowerWandMode', 'radsuit',
+		'rocketammo', 'RocketAmmo2', 'rocketbox', 'RocketLawnchair', 'RuinPillarBig', 'RuinPillarBrokenFallen',
+		'RuinPillarBrokenMed', 'RuinPillarBrokenSm', 'RuinsBones1', 'RuinsBones2', 'RuinsBones3', 'RuinsFern',
+		'RuinsGrass', 'RuinsHorn', 'RuinsMoss', 'RuinsPike1', 'RuinsPike2', 'RuinsRock',
+		'RuinsRockBit', 'RuinsRoots', 'RuinsStatue', 'Sarcophagus', 'Sarcophagus2', 'SarcophagusHuge',
+		'shell', 'shellbox', 'shortgreencolumn', 'shortredcolumn', 'ShroomFlowers', 'ShroomGiant',
+		'ShroomLarge', 'ShroomMed', 'ShroomMidget', 'ShroomSmall', 'skullcolumn', 'SlimePipe1',
+		'SlimePipe2', 'SlimePipe3', 'smallbloodpool', 'SpookyFlowers', 'SpookyGlobule', 'SpookyGrass',
+		'SpookyStatue', 'SpookyTree', 'stalagmite', 'stalagtite', 'stimpack', 'StoneBust',
+		'SuitOfArmorZ', 'SuitOfArmorZ2', 'tableshit1', 'tableshit10', 'tableshit2', 'tableshit3',
+		'tableshit4', 'tableshit5', 'tableshit6', 'tableshit7', 'tableshit8', 'tableshit9',
+		'tallgreencolumn', 'tallredcolumn', 'techpillar', 'TeleportBottle', 'torchtree', 'WizardFace',
+		'WizardFern', 'WizardFlowers', 'WizardGrass', 'WizardPillar1', 'WizardPillar2', 'WizardPillar3',
+		'WizardPillar4', 'WizardPillar5', 'WizardRock', 'WizardRockBit', 'WizardStatue', 'WizardStatue2',
+		'WizardSuit', 'WizardSuit2', 'WizardTangles', 'zbannertattered', 'zbarrel', 'zbucket',
+		'zchainbit32', 'zchainbit64', 'zchainendheart', 'zchainendhook1', 'zchainendhook2', 'zchainendskull',
+		'zchainendspike', 'zchandelierunlit', 'zcorpsehanging', 'zcorpsekabob', 'zcorpselynched', 'zcorpsesleeping',
+		'zironmaiden', 'zlog', 'zmossceiling1', 'zmossceiling2', 'zrock1', 'zrock2',
+		'zrock3', 'zrock4', 'zrockblack', 'zrockbrown1', 'zrockbrown2', 'zrubble1',
+		'zrubble2', 'zrubble3', 'zshroomlarge1', 'zshroomlarge2', 'zshroomlarge3', 'zshroomsmall1',
+		'zshroomsmall2', 'zshroomsmall3', 'zshroomsmall4', 'zshroomsmall5', 'zstalactiteicelarge', 'zstalactiteicemedium',
+		'zstalactiteicesmall', 'zstalactiteicetiny', 'zstalactitelarge', 'zstalactitemedium', 'zstalactitesmall', 'zstalagmiteicelarge',
+		'zstalagmiteicemedium', 'zstalagmiteicesmall', 'zstalagmiteicetiny', 'zstalagmitelarge', 'zstalagmitemedium', 'zstalagmitepillar',
+		'zstalagmitesmall', 'zstatuegargoyleblueshort', 'zstatuegargoylebluetall', 'zstatuegargoyledarkredshort', 'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort',
+		'zstatuegargoylegreentall', 'zstatuegargoyleredshort', 'zstatuegargoyleredtall', 'zstatuegargoylerustshort', 'zstatuegargoylerusttall', 'zstatuegargoylestripetall',
+		'zstatuegargoyletanshort', 'zstatuegargoyletantall', 'zstumpbare', 'zstumpburned', 'zstumpswamp1', 'zstumpswamp2',
+		'zswampvine', 'ztombstonebigcross', 'ztombstonebrianp', 'ztombstonebrianr', 'ztombstonecrosscircle', 'ztombstonerip',
+		'ztombstoneshane', 'ztombstonesmallcross', 'ztree', 'ztreedead', 'ztreegnarled1', 'ztreegnarled2',
+		'ztreelarge1', 'ztreelarge2', 'ztreeswamp120', 'ztreeswamp150', 'zvasepillar', 'zwingedstatue'
+	};
+	static const Name HOCUS_K3[] = {
+		'ElectroWall2', 'ElectroWall3', 'ElectroWall4', 'ElectroWall5', 'ElectroWall6', 'ElectroWall7',
+		'ElectroWallX'
+	};
+	static const Name HOCUS_K4[] = {
+		'bloodytwitch', 'bluetorch', 'brasstorch', 'burningbarrel', 'DarkWolfBrazierLit', 'DarkWolfStatueLit',
+		'DarkwolfTorch', 'ElectroLight1', 'ElectroLight2', 'ElectroLight3', 'evileye', 'firething',
+		'floatingskull', 'greentorch', 'headcandles', 'heartcolumn', 'HocusFireB', 'HocusFireL',
+		'HocusFireLW', 'HocusFireM', 'HocusFireMnomove', 'HocusFireMWnomove', 'HocusFireS', 'HocusFireSmove',
+		'HocusGreenfire', 'HocusGreenfireMove', 'JazzLight4', 'JillFlag', 'JillTrapspike', 'Labyrinth_GlobeBlue',
+		'Labyrinth_GlobeGreen', 'Labyrinth_GlobeRed', 'livestick', 'redtorch', 'RuinsCrystalLamp', 'shortbluetorch',
+		'shortgreentorch', 'shortredtorch', 'techlamp2', 'telesmoke', 'Trapspike', 'zbluecandle',
+		'zcandle', 'zchandelier'
+	};
+	static const Name HOCUS_K5[] = {
+		'nonsolidtwitch'
+	};
+	static const Name HOCUS_K8[] = {
+		'allmap', 'armorbonus', 'BossBattle', 'ContraMode', 'CrystalBall', 'CrystalBallGravity',
+		'cweapflame', 'ElectroChip', 'ElectroUpgrade', 'EnergyCell', 'FlamethrowerPowerup', 'FlamethrowerPowerupEffect',
+		'FlamethrowerPowerupVisible', 'GodPotionPower', 'GotAllTreasures', 'healthbonus', 'HealthPotion2', 'HocusBronzeKey',
+		'HocusGoldKey', 'HocusIronKey', 'HocusSilverKey', 'invulnerabilitysphere', 'IsJumping', 'JazzAmmo0',
+		'JazzAmmo1', 'JazzAmmo1Big', 'JazzAmmo2', 'JazzAmmo2Big', 'JazzAmmo3', 'JazzAmmo3Big',
+		'JazzInvincible', 'JazzInvinciblePowerup', 'JazzPowerup', 'JillApple', 'JillAppleCONTRA', 'JillFireballPickup',
+		'JillGem', 'JillGem2', 'JillGem3', 'JillSuperKnifePickup', 'LightningBomb', 'LightningBombPickup',
+		'LightningShotLIte', 'LightningShotSide', 'LightningSpellFireball', 'LightningSpellFireballVisible', 'LightningSpellFollower', 'LightningSpellFollowerVisible',
+		'LightningSpellJillFireball', 'LightningSpellJillFireballVisible', 'LightningSpellKnife', 'LightningSpellKnifeVisible', 'LightningSpellLaser', 'LightningSpellLaserVisible',
+		'LightningSpellPower', 'LightningSpellPowerVisible', 'LightningSpellSaw', 'LightningSpellSawVisible', 'LightningSpellSplitter', 'LightningSpellSplitterVisible',
+		'LightningSpellSuperKnife', 'LightningSpellSuperKnifeVisible', 'LightningSpellUpgrade', 'LightningUpgradePickup', 'megasphere', 'PowerwandChargeup',
+		'RapidfirePowerup', 'RapidfirePowerupEffect', 'RapidfirePowerupVisible', 'RedCrystalBall', 'RedCrystalBallKeep', 'SetBrightFlag',
+		'soulsphere', 'SuperChargehealthy', 'TalkFreezer', 'TriadCoin', 'TriadCoin2', 'TriadCoin3',
+		'TriadCoin4', 'TriadCoin5', 'TriadCoin6', 'UnSetBrightFlag'
+	};
+	static const Name HOCUS_SHOW[] = {
+		'BigLightningTrail', 'Blood', 'BlueTorchFlame', 'Bluespark', 'Bluespark2', 'Bluespark3',
+		'CreeperFadeA', 'CreeperFadeB', 'CreeperFadeC', 'CreeperFadeD', 'DarkMagic', 'DeathSkull',
+		'Display100', 'Display1000', 'Display100k', 'Display10k', 'Display150', 'Display1500',
+		'Display150k', 'Display2000', 'Display250', 'Display25k', 'Display500', 'Display5000',
+		'Display50k', 'Display750', 'Display75k', 'DisplayBomb', 'DisplayFireball', 'DisplayGod',
+		'DisplayHide', 'DisplayJump', 'DisplayKey', 'DisplayKnife', 'DisplayLaser', 'DisplayPower',
+		'DisplaySaw', 'DisplayShoot', 'DisplaySplit', 'DisplayTwin', 'DisplayWarp', 'EVTrail',
+		'EVTrailShort', 'Electrolaser5Poof', 'Firepuff', 'FlameEmber', 'HealthSpark', 'HocusBlueTorchBit',
+		'HocusBlueTorchBitL', 'HocusLavaSmoke', 'HocusLavaSplash', 'HocusMagicSmoke', 'HocusMagicSplashBase', 'HocusMiniLavaSplash',
+		'HocusMiniMagicSplashBase', 'HocusMiniSlimeSplash', 'HocusMudSplash', 'HocusSlimeSplash', 'HocusSlimeSplashBase', 'HocusTorchBit',
+		'HocusTorchBitL', 'HocusTorchBitLW', 'HocusTorchFire', 'HocusTorchFireBlue', 'HocusTorchFireBlueX', 'HocusTorchFireWide',
+		'HocusTorchFireX', 'HocusTorchGreenball', 'HocusTorchStatic', 'HocusTorchStatic2', 'HocusWaterSplash', 'HocusWaterSplashBase',
+		'HocusWraithFadeA', 'HocusWraithFadeB', 'JazzGunShot1BigTrail', 'JazzGunShot3Smoke', 'JazzGunShot3Smoke2', 'JazzGunShot3Trail',
+		'JazzParticle1', 'JazzPoof3', 'JazzPowerlinePiece', 'JazzTPIn', 'JazzTPOut', 'JillFireOw',
+		'LaserShotRing', 'LightningFireballTrail', 'LightningFireballTrail2', 'LightningTrail', 'LittleFireballTrail', 'MonkShot2RingTrail',
+		'MonkballTrail', 'NOTADAMNGTHING', 'NullShot', 'PowerBombBoom', 'PowerBombSparkle', 'PowerBombTrail',
+		'PowerLaserShowBit', 'PowerWandShotShow', 'PowerWandShotShowBig', 'PurplePoof', 'ShriekerTrail', 'TeleportStarfieldRing',
+		'TeleportStarfieldRing2', 'TrapShooterPuff', 'TreeLightGlobe', 'TreeLightGlobe2', 'TreeLightSpark', 'TreeLightSpark2',
+		'TreeLightSparkB', 'TrolodonFollowTrail', 'WizardPillarParticle', 'WraithBallTrail', 'YellowTorchFlame'
+	};
+	static const Name HOCUS_MAKER[] = {
+		'DeathSkullSpawner', 'HocusItemFog', 'TrapIcicle', 'WizardPillarGlobe'
+	};
+	static const Name HOCUS_FLY[] = {
+		'NullShot'
+	};
+	static const Name HOCUS_LOOKER[] = {
+		'TreeBoss'
+	};
+	// Pirate Doom 2: 196 classes
+	static const Name PD2_MARK[] = { 'Doomguybrush' };
+	static const Name PD2_K1[] = {
+		'PDCannonBall', 'PDCannonball2', 'PDCannonball3', 'PDCannonball4', 'PDExplosao'
+	};
+	static const Name PD2_K2[] = {
+		'backpack', 'berserk', 'bigtree', 'brainstem', 'candelabra', 'candlestick',
+		'Cannon', 'cell', 'cellpack', 'clip', 'clipbox', 'colongibs',
+		'column', 'deadstick', 'flamethrower', 'Grog1', 'Grog2', 'hangbnobrain',
+		'hangnoguts', 'hangtlookingdown', 'hangtlookingup', 'hangtnobrain', 'hangtskull', 'headonastick',
+		'headsonastick', 'meat2', 'meat3', 'meat4', 'meat5', 'medikit',
+		'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4', 'nonsolidmeat5', 'PBallammo', 'PBallsammo',
+		'PBombammo', 'PBombPile', 'PBulletBox', 'PBullets', 'PBullets2', 'PDVR_DualPistol',
+		'PPellet', 'PPelletBox', 'radsuit', 'rocketammo', 'rocketbox', 'Rum',
+		'shell', 'shellbox', 'shortgreencolumn', 'shortredcolumn', 'skullcolumn', 'smallbloodpool',
+		'stalagmite', 'stalagtite', 'stimpack', 'tableshit1', 'tableshit10', 'tableshit2',
+		'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6', 'tableshit7', 'tableshit8',
+		'tableshit9', 'tallgreencolumn', 'tallredcolumn', 'techpillar', 'torchtree', 'Wine',
+		'zbannertattered', 'zbarrel', 'zbucket', 'zchainbit32', 'zchainbit64', 'zchainendheart',
+		'zchainendhook1', 'zchainendhook2', 'zchainendskull', 'zchainendspike', 'zchandelierunlit', 'zcorpsehanging',
+		'zcorpsekabob', 'zcorpselynched', 'zcorpsesleeping', 'zironmaiden', 'zlog', 'zmossceiling1',
+		'zmossceiling2', 'zrock1', 'zrock2', 'zrock3', 'zrock4', 'zrockblack',
+		'zrockbrown1', 'zrockbrown2', 'zrubble1', 'zrubble2', 'zrubble3', 'zshroomlarge1',
+		'zshroomlarge2', 'zshroomlarge3', 'zshroomsmall1', 'zshroomsmall2', 'zshroomsmall3', 'zshroomsmall4',
+		'zshroomsmall5', 'zstalactiteicelarge', 'zstalactiteicemedium', 'zstalactiteicesmall', 'zstalactiteicetiny', 'zstalactitelarge',
+		'zstalactitemedium', 'zstalactitesmall', 'zstalagmiteicelarge', 'zstalagmiteicemedium', 'zstalagmiteicesmall', 'zstalagmiteicetiny',
+		'zstalagmitelarge', 'zstalagmitemedium', 'zstalagmitepillar', 'zstalagmitesmall', 'zstatuegargoyleblueshort', 'zstatuegargoylebluetall',
+		'zstatuegargoyledarkredshort', 'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort', 'zstatuegargoylegreentall', 'zstatuegargoyleredshort', 'zstatuegargoyleredtall',
+		'zstatuegargoylerustshort', 'zstatuegargoylerusttall', 'zstatuegargoylestripetall', 'zstatuegargoyletanshort', 'zstatuegargoyletantall', 'zstumpbare',
+		'zstumpburned', 'zstumpswamp1', 'zstumpswamp2', 'zswampvine', 'ztombstonebigcross', 'ztombstonebrianp',
+		'ztombstonebrianr', 'ztombstonecrosscircle', 'ztombstonerip', 'ztombstoneshane', 'ztombstonesmallcross', 'ztree',
+		'ztreedead', 'ztreegnarled1', 'ztreegnarled2', 'ztreelarge1', 'ztreelarge2', 'ztreeswamp120',
+		'ztreeswamp150', 'zvasepillar', 'zwingedstatue'
+	};
+	static const Name PD2_K4[] = {
+		'bloodytwitch', 'bluetorch', 'brasstorch', 'burningbarrel', 'evileye', 'firething',
+		'floatingskull', 'greentorch', 'headcandles', 'heartcolumn', 'livestick', 'redtorch',
+		'shortbluetorch', 'shortgreentorch', 'shortredtorch', 'techlamp2', 'telesmoke', 'zbluecandle',
+		'zcandle', 'zchandelier'
+	};
+	static const Name PD2_K5[] = {
+		'nonsolidtwitch'
+	};
+	static const Name PD2_K8[] = {
+		'Absinte', 'allmap', 'armorbonus', 'BlurSphereChest', 'cweapflame', 'healthbonus',
+		'invulnerabilitysphere', 'megasphere', 'MegasphereChest', 'soulsphere', 'SoulsphereChest'
+	};
+	static const Name PD2_SHOW[] = {
+		'Blood', 'CannonSmoke', 'CannonSmokeTrail', 'HandgunSmoke', 'HandgunSmokeTrail', 'MusketSmoke',
+		'MusketSmokeTrail', 'PDExplosao', 'PDSmoke1', 'PDSmoke2', 'PDSmoke3', 'PDSmoke4',
+		'ShotgunSmoke', 'ShotgunSmokeTrail', 'pipeSmoke', 'pipeSmokeTrail'
+	};
+	static const Name PD2_LITSHOW[] = {
+		'PDSparks', 'PDSparks2', 'PDVRPistolFlash', 'PDVRShotgunBigFlash', 'PDVRShotgunFlash'
+	};
+	static const Name PD2_LIGHTMAKER[] = {
+		'SwordPuff'
 	};
 
 	// fills the manager's kinds from every game loaded; false: none of them is
@@ -3493,6 +3702,7 @@ class RSQGO_ParentsRests
 		if (c)
 		{
 			any = true;
+			m.prGrace = 105;
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K1[i], 1);
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K2[i], 2);
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_K4.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K4[i], 4);
@@ -3541,12 +3751,12 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.D64R_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64R_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.D64R_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64R_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.D64R_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64R_LITSHOW[i], 640);
-			for (int i = 0; i < RSQGO_ParentsRests.D64R_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64R_FLY[i], 2048);
 		}
 		c = RSQGO_ParentsRests.D64UE_MARK[0];
 		if (c)
 		{
 			any = true;
+			m.prGrace = 105;
 			for (int i = 0; i < RSQGO_ParentsRests.D64UE_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64UE_K1[i], 1);
 			for (int i = 0; i < RSQGO_ParentsRests.D64UE_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64UE_K2[i], 2);
 			for (int i = 0; i < RSQGO_ParentsRests.D64UE_K4.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64UE_K4[i], 4);
@@ -3585,6 +3795,7 @@ class RSQGO_ParentsRests
 		if (c)
 		{
 			any = true;
+			m.prGrace = 105;
 			for (int i = 0; i < RSQGO_ParentsRests.DI_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_K1[i], 1);
 			for (int i = 0; i < RSQGO_ParentsRests.DI_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_K2[i], 2);
 			for (int i = 0; i < RSQGO_ParentsRests.DI_K3.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_K3[i], 3);
@@ -3594,12 +3805,12 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.DI_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.DI_K9.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_K9[i], 9);
 			for (int i = 0; i < RSQGO_ParentsRests.DI_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_SHOW[i], 128);
-			for (int i = 0; i < RSQGO_ParentsRests.DI_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_FLY[i], 2048);
 		}
 		c = RSQGO_ParentsRests.DABLO_MARK[0];
 		if (c)
 		{
 			any = true;
+			m.prGrace = 105;
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_K1[i], 1);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_K2[i], 2);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_K4.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_K4[i], 4);
@@ -3672,6 +3883,8 @@ class RSQGO_ParentsRests
 		if (c)
 		{
 			any = true;
+			m.prGrace = 105;
+			m.spDrop = 'FlyingBloodCheap';
 			for (int i = 0; i < RSQGO_ParentsRests.META_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_K1[i], 1);
 			for (int i = 0; i < RSQGO_ParentsRests.META_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_K2[i], 2);
 			for (int i = 0; i < RSQGO_ParentsRests.META_K3.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_K3[i], 3);
@@ -3685,6 +3898,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.META_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_LIGHTMAKER[i], 512);
 			for (int i = 0; i < RSQGO_ParentsRests.META_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.META_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.META_SPRAY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_SPRAY[i], 262144);
 			for (int i = 0; i < RSQGO_ParentsRests.META_FOLLOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_FOLLOW[i], 65536);
 		}
 		c = RSQGO_ParentsRests.PRO_MARK[0];
@@ -3706,6 +3920,7 @@ class RSQGO_ParentsRests
 		if (c)
 		{
 			any = true;
+			m.prGrace = 105;
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_K1[i], 1);
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_K2[i], 2);
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_K3.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_K3[i], 3);
@@ -3718,6 +3933,34 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_LOOKER[i], 8192);
+		}
+		c = RSQGO_ParentsRests.HOCUS_MARK[0];
+		if (c)
+		{
+			any = true;
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_K1[i], 1);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_K2[i], 2);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_K3.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_K3[i], 3);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_K4.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_K4[i], 4);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_K5.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_K5[i], 5);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_K8[i], 8);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_SHOW[i], 128);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_MAKER[i], 256);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_LOOKER[i], 8192);
+		}
+		c = RSQGO_ParentsRests.PD2_MARK[0];
+		if (c)
+		{
+			any = true;
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_K1[i], 1);
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_K2[i], 2);
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_K4.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_K4[i], 4);
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_K5.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_K5[i], 5);
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_K8[i], 8);
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_SHOW[i], 128);
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_LITSHOW[i], 640);
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_LIGHTMAKER[i], 512);
 		}
 		return any;
 	}

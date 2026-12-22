@@ -52,9 +52,9 @@ BigBlackSmokePillar	definition differs
 BigBlackSmokePillar2	definition differs
 BigBloodSpot	what it makes differs: isoverwater (definition differs)
 BigExplosion1112	definition differs
-BigGibBase	what it makes differs: bloodmistsmall (definition differs)
-BigLightSeeder1024	what it makes differs: bdeclightcheckerorange (definition differs)
-BigLightSeeder512	what it makes differs: bdeclightcheckerorange (definition differs)
+BigGibBase	what it makes differs: tinyburningpiece2 (definition differs)
+BigLightSeeder1024	what it makes differs: bdecnukagechecker (definition differs)
+BigLightSeeder512	what it makes differs: bdecnukagechecker (definition differs)
 BigLSPart1	definition differs
 BigLSPart2	definition differs
 BigLSPart3	definition differs
@@ -93,8 +93,8 @@ Blue_LiquidBloodFast	definition differs
 BlueArterialBloodSpray	what it makes differs: blue_liquidblood2 (definition differs)
 BlueBigBloodSpot	what it makes differs: isoverwater (definition differs)
 BlueBloodDying	definition differs
-BlueBloodFootPrintLeft	what it makes differs: isoverwater (definition differs)
-BlueBloodFootPrintRight	what it makes differs: isoverwater (definition differs)
+BlueBloodFootPrintLeft	what it makes differs: lowgraphicsmode (definition differs)
+BlueBloodFootPrintRight	what it makes differs: lowgraphicsmode (definition differs)
 BlueBloodMist	definition differs
 BlueBloodMistBig	definition differs
 BlueBloodMistChainsaw	definition differs
@@ -114,7 +114,7 @@ BlueFlareMedium2	definition differs
 BlueFlareMedium3	definition differs
 BlueFlareSmallItem	definition differs
 BlueGiantBloodSpot	what it makes differs: isoverwater (definition differs)
-BlueGrowingBloodPool	what it makes differs: lowgraphicsmode (definition differs)
+BlueGrowingBloodPool	what it makes differs: bootsmearerred (definition differs)
 BlueGuts	definition differs
 BlueGuts2	definition differs
 BlueLensFlareAltSmallZZ	definition differs
@@ -122,7 +122,7 @@ BlueMeatDeath	definition differs
 BlueMediumBloodSpot	what it makes differs: isoverwater (definition differs)
 BlueMediumBloodSpot2	what it makes differs: isoverwater (definition differs)
 BlueSawBlood	definition differs
-BlueWaterBloodCHecker	what it makes differs: isoverwater (definition differs)
+BlueWaterBloodCHecker	what it makes differs: isoverblood (definition differs)
 BlueXDeathOrgan1	definition differs
 BlueXDeathOrgan1b	definition differs
 BlueXDeathOrgan2	definition differs
@@ -184,7 +184,7 @@ CeilXDeath3Blue	definition differs
 CeilXDeath3Green	definition differs
 ChaingunguyHead	definition differs
 ChaingunguyHeadExplode	definition differs
-ChainMajorXDeath	what it makes differs: xdeathorgan1 (definition differs)
+ChainMajorXDeath	what it makes differs: xdeathorgan2 (definition differs)
 ChainXDeath	definition differs
 CoolandNewFlameTrails	definition differs
 CoolandNewFlameTrailsLong	definition differs
@@ -196,17 +196,17 @@ Cyberdemon_Blood	definition differs
 Cyberdemon_SawBlood	definition differs
 CyberdemonArm	art differs: CYGAA0 CYGAB0 CYGAC0 CYGAD0
 CyberdemonGun	art differs: CYGGA0 CYGGB0 CYGGC0 CYGGD0
-CyberdemonHead	what it makes differs: xdeathskinpiece2 (definition differs)
+CyberdemonHead	what it makes differs: bootssmearedwithredblood (definition differs)
 CyberdemonPiece	art differs: CYGPA0 CYGPB0 CYGPC0 CYGPD0
 CyberdemonTorso	art differs: CYGTA0 CYGTB0 CYGTC0 CYGTD0
-CyberNobleXDeath	what it makes differs: xdeathorgan1 (definition differs)
+CyberNobleXDeath	what it makes differs: xdeathorgan2 (definition differs)
 CyberXDeath	definition differs
 DarkImpHead1	definition differs
 DarkImpHead2	definition differs
 DarkImpHeadExplodeGreen	definition differs
 DarkImpHeadGreen	definition differs
-DarkImpXDeath	what it makes differs: xdeath4 (definition differs)
-DarkImpXDeathGreen	what it makes differs: xdeath4 (definition differs)
+DarkImpXDeath	what it makes differs: xdeathdarkimphead1 (definition differs)
+DarkImpXDeathGreen	what it makes differs: xdeathdarkimphead1 (definition differs)
 DeadBloodyTwitchC	definition differs
 DetectCeilBullet	art differs: XXX1A0
 DetectFloorBullet	art differs: XXX1A0
@@ -260,39 +260,39 @@ Gib_BaronofHellTorso	definition differs
 Gib_ChainARm	definition differs
 Gib_ChainArmSmall	definition differs
 Gib_ChainLeg	definition differs
-Gib_CyberKnightArm	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_CyberKnightLeg	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_CyberKnightTorso	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_DarkImpArm1	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_DarkImpArm2	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_DarkImpArm2Green	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_DarkImpArmGreen	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_DarkImpLeg	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_DarkImpLegGreen	what it makes differs: xdeathskinpiece2 (definition differs)
+Gib_CyberKnightArm	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_CyberKnightLeg	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_CyberKnightTorso	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_DarkImpArm1	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_DarkImpArm2	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_DarkImpArm2Green	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_DarkImpArmGreen	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_DarkImpLeg	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_DarkImpLegGreen	what it makes differs: bootssmearedwithredblood (definition differs)
 Gib_DemonArm	art differs: HND8A0 HND8B0 HND8C0 HND8D0
 Gib_DemonLeg	definition differs
-Gib_HalfBLabGuy	what it makes differs: bloodmistsmall (definition differs)
-Gib_HalfChaingunMajorNoArmNoHead	what it makes differs: bloodmistsmall (definition differs)
-Gib_HalfDarkImpUpperPart32	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_HalfDarkImpUpperPart32Green	what it makes differs: xdeathskinpiece2 (definition differs)
+Gib_HalfBLabGuy	what it makes differs: tinyburningpiece2 (definition differs)
+Gib_HalfChaingunMajorNoArmNoHead	what it makes differs: tinyburningpiece2 (definition differs)
+Gib_HalfDarkImpUpperPart32	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_HalfDarkImpUpperPart32Green	what it makes differs: bootssmearedwithredblood (definition differs)
 Gib_HalfDemon	art differs: SARCF0
-Gib_HalfHelmetZombieMan	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_HalfHFQSZ	what it makes differs: bloodmistsmall (definition differs)
-Gib_HalfImpUpperPart32	what it makes differs: xdeathskinpiece2 (definition differs)
-Gib_HalfLabGal	what it makes differs: bloodmistsmall (definition differs)
+Gib_HalfHelmetZombieMan	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_HalfHFQSZ	what it makes differs: tinyburningpiece2 (definition differs)
+Gib_HalfImpUpperPart32	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_HalfLabGal	what it makes differs: tinyburningpiece2 (definition differs)
 Gib_HalfLabgalNoArmNoHead	art differs: SPSXO0
-Gib_HalfLabGuy	what it makes differs: bloodmistsmall (definition differs)
+Gib_HalfLabGuy	what it makes differs: tinyburningpiece2 (definition differs)
 Gib_HalfSergeant2	art differs: SZD1J0
 Gib_HalfShotgunguyNoArmNoHead	art differs: SPSXO0
 Gib_HalfZombieMan	art differs: POSXQ0
 Gib_HalfZombieManNoArmNoHead	art differs: POSXO0
-Gib_HalfZSpecOPs	what it makes differs: bloodmistsmall (definition differs)
+Gib_HalfZSpecOPs	what it makes differs: tinyburningpiece2 (definition differs)
 Gib_HellKnightArm	definition differs
 Gib_HellKnightLeg	definition differs
 Gib_HellKnightTorso	definition differs
-Gib_HFQSZ_Arm	what it makes differs: gibhfqszarmpart (definition differs)
-Gib_HFQSZLeg	what it makes differs: xdeathburnedleg (definition differs)
-Gib_HFQSZLeg2	what it makes differs: xdeathburnedleg (definition differs)
+Gib_HFQSZ_Arm	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_HFQSZLeg	what it makes differs: bootssmearedwithredblood (definition differs)
+Gib_HFQSZLeg2	what it makes differs: bootssmearedwithredblood (definition differs)
 Gib_ImpArm	definition differs
 Gib_ImpLeg	definition differs
 Gib_SargeLeg	definition differs
@@ -306,10 +306,10 @@ GibDemonHand	definition differs
 GibDemonLegPart	definition differs
 GibDemonPaw	definition differs
 GibEyeball	definition differs
-GibHalfHelltrooper	what it makes differs: bloodmistsmall (definition differs)
-GibHalfHelmetSergeant	what it makes differs: bloodmistsmall (definition differs)
-GibHalfHFQSZ	what it makes differs: bloodmistsmall (definition differs)
-GibHalfHFQSZDown	what it makes differs: bloodmistsmall (definition differs)
+GibHalfHelltrooper	what it makes differs: tinyburningpiece2 (definition differs)
+GibHalfHelmetSergeant	what it makes differs: tinyburningpiece2 (definition differs)
+GibHalfHFQSZ	what it makes differs: tinyburningpiece2 (definition differs)
+GibHalfHFQSZDown	what it makes differs: tinyburningpiece2 (definition differs)
 GibHalfSergeant	art differs: SP2XG0
 GibHalfSkeleton	definition differs
 GibHalfZombiemanDown	art differs: POSXE0
@@ -323,7 +323,7 @@ GibImpHand	definition differs
 GibImphead	definition differs
 GibImpLegPart	definition differs
 GibImpPaw	definition differs
-GibMancubusLeg	what it makes differs: xdeathskinpiece2 (definition differs)
+GibMancubusLeg	what it makes differs: bootssmearedwithredblood (definition differs)
 GibMancubusTorso	art differs: MANAQ0 MANAR0 MANAS0 MANAT0
 Gibs2	definition differs
 GibSargeBoot	definition differs
@@ -351,8 +351,8 @@ Green_LiquidBloodFast	definition differs
 GreenArterialBloodSpray	what it makes differs: green_liquidblood2 (definition differs)
 GreenBigBloodSpot	what it makes differs: isoverwater (definition differs)
 GreenBloodDying	definition differs
-GreenBloodFootPrintLeft	what it makes differs: isoverwater (definition differs)
-GreenBloodFootPrintRight	what it makes differs: isoverwater (definition differs)
+GreenBloodFootPrintLeft	what it makes differs: lowgraphicsmode (definition differs)
+GreenBloodFootPrintRight	what it makes differs: lowgraphicsmode (definition differs)
 GreenBloodMist	definition differs
 GreenBloodMistBig	definition differs
 GreenBloodMistChainsaw	definition differs
@@ -392,11 +392,11 @@ GunBarrelSmoke	art differs: SMK2A0
 Guts	definition differs
 Guts2	definition differs
 GutsPile	definition differs
-HalfDarkImpGib	what it makes differs: bloodmistsmall (definition differs)
-HalfDarkImpGibGreen	what it makes differs: bloodmistsmall (definition differs)
-HalfImpGib	what it makes differs: xdeathskinpiece2 (definition differs)
+HalfDarkImpGib	what it makes differs: tinyburningpiece2 (definition differs)
+HalfDarkImpGibGreen	what it makes differs: tinyburningpiece2 (definition differs)
+HalfImpGib	what it makes differs: bootssmearedwithredblood (definition differs)
 HalfManDeath	definition differs
-HalfMarineGib	what it makes differs: xdeathskinpiece2 (definition differs)
+HalfMarineGib	what it makes differs: bootssmearedwithredblood (definition differs)
 HeavyExplosionSmoke	art differs: SMK2A0
 HeavyMachinegunProjectileTracerTrail	definition differs
 HeavyMachinegunProjectileTracerTrail10	definition differs
@@ -425,10 +425,10 @@ HellKnightHeadPiece	definition differs
 HellKnightHeadPiece2	definition differs
 HelmetZombiemanHead	art differs: EXPLA0
 HelmetZombiemanHeadExplode	definition differs
-HelmetZombieXDeath	what it makes differs: xdeathorgan1 (definition differs)
-HFQSZFatality1Aftermath	what it makes differs: bloodmistsmall (definition differs)
+HelmetZombieXDeath	what it makes differs: xdeathhelmetzombiemanheadonxdeath (definition differs)
+HFQSZFatality1Aftermath	what it makes differs: tinyburningpiece2 (definition differs)
 HFQSZHead	definition differs
-HFQSZXDeath	what it makes differs: xdeath4 (definition differs)
+HFQSZXDeath	what it makes differs: xdeath1 (definition differs)
 HitpuffSmoke	definition differs
 hUGEExplosionSpawner	definition differs
 hUGEExplosionSpawner2	definition differs
@@ -442,12 +442,12 @@ ItemFlareYellow	definition differs
 KaboomWithSound	definition differs
 KnightXDeath	definition differs
 LabgalHeadExplode	definition differs
-LabgalXDeath	what it makes differs: xdeathorgan1 (definition differs)
+LabgalXDeath	what it makes differs: xdeathhalflabgalnoarmnohead (art differs: SPSXG0 SPSXH0 SPSXI0 SPSXJ0)
 LensFlare	definition differs
 LensFlareAlt	definition differs
 LensFlareAltLong	definition differs
 LensFlareAltLonger	definition differs
-LimbBase	what it makes differs: bloodmistsmall (definition differs)
+LimbBase	what it makes differs: tinyburningpiece2 (definition differs)
 LSPart1	definition differs
 LSpart2	definition differs
 LSpart3	definition differs
@@ -495,11 +495,11 @@ MoreBloodSprays	what it makes differs: bloodmistextrabig (definition differs)
 MuchBlood	definition differs
 MuchBlood2	definition differs
 MuchBlood2Blue	what it makes differs: blue_flyingbloodtrail (definition differs)
-MuchBlood2Green	what it makes differs: greenbloodmistsmall (definition differs)
+MuchBlood2Green	what it makes differs: green_flyingblood (definition differs)
 MuchBlood3	definition differs
-MuchBlood3Blue	what it makes differs: blue_flyingblood (definition differs)
+MuchBlood3Blue	what it makes differs: blue_flyingbloodtrail (definition differs)
 MuchBlood3Green	what it makes differs: green_flyingblood (definition differs)
-MuchBloodBlue	what it makes differs: bluebloodmistsmall (definition differs)
+MuchBloodBlue	what it makes differs: blue_flyingbloodtrail (definition differs)
 MuchBloodGreen	definition differs
 MuchMeatDeath	definition differs
 NaziHeadExplode	definition differs
@@ -510,7 +510,7 @@ NukageRicochet	definition differs
 OldschoolRocketSmokeTrail2	definition differs
 OldschoolRocketSmokeTrail2Bigger	definition differs
 OldschoolRocketSmokeTrailDarker	definition differs
-OtherFatsoXDeath	what it makes differs: xdeath4 (definition differs)
+OtherFatsoXDeath	what it makes differs: xdeath1 (definition differs)
 PinkyDemonHead	definition differs
 PinkyHeadExplode	definition differs
 PinkyHeadPiece	definition differs
@@ -530,8 +530,8 @@ RailgunTracerTrail	definition differs
 RealisticFireSparks1	definition differs
 RealisticFireSparks1Blue	definition differs
 RealisticFireSparks1Green	definition differs
-RedBloodFootPrintLeft	what it makes differs: isoverwater (definition differs)
-RedBloodFootPrintRight	what it makes differs: isoverwater (definition differs)
+RedBloodFootPrintLeft	what it makes differs: lowgraphicsmode (definition differs)
+RedBloodFootPrintRight	what it makes differs: lowgraphicsmode (definition differs)
 RedFlare	definition differs
 RedFlare3	definition differs
 RedFlare3Flat	definition differs
@@ -557,14 +557,14 @@ RipCaco	definition differs
 RipGuts	definition differs
 RipHelltrooper	what it makes differs: bloodtrails (definition differs)
 RipHelmetSergeant	what it makes differs: guts2 (definition differs)
-RipHelmetZombieMan	what it makes differs: xdeathorgan1 (definition differs)
+RipHelmetZombieMan	what it makes differs: xdeathorgan2 (definition differs)
 RipHelmetZombieman2	what it makes differs: guts2 (definition differs)
 RipHFQSZ	what it makes differs: guts2 (definition differs)
 RipImp	definition differs
 RipImpGreen	definition differs
 RipLabgal	what it makes differs: guts2 (definition differs)
 RipLabguy	what it makes differs: guts2 (definition differs)
-RipPlasmaZombie	what it makes differs: guts2 (definition differs)
+RipPlasmaZombie	what it makes differs: deadplasmazombie_half (definition differs)
 RipSergeant	definition differs
 RipUndeadMarine	definition differs
 RipZombieMan	definition differs
@@ -650,10 +650,10 @@ SpawnedMaggotDec2	definition differs
 SpawnedMaggotDec3	definition differs
 SpiderDeath	definition differs
 SpiderLeg	definition differs
-SplatteredBlueLarge	what it makes differs: isoverwater (definition differs)
-SplatteredGreenLarge	what it makes differs: isoverwater (definition differs)
+SplatteredBlueLarge	what it makes differs: bootsmearergreen (definition differs)
+SplatteredGreenLarge	what it makes differs: bootsmearergreen (definition differs)
 SplatteredLarge	what it makes differs: isoverwater (definition differs)
-SplatteredSmall	what it makes differs: isoverwater (definition differs)
+SplatteredSmall	what it makes differs: isoverslime (definition differs)
 SSGCaseSpawner	definition differs
 TallTorch_BlueCOre	definition differs
 TallTorch_BlueFlames	definition differs
@@ -673,7 +673,7 @@ TreeBlood	definition differs
 UltraKaboom	definition differs
 underwaterEmptyBrass	definition differs
 UnmakerLaserTrail	definition differs
-WaterBloodCHecker	what it makes differs: isoverwater (definition differs)
+WaterBloodCHecker	what it makes differs: isoverslime (definition differs)
 WaterRicochet	definition differs
 WhiteFlareSmall	definition differs
 XDeath1	definition differs
@@ -765,26 +765,26 @@ XDeathDarkImpLegGreen	definition differs
 XDeathDemonArm	definition differs
 XDeathGuts	definition differs
 XDeathGutsGreen	definition differs
-XDeathHalfBLabguy	what it makes differs: bloodmistsmall (definition differs)
+XDeathHalfBLabguy	what it makes differs: tinyburningpiece2 (definition differs)
 XDeathHalfBOH	definition differs
-XDeathHalfChaingunMajorNoArmNoHead	what it makes differs: bloodmistsmall (definition differs)
+XDeathHalfChaingunMajorNoArmNoHead	what it makes differs: tinyburningpiece2 (definition differs)
 XDeathHalfDarkImp	what it makes differs: brutal_flyingbloodtrail (definition differs)
-XDeathHalfDarkImpGreen	what it makes differs: green_flyingbloodtrail (definition differs)
-XDeathHalfDarkImpUpperPart32	what it makes differs: xdeathskinpiece2 (definition differs)
+XDeathHalfDarkImpGreen	what it makes differs: brutal_flyingbloodtrail (definition differs)
+XDeathHalfDarkImpUpperPart32	what it makes differs: isoverwater (definition differs)
 XDeathHalfDarkImpUpperPart32Green	what it makes differs: green_flyingblood (definition differs)
 XDeathHalfDemon	definition differs
 XDeathHalfHelltrooper	what it makes differs: bloodtrails (definition differs)
 XDeathHalfHelmetSergeant	what it makes differs: bloodtrails (definition differs)
-XDeathHalfHelmetZombieman	what it makes differs: xdeathskinpiece2 (definition differs)
+XDeathHalfHelmetZombieman	what it makes differs: bootssmearedwithredblood (definition differs)
 XDeathHalfHelmetZombieman2	what it makes differs: bloodtrails (definition differs)
-XDeathHalfHFQSZ	what it makes differs: bloodmistsmall (definition differs)
-XDeathHalfHFQSZDown	what it makes differs: bloodmistsmall (definition differs)
+XDeathHalfHFQSZ	what it makes differs: tinyburningpiece2 (definition differs)
+XDeathHalfHFQSZDown	what it makes differs: tinyburningpiece2 (definition differs)
 XDeathHalfHK	art differs: BTO1A0 BTO1B0 BTO1C0
 XDeathHalfImp	definition differs
 XDeathHalfImpUpperPart32	definition differs
 XDeathHalfLabgal	what it makes differs: lowgraphicsmode (definition differs)
 XDeathHalfLabgalNoArmNoHead	art differs: SPSXG0 SPSXH0 SPSXI0 SPSXJ0
-XDeathHalfLabguy	what it makes differs: bloodmistsmall (definition differs)
+XDeathHalfLabguy	what it makes differs: tinyburningpiece2 (definition differs)
 XDeathHalfMarine	definition differs
 XDeathHalfSergeant	definition differs
 XDeathHalfSergeant2	definition differs
@@ -794,7 +794,7 @@ XDeathHalfZombieman	definition differs
 XDeathHalfZombieman2	definition differs
 XDeathHalfZombiemanDown	definition differs
 XDeathHalfZombiemanNoArmNoHead	definition differs
-XDeathHalfZSpecOPs	what it makes differs: bloodmistsmall (definition differs)
+XDeathHalfZSpecOPs	what it makes differs: tinyburningpiece2 (definition differs)
 XDeathHellKnightArm	definition differs
 XDeathHellKnightHead	definition differs
 XDeathHellKnightHeadKicked	definition differs
@@ -879,4 +879,4 @@ ZombiemanHeadExplode	definition differs
 ZombieManTracer	definition differs
 ZombieXDeath	definition differs
 ZSpecOpsHead	definition differs
-ZSpecOpsXDeath	what it makes differs: xdeathorgan1 (definition differs)
+ZSpecOpsXDeath	what it makes differs: xdeathorgan2 (definition differs)

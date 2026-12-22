@@ -29,6 +29,8 @@ from collections import Counter
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import decorate as D  # noqa: E402
+D.LOOP_ENDS = True
+os.environ['RSQGO_LOOP_ENDS'] = '1'
 import parent_skip as P  # noqa: E402
 
 GORE = os.path.dirname(HERE)

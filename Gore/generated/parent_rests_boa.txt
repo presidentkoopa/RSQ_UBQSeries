@@ -3436,7 +3436,7 @@ ZyklonZCloud3	0	its only loop is its flight
 ZyklonZCloud4	0	its only loop is its flight
 ZyklonZCloud5	0	its only loop is its flight
 
-# Made only to be looked at, gone within 200 tics: not made where no player could see it (127 classes)
+# Made only to be looked at, gone within 200 tics: not made where no player could see it (125 classes)
 AODEBlastPodTrail
 AODEClone1
 AODEClone2
@@ -3504,7 +3504,6 @@ MutFire
 MutantFlame
 MutantSmoke
 NailBlur
-NashGore_SplatMaker
 Nothing
 OccultBlazeFX3
 Pain_Overlay
@@ -3559,7 +3558,6 @@ ZBloodSpitTrail
 ZPain_Overlay
 ZSkullBloodDrip
 ZombieFlame
-Zombie_SplatMaker
 ZykFire
 ZyklonBlazeFX3
 ZyklonZCloud3
@@ -3570,7 +3568,7 @@ BoA_LavaSplash	darksmoke1
 CODStukaF	darksmoke2
 CreepyCloudSpawner	creepycloud
 
-# Drawn as light sprites where they are seen (lfx.zs): AODEBlastPodTrail, BloodFly2, BloodSpitTrail, BloodTrail, BloodTrailSM, NashGore_SplatMaker, OccultBlazeFX3, ZBloodSpitTrail, Zombie_SplatMaker, ZyklonBlazeFX3
+# Drawn as light sprites where they are seen (lfx.zs): AODEBlastPodTrail, BloodFly2, BloodSpitTrail, BloodTrail, BloodTrailSM, OccultBlazeFX3, ZBloodSpitTrail, ZyklonBlazeFX3
 # Monsters that look every tic or two while idle, and look less often far away and unseen: AngelOfDeath, AngelOfDeath_End, ProtoDrone, SmokeMonster, ZyklonMonster
 # Riders, resting while what they ride on stands still (follow.zs): none
 # ZScript that walks the thinkers (what it picks by class stays awake): scripts/actors/enemies/base.zs: ThinkerIterator.Create("Actor", STAT_DLIGHT); scripts/actors/enemies/base.zs: ThinkerIterator.Create(classname, Thinker.STAT_DEFAULT - i); scripts/actors/enemies/base.zs: ThinkerIterator.Create(classname, Thinker.STAT_DEFAULT); scripts/actors/keen.zs: ThinkerIterator.Create("Actor", Thinker.STAT_DEFAULT); scripts/eventhandlers/netcommands.zs: ThinkerIterator.Create(base)

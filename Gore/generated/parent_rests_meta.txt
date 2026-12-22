@@ -133,7 +133,7 @@ DogSpawner	0	monster
 Dogsplosion	0	no frame of -1 or 8+ tics, no loop
 DoomImpBallEffect	0	no frame of -1 or 8+ tics, no loop
 doomkey	0	a pickup with no Spawn of its own
-EmptyBrass	1	long: #### B 250, #### D 250, #### F 250, #### H 250; loops awake: an action in its loop (A_Jump(255,"Fly1","Fly2","Fly3","Fly4",")
+EmptyBrass	1	long: #### B 250, #### D 250, #### F 250, #### H 250; loops awake: a frame that keeps the last sprite
 evileye	4	SOLID; loops: 1, no action
 EvilMarineBFGZapper	0	+SEEKERMISSILE
 EvilMarineMetaBFGBall	1	long: TNT1 A 35; loops awake: an action in its loop ({ A_SpawnProjectile("EvilMarineBFGZapper)
@@ -274,8 +274,8 @@ LoreRaven	2	a pickup, -1: LORE E
 LoreRavenDummy	2	-1: LORE E
 LoreSkateboard	2	a pickup, -1: LORE A
 LoreSkateboardDummy	2	-1: LODM A
-LostSoulGib1	2	-1: #### #; its only loop is its flight
-LostSoulGib2	2	-1: #### #; its only loop is its flight
+LostSoulGib1	2	-1: #### #; loops awake: an action in its loop (A_SetRoll((roll + 5)))
+LostSoulGib2	2	-1: #### #; loops awake: an action in its loop (ThrustThingZ(0,6,1,1))
 LostSoulSpawner	0	monster
 MachinegunCheat	0	a pickup with no Spawn of its own
 MachinegunRockets	0	a pickup with no Spawn of its own
@@ -518,7 +518,7 @@ MetaForgottenOne	0	monster
 MetaForgottenOneFire	0	loops awake: an action in its loop ({ A_SetScale(scale.x+0.025,scale.y+0.025)
 MetaGaussCannon	2	a pickup, -1: GAUS Z
 MetaGaussCannonPickup	2	a pickup that comes to rest on a -1 frame
-MetaGib1	1	long: #### # 35; loops awake: an action in its loop (A_SpawnItem("FlyingBloodCheap"))
+MetaGib1	1	long: #### # 35; loops awake: an action in its loop (A_SetRoll((roll + 5)))
 MetaGib10	1	long: #### # 35; loops awake: an action in its loop (A_SpawnItem("FlyingBloodCheap"))
 MetaGib11	1	long: #### # 35; loops awake: an action in its loop (A_SpawnItem("FlyingBloodCheap"))
 MetaGib12	1	long: #### # 35; loops awake: an action in its loop (A_SpawnItem("FlyingBloodCheap"))
@@ -530,13 +530,13 @@ MetaGib6	1	long: #### # 35; loops awake: an action in its loop (A_SpawnItem("Fly
 MetaGib7	1	long: #### # 35; loops awake: an action in its loop (A_SpawnItem("FlyingBloodCheap"))
 MetaGib8	1	long: #### # 35; loops awake: an action in its loop (A_SpawnItem("FlyingBloodCheap"))
 MetaGib9	1	long: #### # 35; loops awake: an action in its loop (A_SpawnItem("FlyingBloodCheap"))
-MetaGibBarrel	2	-1: #### #; its only loop is its flight
+MetaGibBarrel	2	-1: #### #; loops awake: an action in its loop (A_SetRoll((roll + 5)))
 MetaGibbedMarine	2	-1: PLAY W, SLOP A, SLOP B, SLOP C, SLOP D, SLOP E
 MetaGibber	0	no frame of -1 or 8+ tics, no loop
 MetaGibBigWood	2	-1: #### #; loops awake: an action in its loop (A_SetRoll((roll + 5)))
 MetaGibCandle	2	-1: #### #; loops awake: an action in its loop (A_SetRoll((roll + 5)))
 MetaGibGlass	2	-1: #### #; loops awake: an action in its loop (A_SetRoll((roll + 5)))
-MetaGibItemBox	2	-1: #### #; its only loop is its flight
+MetaGibItemBox	2	-1: #### #; loops awake: an action in its loop (ThrustThingZ(0,6,1,1))
 MetaGibWood	2	-1: #### #; loops awake: an action in its loop (A_SetRoll((roll + 5)))
 MetaGrappleGrav	0	a pickup with no Spawn of its own
 MetaGreenArmor	0	a pickup: bright and dark frames
@@ -697,7 +697,7 @@ MetaRevenant	0	monster
 MetaRevenantTracer	0	+SEEKERMISSILE
 MetaRevenantTracerExplosion	0	no frame of -1 or 8+ tics, no loop
 MetaRevenantTracerSmoke	0	loops awake: an action in its loop (A_FadeOut)
-MetaRocketFragment	0	loops awake: an action in its loop (ThrustThingZ(0,6,1,1))
+MetaRocketFragment	0	loops awake: an action in its loop (A_SetRoll((roll + 5)))
 MetaRocketLauncher	2	a pickup, -1: RLAU Z
 MetaRocketLauncherPickup	2	a pickup that comes to rest on a -1 frame
 MetaRover	0	monster
@@ -899,7 +899,7 @@ TeslaRocketPickup	2	a pickup, -1: TSLA Z
 TeslaRocketProj	0	its only loop is its flight
 TeslaZapper	0	+SEEKERMISSILE
 TeslaZapperTrail	0	no frame of -1 or 8+ tics, no loop
-TitantulaGun	0	loops awake: an action in its loop (A_SpawnDebris("MonsterTracerSpark"))
+TitantulaGun	0	loops awake: an action in its loop (A_SetRoll((roll + 5)))
 torchtree	2	SOLID; -1: TRE1 A
 UnmakerKey1Spawner	0	no frame of -1 or 8+ tics, no loop
 UnmakerKey2Spawner	0	no frame of -1 or 8+ tics, no loop
