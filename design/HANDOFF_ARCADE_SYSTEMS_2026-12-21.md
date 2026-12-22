@@ -231,7 +231,7 @@
 >   the lamps. Rig: route 5 picks, clear, tally; five rooms of art; straight run with the shipped Miniboss unchanged.
 >   No reminders are scheduled. HOW HE WANTS THE WORK DONE is in the notes above this one: design it yourself, one job
 >   at a time, finished, no invented flavour text, the renders are a direction and their words are not his.
-> - **THE MAP AS A HOLOGRAM IS BUILT, 2026-12-22 00:30 (newest).** Owner 00:24, seeing it on the way: **"i am liking what
+> - **THE MAP AS A HOLOGRAM IS BUILT, 2026-12-22 00:30.** Owner 00:24, seeing it on the way: **"i am liking what
 >   i see!!!"**. `zscript/rsqas/hologram.zs` (`RSQAS_Hologram`, built and stepped by `RSQAS_RoomArt`): each offered map
 >   stands in the route room's new pit as a glowing wireframe model with its walls' height and its floors at their own
 >   levels; small lights for monsters (yellow) and items (blue-white), "?" over secret places, keys on stalks, START and
@@ -249,6 +249,30 @@
 >   software rig drew it about a third slower than the room before (20 frames against 14 in the same time). If it is
 >   heavy, the first thing to go is the flat drawing on the cards (about 600 pieces, the hologram now shows the same
 >   map), but that is his call. Trap: a ZScript `Map` declared inside a loop keeps its contents between passes.
+> - **2026-12-22, 00:30 to 01:20 (newest). Owner on the holograms: "FUCK YES THIS IS WHAT I AM TALKIN ABOUT! YEAH!"**
+>   This is the bar and the way of working. Then: render 06 for the continue ("something like this i suppose? sure,
+>   yeah"); render 47's fire ("i'm not going to use this mechanic but i like the visual and for a continue countdown it
+>   could be useful": **no rank-fire mechanic**); "flame in a ring around the player growing higher and closing in";
+>   render 03 ("work something like this into our break room, what other fun things can we do there? i gues we don't
+>   realkly have items right now so there's no reason to have a store, alrigh, well we can come back to that": **he
+>   calls the route room the BREAK ROOM; no store for now**).
+>   BUILT. **The continue screen** (`continue.zs`, `fallmap.zs`): the page stands near (72 units at most) in front of
+>   where he looks; the map of the fall is a hologram tilted 52 degrees up to face him, with the way he walked (a point
+>   every 48 units, thinned past 300) drawn from START to an X, living monsters yellow, the one that got him red; the
+>   route tree with the way taken (new: `run.path`, an eighth number in the card's totals; old cards still read);
+>   ENEMY and TIME. **The fire**: two rings of 12 sheets, one film of 163 frames (`gen_art.py continue_art`), from 230
+>   units closing to just behind the page at 0, then through it with GAME OVER in front.
+>   **The route map** (`routemap.zs`): a board in the south-west corner facing the stand, fifteen tiles with their
+>   maps' outlines and health (HP), gold taken, white on offer, teal still reachable, dark passed by; a map is read
+>   every third tic. The cards' plans are lines now (`RSQAS_Plan`), half the pieces.
+>   HOW A LINE AT ANY ANGLE IS DRAWN: `RSQAS_Page.Sheet` / `Stroke`: a unit-sheet model turned by angle, pitch, roll
+>   with CORRECTPIXELSTRETCH. Traps: a model line must stand about 3 units before a sprite it is drawn over or the
+>   sprite covers it; ZScript names ignore case, so a local `eye` hides a const `EYE`; `map` is a reserved word.
+>   Rig: route 5 picks, clear, tally; straight run with the shipped Miniboss; death in an open and a cramped spot, and
+>   the way to the title. The rig's camera only looks north: the board was pictured by moving it in front of it, never
+>   in its corner from the stand. TestRig/arcade/fall is the test that walks and dies.
+>   NOT known: the headset (after death the engine's eye sinks to 6 over the floor; the real head's height there is
+>   unproven); cost: a two-map room is about 2,000 pieces now. Net games: the continue screen does nothing.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 

@@ -16,6 +16,7 @@ class RSQAS_MapData
 {
 	bool ok;
 	int monsters, items, secrets;
+	int health;                         // the monsters' health added up (as they are now: a replaced monster counts as its replacement)
 	// the map as it is written: vertexes, lines (their ends, the sectors in front and behind, -1 none), sectors, things
 	Array<double> vx, vy;
 	Array<int> la, lb, lfront, lback, lspec;
@@ -217,6 +218,12 @@ class RSQAS_MapData
 			if (MonsterOf(num) != "") { monsters++; Kind(num); }
 			else if (IsItem(num)) items++;
 		}
+		for (int i = 0; i < kindNum.Size(); i++)
+		{
+			class<Actor> c = MonsterOf(kindNum[i]);
+			if (c) c = Actor.GetReplacement(c);
+			if (c) health += GetDefaultByType(c).health * kindCount[i];
+		}
 		for (int i = 0; i < ssecret.Size(); i++) secrets += ssecret[i];
 		minx = miny = 99999; maxx = maxy = -99999;
 		int nv = vx.Size();
@@ -247,7 +254,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 
 	Array<Actor> wG; Array<double> wX, wZ, wOx, wSpan; Array<int> wDir;      // both cards' tape words
 
-	override void WorldLoaded(WorldEvent e) { want = false; placed = false; phase = 0; up = false; tries = 0; rested = false; dataL = dataR = null; holoL = holoR = null; }
+	override void WorldLoaded(WorldEvent e) { want = false; placed = false; phase = 0; up = false; tries = 0; rested = false; board = null; dataL = dataR = null; holoL = holoR = null; }
 
 	void RunWords()
 	{
@@ -263,60 +270,18 @@ class RSQAS_RoomArt : RSQAS_Tally
 		}
 	}
 
-	// THE MAP, as rows of dots: every line walked across a GW x GH grid, each row's runs of lit dots one flat piece
-	void Drawing(RSQAS_MapData d, String colour, double top)
+	// THE MAP, as lines on the card (fallmap.zs RSQAS_Plan), coming in one after another
+	void Drawing(RSQAS_MapData d, int colour, double top)
 	{
-		Array<int> g;
-		g.Resize(GW * GH);
-		for (int i = 0; i < g.Size(); i++) g[i] = 0;
-		double k = min(double(GW - 1) / max(1, d.maxx - d.minx), double(GH - 1) / max(1, d.maxy - d.miny));
-		double ox = (GW - 1 - (d.maxx - d.minx) * k) * 0.5, oy = (GH - 1 - (d.maxy - d.miny) * k) * 0.5;
-		for (int i = 0; i < d.lx0.Size(); i++)
-		{
-			double x0 = ox + (d.lx0[i] - d.minx) * k, y0 = oy + (d.maxy - d.ly0[i]) * k;
-			double x1 = ox + (d.lx1[i] - d.minx) * k, y1 = oy + (d.maxy - d.ly1[i]) * k;
-			int n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1;
-			for (int s = 0; s <= n; s++)
-			{
-				int cx = int(round(x0 + (x1 - x0) * s / n)), cy = int(round(y0 + (y1 - y0) * s / n));
-				if (cx >= 0 && cx < GW && cy >= 0 && cy < GH) g[cy * GW + cx] = 1;
-			}
-		}
-		double left = -GW * CELL * 0.5;
-		// the pieces: first every run of two dots or more along a row, then what is left as runs down the columns,
-		// so a wall running up the drawing is one piece and not one a row
-		for (int y = 0; y < GH; y++)
-		{
-			int x = 0;
-			while (x < GW)
-			{
-				if (g[y * GW + x] != 1) { x++; continue; }
-				int e = x;
-				while (e < GW && g[y * GW + e] == 1) e++;
-				if (e - x >= 2)
-				{
-					for (int q = x; q < e; q++) g[y * GW + q] = 2;
-					int before = glyphs.Size();
-					Slab(colour, left + x * CELL, top - y * CELL, (e - x) * CELL, CELL, 64, 16);
-					if (glyphs.Size() > before) { glyphs[before].bInvisible = true; reveal.Push(glyphs[before]); }
-				}
-				x = e;
-			}
-		}
-		for (int x = 0; x < GW; x++)
-		{
-			int y = 0;
-			while (y < GH)
-			{
-				if (g[y * GW + x] != 1) { y++; continue; }
-				int e = y;
-				while (e < GH && g[e * GW + x] == 1) e++;
-				int before = glyphs.Size();
-				Slab(colour, left + x * CELL, top - y * CELL, CELL, (e - y) * CELL, 64, 16);
-				if (glyphs.Size() > before) { glyphs[before].bInvisible = true; reveal.Push(glyphs[before]); }
-				y = e;
-			}
-		}
+		let page = new("RSQAS_Page");
+		page.mid = (origin, eyeZ); page.right = right; page.near = (0, -1); page.facing = faceAngle; page.size = fit; page.eye = 0; page.stretch = level.pixelstretch;
+		double wide = GW * CELL, high = GH * CELL;
+		int before = glyphs.Size();
+		RSQAS_Plan.Draw(page, d, colour, 0, top - high * 0.5, 0.3, wide, high, 1.7, 170, glyphs);
+		for (int i = before; i < glyphs.Size(); i++) { glyphs[i].bInvisible = true; reveal.Push(glyphs[i]); }
+		double k = min(wide / max(1, d.maxx - d.minx), high / max(1, d.maxy - d.miny)) / CELL;
+		double ox = (GW - (d.maxx - d.minx) * k) * 0.5, oy = (GH - (d.maxy - d.miny) * k) * 0.5;
+		double left = -wide * 0.5;
 		// WHAT IS MARKED: the start white, an exit gold, the keys in their own colours; a little nearer than the lines
 		static const String mc[] = { "textures/rsqas/RQAC00.png", "textures/rsqas/RQAC03.png", "textures/rsqas/RQAC08.png", "textures/rsqas/RQAC06.png", "textures/rsqas/RQAC04.png" };
 		Vector2 keep = origin;
@@ -324,7 +289,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 		for (int i = 0; i < d.markX.Size() && i < 24; i++)
 		{
 			double mx = ox + (d.markX[i] - d.minx) * k, my = oy + (d.maxy - d.markY[i]) * k;
-			int before = glyphs.Size();
+			before = glyphs.Size();
 			double sz = d.markKind[i] < 2 ? 4.0 : 3.0;
 			Slab(mc[d.markKind[i]], left + mx * CELL - sz * CELL * 0.5, top - my * CELL + sz * CELL * 0.5, sz * CELL, sz * CELL, 64, 16);
 			if (glyphs.Size() > before) { glyphs[before].bInvisible = true; marks.Push(glyphs[before]); }
@@ -335,6 +300,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 	RSQAS_MapData dataL, dataR; // the two maps as read, for their holograms
 	RSQAS_Hologram holoL, holoR;
 	bool rested;
+	RSQAS_RouteMap board;       // the route map in the corner
 	bool oneMap;                // the first stage: both lanes lead to one map, and it stands alone and large
 
 	// a small picture beside a count: a sprite by name, its foot at `foot`
@@ -381,7 +347,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 		// this card's words keep this card's place as they run (RunWords)
 		for (int i = 0; i < tapeG.Size(); i++) { wG.Push(tapeG[i]); wX.Push(tapeX[i]); wZ.Push(tapeZ[i]); wDir.Push(tapeDir[i]); wOx.Push(x); wSpan.Push(tapeSpan); }
 		tapeG.Clear(); tapeX.Clear(); tapeZ.Clear(); tapeDir.Clear();
-		if (d.ok) Drawing(d, lane == 0 ? "textures/rsqas/RQAC01.png" : "textures/rsqas/RQAC02.png", 116);
+		if (d.ok) Drawing(d, lane == 0 ? 7 : 8, 116);
 		Row(name, "G", 0.42, -15);
 		if (d.ok)
 		{
@@ -470,6 +436,16 @@ class RSQAS_RoomArt : RSQAS_Tally
 		if (clock == 2 && dataL)
 			holoL = oneMap ? RSQAS_Hologram.Build(dataL, (0, 96), 344, 208, "Y", 460) : RSQAS_Hologram.Build(dataL, (-94, 96), 172, 208, "G", 300);
 		if (clock == 4 && dataR && !oneMap) holoR = RSQAS_Hologram.Build(dataR, (94, 96), 172, 208, "R", 300);
+		if (clock == 6)
+		{
+			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+			if (h && h.run && h.run.valid) board = RSQAS_RouteMap.Stand(h.run, h.run.row == 0 ? 0 : h.prevCol, (-318, -150, 0), (0, -112));
+		}
+		if (board && !board.done)
+		{
+			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+			if (h && h.run) board.Step(h.run, SkillBit(), clock);
+		}
 		if (holoL) holoL.Step();
 		if (holoR) holoR.Step();
 	}

@@ -49,6 +49,7 @@ class RSQAS_Hologram play
 	String hue;
 	int age;
 	bool risen;
+	bool outline;               // only the map's outer walls, and never on a coarser grid: too many, and the shortest go (small plans)
 
 	Vector2 Place(double x, double y) { return (mid.x + (x - midx) * k, mid.y + (y - midy) * k); }
 	double FloorZ(double f) { return BASE_Z + (f - minFloor) * kz; }
@@ -99,6 +100,7 @@ class RSQAS_Hologram play
 				double f, t;
 				if (fr >= 0 && bk >= 0)
 				{
+					if (outline) continue;
 					int a = d.sfloor[fr], b = d.sfloor[bk];
 					if (abs(a - b) < minStep) continue;
 					f = FloorZ(min(a, b)); t = max(1.2, abs(a - b) * kz);
@@ -142,8 +144,28 @@ class RSQAS_Hologram play
 				if (s1[ob] == b) s1[ob] = a; else if (s2[ob] == b) s2[ob] = a;
 				deg[v] = 0;
 			}
-			if (count <= most || tries == 11)
+			if (count <= most || tries == 11 || outline)
 			{
+				double least = 0;           // the shortest wall kept
+				if (count > most)
+				{
+					Array<double> ls;
+					double lo = 0, hi = 0;
+					for (int i = 0; i < sa.Size(); i++)
+					{
+						double wx = vgx[sa[i]] - vgx[sb[i]], wy = vgy[sa[i]] - vgy[sb[i]];
+						ls.Push(alive[i] ? sqrt(wx * wx + wy * wy) : -1);
+						hi = max(hi, ls[i]);
+					}
+					for (int n = 0; n < 18; n++)
+					{
+						least = (lo + hi) * 0.5; int over = 0;
+						for (int i = 0; i < ls.Size(); i++) if (ls[i] >= least) over++;
+						if (over > most) lo = least; else hi = least;
+					}
+					least = hi;
+					for (int i = 0; i < ls.Size(); i++) if (ls[i] < least) alive[i] = 0;
+				}
 				for (int i = 0; i < sa.Size() && ax.Size() < most; i++)
 				{
 					if (!alive[i]) continue;

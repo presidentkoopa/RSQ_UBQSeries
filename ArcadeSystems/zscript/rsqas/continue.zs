@@ -4,7 +4,7 @@
 //     CONTINUE?  09        the chunky letters and the seven-segment figures; the count goes 9 to 0, one a second
 //     the map he fell on   a hologram tilted up to face him, the way he walked drawn from START to an X (fallmap.zs)
 //     the route            its fifteen places as a tree, the way taken in gold, this map red; ENEMY and TIME
-//     THE FIRE             along the foot of it all, climbing while the count runs down
+//     THE FIRE             in a ring round him, climbing and closing in while the count runs down
 // He comes back the game's own way (the map restarts) and all of it goes with the map. At 0 the flames take the page and
 // GAME OVER stands over them as they die down; the route is thrown away and the game goes to the title.
 //
@@ -40,6 +40,10 @@ class RSQAS_Continue : EventHandler
 	const RULE_H = 1.2;         // and its thickness
 	const SMALL_Z = 86.0;       // the small line's top
 	const PAGE_H = 128.0;       // the whole page's height: a low ceiling makes it smaller, and nearer
+	const NEARER = 72.0;        // the page is brought this near (it fills the same part of the view), so that the fire closes in behind it
+	const SHEETS = 12;          // sheets of flame in a ring
+	const FAR_RING = 230.0;     // the ring's first radius
+	const TALL = 126.0;         // a sheet's height (the film's flames fill an eighth of it at 9, two thirds at 0)
 	const FIRE_COUNT = 117;     // the fire's film (tools/arcade/gen_art.py continue_art): the count's frames...
 	const FIRE_ALL = 163;       // ...and with GAME OVER's; 3 tics a frame
 	const EYE_Z = 6.0;           // a fallen player's eyes over the floor: pulled in, the lines shrink toward this height
@@ -57,8 +61,9 @@ class RSQAS_Continue : EventHandler
 	int tracking;               // 0 not known yet, 1 a route map, 2 not
 	RSQAS_MapData data; RSQAS_Page page; RSQAS_FallMap chart;
 	Actor killer;
-	Array<Actor> fire;          // two sheets of flame: one before the map, one behind it
+	Array<Actor> fire;          // the two rings' sheets
 	DynamicLight fireLight; Actor dark;
+	Vector3 heart;              // where he lies: the ring's middle
 	int fireFrom, killedAt, mapGoes;
 
 	// the route handler's own verdict on this map (handler.zs WorldLoaded: card valid, PLAYING, this very map)
@@ -151,6 +156,7 @@ class RSQAS_Continue : EventHandler
 			}
 			d = clamp(min(d, DIST * (room - 2) / PAGE_H), NEAR, DIST);
 		}
+		d = min(d, NEARER);
 		size = d / DIST;
 		facing = a + 180;
 		right = (cos(a - 90), sin(a - 90));
@@ -206,38 +212,55 @@ class RSQAS_Continue : EventHandler
 			}
 	}
 
-	// ---- the fire: it climbs while the count runs down, and takes the page at 0
+	// ---- THE FIRE (owner 2026-12-22 00:45: "flame in a ring around the player growing higher and closing in"): two rings of
+	// upright sheets, one a little behind the other, round where he lies. While the count runs down they climb and close
+	// in until they stand just behind the page; at 0 they come through it. Each stands on the floor under it. The flames are
+	// one film (tools/arcade/gen_art.py), each sheet a few frames off its neighbour so no two are alike.
 	void LightFire()
 	{
-		// a dark sheet behind it all, so that a bright room does not wash the lights out
+		// a dark sheet behind the page, so that a bright room, and the fire, do not wash its lights out
 		dark = Actor.Spawn("RSQAS_Dark", page.At(-130, 134, -34), NO_REPLACE);
-		if (dark) { dark.angle = facing; dark.picnum = TexMan.CheckForTexture("graphics/rsqas/RQHBACK.png", TexMan.Type_Any); dark.scale = (260.0 / 64 * size, 134.0 / 40 * size); dark.alpha = 0.8; }
-		for (int i = 0; i < 2; i++)
+		if (dark) { dark.angle = facing; dark.picnum = TexMan.CheckForTexture("graphics/rsqas/RQHBACK.png", TexMan.Type_Any); dark.scale = (260.0 / 64 * size, 134.0 / 40 * size); dark.alpha = 0.7; }
+		heart = (mid.xy + page.near * (DIST * size), mid.z);
+		for (int i = 0; i < SHEETS * 2; i++)
 		{
-			let g = Actor.Spawn("RSQAS_HoloPiece", page.At(-112, 0, i ? -26 : 46), NO_REPLACE);
-			if (!g) continue;
-			g.angle = facing; g.scale = (224.0 / 112 * size, 126.0 / 72 * size);
-			g.alpha = i ? 0.35 : 0.8;
-			if (i) g.bXFlip = true;
+			let g = Actor.Spawn("RSQAS_HoloPiece", heart, NO_REPLACE);
+			if (g) { g.alpha = i < SHEETS ? 0.85 : 0.5; g.bXFlip = i % 2; }
 			fire.Push(g);
 		}
-		fireLight = DynamicLight(Actor.Spawn("PointLight", page.At(0, 20, 60), NO_REPLACE));
+		fireLight = DynamicLight(Actor.Spawn("PointLight", heart + (0, 0, 40), NO_REPLACE));
 		if (fireLight) { fireLight.args[0] = 255; fireLight.args[1] = 96; fireLight.args[2] = 24; fireLight.args[3] = 0; }
 		fireFrom = level.maptime;
 	}
 	void Burn()
 	{
 		if (fire.Size() == 0) return;
-		int f = min((level.maptime - fireFrom) / 3, FIRE_ALL - 1);
+		double now = (level.maptime - fireFrom) / 3.0;
+		int f = min(int(now), FIRE_ALL - 1);
+		double back = DIST * size + 16;                         // just behind the page
+		double r;
+		if (now < FIRE_COUNT) { double u = now / FIRE_COUNT; r = FAR_RING + (back - FAR_RING) * (u * (1.6 - 0.6 * u)); }
+		else r = back + (max(26.0, back * 0.5) - back) * clamp((now - FIRE_COUNT) / 12.0, 0, 1);
 		for (int i = 0; i < fire.Size(); i++)
 		{
 			if (!fire[i]) continue;
-			int n = i ? min(f + 5, FIRE_ALL - 1) : f;
+			bool second = i >= SHEETS;
+			double a = facing + 180 + (i % SHEETS + (second ? 0.5 : 0)) * 360.0 / SHEETS;
+			double rr = r * (second ? 1.16 : 1.0) + (second ? 5 : 0);
+			// (close in, a sheet keeps its width, or the flames are squeezed to columns: they cross, and each is fainter for it)
+			double own = 2 * rr * tan(180.0 / SHEETS) * 1.4, w = max(own, 74.0);
+			fire[i].alpha = (second ? 0.5 : 0.85) * clamp(own / w * 1.1, 0.34, 1.0);
+			int n = clamp(f + (i * 7) % 11 - 5, 0, FIRE_ALL - 1);
 			fire[i].picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQFIRE%03d.png", n), TexMan.Type_Any);
-			fire[i].SetZ(mid.z + EYE_Z + (126.0 - EYE_Z) * size);       // (a sheet hangs from its top)
+			Vector2 at = heart.xy + (cos(a), sin(a)) * rr;
+			double z = clamp(level.PointInSector(at).floorplane.ZatPoint(at), heart.z - 48, heart.z + 48);
+			fire[i].angle = a + 180;
+			fire[i].scale = (w / 112, TALL / 72);
+			// (a sheet hangs from its top left corner)
+			fire[i].SetOrigin((at - (cos(a - 90), sin(a - 90)) * (w * 0.5), z + TALL), now > 0.4);
 		}
 		if (dark && f > FIRE_COUNT) dark.alpha = 0.8 * (FIRE_ALL - 1 - f) / (FIRE_ALL - FIRE_COUNT);
-		if (fireLight) fireLight.args[3] = int(clamp((f < FIRE_COUNT ? 30 + 110.0 * f / FIRE_COUNT : 200.0 * (FIRE_ALL - f) / (FIRE_ALL - FIRE_COUNT)) * size, 0, 200));
+		if (fireLight) fireLight.args[3] = int(clamp(f < FIRE_COUNT ? 60 + 180.0 * f / FIRE_COUNT : 260.0 * (FIRE_ALL - f) / (FIRE_ALL - FIRE_COUNT), 0, 260));
 	}
 	void PutOut()
 	{
@@ -347,6 +370,9 @@ class RSQAS_Continue : EventHandler
 			}
 			Wipe();
 			// the flames take the page: they stand over it now, and the map goes in them
+			// ...and the words stand on this side of them
+			double nigh = max(26.0, (DIST * size + 16) * 0.5) * 0.7;
+			mid = (heart.xy - page.near * nigh, mid.z); size = nigh / DIST;
 			Line("GAME OVER", -Width("GAME OVER", "W", 1.3) * 0.5, 84, "W", 1.3);     // (white: the big letters are the flames' own colours)
 			mapGoes = level.maptime + 26;
 			phase = OVER;

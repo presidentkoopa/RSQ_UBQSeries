@@ -381,3 +381,68 @@ Model RSQAS_TiltLine
 	DONTCULLBACKFACES
 	FrameIndex BAL1 D 0 0
 }
+Model RSQAS_TiltLine
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Path "graphics/rsqas"
+	Skin 0 "RQHLW.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_TiltLine
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Path "graphics/rsqas"
+	Skin 0 "RQHLC.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_TiltLine
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Path "graphics/rsqas"
+	Skin 0 "RQHLT.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_TiltLine
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Path "graphics/rsqas"
+	Skin 0 "RQHLN.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_TiltLine
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Path "graphics/rsqas"
+	Skin 0 "RQHLO.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}

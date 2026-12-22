@@ -12,7 +12,7 @@ class RSQAS_TiltWall : RSQAS_HoloPiece
 {
 	Default { -WALLSPRITE }
 }
-class RSQAS_TiltLine : RSQAS_HoloPiece       // frame 0 the way, 1 its end, 2 a dim line, 3 a gold one
+class RSQAS_TiltLine : RSQAS_HoloPiece       // frame 0 the way, 1 its end, 2 dim red, 3 gold, 4 white, 5 cyan, 6 dark teal, 7 green, 8 orange
 {
 	Default { -WALLSPRITE }
 }
@@ -26,6 +26,41 @@ class RSQAS_Page play
 	Vector3 At(double x, double z, double t)
 	{
 		return (mid.xy + right * (x * size) + near * (t * size), mid.z + eye + (z - eye) * size);
+	}
+
+	// a flat picture facing the reader, its left end and top given, w by h
+	Actor Flat(String tex, double x, double z, double t, double w, double h)
+	{
+		TextureID id = TexMan.CheckForTexture(tex, TexMan.Type_Any);
+		if (!id.IsValid()) return null;
+		int tw, th; [tw, th] = TexMan.GetSize(id);
+		let g = Actor.Spawn("RSQAS_CardGlyph", At(x, z, t), NO_REPLACE);
+		if (!g) return null;
+		g.angle = facing; g.picnum = id; g.scale = (w * size / tw, h * size / th);
+		return g;
+	}
+	// a line of the chunky letters (font G the big ones, 32 apart; W A R Y the small, 16 apart); its pieces go into `into`
+	void Text(String s, String font, double sc, double x, double z, double t, Array<Actor> into)
+	{
+		s = s.MakeUpper();
+		double step = (font == "G" ? 32 : 16) * sc;
+		for (int i = 0; i < s.Length(); i++)
+		{
+			int ch = s.ByteAt(i);
+			if (ch <= 32) continue;
+			TextureID id = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQC%s%03d.png", font, ch), TexMan.Type_Any);
+			if (!id.IsValid()) continue;
+			let g = Actor.Spawn("RSQAS_CardGlyph", At(x + i * step, z, t), NO_REPLACE);
+			if (g) { g.angle = facing; g.picnum = id; g.scale = (sc * size, sc * size); into.Push(g); }
+		}
+	}
+	// a line drawn on the page from (x0, z0) to (x1, z1), w wide
+	Actor Stroke(int colour, double x0, double z0, double x1, double z1, double t, double w)
+	{
+		double dx = x1 - x0, dz = z1 - z0, l = sqrt(dx * dx + dz * dz);
+		if (l < 0.01) return null;
+		Vector3 up = (-dz / l, dx / l, 0);
+		return Sheet("RSQAS_TiltLine", colour, (x0, z0, t) - up * w * 0.5, (x1, z1, t) - up * w * 0.5, up, w);
 	}
 
 	// a sheet from page point a to b, its height `tall` along the page direction up (x, z, t; any length)
@@ -51,6 +86,26 @@ class RSQAS_Page play
 		g.scale = (len / 64.0, tall * size / 64.0);
 		g.frame = fr;
 		return g;
+	}
+}
+
+// A MAP AS A FLAT PLAN of a given number of lines at most, drawn on a page: the room's cards and the route map's tiles.
+class RSQAS_Plan : RSQAS_Hologram
+{
+	static RSQAS_Plan Draw(RSQAS_Page page, RSQAS_MapData d, int colour, double cx, double cz, double t, double wide, double high, double line, int most, Array<Actor> into, bool outline = false)
+	{
+		let h = new("RSQAS_Plan");
+		h.k = min(wide / max(1, d.maxx - d.minx), high / max(1, d.maxy - d.miny));
+		h.midx = (d.minx + d.maxx) * 0.5; h.midy = (d.miny + d.maxy) * 0.5;
+		h.kz = 0.001;
+		h.outline = outline;
+		h.Simplify(d, most);
+		for (int i = 0; i < h.ax.Size(); i++)
+		{
+			let g = page.Stroke(colour, cx + (h.ax[i] - h.midx) * h.k, cz + (h.ay[i] - h.midy) * h.k, cx + (h.bx[i] - h.midx) * h.k, cz + (h.by[i] - h.midy) * h.k, t, line);
+			if (g) into.Push(g);
+		}
+		return h;
 	}
 }
 
