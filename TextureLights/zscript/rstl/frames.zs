@@ -185,7 +185,14 @@ extend class RSTL_Handler
 		if (ph == 9) TierTick();
 	}
 
+	transient Array<int> tWas;
 	void TierTick()
+	{
+		tWas.Copy(tSec);
+		TierWalk();
+		for (int i = 0; i < tSec.Size(); i++) if (i >= tWas.Size() || tSec[i] != tWas[i]) LogGlow(i);      // (field.zs: the painter's log)
+	}
+	void TierWalk()
 	{
 		int ns = level.sectors.Size();
 		if (tSec.Size() != ns) tSec.Resize(ns);

@@ -658,9 +658,11 @@ class RSQGD_Handler : EventHandler
 		hh = hh + (max(hh, 160.0) - hh) * k;
 	}
 
+	transient RSTL_Handler field;      // the painter's log (rstl/field.zs LogGlow)
 	void WriteSector(int i)
 	{
 		Sector s = Level.Sectors[i];
+		int was = writes;
 		int c; double h;
 		ComputePlane(i, false, c, h);
 		int hi = int(h);
@@ -668,6 +670,9 @@ class RSQGD_Handler : EventHandler
 		ComputePlane(i, true, c, h);
 		hi = int(h);
 		if (c != last1[i] || hi != lastH1[i]) { s.SetGlowColor(Sector.ceiling, c); s.SetGlowHeight(Sector.ceiling, h); last1[i] = c; lastH1[i] = hi; writes++; }
+		if (writes == was) return;
+		if (!field) field = RSTL_Handler(EventHandler.Find("RSTL_Handler"));
+		if (field) field.LogGlow(i);
 	}
 
 	// a reaction is running (anything in Animating but the rooms' own pulses)

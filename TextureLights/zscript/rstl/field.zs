@@ -454,35 +454,78 @@ extend class RSTL_Handler
 		return at;
 	}
 
-	ui void FieldPaint(int budget)
+	// Every picture whose middle is within 1792 units of the eye is wanted (past 1536 nothing is read; a cell is 512 wide). The list
+	// is made for the place the eye stood and is good until the eye is NEAR_STEP from there, so it reaches that much farther.
+	const NEAR_STEP = 64.0;
+	const NEAR_R = 1856.0;
+	ui transient bool fNearOk, fHadDyn, fHadSh, fHadTb, fHadSm;
+	ui transient int fNearF, fNearR, fNearG, fNearN, fRoll, fLogAt;
+	ui transient double fNearX, fNearY;
+	ui transient Array<int> fPalList;               // the rooms of the glow cells near the eye
+	ui void NearList(Vector2 at, int n, int nt, int ngl, int nsec)
 	{
-		let cam = players[consoleplayer].camera;
-		if (!cam) return;
-		if (!fInit)
+		fNearOk = true; fNearF = fldSerial; fNearR = rmSerial; fNearG = glSerial; fNearN = n + nt * 4099 + ngl * 65537;
+		fNearX = at.x; fNearY = at.y;
+		for (int c = 0; c < 192; c++) fNow[c] = 1;
+		for (int s = 0; s < n; s++)
 		{
-			fInit = true;
-			fCv = TexMan.GetCanvas("RSTLFLD"); fCz = TexMan.GetCanvas("RSTLFLZ"); 
-			fCh = TexMan.GetCanvas("RSTLHDR"); fCr = TexMan.GetCanvas("RSTLRML");
-			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS"); fCg[3] = TexMan.GetCanvas("RSTLGLX");
-			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear(); OpenReset();
-			for (int k = 0; k < 4; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
-			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fSk9Last = -1; fSk10Last = -1; fSk11Last = -1; fSk12Last = -1; fSk13Last = -1; fSk14Last = -1; fSk15Last = -1; fSk16Last = -1; fSk17Last = -1; fSk18Last = -1; fEyeLast = -1; fTmN = 0; fGrpN = -1; fTile = -1;
-			for (int c = 0; c < 256; c++) fDoorLast[c] = -1;
-			fSkyLast = -1; fSunLast = -1; fFlashLast = -1;
-			if (!uXf) { uXf = new("Shape2DTransform"); uXf.Scale((16, 16)); }
-			if (!uWhite.IsValid()) uWhite = TexMan.CheckForTexture("RSTLWHT", TexMan.Type_Any);
-			for (int c = 0; c < 192; c++) fSig[c] = 0;
-			fCell = -1;
-			if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
-			if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
-			if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 512, 256, 0xFF000000); fCh.ClearTransform(); }      // (two wide: the numbers, and the sky's light)
-			if (fCr) { fCr.SetTransform(uXf); Fill(fCr, 0, 0, 256, 256, 0xFF000000); fCr.ClearTransform(); }
+			if (sVer[s] <= 0 || (sKey[s] & WALLBIT) || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
+			if (abs(sOx[s] + SHEET / 2 - at.x) > NEAR_R || abs(sOy[s] - SHEET / 2 - at.y) > NEAR_R) continue;
+			int cx = int(floor(sOx[s] / SHEET)) & 7, cy = (int(floor(sOy[s] / SHEET)) - 1) & 7;
+			fNow[cy * 8 + cx] += (s + 1) * 7919 + sVer[s] * 104729;
 		}
-		if (!fCv || !fCz || !fCh || !fCr || !fCg[0] || !fCg[1] || !fCg[2] || !fCg[3]) return;
-		HeaderPaint();
-
-		// ---- the moving lights: the 4 nearest the eye, every tic ----
+		// ... the soft room light's pictures (rooms.zs), a cell each
+		for (int t = 0; t < nt; t++)
+		{
+			if (rmTVer[t] <= 0 || !rmTCount[t]) continue;        // (a cell being worked out again keeps its old picture up)
+			if (abs((rmTCx[t] + 0.5) * SHEET - at.x) > NEAR_R || abs((rmTCy[t] + 0.5) * SHEET - at.y) > NEAR_R) continue;
+			fNow[64 + (rmTCy[t] & 7) * 8 + (rmTCx[t] & 7)] += (t + 1) * 15485863 + rmTVer[t] * 32452843;
+		}
+		// ... the glow's cells (glow.zs) and their rooms; a room that was not in the list is read now
+		if (fPal0.Size() != nsec) { fPal0.Resize(nsec); fPal1.Resize(nsec); fPalH.Resize(nsec); for (int s = 0; s < nsec; s++) { fPal0[s] = -1; fPal1[s] = -1; fPalH[s] = -1; } }
+		if (fPalAt.Size() != nsec) { fPalAt.Resize(nsec); for (int s = 0; s < nsec; s++) fPalAt[s] = 0; fPalRun = 1; }
+		fPalRun++;
+		fPalList.Clear();
 		fCh.SetTransform(uXf);
+		for (int t = 0; t < ngl; t++)
+		{
+			if (glVer[t] <= 0) continue;
+			if (abs((glCx[t] + 0.5) * SHEET - at.x) > NEAR_R || abs((glCy[t] + 0.5) * SHEET - at.y) > NEAR_R) continue;
+			fNow[128 + (glCy[t] & 7) * 8 + (glCx[t] & 7)] += (t + 1) * 49979687 + glVer[t] * 86028121;
+			for (int k = 0; k < glSecCount[t]; k++)
+			{
+				int si = glSecs[glSecFirst[t] + k];
+				if (si >= 20992 || fPalAt[si] == fPalRun) continue;
+				bool had = fPalAt[si] == fPalRun - 1 && fPal0[si] >= 0;
+				fPalAt[si] = fPalRun;
+				fPalList.Push(si);
+				if (!had) PalRead(si);
+			}
+		}
+		fCh.ClearTransform();
+	}
+
+	// one room's row of the palette (rows 4 and on of the numbers), painted where it differs. The caller sets the transform.
+	ui void PalRead(int si)
+	{
+		Sector sec = level.sectors[si];
+		int c0 = int(sec.GetGlowColor(Sector.floor)) & 0xFFFFFF, c1 = int(sec.GetGlowColor(Sector.ceiling)) & 0xFFFFFF;
+		int hh = (clamp(int(sec.GetGlowHeight(Sector.floor) / 2), 0, 255) << 16) | (clamp(int(sec.GetGlowHeight(Sector.ceiling) / 2), 0, 255) << 8) | (100 + (si < tSec.Size() ? tSec[si] : 0) + (si < useSec.Size() && useSec[si] ? 20 : 0) + (sec.GetTexture(Sector.ceiling) == skyflatnum ? 50 : 0));      // blue: 100 + the monster tier (frames.zs), + 50 under open sky (RF_Wet)
+		int px = si & 255, py = 4 + (si >> 8) * 3;
+		if (c0 != fPal0[si]) { fPal0[si] = c0; Fill(fCh, px, py, px + 1, py + 1, 0xFF000000 | c0); }
+		if (c1 != fPal1[si]) { fPal1[si] = c1; Fill(fCh, px, py + 1, px + 1, py + 2, 0xFF000000 | c1); }
+		if (hh != fPalH[si]) { fPalH[si] = hh; Fill(fCh, px, py + 2, px + 1, py + 3, 0xFF000000 | hh); }
+	}
+
+	// THE LOG: every room whose row of the palette may have changed, in the order it happened. Glow In The Dark's WriteSector (the
+	// one place that writes a room's glow) and the monster tiers (frames.zs) write in it; the painter reads on from where it was.
+	const LOG_N = 4096;
+	transient int glowLog[LOG_N], glowLogN;
+	void LogGlow(int si) { glowLog[glowLogN & (LOG_N - 1)] = si; glowLogN++; }
+
+	// the moving lights and the rings: RSTLHDR rows 250 to 253, columns 0 to 6
+	ui void MovingPaint(Actor cam)
+	{
 		int want = clamp(rstl_dyn, 0, DYN_MAX);
 		Array<double> px, py, pz, pr, pd; Array<int> pc;
 		for (int k = 0; k < mAct.Size() && want > 0; k++)
@@ -559,6 +602,41 @@ extend class RSTL_Handler
 			Num(k, 2, 0xFF000000 | ((zq >> 8) << 16) | ((zq & 255) << 8) | clamp(int(pr[k] / 4), 1, 255));
 			Num(k, 3, 0xFF000000 | pc[k]);
 		}
+	}
+
+	ui void FieldPaint(int budget)
+	{
+		let cam = players[consoleplayer].camera;
+		if (!cam) return;
+		if (!fInit)
+		{
+			fInit = true;
+			fCv = TexMan.GetCanvas("RSTLFLD"); fCz = TexMan.GetCanvas("RSTLFLZ"); 
+			fCh = TexMan.GetCanvas("RSTLHDR"); fCr = TexMan.GetCanvas("RSTLRML");
+			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS"); fCg[3] = TexMan.GetCanvas("RSTLGLX");
+			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear(); OpenReset();
+			fHadDyn = true; fHadSh = true; fHadTb = true; fHadSm = true; fNearOk = false;
+			for (int k = 0; k < 4; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
+			fSwLast = -1; fSw2Last = -1; fSw3Last = -1; fSw4Last = -1; fSw5Last = -1; fSw6Last = -1; fSk9Last = -1; fSk10Last = -1; fSk11Last = -1; fSk12Last = -1; fSk13Last = -1; fSk14Last = -1; fSk15Last = -1; fSk16Last = -1; fSk17Last = -1; fSk18Last = -1; fEyeLast = -1; fTmN = 0; fGrpN = -1; fTile = -1;
+			for (int c = 0; c < 256; c++) fDoorLast[c] = -1;
+			fSkyLast = -1; fSunLast = -1; fFlashLast = -1;
+			if (!uXf) { uXf = new("Shape2DTransform"); uXf.Scale((16, 16)); }
+			if (!uWhite.IsValid()) uWhite = TexMan.CheckForTexture("RSTLWHT", TexMan.Type_Any);
+			for (int c = 0; c < 192; c++) fSig[c] = 0;
+			fCell = -1;
+			if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
+			if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
+			if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 512, 256, 0xFF000000); fCh.ClearTransform(); }      // (two wide: the numbers, and the sky's light)
+			if (fCr) { fCr.SetTransform(uXf); Fill(fCr, 0, 0, 256, 256, 0xFF000000); fCr.ClearTransform(); }
+		}
+		if (!fCv || !fCz || !fCh || !fCr || !fCg[0] || !fCg[1] || !fCg[2] || !fCg[3]) return;
+		HeaderPaint();
+
+		// ---- the moving lights: the 4 nearest the eye, every tic there is one (and once more, to take the last away) ----
+		fCh.SetTransform(uXf);
+		bool some = mAct.Size() || gvX.Size();
+		if (some || fHadDyn) MovingPaint(cam);
+		fHadDyn = some;
 		// THE MARKER. Whether texelFetch's row 0 is the canvas's top row is the graphics driver's business, and it was
 		// only ever looked at on the rig (GLES). So the shader is told: magenta at the top of column 15, green at the
 		// bottom. It reads both; anything else there means "no field" and it adds no light at all.
@@ -577,7 +655,9 @@ extend class RSTL_Handler
 		// column, rows 250 to 253: one end's x (blue: how much of the opening the sun reaches, 0 none and the list ends),
 		// its y (blue: 255 if the room is on the left of the way from that end to the other), the other end's x, its y.
 		// Second column: the sill's height, the lintel's, the room's floor.
+		if (shOn || fHadSh)
 		{
+			fHadSh = shOn > 0;
 			Array<int> ord; Array<double> od;
 			for (int j = 0; j < shS.Size(); j++)
 			{
@@ -613,7 +693,9 @@ extend class RSTL_Handler
 		}
 		// THINGS CAST SHADOWS (air.zs): the 8 nearest the eye, columns 16 to 23. Row 250: x, blue its radius; 251: y;
 		// 252: z of its feet, blue its height / 2 (0: none, and the list ends there).
+		if (tbX.Size() || fHadTb)
 		{
+			fHadTb = tbX.Size() > 0;
 			Array<int> ord; Array<double> od;
 			for (int j = 0; j < tbX.Size(); j++)
 			{
@@ -637,7 +719,9 @@ extend class RSTL_Handler
 		}
 		// THE SMOKE (air.zs): columns 32 to 37. Row 250: x, blue its radius / 2; 251: y; 252: z, blue how thick (0: none,
 		// and the list ends there); 253: its color.
+		if (smX.Size() || fHadSm)
 		{
+			fHadSm = smX.Size() > 0;
 			double sk = clamp(rstl_smoke, 0.0, 1.0);
 			int n = 0;
 			for (int j = 0; j < smX.Size() && n < 6; j++)
@@ -670,52 +754,18 @@ extend class RSTL_Handler
 		Num(15, 3, 0xFF00FF00 | no);
 		fCh.ClearTransform();
 
-		// ---- what each cell of the canvas should hold now: the good sheets within 1792 units of the eye ----
-		for (int c = 0; c < 192; c++) fNow[c] = 1;
-		int n = sKey.Size();
-		for (int s = 0; s < n; s++)
-		{
-			if (sVer[s] <= 0 || (sKey[s] & WALLBIT) || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
-			if (abs(sOx[s] + SHEET / 2 - cam.pos.x) > 1792 || abs(sOy[s] - SHEET / 2 - cam.pos.y) > 1792) continue;
-			int cx = int(floor(sOx[s] / SHEET)) & 7, cy = (int(floor(sOy[s] / SHEET)) - 1) & 7;
-			fNow[cy * 8 + cx] += (s + 1) * 7919 + sVer[s] * 104729;
-		}
-		// ... and the soft room light's pictures (rooms.zs), a cell each
-		int nt = rmBuilt ? rmTKey.Size() : 0;
-		for (int t = 0; t < nt; t++)
-		{
-			if (rmTVer[t] <= 0 || !rmTCount[t]) continue;        // (a cell being worked out again keeps its old picture up)
-			if (abs((rmTCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((rmTCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
-			fNow[64 + (rmTCy[t] & 7) * 8 + (rmTCx[t] & 7)] += (t + 1) * 15485863 + rmTVer[t] * 32452843;
-		}
-		// ... the glow's cells (glow.zs), and THE PALETTE: the glow of every sector in a cell near the eye, as it is this tic
-		int ngl = glKey.Size(), nsec = level.sectors.Size();
-		if (fPal0.Size() != nsec) { fPal0.Resize(nsec); fPal1.Resize(nsec); fPalH.Resize(nsec); for (int s = 0; s < nsec; s++) { fPal0[s] = -1; fPal1[s] = -1; fPalH[s] = -1; } }
-		if (fPalAt.Size() != nsec) { fPalAt.Resize(nsec); for (int s = 0; s < nsec; s++) fPalAt[s] = 0; }
-		fPalRun++;
+		// ---- what each cell of the canvas should hold now, and THE PALETTE (rebuild 2026-12-22, blueprint step 5: the scripts say what
+		//      changed, nobody looks for changes). Until then every lamp sheet, room cell and glow cell of the map was gone over
+		//      every tic, and the glow of every room near the eye read again, though most tics nothing had moved.
+		int n = sKey.Size(), nt = rmBuilt ? rmTKey.Size() : 0, ngl = glKey.Size(), nsec = level.sectors.Size();
+		if (!fNearOk || fNearF != fldSerial || fNearR != rmSerial || fNearG != glSerial || fNearN != n + nt * 4099 + ngl * 65537
+			|| abs(cam.pos.x - fNearX) > NEAR_STEP || abs(cam.pos.y - fNearY) > NEAR_STEP) NearList(cam.pos.xy, n, nt, ngl, nsec);
 		fCh.SetTransform(uXf);
-		for (int t = 0; t < ngl; t++)
-		{
-			if (glVer[t] <= 0) continue;
-			if (abs((glCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((glCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
-			fNow[128 + (glCy[t] & 7) * 8 + (glCx[t] & 7)] += (t + 1) * 49979687 + glVer[t] * 86028121;
-			for (int k = 0; k < glSecCount[t]; k++)
-			{
-				int si = glSecs[glSecFirst[t] + k];
-				if (si >= 20992) continue;
-				// a room that reaches into several cells is read once a painting, not once a cell (structure lane 2026-12-21: nothing
-				// changes a sector's glow in the middle of this loop, so the second reading could only say the same)
-				if (fPalAt[si] == fPalRun) continue;
-				fPalAt[si] = fPalRun;
-				Sector sec = level.sectors[si];
-				int c0 = int(sec.GetGlowColor(Sector.floor)) & 0xFFFFFF, c1 = int(sec.GetGlowColor(Sector.ceiling)) & 0xFFFFFF;
-				int hh = (clamp(int(sec.GetGlowHeight(Sector.floor) / 2), 0, 255) << 16) | (clamp(int(sec.GetGlowHeight(Sector.ceiling) / 2), 0, 255) << 8) | (100 + (si < tSec.Size() ? tSec[si] : 0) + (si < useSec.Size() && useSec[si] ? 20 : 0) + (sec.GetTexture(Sector.ceiling) == skyflatnum ? 50 : 0));      // blue: 100 + the monster tier (frames.zs), + 50 under open sky (RF_Wet)
-				int px = si & 255, py = 4 + (si >> 8) * 3;       // rows 4 and on of the numbers
-				if (c0 != fPal0[si]) { fPal0[si] = c0; Fill(fCh, px, py, px + 1, py + 1, 0xFF000000 | c0); }
-				if (c1 != fPal1[si]) { fPal1[si] = c1; Fill(fCh, px, py + 1, px + 1, py + 2, 0xFF000000 | c1); }
-				if (hh != fPalH[si]) { fPalH[si] = hh; Fill(fCh, px, py + 2, px + 1, py + 3, 0xFF000000 | hh); }
-			}
-		}
+		if (glowLogN - fLogAt > LOG_N || glowLogN < fLogAt) { for (int k = 0; k < fPalList.Size(); k++) PalRead(fPalList[k]); }
+		else for (int q = fLogAt; q < glowLogN; q++) { int si = glowLog[q & (LOG_N - 1)]; if (si < nsec && fPalAt[si] == fPalRun) PalRead(si); }
+		fLogAt = glowLogN;
+		// (what does not come through the log, a ceiling that turns to sky or a map script's own glow: the list in turn, twice a second)
+		for (int k = (fPalList.Size() + 15) >> 4; k > 0; k--) { if (fRoll >= fPalList.Size()) fRoll = 0; PalRead(fPalList[fRoll++]); }
 		fCh.ClearTransform();
 		if (fCell >= 0 && fNow[fCell] != fSig[fCell]) fCell = -1;       // it changed while being painted: start it again
 		fCv.SetTransform(uXf); fCz.SetTransform(uXf); fCh.SetTransform(uXf); fCr.SetTransform(uXf);
@@ -736,7 +786,7 @@ extend class RSTL_Handler
 					for (int s = 0; s < n; s++)
 					{
 						if (sVer[s] <= 0 || (sKey[s] & WALLBIT) || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
-						if (abs(sOx[s] + SHEET / 2 - cam.pos.x) > 1792 || abs(sOy[s] - SHEET / 2 - cam.pos.y) > 1792) continue;
+						if (abs(sOx[s] + SHEET / 2 - fNearX) > NEAR_R || abs(sOy[s] - SHEET / 2 - fNearY) > NEAR_R) continue;
 						int cx = int(floor(sOx[s] / SHEET)) & 7, cy = (int(floor(sOy[s] / SHEET)) - 1) & 7;
 						if (cy * 8 + cx == at) { fList.Push(s); fA1.Push(0); fA2.Push(0); fA3.Push(0); }
 					}
@@ -747,7 +797,7 @@ extend class RSTL_Handler
 					for (int t = 0; t < nt; t++)
 					{
 						if (rmTVer[t] <= 0 || !rmTCount[t]) continue;        // (a cell being worked out again keeps its old picture up)
-						if (abs((rmTCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((rmTCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
+						if (abs((rmTCx[t] + 0.5) * SHEET - fNearX) > NEAR_R || abs((rmTCy[t] + 0.5) * SHEET - fNearY) > NEAR_R) continue;
 						if ((rmTCy[t] & 7) * 8 + (rmTCx[t] & 7) == at) fTile = t;
 					}
 				}
@@ -757,7 +807,7 @@ extend class RSTL_Handler
 					for (int t = 0; t < ngl; t++)
 					{
 						if (glVer[t] <= 0) continue;
-						if (abs((glCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((glCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
+						if (abs((glCx[t] + 0.5) * SHEET - fNearX) > NEAR_R || abs((glCy[t] + 0.5) * SHEET - fNearY) > NEAR_R) continue;
 						if ((glCy[t] & 7) * 8 + (glCx[t] & 7) == at) fGT = t;
 					}
 					for (int k = 0; k < 8; k++) fA5[k] = 0;

@@ -350,7 +350,7 @@ extend class RSTL_Handler
 			}
 			for (int gi = 0; gi < rmGL.Size(); gi++)
 				if (rmGCol[gi] && rmGL[gi] && rmGx1[gi] >= x0 && rmGx0[gi] <= x1 && rmGy1[gi] >= y0 && rmGy0[gi] <= y1) rmJTint = true;
-			if (!rmJE.Size() && !rmJTint) { rmTState[t] = 1; rmTCount[t] = 0; rmJob = 0; return; }       // nothing bright near: an empty picture
+			if (!rmJE.Size() && !rmJTint) { rmTState[t] = 1; rmTCount[t] = 0; rmSerial++; rmJob = 0; return; }       // nothing bright near: an empty picture (the serial: the painter's list, field.zs NearList)
 			if (rmV.Size() != G * G) { rmV.Resize(G * G); rmD.Resize(G * G); rmPx.Resize(G * G); rmPy.Resize(G * G); rmBe.Resize(G * G); rmOut.Resize(G * G); }
 			for (int k = 0; k < G * G; k++) { rmV[k] = 0; rmBe[k] = 0; rmOut[k] = 0; }
 			rmStage = 1; rmAt = 0;

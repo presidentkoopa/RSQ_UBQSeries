@@ -146,6 +146,7 @@ extend class RSTL_Handler
 	// whatever else may have moved in the sun's way (a lift in the yard), one opening in turn each time.
 	Array<double> shS, shBot, shTop, shFz;
 	double shYaw, shPitch;
+	transient int shOn;                              // how many of them a beam comes through now (the painter sleeps at 0)
 	transient Array<double> skS, skBot, skTop;       // kept: how much of it the sun reaches (-1: not asked), its bottom and top then
 	transient double skYaw, skPitch;                 // the sun they were asked for
 	transient int skNext, skRays;                    // the turn; rays sent (the log)
@@ -156,6 +157,7 @@ extend class RSTL_Handler
 		int n = wAx.Size();
 		if (shS.Size() != n) { shS.Resize(n); shBot.Resize(n); shTop.Resize(n); shFz.Resize(n); }
 		for (int w = 0; w < n; w++) shS[w] = 0;
+		shOn = 0;
 		if (!rstl_shafts || !FieldMode() || n == 0) return;
 		if (rstl_dust <= 0 && (!rstl_smoke || smX.Size() == 0)) return;      // nothing in the air to show a beam
 		let e = Env();
@@ -179,6 +181,7 @@ extend class RSTL_Handler
 			if (Opening(w, bot, top) < 4) { skS[w] = -1; continue; }      // as it stands now: a door half up lets half a beam in, a shut one none
 			if (skS[w] < 0 || skBot[w] != bot || skTop[w] != top) { skS[w] = ShaftSun(w, bot, top, sd); skBot[w] = bot; skTop[w] = top; }
 			if (skS[w] <= 0) continue;
+			shOn++;
 			shS[w] = skS[w]; shBot[w] = bot; shTop[w] = top;
 			Vector2 c = ((wAx[w] + wBx[w]) / 2 + wNx[w] * 12, (wAy[w] + wBy[w]) / 2 + wNy[w] * 12);
 			shFz[w] = level.PointInSector(c).floorplane.ZatPoint(c);
