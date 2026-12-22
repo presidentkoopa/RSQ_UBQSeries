@@ -97,6 +97,8 @@ nosave bool   rsqgo_lfx_unseen      = true;   // Skip Unseen Effects: a smoke, s
 nosave bool   rsqgo_lfx_smoke       = true;   // Light Gun Smoke: Wardusted's shot smoke is seven light sprites instead of 324 objects
 nosave bool   rsqgo_lfx_blood       = true;   // Light Blood And Sparks: visible blood splashes, acid drops and trails are light sprites (flecks.zs)
 nosave bool   rsqgo_lfx_idle        = true;   // Rest Idle Monsters: an idle monster far away and in no player's sight looks for one every 8 tics
+nosave bool   rsqgo_lfx_sky         = true;   // Light Fire Sky: Doom 64 Unseen Evil's burning sky from ready-made frames, and not at all on maps without it (firesky.zs)
+nosave bool   rsqgo_up_carried      = true;   // Sleep Carried Things: what is carried and does nothing by itself does not tick (carried.zs)
 // Lost Soul Trails (2026-12-12, owner: "accepts a slight look change"; souls.zs): BD's lost soul flame trails play as
 // one VisualThinker each, BD's frames on BD's tics; a moving one stays BD's actor. Off = BD's own actors.
 nosave bool   rsqgo_fx_souls        = true;

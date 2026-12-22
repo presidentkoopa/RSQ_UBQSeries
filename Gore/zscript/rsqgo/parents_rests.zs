@@ -456,49 +456,53 @@ class RSQGO_ParentsRests
 		'StormLauncher', 'TIEPILOT', 'WEAKINQ1', 'WEAKINQ2', 'WEAKINQ3', 'WEAKINQ4',
 		'WhiteOfficer', 'sandtrooper2'
 	};
+	static const Name WARD_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	static const Name WARD_PUFF[] = {
 		'ShotSmoke'
 	};
-	// Golden Souls 1.4: 268 classes
+	// Golden Souls 1.4: 278 classes
 	static const Name GS1_MARK[] = { 'YoshiFlower' };
 	static const Name GS1_K1[] = {
 		'AstroCometSpawner', 'Bulletbill', 'CALLUMSANDERSONWASHERE2010', 'Cannonball_bounce', 'IconExplosion', 'Starsoulshine'
 	};
 	static const Name GS1_K2[] = {
-		'AK47', 'Arrowammo', 'AutoShotgun', 'berserk', 'bigtree', 'BossBrain_GS',
-		'brainstem', 'Cactus1', 'Cactus2', 'Cactus3', 'Cactus4', 'candelabra',
-		'candlestick', 'Cannon', 'cell', 'cellpack', 'Chandelier1Off', 'Chandelier2Off',
-		'Chandelier3Off', 'Chandelier4Off', 'clip', 'clipbox', 'colongibs', 'ColorFlower1',
-		'ColorFlower2', 'ColorTree1', 'column', 'deadstick', 'DKBarrel_TNT_Exp', 'DKBush1',
-		'DKBush2', 'DKTree1', 'DKTree2', 'DKTree3', 'flamethrower', 'Flower1',
-		'Flower2', 'Flower3', 'FlowerBush1', 'FlowerBush2', 'Grass1', 'Grass2',
-		'Grass3', 'hangbnobrain', 'hangnoguts', 'hangtlookingdown', 'hangtlookingup', 'hangtnobrain',
-		'hangtskull', 'HappyBush1', 'HappyBush2', 'HappyTree1', 'HappyTree2', 'HappyTree3',
-		'HappyTree4', 'HappyTree5', 'headonastick', 'headsonastick', 'meat2', 'meat3',
-		'meat4', 'meat5', 'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4', 'nonsolidmeat5',
-		'NSwampLog', 'NSwampRoot', 'NSwampStump', 'NTreeDead1', 'NTreeDead2', 'NTreeSwamp1',
-		'NTreeSwamp2', 'OverandUnder', 'PalmTree1', 'radsuit', 'RailBow', 'Revolver',
-		'rocketammo', 'rocketbox', 'shortgreencolumn', 'shortredcolumn', 'skullcolumn', 'smallbloodpool',
-		'SmallBush1', 'SmallTree1', 'SmallTree2', 'SonBushA', 'SonBushB', 'SonFlower',
-		'Sontree', 'SpikeGun', 'stalagmite', 'stalagtite', 'Stroller', 'tableshit1',
-		'tableshit10', 'tableshit2', 'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6',
-		'tableshit7', 'tableshit8', 'tableshit9', 'tallgreencolumn', 'tallredcolumn', 'techpillar',
-		'torchtree', 'YoshiFlower', 'YoshiShroom', 'YoshiTree1', 'YoshiTree2', 'YoshiTree3',
-		'zbannertattered', 'zbarrel', 'zbucket', 'zchainbit32', 'zchainbit64', 'zchainendheart',
-		'zchainendhook1', 'zchainendhook2', 'zchainendskull', 'zchainendspike', 'zchandelierunlit', 'zcorpsehanging',
-		'zcorpsekabob', 'zcorpselynched', 'zcorpsesleeping', 'zironmaiden', 'zlog', 'zmossceiling1',
-		'zmossceiling2', 'zrock1', 'zrock2', 'zrock3', 'zrock4', 'zrockblack',
-		'zrockbrown1', 'zrockbrown2', 'zrubble1', 'zrubble2', 'zrubble3', 'zshroomlarge1',
-		'zshroomlarge2', 'zshroomlarge3', 'zshroomsmall1', 'zshroomsmall2', 'zshroomsmall3', 'zshroomsmall4',
-		'zshroomsmall5', 'zstalactiteicelarge', 'zstalactiteicemedium', 'zstalactiteicesmall', 'zstalactiteicetiny', 'zstalactitelarge',
-		'zstalactitemedium', 'zstalactitesmall', 'zstalagmiteicelarge', 'zstalagmiteicemedium', 'zstalagmiteicesmall', 'zstalagmiteicetiny',
-		'zstalagmitelarge', 'zstalagmitemedium', 'zstalagmitepillar', 'zstalagmitesmall', 'zstatuegargoyleblueshort', 'zstatuegargoylebluetall',
-		'zstatuegargoyledarkredshort', 'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort', 'zstatuegargoylegreentall', 'zstatuegargoyleredshort', 'zstatuegargoyleredtall',
-		'zstatuegargoylerustshort', 'zstatuegargoylerusttall', 'zstatuegargoylestripetall', 'zstatuegargoyletanshort', 'zstatuegargoyletantall', 'zstumpbare',
-		'zstumpburned', 'zstumpswamp1', 'zstumpswamp2', 'zswampvine', 'ztombstonebigcross', 'ztombstonebrianp',
-		'ztombstonebrianr', 'ztombstonecrosscircle', 'ztombstonerip', 'ztombstoneshane', 'ztombstonesmallcross', 'ztree',
-		'ztreedead', 'ztreegnarled1', 'ztreegnarled2', 'ztreelarge1', 'ztreelarge2', 'ztreeswamp120',
-		'ztreeswamp150', 'zvasepillar', 'zwingedstatue'
+		'1UPMedkitEffect', 'AK47', 'Arrowammo', 'AutoShotgun', 'berserk', 'bigtree',
+		'BossBrain_GS', 'brainstem', 'Cactus1', 'Cactus2', 'Cactus3', 'Cactus4',
+		'candelabra', 'candlestick', 'Cannon', 'cell', 'cellpack', 'Chandelier1Off',
+		'Chandelier2Off', 'Chandelier3Off', 'Chandelier4Off', 'clip', 'clipbox', 'colongibs',
+		'ColorFlower1', 'ColorFlower2', 'ColorTree1', 'column', 'deadstick', 'DKBarrel_TNT_Exp',
+		'DKBush1', 'DKBush2', 'DKTree1', 'DKTree2', 'DKTree3', 'flamethrower',
+		'Flower1', 'Flower2', 'Flower3', 'FlowerBush1', 'FlowerBush2', 'Grass1',
+		'Grass2', 'Grass3', 'GSBanana', 'GSBananaBunch', 'hangbnobrain', 'hangnoguts',
+		'hangtlookingdown', 'hangtlookingup', 'hangtnobrain', 'hangtskull', 'HappyBush1', 'HappyBush2',
+		'HappyTree1', 'HappyTree2', 'HappyTree3', 'HappyTree4', 'HappyTree5', 'headonastick',
+		'headsonastick', 'meat2', 'meat3', 'meat4', 'meat5', 'medikit',
+		'nonsolidmeat2', 'nonsolidmeat3', 'nonsolidmeat4', 'nonsolidmeat5', 'NSwampLog', 'NSwampRoot',
+		'NSwampStump', 'NTreeDead1', 'NTreeDead2', 'NTreeSwamp1', 'NTreeSwamp2', 'OverandUnder',
+		'PalmTree1', 'radsuit', 'RailBow', 'Revolver', 'rocketammo', 'rocketbox',
+		'shortgreencolumn', 'shortredcolumn', 'skullcolumn', 'smallbloodpool', 'SmallBush1', 'SmallTree1',
+		'SmallTree2', 'SonBushA', 'SonBushB', 'SonFlower', 'Sontree', 'SpikeGun',
+		'stalagmite', 'stalagtite', 'stimpack', 'Stroller', 'tableshit1', 'tableshit10',
+		'tableshit2', 'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6', 'tableshit7',
+		'tableshit8', 'tableshit9', 'tallgreencolumn', 'tallredcolumn', 'techpillar', 'torchtree',
+		'YoshiFlower', 'YoshiShroom', 'YoshiTree1', 'YoshiTree2', 'YoshiTree3', 'zbannertattered',
+		'zbarrel', 'zbucket', 'zchainbit32', 'zchainbit64', 'zchainendheart', 'zchainendhook1',
+		'zchainendhook2', 'zchainendskull', 'zchainendspike', 'zchandelierunlit', 'zcorpsehanging', 'zcorpsekabob',
+		'zcorpselynched', 'zcorpsesleeping', 'zironmaiden', 'zlog', 'zmossceiling1', 'zmossceiling2',
+		'zrock1', 'zrock2', 'zrock3', 'zrock4', 'zrockblack', 'zrockbrown1',
+		'zrockbrown2', 'zrubble1', 'zrubble2', 'zrubble3', 'zshroomlarge1', 'zshroomlarge2',
+		'zshroomlarge3', 'zshroomsmall1', 'zshroomsmall2', 'zshroomsmall3', 'zshroomsmall4', 'zshroomsmall5',
+		'zstalactiteicelarge', 'zstalactiteicemedium', 'zstalactiteicesmall', 'zstalactiteicetiny', 'zstalactitelarge', 'zstalactitemedium',
+		'zstalactitesmall', 'zstalagmiteicelarge', 'zstalagmiteicemedium', 'zstalagmiteicesmall', 'zstalagmiteicetiny', 'zstalagmitelarge',
+		'zstalagmitemedium', 'zstalagmitepillar', 'zstalagmitesmall', 'zstatuegargoyleblueshort', 'zstatuegargoylebluetall', 'zstatuegargoyledarkredshort',
+		'zstatuegargoyledarkredtall', 'zstatuegargoylegreenshort', 'zstatuegargoylegreentall', 'zstatuegargoyleredshort', 'zstatuegargoyleredtall', 'zstatuegargoylerustshort',
+		'zstatuegargoylerusttall', 'zstatuegargoylestripetall', 'zstatuegargoyletanshort', 'zstatuegargoyletantall', 'zstumpbare', 'zstumpburned',
+		'zstumpswamp1', 'zstumpswamp2', 'zswampvine', 'ztombstonebigcross', 'ztombstonebrianp', 'ztombstonebrianr',
+		'ztombstonecrosscircle', 'ztombstonerip', 'ztombstoneshane', 'ztombstonesmallcross', 'ztree', 'ztreedead',
+		'ztreegnarled1', 'ztreegnarled2', 'ztreelarge1', 'ztreelarge2', 'ztreeswamp120', 'ztreeswamp150',
+		'zvasepillar', 'zwingedstatue'
 	};
 	static const Name GS1_K3[] = {
 		'Cactus_Body', 'Cactus_Head'
@@ -520,7 +524,8 @@ class RSQGO_ParentsRests
 		'DKBarrel_lvl0', 'DKBarrel_lvl1', 'DKBarrel_lvl2', 'DKBarrel_lvl3', 'DKBarrel_TNT', 'SpaceMine'
 	};
 	static const Name GS1_K8[] = {
-		'allmap', 'Big_Coin_pickup', 'cweapflame', 'invulnerabilitysphere', 'megasphere'
+		'allmap', 'armorbonus', 'Big_Coin_pickup', 'cweapflame', 'healthbonus', 'invulnerabilitysphere',
+		'MedikitHeart', 'megasphere', 'soulsphere', 'StimpackHeart'
 	};
 	static const Name GS1_K9[] = {
 		'Intro_Character_Cannon'
@@ -545,6 +550,9 @@ class RSQGO_ParentsRests
 	};
 	static const Name GS1_LOOKER[] = {
 		'CacoLich1', 'Golden_Caco', 'Snifit_Blue', 'Snifit_Green', 'Snifit_Red', 'Teddy_Bear_Invisible'
+	};
+	static const Name GS1_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
 	};
 	// Golden Souls 2 1.4: 540 classes
 	static const Name GS2_MARK[] = { 'ForestBush1' };
@@ -1367,6 +1375,9 @@ class RSQGO_ParentsRests
 		'ExplosionShrapnelSmall', 'FlyingBloodParticleCrushed', 'FlyingBloodParticleCrushedBlue', 'FlyingBloodParticleCrushedGreen', 'LostSoulGib1', 'LostSoulGib1b',
 		'LostSoulGib2', 'LostSoulGib3', 'LostSoulGib3b', 'RocketTrails'
 	};
+	static const Name MG_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	// Paranoid: 383 classes
 	static const Name PARA_MARK[] = { 'ParanoidChaingunSpawner' };
 	static const Name PARA_K1[] = {
@@ -1460,23 +1471,34 @@ class RSQGO_ParentsRests
 		'HLBat', 'HLBossBat', 'HLBullSquid', 'HLController', 'HLGonarch', 'HLGruntM16',
 		'HLGruntM16NoGrenades', 'HLGruntShotgun', 'HLGruntShotgunNoGrenades', 'HLHoundEye', 'HLMonster', 'HLVortigaunt'
 	};
-	// DN3DooM 1.08c: 164 classes
+	static const Name PARA_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
+	// DN3DooM 1.08c: 432 classes
 	static const Name DN3_MARK[] = { 'ZRandomSpawnerDukeWeaponShotgun' };
 	static const Name DN3_K1[] = {
-		'Doom_CyberdemonLegs', 'ExplosionSmoke', 'ExplosionSmokeFast22', 'ExplosionSmokeFast22Tiny', 'GreenBloodFootPrintLeft', 'GreenBloodFootPrintRight',
-		'HitSpark', 'HitSpark22', 'HitSpark23', 'IceBloodFootPrintLeft', 'IceBloodFootPrintRight', 'RedBloodFootPrintLeft',
-		'RedBloodFootPrintRight', 'RobotAlienLegs', 'ShrinkerAttackSmoke'
+		'AlienCommanderAttack', 'AlienExpanderAttack', 'AlienShrinkerAttack', 'BattleLordAttack', 'DevastatorAttack', 'Doom_ArachnotronMortar',
+		'Doom_BaronOfHellBall', 'Doom_CyberdemonLegs', 'Doom_FatShot', 'Doom_RevenantMortar', 'EmperorAttack', 'ExpanderAttack',
+		'ExpanderMicrowaveBlastAttack', 'ExplosionSmoke', 'ExplosionSmokeFast22', 'ExplosionSmokeFast22Tiny', 'GreenBloodFootPrintLeft', 'GreenBloodFootPrintRight',
+		'HitSpark', 'HitSpark22', 'HitSpark23', 'IceBloodFootPrintLeft', 'IceBloodFootPrintRight', 'MegabrainBlastFX',
+		'OverlordAttack', 'PentagramOff', 'PentagramSpawner', 'PigBruteMortar', 'PigCopNade', 'PigCopNade1',
+		'RedBloodFootPrintLeft', 'RedBloodFootPrintRight', 'RobotAlienLegs', 'RobotPlasmaTazer', 'RPGAttack', 'RPGAttackAlt',
+		'RPGClusterAttack1', 'RPGClusterAttack2', 'ShrinkerAttack', 'ShrinkerAttackSmoke'
 	};
 	static const Name DN3_K2[] = {
-		'brainstem', 'colongibs', 'DukeBarrel1', 'DukeBarrel2', 'DukeBottle1', 'DukeBox',
-		'DukeBrainStem', 'DukeCactusStump', 'DukeColonGibs', 'DukeExplosiveBarrel1', 'DukeExplosiveBarrel3', 'DukeFlowerPot1',
-		'DukeFlowerPot2', 'DukeFlowerPot2Broken', 'DukeFlowerPot3', 'DukeFlowerPot4', 'DukeFlowerPot5', 'DukeGibs',
-		'DukeGrass', 'DukeGreyLamp', 'DukeJar', 'DukeLittleLamp', 'DukePillar', 'DukeRealGibs',
-		'DukeRoadBlock', 'DukeRubberCan', 'DukeSatelliteDish', 'DukeSpotLight', 'DukeSquishedBodyBlood', 'DukeSquishedBodyBloodGreen',
-		'DukeTallLight1', 'DukeTallLight2', 'DukeTrashCan', 'DukeTree1', 'DukeTree2', 'DukeYellowLamp',
-		'GibbedDukeNukem', 'GibbedDukeNukemExtra', 'smallbloodpool', 'stalagmite', 'tableshit1', 'tableshit10',
-		'tableshit2', 'tableshit3', 'tableshit4', 'tableshit5', 'tableshit6', 'tableshit7',
-		'tableshit8', 'tableshit9', 'zbannertattered', 'zbarrel', 'zbucket', 'zchainbit32',
+		'backpack', 'berserk', 'BlueAccessCard', 'BlueCreditCard', 'brainstem', 'cell',
+		'cellpack', 'clip', 'clipbox', 'colongibs', 'DukeBarrel1', 'DukeBarrel2',
+		'DukeBottle1', 'DukeBox', 'DukeBrainStem', 'DukeCactusStump', 'DukeColonGibs', 'DukeExplosiveBarrel1',
+		'DukeExplosiveBarrel3', 'DukeFlowerPot1', 'DukeFlowerPot2', 'DukeFlowerPot2Broken', 'DukeFlowerPot3', 'DukeFlowerPot4',
+		'DukeFlowerPot5', 'DukeGibs', 'DukeGrass', 'DukeGreyLamp', 'DukeJar', 'DukeLittleLamp',
+		'DukePillar', 'DukeRealGibs', 'DukeRoadBlock', 'DukeRubberCan', 'DukeSatelliteDish', 'DukeSpotLight',
+		'DukeSquishedBodyBlood', 'DukeSquishedBodyBloodGreen', 'DukeTallLight1', 'DukeTallLight2', 'DukeTrashCan', 'DukeTree1',
+		'DukeTree2', 'DukeYellowLamp', 'flamethrower', 'GibbedDukeNukem', 'GibbedDukeNukemExtra', 'JetPack',
+		'medikit', 'Night_vision_glasses', 'Portable_Medkit', 'radsuit', 'RedAccessCard', 'RedCreditCard',
+		'rocketammo', 'rocketbox', 'shell', 'shellbox', 'smallbloodpool', 'stalagmite',
+		'Steroids', 'stimpack', 'tableshit1', 'tableshit10', 'tableshit2', 'tableshit3',
+		'tableshit4', 'tableshit5', 'tableshit6', 'tableshit7', 'tableshit8', 'tableshit9',
+		'YellowAccessCard', 'YellowCreditCard', 'zbannertattered', 'zbarrel', 'zbucket', 'zchainbit32',
 		'zchainbit64', 'zchainendheart', 'zchainendhook1', 'zchainendhook2', 'zchainendskull', 'zchainendspike',
 		'zchandelierunlit', 'zcorpsehanging', 'zcorpsekabob', 'zcorpselynched', 'zcorpsesleeping', 'zironmaiden',
 		'zlog', 'zmossceiling1', 'zmossceiling2', 'zrock1', 'zrock2', 'zrock3',
@@ -1495,6 +1517,65 @@ class RSQGO_ParentsRests
 	static const Name DN3_K4[] = {
 		'AlienMorpherAttack', 'brasstorch', 'DukeBurningBarrel', 'DukeBurningPot', 'DukeExplosiveBarrel2', 'firething',
 		'LaserTripBombFake', 'ShrinkerMorph', 'telesmoke', 'zbluecandle', 'zcandle', 'zchandelier'
+	};
+	static const Name DN3_K8[] = {
+		'allmap', 'armorbonus', 'cweapflame', 'Duke_Bot', 'healthbonus', 'Hologram_of_Duke',
+		'invulnerabilitysphere', 'megasphere', 'Retrieve_Duke_Bots', 'soulsphere'
+	};
+	static const Name DN3_K524289[] = {
+		'20mmBrass', '40mmBrass', '40mmBrass2', '9mmBrass', 'EmptyBrass', 'EmptyBrass2',
+		'EmptyClip', 'ShotgunCasing'
+	};
+	static const Name DN3_K524290[] = {
+		'BootsPickup', 'ChaingunAmmo', 'DevastatorAmmo', 'DukeArmor', 'DukeArmorPlus', 'DukeBackpack',
+		'DukeBigHealthPickup', 'DukeHealthPickup', 'ExpanderAmmo', 'FirstaidkitPickup', 'JetPackPickup', 'LaserTrip',
+		'LaserTripAmmo', 'LaserTripAmmoPickup', 'NVGPickup', 'PigCopShotgun', 'PipebombAmmo', 'PipebombAmmoPickup',
+		'PistolAmmo', 'RPGAmmo', 'ScubaPickup', 'ShotgunAmmo', 'SteroidsPickup'
+	};
+	static const Name DN3_K524291[] = {
+		'AlienDroneArm1', 'AlienDroneHead1', 'AlienDroneLeg1', 'AlienDukeGibs1', 'AlienDukeGibs1NF', 'AlienDukeGibs1NFP',
+		'AlienDukeGibs2', 'AlienDukeGibs2NF', 'AlienDukeGibs2NFP', 'AlienDukeGibs3', 'AlienDukeGibs3NF', 'AlienDukeGibs3NFP',
+		'AlienDukeGibs4', 'AlienDukeGibs4NF', 'AlienDukeGibs4NFP', 'AlienDukeGibs5', 'AlienDukeGibs5NF', 'AlienDukeGibs5NFP',
+		'AlienDukeGibs6', 'AlienGibDeathSkin', 'AlienPainDukeGibs4', 'AlienPainDukeGibs6', 'ArmJib1', 'ArmJibBlue1',
+		'ArmJibRed1', 'CommanderArm1', 'CommanderHead1', 'Doom_ArachnotronLeg', 'Doom_AracnorbLeg1', 'Doom_AracnorbMeat1',
+		'Doom_ArchvileArm1', 'Doom_ArchvileHead1', 'Doom_ArchvileLeg1', 'Doom_BaronOfHellArm1', 'Doom_BaronOfHellHead1', 'Doom_BaronOfHellLeg1',
+		'Doom_CacodemonEye1', 'Doom_CacodemonHead1', 'Doom_CacodemonHorn1', 'Doom_CacodemonMeat1', 'Doom_ChaingunGuyArm1', 'Doom_ChaingunGuyHead1',
+		'Doom_ChaingunGuyLeg1', 'Doom_CyberdemonHead1', 'Doom_DemonArm1', 'Doom_DemonHead1', 'Doom_DemonLeg1', 'Doom_FatsoArm1',
+		'Doom_FatsoHead1', 'Doom_FatsoLeg1', 'Doom_GenericZombieArm1', 'Doom_HellKnightArm1', 'Doom_HellKnightHead1', 'Doom_ImpArm1',
+		'Doom_ImpHead1', 'Doom_ImpLeg1', 'Doom_LostSoulBone1', 'Doom_PainElementalMeat1', 'Doom_PainElementalMeat2', 'Doom_RevenantArm1',
+		'Doom_RevenantBone1', 'Doom_RevenantHead1', 'Doom_RevenantLeg1', 'Doom_ShotgunGuyHead1', 'Doom_ShotgunGuyLeg1', 'Doom_SpiderMastermindLeg',
+		'Doom_UndeadHumanHead1', 'Doom_WolfensteinDogArm1', 'Doom_WolfensteinDogHead1', 'Doom_WolfensteinDogLeg1', 'Doom_WolfensteinSSArm1', 'Doom_WolfensteinSSHead1',
+		'Doom_WolfensteinSSLeg1', 'Doom_ZombieManHead1', 'Doom_ZombieManLeg1', 'DoomGuyHead1', 'DoomGuyLeg1', 'DukeDebris1',
+		'DukeDebris2', 'DukeGibs1', 'DukeGibs1NF', 'DukeGibs1NFP', 'DukeGibs2', 'DukeGibs2NF',
+		'DukeGibs2NFP', 'DukeGibs3', 'DukeGibs3NF', 'DukeGibs3NFP', 'DukeGibs4', 'DukeGibs4NF',
+		'DukeGibs4NFP', 'DukeGibs5', 'DukeGibs5NF', 'DukeGibs5NFP', 'DukeGibs6', 'DukeNukemArm1',
+		'DukeNukemHead1', 'DukeNukemLeg1', 'DukinatorArm', 'DukinatorHead', 'DukinatorLeg', 'DukinatorPart1',
+		'DukinatorPart2', 'DukinatorTorso', 'EDFTrooperHead1', 'FireflyArm1', 'FireflyHead1', 'FireflyLeg1',
+		'GibDeathSkin', 'GorillaCaptainArm1', 'GorillaCaptainHead1', 'GorillaCaptainLeg1', 'HeadJib1', 'KingCobraLeg1',
+		'KingCobraMeat1', 'LameArm1', 'LameHead1', 'LameLeg1', 'LegJib1', 'LegJibBlue1',
+		'LegJibRed1', 'LizmanArm1', 'LizmanHead1', 'LizmanLeg1', 'MegabrainLeg1', 'MegabrainMeat1',
+		'MetalDebris1', 'MetalDebris2', 'MetalDebris3', 'MetalDebris4', 'MetalDebris5', 'MetalGibs1',
+		'MetalGibs2', 'MetalGibs3', 'MetalGibs4', 'MetalGibs5', 'NetherworldQueenArm1', 'NetherworldQueenHead1',
+		'NetherworldQueenLeg1', 'OctabrainGreenMeat1', 'OctabrainLeg1', 'OctabrainMeat1', 'OctobrainLameMeat1', 'PainDukeGibs4',
+		'PainDukeGibs6', 'PigAssArm1', 'PigAssFoot1', 'PigAssLeg1', 'PigAssShieldPiece1', 'PigAssShieldPiece2',
+		'PigAssShieldPiece3', 'PigAssShieldPiece4', 'PigAssShieldPiece5', 'PigAssShieldPiece6', 'PigBruteArm1', 'PigBruteLeg1',
+		'PigcopArm1', 'PigcopHead1', 'PigcopLeg1', 'PsychobrainLeg1', 'PsychobrainMeat1', 'SlimerDukeGibs1',
+		'SlimerDukeGibs2', 'SlimerDukeGibs3', 'SlimerDukeGibs4', 'SlimerDukeGibs5', 'SlimerDukeGibs6'
+	};
+	static const Name DN3_K524295[] = {
+		'DukeMechParticle'
+	};
+	static const Name DN3_K524296[] = {
+		'AtomicHealth', 'DukeArmorBonus', 'DukeHealthBonus', 'HolodukePickup'
+	};
+	static const Name DN3_K1572866[] = {
+		'DukeSmallBloodPool'
+	};
+	static const Name DN3_K1572867[] = {
+		'DukeGreenBloodPool', 'DukeIceBloodPool', 'DukeRedBloodPool'
+	};
+	static const Name DN3_K1572871[] = {
+		'NewGreenBlood1', 'NewRedBlood1'
 	};
 	static const Name DN3_SHOW[] = {
 		'AcidPuff', 'ActivatorPuff', 'AltSmoke', 'Blood', 'BluePlasmaParticle', 'DukePlasmaLaserTrail',
@@ -1515,6 +1596,13 @@ class RSQGO_ParentsRests
 	};
 	static const Name DN3_LOOKER[] = {
 		'FireflyTrooperFly', 'ShrunkEnemy', 'ShrunkEnemyb'
+	};
+	static const Name DN3_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender', 'ZCustomInventoryBabe',
+		'ZPowerFlight'
+	};
+	static const Name DN3_DHEAD[] = {
+		'HeadshotTarget', 'HeadshotTargetb'
 	};
 	// Duke Nukem 3D v6: 245 classes
 	static const Name DUKE_MARK[] = { 'DukeExpand_0' };
@@ -1604,6 +1692,9 @@ class RSQGO_ParentsRests
 	static const Name DUKE_FLY[] = {
 		'AlienBulletTrail', 'AlienDukeGibs6', 'DukeGibs6', 'HoloDukeBulletTrail', 'LizardSpitTrail', 'ShellCasing',
 		'ShotgunShellCasing', 'SlimerDukeGibs6'
+	};
+	static const Name DUKE_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
 	};
 	// Shadow Warrior: 414 classes
 	static const Name SW_MARK[] = { 'ShadowWarriorArmorBonus' };
@@ -1706,6 +1797,9 @@ class RSQGO_ParentsRests
 	static const Name SW_LOOKER[] = {
 		'CoolieGhost', 'SWSkullRoad1', 'SWSkullRoad2', 'SWSpecialShoot1', 'SWTurret1', 'SWTurret2'
 	};
+	static const Name SW_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	// Doom 64 Retribution 1.5: 262 classes
 	static const Name D64R_MARK[] = { '64TargetRangeZombieMan' };
 	static const Name D64R_K1[] = {
@@ -1771,6 +1865,9 @@ class RSQGO_ParentsRests
 		'64BarrelExplosion', '64BigFire', '64MotherFireTrail', 'DummyProjectile1', 'DummyProjectile2', 'DummyProjectile3',
 		'DummyProjectile4'
 	};
+	static const Name D64R_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	// Doom 64: Unseen Evil 1.0.3: 283 classes
 	static const Name D64UE_MARK[] = { 'D64UE_HitSoundPlayer' };
 	static const Name D64UE_K1[] = {
@@ -1834,6 +1931,9 @@ class RSQGO_ParentsRests
 	};
 	static const Name D64UE_SHOW[] = {
 		'BarrelExplosion64', 'Blood', 'D64UE_BossExplosion', 'D64UE_Ninja_BloodBurst', 'D64UE_RedSmoke', 'D64UE_RocketSmoke'
+	};
+	static const Name D64UE_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
 	};
 	// Combined Arms 2.3: 305 classes
 	static const Name CA_MARK[] = { 'MagicalVerticalWallBuilderUp' };
@@ -1927,6 +2027,9 @@ class RSQGO_ParentsRests
 	static const Name CA_LOOKER[] = {
 		'ArtiDupe', 'PinataBullet', 'PinataCell', 'PinataRocket', 'PinataShell'
 	};
+	static const Name CA_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	static const Name CA_FOLLOWT[] = {
 		'BMGrenaderSprite', 'BMPlasmaGunSprite', 'BMSSGSprite', 'BMShotgunsprite', 'BombBagSprite', 'BoomerangUpgradeSprite',
 		'BusterCarbineSprite', 'ClashBallSprite', 'CrisSwordSprite', 'CyclopsSprite', 'DefianceSprite', 'GauntletSprite',
@@ -1995,6 +2098,9 @@ class RSQGO_ParentsRests
 	};
 	static const Name CAG_FLY[] = {
 		'BlueKnifeRebound', 'HammerDust', 'RedKnifeRebound'
+	};
+	static const Name CAG_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
 	};
 	static const Name CAG_FOLLOWT[] = {
 		'FireFlowerSprite', 'HuntersKnivesSprite', 'LanceSpreadGunsprite', 'MagicBookSprite', 'MetafighterSprite', 'RizerSpreadGunSprite',
@@ -2118,6 +2224,10 @@ class RSQGO_ParentsRests
 		'BFGSlicer_Shadow', 'BFGSuperNova_Shockwave2', 'Blood', 'HitscanTracer', 'NukeChunk', 'NukeSplash',
 		'NukeSplashSmall', 'RocketAtomShockwaveB'
 	};
+	static const Name DI_OWNTICK[] = {
+		'basicarmor', 'FistInfinite', 'HUDDamageTracker', 'HUDMonsterHealthBarTracker', 'InfiniteWeapon', 'PowerActive',
+		'powerflight', 'powerstrength', 'powerup', 'PowerupInfinite', 'proglevelender', 'Token'
+	};
 	// Doomablo 0.9.1a: 152 classes
 	static const Name DABLO_MARK[] = { 'RwMonsterAffixator' };
 	static const Name DABLO_K1[] = {
@@ -2164,6 +2274,10 @@ class RSQGO_ParentsRests
 	};
 	static const Name DABLO_LOOKER[] = {
 		'BaseRwTurretActor'
+	};
+	static const Name DABLO_OWNTICK[] = {
+		'ArcSplitController', 'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender',
+		'RwArmor', 'RwStatusEffectToken'
 	};
 	// DoomRL Arsenal 1.1.5: 1547 classes
 	static const Name DRLA_MARK[] = { 'RLPermanentInventory' };
@@ -2485,6 +2599,9 @@ class RSQGO_ParentsRests
 	static const Name DRLA_LOOKER[] = {
 		'RLDefenceDroneStationary', 'RLDisapprovingRenegade', 'RLamv2k9Spider'
 	};
+	static const Name DRLA_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	// Final Doomer 3.4: 325 classes
 	static const Name FD_MARK[] = { 'FDPlayerPawn' };
 	static const Name FD_K1[] = {
@@ -2578,6 +2695,9 @@ class RSQGO_ParentsRests
 	};
 	static const Name FD_FLY[] = {
 		'FDAliensStasisStunner'
+	};
+	static const Name FD_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
 	};
 	static const Name FD_FOLLOW[] = {
 		'FDBFG9000PickupVisualAlienVendetta', 'FDBFG9000PickupVisualAliens', 'FDBFG9000PickupVisualBTSX', 'FDBFG9000PickupVisualDoom2', 'FDBFG9000PickupVisualHellbound', 'FDBFG9000PickupVisualJPCP',
@@ -2740,6 +2860,9 @@ class RSQGO_ParentsRests
 		'BadSpirit', 'DarkBlaz', 'DarkKustam', 'DarkSlayer', 'Goldenboner', 'SvenPrecursor',
 		'broodling', 'icebroodling'
 	};
+	static const Name GMOTA_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	static const Name GMOTA_FOLLOWT[] = {
 		'BlazChainSprite', 'BlazCleaveSprite', 'BlazFatalDrawSprite', 'BlazOverloadSprite', 'BlazShatterSprite', 'BlazTerrorSprite',
 		'BlazThrowBoostSprite', 'DoomSlayerBerserkSprite', 'DoomSlayerChainGunSprite', 'DoomSlayerLauncherSprite', 'DoomSlayerPlasmaSprite', 'DoomSlayerSSGSprite',
@@ -2852,6 +2975,9 @@ class RSQGO_ParentsRests
 	};
 	static const Name TT_FLY[] = {
 		'BusterTracer1', 'StrikeTracer', 'SuperTracer', 'TechTracer'
+	};
+	static const Name TT_OWNTICK[] = {
+		'basicarmor', 'Magnet', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
 	};
 	// MetaDoom 7.1: 406 classes
 	static const Name META_MARK[] = { 'Meta64UnmakerUpgradeGrayedOut' };
@@ -2967,6 +3093,11 @@ class RSQGO_ParentsRests
 	};
 	static const Name META_LOOKER[] = {
 		'MetaMarauderSpawner'
+	};
+	static const Name META_OWNTICK[] = {
+		'basicarmor', 'CustomDOT', 'MetaHookControl', 'MetaSuperShotgun', 'powerflight', 'PowerMetaBerserkTimer',
+		'PowerMetaDamage', 'PowerMetaInvulnerable', 'PowerMetaIronFeet', 'PowerMetaLightAmp', 'PowerMetaSpeed', 'powerstrength',
+		'powerup', 'proglevelender'
 	};
 	static const Name META_SPRAY[] = {
 		'MetaGib1', 'MetaGib2', 'MetaGib3', 'MetaGib4', 'MetaGib5', 'MetaGib6',
@@ -3148,6 +3279,9 @@ class RSQGO_ParentsRests
 		'EvilFairy', 'HS', 'Kraanium', 'LightDasherTransform1Replica', 'MasterMarineRecruited', 'MiniSentinelRecruited',
 		'PNZombie', 'PNZombieIA', 'SupremeMarineRecruited', 'UndeadHunter', 'UndeadHunterIA', 'ZombieFlyer'
 	};
+	static const Name PRO_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	// Blade of Agony 3.1.4: 531 classes
 	static const Name BOA_MARK[] = { 'BoAPlayer' };
 	static const Name BOA_K1[] = {
@@ -3289,6 +3423,14 @@ class RSQGO_ParentsRests
 	};
 	static const Name BOA_LOOKER[] = {
 		'AngelOfDeath', 'AngelOfDeath_End', 'ProtoDrone', 'SmokeMonster', 'ZyklonMonster'
+	};
+	static const Name BOA_OWNTICK[] = {
+		'basicarmor', 'BoAFootsteps', 'BoAHeartBeat', 'BoASprinting', 'BoAUnderwater', 'BoAVisibility',
+		'CKHealth', 'CKLedgeGrab', 'CKPogoStick', 'CKPuzzleItem', 'CKTreasure', 'CKWeapon',
+		'CoinDrop', 'CompassItem', 'FakeCoinItem', 'Firebrand', 'GrenadePickup', 'LanternPickup',
+		'MineSweeper', 'NaziWeapon', 'PoweredInventory', 'powerflight', 'PowerMaskProtection', 'powerstrength',
+		'powerup', 'PowerZyklonResistance', 'proglevelender', 'Soul', 'SpearOfDestiny_End', 'TankCannonWeapon',
+		'TankMorph'
 	};
 	// Brutal Doom 64 2.666: 495 classes
 	static const Name B64_MARK[] = { 'FireballExplosionFlamesBigDamaging' };
@@ -3451,6 +3593,9 @@ class RSQGO_ParentsRests
 	static const Name B64_LOOKER[] = {
 		'64Thing', '64Wraith', '64WraithCast', 'D64ThingCast'
 	};
+	static const Name B64_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	// Hocus Pocus Doom: 623 classes
 	static const Name HOCUS_MARK[] = { 'HocusBridgeZBase' };
 	static const Name HOCUS_K1[] = {
@@ -3602,6 +3747,9 @@ class RSQGO_ParentsRests
 	static const Name HOCUS_LOOKER[] = {
 		'TreeBoss'
 	};
+	static const Name HOCUS_OWNTICK[] = {
+		'basicarmor', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
+	};
 	// Pirate Doom 2: 196 classes
 	static const Name PD2_MARK[] = { 'Doomguybrush' };
 	static const Name PD2_K1[] = {
@@ -3659,6 +3807,10 @@ class RSQGO_ParentsRests
 	};
 	static const Name PD2_LIGHTMAKER[] = {
 		'SwordPuff'
+	};
+	static const Name PD2_OWNTICK[] = {
+		'basicarmor', 'DoomWeaponZ', 'PDVR_Bomb', 'PDVR_Cutlass', 'PDVR_Flintlock', 'PDVR_GrogBomb',
+		'PDVR_OffhandCutlass', 'PDVR_OffhandFlintlock', 'powerflight', 'powerstrength', 'powerup', 'proglevelender'
 	};
 
 	// fills the manager's kinds from every game loaded; false: none of them is
@@ -3718,6 +3870,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.WARD_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.WARD_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.WARD_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.WARD_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_OWNTICK[i], 4194304);
 			for (int i = 0; i < RSQGO_ParentsRests.WARD_PUFF.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_PUFF[i], 1024);
 		}
 		c = RSQGO_ParentsRests.GS1_MARK[0];
@@ -3737,6 +3890,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.GS1_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.GS1_SPLASH.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_SPLASH[i], 4096);
 			for (int i = 0; i < RSQGO_ParentsRests.GS1_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.GS1_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.GS2_MARK[0];
 		if (c)
@@ -3845,6 +3999,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.MG_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.MG_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.MG_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.MG_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.MG_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.MG_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.MG_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.MG_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.PARA_MARK[0];
 		if (c)
@@ -3858,6 +4013,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.PARA_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PARA_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.PARA_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PARA_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.PARA_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PARA_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.PARA_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PARA_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.DN3_MARK[0];
 		if (c)
@@ -3867,10 +4023,21 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_K1.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K1[i], 1);
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_K2.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K2[i], 2);
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_K4.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K4[i], 4);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K8[i], 8);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K524289.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K524289[i], 524289);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K524290.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K524290[i], 524290);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K524291.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K524291[i], 524291);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K524295.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K524295[i], 524295);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K524296.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K524296[i], 524296);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K1572866.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K1572866[i], 1572866);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K1572867.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K1572867[i], 1572867);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_K1572871.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_K1572871[i], 1572871);
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.DN3_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_OWNTICK[i], 4194304);
+			for (int i = 0; i < RSQGO_ParentsRests.DN3_DHEAD.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DN3_DHEAD[i], 2097152);
 		}
 		c = RSQGO_ParentsRests.DUKE_MARK[0];
 		if (c)
@@ -3885,6 +4052,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.DUKE_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DUKE_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.DUKE_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DUKE_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.DUKE_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DUKE_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.DUKE_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DUKE_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.SW_MARK[0];
 		if (c)
@@ -3900,6 +4068,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.SW_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.SW_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.SW_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.SW_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.SW_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.SW_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.SW_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.SW_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.D64R_MARK[0];
 		if (c)
@@ -3912,6 +4081,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.D64R_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64R_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.D64R_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64R_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.D64R_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64R_LITSHOW[i], 640);
+			for (int i = 0; i < RSQGO_ParentsRests.D64R_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64R_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.D64UE_MARK[0];
 		if (c)
@@ -3924,6 +4094,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.D64UE_K5.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64UE_K5[i], 5);
 			for (int i = 0; i < RSQGO_ParentsRests.D64UE_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64UE_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.D64UE_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64UE_SHOW[i], 128);
+			for (int i = 0; i < RSQGO_ParentsRests.D64UE_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.D64UE_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.CA_MARK[0];
 		if (c)
@@ -3937,6 +4108,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.CA_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CA_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.CA_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CA_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.CA_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CA_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.CA_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CA_OWNTICK[i], 4194304);
 			for (int i = 0; i < RSQGO_ParentsRests.CA_FOLLOWT.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CA_FOLLOWT[i], 131072);
 		}
 		c = RSQGO_ParentsRests.CAG_MARK[0];
@@ -3950,6 +4122,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.CAG_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CAG_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.CAG_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CAG_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.CAG_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CAG_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.CAG_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CAG_OWNTICK[i], 4194304);
 			for (int i = 0; i < RSQGO_ParentsRests.CAG_FOLLOWT.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CAG_FOLLOWT[i], 131072);
 		}
 		c = RSQGO_ParentsRests.DI_MARK[0];
@@ -3966,6 +4139,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.DI_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.DI_K9.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_K9[i], 9);
 			for (int i = 0; i < RSQGO_ParentsRests.DI_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_SHOW[i], 128);
+			for (int i = 0; i < RSQGO_ParentsRests.DI_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DI_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.DABLO_MARK[0];
 		if (c)
@@ -3979,6 +4153,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.DABLO_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.DABLO_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DABLO_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.DRLA_MARK[0];
 		if (c)
@@ -3995,6 +4170,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.DRLA_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DRLA_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.DRLA_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DRLA_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.DRLA_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DRLA_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.DRLA_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.DRLA_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.FD_MARK[0];
 		if (c)
@@ -4007,6 +4183,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.FD_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.FD_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.FD_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.FD_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.FD_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.FD_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.FD_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.FD_OWNTICK[i], 4194304);
 			for (int i = 0; i < RSQGO_ParentsRests.FD_FOLLOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.FD_FOLLOW[i], 65536);
 		}
 		c = RSQGO_ParentsRests.GMOTA_MARK[0];
@@ -4025,6 +4202,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.GMOTA_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GMOTA_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.GMOTA_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GMOTA_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.GMOTA_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GMOTA_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.GMOTA_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GMOTA_OWNTICK[i], 4194304);
 			for (int i = 0; i < RSQGO_ParentsRests.GMOTA_FOLLOWT.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GMOTA_FOLLOWT[i], 131072);
 		}
 		c = RSQGO_ParentsRests.TT_MARK[0];
@@ -4039,6 +4217,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.TT_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.TT_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.TT_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.TT_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.TT_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.TT_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.TT_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.TT_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.META_MARK[0];
 		if (c)
@@ -4059,6 +4238,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.META_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_LIGHTMAKER[i], 512);
 			for (int i = 0; i < RSQGO_ParentsRests.META_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.META_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.META_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_OWNTICK[i], 4194304);
 			for (int i = 0; i < RSQGO_ParentsRests.META_SPRAY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_SPRAY[i], 262144);
 			for (int i = 0; i < RSQGO_ParentsRests.META_FOLLOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.META_FOLLOW[i], 65536);
 		}
@@ -4076,6 +4256,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.PRO_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PRO_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.PRO_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PRO_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.PRO_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PRO_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.PRO_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PRO_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.BOA_MARK[0];
 		if (c)
@@ -4094,6 +4275,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.BOA_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.BOA_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.BOA_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.B64_MARK[0];
 		if (c)
@@ -4111,6 +4293,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.B64_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.B64_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.B64_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.B64_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.B64_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.B64_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.B64_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.B64_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.HOCUS_MARK[0];
 		if (c)
@@ -4126,6 +4309,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_FLY[i], 2048);
 			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_LOOKER[i], 8192);
+			for (int i = 0; i < RSQGO_ParentsRests.HOCUS_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.HOCUS_OWNTICK[i], 4194304);
 		}
 		c = RSQGO_ParentsRests.PD2_MARK[0];
 		if (c)
@@ -4139,6 +4323,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.PD2_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.PD2_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.PD2_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_LIGHTMAKER[i], 512);
+			for (int i = 0; i < RSQGO_ParentsRests.PD2_OWNTICK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.PD2_OWNTICK[i], 4194304);
 		}
 		return any;
 	}

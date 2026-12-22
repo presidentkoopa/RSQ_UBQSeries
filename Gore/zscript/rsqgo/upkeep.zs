@@ -357,6 +357,12 @@ extend class RSQGO_Manager
 
 	void UpTick()
 	{
+		if (!BdHere())
+		{
+			// everything below is Brutal Doom's, but the head boxes (Venturous, prests.zs PK_HEAD)
+			if (hbA.Size()) HbTick(UpSwitches());
+			return;
+		}
 		int sw = UpSwitches();
 		if (!upLastOk || sw != upLast)
 		{

@@ -150,6 +150,7 @@ extend class RSQGO_Manager
 	Array<int> prTG;                // slot -> its loop group (-1: none)
 	Array<int> prTGi;               // and its place in it
 	Array<State> prTSt;             // its state when it fell asleep
+	Array<int> prTMs;               // 1: it had a master then (carried.zs PK_CARE): it wakes when that one goes
 	Array<RSQGO_Loop> prL;
 	Array<RSQGO_LoopGroup> prG;
 	transient Array<Actor> prStk;   // streaks spawned since the last tic
@@ -165,6 +166,7 @@ extend class RSQGO_Manager
 
 	void PrAdd(Name n, int k)
 	{
+		if (k == PK_OWNTICK) { Class<Actor> c = n; if (c) ivBad.Push(c); return; }      // carried.zs
 		prKind.Insert(n, prKind.GetIfExists(n) | k);
 	}
 
@@ -174,6 +176,7 @@ extend class RSQGO_Manager
 		{
 			prSeen = 1;
 			prKind.Clear();
+			ivBad.Clear();
 			Class<Actor> m = RSQGO_ParentsBlood.ZBH_MARK[0];
 			prZbh = m != null;
 			if (m) { prSeen = 2; for (int i = 0; i < RSQGO_ParentsBlood.ZBH_RESTS.Size(); i++) PrAdd(RSQGO_ParentsBlood.ZBH_RESTS[i], PK_TIMED | PK_STILL | PK_BLOOD); }
@@ -191,6 +194,7 @@ extend class RSQGO_Manager
 			if (prClock == 0) prClock = level.maptime;
 			// a save from before the loops: every slot has their columns
 			while (prTG.Size() < prTA.Size()) { prTG.Push(-1); prTGi.Push(-1); prTSt.Push(prTA[prTSt.Size()] ? prTA[prTSt.Size()].CurState : null); }
+			while (prTMs.Size() < prTA.Size()) prTMs.Push(0);
 			if (rsqgo_debug && prSeen == 2) Console.Printf("[RSQGO] A game not built on Brutal Doom: %d of its classes sleep when nothing changes", prKind.CountUsed());
 		}
 		return prSeen == 2;
@@ -242,7 +246,14 @@ extend class RSQGO_Manager
 	{
 		if (!PrActive()) return;
 		int k = prKind.GetIfExists(a.GetClassName());
-		if (!k) return;
+		if (!k)
+		{
+			let it = Inventory(a);
+			if (it) IvSpawned(it);          // given to someone, most likely (carried.zs)
+			return;
+		}
+		if (k & PK_DHEAD) { DhAdd(a); return; }
+		if (k & PK_STEP) stA.Push(a);
 		if (k & PK_LOOKER) { LkAdd(a); k &= ~PK_LOOKER; if (!k) return; }
 		if (k & PK_SPRAY) { spA.Push(a); spHeld.Push(0); k &= ~PK_SPRAY; if (!k) return; }     // flecks.zs
 		if (k & PK_PROX) { pxA.Push(a); return; }
@@ -502,7 +513,7 @@ extend class RSQGO_Manager
 		if (prTFree.Size()) { x = prTFree[prTFree.Size() - 1]; prTFree.Pop(); return x; }
 		x = prTA.Size();
 		prTA.Push(null); prTDue.Push(-1); prTTics.Push(0); prTLink.Push(-1); prTSec.Push(-1); prSNext.Push(-1); prSPrev.Push(-1);
-		prTG.Push(-1); prTGi.Push(-1); prTSt.Push(null);
+		prTG.Push(-1); prTGi.Push(-1); prTSt.Push(null); prTMs.Push(0);
 		return x;
 	}
 
@@ -559,6 +570,7 @@ extend class RSQGO_Manager
 		prTA[x] = a;
 		prTTics[x] = a.tics;
 		prTSt[x] = a.CurState;
+		prTMs[x] = a.master ? 1 : 0;
 		PrSecLink(x, a.CurSector ? a.CurSector.sectornum : -1);
 		prTDue[x] = -1;
 		if (how == 2) return;
@@ -603,7 +615,8 @@ extend class RSQGO_Manager
 		else if (same && prTDue[x] >= 0) a.tics = max(1, prTDue[x] - now + 1);
 		PrSlotOut(x);
 		if (prTDue[x] < 0) prTFree.Push(x);
-		if (a.bDestroyed || PrOwned(a)) return;
+		if (a.bDestroyed) return;
+		if (PrOwned(a)) { IvSpawned(Inventory(a)); return; }
 		PrUnpark(a);
 		prStatEarly++;
 	}
@@ -615,6 +628,7 @@ extend class RSQGO_Manager
 		int k = prKind.GetIfExists(a.GetClassName());
 		if (!k) return;
 		if (k & PK_HEAD) { HbWake(a); return; }
+		if (k & PK_DHEAD) { DhWake(a); return; }
 		int sn = a.CurSector.sectornum;
 		if (sn >= prSecHead.Size()) return;
 		for (int x = prSecHead[sn]; x >= 0; x = prSNext[x])
@@ -694,7 +708,7 @@ extend class RSQGO_Manager
 		if (prSwWas & ~sw) PrWakeAll(now);
 		prSwWas = sw;
 		if (now % 35 == 1) prRespawn = UpRespawning();
-		if (rsqgo_debug && now % DEBUG_EVERY == 0) { Console.Printf("%s", PrDebugText()); Console.Printf("%s", LfDebugText()); }
+		if (rsqgo_debug && now % DEBUG_EVERY == 0) { Console.Printf("%s", PrDebugText()); Console.Printf("%s", LfDebugText()); Console.Printf("%s", IvDebugText()); }
 		double t0 = rsqgo_debug ? MSTimeF() : 0;
 		if (prStk.Size() || prStA.Size()) PrStreaks(now);
 		if (prMvSec.Size()) PrMoversDone();
@@ -704,6 +718,10 @@ extend class RSQGO_Manager
 		if (pxA.Size()) PxTick();
 		if (spA.Size()) SpTick(rsqgo_lfx_blood);
 		if (foA.Size()) FoTick((sw & 2) != 0);
+		if (ivBad.Size()) IvTick();
+		if (dhA.Size()) DhTick(now);
+		if (stA.Size()) StTick(now);
+		FsTick(now);
 		// due now: the frame runs out on this tic's own tick
 		if (prRing.Size() == PR_RING)
 		{
@@ -771,7 +789,7 @@ extend class RSQGO_Manager
 			let a = prW[i];
 			bool drop = !a || a.bDestroyed || now - prWT0[i] > PR_WATCH_TICS || PrOwned(a);
 			int kd = prWK[i];
-			if (!drop && !(kd & (PK_BLOOD | PK_MARK)) && (a.TID != 0 || a.master)) drop = true;     // a script or a master can look for it
+			if (!drop && !(kd & (PK_BLOOD | PK_MARK)) && (a.TID != 0 || (a.master && !(kd & PK_CARE)))) drop = true;     // a script or a master can look for it
 			// (moving: the cheapest answer first, most of what is watched in a fight is falling)
 			if (!drop && (prWB[i] & 15)) { prWB[i]--; prWNext++; continue; }
 			if (!drop && a.vel.x == 0 && a.vel.y == 0 && a.vel.z == 0)
@@ -782,20 +800,22 @@ extend class RSQGO_Manager
 					int c = min((prWB[i] >> 4) + 1, 32);
 					prWB[i] = (c << 4) | min(c >> 2, 8);
 				}
-				if (how && PrAtRest(a))
+				if (how && PrAtRest(a) && (!(kd & PK_CARE) || PrCareful(a, kd)))
 				{
 					double p = a.pos.x + a.pos.y * 1.37 + a.pos.z * 1.73;
 					// seen in the same place twice: nothing carries it (a scrolling floor)
-					if ((kd & PK_BLOOD) || p == prWP[i])
+					if ((kd & PK_CARE) && p == prWP[i] && (prWB[i] >> 4) < CARE_LOOKS) prWB[i] += 16;
+					else if ((kd & PK_BLOOD) || p == prWP[i])
 					{
 						PrPark(a, how, now);
 						drop = true;
 					}
-					else prWP[i] = p;
+					else { prWP[i] = p; if (kd & PK_CARE) prWB[i] = 0; }
 				}
 			}
 			if (drop)
 			{
+				if (a && !a.bDestroyed && PrOwned(a)) IvSpawned(Inventory(a));      // picked up: carried now
 				int last = prW.Size() - 1;
 				prW[i] = prW[last]; prWT0[i] = prWT0[last]; prWK[i] = prWK[last]; prWP[i] = prWP[last]; prWB[i] = prWB[last];
 				prW.Pop(); prWT0.Pop(); prWK.Pop(); prWP.Pop(); prWB.Pop();
@@ -816,7 +836,7 @@ extend class RSQGO_Manager
 				if (prTDue[x] < 0 && prTSec[x] >= 0) { PrSlotOut(x); prTFree.Push(x); }
 				continue;
 			}
-			if (a.tics != prTTics[x] || a.CurState != prTSt[x] || PrOwned(a) || a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0) PrWakeSlot(x, now);
+			if (a.tics != prTTics[x] || a.CurState != prTSt[x] || PrOwned(a) || a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0 || (prTMs[x] && !a.master)) PrWakeSlot(x, now);
 		}
 		if (rsqgo_debug) prMs += MSTimeF() - t0;
 	}
