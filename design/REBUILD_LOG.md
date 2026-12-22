@@ -380,3 +380,10 @@
   HIS CALLS, open: (1) the old way of drawing lamp light, "Surfaces Read The Light" off: delete it with its 40 pictures? (2) the texture packs' lists, 22,727 entries read at every start: only for the packs he plays?
   Faults left, told: another mod that asks "lights.fake" always hears no; "power.out" without a boss ends at once (nobody asks it).
   NEXT: Miniboss (design/codereads/Miniboss.md section 8), whole.
+- 11:23 to 12:15 (12-22) Owner: "yes, continue" = THE OLD WAY OF DRAWING LAMP LIGHT IS DELETED: the row Surfaces Read The Light, 40 canvases, 80 flat models, light.fp, the walls' sheets (they were still laid out at every map start though nothing showed them), GiveSheets/Assign/Release, gen_data.py, mkquad.py. 1,470 lines out, 200 in.
+  TWO ROWS WENT WITH IT because they did nothing any more with the field on: Light On Walls (the painter never read it) and Lit Stretches At Once. Told him.
+  ONE ROW WORKS BETTER: Lamp Brightness and Light On Floors take effect at once; they waited for the next map.
+  PROOF (twintest/light_pictures, sun held still by sunfix.sh): every light picture of E1M1, E1M2, E1M3 (189, 16 with window light) the same in the old pack and the new. The sun follows the real clock: without sunfix two runs of the SAME pack differ. Photo of E1M1's start with the real shaders: the same but for the neon's colors, rolled at every start.
+  Old saves (this morning's, and one with the walls' sheets) load and go on: RSTL_Sheet, SheetF, SheetW stay as empty classes, OldSheets() clears the rest. Menu pages open.
+  mklight.py takes MENUDEF.rstl, language.rstltips and ANIMDEFS.rstl from the repo now. Tips: tools/rsmenu/menutool.py tips TextureLights.
+  Environment asked "rstl_field" whether the haze is in the air: line gone. AN OLDER ENVIRONMENT WITH THIS LIGHTING SHOWS THE HAZE TWICE: deliver both.

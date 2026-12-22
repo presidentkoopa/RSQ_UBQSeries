@@ -1,0 +1,29 @@
+version "4.14"
+class ZZ_ShHash : EventHandler
+{
+	int t; bool did;
+	int H(RSTL_Handler h, Array<int> pos, Array<int> col, int first, int n)
+	{
+		int v = 17; for (int k = 0; k < n; k++) v = (v * 31 + pos[first + k]) * 31 + col[first + k]; return v;
+	}
+	override void WorldTick()
+	{
+		if (did || ++t < 1500) return;
+		let h = RSTL_Handler(EventHandler.Find("RSTL_Handler"));
+		if (!h) return;
+		if (t % 35 == 0)
+		{
+			int left = 0; for (int s = 0; s < h.sKey.Size(); s++) if (!(h.sKey[s] & 0x40000000) && !h.sState[s] && h.SheetNear2(s) < 1300 * 1300) left++;
+			if ((left || h.jOn) && t < 6000) return;
+			did = true; int n = 0, w = 0;
+			for (int s = 0; s < h.sKey.Size(); s++)
+			{
+				if (h.sKey[s] & 0x40000000) { w++; continue; }
+				if (!h.sVer[s]) continue;
+				n++;
+				Console.Printf("SHH %d %.1f %d %d %d v%d", h.sKey[s], h.sOz[s], H(h, h.runPos, h.runCol, h.sRunFirst[s], h.sRunCount[s]), H(h, h.run2Pos, h.run2Col, h.sRun2First[s], h.sRun2Count[s]), H(h, h.run3Pos, h.run3Col, h.sRun3First[s], h.sRun3Count[s]), h.sVer[s] ? 1 : 0);
+			}
+			Console.Printf("SHT %s: tic %d, %d pictures, %d of the walls', work %.1f ms in %d", level.mapname, t, n, w, h.workMs, h.workN);
+		}
+	}
+}

@@ -1,0 +1,3 @@
+# both builds with the sun held at one place
+cd /tmp; for v in 15 16; do rm -rf sf$v; mkdir -p sf$v/zscript/rstl; unzip -qo /home/claude/sw$v/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3 zscript/rstl/windows.zs -d sf$v; sed -i 's/e.GetInt("sun.yaw") \/ 10.0/137.0/; s/e.GetInt("sun.pitch") \/ 10.0/41.0/' sf$v/zscript/rstl/windows.zs; grep -c "137.0" sf$v/zscript/rstl/windows.zs; cp /home/claude/sw$v/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3 sf$v/G.pk3; (cd sf$v; zip -q G.pk3 zscript/rstl/windows.zs); done
+sed "s#/home/claude/sw15/RSQ_Glow.*#/tmp/sf15/G.pk3#" /home/claude/rig/o16.txt > /home/claude/rig/of15.txt; sed "s#/home/claude/sw16/RSQ_Glow.*#/tmp/sf16/G.pk3#" /home/claude/rig/o17.txt > /home/claude/rig/of16.txt
