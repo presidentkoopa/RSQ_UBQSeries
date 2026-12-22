@@ -778,7 +778,7 @@ extend class RSTL_Handler
 					}
 					if (col != last)
 					{
-						if (last) { glPos.Push(xs | (x << 6) | (y << 12)); glCol.Push(last); n++; }
+						if (last) n += RunPut(glPos, glCol, glFirst[t * 8 + layer], xs, x, y, last);
 						xs = x; last = col;
 					}
 				}

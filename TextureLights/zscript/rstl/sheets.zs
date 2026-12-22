@@ -29,7 +29,23 @@ extend class RSTL_Handler
 	Array<int> sLamp0;              // the first lamp that reached it (the room whose light dims it)
 	Array<int> sState;              // 0 to be worked out, 1 ready
 	Array<int> sRunFirst, sRunCount;
-	Array<int> runPos, runCol;      // x0 | x1 << 6 | y << 12 ; colour
+	Array<int> runPos, runCol;      // x0 | x1 << 6 | y << 12 | (rows - 1) << 17 ; colour
+	// A run is joined to the same run in the row above it (rebuild lane 2026-12-22): one fill for up to BAND rows, never across a
+	// band's edge, because the field paints a band at a time. A save from before holds runs of one row, which read the same.
+	const BAND = 8;
+	private transient int jnAt[G];      // the last run that began at this texel
+	int RunPut(Array<int> pos, Array<int> cols, int first, int x0, int x1, int y, int c)
+	{
+		int i = jnAt[x0], xx = x0 | (x1 << 6);
+		if ((y & (BAND - 1)) && i >= first && i < pos.Size() && (pos[i] & 4095) == xx && cols[i] == c && ((pos[i] >> 12) & 31) + (pos[i] >> 17) + 1 == y)
+		{
+			pos[i] += 1 << 17;
+			return 0;
+		}
+		jnAt[x0] = pos.Size();
+		pos.Push(xx | (y << 12)); cols.Push(c);
+		return 1;
+	}
 	// FIELD (experimental, field.zs): the same picture's second layer, the strongest lamp's height over each texel
 	// (walls, ceilings and things read it to know how high the light hangs), and each sheet's version.
 	Array<int> sRun2First, sRun2Count, run2Pos, run2Col;
@@ -434,7 +450,7 @@ extend class RSTL_Handler
 				}
 				if (col != last)
 				{
-					if (last) { runPos.Push(x0 | (x << 6) | (y << 12)); runCol.Push(last); n++; }
+					if (last) n += RunPut(runPos, runCol, sRunFirst[s], x0, x, y, last);
 					x0 = x; last = col;
 				}
 			}
@@ -465,7 +481,7 @@ extend class RSTL_Handler
 					}
 					if (col != last)
 					{
-						if (last) { run2Pos.Push(x0 | (x << 6) | (y << 12)); run2Col.Push(last); n2++; }
+						if (last) n2 += RunPut(run2Pos, run2Col, sRun2First[s], x0, x, y, last);
 						x0 = x; last = col;
 					}
 				}
@@ -491,7 +507,7 @@ extend class RSTL_Handler
 					}
 					if (col != last)
 					{
-						if (last) { run3Pos.Push(x0 | (x << 6) | (y << 12)); run3Col.Push(last); n3++; }
+						if (last) n3 += RunPut(run3Pos, run3Col, sRun3First[s], x0, x, y, last);
 						x0 = x; last = col;
 					}
 				}

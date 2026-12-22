@@ -131,6 +131,9 @@ extend class RSTL_Handler
 	override void WorldTick()
 	{
 		if (rstl_nopaint == 3) return;      // TEST
+		// A LOADED GAME: the engine calls no map handler's WorldLoaded for one (static handlers only), so what the start of a map
+		// asks once is asked here (rebuild lane 2026-12-22: until then nothing of the field was painted after a load)
+		if (!fldWorld) FieldAsk();
 		if (!rstl_on)
 		{
 			if (wasOn)

@@ -467,7 +467,7 @@ extend class RSTL_Handler
 				}
 				if (col != last)
 				{
-					if (last) { rmPos.Push(xs | (x << 6) | (y << 12)); rmCol.Push(last); n++; }
+					if (last) n += RunPut(rmPos, rmCol, rmTFirst[t], xs, x, y, last);
 					xs = x; last = col;
 				}
 			}

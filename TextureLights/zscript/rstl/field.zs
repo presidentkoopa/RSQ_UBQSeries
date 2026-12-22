@@ -223,8 +223,9 @@ extend class RSTL_Handler
 	ui transient int fDoorLast[256], fSkyLast, fSunLast, fFlashLast;
 	ui transient Service fEnv;
 	ui transient bool fEnvAsked;
-	ui transient int fSig[64], fNow[64];
-	ui transient int fCell, fRow;                   // the cell being painted (-1 none) and its next row
+	// (a cell is three pictures that change apart: + 0 the lamps' and the sky's light, + 64 the soft room light, + 128 the glow)
+	ui transient int fSig[192], fNow[192];
+	ui transient int fCell, fRow;                   // the cell's picture being painted (-1 none) and its next row
 	ui transient Array<int> fList, fA1, fA2;        // its sheets, and each one's next run in both layers
 	ui transient int fFills, fCellN;
 
@@ -439,6 +440,18 @@ extend class RSTL_Handler
 		fCh.ClearTransform();
 	}
 
+	// a list's runs from its number `at` on that begin above row `end`; the number of the next. x, y: the cell's left and its foot
+	ui int FillRuns(Canvas c, Array<int> pos, Array<int> cols, int first, int at, int n, int x, int y, int end)
+	{
+		for (; at < n; at++)
+		{
+			int q = pos[first + at], r = (q >> 12) & 31;
+			if (r >= end) break;
+			Fill(c, x + (q & 63), y - r - (q >> 17) - 1, x + ((q >> 6) & 63), y - r, cols[first + at]);
+		}
+		return at;
+	}
+
 	ui void FieldPaint(int budget)
 	{
 		let cam = players[consoleplayer].camera;
@@ -456,7 +469,7 @@ extend class RSTL_Handler
 			fSkyLast = -1; fSunLast = -1; fFlashLast = -1;
 			if (!uXf) { uXf = new("Shape2DTransform"); uXf.Scale((16, 16)); }
 			if (!uWhite.IsValid()) uWhite = TexMan.CheckForTexture("RSTLWHT", TexMan.Type_Any);
-			for (int c = 0; c < 64; c++) fSig[c] = 0;
+			for (int c = 0; c < 192; c++) fSig[c] = 0;
 			fCell = -1;
 			if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
 			if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
@@ -656,7 +669,7 @@ extend class RSTL_Handler
 		fCh.ClearTransform();
 
 		// ---- what each cell of the canvas should hold now: the good sheets within 1792 units of the eye ----
-		for (int c = 0; c < 64; c++) fNow[c] = 1;
+		for (int c = 0; c < 192; c++) fNow[c] = 1;
 		int n = sKey.Size();
 		for (int s = 0; s < n; s++)
 		{
@@ -671,7 +684,7 @@ extend class RSTL_Handler
 		{
 			if (rmTVer[t] <= 0 || !rmTCount[t]) continue;        // (a cell being worked out again keeps its old picture up)
 			if (abs((rmTCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((rmTCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
-			fNow[(rmTCy[t] & 7) * 8 + (rmTCx[t] & 7)] += (t + 1) * 15485863 + rmTVer[t] * 32452843;
+			fNow[64 + (rmTCy[t] & 7) * 8 + (rmTCx[t] & 7)] += (t + 1) * 15485863 + rmTVer[t] * 32452843;
 		}
 		// ... the glow's cells (glow.zs), and THE PALETTE: the glow of every sector in a cell near the eye, as it is this tic
 		int ngl = glKey.Size(), nsec = level.sectors.Size();
@@ -683,7 +696,7 @@ extend class RSTL_Handler
 		{
 			if (glVer[t] <= 0) continue;
 			if (abs((glCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((glCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
-			fNow[(glCy[t] & 7) * 8 + (glCx[t] & 7)] += (t + 1) * 49979687 + glVer[t] * 86028121;
+			fNow[128 + (glCy[t] & 7) * 8 + (glCx[t] & 7)] += (t + 1) * 49979687 + glVer[t] * 86028121;
 			for (int k = 0; k < glSecCount[t]; k++)
 			{
 				int si = glSecs[glSecFirst[t] + k];
@@ -710,109 +723,92 @@ extend class RSTL_Handler
 		{
 			if (fCell < 0)
 			{
-				// the next cell that is not what it should be (an empty cell that should be empty was painted black at the start)
-				for (int c = 0; c < 64; c++) if (fNow[c] != fSig[c] && !(fSig[c] == 0 && fNow[c] == 1)) { fCell = c; break; }
+				// the next picture that is not what it should be (an empty cell that should be empty was painted black at the start)
+				for (int i = 0; i < 192; i++) { int c = i / 3 + (i % 3) * 64; if (fNow[c] != fSig[c] && !(fSig[c] == 0 && fNow[c] == 1)) { fCell = c; break; } }
 				if (fCell < 0) break;
-				fSig[fCell] = fNow[fCell]; fRow = 0;
-				fList.Clear(); fA1.Clear(); fA2.Clear(); fA3.Clear();
-				for (int s = 0; s < n; s++)
+				fSig[fCell] = fNow[fCell]; fRow = 0; fCellN++;
+				int part = fCell >> 6, at = fCell & 63;
+				if (part == 0)
 				{
-					if (sVer[s] <= 0 || (sKey[s] & WALLBIT) || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
-					if (abs(sOx[s] + SHEET / 2 - cam.pos.x) > 1792 || abs(sOy[s] - SHEET / 2 - cam.pos.y) > 1792) continue;
-					int cx = int(floor(sOx[s] / SHEET)) & 7, cy = (int(floor(sOy[s] / SHEET)) - 1) & 7;
-					if (cy * 8 + cx == fCell) { fList.Push(s); fA1.Push(0); fA2.Push(0); fA3.Push(0); }
+					fList.Clear(); fA1.Clear(); fA2.Clear(); fA3.Clear();
+					for (int s = 0; s < n; s++)
+					{
+						if (sVer[s] <= 0 || (sKey[s] & WALLBIT) || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
+						if (abs(sOx[s] + SHEET / 2 - cam.pos.x) > 1792 || abs(sOy[s] - SHEET / 2 - cam.pos.y) > 1792) continue;
+						int cx = int(floor(sOx[s] / SHEET)) & 7, cy = (int(floor(sOy[s] / SHEET)) - 1) & 7;
+						if (cy * 8 + cx == at) { fList.Push(s); fA1.Push(0); fA2.Push(0); fA3.Push(0); }
+					}
 				}
-				fTile = -1; fA4 = 0;
-				for (int t = 0; t < nt; t++)
+				else if (part == 1)
 				{
-					if (rmTVer[t] <= 0 || !rmTCount[t]) continue;        // (a cell being worked out again keeps its old picture up)
-					if (abs((rmTCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((rmTCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
-					if ((rmTCy[t] & 7) * 8 + (rmTCx[t] & 7) == fCell) fTile = t;
+					fTile = -1; fA4 = 0;
+					for (int t = 0; t < nt; t++)
+					{
+						if (rmTVer[t] <= 0 || !rmTCount[t]) continue;        // (a cell being worked out again keeps its old picture up)
+						if (abs((rmTCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((rmTCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
+						if ((rmTCy[t] & 7) * 8 + (rmTCx[t] & 7) == at) fTile = t;
+					}
 				}
-				fGT = -1;
-				for (int t = 0; t < ngl; t++)
+				else
 				{
-					if (glVer[t] <= 0) continue;
-					if (abs((glCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((glCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
-					if ((glCy[t] & 7) * 8 + (glCx[t] & 7) == fCell) fGT = t;
+					fGT = -1;
+					for (int t = 0; t < ngl; t++)
+					{
+						if (glVer[t] <= 0) continue;
+						if (abs((glCx[t] + 0.5) * SHEET - cam.pos.x) > 1792 || abs((glCy[t] + 0.5) * SHEET - cam.pos.y) > 1792) continue;
+						if ((glCy[t] & 7) * 8 + (glCx[t] & 7) == at) fGT = t;
+					}
+					for (int k = 0; k < 8; k++) fA5[k] = 0;
+					opNow = fGT + 1; opNowV = fGT >= 0 ? glVer[fGT] : 0;
+					if (opNow != opT[at] || opNowV != opV[at]) OpenLeave(at);
 				}
-				for (int k = 0; k < 8; k++) fA5[k] = 0;
-				opNow = fGT + 1; opNowV = fGT >= 0 ? glVer[fGT] : 0;
-				if (opNow != opT[fCell] || opNowV != opV[fCell]) OpenLeave(fCell);
-				fCellN++;
 			}
 			if (fTile >= nt) fTile = -1;
 			if (fGT >= ngl) fGT = -1;
-			// one row of the cell: black, then every sheet's runs on that row, in both layers. A sheet's row jy is the
-			// cell's row 31 - jy counted from the south (world y up).
-			int x0 = (fCell & 7) * 32, y0 = (fCell >> 3) * 32;
-			for (; fRow < G && budget > 0; fRow++)
+			// a band of the cell's rows at a time: black, then every run that begins in it (RunPut: none reaches out of its band).
+			// A sheet's row jy is the cell's row 31 - jy counted from the south (world y up).
+			int part = fCell >> 6, at = fCell & 63, x0 = (at & 7) * 32, y0 = (at >> 3) * 32, ye = y0 + 32;
+			for (; fRow < G && budget > 0; fRow += BAND)
 			{
-				int ay = y0 + 31 - fRow;
-				Fill(fCv, x0, ay, x0 + 32, ay + 1, 0xFF000000);
-				Fill(fCv, 256 + x0, ay, 256 + x0 + 32, ay + 1, 0xFF000000);      // the heights: the light's picture's right half
-				Fill(fCh, 256 + x0, ay, 256 + x0 + 32, ay + 1, 0xFF000000);      // the sky's light: the numbers' right half
-				Fill(fCr, x0, ay, x0 + 32, ay + 1, 0xFF000000);
-				budget -= 4;
-				for (int k = 0; k < 8; k++)
+				int by1 = ye - fRow, by0 = by1 - BAND, end = fRow + BAND;
+				if (part == 0)
+				{
+					Fill(fCv, x0, by0, x0 + 32, by1, 0xFF000000);
+					Fill(fCv, 256 + x0, by0, 256 + x0 + 32, by1, 0xFF000000);      // the heights: the light's picture's right half
+					Fill(fCh, 256 + x0, by0, 256 + x0 + 32, by1, 0xFF000000);      // the sky's light: the numbers' right half
+					budget -= 3;
+					for (int j = 0; j < fList.Size(); j++)
+					{
+						int s = fList[j];
+						int was = fA1[j] + fA2[j] + fA3[j];
+						fA1[j] = FillRuns(fCv, runPos, runCol, sRunFirst[s], fA1[j], sRunCount[s], x0, ye, end);
+						fA2[j] = FillRuns(fCv, run2Pos, run2Col, sRun2First[s], fA2[j], sRun2Count[s], 256 + x0, ye, end);
+						if (s < sRun3Count.Size()) fA3[j] = FillRuns(fCh, run3Pos, run3Col, sRun3First[s], fA3[j], sRun3Count[s], 256 + x0, ye, end);
+						budget -= fA1[j] + fA2[j] + fA3[j] - was;
+					}
+				}
+				else if (part == 1)
+				{
+					Fill(fCr, x0, by0, x0 + 32, by1, 0xFF000000);
+					int was = fA4;
+					if (fTile >= 0) fA4 = FillRuns(fCr, rmPos, rmCol, rmTFirst[fTile], fA4, rmTCount[fTile], x0, ye, end);
+					budget -= 1 + fA4 - was;
+				}
+				else for (int k = 0; k < 8; k++)
 				{
 					// (layers 3 to 5, the edges of floors and ceilings, are the right halves of the three pictures; 6 and 7,
 					// the edges' own heights, are the fourth picture's two halves: glow.zs)
 					Canvas cg = fCg[k < 6 ? k % 3 : 3];
 					int xg = x0 + ((k < 3 || k == 6) ? 0 : 256);
-					Fill(cg, xg, ay, xg + 32, ay + 1, 0xFF000000);
-					budget--;
-					if (fGT < 0) continue;
-					int f5 = glFirst[fGT * 8 + k], n5 = glCount[fGT * 8 + k];
-					while (fA5[k] < n5 && (glPos[f5 + fA5[k]] >> 12) == fRow)
-					{
-						int q = glPos[f5 + fA5[k]];
-						Fill(cg, xg + (q & 63), ay, xg + ((q >> 6) & 63), ay + 1, glCol[f5 + fA5[k]]);
-						fA5[k]++; budget--;
-					}
-				}
-				if (fTile >= 0)
-				{
-					int f4 = rmTFirst[fTile], n4 = rmTCount[fTile];
-					while (fA4 < n4 && (rmPos[f4 + fA4] >> 12) == fRow)
-					{
-						int q = rmPos[f4 + fA4];
-						Fill(fCr, x0 + (q & 63), ay, x0 + ((q >> 6) & 63), ay + 1, rmCol[f4 + fA4]);
-						fA4++; budget--;
-					}
-				}
-				for (int j = 0; j < fList.Size(); j++)
-				{
-					int s = fList[j];
-					int f1 = sRunFirst[s], n1 = sRunCount[s];
-					while (fA1[j] < n1 && (runPos[f1 + fA1[j]] >> 12) == fRow)
-					{
-						int q = runPos[f1 + fA1[j]];
-						Fill(fCv, x0 + (q & 63), ay, x0 + ((q >> 6) & 63), ay + 1, runCol[f1 + fA1[j]]);
-						fA1[j]++; budget--;
-					}
-					int f2 = sRun2First[s], n2 = sRun2Count[s];
-					while (fA2[j] < n2 && (run2Pos[f2 + fA2[j]] >> 12) == fRow)
-					{
-						int q = run2Pos[f2 + fA2[j]];
-						Fill(fCv, 256 + x0 + (q & 63), ay, 256 + x0 + ((q >> 6) & 63), ay + 1, run2Col[f2 + fA2[j]]);
-						fA2[j]++; budget--;
-					}
-					if (s < sRun3Count.Size())
-					{
-						int f3 = sRun3First[s], n3 = sRun3Count[s];
-						while (fA3[j] < n3 && (run3Pos[f3 + fA3[j]] >> 12) == fRow)
-						{
-							int q = run3Pos[f3 + fA3[j]];
-							Fill(fCh, 256 + x0 + (q & 63), ay, 256 + x0 + ((q >> 6) & 63), ay + 1, run3Col[f3 + fA3[j]]);
-							fA3[j]++; budget--;
-						}
-					}
+					Fill(cg, xg, by0, xg + 32, by1, 0xFF000000);
+					int was = fA5[k];
+					if (fGT >= 0) fA5[k] = FillRuns(cg, glPos, glCol, glFirst[fGT * 8 + k], was, glCount[fGT * 8 + k], xg, ye, end);
+					budget -= 1 + fA5[k] - was;
 				}
 			}
 			if (fRow >= G)
 			{
-				if (opNow && opNow != opT[fCell]) { opPT[fCell] = opNow; opPV[fCell] = opNowV; }
+				if (part == 2 && opNow && opNow != opT[at]) { opPT[at] = opNow; opPV[at] = opNowV; }
 				fCell = -1;
 			}
 		}
