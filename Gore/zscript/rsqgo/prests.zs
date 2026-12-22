@@ -223,7 +223,6 @@ extend class RSQGO_Manager
 		if (!k) return;
 		if (k & PK_LOOKER) { LkAdd(a); k &= ~PK_LOOKER; if (!k) return; }
 		if (k & PK_PROX) { pxA.Push(a); return; }
-		if (k & PK_HOLD) { if (rsqgo_up_still && a.tics > 0 && a.InStateSequence(a.CurState, a.SpawnState)) a.tics = -1; return; }
 		if (k & PK_LFX) { LfSpawned(a, k); return; }      // lfx.zs (gone in a moment: a sleep in it costs more than it saves)
 		if (k & PK_HEAD) { HbAdd(a); return; }
 		if (k & PK_STREAK) { if (rsqgo_fx_combat) prStk.Push(a); return; }

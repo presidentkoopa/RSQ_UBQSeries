@@ -944,10 +944,6 @@ class RSQGO_ParentsRests
 	static const Name ASH2_FLY[] = {
 		'GasSpark'
 	};
-	static const Name ASH2_HOLD[] = {
-		'DummyQuestSpores', 'RadiationExtreme', 'RadiationHigh', 'RadiationLow', 'RadiationMediumHigh', 'RadiationMediumLow',
-		'RadiationVeryHigh', 'RadiationVeryLow'
-	};
 	// Ashes Hard Reset 1.05: 318 classes
 	static const Name ASH3_MARK[] = { 'Token_Parry' };
 	static const Name ASH3_K1[] = {
@@ -1034,10 +1030,6 @@ class RSQGO_ParentsRests
 	};
 	static const Name ASH3_PROX[] = {
 		'SearchlightEffect'
-	};
-	static const Name ASH3_HOLD[] = {
-		'RadiationExtreme', 'RadiationHigh', 'RadiationLow', 'RadiationMediumHigh', 'RadiationMediumLow', 'RadiationVeryHigh',
-		'RadiationVeryLow'
 	};
 
 	// fills the manager's kinds from every game loaded; false: none of them is
@@ -1178,7 +1170,6 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_FLY[i], 2048);
-			for (int i = 0; i < RSQGO_ParentsRests.ASH2_HOLD.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_HOLD[i], 65536);
 		}
 		c = RSQGO_ParentsRests.ASH3_MARK[0];
 		if (c)
@@ -1195,7 +1186,6 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.ASH3_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH3_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH3_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH3_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH3_PROX.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH3_PROX[i], 32768);
-			for (int i = 0; i < RSQGO_ParentsRests.ASH3_HOLD.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH3_HOLD[i], 65536);
 		}
 		return any;
 	}

@@ -15,10 +15,8 @@
 //    in no player's sight does it every LK_EVERY tics: its frame is held that long. Nothing else changes: it is never put
 //    to sleep, a hit or a script takes it out of that frame at once, noise reaches it at its next look (0.2 s at most), and
 //    in sight or near it looks as the game has it. Never a friendly one, or one with a target.
-// 4. TWO THINGS OF ASHES (both exactly as the game has them, behind Rest Idle Monsters and Park Still Things). Its searchlight
-//    (PROX) goes through every actor on the map every three tics to ask whether a player stands within 96 units: 140 us a light a
-//    tic. Here it does not ask while no player is within PX_NEAR. And its radiation markers (HOLD), awake because a script
-//    looks for them, are held on their one frame, which looks and does the same.
+// 4. ASHES' SEARCHLIGHT (PROX, the same switch) goes through every actor on the map every three tics to ask whether a player stands
+//    within 96 units. Here it does not ask while no player is within PX_NEAR: what it does is exactly the same.
 // ============================================================================
 
 class RSQGO_Fleck : VisualThinker
@@ -320,7 +318,6 @@ extend class RSQGO_Manager
 
 	// ---- a thing that asks for a player within 96 units: TNT1 A 3, then A_CheckProximity in no time, and round again
 	const PK_PROX = 32768;
-	const PK_HOLD = 65536;
 	const PX_NEAR = 256.0;
 	Array<Actor> pxA;
 

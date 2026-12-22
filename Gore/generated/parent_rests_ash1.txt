@@ -569,7 +569,6 @@ StrobeEmitterRed	light, stroberayred
 
 # Drawn as light sprites where they are seen (lfx.zs): GasSpark
 # Monsters that look every tic or two while idle, and look less often far away and unseen: none
-# Awake, because a script may look for them, but held on their one frame: none
 
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AcidDebris	it lives 400 tics

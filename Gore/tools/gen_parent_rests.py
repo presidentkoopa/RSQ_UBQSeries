@@ -278,18 +278,6 @@ def slow_looker(w, k):
     return sum(max(0, s['tics'][0]) for s in S) <= 2.5 * n
 
 
-def plain_loop(w, k, gl):
-    """Its Spawn runs round frames that all look the same and do nothing: held on one frame for good, nothing differs."""
-    S = [s for _, s in gb.chain_states(w, k)]
-    return bool(S) and cycle_from(w, spawn_at(w, k)) is not None and not any(s.get('action', '').strip() or lights_of(gl, k, s)
-        or s['tics'][0] < 1 or (s['sprite'], s['frame']) != (S[0]['sprite'], S[0]['frame']) for s in S)
-
-
-def spawn_at(w, k):
-    sp = w.find_label(k, 'spawn')
-    return (sp[0], sp[1][1]) if sp and sp[1][0] == 'idx' else None
-
-
 def wad_lumps(b):
     if len(b) < 12 or b[1:4] != b'WAD':
         return
@@ -493,7 +481,6 @@ def classify(paths, eng0, lights_pk3):
     w.fly = sorted(show[k] for k in show if k in w.cls and k not in {x.lower() for v in PUFFS.values() for x in v} and not flier(w, k, gl))
     w.look = sorted(w.cls[k].name for k in w.order if not w.cls[k].source.startswith('engine:') and "'" not in w.cls[k].name
                     and (w.flags(k).get('ismonster') or w.flags(k).get('countkill')) and not w.flags(k).get('dormant') and slow_looker(w, k))
-    w.hold = []
     w.splash = []
     if 'newblood' in w.cls and 'gsbloodpiece' in w.cls:
         kids = [m for _, x in gb.chain_states(w, 'newblood') for m in [SPAWN_ANY.match(x.get('action', '').strip())] if m]
@@ -530,15 +517,9 @@ def classify(paths, eng0, lights_pk3):
         if any(x in ('redparticlefountain',) or 'fountain' in x for x in anc) or any('fountain' in x for x in fl):
             no('a particle fountain'); continue
         if any(x in named for x in anc):
-            no('a script looks for it')
-            if plain_loop(w, k, gl):
-                w.hold.append(w.cls[k].name)
-            continue
+            no('a script looks for it'); continue
         if any(x in words for x in chain):
-            no('named in the ACS')
-            if plain_loop(w, k, gl):
-                w.hold.append(w.cls[k].name)
-            continue
+            no('named in the ACS'); continue
         reach = gb.chain_states(w, k)
         if not reach:
             no('no states'); continue
@@ -620,7 +601,6 @@ def main(argv):
         L += ['%s\t%s%s' % (n, 'light, ' if v[0] == 512 else '', ', '.join(v[1])) for n, v in sorted(w.emit.items())]
         L += ['', '# Drawn as light sprites where they are seen (lfx.zs): %s' % (', '.join(w.fly + w.splash) or 'none')]
         L += ['# Monsters that look every tic or two while idle, and look less often far away and unseen: %s' % (', '.join(w.look) or 'none')]
-        L += ['# Awake, because a script may look for them, but held on their one frame: %s' % (', '.join(w.hold) or 'none')]
         L += ['', '# What a class that only shows itself does otherwise (kept): the spawned ones']
         L += ['%s\t%s' % (w.cls[k].name, v) for k, v in sorted(w.showno.items()) if v.startswith('it ')]
         open(os.path.join(GORE, 'generated', 'parent_rests_%s.txt' % key.lower()), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
@@ -631,7 +611,7 @@ def main(argv):
         out.append("\tstatic const Name %s_MARK[] = { '%s' };" % (key, mark))
         body = []
         for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('SHOW', 128, sorted(set(w.show.values()) - w.slit)), ('LITSHOW', 640, sorted(w.slit)), ('MAKER', 256, sorted(n for n, v in w.emit.items() if v[0] == 256)),
-                 ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('HOLD', 65536, w.hold), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
+                 ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
             if not names:
                 continue
             for n in names:
