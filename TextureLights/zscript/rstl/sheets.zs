@@ -1,32 +1,24 @@
-// RSQ Texture Lights: the light a lamp throws, painted onto the room.
+// RSQ Texture Lights: the light a lamp throws, worked out for the floor.
 //
-// A lamp's light is not a sprite and not a dynamic light. The floor and the walls are cut into SHEETS, 512 units a
-// side, and each sheet that a lamp reaches has a small picture of the light falling on it: 32 x 32 texels, 16 units
-// each. A sheet's picture is worked out once, a few hundred texels a tic:
-//   - a floor texel takes light from every lamp that reaches it (the lamp's height above the floor sets how wide and
-//     how strong), and a line is traced from the lamp to the texel: a wall or a pillar in the way leaves it dark, so
-//     light stays in its room and things cast soft shadows;
-//   - a wall texel takes the glow of the lamps on that wall, kept inside the lamp's own part of the wall.
-// The picture is kept as runs of one colour (zscript/rstl/paint.zs paints them into the sheet's canvas), and the
-// sheets nearest the players are each shown by ONE flat model, drawn additive, whose shader smooths the texels into
-// soft light. However many lamps light a stretch of floor, it is one quad to draw.
+// The floors are cut into SHEETS, 512 units a side, and each sheet that a lamp or a window reaches has a small picture of the
+// light falling on it: 32 x 32 texels, 16 units each, worked out once, a few hundred texels a tic. A floor texel takes light
+// from every lamp that reaches it (the lamp's height above the floor sets how wide and how strong), and a line is traced from
+// the lamp to the texel: a wall or a pillar in the way leaves it dark, so light stays in its room and things cast soft shadows.
+// The picture is kept as runs of one color; field.zs paints them into the canvas every wall, floor, ceiling and thing reads.
+// (Until 2026-12-22 there was a second way beside this, 40 flat models that showed the sheets as a film over floors and
+// walls: "Surfaces Read The Light" off. Owner: "yes", delete it.)
 
 extend class RSTL_Handler
 {
-	const SMAX = 40;                // canvases declared (tools/gen_data.py)
 	const G = 32;                   // texels a side
 	const TEXEL = 16;               // map units a texel
 	const SHEET = 512;
-	const WALLBIT = 0x40000000;
 	const WORK_A_TIC = 1000;        // texel sums a tic while a sheet is worked out (a trace counts as 4)
 	const PAIR_A_TIC = 120;         // lamps given their sheets a tic
 
 	// ---- the sheets of this map (saved) ----
-	Array<int> sKey;                // floor: cell x, cell y, height; wall: line, side, piece along, band up (WALLBIT)
-	Array<double> sOx, sOy, sOz;    // floor: north-west corner and height; wall: where its canvas starts, and its top
-	Array<double> sUx, sUy;         // wall: canvas +x
-	Array<int> sRef;                // floor: the first lamp's sector (its floor is watched); wall: line * 2 + side
-	Array<int> sLamp0;              // the first lamp that reached it (the room whose light dims it)
+	Array<int> sKey;                // cell x, cell y, height
+	Array<double> sOx, sOy, sOz;    // north-west corner and height
 	Array<int> sState;              // 0 to be worked out, 1 ready
 	Array<int> sRunFirst, sRunCount;
 	Array<int> runPos, runCol;      // x0 | x1 << 6 | y << 12 | (rows - 1) << 17 ; colour
@@ -81,16 +73,10 @@ extend class RSTL_Handler
 	// that light came through (door + 1, wrapped into 1..255; 0 none).
 	Array<int> sRun3First, sRun3Count, run3Pos, run3Col;
 	Array<int> sVer;                // > 0: its runs are good (the number goes up with every new picture); <= 0: none
-	Array<int> sTile;               // the canvas showing it, or -1
 	Array<int> pS, pL;              // which lamp reaches which sheet
 	int pairAt;                     // lamps below this have their sheets
 
-	// ---- the canvases ----
-	Actor tAct[SMAX];
-	int tSheet[SMAX];               // sheet + 1; 0 free
-	int tGen[SMAX], tBorn[SMAX];
 	double lastBright;
-	int sheetsAt;
 
 	// ---- the sheet being worked out (not saved: a loaded game starts it again) ----
 	transient bool jOn;
@@ -102,13 +88,10 @@ extend class RSTL_Handler
 	transient Array<double> gTv, gTz, gTh;              // the strongest lamp on each texel: its light, its height, its height over this floor
 	transient Array<int> gOk;       // floor texels: -2 not asked, 1 this floor, 0 a drop (the sheet would hang in the air), 2 hidden (rock, or a higher floor)
 	transient double lH, lR, lI, lRf;                   // the lamp on a floor: height, reach, strength, radius on the floor
-	transient double lCx, lCy, lMx0, lMx1, lMy0, lMy1;  // the lamp on a wall: its place and its part, in canvas units
 	transient Map<int, int> keyMap;
 	transient bool keyOk;
 	transient LineTracer tracer;
 	transient double workMs, workMax; transient int workN, traceN;
-
-	clearscope int SheetBudget() { return clamp(rstl_sheets, 0, SMAX); }
 
 	// How lit a lamp's room is. A lamp glows on its own (its pixels are a brightmap), so a dark room dims its light
 	// but never puts it out.
@@ -121,7 +104,7 @@ extend class RSTL_Handler
 	// ======================================================================================================
 	// Which sheets a lamp reaches
 	// ======================================================================================================
-	int SheetAt(int key, double ox, double oy, double oz, double ux, double uy, int ref, int lamp)
+	int SheetAt(int key, double ox, double oy, double oz)
 	{
 		if (!keyOk)
 		{
@@ -132,18 +115,30 @@ extend class RSTL_Handler
 		if (keyMap.CheckKey(key))
 		{
 			int s = keyMap.Get(key);
-			if (sRef[s] != ref && (key & WALLBIT)) return -1;        // two lines with one key: the second goes without
-			if (!(key & WALLBIT) && abs(sOz[s] - oz) > 0.9) return -1;
-			return s;
+			return abs(sOz[s] - oz) > 0.9 ? -1 : s;
 		}
 		int s = sKey.Size();
 		giveN++;
-		sKey.Push(key); sOx.Push(ox); sOy.Push(oy); sOz.Push(oz); sUx.Push(ux); sUy.Push(uy); sRef.Push(ref); sLamp0.Push(lamp);
-		sState.Push(0); sRunFirst.Push(0); sRunCount.Push(0); sTile.Push(-1);
+		sKey.Push(key); sOx.Push(ox); sOy.Push(oy); sOz.Push(oz);
+		sState.Push(0); sRunFirst.Push(0); sRunCount.Push(0);
 		sRun2First.Push(0); sRun2Count.Push(0); sVer.Push(0);
 		sRun3First.Push(0); sRun3Count.Push(0);
 		keyMap.Insert(key, s);
 		return s;
+	}
+
+	// A SAVE FROM BEFORE 2026-12-22 holds the walls' sheets of the old way too (bit 30 of their key). They are never shown: no
+	// lamp reaches them any more, and they count as done, with nothing in them.
+	const OLD_WALL = 0x40000000;
+	void OldSheets()
+	{
+		int gone = 0;
+		for (int s = 0; s < sKey.Size(); s++)
+			if (sKey[s] & OLD_WALL) { sState[s] = 1; sVer[s] = 0; sRunCount[s] = 0; sRun2Count[s] = 0; if (s < sRun3Count.Size()) sRun3Count[s] = 0; gone++; }
+		if (!gone) return;
+		int n = 0;
+		for (int p = 0; p < pS.Size(); p++) if (!(sKey[pS[p]] & OLD_WALL)) { pS[n] = pS[p]; pL[n] = pL[p]; n++; }
+		pS.Resize(n); pL.Resize(n);
 	}
 
 	void Pair(int s, int i)
@@ -179,20 +174,18 @@ extend class RSTL_Handler
 
 	static double Ease(double v) { return 0.5 * (1 - exp(-2.2 * v)); }
 
-	double HaloR(int i) { return clamp(min(rReach[i] * 0.9, rHalf[i] * 2), 30, 200); }
-
 	void LampSheets(int i)
 	{
 		int fl = rFlags[i];
 		if (fl & F_DEAD) return;
 		// The floors in reach, at each height found there: a lamp over a ledge lights the floor below the ledge too.
 		Sector sec = level.sectors[rSec[i]];
-		Array<double> hz; Array<int> hs;
+		Array<double> hz;
 		double reachF = 96;
 		if (!sec.floorplane.isSlope())
 		{
 			double fz = sec.floorplane.ZatPoint((rX[i], rY[i]));
-			hz.Push(fz); hs.Push(rSec[i]);
+			hz.Push(fz);
 			if (FloorTerms(i, fz)) reachF = max(reachF, lRf);
 		}
 		if (!((fl & F_FLAT) && !(fl & F_CEIL)))
@@ -208,7 +201,7 @@ extend class RSTL_Handler
 				if (fz > rZ[i] - 8 || !level.IsPointInLevel((q.x, q.y, fz + 1))) continue;
 				bool have = false;
 				for (int j = 0; j < hz.Size(); j++) if (abs(hz[j] - fz) < 1) have = true;
-				if (!have) { hz.Push(fz); hs.Push(qs.Index()); }
+				if (!have) hz.Push(fz);
 			}
 		}
 		for (int j = 0; j < hz.Size(); j++)
@@ -221,40 +214,21 @@ extend class RSTL_Handler
 				for (int cx = cx0; cx <= cx1; cx++)
 				{
 					int key = ((cx + 128) & 255) | (((cy + 128) & 255) << 8) | ((int(floor(fz)) & 0x3FFF) << 16);
-					Pair(SheetAt(key, cx * SHEET, (cy + 1) * SHEET, fz, 1, 0, hs[j], i), i);
-				}
-		}
-		if (!(fl & F_FLAT))
-		{
-			int id = rLine[i], li = id >> 3, si = (id >> 2) & 1;
-			Line l = level.lines[li];
-			Vector2 from = l.v1.p;
-			if (si) from = l.v2.p;
-			double ux = -rNy[i], uy = rNx[i];
-			double d = (rX[i] - from.x) * ux + (rY[i] - from.y) * uy, r = HaloR(i);
-			int a0 = max(0, int(floor((d - r) / SHEET))), a1 = int(floor((d + r) / SHEET));
-			int b0 = int(floor((rZ[i] - r) / SHEET)), b1 = int(floor((rZ[i] + r) / SHEET));
-			for (int b = b0; b <= b1; b++)
-				for (int a = a0; a <= a1 && a < 64; a++)
-				{
-					int key = (li & 0xFFFF) | (si << 16) | (a << 17) | (((b + 32) & 63) << 23) | WALLBIT;
-					Pair(SheetAt(key, from.x + ux * a * SHEET, from.y + uy * a * SHEET, (b + 1) * SHEET, ux, uy, li * 2 + si, i), i);
+					Pair(SheetAt(key, cx * SHEET, (cy + 1) * SHEET, fz), i);
 				}
 		}
 	}
 
-	// A sheet whose light changed (a lamp shot out, a new lamp, the brightness): it leaves its canvas and is worked out
-	// again the next time it is wanted.
+	// A sheet whose light changed (a lamp shot out, a new lamp): its picture goes and is worked out again.
 	void Stale(int s)
 	{
 		sState[s] = 0; giveN++;
 		if (sVer[s] > 0) { sVer[s] = -sVer[s]; fldSerial++; }
-		if (sTile[s] >= 0) Release(sTile[s]);
 		if (jOn && jSheet == s) jOn = false;
 	}
 
-	// A sheet worked out again while it keeps its canvas: the old picture stays shown until the new one is done
-	// (sheets.zs JobStep's end tells the painter to paint it again). Window sheets use it on a change of the sky.
+	// A sheet worked out again while its old picture stays up until the new one is done: a window's on a change of the sky, all
+	// of them when Lamp Brightness moves.
 	void Rework(int s)
 	{
 		sState[s] = 0; giveN++;
@@ -288,34 +262,9 @@ extend class RSTL_Handler
 		return abs(s.floorplane.ZatPoint((px, py)) - fz) < 1 ? 1 : 0;
 	}
 
-	// The part of the wall lamp i sits on, as a rectangle of sheet s's canvas.
-	void WallSpan(int s, int i)
-	{
-		int id = rLine[i], si = (id >> 2) & 1, part = id & 3;
-		Line l = level.lines[id >> 3];
-		Sector fs = l.frontsector, bs = l.backsector;
-		if (si) { fs = l.backsector; bs = l.frontsector; }
-		Vector2 at = l.v1.p, from = l.v1.p;
-		if (si) from = l.v2.p;
-		double lo = fs.floorplane.ZatPoint(at), hi = fs.ceilingplane.ZatPoint(at);
-		if (bs)
-		{
-			if (part == Side.top) lo = max(lo, bs.ceilingplane.ZatPoint(at));
-			else if (part == Side.bottom) hi = min(hi, bs.floorplane.ZatPoint(at));
-		}
-		double off = (sOx[s] - from.x) * sUx[s] + (sOy[s] - from.y) * sUy[s];
-		lMx0 = -off - 8; lMx1 = l.delta.Length() - off + 8;
-		lMy0 = sOz[s] - hi - 8; lMy1 = sOz[s] - lo + 8;
-		lCx = (rX[i] - sOx[s]) * sUx[s] + (rY[i] - sOy[s]) * sUy[s];
-		lCy = sOz[s] - rZ[i];
-		lR = HaloR(i);
-		lI = 0.85 * rStr[i];
-	}
-
 	void JobStep()
 	{
 		int s = jSheet, left = WORK_A_TIC;
-		bool wall = sKey[s] & WALLBIT;
 		if (jStage == 4 || jStage == 5) { WindowStep(s, left); return; }     // windows.zs
 		double bright = clamp(rstl_bright, 0.1, 2.0);
 		if (jStage == 0)
@@ -326,13 +275,8 @@ extend class RSTL_Handler
 				int i = jLamps[jLampAt];
 				if (!jLampSet)
 				{
-					double cx, cy, r;
-					if (wall) { WallSpan(s, i); cx = lCx; cy = lCy; r = lR; }
-					else
-					{
-						if (!FloorTerms(i, sOz[s])) { jLampAt++; continue; }
-						cx = rX[i] - sOx[s]; cy = sOy[s] - rY[i]; r = lRf;
-					}
+					if (!FloorTerms(i, sOz[s])) { jLampAt++; continue; }
+					double cx = rX[i] - sOx[s], cy = sOy[s] - rY[i], r = lRf;
 					jx0 = max(0, int(floor((cx - r) / TEXEL))); jx1 = min(G - 1, int(floor((cx + r) / TEXEL)));
 					jy0 = max(0, int(floor((cy - r) / TEXEL))); jy1 = min(G - 1, int(floor((cy + r) / TEXEL)));
 					if (jx0 > jx1 || jy0 > jy1) { jLampAt++; continue; }
@@ -346,47 +290,35 @@ extend class RSTL_Handler
 					int idx = jy * G + jx;
 					double v = 0;
 					left--;
-					if (wall)
+					double px = sOx[s] + (jx + 0.5) * TEXEL, py = sOy[s] - (jy + 0.5) * TEXEL;
+					double dx = px - rX[i], dy = py - rY[i];
+					double d2 = dx * dx + dy * dy + lH * lH;
+					if (d2 < lR * lR && (lH == 0 || (rFlags[i] & F_FLAT) || dx * rNx[i] + dy * rNy[i] > -2))
 					{
-						double x = (jx + 0.5) * TEXEL, y = (jy + 0.5) * TEXEL;
-						if (x >= lMx0 && x <= lMx1 && y >= lMy0 && y <= lMy1)
+						int ok = gOk[idx];
+						if (ok == -2) { ok = FloorOk(px, py, sOz[s]); gOk[idx] = ok; }
+						if (ok == 1)
 						{
-							double q = ((x - lCx) * (x - lCx) + (y - lCy) * (y - lCy)) / (lR * lR);
-							if (q < 1) v = str * (1 - q) * (1 - q);
-						}
-					}
-					else
-					{
-						double px = sOx[s] + (jx + 0.5) * TEXEL, py = sOy[s] - (jy + 0.5) * TEXEL;
-						double dx = px - rX[i], dy = py - rY[i];
-						double d2 = dx * dx + dy * dy + lH * lH;
-						if (d2 < lR * lR && (lH == 0 || (rFlags[i] & F_FLAT) || dx * rNx[i] + dy * rNy[i] > -2))
-						{
-							int ok = gOk[idx];
-							if (ok == -2) { ok = FloorOk(px, py, sOz[s]); gOk[idx] = ok; }
-							if (ok == 1)
+							double q = d2 / (lR * lR);
+							v = str * (1 - q) * (1 - q);
+							if (lH > 0)
 							{
-								double q = d2 / (lR * lR);
-								v = str * (1 - q) * (1 - q);
-								if (lH > 0)
+								double d = sqrt(d2);
+								v *= lH / d;
+								// is the lamp in sight of this bit of floor? (not asked for light too faint to see, or on a
+								// texel that is already as bright as it gets)
+								if (v < 0.012 || (gR[idx] > 1.6 && gG[idx] > 1.6 && gB[idx] > 1.6)) { v = 0; }
+								else
 								{
-									double d = sqrt(d2);
-									v *= lH / d;
-									// is the lamp in sight of this bit of floor? (not asked for light too faint to see, or on a
-									// texel that is already as bright as it gets)
-									if (v < 0.012 || (gR[idx] > 1.6 && gG[idx] > 1.6 && gB[idx] > 1.6)) { v = 0; }
-									else
-									{
-										Vector3 from = (rX[i] + rNx[i] * 3, rY[i] + rNy[i] * 3, rZ[i]);
-										if (rFlags[i] & F_FLAT) from.z -= 3;
-										Vector3 to = (px, py, sOz[s] + 3);
-										Vector3 dir = to - from;
-										double len = dir.Length();
-										left -= 3; traceN++;
-										// wall mask 0: only what is solid stops the light, not a line that merely has a flag
-										if (len > 6 && tracer.Trace(from, level.PointInSector(from.xy), dir / len, len, 0, 0, true)
-											&& tracer.Results.Distance < len - 5) v = 0;
-									}
+									Vector3 from = (rX[i] + rNx[i] * 3, rY[i] + rNy[i] * 3, rZ[i]);
+									if (rFlags[i] & F_FLAT) from.z -= 3;
+									Vector3 to = (px, py, sOz[s] + 3);
+									Vector3 dir = to - from;
+									double len = dir.Length();
+									left -= 3; traceN++;
+									// wall mask 0: only what is solid stops the light, not a line that merely has a flag
+									if (len > 6 && tracer.Trace(from, level.PointInSector(from.xy), dir / len, len, 0, 0, true)
+										&& tracer.Results.Distance < len - 5) v = 0;
 								}
 							}
 						}
@@ -394,7 +326,7 @@ extend class RSTL_Handler
 					if (v > 0)
 					{
 						gR[idx] += v * cr; gG[idx] += v * cg; gB[idx] += v * cb;
-						if (!wall && v > gTv[idx])
+						if (v > gTv[idx])
 						{
 							gTv[idx] = v;
 							if (lH > 0) { gTz[idx] = rZ[i]; gTh[idx] = lH; }
@@ -411,7 +343,7 @@ extend class RSTL_Handler
 		{
 			// Light runs up to a wall, not to a texel short of it: a texel hidden in the wall takes the light of the
 			// lit floor beside it, so the smoothing has something to blend toward.
-			if (!wall && FieldMode() && jWins.Size() && gSk.Size() == G * G)
+			if (jWins.Size() && gSk.Size() == G * G)
 			{
 				// the sky's layer first, the same way (it marks nothing, so the lamps' pass below is not disturbed)
 				for (int y = 0; y < G; y++)
@@ -435,30 +367,27 @@ extend class RSTL_Handler
 						gSk[idx] = gSk[best]; gSu[idx] = gSu[best]; gId[idx] = gId[best];
 					}
 			}
-			if (!wall)
-			{
-				for (int y = 0; y < G; y++)
-					for (int x = 0; x < G; x++)
-					{
-						int idx = y * G + x;
-						if (gOk[idx] == 1 || gOk[idx] == 0) continue;
-						int best = -1; double bv = 0.004;
-						for (int ny = max(0, y - 1); ny <= min(G - 1, y + 1); ny++)
-							for (int nx = max(0, x - 1); nx <= min(G - 1, x + 1); nx++)
-							{
-								int n = ny * G + nx;
-								if (gOk[n] != 1) continue;
-								double sum = gR[n] + gG[n] + gB[n];
-								if (sum > bv) { bv = sum; best = n; }
-							}
-						if (best < 0) continue;
-						if (gOk[idx] == -2) gOk[idx] = FloorOk(sOx[s] + (x + 0.5) * TEXEL, sOy[s] - (y + 0.5) * TEXEL, sOz[s]);
-						if (gOk[idx] != 2) continue;
-						gOk[idx] = 3;       // filled: not a source for its own neighbours
-						gR[idx] = gR[best]; gG[idx] = gG[best]; gB[idx] = gB[best];
-						gTv[idx] = gTv[best]; gTz[idx] = gTz[best]; gTh[idx] = gTh[best];
-					}
-			}
+			for (int y = 0; y < G; y++)
+				for (int x = 0; x < G; x++)
+				{
+					int idx = y * G + x;
+					if (gOk[idx] == 1 || gOk[idx] == 0) continue;
+					int best = -1; double bv = 0.004;
+					for (int ny = max(0, y - 1); ny <= min(G - 1, y + 1); ny++)
+						for (int nx = max(0, x - 1); nx <= min(G - 1, x + 1); nx++)
+						{
+							int n = ny * G + nx;
+							if (gOk[n] != 1) continue;
+							double sum = gR[n] + gG[n] + gB[n];
+							if (sum > bv) { bv = sum; best = n; }
+						}
+					if (best < 0) continue;
+					if (gOk[idx] == -2) gOk[idx] = FloorOk(sOx[s] + (x + 0.5) * TEXEL, sOy[s] - (y + 0.5) * TEXEL, sOz[s]);
+					if (gOk[idx] != 2) continue;
+					gOk[idx] = 3;       // filled: not a source for its own neighbours
+					gR[idx] = gR[best]; gG[idx] = gG[best]; gB[idx] = gB[best];
+					gTv[idx] = gTv[best]; gTz[idx] = gTz[best]; gTh[idx] = gTh[best];
+				}
 			jStage = 2;
 			return;
 		}
@@ -489,7 +418,7 @@ extend class RSTL_Handler
 		sRunFirst[s] = StoreRuns(runPos, runCol, sRunFirst[s], sRoom1[s]); sRunCount[s] = n; sRoom1[s] = max(sRoom1[s], n);
 		// FIELD: the second layer, as runs too. R,G: the lamp's height + 16384 (15 bits); B: its height over the floor / 4.
 		tPos.Clear(); tCol.Clear();
-		if (!wall && n)
+		if (n)
 		{
 			for (int y = 0; y < G; y++)
 			{
@@ -515,7 +444,7 @@ extend class RSTL_Handler
 		sRun2First[s] = StoreRuns(run2Pos, run2Col, sRun2First[s], sRoom2[s]); sRun2Count[s] = n2; sRoom2[s] = max(sRoom2[s], n2);
 		// FIELD: the third layer, the sky's light
 		tPos.Clear(); tCol.Clear();
-		if (!wall && FieldMode() && jWins.Size() && gSk.Size() == G * G)
+		if (jWins.Size() && gSk.Size() == G * G)
 		{
 			for (int y = 0; y < G; y++)
 			{
@@ -543,27 +472,24 @@ extend class RSTL_Handler
 		sRun3First[s] = StoreRuns(run3Pos, run3Col, sRun3First[s], sRoom3[s]); sRun3Count[s] = n3; sRoom3[s] = max(sRoom3[s], n3);
 		sVer[s] = abs(sVer[s]) + 1; fldSerial++;
 		sState[s] = 1;
-		if (sTile[s] >= 0) tGen[sTile[s]]++;     // shown already (a Rework): the painter paints the new picture
 		if (rstl_debug)
 		{
 			double pk = 0; int okc = 0, hid = 0, pit = 0;
 			for (int k = 0; k < G * G; k++) { pk = max(pk, max(gR[k], max(gG[k], gB[k]))); if (gOk[k] == 1) okc++; else if (gOk[k] >= 2) hid++; else if (gOk[k] == 0) pit++; }
 			String ls = "";
 			for (int k = 0; k < jLamps.Size() && k < 6; k++) ls = ls .. jLamps[k] .. " ";
-			Console.Printf("RSTL sheet %d %s o %.0f %.0f %.0f: windows %d (sun %d/%d, %d %d %d %d %d %d %d), lamps %s(%d), %d runs, peak %.2f, texels floor %d hidden %d drop %d", s, wall ? "wall" : "floor", sOx[s], sOy[s], sOz[s], jWins.Size(), sunHit, sunTry, sunWhat[0], sunWhat[1], sunWhat[2], sunWhat[3], sunWhat[4], sunWhat[5], sunWhat[6], ls, jLamps.Size(), n, pk, okc, hid, pit);
+			Console.Printf("RSTL sheet %d o %.0f %.0f %.0f: windows %d (sun %d/%d, %d %d %d %d %d %d %d), lamps %s(%d), %d runs, peak %.2f, texels floor %d hidden %d drop %d", s, sOx[s], sOy[s], sOz[s], jWins.Size(), sunHit, sunTry, sunWhat[0], sunWhat[1], sunWhat[2], sunWhat[3], sunWhat[4], sunWhat[5], sunWhat[6], ls, jLamps.Size(), n, pk, okc, hid, pit);
 		}
 		jOn = false;
 		workN++;
 	}
 
 	// ======================================================================================================
-	// The canvases: given to the sheets nearest a player
+	// How far a sheet is from the nearest player
 	// ======================================================================================================
 	double SheetNear2(int s)
 	{
-		double cx, cy;
-		if (sKey[s] & WALLBIT) { cx = sOx[s] + sUx[s] * (SHEET / 2); cy = sOy[s] + sUy[s] * (SHEET / 2); }
-		else { cx = sOx[s] + SHEET / 2; cy = sOy[s] - SHEET / 2; }
+		double cx = sOx[s] + SHEET / 2, cy = sOy[s] - SHEET / 2;
 		double best = 1e18;
 		for (int p = 0; p < MAXPLAYERS; p++)
 		{
@@ -574,161 +500,16 @@ extend class RSTL_Handler
 		}
 		return best;
 	}
-
-	void Release(int k)
-	{
-		if (tSheet[k]) sTile[tSheet[k] - 1] = -1;
-		tSheet[k] = 0;
-		if (tAct[k]) { tAct[k].alpha = 0; tAct[k].bInvisible = true; }
-	}
-
-	void ReleaseAll(bool destroy)
-	{
-		for (int k = 0; k < SMAX; k++)
-		{
-			Release(k);
-			if (destroy && tAct[k]) { tAct[k].Destroy(); tAct[k] = null; }
-		}
-	}
-
-	void Assign(int k, int s)
-	{
-		bool wall = sKey[s] & WALLBIT;
-		class<Actor> cls = wall ? "RSTL_SheetW" : "RSTL_SheetF";
-		if (tAct[k] && tAct[k].GetClass() != cls) { tAct[k].Destroy(); tAct[k] = null; }
-		if (!tAct[k])
-		{
-			tAct[k] = Actor.Spawn(cls, (0, 0, 0), NO_REPLACE);
-			tAct[k].sprite = Actor.GetSpriteIndex(k < 24 ? 'RSTS' : 'RSTT');
-			tAct[k].frame = k % 24;
-		}
-		Actor a = tAct[k];
-		if (wall)
-		{
-			// canvas +x runs along the wall, +y down it; the model is stood up and held a hair off the wall
-			a.SetOrigin((sOx[s] + sUx[s] * (SHEET / 2) + sUy[s] * 0.35, sOy[s] + sUy[s] * (SHEET / 2) - sUx[s] * 0.35, sOz[s] - SHEET / 2), false);
-			a.angle = atan2(sUy[s], sUx[s]);
-			a.roll = 90;
-		}
-		else
-		{
-			a.SetOrigin((sOx[s] + SHEET / 2, sOy[s] - SHEET / 2, sOz[s]), false);
-			a.angle = 0; a.roll = 0;
-		}
-		a.alpha = 0; a.bInvisible = true;
-		tSheet[k] = s + 1; sTile[s] = k;
-		tGen[k]++; tBorn[k] = level.maptime;
-	}
-
-	void GiveSheets()
-	{
-		double bright = clamp(rstl_bright, 0.1, 2.0);
-		if (bright != lastBright)
-		{
-			lastBright = bright;
-			for (int s = 0; s < sKey.Size(); s++) if (sState[s]) Stale(s);
-		}
-		int want = SheetBudget();
-		for (int k = want; k < SMAX; k++) if (tSheet[k]) Release(k);
-		bool floors = rstl_pools, walls = rstl_glow;
-		// the nearest 'want' sheets in range, nearest first
-		Array<int> pick; Array<double> pd;
-		double range = rstl_range + 300; range *= range;
-		int n = sKey.Size();
-		for (int s = 0; s < n; s++)
-		{
-			if (sState[s] && !sRunCount[s]) continue;                       // worked out, and nothing falls on it
-			if ((sKey[s] & WALLBIT) ? !walls : !floors) continue;
-			double d = SheetNear2(s);
-			if (d > range) continue;
-			int at = pick.Size();
-			while (at > 0 && pd[at - 1] > d) at--;
-			if (at >= want) continue;
-			pick.Insert(at, s); pd.Insert(at, d);
-			if (pick.Size() > want) { pick.Pop(); pd.Pop(); }
-		}
-		// a canvas whose sheet is still wanted stays; the others are freed
-		for (int k = 0; k < want; k++)
-		{
-			if (!tSheet[k]) continue;
-			int f = pick.Find(tSheet[k] - 1);
-			if (f == pick.Size()) Release(k);
-			else
-			{
-				pick[f] = -1;
-				if (!sState[tSheet[k] - 1] && !jOn) StartJob(tSheet[k] - 1);    // a Rework: worked out again while shown
-			}
-		}
-		int free = 0;
-		for (int p = 0; p < pick.Size(); p++)
-		{
-			int s = pick[p];
-			if (s < 0) continue;
-			if (!sState[s]) { if (!jOn) StartJob(s); continue; }      // not worked out yet: the nearest such is next
-			while (free < want && tSheet[free]) free++;
-			if (free >= want) break;
-			Assign(free, s);
-		}
-	}
-
-	// Every tic: a sheet fades in once its canvas has had time to be painted, follows its room's light, and hides
-	// while its floor is away (a lift).
-	void SheetTick()
-	{
-		int flash = -1;
-		for (int k = 0; k < SMAX; k++)
-		{
-			if (!tSheet[k] || !tAct[k]) continue;
-			int s = tSheet[k] - 1, age = level.maptime - tBorn[k];
-			if (sLamp0[s] < 0)
-			{
-				// a window's sheet (windows.zs): the sky's light is not dimmed by the dark room; a lightning flash
-				// outside lights it up for a moment
-				if (flash < 0) { let e = Env(); flash = e ? max(0, e.GetInt("flash")) : 0; }
-				double wa = clamp((age - 3) / 12.0, 0.0, 1.0) * (0.8 + 0.05 * min(flash, 4));
-				Sector ws = level.sectors[sRef[s]];
-				if (abs(ws.floorplane.ZatPoint(ws.centerspot) - sOz[s]) > 1 && !ws.floorplane.isSlope()) wa = 0;
-				tAct[k].alpha = wa;
-				tAct[k].bInvisible = wa <= 0;
-				continue;
-			}
-			double a = clamp((age - 3) / 12.0, 0.0, 1.0) * Lit(sLamp0[s]);
-			if (!(sKey[s] & WALLBIT))
-			{
-				Sector sec = level.sectors[sRef[s]];
-				if (abs(sec.floorplane.ZatPoint((rX[sLamp0[s]], rY[sLamp0[s]])) - sOz[s]) > 1) a = 0;
-			}
-			tAct[k].alpha = a;
-			tAct[k].bInvisible = a <= 0;
-		}
-	}
 }
 
-// ---- a sheet: one flat model whose skin's shader reads the sheet's canvas; it sits still and runs no script ----
+// Empty, for saves made with the old way switched on (2026-12-22: its flat models are gone).
 class RSTL_Sheet : Actor
 {
-	Default
-	{
-		+NOBLOCKMAP
-		+NOGRAVITY
-		+NOINTERACTION
-		+NOTELEPORT
-		+DONTSPLASH
-		+NOTONAUTOMAP
-		+BRIGHT
-		RenderStyle "Add";
-		RenderRadius 364;       // drawn whenever any sector its 512 units reach is in view, not only its own
-		Alpha 0;
-		Radius 1;
-		Height 1;
-	}
 	States
 	{
 	Spawn:
-		RSTS A -1;
-		Stop;
 	Second:
-		RSTT A -1;
+		TNT1 A 1;
 		Stop;
 	}
 }

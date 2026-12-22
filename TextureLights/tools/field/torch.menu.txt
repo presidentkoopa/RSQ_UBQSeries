@@ -1,5 +1,5 @@
 	// tip: Experimental. RSQ Flash and Flare's flashlight and flares light the walls, floors, ceilings and monsters themselves, with the game's dynamic lights off: a real cone of light from the flashlight, a wavering glow around each flare. Off: they make dynamic lights, as before. Needs Surfaces Read The Light.
-	Option "Flashlight And Flares", "rstl_torch", "OnOff", "rstl_field"
+	Option "Flashlight And Flares", "rstl_torch", "OnOff", "rstl_on"
 	// tip: Experimental. How bright the flashlight's beam is.
 	Slider "Flashlight Brightness", "rstl_torchlight", 0, 2, 0.1, 1, "rstl_torch"
 	// tip: Experimental. The spot where the beam lands throws some of its light back on the room around it, as a lit wall does in the dark. 0: the beam alone.

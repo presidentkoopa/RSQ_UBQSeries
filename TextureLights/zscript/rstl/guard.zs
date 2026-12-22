@@ -61,14 +61,14 @@ extend class RSTL_Handler
 	static clearscope String BenchName(int i)
 	{
 		static const String N[] = { "(as it is now)", "Shadows", "Things Cast Shadows", "Smoke In The Air", "Neon Floor Edges", "Neon Corners", "Neon Ledges",
-			"Lit Pixels Glow", "Soft Room Light", "Floor And Ceiling Glow", "Haze In The Air", "Wet Ground", "Living Sky", "The whole field" };
+			"Lit Pixels Glow", "Soft Room Light", "Floor And Ceiling Glow", "Haze In The Air", "Wet Ground", "Living Sky" };
 		return i < N.Size() ? N[i] : "";
 	}
 
 	static clearscope String BenchCVar(int i)
 	{
 		static const String C[] = { "", "rstl_shadow", "rstl_thingshadow", "rstl_smoke", "rstl_gdflat", "rstl_gdcorner", "rstl_gdledge",
-			"rstl_pixglow", "rstl_roomlight", "rstl_gdplanes", "rstl_haze", "rstl_wet", "rstl_sky", "rstl_field" };
+			"rstl_pixglow", "rstl_roomlight", "rstl_gdplanes", "rstl_haze", "rstl_wet", "rstl_sky" };
 		return i < C.Size() ? C[i] : "";
 	}
 
@@ -83,7 +83,7 @@ extend class RSTL_Handler
 		{
 			if (rstl_bench < 1) return;      // (2: the rig's short run, a few tics a step)
 			bnStep = 1; bnTic = 0;
-			Console.Printf("\cfRSTL frame rate test\c-: about %d seconds. Stand still.", 14 * 4);
+			Console.Printf("\cfRSTL frame rate test\c-: about %d seconds. Stand still.", 13 * 4);
 		}
 		int i = bnStep - 1;
 		String cn = BenchCVar(i);

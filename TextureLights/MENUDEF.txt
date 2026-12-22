@@ -75,76 +75,72 @@ OptionMenu "RSTL_Options"
 	Option "Texture Lights", "rstl_on", "OnOff"
 	// tip: Lamps light the floor under and in front of them, and walls and pillars shadow it. It needs no dynamic lights.
 	Option "Light On Floors", "rstl_pools", "OnOff", "rstl_on"
-	// tip: A lamp's glow on the wall round it. It needs no dynamic lights.
-	Option "Light On Walls", "rstl_glow", "OnOff", "rstl_on"
 	// tip: Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on.
 	Option "Dynamic Lights", "rstl_lights", "OnOff", "rstl_on"
 	// tip: Experimental. With RSQ Environment's weather, daylight spills in at every window and doorway to the open sky, and the sun lands on the floor in the window's shape.
 	Option "Light Through Windows", "rstl_windows", "OnOff", "rstl_on"
-	// tip: Experimental. The walls, floors, ceilings and monsters read the lamps' light themselves: it lights their own picture, with no film and no edges. Off: the lit sheets on floors, as before.
-	Option "Surfaces Read The Light", "rstl_field", "OnOff", "rstl_on"
-	// tip: Experimental. Rockets, plasma, fireballs and their blasts light the room as they fly, with the game's dynamic lights off. 0: none. Needs Surfaces Read The Light.
-	Slider "Moving Lights", "rstl_dyn", 0, 4, 1, 0, "rstl_field"
+	// tip: Experimental. Rockets, plasma, fireballs and their blasts light the room as they fly, with the game's dynamic lights off. 0: none.
+	Slider "Moving Lights", "rstl_dyn", 0, 4, 1, 0, "rstl_on"
 	// tip: Experimental. Every shot lights the room for a moment from the muzzle, either hand. Needs Moving Lights above 0.
-	Option "Gun Flash Light", "rstl_dynflash", "OnOff", "rstl_field"
+	Option "Gun Flash Light", "rstl_dynflash", "OnOff", "rstl_on"
 	// tip: Experimental. Explosions, barrels and grenades light the room: white-hot, then orange. Needs Moving Lights above 0.
-	Option "Explosion Light", "rstl_dynblast", "OnOff", "rstl_field"
+	Option "Explosion Light", "rstl_dynblast", "OnOff", "rstl_on"
 	// tip: Experimental. A ring of light runs out from an explosion across the floor, the walls and the monsters.
 	Option "Explosion Rings", "rstl_dynring", "OnOff", "rstl_dynblast"
 	// tip: Experimental. A bright spot in a dark room (the light under a fixture, a lit alcove) gets a soft edge in place of a hard one, on the floor, the walls and the ceiling. 0: off.
-	Slider "Soft Room Light", "rstl_roomlight", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Soft Room Light", "rstl_roomlight", 0, 1, 0.1, 1, "rstl_on"
 	// tip: Experimental. How far a bright spot's light runs past its edge, in map units.
-	Slider "Room Light Reach", "rstl_roomsoft", 32, 256, 16, 0, "rstl_field"
+	Slider "Room Light Reach", "rstl_roomsoft", 32, 256, 16, 0, "rstl_on"
 	// tip: Experimental. How much of its lamps' color a bright spot's light takes: red lamps over it, red light under them. 0: plain light.
-	Slider "Lamp Color In Room Light", "rstl_roomtint", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Lamp Color In Room Light", "rstl_roomtint", 0, 1, 0.1, 1, "rstl_on"
 	// tip: Experimental. A texture's lit pixels throw a soft glow on the texture around them. 0: off.
-	Slider "Lit Pixel Glow", "rstl_pixglow", 0, 2, 0.1, 1, "rstl_field"
+	Slider "Lit Pixel Glow", "rstl_pixglow", 0, 2, 0.1, 1, "rstl_on"
 	// tip: Experimental. How much of Glow In The Dark's wide color band on the walls is shown. 0: no band at all; its neon lines and the darkness stay.
-	Slider "Glow In The Dark Wall Bands", "rstl_gdband", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Glow In The Dark Wall Bands", "rstl_gdband", 0, 1, 0.1, 1, "rstl_on"
 	// tip: Experimental. Glow In The Dark's color runs on from the foot of a wall across the floor, and from its top across the ceiling. 0: walls only, as before.
-	Slider "Floor And Ceiling Glow", "rstl_gdplanes", 0, 2, 0.1, 1, "rstl_field"
+	Slider "Floor And Ceiling Glow", "rstl_gdplanes", 0, 2, 0.1, 1, "rstl_on"
 	// tip: With RSQ Environment's weather: lightning lights up the clouds in the same instant it lights the rooms, any sky takes the color of the hour, and stars come out in a dark sky. 0: the sky as drawn.
-	Slider "Living Sky", "rstl_sky", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Living Sky", "rstl_sky", 0, 1, 0.1, 1, "rstl_on"
 	// tip: With RSQ Environment: a lightning strike is a real light where it hits. It comes in through the windows and doors that face it, and walls throw shadows in it.
-	Option "Lightning Is Light", "rstl_strikelight", "OnOff", "rstl_field"
+	Option "Lightning Is Light", "rstl_strikelight", "OnOff", "rstl_on"
 	// tip: With RSQ Environment: rain leaves the open ground dark and shining with puddles that mirror the sky, your lights and the lightning; and every liquid under open sky answers what falls on it (rings in rain, a hiss on lava, ash afloat, a film of dust). 0: off.
-	Slider "Wet Ground", "rstl_wet", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Wet Ground", "rstl_wet", 0, 1, 0.1, 1, "rstl_on"
 	// tip: With RSQ Environment: dust, ash and mist hang in the air and thicken with distance, so near things stay clear and far walls fade into the weather's color. 0: the old flat veil over the whole picture.
-	Slider "Haze In The Air", "rstl_haze", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Haze In The Air", "rstl_haze", 0, 1, 0.1, 1, "rstl_on"
 	// tip: No new art. Every texture's own pixels are treated as little raised blocks, and your light shades their rims by where it really is: sweep the flashlight over a brick wall and each brick catches light on one side and goes dark on the other, in hard Doom pixels. Only your own light does this (flashlight, flares, gunfire, blasts), and it costs nothing where none is.
-	Slider "Pixel Relief", "rstl_relief", 0.0, 2.0, 0.1, 1, "rstl_field"
+	Slider "Pixel Relief", "rstl_relief", 0.0, 2.0, 0.1, 1, "rstl_on"
 	// tip: When smoke hangs in a room and the sun stands outside a window, the smoke shows the beam coming in, cut to the window's own shape. Needs RSQ Environment's weather giving a sun.
-	Option "Light Shafts", "rstl_shafts", "OnOff", "rstl_field"
+	Option "Light Shafts", "rstl_shafts", "OnOff", "rstl_on"
 	// tip: How much a sunbeam shows in clear air, as dust does it. At 0 a beam only shows where smoke hangs. Needs Light Shafts on.
-	Slider "Dust In Sunbeams", "rstl_dust", 0.0, 1.0, 0.05, 2, "rstl_field"
+	Slider "Dust In Sunbeams", "rstl_dust", 0.0, 1.0, 0.05, 2, "rstl_on"
 	// tip: Every shot sends a ring of pale light out through the room, through walls, as sound goes. In a black style it shows you the room and the monsters in it for a moment. The style Echo is built on it.
-	Option "See By Sound", "rstl_echo", "OnOff", "rstl_field"
+	Option "See By Sound", "rstl_echo", "OnOff", "rstl_on"
 	// tip: With RSQ Ballistics loaded: its bullet holes, metal scars and soot are drawn on walls, floors and ceilings together with all of this light. Without it, nothing changes.
-	Option "Bullet Marks", "rstl_marks", "OnOff", "rstl_field"
+	Option "Bullet Marks", "rstl_marks", "OnOff", "rstl_on"
 	// tip: Shots and blasts leave smoke where they happened. It hangs for half a minute, fogs what is behind it, and takes the light: a flashlight's beam shows in it and a flare makes it glow. 0: off.
-	Slider "Smoke In The Air", "rstl_smoke", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Smoke In The Air", "rstl_smoke", 0, 1, 0.1, 1, "rstl_on"
 	// tip: Recolors your sky, every animated frame, with no new sky files. The sky's own picture always shows. Tinted: it leans to your two colors. Two-Tone: its own shapes in your two colors. Each Global Style picks its own.
-	Option "Sky Colors", "rstl_skymode", "RSTL_SkyMode", "rstl_field"
+	Option "Sky Colors", "rstl_skymode", "RSTL_SkyMode", "rstl_on"
 	// tip: How much of the recoloring shows over the natural sky.
-	Slider "Sky Color Strength", "rstl_skyamt", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Sky Color Strength", "rstl_skyamt", 0, 1, 0.1, 1, "rstl_on"
 	// tip: The color low in the sky and in the dark of the clouds, as a place on the color wheel: 0 red, 60 yellow, 120 green, 180 cyan, 240 blue, 300 magenta, 360 white.
-	Slider "Sky Color, Low", "rstl_skyhue1", 0, 360, 15, 0, "rstl_field"
+	Slider "Sky Color, Low", "rstl_skyhue1", 0, 360, 15, 0, "rstl_on"
 	// tip: The color high in the sky and in the light of the clouds.
-	Slider "Sky Color, High", "rstl_skyhue2", 0, 360, 15, 0, "rstl_field"
+	Slider "Sky Color, High", "rstl_skyhue2", 0, 360, 15, 0, "rstl_on"
 	// tip: How many stars a dark sky shows. 0: none.
-	Slider "Stars", "rstl_skystars", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Stars", "rstl_skystars", 0, 1, 0.1, 1, "rstl_on"
 	// tip: With D3TX, OTEX for Classic Doom or Heretex loaded: their lamps light the rooms through the field, from the pack's own table, and the dynamic lights those packs make are switched off.
-	Option "Texture Packs' Lights", "rstl_packlights", "OnOff", "rstl_field"
+	Option "Texture Packs' Lights", "rstl_packlights", "OnOff", "rstl_on"
 	// tip: Tech lamps, candelabras, torches and burning barrels light the room round them, with no dynamic light. Brutal Doom's own versions count too.
-	Option "Lamps That Are Things", "rstl_thinglamps", "OnOff", "rstl_field"
+	Option "Lamps That Are Things", "rstl_thinglamps", "OnOff", "rstl_on"
 	// tip: High-end and experimental, not recommended: the most expensive part of the lighting, and in a big fight it can cost you the headset's full frame rate. Walls, ledges and shut doors stop the light of your flashlight, flares, rockets and explosions, so they cast real shadows. How dark a shadow is. 0: off.
-	Slider "Shadows (Experimental)", "rstl_shadow", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Shadows (Experimental)", "rstl_shadow", 0, 1, 0.1, 1, "rstl_on"
 	// tip: Part of Shadows, so high-end and experimental too. Monsters, barrels, pillars and you block light: a monster's shadow runs up the wall behind it in the flashlight, a flare, a shot's flash or lightning. Does nothing while Shadows is 0.
-	Option "Things Cast Shadows", "rstl_thingshadow", "OnOff", "rstl_field"
+	Option "Things Cast Shadows", "rstl_thingshadow", "OnOff", "rstl_on"
 	// tip: Experimental. Nukage, lava, blood, water and lit floors throw their color on the floor, the walls and the monsters around them, and the light swims. 0: off.
-	Slider "Liquid Light", "rstl_liqlight", 0, 2, 0.1, 1, "rstl_field"
-	// tip: Experimental. RSQ Flash and Flare's flashlight and flares light the walls, floors, ceilings and monsters themselves, with the game's dynamic lights off: a real cone of light from the flashlight, a wavering glow around each flare. Off: they make dynamic lights, as before. Needs Surfaces Read The Light.
-	Option "Flashlight And Flares", "rstl_torch", "OnOff", "rstl_field"
+	Slider "Liquid Light", "rstl_liqlight", 0, 2, 0.1, 1, "rstl_on"
+	// tip: Experimental. RSQ Flash and Flare's flashlight and flares light the walls, floors, ceilings and monsters themselves, with the game's dynamic lights off: a real cone of light from the flashlight, a wavering glow around each flare. Off: they make dynamic lights, as before.
+	Option "Flashlight And Flares", "rstl_torch", "OnOff", "rstl_on"
 	// tip: Experimental. How bright the flashlight's beam is.
 	Slider "Flashlight Brightness", "rstl_torchlight", 0, 2, 0.1, 1, "rstl_torch"
 	// tip: Experimental. The spot where the beam lands throws some of its light back on the room around it, as a lit wall does in the dark. 0: the beam alone.
@@ -154,15 +150,15 @@ OptionMenu "RSTL_Options"
 	// tip: Experimental. The beam and the flares' light are placed again every frame, so they stay on your hand between the game's 35 steps a second. Off: they move 35 times a second.
 	Option "Smooth Flashlight", "rstl_torchsmooth", "OnOff", "rstl_torch"
 	// tip: Experimental. Takes the room's own light away, pixel by pixel. 1: pure black wherever no lamp, window, liquid, neon line or lit pixel gives light. 0: off. Glow In The Dark's darkness works room by room; this goes all the way to black and leaves every pool of light where it is.
-	Slider "Darkness", "rstl_dark", 0, 1, 0.05, 2, "rstl_field"
+	Slider "Darkness", "rstl_dark", 0, 1, 0.05, 2, "rstl_on"
 	// tip: Experimental. The room's light fades to black with distance from you: full near you, gone this far away, in map units. Lamps, neon lines and screens still show beyond it. 0: off.
-	Slider "Darkness Distance", "rstl_darkdist", 0, 2048, 64, 0, "rstl_field"
+	Slider "Darkness Distance", "rstl_darkdist", 0, 2048, 64, 0, "rstl_on"
 	// tip: Experimental. Shades the corners: the room's light dims where a floor or a ceiling meets a wall, and along the foot and the top of a wall. 0: off.
-	Slider "Dark Corners", "rstl_darkcorner", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Dark Corners", "rstl_darkcorner", 0, 1, 0.1, 1, "rstl_on"
 	// tip: Experimental. How much of the darkness monsters and items take. 1: as dark as the room around them. 0: they keep the room's light and stand out. Fireballs, plasma, lamps and your own hands and gun are never darkened.
-	Slider "Darkness On Monsters", "rstl_darkthings", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Darkness On Monsters", "rstl_darkthings", 0, 1, 0.1, 1, "rstl_on"
 	// tip: Experimental. How much of the darkness the open air takes: yards, streets and everything else under the sky. 0: outdoors keeps the light the weather gives it. 1: as dark as indoors.
-	Slider "Darkness Under The Sky", "rstl_darksky", 0, 1, 0.1, 1, "rstl_field"
+	Slider "Darkness Under The Sky", "rstl_darksky", 0, 1, 0.1, 1, "rstl_on"
 	// tip: A shot on a lamp puts it out for the rest of the map.
 	Option "Shoot Out Lamps", "rstl_shoot", "OnOff", "rstl_on"
 	// tip: How bright the lamps are.
@@ -182,8 +178,6 @@ OptionMenu "RSTL_Test"
 	Title "RSQ TEXTURE LIGHTS: TEST AND DEBUG"
 	// tip: Lamps farther than this from every player are not shown.
 	Slider "Range", "rstl_range", 400, 2000, 50, 0, "rstl_on"
-	// tip: The most stretches of lit floor and wall shown at once, nearest first. Each is one draw per eye, however many lamps light it.
-	Slider "Lit Stretches At Once", "rstl_sheets", 4, 40, 1, 0, "rstl_on"
 	// tip: How much light is painted in a tic. Lower is lighter on the Quest; light then takes longer to appear.
 	Slider "Paint Speed", "rstl_fills", 40, 1000, 20, 0, "rstl_on"
 	// tip: The most dynamic lights at once, given to the lamps nearest you.

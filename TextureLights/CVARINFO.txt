@@ -4,7 +4,6 @@
 // RSQ Texture Lights (Texture Lights by Marisa Kirisame, rebuilt for QuestZDoom 17.3). The lamps are the same on every
 // machine (server).
 nosave bool  rstl_on         = true;   // Texture Lights: lamps where the textures show lamps
-nosave bool  rstl_glow       = true;   // Light On Walls: the glow a lamp throws on its own wall; needs no dynamic lights
 nosave bool  rstl_pools      = true;   // Light On Floors: the light lamps throw on the floor, with shadows; needs no dynamic lights
 nosave bool  rstl_lights     = false;  // Dynamic Lights (OFF by default: owner 2026-12-19 06:23, "off by default, but keep the code and fucntionality"): real lights on the nearest lamps, while the game's dynamic lights are on
 nosave bool  rstl_windows    = true;   // Light Through Windows (experimental): with RSQ Environment's weather, the sky spills in at every opening and the sun lands on the floor inside
@@ -12,14 +11,12 @@ nosave float rstl_winbright  = 1.0;    // Window Brightness
 nosave bool  rstl_shoot      = true;   // Shoot Out Lamps: a shot on a lamp puts it out
 nosave float rstl_bright     = 1.0;    // Brightness
 nosave int   rstl_range      = 1100;   // Range: lamps farther than this from every player are not shown
-nosave int   rstl_sheets     = 24;     // Lit Stretches At Once: most 512-unit stretches of floor and wall shown lit (each is one quad)
 nosave string rstl_mylook    = "";     // My Look: the RSQ Look settings this mod owns, saved by Save My Look (rslook.zs)
 nosave string rstl_mylook2 = "";   // My Style 2 (rslook.zs)
 nosave string rstl_mylook3 = "";   // My Style 3 (rslook.zs)
 nosave int   rstl_fills      = 300;    // Paint Speed: most runs of light painted a tic (this machine)
 nosave int   rstl_lightcount = 16;     // Dynamic Lights At Once
 nosave bool  rstl_debug      = false;  // console lines: the build's time and lamp count, and what is shown every 10 seconds
-nosave int   rstl_field      = 1;      // FIELD (experimental): 1 the walls, floors, ceilings and things read the light themselves; 0 the lit sheets
 nosave int   rstl_dyn        = 4;      // FIELD: moving lights (missiles, blasts, gun flashes) shown at once, 0 to 4; no dynamic lights needed
 nosave bool  rstl_dynflash   = true;   // FIELD: a gun's flash is a moving light too
 nosave bool  rstl_dynblast   = true;   // FIELD: explosions light the room

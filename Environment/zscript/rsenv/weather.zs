@@ -548,8 +548,8 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		// THE AIR (owner 2026-12-18 22:32, the weather plan's 4): with RSQ Texture Lights' field on and its Haze slider up,
 		// the haze is in the air by distance (its field.glsl RF_Haze reads "haze" and "haze.color" from our service): near
 		// things stay clear and far walls sink into the dust. Otherwise the old veil over the whole picture.
-		let hzc = RSENV_CvKeep.Find("rstl_haze"), hzf = RSENV_CvKeep.Find("rstl_field");
-		bool inAir = hzc && hzf && hzc.GetFloat() > 0 && hzf.GetBool();
+		let hzc = RSENV_CvKeep.Find("rstl_haze");
+		bool inAir = hzc && hzc.GetFloat() > 0;      // (the setting is there only with the lighting; its old way beside the field went 2026-12-22)
 		if (hazeAmt > 0.005 && !inAir) Screen.Dim(def.haze, hazeAmt, 0, 0, Screen.GetWidth(), Screen.GetHeight());
 		if (flashT > 0)
 		{

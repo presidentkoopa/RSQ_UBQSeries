@@ -38,8 +38,6 @@ extend class RSTL_Handler
 	transient Array<int> jWins;
 	transient Array<double> jSun;       // for each of them: how much of the opening the sun reaches from outside (0: it stands on the room's side, or a wall hides it)
 	transient int jWinAt, jWx, jWy;
-	transient bool eOn;
-	transient double eSkR, eSkG, eSkB, eSuR, eSuG, eSuB, eSun, eSpill;
 	transient Vector3 eDir;
 	transient int sunTry, sunHit, sunWhat[8];
 	transient Service envSvc;
@@ -68,7 +66,6 @@ extend class RSTL_Handler
 	transient Array<double> gSk, gSkTop, gSu;       // the sheet being worked out: the spill, its strongest part, the sun
 	transient Array<int> gId;                       // the door that texel's light came through (door + 1; 0 none)
 	transient int rDoor;                            // the door the last line of light passed (door + 1)
-	int lastFieldMode;                              // 1 the field, 2 the sheets (0 not looked at yet)
 
 	// Every sector a door special moves: the line's back sector (tag 0, the door you push), or every sector of its tag.
 	void FindDoors()
@@ -330,9 +327,8 @@ extend class RSTL_Handler
 	void WindowSheets(int w)
 	{
 		Array<double> zs;
-		Array<int> secs;
 		double ob, ot;
-		if (FieldMode()) OpeningFull(w, ob, ot); else Opening(w, ob, ot);
+		OpeningFull(w, ob, ot);
 		for (int k = 24; k <= 264 && zs.Size() < 3; k += 24)
 		{
 			Vector2 pk = ((wAx[w] + wBx[w]) / 2 + wNx[w] * k, (wAy[w] + wBy[w]) / 2 + wNy[w] * k);
@@ -343,7 +339,7 @@ extend class RSTL_Handler
 			bool seen = false;
 			for (int i = 0; i < zs.Size(); i++) if (abs(zs[i] - fz) < 1) seen = true;
 			if (seen) continue;
-			zs.Push(fz); secs.Push(sk.Index());
+			zs.Push(fz);
 		}
 		Vector2 m = ((wAx[w] + wBx[w]) / 2 + wNx[w] * 24, (wAy[w] + wBy[w]) / 2 + wNy[w] * 24);
 		double x0 = min(wAx[w], wBx[w]) - WIN_REACH, x1 = max(wAx[w], wBx[w]) + WIN_REACH;
@@ -360,7 +356,7 @@ extend class RSTL_Handler
 					double ccx = (cx + 0.5) * SHEET, ccy = (cy + 0.5) * SHEET;
 					if ((ccx - m.x) * wNx[w] + (ccy - m.y) * wNy[w] < -SHEET * 0.75) continue;
 					int key = ((cx + 128) & 255) | (((cy + 128) & 255) << 8) | ((int(floor(fz)) & 0x3FFF) << 16);
-					int s = SheetAt(key, cx * SHEET, (cy + 1) * SHEET, fz, 1, 0, secs[f], -1 - w);
+					int s = SheetAt(key, cx * SHEET, (cy + 1) * SHEET, fz);
 					if (s < 0) continue;
 					bool had = false;
 					for (int p = 0; p < pwS.Size(); p++) if (pwS[p] == s && pwW[p] == w) had = true;
@@ -391,13 +387,13 @@ extend class RSTL_Handler
 		// the old one's place in one go, nothing blinks).
 		bool sunMoved = false;
 		let es = Env();
-		if (es && key >= 0 && FieldMode())
+		if (es && key >= 0)
 		{
 			int sy = es.GetInt("sun.yaw"), sp = es.GetInt("sun.pitch");
 			int dy = abs(sy - sunYawAt) % 3600; if (dy > 1800) dy = 3600 - dy;
 			sunMoved = (dy >= 40 || abs(sp - sunPitchAt) >= 40) && level.maptime - envKeyAt >= 105 && es.GetInt("sun.strength") >= 50;
 		}
-		if (key != envKey && FieldMode() && !big && !sunMoved) { envKey = key; }
+		if (key != envKey && !big && !sunMoved) { envKey = key; }
 		if (sunMoved || (key != envKey && (big || level.maptime - envKeyAt >= 350)))
 		{
 			envKey = key; envKeyAt = level.maptime;
@@ -415,7 +411,7 @@ extend class RSTL_Handler
 			wOpen[winWatch] = o;
 			// THE FIELD: a door at the opening is a number in RSTLHDR, read every frame: nothing to work out again
 			Line wl = level.lines[wLine[winWatch]];
-			if (FieldMode() && (DoorOf(wl.frontsector) || DoorOf(wl.backsector))) continue;
+			if (DoorOf(wl.frontsector) || DoorOf(wl.backsector)) continue;
 			for (int p = 0; p < pwS.Size(); p++) if (pwW[p] == winWatch && sState[pwS[p]]) Stale(pwS[p]);
 		}
 	}
@@ -516,25 +512,13 @@ extend class RSTL_Handler
 		for (int p = 0; p < pwS.Size(); p++) if (pwS[p] == s) jWins.Push(pwW[p]);
 		jWinAt = 0; jWx = 0; jWy = 0;
 		sunTry = 0; sunHit = 0; for (int q = 0; q < 8; q++) sunWhat[q] = 0;
-		eOn = false;
 		if (!jWins.Size() || SkyKey() < 0) { jWins.Clear(); return; }
+		// (geometry only: what the sky is doing, its colors and how strong it is, the shader reads: field.zs HeaderPaint)
 		let e = Env();
-		double k = clamp(rstl_winbright, 0.0, 2.0);
-		int sc = e.GetInt("sky.color"), uc = e.GetInt("sun.color");
-		eSkR = ((sc >> 16) & 255) / 255.0; eSkG = ((sc >> 8) & 255) / 255.0; eSkB = (sc & 255) / 255.0;
-		eSuR = ((uc >> 16) & 255) / 255.0; eSuG = ((uc >> 8) & 255) / 255.0; eSuB = (uc & 255) / 255.0;
-		eSun = clamp(e.GetInt("sun.strength") / 1000.0, 0.0, 1.0) * 0.5 * k;
-		eSpill = clamp(e.GetInt("spill.strength") / 1000.0, 0.0, 1.0) * 1.6 * k;   // 0.3 was too faint to see in a real map: on MapsOfChaos E1M1 only Window Brightness 2 showed it (owner 10:44)
 		double yaw = e.GetInt("sun.yaw") / 10.0, pitch = max(SUN_MIN_PITCH, e.GetInt("sun.pitch") / 10.0);
 		eDir = (cos(yaw) * cos(pitch), sin(yaw) * cos(pitch), sin(pitch));
-		eOn = eSun > 0.01 || eSpill > 0.01;
-		if (FieldMode())
-		{
-			eOn = true;         // geometry only: the strengths are read by the shader
-			if (gSk.Size() != G * G) { gSk.Resize(G * G); gSkTop.Resize(G * G); gSu.Resize(G * G); gId.Resize(G * G); }
-			for (int q = 0; q < G * G; q++) { gSk[q] = 0; gSkTop[q] = 0; gSu[q] = 0; gId[q] = 0; }
-		}
-		if (!eOn) jWins.Clear();
+		if (gSk.Size() != G * G) { gSk.Resize(G * G); gSkTop.Resize(G * G); gSu.Resize(G * G); gId.Resize(G * G); }
+		for (int q = 0; q < G * G; q++) { gSk[q] = 0; gSkTop[q] = 0; gSu[q] = 0; gId[q] = 0; }
 		jSun.Clear();
 		for (int k = 0; k < jWins.Size(); k++) jSun.Push(WinSun(jWins[k]));
 	}
@@ -587,9 +571,8 @@ extend class RSTL_Handler
 				if (jWinAt >= jWins.Size()) { jStage = 5; jWx = 0; jWy = 0; break; }
 				int w = jWins[jWinAt];
 				double bot, top;
-				bool fld = FieldMode();
-				double open = fld ? OpeningFull(w, bot, top) : Opening(w, bot, top);
-				if (open < 12 || (!fld && eSpill <= 0.01)) { jWinAt++; continue; }
+				double open = OpeningFull(w, bot, top);
+				if (open < 12) { jWinAt++; continue; }
 				double wz = (bot + top) / 2;
 				double h = wz - sOz[s];
 				if (h < 4) { jWinAt++; continue; }
@@ -598,7 +581,7 @@ extend class RSTL_Handler
 				double ab2 = ab dot ab;
 				double half = sqrt(ab2) / 2;
 				double R = min(WIN_REACH, 220 + half * 0.6 + open * 0.8);
-				double str = (fld ? 1.0 : eSpill) * clamp(open / 96.0, 0.35, 1.2);
+				double str = clamp(open / 96.0, 0.35, 1.2);
 				while (left > 0)
 				{
 					left--;
@@ -652,25 +635,15 @@ extend class RSTL_Handler
 					// in sight of the opening? (walls and pillars inside shadow the spill)
 					Vector3 from = (q.x + wNx[w] * 2, q.y + wNy[w] * 2, wz);
 					Vector3 to = (px, py, sOz[s] + 3);
-					Vector3 dir = to - from;
-					double len = dir.Length();
 					left -= 3; traceN++;
-					if (fld)
-					{
-						if (!Reaches(from, to)) continue;
-						gSk[idx] += v;
-						if (v > gSkTop[idx]) { gSkTop[idx] = v; if (gSu[idx] <= 0 || rDoor) gId[idx] = rDoor; }
-						continue;
-					}
-					if (len > 6 && tracer.Trace(from, level.PointInSector(from.xy), dir / len, len, 0, 0, true) && tracer.Results.Distance < len - 5) continue;
-					gR[idx] += v * eSkR; gG[idx] += v * eSkG; gB[idx] += v * eSkB;
+					if (!Reaches(from, to)) continue;
+					gSk[idx] += v;
+					if (v > gSkTop[idx]) { gSkTop[idx] = v; if (gSu[idx] <= 0 || rDoor) gId[idx] = rDoor; }
 				}
 			}
 			return left;
 		}
 		// stage 5: the sun
-		bool fld5 = FieldMode();
-		if (eSun <= 0.01 && !fld5) { jStage = 1; jy = 0; return left; }
 		while (left > 0)
 		{
 			left--;
@@ -678,7 +651,7 @@ extend class RSTL_Handler
 			double px = sOx[s] + (jWx + 0.5) * TEXEL, py = sOy[s] - (jWy + 0.5) * TEXEL;
 			bool last = false;
 			if (++jWx >= G) { jWx = 0; if (++jWy >= G) last = true; }
-			if (fld5 && WinTexel(s, idx, px, py))
+			if (WinTexel(s, idx, px, py))
 			{
 				sunTry++;
 				double best = 0; int bestDoor = 0;
@@ -715,26 +688,6 @@ extend class RSTL_Handler
 					sunHit++;
 					gSu[idx] = max(gSu[idx], best);
 					if (bestDoor || gSkTop[idx] < 0.3) gId[idx] = bestDoor;
-				}
-			}
-			else if (!fld5 && WinTexel(s, idx, px, py))
-			{
-				Vector3 from = (px, py, sOz[s] + 4);
-				left -= 3; traceN++;
-				sunTry++;
-				bool hit = tracer.Trace(from, level.PointInSector(from.xy), eDir, 2048, TRACE_HitSky, 0, true);
-				int ht = tracer.Results.HitType;
-				if (ht >= 0 && ht < 8) sunWhat[ht]++;
-				// sunlight when the line reaches the open: the sky itself, or whatever stops it out under the open sky (a
-				// courtyard's far wall or its ground: Doom's open sky is only the ceiling plane, so a low sun meets the
-				// yard's walls first). Anything that stops it under a roof is shade.
-				Sector hs = tracer.Results.HitSector;
-				bool open = ht == TRACE_HasHitSky || (!hit && ht == TRACE_HitNone)
-					|| ((ht == TRACE_HitWall || ht == TRACE_HitFloor) && hs && hs.GetTexture(Sector.ceiling) == skyflatnum);
-				if (open)
-				{
-					sunHit++;
-					gR[idx] += eSun * eSuR; gG[idx] += eSun * eSuG; gB[idx] += eSun * eSuB;
 				}
 			}
 			if (last) { jStage = 1; jy = 0; break; }

@@ -1,10 +1,7 @@
-// RSQ Texture Lights: THE FIELD (experimental, 2026-12-18). The same light, worked out the same way (sheets.zs), but
-// shown without a single sheet: the walls, floors, ceilings and things read it themselves.
+// RSQ Texture Lights: THE FIELD. The lamps' light (worked out in sheets.zs) as the walls, floors, ceilings and things read it.
 //
-// WHY. A sheet is a flat model drawn ADDITIVE over the floor: it can only add a colour on top of what is there. So
-// the light lies on the floor like a grey film instead of lighting the floor's own picture, it has the sheet's edges,
-// and nothing but floors (and a lamp's own wall) can have it. A light has to MULTIPLY the surface, and only the
-// surface's own shader can do that.
+// WHY. A light has to MULTIPLY a surface's own picture, and only the surface's own shader can do that. (Until 2026-12-22 flat
+// models could add the light on top instead: a gray film with edges, on floors and a lamp's own wall only.)
 //
 // HOW. Every wall, flat and sprite of the IWAD gets one small material shader (shaders/rstl/field_*.fp, GLDEFS.field).
 // The engine hands every shader the pixel's place in the map (pixelpos, main.vp:70). The shader turns that place into
@@ -12,8 +9,8 @@
 // (no origin to pass, so no uniform is needed; past 1536 units from the eye the light fades out, so a far copy is
 // never seen). What it reads there goes into the material's Bright, the slot a brightmap uses (main.fp:756): the engine
 // adds it to the room's light and multiplies the texture by the sum. Brightmaps survive the lite shader, so this does.
-//   RSTLFLD  the light on the floor at that spot (its square root, as the sheets keep it)
-//   RSTLFLZ  how high the strongest lamp over that spot hangs: a wall, a ceiling or a monster takes the floor's light
+//   RSTLFLD  the light on the floor at that spot (its square root, as the sheets keep it), and beside it, the canvas's second half,
+//            how high the strongest lamp over that spot hangs: a wall, a ceiling or a monster takes the floor's light
 //            times 2 h^2 / (h^2 + dz^2), h the lamp's height over the floor, dz how far above or below the lamp it is
 //   RSTLHDR  (rows 250 to 253) up to 4 MOVING lights (a missile, a blast, a gun's flash): 4 texels each, painted every tic. The shader
 //            lights every pixel from them itself. The game's dynamic lights stay OFF.
@@ -28,12 +25,11 @@ extend class RSTL_Handler
 
 	int fldSerial;                  // goes up whenever a sheet's picture changes
 
-	// IS THE FIELD'S WALL SHADER THE ONE THAT WON? This pack and the merged Glow In The Dark carry the same
-	// shaders/rsqne/wall.fp, so any order of those two is right. But a Glow In The Dark WITHOUT the field, loaded after
-	// this pack, puts its own wall.fp and materials on top: then no wall or floor reads the field, and the light is shown
-	// on the sheets instead, as before, with one line in the console to say so.
+	// IS THE FIELD'S WALL SHADER THE ONE THAT WON? This pack and the merged Glow In The Dark carry the same shaders/rsqne/wall.fp, so
+	// any order of those two is right. A Glow In The Dark WITHOUT the field, loaded after this pack, puts its own on top: then no
+	// wall or floor reads the light, and one line in the console says so.
 	transient int fldWorld;         // 1 yes, 2 no
-	clearscope bool FieldMode() { return rstl_field && fldWorld == 1; }
+	clearscope bool FieldMode() { return fldWorld == 1; }      // no: nothing here reads the light, and everything sleeps
 
 	void FieldAsk()
 	{
@@ -41,8 +37,8 @@ extend class RSTL_Handler
 		if (l < 0) l = Wads.CheckNumForFullName("shaders/rsqne/wall.fp");
 		String t = l >= 0 ? Wads.ReadLump(l) : "";
 		fldWorld = t.IndexOf("RF_Field") >= 0 ? 1 : 2;
-		if (fldWorld == 2 && rstl_field)
-			Console.Printf("RSQ Texture Lights: Surfaces Read The Light needs RSQ_GlowInTheDark_FIELD_EXPERIMENTAL in place of RSQ_GlowInTheDark_EXPERIMENTAL (a wall shader without the field was loaded after this pack). Showing the lit sheets instead.");
+		if (fldWorld == 2)
+			Console.Printf("RSQ Texture Lights: no light is shown: it needs RSQ_GlowInTheDark_FIELD_EXPERIMENTAL (a wall shader that does not read the light was loaded after this pack).");
 	}
 
 	// ---- the moving lights: what could shine (saved with the game; which 4 are shown is each machine's own) ----
@@ -57,19 +53,21 @@ extend class RSTL_Handler
 	Array<int> mLit;                // 1: it shone while it flew
 	int mTnt;                       // the empty sprite's index + 1 (0: not asked yet)
 
-	// The nearest floor sheet in range that has no picture is worked out next. No canvas count to respect here.
+	// The nearest sheet in range that has no picture is worked out next.
 	transient int gfIdle, gfIdleN; transient double gfIdleR;
 	void GiveField()
 	{
+		// Lamp Brightness moved (the row waited for the next map until 2026-12-22): every lamp's light is worked out again, the old staying up
+		double bright = clamp(rstl_bright, 0.1, 2.0);
+		if (bright != lastBright) { if (lastBright > 0) for (int p = 0; p < pS.Size(); p++) if (sState[pS[p]]) Rework(pS[p]); lastBright = bright; }
 		int cells = PlayerCells(64);
 		if (gfIdle == cells && gfIdleN == giveN + 1 && gfIdleR == rstl_range + (rstl_pools ? 100000 : 0)) return;
-		for (int k = 0; k < SMAX; k++) if (tSheet[k]) Release(k);
-		if (jOn || !rstl_pools) return;
+		if (jOn || !rstl_pools || !FieldMode()) return;
 		double range = rstl_range + 392; range *= range;      // (300, and as far as one square's walk reaches)
 		int best = -1; double bd = range;
 		for (int s = 0; s < sKey.Size(); s++)
 		{
-			if (sState[s] || (sKey[s] & WALLBIT)) continue;
+			if (sState[s]) continue;
 			double d = SheetNear2(s);
 			if (d < bd) { bd = d; best = s; }
 		}
@@ -140,7 +138,7 @@ extend class RSTL_Handler
 	// The painter (ui)
 	// ======================================================================================================
 	ui transient bool fInit;
-	ui transient Canvas fCv, fCz, fCh, fCr, fCg[4];      // (the sky's light is the numbers' right half since 2026-12-19: fCh at x + 256)
+	ui transient Canvas fCv, fCh, fCr, fCg[4];      // (the sky's light is the numbers' right half since 2026-12-19: fCh at x + 256)
 	ui transient int fGT, fA5[8];                   // the glow cell being painted, and its next run in each layer
 	ui transient Array<int> fPal0, fPal1, fPalH;    // the palette as painted: each sector's floor colour, ceiling colour, heights
 	ui transient Array<int> fPalAt;                     // the painting each room's glow was last read in
@@ -247,18 +245,6 @@ extend class RSTL_Handler
 		if (n.IndexOf("bfg") >= 0 || n.IndexOf("baron") >= 0 || n.IndexOf("arachno") >= 0) return 0x50FF60;
 		if (n.IndexOf("caco") >= 0) return 0xB050FF;
 		return 0xFF9838;
-	}
-
-	// Switched back to the sheets in mid game: the canvases go black, so no surface reads light twice.
-	ui void FieldClear()
-	{
-		if (!fInit) return;
-		fInit = false;
-		if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
-		if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
-		if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 512, 256, 0xFF000000); fCh.ClearTransform(); }      // (two wide: the numbers, and the sky's light)
-		if (fCr) { fCr.SetTransform(uXf); Fill(fCr, 0, 0, 256, 256, 0xFF000000); fCr.ClearTransform(); }
-		for (int k = 0; k < 4; k++) if (fCg[k]) { fCg[k].SetTransform(uXf); Fill(fCg[k], 0, 0, 512, 256, 0xFF000000); fCg[k].ClearTransform(); }      // (two pictures wide each: glow.zs, the edges)
 	}
 
 	// THE NUMBERS (RSTLHDR, 256 x 256), written when they change. Rows 4 to 249 are the glow's palette (glow.zs). Rows 250
@@ -500,12 +486,12 @@ extend class RSTL_Handler
 	ui transient Array<int> fPalList;               // the rooms of the glow cells near the eye
 	ui void NearList(Vector2 at, int n, int nt, int ngl, int nsec)
 	{
-		fNearOk = true; fNearF = fldSerial; fNearR = rmSerial; fNearG = glSerial; fNearN = n + nt * 4099 + ngl * 65537;
+		fNearOk = true; fNearF = fldSerial; fNearR = rmSerial; fNearG = glSerial; fNearN = n + nt * 4099 + ngl * 65537 + (rstl_pools ? 1 << 29 : 0);
 		fNearX = at.x; fNearY = at.y;
 		for (int c = 0; c < 192; c++) fNow[c] = 1;
-		for (int s = 0; s < n; s++)
+		for (int s = 0; s < n && rstl_pools; s++)      // (Light On Floors off: none of them)
 		{
-			if (sVer[s] <= 0 || (sKey[s] & WALLBIT) || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
+			if (sVer[s] <= 0 || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
 			if (abs(sOx[s] + SHEET / 2 - at.x) > NEAR_R || abs(sOy[s] - SHEET / 2 - at.y) > NEAR_R) continue;
 			int cx = int(floor(sOx[s] / SHEET)) & 7, cy = (int(floor(sOy[s] / SHEET)) - 1) & 7;
 			fNow[cy * 8 + cx] += (s + 1) * 7919 + sVer[s] * 104729;
@@ -647,7 +633,7 @@ extend class RSTL_Handler
 		if (!fInit)
 		{
 			fInit = true;
-			fCv = TexMan.GetCanvas("RSTLFLD"); fCz = TexMan.GetCanvas("RSTLFLZ"); 
+			fCv = TexMan.GetCanvas("RSTLFLD");
 			fCh = TexMan.GetCanvas("RSTLHDR"); fCr = TexMan.GetCanvas("RSTLRML");
 			fCg[0] = TexMan.GetCanvas("RSTLGLF"); fCg[1] = TexMan.GetCanvas("RSTLGLC"); fCg[2] = TexMan.GetCanvas("RSTLGLS"); fCg[3] = TexMan.GetCanvas("RSTLGLX");
 			fGT = -1; fPal0.Clear(); fPal1.Clear(); fPalH.Clear(); OpenReset();
@@ -661,11 +647,10 @@ extend class RSTL_Handler
 			for (int c = 0; c < 192; c++) fSig[c] = 0;
 			fCell = -1;
 			if (fCv) { fCv.SetTransform(uXf); Fill(fCv, 0, 0, 512, 256, 0xFF000000); fCv.ClearTransform(); }      // (two pictures wide: the light, and since 2026-12-19 its heights in the right half)
-			if (fCz) { fCz.SetTransform(uXf); Fill(fCz, 0, 0, 256, 256, 0xFF000000); fCz.ClearTransform(); }
 			if (fCh) { fCh.SetTransform(uXf); Fill(fCh, 0, 0, 512, 256, 0xFF000000); fCh.ClearTransform(); }      // (two wide: the numbers, and the sky's light)
 			if (fCr) { fCr.SetTransform(uXf); Fill(fCr, 0, 0, 256, 256, 0xFF000000); fCr.ClearTransform(); }
 		}
-		if (!fCv || !fCz || !fCh || !fCr || !fCg[0] || !fCg[1] || !fCg[2] || !fCg[3]) return;
+		if (!fCv || !fCh || !fCr || !fCg[0] || !fCg[1] || !fCg[2] || !fCg[3]) return;
 		HeaderPaint();
 
 		// ---- the moving lights: the 4 nearest the eye, every tic there is one (and once more, to take the last away) ----
@@ -791,7 +776,7 @@ extend class RSTL_Handler
 		//      changed, nobody looks for changes). Until then every lamp sheet, room cell and glow cell of the map was gone over
 		//      every tic, and the glow of every room near the eye read again, though most tics nothing had moved.
 		int n = sKey.Size(), nt = rmBuilt ? rmTKey.Size() : 0, ngl = glKey.Size(), nsec = level.sectors.Size();
-		if (!fNearOk || fNearF != fldSerial || fNearR != rmSerial || fNearG != glSerial || fNearN != n + nt * 4099 + ngl * 65537
+		if (!fNearOk || fNearF != fldSerial || fNearR != rmSerial || fNearG != glSerial || fNearN != n + nt * 4099 + ngl * 65537 + (rstl_pools ? 1 << 29 : 0)
 			|| abs(cam.pos.x - fNearX) > NEAR_STEP || abs(cam.pos.y - fNearY) > NEAR_STEP) NearList(cam.pos.xy, n, nt, ngl, nsec);
 		fCh.SetTransform(uXf);
 		if (glowLogN - fLogAt > LOG_N || glowLogN < fLogAt) { for (int k = 0; k < fPalList.Size(); k++) PalRead(fPalList[k]); }
@@ -801,7 +786,7 @@ extend class RSTL_Handler
 		for (int k = (fPalList.Size() + 15) >> 4; k > 0; k--) { if (fRoll >= fPalList.Size()) fRoll = 0; PalRead(fPalList[fRoll++]); }
 		fCh.ClearTransform();
 		if (fCell >= 0 && fNow[fCell] != fSig[fCell]) fCell = -1;       // it changed while being painted: start it again
-		fCv.SetTransform(uXf); fCz.SetTransform(uXf); fCh.SetTransform(uXf); fCr.SetTransform(uXf);
+		fCv.SetTransform(uXf); fCh.SetTransform(uXf); fCr.SetTransform(uXf);
 		for (int k = 0; k < 4; k++) fCg[k].SetTransform(uXf);
 		OpenEnter();
 		while (budget > 0)
@@ -816,9 +801,9 @@ extend class RSTL_Handler
 				if (part == 0)
 				{
 					fList.Clear(); fA1.Clear(); fA2.Clear(); fA3.Clear();
-					for (int s = 0; s < n; s++)
+					for (int s = 0; s < n && rstl_pools; s++)
 					{
-						if (sVer[s] <= 0 || (sKey[s] & WALLBIT) || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
+						if (sVer[s] <= 0 || !(sRunCount[s] || (s < sRun3Count.Size() && sRun3Count[s]))) continue;
 						if (abs(sOx[s] + SHEET / 2 - fNearX) > NEAR_R || abs(sOy[s] - SHEET / 2 - fNearY) > NEAR_R) continue;
 						int cx = int(floor(sOx[s] / SHEET)) & 7, cy = (int(floor(sOy[s] / SHEET)) - 1) & 7;
 						if (cy * 8 + cx == at) { fList.Push(s); fA1.Push(0); fA2.Push(0); fA3.Push(0); }
@@ -897,7 +882,7 @@ extend class RSTL_Handler
 				fCell = -1;
 			}
 		}
-		fCv.ClearTransform(); fCz.ClearTransform(); fCh.ClearTransform(); fCr.ClearTransform();
+		fCv.ClearTransform(); fCh.ClearTransform(); fCr.ClearTransform();
 		for (int k = 0; k < 4; k++) fCg[k].ClearTransform();
 		fFills = uFills;
 	}

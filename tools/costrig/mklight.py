@@ -9,7 +9,10 @@ REP = {'CVARINFO.rstl': T + 'CVARINFO.txt', 'zscript/rstl/frames.zs': T + 'zscri
 for _d in ('rsqgd', 'rsqne'):
     for _f in sorted(os.listdir(T + 'pack/' + _d)): REP['zscript/%s/%s' % (_d, _f)] = T + 'pack/%s/%s' % (_d, _f)
 for _f in sorted(os.listdir(T + 'zscript/rstl')): REP['zscript/rstl/' + _f] = T + 'zscript/rstl/' + _f      # (all of the lighting's own scripts too)
-GONE = {'graphics/rsqne/RSNEBEAM.png', 'sprites/rsqne/RSNRA0.png'}
+# the menu rows, their tips and the canvas list are the repo's too, since the old way of drawing lamp light went (2026-12-22, his yes at 11:23)
+REP.update({'MENUDEF.rstl': T + 'MENUDEF.txt', 'language.rstltips': T + 'language.rstips', 'ANIMDEFS.rstl': T + 'ANIMDEFS.rstl'})
+GONE = {'graphics/rsqne/RSNEBEAM.png', 'sprites/rsqne/RSNRA0.png',
+        'GLDEFS.sheets', 'MODELDEF.rstl', 'TEXTURES.rstl', 'shaders/rstl/light.fp', 'models/rstl/quad.md3', 'textures/rstl/RSTLSKIN.png'}      # the old way: 40 flat models and their pictures
 MENU_OUT = [b'tip: Over each door, in red digits: how many monsters wait close behind it.', b'Option "Door Numbers", "rstl_doornums", "OnOff"']
 # the shaders: his, with every change made to tools/field/field.glsl since his pack was built (54a8cde9a) laid on: the source's own diff, each piece at the one
 # place in his world.fp and liquid.fp where its old text and the three lines round it stand, word for word (2026-12-22). A full rebuild needs the structure lane's inputs.

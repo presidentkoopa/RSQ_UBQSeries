@@ -160,13 +160,12 @@ extend class RSTL_Handler
 		if (rstl_nopaint == 3) return;      // TEST
 		// A LOADED GAME: the engine calls no map handler's WorldLoaded for one (static handlers only), so what the start of a map
 		// asks once is asked here (rebuild lane 2026-12-22: until then nothing of the field was painted after a load)
-		if (!fldWorld) FieldAsk();
+		if (!fldWorld) { FieldAsk(); OldSheets(); }
 		if (!rstl_on)
 		{
 			if (wasOn)
 			{
 				wasOn = false;
-				ReleaseAll(true);
 				for (int k = 0; k < lights.Size(); k++) if (lights[k]) lights[k].Destroy();
 				lights.Clear(); lightRec.Clear(); lightsOn = false;
 			}
@@ -203,16 +202,7 @@ extend class RSTL_Handler
 		if (jOn) JobStep();
 		if (++lightsAt >= 12) { lightsAt = 0; GiveLights(); }
 		}
-		// the field keeps the sky's light as geometry and the sheets as colour: on a switch between them every window
-		// sheet is worked out again
-		int fm = FieldMode() ? 1 : 2;
-		if (fm != lastFieldMode)
-		{
-			giveN++;
-			if (lastFieldMode) for (int p = 0; p < pwS.Size(); p++) if (sState[pwS[p]]) Stale(pwS[p]);
-			lastFieldMode = fm;
-		}
-		if (!(sk & 4)) { if (FieldMode()) GiveField(); else if (++sheetsAt >= 6) { sheetsAt = 0; GiveSheets(); } }
+		if (!(sk & 4)) GiveField();
 		if (!(sk & 8)) { DynTick(); RoomTick(); PlaneGlowTick(); TorchTick(); }      // rooms.zs, glow.zs, torch.zs
 		if (!(sk & 16)) { if (!(sk & 128)) DarkTick(); if (!(sk & 256)) FramesTick(); }      // dark.zs, frames.zs
 		if (!(sk & 32))
@@ -220,7 +210,6 @@ extend class RSTL_Handler
 		if (level.maptime % 70 == 23) ThingLamps();      // things.zs
 		if (level.maptime == 3 || level.maptime % 70 == 41) PackLightsOff();
 		if (level.maptime % 35 == 17) YieldCheck();
-		SheetTick();
 		}
 		if (rstl_debug)
 		{
@@ -228,18 +217,11 @@ extend class RSTL_Handler
 			workMs += dt; if (dt > workMax) workMax = dt;
 			if (level.maptime % 350 == 349)
 			{
-				int shown = 0, ready = 0, runs = 0;
-				for (int k = 0; k < SMAX; k++) if (tSheet[k]) shown++;
+				int ready = 0, runs = 0;
 				for (int s = 0; s < sKey.Size(); s++) if (sState[s]) { ready++; runs += sRunCount[s]; }
-				Console.Printf("RSTL t%d: %d lamps, %d sheets (%d worked out, %d runs, %d traces), %d shown, %d dynamic lights, %.3f ms a tic (worst %.2f)",
-					level.maptime, nLamps, sKey.Size(), ready, runs, traceN, shown, lightsOn ? lights.Size() : 0, workMs / 350, workMax);
+				Console.Printf("RSTL t%d: %d lamps, %d sheets (%d worked out, %d runs, %d traces), %d dynamic lights, %.3f ms a tic (worst %.2f)",
+					level.maptime, nLamps, sKey.Size(), ready, runs, traceN, lightsOn ? lights.Size() : 0, workMs / 350, workMax);
 				workMs = 0; workMax = 0;
-				// the sheets shown now: which, at what alpha, a window's (w) or a lamp's
-				String sh = "";
-				for (int k = 0; k < SMAX; k++)
-					if (tSheet[k] && tAct[k]) sh = sh .. String.Format(" %d%s:%.2f", tSheet[k] - 1, sLamp0[tSheet[k] - 1] < 0 ? "w" : "", tAct[k].alpha);
-				let pm = players[consoleplayer].mo;
-				if (pm) Console.Printf("RSTL shown at %.0f %.0f:%s", pm.pos.x, pm.pos.y, sh);
 			}
 		}
 	}
