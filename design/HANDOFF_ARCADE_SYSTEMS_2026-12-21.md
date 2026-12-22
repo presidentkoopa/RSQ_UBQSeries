@@ -339,6 +339,22 @@
 >   cut at 58.55 s and looped from 12.47 s inside its own repeat (LOOP_START, LOOP_END; the waves match 0.98). Not heard by anyone yet.
 > - Rig: `SLOW=6` before `work/agent_cont/shots.sh` slows the clock the game sees (LD_PRELOAD shim), so a film has about 40 pictures a
 >   game second. The real grip button was not pressed on the rig (its made up hand sets the grip itself).
+> - **2026-12-22, 09:05 to 09:14, the owner's next jobs, in his words.** STAT WALL (after his BOARD CHECK render): "the room
+>   can track player stats, stuff per weapon, damage taken... consider this an art project... spawn the player in front of it,
+>   animate it filling bars... the icons at the botom could be our babel or bdxmve monsters seeing which ones we've killed and
+>   how many". A concept film and two pictures were sent 09:09; not built, no answer yet. HALLWAYS (posters of render 20, neon
+>   of render 15): "remember we have GITD and the neon shader could really kickass in this tiny room if we build enough steps and
+>   details in the walls", "or floor or ceiling". WEAPON BENCH: "look at mod RSQ GBOVR", "a fun interface in the break room where
+>   you could better examine your weapons? we don't want to distract the player but the room can't be too boring" (offered: a
+>   bench; RSQGB_Service gives level, xp, xp.next, upgrades of any gun; everything sleeps until walked up to). STAFF ROLL: "get
+>   rid of the sloppy jargon at the bottom AND THE GAMES THAT RAISED US", "we can get an agent on it, yes agent" (one agent,
+>   branch `arcade-staff-roll`). RADIO: "choose Synth of Yamaha or OG Map Music for next map. maybe support up to six music
+>   mods? or is ther eno limit... use the tune knob to selec station or just touch it. the meter at the top can be an
+>   oscilliscope, and the map can pulse in rhythim... we always hear our PSIV music unless the player goes to the radio and makes
+>   a change, then their selection takes over and that music mod contoinuies on the enxt map, but when we load into our map it is
+>   always ours at first". Answered: no limit (`Wads.GetLumpContainer` groups songs by file, so each pack is a station); packs that
+>   replace the same lump name: only the last loaded is reachable; a script can't hear the music, so the scope and pulse need
+>   `song_reader/beat_reader.py`'s table (ours: the real wave, baked).
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
