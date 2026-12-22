@@ -80,6 +80,14 @@
 >   words, a Pick column (A, B, C, Mine, Cut it) and a column for his own wording. Sources: the Radiant Silvergun disc
 >   (primary), the Sega ST-V, NAOMI, Neo Geo, Capcom, Williams and NBA Jam manuals, the Smash TV voice rip. The sheet
 >   is his, not in this repo. **No on-screen text is final until he has picked it there.**
+> - **Owner, 19:56 (newest): "pick a body whatever and get quest out of the player facing things."** The body is
+>   **RSQ Avatar as it is** (branch `rsq-avatar`, the pieces cut from pechenko_doomslayer): it is the body the series
+>   ships, its pieces are rigid and already pose on this engine, and the title then shows what the player wears. The
+>   body question is closed. QUEST: no menu, language string, map name or screen in any mod says "Quest" as part of our
+>   name (checked by search; "Quest" in Gore and Visual Rewards is the headset setting, which stays). The name with
+>   QUEST survives only in CREDITS.txt and README files and in code comments, which were not changed here. The title
+>   menu's rows as he listed them: NEW GAME, LOAD GAME, OPTIONS, CREDITS, QUIT, and a row for the training room
+>   (Controls' RSQCLASS, already an episode in New Game).
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
