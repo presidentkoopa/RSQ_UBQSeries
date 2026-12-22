@@ -72,6 +72,9 @@
 >   and waiting, no bar. The firesticks are gone; the tech lamps stay. The title's plinth is on the stair's first slab,
 >   in the camera's view. A title screen mock-up was sent (the real title map, the proof-2 marine on the plinth, the thin
 >   letters): a picture, not in the pack.
+> - **Owner, 19:49 (newest): "DROP THE WORD QUEST".** The title screen reads RADIANT SILVERGUN (the mock-up was redone).
+>   Whether the series' own name (Radiant Silvergun Quest, the RSQ prefixes, the Options menu's heading) changes too has
+>   not been asked or answered: nothing else was renamed.
 > - Deliveries: the economy notes say `Desktop\RSQTEST` and that `Desktop\TEST` is retired. Section 5 below says TEST. Not
 >   yet confirmed by him for this lane.
 
