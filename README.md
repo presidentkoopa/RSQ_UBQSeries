@@ -664,6 +664,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 |---|---|
 | [RSQ_TacticalRig.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3) | Your guns on your body: six holsters on hips, chest and shoulders, a grenade spot, a keyring and an ammo pouch on the belt, spots for the saber, the whip and the flare, and cigarettes in a chest pocket. |
 | [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) | **New, untested in a headset.** A whole body: torso, arms, gauntlet hands, legs, and a head in mirrors, with RSQ Tactical Rig built in. Load it instead of RSQ_TacticalRig.pk3, never beside it. |
+| [RSQ_Avatar_BD22.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_BD22.pk3) | **New, untested in a headset.** An add-on: BD22 VR Reloaded's guns in the Avatar's own hands. Load after BD22 VR Reloaded and RSQ_Avatar.pk3; BD22 VR Reloaded is not changed. [What it is and what was checked](Avatar/bd22/README.md). |
 
 **Hands**
 

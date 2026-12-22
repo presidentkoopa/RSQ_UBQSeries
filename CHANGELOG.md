@@ -3,6 +3,17 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-21 RSQ Avatar for BD22 VR Reloaded (add-on, rig-run, not headset tested)
+
+- New `pk3/RSQ_Avatar_BD22.pk3`: BD22 VR Reloaded's guns in the Avatar's own hands. It carries the suit's hand in each
+  of BD22's 138 hand frames under BD22's own model names, the suit's skin under BD22's hand skin's name, and a script
+  that tells the Avatar where each hand's wrist is tic by tic. BD22 VR Reloaded is not changed. Avatar/bd22/README.md.
+- `Avatar/tools/bd22_solve.py` reads BD22's hand frames back as data (palm placement and fifteen finger turns a frame;
+  worst point 3.3 mm off); `tools/bake.py` writes the suit's hand in each; `tools/bd22_pack.py` builds and checks the pk3.
+- RSQ Avatar: a new hook, `RSQAV_WristSource`, for a set whose hands move from tic to tic (Avatar/docs/FOR_WEAPON_SETS.md).
+  With no such set loaded nothing changes. `pk3/RSQ_Avatar.pk3` rebuilt.
+- Rig: twelve BD22 weapons, the other hand brought to the rifle, the pistol fired, the Avatar alone. No headset.
+
 ## 2026-12-21 RSQ Avatar: the hand a gun draws
 
 - **New: `models/rsqav/held_hand.md3`.** The engine draws a held weapon over everything in the world, so a hand that is

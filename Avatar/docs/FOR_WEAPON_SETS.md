@@ -71,3 +71,18 @@ mirror) and brings the forearm to that wrist.
   not limited to what an arm can do.
 - **The other bodies** (Simon Belmont in RSQ_Castlevania, Little Mac in SuperPunchOut, Jones in RSQ_Jones) carry their
   own copy of the Avatar and their own held hand, made the same way.
+
+## A set whose hands move
+
+A wrist line is one place a class. A set that draws its hands somewhere else from one moment to the next makes a class
+on `RSQAV_WristSource` instead (`zscript/rsqav/handler.zs`), in its own pk3 loaded after RSQ Avatar:
+
+    class MySetHands : RSQAV_WristSource
+    {
+        override int, Vector3 Wrist(PlayerInfo p, int role) { ... }
+    }
+
+`role` 0 is the gun hand, 1 the other. Answer 0 for "nothing to say"; 1 with the wrist in centimetres in that hand's own
+controller's frame; 2 with the wrist in the OTHER hand's controller's frame (a hand brought to the gun). The body asks
+every tic, hides its own hand there and runs the forearm to the wrist it was given. The first set to do this is
+[BD22 VR Reloaded](../bd22/README.md).

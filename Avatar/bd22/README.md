@@ -53,9 +53,24 @@ shorter than BD22's. Each grip is closed onto the handle the same way the Avatar
 | Every hand BD22's MODELDEF draws (127 sprite frames) is in the add-on | yes, the packer stops if not |
 | Loads with Brutal Doom + BD22 VR Reloaded 3.0.6.16 + RSQ Avatar, no script errors | yes, rig |
 | Rifle in the right hand, free left hand: one hand each, forearm meets it | yes, rig (picture above) |
+| Twelve weapons drawn one after another (pistol, shotgun, super shotgun, minigun, rocket launcher, plasma gun, BFG, chainsaw, revolver, SMG, rifle, assault shotgun): the suit's hand on the grip, the forearm to it | yes, rig (picture below) |
+| The other hand brought to the rifle with grip held: BD22 moves its left hand onto the gun, the suit's left hand is there instead and the left arm follows it | yes, rig (picture below) |
+| Pistol fired: no script errors | yes, rig |
+| RSQ Avatar without the add-on, with and without a test gun: as before | yes, rig |
 
-**Not checked yet:** a headset; every gun one by one; the other hand on the gun; reloads; two guns; left-handed play.
-When a reload moves a hand along the gun, BD22 moves the hand's layer and the arm does not follow that part yet: the
-arm goes to where the hand rests.
+![twelve guns](rig_twelve_guns.png)
+
+Left: BD22's own two hands on the rifle. Right: the same moment with the add-on.
+
+![two hands](rig_two_hands.png)
+
+**Not checked yet:** a headset; the weapons not in the list above; reloads (the hand holding a magazine or a shell);
+two guns at once; left-handed play.
+
+Known:
+- When a reload moves a hand along the gun, BD22 moves the hand's layer. The arm does not follow that part yet: it
+  goes to where the hand rests.
+- Seen from some sides the hand's open wrist shows dark where the forearm meets it at an angle.
+- The suit's blue armour look and low-health pulse colour the body, not these hands: BD22 picks the hands' skin.
 
 The poses are BD22's own. The ones the owner called bad on some guns are the same poses here, in a different hand.
