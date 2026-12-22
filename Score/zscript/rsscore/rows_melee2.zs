@@ -7,7 +7,7 @@
 // What they read from RSQ Melee, by NAME (RSQML_Service, Melee/zscript/rsqml/service.zs; 0 is always "no", so an older
 // Melee that answers 0 to what it does not know can never pay one):
 //   "guarded"        Rope-a-Dope        "barrel.kicked"   Field Goal          "headlock.by"   Meat Shield, Human Shield
-//   "headlock.shield" Human Shield      "fear"            Red Mist            "punch.star"    Star Punch
+//   "headlock.shield" Human Shield      "fear"            Red Mist
 // and from what Score already keeps: the kill's tool and tags (the ledger, combo.zs), Multi-Kill's count (rows.zs).
 // ============================================================================
 
@@ -18,8 +18,8 @@ class RS_Melee2Seed play
 		static const String rows[] =
 		{
 			"RS_RowM2_Swatted", "RS_RowM2_RopeADope", "RS_RowM2_Seismic", "RS_RowM2_OutOfMyWay", "RS_RowM2_FullRelease",
-			"RS_RowM2_MeatShield", "RS_RowM2_HumanShield", "RS_RowM2_FieldGoal", "RS_RowM2_SeeingStars", "RS_RowM2_Meteor",
-			"RS_RowM2_StarPunch", "RS_RowM2_DownForTheCount", "RS_RowM2_BareKnuckle", "RS_RowM2_RedMist"
+			"RS_RowM2_MeatShield", "RS_RowM2_HumanShield", "RS_RowM2_FieldGoal", "RS_RowM2_SeeingStars",
+			"RS_RowM2_DownForTheCount", "RS_RowM2_BareKnuckle", "RS_RowM2_RedMist"
 		};
 		for (int i = 0; i < rows.Size(); i++) into.Push(rows[i]);
 	}
@@ -174,26 +174,6 @@ class RS_RowM2_SeeingStars : RS_ScoreBonus
 		}
 		return 0.0;
 	}
-}
-
-// E10 METEOR: a monster your uppercut launched came down on this one and killed it (Gun Bonsai VR's Meteor node; Melee
-// tags the blow "meteor" before it lands).
-class RS_RowM2_Meteor : RS_ScoreBonus
-{
-	const MULT = 0.4;
-	override int Family() const { return FAM_MELEE; }
-	override String DisplayName() const { return "Meteor"; }
-	override double Evaluate(RS_ScoreEvent ev) { return (ev.killer && RS_Melee.Tagged(ev, "meteor")) ? MULT : 0.0; }
-}
-
-// E11 STAR PUNCH: the gloves' Star Punch (Gun Bonsai VR, SuperPunchOut's) kills it. A big moment.
-class RS_RowM2_StarPunch : RS_ScoreBonus
-{
-	const MULT = 0.5;
-	override int Family() const { return FAM_MELEE; }
-	override String DisplayName() const { return "Star Punch"; }
-	override double Evaluate(RS_ScoreEvent ev) { return (RS_Rows.GloveKill(ev) && RS_Rows.Punch(ev, "punch.star") == 1) ? MULT : 0.0; }
-	override bool BigMoment(RS_ScoreEvent ev, double paid) const { return paid > 0; }
 }
 
 // E12 DOWN FOR THE COUNT: a monster your Rifle Butt shove knocked down (Gun Bonsai VR; Melee's butt.knockdown tag) is

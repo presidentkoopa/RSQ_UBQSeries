@@ -52,7 +52,7 @@ same kill.
 - **Boomerang** (Melee): a throw that killed on its way out kills again on its way home. ×0.5, a big moment.
 - **Ground Down** (Melee): the thrown disc stuck in a tough monster and ground it to death. ×0.3.
 - **Heavy Swing** (Melee): Brutal Doom VR's hard swing: the second blow of the swing killed ×0.15, the third ×0.3 (a big moment).
-- **Choked** (Melee): the Force grip's choke, or RSQ Melee's Chokehold. ×0.3.
+- **Choked** (Melee): the Force grip's choke. ×0.3.
 - **Slammed** (Melee): a body flung from the Force grip died hitting something. ×0.5, a big moment.
 - **Juggle** (Melee): a melee kill of a monster in the air that you put there in the last 2 s. ×0.3.
 - **Boot** (Melee): Brutal Doom's kick, head kick or stomp. ×0.2.
@@ -257,8 +257,6 @@ All Melee family.
 - **Human Shield** (Daring): a kill while your off hand holds a monster as a shield. ×0.3.
 - **Field Goal** (Melee): the blast of a barrel your uppercut kicked. ×0.5.
 - **Seeing Stars** (Melee): a monster a Heavy Hands punch froze, killed within a second. ×0.3.
-- **Meteor** (Melee): a monster your uppercut launched came down on it. ×0.4.
-- **Star Punch** (Melee): the gloves' Star Punch. ×0.5, a big moment.
 - **Down for the Count** (Melee): a monster your Rifle Butt knocked down, killed within 3 s. ×0.35.
 - **Bare Knuckle** (Daring): a glove kill with RSQ Melee's Slappers Only on. ×0.15.
 - **Red Mist** (Style): a shotgun kill in your F.E.A.R. slow motion on a monster you did not shove. ×0.35.
@@ -381,7 +379,6 @@ Doom's kick.
 - Flog: Headlock → Wide Swing (×0.5)
 - Title Belt: Headlock → punch or kick · on a champion (×0.6)
 - Bouncer: Headlock → punch or kick → shotgun (×0.9)
-- Choke and Cut: Headlock → Chokehold → saber cut (×0.9)
 - Slam and Blam: Headlock → Headlock Slam → shotgun (×0.9)
 - Clay Toss: Headlock toss → shotgun (×0.5)
 - Ground and Pound: Headlock Slam → punch (×0.5)

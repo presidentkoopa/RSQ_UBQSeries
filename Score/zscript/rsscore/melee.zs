@@ -83,7 +83,6 @@ class RS_Melee play
 		MK_SHOVE,      // the gun-butt shove, BD22 VR's butt strike, the pistol whip: one move, the gun hand
 		MK_POUND,      // Melee's two-fist Ground Pound, Clear Out, the Guard's release: a shockwave, not a fist
 		MK_THROW,      // a body or thing thrown by hand: the Headlock toss, a rig gun, a held object swung
-		MK_CHOKE,      // the Headlock's Chokehold
 		MK_GRENADE,    // a grenade's blast: not melee at all (no melee row pays it)
 	}
 
@@ -116,7 +115,6 @@ class RS_Melee play
 		if (t == "pound" || t == "clearout" || t == "guard.release") return MK_POUND;
 		if (t == "headlock.throw" || t == "throw.gun") return MK_THROW;
 		if (t == "grab.swing") return MK_FIST;   // a held thing swung into it: a blow of the arm (Clubbed, rows.zs)
-		if (t == "headlock.choke") return MK_CHOKE;
 		if (pre == "grenade") return MK_GRENADE;
 		return MK_NONE;   // a shot, a returned shot, a Distance Grab throw, a hold: not melee
 	}
@@ -591,7 +589,6 @@ class RS_Bonus_Choked : RS_ScoreBonus
 	override String DisplayName() const { return "Choked"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
-		if (RS_Melee.Kind(ev) == RS_Melee.MK_CHOKE) return MULT;   // the Headlock's Chokehold (11-03, sheet X3)
 		if (RS_Melee.Kind(ev) != RS_Melee.MK_FORCE || ev.damageType != 'Force') return 0.0;
 		int fl = RS_ScoreShots.KillFlags(ev.victim);
 		return (fl >= 0 && (fl & DMG_NO_PAIN)) ? MULT : 0.0;

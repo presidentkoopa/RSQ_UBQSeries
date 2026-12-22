@@ -39,7 +39,6 @@ class RS_Tool play
 		if (id == "swat.back")   return "swat";
 		if (id == "parry")       return "guard.parry";
 		if (id == "slam")        return "headlock.slam";
-		if (id == "choke")       return "headlock.choke";
 		if (id == "whip.pistol") return "shove";          // the Pistol Whip: one move with the gun-butt shove and BD22's butt strike
 		// the rig and Distance Grab
 		if (id == "gun.toss")    return "throw.gun";      // a gun.* id would join the group gun (C's gun.throw)
@@ -137,7 +136,7 @@ class RS_Tool play
 			|| t == "whip.crack"      // the Whip's Wide Swing (its Ground Crack, whip.ground, deals no blow)
 			|| t == "hook.kick"       // the Grapple's kick (its air spike, hook.spike, is an explosion)
 			|| pre == "glove" || t == "shove" || t == "guard.release" || t == "pound" || t == "clearout"
-			|| t == "headlock.throw" || t == "headlock.slam" || t == "headlock.choke" || t == "headlock.launch"
+			|| t == "headlock.throw" || t == "headlock.slam" || t == "headlock.launch"
 			|| t == "grab.swing" || pre == "blade" || t == "punch" || t == "kick" || t == "fatality";
 	}
 

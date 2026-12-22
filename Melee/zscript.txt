@@ -16,7 +16,7 @@ version "4.14"
 #include "zscript/rsqml/splat.zs"
 #include "zscript/rsqml/barrelfly.zs" // the launched barrel: an uppercut or a gun-butt shove sends it to the monster the trigger painted
 #include "zscript/rsqml/barrelaim.zs" // point and throw, any blow, the landing ring and the target word (owner 2026-12-12)
-#include "zscript/rsqml/launch.zs"    // the uppercut's launch: Launcher, Meteor (GBOVR_TREES.md 4.1 A)
+#include "zscript/rsqml/launch.zs"    // the uppercut's launch: its flight is marked (RSQ Score's Air Combo)
 #include "zscript/rsqml/gestcopy.zs"  // RSQML_GCopy: Melee's own two-hand reader (tools/gestcopy)
 #include "zscript/rsqml/pound.zs"     // Ground Pound's eye candy: cracks, rocks, the dust wall (Melee/tools/groundpound)
 #include "zscript/rsqml/twohand.zs"   // Ground Pound and Clear Out, read by Melee's own two-hand reader (4.1 A)

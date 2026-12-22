@@ -6,9 +6,7 @@
 //   SHIELD  Human Shield (an option, off): held as long as the grip is (a minute at most), turned to face away from you.
 //           With RSQ Gun Bonsai VR it is the off glove's Human Shield node instead (GBOVR_TREES.md 4.1 E): level 1 that hold;
 //           2 it takes the shots meant for you from its side (guard.zs RSQML_Body); 3 those hurt it x1.5.
-//   THE GRAPPLER'S NODES (Gun Bonsai VR, the off glove): Heavier Headlock (heavier monsters, + Distance Grab's Iron Grip),
-//           Throw Into (the throw hits harder; Melee's own toss bends onto a monster), Chokehold (a held monster is
-//           hurt every second).
+//   THE GRAPPLER'S NODE (Gun Bonsai VR, the off glove): Throw Into (the throw hits harder; Melee's own toss bends onto a monster).
 //   THROW   HOLD AND RELEASE (owner 2026-12-14, as Half-Life: Alyx: "release, not speed alone"): holding the off grip
 //           carries the monster and NEVER throws it, whatever the hand does. LETTING GO of the grip mid-swing throws it,
 //           read as the series' release velocity at the let-go (RSQML_Throw.Read, as RSQ ShieldSaw's hold-and-release and
@@ -31,7 +29,6 @@
 class RSQML_Headlock : StaticEventHandler
 {
 	bool gripDown[MAXPLAYERS];
-	int holdStart[MAXPLAYERS];   // the tic the hold began (Chokehold's seconds)
 	Actor collar[MAXPLAYERS];
 	int collarEnd[MAXPLAYERS], collarPing[MAXPLAYERS];
 	int punches[MAXPLAYERS];      // blows the holder has landed on the held monster this hold (extra blood)
@@ -121,14 +118,6 @@ class RSQML_Headlock : StaticEventHandler
 		if (!ok) return null, -1;
 		double nearU = Num("rsqml_headlock_reach", 0.30) * RSQML.UnitsPerMetre();
 		double maxMass = Num("rsqml_headlock_mass", 400.0);
-		// HEAVIER HEADLOCK (Gun Bonsai VR, the off glove): its cap, with Distance Grab's Iron Grip adding on top
-		int hhLv = RSQML.GrappleLevel(pmo, "HeavierHeadlock");
-		if (hhLv > 0)
-		{
-			maxMass = max(maxMass, RSQML.Num("HeavierHeadlock.mass", hhLv, 0, 600));
-			let gb = RSQML.GB();
-			if (gb) maxMass += 100 * gb.GetInt("plevel", "IronGrip", 0, 0, pmo);
-		}
 		double ps = RSQML.Stretch();
 		Actor best = null;
 		double bestD = 1e9;
@@ -256,7 +245,6 @@ class RSQML_Headlock : StaticEventHandler
 		bool shield = ShieldOn(pmo);
 		collarEnd[n] = level.maptime + (shield ? 60 * TICRATE : int(Num("rsqml_headlock_secs", 3.0) * TICRATE));
 		collarPing[n] = 0;
-		holdStart[n] = level.maptime;
 		punches[n] = 0;
 		comboN[n] = 0;
 		flinchEnd[n] = 0;
@@ -348,14 +336,6 @@ class RSQML_Headlock : StaticEventHandler
 			// (a freezetics that stands still, with NOGRAVITY / FORCEINFIGHTING borrowed) as "held".
 			a.freezetics = 2;
 			Flinch(n, a);
-			// CHOKEHOLD (Gun Bonsai VR, the off glove): hurt every second it is held, paid to that glove
-			int chLv = RSQML.GrappleLevel(p.mo, "Chokehold");
-			if (chLv > 0 && level.maptime > holdStart[n] && (level.maptime - holdStart[n]) % TICRATE == 0)
-			{
-				RSQML.Touch("choke", p.mo, a);
-				a.DamageMobj(RSQML.Blow(p.mo, RSQML.OffGlove(p.mo), a.pos), p.mo, int(RSQML.Num("Chokehold.damage", chLv, 0, 3)), 'Melee', DMG_THRUSTLESS);
-				if (!a || a.health <= 0) { EndCollar(n); continue; }
-			}
 			// RSQ Score: "grab.hold" touched it (kept alive every 2 s so its 3 s chain gap never breaks it)
 			if (level.maptime >= collarPing[n])
 			{
@@ -529,7 +509,7 @@ class RSQML_Headlock : StaticEventHandler
 		flinchEnd[n] = level.maptime + FLINCH_TICS;
 		if (t.health > 0) Flinch(n, t);
 		if (t.bNoBlood || !Flag("rsqml_headlock_blood", true)) return;
-		if (e.Inflictor && e.Inflictor.GetClassName() == 'RSQML_GloveBlow') return;   // a Chokehold squeeze, not a punch
+		if (e.Inflictor && e.Inflictor.GetClassName() == 'RSQML_GloveBlow') return;   // a shockwave or a thrown gun, not a punch
 		punches[n]++;
 		double extra = punches[n] == 1 ? 0.3 : punches[n] == 2 ? 0.6 : 1.0;
 		int amt = max(1, int(e.Damage * extra + 0.5));

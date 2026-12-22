@@ -8,7 +8,7 @@
 //   Doom's fists, BD22 VR's free off fist, Doom's Fist, an empty hand: gloves.zs FistInflictor), with the same record
 //   GetInt "punch.kind"       the glove's last punch: 0 jab, 1 hook, 2 uppercut; -1 not a glove
 //   GetInt "punch.body"       1 landed below the chest            GetInt "punch.counter"  1 into an attack wind-up
-//   GetInt "punch.star"       0 (the Star Punch is gone, 12-22)    GetInt "punch.chain"    One-Two: alternating hits in a row
+//   GetInt "punch.chain"    One-Two: alternating hits in a row
 //   GetInt "punch.hand"       0 main, 1 off
 //   GetInt "punch.height"     where the glove met it, permille of the body's height from its feet (Headshot)
 //   GetInt "punch.kinds"      this player's punches inside 1 s, oldest first, digits kind + 1 (jab, jab, hook = 112)
@@ -20,7 +20,7 @@
 //                             stands down for it); 0 not
 //   GetInt "headlock.holding" objectArg = a monster: 1 while a Headlock holds it
 //   GetInt "returned.by"      objectArg = a missile: which hand sent it back at its shooter: 0 a punch (Hadouken, a punched
-//                             bullet), 1 Swat Back, 2 the Guard's reflect, 3 a plain swat (aside; since 2026-11-27 any fist's, it was the open palm's); -1 not one of ours (RSQ Score, 11-03)
+//                             bullet), 3 a plain swat (aside; since 2026-11-27 any fist's, it was the open palm's); -1 not one of ours (RSQ Score, 11-03)
 //   GetInt "launch.age"       objectArg = a monster, intArg = a player number: tics since that player's uppercut launched
 //                             it, while it is still off the floor; -1 not (RSQ Score's Air Combo, launch.zs)
 //   GetInt "autopunch"        objectArg = a monster, intArg = a player number, doubleArg = a damage share: that player's
@@ -129,7 +129,6 @@ class RSQML_Service : Service
 				if (request == "punch.kind") return g.lastKind;
 				if (request == "punch.body") return g.lastBody ? 1 : 0;
 				if (request == "punch.counter") return g.lastCounter ? 1 : 0;
-				if (request == "punch.star") return 0;
 				if (request == "punch.chain") return g.lastChain;
 				if (request == "punch.hand") return g.lastHand;
 				if (request == "punch.kinds") return g.lastKinds;
@@ -144,7 +143,6 @@ class RSQML_Service : Service
 			if (request == "punch.kind") return f.lastKind;
 			if (request == "punch.body") return f.lastBody ? 1 : 0;
 			if (request == "punch.counter") return f.lastCounter ? 1 : 0;
-			if (request == "punch.star") return 0;
 			if (request == "punch.chain") return f.lastChain;
 			if (request == "punch.hand") return f.lastHand;
 			if (request == "punch.kinds") return f.lastKinds;

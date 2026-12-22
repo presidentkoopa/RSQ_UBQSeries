@@ -101,14 +101,12 @@ Commit read: d66896944 (2026-11-27), then the working tree of the same day over 
 | H93 | Kill another monster while your off hand holds one as a Human Shield | rows_melee2.zs:128, rows_melee2.zs:130, rows_melee2.zs:132, rows_melee2.zs:133 | RS_RowM2_HumanShield.Evaluate |
 | H94 | Kick a barrel with an uppercut; its blast kills | rows_melee2.zs:143, rows_melee2.zs:145, rows_melee2.zs:147, rows_melee2.zs:148 | RS_RowM2_FieldGoal.Evaluate |
 | H95 | Land a Heavy Hands punch, then kill that monster within 1 s | rows_melee2.zs:158, rows_melee2.zs:160, rows_melee2.zs:161, rows_melee2.zs:163, rows_melee2.zs:164 | RS_RowM2_SeeingStars.Evaluate |
-| H96 | Launch a monster with an uppercut so that it comes down on another and kills it | rows_melee2.zs:181, rows_melee2.zs:183, rows_melee2.zs:185, rows_melee2.zs:186 | RS_RowM2_Meteor.Evaluate |
-| H97 | Kill with a Star Punch | rows_melee2.zs:190, rows_melee2.zs:192, rows_melee2.zs:194, rows_melee2.zs:195 | RS_RowM2_StarPunch.Evaluate |
 | H98 | Knock a monster down with the Rifle Butt shove, then kill it inside the chain's 3 s | rows_melee2.zs:201, rows_melee2.zs:203, rows_melee2.zs:205, rows_melee2.zs:206 | RS_RowM2_DownForTheCount.Evaluate |
 | H99 | Kill with a glove while Slappers Only is on | rows_melee2.zs:210, rows_melee2.zs:212, rows_melee2.zs:214, rows_melee2.zs:215 | RS_RowM2_BareKnuckle.Evaluate |
 | H100 | Kill with a shotgun in your F.E.A.R. window a monster you did not shove | rows_melee2.zs:226, rows_melee2.zs:228, rows_melee2.zs:230, rows_melee2.zs:231 | RS_RowM2_RedMist.Evaluate |
 | H101 | Knock a monster into a wall so that the wall kills it (a punch, or the shield's slam) | rows.zs:1231, rows.zs:1233, rows.zs:1235, rows.zs:1236 | RS_Row_WallSplat.Evaluate |
 | H102 | Throw a monster out of the Headlock so that it strikes and kills another | hook.zs:84, hook.zs:86, hook.zs:88, hook.zs:89 | RS_Bonus_Bowling.Evaluate |
-| H103 | Choke a monster to death with the Force grip, or with the Headlock's Chokehold | melee.zs:587, melee.zs:589, melee.zs:591, melee.zs:592 | RS_Bonus_Choked.Evaluate |
+| H103 | Choke a monster to death with the Force grip | melee.zs:587, melee.zs:589, melee.zs:591, melee.zs:592 | RS_Bonus_Choked.Evaluate |
 | H104 | Fling a body out of the Force grip so that it dies hitting something | melee.zs:604, melee.zs:606, melee.zs:608, melee.zs:609 | RS_Bonus_Slammed.Evaluate |
 | H105 | Force pull a monster, then kill it with a melee blow within 2 s | melee.zs:654, melee.zs:656, melee.zs:658, melee.zs:659 | RS_Bonus_PulledIn.Evaluate |
 | H106 | Kill with a saber cut or throw while a saber is lit in each hand | melee.zs:670, melee.zs:672, melee.zs:674, melee.zs:675 | RS_Bonus_TwinBlades.Evaluate |
@@ -316,7 +314,6 @@ Each named combo is one line of the two tables. The words of the legend above th
 | K53 | Flog: grab.hold > whip.crack, 0.5 | combos.zs:71 | RS_ComboTable.Add |
 | K54 | Title Belt: grab.hold > hands \| champ, 0.6 | combos.zs:72 | RS_ComboTable.Add |
 | K55 | Bouncer: grab.hold > hands > gun.shotgun, 0.9 | combos.zs:73 | RS_ComboTable.Add |
-| K56 | Choke and Cut: grab.hold > headlock.choke > saber.cut, 0.9 | combos.zs:74 | RS_ComboTable.Add |
 | K57 | Slam and Blam: grab.hold > headlock.slam > gun.shotgun, 0.9 | combos.zs:75 | RS_ComboTable.Add |
 | K58 | Clay Toss: headlock.throw > gun.shotgun, 0.5 | combos.zs:76 | RS_ComboTable.Add |
 | K59 | Ground and Pound: headlock.slam > glove, 0.5 | combos.zs:77 | RS_ComboTable.Add |

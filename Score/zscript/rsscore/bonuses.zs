@@ -344,7 +344,7 @@ class RS_Bonus_Brawler : RS_ScoreBonus
 		// shot, whatever the other hand holds (an off-hand gun kill with the gloves up is a shot)
 		int mk = RS_Melee.Kind(ev);
 		if (mk == RS_Melee.MK_HOOK || mk == RS_Melee.MK_WHIP || mk == RS_Melee.MK_SHOVE || mk == RS_Melee.MK_POUND
-			|| mk == RS_Melee.MK_THROW || mk == RS_Melee.MK_CHOKE || mk == RS_Melee.MK_GRENADE) { return 0.0; }
+			|| mk == RS_Melee.MK_THROW || mk == RS_Melee.MK_GRENADE) { return 0.0; }
 		if (RS_Physical.ShotKind(ev) != RS_Physical.SHOT_NONE) { return 0.0; }
 		if (!m_built) { BuildTable(); }
 

@@ -116,14 +116,12 @@ Score has no keys. It watches your kills and names them. "Base" is the killed mo
 | Kill another monster while your off hand holds one as a Human Shield | **Human Shield** (Daring): +0.3 x base | RSQ Melee |
 | Kick a barrel with an uppercut; its blast kills | **Field Goal** (Melee): +0.5 x base | RSQ Melee |
 | Land a Heavy Hands punch, then kill that monster within 1 s | **Seeing Stars** (Melee): +0.3 x base | RSQ Melee |
-| Launch a monster with an uppercut so that it comes down on another and kills it | **Meteor** (Melee): +0.4 x base | RSQ Melee |
-| Kill with a Star Punch | **Star Punch** (Melee): +0.5 x base. A big moment | RSQ Melee |
 | Knock a monster down with the Rifle Butt shove, then kill it inside the chain's 3 s | **Down for the Count** (Melee): +0.35 x base | RSQ Melee |
 | Kill with a glove while Slappers Only is on | **Bare Knuckle** (Daring): +0.15 x base | RSQ Melee, its Slappers Only on |
 | Kill with a shotgun in your F.E.A.R. window a monster you did not shove | **Red Mist** (Style): +0.35 x base | RSQ Melee |
 | Knock a monster into a wall so that the wall kills it (a punch, or the shield's slam) | **Wall Splat** (Melee): +0.4 x base. A big moment on a monster of 400 health or more | RSQ Melee or RSQ ShieldSaw |
 | Throw a monster out of the Headlock so that it strikes and kills another | **Bowling** (Style): +0.5 x base. A big moment | RSQ Melee |
-| Choke a monster to death with the Force grip, or with the Headlock's Chokehold | **Choked** (Melee): +0.3 x base. Replaces Juggle | RSQ Saber or RSQ Melee |
+| Choke a monster to death with the Force grip | **Choked** (Melee): +0.3 x base. Replaces Juggle | RSQ Saber |
 | Fling a body out of the Force grip so that it dies hitting something | **Slammed** (Melee): +0.5 x base. Replaces Juggle. A big moment | RSQ Saber |
 | Force pull a monster, then kill it with a melee blow within 2 s | **Pulled In** (Melee): +0.3 x base | RSQ Saber |
 | Kill with a saber cut or throw while a saber is lit in each hand | **Twin Blades** (Melee): +0.2 x base | RSQ Saber |
@@ -327,7 +325,6 @@ A named combo is a row of the Combo Chain. Hit one monster with the steps in ord
 | Flog | `grab.hold > whip.crack` | +0.5 x base |
 | Title Belt | `grab.hold > hands \| champ` | +0.6 x base |
 | Bouncer | `grab.hold > hands > gun.shotgun` | +0.9 x base |
-| Choke and Cut | `grab.hold > headlock.choke > saber.cut` | +0.9 x base |
 | Slam and Blam | `grab.hold > headlock.slam > gun.shotgun` | +0.9 x base |
 | Clay Toss | `headlock.throw > gun.shotgun` | +0.5 x base |
 | Ground and Pound | `headlock.slam > glove` | +0.5 x base |
@@ -584,7 +581,7 @@ Score links to no other mod. It finds each one by a service, class or setting na
 | RSQ Tactical Rig | Score asks `RSQTR_RigService`: `rig.drawtic` and `rig.drawn`, for each hand. It reads the Rig's touches `gun.toss` (as the tool throw.gun) and `boomerang.gun` |
 | RSQ SlowMo | Score asks `RSQSM_Service`: `slowmo.active`, `trigger.auto`, `trigger.score`, `scale`, `active`, `running`, `down.hold`, `countdown.bottom`, and `start.reward` with `life.up` (2500 ms, on a life from the bar) or `life.used` (5000 ms, on a life spent). It sends the network event `rsm_pulse` and reads SlowMo's setting `rsm_ramp_in`. While SlowMo's DOWN holds you, no Score life is spent. It reads SlowMo's touch `lean` and its award `Revenge`; a monster's shot of class `RSQSM_Round` counts as fired |
 | RSQ Whip | Score knows the damage type Whip: a blow of that type from you is the Wide Swing, the tool `whip.crack`. The Whip sends the touch `ground.crack` for each monster a Ground Crack's shockwave catches, kept as the tool `whip.ground`. Both count as the whip for Variety and the N-Tool rows, and a combo step `whip` matches either. Score asks `RSQWP_Service` nothing |
-| RSQ Melee | Score asks `RSQML_Service`: `punch.kind`, `punch.counter`, `punch.body`, `punch.height`, `punch.kinds`, `punch.run`, `punch.star`, `launch.age`, `returned.by`, `headlock.by`, `headlock.shield`, `guarded`, `barrel.kicked`, `fear`. It knows the classes `RSQ_Glove...`, `SPO_Glove...`, `RSQ_GloveFist` and `RSQML_Round`, and reads Melee's setting `rsqml_slappers`. It reads Melee's touches `grab.hold`, `shove`, `whip.pistol`, `pound`, `clearout`, `guard.release`, `guard.reflect`, `hadouken`, `swat.back`, `parry`, `slam`, `choke`, `headlock.launch`, `taunt` (as tools) and `hit.heavy`, `hit.body`, `juggle`, `punch.uppercut`, `launch`, `meteor`, `wall`, `shield.human`, `bullet.punch`, `butt.knockdown`, `catch`, `guard` (as tags). Melee's award `F.E.A.R. Effect` is taken and gives no points: the combo of that name gives them on the kill |
+| RSQ Melee | Score asks `RSQML_Service`: `punch.kind`, `punch.counter`, `punch.body`, `punch.height`, `punch.kinds`, `punch.run`, `launch.age`, `returned.by`, `headlock.by`, `headlock.shield`, `guarded`, `barrel.kicked`, `fear`. It knows the classes `RSQ_Glove...`, `SPO_Glove...`, `RSQ_GloveFist` and `RSQML_Round`, and reads Melee's setting `rsqml_slappers`. It reads Melee's touches `grab.hold`, `shove`, `whip.pistol`, `pound`, `clearout`, `guard.release`, `guard.reflect`, `hadouken`, `swat.back`, `parry`, `slam`, `choke`, `headlock.launch`, `taunt` (as tools) and `hit.heavy`, `hit.body`, `juggle`, `punch.uppercut`, `launch`, `meteor`, `wall`, `shield.human`, `bullet.punch`, `butt.knockdown`, `catch`, `guard` (as tags). Melee's award `F.E.A.R. Effect` is taken and gives no points: the combo of that name gives them on the kill |
 | RSQ Grenade | Score asks `RSQGN_Service`: `turned.by`, `teeth`, `skeet`, `impact`, `cooked`. It knows `RSQGN_Thrown`, `RSQGN_HandBlast`, `RSQGN_Bomblet`, `RSQGN_FireField` and `RSQGN_NeonSpike` (the explosion where RSQ Grapple's air spike lands) by name. It reads the Grenade's touches `sticky`, `freeze.nade`, `stun.nade`, `flash`, `smoke`, `fire.nade`, `charm`, `infight` |
 | RSQ Miniboss | Score asks `RSQMB_Service`: `rank`, `bossfight`, `bigboss`, `meter.bottom`, `power` and `power.comeback` (the DMG readout), and tells it `rank.life` (1 a life gained, 0 one lost). It knows the tokens `RSQMB_Thrall`, `RSQMB_Ward` and `RSQMB_Rage`. It takes the award labels `Miniboss Called`, `Boss Called`, `Miniboss`, `Boss` and `Finisher`. Miniboss spawns the life crate by name |
 | RSQ Monsters | Score asks `RSQMN_RosterService`: `tier`, `ex`, `spawn.odds`, `tier.next`, `tier.ago`, `tier.from` (and `set`, which nothing in Score then uses) |

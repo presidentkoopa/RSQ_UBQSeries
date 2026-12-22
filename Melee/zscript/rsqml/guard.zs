@@ -26,8 +26,6 @@ class RSQML_Guard : StaticEventHandler
 
 	// THE GUARD'S TREE (GBOVR_TREES.md 4.1 D; Gun Bonsai VR player nodes after Guard, owner 11-02):
 	//   START WITH GUARD  row rsqml_guard_start: with Gun Bonsai VR, Guard at level 1 before it is learned
-	//   REFLECT GUARD     a monster's missile about to hit the raised Guard from in front is sent back at its shooter
-	//                     (gloves.zs SendBack); at level 3 a bullet is too (its damage, at the shooter)
 
 	static RSQML_Guard Get() { return RSQML_Guard(StaticEventHandler.Find("RSQML_Guard")); }
 
@@ -62,13 +60,6 @@ class RSQML_Guard : StaticEventHandler
 		if (lv <= 0 && RSQML.GB() && RSQML.MV((rsqml_guard_start ? 1 : 0)) != 0 && RSQML.SVI("rsqml_guard", 1) != 0) lv = 1;   // the Guard row still decides
 		return lv;
 	}
-	// a player node of the Guard's tree (0 without Gun Bonsai VR: these have no row)
-	static int Node(PlayerPawn pmo, String short)
-	{
-		let gb = RSQML.GB();
-		return gb ? gb.GetInt("plevel", short, 0, 0, pmo) : 0;
-	}
-
 	override void WorldTick()
 	{
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
@@ -78,11 +69,6 @@ class RSQML_Guard : StaticEventHandler
 			RSQML_Body.Ensure(pmo);
 			if (GuardLevel(pmo) <= 0) { guardTics[pn] = 0; continue; }
 			Pose(pn, pmo);
-			if (guardTics[pn] >= HOLD)
-			{
-				int rfLv = Node(pmo, "ReflectGuard");
-				if (rfLv > 0) Reflect(pn, pmo, rfLv);
-			}
 		}
 	}
 
@@ -162,18 +148,6 @@ class RSQML_Guard : StaticEventHandler
 		if (RSQML.Debug() > 0) Console.Printf("RSQML guard flash: %.1f %.1f %.1f from the eyes", d.x * 12, d.y * 12, d.z * 12);
 	}
 
-	// A PERFECT (Reflect Guard): kiddolink's white burst where the Guard flash is, frames by the node's level
-	static void Perfect(PlayerPawn pawn, Actor from, double size, int frames)
-	{
-		Vector3 eye = RSQML_Hands.EyePos(pawn);
-		Vector3 to = from ? from.pos + (0, 0, from.bMissile ? 0.0 : from.height * 0.5) : eye + (cos(pawn.angle), sin(pawn.angle), 0);
-		Vector3 d = level.Vec3Diff(eye, to);
-		if (d.Length() < 0.01) d = (cos(pawn.angle), sin(pawn.angle), 0);
-		RSQML_Burst.At("RSQML_Burst4", eye + d.Unit() * 14.0, size, frames);
-		RSQML_Spark.Perfect(eye + d.Unit() * 12.0);   // the red-white spark of a perfect (sparks.zs)
-		pawn.A_StartSound("rsqml/fx/clang", CHAN_AUTO, CHANF_OVERLAP, 1.0);
-	}
-
 	// a blow on its way in: what is left of it (called from RSQML_Body's ModifyDamage, the player's own side)
 	int Soak(PlayerPawn pawn, int damage, Actor inflictor, Actor source, Name dtype = 'None')
 	{
@@ -188,18 +162,6 @@ class RSQML_Guard : StaticEventHandler
 		if (!from || from == pawn) return damage;
 		if (Actor.absangle(pawn.AngleTo(from), pawn.angle) > ARC) return damage;
 		bool dbg = RSQML.Debug() > 0;
-		// REFLECT GUARD 3: a bullet (no missile) is sent back at whoever fired it
-		int rfLv = Node(pawn, "ReflectGuard");
-		if (rfLv >= 3 && from == source && source && source.health > 0 && !source.player && dtype != 'Melee' && pawn.Distance2D(source) > 96 && damage < RSQML.Num("Guard.break", lv, 0, 35))
-		{
-			int back = int(round(damage * RSQML.Num("ReflectGuard.mult", rfLv, 0, 1.75)));
-			Flash(pawn, from);
-			Perfect(pawn, from, 0.6, 0);
-			RSQML.Touch("guard.reflect", pawn, source);
-			if (dbg) Console.Printf("RSQML guard: bullet of %d sent back at %s for %d", damage, source.GetClassName(), back);
-			source.DamageMobj(pawn, pawn, back, 'Hitscan', DMG_THRUSTLESS);
-			return 0;
-		}
 		// the upgrade's numbers (Gun Bonsai VR's RSQ_Upgrade_Guard.BreakAt / Soak); level 1's without it
 		double brk = RSQML.Num("Guard.break", lv, 0, 35);
 		if (damage >= brk)
@@ -228,31 +190,6 @@ class RSQML_Guard : StaticEventHandler
 		return left;
 	}
 
-	// REFLECT GUARD: a monster's missile about to hit you from in front, while the Guard is up, goes back at its shooter
-	void Reflect(int pn, PlayerPawn pmo, int lv)
-	{
-		let gl = RSQML_Gloves.Get();
-		if (!gl) return;
-		Vector3 eye = RSQML_Hands.EyePos(pmo);
-		for (int i = gl.missiles.Size() - 1; i >= 0; i--)
-		{
-			let m = gl.missiles[i];
-			if (!m || !m.bMissile || m.bDestroyed) continue;
-			let from = m.target;
-			if (!from || from.player || !from.bIsMonster || from.bFriendly) continue;
-			double reach = pmo.radius + m.radius + m.vel.Length() + 4;
-			if (pmo.Distance2D(m) > reach) continue;
-			if (m.pos.z + m.height < pmo.pos.z || m.pos.z > pmo.pos.z + pmo.height + 8) continue;
-			if (Actor.absangle(pmo.AngleTo(m), pmo.angle) > ARC) continue;
-			Vector3 d = level.Vec3Diff(eye, m.pos);
-			Vector3 at = eye + (d.Length() > 0.01 ? d.Unit() : (cos(pmo.angle), sin(pmo.angle), 0)) * 12.0;
-			gl.SendBack(pmo, m, from, at, 1.0, RSQML.Num("ReflectGuard.mult", lv, 0, 1.25), null, (cos(pmo.angle), sin(pmo.angle), 0), 2);
-			Flash(pmo, m);
-			Perfect(pmo, m, 0.6, RSQML_Burst.ByLevel(lv, 3));
-			RSQML.Touch("guard.reflect", pmo, from);
-			if (RSQML.Debug() > 0) { String fn = from.GetClassName(); Console.Printf("RSQML guard: REFLECT %s back at %s", m.GetClassName(), fn); }
-		}
-	}
 }
 
 // WHAT THE PLAYER CARRIES FOR MELEE'S DAMAGE: the Guard's soak (a blow on its way in) and Hadouken's harder hit (a
@@ -312,7 +249,7 @@ class RSQML_Body : Inventory
 			if (RSQML.Debug() > 0) Console.Printf("RSQML throw into: %d -> %d", damage, newdamage);
 			return;
 		}
-		// A MISSILE SENT BACK (Hadouken, Swat Back, Reflect Guard) hits for its multiplier (gloves.zs SendBack)
+		// A MISSILE SENT BACK (the Hadouken) hits for its multiplier (gloves.zs SendBack)
 		let gl = RSQML_Gloves.Get();
 		double mult = gl ? gl.MultOfReturned(inflictor) : 0;
 		if (mult <= 0) return;

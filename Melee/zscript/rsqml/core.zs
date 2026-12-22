@@ -111,8 +111,8 @@ class RSQML play
 		return SVI(cvarName, 0) != 0 ? 1 : 0;
 	}
 
-	// THE LEVEL a glove has learned of a Gun Bonsai VR node that has no Melee row of its own (Launcher, Meteor,
-	// and partners a move reads, like Knockdown): 0 without Gun Bonsai VR, or until learned.
+	// THE LEVEL a glove has learned of a Gun Bonsai VR node that has no Melee row of its own (the partners
+	// a move reads, like Knockdown): 0 without Gun Bonsai VR, or until learned.
 	static int GBLevel(Weapon glove, String short)
 	{
 		let gb = GB();

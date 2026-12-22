@@ -71,7 +71,6 @@ class RS_ComboTable play
 		reg.OwnCombo("Flog",               "grab.hold > whip.crack",                    0.5);
 		reg.OwnCombo("Title Belt",         "grab.hold > hands | champ",                 0.6);
 		reg.OwnCombo("Bouncer",            "grab.hold > hands > gun.shotgun",           0.9);
-		reg.OwnCombo("Choke and Cut",      "grab.hold > headlock.choke > saber.cut",    0.9);
 		reg.OwnCombo("Slam and Blam",      "grab.hold > headlock.slam > gun.shotgun",   0.9);
 		reg.OwnCombo("Clay Toss",          "headlock.throw > gun.shotgun",              0.5);
 		reg.OwnCombo("Ground and Pound",   "headlock.slam > glove",                     0.5);

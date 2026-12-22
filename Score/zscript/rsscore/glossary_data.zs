@@ -142,7 +142,7 @@ extend class RSQSC_GlossaryMenu
 		Add(3, "Butt Stroke", "Kill with the gun-butt shove itself.", "+18 on an imp", "RSQ Melee");
 		Add(3, "Buzzsaw", "Grind it to death for 1.5 seconds or more. It takes the place of Shield Work.", "+18 on an imp", "RSQ ShieldSaw");
 		Add(3, "Champion Fatality", "Brutal Doom's Fatality on a champion.", "+15 on an imp", "Champions and Brutal Doom");
-		Add(3, "Choked", "Kill with the Force grip's choke, or RSQ Melee's Chokehold.", "+18 on an imp", "RSQ Saber or RSQ Melee");
+		Add(3, "Choked", "Kill with the Force grip's choke.", "+18 on an imp", "RSQ Saber");
 		Add(3, "Clash Break", "Your blade-lock shockwave staggers it; kill it within 3 seconds.", "+21 on an imp", "RSQ Saber");
 		Add(3, "Clean Sweep", "Your ShieldSaw, thrown at two or more marked monsters, kills the last of them.", "+30 on an imp", "RSQ ShieldSaw");
 		Add(3, "Cleaved", "A melee kill that takes the body apart.", "+18 on an imp", "a melee mod");
@@ -174,7 +174,6 @@ extend class RSQSC_GlossaryMenu
 		Add(3, "Lashed", "Kill with the whip's Wide Swing.", "+15 on an imp", "RSQ Whip");
 		Add(3, "Liver Shot", "Kill with a punch below the chest.", "+12 on an imp", "RSQ Melee");
 		Add(3, "Lunge", "A stab driven by your whole body.", "+24 on an imp", "RSQ Saber");
-		Add(3, "Meteor", "A monster your uppercut launched comes down on it.", "+24 on an imp", "RSQ Melee");
 		Add(3, "Out of My Way", "One Clear Out kills two or more.", "+18 on an imp for each kill past the first, up to +54", "RSQ Melee");
 		Add(3, "Piledriver", "Kill with the Headlock Slam.", "+30 on an imp", "RSQ Melee");
 		Add(3, "Pulled In", "Your Force pull brings it, then a melee blow finishes it within 2 seconds.", "+18 on an imp", "RSQ Saber");
@@ -189,7 +188,6 @@ extend class RSQSC_GlossaryMenu
 		Add(3, "Shield Work", "Kill with the shield's bash, or its revved grind.", "+18 on an imp for the bash, +12 for the grind", "RSQ ShieldSaw");
 		Add(3, "Shoryuken", "Kill with an uppercut.", "+18 on an imp", "RSQ Melee");
 		Add(3, "Slammed", "A body flung from your Force grip dies hitting something.", "+30 on an imp", "RSQ Saber");
-		Add(3, "Star Punch", "Kill with the gloves' Star Punch.", "+30 on an imp", "RSQ Melee");
 		Add(3, "Textbook", "Jab, jab, hook, inside one second.", "+21 on an imp", "RSQ Melee");
 		Add(3, "Tomahawk", "Kill with a thrown axe.", "+18 on an imp", "Brutal Doom VR's axe");
 		Add(3, "Toss", "A monster thrown out of the Headlock dies when it lands.", "+21 on an imp", "RSQ Melee");
@@ -242,7 +240,6 @@ extend class RSQSC_GlossaryMenu
 		Add(5, "Buckshot Brawl", "Shotgun, then punch. The last one makes the kill.", "+24 on an imp", "RSQ Melee");
 		Add(5, "Bullet Ballet", "Wide Swing (in your slow motion), then gun. The last one makes the kill.", "+54 on an imp", "RSQ Whip and RSQ SlowMo");
 		Add(5, "Catch This", "Distance Grab throw, then punch. The last one makes the kill.", "+27 on an imp", "RSQ Distance Grab and RSQ Melee");
-		Add(5, "Choke and Cut", "Headlock, then Chokehold, then saber cut. The last one makes the kill.", "+54 on an imp", "RSQ Saber and RSQ Melee");
 		Add(5, "Clay Pigeon", "Force push, then gun. The last one makes the kill.", "+30 on an imp", "RSQ Saber");
 		Add(5, "Clay Saber", "Force push, then saber throw. The last one makes the kill.", "+30 on an imp", "RSQ Saber");
 		Add(5, "Clay Toss", "Headlock toss, then shotgun. The last one makes the kill.", "+30 on an imp", "RSQ Melee");

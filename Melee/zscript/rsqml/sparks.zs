@@ -5,7 +5,7 @@
 //   MZO S/M/L  orange-white   jab, hook, the palm swat; the size row by swing speed (slow small, mid, fast large)
 //   MZV S/M/L  violet-white   uppercut (size by speed too), the Hadouken's return (mid)
 //   MZBM       blue-white     the Guard soaking a blow
-//   MZRM       red-white      a counter punch (the monster in its wind-up), a perfect (Reflect Guard)
+//   MZRM       red-white      a counter punch (the monster in its wind-up)
 //   MZSH       the orange starburst as drawn, Melee's own gun-butt shove
 //   MZDU       dust: Ground Pound, Wall Splat, the uppercut barrel kick (5 frames); the uppercut's launch (the first 2)
 //   MZDZ       Heavy Hands' freeze: yellow chicks and stars circling over the monster's head
@@ -56,7 +56,6 @@ class RSQML_Spark : Actor
 	static void Swat(Vector3 at) { Put("RSQML_HitOM", at); }
 	// 35 cm from your eyes: half the size a blow's spark is
 	static void Guard(Vector3 at) { Put("RSQML_HitBM", at, 0.5); }
-	static void Perfect(Vector3 at, double size = 0.5) { Put("RSQML_HitRM", at, size); }
 	static void Shove(Vector3 at) { Put("RSQML_HitShove", at); }
 	static void Dust(Vector3 at, double size = 1.0) { Put("RSQML_Dust", at, size); }
 	static void LaunchDust(Actor mo) { if (mo) Put("RSQML_DustPuff", mo.pos + (0, 0, 4)); }
@@ -301,8 +300,8 @@ class RSQML_Impact play
 //   RSQML_Burst1  impact 1, as drawn            combos (Three-Hit, Dempsey)
 //   RSQML_Burst2  impact 2, as drawn            criticals
 //   RSQML_Burst3  impact 3, as drawn            launches (the uppercut's lift)
-//   RSQML_Burst4  impact 4, white               perfects (Reflect Guard), Backstab, Clear Out
-//   RSQML_Burst5  impact 5, as drawn            the big ones (Finisher, Meteor, Ground Pound)
+//   RSQML_Burst4  impact 4, white               Backstab, Clear Out
+//   RSQML_Burst5  impact 5, as drawn            the big ones (Finisher, Ground Pound)
 //   RSQML_BurstE  impact 5, white               Explosive Fist, the Ground Pound from high
 //   RSQML_BurstF  impact 2, frost               Frost Fist's shatter
 //   RSQML_BurstS  impact 4, shock yellow        Shock Fist's arc
