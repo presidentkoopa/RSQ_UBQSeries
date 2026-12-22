@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Gun Bonsai VR: "whose shot was that" asked once a hit (rig-proven, not headset tested)
+
+- Every hit worked out which gun earned it three times over (damage, XP, kill), asking Distance Grab and Grapple by name each time; every shotgun pellet is a hit. Now the first answer serves all three.
+- The same XP to the same gun: a test copy compared the kept answer with a fresh one on every hit of a fight with five guns: none differed.
+- One thing does change, in the debug dump only (`netevent bonsai-debug,hands`): the resolver's "claimed" count is about half what it was, because a hit is counted once.
+
 ## 2026-12-22 RSQ Gun Cards: its settings are found once (rig-run, not headset tested)
 
 - Its 24 settings were looked up by name every tic. Each is found once now and only read after that. Nothing to see.

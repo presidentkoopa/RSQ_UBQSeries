@@ -238,6 +238,32 @@ class TFLV_PerPlayerStats : Object play {
   // with the saber, the rule did not run and the thin/scored counters below are
   // the ones that answered instead.
   int provSelfClaims;
+  // RSQ (2026-12-22, design/codereads/GunBonsaiVR.md step 1): ONE CREDIT ANSWER A HIT. "Whose shot was that" was worked
+  // out when the damage is changed (ModifyDamage), again when the XP is paid (OnDamageDealt) and a third time on a kill
+  // (OnKill), each time asking Distance Grab and Grapple by name as well; every pellet of a shotgun is a hit. The first
+  // answer is kept and the other two take it, when it is the same tic, the same shot, the same victim, and the claim and
+  // hitscan stacks stand as they stood: nothing ResolveCredit reads has changed then, so it would answer the same.
+  // WHAT DOES CHANGE: the resolver's counters above (netevent bonsai-debug,hands) count such a hit once, not up to three times.
+  transient int rsqMemoTic, rsqMemoC, rsqMemoH;
+  transient Actor rsqMemoShot, rsqMemoVictim;
+  transient bool rsqMemoShotNone, rsqMemoPooled;
+  transient TFLV_VR_Provenance rsqMemoProv;
+  transient TFLV_WeaponInfo rsqMemoCT, rsqMemoHT;
+  void RSQ_MemoSet(Actor shot, Actor victim, bool pooled, TFLV_VR_Provenance prov) {
+    rsqMemoTic = gametic + 1; rsqMemoShot = shot; rsqMemoShotNone = shot == null; rsqMemoVictim = victim;
+    rsqMemoPooled = pooled; rsqMemoProv = prov;
+    rsqMemoC = claimStack.size(); rsqMemoH = hitscanStack.size();
+    rsqMemoCT = rsqMemoC > 0 ? claimStack[rsqMemoC - 1] : null;
+    rsqMemoHT = rsqMemoH > 0 ? hitscanStack[rsqMemoH - 1] : null;
+  }
+  bool RSQ_MemoHit(Actor shot, Actor victim) {
+    if (rsqMemoTic != gametic + 1 || !victim || rsqMemoVictim != victim) return false;
+    if ((shot == null) != rsqMemoShotNone || rsqMemoShot != shot) return false;
+    if (rsqMemoC != claimStack.size() || rsqMemoH != hitscanStack.size()) return false;
+    if (rsqMemoC > 0 && claimStack[rsqMemoC - 1] != rsqMemoCT) return false;
+    if (rsqMemoH > 0 && hitscanStack[rsqMemoH - 1] != rsqMemoHT) return false;
+    return true;
+  }
   // VR PATCH (suite): damage the suite deals without a gun -- a Distance Grab
   // throw, the blast of a barrel it set off -- counted here, paid to no weapon.
   int provPooled;
@@ -1520,14 +1546,15 @@ class TFLV_PerPlayerStats : Object play {
 
     // VR PATCH (suite): a thrown object is no gun's. Its XP goes to the player
     // pool and no weapon's upgrades fire on it (see poolXP).
-    if (IsSuiteThrow(shot) || IsSuiteHook() || (IsLooseWeapon(shot) && !GetInfoFor(Weapon(shot)))) {
+    bool memo = !forced && RSQ_MemoHit(shot, target);   // RSQ: this hit's answer from ModifyDamage (RSQ_MemoHit)
+    if (memo ? rsqMemoPooled : (IsSuiteThrow(shot) || IsSuiteHook() || (IsLooseWeapon(shot) && !GetInfoFor(Weapon(shot))))) {
       ++provPooled;
       AddPoolXP(GetXPForDamage(target, damage));
       return;
     }
 
     // VR PATCH: credit follows provenance, not whatever is in hand right now.
-    let prov = forced ? forced : ResolveCredit(shot);
+    let prov = forced ? forced : (memo ? rsqMemoProv : ResolveCredit(shot));
     if (NoGun(prov)) {   // RSQ PATCH (no-gun player XP, 12-19): a kick, a hit no gun claims, a quick grenade
       ++provPooled;
       AddPoolXP(GetXPForDamage(target, damage));
@@ -1590,13 +1617,14 @@ class TFLV_PerPlayerStats : Object play {
     double w = target ? max(1, target.GetSpawnHealth()) : 1;
     // VR PATCH (suite): a throw's kill queues a pooled entry, so the score it
     // earns follows it to the pool instead of to the last gun that killed.
-    if (IsSuiteThrow(shot) || IsSuiteHook() || (IsLooseWeapon(shot) && !GetInfoFor(Weapon(shot)))) {
+    bool memo = !forced && RSQ_MemoHit(shot, target);   // RSQ: this hit's answer from ModifyDamage (RSQ_MemoHit)
+    if (memo ? rsqMemoPooled : (IsSuiteThrow(shot) || IsSuiteHook() || (IsLooseWeapon(shot) && !GetInfoFor(Weapon(shot))))) {
       QueueScoreKill(null, w);
       lastKillInfo = null;
       lastKillPooled = true;
       return;
     }
-    let prov = forced ? forced : ResolveCredit(shot);
+    let prov = forced ? forced : (memo ? rsqMemoProv : ResolveCredit(shot));
     if (NoGun(prov)) {   // RSQ PATCH (no-gun player XP, 12-19): its score follows it to the pool, as a throw's does
       QueueScoreKill(null, w);
       lastKillInfo = null;
@@ -1676,6 +1704,7 @@ class TFLV_PerPlayerStats : Object play {
       bool pooled = IsSuiteHook() || IsSuiteThrow(inflictor)
         || (IsLooseWeapon(inflictor) && !GetInfoFor(Weapon(inflictor)));
       let prov = pooled ? null : ResolveCredit(inflictor);
+      RSQ_MemoSet(inflictor, target, pooled, prov);   // RSQ: for OnDamageDealt and OnKill of this same hit
       let info = prov ? prov.Dominant() : null;
       if (info)
         tmpdamage = info.upgrades.ModifyDamageDealt(owner, inflictor, source, tmpdamage, damageType);
