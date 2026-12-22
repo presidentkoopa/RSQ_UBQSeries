@@ -24,14 +24,38 @@ class RSQAV_Own play
 		return lit ? Actor.GetSpriteIndex('RQAP') : Actor.GetSpriteIndex('RQAV');
 	}
 
+	// the pictures this body wears (tools/wounds.py paints the hurt ones beside them): their folder, and the clean one's name
+	static String SkinPath() { return "models/rsqav/"; }
+	static String Skin(bool armored) { return armored ? "rsqav_blue" : "rsqav"; }
+
+	// your health, 0 to 1 and over: what the skin shows of it (skins.zs)
+	static double Health(PlayerPawn pmo) { return pmo.health / 100.0; }
+
+	// the class whose models a weapon wears now (A_ChangeModel's modeldef), or 'None' when it wears its own
+	static Name ModelDef(Weapon w) { return 'None'; }
+
 	// the hand model's frame for a finger pose (0 open, 1 relax, 2 grip, 3 fist, 4 point, then the pack's own)
 	static int HandFrame(int pose) { return pose; }
 
 	// draw the legs now? (a pack with a seated mode of its own answers false while it is on)
 	static bool Legs(PlayerInfo p) { return true; }
 
+	// the hand a weapon draws, where that hand has a picture of its own that can shine (skins.zs Hand): its model slot (-1: none), the picture's folder,
+	// and its name without .png
+	static int, String, String HandPic(PlayerInfo p, Weapon w, int hand) { return -1, "", ""; }
+
 	// can this weapon carry the arm as layers of its own (armlayer.zs)? hand: 0 the gun hand, 1 the other
 	static bool ArmLayer(PlayerInfo p, Weapon w, int hand) { return false; }
+
+	// do the body's own pieces carry both arms (armlayer.zs ByPieces)? With BD22 VR Reloaded: its off hand asks RSQ_Avatar_BD22 where the arms go
+	// (bd22/pk3/zscript/rsqav_bd22/arms.zs). A gun of Brutal Doom's in the off hand cannot, and the arms are world pieces then
+	static bool ArmPieces(PlayerInfo p)
+	{
+		String gn = "RSQAV_BD22Arms", hn = "RSQ_Hands";
+		class<Object> g = gn;
+		class<Weapon> h = hn;
+		return g && h && p.OffhandWeapon != null && p.OffhandWeapon is h && p.FindPSprite(PSP_OFFHANDWEAPON) != null;
+	}
 
 	// ---- what the holsters ask of the weapon set
 	// the weapon a hand holds when it is empty (0 the gun hand, 1 the other): a class name, or "" to look for one

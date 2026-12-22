@@ -661,7 +661,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 |---|---|
 | [RSQ_TacticalRig.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3) | Your guns on your body: six holsters on hips, chest and shoulders, a grenade spot, a keyring and an ammo pouch on the belt, spots for the saber, the whip and the flare, and cigarettes in a chest pocket. |
 | [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) | **New, untested in a headset.** A whole body: torso, arms, gauntlet hands, legs, and a head in mirrors, with RSQ Tactical Rig built in. Load it instead of RSQ_TacticalRig.pk3, never beside it. |
-| [RSQ_Avatar_BD22.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_BD22.pk3) | **New, untested in a headset.** An add-on: BD22 VR Reloaded's guns in the Avatar's own hands. Load after BD22 VR Reloaded and RSQ_Avatar.pk3; BD22 VR Reloaded is not changed. [What it is and what was checked](Avatar/bd22/README.md). |
+| [RSQ_Avatar_BD22.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_BD22.pk3) | **New, untested in a headset.** An add-on: BD22 VR Reloaded's guns in the Avatar's own hands. Load after BD22 VR Reloaded (3.0.6.17 or newer) and RSQ_Avatar.pk3. [What it is and what was checked](Avatar/bd22/README.md). |
 
 **Hands**
 
@@ -832,7 +832,7 @@ This Monster Pack is for [The RSQ Arcade Modpack](https://www.moddb.com/mods/bru
 - Maybe RSQ Wheel (opens with Tab, though there are good desktop wheels) and RSQ Grenade (bind Quick Grenade)
 - Brutal Doom 22 and XMVE Monsters
 
-Every RSQ mod loads without the others and alongside other gameplay mods and weapon sets. RSQ Optimization works with Brutal Doom 22, Brutal Wolfenstein II, ZBloody Hell, Bloom, Castlevania: Simon's Destiny, Venturous, Wardusted, Golden Souls 1 and 2, Aliens Eradication and the three Ashes games, and the painted tier colors need Brutal Doom 22.
+Every RSQ mod loads without the others and alongside other gameplay mods and weapon sets. RSQ Optimization works with Brutal Doom 22, Brutal Wolfenstein II, ZBloody Hell, Bloom, Castlevania: Simon's Destiny, Venturous, Wardusted, Golden Souls 1 and 2, Aliens Eradication, LegenDoom and the three Ashes games, and the painted tier colors need Brutal Doom 22.
 
 **In short, to play the RSQ Series on desktop, skip:** RSQ Whip, RSQ TacticalRig, RSQ Avatar, RSQ ShieldSaw, RSQ Saber, RSQ Melee, RSQ LaserSight, RSQ GunCards, RSQ GunBonsaiVR, RSQ FnF, RSQ DistanceGrab, RSQ PlayLog, RSQ FXLab Guns, and RSQ Controls (keep it if you want the F1 How To Play pages; say No when it offers to set your buttons).
 

@@ -33,4 +33,5 @@ version "4.14"
 #include "zscript/rsqav/parts.zs"      // the fifteen pieces
 #include "zscript/rsqav/own.zs"        // RSQAV_Own: what is this body's own (skins, armour, legs)
 #include "zscript/rsqav/armlayer.zs"  // RSQAV_ArmNow: the arm as two layers of the weapon in the hand, solved every frame
+#include "zscript/rsqav/skins.zs"      // RSQAV_Skins: blood and wear on the body and the arms as health drops
 #include "zscript/rsqav/handler.zs"    // RSQAV_Handler: the tic

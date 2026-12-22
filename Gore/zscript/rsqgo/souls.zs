@@ -106,7 +106,7 @@ class RSQGO_SoulVT : VisualThinker
 		for (int i = plain ? 0 : 1; i < 16; i += plain ? 1 : 2) v.fr.Push(m.slTex[i]);
 		double sx = k == 0 ? 0.6 : (k == 2 ? 0.5 : 0.7);
 		double sy = k == 0 ? 0.4 : (k == 2 ? 0.5 : 0.7);
-		v.Scale = (sx, sy);
+		v.Scale = RSQGO_Manager.FlGrow(m.slTex[plain ? 0 : 1], (sx, sy));
 		v.bXFlip = k == 1 || k == 3;
 		v.Show();
 		return true;

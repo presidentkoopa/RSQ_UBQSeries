@@ -56,6 +56,9 @@ class RSQAV_Handler : EventHandler
 	transient RSQAV_Part parts[P_COUNT];
 	transient RSQAV_Part pulse[P_COUNT];     // the red breathing at low health: a second copy of a few pieces (Place)
 	transient RSQAV_Limb arm[2];
+	transient bool shine;                    // Your Body, Shine
+	transient Weapon handOn[2];              // the last hand told to shine or not, by role: which weapon, and the picture (skins.zs Hand)
+	transient String handIs[2];
 	transient RSQAV_ArmNow armNow[2];         // the arms as the weapons' own layers (armlayer.zs): 0 the main hand's, 1 the other's
 	transient RSQAV_Limb leg[2];
 	transient bool swept;
@@ -83,7 +86,7 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
 	transient CVar cvArmLayer;
-	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow;
+	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow, cvDamage, cvShine;
 	transient bool cvReady;
 
 	private void FindCVars()
@@ -110,6 +113,8 @@ class RSQAV_Handler : EventHandler
 		cvCull = CVar.FindCVar('rsqav_cull');         cvCullFov = CVar.FindCVar('rsqav_cull_fov');
 		cvLit = CVar.FindCVar('rsqav_lit');           cvArmLayer = CVar.FindCVar('rsqav_armlayer');
 		cvArmor = CVar.FindCVar('rsqav_armor');       cvHurt = CVar.FindCVar('rsqav_hurt');
+		cvDamage = CVar.FindCVar('rsqav_damage');
+		cvShine = CVar.FindCVar('rsqav_shine');
 		cvLow = CVar.FindCVar('rsqtr_vest_low');     // the health under which the body breathes red: the rig torso's own setting, kept under its name so a value already set carries over
 	}
 
@@ -231,6 +236,7 @@ class RSQAV_Handler : EventHandler
 	transient Vector3 cullEye, cullDir;
 	transient double cullCos;
 	transient bool armored, lit;         // this tic's looks (own.zs)
+	transient int hurt;                  // how badly hurt, 0 to 3 (skins.zs)
 
 	// THE RIG TORSO'S TWO SIGNALS, WORN BY THIS BODY (vest.zs, RS_VRBody's rule):
 	//   blue armour    the suit's green plates turn blue: a blue suit worn, 150 armour or more, or armour that saves half
@@ -252,6 +258,8 @@ class RSQAV_Handler : EventHandler
 	{
 		armored = B(cvArmor, true) && RSQAV_Own.Armored(pmo);
 		lit = B(cvLit, false);
+		hurt = B(cvDamage, true) ? RSQAV_Skins.Hurt(pmo) : 0;
+		shine = B(cvShine, true);
 
 		pulseAlpha = 0;
 		double low = cvLow != null ? cvLow.GetInt() : 35;
@@ -326,6 +334,8 @@ class RSQAV_Handler : EventHandler
 		a.fresh = false;
 		int ws = RSQAV_Own.Sprite(pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
+		// (the enum has the right piece before the left one of every pair; the hands stay clean: they are other pictures in most packs)
+		if (pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored, shine);
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
@@ -702,6 +712,7 @@ class RSQAV_Handler : EventHandler
 		if (cvScheme != null && cvScheme.GetInt() >= 10) rightMain = false;
 		double lead = clamp(F(cvPredict, 1.0), 0.0, 2.0);
 
+		bool pieces = B(cvArmLayer, true) && RSQAV_Own.ArmPieces(p);      // the arms ride on the body's own pieces (armlayer.zs)
 		for (int sd = 0; sd < 2; sd++)
 		{
 			double sign = sd == 0 ? -1.0 : 1.0;
@@ -722,6 +733,7 @@ class RSQAV_Handler : EventHandler
 			double ha, hpi, hr;
 			int pose = 1;                                    // relax
 			int gun = -1;                                    // a line of RSQAVHND: the gun in this hand draws its own
+			bool steady = false;                             // the gun is steadied with this hand: what belongs to it is not drawn (armlayer.zs)
 			int srcMode = 0;                                 // a set that says where this hand is, this tic (RSQAV_WristSource)
 			Vector3 srcAt;
 			Vector3 gunAt, gunX, gunY, gunZ;
@@ -745,7 +757,9 @@ class RSQAV_Handler : EventHandler
 				{
 					if (wristSrc[k] != null) [srcMode, srcAt] = wristSrc[k].Wrist(p, isMain ? 0 : 1);
 				}
-				gun = srcMode == 0 ? GunHand(p, isMain ? 0 : 1) : -1;
+				steady = !isMain && (p.WeaponState & WF_TWOHANDSTABILIZED) != 0 && p.OffhandWeapon != null && B(cvArmLayer, true) && (pieces || RSQAV_Own.ArmLayer(p, p.OffhandWeapon, 1)) && (srcMode == 2 || wantHands);
+				if (steady && srcMode == 1) srcMode = 0;     // said by a layer that is not drawn now
+				gun = srcMode == 0 && !steady ? GunHand(p, isMain ? 0 : 1) : -1;
 				if (isMain) srcWas0 = srcMode; else srcWas1 = srcMode;
 				int asked = -1;
 				if (gun >= 0 && gunPose[gun] >= 0)
@@ -874,14 +888,18 @@ class RSQAV_Handler : EventHandler
 			// THE ARM AS LAYERS OF THE WEAPON IN THE HAND, where that weapon can (armlayer.zs): what the frames in between need
 			// is kept, and the two actors are left to the mirrors
 			Weapon hw = role == 0 ? p.ReadyWeapon : p.OffhandWeapon;
-			bool lay = wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0) && B(cvArmLayer, true) && !hw.bNoAutoReverse && RSQAV_Own.ArmLayer(p, hw, role);
+			bool lay = wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0 || steady) && B(cvArmLayer, true) && (steady || pieces || !hw.bNoAutoReverse) && (pieces || RSQAV_Own.ArmLayer(p, hw, role));
+			bool own = steady || pieces;                     // the pieces carry it, on the main controller
 			if (armNow[role] == null) armNow[role] = new("RSQAV_ArmNow");
 			let an = armNow[role];
 			if (!lay || an.left != (sd == 1)) an.has = false;
 			an.on = lay;
 			if (lay)
 			{
-				an.hand = role; an.from = srcMode == 2 ? 1 - role : role;
+				int from = srcMode == 2 ? 1 - role : role;
+				if (from != an.from || steady != an.braced) an.has = false;
+				an.braced = steady;
+				an.hand = own ? 0 : role; an.from = from;
 				an.left = sd == 1; an.fromLeft = (srcMode == 2) != an.left;
 				an.cm = cm; an.hs = cm * clamp(F(cvWScale, 1.0), 0.1, 4.0); an.ps = ps;
 				double ref = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT * an.hs;      // a model unit of the arm, as the layers' models have it
@@ -889,12 +907,49 @@ class RSQAV_Handler : EventHandler
 				an.l1 = arm[sd].l1 * len; an.l2 = arm[sd].l2 * len;
 				Vector3 at = srcAt;
 				if (gun >= 0) at = (gunWrist[gun * 3], gunWrist[gun * 3 + 1], gunWrist[gun * 3 + 2]);
+				an.own = steady && srcMode == 0 && wantHands;
+				if (steady && srcMode == 0)
+				{
+					// no gun has it: his own hand where the controller is, and the arm to its wrist
+					Vector3 d = (wrist - gunAt) / an.hs;
+					at = (d dot gunX, (d dot gunY) * (an.fromLeft ? -1.0 : 1.0), d dot gunZ);
+					d = (handPos - gunAt) / an.hs;
+					an.pAt = (d dot gunX, d dot gunY, d dot gunZ);
+					an.pX = (ax dot gunX, ax dot gunY, ax dot gunZ);
+					an.pY = (ay dot gunX, ay dot gunY, ay dot gunZ);
+					an.pZ = (az dot gunX, az dot gunY, az dot gunZ);
+					an.pK = RSQAV_ArmNow.EYE_CM / RSQAV_C.EYEHEIGHT;
+				}
 				an.Keep(sh, hint, at, tw * 0.5);
 				if (parts[pUArm] != null) parts[pUArm].bOnlyVisibleInMirrors = true;
 				if (parts[pFArm] != null) parts[pFArm].bOnlyVisibleInMirrors = true;
 				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
 			}
-			RSQAV_ArmNow.Show(p, hw, role, lay, an.frame);
+			if (lay && own) RSQAV_ArmNow.ByPieces(p, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, RSQAV_Own.HandFrame(pose));
+			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame);
+			if (lay && !own) RSQAV_Skins.Arm(an, hw, RSQAV_Skins.Of(sd, hurt), armored, shine);
+			for (int k = 0; k < 2; k++)
+			{
+				let q = parts[k ? pFArm : pUArm];                        // (a steadied gun's arm wears its piece's picture)
+				if (q != null) RSQAV_Skins.Piece(q, RSQAV_Skins.Of(sd, hurt), armored, shine, lay && own);
+			}
+
+			// the hand it draws, where that has a picture of its own that can shine
+			if (hw != null)
+			{
+				int slot; String path, pic;
+				[slot, path, pic] = RSQAV_Own.HandPic(p, hw, role);
+				if (slot >= 0)
+				{
+					String now = wantHands && shine ? pic : "";
+					if (handOn[role] != hw || !(handIs[role] == now))
+					{
+						handOn[role] = hw;
+						handIs[role] = now;
+						RSQAV_Skins.Hand(hw, slot, path, pic, wantHands && shine);
+					}
+				}
+			}
 
 			if (wantHands)
 			{
@@ -904,7 +959,7 @@ class RSQAV_Handler : EventHandler
 				if (parts[pHand] != null)
 				{
 					parts[pHand].frame = RSQAV_Own.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose);
-					if (gun >= 0 || srcMode > 0) parts[pHand].bOnlyVisibleInMirrors = true;
+					if (gun >= 0 || srcMode > 0 || (lay && steady)) parts[pHand].bOnlyVisibleInMirrors = true;
 				}
 			}
 			else Drop(pHand);

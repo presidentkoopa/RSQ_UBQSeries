@@ -1,3 +1,4 @@
 version "4.14"
-// RSQ Avatar for BD22 VR Reloaded. Load after BD22 VR Reloaded and RSQ_Avatar.pk3. Avatar/bd22/README.md
+// RSQ Avatar for BD22 VR Reloaded. Load after BD22 VR Reloaded (3.0.6.17 or newer) and RSQ_Avatar.pk3. Avatar/bd22/README.md
 #include "zscript/rsqav_bd22/source.zs"
+#include "zscript/rsqav_bd22/arms.zs"

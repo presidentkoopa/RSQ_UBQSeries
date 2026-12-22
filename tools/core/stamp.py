@@ -139,6 +139,11 @@ def min_mps():
     return float(m.group(1))
 
 
+def plain(t):
+    """a copy as it was stamped, before tools/cvkeep/keep_all.py pointed its settings at the mod's own keeper"""
+    return re.sub(r'\b\w+_CvKeep\.Get\(', 'CVar.GetCVar(', re.sub(r'\b\w+_CvKeep\.Find\(', 'CVar.FindCVar(', t))
+
+
 def throw_file(prefix):
     return read(THROW).replace('@P@', prefix)
 
@@ -189,6 +194,8 @@ def main():
             have = read(path) if os.path.exists(path) else None
             if have is not None and have.startswith('// GENERATED') and have.split('\n', 1)[-1] == want:
                 want = have		# a generator's copy: its GENERATED line, then the master exactly
+            if have is not None and plain(have.split('\n', 1)[-1] if have.startswith('// GENERATED') else have) == want:
+                want = have		# the master, with its settings asked through the mod's keeper (tools/cvkeep/keep_all.py)
             if have != want:
                 if check: bad.append(what + rel + ' (one standard throw)')
                 else:

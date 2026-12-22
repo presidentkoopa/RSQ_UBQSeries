@@ -1,0 +1,4 @@
+# touch.sh <tag> <still 0|1>: the player takes everything on a map
+P() { XARGS="-rngseed 4711 +rsqgo_up_still $S +rsqgo_lfx_idle 0" ./run.sh $T.$1 200 "wait 150; netevent gp_godonly; netevent gp_touchall; wait 20; netevent gp_touchall; wait 200; save tt x; wait 10; load tt; wait 60; netevent gp_touchall; wait 5; quit" ${@:2} pk.pk3 gp/out/gpprobe.pk3 | grep -i "pk.pk3\|VM abort"; }
+T=$1; S=$2
+IWAD=$PWD/games/cv.ipk3 P cv MAP01; P vent MAP23 games/vent.pk3; P ward MAP15 games/ward.pk3; P gs1 MAP15 games/gs1.pk3; P gs2 MAP17 games/gs2.pk3; P ae MAP05 games/ae.pk3 games/aemap.wad games/aevr.pk3 games/ae2014.pk3; P ash1 MAP51 games/ash1.pk3 games/ash1fd.pk3 games/ashlight.pk3; P ash2 MAP25 games/ash2.pk3 games/ashlight.pk3; P ash3 MAP08 games/ash3.pk3 games/ashlight.pk3; P ld MAP15 games/ld.pk3

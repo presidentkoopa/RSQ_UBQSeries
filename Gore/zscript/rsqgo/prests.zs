@@ -114,6 +114,7 @@ extend class RSQGO_Manager
 	const PK_BLOOD = 16;            // the Blood family (2026-12-21): Sleep Through Rests alone, no TID or place check
 	const PK_STREAK = 32;           // a straight harmless flight
 	const PK_HEAD = 64;             // a head hitbox
+	const PK_MARK = 16384;          // a map marker: its TID does not keep it awake
 
 	transient int prSeen;           // 0 not looked this level / since the load, 1 no such game, 2 one is loaded
 	transient bool prZbh;           // ZBloody Hell is the one loaded (its invisible BloodPools are skipped)
@@ -177,7 +178,13 @@ extend class RSQGO_Manager
 			if (m) { prSeen = 2; for (int i = 0; i < RSQGO_ParentsBlood.ZBH_RESTS.Size(); i++) PrAdd(RSQGO_ParentsBlood.ZBH_RESTS[i], PK_TIMED | PK_STILL | PK_BLOOD); }
 			m = RSQGO_ParentsBlood.BLOOM_MARK[0];
 			if (m) { prSeen = 2; for (int i = 0; i < RSQGO_ParentsBlood.BLOOM_RESTS.Size(); i++) PrAdd(RSQGO_ParentsBlood.BLOOM_RESTS[i], PK_TIMED | PK_STILL | PK_BLOOD); }
-			if (RSQGO_ParentsRests.Fill(self)) prSeen = 2;
+			if (RSQGO_ParentsRests.Fill(self))
+			{
+				prSeen = 2;
+				// the engine's own map markers: nothing to see, nothing to do, and a script finds them by TID asleep or not
+				PrAdd('MapSpot', PK_STILL | PK_MARK);
+				PrAdd('SoundEnvironment', PK_STILL | PK_MARK);
+			}
 			// a save from before the clock (2026-12-21): its due tics were map tics
 			if (prClock == 0) prClock = level.maptime;
 			// a save from before the loops: every slot has their columns
@@ -214,6 +221,8 @@ extend class RSQGO_Manager
 		if (!PrActive()) return;
 		int k = prKind.GetIfExists(a.GetClassName());
 		if (!k) return;
+		if (k & PK_LOOKER) { LkAdd(a); k &= ~PK_LOOKER; if (!k) return; }
+		if (k & PK_PROX) { pxA.Push(a); return; }
 		if (k & PK_LFX) { LfSpawned(a, k); return; }      // lfx.zs (gone in a moment: a sleep in it costs more than it saves)
 		if (k & PK_HEAD) { HbAdd(a); return; }
 		if (k & PK_STREAK) { if (rsqgo_fx_combat) prStk.Push(a); return; }
@@ -370,6 +379,7 @@ extend class RSQGO_Manager
 
 	// how it can sleep now: 0 not, 1 timed, 2 still, 3 a loop (prFound)
 	transient RSQGO_Loop prFound;
+	transient bool prRespawn;       // items come back on this server: none sleeps (upkeep.zs UpRespawning)
 	private int PrHow(Actor a, int k, int sw)
 	{
 		if (k & PK_BLOOD)
@@ -392,6 +402,8 @@ extend class RSQGO_Manager
 	// at rest where its own Tick would change nothing until the frame runs out
 	private bool PrAtRest(Actor a)
 	{
+		let it = Inventory(a);
+		if (it && (it.Owner || it.DropTime || prRespawn)) return false;
 		if (a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0) return false;
 		if (!a.bNoGravity && a.pos.z > a.floorz) return false;
 		if (a.player || a.bIsMonster) return false;
@@ -531,6 +543,13 @@ extend class RSQGO_Manager
 		PrRingAdd(x);
 	}
 
+	// somebody took it: the engine moved it to the carried things' list already, and it is no longer ours
+	private bool PrOwned(Actor a)
+	{
+		let it = Inventory(a);
+		return it && it.Owner;
+	}
+
 	// awake again: ticking, and watched for its next long frame
 	private void PrUnpark(Actor a)
 	{
@@ -547,7 +566,7 @@ extend class RSQGO_Manager
 		let a = prTA[x];
 		if (!a) return;
 		int gi = prTG[x];
-		bool same = !a.bDestroyed && a.CurState == prTSt[x] && a.tics == prTTics[x];
+		bool same = !a.bDestroyed && !PrOwned(a) && a.CurState == prTSt[x] && a.tics == prTTics[x];
 		if (same && gi >= 0)
 		{
 			let g = prG[gi];
@@ -559,7 +578,7 @@ extend class RSQGO_Manager
 		else if (same && prTDue[x] >= 0) a.tics = max(1, prTDue[x] - now + 1);
 		PrSlotOut(x);
 		if (prTDue[x] < 0) prTFree.Push(x);
-		if (a.bDestroyed) return;
+		if (a.bDestroyed || PrOwned(a)) return;
 		PrUnpark(a);
 		prStatEarly++;
 	}
@@ -649,12 +668,15 @@ extend class RSQGO_Manager
 		int sw = (rsqgo_up_rests ? 1 : 0) | (rsqgo_up_still ? 2 : 0);
 		if (prSwWas & ~sw) PrWakeAll(now);
 		prSwWas = sw;
+		if (now % 35 == 1) prRespawn = UpRespawning();
 		if (rsqgo_debug && now % DEBUG_EVERY == 0) { Console.Printf("%s", PrDebugText()); Console.Printf("%s", LfDebugText()); }
 		double t0 = rsqgo_debug ? MSTimeF() : 0;
 		if (prStk.Size() || prStA.Size()) PrStreaks(now);
 		if (prMvSec.Size()) PrMoversDone();
 		if (prG.Size()) PrLoopStep(now);
 		LfTick();
+		LkTick(now);
+		if (pxA.Size()) PxTick();
 		// due now: the frame runs out on this tic's own tick
 		if (prRing.Size() == PR_RING)
 		{
@@ -720,9 +742,9 @@ extend class RSQGO_Manager
 			if (prWNext >= prW.Size()) prWNext = 0;
 			int i = prWNext;
 			let a = prW[i];
-			bool drop = !a || a.bDestroyed || now - prWT0[i] > PR_WATCH_TICS;
+			bool drop = !a || a.bDestroyed || now - prWT0[i] > PR_WATCH_TICS || PrOwned(a);
 			int kd = prWK[i];
-			if (!drop && !(kd & PK_BLOOD) && (a.TID != 0 || a.master)) drop = true;     // a script or a master can look for it
+			if (!drop && !(kd & (PK_BLOOD | PK_MARK)) && (a.TID != 0 || a.master)) drop = true;     // a script or a master can look for it
 			// (moving: the cheapest answer first, most of what is watched in a fight is falling)
 			if (!drop && (prWB[i] & 15)) { prWB[i]--; prWNext++; continue; }
 			if (!drop && a.vel.x == 0 && a.vel.y == 0 && a.vel.z == 0)
@@ -767,7 +789,7 @@ extend class RSQGO_Manager
 				if (prTDue[x] < 0 && prTSec[x] >= 0) { PrSlotOut(x); prTFree.Push(x); }
 				continue;
 			}
-			if (a.tics != prTTics[x] || a.CurState != prTSt[x] || a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0) PrWakeSlot(x, now);
+			if (a.tics != prTTics[x] || a.CurState != prTSt[x] || PrOwned(a) || a.vel.x != 0 || a.vel.y != 0 || a.vel.z != 0) PrWakeSlot(x, now);
 		}
 		if (rsqgo_debug) prMs += MSTimeF() - t0;
 	}

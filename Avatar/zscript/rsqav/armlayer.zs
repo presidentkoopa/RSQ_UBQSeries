@@ -11,6 +11,15 @@
 // MODELDEF blocks tools/armlayer.py writes (a held model belongs to the class that draws it). Any other weapon keeps the
 // arms as they were. The actors are still there for mirrors, where no held model is ever drawn.
 //
+// A GUN STEADIED WITH BOTH HANDS. While the other hand's grip is held near the gun the engine aims it from hand to hand and draws NOTHING
+// that belongs to the off-hand weapon (hw_weapon.cpp, weaponStabilised): that arm and hand were gone. So then the arm's layers belong to
+// the body's own pieces instead: a layer that is not the off-hand weapon's is drawn, on the main controller, and the engine still asks the
+// off-hand weapon where it goes. Those are the same models turned inside out (sprites RQBU and RQBF, a positive Scale), and HAND_LAYER is
+// the body's own hand (RQBH) for when no gun says that it has the hand.
+//
+// WEAPONS THAT CANNOT CARRY AN ARM (Brutal Doom's: they are not ours, and are written in DECORATE) leave both arms to the pieces, in the same way: all it
+// takes is an off-hand weapon that hands the layers on (own.zs ArmPieces; the Slayer's, with BD22 VR Reloaded).
+//
 // A LAYER CANNOT BE SCALED, only moved and turned, and your arm's length depends on your height. So the two models carry
 // their length in 26 frames, LEN_LO to LEN_HI times the length at a 1.65 m eye, and the solve uses exactly the length drawn.
 class RSQAV_ArmSkins : Weapon        // a Weapon only because its states have to be good for a weapon's layer; never given
@@ -25,14 +34,18 @@ class RSQAV_ArmSkins : Weapon        // a Weapon only because its states have to
 	Fire:
 		RQAU A -1;
 		RQAF A -1;
+		RQBU A -1;                       // the same for a steadied gun, and the hand
+		RQBF A -1;
+		RQBH A -1;
 		Stop;
 	}
 }
 
 class RSQAV_ArmNow play
 {
-	const FIRST = 71270;                 // the layers: 71270 the main hand's upper arm, 71271 its forearm, 71272 and 71273 the other's
-	const LAST = 71273;
+	const FIRST = 71270;                 // the layers: 71270 the main hand's upper arm, 71271 its forearm, 71272 and 71273 the other's, 71274 its hand (a steadied gun)
+	const HAND_LAYER = 71274;
+	const LAST = 71274;
 	const LEN_LO = 0.90;
 	const LEN_HI = 1.60;
 	const STEPS = 25;
@@ -50,6 +63,11 @@ class RSQAV_ArmNow play
 	double l1, l2;                       // the bones as drawn, visual units
 	double cm, hs, ps;                   // a centimetre in visual units; the same for a held model; the pixel stretch
 	int frame;
+	bool braced;                         // the gun is steadied with this hand
+	bool own;                            // a steadied gun that has not got this hand: the body's own is drawn, on its own controller
+	Vector3 pAt, pX, pY, pZ;            // where: its place (cm) and its axes in that controller's frame
+	double pK;                           // what its model is scaled by (tools/armlayer.py)
+	Weapon skinOn; int skinKey;          // the picture last given, and to which weapon (skins.zs)
 
 	void Keep(Vector3 sh, Vector3 hint, Vector3 at, double tw)
 	{
@@ -73,7 +91,7 @@ class RSQAV_ArmNow play
 
 	ui int seenTic;
 	ui double seenF;
-	ui Vector3 uT, uR, fT, fR;
+	ui Vector3 uT, uR, fT, fR, hT, hR;
 	ui Vector3 pivot;                    // the fixed point this weapon's layers turn about (Weapon.ModifyBobPivotLayer3D): a gun that kicks about the wrist has one
 
 	// a controller in visual space, now: where it is and its three axes. The engine writes these fields every frame, against
@@ -92,7 +110,8 @@ class RSQAV_ArmNow play
 	// A piece whose origin is at `o` and whose axes are ax, ay, az, as the move and the turn ModifyBobLayer3D returns, for a
 	// model drawn with Scale -1 1 1, Offset 0 -30 -5 on the controller c (models.cpp RenderHUDModel, written out in
 	// docs/STANDARD.md "The arm layer"). The left hand's layers are drawn mirrored, with the right arm's model.
-	private ui Vector3, Vector3 Turn(Vector3 o, Vector3 ax, Vector3 ay, Vector3 az, Vector3 c, Vector3 cx, Vector3 cy, Vector3 cz)
+	// `k`: the model's Scale, where that is not 1.
+	private ui Vector3, Vector3 Turn(Vector3 o, Vector3 ax, Vector3 ay, Vector3 az, Vector3 c, Vector3 cx, Vector3 cy, Vector3 cz, double k = 1.0)
 	{
 		Vector3 d = (o - c) / cm;
 		double m = left ? -1.0 : 1.0;
@@ -107,7 +126,7 @@ class RSQAV_ArmNow play
 		Vector3 c3 = (-x.y, -x.z, x.x);
 		Vector3 lw = (w.y, w.z, -w.x);
 		// the engine draws a point v at C + R(v + t - C), C the weapon's pivot: t = R'(lw - C) + C
-		lw -= pivot;
+		lw = lw / k - pivot;
 		return (c1 dot lw, c2 dot lw, c3 dot lw) + pivot, (atan2(c3.x, c3.z), asin(clamp(-c3.y, -1.0, 1.0)), atan2(c1.y, c2.y));
 	}
 
@@ -144,6 +163,12 @@ class RSQAV_ArmNow play
 
 		[uT, uR] = Turn(sh, hinge, hinge cross u, -u, c, cx, cy, cz);
 		[fT, fR] = Turn(el, h2, h2 cross fo, -fo, c, cx, cy, cz);
+		if (!own) return;
+		// the hand is a right hand's model too, but its left one is mirrored side to side, where the arm's pieces are along the hinge
+		Vector3 px = hx * pX.x + hy * pX.y + hz * pX.z, py = hx * pY.x + hy * pY.y + hz * pY.z;
+		Vector3 pz = hx * pZ.x + hy * pZ.y + hz * pZ.z;
+		if (left) { px = -px; py = -py; }
+		[hT, hR] = Turn(h + (hx * pAt.x + hy * pAt.y + hz * pAt.z) * hs, px, py, pz, c, cx, cy, cz, pK);
 	}
 
 	// for a weapon's ModifyBobLayer3D
@@ -151,41 +176,55 @@ class RSQAV_ArmNow play
 	{
 		let av = RSQAV_Handler(EventHandler.Find("RSQAV_Handler"));
 		let pmo = w ? PlayerPawn(w.owner) : null;
-		let n = av && pmo ? av.armNow[(layer - FIRST) >> 1] : null;
+		let n = av && pmo ? av.armNow[layer < FIRST + 2 ? 0 : 1] : null;
 		if (!n) return (0, 0, 0), (0, 0, 0);
 		n.pivot = w.ModifyBobPivotLayer3D(0, f);          // (17.3 asks every layer for layer 0's)
 		n.SolveNow(pmo, f);
+		if (layer == HAND_LAYER) return n.hT, n.hR;
 		if ((layer - FIRST) & 1) return n.fT, n.fR;
 		return n.uT, n.uR;
 	}
 
 	// ------------------------------------------------------------------ the layers themselves, a tic
 
+	// one layer of `w`'s, or none
+	private static void Layer(PlayerInfo p, int id, Actor w, Name spr, int fr)
+	{
+		let ps = p.FindPSprite(id);
+		if (!w)
+		{
+			if (ps) p.SetPSprite(id, null);
+			return;
+		}
+		if (!ps || ps.Caller != w || !ps.CurState)
+		{
+			ps = p.GetPSprite(id);
+			if (!ps) return;
+			ps.Caller = w;
+			ps.SetState(GetDefaultByType("RSQAV_ArmSkins").FindState("Ready"));
+			ps = p.FindPSprite(id);
+			if (!ps) return;
+			ps.bAddWeapon = false;
+			ps.bAddBob = true;
+		}
+		ps.Sprite = Actor.GetSpriteIndex(spr);
+		ps.Frame = fr;
+		ps.x = 0; ps.y = WEAPONTOP; ps.oldx = 0; ps.oldy = WEAPONTOP;
+	}
+
 	static void Show(PlayerInfo p, Weapon w, int hand, bool on, int fr)
 	{
-		for (int k = 0; k < 2; k++)
-		{
-			int id = FIRST + hand * 2 + k;
-			let ps = p.FindPSprite(id);
-			if (!on || !w)
-			{
-				if (ps) p.SetPSprite(id, null);
-				continue;
-			}
-			if (!ps || ps.Caller != w || !ps.CurState)
-			{
-				ps = p.GetPSprite(id);
-				if (!ps) continue;
-				ps.Caller = w;
-				ps.SetState(GetDefaultByType("RSQAV_ArmSkins").FindState("Ready"));
-				ps = p.FindPSprite(id);
-				if (!ps) continue;
-				ps.bAddWeapon = false;
-				ps.bAddBob = true;
-			}
-			ps.Sprite = Actor.GetSpriteIndex(k == 0 ? 'RQAU' : 'RQAF');
-			ps.Frame = fr;
-			ps.x = 0; ps.y = WEAPONTOP; ps.oldx = 0; ps.oldy = WEAPONTOP;
-		}
+		Layer(p, FIRST + hand * 2, on ? w : null, 'RQAU', fr);
+		Layer(p, FIRST + hand * 2 + 1, on ? w : null, 'RQAF', fr);
+		if (hand) Layer(p, HAND_LAYER, null, 'RQBH', 0);
+	}
+
+	// the arm carried by the body's own pieces, on the main controller: the other arm while the gun is steadied (`piece` null: a gun has the hand), and
+	// both arms where no weapon can carry them (own.zs ArmPieces)
+	static void ByPieces(PlayerInfo p, int hand, Actor upper, Actor fore, Actor piece, int fr, int pose)
+	{
+		Layer(p, FIRST + hand * 2, upper, hand ? 'RQBU' : 'RQAU', fr);
+		Layer(p, FIRST + hand * 2 + 1, fore, hand ? 'RQBF' : 'RQAF', fr);
+		if (hand) Layer(p, HAND_LAYER, piece, 'RQBH', pose);
 	}
 }

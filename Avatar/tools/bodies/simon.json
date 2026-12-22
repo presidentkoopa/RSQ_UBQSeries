@@ -6,6 +6,8 @@
   "list": "../avatar/port.lst",
   "hang": "../avatar/hang.json",
   "parts": "models/rscvav",
+  "wounds": {"style": "blood", "seed": 5},
+  "shine": {"kinds": ["hair", "gear", "gear", "gear", "hair", "skin", "eye"], "also": {"models/rscv/simon_hand.png": "cut"}},
   "consts": "zscript/rscvav/consts.zs",
   "skin": "models/rscvav/rscvav.png",
   "hands": {"models/rscv/simon_hand.md3": {"skin": "models/rscv/simon_hand.png"}},

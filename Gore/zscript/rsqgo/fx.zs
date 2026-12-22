@@ -109,7 +109,7 @@ extend class RSQGO_Data
 	{
 		TextureID t = TexMan.CheckForTexture(lump, TexMan.Type_Sprite);
 		if (!t.IsValid()) t = TexMan.CheckForTexture(lump, TexMan.Type_Any);
-		tTex.Push(t);
+		TexPush(t);
 	}
 
 	private void FxCardInfo(int group, int decor, int flags = 0)

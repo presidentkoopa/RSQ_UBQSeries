@@ -70,8 +70,9 @@ A line in this folder that must keep its name in the copies (another mod's name)
 ## Not done
 
 - Held guns are not shown in a map's mirror for the four packs (the Slayer has the table for Brutal Doom's guns only).
-- The Slayer's arms are not layers: his guns are Brutal Doom's classes, which cannot hand a layer on without a change inside
-  BD22 VR Reloaded. There the closed end of a held hand still covers a little of the sleeve.
+- With a gun in each hand in Brutal Doom the Slayer's arms are world pieces, as before 2026-12-22: the off-hand gun is Brutal Doom's own and cannot hand
+  a layer on. Everything else there is layers: the body's own pieces carry them (`armlayer.zs` `ByPieces`, `own.zs` `ArmPieces`), and BD22 VR Reloaded
+  3.0.6.17's off hand passes the engine's question to the add-on (`bd22/pk3/zscript/rsqav_bd22/arms.zs`).
 - In low health the red pulse does not show on an arm that is a layer (it still does on the torso).
 
 ## The skins
@@ -80,12 +81,44 @@ Doom lights a body with one flat brightness. The archives of Simon, Little Mac a
 relief as pictures of their own, which nothing here read. `tools/relief.py` works them into the skins once, so they cost nothing
 in the game. The Slayer and Jones came without such pictures and are as they were.
 
+## Damage you can see
+
+As your health drops the body and the arms change to pictures with blood, cuts and dirt, and back as it rises (Your Body, **Show Damage**).
+`tools/wounds.py <body>` paints two pictures beside the clean skin, `_d1` and `_d2`, after `relief.py`; "wounds" in the body's config gives the style:
+blood, armor (soot and bright scratches too) or bruise (Little Mac). It paints by where a spot lies on the body, so nothing breaks at a seam of the
+picture, and it stops short of the wrist, because the hands are pictures of their own. `zscript/rsqav/skins.zs` swaps them by model slot
+(`A_ChangeModel`), only when the level changes. The arm's two layers sit in slot 6 of the weapon that carries them, past any slot a gun uses; `own.zs`
+says where the pictures are, what health means (Little Mac's is his corner's), and which class's models a weapon wears now (`ModelDef`: B.J.'s
+Gun Look). The left arm is always one step behind the right, because both are one model and would otherwise match.
+
+
+## Skin that catches light
+
+Doom lights a body with one flat brightness, so sweat, leather and plate look like cloth. **Shine** (Your Body, on) adds what moves over them as you
+turn your arm: two lamps, a sky and the ground, seen in the surface from each eye, so it needs no lamp in the map. Wet blood shines too.
+Off, no shader runs at all: that is the switch for a Quest that stutters.
+
+    python3 Avatar/tools/shine.py <body> [<npz>]      after wounds.py: the picture (<skin>_m.png), the shader's copy, TEXTURES and GLDEFS .<ext>shine
+
+- One picture beside the skin says which way each spot leans, how much it gives back and how polished it is. Simon's, Little Mac's and B.J.'s come from
+  the pictures their models came with; the Slayer's and Jones's are worked out from the paint. `"shine"` in `tools/bodies/<body>.json` says what each part is made of.
+- A shader belongs to a picture's name, so each skin has a second name, `<skin>_l`, for the same file (nothing is stored twice). `skins.zs` picks the name.
+- A held hand with a picture of its own is told by `own.zs` `HandPic`. Jones's hand always shines, as his guns do: they cannot change it. B.J.'s gloves are wool.
+- The Slayer's hand on Brutal Doom's guns does not shine yet: that set picks its hands' skin itself.
+
 ## The arm layer
 
 A held model follows the controller every frame; an actor moves 35 times a second. So where the weapon's code is ours, the
 forearm and upper arm are two layers of the weapon in that hand (`zscript/rsqav/armlayer.zs`), solved again every frame from
 where the controller is. On the rig, standing, twisted, left-handed and running, the arm stays on the hand in every frame.
 Your Body > Test and Debug > **Locked Arms** switches it off.
+
+**A gun steadied with both hands.** While the other hand's grip button is held near the gun (Two-Hand Grip, on by default), the engine
+aims the gun from hand to hand and draws nothing that belongs to the off-hand weapon: that hand and its whole arm were gone. Now the body's own pieces
+carry that arm then (`armlayer.zs` `Steady`, `MODELDEF.<ext>steady`, written by `armlayer.py`), and its own bare hand too when no gun has the hand.
+A set that draws a hand on the front of its gun says so through its wrist source (mode 2) and the arm goes there: B.J.'s guns and Jones's do.
+For the one tic it takes the scripts to hear of it, that hand is still missing.
+
 
 A weapon joins in three steps: its class is listed under "arm" in `tools/bodies/<body>.json`; its `ModifyBobLayer3D` hands
 layers `ArmNow.FIRST` to `LAST` to `ArmNow.Place3D`; `own.zs` `ArmLayer` says yes to it. `tools/armlayer.py <body>` then

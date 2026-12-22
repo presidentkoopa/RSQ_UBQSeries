@@ -39,3 +39,4 @@ version "4.12"
 #include "zscript/rsqgo/parents_rests.zs"   // generated: games not built on Brutal Doom (tools/gen_parent_rests.py)
 #include "zscript/rsqgo/prests.zs"
 #include "zscript/rsqgo/lfx.zs"
+#include "zscript/rsqgo/flecks.zs"
