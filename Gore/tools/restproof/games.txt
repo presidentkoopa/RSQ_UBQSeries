@@ -1,0 +1,25 @@
+mg MAP15 - games/mg.pk3 games/mgvr.pk3
+para P1M4 iw/para.ipk3
+dn3 MAP15 - games/dn3.pk3
+duke6 MAP15 - games/duke6.pk3
+sw TANK - games/sw.pk3 games/swmaps.pk3
+d64r MAP05 - games/d64ret.wad
+d64ue 64UE_SIN - games/d64ue.pk3 games/d64ue_rig.pk3
+ca MAP15 - games/ca.pk3
+cag MAP15 - games/cag.pk3
+di MAP15 - games/di.pk3 games/di_rig.pk3
+dablo MAP15 - games/dablo.pk3
+drla MAP15 - games/drla.pk3
+fd MAP15 - games/fd.pk3
+gmota MAP15 - games/gmota.pk3
+tt TT01 - games/tt.pk3
+meta MAP15 - games/meta.pk3
+pro MAP15 - games/pro.pk3
+boa C1M1 games/boa.ipk3 games/boa_rig.pk3
+bd64 MAP05 - games/bd64s.pk3 games/bd64maps.wad
+hocus MAP05 - games/hocusbase.pk3 games/hocus.pk3
+pd2 MAP05 - games/pd2.wad
+gs1 MAP15 - games/gs1.pk3
+cv MAP01 iw/cv.ipk3
+ward MAP15 - games/ward.pk3
+bd22 MAP15 - games/bd22.pk3 games/bd22vox.pk3 games/bd22vr.pk3 games/bd22xmve.pk3

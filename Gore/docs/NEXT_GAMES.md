@@ -1,31 +1,34 @@
-# RSQ Optimization: the next eight games (hand-off, 2026-12-22)
+# RSQ Optimization: the games list (hand-off, 2026-12-22, all done)
 
-Owner, 2026-12-22 08:01: "let's go big, we've come this far why not do these ones". The chat that did the first ten games lost its link to
-his PC and could not read the files. Everything it made is on main; this is what the next one needs.
+The eight games of this list and the eleven in `C:\Users\Command\Desktop\AHHHHHHHHHHHH` are done: see BUILD_AND_TOOLS.md, "The second batch".
+The pack is in `C:\Users\Command\Desktop\RSQTEST` and on main.
 
-## To do
+## Known now
 
-1. Put `pk3/RSQ_Optimization.pk3` (main) in `C:\Users\Command\Desktop\RSQTEST`. The one there is from about 03:20 on 2026-12-22 and is old. Look
-   at that folder's README.txt first: other chats write in it too, so add to it and keep their text.
-2. The games, in `D:\SteamLibrary\steamapps\Common\DooM VR\__Games` (he also named `C:\Users\Command\Desktop\AHHHHHHHHHHHH`, contents
-   never seen): **BrutalDoom, DooM_64_Res_Brut_UnseenEvil, Duke, HocusDoom, MeatGrinder, Paranoid, Pirate Doom, ShadowWarrior**.
-   doom2.wad is in `E:\doomwork`. The game folders are read only: never write there.
-3. Any that is built on Brutal Doom is the Brutal Doom part's work (cards), not the generator below: check first.
+Aliens Eradication, the three Ashes, Bloom, Brutal Doom 22, Brutal Doom 64, Brutal Wolfenstein, Blade of Agony, Castlevania, Combined Arms and Gaiden,
+DN3DooM, Doom 64 Retribution, Doomablo, DOOM Infinite, DoomRL Arsenal, Duke Nukem 3D v6, Final Doomer, GMOTA, Golden Souls 1 and 2, Hocus Doom, LegenDoom
+3.0, MeatGrinder, MetaDoom, Paranoid, Pirate Doom 2, ProDoomer, Shadow Warrior, TTech, Unseen Evil, Venturous, Wardusted, ZBloody Hell.
 
-Done already: Aliens Eradication, the three Ashes, Brutal Doom 22, Bloom, ZBloody Hell, Brutal Wolfenstein, Castlevania, Venturous, Golden
-Souls 1 and 2, Wardusted, LegenDoom 3.0.
-
-## What he answered (do not ask again)
+## What he said (do not ask again)
 
 - Small changes to the look are allowed, each with its own switch. Visible blood and sparks: "close match".
 - Idle monsters may look less often: "yes, far and unseen only".
+- Brutal Doom 21 is a waste of time (2026-12-22 10:21): nothing more for it. It is only kept from getting Brutal Doom 22's gore.
 - Batched checks. Commit and push everything without asking. Deliver to RSQTEST. If something is needed from him, say so at once, first.
+
+## Open
+
+- The headset, Quest and netplay: untested, for every game.
+- MetaDoom's first seconds of a fight cost up to 1 ms more with the pack (its sleeping blood stains run a script every 35 tics, prests.zs).
+- ProDoomer's MAP15: 13,060 idle monsters, 5 ms a tic at rest. Resting them whole, not only their looks, is not built.
+- The first Pirate Doom was never seen, only the second.
+- In `__Games` and not looked at: HacX, Heretic, Hexen, LegendOfDoom, PT GZ, Punch_Out, QuakeStuff, SkulldashExpandedEdition, Splatterhouse, SRB2,
+  Wolf3D WolfenDOOM. He has not asked for them.
 
 ## How a game is added
 
-- `Gore/tools/gen_parent_rests.py`: one line in GAMES (key, title, packs, a class only it has). `restproof/gen.sh` runs it; it
-  writes `zscript/rsqgo/parents_rests.zs` and `generated/parent_rests_<key>.txt` (why each class sleeps or not).
-- Measure: `restproof/` (README there): `cost.sh` what ticks, `ab.sh` + `absum.py` plain against with, `arena2.sh` a fight in view, `hash.sh` +
-  `hcmp.py` tic by tic with the look switches off, `touch.sh` take every pickup, `last.sh` all of it. Paths inside are the old cloud machine's.
+- `Gore/tools/gen_parent_rests.py`: one line in GAMES (key, title, packs, a class only it has). Run it with the game folder, the engine's qzdoom.pk3 and
+  lights.pk3; games whose packs are not in the folder keep their lists. It writes `zscript/rsqgo/parents_rests.zs` and
+  `generated/parent_rests_<key>.txt` (why each class sleeps or not). Read what it prints under "walks", "makers", "riders" and "drawn light".
+- One line in `Gore/tools/restproof/games.txt`, then its scripts (README there): `hash.sh` + `hcmp.py`, `tch.sh`, `sf.sh`, `ab2.sh` + `absum.py`, `shot3.sh`.
 - Pack: `python3 -c "import sys; sys.path.insert(0,'tools'); import build_all; build_all.build('Gore')"`, then check the tested pack is the shipped one.
-- What was measured and why each rule exists: `Gore/docs/BUILD_AND_TOOLS.md`, from "Games not built on Brutal Doom" on.

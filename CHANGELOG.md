@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Optimization: 21 more games (rig-run, not headset tested)
+
+- New: MeatGrinder, Paranoid, Duke Nukem 3D v6, DN3DooM, Shadow Warrior, Doom 64 Retribution, Unseen Evil, Brutal Doom 64, Hocus Doom, Pirate Doom 2,
+  Combined Arms and Gaiden, DOOM Infinite, Doomablo, DoomRL Arsenal, Final Doomer, GMOTA, TTech, MetaDoom, ProDoomer, Blade of Agony.
+- Most to gain (game logic): Paranoid 45% less at rest, 71% after a fight. Final Doomer 47% and 52%. TTech 37% and 40%. Combined Arms Gaiden 34% and 45%.
+  MetaDoom 63% less after a fight, and the freeze when a whole map is gibbed at once goes from 61 to 17 ms a tic. Shadow Warrior 59%, ProDoomer 51% after a fight.
+- No use in DN3DooM, DOOM Infinite, Doomablo, Unseen Evil and Doom 64 Retribution. MetaDoom's first seconds of a fight cost up to 1 ms more.
+- Fixed: a blur sphere lying still stopped pulsing. Brutal Doom 21 and 64 got Brutal Doom 22's gore drawn over their own; they look like themselves now.
+- Checked tic by tic against each game without it; every pickup taken; save, load and the next map. Not tested: the headset, Quest, netplay.
+
 ## 2026-12-22 RSQ Optimization: pickups sleep, and LegenDoom (rig-run, not headset tested)
 
 - Pickups lying on the ground stop costing anything until they are taken (Park Still Things), in all the games not built on Brutal Doom.
