@@ -12,12 +12,15 @@
 //   BELOW    his health from the map's start to its end; then every kind of monster that was there, first a dark shape, then,
 //            if he killed any, lit up in its own color with how many
 // What is told was counted on the map by stats.zs (Record). Nothing flashes. With no map behind him there is no wall.
+class RSQAS_Shape : RSQAS_CardGlyph { Default { RenderStyle "Translucent"; } }
+
 class RSQAS_StatWall : EventHandler
 {
 	const HW = 152.0;           // half its width
 	const TOP = 200.0; const FOOT = 22.0;
 	const Y = -251.0;
-	const RING = 24.0; const RCZ = 134.0;
+	const SHRINK = 0.82;        // of all these measures, toward the middle of the wall: he can take it in without turning his head
+	const RING = 23.0; const RCZ = 139.0;
 	const DIRS = RSQAS_Stats.DIRS;
 	const LAST = 330;
 
@@ -41,12 +44,6 @@ class RSQAS_StatWall : EventHandler
 	Array<Actor> shot; Array<int> shotAt, shotDir;
 	Array<Actor> foe, foeLine; Array<double> foeX;
 	Array<int> foeWhen;
-
-	static int Tint(int tier)
-	{
-		static const int C[] = { 0xD6B08C, 0xD6B08C, 0x5AF05A, 0x508CFF, 0xC85AFF, 0x46F0F0, 0xBE6E3C, 0xFFCD32, 0xFF7832, 0xAAAAAF, 0xFF3C32, 0x7846FF, 0x5F5F6E, 0xFFFFFF };
-		return C[clamp(tier, 0, 13)];
-	}
 
 	static void Three(String s, out Array<String> n, out Array<int> a, out Array<int> b, out Array<int> c)
 	{
@@ -120,16 +117,16 @@ class RSQAS_StatWall : EventHandler
 		Vector2 o = TexMan.GetScaledOffset(x);
 		let g = Actor.Spawn(cls, page.At(cx - tw * k * 0.5 + o.x * k, foot + th * k - o.y * k, near), NO_REPLACE);
 		if (!g) return null;
-		g.angle = page.facing; g.picnum = x; g.scale = (k, k);
+		g.angle = page.facing; g.picnum = x; g.scale = (k * SHRINK, k * SHRINK);
 		all.Push(g);
 		return g;
 	}
+	// a strip of plain color: RQSCnn (tools/arcade/gameover_art.py): 0 to 6 the guns', 7 dark, 8 the room's violet, 9 green,
+	// 20 and on the tiers'. (Pictures, not a stencil's shade: on this engine a stencil sprite's look runs over into the next ones.)
 	Actor Strip(double x, double z, double w, double h, double near, int c)
 	{
-		let g = RSQAS_ContGlyph(Actor.Spawn("RSQAS_ContGlyph", page.At(x, z, near), NO_REPLACE));
-		if (!g) return null;
-		g.angle = page.facing; g.picnum = TexMan.CheckForTexture("textures/rsqas/RQAC00.png", TexMan.Type_Any); g.SetShade(Color((c >> 16) & 255, (c >> 8) & 255, c & 255)); g.scale = (w / 64, h / 16);
-		all.Push(g);
+		let g = page.Flat(String.Format("graphics/rsqas/RQSC%02d.png", c), x, z, near, w, h);
+		if (g) all.Push(g);
 		return g;
 	}
 	Actor Pic(String tex, double x, double z, double near, double w, double h) { let g = page.Flat("graphics/rsqas/" .. tex .. ".png", x, z, near, w, h); if (g) all.Push(g); return g; }
@@ -149,11 +146,11 @@ class RSQAS_StatWall : EventHandler
 	void Lay()
 	{
 		page = new("RSQAS_Page");
-		page.mid = (0, Y, 0); page.right = (-1, 0); page.near = (0, 1); page.facing = 90; page.size = 1; page.eye = 0; page.stretch = level.pixelstretch;
-		Pic("RQGOB", -HW, TOP, 0, HW * 2, TOP - FOOT);
+		page.mid = (0, Y, 0); page.right = (-1, 0); page.near = (0, 1); page.facing = 90; page.size = SHRINK; page.eye = 112; page.stretch = level.pixelstretch;
+		// (the black behind it is the room's own: a board in the wall, tools/arcade/mkroom.py)
 		// a line of the room's own light round it
 		Actor l;
-		l = Strip(-HW, TOP, HW * 2, 0.8, 0.4, 0x9080FF); l = Strip(-HW, FOOT + 0.8, HW * 2, 0.8, 0.4, 0x9080FF); l = Strip(-HW, TOP, 0.8, TOP - FOOT, 0.4, 0x9080FF); l = Strip(HW - 0.8, TOP, 0.8, TOP - FOOT, 0.4, 0x9080FF);
+		l = Strip(-HW, TOP, HW * 2, 0.8, 0.4, 8); l = Strip(-HW, FOOT + 0.8, HW * 2, 0.8, 0.4, 8); l = Strip(-HW, TOP, 0.8, TOP - FOOT, 0.4, 8); l = Strip(HW - 0.8, TOP, 0.8, TOP - FOOT, 0.4, 8);
 		// ITS HEAD
 		let d = RSQAS_MapData.Read(mapLump, RSQAS_RoomArt.SkillBit());
 		if (d && d.ok) RSQAS_Plan.Draw(page, d, 7, -HW + 16, TOP - 13, 1, 24, 18, 0.45, 90, all);
@@ -161,23 +158,22 @@ class RSQAS_StatWall : EventHandler
 		page.Text(mapTitle, "G", sc, -HW + 32, TOP - 13 + 16 * sc, 1, all);
 		fTime = RSQAS_Figures.Make(page, "W", 0.50, HW - 5, TOP - 4, 1, 7);
 		fKill = RSQAS_Figures.Make(page, "Y", 0.32, HW - 5, TOP - 14.5, 1, 11);
-		l = Strip(-HW + 4, TOP - 22, HW * 2 - 8, 0.6, 1, 0x1E8C46);
+		l = Strip(-HW + 4, TOP - 22, HW * 2 - 8, 0.6, 1, 9);
 		// THE GUNS
-		static const int GC[] = { 0xFF9628, 0xFFD63C, 0x5AF06E, 0x46E6FF, 0xFF503C, 0xEBEBF5, 0xBE5AFF };
 		int n = min(gunN.Size(), 7), best = 1;
 		for (int i = 0; i < n; i++) best = max(best, gunD[i]);
 		for (int i = 0; i < n; i++)
 		{
 			double z = TOP - 30 - i * 12.6;
 			Stood("RSQAS_CardGlyph", Picture(gunN[i], 0), -HW + 17, z - 10, 1, 23, 10);
-			l = Strip(-HW + 32, z - 1.5, 56, 7, 0.8, 0x10151C);
-			bar.Push(Strip(-HW + 32, z - 1.5, 0.01, 7, 1.0, GC[i])); barW.Push(56.0 * gunD[i] / best);
+			l = Strip(-HW + 32, z - 1.5, 56, 7, 0.8, 7);
+			bar.Push(Strip(-HW + 32, z - 1.5, 0.01, 7, 1.0, i)); barW.Push(56.0 * gunD[i] / best);
 			Pic("RQSWG", -HW + 32, z - 1.5, 1.2, 56, 7);
 			fGun.Push(RSQAS_Figures.Make(page, "W", 0.36, -HW + 108, z - 2, 1, 4));
 		}
 		// WHAT HE TOOK
-		let him = Actor.Spawn("RSQAS_TitleMarine", page.At(0, RCZ - 22, 3), NO_REPLACE);
-		if (him) { him.angle = page.facing + 180; him.scale = (0.60, 0.60); all.Push(him); }
+		let him = Actor.Spawn("RSQAS_TitleMarine", page.At(0, RCZ - 21.5, 3), NO_REPLACE);
+		if (him) { him.angle = page.facing + 180; him.scale = (0.60 * SHRINK, 0.60 * SHRINK); all.Push(him); }
 		int most = 1;
 		for (int i = 0; i < DIRS; i++) most = max(most, took[i]);
 		for (int i = 0; i < DIRS; i++)
@@ -188,7 +184,7 @@ class RSQAS_StatWall : EventHandler
 			dir.Push(g); dirL.Push(2 + 13.0 * took[i] / most);
 			for (int q = 0; took[i] > 0 && q < 1 + 3 * took[i] / most; q++) { shotAt.Push(78 + Random[rsqaswall](0, 90)); shotDir.Push(i); shot.Push(null); }
 		}
-		fTook = RSQAS_Figures.Make(page, "R", 0.44, 0.5 * 7.04 * RSQAS_Stats.Commas(tookAll).Length(), RCZ - RING - 17, 1, 7);
+		fTook = RSQAS_Figures.Make(page, "R", 0.44, 0.5 * 7.04 * RSQAS_Stats.Commas(tookAll).Length(), RCZ - RING - 15.5, 1, 7);
 		// WHO DID IT
 		for (int i = 0; i < min(4, hurtN.Size()); i++)
 		{
@@ -203,10 +199,10 @@ class RSQAS_StatWall : EventHandler
 		{
 			double cx = -HW + 4 + cell * (i % per + 0.5), foot = (m > 14 ? 50.5 - (i / per) * 26.0 : 37.0);
 			let x = Picture(foeN[i], foeT[i]);
-			let g = Stood("RSQAS_ContGlyph", x, cx, foot + 4.5, 1, cell * 0.9, m > 14 ? 19 : 30);
-			if (g) { g.SetShade(Color(24, 28, 44)); g.alpha = 0; }
+			let g = Stood("RSQAS_Shape", x, cx, foot + 4.5, 1, cell * 0.9, m > 14 ? 19 : 30);
+			if (g) g.alpha = 0;
 			foe.Push(g); foeX.Push(g ? g.pos.x : 0);
-			let ln = Strip(cx - cell * 0.42, foot + 4, cell * 0.84, 0.7, 1.2, Tint(foeT[i])); if (ln) ln.bInvisible = true;
+			let ln = Strip(cx - cell * 0.42, foot + 4, cell * 0.84, 0.7, 1.2, 20 + max(1, foeT[i])); if (ln) ln.bInvisible = true;
 			foeLine.Push(ln);
 			double fs = m > 14 ? 0.2 : 0.3;
 			fFoe.Push(RSQAS_Figures.Make(page, "W", fs, cx + 0.5 * 16 * fs * String.Format("%d", foeK[i]).Length(), foot + 3, 1.2, 4));
@@ -229,17 +225,17 @@ class RSQAS_StatWall : EventHandler
 		for (int i = 0; i < bar.Size(); i++)
 		{
 			double u = Settle((t - 30 - i * 6) / 45.0);
-			if (bar[i]) bar[i].scale.x = max(0.001, barW[i] * u / 64);
+			if (bar[i]) bar[i].scale.x = max(0.001, barW[i] * u * SHRINK / 8);
 			if (t > 30 + i * 6) RSQAS_Figures(fGun[i]).Show(String.Format("%d", int(gunK[i] * u)));
 		}
 		// the hits come in, and the side they came from grows
 		double got = Settle((t - 84) / 100.0);
-		for (int i = 0; i < dir.Size(); i++) if (dir[i]) dir[i].scale.x = (2 + (dirL[i] - 2) * got) / 64.0;
+		for (int i = 0; i < dir.Size(); i++) if (dir[i]) dir[i].scale.x = (2 + (dirL[i] - 2) * got) * SHRINK / 64.0;
 		if (t > 80) fTook.Show(RSQAS_Stats.Commas(int(tookAll * got)));
 		for (int i = 0; i < shot.Size(); i++)
 		{
 			int n = t - shotAt[i];
-			if (n == 0) { shot[i] = Actor.Spawn("RSQAS_HoloDot", page.At(0, RCZ, 5), NO_REPLACE); if (shot[i]) { shot[i].picnum = TexMan.CheckForTexture("BAL1A0", TexMan.Type_Any); shot[i].scale = (0.4, 0.4); all.Push(shot[i]); } }
+			if (n == 0) { shot[i] = Actor.Spawn("RSQAS_HoloDot", page.At(0, RCZ, 5), NO_REPLACE); if (shot[i]) { shot[i].picnum = TexMan.CheckForTexture("BAL1A0", TexMan.Type_Any); shot[i].scale = (0.36, 0.36); all.Push(shot[i]); } }
 			if (n < 0 || !shot[i]) continue;
 			if (n > 13) { shot[i].Destroy(); continue; }
 			double a = shotDir[i] * 360.0 / DIRS, r = 58 - n * 4.0;
@@ -253,7 +249,7 @@ class RSQAS_StatWall : EventHandler
 		{
 			double w = (HW * 2 - 8) / (n - 1), x = -HW + 4 + drawn * w;
 			int h0 = min(life[drawn], 100), h1 = min(life[drawn + 1], 100);
-			let g = page.Stroke(h1 > 60 ? 7 : h1 > 30 ? 3 : 8, x, 80 + h0 * 0.13, x + w, 80 + h1 * 0.13, 1, 0.9);
+			let g = page.Stroke(h1 > 60 ? 7 : h1 > 30 ? 3 : 8, x, 78 + h0 * 0.13, x + w, 78 + h1 * 0.13, 1, 0.9);
 			if (g) all.Push(g);
 		}
 		// they come in from the right as dark shapes, and each one killed lights up
@@ -262,10 +258,10 @@ class RSQAS_StatWall : EventHandler
 			let g = foe[i];
 			if (!g) continue;
 			double u = Settle((t - 130 - i * 1.5) / 40.0);
-			if (t <= 180 + foe.Size() * 2) { g.SetOrigin((foeX[i] - (1 - u) * 90, g.pos.y, g.pos.z), t > 1); g.alpha = u; }
+			if (t <= 180 + foe.Size() * 2) { g.SetOrigin((foeX[i] - (1 - u) * 90, g.pos.y, g.pos.z), t > 1); g.alpha = t < foeWhen[i] || foeK[i] <= 0 ? u * 0.17 : 1; }
 			if (foeK[i] <= 0) continue;
 			int since = t - foeWhen[i];
-			if (since == 0) { g.A_SetRenderStyle(1, STYLE_Normal); g.SetOrigin((foeX[i], g.pos.y, g.pos.z), false); if (foeLine[i]) foeLine[i].bInvisible = false; }
+			if (since == 0) { g.alpha = 1; g.SetOrigin((foeX[i], g.pos.y, g.pos.z), false); if (foeLine[i]) foeLine[i].bInvisible = false; }
 			if (since >= 0) RSQAS_Figures(fFoe[i]).Show(String.Format("%d", max(1, int(foeK[i] * Settle(since / 22.0)))));
 		}
 	}

@@ -49,6 +49,9 @@ cell('RQGOC', (112, 62, 40), (18, 10, 6), .10); cell('RQGOS', (255, 232, 64), (4
 save('RQGOB', np.zeros((8, 8, 3)))
 # the stat wall's bars (statwall.zs) are cut into blocks by this
 g = np.zeros((28, 224, 4)); g[:, 6::8, 3] = 255; g[:, 7::8, 3] = 255; g[:7, :, :] = np.where(g[:7, :, 3:] > 0, g[:7], np.array((255, 255, 255, 70.))); save('RQSWG', g)
+COLOURS = {0: 0xFF9628, 1: 0xFFD63C, 2: 0x5AF06E, 3: 0x46E6FF, 4: 0xFF503C, 5: 0xEBEBF5, 6: 0xBE5AFF, 7: 0x10151C, 8: 0x9080FF, 9: 0x1E8C46}
+COLOURS.update({21 + i: c for i, c in enumerate((0xD6B08C, 0x5AF05A, 0x508CFF, 0xC85AFF, 0x46F0F0, 0xBE6E3C, 0xFFCD32, 0xFF7832, 0xAAAAAF, 0xFF3C32, 0x7846FF, 0x5F5F6E, 0xFFFFFF))})
+for i, c in COLOURS.items(): save('RQSC%02d' % i, np.zeros((8, 8, 3)) + np.array(((c >> 16) & 255, (c >> 8) & 255, c & 255)))
 # the apostrophe, which the owner's stat names need: the comma, up at the top
 for f in 'GWARY':
     im = Image.open(os.path.join(OUT, 'RQC%s044.png' % f)); b = im.getbbox(); t = Image.new('RGBA', im.size)

@@ -91,6 +91,8 @@ def build():
     m.R(-196, y1, -36, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', side='RQAC10', wscale=4.0, woff=0)
     m.R(-30, y1, 30, y1 + 1, floor=64, ceil=144, light=255, wall='RQABHD', side='RQAC10', wscale=4.0, woff=0)
     m.R(36, y1, 196, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', side='RQAC10', wscale=4.0, woff=0)
+    # the stat wall's board, black, in the south wall behind the stand (zscript/rsqas/statwall.zs: HW, TOP, FOOT)
+    m.R(-126, y0 - 3, 126, y0, floor=37, ceil=185, light=255, wall='RQAC10', side='RQXHWL', sidetop='RQXHWU', ftex='RQAC10', ctex='RQAC10')
     # light ribs and lamps
     for wx, xa, xb in ((x0, x0, x0 + 8), (x1, x1 - 8, x1)):
         for ry in (-160, 128):
@@ -103,7 +105,7 @@ def build():
     for (la, lb) in LANES:                                      # a tall lamp each side of each lane's mouth
         m.T(la - 20, y1 - 20, TALLLAMP, angle=270)
         m.T(lb + 20, y1 - 20, TALLLAMP, angle=270)
-    for lx in (-168, 168):                                      # one each side of the stat wall (zscript/rsqas/statwall.zs),
+    for lx in (-146, 146):                                      # one each side of the stat wall (zscript/rsqas/statwall.zs),
         m.T(lx, -238, TECHLAMP, angle=90, z=0)                  # which is behind the stand
     # ---- the lanes: each runs north and FADES TO DARKNESS (owner 2026-12-21 19:42: "the level select corridors end in a
     # fade to darkness, once we walk in we 'end' or 'teleport' to next maop"). No torches (owner 19:43). Walking into the
