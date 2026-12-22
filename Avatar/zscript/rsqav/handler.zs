@@ -746,7 +746,7 @@ class RSQAV_Handler : EventHandler
 				Vector3 cyv = RSQAV_M.AxY(cy, cp, cr);
 				Vector3 cz = RSQAV_M.AxZ(cy, cp, cr);
 				gunAt = hv; gunX = cx; gunY = cyv; gunZ = cz;        // the controller itself, for a gun's own wrist (below)
-				handPos = hv + cx * (F(cvGF, -7.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, -4.0) * cm);
+				handPos = hv + cx * (F(cvGF, 0.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, 0.0) * cm);       // the hand piece is made in the controller's own frame: these only tune it
 				ha = cy - sign * F(cvHY, 0.0);
 				hpi = cp + F(cvHP, 0.0);
 				hr = cr - sign * F(cvHR, 0.0);
@@ -789,10 +789,16 @@ class RSQAV_Handler : EventHandler
 				Drop(pUArm); Drop(pFArm);
 			}
 
-			if (wantHands && gun < 0)
+			if (wantHands)
 			{
+				// A weapon that draws the hand itself (a wrist line of RSQAVHND): the engine draws no held model in a
+				// mirror, so there this piece stands in for it, closed, and only there.
 				Place(pHand, handPos, ha, hpi, hr, s, ps);
-				if (parts[pHand] != null) parts[pHand].frame = pose;
+				if (parts[pHand] != null)
+				{
+					parts[pHand].frame = gun >= 0 ? 2 : pose;
+					if (gun >= 0) parts[pHand].bOnlyVisibleInMirrors = true;
+				}
 			}
 			else Drop(pHand);
 		}

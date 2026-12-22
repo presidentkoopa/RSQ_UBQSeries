@@ -13,7 +13,7 @@ series' own hands and torso already ship as.
 EVERY PIECE'S OWN SPACE (MD3 axes: +X forward, +Y left, +Z up; the engine draws them in exactly these axes at
 angle 0, models_md3.cpp:286 and models.cpp RenderModel):
     limb segments   origin at the joint nearer the body, the bone straight down -Z, the limb's hinge along X
-    hands           origin at the grip point in the palm, fingers along +X, the index side up; the body's own, their
+    hands           the controller's own frame (origin the controller, +X along the aim), at Forge2's seat; the body's own, their
                     finger bones bent by the FBX hand's pose data (tools/handposes.txt), one frame a pose
     torso, collar, head   origin at the neck joint, +X forward
     feet            origin at the ankle, +X forward
@@ -171,11 +171,15 @@ for s in 'RL':
 # VRHANDPOSE.rsq holds for every BD22 gun. Here they bend this body's own finger bones, and each pose is written as one
 # frame of the hand model, because stock QuestZDoom cannot bend a bone while it runs.
 FINGER = dict(thumb=0, index=1, middle=2, ring=3, pinky=4)
+FBX_BONE = {}          # the hand every grip is solved on (Forge2's): finger -> (three bone lengths, thickness), cm ('bone' lines)
+FITTED = set()         # the poses that are a grip on a gun (poses/*.vrhandpose): fitted to this body's fingers (fit_curl)
 def read_poses(paths):
     names, rot = [], {}
-    for path in paths:
+    for k, path in enumerate(paths):
         for l in open(path):
             w = l.split('//')[0].split()
+            if len(w) == 6 and w[0] == 'bone': FBX_BONE[FINGER[w[1]]] = ([float(x) for x in w[2:5]], float(w[5]))
+            if k > 0 and len(w) >= 9 and w[0] == 'rot': FITTED.add(w[1])
             if len(w) < 9 or w[0] != 'rot' or w[2] != 'R': continue
             if w[1] not in rot: names.append(w[1]); rot[w[1]] = {}
             rot[w[1]][(FINGER[w[3]], int(w[4]) - 1)] = np.array([float(x) for x in w[5:9]])
@@ -193,6 +197,37 @@ def quat_mat(q):
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
                      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+# WHERE THE HAND IS ON THE CONTROLLER: Forge2's seat (github.com/presidentkoopa/Forge2 forge2/gun.py, copied: "the RSQ
+# saber's seat, the same for every weapon"). Every held model Forge2 makes is in the controller's own frame (cm, x along
+# the aim, y left, z up, the controller at 0) with the hand at this seat, so the body's hand is written there too: as a
+# piece of the body (model units), and again in centimetres as a model a weapon can draw (held_hand.md3, below).
+GRIP = np.array([-1.5, 0.0, -4.2]); HOLD = np.array([1.05, 3.1, 0.0])           # cm: the handle on the controller, and in Forge2's hand
+_u = math.radians(50.339); _k, _f = np.array([math.cos(_u), 0, math.sin(_u)]), np.array([math.sin(_u), 0, -math.cos(_u)])
+H2C = np.array([_f, np.cross(_k, _f), _k]).T                                     # Forge2's hand space (x wrist to knuckle, y out of the palm, z little finger to index) -> the controller's frame
+U = float(eye0[2] - pos[:, 2].min()) / 160.0                                   # model units a centimetre: the body's eye (sole to eye) stands for 1.60 m
+HAND_SIZE = 1.0         # the hand is drawn this size (1 = as modelled). This suit's hand is as long as Forge2's (18.7 cm against 19)
+FOREARM_PAST = 0.3      # cm past the wrist joint that the forearm piece covers (it ends at 0.6): left off the held hand
+HELD = dict(pos=[], nrm=[])
+
+def fit_curl(deg, a, b, a2, b2, thick, thick2, most):
+    """A joint that folds `deg` between bones `a` and `b` (cm) laid on a round handle: the bones are tangent to a circle,
+    so deg = atan(a / 2r) + atan(b / 2r), r being the handle's radius and half the finger's thickness. Find r, and give
+    the fold that lays bones a2 and b2, of a finger thick2 through, on the same handle. Never past `most`."""
+    if deg < 3.0: return deg
+    f = lambda r, x, y: math.degrees(math.atan(x / (2 * r)) + math.atan(y / (2 * r)))
+    lo, hi = 0.05, 200.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if f(mid, a, b) > deg: lo = mid
+        else: hi = mid
+    return max(deg, min(f(max((lo + hi) / 2 + (thick2 - thick) / 2, 0.3), a2, b2), most))
+def quat_scaled(q, k):
+    q = q / np.linalg.norm(q)
+    if q[3] < 0: q = -q
+    half = math.acos(min(q[3], 1.0)); n = np.linalg.norm(q[:3])
+    return q if n < 1e-9 else np.append(q[:3] / n * math.sin(half * k), math.cos(half * k))
+quat_deg = lambda q: math.degrees(2 * math.acos(min(abs(q[3] / np.linalg.norm(q)), 1.0)))
 
 def bake_hand(s):
     sl = s.lower(); pn = 'hand_' + sl
@@ -223,7 +258,7 @@ def bake_hand(s):
     MIRROR = np.diag([1.0, -1.0 if s == 'L' else 1.0, 1.0])
     piv = [q @ MIRROR for q in pivots]; out_of_palm = np.array([0.0, 1.0, 0.0])
     own = np.argmax(wj, 1)
-    frames = {}
+    frames = {}; bone_cm = {i: [0, 0, 0] for i in range(5)}; thick_cm = {}
     for i in range(5):
         for k in range(3):
             j = 1 + 3 * i + k
@@ -233,6 +268,30 @@ def bake_hand(s):
                 nxt = vv[d >= np.percentile(d, 90)].mean(0)
             X = norm(nxt - piv[j]); Z = norm(np.cross(X, out_of_palm))
             frames[(i, k)] = np.array([X, np.cross(Z, X), Z]).T
+            bone_cm[i][k] = float(np.linalg.norm(nxt - piv[j])) / U
+        thick_cm[i] = float(np.mean([np.ptp(v0[own == 1 + 3 * i + k][:, 1]) for k in range(3) if (own == 1 + 3 * i + k).any()])) / U
+    # A GUN'S GRIP, FITTED. A grip is solved on Forge2's hand; this suit's fingers are half as long again, so with the
+    # same turns they would stand off the handle. Each joint of a grip (not of the five standing poses) closes further,
+    # until this body's bones lie on the handle the grip was solved on (fit_curl). The thumb's base is left as solved.
+    rots = {}
+    for name in HAND_POSES:
+        rots[name] = dict(HAND_ROT[name])
+        if name not in FITTED or not FBX_BONE: continue
+        for i in range(5):
+            (fl, ft), sl_, st = FBX_BONE[i], bone_cm[i], thick_cm[i]
+            for k in range(3):
+                if i == 0 and k == 0: continue
+                q = HAND_ROT[name][(i, k)]; deg = quat_deg(q)
+                most = max(quat_deg(HAND_ROT['fist'][(i, k)]) * 1.1, deg) if i else 60.0
+                a, b, a2, b2 = (fl[0], fl[0], fl[0], sl_[0]) if k == 0 else (fl[k - 1], fl[k], sl_[k - 1], sl_[k])
+                if deg >= 3.0: rots[name][(i, k)] = quat_scaled(q, fit_curl(deg, a, b, a2, b2, ft, st, most) / deg)
+    # into the controller's frame, at Forge2's seat: the handle lies under the fingers' first bones, as far along this
+    # hand's first bone as it was along that hand's
+    home = Rg @ (base[2] - P0)                                               # the middle knuckle: Forge2's hand space starts there
+    hold = HOLD * (bone_cm[2][0] / FBX_BONE[2][0][0] if FBX_BONE else 1.0, 1, 1) + (0, (thick_cm[2] - FBX_BONE[2][1]) / 2 if FBX_BONE else 0, 0)
+    off = (GRIP - H2C @ hold) * U
+    to_ctl = lambda q: (((q - home) @ MIRROR * HAND_SIZE) @ H2C.T + off) @ MIRROR
+    turn = lambda q: ((q @ MIRROR) @ H2C.T) @ MIRROR
     fp, fn = [], []
     for name in HAND_POSES:
         wf = [(np.eye(3), pivots[0])]
@@ -242,17 +301,36 @@ def bake_hand(s):
                 j = 1 + 3 * i + k
                 c = pivots[j] if k == 0 else wf[j - 1][1] + R @ (pivots[j] - pivots[j - 1])
                 Fm = frames[(i, k)]
-                R = R @ (MIRROR @ Fm @ quat_mat(HAND_ROT[name][(i, k)]) @ Fm.T @ MIRROR)
+                R = R @ (MIRROR @ Fm @ quat_mat(rots[name][(i, k)]) @ Fm.T @ MIRROR)
                 wf.append((R, c))
         p = np.zeros_like(v0); n = np.zeros_like(n0)                         # skin it here, once, instead of in the engine
         for j, (R, c) in enumerate(wf):
             w = wj[:, j:j + 1]
             p += w * ((v0 - pivots[j]) @ R.T + c); n += w * (n0 @ R.T)
-        fp.append(p); fn.append(n)
+        fp.append(to_ctl(p)); fn.append(turn(n))
     save(pn, fp, fn, used, t, HAND_POSES)
     A = limb['arm_' + sl]
-    return dict(wrist=Rg @ (H0 - P0), hinge=Rg @ A['hf'])
+    wrist = to_ctl(Rg @ (H0 - P0))
+    if s == 'R':
+        # What of the hand the forearm piece already covers is left off the held hand: a held model is drawn over the
+        # world, so a wrist that should be inside the forearm's end would be drawn on top of it.
+        along = ((v0 - Rg @ (H0 - P0)) @ MIRROR)[:, 0] * HAND_SIZE / U
+        HELD.update(pos=[q / U for q in fp], nrm=fn, used=used, tris=t[~(along[t] < FOREARM_PAST).all(1)], wrist=wrist / U)
+        print('hand_r: middle finger %.1f cm (Forge2\'s hand: %.1f), %d poses, %d fitted to it' % (sum(bone_cm[2]), sum(FBX_BONE[2][0]) if FBX_BONE else 0, len(HAND_POSES), len([n for n in HAND_POSES if n in FITTED])))
+    return dict(wrist=wrist, hinge=turn(Rg @ A['hf']))
 hands = {s.lower(): bake_hand(s) for s in 'RL'}
+# THE HAND A WEAPON DRAWS. The engine draws what you hold after the world, with the depth cleared, and keeps it on the
+# controller every frame. A hand that is a piece of the body is in the world: it can never show a finger in front of
+# what is held, and it trails the controller by a tic. So a weapon set draws this body's hand itself, as one more model
+# of each weapon: models/rsqav/held_hand.md3, the same mesh and poses in centimetres, a right hand (the engine mirrors a
+# held model for the left). tools/hand.json lists the poses in frame order and where the wrist is; the set says which
+# classes do this in RSQAVHND (docs/FOR_WEAPON_SETS.md), and the body then keeps its own hand piece for mirrors and
+# brings the forearm to that wrist.
+write_md3(os.path.join(MDIR, 'held_hand.md3'), HELD['pos'], HELD['nrm'], uv[HELD['used']], HELD['tris'], SKIN, HAND_POSES, 'held_hand')
+json.dump(dict(poses=HAND_POSES, wrist_cm=[round(float(x), 3) for x in HELD['wrist']], hand_size=HAND_SIZE, model='models/rsqav/held_hand.md3', skin='models/rsqav/' + SKIN,
+               modeldef='Scale -1.0 1.0 1.0 / Offset 0.0 -30.0 -5.0, as every held model made in the controller\'s frame'),
+          open(os.path.join(OUT, 'tools', 'hand.json'), 'w'), indent=1)
+print('held_hand.md3: %d poses, wrist at (%s) cm' % (len(HAND_POSES), ', '.join('%.2f' % x for x in HELD['wrist'])))
 
 # ---------------------------------------------------------------- texture, constants, the placeholder sprite
 img, _ = read_vtf(TEX)

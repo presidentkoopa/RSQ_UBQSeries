@@ -42,15 +42,17 @@ gun: this suit's finger bones are about half as long again as the FBX hand's (in
 
 ### What a gun asks of the hand that holds it
 
-> **Known fault, 2026-12-21.** The engine draws a held weapon model over everything in the world, and this body's hand
-> is in the world. So with a `pose` line the fingers never show in front of the gun: the gun is drawn on top of them.
-> The cure, proven on Simon Belmont's body in RSQ_Castlevania (`vr/avatar/README.md` there), is to draw the body's own
-> hand as a model of the weapon and bring the forearm to its wrist with a wrist line. That is not built here yet.
+**The hand is drawn with the gun.** The engine draws a held weapon model over everything in the world, and the body's
+pieces are in the world, so a hand that is a piece of the body can never show a finger in front of a gun. A weapon set
+therefore draws this body's hand as one more model of each gun: `models/rsqav/held_hand.md3`, the same gauntlet and the
+same poses, in centimetres, at Forge2's seat on the controller. The body then keeps its own hand piece for mirrors and
+brings the forearm to the held hand's wrist. Proven first on Simon Belmont in RSQ_Castlevania; here on the rig with a
+test gun. [docs/FOR_WEAPON_SETS.md](docs/FOR_WEAPON_SETS.md) is the whole of it.
 
 A weapon set says it in a lump named `RSQAVHND`, one line a hand:
 
-    <weapon class>  main|off  pose <name>        the body's own hand holds it, in that pose (a standing one, or one from poses/)
-    <weapon class>  main|off  <x> <y> <z>        the set draws its own hand on the gun; x y z is that hand's wrist
+    <weapon class>  main|off  <x> <y> <z>        the gun draws the hand (held_hand.md3, or a set's own); x y z is that hand's wrist
+    <weapon class>  main|off  pose <name>        only for something with no held model: the body's own hand piece, in that pose
 
 The second kind gives the wrist in centimetres in the controller's own frame (x along the aim, y left, z up), for a
 right hand. While you hold that class, or one built on it, the Avatar does not draw its own hand there and runs the

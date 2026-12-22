@@ -3,6 +3,20 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-21 RSQ Avatar: the hand a gun draws
+
+- **New: `models/rsqav/held_hand.md3`.** The engine draws a held weapon over everything in the world, so a hand that is
+  a piece of the body can never show a finger in front of a gun. A weapon set now draws the suit's own gauntlet as one
+  more model of each gun, and the body brings the forearm to its wrist and keeps its own hand piece for mirrors.
+  Avatar/docs/FOR_WEAPON_SETS.md is rewritten around this; its first version told sets to do the opposite.
+- **The hands sit at Forge2's seat on the controller** (they were 7 cm back and 4 down from it, by eye). Palm Forward
+  and Palm Up now start at 0 and only tune.
+- **A gun's grip is fitted to the suit's longer fingers** when it is baked; the five standing poses are as they were.
+- Rig: empty hands, and a test gun in each hand drawing the held hand. Not tested: the headset, Quest, netplay, any
+  real weapon set.
+- The copies of the Avatar in RSQ_Castlevania, SuperPunchOut and RSQ_Jones are not updated by this; each has its own
+  port script, which will say so the next time it is run.
+
 ## 2026-12-21 RSQ Avatar: a whole body (owner: "we will use this as our new TacticalRig ... let's call this RSQ_Avatar")
 
 - **New pk3, RSQ_Avatar.pk3.** A torso, arms from your shoulders to your hands, the suit's own gauntlet hands, legs that

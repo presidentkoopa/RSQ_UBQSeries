@@ -17,8 +17,8 @@ user float rsqav_torso_down = 0;
 user float rsqav_torso_fade = 0.2;
 
 // Where your palm is from the controller's aim point, in centimetres, in the weapon's own frame.
-user float rsqav_grip_fwd   = -7;      // minus is toward you
-user float rsqav_grip_up    = -4;
+user float rsqav_grip_fwd   = 0;       // minus is toward you. 0: where Forge2's seat puts a hand on the controller
+user float rsqav_grip_up    = 0;
 user float rsqav_grip_in    = 0;       // plus is toward the other hand
 // How the hand is turned on the controller, in degrees.
 user float rsqav_hand_yaw   = 0;

@@ -1,52 +1,73 @@
 # For a weapon set: guns in the Avatar's hands
 
-Written 2026-12-21 for whoever builds a weapon set for the series (Forge2 first). It is what RSQ Avatar needs from a set
-so the body's own hands hold that set's guns. Nothing here has been tried in a headset; the Avatar's side is rig-tested.
+Rewritten 2026-12-21 (evening) for whoever builds a weapon set for the series (Forge2 first). It is what RSQ Avatar
+gives a set and needs back so the body's own hands hold that set's guns. Rig-tested; nothing here has been in a headset.
 
-## The idea, as RS_Avatar has it
+## The rule: the hand is drawn with the gun
 
-Each body keeps its own hands. The FBX hand is the pose data: a pose is fifteen turns, one for each finger joint, from
-the open hand, each in its joint's own frame. A set says, gun by gun, which pose the hand takes. On UZDXREMA the engine
-bends the bones live. Stock QuestZDoom cannot, so RSQ Avatar bends them ahead of time and keeps each pose as a frame of
-its hand model.
+The engine draws what you hold after the world, with the depth cleared, and keeps it on the controller every frame.
+The body's pieces are in the world: they move 35 times a second, a tic behind, and anything held is drawn on top of
+them. **So a hand that is a piece of the body can never show a finger in front of a gun.** The first version of this
+note told sets to ask the body for a pose of its own hand piece; that was wrong for anything with a held model, and
+`pose` lines are now only for a set with no held model at all.
 
-## What a set hands over
+Each body still keeps its own hands (RS_Avatar: "no mesh surgery"), and the FBX hand is still only the pose data. What
+changes is who draws the hand: **the set draws the body's hand as one more model of each gun**, where a set's own hand
+model would go.
 
-**1. The pose lines for each gun.** The file Forge2 already writes beside every gun it builds, `<gun>.vrhandpose`
-(`hand.engine_pose`): 
+## What the Avatar gives you
+
+| | |
+|---|---|
+| `Avatar/models/rsqav/held_hand.md3` | the suit's RIGHT gauntlet, in centimetres, in the controller's own frame (x along the aim, y left, z up, the controller at 0), at Forge2's seat (gun.py GRIP, HOLD, HAND). One frame a pose. The engine mirrors a held model for the left hand |
+| `Avatar/models/rsqav/rsqav.png` | its skin (the body's own) |
+| `Avatar/tools/hand.json` | `poses`: the frames in order; `wrist_cm`: where its wrist is |
+
+In a gun's MODELDEF block it is one more `Model`, under the same fit as a gun made in the controller's frame:
+
+    Model 1 "held_hand.md3"          // Path "models/rsqav", or the whole path from "models"
+    Skin 1 "rsqav.png"
+    Scale -1.0 1.0 1.0
+    Offset 0.0 -30.0 -5.0
+    FrameIndex <sprite> <frame> 1 <the pose's frame, from hand.json>
+
+A set that must work without the Avatar keeps its own hand as another look of the same gun and picks the look by
+whether the body is worn, as RSQ_Castlevania does (`RSCV_Item.HandLook`, the S look in its `vr/pack.py`).
+
+## What you hand over
+
+**1. Your grips**, as the file Forge2 writes beside every gun it builds, `<gun>.vrhandpose` (`hand.engine_pose`):
 
     rot <pose> R <finger> <joint 1-3> <x> <y> <z> <w>
 
-Only the `R` lines are read; a left hand is the right mirrored. The file goes into `Avatar/poses/` as it is, and
-`Avatar/tools/bake.py` is run again. Each pose in it becomes a frame of the Avatar's hand, under the pose's own name
-(`grip_test_pistol` is in there now, from Forge2's test pistol).
+It goes into `Avatar/poses/` as it is and `Avatar/tools/bake.py` is run again: each pose becomes a frame of
+`held_hand.md3` (and of the body's own hand piece) under its own name. `grip_test_pistol` is there now.
+**The grip is fitted on the way in:** it was solved on Forge2's hand, and this suit's fingers are half as long again
+(middle finger 11.7 cm against 7.2), so each joint closes further until the suit's bones lie on the same handle
+(`fit_curl` in bake.py). The five standing poses are not touched.
 
-**2. One line a gun and hand, in a lump named `RSQAVHND` in the set's pk3:**
+**2. Two lines a gun class, in a lump named `RSQAVHND` in your pk3:**
 
-    <weapon class>  main|off  pose <pose name>
+    <weapon class>  main  <x> <y> <z>
+    <weapon class>  off   <x> <y> <z>
 
-`main` is the gun hand (the weapon in `ReadyWeapon`), `off` the other (`OffhandWeapon`). A class built on a listed
-class takes its line. Every lump of the name is read, so each set ships its own.
+x y z is `wrist_cm` from hand.json: the wrist of the hand you draw, in centimetres in the controller's frame, a right
+hand's. `main` is the gun hand (`ReadyWeapon`), `off` the other (`OffhandWeapon`). A class built on a listed class
+takes its line. With a line, the body keeps its own hand piece for mirrors only (the engine draws no held model in a
+mirror) and brings the forearm to that wrist.
 
-**3. No hand of its own on that gun while the Avatar is worn.** The set must not draw its own hand as well, or there
-are two. Either the set ships no hands on its guns and leaves them to the Avatar, or it keeps its own behind a setting.
-If a set does keep drawing its own hand, it says so with the other kind of line, and the Avatar stands its hand down
-and runs the forearm to that wrist:
+## What it looks like, and what is not solved
 
-    <weapon class>  main|off  <x> <y> <z>       the wrist of the set's own hand: centimetres in the controller's own
-                                                frame (x along the aim, y left, z up), given for a right hand
+![Empty hands at Forge2's seat; a test gun in each hand drawing the held hand; another pose](rig_held_hand.png)
 
-## What is not solved yet
-
-- **Where the gun sits in the hand.** The Avatar seats its hand on the controller with its own numbers (Palm Forward,
-  Palm Up in Test and Debug). A set seats its gun with its own. Until both use one seat, a pose can be right and the gun
-  still sit off in the fist. Forge2's seat is `gun.py` GRIP, HOLD and HAND; the Avatar should take a gun's seat from the
-  set the same way it takes the pose.
-- **Finger length.** A pose is solved on the FBX hand. This suit's finger bones are about half as long again (index:
-  4.5 and 3.9 cm against 2.9 and 1.9), so the same turns reach further round a grip. RS_Avatar has a number a body for
-  this (`VRHANDFIT`); the Avatar has none yet. The exact answer is to solve the grip on this suit's own hand: Forge2's
-  solver takes any hand that has its joints, an open pose and a fist.
-- **How many poses.** A sprite name holds 26 frames, so the Avatar's hand holds 26 poses, 5 of them its standing ones.
-  A whole set needs pages of poses; `bake.py` stops and says so at 27.
-- **The world actor is a tic behind.** A hand drawn by the gun itself is redrawn every frame; the Avatar's hand is a
-  world actor led by one tic. On a fast swing the hand can trail the gun by a centimetre or two.
+- **The wrist.** The held hand is drawn over the end of the forearm, so looking straight down your arm you see into
+  the hand's open wrist. What the forearm piece already covers is left off the held hand to keep that small.
+- **Your height.** The body is scaled to how tall you are; a held model is not. Off 1.60 m at the eye, the hand and
+  the forearm differ a little in size where they meet.
+- **More than 26 poses.** The body's own hand piece holds 26 (a sprite name's frames). The held hand has no such limit
+  (a FrameIndex names any frame), but bake.py still stops at 26 because both are baked from one list. A set with more
+  grips than that (BD22 has hundreds of hand frames) needs the list split: not built.
+- **Two-handed guns.** A second hand's place on a gun is another grip and another line; the forearm's reach to it is
+  not limited to what an arm can do.
+- **The other bodies** (Simon Belmont in RSQ_Castlevania, Little Mac in SuperPunchOut, Jones in RSQ_Jones) carry their
+  own copy of the Avatar and their own held hand, made the same way.

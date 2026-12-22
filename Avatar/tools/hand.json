@@ -1,0 +1,21 @@
+{
+ "poses": [
+  "open",
+  "relax",
+  "grip",
+  "fist",
+  "point",
+  "grip_test_pistol",
+  "grip_test_pistol_fire",
+  "hold_slide_test_pistol"
+ ],
+ "wrist_cm": [
+  -9.667,
+  -3.493,
+  1.187
+ ],
+ "hand_size": 1.0,
+ "model": "models/rsqav/held_hand.md3",
+ "skin": "models/rsqav/rsqav.png",
+ "modeldef": "Scale -1.0 1.0 1.0 / Offset 0.0 -30.0 -5.0, as every held model made in the controller's frame"
+}
