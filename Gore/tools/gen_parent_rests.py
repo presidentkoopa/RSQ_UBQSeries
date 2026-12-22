@@ -21,8 +21,12 @@ Actors with a TID or a master are left awake at run time for the same reason (AC
 A loop is taken only when its frames carry the same GLDEFS light, no state light, and no MODELDEF model (a model is
 interpolated from the running state).
 
-  usage: python3 -I Gore/tools/gen_parent_rests.py <game folder> <qzdoom.pk3> <lights.pk3>
-  <game folder> holds the packs under the names in GAMES. Writes zscript/rsqgo/parents_rests.zs and
+ZSCRIPT CLASSES are read too since 2026-12-22 (zsread.py). One with a Tick of its own, or that answers to being used, hit
+or touched in its own way, stays awake; so does any class the mod's ZScript picks out while it walks the thinkers.
+
+  usage: python3 -I Gore/tools/gen_parent_rests.py <game folder> <qzdoom.pk3> <lights.pk3> [KEY,KEY]
+  <game folder> holds the packs under the names in GAMES. A game whose packs are not there (or not named, when keys are
+  given) keeps the lists it has. Writes zscript/rsqgo/parents_rests.zs and
   generated/parent_rests_<game>.txt.
 """
 import collections
@@ -36,6 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import decorate  # noqa: E402
 import gen_parent_blood as gb  # noqa: E402
+import zsread  # noqa: E402
 
 GORE = os.path.dirname(HERE)
 OUT_ZS = os.path.join(GORE, 'zscript', 'rsqgo', 'parents_rests.zs')
@@ -52,6 +57,25 @@ GAMES = (
     ('ASH2', 'Ashes Afterglow 1.16', ('ash2.pk3',), 'FloraWitchesLantern1'),
     ('ASH3', 'Ashes Hard Reset 1.05', ('ash3.pk3',), ''),
     ('LD', 'LegenDoom 3.0', ('ld.pk3',), ''),
+    # 2026-12-22, second batch (docs/NEXT_GAMES.md; the owner's folders __Games and AHHHHHHHHHHHH)
+    ('MG', 'MeatGrinder V2C', ('mg.pk3', 'mgvr.pk3'), 'CeilBloodTinyBloodSpawnerSmallGreen'),
+    ('PARA', 'Paranoid', ('para.pk3',), 'ParanoidChaingunSpawner'),
+    ('DN3', 'DN3DooM 1.08c', ('dn3.pk3',), 'ZRandomSpawnerDukeWeaponShotgun'),
+    ('DUKE', 'Duke Nukem 3D v6', ('duke6.pk3',), 'DukeExpand_0'),
+    ('SW', 'Shadow Warrior', ('sw.pk3', 'swmaps.pk3'), 'ShadowWarriorArmorBonus'),
+    ('D64R', 'Doom 64 Retribution 1.5', ('d64ret.wad',), '64TargetRangeZombieMan'),
+    ('D64UE', 'Doom 64: Unseen Evil 1.0.3', ('d64ue.pk3',), 'D64UE_HitSoundPlayer'),
+    ('CA', 'Combined Arms 2.3', ('ca.pk3',), 'MagicalVerticalWallBuilderUp'),
+    ('CAG', 'Combined Arms Gaiden 2.1', ('cag.pk3',), 'GreenGaidenFireBall'),
+    ('DI', 'DOOM Infinite 0.978.6', ('di.pk3',), 'LimboRandomizedPrizeChallenge'),
+    ('DABLO', 'Doomablo 0.9.1a', ('dablo.pk3',), 'RwMonsterAffixator'),
+    ('DRLA', 'DoomRL Arsenal 1.1.5', ('drla.pk3',), 'RLPermanentInventory'),
+    ('FD', 'Final Doomer 3.4', ('fd.pk3',), 'FDPlayerPawn'),
+    ('GMOTA', 'GMOTA 1.8.4', ('gmota.pk3',), 'KustamScatterUpgradeSprite'),
+    ('TT', 'TTech 1.2', ('tt.pk3',), 'TT_Chest_DoogDelba_Lid'),
+    ('META', 'MetaDoom 7.1', ('meta.pk3',), 'Meta64UnmakerUpgradeGrayedOut'),
+    ('PRO', 'ProDoomer 3.1', ('pro.pk3',), 'DoubleCannonShotgun_Mejora_block8'),
+    ('BOA', 'Blade of Agony 3.1.4', ('boa.ipk3',), 'BoAPlayer'),
 )
 # flown straight, harming nothing: their end is one trace, their flight the engine's cheapest (prests.zs PrStreak)
 # (Aliens Eradication's beacon beams were tried and left: they live 4 tics, so the trace costs what it saves)
@@ -60,9 +84,12 @@ PROX = ('SearchlightEffect',)
 STREAKS = {'VENT': ('Speedline',)}
 # makers taken by hand: Aliens Eradication's steam jets (their bursts are heard, so only the steady ones rest, lfx.zs)
 # and the rain
-MAKERS = ('SteamSpawner', 'RainSpawner')
+MAKERS = {'AE': ('SteamSpawner', 'RainSpawner')}
 # never dropped, whatever they look like: what a script may put down once, and what is drawn on the player's own screen
 KEEP_RE = re.compile(r'spawner|emitter|title|sollight|flashlight|laserdot|lanternglow', re.I)
+# a mod's own Tick that does nothing for most of its classes: the words that, in a class or an ancestor below it, mean it does
+# (Paranoid's ModelBase carries blocks and riders along, and only the osprey, the trains and a few others have any)
+TICK_OK = {'PARA': {'modelbase': r'\b(blockmax|ridermax|BuildBlock|BuildRider|block\s*\[|rider\s*\[)'}}
 # a puff that makes a trail of itself every tic: 324 objects a shot, drawn as seven light sprites (lfx.zs)
 PUFFS = {'WARD': ('ShotSmoke',)}
 # head hitboxes that warp onto their master every tic (upkeep.zs HbTick): parked while the monster stands still
@@ -133,6 +160,33 @@ SPAWN_ANY = re.compile(r'\b(A_SpawnItemEx|A_SpawnItem|A_CustomMissile|A_SpawnPro
 SHOW_LIFE = 200                 # tics: longer than this and someone may walk up to it
 
 
+def calls(a):
+    """An action's calls: a plain one as it is; a { block } of nothing but calls, one by one. A block with a condition, a
+    return or an assignment in it stays one unreadable piece."""
+    a = a.strip()
+    if not a.startswith('{'):
+        return [a] if a else []
+    out = []
+    for x in a.strip('{} \t\n').split(';'):
+        x = x.strip()
+        if not x:
+            continue
+        if not re.match(r'^[A-Za-z_]\w*\s*(\(.*\))?$', x, re.S) or '{' in x:
+            return [a]
+        out.append(x)
+    return out
+
+
+def overrides(w, eng, k):
+    """What a class (its ZScript ancestors in the mod too) overrides, lower case."""
+    out = set()
+    for c in w.chain(k) + gb.engine_chain(eng, w.engine_parent(k)):
+        e = eng.get(c)
+        if e and (getattr(w.cls.get(c), 'zscript', False) or not e[2].startswith('zscript/actors')) and c not in ('actor', 'inventory', 'thinker', 'object'):
+            out |= {m.lower() for m in re.findall(r'\boverride\s+[\w<>, ]+?\s+(\w+)\s*\(', e[1])}
+    return out
+
+
 def raw_prop(w, k, name):
     """A property's text from the nearest class that sets it, or None."""
     for c in w.chain(k):
@@ -162,14 +216,17 @@ def show_only(w, k, gl, eng, show=()):
     st = gb.chain_states(w, k)
     if not st:
         return 'no states'
+    ov = overrides(w, eng, k) - {'postbeginplay', 'beginplay'}
+    if ov:
+        return 'it does something (its own %s)' % ', '.join(sorted(ov))[:60]
     life, lit = 0, False
     for c, s in st:
-        a = s.get('action', '').strip()
-        m = SPAWN_ANY.match(a) if a else None
-        if m and m.group(2).lower() in show:
-            pass                    # it makes only such things itself (a smoke puff, a blood hit)
-        elif a and not SHOW_OK.match(a):
-            return 'it does something (%s)' % a[:40]
+        for a in calls(s.get('action', '')):
+            m = SPAWN_ANY.match(a)
+            if m and m.group(2).lower() in show:
+                pass                    # it makes only such things itself (a smoke puff, a blood hit)
+            elif not SHOW_OK.match(a):
+                return 'it does something (%s)' % a[:40]
         if s['tics'][0] < 0:
             if fl.get('missile') and not fl.get('nogravity') and w.find_label(k, 'death'):
                 life += 35          # the frame it falls in; it ends where it lands
@@ -186,9 +243,9 @@ def show_only(w, k, gl, eng, show=()):
     flight = cycle_from(w, (sp[0], sp[1][1])) if sp and sp[1][0] == 'idx' else None
     for c, s in st:
         cy = cycle_from(w, idx.get(id(s)))
-        if cy and any(SPAWN_ANY.match(x.get('action', '').strip()) for _, x in st):
+        if cy and any(SPAWN_ANY.match(a) for _, x in st for a in calls(x.get('action', ''))):
             return 'it stays (a loop that makes things)'
-        if not cy or any(re.match(r'A_FadeOut\b', w.cls[d].states.S[i].get('action', '').strip(), re.I) for d, i in cy):
+        if not cy or any(re.match(r'A_FadeOut\b', a, re.I) for d, i in cy for a in calls(w.cls[d].states.S[i].get('action', ''))):
             continue
         if fl.get('missile') and w.find_label(k, 'death') and flight and set(cy) == set(flight):
             continue
@@ -196,14 +253,15 @@ def show_only(w, k, gl, eng, show=()):
     return 'LIT' if lit else ''
 
 
-def emitter(w, k, show, gl):
+def emitter(w, k, show, gl, eng):
     """('', kinds of child) when all the class does is make things to look at, over and over; else why not."""
     st = gb.chain_states(w, k)
     kids = set()
+    ov = overrides(w, eng, k) - {'postbeginplay', 'beginplay'}
+    if ov:
+        return 'its own %s' % ', '.join(sorted(ov))[:60], kids
     for c, s in st:
-        a = s.get('action', '').strip()
-        if not a:
-            continue
+      for a in calls(s.get('action', '')):
         m = SPAWN_ANY.match(a)
         if m:
             kids.add(m.group(2).lower())
@@ -301,10 +359,14 @@ def text_and_acs(paths):
     for p in paths:
         if p.lower().endswith('.wad'):
             for n, b in wad_lumps(open(p, 'rb').read()):
-                if n == 'behavior':
+                if n == 'behavior' or b[:3] == b'ACS':
                     acs(b)
-                elif n == 'gldefs':
+                elif n in ('gldefs', 'doomdefs'):
                     gl.append(b.decode('latin-1'))
+                elif n == 'modeldef':
+                    md.append(b.decode('latin-1'))
+                elif n == 'decorate':
+                    code.append(b.decode('latin-1'))
             continue
         z = zipfile.ZipFile(p)
         # Most names in a script are what it gives, takes, checks or spawns; an actor asleep is only missed by a script that
@@ -417,16 +479,36 @@ def plain_cycle(w, k, cyc, gl, modelled):
     return ''
 
 
-def classify(paths, eng0, lights_pk3):
+def classify(paths, eng0, lights_pk3, key=''):
     packs = [(p, 'P%d' % i) for i, p in enumerate(paths)]
     w = decorate.World(packs)
     gl_t, md_t, code, words = text_and_acs(paths)
+    # the mod's ZScript classes (2026-12-22: until then only DECORATE's were read). ZScript is compiled first, so its class wins
+    zs, zfiles, dec = {}, [], list(w.order)
+    for p, short in packs:
+        cl, fs = zsread.read(p, short)
+        zfiles += fs
+        for a, rest in cl:
+            if a.key in zs:
+                continue
+            zs[a.key] = (a, rest)
+    w.order = list(zs) + [k for k in dec if k not in zs]
+    for k, (a, rest) in zs.items():
+        w.cls[k] = a
+    w.children = {}
+    for k in w.order:
+        if w.cls[k].pkey:
+            w.children.setdefault(w.cls[k].pkey, []).append(k)
     finds = text_and_acs.finds
-    print('      looked for by scripts, no name known:', sorted(x for x in finds if x[0] == '*') or 'none')
+    finds -= {'actor', 'thinker', 'object', 'inventory'}      # plain words in a map's messages, and every class's ancestors
+    words -= {'actor', 'thinker', 'object', 'inventory'}
+    print('      looked for by scripts, no name known:', sorted(x for x in finds if x[:1] == '*') or 'none')
     base_gl, _, _, _ = text_and_acs([lights_pk3])
     gl = gl_lights(base_gl + gl_t)
     models = {m.group(1).lower() for t in md_t for m in re.finditer(r'(?im)^\s*model\s+"?([\w.+\-]+)"?\s*\{?', decorate.strip_comments(t))}
     eng = dict(eng0)
+    for k, (a, rest) in zs.items():     # Default and States as DECORATE writes them, then its functions
+        eng[k] = (a.pkey or '', a.raw + '\n' + rest, a.source)
     for p, _ in packs:
         if p.lower().endswith('.wad'):
             continue
@@ -448,7 +530,24 @@ def classify(paths, eng0, lights_pk3):
         named.add(m.group(1).lower())
     for m in re.finditer(r'(?:ThinkerIterator\.Create|ThingCountName|CheckActorClass|CountProximity|A_CountdownArg)\s*\(\s*["\']([^"\']+)', ccode, re.I):
         named.add(m.group(1).lower())
-    named.discard('actor')
+    # ZScript that walks every actor and picks some out by class: those may not be asleep either
+    walks = []
+    for fn, t in zfiles:
+        for m in re.finditer(r'ThinkerIterator\.Create\s*\(\s*([^)]*)\)', t, re.I):
+            arg = m.group(1).split(',')[0].strip()
+            q = re.match(r'^["\'](\w+)["\']$', arg)
+            if q and q.group(1).lower() not in ('actor', 'inventory', 'thinker'):
+                named.add(q.group(1).lower())
+                continue
+            walks.append('%s: %s' % (fn, m.group(0)[:70]))
+            # what the file asks about by class, anywhere in it: the walk may hand each actor to another function (DN3DooM's
+            # own performance code: an ammo box far away is taken off the map and must be found again when you come near)
+            for x in re.findall(r'\b(?:is|case)\s+["\'](\w+)["\']', t, re.I) + re.findall(r'\b([A-Z]\w+)\s*\(\s*\w+\.Next\s*\(', t) + \
+                    re.findall(r'GetClassName\s*\(\s*\)\s*==\s*["\'](\w+)["\']', t, re.I):
+                named.add(x.lower())
+    w.walks = walks
+    w.isactor = lambda k: 'actor' in w.chain(k) + gb.engine_chain(eng, w.engine_parent(k)) or w.engine_parent(k) is None and k not in zs
+    named -= {'actor', 'playerpawn', 'thinker', 'vector3', 'name'}
     # the mod's own classes, then the engine's scenery its maps use
     eworld = {k: v for k, v in eng0.items() if re.search(r'(doom|heretic|hexen|strife)/\w*(decorations|flame|trees|torch)\w*\.zs$', v[2].lower())
               or v[2].lower().endswith('doom/doomdecorations.zs') or re.search(r'doom/doom(ammo|armor|artifacts|health|keys)\.zs$', v[2].lower())}
@@ -495,7 +594,7 @@ def classify(paths, eng0, lights_pk3):
             continue
         if not (w.flags(k).get('nogravity') or w.flags(k).get('nointeraction')):
             continue                # it hangs where the map put it: anything else may be a ball or a wreck
-        why, kids = emitter(w, k, show, gl)
+        why, kids = emitter(w, k, show, gl, eng)
         if not why:
             emit[w.cls[k].name] = (512 if kids[1] else 256, sorted(kids[0]))
     w.fly = sorted(show[k] for k in show if k in w.cls and k not in {x.lower() for v in PUFFS.values() for x in v} and not flier(w, k, gl))
@@ -506,7 +605,7 @@ def classify(paths, eng0, lights_pk3):
         kids = [m for _, x in gb.chain_states(w, 'newblood') for m in [SPAWN_ANY.match(x.get('action', '').strip())] if m]
         assert len(kids) == 17 and all(m.group(2).lower() == 'gsbloodpiece' for m in kids), 'NewBlood is not the one lfx.zs draws'
         w.splash = ['NewBlood', 'GSBloodPiece']
-    for k in MAKERS:
+    for k in MAKERS.get(key, ()):
         if k.lower() in w.cls and k.lower() not in show:
             emit[w.cls[k.lower()].name] = (256, ['(by hand: lfx.zs)'])
     w.show, w.emit, w.showno, w.slit = show, emit, showno, slit
@@ -514,6 +613,8 @@ def classify(paths, eng0, lights_pk3):
         a = w.cls[k]
         nm = a.name
         eng_cls = a.source.startswith('engine:')
+        if getattr(a, 'abstract', False):
+            continue
 
         def no(why):
             rows.append((nm, 0, why))
@@ -529,18 +630,24 @@ def classify(paths, eng0, lights_pk3):
         item = bad == 'inventory'       # a thing to pick up (owner 2026-12-22 08:01: "let's go big")
         if bad and not item:
             no('a %s' % bad); continue
-        tick = next((x for x in gb.engine_chain(eng, ep) if x not in ('actor', 'inventory') and re.search(r'override\s+void\s+Tick\b', eng[x][1], re.I)), None)
+        tick = next((x for x in anc if x in eng and x not in ('actor', 'inventory') and re.search(r'override\s+void\s+Tick\b', eng[x][1], re.I)), None)
+        if tick and tick in TICK_OK.get(key, {}) and sum(1 for x in anc if x in eng and re.search(r'override\s+void\s+Tick\b', eng[x][1], re.I)) == 1 \
+                and not any(re.search(TICK_OK[key][tick], eng[x][1], re.I) for x in anc if x in eng and x != tick and x != 'actor'):
+            tick = None
         if tick:
             no('its own Tick (%s)' % tick); continue
+        ov = overrides(w, eng, k) & {'used', 'activate', 'deactivate', 'collidedwith', 'dospecialdamage', 'damagemobj'}
+        if ov and not item:
+            no('it answers to others (%s)' % ', '.join(sorted(ov))); continue
         f = next((x for x in ('pushable', 'special', 'floatbob', 'seekermissile', 'countitem', 'countsecret') if fl.get(x) and not (item and x in ('special', 'countitem', 'countsecret'))), None)
         if f:
             no('+' + f.upper()); continue
         if any(x in ('redparticlefountain',) or 'fountain' in x for x in anc) or any('fountain' in x for x in fl):
             no('a particle fountain'); continue
         if any(x in named for x in anc):
-            no('a script looks for it'); continue
+            no('a script looks for it (%s)' % next(x for x in anc if x in named)); continue
         if any(x in finds for x in anc):
-            no('a script may look for it by name'); continue
+            no('a script may look for it by name (%s)' % next(x for x in anc if x in finds)); continue
         if item:
             # on the ground it runs its Spawn states only (what Pickup runs is the toucher's affair); once taken the engine moves
             # it to another list and Held (Inventory.BecomeItem), and dropped it is awake again (BecomePickup)
@@ -607,56 +714,110 @@ def classify(paths, eng0, lights_pk3):
     return w, take, rows
 
 
+def kept():
+    """The games in parents_rests.zs as it stands: key -> (title line, mark, [(tag, bits, names)])."""
+    t = open(OUT_ZS, encoding='utf-8').read() if os.path.exists(OUT_ZS) else ''
+    out = {}
+    for m in re.finditer(r"(?m)^\t// (.*)\n\tstatic const Name (\w+)_MARK\[\] = \{ '([^']+)' \};", t):
+        key = m.group(2)
+        S = []
+        for a in re.finditer(r"static const Name %s_(\w+)\[\] = \{(.*?)\};" % key, t, re.S):
+            if a.group(1) == 'MARK':
+                continue
+            b = re.search(r'%s_%s\[i\], (\d+)\)' % (key, a.group(1)), t)
+            S.append((a.group(1), int(b.group(1)), re.findall(r"'([^']+)'", a.group(2))))
+        out[key] = (m.group(1), m.group(3), S)
+    return out
+
+
+def report_names(key):
+    """Every class name of a game read before, from its report."""
+    p = os.path.join(GORE, 'generated', 'parent_rests_%s.txt' % key.lower())
+    if not os.path.exists(p):
+        return set()
+    return {l.split('\t')[0].lower() for l in open(p, encoding='utf-8') if '\t' in l and l[0] != '#'}
+
+
 def main(argv):
     if len(argv) < 4:
         print(__doc__.strip().split('\n\n')[-1]); return 2
     folder, engpk, lightpk = argv[1:4]
+    only = set(argv[4].split(',')) if len(argv) > 4 else None
     eng = gb.engine_classes(engpk)
-    res = []
+    old = kept()
+    res, own = {}, {}
     for key, title, packs, mark in GAMES:
         paths = [os.path.join(folder, p) for p in packs]
-        w, take, rows = classify(paths, eng, lightpk)
-        res.append((key, title, packs, mark, w, take, rows))
-    own = {r[0]: {k for k in r[4].order if not r[4].cls[k].source.startswith('engine:')} for r in res}
+        if (only and key not in only) or not all(os.path.exists(p) for p in paths):
+            assert key in old, '%s: its packs are not in %s and it was never read before' % (key, folder)
+            own[key] = report_names(key)
+            print('%-5s kept as it was' % key)
+            continue
+        print('---- ' + key)
+        w, take, rows = classify(paths, eng, lightpk, key)
+        res[key] = (w, take, rows)
+        own[key] = {k for k in w.order if not w.cls[k].source.startswith('engine:')}
     out = ['// GENERATED by Gore/tools/gen_parent_rests.py. Never hand-edit.',
            '// Games not built on Brutal Doom (owner 2026-12-22): what may sleep in each (prests.zs). Kinds: 1 a timed frame of',
            '// %d+ tics, 2 a -1 frame, 4 any loop with no action, 8 only the loop its Spawn runs into; added together.' % REST_MIN,
            '// Each game is known by a class only it defines.', 'class RSQGO_ParentsRests', '{']
     fill = []
-    for key, title, packs, mark, w, take, rows in res:
+    for key, title, packs, mark in GAMES:
         others = set().union(*(own[o] for o in own if o != key))
-        if not mark or mark.lower() in others or mark.lower() not in own[key]:
-            uniq = [k for k in w.order if k in own[key] and k not in others]
-            assert uniq, key
-            mark = w.cls[uniq[0]].name
-        L = ['# GENERATED by Gore/tools/gen_parent_rests.py from %s. Never hand-edit.' % ', '.join(packs),
-             '# %s: known by the class %s. %d classes read, %d may sleep. Columns: class, kinds (1 timed, 2 still, 4 loops,' % (title, mark, len(rows), len(take)),
-             '# 8 its Spawn loop), why.']
-        L += ['%s\t%d\t%s' % r for r in rows]
-        L += ['', '# Made only to be looked at, gone within %d tics: not made where no player could see it (%d classes)' % (SHOW_LIFE, len(w.show))]
-        L += sorted(w.show.values())
-        L += ['', '# Makers of such things, resting where no player could see them (%d; "light": also not within 1024 units)' % len(w.emit)]
-        L += ['%s\t%s%s' % (n, 'light, ' if v[0] == 512 else '', ', '.join(v[1])) for n, v in sorted(w.emit.items())]
-        L += ['', '# Drawn as light sprites where they are seen (lfx.zs): %s' % (', '.join(w.fly + w.splash) or 'none')]
-        L += ['# Monsters that look every tic or two while idle, and look less often far away and unseen: %s' % (', '.join(w.look) or 'none')]
-        L += ['', '# What a class that only shows itself does otherwise (kept): the spawned ones']
-        L += ['%s\t%s' % (w.cls[k].name, v) for k, v in sorted(w.showno.items()) if v.startswith('it ')]
-        open(os.path.join(GORE, 'generated', 'parent_rests_%s.txt' % key.lower()), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
-        by = collections.defaultdict(list)
-        for n, b in take.items():
-            by[b].append(n)
-        out.append('\t// %s: %d classes' % (title, len(take)))
+        if key not in res:
+            head, mark, S = old[key]
+            assert mark.lower() not in others, '%s: its mark %s is in another game too' % (key, mark)
+        else:
+            w, take, rows = res[key]
+            if key in old and old[key][1].lower() in own[key]:
+                mark = mark or old[key][1]
+            if not mark or mark.lower() in others or mark.lower() not in own[key]:
+                uniq = [k for k in w.order if k in own[key] and k not in others and "'" not in w.cls[k].name and w.isactor(k)]
+                assert uniq, key
+                # a class of its first pack (an add-on's need not be loaded), and one with a name of its own kind
+                uniq = [k for k in uniq if w.cls[k].source.startswith('P0:')] or uniq
+                mark = w.cls[uniq[0]].name
+                print('      marks to choose from:', ', '.join(sorted((w.cls[k].name for k in uniq), key=len)[-14:]))
+            L = ['# GENERATED by Gore/tools/gen_parent_rests.py from %s. Never hand-edit.' % ', '.join(packs),
+                 '# %s: known by the class %s. %d classes read, %d may sleep. Columns: class, kinds (1 timed, 2 still, 4 loops,' % (title, mark, len(rows), len(take)),
+                 '# 8 its Spawn loop), why.']
+            L += ['%s\t%d\t%s' % r for r in rows]
+            L += ['', '# Made only to be looked at, gone within %d tics: not made where no player could see it (%d classes)' % (SHOW_LIFE, len(w.show))]
+            L += sorted(w.show.values())
+            L += ['', '# Makers of such things, resting where no player could see them (%d; "light": also not within 1024 units)' % len(w.emit)]
+            L += ['%s\t%s%s' % (n, 'light, ' if v[0] == 512 else '', ', '.join(v[1])) for n, v in sorted(w.emit.items())]
+            L += ['', '# Drawn as light sprites where they are seen (lfx.zs): %s' % (', '.join(w.fly + w.splash) or 'none')]
+            L += ['# Monsters that look every tic or two while idle, and look less often far away and unseen: %s' % (', '.join(w.look) or 'none')]
+            if w.walks:
+                L += ['# ZScript that walks the thinkers (what it picks by class stays awake): %s' % '; '.join(sorted(set(w.walks)))]
+            L += ['', '# What a class that only shows itself does otherwise (kept): the spawned ones']
+            L += ['%s\t%s' % (w.cls[k].name, v) for k, v in sorted(w.showno.items()) if v.startswith('it ')]
+            open(os.path.join(GORE, 'generated', 'parent_rests_%s.txt' % key.lower()), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
+            by = collections.defaultdict(list)
+            for n, b in take.items():
+                by[b].append(n)
+            head = '%s: %d classes' % (title, len(take))
+            S = []
+            for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('SHOW', 128, sorted(set(w.show.values()) - w.slit)), ('LITSHOW', 640, sorted(w.slit)), ('MAKER', 256, sorted(n for n, v in w.emit.items() if v[0] == 256)),
+                     ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
+                if not names:
+                    continue
+                for n in names:
+                    assert n.lower() in w.cls or n == 'Blood', '%s: no class %s' % (key, n)
+                    if b == 32:
+                        f = w.flags(n.lower())
+                        assert f.get('missile') and f.get('nogravity'), n
+                S.append((tag, b, names))
+            c = collections.Counter(take.values())
+            print('%-5s mark %-24s %4d classes, %4d may sleep %s; not read: %s' % (key, mark, len(rows), len(take), dict(c), w.missing[:3]))
+            print('      looked at only: %d, makers: %d (%s)' % (len(w.show), len(w.emit), ', '.join(sorted(w.emit))[:150]))
+            print('      drawn light: %s | slow lookers: %d %s' % (', '.join(w.fly + w.splash)[:260], len(w.look), ', '.join(w.look)[:200]))
+            for x in sorted(set(w.walks)):
+                print('      walks ' + x)
+        out.append('\t// ' + head)
         out.append("\tstatic const Name %s_MARK[] = { '%s' };" % (key, mark))
         body = []
-        for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('SHOW', 128, sorted(set(w.show.values()) - w.slit)), ('LITSHOW', 640, sorted(w.slit)), ('MAKER', 256, sorted(n for n, v in w.emit.items() if v[0] == 256)),
-                 ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PROX', 32768, [n for n in PROX if n.lower() in w.cls]), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
-            if not names:
-                continue
-            for n in names:
-                assert n.lower() in w.cls or n == 'Blood', '%s: no class %s' % (key, n)
-                if b == 32:
-                    f = w.flags(n.lower())
-                    assert f.get('missile') and f.get('nogravity'), n
+        for tag, b, names in S:
             out.append('\tstatic const Name %s_%s[] = {' % (key, tag))
             for i in range(0, len(names), 6):
                 out.append('\t\t' + ', '.join("'%s'" % s for s in names[i:i + 6]) + ',')
@@ -664,10 +825,6 @@ def main(argv):
             out.append('\t};')
             body.append('\t\t\tfor (int i = 0; i < RSQGO_ParentsRests.%s_%s.Size(); i++) m.PrAdd(RSQGO_ParentsRests.%s_%s[i], %d);' % (key, tag, key, tag, b))
         fill.append('\t\tc = RSQGO_ParentsRests.%s_MARK[0];\n\t\tif (c)\n\t\t{\n\t\t\tany = true;\n%s\n\t\t}' % (key, '\n'.join(body)))
-        c = collections.Counter(take.values())
-        print('      drawn light: %s | slow lookers: %s' % (', '.join(w.fly + w.splash)[:260], ', '.join(w.look)[:200]))
-        print('      looked at only: %d, makers: %d (%s)' % (len(w.show), len(w.emit), ', '.join(sorted(w.emit))[:150]))
-        print('%-5s mark %-24s %4d classes, %4d may sleep %s; not read: %s' % (key, mark, len(rows), len(take), dict(c), w.missing[:3]))
     out += ['', '\t// fills the manager\'s kinds from every game loaded; false: none of them is', '\tstatic play bool Fill(RSQGO_Manager m)', '\t{',
             '\t\tClass<Actor> c;', '\t\tbool any = false;'] + fill + ['\t\treturn any;', '\t}', '}', '']
     open(OUT_ZS, 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
