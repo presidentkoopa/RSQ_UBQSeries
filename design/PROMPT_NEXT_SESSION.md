@@ -9,6 +9,7 @@ READ FIRST, THEN START WRITING IN THE SAME TURN
 2. WHO_OWNS_WHAT.md
 3. design/ENGINE_COST_RULEBOOK.md
 4. design/HANDOFF_2026-12-22_1230.md, for where things are and what went wrong
+THE REPORTS are in the repo on GitHub, branch main, folder design/codereads/, one file a mod; each mod's file is named in THE ORDER below. They are not on my PC. If you can't open one, stop and tell me: do not write your own.
 Do not write me a plan and do not survey the series again.
 
 HOW TO WORK. THIS IS MY ORDER AND IT STANDS ABOVE ANY OLDER DOCUMENT
@@ -22,27 +23,26 @@ HOW TO WORK. THIS IS MY ORDER AND IT STANDS ABOVE ANY OLDER DOCUMENT
 8. No helper agents or background workers without asking me.
 
 THE ORDER, WITH WHAT EACH REPORT ASKS FOR (its section 8)
-1. THE LIGHTING: Glow In The Dark with Texture Lights, and Tier Lights. One owner for every room color. The scripts say what changed and never go looking. Go through all 11 steps against the code on main, and write every one that is not fully there. The one "what is on" word and the room table are the big ones. The last session left the room table out of the shader because rain, monster tint and Miniboss read the room's color from the room itself: solve that or tell me in one line why not. The look I love does not change. Edit the sources, never the built shader files.
-2. MELEE AND DISTANCE GRAB, together. One hands record, worked out once a tic and stamped into BOTH; neither needs the other. Melee: hand state told by its owners, door search only on intent, tokens kept, one hook each. Distance Grab: asleep unless a palm is out, a grip is down or something is held (the wrist history is still kept), one search, one handler instead of twelve. Feel is the risk: change no number.
-3. MINIBOSS. Read design/ECONOMY.md first. One kept list of the map's monsters, settings read when they change, quiet means quiet, legendaries in one pass, powers as bits with the tokens still given, one spawn, damage and death hook (write down who hears a kill and in what order first), the kiosk asleep while shut, pictures kept. Branch miniboss-bossbar-wip has a Boss bar that was not fully checked: use it or write your own.
+1. THE LIGHTING: Glow In The Dark with Texture Lights, and Tier Lights. One owner for every room color. The scripts say what changed and never go looking. Go through all 11 steps against the code on main, and write every one that is not fully there. The one "what is on" word and the room table are the big ones. The last session left the room table out of the shader because rain, monster tint and Miniboss read the room's color from the room itself: solve that or tell me in one line why not. The look I love does not change. Edit the sources, never the built shader files. REPORT: design/codereads/TextureLights_GlowInTheDark.md
+2. MELEE AND DISTANCE GRAB, together. One hands record, worked out once a tic and stamped into BOTH; neither needs the other. Melee: hand state told by its owners, door search only on intent, tokens kept, one hook each. Distance Grab: asleep unless a palm is out, a grip is down or something is held (the wrist history is still kept), one search, one handler instead of twelve. Feel is the risk: change no number. REPORT: design/codereads/Melee.md, design/codereads/DistanceGrab.md
+3. MINIBOSS. Read design/ECONOMY.md first. One kept list of the map's monsters, settings read when they change, quiet means quiet, legendaries in one pass, powers as bits with the tokens still given, one spawn, damage and death hook (write down who hears a kill and in what order first), the kiosk asleep while shut, pictures kept. Branch miniboss-bossbar-wip has a Boss bar that was not fully checked: use it or write your own. REPORT: design/codereads/Miniboss.md
    Change no economy number. A Boss fight never takes light from the player. Step 6 (effect colors) waits for me.
-2. MELEE AND DISTANCE GRAB, together. One hands record, worked out once a tic and stamped into BOTH; neither needs the other. Melee: hand state told by its owners, door search only on intent, tokens kept, one hook each. Distance Grab: asleep unless a palm is out, a grip is down or something is held (the wrist history is still kept), one search, one handler instead of twelve. Feel is the risk: change no number.
-4. SCORE. One blow record and one kill record for all five listeners, tools and tags as numbers, bonuses sorted by kind of kill, row text once a tic, one spawn listener. Miniboss asks it three things for where its bar goes: keep those answers too.
-5. MONSTERS AND VISUAL REWARDS. Monsters: a record a monster, work only for colored ones, one birth listener. The monster roster itself stays as it is. Visual Rewards: resting bits off the engine's list, bar parts from a pool, marks told and not asked.
-6. SLOWMO. One clock, search round me and not the whole map, sound pitch on change, wakes only in sight, eight handlers into three.
-7. GUN CARDS. Facts and settings on change, fixed words as one piece, only touch what changed.
-8. LASER SIGHT. One line a hand a tic, rows found once a gun, learning asleep while arc and ring are off.
-9. GUN BONSAI VR. One credit answer a shot, the last parent kept, letter widths kept, names kept by class.
-10. OPTIMIZATION. Its report says keep it, do not rebuild: one answer per class name at spawn, trigger lines near the bullet.
-11. WHEEL. Split the 11,534-line file by job, settings on change, shots by pointer.
-12. SHIELDSAW. One missile list; asleep while the shield is away and no disc flies.
-13. GRENADE. One owner for the blast's layers, one ceiling measure a blast, one spawn hook.
-14. WHIP. Walls searched once a tic, local copies in the simulation, one event a tic for both hands.
-15. FLASH AND FLARE. Beam and flares told by object and not as text, hands read on a press, one handler.
-16. SABER. Split into its five parts; sets S, L, M, N out (I said yes to clearing the last leftovers). Files, model blocks and names go in ONE step or the game will not start.
-17. DROPLETS, ENVIRONMENT, GRAVEYARD, PLAYLOG, GRAPPLE. Their reports ask only for small steps. Do those, and say so.
+4. SCORE. One blow record and one kill record for all five listeners, tools and tags as numbers, bonuses sorted by kind of kill, row text once a tic, one spawn listener. Miniboss asks it three things for where its bar goes: keep those answers too. REPORT: design/codereads/Score.md
+5. MONSTERS AND VISUAL REWARDS. Monsters: a record a monster, work only for colored ones, one birth listener. The monster roster itself stays as it is. Visual Rewards: resting bits off the engine's list, bar parts from a pool, marks told and not asked. REPORT: design/codereads/Monsters.md, design/codereads/VisualRewards.md
+6. SLOWMO. One clock, search round me and not the whole map, sound pitch on change, wakes only in sight, eight handlers into three. REPORT: design/codereads/SlowMo.md
+7. GUN CARDS. Facts and settings on change, fixed words as one piece, only touch what changed. REPORT: design/codereads/GunCards.md
+8. LASER SIGHT. One line a hand a tic, rows found once a gun, learning asleep while arc and ring are off. REPORT: design/codereads/LaserSight.md
+9. GUN BONSAI VR. One credit answer a shot, the last parent kept, letter widths kept, names kept by class. REPORT: design/codereads/GunBonsaiVR.md
+10. OPTIMIZATION. Its report says keep it, do not rebuild: one answer per class name at spawn, trigger lines near the bullet. REPORT: design/codereads/Optimization.md
+11. WHEEL. Split the 11,534-line file by job, settings on change, shots by pointer. REPORT: design/codereads/Wheel.md
+12. SHIELDSAW. One missile list; asleep while the shield is away and no disc flies. REPORT: design/codereads/ShieldSaw.md
+13. GRENADE. One owner for the blast's layers, one ceiling measure a blast, one spawn hook. REPORT: design/codereads/Grenade.md
+14. WHIP. Walls searched once a tic, local copies in the simulation, one event a tic for both hands. REPORT: design/codereads/Whip.md
+15. FLASH AND FLARE. Beam and flares told by object and not as text, hands read on a press, one handler. REPORT: design/codereads/FlashFlare.md
+16. SABER. Split into its five parts; sets S, L, M, N out (I said yes to clearing the last leftovers). Files, model blocks and names go in ONE step or the game will not start. REPORT: design/codereads/QuestSaber.md
+17. DROPLETS, ENVIRONMENT, GRAVEYARD, PLAYLOG, GRAPPLE. Their reports ask only for small steps. Do those, and say so. REPORT: design/codereads/Droplets.md, design/codereads/Environment.md, design/codereads/Graveyard.md, design/codereads/PlayLog.md, design/codereads/Grapple.md
 18. RSQ AVATAR. It has no report: read its whole code, then rewrite it the same way. Another session works on it too: fetch first.
-19. TACTICAL RIG last, and ask me first: I don't load it any more, RSQ Avatar took over.
+19. TACTICAL RIG last, and ask me first: I don't load it any more, RSQ Avatar took over. REPORT: design/codereads/TacticalRig.md
 Leave alone: Ballistics' newer work, QuestZDoom itself, and the weapon sets.
 
 THE REPORTS' "YOUR CALL" STEPS
