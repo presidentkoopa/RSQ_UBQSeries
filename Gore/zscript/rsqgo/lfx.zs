@@ -29,7 +29,9 @@ extend class RSQGO_Manager
 	const PK_MAKER = 256;
 	const PK_LIT = 512;
 	const PK_PUFF = 1024;
-	const PK_LFX = 128 | 256 | 512 | 1024;
+	const PK_FLY = 2048;
+	const PK_SPLASH = 4096;
+	const PK_LFX = 128 | 256 | 512 | 1024 | 2048 | 4096;
 	const LF_LIT = 1024.0;          // a light this near may be seen on a wall though its thing is not
 	const LF_NEAR = 1024.0;         // a maker this near works, seen or not: its rain is falling when you turn the corner
 	const LF_HOLD = 70;
@@ -115,7 +117,8 @@ extend class RSQGO_Manager
 			lfStatDrop++;
 			return;
 		}
-		if ((k & PK_PUFF) && rsqgo_lfx_smoke && LfPuff(a)) a.Destroy();
+		if ((k & PK_PUFF) && rsqgo_lfx_smoke && LfPuff(a)) { a.Destroy(); return; }
+		if ((k & (PK_FLY | PK_SPLASH)) && rsqgo_lfx_blood && ((k & PK_SPLASH) ? FlSplash(a) : FlFly(a))) a.Destroy();
 	}
 
 	// ---- the puff
@@ -147,7 +150,7 @@ extend class RSQGO_Manager
 	{
 		if (lfV.Size() >= LF_MAX) return;
 		let f = RSQGO_Puff(VisualThinker.Spawn('RSQGO_Puff', lfTex[set * PUFF_FRAMES], p, v, alpha, 0, 0,
-			(CRand(0, 1) < 0.5 ? -scale : scale, scale), (0, 0), STYLE_Translucent));
+			FlGrow(lfTex[set * PUFF_FRAMES], (CRand(0, 1) < 0.5 ? -scale : scale, scale)), (0, 0), STYLE_Translucent));
 		if (!f) return;
 		lfV.Push(f);
 		lfT0.Push(lfClock);
@@ -202,6 +205,7 @@ extend class RSQGO_Manager
 			}
 			lfV.Resize(w); lfT0.Resize(w); lfSet.Resize(w);
 		}
+		FlTick();
 		// the makers, a quarter of them a tic
 		int n = mkA.Size();
 		for (int k = 0, m = min((n + 3) / 4, 24); k < m && mkA.Size(); k++)
@@ -249,8 +253,8 @@ extend class RSQGO_Manager
 	{
 		int r = 0;
 		for (int i = 0; i < mkPark.Size(); i++) r += mkPark[i];
-		String s = String.Format("\cfRSQ Effects\c- %d not made (unseen) | makers %d/%d resting | %d puffs drawn light, %d sprites now", lfStatDrop, r, mkA.Size(), lfStatPuff, lfV.Size());
-		lfStatDrop = lfStatPuff = lfStatRest = 0;
+		String s = String.Format("\cfRSQ Effects\c- %d not made (unseen) | makers %d/%d resting | %d puffs, %d drops drawn light, %d sprites now | %d of %d idle monsters look less often", lfStatDrop, r, mkA.Size(), lfStatPuff, flStat, lfV.Size() + flV0.Size() + flV1.Size(), LkSlow(), lkA.Size());
+		lfStatDrop = lfStatPuff = lfStatRest = flStat = 0;
 		return s;
 	}
 }

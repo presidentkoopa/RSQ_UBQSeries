@@ -1598,6 +1598,9 @@ StrobeEmitterRed	light, redprojectile1
 StrobeEmitterYellow	light, yellowprojectile1
 TPortMistSpawner	tportmist
 
+# Drawn as light sprites where they are seen (lfx.zs): FlyingAcidFake2
+# Monsters that look every tic or two while idle, and look less often far away and unseen: Ceilingalien, Facehugger, HandlerAT, SecurityGuardAT, SoldierAT, SoldierST, Wallhugger, XenomorphAT, XenomorphBambiAT, XenomorphDogAT, sentry, sentry2
+
 # What a class that only shows itself does otherwise (kept): the spawned ones
 acidball	it damages
 AEHeavyTracer	it damages

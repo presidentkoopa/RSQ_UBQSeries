@@ -1289,7 +1289,7 @@ class RSQGO_VTBase : VisualThinker
 		// sprite below its origin, upside down, exactly as an actor's (hw_sprites.cpp: r.Scale(Scale.X, Scale.Y))
 		double sx = d.fSX[kf];
 		double sy = d.fSY[kf];
-		Scale = (abs(sx), sy);
+		Scale = (abs(sx) * d.tGX[tx], sy * d.tGY[tx]);      // (the engine draws a light sprite smaller: flecks.zs FlGrow)
 		bXFlip = sx < 0;
 		bYFlip = false;
 		Alpha = d.fA[kf];

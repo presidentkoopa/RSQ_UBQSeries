@@ -509,6 +509,9 @@ WhiteSparkle
 # Makers of such things, resting where no player could see them (1; "light": also not within 1024 units)
 StarSpawner	basesparkle, bluesparkle, orangesparkle, redsparkle, whitesparkle
 
+# Drawn as light sprites where they are seen (lfx.zs): Arrow_wind, Bloodtrail, FirebarTrail, GasstreamNoDamage, GigaCacodemonBallSFX1, GigaCacodemonBallSFX2, HolyMissileTrail, IconofBallSFX1, IconofBallSFX2, NewBlood, GSBloodPiece
+# Monsters that look every tic or two while idle, and look less often far away and unseen: CacoLich1, Golden_Caco, Snifit_Blue, Snifit_Green, Snifit_Red, Teddy_Bear_Invisible
+
 # What a class that only shows itself does otherwise (kept): the spawned ones
 ArrowC	it damages
 ASHOTCasing	it is heard (seesound)

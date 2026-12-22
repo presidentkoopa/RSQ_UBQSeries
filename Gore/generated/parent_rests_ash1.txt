@@ -567,6 +567,9 @@ StrobeRayRed
 # Makers of such things, resting where no player could see them (1; "light": also not within 1024 units)
 StrobeEmitterRed	light, stroberayred
 
+# Drawn as light sprites where they are seen (lfx.zs): GasSpark
+# Monsters that look every tic or two while idle, and look less often far away and unseen: none
+
 # What a class that only shows itself does otherwise (kept): the spawned ones
 AcidDebris	it lives 400 tics
 AshesFirebomb	it damages

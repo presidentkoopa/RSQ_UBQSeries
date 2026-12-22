@@ -70,6 +70,12 @@ RSTIP_RSQGO_Options_SkipUnseenEffects_V = "1";
 RSTIP_RSQGO_Options_LightGunSmoke = "Wardusted's gun smoke is drawn with a few light sprites instead of hundreds of objects; it looks a little simpler up close. Off is the game's own.";
 RSTIP_RSQGO_Options_LightGunSmoke_D = "On";
 RSTIP_RSQGO_Options_LightGunSmoke_V = "1";
+RSTIP_RSQGO_Options_LightBloodAndSparks = "Blood splashes, acid drops and small trails you can see are drawn with light sprites: same pictures, timing and colour. In Golden Souls, Castlevania, Aliens Eradication and others not built on Brutal Doom. Off is the game's own.";
+RSTIP_RSQGO_Options_LightBloodAndSparks_D = "On";
+RSTIP_RSQGO_Options_LightBloodAndSparks_V = "1";
+RSTIP_RSQGO_Options_RestIdleMonsters = "A monster that has not noticed anyone, is far away and out of every player's sight looks for you about four times a second instead of every tick. Near, in sight, hit or awake it is the game's own. For the games not built on Brutal Doom.";
+RSTIP_RSQGO_Options_RestIdleMonsters_D = "On";
+RSTIP_RSQGO_Options_RestIdleMonsters_V = "1";
 RSTIP_RSQGO_Options_TestandDebug = "Blood level, particle budgets, the frame-time guard, residue budgets and the debug log.";
 RSTIP_RSQGO_Options_ResetAll = "Puts every RSQ Optimization setting back to its default.";
 

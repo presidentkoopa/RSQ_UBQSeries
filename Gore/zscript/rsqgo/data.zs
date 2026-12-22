@@ -110,6 +110,8 @@ class RSQGO_Data play
 
 	// ---- textures: our baked copies of BD's frames (graphics/rsqgo), by index
 	Array<TextureID> tTex;
+	Array<double> tGX;          // and how much larger to draw it than the object's scale (flecks.zs FlGrow)
+	Array<double> tGY;
 
 	// ---- children
 	Array<int> kPath;
@@ -242,7 +244,15 @@ class RSQGO_Data play
 	// ---- the generated half calls these (cards.zs), in card order
 	private void AddTex(String tex)
 	{
-		tTex.Push(TexMan.CheckForTexture(tex, TexMan.Type_Any));
+		TexPush(TexMan.CheckForTexture(tex, TexMan.Type_Any));
+	}
+
+	private void TexPush(TextureID t)
+	{
+		tTex.Push(t);
+		Vector2 g = t.IsValid() ? RSQGO_Manager.FlGrow(t, (1, 1)) : (1, 1);
+		tGX.Push(g.x);
+		tGY.Push(g.y);
 	}
 
 	private void AddCard(int kind, int cat, String bdName, double speed, double grav, bool missile, bool noclip, int style,

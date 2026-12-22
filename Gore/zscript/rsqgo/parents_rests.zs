@@ -70,6 +70,18 @@ class RSQGO_ParentsRests
 	static const Name CV_MAKER[] = {
 		'CVBatSpawner'
 	};
+	static const Name CV_FLY[] = {
+		'MUMMYPROJGFX3'
+	};
+	static const Name CV_SPLASH[] = {
+		'NewBlood', 'GSBloodPiece'
+	};
+	static const Name CV_LOOKER[] = {
+		'AxeKnight', 'BlueMermanHidden', 'BonePillar', 'CVMedusa', 'CVMummy', 'CVThornWeed',
+		'CvEagle', 'CvRottenZombie', 'CvZombie', 'CvZombie2', 'DeathScythes', 'Dracula2',
+		'Dracula3', 'GiantBat', 'GiantBatFinalLevel', 'GrimReaper', 'MermanHidden', 'MermanHidden2',
+		'PurpleKnight', 'SniperOfGoth', 'The_Creature'
+	};
 	// Venturous 1.7.2: 524 classes
 	static const Name VENT_MARK[] = { 'EbuGogo' };
 	static const Name VENT_K1[] = {
@@ -187,6 +199,12 @@ class RSQGO_ParentsRests
 	};
 	static const Name VENT_MAKER[] = {
 		'DesiccatePuff', 'HeartPuff', 'MachetePuff', 'RainSpawner', 'SpadePuff', 'TorchSwingPuff'
+	};
+	static const Name VENT_FLY[] = {
+		'Priestball', 'krasueball'
+	};
+	static const Name VENT_LOOKER[] = {
+		'MummyGroundSpawn', 'Snake_brown', 'Snake_green', 'ZombieSoldier_PlayingDead'
 	};
 	static const Name VENT_STREAK[] = {
 		'Speedline'
@@ -355,6 +373,28 @@ class RSQGO_ParentsRests
 	static const Name WARD_MAKER[] = {
 		'SaberSpark', 'SaberSpark2'
 	};
+	static const Name WARD_FLY[] = {
+		'ATSTTrail', 'AUTOGUNREDimpact', 'AUTOGUNimpact', 'Barbtrail', 'BarrelExplosion', 'Flametrail',
+		'Greenimpact', 'Phase1Explosion', 'ShadowGhostA', 'ShadowGhostB', 'ShadowGhostC', 'ShadowGhostD',
+		'ShadowSoldierA', 'ShadowSoldierB', 'ShadowSoldierC', 'ShadowSoldierD', 'ShadowSoldierE', 'ShadowSoldierF',
+		'SpiderBarbtrail', 'blasterimpact', 'blueimpact'
+	};
+	static const Name WARD_LOOKER[] = {
+		'ATATPilot', 'ATSTPilot', 'BobaFeit', 'BossKate', 'DarkDLT', 'DarkPhase2',
+		'DarkPhase3', 'Darktrooper', 'DarktrooperFuzzy', 'EmpireAdmiral', 'EmpireCommando', 'EmpireInfantryJump',
+		'EmpireInfantrySarge', 'EmpireInfantrySarge2', 'EmpireInfantryman', 'EmpireOfficer', 'EmpireOfficerGreen', 'EmpireOfficerNaval',
+		'EmpireProbe', 'Empiresandtrooper', 'Empiresandtrooper2', 'FuzzSecDroid', 'GROUNDCREW', 'GROUNDCREWVISOR',
+		'GamGuard', 'GreyOfficer', 'HK87', 'ICESPIDERBABY', 'ICESPIDERBABYfake', 'ICESPIDERBABYv1',
+		'ICESPIDERBABYv2', 'ICESPIDERBIG', 'ICESPIDERBIGv1', 'ICESPIDERBIGv2', 'ICESPIDERMEDIUM', 'ICESPIDERMEDIUMv1',
+		'ICESPIDERMEDIUMv2', 'ICESPIDERSMALL', 'ICESPIDERSMALLfake', 'ICESPIDERSMALLv1', 'ICESPIDERSMALLv2', 'IG88',
+		'INQUISITOR1', 'INQUISITOR2', 'INQUISITOR3', 'INQUISITOR4', 'InitialDroid', 'MANDOBLU',
+		'MANDOBROWN', 'MANDOGREEN', 'MANDORED', 'MUDDLT', 'MUDRancor', 'MUDSarge',
+		'MUDTrooper', 'MouseBot', 'PALPATINE', 'Phase1', 'Phase1NF', 'Phase1v2',
+		'Phase2', 'Phase3', 'REDDarktrooper', 'Rancor', 'ReeYees', 'RemoteDroid',
+		'RemoteDroid3', 'Rodian', 'SHORETrooper', 'Sandtrooper', 'SecDroid', 'StandartTurret',
+		'StormLauncher', 'TIEPILOT', 'WEAKINQ1', 'WEAKINQ2', 'WEAKINQ3', 'WEAKINQ4',
+		'WhiteOfficer', 'sandtrooper2'
+	};
 	static const Name WARD_PUFF[] = {
 		'ShotSmoke'
 	};
@@ -428,6 +468,16 @@ class RSQGO_ParentsRests
 	};
 	static const Name GS1_MAKER[] = {
 		'StarSpawner'
+	};
+	static const Name GS1_FLY[] = {
+		'Arrow_wind', 'Bloodtrail', 'FirebarTrail', 'GasstreamNoDamage', 'GigaCacodemonBallSFX1', 'GigaCacodemonBallSFX2',
+		'HolyMissileTrail', 'IconofBallSFX1', 'IconofBallSFX2'
+	};
+	static const Name GS1_SPLASH[] = {
+		'NewBlood', 'GSBloodPiece'
+	};
+	static const Name GS1_LOOKER[] = {
+		'CacoLich1', 'Golden_Caco', 'Snifit_Blue', 'Snifit_Green', 'Snifit_Red', 'Teddy_Bear_Invisible'
 	};
 	// Golden Souls 2 1.4: 489 classes
 	static const Name GS2_MARK[] = { 'ForestBush1' };
@@ -565,6 +615,21 @@ class RSQGO_ParentsRests
 	};
 	static const Name GS2_LIGHTMAKER[] = {
 		'BlueFireflySpawner', 'FireflySpawner'
+	};
+	static const Name GS2_FLY[] = {
+		'Beam_GFX', 'Bloodtrail', 'BubbleDeath', 'CometDeathGlow', 'CometTail', 'GoldStarAlt_GFX',
+		'GoldStarMain_GFX', 'NoteTail', 'NoteTailS', 'OrbitCometTail', 'SnakeTail10', 'SnakeTailBig10',
+		'SoulBallTrail', 'StarAlt_GFX', 'StarMain_GFX', 'WhipTrail2A', 'WhipTrail2B', 'WhipTrail2C',
+		'WhipTrail2D', 'WhipTrail2E', 'WhipTrail2F', 'WormTail10'
+	};
+	static const Name GS2_SPLASH[] = {
+		'NewBlood', 'GSBloodPiece'
+	};
+	static const Name GS2_LOOKER[] = {
+		'CometSnifit_Blue', 'CometSnifit_Green', 'CometSnifit_Red', 'FireSkull', 'FleshSpore', 'FleshSporeTentacleDown',
+		'FleshSporeTentacleUp', 'Golden_Cacodemon', 'HellMole', 'HellsFuryHand', 'LanternGhoul', 'LanternGhoulComet',
+		'PaintJerk', 'Snifit_Blue', 'Snifit_Green', 'Snifit_Red', 'Snifit_Yellow', 'Snifit_YellowComet',
+		'Squid', 'WaterWorm'
 	};
 	// Aliens Eradication 2.0: 544 classes
 	static const Name AE_MARK[] = { 'EradicationBox' };
@@ -719,6 +784,13 @@ class RSQGO_ParentsRests
 	static const Name AE_LIGHTMAKER[] = {
 		'StrobeEmitterBlue', 'StrobeEmitterGreen', 'StrobeEmitterRed', 'StrobeEmitterYellow'
 	};
+	static const Name AE_FLY[] = {
+		'FlyingAcidFake2'
+	};
+	static const Name AE_LOOKER[] = {
+		'Ceilingalien', 'Facehugger', 'HandlerAT', 'SecurityGuardAT', 'SoldierAT', 'SoldierST',
+		'Wallhugger', 'XenomorphAT', 'XenomorphBambiAT', 'XenomorphDogAT', 'sentry', 'sentry2'
+	};
 	// Ashes 2063 Enriched 2.23: 249 classes
 	static const Name ASH1_MARK[] = { 'LanternFound' };
 	static const Name ASH1_K1[] = {
@@ -786,6 +858,9 @@ class RSQGO_ParentsRests
 	};
 	static const Name ASH1_LIGHTMAKER[] = {
 		'StrobeEmitterRed'
+	};
+	static const Name ASH1_FLY[] = {
+		'GasSpark'
 	};
 	// Ashes Afterglow 1.16: 302 classes
 	static const Name ASH2_MARK[] = { 'FloraWitchesLantern1' };
@@ -865,6 +940,9 @@ class RSQGO_ParentsRests
 		'DustCloud2', 'GasSpark', 'GlassDebrisLarge', 'GunSmoke', 'HauntAfterImage', 'HauntDeathImage',
 		'LeakFlame', 'Leakacid', 'PsychicballAfterImage', 'PsychicballSmallTrail', 'ShotSmoke', 'Sporetrail',
 		'SprayTrail', 'TraumaBallAfterImage'
+	};
+	static const Name ASH2_FLY[] = {
+		'GasSpark'
 	};
 	// Ashes Hard Reset 1.05: 318 classes
 	static const Name ASH3_MARK[] = { 'Token_Parry' };
@@ -968,6 +1046,9 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.CV_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.CV_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.CV_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_MAKER[i], 256);
+			for (int i = 0; i < RSQGO_ParentsRests.CV_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.CV_SPLASH.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_SPLASH[i], 4096);
+			for (int i = 0; i < RSQGO_ParentsRests.CV_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.CV_LOOKER[i], 8192);
 		}
 		c = RSQGO_ParentsRests.VENT_MARK[0];
 		if (c)
@@ -982,6 +1063,8 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.VENT_K7.Size(); i++) m.PrAdd(RSQGO_ParentsRests.VENT_K7[i], 7);
 			for (int i = 0; i < RSQGO_ParentsRests.VENT_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.VENT_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.VENT_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.VENT_MAKER[i], 256);
+			for (int i = 0; i < RSQGO_ParentsRests.VENT_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.VENT_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.VENT_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.VENT_LOOKER[i], 8192);
 			for (int i = 0; i < RSQGO_ParentsRests.VENT_STREAK.Size(); i++) m.PrAdd(RSQGO_ParentsRests.VENT_STREAK[i], 32);
 			for (int i = 0; i < RSQGO_ParentsRests.VENT_HEAD.Size(); i++) m.PrAdd(RSQGO_ParentsRests.VENT_HEAD[i], 64);
 		}
@@ -998,6 +1081,8 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.WARD_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.WARD_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.WARD_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_MAKER[i], 256);
+			for (int i = 0; i < RSQGO_ParentsRests.WARD_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.WARD_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_LOOKER[i], 8192);
 			for (int i = 0; i < RSQGO_ParentsRests.WARD_PUFF.Size(); i++) m.PrAdd(RSQGO_ParentsRests.WARD_PUFF[i], 1024);
 		}
 		c = RSQGO_ParentsRests.GS1_MARK[0];
@@ -1013,6 +1098,9 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.GS1_K9.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_K9[i], 9);
 			for (int i = 0; i < RSQGO_ParentsRests.GS1_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.GS1_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_MAKER[i], 256);
+			for (int i = 0; i < RSQGO_ParentsRests.GS1_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.GS1_SPLASH.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_SPLASH[i], 4096);
+			for (int i = 0; i < RSQGO_ParentsRests.GS1_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS1_LOOKER[i], 8192);
 		}
 		c = RSQGO_ParentsRests.GS2_MARK[0];
 		if (c)
@@ -1030,6 +1118,9 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.GS2_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.GS2_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.GS2_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_LIGHTMAKER[i], 512);
+			for (int i = 0; i < RSQGO_ParentsRests.GS2_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.GS2_SPLASH.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_SPLASH[i], 4096);
+			for (int i = 0; i < RSQGO_ParentsRests.GS2_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.GS2_LOOKER[i], 8192);
 		}
 		c = RSQGO_ParentsRests.AE_MARK[0];
 		if (c)
@@ -1044,6 +1135,8 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.AE_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.AE_MAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_MAKER[i], 256);
 			for (int i = 0; i < RSQGO_ParentsRests.AE_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_LIGHTMAKER[i], 512);
+			for (int i = 0; i < RSQGO_ParentsRests.AE_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_FLY[i], 2048);
+			for (int i = 0; i < RSQGO_ParentsRests.AE_LOOKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.AE_LOOKER[i], 8192);
 		}
 		c = RSQGO_ParentsRests.ASH1_MARK[0];
 		if (c)
@@ -1058,6 +1151,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.ASH1_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH1_SHOW[i], 128);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH1_LITSHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH1_LITSHOW[i], 640);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH1_LIGHTMAKER.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH1_LIGHTMAKER[i], 512);
+			for (int i = 0; i < RSQGO_ParentsRests.ASH1_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH1_FLY[i], 2048);
 		}
 		c = RSQGO_ParentsRests.ASH2_MARK[0];
 		if (c)
@@ -1072,6 +1166,7 @@ class RSQGO_ParentsRests
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_K7.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_K7[i], 7);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_K8.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_K8[i], 8);
 			for (int i = 0; i < RSQGO_ParentsRests.ASH2_SHOW.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_SHOW[i], 128);
+			for (int i = 0; i < RSQGO_ParentsRests.ASH2_FLY.Size(); i++) m.PrAdd(RSQGO_ParentsRests.ASH2_FLY[i], 2048);
 		}
 		c = RSQGO_ParentsRests.ASH3_MARK[0];
 		if (c)

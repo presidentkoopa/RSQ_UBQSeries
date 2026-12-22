@@ -75,6 +75,10 @@ OptionMenu "RSQGO_Options"
 	Option "Skip Unseen Effects", "rsqgo_lfx_unseen", "OnOff"
 	// tip: Wardusted's gun smoke is drawn with a few light sprites instead of hundreds of objects; it looks a little simpler up close. Off is the game's own.
 	Option "Light Gun Smoke", "rsqgo_lfx_smoke", "OnOff"
+	// tip: Blood splashes, acid drops and small trails you can see are drawn with light sprites: same pictures, timing and colour. In Golden Souls, Castlevania, Aliens Eradication and others not built on Brutal Doom. Off is the game's own.
+	Option "Light Blood And Sparks", "rsqgo_lfx_blood", "OnOff"
+	// tip: A monster that has not noticed anyone, is far away and out of every player's sight looks for you about four times a second instead of every tick. Near, in sight, hit or awake it is the game's own. For the games not built on Brutal Doom.
+	Option "Rest Idle Monsters", "rsqgo_lfx_idle", "OnOff"
 	StaticText " "
 	// tip: Blood level, particle budgets, the frame-time guard, residue budgets and the debug log.
 	Submenu "Test and Debug", "RSQGO_Test"

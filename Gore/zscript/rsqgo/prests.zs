@@ -214,6 +214,7 @@ extend class RSQGO_Manager
 		if (!PrActive()) return;
 		int k = prKind.GetIfExists(a.GetClassName());
 		if (!k) return;
+		if (k & PK_LOOKER) { LkAdd(a); k &= ~PK_LOOKER; if (!k) return; }
 		if (k & PK_LFX) { LfSpawned(a, k); return; }      // lfx.zs (gone in a moment: a sleep in it costs more than it saves)
 		if (k & PK_HEAD) { HbAdd(a); return; }
 		if (k & PK_STREAK) { if (rsqgo_fx_combat) prStk.Push(a); return; }
@@ -655,6 +656,7 @@ extend class RSQGO_Manager
 		if (prMvSec.Size()) PrMoversDone();
 		if (prG.Size()) PrLoopStep(now);
 		LfTick();
+		LkTick(now);
 		// due now: the frame runs out on this tic's own tick
 		if (prRing.Size() == PR_RING)
 		{

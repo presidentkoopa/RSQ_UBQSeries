@@ -514,6 +514,9 @@ WhipSlash
 # Makers of such things, resting where no player could see them (1; "light": also not within 1024 units)
 CVBatSpawner	introbat
 
+# Drawn as light sprites where they are seen (lfx.zs): MUMMYPROJGFX3, NewBlood, GSBloodPiece
+# Monsters that look every tic or two while idle, and look less often far away and unseen: AxeKnight, BlueMermanHidden, BonePillar, CVMedusa, CVMummy, CVThornWeed, CvEagle, CvRottenZombie, CvZombie, CvZombie2, DeathScythes, Dracula2, Dracula3, GiantBat, GiantBatFinalLevel, GrimReaper, MermanHidden, MermanHidden2, PurpleKnight, SniperOfGoth, The_Creature
+
 # What a class that only shows itself does otherwise (kept): the spawned ones
 8BitSimon	it damages
 AngelDebris	it stays (a loop)

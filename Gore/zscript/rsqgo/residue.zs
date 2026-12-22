@@ -1376,7 +1376,7 @@ class RSQGO_ResidueRings : Thinker
 		let bd = d.cBD[c];
 		if (bd) tr = GetDefaultByType(bd).Translation;
 		let vt = RSQGO_ResVT(VisualThinker.Spawn("RSQGO_ResVT", tex, p, (0, 0, vz), d.cAlpha[c], 0, 0,
-			(abs(d.cDSX[c]), d.cDSY[c]), (0, 0), d.cDStyle[c], tr));
+			RSQGO_Manager.FlGrow(tex, (abs(d.cDSX[c]), d.cDSY[c])), (0, 0), d.cDStyle[c], tr));
 		if (!vt) return;
 		if (d.cDSX[c] < 0) vt.bXFlip = true;
 		vt.Start(d, look, life, grav);

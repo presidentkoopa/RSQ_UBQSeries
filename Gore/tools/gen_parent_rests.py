@@ -225,6 +225,57 @@ def emitter(w, k, show, gl):
     return '', (kids, bool(lit))
 
 
+# ---- owner 2026-12-22 06:55 (his answers): visible blood and sparks drawn as light sprites, a close match; and idle
+# monsters far away and out of sight look for the player less often
+def flier(w, k, gl):
+    """'' when a look-only class just flies, falls and plays frames: lfx.zs can draw it from its own states."""
+    fl = w.flags(k)
+    if k.lower().startswith('strobe'):
+        return 'a beacon beam'
+    if not fl.get('missile') or fl.get('nointeraction'):
+        return 'no flight'
+    life = 0
+    for c, s in gb.chain_states(w, k):
+        if s.get('action', '').strip():
+            return 'an action'
+        if lights_of(gl, k, s):
+            return 'a light'
+        if s['tics'][0] != s['tics'][1]:
+            return 'random tics'
+        life += max(0, s['tics'][0])
+    if life > 60:
+        return 'it lies a while'
+    d = w.find_label(k, 'death')
+    if d and d[1][0] == 'idx':
+        t = 0
+        for i in range(d[1][1], len(w.cls[d[0]].states.S)):
+            x = w.cls[d[0]].states.S[i]
+            t += 1000 if x['tics'][0] < 0 else x['tics'][0]
+            if x.get('flow') or x.get('next') is None or t > 60:
+                break
+        if t > 60:
+            return 'it lies a while'
+    if raw_prop(w, k, 'bouncetype') and not re.match(r'(?i)(doom|hexen|heretic|none)', raw_prop(w, k, 'bouncetype')):
+        return 'bounces its own way'
+    return ''
+
+
+def slow_looker(w, k):
+    """A monster whose idle loop does its looking every tic or two."""
+    sp = w.find_label(k, 'spawn')
+    cy = cycle_from(w, (sp[0], sp[1][1])) if sp and sp[1][0] == 'idx' else None
+    if not cy:
+        return False
+    S = [w.cls[d].states.S[i] for d, i in cy]
+    acts = [s.get('action', '').strip() for s in S]
+    if not any(re.match(r'A_Look', a, re.I) for a in acts):
+        return False
+    if any(re.match(r'(A_Wander|A_Chase|A_PlaySound|A_StartSound|A_SetSpecial|ACS_)', a, re.I) for a in acts):
+        return False
+    n = sum(1 for a in acts if a)
+    return sum(max(0, s['tics'][0]) for s in S) <= 2.5 * n
+
+
 def wad_lumps(b):
     if len(b) < 12 or b[1:4] != b'WAD':
         return
@@ -425,6 +476,14 @@ def classify(paths, eng0, lights_pk3):
         why, kids = emitter(w, k, show, gl)
         if not why:
             emit[w.cls[k].name] = (512 if kids[1] else 256, sorted(kids[0]))
+    w.fly = sorted(show[k] for k in show if k in w.cls and k not in {x.lower() for v in PUFFS.values() for x in v} and not flier(w, k, gl))
+    w.look = sorted(w.cls[k].name for k in w.order if not w.cls[k].source.startswith('engine:') and "'" not in w.cls[k].name
+                    and (w.flags(k).get('ismonster') or w.flags(k).get('countkill')) and not w.flags(k).get('dormant') and slow_looker(w, k))
+    w.splash = []
+    if 'newblood' in w.cls and 'gsbloodpiece' in w.cls:
+        kids = [m for _, x in gb.chain_states(w, 'newblood') for m in [SPAWN_ANY.match(x.get('action', '').strip())] if m]
+        assert len(kids) == 17 and all(m.group(2).lower() == 'gsbloodpiece' for m in kids), 'NewBlood is not the one lfx.zs draws'
+        w.splash = ['NewBlood', 'GSBloodPiece']
     for k in MAKERS:
         if k.lower() in w.cls and k.lower() not in show:
             emit[w.cls[k.lower()].name] = (256, ['(by hand: lfx.zs)'])
@@ -538,6 +597,8 @@ def main(argv):
         L += sorted(w.show.values())
         L += ['', '# Makers of such things, resting where no player could see them (%d; "light": also not within 1024 units)' % len(w.emit)]
         L += ['%s\t%s%s' % (n, 'light, ' if v[0] == 512 else '', ', '.join(v[1])) for n, v in sorted(w.emit.items())]
+        L += ['', '# Drawn as light sprites where they are seen (lfx.zs): %s' % (', '.join(w.fly + w.splash) or 'none')]
+        L += ['# Monsters that look every tic or two while idle, and look less often far away and unseen: %s' % (', '.join(w.look) or 'none')]
         L += ['', '# What a class that only shows itself does otherwise (kept): the spawned ones']
         L += ['%s\t%s' % (w.cls[k].name, v) for k, v in sorted(w.showno.items()) if v.startswith('it ')]
         open(os.path.join(GORE, 'generated', 'parent_rests_%s.txt' % key.lower()), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
@@ -548,7 +609,7 @@ def main(argv):
         out.append("\tstatic const Name %s_MARK[] = { '%s' };" % (key, mark))
         body = []
         for tag, b, names in [('K%d' % b, b, by[b]) for b in sorted(by)] + [('SHOW', 128, sorted(set(w.show.values()) - w.slit)), ('LITSHOW', 640, sorted(w.slit)), ('MAKER', 256, sorted(n for n, v in w.emit.items() if v[0] == 256)),
-                 ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
+                 ('LIGHTMAKER', 512, sorted(n for n, v in w.emit.items() if v[0] == 512)), ('FLY', 2048, w.fly), ('SPLASH', 4096, w.splash), ('LOOKER', 8192, w.look), ('PUFF', 1024, list(PUFFS.get(key, ()))), ('STREAK', 32, list(STREAKS.get(key, ()))), ('HEAD', 64, list(HEADS.get(key, ())))]:
             if not names:
                 continue
             for n in names:
@@ -564,6 +625,7 @@ def main(argv):
             body.append('\t\t\tfor (int i = 0; i < RSQGO_ParentsRests.%s_%s.Size(); i++) m.PrAdd(RSQGO_ParentsRests.%s_%s[i], %d);' % (key, tag, key, tag, b))
         fill.append('\t\tc = RSQGO_ParentsRests.%s_MARK[0];\n\t\tif (c)\n\t\t{\n\t\t\tany = true;\n%s\n\t\t}' % (key, '\n'.join(body)))
         c = collections.Counter(take.values())
+        print('      drawn light: %s | slow lookers: %s' % (', '.join(w.fly + w.splash)[:260], ', '.join(w.look)[:200]))
         print('      looked at only: %d, makers: %d (%s)' % (len(w.show), len(w.emit), ', '.join(sorted(w.emit))[:150]))
         print('%-5s mark %-24s %4d classes, %4d may sleep %s; not read: %s' % (key, mark, len(rows), len(take), dict(c), w.missing[:3]))
     out += ['', '\t// fills the manager\'s kinds from every game loaded; false: none of them is', '\tstatic play bool Fill(RSQGO_Manager m)', '\t{',
