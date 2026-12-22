@@ -1,6 +1,6 @@
 import re,sys
 t=sys.argv[1]; print('%-6s %-24s %-24s %-24s'%('game','idle ms  plain -> with','fight','after'))
-for g in 'cv vent ward gs1 gs2 ae ash1 ash2 ash3'.split():
+for g in 'cv vent ward gs1 gs2 ae ash1 ash2 ash3 ld'.split():
     R={}
     for v in 'AB':
         P={'idle':[],'fight':[],'after':[]}
