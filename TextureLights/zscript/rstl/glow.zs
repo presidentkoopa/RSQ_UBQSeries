@@ -135,20 +135,21 @@ extend class RSTL_Handler
 				int me = ((G - 1 - j) * G + i) * 2;
 				for (int m = 0; m < 9; m++)
 				{
-					int ci = i + m % 3 - 1, cj = j + m / 3 - 1, o = TexAt(ci, G - 1 - cj);
+					int ci = i + m % 3 - 1, cj = j + m / 3 - 1, r = G - 1 - cj, o = (ci >= 0 && ci < G && r >= 0 && r < G) ? r * G + ci : G * G + (r + 2) * (G + 4) + ci + 2;      // (TexAt)
+					if (!glQd[o * 6] && !glQd[o * 6 + 3]) continue;
 					double rx = ax - (ci + 0.5) * TEXEL, ry = ay - (cj + 0.5) * TEXEL;
 					for (int k = 0; k < 4; k++)
 					{
-						int at = o * 6 + (k >> 1) * 3 + (k & 1), dq = EdgeD(at);
+						int at = o * 6 + (k >> 1) * 3 + (k & 1), dq = glQd[at];
 						if (!dq) { k |= 1; continue; }                // no nearer one, no further one either
 						done++;
 						int qi = o * 4 + k;
-						if (!glQHave[qi]) { glQHave[qi] = 1; double a = EdgeA(at) * 1.40625; glQx[qi] = cos(a); glQy[qi] = sin(a); }
+						if (!glQHave[qi]) { glQHave[qi] = 1; double a = glQa[at] * 1.40625; glQx[qi] = cos(a); glQy[qi] = sin(a); }
 						double ex = glQx[qi], ey = glQy[qi];
 						if (abs(ex * nx + ey * ny) < 0.93) continue;
 						double f = rx * ex + ry * ey - (dq - 1) * 0.25, fs = dx * ex + dy * ey, fa = f + fs * ua, fb = f + fs * ub;
 						if (min(fa, fb) > 1.3 || max(fa, fb) < -1.3) continue;
-						int h = EdgeH(at), s2 = me + (k >> 1);
+						int h = glQh[at], s2 = me + (k >> 1);
 						if (!h) continue;
 						// (a third height: then only the lowest and the highest are kept)
 						if (glHHi[s2] && glHLo[s2] != glHHi[s2] && h != glHLo[s2] && h != glHHi[s2]) glHMore[s2] = 1;
@@ -185,6 +186,35 @@ extend class RSTL_Handler
 	// (glRimSec): when one of them moves, both cells are worked out again. Column i, row j (down); inside: the cell's own.
 	transient Array<int> glRimSec;
 	int TexAt(int i, int j) { return i >= 0 && i < G && j >= 0 && j < G ? j * G + i : G * G + (j + 2) * (G + 4) + i + 2; }
+	// EACH EDGE'S NUMBERS ONCE (rebuild 2026-12-22): the three above were asked some twenty thousand times a cell, an angle among them
+	// each time. glEList holds the places that got an edge (EdgeAdd); when all are in, EdgeCodes works each one out once into
+	// glQd, glQa, glQh, and the next cell wipes these places alone, not all 28 thousand.
+	transient Array<int> glEList, glQd, glQa, glQh;
+	void EdgeCodes()
+	{
+		for (int j = 0; j < glEList.Size(); j++)
+		{
+			int b = glEList[j];
+			for (int k = b; k < b + 3 && glEd[k] <= GL_EDGE; k++) { glQd[k] = EdgeD(k); glQa[k] = EdgeA(k); glQh[k] = EdgeH(k); }
+		}
+	}
+	void EdgeWipe(int ne)
+	{
+		if (glEd.Size() != ne * 6 || glQd.Size() != ne * 6)
+		{
+			glEd.Resize(ne * 6); glEx.Resize(ne * 6); glEy.Resize(ne * 6); glEh.Resize(ne * 6); glQd.Resize(ne * 6); glQa.Resize(ne * 6); glQh.Resize(ne * 6);
+			glQHave.Resize(ne * 4); glQx.Resize(ne * 4); glQy.Resize(ne * 4);
+			for (int k = 0; k < ne * 6; k++) { glEd[k] = 1000; glQd[k] = 0; glQa[k] = 0; glQh[k] = 0; }
+			for (int k = 0; k < ne * 4; k++) glQHave[k] = 0;
+		}
+		else for (int j = 0; j < glEList.Size(); j++)
+		{
+			int b = glEList[j], q = b / 6 * 4 + (b % 6 ? 2 : 0);
+			for (int k = b; k < b + 3; k++) { glEd[k] = 1000; glQd[k] = 0; glQa[k] = 0; glQh[k] = 0; }
+			glQHave[q] = 0; glQHave[q + 1] = 0;
+		}
+		glEList.Clear();
+	}
 	int EdgeH(int at) { return glEd[at] <= GL_EDGE ? clamp(int(floor(glEh[at] + 0.5)) + 2048, 1, 4095) : 0; }
 	void EdgeAdd(int base, double d, double nx, double ny, double h)
 	{
@@ -196,6 +226,7 @@ extend class RSTL_Handler
 		{
 			if (d > glEd[base + k] + 0.01) continue;
 			if (d > glEd[base + k] - 0.01 && key <= glEx[base + k] + glEy[base + k] * 0.37) continue;
+			if (glEd[base] > 999) glEList.Push(base);
 			for (int m = 2; m > k; m--) { glEd[base + m] = glEd[base + m - 1]; glEx[base + m] = glEx[base + m - 1]; glEy[base + m] = glEy[base + m - 1]; glEh[base + m] = glEh[base + m - 1]; }
 			glEd[base + k] = d; glEx[base + k] = nx; glEy[base + k] = ny; glEh[base + k] = h;
 			return;
@@ -216,7 +247,8 @@ extend class RSTL_Handler
 	int EdgeFree(int i, int j, int layer)       // (the picture's row j - 1 is the texel to the north)
 	{
 		int k = layer * 3;
-		return glEd[TexAt(i, j) * 6 + k] > GL_EDGE && glEd[TexAt(i + 1, j) * 6 + k] > GL_EDGE && glEd[TexAt(i, j - 1) * 6 + k] > GL_EDGE && glEd[TexAt(i + 1, j - 1) * 6 + k] > GL_EDGE;
+		if (i < G - 1 && j > 0) { int a = (j * G + i) * 6 + k, b = a - G * 6; return !glQd[a] && !glQd[a + 6] && !glQd[b] && !glQd[b + 6]; }
+		return !glQd[TexAt(i, j) * 6 + k] && !glQd[TexAt(i + 1, j) * 6 + k] && !glQd[TexAt(i, j - 1) * 6 + k] && !glQd[TexAt(i + 1, j - 1) * 6 + k];
 	}
 	void OneRooms()
 	{
@@ -428,15 +460,15 @@ extend class RSTL_Handler
 				for (int layer = 0; layer < 2 && sure; layer++)
 				{
 					int eb = e6 + layer * 3;
-					if (!EdgeD(eb)) continue;
+					if (!glQd[eb]) continue;
 					for (int k = 0; k < 2; k++)
 					{
-						int dq = EdgeD(eb + k);
+						int dq = glQd[eb + k];
 						double d = (dq - 1) * 0.25;
 						if (abs(d - far) < OP_HAIR) { sure = false; break; }
 						if (d > far) continue;
 						if (!dq) break;
-						double a = EdgeA(eb + k) * 0.02454369 * 57.29577951308232;
+						double a = glQa[eb + k] * 0.02454369 * 57.29577951308232;
 						double ex = cos(a), ey = sin(a);
 						double off = abs(rx * ex + ry * ey - d);
 						if (abs(off - 1.3) < OP_HAIR) { sure = false; break; }
@@ -444,7 +476,7 @@ extend class RSTL_Handler
 						double qx = ex * d - rx, qy = ey * d - ry, q2 = qx * qx + qy * qy;
 						if (abs(q2 - 196.0) < 1.0) { sure = false; break; }
 						if (q2 > 196.0) continue;
-						int h = EdgeH(eb + k);
+						int h = glQh[eb + k];
 						if (!h) continue;
 						if (layer) zl = zl ? min(zl, h) : h; else zs = max(zs, h);
 					}
@@ -599,8 +631,7 @@ extend class RSTL_Handler
 			if (glUseT.Size() != nn) glUseT.Resize(nn);
 			if (glMn.Size() != nn) { glMn.Resize(nn); glMx.Resize(nn); glTopF.Resize(nn); glLowC.Resize(nn); }
 			int ne = nn + (G + 4) * (G + 4);
-			if (glEd.Size() != ne * 6) { glEd.Resize(ne * 6); glEx.Resize(ne * 6); glEy.Resize(ne * 6); glEh.Resize(ne * 6); }
-			if (glAt == 0) { for (int k = nn * 6; k < ne * 6; k++) glEd[k] = 1000; glRimSec.Clear(); }
+			if (glAt == 0) { EdgeWipe(ne); glRimSec.Clear(); }
 			if (useLine.Size() != level.lines.Size()) UseBuild();
 			while (left > 0 && glAt < nn)
 			{
@@ -610,7 +641,6 @@ extend class RSTL_Handler
 				double fz = sec.floorplane.ZatPoint(p), cz = sec.ceilingplane.ZatPoint(p);
 				left -= 3;
 				glDF[idx] = 1000; glDC[idx] = 1000; glZF[idx] = fz; glZC[idx] = cz; glThin[idx] = 0; glUseT[idx] = 0; glMn[idx] = 1.0e6; glMx[idx] = -1.0e6;
-				for (int k = 0; k < 6; k++) glEd[idx * 6 + k] = 1000;
 				if (cz - fz < 2 || !level.IsPointInLevel((p.x, p.y, fz + 1))) glTS[idx] = -1;
 				else if (sec.floorplane.isSlope() || sec.ceilingplane.isSlope()) glTS[idx] = -2;
 				else glTS[idx] = sec.Index();
@@ -765,7 +795,7 @@ extend class RSTL_Handler
 					}
 				}
 			}
-			if (glAt >= glL.Size()) { glStage = 3; glAt = 0; }
+			if (glAt >= glL.Size()) { EdgeCodes(); glStage = 3; glAt = 0; }
 			return;
 		}
 		if (glStage == 3)
@@ -808,12 +838,8 @@ extend class RSTL_Handler
 		if (glStage == 4)
 		{
 			// AT WHAT HEIGHTS A LEDGE CAN BE (LedgeHeights, above)
-			if (glHLo.Size() != nn * 2) { glHLo.Resize(nn * 2); glHHi.Resize(nn * 2); glHMore.Resize(nn * 2); int nq = (nn + (G + 4) * (G + 4)) * 4; glQHave.Resize(nq); glQx.Resize(nq); glQy.Resize(nq); }
-			if (glAt == 0)
-			{
-				for (int k = 0; k < nn * 2; k++) { glHLo[k] = 4096; glHHi[k] = 0; glHMore[k] = 0; }
-				for (int k = 0; k < glQHave.Size(); k++) glQHave[k] = 0;
-			}
+			if (glHLo.Size() != nn * 2) { glHLo.Resize(nn * 2); glHHi.Resize(nn * 2); glHMore.Resize(nn * 2); }
+			if (glAt == 0) for (int k = 0; k < nn * 2; k++) { glHLo[k] = 4096; glHHi[k] = 0; glHMore[k] = 0; }
 			int na = glPoly ? 0 : glLAll.Size();
 			while (left > 0 && glAt < na) left -= LedgeHeights(level.lines[glLAll[glAt++]], x0, y1);
 			if (glAt >= na) { glStage = 5; glAt = 0; }
@@ -837,12 +863,14 @@ extend class RSTL_Handler
 		}
 		// the three pictures as runs, and the cell's sectors
 		// (this cell's old runs are left in the lists: a cell is worked out again only when a door or lift moves)
-		for (int k = 0; k < nn; k++)
+		for (int k = 0; k < nn; k++) { glTopF[k] = -1.0e6; glLowC[k] = 1.0e6; }
+		for (int j = 0; j < glEList.Size(); j++)
 		{
-			int a = EdgeH(k * 6), b = EdgeH(k * 6 + 1);
-			glTopF[k] = max(a ? a - 2048 : -1.0e6, b ? b - 2048 : -1.0e6);
-			a = EdgeH(k * 6 + 3); b = EdgeH(k * 6 + 4);
-			glLowC[k] = min(a ? a - 2048 : 1.0e6, b ? b - 2048 : 1.0e6);
+			int e = glEList[j], k = e / 6;
+			if (k >= nn) continue;
+			int a = glQh[e], b = glQh[e + 1];
+			if (e % 6) glLowC[k] = min(a ? a - 2048 : 1.0e6, b ? b - 2048 : 1.0e6);
+			else glTopF[k] = max(a ? a - 2048 : -1.0e6, b ? b - 2048 : -1.0e6);
 		}
 		for (int layer = 0; layer < 8; layer++)
 		{
@@ -860,14 +888,13 @@ extend class RSTL_Handler
 						if (layer >= 6)
 						{
 							int eb = idx * 6 + (layer == 7 ? 3 : 0);
-							col = (EdgeH(eb) << 12) | EdgeH(eb + 1);
-							if (col) col |= 0xFF000000;
+							if (glQd[eb]) { col = (glQh[eb] << 12) | glQh[eb + 1]; if (col) col |= 0xFF000000; }
 						}
 						else if (layer >= 3)
 						{
 							int eb = idx * 6 + (layer == 4 ? 3 : 0);
-							if (layer == 5) col = (EdgeA(eb + 1) << 16) | (EdgeA(eb + 4) << 8) | glPt[idx] | LedgeBits(idx, x, y);
-							else col = (EdgeD(eb) << 16) | (EdgeA(eb) << 8) | EdgeD(eb + 1);
+							if (layer == 5) col = (glQa[eb + 1] << 16) | (glQa[eb + 4] << 8) | glPt[idx] | (glMn[idx] > 0.9e6 ? 0 : LedgeBits(idx, x, y));
+							else if (glQd[eb]) col = (glQd[eb] << 16) | (glQa[eb] << 8) | glQd[eb + 1];
 							if (col) col |= 0xFF000000;
 						}
 						else if (layer == 2)
