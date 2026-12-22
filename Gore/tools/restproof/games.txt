@@ -15,7 +15,7 @@ gmota MAP15 - games/gmota.pk3
 tt TT01 - games/tt.pk3
 meta MAP15 - games/meta.pk3
 pro MAP15 - games/pro.pk3
-boa C1M1 games/boa.ipk3 games/boa_rig.pk3
+boa C1M1 games/boa.ipk3 games/boa_quest.pk3 games/boa_shaders.pk3
 bd64 MAP05 - games/bd64s.pk3 games/bd64maps.wad
 hocus MAP05 - games/hocusbase.pk3 games/hocus.pk3
 pd2 MAP05 - games/pd2.wad
@@ -23,3 +23,8 @@ gs1 MAP15 - games/gs1.pk3
 cv MAP01 iw/cv.ipk3
 ward MAP15 - games/ward.pk3
 bd22 MAP15 - games/bd22.pk3 games/bd22vox.pk3 games/bd22vr.pk3 games/bd22xmve.pk3
+gs2 MAP17 - games/gs2.pk3
+ae MAP01 - games/ae.pk3 games/aemap.wad games/aevr.pk3 games/ae2014.pk3
+ash1 MAP51 - games/ash1.pk3 games/ash1fd.pk3 games/ashlight.pk3
+ash2 MAP25 - games/ash2.pk3 games/ashlight.pk3
+ash3 MAP08 - games/ash3.pk3 games/ashlight.pk3

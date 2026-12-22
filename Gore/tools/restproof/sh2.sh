@@ -1,0 +1,2 @@
+n=$1; m=$2; w=$3; shift 3; F=(); for f in "$@"; do F+=("$(realpath $f)"); done; R=$PWD/rig_$n; rm -rf $R /tmp/sh_$n; cp -r rigbase $R; mkdir -p /tmp/sh_$n
+(cd $R && env QZ_RES=800 QZ_DUMP_EVERY=1 QZ_DUMP_DIR=/tmp/sh_$n EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 LD_LIBRARY_PATH=$R timeout 200 ./qz -iwad /home/claude/scratch/doom2.wad -file "${F[@]}" -nosound -rngseed 4711 $XARGS +map $m -skill 3 "+wait $w; quit" > /home/claude/scratch/logs/$n.out 2>&1); rm -rf $R; ls /tmp/sh_$n | wc -l
