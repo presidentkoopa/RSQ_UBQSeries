@@ -676,3 +676,13 @@
    2. WRITTEN BLIND on his word, to look at first: Saber's hilt pictures (every draw, ignition, holster, hip), the resting saber's first swing, the Grapple's chain links, the Graveyard's stones, PlayLog's switch, the next sky early; Grenade's Blast Quality Cheap (the default) against Fancy.
    3. WAITS FOR RUNS (his answers): the Whip's cord math (and his word that RSQ_Castlevania's whip comes into the Series, chain and all: NOT STARTED, ask him when); the Saber's color by skin; Optimization's count of what still ticks.
    4. HIS PARKED CALLS, untouched: the gore switch, the same-picture shader items, the reports' "your call" cards not answered tonight, both tier sets / the Break Room button; Laser Sight's arc model and ring picture (offered); Environment's four start-up lines (SKY4, SKY1A to 3A).
+
+## 2026-12-23 08:21 UTC  RSQ GADGETS AND RSQ ARCADE SYSTEMS: READ ONLY, TWO DOCUMENTS
+
+His words (02:52 EST): "soon, you're getting a new mod called RSQ Gadgets and you'll have two jobs. 1 is of course to code read and suggest optimizations in line qith qzd, the second is to consider a complete and total rebuild not just for performance, but for pure badassery ... there is also RSQ ArcadeEngine, which you'll need to code-read just to understand what it is."
+
+Both were pushed to main by another session at 02:46 EST (commit 04868d69c). NOTHING in Gadgets/ or ArcadeSystems/ was changed here. Nothing built, nothing run.
+   1. design/codereads/Gadgets.md: the code read, in the form of the others. Every script file read line by line (throw.zs and rsmenu.zs are the series' stamped copies, read where Gadgets differs). Models and pictures counted by script (triangles, pieces, picture sizes). Seven "your call" rows, eleven faults, seven rebuild steps. Sizes are estimates from reading, said so in the report.
+   2. design/GADGETS_REBUILD.md: the rebuild, proposed. Three ways to go (Tighten; Hands-on; The whole thing with his attack events). Eight questions for him, each to come as a card. NOT APPROVED, nothing to be written in Gadgets/ until he has picked.
+   3. Arcade Systems was read to know what it is (file list, its hooks, what it runs on a played map: the bestiary every tic on every map, stats and the continue trail on route maps). It has no code read of its own; offered.
+   Engine files added to the read-only checkout: wadsrc/static/zscript/doombase.zs, src/rendering/hwrenderer/hw_precache.cpp, src/r_data/models.cpp.
