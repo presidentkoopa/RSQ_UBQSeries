@@ -142,7 +142,6 @@ extend class wr_Rig
 
 		// Before layout, so the artwork is queued for the same frame the cards
 		// are placed in.
-		if (mRebuildTics > 0 && --mRebuildTics == 0) rebuildPage(pmo);   // see commitModel
 		tickItems(pmo);   // RSQ ITEMS: used up or gained while the ring is open
 		repaintFaces(pmo);
 
@@ -1668,39 +1667,6 @@ extend class wr_Rig
 	}
 
 
-	// SET THE MODEL, through ModelSwapper's own bridge. Its Cycle() steps by
-	// one; picking card N means stepping (N - current), which lands exactly
-	// on the card you pointed at rather than walking you toward it.
-	private void commitModel(PlayerPawn pmo)
-	{
-		int index = cardIndexOf(mHovered);
-		if (index < 0 || index >= mTypes.Size()) return;
-
-		int hand = (mRigHand == 1) ? 1 : 0;
-
-		bool ok; string arche, donor; int pick, count;
-		[ok, arche, pick, count, donor] = wr_CompatModelSwapper.StateOf(hand);
-		if (!ok || count <= 0) return;
-
-		// Cycle takes an arbitrary step, not just +/-1 -- ModelSwapper's own
-		// CyclePick is (pick + dir) % n -- so one call lands exactly on the
-		// card that was pointed at.
-		int delta = index - pick;
-		if (delta != 0) wr_CompatModelSwapper.Cycle(hand, delta);
-
-		feedback(Sound("wristrig/lock"), 0.45, 60);
-
-		// Stays open on purpose -- picking a look is something you do a few
-		// times in a row, comparing, and closing after each one would make
-		// that four gestures instead of one.
-		// NOT rebuildPage(pmo) here. The cycle went into ModelSwapper's bridge
-		// cvar, which ITS WorldTick consumes; this runs from NetworkProcess,
-		// which the engine dispatches before P_Ticker, so an immediate rebuild
-		// read the previous pick and left the 'worn' highlight on the old
-		// model. Two tics, so it lands whichever way the handlers are ordered.
-		mRebuildTics = 2;
-	}
-
 	// RSQ GROUP BY SLOT: card ci is a slot's card (open that slot) or BACK (the slots again). False: it is a gun's card,
 	// which is taken as always. The ring stays up and where it is; only its cards change, and they grow out again from
 	// the middle so you see the ring become the other one.
@@ -1941,7 +1907,6 @@ extend class wr_Rig
 		int prevH = (mRigHand == 1) ? 1 : 0;
 		Weapon prevHad = null;
 		if (mPage == PAGE_WEAPONS) prevHad = (prevH == 1) ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
-		if (mPage == PAGE_MODELS)    { commitModel(pmo);     return; }
 
 		// Same resolution HoveredClass() answers for anyone asking from
 		// outside -- pulled into one place so the two can never disagree

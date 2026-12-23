@@ -210,7 +210,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | A weapon pack with a GunModeService (GNRC Reloaded) | The sheet shows the gun's fire mode |
 | ModelSwapper | The sheet names the model the gun in a hand wears |
 | RS_Main (its tier colour service) | Cards and the sheet take the weapon's tier colour (Rarity Colours) |
-| DoomRL Arsenal, Doomablo, Pandemonia, Anarchy, Insurrection, Guncaster, MetaDoom, BorderDoom, DOOM Infinite, Combined Arms, Final Doomer, Lithium | Nothing. Their readers are parked: each answers "off" unless wr_unpark_mods is set to 1 in the console, whatever its own switch says |
+| DoomRL Arsenal, Doomablo, Pandemonia, Anarchy, Insurrection, Guncaster, MetaDoom, BorderDoom, DOOM Infinite, Combined Arms, Final Doomer, Lithium, the Model Swapper | Nothing: the Wheel has no special support for them (taken out 2026-12-23; it was switched off since 2026-11-09). Their weapons are ordinary weapons to it: a card, the engine's own numbers on the data sheet, and what the Wheel counts itself |
 
 ## Limits
 

@@ -8,70 +8,11 @@
 // integration can be diffed, reverted or dropped without touching another's
 // or the ring's own code.
 
-// wr_compat_drla.zs -- reading DoomRL Arsenal's assembly tier the same way.
-
-// wr_compat_doomablo.zs -- reading Doomablo's own rarity field.
-
-// wr_compat_pandemonia.zs -- reading base Pandemonia's own durability/
-// magazine/sidegrade fields and its player-wide Game Level counter. No
-// rarity/tier concept in this one, so unlike the first three compat files
-// it never touches the title row.
-
-// wr_compat_pandemonia_anarchy.zs -- reading the Anarchic Sigil, the one
-// real player-leveling item in the Anarchy addon. Independent of whichever
-// Pandemonia-family weapon is in hand, so read off the OWNER.
-
-// wr_compat_pandemonia_insurrection.zs -- reading the Insurrection addon's
-// augment/durability/combo-bar/color-tag fields (formerly named
-// wr_compat_pandemonium.zs -- "Pandemonium" was this fork's own misnomer
-// for the mod family, corrected once the whole family was surveyed). No
-// rarity/tier concept in this one either.
-
-// wr_compat_guncaster.zs -- reading Guncaster's player-side resource pools
-// (spell cooldown, charge/hover/glide/stomp/curse). No per-weapon tier
-// here at all -- Guncaster is one class with no rarity system -- so this
-// reads the WEAPON'S OWNER, not the weapon, and never touches the title row.
-
-// wr_compat_metadoom.zs -- reading MetaDoom's two real per-weapon
-// escalation mechanics (plasma rifle heat, Unmaker demon keys). No tier
-// ladder in this mod either, so this never touches the title row.
-
-// wr_compat_borderdoom.zs -- reading BorderDoom's cached per-weapon stat
-// arrays via array-element field reflection, NOT the mutating ACS
-// GetCurrentDamage family. No tier row, purely supplementary.
-
-// wr_compat_combinedarms.zs -- reading Combined Arms' four classes and all
-// of their meters. DECORATE + ACS with no ZScript, so no field reflection
-// applies at all -- everything is an inventory item Amount instead, read by
-// the owned-item walk, and not one of its ACS scripts is ever called.
-
-// wr_compat_doominfinite.zs -- reading DOOM Infinite's procedural weapon
-// generator: rolled damage/rate/spread/pellets/crit, exotic ammo, fire
-// modes, alt modules, quirks, overheat and the run's own progression. The
-// flagship compat target -- real ZScript, and the only mod here whose rolls
-// are fully populated on a weapon still lying on the floor.
-
-// wr_compat_finaldoomer.zs -- reading Final Doomer's nine weapon sets. Pure
-// DECORATE + ACS like Combined Arms, so the same owned-item walk rather than
-// field reflection. No rarity ladder anywhere across all nine sets, so this
-// never touches the title row either.
-
-// wr_compat_modelswapper.zs -- reading OUR OWN ModelSwapper mod, not a
-// third-party one. Still zero compile-time dependency, same reflection
-// natives as everything else here, but ModelSwapper's own code publishes a
-// small bridge of plain fields specifically for this, since we control
-// both sides.
-
-// wr_compat_lithium.zs -- reading Lithium's seven characters and 48 weapons.
-// Real ZScript, so most of it is ordinary field reflection; armour needs a
-// two-level walk through that mod's IDOL container and status effects need a
-// ThinkerIterator. No rarity ladder, so no title row.
+// (The readers for DoomRL Arsenal, Doomablo, Pandemonia with Anarchy and Insurrection, Guncaster, MetaDoom, BorderDoom,
+// Combined Arms, Doom Infinite, Final Doomer, the Model Swapper and Lithium stood here until 2026-12-23. The owner has
+// no sets for those mods now ("drop support for now"); they are in git's history for the day he makes some, and
+// wr_compat_stubs.zs says what is left.)
 //
-// It is also the only compat file here that CALLS another mod's ACS, behind
-// its own off-by-default switch and an exact-version gate -- see the fence
-// comment at the bottom of that file for why this one is allowed where
-// BorderDoom's equivalent is not.
-
 // wr_stats.zs -- the universal stat resolver. Asks one question per stat
 // (damage, rate of fire, accuracy, pellets, magazine) of ANY weapon from any
 // mod, and takes the best answer available: the mod's own field, the
@@ -266,9 +207,7 @@ class wr_Rig : EventHandler
 	Array<Class<Inventory> > mTypes;
 
 	// PARALLEL TO mTypes. Empty means "ask the class for its tag", which is
-	// every weapon and every inventory item. The model page fills it, because
-	// a model is not an actor at all and has no class to ask -- it is a row
-	// on ModelSwapper's shelf, and its name is the only thing it has.
+	// every weapon. The ITEMS ring fills it (wr_q_items.zs: BACK, MORE, an item's name).
 	Array<string> mCardLabel;
 	Array<int>   mCardSlots;      // which slot each card stands for
 	// Decided ONCE, in gatherWeapons(), from the weapon count against
@@ -540,7 +479,6 @@ class wr_Rig : EventHandler
 	// ResizeBillboard per tic, so they need to know how far along the opening
 	// actually is. Reset by expandSlot, cleared by collapseSlot.
 	int mFanTics;
-	int mRebuildTics;             // commitModel: rebuild the page this many tics from now
 	Array<int>    mSubShadows;
 	Array<int>    mSubGauges;
 	int mExpanded;                // index into mIds, or -1

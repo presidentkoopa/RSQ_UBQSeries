@@ -7,39 +7,10 @@ extend class wr_Rig
 	// Open / close
 	//==========================================================================
 
-	// PAGES. Weapons is what the ring has always been. Inventory is every
-	// bInvBar item you are carrying -- vanilla's own flag, so it works with
-	// no mods at all. Models is ModelSwapper's shelf for the gun in your
-	// hand, and exists ONLY when that mod is loaded (see pageCount).
+	// PAGES. Weapons is what the ring has always been, and since 2026-12-23 the only page: the inventory page went
+	// earlier (the owner: "i will remove the inventory wheel"; the ITEMS ring took its place), and the Model Swapper's
+	// shelf, the other one, went with the support for the mods he has no sets for.
 	const PAGE_WEAPONS   = 0;
-	const PAGE_INVENTORY = 1;    // RSQ: removed; kept as a number so nothing else renumbers
-	const PAGE_MODELS    = 2;
-
-	// Two pages, or three when ModelSwapper is loaded. Asked every time
-	// rather than latched: a pk3 cannot appear mid-session, but the compat
-	// switch behind it can be turned off from the menu at any point, and a
-	// page that is off should stop being reachable immediately rather than
-	// at the next level load.
-	private int pageCount()
-	{
-		bool ms; string arche, donor; int pick, cnt;
-		// THIS RIG'S HAND, not hand 0. Every other consumer of this shim resolves
-		// the hand from the rig -- gatherModels and commitModel both do
-		// `(mRigHand == 1) ? 1 : 0`, and the sheet's MODEL row resolves it from
-		// whichever hand actually holds the weapon. Only this one asked the main
-		// hand and then answered for both.
-		//
-		// Both ways round were wrong. Off hand has a shelf and the main does not:
-		// two pages, so the Models page for the gun actually in that hand is
-		// unreachable. Main has one and the off hand does not: three pages, the
-		// player pages to Models, gatherModels asks hand 1, gets nothing, and the
-		// ring comes up completely empty with no explanation and no fallback.
-		// Audit finding #38.
-		[ms, arche, pick, cnt, donor] = wr_CompatModelSwapper.StateOf((mRigHand == 1) ? 1 : 0);
-		// RSQ: the inventory page is gone (WHEEL_WORK_QUEUE.md item 1, the owner: "i will remove
-		// the inventory wheel"). Weapons, plus ModelSwapper's shelf when it is loaded.
-		return (ms && cnt > 0) ? 2 : 1;   // a shelf to pick from, not just a model worn
-	}
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
@@ -80,8 +51,8 @@ extend class wr_Rig
 			int mode = mirrorMode();
 
 			// Gate ONLY the three open binds. The rest of this handler is the
-			// ModelSwapper cycle and the ring's own interaction events; the
-			// cycle binds have nothing to do with whether the ring opens, and
+			// ring's own interaction events; they
+			// have nothing to do with whether the ring opens, and
 			// swallowing them here would turn the master switch into something
 			// wider than it says it is.
 			if (mode != 1) blockOpen = true;
@@ -157,28 +128,6 @@ extend class wr_Rig
 			let pmo = players[consoleplayer].mo;
 			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel t%d: take: card %d under hand %d", level.maptime, cardIndexOf(mHovered), mPokeHand);
 			if (pmo != null && mOpen && mHovered != 0) commit(pmo);
-			return;
-		}
-
-		if (e.Name ~== "wr_page")
-		{
-			let pmo = players[consoleplayer].mo;
-			if (pmo == null || !mOpen) return;
-
-			// WRAPS. With only two or three pages there is nowhere far to
-			// get lost, and a hard stop at either end would leave the
-			// forward-only case (no alt-fire bound at all) unable to come
-			// back at all.
-			// RSQ: with the inventory page gone the pages are WEAPONS and, with ModelSwapper,
-			// MODELS -- so paging is a swap between the two, or nothing with one page.
-			int n = pageCount();
-			if (n < 2) return;
-			mPage = (mPage == PAGE_WEAPONS) ? PAGE_MODELS : PAGE_WEAPONS;
-
-			// A fan belongs to the page that opened it.
-			collapseSlot();
-			rebuildPage(pmo);
-			feedback(Sound("wristrig/tick"), 0.30, 45);
 			return;
 		}
 
@@ -311,8 +260,9 @@ extend class wr_Rig
 		// open ring.
 		if (mHovered != 0 && mHovered == mSheetHit)
 		{
-			if (fire) { EventHandler.SendNetworkEvent("wr_page", 1);  return true; }
-			if (alt)  { EventHandler.SendNetworkEvent("wr_page", -1); return true; }
+			// (fire and alt fire turned the page here while there was a second page; they are still taken, so neither
+			// shoots through the open ring)
+			if (fire || alt) return true;
 			return world;
 		}
 

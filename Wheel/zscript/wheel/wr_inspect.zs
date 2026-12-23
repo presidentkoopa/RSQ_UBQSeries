@@ -1,70 +1,12 @@
 // RSQ Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
 // 11,534-line file split by job, moved and not rewritten).
-// INSPECT AND COMPARE: the sheet without the ring, pickup stand-ins, the comparison card.
+// INSPECT AND COMPARE: the sheet without the ring, the comparison card.
 extend class wr_Rig
 {
-	//==========================================================================
-	// PICKUP STAND-INS -- the generic hook, one branch per mod that needs it.
-	//
-	// Most mods leave a real Weapon actor lying on the floor and inspect mode
-	// reads it directly. Some do not: they delete the unowned weapon and drop
-	// a slot-generic placeholder that becomes a real gun only at the moment
-	// you touch it. Pointing at one of those used to show nothing at all,
-	// because the target was Weapon-typed and a placeholder is not a Weapon.
-	//
-	// The answer can depend on WHO IS ASKING -- Lithium's nine placeholders
-	// each give a different weapon per character -- so the player is passed
-	// in rather than assumed.
-	//
-	// FOUND (this is a placeholder we recognise), LABEL (what it would give,
-	// or "" for a placeholder that gives THIS character nothing, which is a
-	// real answer and not a failed lookup).
-	private bool, string pickupStandIn(Actor a, PlayerPawn pmo)
-	{
-		bool got; string label;
-		[got, label] = wr_CompatLithium.PickupOf(a, pmo);
-		if (got) return true, label;
+	// (Pickup stand-ins: until 2026-12-23 a mod that leaves a placeholder on the floor in place of a gun could be read
+	// here, one branch a mod; the only branch was Lithium's, and the owner dropped the Wheel's support for the mods he has
+	// no sets for. Inspect reads real weapons lying in the world.)
 
-		return false, "";
-	}
-
-	// THE PICKUP CARD. Deliberately thin, because a placeholder genuinely
-	// knows almost nothing -- it has no magazine, no ammo, no rolled stats,
-	// and inventing rows to fill the space would be inventing data.
-	//
-	// What it does know is the one thing worth walking over for: which weapon
-	// this becomes for the character you are playing right now.
-	private void buildPickupRows(string label)
-	{
-		mSheetUsed = 0;
-
-		bool nothing = (label.Length() == 0);
-		string title = nothing ? "NOTHING HERE" : label;
-		color  tint  = nothing ? color(SHEET_DIM) : color(SHEET_TEXT);
-
-		if (mSheetTitle != 0)
-		{
-			wr_BB.SetBillboardText(mSheetTitle, title);
-			wr_BB.UpdateBillboard(mSheetTitle, 0, tint);
-		}
-		if (mSheetAccent != 0) wr_BB.UpdateBillboard(mSheetAccent, 0, tint);
-
-		// An empty label is not a lookup that failed -- it is the mod saying
-		// this character cannot use this pickup at all, which is exactly what
-		// you want to know BEFORE walking across a room for it.
-		setSheetBar(0, SHEET_MEAS, false);   // a stand-in has no gauge to show
-
-		if (nothing)
-		{
-			sheetRow("NOT FOR YOUR CHARACTER", COLOR_AMMO_DRY);
-			blankRestOfSheet();
-			return;
-		}
-
-		sheetRow("ON THE FLOOR", SHEET_DIM);
-		sheetRow("PICK UP TO SEE ITS STATS", SHEET_DIM);
-		blankRestOfSheet();
-	}
 
 	//==========================================================================
 	// INSPECT MODE'S OWN TICK. Runs whether or not the ring is open, which is
@@ -105,19 +47,6 @@ extend class wr_Rig
 
 		let pmo = players[consoleplayer].mo;
 
-		// DOOM Infinite opens full-screen ACS menus for its Limbo vendor,
-		// mod station and guide, and gates its OWN input on exactly this
-		// state. Inspect mode has to as well: it fires on dwell, unasked,
-		// and inside a menu the laser is resting on the menu -- an uninvited
-		// card over the vendor screen is the one place this could actively
-		// get in the way. The RING is left alone deliberately; that takes a
-		// keypress, so a player who opens it inside a menu meant to.
-		if (wr_CompatDoomInfinite.Suppressed(pmo))
-		{
-			endInspect();
-			return;
-		}
-
 		// Both hands are asked, and the MAIN hand wins a tie. Nothing here
 		// casts a trace -- the engine refreshes these every render frame for
 		// the laser sight, so this is a read of work already done.
@@ -154,19 +83,10 @@ extend class wr_Rig
 		// Within (wr_inspect_reach, metres, 1.7: the distance the legendary drop's own word shows at) is not inspected.
 		if (tgt != null && pmo.Distance3D(tgt) > inspReach) tgt = null;
 
-		// TWO KINDS OF TARGET. A real weapon lying there is the ordinary
-		// case. The other is a mod's slot-generic PICKUP STAND-IN, which is
-		// not a Weapon at all and so was invisible here until now.
-		//
-		// Nothing else is accepted: the laser rests on monsters, walls and
-		// scenery constantly, and a card for those would be noise.
+		// ONE KIND OF TARGET: a real weapon lying there. Nothing else is accepted: the laser rests on monsters, walls
+		// and scenery constantly, and a card for those would be noise.
 		Weapon foundW = Weapon(tgt);
-		bool  isPickup = false;
-		string pickLabel = "";
-		if (foundW == null && tgt != null)
-			[isPickup, pickLabel] = pickupStandIn(tgt, pmo);
-
-		Actor found = (foundW != null) ? Actor(foundW) : (isPickup ? tgt : null);
+		Actor found = foundW;
 
 		if (found == null)
 		{
@@ -254,7 +174,6 @@ extend class wr_Rig
 				if (mSheetPlate == 0) buildSheet();
 				mSheetShown = null;          // force buildSheetRows to redraw
 				if (foundW != null) buildSheetRows(foundW);
-				else                buildPickupRows(pickLabel);
 				blankRestOfSheet();
 			}
 		}
@@ -488,284 +407,6 @@ extend class wr_Rig
 			labels.Push("BONSAI");
 			values.Push(gbC > 0 ? String.Format("LV %d  %d UPG", gbLv, gbC) : String.Format("LV %d", gbLv));
 		}
-
-		// DRLA
-		int drlaM1, drlaM2;
-		[drlaM1, drlaM2] = wr_CompatDRLA.ModsOf(w);
-		if (drlaM1 != 0 || drlaM2 != 0)
-		{
-			labels.Push("MOD");
-			values.Push(wr_CompatDRLA.ModsWord(drlaM1, drlaM2));
-		}
-
-		// Pandemonia Insurrection
-		bool insHas; int insCur, insMax;
-		[insHas, insCur, insMax] = wr_CompatPandemoniaInsurrection.CountOf(w);
-		if (insHas && insCur > 0)
-		{
-			string b = wr_CompatPandemoniaInsurrection.BreakdownOf(w);
-			labels.Push("AUG");
-			values.Push(b.Length() ? String.Format("%d/%d %s", insCur, insMax, b)
-			                       : String.Format("%d/%d", insCur, insMax));
-		}
-
-		bool insColHas; string insCol;
-		[insColHas, insCol] = wr_CompatPandemoniaInsurrection.ColorTagOf(w);
-		if (insColHas) { labels.Push("TAG"); values.Push(insCol); }
-
-		bool insDHas; int insDCur, insDMax; bool insDBroken;
-		[insDHas, insDCur, insDMax, insDBroken] = wr_CompatPandemoniaInsurrection.DurabilityOf(w);
-		if (insDHas)
-		{
-			labels.Push("DURA");
-			values.Push(insDBroken ? "BROKEN" : String.Format("%d/%d", insDCur, insDMax));
-		}
-
-		bool insSHas; string insSup;
-		[insSHas, insSup] = wr_CompatPandemoniaInsurrection.SuperiorOf(w);
-		if (insSHas) { labels.Push("SUPERIOR"); values.Push(insSup); }
-
-		bool insCHas; int insCCur, insCMax;
-		[insCHas, insCCur, insCMax] = wr_CompatPandemoniaInsurrection.ComboOf(w);
-		if (insCHas) { labels.Push("COMBO"); values.Push(String.Format("%d/%d", insCCur, insCMax)); }
-
-		bool insAHas; int insALvl, insACharge;
-		[insAHas, insALvl, insACharge] = wr_CompatPandemoniaInsurrection.AeonstaveOf(w);
-		if (insAHas)
-		{
-			labels.Push("AEON");
-			values.Push(String.Format("LVL %d %d/%d", insALvl, insACharge,
-			            wr_CompatPandemoniaInsurrection.AEON_CHARGE_MAX));
-		}
-
-		// Pandemonia base
-		bool pdHas; int pdCur, pdMax; bool pdBroken;
-		[pdHas, pdCur, pdMax, pdBroken] = wr_CompatPandemonia.DurabilityOf(w);
-		// Guarded against Insurrection's identical reader -- see the note on the
-		// sheet's copy. Two DURA labels here meant the merge loop emitted two
-		// identical comparison rows. Audit finding #36.
-		if (pdHas && !insDHas)
-		{
-			labels.Push("DURA");
-			values.Push(pdBroken ? "BROKEN" : String.Format("%d/%d", pdCur, pdMax));
-		}
-
-		bool psHas, ps1, ps2; string psLabel;
-		[psHas, ps1, ps2, psLabel] = wr_CompatPandemonia.SidegradesOf(w);
-		if (psHas)
-		{
-			labels.Push("SIDEGRADE");
-			values.Push(psLabel.Length() ? psLabel
-			            : String.Format("%d/2", (ps1 ? 1 : 0) + (ps2 ? 1 : 0)));
-		}
-
-		bool glHas; int glLvl;
-		[glHas, glLvl] = wr_CompatPandemonia.GameLevelOf(w);
-		if (glHas) { labels.Push("GAME LVL"); values.Push(String.Format("%d", glLvl)); }
-
-		// Pandemonia Anarchy
-		bool sigHas; int sigLvl, sigPts, sigMax; bool sigCd;
-		[sigHas, sigLvl, sigPts, sigMax, sigCd] = wr_CompatPandemoniaAnarchy.SigilOf(w);
-		if (sigHas)
-		{
-			labels.Push("SIGIL");
-			values.Push(String.Format("LVL %d  %d/%d", sigLvl, sigPts, sigMax));
-		}
-
-		// Guncaster
-		bool gcHas; double gcCd;
-		[gcHas, gcCd] = wr_CompatGuncaster.SpellCooldownOf(w);
-		if (gcHas) { labels.Push("SPELL CD"); values.Push(String.Format("%.1fs", gcCd)); }
-
-		string gcRes = wr_CompatGuncaster.ResourcesOf(w);
-		if (gcRes.Length() > 0) { labels.Push("RESOURCES"); values.Push(gcRes); }
-
-		// MetaDoom
-		bool mhHas; int mHeat, mShots;
-		[mhHas, mHeat, mShots] = wr_CompatMetaDoom.HeatOf(w);
-		if (mhHas) { labels.Push("HEAT"); values.Push(String.Format("%d/5", mHeat)); }
-
-		bool mkHas; int mKeys;
-		[mkHas, mKeys] = wr_CompatMetaDoom.KeysOf(w);
-		if (mkHas) { labels.Push("KEYS"); values.Push(String.Format("%d/3", mKeys)); }
-
-		// Doomablo (player-side, but attached to the weapon's owner and worth
-		// showing here the same way the sheet shows it regardless of rarity)
-		bool dlHas; int dLvl; double dXp, dXpNext; int dPts;
-		[dlHas, dLvl, dXp, dXpNext, dPts] = wr_CompatDoomablo.LevelOf(w);
-		if (dlHas) { labels.Push("LVL"); values.Push(String.Format("%d", dLvl)); }
-
-		bool diHas; int dInferno;
-		[diHas, dInferno] = wr_CompatDoomablo.InfernoLevelOf(w);
-		if (diHas) { labels.Push("INFERNO"); values.Push(String.Format("%d", dInferno)); }
-
-		bool dsHas; int dVit, dCrc, dCrd, dStr, dRf;
-		[dsHas, dVit, dCrc, dCrd, dStr, dRf] = wr_CompatDoomablo.StatsOf(w);
-		if (dsHas)
-		{
-			labels.Push("STATS");
-			values.Push(String.Format("VIT%d STR%d CRT%d%%", dVit, dStr, dCrc));
-		}
-
-		// BorderDoom -- only LEVEL, since damage/accuracy/rof/clip are
-		// already the universal rows' declared source.
-		bool bdHas; int bdDmg, bdAcc, bdRof, bdRcl, bdClip, bdLvl;
-		[bdHas, bdDmg, bdAcc, bdRof, bdRcl, bdClip, bdLvl] = wr_CompatBorderDoom.StatsOf(w);
-		if (bdHas) { labels.Push("BD LVL"); values.Push(String.Format("%d", bdLvl)); }
-
-		// DOOM Infinite -- everything the universal rows cannot carry. The
-		// rolled stats themselves (damage, rate of fire, pellets, crit) are
-		// already the DECLARED source for those rows, so repeating them here
-		// would print the same number twice under two labels.
-		bool diQHas; string diQ;
-		[diQHas, diQ] = wr_CompatDoomInfinite.QuirksOf(w);
-		if (diQHas) { labels.Push("QUIRKS"); values.Push(diQ); }
-
-		bool diLHas; string diL;
-		[diLHas, diL] = wr_CompatDoomInfinite.LoadoutOf(w);
-		if (diLHas) { labels.Push("LOADOUT"); values.Push(diL); }
-
-		bool diSHas; double diS;
-		[diSHas, diS] = wr_CompatDoomInfinite.SpreadOf(w);
-		if (diSHas) { labels.Push("SPREAD"); values.Push(String.Format("%.1f", diS)); }
-
-		bool diCHas; int diC;
-		[diCHas, diC] = wr_CompatDoomInfinite.AmmoCostOf(w);
-		if (diCHas) { labels.Push("AMMO COST"); values.Push(String.Format("%d", diC)); }
-
-		bool diJHas; int diJ;
-		[diJHas, diJ] = wr_CompatDoomInfinite.JamOf(w);
-		if (diJHas) { labels.Push("JAM"); values.Push(String.Format("%d%%", diJ)); }
-
-		bool diKHas; string diK;
-		[diKHas, diK] = wr_CompatDoomInfinite.LocksOf(w);
-		if (diKHas) { labels.Push("LOCKED"); values.Push(diK); }
-
-		bool diOHas; int diOv, diOm;
-		[diOHas, diOv, diOm] = wr_CompatDoomInfinite.OverchargeOf(w);
-		if (diOHas) { labels.Push("OVERCHARGE"); values.Push(String.Format("%d/%d", diOv, diOm)); }
-
-		bool diDHas; int diD;
-		[diDHas, diD] = wr_CompatDoomInfinite.DespawnOf(w);
-		if (diDHas) { labels.Push("DESPAWN"); values.Push(String.Format("%ds", diD)); }
-
-		bool diHHas; int diHv; double diHp;
-		[diHHas, diHv, diHp] = wr_CompatDoomInfinite.HeatOf(w);
-		if (diHHas) { labels.Push("HEAT"); values.Push(String.Format("%d/100", diHv)); }
-
-		// Combined Arms
-		bool caHHas; int caH, caHMax, caOver;
-		[caHHas, caH, caHMax, caOver] = wr_CompatCombinedArms.HeatOf(w);
-		if (caHHas)
-		{
-			labels.Push("HEAT");
-			values.Push(caOver > 0 ? "OVERHEAT" : String.Format("%d/%d", caH, caHMax));
-		}
-
-		bool caRHas; string caRRow;
-		[caRHas, caRRow] = wr_CompatCombinedArms.ResourceRow(w);
-		if (caRHas) { labels.Push("RESOURCE"); values.Push(caRRow); }
-
-		bool caCHas; string caCRow;
-		[caCHas, caCRow] = wr_CompatCombinedArms.CooldownRow(w);
-		if (caCHas) { labels.Push("COOLDOWN"); values.Push(caCRow); }
-
-		bool caUHas; string caURow;
-		[caUHas, caURow] = wr_CompatCombinedArms.UpgradeRow(w);
-		if (caUHas) { labels.Push("UPGRADE"); values.Push(caURow); }
-
-		bool caEHas; string caERow;
-		[caEHas, caERow] = wr_CompatCombinedArms.ExpiryRow(w);
-		if (caEHas) { labels.Push("EXPIRES"); values.Push(caERow); }
-
-		bool caHiHas; string caHiRow;
-		[caHiHas, caHiRow] = wr_CompatCombinedArms.HiddenRow(w);
-		if (caHiHas) { labels.Push("HIDDEN"); values.Push(caHiRow); }
-
-		// Final Doomer
-		bool fdNHas; string fdNRow;
-		[fdNHas, fdNRow] = wr_CompatFinalDoomer.NameOf(w);
-		if (fdNHas) { labels.Push("SET"); values.Push(fdNRow); }
-
-		bool fdSprHas; int fdSprN, fdSprMax;
-		[fdSprHas, fdSprN, fdSprMax] = wr_CompatFinalDoomer.InaccuracyOf(w);
-		if (fdSprHas) { labels.Push("SPREAD"); values.Push(String.Format("%d/%d", fdSprN, fdSprMax)); }
-
-		bool fdBfgHas; int fdBfgN, fdBfgMax;
-		[fdBfgHas, fdBfgN, fdBfgMax] = wr_CompatFinalDoomer.BfgChargeOf(w);
-		if (fdBfgHas) { labels.Push("CHARGE"); values.Push(String.Format("%d/%d", fdBfgN, fdBfgMax)); }
-
-		bool fdFcHas; int fdFcStage;
-		[fdFcHas, fdFcStage] = wr_CompatFinalDoomer.FistComboOf(w);
-		if (fdFcHas) { labels.Push("COMBO"); values.Push(String.Format("%d/2", fdFcStage)); }
-
-		bool fdBuHas; int fdBuN, fdBuMax;
-		[fdBuHas, fdBuN, fdBuMax] = wr_CompatFinalDoomer.BurstOf(w);
-		if (fdBuHas) { labels.Push("BURST"); values.Push(String.Format("%d/%d", fdBuN, fdBuMax)); }
-
-		bool fdHalHas; string fdHalWord;
-		[fdHalHas, fdHalWord] = wr_CompatFinalDoomer.HaldermanOf(w);
-		if (fdHalHas) { labels.Push("MODE"); values.Push(fdHalWord); }
-
-		bool fdMagHas; int fdMagL, fdMagR, fdMagMax;
-		[fdMagHas, fdMagL, fdMagR, fdMagMax] = wr_CompatFinalDoomer.MagnumsOf(w);
-		if (fdMagHas) { labels.Push("CYLINDERS"); values.Push(String.Format("L%d R%d /%d", fdMagL, fdMagR, fdMagMax)); }
-
-		bool fdPumpHas; int fdPumpN, fdPumpMax;
-		[fdPumpHas, fdPumpN, fdPumpMax] = wr_CompatFinalDoomer.PumpOf(w);
-		if (fdPumpHas) { labels.Push("PUMP"); values.Push(String.Format("%d/%d", fdPumpN, fdPumpMax)); }
-
-		bool fdC4Has; int fdC4N, fdC4Max;
-		[fdC4Has, fdC4N, fdC4Max] = wr_CompatFinalDoomer.C4Of(w);
-		if (fdC4Has) { labels.Push("C4 CHARGES"); values.Push(String.Format("%d/%d", fdC4N, fdC4Max)); }
-
-		bool fdVcHas; int fdVcStage;
-		[fdVcHas, fdVcStage] = wr_CompatFinalDoomer.VendettaComboOf(w);
-		if (fdVcHas) { labels.Push("COMBO"); values.Push(String.Format("%d/2", fdVcStage)); }
-
-		bool fdSgHas; int fdSgN, fdSgMax;
-		[fdSgHas, fdSgN, fdSgMax] = wr_CompatFinalDoomer.ShattergunOf(w);
-		if (fdSgHas) { labels.Push("BURST"); values.Push(String.Format("%d/%d", fdSgN, fdSgMax)); }
-
-		bool fdLockHas; bool fdLocked;
-		[fdLockHas, fdLocked] = wr_CompatFinalDoomer.BfgLockOf(w);
-		if (fdLockHas) { labels.Push("LOCK"); values.Push(fdLocked ? "LOCKED" : "SCANNING"); }
-
-		bool fdKatHas; bool fdKatDrawn; bool fdKatNrg;
-		[fdKatHas, fdKatDrawn, fdKatNrg] = wr_CompatFinalDoomer.KatanaOf(w);
-		if (fdKatHas) { labels.Push("KATANA"); values.Push(fdKatDrawn ? "DRAWN" : "SHEATHED"); }
-
-		bool fdNdlHas; int fdNdlN, fdNdlMax;
-		[fdNdlHas, fdNdlN, fdNdlMax] = wr_CompatFinalDoomer.NeedlerOf(w);
-		if (fdNdlHas) { labels.Push("BURST"); values.Push(String.Format("%d/%d", fdNdlN, fdNdlMax)); }
-
-		bool fdNanoHas; bool fdNanoOn;
-		[fdNanoHas, fdNanoOn] = wr_CompatFinalDoomer.NanoCoreOf(w);
-		if (fdNanoHas) { labels.Push("NANOCORE"); values.Push(fdNanoOn ? "ACTIVE" : "READY"); }
-
-		bool fdFChHas; int fdFChN, fdFChMax;
-		[fdFChHas, fdFChN, fdFChMax] = wr_CompatFinalDoomer.FistChargeOf(w);
-		if (fdFChHas) { labels.Push("CHARGE"); values.Push(String.Format("%d/%d", fdFChN, fdFChMax)); }
-
-		bool fdPChHas; int fdPChN, fdPChMax;
-		[fdPChHas, fdPChN, fdPChMax] = wr_CompatFinalDoomer.PistolChargeOf(w);
-		if (fdPChHas) { labels.Push("CHARGE"); values.Push(String.Format("%d/%d", fdPChN, fdPChMax)); }
-
-		bool fdHeatHas; int fdHeatN, fdHeatMax; bool fdHeatOn;
-		[fdHeatHas, fdHeatN, fdHeatMax, fdHeatOn] = wr_CompatFinalDoomer.ThermoCoatOf(w);
-		if (fdHeatHas) { labels.Push("HEAT"); values.Push(fdHeatOn ? String.Format("%d/%d ACTIVE", fdHeatN, fdHeatMax) : String.Format("%d/%d", fdHeatN, fdHeatMax)); }
-
-		bool fdWcHas; int fdWcN, fdWcMax; bool fdWcOver;
-		[fdWcHas, fdWcN, fdWcMax, fdWcOver] = wr_CompatFinalDoomer.WmChaingunOf(w);
-		if (fdWcHas) { labels.Push("SPEED"); values.Push(fdWcOver ? String.Format("%d/%d OVERLOAD", fdWcN, fdWcMax) : String.Format("%d/%d", fdWcN, fdWcMax)); }
-
-		bool fdWbHas; int fdWbTics;
-		[fdWbHas, fdWbTics] = wr_CompatFinalDoomer.WmBfgOf(w);
-		if (fdWbHas) { labels.Push("FIRING"); values.Push(String.Format("%ds", fdWbTics / 35 + 1)); }
-
-		bool fdWrHas; int fdWrN, fdWrMax;
-		[fdWrHas, fdWrN, fdWrMax] = wr_CompatFinalDoomer.WmRocketOf(w);
-		if (fdWrHas) { labels.Push("CHARGE"); values.Push(String.Format("%d/%d", fdWrN, fdWrMax)); }
 	}
 
 	// One resolved stat, both weapons, side by side.
@@ -849,16 +490,6 @@ extend class wr_Rig
 		bool got; int r;
 		[got, r] = wr_CompatLegenDoom.RarityOf(w);
 		if (got) return true, wr_CompatLegenDoom.RarityWord(r);
-
-		[got, r] = wr_CompatDRLA.TierOf(w);
-		if (got) return true, wr_CompatDRLA.TierWord(r);
-
-		[got, r] = wr_CompatDoomablo.RarityOf(w);
-		if (got) return true, wr_CompatDoomablo.RarityWord(r);
-
-		bool diGot; color diCol; string diWord;
-		[diGot, diCol, diWord] = wr_CompatDoomInfinite.FlavorOf(w);
-		if (diGot) return true, diWord;
 
 		return false, "";
 	}

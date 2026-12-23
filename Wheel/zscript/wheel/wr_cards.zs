@@ -39,61 +39,13 @@ extend class wr_Rig
 		return total;
 	}
 
-	// WHAT GOES ON THE RING, for whichever page is showing. The weapon body
-	// below is untouched and still the default -- the other two are additions
-	// beside it, not a rewrite of it.
+	// WHAT GOES ON THE RING. One page since 2026-12-23: the weapons. (The Model Swapper's shelf was a second page; the
+	// mod is gone and the owner dropped the Wheel's support for the mods he has no sets for.)
 	private void gatherWeapons(PlayerPawn pmo)
 	{
-		if (mPage == PAGE_MODELS)    { gatherModels(pmo);    return; }
 		gatherWeaponCards(pmo);
 	}
 
-
-	// MODELSWAPPER'S SHELF FOR THE GUN IN YOUR HAND.
-	//
-	// The ring shows the RECOMMENDED models -- the ones on that weapon's own
-	// archetype shelf, so a shotgun offers shotguns. ModelSwapper's "any"
-	// shelf (every model it has, for putting a chainsaw on a rocket launcher)
-	// is the deliberate escape hatch and is not what a first look should be
-	// crowded with.
-	//
-	// The card CLASS is the held weapon itself, repeated -- a model is not an
-	// actor and has no class of its own. Only the label differs per card,
-	// which is the whole reason mCardLabel exists.
-	private void gatherModels(PlayerPawn pmo)
-	{
-		// NO FANS ON THIS PAGE. mFansEnabled is written in exactly one place --
-		// gatherWeaponCards -- so a ring opened on the weapons page with a big
-		// loadout carried it true straight across a page flip. The dwell trigger
-		// is gated on mFansEnabled and not on mPage, so resting on an INVENTORY
-		// card unfolded a fan of weapon cards out of it: both non-weapon gatherers
-		// push slot 0 for every card, so expandSlot resolved slot 0's weapons.
-		// Pressing fire on one of those is then swallowed and dropped, so the
-		// trigger is consumed and nothing happens. Audit finding #23 / #28.
-		mFansEnabled = false;
-
-		let held = (mRigHand == 1) ? pmo.player.OffhandWeapon : pmo.player.ReadyWeapon;
-		if (held == null) return;
-
-		int hand = (mRigHand == 1) ? 1 : 0;
-
-		bool ok; string arche, donor; int pick, count;
-		[ok, arche, pick, count, donor] = wr_CompatModelSwapper.StateOf(hand);
-		if (!ok || count <= 0) return;
-
-		for (int i = 0; i < count; ++i)
-		{
-			mTypes.Push(held.GetClass());
-			mCardLabel.Push(wr_CompatModelSwapper.NameAt(hand, i));
-			mCardSlots.Push(0);
-
-			// The one you are wearing reads differently from the rest, which
-			// is the only state a model card has.
-			mCardColor.Push(i == pick ? COLOR_HOVER : COLOR_IDLE);
-			mSlotCount.Push(1);
-			mSlotAllDry.Push(false);
-		}
-	}
 
 	private void gatherWeaponCards(PlayerPawn pmo)
 	{
@@ -2183,11 +2135,6 @@ extend class wr_Rig
 			[found, tier] = wr_CompatLegenDoom.TierOf(held);
 			if (found) return tier;
 
-			[found, tier] = wr_CompatDRLA.ColorOf(held);
-			if (found) return tier;
-
-			[found, tier] = wr_CompatDoomablo.TierOf(held);
-			if (found) return tier;
 		}
 
 		// RSQ GL: Colour by Gun -- the colour RSQ Gun Cards gives this gun (wr_q_gunlook.zs)
