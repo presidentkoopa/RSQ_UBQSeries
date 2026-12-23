@@ -67,14 +67,17 @@ class RSQSM_Arrows : EventHandler
 		return 1;
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmLoaded(WorldEvent e)
 	{
 		gSet = false;
 		if (!e.IsSaveGame) arrows.Clear();
 	}
-	override void WorldUnloaded(WorldEvent e) { arrows.Clear(); }
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmUnloaded(WorldEvent e) { arrows.Clear(); }
 
-	override void WorldTick()
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmTick()
 	{
 		// the dead and the gone leave (synced data only: the same on every machine)
 		for (int i = arrows.Size() - 1; i >= 0; i--)

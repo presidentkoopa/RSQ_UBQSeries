@@ -291,6 +291,73 @@ class RSQSM_Clock : EventHandler
 	// OnRegister also runs when a save is loaded, AFTER the synced fields are read back
 	// (p_saveg.cpp), so it touches only this machine's transient state; the synced
 	// defaults are set in WorldLoaded for a new level.
+	// EIGHT HANDLERS INTO THREE (work order item 6; codereads/SlowMo.md step 7). The engine called four of this mod's
+	// map handlers one after another for every tic (the clock, the body, DOWN, the arrows), two for every birth (the
+	// clock, the body), two for every hurt and every death (the clock, DOWN), and so on. They stand side by side in
+	// MAPINFO with the same order number, no other mod's handler between them, so the CLOCK is the one the engine calls
+	// for the world's events now and it calls the others itself in the engine's order (a map's end runs backward: the
+	// arrows, DOWN, then the clock, as the engine did). The classes keep their names (other mods find them by name).
+	// What the engine still calls itself: this clock, the shots' one hook (a hitscan fired), and the three that draw
+	// (the body's, DOWN's and the arrows' own picture each frame, with the two session handlers).
+	private transient RSQSM_Body smBody;
+	private transient RSQSM_Down smDown;
+	private transient RSQSM_Arrows smArr;
+	private transient bool smGot;
+	private void SmGet()
+	{
+		if (smGot) return;
+		smGot = true;
+		smBody = RSQSM_Body(EventHandler.Find("RSQSM_Body"));
+		smDown = RSQSM_Down(EventHandler.Find("RSQSM_Down"));
+		smArr = RSQSM_Arrows(EventHandler.Find("RSQSM_Arrows"));
+	}
+	override void WorldLoaded(WorldEvent e)
+	{
+		SmGet();
+		SmLoadedOwn(e);
+		if (smDown) smDown.SmLoaded(e);
+		if (smArr) smArr.SmLoaded(e);
+	}
+	override void WorldUnloaded(WorldEvent e)
+	{
+		SmGet();
+		if (smArr) smArr.SmUnloaded(e);
+		if (smDown) smDown.SmUnloaded(e);
+		SmUnloadedOwn(e);
+	}
+	override void WorldTick()
+	{
+		SmGet();
+		SmTickOwn();
+		if (smBody) smBody.SmTick();
+		if (smDown) smDown.SmTick();
+		if (smArr) smArr.SmTick();
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		SmGet();
+		SmSpawnedOwn(e);
+		if (smBody) smBody.SmSpawned(e);
+	}
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		SmGet();
+		SmDamagedOwn(e);
+		if (smDown) smDown.SmDamaged(e);
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		SmGet();
+		SmDiedOwn(e);
+		if (smDown) smDown.SmDied(e);
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		SmGet();
+		SmNetOwn(e);
+		if (smBody) smBody.SmNet(e);
+	}
+
 	override void OnRegister()
 	{
 		gestArmed = true;
@@ -298,7 +365,7 @@ class RSQSM_Clock : EventHandler
 		cvTic = -1;
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	private void SmLoadedOwn(WorldEvent e)
 	{
 		rival = RivalLoaded();
 		if (e.IsSaveGame) return;
@@ -344,7 +411,7 @@ class RSQSM_Clock : EventHandler
 
 	// Leaving the level: every slowed thing is put back (a hub keeps them), and the
 	// meter goes with the players to the next one.
-	override void WorldUnloaded(WorldEvent e)
+	private void SmUnloadedOwn(WorldEvent e)
 	{
 		for (int i = act.Size() - 1; i >= 0; i--) Drop(i);
 		ClearAll();
@@ -396,7 +463,7 @@ class RSQSM_Clock : EventHandler
 	bool   smokeMove[MAXPLAYERS];       // Move at Full Speed While Smoking was asked
 	int    smokeResume[MAXPLAYERS];     // tics carried in from the last level, started on this one's first tic (0 none)
 
-	override void NetworkProcess(ConsoleEvent e)
+	private void SmNetOwn(ConsoleEvent e)
 	{
 		// rsm_toggle's first argument says who: 1 the wrist cross, 2 this mod's key (KEYCONF). Bare, a key bound by hand.
 		if (e.Name ~== "rsm_toggle")
@@ -1354,7 +1421,7 @@ class RSQSM_Clock : EventHandler
 		if (developer >= 1) Console.Printf("%s", s);
 	}
 	// ---- every tic ---------------------------------------------------------------------
-	override void WorldTick()
+	private void SmTickOwn()
 	{
 		GbRefresh();
 		curDepth = Depth();
@@ -1848,7 +1915,7 @@ class RSQSM_Clock : EventHandler
 	// it asks are read once a tic, not once a spawn; WatchCloseCall and WatchBlast still check their own settings when called)
 	private transient int spTic;
 	private transient bool spCC, spBlast, spDown;
-	override void WorldThingSpawned(WorldEvent e)
+	private void SmSpawnedOwn(WorldEvent e)
 	{
 		if (!e.Thing) return;
 		if (spTic != level.maptime + 1)
@@ -2270,7 +2337,7 @@ class RSQSM_Clock : EventHandler
 	// the source itself; a death that never passes through damage (a script's A_Die) still counts
 	// through WorldThingDied as before.
 	private transient Actor lastKilled;
-	override void WorldThingDied(WorldEvent e)
+	private void SmDiedOwn(WorldEvent e)
 	{
 		if (e.Thing && zz.Size()) Rouse(e.Thing);
 		if (e.Thing && !StoodDown()) BarrelDeath(e);
@@ -2283,7 +2350,7 @@ class RSQSM_Clock : EventHandler
 		if (src && src.player) AddAdrenaline(rsqsm_adr_kill);
 	}
 
-	override void WorldThingDamaged(WorldEvent e)
+	private void SmDamagedOwn(WorldEvent e)
 	{
 		if (e.Thing && zz.Size()) Rouse(e.Thing);     // a napping thing hit wakes this tic (RESTING THINGS NAP)
 		if (e.Thing && e.Thing.player && e.Damage > 0) AddAdrenaline(e.Damage * 0.5);
@@ -2977,6 +3044,7 @@ class RSQSM_AdrToken : Inventory
 // The Gun Bonsai VR patch's Adrenaline upgrade charges it on melee kills.
 class RSQSM_Service : Service
 {
+	private transient RSQSM_Clock keptClock;
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		// "scale" FIRST (performance, 2026-11-27): every series effect that keeps its own clock asks it every tic, each one
@@ -2985,7 +3053,11 @@ class RSQSM_Service : Service
 		// gives exactly what it got there (the same -1 without a clock); every other request costs one more test.
 		if (request ~== "scale")
 		{
-			let sc = RSQSM_Clock.Get();
+			// ONE CLOCK (work order item 6; codereads/SlowMo.md step 3): the clock is kept here, not found by name among
+			// every handler of every mod at each ask (every spark, ring and blast of the series asks each tic). A new map
+			// or a load removes the old clock, and a removed object reads as nothing: it is found again then.
+			if (!keptClock) keptClock = RSQSM_Clock.Get();
+			let sc = keptClock;
 			if (!sc) return -1;
 			return int(clamp(sc.scale, 0.0, 1.0) * 1000);
 		}
