@@ -1,5 +1,14 @@
 # HANDOFF: the avatars, 2026-12-22 14:44
 
+## READ FIRST, any session on main (written 2026-12-22 23:50 by the session that has the Avatar lane now)
+**The Avatar and Vanilla Doom VR's arms and hands are being worked on a branch, not here:** `avatar-armlayer-vanilla-not-tested`, in this repo and in
+RSQ_VanillaDoomGuns. The handoff that is current is `Avatar/HANDOFF.md` ON THAT BRANCH; the one below is from before it.
+- Do not change `Avatar/zscript/rsqav/own.zs`, `handler.zs` or `armlayer.zs` on main: the branch has them changed (the arms on the guns' layer, Doomguy's
+  own hands, the arm to the hand on the gun). Anything else in `Avatar/` is yours to leave as it is; the branch touches no model.
+- Forge 2's kit (`gun.zs`, `extras.zs`, `hand.zs`) is changed on that branch in RSQ_VanillaDoomGuns' copy only. A Vanilla Doom VR pack built from
+  Forge2 without those changes loses all of it. `avatar/arms_pack.py` there patches a built pack.
+- The owner cannot be asked to carry messages between sessions. What another session needs to know goes here, in the repo.
+
 **The owner is disappointed in this session's work, and said to say so.** His words: "what the fuck are you doing over therte? you shoved brown spheres
 into avatars you half assedly ported, and now you're updatting tactical rig?"
 
