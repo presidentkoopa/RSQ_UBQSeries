@@ -61,6 +61,13 @@ class RSQGA_Handler : EventHandler
 			if (!a || a.bDestroyed || a.health <= 0) { gated.Delete(i); continue; }
 			a.bShootable = on;
 		}
+		// nothing of anyone's stands any more: the two keepers go, and Watch makes them again with the next thing (2026-12-23: they ran to the map's end)
+		if (gated.Size() == 0)
+		{
+			if (gateA) gateA.Destroy();
+			if (gateB) gateB.Destroy();
+			gateA = null; gateB = null;
+		}
 	}
 	// the sentry's own shot, fired while the thinkers run
 	static void Open(bool on) { let h = Get(); if (h) h.SetGate(on); }
@@ -168,7 +175,7 @@ class RSQGA_Handler : EventHandler
 	// ---- the events -------------------------------------------------------------------------------------------------------------------------------
 	override void NetworkProcess(ConsoleEvent e)
 	{
-		if (e.IsManual || e.Name.Left(6) != "rsqga_") return;
+		if (e.IsManual || e.Name.IndexOf("rsqga_") != 0) return;		// (asked of every mod's every event: no piece of the name is cut out for it)
 		int n = e.Player;
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		let pmo = players[n].mo;
@@ -210,17 +217,27 @@ class RSQGA_Handler : EventHandler
 			pmo.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.8);
 			return;
 		}
+		int had = w.keep;
 		// A HEAD ON A BARE FLOOR: on the tripod of a sentry you carry (its gun head comes to your pockets), or on one of its own
 		let s = RSQGA_SentryOut(a);
 		if (s && w.HeadKind() >= 0)
 		{
 			s.kind = w.HeadKind();
 			let g = RSQGA_Tool(pmo.FindInventory("RSQGA_SentryGun"));
-			if (g && g.Count() > 0) { g.Spend(); Give(pmo, RSQGA_Head.Of(clamp(g.keep / RSQGA_SentryOut.HEALTHY, 0, 3))); g.keep = 0; }
+			if (g && g.Count() > 0)
+			{
+				// the tripod is the carried sentry's: it keeps the health that sentry had (it came back whole), and the head it wore comes to your
+				// pockets, or lies at your feet when they are full of that head (it was lost)
+				class<RSQGA_Tool> hc = RSQGA_Head.Of(clamp(g.keep / RSQGA_SentryOut.HEALTHY, 0, 3));
+				had = g.keep % RSQGA_SentryOut.HEALTHY;
+				g.Spend();
+				if (!Give(pmo, hc)) Actor.Spawn(hc, pmo.pos, ALLOW_REPLACE);
+				g.keep = 0;
+			}
 			else s.loaner = true;
 		}
-		if (thrown) { a.Fling(pmo, w.keep, evVel[n]); pmo.A_StartSound("rsqga/toss", CHAN_WEAPON, CHANF_OVERLAP, 0.7); }
-		else { a.angle = yaw; a.Set(pmo, w.keep); }
+		if (thrown) { a.Fling(pmo, had, evVel[n]); pmo.A_StartSound("rsqga/toss", CHAN_WEAPON, CHANF_OVERLAP, 0.7); }
+		else { a.angle = yaw; a.Set(pmo, had); }
 		w.keep = 0;
 		w.Spend();
 		if (w is "RSQGA_Decoy" || w is "RSQGA_Teleporter" || ball) w.PutOut(a);

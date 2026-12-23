@@ -27,6 +27,8 @@ class RSQGA_SentryOut : RSQGA_Out
 	int serial;					// which sentry a hand touched (hand.zs)
 	double aimYaw, aimPitch, spin, turned;
 	int fireAt, flashTill, volley;
+	transient SpriteID sprGun, sprPod, sprFlame, sprShock;	// the four heads' pictures, looked up once (the engine searches its whole list of names at each ask)
+	transient bool sprGot;
 
 	Default
 	{
@@ -90,13 +92,16 @@ class RSQGA_SentryOut : RSQGA_Out
 		double t = clamp((age - (OPEN0 + 20)) / 14.0, 0.0, 1.0);
 		double side = 90 * (1 - t * t * (3 - 2 * t));
 		Vector3 at = pos + (0, 0, z);
-		if (yoke) { yoke.SetOrigin(at, true); yoke.angle = aimYaw + side; }
+		// standing, they are only turned: moved again only when the sentry itself has moved (a lift)
+		if (yoke) { if (yoke.pos != at) yoke.SetOrigin(at, true); yoke.angle = aimYaw + side; }
 		if (!head) return;
-		head.SetOrigin(at, true); head.angle = aimYaw + side; head.pitch = aimPitch;
+		if (head.pos != at) head.SetOrigin(at, true);
+		head.angle = aimYaw + side; head.pitch = aimPitch;
 		bool hot = level.maptime < flashTill;
-		if (kind == 0) { head.sprite = GetSpriteIndex('QGAG'); head.frame = (hot ? 4 : foe ? 8 : 0) + (int(turned) & 3); }
-		else if (kind == 1) { head.sprite = GetSpriteIndex('QGAK'); head.frame = (foe ? 1 : 0) + (volley == 0 && level.maptime < fireAt - 12 ? 2 : 0); }
-		else { head.sprite = GetSpriteIndex(kind == 2 ? 'QGAL' : 'QGAN'); head.frame = hot ? 2 : foe ? 1 : 0; }
+		if (!sprGot) { sprGot = true; sprGun = GetSpriteIndex('QGAG'); sprPod = GetSpriteIndex('QGAK'); sprFlame = GetSpriteIndex('QGAL'); sprShock = GetSpriteIndex('QGAN'); }
+		if (kind == 0) { head.sprite = sprGun; head.frame = (hot ? 4 : foe ? 8 : 0) + (int(turned) & 3); }
+		else if (kind == 1) { head.sprite = sprPod; head.frame = (foe ? 1 : 0) + (volley == 0 && level.maptime < fireAt - 12 ? 2 : 0); }
+		else { if (kind == 2) head.sprite = sprFlame; else head.sprite = sprShock; head.frame = hot ? 2 : foe ? 1 : 0; }
 	}
 
 	override void Work()
@@ -290,6 +295,7 @@ class RSQGA_SentryOut : RSQGA_Out
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
 	{
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
+		bSolid = false;				// the wreck is in nobody's way (it blocked monsters for the ten seconds it lay there)
 		foe = null;
 		A_StartSound("rsqga/die", CHAN_VOICE);
 		RSQGA_Boom.Go(self, pos + (0, 0, PIVOT), target, 0, 0);

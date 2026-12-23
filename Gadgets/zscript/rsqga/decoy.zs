@@ -8,6 +8,11 @@ class RSQGA_DecoyOut : RSQGA_Out
 	bool lit;
 	int left, litAge;
 	RSQGA_Holo holo;
+	// 2026-12-23: the sweep was one lump every two seconds (every monster within 1200 and a sight line from each). Now Lure only LISTS them, and
+	// Ask draws the sight lines over the next eight tics; who is asked, and what he is told, has not changed.
+	Array<Actor> asked;
+	int askPer;
+	Actor nearM; double nearD;
 
 	Default
 	{
@@ -38,6 +43,7 @@ class RSQGA_DecoyOut : RSQGA_Out
 	}
 	void Dark()
 	{
+		asked.Clear(); nearM = null;
 		if (holo) holo.Destroy();
 		RSQGA_FakeLights.Remove(self, 'rsqgaholo');
 	}
@@ -56,6 +62,7 @@ class RSQGA_DecoyOut : RSQGA_Out
 		}
 		if (holo && left < 5 * TICRATE) holo.low = true;
 		if (litAge % 70 == 2) Lure();
+		if (asked.Size() > 0) Ask();
 		if (litAge % 280 == 8 && holo) { holo.SetStateLabel("Provoke"); holo.A_StartSound("rsqga/taunt", CHAN_VOICE, CHANF_NOSTOP, 1.0, 0.5); }
 		litAge++;
 	}
@@ -63,29 +70,37 @@ class RSQGA_DecoyOut : RSQGA_Out
 	void Lure()
 	{
 		if (!holo) return;
-		Array<Actor> who;
+		asked.Clear(); nearM = null; nearD = REACH;
 		let it = BlockThingsIterator.Create(self, REACH);
-		double best = REACH;
-		Actor near = null;
 		while (it.Next())
 		{
 			let m = it.thing;
 			if (!Hostile(m) || m.bNOTARGETSWITCH || Distance3D(m) > REACH) continue;
 			if (m.target && !m.target.player && m.target != holo) continue;		// busy with one of its own
-			if (m.target != holo && !m.CheckSight(holo, SF_IGNOREVISIBILITY)) continue;
-			double d = Distance3D(m);
-			if (d < best) { best = d; near = m; }
-			who.Push(m);
+			asked.Push(m);
 		}
-		for (int i = 0; i < who.Size(); i++)
+		askPer = max(4, (asked.Size() + 7) / 8);
+	}
+	// some of those listed, each tic: no search of the map is going on here, so a monster may be woken as it is asked
+	void Ask()
+	{
+		int drawn = 0;
+		while (asked.Size() > 0 && drawn < askPer)
 		{
-			let m = who[i];
-			if (!m) continue;
+			int e = asked.Size() - 1;
+			let m = asked[e];
+			asked.Delete(e);
+			if (!holo) { asked.Clear(); nearM = null; return; }
+			if (!m || !Hostile(m) || m.bNOTARGETSWITCH) continue;
+			if (m.target && !m.target.player && m.target != holo) continue;
+			if (m.target != holo) { drawn++; if (!m.CheckSight(holo, SF_IGNOREVISIBILITY)) continue; }
+			double d = Distance3D(m);
+			if (d < nearD) { nearD = d; nearM = m; }
 			bool idle = !m.target && m.InStateSequence(m.CurState, m.SpawnState);
 			m.target = holo;
 			if (idle && m.SeeState) m.SetState(m.SeeState);
 		}
-		if (near) holo.angle = holo.AngleTo(near);
+		if (asked.Size() == 0 && nearM && holo) { holo.angle = holo.AngleTo(nearM); nearM = null; }
 	}
 	States { Spawn: QGAD A -1; Stop; Frames: QGAD AB 0; Stop; }
 }

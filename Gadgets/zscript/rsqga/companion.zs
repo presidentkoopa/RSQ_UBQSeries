@@ -75,6 +75,13 @@ class RSQGA_Beacon : RSQGA_Tool
 		comeAt = 0;
 	}
 	override void DetachFromOwner() { if (him && !him.bDestroyed && him.health > 0) him.Leave(); alive = false; Super.DetachFromOwner(); }
+	// into somebody's pockets: the handler is told at once (it looks for itself only once a second)
+	override void AttachToOwner(Actor other)
+	{
+		Super.AttachToOwner(other);
+		let h = RSQGA_CompanionHandler(RSQGA_CvKeep.Handler("RSQGA_CompanionHandler"));
+		if (h && other && other.player) h.Told(other.PlayerNumber(), self);
+	}
 
 	States { Spawn: QGAI L -1; Stop; }
 }
@@ -360,7 +367,10 @@ class RSQGA_Companion : Actor
 	}
 
 	bool Hostile(Actor m) { return m && m.bIsMonster && m.bShootable && m.health > 0 && !m.bFRIENDLY && !m.bDORMANT; }
-	bool Calm() { return level.MapName.Left(5) ~== "RSQAR"; }		// RSQ Arcade Systems' break room and halls: nobody shoots, he stands about
+	// RSQ Arcade Systems' break room and halls: nobody shoots, he stands about. Asked once: he never leaves the map he came into (it was the map's
+	// name cut up two or three times a tic)
+	int calmIs;				// 0 not asked yet, 1 no, 2 yes
+	bool Calm() { if (calmIs == 0) { if (level.MapName.Left(5) ~== "RSQAR") calmIs = 2; else calmIs = 1; } return calmIs == 2; }
 
 	// ---- THE HEAVY THINK, every 4 tics
 	void Think()
@@ -1048,8 +1058,24 @@ class RSQGA_CompanionHandler : EventHandler
 	private transient double wasYaw[2], wasPit[2];
 	ui bool sentDown[2];
 
-	static clearscope RSQGA_Beacon Of(int n) { return (playeringame[n] && players[n].mo) ? RSQGA_Beacon(players[n].mo.FindInventory("RSQGA_Beacon")) : null; }
-	static clearscope RSQGA_Companion Him(int n) { let b = Of(n); return (b && b.him && !b.him.bDestroyed && b.him.health > 0) ? b.him : null; }
+	// EACH PLAYER'S BEACON, KEPT (2026-12-23: his whole pocket list was walked for it twice a tic, beacon or none). The beacon says so when it is picked
+	// up (Told); once a second the pockets are looked through all the same (Look), which is what finds it after a load of an older save.
+	RSQGA_Beacon kept[MAXPLAYERS];
+	void Told(int n, RSQGA_Beacon b) { if (n >= 0 && n < MAXPLAYERS) kept[n] = b; }
+	void Look(int n) { kept[n] = RSQGA_Beacon(players[n].mo.FindInventory("RSQGA_Beacon")); }
+	clearscope RSQGA_Beacon Of(int n)
+	{
+		if (n < 0 || n >= MAXPLAYERS || !playeringame[n] || !players[n].mo) return null;
+		let b = kept[n];
+		if (b && b.owner == players[n].mo) return b;
+		return null;
+	}
+	clearscope RSQGA_Companion Him(int n)
+	{
+		let b = Of(n);
+		if (b && b.him && !b.him.bDestroyed && b.him.health > 0) return b.him;
+		return null;
+	}
 
 	override void WorldLoaded(WorldEvent e)
 	{
@@ -1065,6 +1091,8 @@ class RSQGA_CompanionHandler : EventHandler
 	{
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
+			if (!playeringame[n] || !players[n].mo) continue;
+			if ((level.maptime + n) % 35 == 0 || level.maptime < 3) Look(n);
 			let b = Of(n);
 			if (!b || !b.alive || (b.him && !b.him.bDestroyed)) continue;
 			let pmo = players[n].mo;
@@ -1158,7 +1186,7 @@ class RSQGA_CompanionHandler : EventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
-		if (e.IsManual || e.Name.Left(10) != "rsqgacomp_") return;
+		if (e.IsManual || e.Name.IndexOf("rsqgacomp_") != 0) return;
 		int n = e.Player;
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		if (e.Name == "rsqgacomp_grip") { if (n == consoleplayer && e.Args[0] >= 0 && e.Args[0] < 2) shut[e.Args[0]] = e.Args[1] != 0; return; }
