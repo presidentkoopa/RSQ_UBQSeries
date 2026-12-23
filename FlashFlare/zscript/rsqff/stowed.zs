@@ -28,7 +28,8 @@ class RSQFF_Shown : EventHandler
 		return UFlag(p, "rsqtr_flare_holster", true);
 	}
 
-	override void WorldTick()
+	// (called by RSQFF_Handler.WorldTick, after RSQFF_Torches: handler.zs ONE TIC FOR THE THREE)
+	void FfTick()
 	{
 		let hd = RSQFF_Handler(RSQFF_CvKeep.Handler("RSQFF_Handler"));
 		let th = RSQFF_Torches.Get();

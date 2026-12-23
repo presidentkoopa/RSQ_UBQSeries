@@ -77,12 +77,20 @@ class RSQFF_Battery play
 		let k = pmo ? pmo.FindInventory("RSQFF_BattKeep") : null;
 		return (k && k.Amount > 0) ? clamp((k.Amount - 1) / 1000.0, 0.0, 1.0) : 1.0;
 	}
-	static void Store(int n, double c)
+	// (work order item 15, 2026-12-23; codereads/FlashFlare.md step 5: this searched the player's inventory for the token
+	// every tic. The token is found once and kept on the handler (battKeepInv), and looked for again only when it is gone
+	// or the player has another body; the charge is still written into it every tic, so it is never a tic behind.)
+	static void Store(int n, double c, RSQFF_Torches h = null)
 	{
 		let pmo = playeringame[n] ? players[n].mo : null;
 		if (!pmo) return;
-		let k = pmo.FindInventory("RSQFF_BattKeep");
-		if (!k) k = pmo.GiveInventoryType("RSQFF_BattKeep");
+		Inventory k = h ? h.battKeepInv[n] : null;
+		if (!k || k.Owner != pmo)
+		{
+			k = pmo.FindInventory("RSQFF_BattKeep");
+			if (!k) k = pmo.GiveInventoryType("RSQFF_BattKeep");
+			if (h) h.battKeepInv[n] = k;
+		}
 		if (k) k.Amount = 1 + int(round(clamp(c, 0.0, 1.0) * 1000));
 	}
 
@@ -93,7 +101,7 @@ class RSQFF_Battery play
 		if (!h.battOk[n]) { h.battOk[n] = true; h.charge[n] = Stored(n); }
 		double was = h.charge[n];
 		h.charge[n] = min(1.0, h.charge[n] + share);
-		Store(n, h.charge[n]);
+		Store(n, h.charge[n], h);
 		let pmo = playeringame[n] ? players[n].mo : null;
 		if (pmo && RSQFF_Torches.Debug(pmo.player))
 			Console.Printf("RSQFF battery t%d: player %d +%.0f%% (%s): %.1f%% -> %.1f%%", level.maptime, n, share * 100, why, was * 100, h.charge[n] * 100);
@@ -113,7 +121,7 @@ class RSQFF_Battery play
 		int was = Step(h.charge[n]);
 		if (on) h.charge[n] = max(0.0, h.charge[n] - step);
 		else h.charge[n] = min(1.0, h.charge[n] + step);
-		Store(n, h.charge[n]);
+		Store(n, h.charge[n], h);
 		bool dbg = RSQFF_Torches.Debug(pmo.player);
 		int now = Step(h.charge[n]);
 		if (dbg && now != was) Console.Printf("RSQFF battery t%d: player %d %.1f%% (%s): meter step %d", level.maptime, n, h.charge[n] * 100, on ? "draining" : "charging", now);

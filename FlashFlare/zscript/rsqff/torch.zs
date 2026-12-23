@@ -538,7 +538,9 @@ class RSQFF_Torches : EventHandler
 	override void WorldThingDied(WorldEvent e) { RSQFF_Battery.Died(self, e); }
 
 	// ---------------------------------------------------------------- every tic
-	override void WorldTick()
+	// (called by RSQFF_Handler.WorldTick, right after its own: handler.zs ONE TIC FOR THE THREE)
+	transient Inventory battKeepInv[MAXPLAYERS];      // each player's battery token, found once (battery.zs Store)
+	void FfTick()
 	{
 		int live = 0;
 		for (int n = 0; n < MAXPLAYERS; n++)
