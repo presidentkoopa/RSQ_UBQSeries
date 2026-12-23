@@ -81,9 +81,42 @@ class TFLV_Upgrade_UpgradeBag : Object play {
     RsqOvercharge(stats, info);
   }
 
+  // RSQ PATCH, TICK ONLY UPGRADES THAT TICK (work order item 9; codereads/GunBonsaiVR.md step 6). Every upgrade of the
+  // player's bag and of both guns' bags was called every tic, though 55 of the pack's 66 upgrade classes have no Tick of
+  // their own (read 2026-12-23 from Gun Bonsai 0.10.6 and this patch: the eleven that tick are RapidFire, ECM, Juggler,
+  // Shield, InfernalKiln and this patch's MaxHealth, Battery, Armorer, AmmoBelt, GrenadeBelt and their base). The bag
+  // keeps the ones to call, in the bag's order; the list is made again whenever the bag's length changes (upgrades are
+  // only ever added to a bag). A class NOT named in RsqQuiet (another mod's upgrade, or one of ours added later) is
+  // called every tic as before: exact class names only, so a class built on a quiet one is not taken for quiet.
+  transient array<TFLV_Upgrade_BaseUpgrade> rsqTick;
+  transient uint rsqTickN;   // the bag's length + 1 the list was made for; 0: not made
+  static bool RsqQuiet(Name cn) {
+    if (cn == 'RSQGB_SeriesUpgrade' || cn == 'RSQGB_Upgrade_Adrenal' || cn == 'RSQGB_Upgrade_HangTime' || cn == 'RSQGB_Upgrade_HeavyHands') return true;
+    if (cn == 'RSQGB_Upgrade_LongArm' || cn == 'RSQGB_Upgrade_Prospector' || cn == 'RSQGB_Upgrade_SteadyEye' || cn == 'TFLV_Upgrade_AcidSpray') return true;
+    if (cn == 'TFLV_Upgrade_AggressiveDefence' || cn == 'TFLV_Upgrade_AmmoLeech' || cn == 'TFLV_Upgrade_ArmourLeech' || cn == 'TFLV_Upgrade_Bandoliers') return true;
+    if (cn == 'TFLV_Upgrade_Beam' || cn == 'TFLV_Upgrade_BlastShaping' || cn == 'TFLV_Upgrade_BouncyShots' || cn == 'TFLV_Upgrade_BurningTerror') return true;
+    if (cn == 'TFLV_Upgrade_ChainLightning' || cn == 'TFLV_Upgrade_Cleave' || cn == 'TFLV_Upgrade_ConcentratedAcid' || cn == 'TFLV_Upgrade_Conflagration') return true;
+    if (cn == 'TFLV_Upgrade_CorrosiveShots' || cn == 'TFLV_Upgrade_DarkHarvest' || cn == 'TFLV_Upgrade_DecoyFlares' || cn == 'TFLV_Upgrade_DotModifier') return true;
+    if (cn == 'TFLV_Upgrade_ElementalBeam' || cn == 'TFLV_Upgrade_ElementalBlast' || cn == 'TFLV_Upgrade_ElementalSynthesis' || cn == 'TFLV_Upgrade_ElementalUpgrade') return true;
+    if (cn == 'TFLV_Upgrade_ElementalWave' || cn == 'TFLV_Upgrade_Embrittlement' || cn == 'TFLV_Upgrade_ExplosiveDeath' || cn == 'TFLV_Upgrade_ExplosiveShots') return true;
+    if (cn == 'TFLV_Upgrade_FastShots' || cn == 'TFLV_Upgrade_FragmentationShots' || cn == 'TFLV_Upgrade_Hallucinogens' || cn == 'TFLV_Upgrade_HazardSuit') return true;
+    if (cn == 'TFLV_Upgrade_HomingShots' || cn == 'TFLV_Upgrade_IncendiaryShots' || cn == 'TFLV_Upgrade_Indestructable' || cn == 'TFLV_Upgrade_Intuition') return true;
+    if (cn == 'TFLV_Upgrade_LifeLeech' || cn == 'TFLV_Upgrade_PiercingShots' || cn == 'TFLV_Upgrade_PlayerDamage' || cn == 'TFLV_Upgrade_PoisonShots') return true;
+    if (cn == 'TFLV_Upgrade_Putrefaction' || cn == 'TFLV_Upgrade_Revivification' || cn == 'TFLV_Upgrade_ShockingInscription' || cn == 'TFLV_Upgrade_Submunitions') return true;
+    if (cn == 'TFLV_Upgrade_Sweep' || cn == 'TFLV_Upgrade_Swiftness' || cn == 'TFLV_Upgrade_Thorns' || cn == 'TFLV_Upgrade_Thunderbolt') return true;
+    if (cn == 'TFLV_Upgrade_ToughAsNails' || cn == 'TFLV_Upgrade_Weakness' || cn == 'TFLV_Upgrade_WeaponDamage') return true;
+    return false;
+  }
   void Tick(Actor owner) {
-    for (uint i = 0; i < upgrades.Size(); ++i) {
-      if (upgrades[i].enabled) upgrades[i].Tick(owner);
+    if (rsqTickN != upgrades.Size() + 1) {
+      rsqTick.Clear();
+      for (uint i = 0; i < upgrades.Size(); ++i) {
+        if (upgrades[i] && !RsqQuiet(upgrades[i].GetClassName())) rsqTick.Push(upgrades[i]);
+      }
+      rsqTickN = upgrades.Size() + 1;
+    }
+    for (uint i = 0; i < rsqTick.Size(); ++i) {
+      if (rsqTick[i].enabled) rsqTick[i].Tick(owner);
     }
   }
 

@@ -571,6 +571,7 @@ class RSQ_Dazed : Inventory
 	{
 		if (!owner || owner.health <= 0) return;
 		staggerUntil = max(staggerUntil, level.maptime + tics);
+		StunTold();   // (at once: a frozen monster's item does not tick)
 		State p = owner.FindState("Pain");
 		if (p) owner.SetState(p);
 		if (owner.tics >= 0 && owner.tics < tics) owner.tics = tics;
@@ -588,6 +589,7 @@ class RSQ_Dazed : Inventory
 	{
 		if (!owner || owner.health <= 0 || IsDown()) return;
 		downUntil = level.maptime + seconds * 35 + 8;
+		StunTold();
 		downCount = 0;
 		downNext = level.maptime + 8;
 		hitTic.Clear(); hitDmg.Clear();
@@ -637,14 +639,20 @@ class RSQ_Dazed : Inventory
 		vrToldUntil = until;
 	}
 
+	void StunTold()
+	{
+		int now = level.maptime;
+		int stunEnd = max(max(staggerUntil, downUntil), critUntil);
+		if (stunEnd != vrToldUntil && (stunEnd > now || vrToldUntil > now)) TellStun(max(stunEnd, 1));
+	}
+
 	override void DoEffect()
 	{
 		Super.DoEffect();
 		let mo = owner;
 		if (!mo || mo.health <= 0) return;
 		int now = level.maptime;
-		int stunEnd = max(max(staggerUntil, downUntil), critUntil);
-		if (stunEnd != vrToldUntil && (stunEnd > now || vrToldUntil > now)) TellStun(max(stunEnd, 1));
+		StunTold();
 		// the freeze is over (a frozen monster does not tick, so this runs on its first tic after): its own colours back
 		if (tinted && now >= frozenUntil) Thaw();
 		if (now < burnUntil)
@@ -699,13 +707,6 @@ class RSQ_GloveHit : Actor
 // "RSQTHP_Marker" (handler.zs MarkersOf) for hooked / stunned / locked / gripped. Ours answers STUNNED (its star) for a
 // monster held in its pain (RSQ_Dazed: a stagger, a knockdown) or stunned by a Critical; frozen shows already as the
 // snowflake (Freeze sets the freeze count HP Bars reads). Nothing is made on a monster to answer: no RSQ_Dazed, no star.
-// "is this class a dying body", kept by the class's name number: 1 no, 2 yes (ca.ancilla.bonsai/util.zsc IsDyingBody).
-// A Service: rows only.
-class RSQGB_BodyKeep : Service
-{
-	Map<Name, int> dyAt;
-}
-
 class RSQTHP_MarkerGBVR : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
