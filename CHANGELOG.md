@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 The lighting: Gore Light, Simple or Full (your yes of 12-22 23:27; written, not built, not run)
+
+- New row on the lighting's menu, above Soft Room Light: **Gore Light: Simple / Full.** It ships on Simple.
+- **Simple:** blood, gibs and bodies in pieces keep the room's light, take the lamps' light as the floor under them has it, and are lit by your flashlight, flares, shots and blasts. Darkness, dust and smoke work on them in full, so gore does not glow in a darkened room. That was the trick you asked for.
+- **What Simple leaves out:** a pool's glow and the soft room light on a piece, the sky's light through a door or window, and the lamps' fall-off with height (a piece in the air is lit like the floor below it).
+- **Full:** gore is lit like every other sprite, as today.
+- It covers 2,871 of the 22,348 lit sprites: the gore folders of Brutal Doom 22 and XMVE. RSQ Droplets' blood is not in the lighting and stays as it is.
+- Why: a fight stacks gore in layers, and every pixel of every layer paid for the whole light. Simple drops roughly half of that work on a gore pixel. Not timed, not seen.
+- The lighting pack needs its whole build for this, and a shader nobody has launched can stop the game at start. So no pack was made. First run when you allow one.
+
 ## 2026-12-23 RSQ Wheel: your tools on the items ring, and less baggage (your cards; written, not built, not run)
 
 - **Flashlight, Flare Gun and ShieldSaw are cards on the items ring.** Take a card and the tool comes into your off hand, exactly as its own grip or button does; take it again and it goes away (the ShieldSaw is also called home while it flies). The Flare Gun card's number is your flares. New row: Tools on the Items Ring, on.

@@ -37,10 +37,33 @@ bool RF_fldOk;
 float RF_cut;      // RF_Cut and RF_Power's switches, read once a pixel (RF_Begin clears the flags)
 vec3 RF_pst;
 bool RF_cutOk, RF_pstOk;
+// KEPT FOR THE PIXEL (structure lane 2026-12-21): what several parts of this file ask for with the same question is worked
+// out once and kept. Same inputs, same pixel, so the same picture to the last bit (tested: FIELD_HANDOFF.md,
+// "The exact test"). RF_Begin clears it all.
+#ifdef RF_WORLD
+vec3 RF_n3, RF_n4, RF_n17, RF_n18;                    // four of the numbers' switches, each asked for three to five times a pixel
+bool RF_fcOk, RF_fcRes, RF_fcTop; vec2 RF_fcAt; float RF_fcZ; vec3 RF_fcG;      // RF_FlatCol's last answer (RF_Glow, RF_FlatEdge and RF_PostLight ask the same one)
+int RF_psec; bool RF_pTop; float RF_pHas; vec3 RF_pCol;                          // RF_FlatTap: the last sector's glow
+bool RF_opOk, RF_opRes; vec2 RF_opAt; float RF_opS, RF_opL;                      // RF_Opening's last answer
+bool RF_weOk; float RF_weM, RF_weP;                                              // RF_WallEnds, asked only when a ledge's edge is really there
+#define RF_N3 RF_n3
+#define RF_N4 RF_n4
+#define RF_N17 RF_n17
+#define RF_N18 RF_n18
+#else
+#define RF_N3 texelFetch(hdrtex, RF_H(3, 0), 0).rgb
+#define RF_N4 texelFetch(hdrtex, RF_H(4, 0), 0).rgb
+#define RF_N17 texelFetch(hdrtex, RF_H(17, 0), 0).rgb
+#define RF_N18 texelFetch(hdrtex, RF_H(18, 0), 0).rgb
+#endif
 
+int RF_off;        // WHAT IS NOT THERE (field.zs FieldPaint; read with the marker): a set bit says none, 0 says look. 1 moving lights, 2 rings,
+                   // 4 flashlight and flares, 8 smoke, 16 dust in sunbeams, 32 haze, 64 Wireframe World, 128 the power cut and the surge
+int RF_tabs;       // which tables the numbers hold beside the palette (field.zs OpenRoom): 4 the ledges' heights, 8 the corners
 bool RF_Mark(ivec2 at, bool green)
 {
 	vec3 a = texelFetch(hdrtex, at, 0).rgb;
+	if (green) RF_off = int(a.r * 255.0 + 0.5) + 16 * int(a.b * 255.0 + 0.5); else RF_tabs = int(a.g * 255.0 + 0.5);
 	return green ? (a.r < 0.1 && a.g > 0.9 && a.b < 0.1) : (a.r > 0.9 && a.g < 0.1 && a.b > 0.9);
 }
 
@@ -57,6 +80,15 @@ void RF_Begin()
 	RF_pstOk = false;
 	RF_up = RF_Mark(ivec2(15, 250), false) && RF_Mark(ivec2(15, 253), true);
 	RF_on = RF_up || (RF_Mark(ivec2(15, 5), false) && RF_Mark(ivec2(15, 2), true));
+#ifdef RF_WORLD
+	RF_fcOk = false; RF_opOk = false; RF_weOk = false; RF_psec = -1;
+	if (RF_on)
+	{
+		int r = RF_up ? 0 : 255;
+		RF_n3 = texelFetch(hdrtex, ivec2(3, r), 0).rgb; RF_n4 = texelFetch(hdrtex, ivec2(4, r), 0).rgb;
+		RF_n17 = texelFetch(hdrtex, ivec2(17, r), 0).rgb; RF_n18 = texelFetch(hdrtex, ivec2(18, r), 0).rgb;
+	}
+#endif
 }
 
 ivec2 RF_W(ivec2 t)
@@ -89,7 +121,7 @@ vec3 RF_Tap(ivec2 t, float z, bool onFloor, float gain)
 	ivec2 w = RF_W(t);
 	vec3 c = texelFetch(fldtex, w, 0).rgb;
 	c *= c;
-	if (onFloor) return c;
+	if (onFloor || c == vec3(0.0)) return c;             // (no light here: its height does not matter)
 	// (the heights are in the RIGHT HALF of the light's own picture since 2026-12-19: a material has eight pictures of
 	// its own and the world's shaders had used all eight; RSTLFLZ's slot now holds the bullet holes' pictures)
 	vec3 q = floor(texelFetch(fldtex, w + ivec2(256, 0), 0).rgb * 255.0 + 0.5);
@@ -151,6 +183,7 @@ vec3 RF_Sky(vec3 n, bool onFloor)
 // the moving lights: 4 texels each in rows 250 to 253 of RSTLHDR (x, y, z and reach, colour)
 vec3 RF_Moving(vec3 n)
 {
+	if ((RF_off & 1) != 0) return vec3(0.0);
 	vec3 sum = vec3(0.0);
 	for (int i = 0; i < 4; i++)
 	{
@@ -176,6 +209,7 @@ vec3 RF_Moving(vec3 n)
 // the rings (zscript/rstl/events.zs): a shell of light running out from a blast, columns 4 and 5 of RSTLDYN
 vec3 RF_Rings()
 {
+	if ((RF_off & 2) != 0) return vec3(0.0);
 	vec3 sum = vec3(0.0);
 	for (int i = 4; i < 7; i++)
 	{
@@ -386,6 +420,7 @@ float RT_Fall(float d2, float reach)
 
 vec3 RF_Torch(vec3 n)
 {
+	if ((RF_off & 4) != 0) return vec3(0.0);
 	vec3 head = RT_B(0);
 	if (head.r + head.g <= 0.0) return vec3(0.0);
 	vec3 sum = vec3(0.0);
@@ -555,20 +590,30 @@ float RT_Shaft(vec3 ro, vec3 rd, float t0, float t1, vec3 S)
 		vec3 r0 = floor(texelFetch(hdrtex, RF_H(x, 250), 0).rgb * 255.0 + 0.5);
 		if (r0.b <= 0.0) break;
 		vec3 r1 = floor(texelFetch(hdrtex, RF_H(x, 251), 0).rgb * 255.0 + 0.5);
+		// does the line come near it at all? (field.zs: the seven low bits; seen from above, from the near jamb)
+		float far = mod(r1.b, 128.0) * 16.0;
+		vec2 oa = vec2(r0.r * 256.0 + r0.g, r1.r * 256.0 + r1.g) - 32768.0 - ro.xz;
+		oa -= rd.xz * clamp(dot(oa, rd.xz) / max(dot(rd.xz, rd.xz), 0.000001), t0, t1);
+		if (far < 2032.0 && dot(oa, oa) > far * far) continue;
 		vec3 r2 = floor(texelFetch(hdrtex, RF_H(x, 252), 0).rgb * 255.0 + 0.5);
 		vec3 r3 = floor(texelFetch(hdrtex, RF_H(x, 253), 0).rgb * 255.0 + 0.5);
-		vec3 h0 = floor(texelFetch(hdrtex, RF_H(x + 1, 250), 0).rgb * 255.0 + 0.5);
-		vec3 h1 = floor(texelFetch(hdrtex, RF_H(x + 1, 251), 0).rgb * 255.0 + 0.5);
-		vec3 h2 = floor(texelFetch(hdrtex, RF_H(x + 1, 252), 0).rgb * 255.0 + 0.5);
-		float bot = h0.r * 256.0 + h0.g - 16384.0, top = h1.r * 256.0 + h1.g - 16384.0, fz = h2.r * 256.0 + h2.g - 16384.0;
-		vec3 A = vec3(r0.r * 256.0 + r0.g - 32768.0, bot, r1.r * 256.0 + r1.g - 32768.0);
-		vec3 E = vec3(r2.r * 256.0 + r2.g - 32768.0, bot, r3.r * 256.0 + r3.g - 32768.0) - A;
+		// between the jambs first: it needs none of the heights (nS lies flat), and most lines miss most windows there. The
+		// other two cuts only ever shorten the piece, so one that is gone is gone (structure lane 2026-12-21; the same sum)
+		vec3 A = vec3(r0.r * 256.0 + r0.g - 32768.0, 0.0, r1.r * 256.0 + r1.g - 32768.0);
+		vec3 E = vec3(r2.r * 256.0 + r2.g - 32768.0, 0.0, r3.r * 256.0 + r3.g - 32768.0) - A;
 		float el = length(E);
-		if (el < 1.0 || top - bot < 1.0) continue;
+		if (el < 1.0) continue;
 		E /= el;
 		float u0 = t0, u1 = t1;
 		float hi = el * dot(E, nS);
 		RT_Slab(dot(ro - A, nS), dot(rd, nS), min(0.0, hi), max(0.0, hi), u0, u1);
+		if (u1 <= u0) continue;
+		vec3 h0 = floor(texelFetch(hdrtex, RF_H(x + 1, 250), 0).rgb * 255.0 + 0.5);
+		vec3 h1 = floor(texelFetch(hdrtex, RF_H(x + 1, 251), 0).rgb * 255.0 + 0.5);
+		vec3 h2 = floor(texelFetch(hdrtex, RF_H(x + 1, 252), 0).rgb * 255.0 + 0.5);
+		float bot = h0.r * 256.0 + h0.g - 16384.0, top = h1.r * 256.0 + h1.g - 16384.0, fz = h2.r * 256.0 + h2.g - 16384.0;
+		if (top - bot < 1.0) continue;
+		A.y = bot;
 		vec3 nT = normalize(cross(E, S));
 		hi = (top - bot) * nT.y;
 		RT_Slab(dot(ro - A, nT), dot(rd, nT), min(0.0, hi), max(0.0, hi), u0, u1);
@@ -619,7 +664,8 @@ bool RT_Soft()
 
 void RF_Dust(inout Material m)
 {
-	float amt = texelFetch(hdrtex, RF_H(17, 0), 0).b;
+	if ((RF_off & 16) != 0) return;
+	float amt = RF_N17.b;
 	if (amt <= 0.0 || texelFetch(hdrtex, RF_H(48, 250), 0).b <= 0.0) return;
 	vec3 sn = texelFetch(hdrtex, RF_H(10, 0), 0).rgb;
 	if (sn.b <= 0.02 || texelFetch(hdrtex, RF_H(11, 0), 0).g * 255.0 >= 170.0) return;
@@ -642,6 +688,7 @@ void RF_Dust(inout Material m)
 // glow, a shot lights it from inside. In a dark room unlit smoke is dark. In Wireframe World only lit smoke shows.
 void RF_Smoke(inout Material m)
 {
+	if ((RF_off & 8) != 0) return;
 	vec3 a0 = floor(texelFetch(hdrtex, RF_H(32, 252), 0).rgb * 255.0 + 0.5);
 	if (a0.b <= 0.0) return;
 	vec3 ro = uCameraPos.xyz, rd = pixelpos.xyz - ro;
@@ -657,10 +704,16 @@ void RF_Smoke(inout Material m)
 	vec3 sund = vec3(0.0), sunc = vec3(0.0);
 	for (int i = 0; i < 6; i++)
 	{
+		vec3 bx = floor(texelFetch(hdrtex, RF_H(32 + i, 250), 0).rgb * 255.0 + 0.5);
+		if (bx.b <= 0.0) break;
+		vec3 by = floor(texelFetch(hdrtex, RF_H(32 + i, 251), 0).rgb * 255.0 + 0.5);
+		// seen from above first: a line that passes the ball there misses it (structure lane 2026-12-21; its height is a third number)
+		vec2 of = vec2(bx.r * 256.0 + bx.g, by.r * 256.0 + by.g) - 32768.0 - ro.xz;
+		float rf = max(bx.b * 2.0, 8.0), hl = dot(rd.xz, rd.xz);
+		of -= rd.xz * (hl > 0.000001 ? dot(of, rd.xz) / hl : 0.0);
+		if (dot(of, of) > rf * rf + 0.5) continue;
 		vec3 a = i == 0 ? a0 : floor(texelFetch(hdrtex, RF_H(32 + i, 252), 0).rgb * 255.0 + 0.5);
 		if (a.b <= 0.0) break;
-		vec3 bx = floor(texelFetch(hdrtex, RF_H(32 + i, 250), 0).rgb * 255.0 + 0.5);
-		vec3 by = floor(texelFetch(hdrtex, RF_H(32 + i, 251), 0).rgb * 255.0 + 0.5);
 		vec3 c = vec3(bx.r * 256.0 + bx.g - 32768.0, a.r * 256.0 + a.g - 16384.0, by.r * 256.0 + by.g - 32768.0);
 		float r = max(bx.b * 2.0, 8.0);
 		vec3 oc = c - ro;
@@ -788,7 +841,7 @@ float RD_Rooms(vec3 n, float lv, float sky, out vec3 back)
 	float fade = 1.0 - smoothstep(1400.0, 1536.0, max(eye.x, eye.y));
 	if (!RD_Bit(8, id))
 	{
-		back = RF_Room(n, texelFetch(hdrtex, RF_H(3, 0), 0).b);
+		back = RF_Room(n, RF_N3.b);
 		if (!RD_Bit(24, id)) return 1.0;
 		// the open sky's group: its soft edge indoors is daylight coming in, and a sill or a door frame that is as
 		// bright as the yard (in the group, but under a roof) takes the darkness as the yard does
@@ -907,6 +960,7 @@ float RF_Out()
 {
 	if (RF_outOk) return RF_out;
 	RF_outOk = true; RF_out = 0.0;
+	if ((RF_off & 128) != 0) return 0.0;
 	float amt = texelFetch(hdrtex, RF_H(40, 252), 0).r;
 	if (amt <= 0.0) return 0.0;
 	vec3 bx = floor(texelFetch(hdrtex, RF_H(40, 250), 0).rgb * 255.0 + 0.5), by = floor(texelFetch(hdrtex, RF_H(40, 251), 0).rgb * 255.0 + 0.5);
@@ -929,13 +983,14 @@ float RF_Cut()
 {
 	if (RF_cutOk) return RF_cut;
 	RF_cutOk = true;
-	float c = texelFetch(hdrtex, RF_H(3, 0), 0).r;
+	float c = RF_N3.r;
 	RF_cut = c + (1.0 - c) * 0.85 * RF_Out();
 	return RF_cut;
 }
 
 vec3 RF_Power(vec3 l)
 {
+	if ((RF_off & 128) != 0) return l;
 	if (!RF_pstOk) { RF_pstOk = true; RF_pst = texelFetch(hdrtex, RF_H(40, 252), 0).rgb; }
 	vec3 st = RF_pst;
 	if (st.r + st.g + st.b <= 0.0) return l;
@@ -960,7 +1015,7 @@ void RF_Dyn(vec3 n)
 
 vec3 RF_All(vec3 n, bool onFloor)
 {
-	vec3 sw = texelFetch(hdrtex, RF_H(3, 0), 0).rgb;
+	vec3 sw = RF_N3;
 	if (!RF_dynOk) RF_Dyn(n);
 	return RF_Power(RF_Room(n, sw.b) + (RF_fldOk ? RF_fld : RF_Field(n, onFloor))) + RF_Sky(n, onFloor) + RF_dyn;
 }

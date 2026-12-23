@@ -23,6 +23,7 @@ nosave bool  rstl_dynblast   = true;   // FIELD: explosions light the room
 nosave bool  rstl_dynring    = true;   // FIELD: a ring of light runs out from an explosion
 nosave bool  rstl_room       = true;   // FIELD: soft room light: a bright sector's light gets a soft edge and its lamps' colour (rooms.zs)
 nosave int   rstl_roomsoft   = 96;     // FIELD: how far that light runs past the sector's edge, in map units
+nosave bool  rstl_gore_simple = true;  // FIELD: Gore Light (owner 2026-12-22/23): true Simple, blood and gore sprites take the short way through the light (tools/field/build_field.py); false Full, as every other sprite (this machine)
 nosave float rstl_roomlight  = 1.0;    // FIELD: how much of the soft room light is shown, 0 to 1 (this machine)
 nosave float rstl_roomtint   = 0.6;    // FIELD: how much of its lamps' colour a bright room's light takes, 0 to 1
 nosave float rstl_pixglow    = 1.0;    // FIELD: the glow round a texture's lit pixels, 0 to 2
