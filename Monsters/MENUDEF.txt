@@ -291,6 +291,8 @@ OptionMenu "RSQMN_Test"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// tip: Monsters are drawn from painted art in their tier color where it exists; off uses the tint only.
 	Option "Painted Color Art", "rsq_mon_art", "OnOff"
+	// tip: Painted art is updated only for monsters in front of you. Off updates the ones behind you too.
+	Option "Painted Art Only In View", "rsq_mon_art_view", "OnOff", "rsq_mon_art"
 	// rsq_mon_bdtier: Brutal Doom / XMVE / plain monsters' colours AND the World Tier everywhere (off: it counts as 1 for
 	// ColorfulHell spawns and RSQ Miniboss's Boss too, and a Boss won or lost does not move it). Was "Colour Ladder On BD
 	// Monsters" (11-16 bugfix N-MO2: the name said BD monsters only)

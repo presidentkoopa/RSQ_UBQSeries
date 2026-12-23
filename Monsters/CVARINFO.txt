@@ -52,6 +52,7 @@ nosave bool rsq_mon_bdtier_debug = false;    // RSBD log lines, for the rig
 // The painted colour art (RS_BDArt.zs; the art itself is pk3/RSQ_BDXMTiers_<Colour>.pk3, one per colour):
 // 1 a frame that has a painted copy in its colour is drawn from it, the rest keep the live tier tint; 0 the tint only.
 nosave bool rsq_mon_art = true;
+nosave bool rsq_mon_art_view = true;         // the painted art is worked only for things in front of the player (RS_BDArt.zs, owner 2026-12-23)
 nosave bool rsq_mon_art_debug = false;       // RSART log lines: what the art driver draws and its time a tic
 nosave bool rsq_mon_plus_debug = false;      // RSPLUSEX log lines: the White Arch-vile EX's armour steal and its count (RS_PlusEX.zs)
 
