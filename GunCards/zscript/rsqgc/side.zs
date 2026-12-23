@@ -38,6 +38,11 @@ class RSQGC_SideCard play
 	const C_GOLD = 0xFFC828;    // the Boss kiosk's gold (RSQ Score's), off-hand watch card only
 	Array<RSQGC_SideOp> ops;
 	string sig;
+	// the facts this text was written from, as numbers and words (card.zs NUMBERS FOR NUMBERS): not saved
+	transient bool fGot;
+	transient String fSig;
+	transient Array<double> fNum;
+	transient Array<String> fWrd;
 	int hand;
 	int rot;                    // 0 / 1: which way up the text is baked (card.zs SideRot)
 	bool mir;
