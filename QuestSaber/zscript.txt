@@ -515,14 +515,9 @@ class UBQS_SaberBase : Weapon abstract
 	// hilt only (K). ubqs_blade_tube 1: the solid hand-layer tube instead.
 	String SpriteNow()
 	{
-		String pre = "S";
-		// NO NUB (build 54; the owner, 10-01: "the saber beam must be pure energy"). The emitter stub was a
-		// hand-layer stand-in: a short solid piece of blade drawn from the live pose so that SOMETHING was
-		// stuck to the hilt. It is opaque where the beam is light, and it is drawn at a different moment
-		// from the glow, so it only ever showed the seam. Gone in code, not by a default, because the
-		// setting is saved in the ini and an old one would bring it back. Prefix K = hilt only.
-		if (!0 /* fixed: was ubqs_blade_tube, never a setting */) pre = "K";
-		return String.Format("%s%d%s%s", pre, SizeIdx() + 1, UBQS_Data.Col(ColIdx()), back ? "D" : "S");
+		// K = the hilt only (the owner, 10-01: "the saber beam must be pure energy"). The solid tube (S) and the hilts with a
+		// stub of blade (L, M, N) were never drawn after that; their pictures, model blocks and stub models went 2026-12-22.
+		return String.Format("K%d%s%s", SizeIdx() + 1, UBQS_Data.Col(ColIdx()), back ? "D" : "S");
 	}
 
 	// ---- what the psprite shows: this saber's size / colour / blades, at frame f -------------------------
@@ -3401,6 +3396,9 @@ class UBQS_SaberBase : Weapon abstract
 	// NEVER ENTERED. The engine registers a sprite name only when some state uses it, and MODELDEF stops
 	// the game on a name it does not know -- so every size x colour x blades name the psprite is switched
 	// to, and the thrown saber's, is named here once.
+	// (2026-12-22: the S, L, M and N names below have no pictures and no model blocks any more. The names stay, as the 40
+	// V names do further down: taking 320 names out would renumber every sprite registered after them, in this mod and in
+	// every mod loaded after it, and a script that keeps a sprite as a plain number in a save would then draw the wrong one.)
 	GlowHold:
 		G3BS A -1 Bright;
 		Stop;

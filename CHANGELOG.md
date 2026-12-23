@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Saber: the four unused picture sets are out (your yes in the order, item 16; rig-run on your doom2.wad, not headset tested)
+
+- Sets S (the old solid tube) and L, M, N (hilts with a stub of blade) were never drawn: the code has only ever asked for K (hilt) and G (glow) since 10-01. Out in one step: 6,720 picture files, 800 of 1,370 model blocks, three stub models. The pack went from 11.0 MB and about 10,500 files to 7.8 MB and 3,814; the game has 800 fewer model blocks to read at every start.
+- Nothing to see: what the saber draws is unchanged.
+- Kept on purpose: the 320 names of those sets stay registered (names only, no files). Taking them out would renumber every sprite after them, in this mod and every mod loaded after it, and could make an old save draw wrong pictures.
+- Not done here: Tactical Rig's generated pose list still has 640 dead lines for those sets. It is made by a tool that needs your Brutal Doom packs and a game dump; it is harmless until that tool is run again.
+
 ## 2026-12-22 RSQ Visual Rewards: "Only What I Fight", an option, off (your word, 20:07; rig-run, NOT seen working)
 
 - New row on the Health Bars page, under "Only Where I Aim": **Only What I Fight**. On, a bar is drawn only over a monster you aim at, one you hit or that hit you in the last 5 seconds, and over Bosses, champions and marked monsters (crown, chain link, gem) and a DOWN target. Every other hurt monster's bar is hidden until you fight it.
