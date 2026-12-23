@@ -1,4 +1,4 @@
-# HANDOFF: the avatars, 2026-12-23 09:25. On main. VANILLA DOOM VR IS CLOSED AT 0.99.6 (his word, 06:29): do not add to it unless he asks
+# HANDOFF: the avatars, 2026-12-23 10:05. On main. VANILLA DOOM VR IS CLOSED AT 0.99.6 (his word, 06:29): do not add to it unless he asks
 
 **Where it stands.** He wore the arms and hands: 01:37 "It isn't RS Avatar but it is shocking good for QZD"; 07:05 "wrist closed lets keep goi9ng".
 - **Vanilla Doom VR 0.99.4 to 0.99.6 were made by the Forge 2 lane overnight**, packed with `guns/with_avatar.py`, which dresses the pack (below). Its kit
@@ -29,6 +29,27 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
 - **Packing keeps it now.** RSQ_VanillaDoomGuns `guns/with_avatar.py` dresses the pack (`avatar/dress.py`: Doomguy's hands, the other hand's wrists,
   the kept hand, the lids), all out of the pack itself. Arms Test 3 was built again through it: the same but for what RSQ_Avatar.pk3 has changed.
   It takes a set whose kit has the guest and an RSQ Avatar pack with main's scripts (it stops and says which is missing).
+- **A HAND THAT STAYS ON WHAT IT HOLDS (asked by the Arcade Systems session through him, 09:36). Built, NOT WORN, NOT ON MAIN.**
+  Branch `avatar-armlayer-vanilla-not-tested` here (f41c441ee) and in RSQ_VanillaDoomGuns (a205be522a). Pack with him:
+  `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.6_Body_Test_2.pk3` = Body Test 1 + this (`into_pack.py`, then RSQ_VanillaDoomGuns `avatar/hold_pack.py`).
+  **FOR THE ARCADE SYSTEMS SESSION, the answer to its note:**
+  - The name and the arguments are as it asked: a Service found by `RSQ_HandHold` (`RSQAV_RSQ_HandHold`), `GetInt("hold", <pose>, <role>, 0, <marker>)`,
+    every tic; 2 tics without it and the hand is let go. The contract is the comment on that class, foot of `Avatar/zscript/rsqav/handler.zs`.
+  - Differences from the note: it answers 0 for a pose it does not know, in a netgame, and while the marker is further than the arm reaches (about
+    75 cm from the shoulder: the hand is back on the controller; it is taken again when the marker is near). **"20 units in front of him" is out of
+    reach** (59 cm from his eyes, 90 from the shoulder): a marker belongs where his hand is. Ease in is 4 tics; ease out is 4 tics only where the
+    body's own hand is the one he sees, else at once (a set's hand is on the controller the moment you show it again).
+  - **The marker's angle is AttackAngle's, which is NOT an actor's angle: an actor facing A has AttackAngle A - 90** (rig: the player faces 90, a
+    level controller pointing ahead reads AttackAngle 0, pitch 0, roll 0). Copy the three from the hand and turn them; do not write `pmo.angle`.
+  - **Hiding (your question):** keep the off-hand weapon and its PSprite and make it draw nothing. If either is gone, both arms fall back from the
+    frame-true layers to the tic pieces: nothing breaks, the OTHER arm trails its hand a little. Your hiding was not tried here: the test pack
+    (`Avatar/tools/rigtest/holdtest`) hides nothing, so in its pictures the set's hand is still on the controller beside ours.
+  - Doomguy's own hand has no fingers, so in Vanilla he holds with the first body's hand in his colours (the bridge's `HeldHand`): that needs
+    Body Test 2 or a pack dressed from the branch. In 0.99.6 itself there is no hold at all (no service: your call gets no answer).
+  - Ran on the rig, not in a headset (doom2.wad; Vanilla 0.99.6 patched; BD22 VR Reloaded 3.0.6.17 + brutal22test6 + a fresh RSQ_Avatar.pk3): the hand
+    piece sits on the marker to 0.0 units while the controller moves 12 units off, both roles, Quest order and PC order; comes back when the calls
+    stop; pose alone ("point") changes the frame; far marker and unknown pose answer 0; with nothing held the arms measure as before.
+    NOT checked: a moving marker, both hands at once (the cue), your hiding, a headset.
 - **The rest of the body, before Body Test 1.** Two things were tried or weighed, and neither is in a pack:
   lids on the torso and legs made it WORSE (a piece in the world is drawn from both sides, so an open end shows its own inside, and a lid is a flat
   patch under the faded torso; `solid.py` says so and leaves them out). And drawing the torso and legs as held layers would gain little: the engine
