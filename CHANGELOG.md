@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Melee: the Boxing Gloves leftover is out (your answer, 21:35; rig-run on your doom2.wad, not headset tested)
+
+- The separate "Boxing Gloves" switch had been out of the game since 12-15 (no menu row, the code held it off), but its setting `rsqml_boxing` and its path were still in the pack. Both are gone. Slappers Only wears the gloves as before. Nothing changes in play.
+- Also today, by your answer: Gun Bonsai VR's effects list stays (asked properly this time: "Keep it").
+
 ## 2026-12-22 RSQ Avatar and RSQ Tactical Rig: put back exactly as they were (my mistake of 17:59)
 
 - This evening's "fewer draws" push (719e4c1c8) also joined the surfaces of the eight plain-Doom gun models in Avatar and in Tactical Rig and rebuilt both packs. Avatar is another session's work in progress and Tactical Rig is not to be touched. The sixteen models and both packs are back, byte for byte, at what they were before that push. The pictures were the same either way; nothing else of that push is undone (ShieldSaw, Saber, Flash and Flare).

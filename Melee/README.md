@@ -53,10 +53,9 @@ Fighting with your body in VR Doom. A hand that holds a fist punches when you sw
 | While holding a monster, swing the off hand and let go of the off grip mid-swing (the hand 1.5 m/s or more away from you at the let-go, the series' release reading). Holding the grip never throws, however fast the hand moves | At the let-go it is thrown by the series' one throw (3 times the hand's speed less its counted weight, at most 30 m/s, along the arm bent a little toward where the off hand points, your own movement added), counted as 30% of its weight, in its pain frames. A monster you can see within 12 degrees of the throw turns its heading. Without RSQ Distance Grab, whatever it hits at 3 m/s or more (a wall or a body) takes the impact and so does it | Throw Weight (default 30%) |
 | With both hands on a long gun of BD22 VR Reloaded (Rifle, Shot_Gun, SSG, AssaultShotgun, MP40, BrutalSMG, Machinegun, MG42), drive the stock forward at 2.4 m/s or more | The butt strike: monsters the stock meets, or within 90 units ahead of it, are shoved as the gun butt shove shoves them (no damage), with the same slow motion once a swing. A switch or door it meets is worked | Butt Strike: On (default); Butt Strike Speed (default 2.4 m/s); Butt Forward Share (default 0.5); BD22 VR Reloaded 2.0.4u or later |
 | Swing BD22 VR Reloaded's pistol or revolver, in either hand, so the muzzle moves at 5.0 m/s or more with a quarter of that downward | The pistol whip: Brutal Doom's own punch lands on each monster the gun meets (a second one at twice that speed), with the whip sound. Into a wall it makes Brutal Doom's axe impact | Pistol Whip: On (default); Whip Speed (default 5.0 m/s); Whip Down Share (default 0.25); BD22 VR Reloaded 2.0.4u or later |
-| Turn on Boxing Gloves in the menu | The two boxing gloves are given and put on both hands at once (the main hand first, then the off hand). Your guns stay in your inventory. A map start or respawn with it on puts them in your inventory only (the glove asks for weapon slot 1) | Boxing Gloves: On (default Off) |
 | Turn on Slappers Only | At once the boxing gloves go on both hands and every weapon but the gloves, Doom's Fist, Brutal Doom's fists and BD22 VR's hands is put away. Weapon pickups vanish and a weapon given later is put away within 8 tics. Turned off, the weapons come back with the ammo you have now | Slappers Only: On (default Off) |
 | With the boxing gloves in the main hand (and nothing but a glove in the off hand), hold both hands at your face for 4 tics: within 0.35 m of your head across, from 0.25 m below to 0.15 m above your eyes | The Guard: a blow from within 55 degrees of where you face does no damage and pushes you back a step, with a flash, a tick and a buzz in both hands. A blow of 35 or more breaks it: full damage, and no Guard for 14 tics | Guard: On (default); Boxing Gloves or Slappers Only: On |
-| With Slappers Only or Boxing Gloves on and something else up (Doom's bare fist), hold both hands in that guard box for 4 tics | The gloves go on both hands, then the Guard counts from there | Slappers Only or Boxing Gloves: On |
+| With Slappers Only on and something else up (Doom's bare fist), hold both hands in that guard box for 4 tics | The gloves go on both hands, then the Guard counts from there | Slappers Only: On |
 | Swing a fist at 2.0 m/s or more through a monster's missile | The Hadouken, in place of the swat: it flies back at its shooter 1.15 times as fast and hits for 1.5 times its damage | Return to Shooter: On (default) |
 | Swing a fist at 2.0 m/s or more across the line of a monster's bullet, between it and you | The shot is cancelled and a round flies from your hand at the shooter for 1.5 times the shot's damage | Return to Shooter: On (default); Swat Bullets: On (default) |
 | Land a punch | Heavy Hands: the monster is frozen 2 tics (4 for a punch at 4.5 m/s or more) with chicks and stars over its head, and knocked 1.25 times as far | Heavy Hands: On (default) |
@@ -90,12 +89,11 @@ Options > Radiant Silvergun Options > RSQ Melee
 |  |  |  |
 | **Hands** | | |
 | Real Melee | On | Hook, jab, uppercut a monster. Headlock or Meatshield, punch a barrel, lift a door, hit a switch. |
-| Boxing Gloves | Off | Thupreme. |
 | Slappers Only | Off | 00 Agent difficulty. No big head mode.... yet... |
 | Test and Debug | (page) | Tuning numbers, rarer switches and the debug log. |
 | Reset All | (button) | Puts every RSQ Melee setting back to its default. Asks first. |
 
-<details><summary>RSQ Melee: Test And Debug (64 rows)</summary>
+<details><summary>RSQ Melee: Test And Debug (66 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -110,6 +108,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Human Shield | On | Your headlocked monster turns away from you as a shield while you grip. |
 | Guard | On | Boxing gloves up at your face: blocks incoming forward damage. |
 | Heavy Hands | On | Punches freeze monsters for a beat and knock them further. |
+| Dempsey | On | Alternate left and right hooks quickly and each fist is ready to hit again sooner. |
 | Ground Pound | On | Slam both fists down: a shockwave hits everything within 2.5 m. |
 | Clear Out | On | Thrust both palms forward to shove back everything in front of you. |
 | **Hands** | | |
@@ -163,6 +162,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | Use Takes Door | On | Pressing Use takes hold of a door. |
 | Palm Takes Door | On | A palm turned out against a door takes hold of it. |
 | Palm Flips Switches | On | A palm laid on a switch flips it. |
+| Button Pictures Press | On | A palm on a button or switch picture presses it, or the nearest thing it works. |
 | Door Commit Point | 0.4 (0.1 to 0.9) | Let go of a door past this much open and it finishes opening. |
 | Door Lift Gain | 2.5 (1 to 5) | Door travel per unit of hand travel. |
 | Door Reach | 0.22 (0.08 to 0.6) | Hand lift that brings any door to its commit point. |
@@ -209,7 +209,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 - A turn of more than 15 degrees in one tic (a snap turn) drops that tic of a punch; 8 degrees clears the shove's swing.
 - The swat and the Hadouken take only a monster's own damaging missiles within 256 units of you.
 - A barrel's target is painted only while the trigger is held: let go before the uppercut, the shove or the whip lands, or before the throw leaves the hand, and the barrel flies the way it was hit or thrown. The ring and a light buzz are the only cues; there is no sound.
-- The Guard works only with the boxing gloves in the main hand and with Boxing Gloves or Slappers Only on. It does not stop a hazard with no attacker (slime, a crusher).
+- The Guard works only with the boxing gloves in the main hand and with Slappers Only on. It does not stop a hazard with no attacker (slime, a crusher).
 - Ground Pound and Clear Out take any fist: Brutal Doom's fists count while Real Melee is on; a saber, the ShieldSaw or a gun in either hand stops them.
 - No Ground Pound around a grenade: never while either hand holds, draws or puts away a grenade (RSQ Grenade's, Brutal Doom's), during Brutal Doom's Toss Grenade, nor for 20 tics after a grenade was drawn from RSQ Tactical Rig's pouch, thrown or quick-thrown (the quick throw counts from its key press). A grenade throw's swing is never a pound.
 - The Headlock does not take a boss, a player, or a monster heavier than Heaviest. A wall at your hand with no room for the monster ends the hold.

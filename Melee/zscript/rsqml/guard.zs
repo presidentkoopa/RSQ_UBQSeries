@@ -22,7 +22,7 @@ class RSQML_Guard : StaticEventHandler
 	const GUARD_ABOVE_M = 0.15;
 
 	int guardTics[MAXPLAYERS], guardBrokenUntil[MAXPLAYERS];
-	int poseTics[MAXPLAYERS];   // tics in the guard box without the gloves up (Slappers / Boxing Gloves put them on)
+	int poseTics[MAXPLAYERS];   // tics in the guard box without the gloves up (Slappers Only puts them on)
 
 	// THE GUARD'S TREE (GBOVR_TREES.md 4.1 D; Gun Bonsai VR player nodes after Guard, owner 11-02):
 	//   START WITH GUARD  row rsqml_guard_start: with Gun Bonsai VR, Guard at level 1 before it is learned
@@ -93,7 +93,7 @@ class RSQML_Guard : StaticEventHandler
 			}
 		}
 		// GLOVES UP (owner 2026-12-15: "when we go to guard position ... the gloves are put on while we are in that
-		// gesture"): with Slappers Only or Boxing Gloves on, hands held in the guard box with something else up (Doom's
+		// gesture"): with Slappers Only on, hands held in the guard box with something else up (Doom's
 		// bare fist) put the gloves on both hands, then the Guard counts from there
 		if (up && !gloves)
 		{
