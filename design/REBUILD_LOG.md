@@ -736,3 +736,12 @@ His words to the True Bullets card: "Um, did you read RSQ Ballistics or no". I H
    THE COST, said to him: about 16 engine steps a tic for each round in the air; it was one trace a shot.
    NOT KNOWN: everything, until it runs. A round takes up to 17 tics to reach 1500 units and is aimed at where the monster IS: it will miss a monster that runs across. No lead is written (not asked).
    MY READING, NOT HIS YES: he asked whether they fire his True Bullets or the enemy 3D bullet, said "My TrueBullets", and pointed me at Ballistics. A weapon set's True Bullets cannot be borrowed without changing the sets.
+
+## 2026-12-23 10:08 UTC  RSQ GADGETS: TRUE BULLETS: OFF, SIMPLE, TRUE. WRITTEN, NOT BUILT, NOT RUN
+
+His words: "trueBullets are beautiful, i know they come at a cost. if there is not an option to toggle them off, lite, or True... right now it is probably Hitscan On off or something. it should be TrueBullet: On, Simple, True and our tooltip can explain. simple should be your optimization of it."
+   CVARINFO `nosave int rsqga_bullets = 2`; MENUDEF "True Bullets" Off / Simple / True with its tip; tips regenerated; README rows by hand. DEFAULT True (what he tells me to make ships on). "On, Simple, True": the first read as Off, from "toggle them off, lite, or True".
+   TRUE: RSQGA_BulletRound, as written before.
+   SIMPLE (sentry.zs RSQGA_Tracer.Lite, Arrive): my optimization. The shooter looks along the line once, as it always did; the streak flies to where that line ended at a round's speed (90 a tic), moved by the engine with no script a tic; the hit is made when it gets there, if what it was aimed at is still within 24 units of that spot. Costs what the instant shot cost. Ballistics hears nothing of it (no hole, no dust); a monster that steps into the way is not hit.
+   OFF: the hit at once and a fast streak, as the mod was built (RSQGA_Tracer.Fly, Strike).
+   Sentry.Shoot and Companion.Shoot choose by RSQGA_Handler.Bullets().

@@ -163,8 +163,10 @@ class RSQGA_SentryOut : RSQGA_Out
 	// it was hit from here: two in three turn on the sentry instead of on you (owner 2026-12-23: "2 in 3 go for the sentry"; it was one in three)
 	void Aggro(Actor v) { if (v && v.bIsMonster && v.health > 0 && !v.bNOTARGETSWITCH && random[RSQGA_Shot](0, 2) != 0) v.target = self; }
 
-	// THE GUN HEAD'S SHOT IS A ROUND THAT FLIES (owner 2026-12-23; RSQGA_BulletRound below). The line is still looked along first: a friend or a thing
-	// of ours in it, and it does not fire.
+	// THE GUN HEAD'S SHOT, three ways (owner 2026-12-23: "it should be TrueBullet: On, Simple, True and our tooltip can explain. simple should be
+	// your optimization of it"; rsqga_bullets, RSQGA_Handler.Bullets): 2 TRUE a real round that flies (RSQGA_BulletRound), 1 SIMPLE a streak that
+	// takes a round's time to carry a hit decided here (RSQGA_Tracer.Lite), 0 OFF the hit at once, as it was. The line is looked along first in all
+	// three: a friend or a thing of ours in it, and it does not fire.
 	void Shoot()
 	{
 		double yaw = aimYaw + frandom[RSQGA_Shot](-1.4, 1.4), pit = aimPitch + frandom[RSQGA_Shot](-0.9, 0.9);
@@ -178,7 +180,14 @@ class RSQGA_SentryOut : RSQGA_Out
 		A_StartSound("rsqga/fire", CHAN_WEAPON, CHANF_OVERLAP, 0.8);
 		RSQGA_Casing.Toss(at, aimYaw);
 		double far = hit ? tr.Distance : 2400.0;
-		RSQGA_BulletRound.Fire(self, Whose(), at + dr * min(24.0, max(0.0, far - 4)), yaw, pit, 3 * random[RSQGA_Shot](1, 5));
+		int dmg = 3 * random[RSQGA_Shot](1, 5);
+		int way = RSQGA_Handler.Bullets();
+		if (way >= 2) { RSQGA_BulletRound.Fire(self, Whose(), at + dr * min(24.0, max(0.0, far - 4)), yaw, pit, dmg); return; }
+		Vector3 endAt = at + dr * far;
+		if (hit) endAt = tr.HitLocation;
+		if (way == 1) { RSQGA_Tracer.Lite(self, Whose(), at + dr * min(24.0, far), dr, max(0.0, far - 24), yaw, pit, dmg, v, endAt, hit, hit); return; }
+		RSQGA_Tracer.Fly(at + dr * 24, dr, far - 24, yaw, pit);
+		if (hit) RSQGA_Tracer.Strike(self, Whose(), v, endAt, dr, yaw, dmg, true);
 	}
 
 	void Missile()
@@ -358,11 +367,75 @@ class RSQGA_SentryHead : Actor
 	}
 }
 
-// the streak of light a round wears (RSQGA_BulletRound carries one along; it was a streak thrown down the line of an instant shot)
+// THE STREAK OF LIGHT, and the two cheap ways of a shot (rsqga_bullets 0 and 1; the real round, 2, is RSQGA_BulletRound below and wears one of these).
+//   Fly     OFF: a streak thrown down the line of a hit that has already been made (as it always was).
+//   Lite    SIMPLE (owner 2026-12-23: "simple should be your optimization of it"): the shooter has looked along the line already, so what the shot
+//           will meet and where is known. The streak flies there at a round's speed, moved by the engine with no script a tic (it touches nothing),
+//           and the hit is made when it arrives: if what it was going to hit is still there. A monster that has stepped out of the way is missed; one
+//           that steps INTO the way is not hit (True does both rightly). The cost is the instant shot's, and one small thing more in the air.
+//   Strike  what either does where it ends: blood or a puff, the hit with the owner as its source, and the turn of what was hit.
 class RSQGA_Tracer : Actor
 {
+	const LITE_UNITS = 90.0;		// a tic, as the real round flies
+	Actor by, victim;
+	Vector3 dr, endAt;
+	int dmg;
+	bool puffs, aimed;		// aimed: there was something in the line when it was fired
 	Default { RenderStyle "Add"; +NOINTERACTION +NOBLOCKMAP +BRIGHT +DONTSPLASH }
-	States { Spawn: QGAT A 9; Stop; }
+	States
+	{
+	Spawn:
+		QGAT A 9;
+		Stop;
+	Fly:		// Lite: as many tics as the way is long (set by Lite), then it is there
+		QGAT A 1;
+		QGAT A 0 { Arrive(); }
+		Stop;
+	}
+	static void Fly(Vector3 at, Vector3 dr, double far, double yaw, double pit)
+	{
+		if (far < 90) return;
+		let t = Actor.Spawn("RSQGA_Tracer", at, NO_REPLACE);
+		if (!t) return;
+		int n = clamp(int(far / 190), 1, 8);
+		t.angle = yaw; t.pitch = pit; t.vel = dr * (far / n); t.tics = n;
+	}
+	static void Strike(Actor by, Actor owner, Actor v, Vector3 at, Vector3 dr, double yaw, int dmg, bool puff)
+	{
+		if (v && !v.bNOBLOOD && !v.bINVULNERABLE && !v.bDORMANT) v.SpawnBlood(at, yaw + 180, dmg);
+		else if (puff) { let p = Actor.Spawn("BulletPuff", at - dr * 3, ALLOW_REPLACE); if (p) p.target = owner; }
+		if (!v) return;
+		v.DamageMobj(by, owner, dmg, 'Bullet', 0, yaw);
+		let s = RSQGA_SentryOut(by);
+		if (s) { s.Aggro(v); return; }
+		let c = RSQGA_Companion(by);
+		if (c) c.Drawn(v);
+	}
+	static void Lite(Actor by, Actor owner, Vector3 at, Vector3 dr, double far, double yaw, double pit, int dmg, Actor v, Vector3 endAt, bool hit, bool puff)
+	{
+		let t = RSQGA_Tracer(Actor.Spawn("RSQGA_Tracer", at, NO_REPLACE));
+		if (!t) { if (hit) Strike(by, owner, v, endAt, dr, yaw, dmg, puff); return; }
+		int n = max(1, int(ceil(far / LITE_UNITS)));
+		t.angle = yaw; t.pitch = pit; t.vel = dr * (far / n);
+		t.by = by; t.target = owner; t.victim = v; t.dr = dr; t.endAt = endAt; t.puffs = puff;
+		t.aimed = v != null;
+		t.dmg = 0;
+		if (hit) t.dmg = dmg;
+		t.SetStateLabel("Fly");
+		t.tics = n;
+	}
+	void Arrive()
+	{
+		if (dmg <= 0) return;
+		Actor v = victim;
+		if (aimed)
+		{
+			if (!v || v.health <= 0) return;		// what it was going to hit is dead or gone
+			Vector3 d = level.Vec3Diff(v.pos, endAt);
+			if (d.xy.Length() > v.radius + 24 || d.z < -24 || d.z > v.height + 24) return;		// it is not there any more: a miss
+		}
+		Strike(by, target, v, endAt, dr, angle, dmg, puffs);
+	}
 }
 
 // THE ROUND the gun head and the marine fire (owner 2026-12-23: "they fire truebullets right? or the enemy 3d bullet?"; "My TrueBullets from BD22 VR

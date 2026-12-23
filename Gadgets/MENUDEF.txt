@@ -31,6 +31,8 @@ OptionMenu "RSQGA_Options"
 	Slider "Drop Chance", "rsqga_drop_chance", 0.0, 25.0, 0.5, 1
 	// tip: One of each in your pockets on every map.
 	Option "Start With One of Each", "rsqga_start", "OnOff"
+	// tip: What the sentry gun and the marine fire. True: real rounds that fly, can miss, and leave holes and dust with RSQ Ballistics. Simple: looks the same for far less work, but the hit is decided when the shot is fired. Off: instant hits.
+	Option "True Bullets", "rsqga_bullets", "RSQGA_Bullets"
 	// tip: Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out.
 	Option "Load Gadgets Early", "rsqga_load_early", "OnOff"
 	StaticText " "
@@ -46,6 +48,13 @@ OptionMenu "RSQGA_Options"
 	StaticText " "
 	// tip: Puts every RSQ Gadgets setting back to its default. Asks first.
 	RSQGAResetAll "Reset All", "Reset all RSQ Gadgets settings?"
+}
+
+OptionValue "RSQGA_Bullets"
+{
+	0, "Off"
+	1, "Simple"
+	2, "True"
 }
 
 OptionValue "RSQGA_WhoComes"

@@ -2,4 +2,5 @@
 nosave bool   rsqga_drops       = true;   // a monster you kill may leave a gadget, and one or two lie beside a map's items (drops.zs)
 nosave float  rsqga_drop_chance = 1.0;    // ... in a hundred, 0 to 25
 nosave bool   rsqga_start       = false;  // one of each in your pockets on every map
+nosave int    rsqga_bullets     = 2;      // True Bullets, what the sentry's gun head and the marine fire: 0 Off (the hit at once), 1 Simple, 2 True (sentry.zs Shoot)
 user   bool   rsqga_load_early  = true;   // the big pictures of the gadgets you carry are loaded as you get them, not at the first sight of each (hand.zs RenderOverlay)

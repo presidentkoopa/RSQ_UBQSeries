@@ -34,6 +34,8 @@ class RSQGA_Handler : EventHandler
 	// his sentry and his marine; his shots still pass his shield's wall. A blow that one of our own things struck in his name (the sentry's bullet, the
 	// mine's blast, a mite, the burning, the marine's round, the missile) is not "his own shot": those spare friends as before.
 	static clearscope bool Ours(Actor a) { return a && (a is "RSQGA_Out" || a is "RSQGA_Boom" || a is "RSQGA_Mite" || a is "RSQGA_Burn" || a is "RSQGA_Companion" || a is "RSQGA_Rocket" || a is "RSQGA_BulletRound" || a is "RSQGA_ShieldPost"); }
+	// what the sentry's gun head and the marine fire: 0 the hit at once, 1 Simple, 2 True (sentry.zs Shoot)
+	static int Bullets() { let c = RSQGA_CvKeep.Find('rsqga_bullets'); if (!c) return 2; return clamp(c.GetInt(), 0, 2); }
 	static clearscope bool OwnShot(Actor inflictor, Actor source) { return source && source.player && !Ours(inflictor); }
 
 	static bool Toast(Actor who, String text)

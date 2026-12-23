@@ -765,9 +765,16 @@ class RSQGA_Companion : Actor
 		jolt = max(jolt, 0.12);
 		A_StartSound("rsqga/comp/fire", CHAN_WEAPON, CHANF_OVERLAP, 0.75, ATTN_NORM, frandom[RSQGA_Fx](0.94, 1.06));
 		RSQGA_Casing.Toss(from + dr * 10, yaw);
-		// his round flies (sentry.zs RSQGA_BulletRound): some 20 a second, 30 at his best: a third of yours with a chaingun
+		// some 20 a second, 30 at his best: a third of yours with a chaingun. Three ways, as the sentry's gun (sentry.zs Shoot; rsqga_bullets)
 		int dmg = int(random[RSQGA_Comp](4, 8) * (1 + 0.04 * levels) + 0.5);
-		RSQGA_BulletRound.Fire(self, By(), from + dr * min(MUZZLE_X, max(0.0, far - 4)), yaw, pit, dmg);
+		int way = RSQGA_Handler.Bullets();
+		if (way >= 2) { RSQGA_BulletRound.Fire(self, By(), from + dr * min(MUZZLE_X, max(0.0, far - 4)), yaw, pit, dmg); return true; }
+		Vector3 endAt = from + dr * far;
+		if (hit) endAt = tr.HitLocation;
+		bool puff = hit && tr.HitType != TRACE_HasHitSky;
+		if (way == 1) { RSQGA_Tracer.Lite(self, By(), Muzzle(), dr, max(0.0, far - MUZZLE_X), yaw, pit, dmg, v, endAt, hit, puff); return true; }
+		RSQGA_Tracer.Fly(Muzzle(), dr, far - MUZZLE_X, yaw, pit);
+		if (hit) RSQGA_Tracer.Strike(self, By(), v, endAt, dr, yaw, dmg, puff);
 		return true;
 	}
 	// his round hit it: one in four turns on him, not on you

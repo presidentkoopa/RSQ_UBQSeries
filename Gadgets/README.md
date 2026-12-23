@@ -16,7 +16,7 @@ Things you hold, throw and put down: a sentry gun and its heads, a hologram deco
 
 | Tool | What it does |
 |---|---|
-| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. Its gun head fires real rounds you can see fly; with RSQ Ballistics they leave holes and dust. 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you. Your own shots hit it and hurt it |
+| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. Its gun head fires real rounds you can see fly; with RSQ Ballistics they leave holes and dust (True Bullets, in the options). 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you. Your own shots hit it and hurt it |
 | Missile, Flame, Shock and Gun Head | Touch one to a standing sentry, or pull the trigger near one, and it changes heads; the old head comes back to you. Put on a bare floor, a head uses the tripod of a sentry you carry, or brings its own |
 | Holo Decoy | Monsters within 1200 that see it go for it. 60 seconds in all; off does not count |
 | Shield | A wall for 35 seconds, green to red. It stops monsters and their shots. Yours go through. Thrown, its wall faces the way you threw it |
@@ -37,6 +37,7 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | Gadgets in Levels | On | Monsters sometimes leave a gadget, and a few lie next to each map's items |
 | Drop Chance | 1.0 (0 to 25) | How often, in a hundred |
 | Start With One of Each | Off | One of each in your pockets on every map |
+| True Bullets | True | What the sentry gun and the marine fire. True: real rounds that fly, can miss, and leave holes and dust with RSQ Ballistics. Simple: looks the same for far less work, but the hit is decided when the shot is fired. Off: instant hits |
 | Load Gadgets Early | On | Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out |
 | Who Comes | The Other One | Who the beacon calls |
 | His Kills Are Yours | On | The marine's kills score for you |
