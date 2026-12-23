@@ -69,7 +69,7 @@ Each mod is read properly first (its README and the code that does the thing), t
 |---|---|---|
 | F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 15:00, branch `companion-hook`, NOT TESTED. Not yet: his own hook-and-kick on a monster |
 | F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | |
-| F3 | Grenade: he carries them and throws on your word, never where you stand | |
+| F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 15:10, branch `companion-grenades`, NOT TESTED. No throwing move yet (a captured throw is wanted) |
 | F4 | Saber: a blade of his own; he bats a missile back | |
 | F5 | Melee: fists, a headlock held for your shot, an uppercut that sets up yours | |
 | F6 | Whip, Gadgets, Distance Grab: read, then decide | |
