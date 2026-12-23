@@ -552,7 +552,7 @@ class RSQTHP_Handler : EventHandler
 	// The kept parts are in the map and so in the save, and so is this list.
 	const STAT_PART = 23;        // below STAT_FIRST_THINKING (32): never ticked by the engine
 	const PART_KEEP = 256;       // more spare parts than this are removed as before
-	Array<RSQTHP_Part> partFree;
+	Array<RSQTHP_Part> partPool;
 	transient Array<RSQTHP_Part> partNew;
 	transient CVar cvPartPool;
 	bool PartPoolOn() { if (!cvPartPool) cvPartPool = RSQTHP_CvKeep.Find('rsqthp_part_pool'); return cvPartPool && cvPartPool.GetBool(); }
@@ -560,7 +560,7 @@ class RSQTHP_Handler : EventHandler
 	{
 		bool reuse = PartPoolOn();
 		RSQTHP_Part p = null;
-		while (reuse && partFree.Size() && !p) { p = partFree[partFree.Size() - 1]; partFree.Pop(); }
+		while (reuse && partPool.Size() && !p) { p = partPool[partPool.Size() - 1]; partPool.Pop(); }
 		if (p)
 		{
 			p.bInvisible = false; p.bBright = false; p.Scale = (1, 1); p.SpriteOffset = (0, 0);
@@ -576,9 +576,9 @@ class RSQTHP_Handler : EventHandler
 	void PartFree(RSQTHP_Part p)
 	{
 		if (!p) return;
-		if (!PartPoolOn() || partFree.Size() >= PART_KEEP) { p.Destroy(); return; }
+		if (!PartPoolOn() || partPool.Size() >= PART_KEEP) { p.Destroy(); return; }
 		p.bInvisible = true;
-		partFree.Push(p);
+		partPool.Push(p);
 	}
 	private void PartTick()
 	{
@@ -766,16 +766,16 @@ class RSQTHP_Handler : EventHandler
 	transient Array<Name> tlName;
 	transient Array<int> tlTic;
 	// until: the tic the mark ends (it shows while the map's clock is under it); 0: this tic and the next
-	int MarkTold(Name teller, int bits, Actor mo, int until = 0)
+	int MarkTold(Name teller, int bits, Actor mo, int endTic = 0)
 	{
 		int now = level.maptime;
-		if (until <= 0) until = now + 2;
+		if (endTic <= 0) endTic = now + 2;
 		int k = tlName.Find(teller);
 		if (k == tlName.Size()) { tlName.Push(teller); tlTic.Push(now); } else tlTic[k] = now;
 		if (!mo || bits == 0) return 1;
-		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == mo && tmBits[i] == bits) { tmTic[i] = until; return 1; }
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == mo && tmBits[i] == bits) { tmTic[i] = endTic; return 1; }
 		for (int i = tmV.Size() - 1; i >= 0; i--) if (!tmV[i] || now >= tmTic[i]) { tmV.Delete(i); tmBits.Delete(i); tmTic.Delete(i); }
-		tmV.Push(mo); tmBits.Push(bits); tmTic.Push(until);
+		tmV.Push(mo); tmBits.Push(bits); tmTic.Push(endTic);
 		return 1;
 	}
 	private bool MarkTells(Service s)

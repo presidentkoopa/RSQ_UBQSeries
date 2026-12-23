@@ -891,3 +891,16 @@ DELIVERED 07:24 his time: C:\Users\Command\Desktop\RSQTEST\RSQ_Whip.pk3 (9,655,4
 LAUNCHES USED: 10 of 20.
 STILL OPEN ON THE WHIP: the hip (old leather coil; he has been told twice, not asked again); the glow map's effect not looked at in the dark; Real Whip off not run; the perfect crack not reached; nothing by a person.
 NEXT (the queue of 10:15 UTC, items 3 to 7): build every OTHER pack changed since 23:38 of 12-22 and batch them with the 10 launches left (scan each for same-name members first: the one kind of slip the engine has found so far); time the light lists; housekeeping (CHANGELOG, README_SOURCES); Wheel's ITEMS ring; the five deep ones; deliver.
+
+## 2026-12-23 11:50 UTC (06:50 his time; earlier entries' clock times ran ahead)  THE BATCH FOR EVERYTHING WRITTEN SINCE 23:38 OF 12-22: LAUNCHES 11 TO 15
+HOW: every changed pack built (tools/build_all.py: Saber, GunCards, DistanceGrab, Wheel, Score, Melee, LaserSight, VisualRewards, Miniboss, Grenade, FnF, SlowMo, Monsters, GunBonsaiVR, ShieldSaw, Optimization, PlayLog, Graveyard, Grapple, Environment, Droplets; Ballistics by its own build.sh; FnF_FIELD = FnF; Environment_FIELD = the build whole, Environment = it without the two sky files, as on 12-22), then rig/real.sh new (his real order on Maps of Chaos, NO_OLD=1: fight with 40 monsters, 20 menus, save, next map, save). One launch finds one stage's slips.
+A SCAN BEFORE THE FIRST LAUNCH (/tmp/wp/scan.py: a field and a function of one name in one class, the slip the Whip had): found and renamed FlashFlare field.zs `card` (-> theCard, against Card()), burn.zs `unseen` (-> notSeen, against Unseen()), VisualRewards handler.zs `partFree` (-> partPool, against PartFree()).
+11 STOPPED: GunBonsaiVR core.zs: a parameter named `until`, a reserved word. Renamed endTic there and in VisualRewards handler.zs MarkTold.
+12 STOPPED: VisualRewards killrewards.zs: field `napAsk` against NapAsk() in a MIXIN class (the scan did not read mixins; it does now). Renamed napAsked.
+13 STOPPED, three at once (the function-body stage reports every pack's):
+   Ballistics truebullets.zs: "Invalid global identifier 'rsqbl_truebullets'": the setting had the same name as the class RSQBL_TrueBullets, and the class hides it. THE SETTING IS NOW rsqbl_true_bullets (CVARINFO, MENUDEF, the script; tips regenerated). The class keeps its name.
+   DistanceGrab throwcore.zs: RSQDGT_CvKeep (no such class): my restamp of 04:41 put the throw's prefix on the keeper's name. It is RSQDG_CvKeep again. (stamp.py --check cannot see this: it compares with the keeper's name taken out.)
+   Optimization (Gore) rounds.zs: "Unknown identifier 'names'": two lists declared in the class and read in a static function of it. Moved inside the function.
+14 LOADED AND RAN, with ONE ABORT in the first fight: RSQ Score tools.zs Canon "array access out of bounds. Size = 0" (my 00:23 change, tools and tags as kept numbers): a rule read for the first time registers tools, which empties the kept lists while a row was being filled list by list. Fixed: every answer worked out first (again if the registry changed meanwhile), then the row stored; the stored number is checked against the lists' length. The abort also cost that run its first save.
+15 running.
+LAUNCHES USED: 15 of 20.

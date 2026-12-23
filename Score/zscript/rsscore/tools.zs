@@ -34,6 +34,7 @@ class RSSC_ToolKeep : Service
 	Map<String, int> wAt;
 	Array<String> wCanon, wPre, wAct, wMod;
 	Array<int> wBits;
+	int regGen;                     // counts the registry's changes (KeepRegistryChanged): a row worked out across one is worked out again
 	// "tool<newline>group" -> 1 no, 2 yes (InGroup)
 	Map<String, int> gAt;
 	// a pattern step, cut up once: its id, its bits (valid, slow), the facts it wants (the ledger's C_ bits), the tags it wants
@@ -73,6 +74,7 @@ class RS_Tool play
 		if (!k) return;
 		k.wAt.Clear(); k.wCanon.Clear(); k.wPre.Clear(); k.wAct.Clear(); k.wMod.Clear(); k.wBits.Clear();
 		k.gAt.Clear();
+		k.regGen++;
 	}
 
 	// a word's row, filled from the rules the first time
@@ -80,14 +82,30 @@ class RS_Tool play
 	{
 		int i; bool ok;
 		[i, ok] = k.wAt.CheckValue(w);
-		if (ok) return i;
+		if (ok && i < k.wCanon.Size()) return i;
+		// EVERY ANSWER FIRST, THE ROW AFTER (rig, 2026-12-23: "array access out of bounds. Size = 0" from Canon, in the
+		// first fight). A rule read for the first time can register tools (bonus.zs RegisterTool), and that empties these
+		// lists (KeepRegistryChanged, above): the row was being filled list by list and a clearing in the middle left
+		// the lists of different lengths and the word's number pointing at nothing. So the answers are worked out into
+		// plain values, worked out again if the registry changed meanwhile (at most twice more), and only then put in.
+		String canon, pre, act, mod;
+		int bits;
+		for (int pass = 0; pass < 3; pass++)
+		{
+			int gen = k.regGen;
+			canon = CanonRaw(w); pre = PrefixRaw(w); act = ActionOfRaw(w); mod = ModOfRaw(w);
+			bits = (IsTagRaw(w) ? WB_TAG : 0) | (GuessRaw(w) ? WB_GUESS : 0) | (IsMeleeRaw(w) ? WB_MELEE : 0);
+			if (k.regGen == gen) break;
+		}
+		[i, ok] = k.wAt.CheckValue(w);       // (a call inside may have made this word's row already)
+		if (ok && i < k.wCanon.Size()) return i;
 		if (k.wCanon.Size() >= 4096) { k.wAt.Clear(); k.wCanon.Clear(); k.wPre.Clear(); k.wAct.Clear(); k.wMod.Clear(); k.wBits.Clear(); }
 		i = k.wCanon.Size();
-		k.wCanon.Push(CanonRaw(w));
-		k.wPre.Push(PrefixRaw(w));
-		k.wAct.Push(ActionOfRaw(w));
-		k.wMod.Push(ModOfRaw(w));
-		k.wBits.Push((IsTagRaw(w) ? WB_TAG : 0) | (GuessRaw(w) ? WB_GUESS : 0) | (IsMeleeRaw(w) ? WB_MELEE : 0));
+		k.wCanon.Push(canon);
+		k.wPre.Push(pre);
+		k.wAct.Push(act);
+		k.wMod.Push(mod);
+		k.wBits.Push(bits);
 		k.wAt.Insert(w, i);
 		return i;
 	}

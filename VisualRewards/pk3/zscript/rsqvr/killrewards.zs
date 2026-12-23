@@ -892,14 +892,14 @@ mixin class RSQ_KRBit
 	// list. It stays where it lies in the map's blocks all the while: touched, searched for and drawn as ever.
 	bool napOn;           // parked: off the engine's list, visited by the handler
 	int napAt;            // the last tic its sleeping tick was run or made up
-	transient bool napAsk;
+	transient bool napAsked;
 	transient CVar cvNap;
 	// (71 below: VanishTick's longer window, BLINK_T 70, and one: nearer its end than this a bit ticks itself. Written as
 	// a number: this is a mixin, and a constant in one is not known to load on QuestZDoom 17.3.)
 	// at the end of a sleeping tic: may the handler park it?
 	void NapAsk()
 	{
-		if (napOn || napAsk) return;
+		if (napOn || napAsked) return;
 		if (!cvNap) cvNap = RSQTHP_CvKeep.Find("rsqvr_kr_nap");
 		if (!cvNap || !cvNap.GetBool()) return;
 		if (!cvLife) cvLife = RSQTHP_CvKeep.Find("rsqgb_kr_life");
@@ -908,7 +908,7 @@ mixin class RSQ_KRBit
 		if (life > 0 && life * TICRATE - bitLife <= 71 + 4) return;
 		let h = RSQ_KRHandler(EventHandler.Find("RSQ_KRHandler"));
 		if (!h) return;
-		napAsk = true;
+		napAsked = true;
 		napAt = level.maptime;
 		h.NapRequest(self);
 	}
@@ -916,7 +916,7 @@ mixin class RSQ_KRBit
 	// 2: wake at once (the switch went off). Returns the tic of the next visit, or 0: it is back on the engine's list.
 	int NapDo(int what, int now)
 	{
-		napAsk = false;
+		napAsked = false;
 		if (what == 0) napOn = true;
 		bool wake = what == 2 || !asleep || Owner || !bSpecial || bankFor != 0 || bNoGravity || DropTime != 0
 			|| !(vel == (0, 0, 0)) || !(pos == sleepPos) || floorz != sleepFloor;

@@ -626,7 +626,7 @@ class RSQ_Dazed : Inventory
 	transient Service vrSvc;
 	transient bool vrLooked;
 	transient int vrToldUntil;     // not saved: after a load the stun is told again
-	private void TellStun(int until)
+	private void TellStun(int endTic)
 	{
 		if (!vrLooked)
 		{
@@ -635,8 +635,8 @@ class RSQ_Dazed : Inventory
 			Service s;
 			while (s = it.Next()) if (s.GetClassName() == 'RSQVR_Service') { vrSvc = s; break; }
 		}
-		if (vrSvc) vrSvc.GetInt("told.mark", "RSQTHP_MarkerGBVR", 2, until, owner);
-		vrToldUntil = until;
+		if (vrSvc) vrSvc.GetInt("told.mark", "RSQTHP_MarkerGBVR", 2, endTic, owner);
+		vrToldUntil = endTic;
 	}
 
 	void StunTold()

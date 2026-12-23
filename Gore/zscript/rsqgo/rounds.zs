@@ -661,14 +661,15 @@ class RSQGO_TracerLook : EventHandler
 {
 	// Brutal Doom's tracer classes and the definition each draws with: 1 RSQGO_RoundM, 2 RSQGO_RoundMS (its 1/3-size
 	// strong round), 3 RSQGO_RoundHMG
-	static const String NAMES[] = { "MonsterTracer", "MonsterMinigunTracer", "MonsterMinigunTracer_SlaughterFest",
-		"ShotgunguyTracer", "ShotgunguyTracer_SlaughterFest", "ZombieManTracer", "ZombieManTracer_SlaughterFest",
-		"MarineTracer", "MastermindTracer", "DecorativeTracer", "MarineStrongTracer", "HeavyMachinegunProjectile" };
-	static const int KINDS[] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3 };
-
+	// (the two lists stand inside the function: a list declared in the class itself is not known to a function of it on
+	// QuestZDoom 17.3, "Unknown identifier": rig, 2026-12-23)
 	// the look of a class: 0 not a tracer of Brutal Doom's. Asked once a class name (upkeep.zs SpawnAns).
 	static int KindOf(Name n)
 	{
+		static const String NAMES[] = { "MonsterTracer", "MonsterMinigunTracer", "MonsterMinigunTracer_SlaughterFest",
+			"ShotgunguyTracer", "ShotgunguyTracer_SlaughterFest", "ZombieManTracer", "ZombieManTracer_SlaughterFest",
+			"MarineTracer", "MastermindTracer", "DecorativeTracer", "MarineStrongTracer", "HeavyMachinegunProjectile" };
+		static const int KINDS[] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3 };
 		for (int i = 0; i < NAMES.Size(); i++)
 		{
 			Name t = NAMES[i];

@@ -270,16 +270,16 @@ class RSQFF_Flare : RSQFF_Burner
 	double slowF, baseGrav, burnClk;
 	// OUT OF SIGHT (owner 2026-12-23: "Yes"): a flare lying where no player has a line of sight to it burns with no flame, sparks or smoke; its
 	// light stays. Looked at every 8th tic of its life; in the air or still sliding it always shows.
-	bool unseen;
+	bool notSeen;
 	override bool Unseen()
 	{
-		if ((age & 7) != 0) return unseen;
-		unseen = false;
+		if ((age & 7) != 0) return notSeen;
+		notSeen = false;
 		if (bMissile || vel.xy.Length() > 0.5) return false;
-		unseen = true;
-		for (int i = 0; i < MAXPLAYERS && unseen; i++)
-			if (playeringame[i] && players[i].mo && players[i].mo.CheckSight(self, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) unseen = false;
-		return unseen;
+		notSeen = true;
+		for (int i = 0; i < MAXPLAYERS && notSeen; i++)
+			if (playeringame[i] && players[i].mo && players[i].mo.CheckSight(self, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) notSeen = false;
+		return notSeen;
 	}
 	transient Service smSvc;
 	transient bool smLooked;

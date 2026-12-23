@@ -59,7 +59,7 @@ class RSQFF_FieldAsk : Service
 	// only by the engine's own fields, so neither mod names a class of the other. One that does not (an older one) is
 	// told in text as before. The card is the map's: a new map, a new card.
 	private bool cardsAsked, cardsOk;
-	private Actor card;
+	private Actor theCard;
 	play Actor Card()
 	{
 		if (!cardsAsked)
@@ -69,14 +69,14 @@ class RSQFF_FieldAsk : Service
 			cardsOk = s && s.GetInt("torch.cards") == 1;
 		}
 		if (!cardsOk) return null;
-		if (!card)
+		if (!theCard)
 		{
 			// a loaded save brings its own card back: that one is used, so a card is never left over
 			let it = ThinkerIterator.Create("RSQFF_FieldCard");
-			card = Actor(it.Next());
-			if (!card) card = Actor.Spawn("RSQFF_FieldCard", (0, 0, 0));
+			theCard = Actor(it.Next());
+			if (!theCard) theCard = Actor.Spawn("RSQFF_FieldCard", (0, 0, 0));
 		}
-		return card;
+		return theCard;
 	}
 }
 

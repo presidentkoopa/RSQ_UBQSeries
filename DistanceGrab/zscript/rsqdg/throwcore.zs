@@ -431,7 +431,7 @@ class RSQDGT_Throw play
 	// ---- the rig's log: one line a release, only with the throw rig's probe loaded (tools/throwrig)
 	static void Log(PlayerPawn pmo, int h, String what, double readMps, double leaveMps)
 	{
-		if (!RSQDGT_CvKeep.Find("tpr_on")) return;
+		if (!RSQDG_CvKeep.Find("tpr_on")) return;
 		Console.Printf("RSQTHROW RSQDGT t%d hand %d %s read %.2f leave %.2f", pmo ? pmo.Level.maptime : 0, h, what, readMps, leaveMps);
 	}
 }

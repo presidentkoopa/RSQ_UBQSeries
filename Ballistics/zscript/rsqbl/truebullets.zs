@@ -3,7 +3,7 @@
 // else"). Until tonight a player's flying round was each weapon set's own (their playerrounds.zs, RSQ_PlayerRound), and nothing of his that was not
 // a gun in his hand had one. The round here is that round: the weapon sets' flying round grew out of the owner's RS_Ballistics, as this mod did.
 //
-// rsqbl_truebullets, "True Bullets" (owner: "it should be TrueBullet: On, Simple, True and our tooltip can explain. simple should be your optimization
+// rsqbl_true_bullets, "True Bullets" (owner: "it should be TrueBullet: On, Simple, True and our tooltip can explain. simple should be your optimization
 // of it"; the first of the three is read as Off, from "toggle them off, lite, or True"):
 //   2 TRUE    The shot is called off before it is traced (WorldHitscanPreFired may: returning true makes the attack return) and a round flies in its
 //             place along the shot's own line. Each tic it traces its next step, as its shooter. When something is within the step it DELIVERS: the
@@ -153,7 +153,9 @@ class RSQBL_TrueBullets : EventHandler
 	static int Way()
 	{
 		if (!rsqbl_on) return 0;
-		return clamp(rsqbl_truebullets, 0, 2);
+		// (the setting is rsqbl_true_bullets, with the second underscore: a setting named as this class is named is hidden
+		// by the class, and the engine then calls it an invalid global identifier: rig, 2026-12-23)
+		return clamp(rsqbl_true_bullets, 0, 2);
 	}
 
 	// a weapon set that still flies its own round is doing it
