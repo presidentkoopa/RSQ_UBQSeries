@@ -1,4 +1,4 @@
-# HANDOFF: the avatars, 2026-12-22 23:55. Branch `avatar-armlayer-vanilla-not-tested`, NOT main
+# HANDOFF: the avatars, 2026-12-23 01:40. Branch `avatar-armlayer-vanilla-not-tested`, NOT main
 
 ## THE RULE THIS SESSION BROKE. Read it before anything else
 **A file is missing: STOP and tell him. Do no work until he has answered.** doom2.wad, a wad, a mod, a pack, anything. No stand-in (Freedoom does not
@@ -10,7 +10,7 @@ Freedoom anyway. His doom2.wad is on his PC under `E:\DOOMWork`.
 still true of everything below that this session did not touch: the bodies are stiff pieces, the wrist is two pieces with a ball in the gap (he hates
 the balls), the Tactical Rig was changed without asking (commit a1216cbea3, on main; do not touch that mod unless he asks).
 
-## What this session did. Two packs, both in RSQ_VanillaDoomGuns `pk3/` on that branch and in his Desktop `WEAPONTEST` folder
+## What this session did. Three packs, both in RSQ_VanillaDoomGuns `pk3/` on that branch and in his Desktop `WEAPONTEST` folder
 Both are 0.99.3 patched (`avatar/arms_pack.py` there; no rebuild), checked on the rig in PC order and Quest order, on HIS doom2.wad (from 19:01 on;
 Arms Test 1 was first built and checked on Freedoom, against the rule above).
 
@@ -30,6 +30,17 @@ above the other and reversed, posed like they're climbing a pole"). NOT seen by 
   the rig, PC and Quest order, left-handed too). In Arms Test 1 the body's stiff own hand was put there: his two hands on a pole.
   The engine mirrors what a LEFT hand holds (hw_vrmodes.cpp 468): that is why the kept hand's block has Scale 1 1 1.
 - The gloves are still there (VR Hands in the menu, or the avatar off). With them the arm does not go to the gun, and nothing is doubled.
+
+**Arms Test 3: what he said at 01:01 on 12-23 after wearing Test 2** ("better"; "i can still see inside of my wrists when i move my hands around why
+aren't the wrists just solid?"). NOT seen by him yet.
+- What was open: the set's gauntlets (three open ends at the wrist, the cuff 4.4 cm across; forge2/suit.py leaves them), the mouths of both marines'
+  sleeves, both ends of the upper arms. A held model is drawn one-sided, so through an open end you see the floor. `avatar/solid.py` closes every one
+  in the pack's models (258 ends in 68 models, none left open) with a lid in its own rim's colour, as `tools/wrist.py` does for the body's own hands.
+- Doomguy's sleeve had no wrist in it (`"wrist": false`: his glove ran up inside). It has one now, 3 cm, inside the gauntlet's cuff from every side.
+  At 4.1 cm it stood out beside the hand as a ball: do not make it bigger.
+- **The rig could not show the hole before or the lid after**: from the head's place the sleeves cover the wrist in every pose tried. The models were
+  checked, not the picture. His headset is the only test of this one.
+- The repo's own models are not touched (`Avatar/models`): the lids are put on when a pack is patched.
 
 **Not done from the build's side:** Forge2's own repo has none of the kit changes, and the forge's `gun.py` does not make Doomguy's hands or the
 off-hand wrists: a set built again has to go through `arms_pack.py` again. `port.py --check --all` will call the other packs out of date.
@@ -51,7 +62,7 @@ off-hand wrists: a set built again has to go through `arms_pack.py` again. `port
 - Not checked: a headset, a Quest's speed, a netgame, a map's mirror, the long weapon checks. The repo's pictures are Freedoom's (Arms Test 1 only).
 
 ## What he has agreed to next, in order
-1. He wears Arms Test 2 and says. The wrist's picture as it is now went to him with it (both marines, bent hard).
+1. He wears Arms Test 3 and says whether he still sees into a wrist, and from where.
 2. Only then the wrist, pictures before a pack. What was found on the way, 2026-12-22:
    - The gauntlet ends AT the wrist joint: its open rim is 4.4 cm in radius and within 7 mm of the joint on every gun (the pack's models). A sleeve bent
      about that joint has the ball's own shape on the outside. So the ball is not the wrong shape; what is wrong with it is its size against the
