@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Gun Bonsai VR is ONE pack now: Gun Bonsai 0.10.6 is inside it (your word, 22:29; rig-run on your doom2.wad, not headset tested)
+
+- `RSQ_GunBonsaiVR.pk3` now holds Gun Bonsai 0.10.6 itself (your own `4.01-GunBonsai-0.10.6.pk3`, byte for byte) with the VR patch laid over it. **Take `4.01-GunBonsai-0.10.6.pk3` out of your load order and load only `RSQ_GunBonsaiVR.pk3`.** With both loaded the game stops (every class would be there twice).
+- Nothing of either was changed to do it: the same scripts, menus, settings and names. A save made with the two separate packs loads on the one pack.
+- ToxicFrog's licence and his README, changelog and notes are in the pack (`COPYING.GunBonsai.md`, `README.GunBonsai.md`, ...).
+- Also by your word: NO GRAY VOXELS (you looked, 22:29). The twelve "redraw the tinted effect" calls in the reports are dropped; those effects stay exactly as they are.
+
 ## 2026-12-22 RSQ Melee: the Boxing Gloves leftover is out (your answer, 21:35; rig-run on your doom2.wad, not headset tested)
 
 - The separate "Boxing Gloves" switch had been out of the game since 12-15 (no menu row, the code held it off), but its setting `rsqml_boxing` and its path were still in the pack. Both are gone. Slappers Only wears the gloves as before. Nothing changes in play.
