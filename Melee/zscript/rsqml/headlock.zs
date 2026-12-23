@@ -496,7 +496,7 @@ class RSQML_Headlock : StaticEventHandler
 	// a blow the holder lands on the monster he is holding bleeds again -- the hit's own blood (SpawnBlood +
 	// TraceBleed, as the F.E.A.R. window does) -- sized by 0.3 of the blow on the first, 0.6 on the second, and a
 	// full second set from the third (the engine scales blood and wall splats by the damage it is given).
-	override void WorldThingDamaged(WorldEvent e)
+	void MlDamaged(WorldEvent e)      // called by RSQML_Shove.WorldThingDamaged, the mod's one hit hook (shove.zs)
 	{
 		let t = e.Thing;
 		if (!t || e.Damage <= 0) return;

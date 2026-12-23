@@ -645,7 +645,20 @@ class RSQML_Shove : StaticEventHandler
 		return found && slot >= 3;
 	}
 
+	// ONE HIT HOOK (work order item 2; codereads/Melee.md step 6: "one spawn hook, one hit hook, one replacement check").
+	// The mod had two listeners for every hit on anything: this one and the Headlock's, called by the engine in that
+	// order (MAPINFO's; the two handlers between them listen to no hit). The engine calls this one now and it calls the
+	// Headlock's after its own. The spawn hook is one since 2026-12-22 (gloves.zs), the replacement check always was
+	// (slappers.zs).
+	private transient RSQML_Headlock hitHl;
+	private transient bool hitGot;
 	override void WorldThingDamaged(WorldEvent e)
+	{
+		MlDamaged(e);
+		if (!hitGot) { hitGot = true; hitHl = RSQML_Headlock.Get(); }
+		if (hitHl) hitHl.MlDamaged(e);
+	}
+	void MlDamaged(WorldEvent e)
 	{
 		// BD22 VR Reloaded's own butt strike landing (its KickAttack: damage type Kick, from you): Pistol Whip's mark
 		if (bdq && e.DamageType == 'Kick' && e.Thing && e.Thing.bIsMonster && e.Thing.health > 0 && PlayerPawn(e.DamageSource))
