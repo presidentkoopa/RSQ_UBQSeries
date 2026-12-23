@@ -125,8 +125,10 @@ class RSQFF_Burner : Actor
 			}
 		}
 		Lamp();
-		Particles();
+		if (!Unseen()) Particles();
 	}
+	// nobody can see it: no flame, sparks or smoke are made (RSQFF_Flare: a flare lying out of every player's sight)
+	virtual bool Unseen() { return false; }
 
 	// THE ONE LIGHT, re-set only on a flicker step (A_AttachLight replaces the light of the same name)
 	void Lamp()
@@ -266,6 +268,19 @@ class RSQFF_Flare : RSQFF_Burner
 	// flight (speed x w, gravity x w squared, its tumble and its slide), and its burn (one burn tic per tic of world time)
 	// at it. SlowMo's "your own missiles slow too" (rsqsm_slow_own) off: a flare is yours and stays at full speed.
 	double slowF, baseGrav, burnClk;
+	// OUT OF SIGHT (owner 2026-12-23: "Yes"): a flare lying where no player has a line of sight to it burns with no flame, sparks or smoke; its
+	// light stays. Looked at every 8th tic of its life; in the air or still sliding it always shows.
+	bool unseen;
+	override bool Unseen()
+	{
+		if ((age & 7) != 0) return unseen;
+		unseen = false;
+		if (bMissile || vel.xy.Length() > 0.5) return false;
+		unseen = true;
+		for (int i = 0; i < MAXPLAYERS && unseen; i++)
+			if (playeringame[i] && players[i].mo && players[i].mo.CheckSight(self, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) unseen = false;
+		return unseen;
+	}
 	transient Service smSvc;
 	transient bool smLooked;
 	double WorldW()

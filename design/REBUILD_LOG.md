@@ -804,3 +804,12 @@ THE QUEUE, in this order:
    6. The five deep ones (Miniboss: one legendary pass, powers as bits, the kiosk asleep while shut; Score: one blow record and tags as numbers, bonuses sorted by kind of kill), written and checked with runs.
    7. Deliver the checked packs to C:\Users\Command\Desktop\RSQTEST (the one folder he named; pk3 files only).
 PARKED, his word, do not touch: RSQ Gadgets beyond "3 of each" (heads in the fist; the Start Fight tie-ins "Decide later"; a Gun Bonsai branch for the sentry, long term).
+
+## 2026-12-23 10:35 UTC  QUEUE 1, THE SMALL CARD ANSWERS. WRITTEN, NOT BUILT, NOT RUN
+
+   FLASH AND FLARE: rsqff_fl_cone and rsqff_fl_hot true in CVARINFO; handler.zs Migrate version 9 turns both on once for a setup that has them off; README rows. FLARES OUT OF SIGHT (burn.zs Unseen): a flare at rest that no player has a line of sight to (looked at every 8th tic) makes no flame, sparks or smoke; the light stays.
+   GADGETS: rsqga_start true; Equip gives up to three of each (START_EACH; the teleporter, the red remote, the ball and the beacon come as one); menu "Start With Three of Each"; README. THE MOD IS PARKED from here.
+   GRENADE: rsqgn_blast_quality ships 0 (Fancy).
+   LASER SIGHT: models/rsqls/rslsseg.md3 and .png, sprites RSLRA0 and RSLVA0 deleted; MODELDEF.txt is the generator's header alone; gen_assets.py no longer makes them; the two stub classes show TNT1.
+   Tips regenerated for FlashFlare, Gadgets, Grenade.
+   NEXT: queue 2, the Castlevania whip.
