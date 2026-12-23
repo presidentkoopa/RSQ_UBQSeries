@@ -140,13 +140,30 @@ class RSQWP_Whip : EventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (e.Player < 0 || e.Player >= MAXPLAYERS || !playeringame[e.Player]) return;
-		if (e.Name ~== "rsqwp_hp0" || e.Name ~== "rsqwp_hp1")
+		// BOTH HANDS IN ONE EVENT (work order item 14, 2026-12-23; codereads/Whip.md step 4): each frame sent one event a
+		// hand, and every event is handed to every handler of every mod. One event carries both now: each axis's two
+		// numbers (main hand low, off hand high) at the same 1/256 of a unit, 16 bits each (+-128 units, past any arm's
+		// reach; HP_NONE: that hand had no pose this frame, as when it was not sent).
+		if (e.Name ~== "rsqwp_hp")
 		{
-			int j = e.Player * 2 + (e.Name ~== "rsqwp_hp1" ? 1 : 0);
-			hpRel[j] = (e.Args[0] / 256.0, e.Args[1] / 256.0, e.Args[2] / 256.0);
-			hpTic[j] = level.maptime;
+			for (int hh = 0; hh < 2; hh++)
+			{
+				int x = HpGet(e.Args[0], hh), y = HpGet(e.Args[1], hh), z = HpGet(e.Args[2], hh);
+				if (x == HP_NONE || y == HP_NONE || z == HP_NONE) continue;
+				int j = e.Player * 2 + hh;
+				hpRel[j] = (x / 256.0, y / 256.0, z / 256.0);
+				hpTic[j] = level.maptime;
+			}
 		}
 	}
+
+	const HP_NONE = -32768;
+	static clearscope int HpGet(int packed, int hand)
+	{
+		int v = (hand ? (packed >> 16) : packed) & 0xFFFF;
+		return v >= 0x8000 ? v - 0x10000 : v;
+	}
+	static clearscope int HpPut(int lo, int hi) { return (lo & 0xFFFF) | ((hi & 0xFFFF) << 16); }
 
 	// The whip comes into a hand (weapon.zs Tend): out of the hand coiled, a short tail hanging.
 	void Start(int i, PlayerPawn pmo, int hand)
@@ -279,7 +296,8 @@ class RSQWP_Whip : EventHandler
 		if (msN >= 70)
 		{
 			if (rsqwp_debug == 3) Console.Printf("T_WPWMS t%d mean %.3f max %.3f ms over %d tics (sim %.3f, sweeps %.3f, draw %.3f; asleep %d whip-tics)", level.maptime, msSum / msN, msMax, msN, msSim / msN, msCol / msN, msDraw / msN, slpN);
-			msSum = 0; msMax = 0; msN = 0; msSim = 0; msCol = 0; msDraw = 0; slpN = 0;
+			if (rsqwp_debug == 3) Console.Printf("T_WPWALL t%d wall traces made %d, skipped %d (no line near the link's move)", level.maptime, nbStatTrace, nbStatSkip);
+			msSum = 0; msMax = 0; msN = 0; msSim = 0; msCol = 0; msDraw = 0; slpN = 0; nbStatTrace = 0; nbStatSkip = 0;
 		}
 	}
 	double msSum, msMax, msSim, msCol, msDraw;
@@ -404,7 +422,7 @@ class RSQWP_Whip : EventHandler
 	// rendered frame from the INTERPOLATED eye, view bob included (hw_openxrdevice.cpp: CenterEyePos.Z + the
 	// controller's height); input.zs found the same for climbing. So the machine with the hands measures each frame
 	// the controller against that same frame's eye (RenderEvent.ViewPos: height) and against the pawn (flat), and
-	// sends it (rsqwp_hp0 / rsqwp_hp1, 1/256 unit); the whip puts it back on the pawn and its steady eye height
+	// sends it (rsqwp_hp, both hands in one event, 1/256 unit); the whip puts it back on the pawn and its steady eye height
 	// (SteadyEye: no bob, no step dip, no interpolation). Without a fresh one (2 tics), the engine's pose as before.
 	Vector3 hpRel[NW];
 	int     hpTic[NW];
@@ -434,6 +452,10 @@ class RSQWP_Whip : EventHandler
 		int pn = consoleplayer;
 		if (wstate[pn * 2] == ST_IDLE && wstate[pn * 2 + 1] == ST_IDLE) return;
 		if (mo.AttackPos == mo.OffhandPos) return;      // the collapsed pose (a menu, a save): never a hand
+		int px[2];
+		int py[2];
+		int pz[2];
+		bool any = false;
 		for (int hand = 0; hand < 2; hand++)
 		{
 			Vector3 h = hand == 0 ? mo.AttackPos : mo.OffhandPos;
@@ -443,9 +465,14 @@ class RSQWP_Whip : EventHandler
 			// hung the hand on, as the series' HandSync does since 264493242. OpenXR (Quest): the pawn's X/Y as before.
 			Vector3 ref = OpenVR() ? e.ViewPos : (mo.pos.x, mo.pos.y, e.ViewPos.z);
 			Vector3 rel = h - ref;
-			if (abs(rel.x) > 200 || abs(rel.y) > 200 || abs(rel.z) > 200) continue;
-			EventHandler.SendNetworkEvent(hand ? "rsqwp_hp1" : "rsqwp_hp0", int(rel.x * 256), int(rel.y * 256), int(rel.z * 256));
+			int x = int(rel.x * 256), y = int(rel.y * 256), z = int(rel.z * 256);
+			// (it was 200 units: both are past any arm's reach, and a hand that far is not a hand)
+			if (abs(x) > 32767 || abs(y) > 32767 || abs(z) > 32767) { px[hand] = HP_NONE; py[hand] = HP_NONE; pz[hand] = HP_NONE; continue; }
+			px[hand] = x; py[hand] = y; pz[hand] = z;
+			any = true;
 		}
+		// both hands in one event (NetworkProcess has the why)
+		if (any) EventHandler.SendNetworkEvent("rsqwp_hp", HpPut(px[0], px[1]), HpPut(py[0], py[1]), HpPut(pz[0], pz[1]));
 	}
 
 	// QuestZDoom 17.3's VR_OPENVR (hw_vrmodes.h): PCVR through SteamVR
@@ -1214,6 +1241,49 @@ class RSQWP_Whip : EventHandler
 	// Floors, ceilings and walls, swept from where each link was at the start of the tic. The coil's links are the
 	// handle's (held in the hand): not swept. 2026-11-27 (owner: "exactly" two moves, "i want to tone this thing down"):
 	// the thong meets no thing any more -- no sting on what it passes through, no edge to catch.
+	// WALLS BY NEIGHBORHOOD (work order item 14, 2026-12-23; codereads/Whip.md step 2: "gather the lines near the whip once
+	// a tic, skip the traces if there are none"). Every free link that moved traced its own move against the map, up to
+	// 25 traces a tic, in the open too. A wall trace can only stop at a wall line its move crosses (floors and ceilings
+	// it crosses are passed over below, and it sees no actors), so the map's lines round this tic's whole whip are
+	// gathered once (the box of every free link's move, a unit wider each way), and a link is traced only when its own
+	// move's box touches one of their boxes. No line near: no trace, and the same result the trace would have given.
+	transient Array<double> nbL, nbR, nbB, nbT;     // the gathered lines' boxes (left, right, bottom, top)
+	transient int nbStatSkip, nbStatTrace;          // traces skipped and made (Debug 3's line)
+	private void WallsNear(int o, int kc)
+	{
+		nbL.Clear(); nbR.Clear(); nbB.Clear(); nbT.Clear();
+		double x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30, z0 = 1e30;
+		for (int k = kc + 1; k < NP; k++)
+		{
+			Vector3 m = ToMap(wp[o + k]);
+			Vector3 m0 = wt[o + k];
+			x0 = min(x0, min(m.x, m0.x)); x1 = max(x1, max(m.x, m0.x));
+			y0 = min(y0, min(m.y, m0.y)); y1 = max(y1, max(m.y, m0.y));
+			z0 = min(z0, min(m.z, m0.z));
+		}
+		if (x1 < x0) return;
+		x0 -= 1.0; y0 -= 1.0; x1 += 1.0; y1 += 1.0;
+		double r = max(x1 - x0, y1 - y0) * 0.5;
+		let it = BlockLinesIterator.CreateFromPos(((x0 + x1) * 0.5, (y0 + y1) * 0.5, z0), 1.0, r);
+		while (it.Next())
+		{
+			Line l = it.CurLine;
+			double lx0 = min(l.v1.p.x, l.v2.p.x), lx1 = max(l.v1.p.x, l.v2.p.x);
+			double ly0 = min(l.v1.p.y, l.v2.p.y), ly1 = max(l.v1.p.y, l.v2.p.y);
+			if (lx1 < x0 || lx0 > x1 || ly1 < y0 || ly0 > y1) continue;
+			nbL.Push(lx0); nbR.Push(lx1); nbB.Push(ly0); nbT.Push(ly1);
+		}
+	}
+	private bool WallNearMove(Vector3 a, Vector3 b)
+	{
+		int n = nbL.Size();
+		if (n == 0) return false;
+		double x0 = min(a.x, b.x) - 1.0, x1 = max(a.x, b.x) + 1.0, y0 = min(a.y, b.y) - 1.0, y1 = max(a.y, b.y) + 1.0;
+		for (int q = 0; q < n; q++)
+			if (!(nbR[q] < x0 || nbL[q] > x1 || nbT[q] < y0 || nbB[q] > y1)) return true;
+		return false;
+	}
+
 	bool Collide(int i, PlayerPawn pmo, int hand)
 	{
 		int o = i * NP;
@@ -1222,6 +1292,7 @@ class RSQWP_Whip : EventHandler
 		int nStop = 0;
 		int kc = int(cp[i]);
 		for (int k = 0; k < NP; k++) stopped[k] = k <= kc;
+		WallsNear(o, kc);
 		for (int k = kc + 1; k < NP; k++)
 		{
 			Vector3 m = ToMap(wp[o + k]);
@@ -1229,8 +1300,10 @@ class RSQWP_Whip : EventHandler
 			WallClear(o + k, m);
 			Vector3 mv = m - m0;
 			double ml = mv.Length();
-			if (ml > 0.5)
+			if (ml > 0.5 && !WallNearMove(m0, m)) nbStatSkip++;
+			else if (ml > 0.5)
 			{
+				nbStatTrace++;
 				Vector3 dir = mv / ml;
 				bool any = tr.Trace(m0, level.PointInSector(m0.xy), dir, ml + 0.5, 0, RSQWP_Tracer.WALLMASK, true, pmo);
 				// a floor or a ceiling crossed: the sub-steps already met it (flo/cei) and the clamp below puts the link on
