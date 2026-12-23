@@ -36,8 +36,7 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
 ## Where it lives. His word, 06:06: "just get him into the fucking series he isn't a fucking gadget"
 - **On `main`**: folder `Companion/`, pack `pk3/RSQ_Companion.pk3`, prefix `RSQCO_` / `rsqco_`. In `tools/build_all.py`,
   `build_all.sh`, `tools/rsmenu/gen_rsmenu.sh` and `rstips.py`; `WHO_OWNS_WHAT.md`; the series README. `menutool.py check` OK.
-- Branch `companion-not-tested` is merged and unused. **His to look at:** the tips, README, order icons and sounds are this lane's; no title art.
-- **Reminders** were his ask at 06:07. The last one was cancelled at 09:10 when he stopped the work. Set none until he says go.
+- **Reminders** were his ask at 06:07; the last was cancelled 09:10 when he stopped the work: set none until he says go. The tips, README, order icons and sounds are this lane's own and unapproved; no title art. Branch `companion-not-tested` is merged, unused.
 
 ## The rig, as brought up in this session (how to drive it: `docs/SKILL_rsq-qzd17-rig.md`, and the saved skill rsq-qzd17-rig)
 - His IWADs are his and are not in the repo: `doom2.wad` from `E:\DOOMWork` (md5 `25e1459ca71d321525f84628f45ca8cd`), `doom.wad`,
@@ -135,8 +134,7 @@ systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK
   has still not fired on a real trail); a fight (5 shots, 5 kills); doom2 MAP01 and doom E1M1 with monsters: no ladder rung.
 
 ## Next, in order. His word 07:41: "WHAT THE FUYCK IS THIS GOOD FOR UNTIL MORE IS BUILT?" BUILD FIRST; sweep after a batch
-1. NOTHING until the two replies above. Then what the report says. His feet at speed: three ways in `docs/MOVEMENT_SOURCES.md`.
-2. Checks no report can change, offered 09:12 and NOT started: a save and load, the first marine's body, the 24-map run.
+1. NOTHING until the two replies above. Then what the report says. His feet at speed: three ways in `docs/MOVEMENT_SOURCES.md`. Checks no report can change, offered 09:12, NOT started: a save and load, the first marine's body, the 24-map run.
 3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.
 4. **His guns as data, then Forge2's guns, a loadout, GBOVR: `docs/WEAPONS_PLAN.md`** (his word 08:15, on Vortex's weapon slot
    system). In a fight: cover, backing off from what is too big, a reload. His target marked while DOWN; a voice.
