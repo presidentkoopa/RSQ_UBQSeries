@@ -1,9 +1,24 @@
-# HANDOFF: the avatars, 2026-12-23 07:20. On main. VANILLA DOOM VR IS CLOSED AT 0.99.6 (his word, 06:29): do not add to it unless he asks
+# HANDOFF: the avatars, 2026-12-23 09:25. On main. VANILLA DOOM VR IS CLOSED AT 0.99.6 (his word, 06:29): do not add to it unless he asks
 
 **Where it stands.** He wore the arms and hands: 01:37 "It isn't RS Avatar but it is shocking good for QZD"; 07:05 "wrist closed lets keep goi9ng".
 - **Vanilla Doom VR 0.99.4 to 0.99.6 were made by the Forge 2 lane overnight**, packed with `guns/with_avatar.py`, which dresses the pack (below). Its kit
   has the guest and Suit 3/4 now (Forge2 `forge2/kit`, read 07:10). This lane released nothing under a plain number and must not: the numbers are theirs.
-- **What "keep going" is has to come from him**: Vanilla is closed, and he has not said what looks wrong below the shoulders. Asked 07:20.
+- **THE JOB NOW IS THE REST OF THE MARINE (his word, 07:20: "get the rest of the fuckin marine in the fucking game before moving the fuck on").**
+  Asking him "which part next" made him angry: do the body, do not ask what to do.
+- **BODY TEST 1 IS WITH HIM, NOT WORN YET (09:25): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.6_Body_Test_1.pk3`.** His 0.99.6 (he uploaded it; it is in no
+  repo, 330 MB) with four avatar files put in by `Avatar/tools/into_pack.py <pack> <out> CVARINFO.txt MENUDEF.txt language.rstips zscript/rsqav/handler.zs`.
+  No weapons were built. **The source is NOT on main: branch `avatar-armlayer-vanilla-not-tested`** (main merged in, then two commits). To main when he has worn it.
+  - What was wrong in 0.99.6: looking down, the torso faded to a fifth and all there was to see was two open thigh tops. Why it was faded: these chests
+    are 22 to 24 cm deep in front of the neck and the eyes come 22 cm forward looking down, so the eyes were over the chest's open top, looking into it.
+  - What it does: the torso, collar, hips and legs stand `rsqav_torso_lookback` (12) cm further back as the head goes from 10 to 35 degrees down, and
+    the torso no longer fades (`rsqav_torso_lookfade` 1; the old `rsqav_torso_fade` is not read, a saved 0.2 would hide the new default). Menu: Fit,
+    "Step Back Looking Down", "Torso Fades To". You look down the FRONT of a solid chest: chest, belt, thighs, boots.
+  - The SHOULDERS and the HOLSTERS do not step back (handler.zs SolveBody `sh`, SolveFrame `of`). With them stepped back Doomguy's 50 cm arm ran out
+    12 cm sooner, the left elbow came apart (42 mm, worst 104, against 18) and the arm's learned fit would have grown; a holster 12 cm behind his hip
+    is a reach behind him. So looking down, a holster sits about 12 cm in front of the marine's hip. He has not seen that: ask after he has worn it.
+  - Ran on the rig, not in a headset, real doom2.wad, both marines: pictures at 20, 50, 70, 72, 85, 89 degrees down, crouched, head turned and tilted;
+    arms looking down measure the same as 0.99.6 to 0.1 mm (PC order and Quest order); looking level the picture is 0.99.6's; no script errors.
+    NOT checked: the menu rows on screen, a netgame, the other four bodies and BD22 (same script, their chests are other depths), mirrors, Quest speed.
 **His word, 2026-12-23 01:37, after wearing it: "It isn't RS Avatar but it is shocking good for QZD." 01:38: "i want this permanent, whatever we have
 to do, and from here we do the rest of the body".** So the branch's scripts and docs are on main (this commit). Which test pack he had on when he said
 it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids perhaps not yet.
@@ -14,7 +29,7 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
 - **Packing keeps it now.** RSQ_VanillaDoomGuns `guns/with_avatar.py` dresses the pack (`avatar/dress.py`: Doomguy's hands, the other hand's wrists,
   the kept hand, the lids), all out of the pack itself. Arms Test 3 was built again through it: the same but for what RSQ_Avatar.pk3 has changed.
   It takes a set whose kit has the guest and an RSQ Avatar pack with main's scripts (it stops and says which is missing).
-- **The rest of the body: he asked for it at 01:38 and has not said what looks wrong there.** Two things were tried or weighed, and neither is in a pack:
+- **The rest of the body, before Body Test 1.** Two things were tried or weighed, and neither is in a pack:
   lids on the torso and legs made it WORSE (a piece in the world is drawn from both sides, so an open end shows its own inside, and a lid is a flat
   patch under the faded torso; `solid.py` says so and leaves them out). And drawing the torso and legs as held layers would gain little: the engine
   already moves a world piece every frame between tics, and it would draw the body over the world. What lags is the script's one tic behind the head.
