@@ -51,6 +51,10 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
 
+WHAT HE THROWS YOU (zscript/rsqco/share.zs)
+  The throw is the Carnegie Mellon clip 143_20 above. What flies is the game's own: the ammo class of the gun in your
+  hands, and Doom's Stimpack (id Software), or what the loaded mods put in their place. Nothing is drawn for it.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2

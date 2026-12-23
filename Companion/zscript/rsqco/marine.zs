@@ -664,7 +664,12 @@ class RSQCO_Marine : Actor
 			int k = ammoKind.Find(nm);
 			int have = leader.CountInv(at);
 			if (k == ammoKind.Size()) { ammoKind.Push(nm); ammoSeen.Push(have); continue; }
-			if (have > ammoSeen[k]) { GiveInventory(at, have - ammoSeen[k]); Say(String.Format("KIT %d %s, as you picked up; he has %d", have - ammoSeen[k], nm, CountInv(at))); }
+			if (have > ammoSeen[k])
+			{
+				int up = have - ammoSeen[k];
+				up -= ShareBack(nm, up);                            // what he threw you is not a pickup of yours (share.zs)
+				if (up > 0) { GiveInventory(at, up); Say(String.Format("KIT %d %s, as you picked up; he has %d", up, nm, CountInv(at))); }
+			}
 			ammoSeen[k] = have;
 		}
 	}
@@ -1231,6 +1236,7 @@ class RSQCO_Marine : Actor
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
+		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
