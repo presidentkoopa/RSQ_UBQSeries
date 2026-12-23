@@ -779,3 +779,28 @@ LESSON: I pitched attack events as a new system with an alarm and a timer. RSQ M
    THE SENTRY'S KILLS (sentry.zs kills, Struck, Count, KILL_UNIT; out.zs Boom.Go's last argument; RSQGA_Burn.lit): counted from the gun head (both ways of its shot), the missile's blast, the flame, the burning, the shock and its pool, a cooked-off barrel. Kept in the tool's number when it is taken back (times 10000, over the health and the head). Shown as RSQ VisualRewards' held word over it.
    FOR LATER, HIS WORDS, NOT NOW: a Gun Bonsai branch for the sentry.
    WRITING IS CAUGHT UP. Nothing is built or run. Left for his word: what Gadgets adds to the Start Fight card's fight; the sentry pictures both ways (needs packs); building and checking everything written since 23:38 of 12-22.
+
+## 2026-12-23 10:15 UTC (05:15 his time)  HIS ORDERS AND CARD ANSWERS, THE QUEUE. READ THIS FIRST AFTER ANY BREAK
+
+(The times on the Gadgets entries above, from "08:21" on, ran ahead of the clock again; this one is from his message times.)
+HIS WORDS (05:00): "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain form.  get housekeeping done. forget gadgets for now the mod is parked. what older parked choiuces why the fuck do you not fucking tell me this shit you fuck."
+LESSON: parked choices are told to him as a list AND put to him as cards the same turn, not left in the log.
+CHECKS (05:14): "you are cleared for batched checks, if you launch more than 20 times, stop and tell me why". So: packs may be built, the engine may be launched for batched checks, AT MOST 20 LAUNCHES, then stop and tell him why. Count every launch here.
+CARDS ANSWERED:
+   Gray voxels: "i haven't seen them go grey and i did the ammo beam thing, and i want that FnF shit on by default, the flaregun and flashlight go into our gadgets wheel, off of the avatar, the shieldsaw can live in there too. i'll figure oujt what to do with the gadgets later but just start us with 3 of them each and we'll call the mod done for now."
+     = NO gray-voxel redraws (closed). Flash and Flare's Show Cone and Beam Hotspot ON by default. The flare gun, the flashlight and the ShieldSaw go on the Wheel's ITEMS ring ("our gadgets wheel"), off the Avatar (Avatar/ is another session's: leave a note for it, do not edit it). Gadgets: start with 3 of each, then the mod is done for now (PARKED).
+   Saber trails: "Build both, I compare" (a switch; ships on specks).   Flares out of sight, no flame, sparks or smoke: "Yes".   Wheel: "Drop mods I do not play" (only that one of the three).
+   Light lists: "explain hjow", then "how much time do i save oin load": NOT KNOWN, never timed. Time it in the batched checks and tell him; nothing split until he says.
+   Melee pose messages: "Leave it" (closed).   Laser Sight's arc model and ring picture files: "Yes, delete them".   Grenade Blast Quality ships on: "Fancy".
+   The five deep ones in Miniboss and Score: "Do them when runs are allowed" (runs are allowed now: they are on the queue, last).
+   Environment's four start-up lines: "leave them," (closed).   Tier lights: no pick given (his answer was the clearance): the two packs stand.
+STILL NOT PUT TO HIM: the gore switch (his yes of 12-22: "build it and show me ... dig deep for a workaround"): my notes do not say what it was to switch; find it in the lighting notes before saying a word about it. Saber color by skin (needs runs).
+THE QUEUE, in this order:
+   1. The small card answers: FnF defaults on; Gadgets start with 3 of each; flares out of sight; Laser Sight's two art files out; Grenade ships Fancy.
+   2. RSQ Whip takes RSQ Castlevania's whip, the chain form: mesh, logic, sound (/home/claude/rsq_castlevania, cloned at fd18576, read only).
+   3. Build every pack changed since 23:38 of 12-22 and run batched checks, one a mod group, at most 20 launches. Fix what does not load. Time the light lists in one of them.
+   4. Housekeeping: CHANGELOG entries for everything since 23:38 of 12-22; README_SOURCES line numbers (tools/readme/remap_sources.py <Mod> d4fb01e18) for every mod edited.
+   5. The Wheel's ITEMS ring takes the flare gun, the flashlight and the ShieldSaw; the Wheel's parked mod support out of the pack; the Saber's trails both ways.
+   6. The five deep ones (Miniboss: one legendary pass, powers as bits, the kiosk asleep while shut; Score: one blow record and tags as numbers, bonuses sorted by kind of kill), written and checked with runs.
+   7. Deliver the checked packs to C:\Users\Command\Desktop\RSQTEST (the one folder he named; pk3 files only).
+PARKED, his word, do not touch: RSQ Gadgets beyond "3 of each" (heads in the fist; the Start Fight tie-ins "Decide later"; a Gun Bonsai branch for the sentry, long term).
