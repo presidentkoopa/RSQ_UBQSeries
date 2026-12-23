@@ -1063,3 +1063,9 @@ NOT PROVEN: that the Bestiary's and the Stats' numbers equal what the old code w
 ALSO SEEN, not mine and not touched: one compile warning in Arcade Systems, arena.zs line 65, "Self pointer used in ambiguous context; VM execution may abort"; the other twelve are LegenDoom's.
 ALL 20 LAUNCHES ARE USED. No engine launch from here without his word.
 DELIVERED to C:\Users\Command\Desktop\RSQTEST (12:01 his time): RSQ_ArcadeSystems.pk3 68,659,675 bytes 4f90e573 and RSQ_Companion.pk3 5,453,964 bytes 6b5aa513, the packs launch 20 ran; both match the source on main (ed004480e). RSQTEST = main for all 29 packs.
+
+## 2026-12-23 12:09 his time  "all up to date pk3s in folder on main and on desktop test folder"
+CHECKED at c99466c24: main = GitHub's, nothing unpushed; every pack named below matches its source folder. Two sessions had pushed new packs in the 8 minutes since my last delivery (Arcade Systems 11:59; Monsters and Visual Rewards 12:04), so RSQTEST was already behind by three.
+DELIVERED to RSQTEST, 15 packs, sizes checked by listing the folder: the three newer ones (RSQ_ArcadeSystems 68,662,123; RSQ_Monsters 76,711,979; RSQ_VisualRewards 4,228,444); the ones his play folder had older copies of (RSQ_Avatar, RSQ_Controls, RSQ_FnF); and the current packs that were in neither folder (RSQ_Avatar_BD22, RSQ_Ballistics_Holes, RSQ_Companion_Test_1 and _2, RSQ_Environment, RSQ_Gadgets, RSQ_TacticalRig, RSQ_TexLights_HAMTEX, RSQ_TexLights_OTEX11). RSQTEST now holds 41 packs, each the size of main's.
+LEFT OUT, and said to him: the 25 tier packs (unchanged since 12-16; the copies in his play folder are the same size as main's; 780 MB), and five old flavors that are NOT up to date with their source (RSQ_TextureLights, RSQ_TextureLights_EXPERIMENTAL, RSQ_Environment_EXPERIMENTAL, RSQ_GlowInTheDark, RSQ_GlowInTheDark_EXPERIMENTAL).
+OTHER SESSIONS KEEP PUSHING: RSQTEST is current as of 12:10, not after.
