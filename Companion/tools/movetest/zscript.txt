@@ -102,6 +102,8 @@ class RSQCO_MoveTest : EventHandler
 			m.dashTic = t;
 			m.body.DoMove("roll", atan2(d.y, d.x), 1.5);
 		}
+		// mode 9: he stands and his chest is turned right round, 3 degrees a tic, to see his feet hold and step
+		if (cm.GetInt() == 9 && t >= 90 && m.body != null) { m.body.testFace = true; m.body.testFaceYaw = (t - 90) * 3.0; }
 		// mode 8: he is told to jump where he stands
 		if (cm.GetInt() == 8 && t >= 90 && (t - 90) % 70 == 0) m.BendToJump();
 		// mode 7: he is lifted 96 units and let go, to see him land
@@ -109,17 +111,17 @@ class RSQCO_MoveTest : EventHandler
 		if (cm.GetInt() == 4 && t == 90) m.GoDown(pmo);
 		if (cm.GetInt() == 4 && t == 170) m.GetUp("the test", 100);
 		// modes 5 and 6: his chest is held one way while he goes back and forth, to see the sideways step and the backing off
-		if (cm.GetInt() >= 5 && m.body != null)
+		if ((cm.GetInt() == 5 || cm.GetInt() == 6) && m.body != null)
 		{
 			Vector2 ab = (b.xy - a.xy).Unit();
 			m.body.testFace = true;
 			m.body.testFaceYaw = cm.GetInt() == 5 ? atan2(-vf.y, -vf.x) : atan2(ab.y, ab.x);      // 5: at the eye. 6: along the stage
 		}
-		if ((cm.GetInt() <= 2 || cm.GetInt() >= 5) && t >= 90 && (t - 90) % 105 == 0) { far2 = legs % 2 == 0 ? b.xy : a.xy; m.Order(RSQCO_Marine.O_GO, legs % 2 == 0 ? b : a); legs++; }
+		if ((cm.GetInt() <= 2 || cm.GetInt() == 5 || cm.GetInt() == 6) && t >= 90 && (t - 90) % 105 == 0) { far2 = legs % 2 == 0 ? b.xy : a.xy; m.Order(RSQCO_Marine.O_GO, legs % 2 == 0 ? b : a); legs++; }
 		if (t % 7 == 0 && m.body != null)
 		{
 			String n = (m.body.mv != null && m.body.mv.ok) ? m.body.mv.names[m.body.moClip] : "none";
-			Console.Printf("RSQCO MT %d speed %.1f move %s tic %.1f way %d twist %.0f", t, (m.pos.xy - was.xy).Length(), n, m.body.moT, m.body.moWay, m.body.moTwist);
+			Console.Printf("RSQCO MT %d speed %.1f move %s tic %.1f way %d twist %.0f chest %.0f locks %d%d", t, (m.pos.xy - was.xy).Length(), n, m.body.moT, m.body.moWay, m.body.moTwist, m.body.chestYaw, m.body.fLock[0], m.body.fLock[1]);
 		}
 		was = m.pos;
 	}

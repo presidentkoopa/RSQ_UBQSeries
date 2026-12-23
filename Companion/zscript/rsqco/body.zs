@@ -165,7 +165,7 @@ class RSQCO_Body play
 	// ---- his captured moves (moves.zs)
 	bool captured;              // the marine's word (rsqco_mocap): move as the filmed man moved
 	transient RSQCO_Moves mv;
-	double mo[36];              // the tic of the move he is in, eased: a new move is come to over a few tics, never jumped to
+	double mo[38];              // the tic of the move he is in, eased: a new move is come to over a few tics, never jumped to
 	bool moHas, moRun, tHas;
 	int moClip, moSeam;
 	double moPhase, moT;        // how far through a stride (0 to 1); and the tic of a move that is not a stride
@@ -194,8 +194,14 @@ class RSQCO_Body play
 	double wY, wYv;             // how far his hips are pressed down, model units: a landing, each footfall
 	double wP, wPv;             // how far he is tipped forward, degrees: into a start, back from a stop, a shot, a hit
 	double wR, wRv;             // and to his left
-	double off[36], offV[36];   // the misfit carried over from the move before, dying away
-	double moWas[36];
+	double off[38], offV[38];   // the misfit carried over from the move before, dying away
+	double moWas[38], moDst[38];
+	// ---- his feet stay where they are put (the legs, below)
+	bool fLock[2], fCon[2], fHas[2];
+	double fPt[6], fOff[6], fOffV[6], fIn[6];
+	double fTurn[2];
+	const UNLOCK = 4.97;        // map units: Holden's ik_unlock_radius of 0.2 m, at this body's 4.02 cm a unit (165 cm to the eye, EYE 41)
+	const FOOT_HL = 3.5;        // tics: his ik_blending_halflife of 0.1 s
 	const HL_SQUAT = 4.0;       // half-lives, tics
 	const HL_LEAN = 3.5;
 	const HL_SEAM = 3.5;
@@ -444,15 +450,18 @@ class RSQCO_Body play
 			else moT += 1.0;
 			bool seam = c != moClip || (shotOn && shotT <= shotRate);
 			moClip = c;
+			if (seam && moHas) { mv.Sample(c, moT - 1.0); for (int k = 0; k < RSQCO_Moves.W; k++) moDst[k] = mv.cur[k]; }
 			mv.Sample(c, moT);
 			for (int k = 0; k < RSQCO_Moves.W; k++)
 			{
 				if (!moHas) { off[k] = 0; offV[k] = 0; moWas[k] = mv.cur[k]; }
 				else if (seam)
 				{
-					// a new move: carry over how far the pose he is in stands from it, and how fast that pose was going
-					offV[k] = mo[k] - moWas[k];
-					off[k] = mo[k] - mv.cur[k] + offV[k];
+					// a new move (Holden's inertialize_transition: the misfit is what was shown less the new move, in place and in
+					// speed): carry over how far the pose he is in stands from it, and how fast the two are parting
+					double going = mo[k] - moWas[k];
+					off[k] = mo[k] + going - mv.cur[k];
+					offV[k] = going - (mv.cur[k] - moDst[k]);
 				}
 				moWas[k] = mo[k];
 				[off[k], offV[k]] = RSQCO_Spring.Toward(off[k], offV[k], 0, HL_SEAM);
@@ -685,6 +694,54 @@ class RSQCO_Body play
 			}
 			Vector3 ff = (cos(fyaw), sin(fyaw), 0);
 			Vector3 knee = ff + fw * 0.25 + lf * (sign * 0.12);     // knees point where the feet point
+			// HIS FEET STAY WHERE THEY ARE PUT. This is Daniel Holden's contact_update (github orangeduck/Motion-Matching, MIT,
+			// controller.cpp), line for line: a foot the move says is planted is held at the spot it came down on, until
+			// the move lifts it or wants it more than UNLOCK from there; taking hold and letting go are carried over and die
+			// away (FOOT_HL), never a jump. It can only hold a foot the move puts down at nearly the speed he is really
+			// going, so it is for standing, turning and creeping: at a Doom marine's pace nothing holds a foot.
+			// THIS LANE'S ADDITION, marked: his code takes hold only when a foot comes down. Standing, his feet never come
+			// down, so after a foot is let go here it is taken hold of again once it has settled.
+			{
+				int f3 = sd * 3;
+				bool inCon = captured && heavy && cap > 0.6 && down && !shotOn && speed < RUN_AT && low < 0.05 && mv != null && mv.ok && mv.cur[36 + sd] > 0.5;
+				if (!fHas[sd] || snapNow)
+				{
+					fLock[sd] = false; fCon[sd] = false; fTurn[sd] = fyaw;
+					for (int k = 0; k < 3; k++) { fOff[f3 + k] = 0; fOffV[f3 + k] = 0; }
+					fIn[f3] = ankle.x; fIn[f3 + 1] = ankle.y; fIn[f3 + 2] = ankle.z;
+					fHas[sd] = true;
+				}
+				Vector3 inV = ankle - (fIn[f3], fIn[f3 + 1], fIn[f3 + 2]);
+				fIn[f3] = ankle.x; fIn[f3 + 1] = ankle.y; fIn[f3 + 2] = ankle.z;
+				for (int k = 0; k < 3; k++) [fOff[f3 + k], fOffV[f3 + k]] = RSQCO_Spring.Toward(fOff[f3 + k], fOffV[f3 + k], 0, FOOT_HL);
+				Vector3 pt = (fPt[f3], fPt[f3 + 1], fPt[f3 + 2]);
+				Vector3 o = (fOff[f3], fOff[f3 + 1], fOff[f3 + 2]);
+				Vector3 shown = (fLock[sd] ? pt : ankle) + o;
+				bool unlock = fLock[sd] && (pt - ankle).Length() > UNLOCK;
+				bool settled = !fLock[sd] && fCon[sd] && inCon && o.Length() < 0.4;      // (the addition)
+				if ((!fCon[sd] && inCon) || settled)
+				{
+					fLock[sd] = true;
+					pt = (shown.x, shown.y, ankle.z);
+					o = shown - pt;
+					fOffV[f3] += inV.x; fOffV[f3 + 1] += inV.y; fOffV[f3 + 2] += inV.z;
+				}
+				else if ((fLock[sd] && fCon[sd] && !inCon) || unlock)
+				{
+					fLock[sd] = false;
+					o = shown - ankle;
+					fOffV[f3] -= inV.x; fOffV[f3 + 1] -= inV.y; fOffV[f3 + 2] -= inV.z;
+				}
+				fPt[f3] = pt.x; fPt[f3 + 1] = pt.y; fPt[f3 + 2] = pt.z;
+				fOff[f3] = o.x; fOff[f3 + 1] = o.y; fOff[f3 + 2] = o.z;
+				fCon[sd] = inCon;
+				ankle = shown;
+				// a held foot does not turn on the floor; a freed one comes round to where the move points it
+				if (!fLock[sd]) fTurn[sd] += clamp(Actor.DeltaAngle(fTurn[sd], fyaw), -20.0, 20.0);
+				fyaw = fTurn[sd];
+				ff = (cos(fyaw), sin(fyaw), 0);
+				knee = ff + fw * 0.25 + lf * (sign * 0.12);
+			}
 			leg[sd].Solve(hipAt, ankle, knee, sc, 0);
 
 			Place(m, sd == 0 ? P_THIGH_R : P_THIGH_L, hipAt, leg[sd].upper.angle, leg[sd].upper.pitch, leg[sd].upper.roll, sc, ps);

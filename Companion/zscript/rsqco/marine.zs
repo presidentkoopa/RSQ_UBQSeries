@@ -335,10 +335,14 @@ class RSQCO_Marine : Actor
 		vel.z = JUMP_Z; hopTic = level.maptime; nHop++; Say("MOVE jump");
 	}
 
-	// MEASURED, 08:45 (the walker leading him, monsters alive, 40 s a run, one run each; "avggap" in the STAT line is how far
-	// he is from you on the whole): doom2 MAP01 no weight 93 units, a 7-tic run-up 118, a 4-tic run-up 95; doom E1M1 87,
-	// 107, 100. So the player's own 7 costs him 20 to 25 units of keeping up and 4 costs next to nothing: 4 it is.
-	// (rsqco_heft changes it without a rebuild. "maxgap" was the wrong thing to judge by: 128 to 357 on the same map and setting.)
+	// MEASURED, 09:07 (rigdata abrun.sh: doom2 MAP01, the walker leading him, monsters alive, 40 s a run, FOUR runs a setting;
+	// "avggap" in the STAT line is how far he is from you on the whole, map units):
+	//     no weight        102  84 101  91   mean 95
+	//     7 tics (player)  112 109 117  90   mean 107
+	//     4 tics            87  94  88  98   mean 92
+	//     2.5 tics         103  98  93  93   mean 97
+	// Runs of one setting differ by 10 either way, so: the player's own 7 costs him about 12 units of keeping up, and 4 cannot
+	// be told from no weight at all. 4 it is. (rsqco_heft changes it without a rebuild. "maxgap" is noise: do not judge by it.)
 	const HEFT_UP = 4.0;
 	const HEFT_DOWN = 2.5;
 	double heftS, heftV;

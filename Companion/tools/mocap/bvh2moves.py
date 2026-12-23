@@ -21,6 +21,9 @@ the body's own leg and arm. One line of the table is one tic, W numbers:
   22  right wrist from its shoulder x y z, 25 forearm's way x y z
   28  left wrist ...  31
   34  the root's own step this tic, x y (leg lengths)
+  36  right foot is planted (1 or 0), 37 left foot. A foot is planted while its toe moves slower than 0.15 m/s, with a
+      majority vote over a tenth of a second: Daniel Holden's rule (github orangeduck/Motion-Matching, MIT,
+      resources/generate_database.py: contact_velocity_threshold = 0.15, median filter 6 frames of 60).
 
 Source: the Carnegie Mellon University Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), in B. Hahne's BVH
 conversion (cgspeed.com). See ../../CREDITS.txt.
@@ -28,7 +31,7 @@ conversion (cgspeed.com). See ../../CREDITS.txt.
 import math, os, sys
 import numpy as np
 
-W = 36
+W = 38
 FPS = 35.0
 
 
@@ -128,6 +131,15 @@ def measure(path):
     c.leg = L("LeftLeg") + L("LeftFoot")                   # thigh and shin
     c.arm = L("LeftForeArm") + L("LeftHand")               # upper arm and forearm
     c.floor = float(np.percentile(np.concatenate([c.anL[:, 2], c.anR[:, 2]]), 5))     # where an ankle stands
+    # planted feet, by Holden's rule. ASSUMED: the filmed man's thigh and shin together are 0.84 m (the files give no unit)
+    metre = c.leg / 0.84
+    win = max(int(round(0.1 / dt)) | 1, 3)
+    def planted(toe):
+        sp = np.linalg.norm(np.gradient(toe, axis=0), axis=1) / dt / metre
+        on = (sp < 0.15).astype(float); r = win // 2
+        pad = np.concatenate([np.repeat(on[:1], r), on, np.repeat(on[-1:], r)])
+        return (np.convolve(pad, np.ones(win) / win, "valid") > 0.5).astype(float)
+    c.conR, c.conL = planted(c.toR), planted(c.toL)
     return c
 
 
@@ -170,6 +182,7 @@ def table(c, i0, i1, head, root):
         out[:, b + 3:b + 6] = unit(wr[sl] - el[sl]) @ M.T
     step = np.diff(root, axis=0, prepend=root[:1]) @ M[:2, :2].T / c.leg
     out[:, 34:36] = step
+    out[:, 36] = c.conR[sl]; out[:, 37] = c.conL[sl]
     return out
 
 
@@ -192,6 +205,7 @@ def fix_units(t, bias):
     for b in (3, 6, 9, 25, 31): t[:, b:b + 3] = unit(t[:, b:b + 3])
     for b in (16, 21): t[:, b] = np.clip(t[:, b] - bias, -70, 70)
     for b in (15, 20): t[:, b] = (t[:, b] + 180) % 360 - 180
+    for b in (36, 37): t[:, b] = (t[:, b] > 0.5).astype(float)
     return t
 
 
@@ -233,6 +247,7 @@ def mirror(t):
     m = t.copy()
     m[:, 12:17], m[:, 17:22] = t[:, 17:22], t[:, 12:17]
     m[:, 22:28], m[:, 28:34] = t[:, 28:34], t[:, 22:28]
+    m[:, 36], m[:, 37] = t[:, 37], t[:, 36]
     for k in (1, 4, 7, 10, 13, 15, 18, 20, 23, 26, 29, 32, 35): m[:, k] = -m[:, k]
     return m
 
@@ -384,6 +399,7 @@ def sheet(path, out, want):
                     dr.line([P(hip), P(kn), P(ank)], fill=col, width=3)
                     yaw = math.radians(f[15 + side * 5]); toe = ank + np.array([math.cos(yaw), math.sin(yaw), -math.sin(math.radians(f[16 + side * 5]))]) * 0.14
                     dr.line([P(ank), P(toe)], fill=col, width=3)
+                    if f[36 + side] > 0.5: ax, ay = P(ank); dr.ellipse([ax - 4, ay + 6, ax + 4, ay + 14], fill=col)      # planted
                     el = wr[side] - f[25 + side * 6:28 + side * 6] * ARM * 0.48
                     dr.line([P(sh[side]), P(el), P(wr[side])], fill=col, width=2)
                 dr.line([P(pel), P(neck)], fill=(235, 235, 235), width=4)

@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 08:47. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 09:07. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -32,8 +32,7 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
 ## Where it lives. His word, 06:06: "just get him into the fucking series he isn't a fucking gadget"
 - **On `main`**: folder `Companion/`, pack `pk3/RSQ_Companion.pk3`, prefix `RSQCO_` / `rsqco_`. In `tools/build_all.py`,
   `build_all.sh`, `tools/rsmenu/gen_rsmenu.sh` and `rstips.py`; `WHO_OWNS_WHAT.md`; the series README. `menutool.py check` OK.
-- Branch `companion-not-tested` is merged and unused; branches are his. **His to look at:** the menu's tips, the README, the
-  order icons and the three sounds are this lane's own; no title art exists.
+- Branch `companion-not-tested` is merged and unused. **His to look at:** the tips, README, order icons and sounds are this lane's; no title art.
 - **Reminders, 06:07:** "set reminders to deliver thate xactr thign". One is kept running, a few minutes apart, until he says stop.
 
 ## The rig, as brought up in this session (how to drive it: `docs/SKILL_rsq-qzd17-rig.md`, and the saved skill rsq-qzd17-rig)
@@ -117,11 +116,13 @@ systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK
   standing to running fits a half-life of 0.63 s.
 - **He gets up to speed and brakes in the MARINE** (`Heft`, between his thinking and the engine's physics): half-life 4 tics
   up, 2.5 down (`rsqco_heft`). Only his speed has weight; his direction is still at once. Not in the air, a dodge or DOWN.
-  **MEASURED 08:45** (new `avggap` in the STAT line; 40 s, one run each): MAP01 no weight 93, 7 tics 118, 4 tics 95; E1M1 87,
-  107, 100. `maxgap` is noise (128 to 357, same map and setting): do not judge by it.
+  **MEASURED 09:07** (`avggap` in the STAT line; MAP01, 40 s, FOUR runs a setting, means): no weight 95, 7 tics 107, 4 tics
+  92, 2.5 tics 97; one setting's runs differ by 10 either way. `maxgap` is noise. Measure with several runs or not at all.
 - **Body:** he tips by how hard he speeds up or slows (`LEAN_PER`); a landing, each footfall, a shot and a hit go into
   three springs (`wY`, `wP`, `wR`); `Flinch` from `DamageMobj`. **A change of move is inertialized** (Bollo, GDC 2018; Holden's
   decay spring): the old pose's misfit is carried and dies away in 3.5 tics, so captured motion plays exactly, not smeared.
+- **His feet hold where they are put, standing and turning** (Holden's `contact_update`, ported line for line; what was read
+  and every number's file and line: `docs/MOVEMENT_SOURCES.md`). NOT at speed: no foot lock can hold at a Doom marine's pace.
 - **Sounds** (`SNDINFO.txt`, `sounds/rsqco`): two boot steps and a landing, made by arithmetic by this lane. NOT HEARD.
 - Stress Level Zero on Boneworks (gamedeveloper.com): nothing may be an "infinite force". So his knees bend 3 tics before
   his jump leaves the floor (`BendToJump`, `Launch`), and his chest turns on a spring (`HL_TURN`). STILL INSTANT: his dodge
@@ -131,7 +132,7 @@ systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK
   has still not fired on a real trail); a fight (5 shots, 5 kills); doom2 MAP01 and doom E1M1 with monsters: no ladder rung.
 
 ## Next, in order. His word 07:41: "WHAT THE FUYCK IS THIS GOOD FOR UNTIL MORE IS BUILT?" BUILD FIRST; sweep after a batch
-1. Turns on the spot (today his feet swivel), idles while he waits, hand signals, the duck, the crouched walk.
+1. HIS FEET AT SPEED: the owner's call between the three ways in `docs/MOVEMENT_SOURCES.md`. Then idles, hand signals, the duck.
 2. **RESEARCH: `docs/MOVEMENT_BRIEF.md`, given to him 08:38, NOT SENT YET.** This lane told him at 08:02 not to send a research
    pass and then guessed at his weight; his word, 08:37: "WHY ARE YOU FUCKING GUESSING". LOOK UP OPEN SOURCE BEFORE BUILDING.
 3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.

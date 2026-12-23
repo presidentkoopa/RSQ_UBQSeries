@@ -8,12 +8,12 @@
 // conversion. See CREDITS.txt.
 class RSQCO_Moves
 {
-	const W = 36;               // numbers a tic (the tool's header says which is which)
+	const W = 38;               // numbers a tic (the tool's header says which is which)
 	Array<double> d;
 	Array<String> names;
 	Array<int> at, len, loops;
 	Array<double> dist;         // leg lengths he travels in the clip (a stride, for one that loops)
-	double cur[36];             // what Sample() read
+	double cur[38];             // what Sample() read
 	bool ok;
 
 	static RSQCO_Moves Load()
