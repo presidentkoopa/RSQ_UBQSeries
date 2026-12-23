@@ -300,6 +300,7 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
+		Laser();                // (first: it draws from where his muzzle was put last tic)
 		if (!bDestroyed && !isFrozen()) { Think(); Heft(); Launch(); }
 		Super.Tick();
 		if (!bDestroyed) Wear();
@@ -1047,6 +1048,38 @@ class RSQCO_Marine : Actor
 		nextShot = now + (now - lastHisHurt <= HIS_FOR ? g.rate : int(g.rate * 2.5));
 		nShots++;
 		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
+	}
+
+	// ------------------------------------------------------------------------------------------------ his laser
+	//
+	// YOU SEE WHAT HE IS ABOUT TO SHOOT (work order C1). While his gun is up, a thin line of light runs from his muzzle along
+	// his aim to the first thing it meets, with a dot there. It is drawn with the engine's plain particles
+	// (Actor.A_SpawnParticle: RSQ_EngineSurvey QZD_17.3/surveys/17_PARTICLES_FX.md, row 1), one tic each, so nothing is left
+	// in the map and nothing is an actor. That survey's warning is kept: every particle is a draw call of its own, so the
+	// line is LASER_DOTS at most however long it is. Its colour is his own, not your LaserSight's red: LASER_COLOUR.
+	// Menu: His Laser. THE NUMBERS ARE THIS LANE'S.
+	const LASER_DOTS = 28;
+	const LASER_REACH = 768.0;
+	const LASER_COLOUR = 0x40FFC0;
+	transient CVar cvLaser;
+	void Laser()
+	{
+		if (body == null || !body.armed || body.gun == null || body.gunUp < 0.85 || foe == null || isDown) return;
+		if (cvLaser == null) cvLaser = CVar.FindCVar("rsqco_laser");
+		if (cvLaser != null && !cvLaser.GetBool()) return;
+		if (body.gun.shot == RSQCO_Gun.S_MELEE) return;
+		Vector3 from = body.muzzle;
+		FLineTraceData tr;
+		double reach = LASER_REACH;
+		if (LineTrace(aimYaw, LASER_REACH, aimPitch, TRF_ABSPOSITION, from.z, from.x, from.y, tr) && tr.HitType != TRACE_HitNone) reach = tr.Distance;
+		Vector3 dir = (cos(aimYaw) * cos(aimPitch), sin(aimYaw) * cos(aimPitch), -sin(aimPitch));
+		int n = clamp(int(reach / 8.0), 4, LASER_DOTS);
+		for (int i = 1; i <= n; i++)
+		{
+			Vector3 p = from + dir * (reach * i / n) - pos;
+			bool last = i == n;
+			A_SpawnParticle(LASER_COLOUR, SPF_FULLBRIGHT, 1, last ? 5.0 : 1.5, 0, p.x, p.y, p.z, 0, 0, 0, 0, 0, 0, last ? 1.0 : 0.7);
+		}
 	}
 
 	// ------------------------------------------------------------------------------------------------ small things
