@@ -185,6 +185,7 @@ class RSQCO_Body play
 	double cap;                 // 0 the hand-written pose, 1 the captured one
 	double tA, tP, tR;          // the chest's turn last tic
 	bool shotOn;                // a one-off move is being played through (DoMove)
+	bool shotArm;               // ...and it is a move of his free arm (DoArm): his left arm follows the film, gun or no gun
 	int shotClip;
 	double shotT, shotRate, shotYaw;
 	double moYaw;               // which way the captured move faces: his chest's way, or a one-off's own
@@ -325,7 +326,25 @@ class RSQCO_Body play
 		int c = mv.Find(name);
 		if (c < 0) return;
 		shotOn = true; shotClip = c; shotT = 0; shotRate = rate; shotYaw = yaw;
+		shotArm = false;
 	}
+
+	// A ONE-OFF MOVE OF HIS FREE ARM (owner 2026-12-23 14:52: "get that throwing move in. What about slashing and whip
+	// cracking? Or melee"): a throw, a punch, a cut, a whip's crack, a wave. Played as DoMove plays a roll, his whole body
+	// in it, and HIS LEFT ARM GOES WHERE THE FILMED MAN'S ARM WENT even with a gun in his hands: the right hand keeps the gun,
+	// carried low, for as long as the move lasts. (The moves that the filmed man made with his right arm are in the table
+	// mirrored: tools/mocap/clips.txt, kind oncem.) True if the table has the move.
+	bool DoArm(String name, double yaw, double rate)
+	{
+		DoMove(name, yaw, rate);
+		if (!shotOn || mv == null || shotClip != mv.Find(name) || shotT > 0) return false;
+		shotArm = true;
+		return true;
+	}
+
+	// how far through a one-off he is, in the clip's own tics (0 when none is playing): to let go of a grenade, or land a
+	// blow, on the tic the filmed hand was fastest
+	double ShotAt() { return shotOn ? shotT : 0; }
 
 	// His knees go before a jump: pressed down this hard, model units a tic.
 	void Bend(double k) { wYv += k; }
@@ -792,7 +811,8 @@ class RSQCO_Body play
 			int fingers;
 			bool onFloor = sd == 1 && low > 0.3;                    // down: his left hand is on the floor
 			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
-			if (armed && gun != null && !handUp && !onFloor)
+			bool freeArm = shotOn && shotArm && sd == 1;            // his left arm is in a filmed move of its own
+			if (armed && gun != null && !handUp && !onFloor && !freeArm)
 			{
 				fingers = H_GRIP;
 				if (sd == 0)
