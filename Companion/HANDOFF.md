@@ -53,6 +53,9 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - **CODE ONLY. CHECKS WHEN HE SAYS** (14:18: "code only, checks when i say so, keep me informed what you code"; "keep a log of
   what you want to test"). No rig run of any kind without his word. The log is `notes/TO_TEST.md`, on `main`. Tell him in
   plain words what was coded, every time.
+- **NEVER INVENT ART** (14:30: "never invent art, use from the series, or any other of my repos"; 14:28: "the entire UBQS at our
+  disposal ... and you invented icon"). Pictures, models and sounds come from the series or another of his repos, credited.
+  Look there first, every time. What this lane had already made itself is listed at the foot of `notes/TO_TEST.md`.
 - **A NEW BRANCH FOR EACH FEATURE** (14:19: "USE A NEW FUCKING BRANCH FOR EACH FUCKING FEATURE YOU CODE"). Off `main`, pushed, the
   commit marked NOT TESTED. `main` and `pk3/RSQ_Companion.pk3` stay as last checked (71bbbc875). This is his word and it beats
   the skill's "never create a branch".
