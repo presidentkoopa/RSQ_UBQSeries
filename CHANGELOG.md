@@ -3,6 +3,10 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ SlowMo: "Out Of Sight: Things Step" is on by default (your answer, 19:36)
+
+- You chose "On by default". This is the same pack that passed its rig batch earlier tonight; only the default changed. Not headset tested. The row is in Slow Motion Options, Test and Debug.
+
 ## 2026-12-22 Put back: nothing that changes play or look is on unless you switch it on (your word, 19:29 and 19:30)
 
 - **RSQ Score: critical hits are judged on the monster again**, exactly as before tonight. The player's-side version stays in git (commit 00c23e88c) until you answer that call.
