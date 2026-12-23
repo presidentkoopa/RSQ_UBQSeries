@@ -1,0 +1,23 @@
+// Written by tools/arcade/forge/pets.py: the peanuts on the bar (zscript/rsqas/pets.zs)
+Model RSQAS_PropNut
+{
+	Path "models/rsqas"
+	Model 0 "nut.md3"
+	Skin 0 "nut.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropNutBowl
+{
+	Path "models/rsqas"
+	Model 0 "nutbowl.md3"
+	Skin 0 "nutbowl.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+}

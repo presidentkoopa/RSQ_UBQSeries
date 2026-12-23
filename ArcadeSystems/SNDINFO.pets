@@ -1,0 +1,12 @@
+// RSQ_ArcadeSystems -- the animals of the house (zscript/rsqas/pets.zs). No file of ours: the loaded game's own sounds, played low or high, and quietly, by the script.
+// A loop has no $volume here (SNDINFO.room says why).
+rsqas/pet_purr   dssawidl      // a saw that idles, at two fifths of its speed: a cat
+rsqas/pet_snore  dsdmact       // a demon that is only about, at half
+rsqas/pet_lick   dsslop
+rsqas/pet_nut    dsclaw        // a claw, small and dry: a shell cracks, a peanut lands
+$limit   rsqas/pet_purr 0
+$limit   rsqas/pet_nut  4
+$rolloff rsqas/pet_purr  24 230
+$rolloff rsqas/pet_snore 36 330
+$rolloff rsqas/pet_lick  32 260
+$rolloff rsqas/pet_nut   24 240

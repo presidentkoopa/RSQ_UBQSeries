@@ -49,6 +49,7 @@ version "4.14"
 #include "zscript/rsqas/dark.zs"  // RSQAS_RoomDark: the ceiling and the halls' far ends sink into Glow In The Dark's darkness
 #include "zscript/rsqas/smoke.zs"  // RSQAS_SmokeToy: the ashtrays, a cigarette alight in each
 #include "zscript/rsqas/fan.zs"  // RSQAS_FanToy: the wall fans
+#include "zscript/rsqas/pets.zs"  // RSQAS_SoulToy, RSQAS_PinkyToy, RSQAS_CacoToy, RSQAS_NutToy: the cat, the dog, the one at the window, the spider and its peanuts
 #include "zscript/rsqas/order.zs"  // RSQAS_OrderToy: a machine out of order, or somebody at it
 #include "zscript/rsqas/chatter.zs"  // RSQAS_ChatterToy: the guests' talk
 #include "zscript/rsqas/bestiary.zs"  // RSQAS_Bestiary: every monster met, killed, and killed by; RSQAS_BestiaryToy: the binder on the west wall

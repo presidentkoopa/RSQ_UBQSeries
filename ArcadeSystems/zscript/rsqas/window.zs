@@ -222,6 +222,8 @@ class RSQAS_WindowToy : RSQAS_Toy
 		if (tail[i]) tail[i].bInvisible = !yes;
 		if (beam[i]) beam[i].bInvisible = !yes;
 	}
+	// where a car is, what it is (0 none, 1 a car, 2 a truck) and which way it goes along y: for whoever watches them (pets.zs)
+	Vector3, int, int Seen(int i) { if (i < 0 || i >= MOST || !used[i] || !car[i]) return (0, 0, 0), 0, 1; return car[i].pos, kindOf[i] >= 11 ? 2 : 1, lane[i] < 3 ? -1 : 1; }
 	void Drive(int i)
 	{
 		// who is before him: in his lane, or still partly in it
