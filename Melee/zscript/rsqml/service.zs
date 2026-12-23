@@ -124,6 +124,14 @@ class RSQML_Service : Service
 			if (gl) gl.ShieldAwake(intArg != 0);
 			return 1;
 		}
+		// "told.grapple" intArg bits: 1 RSQ Grapple's hook is working, 2 in the air after its kick-off (this machine's
+		//               player). Said by the Grapple when either changes and once a second (its core.zs TellMelee).
+		if (request == "told.grapple")
+		{
+			let gsim = RSQML_Sim.Get();
+			if (gsim) { gsim.toldGrapple = 1 + (intArg & 3); gsim.toldGrappleTic = gametic; }
+			return 1;
+		}
 		// "told.wheel"  intArg 1 the ring of RSQ Wheel is open, 0 closed. Said by the Wheel when it changes and once a second
 		//               (its wr_ring_open.zs tellOpen); kept on RSQML_Sim (core.zs THE RING, TOLD).
 		if (request == "told.wheel")

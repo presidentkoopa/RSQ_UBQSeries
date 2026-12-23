@@ -394,10 +394,15 @@ class RSQML_Sim : StaticEventHandler
 	// believed while it was heard within WHEEL_HEARD tics (two of its hellos), else the Wheel is asked as before
 	// (shove.zs Quiet).
 	transient int toldWheel, toldWheelTic;
+	// THE GRAPPLE, TOLD (work order item 17, 2026-12-23): RSQ Grapple says what its hook is doing when it changes and once
+	// a second (its core.zs TellMelee -> service.zs "told.grapple"). toldGrapple: 0 not heard, else 1 + the bits (1 the
+	// hook is working, 2 in the air after a kick-off); for this machine's player, believed as the ring's word is.
+	transient int toldGrapple, toldGrappleTic;
+	bool GrappleTold() { return toldGrapple != 0 && gametic - toldGrappleTic <= WHEEL_HEARD && gametic >= toldGrappleTic; }
 	const WHEEL_HEARD = 70;
 	bool WheelTold() { return toldWheel != 0 && gametic - toldWheelTic <= WHEEL_HEARD && gametic >= toldWheelTic; }
-	override void WorldLoaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; toldWheel = 0; }
-	override void WorldUnloaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; toldWheel = 0; }
+	override void WorldLoaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; toldWheel = 0; toldGrapple = 0; }
+	override void WorldUnloaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; toldWheel = 0; toldGrapple = 0; }
 	// RSQ Gun Bonsai VR, or null (RSQML.GB): asked again after a second
 	private transient int gbTic;
 	private transient Service gbNow;

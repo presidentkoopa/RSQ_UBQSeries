@@ -217,8 +217,11 @@ class RSQML_Shove : StaticEventHandler
 		if (!simKept) simKept = RSQML_Sim.Get();      // found once: it lives as long as the game
 		if (simKept && simKept.WheelTold()) ring = simKept.toldWheel == 2;
 		else ring = svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1;
-		bool q = (svcGrapple && (svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0 || svcGrapple.GetInt("g2.air", "", 0, 0, pmo) == 1))
-			|| ring;
+		// the hook: told by RSQ Grapple for this machine's player when it says so (core.zs THE GRAPPLE, TOLD), asked otherwise
+		bool hookBusy;
+		if (simKept && simKept.GrappleTold() && pmo.player == players[consoleplayer]) hookBusy = ((simKept.toldGrapple - 1) & 3) != 0;
+		else hookBusy = svcGrapple && (svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0 || svcGrapple.GetInt("g2.air", "", 0, 0, pmo) == 1);
+		bool q = hookBusy || ring;
 		if (q) quietTill = gametic + RING;
 		return gametic < quietTill;
 	}
