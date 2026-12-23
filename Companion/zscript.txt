@@ -16,6 +16,7 @@ version "4.14"
 #include "zscript/rsqco/melee.zs"     // ...his fist and his boot at a monster that has reached him (filmed moves)
 #include "zscript/rsqco/blade.zs"     // ...with RSQ Saber loaded: a saber in his left hand at a monster that has reached him (filmed cuts)
 #include "zscript/rsqco/whip.zs"      // ...with RSQ Whip loaded: its chain cracked from his left hand at a monster in its reach (a filmed cast)
+#include "zscript/rsqco/bump.zs"      // ...a fist bump: hold a fist out at him, he holds his out (a filmed arm)
 #include "zscript/rsqco/idle.zs"      // ...between fights: a wave when he sees you again, a look about and at his wrist when you both stand (filmed)
 #include "zscript/rsqco/share.zs"     // ...he throws you ammo from his own, or a stimpack, when you are low (the filmed throw)
 #include "zscript/rsqco/slowmo.zs"    // ...with RSQ SlowMo loaded: his dive from a rocket asks it for slow motion

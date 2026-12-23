@@ -1489,6 +1489,7 @@ class RSQCO_Marine : Actor
 		Fight();
 		// HIS ARM'S MOVES, one at a time (each starts only when no other is playing). The order is who asks first:
 		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait; first, because it drops its move for a monster (idle.zs)
+		if (BumpTick()) { lastPos = pos; return; }                    // his fist is out for yours (bump.zs)
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
 		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)
