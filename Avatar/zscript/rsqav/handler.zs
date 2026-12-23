@@ -46,6 +46,11 @@ class RSQAV_WristSource play
 	// Does the set draw THIS BODY'S OWN hands on its guns (true), where it has gloves of its own for a body that wears them (which.zs Gloves)?
 	// Then the arm goes to the wrist lines of those hands (RSQAVHND main, off) and not the gloves' (mainglove, offglove).
 	virtual bool OwnHands(PlayerInfo p) { return false; }
+	// THE HAND THIS BODY SHOWS WHILE IT HOLDS SOMETHING FOR ANOTHER MOD (handler.zs Hold), where the body's own is not the hand the set has on
+	// its guns (Doomguy's has no fingers; this set gives him the first body's gauntlets in his colours). A picture of RSQAV_HandL and RSQAV_HandR
+	// that is THE FIRST BODY'S HAND in other colours, its poses from the frame given: it is drawn with that body's size and wrist (RSQAV_C).
+	// 'None': the body's own hand.
+	virtual Name, int HeldHand(PlayerInfo p) { return 'None', 0; }
 	// THE OTHER HAND ON A STEADIED GUN THAT HAS NO PLACE FOR IT. The engine drops the off-hand weapon's layers then, the set's free hand with them, and
 	// the body puts its own hand at the controller. A set whose free hand is a model can have that drawn there instead, the same picture as the moment
 	// before: it answers the sprite and the frame, and has a MODELDEF block for them on RSQAV_HandL and RSQAV_HandR: its own free hand's, with
@@ -630,6 +635,31 @@ class RSQAV_Handler : EventHandler
 	transient int costN;
 
 	// the body is shown for this pawn: yours, alive, the mod on (and in a net game only with its own switch)
+	// ---- A HAND THAT STAYS ON WHAT IT HOLDS, for other mods (RSQAV_RSQ_HandHold, at the foot of this file; 2026-12-23, the owner of the
+	// break room's machines: "when we rack the pistol, our hand rides the slide": he wants that on a paddle, a joystick, a cue).
+	// Asked again every tic; two tics without the call and the hand is let go. Per role: 0 the gun hand, 1 the other.
+	const HOLD_TICS = 2;                 // how long one call lasts
+	const HOLD_EASE = 0.25;              // of the way to the thing, or back, a tic: about 4 tics
+	transient int holdTic[2];            // level.maptime + 1 of the last call (0: never)
+	transient int holdPose[2];           // a frame of the hand (consts.zs HandPose)
+	transient Actor holdMark[2];         // where the controller would be with the hand exactly on the thing, or null: only the pose
+	transient double holdE[2];           // 0 on the controller ... 1 on the thing
+	transient bool holdFar[2];           // the thing is further off than the arm reaches: the hand is back on the controller
+	transient Vector3 holdAt[2];         // the thing's place and angles when last seen, for the way back
+	transient Vector3 holdAng[2];
+
+	int Hold(String pose, int role, Actor marker)
+	{
+		if (!cvReady) FindCVars();
+		int k = RSQAV_C.HandPose(pose);
+		role = role ? 1 : 0;
+		if (k < 0 || multiplayer || !playeringame[consoleplayer] || !Live(players[consoleplayer].mo)) return 0;
+		// (a marker just given: a rough look at once, so the first answer is not a yes that the body's solve takes back a tic later)
+		if (holdMark[role] != marker || holdTic[role] < level.maptime) holdFar[role] = marker != null && (marker.pos.xy - players[consoleplayer].mo.pos.xy).Length() > 48.0;
+		holdTic[role] = level.maptime + 1; holdPose[role] = k; holdMark[role] = marker;
+		return holdFar[role] ? 0 : 1;
+	}
+
 	private bool Live(PlayerPawn pmo)
 	{
 		return pmo != null && playeringame[consoleplayer] && pmo == players[consoleplayer].mo && pmo.health > 0
@@ -850,6 +880,8 @@ class RSQAV_Handler : EventHandler
 			Name keptPic = 'None'; int keptFrame = 0;        // the set's own free hand, kept on a steadied gun (a wrist source's KeptHand)
 			Vector3 srcAt;
 			Vector3 gunAt, gunX, gunY, gunZ;
+			bool holdOn = false; int holdAge = 0;
+			Name heldPic = 'None'; int heldFrame = 0;        // the set's picture for a hand that holds something (a wrist source's HeldHand)
 			if (!tracked)
 			{
 				// nothing to follow: hang the arm at the side
@@ -876,6 +908,19 @@ class RSQAV_Handler : EventHandler
 				if (srcMode == 3) { srcMode = 1; kept = true; }      // a hand of its own that the engine does not drop
 				else if (steady && srcMode == 1) srcMode = 0;     // said by a layer that is not drawn now
 				gun = srcMode == 0 && !steady ? GunHand(p, isMain ? 0 : 1) : -1;
+				// A HAND ASKED TO HOLD SOMETHING IS THIS BODY'S OWN, whatever the weapon set says of it: a set's hand is drawn on the
+				// controller and cannot stay on a paddle. (Whoever asks hides the set's hand and the gun meanwhile.)
+				holdAge = level.maptime + 1 - holdTic[role];
+				holdOn = holdTic[role] > 0 && holdAge >= 0 && holdAge <= HOLD_TICS && !(holdMark[role] != null && holdFar[role]);
+				if (holdOn) { srcMode = 0; setsHand = false; steady = false; kept = false; gun = -1; }
+				if (holdOn || holdE[role] > 0)
+				{
+					for (int k = 0; k < wristSrc.Size() && heldPic == 'None'; k++)
+					{
+						if (wristSrc[k] != null) [heldPic, heldFrame] = wristSrc[k].HeldHand(p);
+					}
+				}
+				else if (gun >= 0 || srcMode > 0 || setsHand || steady) holdE[role] = 0;        // let go, and the set has the hand again: it is on the controller at once
 				if (isMain) srcWas0 = srcMode; else srcWas1 = srcMode;
 				int asked = -1;
 				if (gun >= 0 && gunPose[gun] >= 0)
@@ -888,6 +933,7 @@ class RSQAV_Handler : EventHandler
 				if ((isMain ? p.ReadyWeapon : p.OffhandWeapon) != null) pose = 2;     // grip
 				[cy, cp, cr] = RSQAV_Ctl.Turn(pmo, isMain ? 0 : 1, (across.x, across.y, across.z * ps));
 				if (asked >= 0) pose = asked;
+				if (holdOn) pose = holdPose[role];           // a held hand's pose wins over the gun's
 				Vector3 hv = (raw.x, raw.y, raw.z * ps);
 
 				// lead the hand by its own last movement, measured against the body so walking is not counted
@@ -932,6 +978,46 @@ class RSQAV_Handler : EventHandler
 				gunAt = hv; gunX = cx; gunY = cyv; gunZ = cz;        // the controller itself, for a gun's own wrist (below)
 				if (sd == 0) { ctlAt0 = hv; ctlX0 = cx; ctlY0 = cyv; ctlZ0 = cz; ctlE0 = (cy, cp, cr); ctlHas0 = true; }
 				else { ctlAt1 = hv; ctlX1 = cx; ctlY1 = cyv; ctlZ1 = cz; ctlE1 = (cy, cp, cr); ctlHas1 = true; }
+				// the hand goes to the thing it holds, and comes back, in about 4 tics. The marker is a controller's place and angles (map
+				// units; angle, pitch, roll as AttackAngle, AttackPitch, AttackRoll), so it is turned as a controller is (math.zs RSQAV_Ctl).
+				let hm = holdOn ? holdMark[role] : null;
+				if (hm != null)
+				{
+					holdAt[role] = (hm.pos.x, hm.pos.y, hm.pos.z * ps);
+					holdAng[role] = (hm.angle + 90.0, -hm.pitch, RSQAV_M.ROLL_SIGN * hm.roll);
+					// further than the longest arm this body can have reaches (ARM_FIT_MAX, and a shrug): back to the controller. Nearer than that the
+					// arm's own solve stretches to it, so a hand on a paddle at arm's length does not let go because the arm has learned a shorter reach
+					Vector3 wrc = RSQAV_B.Wrist(body, sd);
+					Vector3 ma = holdAng[role];
+					Vector3 mw = holdAt[role] + (RSQAV_M.AxX(ma.x, ma.y) * wrc.x + RSQAV_M.AxY(ma.x, ma.y, ma.z) * wrc.y + RSQAV_M.AxZ(ma.x, ma.y, ma.z) * wrc.z) * s;
+					double fullH = arm[sd].l1 + arm[sd].l2;
+					double reach = fullH * s * 0.985 * max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / fullH) * ARM_FIT_MAX + 2.2 * s;
+					double dm = (mw - sh).Length();
+					if (dm > reach * 1.05) { holdFar[role] = true; hm = null; }
+				}
+				else if (holdOn && holdMark[role] == null) holdFar[role] = false;
+				if (holdFar[role] && holdMark[role] != null && holdAge <= HOLD_TICS)
+				{
+					// (looked at again each tic it is asked for: near enough again, and it may be taken again)
+					let fm = holdMark[role];
+					Vector3 wrc = RSQAV_B.Wrist(body, sd);
+					Vector3 ma = (fm.angle + 90.0, -fm.pitch, RSQAV_M.ROLL_SIGN * fm.roll);
+					Vector3 mw = (fm.pos.x, fm.pos.y, fm.pos.z * ps) + (RSQAV_M.AxX(ma.x, ma.y) * wrc.x + RSQAV_M.AxY(ma.x, ma.y, ma.z) * wrc.y + RSQAV_M.AxZ(ma.x, ma.y, ma.z) * wrc.z) * s;
+					double fullH = arm[sd].l1 + arm[sd].l2;
+					double reach = fullH * s * 0.985 * max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / fullH) * ARM_FIT_MAX + 2.2 * s;
+					if ((mw - sh).Length() < reach * 0.95) holdFar[role] = false;
+				}
+				holdE[role] = clamp(holdE[role] + (hm != null ? HOLD_EASE : -HOLD_EASE), 0.0, 1.0);
+				if (holdE[role] > 0)
+				{
+					double he = holdE[role];
+					he = he * he * (3.0 - 2.0 * he);
+					hv += (holdAt[role] - hv) * he;
+					cy += RSQAV_M.Wrap(holdAng[role].x - cy) * he;
+					cp += RSQAV_M.Wrap(holdAng[role].y - cp) * he;
+					cr += RSQAV_M.Wrap(holdAng[role].z - cr) * he;
+					cx = RSQAV_M.AxX(cy, cp); cyv = RSQAV_M.AxY(cy, cp, cr); cz = RSQAV_M.AxZ(cy, cp, cr);
+				}
 				handPos = hv + cx * (F(cvGF, 0.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, 0.0) * cm);       // the hand piece is made in the controller's own frame: these only tune it
 				ha = cy - sign * F(cvHY, 0.0);
 				hpi = cp + F(cvHP, 0.0);
@@ -942,7 +1028,14 @@ class RSQAV_Handler : EventHandler
 			Vector3 ay = RSQAV_M.AxY(ha, hpi, hr);
 			Vector3 az = RSQAV_M.AxZ(ha, hpi, hr);
 			Vector3 wr = RSQAV_B.Wrist(body, sd);
-			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * s;
+			double handS = s;
+			if (heldPic != 'None')
+			{
+				// the first body's hand, as big as that body would stand at this height, and the arm to ITS wrist
+				wr = RSQAV_C.Wrist(sd);
+				handS = s * RSQAV_B.EyeHeight(body) / RSQAV_C.EYEHEIGHT;
+			}
+			Vector3 wrist = handPos + (ax * wr.x + ay * wr.y + az * wr.z) * handS;
 			if (gun >= 0)
 			{
 				// the set's own hand is on the gun: the forearm goes to the wrist the set gave, in centimetres in the
@@ -970,7 +1063,8 @@ class RSQAV_Handler : EventHandler
 			double full = arm[sd].l1 + arm[sd].l2;
 			if (armFit <= 0) armFit = clamp(F(cvArmFit, 1.0), 1.0, ARM_FIT_MAX);
 			double base = max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / full);
-			if (tracked) Learn((d - 2.2 * s) / (full * s * 0.985 * base));
+			bool holding = holdOn || holdE[role] > 0;        // (a thing it holds is not a reach of his own: the arm learns nothing from it)
+			if (tracked && !holding) Learn((d - 2.2 * s) / (full * s * 0.985 * base));
 			double lk = base * armFit;
 			double over = d - full * s * lk * 0.985;
 			if (over > 0 && d > 0.001)
@@ -1006,7 +1100,8 @@ class RSQAV_Handler : EventHandler
 			// THE ARM AS LAYERS OF THE WEAPON IN THE HAND, where that weapon can (armlayer.zs): what the frames in between need
 			// is kept, and the two actors are left to the mirrors
 			Weapon hw = role == 0 ? p.ReadyWeapon : p.OffhandWeapon;
-			bool lay = wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0 || steady) && B(cvArmLayer, true) && (steady || pieces || !hw.bNoAutoReverse) && (pieces || RSQAV_Own.ArmLayer(p, hw, role));
+			// (a hand that holds something is not on its controller, and a layer is drawn with the controller every frame: its arm is the two pieces)
+			bool lay = !holding && wantArms && tracked && hw != null && (gun >= 0 || srcMode > 0 || steady) && B(cvArmLayer, true) && (steady || pieces || !hw.bNoAutoReverse) && (pieces || RSQAV_Own.ArmLayer(p, hw, role));
 			bool own = steady || pieces || kept;                     // the pieces carry it, on the main controller
 			if (armNow[role] == null) armNow[role] = new("RSQAV_ArmNow");
 			let an = armNow[role];
@@ -1084,16 +1179,21 @@ class RSQAV_Handler : EventHandler
 				}
 			}
 
-			if (wantHands)
+			if (wantHands || holding)
 			{
 				// A weapon that draws the hand itself (a wrist line of RSQAVHND): the engine draws no held model in a
 				// mirror, so there this piece stands in for it, closed, and only there: its wrist on that hand's wrist, where
 				// the forearm ends (2026-12-22, seen in the wall mirror: at the controller it hung beside the arm's end).
 				if (gun >= 0 || srcMode > 0) handPos = wrist - (ax * wr.x + ay * wr.y + az * wr.z) * s;
-				Place(pHand, handPos, ha, hpi, hr, s, ps);
+				Place(pHand, handPos, ha, hpi, hr, handS, ps);
 				if (parts[pHand] != null)
 				{
 					parts[pHand].frame = RSQAV_Own.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose);
+					if (heldPic != 'None')
+					{
+						parts[pHand].sprite = Actor.GetSpriteIndex(heldPic);
+						parts[pHand].frame = heldFrame + clamp(pose, 0, 7);
+					}
 					bool drawn = gun >= 0 || srcMode > 0 || (lay && steady);
 					if (drawn) parts[pHand].bOnlyVisibleInMirrors = true;
 					// (and where the copy of what it holds brings the hand along, that one is the hand in the mirror: mirrorbody.zs)
@@ -1201,6 +1301,26 @@ class RSQAV_Handler : EventHandler
 
 // A BODY IS WORN, for other mods: RSQ Tactical Rig takes its own torso and helmet off while one is (vest.zs, 2026-12-22). Found by the
 // "RSQ_BodyWorn" in its name, which every pack's copy keeps: GetInt("worn", "", 0, 0, pawn) is 1 while this body stands on that pawn.
+// A HAND THAT STAYS ON WHAT IT HOLDS, for other mods (the break room's machines, 2026-12-23). Found by the "RSQ_HandHold" in its name, which
+// every pack's copy keeps. Ask every tic the hand holds the thing; two tics without the call and the hand goes back to the controller.
+//     GetInt("hold", <pose>, <role>, 0, <marker>)
+//     pose     a name consts.zs HandPose knows: open, relax, grip, fist, point
+//     role     0 the gun hand (AttackPos), 1 the other (OffhandPos)
+//     marker   an actor, or null. Null: only the pose, the hand stays on the controller. An actor: the hand is drawn AT it. It stands where
+//              the controller would be with the hand exactly on the thing: pos in map units, angle, pitch, roll as AttackAngle, AttackPitch,
+//              AttackRoll. Whoever asks makes it and moves it.
+//     returns  1 while a body is worn and the hand is taken; 0 with no body, in a netgame, for a pose it does not know, and while the marker
+//              is further off than the arm reaches (the hand is back on the controller then; it is taken again when the marker is near).
+// The hand is this body's own while it holds: whoever asks hides the weapon set's hand and the gun in that hand. Nothing of it is saved.
+class RSQAV_RSQ_HandHold : Service
+{
+	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		let h = RSQAV_Handler(EventHandler.Find("RSQAV_Handler"));
+		return request == "hold" && h ? h.Hold(stringArg, intArg, Actor(objectArg)) : 0;
+	}
+}
+
 class RSQAV_RSQ_BodyWorn : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)

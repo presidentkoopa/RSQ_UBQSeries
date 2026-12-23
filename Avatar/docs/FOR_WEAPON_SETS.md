@@ -102,3 +102,11 @@ Two more things a wrist source can say (`handler.zs`, both first used by Vanilla
 free hand; the set answers a sprite and a frame, has a MODELDEF block for them on `RSQAV_HandL` and `RSQAV_HandR` (its free hand's own, Scale 1 1 1
 where that has -1 1 1), and the same picture stays where it was. The first set to do this is
 [BD22 VR Reloaded](../bd22/README.md).
+
+## A hand that holds something for another mod (2026-12-23, not worn yet)
+Another mod can ask the body to keep a hand on a thing (`RSQAV_RSQ_HandHold`, at the foot of `zscript/rsqav/handler.zs`; the comment there is the
+contract). While it does, that hand is the body's own piece, in the world, whatever the set says of that hand; whoever asks hides the set's hand and gun.
+A set whose hands are not the body's own hand (Vanilla Doom VR gives Doomguy the first body's gauntlets) answers `RSQAV_WristSource.HeldHand`: a
+picture of `RSQAV_HandL` and `RSQAV_HandR` that is the first body's hand in other colours, its eight poses from the frame given. Test pack:
+`tools/rigtest/holdtest`.
+
