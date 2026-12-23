@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 17:10. ONE PAGE. 18 features were merged, run on the rig and are on main. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-23 17:25. ONE PAGE. 18 features were merged, run on the rig and are on main. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -60,7 +60,7 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
   minutes continues it (his word); set the next each time; if he says stop, set none.
 - **CODE ONLY. CHECKS WHEN HE SAYS** (14:18: "code only, checks when i say so, keep me informed what you code"; "keep a log of
   what you want to test"). No rig run of any kind without his word. He gave it once, at 16:34 ("Begin. ... Prove it all. As
-  few launches as possible"), for the check that is done: ask again before the next. `notes/TO_TEST.md` is that check's
+  few launches as possible"), and again at 17:07 ("lauch. prove our boi"); both checks are done: ask again before the next. `notes/TO_TEST.md` is that check's
   results. Tell him in plain words what was coded, every time.
 - **NEVER INVENT ART** (14:30: "never invent art, use from the series, or any other of my repos"; 14:28: "the entire UBQS at our
   disposal ... and you invented icon"). Pictures, models and sounds come from the series or another of his repos, credited.

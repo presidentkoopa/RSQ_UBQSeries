@@ -4,11 +4,42 @@ His word, 16:34: "Begin. Get our boi where he needs to be. Prove it all. As few 
 what you need." All 18 feature branches were merged by hand into `companion-check`, run on the rig, fixed, and merged to
 `main`. `pk3/RSQ_Companion.pk3` is built from this state.
 
-**FIVE LAUNCHES.** 1: did not start (one script error). 2: the pack alone, 8 staged scenes, clean. 3: the real weapon pack
+**FIVE LAUNCHES in the first check** (three more in the second, below). 1: did not start (one script error). 2: the pack alone, 8 staged scenes, clean. 3: the real weapon pack
 and 8 series mods, 17 scenes, clean. 4: a lighter load for pictures, 14 scenes with the fixes, clean. 5: the built pack, the
 real weapon pack and 8 mods, the player walked through MAP01 with its own monsters for 96 s, nothing staged, clean.
 The staged scenes are `tools/checktest` and `tools/checktest2` (test only: god mode, pinkies put where needed, other mods'
 records set as your hands would set them). The pictures: `renders/check/`. The rig has no sound: NOTHING WAS HEARD.
+
+## THE SECOND CHECK, 17:07 to 17:25 (his word: "lauch. prove our boi"): three more launches
+6. Light load, the sound log on, the rows the first check could not show, staged where the eye sees them. Clean.
+7. MOSTLY WASTED, my faults: the test pack had left him on STAY, so MAP01 was not a walk with him; and `changemap` stops at the
+   tally screen for a button nobody pressed. It did show his guns' own sounds start under the real pack.
+8. **THE PROOF RUN. The built pack, your real load (Vanilla Doom VR 0.99.10, Melee, Saber, Whip, SlowMo, Grapple, Grenade,
+   ShieldSaw, LaserSight, Arcade Systems), nothing staged, no test pack but the walker that walks the player.** Clean: no
+   script error in 3,306 lines of log.
+
+| Launch 8, by map | What he did, by himself |
+|---|---|
+| MAP07 Dead Simple, 75 s | 19 shots with the super shotgun, 3 kills, 14 dives, FOUR MANCUBUS FIREBALLS TURNED BACK with the shield, threw you 4 shells when yours ran low, his health down to 68, never down |
+| MAP02 Underhalls, 70 s | 15 pistol shots, 6 kills, 3 whip cracks, health 100 |
+| The break room (RSQAR00), 23 s | 0 shots, 0 kills. He walked it with you. Whether an arena fighter stood in his sight in those 23 s was not established |
+| Every map | the wave as it begins |
+
+| Launch 6 | Result |
+|---|---|
+| The hook | SEEN: his claw in the air, a chain of links from him to you, him landing beside you (claw 1, 34 links in the map; with you 10 tics later) |
+| An idle move dropped for a monster | PROVEN: a pinky put in mid-wait; the wait was off within 5 tics and he fired 15 tics later |
+| An idle move dropped when you walk off | PROVEN: you 130 units from where you stood; off within 5 tics |
+| The wait, close | SEEN: he stands with his left hand up at his chest. Whether that reads as looking at his wrist is his to say |
+| The blade, close | SEEN: the cyan line from his left hand, a short hilt visible in two frames; in the downward cut his back is to the eye |
+| The whip, close | SEEN: the chain hanging from his raised hand, red and straight to the pinky with the star as it strikes, then purple and curved |
+| THAT ONE's mark | STILL NOT SEEN in a picture, in three tries (my placing of the eye). The log has one mark in the map each time |
+
+**Sounds that STARTED (the rig's sound log; nothing was heard):** his guns' own from the weapon pack (`vdvr/super/x/fire` 19,
+`vdvr/super/x/magin` 18, `vdvr/pistol/x/fire`), `rsqco/step` and `rsqco/land`, the blade (`ubqs/on`, `swing`, `hit`, `off`), the fist and
+boot (`rsqml/swing`, `rsqml/jab1` to `jab3`, `rsqml/uppercut`), the butt (`skeleton/swing`, `skeleton/melee`), the whip
+(`rsqwp/whip/swish`, `cracklight`, `rsqwp/hit`), the shield (`ssq/block`), the grenade (`rsqgn/toss`), the hook (`rsqgr/fire`,
+`rsqgr/hit/terrain`).
 
 ## Faults the check found, all fixed and run again
 | Fault | Where it was | The fix |
@@ -48,10 +79,10 @@ PROVEN = the log shows it happened. SEEN = and I looked at a picture of it. Ever
 ## NOT CHECKED, said plainly
 - **Any sound.** The rig is deaf. Which sound starts was not logged either.
 - **The headset, and the PC's OpenVR path.** The rig is the Quest path. Nothing here says how any of it feels.
-- **The break room** (no shooting in it): the arcade maps were not loaded.
-- The hook and the mark in a picture. The wait's wrist. How the blade and the whip's handle sit in his hand (guesses, seen only small).
-- An idle move dropped for a monster or for you walking off. The crawl's hand. His feet in the kick and the cut.
-- **How hard the game is on him now that monsters can target him.** One 96 s run: he was hit and never went down. That is one run.
+- The break room was walked in the second check (0 shots in 23 s); a fighter in his sight was not established.
+- The mark in a picture. How the blade and the whip's handle sit in his hand (guesses, seen only small).
+- The crawl's hand. His feet in the kick and the cut.
+- **How hard the game is on him now that monsters can target him.** Three unstaged maps, about four minutes in all: he was hit (lowest health 68) and never went down. That is still little.
 - The weapon pack was the copy staged from his Desktop at 13:56.
 
 ## His to decide
