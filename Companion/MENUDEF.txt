@@ -70,6 +70,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Footsteps", "rsqco_steps", "OnOff"
 	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
 	Option "Hand Orders", "rsqco_hands", "OnOff"
+	// tip: In the headset: when he goes down, both your controllers knock three times, so you know it with your back to him.
+	Option "Controller Pulse", "rsqco_pulse", "OnOff"
 	// tip: His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.
 	Option "Command Items", "rsqco_items", "OnOff"
 	StaticText " "
