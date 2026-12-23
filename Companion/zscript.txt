@@ -19,6 +19,7 @@ version "4.14"
 #include "zscript/rsqco/idle.zs"      // ...between fights: a wave when he sees you again, a look about and at his wrist when you both stand (filmed)
 #include "zscript/rsqco/share.zs"     // ...he throws you ammo from his own, or a stimpack, when you are low (the filmed throw)
 #include "zscript/rsqco/slowmo.zs"    // ...with RSQ SlowMo loaded: his dive from a rocket asks it for slow motion
+#include "zscript/rsqco/tandem.zs"    // ...what you launch or kick into the air is his first target; what you hold in a headlock he leaves alone
 #include "zscript/rsqco/hands.zs"     // RSQCO_Hands: orders by hand in the headset (a fist up, a hand drawn in, an arm out)
 #include "zscript/rsqco/commands.zs"  // RSQCO_Command: his orders as things you carry, for RSQ Wheel's ITEMS ring and the inventory bar
 #include "zscript/rsqco/nades.zs"     // his grenades: with RSQ Grenade loaded he carries and throws its own (extends RSQCO_Marine)
