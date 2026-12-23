@@ -1062,3 +1062,4 @@ THE CHANGED CODE RAN, by its own numbers:
 NOT PROVEN: that the Bestiary's and the Stats' numbers equal what the old code would have counted (no side-by-side run); any time saved (nothing timed); Stats on a real route (it was forced on).
 ALSO SEEN, not mine and not touched: one compile warning in Arcade Systems, arena.zs line 65, "Self pointer used in ambiguous context; VM execution may abort"; the other twelve are LegenDoom's.
 ALL 20 LAUNCHES ARE USED. No engine launch from here without his word.
+DELIVERED to C:\Users\Command\Desktop\RSQTEST (12:01 his time): RSQ_ArcadeSystems.pk3 68,659,675 bytes 4f90e573 and RSQ_Companion.pk3 5,453,964 bytes 6b5aa513, the packs launch 20 ran; both match the source on main (ed004480e). RSQTEST = main for all 29 packs.
