@@ -151,6 +151,18 @@ class RSQSM_Clock : EventHandler
 	private transient bool idxOk;
 	private transient int  zzAt, holes;
 	private transient bool looked;         // the first look of this slow motion has run (Gather)
+	// LOOK ONLY NEAR HIM, WITHOUT THE WALK (owner's answer 2026-12-23 00:44 EST: "Do the cheaper way"). The walk over every
+	// thing in the level every 17 tics is gone. What it found were things not on the list that had come into the bubble.
+	// Those things are now KNOWN: farQ holds every living thing this slow motion has seen and not listed (out of the
+	// bubble at the first look, turned away at birth, or dropped from the list while alive). A seventeenth of farQ is
+	// looked at each tic (FarSlice), so each is still asked "are you in the bubble now" once every 17 tics, as before,
+	// but no tic carries the whole walk. Shots, gore and effects are on it like everything else (a search of the map's
+	// blocks would never see them). The one full walk left is the first look when a slow motion begins.
+	// OVER THE LIMIT (MAXSCAN things listed) the far ones wait: within FAR_TIGHT of the limit only a thing inside half
+	// the bubble's reach is taken on.
+	private transient Array<Actor> farQ;
+	private transient int farAt;
+	const FAR_TIGHT = 200;
 	const NAP_EVERY = 8;
 
 	// ---- local (this machine) ---------------------------------------------------
@@ -442,6 +454,7 @@ class RSQSM_Clock : EventHandler
 		act.Clear(); fac.Clear(); baseGrav.Clear(); baseSpeed.Clear(); carry.Clear();
 		lastState.Clear(); lastTics.Clear(); lvx.Clear(); lvy.Clear(); lvz.Clear();
 		nap.Clear(); wk.Clear(); zz.Clear(); sp.Clear(); idxOk = true; zzAt = 0; holes = 0; looked = false;
+		farQ.Clear(); farAt = 0;
 	}
 
 	// ---- the doors ---------------------------------------------------------------------
@@ -1483,7 +1496,8 @@ class RSQSM_Clock : EventHandler
 		// a quiet corner walked every thinker in the level each tic; the 17-tic look finds what comes into range after)
 		bool gat = running && (!looked || level.maptime % 17 == 0);
 		if (holes > 0 && (gat || holes * 4 > act.Size() || act.Size() >= MAXSCAN)) Compact();
-		if (gat) { looked = true; Gather(); }
+		if (running && !looked) { looked = true; Gather(); }     // the first look of this slow motion; after it FarSlice finds what comes in
+		else if (running) FarSlice();
 		Process();
 		// the walkers' steps are spread by a thinker that runs after the actors (smooth.zs)
 		if (running && (RSQSM_CvKeep.Find('rsqsm_smooth').GetBool() ? 1.0 : 0.0) != 0) smooth = RSQSM_Smooth.Ensure(smooth);
@@ -1890,7 +1904,7 @@ class RSQSM_Clock : EventHandler
 		NearSnap();     // (performance, 2026-11-27: the players' places read once for the pass, NearAPlayer above)
 		while ((a = Actor(it.Next())) && act.Size() < MAXSCAN)
 		{
-			if (!NearAPlayer(a) || RealTime(a)) continue;     // the cheap distance test first
+			if (!NearAPlayer(a) || RealTime(a)) { farQ.Push(a); continue; }     // the cheap distance test first; remembered for FarSlice
 			if (!first)
 			{
 				// 2026-12-12 code read: the walk jumped to wherever a search found the actor. One actor listed late
@@ -1912,7 +1926,49 @@ class RSQSM_Clock : EventHandler
 			}
 			Consider(a, false, true);
 		}
+		// the limit ended the walk early: what it did not reach is remembered too (FarSlice asks each whether it is
+		// listed before it lists it)
+		while (a) { farQ.Push(a); a = Actor(it.Next()); }
 		npOn = false;
+	}
+
+	// A seventeenth of the known, unlisted things each tic: gone ones forgotten, one now in the bubble listed.
+	private void FarSlice()
+	{
+		int n = farQ.Size();
+		if (n == 0) return;
+		NearSnap();
+		int todo = (n + 16) / 17;
+		bool tight = act.Size() >= MAXSCAN - FAR_TIGHT;
+		while (todo-- > 0 && farQ.Size() > 0)
+		{
+			if (farAt >= farQ.Size()) farAt = 0;
+			Actor a = farQ[farAt];
+			bool forget = !a || a.bDestroyed;
+			if (!forget && NearAPlayer(a) && !RealTime(a) && act.Size() < MAXSCAN && (!tight || NearHalf(a)))
+			{
+				Consider(a, false);        // (asks whether it is listed already: a thing can be here and on the list)
+				forget = true;             // listed now, or was: Drop remembers it again if it leaves the list alive
+			}
+			if (forget)
+			{
+				int last = farQ.Size() - 1;
+				farQ[farAt] = farQ[last];
+				farQ.Resize(last);
+			}
+			else farAt++;
+		}
+		npOn = false;
+	}
+	// inside half the bubble's reach of a player (FarSlice, near the limit)
+	private bool NearHalf(Actor a)
+	{
+		for (int i = 0; i < npN; i++)
+		{
+			Vector3 d = level.Vec3Diff((npX[i], npY[i], npZ[i]), a.pos);
+			if (d dot d <= cvRadius2 * 0.25) return true;
+		}
+		return false;
 	}
 
 	// (performance 2026-11-27: this runs for every thing spawned -- about 40 a tic in a Brutal Doom fight -- so the settings
@@ -1934,7 +1990,13 @@ class RSQSM_Clock : EventHandler
 		// (performance 2026-12-03: the class before WatchBlast's two settings, read by name, ~1.3 us on every spawn; only a
 		// grenade's class is ever watched, and WatchBlast tests the same class again)
 		if (spBlast && BlastKind(e.Thing) != 0) WatchBlast(e.Thing);
-		if (Active()) { Refresh(); Consider(e.Thing, true); }
+		if (Active())
+		{
+			Refresh();
+			int had = act.Size();
+			Consider(e.Thing, true);
+			if (looked && act.Size() == had) farQ.Push(e.Thing);     // not taken on (a kind never slowed as it stands now, or the limit): remembered for FarSlice
+		}
 	}
 
 	// The factor an actor wants: the clock near a player, full speed out of range.
@@ -2159,6 +2221,7 @@ class RSQSM_Clock : EventHandler
 		holes++;
 		act[i] = null;
 		if (i < nap.Size()) nap[i] = 0;
+		if (a && !a.bDestroyed && looked) farQ.Push(a);     // known and unlisted again: FarSlice finds it if it comes back
 	}
 	// off the awake list (Process walks it from the end, so the one moved into place k was already done this tic)
 	private void Unwake(int k)
