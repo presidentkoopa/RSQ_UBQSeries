@@ -413,11 +413,13 @@ class RSQCO_Marine : Actor
 		body.aimPitch = aimPitch;
 		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
 		body.Pose(self, wantYaw, foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
+		WhipPose();                                             // the chain in his left hand, link by link, and the crack (whip.zs)
 	}
 
 	override void OnDestroy()
 	{
 		if (body != null) body.Drop();
+		WhipEnd();                                              // (its pieces are RSQ Whip's own and do not go by themselves)
 		Super.OnDestroy();
 	}
 
@@ -1231,6 +1233,7 @@ class RSQCO_Marine : Actor
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
+		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
