@@ -787,6 +787,7 @@ class RSQCO_Marine : Actor
 			nDash++;
 			A_StartSound("*jump", CHAN_BODY);
 			Say(String.Format("MOVE dodge from %s", mi.GetClassName()));
+			DiveSlow(mi);                                                       // from a rocket, with RSQ SlowMo: time slows for you both (slowmo.zs)
 			return;
 		}
 	}

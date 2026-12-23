@@ -54,6 +54,8 @@ OptionMenu "RSQCO_Options"
 	Option "Between Fights", "rsqco_idle", "OnOff"
 	// tip: When you are badly hurt he throws you a stimpack (two a map). When the gun in your hands is nearly dry he throws you its ammo from his own.
 	Option "He Shares", "rsqco_share", "OnOff"
+	// tip: With RSQ SlowMo loaded: when he dives from a rocket and you can see him, time slows for a second and a half. RSQ SlowMo's cooldown and its Other Mods switch still rule.
+	Option "His Dive Slows Time", "rsqco_slowmo", "OnOff"
 	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
