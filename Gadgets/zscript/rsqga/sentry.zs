@@ -282,12 +282,14 @@ class RSQGA_SentryOut : RSQGA_Out
 
 	override bool CanCollideWith(Actor other, bool passive)
 	{
-		if (other && (other.player || (other.bMissile && Friend(other.target)))) return false;		// you walk through it, your shots too
+		// you walk through it; a friend's missile passes; a PLAYER's missile does not (friendly fire, 2026-12-23: it was "your shots too")
+		if (other && (other.player || (other.bMissile && other.target && !other.target.player && Friend(other.target)))) return false;
 		return Super.CanCollideWith(other, passive);
 	}
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
-		if (Friend(source) || source == self) return 0;
+		if (source == self) return 0;
+		if (!RSQGA_Handler.OwnShot(inflictor, source) && Friend(source)) return 0;		// a player's own shot hurts it (hand.zs FRIENDLY FIRE)
 		int done = Super.DamageMobj(inflictor, source, damage, mod, flags, angle);
 		if (done > 0 && health > 0) A_StartSound("rsqga/clank", CHAN_AUTO, CHANF_OVERLAP, 0.4, ATTN_NORM, 1.5);
 		return done;

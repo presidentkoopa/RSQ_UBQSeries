@@ -30,6 +30,11 @@ class RSQGA_Handler : EventHandler
 	static RSQGA_Handler Get() { return RSQGA_Handler(RSQGA_CvKeep.Handler("RSQGA_Handler")); }
 	static clearscope bool Friend(Actor a) { return a && (a.player || a.bFRIENDLY || a is "RSQGA_SentryOut"); }
 	static bool Flag(Name n) { let c = RSQGA_CvKeep.Find(n); return c && c.GetBool(); }
+	// FRIENDLY FIRE (owner 2026-12-23: "enable friendly fire, problem solved."; how far: "Sentry and marine only"). A player's own shot hits and hurts
+	// his sentry and his marine; his shots still pass his shield's wall. A blow that one of our own things struck in his name (the sentry's bullet, the
+	// mine's blast, a mite, the burning, the marine's round, the missile) is not "his own shot": those spare friends as before.
+	static clearscope bool Ours(Actor a) { return a && (a is "RSQGA_Out" || a is "RSQGA_Boom" || a is "RSQGA_Mite" || a is "RSQGA_Burn" || a is "RSQGA_Companion" || a is "RSQGA_Rocket" || a is "RSQGA_ShieldPost"); }
+	static clearscope bool OwnShot(Actor inflictor, Actor source) { return source && source.player && !Ours(inflictor); }
 
 	static bool Toast(Actor who, String text)
 	{
@@ -41,7 +46,9 @@ class RSQGA_Handler : EventHandler
 	}
 
 	// ---- THE GATE ----------------------------------------------------------------------------------------------------------------------------------
-	// The sentry and the shield's posts must stop a monster's bullet and let yours by, and a hitscan asks no script what it may hit: only SHOOTABLE.
+	// 2026-12-23, FRIENDLY FIRE: the gate is the SHIELD'S POSTS' alone now. The sentry and the marine are in the list still (it is also the list of
+	// sentries a head can go on: SentryNo, HeadOn), but they are SHOOTABLE all the time: a player's bullet meets them like anybody's.
+	// The shield's posts must stop a monster's bullet and let yours by, and a hitscan asks no script what it may hit: only SHOOTABLE.
 	// But the engine moves in turns: the players think and fire first, then every thinker. So these are SHOOTABLE only while the thinkers run: one thinker
 	// at the head of the list switches it on, one at the end switches it off, and a player's trigger never meets it on. (Missiles do ask: CanCollideWith.)
 	static void Watch(Actor a)
@@ -60,7 +67,8 @@ class RSQGA_Handler : EventHandler
 		{
 			let a = gated[i];
 			if (!a || a.bDestroyed || a.health <= 0) { gated.Delete(i); continue; }
-			a.bShootable = on;
+			if (a is "RSQGA_ShieldPost") a.bShootable = on;
+			else a.bShootable = true;		// (a sentry or a marine out of an older save, left switched off by the gate as it was)
 		}
 		// nothing of anyone's stands any more: the two keepers go, and Watch makes them again with the next thing (2026-12-23: they ran to the map's end)
 		if (gated.Size() == 0)

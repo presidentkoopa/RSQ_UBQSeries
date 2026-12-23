@@ -19,6 +19,10 @@ His words: "consider a complete and total rebuild not just for performance, but 
 | Load early | "Yes" | WRITTEN, NOT BUILT, NOT RUN: `rsqga_load_early`, on, menu row "Load Gadgets Early" |
 | The marine's rifle | "No" | Left as it is. (The two rifle files are still one file twice: not touched) |
 | The marine looks half as often with no target | "Yes" | WRITTEN, NOT BUILT, NOT RUN |
+| Shells | "they stay, but set a max so they keep spawning out the first one spawned in as more come and make sure they rerst or sleep or whatever so they don't add up" | WRITTEN, NOT BUILT, NOT RUN: they lie where they land, asleep; 24 at most (my number), oldest out |
+| Friendly fire | "enable friendly fire, problem solved."; how far: "Sentry and marine only" | WRITTEN, NOT BUILT, NOT RUN: a player's own shot hits and hurts his sentry and his marine; the shield's wall still lets his shots by (the gate is the posts' alone) |
+| What the sentry and the marine fire | "My TrueBullets from BD22 VR Reloaded and my weaponsets, RSQ has an opmiize on them I think." | NOT WRITTEN. A weapon set's True Bullets handler makes a round only out of a PLAYER's engine hitscan, and aims it through his controller (weaponsets/WoS_Reloaded/zscript/rsq/playerrounds.zs:228-290); no set offers a way to be asked for a round. The order says the weapon sets are left alone. His card decides |
+| One throw reader for the series | "Yes" | NOT STARTED: its own job after Gadgets, in the seven mods this session may touch |
 | The pairings, the words and marks, the attack events | not asked yet | NOT STARTED: each comes to him as a card first |
 
 Nothing below has been tried in the headset. Where I say a thing would feel a certain way, that is a guess until you have held it.

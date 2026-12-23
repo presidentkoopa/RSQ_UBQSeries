@@ -12,7 +12,7 @@
 // the way he walks, the arms the way he aims, the head where he looks. His limbs are frames, for he has no hands to follow.
 // HIS MIND: one heavy think every 4 tics (Think: where to, at whom), one plain step every tic (Step).
 // WHO DID IT, as with the sentry: the owner is the source of every hit, so score, gold and the bestiary see your kill (rsqga_comp_credit).
-// YOUR SHOTS go through him (hand.zs THE GATE); so do you (CanCollideWith).
+// YOUR SHOTS hit him and hurt him (friendly fire, owner 2026-12-23; they went through him); you walk through him (CanCollideWith).
 
 // ---- THE BEACON ---------------------------------------------------------------------------------------------------------------------------------------
 class RSQGA_Beacon : RSQGA_Tool
@@ -257,14 +257,16 @@ class RSQGA_Companion : Actor
 	// ---- blows
 	override bool CanCollideWith(Actor other, bool passive)
 	{
-		if (other && (other.player || other is "RSQGA_Out" || other is "RSQGA_Companion" || (other.bMissile && RSQGA_Handler.Friend(other.target)))) return false;
+		// (friendly fire, 2026-12-23: a player's missile meets him; any other friend's passes)
+		if (other && (other.player || other is "RSQGA_Out" || other is "RSQGA_Companion" || (other.bMissile && other.target && !other.target.player && RSQGA_Handler.Friend(other.target)))) return false;
 		return Super.CanCollideWith(other, passive);
 	}
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
 		if (health > 0)
 		{
-			if (RSQGA_Handler.Friend(source) || (inflictor && RSQGA_Handler.Friend(inflictor.target))) return 0;
+			// a player's own shot hurts him (hand.zs FRIENDLY FIRE); what our own things strike in a player's name, and other friends, do not
+			if (!RSQGA_Handler.OwnShot(inflictor, source) && (RSQGA_Handler.Friend(source) || (inflictor && RSQGA_Handler.Friend(inflictor.target)))) return 0;
 			if (mod == 'Falling') return 0;
 			if (!source && (mod == 'Crush' || mod == 'Slime' || mod == 'Fire')) { lost = 999; return 0; }		// a crusher or a bad floor: he is out of there at the next think
 			if (arrive > 0) return 0;
