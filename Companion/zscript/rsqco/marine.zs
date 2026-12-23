@@ -299,7 +299,7 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
-		if (!bDestroyed && !isFrozen()) { Think(); Heft(); }
+		if (!bDestroyed && !isFrozen()) { Think(); Heft(); Launch(); }
 		Super.Tick();
 		if (!bDestroyed) Wear();
 	}
@@ -314,6 +314,27 @@ class RSQCO_Marine : Actor
 	//   - ONLY HIS SPEED HAS WEIGHT. The way he goes is still his thinking's, at once: a marine who swung wide at every
 	//     corner of the trail would walk into its walls.
 	//   - Not in the air, not in a dodge, not DOWN: those are thrown, not walked.
+	// NOTHING OF HIS IS INSTANT (Stress Level Zero on Boneworks: no "infinite force"; its bodies bend their legs before they
+	// leave the ground). He used to be given a jump's speed in the tic he decided to jump. Now his knees go first and he
+	// leaves the floor JUMP_BEND tics later. Three tics is this lane's number: the spring that bends him (HL_SQUAT) is at its
+	// lowest then, and at a run he is at most 50 units further on, inside the 96 he starts his jump ahead of your trail.
+	const JUMP_BEND = 3;
+	int hopAt;
+	void BendToJump()
+	{
+		if (hopAt != 0) return;
+		hopAt = level.maptime + JUMP_BEND;
+		hopTic = level.maptime;
+		if (body != null) body.Bend(4.5);
+	}
+	void Launch()
+	{
+		if (hopAt == 0 || level.maptime < hopAt) return;
+		hopAt = 0;
+		if (isDown || !OnFloor()) return;
+		vel.z = JUMP_Z; hopTic = level.maptime; nHop++; Say("MOVE jump");
+	}
+
 	const HEFT_UP = 7.0;
 	const HEFT_DOWN = 2.5;
 	double heftS, heftV;
@@ -935,7 +956,7 @@ class RSQCO_Marine : Actor
 			// still above: once more (ZMovement's double jump).
 			if (hand.tk[i] == RSQCO_Handler.CR_AIR && (goal.xy - pos.xy).Length() < 96.0)
 			{
-				if (OnFloor() && level.maptime > hopTic + 12) { vel.z = JUMP_Z; hopTic = level.maptime; nHop++; Say("MOVE jump"); }
+				if (OnFloor() && level.maptime > hopTic + 12) BendToJump();
 				else if (!OnFloor() && airJumps == 0 && vel.z < 0 && goal.z > pos.z + 16.0) { vel.z = JUMP_Z * 1.2; airJumps = 1; nHop++; Say("MOVE second jump"); }
 			}
 			// he used a line about here: do what he did, if it has shut again behind him

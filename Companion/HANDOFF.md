@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 08:33. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 08:35. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -124,15 +124,15 @@ systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK
   three springs (`wY`, `wP`, `wR`); `Flinch` from `DamageMobj`. **A change of move is inertialized** (Bollo, GDC 2018; Holden's
   decay spring): the old pose's misfit is carried and dies away in 3.5 tics, so captured motion plays exactly, not smeared.
 - **Sounds** (`SNDINFO.txt`, `sounds/rsqco`): two boot steps and a landing, made by arithmetic by this lane. NOT HEARD.
-- Stress Level Zero on Boneworks (gamedeveloper.com): nothing may be an "infinite force". STILL INSTANT HERE: his jump and
-  his dodge leave the floor with no knee bend first; he turns his chest at a fixed rate. David Rosen's GDC 2014 talk is a
-  video and was NOT read.
+- Stress Level Zero on Boneworks (gamedeveloper.com): nothing may be an "infinite force". So his knees bend 3 tics before
+  his jump leaves the floor (`BendToJump`, `Launch`), and his chest turns on a spring (`HL_TURN`). STILL INSTANT: his dodge
+  (a reflex, and the roll is its dive), his second jump in the air. David Rosen's GDC 2014 talk is a video: NOT read.
 - Switches `rsqco_weight`, `rsqco_steps` (menu His Weight, His Footsteps). Rig: the run-up (0.2, 4.2, 7.2, 8.4 units a tic),
-  the lean and a landing from 96 units seen (`renders/weight_*.png`); 45 s each of doom2 MAP01 and doom E1M1: no ladder rung.
+  the lean, a landing from 96 units and a jump with its bend seen (`renders/weight_*.png`; the jump was forced by the test, it
+  has still not fired on a real trail); a fight (5 shots, 5 kills); doom2 MAP01 and doom E1M1 with monsters: no ladder rung.
 
 ## Next, in order. His word 07:41: "WHAT THE FUYCK IS THIS GOOD FOR UNTIL MORE IS BUILT?" BUILD FIRST; sweep after a batch
-1. A knee bend before his jump and dodge; his chest's turn on a spring. Turns on the spot (today his feet swivel), idles
-   while he waits, hand signals, the duck, the crouched walk.
+1. Turns on the spot (today his feet swivel), idles while he waits, hand signals, the duck, the crouched walk.
 2. **The animation research was NEVER RUN** (his word, 08:02: "we never sent a new lane on one"). The prompt sits unused in
    `docs/ANIMATION_BRIEF.md`. Do not wait on it or speak as if it exists. This lane picks clips from Carnegie Mellon's index.
 3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.

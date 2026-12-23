@@ -189,6 +189,7 @@ class RSQCO_Body play
 	//     infinite force").
 	bool heavy;                 // the marine's word (rsqco_weight)
 	bool steps;                 // and rsqco_steps: his boots are heard
+	double chestV;              // how fast his chest is turning
 	Vector2 lastVel;            // how he moved last tic: the change is how hard he is being pushed
 	double wY, wYv;             // how far his hips are pressed down, model units: a landing, each footfall
 	double wP, wPv;             // how far he is tipped forward, degrees: into a start, back from a stop, a shot, a hit
@@ -198,6 +199,7 @@ class RSQCO_Body play
 	const HL_SQUAT = 4.0;       // half-lives, tics
 	const HL_LEAN = 3.5;
 	const HL_SEAM = 3.5;
+	const HL_TURN = 3.5;        // his chest's turn. (Holden fitted 0.60 s, 21 tics, to a filmed man planting and turning 180: a man with a target cannot wait that long)
 	const LEAN_PER = 9.0;       // degrees he tips for each map unit a tic a tic of speeding up
 	double lastVz; bool wasDown; double foot0, foot1;
 	bool testFace; double testFaceYaw;      // TEST ONLY (tools/movetest): hold his chest this way while he walks
@@ -238,6 +240,9 @@ class RSQCO_Body play
 		if (c < 0) return;
 		shotOn = true; shotClip = c; shotT = 0; shotRate = rate; shotYaw = yaw;
 	}
+
+	// His knees go before a jump: pressed down this hard, model units a tic.
+	void Bend(double k) { wYv += k; }
 
 	// Something hit him, from that way in the map: he is knocked from it, harder for a harder hit.
 	void Flinch(double from, int damage)
@@ -334,7 +339,9 @@ class RSQCO_Body play
 		gunUp += ((aimNow ? 1.0 : 0.0) - gunUp) * 0.3;
 		if (aimNow) face = aimYaw - BLADE;                      // he stands to his gun
 		if (testFace) face = testFaceYaw;
-		chestYaw += clamp(Actor.DeltaAngle(chestYaw, face), -TURN, TURN);
+		// his chest comes round on a spring, not at a fixed rate: it starts slowly and does not stop dead
+		if (heavy) { [chestYaw, chestV] = RSQCO_Spring.Toward(chestYaw, chestV, chestYaw + Actor.DeltaAngle(chestYaw, face), HL_TURN); chestYaw = RSQCO_M.Wrap(chestYaw); }
+		else { chestYaw += clamp(Actor.DeltaAngle(chestYaw, face), -TURN, TURN); chestV = 0; }
 		Vector3 eyeAt = m.pos + (0, 0, EYE);
 		Vector3 toLook = look - eyeAt;
 		double side = 0, updown = 0;

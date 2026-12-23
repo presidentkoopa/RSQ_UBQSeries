@@ -102,6 +102,8 @@ class RSQCO_MoveTest : EventHandler
 			m.dashTic = t;
 			m.body.DoMove("roll", atan2(d.y, d.x), 1.5);
 		}
+		// mode 8: he is told to jump where he stands
+		if (cm.GetInt() == 8 && t >= 90 && (t - 90) % 70 == 0) m.BendToJump();
 		// mode 7: he is lifted 96 units and let go, to see him land
 		if (cm.GetInt() == 7 && t >= 90 && (t - 90) % 100 == 0) m.SetOrigin(m.pos + (0, 0, 96), false);
 		if (cm.GetInt() == 4 && t == 90) m.GoDown(pmo);
