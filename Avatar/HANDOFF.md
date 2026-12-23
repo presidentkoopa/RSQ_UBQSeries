@@ -1,4 +1,4 @@
-# HANDOFF: the avatars, 2026-12-22 18:45. Branch `avatar-armlayer-vanilla-not-tested`, NOT main
+# HANDOFF: the avatars, 2026-12-22 23:55. Branch `avatar-armlayer-vanilla-not-tested`, NOT main
 
 ## THE RULE THIS SESSION BROKE. Read it before anything else
 **A file is missing: STOP and tell him. Do no work until he has answered.** doom2.wad, a wad, a mod, a pack, anything. No stand-in (Freedoom does not
