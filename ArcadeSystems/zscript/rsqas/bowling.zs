@@ -18,6 +18,9 @@
 class RSQAS_BowlBed : RSQAS_Prop {}             // frame A lit, B shut
 class RSQAS_BowlTubes : RSQAS_Prop {}           // A to D the four lanes' colors, E dark
 class RSQAS_BowlHouse : RSQAS_Prop {}
+class RSQAS_LaneArtLeft : RSQAS_Prop {}         // the neon on the walls and over the pits: tools/arcade/forge/lanewall.py (owner 2026-12-23 14:48: "Some decorations on the bowling lane wall pleas")
+class RSQAS_LaneArtRight : RSQAS_Prop {}
+class RSQAS_LaneArtOver : RSQAS_Prop {}
 class RSQAS_BowlPit : RSQAS_Prop {}             // A lit, B dark
 class RSQAS_BowlPin : RSQAS_Prop { Default { +INTERPOLATEANGLES } }
 class RSQAS_BowlBall : RSQAS_Prop { Default { +INTERPOLATEANGLES } }          // A to E its color
@@ -481,6 +484,7 @@ class RSQAS_BowlToy : RSQAS_RollToy
 		if (!Floor0(RETX, RETY) || !Floor0(MidOf(0), 700) || !Floor0(MidOf(3), 700) || !Floor0(MidOf(1), 1060) || !Floor0(RETX, 380)) return;
 		laid = true;
 		Put("RSQAS_BowlHouse", (RETX, 774, 0)); Put("RSQAS_BowlReturn", (RETX, RETY, 0));
+		Put("RSQAS_LaneArtLeft", (846, 745, 51.7)); Put("RSQAS_LaneArtRight", (1112, 745, 51.7)); Put("RSQAS_LaneArtOver", (RETX, 1020.6, 33.3));
 		for (int k = -1; k <= 1; k++) Block(RETX, RETY + k * 19, 10, 18);
 		Block(RETX, 1048, 16, 60);
 		for (int n = 0; n < 4; n++)

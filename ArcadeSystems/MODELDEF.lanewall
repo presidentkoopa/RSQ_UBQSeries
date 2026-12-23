@@ -1,0 +1,25 @@
+// Written by tools/arcade/forge/lanewall.py: the neon on the bowling walls (zscript/rsqas/lanewall.zs)
+Model RSQAS_LaneArtLeft
+{
+	Path "models/rsqas"
+	Model 0 "lanewall_left.md3"
+	Skin 0 "lanewall_left.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_LaneArtRight
+{
+	Path "models/rsqas"
+	Model 0 "lanewall_right.md3"
+	Skin 0 "lanewall_right.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_LaneArtOver
+{
+	Path "models/rsqas"
+	Model 0 "lanewall_over.md3"
+	Skin 0 "lanewall_over.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
