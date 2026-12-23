@@ -46,7 +46,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 | # | Item | Status |
 |---|---|---|
 | D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | PART: the no-shooting rule CODED 14:23, branch `companion-break-room`, NOT TESTED. The seat in air hockey waits on Arcade Systems |
-| D2 | Idle life: checks his gun, sits when you stop long, a wave when you load in, a salute at the exit | |
+| D2 | Idle life: checks his gun, sits when you stop long, a wave when you load in, a salute at the exit | PART: a wave as a map begins and when he sees you again, and a look about and at his wrist when you both stand: CODED 15:47, branch `companion-idles`, NOT TESTED. Checking his gun and a salute: the mocap database has neither. Sitting: its sits are onto stools |
 | D3 | Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how bold he is | |
 | D4 | A pose for photos | |
 
