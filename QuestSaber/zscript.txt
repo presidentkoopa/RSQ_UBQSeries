@@ -1041,14 +1041,26 @@ class UBQS_Bridge : EventHandler
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if (!playeringame[i] || !players[i].mo || players[i].mo == sh) continue;
-			for (let item = players[i].mo.Inv; item; item = item.Inv)
+			// THE TWO SABERS, NOT THE WHOLE BAG (owner's pick 2026-12-23, work order item 16; codereads/QuestSaber.md step 7:
+			// "keep the two sabers instead of walking the bag ... at each monster bullet"). Every monster bullet walked
+			// each player's whole inventory in script (over 200 items with Brutal Doom) to find his sabers. There are two
+			// saber classes and a player carries at most one of each, so the engine is asked for those two once a player
+			// a tic and they are kept for the tic. The off hand's is tried first: it is the one given last, so it stood
+			// first in the bag.
+			if (sabTic[i] != gametic + 1 || sabOf[i] != players[i].mo)
 			{
-				let sb = UBQS_SaberBase(item);
-				if (sb && sb.StopsHitscan(sh, from, dir, dist, e.Damage)) return true;
+				sabTic[i] = gametic + 1; sabOf[i] = players[i].mo;
+				sabB[i] = UBQS_SaberBase(players[i].mo.FindInventory("UBQS_SaberOff"));
+				sabA[i] = UBQS_SaberBase(players[i].mo.FindInventory("UBQS_Saber"));
 			}
+			if (sabB[i] && sabB[i].StopsHitscan(sh, from, dir, dist, e.Damage)) return true;
+			if (sabA[i] && sabA[i].StopsHitscan(sh, from, dir, dist, e.Damage)) return true;
 		}
 		return false;
 	}
+	transient int sabTic[MAXPLAYERS];
+	transient Actor sabOf[MAXPLAYERS];
+	transient UBQS_SaberBase sabA[MAXPLAYERS], sabB[MAXPLAYERS];
 
 	// THE SECOND SABER IS A DEDICATED OFF-HAND WEAPON (the owner, 11-01: "No more second saber key. We have
 	// the on off second saber option, and with our holsters now, it has a dedicated holster slot."). There is

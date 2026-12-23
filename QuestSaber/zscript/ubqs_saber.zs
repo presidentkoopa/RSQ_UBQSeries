@@ -810,6 +810,34 @@ class UBQS_SaberBase : Weapon abstract
 		}
 	}
 
+	// A SABER NOT IN A HAND RESTS (owner's pick 2026-12-23, "Holstered saber rests", written without a run; work order
+	// item 16, codereads/QuestSaber.md step 7: "sabers not in a hand asleep"). A saber that was not the weapon in its hand
+	// still kept its hand's motion history every tic, read its size and glow settings, and switched its hum, lights, glow
+	// and lock off again each tic. It rests when it is not in its hand, not thrown, nothing of it is still running down
+	// (kept lock marks, the flash, the burn and swing waits, a run-through, the hum, a world hilt), and that has held for
+	// REST_SETTLE tics, so every one of those has been switched off by the full tic first. Resting, a tic is the stamp
+	// check, the fire latch, the grip input and the hand flag, as before, and its size is read every eighth tic (the hip
+	// shows it). The tic it is back in the hand the full tic runs again, and its motion history starts clean exactly as
+	// after a snap turn or a teleport (the wipe below): it is in the hand for the whole draw before the blade is lit, so
+	// the history is full again before anything reads it.
+	const REST_SETTLE = 3;
+	transient int restTics;
+	transient bool restWake;
+	private bool Resting()
+	{
+		bool quiet = !thrown && !InHand() && keepMarksUntil <= 0 && flashTics <= 0 && burnQuiet <= 0 && swingQuiet <= 0
+			&& !impaled && !humming && !wsaber;
+		if (!quiet)
+		{
+			if (restTics >= REST_SETTLE) restWake = true;
+			restTics = 0;
+			return false;
+		}
+		if (restTics < REST_SETTLE) { restTics++; return false; }
+		if ((level.maptime & 7) == 0) cSize1 = ResolveSizeIdx() + 1;
+		return true;
+	}
+
 	override void DoEffect()
 	{
 		Super.DoEffect();
@@ -829,6 +857,9 @@ class UBQS_SaberBase : Weapon abstract
 		// the flag -- a re-select, another mod's own code.)
 		bool wantOff = self is "UBQS_SaberOff";
 		if (bOffhandWeapon != wantOff) bOffhandWeapon = wantOff;
+		// A SABER NOT IN A HAND RESTS (Resting, below): nothing under this line runs for it
+		if (Resting()) return;
+		if (restWake) { bodyNow = BodyAt(owner); lastYaw = owner.angle; lastBodyPos = owner.pos; }
 		// the hilt and its beam are not drawn while the saber is away -- every tic, in any state
 		HideWhileAway();
 		int ch = bOffhandWeapon ? 21 : 20;
@@ -877,8 +908,9 @@ class UBQS_SaberBase : Weapon abstract
 		// turn arriving), up to TURN_WAIT tics later.
 		let stc = UBQS_CvKeep.Find("vr_snapTurn");
 		double snapDeg = (stc && stc.GetFloat() > 10.0) ? 0.6 * stc.GetFloat() : 45.0;
-		if (turned >= snapDeg || jumped)
+		if (turned >= snapDeg || jumped || restWake)      // (restWake: back in the hand after resting, its history is old)
 		{
+			restWake = false;
 			turnStale = (h0 - h1).Length() < STILL_UNITS;
 			turnH = h0; turnTo = level.maptime + TURN_WAIT;
 			h1 = h0; h2 = h0; h3 = h0;
