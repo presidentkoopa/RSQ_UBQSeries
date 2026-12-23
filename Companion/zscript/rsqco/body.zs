@@ -275,6 +275,8 @@ class RSQCO_Body play
 		spinRate = 1.0;
 	}
 
+	bool reach;                 // down and you are near (the marine says): his free hand is held out to you
+
 	// he reloads: tics is how long the gun's own reload takes
 	void Reloading(int tics) { loadLen = max(tics, 1); loadTics = loadLen; }
 
@@ -790,7 +792,8 @@ class RSQCO_Body play
 			Vector3 handAt, wrist, ax, ay, az, hint;
 			double ha, hpi, hr;
 			int fingers;
-			bool onFloor = sd == 1 && low > 0.3;                    // down: his left hand is on the floor
+			bool reachOut = reach && sd == 1 && low > 0.3;          // down, and you are near: that hand is held out to you
+			bool onFloor = sd == 1 && low > 0.3 && !reachOut;       // down: his left hand is on the floor
 			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
 			if (armed && gun != null && !handUp && !onFloor)
 			{
@@ -834,6 +837,17 @@ class RSQCO_Body play
 					fingers = H_OPEN;
 					if (doing == 6) { handAt = sh + (fw * 12.0 + lf * 1.0 + up * 7.0) * sc; hpi = 10.0; }       // over his head, flat on the edge
 				}
+				if (reachOut)
+				{
+					// toward where he looks (the marine has him look at you when he is down), a little up, the hand open
+					Vector3 lookV = (look.x, look.y, look.z * ps);
+					Vector3 tl = RSQCO_M.Norm(lookV - sh, fw);
+					handAt = sh + (tl * 15.0 + up * 3.0) * sc;
+					ha = atan2(tl.y, tl.x);
+					hpi = -35.0;
+					hr = 0;
+					fingers = H_OPEN;
+				}
 				if (onFloor)
 				{
 					Vector3 flat = under + (fw * 9.0 + lf * 8.5) * sc;
@@ -841,7 +855,7 @@ class RSQCO_Body play
 					hpi = 20.0;
 					fingers = H_OPEN;
 				}
-				if (cap > 0.5 && !handUp && !onFloor)
+				if (cap > 0.5 && !handUp && !onFloor && !reachOut)
 				{
 					// empty hands: where the filmed man's wrist was from his shoulder, in this one's arm lengths
 					int b = 22 + sd * 6;

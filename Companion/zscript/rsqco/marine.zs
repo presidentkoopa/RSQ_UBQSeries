@@ -282,10 +282,27 @@ class RSQCO_Marine : Actor
 	}
 
 	// one tic of being down. true while he still is
+	const CRAWL = 0.6;          // units a tic: a metre in about a second and a half
+	const CRAWL_FROM = 640.0;   // he tries from this far
+	const CRAWL_TO = 56.0;      // and stops this near
+	const REACH_OUT = 200.0;    // his hand is out to you inside this
 	bool Downed()
 	{
 		if (!isDown) return false;
 		vel.xy = (0, 0);
+		// HE DOES NOT JUST KNEEL THERE (work order C5). While you are in sight and not yet beside him he drags himself your
+		// way, slowly, so going to him is a shorter trip; inside REACH_OUT his free hand is held out to you (body.zs reach).
+		// CRAWL AND THE DISTANCES ARE THIS LANE'S.
+		if (leader != null && leader.health > 0)
+		{
+			Vector2 toYou = leader.pos.xy - pos.xy;
+			double gapNow = toYou.Length();
+			if (gapNow > CRAWL_TO && gapNow < CRAWL_FROM && OnFloor() && CheckSight(leader))
+			{
+				Vector2 u = toYou / gapNow;
+				if (Walkable(pos, (pos.xy + u * 24.0, pos.z))) vel.xy = u * CRAWL;
+			}
+		}
 		int since = level.maptime - downTic;
 		if (downedBy == null || downedBy.health <= 0) { GetUp("his target is dead", HEALTH_FULL); return false; }
 		if (!downLate && since >= DownClock()) { downLate = true; Say("DOWN: nobody came in time"); }
@@ -407,6 +424,7 @@ class RSQCO_Marine : Actor
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
 		body.armed = cvFight == null || cvFight.GetBool();
+		body.reach = isDown && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
 		body.gun = Gun();
 		body.aiming = foe != null;
 		body.aimYaw = aimYaw;
