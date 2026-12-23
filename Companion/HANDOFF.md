@@ -65,15 +65,10 @@ fell back to the trail once, took the catch-up three times ("no room here" doom2
 TWID2 MAP03). **Read it as "it follows and nothing breaks", not "it is reliable":** the walker covers 5 to 37 sectors of
 100 to 440 in a minute and the first 12 maps ran with a worse walker. NOT RERUN since the body, the fight, DOWN or the moves.
 
-**Scenario tests, 20 runs** (`tools/scenario`: the player is put through one line while the marine is held, then it
-is let go and must arrive beside him with no catch-up):
-| Case | Result |
-|---|---|
-| A door that shut behind him | 3 of 3: opened it itself and came through (doom2 MAP01, TNT MAP01, Plutonia MAP01) |
-| A locked door, without and with his key | refused 3 of 3; opened in his name 2 of 2 (doom2 MAP11, MAP05) |
-| A walk-over teleporter | 3 of 3: followed him through (doom2 MAP05, MAP11, Plutonia MAP01) |
-| A ledge of 64 to 400 units down | 2 of 2: walked off after him (doom2 MAP01, doom E1M3) |
-| A lift | 2 of 2: boarded, rode up, got off (doom2 MAP11, doom E1M3). It did not have to CALL the lift in these |
+**Scenario tests, 20 runs** (`tools/scenario`: the player is put through one line while the marine is held, then he must
+arrive beside him with no catch-up): a door that shut behind him 3 of 3; a locked door refused 3 of 3 without the key and
+opened in his name 2 of 2 with it; a walk-over teleporter 3 of 3; a ledge 64 to 400 down 2 of 2; a lift 2 of 2 (he did not
+have to CALL it). No catch-up was taken inside any test.
 
 Known, not fixed: a door can close on him (he sits in it until "no room here" lifts him out after half a second; better:
 open it himself). The rig's own config has `rsqco_debug` on; his install defaults to off.
