@@ -23,6 +23,7 @@ class RSQGA_Handler : EventHandler
 	Vector3 startAt[MAXPLAYERS];	// where each came into the map
 	Array<Actor> gated;				// what the player's own shots go through (Watch)
 	Array<RSQGA_Burn> burns;
+	Array<RSQGA_Casing> shells;		// the shells lying about, oldest first (sentry.zs RSQGA_Casing)
 	RSQGA_Gate gateA, gateB;
 	int serials;
 

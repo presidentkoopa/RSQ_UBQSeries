@@ -715,3 +715,9 @@ His answers: Pictures "Small things small, sentry both ways"; Load early "Yes"; 
    2. LOAD EARLY (hand.zs RSQGA_Handler.RenderOverlay, CVARINFO rsqga_load_early = true, MENUDEF "Load Gadgets Early", tips regenerated, README row by hand: this README has no generated blocks): the big pictures of what this machine's player carries are each drawn once as a dot, one a frame. NOT KNOWN: whether a picture drawn flat is the same one on the card as the model's (it should be while texture upscaling is off, the default), so whether the hitch is gone is for a run.
    3. RIFLE: "No". Nothing touched.
    4. MARINE (companion.zs Think): Pick every 8 tics with no target and no fight in the last 70 tics; every 4 between targets in a fight, as before.
+
+## 2026-12-23 09:25 UTC  RSQ GADGETS: THE SHELLS, WRITTEN, NOT BUILT, NOT RUN
+
+His words: "they stay, but set a max so they keep spawning out the first one spawned in as more come and make sure they rerst or sleep or whatever so they don't add up".
+   sentry.zs RSQGA_Casing: a shell lands and lies there, in thinker list 21 (never run, still drawn); RSQGA_Handler.shells keeps them oldest first and no more than 24 (MY NUMBER) lie in a map, sentries' and the marine's together. It was a 38-tic model with its own script each tic.
+   HIS THREE OTHER ANSWERS WERE QUESTIONS OR NEED ONE MORE WORD, nothing written for them: throw ("don't we have unified throw across this series yet? it's fuckin maddening"); own shots ("enable friendly fire, problem solved."); the sentry's shot ("they fire truebullets right? or the enemy 3d bullet?": NEITHER today: a line worked out in script and a streak of light; RSQ Ballistics, which makes a monster's engine hitscan a flying round in WorldHitscanPreFired, never hears of them).

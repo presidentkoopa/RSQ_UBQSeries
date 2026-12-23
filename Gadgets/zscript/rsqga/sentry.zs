@@ -375,23 +375,43 @@ class RSQGA_Tracer : Actor
 	}
 }
 
+// A SHELL (owner 2026-12-23: "they stay, but set a max so they keep spawning out the first one spawned in as more come and make sure they rerst or
+// sleep or whatever so they don't add up"). It tumbles out, lands, and LIES THERE: at rest it is moved to a thinker list the engine never runs
+// (below 32: src/playsim/dthinker.cpp:147), so a lying shell costs nothing a tic and is still drawn. No more than MOST lie in a map, the sentries' and
+// the marine's together: one more, and the oldest goes (RSQGA_Handler.shells). It was a model that ran its own script for 38 tics and vanished.
 class RSQGA_Casing : Actor
 {
+	const MOST = 24;			// (the number is Claude's: his to change)
+	const STAT_REST = 21;		// the series' lists that never run: 22 RSQ Grapple's links, 23 to 30 others; 21 is this one
+	bool rests;
 	Default { +NOINTERACTION +NOBLOCKMAP +DONTSPLASH }
-	States { Spawn: QGAC A 38; Stop; }
+	States { Spawn: QGAC A -1; Stop; }
 	static void Toss(Vector3 at, double yaw)
 	{
-		let c = Actor.Spawn("RSQGA_Casing", at + (sin(yaw) * 7, cos(yaw) * -7, 2), NO_REPLACE);
+		let c = RSQGA_Casing(Actor.Spawn("RSQGA_Casing", at + (sin(yaw) * 7, cos(yaw) * -7, 2), NO_REPLACE));
 		if (!c) return;
 		c.angle = yaw; double s = frandom[RSQGA_Fx](2.0, 3.2);
 		c.vel = (sin(yaw) * s, -cos(yaw) * s, frandom[RSQGA_Fx](2.0, 3.5));
+		let h = RSQGA_Handler.Get();
+		if (!h) return;
+		h.shells.Push(c);
+		while (h.shells.Size() > MOST)
+		{
+			let old = h.shells[0];
+			h.shells.Delete(0);
+			if (old) old.Destroy();
+		}
 	}
 	override void Tick()
 	{
 		Super.Tick();
-		if (bDestroyed || IsFrozen()) return;
-		if (pos.z + vel.z > floorz + 0.5) { vel.z -= 0.8; pitch += 31; roll += 17; }
-		else if (vel.z != 0 || vel.x != 0) { SetOrigin((pos.x, pos.y, floorz + 0.5), true); vel = (0, 0, 0); pitch = 0; roll = 0; }
+		if (bDestroyed || rests || IsFrozen()) return;
+		if (pos.z + vel.z > floorz + 0.5) { vel.z -= 0.8; pitch += 31; roll += 17; return; }
+		// down: flat on the floor, still (no gliding to it: nothing would ever end the glide once it sleeps), and asleep
+		vel = (0, 0, 0); pitch = 0; roll = 0;
+		SetOrigin((pos.x, pos.y, floorz + 0.5), false);
+		rests = true;
+		ChangeStatNum(STAT_REST);
 	}
 }
 
