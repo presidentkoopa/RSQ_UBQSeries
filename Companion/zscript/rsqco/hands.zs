@@ -1,6 +1,7 @@
 // RSQ_Companion -- ORDERS BY HAND. In the headset, with a hand that holds no gun, grip shut:
 //
 //   A FIST UP        over your eyes and in front of them, held a third of a second: he stays where he is.
+//   BOTH FISTS UP    the same with both hands at once: he strikes a pose for a photo, and the next one each time (pose.zs).
 //   A HAND DRAWN IN  from arm's length to your chest, in one pull: he comes along.
 //   AN ARM OUT       held still on a place: he goes there, if he can see a way (marine.zs Order).
 //
@@ -22,6 +23,8 @@ class RSQCO_Hands : EventHandler
 	bool shut[2];                       // the grips, this machine's player: 0 the main hand, 1 the other
 	ui bool sentDown[2];
 	private transient int raised[2], pointed[2], farTic[2];
+	private transient int bothUp;       // tics both fists have been up
+	private transient bool bothSpent;   // ...and have given their order: open a hand first
 	private transient bool spent[2];    // this grip has given its order: open the hand first
 	private transient double wasYaw[2], wasPit[2], farAt[2];
 	private transient CVar cvHands;
@@ -64,11 +67,29 @@ class RSQCO_Hands : EventHandler
 		return n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0;
 	}
 
+	// is this hand up over the eyes and before them? (the measure of A FIST UP, below)
+	private bool Up(PlayerPawn pmo, int h, double ps)
+	{
+		Vector3 spot = h == 0 ? pmo.AttackPos : pmo.OffhandPos;
+		Vector3 r = spot - (pmo.pos.xy, pmo.player.viewz);
+		double ahead = r.x * cos(pmo.angle) + r.y * sin(pmo.angle);
+		return r.z * ps > 3.5 && ahead > 3 && r.xy.Length() < 18;
+	}
+
 	private void Signs(PlayerPawn pmo)
 	{
 		if (!InVR(pmo) || pmo.health <= 0 || pmo.AttackPos == pmo.OffhandPos) return;
 		double ps = level.pixelstretch;
 		if (ps < 0.1) ps = 1.2;
+		// BOTH FISTS UP: a pose. Looked for first, so that it is not taken for one fist up ("stay") twice over.
+		if (shut[0] && shut[1] && Up(pmo, 0, ps) && Up(pmo, 1, ps))
+		{
+			raised[0] = 0; raised[1] = 0;
+			if (!bothSpent && ++bothUp >= HOLDFOR) { bothSpent = true; spent[0] = true; spent[1] = true; EventHandler.SendNetworkEvent("rsqco_pose"); }
+			return;
+		}
+		bothUp = 0;
+		if (!shut[0] || !shut[1]) bothSpent = false;
 		for (int h = 0; h < 2; h++)
 		{
 			if (!shut[h]) { raised[h] = 0; pointed[h] = 0; spent[h] = false; farAt[h] = 0; continue; }
@@ -127,5 +148,6 @@ class RSQCO_Hands : EventHandler
 		if (e.Name == "rsqco_stay") him.Order(RSQCO_Marine.O_STAY, him.pos);
 		else if (e.Name == "rsqco_come") him.Order(RSQCO_Marine.O_COME, him.pos);
 		else if (e.Name == "rsqco_go") him.Order(RSQCO_Marine.O_GO, (e.Args[0] / 8.0, e.Args[1] / 8.0, e.Args[2] / 8.0));
+		else if (e.Name == "rsqco_pose") him.PoseAsk();
 	}
 }

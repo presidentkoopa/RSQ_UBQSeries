@@ -354,6 +354,8 @@ class RSQCO_Body play
 
 	// is his free arm in THIS move now? (Each thing that plays one asks by its name: another may have taken his arm since.)
 	bool ArmIn(String name) { return shotOn && shotArm && mv != null && shotClip == mv.Find(name); }
+	// ...and for a one-off of his whole body (DoMove)
+	bool MoveIn(String name) { return shotOn && mv != null && shotClip == mv.Find(name); }
 
 	// His knees go before a jump: pressed down this hard, model units a tic.
 	void Bend(double k) { wYv += k; }
