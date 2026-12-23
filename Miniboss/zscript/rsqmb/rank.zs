@@ -418,6 +418,33 @@ extend class RSQMB_Handler
 		else RankSet(min(r, hi - RANK_HYS - 0.5), String.Format("a Boss lost: color %s", TierText(t)));
 	}
 
+	// ONE COLOR BY HAND (2026-12-23; RSQ Arcade Systems' knife switch, "rank.step"; owner 12:50: "some way to raise or lower monster tiers?"). Rank is
+	// what moves, one color from where it stands, and the World Tier is written with it, as tierup.zs does for a Boss: a tier set alone would send Rank to
+	// that color's middle. It is the player's own setting, so the map's window (RankPlayClamp) does not hold it. With Rank off the World Tier alone moves.
+	int RankTierNow()
+	{
+		let wc = TuWorld();
+		if (wc) return clamp(RankTierPending(wc.GetInt()) ? rkTierSeen : wc.GetInt(), 1, TOP_TIER);
+		return RankOn() && RankCur() >= 0 ? TierOfRank(RankCur()) : 0;
+	}
+	int RankStep(int dir)
+	{
+		int was = RankTierNow(), t = clamp(was + dir, 1, TOP_TIER);
+		if (was < 1 || t == was) return 0;
+		let wc = TuWorld();
+		if (wc) RankTierWrote(t);
+		if (RankOn())
+		{
+			// the same place in the next color, clear of its edges by the hysteresis (the last color is only four points deep)
+			double lo = (t - 1) * RANK_BAND + RANK_HYS + 0.5, hi = min(t * RANK_BAND, 100.0) - RANK_HYS - 0.5, r = RankCur();
+			RankSet(clamp((r < 0 ? (was - 0.5) * RANK_BAND : r) + dir * RANK_BAND, lo, hi), String.Format("the switch: color %s", TierText(t)), false);
+		}
+		rkPendTier = 0;
+		if (wc) wc.SetInt(t);
+		if (debug) Console.Printf("RSQMB rank: the switch, %s -> %s, Rank %.1f", TierText(was), TierText(t), RankCur());
+		return t;
+	}
+
 	// ---- the hooks (handler.zs) ---------------------------------------------------------------------------------------
 	void RankKill(Actor victim, Actor killer)
 	{

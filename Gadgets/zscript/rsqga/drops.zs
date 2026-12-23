@@ -51,6 +51,7 @@ class RSQGA_Drops : EventHandler
 //   GetString("list")                          every class, a comma between
 //   GetString("name", class)                   its Tag, "Name - what it does"
 //   GetInt("give", class, n, 0, pawn)          n of it (0 is 1) into the pawn's pockets; answers how many went in
+//   GetInt("room", class, 0, 0, pawn)          would one more of it fit in the pawn's pockets: 1 or 0 (the gadget machine, before it takes the gold)
 //   GetInt("count", class, 0, 0, pawn)         how many it has; a tool that is out and still answers to its owner counts as 1
 class RSQGA_Service : Service
 {
@@ -75,7 +76,7 @@ class RSQGA_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		let pmo = PlayerPawn(objectArg);
-		if (!pmo || !(request ~== "give" || request ~== "count")) return 0;
+		if (!pmo || !(request ~== "give" || request ~== "count" || request ~== "room")) return 0;
 		class<Weapon> c = stringArg;
 		if (!c || stringArg.Left(6) != "RSQGA_") return 0;
 		if (request ~== "count")
@@ -84,6 +85,14 @@ class RSQGA_Service : Service
 			let w = RSQGA_Tool(have);
 			if (!w) return have ? 1 : 0;
 			return w.StillOut() ? max(w.Count(), 1) : w.Count();
+		}
+		if (request ~== "room")
+		{
+			let have = pmo.FindInventory(c);
+			let w = RSQGA_Tool(have);
+			if (!w) return have ? 0 : 1;
+			if (w.AmmoType1) return w.Ammo1 && w.Ammo1.Amount < w.Ammo1.MaxAmount ? 1 : 0;
+			return w.stock < w.most && w.stock + (w.StillOut() ? 1 : 0) + 1 <= w.most ? 1 : 0;
 		}
 		int n = 0, want = clamp(intArg, 1, 8);
 		class<RSQGA_Tool> t = stringArg;

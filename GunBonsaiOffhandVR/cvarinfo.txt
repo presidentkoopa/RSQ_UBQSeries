@@ -97,6 +97,8 @@ nosave int rsq_gb_mc_items = 0;
 
 // STARTING PLAYER LEVELS (owner 2026-12-19; rsq/zscript/growth.zs): player levels waiting at the start of a new game, 0-10.
 nosave int rsq_gb_start_levels = 0;
+// NO RESPEC ON A ROUTE (2026-12-23; rsq/zscript/reroll.zs): on an RSQ Arcade Systems route the menu's Respec is refused; its gun kiosk sells one upgrade at a time.
+nosave int rsq_gb_route_respec = 1;
 nosave int rsq_gb_expanded1 = 1;   // Expanded Gun Bonsai: ON by default since 2026-12-19 06:30 (owner: "sure, whatever, but this monster and economy shit is game balance"). It was rsq_gb_expanded, off (02:55); renamed so a saved 0 does not hold. It gates Gun Bonsai VR's own additions only (the series cards, Overcharge, player XP without a gun, the kiosk's helmet, levels for a won fight); the series' balance (gold, the 1UP bar, level costs) no longer asks it
 nosave int rsq_gb_level_step = 2000;   // Expanded Gun Bonsai (2026-12-19, design/ECONOMY.md 6.2): level N costs rsq_gb_level_cost + this x (N - 1); 0: rsq_gb_level_cost x N as without Expanded
 nosave int rsq_gb_risen_xp = 25;   // Risen Monster XP (owner 2026-12-19): the percent of its XP a monster raised from the dead pays (an Arch-vile's raise, an Abyss monster's second life)

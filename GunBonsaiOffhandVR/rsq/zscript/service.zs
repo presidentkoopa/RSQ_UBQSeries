@@ -41,6 +41,8 @@
 //                         Class  the upgrade's class name (TFLV_Upgrade_Explosive, RSQ_Upgrade_...)
 //                         on     1, or 0 when the player switched it off in Gun Bonsai's status menu
 //                         "" when the gun has no upgrades or no record.
+//   GetInt "reroll.take", "reroll.pick", "reroll.count", GetString "reroll.offer"   one upgrade of a gun sold for another
+//                         (RSQ Arcade Systems' gun kiosk): their contract is at the top of reroll.zs
 //   GetString "name"      Gun Bonsai's name for the gun (its tag); "" = no record
 //
 // Example: a Shotgun at level 2 with Explosive Shots II and Fire I:
@@ -86,11 +88,15 @@ class RSQGB_Service : Service
 		// card RSQGB_Upgrade_<name> works at now (Overcharge included; 0 when switched off). 0 always while Expanded Gun Bonsai
 		// is off, so a mod that asks changes nothing for a player who did not opt in.
 		if (request == "perk") return RSQGB_Series.Perk(PlayerPawn(objectArg), stringArg);
+		// "reroll.take" / "reroll.pick" / "reroll.count" (play; reroll.zs): one upgrade of a gun for another
+		if (request == "reroll.take") return RSQGB_Reroll.Take(Weapon(objectArg), stringArg, intArg);
+		if (request == "reroll.pick") return RSQGB_Reroll.Pick(Weapon(objectArg), stringArg);
+		if (request == "reroll.count") return RSQGB_Reroll.Count(objectArg, intArg);
 		return RSQGB_Read.IntOf(request, intArg, objectArg);
 	}
 
 	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
-	{ return RSQGB_Read.StrOf(request, intArg, objectArg); }
+	{ return request == "reroll.offer" ? RSQGB_Reroll.Offer(objectArg) : RSQGB_Read.StrOf(request, intArg, objectArg); }
 
 	override int GetIntData(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{ return RSQGB_Read.IntOf(request, intArg, objectArg); }

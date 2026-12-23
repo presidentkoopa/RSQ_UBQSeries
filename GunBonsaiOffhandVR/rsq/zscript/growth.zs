@@ -8,6 +8,7 @@
 //                               never makes a player level. LegenDoom effects already given are not given again
 //                               (WeaponInfo.rsqLDFloor).
 //   netevent rsqgb-respec-player  every player upgrade off and removed; the player levels come back to choose again.
+// On an arcade route (RSQ Arcade Systems, asked by name) all three are refused: rsq_gb_route_respec, on (reroll.zs Refused).
 // A level-up screen open when it runs is put off first (the level waits, free: DeferLevelUp's rule).
 //
 // STARTING PLAYER LEVELS (rsq_gb_start_levels, 0-10): on the first map of a game, a player with no levels and no XP
@@ -166,6 +167,7 @@ class RSQGB_Growth : EventHandler
 
 	static void RespecGun(PlayerPawn pawn, int hand)
 	{
+		if (RSQGB_Reroll.Refused(pawn)) return;
 		let st = TFLV_PerPlayerStats.GetStatsFor(pawn);
 		if (!st) return;
 		let info = st.GetInfoForHand(hand);
@@ -188,6 +190,7 @@ class RSQGB_Growth : EventHandler
 		for (uint l = 1; l <= n; ++l) refund += info.GetXPForLevel(l);
 		info.rsqLDFloor = max(info.rsqLDFloor, n);
 		info.level = 0;
+		info.rsqOffer = "";                             // (its level is among those given back)
 		info.XP += refund;
 		info.maxXP = info.GetXPForLevel(1);
 		st.playerXPOwed += n;
@@ -197,6 +200,7 @@ class RSQGB_Growth : EventHandler
 
 	static void RespecPlayer(PlayerPawn pawn)
 	{
+		if (RSQGB_Reroll.Refused(pawn)) return;
 		let st = TFLV_PerPlayerStats.GetStatsFor(pawn);
 		if (!st) return;
 		uint n = st.level;

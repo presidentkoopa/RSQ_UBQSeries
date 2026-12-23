@@ -192,9 +192,16 @@ class RSQGA_Handler : EventHandler
 	override void PlayerRespawned(PlayerEvent e) { Equip(e.PlayerNumber); }
 
 	static const String STARTERS[] = { "RSQGA_SentryGun", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_Mine", "RSQGA_Swarmers", "RSQGA_Beacon" };
+	// an arcade route (RSQ Arcade Systems, asked by name): its break room sells the gadgets, so nothing is given there (2026-12-23)
+	static bool OnRoute()
+	{
+		let it = RSQGA_Lookup.Find("RSQAS_RouteService");
+		Service s = it ? it.Next() : null;
+		return s && s.GetInt("route") == 1;
+	}
 	void Equip(int n)
 	{
-		if (n < 0 || n >= MAXPLAYERS || !playeringame[n] || !players[n].mo || !Flag("rsqga_start")) return;
+		if (n < 0 || n >= MAXPLAYERS || !playeringame[n] || !players[n].mo || !Flag("rsqga_start") || OnRoute()) return;
 		for (int i = 0; i < STARTERS.Size(); i++)
 		{
 			// up to START_EACH of it (owner 2026-12-23: "just start us with 3 of them each"); a tool that is carried singly gives one and says no more

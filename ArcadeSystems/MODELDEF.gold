@@ -1,0 +1,383 @@
+// Written by tools/arcade/forge/gold.py: the gadget machine, the gun kiosk, the knife switch (zscript/rsqas/gadgetmachine.zs, gunkiosk.zs, tierswitch.zs)
+Model RSQAS_PropVendor
+{
+	Path "models/rsqas"
+	Model 0 "gadgetmachine.md3"
+	Skin 0 "gadgetmachine.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropVendorGlass
+{
+	Path "models/rsqas"
+	Model 0 "gadgetglass.md3"
+	Skin 0 "gadgetglass.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropVendorSign
+{
+	Path "models/rsqas"
+	Model 0 "gadgetsign.md3"
+	Skin 0 "gadgetsign.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropCoil
+{
+	Path "models/rsqas"
+	Model 0 "gadgetcoil.md3"
+	Skin 0 "gadgetmachine.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropVendorKey
+{
+	Path "models/rsqas"
+	Model 0 "gadgetkey.md3"
+	Skin 0 "gadgetmachine.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropGunKiosk
+{
+	Path "models/rsqas"
+	Model 0 "gunkiosk.md3"
+	Skin 0 "gunkiosk.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropSwitch
+{
+	Path "models/rsqas"
+	Model 0 "tierswitch.md3"
+	Skin 0 "tierswitch.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropThrow
+{
+	Path "models/rsqas"
+	Model 0 "tierthrow.md3"
+	Skin 0 "tierswitch.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp0.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp1.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp2.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp3.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp4.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp5.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp6.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp7.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp8.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp9.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp10.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 K 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp11.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 L 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp12.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 M 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp13.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 N 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp14.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 O 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp15.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 P 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp16.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Q 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp17.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 R 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp18.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 S 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp19.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 T 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp20.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 U 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp21.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 V 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp22.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 W 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp23.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 X 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp24.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Y 0 0
+}
+Model RSQAS_PropTierLamp
+{
+	Path "models/rsqas"
+	Model 0 "tierlamp.md3"
+	Skin 0 "tierlamp25.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Z 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo0.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo1.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo2.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo3.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo4.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo5.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo6.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo7.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo8.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo9.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo10.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 K 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo11.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 L 0 0
+}
+Model RSQAS_PropTierHalo
+{
+	Path "models/rsqas"
+	Model 0 "tierhalo.md3"
+	Skin 0 "tierhalo12.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 M 0 0
+}

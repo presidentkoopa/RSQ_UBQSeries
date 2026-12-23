@@ -20,6 +20,12 @@ class TFLV_WeaponInfo : Object play {
   // RSQ PATCH (Respec, 2026-12-19): the highest level this gun had before a respec. LegenDoom effects (one every N gun
   // levels) were given for those levels already; climbing back through them gives none again.
   uint rsqLDFloor;
+  // RSQ PATCH (Re-roll, 2026-12-23; rsq/zscript/reroll.zs): the upgrades waiting to be picked in place of one sold at RSQ Arcade
+  // Systems' gun kiosk ("" none; their classes, a | between) and the level they come at; how many were sold, and on which route.
+  string rsqOffer;
+  uint rsqOfferLevel;
+  int rsqRolls;
+  int rsqRollRoute;
   TFLV_LegendoomWeaponInfo ld_info;
 
   // VR PATCH: last gametic at which a live DoT named this info as a creditor.

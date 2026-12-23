@@ -40,6 +40,9 @@ version "4.14"
 #include "zscript/rsqas/window.zs"  // RSQAS_WindowToy: the lounge's window: the highway, his cars, the hour of the run, the light that falls in; the hanging lamps
 #include "zscript/rsqas/secret.zs"  // RSQAS_SecretToy: the question ball, the wall and the hidden path
 #include "zscript/rsqas/stone.zs"  // RSQAS_StoneToy: the tombstone: a continue for gold, and where he wakes after using one
+#include "zscript/rsqas/gadgetmachine.zs"  // RSQAS_GadgetToy: the vending machine, RSQ Gadgets' tools for gold
+#include "zscript/rsqas/gunkiosk.zs"  // RSQAS_GunKioskToy: the guns in his hands, and one upgrade sold for another; RSQAS_RouteService: is a route on?
+#include "zscript/rsqas/tierswitch.zs"  // RSQAS_SwitchToy: the knife switch, the monsters one color up or down
 #include "zscript/rsqas/ambience.zs"  // RSQAS_AmbienceToy: what the break room sounds like
 #include "zscript/rsqas/bestiary.zs"  // RSQAS_Bestiary: every monster met, killed, and killed by; RSQAS_BestiaryToy: the binder on the west wall
 #include "zscript/rsqas/pass.zs"  // RSQAS_Pass: a run written in ten letters, and the title's screen for it

@@ -101,6 +101,7 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 | Respec Main-Hand Gun | (button) | Takes the main-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
 | Respec Off-Hand Gun | (button) | Takes the off-hand gun's upgrades off and gives its levels back to choose again. Asks first. |
 | Respec Player | (button) | Takes every player upgrade off and gives the player levels back to choose again. Asks first. |
+| No Respec on a Route | On | The three Respec buttons do nothing on an arcade route. There, the gun kiosk in the break room swaps one upgrade at a time for gold. Needs RSQ Arcade Systems. |
 | **HUD** | | |
 | Ammo and Health Row | On | Ammo for each hand, Doom's face, health and armor along the bottom. |
 | Row Size | 1.5 (0.5 to 2) | How big the ammo and health row is. |

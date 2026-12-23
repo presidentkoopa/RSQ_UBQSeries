@@ -55,7 +55,10 @@ its level is on the board. A gun that takes attachments lists what is on it: tou
 
 **Air hockey**: hold a hand low over the table. First to seven against a chaingunner. Beat him for a box of bullets.
 
-**The drinks machine**: touch it for 10 health, once a visit. **The arcade cabinet**: touch it for the ranking.
+**The gadget machine** (RSQ Gadgets): press the button under a gadget, or lay a hand on the glass before it; it drops into the hatch, take it out. 20 to 200 gold. A knock on the glass only rattles it.
+**The gun kiosk** (RSQ Gun Bonsai VR): the guns in your hands and their upgrades. Keep a finger on one upgrade and it goes; pick one of three others, at the same level. 100 gold, twice as much each time for that gun on that route.
+**The knife switch** by the red hallway (RSQ Miniboss or RSQ Monsters): up, the monsters are one color harder, free; down, one color easier, 150 gold. Twice each way a visit.
+**The arcade cabinet**: touch it for the ranking.
 
 ## Passwords
 

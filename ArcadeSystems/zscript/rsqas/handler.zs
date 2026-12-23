@@ -625,6 +625,7 @@ class RSQAS_Handler : EventHandler
 	{
 		if (leaving || !run || !run.valid || !run.open || run.hNext >= run.hMaps.Size()) return;
 		RSQAS_StoneToy.Leaving();
+		RSQAS_GadgetToy.Leaving();
 		run.hOn = true; run.state = RSQAS_Run.PLAYING;
 		run.Save();
 		String m = run.Current();
@@ -642,6 +643,7 @@ class RSQAS_Handler : EventHandler
 		if (!resume) { run.col = run.row == 0 ? 0 : prevCol + (right ? 1 : 0); }
 		if (run.row == 0 && !resume) RSQAS_Stats.Empty();
 		RSQAS_StoneToy.Leaving();
+		RSQAS_GadgetToy.Leaving();
 		run.EndPath();                                      // the ball, or the open wall, is left behind
 		run.state = RSQAS_Run.PLAYING;
 		run.path[run.row] = run.col;

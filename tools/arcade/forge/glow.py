@@ -20,7 +20,7 @@ def one(k):
     P = np.zeros((N, N, 3), np.float32); Nn = P.copy(); on = np.zeros((N, N), bool); S = load(k if os.path.exists(os.path.join(WORK, k + '.npz')) else 'surf')
     for q, sf in S.items(): p, n, m = raster(sf, N); P[m], Nn[m] = p[m], n[m]; on |= m
     lamp = on & (mat == (keys.index('light') if 'light' in keys else -1)); c = lin(pic); lum, sat = c.max(2), c.max(2) - c.min(2); G = np.where(lamp, sm(.06, .30, lum), 0)
-    if k in ('bar', 'crane', 'hockey', 'pool', 'poolkit'): G = np.maximum(G, on * np.isin(mat, [keys.index(q) for q in ('panel', 'pink', 'cap', 'mesh') if q in keys]) * sm(.12, .4, lum) * sm(.10, .30, sat) * .8)
+    if k in ('bar', 'crane', 'hockey', 'pool', 'poolkit', 'gadgetmachine', 'gunkiosk'): G = np.maximum(G, on * np.isin(mat, [keys.index(q) for q in ('panel', 'pink', 'cap', 'mesh') if q in keys]) * sm(.12, .4, lum) * sm(.10, .30, sat) * .8)
     r = np.random.RandomState(5); w = r.normal(size=(5, 3)) * .11 / max(REACH.get(k, 5) / 6, .5); ph = np.zeros((N, N), np.float32); [np.add(ph, np.sin(P @ v + r.rand() * 6.3) / 5, out=ph) for v in w]; ph = np.clip(ph * .5 + .5, 0, 1); kind = np.full((N, N), KIND.get(k, 0.), np.float32)
     if k in ('monstera', 'snake', 'cactus'): kind[P[..., 2] < {'monstera': 21, 'snake': 14.6, 'cactus': 0}[k]] = 0
     # the light it throws: a few hundred points of its tubes, each lighting what faces it

@@ -45,7 +45,7 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 |---|---|---|
 | Gadgets in Levels | On | Monsters sometimes leave a gadget, and a few lie next to each map's items |
 | Drop Chance | 1.0 (0 to 25) | How often, in a hundred |
-| Start With Three of Each | On | Three of each gadget in your pockets on every map. The teleporter, the emergency teleporter, the swarmers and the beacon come as one |
+| Start With Three of Each | On | Three of each gadget in your pockets on every map. The teleporter, the emergency teleporter, the swarmers and the beacon come as one. On an arcade route (RSQ Arcade Systems) you start with none: the machine in the break room sells them |
 | Load Gadgets Early | On | Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out |
 | Who Comes | The Other One | Who the beacon calls |
 | His Kills Are Yours | On | The marine's kills score for you |
@@ -57,7 +57,7 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 
 | Mod | What changes |
 |---|---|
-| Any mod | Spawn a tool by its class name, or ask `RSQGA_Service`: `GetString("list")`, `GetString("name", class)`, `GetInt("give", class, how many, 0, pawn)`, `GetInt("count", class, 0, 0, pawn)` |
+| Any mod | Spawn a tool by its class name, or ask `RSQGA_Service`: `GetString("list")`, `GetString("name", class)`, `GetInt("give", class, how many, 0, pawn)`, `GetInt("room", class, 0, 0, pawn)` (would one more fit), `GetInt("count", class, 0, 0, pawn)` |
 | RSQ VisualRewards | "The pad is blocked" and "Saved" are its toasts |
 | RSQ Glow In The Dark | Its Fake Lights stand in for this mod's lights |
 | RSQ Ballistics | The sentry's gun head and the marine fire its True Bullets (asked by name: its service's "truebullet") |

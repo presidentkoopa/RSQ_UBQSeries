@@ -1,12 +1,4 @@
 // Written by tools/arcade/props.py: the break room's furniture.
-Model RSQAS_PropVend
-{
-	Path "models/rsqas"
-	Model 0 "prop_vend.md3"
-	Skin 0 "props.png"
-	DONTCULLBACKFACES
-	FrameIndex BAL1 A 0 0
-}
 Model RSQAS_PropCab
 {
 	Path "models/rsqas"

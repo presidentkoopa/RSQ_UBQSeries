@@ -53,6 +53,9 @@
 //                 the player's pawn (none: the console player's). Every scope; RSQ Score's DMG readout reads it (owner 2026-12-07)
 //   power.colour  the colour's part alone, permille
 //   power.comeback  the comeback's tics left (0 none)
+//   rank.tier       (GetInt, play) the color that stands, 1 Common to 13 White; 0 RSQ Monsters' tiers are not there and Rank is off
+//   rank.step       (GetInt, play) intArg 1 or -1: Rank goes one color up or down, and the World Tier with it at once (rank.zs RankStep).
+//                   Answers the color it stands at then; 0 it did not move (the top, the bottom, or neither is there)
 // GetObject("boss", "", 0, 0, thrall) -> the thrall's miniboss; ("boss", "", n) -> the n-th miniboss.
 // GetObject("thrall", "", n, 0, miniboss) -> its n-th thrall (dead or alive), null past the end.
 // GetObject("fight.target", "", 0, 0, player) -> RSQ SlowMo DOWN's target in a miniboss fight (design/
@@ -165,6 +168,13 @@ class RSQMB_Service : Service
 	{
 		// LIVES FEED RANK (owner 2026-11-23 09:32): RSQ Score sends "rank.life", intArg 1 a Score life earned, 0 one lost (play)
 		if (request ~== "rank.life") { let rh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler")); if (rh) rh.RankLife(intArg != 0); return RSQMB_Handler.RankOn() ? int(RSQMB_Handler.RankNow()) : -1; }
+		// ONE COLOR UP OR DOWN BY HAND (2026-12-23: RSQ Arcade Systems' knife switch; rank.zs RankStep). "rank.step", intArg 1 or -1; "rank.tier"
+		if (request ~== "rank.step" || request ~== "rank.tier")
+		{
+			let rh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));
+			if (!rh) return 0;
+			return request ~== "rank.step" ? rh.RankStep(intArg < 0 ? -1 : 1) : rh.RankTierNow();
+		}
 		return GetIntData(request, stringArg, intArg, doubleArg, objectArg, nameArg);
 	}
 	override int GetIntUI(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)

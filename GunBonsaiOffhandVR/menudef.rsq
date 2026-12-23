@@ -200,6 +200,9 @@ OptionMenu "RSQ_MeleeOptions"
 	SafeCommand "Respec Off-Hand Gun", "netevent rsqgb-respec 1"
 	// tip: Takes every player upgrade off and gives the player levels back to choose again. Asks first.
 	SafeCommand "Respec Player", "netevent rsqgb-respec-player"
+	// rsq/zscript/reroll.zs (2026-12-23)
+	// tip: The three Respec buttons do nothing on an arcade route. There, the gun kiosk in the break room swaps one upgrade at a time for gold. Needs RSQ Arcade Systems.
+	Option "No Respec on a Route", "rsq_gb_route_respec", "OnOff"
 	StaticText " "
 	StaticText "HUD", 1
 	// tip: Ammo for each hand, Doom's face, health and armor along the bottom.

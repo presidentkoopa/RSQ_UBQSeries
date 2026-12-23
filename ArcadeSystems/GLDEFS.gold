@@ -1,0 +1,4 @@
+// Written by tools/arcade/forge/gold.py: their tubes, and the light they throw (as GLDEFS.neon)
+HardwareShader Texture "models/rsqas/gadgetmachine.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/gadgetmachine_glow.jpg" Texture "spill" "models/rsqas/gadgetmachine_spill.jpg" }
+HardwareShader Texture "models/rsqas/gunkiosk.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/gunkiosk_glow.jpg" Texture "spill" "models/rsqas/gunkiosk_spill.jpg" }
+HardwareShader Texture "models/rsqas/tierswitch.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/tierswitch_glow.jpg" Texture "spill" "models/rsqas/tierswitch_spill.jpg" }

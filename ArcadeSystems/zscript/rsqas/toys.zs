@@ -3,16 +3,16 @@
 // wasn't keen on the crane game idea until now ... and an air hocket table would fuckin rule ... give it to a friendly chaingunner").
 //
 //   south wall, west to east   THE PUNCHING BAG (RSQAS_BagToy), a couch, an arcade cabinet (touch it: the ranking), the hall of the
-//                              dead, a drinks machine (touch it: a can, once a visit), THE GUN BENCH (RSQAS_BenchToy)
+//                              dead, THE GADGET MACHINE (RSQAS_GadgetToy), THE GUN BENCH (RSQAS_BenchToy)
 //   by the green hall          THE CRANE (RSQAS_CraneToy)
 //   west wall                  LUCKY CLAW, the bestiary (RSQAS_BestiaryToy), AIR HOCKEY: two monsters at it until he takes a paddle (RSQAS_HockeyToy)
+//   east wall                  THE GUN KIOSK (RSQAS_GunKioskToy), the radio, THE KNIFE SWITCH by the red hall (RSQAS_SwitchToy)
 //   by the red hall            THE BAR (RSQAS_BarToy); its window looks on the arena (RSQAS_ArenaToy). The couches, plants and lamps are RSQAS_LoungeToy
 //
 // The furniture is tools/arcade/props.py's. Every hand is read once a tic, here (RSQAS_ToyHands), and handed to each toy. Without a headset
 // there is one hand, a little ahead of his eyes, and the use key is its grip and its push. Nothing here is in a savegame: Lay() puts it all
 // up again. Not in a net game.
 class RSQAS_Prop : RSQAS_CardGlyph { Default { -WALLSPRITE } }
-class RSQAS_PropVend : RSQAS_Prop {}
 class RSQAS_PropCab : RSQAS_Prop {}
 class RSQAS_PropBench : RSQAS_Prop {}
 class RSQAS_PropPad : RSQAS_Prop {}
@@ -561,16 +561,12 @@ class RSQAS_BenchToy : RSQAS_Toy
 // ---- THE REST OF THE FURNITURE
 class RSQAS_CornerToy : RSQAS_Toy
 {
-	const CAX = -152.0; const VEX = 188.0; const WALLY = -242.0;
+	const CAX = -152.0; const WALLY = -242.0;
 	RSQAS_Puppet pup;
-	Actor can;
-	int popped;
-	bool drunk;
 	double walk;
 	override void Lay()
 	{
 		Put("RSQAS_PropCab", (CAX, WALLY, 0)); Block(CAX, WALLY, 13, 54);
-		Put("RSQAS_PropVend", (VEX, WALLY, 0)); Block(VEX, WALLY, 13, 54);
 		static const String WHO[] = { "ZombieMan", "DoomImp", "Demon", "Revenant", "HellKnight", "ChaingunGuy" };
 		String k = WHO[Random[rsqastoy](0, 5)];
 		TextureID have = RSQAS_Toy.ItemPic(k);
@@ -589,18 +585,6 @@ class RSQAS_CornerToy : RSQAS_Toy
 		for (int i = 0; i < 2; i++)
 		{
 			if (h.Touched(i, (CAX, WALLY + 6, 28), 9, 12)) EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_ranking");
-			if (!drunk && h.Touched(i, (VEX, WALLY + 12, 32), 14, 13))
-			{
-				drunk = true; popped = 1;
-				can = Pic("BON1A0", (VEX, WALLY + 13, 8), 0.8);
-				Say("rsqas/can", can);
-			}
-		}
-		if (popped > 0)
-		{
-			popped++;
-			if (can) can.SetOrigin(can.pos + ((h.mo.pos + (0, 0, 34)) - can.pos) * (popped < 14 ? 0.0 : 0.16), true);
-			if (popped > 40) { popped = 0; if (can) can.Destroy(); h.mo.GiveBody(10); h.mo.A_StartSound("rsqas/can", CHAN_AUTO); }
 		}
 	}
 	override void Wipe() { if (pup) pup.Wipe(); Super.Wipe(); }
@@ -623,6 +607,7 @@ class RSQAS_Toys : EventHandler
 		bagToy = new("RSQAS_BagToy");
 		Add(bagToy);  Add(new("RSQAS_BenchToy")); Add(new("RSQAS_CornerToy"));
 		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy" };                 // (theirs are later files: by name)
+		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy" };                 // (theirs are later files: by name)
 		for (int i = 0; i < MORE.Size(); i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
 		up = true;
 	}

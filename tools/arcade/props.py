@@ -99,8 +99,7 @@ def save(name, cls, *frames):
     DEF.append('Model %s\n{\n\tPath "models/rsqas"\n\tModel 0 "prop_%s.md3"\n\tSkin 0 "props.png"\n\tDONTCULLBACKFACES\n%s}' % (cls, name, ''.join('\tFrameIndex BAL1 %s 0 %d\n' % ('ABCD'[i], i) for i in range(len(frames)))))
 
 
-# the drinks machine, looking north
-save('vend', 'RSQAS_PropVend', Model().box(-15, -11, 0, 15, 11, 54, 'side', py='vend').box(-15, 11, 53, 15, 11.6, 55, 'red').box(-15, 11, 0, 15, 11.6, 1.6, 'red'))
+# (the drinks machine is gone: the gadget machine stands there, tools/arcade/forge/gold.py, MODELDEF.gold)
 # the arcade cabinet, looking north: its screen is black, what moves on it is the script's
 save('cab', 'RSQAS_PropCab', Model().box(-13, -13, 0, 13, 9, 22, 'side').box(-13, -13, 22, 13, 13, 25, 'side', top='panel').box(-13, -13, 25, 13, -3, 46, 'side', py='black')
      .box(-13, -13, 25, -11, 7, 46, 'side').box(11, -13, 25, 13, 7, 46, 'side').box(-13, -13, 46, 13, 9, 54, 'side', py='marquee').box(-13, 9, 45, 13, 9.5, 46, 'violet'))
