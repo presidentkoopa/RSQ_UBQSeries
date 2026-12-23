@@ -621,3 +621,4 @@
   THE SWITCH MIRRORED ONCE A TIC (step 6): wr_ring_open.zs mirrorMode: the first event of a tic or WorldTick, not every event.
   THE RING TELLS MELEE: wr_ring_open.zs tellOpen at the three places mOpen changes, hello at maptime % 35 == 11; Melee service.zs "told.wheel", core.zs toldWheel / WheelTold (heard within 70 tics), shove.zs Quiet uses it, else asks as before. Melee's generated gesture reader (gestcopy.zs) still asks: it is a stamped template shared with other mods.
   NOT WRITTEN, his calls (parked with the reports' cards): step 1 parked mods out, step 3 cards from a pool, step 5 beam and glow without stencil.
+  CLOCK: the times written on tonight's entries from "07:05" to "08:50" were guessed and run ahead of the clock. By the clock (date -u) they were written between 06:33 and 06:52 UTC on 12-23 (01:33 to 01:52 his time). From here the times are read from the clock, in UTC.
