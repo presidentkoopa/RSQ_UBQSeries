@@ -1109,7 +1109,11 @@ class RSQCO_Marine : Actor
 		for (int k = 0; k < 2; k++)
 		{
 			Vector2 way = side * fmSide;
-			if (g.shot == RSQCO_Gun.S_MELEE) way = far > radius + foe.radius + 8.0 ? fwd : (0, 0);        // a saw goes straight in
+			if (g.shot == RSQCO_Gun.S_MELEE)
+			{
+				if (far <= radius + foe.radius + 8.0) return false;        // on it: he stands and cuts
+				way = fwd;                                                  // a saw goes straight in
+			}
 			else if (fmBack) way -= fwd;
 			else if (far > ideal + FM_RANGE) way += fwd;
 			else if (far < ideal - FM_RANGE) way -= fwd;
