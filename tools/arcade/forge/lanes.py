@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """TOOL ONLY. BOWLING AND SKI BALL (owner 2026-12-23 12:06: "a few ski ball lanes or four bowling lanes, could OTEX and some clever decals get us there?").
-OTEX was not at hand: the wood is painted here. Every measure is the mockup's he picked (tools/arcade/plan/scene.py: bowling(), skee()) and stands again in
+The boards' wood is OTEX 1.1's (Ola Bjorling, otex/OWOODE14.png, cut into strips); the joints, the oil and the heel marks are painted here. Every measure is the mockup's he picked (tools/arcade/plan/scene.py: bowling(), skee()) and stands again in
 zscript/rsqas/bowling.zs and skiball.zs. A model is a heap of patches; each patch gets its own piece of one picture, and every dot of it is painted where it
 lies in the room: its material, its dirt, and what its own tubes throw on it (<name>_spill). No Blender: numpy alone, about a minute.
 
@@ -147,10 +147,16 @@ def skin(name, pic, gl=None, sp=None, q=88):
 
 
 # ---------------------------------------------------------------------------------------- BOWLING
+OT = np.asarray(Image.open(os.path.join(HERE, 'otex', 'OWOODE14.png')).convert('RGB'), float) / 255
+def otex(x, y):                                                   # a dot of it, between its own dots, round and round
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = (x - x0)[..., None], (y - y0)[..., None]; H, W = OT.shape[:2]; g = lambda a, b: OT[(y0 + b) % H, (x0 + a) % W]
+    return (g(0, 0) * (1 - fx) + g(1, 0) * fx) * (1 - fy) + (g(0, 1) * (1 - fx) + g(1, 1) * fx) * fy
 def boards(p, u, v, w, h):                                        # one stretch of the lane: 39 strips, long and thin, end to end; u along it
     B = 36 / 39.; j = np.clip((v / B).astype(int), 0, 38); r = np.random.RandomState(4); off = r.rand(39) * w; n_ = r.randint(1, 3, 39); seg = ((u + off[j]) % w / (w / n_[j])).astype(int); tone = r.uniform(.74, 1.12, (39, 4))[j, seg]; warm = r.uniform(-.10, .10, (39, 4))[j, seg]
     ang = u / w * 2 * Pi; q = np.stack([np.cos(ang) * 2.2 + seg * 3.1, np.sin(ang) * 2.2 + j * 1.7, v * 3.2], -1); g = fbm(q, .62); fine = vn(np.stack([np.cos(ang) * 14, np.sin(ang) * 14 + j, v * 16], -1), 1.)
     c = np.stack([.40 * (1 + warm), .235 * np.ones(u.shape), .118 * (1 - warm)], -1) * (tone * (.62 + .55 * g + .16 * fine))[..., None]
+    pick = np.array([12, 35, 58, 81, 104, 127, 150, 173, 196, 219, 242])[(j * 7 + seg * 3) % 11] - 7 + (j * 5 % 7); o = otex(pick + (v % B) / B * 9, (u / w * max(1, round(w / 24)) + off[j] / w) % 1e4 * 128)
+    c = o * A3(1.0, .93, .84) * (tone * (.78 + .30 * g + .14 * fine))[..., None] * 1.22
     joint = np.minimum(v % B, B - v % B); c = c * (1 - .55 * np.exp(-joint / .05))[..., None]; e = ((u + off[j]) % w) % (w / n_[j]); c = c * (1 - .55 * (e < .25))[..., None]
     q2 = np.stack([np.cos(ang) * 9, np.sin(ang) * 9, v * .5], -1); heel = sm(.60, .78, fbm(q2 + 7, 2.1)); oil = sm(.35, .8, vn(np.stack([np.cos(ang) * 4, np.sin(ang) * 4, v * .16], -1), 1.)); return c * (1 - .30 * heel)[..., None] * (.80 + .28 * oil)[..., None], np.zeros(u.shape)
 def inlay(c):                                                   # let into the boards: its paint worn by thirty years of balls

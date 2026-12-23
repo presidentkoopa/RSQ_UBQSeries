@@ -150,7 +150,7 @@ def top(out):
 def view(out, cam, hour=3):
     texs, ids, tris = [], {}, []
     def tid(path, im=None):
-        if path not in ids: ids[path] = len(texs); q = (im or Image.open(path)).convert('RGBA'); texs.append(q)
+        if path not in ids: ids[path] = len(texs); q = (im if im is not None else Image.open(path)).convert('RGBA'); texs.append(q)
         return ids[path]
     w = open(Z + 'window.zs').read(); row = lambda n: [int(v, 0) if 'x' in v else float(v) for v in re.search(r'\w+ ' + n + r'\(int h\) \{ static const \w+ T\[\] = \{([^}]*)\}', w)[1].split(',')]; haze, thick, bright = row('Haze')[hour], row('Thick')[hour], row('Bright')[hour]; hz = np.array([(haze >> k & 255) / 255 for k in (16, 8, 0)]); dim = .82 if cam[2] < 400 else 1
     def quad(p, uv, t, light, fl=0):
@@ -193,6 +193,14 @@ def view(out, cam, hour=3):
     SK = dict(re.findall(r'Model (RSQAS_\w+)\n\{\n\tPath "models/rsqas"\n\tModel 0 "([\w.]+)"', open(A + 'MODELDEF.lounge').read() + open(A + 'MODELDEF.bar').read())); 
     for n, x, y, t in zip(WHAT, PX, PY, TURN): f = SK[n][:-4]; md3(f + '.md3', next(f + e for e in ('.jpg', '.png') if os.path.exists(A + 'models/rsqas/' + f + e)), x, y, 0, t, .95)
     for f, x, y, z, t in [('bar', 620, 170, 0, 90), ('register', 510, 172, 31, 90), ('pool', 880, 152, 0, 0)] + [('stool', 525 + 36 * i, 140, 0, 90) for i in range(6)] + [('booth', 830 + 80 * i, 72, 0, 180) for i in range(3)]: md3(f + '.md3', next(f + e for e in ('.jpg', '.png') if os.path.exists(A + 'models/rsqas/' + f + e)), x, y, z, t, .95)
+    import machines
+    for q in machines.P:
+        c, x, y, z, t = q[:5]; f, sk, sc = machines.BL[c]; sk = q[6] if len(q) > 6 else sk; tid(A + 'models/rsqas/' + sk, machines.skin(sk) if A + 'models/rsqas/' + sk not in ids else None); md3(f, sk, x, y, z, t, 1.0, 0, sc * (q[5] if len(q) > 5 else 1))
+    if os.environ.get('WAD'):
+        for nm, im, x, y, z, pw, h, ox, oy in machines.people(os.environ['WAD'], cam):
+            pw, h, ox, oy = (.84 * v for v in (pw, h, ox, oy)); l = math.hypot(cam[0] - x, cam[1] - y); rx, ry = -(cam[1] - y) / l, (cam[0] - x) / l; z0 = z + (oy - h if nm[:4] != 'HEAD' else -h / 2); z0 = max(z0, z)
+            a, b = (x - rx * ox, y - ry * ox), (x + rx * (pw - ox), y + ry * (pw - ox)); wh = where(x + .01, y + .01); li = lit(wh[0], x, y, z) if wh else .6
+            quad([(*a, z0), (*b, z0), (*b, z0 + h), (*a, z0 + h)], [(0, 1), (1, 1), (1, 0), (0, 0)], tid('wad:' + nm, im), min(1, .35 + li), 4)
     for x, y, z in zip(lamp('LampX'), lamp('LampY'), lamp('LampZ')): md3('road/pendant.md3', 'road/pendant.png', x, y, z, 0)
     H5 = ('dawn', 'morning', 'afternoon', 'dusk', 'night'); on = hour in (0, 3, 4)
     md3('road/light_%s.md3' % H5[hour], 'road/pane_%s.png' % H5[hour], 1448, 250, 0, 0, row('Strong')[hour], 2); md3('road/sky.md3', 'road/sky_%s.png' % H5[hour], 1578, 250, 0, 0, 1, 64, 8.)
