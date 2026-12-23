@@ -2,7 +2,7 @@
 
 # RSQ Whip
 
-A bullwhip you hold as a weapon in slot 1. Its thong is simulated: it hangs coiled from the handle and follows your hand. It has two moves, both made with the whip hand and no button: a wide swing that hits every monster in the 120 degrees in front of the swing, and a crack down at the ground whose impact throws nearby monsters into the air.
+A holy chain whip you hold as a weapon in slot 1: a glowing chain with a morning star at its end, on a handle with lit jewels and a wrist strap. It is RSQ Castlevania's whip at its top level, look and numbers. The chain is simulated link by link. Hold the trigger to let it out and it is the weapon itself: crack it and whatever the tip is at takes the blow; spin it and it knocks monster shots out of the air.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -13,20 +13,23 @@ A bullwhip you hold as a weapon in slot 1. Its thong is simulated: it hangs coil
 | Press a key bound to slot 1, or step to the whip with next or previous weapon | The whip comes up in the Whip In hand, coiled at the handle with a short tail hanging | Whip In: Main Hand (default) |
 | Get the whip into the hand Whip In does not name | Within a second it is moved to the Whip In hand | |
 | Own the whip and hold it in neither hand | It hangs coiled at the main hand's hip | Show Whip: On (default) |
-| Hold the whip and move that hand | The thong, 25 links and 1.8 m long, follows the handle. It touches and hurts nothing. The weapon never fires a shot | |
-| Wide Swing: swing the whip hand in a wide level arc round your body: 70 degrees of bearing in a fifth of a second, at 2 m/s or more | Every monster in sight within 2.6 m, in the 120 degrees in front of the swing (60 either side of its middle), takes 8 damage, is pushed away and flinches. You hear the light crack | |
-| Hit at least one monster with a Wide Swing | Slow motion is asked for, half a second | RSQ SlowMo loaded |
-| Ground Crack: flick the whip hand hard downward: 1.6 m/s or more down, more down than across, then stopped dead within a ninth of a second | The thong flies to the floor where the hand's line meets it within 4.5 m. If that line meets no floor there, it flies to the floor under where the line ends | |
-| Wait 5 tics for the thong to land | The impact: the heavy crack, sparks and a ring of sparks and dust running out along the floor. Every living hostile monster in your sight within 3 m of the spot is thrown up into the air and outward, and flinches. It takes no damage | |
-| Catch a boss, a monster that cannot be pushed, or one of mass 1000 or more in the shockwave | It flinches and is not thrown | |
-| Catch a flying monster in the shockwave | It is pushed outward and flinches, and is not lifted | |
-| Catch a barrel in a Wide Swing's fan or a Ground Crack's shockwave | The nearest one is handed to RSQ Melee, which sends it flying at whatever you are looking at (its Any Blow Launches Barrels). Without Melee the whip leaves barrels alone | RSQ Melee with its Barrel Launch and Any Blow Launches Barrels: On (default) |
-| Catch at least one monster in the shockwave | Slow motion is asked for, one second | RSQ SlowMo loaded |
-| Catch a monster in the shockwave | RSQ Score is told that your Ground Crack caught it. Kill it within 2 s while it is still in the air and Score gives its Ground Crack row | RSQ Score loaded |
-| Snap turn, stick turn, or turn your head | Neither move starts. After a snap or stick turn none starts for 8 tics | |
-| Raise the whip hand to shoulder height or higher with the handle pointing up and back, and hold it there a moment | The coil pays out and the thong stiffens into a line out of the handle. Swing forward and it follows like a rod. This hits nothing | |
-| Hold the whip still for about a second | The thong reels back into its coil | |
-| Pull the whip hand's trigger or alt fire | Nothing: the weapon has no shot and reads no button | |
+| Hold the whip | The chain rests coiled at the handle with a short tail hanging. The strap under the handle swings as you move | Real Whip: On (default) |
+| Hold the whip hand's trigger | The whole chain runs out of the coil, 2.7 m long. Let go and it gathers back | |
+| Swing or snap the whip with the chain out | The chain follows your hand. When its tip goes fast enough it cracks: you hear the crack, see a flash and sparks where the tip is, and feel a kick in the hand. Every monster within half a meter of the tip takes up to 256 damage, more the faster the tip went, is pushed along the tip's way and flinches | The tip at about 40 m/s or more (Speed a Crack Needs: 1) |
+| Crack it at top speed (about 77 m/s at the tip) | A perfect crack: half again the damage (384), a bigger flash, and the world holds still for about half a second while you keep moving | Perfect Crack Holds the World: On (default). RSQ SlowMo, if loaded, does the slow motion instead |
+| Bring the tip down onto the floor at a crack's speed | The crack lands on the floor and sends out the shockwave: monsters in your sight within up to 3 m are thrown into the air and outward and flinch. The harder the crack, the wider the ring. The shockwave itself does no damage | |
+| Snap the tip against a wall | It cracks on the wall, there | |
+| Let the moving chain run into a monster without a crack | The chain cuts it: 64 to 256 damage by how fast that part of the chain was going, a clank, sparks. The same monster is cut again no sooner than a third of a second later. A crack on a monster the chain just cut only adds the difference | The chain at about 11 m/s or more |
+| Circle your wrist with the chain out | The chain stiffens and goes round with the handle. After half a turn the shield is up: you hear a swish | Twirl It as a Shield: On (default) |
+| Spin the shield slowly while a monster's shot flies into the chain's sweep | The shot is knocked aside, out from your hand at six tenths of its speed. It is yours now: it cannot hurt you and can hurt monsters | The shot passing within about 40 cm of where the chain was in the last half second |
+| Spin the shield fast (about 2 turns a second) while a shot flies in | The shot is sent back at the monster that fired it, at its own speed | |
+| Touch a monster with the spun chain | It is cut for about a third of the usual damage | |
+| Move the chain fast | Your hand hums, more as the wave runs out to the tip. The air swishes once a swing | Hum and Kick in the Hand above 0, controller haptics on |
+| Catch a barrel with a crack or a lash | The nearest one is handed to RSQ Melee, which sends it flying at whatever you are looking at. Without Melee the whip leaves barrels alone | RSQ Melee with its Barrel Launch and Any Blow Launches Barrels: On (default) |
+| Hold the whip still with the trigger let go | After about a third of a second coiled and still, the whip stops working itself out until your hand moves again. You see no difference | |
+| Snap turn, stick turn | No crack and no shield for a few tics | |
+| Turn Real Whip off | The trigger does nothing. Three moves are read from your hand instead: the Wide Swing (a wide level arc: every monster within 3.9 m in the 120 degrees in front of the swing takes 112 and is pushed back), the Forward Lash (a hard push forward, then a stop: the chain flies out along your hand's line up to 3.5 m and everything on its outer part takes 256), and the Ground Crack (a hard downward flick: the chain flies to the floor and its shockwave throws monsters up, no damage). A Wide Swing or a shockwave that catches a monster asks RSQ SlowMo for slow motion | Real Whip: Off (default On) |
+| Pull alt fire | Nothing | |
 | Switch to another weapon | The thong is gone within 2 tics. A Ground Crack still in the air makes no impact | |
 | Die | The thong is gone | |
 | Set Whip In to Off Hand | The whip lives in the off hand | Whip In: Off Hand (default Main Hand) |
@@ -91,16 +94,18 @@ Options > Radiant Silvergun Options > RSQ Whip
 
 ## Limits
 
-- The Whip has no keys and reads no button. KEYCONF only puts the whip in slot 1 and defines the `rsqwp_reset` console command.
+- The Whip has no keys. It reads one button, the whip hand's trigger (Real Whip). KEYCONF only puts the whip in slot 1 and defines the `rsqwp_reset` console command.
 - With Whip off nobody is given the whip and a whip in the hand does nothing.
-- The two moves' numbers (speeds, arc, reach, damage, push, radius, lift, slow motion length) are fixed in the code; no setting changes them.
+- The whip's numbers are RSQ Castlevania's for its top level (speeds, reach, damage, push, radius) and are fixed in the code. Speed a Crack Needs scales the crack's speeds; nothing else changes them.
+- The whip strikes monsters. Its shield also stops shots. It leaves other things alone, barrels aside (RSQ Melee's).
+- The lines below about moves are for Real Whip off.
 - A move comes at most once every 8 tics, never while a Ground Crack's thong is still in the air, and not in the 8 tics after the whip comes into the hand.
 - Any downward move of the whip hand at 1.6 m/s or more that stops dead reads as a Ground Crack, a dropped arm included.
 - A Wide Swing must be level: its up and down part may be no more than 0.6 of its level part. Its 120 degrees are centred on the middle of the swing, not on where you face.
 - The shockwave does no damage, reaches only monsters you can see, and skips friendly monsters. A Wide Swing skips friendly monsters too.
 - A Wide Swing does not push a monster of mass 1000 or more, or one that cannot be pushed.
 - Slow motion is asked for only when a move reached at least one monster.
-- The thong itself hits nothing. The whip never targets a player.
+- The whip never targets a player or a friendly monster.
 
 ## Credits
 
@@ -115,7 +120,8 @@ The full list is in **CREDITS.txt**.
 - **RSQ Grapple:** the rope (swing, reel, pump, climb, let go, the slide), forked.
 - **Pixabay** (Pixabay Content License): the light and heavy cracks and the three swishes. Their authors were not
   recorded. The hit is stock Doom's punch (**id Software**).
-- **Generated for this pack:** the plaited thong and wrapped handle skins, the coil and the drawn handle
+- **RSQ Castlevania** (presidentkoopa): the whip in the hand since 2026-12-23: its handle, chain, morning star and wrist loop, and the real whip's code. The chain's two hit sounds are from the Castlevania game it is built on (CREDITS.txt).
+- **Generated for this pack:** the plaited thong and wrapped handle skins (now only on the coil at the hip), the coil and the old drawn handle
   (`tools/gen_whip.py`, `tools/gen_whipcoil.py`, `tools/gen_whiphand.py`), on RSQ Grapple's rope tube.
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 
