@@ -38,7 +38,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 |---|---|---|
 | C1 | A laser on his gun in his own colour | CODED 14:23, branch `companion-laser`, NOT TESTED |
 | C2 | Your LaserSight beam is how you point for him | CODED 14:27 as an order item, THAT ONE, branch `companion-that-one`, NOT TESTED. (GO WHERE I POINT already reads your gun hand's line, which is the beam's) |
-| C3 | He hands you a magazine, a medkit or a grenade when you are low | |
+| C3 | He hands you a magazine, a medkit or a grenade when you are low | Ammo from his own and a stimpack (2 a map, from nowhere): CODED 16:01, branch `companion-hands-you`, NOT TESTED. A grenade: not done (he holds none without `companion-grenades`) |
 | C4 | Barks (needs sounds made; the rig is deaf, so his ears) | |
 | C5 | Down: he drags himself toward you and holds a hand up | CODED 14:28, branch `companion-down-crawl`, NOT TESTED |
 
