@@ -36,7 +36,8 @@ class RSQVR_Helpers
 		if (k)
 		{
 			if (!k.hbGot) { k.hbGot = true; Name kn = "HeadHitbox"; k.hbCls = kn; }
-			return k.hbCls && a is k.hbCls;
+			class<Actor> hc = k.hbCls;
+			return hc && a is hc;
 		}
 		Name hn = "HeadHitbox";
 		class<Actor> bc = hn;
