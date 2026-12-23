@@ -111,6 +111,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 
 		if (changed || dayOnly) {
 			BaseAdjustment = 32 * Preset;
+			let Sunk = RSQGD_Handler(EventHandler.Find("RSQGD_Handler"));   // RSQ
 			for(int i = 0; i < BaseLightLevels.Size(); i++) {
 				int BaseLightLevel = BaseLightLevels[i];
 				BaseLightLevel += PreGain;
@@ -160,7 +161,7 @@ class RSQGD_DDZ_Handler : EventHandler {
 
 				double FinalFogDensity = FogDensity;
 				if(IsSky) { FinalFogDensity *= SkyMode; }
-				level.Sectors[i].SetFogDensity(int(FinalFogDensity));
+				level.Sectors[i].SetFogDensity(max(int(FinalFogDensity), Sunk ? Sunk.DeepFog(i) : 0));   // RSQ: a hall's end keeps its own (deep.zs)
 			}
 		}
 		OldMode = Mode;

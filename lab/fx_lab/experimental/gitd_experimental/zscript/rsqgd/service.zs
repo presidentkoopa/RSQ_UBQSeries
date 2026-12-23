@@ -24,6 +24,9 @@
 //   event.flare    a flare on objectArg's sector, or intArg = a sector index; doubleArg = colour (0 = white)
 //   event.tint     the whole map's glow leans to intArg's colour for doubleArg seconds (0 = 2 s)
 //   event.reroll   new colours now (as Re-roll would)
+//   dark.sector    a map's own rooms with no ceiling to be seen, and halls that end in the dark (deep.zs): intArg = a
+//                  sector's index, stringArg "ceiling", "end" or both, doubleArg 0..1 how far an end is sunk; "off" gives
+//                  it back. 1 when taken. The map's light and the player's Darkness Mode are left alone (2026-12-23)
 //   event.dark     DarkDoom Black held for a moment (RSQ Miniboss's landing); ddz.original: the player's own mode meanwhile
 //   event.lifeflash  a Score life spent (RSQ Score, 2026-11-16): the whole map grey and white for 3 s, then its own colours
 //                    strongly to the end of doubleArg seconds (0 = 5 s), then it settles back (handler.zs LifeFlash)
@@ -53,6 +56,8 @@ class RSQGD_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		let h = RSQGD_Handler(EventHandler.Find("RSQGD_Handler"));
+		// (deep.zs) intArg = a sector's index, stringArg "ceiling", "end" or both, doubleArg 0..1 how far an end is sunk; "off" gives it back. 1 when taken
+		if (request ~== "dark.sector") return h && h.ready ? h.DarkSector(intArg, stringArg, doubleArg) : 0;
 		if (h && h.ready && request.Left(6) ~== "event.")
 		{
 			let a = Actor(objectArg);

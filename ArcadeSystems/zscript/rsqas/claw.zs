@@ -21,7 +21,7 @@ class RSQAS_CraneToy : RSQAS_Toy
 	RSQAS_Page near1, near2, low;
 	String won; int wonRar;
 	double cx, cy, cz, leanX, leanY;
-	int phase, wait, free, taken, shown, talkT, slip;     // phase 0 his, 1 down, 2 shutting, 3 up, 4 to the chute, 5 letting go
+	int phase, wait, free, grabs, shown, talkT, slip;     // phase 0 his, 1 down, 2 shutting, 3 up, 4 to the chute, 5 letting go
 
 	static double SpotX(int i) { return i < 2 ? 10 : i < 5 ? 1 : -9; }
 	static double SpotY(int i) { static const int Y[] = { -12, 0, -13, -1, 11, -14, -5, 4, 13 }; return Y[i]; }
@@ -56,7 +56,7 @@ class RSQAS_CraneToy : RSQAS_Toy
 		pi = RSQAS_Puppet.Make("DoomImp", (CRX + 8, CRY + 58, 0), 0.9); pz = RSQAS_Puppet.Make("ZombieMan", (CRX + 8, CRY + 36, 0), 0.9);
 		Write((CRX + 12, CRY + 58, 0), 0); near1 = page; Write((CRX + 12, CRY + 36, 0), 0); near2 = page; Write((CRX + 18.6, CRY, 0), 0); low = page;
 		Write((CRX + 19.3, CRY, 0), 0);
-		cx = cy = 0; cz = HOME_Z; phase = 0; free = 3 - taken; held = null; heldTint = null; shown = -1; slip = 0; talkT = 0;
+		cx = cy = 0; cz = HOME_Z; phase = 0; free = 3 - grabs; held = null; heldTint = null; shown = -1; slip = 0; talkT = 0;
 		Fill(0);
 	}
 	override void Wipe() { Hush(); Untag(); if (pi) pi.Wipe(); if (pz) pz.Wipe(); Super.Wipe(); }
@@ -153,10 +153,12 @@ class RSQAS_CraneToy : RSQAS_Toy
 		if (pi && pi.mo) { pi.Step(); if (pi.ended) pi.Go(pi.Of("Spawn")); }
 		if (pz && pz.mo) { pz.Step(); if (pz.ended) pz.Go(pz.Of("Spawn")); }
 		if (talkT > 0 && --talkT == 0) Hush();
-		if (level.maptime % 9 == 0) Board();
+		if (shut) { if (sign.Size()) Rub(); shown = -1; Hush(); if (phase == 0) return; }                  // (order.zs: out of order)
+		else if (level.maptime % 9 == 0) Board();
 		bool here = (h.mo.pos.xy - (CRX + 50, CRY)).Length() < 44;
 		double wantX = 0, wantY = 0;
-		if (phase == 0)
+		if (phase == 0 && taken) [wantX, wantY] = Guest();                                                 // somebody else has the stick
+		else if (phase == 0)
 		{
 			Vector3 knob = (CRX + 23.3, CRY, 30.3), red = (CRX + 23.2, CRY - 11.5, 24.6), cyan = (CRX + 23.2, CRY + 11.5, 24.6);
 			for (int i = 0; i < 2; i++)
@@ -191,6 +193,7 @@ class RSQAS_CraneToy : RSQAS_Toy
 			}
 			cx = clamp(cx + wantX * 0.35, -12, 12); cy = clamp(cy + wantY * 0.35, -14.5, 14.5);
 		}
+		if (phase == 0 && taken) { cx = clamp(cx + wantX * 0.35, -12, 12); cy = clamp(cy + wantY * 0.35, -14.5, 14.5); }
 		leanX += (wantX - leanX) * 0.3; leanY += (wantY - leanY) * 0.3;
 		stick.SetOrigin((CRX + 23.3 + leanX * 1.6, CRY + leanY * 1.6, SHELFZ), true);
 		if (phase == 1) { double lowest = Pile(cx, cy) + 7.4; cz -= 0.45; if (cz <= lowest) { cz = lowest; phase = 2; wait = 15; Say("rsqas/claw_shut"); Grab(); } }
@@ -221,13 +224,26 @@ class RSQAS_CraneToy : RSQAS_Toy
 		if (held && phase != 5) { held.SetOrigin((CRX + cx, CRY + cy, cz - 9.6), true); if (heldTint) heldTint.SetOrigin((CRX + cx + 0.15, CRY + cy, cz - 9.6), true); }
 	}
 
+	// A GUEST AT IT (order.zs): he steers for something, thinks better of it, drops the claw, and it always lets go: nothing leaves the bin but by the player
+	bool his; int aims, aimT;
+	double, double Guest()
+	{
+		if (aimT <= 0 || aims >= prize.Size()) { aims = prize.Size() ? Random[rsqastoy](0, prize.Size() - 1) : 0; aimT = Random[rsqastoy](70, 200); }
+		if (!prize.Size() || !prize[aims]) { aimT = 0; return 0.0, 0.0; }
+		aimT--;
+		double dx = prize[aims].pos.x - CRX - cx, dy = prize[aims].pos.y - CRY - cy;
+		if (aimT == 0 && abs(dx) < 3 && abs(dy) < 3) { his = true; phase = 1; Say("rsqas/claw_drop"); return 0.0, 0.0; }
+		if (aimT % 50 > 38) return 0.0, 0.0;                                                          // (a look at it from the side)
+		return clamp(dx * 0.4, -0.8, 0.8), clamp(dy * 0.4, -0.8, 0.8);
+	}
+
 	// ONE GRAB 300
 	void Pay(PlayerPawn mo)
 	{
 		let b = Bank();
 		if (b ? b.GetInt("gold.spend", "LUCKY CLAW", PRICE, 0, mo) < 0 : free <= 0) { Say("*usefail", mo); return; }
-		if (!b) { free--; taken++; }
-		phase = 1; shown = -1; Say("rsqas/claw_drop");
+		if (!b) { free--; grabs++; }
+		phase = 1; his = false; shown = -1; Say("rsqas/claw_drop");
 		if (Random[rsqastoy](0, 2) == 0) Speak(false);
 	}
 	// OR BET 1 LIFE: LUCKY RE-ROLL
@@ -249,7 +265,7 @@ class RSQAS_CraneToy : RSQAS_Toy
 		held = null; heldTint = null; won = ""; slip = 0; Untag();
 		if (best < 0 || near > 5.0 - rar[best] * 0.7) { Speak(true); return; }             // the dear ones want a truer drop
 		held = prize[best]; heldTint = tint[best]; won = kind[best]; wonRar = rar[best];
-		if (Random[rsqastoy](0, 99) < wonRar * 8) slip = int(HOME_Z) - 5;                       // and now and then the claw is what claws are
+		if (his || Random[rsqastoy](0, 99) < wonRar * 8) slip = int(HOME_Z) - 5;                       // and now and then the claw is what claws are
 		String n = RarName(wonRar);
 		low.Text(n, wonRar == 3 ? "Y" : "W", 0.24, -int(n.Length()) * 1.92, 36, 0, tag);
 		prize.Delete(best); tint.Delete(best); kind.Delete(best); rar.Delete(best);

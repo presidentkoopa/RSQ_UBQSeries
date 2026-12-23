@@ -313,7 +313,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 	void Hands(RSQAS_ToyHands h)
 	{
 		usedNow = false;
-		if (hand < 0)
+		if (hand < 0 && !taken)                                                 // (order.zs: they are in the middle of something. Stand by, and they let him)
 		{
 			int bi = -1, bs = -1; double best = h.vr ? 9 : 7;
 			for (int i = 0; i < 2; i++) for (int s = 0; s < 2; s++)
@@ -721,11 +721,19 @@ class RSQAS_HockeyToy : RSQAS_Toy
 		}
 	}
 
+	void Dead()                                         // no air, no score, no puck, and nobody at it
+	{
+		Hum(9999);
+		if (puck.bInvisible && !sign.Size()) return;
+		Rub(); puck.bInvisible = true;
+		for (int s = 0; s < 2; s++) { m[s] = Home(s); mal[s].SetOrigin((HKX + m[s].x, HKY + m[s].y, HKZ), false); if (pup[s]) { pup[s].Wipe(); pup[s] = null; } }
+	}
 	override void Step(RSQAS_ToyHands h)
 	{
 		if (!table || !puck || !mal[0] || !mal[1] || !h.mo) return;
 		Vector2 d = (HKX, HKY) - h.mo.pos.xy;
 		double far = d.Length();
+		if (shut) { Dead(); return; }                                           // (order.zs: out of order)
 		Hum(far);
 		was[0] = m[0]; was[1] = m[1];
 		Hands(h);

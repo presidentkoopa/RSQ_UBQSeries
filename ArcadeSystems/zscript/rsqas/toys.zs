@@ -260,6 +260,8 @@ class RSQAS_Toy play
 	Array<Actor> all;
 	RSQAS_Page page;
 	Array<Actor> sign;
+	bool shut, taken;                           // out of order; somebody else is at it (order.zs sets them, each toy's own Step reads them)
+	virtual bool Mark(int n, bool s, bool t) { shut = s; taken = t; return true; }          // n: which alley or lane of it, for a toy that has several and keeps this itself; false: not that one
 	Actor Put(class<Actor> c, Vector3 at, double a = 0) { let g = Actor.Spawn(c, at, NO_REPLACE); if (g) { g.angle = a; all.Push(g); } return g; }
 	void Block(double x, double y, double r, double h) { let b = Actor.Spawn("RSQAS_ToyBlock", (x, y, 0), NO_REPLACE); if (b) { b.A_SetSize(r, h); all.Push(b); } }
 	Actor Pic(String tex, Vector3 at, double sc)
@@ -607,6 +609,7 @@ class RSQAS_Toys : EventHandler
 		bagToy = new("RSQAS_BagToy");
 		Add(bagToy);  Add(new("RSQAS_BenchToy")); Add(new("RSQAS_CornerToy"));
 		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy" };                 // (theirs are later files: by name)
+		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
 		for (int i = 0; i < MORE.Size(); i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
 		up = true;
 	}

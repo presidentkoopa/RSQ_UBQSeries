@@ -46,3 +46,5 @@ The cars on the highway outside the lounge's window (models/rsqas/road/car_*): N
 The gadget machine, the gun kiosk and the knife switch (models/rsqas/gadget*, gunkiosk*, tier*): shaped with Forge 2 (this series) by tools/arcade/forge/gold.py.
   The drawings on the machine's head are traced from RSQ Gadgets' own icons (their credits are in Gadgets/CREDITS.txt); what lies in it are RSQ Gadgets' models.
   The switch's sound (sounds/rsqas/room/switch_throw.ogg) is two of the break room's own, slowed and laid together.
+The ashtrays' cigarette (models/rsqas/cig.md3, cig.jpg; two put out in ashtray.md3): RSQ Avatar's own, by Ermac, from his Virtual Tactical Vest (Avatar/CREDITS.txt).
+The wall fan (models/rsqas/fan.md3, fanblades.md3): Forge 2's (this series), from its saturn1 kit. Ashtray, shaker, strainer and garnish: tools/arcade/forge/dressing.py.

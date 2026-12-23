@@ -99,6 +99,7 @@ class RSQAS_LoungeToy : RSQAS_Toy
 	double swing[THINGS], swung[THINGS];
 	int hurry[THINGS], rustleAt;
 	int skipAt, skipT;                          // the jukebox's record sticks
+	bool gameShut, jukeShut, jukeTaken;         // out of order, or somebody at it (order.zs)
 	// who is here: 0 and 1 in the couch corner, 2 and 3 at the game, 4 on one of the other couches, 5 by the pool, 6 at the window, 7 to 10 at the jukebox, 11 and 12 the guards
 	RSQAS_BarFolk pal[FOLK]; int palId[FOLK], palOdd[FOLK], palSpot[FOLK], playAt[FOLK];       // a spot, SPOTS and over one who stands, -1 not here
 
@@ -219,7 +220,7 @@ class RSQAS_LoungeToy : RSQAS_Toy
 				}
 				else if (KIND[t] == K_JUKE)
 				{
-					if (!Brushed(h, i, t, 12, 60)) continue;
+					if (!Brushed(h, i, t, 12, 60) || jukeShut || jukeTaken) continue;
 					let ra = Radio();
 					Say("rsqas/juke_key", thing[t]);
 					if (ra) { Unstick(); ra.Turn(1); }                                                   // (radio.zs: the next station, and the panel in the break room shows it)
@@ -278,7 +279,7 @@ class RSQAS_LoungeToy : RSQAS_Toy
 	{
 		int n = r - JUKE0;
 		f.want = STA[palSpot[r] - SPOTS];
-		if (skipT > 0) { f.rise *= 0.5; f.Face((PX[T_JUKE], PY[T_JUKE])); return; }                  // it has stopped. They look at it
+		if (skipT > 0 || jukeShut) { f.rise *= 0.5; f.Face((PX[T_JUKE], PY[T_JUKE])); return; }                  // it has stopped. They look at it
 		double foot = abs(sin(age * 10.3 + n * 40));                                                // both feet, one beat behind the next man
 		f.rise += ((n ? 5.5 : 1.5) * beat * foot - f.rise) * 0.6;
 		f.want += (n ? 24 : 6) * sin(age * 5.15 + n * 80);
@@ -302,7 +303,7 @@ class RSQAS_LoungeToy : RSQAS_Toy
 			if (skipT == 10) SetMusicVolume(ra.vol);
 			if (skipT == 0) skipAt = age + 35 * Random[rsqastoy](90, 240);
 		}
-		else if (age > skipAt && pal[JUKE0] && Radio()) { skipT = 62; }
+		else if (age > skipAt && pal[JUKE0] && !jukeShut && Radio()) { skipT = 62; }
 	}
 	void Unstick() { if (skipT > 0) { skipT = 0; skipAt = age + 35 * 90; let ra = Radio(); if (ra) SetMusicVolume(ra.vol); } }
 	void Rustle(int t)

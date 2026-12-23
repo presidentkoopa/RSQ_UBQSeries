@@ -1,0 +1,130 @@
+// Written by tools/arcade/forge/dressing.py: ashtrays, cigarettes, the wall fan, the shaker (zscript/rsqas/smoke.zs, fan.zs, bar.zs)
+Model RSQAS_PropFan
+{
+	Path "models/rsqas"
+	Model 0 "fan.md3"
+	Skin 0 "fan.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropFanBlades
+{
+	Path "models/rsqas"
+	Model 0 "fanblades.md3"
+	Skin 0 "fanblades.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropAshtray
+{
+	Path "models/rsqas"
+	Model 0 "ashtray.md3"
+	Skin 0 "ashtray.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropCig
+{
+	Path "models/rsqas"
+	Model 0 "cig.md3"
+	Skin 0 "cig.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropShaker
+{
+	Path "models/rsqas"
+	Model 0 "shaker.md3"
+	Skin 0 "shaker.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropStrainer
+{
+	Path "models/rsqas"
+	Model 0 "strainer.md3"
+	Skin 0 "strainer.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropGarnish0
+{
+	Path "models/rsqas"
+	Model 0 "garnish0.md3"
+	Skin 0 "garnish0.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+	FrameIndex BAL1 E 0 4
+	FrameIndex BAL1 F 0 5
+	FrameIndex BAL1 G 0 6
+	FrameIndex BAL1 H 0 7
+	FrameIndex BAL1 I 0 8
+	FrameIndex BAL1 J 0 9
+	FrameIndex BAL1 K 0 10
+	FrameIndex BAL1 L 0 11
+	FrameIndex BAL1 M 0 12
+}
+Model RSQAS_PropGarnish1
+{
+	Path "models/rsqas"
+	Model 0 "garnish1.md3"
+	Skin 0 "garnish1.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+	FrameIndex BAL1 E 0 4
+	FrameIndex BAL1 F 0 5
+	FrameIndex BAL1 G 0 6
+	FrameIndex BAL1 H 0 7
+	FrameIndex BAL1 I 0 8
+	FrameIndex BAL1 J 0 9
+	FrameIndex BAL1 K 0 10
+	FrameIndex BAL1 L 0 11
+	FrameIndex BAL1 M 0 12
+}
+Model RSQAS_PropGarnish2
+{
+	Path "models/rsqas"
+	Model 0 "garnish2.md3"
+	Skin 0 "garnish2.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+	FrameIndex BAL1 E 0 4
+	FrameIndex BAL1 F 0 5
+	FrameIndex BAL1 G 0 6
+	FrameIndex BAL1 H 0 7
+	FrameIndex BAL1 I 0 8
+	FrameIndex BAL1 J 0 9
+	FrameIndex BAL1 K 0 10
+	FrameIndex BAL1 L 0 11
+	FrameIndex BAL1 M 0 12
+}

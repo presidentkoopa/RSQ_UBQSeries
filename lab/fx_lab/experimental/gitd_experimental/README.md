@@ -209,7 +209,7 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | DarkDoomZ | Built in, with its own settings names (`ddz_*`), so mods that read or write them keep working. The separate darkdoomz.pk3 must not be loaded with this mod |
 | RSQ Gun Bonsai VR (menu) | The shared menu code looks for `RSQ_MeleeUpgradeService`; no row of this page is gated |
 | Every series mod | One "Radiant Silvergun Options" entry; this mod adds the RSQ Glow In The Dark page to it |
-| (its own service) | `RSQGD_Service` answers "look.serial" (goes up every time the look changes), "seed", "live.menu" (1), "version" (2), "enabled", "planes", "liquids", "liquid" (a sector, or how many), "darkdoomz" (always 1), "profile" (its row, or its name as a string), "ddz.original"; and takes "event.wave", "event.flare", "event.tint", "event.reroll", "event.dark", "event.lifeflash" |
+| (its own service) | `RSQGD_Service` answers "look.serial" (goes up every time the look changes), "seed", "live.menu" (1), "version" (2), "enabled", "planes", "liquids", "liquid" (a sector, or how many), "darkdoomz" (always 1), "profile" (its row, or its name as a string), "ddz.original"; and takes "event.wave", "event.flare", "event.tint", "event.reroll", "event.dark", "event.lifeflash", and "dark.sector" (another mod's own rooms: no ceiling to be seen, halls that end in the dark; `deep.zs`) |
 
 ## Limits
 

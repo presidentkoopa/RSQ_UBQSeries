@@ -26,6 +26,7 @@ RANK %d	his, 12-23 12:50: "can we slap the memopru7 card to display a 8 save slo
 LIVES %d	his, 12-23 12:50: "can we slap the memopru7 card to display a 8 save slots? staying out of menu entirely and still making hard saves?", and on his picture of it, sent then
 MONSTERS %5d	his: "monsters items and secrets"
 MONSTERS %d   ITEMS %d   SECRETS %d	his: "monsters items and secrets"
+OUT OF ORDER	his, 12-23 12:06: "maybe sometimes there is a chance a machine is out of order" (a sheet of paper on it: dressing_art.py sign)
 OPTION	his pick, 12-21 title menu option A
 RADIO	his pick, 12-21 title menu option A
 RANKING	his pick, 12-21 title menu option A

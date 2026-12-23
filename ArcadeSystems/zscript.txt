@@ -44,6 +44,11 @@ version "4.14"
 #include "zscript/rsqas/gunkiosk.zs"  // RSQAS_GunKioskToy: the guns in his hands, and one upgrade sold for another; RSQAS_RouteService: is a route on?
 #include "zscript/rsqas/tierswitch.zs"  // RSQAS_SwitchToy: the knife switch, the monsters one color up or down
 #include "zscript/rsqas/ambience.zs"  // RSQAS_AmbienceToy: what the break room sounds like
+#include "zscript/rsqas/dark.zs"  // RSQAS_RoomDark: the ceiling and the halls' far ends sink into Glow In The Dark's darkness
+#include "zscript/rsqas/smoke.zs"  // RSQAS_SmokeToy: the ashtrays, a cigarette alight in each
+#include "zscript/rsqas/fan.zs"  // RSQAS_FanToy: the wall fans
+#include "zscript/rsqas/order.zs"  // RSQAS_OrderToy: a machine out of order, or somebody at it
+#include "zscript/rsqas/chatter.zs"  // RSQAS_ChatterToy: the guests' talk
 #include "zscript/rsqas/bestiary.zs"  // RSQAS_Bestiary: every monster met, killed, and killed by; RSQAS_BestiaryToy: the binder on the west wall
 #include "zscript/rsqas/pass.zs"  // RSQAS_Pass: a run written in ten letters, and the title's screen for it
 #include "zscript/rsqas/continue.zs"  // RSQAS_Continue: CONTINUE? 9 to 0 and GAME OVER when the player falls on a route map

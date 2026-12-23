@@ -30,7 +30,7 @@ class RSQAS_PokerToy : RSQAS_Toy
 	const BACKFRAME = 26;
 	enum EPokerPhase { PK_OVER, PK_DEALING, PK_HIS, PK_DRAWING, PK_PAYING }
 
-	bool shut, taken;
+	// (shut, taken: toys.zs RSQAS_Toy)
 
 	bool begun, wasTaken, wasNear, wasShut, stale1;
 	int deck[52], top, hand[5]; bool faceUp[5], keep[5];

@@ -483,6 +483,7 @@ class RSQGD_Handler : EventHandler
 		col = orig;
 		h = ceil ? origH1[i] : origH0[i];
 		if (!cOn) return;
+		if (ceil && NoCeiling(i)) { col = -1; h = 0; return; }   // (deep.zs: no glow from a ceiling that is not to be seen)
 		double t = Level.maptime / 35.0;
 		int lq = ceil ? liq1[i] : liq0[i];
 		int own = cOwn;                        // 0 like 1.1, 1 the profile decides, 2 always their own colour

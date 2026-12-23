@@ -6,6 +6,8 @@
 //                     Let go over the counter: it stands. Let go anywhere else: it falls, and breaks. Each is there once, until the bartender pours it again.
 //   WHAT THEY DO      RSQAS_Buzz, below: small things, the tier's own nature turned round, for the next map only.
 //   THE BARTENDER     a monster. He wipes, fetches the empties, pours, and slides a glass along to a man who stands at a stool.
+//                     (12:06: "craft cocktails") What he pours he makes: shaken, strained into the glass, something on the rim; three seconds of it (Mix). Press while he is
+//                     at it, an empty hand over the counter, and he hurries.
 //   THE REGULARS      (01:31: "as long as you can get a bartender back there and a few weirdos hanging out, im happy") two to four, others every visit, of any tier,
 //                     each with one odd habit (RSQAS_BarFolk, EOdd). They drink; you may drink theirs, and they mind.
 //   THE FIGHT         behind the glass of the south wall is the arena (arena.zs). They sit with their backs to it and watch the two screens over the bottles; at the
@@ -36,6 +38,11 @@ class RSQAS_PropGlass9 : RSQAS_PropDrink {}
 class RSQAS_PropGlass10 : RSQAS_PropDrink {}
 class RSQAS_PropGlass11 : RSQAS_PropDrink {}
 class RSQAS_PropGlass12 : RSQAS_PropDrink {}
+class RSQAS_PropShaker : RSQAS_Prop { Default { +INTERPOLATEANGLES } }
+class RSQAS_PropStrainer : RSQAS_Prop { Default { +INTERPOLATEANGLES } }
+class RSQAS_PropGarnish0 : RSQAS_Prop { Default { +INTERPOLATEANGLES } }                // a lime wheel, a cherry, a twist of orange: frame n sits on glass n's rim
+class RSQAS_PropGarnish1 : RSQAS_PropGarnish0 {}
+class RSQAS_PropGarnish2 : RSQAS_PropGarnish0 {}
 class RSQAS_BarFlat : RSQAS_ToyPic { Default { +FLATSPRITE } }                                          // lying on something: the rag
 class RSQAS_BarWet : RSQAS_BarFlat { Default { Alpha 0.7; } override void BeginPlay() { Super.BeginPlay(); A_SetRenderStyle(Alpha, STYLE_TranslucentStencil); } }        // and a drink, spilled
 
@@ -338,6 +345,7 @@ class RSQAS_BarToy : RSQAS_Toy
 	const ROW = 13; const GIFT = 13; const REGS = 14; const NPAL = 5; const SLOTS = 19;     // the glasses: the thirteen, the one he slides along, the regulars' five
 	const FREE_DRINKS = 3;                      // without RSQ Score
 	const AGAIN = 35 * 20;                      // an empty stands this long before he comes for it
+	const MAKING = 105; const POURS = 60; const TRIMS = 26;          // tics to go: when he begins, when it goes into the glass, when the garnish does
 	enum EGlass { GG_GONE, GG_STAND, GG_HELD, GG_FALL, GG_SLIDE, GG_KEEP, GG_LIFT }
 	enum EJob { JOB_NONE, JOB_FETCH, JOB_POUR, JOB_GIFT, JOB_SERVE }
 
@@ -353,6 +361,7 @@ class RSQAS_BarToy : RSQAS_Toy
 	Array<Actor> tagBits; int tagged, tagFor, tagHold;
 	// the bartender
 	RSQAS_BarFolk keep, relief; int keepId, swapPh, swapT, swapAt; double rx, ry; double bx, by, keepTo, heading; int leg, legTo, waits; double boothAt; int betT, betSide, payT, wasTend; bool swept;
+	Actor shaker, strainer, trim[SLOTS]; bool hurried;
 	int job, jobK, pourT, wipeAt, sat; Actor rag;
 	// the regulars
 	RSQAS_BarFolk pal[NPAL]; Vector3 palAt[NPAL], cupFrom[NPAL]; int palId[NPAL], palCup[NPAL], sotN, sotPh, sotT; int palSeat[NPAL], palNext[NPAL], palT[NPAL], palOdd[NPAL], oddT[NPAL], mate[NPAL], turnT[NPAL];      // a seat: 0..5 a stool, 6..8 a booth
@@ -447,6 +456,8 @@ class RSQAS_BarToy : RSQAS_Toy
 	{
 		if (!begun) Begin();
 		Put("RSQAS_PropBar", (BARX, BARY, 0), BARTURN);
+		shaker = Put("RSQAS_PropShaker", ToRoom((9, -15, TOP + 3.1)), BARTURN); strainer = Put("RSQAS_PropStrainer", ToRoom((9, -21, TOP + 0.3)), BARTURN);
+		for (int k = 0; k < SLOTS; k++) trim[k] = null;
 		till = Put("RSQAS_PropRegister", ToRoom((2, SCRY, TOP)), BARTURN);
 		// (as high as this so that nobody jumps over it: behind there is the bartender's. The last ones shut his way in, to all but him)
 		for (int i = 0; i <= 10; i++) { Vector3 b = ToRoom((0, END1 - 12 - i * 22.8, 0)); Block(b.x, b.y, 12, 120); }
@@ -539,6 +550,7 @@ class RSQAS_BarToy : RSQAS_Toy
 		Watch(h, here);
 		Change(mo);
 		Tend(mo, here);
+		Tools();
 		Shop(h, here);
 		Tag(mo);
 	}
@@ -578,7 +590,7 @@ class RSQAS_BarToy : RSQAS_Toy
 	}
 	void Hands(RSQAS_ToyHands h)
 	{
-		tagged = -1;
+		tagged = -1; hurried = false;
 		for (int i = 0; i < 2; i++)
 		{
 			if (grab[i] >= 0) { Hold(h, i); continue; }
@@ -590,7 +602,11 @@ class RSQAS_BarToy : RSQAS_Toy
 				double d = h.Off(i, ToRoom(gpos[k]) + (0, 0, 3.6));
 				if (d < close) { close = d; best = k; }
 			}
-			if (best < 0) continue;
+			if (best < 0)
+			{
+				if (h.press[i] && OverIt(h, i)) hurried = true;
+				continue;
+			}
 			tagged = best;
 			h.Want(i);
 			if (!h.press[i]) continue;
@@ -1075,7 +1091,7 @@ class RSQAS_BarToy : RSQAS_Toy
 			else
 			{
 				if (gst[k] == GG_GONE) { gpos[k] = (bx - 8, by, TOP); if (!glass[k]) Blow(k); }
-				gst[k] = GG_KEEP; job = JOB_POUR; pourT = 80; keepTo = TAPY;
+				gst[k] = GG_KEEP; job = JOB_POUR; pourT = MAKING; keepTo = TAPY;
 				if (glass[k]) { glass[k].bInvisible = false; glass[k].pitch = 0; glass[k].A_StartSound("rsqas/glass_pick", CHAN_AUTO, 0, 0.6); }
 			}
 		}
@@ -1084,11 +1100,8 @@ class RSQAS_BarToy : RSQAS_Toy
 			int k = jobK;
 			let g = glass[k];
 			gpos[k] = (9, TAPY, TOP);
-			if (pourT == 80 && g) { g.A_StartSound(full[k] ? "rsqas/glass_set" : "rsqas/ice", CHAN_AUTO, 0, 0.7); if (full[k]) pourT = 12; }
-			if (pourT == 66 && g) g.A_StartSound("rsqas/pour", CHAN_AUTO);
-			if (g && pourT < 66 && pourT > 14 && !full[k]) g.A_SpawnParticle(Tint(tier[k]), SPF_FULLBRIGHT, 7, 1.8, 0, 0, 0, 9.5, 0, 0, -1.1);
-			pourT -= keepId == 0 ? 2 : 1;                                                         // (the quick one)
-			if (pourT <= 0 && keepId == 1 && Random[rsqastoy](0, 5) == 0)                       // (and the one who drops them)
+			Mix(k, g, here);
+			if (pourT <= 0 && k != GIFT && keepId == 1 && Random[rsqastoy](0, 5) == 0)                       // (and the one who drops them)
 			{
 				Smash(k, (17, by, 1), 0);
 				keep.Act(3, 26); keep.Voice(true, 0.6); job = JOB_NONE; wipeAt = age + 60;
@@ -1107,8 +1120,8 @@ class RSQAS_BarToy : RSQAS_Toy
 		else if (job == JOB_GIFT)
 		{
 			int k = GIFT;
-			tier[k] = Random[rsqastoy](0, 6); full[k] = true; gpos[k] = (LANE, clamp(by, END0 + 6, SCRY - 13), TOP);
-			Blow(k); Push1(k);
+			tier[k] = Random[rsqastoy](0, 6); full[k] = false; gpos[k] = (9, TAPY, TOP);
+			Blow(k); gst[k] = GG_KEEP; job = JOB_POUR; jobK = k; pourT = MAKING;
 		}
 		else
 		{
@@ -1126,7 +1139,7 @@ class RSQAS_BarToy : RSQAS_Toy
 				// a man at a stool, and nothing in him yet: one comes along the counter
 				int s = here && !gifted && had == 0 && grab[0] < 0 && grab[1] < 0 ? SeatBy(mo) : -1;
 				sat = s >= 0 ? sat + 1 : 0;
-				if (sat > 50) { gifted = true; sat = 0; giftSeat = s; job = JOB_GIFT; keepTo = SeatY(s) < 0 ? SeatY(s) + 46 : SeatY(s) - 46; }
+				if (sat > 50) { gifted = true; sat = 0; giftSeat = s; job = JOB_GIFT; keepTo = TAPY; }
 				else if (age > wipeAt) { keepTo = Random[rsqastoy](-85, 85); wipeAt = age + 35 * Random[rsqastoy](7, 15); }
 			}
 		}
@@ -1147,6 +1160,65 @@ class RSQAS_BarToy : RSQAS_Toy
 			rag.SetOrigin(ToRoom((7.5 + 2 * cos(age * 8), by + 6 * sin(age * 8), TOP + 0.4)), true);
 			rag.angle = 20 * sin(age * 8);
 		}
+	}
+	bool OverIt(RSQAS_ToyHands h, int i) { Vector3 q = h.vr ? ToBar(h.palm[i]) : InD(h.way[i]); return q.x > (h.vr ? FRONT - 12 : 0.3); }
+	// A DRINK IS MADE: he shakes it, strains it into the glass, and puts something on the rim. pourT is what is left of it. (One that is full already has only been moved)
+	void Mix(int k, Actor g, bool here)
+	{
+		int was = pourT;
+		if (was == MAKING && full[k]) { pourT = 12; if (g) g.A_StartSound("rsqas/glass_set", CHAN_AUTO, 0, 0.7); return; }
+		if (hurried && here && !full[k] && was < MAKING - 6 && was > 3) { pourT = 3; Dress(k); return; }                    // he is told to get on with it
+		pourT -= keepId == 0 ? 2 : 1;                                                             // (the quick one)
+		if (full[k] || !g) return;
+		if (was > POURS + 8 && (was / 9) != (pourT / 9))
+		{
+			if (was > MAKING - 9 && keep) keep.Act(2, 40);
+			g.A_StartSound("rsqas/ice", CHAN_AUTO, 0, 0.42, ATTN_NORM, frandom[rsqasfx](1.10, 1.32));
+		}
+		if (was > POURS && pourT <= POURS) g.A_StartSound("rsqas/pour", CHAN_AUTO);
+		if (pourT < POURS && pourT > TRIMS + 4) for (int i = 0; i < 2; i++) g.A_SpawnParticle(Tint(tier[k]), SPF_FULLBRIGHT, 8, 1.3, 0, frandom[rsqasfx](-0.25, 0.25), frandom[rsqasfx](-0.25, 0.25), 11 - i * 0.6, 0, 0, -1.1);
+		if (pourT <= TRIMS) { Dress(k); g.A_StartSound("rsqas/glass_clink", CHAN_AUTO, 0, 0.4); }
+	}
+	void Dress(int k)                           // it is full, and something is on its rim
+	{
+		full[k] = true;
+		if (trim[k]) trim[k].Destroy();
+		String n = "RSQAS_PropGarnish" .. (tier[k] + 1) % 3;
+		class<Actor> c = n;
+		if (!c || !glass[k]) return;
+		trim[k] = Put(c, glass[k].pos + (0, 0, 7), glass[k].angle);
+		if (trim[k]) trim[k].frame = clamp(tier[k], 0, 12);
+	}
+	void Tools()                                // the shaker and the strainer, in his hands or by the tap; and what is on the glasses goes where they go
+	{
+		for (int k = 0; k < SLOTS; k++)
+		{
+			let t = trim[k];
+			if (!t) continue;
+			let g = glass[k];
+			if (!g || !full[k] || gst[k] == GG_GONE) { t.Destroy(); trim[k] = null; continue; }
+			double over = gst[k] == GG_KEEP && job == JOB_POUR && jobK == k ? clamp((pourT - TRIMS + 10) * 0.7, 0.0, 7.0) : 0;          // it comes down on it
+			t.SetOrigin(g.pos + (0, 0, over), true); t.angle = g.angle; t.pitch = g.pitch; t.roll = g.roll; t.scale = g.scale;
+		}
+		if (!shaker || !strainer) return;
+		bool at1 = job == JOB_POUR && !full[jobK] && abs(by - TAPY) < 2 && pourT > 0;
+		Vector3 s = (9.0, -15, TOP + 3.1), f = (9.0, -21, TOP + 0.3);
+		double sp = 0, fp = 0, a = 180 + BARTURN, sr = 0;
+		if (at1 && pourT > POURS + 8)           // shaken, by his shoulder
+		{
+			double w = sin(age * 85.0);
+			s = (19.5 - 1.5 * w, by + 4 + 2.6 * w, TOP + 15 + 1.8 * w); sp = 62 + 16 * w; sr = 14;
+		}
+		else if (at1)                           // over the glass, its mouth down: the mouth is 4.7 from its middle
+		{
+			double u = clamp((POURS + 8 - pourT) / 8.0, 0.0, 1.0), back = clamp((pourT - TRIMS) / 6.0, 0.0, 1.0);
+			sp = 62 + 50 * u * back;
+			double lz = 11.6 + 3 * (1 - u * back);
+			s = (9 + sin(sp) * 4.7, TAPY, TOP + lz - cos(sp) * 4.7 / level.pixelstretch);
+			f = (9 + sin(sp) * 0.1, TAPY, TOP + lz); fp = -sp;
+		}
+		shaker.SetOrigin(ToRoom(s), true); shaker.angle = a; shaker.pitch = sp; shaker.roll = sr;
+		strainer.SetOrigin(ToRoom(f), true); strainer.angle = at1 && pourT <= POURS + 8 ? a + 180 : a + 60; strainer.pitch = fp;
 	}
 	void Push1(int k)                           // from his hand, along the counter
 	{
