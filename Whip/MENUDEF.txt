@@ -42,7 +42,7 @@ OptionMenu "RSQWP_Options"
 	Option "Real Whip", "rsqwp_real", "OnOff"
 	// tip: How fast the tip must go to crack. Lower is easier.
 	Slider "Speed a Crack Needs", "rsqwp_crack_speed", 0.5, 1.5, 0.05, 2
-	// tip: Circle your wrist to spin the chain. Spun, it knocks down shots that can be shot.
+	// tip: Circle your wrist to spin the chain. Spun slowly it knocks monster shots aside. Spun fast it sends them back.
 	Option "Twirl It as a Shield", "rsqwp_shield", "OnOff"
 	// tip: A crack at top speed hits half again as hard and holds the world for a moment.
 	Option "Perfect Crack Holds the World", "rsqwp_perfect", "OnOff"

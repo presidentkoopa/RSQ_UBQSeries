@@ -9,5 +9,10 @@ rsqwp/whip/sw2      RSWPSWS2
 rsqwp/whip/sw3      RSWPSWS3
 $random rsqwp/whip/swish { rsqwp/whip/sw1 rsqwp/whip/sw2 rsqwp/whip/sw3 }
 $alias rsqwp/whip/unfurl rsqwp/whip/swish
-rsqwp/hit           DSPUNCH       // stock Doom's punch (doom2.wad)
+// The chain's hit (owner 2026-12-23: "bring it in, check the RSQ credits and you'll see it's a great fit"): the chain
+// whip's own two hit sounds from the Castlevania game RSQ Castlevania is built on (its CWHIPHIT: CWHIP1, CWHIP2), read
+// from his own copy of that game. What the thong lands on plays one of them (real.zs TouchSound). It was stock Doom's punch.
+rsqwp/whip/chain1   RSWPCWH1
+rsqwp/whip/chain2   RSWPCWH2
+$random rsqwp/hit { rsqwp/whip/chain1 rsqwp/whip/chain2 }
 $alias rsqwp/crack rsqwp/whip/crack

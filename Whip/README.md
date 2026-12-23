@@ -50,7 +50,7 @@ Options > Radiant Silvergun Options > RSQ Whip
 | Whip In | Main Hand | Which hand holds the whip. |
 | Real Whip | On | Hold the trigger to let the chain out, then swing. The faster the tip goes, the harder the crack. Off: the old swing and flick moves. |
 | Speed a Crack Needs | 1 (0.5 to 1.5) | How fast the tip must go to crack. Lower is easier. |
-| Twirl It as a Shield | On | Circle your wrist to spin the chain. Spun, it knocks down shots that can be shot. |
+| Twirl It as a Shield | On | Circle your wrist to spin the chain. Spun slowly it knocks monster shots aside. Spun fast it sends them back. |
 | Perfect Crack Holds the World | On | A crack at top speed hits half again as hard and holds the world for a moment. |
 | Hum and Kick in the Hand | 1 (0 to 3) | How strong the hum and the kick are in your whip hand. 0 turns them off. |
 | Test and Debug | (page) | The hand on the handle, how the whip moves, and the debug log. |

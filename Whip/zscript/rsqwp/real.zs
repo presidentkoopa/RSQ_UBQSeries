@@ -14,8 +14,11 @@
 //                 what the thong touches it still cuts (chain.zs Touch).
 //   THE HUM       the hand hums as the wave runs down the thong, louder the faster and the nearer the tip; the crack kicks.
 //   THE SHIELD    the wrist circling carries the thong round, and what it swept in the last half second knocks out of
-//                 the air any projectile that CAN BE SHOT (Castlevania's bones and fireballs can; stock Doom's and Brutal
-//                 Doom's cannot, so against those the twirl stops nothing: the owner's call, asked 2026-12-23).
+//                 the air any projectile that can be shot (Castlevania's own rule: its bones and fireballs can). Stock
+//                 Doom's and Brutal Doom's shots cannot be shot, so for the Series (the owner, 2026-12-23: "stop doom
+//                 fireballs, drop any attack, maybe if you swing slow it deflects but if you swing faster it will
+//                 return to sender") the spun chain also STOPS EVERY MONSTER'S SHOT it sweeps: spun slowly the shot is
+//                 knocked aside, spun fast it goes back to whoever fired it (Shots, below).
 //   THE PERFECT   a crack at PERFECT speed: half as hard again, and the world holds its breath for half a second.
 //
 // Real Whip off: none of this runs, and the moves are read off the hand as before (lash.zs: the Wide Swing, the Ground
@@ -95,6 +98,7 @@ extend class RSQWP_Whip
 	Vector3 spU[NW];              // the way from the handle's tip to the thong's outer third, last tic (room, unit)
 	bool    spHave[NW];
 	Vector3 spAx[NW];             // the axis it is going round
+	double  spRate[NW];           // how fast it is going round, degrees a tic (the last counted tic's; fades)
 	double  spAng[NW];            // how far it has gone round lately, degrees
 	bool    spOn[NW];             // the shield is up
 	Vector3 spTip[NW * SPOKES], spMid[NW * SPOKES];    // the thong's tip and middle from the handle's tip (room), a ring
@@ -318,9 +322,8 @@ extend class RSQWP_Whip
 		if (c) c.A_StartSound(s, CHAN_VOICE, 0, vol, ATTN_NORM, pitch);
 	}
 
-	// what the thong lands on (chain.zs Touch), by its speed. Castlevania plays the chain's own hit sound from the game it
-	// is built on (CWHIPHIT): that sound is in no pack of the Series and is not this repo's to ship, so here it is the
-	// whip's hit sound the mod has always declared (SNDINFO rsqwp/hit: stock Doom's punch) until the owner names another.
+	// what the thong lands on (chain.zs Touch), by its speed: the chain's own hit sound, as in Castlevania (its CWHIPHIT,
+	// from the game it is built on; here SNDINFO rsqwp/hit, the same two recordings: the owner, "bring it in").
 	void TouchSound(PlayerPawn pmo, Vector3 at, double speed)
 	{
 		Snd(at, "rsqwp/hit", clamp(0.4 + speed / 60.0, 0.4, 1.0));
@@ -410,8 +413,9 @@ extend class RSQWP_Whip
 					Vector3 ax = cr / s;
 					spAx[i] = spAng[i] <= 0 ? ax : (spAx[i] * 0.8 + ax * 0.2).Unit();
 					spAng[i] = min(SPIN_CAP, spAng[i] + dth);
+					spRate[i] = dth;
 				}
-				else spAng[i] = max(0.0, spAng[i] - SPIN_DECAY);
+				else { spAng[i] = max(0.0, spAng[i] - SPIN_DECAY); spRate[i] *= 0.8; }
 			}
 			spU[i] = u; spHave[i] = true;
 		}
@@ -463,6 +467,83 @@ extend class RSQWP_Whip
 			RSQWP_Perks.Hurt(v, pmo, pmo, SHIELD_DMG, DmgType(), DMG_THRUSTLESS);
 			// one that somehow lives is sent back the way it came
 			if (v && !v.bDestroyed && v.Health > 0 && v.bMISSILE) v.vel = -v.vel * 0.5;
+		}
+		Shots(i, pmo, hand, hub, reach);
+	}
+
+	// ---- 4b. THE SHIELD AGAINST THE SERIES' MONSTERS (2026-12-23, the owner's words above) ---------------------------
+	// A Doom shot cannot be shot and is in no block of the map (Projectile is +NOBLOCKMAP: the search above never finds
+	// one). So every monster's shot is noted as it is made (WorldThingSpawned: one flag read a thing) and, only while a
+	// shield is up, each one near is tried against the same swept spokes. Caught slowly spun: KNOCKED ASIDE, out along the
+	// line from the hand through it at SHOT_ASIDE of its speed. Caught spun at SPIN_RETURN degrees a tic or faster: SENT
+	// BACK at whoever fired it, at its own speed. Either way it is the player's shot from then on (it cannot hurt him, it
+	// can hurt them). A shot too fast to be an actor in flight (a hitscan) is nobody's to catch.
+	// ASSUMED (no number of his): SPIN_RETURN 18 degrees a tic (1.75 turns a second; the twirl itself starts at 1.1),
+	// SHOT_ASIDE 0.6.
+	const SPIN_RETURN = 18.0;
+	const SHOT_ASIDE = 0.6;
+	Array<Actor> shots;           // the monsters' shots in flight (dead ones are dropped once a second)
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		let t = e.Thing;
+		if (t && t.bMISSILE && !t.bNOINTERACTION) shots.Push(t);
+	}
+
+	void ShotsTidy()
+	{
+		int n = 0;
+		for (int k = 0; k < shots.Size(); k++)
+		{
+			let v = shots[k];
+			if (v && !v.bDestroyed && v.bMISSILE) shots[n++] = v;
+		}
+		shots.Resize(n);
+	}
+
+	void Shots(int i, PlayerPawn pmo, int hand, Vector3 hub, double reach)
+	{
+		bool back = spRate[i] >= SPIN_RETURN;
+		Vector3 hm = ToMap(hub);
+		for (int k = 0; k < shots.Size(); k++)
+		{
+			let v = shots[k];
+			if (!v || v.bDestroyed || !v.bMISSILE || v.bSHOOTABLE) continue;        // (one that can be shot is the search's, above)
+			let maker = v.target;
+			if (maker == pmo || (maker && (maker.player || maker.bFRIENDLY))) continue;  // a player's or a friend's
+			if (abs(v.pos.x - hm.x) > reach + 128 || abs(v.pos.y - hm.y) > reach + 128 || JustHit(i, v)) continue;
+			Vector3 p0 = ToRoom(v.pos + (0, 0, v.height * 0.5)) - hub, pv = ToRoom(v.vel);
+			double tol = SHIELD_T + v.radius, sp = pv.Length();
+			int steps = clamp(int(sp / 8.0) + 1, 4, 24);
+			bool hit = false;
+			for (int f = 0; f <= steps && !hit; f++)
+			{
+				Vector3 p = p0 + pv * (double(f) / steps);
+				if (p.Length() > reach + tol) continue;
+				for (int s = 0; s < SPOKES && !hit; s++)
+				{
+					int q = i * SPOKES + s;
+					if (level.maptime - spAt[q] >= SPOKES) continue;
+					hit = SegDist(p, (0, 0, 0), spMid[q]) <= tol || SegDist(p, spMid[q], spTip[q]) <= tol;
+				}
+			}
+			if (!hit) continue;
+			Vector3 at = v.pos + (0, 0, v.height * 0.5);
+			Note(i, v);
+			double spd = v.vel.Length();
+			Vector3 way = (0, 0, 0);
+			if (back && maker && maker.Health > 0) way = maker.pos + (0, 0, maker.height * 0.5) - at;
+			else { way = at - hm; spd *= SHOT_ASIDE; }
+			if (way.Length() < 0.01) way = -v.vel;
+			if (way.Length() < 0.01) way = (cos(pmo.angle), sin(pmo.angle), 0);
+			v.vel = way.Unit() * spd;
+			v.angle = atan2(v.vel.y, v.vel.x);
+			v.target = pmo;
+			if (back) v.tracer = maker;                                           // one that homes, homes on its maker
+			RSQWP_Looks.Spark(at, 'crack');
+			TouchSound(pmo, at, 20);
+			Buzz(pmo, hand, 0.6 * Feel(pmo), 3);
+			if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d SHIELD t%d: %s %s, %.0f from the hand, the spin at %.0f degrees a tic", i, level.maptime, v.GetClassName(), back ? "sent back" : "knocked aside", p0.Length(), spRate[i]);
 		}
 	}
 

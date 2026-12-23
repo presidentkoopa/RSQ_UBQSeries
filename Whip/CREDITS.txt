@@ -19,13 +19,28 @@ pointed to: dylnli/rope (after Sebastian Lague) and chrischristakis/RopePhysics.
 The line a snag or a leash becomes (swing, reel, pump, climb hand over hand, let go, the monster slide) is
 RSQ_Grapple's core, forked and renamed (RSQWP_), with its measured pendulum and climbing.
 
-The look is generated here, from nothing (tools/gen_whip.py): the plaited thong and wrapped handle skins
-(models/rsqwp/rsqwhip.png, rsqwhiph.png) on RSQ_Grapple's rope tube (rsqrope.md3, its tools/gen_rope.py).
+THE CHAIN WHIP (2026-12-23, the owner: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain
+form"): the whip in the hand is RSQ Castlevania's Vampire Killer at its third level, the holy chain
+(github.com/presidentkoopa/rsq_castlevania, the owner's; itself made from this mod on 2026-12-21). From there, not
+redrawn (tools/gen_chainwhip.py): the handle, the chain piece, the morning star and the wrist loop (its forge's
+models and pictures: models/rsqwp/rsqwp_chandle*.md3, rsqwp_chain.md3, rsqwp_star.md3, rsqwp_loop.md3 and their
+pictures, at the size of its light pack), and the code of the real whip (zscript/rsqwp/real.zs, chain.zs, strap.zs,
+the forward lash in lash.zs: its zscript/rcvw/real.zs, level.zs, lash.zs and zscript/rscv/dangle.zs). The forward lash
+came to it from RS Dracula's whip.
+
+The chain's hit (sounds/RSWPCWH1.ogg, RSWPCWH2.ogg) are the chain whip's two hit sounds (CWHIP1, CWHIP2) of the
+Castlevania game for GZDoom that RSQ Castlevania is built on, read from the owner's copy (_CSTL_01_SimonDestiny.pk3:
+Castlevania: Simon's Destiny). Castlevania is Konami's. The pack's own credits were not found in it as a text file;
+its author is not recorded here by me.
+
+The look before 2026-12-23 was generated here, from nothing (tools/gen_whip.py): the plaited thong and wrapped handle
+skins (models/rsqwp/rsqwhip.png, rsqwhiph.png) on RSQ_Grapple's rope tube (rsqrope.md3, its tools/gen_rope.py). The
+coiled whip at the hip still wears them.
 
 Sounds (2026-11-01, chosen by the owner): "crack_heavy", "crack_light" and "three_whip_swishes" from Pixabay
 (pixabay.com/sound-effects, Pixabay Content License: royalty-free, no attribution required; the authors'
 names were not recorded with the files). Converted to mono OGG, trimmed, the swishes cut into three
-(sounds/RSWPCRK1-2, RSWPSWS1-3). The unfurl is a swish; the hit is stock Doom's punch (DSPUNCH).
+(sounds/RSWPCRK1-2, RSWPSWS1-3). The unfurl is a swish; the hit was stock Doom's punch (DSPUNCH) until 2026-12-23.
 The old generated sounds were removed.
 
 Hand on the Handle (2026-11-03): models/rsqwp/rsqwp_hand.md3 + fbx_hand.png are BD22 VR Reloaded's FBX hand

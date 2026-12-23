@@ -386,6 +386,7 @@ class RSQWP_Whip : EventHandler
 	void WorldTick2()
 	{
 		realOn = rsqwp_real;         // REAL WHIP, the one switch (real.zs): on, the thong is the weapon; off, the moves are read off the hand
+		if (level.maptime % 35 == 3) ShotsTidy();     // the monsters' shots the shield knows of (real.zs): the dead ones out
 		SlowTick();                  // a perfect crack's moment of slow motion (real.zs)
 		// the whip weapon is in every player's slot 1 while RSQ Whip is on (no console needed)
 		if (level.maptime % 35 == 1 && rsqwp_on && rsqwp_whip_weapon)
