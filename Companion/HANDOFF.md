@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 05:20. Test 1 is with him, not worn. Scenario tests run. Waiting on him
+# HANDOFF: RSQ Companion, 2026-12-23 05:40. Test 1 is with him, not worn. Scenario tests run. Waiting on him
 
 **NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** That means every run of the rig,
 a compile check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was
@@ -117,12 +117,9 @@ Known, not fixed:
   `WHO_OWNS_WHAT.md`, a README.
 
 ## Asked by him while this was being built (2026-12-23)
-- **Side mission, 03:58, DONE (read only, nothing run):** RSQ_EngineSurvey `QZD_17.3/apply/13_GLOWSPOTS.md`. DXR's
-  shader has shapes 0 to 23 and 26 and six wall patterns; GlowSpots were an engine feature (`Level.AddGlowSpot`, a
-  per-tic list, up to 16 spots handed to the shader per surface). Stock QZD cannot feed a world shader numbers, so it
-  does not run there as built. What does: a flat glowing actor wearing the pattern as a material shader, plus a
-  dynamic light. His "pool of light that walks to the exit and heals you" is the companion's lead stage with a light
-  for a body: remember it at Stage 4.
+- **Side mission, 03:58, DONE (read only):** RSQ_EngineSurvey `QZD_17.3/apply/13_GLOWSPOTS.md`. GlowSpots do not run
+  on stock QZD; a flat glowing actor with a material shader plus a dynamic light does. His "pool of light that walks
+  to the exit and heals you" is the companion's lead stage with a light for a body: remember it at Stage 4.
 - **Research pass: asked 04:05, answered 04:36.** He pasted the research lane's report; it is in RSQ_EngineSurvey as
   `QZD_17.3/apply/12_COMPANION_PRIOR_ART.md`, unedited, with this lane's reading as Appendix A (what happens to each of
   its ten changes, and the build's numbers today). It confirms the big bets and says: hide the catch-up teleport, score
@@ -130,6 +127,9 @@ Known, not fixed:
   through him, no splash near him. Brutal Doom's players expect Use on the marine to mean stay or follow.
 - **Brutal Doom 22's marines, 05:01, read from his pack** (`E:\DOOMWork\1.00_brutal22test6.pk3`, read only): Appendix B
   of that report: a no-clip ghost, no path finding. His rule, 05:16: take nothing, be onto its ideas more than it is (B.4).
+- **THERE IS A SECOND COMPANION IN THE SERIES (found 05:30, told him).** `Gadgets/zscript/rsqga/companion.zs` on main,
+  another lane's, begun 02:47: the Beacon's marine, Avatar's body, a gun, cover, gestures. Not this lane's to edit. And
+  the break room exists: `ArcadeSystems/`. Both read into RSQ_EngineSurvey `QZD_17.3/apply/14_COMPANION_IDEAS.md` §0a.
 - Found on the way: the engine's own `ScriptedMarine` (eleven weapon variants, the player's sprite) and MBF's helper
   dog are in this fork's `qzdoom.pk3`. Stage 3 should read `scriptedmarine.zs` before writing a shot.
 
