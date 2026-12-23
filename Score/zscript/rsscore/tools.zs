@@ -83,11 +83,14 @@ class RS_Tool play
 		int i; bool ok;
 		[i, ok] = k.wAt.CheckValue(w);
 		if (ok && i < k.wCanon.Size()) return i;
-		// EVERY ANSWER FIRST, THE ROW AFTER (rig, 2026-12-23: "array access out of bounds. Size = 0" from Canon, in the
-		// first fight). A rule read for the first time can register tools (bonus.zs RegisterTool), and that empties these
-		// lists (KeepRegistryChanged, above): the row was being filled list by list and a clearing in the middle left
-		// the lists of different lengths and the word's number pointing at nothing. So the answers are worked out into
-		// plain values, worked out again if the registry changed meanwhile (at most twice more), and only then put in.
+		// EVERY ANSWER FIRST, THE ROW AFTER. A rule read for the first time can register tools (bonus.zs RegisterTool), and
+		// that empties these lists (KeepRegistryChanged, above): a row filled list by list across such a clearing would
+		// leave the lists of different lengths. So the answers are worked out into plain values, worked out again if the
+		// registry changed meanwhile (at most twice more), and only then put in.
+		// (This was NOT the abort of 2026-12-23, "array access out of bounds. Size = 0" from Canon in the first fight: that
+		// was `list[WordRow(...)]` written as one expression. The engine reads the list's length BEFORE it works out the
+		// number between the brackets, and WordRow had just made the list's first row. Every reader below takes the row's
+		// number first, on a line of its own.)
 		String canon, pre, act, mod;
 		int bits;
 		for (int pass = 0; pass < 3; pass++)
@@ -109,13 +112,13 @@ class RS_Tool play
 		k.wAt.Insert(w, i);
 		return i;
 	}
-	static String Canon(String id)    { let k = Keep(); if (!k) return CanonRaw(id);   return k.wCanon[WordRow(k, id)]; }
-	static bool   IsTag(String id)    { let k = Keep(); if (!k) return IsTagRaw(id);   return (k.wBits[WordRow(k, id)] & WB_TAG) != 0; }
-	static String Prefix(String t)    { let k = Keep(); if (!k) return PrefixRaw(t);   return k.wPre[WordRow(k, t)]; }
-	static String ActionOf(String t)  { let k = Keep(); if (!k) return ActionOfRaw(t); return k.wAct[WordRow(k, t)]; }
-	static String ModOf(String t)     { let k = Keep(); if (!k) return ModOfRaw(t);    return k.wMod[WordRow(k, t)]; }
-	static bool   Guess(String t)     { let k = Keep(); if (!k) return GuessRaw(t);    return (k.wBits[WordRow(k, t)] & WB_GUESS) != 0; }
-	static bool   IsMelee(String t)   { let k = Keep(); if (!k) return IsMeleeRaw(t);  return (k.wBits[WordRow(k, t)] & WB_MELEE) != 0; }
+	static String Canon(String id)    { let k = Keep(); if (!k) return CanonRaw(id);   int row = WordRow(k, id); return k.wCanon[row]; }
+	static bool   IsTag(String id)    { let k = Keep(); if (!k) return IsTagRaw(id);   int row = WordRow(k, id); return (k.wBits[row] & WB_TAG) != 0; }
+	static String Prefix(String t)    { let k = Keep(); if (!k) return PrefixRaw(t);   int row = WordRow(k, t); return k.wPre[row]; }
+	static String ActionOf(String t)  { let k = Keep(); if (!k) return ActionOfRaw(t); int row = WordRow(k, t); return k.wAct[row]; }
+	static String ModOf(String t)     { let k = Keep(); if (!k) return ModOfRaw(t);    int row = WordRow(k, t); return k.wMod[row]; }
+	static bool   Guess(String t)     { let k = Keep(); if (!k) return GuessRaw(t);    int row = WordRow(k, t); return (k.wBits[row] & WB_GUESS) != 0; }
+	static bool   IsMelee(String t)   { let k = Keep(); if (!k) return IsMeleeRaw(t);  int row = WordRow(k, t); return (k.wBits[row] & WB_MELEE) != 0; }
 
 	static bool InGroup(String t, String g)
 	{
@@ -488,7 +491,7 @@ class RS_Tool play
 		{
 			let k = Keep();
 			String missileGun;
-			if (k) missileGun = k.cGun[InfRow(k, inf.GetClassName())];   // the class's row (TOOLS AND TAGS AS NUMBERS, above)
+			if (k) { int gunRow = InfRow(k, inf.GetClassName()); missileGun = k.cGun[gunRow]; }   // the class's row (TOOLS AND TAGS AS NUMBERS, above)
 			else { String icn = inf.GetClassName(); missileGun = GunClassOfMissileRaw(icn); }
 			if (missileGun != "") return missileGun;
 		}
@@ -514,7 +517,7 @@ class RS_Tool play
 		if (inf)
 		{
 			let k = Keep();
-			if (k) { int row = k.cKind[InfRow(k, inf.GetClassName())]; ik = row & IK_MAIN; fam = row & (IK_SAW | IK_AXE); }
+			if (k) { int kindRow = InfRow(k, inf.GetClassName()); int row = k.cKind[kindRow]; ik = row & IK_MAIN; fam = row & (IK_SAW | IK_AXE); }
 			else return ClassifyRaw(v, inf, src, dt, flags);
 		}
 		int pn = src.PlayerNumber();
