@@ -220,7 +220,7 @@ class SSQ_Disc : Actor
 			if (tl > 1 && ((td / tl) dot dir) > 0) dir = SSQ_Throw.Halfway(dir, td);
 		}
 		// the throw plane from the wrist: the disc's face is the plate's face
-		Vector3 nrm = SSQ_Guard.PlateNormal(mo, pose, false);
+		Vector3 nrm = SSQ_Guard.PlateNormal(mo, pose);
 		Begin(mo, dir, sp, SSQ_Hand.RollOf(dir, nrm) * ssq_roll_sign, aim);
 	}
 
@@ -418,12 +418,12 @@ class SSQ_Disc : Actor
 			}
 			let h = SSQ_Handler.Get();
 			int pnum = thrower ? thrower.PlayerNumber() : -1;
-			Vector3 goal = (crumbAt >= 0 && crumbAt < crumbX.Size()) ? (crumbX[crumbAt], crumbY[crumbAt], crumbZ[crumbAt]) : (thrower ? SSQ_Handler.MountPos(thrower) : pos);
+			Vector3 goal = (crumbAt >= 0 && crumbAt < crumbX.Size()) ? (crumbX[crumbAt], crumbY[crumbAt], crumbZ[crumbAt]) : (thrower ? thrower.pos + (0, 0, thrower.height * 0.5) : pos);
 			Vector3 d = goal - pos;
 			double dist = d.Length();
 			double sp = ssq_return_speed;
 			// a hand waiting for it catches it; else it flies to the shoulder it is mounted on, or (not mounted) to the
-			// player, and goes away there (SSQ_Handler.MountPos, DiscHome; 2026-11-27)
+			// player, and goes away there (his middle, DiscHome; 2026-11-27)
 			// THE CATCH READS THE WHOLE STEP, not the one point the disc sits on (rig check 2026-11-27 ShieldSaw #15): the
 			// disc moves 22 units a tic against a 24-unit catch, and the last step ends it the moment it is within 26 units
 			// of the body's middle, so a hand held still near the body was caught on one throw and missed on the next by

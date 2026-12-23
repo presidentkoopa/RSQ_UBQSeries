@@ -212,76 +212,11 @@ class SSQ_Handler : EventHandler
 		EventHandler.SendNetworkEvent("ssq-body", int(round((kYaw % 360.0 + 360.0) % 360.0 * 100.0)));
 	}
 
-	// ---- THE MOUNT (2026-11-27, owner: "we can optionally mount it on the offhand shoulder. when doing so, it takes the
-	// left shoulder slot"; "CAN BE ASSIGNED BUT ONLY TO OFFHAND SHOULDER") ------------------------------------------
-	// Asked of RSQ Tactical Rig by name, every tic, for every player: RSQTR_RigService "rig.locked" for "SSQ_ShieldSaw"
-	// gives the holster the saw is assigned to (-1: none, or no Rig: no mount), "region.x" / ".y" / ".z" where that
-	// holster is. The assignment is made and cleared on RSQ Wheel's holster assignment screen and kept by the Rig.
-	// 2026-12-14 (owner: "the ShieldSaw must NOT occupy a Tactical Rig holster slot; the quick equip/put-away button is
-	// enough"): no mount. Nothing is asked of the Rig any more (an older Rig pk3 with a saved mount hangs nothing);
-	// mMounted stays false, so the saw away is nowhere and the returning disc that is not caught goes away (DiscHome).
-	void MountTick(int i, PlayerPawn mo)
-	{
-		mMounted[i] = false;     // (2026-12-21: the question to the Rig that followed, never reached since 12-14, is gone)
-	}
-	// where the mounted saw hangs (the Rig's off shoulder holster), and where the returning disc flies to when no hand
-	// catches it (disc.zs). Not mounted there is no such place: the disc flies to the middle of the player and goes away
-	// there (DiscHome)
-	static clearscope Vector3 MountPos(PlayerPawn mo)
-	{
-		let h = Get();
-		int n = mo.PlayerNumber();
-		if (h && n >= 0 && n < MAXPLAYERS && h.mMounted[n]) return h.mMountAt[n];
-		return mo.pos + (0, 0, mo.height * 0.5);
-	}
-
-	// THE HOLSTERED POSE, DERIVED FROM THE MESH, not from hand-set offsets.
-	//
-	// MountPos is the grab point: where the hand is when it reaches over the shoulder (2026-11-27: the Rig's holster).
-	// Holstered, the shield hangs there in the one orientation that is both grabbable and
-	// guards the back: its forearm axis F points UP (the handle is at the top, where your
-	// hand closes on it) and its +L side -- the side your arm is on -- faces FORWARD into
-	// your back, so the face normal -L looks behind you. U = F x L is then the player's
-	// left. The disc falls ssq_plate_f (15.4 cm, measured) below the grab point on its own,
-	// which is what ssq_mount_drop used to guess at.
-	//
-	// The world prop (SSQ_Prop) is one MODELDEF block with no mirror, so this frame uses
-	// the unmirrored lateral sign for both handednesses: 5 cm of ssq_plate_u is all that
-	// differs between them, on a 58 cm disc.
-	static clearscope Vector3 MountPlateCentre(PlayerPawn mo)
-	{
-		double a = BodyYaw(mo);	// the body's facing, not the head's
-		Vector3 Fh = (0, 0, 1);	// (2026-11-27: the lower back spot, handle low, is gone; the shoulder's pose is the one left)
-		Vector3 Lh = (cos(a), sin(a), 0);			// forward
-		Vector3 Uh = Fh cross Lh;					// the player's left (shoulder) or right (back)
-		double k = SSQ_Guard.Scale(mo.PlayerNumber());
-		return MountPos(mo)
-			+ Fh * (CM(ssq_plate_f) * k)
-			+ Lh * (CM(ssq_plate_l) * k)
-			+ Uh * (CM(ssq_plate_u) * k);
-	}
-
-	static clearscope Vector3 MountPlateNormal(PlayerPawn mo)
-	{
-		double a = BodyYaw(mo);
-		return (-cos(a), -sin(a), 0);	// -Lh: behind you
-	}
-
-	// the prop's own angles for that frame. models.cpp RenderModel composes
-	// rotate(-angle,Y) . rotate(-pitch,Z) . rotate(-roll,X) on a vertex swizzled to
-	// (mx, mz, my), so model +x is the actor's forward and model +y its left, applied roll
-	// first, then pitch, then yaw. The mesh's face normal is its y (shieldsaw.md3 is 8 units
-	// thick in y and 58 across in x and z, measured), the handle on +y.
-	// FLAT ON THE BACK (owner 2026-11-08: "flat along the back, face out like a plate on a
-	// backpack", every spot): pitch -90 (shoulder, neck) or +90 (back) stands the forearm
-	// axis up or down, and yaw -90 off the body turns the mesh's +y (handle side) FORWARD
-	// into your back, so the outer face looks behind you and the disc lies in the back's
-	// plane -- exactly MountPlateCentre/Normal's frame (Fh, Lh forward, Uh = Fh x Lh).
-	// Until 11-08 this was yaw 0, roll 180, which put the mesh's +y to the body's RIGHT:
-	// the disc stood edge-on off the back, a fin, while the guard plate faced behind.
-	static clearscope double MountPropYaw() { return -90.0; }
-	static clearscope double MountPropPitch() { return -90.0; }
-	static clearscope double MountPropRoll() { return 0.0; }
+	// THE SHIELD ON THE BODY IS GONE (2026-12-22, the owner's call 1 of the code read: "Yes, take it out"; he had ended it on
+	// 11-27: "it does not live anywhere by default"). MountTick, MountPos, the mounted plate and the mounted prop's pose went
+	// with their settings (ssq_show, ssq_back_yaw / _pitch / _roll, ssq_mount_scale, ssq_back_* and ssq_neck_* spots,
+	// ssq_body_hands). A shield that is away is nowhere, is not drawn and blocks nothing. mMounted and mMountAt stay declared
+	// (a save holds them) and are never set.
 
 	// ---- LIVING WITH OTHER OFF-HAND MODS ------------------------------------------------
 	//
@@ -353,7 +288,6 @@ class SSQ_Handler : EventHandler
 		int from = ver.GetInt();
 		// 4 (2026-11-03 18:56, "Stick turns + recenter"): the body never guesses a turn from the head or hands, so
 		// "Body Turns With Head and Hands" goes off (it was on from 11-03 13:00) whatever was saved
-		let bh = SSQ_CvKeep.Find('ssq_body_hands'); if (bh) bh.SetInt(0);
 		if (from >= 3) { ver.SetInt(4); return; }
 		if (from < 2)
 		{
@@ -369,8 +303,6 @@ class SSQ_Handler : EventHandler
 		}
 		// 3 (2026-11-02, owner: "cannot reach small of back or neck"): the back spots are room centimetres on the body
 		// now, with far larger grabs; whatever an older config saved under the old meaning goes back to the new defaults
-		static const Name spots[] = { 'ssq_back_fwd', 'ssq_back_up', 'ssq_back_reach', 'ssq_neck_fwd', 'ssq_neck_up', 'ssq_neck_reach' };
-		for (int k = 0; k < 6; k++) { let cv = SSQ_CvKeep.Find(spots[k]); if (cv) cv.ResetToDefault(); }
 		ver.SetInt(4);
 	}
 
@@ -455,7 +387,6 @@ class SSQ_Handler : EventHandler
 		PruneMissiles();
 		BodyKeep();
 		SendPose();
-		SendAim();
 		SendBrace();
 		SlamTick();
 		for (int i = 0; i < MAXPLAYERS; i++)
@@ -471,7 +402,6 @@ class SSQ_Handler : EventHandler
 			let saw = SSQ_ShieldSaw(mo.FindInventory('SSQ_ShieldSaw'));
 			if (!saw) { HideProps(i); continue; }
 			if (mState[i] != SS_DRAWN) mBraced[i] = false;
-			MountTick(i, mo);
 
 			// nothing but Draw() puts the shield in the hand: undo the engine filling an empty
 			// off hand with it, or a level change re-raising it
@@ -516,8 +446,8 @@ class SSQ_Handler : EventHandler
 			if (mState[i] == SS_DRAWN && UVI(p, 'ssq_debug', 0) != 0 && (Level.maptime % 35) == 0)
 			{
 				let ps = mPose[i];
-				Vector3 C = SSQ_Guard.PlateCentre(mo, ps, false);
-				Vector3 n = SSQ_Guard.PlateNormal(mo, ps, false);
+				Vector3 C = SSQ_Guard.PlateCentre(mo, ps);
+				Vector3 n = SSQ_Guard.PlateNormal(mo, ps);
 				Console.Printf("ssq: pose F(%.2f %.2f %.2f) L(%.2f %.2f %.2f) U(%.2f %.2f %.2f) hand(%.0f %.0f %.0f) C(%.0f %.0f %.0f) n(%.2f %.2f %.2f) R %.1f fresh %d",
 					ps.F.x, ps.F.y, ps.F.z, ps.L.x, ps.L.y, ps.L.z, ps.U.x, ps.U.y, ps.U.z,
 					ps.pos[0].x, ps.pos[0].y, ps.pos[0].z, C.x, C.y, C.z, n.x, n.y, n.z, SSQ_Guard.PlateRadius(false, SSQ_Guard.GrowFor(mo), mo.PlayerNumber()), ps.Fresh(Level.maptime));
@@ -635,8 +565,8 @@ class SSQ_Handler : EventHandler
 		Vector3 hv = pose.ThrowVel(SSQ_Hand.PS(mo), mSwingFrom[i]);
 		double sp = hv.Length();
 		if (sp <= 0) return 0;
-		Vector3 C = SSQ_Guard.PlateCentre(mo, pose, false);
-		Vector3 n = SSQ_Guard.PlateNormal(mo, pose, false);
+		Vector3 C = SSQ_Guard.PlateCentre(mo, pose);
+		Vector3 n = SSQ_Guard.PlateNormal(mo, pose);
 		Vector3 u = hv / sp;
 		if (u dot n < 0) n = -n;			// the face that leads
 		if (u dot n < 0.5) return 0;	// edge first: a throw, not a shove
@@ -1085,30 +1015,8 @@ class SSQ_Handler : EventHandler
 		let pose = mPose[i];
 		// (2026-11-27, owner: "it does not live anywhere by default": the mount's marker is gone with the grab it marked)
 
-		// THE SHIELD YOU CAN SEE.
-		//
-		// Mounted and away, the prop IS the shield: it hangs at the grab point in the pose the guard
-		// plate is computed for (MountPlateCentre/Normal), so what blocks and what is drawn
-		// are the same object. The mesh origin is the grip, which is why the actor sits at
-		// the grab point itself and the disc falls below it on its own -- no drop fudge.
-		// Model +x is the actor's forward and +y its left (models.cpp RenderModel over the
-		// (mx, mz, my) swizzle), so pitch -90 stands the forearm axis up and yaw -90 off the
-		// body turns the plate's +L side -- the side your arm is on -- forward into your back:
-		// flat on the back, face out (MountPropYaw, 11-08).
-		if (mState[i] == SS_STOWED)
-		{
-			// SHOW SHIELDSAW (ssq_show, on; owner 11-04: "Always show ... saw. Toggle show ___ on/off in each mod's options"):
-			// the stowed shield is drawn where it hangs. 2026-11-27 (owner: "it does not live anywhere by default"): that is
-			// RSQ Tactical Rig's off shoulder holster, and only while the saw is mounted there (MountTick); not mounted, the
-			// saw away is nowhere and nothing is drawn.
-			prop.bInvisible = !mMounted[i] || UVI(p, 'ssq_show', 1) == 0;
-			prop.SetOrigin(MountPos(mo), true);
-			prop.angle = BodyYaw(mo) + MountPropYaw() + UV(p, 'ssq_back_yaw', 0);
-			prop.pitch = MountPropPitch() + UV(p, 'ssq_back_pitch', 0);
-			prop.roll  = MountPropRoll()  + UV(p, 'ssq_back_roll', 0);
-			prop.A_SetScale(UV(p, 'ssq_mount_scale', 1.0) * SSQ_Guard.Scale(mo.PlayerNumber()));
-			prop.frame = 0;
-		}
+		// THE SHIELD YOU CAN SEE: drawn only in the hand (below).
+		if (mState[i] == SS_STOWED) prop.bInvisible = true;     // away is nowhere: nothing is drawn (the mounted shield is gone, 2026-12-22)
 		else if (mState[i] == SS_DRAWN)
 		{
 			// 0 never, 1 always, 2 only for other players' eyes. PLUS: while QZD's two-hand
@@ -1508,8 +1416,8 @@ class SSQ_Handler : EventHandler
 		Vector3 U = SSQ_Hand.MainDir(mo, 0, 90);
 		Vector3 bd = F * cos(50.0) + U * sin(50.0);
 		double a0 = SaberAlong(sz, 5.111, 6.091), a1 = SaberAlong(sz, 37.940, 45.216);
-		Vector3 C = SSQ_Guard.PlateCentre(mo, pose, false);
-		Vector3 n = SSQ_Guard.PlateNormal(mo, pose, false);
+		Vector3 C = SSQ_Guard.PlateCentre(mo, pose);
+		Vector3 n = SSQ_Guard.PlateNormal(mo, pose);
 		double R = SSQ_Guard.PlateRadius(false, 1.0, mo.PlayerNumber());
 		double gap = CM(ssq_brace_gap);
 		int over = 0;
@@ -1575,22 +1483,5 @@ class SSQ_Handler : EventHandler
 		EventHandler.SendNetworkEvent("ssq-pose", SSQ_Hand.PackPos(hand - SSQ_HandSync.Body(mo)), SSQ_Hand.PackAng(yaw, pitch, roll, false), extra);
 	}
 
-	// 2026-11-27 (owner: "MAINHAND FIRE TO PAINT TARGET"): the MAIN hand's place and aim, for the rings (LocksTick). Sent as
-	// the pose is, by this machine for its own player, and only while it is wanted: the saw in the off hand and main
-	// primary fire held.
-	void SendAim()
-	{
-		return;	// 2026-11-27 17:00 (owner): the off hand locks on now (LocksTick reads its own pose); nothing sends the main hand
-		if (consoleplayer < 0 || !playeringame[consoleplayer]) return;
-		let p = players[consoleplayer];
-		let mo = p.mo;
-		if (!mo || !SSQ_Hand.InVR(mo)) return;
-		if (mState[consoleplayer] != SS_DRAWN || (p.cmd.buttons & BT_ATTACK) == 0) return;
-		Vector3 F = SSQ_Hand.MainDir(mo, 0, 0);
-		double yaw = atan2(F.y, F.x);
-		double pitch = asin(clamp(F.z, -1, 1));
-		Vector3 hand = SSQ_HandSync.Fix(mo, mo.AttackPos, 0);
-		EventHandler.SendNetworkEvent("ssq-aim", SSQ_Hand.PackPos(hand - SSQ_HandSync.Body(mo)), SSQ_Hand.PackAng(yaw, pitch, 0, false));
-	}
 
 }

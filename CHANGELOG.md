@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ ShieldSaw: the shield-on-your-body part is out (your answer, 19:58; rig-run on your doom2.wad, not headset tested)
+
+- The mounted shield (back, neck, shoulder) could not be switched on since 11-27, yet every tic it reset a flag, placed a hidden shield at your waist and read five settings. That code is gone, with its last 12 settings: `ssq_show`, `ssq_back_yaw`, `ssq_back_pitch`, `ssq_back_roll`, `ssq_mount_scale`, `ssq_back_fwd`, `ssq_back_up`, `ssq_back_reach`, `ssq_neck_fwd`, `ssq_neck_up`, `ssq_neck_reach`, `ssq_body_hands`. None had a menu row. (The other 14 of the report's 26 were already gone.) Nothing to see: a shield that is away is nowhere, as before.
+- Left alone on purpose: the body direction is still kept every tic (the shield in your hand needs it, and stopping it while away would change where "forward" is when you draw); `ssq_lock_input` (it is the ring-painting input, not part of the body).
+- Old saves load.
+
 ## 2026-12-22 RSQ Whip sleeps while coiled and still (your answer, 19:52); Optimization: trigger lines near the bullet (rig-run on your doom2.wad, not headset tested)
 
 - **RSQ Whip.** Once the whip is back in its coil, the tip has stopped and the handle has not moved, it no longer re-works its rope, sweeps for walls and re-places its 26 parts every tic. It wakes the tic your hand moves about 4 mm, or the moment a wind-up or swing begins. A hand that walks or turns is never asleep. On the rig, held still: asleep 62 to 70 of every 70 tics. The whip's Debug 3 line now counts it ("asleep N whip-tics").
