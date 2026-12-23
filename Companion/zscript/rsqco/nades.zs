@@ -19,7 +19,12 @@
 //   the sound       rsqgn/toss
 // WHAT IS THIS LANE'S: how fast it leaves him (NADE_SPEED: a lob that lands on the place, worked out from the fall), the
 // margins, what counts as a crowd, and how often he may throw one unasked.
-// NOT DONE: HE HAS NO THROWING MOVE. The grenade leaves his left hand and his arm does not swing. A captured throw is wanted.
+// HIS THROW IS A FILMED ONE (owner 14:52: "get that throwing move in"): the Carnegie Mellon database's "Catch And Throw"
+// (143_20), a throw with the left arm, in his table of moves as "throw" (tools/mocap/clips.txt). His whole body is in it
+// and his left arm follows the film while his right keeps the gun (body.zs DoArm). It is played half as fast again as
+// filmed, and THE GRENADE LEAVES HIS HAND ON THE TIC THE FILMED HAND WAS FASTEST: tic 31 of the clip's 59 (the tool that
+// made the table measured it: 5.4 m/s at 4.15 s). With captured moves off, or no such move in the table, it leaves his
+// hand after NADE_WIND tics with no swing, as before.
 // Menu: His Grenades.
 
 class RSQCO_CmdFrag : RSQCO_Command
@@ -59,7 +64,11 @@ extend class RSQCO_Marine
 	const NADE_CROWD = 3;           // this many monsters...
 	const NADE_CROWD_R = 160.0;     // ...within this of the one he fights
 	const NADE_EVERY = 700;         // tics between two he throws unasked: twenty seconds
-	const NADE_WIND = 12;           // tics from deciding to letting go
+	const NADE_WIND = 12;           // tics from deciding to letting go, when there is no filmed throw to time it by
+	const NADE_RATE = 1.5;          // the filmed throw is played this many times as fast
+	const NADE_LETGO = 31.0;        // the clip's tic on which the hand lets go
+	const NADE_LONGEST = 45;        // tics: if the throw has not got there by then, let go anyway
+	bool nadeSwing;                 // the filmed throw is playing
 
 	bool nadeGiven;
 	int nadeSeen, nadeNext, nadeWind, nNade;
@@ -100,6 +109,10 @@ extend class RSQCO_Marine
 	{
 		nadeAt = at;
 		nadeWind = NADE_WIND;
+		// the filmed throw, facing where it is going
+		Vector2 d = at.xy - pos.xy;
+		nadeSwing = body != null && body.DoArm("throw", atan2(d.y, d.x), NADE_RATE);
+		if (nadeSwing) nadeWind = NADE_LONGEST;
 		nadeNext = level.maptime + NADE_EVERY;
 		Say(String.Format("NADE he means to throw: %s, %d off", why, (at.xy - pos.xy).Length()));
 	}
@@ -171,7 +184,10 @@ extend class RSQCO_Marine
 		if (nadeWind > 0)
 		{
 			nadeWind--;
-			if (nadeWind == 0) NadeThrow();
+			vel.xy = (0, 0);                                                    // he stands to throw
+			bool letGo = nadeWind == 0;
+			if (nadeSwing && body != null && body.ShotAt() >= NADE_LETGO) letGo = true;      // the filmed hand is at its fastest
+			if (letGo) { nadeWind = 0; nadeSwing = false; NadeThrow(); }
 			return;
 		}
 		// by himself: what he is fighting stands in a crowd, far enough from you and from him
