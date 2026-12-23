@@ -15,6 +15,7 @@ class RSQGA_Handler : EventHandler
 	const REACH = 250.0;			// how far off you can put a thing down (some 7 m)
 	const TOUCH = 26.0;				// a head this near the sentry's goes on (0.75 m, centre to centre)
 	const NEARBY = 120.0;			// ... and this near with the trigger
+	const START_EACH = 3;			// Start With Three of Each
 	const TAP_TICS = 9;				// a pull shorter than this many tics is a tap (the teleporter with its second pad still in your pockets)
 
 	// ---- the playsim's
@@ -196,8 +197,15 @@ class RSQGA_Handler : EventHandler
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n] || !players[n].mo || !Flag("rsqga_start")) return;
 		for (int i = 0; i < STARTERS.Size(); i++)
 		{
+			// up to START_EACH of it (owner 2026-12-23: "just start us with 3 of them each"); a tool that is carried singly gives one and says no more
 			class<RSQGA_Tool> c = STARTERS[i];
-			if (c && !players[n].mo.FindInventory(c)) players[n].mo.GiveInventory(c, 1);
+			if (!c) continue;
+			for (int k = 0; k < START_EACH; k++)
+			{
+				let w = RSQGA_Tool(players[n].mo.FindInventory(c));
+				if (w && w.Count() >= START_EACH) break;
+				if (!Give(players[n].mo, c)) break;
+			}
 		}
 	}
 

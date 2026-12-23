@@ -67,7 +67,7 @@ nosave bool   rsqgn_big_outdoors = false;  // Big Explosions: Outdoors Only (own
 nosave bool   rsqgn_roomfit = true;        // Fit Blasts to the Room (owner 2026-12-16 04:39): a barrel's blast is slid away from close walls and scaled to the walls and the lowest ceiling round it (roomfit.zs)
 nosave bool   rsqgn_chain_escalate = true; // Chain Escalation: each link blows bigger (#5, #5 x1.25, #6, #6 x1.2, the finale) and blinks shorter (10 8 6 6 4 tics; it stands longer, the blast keeps stock's timing)
 nosave bool   rsqgn_chain_kick  = true;  // Screen Kick on Chains: a small short quake from the third link up (owner 2026-12-14: on by default, his own setting)
-nosave int    rsqgn_blast_quality = 1;      // Blast Quality (owner 2026-12-23: "option in the menu near the top Blast Quality: Cheap / Fancy"): 1 Cheap (fire bloom, embers and the liquids' debris as particles, rocket-blast lights counted toward the 8; explosions.zs RSQGN_Fx.Cheap), 0 Fancy (every blast as it was made)
+nosave int    rsqgn_blast_quality = 0;      // Blast Quality (owner 2026-12-23: "option in the menu near the top Blast Quality: Cheap / Fancy"; ships on Fancy, his card answer of 05:10): 1 Cheap (fire bloom, embers and the liquids' debris as particles, rocket-blast lights counted toward the 8; explosions.zs RSQGN_Fx.Cheap), 0 Fancy (every blast as it was made)
 nosave bool rsqgn_bd_launchers = true;   // Brutal Doom's Launchers (owner 11-09): BD's rocket and grenade launcher shots go off with our blast (bdlaunch.zs)
 nosave int    rsqgn_ceilfit = 2;            // Explosions Under the Ceiling (owner 2026-11-23: "some of our explosions clip through ceilings"): 0 Off, 1 RSQ Grenade's, 2 Every Mod's (explosions.zs RSQGN_CeilFit / RSQGN_CeilWatch)
 

@@ -29,8 +29,8 @@ OptionMenu "RSQGA_Options"
 	Option "Gadgets in Levels", "rsqga_drops", "OnOff"
 	// tip: How often, in a hundred.
 	Slider "Drop Chance", "rsqga_drop_chance", 0.0, 25.0, 0.5, 1
-	// tip: One of each in your pockets on every map.
-	Option "Start With One of Each", "rsqga_start", "OnOff"
+	// tip: Three of each gadget in your pockets on every map. The teleporter, the emergency teleporter, the swarmers and the beacon come as one.
+	Option "Start With Three of Each", "rsqga_start", "OnOff"
 	// tip: Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out.
 	Option "Load Gadgets Early", "rsqga_load_early", "OnOff"
 	StaticText " "

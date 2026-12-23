@@ -756,7 +756,8 @@ class RSQFF_Handler : EventHandler
 	//     STANDARD THROW, 2026-12-07: Throw Speed, Throw Strength and Arc are the series' one rule now).
 	//   6 (owner 2026-12-15: "our flashlight just needs to be an optimized as hell ... if that means we lose the cool cone
 	//     then so be it"): Show Cone on -> off (rsqff_fl_cone; on was the old default). The beam is one small light now.
-	const CFG_VERSION = 8;
+	//   9 (owner 2026-12-23: "i want that FnF shit on by default"): Show Cone and Beam Hotspot off -> on, once; after that the menu decides.
+	const CFG_VERSION = 9;
 	private transient bool migrated;
 	private void Migrate()
 	{
@@ -805,6 +806,13 @@ class RSQFF_Handler : EventHandler
 			let fg = RSQFF_CvKeep.Find("rsqff_gun");
 			if (fg) fg.SetBool(true);
 			Console.Printf("RSQ Flash and Flare: the flashlight is on your helmet (off grip twice) and the flare pocket holds the flare gun. Options > RSQ FnF changes both.");
+		}
+		if (ver.GetInt() < 9)
+		{
+			let sc = RSQFF_CvKeep.Find("rsqff_fl_cone");
+			if (sc) sc.SetBool(true);
+			let sh = RSQFF_CvKeep.Find("rsqff_fl_hot");
+			if (sh) sh.SetBool(true);
 		}
 		ver.SetInt(CFG_VERSION);
 	}

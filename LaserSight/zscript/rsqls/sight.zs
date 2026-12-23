@@ -53,16 +53,17 @@ class RSQLS_Glow : RSQLS_Spot
 // names only because a save made with the arc or the ring switched on holds some: one loaded from such a save removes
 // itself on its first tic.
 class RSQLS_ArcDot : RSQLS_Spot { override void Tick() { Destroy(); } }
-// (their frames are kept: MODELDEF names RSQLS_ArcSeg's sprite, and a model block whose sprite no state names stops the game)
+// (2026-12-23, owner: "Yes, delete them": the arc's model, its skin, its blank sprite and the ring's picture are out of the pack, and the arc's
+// MODELDEF block with them; the stubs draw nothing)
 class RSQLS_ArcSeg : Actor
 {
 	Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP +BRIGHT RenderStyle "Add"; Radius 1; Height 1; }
-	States { Spawn: RSLV A -1 Bright; Stop; }
+	States { Spawn: TNT1 A -1; Stop; }
 	override void Tick() { Destroy(); }
 }
 class RSQLS_Ring : RSQLS_Spot
 {
-	States { Spawn: RSLR A -1 Bright; Stop; }
+	States { Spawn: TNT1 A -1; Stop; }
 	override void Tick() { Destroy(); }
 }
 // THE RANGE READOUT's glyph (owner 11-10: "Redo it as glyphs"): one character, a billboard whose picture is set

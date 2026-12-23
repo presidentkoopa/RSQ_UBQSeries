@@ -75,7 +75,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 
 | Option | Default | What it does |
 |---|---|---|
-| Blast Quality | Cheap | Cheap: the fire bloom, embers and the bits thrown up from slime, lava, blood and water are light particles, and at most 8 blasts light the room. Fancy: every blast in full. |
+| Blast Quality | Fancy | Cheap: the fire bloom, embers and the bits thrown up from slime, lava, blood and water are light particles, and at most 8 blasts light the room. Fancy: every blast in full. |
 | **Grenades** | | |
 | Grenades in Levels | On | Extra grenades scattered next to each map's items. |
 | **Throwing** | | |
