@@ -32,7 +32,7 @@ class RSQCO_Handler : EventHandler
 	transient bool pendingSet;
 	transient double fast;      // the fastest he has stepped lately, units a tic: the marine's speed is set from it
 	transient CVar cvOn, cvDebug;
-	transient int cuts, vetoes;
+	transient int cuts, vetoes, crossed;
 	transient bool saidMap;
 
 	static PlayerPawn Leader()
@@ -158,6 +158,11 @@ class RSQCO_Handler : EventHandler
 			e.ShouldActivate = false;
 			vetoes++;
 			if (Debug()) Console.Printf("RSQCO GUARD line %d special %d refused", e.ActivatedLine.Index(), e.ActivatedLine.special);
+		}
+		else
+		{
+			crossed++;
+			if (Debug()) Console.Printf("RSQCO CROSS line %d special %d: the marine walked over it, tic %d", e.ActivatedLine.Index(), e.ActivatedLine.special, level.maptime);
 		}
 	}
 
