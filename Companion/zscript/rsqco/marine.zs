@@ -870,6 +870,21 @@ class RSQCO_Marine : Actor
 		return lookYou ? you : lookAt;
 	}
 
+	// THAT ONE: you pointed at a monster and gave it to him (commands.zs). He goes for it first, and it is the one monster of
+	// yours he may finish. THAT_FOR IS THIS LANE'S: twenty seconds.
+	const THAT_FOR = 700;
+	Actor thatOne;
+	int thatUntil;
+	void ThatOne(Actor v)
+	{
+		thatOne = v;
+		thatUntil = level.maptime + THAT_FOR;
+		foe = v; foeSeen = level.maptime; foeAt = v.pos;
+		ackTics = 30; refused = false;
+		nOrder++;
+		Say(String.Format("ORDER that one: %s", v.GetClassName()));
+	}
+
 	// would a shot along from -> to pass through, or close by, the player?
 	bool ThroughHim(Vector3 from, Vector3 to)
 	{
@@ -892,6 +907,9 @@ class RSQCO_Marine : Actor
 		int now = level.maptime;
 		if (foe != null && !Hostile(foe)) foe = null;
 		if (((now + born) & 7) == 0) Pick();
+		// THAT ONE (commands.zs RSQCO_CmdThat): the monster you pointed at comes before whatever Pick chose, for as long as it
+		// lives or THAT_FOR tics
+		if (thatOne != null) { if (!Hostile(thatOne) || now > thatUntil) thatOne = null; else foe = thatOne; }
 		if (foe == null) { hadFoe = false; return; }
 		lastFoeTic = now;
 		bool seesFoe = CheckSight(foe);
@@ -999,7 +1017,7 @@ class RSQCO_Marine : Actor
 			double reach = g.reach * 41.0 / 165.0 + radius;            // centimetres to map units, at his size
 			if (foe == null || Distance2D(foe) - foe.radius > reach) { nextShot = now + 4; return; }
 			int dmg = random[RSQCO_Shot](g.dmgLo, g.dmgHi);
-			if ((foe.bBoss || HisLately(foe)) && dmg >= foe.health) dmg = max(foe.health - 1, 0);      // rule 3
+			if (foe != thatOne && (foe.bBoss || HisLately(foe)) && dmg >= foe.health) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him)
 			if (!foe.bNoBlood) foe.SpawnBlood(foe.pos + (0, 0, foe.height * 0.5), yaw, max(dmg, 1));
 			if (dmg > 0) { foe.DamageMobj(self, by, dmg, 'Melee', 0, yaw); hits++; total += dmg; if (foe.health <= 0) nKills++; }
 		}
@@ -1018,7 +1036,7 @@ class RSQCO_Marine : Actor
 					if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
 					int dmg = step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step));
 					if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
-					else if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0); // rule 3
+					else if (v != thatOne && (v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him)
 					if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
 					if (dmg > 0)
 					{
