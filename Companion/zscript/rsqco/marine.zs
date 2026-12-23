@@ -781,6 +781,7 @@ class RSQCO_Marine : Actor
 			Actor mi = hand.shots[k];
 			if (mi == null || !mi.bMissile) { hand.shots.Delete(k); continue; }
 			if (mi.target == null || !mi.target.bIsMonster || mi.target.bFriendly) continue;
+			if (BatTakes(mi)) continue;                                                // his blade has this one (bat.zs)
 			Vector3 toMe = pos + (0, 0, Height * 0.5) - mi.pos;
 			double sp = mi.vel.Length(), far = toMe.Length();
 			if (sp < 1.0 || far < 1.0 || far / sp > 18.0) continue;                   // not in the next half second
@@ -1483,6 +1484,7 @@ class RSQCO_Marine : Actor
 		if (Mantling()) return;
 		if (OnFloor()) airJumps = 0;
 		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
+		BatTick();                                              // his blade at a shot coming in, with RSQ Saber loaded (bat.zs)
 		Dodge();
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
