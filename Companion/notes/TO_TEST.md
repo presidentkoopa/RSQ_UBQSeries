@@ -11,6 +11,7 @@ A branch that has never been compiled may not even load: the first test of every
 
 | Branch | What it adds | What I want to test, in one run where possible |
 |---|---|---|
+| `companion-fight-move` | B1. With a monster in sight he holds the distance his gun wants and sidesteps, gives ground now and then, flips sides when a step is blocked. Never into your line of fire, never beyond 320 units of you, never inside 40 | 1. The pack starts (it has never been compiled). 2. A walked fight on MAP01 with the log on: he moves while he shoots (his log's speed is not 0 in a fight), shots and kills are about what they were (16 shots, 11 kills in 50 s with his own shotgun), he is never DOWN more than before. 3. A close picture strip of a fight: his legs sidestep and his chest stays on the monster. 4. The 24-map sweep: no new catch-ups, average gap about the same (85 to 120) |
 
 ## Still unchecked on `main` (built and run, but not all of it seen)
 - His kit (A4, A5): the double chosen up close on a big monster; rockets chosen far off; the BFG on a boss. Only the

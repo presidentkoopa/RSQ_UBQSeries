@@ -26,7 +26,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 ## B. A fighter with his own style
 | # | Item | Status |
 |---|---|---|
-| B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | |
+| B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | CODED 14:27, branch `companion-fight-move`, NOT TESTED |
 | B2 | Reaction time and a head that turns at a human rate | |
 | B3 | Personalities as a file of numbers: Rookie, Veteran, Maniac, Guardian; a menu row | |
 | B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | |
