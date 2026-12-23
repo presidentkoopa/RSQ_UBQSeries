@@ -16,10 +16,181 @@
 //   Classify  what struck, for a blow a player dealt
 // ============================================================================
 
+// ============================================================================
+// TOOLS AND TAGS AS NUMBERS (work order item 4; codereads/Score.md step 3). Every question below was answered from
+// the word's letters each time it was asked: Canon 19 comparisons, IsTag up to 60 and then the registry's list, InGroup
+// a dozen and the registry again, a pattern step cut into its parts, a blow's inflictor compared with some 30 class
+// names. They are asked for every blow a player lands and many times a kill. Each WORD (and each inflictor or weapon
+// CLASS) now has a row number, found once, and the answers sit in that row as numbers and ready words.
+//   THE RULES themselves are the functions ending in Raw, unchanged: a row is filled by asking them once.
+//   WORDS keep their upper and lower case (a text-keyed table tells them apart, as == does); CLASSES go by the engine's
+//   name number (as ~== compared them).
+//   THE REGISTRY (another mod's RegisterTool) can add a tag or a group at any time: it empties the word and group rows.
+//   The service still takes words, the ledger still keeps words (they are in every save).
+// ============================================================================
+class RSSC_ToolKeep : Service
+{
+	// a word: Canon, Prefix, ActionOf, ModOf as ready words; IsTag, Guess, IsMelee as bits
+	Map<String, int> wAt;
+	Array<String> wCanon, wPre, wAct, wMod;
+	Array<int> wBits;
+	// "tool<newline>group" -> 1 no, 2 yes (InGroup)
+	Map<String, int> gAt;
+	// a pattern step, cut up once: its id, its bits (valid, slow), the facts it wants (the ledger's C_ bits), the tags it wants
+	Map<String, int> sAt;
+	Array<String> sId;
+	Array<int> sBits, sCond, sFrom, sCount;
+	Array<String> sWant;
+	// an inflictor's class: which of Classify's names it bears, and its missile's gun class
+	Map<Name, int> cAt;
+	Array<int> cKind;
+	Array<String> cGun;
+	// a weapon's class: its gun class
+	Map<Name, int> nAt;
+	Array<String> nGun;
+}
+
 class RS_Tool play
 {
+	const WB_TAG = 1;
+	const WB_GUESS = 2;
+	const WB_MELEE = 4;
+	const SB_VALID = 1;
+	const SB_SLOW = 2;
+	// Classify's names (a class bears at most one of the exact names; the saw and axe families are told by how the name begins)
+	enum EInfKind
+	{
+		IK_NONE, IK_DISC, IK_THROWN, IK_FORCE, IK_BOLT, IK_GNFRAG, IK_GNCLUSTER, IK_GNFIRE, IK_NEON, IK_MLROUND,
+		IK_SAW = 64, IK_AXE = 128, IK_MAIN = 63
+	}
+
+	static RSSC_ToolKeep Keep() { return RSSC_ToolKeep(Service.Find("RSSC_ToolKeep")); }
+
+	// the registry changed (bonus.zs RegisterTool): what was worked out from it goes
+	static void KeepRegistryChanged()
+	{
+		let k = Keep();
+		if (!k) return;
+		k.wAt.Clear(); k.wCanon.Clear(); k.wPre.Clear(); k.wAct.Clear(); k.wMod.Clear(); k.wBits.Clear();
+		k.gAt.Clear();
+	}
+
+	// a word's row, filled from the rules the first time
+	private static int WordRow(RSSC_ToolKeep k, String w)
+	{
+		int i; bool ok;
+		[i, ok] = k.wAt.CheckValue(w);
+		if (ok) return i;
+		if (k.wCanon.Size() >= 4096) { k.wAt.Clear(); k.wCanon.Clear(); k.wPre.Clear(); k.wAct.Clear(); k.wMod.Clear(); k.wBits.Clear(); }
+		i = k.wCanon.Size();
+		k.wCanon.Push(CanonRaw(w));
+		k.wPre.Push(PrefixRaw(w));
+		k.wAct.Push(ActionOfRaw(w));
+		k.wMod.Push(ModOfRaw(w));
+		k.wBits.Push((IsTagRaw(w) ? WB_TAG : 0) | (GuessRaw(w) ? WB_GUESS : 0) | (IsMeleeRaw(w) ? WB_MELEE : 0));
+		k.wAt.Insert(w, i);
+		return i;
+	}
+	static String Canon(String id)    { let k = Keep(); if (!k) return CanonRaw(id);   return k.wCanon[WordRow(k, id)]; }
+	static bool   IsTag(String id)    { let k = Keep(); if (!k) return IsTagRaw(id);   return (k.wBits[WordRow(k, id)] & WB_TAG) != 0; }
+	static String Prefix(String t)    { let k = Keep(); if (!k) return PrefixRaw(t);   return k.wPre[WordRow(k, t)]; }
+	static String ActionOf(String t)  { let k = Keep(); if (!k) return ActionOfRaw(t); return k.wAct[WordRow(k, t)]; }
+	static String ModOf(String t)     { let k = Keep(); if (!k) return ModOfRaw(t);    return k.wMod[WordRow(k, t)]; }
+	static bool   Guess(String t)     { let k = Keep(); if (!k) return GuessRaw(t);    return (k.wBits[WordRow(k, t)] & WB_GUESS) != 0; }
+	static bool   IsMelee(String t)   { let k = Keep(); if (!k) return IsMeleeRaw(t);  return (k.wBits[WordRow(k, t)] & WB_MELEE) != 0; }
+
+	static bool InGroup(String t, String g)
+	{
+		if (g == "any" || t == g) return true;
+		let k = Keep();
+		if (!k) return InGroupRaw(t, g);
+		String key = t .. "\n" .. g;
+		int a; bool ok;
+		[a, ok] = k.gAt.CheckValue(key);
+		if (ok) return a == 2;
+		if (k.gAt.CountUsed() >= 8192) k.gAt.Clear();
+		bool yes = InGroupRaw(t, g);
+		k.gAt.Insert(key, yes ? 2 : 1);
+		return yes;
+	}
+
+	// a weapon's class and a missile's class, by the engine's name number
+	static String GunClassOf(String weapon) { return GunClassOfRaw(weapon); }
+	static String GunClassOfName(Name weapon)
+	{
+		let k = Keep();
+		String w = weapon;
+		if (!k) return GunClassOfRaw(w);
+		int i; bool ok;
+		[i, ok] = k.nAt.CheckValue(weapon);
+		if (ok) return k.nGun[i];
+		i = k.nGun.Size();
+		k.nGun.Push(GunClassOfRaw(w));
+		k.nAt.Insert(weapon, i);
+		return k.nGun[i];
+	}
+	static String GunClassOfMissile(String icn) { return GunClassOfMissileRaw(icn); }
+
+	// an inflictor class's row: Classify's names and its missile's gun class
+	private static int InfRow(RSSC_ToolKeep k, Name cn)
+	{
+		int i; bool ok;
+		[i, ok] = k.cAt.CheckValue(cn);
+		if (ok) return i;
+		String icn = cn;
+		int kind = IK_NONE;
+		if (icn ~== "SSQ_Disc") kind = IK_DISC;
+		else if (icn ~== "UBQS_Thrown") kind = IK_THROWN;
+		else if (icn ~== "UBQS_Force") kind = IK_FORCE;
+		else if (icn ~== "UBQS_Bolt" || icn ~== "UBQS_RemoteBolt") kind = IK_BOLT;
+		else if (icn ~== "RSQGN_Thrown" || icn ~== "RSQGN_HandBlast" || icn ~== "HandGrenade" || icn ~== "FragGrenadeExplosion") kind = IK_GNFRAG;
+		else if (icn ~== "RSQGN_Bomblet") kind = IK_GNCLUSTER;
+		else if (icn ~== "RSQGN_FireField") kind = IK_GNFIRE;
+		else if (icn ~== "RSQGN_NeonSpike") kind = IK_NEON;
+		else if (icn ~== "RSQML_Round") kind = IK_MLROUND;
+		if (icn.Left(8) ~== "SSawPuff" || icn.Left(9) ~== "SawDamage") kind |= IK_SAW;
+		else if (icn.Left(9) ~== "AxeAttack" || icn ~== "AxePuffs" || icn.Left(10) ~== "ThrowedAxe") kind |= IK_AXE;
+		i = k.cKind.Size();
+		k.cKind.Push(kind);
+		k.cGun.Push(GunClassOfMissileRaw(icn));
+		k.cAt.Insert(cn, i);
+		return i;
+	}
+
+	// a pattern step's row, cut up once (StepMatches)
+	private static int StepRow(RSSC_ToolKeep k, String step)
+	{
+		int i; bool ok;
+		[i, ok] = k.sAt.CheckValue(step);
+		if (ok) return i;
+		String id = step;
+		int bits = 0, cond = 0;
+		int at = step.IndexOf("@slow");
+		if (at >= 0) { bits |= SB_SLOW; id = step.Left(at) .. step.Mid(at + 5); }
+		Array<String> parts;
+		id.Split(parts, "+", TOK_SKIPEMPTY);
+		int from = k.sWant.Size(), count = 0;
+		if (parts.Size() > 0)
+		{
+			bits |= SB_VALID;
+			id = RS_ScoreRegistry.Trim(parts[0]);
+			for (int p = 1; p < parts.Size(); p++)
+			{
+				String w = RS_ScoreRegistry.Trim(parts[p]);
+				if (w == "air") cond |= RS_ComboLedger.C_AIR;
+				else if (w == "pb") cond |= RS_ComboLedger.C_PB;
+				else if (w == "head") cond |= RS_ComboLedger.C_HEAD;
+				else { k.sWant.Push(w); count++; }
+			}
+		}
+		i = k.sId.Size();
+		k.sId.Push(id); k.sBits.Push(bits); k.sCond.Push(cond); k.sFrom.Push(from); k.sCount.Push(count);
+		k.sAt.Insert(step, i);
+		return i;
+	}
+
 	// ---- the ids the mods send today, onto the vocabulary ------------------------------------------------
-	static String Canon(String id)
+	static String CanonRaw(String id)
 	{
 		// RSQ Grenade's kinds (kinds.zs Effect, thrown.zs): one throw is one tool, grenade.<kind>
 		if (id == "stun.nade")   return "grenade.stun";
@@ -48,7 +219,7 @@ class RS_Tool play
 	}
 
 	// ---- tags: facts about a blow, never a tool (COMBOS_MASTER 1.4) ------------------------------------
-	static bool IsTag(String id)
+	static bool IsTagRaw(String id)
 	{
 		static const String tags[] =
 		{
@@ -82,15 +253,15 @@ class RS_Tool play
 	}
 
 	// ---- what a tool counts as (the generic chain counts ACTIONS) ----------------------------------------
-	static String Prefix(String t)
+	static String PrefixRaw(String t)
 	{
 		int dp = t.IndexOf(".");
 		return dp > 0 ? t.Left(dp) : t;
 	}
 
-	static String ActionOf(String t)
+	static String ActionOfRaw(String t)
 	{
-		String pre = Prefix(t);
+		String pre = PrefixRaw(t);
 		if (pre == "gun" || pre == "glove" || pre == "grenade" || pre == "hook") return pre;
 		if (pre == "whip") return "whip";   // the Wide Swing and the Ground Crack are the one action whip (2026-11-27)
 		if (pre == "rig") return "rig.draw";
@@ -100,9 +271,9 @@ class RS_Tool play
 	}
 
 	// ---- which mod delivered it (the chain's breadth) ---------------------------------------------------
-	static String ModOf(String t)
+	static String ModOfRaw(String t)
 	{
-		String pre = Prefix(t);
+		String pre = PrefixRaw(t);
 		if (pre == "glove" || pre == "shove" || pre == "guard" || pre == "hadouken" || pre == "swat" || pre == "taunt"
 			|| pre == "pound" || pre == "clearout" || pre == "headlock" || t == "grab.hold") return "melee";
 		if (pre == "saber" || pre == "force") return "saber";
@@ -119,17 +290,17 @@ class RS_Tool play
 	}
 
 	// ---- a guess from the damage type, which the mod's own name for the move replaces --------------------
-	static bool Guess(String t)
+	static bool GuessRaw(String t)
 	{
-		String pre = Prefix(t);
+		String pre = PrefixRaw(t);
 		return t == "punch" || t == "kick" || t == "glove" || pre == "gun" || pre == "blade"
 			|| t == "whip.crack" || t == "shield.bash" || t == "grenade.frag"
 			|| t == "force.push" || t == "grab.throw" || t == "grab.keg" || t == "saber.cut";
 	}
 
-	static bool IsMelee(String t)
+	static bool IsMeleeRaw(String t)
 	{
-		String pre = Prefix(t);
+		String pre = PrefixRaw(t);
 		return pre == "saber" && t != "saber.return" && t != "saber.block" && t != "saber.parry"
 			|| pre == "force" && t != "force.pull"
 			|| pre == "shield" && t != "shield.block" && t != "shield.perfect" && t != "shield.return"
@@ -141,12 +312,12 @@ class RS_Tool play
 	}
 
 	// does tool t answer to pattern step g (the id part of a step: the conditions are the ledger's)
-	static bool InGroup(String t, String g)
+	static bool InGroupRaw(String t, String g)
 	{
 		if (g == "any" || t == g) return true;
-		String pre = Prefix(t);
+		String pre = PrefixRaw(t);
 		if (pre == g) return true;
-		if (g == "melee") return IsMelee(t);
+		if (g == "melee") return IsMeleeRaw(t);
 		if (g == "hands") return t == "kick" || t == "punch" || pre == "glove";
 		if (g == "fists") return pre == "glove" || t == "shove" || pre == "guard" || t == "hadouken" || t == "swat"
 			|| t == "taunt" || t == "pound" || t == "clearout" || t == "grab.hold" || pre == "headlock";
@@ -165,6 +336,21 @@ class RS_Tool play
 	// ---- a pattern step: id[@slow][+cond]... -------------------------------------------------------------
 	// Answers whether the ledger entry (its tool, its condition bits, its tags) satisfies the step.
 	static bool StepMatches(String tool, int cond, String tags, String step)
+	{
+		let k = Keep();
+		if (!k) return StepMatchesRaw(tool, cond, tags, step);
+		int r = StepRow(k, step);
+		int sb = k.sBits[r];
+		if ((sb & SB_VALID) == 0) return false;
+		if (!InGroup(tool, k.sId[r])) return false;
+		if ((sb & SB_SLOW) != 0 && (cond & RS_ComboLedger.C_SLOW) == 0) return false;
+		int need = k.sCond[r];
+		if ((cond & need) != need) return false;
+		int from = k.sFrom[r], count = k.sCount[r];
+		for (int i = 0; i < count; i++) if (!HasTag(tags, k.sWant[from + i])) return false;
+		return true;
+	}
+	static bool StepMatchesRaw(String tool, int cond, String tags, String step)
 	{
 		String id = step;
 		bool wantSlow = false;
@@ -191,12 +377,20 @@ class RS_Tool play
 
 	static bool StepIsSlow(String step) { return step.IndexOf("@slow") >= 0; }
 
+	// is `tag` one of the comma-parted words of `tags`: read where it lies, without cutting the text into a list each time
+	// (the same answer: a part matches only whole, an empty part never)
 	static bool HasTag(String tags, String tag)
 	{
-		if (tags == "") return false;
-		Array<String> a;
-		tags.Split(a, ",", TOK_SKIPEMPTY);
-		for (int k = 0; k < a.Size(); k++) if (a[k] == tag) return true;
+		int n = tags.Length(), tl = tag.Length();
+		if (n == 0 || tl == 0 || tl > n) return false;
+		int from = 0;
+		while (from < n)
+		{
+			int c = tags.IndexOf(",", from);
+			if (c < 0) c = n;
+			if (c - from == tl && tags.IndexOf(tag, from) == from) return true;
+			from = c + 1;
+		}
 		return false;
 	}
 
@@ -210,7 +404,7 @@ class RS_Tool play
 
 	// ---- BD22 VR Reloaded's guns, by inflictor and by the gun in the hand that fired (COMBOS_MASTER 1.2) --------
 	// A gun outside the table (another weapon set) is plain gun; vanilla Doom's are in it so the rows read on doom2.
-	static String GunClassOf(String weapon)
+	static String GunClassOfRaw(String weapon)
 	{
 		if (weapon.Left(8) ~== "RSQ_Off_") weapon = weapon.Mid(8);   // the off-hand twins are subclasses named RSQ_Off_<Gun>
 		// the weapon sets (weaponsets/: WoS_Reloaded RSQWS_, GNRC_Reloaded RSQGW_; 2026-12-05): their guns by class, so the
@@ -249,7 +443,7 @@ class RS_Tool play
 	}
 
 	// the missiles that name their gun on their own
-	static String GunClassOfMissile(String icn)
+	static String GunClassOfMissileRaw(String icn)
 	{
 		// the weapon sets' own rounds (2026-12-05)
 		if (icn.Left(6) ~== "RSQWS_" || icn.Left(6) ~== "RSQGW_")
@@ -272,11 +466,12 @@ class RS_Tool play
 
 	static String GunClass(Actor inf, Actor src)
 	{
-		String icn = "";
-		if (inf) icn = inf.GetClassName();   // a Name converts to a String on assignment, never inside ?:
 		if (inf && inf.bMissile)
 		{
-			String missileGun = GunClassOfMissile(icn);
+			let k = Keep();
+			String missileGun;
+			if (k) missileGun = k.cGun[InfRow(k, inf.GetClassName())];   // the class's row (TOOLS AND TAGS AS NUMBERS, above)
+			else { String icn = inf.GetClassName(); missileGun = GunClassOfMissileRaw(icn); }
 			if (missileGun != "") return missileGun;
 		}
 		let p = src ? src.player : null;
@@ -286,7 +481,8 @@ class RS_Tool play
 		bool off = (b & BT_OFFHANDATTACK) && !(b & BT_ATTACK);
 		Weapon w = off ? p.OffhandWeapon : p.ReadyWeapon;
 		if (!w) w = p.ReadyWeapon;
-		String g = w ? GunClassOf(w.GetClassName()) : "";
+		String g = "";
+		if (w) g = GunClassOfName(w.GetClassName());
 		return g != "" ? g : "gun";
 	}
 
@@ -294,6 +490,108 @@ class RS_Tool play
 	// The melee family's facts (melee.zs, measured there), read for every blow and not only the killing one;
 	// the kill reads its own tool back out of the ledger (RS_Melee.KindOf).
 	static String Classify(Actor v, Actor inf, Actor src, Name dt, int flags)
+	{
+		// the inflictor's class row (TOOLS AND TAGS AS NUMBERS, above): which of the names below it bears, as a number
+		int ik = IK_NONE, fam = 0;
+		if (inf)
+		{
+			let k = Keep();
+			if (k) { int row = k.cKind[InfRow(k, inf.GetClassName())]; ik = row & IK_MAIN; fam = row & (IK_SAW | IK_AXE); }
+			else return ClassifyRaw(v, inf, src, dt, flags);
+		}
+		int pn = src.PlayerNumber();
+		if (ik == IK_DISC) return "shield.disc";
+		if (ik == IK_THROWN) return "saber.throw";
+		if (ik == IK_FORCE)
+		{
+			// the Force item: its push lands as 'Saber', its choke, slam and jump landing as 'Force' (QuestSaber
+			// Push / GripTick / SlamTick / LandSlam). The choke carries DMG_NO_PAIN; the landing has the shape of a
+			// landing (melee.zs LandingShape); the rest is a flung body's slam.
+			if (dt != 'Force') return "force.push";
+			if (flags & DMG_NO_PAIN) return "force.grip";
+			if (RS_Melee.LandingShape(src, v)) return "force.jump";
+			return "force.slam";
+		}
+		if (ik == IK_BOLT) return "saber.return";
+		// RSQ Whip: its own damage type. Since 2026-11-27 the one blow it deals is the Wide Swing, from the pawn (the
+		// flail, a swung monster as the inflictor, is gone)
+		if (dt == 'Whip') return "whip.crack";
+		// RSQ Grenade's blasts (and BD22 VR's hand grenade, which the Grenade stands down for): one throw, one tool
+		if (ik == IK_GNFRAG) return "grenade.frag";
+		if (ik == IK_GNCLUSTER) return "grenade.cluster";
+		if (ik == IK_GNFIRE) return "grenade.fire";
+		// RSQ GRAPPLE'S TWO BLOWS (2026-11-27; owner: "New rows for new moves"). The six old questions here (whipped,
+		// landing, struck, hook.dealing, hooked, hooked.by) are gone: the Grapple answers only names that start "g2.".
+		//   the kick: a 'Melee' blow from the pawn, which the Grapple notes on the monster's record before it lands
+		//   ("g2.kicked" this tic, "g2.by" this player). Asked only for a blow that could be one.
+		//   the air spike: it deals no damage itself; the blow is RSQ Grenade's explosion where it lands, by class name.
+		if (dt == 'Melee' && inf == src && RS_Grapple.KickNow(v, pn)) return "hook.kick";
+		if (ik == IK_NEON) return "hook.spike";
+		bool shot = inf && (inf.bIsPuff || inf.bMissile);
+		// A PUNCH OF RSQ MELEE'S, read first (11-09): a glove (RSQ_Glove / RSQ_GloveOff) is a Weapon dealing 'Melee' with
+		// itself as the inflictor, which the thrown-gun test below also matches, so until 11-09 every glove punch was read
+		// as a thrown gun and the punch rows (Shoryuken, Textbook, Knockdown...) never saw one. Since 11-09 any other
+		// fist's punch (Brutal Doom's, Doom's Fist, an empty hand) lands through Melee's RSQ_GloveFist, read here the same.
+		if (RS_Melee.IsGlove(inf)) return GloveKind(inf);
+		// a gun thrown by hand (sheet C7): the Tactical Rig's flight, or a floor gun thrown with Distance Grab, strikes
+		// as 'Melee' with the weapon itself as the inflictor -- no punch
+		if (dt == 'Melee' && inf && inf != src && inf is "Weapon") return "throw.gun";
+		// a live monster thrown by hand (sheet S8, B S13): out of the Headlock (RSQ Melee's own toss, or Distance Grab
+		// carrying it), striking something -- or itself, its own landing -- as 'Melee' with the body as the inflictor
+		if (dt == 'Melee' && inf && inf != src && inf.bIsMonster && inf.health > 0) return "headlock.throw";
+		if (dt == 'Melee' && !inf && RS_Physical.AskGrab("throw.by", v) == pn) return "headlock.throw";   // its own landing, Distance Grab carrying it
+		// a THROWN KEG: an explosive thrown with Distance Grab (a barrel), its blast -- or a barrel down the chain it set off
+		// (Distance Grab's "throw.blast"). Until 11-09 nothing named it, so the combos Hot Seat, Aftershock and Demolition
+		// (grab.keg) could never fire: the blast read as a plain grab.throw.
+		if (inf && inf != src && !inf.bIsPuff && RS_Physical.AskGrab("throw.by", inf) == pn && RS_Physical.AskGrab("throw.blast", inf) == 1) return "grab.keg";
+		// a thing thrown with Distance Grab (an object)
+		if (inf && inf != src && !inf.bIsPuff && RS_Physical.AskGrab("throw.by", inf) == pn) return "grab.throw";
+		// a shot sent back: turned by the shield (a fresh puff or missile of the shield's), or a monster's missile now
+		// yours (the saber, the Force; a Hadouken or Swat is narrowed by Melee's "returned.by" when it answers)
+		if (shot && inf != src && (RS_Melee.AskShield("returned", inf) >= 0 || RS_Melee.AskShield("returned", v) >= 0)) return "shield.return";
+		// [11-09 melee expansion] RSQ Melee's returned BULLET is a round of its own (RSQML_Round, fired as the player's), never
+		// born of a monster: it read as a gun shot. Melee names the hand that sent it back.
+		if (inf && inf.bMissile && ik == IK_MLROUND)
+		{
+			int rb = RS_Svc.Int(RS_Svc.MELEE, "returned.by", 0, inf);
+			if (rb == 0) return "hadouken";
+			if (rb == 1) return "swat";
+		}
+		if (inf && inf.bMissile && RS_ScoreShots.BornOfMonster(inf))
+		{
+			int by = RS_Svc.Int(RS_Svc.MELEE, "returned.by", 0, inf);
+			if (by == 0) return "hadouken";
+			if (by == 1) return "swat";
+			if (by == 2) return "guard.reflect";
+			if (by == 3) return "swat.aside";   // [11-09] an open palm knocked it aside (Melee's plain swat): Swatted (rows_melee2.zs)
+			return "saber.return";
+		}
+		if (dt == 'Fatality') return "fatality";
+		if (dt == 'Saber') return "saber.cut";
+		if (inf == src && RS_Melee.ShieldInHand(src) && (dt == 'Melee' || dt == 'Saw')) return dt == 'Saw' ? "shield.grind" : "shield.bash";
+		if (dt == 'Saw' || dt == 'Cut')
+		{
+			if (fam == IK_SAW) return "blade.saw";
+			if (fam == IK_AXE) return "blade.axe";
+			return "blade";
+		}
+		// a missile is never a kick (BD22's Grenade Launcher's bouncing round carries DamageType Kick)
+		if ((dt == 'Kick' || dt == 'HeadKick' || dt == 'Stomp') && !(inf && inf.bMissile)) return "kick";
+		// (2026-11-27, rig check round 2 Score #77) Doom's chainsaw: its blow is a 'Melee' hitscan with a puff, as a punch's
+		// is, so it read as a punch and Rip and Tear (blade.saw) never paid. The weapon in the hand that fired says saw.
+		if (inf && inf.bIsPuff && SawInHand(src)) return "blade.saw";   // Brutal Doom 22's Chainsaw: a 'Bullet' hitscan (owner's load order, 2026-11-27 17:17)
+		if (dt == 'Melee' || dt == 'ExtremePunches') return "punch";
+		// a shot. Inside Quick Draw's window after a holster draw of the hand that fired, it is the draw's.
+		int hand = RS_Physical.FiringHand(src);
+		int t = RS_Physical.AskRig("rig.drawtic", src, hand);
+		if (t >= 0 && level.maptime - t <= RS_Bonus_QuickDraw.WINDOW) return "rig.draw";
+		return GunClass(inf, src);
+	}
+
+	// (2026-11-27) is the weapon in the hand that fired this tic Doom's Chainsaw (or one made from it)? By the buttons, as
+	// GunClass reads the hand; a blow with no hand's button down reads the main hand's weapon.
+	// the same rules read from the class's letters (used only if the keep is not there)
+	static String ClassifyRaw(Actor v, Actor inf, Actor src, Name dt, int flags)
 	{
 		String icn = "";
 		if (inf) icn = inf.GetClassName();

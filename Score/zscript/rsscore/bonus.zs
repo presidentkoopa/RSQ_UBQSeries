@@ -200,9 +200,15 @@ class RS_ScoreRegistry : StaticEventHandler
 	{
 		let reg = RS_ScoreRegistry(StaticEventHandler.Find("RS_ScoreRegistry"));
 		if (!reg) return;
-		for (int i = 0; i < reg.m_toolId.Size(); i++) if (reg.m_toolId[i] == id) { reg.m_toolGroups[i] = groups; return; }
+		// (work order item 4) the tool rows worked out from this list are emptied when it changes (tools.zs RSSC_ToolKeep)
+		for (int i = 0; i < reg.m_toolId.Size(); i++) if (reg.m_toolId[i] == id)
+		{
+			if (reg.m_toolGroups[i] != groups) { reg.m_toolGroups[i] = groups; RS_Tool.KeepRegistryChanged(); }
+			return;
+		}
 		reg.m_toolId.Push(id);
 		reg.m_toolGroups.Push(groups);
+		RS_Tool.KeepRegistryChanged();
 	}
 
 	static bool ToolInGroup(String id, String group)
