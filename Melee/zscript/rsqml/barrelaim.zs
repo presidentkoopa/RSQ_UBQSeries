@@ -94,8 +94,12 @@ class RSQML_BarrelAim : StaticEventHandler
 	// older one that does not answer "hold.thing")
 	static Actor HeldBarrel(PlayerPawn pmo, int h)
 	{
+		if (!pmo) return null;
+		let tsim = RSQML_Sim.Get();   // told by Distance Grab (core.zs HAND STATE TOLD BY ITS OWNER): not asked
+		if (tsim && (h == 0 || h == 1) && tsim.toldKnown[h] && pmo.player == players[consoleplayer])
+			return RSQML_Gloves.IsBarrel(tsim.toldThing[h]) ? tsim.toldThing[h] : null;
 		let dg = RSQML.Svc("RSQDG_ThrowService");
-		if (!dg || !pmo) return null;
+		if (!dg) return null;
 		let a = Actor(dg.GetObject("hold.thing", "", h, 0, pmo));
 		return RSQML_Gloves.IsBarrel(a) ? a : null;
 	}

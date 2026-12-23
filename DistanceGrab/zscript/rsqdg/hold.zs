@@ -207,6 +207,7 @@ class RSQDG_Hold : EventHandler
 		}
 
 		held[hand] = a; restClean = false;
+		TellHeld(hand);
 		frozen[hand] = false;
 		worldHeld[hand] = false;
 		palmWait[hand] = 0;
@@ -313,6 +314,7 @@ class RSQDG_Hold : EventHandler
 	private void Forget(int hand)
 	{
 		held[hand] = null;
+		TellHeld(hand);
 		palmWait[hand] = 0;
 		lateAt[hand] = 0;
 		SwingForget(hand);
@@ -692,6 +694,8 @@ class RSQDG_Hold : EventHandler
 		for (int h = 0; h < 2; h++)
 		{
 			Actor a = held[h];
+			if ((level.maptime % 35) == 3) toldOnce[h] = false;   // said again once a second (TellHeld)
+			TellHeld(h);
 			if (!a) { Forget(h); continue; }
 
 			// GOT UP, or GOT TAKEN: an Arch-Vile raised it, or something put
@@ -1105,7 +1109,25 @@ class RSQDG_Hold : EventHandler
 	void DgQuiet(PlayerPawn pmo, PlayerInfo p)
 	{
 		if (!restClean) { ShieldWatch(); Forget(0); Forget(1); PruneFlying(); restClean = true; }
+		if ((level.maptime % 35) == 3) { toldOnce[0] = false; toldOnce[1] = false; TellHeld(0); TellHeld(1); }
 		if (!burdenKnown || burdenHad || RSQDG_Reach.Flag("rsqdg_heavy", p, false)) UpdateBurden(pmo, p);
+	}
+
+	// HAND STATE TOLD BY ITS OWNER (work order item 2; codereads/Melee.md step 2: "Distance Grab ... say when a hand is
+	// busy; Melee keeps it"). RSQ Melee asked by name, for each hand each tic, what this mod's hand carries ("hold.thing",
+	// "hold.full"). It is TOLD now, when it changes: at a take, when a hand is forgotten, and once a second again (a load
+	// puts Melee's copy back to "not known", and then it asks as before until it is told). By name, as it asked: with
+	// no RSQ Melee, or an older one, the words go nowhere. The console player's hands only, as the answers were.
+	private transient Actor toldHeld[2];
+	private transient bool toldOnce[2];
+	private void TellHeld(int hand)
+	{
+		if (hand != 0 && hand != 1) return;
+		if (toldOnce[hand] && toldHeld[hand] == held[hand]) return;
+		toldOnce[hand] = true; toldHeld[hand] = held[hand];
+		let it = RSQDG_Lookup.Find("RSQML_Service");
+		Service s;
+		while (s = it.Next()) s.GetInt("told.hold", "", hand, 0, held[hand]);
 	}
 
 	private void ShieldWatch()

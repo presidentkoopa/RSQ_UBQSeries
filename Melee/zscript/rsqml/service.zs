@@ -106,6 +106,14 @@ class RSQML_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "loaded") return 1;
+		// "told.hold"   intArg a hand (0 main, 1 off), objectArg what RSQ Distance Grab's hand carries now (null: nothing).
+		//               Said by Distance Grab when it changes (its hold.zs TellHeld); kept on RSQML_Sim (core.zs).
+		if (request == "told.hold")
+		{
+			let tsim = RSQML_Sim.Get();
+			if (tsim && (intArg == 0 || intArg == 1)) { tsim.toldThing[intArg] = Actor(objectArg); tsim.toldKnown[intArg] = true; }
+			return 1;
+		}
 		// "pound.high"  objectArg a player's pawn -> the tic (level.maptime) of that player's last Ground Pound made in the air
 		//               (twohand.zs Pound), -1 never
 		if (request == "pound.high")

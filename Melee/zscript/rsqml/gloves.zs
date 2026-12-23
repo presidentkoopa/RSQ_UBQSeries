@@ -296,6 +296,8 @@ class RSQML_Gloves : StaticEventHandler
 	static bool PaintHand(PlayerPawn pmo, int h, bool fist) { return fist || (h == 0 && RSQML_Shove.GunIn(pmo)) || Carrying(pmo, h); }
 	static bool Carrying(PlayerPawn pmo, int h)
 	{
+		let tsim = RSQML_Sim.Get();   // told by Distance Grab (core.zs HAND STATE TOLD BY ITS OWNER): not asked
+		if (tsim && pmo && (h == 0 || h == 1) && tsim.toldKnown[h] && pmo.player == players[consoleplayer]) return tsim.toldThing[h] != null;
 		let dg = RSQML.Svc("RSQDG_ThrowService");
 		return dg && dg.GetInt("hold.full", "", h, 0, pmo) == 1;
 	}

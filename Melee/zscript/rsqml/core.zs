@@ -383,6 +383,14 @@ class RSQML_Sim : StaticEventHandler
 	transient bool readOk[MAXPLAYERS * 2];
 	RSQML_TurnGuard hTurn[MAXPLAYERS];   // RSQML_Hands.Turn: each player's one yaw-step record
 	int hTurnTic[MAXPLAYERS];
+	// HAND STATE TOLD BY ITS OWNER (work order item 2; codereads/Melee.md step 2). What RSQ Distance Grab's hands carry was
+	// asked of it by name for each hand each tic (barrelaim.zs HeldBarrel, gloves.zs Carrying). A Distance Grab that tells
+	// (hold.zs TellHeld -> service.zs "told.hold") is believed from its first word; until then, and again after every
+	// map start and every load, it is asked as before. The console player's two hands (all Distance Grab answers for).
+	transient Actor toldThing[2];
+	transient bool toldKnown[2];
+	override void WorldLoaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; }
+	override void WorldUnloaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; }
 	// RSQ Gun Bonsai VR, or null (RSQML.GB): asked again after a second
 	private transient int gbTic;
 	private transient Service gbNow;
