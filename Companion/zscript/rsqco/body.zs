@@ -66,6 +66,20 @@ class RSQCO_ShinL : RSQCO_Part {}
 class RSQCO_FootR : RSQCO_Part {}
 class RSQCO_FootL : RSQCO_Part {}
 
+// THE GUN (tools/take_gun.py): the owner's Doom II shotgun from his Vanilla Doom VR set. Its body, its pump, its flash.
+class RSQCO_GunPiece : RSQCO_Part
+{
+	States
+	{
+	Spawn:
+		RQCG A -1;
+		Stop;
+	}
+}
+class RSQCO_GunBody : RSQCO_GunPiece {}
+class RSQCO_GunPump : RSQCO_GunPiece {}
+class RSQCO_GunFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+
 // which body's measures: 0 Avatar's first marine, 1 Doomguy
 class RSQCO_B
 {
@@ -90,6 +104,7 @@ class RSQCO_Body play
 		P_TORSO, P_COLLAR, P_HEAD,
 		P_UARM_R, P_UARM_L, P_FARM_R, P_FARM_L, P_HAND_R, P_HAND_L,
 		P_THIGH_R, P_THIGH_L, P_SHIN_R, P_SHIN_L, P_FOOT_R, P_FOOT_L,
+		P_GUN, P_PUMP, P_FLASH,
 		P_COUNT
 	}
 	// the hand's poses are frames of the hand model, in this order (gen_avatar.zs HandPose)
@@ -102,7 +117,21 @@ class RSQCO_Body play
 	const HEAD_SIDE = 75.0;     // how far the head turns from the chest
 	const HEAD_UPDOWN = 35.0;
 
-	RSQCO_Part part[15];
+	RSQCO_Part part[18];
+
+	// ---- the gun. The marine says: armed, aiming and where; Fired() when it shoots. The rest is worked out here.
+	const CM = 165.0;           // the body stands 165 cm to the eye, as RSQ Avatar reckons it: a centimetre of gun is EYE / CM map units
+	const BLADE = 20.0;         // aiming, his chest is turned this far to the right of his aim, as a man with a long gun stands
+	const BUTT = 24.5;          // the shotgun's butt is this far behind its trigger, cm (the model's own measure)
+	const PUMP_AT = 30.0;       // where his left wrist is along the gun, cm from the trigger (the pump runs 22 to 53)
+	const PUMP_GO = 8.0;        // how far the pump comes back, cm
+	bool armed, aiming;
+	double aimYaw, aimPitch;
+	double gunUp;               // 0 carried low across the body, 1 at the shoulder
+	int pumpTics, flashTics, kickTics;
+	Vector3 muzzle;             // where the muzzle is, in the map: the marine's shots start here
+	bool lhHas; double lhA, lhP, lhR;
+	int sprGun;
 	RSQCO_Limb arm[2];
 	RSQCO_Limb leg[2];
 	int kind;                   // 0 Avatar's first marine, 1 Doomguy
@@ -128,7 +157,16 @@ class RSQCO_Body play
 			o.leg[i] = RSQCO_Limb.Create(RSQCO_B.LegL1(o.kind, i), RSQCO_B.LegL2(o.kind, i), RSQCO_C.LEG_TH_MIN);
 		}
 		o.spr = Actor.GetSpriteIndex(o.kind == 1 ? 'RQCD' : 'RQCA');
+		o.sprGun = Actor.GetSpriteIndex('RQCG');
 		return o;
+	}
+
+	// he has just fired: the flash, the kick, and then the pump
+	void Fired()
+	{
+		flashTics = 3;
+		kickTics = 6;
+		pumpTics = 22;
 	}
 
 	void Drop()
@@ -145,7 +183,8 @@ class RSQCO_Body play
 		static const String KINDS[] = {
 			"RSQCO_Torso", "RSQCO_Collar", "RSQCO_Head",
 			"RSQCO_UArmR", "RSQCO_UArmL", "RSQCO_FArmR", "RSQCO_FArmL", "RSQCO_HandR", "RSQCO_HandL",
-			"RSQCO_ThighR", "RSQCO_ThighL", "RSQCO_ShinR", "RSQCO_ShinL", "RSQCO_FootR", "RSQCO_FootL" };
+			"RSQCO_ThighR", "RSQCO_ThighL", "RSQCO_ShinR", "RSQCO_ShinL", "RSQCO_FootR", "RSQCO_FootL",
+			"RSQCO_GunBody", "RSQCO_GunPump", "RSQCO_GunFlash" };
 		Vector3 mp = (vis.x, vis.y, vis.z / ps);
 		let a = part[i];
 		if (a == null)
@@ -164,7 +203,8 @@ class RSQCO_Body play
 		bool jump = a.fresh || snapNow || (mp - a.pos).Length() > 96.0;
 		a.SetOrigin(mp, !jump);
 		a.fresh = false;
-		if (a.sprite != spr) a.sprite = spr;
+		int ws = i >= P_GUN ? sprGun : spr;
+		if (a.sprite != ws) a.sprite = ws;
 	}
 
 	// m: the marine. face: which way its chest should go. look: a point in the map its head should turn to. doing: 0 idle, 1 walking, 2 a hand up, 3 a nod, 4 a shake of the head
@@ -186,6 +226,8 @@ class RSQCO_Body play
 
 		// ---- chest and head
 		if (!begun) { chestYaw = face; headYaw = face; headPitch = 0; begun = true; }
+		gunUp += (((armed && aiming) ? 1.0 : 0.0) - gunUp) * 0.3;
+		if (armed && aiming) face = aimYaw - BLADE;            // he stands to his gun
 		chestYaw += clamp(Actor.DeltaAngle(chestYaw, face), -TURN, TURN);
 		Vector3 eyeAt = m.pos + (0, 0, EYE);
 		Vector3 toLook = look - eyeAt;
@@ -232,36 +274,107 @@ class RSQCO_Body play
 		Place(m, P_COLLAR, neck, chestYaw, lean, 0, sc, ps);
 		Place(m, P_HEAD, neck, headYaw, headPitch, 0, sc, ps);
 
-		// ---- the arms: they hang, and swing against the legs
+		// ---- the gun: carried low across the body, or with its butt in the right shoulder
+		double gs = EYE * ps / CM;                              // a centimetre of gun, in visual units
+		Vector3 gAt, gx, gy, gz;
+		double gYaw = 0, gPitch = 0, pumpBack = 0;
+		if (armed)
+		{
+			Vector3 shc0 = RSQCO_B.Shoulder(kind, 0);
+			Vector3 shR = neck + (tx * shc0.x + ty * shc0.y + tz * shc0.z) * sc;
+			double cYaw = chestYaw + 42.0, cPitch = 38.0 + sin(gaitPhase * 2.0) * run * 4.0;
+			Vector3 cAt = neck + (tx * 6.0 + ty * (-5.0) + tz * (-17.5)) * sc;      // the trigger, in front of the right hip
+			Vector3 aDir = RSQCO_M.AxX(aimYaw, aimPitch);
+			Vector3 aAt = shR + (tx * 2.0 + ty * 1.5 - tz * 1.5) * sc + aDir * (BUTT * gs);
+			gYaw = cYaw + Actor.DeltaAngle(cYaw, aimYaw) * gunUp;
+			gPitch = cPitch + (aimPitch - cPitch) * gunUp;
+			gAt = cAt + (aAt - cAt) * gunUp;
+			if (kickTics > 0) { kickTics--; gPitch -= kickTics * 1.2; gAt -= RSQCO_M.AxX(gYaw, gPitch) * (kickTics * 0.7 * gs); }
+			gx = RSQCO_M.AxX(gYaw, gPitch);
+			gy = RSQCO_M.AxY(gYaw, gPitch, 0);
+			gz = RSQCO_M.AxZ(gYaw, gPitch, 0);
+			if (pumpTics > 0)
+			{
+				pumpTics--;
+				if (pumpTics < 14) pumpBack = PUMP_GO * sin(pumpTics / 14.0 * 180.0);     // back and forward again, after the kick
+			}
+			Place(m, P_GUN, gAt, gYaw, gPitch, 0, gs, ps);
+			Place(m, P_PUMP, gAt - gx * (pumpBack * gs), gYaw, gPitch, 0, gs, ps);
+			Vector3 mz = gAt + gx * (72.0 * gs);
+			muzzle = (mz.x, mz.y, mz.z / ps);
+			if (flashTics > 0)
+			{
+				flashTics--;
+				Place(m, P_FLASH, gAt, gYaw, gPitch, 0, gs, ps);
+				if (part[P_FLASH] != null) { part[P_FLASH].frame = flashTics % 3; part[P_FLASH].bInvisible = false; }
+			}
+			else if (part[P_FLASH] != null) part[P_FLASH].bInvisible = true;
+		}
+		else
+		{
+			for (int g = P_GUN; g <= P_FLASH; g++) { if (part[g] != null) part[g].Destroy(); part[g] = null; }
+		}
+
+		// ---- the arms. With a gun: the right hand on its wrist, the left under its pump. Without: they hang, and swing against the legs
 		for (int sd = 0; sd < 2; sd++)
 		{
 			double sign = sd == 0 ? -1.0 : 1.0;
 			Vector3 shc = RSQCO_B.Shoulder(kind, sd);
 			Vector3 sh = neck + (tx * shc.x + ty * shc.y + tz * shc.z) * sc;
-			double ph = gaitPhase + (sd == 0 ? 0.0 : 180.0);
-			double sw = -sin(ph) * run;                         // forward when this side's leg is back
-			Vector3 handAt = sh + (fw * (2.0 + 3.0 * run + sw * 7.0) + lf * (sign * (3.5 + air * 5.0)) - up * (21.0 - 5.0 * run - abs(sw) * 2.5 - air * 6.0)) * sc;
-			double ha = chestYaw;
-			double hpi = 80.0 - sw * 25.0 - run * 15.0;
-			double hr = 0;
-			int fingers = run > 0.5 ? H_FIST : H_RELAX;
-			if (doing == 2 && sd == 1 && run < 0.2)
-			{
-				// waiting on a door or a lift, or told to stay: the left hand comes up, open
-				// (seen on the rig 06:50 at chest height: it read as a hand at the belt. Now at the shoulder, fingers up)
-				handAt = sh + (fw * 11.0 + lf * 3.0 - up * 1.0) * sc;
-				hpi = -72.0;
-				fingers = H_OPEN;
-			}
-
-			Vector3 ax = RSQCO_M.AxX(ha, hpi);
-			Vector3 ay = RSQCO_M.AxY(ha, hpi, hr);
-			Vector3 az = RSQCO_M.AxZ(ha, hpi, hr);
 			// BOTH MARINES WEAR THE FIRST BODY'S HANDS: Doomguy's are its gauntlets in his green, as on the avatar the owner wears
 			// (tools/wear_avatar.py). So the wrist's place in the hand, its hinge and the hand's size are the first body's.
 			Vector3 wr = RSQCO_C.Wrist(sd);
-			Vector3 wrist = handAt + (ax * wr.x + ay * wr.y + az * wr.z) * hs;
-			Vector3 hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45;      // elbows out and back
+			Vector3 handAt, wrist, ax, ay, az, hint;
+			double ha, hpi, hr;
+			int fingers;
+			bool handUp = doing == 2 && sd == 1 && run < 0.2;       // waiting on a door or a lift, or told to stay: the left hand comes up, open
+			if (armed && !handUp)
+			{
+				fingers = H_GRIP;
+				if (sd == 0)
+				{
+					// where the set has the wrist of the hand on this gun (its RSQAVHND.txt: VDVR_Shotgun main), cm
+					wrist = gAt + (gx * (-8.39) + gy * (-6.12) + gz * (-0.64)) * gs;
+					ax = gx; ay = gy; az = gz;
+					ha = gYaw; hpi = gPitch; hr = 0;
+					hint = lf * (-0.75) - up * 0.9 - fw * 0.2;       // the elbow down and out to the right
+				}
+				else
+				{
+					// under the pump, the wrist straight below it (the set's vdvr_avatar_wrists.zs: 38.9 along, 8.39 under; here
+					// at PUMP_AT, which his arm reaches). The hand comes up from below: its forearm's way is the gun's up.
+					wrist = gAt + (gx * (PUMP_AT - pumpBack) + gy * (-2.35) + gz * (-8.39)) * gs;
+					ax = gz; ay = -gy; az = gx;
+					[ha, hpi, hr] = RSQCO_M.AxesToEuler(ax, ay, lhHas, lhA, lhP, lhR);
+					lhA = ha; lhP = hpi; lhR = hr; lhHas = true;
+					hint = lf * 0.35 - up - fw * 0.2;                 // the elbow down
+				}
+				handAt = wrist - (ax * wr.x + ay * wr.y + az * wr.z) * hs;
+			}
+			else
+			{
+				double ph = gaitPhase + (sd == 0 ? 0.0 : 180.0);
+				double sw = -sin(ph) * run;                         // forward when this side's leg is back
+				handAt = sh + (fw * (2.0 + 3.0 * run + sw * 7.0) + lf * (sign * (3.5 + air * 5.0)) - up * (21.0 - 5.0 * run - abs(sw) * 2.5 - air * 6.0)) * sc;
+				ha = chestYaw;
+				hpi = 80.0 - sw * 25.0 - run * 15.0;
+				hr = 0;
+				fingers = run > 0.5 ? H_FIST : H_RELAX;
+				if (handUp)
+				{
+					// (seen on the rig 06:50 at chest height: it read as a hand at the belt. Now at the shoulder, fingers up)
+					handAt = sh + (fw * 11.0 + lf * 3.0 - up * 1.0) * sc;
+					hpi = -72.0;
+					fingers = H_OPEN;
+				}
+				if (sd == 1) lhHas = false;
+				ax = RSQCO_M.AxX(ha, hpi);
+				ay = RSQCO_M.AxY(ha, hpi, hr);
+				az = RSQCO_M.AxZ(ha, hpi, hr);
+				wrist = handAt + (ax * wr.x + ay * wr.y + az * wr.z) * hs;
+				hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45;      // elbows out and back
+			}
+
 			arm[sd].Solve(sh, wrist, hint, sc, 0);
 			Vector3 kh = RSQCO_C.HandHinge(sd);
 			double tw = clamp(arm[sd].HandTwist(ax * kh.x + ay * kh.y + az * kh.z), -120.0, 120.0);

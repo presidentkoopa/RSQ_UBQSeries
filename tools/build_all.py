@@ -70,8 +70,8 @@ MODS = {
                      'VOXELDEF.txt', 'voxels', 'sounds', 'MODELDEF.torch']),
     'Environment':  ('RSQ_Environment.pk3', 'all', ['tools/*', 'docs/*']),   # World, Ambience and Weather: FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow, rebuilt and merged (2026-12-16)
     'ArcadeSystems': ('RSQ_ArcadeSystems.pk3', 'all', ['renders/*', '*.sh', '*.pk3']),   # RSQ Arcade Systems (2026-12-22): ArcadeSystems/build.sh checks its words first (tools/arcade/words.py)
-    'Companion':    ('RSQ_Companion.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'CREDITS.txt', 'README.md',
-                     'zscript', 'models', 'sprites']),   # RSQ Companion (2026-12-23): a second marine in RSQ Avatar's body; models/, MODELDEF.txt and gen_avatar.zs are made by Companion/tools/wear_avatar.py
+    'Companion':    ('RSQ_Companion.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'MODELDEF.gun', 'CREDITS.txt', 'README.md',
+                     'zscript', 'models', 'sprites', 'graphics']),   # RSQ Companion (2026-12-23): a second marine in RSQ Avatar's body; models/, MODELDEF.txt and gen_avatar.zs are made by Companion/tools/wear_avatar.py
     'Droplets':     ('RSQ_Droplets.pk3', 'all', ['tools/*', '*.sh', '*.pk3']),   # Droplets 1.3.1 (Josh771) rebuilt: drops are particles, marks are painted into canvas tiles (2026-12-16)
     'TextureLights': ('RSQ_TextureLights.pk3', 'all', ['tools/*', '*.sh', '*.pk3']),   # Texture Lights (Marisa Kirisame) rebuilt: lamps by arithmetic, lamps that glow in the dark and light painted onto the room, with dynamic lights off (2026-12-16)
     'Graveyard':    ('RSQ_Graveyard.pk3', 'all', ['.gitignore', 'tools/*', 'add-ons/*', 'docs/*']),   # m8f's Graveyard (GPLv3), RSQ Edition: the whole folder ships (copying.txt, credits.txt, README.md included)

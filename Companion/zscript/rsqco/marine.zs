@@ -51,6 +51,18 @@ class RSQCO_Marine : Actor
 	bool refused;               // he was pointed somewhere he can see no way to: a shake of the head
 	int sentTic; Vector3 sentFrom;
 
+	// ---- the fight (Fight, below)
+	Actor foe;                  // what he is shooting at
+	bool hadFoe;
+	double aimYaw, aimPitch;    // where his gun points, eased toward the foe
+	int nextShot;
+	Array<Actor> hisMo;         // what the player has hurt lately, and when: those kills are the player's
+	Array<int> hisTic;
+	transient CVar cvFight, cvCredit;
+	int nShots, nHeld, nKills, nBlank;
+	bool holdFire;              // told to hold his fire (commands.zs)
+	int flankTic, flankSide; Vector2 flankDir;      // the player is in his line of fire: which way he steps to clear it
+
 	// ---- counts, for the log
 	int born;
 	int nUse, nTrail, nJump, nCatch, nOrder;
@@ -210,13 +222,175 @@ class RSQCO_Marine : Actor
 			body = RSQCO_Body.Create(bodyIs);
 		}
 		bInvisible = true;          // the sprite; the pieces are actors of their own
-		body.Pose(self, wantYaw, wantLook, wantGesture);
+		body.armed = cvFight == null || cvFight.GetBool();
+		body.aiming = foe != null;
+		body.aimYaw = aimYaw;
+		body.aimPitch = aimPitch;
+		body.Pose(self, wantYaw, foe != null ? foe.pos + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
 	}
 
 	override void OnDestroy()
 	{
 		if (body != null) body.Drop();
 		Super.OnDestroy();
+	}
+
+	// ------------------------------------------------------------------------------------------------ the fight
+	//
+	// HE FIGHTS BESIDE YOU, BY FOUR RULES (RSQ_EngineSurvey QZD_17.3/apply/12_COMPANION_PRIOR_ART.md, changes 2 and 3):
+	//   1. YOUR TARGET FIRST. What you have just hurt, then what is coming at you, then the nearest thing that is awake.
+	//      He never wakes a monster: one that has no target of its own is left alone until you start it.
+	//   2. NEVER THROUGH YOU. Before every shot the line from his muzzle to the target is measured against where you stand,
+	//      and a pellet that would still find you is thrown away.
+	//   3. YOUR HITS, YOUR KILLS. A pellet does what one of yours does (5, 10 or 15). It cannot finish a monster you have
+	//      hurt in the last five seconds, nor a boss: those are left on one point of health for you.
+	//   4. NOTHING YOU DID NOT SEE. A hit on a monster you cannot see does no damage, unless that monster is coming at you.
+	// HIS GUN IS DOOM'S SHOTGUN: seven pellets, about one shot a second. No splash, so nothing of his can reach you.
+	// WHOSE KILL: with "His Kills Are Yours" on (the default) you are the source of every hit, so score, gold and the monster's
+	// anger all go to you, as with the series' sentry. Off: they are his, and monsters turn on him.
+
+	const SIGHT = 1024.0;       // he fights inside this
+	const HIS_FOR = 175;        // tics a monster you hurt stays yours
+
+	void HeHurt(Actor mo)
+	{
+		for (int i = 0; i < hisMo.Size(); i++) if (hisMo[i] == mo) { hisTic[i] = level.maptime; return; }
+		if (hisMo.Size() >= 12) { hisMo.Delete(0); hisTic.Delete(0); }
+		hisMo.Push(mo); hisTic.Push(level.maptime);
+	}
+
+	bool HisLately(Actor mo)
+	{
+		for (int i = 0; i < hisMo.Size(); i++) if (hisMo[i] == mo) return level.maptime - hisTic[i] <= HIS_FOR;
+		return false;
+	}
+
+	bool Hostile(Actor mo)
+	{
+		return mo != null && mo.bIsMonster && mo.bShootable && mo.health > 0 && !mo.bFriendly && !mo.bDormant && mo.player == null;
+	}
+
+	void Pick()
+	{
+		Actor best = null;
+		double bestScore = 1000000.0;
+		let it = BlockThingsIterator.Create(self, SIGHT);
+		int seen = 0;
+		while (it.Next() && seen < 200)
+		{
+			seen++;
+			Actor mo = it.thing;
+			if (!Hostile(mo)) continue;
+			bool his = HisLately(mo);
+			if (mo.target == null && !his) continue;            // asleep: he does not start it
+			double far = Distance3D(mo);
+			if (far > SIGHT || !CheckSight(mo)) continue;
+			double score = far - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0);
+			if (score < bestScore) { bestScore = score; best = mo; }
+		}
+		foe = best;
+	}
+
+	// would a shot along from -> to pass through, or close by, the player?
+	bool ThroughHim(Vector3 from, Vector3 to)
+	{
+		Vector2 d = to.xy - from.xy;
+		double len = d.Length();
+		if (len < 1.0) return false;
+		Vector2 u = d / len;
+		Vector2 r = leader.pos.xy - from.xy;
+		double along = r.x * u.x + r.y * u.y;
+		if (along < 0 || along > len) return false;             // behind the muzzle, or past the target
+		double off = abs(r.x * u.y - r.y * u.x);
+		return off < leader.radius + 16.0;
+	}
+
+	void Fight()
+	{
+		if (cvFight == null) cvFight = CVar.FindCVar("rsqco_fight");
+		if (cvFight != null && !cvFight.GetBool()) { foe = null; hadFoe = false; return; }
+		if (holdFire) { foe = null; hadFoe = false; return; }
+		int now = level.maptime;
+		if (foe != null && !Hostile(foe)) foe = null;
+		if (((now + born) & 7) == 0) Pick();
+		if (foe == null) { hadFoe = false; return; }
+
+		// HE AIMS FROM HIS EYE, AND THE SHOT LEAVES HIS MUZZLE. (Seen on the rig: aiming from the muzzle at an imp that stood
+		// inside its length, the aim swung round and never settled, and he never fired.) Nearer than the gun is long, the
+		// shot leaves his eye too.
+		Vector3 eye = pos + (0, 0, 38.0);
+		Vector3 to = foe.pos + (0, 0, foe.height * 0.55);
+		Vector3 d = to - eye;
+		double yaw = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
+		Vector3 from = (body != null && body.armed && body.gunUp > 0.5 && d.xy.Length() > 48.0) ? body.muzzle : eye;
+		if (!hadFoe) { aimYaw = angle; aimPitch = 0; hadFoe = true; }
+		aimYaw += clamp(DeltaAngle(aimYaw, yaw), -20.0, 20.0);
+		aimPitch += clamp(pit - aimPitch, -10.0, 10.0);
+
+		if (now < nextShot) return;
+		if (abs(DeltaAngle(aimYaw, yaw)) > 4.0 || abs(pit - aimPitch) > 4.0) return;       // not on it yet
+		if (body != null && body.armed && body.gunUp < 0.85) return;                         // the gun is not at his shoulder yet
+		if (!CheckSight(foe)) return;
+		if (ThroughHim(from, to))
+		{
+			// rule 2: he holds his fire, and steps aside until the line is clear
+			nHeld++;
+			if (!staying)
+			{
+				Vector2 u = (to.xy - from.xy).Unit();
+				Vector2 perp = (-u.y, u.x);
+				Vector2 r = pos.xy - leader.pos.xy;
+				double sideNow = r.x * perp.x + r.y * perp.y;
+				if (flankSide == 0 || now > flankTic + 35) flankSide = sideNow > 4.0 ? 1 : sideNow < -4.0 ? -1 : ((born & 1) ? 1 : -1);
+				Vector2 way = perp * flankSide;
+				if (!Walkable(pos, (pos.xy + way * 40.0, pos.z)))
+				{
+					flankSide = -flankSide;
+					way = -way;
+					if (!Walkable(pos, (pos.xy + way * 40.0, pos.z))) way = (0, 0);      // no floor either side: he waits
+				}
+				flankDir = way;
+				flankTic = now;
+			}
+			return;
+		}
+		Shoot(from, yaw, pit);
+	}
+
+	void Shoot(Vector3 from, double yaw, double pit)
+	{
+		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
+		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		int hits = 0, total = 0;
+		for (int i = 0; i < 7; i++)
+		{
+			double a = yaw + frandom[RSQCO_Shot](-5.6, 5.6);          // the shotgun's own spread
+			double p = pit + frandom[RSQCO_Shot](-0.8, 0.8);
+			FLineTraceData tr;
+			if (!LineTrace(a, 2048.0, p, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) continue;
+			if (tr.HitType == TRACE_HitActor && tr.HitActor != null)
+			{
+				Actor v = tr.HitActor;
+				if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
+				int dmg = 5 * random[RSQCO_Shot](1, 3);
+				if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
+				else if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0); // rule 3
+				if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
+				if (dmg > 0)
+				{
+					v.DamageMobj(self, by, dmg, 'Hitscan', 0, a);
+					hits++; total += dmg;
+					if (v.health <= 0) nKills++;
+				}
+			}
+			else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);
+		}
+		A_StartSound("weapons/shotgf", CHAN_WEAPON);
+		SoundAlert(leader);                                     // a shotgun is heard; what it wakes comes for the player, as his own would
+		if (body != null) body.Fired();
+		nextShot = level.maptime + 36;
+		nShots++;
+		Say(String.Format("SHOT at %s pellets %d damage %d", foe != null ? foe.GetClassName() : 'None', hits, total));
 	}
 
 	// ------------------------------------------------------------------------------------------------ small things
@@ -390,6 +564,7 @@ class RSQCO_Marine : Actor
 		if (at < hand.tbase) at = hand.tbase;
 		if (at > newest + 1) at = newest + 1;
 
+		Fight();
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
@@ -525,6 +700,13 @@ class RSQCO_Marine : Actor
 		{
 			vel.xy = (0, 0);
 			wantYaw = AngleTo(leader);
+		}
+		if (flankTic == level.maptime && flankDir.Length() > 0.5)
+		{
+			// the player stands in his line of fire: he steps aside. This is not being stuck
+			vel.xy = flankDir * 7.0;
+			want = 7.0;
+			markTic = level.maptime; markDist = 1000000.0; stalls = 0;
 		}
 		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 		wantLook = leader.pos + (0, 0, leader.height * 0.9);

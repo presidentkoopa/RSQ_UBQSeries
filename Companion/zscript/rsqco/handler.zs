@@ -31,7 +31,7 @@ class RSQCO_Handler : EventHandler
 	transient int pendingLine;
 	transient bool pendingSet;
 	transient double fast;      // the fastest he has stepped lately, units a tic: the marine's speed is set from it
-	transient CVar cvOn, cvDebug;
+	transient CVar cvOn, cvDebug, cvItems;
 	transient int cuts, vetoes, crossed;
 	transient bool saidMap;
 
@@ -136,6 +136,13 @@ class RSQCO_Handler : EventHandler
 	// ------------------------------------------------------------------------------------------------ lines
 
 	// what HE used goes on his next crumb, so the marine can do there what he did
+	// what the player hurts is his: the marine goes for it first and never takes the kill (marine.zs Fight)
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (marine == null || e.Thing == null || e.DamageSource == null) return;
+		if (e.DamageSource == marine.leader && e.Inflictor != marine && e.Thing.bIsMonster) marine.HeHurt(e.Thing);
+	}
+
 	override void WorldLineActivated(WorldEvent e)
 	{
 		if (e.Thing == null || e.ActivatedLine == null) return;
@@ -190,12 +197,29 @@ class RSQCO_Handler : EventHandler
 		if (Debug()) Console.Printf("RSQCO SPAWN tic %d at %.0f %.0f %.0f", level.maptime, marine.pos.x, marine.pos.y, marine.pos.z);
 	}
 
+	// his orders as things the player carries (commands.zs): there while the marine is and Command Items is on
+	void Pockets(PlayerPawn pmo)
+	{
+		static const String ITEMS[] = { "RSQCO_CmdStay", "RSQCO_CmdCome", "RSQCO_CmdGo", "RSQCO_CmdFire" };
+		if (cvItems == null) cvItems = CVar.FindCVar("rsqco_items");
+		bool want = marine != null && (cvItems == null || cvItems.GetBool());
+		for (int i = 0; i < ITEMS.Size(); i++)
+		{
+			class<Inventory> c = (class<Inventory>)(ITEMS[i]);
+			if (c == null) continue;
+			let have = pmo.FindInventory(c);
+			if (want && have == null) pmo.GiveInventory(c, 1);
+			else if (!want && have != null) have.Destroy();
+		}
+	}
+
 	void Totals(String word)
 	{
 		if (marine == null) { Console.Printf("RSQCO %s %s secs %d no marine", word, level.MapName, level.maptime / 35); return; }
 		Console.Printf("RSQCO %s %s secs %d rung2 %d rung4 %d jumps %d rung5 %d maxgap %.0f crumbs %d cuts %d guard %d fast %.1f",
 			word, level.MapName, level.maptime / 35, marine.nUse, marine.nTrail, marine.nJump, marine.nCatch, marine.maxGap,
 			Newest() + 1, cuts, vetoes, fast);
+		Console.Printf("RSQCO %s fight: shots %d held %d kills %d blank pellets %d orders %d", word, marine.nShots, marine.nHeld, marine.nKills, marine.nBlank, marine.nOrder);
 	}
 
 	override void WorldTick()
@@ -228,6 +252,7 @@ class RSQCO_Handler : EventHandler
 		{
 			marine.leader = pmo;
 		}
+		if ((level.maptime % 35) == 3) Pockets(pmo);
 
 		if (Debug() && level.maptime > 0 && (level.maptime % 350) == 0) Totals("STAT");
 	}

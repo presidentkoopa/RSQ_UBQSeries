@@ -104,7 +104,7 @@ echo "built pk3/RSQ_Gadgets.pk3"
 # GunCards: the cards on the guns (moved out of Wheel 2026-10-31); its explicit include list (tools/ stays out).
 cd "$HUB/GunCards"
 rm -f "$OUT/RSQ_GunCards.pk3"
-zip -q -r -X "$OUT/RSQ_GunCards.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF.txt MENUDEF.txt MODELDEF.txt TEXTURES.txt GLDEFS.txt VOXELDEF.txt CREDITS.txt README.md language.rstips zscript models sprites graphics voxels shaders
+zip -q -r -X "$OUT/RSQ_GunCards.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF.txt MENUDEF.txt MODELDEF.txt TEXTURES.txt GLDEFS.txt VOXELDEF.txt CREDITS.txt README.md language.rstips zscript models sprites graphics graphics voxels shaders
 echo "built pk3/RSQ_GunCards.pk3"
 # (Gun Cards' off-hand small card on another pack's guns ships in that pack: BD22 VR Reloaded, RSQ Grenade; 2026-11-16,
 # GunCards/tools/gen_modelcard.py. The RSQ_GunCards_<pack>.pk3 bridges are gone.)
@@ -152,7 +152,7 @@ echo "built pk3/RSQ_Controls.pk3"
 # Companion: a second marine in RSQ Avatar's body (2026-12-23); its explicit include list (tools/ and docs/ stay out).
 cd "$HUB/Companion"
 rm -f "$OUT/RSQ_Companion.pk3"
-zip -q -r -X "$OUT/RSQ_Companion.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt MODELDEF.txt CREDITS.txt README.md language.rstips zscript models sprites
+zip -q -r -X "$OUT/RSQ_Companion.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt MODELDEF.txt MODELDEF.gun CREDITS.txt README.md language.rstips zscript models sprites graphics
 echo "built pk3/RSQ_Companion.pk3"
 
 # Arcade Systems: its own build.sh checks every word a player reads (tools/arcade/words.py), then packs

@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 07:00. In the series, on main. RSQ Avatar's body, orders by hand, checked on the rig. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 07:25. In the series, on main. 3D, takes orders, fights. Checked on the rig. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -58,25 +58,12 @@ dealt with or he reaches it and presses Use in time. Read those files first; do 
   `-file` is dropped without a word.
 - `vm_jit` is off on the rig. That says nothing about his PC build (still open: type `vm_jit` in his console).
 
-## Stage 0: what the engine answered
-The table is RSQ_EngineSurvey `QZD_17.3/apply/11_COMPANION.md` section 7a (probes: `tools/stage0a`, `stage0b`). In
-short: VUOS and the pathfinding library load; Doom-format lines hold ZDoom specials at run time; `Monster` is a bundle
-of eight flags the marine must not take; an imp ignores a friendly until hurt, `ISMONSTER` or not; a locked door asks
-the ACTIVATOR's keys; a door run twice is unharmed; any walker can use a teleport line whatever its flags.
-
-**What that changes in the brief.**
-- "Never trip a line by walking" cannot be done by flags alone (N9). Do it with `WorldLinePreActivated`: when the
-  `Thing` is the companion and the line's family is not on its allowed list, set `ShouldActivate` false. Walking
-  through a teleporter is then simply allowed, which is what following needs.
-- A locked door is run with **the player's pawn as activator**, after the player's `CheckKeys` says yes (N7).
-- Monsters ignore it until it hurts them (N5). Fine for Stage 1. In Stage 3 decide whether it draws fire.
-
-## doom2, all 32 maps: which specials there are (special: lines / of which repeat)
-25,815 lines, 10,507 two-sided, 4,752 sectors; the biggest map is MAP15 with 1,690 lines.
-`Teleport` 70: 439/432 · `Plat_DownWaitUpStayLip` 206: 423/423 · `Door_Raise` 12: 377/376 · `Door_Open` 11: 310/56 ·
-`Door_LockedRaise` 13: 158/45 · 242: 106/11 · 100: 103/0 · `Exit_Normal` 243: 74/0 · 21: 53/4 · 25: 35/0 · 228: 34/1 ·
-112: 19/4 · 44: 13/13 · 241: 11/0 · `Door_Close` 10: 10/2 · 168: 10/9 · 230: 10/9 · `Exit_Secret` 244: 5/0 · the rest
-under 10 each. Doors, lifts and teleports are the three families that matter, and most of them repeat.
+## Stage 0: what the engine answered (the table: RSQ_EngineSurvey `QZD_17.3/apply/11_COMPANION.md` section 7a)
+VUOS and the pathfinding library load; Doom-format lines hold ZDoom specials at run time; `Monster` is a bundle of eight
+flags the marine must not take; an imp ignores a friendly until hurt; a locked door asks the ACTIVATOR's keys (so it is
+run with the player's pawn as activator, after his `CheckKeys`); any walker can use a teleport line whatever its flags
+(so the guard is `WorldLinePreActivated`, not flags). doom2's 32 maps: 25,815 lines; `Teleport` 439 lines, lifts 423,
+`Door_Raise` 377, `Door_Open` 310 (56 repeat), `Door_LockedRaise` 158 (45 repeat), exits 74.
 
 ## Stage 1 (follow): where it stands
 `zscript/rsqco/lines.zs` (families, locks, the sector a line works), `marine.zs` (the actor, the velocity mover, the one
@@ -135,12 +122,26 @@ Known, not fixed:
   the break room exists: `ArcadeSystems/`. Both read into RSQ_EngineSurvey `QZD_17.3/apply/14_COMPANION_IDEAS.md` §0a.
 - The engine's own `ScriptedMarine` and MBF's helper dog are in this fork's `qzdoom.pk3`: read before Stage 3's first shot.
 
+## THE FIGHT (07:20; `marine.zs` Fight, `body.zs` the gun). Checked on the rig, not worn
+- **The gun is his own Doom II shotgun** out of his Vanilla Doom VR pack (`tools/take_gun.py` reads
+  RSQ_VanillaDoomGuns `pk3/Vanilla_Doom_VR_Arms_Test_3.pk3`; `MODELDEF.gun`, `models/rsqco/gun`). Centimetres, x along the aim.
+  Carried low across the body, at the shoulder when he has a target; right hand on the wrist, left under the pump; flash, kick, pump.
+- **Four rules** (report changes 2 and 3): his target first and never wake a monster; never through him (holds fire, steps
+  aside); cannot finish what he hurt in 5 s, nor a boss; no damage to what he cannot see unless it is on him.
+- `rsqco_credit` (default on): the player is the source of every hit, as the series' sentry does. `SoundAlert(leader)` per shot.
+- **Rig:** shot an imp, zombiemen, a Hell Knight (4 shots, 60 to 80 each); held and stepped round with the player in line;
+  Hold Fire held for 90 tics. Bug found and fixed there: aiming from the muzzle at a point-blank target never settled.
+- **Orders as items** (`commands.zs`, his word 06:57: "how about a quickwheel for commands, as well?"): four INVBAR items, so
+  RSQ Wheel's ITEMS ring shows them; used from the console with the Wheel loaded, each fired. Not opened on the ring by hand.
+- **Mic (06:57 "does QZD have mic support?"): no.** The 17.3 Quest app asks no RECORD_AUDIO permission, the engine has no
+  capture call, script has nothing. On PC a program outside the game can turn words into key presses bound to these items.
+
 ## Next, in order. His word 06:07 is "keep going": his headset is wanted, but nothing here waits on it
-1. **He wears it.** Asked: does the body look right, how close it stands, the catch-up flash, which mods he loaded.
-2. Orders: Use and the three hand orders are in and fired on the rig. Left: a nod and a shake of HIS head as yes and no (needs a question first).
-3. Left of the research's Stage 1 changes: the slower ladder; scored standing spots (report A.2). The unseen catch-up is in and checked.
-4. A gun in his hands and fighting, then DOWN (Stage 3: read `scriptedmarine.zs` and SlowMo's `down.zs` first).
-5. The line graph (Stage 2), leading (4), his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
+1. **He wears it.** Asked: does the body look right, how close it stands, the catch-up, which mods he loaded.
+2. DOWN (read SlowMo's `down.zs` and `design/NEAR_DEATH.md` first; do not change SlowMo): he can be hurt, goes down, gets up.
+3. In a fight: cover, backing off from what is too big, a reload, the muzzle flash seen, his shots heard right.
+4. The slower ladder; scored standing spots (report A.2). The line graph (Stage 2), so "go there" finds the way round.
+5. Leading (4), his voice, his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
 
 ## Rules that bind this work
 - Testing is open since 06:42 (top of this file). Say what was run.

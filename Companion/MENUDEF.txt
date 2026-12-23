@@ -32,8 +32,14 @@ OptionMenu "RSQCO_Options"
 	Option "Companion", "rsqco_on", "OnOff"
 	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.
 	Option "Body", "rsqco_body", "RSQCO_Body"
+	// tip: He carries Doom's shotgun and fights beside you: your target first, never through you, and he leaves your kills to you.
+	Option "He Fights", "rsqco_fight", "OnOff"
+	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
+	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
 	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
 	Option "Hand Orders", "rsqco_hands", "OnOff"
+	// tip: His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.
+	Option "Command Items", "rsqco_items", "OnOff"
 	StaticText " "
 	// tip: Rows for testing.
 	Submenu "Test and Debug", "RSQCO_Test"
