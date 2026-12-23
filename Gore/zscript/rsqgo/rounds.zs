@@ -489,10 +489,28 @@ extend class RSQGO_Manager
 		// ---- lines a projectile sets off by crossing
 		if (!rdCrossBuilt) RdBuildCross();
 		Vector3 to = r.pos + ext;
-		for (int i = 0; i < rdCross.Size(); i++)
-			if (RdCrosses(r.pos.xy, to.xy, rdCross[i])) return true;
+		int nc = rdCross.Size();
+		if (nc <= RD_CROSS_WALK)
+		{
+			for (int i = 0; i < nc; i++)
+				if (RdCrosses(r.pos.xy, to.xy, rdCross[i])) return true;
+			return false;
+		}
+		// TRIGGER LINES NEAR THE BULLET ONLY (2026-12-22, design/codereads/Optimization.md step 3): a map with many such
+		// lines had every bullet walk the whole list every tic. Past RD_CROSS_WALK lines the engine's own block search
+		// hands over the lines of the blocks this tic's step touches, and only those that are on the list (rdCrossHas)
+		// are tested, by the same test: the same answer. A short list is still walked, which is the cheaper way then.
+		Vector3 stepMid = r.pos + ext * 0.5;
+		double rad = max(abs(ext.x), abs(ext.y)) * 0.52 + 2.0;     // the step's box, and the test's own 1 % at each end
+		let bl = BlockLinesIterator.CreateFromPos(stepMid, r.height, rad);
+		while (bl.Next())
+		{
+			Line l = bl.CurLine;
+			if (l && rdCrossHas.CheckKey(l.Index()) && RdCrosses(r.pos.xy, to.xy, l)) return true;
+		}
 		return false;
 	}
+	const RD_CROSS_WALK = 32;      // up to this many trigger lines on the map: walk the list
 
 	// segment p .. p + d against an axis-aligned box (slab test)
 	static bool RdSegBox(Vector3 p, Vector3 d, Vector3 lo, Vector3 hi)

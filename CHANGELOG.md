@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Whip sleeps while coiled and still (your answer, 19:52); Optimization: trigger lines near the bullet (rig-run on your doom2.wad, not headset tested)
+
+- **RSQ Whip.** Once the whip is back in its coil, the tip has stopped and the handle has not moved, it no longer re-works its rope, sweeps for walls and re-places its 26 parts every tic. It wakes the tic your hand moves about 4 mm, or the moment a wind-up or swing begins. A hand that walks or turns is never asleep. On the rig, held still: asleep 62 to 70 of every 70 tics. The whip's Debug 3 line now counts it ("asleep N whip-tics").
+- **RSQ Optimization.** On a map with more than 32 shot-triggered lines, a monster bullet tests only the lines of the blocks it passes, not every such line of the map. The same test, the same answer; a short list is still walked.
+- Not built, they give next to nothing: Optimization's "one answer per class at spawn" (about 0.03 ms a tic), the Wheel's settings on change, shot records and mirror (0.01 to 0.02 ms a tic).
+
 ## 2026-12-22 RSQ Score: critical hits judged on your side (your answer, 19:41)
 
 - You chose "Yes, on your side". Monsters no longer carry two crit items each; a monster carries one only from a stun to the end of that stun's cooldown. A crit's doubling is applied before a monster's own protection, not after: on protected monsters the crit damage may differ, on plain monsters it is the same.

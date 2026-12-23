@@ -278,12 +278,39 @@ class RSQWP_Whip : EventHandler
 		msSum += tickMs; msMax = max(msMax, tickMs); msN++;
 		if (msN >= 70)
 		{
-			if (rsqwp_debug == 3) Console.Printf("T_WPWMS t%d mean %.3f max %.3f ms over %d tics (sim %.3f, sweeps %.3f, draw %.3f)", level.maptime, msSum / msN, msMax, msN, msSim / msN, msCol / msN, msDraw / msN);
-			msSum = 0; msMax = 0; msN = 0; msSim = 0; msCol = 0; msDraw = 0;
+			if (rsqwp_debug == 3) Console.Printf("T_WPWMS t%d mean %.3f max %.3f ms over %d tics (sim %.3f, sweeps %.3f, draw %.3f; asleep %d whip-tics)", level.maptime, msSum / msN, msMax, msN, msSim / msN, msCol / msN, msDraw / msN, slpN);
+			msSum = 0; msMax = 0; msN = 0; msSim = 0; msCol = 0; msDraw = 0; slpN = 0;
 		}
 	}
 	double msSum, msMax, msSim, msCol, msDraw;
 	int msN;
+
+	// ASLEEP WHEN COILED AND STILL (2026-12-22; design/codereads/Whip.md step 1, the owner's call 1: yes). After 30 quiet
+	// tics the whip is back in its coil with four links hanging, and it still ran the whole simulation (all its
+	// sub-steps), every sweep against walls and things and placed all 26 parts, every tic, to arrive at the picture it
+	// already had. Now, once the coil is at rest, the tip has stopped and the handle has not moved, those four steps (Sim,
+	// Collide, Mend, Draw) are left out: every part stays where it is. Its thinking still runs every tic (Deliberate, the
+	// two moves, Reach, CoilTic), so a wind-up or a swing is seen as before. It wakes the tic the handle moves: faster
+	// than SLEEP_HAND, or SLEEP_DRIFT away from where it fell asleep (the simulation then runs from that pose to the
+	// hand's, as on any tic), or the coil is asked to do anything, or the handle part is to show or hide.
+	// A hand that walks or turns is never asleep: the thong is kept in the map's own space.
+	const SLEEP_SETTLE = 12;      // quiet tics past the reel-in before it may sleep
+	const SLEEP_HAND = 0.05;      // the handle's tip slower than this (units a tic; a held-still hand's tremble)
+	const SLEEP_TIP = 0.05;       // the thong's tip slower than this at its last simulated tic
+	const SLEEP_DRIFT = 0.12;     // handle base and tip within this of where it fell asleep (about 4 mm)
+	transient bool slpHid[NW];    // the handle part was hidden at the last Draw
+	transient int slpN;           // whip-tics asleep (Debug 3's line)
+	bool Asleep(int i, Vector3 b, Vector3 d, double hs)
+	{
+		int o = i * NP;
+		bool hid = byWeapon[i] && wby[i] && HandOnHandle(wby[i]) && !rsqwp_handtest;
+		bool ok = wstate[i] != ST_ROLL && !snapDraw[i] && wl[o + NN] && hid == slpHid[i]
+			&& quiet[i] >= QUIET_TICS + SLEEP_SETTLE && cgoal[i] == COIL_REST && abs(cp[i] - COIL_REST) < 0.001 && abs(cps[i]) < 0.0001
+			&& tipSpd[i] < SLEEP_TIP && hs < SLEEP_HAND
+			&& (b - hb[i]).Length() < SLEEP_DRIFT && ((b + d * HANDLEN) - (hb[i] + hd[i] * HANDLEN)).Length() < SLEEP_DRIFT;
+		slpHid[i] = hid;
+		return ok;
+	}
 
 	// 2026-11-27 (owner: "what i want is to do a big wide swing ... and if i crack down to the ground", "i want to tone
 	// this thing down"): one whip, one tic. The thong follows the hand (Carry, Deliberate, CoilTic, Sim, Collide, Mend,
@@ -354,6 +381,7 @@ class RSQWP_Whip : EventHandler
 			LashTick(i, pmo, hand);       // THE TWO MOVES (lash.zs): the Wide Swing, the Ground Crack
 			Reach(i, pmo, hand);          // a Ground Crack's thong on its way to the floor
 			CoilTic(i, hs);
+			if (Asleep(i, b, d, hs)) { slpN++; continue; }
 			Vector3 peakAt, peakVel;
 			double tA = MSTimeF();
 			[peakAt, peakVel] = Sim(i, hb[i], hd[i], b, d);
