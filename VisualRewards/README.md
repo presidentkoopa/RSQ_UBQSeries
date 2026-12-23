@@ -67,7 +67,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Test and Debug | (page) | Every look and number of bars, numbers, bits and banners, and the logs. |
 | Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. Asks first. |
 
-<details><summary>RSQ VisualRewards: Test And Debug (107 rows)</summary>
+<details><summary>RSQ VisualRewards: Test And Debug (108 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -87,6 +87,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Status Markers | On | Hooked, stunned, locked, gripped and frozen icons beside the bar. |
 | Tier Icons | On | The tier gem and the Champion icon beside the bar. |
 | Only Where I Aim | Off | A bar only over the monster a gun points at. |
+| Only What I Fight | Off | A bar only over what you aim at, what you hit or what hit you in the last 5 seconds, and Bosses, champions and marked monsters. |
 | Damage Chunk | Off | What your hit took off stays lit half a second, then drains. |
 | Ally Bars | Off | Friendly monsters get a blue bar. |
 | Nearest 24 Only | Off | Only the 24 bars nearest you are drawn. |

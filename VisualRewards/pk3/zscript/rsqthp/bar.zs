@@ -69,6 +69,7 @@ class RSQTHP_Bar : Actor
 	int markPhase, markBits, bossBits;
 	int statNow, lastFt;    // frozen / held icon (1 frozen, 2 held), and the freezetics seen last tic
 	int aimTic;             // Aimed Only: the last tic a hand's gun pointed at this bar's monster
+	int hitTic, hurtTic;    // Only What I Fight: the last tic a player hit it, and the last tic it hurt a player
 	bool aimMade;           // made only because it was aimed at (full health): goes when the aim has left
 	bool champ;             // carries Champions' icon: lifted above it
 	int peak;               // the most health seen: a LegenDoom candidate's bar is drawn against it (handler.zs FullOf)
@@ -170,7 +171,7 @@ class RSQTHP_Bar : Actor
 		if (aimMade)
 		{
 			if (who.health < h.FullOf(who, peak)) aimMade = false;
-			else if ((!h.aimedOnly || level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER) && !h.DownMarked(who)) { Destroy(); return; }
+			else if ((!(h.aimedOnly || h.attn) || level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER) && !h.DownMarked(who)) { Destroy(); return; }
 		}
 		if (LiteTic()) return;
 		Update();
@@ -208,6 +209,13 @@ class RSQTHP_Bar : Actor
 		// Aimed Only: only while a hand's gun points at it, and AIM_LINGER tics after
 		// (never a DOWN target's: RSQ SlowMo's DOWN v3 keeps its bar up, hit or not -- RSQSM_Service "down.mark", by name)
 		if (h.aimedOnly && level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER && !h.DownMarked(who)) return true;
+		// Only What I Fight (handler.zs attn): aimed at, hit by a player or hurting one lately, a Boss, a champion, marked, DOWN
+		if (h.attn && !who.player)
+		{
+			int t = level.maptime;
+			if (t - aimTic > RSQTHP_Handler.AIM_LINGER && t - hitTic > RSQTHP_Handler.ATTN_TICS && t - hurtTic > RSQTHP_Handler.ATTN_TICS
+				&& !who.bBOSS && !champ && bossBits == 0 && !h.DownMarked(who)) return true;
+		}
 		if (culled) return true;                                    // HP3 Nearest 24
 		if (h.limit && cam && camD > h.limitDist) return true;      // HP4 Distance Limit
 		return false;

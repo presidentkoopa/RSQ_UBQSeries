@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Visual Rewards: "Only What I Fight", an option, off (your word, 20:07; rig-run, NOT seen working)
+
+- New row on the Health Bars page, under "Only Where I Aim": **Only What I Fight**. On, a bar is drawn only over a monster you aim at, one you hit or that hit you in the last 5 seconds, and over Bosses, champions and marked monsters (crown, chain link, gem) and a DOWN target. Every other hurt monster's bar is hidden until you fight it.
+- Nothing new is drawn: the same bars (ColdCite's), the same icons, the same words (KICK, BOOM and the rest stay). Off, the game is as before.
+- "Nearest 24 Only" still works on top of it as the cap.
+- The rig batch shows it loads, runs, saves and loads an old save. It does NOT show the rule working: the rig's camera did not frame the bars. Switch it on in the headset to see it.
+
 ## 2026-12-22 RSQ ShieldSaw: the shield-on-your-body part is out (your answer, 19:58; rig-run on your doom2.wad, not headset tested)
 
 - The mounted shield (back, neck, shoulder) could not be switched on since 11-27, yet every tic it reset a flag, placed a hidden shield at your waist and read five settings. That code is gone, with its last 12 settings: `ssq_show`, `ssq_back_yaw`, `ssq_back_pitch`, `ssq_back_roll`, `ssq_mount_scale`, `ssq_back_fwd`, `ssq_back_up`, `ssq_back_reach`, `ssq_neck_fwd`, `ssq_neck_up`, `ssq_neck_reach`, `ssq_body_hands`. None had a menu row. (The other 14 of the report's 26 were already gone.) Nothing to see: a shield that is away is nowhere, as before.

@@ -80,13 +80,20 @@ class RSQTHP_Handler : EventHandler
 {
 	// ---- settings, refreshed every tic -------------------------------------------------------
 	bool   on, overheal, markers, stealth, bright, aimedOnly;
+	// ONLY WHAT I FIGHT (rsqthp_attention, 2026-12-22, the owner: "i like this idea as long as it is optional"): a bar is
+	// drawn only over a monster a hand's gun points at (as Only Where I Aim), one a player hit in the last ATTN_TICS, one
+	// that hurt a player in the last ATTN_TICS, a Boss, a champion or a marked monster (crown, chain link, gem), and a
+	// DOWN target. Every other hurt monster keeps its bar hidden (it follows and updates every 4th tic, as any hidden
+	// bar). The same art, icons and words; off by default.
+	bool   attn;
+	const ATTN_TICS = 175;           // 5 seconds
 	bool   chunk, ally, nearest, limit;   // QoL options HP1..HP4
 	double limitDist;
 	int    scheme;          // the colour scheme (rsqthp_scheme)
 	int    set;             // art set 0..4 (A Classic, B Red, C protan+deutan, D tritan, E high contrast)
 	double scale, offset, far;
 	int    ver;             // bumps when the look changes, so bars rebuild their frame
-	transient CVar cOn, cScheme, cScale, cFar, cOffset, cBright, cStealth, cOver, cMark, cAim;
+	transient CVar cOn, cScheme, cScale, cFar, cOffset, cBright, cStealth, cOver, cMark, cAim, cAttn;
 	transient CVar cChunk, cAlly, cNear, cLimit, cLimitD;
 	transient bool cvFound;
 
@@ -268,6 +275,7 @@ class RSQTHP_Handler : EventHandler
 		cMark = RSQTHP_CvKeep.Find('rsqthp_markers');
 		cTierIcons = RSQTHP_CvKeep.Find('rsqthp_tiericons');
 		cAim = RSQTHP_CvKeep.Find('rsqthp_aimed');
+		cAttn = RSQTHP_CvKeep.Find('rsqthp_attention');
 		cChunk = RSQTHP_CvKeep.Find('rsqthp_chunk');
 		cAlly = RSQTHP_CvKeep.Find('rsqthp_ally');
 		cNear = RSQTHP_CvKeep.Find('rsqthp_nearest');
@@ -407,6 +415,7 @@ class RSQTHP_Handler : EventHandler
 		markers = cMark ? cMark.GetBool() : true;
 		tierIcons = cTierIcons ? cTierIcons.GetBool() : true;
 		aimedOnly = cAim ? cAim.GetBool() : false;
+		attn = cAttn ? cAttn.GetBool() : false;
 		chunk = cChunk ? cChunk.GetBool() : false;
 		bool al = cAlly ? cAlly.GetBool() : false;
 		if (al != ally) ver++;
@@ -508,6 +517,9 @@ class RSQTHP_Handler : EventHandler
 		if (!a || a.health <= 0 || !Eligible(a)) return;
 		let b = Ensure(a, false, a.health + max(0, e.Damage));
 		if (b && IsFire(e.DamageType)) b.Burned(e.Inflictor);
+		// Only What I Fight: a player's hit on it, and its hit on a player (its bar, if it has one)
+		if (b && e.DamageSource && e.DamageSource.player) b.hitTic = level.maptime;
+		if (attn && a.player && e.DamageSource && !e.DamageSource.player) { let sb = BarFor(e.DamageSource); if (sb) sb.hurtTic = level.maptime; }
 		// a player's hit: the flash (HP7) and the chunk it took off (HP1)
 		Actor src = e.DamageSource;
 		if (!src && e.Inflictor) src = e.Inflictor.target;
@@ -549,7 +561,7 @@ class RSQTHP_Handler : EventHandler
 		if (!on) return;
 
 		aim[0] = null; aim[1] = null;
-		if (aimedOnly) TraceAims();
+		if (aimedOnly || attn) TraceAims();
 		if (nearest) { if ((level.maptime & 3) == 0) CullFar(); }
 		else if (anyCulled) { anyCulled = false; for (int i = 0; i < bars.Size(); i++) if (bars[i]) bars[i].culled = false; }
 
@@ -686,6 +698,7 @@ class RSQTHP_Handler : EventHandler
 		b.who = a;
 		b.h = self;
 		b.aimTic = aimed ? level.maptime : -AIM_LINGER - 1;
+		b.hitTic = -ATTN_TICS - 1; b.hurtTic = -ATTN_TICS - 1;
 		b.peak = max(peak, a.health);
 		b.aimMade = aimed && a.health >= FullOf(a, b.peak);
 		b.markPhase = spawnedBars & 3;

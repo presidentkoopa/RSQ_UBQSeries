@@ -275,6 +275,8 @@ OptionMenu "RSQTHP_Test"
 	Option "Tier Icons", "rsqthp_tiericons", "OnOff"
 	// tip: A bar only over the monster a gun points at.
 	Option "Only Where I Aim", "rsqthp_aimed", "OnOff"
+	// tip: A bar only over what you aim at, what you hit or what hit you in the last 5 seconds, and Bosses, champions and marked monsters.
+	Option "Only What I Fight", "rsqthp_attention", "OnOff"
 	// tip: What your hit took off stays lit half a second, then drains.
 	Option "Damage Chunk", "rsqthp_chunk", "OnOff"
 	// tip: Friendly monsters get a blue bar.
