@@ -92,6 +92,10 @@ HIS WHIP (zscript/rsqco/whip.zs)
       name (rsqwp/whip/swish, rsqwp/whip/cracklight, rsqwp/hit). No picture, model or sound of RSQ Whip is in this
       pack; without it he has no whip.
 
+WHAT HE THROWS YOU (zscript/rsqco/share.zs)
+  The throw is the Carnegie Mellon clip 143_20 above. What flies is the game's own: the ammo class of the gun in your
+  hands, and Doom's Stimpack (id Software), or what the loaded mods put in their place. Nothing is drawn for it.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2

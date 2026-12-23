@@ -690,7 +690,12 @@ class RSQCO_Marine : Actor
 			int k = ammoKind.Find(nm);
 			int have = leader.CountInv(at);
 			if (k == ammoKind.Size()) { ammoKind.Push(nm); ammoSeen.Push(have); continue; }
-			if (have > ammoSeen[k]) { GiveInventory(at, have - ammoSeen[k]); Say(String.Format("KIT %d %s, as you picked up; he has %d", have - ammoSeen[k], nm, CountInv(at))); }
+			if (have > ammoSeen[k])
+			{
+				int up = have - ammoSeen[k];
+				up -= ShareBack(nm, up);                            // what he threw you is not a pickup of yours (share.zs)
+				if (up > 0) { GiveInventory(at, up); Say(String.Format("KIT %d %s, as you picked up; he has %d", up, nm, CountInv(at))); }
+			}
 			ammoSeen[k] = have;
 		}
 	}
@@ -1470,6 +1475,7 @@ class RSQCO_Marine : Actor
 		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
 		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
 		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait: he stands for it (idle.zs)
+		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
