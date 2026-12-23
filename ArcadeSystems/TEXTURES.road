@@ -1,0 +1,2 @@
+// Written by tools/arcade/highway.py: the highway outside the lounge's window, both ways at once
+Texture "RQRDWAY", 2048, 512 { XScale 2.0 YScale 2.0 WorldPanning Patch "graphics/rsqas/road/RQRDWAY.png", 0, 0 }

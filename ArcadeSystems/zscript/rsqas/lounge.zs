@@ -2,8 +2,10 @@
 // weirdos hanging out"). The models are tools/arcade/forge/lounge.py's: every one faces north at angle 0, its foot's middle where the table below puts it.
 // NO WORDS in here.
 //
-//   Some of it is in the break room, the rest in the bar room, round the bar (bar.zs) and the pool table (pool.zs has its own people).
-//   THE COUCHES, THE CHAIR one or two who watch the lava lamp, or sleep; one on the bar room's couch, who watches the pool
+//   Some of it is in the break room, some in the bar room, round the bar (bar.zs) and the pool table (pool.zs has its own people); the rest in THE LOUNGE east of it
+//   (three couches round a low table on the let in floor, two more booths, the table game, the jukebox) and in THE BOWLING ROOM (three couches at its lounge end).
+//   Owner 2026-12-23 12:42, of the two plans: "this lounge is outstanding". Places: design/arcade_systems/BARROOM.md; the walls: tools/arcade/room_lounge.py.
+//   THE COUCHES, THE CHAIR one or two who watch the lava lamp, or sleep; one on another couch, who watches the pool, the road or the lanes
 //   THE TABLE GAME         half the time two are at it: they jerk at the sticks, and now and then one bangs on the glass. Its screen plays by itself
 //   TWO WHO STAND ABOUT    one leans on the wall by the pool table; one has his nose on the window, always
 //   THE JUKEBOX            (01:52: "different crowd by the jukebox") they bob to the song that plays, in time; one leans on it, and when it skips he hits it.
@@ -49,26 +51,45 @@ class RSQAS_LoungeToy : RSQAS_Toy
 {
 	// ---- WHERE IT ALL STANDS. Move a thing here; what is done with it, its blocks and whoever sits on it come along. (The seats' and the game's own numbers, T_, are
 	// their places in this list: put a new thing at the end.)
-	enum EKind { K_PLAIN, K_COUCH, K_LAVA, K_ARC, K_LEAF, K_GAME, K_JUKE }
+	enum EKind { K_PLAIN, K_COUCH, K_LAVA, K_ARC, K_LEAF, K_GAME, K_JUKE, K_BOOTH }
 	enum EPlace { T_COUCH, T_WELL, T_CHAIR, T_LAVA, T_ARC, T_MONSTERA, T_SNAKE,                                      // the break room
-		T_GAME, T_GAMEW, T_GAMEE, T_COUCH2, T_ARC2, T_LAVA2, T_MONSTERA2, T_CACTUS, T_SNAKE2, T_SIDE1, T_SIDE2, T_SIDE3, T_JUKE, THINGS }          // the bar room
+		T_GAME, T_GAMEW, T_GAMEE, T_COUCH2, T_ARC2, T_LAVA2, T_MONSTERA2, T_CACTUS, T_SNAKE2, T_SIDE1, T_SIDE2, T_SIDE3, T_JUKE,          // the bar room, and what was there and stands in the lounge now
+		T_BOOTH4, T_BOOTH5, T_SIDE4, T_SIDE5, T_WELL2, T_COUCH3, T_COUCH4, T_COUCH5, T_CHAIR2, T_CHAIR3, T_ARC3, T_LAVA3, T_SNAKE3,                                             // the lounge
+		T_WELL3, T_COUCH6, T_COUCH7, T_COUCH8, T_CHAIR4, T_CHAIR5, T_ARC4, T_LAVA4, T_MONSTERA3, T_SNAKE4, T_SIDE6, T_CHAIR6, T_CHAIR7, THINGS }                                  // the bowling room
 	static const String WHAT[] = { "RSQAS_PropCouch2", "RSQAS_PropWell", "RSQAS_PropChair", "RSQAS_PropLava", "RSQAS_PropArc", "RSQAS_PropMonstera", "RSQAS_PropSnake",
-		"RSQAS_PropArcade", "RSQAS_PropChair", "RSQAS_PropChair", "RSQAS_PropCouch2", "RSQAS_PropArc", "RSQAS_PropLava", "RSQAS_PropMonstera", "RSQAS_PropCactus", "RSQAS_PropSnake", "RSQAS_PropSide", "RSQAS_PropSide", "RSQAS_PropSide", "RSQAS_PropJukebox" };
-	static const int KIND[] =    { 1, 0, 0, 2, 3, 4, 4,                          5, 0, 0, 1, 3, 2, 4, 4, 4, 0, 0, 0, 6 };             // EKind
-	static const double PX[] =   { -222, -222, -282, -268, -176, -424,  -60,     1084, 1050, 1118, 1014, 1062, 784, 1112, 1112, 968, 830, 910, 990, 1118 };
-	static const double PY[] =   { -240, -200, -196, -246, -250, -238, -246,      160,  160,  160,  222,  236, 230,  226,   60, 236,  48,  48,  48, 110 };       // (T_SIDE1 to 3: bar.zs BoothX, TABLEY)
-	static const double TURN[] = {    0,    0,  -94,    0,    0,    0,    0,        0,  -90,   90,  180,  180,   0,  120,    0,  70,   0,   0,   0,  90 };       // 0 faces north, 90 west, -90 east
-	static const double WIDE[] = {   12,   14,   13,    8,    8,   10,    8,       12,   13,   13,   12,    8,   8,   10,    8,   8,   9,   9,   9,  14 };       // half of the block a player cannot walk through
-	static const double HIGH[] = {   30,   18,   30,   58,   60,   40,   40,       25,   30,   30,   30,   60,  58,   40,   50,  40,  25,  25,  25,  58 };
-	static const double REACH[] = {   0,    0,    0,   10,   10,   22,   11,        0,    0,    0,    0,   10,  10,   22,   12,  11,   0,   0,   0,  21 };       // how near a hand touches it
+		"RSQAS_PropArcade", "RSQAS_PropChair", "RSQAS_PropChair", "RSQAS_PropCouch2", "RSQAS_PropArc", "RSQAS_PropLava", "RSQAS_PropMonstera", "RSQAS_PropCactus", "RSQAS_PropSnake", "RSQAS_PropSide", "RSQAS_PropSide", "RSQAS_PropSide", "RSQAS_PropJukebox",
+		"RSQAS_PropBooth", "RSQAS_PropBooth", "RSQAS_PropSide", "RSQAS_PropSide", "RSQAS_PropWell", "RSQAS_PropCouch2", "RSQAS_PropCouch2", "RSQAS_PropCouch2", "RSQAS_PropChair", "RSQAS_PropChair", "RSQAS_PropArc", "RSQAS_PropLava", "RSQAS_PropSnake",
+		"RSQAS_PropWell", "RSQAS_PropCouch2", "RSQAS_PropCouch2", "RSQAS_PropCouch2", "RSQAS_PropChair", "RSQAS_PropChair", "RSQAS_PropArc", "RSQAS_PropLava", "RSQAS_PropMonstera", "RSQAS_PropSnake", "RSQAS_PropSide", "RSQAS_PropChair", "RSQAS_PropChair" };
+	static const int KIND[] =    { 1, 0, 0, 2, 3, 4, 4,                          5, 0, 0, 1, 3, 2, 4, 4, 4, 0, 0, 0, 6,
+		7, 7, 0, 0, 0, 1, 1, 1, 0, 0, 3, 2, 4,
+		0, 1, 1, 1, 0, 0, 3, 2, 4, 4, 0, 0, 0};             // EKind
+	static const double PX[] =   { -222, -222, -282, -268, -176, -424, -60, 1196, 1162, 1230, 1100, 1152, 784, 1476, 1156, 968, 830, 910, 990, 1536,
+		1330, 1410, 1330, 1410, 1448, 1448, 1514, 1448, 1389, 1389, 1530, 1380, 1162,
+		738, 738, 738, 674, 800, 800, 690, 800, 690, 1088, 862, 896, 830};
+	static const double PY[] =   { -240, -200, -196, -246, -250, -238, -246, 92, 92, 92, 232, 236, 230, 408, 60, 236, 48, 48, 48, 96,
+		72, 72, 48, 48, 250, 184, 250, 316, 216, 284, 330, 406, 392,
+		400, 340, 462, 400, 370, 432, 496, 506, 306, 288, 300, 292, 292};       // (T_SIDE1 to 3: bar.zs BoothX, TABLEY)
+	static const double TURN[] = {    0,    0,  -94,    0,    0,    0,    0,        0,  -90,   90,  180,  180,   0,  120,    0,  70,   0,   0,   0,  90,
+		180, 180, 0, 0, 0, 0, 90, 180, -60, -120, 140, 0, 40,
+		0, 0, 180, -90, 75, 105, 205, 0, 60, 0, 0, -20, 20};       // 0 faces north, 90 west, -90 east
+	static const double WIDE[] = {   12,   14,   13,    8,    8,   10,    8,       12,   13,   13,   12,    8,   8,   10,    8,   8,   9,   9,   9,  14,
+		8.5, 8.5, 9, 9, 14, 12, 12, 12, 13, 13, 8, 8, 8,
+		14, 12, 12, 12, 13, 13, 8, 8, 10, 8, 9, 13, 13};       // half of the block a player cannot walk through
+	static const double HIGH[] = {   30,   18,   30,   58,   60,   40,   40,       25,   30,   30,   30,   60,  58,   40,   50,  40,  25,  25,  25,  58,
+		30, 30, 25, 25, 18, 30, 30, 30, 30, 30, 60, 58, 40,
+		18, 30, 30, 30, 30, 30, 60, 58, 40, 40, 25, 30, 30};
+	static const double REACH[] = {   0,    0,    0,   10,   10,   22,   11,        0,    0,    0,    0,   10,  10,   22,   12,  11,   0,   0,   0,  21,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 11,
+		0, 0, 0, 0, 0, 0, 10, 10, 22, 11, 0, 0, 0};       // how near a hand touches it
 	const COUCHTOP = 16.0; const CHAIRTOP = 16.8;
 	// ---- WHO SITS WHERE: the thing, and how far along it (a couch has three seats). -1: he stands, at STX, STY, looking STA
-	const SPOTS = 9; const FOLK = 13;
-	static const int SPT[] =     { 0, 0, 0, 2, 8, 9, 10, 10, 10 };                 // (T_COUCH, T_CHAIR, T_GAMEW, T_GAMEE, T_COUCH2)
-	static const double SPO[] =  { -18, 0, 18, 0, 0, 0, -18, 0, 18 };
+	const SPOTS = 27; const FOLK = 13;
+	static const int SPT[] =     { 0, 0, 0, 2, 8, 9, 10, 10, 10, 25, 25, 25, 26, 26, 26, 27, 27, 27, 34, 34, 34, 35, 35, 35, 36, 36, 36 };      // (T_COUCH, T_CHAIR, T_GAMEW, T_GAMEE, T_COUCH2; T_COUCH3 to 5 in the lounge, T_COUCH6 to 8 by the lanes)
+	static const double SPO[] =  { -18, 0, 18, 0, 0, 0, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18 };
+	const ROUND0 = 9; const LANES0 = 18;        // where the seats of the lounge and of the bowling room begin
 	// by the pool table's wall; at the window; four at the jukebox (the first leans on it); and one at each end of the middle booth
-	static const double STX[] =  { 936, 648, 1101, 1086, 1062, 1070, 878, 942 };
-	static const double STY[] =  { 238,  41,  134,   92,  104,  132,  60,  60 };
+	static const double STX[] =  { 936, 648, 1519, 1504, 1480, 1488, 878, 942 };
+	static const double STY[] =  { 238,  41,  120,   78,   90,  118,  60,  60 };
 	static const double STA[] =  { 235, 270,  200,    0,    0,  -20, 270, 270 };
 	const JUKE0 = 7; const GUARD0 = 11;         // where those begin among the people
 
@@ -78,7 +99,7 @@ class RSQAS_LoungeToy : RSQAS_Toy
 	double swing[THINGS], swung[THINGS];
 	int hurry[THINGS], rustleAt;
 	int skipAt, skipT;                          // the jukebox's record sticks
-	// who is here: 0 and 1 in the couch corner, 2 and 3 at the game, 4 on the bar room's couch, 5 by the pool, 6 at the window, 7 to 10 at the jukebox, 11 and 12 the guards
+	// who is here: 0 and 1 in the couch corner, 2 and 3 at the game, 4 on one of the other couches, 5 by the pool, 6 at the window, 7 to 10 at the jukebox, 11 and 12 the guards
 	RSQAS_BarFolk pal[FOLK]; int palId[FOLK], palOdd[FOLK], palSpot[FOLK], playAt[FOLK];       // a spot, SPOTS and over one who stands, -1 not here
 
 	void Come(int r, int place, int n, int spot)
@@ -99,7 +120,7 @@ class RSQAS_LoungeToy : RSQAS_Toy
 		Come(0, RSQAS_Cast.COUCH, 0, CORNER[c]); Come(1, RSQAS_Cast.COUCH, 1, CORNER[c + 1]);
 		if (c == 4) palSpot[1] = palSpot[1] < 0 ? -1 : 2;
 		Come(2, RSQAS_Cast.TABLEGAME, 0, 4); Come(3, RSQAS_Cast.TABLEGAME, 1, 5);
-		Come(4, RSQAS_Cast.COUCH2, 0, Random[rsqastoy](6, 8));
+		Come(4, RSQAS_Cast.COUCH2, 0, Random[rsqastoy](6, SPOTS - 1));                          // the bar room's couch, one of the lounge's three or of the three by the lanes
 		Come(5, RSQAS_Cast.POOLWALL, 0, SPOTS); Come(6, RSQAS_Cast.WINDOW, 0, SPOTS + 1);
 		for (int i = 0; i < 4; i++) Come(JUKE0 + i, RSQAS_Cast.JUKE, i, SPOTS + 2 + i);
 		for (int i = 0; i < 2; i++) Come(GUARD0 + i, RSQAS_Cast.GUARD, i, SPOTS + 6 + i);
@@ -127,6 +148,7 @@ class RSQAS_LoungeToy : RSQAS_Toy
 			if (c) thing[i] = Put(c, (PX[i], PY[i], 0), TURN[i]);
 			double a = cos(TURN[i]), b = sin(TURN[i]);
 			if (KIND[i] == K_COUCH) for (int j = -1; j <= 1; j++) Block(PX[i] + a * j * 24, PY[i] + b * j * 24, WIDE[i], HIGH[i]);
+			else if (KIND[i] == K_BOOTH) for (int j = -1; j <= 1; j++) Block(PX[i] + a * j * 13.5, PY[i] + b * j * 13.5 + 0.5, WIDE[i], HIGH[i]);
 			else if (KIND[i] == K_GAME) for (int j = -1; j <= 1; j += 2) Block(PX[i] + a * j * 9, PY[i] + b * j * 9, WIDE[i], HIGH[i]);
 			else Block(PX[i], PY[i], WIDE[i], HIGH[i]);
 			if (KIND[i] == K_LAVA)
@@ -235,6 +257,8 @@ class RSQAS_LoungeToy : RSQAS_Toy
 				if (loud && f.mood <= 0) { f.Act(3, 14); f.hop = 10; f.Voice(true, 0.4); }
 			}
 			else if (r >= JUKE0) Dance(r, f, beat);
+			else if (r == 4 && palSpot[r] >= LANES0) f.Face((978, 760));                                      // down the lanes
+			else if (r == 4 && palSpot[r] >= ROUND0) f.Face((1560, 250));                                     // out of the window (window.zs)
 			else if (live == 2 && (age / 350 + r) % 3) f.Face((792, -120));                                   // the fight; else the pool (BARROOM.md: its table's middle)
 			else f.Face((880, 152));
 			f.Fidget(mo, loud);

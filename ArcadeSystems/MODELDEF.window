@@ -1,0 +1,141 @@
+// Written by hand beside tools/arcade/highway.py: the road's lamps, the sky, the light through the window, the hanging lamps (zscript/rsqas/window.zs)
+Model RSQAS_RoadMast
+{
+	Path "models/rsqas/road"
+	Model 0 "mast.md3"
+	Skin 0 "mast.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_RoadMast
+{
+	Path "models/rsqas/road"
+	Model 0 "mast.md3"
+	Skin 0 "mast_off.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_RoadPool
+{
+	Path "models/rsqas/road"
+	Model 0 "pool.md3"
+	Skin 0 "pool.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_RoadBeam
+{
+	Path "models/rsqas/road"
+	Model 0 "beam.md3"
+	Skin 0 "beam.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_RoadSky
+{
+	Path "models/rsqas/road"
+	Model 0 "sky.md3"
+	Skin 0 "sky_dawn.png"
+	Scale 8.0 8.0 8.0
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_RoadSky
+{
+	Path "models/rsqas/road"
+	Model 0 "sky.md3"
+	Skin 0 "sky_morning.png"
+	Scale 8.0 8.0 8.0
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_RoadSky
+{
+	Path "models/rsqas/road"
+	Model 0 "sky.md3"
+	Skin 0 "sky_afternoon.png"
+	Scale 8.0 8.0 8.0
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_RoadSky
+{
+	Path "models/rsqas/road"
+	Model 0 "sky.md3"
+	Skin 0 "sky_dusk.png"
+	Scale 8.0 8.0 8.0
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_RoadSky
+{
+	Path "models/rsqas/road"
+	Model 0 "sky.md3"
+	Skin 0 "sky_night.png"
+	Scale 8.0 8.0 8.0
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_dawn.md3"
+	Skin 0 "pane_dawn.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_morning.md3"
+	Skin 0 "pane_morning.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_afternoon.md3"
+	Skin 0 "pane_afternoon.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_dusk.md3"
+	Skin 0 "pane_dusk.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_night.md3"
+	Skin 0 "pane_night.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_Pendant
+{
+	Path "models/rsqas/road"
+	Model 0 "pendant.md3"
+	Skin 0 "pendant.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}

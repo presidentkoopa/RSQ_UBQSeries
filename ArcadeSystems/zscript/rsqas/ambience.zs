@@ -77,7 +77,7 @@ class RSQAS_AmbienceToy : RSQAS_Toy
 			if (!bed[i]) continue;
 			double far = Reach(i), d = (mo.pos.xy - bed[i].pos.xy).Length();
 			bool hears = far <= 0 || d < (live[i] ? far + 40 : far);
-			if (i == WINDOW) hears = InBar(mo.pos.xy);
+			if (i == WINDOW) hears = InBar(mo.pos.xy) || (mo.pos.x > BARX1 && mo.pos.y < 430);          // (and from the lounge, which is open to the bar)
 			if (hears && !live[i]) Start(i);
 			else if (!hears && live[i]) { live[i] = false; bed[i].A_StopSound(CHAN_BODY); }
 		}
@@ -104,7 +104,7 @@ class RSQAS_AmbienceToy : RSQAS_Toy
 		}
 		// under the radio, and left behind as he walks into a hall's dark
 		double to = 1.0 - UNDER * Song();
-		if (mo.pos.y > MOUTH_Y) to *= clamp(1.0 - (mo.pos.y - MOUTH_Y) / (DARK_Y - MOUTH_Y), 0.1, 1.0);
+		if (mo.pos.y > MOUTH_Y && mo.pos.x < BARX0) to *= clamp(1.0 - (mo.pos.y - MOUTH_Y) / (DARK_Y - MOUTH_Y), 0.1, 1.0);
 		duck += clamp(to - duck, -0.03, 0.012);
 		if (abs(duck - sent) > 0.01)
 		{

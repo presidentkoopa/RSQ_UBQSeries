@@ -1,4 +1,8 @@
-# THE BAR AND THE ARENA, second layout. Owner, 2026-12-23 01:46, verbatim:
+# THE BAR, THE LOUNGE, THE BOWLING ROOM, THE WINDOW AND THE ARENA
+**The new rooms (2026-12-23, his two plans side by side) are at the end of this file; where the older part differs, the end is right.** The bar room's east wall is gone, its north
+wall has a door, the ceilings are black at 400. `python3 tools/arcade/roomview/room.py check` proves the map; `top` and `view` draw it.
+
+# The bar and the arena, second layout. Owner, 2026-12-23 01:46, verbatim:
 "i love the arena idea but it is super tiny and i don't know why those screens are for, it's not like these fighters are watching themselves? and we place bets with
 the bartender? or is there a screen on the wall of the bar? move these displays, widen the arena, make it half octoagon off the bar, large, across from the bar so
 the abrtender and customers can watch, with the crowd on the opposing side going up into darkness, i really do love this it just needs more space to breathe."
@@ -41,3 +45,38 @@ it is held by one of our 2d monsters so we can get a game going"). Table centre 
   poolrack.md3: a rack of cues for the wall at (880,246). Origin on the wall, floor height 0.
 - poolball.md3, sixteen skins: RSQAS_PropBall0 (white) .. RSQAS_PropBall15, frame A, origin the ball's middle, USEACTORPITCH USEACTORROLL CORRECTPIXELSTRETCH.
 - Classes: RSQAS_PropPool, RSQAS_PropPoolLamp, RSQAS_PropCue, RSQAS_PropCue2 (his: another color), RSQAS_PropCueRack, RSQAS_PropBall0..15 (declare them in pool.zs).
+
+# THE LOUNGE, THE BOWLING ROOM, THE WINDOW (2026-12-23)
+Owner 12:42: "this lounge is outstanding. don't be afraid to have fun with rounded corners or more detail, it is a small room packed with detail so hopefully performance stays
+good. no combat in there, well, just the duel". 12:52: "maybe we can have a window looking out over a neon highway (don't use that craoppy synthwave sun i've seen it a million
+ties) with a window and light spilling in at different iems of the day during the players run". 13:09: "i said use my voxel cars from my Highway 95 repo, check credits".
+Walls: tools/arcade/room_lounge.py. Furniture: lounge.zs (its table is the one place to move a thing). Window, road, cars, hanging lamps: window.zs, tools/arcade/highway.py.
+## What changed in the bar room (x 452..1136, y 36..248)
+- No east wall: open to the lounge from y 36 to 248. No fan can hang at (1130,190) any more; free wall for one: (1098,244), facing south, over the couch.
+- The door to the bowling room: north wall, x 985..1060, y 248..264, 112 high. Clear in front of it.
+- Couch (1100,232) angle 180 and its arc lamp (1152,236): they stood at (1014,222), where the door is. Snake plant (968,236) as it was. Lava lamp (784,230) as it was.
+- Gone from here to the lounge: the table game, the jukebox and its four, the monstera, the cactus.
+- Ceilings, here and in the break room: a cornice along the walls (bar 192 and 204, break room 224 and 236), black at 400 from 18 (20) out. The green, the red, the purple and the
+  hidden hallway have black walls, floor and ceiling in their last two bays.
+## The lounge (x 1136..1560, y 36..430, floor 0, carpet, light 168, sector tag 22)
+- Corners: SE round 90; NE an ellipse 110 along the north wall, 56 along the east (a round 120 would run into the window); NW round 34.
+- From the wall in: a chair rail 3 deep, 34 high; a step to 6, 3 high; a line of light to 7.5. Cornice 144 and 156. The tube in the wall 98..114, not where a pilaster, the window or
+  the fan (x 1352..1420) is. Pilasters: south x 1136, 1236, 1364; east y 129, 361; north x 1434, 1344; west y 330, 248.
+- The round floor, middle (1448,250): kerb from radius 103 to 96, 4 high, the ring of light 100..96; inside it the floor is 0 again. Table there; couches (1448,184) 0,
+  (1514,250) 90, (1448,316) 180; chairs (1389,216) -60 and (1389,284) -120 (a little wider apart than the plan: else nobody could walk in between).
+- Table game (1196,92), chairs 34 each side. Jukebox (1536,96) angle 90. Booths (1330,72) (1410,72) angle 180, tables at y 48. Arc lamp (1530,330) 140, lava lamp (1380,406),
+  monstera (1476,408), snake plant (1162,392), cactus (1156,60).
+- Ski ball: a recess x 1176..1344, y 430..560, ceiling 128 (122 over its first 4). Alleys' middles x 1200 1240 1280 1320, fronts y 432.
+## The bowling room (x 640..1112, y 264..1092, floor 0)
+- The lounge end: carpet to y 470 (540 west of x 846). Corners SW and NW round 70, SE round 46. The same rail, step, line, cornice and tube. No tube at the fan (east wall, y 318..382).
+- Table (738,400); couches (738,340) 0, (738,462) 180, (674,400) -90; chairs (800,370) 75, (800,432) 105; arc lamp (690,496) 205; lava lamp (800,506); monstera (690,306); by the door
+  a small table (862,300) with chairs (896,292) and (830,292); snake plant (1088,288).
+- The lanes: x 846..1112, y 470..1092, all black, a line of light at y 470..472, a tube in each side wall that ends in the dark at y 1000. Lanes' middles x 884 936 1020 1072, foul line y 484,
+  head pins y 1030, ball return x 978, y 420..478. The pit: y 1064..1092, 24 deep.
+## The window: east wall x 1560, y 140..360, z 20..118
+- Steel frame, two bars (y 211..215, 285..289), glass x 1563..1567 (rectmap's `glass`: nothing goes through). Tags: 20 the haze outside, 21 the strip against the glass, 23 the rails' tubes.
+- The deck: x 1644..2460 at z -74, y -3500..4000. Lanes' middles x 1732 1852 1972 (south) and 2132 2252 2372 (north), median 2044..2060. Ground at -640, haze to x 5200.
+- The hour is the run's: before map 1 dawn, 2 morning, 3 afternoon, 4 dusk, 5 night (window.zs, the tables Haze to Strong; highway.py SKY, SUN, FALL).
+- **HIS TO DESIGN, not built: what stands round the road.** One place in each: room_lounge.py `beyond()`, window.zs `Beyond()`.
+## Lamps that hang out of the dark (window.zs LampX ..; the lights: room_lounge.py PENDANTS)
+Break room (-380,-125) (330,-212) (330,95) (-330,80); bar (556,170) (620,170) (684,170); lounge (1196,92) (1448,250) (1260,372) (1370,98); bowling (738,400) (863,330) (1004,404).

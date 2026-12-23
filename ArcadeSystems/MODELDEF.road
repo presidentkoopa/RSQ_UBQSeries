@@ -1,0 +1,271 @@
+// Written by tools/arcade/highway.py: the cars outside the lounge's window (zscript/rsqas/window.zs). NerdKoopa's voxels: credits/vvpck1.0.txt
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_sedan.md3"
+	Skin 0 "car_C1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_sedan.md3"
+	Skin 0 "car_C2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_sedan.md3"
+	Skin 0 "car_C3.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_sedan.md3"
+	Skin 0 "car_C4.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_modern.md3"
+	Skin 0 "car_S1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_modern.md3"
+	Skin 0 "car_S2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_modern.md3"
+	Skin 0 "car_S3.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_modern.md3"
+	Skin 0 "car_S4.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_sport.md3"
+	Skin 0 "car_P1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_sport.md3"
+	Skin 0 "car_P2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_sport.md3"
+	Skin 0 "car_P3.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 K 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_wagon.md3"
+	Skin 0 "car_W1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 L 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_wagon.md3"
+	Skin 0 "car_W2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 M 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_suv.md3"
+	Skin 0 "car_U1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 N 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_suv.md3"
+	Skin 0 "car_U2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 O 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_suv.md3"
+	Skin 0 "car_U3.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 P 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_pickup.md3"
+	Skin 0 "car_K1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Q 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_pickup.md3"
+	Skin 0 "car_K2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 R 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_pickup.md3"
+	Skin 0 "car_K3.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 S 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_van.md3"
+	Skin 0 "car_V1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 T 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_van.md3"
+	Skin 0 "car_V2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 U 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_van.md3"
+	Skin 0 "car_V3.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 V 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_police.md3"
+	Skin 0 "car_L1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 W 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_police2.md3"
+	Skin 0 "car_Q1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 X 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_limo.md3"
+	Skin 0 "car_X1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Y 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_bike.md3"
+	Skin 0 "car_M1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Z 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_bike.md3"
+	Skin 0 "car_M2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 A 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_semi.md3"
+	Skin 0 "car_Y1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 B 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_semi.md3"
+	Skin 0 "car_Y2.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 C 0 0
+}
+Model RSQAS_RoadCar
+{
+	Path "models/rsqas/road"
+	Model 0 "car_fire.md3"
+	Skin 0 "car_F1.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 D 0 0
+}

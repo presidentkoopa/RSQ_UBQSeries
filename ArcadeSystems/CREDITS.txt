@@ -39,3 +39,7 @@ The tombstone (models/rsqas/tombstone.md3, tombstone.png, tombgold.png, graphics
 The ghost over it (models/rsqas/marinelow.md3, marinelowdg.md3 and their skins): RSQ Avatar's two marines, posed by tools/arcade/pose_avatar.py; Doomguy
   after lillwasa's classic marine. Their credits are in Avatar/CREDITS.txt. The column of light (models/rsqas/light, sprites/rslifebeam): RSQ Score's life box's own.
 The question ball: the loaded game's own megasphere, colored by a shader; nothing of the picture is in this file.
+
+The cars on the highway outside the lounge's window (models/rsqas/road/car_*): NerdKoopa's voxel vehicles, from Voxel Vehicles Pack 1.0 (vvpck1.0.PK3, 2013). The pack's own
+  text, unchanged, is credits/vvpck1.0.txt. They are the ones of Highway 95 (this owner's), made into models by tools/arcade/highway.py: every voxel and its color as it was, the
+  sides nobody can see left out, the glass put back dark.

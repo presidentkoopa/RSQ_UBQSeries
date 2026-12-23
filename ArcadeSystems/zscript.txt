@@ -37,6 +37,7 @@ version "4.14"
 #include "zscript/rsqas/bar.zs"  // RSQAS_BarToy: the bar: thirteen drinks, the bartender, the regulars, the register, the stools
 #include "zscript/rsqas/poker.zs"  // RSQAS_PokerToy: the poker machine by the corner of the bar
 #include "zscript/rsqas/lounge.zs"  // RSQAS_LoungeToy: couch, chairs, tables, plants, lamps, and who is lying about on them
+#include "zscript/rsqas/window.zs"  // RSQAS_WindowToy: the lounge's window: the highway, his cars, the hour of the run, the light that falls in; the hanging lamps
 #include "zscript/rsqas/secret.zs"  // RSQAS_SecretToy: the question ball, the wall and the hidden path
 #include "zscript/rsqas/stone.zs"  // RSQAS_StoneToy: the tombstone: a continue for gold, and where he wakes after using one
 #include "zscript/rsqas/ambience.zs"  // RSQAS_AmbienceToy: what the break room sounds like

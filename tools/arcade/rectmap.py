@@ -7,6 +7,7 @@
 # rectangle: where one's edge runs along another's, or along a rectangle's outer edge, the two are cut at each other's corners and the pieces they share become
 # two-sided lines; every other piece is a wall. check() finds what that cannot mend: lines twice in one place, lines that cross, a corner in the middle of a line.
 import glob
+import math
 import os
 import shutil
 import struct
@@ -32,13 +33,15 @@ class RectMap:
         self.used.update([d['ftex'], d['ctex'], wall, d['side']])
         return d
 
-    def P(self, pts, **k):
-        """A sector with any corners, in order either way round, no holes; the keys are R's."""
+    def P(self, pts, run=None, **k):
+        """A sector with any corners, in order either way round, no holes; the keys are R's. run: {corner: how far along its wall}, so that a picture goes on unbroken round
+        a curve. post: what is seen of it begins its picture anew at every face. pegtop: the pictures over a way through hang from the ceiling, not from its lintel."""
         pts = [(round(float(x), 3), round(float(y), 3)) for x, y in pts]
         if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) > 0:
             pts.reverse()                   # with the clock: a line's front is on its right
         d = self.R(0, 0, 0, 0, **k)
-        d['pts'] = pts
+        d['pts'] = [p for i, p in enumerate(pts) if p != pts[i - 1]]
+        d['run'] = {(round(float(x), 3), round(float(y), 3)): u for (x, y), u in (run or {}).items()}
         return d
 
     def void(self, x0, y0, x1, y1):
@@ -97,17 +100,21 @@ class RectMap:
                 V.append((x, y))
             return vi[(x, y)]
 
-        def sidedef(n, other):
+        def sidedef(n, other, start=None):
             r = rects[n]
+            along = ''
+            if start is not None and not (other >= 0 and rects[other].get('post')):
+                along = ' offsetx_top = %.3f; offsetx_mid = %.3f; offsetx_bottom = %.3f;' % (start, start, start)
             if other < 0:
                 extra = ''
                 if r.get('wscale'):
                     extra = ' scalex_mid = %.3f; scaley_mid = %.3f;' % (r['wscale'], r['wscale'])
                 if r.get('woff') is not None:
                     extra += ' offsetx = %d;' % r['woff']
+                extra += along
                 return 'sidedef { sector = %d; texturemiddle = "%s";%s }' % (sec[n], r['wall'], extra)
             o = rects[other]
-            return 'sidedef { sector = %d; texturetop = "%s"; texturebottom = "%s"; }' % (sec[n], o.get('sidetop') or o['side'], o['side'])
+            return 'sidedef { sector = %d; texturetop = "%s"; texturebottom = "%s";%s }' % (sec[n], o.get('sidetop') or o['side'], o['side'], along)
 
         edges = []
         for (a, b, axis, fixed, d), runs in sorted(segs.items()):
@@ -129,15 +136,31 @@ class RectMap:
             for p, q in zip(r.get('pts', ()), r.get('pts', ())[1:] + r.get('pts', ())[:1]):
                 edges.append((p, q, n, -1))
         self.lines = []
+
+        def start(n, p, q):
+            """how far along its wall sector n's own edge through p and q begins at p, None when it has none"""
+            run = rects[n].get('run')
+            if not run:
+                return None
+            for c, d in zip(rects[n]['pts'], rects[n]['pts'][1:] + rects[n]['pts'][:1]):
+                if c not in run or d not in run or c == d:
+                    continue
+                l = math.dist(c, d)
+                t = ((p[0] - c[0]) * (d[0] - c[0]) + (p[1] - c[1]) * (d[1] - c[1])) / l
+                far = lambda e: abs((e[0] - c[0]) * (d[1] - c[1]) - (e[1] - c[1]) * (d[0] - c[0])) / l
+                if -.01 <= t <= l and far(p) < .02 and far(q) < .02 and (q[0] - p[0]) * (d[0] - c[0]) + (q[1] - p[1]) * (d[1] - c[1]) > 0:
+                    return (run[c] if run[d] > run[c] else -run[c]) + t
+            return None
         for p, q, a, b in self.join(edges):
-            S.append(sidedef(a, b))
+            S.append(sidedef(a, b, start(a, p, q)))
             props = 'v1 = %d; v2 = %d; sidefront = %d;' % (v(*p), v(*q), len(S) - 1)
             if b < 0:
                 props += ' blocking = true;'
             else:
-                S.append(sidedef(b, a))
+                S.append(sidedef(b, a, start(b, q, p)))
                 props += ' sideback = %d; twosided = true;' % (len(S) - 1)
                 if rects[a].get('glass') or rects[b].get('glass'): props += ' blockeverything = true; blocksight = true; blocksound = true;'      # (the arena's window)
+                if rects[a].get('pegtop') or rects[b].get('pegtop'): props += ' dontpegtop = true;'
             L.append('linedef { %s }' % props)
             self.lines.append((p, q, a, b))
         out = ['namespace = "zdoom";']
