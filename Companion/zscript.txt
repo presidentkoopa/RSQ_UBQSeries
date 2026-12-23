@@ -11,6 +11,7 @@ version "4.14"
 #include "zscript/rsqco/gen_outfits.zs" // RSQCO_Fit: his outfits (MADE BY tools/outfits.py)
 #include "zscript/rsqco/body.zs"      // RSQCO_Body: the fifteen pieces, posed every tic from what the marine wants and how it moved
 #include "zscript/rsqco/marine.zs"    // RSQCO_Marine: the actor, its mover, the ladder, the one place a line is ever used
+#include "zscript/rsqco/idle.zs"      // ...between fights: a wave when he sees you again, a look about and at his wrist when you both stand (filmed)
 #include "zscript/rsqco/hands.zs"     // RSQCO_Hands: orders by hand in the headset (a fist up, a hand drawn in, an arm out)
 #include "zscript/rsqco/commands.zs"  // RSQCO_Command: his orders as things you carry, for RSQ Wheel's ITEMS ring and the inventory bar
 #include "zscript/rsqco/series.zs"    // RSQCO_Series: what of the series is loaded; RSQCO_Service: what he answers other mods

@@ -1231,6 +1231,7 @@ class RSQCO_Marine : Actor
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
+		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait: he stands for it (idle.zs)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
