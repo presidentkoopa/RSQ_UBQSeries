@@ -1,7 +1,7 @@
 // RSQ Arcade Systems. STAGE 1: the route.
 GameInfo
 {
-	AddEventHandlers = "RSQAS_Handler", "RSQAS_Title", "RSQAS_Session", "RSQAS_StageCard", "RSQAS_Continue", "RSQAS_ContinueOver", "RSQAS_Tally", "RSQAS_RoomArt", "RSQAS_MemCardRoom", "RSQAS_Loaded", "RSQAS_Grips", "RSQAS_Halls", "RSQAS_Stats", "RSQAS_Fallen", "RSQAS_Radio", "RSQAS_Toys", "RSQAS_Bestiary", "RSQAS_ArenaGuard", "RSQAS_Cast"
+	AddEventHandlers = "RSQAS_Handler", "RSQAS_Title", "RSQAS_Session", "RSQAS_StageCard", "RSQAS_Continue", "RSQAS_ContinueOver", "RSQAS_Tally", "RSQAS_RoomArt", "RSQAS_MemCardRoom", "RSQAS_Loaded", "RSQAS_Grips", "RSQAS_Halls", "RSQAS_Stats", "RSQAS_Fallen", "RSQAS_Radio", "RSQAS_Toys", "RSQAS_Bestiary", "RSQAS_ArenaGuard", "RSQAS_Cast", "RSQAS_Ambush"
 }
 
 // THE ROUTE IS STARTED FROM NEW GAME: its own episode beside the game's own (no clearepisodes), as the Tutorial is
@@ -168,6 +168,18 @@ map RSQAR12 "Route Room"
 	noautosavehint
 	sky1 = "SKY1"
 	music = "music/RSQASRM.ogg"
+	allowjump
+	allowcrouch
+}
+
+// AMBUSHED! (tools/arcade/mkambush.py, zscript/rsqas/ambush.zs): the room sends him here now and then, and it sends him on.
+map RSQAMB "AMBUSHED!"
+{
+	cluster = 0
+	next = RSQAR00
+	nointermission
+	noclustertext
+	sky1 = "SKY1"
 	allowjump
 	allowcrouch
 }

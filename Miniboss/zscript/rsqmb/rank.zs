@@ -381,6 +381,7 @@ extend class RSQMB_Handler
 	void RankAdd(double d, String why)
 	{
 		if (!RankOn()) return;
+		if (d > 0 && level.MapName ~== "RSQAMB") return;   // (2026-12-23) RSQ Arcade Systems' AMBUSHED! is in no set of maps, so it has no ceiling: Rank does not rise there
 		double r = RankCur();
 		if (r < 0) return;
 		RankSet(r + d * clamp(rsqmb_rank_speed, 0.0, 4.0) * RankPace(), why);

@@ -10,7 +10,7 @@
 //        1: playing the map at <row>, <col>
 //        2: that map was left by an exit; the room has not counted it yet
 //        3: the route is finished
-//     and after its totals "|<continues held>,<bought>,<found>,<open>,<on it>,<place on it>,<map>/<map>...,<woke>" (2026-12-23): the continues, and THE HIDDEN PATH
+//     and after its totals "|<continues held>,<bought>,<found>,<open>,<on it>,<place on it>,<map>/<map>...,<woke>,<ambush>" (2026-12-23): the continues, THE HIDDEN PATH, and AMBUSHED! (ambush.zs)
 //
 // NOTHING ELSE READS OR WRITES THE CVAR. Every other part of the mod goes through Load and Save, so that the store can
 // change (a server cvar or a net event for netplay: reading a nosave cvar in play code desyncs a net game,
@@ -38,6 +38,7 @@ class RSQAS_Run
 	const STARTWITH = 1; const MOSTHELD = 9;
 	int held, bought;
 	bool woke;                            // he has just used one, and wakes before the stone in the break room (stone.zs)
+	int amb;                              // AMBUSHED! (ambush.zs): 0 not yet on this route, 1 he is in it, 2 it is behind him
 	// THE HIDDEN PATH (secret.zs): what he found on the map just left (1 every secret, 2 its secret exit); is the wall down; is he on one of its maps, or was
 	// just now; which of them is next; and the maps
 	int found, hNext;
@@ -71,6 +72,7 @@ class RSQAS_Run
 				r.held = clamp(h[0].ToInt(10), 0, MOSTHELD); r.bought = h[1].ToInt(10); r.found = h[2].ToInt(10); r.open = h[3].ToInt(10) != 0; r.hOn = h[4].ToInt(10) != 0; r.hNext = h[5].ToInt(10);
 				if (h[6] != "") h[6].Split(r.hMaps, "/");
 				r.woke = h.Size() > 7 && h[7].ToInt(10) != 0;
+				if (h.Size() > 8) r.amb = clamp(h[8].ToInt(10), 0, 2);
 			}
 		}
 		if (f.Size() >= 7)
@@ -116,7 +118,7 @@ class RSQAS_Run
 		String hid = "";
 		for (int i = 0; i < hMaps.Size(); i++) hid = hid .. (i ? "/" : "") .. hMaps[i];
 		cv.SetString(String.Format("%d|%d|%d|%d|%d|%s|%d,%d,%d,%d,%d,%d,%d,%s,%d,%s", CARDVER, seed, row, col, state, m,
-			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way, pAll, won) .. String.Format("|%d,%d,%d,%d,%d,%d,%s,%d", held, bought, found, open, hOn, hNext, hid, woke));
+			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way, pAll, won) .. String.Format("|%d,%d,%d,%d,%d,%d,%s,%d,%d", held, bought, found, open, hOn, hNext, hid, woke, amb));
 	}
 
 	static void Clear()

@@ -111,7 +111,7 @@ class RSQAS_Continue : EventHandler
 	{
 		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
 		if (!h || h.inRoom || !h.run || !h.run.valid) return false;
-		return h.run.state == RSQAS_Run.PLAYING && h.run.Current() ~== level.MapName;
+		return h.run.state == RSQAS_Run.PLAYING && (h.run.Current() ~== level.MapName || RSQAS_Ambush.Here());
 	}
 
 	void Wipe()

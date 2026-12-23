@@ -148,7 +148,8 @@ extend class RSQMB_Handler
 	transient Service gdSvc, gbService;
 	transient bool gdChecked;
 
-	static clearscope bool BfOn() { return (rsqmb_enabled ? 1 : 0) != 0; }
+	// (2026-12-23) never in RSQ Arcade Systems' AMBUSHED! (map RSQAMB): no meter, no call, no Boss or Big Boss; a full meter waits for the next map
+	static clearscope bool BfOn() { return (rsqmb_enabled ? 1 : 0) != 0 && !(level.MapName ~== "RSQAMB"); }
 
 	// ---- the scan ---------------------------------------------------------------------------------------------------
 	void BfScan()

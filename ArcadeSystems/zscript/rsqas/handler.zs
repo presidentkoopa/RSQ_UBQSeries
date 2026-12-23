@@ -202,7 +202,7 @@ class RSQAS_Handler : EventHandler
 			let li = LevelInfo.GetLevelInfo(i);
 			if (!li) continue;
 			String m = li.MapName.MakeUpper();
-			if (m == "" || IsRoom(m) || m == "RSQCLASS" || m == "TITLEMAP" || all.Find(m) < all.Size()) continue;
+			if (m == "" || IsRoom(m) || m == "RSQCLASS" || m == "TITLEMAP" || m == RSQAS_Ambush.MAP || all.Find(m) < all.Size()) continue;
 			if (!LevelInfo.MapExists(m)) continue;
 			all.Push(m);
 		}
@@ -227,7 +227,7 @@ class RSQAS_Handler : EventHandler
 			let li = LevelInfo.GetLevelInfo(i);
 			if (!li || !LevelInfo.MapExists(li.MapName)) continue;
 			String a = li.MapName.MakeUpper(), b = li.NextMap.MakeUpper(), s = li.NextSecretMap.MakeUpper();
-			if (IsRoom(a) || a == "RSQCLASS" || a == "TITLEMAP") continue;
+			if (IsRoom(a) || a == "RSQCLASS" || a == "TITLEMAP" || a == RSQAS_Ambush.MAP) continue;
 			nm.Push(a); nx.Push(b);
 			if (s != "" && s != b && s != a && !IsRoom(s) && hid.Find(s) == hid.Size() && LevelInfo.MapExists(s)) hid.Push(s);
 		}
@@ -499,6 +499,13 @@ class RSQAS_Handler : EventHandler
 		if (loaded && run && run.valid) run.Save();
 		run = RSQAS_Run.Load();
 		leaving = false; secretExit = false;
+		if (RSQAS_Ambush.Here())                            // AMBUSHED! on the way to the map he chose (ambush.zs): every way out leads on to it
+		{
+			if (run.valid && run.amb == 1 && run.state == RSQAS_Run.PLAYING) { level.NextMap = run.Current(); level.NextSecretMap = run.Current(); }
+			else run = null;
+			return;
+		}
+		if (inRoom && run.valid && run.amb == 1) { run.amb = 2; run.Save(); }
 		if (!inRoom)
 		{
 			// a route map, and only that: the card says this map is being played (or was just left and is loaded again)
@@ -651,6 +658,7 @@ class RSQAS_Handler : EventHandler
 		int fl = CHANGELEVEL_NOINTERMISSION;
 		let ps = CVar.FindCVar("rsqas_pistolstart");
 		if (ps && ps.GetBool()) fl |= CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH;
+		if (!resume && RSQAS_Ambush.Due(run)) { run.amb = 1; run.Save(); m = RSQAS_Ambush.MAP; }
 		Console.Printf("RSQAS room sends you to %s (stage %d of %d, %s)", m, run.row + 1, RSQAS_Run.ROWS, right ? "right" : "left");
 		level.ChangeLevel(m, 0, fl);
 	}
@@ -760,6 +768,8 @@ class RSQAS_Loaded : StaticEventHandler
 		if (ra) ra.Again();
 		let to = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));
 		if (to) to.Again();
+		let am = RSQAS_Ambush(EventHandler.Find("RSQAS_Ambush"));
+		if (am) am.Again();
 		Console.Printf("RSQAS loaded: %s, %s", level.MapName, h.run && h.run.valid ? String.Format("stage %d, seed %d", h.run.row + 1, h.run.seed) : "no run");
 	}
 }

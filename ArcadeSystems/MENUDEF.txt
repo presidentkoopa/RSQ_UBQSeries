@@ -24,6 +24,16 @@ AddOptionMenu "RSQ_RSOptions"
 
 // The series' menu standard (design/MENU_STANDARD.md): the front page holds the choices a player makes; everything else
 // is on "Test and Debug". Reset All at the foot covers both.
+OptionValue "RSQAS_AmbushOdds"
+{
+	0, "Off"
+	10, "1/10"
+	5, "1/5"
+	3, "1/3"
+	2, "1/2"
+	1, "1/1"
+}
+
 OptionMenu "RSQAS_Options"
 {
 	Class "RSQAS_TipMenu"
@@ -32,6 +42,8 @@ OptionMenu "RSQAS_Options"
 	SafeCommand "New Route", "netevent rsqas_new", "Are you sure? The route in progress is thrown away."
 	// tip: Every map of a route starts with the pistol and full health. Off: what you carry comes with you.
 	Option "Pistol Start", "rsqas_pistolstart", "OnOff"
+	// tip: Off, or how often you are ambushed on the way to a map: one time in five and so on. Once a route at most.
+	Option "Ambush", "rsqas_ambush", "RSQAS_AmbushOdds"
 	// tip: The break room's own sounds: the air, the neon, the machines and whatever is far off. They stay under the radio.
 	Option "Room Ambience", "rsqas_ambience", "OnOff"
 	// tip: The arena's big screens show what its two flying cameras see. Each costs a second view of the pit while a fight is on.

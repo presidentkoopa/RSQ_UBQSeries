@@ -238,3 +238,7 @@ PROG %d	his picture of a board's start, 2026-12-23 13:28: "this screen"
 WAIT MORE MORMENT	his picture of a board's start, 2026-12-23 13:28: "this screen" (spelled as on it)
 DEC.10(FRI)00:00	the second date on his picture of a board's start, 2026-12-23 13:28: "this screen"; the day is Doom's own
 WINNERS DON'T USE DRUGS	his picture, 2026-12-23 13:27: "can we stylize this? black background?"
+AMBUSHED!	his, 2026-12-23 12:50: "like, AMBUSHED! or something, and this red hallway and this warning appears?"
+WARNING	his, 2026-12-23 12:50: "this red hallway and this warning appears"
+RSQAMB	not shown: a name inside the scripts
+RSQGA_	not shown: a name inside the scripts

@@ -19,6 +19,8 @@ nosave string rsqas_name = "";
 server int rsqas_seed = 0;
 // Between a route's maps: off, everything you carry comes with you; on, every map starts with the pistol.
 server bool rsqas_pistolstart = false;
+// AMBUSHED! (ambush.zs): one time in this many he is ambushed on the way to a map he chose; 0 never
+server int rsqas_ambush = 5;
 // a password on its way from the title to the break room (pass.zs, handler.zs Enter)
 nosave noarchive string rsqas_pass = "";
 // the hardest blow the punching bag has had (toys.zs)

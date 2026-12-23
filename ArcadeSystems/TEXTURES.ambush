@@ -1,0 +1,10 @@
+// Written by tools/arcade/mkambush.py: the red hall's surfaces cut to AMBUSHED!'s heights (maps/RSQAMB).
+Texture "RQXAMW0", 256, 1704 { XScale 2.6667 YScale 2.6625 WorldPanning Patch "graphics/rsqas/ambush/RQAMW0.png", 0, 0 }
+Texture "RQXAMW1", 256, 1704 { XScale 2.6667 YScale 2.6625 WorldPanning Patch "graphics/rsqas/ambush/RQAMW1.png", 0, 0 }
+Texture "RQXAMW2", 256, 1704 { XScale 2.6667 YScale 2.6625 WorldPanning Patch "graphics/rsqas/ambush/RQAMW2.png", 0, 0 }
+Texture "RQXAMC", 128, 64 { XScale 4.0000 YScale 2.4615 WorldPanning Patch "graphics/rsqas/hall/RQHRS.png", 0, 0 }
+Texture "RQXAMD", 256, 352 { XScale 2.6667 YScale 2.4444 WorldPanning Patch "graphics/rsqas/hall/RQHRW1.png", 0, 0 }
+Texture "RQXAMG", 256, 352 { XScale 2.6667 YScale 2.8387 WorldPanning Patch "graphics/rsqas/hall/RQHRW1.png", 0, 0 }
+Texture "RQXAMK", 256, 352 { XScale 2.6667 YScale 2.2000 WorldPanning Patch "graphics/rsqas/hall/RQHRW0.png", 0, 0 }
+Texture "RQXAML", 256, 128 { XScale 2.6667 YScale 2.6667 WorldPanning Patch "graphics/rsqas/hall/RQHRW0.png", 0, 0 }
+Texture "RQXAMH", 256, 213 { XScale 2.6667 YScale 2.6625 WorldPanning Patch "graphics/rsqas/hall/RQHRW2.png", 0, 0 }
