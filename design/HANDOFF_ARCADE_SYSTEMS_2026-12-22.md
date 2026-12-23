@@ -57,6 +57,21 @@ people who come back (three imps in shifts, the drunk). The shared layout, his w
 - **Words:** the board says RETURNING CHAMP and CHALLENGER (his, 02:29); everything a player reads is in WORDS.txt.
 - **RSQ Gadgets** (`Gadgets/`, new): eleven tools and the Beacon's marine with his UAC rifle. **RSQ Wheel**: an items ring (`wr_items`).
 
+## 0c. THE HIDDEN PATH, CONTINUES, THE HAPPY CARD (2026-12-23, 06:48 to 07:40). Built and load-checked, NOT RUN IN A MAP
+His words are in `zscript/rsqas/secret.zs`'s head. What is there:
+- **The question ball** left of where he starts, when the last map was left with every secret found or by its secret exit (line special 244; a script's own secret exit is not seen). Slapped: FOUND ALL SECRETS!
+  or SECRET EXIT FOUND!, and the whole wall between the two halls sinks with its three boards (sector tag 11). Behind it the rainbow hall (tag 10), his dead lying into it. No bodies in the room itself.
+- **The path:** three maps out of every secret map loaded (`RSQAS_Handler.SecretMaps`), by the route's seed, different packs first; a hidden map's own secret exit adds one. It is a detour: the route waits.
+  Falling there costs nothing and ends it. Secret maps no longer come up on ordinary routes. A finished route's last map gives no ball.
+- **Continues:** one to begin with; the CONTINUE screen shows them as small stones, and the title's CREDITS counts them (07:33); none left: straight to GAME OVER. Going on takes him to the break room, before his stone, with the same two maps on offer and two of Score's life boxes to pick up.
+- **The tombstone** (`stone.zs`, (-130, -128)): 1000 gold, doubling each time on a route. RULE (07:11, "you inveting things isn't an option"): nothing in it is drawn for it: Graveyard's straight stone in voxels (`stone_vox.py`; he turned the flat, leaning one down) and its gold, Visual Rewards' arrival beam,
+  the life box's light, the two Avatar marines posed (`pose_avatar.py Avatar <out> low dg`). The question ball is the loaded game's own megasphere under a shader. RULE (07:27, "who asked you to add your own tcouhes?"): build what he asked for; an extra is asked first.
+- **The demo** (`mainmenu.zs`): the title left alone for 30 seconds shows the ranking for 10, then the staff roll, then the menu again. Any press ends it and does nothing else.
+- **The memory card's face** always grins.
+- `run.zs`: an eighth part on the card. Old cards still load.
+- Pictures without the game: `tools/arcade/roomview/view.py`.
+- Talked about, not built: attachments as the crane's best prize (when his new weapon sets are there), healthkits and armor in it, a grenade seller among the bar's regulars.
+
 ## 1. Where it is
 
 | | |

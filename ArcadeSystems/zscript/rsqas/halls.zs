@@ -43,14 +43,21 @@ class RSQAS_Halls : EventHandler
 			way = s.centerspot.y > 0 ? 1 : -1;
 			sec.Push(s); hall.Push(2); bayOf.Push(max(0, int((abs(s.centerspot.y) - FIRST) / BAY)));
 		}
-		for (int h = 0; h < (way != 0 ? 3 : 2); h++)
+		it = level.CreateSectorTagIterator(10);                     // the fourth, the rainbow one, behind its wall (secret.zs)
+		for (int n = it.Next(); n >= 0; n = it.Next())
 		{
-			double cx = h == 2 ? 0 : h ? 304 : -304, dir = h == 2 ? way : 1;
-			TextureID ring = TexMan.CheckForTexture(h == 2 ? "graphics/rsqas/hall/RQHVR.png" : h ? "graphics/rsqas/hall/RQHRR.png" : "graphics/rsqas/hall/RQHGR.png", TexMan.Type_Any);
-			TextureID mouth = TexMan.CheckForTexture(h == 2 ? "graphics/rsqas/hall/RQHVM.png" : h ? "graphics/rsqas/hall/RQHRM.png" : "graphics/rsqas/hall/RQHGM.png", TexMan.Type_Any);
+			Sector s = level.Sectors[n];
+			sec.Push(s); hall.Push(3); bayOf.Push(max(0, int((s.centerspot.y - FIRST) / BAY)));
+		}
+		for (int h = 0; h < 4; h++)
+		{
+			if (h == 2 && way == 0) way = -1;
+			double cx = h >= 2 ? 0 : h ? 304 : -304, dir = h == 2 ? way : 1;
+			TextureID ring = TexMan.CheckForTexture(h == 3 ? "graphics/rsqas/hall/RQHZR.png" : h == 2 ? "graphics/rsqas/hall/RQHVR.png" : h ? "graphics/rsqas/hall/RQHRR.png" : "graphics/rsqas/hall/RQHGR.png", TexMan.Type_Any);
+			TextureID mouth = TexMan.CheckForTexture(h == 3 ? "graphics/rsqas/hall/RQHZM.png" : h == 2 ? "graphics/rsqas/hall/RQHVM.png" : h ? "graphics/rsqas/hall/RQHRM.png" : "graphics/rsqas/hall/RQHGM.png", TexMan.Type_Any);
 			for (int k = 0; k <= RIBS; k++)
 			{
-				let a = Actor.Spawn(k ? "RSQAS_HallRing" : "RSQAS_HallMouth", (cx, dir * (k ? FIRST + k * BAY - 1 : FIRST - 1.5), 0), NO_REPLACE);
+				let a = Actor.Spawn(k ? "RSQAS_HallRing" : "RSQAS_HallMouth", (cx, dir * (k ? FIRST + k * BAY - 1 : h == 3 ? FIRST + 8.5 : FIRST - 1.5), 0), NO_REPLACE);
 				if (!a) { rings.Push(null); continue; }
 				a.angle = dir > 0 ? 270 : 90;
 				a.picnum = k ? ring : mouth;
@@ -83,6 +90,14 @@ class RSQAS_Halls : EventHandler
 		for (int i = 0; i < sec.Size(); i++)
 		{
 			double w = Swell(bayOf[i], hall[i]);
+			if (hall[i] == 3)
+			{
+				// the color the shader has there now (shaders/rsqas/rainbow.fp)
+				int c = Hue((sec[i].centerspot.y) / 360.0 - level.maptime * 0.14 / 35);
+				sec[i].SetGlowColor(Sector.floor, Shade(c, w * 0.55)); sec[i].SetGlowHeight(Sector.floor, 44);
+				sec[i].SetGlowColor(Sector.ceiling, Shade(c, w * 0.55)); sec[i].SetGlowHeight(Sector.ceiling, 40);
+				continue;
+			}
 			int lo = hall[i] == 2 ? Shade(0x6A30FF, w * 0.5) : hall[i] ? Shade(0xFF7010, w * 0.55) : Shade(0x90FF18, w * 0.5);
 			int hi = hall[i] == 2 ? Shade(0x3050FF, w * 0.5) : hall[i] ? Shade(0xFF2008, w * 0.6) : Shade(0x10FF60, w * 0.5);
 			sec[i].SetGlowColor(Sector.floor, lo);   sec[i].SetGlowHeight(Sector.floor, 44);
@@ -90,6 +105,17 @@ class RSQAS_Halls : EventHandler
 		}
 	}
 
+	static int Hue(double h)
+	{
+		int o = 0;
+		for (int k = 0; k < 3; k++)
+		{
+			double q = h + (k == 0 ? 0 : k == 1 ? 0.666667 : 0.333333);
+			q = clamp(abs((q - floor(q)) * 6 - 3) - 1, 0.0, 1.0);
+			o = (o << 8) | int(q * 255);
+		}
+		return o;
+	}
 	static int Shade(int c, double w)
 	{
 		return max(1, (int(((c >> 16) & 255) * w) << 16) | (int(((c >> 8) & 255) * w) << 8) | int((c & 255) * w));

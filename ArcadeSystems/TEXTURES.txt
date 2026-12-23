@@ -28,3 +28,13 @@ Graphic "RQEVL4", 36, 32 { Offset 18, 32 Patch "STFEVL4", 6, 2 }
 
 // the carpet (the owner's picture, 2026-12-23), once every 128
 Texture "RQXCPT", 1024, 1024 { XScale 8.0 YScale 8.0 WorldPanning Patch "graphics/rsqas/hall/RQCARPET.png", 0, 0 }
+
+// THE QUESTION BALL (secret.zs): the megasphere of whatever game is loaded, the soulsphere where there is none; colored by shaders/rsqas/ball.fp
+Graphic optional "RQMEGAA", 25, 25 { Offset 12, 13 Patch "MEGAA0", 0, 0 }
+Graphic optional "RQSOULA", 25, 25 { Offset 12, 13 Patch "SOULA0", 0, 0 }
+Graphic optional "RQMEGAB", 25, 25 { Offset 12, 13 Patch "MEGAB0", 0, 0 }
+Graphic optional "RQSOULB", 25, 25 { Offset 12, 13 Patch "SOULB0", 0, 0 }
+Graphic optional "RQMEGAC", 25, 25 { Offset 12, 13 Patch "MEGAC0", 0, 0 }
+Graphic optional "RQSOULC", 25, 25 { Offset 12, 13 Patch "SOULC0", 0, 0 }
+Graphic optional "RQMEGAD", 25, 25 { Offset 12, 13 Patch "MEGAD0", 0, 0 }
+Graphic optional "RQSOULD", 25, 25 { Offset 12, 13 Patch "SOULD0", 0, 0 }

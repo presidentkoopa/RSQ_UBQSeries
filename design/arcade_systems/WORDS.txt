@@ -5,6 +5,14 @@
 
 # ---- HIS
 CARD	the card's name (memory card)
+FOUND ALL	his, 12-23 06:51: "'Found all Secrets!' appears"
+SECRETS!	his, 12-23 06:51: "'Found all Secrets!' appears"
+SECRET EXIT	his, 12-23 06:56: "sure secret exit found / found all secrets whatever"
+FOUND!	his, 12-23 06:56: "sure secret exit found / found all secrets whatever"
+SECRET %d/%d	his, 12-23 06:48: "sent to up to X secret maps"
++1 CONTINUE!	his, 12-23 07:14: "when you smack it it turns a golden color and says +1 Continue!"
+-%dG	his, 12-23 07:14: "maybe it says -1000G ? above it"
+CONTINUE	his, the same (the line in RSQ Score's own account of his gold)
 CONTINUE?	his: "for a continue countdown it could be useful"
 GAME START	his pick, 12-21 title menu option A
 ITEMS    %5d	his: "monsters items and secrets"
@@ -161,7 +169,7 @@ YAMAHA	owner 2026-12-22 13:23, on his picture of the radio
 COSMIC HORROR	owner 2026-12-22 13:23, on his picture of the radio
 SOUNDSCAPE	not shown: part of a music mod's file name, to know it by
 DOOM ARCADE	owner 2026-12-22 23:24: "replace RADIANT SILVERGUN with DOOM ARCADE"
-CREDITS 01	owner 2026-12-22 23:24: "where it says CREDITS 00 change it to 01"
+CREDITS %02d	his, 12-23 07:33: "MAIN MENU WILL KEEP A CONTINUE TALLY, THE RADIANT SILVERGUN ONE"; owner 2026-12-22 23:24: "where it says CREDITS 00 change it to 01"
 TOTAL MAPS: %04d	owner 2026-12-22 23:32: "Have maps day Total Maps: XXXX"
 RS DOOM SERIES	owner 2026-12-22 23:24: "lets say we put 'RS Doom Series' on our splash screen"
 PASSWORD	owner 2026-12-22 22:53: "or the password screen, i like that idea it sounds badass"

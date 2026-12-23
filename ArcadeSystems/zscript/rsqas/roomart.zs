@@ -292,7 +292,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 			if (x < -TAPE_W) x += wSpan[i];
 			wX[i] = x;
 			wG[i].bInvisible = x > TAPE_W - 8;
-			wG[i].SetOrigin((wOx[i] + x * 0.68, 248.2, 112 + wZ[i] * 0.68), true);
+			wG[i].SetOrigin((wOx[i] + x * 0.68, 248.2, 112 - sunk + wZ[i] * 0.68), true);
 		}
 	}
 
@@ -327,6 +327,23 @@ class RSQAS_RoomArt : RSQAS_Tally
 	RSQAS_Hologram holoL, holoR;
 	bool rested;
 	RSQAS_HandBoard hands;      // the route map on the wall
+	int sunk;                   // how far the boards have gone down
+	// THE BOARDS GO DOWN with the wall they hang on (secret.zs); `z`: how far, all told. The monsters in the halls' mouths stay. False: they do not hang yet
+	bool Sink(int z)
+	{
+		if (!up) return false;
+		if (z <= sunk) return true;
+		for (int i = 0; i < glyphs.Size(); i++)
+		{
+			let g = glyphs[i];
+			if (!g || abs(g.pos.x) > 206 || g.pos.y < 244 || g.pos.y > 256) continue;
+			g.SetOrigin(g.pos - (0, 0, z - sunk), false);
+			if (z >= 207) g.bInvisible = true;
+		}
+		eyeZ -= z - sunk;                                   // (the running words and figures are put by it)
+		sunk = z;
+		return true;
+	}
 	bool oneMap;                // the first stage: both lanes lead to one map, and it stands alone and large
 
 	// a small picture beside a count: a sprite by name, its foot at `foot`
@@ -441,7 +458,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 			Middle(h.run, h.prevCol);
 			typing.Clear(); curW.Clear(); curH.Clear();
 			oneMap = h.run.row == 0;
-			up = true; clock = 0; lockedAt = 0;
+			up = true; clock = 0; lockedAt = 0; sunk = 0;
 			Console.Printf("RSQAS room art: %d pieces, %d of them the drawings", glyphs.Size(), reveal.Size());
 			return;
 		}

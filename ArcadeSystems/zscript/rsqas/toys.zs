@@ -525,8 +525,8 @@ class RSQAS_Toys : EventHandler
 		hands = new("RSQAS_ToyHands");
 		bagToy = new("RSQAS_BagToy");
 		Add(bagToy);  Add(new("RSQAS_BenchToy")); Add(new("RSQAS_CornerToy"));
-		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy" };                 // (theirs are later files: by name)
-		for (int i = 0; i < 8; i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
+		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy" };                 // (theirs are later files: by name)
+		for (int i = 0; i < MORE.Size(); i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
 		up = true;
 	}
 	// a room loaded from a save: what each had used up stays used up

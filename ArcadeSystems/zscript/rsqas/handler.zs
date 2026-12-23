@@ -62,6 +62,7 @@ class RSQAS_Handler : EventHandler
 	// THE ROOM (tools/arcade/mkroom.py): the two lanes' boxes and the three boards in the hall's north wall (y 256)
 	const LANE_L0 = -400.0; const LANE_L1 = -208.0;
 	const LANE_R0 = 208.0;  const LANE_R1 = 400.0;
+	const HALL_X = 96.0;        // the hidden hall between them, this far each side of the middle
 	const LANE_Y = 272.0;       // past the mouth: the lane's board goes white
 	const LANE_GO = 560.0;      // into the dark: the choice is made (owner 2026-12-21 19:42: walking in takes you)
 	const BOARD_Y = 256.5;      // in the boards' recess (its back is y 257)
@@ -215,6 +216,26 @@ class RSQAS_Handler : EventHandler
 		}
 	}
 
+	// EVERY SECRET MAP LOADED (owner 2026-12-23 06:48: "they are put on the hidden path where they are sent to up to X secret maps of however many wads"): a map that
+	// another one's secret exit leads to, and no ordinary map's ordinary exit
+	static clearscope void SecretMaps(out Array<String> hid)
+	{
+		Array<String> nm, nx;
+		int n = LevelInfo.GetLevelInfoCount();
+		for (int i = 0; i < n; i++)
+		{
+			let li = LevelInfo.GetLevelInfo(i);
+			if (!li || !LevelInfo.MapExists(li.MapName)) continue;
+			String a = li.MapName.MakeUpper(), b = li.NextMap.MakeUpper(), s = li.NextSecretMap.MakeUpper();
+			if (IsRoom(a) || a == "RSQCLASS" || a == "TITLEMAP") continue;
+			nm.Push(a); nx.Push(b);
+			if (s != "" && s != b && s != a && !IsRoom(s) && hid.Find(s) == hid.Size() && LevelInfo.MapExists(s)) hid.Push(s);
+		}
+		Array<String> plain;
+		for (int i = 0; i < nm.Size(); i++) if (nx[i] != nm[i] && hid.Find(nm[i]) == hid.Size() && hid.Find(nx[i]) < hid.Size() && plain.Find(nx[i]) == plain.Size()) plain.Push(nx[i]);
+		for (int i = 0; i < plain.Size(); i++) hid.Delete(hid.Find(plain[i]));
+	}
+
 	// fresh: a new draw even if a seed is set (the board was punched to pieces)
 	void BeginBuild(bool fresh = false)
 	{
@@ -227,6 +248,10 @@ class RSQAS_Handler : EventHandler
 		rng = seedNow;
 		Array<String> all;
 		MapList(all);
+		// the secret maps are the hidden path's: on a route they are met no other way, unless there are too few maps without them
+		Array<String> hid;
+		SecretMaps(hid);
+		if (int(all.Size()) - int(hid.Size()) >= RSQAS_Run.COUNT) for (int i = 0; i < hid.Size(); i++) { int k = all.Find(hid[i]); if (k < all.Size()) all.Delete(k); }
 		// a draw of SAMPLE of them, by the seed
 		// the map packs' maps first; the games' own only when there may not be enough of those (Rank, above)
 		Array<String> packs, stock;
@@ -301,12 +326,13 @@ class RSQAS_Handler : EventHandler
 			for (int j = i; j > 0 && gotHp[pick[j]] < gotHp[pick[j - 1]]; j--) { int t = pick[j]; pick[j] = pick[j - 1]; pick[j - 1] = t; }
 		run = new("RSQAS_Run");
 		for (int i = 0; i < RSQAS_Run.ROWS; i++) { run.path[i] = -1; run.rTics[i] = -1; }        // (nothing taken yet: the board showed a gold way up its left side)
+		run.held = RSQAS_Run.STARTWITH;
 		run.valid = true; run.seed = seedNow; run.row = 0; run.col = 0; run.state = RSQAS_Run.CHOOSING;
 		for (int i = 0; i < pick.Size(); i++) run.maps.Push(gotNm[pick[i]]);
 		prevCol = 0; resume = false;
 		if (pass)                   // he goes on where the password's run was
 		{
-			run.row = pass.row; run.tCont = pass.cont;
+			run.row = pass.row; run.tCont = pass.cont; run.held = max(0, RSQAS_Run.STARTWITH - pass.cont);
 			for (int i = 0; i < RSQAS_Run.ROWS; i++) run.path[i] = pass.path[i];
 			run.col = pass.row > 0 ? pass.path[pass.row - 1] : 0;
 			prevCol = run.col;
@@ -324,9 +350,9 @@ class RSQAS_Handler : EventHandler
 	{
 		TextureID black = TexMan.CheckForTexture("RQAC10", TexMan.Type_Any);
 		if (!black.IsValid()) return;
-		for (int s = 0; s < 2; s++)
+		for (int s = 0; s < 3; s++)                     // (the third: the rainbow hall, behind its wall)
 		{
-			double x0 = s == 0 ? LANE_L0 : LANE_R0, x1 = s == 0 ? LANE_L1 : LANE_R1;
+			double x0 = s == 0 ? LANE_L0 : s == 1 ? LANE_R0 : -HALL_X, x1 = s == 0 ? LANE_L1 : s == 1 ? LANE_R1 : HALL_X;
 			for (double y = LANE_GO - 96; y < 1080; y += 40)
 			{
 				let d = Actor.Spawn("RSQAS_Dark", (x0, y, 176), NO_REPLACE);
@@ -425,6 +451,7 @@ class RSQAS_Handler : EventHandler
 		typing.Clear();
 		typeNext = type;
 		Wipe(signHead);
+		if (run && run.open) { Wipe(signLeft); Wipe(signRight); Wipe(numL); Wipe(numR); signPick = uPick; numLeft = ""; numRight = ""; return; }      // the wall they stand on is down (secret.zs)
 		Array<String> hw; uHead.Split(hw, " ");
 		// the narrow middle board (60 wide): the head's words one under another, the small line at the foot
 		double hz = 136;
@@ -471,7 +498,7 @@ class RSQAS_Handler : EventHandler
 		// A SAVED GAME brings its own run back: what was saved with it is what the run card says from now on (memcard.zs)
 		if (loaded && run && run.valid) run.Save();
 		run = RSQAS_Run.Load();
-		leaving = false;
+		leaving = false; secretExit = false;
 		if (!inRoom)
 		{
 			// a route map, and only that: the card says this map is being played (or was just left and is loaded again)
@@ -494,6 +521,31 @@ class RSQAS_Handler : EventHandler
 			let p = RSQAS_Pass.Open(pw.GetString());
 			pw.SetString("");
 			if (p.good && p.sameMaps) { pass = p; RSQAS_Run.Clear(); run = RSQAS_Run.Load(); }
+		}
+		// A MAP OF THE HIDDEN PATH is behind him: counted, and the next one waits in the rainbow hall; after the last the wall is shut and the route goes on
+		if (run.valid && run.hOn)
+		{
+			if (run.state == RSQAS_Run.CLEARED)
+			{
+				run.tKills += run.pKills; run.tTics += run.pTics;
+				if (run.pScore >= 0) run.tScore = run.pScore;
+				run.pKills = 0; run.pTics = 0; run.pScore = 0; run.pAll = 0;
+				// its own secret exit leads to one more
+				if (run.found == 2 && run.OnPath())
+				{
+					let li = LevelInfo.FindLevelInfo(run.hMaps[run.hNext]);
+					String more = li ? li.NextSecretMap.MakeUpper() : "";
+					if (more != "" && !(more ~== li.NextMap) && !IsRoom(more) && LevelInfo.MapExists(more) && run.hMaps.Find(more) == run.hMaps.Size()) run.hMaps.Insert(run.hNext + 1, more);
+				}
+				run.hNext++;
+			}
+			run.found = 0; run.hOn = false;
+			run.state = RSQAS_Run.CHOOSING;
+			if (run.hNext >= run.hMaps.Size()) run.EndPath();
+			run.Save();
+			prevCol = run.col; resume = false;
+			Offer();
+			return;
 		}
 		if (run.valid && run.state == RSQAS_Run.CLEARED)
 		{
@@ -539,7 +591,16 @@ class RSQAS_Handler : EventHandler
 		run.pAll = level.total_monsters;
 		run.pTics = level.maptime;
 		run.pScore = ScoreNow();
+		// what the question ball in the room will say (secret.zs)
+		run.found = level.total_secrets > 0 && level.found_secrets >= level.total_secrets && !run.hOn ? 1 : secretExit ? 2 : 0;
 		run.Save();
+		if (run.found) Console.Printf("RSQAS hidden: %s left, found %d (1 every secret, 2 the secret exit)", level.MapName, run.found);
+	}
+
+	bool secretExit;            // the way out he took was the map's secret one (its line, special 244, Exit_Secret; a script's own is not seen)
+	override void WorldLineActivated(WorldEvent e)
+	{
+		if (!inRoom && run && e.ActivatedLine && e.ActivatedLine.special == 244 && e.Thing && e.Thing.player) secretExit = true;
 	}
 
 	// RSQ Score's running total for the first player, asked by name; -1 without RSQ Score
@@ -552,13 +613,20 @@ class RSQAS_Handler : EventHandler
 		return -1;
 	}
 
-	// a fall on a route map is a continue used (single player; the count is shown on the tally)
-	override void PlayerDied(PlayerEvent e)
+	// into the rainbow hall's dark: the next map of the hidden path (secret.zs drew them)
+	void GoHidden()
 	{
-		if (inRoom || multiplayer || !run || !run.valid || run.state != RSQAS_Run.PLAYING) return;
-		if (!(run.Current() ~== level.MapName)) return;
-		run.tCont++;
+		if (leaving || !run || !run.valid || !run.open || run.hNext >= run.hMaps.Size()) return;
+		RSQAS_StoneToy.Leaving();
+		run.hOn = true; run.state = RSQAS_Run.PLAYING;
 		run.Save();
+		String m = run.Current();
+		leaving = true;
+		int fl = CHANGELEVEL_NOINTERMISSION;
+		let ps = CVar.FindCVar("rsqas_pistolstart");
+		if (ps && ps.GetBool()) fl |= CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH;
+		Console.Printf("RSQAS hidden: the path sends you to %s (%d of %d)", m, run.hNext + 1, run.hMaps.Size());
+		level.ChangeLevel(m, 0, fl);
 	}
 
 	void Go(bool right)
@@ -566,6 +634,8 @@ class RSQAS_Handler : EventHandler
 		if (leaving || !run || !run.valid) return;
 		if (!resume) { run.col = run.row == 0 ? 0 : prevCol + (right ? 1 : 0); }
 		if (run.row == 0 && !resume) RSQAS_Stats.Empty();
+		RSQAS_StoneToy.Leaving();
+		run.EndPath();                                      // the ball, or the open wall, is left behind
 		run.state = RSQAS_Run.PLAYING;
 		run.path[run.row] = run.col;
 		run.Save();
@@ -611,6 +681,13 @@ class RSQAS_Handler : EventHandler
 				if (age % RACE_EVERY == 0) Numbers();
 			}
 		}
+		// A CONTINUE: he comes to before the stone (stone.zs), and it is the first thing he sees
+		if (level.maptime == 2 && !multiplayer && run && run.valid && run.woke && players[consoleplayer].mo)
+		{
+			let mo = players[consoleplayer].mo;
+			mo.SetOrigin((RSQAS_StoneToy.CX + 62, RSQAS_StoneToy.CY, 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0);
+			mo.A_SetAngle(180);
+		}
 		if (building) { BuildStep(); return; }
 		if (!run || !run.valid) return;
 		if (run.state == RSQAS_Run.FINISHED)
@@ -629,6 +706,7 @@ class RSQAS_Handler : EventHandler
 			if (!playeringame[i] || !players[i].mo) continue;
 			Vector3 p = players[i].mo.pos;
 			if (p.y < LANE_Y) continue;
+			if (abs(p.x) < HALL_X && run.open) { if (p.y >= LANE_GO) { GoHidden(); return; } continue; }
 			int here = (p.x > LANE_L0 && p.x < LANE_L1) ? 0 : ((p.x > LANE_R0 && p.x < LANE_R1) ? 1 : -1);
 			if (here < 0) continue;
 			if (side < 0 || p.y >= LANE_GO) side = here;

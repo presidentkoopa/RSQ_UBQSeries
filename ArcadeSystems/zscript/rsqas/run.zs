@@ -10,6 +10,7 @@
 //        1: playing the map at <row>, <col>
 //        2: that map was left by an exit; the room has not counted it yet
 //        3: the route is finished
+//     and after its totals "|<continues held>,<bought>,<found>,<open>,<on it>,<place on it>,<map>/<map>...,<woke>" (2026-12-23): the continues, and THE HIDDEN PATH
 //
 // NOTHING ELSE READS OR WRITES THE CVAR. Every other part of the mod goes through Load and Save, so that the store can
 // change (a server cvar or a net event for netplay: reading a nosave cvar in play code desyncs a net game,
@@ -33,6 +34,18 @@ class RSQAS_Run
 	int path[5];                          // the column taken in each row so far, -1 not yet (the route's tree)
 	int pAll;                             // how many there were to kill in the map just left
 	int rTics[5], rKills[5], rAll[5];     // each map won: its time, its kills, of how many (rTics -1: not known)
+	// CONTINUES (owner 2026-12-23 06:56: "We start with one life, and i suppose 1 continue"): how many he holds, and how many he has bought on this route (stone.zs)
+	const STARTWITH = 1; const MOSTHELD = 9;
+	int held, bought;
+	bool woke;                            // he has just used one, and wakes before the stone in the break room (stone.zs)
+	// THE HIDDEN PATH (secret.zs): what he found on the map just left (1 every secret, 2 its secret exit); is the wall down; is he on one of its maps, or was
+	// just now; which of them is next; and the maps
+	int found, hNext;
+	bool open, hOn;
+	Array<String> hMaps;
+	clearscope bool OnPath() const { return hOn && hNext >= 0 && hNext < hMaps.Size(); }
+	// the path is over, or was never taken
+	void EndPath() { found = 0; hNext = 0; open = false; hOn = false; hMaps.Clear(); }
 
 	// was this place on the way taken?
 	clearscope bool Took(int r, int c) const { return r >= 0 && r < ROWS && path[r] == c; }
@@ -43,12 +56,24 @@ class RSQAS_Run
 	{
 		let r = new("RSQAS_Run");
 		for (int i = 0; i < ROWS; i++) { r.path[i] = -1; r.rTics[i] = -1; }
+		r.held = STARTWITH;
 		let cv = CVar.FindCVar(CARD);
 		if (!cv) return r;
 		Array<String> f;
 		cv.GetString().Split(f, "|");
-		if ((f.Size() != 6 && f.Size() != 7) || f[0].ToInt(10) != CARDVER) return r;
-		if (f.Size() == 7)
+		if (f.Size() < 6 || f.Size() > 8 || f[0].ToInt(10) != CARDVER) return r;
+		if (f.Size() == 8)
+		{
+			Array<String> h;
+			f[7].Split(h, ",");
+			if (h.Size() >= 7)
+			{
+				r.held = clamp(h[0].ToInt(10), 0, MOSTHELD); r.bought = h[1].ToInt(10); r.found = h[2].ToInt(10); r.open = h[3].ToInt(10) != 0; r.hOn = h[4].ToInt(10) != 0; r.hNext = h[5].ToInt(10);
+				if (h[6] != "") h[6].Split(r.hMaps, "/");
+				r.woke = h.Size() > 7 && h[7].ToInt(10) != 0;
+			}
+		}
+		if (f.Size() >= 7)
 		{
 			Array<String> t;
 			f[6].Split(t, ",");
@@ -88,8 +113,10 @@ class RSQAS_Run
 		for (int i = 0; i < ROWS && path[i] >= 0; i++) way = way .. path[i];
 		String won = "";
 		for (int i = 0; i < ROWS && path[i] >= 0; i++) won = won .. (i ? "/" : "") .. String.Format("%d:%d:%d", rTics[i], rKills[i], rAll[i]);
+		String hid = "";
+		for (int i = 0; i < hMaps.Size(); i++) hid = hid .. (i ? "/" : "") .. hMaps[i];
 		cv.SetString(String.Format("%d|%d|%d|%d|%d|%s|%d,%d,%d,%d,%d,%d,%d,%s,%d,%s", CARDVER, seed, row, col, state, m,
-			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way, pAll, won));
+			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way, pAll, won) .. String.Format("|%d,%d,%d,%d,%d,%d,%s,%d", held, bought, found, open, hOn, hNext, hid, woke));
 	}
 
 	static void Clear()
@@ -168,7 +195,7 @@ class RSQAS_Run
 	}
 
 	// the map being played, or just played
-	clearscope String Current() const { return valid ? maps[Index(row, col)] : ""; }
+	clearscope String Current() const { return !valid ? "" : OnPath() ? hMaps[hNext] : maps[Index(row, col)]; }
 	// the two maps the room offers for <row> when the last map was column <prev> of the row before
 	clearscope String Offer(int prev, bool right) const
 	{

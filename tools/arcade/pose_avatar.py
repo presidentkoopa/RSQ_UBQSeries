@@ -30,10 +30,11 @@ TURN = 'uarm_r farm_r thigh_l shin_l'.split()
 
 def main():
     av, out = sys.argv[1:3]
+    dg = len(sys.argv) > 4 and sys.argv[4] == 'dg'          # the other marine, Doomguy (the ghost over the stone, stone.zs)
     low = len(sys.argv) > 3 and sys.argv[3] == 'low'        # GAME OVER's (owner 2026-12-22 09:16: "our Avatar standing looking solemn")
     sys.path.insert(0, os.path.join(av, 'tools'))
     import md3io
-    C = json.load(open(os.path.join(av, 'tools', 'consts.json')))
+    C = json.load(open(os.path.join(av, 'tools', 'consts_doomguy.json' if dg else 'consts.json')))
     v = lambda k: np.array(C[k], float)
     HAND = {n: i for i, n in enumerate(C['hand_poses'])}
     neck = np.array([0, 0, -C['foot_rest_r'][2] + C['ankle_r']])
@@ -72,14 +73,14 @@ def main():
         P, N, base = [], [], 0
         for name, fr, R, T in place:
             if name in TURN: R = R @ rz(180)
-            m = md3io.read_md3(os.path.join(av, 'models', 'rsqav', name + '.md3'))
+            m = md3io.read_md3(os.path.join(av, 'models', 'rsqavdg' if dg else 'rsqav', name + '.md3'))
             P.append(m['pos'][fr] @ R.T + T); N.append(m['nrm'][fr] @ R.T)
             if f == 0:
                 surfaces.append((name, np.arange(base, base + len(m['uv'])), m['tris'], m['uv']))
             base += len(m['uv'])
         frames.append((np.concatenate(P), np.concatenate(N)))
     os.makedirs(out, exist_ok=True)
-    bm.write_md3(os.path.join(out, 'marinelow.md3' if low else 'marine.md3'), 'marine', frames, surfaces)
+    bm.write_md3(os.path.join(out, 'marinelowdg.md3' if low and dg else 'marinelow.md3' if low else 'marine.md3'), 'marine', frames, surfaces)
     print('marine', len(surfaces), 'pieces', sum(len(x[2]) for x in surfaces), 'tris; height', round(float(frames[0][0][:, 2].max()), 1))
 
 main()

@@ -35,6 +35,15 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - New row on Test and Debug: **Trails: Specks / Glows.** Specks (the default) draws a swing's trail and a bolt's trail with the engine's own particles wearing the same glow picture, so no object is made for each blob. Glows is the old way.
 - Known differences on Specks: in slow motion a speck fades with the world (a glow kept real time), and it shrinks by a fixed step. How alike they look is for your eye.
 
+## 2026-12-23 RSQ Arcade Systems: hidden routes, continues, the tombstone, the demo (your words, 06:48 to 08:29; loads clean, not run in a map)
+
+- **Hidden routes.** Leave a map with every secret found, or by its secret exit, and a recolored megasphere with a "?" floats in the break room. Smack it: "Found all Secrets!" or "Secret exit found!", a wall sinks, and a rainbow hall leads to up to three secret maps out of everything loaded. It is a detour; the route waits. The dead lie in the two halls, none in your room.
+- **Continues.** A new game has 1 life and 1 continue. Using one puts you back in the break room with 2 lives, in RSQ Score's life boxes. With none left it is GAME OVER.
+- **The tombstone.** Captain J's straight stone from RSQ Graveyard, in voxels. "-1000G" over it; smack it and it turns gold, says "+1 CONTINUE!", and your marine rises out from under it in a column of light. The price doubles each time on a route. A small gold stone stands beside it for each continue you hold.
+- **CREDITS on the title** is now the real count of your continues.
+- **The demo.** The title left alone for 30 seconds shows the ranking, then the staff roll, then the menu. Any press ends it.
+- **The memory card** is always happy.
+
 ## 2026-12-23 RSQ Whip is your Castlevania whip, the holy chain (your word, 05:00; rig-run, not headset tested)
 
 - The whip in your hand is RSQ Castlevania's whip at its top level, taken from your repo and not redrawn: the glowing chain, the morning star, the handle with its lit jewels, the wrist strap that swings. The Series' own hand holds it. Its pictures are at the size of Castlevania's light pack, the one you wore.

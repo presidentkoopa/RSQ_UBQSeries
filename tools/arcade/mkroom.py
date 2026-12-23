@@ -98,33 +98,35 @@ def build():
     m.strip(120, y0 - 2, x1, y0, lip, room_wall=low, over=high)
     for a, b in ((x0, LANES[0][0]), (LANES[0][1], -196), (196, LANES[1][0]), (LANES[1][1], x1)):
         m.strip(a, y1, b, y1 + 2, lip, room_wall=low, over=high)
-    # the three boards in the north wall: the left lane's, the stage's, the right lane's
-    m.R(-196, y1, -36, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', side='RQAC10', wscale=4.0, woff=0)
-    m.R(-30, y1, 30, y1 + 1, floor=64, ceil=144, light=255, wall='RQABHD', side='RQAC10', wscale=4.0, woff=0)
-    m.R(36, y1, 196, y1 + 1, floor=64, ceil=144, light=255, wall='RQABRD', side='RQAC10', wscale=4.0, woff=0)
+    # (the three boards hang on the wall that sinks, between the lanes: below, tag 11)
     # THE THIRD HALL, behind the stand (zscript/rsqas/fallen.zs): built as the two ahead, in the room's violet, its walk as wide as itself.
-    # MKNORTH=1 puts it in the north wall between the other two, for the test rig, whose camera only looks north.
-    north = bool(os.environ.get('MKNORTH'))
-    T = lambda q: 'RQXHV%s' % q
-    trim, lip, post = T('T'), T('S'), T('P')
-    vx0, vx1 = -96, 96
+    # THE FOURTH, IN THE NORTH WALL BETWEEN THE TWO LANES (owner 2026-12-23 06:51: "'Found all Secrets!' appears, and a wall lowers to show a different color
+    # hallway, maybe a rainbow one? with corpses leading INTO it"): the same hall again, its own textures (TEXTURES.rainbow; shaders/rsqas/rainbow.fp gives
+    # them their colors), behind a wall that is all there is between the lanes, the three boards on it: sector tag 11, its floor at the top until secret.zs lowers it.
+    def deep(n, tag, far, first):
+        T = lambda q: 'RQXH%s%s' % (n, q)
+        trim, lip, post = T('T'), T('S'), T('P')
+        vx0, vx1 = -96, 96
 
-    def V(xa, a, xb, b, **k):                                   # a and b: how far into the hall
-        ya, yb = (y1 + a, y1 + b) if north else (y0 - b, y0 - a)
-        m.R(xa, ya, xb, yb, tag=9, **k)
-    for k in range(8):
-        a, b = BAY * k, BAY * (k + 1)
-        lit = int(255 * max(0.0, 1.0 - k / 6.5) ** 1.25)
-        wall, aw = T('W%d' % (k % 3)), a + 11 if k == 0 else a
-        V(vx0 - 10, aw, vx0, b, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, light=lit)
-        V(vx1, aw, vx1 + 10, b, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, light=lit)
-        V(vx0, a, vx1, b, floor=0, ceil=160, ftex=T('F00'), ctex=trim, side=lip, light=lit)
-        V(vx0 + 32, a, vx1 - 32, b, floor=0, ceil=172, ftex=T('F00'), ctex=T('C'), side=lip, light=lit)
-        V(vx0 + 10, a, vx1 - 10, a + 10, floor=0, ceil=144, ftex=T('F00'), ctex=trim, side=lip, light=lit)
-        for xa, xb in ((vx0 - (10 if k else 0), vx0 + 10), (vx1 - 10, vx1 + (10 if k else 0))):
-            V(xa, a, xb, a + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, light=lit)
-    V(vx0, 0, vx1, 1, ceil=160, ftex=trim, ctex=trim, side='RQXHWT', light=200)
-    V(vx0 + 10, 1, vx1 - 10, 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, light=255)
+        def V(xa, a, xb, b, **k):                                   # a and b: how far into the hall
+            ya, yb = (y1 + a, y1 + b) if far > 0 else (y0 - b, y0 - a)
+            m.R(xa, ya, xb, yb, tag=tag, **k)
+        for k in range(8):
+            a, b = BAY * k + (first if k == 0 else 0), BAY * (k + 1)
+            lit = int(255 * max(0.0, 1.0 - k / 6.5) ** 1.25)
+            wall, aw = T('W%d' % (k % 3)), a + 11 if k == 0 else a
+            V(vx0 - 10, aw, vx0, b, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, light=lit)
+            V(vx1, aw, vx1 + 10, b, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, light=lit)
+            V(vx0, a, vx1, b, floor=0, ceil=160, ftex=T('F00'), ctex=trim, wall=wall, side=lip, light=lit)
+            V(vx0 + 32, a, vx1 - 32, b, floor=0, ceil=172, ftex=T('F00'), ctex=T('C'), wall=wall, side=lip, light=lit)
+            V(vx0 + 10, a, vx1 - 10, a + 10, floor=0, ceil=144, ftex=T('F00'), ctex=trim, wall=wall, side=lip, light=lit)
+            for xa, xb in ((vx0 - (10 if k else 0), vx0 + 10), (vx1 - 10, vx1 + (10 if k else 0))):
+                V(xa, a, xb, a + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, light=lit)
+        V(vx0, first, vx1, first + 1, ceil=160, ftex=trim, ctex=trim, wall=T('W0'), side='RQXHWT', light=200 if not first else 255)
+        V(vx0 + 10, first + 1, vx1 - 10, first + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, light=255)
+    deep('V', 9, -1, 0)
+    deep('Z', 10, 1, 10)
+    m.R(-196, y1, 196, y1 + 10, floor=208, ceil=208, ftex='RQXCPT', ctex='RQXHWT', wall='RQXHWT', side='RQXHWL', sidetop=high, light=255, tag=11)
     m.R(-8, y0, 8, -136, ftex='RQXHVL', ctex=trim, side='RQXHWS', tag=1, light=255)     # a line in the floor to the stand
     trim, lip = 'RQXHWT', 'RQXHWS'
     # light ribs and lamps
@@ -134,7 +136,7 @@ def build():
             m.light(xa + (12 if wx == x0 else -4), ry, 110, 0xB0A0FF, 96)
     for lx, ly in ((x0 + 24, y0 + 24), (x1 - 24, y0 + 24)):
         m.T(lx, ly, TALLLAMP, angle=90)
-    for lx in ((-204, 204) if north else (-204, -33, 33, 204)):                             # between and beside the boards
+    for lx in (-204, 204):                                      # beside the boards (two stood between them, in the way of the wall that sinks)
         m.T(lx, y1 - 14, TECHLAMP, angle=270)
     for (la, lb) in LANES:                                      # a tall lamp each side of each lane's mouth
         m.T(la - 20, y1 - 20, TALLLAMP, angle=270)

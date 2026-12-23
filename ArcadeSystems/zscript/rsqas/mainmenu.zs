@@ -14,6 +14,9 @@
 // found by name in the game's own episode list; it shows only when RSQ Controls (its map's home) is loaded. MEMORY CARD is the
 // load screen. RANKING opens the table of the best five routes (RSQAS_RankMenu below; tally.zs fills it). STAFF ROLL plays the
 // credits (rollmenu.zs); it stands where RADIO did (same message: "take radio off of title, put Staff Roll on there").
+//
+// THE DEMO (owner 2026-12-23 08:29: "it's called a demo. yes"): the menu left alone for DEMO_WAIT shows the ranking, then the staff roll, then stands again, and
+// so on for as long as nobody touches it. Any press ends it, and that press does nothing else. Only on the title, never over a game.
 class RSQAS_MainMenu : ListMenu
 {
 	const PW = 800.0;
@@ -34,8 +37,14 @@ class RSQAS_MainMenu : ListMenu
 	int age;			// tics since the menu opened: the type-in runs on it
 	double slide[16];	// each row's slide, eased
 	int trainEp, mapCount;
+	int credits;		// THE CONTINUES HE HOLDS on the route on the card; a new game's one when there is none
 	bool boot;			// the boot screen runs first, once a session (render 54)
 	RSQAS_Session session;
+	const DEMO_WAIT = 35 * 30;	// tics without a press before the demo
+	const DEMO_RANK = 35 * 10;	// and how long it shows the ranking
+	int idle;			// tics since the last press; on the menu itself only while it is the one in front
+	bool demo;			// this page (the ranking, the roll) was opened by the demo
+	bool wasDemo;		// the menu has just come back from it
 	const BOOT_END = 120;	// tics the boot screen holds
 	const BOOT_FADE = 14;	// and the tics it takes to go
 
@@ -54,7 +63,10 @@ class RSQAS_MainMenu : ListMenu
 		Add("OPTION", R_OPTION, true);
 		sel = (desc && desc.mSelectedItem >= 0 && desc.mSelectedItem < label.Size() && live[desc.mSelectedItem]) ? desc.mSelectedItem : 0;
 		mapCount = CountMaps();
+		let run = RSQAS_Run.Load();
+		credits = run.valid && run.state != RSQAS_Run.FINISHED ? run.held : RSQAS_Run.STARTWITH;
 		session = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
+		if (session) { demo = session.demo; session.demo = false; }
 		boot = session && !session.booted && gamestate == GS_TITLELEVEL;		// (never over a game: it takes every press while it stands)
 		if (!boot) age = 200;		// the name types in once a session, after the boot screen
 	}
@@ -92,10 +104,34 @@ class RSQAS_MainMenu : ListMenu
 		return n;
 	}
 
+	// the demo's next page
+	void ShowDemo(Name page)
+	{
+		if (!session) return;
+		session.demo = true;
+		Menu.SetMenu(page);
+	}
+	// a press on one of the demo's pages: back to the menu
+	bool Wake() { MenuSound("menu/clear"); Close(); return true; }
+
+	override bool OnUIEvent(UIEvent ev)
+	{
+		if (ev.Type == UIEvent.Type_KeyDown || ev.Type == UIEvent.Type_LButtonDown || ev.Type == UIEvent.Type_RButtonDown)
+		{
+			idle = 0;
+			if (demo) return Wake();
+		}
+		return Super.OnUIEvent(ev);
+	}
+
 	override void Ticker()
 	{
 		Super.Ticker();
 		age++;
+		idle++;
+		if (boot || gamestate != GS_TITLELEVEL) idle = 0;
+		if (idle > 10) wasDemo = false;
+		if (idle > DEMO_WAIT && GetClassName() == 'RSQAS_MainMenu') { idle = 0; wasDemo = true; ShowDemo('RSQAS_Ranking'); return; }
 		if (boot && age >= BOOT_END + BOOT_FADE) { boot = false; age = 0; if (session) session.booted = true; }
 		for (int i = 0; i < label.Size(); i++)
 		{
@@ -123,6 +159,8 @@ class RSQAS_MainMenu : ListMenu
 			if (mkey == MKEY_Enter && age < BOOT_END) age = BOOT_END;		// a press skips the boot screen
 			return true;
 		}
+		if (wasDemo) return true;		// (one trigger can come as two presses: the second is not to start a game)
+		idle = 0;
 		if (mkey == MKEY_Up) { Step(-1); return true; }
 		if (mkey == MKEY_Down) { Step(1); return true; }
 		if (mkey == MKEY_Enter)
@@ -151,6 +189,7 @@ class RSQAS_MainMenu : ListMenu
 	// over a game closes it too.
 	override bool OnInputEvent(InputEvent ev)
 	{
+		if (ev.Type == InputEvent.Type_KeyDown) { idle = 0; if (demo) return Wake(); }
 		if (ev.Type == InputEvent.Type_KeyDown && ev.KeyScan == InputEvent.Key_Escape && gamestate == GS_LEVEL) return MenuEvent(MKEY_Back, true);
 		return Super.OnInputEvent(ev);
 	}
@@ -252,14 +291,14 @@ class RSQAS_MainMenu : ListMenu
 		}
 
 		Txt(String.Format("TOTAL MAPS: %04d", mapCount), 36, 860, false, Color(255, 255, 255, 255));
-		Txt("CREDITS 01", PW - 36, 860, false, Color(255, 255, 208, 64), -1, true);
+		Txt(String.Format("CREDITS %02d", credits), PW - 36, 860, false, Color(255, 255, 208, 64), -1, true);
 	}
 }
 
-// What must outlive a map change but not the session: whether the boot screen has run.
+// What must outlive a map change but not the session: whether the boot screen has run. And the word from the menu to the page it opens: this is the demo.
 class RSQAS_Session : StaticEventHandler
 {
-	ui bool booted;
+	ui bool booted, demo;
 }
 
 // THE RANKING, from the title: the best five finished routes (run.zs Ranking; a route goes onto it at its tally,
@@ -277,8 +316,15 @@ class RSQAS_RankMenu : RSQAS_MainMenu
 		RSQAS_Run.Ranking(rkName, rkScore, rkSeed, rkGoal);
 	}
 
+	override void Ticker()
+	{
+		Super.Ticker();
+		if (demo && age > 200 + DEMO_RANK) { Close(); ShowDemo('RSQAS_StaffRoll'); }
+	}
+
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
+		if (demo) return Wake();
 		if (mkey == MKEY_Enter || mkey == MKEY_Back) { MenuSound("menu/clear"); Close(); return true; }
 		return true;
 	}

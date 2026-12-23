@@ -52,11 +52,23 @@ class RSQAS_Fallen : EventHandler
 		Console.Printf("RSQAS fallen: %s, %d bodies, %d looks", level.MapName, total, n.Size());
 	}
 
+	// THE RAINBOW HALL (owner 2026-12-23 06:51: "with corpses leading INTO it"; 06:56: "i dont want a pile of corpses in my room just in the hallway leading in and
+	// the secret one leading out"): when its wall is down the same dead lie in it too (secret.zs)
+	const OUTTAG = 10;
+	Array<Actor> out2;
+	void Lead() { if (told != "") LayIn(OUTTAG, out2, 44); }
 	void Lay()
 	{
-		for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy();
-		all.Clear();
-		let si = level.CreateSectorTagIterator(TAG);
+		LayIn(TAG, all, 22);
+		if (all.Size()) up = true;
+		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (h && h.run && h.run.open) Lead();
+	}
+	private void LayIn(int tag, out Array<Actor> lie, double first)
+	{
+		for (int i = 0; i < lie.Size(); i++) if (lie[i]) lie[i].Destroy();
+		lie.Clear();
+		let si = level.CreateSectorTagIterator(tag);
 		int n = si.Next();
 		if (n < 0) return;
 		double way = level.sectors[n].centerspot.y > 0 ? 1 : -1, mouth = 256 * way;
@@ -83,21 +95,20 @@ class RSQAS_Fallen : EventHandler
 			int w, h; [w, h] = TexMan.GetSize(x);
 			double room = max(4.0, 90 - w * g[1].ToDouble() * 0.5);     // nobody lies in the wall
 			side = -side;
-			double px = side * frandom[rsqasfallen](0.08, 1.0) * room, py = 22 + (i + frandom[rsqasfallen](0, 0.9)) * each;
+			double px = side * frandom[rsqasfallen](0.08, 1.0) * room, py = first + (i + frandom[rsqasfallen](0, 0.9)) * each;
 			let m = Actor.Spawn("RSQAS_Dead", (px, mouth + way * py, 0), NO_REPLACE);
 			if (!m) continue;
 			m.SetZ(m.floorz);
 			m.picnum = x; m.scale = (g[1].ToDouble(), g[2].ToDouble()); m.bXFlip = (g[3].ToInt(10) != 0) != (Random[rsqasfallen](0, 1) == 1);
 			double al = g[4].ToDouble();
 			if (al < 0.99) m.A_SetRenderStyle(al, STYLE_Translucent);
-			all.Push(m);
+			lie.Push(m);
 		}
-		up = true;
-		Console.Printf("RSQAS third hall: %d lie in it", all.Size());
+		Console.Printf("RSQAS hall %d: %d lie in it", tag, lie.Size());
 	}
 	void Again() { up = false; Lay(); }
 
-	override void WorldLoaded(WorldEvent e) { if (!e.IsSaveGame) { up = false; all.Clear(); } }
+	override void WorldLoaded(WorldEvent e) { if (!e.IsSaveGame) { up = false; all.Clear(); out2.Clear(); } }
 	override void WorldTick()
 	{
 		if (level.maptime != 2 || multiplayer) return;
@@ -109,6 +120,6 @@ class RSQAS_Fallen : EventHandler
 		if (told == "") return;
 		Lay();
 		let mo = players[consoleplayer].mo;             // he comes in facing it
-		if (up && mo) mo.A_SetAngle(270);
+		if (up && mo && !h.run.woke) mo.A_SetAngle(270);
 	}
 }

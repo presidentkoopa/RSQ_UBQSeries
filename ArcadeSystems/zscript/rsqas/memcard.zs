@@ -8,10 +8,10 @@
 //   the swing is what moves it: how fast the hand goes is how fast it spins, and the side it is hit on is the way it turns;
 //   it is knocked the way the hand went and swings back. The save is asked for on the very tic of the slap, so whatever hitch
 //   writing it costs is hidden in the blow.
-//   OUCH as it spins, the sunburst red and racing; thin lines of light run in to its contacts; it comes round, he grins, and
+//   HE IS ALWAYS HAPPY (owner 2026-12-23 06:56: "the smackable memroy card needs to always be happy not bloody"): he grins, however often and however hard.
+//   It spins, the sunburst races; thin lines of light run in to its contacts; it comes round, and
 //   SAVED types itself in over it, and the stage under that.
-//   Slapped again before it is done it spins on, and does not save again. Every slap in a row leaves him worse off (the status
-//   bar's five faces, down to the bloodiest); left alone he heals.
+//   Slapped again before it is done it spins on, and does not save again.
 //   A slow hand only pushes it about. Without a headset: walk into it.
 // (Its first fanfare had letters in six colours, squares flying everywhere and spun by itself: "looks like a casino game".)
 //
@@ -19,7 +19,7 @@
 // slot every time, not an autosave: autosaves write over each other after four. They are numbered: MEMORY CARD 01, 02...
 // LOADING one: handler.zs RSQAS_Loaded puts the run that was saved back on the run card, and the room is laid out again.
 //
-// SOUNDS (SNDINFO.txt): rsqas/cardslap the blow, rsqas/cardouch him, rsqas/cardsaved as SAVED comes up. Doom's own stand in.
+// SOUNDS (SNDINFO.txt): rsqas/cardslap the blow, rsqas/cardsaved as SAVED comes up. Doom's own stand in.
 class RSQAS_MemCard : RSQAS_CardGlyph       // models/rsqas/memcard.md3 (tools/arcade/memcard.py)
 {
 	Default { -WALLSPRITE }
@@ -47,7 +47,6 @@ class RSQAS_MemCardRoom : EventHandler
 	Vector3 was[4], was2[4];    // each hand against his feet, one and two tics ago
 	Vector3 wasAt[4];           // and where it was in the room
 	int felt[4], cool[4];       // the tic a hand was last read; tics before it can hit again
-	int hurt, hurtAt;           // which of the five faces he has
 	double burst;               // the sunburst's turn
 	double lastAngle;
 	double yaw;
@@ -58,7 +57,7 @@ class RSQAS_MemCardRoom : EventHandler
 	override void WorldLoaded(WorldEvent e) { Forget(); }
 	void Forget()
 	{
-		phase = AWAY; armed = true; page = null; card = face = glow = light = back = sun = pins = null; spun = rate = 0; off = shove = (0, 0, 0); hurt = 0; for (int i = 0; i < 4; i++) { felt[i] = -9; cool[i] = 0; }
+		phase = AWAY; armed = true; page = null; card = face = glow = light = back = sun = pins = null; spun = rate = 0; off = shove = (0, 0, 0); for (int i = 0; i < 4; i++) { felt[i] = -9; cool[i] = 0; }
 		ring.Clear(); bits.Clear(); word.Clear(); small.Clear();
 	}
 
@@ -81,7 +80,7 @@ class RSQAS_MemCardRoom : EventHandler
 		light = Actor.Spawn("RSQAS_CardLight", (X, Y, FLOOR + HIGH), NO_REPLACE);
 		if (light) { light.args[0] = 255; light.args[1] = 80; light.args[2] = 130; light.args[3] = 44; }
 		page = new("RSQAS_Page");
-		page.size = 1; page.eye = 0; page.stretch = level.pixelstretch; page.mid = (X, Y, FLOOR); blow = -999; hurtAt = -999;
+		page.size = 1; page.eye = 0; page.stretch = level.pixelstretch; page.mid = (X, Y, FLOOR); blow = -999;
 		Turn(270);
 		phase = IDLE; armed = false;
 		yaw = 270;
@@ -144,13 +143,8 @@ class RSQAS_MemCardRoom : EventHandler
 		rate = clamp(rate + way * clamp(go * 13, 24, 46), -58.0, 58.0);
 		shove += (clamp(v.x * 1.1, -4, 4), clamp(v.y * 1.1, -4, 4), clamp(v.z * 0.9, -3, 3));
 		if (card)
-		{
 			card.A_StartSound("rsqas/cardslap", CHAN_AUTO, 0, clamp(0.55 + go * 0.12, 0.6, 1.0));
-			card.A_StartSound("rsqas/cardouch", CHAN_VOICE);
-		}
 		blow = level.maptime;
-		if (level.maptime - hurtAt < 35 * 12) hurt = min(4, hurt + 1);
-		hurtAt = level.maptime;
 		if (phase != IDLE) return;                          // it is still at it: spun on, not saved twice
 		phase = SAVING; t0 = level.maptime;
 		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
@@ -202,23 +196,19 @@ class RSQAS_MemCardRoom : EventHandler
 		}
 		off += shove; shove = shove * 0.80 - off * 0.09;
 		double ox = off.Length(); if (ox > 11) off *= 11 / ox;
-		if (hurt > 0 && t - hurtAt > 35 * 12) { hurt--; hurtAt += 35 * 4; }          // left alone he heals
 		double quiet = clamp(1 - abs(rate) / 6.0, 0, 1);
 		double sway = 9 * sin(t * 2.1) * quiet;
 		if (phase == SAVING) sway *= clamp((s - REST + 24) / 24.0, 0, 1);
 		double a = yaw + sway + spun;
 		Vector3 c = (X, Y, FLOOR + HIGH + 1.3 * sin(t * 3.1)) + off;
 		card.angle = a - 90; card.SetOrigin(c, true);       // (the model looks to its own left)
-		// THE SUNBURST behind him turns, slowly; slapped, it goes red and races with the card
+		// THE SUNBURST behind him turns, slowly; slapped, it races with the card
 		double wild = clamp(1 - (t - blow - 14) / 30.0, 0, 1);
 		burst += 0.22 + 0.9 * wild + abs(rate) * 0.02;
-		sun.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQMS%s%02d.png", wild > 0 ? "r" : "v", int(burst) % 15), TexMan.Type_Any);
+		sun.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQMSv%02d.png", int(burst) % 15), TexMan.Type_Any);
 		Fix(sun, c, a, -13.5 * 0.5, 9.0, 0.62, 0.25, 0.25 / level.pixelstretch);
-		// HIS FACE: Doom's own, as the status bar has it, as badly off as he has been slapped: OUCH until it has come round, then
-		// the grin he has for a new gun; between slaps he looks about him
-		int look = (t / 26) % 7;
-		bool ouch = t - blow < 16 || (t - blow < 90 && abs(rate) > 3.5);
-		String fn = ouch ? String.Format("RQOUCH%d", hurt) : phase == SAVING ? String.Format("RQEVL%d", hurt) : String.Format("RQST%d%d", hurt, look == 2 ? 0 : look == 5 ? 2 : 1);
+		// HIS FACE: Doom's own, the grin he has for a new gun
+		String fn = "RQEVL0";
 		face.picnum = TexMan.CheckForTexture(fn, TexMan.Type_Any);
 		double fk = 11.6 / level.pixelstretch / 31;
 		Fix(face, c, a, -18 * fk, -2.5 + 32 * fk * level.pixelstretch, 0.82, fk, fk);       // (it stands on the window's lower edge)

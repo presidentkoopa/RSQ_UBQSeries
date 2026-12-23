@@ -5,7 +5,10 @@
 //     the map he fell on   a hologram tilted up to face him, the way he walked drawn from START to an X (fallmap.zs)
 //     the route            its fifteen places as a tree, the way taken in gold, this map red; ENEMY and TIME
 //     THE FIRE             in a ring round him, climbing and closing in while the count runs down
-// Fire (or use) and the map restarts; all of it goes with the map. At 0 the ring comes through in white and GAME OVER stands
+//     HIS CONTINUES        a small gold tombstone for each one he holds (stone.zs); going on takes one. With none left there is
+//                          no count: the fire, and GAME OVER.
+// On a map of THE HIDDEN PATH a fall costs nothing and ends the path: two seconds, and he stands in the room again with all he had.
+// Fire (or use) and he is in the break room, before his stone, with all he had, and chooses again (owner 2026-12-23 07:14: "when we continue, restart at the breakroom"). At 0 the ring comes through in white and GAME OVER stands
 // in it, then its three panels (gameover.zs); the route is thrown away and the game goes to the title.
 //
 // Nothing blinks, nothing shakes, the camera is never moved. Monsters, gold, XP and Rank are not touched.
@@ -59,7 +62,26 @@ class RSQAS_Continue : EventHandler
 	const COUNT_TICS = SECOND * (FROM + 1);     // the count, 9 to the end of 0
 	const EYE_Z = 6.0;           // a fallen player's eyes over the floor: pulled in, the lines shrink toward this height
 
-	enum EPhase { IDLE, FALLING, COUNTING, OVER, GONE, LEAVING };
+	enum EPhase { IDLE, FALLING, COUNTING, OVER, GONE, LEAVING, BACK };
+	bool goesOn;                // BACK: a continue was used (else: the hidden path is over)
+
+	// a continue is taken from him: false when he has none
+	bool Pay()
+	{
+		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (!h || !h.run || !h.run.valid) return true;
+		if (h.run.held < 1) return false;
+		h.run.held--; h.run.tCont++;
+		h.run.Save();
+		goesOn = true; phase = BACK; at = level.maptime;
+		Console.Printf("RSQAS continue: one used, %d left", h.run.held);
+		return true;
+	}
+	void Stone(int i)
+	{
+		let g = Put(TexMan.CheckForTexture("graphics/rsqas/stone/RQTOMB.png", TexMan.Type_Any), -96 + i * 12, TOP - 23, 10.0 / 76, 10.0 / 76);
+	}
+	int Held() { let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler")); return h && h.run && h.run.valid ? h.run.held : 1; }
 	int phase, who, at, count;
 	Array<Actor> words;         // everything standing now
 	Actor digit;
@@ -346,6 +368,7 @@ class RSQAS_Continue : EventHandler
 	{
 		Wipe();
 		Line("CONTINUE?", -96, TOP - 6, "G", SC_BIG);
+		for (int i = 0; i < Held(); i++) Stone(i);
 		Put(Seg(0), 64, TOP, SEG_S, SEG_S);
 		digit = Put(Seg(count), 64 + 40 * SEG_S + 3, TOP, SEG_S, SEG_S);
 		Put(TexMan.CheckForTexture("RQAC02", TexMan.Type_Any), -96, RULE_Z, 192.0 / 64.0, RULE_H / 16.0);
@@ -363,7 +386,7 @@ class RSQAS_Continue : EventHandler
 	{
 		// a save made while the words stood brings them and this handler's state back as they were; anything else starts clean
 		if (e.IsSaveGame) return;
-		phase = IDLE; words.Clear(); digit = null; fire.Clear(); fireLight = null; dark = null; floorGlow = null; chart = null; data = null; killer = null;
+		phase = IDLE; goesOn = false; words.Clear(); digit = null; fire.Clear(); fireLight = null; dark = null; floorGlow = null; chart = null; data = null; killer = null;
 		tracking = 0; wayX.Clear(); wayY.Clear(); wayZ.Clear(); wayGap.Clear();
 		// the room after GAME OVER: nothing is built or offered, the game goes on to the title
 		let st = RSQAS_ContinueOver(StaticEventHandler.Find("RSQAS_ContinueOver"));
@@ -385,6 +408,13 @@ class RSQAS_Continue : EventHandler
 		let sc = RSQAS_Stats(EventHandler.Find("RSQAS_Stats"));
 		killedBy = RSQAS_Stats.Foe(killer) ? String.Format("%s", killer.GetClassName()) : ""; killedTier = killedBy != "" && sc ? sc.TierOf(killer) : 0;
 		if (players[who].mo) Mark(players[who].mo, false);
+		let hh = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (hh && hh.run && hh.run.hOn)
+		{
+			phase = BACK; at = level.maptime + 70;
+			Console.Printf("RSQAS hidden: the player fell on %s, the path is over", level.MapName);
+			return;
+		}
 		data = RSQAS_MapData.Read(level.MapName, RSQAS_RoomArt.SkillBit());
 		phase = FALLING;
 		at = level.maptime + APPEAR;
@@ -405,6 +435,33 @@ class RSQAS_Continue : EventHandler
 			return;
 		}
 		let mo = players[who].mo;
+		// THE USE BUTTON starts the map again for a fallen player, by itself (PlayerPawn.DeathThink): that takes a continue as fire does, and does nothing without one
+		if ((phase == FALLING || phase == COUNTING || phase == BACK) && (players[who].playerstate == PST_ENTER || players[who].playerstate == PST_REBORN))
+		{
+			if (phase != BACK) Pay();
+			players[who].playerstate = PST_DEAD;
+		}
+		if (phase == BACK)
+		{
+			if (mo && mo.health > 0) { phase = IDLE; return; }              // something else had him up again
+			if (level.maptime < at) return;
+			phase = GONE;
+			let hh = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+			if (hh && hh.run)
+			{
+				let r = hh.run;
+				r.EndPath();
+				if (goesOn)
+				{
+					// the same two maps are before him again
+					r.path[r.row] = -1; r.col = r.row > 0 ? max(0, r.path[r.row - 1]) : 0; r.woke = true;
+				}
+				r.state = RSQAS_Run.CHOOSING; r.Save();
+			}
+			if (mo && mo.health <= 0) players[who].Resurrect();
+			level.ChangeLevel(RSQAS_Handler.RoomFor(level.cluster), 0, CHANGELEVEL_NOINTERMISSION);
+			return;
+		}
 		// up again without a map restart (a resurrection): the words go, and a later death counts afresh
 		if (!mo || mo.health > 0 || players[who].playerstate != PST_DEAD)
 		{
@@ -415,9 +472,8 @@ class RSQAS_Continue : EventHandler
 		// after the count stands (a trigger still held from the fight is not one)
 		int b = players[who].cmd.buttons & (BT_ATTACK | BT_OFFHANDATTACK), press = b & ~prevB;
 		prevB = b;
-		if (phase == COUNTING && press && players[who].playerstate == PST_DEAD)
+		if (phase == COUNTING && press && players[who].playerstate == PST_DEAD && Pay())
 		{
-			players[who].playerstate = (level.AllowRespawn || sv_singleplayerrespawn || G_SkillPropertyInt(SKILLP_PlayerRespawn)) ? PST_REBORN : PST_ENTER;
 			Console.Printf("RSQAS continue: fire: he goes on");
 			return;
 		}
@@ -426,6 +482,16 @@ class RSQAS_Continue : EventHandler
 		{
 			if (!mo) { phase = IDLE; return; }
 			Place(mo);
+			if (Held() < 1)
+			{
+				// no continue left: the ring is nearly shut as it stands up, and the white and GAME OVER come at once
+				count = 0;
+				LightFire();
+				fireFrom = level.maptime - COUNT_TICS + 45;
+				phase = COUNTING; at = level.maptime + 45;
+				Console.Printf("RSQAS continue: none left");
+				return;
+			}
 			count = FROM;
 			ShowCount();
 			if (data && data.ok)
