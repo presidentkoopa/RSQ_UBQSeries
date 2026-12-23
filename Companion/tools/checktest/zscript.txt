@@ -124,6 +124,8 @@ class RSQCO_Check : EventHandler
 		RSQCO_Marine m = Him();
 		if (m == null) return;
 		int now = level.maptime;
+		// (with rsqco_ck at 0 this pack does nothing: no stage is looked for and nobody is moved, so a map can be played as it is)
+		if (c.GetInt() == 0 && scene == 0) return;
 		if (!has && now >= 20)
 		{
 			if (!Stage(pmo, m, 140, 150, true) && !Stage(pmo, m, 140, 150, false) && !Stage(pmo, m, 140, 90, false)) { none = true; Console.Printf("CK no stage on this map"); return; }
@@ -133,9 +135,9 @@ class RSQCO_Check : EventHandler
 			Console.Printf("CK stage found: eye %d %d, middle %d %d, half its length %d", eye.x, eye.y, mid.x, mid.y, (b.xy - mid.xy).Length());
 		}
 		if (!has) return;
-		pmo.SetOrigin(eye, true);
-		pmo.vel = (0, 0, 0);
 		int want = c.GetInt();
+		if (want != 0) { pmo.SetOrigin(eye, true); pmo.vel = (0, 0, 0); }
+
 		if (want != scene)
 		{
 			scene = want;

@@ -58,7 +58,7 @@ class RSQCO_Check2 : EventHandler
 				if (scene == 13) where = ck.Spot(-40, 70);
 				if (scene == 17) where = ck.Spot(-150, 0);
 				if (scene == 21) where = ck.Spot(-80, -40);
-				if (scene == 22) where = ck.mid;
+				if (scene == 22) where = ck.Spot(-60, 0);
 				if (scene >= 23 && scene <= 25) where = ck.Spot(0, 95);
 				if (scene == 26) where = ck.Spot(-30, 95);
 				if (eyeWas.Length() > 1.0) { ck.eye = eyeWas; eyeWas = (0, 0, 0); }
@@ -169,7 +169,7 @@ class RSQCO_Check2 : EventHandler
 		// ---- 22: THAT ONE on a pinky 45 units in front of the eye, to see the mark
 		if (scene == 22)
 		{
-			if (k == 5) { ma = ck.Put("Demon", ck.Spot(60, 95), m, 6000, true); mb = ck.Put("Demon", ck.Spot(-120, 0), m, 6000, true); }
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(25, 70), m, 6000, true); mb = ck.Put("Demon", ck.Spot(-120, 0), m, 6000, true); }      // (70 in front of the eye and 25 to its right: twice it was put outside the picture)
 			if (k == 40 && ma != null) m.ThatOne(ma);
 			if (k == 100) Console.Printf("CK 22 tic %d: his foe is the %s one, marks in the map %d", k, m.foe == ma ? "marked" : "other", Count("RSQCO_Mark"));
 		}
