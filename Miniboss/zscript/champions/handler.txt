@@ -44,6 +44,7 @@ class champion_CHExtraIcon : Actor
 class champion_CHExtra : EventHandler
 	{
 	bool ch_extra;
+	transient CVar cvEx;
 	
 	override void WorldLoaded(WorldEvent e)
 		{
@@ -52,7 +53,11 @@ class champion_CHExtra : EventHandler
 	// RSQ (2026-12-07): read again once a second, so Colourblind Icons changed mid-map (or after a load) holds now
 	override void WorldTick()
 		{
-		if (level.maptime % TICRATE == 1) ch_extra = champion_Static.champion_ReturnCVAR("champion_CHextra");
+		if (level.maptime % TICRATE == 1)
+			{
+			if (!cvEx) cvEx = RSQMB_CvKeep.Find('champion_CHextra');   // the setting's object kept (RSQ, work order item 3)
+			ch_extra = cvEx ? cvEx.GetInt() : 0;
+			}
 		}
 
 	override void WorldThingSpawned(WorldEvent e)
@@ -276,7 +281,7 @@ class champion_Handler : EventHandler
 
 	override void WorldTick()
 		{
-		if (level.maptime % TICRATE == 1) champion_ReadOptions(false);
+		if (level.maptime % TICRATE == 1 && champion_OptMoved()) champion_ReadOptions(false);
 		if (ldqMo.Size()) LdPass();
 		}
 
@@ -357,6 +362,54 @@ class champion_Handler : EventHandler
 			if ((lf & LDQ_ADDITIVE) != 0) { if (!mo) { LdDrop(k); k--; } continue; }
 			if ((lf & LDQ_GIVEN) != 0 || !mo || now - ldqT0[k] >= 106) { LdDrop(k); k--; }
 			}
+		}
+
+	// SETTINGS READ WHEN THEY CHANGE (RSQ, work order item 3). champion_ReadOptions asked for 40-odd settings by name
+	// once a second and wrote every answer down again, changed or not. The engine does not tell a script when a setting
+	// moves, so once a second is still when it is noticed: but the look is now one pass over the settings' kept objects
+	// (found once a session or load), and the read itself runs only when one of them holds another value than last time.
+	// With Champions' Debug on the read runs every second as before (it prints a line each time).
+	static const name champion_OptVars[] =
+		{
+		'champion_Colours', 'champion_Icons', 'champion_Particles', 'champion_Bundles', 'champion_Mutations',
+		'champion_MissileColours', 'champion_BloodColours', 'champion_friendlies', 'champion_ProjectileCreep',
+		'champion_Legendoom', 'rsqmb_ldl', 'champion_Dormant', 'champion_Booster', 'LD_legendarynightmare',
+		'champion_IconScale', 'champion_IconAlpha', 'champion_IceColour', 'champion_debug_forced', 'champion_Debug'
+		};
+	transient Array<name> optNm;
+	transient Array<CVar> optCv;
+	transient Array<double> optWas;
+	transient CVar cvOver, cvLeg;      // Champion Chance override and LegenDoom Compatibility: asked at every monster's spawn
+
+	bool champion_OptMoved()
+		{
+		if (!optNm.Size())
+			{
+			for (int i = 0; i < champion_OptVars.Size(); i++) optNm.Push(champion_OptVars[i]);
+			for (int i = 0; i < champion_WeightVars_Colours.Size(); i++) optNm.Push(champion_WeightVars_Colours[i]);
+			for (int i = 0; i < champion_WeightVars_Mutations.Size(); i++) optNm.Push(champion_WeightVars_Mutations[i]);
+			for (int i = 0; i < optNm.Size(); i++) { optCv.Push(null); optWas.Push(-87654321.5); }   // no setting holds that: the first look reads
+			}
+		bool moved = false;
+		for (int k = 0; k < optNm.Size(); k++)
+			{
+			CVar cv = optCv[k];
+			if (!cv) { cv = RSQMB_CvKeep.Find(optNm[k]); optCv[k] = cv; }   // not there (LegenDoom's own, without LegenDoom): asked again, as before
+			double v = cv ? cv.GetFloat() : 0;
+			if (v != optWas[k]) { optWas[k] = v; moved = true; }
+			}
+		return moved || champion_Static.champion_ReturnCVAR('champion_Debug') != 0;
+		}
+
+	int champion_OverNow()
+		{
+		if (!cvOver) cvOver = RSQMB_CvKeep.Find('champion_OverrideChance');
+		return cvOver ? cvOver.GetInt() : 0;
+		}
+	int champion_LegNow()
+		{
+		if (!cvLeg) cvLeg = RSQMB_CvKeep.Find('champion_Legendoom');
+		return cvLeg ? cvLeg.GetInt() : 0;
 		}
 
 	// the weights and the forced type, folded into one number that changes when any of them does
@@ -599,7 +652,7 @@ class champion_Handler : EventHandler
 	
 			int sk = G_SkillPropertyInt(SKILLP_ACSReturn);
 			int chance = (4 + (sk*10)) * (sk+1);                                         
-			int or = champion_Static.champion_ReturnCVAR("champion_OverrideChance");
+			int or = champion_OverNow();
 			if(or != -1) { chance = or; } 
 			
 			if(random(0,255) < chance)
@@ -640,7 +693,7 @@ class champion_Handler : EventHandler
 					}
 				}
 				
-			else if (legend && champion_Static.champion_ReturnCVAR("champion_Legendoom"))
+			else if (legend && champion_LegNow())
 				{
 				if(champion_WeightedColours.Size() > 0)
 					{
@@ -737,7 +790,7 @@ class champion_Handler : EventHandler
 		if(info)
 			{
 			string token = 'LDLegendaryMonsterTransformed';
-			if(legend && ld_dormant && champion_Static.champion_ReturnCVAR("champion_Legendoom") && !e.Thing.CountInv(token))
+			if(legend && ld_dormant && champion_LegNow() && !e.Thing.CountInv(token))
 				return;
 				
 			let controller = champion_BaseController(new(info.c));
