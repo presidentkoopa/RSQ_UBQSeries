@@ -71,7 +71,7 @@ class Limb:
 def pose(kind, chestYaw, speed, phase, doing, air=0.0, headYaw=None, headPitch=0.0):
     """the same rules as body.zs Pose, at a settled speed. returns [(piece file, origin, (X,Y,Z), scale, hand frame)]"""
     M = measures(kind); EYE, STRIDE, ps = 41.0, 11.0, 1.2
-    sc = EYE * ps / M["EYEHEIGHT"]
+    sc = EYE * ps / M["EYEHEIGHT"]; M0 = measures(0); hs = EYE * ps / M0["EYEHEIGHT"]      # both wear the first body's hands
     fw = V(cos(chestYaw), sin(chestYaw), 0); lf = V(-fw.y, fw.x, 0); up = V(0, 0, 1)
     gaitAmp = min(speed * 1.5, STRIDE) * sc if air < 0.5 else 0
     run = min(1, max(0, gaitAmp / (STRIDE * sc))); lean = min(7, max(-3, run * 7.0))
@@ -92,11 +92,11 @@ def pose(kind, chestYaw, speed, phase, doing, air=0.0, headYaw=None, headPitch=0
         if doing == 2 and sd == 1 and run < 0.2:
             handAt = sh + (fw * 13.0 + lf * 2.0 - up * 6.0) * sc; hpi = -55.0; fr = 0
         ax, ay, az = AxX(ha, hpi), AxY(ha, hpi, hr), AxZ(ha, hpi, hr)
-        wr = M["Wrist"][sd]; wrist = handAt + (ax * wr.x + ay * wr.y + az * wr.z) * sc
+        wr = M0["Wrist"][sd]; wrist = handAt + (ax * wr.x + ay * wr.y + az * wr.z) * hs
         hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45
         L = Limb(M["ArmL1"][sd], M["ArmL2"][sd], 22.0); L.solve(sh, wrist, hint, sc, 0)
-        kh = M["HandHinge"][sd]; tw = min(120, max(-120, L.handtwist(ax * kh.x + ay * kh.y + az * kh.z))); L.solve(sh, wrist, hint, sc, tw * 0.5)
-        out += [("uarm" + sfx, sh, L.upper, 0), ("farm" + sfx, L.mid, L.lower, 0), ("hand" + sfx, handAt, (ax, ay, az), fr)]
+        kh = M0["HandHinge"][sd]; tw = min(120, max(-120, L.handtwist(ax * kh.x + ay * kh.y + az * kh.z))); L.solve(sh, wrist, hint, sc, tw * 0.5)
+        out += [("uarm" + sfx, sh, L.upper, 0), ("farm" + sfx, L.mid, L.lower, 0), (("gaunt" if kind else "hand") + sfx, handAt, (ax, ay, az), fr, hs)]
         joints["sh%d" % sd], joints["el%d" % sd], joints["wr%d" % sd] = sh, L.mid, L.end
     way = fw
     for sd in (0, 1):
@@ -118,10 +118,11 @@ def draw(img, ox, kind, title, **kw):
     pieces, sc, J = pose(kind, 0.0, **kw)
     for view, vx in ((0, ox), (1, ox + 170)):       # 0 from its right side (x forward to the right), 1 from the front
         d.line([(vx - 70, 330), (vx + 70, 330)], fill=(90, 90, 90))
-        for name, at, (X, Y, Z), fr in pieces:
-            col = COL[name.split("_")[0]]
+        for pc in pieces:
+            name, at, (X, Y, Z), fr = pc[:4]; psc = pc[4] if len(pc) > 4 else sc
+            col = COL[name.split("_")[0].replace("gaunt", "hand")]
             for p in md3(folder + name + ".md3", fr):
-                w = at + (X * p.x + Y * p.y + Z * p.z) * sc
+                w = at + (X * p.x + Y * p.y + Z * p.z) * psc
                 px = vx + (w.x if view == 0 else -w.y) * 5.0; py = 330 - w.z * 5.0
                 img.putpixel((int(px), int(py)), col) if 0 <= px < img.width and 0 <= py < img.height else None
     d.text((ox - 60, 8), title, fill=(255, 255, 255)); d.text((ox - 60, 340), "from its right", fill=(160, 160, 160)); d.text((ox + 120, 340), "from the front", fill=(160, 160, 160))

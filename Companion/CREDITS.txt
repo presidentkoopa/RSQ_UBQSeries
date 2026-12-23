@@ -16,7 +16,10 @@ WHAT THIS PK3 SHIPS, AND WHOSE IT IS
   lillwasa
       The second body (models/rsqco/dg/*.md3, doomguy.png): Doomguy, the classic marine, a Valve Source player
       model by lillwasa, from RS_Avatar (models/avatars/lillwasa_doomguy). RS_Avatar records nothing further about
-      where it was shared. His gloves are Forge2's (github.com/presidentkoopa/Forge2).
+      where it was shared.
+      His hands here are the first body's gauntlets in his own green, and his sleeves have a wrist in them: made by
+      tools/wear_avatar.py with RSQ_VanillaDoomGuns' avatar/dg_hands.py and avatar/solid.py, as on the avatar the
+      owner wears (models/rsqco/dg/gaunt_*.md3, rsqav_dg.png).
   The finger poses (frames of the hand models)
       The FBX hand's, as pose data only: hand_final.fbx out of RS_Avatar (from the archived DXR repo; its own
       author and licence were never recorded), through Forge2.

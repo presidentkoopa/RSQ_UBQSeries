@@ -1,9 +1,9 @@
-# HANDOFF: RSQ Companion, 2026-12-23 06:40. In the series, on main. RSQ Avatar's body, seen in the game on the rig. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 06:45. In the series, on main. RSQ Avatar's body, seen in the game on the rig. Not worn
 
 **NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** Every run of the rig, a compile
 check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was named.
 **Granted:** compile and boot checks of a few seconds (04:19). **06:24: "you are clear to do batched rig checks, if you
-ned more than ten tell me"**: batches of rig checks, up to ten; more than ten, tell him first. Used since: 4 (06:30).
+ned more than ten tell me"**: batches of rig checks, up to ten; more than ten, tell him first. Used since: 5 (06:45).
 Spent and gone: one 24-map sweep, about 20 scenario runs. The 298-map sweep was offered and never granted.
 
 **What this is, his words, 05:17: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"**
@@ -22,9 +22,8 @@ beside it. This file is the current state; a lane reads it first. One file, over
 ## THE BODY IS RSQ AVATAR'S. This lane got it wrong first; do not repeat it
 He said Avatar in his first message. This lane put the body last and gave him a sprite as Test 1. 05:57: "i thoguith we
 were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `zscript/rsqco/body.zs`.
-- `tools/wear_avatar.py` READS `Avatar/` and writes into `Companion/` only: both bodies' fifteen rigid MD3 pieces
-  (`models/rsqco/av`, `dg`), `MODELDEF.txt`, and Avatar's limb maths and measures as RSQCO_ names (`gen_avatar.zs`).
-  Run it again when Avatar's models or maths change. It was run against Avatar at `e885f121d`.
+- `tools/wear_avatar.py` READS `Avatar/` and writes into `Companion/` only: both bodies' fifteen MD3 pieces (`models/rsqco`), `MODELDEF.txt`, and Avatar's limb maths and measures as RSQCO_ names (`gen_avatar.zs`). Run it again when Avatar changes (last: `e885f121d`).
+- **Doomguy's hands (his word 06:34: "my avatar of that same model ha sfixed hands why doesn't he"):** the avatar he wears gets them when a gun pack is built (RSQ_VanillaDoomGuns `avatar/dg_hands.py`, `solid.py`), not from `Avatar/models`. `wear_avatar.py` now runs those two tools: the first body's gauntlets in his green, a 3 cm wrist in his sleeves. Seen on the rig.
 - A pose is where the hands and feet should be; the limbs are solved every tic (no drawn frames). Today: stands and
   breathes, walks and runs with arms swinging, legs tucked in the air, head turns to him, a hand up while it waits.
 - Options > RSQ Companion > Body: The Other One (whichever marine he is not wearing in Avatar), Marine, Doomguy, Flat.

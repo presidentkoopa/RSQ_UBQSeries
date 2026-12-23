@@ -3,7 +3,7 @@
 A second marine who goes through the map with you, for stock QuestZDoom 17.3. He wears RSQ Avatar's body: fifteen
 pieces, arms and legs worked out every tic, no drawn frames.
 
-<p align="center"><img src="renders/first_look.png" alt="The companion in the game: Doomguy, standing in a doorway of Doom II MAP01" width="420"></p>
+<p align="center"><img src="renders/first_look.png" alt="The companion in the game: Doomguy, with the gauntlets, on Doom II MAP01" width="420"></p>
 
 **[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod.
 

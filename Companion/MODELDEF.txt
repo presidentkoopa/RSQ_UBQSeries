@@ -301,46 +301,6 @@ Model RSQCO_FArmL
 	FrameIndex RQCD A 0 0
 }
 
-Model RSQCO_HandR
-{
-	Path "models/rsqco/dg"
-	Model 0 "hand_r.md3"
-	Skin 0 "doomguy.png"
-	Scale 1.0 1.0 1.0
-	USEACTORPITCH
-	USEACTORROLL
-	CORRECTPIXELSTRETCH
-	NOPERPIXELLIGHTING
-	FrameIndex RQCD A 0 0
-	FrameIndex RQCD B 0 1
-	FrameIndex RQCD C 0 2
-	FrameIndex RQCD D 0 3
-	FrameIndex RQCD E 0 4
-	FrameIndex RQCD F 0 5
-	FrameIndex RQCD G 0 6
-	FrameIndex RQCD H 0 7
-}
-
-Model RSQCO_HandL
-{
-	Path "models/rsqco/dg"
-	Model 0 "hand_l.md3"
-	Skin 0 "doomguy.png"
-	Scale 1.0 1.0 1.0
-	USEACTORPITCH
-	USEACTORROLL
-	CORRECTPIXELSTRETCH
-	NOPERPIXELLIGHTING
-	FrameIndex RQCD A 0 0
-	FrameIndex RQCD B 0 1
-	FrameIndex RQCD C 0 2
-	FrameIndex RQCD D 0 3
-	FrameIndex RQCD E 0 4
-	FrameIndex RQCD F 0 5
-	FrameIndex RQCD G 0 6
-	FrameIndex RQCD H 0 7
-}
-
 Model RSQCO_ThighR
 {
 	Path "models/rsqco/dg"
@@ -417,4 +377,44 @@ Model RSQCO_FootL
 	CORRECTPIXELSTRETCH
 	NOPERPIXELLIGHTING
 	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_HandR
+{
+	Path "models/rsqco/dg"
+	Model 0 "gaunt_r.md3"
+	Skin 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+	FrameIndex RQCD B 0 1
+	FrameIndex RQCD C 0 2
+	FrameIndex RQCD D 0 3
+	FrameIndex RQCD E 0 4
+	FrameIndex RQCD F 0 5
+	FrameIndex RQCD G 0 6
+	FrameIndex RQCD H 0 7
+}
+
+Model RSQCO_HandL
+{
+	Path "models/rsqco/dg"
+	Model 0 "gaunt_l.md3"
+	Skin 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+	FrameIndex RQCD B 0 1
+	FrameIndex RQCD C 0 2
+	FrameIndex RQCD D 0 3
+	FrameIndex RQCD E 0 4
+	FrameIndex RQCD F 0 5
+	FrameIndex RQCD G 0 6
+	FrameIndex RQCD H 0 7
 }

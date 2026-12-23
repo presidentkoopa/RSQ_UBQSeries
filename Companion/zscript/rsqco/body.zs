@@ -171,6 +171,7 @@ class RSQCO_Body play
 		double ps = level.pixelstretch;
 		if (ps < 0.1) ps = 1.2;
 		double sc = EYE * ps / RSQCO_B.EyeHeight(kind);         // model units to visual units
+		double hs = EYE * ps / RSQCO_C.EYEHEIGHT;               // the same for the hands, which are the first body's on both
 
 		// ---- how it moved since last tic
 		Vector3 moved = begun ? m.pos - lastAt : (0, 0, 0);
@@ -252,18 +253,20 @@ class RSQCO_Body play
 			Vector3 ax = RSQCO_M.AxX(ha, hpi);
 			Vector3 ay = RSQCO_M.AxY(ha, hpi, hr);
 			Vector3 az = RSQCO_M.AxZ(ha, hpi, hr);
-			Vector3 wr = RSQCO_B.Wrist(kind, sd);
-			Vector3 wrist = handAt + (ax * wr.x + ay * wr.y + az * wr.z) * sc;
+			// BOTH MARINES WEAR THE FIRST BODY'S HANDS: Doomguy's are its gauntlets in his green, as on the avatar the owner wears
+			// (tools/wear_avatar.py). So the wrist's place in the hand, its hinge and the hand's size are the first body's.
+			Vector3 wr = RSQCO_C.Wrist(sd);
+			Vector3 wrist = handAt + (ax * wr.x + ay * wr.y + az * wr.z) * hs;
 			Vector3 hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45;      // elbows out and back
 			arm[sd].Solve(sh, wrist, hint, sc, 0);
-			Vector3 kh = RSQCO_B.HandHinge(kind, sd);
+			Vector3 kh = RSQCO_C.HandHinge(sd);
 			double tw = clamp(arm[sd].HandTwist(ax * kh.x + ay * kh.y + az * kh.z), -120.0, 120.0);
 			arm[sd].Solve(sh, wrist, hint, sc, tw * 0.5);       // the forearm turns half way to its hand
 
 			Place(m, sd == 0 ? P_UARM_R : P_UARM_L, sh, arm[sd].upper.angle, arm[sd].upper.pitch, arm[sd].upper.roll, sc, ps);
 			Place(m, sd == 0 ? P_FARM_R : P_FARM_L, arm[sd].mid, arm[sd].lower.angle, arm[sd].lower.pitch, arm[sd].lower.roll, sc, ps);
 			int ph_ = sd == 0 ? P_HAND_R : P_HAND_L;
-			Place(m, ph_, handAt, ha, hpi, hr, sc, ps);
+			Place(m, ph_, handAt, ha, hpi, hr, hs, ps);
 			if (part[ph_] != null) part[ph_].frame = fingers;
 		}
 

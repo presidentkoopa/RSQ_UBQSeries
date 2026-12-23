@@ -13,8 +13,14 @@ What it makes, all of it marked as made by this tool:
   models/rsqco/av, .../dg       the fifteen rigid MD3 pieces and the skin of each body, copied as they are
   sprites/RQCAA0.png, RQCDA0.png  the clear pixel a piece stands on (an actor with no sprite is never drawn)
 
+DOOMGUY'S HANDS (owner 2026-12-23 06:34: "my avatar of that same model ha sfixed hands why doesn't he"). The avatar he wears gets
+its Doomguy hands when a gun pack is built, not from Avatar/models: RSQ_VanillaDoomGuns avatar/dg_hands.py puts the first body's
+gauntlets on him in his own green, and avatar/solid.py puts a wrist in his sleeve. Avatar/models/rsqavdg still holds the bare
+fingerless-glove hands. This tool does what that build does, with that repo's own two tools: the first body's hand pieces
+(gaunt_r.md3, gaunt_l.md3) wearing rsqav_dg.png, and the 3 cm wrist in farm_l.md3 and farm_r.md3.
+
 Run it again whenever Avatar's models, maths or measures change:
-  python3 tools/wear_avatar.py [--avatar ../Avatar]
+  python3 tools/wear_avatar.py [--avatar ../Avatar] [--guns <RSQ_VanillaDoomGuns>]
 """
 import argparse
 import os
@@ -73,8 +79,17 @@ def zclass(text, name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--avatar", default=os.path.join(COMP, "..", "Avatar"))
+    ap.add_argument("--guns", default="")
     a = ap.parse_args()
     av = os.path.abspath(a.avatar)
+    guns = ""
+    for g in [a.guns, os.path.join(COMP, "..", "..", "rsq_vanilladoomguns"), os.path.join(COMP, "..", "..", "RSQ_VanillaDoomGuns"),
+              "/home/claude/presidentkoopa/rsq_vanilladoomguns"]:
+        if g and os.path.exists(os.path.join(g, "avatar", "dg_hands.py")) and os.path.exists(os.path.join(g, "avatar", "solid.py")):
+            guns = os.path.abspath(g)
+            break
+    if not guns:
+        sys.exit("wear_avatar: RSQ_VanillaDoomGuns (avatar/dg_hands.py, avatar/solid.py) was not found; give --guns. STOP: tell the owner.")
     for need in ["MODELDEF.txt", "MODELDEF.rsqavdg", "zscript/rsqav/math.zs", "zscript/rsqav/consts.zs",
                  "zscript/rsqav/consts_doomguy.zs", "sprites/RQAVA0.png"]:
         if not os.path.exists(os.path.join(av, need)):
@@ -117,7 +132,40 @@ def main():
                     copied += 1
             body = re.sub(r'Path[ \t]+"[^"]+"', 'Path "models/rsqco/%s"' % folder, body)
             body = re.sub(r"(FrameIndex[ \t]+)%s\b" % theirs, r"\1" + ours, body)
+            if folder == "dg" and piece in ("HandR", "HandL"):
+                continue                                    # his hands are the gauntlets, below
             md.append("Model RSQCO_%s\n{%s}\n" % (piece, body))
+        if folder == "av":
+            first_hands = {p: got[p] for p in ("HandR", "HandL")}
+        else:
+            # ---- Doomguy's hands and wrists, as RSQ_VanillaDoomGuns' build dresses the avatar he wears
+            sys.path.insert(0, os.path.join(guns, "avatar"))
+            import dg_hands
+            import solid
+            for side in ("r", "l"):
+                shutil.copyfile(os.path.join(av, "models", "rsqav", "hand_%s.md3" % side), os.path.join(dst, "gaunt_%s.md3" % side))
+                os.remove(os.path.join(dst, "hand_%s.md3" % side))
+                copied += 1
+            # where the hand pieces take their colour on the first body's picture (measured from their own UVs: x 358..824, y 226..417),
+            # wider than dg_hands' own box, which is for the gauntlets on the guns
+            dg_hands.BOX = (340, 216, 840, 432)
+            dg_hands.recolour(os.path.join(av, "models", "rsqav", "rsqav.png"), os.path.join(av, "models", "rsqavdg", "doomguy.png"),
+                              os.path.join(dst, "rsqav_dg.png"))
+            copied += 1
+            for piece, side in (("HandR", "r"), ("HandL", "l")):
+                body = first_hands[piece]
+                body = re.sub(r'Path[ \t]+"[^"]+"', 'Path "models/rsqco/dg"', body)
+                body = body.replace('"hand_%s.md3"' % side, '"gaunt_%s.md3"' % side).replace('"rsqav.png"', '"rsqav_dg.png"')
+                body = re.sub(r"(FrameIndex[ \t]+)RQAV\b", r"\1" + ours, body)
+                assert "gaunt_" in body and "rsqav_dg.png" in body and ours in body, body
+                md.append("Model RSQCO_%s\n{%s}\n" % (piece, body))
+            cz = read(os.path.join(av, "zscript/rsqav/consts_doomguy.zs"))
+            l2 = float(re.search(r"return ([\d.]+);", cz[cz.index("double ArmL2("):]).group(1))
+            eye = float(re.search(r"EYEHEIGHT = ([\d.]+)", cz).group(1))
+            for f in ("farm_l.md3", "farm_r.md3"):
+                fp = os.path.join(dst, f)
+                data = solid.wrist(open(fp, "rb").read(), os.path.join(dst, "doomguy.png"), l2, 3.0 / (165.0 / eye))
+                open(fp, "wb").write(data)
     with open(os.path.join(COMP, "MODELDEF.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(md))
 
@@ -143,7 +191,7 @@ def main():
     with open(os.path.join(COMP, "zscript", "rsqco", "gen_avatar.zs"), "w", encoding="utf-8") as f:
         f.write(text)
 
-    print("wear_avatar: Avatar at %s" % (rev or "?"))
+    print("wear_avatar: Avatar at %s; Doomguy's hands and wrists by %s/avatar" % (rev or "?", guns))
     print("wear_avatar: %d files copied into models/rsqco, %d MODELDEF blocks, gen_avatar.zs %d lines"
           % (copied, len(PIECES) * len(BODIES), text.count("\n") + 1))
 
