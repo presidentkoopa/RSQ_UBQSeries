@@ -121,6 +121,10 @@ OptionMenu "RSENV_Options"
 	Option "Open Windows", "rsenv_windows", "OnOff"
 	// tip: Doom II's 30th-anniversary palette over the whole view. Costs a little on Quest while it is on.
 	Option "30th Anniversary Palette", "rsenv_palette", "OnOff"
+	// tip: Bright things glow more. The picture is changed only for the engine's Bloom to take its glow from, then put back, so the glow grows and the rest stays. Engine Bloom must be on. Set how much with the three Bloom Boost sliders in Test and Debug: at their defaults it changes nothing and costs nothing. Was the Bloom Boost mod.
+	Option "Bloom Boost", "rsenv_bloom", "OnOff"
+	// tip: The game engine's own glow round bright things. Bloom Boost works on this glow and does nothing while it is off.
+	Option "Engine Bloom", "gl_bloom", "OnOff"
 	StaticText " "
 	StaticText "Ambience", "Gold"
 	// tip: Rooms, liquids, skies and decorations hum, drip and burn.
@@ -150,7 +154,7 @@ OptionMenu "RSENV_Options"
 	// tip: Animated skies: the day's own sky and a storm's sky at its peak. Always puts the day's sky up even with the map's own time.
 	Option "Weather Skies", "rsenv_weather_skies", "RSENV_Skies", "rsenv_weather"
 	StaticText " "
-	// tip: The palette's strength, liquid pops, the ambient voices, the weather's amount, size, light and volumes, buttons to see each effect now, and the debug log.
+	// tip: The palette's strength, Bloom Boost's sliders, liquid pops, the ambient voices, the weather's amount, size, light and volumes, buttons to see each effect now, and the debug log.
 	Submenu "Test and Debug", "RSENV_Test"
 	// tip: Puts every RSQ Environment setting back to its default. Asks first.
 	RSENVResetAll "Reset All", "Reset all RSQ Environment settings?"
@@ -163,6 +167,14 @@ OptionMenu "RSENV_Test"
 	StaticText "World", "Gold"
 	// tip: How strongly the 30th-anniversary palette colors the view.
 	Slider "Palette Strength", "rsenv_palette_amt", 0.1, 1.0, 0.05, 2, "rsenv_palette"
+	// tip: Bloom Boost: how the picture's brightness curve is bent for the glow. 1 leaves it as it is.
+	Slider "Bloom Boost Gamma", "rsenv_bloom_gamma", 0.45, 2.2, 0.1, 2, "rsenv_bloom"
+	// tip: Bloom Boost: how much stronger bright things are made for the glow, in percent. 100 leaves them as they are; higher glows more.
+	Slider "Bloom Boost Contrast", "rsenv_bloom_contrast", 50, 200, 0.1, 1, "rsenv_bloom"
+	// tip: Bloom Boost: lifts or lowers the whole picture for the glow. 0 leaves it as it is.
+	Slider "Bloom Boost Brightness", "rsenv_bloom_bright", -50, 50, 10, 1, "rsenv_bloom"
+	// tip: How strong the game engine's own glow is.
+	Slider "Engine Bloom Amount", "gl_bloom_amount", 0, 4, 0.1, 2, "gl_bloom"
 	// tip: Bubbles a second popping on lava, nukage and slime near you; 0 for none.
 	Slider "Liquid Pops", "rsenv_pops", 0, 16, 1, 0, "rsenv_world"
 	StaticText " "

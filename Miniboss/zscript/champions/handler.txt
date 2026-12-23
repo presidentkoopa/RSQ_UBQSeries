@@ -44,6 +44,7 @@ class champion_CHExtraIcon : Actor
 class champion_CHExtra : EventHandler
 	{
 	bool ch_extra;
+	transient CVar cvEx;
 	
 	override void WorldLoaded(WorldEvent e)
 		{
@@ -52,7 +53,11 @@ class champion_CHExtra : EventHandler
 	// RSQ (2026-12-07): read again once a second, so Colourblind Icons changed mid-map (or after a load) holds now
 	override void WorldTick()
 		{
-		if (level.maptime % TICRATE == 1) ch_extra = champion_Static.champion_ReturnCVAR("champion_CHextra");
+		if (level.maptime % TICRATE == 1)
+			{
+			if (!cvEx) cvEx = RSQMB_CvKeep.Find('champion_CHextra');   // the setting's object kept (RSQ, work order item 3)
+			ch_extra = cvEx ? cvEx.GetInt() : 0;
+			}
 		}
 
 	override void WorldThingSpawned(WorldEvent e)
@@ -276,7 +281,135 @@ class champion_Handler : EventHandler
 
 	override void WorldTick()
 		{
-		if (level.maptime % TICRATE == 1) champion_ReadOptions(false);
+		if (level.maptime % TICRATE == 1 && champion_OptMoved()) champion_ReadOptions(false);
+		if (ldqMo.Size()) LdPass();
+		}
+
+	// LEGENDARIES IN ONE PASS (RSQ, work order item 3; codereads/Miniboss.md step 2). His champion_LDoomDelayer was one
+	// thinker on every counting monster, asking "has LegenDoom made you legendary yet?" each tic for 3 seconds (for the
+	// whole map with LegenDoom's Legendaries Over Time). The watchers are rows here and the question is asked in ONE loop
+	// a tic. It works the same with LegenDoom 3.0 loaded and with the built-in Lite: both are seen by the token, as before.
+	//   WHEN   his watcher looked in the thinkers' turn of tics t0 .. t0+105 (t0 = the later of its spawn tic and tic 3).
+	//          The engine calls WorldTick BEFORE the thinkers' turn, so this pass looks at the start of tics t0+1 ..
+	//          t0+106: it sees everything his look saw, and makes the Champion at most one tic later than he did.
+	//   WHAT   the same: the record given and set whenever the token is there, the controller made once (LDQ_GIVEN),
+	//          the row dropped once given, once the monster is gone, or after its 106 looks; never dropped with
+	//          Legendaries Over Time (his watcher stayed too), but for a monster that is gone (his did nothing then).
+	//   SAVES  the rows are in the save with this handler. A watcher in an OLDER save hands itself to LdAdd (delayer.txt).
+	const LDQ_COLOURS = 1; const LDQ_ICONS = 2; const LDQ_PARTICLES = 4; const LDQ_BUNDLES = 8;
+	const LDQ_DORMANT = 16; const LDQ_BOOST = 32; const LDQ_ADDITIVE = 64; const LDQ_GIVEN = 128;
+	Array<Actor> ldqMo;
+	Array<class<Thinker> > ldqCol;
+	Array<int> ldqId, ldqFlags, ldqMutCh, ldqMut, ldqT0;
+	Array<double> ldqScale, ldqAlpha;
+	transient class<Inventory> ldqTok;
+	transient bool ldqTokGot;
+
+	void LdAdd(Actor mo, class<Thinker> col, int id, int flags, int mutCh, int mut, double iscale, double ialpha, int born)
+		{
+		if (!mo || !col) return;
+		ldqMo.Push(mo); ldqCol.Push(col); ldqId.Push(id); ldqFlags.Push(flags); ldqMutCh.Push(mutCh); ldqMut.Push(mut);
+		ldqScale.Push(iscale); ldqAlpha.Push(ialpha);
+		ldqT0.Push(max(born, 3));
+		}
+
+	private void LdDrop(int k)
+		{
+		ldqMo.Delete(k); ldqCol.Delete(k); ldqId.Delete(k); ldqFlags.Delete(k); ldqMutCh.Delete(k); ldqMut.Delete(k);
+		ldqScale.Delete(k); ldqAlpha.Delete(k); ldqT0.Delete(k);
+		}
+
+	private void LdPass()
+		{
+		if (!ldqTokGot) { ldqTokGot = true; string ldtoken = "LDLegendaryMonsterToken"; ldqTok = ldtoken; }
+		int now = level.time;
+		for (int k = 0; k < ldqMo.Size(); k++)
+			{
+			if (now <= ldqT0[k]) continue;                    // his first look was in tic t0's own turn: seen from t0+1
+			Actor mo = ldqMo[k];
+			int lf = ldqFlags[k];
+			if (mo && ldqTok && mo.CountInv(ldqTok))
+				{
+				mo.A_GiveInventory("champion_PersistentInfo");
+				let info = champion_PersistentInfo(mo.FindInventory("champion_PersistentInfo"));
+				if (info)
+					{
+					info.c = ldqCol[k];
+					info.i = ldqId[k];
+					}
+				// (his watcher made a controller here every look, given or not: one made after the first had no monster,
+				// did nothing and removed itself on its first tic (baseclass.txt Tick). Only the one that counts is made.)
+				champion_BaseController controller = null;
+				if ((lf & LDQ_GIVEN) == 0) controller = champion_BaseController(new(ldqCol[k]));
+				if (controller)
+					{
+					controller.champion       = mo;
+					controller.colours        = (lf & LDQ_COLOURS) != 0;
+					controller.icons          = (lf & LDQ_ICONS) != 0;
+					controller.particles      = (lf & LDQ_PARTICLES) != 0;
+					controller.bundles        = (lf & LDQ_BUNDLES) != 0;
+					controller.mutationchance = ldqMutCh[k];
+					controller.mutation       = ldqMut[k];
+					controller.legend         = true;
+					controller.ld_dormant     = (lf & LDQ_DORMANT) != 0;
+					controller.ld_boost       = (lf & LDQ_BOOST) != 0;
+					controller.icon_scale     = ldqScale[k];
+					controller.icon_alpha     = ldqAlpha[k];
+					lf |= LDQ_GIVEN;
+					ldqFlags[k] = lf;
+					}
+				}
+			if ((lf & LDQ_ADDITIVE) != 0) { if (!mo) { LdDrop(k); k--; } continue; }
+			if ((lf & LDQ_GIVEN) != 0 || !mo || now - ldqT0[k] >= 106) { LdDrop(k); k--; }
+			}
+		}
+
+	// SETTINGS READ WHEN THEY CHANGE (RSQ, work order item 3). champion_ReadOptions asked for 40-odd settings by name
+	// once a second and wrote every answer down again, changed or not. The engine does not tell a script when a setting
+	// moves, so once a second is still when it is noticed: but the look is now one pass over the settings' kept objects
+	// (found once a session or load), and the read itself runs only when one of them holds another value than last time.
+	// With Champions' Debug on the read runs every second as before (it prints a line each time).
+	static const name champion_OptVars[] =
+		{
+		'champion_Colours', 'champion_Icons', 'champion_Particles', 'champion_Bundles', 'champion_Mutations',
+		'champion_MissileColours', 'champion_BloodColours', 'champion_friendlies', 'champion_ProjectileCreep',
+		'champion_Legendoom', 'rsqmb_ldl', 'champion_Dormant', 'champion_Booster', 'LD_legendarynightmare',
+		'champion_IconScale', 'champion_IconAlpha', 'champion_IceColour', 'champion_debug_forced', 'champion_Debug'
+		};
+	transient Array<name> optNm;
+	transient Array<CVar> optCv;
+	transient Array<double> optWas;
+	transient CVar cvOver, cvLeg;      // Champion Chance override and LegenDoom Compatibility: asked at every monster's spawn
+
+	bool champion_OptMoved()
+		{
+		if (!optNm.Size())
+			{
+			for (int i = 0; i < champion_OptVars.Size(); i++) optNm.Push(champion_OptVars[i]);
+			for (int i = 0; i < champion_WeightVars_Colours.Size(); i++) optNm.Push(champion_WeightVars_Colours[i]);
+			for (int i = 0; i < champion_WeightVars_Mutations.Size(); i++) optNm.Push(champion_WeightVars_Mutations[i]);
+			for (int i = 0; i < optNm.Size(); i++) { optCv.Push(null); optWas.Push(-87654321.5); }   // no setting holds that: the first look reads
+			}
+		bool moved = false;
+		for (int k = 0; k < optNm.Size(); k++)
+			{
+			CVar cv = optCv[k];
+			if (!cv) { cv = RSQMB_CvKeep.Find(optNm[k]); optCv[k] = cv; }   // not there (LegenDoom's own, without LegenDoom): asked again, as before
+			double v = cv ? cv.GetFloat() : 0;
+			if (v != optWas[k]) { optWas[k] = v; moved = true; }
+			}
+		return moved || champion_Static.champion_ReturnCVAR('champion_Debug') != 0;
+		}
+
+	int champion_OverNow()
+		{
+		if (!cvOver) cvOver = RSQMB_CvKeep.Find('champion_OverrideChance');
+		return cvOver ? cvOver.GetInt() : 0;
+		}
+	int champion_LegNow()
+		{
+		if (!cvLeg) cvLeg = RSQMB_CvKeep.Find('champion_Legendoom');
+		return cvLeg ? cvLeg.GetInt() : 0;
 		}
 
 	// the weights and the forced type, folded into one number that changes when any of them does
@@ -364,13 +497,47 @@ class champion_Handler : EventHandler
 			}
 		}
 		
+	// RSQ, POWERS AS BITS: which of the seven tokens a missile's shooter is asked for it holds, from one walk of its
+	// inventory. A bit is set as CountInv answered above 0: that very class, with an amount. LegenDoom's token is found by
+	// name (no such class without LegenDoom or Lite's own: the bit stays clear, as CountInv answered 0).
+	const PB_INFO = 1;
+	const PB_LD = 2;
+	const PB_DGREEN = 4;
+	const PB_WHITE = 8;
+	const PB_CLONE = 16;
+	const PB_YELLOW = 32;
+	const PB_TITAN = 64;
+	private transient class<Inventory> pbC[7];
+	private transient bool pbGot;
+	int PowerBits(Actor a)
+		{
+		if (!pbGot)
+			{
+			pbGot = true;
+			static const Name PBN[] = { 'champion_PersistentInfo', 'LDLegendaryMonsterTransformed', 'champion_DarkGreenToken', 'champion_WhiteToken', 'champion_CloneToken', 'champion_YellowToken', 'champion_TitanToken' };
+			for (int k = 0; k < 7; k++) { class<Inventory> pcl = PBN[k]; pbC[k] = pcl; }
+			}
+		int bits = 0;
+		for (Inventory it = a.Inv; it; it = it.Inv)
+			{
+			if (it.Amount <= 0) continue;
+			let cl = it.GetClass();
+			for (int k = 0; k < 7; k++) if (pbC[k] && cl == pbC[k]) { bits |= 1 << k; break; }
+			}
+		return bits;
+		}
+
 	Override void WorldThingSpawned(WorldEvent e)
 		{
 		if (!e.Thing) return;   // RSQ (2026-11-23): another mod's handler, running before this one inside RSQ Miniboss, may have removed it (VM abort, line 331)
+		// RSQ, POWERS AS BITS (work order item 3; codereads/Miniboss.md step 4): a missile asked its shooter for up to seven
+		// tokens by text, each a text-to-class lookup and a walk of the inventory. One walk of the shooter's inventory says
+		// which of them it holds (PowerBits); every test below reads that. The tokens are still given as before.
+		int pb = (e.Thing.bMISSILE && e.Thing.Target) ? PowerBits(e.Thing.Target) : 0;
 		// (performance, 2026-11-27) this runs for every actor spawned in the game: the option switches
 		// (missilecolour, creepyMissiles, off by default) are read before the shooter's inventory is walked.
 		// All the tests are plain reads, so the order changes nothing.
-		if(e.Thing && e.Thing.bMISSILE && missilecolour && e.Thing.Target && e.Thing.Target.CountInv("champion_PersistentInfo"))
+		if(e.Thing && e.Thing.bMISSILE && missilecolour && e.Thing.Target && (pb & PB_INFO) != 0)
 			{
 			
 			if(e.Thing.Target.Health < 1) 
@@ -384,7 +551,7 @@ class champion_Handler : EventHandler
 				
 			
 			string token = "LDLegendaryMonsterTransformed";
-			if(ld_dormant && !e.Thing.Target.CountInv(token))
+			if(ld_dormant && (pb & PB_LD) == 0)
 				return;
 				
 			let info = champion_PersistentInfo(e.Thing.Target.FindInventory("champion_PersistentInfo"));
@@ -400,46 +567,46 @@ class champion_Handler : EventHandler
 				}
 			}
 		
-		if(e.Thing.bMISSILE && creepyMissiles && e.Thing.Target && e.Thing.Target.CountInv("champion_DarkGreenToken"))
+		if(e.Thing.bMISSILE && creepyMissiles && e.Thing.Target && (pb & PB_DGREEN) != 0)
 			{
 			string token = "LDLegendaryMonsterTransformed";
-			if(ld_dormant && !e.Thing.Target.CountInv(token))
+			if(ld_dormant && (pb & PB_LD) == 0)
 				return;
 				
-			class<inventory> creeper = (e.Thing.Target.CountInv(token))? 'champion_RedMissileCreep' : 'champion_DarkGreenMissileCreep';
+			class<inventory> creeper = ((pb & PB_LD) != 0)? 'champion_RedMissileCreep' : 'champion_DarkGreenMissileCreep';
 			e.Thing.GiveInventory(creeper,1);
 			}
 			
-		if(e.Thing.bMISSILE && creepyMissiles && e.Thing.Target && e.Thing.Target.CountInv("champion_WhiteToken"))
+		if(e.Thing.bMISSILE && creepyMissiles && e.Thing.Target && (pb & PB_WHITE) != 0)
 			{
 			string token = "LDLegendaryMonsterTransformed";
-			if(ld_dormant && !e.Thing.Target.CountInv(token))
+			if(ld_dormant && (pb & PB_LD) == 0)
 				return;
 				
 			e.Thing.GiveInventory("champion_WhiteMissileCreep",1);
 			}
 		
-		if(e.Thing && e.Thing.bMISSILE && e.Thing.Target && e.Thing.Target.CountInv("champion_CloneToken"))
+		if(e.Thing && e.Thing.bMISSILE && e.Thing.Target && (pb & PB_CLONE) != 0)
 			{
 			e.Thing.Scale.X = e.Thing.scale.y = e.Thing.Scale.y * 0.75;
 			e.Thing.A_Scalevelocity(0.75);
 			}
 		
-		if(e.Thing && e.Thing.bMISSILE && e.Thing.Target && e.Thing.Target.CountInv("champion_YellowToken"))
+		if(e.Thing && e.Thing.bMISSILE && e.Thing.Target && (pb & PB_YELLOW) != 0)
 			{
 			string token = "LDLegendaryMonsterTransformed";
-			if(ld_dormant && !e.Thing.Target.CountInv(token))
+			if(ld_dormant && (pb & PB_LD) == 0)
 				return;
 			
 			double factor = 1.5;
 			if(ld_boost)
-				factor = e.Thing.Target.CountInv(token)? 2.0 : 1.5;
+				factor = ((pb & PB_LD) != 0)? 2.0 : 1.5;
 				
 			e.Thing.A_ScaleVelocity(factor);
 			}
 			
 		// Triple-split projectiles for titans mutations.
- 		if(e.Thing && e.Thing.bMISSILE && !e.Thing.CountInv("champion_TitanToken") && e.Thing.Target && e.Thing.Target.CountInv("champion_TitanToken") )
+ 		if(e.Thing && e.Thing.bMISSILE && !e.Thing.CountInv("champion_TitanToken") && e.Thing.Target && (pb & PB_TITAN) != 0 )
 			{
 			let mislx = e.Thing.SpawnMissileAngleZSpeed (	e.Thing.Pos.z, 
 															e.Thing.GetClassName(),
@@ -485,7 +652,7 @@ class champion_Handler : EventHandler
 	
 			int sk = G_SkillPropertyInt(SKILLP_ACSReturn);
 			int chance = (4 + (sk*10)) * (sk+1);                                         
-			int or = champion_Static.champion_ReturnCVAR("champion_OverrideChance");
+			int or = champion_OverNow();
 			if(or != -1) { chance = or; } 
 			
 			if(random(0,255) < chance)
@@ -526,32 +693,18 @@ class champion_Handler : EventHandler
 					}
 				}
 				
-			else if (legend && champion_Static.champion_ReturnCVAR("champion_Legendoom"))
+			else if (legend && champion_LegNow())
 				{
 				if(champion_WeightedColours.Size() > 0)
 					{
 					int i = random(0,champion_WeightedColours.Size()-1);
-					let delayer = new("champion_LDoomDelayer");
-					if(delayer)
-						{
-						delayer.holder 			= e.Thing;
-						delayer.champColor		= champion_WeightedColours[i];
-						delayer.controllerID	= champion_ControllerID(champion_WeightedColours[i].GetClassName());
-						
-						delayer.colours			= colours;
-						delayer.icons 			= icons;
-						delayer.particles 		= particles;
-						delayer.bundles 		= bundles;
-						delayer.mutationchance 	= mutationchance;
-						//delayer.mutation		= -1;
-						delayer.ld_dormant		= ld_dormant;
-						delayer.ld_boost 		= ld_boost;
-						delayer.ld_additive		= ld_additive;
-						
-						delayer.icon_scale		= icon_scale;
-						delayer.icon_alpha		= icon_alpha;
-						delayer.mutation 		= champion_doMutation(e.Thing, champion_WeightedColours[i]);
-						}
+					// RSQ (work order item 3, "legendaries in one pass"): his watcher object (champion_LDoomDelayer, one
+					// thinker a monster) is a row in this handler's list now, walked once a tic by LdPass below. The same
+					// draws in the same order (the color above, the mutation here), the same settings kept as they stand now.
+					int lf = (colours ? LDQ_COLOURS : 0) | (icons ? LDQ_ICONS : 0) | (particles ? LDQ_PARTICLES : 0) | (bundles ? LDQ_BUNDLES : 0)
+						| (ld_dormant ? LDQ_DORMANT : 0) | (ld_boost ? LDQ_BOOST : 0) | (ld_additive ? LDQ_ADDITIVE : 0);
+					LdAdd(e.Thing, champion_WeightedColours[i], champion_ControllerID(champion_WeightedColours[i].GetClassName()), lf,
+						mutationchance, champion_doMutation(e.Thing, champion_WeightedColours[i]), icon_scale, icon_alpha, level.time);
 					}
 				}
 			}
@@ -637,7 +790,7 @@ class champion_Handler : EventHandler
 		if(info)
 			{
 			string token = 'LDLegendaryMonsterTransformed';
-			if(legend && ld_dormant && champion_Static.champion_ReturnCVAR("champion_Legendoom") && !e.Thing.CountInv(token))
+			if(legend && ld_dormant && champion_LegNow() && !e.Thing.CountInv(token))
 				return;
 				
 			let controller = champion_BaseController(new(info.c));

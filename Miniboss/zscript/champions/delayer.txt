@@ -18,7 +18,6 @@ class champion_LDoomDelayer : thinker {
    
    bool given; //This is new.
    int waited; // RSQ 2026-12-08: tics looked so far (see Tick)
-   transient class<Inventory> tokCls; transient bool tokLooked; // RSQ 2026-12-22: the token's class, found once (see Tick)
    
    double icon_scale;
    double icon_alpha;
@@ -30,50 +29,18 @@ class champion_LDoomDelayer : thinker {
    bool ld_boost;
    bool ld_additive;
    
+   // RSQ (work order item 3, "legendaries in one pass"): no watcher is made any more. The watch is a row in
+   // champion_Handler's list (handler.txt LdAdd / LdPass), one loop a tic for every monster. This class stays for
+   // the saves that hold one: a watcher loaded from an older save hands its row over on its first tic and goes.
    override void Tick() {
       super.Tick();
-      
-      if (level.time >= 3) {
-         // RSQ (2026-12-22): the token's class is found from its name once for each watcher, not every tic it looks (a
-         // watcher sits on every counting monster for the first 3 seconds of a map). The same question, the same answer.
-         if (!tokLooked) { tokLooked = true; string ldtoken = "LDLegendaryMonsterToken"; tokCls = ldtoken; }
-         if (holder && tokCls && holder.CountInv(tokCls)) {
-            holder.A_GiveInventory("champion_PersistentInfo");
-            let info = champion_PersistentInfo(holder.FindInventory("champion_PersistentInfo"));
-            
-            if (info) {
-               info.c = champColor;
-               info.i = controllerID;
-            }
-            
-            let controller = champion_BaseController(new(champColor));
-            if (controller && !given) { //So it can't activate if already given.
-               controller.champion         = holder;
-               
-               controller.colours         = colours;
-               controller.icons         = icons;
-               controller.particles      = particles;
-               controller.bundles         = bundles;
-               controller.mutationchance   = mutationchance;
-               controller.mutation         = mutation;
-               controller.legend         = true;
-               controller.ld_dormant      = ld_dormant;
-               controller.ld_boost         = ld_boost;
-               
-               controller.icon_scale      = icon_scale;
-               controller.icon_alpha      = icon_alpha;
-               
-               given = true; //Set to given to make sure the base controller is only instantiated once!
-            }
-         }
-      if(ld_additive)
-         return;
-         
-         // RSQ 2026-12-08: the built-in LegenDoom Lite picks its legendaries at tic 1, or tic 5 with a compat on
-         // (ldlite.zs RSQMB_LDLHandler); one look at tic 3 missed the late ones. Keep looking for 3 seconds.
-         if (given || !holder || ++waited > 105) self.Destroy();
-         return;
+      let h = champion_Handler(EventHandler.Find("champion_Handler"));
+      if (h && holder && champColor) {
+         int lf = (colours ? champion_Handler.LDQ_COLOURS : 0) | (icons ? champion_Handler.LDQ_ICONS : 0) | (particles ? champion_Handler.LDQ_PARTICLES : 0) | (bundles ? champion_Handler.LDQ_BUNDLES : 0)
+            | (ld_dormant ? champion_Handler.LDQ_DORMANT : 0) | (ld_boost ? champion_Handler.LDQ_BOOST : 0) | (ld_additive ? champion_Handler.LDQ_ADDITIVE : 0) | (given ? champion_Handler.LDQ_GIVEN : 0);
+         // the looks it has left: it had made "waited" of its 106
+         h.LdAdd(holder, champColor, controllerID, lf, mutationchance, mutation, icon_scale, icon_alpha, level.time - waited);
       }
+      self.Destroy();
    }
 }
-

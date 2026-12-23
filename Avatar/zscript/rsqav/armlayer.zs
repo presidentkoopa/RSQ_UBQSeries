@@ -88,6 +88,7 @@ class RSQAV_ArmNow play
 	int frame, frameF;
 	bool braced;                         // the gun is steadied with this hand
 	bool own;                            // a steadied gun that has not got this hand: the body's own is drawn, on its own controller
+	bool plain;                          // ... and it is the set's own free hand, drawn just where the engine had it (handler.zs KeptHand)
 	Vector3 pAt, pX, pY, pZ;            // where: its place (cm) and its axes in that controller's frame
 	double pK;                           // what its model is scaled by (tools/armlayer.py)
 	Weapon skinOn; int skinKey;          // the picture last given, and to which weapon (skins.zs)
@@ -198,6 +199,15 @@ class RSQAV_ArmNow play
 		[uT, uR] = Turn(sh, hinge, hinge cross u, -u, c, cx, cy, cz);
 		[fT, fR] = Turn(wrist + fo * (l2 * (cuff0 + (cuff1 - cuff0) * f) - b2 * drawnF), h2, h2 cross fo, -fo, c, cx, cy, cz);
 		if (!own) return;
+		if (plain)
+		{
+			// As PlaceOther below. The engine mirrors what the LEFT hand holds (hw_vrmodes.cpp 468, a weapon without NOAUTOREVERSE), so the set's
+			// free hand, a Scale -1 1 1 model, is drawn unmirrored in a left hand; here it rides the main controller, and its block has Scale 1 1 1.
+			Vector3 kx = hx, ky = hy;
+			if (left) { kx = -hx; ky = -hy; }
+			[hT, hR] = Turn(h, kx, ky, hz, c, cx, cy, cz);
+			return;
+		}
 		// the hand is a right hand's model too, but its left one is mirrored side to side, where the arm's pieces are along the hinge
 		Vector3 px = hx * pX.x + hy * pX.y + hz * pX.z, py = hx * pY.x + hy * pY.y + hz * pY.z;
 		Vector3 pz = hx * pZ.x + hy * pZ.y + hz * pZ.z;
@@ -273,10 +283,10 @@ class RSQAV_ArmNow play
 
 	// the arm carried by the body's own pieces, on the main controller: the other arm while the gun is steadied (`piece` null: a gun has the hand), and
 	// both arms where no weapon can carry them (own.zs ArmPieces)
-	static void ByPieces(PlayerInfo p, int body, int hand, Actor upper, Actor fore, Actor piece, int fr, int frF, int pose)
+	static void ByPieces(PlayerInfo p, int body, int hand, Actor upper, Actor fore, Actor piece, int fr, int frF, int pose, Name pic = 'None', int picFrame = 0)
 	{
 		Layer(p, FIRST + hand * 2, upper, RSQAV_B.Layer(body, 0, hand > 0), fr);
 		Layer(p, FIRST + hand * 2 + 1, fore, RSQAV_B.Layer(body, 1, hand > 0), frF);
-		if (hand) Layer(p, HAND_LAYER, piece, RSQAV_B.Layer(body, 2, true), pose);
+		if (hand) Layer(p, HAND_LAYER, piece, pic != 'None' ? pic : RSQAV_B.Layer(body, 2, true), pic != 'None' ? picFrame : pose);
 	}
 }

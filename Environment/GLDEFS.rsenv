@@ -8,3 +8,25 @@ HardwareShader PostProcess scene
 	Texture RSEnvLUT "graphics/rsenv/RSENVLUT.png"
 	Uniform float rsenvPalAmt = cvar rsenv_palette_amt
 }
+
+// RSEnv -- Bloom Boost, built in (owner 2026-12-22; bloom.zs has the switch). The two passes and their targets are Bloom
+// Boost's own: one before the engine's bloom, one on the finished scene. Both are off until bloom.zs turns them on, which it
+// does only while Bloom Boost and the engine's bloom are on AND a slider is off its default: at the defaults the two passes
+// change nothing, and an enabled pass costs a full-screen pass per eye (hw_postprocess.cpp:905-919).
+HardwareShader PostProcess beforebloom
+{
+	Name "RSEnv_BloomPre"
+	Shader "shaders/rsenv/bloom_pre.fp" 330
+	Uniform float rsenvBloomGamma = cvar rsenv_bloom_gamma
+	Uniform float rsenvBloomContrast = cvar rsenv_bloom_contrast
+	Uniform float rsenvBloomBright = cvar rsenv_bloom_bright
+}
+
+HardwareShader PostProcess scene
+{
+	Name "RSEnv_BloomPost"
+	Shader "shaders/rsenv/bloom_post.fp" 330
+	Uniform float rsenvBloomGamma = cvar rsenv_bloom_gamma
+	Uniform float rsenvBloomContrast = cvar rsenv_bloom_contrast
+	Uniform float rsenvBloomBright = cvar rsenv_bloom_bright
+}

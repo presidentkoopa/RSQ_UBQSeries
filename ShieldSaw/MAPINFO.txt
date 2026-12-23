@@ -1,4 +1,4 @@
 GameInfo
 {
-	AddEventHandlers = "SSQ_HandSync", "SSQ_Handler", "SSQ_OffFlick", "SSQ_ThrowSampler"
+	AddEventHandlers = "SSQ_HandSync", "SSQ_Handler", "SSQ_MissileEar", "SSQ_OffFlick", "SSQ_ThrowSampler"
 }

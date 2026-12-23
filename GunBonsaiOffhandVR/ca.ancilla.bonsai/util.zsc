@@ -6,6 +6,15 @@
 // #namespace TFLV;
 // #debug off;
 
+// RSQ PATCH: "is this class a dying body", kept by the class's name number (IsDyingBody below). A Service: rows only.
+// Written without Map (Gun Bonsai's scripts are compiled as ZScript 2.5; RSQGS_CvKeep, settings.zsc, is the pattern): two
+// classes on one slot, the last one asked stays and the other is worked out again. It stands in this file because Gun
+// Bonsai's scripts are compiled before the patch's (rsq/) and cannot name a class of theirs.
+class RSQGB_BodyKeep : Service {
+  Name nm[1024];
+  int yes[1024];     // 0 not asked, 1 no, 2 yes
+}
+
 class TFLV_Util : Object {
   static string DebugTag(Actor act) {
     if (!act) return "null";
@@ -37,8 +46,21 @@ class TFLV_Util : Object {
   // own -- crawling, burning, slumped, a last stand -- which dies again later. It is always +ISMONSTER -COUNTKILL (the
   // kill was counted on the real monster) and named for what it is (82 such classes in brutal22test6, 34 in XMVE).
   // RSQ Monsters' escorts are -COUNTKILL too but named for their family, so they are not matched: they are real fights.
+  // DYING-BODY NAMES KEPT PER CLASS (RSQ, work order item 9; codereads/GunBonsaiVR.md step 7): the answer hangs on the
+  // class alone, so it is kept by the class's name number (RSQGB_BodyKeep, above) instead of read from the
+  // letters of the class and every class under it at each ask.
   static bool IsDyingBody(Actor a) {
     if (!a || !a.bISMONSTER || a.bCOUNTKILL) return false;
+    let k = RSQGB_BodyKeep(Service.Find("RSQGB_BodyKeep"));
+    if (!k) return DyingClass(a);
+    Name cn = a.GetClassName();
+    int h = int(cn) & 1023;
+    if (k.yes[h] && k.nm[h] == cn) return k.yes[h] == 2;
+    bool dy = DyingClass(a);
+    k.nm[h] = cn; k.yes[h] = dy ? 2 : 1;
+    return dy;
+  }
+  static bool DyingClass(Actor a) {
     for (class<Object> c = a.GetClass(); c && c != 'Actor'; c = c.GetParentClass()) {
       String n = c.GetClassName();
       n = n.MakeLower();

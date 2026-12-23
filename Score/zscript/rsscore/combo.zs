@@ -119,30 +119,38 @@ class RS_ComboLedger : EventHandler
 
 	static RS_ComboLedger Get() { return RS_ComboLedger(EventHandler.Find("RS_ComboLedger")); }
 
-	override void WorldThingDamaged(WorldEvent e)
+	// every change to the runs counts here: a kill record keeps what it read while this stands still (event.zs)
+	transient int rev;
+	// the head check, found once for this map's ledger (it was found by name twice a blow)
+	private transient RS_ScoreHead m_hc;
+	private transient bool m_hcGot;
+	private RS_ScoreHead HeadCheck() { if (!m_hcGot) { m_hcGot = true; m_hc = RS_ScoreHead.Get(); } return m_hc; }
+
+	// THE BLOW, from RS_ScoreHandler's one hook (work order item 4; event.zs RS_Blow). The same tests in the same order.
+	void ScBlow(RS_Blow b)
 	{
-		let v = e.Thing;
-		if (!v || !v.bIsMonster || v.player) return;
-		let src = e.DamageSource;
-		if (!src || !src.player) return;
+		let v = b.v;
+		if (!v || !b.mon || v.player) return;
+		let src = b.src;
+		if (!b.byPlayer) return;
 		// [11-09 head shots] the head check's own head-damage blow belongs to the blow that earned it (head.zs): it is
 		// not a blow of its own (it would split the run and count a second hit)
-		let hc = RS_ScoreHead.Get();
+		let hc = HeadCheck();
 		if (hc && hc.IsOwnBlow()) return;
-		int pn = src.PlayerNumber();
+		int pn = b.pn;
 		Poll(v, pn);
-		String tool = RS_Tool.Classify(v, e.Inflictor, src, e.DamageType, e.DamageFlags);
-		Touch(v, pn, tool, level.maptime, CondOf(v, src, e.DamageType, e.Inflictor));
+		String tool = RS_Tool.Classify(v, b.inf, src, b.dt, b.flags);
+		Touch(v, pn, tool, level.maptime, CondOf(v, src, b.dt, b.inf));
 		// a grenade's blast carries the throw's facts (RSQGN_Service, 11-03): tags on the run
-		if (RS_Tool.Prefix(tool) == "grenade" && e.Inflictor)
+		if (RS_Tool.Prefix(tool) == "grenade" && b.inf)
 		{
-			if (RS_Svc.Int(RS_Svc.GRENADE, "teeth", 0, e.Inflictor) == 1) Touch(v, pn, "teeth", level.maptime);
-			if (RS_Svc.Int(RS_Svc.GRENADE, "skeet", 0, e.Inflictor) == 1) Touch(v, pn, "skeet", level.maptime);
-			if (RS_Svc.Int(RS_Svc.GRENADE, "impact", 0, e.Inflictor) == 1) Touch(v, pn, "impact", level.maptime);
-			if (RS_Svc.Int(RS_Svc.GRENADE, "cooked", 0, e.Inflictor) >= 35) Touch(v, pn, "cooked", level.maptime);
+			if (RS_Svc.Int(RS_Svc.GRENADE, "teeth", 0, b.inf) == 1) Touch(v, pn, "teeth", level.maptime);
+			if (RS_Svc.Int(RS_Svc.GRENADE, "skeet", 0, b.inf) == 1) Touch(v, pn, "skeet", level.maptime);
+			if (RS_Svc.Int(RS_Svc.GRENADE, "impact", 0, b.inf) == 1) Touch(v, pn, "impact", level.maptime);
+			if (RS_Svc.Int(RS_Svc.GRENADE, "cooked", 0, b.inf) >= 35) Touch(v, pn, "cooked", level.maptime);
 		}
 		// Switcharoo (bonuses.zs): the gun that fired, read off the blow (BD22 VR's guns never call the old door)
-		if (tool.Left(3) == "gun" || tool == "rig.draw") RS_ScoreTracker.NoteFire(src, e.Inflictor);
+		if (tool.Left(3) == "gun" || tool == "rig.draw") RS_ScoreTracker.NoteFire(src, b.inf);
 	}
 
 	// the facts about this blow a pattern step may ask for
@@ -157,7 +165,7 @@ class RS_ComboLedger : EventHandler
 		{
 			// [11-09 head shots] Score's own head check (head.zs) judged this very blow just before (it runs first):
 			// every monster, BD, ColorfulHell or a pack's
-			let hc = RS_ScoreHead.Get();
+			let hc = HeadCheck();
 			int hv = hc ? hc.VerdictOf(v, inf) : -2;
 			if (hv == RS_ScoreHead.HV_HEAD) c |= C_HEAD;
 		}
@@ -176,6 +184,7 @@ class RS_ComboLedger : EventHandler
 
 	private void Drop(int k)
 	{
+		rev++;
 		eV.Delete(k); ePn.Delete(k); eFirst.Delete(k); eLast.Delete(k); eTool.Delete(k); eCond.Delete(k); eTags.Delete(k); eHits.Delete(k); eBlowCond.Delete(k); eBlowTic.Delete(k);
 	}
 
@@ -191,6 +200,7 @@ class RS_ComboLedger : EventHandler
 	void Touch(Actor v, int pn, String tool, int tic, int cond = 0)
 	{
 		if (!v || tool == "") return;
+		rev++;
 		tool = RS_Tool.Canon(tool);
 		int j = LastOf(v, pn);
 		if (RS_Tool.IsTag(tool))
@@ -245,6 +255,7 @@ class RS_ComboLedger : EventHandler
 
 	private void AddTag(int k, String tag)
 	{
+		rev++;
 		if (RS_Tool.HasTag(eTags[k], tag)) return;
 		eTags[k] = eTags[k] == "" ? tag : eTags[k] .. "," .. tag;
 	}
@@ -255,6 +266,7 @@ class RS_ComboLedger : EventHandler
 	void Note(Actor v, int pn, String tool, int tic)
 	{
 		if (!v || tool == "" || tic < level.maptime - KEEP) return;
+		rev++;
 		int last = LastOf(v, pn);
 		int same = -1;
 		for (int k = eV.Size() - 1; k >= 0; k--) if (eV[k] == v && ePn[k] == pn && eTool[k] == tool) { same = k; break; }
@@ -284,6 +296,7 @@ class RS_ComboLedger : EventHandler
 
 	private void Append(Actor v, int pn, String tool, int tic, int at, int cond)
 	{
+		rev++;
 		if (eV.Size() >= MAXE) { Drop(0); at = max(0, at - 1); }
 		at = clamp(at, 0, eV.Size());
 		eV.Insert(at, v); ePn.Insert(at, pn); eTool.Insert(at, tool); eFirst.Insert(at, tic); eLast.Insert(at, tic);
@@ -304,18 +317,99 @@ class RS_ComboLedger : EventHandler
 		// tools.zs Classify, and the Whip's Ground Crack is a touch.)
 		int t;
 		// the saber: the Force pull, the grip held now, its block and its parry
-		t = AskSaber("pulled", v);
-		if (t >= 0) Note(v, pn, "force.pull", now - t);
-		if (AskSaber("gripped", v) == 1) Note(v, pn, "force.grip", now);
-		t = AskSaber("blocked", v);
-		if (t >= 0) Note(v, pn, "saber.block", now - t);
-		t = AskSaber("perfect", v);
-		if (t >= 0) Note(v, pn, "saber.parry", now - t);
+		if (ToldBy(0))
+		{
+			// it TELLS (TOLD, NOT ASKED, below): the same four answers from what it told, in the same order
+			t = ToldSince(TK_SAB_PULL, v, 70);
+			if (t >= 0) Note(v, pn, "force.pull", now - t);
+			if (ToldSince(TK_SAB_GRIP, v, 1) >= 0) Note(v, pn, "force.grip", now);
+			t = ToldSince(TK_SAB_BLOCK, v, KEEP);
+			if (t >= 0) Note(v, pn, "saber.block", now - t);
+			t = ToldSince(TK_SAB_PERFECT, v, KEEP);
+			if (t >= 0) Note(v, pn, "saber.parry", now - t);
+		}
+		else
+		{
+			t = AskSaber("pulled", v);
+			if (t >= 0) Note(v, pn, "force.pull", now - t);
+			if (AskSaber("gripped", v) == 1) Note(v, pn, "force.grip", now);
+			t = AskSaber("blocked", v);
+			if (t >= 0) Note(v, pn, "saber.block", now - t);
+			t = AskSaber("perfect", v);
+			if (t >= 0) Note(v, pn, "saber.parry", now - t);
+		}
 		// the ShieldSaw's block and its perfect block
-		t = RS_Melee.AskShield("blocked", v);
-		if (t >= 0) Note(v, pn, "shield.block", now - t);
-		t = RS_Melee.AskShield("perfect", v);
-		if (t >= 0) Note(v, pn, "shield.perfect", now - t);
+		if (ToldBy(1))
+		{
+			t = ToldSince(TK_SH_BLOCK, v, KEEP);
+			if (t >= 0) Note(v, pn, "shield.block", now - t);
+			t = ToldSince(TK_SH_PERFECT, v, KEEP);
+			if (t >= 0) Note(v, pn, "shield.perfect", now - t);
+		}
+		else
+		{
+			t = RS_Melee.AskShield("blocked", v);
+			if (t >= 0) Note(v, pn, "shield.block", now - t);
+			t = RS_Melee.AskShield("perfect", v);
+			if (t >= 0) Note(v, pn, "shield.perfect", now - t);
+		}
+	}
+
+	// TOLD, NOT ASKED (owner's answer 2026-12-23 00:50 EST; codereads/Score.md step 4). Poll above asked the saber four
+	// questions and the shield two about every monster a player struck, once a tic, to hear "no" nearly every time. The
+	// saber and the shield can now TELL when one of those things happens (RS_ScoreService "told.saber" / "told.shield":
+	// the word, the monster), say hello at least every 35 tics, and tell a grip every tic it holds. What they told is
+	// kept here with its tic, and Poll reads it in place of asking once that mod (a) first told more than KEEP tics ago,
+	// the longest any of the answers reaches back, so nothing from before the telling is missed, and (b) was heard from in
+	// the last 70 tics. Else it asks as before: an older saber or shield never tells, and is asked for good.
+	// Saved with the ledger, so a load changes nothing.
+	enum ETold { TK_SAB_BLOCK, TK_SAB_PERFECT, TK_SAB_PULL, TK_SAB_GRIP, TK_SH_BLOCK, TK_SH_PERFECT }
+	Array<Actor> tsV;
+	Array<int> tsKind, tsTic;
+	int tsFrom0, tsFrom1;      // the tic a mod first told, plus one (0: never). 0 the saber, 1 the shield
+	int tsHello0, tsHello1;    // the tic it was last heard from
+	int Told(int mod, String what, Actor mo)
+	{
+		int now = level.maptime;
+		if (mod == 0) { if (tsFrom0 == 0) tsFrom0 = now + 1; tsHello0 = now; }
+		else { if (tsFrom1 == 0) tsFrom1 = now + 1; tsHello1 = now; }
+		if (!mo) return 1;
+		int kind = -1;
+		if (mod == 0)
+		{
+			if (what == "blocked") kind = TK_SAB_BLOCK;
+			else if (what == "perfect") kind = TK_SAB_PERFECT;
+			else if (what == "pulled") kind = TK_SAB_PULL;
+			else if (what == "gripped") kind = TK_SAB_GRIP;
+		}
+		else
+		{
+			if (what == "blocked") kind = TK_SH_BLOCK;
+			else if (what == "perfect") kind = TK_SH_PERFECT;
+		}
+		if (kind < 0) return -1;
+		for (int i = 0; i < tsV.Size(); i++) if (tsV[i] == mo && tsKind[i] == kind) { tsTic[i] = now; return 1; }
+		for (int i = tsV.Size() - 1; i >= 0; i--) if (!tsV[i] || now - tsTic[i] > KEEP) { tsV.Delete(i); tsKind.Delete(i); tsTic.Delete(i); }
+		if (tsV.Size() >= 256) { tsV.Delete(0); tsKind.Delete(0); tsTic.Delete(0); }
+		tsV.Push(mo); tsKind.Push(kind); tsTic.Push(now);
+		return 1;
+	}
+	private bool ToldBy(int mod)
+	{
+		int from = mod == 0 ? tsFrom0 : tsFrom1;
+		int hello = mod == 0 ? tsHello0 : tsHello1;
+		int now = level.maptime;
+		return from > 0 && now - (from - 1) > KEEP && now >= hello && now - hello <= 70;
+	}
+	private int ToldSince(int kind, Actor mo, int keep)
+	{
+		for (int i = 0; i < tsV.Size(); i++)
+			if (tsV[i] == mo && tsKind[i] == kind)
+			{
+				int t = level.maptime - tsTic[i];
+				return (t >= 0 && t <= keep) ? t : -1;
+			}
+		return -1;
 	}
 
 	static int AskSaber(String request, Actor about)
@@ -355,6 +449,12 @@ class RS_ComboLedger : EventHandler
 	}
 
 	// a tag on the newest run of (v, pn) inside the chain gap
+	// the tags TagNow searches, whole: TagNow(v, pn, tag) is RS_Tool.HasTag(TagsNow(v, pn), tag) (the kill record keeps this)
+	String TagsNow(Actor v, int pn)
+	{
+		int j = LastOf(v, pn);
+		return (j >= 0 && level.maptime - eLast[j] <= CHAIN_GAP) ? eTags[j] : "";
+	}
 	bool TagNow(Actor v, int pn, String tag)
 	{
 		int j = LastOf(v, pn);
@@ -404,7 +504,7 @@ class RS_Combo play
 		ev.chainAsked = true;
 		ev.chain.Clear(); ev.chainIdx.Clear(); ev.chainSpan = 0;
 		if (!ev.killer || ev.killerNum < 0 || !ev.victim) return;
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return;
 		led.Poll(ev.victim, ev.killerNum);
 		led.Chain(ev.victim, ev.killerNum, ev.chain, ev.chainIdx, ev.chainSpan);
@@ -466,7 +566,7 @@ class RS_Combo play
 		[ps, pc, m] = reg.ComboSteps(c);
 		int n = ev.chain.Size();
 		if (pc < 1 || n < 1) return false;
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return false;
 		if (!led.StepOk(ev.chainIdx[n - 1], reg.Step(ps + pc - 1))) return false;
 		used.Push(n - 1);
@@ -645,7 +745,7 @@ class RS_Bonus_Chain : RS_ScoreBonus
 		[ps, pc, m] = reg.ComboSteps(c);
 		int n = ev.chain.Size();
 		if (pc < 1 || n < 1) return false;
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return false;
 		if (!StepAt(led, reg, ev, n - 1, ps + pc - 1)) return false;
 		used.Push(n - 1);

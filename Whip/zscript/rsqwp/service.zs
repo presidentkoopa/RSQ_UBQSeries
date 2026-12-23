@@ -93,8 +93,21 @@ class RSQWP_Events : EventHandler
 		return (d >= 0 && d <= KEEP) ? d : -1;
 	}
 
+	// TOLD, NOT ASKED (owner's answer 2026-12-23 00:50 EST). RSQ Visual Rewards asked the Whip's marker service
+	// (RSQTHP_MarkerWhip, whip.zs) five questions for every bar every fourth tic; since 2026-11-27 every answer is "no".
+	// The Whip says so once a second instead (RSQVR_Service "told.mark": its marker's name, no mark, no monster), and
+	// Visual Rewards stops asking a service it has heard from. An older Visual Rewards does not know the word: it asks
+	// on and is answered as before.
+	private void TellNoMarks()
+	{
+		let it = RSQWP_Lookup.Find("RSQVR_Service");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSQVR_Service') s.GetInt("told.mark", "RSQTHP_MarkerWhip", 0, 0, null);
+	}
+
 	override void WorldTick()
 	{
+		if (level.maptime % 35 == 7) TellNoMarks();
 		if (level.maptime % 35 == 0) Prune();
 	}
 

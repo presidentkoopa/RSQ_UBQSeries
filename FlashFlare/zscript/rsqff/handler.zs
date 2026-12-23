@@ -335,7 +335,22 @@ class RSQFF_Handler : EventHandler
 			[says, at] = RSQFF_Geo.RigTorch(me.mo);
 			menuRigClip = says;
 		}
+		// ONE TIC FOR THE THREE (work order item 15, 2026-12-23; codereads/FlashFlare.md step 6, "three level handlers into
+		// one"): the engine called this handler, then RSQFF_Torches, then RSQFF_Shown, each tic (MAPINFO's order). It calls
+		// this one alone; the other two are called from here, in that order. Each keeps its class, its fields and its other
+		// events (a save holds all three).
+		if (!ffLooked)
+		{
+			ffLooked = true;
+			ffTorches = RSQFF_Torches(EventHandler.Find("RSQFF_Torches"));
+			ffShown = RSQFF_Shown(EventHandler.Find("RSQFF_Shown"));
+		}
+		if (ffTorches) ffTorches.FfTick();
+		if (ffShown) ffShown.FfTick();
 	}
+	transient bool ffLooked;
+	transient RSQFF_Torches ffTorches;
+	transient RSQFF_Shown ffShown;
 	bool menuRigPocket, menuRigClip;
 
 	// the held flare's state against what the hand really holds; the light kept at the drawn burning end

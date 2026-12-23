@@ -89,7 +89,7 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | Test and Debug | (page) | Card details, placement, condition tuning and test logs. |
 | Reset All | (button) | Puts every RSQ Gun Cards setting back to its default. Asks first. |
 
-<details><summary>RSQ Gun Cards: Test And Debug (46 rows)</summary>
+<details><summary>RSQ Gun Cards: Test And Debug (47 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -99,6 +99,7 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | Hide HUD Ammo |  | Removes the ammo count from the status bar, since the cards show it. |
 | **Cards** | | |
 | Gun Bonsai on Card | On | Shows Gun Bonsai's level, XP and upgrades below the Weapon card on the watch. |
+| Whole-Word Labels | On | The wrist card's labels (MAG, RESERVE, KILLS) are one piece each instead of a piece a letter. Same letters. |
 | Both Guns One Card | Off | Puts both guns on the main hand's small card, the off hand's rounds in the small row. |
 | Small Card Colors | Ermac | The small card's colors: Ermac's own or the Wheel's palette. |
 | Small Card Font | JFO | The small card's font: JFO or Ermac's. |

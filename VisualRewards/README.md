@@ -56,6 +56,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 |---|---|---|
 | **HP Bars** | | |
 | HP Bars | On | Health bars over every monster you hit. |
+| Reuse Bar Parts | On | Health bar pieces are kept and reused instead of made new for each hurt monster. Looks the same. |
 | Bar Colors | Classic | The bars' colors, colorblind schemes included. |
 | Bar Size | 0.3 (0.05 to 1) | How big the health bars are. |
 | **Damage Numbers** | | |
@@ -67,7 +68,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Test and Debug | (page) | Every look and number of bars, numbers, bits and banners, and the logs. |
 | Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. Asks first. |
 
-<details><summary>RSQ VisualRewards: Test And Debug (108 rows)</summary>
+<details><summary>RSQ VisualRewards: Test And Debug (109 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -77,6 +78,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Most Bits a Death | 100 | The most bits one death throws. Past it each bit is worth several and drawn bigger: the same reward, fewer objects. |
 | Bits Fly to Me | 2 (0 to 4) | Bits within this many meters fly to you (0 is off). |
 | Bit Sparkle | On | Bits glow, sparkle as they fly to you and pop when you pick them up. |
+| Resting Bits Sleep | On | Reward bits lying still are looked at a few times a second, not every tic. They still glow and fly to you. |
 | Player Level Up | On | The LEVEL UP band when you gain a level. |
 | Weapon Level Up | On | A tag off the gun when a weapon gains a level. |
 | Banners | On | The big banners: REVIVE, -1UP, BOSS DEFEATED!, BOSS WINS!, +1UP. |

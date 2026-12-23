@@ -342,6 +342,21 @@ class RSQML_Hands play
 
 	// the eyes in the map: viewz + the headset's height - the height the engine
 	// built the view from
+	// THE HANDS RECORD, ONE YAW-STEP RECORD A PLAYER (work order item 2; codereads/Melee.md step 1). The punches
+	// (gloves.zs) and the shoves (shove.zs) each kept a record of their own and noted the same pawn's angle into it on
+	// the same tics, so the two held the same steps. This is that one record, noted by whoever asks first in a tic.
+	// NOT in it, because theirs are not the same record: the clubs' (club.zs adds a frame's turn to its own as two
+	// steps), the throw's (its own class) and the gesture reader's (generated, cleared while idle).
+	static RSQML_TurnGuard Turn(PlayerPawn pmo)
+	{
+		let sim = RSQML_Sim.Get();
+		if (!sim || !pmo || !pmo.player) return null;
+		int n = pmo.PlayerNumber();
+		if (n < 0 || n >= MAXPLAYERS) return null;
+		if (!sim.hTurn[n]) sim.hTurn[n] = new('RSQML_TurnGuard');
+		if (sim.hTurnTic[n] != gametic + 1) { sim.hTurnTic[n] = gametic + 1; sim.hTurn[n].Note(pmo.angle); }
+		return sim.hTurn[n];
+	}
 	static Vector3 EyePos(PlayerPawn pmo)
 	{
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
@@ -366,6 +381,28 @@ class RSQML_Sim : StaticEventHandler
 	transient Vector3 readRaw[MAXPLAYERS * 2], readAt[MAXPLAYERS * 2], readHand[MAXPLAYERS * 2];
 	transient double readEye[MAXPLAYERS * 2];
 	transient bool readOk[MAXPLAYERS * 2];
+	RSQML_TurnGuard hTurn[MAXPLAYERS];   // RSQML_Hands.Turn: each player's one yaw-step record
+	int hTurnTic[MAXPLAYERS];
+	// HAND STATE TOLD BY ITS OWNER (work order item 2; codereads/Melee.md step 2). What RSQ Distance Grab's hands carry was
+	// asked of it by name for each hand each tic (barrelaim.zs HeldBarrel, gloves.zs Carrying). A Distance Grab that tells
+	// (hold.zs TellHeld -> service.zs "told.hold") is believed from its first word; until then, and again after every
+	// map start and every load, it is asked as before. The console player's two hands (all Distance Grab answers for).
+	transient Actor toldThing[2];
+	transient bool toldKnown[2];
+	// THE RING, TOLD (work order item 11, 2026-12-23): RSQ Wheel says when its ring opens and closes, and where it stands
+	// once a second (its wr_ring_open.zs tellOpen -> service.zs "told.wheel"). toldWheel: 0 not heard, 1 closed, 2 open;
+	// believed while it was heard within WHEEL_HEARD tics (two of its hellos), else the Wheel is asked as before
+	// (shove.zs Quiet).
+	transient int toldWheel, toldWheelTic;
+	// THE GRAPPLE, TOLD (work order item 17, 2026-12-23): RSQ Grapple says what its hook is doing when it changes and once
+	// a second (its core.zs TellMelee -> service.zs "told.grapple"). toldGrapple: 0 not heard, else 1 + the bits (1 the
+	// hook is working, 2 in the air after a kick-off); for this machine's player, believed as the ring's word is.
+	transient int toldGrapple, toldGrappleTic;
+	bool GrappleTold() { return toldGrapple != 0 && gametic - toldGrappleTic <= WHEEL_HEARD && gametic >= toldGrappleTic; }
+	const WHEEL_HEARD = 70;
+	bool WheelTold() { return toldWheel != 0 && gametic - toldWheelTic <= WHEEL_HEARD && gametic >= toldWheelTic; }
+	override void WorldLoaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; toldWheel = 0; toldGrapple = 0; }
+	override void WorldUnloaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; toldWheel = 0; toldGrapple = 0; }
 	// RSQ Gun Bonsai VR, or null (RSQML.GB): asked again after a second
 	private transient int gbTic;
 	private transient Service gbNow;
@@ -515,12 +552,14 @@ class RSQML_TurnGuard play
 		stepAt[n] = level.maptime;
 		n++;
 		candAt = -1;
+		memoN = 0;
 	}
 
 	void Clear()
 	{
 		n = 0;
 		candAt = -1;
+		memoN = 0;
 		yawHave = false;
 	}
 
@@ -601,10 +640,24 @@ class RSQML_TurnGuard play
 
 	// the turn (degrees) that explains a hand's move from p to c -- both its place round the body's vertical axis, in any
 	// one frame, map units -- or 0: no step kept, or no turn explains it
+	// THE HANDS RECORD, ONE TURN CHECK (work order item 2; codereads/Melee.md step 1: "six turn checks become one"). The
+	// punches and the shoves ask this of the same record (RSQML_Hands.Turn) with the same two places of the same hand in
+	// the same tic: the answer is kept for the tic, by its question. A new yaw step, or Clear, forgets the kept answers.
+	private int memoTic, memoN;
+	private Vector3 memoP[4], memoC[4];
+	private double memoA[4];
 	double Fit(Vector3 p, Vector3 c)
 	{
 		if (!Active())
 			return 0;
+		if (memoTic != level.maptime + 1) { memoTic = level.maptime + 1; memoN = 0; }
+		for (int i = 0; i < memoN; i++) if (memoP[i] == p && memoC[i] == c) return memoA[i];
+		double a = FitNow(p, c);
+		if (memoN < 4) { memoP[memoN] = p; memoC[memoN] = c; memoA[memoN] = a; memoN++; }
+		return a;
+	}
+	private double FitNow(Vector3 p, Vector3 c)
+	{
 		Cands();
 		double raw = (c - p).Length();
 		double best = raw, bestA = 0;

@@ -190,6 +190,13 @@ def build(folder):
         for r in sorted(made):
             z.writestr(r, made[r])
     print('built pk3/%s (%d files)' % (name, len(entries) + len(made)))
+    if folder == 'GunBonsaiOffhandVR':
+        # ONE PACK (owner 2026-12-22): Gun Bonsai itself with this pack laid over it, when his copy of it is in base/
+        gb = os.path.join(src, 'base', 'GunBonsai-0.10.6.pk3')
+        if os.path.isfile(gb):
+            import subprocess
+            subprocess.run([sys.executable, os.path.join(src, 'tools', 'merge_base.py'), gb, out, out + '.tmp'], check=True)
+            os.replace(out + '.tmp', out)
     for rel in CFG_BESIDE.get(folder, []):
         import shutil
         shutil.copyfile(os.path.join(src, rel), os.path.join(OUT, os.path.basename(rel)))

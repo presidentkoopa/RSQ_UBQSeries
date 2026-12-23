@@ -1,5 +1,7 @@
 # RSQ LaserSight: where each README claim comes from
 
+> 2026-12-23: the arc, the spread ring and the learner (`learn.zs`, the `L:` rows; H17, H27, H35, H36, X6 to X8 and the arc halves of W1, X1, X14) were taken out of the mod on the owner's word. Those rows are history.
+
 Commit read: 692b3e53c (2026-11-27). Paths are inside `LaserSight/` unless they start with another mod's folder. `S` is
 `zscript/rsqls/sight.zs`, `B` is `zscript/rsqls/beam.zs`, `L` is `zscript/rsqls/learn.zs`, `H` is
 `zscript/rsqls/hand.zs`, `HD` is `zscript/rsqls/head.zs`, `M` is `zscript/rsqls/muzzles.zs`, `ST` is
@@ -24,8 +26,8 @@ of its function. Rows are numbered in the README's order.
 | H2 | No pose row, so no beam; the dot is still placed | S:928, S:949, S:1007 | DrawHand |
 | H3 | The test: MELEEWEAPON, or CHEATNOTWEAPON and not measured, with Show on Melee off: the hand is not live (beam, dot, arc, ring all hidden) | S:518, S:519, S:649, S:440, CVARINFO.txt:10 | HandLive; WorldTick; HideHand |
 | H3 | A weapon flagged MELEEWEAPON never counts as measured | S:518 | HandLive |
-| H3 | The sabers, the whip and the glove are flagged MELEEWEAPON | QuestSaber/zscript.txt:467, Whip/zscript/rsqwp/weapon.zs:45, Melee/zscript/rsqml/gloves.zs:49 | UBQS_SaberBase, RSQWP_WhipWeapon, RSQ_Glove Default |
-| H3 | The ShieldSaw, the Force hand, the hand grenade and a weapon set's bare hand are flagged CHEATNOTWEAPON | ShieldSaw/zscript/ssq/shield.zs:27, QuestSaber/zscript.txt:6020, Grenade/zscript/rsqgn/weapon.zs:66, weaponsets/WoS_Reloaded/zscript/rsq/hands.zs:281 | SSQ_ShieldSaw, UBQS_ForceHand, RSQGN_Grenade, RSQ_Hands Default |
+| H3 | The sabers, the whip and the glove are flagged MELEEWEAPON | QuestSaber/zscript/ubqs_saber.zs:96, Whip/zscript/rsqwp/weapon.zs:45, Melee/zscript/rsqml/gloves.zs:49 | UBQS_SaberBase, RSQWP_WhipWeapon, RSQ_Glove Default |
+| H3 | The ShieldSaw, the Force hand, the hand grenade and a weapon set's bare hand are flagged CHEATNOTWEAPON | ShieldSaw/zscript/ssq/shield.zs:27, QuestSaber/zscript/ubqs_force.zs:1360, Grenade/zscript/rsqgn/weapon.zs:66, weaponsets/WoS_Reloaded/zscript/rsq/hands.zs:281 | SSQ_ShieldSaw, UBQS_ForceHand, RSQGN_Grenade, RSQ_Hands Default |
 | H4 | No weapon in the hand: not live, before any setting but the hand's own switch is read | S:471 | HandLive |
 | H5 | On a wall: turned to the wall's normal, 0.4 units off it | S:962, S:975, S:976, S:1005 | DrawHand |
 | H5 | On a floor or ceiling: laid flat, 0.3 units off | S:978, S:981, S:983, S:986 | DrawHand |
@@ -113,7 +115,7 @@ of its function. Rows are numbered in the README's order.
 | W2 | The hand's weapon; none: "" | S:1567, S:1568 | GetString |
 | W2 | Brutal Doom's line first, else the console player's beam line; "x y z" | S:1571, S:1572, S:1573, S:1574 | GetString |
 | W3 | The Wheel asks "laser.beam" and hides its own beam on that hand | Wheel/zscript/wheel/wr_q_shim.zs:1365, Wheel/zscript/wheel/wr_q_shim.zs:1328 | wr_VRState.laserBeamOn; WorldTick |
-| W3 | The Wheel asks "laser.line" and points along it | Wheel/zscript/wheel/wr_q_shim.zs:1372, Wheel/zscript/wheel/zscript.zs:8861 | wr_VRState.laserLine; wr_Rig.laserLine |
+| W3 | The Wheel asks "laser.line" and points along it | Wheel/zscript/wheel/wr_q_shim.zs:1372, Wheel/zscript/wheel/wr_inspect.zs:974 | wr_VRState.laserLine; wr_Rig.laserLine |
 | W3 | A hand with no beam answers 0 | S:622, S:657, S:1504 | WorldTick; GetInt |
 | W4 | Distance Grab asks "laser.beam"; its rsqdg_ls_yield (default false) decides | DistanceGrab/zscript/rsqdg/laser.zs:415, DistanceGrab/zscript/rsqdg/laser.zs:403, DistanceGrab/CVARINFO.txt:241 | RSQDG laser LaserOn |
 | W5 | VisualRewards asks "muzzle.at" of services named ...MuzzleService | VisualRewards/pk3/zscript/rsqvr/worldwords.zs:253, VisualRewards/pk3/zscript/rsqvr/worldwords.zs:257 | MuzzleAt |

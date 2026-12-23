@@ -812,6 +812,7 @@ class TFLV_PerPlayerStats : Object play {
   }
 
   void PushProvenance(TFLV_VR_Provenance p) {
+    ++rsqProvRev;   // (the last parent remembered, InheritProvenance)
     if (provenance.size() >= PROV_MAX) {
       // Oldest out. See the comment on PROV_MAX.
       provenance.Delete(0);
@@ -865,11 +866,27 @@ class TFLV_PerPlayerStats : Object play {
   // Try to inherit provenance from whatever caused this actor to exist. A
   // submunition, a fragment, an explosion puff and a minion's attack all point
   // back at their parent through one of these three fields.
+  // RSQ PATCH, THE LAST PARENT REMEMBERED (work order item 9; codereads/GunBonsaiVR.md step 3). A burst of things born of
+  // one shot (a rocket's fragments, a blast's puffs) all name the same parent, and each walked the list of up to 96
+  // recent shots for it, up to three times. The answer for the parent asked about last is kept, and used again only
+  // while the list has not changed (rsqProvRev counts every record added or dropped) and it is the same parent.
+  transient Actor rsqLpCause;
+  transient TFLV_VR_Provenance rsqLpProv;
+  transient int rsqLpRev, rsqProvRev;
+  transient bool rsqLpGot;
+  TFLV_VR_Provenance ParentProvenanceKept(Actor cause) {
+    if (!cause || Weapon(cause)) return null;
+    if (rsqLpGot && rsqLpCause == cause && rsqLpRev == rsqProvRev) return rsqLpProv;
+    let p = FindProvenance(cause);
+    rsqLpGot = true; rsqLpCause = cause; rsqLpRev = rsqProvRev; rsqLpProv = p;
+    return p;
+  }
+
   TFLV_VR_Provenance InheritProvenance(Actor thing) {
     if (!thing) return null;
-    TFLV_VR_Provenance parent = ParentProvenance(thing.target);
-    if (!parent) parent = ParentProvenance(thing.master);
-    if (!parent) parent = ParentProvenance(thing.tracer);
+    TFLV_VR_Provenance parent = ParentProvenanceKept(thing.target);
+    if (!parent) parent = ParentProvenanceKept(thing.master);
+    if (!parent) parent = ParentProvenanceKept(thing.tracer);
 
     if (!parent) {
       // VR PATCH: the same three fields, read for a weapon rather than for a
@@ -916,6 +933,7 @@ class TFLV_PerPlayerStats : Object play {
     for (int i = provenance.size() - 1; i >= 0; --i) {
       let p = provenance[i];
       if (!p || !p.cause || p.IsEmpty() || (tic - p.born) > PROV_MAX_AGE || tic < p.born) {   // 2026-12-12: see dotAge
+        ++rsqProvRev;
         provenance.Delete(i);
       }
     }
@@ -1736,7 +1754,7 @@ class TFLV_PerPlayerStats : Object play {
     // a level change. Start clean rather than carrying dangling records; the
     // worst case is that a shot in flight across the transition goes
     // uncredited, which is far better than crediting the wrong gun.
-    provenance.Clear();
+    provenance.Clear(); ++rsqProvRev;
     upgrades.OnActivate(self, null);
     if (currentEffectGiver) {
       // Player was in the middle of getting a level-up! Reset the effectgiver

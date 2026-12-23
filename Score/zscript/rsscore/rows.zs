@@ -71,7 +71,7 @@ class RS_Rows play
 	static bool ChainTag(RS_ScoreEvent ev, String tag)
 	{
 		RS_Combo.ChainOf(ev);
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return false;
 		for (int k = 0; k < ev.chainIdx.Size(); k++) if (led.TagAt(ev.chainIdx[k], tag)) return true;
 		return false;
@@ -130,6 +130,9 @@ class RS_Row_Shoryuken : RS_ScoreBonus
 	const MULT = 0.3;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Shoryuken"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Shoryuken'; }
+	override String GateTool() const { return "glove.upper"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "glove.upper" ? MULT : 0.0; }
 }
 
@@ -140,6 +143,9 @@ class RS_Row_LiverShot : RS_ScoreBonus
 	const MULT = 0.2;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Liver Shot"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_LiverShot'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_FIST); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!RS_Rows.GloveKill(ev)) return 0.0;
@@ -153,6 +159,9 @@ class RS_Row_GlassJaw : RS_ScoreBonus
 	const MULT = 0.25;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Glass Jaw"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_GlassJaw'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_FIST); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Rows.GloveKill(ev) && RS_Rows.Punch(ev, "punch.height") >= 800) ? MULT : 0.0; }
 }
 
@@ -162,6 +171,9 @@ class RS_Row_Textbook : RS_ScoreBonus
 	const MULT = 0.35;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Textbook"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Textbook'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_FIST); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Rows.GloveKill(ev) && RS_Rows.Punch(ev, "punch.kinds") == 112) ? MULT : 0.0; }
 }
 
@@ -171,6 +183,9 @@ class RS_Row_TripleThreat : RS_ScoreBonus
 	const MULT = 0.5;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Triple Threat"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_TripleThreat'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_FIST); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Rows.GloveKill(ev) && RS_Rows.Punch(ev, "punch.kinds") == 123) ? MULT : 0.0; }
 	override bool Supersedes(RS_ScoreBonus other) const { return other is "RS_Row_Shoryuken" || other is "RS_Row_Textbook"; }
 	override bool BigMoment(RS_ScoreEvent ev, double paid) const { return paid > 0; }
@@ -183,6 +198,9 @@ class RS_Row_DempseyRoll : RS_ScoreBonus
 	const MAXMULT = 0.6;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Dempsey Roll"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_DempseyRoll'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_FIST); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!RS_Rows.GloveKill(ev)) return 0.0;
@@ -197,6 +215,9 @@ class RS_Row_AirCombo : RS_ScoreBonus
 	const MULT = 0.3;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Air Combo"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_AirCombo'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_FIST); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!RS_Rows.GloveKill(ev) || !RS_Melee.Airborne(ev.victim)) return 0.0;
@@ -211,6 +232,9 @@ class RS_Row_Bouncer : RS_ScoreBonus
 	const MULT = 0.3;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Bouncer"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Bouncer'; }
+	override String GateTool() const { return "clearout"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "clearout" ? MULT : 0.0; }
 }
 
@@ -220,6 +244,9 @@ class RS_Row_Release : RS_ScoreBonus
 	const MULT = 0.4;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Release"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Release'; }
+	override String GateTool() const { return "guard.release"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "guard.release" ? MULT : 0.0; }
 }
 
@@ -229,6 +256,9 @@ class RS_Row_Toss : RS_ScoreBonus
 	const MULT = 0.35;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Toss"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Toss'; }
+	override String GateTool() const { return "headlock.throw"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (RS_Rows.Tool(ev) != "headlock.throw") return 0.0;
@@ -242,6 +272,9 @@ class RS_Row_Piledriver : RS_ScoreBonus
 	const MULT = 0.5;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Piledriver"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Piledriver'; }
+	override String GateTool() const { return "headlock.slam"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "headlock.slam" ? MULT : 0.0; }
 	override bool BigMoment(RS_ScoreEvent ev, double paid) const { return paid > 0; }
 }
@@ -252,6 +285,9 @@ class RS_Row_CutLoose : RS_ScoreBonus
 	const MULT = 0.4;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Cut Loose"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_CutLoose'; }
+	override String GateTool() const { return "headlock.launch"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "headlock.launch" ? MULT : 0.0; }
 }
 
@@ -261,6 +297,9 @@ class RS_Row_ButtStroke : RS_ScoreBonus
 	const MULT = 0.3;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Butt Stroke"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_ButtStroke'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_SHOVE); }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Melee.Kind(ev) == RS_Melee.MK_SHOVE ? MULT : 0.0; }
 }
 
@@ -307,6 +346,9 @@ class RS_Row_GiantSlayer : RS_ScoreBonus
 	const BIG = 1.0;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Giant Slayer"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_GiantSlayer'; }
+	override int GateKinds() const { return ~((1 << RS_Melee.MK_NONE) | (1 << RS_Melee.MK_GRENADE) | (1 << RS_Melee.MK_THROW)); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!RS_Rows.MeleeKind(ev)) return 0.0;
@@ -432,6 +474,9 @@ class RS_Row_Lunge : RS_ScoreBonus
 	const MULT = 0.4;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Lunge"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Lunge'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_SABER); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_SABER && RS_Melee.Tagged(ev, "stab.lunge")) ? MULT : 0.0; }
 }
 
@@ -441,6 +486,9 @@ class RS_Row_Impaled : RS_ScoreBonus
 	const MULT = 0.5;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Impaled"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Impaled'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_SABER); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_SABER && RS_Melee.Tagged(ev, "impale")) ? MULT : 0.0; }
 	override bool BigMoment(RS_ScoreEvent ev, double paid) const { return paid > 0; }
 }
@@ -485,6 +533,9 @@ class RS_Row_ShieldDash : RS_ScoreBonus
 	const MULT = 0.4;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Shield Dash"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_ShieldDash'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_BASH); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_BASH && RS_Melee.Tagged(ev, "dash.bash")) ? MULT : 0.0; }
 }
 
@@ -494,6 +545,9 @@ class RS_Row_BitOffMore : RS_ScoreBonus
 	const MULT = 0.5;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Bit Off More"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_BitOffMore'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_GRIND); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_GRIND && RS_Rows.ChainTag(ev, "rev.block")) ? MULT : 0.0; }
 }
 
@@ -504,6 +558,9 @@ class RS_Row_Homecoming : RS_ScoreBonus
 	const MULT = 0.3;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Homecoming"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Homecoming'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_DISC) | (1 << RS_Melee.MK_THROWN); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		int k = RS_Melee.Kind(ev);
@@ -556,6 +613,9 @@ class RS_Row_Cleaver : RS_ScoreBonus
 	const MULT = 0.2;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Cleaver"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Cleaver'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_DISC); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_DISC && RS_Melee.Gibbed(ev.victim) && RS_Melee.Tagged(ev, "cleave.saw")) ? MULT : 0.0; }
 }
 
@@ -583,6 +643,9 @@ class RS_Row_Throwaway : RS_ScoreBonus
 	const EMPTY = 0.2;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Throwaway"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Throwaway'; }
+	override String GateTool() const { return "throw.gun"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (RS_Rows.Tool(ev) != "throw.gun") return 0.0;
@@ -618,6 +681,9 @@ class RS_Row_PinPulled : RS_ScoreBonus
 	const WINDOW = 105;
 	override int Family() const { return FAM_DARING; }
 	override String DisplayName() const { return "Pin Pulled"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_PinPulled'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_GRENADE); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		let k = ev.killer;
@@ -684,6 +750,9 @@ class RS_Row_Cooked : RS_ScoreBonus
 	const MAXMULT = 0.6;
 	override int Family() const { return FAM_DARING; }
 	override String DisplayName() const { return "Cooked"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Cooked'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_GRENADE); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (RS_Melee.Kind(ev) != RS_Melee.MK_GRENADE || !ev.inflictor) return 0.0;
@@ -714,6 +783,9 @@ class RS_Row_Tagged : RS_ScoreBonus
 	const MULT = 0.35;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Tagged"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Tagged'; }
+	override String GateTool() const { return "grenade.frag"; }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Rows.Tool(ev) == "grenade.frag" && RS_Rows.ChainHas(ev, "grenade.sticky")) ? MULT : 0.0; }
 }
 
@@ -738,6 +810,9 @@ class RS_Row_ClusterBomb : RS_ScoreBonus
 	const MULT = 0.25;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Cluster Bomb"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_ClusterBomb'; }
+	override String GateTool() const { return "grenade.cluster"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "grenade.cluster" ? MULT : 0.0; }
 }
 
@@ -747,6 +822,9 @@ class RS_Row_CivilWar : RS_ScoreBonus
 	const MULT = 0.4;
 	override int Family() const { return FAM_EFFICIENCY; }
 	override String DisplayName() const { return "Civil War"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_CivilWar'; }
+	override int GateFlag() const { return GF_TURNCOAT; }
 	override double Evaluate(RS_ScoreEvent ev) { return ev.turncoat ? MULT : 0.0; }
 }
 
@@ -769,6 +847,9 @@ class RS_Row_Barbecue : RS_ScoreBonus
 	const MULT = 0.25;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Barbecue"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Barbecue'; }
+	override String GateTool() const { return "grenade.fire"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "grenade.fire" ? MULT : 0.0; }
 }
 
@@ -808,11 +889,14 @@ class RS_Row_DoubleTap : RS_ScoreBonus
 	const MULT = 0.2;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Double Tap"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_DoubleTap'; }
+	override String GateTool() const { return "gun.pistol"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (RS_Rows.Tool(ev) != "gun.pistol") return 0.0;
 		RS_Combo.ChainOf(ev);
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		int n = ev.chainIdx.Size();
 		if (!led || n < 1) return 0.0;
 		int k = ev.chainIdx[n - 1];
@@ -828,6 +912,9 @@ class RS_Row_HandCannon : RS_ScoreBonus
 	const SLUG = 0.3;
 	override int Family() const { return FAM_EFFICIENCY; }
 	override String DisplayName() const { return "Hand Cannon"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_HandCannon'; }
+	override String GateTool() const { return "gun.pistol"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (RS_Rows.Tool(ev) != "gun.pistol" || !RS_Rows.OneBlow(ev)) return 0.0;
@@ -851,7 +938,7 @@ class RS_Row_Headshot : RS_ScoreBonus
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		RS_Combo.ChainOf(ev);
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		int n = ev.chainIdx.Size();
 		bool head = led && n >= 1 && (led.BlowCondAt(ev.chainIdx[n - 1]) & RS_ComboLedger.C_HEAD) != 0;   // the KILLING blow's, not the run's
 		if (RS_ScoreHead.LogOn() && ev.victim)
@@ -937,6 +1024,9 @@ class RS_Row_RipAndTear : RS_ScoreBonus
 	const MULT = 0.5;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Rip and Tear"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_RipAndTear'; }
+	override String GateTool() const { return "blade.saw"; }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Rows.Tool(ev) == "blade.saw" && ev.victimSpawnHealth >= 400) ? MULT : 0.0; }
 	override bool BigMoment(RS_ScoreEvent ev, double paid) const { return paid > 0 && ev.victimSpawnHealth >= 1000; }
 }
@@ -1063,6 +1153,9 @@ class RS_Row_ChampionFatality : RS_ScoreBonus
 	const MULT = 0.25;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Champion Fatality"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_ChampionFatality'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_FINISH); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_FINISH && RS_Boost.ChampActive(ev.victim)) ? MULT : 0.0; }
 }
 
@@ -1206,6 +1299,9 @@ class RS_Row_RunThrough : RS_ScoreBonus
 	const MULT = 0.25;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Run Through"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_RunThrough'; }
+	override String GateTool() const { return "saber.stab"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "saber.stab" ? MULT : 0.0; }
 }
 
@@ -1215,6 +1311,9 @@ class RS_Row_UnlimitedPower : RS_ScoreBonus
 	const MULT = 0.35;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Unlimited Power"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_UnlimitedPower'; }
+	override String GateTool() const { return "force.lightning"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Rows.Tool(ev) == "force.lightning" ? MULT : 0.0; }
 }
 
@@ -1235,6 +1334,9 @@ class RS_Row_Buzzsaw : RS_ScoreBonus
 	const HELD = 52;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Buzzsaw"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Buzzsaw'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_GRIND); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (RS_Melee.Kind(ev) != RS_Melee.MK_GRIND) return 0.0;
@@ -1265,6 +1367,9 @@ class RS_Row_Clubbed : RS_ScoreBonus
 	const CORPSE = 0.1;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Clubbed"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Clubbed'; }
+	override String GateTool() const { return "grab.swing"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (RS_Rows.Tool(ev) != "grab.swing") return 0.0;
@@ -1279,6 +1384,9 @@ class RS_Row_TrapShot : RS_ScoreBonus
 	const MULT = 0.6;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Trap Shot"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_TrapShot'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_GRENADE); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_GRENADE && RS_Melee.Tagged(ev, "skeet")) ? MULT : 0.0; }
 	override bool BigMoment(RS_ScoreEvent ev, double paid) const { return paid > 0; }
 }
@@ -1289,6 +1397,9 @@ class RS_Row_Teeth : RS_ScoreBonus
 	const MULT = 0.15;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Teeth"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Teeth'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_GRENADE); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_GRENADE && RS_Melee.Tagged(ev, "teeth")) ? MULT : 0.0; }
 }
 
@@ -1298,6 +1409,9 @@ class RS_Row_Contact : RS_ScoreBonus
 	const MULT = 0.4;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Contact"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Row_Contact'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_GRENADE); }
 	override double Evaluate(RS_ScoreEvent ev) { return (RS_Melee.Kind(ev) == RS_Melee.MK_GRENADE && RS_Melee.Tagged(ev, "impact")) ? MULT : 0.0; }
 }
 

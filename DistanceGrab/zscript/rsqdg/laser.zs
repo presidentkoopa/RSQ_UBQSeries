@@ -346,9 +346,32 @@ class RSQDG_Laser : EventHandler
 		return Translation.GetID("RSQDG_Idle");
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		TickHands();
+		EngineFlush();
+	}
+
+	// ASLEEP (aim.zs ONE HANDLER). A catch's flash is still to be drawn: not resting. Else, with no palm out, TickHands
+	// comes down to this: the lead's history kept (it is taken from the last tic's hand, so it must not skip a tic;
+	// while two-handing it was not kept either), the six pieces there and hidden, the engine's beam told.
+	bool DgResting() const { return !burstOn[0] && !burstOn[1]; }
+	void DgQuiet(PlayerPawn pmo, PlayerInfo p, bool two)
+	{
+		if (two) HideAll();
+		else
+		{
+			leadTics = clamp(RSQDG_Reach.Num("rsqdg_lead", p, 1.0), 0.0, 2.0);
+			UpdateLead(0, pmo, p);
+			UpdateLead(1, pmo, p);
+			for (int h = 0; h < 2; h++)
+			{
+				beam[h] = Ensure(beam[h], "RSQDG_Beam");
+				pip[h]  = Ensure(pip[h],  "RSQDG_Dot");
+				cone[h] = Ensure(cone[h], "RSQDG_ConeViz");
+				HideHand(h);
+			}
+		}
 		EngineFlush();
 	}
 
@@ -610,7 +633,7 @@ class RSQDG_Laser : EventHandler
 
 	// A level change destroys the actors; the pointers clear themselves, and
 	// the visible flags must too so the next spawn teleports into place.
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		leadPrimed[0] = false; leadPrimed[1] = false;
 		toPrimed[0] = false; toPrimed[1] = false;

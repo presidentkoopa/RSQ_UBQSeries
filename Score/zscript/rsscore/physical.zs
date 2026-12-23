@@ -714,6 +714,9 @@ class RS_Bonus_BulletTime : RS_PhysicalBonus
 	const NEAR_FREEZE = 100;   // SlowMo's "scale", permille of full speed
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Stretched Second"; }   // was "Bullet Time" (sheet C1): lane C's proposal, the owner's to change
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Bonus_BulletTime'; }
+	override int GateKinds() const { return 0; }
 	override double Evaluate(RS_ScoreEvent ev) { return 0.0; }
 	override double AfterOthers(RS_ScoreEvent ev, Array<RS_ScoreBonus> all, Array<double> mults, int me)
 	{

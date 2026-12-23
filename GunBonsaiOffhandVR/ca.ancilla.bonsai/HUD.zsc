@@ -322,8 +322,21 @@ class TFLV_HUD : Object ui {
       screen.DrawChar(thefont, thefont.CR_WHITE, lx, y, ch,
         DTA_VirtualWidth, fbw, DTA_VirtualHeight, fbh, DTA_KeepRatio, true,
         DTA_Color, 0xFF000000 | (uint(clamp(cr, 0, 255)) << 16) | (uint(clamp(cg, 0, 255)) << 8) | uint(clamp(cb, 0, 255)), DTA_Alpha, alpha);
-      lx += thefont.GetCharWidth(ch) + kern;
+      lx += RsqCharW(thefont, ch) + kern;
     }
+  }
+
+  // RSQ PATCH, LETTER WIDTHS KEPT (work order item 9; codereads/GunBonsaiVR.md step 5: keep the letters, keep their widths).
+  // Every letter of both gauges asked the font for its width every frame. A letter's width in a font never changes, so
+  // the widths of the font last drawn with are kept (the plain letters, codes under 256; any other is asked as before).
+  transient Font rsqCwFont;
+  transient int rsqCw[256];
+  transient bool rsqCwGot[256];
+  int RsqCharW(Font f, int ch) {
+    if (ch < 0 || ch > 255) return f.GetCharWidth(ch);
+    if (f != rsqCwFont) { rsqCwFont = f; for (int i = 0; i < 256; i++) rsqCwGot[i] = false; }
+    if (!rsqCwGot[ch]) { rsqCwGot[ch] = true; rsqCw[ch] = f.GetCharWidth(ch); }
+    return rsqCw[ch];
   }
 
 

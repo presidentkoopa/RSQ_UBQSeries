@@ -103,6 +103,9 @@ def _rows():
         z = add('gb%d' % i, 's', z)
     return rows
 ROWS = _rows()
+# the fixed words baked as one piece each (main, THE FIXED WORDS): the word, and whether it is set against the right edge
+WORDS = [('MAG', False), ('AMMO', False), ('RELOAD', False), ('RESERVE', True), ('LAUNCHER', False), ('GOLD', False),
+         ('MODE', False), ('GRENADES', False), ('KILLS', False)]
 CARD_Z0 = ROT_ZC - (ROWS[5][4] + PAD - 1) * PX / 2.0   # the Weapon card (4 rows) centred on the wrist's height
 
 # ---- keys ---------------------------------------------------------------------------------------------------
@@ -177,9 +180,11 @@ def main():
     os.makedirs(vdir, exist_ok=True); os.makedirs(sdir, exist_ok=True)
     for f in os.listdir(vdir):
         if re.match(r'^w[0-9a-f][0-3]\d\d[0-9a-f]{2}\.kvx$', f) or re.match(r'^w[0-5][01]\d\d[0-9a-f]{2}\.kvx$', f) \
-           or re.match(r'^wp\d+\.kvx$', f) or re.match(r'^wy\d+\.kvx$', f):
+           or re.match(r'^wp\d+\.kvx$', f) or re.match(r'^wy\d+\.kvx$', f) or re.match(r'^ww\d+\.kvx$', f):
             os.remove(os.path.join(vdir, f))
-    for f in os.listdir(sdir): os.remove(os.path.join(sdir, f))
+    # (2026-12-23: a placeholder already there is left as it is, so a run with another Pillow does not rewrite 9,584
+    # one-pixel pictures byte for byte differently; one no frame names any more is removed at the end)
+    placed_png = set()
     letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
     B36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
     vdef, states = [], []
@@ -205,7 +210,8 @@ def main():
             if gi % 26 == 0: spr = new_sprite()
             L = letters[gi % 26]
             vdef.append('%s%s = "%s" { Scale = %g YOffset = %g ZOffset = %g }' % (spr, L, lump, round(sc, 6), TURN_L, round(mid(rot), 4)))
-            Image.new('RGBA', (1, 1)).save(os.path.join(sdir, '%s%s0.png' % (spr, L)))
+            pn = '%s%s0.png' % (spr, L); placed_png.add(pn)
+            if not os.path.exists(os.path.join(sdir, pn)): Image.new('RGBA', (1, 1)).save(os.path.join(sdir, pn))
             fr.append((spr, L))
         states.append((label, fr))
 
@@ -270,6 +276,44 @@ def main():
             items.append((lump, s, rot))
         frame_list('P%d' % fam, items)
     # ---- ROW_Y: the layer y offset (from 32) that lifts a piece from the reference height to its row (v3's solve)
+    # ---- THE FIXED WORDS, ONE PIECE EACH (owner 2026-12-23 00:50 EST: "bake this turn it the fuck on"; codereads/GunCards.md
+    # step 2). The labels that never change were laid a letter a layer. Each is baked here as ONE piece for the two small
+    # sets and the four families, made of the very glyphs above at the units the layout gives them (side.zs SText). A
+    # piece has one voxel grid, so a letter's place inside its word is rounded to a whole glyph pixel (the letter-by-
+    # letter layers placed each to a fraction of one: up to half a glyph pixel's difference, a quarter millimetre on the
+    # wrist at PCVR quality). Laid AFTER everything else so every sprite name above keeps the name it had.
+    word_units = []
+    for wi, (word, right) in enumerate(WORDS):
+        wu = sum(jfo.units('small', ord(ch)) for ch in word)
+        word_units.append((SETS[0][3] - wu) if right else 0)
+    for si in (0, 1):
+        kind, half, sc, nunits, u = SETS[si]
+        gpx = sc; vs = gpx * s
+        for fam, (rot, mm) in enumerate(FAMS):
+            items = []
+            for wi, (word, right) in enumerate(WORDS):
+                pos = word_units[wi]; placed = []
+                for ch in word:
+                    c = ord(ch)
+                    g = jfo.glyph(kind, c, half)[0]
+                    a = jfo.units(kind, c)
+                    placed.append((PAD + pos * u + (a * u - g.size[0] * gpx) / 2.0, g))
+                    pos += a
+                x0 = placed[0][0]
+                hh = max(g.size[1] for _, g in placed)
+                offs = [int(round((x - x0) / gpx)) for x, _ in placed]
+                ww = max(o + g.size[0] for o, (_, g) in zip(offs, placed))
+                im = Image.new('RGBA', (ww, hh), (0, 0, 0, 0))
+                for o, (_, g) in zip(offs, placed): im.alpha_composite(g, (o, (hh - g.size[1]) // 2))
+                iw = ww * gpx
+                y0 = CARD_Y0 + (x0 if not mm else CARD_W - x0 - iw) * s
+                z0 = ROW_MID - hh * vs / 2.0
+                lump = 'ww%d%d%02d' % (si, fam, wi)
+                piece(im, os.path.join(vdir, lump + '.kvx'), vs, y0, z0, mm, FRONT, rot, (TURN_L, mid(rot)), cut=100)
+                items.append((lump, vs, rot))
+            frame_list('W%d%d' % (si, fam), items)
+    for f in os.listdir(sdir):
+        if f not in placed_png: os.remove(os.path.join(sdir, f))
     ws = WEAPON_SCALE
     def solve(yr, zr, want):
         r = math.hypot(yr, zr); ph = math.atan2(-zr, yr)
@@ -350,6 +394,17 @@ def main():
           '\tstatic double RowY(int row, int fam)', '\t{',
           '\t\tif (row < 0 || row >= ROWS || fam < 0 || fam > 3) return 0;',
           '\t\treturn RSQGC_SideStates.ROW_Y[row * 4 + fam];', '\t}',
+          '\t// THE FIXED WORDS, ONE PIECE EACH (tools/gen_side.py WORDS): which baked word this text at this unit is, or -1',
+          '\tstatic int WordAt(String s, int u0)', '\t{'] + \
+         ['\t\tif (u0 == %d && s == "%s") return %d;' % (word_units[wi], w, wi) for wi, (w, _r) in enumerate(WORDS)] + \
+         ['\t\treturn -1;', '\t}',
+          '\t// set 0 small Quest, 1 small PCVR; the word\'s number from WordAt',
+          '\tstatic State Word(int set, int fam, int wi)', '\t{',
+          '\t\tif (set < 0 || set > 1 || fam < 0 || fam > 3 || wi < 0 || wi >= %d) return null;' % len(WORDS),
+          '\t\tlet d = GetDefaultByType("RSQGC_SideStates");', '\t\tState st = null;',
+          '\t\tswitch (set * 4 + fam)', '\t\t{'] + \
+         ['\t\tcase %d: st = d.FindState("W%d%d"); break;' % (si * 4 + fam, si, fam) for si in (0, 1) for fam in range(4)] + \
+         ['\t\t}', '\t\treturn Walk(st, wi);', '\t}',
           '\tstatic State Panel(int fam, int hi)', '\t{', '\t\tlet d = GetDefaultByType("RSQGC_SideStates");',
           '\t\tState st = null;', '\t\tswitch (fam)', '\t\t{']
     for label, frames in states:

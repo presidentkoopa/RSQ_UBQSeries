@@ -161,6 +161,13 @@ class RS_ScoreService : Service
 		//   "touch"  stringArg tool id, intArg player number, objectArg the monster -> 1 recorded
 		//   "combo"  stringArg "<name>|<pattern>", intArg pay in permille (from OnRegister) -> 1
 		//   "tool"   stringArg "<id>|<groups,...>" (from OnRegister) -> 1
+		// the saber and the shield tell what Poll asked them for (combo.zs TOLD, NOT ASKED): stringArg the word
+		// ("blocked", "perfect", "pulled", "gripped"), objectArg the monster; no monster is a bare hello
+		if (request == "told.saber" || request == "told.shield")
+		{
+			let tl = RS_ComboLedger.Get();
+			return tl ? tl.Told(request == "told.saber" ? 0 : 1, stringArg, Actor(objectArg)) : -1;
+		}
 		if (request == "touch")
 		{
 			let led = RS_ComboLedger.Get();

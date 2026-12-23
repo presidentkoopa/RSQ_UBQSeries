@@ -37,14 +37,11 @@ class RSQGN_BDLaunchers : EventHandler
 			|| n == 'ExplosionAirBurstEffectSmall' || n == 'ExplosionAirBurstEffect';
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (work order item 13, 2026-12-23: no longer told every spawn by the engine. RSQGN_Handler's one spawn hook, hand.zs,
+	// calls this for a thing whose class is one of the sixteen, and says whether it is a shot.)
+	void GnSpawned(Actor a, bool shot)
 	{
-		let a = e.thing;
 		if (!a) return;
-		// (performance 2026-12-03: the names before the setting, read by name, ~1 us on every spawn in the game; nearly
-		// nothing spawned is one of these sixteen classes)
-		bool shot = IsShot(a.GetClassName());
-		if (!shot && !IsLook(a)) return;
 		if (!On()) return;
 		if (shot) { shots.Push(a); return; }
 		// one of our tracked shots going off here: our blast, once

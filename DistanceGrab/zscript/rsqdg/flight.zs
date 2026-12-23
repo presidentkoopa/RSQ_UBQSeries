@@ -789,6 +789,14 @@ class RSQDG_Flight : EventHandler
 	}
 
 	// every player, every tic (the playsim)
+	// ASLEEP (aim.zs ONE HANDLER): nothing flying, no pull's count left over, no off-hand gun waiting to be raised.
+	bool DgResting() const
+	{
+		if (flyActor[0] || flyActor[1] || flyTic[0] != 0 || flyTic[1] != 0) return false;
+		for (int n = 0; n < MAXPLAYERS; n++) if (offNext[n]) return false;
+		return true;
+	}
+
 	private void TickOffHand()
 	{
 		for (int n = 0; n < MAXPLAYERS; n++)
@@ -870,7 +878,7 @@ class RSQDG_Flight : EventHandler
 		Abort(1);
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		TickOffHand();
 		let p = players[consoleplayer];
@@ -1401,8 +1409,8 @@ class RSQDG_Flight : EventHandler
 		}
 	}
 
-	override void WorldLoaded(WorldEvent e) { AbortAll(); for (int i = 0; i < MAXPLAYERS; i++) offNext[i] = null; }
-	override void WorldUnloaded(WorldEvent e) { AbortAll(); for (int i = 0; i < MAXPLAYERS; i++) offNext[i] = null; }
+	void DgLoaded(WorldEvent e) { AbortAll(); for (int i = 0; i < MAXPLAYERS; i++) offNext[i] = null; }
+	void DgUnloaded(WorldEvent e) { AbortAll(); for (int i = 0; i < MAXPLAYERS; i++) offNext[i] = null; }
 }
 
 // WHERE A TURNED VOXEL'S MIDDLE GOES, AND THE OFFSET THAT PUTS IT BACK.

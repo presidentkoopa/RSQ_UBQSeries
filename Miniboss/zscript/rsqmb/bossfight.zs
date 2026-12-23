@@ -659,9 +659,12 @@ extend class RSQMB_Handler
 		for (int t = 0; t < RSQMB_WCStates.TILES; t++) if (p.FindPSprite(WC_L0 + t)) p.SetPSprite(WC_L0 + t, null);
 	}
 	// the old world quad, kept only for an off hand with no weapon to own the layers
+	transient String wcqTn;       // PICTURES KEPT (work order item 3): the card picture last asked for, and what the
+	transient TextureID wcqTx;    // search by name answered (it was searched every tic the quad showed)
 	void WcQuad(PlayerPawn p, String tn)
 	{
-		TextureID tx = TexMan.CheckForTexture(tn, TexMan.Type_Any);
+		if (tn != wcqTn || !wcqTx.IsValid()) { wcqTn = tn; wcqTx = TexMan.CheckForTexture(tn, TexMan.Type_Any); }
+		TextureID tx = wcqTx;
 		if (!tx.IsValid()) return;
 		int tw, th; [tw, th] = TexMan.GetSize(tx);
 		double hy = p.OffhandAngle + 90;

@@ -87,6 +87,7 @@ class RSQML_Shove : StaticEventHandler
 	bool fearSlow;
 	Array<Actor> fearPaid;
 	transient Service svcSlowMo, svcGrapple, svcWheel;
+	transient RSQML_Sim simKept;
 	int svcLook, quietTill;
 	// the award's name low in the view
 	String sayName;
@@ -161,8 +162,9 @@ class RSQML_Shove : StaticEventHandler
 		// and a run broke the count. Now every tic's move is read with the turn taken out: RSQML_TurnGuard (core.zs) keeps the
 		// yaw steps of the last second and answers the turn, if any, that explains the hand's move round the body; the
 		// velocity is what is left. No count, no cap: a still hand reads ~0 whatever the run; a real shove is read as before.
-		if (!turnG) turnG = new('RSQML_TurnGuard');
-		turnG.Note(pmo.Angle);
+		let tgs = RSQML_Hands.Turn(pmo);   // the hands record: the one yaw-step record this player's punches and shoves share (core.zs)
+		if (tgs) turnG = tgs;
+		else { if (!turnG) turnG = new('RSQML_TurnGuard'); turnG.Note(pmo.Angle); }
 		Vector3 eye = RSQML_Hands.EyePos(pmo);
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
 		for (int h = 0; h < 2; h++)
@@ -210,8 +212,16 @@ class RSQML_Shove : StaticEventHandler
 			if (!svcWheel) svcWheel = RSQML.Svc("wr_RigService");
 			svcLook = gametic + TICRATE;
 		}
-		bool q = (svcGrapple && (svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0 || svcGrapple.GetInt("g2.air", "", 0, 0, pmo) == 1))
-			|| (svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1);
+		// the ring: told by RSQ Wheel when it says so (core.zs THE RING, TOLD), asked by name otherwise
+		bool ring;
+		if (!simKept) simKept = RSQML_Sim.Get();      // found once: it lives as long as the game
+		if (simKept && simKept.WheelTold()) ring = simKept.toldWheel == 2;
+		else ring = svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1;
+		// the hook: told by RSQ Grapple for this machine's player when it says so (core.zs THE GRAPPLE, TOLD), asked otherwise
+		bool hookBusy;
+		if (simKept && simKept.GrappleTold() && pmo.player == players[consoleplayer]) hookBusy = ((simKept.toldGrapple - 1) & 3) != 0;
+		else hookBusy = svcGrapple && (svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0 || svcGrapple.GetInt("g2.air", "", 0, 0, pmo) == 1);
+		bool q = hookBusy || ring;
 		if (q) quietTill = gametic + RING;
 		return gametic < quietTill;
 	}
@@ -644,7 +654,20 @@ class RSQML_Shove : StaticEventHandler
 		return found && slot >= 3;
 	}
 
+	// ONE HIT HOOK (work order item 2; codereads/Melee.md step 6: "one spawn hook, one hit hook, one replacement check").
+	// The mod had two listeners for every hit on anything: this one and the Headlock's, called by the engine in that
+	// order (MAPINFO's; the two handlers between them listen to no hit). The engine calls this one now and it calls the
+	// Headlock's after its own. The spawn hook is one since 2026-12-22 (gloves.zs), the replacement check always was
+	// (slappers.zs).
+	private transient RSQML_Headlock hitHl;
+	private transient bool hitGot;
 	override void WorldThingDamaged(WorldEvent e)
+	{
+		MlDamaged(e);
+		if (!hitGot) { hitGot = true; hitHl = RSQML_Headlock.Get(); }
+		if (hitHl) hitHl.MlDamaged(e);
+	}
+	void MlDamaged(WorldEvent e)
 	{
 		// BD22 VR Reloaded's own butt strike landing (its KickAttack: damage type Kick, from you): Pistol Whip's mark
 		if (bdq && e.DamageType == 'Kick' && e.Thing && e.Thing.bIsMonster && e.Thing.health > 0 && PlayerPawn(e.DamageSource))

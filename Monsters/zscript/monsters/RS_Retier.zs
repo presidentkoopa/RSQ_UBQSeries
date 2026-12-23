@@ -1407,12 +1407,51 @@ class RS_RetierHandler : EventHandler
 	// guns and its freezing blast, this pack's cyan monsters hitting other monsters) on a monster with no ice death of
 	// its own makes the engine freeze it where it stands, and Doom has no shatter to end that. Every monster of this pack
 	// now dies its own death from ice (NOICEDEATH, as Brutal Doom's monsters have). The cyan ones had it already.
+	// ONE BIRTH LISTENER (work order item 5; codereads/Monsters.md step 3). Four of this mod's handlers heard every birth
+	// one after another with the same order number (this one, RS_BDTierHandler, RSQLT_Handler, RSQLT_Lineup: side by side
+	// in MAPINFO, no other mod's handler between them). This handler is the one the engine calls now, and it calls the
+	// other three itself in that order. RS_CarryFirst (order -1100) and RS_CarryLast (1100) stay two: they must hear a
+	// birth before and after every other mod, that is how they tell whose color it is.
+	// WHOSE CLASS IS THIS, KEPT PER CLASS: "does its name begin RS_" was read from the name's letters for every monster
+	// born; the answer is kept by the class's name number (IsRsClass).
+	private transient RS_BDTierHandler mnBd;
+	private transient RSQLT_Handler mnLt;
+	private transient RSQLT_Lineup mnLu;
+	private transient bool mnGot;
+	private transient Map<Name, int> rsClsAt;
+	bool IsRsClass(Actor a)
+	{
+		Name n = a.GetClassName();
+		int v; bool ok;
+		[v, ok] = rsClsAt.CheckValue(n);
+		if (!ok)
+		{
+			String cn = n;
+			v = (cn.Left(3) ~== "RS_") ? 2 : 1;
+			rsClsAt.Insert(n, v);
+		}
+		return v == 2;
+	}
 	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!mnGot)
+		{
+			mnGot = true;
+			mnBd = RS_BDTierHandler(EventHandler.Find("RS_BDTierHandler"));
+			mnLt = RSQLT_Handler(EventHandler.Find("RSQLT_Handler"));
+			mnLu = RSQLT_Lineup(EventHandler.Find("RSQLT_Lineup"));
+		}
+		MnSpawnedOwn(e);
+		if (mnBd) mnBd.MnSpawned(e, self);
+		if (mnLt) mnLt.MnSpawned(e);
+		if (mnLu) mnLu.MnSpawned(e);
+	}
+	private void MnSpawnedOwn(WorldEvent e)
 	{
 		let a = e.Thing;
 		if (!a || !a.bIsMonster) return;
+		if (!IsRsClass(a)) return;
 		String cn = a.GetClassName();
-		if (!(cn.Left(3) ~== "RS_")) return;
 		a.bNOICEDEATH = true;
 		// (owner 2026-11-27, F2) the family that asked for this body: a raised pick's, noted by RS_RosterHandler.CheckReplacement
 		// with its place past White (a gate's is marked by the gate itself, before this event: RS_AbyssSpectre)

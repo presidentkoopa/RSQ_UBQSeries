@@ -110,6 +110,9 @@ class RS_Bonus_Infighter : RS_ScoreBonus
 	override int Family() const { return FAM_EFFICIENCY; }
 	override String DisplayName() const { return "Infighter"; }
 
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Bonus_Infighter'; }
+	override int GateFlag() const { return GF_MONSTER; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		return ev.monsterOnMonster ? MULT : 0.0;
@@ -236,6 +239,9 @@ class RS_Bonus_Darwin : RS_ScoreBonus
 
 	override String DisplayName() const { return "Darwin"; }
 
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Bonus_Darwin'; }
+	override int GateFlag() const { return GF_SELF; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		return ev.selfInflicted ? MULT : 0.0;
@@ -251,6 +257,9 @@ class RS_Bonus_Telefrag : RS_ScoreBonus
 	override String DisplayName() const { return "Telefragged"; }
 	override bool BigMoment(RS_ScoreEvent ev, double paid) const { return paid > 0; }
 
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Bonus_Telefrag'; }
+	override int GateFlag() const { return GF_TELEFRAG; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		return ev.telefragged ? MULT : 0.0;

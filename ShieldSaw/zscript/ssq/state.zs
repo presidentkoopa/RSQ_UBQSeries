@@ -335,11 +335,22 @@ class SSQ_Handler : EventHandler
 	// was absent from the iterator around it, and the sweep (SSQ_Guard.DoEffect) had never turned a
 	// single shot; only the block on contact ever did. So every missile is noted as it spawns and the
 	// sweep walks this list instead (pruned each tic; a few dozen entries in a firefight).
+	//
+	// ONE EAR FOR THE SERIES (work order item 12, 2026-12-23; codereads/ShieldSaw.md step 2, "one missile list for the
+	// series"). This handler heard every spawn in the game only to note the missiles, and so do the Saber and Melee, which
+	// hear every spawn for other work too. The noting is now SSQ_MissileEar's (below), a handler of its own that takes
+	// itself off the engine's list for the map when the Saber or Melee is loaded and says it tells (their services answer
+	// "tells.missile" 1): they then hand this mod each missile as it spawns (SSQ_ScoreService "told.missile"), and only
+	// while this mod says it is awake ("ssq.awake", TellAwake). No mod needs another: alone, the ear stays and hears as
+	// before. A save from before this holds no ear; with no teller either the list is then gathered from the game's own
+	// list every tic the shield is out (mEarLess), until the next map.
 	Array<Actor> mMissiles;
-	override void WorldThingSpawned(WorldEvent e)
+	void MissileNoted(Actor a)
 	{
-		let a = e.Thing;
-		if (a && a.bMissile && !(a is 'SSQ_Disc')) mMissiles.Push(a);
+		if (mPhase == 2 || !a || !a.bMissile || a is 'SSQ_Disc') return;     // asleep: Wake gathers what is in flight
+		int n = mMissiles.Size();
+		for (int k = n - 1; k >= 0 && k >= n - 4; k--) if (mMissiles[k] == a) return;   // two tellers, one missile
+		mMissiles.Push(a);
 	}
 	void PruneMissiles()
 	{
@@ -348,6 +359,93 @@ class SSQ_Handler : EventHandler
 			let a = mMissiles[k];
 			if (!a || !a.bMissile) mMissiles.Delete(k);
 		}
+	}
+	// every missile in flight now, from the game's own list (once at each waking; every tic only with no ear at all)
+	void MissilesGather()
+	{
+		mMissiles.Clear();
+		let it = ThinkerIterator.Create('Actor');
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bMissile && !(a is 'SSQ_Disc')) mMissiles.Push(a);
+	}
+	static bool TellersPromise()
+	{
+		static const String T[] = { "UBQS_SaberService", "RSQML_Service" };
+		for (int i = 0; i < 2; i++)
+		{
+			Name tn = T[i];
+			let it = SSQ_Lookup.Find(tn);
+			Service s;
+			while (s = it.Next()) if (s.GetClassName() == tn && s.GetInt("tells.missile") == 1) return true;
+		}
+		return false;
+	}
+	static void TellAwake(int on)
+	{
+		static const String T[] = { "UBQS_SaberService", "RSQML_Service" };
+		for (int i = 0; i < 2; i++)
+		{
+			Name tn = T[i];
+			let it = SSQ_Lookup.Find(tn);
+			Service s;
+			while (s = it.Next()) if (s.GetClassName() == tn) s.GetInt("ssq.awake", "", on);
+		}
+	}
+
+	// ---- ASLEEP WHILE THE SHIELD IS AWAY AND NO DISC FLIES (work order item 12, 2026-12-23; codereads/ShieldSaw.md 8:
+	// "all asleep while the shield is away and no disc flies") ----
+	// Every tic, shield out or not, this handler looked the saw up in each player's inventory three times, kept the body's
+	// direction, cleaned the missile list, asked whether to brace, and walked each player's whole state. A player's shield
+	// is AWAY when it is put away, nothing has asked for it (it is not in the off hand, no cycle to it is pending, it is
+	// not due to start drawn, no throw is cooling down, no ring stands, no disc of his flies), and that has held for
+	// AWAY_SETTLE tics, so the full tic has already hidden his prop, dropped his rings and cancelled a let-go. While every
+	// player's is away and no slam is running, the tic is AwayTick alone: the triggers' last state, kept so the first tic
+	// awake reads a press or a let-go as it is. The moment any of it changes the whole tic runs again, that same tic.
+	// The body's direction is kept only while awake (the report's step 1): on waking it starts from where the head
+	// faces, as after a map start (with RSQ Avatar's body answering, it is the rig's and nothing changes).
+	const AWAY_SETTLE = 3;
+	transient int mAwayTics[MAXPLAYERS];
+	transient int mPhase;          // 0 neither yet (a new map, a load), 1 awake, 2 asleep
+	transient bool mEarLess;       // no ear and no teller in this map: the list is gathered every tic awake
+	bool AllAway()
+	{
+		bool all = mSlamWho.Size() == 0;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) { mAwayTics[i] = 0; continue; }
+			let p = players[i];
+			bool away = mState[i] == SS_STOWED && mStartDrawn[i] <= 0 && mThrowHold[i] <= 0 && mLocks[i].Size() == 0
+				&& !mDisc[i] && !CycledLately(i) && mCycleAway[i] < gametic
+				&& !(p.OffhandWeapon && p.OffhandWeapon is 'SSQ_ShieldSaw');
+			if (!away) { mAwayTics[i] = 0; all = false; }
+			else if (mAwayTics[i] < AWAY_SETTLE) { mAwayTics[i]++; all = false; }
+		}
+		return all;
+	}
+	void AwayTick()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let p = players[i];
+			if (p.playerstate != PST_LIVE || p.mo.health <= 0) continue;
+			mTrigWas[i] = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
+			mLockWas[i] = (p.cmd.buttons & BT_OFFHANDATTACK) != 0;
+		}
+	}
+	void GoAway()
+	{
+		mPhase = 2;
+		mMissiles.Clear();
+		TellAwake(0);
+	}
+	void Wake()
+	{
+		mPhase = 1;
+		kPrimed = false;       // the body's direction starts again from the head (BodyKeep)
+		mEarLess = !SSQ_CvKeep.Handler('SSQ_MissileEar') && !TellersPromise();
+		MissilesGather();
+		TellAwake(1);
 	}
 
 	override void WorldUnloaded(WorldEvent e)
@@ -373,9 +471,26 @@ class SSQ_Handler : EventHandler
 		for (int i = 0; i < 3; i++) menuLv[i] = on ? SSQ_Upg.Lv(saw, U[i]) : -1;
 	}
 
+	// the lock-on rings told to the bars every tic they stand, and the hello (score.zs TOLD, NOT ASKED)
+	private void TellLocks()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i]) continue;
+			for (int k = 0; k < mLocks[i].Size(); k++) if (mLocks[i][k]) SSQ_ScoreMemory.TellLock(mLocks[i][k]);
+		}
+		if (Level.maptime % 35 == 5) { SSQ_ScoreMemory.TellScore("", null); SSQ_ScoreMemory.TellLock(null); }
+	}
+
 	override void WorldTick()
 	{
+		TellLocks();
 		MenuRefresh();
+		if (!score) score = new('SSQ_ScoreMemory');
+		// asleep while the shield is away and no disc flies (AllAway, above)
+		if (AllAway()) { if (mPhase != 2) GoAway(); AwayTick(); return; }
+		if (mPhase != 1) Wake();
+		else if (Level.maptime % 35 == 5) TellAwake(1);     // the hello: the tellers believe "awake" for two of these
 		// SHIELD SIZE (Gun Bonsai VR patch): each player's shield scale, kept here for SSQ_Guard.Scale (clearscope)
 		for (int sk = 0; sk < MAXPLAYERS; sk++)
 		{
@@ -383,8 +498,7 @@ class SSQ_Handler : EventHandler
 			mSizeK[sk] = here ? SSQ_Guard.SizeFor(players[sk].mo) : 1.0;
 			mSpartan[sk] = here ? SSQ_Upg.Lv(players[sk].mo.FindInventory('SSQ_ShieldSaw'), "Spartan") : 0;
 		}
-		if (!score) score = new('SSQ_ScoreMemory');
-		PruneMissiles();
+		if (mEarLess) MissilesGather(); else PruneMissiles();
 		BodyKeep();
 		SendPose();
 		SendBrace();
@@ -1484,4 +1598,24 @@ class SSQ_Handler : EventHandler
 	}
 
 
+}
+
+// THE MISSILES' EAR (work order item 12, 2026-12-23; SSQ_Handler ONE EAR FOR THE SERIES has the why). The only handler of
+// this mod that hears spawns. It is off the engine's list for the map when another mod of the series tells; every new map
+// makes it anew. (The engine sends WorldLoaded to a map's handlers at a map's start, not at a loaded save: a save keeps
+// whichever of the two it was made with.)
+class SSQ_MissileEar : EventHandler
+{
+	transient SSQ_Handler h;
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!e.IsSaveGame && SSQ_Handler.TellersPromise()) Destroy();
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		let a = e.Thing;
+		if (!a || !a.bMissile) return;
+		if (!h) h = SSQ_Handler.Get();
+		if (h) h.MissileNoted(a);
+	}
 }

@@ -127,7 +127,7 @@ class RSQDG_Throw : EventHandler
 			if (airTics[i] > airTics[oldest]) oldest = i;
 		}
 		if (slot < 0) slot = oldest;
-		airA[slot] = a;
+		airA[slot] = a; calm = false;
 		airTics[slot] = 0;
 		airSpin[slot] = spinDeg;
 		airRolled[slot] = false;
@@ -215,7 +215,7 @@ class RSQDG_Throw : EventHandler
 			Finish(oldest, true);
 			slot = oldest;
 		}
-		sa[slot] = a; sThru[slot] = thru; sSpecial[slot] = special;
+		sa[slot] = a; sThru[slot] = thru; sSpecial[slot] = special; calm = false;
 		sRadius[slot] = radius; sHeight[slot] = height;
 		sAge[slot] = 0; sMin[slot] = minTics;
 		a.bTHRUACTORS = true;
@@ -311,7 +311,7 @@ class RSQDG_Throw : EventHandler
 			for (int i = 1; i < MAX_WATCH; i++) if (wAge[i] > wAge[oldest]) oldest = i;
 			slot = oldest;
 		}
-		wa[slot] = a;
+		wa[slot] = a; calm = false;
 		wBy[slot] = by;
 		wLast[slot] = a.Vel.Length();
 		wLastXY[slot] = AcrossMps(a.Vel, body);
@@ -680,7 +680,7 @@ class RSQDG_Throw : EventHandler
 		return false;
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		let p = players[consoleplayer];
 		if (!p) return;
@@ -809,9 +809,23 @@ class RSQDG_Throw : EventHandler
 
 			if (wStill[i] >= STILL_TICS || wAge[i] >= LIFE_TICS) Forget(i);
 		}
+		DgCalm();
 	}
+	// ASLEEP (aim.zs ONE HANDLER; codereads/DistanceGrab.md step 1): nothing settling, watched or in the air means this
+	// tick does nothing at all (three loops over empty places). calm is worked out by the tick itself at its end and
+	// taken back by whatever puts a thing into one of the three lists; after a load it is false until a tick has looked.
+	private transient bool calm;
+	private void DgCalm()
+	{
+		calm = false;
+		for (int k = 0; k < MAX_SETTLE; k++) if (sa[k]) return;
+		for (int i = 0; i < MAX_WATCH; i++) if (wa[i] || wBy[i]) return;
+		for (int i = 0; i < MAX_AIR; i++) if (airA[i]) return;
+		calm = true;
+	}
+	bool DgResting() const { return calm; }
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		// A savegame brings its throws back with it -- that is why this is a
 		// plain, serialized handler.
@@ -821,7 +835,7 @@ class RSQDG_Throw : EventHandler
 		for (int i = 0; i < MAX_AIR; i++) airA[i] = null;
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		for (int i = 0; i < MAX_AIR; i++) airA[i] = null;
 		for (int k = 0; k < MAX_SETTLE; k++) Finish(k, true);

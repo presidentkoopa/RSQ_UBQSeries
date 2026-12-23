@@ -4,6 +4,9 @@
 
 RSTIP_RSQGN_Options__ACCENT = "9BD15A";
 RSTIP_RSQGN_Options__ICON = "graphics/rstip/RSQGN_Options.png";
+RSTIP_RSQGN_Options_BlastQuality = "Cheap: the fire bloom, embers and the bits thrown up from slime, lava, blood and water are light particles, and at most 8 blasts light the room. Fancy: every blast in full.";
+RSTIP_RSQGN_Options_BlastQuality_D = "Cheap";
+RSTIP_RSQGN_Options_BlastQuality_V = "1";
 RSTIP_RSQGN_Options_GrenadesinLevels = "Extra grenades scattered next to each map's items.";
 RSTIP_RSQGN_Options_GrenadesinLevels_D = "On";
 RSTIP_RSQGN_Options_GrenadesinLevels_V = "1";

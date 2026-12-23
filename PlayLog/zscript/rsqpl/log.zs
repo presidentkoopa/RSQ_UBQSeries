@@ -71,7 +71,10 @@ class RSQPL_Log : EventHandler
 	// frame rate (ui: the renderer's own clock)
 	ui int fFrames, fSecondAt, fLastMs, fWorst, fSum, fHitches;
 
-	static clearscope bool On() { let c = RSQPL_CvKeep.Find("rsqpl_on"); return c && c.GetBool(); }
+	// (owner's pick 2026-12-23, work order item 17; codereads/PlayLog.md step 1: the switch is the kind of setting the script
+	// reads straight, so with the log off every one of these asks costs nothing. It was searched for by name each time.
+	// CVARINFO: `nosave` where it was `user`; a choice saved under the old kind goes back to Off once.)
+	static clearscope bool On() { return rsqpl_on; }
 
 	static double Vu()
 	{

@@ -34,6 +34,9 @@
 //                      far it will move in this tic. Left out: the actor is followed as the engine draws it.
 //       returns 1: shown. 0: not shown (and forgotten).
 //   s.GetInt("torch.flare.off", "", 0, 0, actor)
+//   s.GetInt("torch.cards")                       1: this version also takes a beam and a flare BY OBJECT (2026-12-23):
+//   s.GetInt("torch.beam.card", "", id, 0, card)   / s.GetInt("torch.flare.card", "", 0, 0, card): the same numbers on an
+//                                                  actor's own fields (TorchAsk says which); the text doors stay.
 //
 // Up to 2 beams (the player's own first, then the nearest) and 8 flares (the nearest) are shown at once.
 // THE NUMBERS, RSTLHDR row 254 (x = the column; read in the shader as RF_H(x, 254)):
@@ -116,55 +119,41 @@ extend class RSTL_Handler
 			stringArg.Split(v, " ");
 			int vn = v.Size();
 			if (vn < 11) return 0;
-			int now = level.maptime + 1;
-			bool fresh = tqAt[i] <= 0 || now - tqAt[i] > 1;        // not told last tic: nothing is carried over
 			Vector3 p = (v[0].ToDouble(), v[1].ToDouble(), v[2].ToDouble());
 			Vector3 d = (v[3].ToDouble(), v[4].ToDouble(), v[5].ToDouble());
-			double dl = d.Length();
-			if (dl < 0.0001) return 0;
-			d /= dl;
-			Vector3 mv = (0, 0, 0), dv = (0, 0, 0);
+			Vector3 mv = (0, 0, 0), dv = (0, 0, 0), hit = (0, 0, 0);
 			if (vn >= 17)
 			{
 				mv = (v[11].ToDouble(), v[12].ToDouble(), v[13].ToDouble());
 				dv = (v[14].ToDouble(), v[15].ToDouble(), v[16].ToDouble());
 			}
-			else if (!fresh && now - tqAt[i] == 1)
-			{
-				mv = p - tqPos[i]; dv = d - tqDir[i];
-				if (mv.Length() > 48 || dv.Length() > 0.45) { mv = (0, 0, 0); dv = (0, 0, 0); }      // a teleport, a snap turn
-			}
-			tqPos[i] = p; tqDir[i] = d; tqMv[i] = mv; tqDv[i] = dv;
-			tqIn[i] = clamp(v[6].ToDouble(), 0.0, 60.0);
-			tqOut[i] = clamp(v[7].ToDouble(), tqIn[i] + 0.5, 63.0);
-			tqReach[i] = clamp(v[8].ToDouble(), 16.0, 2040.0);
-			tqCol[i] = v[9].ToInt() & 0xFFFFFF;
-			tqStr[i] = clamp(v[10].ToDouble(), 0.0, 3.9);
-			// THE BOUNCE: a soft light a little in front of where the beam lands, as strong as the beam is there and as
-			// wide as its spot. It is eased, so a beam that crosses an edge (the near wall, then the far one) does not
-			// make the room blink; a jump too far to slide fades out where it was and comes up where it is.
-			double bs = 0, br = tqBncR[i];
-			Vector3 bp = tqBnc[i];
-			if (vn >= 20)
-			{
-				Vector3 hit = (v[17].ToDouble(), v[18].ToDouble(), v[19].ToDouble());
-				double hd = (hit - p).Length();
-				if (hd > 1 && hd < tqReach[i])
-				{
-					bs = TorchFall(hd, tqReach[i]) * tqStr[i];
-					br = clamp(hd * tan(tqOut[i]) * 2.5 + 120.0, 120.0, 440.0);
-					bp = hit - d * min(hd * 0.5, 10.0 + br * 0.05);
-				}
-			}
-			if (fresh || tqBncS[i] <= 0.02) { tqBnc[i] = bp; tqBncR[i] = br; tqBncS[i] = fresh ? bs : min(bs, 0.02 + bs * 0.4); }
-			else if (bs > 0 && (bp - tqBnc[i]).Length() > 160) tqBncS[i] *= 0.45;
-			else
-			{
-				if (bs > 0) { tqBnc[i] += (bp - tqBnc[i]) * 0.45; tqBncR[i] += (br - tqBncR[i]) * 0.3; }
-				tqBncS[i] += (bs - tqBncS[i]) * 0.4;
-			}
-			tqAt[i] = now;
-			return 1;
+			if (vn >= 20) hit = (v[17].ToDouble(), v[18].ToDouble(), v[19].ToDouble());
+			return TorchBeamSet(i, p, d, vn >= 17, mv, dv, v[6].ToDouble(), v[7].ToDouble(), v[8].ToDouble(), v[9].ToInt(), v[10].ToDouble(), vn >= 20, hit);
+		}
+		// THE SAME, TOLD BY OBJECT (owner's work order item 15, 2026-12-23; codereads/FlashFlare.md step 1): the numbers ride
+		// on a card, an actor of the teller's own that this mod reads only by the engine's own fields (no class of the
+		// teller is named here): where it stands the lens, Vel the direction, Prev how far the lens will move this tic,
+		// SpawnPoint how far the direction will, Scale the inner and outer angles, Speed the reach, Score the colour,
+		// Alpha the strength, special1 1 when the beam's middle lands, WorldOffset where. No text is made or taken apart.
+		if (request ~== "torch.cards") return 1;
+		if (request ~== "torch.beam.card")
+		{
+			int i = intArg;
+			if (i < 0 || i >= TQ_BEAMS) return 0;
+			if (!ok) { tqAt[i] = 0; return 0; }
+			Actor c = Actor(objectArg);
+			if (!c) return 0;
+			return TorchBeamSet(i, c.pos, c.Vel, true, c.Prev, c.SpawnPoint, c.Scale.X, c.Scale.Y, c.Speed, c.Score, c.Alpha, c.special1 != 0, c.WorldOffset);
+		}
+		if (request ~== "torch.flare.card")
+		{
+			// target the flare, specialf1 its height over the flare's feet, Speed the reach, Score the colour, Alpha the
+			// strength, special1 1 when a hand carries it, Vel how far the hand will carry it this tic
+			Actor c = Actor(objectArg);
+			Actor a = c ? c.target : null;
+			if (!a) return 0;
+			if (!ok) { int k0 = tqfAct.Find(a); if (k0 < tqfAct.Size()) TorchDrop(k0); return 0; }
+			return TorchFlareSet(a, c.specialf1, c.Speed, c.Score, c.Alpha, c.special1 != 0, c.Vel);
 		}
 
 		if (request ~== "torch.flare" || request ~== "torch.flare.off")
@@ -182,6 +171,64 @@ extend class RSTL_Handler
 			stringArg.Split(v, " ");
 			int vn = v.Size();
 			if (vn < 4) return 0;
+			Vector3 mv = (0, 0, 0);
+			if (vn >= 7) mv = (v[4].ToDouble(), v[5].ToDouble(), v[6].ToDouble());
+			return TorchFlareSet(a, v[0].ToDouble(), v[1].ToDouble(), v[2].ToInt(), v[3].ToDouble(), vn >= 7, mv);
+		}
+		return -1;
+	}
+
+	// a beam's numbers, from the text or from a card: what both doors do with them (the text door's own lines)
+	int TorchBeamSet(int i, Vector3 p, Vector3 d, bool hasMove, Vector3 mv, Vector3 dv, double inn, double outr, double reach, int col, double str, bool lands, Vector3 hit)
+	{
+			int now = level.maptime + 1;
+			bool fresh = tqAt[i] <= 0 || now - tqAt[i] > 1;        // not told last tic: nothing is carried over
+			double dl = d.Length();
+			if (dl < 0.0001) return 0;
+			d /= dl;
+			if (hasMove) { }
+			else if (!fresh && now - tqAt[i] == 1)
+			{
+				mv = p - tqPos[i]; dv = d - tqDir[i];
+				if (mv.Length() > 48 || dv.Length() > 0.45) { mv = (0, 0, 0); dv = (0, 0, 0); }      // a teleport, a snap turn
+			}
+			tqPos[i] = p; tqDir[i] = d; tqMv[i] = mv; tqDv[i] = dv;
+			tqIn[i] = clamp(inn, 0.0, 60.0);
+			tqOut[i] = clamp(outr, tqIn[i] + 0.5, 63.0);
+			tqReach[i] = clamp(reach, 16.0, 2040.0);
+			tqCol[i] = col & 0xFFFFFF;
+			tqStr[i] = clamp(str, 0.0, 3.9);
+			// THE BOUNCE: a soft light a little in front of where the beam lands, as strong as the beam is there and as
+			// wide as its spot. It is eased, so a beam that crosses an edge (the near wall, then the far one) does not
+			// make the room blink; a jump too far to slide fades out where it was and comes up where it is.
+			double bs = 0, br = tqBncR[i];
+			Vector3 bp = tqBnc[i];
+			if (lands)
+			{
+				double hd = (hit - p).Length();
+				if (hd > 1 && hd < tqReach[i])
+				{
+					bs = TorchFall(hd, tqReach[i]) * tqStr[i];
+					br = clamp(hd * tan(tqOut[i]) * 2.5 + 120.0, 120.0, 440.0);
+					bp = hit - d * min(hd * 0.5, 10.0 + br * 0.05);
+				}
+			}
+			if (fresh || tqBncS[i] <= 0.02) { tqBnc[i] = bp; tqBncR[i] = br; tqBncS[i] = fresh ? bs : min(bs, 0.02 + bs * 0.4); }
+			else if (bs > 0 && (bp - tqBnc[i]).Length() > 160) tqBncS[i] *= 0.45;
+			else
+			{
+				if (bs > 0) { tqBnc[i] += (bp - tqBnc[i]) * 0.45; tqBncR[i] += (br - tqBncR[i]) * 0.3; }
+				tqBncS[i] += (bs - tqBncS[i]) * 0.4;
+			}
+			tqAt[i] = now;
+			return 1;
+	}
+
+	// a flare's numbers, from the text or from a card (the text door's own lines)
+	int TorchFlareSet(Actor a, double zofs, double reach, int col, double str, bool led, Vector3 mv)
+	{
+			int k = tqfAct.Find(a);
+			bool have = k < tqfAct.Size();
 			if (!have)
 			{
 				if (tqfAct.Size() >= TQ_KEPT) TorchDrop(0);       // the oldest
@@ -191,14 +238,13 @@ extend class RSTL_Handler
 				tqfNowReach.Push(0); tqfNowStr.Push(0); tqfNowR.Push(0); tqfNowG.Push(0); tqfNowB.Push(0);
 				tqfMx.Push(0); tqfMy.Push(0); tqfMz.Push(0);
 			}
-			tqfZ[k] = v[0].ToDouble();
-			tqfReach[k] = clamp(v[1].ToDouble(), 0.0, 1020.0);
-			tqfCol[k] = v[2].ToInt() & 0xFFFFFF;
-			tqfStr[k] = clamp(v[3].ToDouble(), 0.0, 3.9);
-			if (vn >= 7)
+			tqfZ[k] = zofs;
+			tqfReach[k] = clamp(reach, 0.0, 1020.0);
+			tqfCol[k] = col & 0xFFFFFF;
+			tqfStr[k] = clamp(str, 0.0, 3.9);
+			if (led)
 			{
 				tqfLed[k] = 1;
-				Vector3 mv = (v[4].ToDouble(), v[5].ToDouble(), v[6].ToDouble());
 				if (mv.Length() > 48) mv = (0, 0, 0);
 				tqfMx[k] = mv.x; tqfMy[k] = mv.y; tqfMz[k] = mv.z;
 			}
@@ -211,8 +257,6 @@ extend class RSTL_Handler
 				tqfNowR[k] = (c >> 16) & 255; tqfNowG[k] = (c >> 8) & 255; tqfNowB[k] = c & 255;
 			}
 			return 1;
-		}
-		return -1;
 	}
 
 	void TorchTick()

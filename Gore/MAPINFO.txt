@@ -2,5 +2,5 @@
 // master switch rsqgo_on is on, and runs the queues, budgets and schedules (design/GORE_SYSTEM_DESIGN.md section 2.2).
 gameinfo
 {
-    AddEventHandlers = "RSQGO_Manager", "RSQGO_Take", "RSQGO_TracerLook", "RSQGO_FloorPaint"
+    AddEventHandlers = "RSQGO_Manager", "RSQGO_Take", "RSQGO_FloorPaint"
 }

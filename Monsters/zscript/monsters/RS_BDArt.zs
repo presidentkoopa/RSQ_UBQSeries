@@ -161,6 +161,15 @@ class RS_BDArt : Thinker
 	}
 
 	bool On() { if (!cvOn) cvOn = RSQMN_CvKeep.Find('rsq_mon_art'); return !cvOn || cvOn.GetBool(); }
+	// ART ONLY IN FRONT OF HIM (owner's answer 2026-12-23 00:49 EST; codereads/Monsters.md step 5; switch rsq_mon_art_view,
+	// on). Each tic every colored monster and piece was asked which painted picture faces him now, behind his back too.
+	// With the switch on, one more than ART_NEAR away and in the rear wedge (more than 100 degrees off where he looks) is
+	// passed over and keeps the picture it has; the tic it comes out of that wedge it is worked as before. His eyes take
+	// in about 55 degrees either side, so a thing would have to cross 45 degrees in one tic to be seen with an old picture.
+	const ART_NEAR = 256.0;
+	const ART_BACK = 0.1736;     // cos 80 degrees: behind by more than this share of its distance is the rear wedge
+	private transient CVar cvView;
+	bool ViewOnly() { if (!cvView) cvView = RSQMN_CvKeep.Find('rsq_mon_art_view'); return cvView && cvView.GetBool(); }
 	bool Debug() { if (!cvDebug) cvDebug = RSQMN_CvKeep.Find('rsq_mon_art_debug'); return cvDebug && cvDebug.GetBool(); }
 
 	int TintOf(int col)
@@ -371,10 +380,22 @@ class RS_BDArt : Thinker
 		}
 		Vector2 vp = cam.pos.xy;
 		bool any = false;
+		bool viewOnly = ViewOnly();
+		double vdx = cos(cam.angle), vdy = sin(cam.angle);
 		for (int i = who.Size() - 1; i >= 0; i--)
 		{
 			let a = who[i];
 			if (!a || !src[i] || src[i].owner != a) { if (a && drawn[i]) Undraw(i, 0, false); Forget(i); continue; }
+			if (viewOnly)
+			{
+				double bx = a.pos.x - vp.x, by = a.pos.y - vp.y;
+				double bd2 = bx * bx + by * by;
+				if (bd2 > ART_NEAR * ART_NEAR)
+				{
+					double bc = bx * vdx + by * vdy;
+					if (bc < 0 && bc * bc > ART_BACK * ART_BACK * bd2) { nSkip++; if (drawn[i]) { nDrawn++; any = true; } continue; }
+				}
+			}
 			int col;
 			let kit = RS_BDKit(src[i]);
 			if (kit) col = kit.rung > kit.entry ? kit.Tier() : 0; else col = RS_BDHue(src[i]).col;

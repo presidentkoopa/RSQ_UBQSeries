@@ -86,10 +86,6 @@ OptionMenu "RSQLS_Options"
 	// tip: The laser's color.
 	ColorPicker "Laser Color", "rsqls_col_main"
 	StaticText " "
-	StaticText "Extras", 1
-	// tip: Grenade launchers show their arc after the first shot.
-	Option "Grenade Arc", "rsqls_arc", "OnOff"
-	StaticText " "
 	// tip: Colors, when it shows, tuning numbers and the debug log.
 	Submenu "Test and Debug", "RSQLS_Test"
 	// tip: Puts every RSQ Laser Sight setting back to its default. Asks first.
@@ -209,24 +205,12 @@ OptionMenu "RSQLS_Test"
 	ColorPicker "Slot 0", "rsqls_col_slot0", "rsqls_col_per_slot"
 	StaticText " "
 	StaticText "Extras", 1
-	// tip: The beam bends along the grenade arc as well as its dots.
-	Option "Arc With Beam", "rsqls_arc_beam", "OnOff", "rsqls_arc"
-	// tip: A ring at the dot shows where this gun's shots can land.
-	Option "Spread Ring", "rsqls_spread", "OnOff"
 	// tip: The range readout in meters, feet or map units.
 	Option "Range Units", "rsqls_readout_units", "RSQLS_Units", "rsqls_readout"
-	// tip: The size of the arc's dots.
-	Slider "Arc Dot Size", "rsqls_arc_size", 0.25, 4.0, 0.25, 2
-	// tip: The brightness of the arc's dots.
-	Slider "Arc Brightness", "rsqls_arc_a", 0.1, 1.0, 0.05, 2
-	// tip: A spread tighter than this many degrees draws no ring.
-	Slider "Ring Minimum Spread", "rsqls_spread_min", 0.0, 5.0, 0.25, 2
-	// tip: How bright the spread ring is.
-	Slider "Ring Brightness", "rsqls_spread_a", 0.1, 1.0, 0.05, 2
 	// tip: How big the range readout is.
 	Slider "Readout Size", "rsqls_readout_size", 0.5, 3.0, 0.25, 2
 	StaticText " "
 	StaticText "Debug", 1
-	// tip: Logs the arc learner, each hand's gun and what the dot is on, every second.
+	// tip: Logs each hand's gun and what the dot is on, every second.
 	Option "Debug Log", "rsqls_debug", "OnOff"
 }

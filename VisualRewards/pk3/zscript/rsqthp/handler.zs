@@ -543,8 +543,52 @@ class RSQTHP_Handler : EventHandler
 		return 0;
 	}
 
+	// BAR PARTS REUSED (owner's answer 2026-12-23 00:49 EST; codereads/VisualRewards.md step 4; switch rsqthp_part_pool, on).
+	// A hurt monster's bar is up to nine small parts, each born when wanted and removed when not. With the switch on a
+	// part no longer wanted is hidden and kept here, and the next bar that wants one takes it and sets it as a new one
+	// stands: every field a bar ever sets on a part (bar.zs: picture, frame, brightness, style and alpha, size, offset,
+	// place, hidden). The parts are the same objects drawn the same way, so nothing looks different. A part's own tick
+	// does nothing, so parts are also taken off the engine's list (stat 23), here in the handler's tick, never in a bar's.
+	// The kept parts are in the map and so in the save, and so is this list.
+	const STAT_PART = 23;        // below STAT_FIRST_THINKING (32): never ticked by the engine
+	const PART_KEEP = 256;       // more spare parts than this are removed as before
+	Array<RSQTHP_Part> partFree;
+	transient Array<RSQTHP_Part> partNew;
+	transient CVar cvPartPool;
+	bool PartPoolOn() { if (!cvPartPool) cvPartPool = RSQTHP_CvKeep.Find('rsqthp_part_pool'); return cvPartPool && cvPartPool.GetBool(); }
+	RSQTHP_Part PartGet(Vector3 at)
+	{
+		bool reuse = PartPoolOn();
+		RSQTHP_Part p = null;
+		while (reuse && partFree.Size() && !p) { p = partFree[partFree.Size() - 1]; partFree.Pop(); }
+		if (p)
+		{
+			p.bInvisible = false; p.bBright = false; p.Scale = (1, 1); p.SpriteOffset = (0, 0);
+			p.A_SetRenderStyle(1.0, STYLE_Normal);
+			p.SetOrigin(at, false); p.Prev = at;
+			p.sprite = p.SpawnState.sprite; p.frame = p.SpawnState.Frame;
+			return p;
+		}
+		p = RSQTHP_Part(Actor.Spawn("RSQTHP_Part", at, NO_REPLACE));
+		if (p && reuse) partNew.Push(p);
+		return p;
+	}
+	void PartFree(RSQTHP_Part p)
+	{
+		if (!p) return;
+		if (!PartPoolOn() || partFree.Size() >= PART_KEEP) { p.Destroy(); return; }
+		p.bInvisible = true;
+		partFree.Push(p);
+	}
+	private void PartTick()
+	{
+		for (int i = 0; i < partNew.Size(); i++) if (partNew[i] && !partNew[i].bDestroyed) partNew[i].ChangeStatNum(STAT_PART);
+		partNew.Clear();
+	}
+
 	override void WorldTick()
 	{
+		if (partNew.Size()) PartTick();
 		ReadSettings();
 		if (champIconsSeen.Size()) ChampIconsTick();
 		if (!svcFound) FindServices();
@@ -711,15 +755,48 @@ class RSQTHP_Handler : EventHandler
 		return b;
 	}
 
+	// MARKS TOLD, NOT ASKED (owner's answer 2026-12-23 00:50 EST; codereads/VisualRewards.md step 5). Every bar asked every
+	// marker service its questions every fourth tic, though hardly any monster is ever locked, gripped or stunned. A mod
+	// can now TELL instead (RSQVR_Service "told.mark": its own service's class name, the mark bits, the monster): every
+	// tic the mark holds, and a bare hello (no monster) at least every 35 tics. A service that has been heard from in the
+	// last 70 tics is not asked; its marks are what it told this tic or the last. One that never tells (an older pack)
+	// is asked as before, and so is every one for the first moments after a load (nothing here is saved).
+	transient Array<Actor> tmV;
+	transient Array<int> tmBits, tmTic;      // tmTic: the tic the mark ends
+	transient Array<Name> tlName;
+	transient Array<int> tlTic;
+	// until: the tic the mark ends (it shows while the map's clock is under it); 0: this tic and the next
+	int MarkTold(Name teller, int bits, Actor mo, int until = 0)
+	{
+		int now = level.maptime;
+		if (until <= 0) until = now + 2;
+		int k = tlName.Find(teller);
+		if (k == tlName.Size()) { tlName.Push(teller); tlTic.Push(now); } else tlTic[k] = now;
+		if (!mo || bits == 0) return 1;
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == mo && tmBits[i] == bits) { tmTic[i] = until; return 1; }
+		for (int i = tmV.Size() - 1; i >= 0; i--) if (!tmV[i] || now >= tmTic[i]) { tmV.Delete(i); tmBits.Delete(i); tmTic.Delete(i); }
+		tmV.Push(mo); tmBits.Push(bits); tmTic.Push(until);
+		return 1;
+	}
+	private bool MarkTells(Service s)
+	{
+		if (tlName.Size() == 0) return false;
+		int k = tlName.Find(s.GetClassName());
+		return k < tlName.Size() && level.maptime - tlTic[k] <= 70;
+	}
+
 	// what the series' mods say about this monster (bit mask: 1 hooked, 2 stunned, 4 locked, 8 gripped, 16 whipped)
 	int MarkersOf(Actor a)
 	{
 		if (!svcFound) FindServices();
 		int bits = 0;
+		int now = level.maptime;
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == a && now < tmTic[i]) bits |= tmBits[i];
 		for (int i = 0; i < svc.Size(); i++)
 		{
 			let s = svc[i];
 			if (!s) continue;
+			if (MarkTells(s)) continue;
 			switch (svcKind[i])
 			{
 			case SV_SHIELD:

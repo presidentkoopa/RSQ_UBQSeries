@@ -273,14 +273,51 @@ extend class RSQGO_Manager
 			| (rsqgo_up_heads ? 16 : 0);
 	}
 
+	// ONE ANSWER PER CLASS NAME AT A SPAWN (work order item 10; codereads/Optimization.md step 2). A spawn was told to two
+	// of this mod's handlers, each reading its own table by the class's name: this one for the upkeep, RSQGO_TracerLook
+	// (rounds.zs) for the look of Brutal Doom's bullets. It is told to this one alone now, and one table holds both
+	// answers: the upkeep kind in the low byte, the bullet's look in the next, and SP_ASKED so that a kept "neither" is
+	// told from "not asked yet". Both are facts about the class (UpKind and the look were kept by name before, too), so
+	// nothing drops it; the switches are read after it, as before.
+	const SP_ASKED = 0x10000;
+	transient Map<Name, int> spAnsOf;
+	transient int trSeen;      // 0 not looked, 1 this load order has none of Brutal Doom's tracers, 2 it has
+	bool TrHere()
+	{
+		if (!trSeen)
+		{
+			String n = "MonsterTracer";     // a String: ZScript compiles before DECORATE
+			Class<Actor> c = n;
+			trSeen = c ? 2 : 1;
+		}
+		return trSeen == 2;
+	}
+	int SpawnAns(Actor a)
+	{
+		Name n = a.GetClassName();
+		int v = spAnsOf.GetIfExists(n);
+		if (v) return v;
+		v = SP_ASKED;
+		if (BdHere()) v |= UpKind(a);                               // the upkeep's kinds are Brutal Doom's things
+		if (TrHere()) v |= RSQGO_TracerLook.KindOf(n) << 8;
+		spAnsOf.Insert(n, v);
+		return v;
+	}
+
 	override void WorldThingSpawned(WorldEvent e)
 	{
-		if (prSeen == 1 && bdSeen == 1) return;
+		if (prSeen == 1 && bdSeen == 1 && trSeen == 1) return;
 		let a = e.Thing;
 		if (!a) return;
 		if (prSeen != 1) PrSpawned(a);    // games not built on Brutal Doom (prests.zs)
-		if (!BdHere()) return;            // the rest are Brutal Doom's things
-		int k = UpKind(a);
+		if (bdSeen == 1 && trSeen == 1) return;     // neither Brutal Doom nor its tracers: nothing to answer
+		int v = SpawnAns(a);
+		// Brutal Doom's bullets drawn as SlowMo's round (rounds.zs RSQGO_TracerLook)
+		int tl = (v >> 8) & 0xFF;
+		if (tl == 1) a.A_ChangeModel('RSQGO_RoundM');
+		else if (tl == 2) a.A_ChangeModel('RSQGO_RoundMS');
+		else if (tl == 3) a.A_ChangeModel('RSQGO_RoundHMG');
+		int k = v & 0xFF;
 		if (k == UK_NONE) return;
 		int sw = UpSwitches();
 		// no thinker list is changed here (this runs inside the thinker pass): each is parked by UpTick, next tic

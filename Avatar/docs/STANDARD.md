@@ -148,6 +148,13 @@ A weapon joins in three steps: its class is listed under "arm" in `tools/bodies/
 layers `ArmNow.FIRST` to `LAST` to `ArmNow.Place3D`; `own.zs` `ArmLayer` says yes to it. `tools/armlayer.py <body>` then
 writes the two models and a MODELDEF block for each class (a held model belongs to the class that draws it).
 
+**A set that is not ours to list, or has no blocks of its own: the body's pieces carry both arms** (`armlayer.zs` `ByPieces`, `own.zs` `ArmPieces`). The engine asks the
+weapon in the OTHER hand where a layer goes that is not the ready gun's, so it takes a set whose off hand hands that question on. BD22 VR Reloaded does
+(with `RSQ_Avatar_BD22.pk3`), and since 2026-12-22 Vanilla Doom VR does: its free hand and second pistol ask a guest (`VDVR_LayerGuest`, Forge 2's kit), and the
+bridge in that pack (RSQ_VanillaDoomGuns `avatar/bridge`) is the guest. No models and no MODELDEF of the set's are needed for this way. On a PC the other
+arm is then worked out from where that controller was a frame ago: on the rig its sleeve parts from the glove by 13 mm in a fast move, 8 on a Quest.
+A set that draws the other hand on its gun and cannot say where that wrist is answers 4 from its wrist source: no own hand beside it on a steadied gun.
+
 The maths: for a model with Scale -1 1 1 and Offset 0 -30 -5, `RenderHUDModel` (models.cpp) comes down to controller x mirror x
 Ry(r.x) Rx(r.y) Rz(r.z) x move(t) x (y, z, -x), in centimetres. To put a piece at w with axes ax, ay, az (all in the
 controller's frame: forward, left, up): the turn's columns are (ay.y, ay.z, -ay.x), (az.y, az.z, -az.x), (-ax.y, -ax.z, ax.x);

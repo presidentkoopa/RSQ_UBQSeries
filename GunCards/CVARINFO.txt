@@ -12,6 +12,7 @@ user int    rsqgc_color = 7;           // card colour: 0 each gun its own, 1 whi
 user int    rsqgc_watch = 1;           // the watch card, the full card flat on the back of the wrist: 0 off, 1 when you check your watch, 2 always
 user int    rsqgc_watch_shows = 2;     // what the watch card shows with a gun (owner 2026-11-03): 0 the Weapon card, 1 the Status card, 2 both on one card (an empty hand always shows the Status card)
 user int    rsqgc_watch_bonsai = 1;    // Option: 1 = Gun Bonsai's level, XP and upgrades below the Weapon card (with Gun Bonsai)
+user int    rsqgc_watch_words = 1;     // Option: 1 = the wrist card's fixed labels (MAG, RESERVE, KILLS ...) are one baked piece each (owner 2026-12-23)
 user int    rsqgc_small_font = 0;      // Option: the small card's font: 0 JFO, 1 Ermac's (his digits and words; the colours work the same)
 user int    rsqgc_text_q = 0;          // Text Quality: 0 Quest (JFO glyphs at half resolution, a quarter of the voxels), 1 PCVR (full resolution)
 user int    rsqgc_world = 0;           // 1: the cards drawn in the world at the hand (no gun can cover them; may trail a fast hand)

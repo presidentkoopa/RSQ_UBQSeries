@@ -265,9 +265,17 @@ class RSQML_Door : StaticEventHandler
 	// a hand another series mod holds something with is not a door hand: Distance Grab's carry (asked by name)
 	static bool HandBusy(PlayerPawn pmo, int h)
 	{
-		let it = RSQML_Lookup.Find("RSQDG_ThrowService");
-		Service s;
-		while (s = it.Next()) if (s.GetInt("hold.full", "", h, 0, pmo) == 1) return true;
+		let tsim = RSQML_Sim.Get();   // told by Distance Grab (core.zs HAND STATE TOLD BY ITS OWNER): not asked
+		if (tsim && pmo && (h == 0 || h == 1) && tsim.toldKnown[h] && pmo.player == players[consoleplayer])
+		{
+			if (tsim.toldThing[h]) return true;
+		}
+		else
+		{
+			let it = RSQML_Lookup.Find("RSQDG_ThrowService");
+			Service s;
+			while (s = it.Next()) if (s.GetInt("hold.full", "", h, 0, pmo) == 1) return true;
+		}
 		if (h == 1)
 		{
 			let hl = RSQML_Headlock.Get();

@@ -12,6 +12,20 @@ class RSQGN_Flip : Actor
 	transient Array<SpriteID> spr;
 	bool lit;
 	int lastStep;
+	// BLAST QUALITY, CHEAP (owner 2026-12-23; explosions.zs RSQGN_Fx.Cheap): this light counts toward the eight explosion
+	// lights (RSQGN_BarrelBook.lights, RSQGN_Fx.LIGHT_CAP), from its first glow until the flipbook is gone; with eight
+	// alight already it goes without. Fancy: it is not counted and always lights, as before.
+	bool capAsked, capCounted, capNone;
+	override void OnDestroy()
+	{
+		if (capCounted)
+		{
+			let bk = RSQGN_BarrelBook.Get();
+			if (bk && bk.lights > 0) bk.lights--;
+			capCounted = false;
+		}
+		Super.OnDestroy();
+	}
 	double baseS, baseZ;   // the scale and z it was played at: the ceiling fit's start, so it never compounds
 
 	Default
@@ -79,7 +93,17 @@ class RSQGN_Flip : Actor
 		}
 		// the glow, in steps of a tenth (flat bands, and the light is only re-attached when its step changes: "optimized")
 		int step = int(RSQGN_FlipData.GlowAt(RSQGN_FlipData.GlowFirst(seq) + it) * 10 + 0.5);
-		if (RSQGN_Fx.Lights() > 0 && step > 0)
+		if (step > 0 && !capAsked)
+		{
+			capAsked = true;
+			if (RSQGN_Fx.Cheap() && RSQGN_Fx.Lights() > 0)
+			{
+				let bk = RSQGN_BarrelBook.Get();
+				if (bk && bk.lights < RSQGN_Fx.LIGHT_CAP) { bk.lights++; capCounted = true; }
+				else if (bk) capNone = true;
+			}
+		}
+		if (RSQGN_Fx.Lights() > 0 && step > 0 && !capNone)
 		{
 			if (step != lastStep)
 			{

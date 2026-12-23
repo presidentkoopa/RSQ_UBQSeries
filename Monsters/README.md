@@ -120,7 +120,7 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Test and Debug | (page) | Monster diagnostics, spawn caps, ColorfulHell's switches and logs. |
 | Reset All | (button) | Puts every RSQ Monsters setting back to its default. Asks first. |
 
-<details><summary>RSQ Monsters: Test And Debug (87 rows)</summary>
+<details><summary>RSQ Monsters: Test And Debug (88 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -135,6 +135,7 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Hurt Them | (button) | Each one to 40% health: Red rages, Gray cracks. |
 | Remove Lineup | (button) | Removes the lineup. |
 | Painted Color Art | On | Monsters are drawn from painted art in their tier color where it exists; off uses the tint only. |
+| Painted Art Only In View | On | Painted art is updated only for monsters in front of you. Off updates the ones behind you too. |
 | Tiers | On | Monsters take the Monster Tier's color; off, every monster stays as its mod ships it. |
 | On Tier Change | Instant Full | When a monster changes tier: keep the health it lost, full health on an instant change, or always full. |
 | Boss From | ColorfulHell | Where a miniboss fight's Boss comes from: the monster set or ColorfulHell. |

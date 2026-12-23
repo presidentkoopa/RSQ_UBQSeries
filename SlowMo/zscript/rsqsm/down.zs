@@ -286,7 +286,8 @@ class RSQSM_Down : EventHandler
 	}
 	static clearscope bool AudioOn(int n) { return CvP("rsqsm_down_audio", n, 1) != 0; }
 
-	override void WorldLoaded(WorldEvent e)
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmLoaded(WorldEvent e)
 	{
 		// THE TIME ROWS' NEW DEFAULTS (owner 11-12 04:22: 0.5 and 0.25 s): a config saved under the old ones (1 / 0.5 / 2 /
 		// 10 s) still holds them, so once per config the four rows are set to the new defaults; after that they are his.
@@ -329,7 +330,8 @@ class RSQSM_Down : EventHandler
 		DdzRecover();
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmUnloaded(WorldEvent e)
 	{
 		for (int n = 0; n < MAXPLAYERS; n++)
 		{
@@ -399,7 +401,8 @@ class RSQSM_Down : EventHandler
 		for (int i = 0; i < kill.Size(); i++) if (kill[i]) kill[i].Destroy();
 		if (kill.Size()) Log(String.Format("a save loaded: %d plate quads left without their plate, cleared", kill.Size()));
 	}
-	override void WorldTick()
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmTick()
 	{
 		if (gone) return;
 		if (!ddzLoadSeen) { ddzLoadSeen = true; DdzLoaded(); if (!plate) PQuadsClear(); }
@@ -694,7 +697,8 @@ class RSQSM_Down : EventHandler
 		return rsqsm_down_t_big;
 	}
 
-	override void WorldThingDamaged(WorldEvent e)
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmDamaged(WorldEvent e)
 	{
 		let t = e.Thing;
 		if (!t) return;
@@ -720,7 +724,8 @@ class RSQSM_Down : EventHandler
 		if (got >= 0.05 * TICRATE) Tell("down.time", n, String.Format("+%.1fs", max(0.1, got / TICRATE)), t);
 	}
 
-	override void WorldThingDied(WorldEvent e)
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmDied(WorldEvent e)
 	{
 		let t = e.Thing;
 		if (!t || t.player) return;

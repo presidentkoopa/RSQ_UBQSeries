@@ -16,6 +16,148 @@
 // file writes to the playsim and nothing else in the package runs the cone.
 class RSQDG_Aim : EventHandler
 {
+	// ONE HANDLER (work order item 2, 2026-12-22: "one handler in place of twelve"; codereads/DistanceGrab.md step 7). The
+	// mod's eleven level handlers each had WorldTick, WorldLoaded and WorldUnloaded of their own and the engine called
+	// all of them. THIS one is called now, and it calls the other ten itself, in the order MAPINFO lists them (which was
+	// the engine's order: events.cpp walks forward for WorldTick and WorldLoaded and BACKWARD for WorldUnloaded, so the
+	// unload runs last to first and this handler's own comes last). The ten keep their class names, their fields and
+	// their places in MAPINFO, so a save holds them as before; their old hooks are plain functions (DgTick, DgLoaded,
+	// DgUnloaded) that the engine no longer finds. Left where they were, each the only listener of its kind:
+	// RSQDG_Hold.WorldThingSpawned, RSQDG_Throw.WorldThingDied, RSQDG_Near's key, menu and network hooks, OnRegister.
+	// A handler missing from an old save is passed over, as the engine passed over it.
+	private transient RSQDG_LockOn dLock;
+	private transient RSQDG_Grab dGrab;
+	private transient RSQDG_Flight dFlight;
+	private transient RSQDG_Hold dHold;
+	private transient RSQDG_Throw dThrow;
+	private transient RSQDG_Feel dFeel;
+	private transient RSQDG_Tell dTell;
+	private transient RSQDG_Laser dLaser;
+	private transient RSQDG_Near dNear;
+	private transient RSQDG_Perk dPerk;
+	private transient bool dGot;
+	private void DgGet()
+	{
+		dGot = true;
+		dLock = RSQDG_LockOn(EventHandler.Find("RSQDG_LockOn"));
+		dGrab = RSQDG_Grab(EventHandler.Find("RSQDG_Grab"));
+		dFlight = RSQDG_Flight(EventHandler.Find("RSQDG_Flight"));
+		dHold = RSQDG_Hold(EventHandler.Find("RSQDG_Hold"));
+		dThrow = RSQDG_Throw(EventHandler.Find("RSQDG_Throw"));
+		dFeel = RSQDG_Feel(EventHandler.Find("RSQDG_Feel"));
+		dTell = RSQDG_Tell(EventHandler.Find("RSQDG_Tell"));
+		dLaser = RSQDG_Laser(EventHandler.Find("RSQDG_Laser"));
+		dNear = RSQDG_Near(EventHandler.Find("RSQDG_Near"));
+		dPerk = RSQDG_Perk(EventHandler.Find("RSQDG_Perk"));
+	}
+	// ASLEEP UNLESS NEEDED (work order item 2; codereads/DistanceGrab.md step 1: "No palm out, no grip down, nothing held,
+	// flying, humming or locked: stop after reading the hands. The wrist history must still be kept"). This handler's own
+	// tick (the hands, the pose, the wrist's history) runs every tic. Then, when no palm is turned out and every other
+	// handler says it is at rest (each one's DgResting stands beside the state it looks at), the others are not called,
+	// but for what still does something in that state: the hold's leftovers and burden token (DgQuiet), the beam's lead
+	// history (DgQuiet), the walk-up grip's "is anything in reach" (it decides whether a grip press is ours, so it is
+	// asked every tic as before) and the perk's look once a second. Not before one whole tic has run since this handler
+	// was made or loaded (dFull): first-tic work (the mass table's load, a load's clean-up) happens as it did.
+	// The two stand-down clocks are kept by PalmOk, once a tic whoever asks (reach.zs StandClocks).
+	private transient bool dFull;
+	// ONE SEARCH (work order item 2; codereads/DistanceGrab.md step 3: "one gather for pickups, monsters, barrels and
+	// grip"). While this handler runs the mod's tick (gLive), the first of the two wide searches that is needed (the
+	// cone's pickups, cone.zs Gather; the lock-on's monsters, lockon.zs BestMonster: each 512 units round a palm) walks the
+	// block map ONCE over a box that holds every search's own box, and keeps what it met (gAll). Each search then looks
+	// through that list with its own tests, unchanged. The two small ones (a barrel in punching reach, a thing in the
+	// grip's reach: 96 and about 18 units) use the list only when it has been made this tic; on a quiet tic they walk
+	// their own few blocks as before, which is less than the wide walk.
+	// THE SAME THINGS ARE FOUND: a block walk hands back everything in the blocks its box touches and tests nothing
+	// (p_maputl.cpp FMultiBlockThingsIterator::Next), every search has a distance test of its own that is tighter than
+	// its box, and this box holds theirs. A thing destroyed since the walk reads as null and is passed over. The order
+	// things come in may differ, which could only matter between two things at exactly the same distance or angle.
+	// Asked from outside the mod's tick (another mod's question to the service), every search walks for itself.
+	transient Array<Actor> gAll;
+	private transient int gTic;
+	private transient Actor gMo;
+	private transient bool gLive;
+	bool GatherHave(PlayerPawn pmo) const { return gLive && pmo && gTic == gametic + 1 && gMo == pmo; }
+	bool GatherAll(PlayerPawn pmo, PlayerInfo p)
+	{
+		if (!gLive || !pmo || !p) return false;
+		if (gTic == gametic + 1 && gMo == pmo) return true;
+		double reach = max(RSQDG_Reach.Num("rsqdg_reach", p, 512.0), 0.0) + 2.0;
+		double body = RSQDG_LockOn.PUNCH_RANGE + 34.0;
+		Vector3 o0 = RSQDG_Reach.Palm(pmo, 0), o1 = RSQDG_Reach.Palm(pmo, 1), b = pmo.Pos;
+		double x0 = min(b.x - body, min(o0.x, o1.x) - reach), x1 = max(b.x + body, max(o0.x, o1.x) + reach);
+		double y0 = min(b.y - body, min(o0.y, o1.y) - reach), y1 = max(b.y + body, max(o0.y, o1.y) + reach);
+		double z0 = min(b.z, min(o0.z, o1.z)), z1 = max(b.z + pmo.Height, max(o0.z, o1.z));
+		gAll.Clear();
+		BlockThingsIterator it = BlockThingsIterator.CreateFromPos((x0 + x1) * 0.5, (y0 + y1) * 0.5, z0, (z1 - z0) + reach, max(x1 - x0, y1 - y0) * 0.5 + 1.0, false);
+		while (it.Next()) if (it.thing) gAll.Push(it.thing);
+		gTic = gametic + 1; gMo = pmo;
+		return true;
+	}
+	private bool DgAsleep()
+	{
+		let p = players[consoleplayer];
+		if (!dFull || !p || !p.mo || p.mo.Health <= 0 || !poseTrusted || target[0] || target[1]) return false;
+		if (!RSQDG_Reach.Flag("rsqdg_on", p, true)) return false;
+		let pmo = p.mo;
+		if (RSQDG_Reach.PalmPose(pmo, p, 0) || RSQDG_Reach.PalmPose(pmo, p, 1)) return false;
+		RSQDG_Reach.PalmOk(pmo, p, 0);
+		RSQDG_Reach.PalmOk(pmo, p, 1);
+		bool two = RSQDG_Reach.TwoHanding(p);
+		if (!dLock || !dGrab || !dFlight || !dHold || !dThrow || !dFeel || !dTell || !dLaser) return false;
+		if (!dLock.DgResting() || !dGrab.DgResting(two) || !dFlight.DgResting() || !dHold.DgResting()
+			|| !dThrow.DgResting() || !dFeel.DgResting() || !dTell.DgResting() || !dLaser.DgResting()) return false;
+		dHold.DgQuiet(pmo, p);
+		dLaser.DgQuiet(pmo, p, two);
+		if (dNear) dNear.DgTick();
+		if (dPerk) dPerk.DgTick();
+		return true;
+	}
+	override void WorldTick()
+	{
+		if (!dGot) DgGet();
+		gLive = true;   // ONE SEARCH: the list is shared only inside this run
+		DgTick();
+		if (DgAsleep()) { gLive = false; gAll.Clear(); return; }
+		dFull = true;
+		if (dLock) dLock.DgTick();
+		if (dGrab) dGrab.DgTick();
+		if (dFlight) dFlight.DgTick();
+		if (dHold) dHold.DgTick();
+		if (dThrow) dThrow.DgTick();
+		if (dFeel) dFeel.DgTick();
+		if (dTell) dTell.DgTick();
+		if (dLaser) dLaser.DgTick();
+		if (dNear) dNear.DgTick();
+		if (dPerk) dPerk.DgTick();
+		gLive = false; gAll.Clear();
+	}
+	override void WorldLoaded(WorldEvent e)
+	{
+		DgGet();
+		DgLoaded(e);
+		if (dLock) dLock.DgLoaded(e);
+		if (dGrab) dGrab.DgLoaded(e);
+		if (dFlight) dFlight.DgLoaded(e);
+		if (dHold) dHold.DgLoaded(e);
+		if (dThrow) dThrow.DgLoaded(e);
+		if (dFeel) dFeel.DgLoaded(e);
+		if (dTell) dTell.DgLoaded(e);
+		if (dNear) dNear.DgLoaded(e);
+	}
+	override void WorldUnloaded(WorldEvent e)
+	{
+		if (!dGot) DgGet();
+		if (dLaser) dLaser.DgUnloaded(e);
+		if (dTell) dTell.DgUnloaded(e);
+		if (dFeel) dFeel.DgUnloaded(e);
+		if (dThrow) dThrow.DgUnloaded(e);
+		if (dHold) dHold.DgUnloaded(e);
+		if (dFlight) dFlight.DgUnloaded(e);
+		if (dGrab) dGrab.DgUnloaded(e);
+		if (dLock) dLock.DgUnloaded(e);
+		DgUnloaded(e);
+	}
+
 	private Actor target[2];
 
 	// WHY THE CONE IS NOT RUN BY ITS CONSUMERS. It is a blockmap walk per hand
@@ -43,7 +185,7 @@ class RSQDG_Aim : EventHandler
 	private bool poseTrusted;
 	bool PoseGood() const { return poseTrusted; }
 
-	override void WorldTick()
+	void DgTick()
 	{
 		// consoleplayer, because the VR pose fields are written for the camera
 		// player alone and hold class defaults for everyone else -- both writers
@@ -543,7 +685,7 @@ class RSQDG_Aim : EventHandler
 		}
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		Migrate();
 		target[0] = null; target[1] = null;
@@ -552,7 +694,7 @@ class RSQDG_Aim : EventHandler
 		poseTrusted = false;
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		target[0] = null; target[1] = null;
 		primed[0] = false; primed[1] = false;

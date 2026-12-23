@@ -15,11 +15,30 @@
 //     leaves when it dies, which dies again later (its kill was counted already: -COUNTKILL).
 // Everything by name (Name -> class at run time): no Brutal Doom, nothing matches, nothing links.
 // (No static const String arrays here: QZD 17.3 rejected class-level ones in an event handler, events.zs note.)
+// HELPER BODIES KNOWN PER CLASS (work order item 5; codereads/VisualRewards.md step 6). "Is this a dying body" walked
+// the thing's class and every class it is made from, turned each name into small letters and searched it for a dozen
+// words, at every hit and every death of a monster that does not count as a kill. The answer hangs on the class alone,
+// so it is kept by the class's name number; and the head hitbox's class is found from its name once, not at every ask.
+// A Service: rows only (the one kind of object a function of any scope can keep things in for the whole session).
+class RSQVR_HelperKeep : Service
+{
+	Map<Name, int> dyAt;        // a class's name number -> 1 not a dying body, 2 one
+	class<Actor> hbCls;         // Brutal Doom's HeadHitbox, null without it
+	bool hbGot;
+}
+
 class RSQVR_Helpers
 {
 	static clearscope bool IsHeadHitbox(Actor a)
 	{
 		if (!a) return false;
+		let k = RSQVR_HelperKeep(Service.Find("RSQVR_HelperKeep"));
+		if (k)
+		{
+			if (!k.hbGot) { k.hbGot = true; Name kn = "HeadHitbox"; k.hbCls = kn; }
+			class<Actor> hc = k.hbCls;
+			return hc && a is hc;
+		}
 		Name hn = "HeadHitbox";
 		class<Actor> bc = hn;
 		return bc && a is bc;
@@ -51,6 +70,19 @@ class RSQVR_Helpers
 	static clearscope bool IsDyingBody(Actor a)
 	{
 		if (!a || !a.bIsMonster || a.bCountKill) return false;
+		let k = RSQVR_HelperKeep(Service.Find("RSQVR_HelperKeep"));
+		if (!k) return DyingClass(a);
+		Name cn = a.GetClassName();
+		int v; bool ok;
+		[v, ok] = k.dyAt.CheckValue(cn);
+		if (ok) return v == 2;
+		bool yes = DyingClass(a);
+		k.dyAt.Insert(cn, yes ? 2 : 1);
+		return yes;
+	}
+	// the rule itself, read from the names (asked once a class)
+	static clearscope bool DyingClass(Actor a)
+	{
 		for (class<Object> c = a.GetClass(); c && c != 'Actor'; c = c.GetParentClass())
 		{
 			String n = c.GetClassName();

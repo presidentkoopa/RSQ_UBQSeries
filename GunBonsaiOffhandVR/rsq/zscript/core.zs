@@ -571,6 +571,7 @@ class RSQ_Dazed : Inventory
 	{
 		if (!owner || owner.health <= 0) return;
 		staggerUntil = max(staggerUntil, level.maptime + tics);
+		StunTold();   // (at once: a frozen monster's item does not tick)
 		State p = owner.FindState("Pain");
 		if (p) owner.SetState(p);
 		if (owner.tics >= 0 && owner.tics < tics) owner.tics = tics;
@@ -588,6 +589,7 @@ class RSQ_Dazed : Inventory
 	{
 		if (!owner || owner.health <= 0 || IsDown()) return;
 		downUntil = level.maptime + seconds * 35 + 8;
+		StunTold();
 		downCount = 0;
 		downNext = level.maptime + 8;
 		hitTic.Clear(); hitDmg.Clear();
@@ -618,12 +620,39 @@ class RSQ_Dazed : Inventory
 		staggerUntil = downUntil = 0;
 	}
 
+	// TOLD, NOT ASKED (owner 2026-12-23; RSQ Visual Rewards rsqthp/handler.zs MARKS TOLD): the stun's star was asked of
+	// RSQTHP_MarkerGBVR for every bar every fourth tic. The stunned monster's own item tells it now, with the tic the stun
+	// ends (the same three clocks the marker reads), and tells again if that tic moves. RSQGB_Growth says the hello.
+	transient Service vrSvc;
+	transient bool vrLooked;
+	transient int vrToldUntil;     // not saved: after a load the stun is told again
+	private void TellStun(int until)
+	{
+		if (!vrLooked)
+		{
+			vrLooked = true;
+			let it = ServiceIterator.Find("RSQVR_Service");
+			Service s;
+			while (s = it.Next()) if (s.GetClassName() == 'RSQVR_Service') { vrSvc = s; break; }
+		}
+		if (vrSvc) vrSvc.GetInt("told.mark", "RSQTHP_MarkerGBVR", 2, until, owner);
+		vrToldUntil = until;
+	}
+
+	void StunTold()
+	{
+		int now = level.maptime;
+		int stunEnd = max(max(staggerUntil, downUntil), critUntil);
+		if (stunEnd != vrToldUntil && (stunEnd > now || vrToldUntil > now)) TellStun(max(stunEnd, 1));
+	}
+
 	override void DoEffect()
 	{
 		Super.DoEffect();
 		let mo = owner;
 		if (!mo || mo.health <= 0) return;
 		int now = level.maptime;
+		StunTold();
 		// the freeze is over (a frozen monster does not tick, so this runs on its first tic after): its own colours back
 		if (tinted && now >= frozenUntil) Thaw();
 		if (now < burnUntil)

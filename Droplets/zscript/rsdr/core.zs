@@ -430,12 +430,24 @@ class RSDR_Handler : EventHandler
 			if (rsdr_debug) Console.Printf("RSDR: Babel's BloodSpot %s", babCls ? "found" : "not loaded");
 		}
 		if (!babCls) return;
-		for (class<Object> c = e.thing.GetClass(); c; c = c.GetParentClass())
+		// BABEL'S QUESTION KEPT BY CLASS (work order item 17, 2026-12-23; codereads/Droplets.md step 4): every new thing's
+		// line of ancestors was walked to see whether it is one of Babel's floor spots. That is a fact about its class,
+		// so it is kept by the class's name (1 no, 2 yes) and the walk is made once a class.
+		Name bn = e.thing.GetClassName();
+		int bk = babKind.GetIfExists(bn);
+		if (!bk)
 		{
-			if (c == babCls) { bab.Push(e.thing); cBabSeen++; return; }
-			if (c == 'Actor') return;
+			bk = 1;
+			for (class<Object> c = e.thing.GetClass(); c; c = c.GetParentClass())
+			{
+				if (c == babCls) { bk = 2; break; }
+				if (c == 'Actor') break;
+			}
+			babKind.Insert(bn, bk);
 		}
+		if (bk == 2) { bab.Push(e.thing); cBabSeen++; }
 	}
+	transient Map<Name, int> babKind;
 
 	// ONE WALL BLOOD (owner 2026-12-17 02:17, close the gaps). Droplets paints the walls for every blood it handles
 	// (all of it; other mods' blood too with With Other Blood on), so the engine's blood decals would be a second, flat

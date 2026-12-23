@@ -146,7 +146,7 @@ extend class RSQMB_Handler
 		if (cardEnd <= 0) return;
 		double t = level.maptime + e.FracTic;
 		if (t < cardStart || t > cardEnd + 10) return;
-		TextureID wh = TexMan.CheckForTexture("RSQMBWH", TexMan.Type_Any);
+		TextureID wh = Tex('RSQMBWH');   // PICTURES KEPT (work order item 3): hud.zs Tex keeps the answer; it was searched by name every frame the card showed
 		if (!wh.IsValid()) return;
 		double len = max(1, cardEnd - cardStart);
 		double sw = Screen.GetWidth(), sh = Screen.GetHeight();
