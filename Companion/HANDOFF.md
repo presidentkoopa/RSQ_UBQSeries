@@ -28,8 +28,11 @@ asking him.
 
 ## The rig, as brought up in this session
 - `doom2.wad` is his: `E:\DOOMWork\doom2.wad`, 14,604,584 bytes, md5 `25e1459ca71d321525f84628f45ca8cd`, copied
-  through the device bridge (read-only access to `E:\DOOMWork`). It is not in the repo. `doom.wad` was not found in
-  the part of that folder the search covered; the `WADs/` sets that need it are not usable yet. Ask him.
+  through the device bridge (read-only access to `E:\DOOMWork`). It is not in the repo.
+- `doom.wad` is his too (he said where, 03:54): `D:\SteamLibrary\steamapps\common\DooM VR\___Sourceport\doom.wad`,
+  12,408,292 bytes, md5 `c4fe9fd920207691a9f493668e0a2083`. E1M1 boots on it, and so does the first map of every set
+  in `WADs/` (four on doom.wad, one on doom2.wad). `PLUTONIA.WAD` and `TNT.WAD` are in that folder as well: **not
+  copied, he was not asked.** Ask before using them for the sweep.
 - Engine: `tools/rig/bin` copied to a scratch folder with `tools/rig/PINS` beside it. `qz: engine OK` on every run.
 - `Companion/tools/rigrun.sh <name> <secs> "<console script>" <pk3...>`: one headless run; FAIL on a non-zero exit
   or any script error. **Give every pack by its full path**: the launcher changes folder first, and a missing
