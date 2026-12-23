@@ -1,16 +1,50 @@
-// RSQ Companion. STAGE 1: a plain page of its own. The series' shared "Radiant Silvergun Options" pieces (tools/rsmenu) are not stamped in yet.
+// RSQ Companion -- MENUDEF. The series' menu: one page, On/Off first; one sub menu, "Test and Debug"; Reset All.
+// THE TIPS ARE THIS LANE'S OWN WORDS (2026-12-23): the owner has not read them yet. The series' tips are his to approve (tools/rsmenu/rstips.py).
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQCO_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
 AddOptionMenu "OptionsMenu"
 {
-	Submenu "RSQ Companion", "RSQCO_Options"
+	RSQCORSLink "Radiant Silvergun Options", "RSQ_RSOptions"
 }
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: A second marine who goes through the map with you, in RSQ Avatar's body.
+	Submenu "RSQ Companion", "RSQCO_Options"
+	RSQCOResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
 
 OptionMenu "RSQCO_Options"
 {
-	Title "RSQ Companion"
+	Class "RSQCO_TipMenu"
+	Title "RSQ COMPANION"
+	// tip: A second marine follows you through the map. Off: he is not there.
 	Option "Companion", "rsqco_on", "OnOff"
+	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.
 	Option "Body", "rsqco_body", "RSQCO_Body"
 	StaticText " "
-	StaticText "Test and Debug", 1
+	// tip: Rows for testing.
+	Submenu "Test and Debug", "RSQCO_Test"
+	StaticText " "
+	// tip: Puts every RSQ Companion setting back to its default.
+	RSQCOResetAll "Reset All", "Reset all RSQ Companion settings?"
+}
+
+OptionMenu "RSQCO_Test"
+{
+	Class "RSQCO_TipMenu"
+	Title "RSQ COMPANION: TEST AND DEBUG"
+	// tip: Writes what he does to the console.
 	Option "Console Log", "rsqco_debug", "OnOff"
 }
 

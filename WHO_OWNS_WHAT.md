@@ -27,6 +27,13 @@ gains features when another is loaded.
 | Saber, ShieldSaw, Whip, Grapple melee | their own mods |
 | The Force (Push; Pull of monsters and of pickups, which fly to you and are taken; Grip, which carries and flings a monster; the Force jump) | Saber (its own; Distance Grab's pull and carry are the empty hand's) |
 
+## The companion
+
+| Mechanic | Home |
+|---|---|
+| A second marine who is always with you: following across any map (your trail, doors and lifts that repeat, locked doors with your key, teleporters, the catch-up), the guard that keeps him from changing the map, and his body (RSQ Avatar's fifteen pieces, posed by solving the limbs) | RSQ Companion (owner 2026-12-23 06:06: "just get him into the fucking series he isn't a fucking gadget"). His body's models, measures and limb maths are RSQ Avatar's: `Companion/tools/wear_avatar.py` copies them and never changes `Avatar/` |
+| The Beacon's marine (a gadget that calls a marine who fights beside you) | RSQ Gadgets, as it stands. Whether he stays beside RSQ Companion or becomes him, the owner has not said |
+
 ## Body and gear
 
 | Mechanic | Home |

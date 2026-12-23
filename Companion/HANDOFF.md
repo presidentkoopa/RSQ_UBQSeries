@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 06:10. Test 2 (RSQ Avatar's body) is with him: not worn, not seen in the engine
+# HANDOFF: RSQ Companion, 2026-12-23 06:20. In the series, on main. RSQ Avatar's body. Not worn, not seen in the engine
 
 **NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** That means every run of the rig,
 a compile check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was
@@ -31,18 +31,21 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
 - Options > RSQ Companion > Body: The Other One (whichever marine he is not wearing in Avatar), Marine, Doomguy, Flat.
 - **Checked:** compiles, boots, and drawn OUTSIDE the engine from the same models and rules (`tools/look.py`,
   `docs/body_drawn_0.png`, `_1.png`): both bodies stand together in six poses. **Not checked: what the engine draws.**
-  A picture on the rig is a test and needs his yes. `pk3/RSQ_Companion_Test_2.pk3`, md5 `77a530eb04b27c5e89d3073054242805`.
+  A picture on the rig is a test and needs his yes (asked 06:05, not answered). Test 2 is the same build as the series pack.
 
 **DOWN is RSQ SlowMo's** (`SlowMo/zscript/rsqsm/down.zs`, `design/NEAR_DEATH.md`; asked by name through
 `RSQSM_Service`). The companion's DOWN is Stage 3: it goes down instead of dying, and gets up when what downed it is
 dealt with or he reaches it and presses Use in time. Read those files first; do not change SlowMo without asking him.
 
-## Calls made without his word, each easy to undo. He has not confirmed them
-- **Home:** folder `Companion/`, pack `RSQ_Companion.pk3`, prefix `RSQCO_` / `rsqco_`. He was shown these and said
-  "get started". No row in `WHO_OWNS_WHAT.md` and no entry in `tools/build_all.py` yet.
-- **Branch:** `companion-not-tested`, made by this lane. The series skill says never make a branch; his rule of
-  2026-12-21 says untested work is pushed to a branch, and the repo already has `avatar-armlayer-vanilla-not-tested`.
-  Nothing here touches `main`.
+## Where it lives. His word, 06:06: "just get him into the fucking series he isn't a fucking gadget"
+- **On `main`**: folder `Companion/`, pack `pk3/RSQ_Companion.pk3` (md5 `1781cf951dee8df6feb8414ff1966639`, boots), prefix
+  `RSQCO_` / `rsqco_`. In `tools/build_all.py`, `build_all.sh`, `tools/rsmenu/gen_rsmenu.sh` and `rstips.py`; a section in
+  `WHO_OWNS_WHAT.md`; a row in the series README. Radiant Silvergun Options has its row; `menutool.py check Companion` is OK.
+- Branch `companion-not-tested` is merged and no longer used. It is not deleted: branches are his.
+- **His to look at:** the menu's tips and the README are this lane's own words; no icon or title art exists for it.
+- The Beacon's marine in `Gadgets/` is untouched and is another lane's. He does not care which is which (06:06).
+- **Reminders, 06:07:** "keep going, you have a tall work order for a miracle AAA VR action commando companion, set
+  reminders to deliver thate xactr thign". One is kept running, a few minutes apart, until he says stop.
 
 ## The rig, as brought up in this session
 - `doom2.wad` is his: `E:\DOOMWork\doom2.wad`, 14,604,584 bytes, md5 `25e1459ca71d321525f84628f45ca8cd`, copied
@@ -117,8 +120,6 @@ Known, not fixed:
 - The rig's own config has `rsqco_debug` left on. His install defaults to off. The rig runs in real time.
 - **ZScript names ignore case.** Three times now a function or constant clashed with a field or local (`STEP`/`step`,
   `DoorLine`/`doorLine`, `Mid`/`mid`). One of them compiled and was silently wrong.
-- Not done: the series' shared menu (`tools/rsmenu`), a row in `tools/build_all.py` and `build_all.sh`,
-  `WHO_OWNS_WHAT.md`, a README.
 
 ## Asked by him while this was being built (2026-12-23)
 - **Side mission, 03:58, DONE:** RSQ_EngineSurvey `13_GLOWSPOTS.md`. His walking pool of light is Stage 4 with a light for a body.
@@ -137,10 +138,9 @@ Known, not fixed:
 ## Next, in order. Do not skip ahead
 1. **He wears Test 2, or says yes to pictures of it on the rig first.** Asked: does the body look right, how close it
    stands, walking through it, the catch-up flash, which mods he loaded. Test 1 (the sprite) is superseded.
-2. **He says how the two marines relate** (the Beacon's in Gadgets, and this one). Asked 05:40, not answered.
-3. Fix what he reports. Then the research's Stage 1 changes (Appendix A.2 of the report): catch-up unseen, the slower
+2. Fix what he reports. Then the research's Stage 1 changes (Appendix A.2 of the report): catch-up unseen, the slower
    ladder, Use for stay or follow, scored standing spots. Then the shared menu, `build_all`, a README.
-4. Then the line graph (Stage 2), fighting and DOWN (Stage 3), leading (4). Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
+3. Then the line graph (Stage 2), fighting and DOWN (Stage 3), leading (4). Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
 
 ## Rules that bind this work
 - **No tests without his permission** (top of this file).

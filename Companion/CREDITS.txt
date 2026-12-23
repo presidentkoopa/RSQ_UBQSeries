@@ -1,0 +1,31 @@
+RSQ_Companion -- credits
+========================
+
+A second marine for stock QuestZDoom 17.3, part of the Radiant Silvergun Quest series. ZScript and lumps only, no
+engine changes. The code is new, written for this pack.
+
+WHAT THIS PK3 SHIPS, AND WHOSE IT IS
+  The two bodies are RSQ Avatar's, copied as they are by tools/wear_avatar.py. RSQ Avatar's CREDITS.txt is the
+  record; what it says of them:
+  id Software
+      The first body (models/rsqco/av/*.md3, rsqav.png): a Doom Slayer in Praetor armour. It comes from the project
+      owner's RS_Avatar (models/avatars/pechenko_doomslayer: a Valve Source player model; its material folder names
+      its porter as pechenko_121). RS_Avatar records nothing further about where that model was shared. Cut into
+      fifteen rigid pieces and written as MD3 by RSQ Avatar's tools/bake.py.
+      Doomguy is id Software's.
+  lillwasa
+      The second body (models/rsqco/dg/*.md3, doomguy.png): Doomguy, the classic marine, a Valve Source player
+      model by lillwasa, from RS_Avatar (models/avatars/lillwasa_doomguy). RS_Avatar records nothing further about
+      where it was shared. His gloves are Forge2's (github.com/presidentkoopa/Forge2).
+  The finger poses (frames of the hand models)
+      The FBX hand's, as pose data only: hand_final.fbx out of RS_Avatar (from the archived DXR repo; its own
+      author and licence were never recorded), through Forge2.
+  The project owner (presidentkoopa)
+      RS_Avatar and RSQ Avatar: the bodies, their measures and the limb maths this pack carries a copy of
+      (zscript/rsqco/gen_avatar.zs), and the series' shared menu pieces (zscript/rsqco/rsmenu.zs).
+  Generated for this pack
+      MODELDEF.txt, the clear placeholder sprites.
+
+READ, NOT SHIPPED
+  Nothing of these is in the pack; they were read while it was designed (RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md):
+  Vortex Universal Objective System 0.40; zdoom-pathfinding (disasteroftheuniverse); Brutal Doom 22 test 6 (Sergeant Mark IV).

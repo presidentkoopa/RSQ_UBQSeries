@@ -40,6 +40,7 @@ gen RSDR   Droplets/zscript/rsdr/rsmenu.zs
 gen RSTL   TextureLights/zscript/rstl/rsmenu.zs
 gen RSQPL  PlayLog/zscript/rsqpl/rsmenu.zs
 gen RSQAS  ArcadeSystems/zscript/rsqas/rsmenu.zs
+gen RSQCO  Companion/zscript/rsqco/rsmenu.zs
 # the weapon sets (their pages' Class <P>_SeriesMenu is built on <P>_TipMenu): src/ is the build's source, the set's
 # folder root is its pack tree (tools/build.py copies src/ there); Vanilla+ ships from its build tree only
 gen WOSB   weaponsets/WoS_Reloaded/src/zscript/wos/rsmenu.zs

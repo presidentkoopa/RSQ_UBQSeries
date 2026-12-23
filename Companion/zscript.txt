@@ -1,8 +1,9 @@
 version "4.14"
-// RSQ_Companion -- a second marine for stock QuestZDoom 17.3 (ZScript 4.14). No engine changes, no other mod needed.
+// RSQ_Companion -- a second marine for stock QuestZDoom 17.3 (ZScript 4.14). No engine changes, no other mod needed. A mod of the RSQ series (owner 2026-12-23 06:06).
 // STAGE 1: it follows, in RSQ Avatar's body. It does not fight, lead or go DOWN yet (HANDOFF.md).
 // The research and the build brief: RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md, COMPANION_HANDOFF.md.
 
+#include "zscript/rsqco/rsmenu.zs"    // Radiant Silvergun Options: the series' shared menu pieces (MADE BY tools/rsmenu/gen_rsmenu.sh)
 #include "zscript/rsqco/lines.zs"     // RSQCO_Lines: what family a line's special is, its lock, the sector it works
 #include "zscript/rsqco/gen_avatar.zs" // MADE BY tools/wear_avatar.py: RSQ Avatar's limb maths and both bodies' measures, as RSQCO_
 #include "zscript/rsqco/body.zs"      // RSQCO_Body: the fifteen pieces, posed every tic from what the marine wants and how it moved
