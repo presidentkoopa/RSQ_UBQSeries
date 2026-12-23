@@ -23,7 +23,7 @@ class RSQCO_Marine : Actor
 
 	// ---- the body it wears (body.zs): RSQ Avatar's marine in fifteen pieces. null: the flat sprite
 	RSQCO_Body body;
-	transient CVar cvBody, cvMocap, cvWeight, cvSteps;
+	transient CVar cvBody, cvMocap, cvWeight, cvSteps, cvHeft;
 	int bodyAsk;                // when the menu was last asked
 	int bodyIs;                 // -1 the flat sprite, 0 Avatar's first marine, 1 Doomguy
 
@@ -82,7 +82,7 @@ class RSQCO_Marine : Actor
 	// ---- counts, for the log
 	int born;
 	int nUse, nTrail, nJump, nCatch, nOrder;
-	double maxGap;
+	double maxGap, gapSum; int gapN, gapFar;
 
 	const REACH = 24.0;         // this near a crumb is at it
 	const HOLD_IN = 80.0;       // stop this far from him
@@ -335,7 +335,11 @@ class RSQCO_Marine : Actor
 		vel.z = JUMP_Z; hopTic = level.maptime; nHop++; Say("MOVE jump");
 	}
 
-	const HEFT_UP = 7.0;
+	// MEASURED, 08:45 (the walker leading him, monsters alive, 40 s a run, one run each; "avggap" in the STAT line is how far
+	// he is from you on the whole): doom2 MAP01 no weight 93 units, a 7-tic run-up 118, a 4-tic run-up 95; doom E1M1 87,
+	// 107, 100. So the player's own 7 costs him 20 to 25 units of keeping up and 4 costs next to nothing: 4 it is.
+	// (rsqco_heft changes it without a rebuild. "maxgap" was the wrong thing to judge by: 128 to 357 on the same map and setting.)
+	const HEFT_UP = 4.0;
 	const HEFT_DOWN = 2.5;
 	double heftS, heftV;
 	Vector2 heftDir;
@@ -347,7 +351,9 @@ class RSQCO_Marine : Actor
 		bool on = (cvWeight == null || cvWeight.GetBool()) && !isDown && OnFloor() && level.maptime >= dashTic + 14;
 		if (!on) { heftS = ask; heftV = 0; heftDir = dir; return; }
 		if (ask > 0.01 && (dir dot heftDir) < -0.2) { heftS *= 0.25; heftV = 0; }      // the other way: he plants a foot first
-		[heftS, heftV] = RSQCO_Spring.Toward(heftS, heftV, ask, ask > heftS ? HEFT_UP : HEFT_DOWN);
+		if (cvHeft == null) cvHeft = CVar.FindCVar("rsqco_heft");
+		double up = cvHeft != null ? clamp(cvHeft.GetFloat(), 0.5, 20.0) : HEFT_UP;
+		[heftS, heftV] = RSQCO_Spring.Toward(heftS, heftV, ask, ask > heftS ? up : min(up, HEFT_DOWN));
 		if (ask < 0.01 && heftS < 0.15) { heftS = 0; heftV = 0; }
 		heftS = max(heftS, 0.0);
 		heftDir = dir;
@@ -904,6 +910,7 @@ class RSQCO_Marine : Actor
 		double dz = leader.pos.z - pos.z;
 		bool sees = CheckSight(leader);
 		if (!sees && gap > maxGap) maxGap = gap;
+		gapSum += gap; gapN++; if (gap > 256.0) gapFar++;       // for the log: how far behind he is on the whole, not at his worst
 
 		// ---- somewhere it cannot be, or too far to matter
 		if (!level.IsPointInLevel(pos)) { CatchUp("out of the map"); return; }

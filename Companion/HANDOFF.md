@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 08:40. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 08:47. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -55,9 +55,7 @@ reliable":** the walker covers 5 to 37 sectors of 100 to 440 in a minute. NOT RE
 **Scenario tests, 20 runs** (`tools/scenario`: the player is put through one line while the marine is held, then he must
 arrive beside him with no catch-up): a door that shut behind him 3 of 3; a locked door refused 3 of 3 without the key and
 opened in his name 2 of 2 with it; a walk-over teleporter 3 of 3; a ledge 64 to 400 down 2 of 2; a lift 2 of 2 (he did not
-have to CALL it). No catch-up was taken inside any test.
-
-Known, not fixed: a door can close on him (he sits in it until "no room here" lifts him out after half a second).
+have to CALL it). No catch-up was taken inside any test. Known, not fixed: a door can close on him (he sits in it until "no room here" lifts him out).
 
 ## Asked by him while this was being built (2026-12-23)
 - RSQ_EngineSurvey `QZD_17.3/apply/` 11 to 14 hold this lane's early notes (research report, Brutal Doom 22's marines, ideas).
@@ -117,9 +115,10 @@ systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK
 - **Holden, "Spring-It-On" (theorangeduck.com/page/spring-roll-call):** the critically damped spring stepped exactly, set by
   a half-life: `RSQCO_Spring.Toward`. Every spring here is that one. His "Fitting Code Driven Displacement": a filmed man
   standing to running fits a half-life of 0.63 s.
-- **He gets up to speed and brakes in the MARINE** (`Heft`, between his thinking and the engine's physics): half-life 7 tics
-  up (the Doom player's own, friction 0.90625: FROM MEMORY of Doom's source, not checked in 17.3's), 2.5 down. Only his speed has weight; his direction is still at once, or he
-  swings wide into the trail's walls. Not in the air, a dodge or DOWN.
+- **He gets up to speed and brakes in the MARINE** (`Heft`, between his thinking and the engine's physics): half-life 4 tics
+  up, 2.5 down (`rsqco_heft`). Only his speed has weight; his direction is still at once. Not in the air, a dodge or DOWN.
+  **MEASURED 08:45** (new `avggap` in the STAT line; 40 s, one run each): MAP01 no weight 93, 7 tics 118, 4 tics 95; E1M1 87,
+  107, 100. `maxgap` is noise (128 to 357, same map and setting): do not judge by it.
 - **Body:** he tips by how hard he speeds up or slows (`LEAN_PER`); a landing, each footfall, a shot and a hit go into
   three springs (`wY`, `wP`, `wR`); `Flinch` from `DamageMobj`. **A change of move is inertialized** (Bollo, GDC 2018; Holden's
   decay spring): the old pose's misfit is carried and dies away in 3.5 tics, so captured motion plays exactly, not smeared.

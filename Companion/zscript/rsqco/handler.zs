@@ -250,9 +250,9 @@ class RSQCO_Handler : EventHandler
 	void Totals(String word)
 	{
 		if (marine == null) { Console.Printf("RSQCO %s %s secs %d no marine", word, level.MapName, level.maptime / 35); return; }
-		Console.Printf("RSQCO %s %s secs %d rung2 %d rung4 %d jumps %d rung5 %d maxgap %.0f crumbs %d cuts %d guard %d fast %.1f",
+		Console.Printf("RSQCO %s %s secs %d rung2 %d rung4 %d jumps %d rung5 %d maxgap %.0f crumbs %d cuts %d guard %d fast %.1f avggap %.0f far %d%%",
 			word, level.MapName, level.maptime / 35, marine.nUse, marine.nTrail, marine.nJump, marine.nCatch, marine.maxGap,
-			Newest() + 1, cuts, vetoes, fast);
+			Newest() + 1, cuts, vetoes, fast, marine.gapN > 0 ? marine.gapSum / marine.gapN : 0, marine.gapN > 0 ? marine.gapFar * 100 / marine.gapN : 0);
 		Console.Printf("RSQCO %s fight: shots %d held %d kills %d blank pellets %d orders %d down %d up %d health %d ledges %d jumps %d dodges %d", word, marine.nShots, marine.nHeld, marine.nKills, marine.nBlank, marine.nOrder, marine.nDown, marine.nUp, marine.health, marine.nMantle, marine.nHop, marine.nDash);
 	}
 
