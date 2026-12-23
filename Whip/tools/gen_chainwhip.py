@@ -13,15 +13,17 @@ NOT redrawn: every triangle and every picture is the one made there. This tool o
     handle is slid, butt onto butt, and nothing is turned: models/rsqwp/rsqwp_chandle.md3. handfit.zs stays as it is.
   * LAYS a second copy of the handle along +Z from its butt, 32 long (the rope tube's own way, hook.zs ROPE_L), for the
     handle the whip draws in the world when Hand on the Handle is off: models/rsqwp/rsqwp_chandle_w.md3.
-  * COPIES the chain piece and the morning star as they are: rsqwp_chain.md3, rsqwp_star.md3.
+  * COPIES the chain piece, the morning star and the wrist loop as they are: rsqwp_chain.md3, rsqwp_star.md3,
+    rsqwp_loop.md3 (the strap that hangs from the ring under the pommel and swings: zscript/rsqwp/strap.zs).
   * SIZES the pictures the way Castlevania's own light pack does (vr/pack.py smaller(): from a 4096 sheet to --res, by
-    area), the size the owner wore on 2026-12-22 (vr/WORN.md: "the 1K textures"): rsqwp_chandle.png and its glow map
-    rsqwp_chandle_b.png (whip0.png, whip0_b.png: the handle's calm look, the one Castlevania shows on the leather whip and
-    on the chain, its subweapons.zs: frame 1, whip1.png, is the holy whip's handle awake), rsqwp_chain.png (chain.png),
-    rsqwp_star.png (star.png).
+    area), the size the owner wore on 2026-12-22 (vr/WORN.md: "the 1K textures").
+    THE WHIP IS ITS THIRD LEVEL, THE HOLY CHAIN (the owner's picture of 2026-12-23, whip_in_game_stage3: the chain glowing,
+    the handle's jewels lit): rsqwp_chandle.png and its glow map rsqwp_chandle_b.png (whip1.png, whip1_b.png: the handle
+    awake, the look Castlevania's weapon shows from level 3, its subweapons.zs), rsqwp_chain_wake.png and
+    rsqwp_chain_red.png (the chain at rest and as it strikes), rsqwp_star_wake.png and rsqwp_star_red.png, rsqwp_loop.png
+    (whip0.png: the loop's leather is in the calm handle's picture, Castlevania's MODELDEF.dangle).
     --res 4096 copies them untouched.
-Left there: the leather form, the chain awake and red (its third level), the wrist loop that swings from the pommel
-(whip_loop.md3: its swing is that mod's dangle.zs), Simon's hand."""
+Left there: the leather whip, the dark chain (its second level), Simon's hand."""
 import json, math, os, re, struct, sys
 import numpy as np
 
@@ -145,13 +147,14 @@ def main():
 
     # 3. the chain piece and the morning star, as they are
     same = lambda p, n: (p, n)
-    for src, out, skin in (('chain.md3', 'rsqwp_chain.md3', 'rsqwp_chain.png'), ('star.md3', 'rsqwp_star.md3', 'rsqwp_star.png')):
+    for src, out, skin in (('chain.md3', 'rsqwp_chain.md3', 'rsqwp_chain_wake.png'), ('star.md3', 'rsqwp_star.md3', 'rsqwp_star_wake.png'), ('whip_loop.md3', 'rsqwp_loop.md3', 'rsqwp_loop.png')):
         Q = remake(os.path.join(M, src), os.path.join(OUT, out), skin, same)
         print('%s: %d points, x %.2f .. %.2f, y %.2f .. %.2f, z %.2f .. %.2f' % (out, len(Q), *np.stack([Q.min(0), Q.max(0)], 1).ravel()))
 
     # 4. the pictures
     print('pictures at %d:' % res)
-    for src, out in (('whip0.png', 'rsqwp_chandle.png'), ('whip0_b.png', 'rsqwp_chandle_b.png'), ('chain.png', 'rsqwp_chain.png'), ('star.png', 'rsqwp_star.png')):
+    for src, out in (('whip1.png', 'rsqwp_chandle.png'), ('whip1_b.png', 'rsqwp_chandle_b.png'), ('chain_wake.png', 'rsqwp_chain_wake.png'), ('chain_red.png', 'rsqwp_chain_red.png'),
+                     ('star_wake.png', 'rsqwp_star_wake.png'), ('star_red.png', 'rsqwp_star_red.png'), ('whip0.png', 'rsqwp_loop.png')):
         picture(os.path.join(M, src), os.path.join(OUT, out), res)
 
 

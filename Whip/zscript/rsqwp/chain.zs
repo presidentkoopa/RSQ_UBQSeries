@@ -1,17 +1,20 @@
 // THE CHAIN (2026-12-23; the owner: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain form";
-// of its numbers: "Castlevania's, all of them"). RSQ Castlevania's zscript/rcvw/level.zs of 2026-12-21 under this mod's
-// names, with one of its three levels: 2, the chain with the morning star at its end (a quarter longer, a quarter
-// harder, its forward lash reaching 96). Its leather (1) and its holy chain (3), the flame whip's hook and the levels
-// themselves stayed there. What the thong itself runs into, the thong rolled out to where a blow lands, one crack is
+// of its numbers: "Castlevania's, all of them"; and his picture of it in the game, whip_in_game_stage3: the chain
+// glowing, the handle's jewels lit). RSQ Castlevania's zscript/rcvw/level.zs of 2026-12-21 under this mod's names, at
+// its third level, THE HOLY CHAIN: the chain awake with the morning star at its end, half as long again, 1.6 times as
+// hard, its forward lash reaching 120; violet-white at rest and red as it strikes. Its leather whip (1), its dark chain
+// (2), the flame whip's hook and the levels themselves stayed there. The damage is still this mod's own kind, Whip
+// (Castlevania's holy kind is its own game's; whip.zs DmgType has why Brutal Doom needs a kind of ours). What the thong itself runs into, the thong rolled out to where a blow lands, one crack is
 // one hit, and the look: all here.
 //
 // THE LOOK (tools/gen_chainwhip.py, MODELDEF): Castlevania's forged pieces, not redrawn. Every link of the thong is its
 // chain piece (4,032 triangles; 25 links), the morning star hangs from the last (75,136), and the handle is its handle
 // (247,004): in the hand by the weapon's model (Hand on the Handle), or drawn here in the world as the old tube was.
+// The wrist loop under the pommel is strap.zs.
 extend class RSQWP_Whip
 {
-	const CHAIN_LEN = 1.25;       // the chain against the leather whip: the thong's length, the Wide Swing's reach, a crack's speed
-	const CHAIN_DMG = 1.25;       // ... and every blow's damage
+	const CHAIN_LEN = 1.5;        // the holy chain against the leather whip: the thong's length, the Wide Swing's reach, a crack's speed
+	const CHAIN_DMG = 1.6;        // ... and every blow's damage
 	const CHAIN_W = 0.36;         // the chain piece's thickness (Scale.X), x Thickness (rsqwp_rope_width): as worn in Castlevania
 
 	RSQWP_WhipStar star[NW];
@@ -120,10 +123,12 @@ extend class RSQWP_Whip
 
 	// The handle and the chain, piece by piece, and the morning star. The handle's piece (0) is the world's copy of the
 	// handle (rsqwp_chandle_w.md3: along the piece like the old tube, 32 long, so one scale for all three axes keeps its
-	// shape); the chain's pieces do not taper.
+	// shape); the chain's pieces do not taper. The holy chain shows violet-white at rest and red on the attack (the
+	// original does; MODELDEF frames A and B), always full bright.
 	void Draw(int i)
 	{
 		int o = i * NP;
+		bool hot = swinging[i] || tipSpd[i] >= TOUCH_MIN;
 		double w = CHAIN_W * rsqwp_rope_width;
 		Vector3 base = ToMap(hb[i]);
 		for (int k = 0; k < NP; k++)
@@ -143,6 +148,7 @@ extend class RSQWP_Whip
 			// world piece stays hidden, the thong starts at its tip all the same
 			r.bINVISIBLE = k == 0 && byWeapon[i] && wby[i] && HandOnHandle(wby[i]) && !rsqwp_handtest;
 			if (!fresh) r.SetOrigin(pa, !snapDraw[i]);     // a snap (Seat, a re-laid thong): no smear from where it was
+			if (k > 0) { r.Frame = hot ? 1 : 0; r.bBRIGHT = true; }
 			Lay(r, pa, pb, k == 0 ? -1.0 : w);
 			if (fresh || snapDraw[i]) r.ClearInterpolation();
 		}
@@ -155,6 +161,11 @@ extend class RSQWP_Whip
 		if (s)
 		{
 			if (!freshStar) s.SetOrigin(at, !snapDraw[i]);
+			s.Frame = hot ? 1 : 0;
+			s.bBRIGHT = true;
+			// its light (Castlevania's own, through the Series' stand-in for lights) and, going fast and away from you, sparks
+			RSQWP_FakeLights.Attach(s, 'holy', DynamicLight.PointLight, 0xBFD8FF, 56, 0, DynamicLight.LF_ATTENUATE);
+			if (tipSpd[i] > 6 && wby[i] && s.Distance3D(wby[i]) > 60) s.A_SpawnParticle(0xDDEBFF, SPF_FULLBRIGHT, 10, 1.4, 0, frandom(-2, 2), frandom(-2, 2), frandom(-2, 2), 0, 0, 0.1, 0, 0, 0, 0.9, -1, -0.12);
 			Vector3 room = ToRoom(at - ToMap(wp[o + NN - 1]));
 			if (room.Length() > 0.01) { s.angle = atan2(room.y, room.x); s.pitch = -atan2(room.z, room.xy.Length()) + 90; }
 			if (freshStar || snapDraw[i]) s.ClearInterpolation();

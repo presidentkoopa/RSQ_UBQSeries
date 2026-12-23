@@ -25,7 +25,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: A chain whip in slot 1 with a morning star at its end. Hold the trigger to let it out, then crack it at them.
+	// tip: A glowing holy chain in slot 1 with a morning star at its end. Hold the trigger to let it out, then crack it at them.
 	Submenu "RSQ Whip", "RSQWP_Options"
 	RSQWPResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }

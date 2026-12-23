@@ -1,7 +1,7 @@
 // THE REAL WHIP (2026-12-23; the owner: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain
 // form", and of its numbers: "Castlevania's, all of them"). This file is RSQ Castlevania's zscript/rcvw/real.zs of
 // 2026-12-21 (its vr/WHIP_REAL.md has every number's measurement) under this mod's names. What is different here is
-// said where it is: no levels (the chain is the whip: chain.zs CHAIN_LEN, CHAIN_DMG), no whip grapple (his answer: "No,
+// said where it is: no levels (the whip is its third, the holy chain: chain.zs CHAIN_LEN, CHAIN_DMG), no whip grapple (his answer: "No,
 // leave it out"; the Series has RSQ Grapple), the Series' own targets (monsters, and RSQ Melee's barrels), settings
 // read directly, the crack's light through the Series' stand-in for lights.
 //
@@ -107,7 +107,7 @@ extend class RSQWP_Whip
 
 	// the speeds a crack needs: the setting, and the whip's own length (a longer thong's tip goes faster for the same arm:
 	// Castlevania measured 41, 47, 53 for one snap at its levels 1, 2, 3, so it asks as much of the arm at every level;
-	// the chain is its level 2)
+	// the holy chain is its level 3)
 	double CrackK(PlayerPawn pmo) { return clamp(rsqwp_crack_speed, 0.4, 2.5) * CHAIN_LEN; }
 	// how strongly this player wants to feel it (his own setting, read the way a netgame reads it)
 	static double Feel(PlayerPawn pmo)
@@ -251,11 +251,11 @@ extend class RSQWP_Whip
 		if (pw >= 0.45) cs = "rsqwp/whip/crackheavy";
 		Snd(at, cs, 0.6 + 0.4 * pw, 0.94 + 0.16 * pw);
 		if (perfect) Snd(at, "rsqwp/whip/cracklight", 1.0, 1.3);
-		// SEEN: sparks and a flash of light where the tip is, bigger the faster
+		// SEEN: sparks and a flash of light where the tip is, bigger the faster; the holy chain's is white-blue
 		RSQWP_Looks.Spark(at, 'crack');
 		if (perfect) { RSQWP_Looks.Spark(at, 'crack'); RSQWP_Looks.Spark(at, 'crack'); }
 		let f = RSQWP_CrackFlash(Actor.Spawn("RSQWP_CrackFlash", at, NO_REPLACE));
-		if (f) { f.size = perfect ? 150 : 56 + 56 * pw; f.col = 0xFFE8B0; f.total = perfect ? 6 : 3; f.left = f.total; }
+		if (f) { f.size = (perfect ? 150 : 56 + 56 * pw) * 1.25; f.col = 0xBFD8FF; f.total = perfect ? 6 : 3; f.left = f.total; }
 		// FELT: the kick
 		Buzz(pmo, hand, (perfect ? KICK_PERFECT : KICK_MIN + (KICK_FULL - KICK_MIN) * pw) * Feel(pmo), perfect ? 9 : 4 + int(3 * pw));
 		rlHum[i] = 0;

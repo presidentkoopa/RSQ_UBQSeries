@@ -262,6 +262,7 @@ class RSQWP_Whip : EventHandler
 		bool leftHanded = vr_control_scheme >= 10;
 		bool physRight = (hand == 0) != leftHanded;
 		Vector3 cardX = physRight ? right * HANDX_SIGN : -right * HANDX_SIGN;   // the engine mirrors the physical left hand
+		hside[i] = -cardX;               // the hand's left: the wrist loop stays square to it (strap.zs)
 		// cm -> room units, at the size the engine draws a held model (vr_weaponScale: the drawn handle's butt moves with
 		// it; Castlevania's fix of 2026-12-21)
 		double k = (vr_vunits_per_meter) * 0.01 * vr_weaponScale;
@@ -455,6 +456,7 @@ class RSQWP_Whip : EventHandler
 			LashTick(i, pmo, hand);       // Real Whip off, THE MOVES (lash.zs): the Wide Swing, the Forward Lash, the Ground Crack
 			Reach(i, pmo, hand);          // a Ground Crack's or a Forward Lash's thong on its way
 			CoilTic(i, hs);
+			StrapTick(i, pmo, b, d);      // the wrist loop under the pommel swings (strap.zs); asleep or not
 			if (Asleep(i, b, d, hs)) { slpN++; continue; }
 			Vector3 peakAt, peakVel;
 			double tA = MSTimeF();
@@ -1563,6 +1565,7 @@ class RSQWP_Whip : EventHandler
 		}
 		if (star[i]) star[i].Destroy();
 		star[i] = null;
+		StrapDrop(i);
 	}
 
 	override void WorldUnloaded(WorldEvent e)

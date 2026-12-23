@@ -59,7 +59,7 @@ RSTIP_RSQWP_Test_DebugLog_D = "Off";
 RSTIP_RSQWP_Test_DebugLog_V = "0";
 
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
-RSTIP_RSQ_RSOptions_RSQWhip = "A chain whip in slot 1 with a morning star at its end. Hold the trigger to let it out, then crack it at them.";
+RSTIP_RSQ_RSOptions_RSQWhip = "A glowing holy chain in slot 1 with a morning star at its end. Hold the trigger to let it out, then crack it at them.";
 RSTIP_RSQ_RSOptions_RSQWhip_A = "D9A05B";
 RSTIP_RSQ_RSOptions_RSQWhip_I = "graphics/rstip/RSQWP_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

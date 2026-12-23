@@ -24,8 +24,8 @@
 // thong itself is the weapon and this file only lends it the shockwave (GroundImpact) and the targets' rules. With Real
 // Whip off the moves are read here as before, three now: Castlevania's FORWARD LASH (a hard push forward, then a stop:
 // the thong flies out along the hand's line to LASH_REACH and strikes what its outer part passes) between the two.
-// Castlevania's numbers: the Wide Swing 70 (it was 8), the lash 160, each times the chain's 1.25; the swing's reach
-// times the chain's 1.25. The Series' own rules stayed: monsters only, and a barrel is RSQ Melee's to launch.
+// Castlevania's numbers: the Wide Swing 70 (it was 8), the lash 160, each times the holy chain's 1.6; the swing's reach
+// times the holy chain's 1.5. The Series' own rules stayed: monsters only, and a barrel is RSQ Melee's to launch.
 extend class RSQWP_Whip
 {
 	// ---- the numbers that were here before 2026-11-27, unchanged unless said --------------------------------------
@@ -358,7 +358,7 @@ extend class RSQWP_Whip
 	// Crack; a level arc round the body is the Wide Swing, read first. Design: 3BH-2 (crack by speed, the original's
 	// reach, no faster than the original's attack).
 	const LASH_MPS = 2.0;         // the hand's forward speed at the push's fastest tic, m/s
-	const LASH_REACH = 96.0;      // map units: the chain's (Castlevania's level 2; its leather whip reaches 72, about the original's cracked length)
+	const LASH_REACH = 120.0;     // map units: the holy chain's (Castlevania's level 3; its leather whip reaches 72, about the original's cracked length)
 	const LASH_TICS = 3;          // the snap's flight: faster than the Ground Crack's REACH_TICS
 	const LASH_COOL = 12;         // tics between two lashes: about the original's whip attack rate [C: pl_setstep.c timing]
 	const LASH_DMG = 160;         // x the chain's (chain.zs CHAIN_DMG): the original's four hits of 25 and their 15 splash in one

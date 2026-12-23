@@ -1,16 +1,47 @@
 // THE CHAIN WHIP (owner 2026-12-23: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain form").
-// RSQ Castlevania's forged Vampire Killer at its second level, brought here by tools/gen_chainwhip.py and not redrawn:
+// RSQ Castlevania's forged Vampire Killer at its third level, the holy chain (the owner's picture, whip_in_game_stage3),
+// brought here by tools/gen_chainwhip.py and not redrawn:
 // the chain piece (2 surfaces, 4,032 triangles), the morning star (7 surfaces, 75,136) and the handle (8 surfaces,
 // 247,004). Every piece is authored along +Z like the rope tube before it (Scale.Y = length / 32, Scale.X = thickness,
 // pitched 90 degrees past the piece's direction; CORRECTPIXELSTRETCH); the blocks are Castlevania's own (its MODELDEF,
-// RCVW_WhipLink frame B and RCVW_WhipStar frame A). zscript/rsqwp/chain.zs Draw lays them.
+// RCVW_WhipLink frames C and D, RCVW_WhipStar frames B and C, RSCV_DanglePiece frame E). Frame A here: awake, at rest;
+// frame B: red, as it strikes. zscript/rsqwp/chain.zs Draw lays them; the wrist loop is strap.zs.
 Model RSQWP_WhipLink
 {
 	Path "models/rsqwp"
 	Model 0 "rsqwp_chain.md3"
-	SurfaceSkin 0 0 "rsqwp_chain.png"
-	SurfaceSkin 0 1 "rsqwp_chain.png"
+	SurfaceSkin 0 0 "rsqwp_chain_wake.png"
+	SurfaceSkin 0 1 "rsqwp_chain_wake.png"
 	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RSWP A 0 0
+}
+Model RSQWP_WhipLink
+{
+	Path "models/rsqwp"
+	Model 0 "rsqwp_chain.md3"
+	SurfaceSkin 0 0 "rsqwp_chain_red.png"
+	SurfaceSkin 0 1 "rsqwp_chain_red.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RSWP B 0 0
+}
+Model RSQWP_WhipStar
+{
+	Path "models/rsqwp"
+	Model 0 "rsqwp_star.md3"
+	SurfaceSkin 0 0 "rsqwp_star_wake.png"
+	SurfaceSkin 0 1 "rsqwp_star_wake.png"
+	SurfaceSkin 0 2 "rsqwp_star_wake.png"
+	SurfaceSkin 0 3 "rsqwp_star_wake.png"
+	SurfaceSkin 0 4 "rsqwp_star_wake.png"
+	SurfaceSkin 0 5 "rsqwp_star_wake.png"
+	SurfaceSkin 0 6 "rsqwp_star_wake.png"
+	Scale 0.34 0.34 0.34
 	USEACTORPITCH
 	USEACTORROLL
 	CORRECTPIXELSTRETCH
@@ -20,14 +51,27 @@ Model RSQWP_WhipStar
 {
 	Path "models/rsqwp"
 	Model 0 "rsqwp_star.md3"
-	SurfaceSkin 0 0 "rsqwp_star.png"
-	SurfaceSkin 0 1 "rsqwp_star.png"
-	SurfaceSkin 0 2 "rsqwp_star.png"
-	SurfaceSkin 0 3 "rsqwp_star.png"
-	SurfaceSkin 0 4 "rsqwp_star.png"
-	SurfaceSkin 0 5 "rsqwp_star.png"
-	SurfaceSkin 0 6 "rsqwp_star.png"
+	SurfaceSkin 0 0 "rsqwp_star_red.png"
+	SurfaceSkin 0 1 "rsqwp_star_red.png"
+	SurfaceSkin 0 2 "rsqwp_star_red.png"
+	SurfaceSkin 0 3 "rsqwp_star_red.png"
+	SurfaceSkin 0 4 "rsqwp_star_red.png"
+	SurfaceSkin 0 5 "rsqwp_star_red.png"
+	SurfaceSkin 0 6 "rsqwp_star_red.png"
 	Scale 0.34 0.34 0.34
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RSWP B 0 0
+}
+// The wrist loop: one leather strap from the ring under the pommel (its leather is in the calm handle's picture).
+Model RSQWP_Strap
+{
+	Path "models/rsqwp"
+	Model 0 "rsqwp_loop.md3"
+	SurfaceSkin 0 0 "rsqwp_loop.png"
+	SurfaceSkin 0 1 "rsqwp_loop.png"
+	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
 	CORRECTPIXELSTRETCH
