@@ -46,8 +46,55 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
       mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
       Clips 140_06, 16_15, 127_06, 136_09, 136_25, 69_42, 127_23, 139_09, 140_01, 90_16, 16_01, measured by
       tools/mocap/bvh2moves.py into RQCMOVES.txt (where the hips, chest, head, ankles and wrists are on every tic).
+      And what his free arm and his legs do: 143_20 (a throw), 143_23 (a punch), 143_24 (a kick), 02_08 and 02_07
+      (sword cuts), 79_34 (a fishing cast, for a whip's crack), 141_16 (a wave), 40_10 ("wait for bus": a look
+      each way and at his wrist).
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
+
+THE MARK ON A MONSTER YOU GIVE HIM (sprites/RQCM*, RQCN*; the THAT ONE order's icon graphics/RQCITG.png)
+  RSQ ShieldSaw's lock diamond, the series' own (ShieldSaw/sprites SSQR*, SSQC*; see ShieldSaw/CREDITS.txt), copied
+  as it is and shown in his colour.
+
+HIS HOOK (zscript/rsqco/hook.zs)
+  Nothing of it is in this pack: the claw's pictures, the chain's link, its colour and its sounds are RSQ Grapple's
+  (jpalomo's claw and link; see Grapple/CREDITS.txt), used by name when RSQ Grapple is loaded.
+
+HIS GRENADES (zscript/rsqco/nades.zs)
+  Nothing of them is in this pack: the grenade, its ammo, its picture on the FRAG OUT order and its sound are RSQ
+  Grenade's own (see Grenade/CREDITS.txt), used by name when RSQ Grenade is loaded.
+
+HIS SHIELD (zscript/rsqco/shield.zs)
+  Nothing of it is in this pack: the shield's model and its sound are RSQ ShieldSaw's own (see ShieldSaw/CREDITS.txt),
+  used by name when RSQ ShieldSaw is loaded.
+
+HIS FIST AND HIS BOOT (zscript/rsqco/melee.zs)
+  The moves are the Carnegie Mellon clips 143_23 and 143_24 above. The blow is Doom's own punch (id Software).
+  RSQ Melee (presidentkoopa)
+      With it loaded, its sounds are played by name: rsqml/swing, rsqml/jab1 to jab3, rsqml/uppercut (his uploads, from
+      Streets of Rage 2, Sega 1992: RSQ Melee's SNDINFO and CREDITS). Nothing of RSQ Melee is in this pack. Without it,
+      Doom II's own skeleton/swing and skeleton/melee.
+
+HIS BLADE (zscript/rsqco/blade.zs)
+  The cuts are the Carnegie Mellon clips 02_08 and 02_07 above.
+  RSQ Saber (presidentkoopa; where its saber and sounds came from is in its own CREDITS.txt and SNDINFO)
+      With it loaded: its thrown saber's world model (MODELDEF "Model UBQS_Thrown", sprite UCST) is what he holds, its
+      setting ubqs_damage is what a cut does, and its sounds are played by name (ubqs/on, ubqs/swing, ubqs/hit,
+      ubqs/wall, ubqs/off). Nothing of RSQ Saber is in this pack; without it he has no blade.
+
+HIS WHIP (zscript/rsqco/whip.zs)
+  The arm is the Carnegie Mellon clip 79_34 above (a fishing cast: that database has no whip).
+  RSQ Whip (presidentkoopa; the chain, the morning star and the handle are RSQ Castlevania's, and where its sounds
+  came from is in its own CREDITS.txt and SNDINFO)
+      With it loaded: its own pieces are spawned by name (RSQWP_WhipHandle, RSQWP_WhipLink, RSQWP_WhipStar) and laid
+      as its chain.zs lays them; the crack is its forward lash (lash.zs: the reach, the damage, the push, the
+      flinch) and the thong runs out along the line by its own rule (chain.zs Fly, ported); its sounds are played by
+      name (rsqwp/whip/swish, rsqwp/whip/cracklight, rsqwp/hit). No picture, model or sound of RSQ Whip is in this
+      pack; without it he has no whip.
+
+WHAT HE THROWS YOU (zscript/rsqco/share.zs)
+  The throw is the Carnegie Mellon clip 143_20 above. What flies is the game's own: the ammo class of the gun in your
+  hands, and Doom's Stimpack (id Software), or what the loaded mods put in their place. Nothing is drawn for it.
 
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the

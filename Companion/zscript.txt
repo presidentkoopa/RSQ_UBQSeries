@@ -11,7 +11,17 @@ version "4.14"
 #include "zscript/rsqco/gen_outfits.zs" // RSQCO_Fit: his outfits (MADE BY tools/outfits.py)
 #include "zscript/rsqco/body.zs"      // RSQCO_Body: the fifteen pieces, posed every tic from what the marine wants and how it moved
 #include "zscript/rsqco/marine.zs"    // RSQCO_Marine: the actor, its mover, the ladder, the one place a line is ever used
+#include "zscript/rsqco/hook.zs"      // his hook: with RSQ Grapple loaded, when you hook away he hooks after you (extends RSQCO_Marine)
+#include "zscript/rsqco/shield.zs"    // his shield: with RSQ ShieldSaw loaded, a shot he could not dodge is turned back off it (extends RSQCO_Marine)
+#include "zscript/rsqco/melee.zs"     // ...his fist and his boot at a monster that has reached him (filmed moves)
+#include "zscript/rsqco/blade.zs"     // ...with RSQ Saber loaded: a saber in his left hand at a monster that has reached him (filmed cuts)
+#include "zscript/rsqco/whip.zs"      // ...with RSQ Whip loaded: its chain cracked from his left hand at a monster in its reach (a filmed cast)
+#include "zscript/rsqco/idle.zs"      // ...between fights: a wave when he sees you again, a look about and at his wrist when you both stand (filmed)
+#include "zscript/rsqco/share.zs"     // ...he throws you ammo from his own, or a stimpack, when you are low (the filmed throw)
+#include "zscript/rsqco/slowmo.zs"    // ...with RSQ SlowMo loaded: his dive from a rocket asks it for slow motion
+#include "zscript/rsqco/tandem.zs"    // ...what you launch or kick into the air is his first target; what you hold in a headlock he leaves alone
 #include "zscript/rsqco/hands.zs"     // RSQCO_Hands: orders by hand in the headset (a fist up, a hand drawn in, an arm out)
 #include "zscript/rsqco/commands.zs"  // RSQCO_Command: his orders as things you carry, for RSQ Wheel's ITEMS ring and the inventory bar
+#include "zscript/rsqco/nades.zs"     // his grenades: with RSQ Grenade loaded he carries and throws its own (extends RSQCO_Marine)
 #include "zscript/rsqco/series.zs"    // RSQCO_Series: what of the series is loaded; RSQCO_Service: what he answers other mods
 #include "zscript/rsqco/handler.zs"   // RSQCO_Handler: the player's trail, exactly one marine, the line guard, the log

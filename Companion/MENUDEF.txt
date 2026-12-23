@@ -36,6 +36,28 @@ OptionMenu "RSQCO_Options"
 	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
 	// tip: He carries Doom's shotgun and fights beside you: your target first, never through you, and he leaves your kills to you.
 	Option "He Fights", "rsqco_fight", "OnOff"
+	// tip: A thin line of light from his gun to what he is aiming at, so you always know what he is about to shoot.
+	Option "His Laser", "rsqco_laser", "OnOff"
+	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
+	Option "His Hook", "rsqco_hook", "OnOff"
+	// tip: With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.
+	Option "His Grenades", "rsqco_nades", "OnOff"
+	// tip: With RSQ ShieldSaw: a monster's shot he could not dodge is turned back off its shield on his arm, and is yours.
+	Option "His Shield", "rsqco_shield", "OnOff"
+	// tip: A monster that reaches him gets his left fist, and every third blow his boot, which throws it back to where his gun can work.
+	Option "His Fists", "rsqco_melee", "OnOff"
+	// tip: With RSQ Saber loaded: a monster that reaches him is cut with a saber in his left hand, lit for the cut and put out after it.
+	Option "His Blade", "rsqco_blade", "OnOff"
+	// tip: With RSQ Whip loaded: a monster a few steps off gets the holy chain cracked at it from his left hand. It staggers and is pushed back.
+	Option "His Whip", "rsqco_whip", "OnOff"
+	// tip: He waves when a map begins and when he sees you again after a while. When you both stand a while he looks about and checks his wrist.
+	Option "Between Fights", "rsqco_idle", "OnOff"
+	// tip: When you are badly hurt he throws you a stimpack (two a map). When the gun in your hands is nearly dry he throws you its ammo from his own.
+	Option "He Shares", "rsqco_share", "OnOff"
+	// tip: With RSQ SlowMo loaded: when he dives from a rocket and you can see him, time slows for a second and a half. RSQ SlowMo's cooldown and its Other Mods switch still rule.
+	Option "His Dive Slows Time", "rsqco_slowmo", "OnOff"
+	// tip: With RSQ Melee or RSQ Grapple: a monster you uppercut or kick into the air he shoots while it is up there. One you hold in a headlock he leaves alone.
+	Option "Tandems", "rsqco_tandem", "OnOff"
 	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.

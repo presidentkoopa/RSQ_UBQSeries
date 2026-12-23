@@ -1,0 +1,203 @@
+version "4.14"
+// TEST ONLY, never ships: load after RSQ_Companion.pk3, tools/checktest AND RSQ Melee, Saber, Whip, SlowMo, Grapple, Grenade
+// and ShieldSaw (this file names their classes outright, to set what your hands would have set). THE CHECK OF 2026-12-23,
+// scenes 10 and up (rsqco_ck, as tools/checktest):
+//  10 a pinky on him, a pistol in his hands: jab, jab, boot      11 the saw in his hands
+//  12 two pinkies on him, RSQ Saber's blade                      13 a pinky 95 off: RSQ Whip's crack
+//  14 FRAG OUT: the filmed throw                                 15 a fireball he cannot dodge: the shield
+//  16 a rocket: he dives, and asks for slow motion               17 your hook has fired: his
+//  18 your gun is nearly dry: he throws you its ammo             19 you come back into his sight: a wave
+//  20 (LAST: it sets other mods' own records) a pinky you launched, one you kicked, one in your headlock
+class RSQCO_Check2 : EventHandler
+{
+	int scene, t0;
+	Actor ma, mb, held;
+	class<Ammo> kind;
+	int per;
+
+	Actor Shot(String cls, Vector3 where, Vector2 way, double speed, Actor from)
+	{
+		class<Actor> c = cls;
+		if (c == null) return null;
+		Actor mi = Actor.Spawn(c, where, NO_REPLACE);
+		if (mi == null) return null;
+		mi.target = from;
+		mi.angle = atan2(way.y, way.x);
+		mi.vel = (way.x * speed, way.y * speed, 0);
+		return mi;
+	}
+
+	int Count(String cls)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create(cls);
+		while (it.Next()) n++;
+		return n;
+	}
+
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar("rsqco_ck");
+		let ck = RSQCO_Check(EventHandler.Find("RSQCO_Check"));
+		if (c == null || ck == null || !ck.has) return;
+		let pmo = players[0].mo;
+		RSQCO_Marine m = RSQCO_Check.Him();
+		if (pmo == null || m == null) return;
+		int now = level.maptime;
+		int want = c.GetInt();
+		if (want != scene)
+		{
+			scene = want;
+			t0 = now;
+			ma = null; mb = null;
+			if (scene >= 10)
+			{
+				Vector3 where = ck.Spot(0, 70);
+				if (scene == 11) where = ck.Spot(-40, 70);
+				if (scene == 13) where = ck.Spot(-40, 70);
+				if (scene == 17) where = ck.Spot(-150, 0);
+				ck.Reset(m, pmo, where, scene != 11 && scene != 17);
+				m.hurtTic = 0;
+			}
+		}
+		if (scene < 10) return;
+		int k = now - t0;
+		if (!m.isDown && m.health < 100) m.health = 100;
+		Vector2 r = ck.r;
+		Vector3 rv = (r.x, r.y, 0);
+		RSQCO_Gun hisGun = m.Gun();
+		String gun = hisGun != null ? hisGun.title : "none";
+
+		// ---- 10: a pinky walks onto him; a pistol in his hands (rsqco_gun 1, rsqco_blade 0 from the console): jab, jab, boot
+		if (scene == 10)
+		{
+			if (k == 5) ma = ck.Put("Demon", ck.Spot(130, 70), m, 900, false);
+			if (k > 5 && k % 35 == 0 && ma != null)
+				Console.Printf("CK 10 tic %d: gun %s; the pinky is %d from him with %d health; butts %d, jabs %d, boots %d; move %s", k, gun, m.Distance2D(ma), ma.health, m.nButt, m.nJab, m.nKick, ck.MoveName(m));
+		}
+		// ---- 11: the saw (rsqco_gun 0): a pinky that cannot move 160 off; he goes in and cuts
+		if (scene == 11)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(-140, 70), m, 4000, true); ck.shots0 = m.nShots; }      // (on his own side of your line of fire: he will not cross that)
+			if (k > 5 && k % 35 == 0 && ma != null)
+				Console.Printf("CK 11 tic %d: gun %s; the pinky is %d from him with %d health; shots %d", k, gun, m.Distance2D(ma), ma.health, m.nShots - ck.shots0);
+		}
+		// ---- 12: RSQ Saber's blade: two pinkies walk onto him
+		if (scene == 12)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(130, 70), m, 900, false); mb = ck.Put("Demon", ck.Spot(140, 30), m, 900, false); }
+			if (k > 5 && k % 35 == 0)
+				Console.Printf("CK 12 tic %d: gun %s; pinkies %d and %d health; slashes %d, downward cuts %d, blade out %d, blades in the map %d; move %s", k, gun, ma != null ? ma.health : 0, mb != null ? mb.health : 0, m.nSlash, m.nChop, m.sbOut, Count("RSQCO_Blade"), ck.MoveName(m));
+		}
+		// ---- 13: RSQ Whip: a pinky that cannot move, 95 from him
+		if (scene == 13)
+		{
+			if (k == 5) ma = ck.Put("Demon", ck.Spot(55, 70), m, 6000, true);
+			if (k > 5 && k % 35 == 0 && ma != null)
+				Console.Printf("CK 13 tic %d: the pinky is %d from him with %d health; cracks %d, whip out %d, links in the map %d, stars %d; move %s", k, m.Distance2D(ma), ma.health, m.nCrack, m.whOut, Count("RSQWP_WhipLink"), Count("RSQWP_WhipStar"), ck.MoveName(m));
+		}
+		// ---- 14: FRAG OUT at a place 426 from him and 474 from you
+		if (scene == 14)
+		{
+			class<Inventory> am = "RSQGN_Ammo";
+			if (k == 40) m.FragOrder(ck.Spot(330, -200));
+			if (k > 5 && k % 20 == 0)
+				Console.Printf("CK 14 tic %d: his grenades %d, thrown %d, grenades in the map %d; move %s at %.0f", k, m.CountInv(am), m.nNade, Count("RSQGN_Thrown"), ck.MoveName(m), m.body != null ? m.body.ShotAt() : 0);
+		}
+		// ---- 15: a fireball from 90 off that he may not dodge (he is told he has just dived): the shield
+		if (scene == 15)
+		{
+			if (k == 5) ma = ck.Put("Demon", ck.Spot(140, 70), m, 4000, true);
+			if ((k == 60 || k == 150) && ma != null)
+			{
+				m.dashTic = now - 30;
+				Actor mi = Shot("DoomImpBall", m.pos + rv * 90.0 + (0, 0, 32), -r, 10.0, ma);
+				Console.Printf("CK 15 tic %d: a fireball %s", k, mi != null ? "is on its way to him" : "NOT MADE");
+			}
+			if (k > 5 && k % 10 == 0 && k > 55 && k < 200)
+				Console.Printf("CK 15 tic %d: shots turned %d, shields in the map %d, arm up %d, his health %d", k, m.nBlock, Count("RSQCO_Shield"), m.body != null && m.body.guard, m.health);
+		}
+		// ---- 16: a rocket from 150 off: he dives, and RSQ SlowMo is asked
+		if (scene == 16)
+		{
+			if (k == 5) ma = ck.Put("Demon", ck.Spot(140, 70), m, 4000, true);
+			if (k == 60 && ma != null)
+			{
+				m.dashTic = now - 100;
+				Actor mi = Shot("Rocket", m.pos + rv * 150.0 + (0, 0, 32), -r, 20.0, ma);
+				Console.Printf("CK 16 tic %d: a rocket %s", k, mi != null ? "is on its way to him" : "NOT MADE");
+			}
+			if (k >= 55 && k % 10 == 0 && k < 200)
+				Console.Printf("CK 16 tic %d: dives %d, slow motion let in %d, the world's speed %.2f, move %s", k, m.nDash, m.nSlow, m.hand != null && m.hand.series != null ? m.hand.series.WorldSpeed() : 1.0, ck.MoveName(m));
+		}
+		// ---- 17: RSQ Grapple is told your hook has fired; he is 205 from you and told there is no walking to you
+		if (scene == 17)
+		{
+			if (k == 20)
+			{
+				m.SetOrigin(ck.Spot(-150, 0), false);                   // (he has walked to you since the scene began: back he goes, 205 off)
+				m.vel = (0, 0, 0);
+				let g = RSQGR_Core.Get();
+				if (g != null) g.Event(0, "fire");
+				Console.Printf("CK 17 the grapple's record: your hook fired at tic %d (%s)", now, g != null ? "told" : "NO CORE");
+			}
+			if (k >= 20 && k <= 80) m.directOk = false;
+			if (k >= 15 && k % 10 == 0 && k < 220)
+				Console.Printf("CK 17 tic %d: he is %d from you, hook phase %d, hooks done %d, claws in the map %d, links %d", k, m.Distance2D(pmo), m.hookPhase, m.nHook, Count("RSQCO_Claw"), Count("RSQGR_Link"));
+		}
+		// ---- 18: the first gun you carry that takes ammo is put in your hands, and you are left one pickup's worth
+		if (scene == 18)
+		{
+			if (k == 5)
+			{
+				for (Inventory i = pmo.Inv; i != null; i = i.Inv)
+				{
+					Weapon w = Weapon(i);
+					if (w == null || w.AmmoType1 == null) continue;
+					pmo.player.PendingWeapon = w;
+					kind = w.AmmoType1;
+					per = max(1, GetDefaultByType(kind).Amount);
+					Console.Printf("CK 18 the gun put in your hands: %s, its ammo %s, a pickup is %d", w.GetClassName(), kind.GetClassName(), per);
+					break;
+				}
+				if (kind == null) Console.Printf("CK 18 NO GUN OF YOURS TAKES AMMO: he has nothing to throw");
+			}
+			if (k == 50 && kind != null)
+			{
+				int have = pmo.CountInv(kind);
+				if (have > per) pmo.TakeInventory(kind, have - per);
+				else if (have < per) pmo.GiveInventory(kind, per - have);
+				m.GiveInventory(kind, per * 3);
+				Console.Printf("CK 18 tic %d: in your hands %s; you have %d, he has %d; kitted %d", k, pmo.player.ReadyWeapon != null ? pmo.player.ReadyWeapon.GetClassName() .. "" : "nothing", pmo.CountInv(kind), m.CountInv(kind), m.Kitted());
+			}
+			if (k > 50 && k % 20 == 0 && kind != null)
+				Console.Printf("CK 18 tic %d: you have %d, he has %d, thrown %d, reached you %d; move %s", k, pmo.CountInv(kind), m.CountInv(kind), m.nShare, m.nCaught, ck.MoveName(m));
+		}
+		// ---- 19: he is told he has not seen you for 800 tics
+		if (scene == 19)
+		{
+			if (k == 20) { m.hurtTic = 0; m.idSees = false; m.idSeen = now - 800; }
+			if (k > 10 && k % 20 == 0) Console.Printf("CK 19 tic %d: waves %d, idle on %d, move %s", k, m.nWave, m.idOn, ck.MoveName(m));
+		}
+		// ---- 20: TANDEMS. Two pinkies that cannot move. At 70 the far one is marked as launched by you and thrown up; at 170
+		// it is recorded as kicked by you and thrown up; at 270 the one he is shooting is put in your headlock; at 330 let go.
+		if (scene == 20)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(-130, 70), m, 6000, true); mb = ck.Put("Demon", ck.Spot(90, 70), m, 6000, true); }
+			if (k == 70 && ma != null) { RSQML_Launched.Mark(ma, pmo); ma.vel.z = 16; Console.Printf("CK 20 tic %d: the far pinky is launched by you (RSQ Melee's mark)", k); }
+			if (k == 170 && ma != null)
+			{
+				let g = RSQGR_Core.Get();
+				if (g != null) { int rr = g.Rec(ma); g.recKick[rr] = now; g.recBy[rr] = 0; }
+				ma.vel.z = 16;
+				Console.Printf("CK 20 tic %d: the far pinky is kicked by you (RSQ Grapple's record: %s)", k, g != null ? "set" : "NO CORE");
+			}
+			if (k == 270 && m.foe != null) { held = m.foe; Console.Printf("CK 20 tic %d: the %s pinky, the one he is shooting, is put in your headlock", k, m.foe == ma ? "far" : "near"); }
+			// (RSQ Melee lets go of a hold your hand is not making, every tic: so it is set again every tic, after its turn)
+			if (k >= 270 && k < 330 && held != null) { let hl = RSQML_Headlock.Get(); if (hl != null) hl.collar[0] = held; }
+			if (k == 330) { let hl = RSQML_Headlock.Get(); if (hl != null) hl.collar[0] = null; held = null; Console.Printf("CK 20 tic %d: let go", k); }
+			if (k >= 60 && k % 5 == 0 && k < 400)
+				Console.Printf("CK 20 tic %d: his foe is the %s one; the far one is %.0f off the floor, in the air by you %.0f; held: far %d near %d; tandems %d; shots %d", k, m.foe == ma ? "far" : m.foe == mb ? "near" : "NO", ma != null ? ma.pos.z - ma.floorz : 0, m.TandemFirst(ma), m.TandemHeld(ma), m.TandemHeld(mb), m.nTandem, m.nShots);
+		}
+	}
+}

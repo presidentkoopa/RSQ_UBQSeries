@@ -1,0 +1,2 @@
+// TEST ONLY, never ships.
+server int rsqco_ck = 0;   // which scene of tools/checktest is playing (set from the console)

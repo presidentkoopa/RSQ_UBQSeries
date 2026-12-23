@@ -1,0 +1,220 @@
+version "4.14"
+// TEST ONLY, never ships: load after RSQ_Companion.pk3. THE CHECK OF 2026-12-23 (owner 16:34: "Begin. ... Prove it all. As
+// few launches as possible. Godmode. Spawn in what you need."). A stage is found straight across the player's view (as
+// tools/movetest finds it), the player is held at its near edge as the eye, and the console sets rsqco_ck to play one
+// scene after another. Each scene puts the marine and the monsters it needs on the stage and prints lines that begin CK.
+// The marine's own lines (rsqco_debug 1) say what he did.
+//   1 a fight: he moves, his laser        2 how long he takes to notice      3 THAT ONE
+//   4 a monster on him: butt, butt, boot  5 down: he crawls, a hand out      6 a wave, and a wait
+//   7 a stimpack thrown to you            8 every new captured move, one after another
+// Scenes 10 and up are in tools/checktest2 (they need the series' mods loaded).
+class RSQCO_Check : EventHandler
+{
+	Vector3 a, b, mid, eye;
+	Vector2 f, r;
+	bool has, none;
+	int scene, t0;
+	Array<Actor> mons;
+	Actor ma, mb;
+	int sawFoe, sawShot, shots0;
+
+	static RSQCO_Marine Him()
+	{
+		let it = ThinkerIterator.Create("RSQCO_Marine");
+		return RSQCO_Marine(it.Next());
+	}
+
+	bool Flat(Vector2 p, double z)
+	{
+		if (!level.IsPointInLevel((p.x, p.y, z + 24))) return false;
+		let s = level.PointInSector(p);
+		return s != null && abs(s.floorplane.ZAtPoint(p) - z) < 1.0 && s.ceilingplane.ZAtPoint(p) - z > 80.0;
+	}
+
+	bool Stage(PlayerPawn pmo, RSQCO_Marine m, double far, double half, bool sky)
+	{
+		Vector2 fw = (cos(pmo.angle), sin(pmo.angle));
+		Vector2 rt = (fw.y, -fw.x);
+		for (int si = 0; si < level.Sectors.Size(); si++)
+		{
+			Sector s = level.Sectors[si];
+			if (sky && s.GetTexture(Sector.ceiling) != skyflatnum) continue;
+			for (int li = 0; li < s.lines.Size(); li++)
+			{
+				Line l = s.lines[li];
+				Vector2 e = (l.v1.p + l.v2.p) * 0.5 + (s.centerspot - (l.v1.p + l.v2.p) * 0.5).Unit() * 40.0;
+				if (level.PointInSector(e) != s) continue;
+				double z = s.floorplane.ZAtPoint(e);
+				Vector2 md = e + fw * far;
+				bool good = Flat(e, z);
+				for (double k = -half; good && k <= half; k += 16.0) good = Flat(md + rt * k, z);
+				for (double k = -half; good && k <= half; k += 32.0)
+					for (double j = 0; good && j < far; j += 32.0) good = Flat(e + rt * k + fw * j, z);
+				if (!good) continue;
+				Vector2 pa = md - rt * half, pb = md + rt * half;
+				m.SetOrigin((pa.x, pa.y, z), false);
+				if (!m.CanWalkTo((pb.x, pb.y, z))) continue;
+				m.SetOrigin((pb.x, pb.y, z), false);
+				if (!m.CanWalkTo((pa.x, pa.y, z))) continue;
+				a = (pa.x, pa.y, z); b = (pb.x, pb.y, z); mid = (md.x, md.y, z); eye = (e.x, e.y, z);
+				f = fw; r = rt;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// a point of the stage: `side` along it (b's way is +), `deep` toward the eye (+) or away from it (-)
+	Vector3 Spot(double side, double deep)
+	{
+		return (mid.x + r.x * side - f.x * deep, mid.y + r.y * side - f.y * deep, mid.z);
+	}
+
+	Actor Put(String cls, Vector3 where, Actor tgt, int hp, bool still)
+	{
+		class<Actor> c = cls;
+		if (c == null) { Console.Printf("CK no class %s", cls); return null; }
+		Actor mo = Actor.Spawn(c, where, ALLOW_REPLACE);
+		if (mo == null) { Console.Printf("CK %s not made", cls); return null; }
+		if (hp > 0) mo.health = hp;
+		if (still) mo.Speed = 0;
+		if (tgt != null)
+		{
+			mo.angle = mo.AngleTo(tgt);
+			mo.target = tgt;
+			if (mo.SeeState != null) mo.SetState(mo.SeeState);
+		}
+		mons.Push(mo);
+		return mo;
+	}
+
+	void Reset(RSQCO_Marine m, PlayerPawn pmo, Vector3 where, bool stay)
+	{
+		for (int i = 0; i < mons.Size(); i++) if (mons[i] != null) mons[i].Destroy();
+		mons.Clear();
+		ma = null; mb = null;
+		if (m.isDown) m.GetUp("the test", 100);
+		m.health = 100;
+		m.SetOrigin(where, false);
+		m.vel = (0, 0, 0);
+		if (m.body != null) m.body.snap = true;
+		m.foe = null;
+		m.angle = atan2(-f.y, -f.x);
+		m.orderTic = -100;
+		m.hurtTic = 0;
+		if (stay) m.Order(RSQCO_Marine.O_STAY, where);
+		else m.Order(RSQCO_Marine.O_COME, where);
+		pmo.health = 100;
+		pmo.player.health = 100;
+		sawFoe = -1; sawShot = -1; shots0 = m.nShots;
+	}
+
+	String MoveName(RSQCO_Marine m)
+	{
+		if (m.body == null || m.body.mv == null || !m.body.mv.ok) return "none";
+		return m.body.shotOn ? m.body.mv.names[m.body.shotClip] : m.body.mv.names[m.body.moClip];
+	}
+
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar("rsqco_ck");
+		if (c == null || none) return;
+		let pmo = players[0].mo;
+		if (pmo == null) return;
+		RSQCO_Marine m = Him();
+		if (m == null) return;
+		int now = level.maptime;
+		if (!has && now >= 20)
+		{
+			if (!Stage(pmo, m, 140, 150, true) && !Stage(pmo, m, 140, 150, false) && !Stage(pmo, m, 140, 90, false)) { none = true; Console.Printf("CK no stage on this map"); return; }
+			has = true;
+			m.SetOrigin(mid, false);
+			if (m.body != null) m.body.snap = true;
+			Console.Printf("CK stage found: eye %d %d, middle %d %d, half its length %d", eye.x, eye.y, mid.x, mid.y, (b.xy - mid.xy).Length());
+		}
+		if (!has) return;
+		pmo.SetOrigin(eye, true);
+		pmo.vel = (0, 0, 0);
+		int want = c.GetInt();
+		if (want != scene)
+		{
+			scene = want;
+			t0 = now;
+			Console.Printf("CK ===== scene %d begins at tic %d", scene, now);
+			// (near the eye for what has to be looked at: 70 units; the fight has the whole stage)
+			if (scene >= 1 && scene <= 9) Reset(m, pmo, scene == 1 ? a : scene == 5 ? Spot(140, 0) : scene <= 3 ? mid : Spot(0, 70), scene != 1 && scene != 5);
+		}
+		int k = now - t0;
+		if (scene >= 1 && scene <= 9 && scene != 5 && !m.isDown && m.health < 100) m.health = 100;     // (he is not to go down in a scene that is about something else)
+
+		// ---- 1: a fight. Two pinkies that cannot move stand at the far end; he comes in, keeps his distance, sidesteps.
+		if (scene == 1)
+		{
+			if (k == 5) { ma = Put("Demon", Spot(150, 0), m, 4000, true); mb = Put("Demon", Spot(120, 60), m, 4000, true); }
+			if (k > 5 && k % 35 == 0)
+				Console.Printf("CK 1 tic %d: he is %d from his foe (%s), fight steps %d, shots %d, speed %.1f, move %s", k, m.foe != null ? int(m.Distance2D(m.foe)) : -1, m.foe != null ? m.foe.GetClassName() .. "" : "none", m.nFightMove, m.nShots - shots0, m.vel.xy.Length(), MoveName(m));
+		}
+		// ---- 2: how long he takes. Nothing for 90 tics, then a pinky in plain sight; the tic he takes it up and the tic he fires.
+		if (scene == 2)
+		{
+			if (k == 90) { ma = Put("Demon", Spot(140, 0), m, 4000, true); Console.Printf("CK 2 a monster is put in his sight at tic %d", now); }
+			if (k > 90 && sawFoe < 0 && m.foe != null) { sawFoe = now; Console.Printf("CK 2 he takes it up at tic %d: %d tics after it appeared", now, k - 90); }
+			if (k > 90 && sawShot < 0 && m.nShots > shots0) { sawShot = now; Console.Printf("CK 2 his first shot at tic %d: %d tics after he took it up", now, now - sawFoe); }
+		}
+		// ---- 3: THAT ONE. A near pinky and a far one; at tic 60 he is given the far one.
+		if (scene == 3)
+		{
+			if (k == 5) { ma = Put("Demon", Spot(100, 0), m, 4000, true); mb = Put("Demon", Spot(-145, 0), m, 4000, true); }
+			if (k == 59) Console.Printf("CK 3 before the order his foe is the %s one", m.foe == ma ? "near" : m.foe == mb ? "far" : "NO");
+			if (k == 60 && mb != null) m.ThatOne(mb);
+			if (k == 100 || k == 200)
+			{
+				int marks = 0;
+				let it = ThinkerIterator.Create("RSQCO_Mark");
+				while (it.Next()) marks++;
+				Console.Printf("CK 3 tic %d: his foe is the %s one, shots %d, marks in the map %d", k, m.foe == ma ? "near" : m.foe == mb ? "far" : "NO", m.nShots - shots0, marks);
+			}
+		}
+		// ---- 4: a pinky walks onto him while he stands. With his own shotgun: the butt, the butt, the boot.
+		if (scene == 4)
+		{
+			if (k == 5) ma = Put("Demon", Spot(130, 70), m, 900, false);
+			if (k > 5 && k % 35 == 0 && ma != null)
+				Console.Printf("CK 4 tic %d: the pinky is %d from him with %d health; butts %d, jabs %d, boots %d; move %s", k, m.Distance2D(ma), ma.health, m.nButt, m.nJab, m.nKick, MoveName(m));
+		}
+		// ---- 5: DOWN. He goes down 198 units from you: he drags himself toward you and holds a hand out.
+		if (scene == 5)
+		{
+			if (k == 10) m.GoDown(pmo);
+			if (k > 10 && k % 35 == 0) Console.Printf("CK 5 tic %d: down %d, %d from you, hand out %d", k, m.isDown, m.Distance2D(pmo), m.body != null && m.body.reach);
+			if (k == 300) m.GetUp("the test", 100);
+		}
+		// ---- 6: a wave (he is told he has not seen you for 800 tics), then a wait (he is told you have both stood 415)
+		if (scene == 6)
+		{
+			if (k == 10) { m.hurtTic = 0; m.idSees = false; m.idSeen = now - 800; }     // (and not lately hurt: scene 5 put him down)
+			if (k == 120) { m.idStill = 415; m.idNext = 0; }
+			if (k > 10 && k % 20 == 0) Console.Printf("CK 6 tic %d: idle on %d, move %s at %.0f, waves %d, waits %d", k, m.idOn, MoveName(m), m.body != null ? m.body.ShotAt() : 0, m.nWave, m.nWait);
+		}
+		// ---- 7: you are on 20 health: a stimpack
+		if (scene == 7)
+		{
+			if (k == 5) { pmo.health = 20; pmo.player.health = 20; }
+			if (k > 5 && k % 20 == 0) Console.Printf("CK 7 tic %d: your health %d, his stimpacks left %d, thrown %d, reached you %d, move %s", k, pmo.health, m.shStims, m.nShare, m.nCaught, MoveName(m));
+		}
+		// ---- 8: every new move, one after another: side on for the first six, facing you for the last two
+		if (scene == 8 && m.body != null)
+		{
+			static const String CLIP[] = { "throw", "jab", "kick", "slash", "cut", "crack", "wave", "watch" };
+			static const int WHEN[] = { 20, 100, 150, 215, 280, 345, 420, 515 };
+			for (int i = 0; i < 8; i++)
+			{
+				if (k != WHEN[i]) continue;
+				double yaw = i < 6 ? atan2(r.y, r.x) : atan2(-f.y, -f.x);
+				bool ok = m.body.DoArm(CLIP[i], yaw, 1.0);
+				Console.Printf("CK 8 tic %d: %s %s", k, CLIP[i], ok ? "begins" : "NOT IN HIS TABLE");
+			}
+			if (k % 10 == 0 && m.body.shotOn) Console.Printf("CK 8 tic %d: in %s at %.0f", k, MoveName(m), m.body.ShotAt());
+		}
+	}
+}
