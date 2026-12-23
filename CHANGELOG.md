@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Arcade Systems: a new game starts the first time; the title keeps its own music (your words, 09:02; loads clean, not run in a map)
+
+- A new game begun from the title had the main menu put back over it, which paused it: Corruption Cards never dealt until you started a second one. The menu now stays away.
+- The title's song is put back at once if SynthDoom or any other mod starts its own there.
+- RSQ Corruption Cards (your patched pack, sent to you, not in this repo): it no longer deals in the break room or counts it toward your streak.
+
 ## 2026-12-23 The first real fight in your full load order (launch 19 of your 20; rig only)
 
 - Run without Corruption Cards, whose mode chooser had frozen the player and covered the view in every earlier full-order check. This time the player fired for the whole fight.

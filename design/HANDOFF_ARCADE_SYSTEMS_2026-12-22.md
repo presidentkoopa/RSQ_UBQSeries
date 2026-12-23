@@ -67,6 +67,9 @@ His words are in `zscript/rsqas/secret.zs`'s head. What is there:
 - **The tombstone** (`stone.zs`, (-130, -128)): 1000 gold, doubling each time on a route. RULE (07:11, "you inveting things isn't an option"): nothing in it is drawn for it: Graveyard's straight stone in voxels (`stone_vox.py`; he turned the flat, leaning one down) and its gold, Visual Rewards' arrival beam,
   the life box's light, the two Avatar marines posed (`pose_avatar.py Avatar <out> low dg`). The question ball is the loaded game's own megasphere under a shader. RULE (07:27, "who asked you to add your own tcouhes?"): build what he asked for; an extra is asked first.
 - **The demo** (`mainmenu.zs`): the title left alone for 30 seconds shows the ranking for 10, then the staff roll, then the menu again. Any press ends it and does nothing else.
+- **The title** (`title.zs`, 09:02): its song is put back within a tic whatever a music mod starts. The menu waits 4 tics before it comes back by itself: put up at once, it stood over every new game begun from the title and paused it (and Corruption Cards never dealt).
+- **Corruption Cards** (his own patched pack, not in this repo): `CCards_Game.WorldLoaded` returns, right after `global = CCards_Global.Get()`, on a map whose name begins RSQAR. Never ship a CCARDS lump of ours: any second one turns off its Daily mode and the unlocked daily decks.
+- **PARKED (09:14): monsters that breathe in the staff roll.** The film he was shown: `tools/arcade/cutup/rollfilm.py`.
 - **The memory card's face** always grins.
 - `run.zs`: an eighth part on the card. Old cards still load.
 - Pictures without the game: `tools/arcade/roomview/view.py`.
