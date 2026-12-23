@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 08:00. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 08:12. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -107,7 +107,7 @@ open it himself). The rig's own config has `rsqco_debug` on; his install default
   rig), dodge from a monster's missile (rig: an imp's ball, no hurt; missiles are not in the blockmap, the handler lists them).
 - "Beside you" is now within one step of height, not two: he can climb.
 
-## HIS CAPTURED MOVES (08:25; `moves.zs`, `body.zs`, `tools/mocap`). Checked on the rig, not worn
+## HIS CAPTURED MOVES (08:12; `moves.zs`, `body.zs`, `tools/mocap`). Checked on the rig, not worn
 His word, 07:36: "non commercial personal project ... get that carnegie shit."
 - **Source:** the Carnegie Mellon Graphics Lab Motion Capture Database, B. Hahne's BVH conversion (free to use, its own words
   in `tools/mocap/bvh/READMEFIRST.txt`; credited in CREDITS.txt). Read from github una-dinosauria/cmu-mocap by partial clone
