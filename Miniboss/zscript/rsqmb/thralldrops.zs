@@ -93,7 +93,7 @@ class RSQMB_ThrallDrops : EventHandler
 		}
 	}
 
-	override void WorldThingDied(WorldEvent e)
+	void MbDied(WorldEvent e)        // called by RSQMB_Handler.WorldThingDied, the mod's one death hook (handler.zs)
 	{
 		let a = e.Thing;
 		if (!a || !a.bIsMonster) return;
@@ -105,7 +105,7 @@ class RSQMB_ThrallDrops : EventHandler
 		if (k == K_THRALL) lastThrall = level.maptime + 1;
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	void MbSpawned(WorldEvent e)     // called by RSQMB_Handler.WorldThingSpawned, the mod's one spawn hook at order 0 (handler.zs)
 	{
 		// (no thrall death yet this tic is no reason to let it pass: it is judged next tic, when this tic's deaths are known;
 		// with no called-in fight on the map nothing is pended)

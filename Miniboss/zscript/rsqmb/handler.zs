@@ -425,8 +425,49 @@ class RSQMB_Handler : EventHandler
 		return null;
 	}
 
-	// The killing blow names its source (a hitscan's WorldThingDied names only the puff).
+	// ONE SPAWN, ONE DAMAGE AND ONE DEATH HOOK (work order item 3; codereads/Miniboss.md step 5). The mod had three
+	// listeners for every death (this handler, RSQMB_ThrallDrops, RSQMB_VRFin), two for every hit (this, RSQMB_VRFin) and
+	// two at order 0 for every spawned thing (this, RSQMB_ThrallDrops). The engine calls THIS handler now and it calls the
+	// others' (MbDied, MbDamaged, MbSpawned) after its own, in MAPINFO's order, which was the engine's; no handler
+	// between them listens to these. NOT folded in: RSQMB_SwapCatch's spawn hook, which must run BEFORE Champions' own
+	// handler (its SetOrder(-1000), carry.zs), and Champions' own hooks (champions/handler.txt).
+	//
+	// WHO HEARS A KILL, AND IN WHAT ORDER (written down first, as the order asks; read from the code and from
+	// p_interaction.cpp: the blow that takes the last health sends WorldThingDamaged FIRST, with health already at or
+	// under 0, and only then dies and sends WorldThingDied):
+	//  THE BLOW (WorldThingDamaged)
+	//   1. Rank: RankDamaged (a player hurt: heavy damage, the clean win, the director's heat)
+	//   2. the Big Boss's health: DpsNote (the player's damage a second)
+	//   3. finishers: FinDamaged (a melee strike on a staggered thrall or a Boss in BREAK!)
+	//   4. the fight, with the blow's SOURCE as the killer: Death -> a Boss: BossDied (FxBossDied, FightDeath: the wave
+	//      and the re-roll, BfPayoff, the music back, Score's "Miniboss Called", TierUpOnKill); a thrall: ThrallKilled
+	//   5. the VR finisher's guard (RSQMB_VRFin.MbDamaged)
+	//  THE DEATH (WorldThingDied)
+	//   6. the fight again, with the INFLICTOR as the killer: Death (nothing left to do when the blow was heard at 4;
+	//      it is what hears a death that came with no blow)
+	//   7. Rank: a player's death (RankPlayerDied), or a kill (RankKill; the killer is the inflictor's player, else the
+	//      dead thing's target when that is a player)
+	//   8. the Boss meter: BfKill, with the same killer
+	//   9. the thralls' drops: RSQMB_ThrallDrops.MbDied notes the body
+	//  10. the VR finisher: RSQMB_VRFin.MbDied notes the body
+	//  Champions' own handlers stand before this one in MAPINFO and hear both events before it.
+	private transient RSQMB_ThrallDrops hThr;
+	private transient RSQMB_VRFin hFin;
+	private transient bool hGot;
+	private void MbGet()
+	{
+		hGot = true;
+		hThr = RSQMB_ThrallDrops(EventHandler.Find("RSQMB_ThrallDrops"));
+		hFin = RSQMB_VRFin(EventHandler.Find("RSQMB_VRFin"));
+	}
 	override void WorldThingDamaged(WorldEvent e)
+	{
+		MbDamagedOwn(e);
+		if (!hGot) MbGet();
+		if (hFin) hFin.MbDamaged(e);
+	}
+	// The killing blow names its source (a hitscan's WorldThingDied names only the puff).
+	private void MbDamagedOwn(WorldEvent e)
 	{
 		RankDamaged(e);    // rank.zs: a player hurt (heavy damage, the clean win, the director's intensity)
 		DpsNote(e);   // bigfix.zs: the player's damage per second, for the Big Boss's health (design/BOSS_REWORK.md 9)
@@ -436,6 +477,13 @@ class RSQMB_Handler : EventHandler
 	}
 
 	override void WorldThingDied(WorldEvent e)
+	{
+		MbDiedOwn(e);
+		if (!hGot) MbGet();
+		if (hThr) hThr.MbDied(e);
+		if (hFin) hFin.MbDied(e);
+	}
+	private void MbDiedOwn(WorldEvent e)
 	{
 		if (e.Thing && bosses.Size() > 0) Death(e.Thing, PlayerOf(e.Inflictor));
 		// rank.zs: a kill (the same killer BfKill reads), a player's death
@@ -520,6 +568,12 @@ class RSQMB_Handler : EventHandler
 	transient bool ldGhostLooked;
 	transient class<Actor> ldGhost;
 	override void WorldThingSpawned(WorldEvent e)
+	{
+		MbSpawnedOwn(e);
+		if (!hGot) MbGet();
+		if (hThr) hThr.MbSpawned(e);
+	}
+	private void MbSpawnedOwn(WorldEvent e)
 	{
 		if (e.Thing && e.Thing.bISMONSTER) DirBorn(e.Thing);   // rank.zs: the kept list of the map's monsters
 		if (e.Thing && e.Thing.bISMONSTER && bosses.Size()) BigAdopt(e.Thing);   // bigkit.zs
