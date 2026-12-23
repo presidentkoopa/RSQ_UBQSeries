@@ -269,6 +269,14 @@ class gy_EventHandler : EventHandler
   // 2026-12-12 code read: a stone appeared; the candle lights are chosen again next tic (gy_Stone.rankLights)
   void rankSoon() { _rankSoon = true; }
   private transient bool _rankSoon;
+  // the stones' twelve settings, read by the first stone to ask in a second and copied by the rest (gy_Stone.readConfig),
+  // and Uniform's one pulse a tic (gy_Stone.updateTint)
+  transient int    cfgAt, cfgLook;
+  transient bool   cfgAnim, cfgPopin, cfgLight, cfgFlicker, cfgLiving, cfgDebugPop;
+  transient double cfgAmount, cfgSpeed;
+  transient int    cfgRadius, cfgBright, cfgCull, cfgLivingMode;
+  transient int    uniAt;
+  transient double uniPulse;
 
   private transient bool _isFired;
   private transient Array<String> _pending; // RSQ Edition (2026-11-27): spawn events not sent yet (sendPending)
