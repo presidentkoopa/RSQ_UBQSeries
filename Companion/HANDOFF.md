@@ -133,9 +133,8 @@ His word, 07:36: "non commercial personal project ... get that carnegie shit."
 ## Next, in order. His word 07:41: "WHAT THE FUYCK IS THIS GOOD FOR UNTIL MORE IS BUILT?" BUILD FIRST; sweep after a batch
 1. Wire the one-off moves: the dive roll on his dodge, `getup` out of DOWN, `fall` into it, `duck`, `jump`, the crouched walk.
    Then sideways steps (clips 69_42, 83_xx are fetched), turns on the spot, hit reactions, idles, hand signals.
-2. **The animation research was NEVER RUN** (his word, 08:02: "there was no research run ... we never sent a new lane on one").
-   The prompt sits unused in `docs/ANIMATION_BRIEF.md`. Do not wait on it or speak as if it exists. If he sends one, the
-   answer goes to `docs/ANIMATION_REPORT.md`. Until then this lane picks clips from Carnegie Mellon's own index.
+2. **The animation research was NEVER RUN** (his word, 08:02: "we never sent a new lane on one"). The prompt sits unused in
+   `docs/ANIMATION_BRIEF.md`. Do not wait on it or speak as if it exists. This lane picks clips from Carnegie Mellon's index.
 3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.
 4. In a fight: cover, backing off from what is too big, a reload, the muzzle flash seen. His target marked while DOWN; a voice.
 5. The slower ladder; scored standing spots. The line graph (Stage 2), so "go there" finds the way round. Leading. The break room.
