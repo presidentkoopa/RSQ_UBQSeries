@@ -410,6 +410,7 @@ class RSQCO_Marine : Actor
 		{
 			if (body != null) { body.Drop(); body = null; }
 			bInvisible = false;
+			A_SetRenderStyle(1.0, STYLE_Normal);
 			return;
 		}
 		if (body == null || body.kind != bodyIs)
@@ -417,7 +418,13 @@ class RSQCO_Marine : Actor
 			if (body != null) body.Drop();
 			body = RSQCO_Body.Create(bodyIs);
 		}
-		bInvisible = true;          // the sprite; the pieces are actors of their own
+		// HIS OWN SPRITE IS NOT DRAWN (the pieces are actors of their own), BUT HE IS NOT "INVISIBLE". Found on the rig
+		// 2026-12-23 (the check, launch 2): a pinky given him as its target never took a step. The engine's A_Chase drops a
+		// target that has the INVISIBLE flag ("[RH] Don't chase invisible targets", gzdoom 9afc750 src/playsim/p_enemy.cpp
+		// 2408-2414), so with bInvisible set NO MONSTER COULD EVER COME FOR HIM. A render style that draws nothing does not
+		// set that flag.
+		bInvisible = false;
+		A_SetRenderStyle(1.0, STYLE_None);
 		if (cvMocap == null) cvMocap = CVar.FindCVar("rsqco_mocap");
 		body.captured = cvMocap == null || cvMocap.GetBool();
 		if (cvWeight == null) cvWeight = CVar.FindCVar("rsqco_weight");
@@ -913,20 +920,20 @@ class RSQCO_Marine : Actor
 	// THAT ONE: you pointed at a monster and gave it to him (commands.zs). He goes for it first, and it is the one monster of
 	// yours he may finish. THAT_FOR IS THIS LANE'S: twenty seconds.
 	const THAT_FOR = 700;
-	Actor thatOne, thatMark;
+	Actor thatFoe, thatMark;
 	int thatUntil;
 	// the diamond over it, for as long as the order stands (commands.zs RSQCO_Mark)
 	void MarkThat()
 	{
-		if (thatOne != null && (!Hostile(thatOne) || level.maptime > thatUntil)) thatOne = null;
-		if (thatOne == null) { if (thatMark != null) { thatMark.Destroy(); thatMark = null; } return; }
-		Vector3 at = thatOne.pos + (0, 0, thatOne.height * 0.6);
+		if (thatFoe != null && (!Hostile(thatFoe) || level.maptime > thatUntil)) thatFoe = null;
+		if (thatFoe == null) { if (thatMark != null) { thatMark.Destroy(); thatMark = null; } return; }
+		Vector3 at = thatFoe.pos + (0, 0, thatFoe.height * 0.6);
 		if (thatMark == null) thatMark = Spawn("RSQCO_Mark", at);
 		else thatMark.SetOrigin(at, true);
 	}
 	void ThatOne(Actor v)
 	{
-		thatOne = v;
+		thatFoe = v;
 		thatUntil = level.maptime + THAT_FOR;
 		foe = v; foeSeen = level.maptime; foeAt = v.pos;
 		ackTics = 30; refused = false;
@@ -963,7 +970,7 @@ class RSQCO_Marine : Actor
 		if (((now + born) & 7) == 0) Pick();
 		// THAT ONE (commands.zs RSQCO_CmdThat): the monster you pointed at comes before whatever Pick chose, for as long as it
 		// lives or THAT_FOR tics
-		if (thatOne != null) { if (!Hostile(thatOne) || now > thatUntil) thatOne = null; else foe = thatOne; }
+		if (thatFoe != null) { if (!Hostile(thatFoe) || now > thatUntil) thatFoe = null; else foe = thatFoe; }
 		if (foe == null) { hadFoe = false; return; }
 		// HE HAS TO NOTICE IT (work order B2). Quake III Arena's bots do not aim at an enemy until it has been in sight for half
 		// their reaction time, nor fire until all of it (code/game/ai_dmq3.c 3304-3305, 3584-3585); and an enemy taken up while
@@ -1091,7 +1098,7 @@ class RSQCO_Marine : Actor
 			double sawFar = g.reach * 41.0 / 165.0 + radius;            // centimetres to map units, at his size
 			if (foe == null || Distance2D(foe) - foe.radius > sawFar) { nextShot = now + 4; return; }
 			int dmg = random[RSQCO_Shot](g.dmgLo, g.dmgHi);
-			if (foe != thatOne && (foe.bBoss || HisLately(foe)) && dmg >= foe.health) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him)
+			if (foe != thatFoe && (foe.bBoss || HisLately(foe)) && dmg >= foe.health) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him)
 			if (!foe.bNoBlood) foe.SpawnBlood(foe.pos + (0, 0, foe.height * 0.5), yaw, max(dmg, 1));
 			if (dmg > 0) { foe.DamageMobj(self, by, dmg, 'Melee', 0, yaw); hits++; total += dmg; if (foe.health <= 0) nKills++; }
 		}
@@ -1110,7 +1117,7 @@ class RSQCO_Marine : Actor
 					if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
 					int dmg = step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step));
 					if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
-					else if (v != thatOne && (v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him)
+					else if (v != thatFoe && (v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him)
 					if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
 					if (dmg > 0)
 					{

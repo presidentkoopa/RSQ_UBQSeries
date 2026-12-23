@@ -44,7 +44,9 @@ extend class RSQCO_Marine
 	Array<String> shKind;           // ammo thrown to you and not yet seen in your count: the kind...
 	Array<int> shOwed;              // ...how much...
 	Array<int> shWhen;              // ...and when
-	int nShare;
+	Actor shFly;                    // what he threw, on its way to you
+	int shFlyEnd;                   // ...and the tic it is no longer watched
+	int nShare, nCaught;
 	transient CVar cvShare;
 
 	bool ShareOn()
@@ -105,6 +107,7 @@ extend class RSQCO_Marine
 		it.vel = (d.x / flat * SH_SPEED, d.y / flat * SH_SPEED, d.z / tics + 0.5 * fall * tics);
 		it.angle = atan2(d.y, d.x);
 		String what = it.GetClassName() .. "";
+		shFly = it; shFlyEnd = level.maptime + 105;
 		if (shAmount > 0)
 		{
 			class<Inventory> kind = shWhat;
@@ -128,6 +131,21 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		if (leader == null) return false;
+		// IT LANDS IN YOUR HANDS. (Found on the rig 2026-12-23: the engine only picks a thing up when the one who takes it
+		// moves into it. A stimpack that flew to a player standing still lay at his feet untaken.) When what he threw is
+		// on you, it is taken, by the thing's own pickup.
+		if (shFly != null)
+		{
+			Inventory inv = Inventory(shFly);
+			if (now > shFlyEnd || inv == null || inv.owner != null) shFly = null;
+			else if (shFly.Distance2D(leader) < leader.radius + shFly.radius + 8.0 && shFly.pos.z < leader.pos.z + leader.height && shFly.pos.z + shFly.height > leader.pos.z)
+			{
+				inv.Touch(leader);
+				nCaught++;
+				Say("SHARE it reached you");
+				shFly = null;
+			}
+		}
 		if (shWind > 0)
 		{
 			shWind--;

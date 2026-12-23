@@ -29,7 +29,7 @@
 
 class RSQCO_CmdFrag : RSQCO_Command
 {
-	Default { Tag "Marine: Frag Out"; Inventory.Icon "QGN1A0"; }
+	Default { Tag "Marine: Frag Out"; }      // (its picture is RSQ Grenade's own, QGN1A0, put on when it is given: named here it is a warning on every start without RSQ Grenade)
 	override bool Give(RSQCO_Marine him)
 	{
 		let pmo = PlayerPawn(owner);
@@ -178,7 +178,12 @@ extend class RSQCO_Marine
 			let cvi = CVar.FindCVar("rsqco_items");
 			bool want = cvi == null || cvi.GetBool();
 			let have = leader.FindInventory(oc);
-			if (want && have == null) leader.GiveInventory(oc, 1);
+			if (want && have == null)
+			{
+				leader.GiveInventory(oc, 1);
+				let got = leader.FindInventory(oc);
+				if (got != null) got.Icon = TexMan.CheckForTexture("QGN1A0", TexMan.Type_Any);
+			}
 			else if (!want && have != null) have.Destroy();
 		}
 		if (nadeWind > 0)
