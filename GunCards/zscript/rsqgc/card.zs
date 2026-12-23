@@ -1418,7 +1418,7 @@ class RSQGC_GunCard : EventHandler
 				// 2026-11-10: in the world they showed nowhere)
 				wc.Fill(pmo, cw, CardColourT(p, cw), self, other[hand], shows);
 				double sSide, sUp, sIn;
-				[sSide, sUp, sIn] = RSQGC_Spots.SpotFor(cw.GetClassName());   // this gun's spot (spots.zs)
+				[sSide, sUp, sIn] = SpotKept(hand, cw);   // this gun's spot (spots.zs), kept while nothing it hangs on changes
 				wc.Place(pmo, cv("rsqgc_world_scale", 1.4), wantFull ? WatchNudge(true) : sUp, wantFull ? WatchNudge(false) : sSide, mShow[hand] * AlphaT(hand), wantFull ? 0 : sIn);
 				continue;
 			}
@@ -1607,7 +1607,7 @@ class RSQGC_GunCard : EventHandler
 		if (rarCol >= 0) tPanel = TransFor(rarCol);
 		// THIS GUN'S SPOT (owner 11-06, spots.zs): its saved Up / Side / In, else the Placement sliders
 		double spS, spU, spI;
-		[spS, spU, spI] = RSQGC_Spots.SpotFor(w.GetClassName());
+		[spS, spU, spI] = SpotKept(hand, w);
 		mSpotSide[hand] = spS; mSpotUp[hand] = spU; mSpotIn[hand] = spI;
 		TiltTo(pmo, hand, mir);
 		mCurTilt = hand;
@@ -1716,6 +1716,43 @@ class RSQGC_GunCard : EventHandler
 	// origin): 6.6 right, 11.3 down, 16.9 forward, moved back by rsqgc_in.
 	int mCurTilt;
 	double mSpotSide[2], mSpotUp[2], mSpotIn[2];   // the small card's spot this tic per hand (spots.zs)
+
+	// FACTS ON CHANGE (work order item 7; codereads/GunCards.md step 3): THE GUN'S SPOT. Each tic, for each hand with a card,
+	// the saved spots' text was read, the gun's class name made small letters and searched for in it (twice for an
+	// off-hand twin), its three numbers cut out and read, and three settings asked. The answer hangs on four things: the
+	// gun's class, that text, and the three settings. It is kept a hand and worked out again when one of them differs.
+	private transient bool mSpGot[2];
+	private transient Name mSpCls0, mSpCls1;
+	private transient String mSpStore0, mSpStore1;
+	private transient double mSpDef[6], mSpOut[6];
+	private double, double, double SpotKept(int hand, Weapon w)
+	{
+		if (hand < 0 || hand > 1 || !w)
+		{
+			double a0, b0, c0;
+			String wn = "";
+			if (w) wn = w.GetClassName();
+			[a0, b0, c0] = RSQGC_Spots.SpotFor(wn);
+			return a0, b0, c0;
+		}
+		Name cn = w.GetClassName();
+		String st = RSQGC_Spots.Store();
+		double d0 = RSQGC_Spots.Num("rsqgc_side"), d1 = RSQGC_Spots.Num("rsqgc_up"), d2 = RSQGC_Spots.Num("rsqgc_in");
+		int o = hand * 3;
+		bool same = mSpGot[hand] && mSpDef[o] == d0 && mSpDef[o + 1] == d1 && mSpDef[o + 2] == d2;
+		if (same) same = hand == 0 ? (mSpCls0 == cn && mSpStore0 == st) : (mSpCls1 == cn && mSpStore1 == st);
+		if (!same)
+		{
+			mSpGot[hand] = true;
+			mSpDef[o] = d0; mSpDef[o + 1] = d1; mSpDef[o + 2] = d2;
+			if (hand == 0) { mSpCls0 = cn; mSpStore0 = st; } else { mSpCls1 = cn; mSpStore1 = st; }
+			double a, b, c;
+			String wn = cn;
+			[a, b, c] = RSQGC_Spots.SpotFor(wn);
+			mSpOut[o] = a; mSpOut[o + 1] = b; mSpOut[o + 2] = c;
+		}
+		return mSpOut[o], mSpOut[o + 1], mSpOut[o + 2];
+	}
 	void TiltTo(PlayerPawn pmo, int hand, bool mir)
 	{
 		mTiltX[hand] = 0; mTiltY[hand] = 0;
