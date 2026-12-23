@@ -764,17 +764,14 @@ class RSQGA_Companion : Actor
 		arms.Kick();
 		jolt = max(jolt, 0.12);
 		A_StartSound("rsqga/comp/fire", CHAN_WEAPON, CHANF_OVERLAP, 0.75, ATTN_NORM, frandom[RSQGA_Fx](0.94, 1.06));
-		RSQGA_Tracer.Fly(Muzzle(), dr, far - MUZZLE_X, yaw, pit);
 		RSQGA_Casing.Toss(from + dr * 10, yaw);
-		if (!hit) return true;
-		int dmg = int(random[RSQGA_Comp](4, 8) * (1 + 0.04 * levels) + 0.5);		// some 20 a second, 30 at his best: a third of yours with a chaingun
-		if (v && !v.bNOBLOOD && !v.bINVULNERABLE && !v.bDORMANT) v.SpawnBlood(tr.HitLocation, yaw + 180, dmg);
-		else if (tr.HitType != TRACE_HasHitSky) { let b = Spawn("BulletPuff", tr.HitLocation - dr * 3, ALLOW_REPLACE); if (b) b.target = self; }
-		if (!v) return true;
-		v.DamageMobj(self, By(), dmg, 'Bullet', 0, yaw);
-		if (v && v.bIsMonster && v.health > 0 && !v.bNOTARGETSWITCH && random[RSQGA_Comp](0, 3) == 0) v.target = self;		// one in four turns on him, not on you
+		// his round flies (sentry.zs RSQGA_BulletRound): some 20 a second, 30 at his best: a third of yours with a chaingun
+		int dmg = int(random[RSQGA_Comp](4, 8) * (1 + 0.04 * levels) + 0.5);
+		RSQGA_BulletRound.Fire(self, By(), from + dr * min(MUZZLE_X, max(0.0, far - 4)), yaw, pit, dmg);
 		return true;
 	}
+	// his round hit it: one in four turns on him, not on you
+	void Drawn(Actor v) { if (v && v.bIsMonster && v.health > 0 && !v.bNOTARGETSWITCH && random[RSQGA_Comp](0, 3) == 0) v.target = self; }
 	// a step to the side he already leans to, so the line is clear of you
 	void SideStep(double yaw, Vector3 q)
 	{

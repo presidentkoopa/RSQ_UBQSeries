@@ -16,7 +16,7 @@ Things you hold, throw and put down: a sentry gun and its heads, a hologram deco
 
 | Tool | What it does |
 |---|---|
-| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you. Your own shots hit it and hurt it |
+| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. Its gun head fires real rounds you can see fly; with RSQ Ballistics they leave holes and dust. 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you. Your own shots hit it and hurt it |
 | Missile, Flame, Shock and Gun Head | Touch one to a standing sentry, or pull the trigger near one, and it changes heads; the old head comes back to you. Put on a bare floor, a head uses the tripod of a sentry you carry, or brings its own |
 | Holo Decoy | Monsters within 1200 that see it go for it. 60 seconds in all; off does not count |
 | Shield | A wall for 35 seconds, green to red. It stops monsters and their shots. Yours go through. Thrown, its wall faces the way you threw it |
@@ -24,7 +24,7 @@ Things you hold, throw and put down: a sentry gun and its heads, a hologram deco
 | Emergency Teleporter | The hit that would kill you sends you to your pad, or to where you came into the map, with 25 health. One use |
 | Spring Mine | Waits for a monster, jumps up and blows. A friend takes a tenth of it |
 | Swarmers | Eight mites hunt for six seconds, then the ball flies back. Catch it, or it drops at your feet. Ten seconds to recharge |
-| Beacon | Calls one marine who stays with you. Your own shots hit him and hurt him |
+| Beacon | Calls one marine who stays with you. His rifle fires real rounds, as the sentry's gun head does. Your own shots hit him and hurt him |
 
 A sentry, a mine or a shield left behind when you leave a map is gone. The decoy, the pad and the ball come with you.
 
