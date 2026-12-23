@@ -7,6 +7,24 @@ and what is left. The blow-by-blow history is `HANDOFF_ARCADE_SYSTEMS_2026-12-21
 7 Art and maps: what makes what · 8 Words · 9 With other mods · 10 Art that failed · 11 Traps · 12 The rig · 13 What is proven and what is not ·
 14 What is left · 15 The two days · 16 First message for the new lane
 
+## 00. THE STATE ON 2026-12-23, 14:00. It wins over everything below
+
+Seven pieces were built side by side and merged: poker (`poker.zs`), rooms and window (`lounge.zs`, `window.zs`; `tools/arcade/room_lounge.py`, `highway.py`), gold machines
+(`gunkiosk.zs`, `gadgetmachine.zs`, `tierswitch.zs`), dressing (`smoke.zs`, `fan.zs`, `order.zs`, `chatter.zs`, `dark.zs`), games (`bowling.zs`, `skiball.zs`), save slots and
+posters (`slots.zs`, `poster.zs`, `routemap.zs`), the hallway fight (`ambush.zs`). **All load together** with Score, Gun Bonsai VR, Miniboss, Monsters, Gadgets, Avatar, Glow In
+The Dark. None has been run in a map: map launches need his yes. Pool has been run, shot for shot.
+
+- Packs that go together: ArcadeSystems, Miniboss, Gadgets, GunBonsaiVR, GlowInTheDark (its source is `lab/fx_lab/experimental/gitd_experimental/`).
+- `toys.zs` MORE lists every toy; `RSQAS_OrderToy` must come after the machines it looks up. `shut`, `taken` and `Mark()` are in `RSQAS_Toy`: never declare them again in a toy.
+- Every number of the rooms: end of `design/arcade_systems/BARROOM.md`. Pictures: `design/arcade_systems/renders/lounge_built_2026-12-23/`.
+- Look at first in the engine: speed at the window, haze, how dark the walls are, loudness of talk and fans, throw strength (`Holds()` in bowling.zs 1.6, skiball.zs 1.7).
+- **His to say, not decided:** the name of the options row now called "Random Hallways" (he did not pick it) and how often; what is past the road, where the neon goes, how high up;
+  whether free Respec and the starting gadgets stay off on a route, and the wording; prices; the poker cards' ranks. OTEX 1.1 would replace the painted lane wood.
+- Not done: the patched Corruption Cards skips RSQAR maps only, and should skip RSQAMB too.
+- He wants to be asked before anything is named, worded or added.
+
+---
+
 ## 0. Since this was written (2026-12-22, 23:50). It wins over what is below
 
 **His orders of 22:53 to 23:33, and what was done.** He then forbade all launching and testing (23:33), and cleared compiling only (23:43): everything marked NOT RUN compiles without errors on QuestZDoom 17.3, alone and with the UAC rifle, and has not been played.

@@ -128,7 +128,7 @@ class RSQAS_OrderToy : RSQAS_Toy
 		Vector2 d = (cos(looks), sin(looks));
 		bool flat1 = m == M_HOCKEY || m == M_GAME || m == M_BOWL;
 		// how far before the machine's middle it is stuck, how high, how wide it is
-		double front = m == M_CLAW ? 19.9 : m == M_JUKE ? 11.3 : m == M_POKER ? 7.0 : m == M_SKEE ? -3.0 : 0.0;
+		double front = m == M_CLAW ? 19.9 : m == M_JUKE ? 11.3 : m == M_POKER ? 7.0 : m == M_SKEE ? -32.6 : 0.0;
 		double z = m == M_CLAW ? 45.0 : m == M_HOCKEY ? 22.95 : m == M_GAME ? 24.35 : m == M_JUKE ? 32.0 : m == M_POKER ? 31.5 : m == M_SKEE ? 58.0 : 2.2;
 		double w = m == M_HOCKEY ? 26.0 : m == M_BOWL ? 26.0 : m == M_GAME ? 13.0 : m == M_POKER ? 12.0 : m == M_JUKE ? 13.0 : 17.0;
 		Vector2 at = c - d * front;

@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Arcade Systems: the lounge, bowling, ski ball, poker, the window (your words, 12:06 to 12:52; loads clean together, not run in a map)
+
+- **The bar opens into a lounge**, with rounded corners, hanging lamps and a window on a highway: your Highway 95 voxel cars, sky, haze and street lamps. The hour goes on with the route, and its light falls on the floor. What stands past the road is left empty.
+- **Bowling**, four lanes, ten frames, real pins and a real hook, two of the evening's monsters on a lane. **Ski ball**, four alleys, nine balls.
+- **The poker machine:** five card draw with the monsters on the cards.
+- **The gun kiosk:** both guns he holds, turning; one upgrade sold for a pick of three others, 100 gold, doubling for that gun on that route. **The gadget machine** in the old drinks machine's place. **The switch** by the red hall: monsters one color up for nothing, down for 150.
+- Ashtrays with a cigarette he can smoke, wall fans, low talk among the guests, shaken and garnished drinks, now and then a machine out of order or somebody already at it.
+- Ceilings and the far ends of the halls go to black, by RSQ Glow In The Dark when it is loaded.
+- RSQ Gun Bonsai VR: no free Respec on a route (its own row, on). RSQ Gadgets: no starting three of each on a route. RSQ Miniboss: answers the switch. RSQ Glow In The Dark: a map can ask for a black ceiling.
+
 ## 2026-12-23 RSQ Arcade Systems: random hallways, eight save slots, the poster wall (your words, 12:50, 12:58 and 13:38; loads clean, not run)
 
 - **Random hallways.** About one time in five (its own row in the options), a hallway leads somewhere else first. The first of them: WARNING, a red hall, then a round chamber with cover, ledges and six gates; 15 seconds, four waves sized to the map you chose, gadgets, health and ammo dropped in; then on to your map with 150 gold and more. RSQ Miniboss keeps its Bosses out of it: use both new packs.
