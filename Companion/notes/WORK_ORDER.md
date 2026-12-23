@@ -27,7 +27,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 | # | Item | Status |
 |---|---|---|
 | B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | CODED 14:27, branch `companion-fight-move`, NOT TESTED |
-| B2 | Reaction time and a head that turns at a human rate | |
+| B2 | Reaction time and a head that turns at a human rate | CODED 14:31, branch `companion-reaction`, NOT TESTED |
 | B3 | Personalities as a file of numbers: Rookie, Veteran, Maniac, Guardian; a menu row | |
 | B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | |
 | B5 | His own melee: a rifle butt when a monster is on him | |
