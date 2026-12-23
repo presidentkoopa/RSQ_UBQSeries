@@ -618,12 +618,33 @@ class RSQ_Dazed : Inventory
 		staggerUntil = downUntil = 0;
 	}
 
+	// TOLD, NOT ASKED (owner 2026-12-23; RSQ Visual Rewards rsqthp/handler.zs MARKS TOLD): the stun's star was asked of
+	// RSQTHP_MarkerGBVR for every bar every fourth tic. The stunned monster's own item tells it now, with the tic the stun
+	// ends (the same three clocks the marker reads), and tells again if that tic moves. RSQGB_Growth says the hello.
+	transient Service vrSvc;
+	transient bool vrLooked;
+	transient int vrToldUntil;     // not saved: after a load the stun is told again
+	private void TellStun(int until)
+	{
+		if (!vrLooked)
+		{
+			vrLooked = true;
+			let it = ServiceIterator.Find("RSQVR_Service");
+			Service s;
+			while (s = it.Next()) if (s.GetClassName() == 'RSQVR_Service') { vrSvc = s; break; }
+		}
+		if (vrSvc) vrSvc.GetInt("told.mark", "RSQTHP_MarkerGBVR", 2, until, owner);
+		vrToldUntil = until;
+	}
+
 	override void DoEffect()
 	{
 		Super.DoEffect();
 		let mo = owner;
 		if (!mo || mo.health <= 0) return;
 		int now = level.maptime;
+		int stunEnd = max(max(staggerUntil, downUntil), critUntil);
+		if (stunEnd != vrToldUntil && (stunEnd > now || vrToldUntil > now)) TellStun(max(stunEnd, 1));
 		// the freeze is over (a frozen monster does not tick, so this runs on its first tic after): its own colours back
 		if (tinted && now >= frozenUntil) Thaw();
 		if (now < burnUntil)
@@ -678,6 +699,13 @@ class RSQ_GloveHit : Actor
 // "RSQTHP_Marker" (handler.zs MarkersOf) for hooked / stunned / locked / gripped. Ours answers STUNNED (its star) for a
 // monster held in its pain (RSQ_Dazed: a stagger, a knockdown) or stunned by a Critical; frozen shows already as the
 // snowflake (Freeze sets the freeze count HP Bars reads). Nothing is made on a monster to answer: no RSQ_Dazed, no star.
+// "is this class a dying body", kept by the class's name number: 1 no, 2 yes (ca.ancilla.bonsai/util.zsc IsDyingBody).
+// A Service: rows only.
+class RSQGB_BodyKeep : Service
+{
+	Map<Name, int> dyAt;
+}
+
 class RSQTHP_MarkerGBVR : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)

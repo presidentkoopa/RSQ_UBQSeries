@@ -762,18 +762,20 @@ class RSQTHP_Handler : EventHandler
 	// last 70 tics is not asked; its marks are what it told this tic or the last. One that never tells (an older pack)
 	// is asked as before, and so is every one for the first moments after a load (nothing here is saved).
 	transient Array<Actor> tmV;
-	transient Array<int> tmBits, tmTic;
+	transient Array<int> tmBits, tmTic;      // tmTic: the tic the mark ends
 	transient Array<Name> tlName;
 	transient Array<int> tlTic;
-	int MarkTold(Name teller, int bits, Actor mo)
+	// until: the tic the mark ends (it shows while the map's clock is under it); 0: this tic and the next
+	int MarkTold(Name teller, int bits, Actor mo, int until = 0)
 	{
 		int now = level.maptime;
+		if (until <= 0) until = now + 2;
 		int k = tlName.Find(teller);
 		if (k == tlName.Size()) { tlName.Push(teller); tlTic.Push(now); } else tlTic[k] = now;
 		if (!mo || bits == 0) return 1;
-		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == mo && tmBits[i] == bits) { tmTic[i] = now; return 1; }
-		for (int i = tmV.Size() - 1; i >= 0; i--) if (!tmV[i] || now - tmTic[i] > 8) { tmV.Delete(i); tmBits.Delete(i); tmTic.Delete(i); }
-		tmV.Push(mo); tmBits.Push(bits); tmTic.Push(now);
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == mo && tmBits[i] == bits) { tmTic[i] = until; return 1; }
+		for (int i = tmV.Size() - 1; i >= 0; i--) if (!tmV[i] || now >= tmTic[i]) { tmV.Delete(i); tmBits.Delete(i); tmTic.Delete(i); }
+		tmV.Push(mo); tmBits.Push(bits); tmTic.Push(until);
 		return 1;
 	}
 	private bool MarkTells(Service s)
@@ -789,7 +791,7 @@ class RSQTHP_Handler : EventHandler
 		if (!svcFound) FindServices();
 		int bits = 0;
 		int now = level.maptime;
-		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == a && now - tmTic[i] <= 1) bits |= tmBits[i];
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == a && now < tmTic[i]) bits |= tmBits[i];
 		for (int i = 0; i < svc.Size(); i++)
 		{
 			let s = svc[i];
