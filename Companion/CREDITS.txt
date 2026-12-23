@@ -49,6 +49,10 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
 
+HIS HOOK (zscript/rsqco/hook.zs)
+  Nothing of it is in this pack: the claw's pictures, the chain's link, its colour and its sounds are RSQ Grapple's
+  (jpalomo's claw and link; see Grapple/CREDITS.txt), used by name when RSQ Grapple is loaded.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2

@@ -300,7 +300,8 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
-		if (!bDestroyed && !isFrozen()) { Think(); Heft(); Launch(); }
+		// (his hook first: while it has him, nothing else moves him. hook.zs)
+		if (!bDestroyed && !isFrozen() && !HookTick()) { Think(); Heft(); Launch(); }
 		Super.Tick();
 		if (!bDestroyed) Wear();
 	}
@@ -417,6 +418,7 @@ class RSQCO_Marine : Actor
 
 	override void OnDestroy()
 	{
+		HookEnd("he is gone");
 		if (body != null) body.Drop();
 		Super.OnDestroy();
 	}
