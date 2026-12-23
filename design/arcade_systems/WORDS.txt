@@ -233,3 +233,8 @@ TIME %02d	the board's signs and two menu rows: listed to him 2026-12-23 02:20 an
 NEXT FIGHT IN %02d	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
 Room Ambience	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
 Arena Screens	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+CHECK SUM	his picture of a board's start, 2026-12-23 13:28: "this screen"
+PROG %d	his picture of a board's start, 2026-12-23 13:28: "this screen"
+WAIT MORE MORMENT	his picture of a board's start, 2026-12-23 13:28: "this screen" (spelled as on it)
+DEC.10(FRI)00:00	the second date on his picture of a board's start, 2026-12-23 13:28: "this screen"; the day is Doom's own
+WINNERS DON'T USE DRUGS	his picture, 2026-12-23 13:27: "can we stylize this? black background?"

@@ -6,7 +6,7 @@ class RSQAS_Title : EventHandler
 	// THE MENU'S SONG IS OURS (owner 2026-12-23 09:02: "we need to ensure our main menu does not have tis music overwritten by Synthdoom or any other
 	// mod, like the breakroom"): whatever a music mod starts here is put back within a tic, for as long as the title stands. The song that already
 	// plays goes on, so this never starts it over. Every page opened from the title (options, ranking, the demo's staff roll) is on this map too.
-	// SILENCE until the splash (2026-12-23 13:18: "scrambled, then black with thre dots ..., then music, our splash screen"): mainmenu.zs says when.
+	// SILENCE, but for the noise, until the dots are up (2026-12-23 13:28: "statuc. dots. music starts."): mainmenu.zs says when.
 	ui void Song(RSQAS_Session s)
 	{
 		if (!(level.MapName ~== "TITLEMAP")) return;
@@ -28,7 +28,7 @@ class RSQAS_Title : EventHandler
 	override void UiTick()
 	{
 		let s = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
-		if (gamestate == GS_TITLELEVEL) { Song(s); if (s && !s.booted) s.clock++; }
+		if (gamestate == GS_TITLELEVEL) { Song(s); if (s && !s.booted) { if (s.clock == 0) S_StartSound("rsqas/scramble", CHAN_BODY, CHANF_UI, 0.8); s.clock++; } }
 		if (gamestate != GS_TITLELEVEL || level.maptime < 8 || Menu.GetCurrentMenu()) { bare = 0; return; }
 		if (++bare > 4) { bare = 0; Menu.SetMenu('MainMenu'); }
 	}

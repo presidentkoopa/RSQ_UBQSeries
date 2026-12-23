@@ -172,3 +172,4 @@ rsqas/step_carpet2    sounds/rsqas/room/step_carpet2.ogg
 rsqas/step_carpet3    sounds/rsqas/room/step_carpet3.ogg
 rsqas/step_carpet4    sounds/rsqas/room/step_carpet4.ogg
 $random rsqas/step_carpet { rsqas/step_carpet1 rsqas/step_carpet2 rsqas/step_carpet3 rsqas/step_carpet4 }
+rsqas/scramble   "sounds/rsqas/room/scramble.ogg"      // the start's noise (tools/arcade/bootscreen.py)

@@ -3,9 +3,9 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
-## 2026-12-23 RSQ Arcade Systems: the start (your words, 13:14 and 13:18; loads clean, not run)
+## 2026-12-23 RSQ Arcade Systems: the start (your words, 13:14 to 13:28; loads clean, not run)
 
-- Switched on, the game shows a scrambled screen made of its own letters and monsters, then black with three dots coming up one after another in the middle, then the music and our splash, then the main menu. Silent until the splash. A press skips it. Once a session, as before.
+- Switched on: a second and a half of static, scrambled pieces of our own game and letters all over, with the noise to go with it; black, three dots one after another; then the music starts and the check sum page comes up (its numbers are true sums of the maps you have loaded, its first date is now), then WINNERS DON'T USE DRUGS under a badge of our own (the FBI's seal is protected by law, the line is not), black, our splash, the main menu. A press skips it. Once a session.
 
 ## 2026-12-23 RSQ Arcade Systems: pool, shot for shot; RSQ Grenade, RSQ Miniboss: the last white-maker effects (your words, 12:01 and 12:05; the shots run on the rig)
 

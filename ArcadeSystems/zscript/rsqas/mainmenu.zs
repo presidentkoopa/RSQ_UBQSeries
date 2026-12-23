@@ -45,10 +45,12 @@ class RSQAS_MainMenu : ListMenu
 	int idle;			// tics since the last press; on the menu itself only while it is the one in front
 	bool demo;			// this page (the ranking, the roll) was opened by the demo
 	bool wasDemo;		// the menu has just come back from it
-	// THE START (owner 2026-12-23 13:18: "scrambled, then black with thre dots appearing in middle in sequence, then music, our splash screen, then main menu"): a board
-	// switched on. Its clock is the session's (title.zs), since the first tics of it come before this menu is up.
-	const SCRAMBLE = 40; const DOTGAP = 14; const DOTS_END = 96;	// the scramble; from one dot to the next; and where the splash and the song begin
-	const BOOT_END = DOTS_END + 120;	// tics till the splash has stood
+	// THE START (owner 2026-12-23 13:28: "statuc. dots. music starts. this screen, the fbi screen. black screen. splash screen. main menu,"; "this screen" is his picture of a
+	// board's check sum; 13:26: "i expected a cacophony of noise and static and letters appearing in different places"). Its clock is the session's (title.zs), since its first
+	// tics come before this menu is up.
+	const NOISE = 50; const DOTGAP = 14; const DOTS_END = NOISE + 56;		// the noise; from one dot to the next; and where the dots end and the song begins
+	const SUM_END = DOTS_END + 105; const BADGE_END = SUM_END + 105; const SPLASH = BADGE_END + 18;		// the check sum, the badge, the black, the splash
+	const BOOT_END = SPLASH + 120;	// tics till the splash has stood
 	const BOOT_FADE = 14;	// and the tics it takes to go
 
 	override void Init(Menu parent, ListMenuDescriptor desc)
@@ -235,27 +237,72 @@ class RSQAS_MainMenu : ListMenu
 	}
 
 	// THE BOOT SCREEN (render 54): the off-white page, the coin going into the cartridge, the series' name typed in.
-	// the scramble, then the three dots; false once the splash is due
+	// one line in the small letters, 8 dots each as on an old board; a letter is `k` wide
+	static ui void Old(String s, double x, double y, double k, Color c, int n = 999)
+	{
+		for (int i = 0; i < s.Length() && i < n; i++)
+		{
+			let tx = TexMan.CheckForTexture(String.Format("RQCW%03d", s.ByteAt(i)), TexMan.Type_Any);
+			if (s.ByteAt(i) != 32 && tx.IsValid()) Screen.DrawTexture(tx, false, x + i * k, y, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, k, DTA_DestHeightF, k, DTA_Color, c);
+		}
+	}
+	// a true check sum of what is loaded: every map's file name, a quarter of them to a line
+	static ui int Sum(int part)
+	{
+		int h = 5381 + part * 977, n = LevelInfo.GetLevelInfoCount();
+		for (int i = part; i < n; i += 4) { let li = LevelInfo.GetLevelInfo(i); if (!li) continue; String m = li.MapName .. li.LevelName; for (int k = 0; k < m.Length(); k++) h = h * 33 + m.ByteAt(k); }
+		return h & 0xFFFFFF;
+	}
+	// everything before the splash; false once the splash is due
 	static ui bool DrawStart(int t)
 	{
-		if (t >= DOTS_END) return false;
+		if (t >= SPLASH) return false;
 		int w = Screen.GetWidth(), h = Screen.GetHeight();
 		Screen.Dim(Color(255, 0, 0, 0), 1.0, 0, 0, w, h);
-		if (t < SCRAMBLE)
+		if (t < NOISE)
 		{
-			let tx = TexMan.CheckForTexture(String.Format("graphics/rsqas/title/RQSCR%d.png", (t / 9) % 4), TexMan.Type_Any);
-			if (tx.IsValid()) Screen.DrawTexture(tx, false, 0, 0, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, PW, DTA_DestHeightF, PH);
-			return true;
+			let tx = TexMan.CheckForTexture(String.Format("graphics/rsqas/title/RQSCR%02d.png", (t * 5 + t / 16) & 15), TexMan.Type_Any);
+			if (tx.IsValid()) Screen.DrawTexture(tx, false, 0, 0, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, PW, DTA_DestHeightF, PH, DTA_FlipX, t >= 16 && t < 32);
 		}
-		int side = max(4, h / 64);
-		for (int i = 0; i < 3 && t >= SCRAMBLE + (i + 1) * DOTGAP - 4; i++) Screen.Dim(Color(255, 236, 236, 236), 1.0, w / 2 + (i - 1) * side * 3 - side / 2, h / 2 - side / 2, side, side);
+		else if (t < DOTS_END)
+		{
+			int side = max(4, h / 64);
+			for (int i = 0; i < 3 && t >= NOISE + (i + 1) * DOTGAP - 4; i++) Screen.Dim(Color(255, 236, 236, 236), 1.0, w / 2 + (i - 1) * side * 3 - side / 2, h / 2 - side / 2, side, side);
+		}
+		else if (t < SUM_END)
+		{
+			t -= DOTS_END;
+			Color red = Color(255, 235, 20, 20), white = Color(255, 220, 220, 220);
+			Old("CHECK SUM", 268, 190, 24, white);
+			for (int i = 0; i < 4; i++)
+			{
+				int a = t - 6 - i * 16;
+				if (a < 0) break;
+				Old(String.Format("PROG %d", i), 88, 254 + i * 64, 24, red);
+				Old(String.Format("%07X", a < 14 ? (a * 1103515 + i * 7919) & 0xFFFFFF : 0x1000000 + Sum(i)), 280, 254 + i * 64, 24, white);
+				Old("H", 448, 254 + i * 64, 24, red);
+			}
+			Old("WAIT MORE MORMENT", 280, 640, 24, Color(255, 225, 225, 20));
+			String now = SystemTime.Format("%b.%d(%a)%H:%M", SystemTime.Now());
+			Color blue = Color(255, 110, 110, 235);
+			Old(now.MakeUpper(), 34, 806, 22, blue); Old("DEC.10(FRI)00:00", 414, 806, 22, blue);		// (now; and the day Doom came out, 1993)
+		}
+		else if (t < BADGE_END)
+		{
+			// his picture is the FBI's page (13:27). Its seal is not free to use (18 USC 701, 709); the line is. So: our own badge
+			double a = clamp((t - SUM_END) / 8.0, 0, 1) * clamp((BADGE_END - t) / 8.0, 0, 1);
+			let tx = TexMan.CheckForTexture("graphics/rsqas/title/RQBADGE.png", TexMan.Type_Any);
+			if (tx.IsValid()) Screen.DrawTexture(tx, false, 200, 120, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, 400.0, DTA_DestHeightF, 400.0, DTA_Alpha, a);
+			String s = "WINNERS DON'T USE DRUGS";
+			if (a > 0.6) { Old(s, 400 - s.Length() * 15.0, 610, 30, Color(255, 255, 206, 64)); Old("RS DOOM SERIES", 400 - 14 * 10.0, 680, 20, Color(255, 214, 140, 30)); }
+		}
 		return true;
 	}
 
 	ui void DrawBoot()
 	{
 		if (DrawStart(age)) return;
-		int age = self.age - DOTS_END;
+		int age = self.age - SPLASH;
 		double a = clamp(1.0 - double(self.age - BOOT_END) / BOOT_FADE, 0, 1);
 		Box(0, 0, PW, PH, Color(255, 0, 0, 0));
 		Box(0, 0, PW, PH, Color(255, 236, 234, 228), a);
