@@ -478,36 +478,37 @@ extend class RSQWP_Whip
 	// line from the hand through it at SHOT_ASIDE of its speed. Caught spun at SPIN_RETURN degrees a tic or faster: SENT
 	// BACK at whoever fired it, at its own speed. Either way it is the player's shot from then on (it cannot hurt him, it
 	// can hurt them). A shot too fast to be an actor in flight (a hitscan) is nobody's to catch.
-	// ASSUMED (no number of his): SPIN_RETURN 18 degrees a tic (1.75 turns a second; the twirl itself starts at 1.1),
-	// SHOT_ASIDE 0.6.
-	const SPIN_RETURN = 18.0;
+	// ASSUMED (no number of his): SPIN_RETURN 11 degrees a tic of the chain's outer third round the hand, SHOT_ASIDE 0.6.
+	// Measured on the rig with Castlevania's scripted twirls (2026-12-23): the wrist at 2 turns a second carries the chain
+	// round at 13 degrees a tic, at 1.25 turns a second at 8 (the chain trails the wrist). So 11 parts the two.
+	const SPIN_RETURN = 11.0;
 	const SHOT_ASIDE = 0.6;
-	Array<Actor> shots;           // the monsters' shots in flight (dead ones are dropped once a second)
+	Array<Actor> shotList;           // the monsters' shots in flight (dead ones are dropped once a second)
 
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let t = e.Thing;
-		if (t && t.bMISSILE && !t.bNOINTERACTION) shots.Push(t);
+		if (t && t.bMISSILE && !t.bNOINTERACTION) shotList.Push(t);
 	}
 
 	void ShotsTidy()
 	{
 		int n = 0;
-		for (int k = 0; k < shots.Size(); k++)
+		for (int k = 0; k < shotList.Size(); k++)
 		{
-			let v = shots[k];
-			if (v && !v.bDestroyed && v.bMISSILE) shots[n++] = v;
+			let v = shotList[k];
+			if (v && !v.bDestroyed && v.bMISSILE) shotList[n++] = v;
 		}
-		shots.Resize(n);
+		shotList.Resize(n);
 	}
 
 	void Shots(int i, PlayerPawn pmo, int hand, Vector3 hub, double reach)
 	{
 		bool back = spRate[i] >= SPIN_RETURN;
 		Vector3 hm = ToMap(hub);
-		for (int k = 0; k < shots.Size(); k++)
+		for (int k = 0; k < shotList.Size(); k++)
 		{
-			let v = shots[k];
+			let v = shotList[k];
 			if (!v || v.bDestroyed || !v.bMISSILE || v.bSHOOTABLE) continue;        // (one that can be shot is the search's, above)
 			let maker = v.target;
 			if (maker == pmo || (maker && (maker.player || maker.bFRIENDLY))) continue;  // a player's or a friend's

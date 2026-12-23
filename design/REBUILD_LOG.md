@@ -871,3 +871,15 @@ DONE, in source:
    THE SHIELD AGAINST DOOM'S SHOTS (his words: "stop doom fireballs, drop any attack, maybe if you swing slow it deflects but if you swing faster it will return to sender"): real.zs Shots: every monster's shot is noted as it is made (WorldThingSpawned, one flag read; tidied once a second) and, while a shield is up, tried against the swept spokes; spun slowly it is knocked aside (out from the hand at 0.6 of its speed), spun at 18 degrees a tic or more it goes back at its maker at its own speed; either way it is the player's from then on. ASSUMED numbers (none of his): 18 degrees a tic, 0.6. A hitscan is nobody's to catch.
 THE HIP: untouched (the Series' old leather coil). Castlevania's own hip whip is a leather coil too; no chain one exists in main, simon-sized, forge2-materials or builds. Told to him; not asked again.
 NOT BUILT, NOT RUN. Launches used: 0 of 20.
+
+## 2026-12-23 12:00 UTC (07:00 his time)  THE WHIP'S BATCH ON THE RIG: LAUNCHES 1 TO 8 OF 20 (the Whip pack alone, doom2 MAP01)
+1 FAILED TO LOAD: real.zs field `shots` against method `Shots` (the script language ignores case). Renamed shotList. My name scan had missed it (it reads `Array<Actor> x` wrongly); fixed in the scan.
+2 LOADS, no script error. Trigger held: "the thong runs out"; let go: it gathers. Start length 92 (61 x 1.5).
+3 PICTURE (rig/wp2_pair.png): BD22's hand round Castlevania's handle, jewels lit, the violet chain leaving the handle's top, the strap hanging from the pommel's ring. Fits by eye.
+4 to 8 CASTLEVANIA'S SCRIPTED HAND (its tests' poses; a test-only pack rig/wt_rsqwp with a service named WT_RSQWP_TestHandService; rig/wptest.py):
+   A hard lash at a pinned Baron 95 ahead: the thong's touch 187, then the crack at 39.7 (41 m/s) tops it up by 69 = 256 = 160 x 1.6. One lash is one hit.
+   The twirl: SHIELD UP after half a turn, both speeds. Doom's fireballs thrown at the hand: FAST (wrist 2 turns a second; the chain's outer third goes round at 13 degrees a tic): "sent back", both; they flew 320 to 360 off. SLOW (1.25 turns a second, 8 degrees a tic): "knocked aside", both.
+   SPIN_RETURN set to 11 from those two measurements (my first guess, 18, was never reached). Still an ASSUMED number, his to move.
+   ASLEEP: with the trigger let go and the hand still, 70 of 70 whip-tics asleep; the whip's cost then 0.04 ms a tic against 0.32 to 0.44 awake (this machine; sim 0.25). Wall traces: about 1,400 of 1,600 skipped a 70 tics.
+   No VM abort in any run.
+NOT PROVEN: Hand on the Handle OFF (launch 7: the lash and crack work, 256; the twirl's test poses are made for the 50-degree handle and raised no shield there; the world handle was not in the picture). The perfect crack's held world (no lash reached 75). Real Whip off (the three moves). With his real load order. Anything by a person.
