@@ -36,7 +36,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 ## C. A partner you trust
 | # | Item | Status |
 |---|---|---|
-| C1 | A laser on his gun in his own colour | |
+| C1 | A laser on his gun in his own colour | CODED 14:36, branch `companion-laser`, NOT TESTED |
 | C2 | Your LaserSight beam is how you point for him | |
 | C3 | He hands you a magazine, a medkit or a grenade when you are low | |
 | C4 | Barks (needs sounds made; the rig is deaf, so his ears) | |
@@ -45,7 +45,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 ## D. Someone who is there between fights
 | # | Item | Status |
 |---|---|---|
-| D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | |
+| D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | PART: the no-shooting rule CODED 14:35, branch `companion-break-room`, NOT TESTED. The seat in air hockey waits on Arcade Systems |
 | D2 | Idle life: checks his gun, sits when you stop long, a wave when you load in, a salute at the exit | |
 | D3 | Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how bold he is | |
 | D4 | A pose for photos | |

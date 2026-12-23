@@ -33,23 +33,11 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - **With RSQ Optimization and Brutal Doom** monster bullets become cheap rounds; whether those can still hit him is NOT READ.
 - Outfits were seen standing, from the front, on the rig. Not seen from behind, not seen moving, not worn.
 
-## The 12:36 batch: what was asked, what was done, how it was checked
-1. **Outfits: BUILT.** First try was one colour over all his armour; he said so; redone by mapping every pixel of both
-   skins to a body part from the models themselves. Checked: a test card outfit (front red, back blue, tops white) came
-   out right on both bodies; then one rig run and one picture for each of the 30 on each body, no script error.
-2. **The ten series mods he named, and the rest: READ IN PART, three things built.** `notes/SERIES.md` says for each what
-   was read (file and line), what he does today, what is next and what that lane would have to offer. Checked on the rig:
-   with RSQ Grenade's real pack, its own thrown grenade put 40 units from him: he dove the next tic, was 313 units away in
-   a second, stood there until it went off, both times. With 31 series packs loaded at once (all but Tactical Rig, which
-   Avatar already carries) the game starts, he is in the map, his log says "30 of 30 loaded", and no script error is his.
-   With the ten named mods together the game ran 70 s with him in it. With RSQ Controls in the set the rig's clock never
-   started (its first-run screen, most likely): so "he follows and fights with everything loaded" is NOT SEEN.
-3. **Arcade Systems' games: READ, PLANNED, nothing built.** `notes/ARCADE_GAMES.md`. Every game already has a brain per
-   seat; he needs a seat, which that lane would have to offer. A message for that lane is written there and NOT SENT.
-4. **The furthest he could go: WRITTEN.** `notes/FURTHEST.md`. Quake 3's bot code, Left 4 Dead's slides and what could be
-   reached on Ellie were read for it: `notes/PARTNER_AI_SOURCES.md`, file and line. Ellie's own chapter was NOT opened.
-5. **His inventory (12:41, 13:15): PLANNED, not built.** `notes/SERIES.md`, last section.
-- The 10:49 research batch before this one is in `notes/BUILD_LOG.md` and git; nothing of it changed.
+## Earlier today, in short (the detail is in git and `notes/`)
+- 12:36 batch: 30 outfits painted part by part; the series (30 mods known, `RSQCO_Service`, clear of RSQ Grenade's grenade:
+  checked with its real pack); plans for the break room's games and for how far he can go; partner AI sources read.
+- With 31 series packs loaded he starts and knows all 30; him fighting with all of them loaded is NOT SEEN (RSQ Controls
+  held the rig's clock).
 
 ## What is next
 1. `notes/WORK_ORDER.md`: A1 to A5 and A8 (his guns from Forge2's `RSQCOGUN`, firing by the gun's numbers, the hand reload, his
