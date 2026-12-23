@@ -1,5 +1,11 @@
 # HANDOFF: the avatars, 2026-12-22 18:45. Branch `avatar-armlayer-vanilla-not-tested`, NOT main
 
+## THE RULE THIS SESSION BROKE. Read it before anything else
+**A file is missing: STOP and tell him. Do no work until he has answered.** doom2.wad, a wad, a mod, a pack, anything. No stand-in (Freedoom does not
+count), no "what can be done meanwhile", and "begin however you see fit" does not lift it. His words, 2026-12-22 19:00: "if you are missing a fucking
+file, you stop and tell me. write that the fuck down". This session had asked for doom2.wad, did not get it, and built and checked Arms Test 1 on
+Freedoom anyway. His doom2.wad is on his PC under `E:\DOOMWork`.
+
 **Nothing here has been in a headset. Ran on the rig, not in a headset.** The owner was disappointed in the session before this one, and its faults are
 still true of everything below that this session did not touch: the bodies are stiff pieces, the wrist is two pieces with a ball in the gap (he hates
 the balls), the Tactical Rig was changed without asking (commit a1216cbea3, on main; do not touch that mod unless he asks).
