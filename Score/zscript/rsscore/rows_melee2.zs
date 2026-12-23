@@ -47,6 +47,9 @@ class RS_RowM2_Swatted : RS_ScoreBonus
 	const MULT = 0.5;
 	override int Family() const { return FAM_COUNTER; }
 	override String DisplayName() const { return "Swatted"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_RowM2_Swatted'; }
+	override String GateTool() const { return "swat.aside"; }
 	override double Evaluate(RS_ScoreEvent ev) { return (ev.killer && RS_Rows.Tool(ev) == "swat.aside") ? MULT : 0.0; }
 	override bool Supersedes(RS_ScoreBonus other) const { return other is "RS_Bonus_ReturnToSender"; }
 }
@@ -196,6 +199,9 @@ class RS_RowM2_BareKnuckle : RS_ScoreBonus
 	const MULT = 0.15;
 	override int Family() const { return FAM_DARING; }
 	override String DisplayName() const { return "Bare Knuckle"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_RowM2_BareKnuckle'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_FIST); }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!RS_Rows.GloveKill(ev)) return 0.0;
@@ -212,6 +218,9 @@ class RS_RowM2_RedMist : RS_ScoreBonus
 	const MULT = 0.35;
 	override int Family() const { return FAM_STYLE; }
 	override String DisplayName() const { return "Red Mist"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_RowM2_RedMist'; }
+	override String GateTool() const { return "gun.shotgun"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!ev.killer || ev.ringOut || RS_Rows.Tool(ev) != "gun.shotgun") return 0.0;

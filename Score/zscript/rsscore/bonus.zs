@@ -59,6 +59,22 @@ class RS_ScoreBonus play
 	// they stack additively rather than compounding -- keep it that way.
 	virtual double Evaluate(RS_ScoreEvent ev) { return 0.0; }
 
+	// SORTED BY KIND OF KILL (work order item 4; codereads/Score.md step 5). A kill asked every bonus (161) whether it
+	// pays, and most answered "no" from their first test: not that kind of kill, not that tool. A bonus whose Evaluate
+	// BEGINS with such a test says so here, and the handler reads the answer off the kill record instead of calling
+	// (handler.zs EvalGated): the same test, at the same place in the order, with the same "no".
+	//   GateKinds  a bit for each RS_Melee.MK_ kind it can pay for (-1: not sorted by kind; 0: it never pays)
+	//   GateTool   the one killing tool it pays for ("": not sorted by tool)
+	//   GateFlag   the one plain fact of the kill record it pays for (GF_NONE: not sorted by one)
+	//   GateFor    the class these were written for. A class built on it with an Evaluate of its own is asked as before
+	//              (the handler uses the gate only where GateFor() is the object's own class).
+	// tools/gates.py (design/REBUILD_LOG.md, 12-23) lists every bonus and how its test begins.
+	enum EGateFlag { GF_NONE, GF_RINGOUT, GF_TURNCOAT, GF_MONSTER, GF_SELF, GF_TELEFRAG }
+	virtual Name GateFor() const { return 'None'; }
+	virtual int GateKinds() const { return -1; }
+	virtual String GateTool() const { return ""; }
+	virtual int GateFlag() const { return GF_NONE; }
+
 	// Anything this bonus needs to REMEMBER for next time. The handler calls it
 	// only for bonuses that fired and were not superseded, after every Evaluate has
 	// run -- so one bonus writing state can never change what another one returned.

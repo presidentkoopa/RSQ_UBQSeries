@@ -670,7 +670,7 @@ class RS_ScoreHandler : EventHandler
 			double sum = 0.0;
 			for (int b = 0; b < m_bonuses.Size(); b++)
 			{
-				double m = max(0.0, m_bonuses[b].Evaluate(ev));
+				double m = max(0.0, EvalGated(b, ev));
 				ms.Push(m);
 				sum += m;
 			}
@@ -695,6 +695,46 @@ class RS_ScoreHandler : EventHandler
 	}
 
 	// The full pass, for a kill a player earned.
+	// SORTED BY KIND OF KILL (work order item 4; bonus.zs GateFor). What each bonus's first test is, read from the bonuses
+	// once (again after a load, and if the list's length changes), and EvalGated: the bonus is called only if the kill is
+	// of a kind, by a tool, or with the fact its Evaluate begins by asking for. The kind and the tool are asked of the
+	// kill record at the bonus's own place in the order, where its Evaluate would have asked.
+	private transient Array<int> m_gKinds, m_gFlag;
+	private transient Array<String> m_gTool;
+	private void GatesBuild()
+	{
+		m_gKinds.Clear(); m_gFlag.Clear(); m_gTool.Clear();
+		for (int b = 0; b < m_bonuses.Size(); b++)
+		{
+			let bon = m_bonuses[b];
+			bool own = bon && bon.GateFor() == bon.GetClassName();
+			m_gKinds.Push(own ? bon.GateKinds() : -1);
+			m_gFlag.Push(own ? bon.GateFlag() : RS_ScoreBonus.GF_NONE);
+			String gt = "";
+			if (own) gt = bon.GateTool();
+			m_gTool.Push(gt);
+		}
+	}
+	private double EvalGated(int b, RS_ScoreEvent ev)
+	{
+		if (m_gKinds.Size() != m_bonuses.Size()) GatesBuild();
+		int gk = m_gKinds[b];
+		if (gk != -1 && ((1 << RS_Melee.Kind(ev)) & gk) == 0) return 0.0;
+		if (m_gTool[b] != "" && RS_Melee.KillTool(ev) != m_gTool[b]) return 0.0;
+		int gf = m_gFlag[b];
+		if (gf != RS_ScoreBonus.GF_NONE)
+		{
+			bool yes = false;
+			if (gf == RS_ScoreBonus.GF_RINGOUT) yes = ev.ringOut;
+			else if (gf == RS_ScoreBonus.GF_TURNCOAT) yes = ev.turncoat;
+			else if (gf == RS_ScoreBonus.GF_MONSTER) yes = ev.monsterOnMonster;
+			else if (gf == RS_ScoreBonus.GF_SELF) yes = ev.selfInflicted;
+			else if (gf == RS_ScoreBonus.GF_TELEFRAG) yes = ev.telefragged;
+			if (!yes) return 0.0;
+		}
+		return m_bonuses[b].Evaluate(ev);
+	}
+
 	private void AwardKiller(RS_ScoreEvent ev)
 	{
 		let tr = ev.tracker;
@@ -707,7 +747,7 @@ class RS_ScoreHandler : EventHandler
 		Array<double> mults;
 		for (int b = 0; b < m_bonuses.Size(); b++)
 		{
-			mults.Push(m_bonuses[b].Evaluate(ev));
+			mults.Push(EvalGated(b, ev));
 		}
 
 		// 2. Drop anything a firing bonus supersedes. Swan Song over Redline.
