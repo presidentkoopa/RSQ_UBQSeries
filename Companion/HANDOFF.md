@@ -1,4 +1,8 @@
-# HANDOFF: RSQ Companion, 2026-12-23 04:20. Stage 1 first cut runs on the rig. No pack yet. Not tested in a headset
+# HANDOFF: RSQ Companion, 2026-12-23 04:25. Stage 1 first cut runs on the rig. No pack yet. Not tested in a headset
+
+**NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** That means every run of the rig,
+a compile check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was
+named. Everything on the rig before 04:17 was run without asking.
 
 A second marine for stock QuestZDoom 17.3. The brief is RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`;
 the evidence is `11_COMPANION.md` beside it. This file is the current state and replaces the brief as what a lane
@@ -88,24 +92,28 @@ line guard, the log), `CVARINFO` (`rsqco_on`, `rsqco_debug`), a plain `MENUDEF` 
   `WHO_OWNS_WHAT.md`, a README, any pack in `pk3/`.
 
 ## Asked by him while this was being built (2026-12-23)
-- **Side mission, 03:58, NOT DONE:** `github.com/presidentkoopa/DXR` (his old engine, abandoned) has a custom shader
-  in `main.fp` with `wg_type`s, "i think htye stopped at 21 or os". He wants to know what each was and whether it can
-  work on QZD ("remember to check the survey": 12_MODEL_LOOKS and 16_RENDERING_WORLD on custom shaders). Why: "we had
-  something called GlowSpots... an autnonbmous pool of light on the floor in a room of darkness which moved on its
-  own toweards the exit and healed you if you were in it." That is a guide, and Stage 4 (leading) should remember it.
+- **Side mission, 03:58, DONE (read only, nothing run):** RSQ_EngineSurvey `QZD_17.3/apply/13_GLOWSPOTS.md`. DXR's
+  shader has shapes 0 to 23 and 26 and six wall patterns; GlowSpots were an engine feature (`Level.AddGlowSpot`, a
+  per-tic list, up to 16 spots handed to the shader per surface). Stock QZD cannot feed a world shader numbers, so it
+  does not run there as built. What does: a flat glowing actor wearing the pattern as a material shader, plus a
+  dynamic light. His "pool of light that walks to the exit and heals you" is the companion's lead stage with a light
+  for a body: remember it at Stage 4.
 - **Research pass, 04:05, brief written:** RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_RESEARCH_BRIEF.md`. It is for
   another lane; the answer goes to `12_COMPANION_PRIOR_ART.md` there. Its section 7 lists what the build needs from him.
 - Found on the way: the engine's own `ScriptedMarine` (eleven weapon variants, the player's sprite) and MBF's helper
   dog are in this fork's `qzdoom.pk3`. Stage 3 should read `scriptedmarine.zs` before writing a shot.
 
 ## Next, in order. Do not skip ahead
-1. The side mission above (bounded: read the shader, check the survey, answer him).
-2. Fix the walker so it opens doors and covers a map; then sweep Stage 1 over doom2, doom, TNT and Plutonia and the
-   five sets in `WADs/`, a minute a map, and report rung 5 per minute per map with the worst maps named.
-3. Fix what the sweep shows. Then the shared menu, `build_all`, `RSQ_Companion_Test_1.pk3`; give it to him; stop.
+1. **Wait for his yes on tests.** Asked at 04:25: (a) compile and boot checks, a few seconds of rig time each;
+   (b) a small Stage 1 sweep, 24 maps for a minute each, about 12 minutes of rig time; (c) the full sweep, 298 maps,
+   about two and a half hours of rig time over many turns. He has answered none of them yet.
+2. With (a) and (b): fix the walker so it opens doors and covers a map (`used` stayed 0, 13 of 59 sectors on
+   MAP01), sweep, and report rung 5 per minute per map with the worst maps named. Fix what it shows.
+3. Then the shared menu, `build_all`, `RSQ_Companion_Test_1.pk3`; give it to him; stop.
 4. Only after he has worn it: the line graph (Stage 2), then fighting and DOWN (Stage 3), leading (4), the body (5).
 
 ## Rules that bind this work
+- **No tests without his permission** (top of this file).
 - A missing file: stop and tell him. No stand-in.
 - No subagents or parallel workers without asking him, with a count and a cost.
 - Commit and push before every reply ends. Say what was pushed and where.
