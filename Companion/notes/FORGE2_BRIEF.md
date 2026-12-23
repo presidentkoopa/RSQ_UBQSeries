@@ -7,8 +7,8 @@ The owner asked for this message at 08:18. It is the build lane's ask of the For
 
 **For the Forge2 lane, from the RSQ Companion lane (RSQ_UBQSeries `Companion/`).**
 
-The owner wants the companion to carry Forge2's guns. Read `Companion/HANDOFF.md` and `Companion/notes/WEAPONS_PLAN.md`
-in RSQ_UBQSeries first. In short: the companion is a second marine in RSQ Avatar's body, on stock QuestZDoom 17.3. He is
+The owner wants the companion to carry Forge2's guns. Everything you need is in this message: you do not have to open
+RSQ_UBQSeries. The companion is a second marine in RSQ Avatar's body, on stock QuestZDoom 17.3. He is
 an actor, not a player, so he cannot fire a Weapon class: its fire frames need a player. Today he has one gun, written
 by hand into his code: Doom II's shotgun, lifted out of `Vanilla_Doom_VR_Arms_Test_3.pk3` by `Companion/tools/take_gun.py`.
 
@@ -45,8 +45,8 @@ by hand into his code: Doom II's shotgun, lifted out of `Vanilla_Doom_VR_Arms_Te
 
 **Done is:** the Vanilla Doom VR set's pack built with the pieces and the lump for every gun in it, loaded on the rig with
 no script error, and one piece spawned by name and seen at the right size. Start with the shotgun: his hand-written
-numbers for it are in `Companion/zscript/rsqco/body.zs` (BUTT 24.5, the pump at 30 with 8 of travel, muzzle 72, wrists
-from your own RSQAVHND) and `marine.zs` Shoot (7 pellets, 5.6 degrees, 5 x 1 to 3 damage, 36 tics), to check yours against.
+numbers for it, to check yours against: butt 24.5 cm behind the trigger, the pump at 30 cm with 8 cm of travel, muzzle
+at 72 cm, wrists from your own RSQAVHND line; 7 pellets, 5.6 degrees of spread, 5 x 1 to 3 damage a pellet, 36 tics a shot.
 
 **Send back to the owner:** the format as you shipped it if it differs, which guns are covered, what you could not
 supply and why, and which pack file to test with. If any part of this is expensive, say so before building it.
