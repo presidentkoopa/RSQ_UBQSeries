@@ -1,4 +1,4 @@
-# HANDOFF: the avatars, 2026-12-23 10:05. On main. VANILLA DOOM VR IS CLOSED AT 0.99.6 (his word, 06:29): do not add to it unless he asks
+# HANDOFF: the avatars, 2026-12-23 13:55. On main. Vanilla Doom VR is the Forge2 lane's (0.99.10 at 13:42); this lane releases under no plain number
 
 **Where it stands.** He wore the arms and hands: 01:37 "It isn't RS Avatar but it is shocking good for QZD"; 07:05 "wrist closed lets keep goi9ng".
 - **Vanilla Doom VR 0.99.4 to 0.99.6 were made by the Forge 2 lane overnight**, packed with `guns/with_avatar.py`, which dresses the pack (below). Its kit
@@ -29,6 +29,10 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
 - **Packing keeps it now.** RSQ_VanillaDoomGuns `guns/with_avatar.py` dresses the pack (`avatar/dress.py`: Doomguy's hands, the other hand's wrists,
   the kept hand, the lids), all out of the pack itself. Arms Test 3 was built again through it: the same but for what RSQ_Avatar.pk3 has changed.
   It takes a set whose kit has the guest and an RSQ Avatar pack with main's scripts (it stops and says which is missing).
+- **THE PACK HE HAS TO WEAR NOW (13:50): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Body_Test_3.pk3`** = his 0.99.10 (he put 0.99.8 to 0.99.10 in
+  WEAPONTEST and said "desktop WEAPONTEST": LOOK IN THAT FOLDER when he names it, do not ask) + the body + the hand that holds. Made with
+  `into_pack.py` (four files) then RSQ_VanillaDoomGuns `avatar/hold_pack.py` (branch there: c6abab0500, on top of the Forge2 lane's bridge f50da46).
+  Rig, not headset: loads, no script errors, solid body looking down, the hold test holds. Body Test 1 and 2 (on 0.99.6) are the same change, older guns.
 - **A HAND THAT STAYS ON WHAT IT HOLDS (asked by the Arcade Systems session through him, 09:36). Built, NOT WORN, NOT ON MAIN.**
   Branch `avatar-armlayer-vanilla-not-tested` here (f41c441ee) and in RSQ_VanillaDoomGuns (a205be522a). Pack with him:
   `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.6_Body_Test_2.pk3` = Body Test 1 + this (`into_pack.py`, then RSQ_VanillaDoomGuns `avatar/hold_pack.py`).
