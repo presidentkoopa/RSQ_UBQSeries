@@ -216,6 +216,8 @@ OptionMenu "RSQTHP_Options"
 	StaticText "HP Bars", 1
 	// tip: Health bars over every monster you hit.
 	Option "HP Bars", "rsqthp_on", "OnOff"
+	// tip: Health bar pieces are kept and reused instead of made new for each hurt monster. Looks the same.
+	Option "Reuse Bar Parts", "rsqthp_part_pool", "OnOff", "rsqthp_on"
 	// tip: The bars' colors, colorblind schemes included.
 	Option "Bar Colors", "rsqthp_scheme", "RSQTHP_Schemes"
 	// tip: How big the health bars are.

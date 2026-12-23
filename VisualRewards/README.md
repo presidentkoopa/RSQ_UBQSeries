@@ -56,6 +56,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 |---|---|---|
 | **HP Bars** | | |
 | HP Bars | On | Health bars over every monster you hit. |
+| Reuse Bar Parts | On | Health bar pieces are kept and reused instead of made new for each hurt monster. Looks the same. |
 | Bar Colors | Classic | The bars' colors, colorblind schemes included. |
 | Bar Size | 0.3 (0.05 to 1) | How big the health bars are. |
 | **Damage Numbers** | | |

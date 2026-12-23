@@ -543,8 +543,52 @@ class RSQTHP_Handler : EventHandler
 		return 0;
 	}
 
+	// BAR PARTS REUSED (owner's answer 2026-12-23 00:49 EST; codereads/VisualRewards.md step 4; switch rsqthp_part_pool, on).
+	// A hurt monster's bar is up to nine small parts, each born when wanted and removed when not. With the switch on a
+	// part no longer wanted is hidden and kept here, and the next bar that wants one takes it and sets it as a new one
+	// stands: every field a bar ever sets on a part (bar.zs: picture, frame, brightness, style and alpha, size, offset,
+	// place, hidden). The parts are the same objects drawn the same way, so nothing looks different. A part's own tick
+	// does nothing, so parts are also taken off the engine's list (stat 23), here in the handler's tick, never in a bar's.
+	// The kept parts are in the map and so in the save, and so is this list.
+	const STAT_PART = 23;        // below STAT_FIRST_THINKING (32): never ticked by the engine
+	const PART_KEEP = 256;       // more spare parts than this are removed as before
+	Array<RSQTHP_Part> partFree;
+	transient Array<RSQTHP_Part> partNew;
+	transient CVar cvPartPool;
+	bool PartPoolOn() { if (!cvPartPool) cvPartPool = RSQTHP_CvKeep.Find('rsqthp_part_pool'); return cvPartPool && cvPartPool.GetBool(); }
+	RSQTHP_Part PartGet(Vector3 at)
+	{
+		bool reuse = PartPoolOn();
+		RSQTHP_Part p = null;
+		while (reuse && partFree.Size() && !p) { p = partFree[partFree.Size() - 1]; partFree.Pop(); }
+		if (p)
+		{
+			p.bInvisible = false; p.bBright = false; p.Scale = (1, 1); p.SpriteOffset = (0, 0);
+			p.A_SetRenderStyle(1.0, STYLE_Normal);
+			p.SetOrigin(at, false); p.Prev = at;
+			p.sprite = p.SpawnState.sprite; p.frame = p.SpawnState.Frame;
+			return p;
+		}
+		p = RSQTHP_Part(Actor.Spawn("RSQTHP_Part", at, NO_REPLACE));
+		if (p && reuse) partNew.Push(p);
+		return p;
+	}
+	void PartFree(RSQTHP_Part p)
+	{
+		if (!p) return;
+		if (!PartPoolOn() || partFree.Size() >= PART_KEEP) { p.Destroy(); return; }
+		p.bInvisible = true;
+		partFree.Push(p);
+	}
+	private void PartTick()
+	{
+		for (int i = 0; i < partNew.Size(); i++) if (partNew[i] && !partNew[i].bDestroyed) partNew[i].ChangeStatNum(STAT_PART);
+		partNew.Clear();
+	}
+
 	override void WorldTick()
 	{
+		if (partNew.Size()) PartTick();
 		ReadSettings();
 		if (champIconsSeen.Size()) ChampIconsTick();
 		if (!svcFound) FindServices();

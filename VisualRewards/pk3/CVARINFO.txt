@@ -5,6 +5,7 @@
 // reload included. nosave keeps the menu's value through every load, is still written to the config and play code reads
 // it as before. The config keeps it in its own section, so a value saved under the old scope starts once from its default.
 nosave bool   rsqthp_on       = true;   // bars on/off
+nosave bool   rsqthp_part_pool = true; // Reuse Bar Parts (owner 2026-12-23): a bar's parts are kept and reused, not born and removed (handler.zs PartGet)
 nosave int    rsqthp_scheme   = 0;      // 0 Classic (coldcite's A), 1 Red (coldcite's B), 2 Protanopia, 3 Deuteranopia,
                                       // 4 Tritanopia, 5 High Contrast, 6 Cyan / Lavender / Orange, 7 Random (11-03)
 nosave float  rsqthp_scale    = 0.3;    // bar size (coldcite's Scale)
