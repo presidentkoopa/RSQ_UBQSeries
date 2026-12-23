@@ -3,6 +3,7 @@
 #   cycle: the cleanest whole stride between those seconds, made to loop, played by how far he has gone
 #   side:  the same for a sideways stride; writes <name>l (to his left) and <name>r (its mirror)
 #   loop:  those seconds on the spot, made to loop          once: those seconds, played through one time
+#   oncem: a one-off mirrored, so that HIS LEFT ARM does what the filmed man's right did (his right hand holds his gun)
 # Clips are the Carnegie Mellon database's own numbers (subject_motion); its index says what each is.
 ready     loop    140_06   10.0  13.0     # "Idle": standing ready, knees a little bent
 walk      cycle   16_15    0.8   3.6      # "walk"
@@ -16,3 +17,13 @@ duck      once    139_09   1.6   4.6      # "Ducking"
 getup     once    140_01   1.5   6.0      # "Get Up Face Down"
 fall      once    90_16    2.6   5.0      # "fall on face"
 jump      once    16_01    0.6   2.4      # "jump"
+# ---- what his free arm and his legs do (owner 2026-12-23 14:52: "get that throwing move in. What about slashing and whip
+# cracking? Or melee"). Each window was found by where the hand or foot moves fastest in the clip (the release, the blow)
+# and then looked at as stick men (sheet_arm_moves.png). The seconds after each name are where that peak is.
+throw     once    143_20   3.25  4.95     # "Catch And Throw": the throw, with the LEFT arm as filmed. Hand fastest (5.4 m/s) at 4.15 s: tic 31 of 59
+jab       once    143_23   1.45  2.25     # "Punching": a left straight punch. Hand fastest (6.1 m/s) at 1.83 s: tic 13 of 28
+kick      once    143_24   4.40  5.60     # "Kicking": a right front kick. Foot fastest (8.8 m/s) at 5.02 s: tic 22 of 42
+slash     oncem   02_08    6.20  7.50     # "swordplay": a one-handed cut across the body, mirrored to his left hand. Fastest (2.9 m/s) at 6.85 s: tic 23 of 45
+cut       once    02_07    15.0  16.2     # "swordplay": a two-handed downward cut with a step in. Fastest (3.0 m/s) at 15.56 s: tic 20 of 42
+crack     oncem   79_34    1.20  2.70     # "fishing": the cast. The database has no whip; a cast is the same arm: back, then thrown forward from the elbow. Mirrored. Fastest (4.2 m/s) at 1.92 s: tic 25 of 52
+wave      oncem   141_16   0.30  2.40     # "Wave Hello", mirrored to his left hand
