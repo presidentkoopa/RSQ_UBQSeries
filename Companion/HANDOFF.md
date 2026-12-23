@@ -1,17 +1,21 @@
-# HANDOFF: RSQ Companion, 2026-12-23 09:07. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 09:14. STOPPED BY HIM, WAITING ON TWO REPLIES. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
 
-**TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
-"no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
-run, and call nothing tested that was not looked at. Subagents and big jobs still need his yes first (the rules below).
+**THE RULE THIS LANE BROKE TWICE (his word, 09:09: "why the fcuk did you give me a research handoff and do a shitload of work
+withgout the results"): WHEN YOU GIVE HIM A MESSAGE OR PROMPT FOR ANOTHER LANE, STOP THE WORK THAT DEPENDS ON ITS ANSWER. ASK
+HIM WHETHER IT WAS SENT. DO NOT BUILD ON THAT GROUND UNTIL THE REPLY IS IN FRONT OF YOU.**
+**STATE, 09:14: STOPPED. His word, 09:12: "DONT DO A GOD DAMN THIUNG". No reminder is scheduled. Do nothing until he says.**
+Waiting on (neither has come back; ask him, do not assume): the research report for `docs/MOVEMENT_BRIEF.md` (his movement,
+weight, feet, following, fighting: ALL FROZEN until it is here) and the Forge2 lane's reply to `docs/FORGE2_BRIEF.md` (his guns).
+
+**TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Run what the work needs on the rig,
+say what was run, call nothing tested that was not looked at. Subagents and big jobs still need his yes first.
 
 **What this is, his words, 05:17: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"**
-Stock QuestZDoom 17.3. Brief: `Companion/docs/BUILD_BRIEF.md`; evidence: `11_COMPANION.md`
-beside it. This file is the current state; a lane reads it first. One file, overwritten each session.
+Stock QuestZDoom 17.3. This file is the current state; a lane reads it first. One file, overwritten each session.
 
 ## His words (2026-12-23)
-- "Faux local Co-Op with a fellow 3d Space Marine." "target pcvr i9 9900kf 3080ti." "a PoC companion, someone i expect to be
-  reliable across any map". On dying, 03:40: "it can go DOWN and be revived by looking for its target, or if we get to it
-  and press use before time is up?"
+- "Faux local Co-Op with a fellow 3d Space Marine." "a PoC companion, someone i expect to be reliable across any map". On
+  dying, 03:40: "it can go DOWN and be revived by looking for its target, or if we get to it and press use before time is up?"
 
 ## THE BODY IS RSQ AVATAR'S. This lane got it wrong first; do not repeat it
 He said Avatar in his first message. This lane put the body last and gave him a sprite as Test 1. 05:57: "i thoguith we
@@ -33,7 +37,7 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
 - **On `main`**: folder `Companion/`, pack `pk3/RSQ_Companion.pk3`, prefix `RSQCO_` / `rsqco_`. In `tools/build_all.py`,
   `build_all.sh`, `tools/rsmenu/gen_rsmenu.sh` and `rstips.py`; `WHO_OWNS_WHAT.md`; the series README. `menutool.py check` OK.
 - Branch `companion-not-tested` is merged and unused. **His to look at:** the tips, README, order icons and sounds are this lane's; no title art.
-- **Reminders, 06:07:** "set reminders to deliver thate xactr thign". One is kept running, a few minutes apart, until he says stop.
+- **Reminders** were his ask at 06:07. The last one was cancelled at 09:10 when he stopped the work. Set none until he says go.
 
 ## The rig, as brought up in this session (how to drive it: `docs/SKILL_rsq-qzd17-rig.md`, and the saved skill rsq-qzd17-rig)
 - His IWADs are his and are not in the repo: `doom2.wad` from `E:\DOOMWork` (md5 `25e1459ca71d321525f84628f45ca8cd`), `doom.wad`,
@@ -42,9 +46,8 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
   path**: a missing `-file` is dropped without a word (it cost this lane two false "DOWN is broken" runs at 08:00).
 - The rig runs with no sound: nothing he makes has been HEARD. `vm_jit` is off on it; that says nothing about his PC.
 
-## Stage 0: what the engine answered (RSQ_EngineSurvey `QZD_17.3/apply/11_COMPANION.md` section 7a)
-`Monster` is eight flags the marine must not take; a locked door asks the ACTIVATOR's keys (run with the player's pawn, after
-his `CheckKeys`); any walker can use a teleport line (so the guard is `WorldLinePreActivated`, not flags).
+## Stage 0 (RSQ_EngineSurvey `QZD_17.3/apply/11_COMPANION.md` 7a): `Monster` is eight flags he must not take; a locked door
+asks the ACTIVATOR's keys; any walker can use a teleport line (so the guard is `WorldLinePreActivated`, not flags).
 
 ## Following: where it stands (the files: `lines.zs`, `marine.zs`, `handler.zs`; test only: `tools/walker`, `scenario`, `rig*.sh`)
 **The 24-map sweep, a minute each** (`tools/maps24.txt`; the walker moving the player): no script error on any, as a sprite.
@@ -132,9 +135,8 @@ systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK
   has still not fired on a real trail); a fight (5 shots, 5 kills); doom2 MAP01 and doom E1M1 with monsters: no ladder rung.
 
 ## Next, in order. His word 07:41: "WHAT THE FUYCK IS THIS GOOD FOR UNTIL MORE IS BUILT?" BUILD FIRST; sweep after a batch
-1. HIS FEET AT SPEED: the owner's call between the three ways in `docs/MOVEMENT_SOURCES.md`. Then idles, hand signals, the duck.
-2. **RESEARCH: `docs/MOVEMENT_BRIEF.md`, given to him 08:38, NOT SENT YET.** This lane told him at 08:02 not to send a research
-   pass and then guessed at his weight; his word, 08:37: "WHY ARE YOU FUCKING GUESSING". LOOK UP OPEN SOURCE BEFORE BUILDING.
+1. NOTHING until the two replies above. Then what the report says. His feet at speed: three ways in `docs/MOVEMENT_SOURCES.md`.
+2. Checks no report can change, offered 09:12 and NOT started: a save and load, the first marine's body, the 24-map run.
 3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.
 4. **His guns as data, then Forge2's guns, a loadout, GBOVR: `docs/WEAPONS_PLAN.md`** (his word 08:15, on Vortex's weapon slot
    system). In a fight: cover, backing off from what is too big, a reload. His target marked while DOWN; a voice.
