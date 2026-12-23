@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ Score: critical hits judged on your side (your answer, 19:41)
+
+- You chose "Yes, on your side". Monsters no longer carry two crit items each; a monster carries one only from a stun to the end of that stun's cooldown. A crit's doubling is applied before a monster's own protection, not after: on protected monsters the crit damage may differ, on plain monsters it is the same.
+- The same code that passed its rig batch earlier tonight. Not headset tested. Old saves load; the old items take themselves off.
+
 ## 2026-12-22 RSQ SlowMo: "Out Of Sight: Things Step" is on by default (your answer, 19:36)
 
 - You chose "On by default". This is the same pack that passed its rig batch earlier tonight; only the default changed. Not headset tested. The row is in Slow Motion Options, Test and Debug.
