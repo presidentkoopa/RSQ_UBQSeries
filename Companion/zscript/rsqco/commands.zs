@@ -105,6 +105,80 @@ class RSQCO_CmdThat : RSQCO_Command
 	}
 }
 
+// THE MARK ON THE ONE YOU GAVE HIM: RSQ ShieldSaw's own lock diamond (its SSQ_LockMark and SSQ_LockCentre, ShieldSaw/zscript/
+// ssq/disc.zs 703-775: the same pictures under this pack's sprite names, the same two actors, drawn the same way), in his
+// colour, not the ShieldSaw's green. So a monster marked for him looks like a monster marked in this series.
+class RSQCO_Mark : Actor
+{
+	const HIS = 0x40FFC0;
+	Actor centre;
+	Default
+	{
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOTONAUTOMAP
+		+FORCEXYBILLBOARD
+		RenderStyle "AddShaded";
+		Alpha 0.95;
+		Scale 0.35;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetShade(HIS);
+		Follow();
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		if (bDestroyed) return;
+		Follow();
+	}
+	void Follow()
+	{
+		if (!centre) centre = Spawn('RSQCO_MarkCentre', pos);
+		if (!centre) return;
+		if (centre.pos != pos) centre.SetOrigin(pos, true);
+		centre.frame = frame;
+	}
+	override void OnDestroy()
+	{
+		if (centre) centre.Destroy();
+		Super.OnDestroy();
+	}
+	States
+	{
+	Spawn:
+		RQCM ABCD 3 Bright;
+		Loop;
+	}
+}
+
+class RSQCO_MarkCentre : Actor
+{
+	Default
+	{
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOTONAUTOMAP
+		+FORCEXYBILLBOARD
+		RenderStyle "Add";
+		Alpha 0.95;
+		Scale 0.35;
+	}
+	States
+	{
+	Spawn:
+		RQCN A -1 Bright;       // the frame letter is copied from the ring every tic
+		Stop;
+	Names:                      // never entered: it makes the engine know the other frames
+		RQCN BCD -1;
+		Stop;
+	}
+}
+
 class RSQCO_CmdFire : RSQCO_Command
 {
 	Default { Tag "Marine: Hold Fire"; Inventory.Icon "RQCIFR"; }

@@ -300,6 +300,7 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
+		MarkThat();
 		if (!bDestroyed && !isFrozen()) { Think(); Heft(); Launch(); }
 		Super.Tick();
 		if (!bDestroyed) Wear();
@@ -873,8 +874,17 @@ class RSQCO_Marine : Actor
 	// THAT ONE: you pointed at a monster and gave it to him (commands.zs). He goes for it first, and it is the one monster of
 	// yours he may finish. THAT_FOR IS THIS LANE'S: twenty seconds.
 	const THAT_FOR = 700;
-	Actor thatOne;
+	Actor thatOne, thatMark;
 	int thatUntil;
+	// the diamond over it, for as long as the order stands (commands.zs RSQCO_Mark)
+	void MarkThat()
+	{
+		if (thatOne != null && (!Hostile(thatOne) || level.maptime > thatUntil)) thatOne = null;
+		if (thatOne == null) { if (thatMark != null) { thatMark.Destroy(); thatMark = null; } return; }
+		Vector3 at = thatOne.pos + (0, 0, thatOne.height * 0.6);
+		if (thatMark == null) thatMark = Spawn("RSQCO_Mark", at);
+		else thatMark.SetOrigin(at, true);
+	}
 	void ThatOne(Actor v)
 	{
 		thatOne = v;

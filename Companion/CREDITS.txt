@@ -49,6 +49,10 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
 
+THE MARK ON A MONSTER YOU GIVE HIM (sprites/RQCM*, RQCN*; the THAT ONE order's icon graphics/RQCITG.png)
+  RSQ ShieldSaw's lock diamond, the series' own (ShieldSaw/sprites SSQR*, SSQC*; see ShieldSaw/CREDITS.txt), copied
+  as it is and shown in his colour.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2
