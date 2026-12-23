@@ -62,6 +62,15 @@ class RSQDG_LockOn : EventHandler
 	}
 
 	// the lock while it shows (the glow): null in the grace and without one
+	// ASLEEP (aim.zs ONE HANDLER): no lock, no grace running, nothing being steered. With no palm out the tick then only
+	// walks eight empty places.
+	bool DgResting() const
+	{
+		if (mon || lastPos != (0, 0, 0)) return false;
+		for (int i = 0; i < MAX_STEER; i++) if (sA[i]) return false;
+		return true;
+	}
+
 	Actor Shown() const
 	{
 		return (mon && offTics <= HOLD_TICS) ? mon : null;

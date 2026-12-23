@@ -34,6 +34,15 @@ class RSQDG_Tell : EventHandler
 	// "Could" vs "have" on light: which thing each hand is about, and how
 	// strongly. Run first and on its own switch, so it works with the colour
 	// flash on, off, or both.
+	// ASLEEP (aim.zs ONE HANDLER): nothing marked and every glow hidden. With nothing aimed at, locked, held or flying
+	// (the driver asks) the tick would hide what is hidden and mark nothing.
+	bool DgResting() const
+	{
+		if (litActor[0] || litActor[1]) return false;
+		for (int h = 0; h < 3; h++) if (glw[h] && !glw[h].bINVISIBLE) return false;
+		return true;
+	}
+
 	private void UpdateGlow(PlayerInfo p)
 	{
 		bool on = p && p.mo && p.mo.Health > 0

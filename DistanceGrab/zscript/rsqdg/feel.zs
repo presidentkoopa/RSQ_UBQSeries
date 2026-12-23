@@ -320,7 +320,7 @@ class RSQDG_Feel : EventHandler
 		for (int i = at; i < at + tics && i < LINE; i++)
 		{
 			int k = hand * LINE + i;
-			if (amp > tline[k]) tline[k] = amp;
+			if (amp > tline[k]) { tline[k] = amp; calm = false; }
 		}
 	}
 
@@ -421,7 +421,7 @@ class RSQDG_Feel : EventHandler
 		if (pri >= pendPri[hand])
 		{
 			pendPri[hand] = pri;
-			pendCount[hand] = max(pendCount[hand], count);
+			pendCount[hand] = max(pendCount[hand], count); calm = false;
 		}
 	}
 
@@ -607,7 +607,19 @@ class RSQDG_Feel : EventHandler
 				}
 			}
 		}
+		DgCalm();
 	}
+	// ASLEEP (aim.zs ONE HANDLER): an empty timeline, nothing owed and nothing sent last tic. With nothing flying, locked
+	// or held (the driver asks those handlers) every level is 0, so this tick would shift zeros and send nothing.
+	private transient bool calm;
+	private void DgCalm()
+	{
+		calm = false;
+		if (pendCount[0] > 0 || pendCount[1] > 0 || lastAmp[0] > 0.001 || lastAmp[1] > 0.001) return;
+		for (int k = 0; k < 2 * LINE; k++) if (tline[k] > 0) return;
+		calm = true;
+	}
+	bool DgResting() const { return calm; }
 
 	void DgUnloaded(WorldEvent e)
 	{

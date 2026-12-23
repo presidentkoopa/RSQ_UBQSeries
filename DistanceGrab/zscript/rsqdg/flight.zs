@@ -789,6 +789,14 @@ class RSQDG_Flight : EventHandler
 	}
 
 	// every player, every tic (the playsim)
+	// ASLEEP (aim.zs ONE HANDLER): nothing flying, no pull's count left over, no off-hand gun waiting to be raised.
+	bool DgResting() const
+	{
+		if (flyActor[0] || flyActor[1] || flyTic[0] != 0 || flyTic[1] != 0) return false;
+		for (int n = 0; n < MAXPLAYERS; n++) if (offNext[n]) return false;
+		return true;
+	}
+
 	private void TickOffHand()
 	{
 		for (int n = 0; n < MAXPLAYERS; n++)

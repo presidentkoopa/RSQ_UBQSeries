@@ -206,7 +206,7 @@ class RSQDG_Hold : EventHandler
 			if (a.Radius > thin) a.A_SetSize(thin, a.Height);
 		}
 
-		held[hand] = a;
+		held[hand] = a; restClean = false;
 		frozen[hand] = false;
 		worldHeld[hand] = false;
 		palmWait[hand] = 0;
@@ -1095,6 +1095,19 @@ class RSQDG_Hold : EventHandler
 		if (flying.Size() >= 64 && pruneTic != level.maptime) { pruneTic = level.maptime; PruneFlying(); }
 		flying.Push(e.Thing);
 	}
+	// ASLEEP (aim.zs ONE HANDLER): both hands empty. The tick then came down to: the missile list emptied when the last
+	// carry ended, both hands' leftovers forgotten, the burden token looked for. The first two are done once after a
+	// carry (restClean; a new hold takes it back), the token only while there may be one: Heavy Slows You on, one given
+	// at the last look, or not looked yet since a load (the report: "looked for in your inventory, though Heavy Slows
+	// You is off").
+	private transient bool restClean, burdenKnown, burdenHad;
+	bool DgResting() const { return !held[0] && !held[1]; }
+	void DgQuiet(PlayerPawn pmo, PlayerInfo p)
+	{
+		if (!restClean) { ShieldWatch(); Forget(0); Forget(1); PruneFlying(); restClean = true; }
+		if (!burdenKnown || burdenHad || RSQDG_Reach.Flag("rsqdg_heavy", p, false)) UpdateBurden(pmo, p);
+	}
+
 	private void ShieldWatch()
 	{
 		bool now = held[0] || held[1];
@@ -1180,6 +1193,7 @@ class RSQDG_Hold : EventHandler
 		if (!burdenBag) burdenBag = new('RSQDG_Bag');
 		burdenBag.Open(pmo, 1);
 		let tok = RSQDG_Burden(burdenBag.Find(0, 'RSQDG_Burden'));
+		burdenKnown = true; burdenHad = false;
 		if (factor > 0.99)
 		{
 			if (tok) tok.Destroy();
@@ -1190,6 +1204,7 @@ class RSQDG_Hold : EventHandler
 			tok = RSQDG_Burden(pmo.GiveInventoryType("RSQDG_Burden"));
 			if (!tok) return;
 		}
+		burdenHad = true;
 		tok.factor = factor;
 	}
 

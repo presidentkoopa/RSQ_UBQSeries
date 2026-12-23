@@ -50,10 +50,41 @@ class RSQDG_Aim : EventHandler
 		dNear = RSQDG_Near(EventHandler.Find("RSQDG_Near"));
 		dPerk = RSQDG_Perk(EventHandler.Find("RSQDG_Perk"));
 	}
+	// ASLEEP UNLESS NEEDED (work order item 2; codereads/DistanceGrab.md step 1: "No palm out, no grip down, nothing held,
+	// flying, humming or locked: stop after reading the hands. The wrist history must still be kept"). This handler's own
+	// tick (the hands, the pose, the wrist's history) runs every tic. Then, when no palm is turned out and every other
+	// handler says it is at rest (each one's DgResting stands beside the state it looks at), the others are not called,
+	// but for what still does something in that state: the hold's leftovers and burden token (DgQuiet), the beam's lead
+	// history (DgQuiet), the walk-up grip's "is anything in reach" (it decides whether a grip press is ours, so it is
+	// asked every tic as before) and the perk's look once a second. Not before one whole tic has run since this handler
+	// was made or loaded (dFull): first-tic work (the mass table's load, a load's clean-up) happens as it did.
+	// The two stand-down clocks are kept by PalmOk, once a tic whoever asks (reach.zs StandClocks).
+	private transient bool dFull;
+	private bool DgAsleep()
+	{
+		let p = players[consoleplayer];
+		if (!dFull || !p || !p.mo || p.mo.Health <= 0 || !poseTrusted || target[0] || target[1]) return false;
+		if (!RSQDG_Reach.Flag("rsqdg_on", p, true)) return false;
+		let pmo = p.mo;
+		if (RSQDG_Reach.PalmPose(pmo, p, 0) || RSQDG_Reach.PalmPose(pmo, p, 1)) return false;
+		RSQDG_Reach.PalmOk(pmo, p, 0);
+		RSQDG_Reach.PalmOk(pmo, p, 1);
+		bool two = RSQDG_Reach.TwoHanding(p);
+		if (!dLock || !dGrab || !dFlight || !dHold || !dThrow || !dFeel || !dTell || !dLaser) return false;
+		if (!dLock.DgResting() || !dGrab.DgResting(two) || !dFlight.DgResting() || !dHold.DgResting()
+			|| !dThrow.DgResting() || !dFeel.DgResting() || !dTell.DgResting() || !dLaser.DgResting()) return false;
+		dHold.DgQuiet(pmo, p);
+		dLaser.DgQuiet(pmo, p, two);
+		if (dNear) dNear.DgTick();
+		if (dPerk) dPerk.DgTick();
+		return true;
+	}
 	override void WorldTick()
 	{
 		if (!dGot) DgGet();
 		DgTick();
+		if (DgAsleep()) return;
+		dFull = true;
 		if (dLock) dLock.DgTick();
 		if (dGrab) dGrab.DgTick();
 		if (dFlight) dFlight.DgTick();

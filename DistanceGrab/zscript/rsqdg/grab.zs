@@ -79,6 +79,13 @@ class RSQDG_Grab : EventHandler
 		return bag.Count(0, tokRifle) > 0 || bag.Count(1, tokMelee) > 0 || bag.Count(2, tokAimed) > 0;
 	}
 	private transient bool twoSaid;
+	// ASLEEP (aim.zs ONE HANDLER): nothing armed, locked, dwelt on or said, and the two-handing note up to date. With
+	// no palm turned out the tick then changes nothing (the stand-down clocks are kept by the driver's own PalmOk).
+	bool DgResting(bool two) const
+	{
+		return !armed[0] && !armed[1] && !lockActor[0] && !lockActor[1] && !dwellOn[0] && !dwellOn[1]
+			&& busySaid[0] == "" && busySaid[1] == "" && twoSaid == two;
+	}
 
 	// ---- THE STAND-DOWN, REMEMBERED FOR THE TIC (performance, 2026-11-27; reach.zs BusyWhy and TwoHandWhy say why) ----
 	//
