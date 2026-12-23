@@ -3,6 +3,27 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Whip is your Castlevania whip, the holy chain (your word, 05:00; rig-run, not headset tested)
+
+- The whip in your hand is RSQ Castlevania's whip at its top level, taken from your repo and not redrawn: the glowing chain, the morning star, the handle with its lit jewels, the wrist strap that swings. The Series' own hand holds it. Its pictures are at the size of Castlevania's light pack, the one you wore.
+- **Hold the trigger** and the chain runs out; let go and it coils back. The chain is the weapon: crack it and whatever the tip is at takes the blow, harder the faster the tip went. Castlevania's numbers, all of them: a full crack 256, a perfect one 384 with the world held for a moment, the chain 2.7 m long.
+- **The moving chain cuts** what it runs into, 64 to 256 by its speed, with the chain's own hit sounds from your copy of the Castlevania game.
+- **Twirl it** and it is a shield. In the Series it stops monsters' shots (your words: "if you swing slow it deflects but if you swing faster it will return to sender"): spun slowly a shot is knocked aside, spun fast it goes back at whoever fired it. The line between slow and fast is my number, set from two rig runs.
+- Five new rows on RSQ Whip's page, all on: Real Whip, Speed a Crack Needs, Twirl It as a Shield, Perfect Crack Holds the World, Hum and Kick in the Hand. Real Whip off gives moves read from your hand instead: the Wide Swing, the Ground Crack, and Castlevania's Forward Lash.
+- It still strikes monsters only, and a barrel is still RSQ Melee's to launch.
+- **Heavier to draw:** about 423,000 triangles (handle 247,004, 25 chain pieces of 4,032, the star 75,136) against about 600 before. Not timed.
+- **Not changed:** the whip at your hip is still the old leather coil.
+- On the rig: a hard lash took 256 off a Baron; fireballs at a fast spin were sent back, at a slow spin knocked aside; coiled and still the whip sleeps (0.04 ms a tic against 0.3 to 0.4 awake on that machine). Not run: the perfect crack, Real Whip off. Nobody has held it.
+
+## 2026-12-23 Last night's rewrite runs (17 engine launches of your 20; rig only)
+
+- Everything written after 23:38 on 12-22 (the work order's items 3 to 17, True Bullets' one home in RSQ Ballistics, the one throw reader, the small card answers) was built and run for the first time: your real load order on Maps of Chaos, 40 monsters, every menu, a save, the next map, a save. No script abort.
+- It took fixing ten slips that stopped packs from loading and one crash in RSQ Score in the first fight (a kept list was read before its first row was counted).
+- RSQ Ballistics' new setting is `rsqbl_true_bullets` (True Bullets: Off, Simple, True).
+- Checked the same way with RSQ Avatar loaded in place of RSQ Tactical Rig (your rule of 06:33) and with the other session's RSQ Environment, RSQ Gun Bonsai VR and RSQ Glow In The Dark.
+- This shows nothing breaks. It does not show that each change does what it was written for, and nothing was timed.
+- Each mod's own changes are in `design/REBUILD_LOG.md` (entries of 12-22 18:06 to 12-23); their changelog lines mod by mod are still to be written.
+
 ## 2026-12-22 Tier lights: one file for each tier set (your word, 23:27; a list split, nothing run)
 
 - `RSQ_TierLights_FIELD_EXPERIMENTAL.pk3` (the one you load) now lists only the BDXM tiers' monster pictures. The 4,956 "nonexistent texture" lines at every start are gone: they were the Babel tiers' pictures.
