@@ -649,6 +649,7 @@ class RSQAV_Handler : EventHandler
 	transient bool frVr, frRig;
 	transient double frStandM;
 	transient Vector3 frEye, frBodyRef, frNeck, frOrigin;
+	transient double frLookBack;      // how far the body has stepped back from under the eyes this tic, visual units (SolveFrame)
 
 	// Where the body's eyes are when it looks level, in the map: the point every place on the rig is measured from
 	// (body.zs At). False when no body is shown for this pawn: the place then hangs from the head as it always did.
@@ -746,13 +747,15 @@ class RSQAV_Handler : EventHandler
 		// open top of the chest and looked into it; the torso was faded to a fifth to hide that, and what was left to see was two
 		// thigh tops. rsqav_torso_lookback more centimetres behind the eyes (12) and you look down the FRONT of a solid chest:
 		// chest, belt, legs, boots (rig, both bodies). It comes in over the same 10 to 35 degrees the fade did, while the torso
-		// is still below the view. The holsters hang off this neck (PinOrigin), so they stay on the hips.
+		// is still below the view. Torso, collar, hips and legs step back. The shoulders do not (SolveBody) and the holsters do not
+		// (frOrigin below takes the step out again): both stay where his own shoulders and hips are, as they were worn.
 		double lookBack = F(cvLookBack, 12.0) * clamp((hp - 10.0) / 25.0, 0.0, 1.0);
 		frNeck = eye - (nx * e.x + nz * e.z) * s - fw * ((F(cvBack, 6.0) + lookBack) * cm) - up * (F(cvDown, 0.0) * cm);
+		frLookBack = lookBack * cm;
 		frPs = ps; frCm = cm; frS = s; frHy = hy; frHp = hp; frFloorZ = floorZ; frVr = vr; frEye = eye; frBodyRef = bodyRef;
 		frRig = ry < 900.0; frStandM = standM;
 		// the level-eye point, in the map: the neck with the eye's rest offset put back along the body's own heading
-		double of = e.x * s + F(cvBack, 6.0) * cm;
+		double of = e.x * s + (F(cvBack, 6.0) + lookBack) * cm;
 		frOrigin = (frNeck.x + fw.x * of, frNeck.y + fw.y * of, (frNeck.z + e.z * s + F(cvDown, 0.0) * cm) / ps);
 		frTic = level.maptime + 1;      // + 1: 0 is 'never', and the map's first tic is 0
 		frN++;
@@ -832,7 +835,10 @@ class RSQAV_Handler : EventHandler
 			}
 
 			Vector3 shc = RSQAV_B.Shoulder(body, sd);
-			Vector3 sh = neck + (fw * shc.x + lf * shc.y + up * shc.z) * s;
+			// THE SHOULDERS DO NOT STEP BACK WITH THE BODY: they stay where yours are. Stepped back, every reach looking down came out
+			// 12 cm longer: Doomguy's arm (50 cm) ran out at 38, its elbow came apart 4 cm (rig: 42 mm, worst 104, against 18) and
+			// the fit the arm learns from your longest reach (Learn) grew for good. The arms are as they were worn.
+			Vector3 sh = neck + fw * frLookBack + (fw * shc.x + lf * shc.y + up * shc.z) * s;
 			Vector3 handPos;
 			double ha, hpi, hr;
 			int pose = 1;                                    // relax
