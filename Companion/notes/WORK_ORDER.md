@@ -55,7 +55,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 |---|---|---|
 | E1 | A fist bump and a high five; a hand on his shoulder holds him back | PART: the fist bump CODED 17:23, branch `companion-fist-bump`, NOT TESTED. The high five (the mocap database's are walk-ins) and the hand on his shoulder: not done |
 | E2 | A pulse in your controller when he goes down or calls a target | CODED 17:53, branch `companion-pulse`, NOT TESTED. Going down only: he calls no targets yet. The headset only can tell |
-| E3 | His helmet camera on your wrist | |
+| E3 | His helmet camera on your wrist | NOT CODED. READ 12-23: a camera texture as a model's skin works on 17.3 (survey 12_MODEL_LOOKS 11; 16_RENDERING_WORLD 12.5: mono, one more scene render a frame, drawn only when marked as needed), and the series already does it (the weapon sets' scope, `rsq/scope_real.zs`; Arcade Systems' arena screens). THE SERIES HAS NO WRIST SCREEN. The nearest art is RSQ Gadgets' hand-held remote (`held_remote.md3`, its screen a surface of its own). RSQ Wheel already puts a card over the wrist on the watch gesture (`wr_q_watch.zs`), so the same gesture would show both. His to say: which model, and which gesture |
 | E4 | A squad: a second and a third marine | |
 | E5 | A director | |
 
@@ -67,7 +67,7 @@ monster rounds can hit him (not read).
 Each mod is read properly first (its README and the code that does the thing), then built on his side.
 | # | Item | Status |
 |---|---|---|
-| F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 14:34, branch `companion-hook`, RUN ON THE RIG 12-23 (TO_TEST.md). Not yet: his own hook-and-kick on a monster |
+| F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 14:34, branch `companion-hook`, RUN ON THE RIG 12-23 (TO_TEST.md). His own hook-and-kick on a monster: CODED 18:09, branch `companion-hook-kick`, NOT TESTED |
 | F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | PART: the shield that turns a shot back, CODED 14:48, branch `companion-shield`, RUN ON THE RIG 12-23 (TO_TEST.md). Not yet: bullets, a bash, the saw thrown |
 | F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 14:37, branch `companion-grenades`, RUN ON THE RIG 12-23 (TO_TEST.md). His throw is the filmed one since 14:56 (`companion-moves` merged in) |
 | F4 | Saber: a blade of his own; he bats a missile back | A saber cut at a monster that reaches him is coded (G4). Turning shots back with it, a throw, and anything of the Force are not |
