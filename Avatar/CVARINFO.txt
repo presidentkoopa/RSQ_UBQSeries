@@ -135,8 +135,12 @@ user float rsqav_eyeheight  = 0;
 // Where the torso hangs from your eyes, in centimetres. The suit's chest is deep; back keeps it out of your chin.
 user float rsqav_torso_back = 6;
 user float rsqav_torso_down = 0;
+// How much further behind your eyes the body stands when you look down, in centimetres: all of it by 35 degrees down, none above 10.
+// The chest is deep; without this your eyes are over its open top.
+user float rsqav_torso_lookback = 12;
 // How far the torso fades as you look down: its opacity at 35 degrees down and below (solid above 10). 1 never fades.
-user float rsqav_torso_fade = 0.2;
+// (Was rsqav_torso_fade, 0.2. A new name, so that a saved 0.2 does not hide the new default.)
+user float rsqav_torso_lookfade = 1;
 
 // Where your palm is from the controller's aim point, in centimetres, in the weapon's own frame.
 user float rsqav_grip_fwd   = 0;       // minus is toward you. 0: where Forge2's seat puts a hand on the controller
