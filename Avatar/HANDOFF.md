@@ -1,5 +1,9 @@
-# HANDOFF: the avatars, 2026-12-23 01:50. On MAIN now (the scripts and docs); the packs are not rebuilt
+# HANDOFF: the avatars, 2026-12-23 07:20. On main. VANILLA DOOM VR IS CLOSED AT 0.99.6 (his word, 06:29): do not add to it unless he asks
 
+**Where it stands.** He wore the arms and hands: 01:37 "It isn't RS Avatar but it is shocking good for QZD"; 07:05 "wrist closed lets keep goi9ng".
+- **Vanilla Doom VR 0.99.4 to 0.99.6 were made by the Forge 2 lane overnight**, packed with `guns/with_avatar.py`, which dresses the pack (below). Its kit
+  has the guest and Suit 3/4 now (Forge2 `forge2/kit`, read 07:10). This lane released nothing under a plain number and must not: the numbers are theirs.
+- **What "keep going" is has to come from him**: Vanilla is closed, and he has not said what looks wrong below the shoulders. Asked 07:20.
 **His word, 2026-12-23 01:37, after wearing it: "It isn't RS Avatar but it is shocking good for QZD." 01:38: "i want this permanent, whatever we have
 to do, and from here we do the rest of the body".** So the branch's scripts and docs are on main (this commit). Which test pack he had on when he said
 it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids perhaps not yet.
