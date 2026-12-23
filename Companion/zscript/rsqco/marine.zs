@@ -275,6 +275,7 @@ class RSQCO_Marine : Actor
 		markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
 		lastPos = pos;
 		holding = false;
+		if (body != null) body.DoMove("rise", body.chestYaw, 1.5);                         // off his knee, as a man gets up
 		Say(String.Format("UP: %s, health %d", why, hp));
 	}
 
@@ -452,6 +453,7 @@ class RSQCO_Marine : Actor
 			}
 			vel = (side * DASH_XY, DASH_Z);
 			dashTic = now;
+			if (body != null) body.DoMove("roll", atan2(vel.y, vel.x), 1.5);        // he dives and rolls the way he is thrown
 			nDash++;
 			A_StartSound("*jump", CHAN_BODY);
 			Say(String.Format("MOVE dodge from %s", mi.GetClassName()));

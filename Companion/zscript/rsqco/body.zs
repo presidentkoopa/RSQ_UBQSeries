@@ -155,6 +155,11 @@ class RSQCO_Body play
 	double moPhase, moT;        // how far through a stride (0 to 1); and the tic of a move that is not a stride
 	double cap;                 // 0 the hand-written pose, 1 the captured one
 	double tA, tP, tR;          // the chest's turn last tic
+	bool shotOn;                // a one-off move is being played through (DoMove)
+	int shotClip;
+	double shotT, shotRate, shotYaw;
+	double moYaw;               // which way the captured move faces: his chest's way, or a one-off's own
+	bool gHas; double gA, gP, gR;       // the carried gun's turn last tic
 	const RUN_AT = 9.0;         // map units a tic: from here he runs (a Doom marine walks at 8 and runs at 16)
 	bool snapNow;
 
@@ -178,6 +183,18 @@ class RSQCO_Body play
 		flashTics = 3;
 		kickTics = 6;
 		pumpTics = 22;
+	}
+
+	// A ONE-OFF MOVE, played through once over whatever he was doing: a dive roll, getting up. yaw: which way it faces in
+	// the map. rate: 1 is the pace it was filmed at. Nothing happens if the table has no such move.
+	void DoMove(String name, double yaw, double rate)
+	{
+		if (!captured) return;
+		if (mv == null) mv = RSQCO_Moves.Load();
+		if (!mv.ok) return;
+		int c = mv.Find(name);
+		if (c < 0) return;
+		shotOn = true; shotClip = c; shotT = 0; shotRate = rate; shotYaw = yaw;
 	}
 
 	void Drop()
@@ -237,8 +254,9 @@ class RSQCO_Body play
 
 		// ---- chest and head
 		if (!begun) { chestYaw = face; headYaw = face; headPitch = 0; begun = true; }
-		gunUp += (((armed && aiming) ? 1.0 : 0.0) - gunUp) * 0.3;
-		if (armed && aiming) face = aimYaw - BLADE;            // he stands to his gun
+		bool aimNow = armed && aiming && !shotOn;                // in a roll or getting up, the gun is not at his shoulder
+		gunUp += ((aimNow ? 1.0 : 0.0) - gunUp) * 0.3;
+		if (aimNow) face = aimYaw - BLADE;                      // he stands to his gun
 		chestYaw += clamp(Actor.DeltaAngle(chestYaw, face), -TURN, TURN);
 		Vector3 eyeAt = m.pos + (0, 0, EYE);
 		Vector3 toLook = look - eyeAt;
@@ -291,18 +309,32 @@ class RSQCO_Body play
 		if (captured && mv == null) mv = RSQCO_Moves.Load();
 		bool useMo = captured && mv != null && mv.ok;
 		double legLen = (RSQCO_B.LegL1(kind, 0) + RSQCO_B.LegL2(kind, 0)) * sc;
-		cap += (((useMo && doing != 5 && doing != 6 && low < 0.05) ? 1.0 : 0.0) - cap) * 0.25;
+		if (!useMo) shotOn = false;
+		cap += (((useMo && (shotOn || (doing != 5 && doing != 6 && low < 0.05))) ? 1.0 : 0.0) - cap) * 0.25;
 		if (!useMo) { cap = 0; moHas = false; }
+		if (!moHas) moYaw = chestYaw;
+		moYaw += clamp(Actor.DeltaAngle(moYaw, shotOn ? shotYaw : chestYaw), -25.0, 25.0);
+		Vector3 mfw = (cos(moYaw), sin(moYaw), 0);
+		Vector3 mlf = (-mfw.y, mfw.x, 0);
 		if (useMo)
 		{
 			int c = mv.Find("ready");
-			if (down && speed > 0.3)
+			if (shotOn)
+			{
+				c = shotClip;
+				if (c != moClip) { moClip = c; moSeam = 5; }
+				moT = shotT;
+				shotT += shotRate;
+				if (shotT >= mv.len[c] - 1) shotOn = false;
+			}
+			else if (down && speed > 0.3)
 			{
 				moRun = speed > (moRun ? RUN_AT - 1.5 : RUN_AT + 1.0);
 				c = mv.Find(ahead < -0.4 ? "back" : (moRun ? "run" : "walk"));
 			}
 			if (c < 0) c = 0;
-			if (mv.loops[c] != 0 && mv.dist[c] > 0.5)
+			if (mv.loops[c] == 0) { }                                // a one-off: DoMove set its tic
+			else if (mv.loops[c] != 0 && mv.dist[c] > 0.5)
 			{
 				// a stride: he is as far through it as the ground he has covered says, but never faster than a man's legs go.
 				// (A Doom marine covers ground five times as fast as the man who was filmed. His feet slide, as Doom's always have.)
@@ -328,8 +360,8 @@ class RSQCO_Body play
 			// the filmed man's chest: its forward and its up, turned to face where this one's chest is asked to face.
 			// His "up" is the line from his hips to his neck, which in this body leans back a little: turned on by that much.
 			Vector3 hm = (RSQCO_B.Hip(kind, 0) + RSQCO_B.Hip(kind, 1)) * 0.5;
-			Vector3 mx = RSQCO_M.Norm(fw * mo[3] + lf * mo[4] + up * mo[5], fw);
-			Vector3 mz = RSQCO_M.Norm(fw * mo[6] + lf * mo[7] + up * mo[8], up);
+			Vector3 mx = RSQCO_M.Norm(mfw * mo[3] + mlf * mo[4] + up * mo[5], fw);
+			Vector3 mz = RSQCO_M.Norm(mfw * mo[6] + mlf * mo[7] + up * mo[8], up);
 			Vector3 my = RSQCO_M.Norm(mz cross mx, lf);
 			double back = atan2(hm.x, -hm.z);
 			mz = RSQCO_M.Norm(mz * cos(back) + (my cross mz) * sin(back), up);
@@ -339,7 +371,7 @@ class RSQCO_Body play
 			ty = RSQCO_M.Norm(tz cross tx, lf);
 			tx = ty cross tz;
 			[cA, cP, cR] = RSQCO_M.AxesToEuler(tx, ty, tHas, tA, tP, tR);
-			Vector3 pel = feet + (fw * mo[0] + lf * mo[1]) * legLen + up * (RSQCO_B.Ankle(kind, 0) * sc + mo[2] * legLen);
+			Vector3 pel = feet + (mfw * mo[0] + mlf * mo[1]) * legLen + up * (RSQCO_B.Ankle(kind, 0) * sc + mo[2] * legLen);
 			Vector3 mNeck = pel - (tx * hm.x + ty * hm.y + tz * hm.z) * sc;
 			neck = neck + (mNeck - neck) * cap;
 		}
@@ -352,35 +384,41 @@ class RSQCO_Body play
 		// ---- the gun: carried low across the body, or with its butt in the right shoulder
 		double gs = EYE * ps / CM;                              // a centimetre of gun, in visual units
 		Vector3 gAt, gx, gy, gz;
-		double gYaw = 0, gPitch = 0, pumpBack = 0;
+		double gYaw = 0, gPitch = 0, gRoll = 0, pumpBack = 0;
 		if (armed)
 		{
 			Vector3 shc0 = RSQCO_B.Shoulder(kind, 0);
 			Vector3 shR = neck + (tx * shc0.x + ty * shc0.y + tz * shc0.z) * sc;
-			double cYaw = chestYaw + 42.0, cPitch = 38.0 + sin(gaitPhase * 2.0) * run * 4.0;
+			// carried: across the body and TURNED WITH THE CHEST, whatever the chest is doing (a run's lean, a roll)
+			double lp = 38.0 + sin(gaitPhase * 2.0) * run * 4.0 * (1.0 - cap);
+			Vector3 l1 = RSQCO_M.AxX(42.0, lp), l2 = RSQCO_M.AxY(42.0, lp, 0);
+			double cYaw, cPitch, cRoll;
+			[cYaw, cPitch, cRoll] = RSQCO_M.AxesToEuler(tx * l1.x + ty * l1.y + tz * l1.z, tx * l2.x + ty * l2.y + tz * l2.z, gHas, gA, gP, gR);
+			gA = cYaw; gP = cPitch; gR = cRoll; gHas = true;
 			Vector3 cAt = neck + (tx * 6.0 + ty * (-5.0) + tz * (-17.5)) * sc;      // the trigger, in front of the right hip
 			Vector3 aDir = RSQCO_M.AxX(aimYaw, aimPitch);
 			Vector3 aAt = shR + (tx * 2.0 + ty * 1.5 - tz * 1.5) * sc + aDir * (BUTT * gs);
 			gYaw = cYaw + Actor.DeltaAngle(cYaw, aimYaw) * gunUp;
 			gPitch = cPitch + (aimPitch - cPitch) * gunUp;
+			gRoll = cRoll * (1.0 - gunUp);
 			gAt = cAt + (aAt - cAt) * gunUp;
 			if (kickTics > 0) { kickTics--; gPitch -= kickTics * 1.2; gAt -= RSQCO_M.AxX(gYaw, gPitch) * (kickTics * 0.7 * gs); }
 			gx = RSQCO_M.AxX(gYaw, gPitch);
-			gy = RSQCO_M.AxY(gYaw, gPitch, 0);
-			gz = RSQCO_M.AxZ(gYaw, gPitch, 0);
+			gy = RSQCO_M.AxY(gYaw, gPitch, gRoll);
+			gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll);
 			if (pumpTics > 0)
 			{
 				pumpTics--;
 				if (pumpTics < 14) pumpBack = PUMP_GO * sin(pumpTics / 14.0 * 180.0);     // back and forward again, after the kick
 			}
-			Place(m, P_GUN, gAt, gYaw, gPitch, 0, gs, ps);
-			Place(m, P_PUMP, gAt - gx * (pumpBack * gs), gYaw, gPitch, 0, gs, ps);
+			Place(m, P_GUN, gAt, gYaw, gPitch, gRoll, gs, ps);
+			Place(m, P_PUMP, gAt - gx * (pumpBack * gs), gYaw, gPitch, gRoll, gs, ps);
 			Vector3 mz = gAt + gx * (72.0 * gs);
 			muzzle = (mz.x, mz.y, mz.z / ps);
 			if (flashTics > 0)
 			{
 				flashTics--;
-				Place(m, P_FLASH, gAt, gYaw, gPitch, 0, gs, ps);
+				Place(m, P_FLASH, gAt, gYaw, gPitch, gRoll, gs, ps);
 				if (part[P_FLASH] != null) { part[P_FLASH].frame = flashTics % 3; part[P_FLASH].bInvisible = false; }
 			}
 			else if (part[P_FLASH] != null) part[P_FLASH].bInvisible = true;
@@ -412,7 +450,7 @@ class RSQCO_Body play
 					// where the set has the wrist of the hand on this gun (its RSQAVHND.txt: VDVR_Shotgun main), cm
 					wrist = gAt + (gx * (-8.39) + gy * (-6.12) + gz * (-0.64)) * gs;
 					ax = gx; ay = gy; az = gz;
-					ha = gYaw; hpi = gPitch; hr = 0;
+					ha = gYaw; hpi = gPitch; hr = gRoll;
 					hint = lf * (-0.75) - up * 0.9 - fw * 0.2;       // the elbow down and out to the right
 				}
 				else
@@ -456,11 +494,11 @@ class RSQCO_Body play
 					// empty hands: where the filmed man's wrist was from his shoulder, in this one's arm lengths
 					int b = 22 + sd * 6;
 					double armLen = (RSQCO_B.ArmL1(kind, sd) + RSQCO_B.ArmL2(kind, sd)) * sc;
-					Vector3 fa = RSQCO_M.Norm(fw * mo[b + 3] + lf * mo[b + 4] + up * mo[b + 5], -up);
+					Vector3 fa = RSQCO_M.Norm(mfw * mo[b + 3] + mlf * mo[b + 4] + up * mo[b + 5], -up);
 					ha = atan2(fa.y, fa.x);
 					hpi = -asin(clamp(fa.z, -1.0, 1.0));
 					Vector3 hx = RSQCO_M.AxX(ha, hpi), hy = RSQCO_M.AxY(ha, hpi, 0), hz = RSQCO_M.AxZ(ha, hpi, 0);
-					Vector3 mw = sh + (fw * mo[b] + lf * mo[b + 1] + up * mo[b + 2]) * armLen;
+					Vector3 mw = sh + (mfw * mo[b] + mlf * mo[b + 1] + up * mo[b + 2]) * armLen;
 					handAt = mw - (hx * wr.x + hy * wr.y + hz * wr.z) * hs;
 				}
 				if (sd == 1) lhHas = false;
@@ -503,9 +541,9 @@ class RSQCO_Body play
 			{
 				// the filmed man's ankle, from the spot under his hips, in this one's leg lengths; and how his foot was turned
 				int b = 12 + sd * 5;
-				Vector3 ma = feet + (fw * mo[b] + lf * mo[b + 1]) * legLen + up * (RSQCO_B.Ankle(kind, sd) * sc + mo[b + 2] * legLen + air * 6.0 * sc);
+				Vector3 ma = feet + (mfw * mo[b] + mlf * mo[b + 1]) * legLen + up * (RSQCO_B.Ankle(kind, sd) * sc + mo[b + 2] * legLen + air * 6.0 * sc);
 				ankle = ankle + (ma - ankle) * cap;
-				fyaw += Actor.DeltaAngle(fyaw, chestYaw + mo[b + 3]) * cap;
+				fyaw += Actor.DeltaAngle(fyaw, moYaw + mo[b + 3]) * cap;
 				fpitch = mo[b + 4] * cap;
 			}
 			Vector3 ff = (cos(fyaw), sin(fyaw), 0);

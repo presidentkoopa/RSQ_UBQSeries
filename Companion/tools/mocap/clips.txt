@@ -8,7 +8,8 @@ walk      cycle   16_15    0.8   3.6      # "walk"
 run       cycle   127_06   0.2   1.4      # "Run" (action adventure set)
 crouch    cycle   136_09   3.5   9.0      # "Walk Crouched"
 back      cycle   136_25   3.0   12.0     # "Normal Walk Backwards"
-roll      once    127_23   0.6   2.6      # "Run Dive Over Roll Run"
+roll      once    127_23   0.6   1.9      # "Run Dive Over Roll Run": the dive and the roll, to his feet
+rise      once    140_01   3.0   5.3      # "Get Up Face Down": its end, from all fours to standing
 duck      once    139_09   1.6   4.6      # "Ducking"
 getup     once    140_01   1.5   6.0      # "Get Up Face Down"
 fall      once    90_16    2.6   5.0      # "fall on face"

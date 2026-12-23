@@ -94,7 +94,17 @@ class RSQCO_MoveTest : EventHandler
 		}
 		Vector2 lead = step.Length() < 40.0 ? step : (0, 0);
 		pmo.SetOrigin((m.pos.x + lead.x - vf.x * eyeFar, m.pos.y + lead.y - vf.y * eyeFar, a.z), true);
-		if (t >= 90 && (t - 90) % 105 == 0) { far2 = legs % 2 == 0 ? b.xy : a.xy; m.Order(RSQCO_Marine.O_GO, legs % 2 == 0 ? b : a); legs++; }
+		if (cm.GetInt() == 3 && t >= 90 && (t - 90) % 90 == 0 && m.body != null)
+		{
+			Vector2 d = legs % 2 == 0 ? (b.xy - a.xy).Unit() : (a.xy - b.xy).Unit();
+			legs++;
+			m.vel = (d * 18.0, 4.1);
+			m.dashTic = t;
+			m.body.DoMove("roll", atan2(d.y, d.x), 1.5);
+		}
+		if (cm.GetInt() == 4 && t == 90) m.GoDown(pmo);
+		if (cm.GetInt() == 4 && t == 170) m.GetUp("the test", 100);
+		if (cm.GetInt() <= 2 && t >= 90 && (t - 90) % 105 == 0) { far2 = legs % 2 == 0 ? b.xy : a.xy; m.Order(RSQCO_Marine.O_GO, legs % 2 == 0 ? b : a); legs++; }
 		if (t % 7 == 0 && m.body != null)
 		{
 			String n = (m.body.mv != null && m.body.mv.ok) ? m.body.mv.names[m.body.moClip] : "none";
