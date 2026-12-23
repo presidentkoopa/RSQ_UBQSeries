@@ -597,8 +597,9 @@ class RSQML_Gloves : StaticEventHandler
 			if (!pmo || pmo.health <= 0) continue;
 			RSQML_Body.Ensure(pmo);
 			// 2026-12-14: the yaw steps, every tic whatever the hands hold (RSQML_TurnGuard, core.zs)
-			if (!turnG[pn]) turnG[pn] = new('RSQML_TurnGuard');
-			turnG[pn].Note(pmo.angle);
+			let tgs = RSQML_Hands.Turn(pmo);   // the hands record: the one yaw-step record this player's punches and shoves share (core.zs)
+			if (tgs) turnG[pn] = tgs;
+			else { if (!turnG[pn]) turnG[pn] = new('RSQML_TurnGuard'); turnG[pn].Note(pmo.angle); }
 			for (int h = 0; h < 2; h++)
 			{
 				Weapon g; bool fist;

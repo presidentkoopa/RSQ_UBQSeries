@@ -161,8 +161,9 @@ class RSQML_Shove : StaticEventHandler
 		// and a run broke the count. Now every tic's move is read with the turn taken out: RSQML_TurnGuard (core.zs) keeps the
 		// yaw steps of the last second and answers the turn, if any, that explains the hand's move round the body; the
 		// velocity is what is left. No count, no cap: a still hand reads ~0 whatever the run; a real shove is read as before.
-		if (!turnG) turnG = new('RSQML_TurnGuard');
-		turnG.Note(pmo.Angle);
+		let tgs = RSQML_Hands.Turn(pmo);   // the hands record: the one yaw-step record this player's punches and shoves share (core.zs)
+		if (tgs) turnG = tgs;
+		else { if (!turnG) turnG = new('RSQML_TurnGuard'); turnG.Note(pmo.Angle); }
 		Vector3 eye = RSQML_Hands.EyePos(pmo);
 		double u = RSQML.UnitsPerMetre(), ps = RSQML.Stretch();
 		for (int h = 0; h < 2; h++)

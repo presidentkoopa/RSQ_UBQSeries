@@ -125,7 +125,20 @@ class RSQDG_Reach
 
 	// The pose half alone (palm turned out, hand raised), whoever else wants the hand: the refusal log
 	// asks it to tell "the palm was out but the hand stood down" from "the palm was not out".
+	// THE HANDS RECORD (work order item 2; codereads/DistanceGrab.md: "Is the palm out? Asked for each hand by aim,
+	// lock-on, grab, laser and hold ... Once"). The pose half is the same answer all tic (the hands' angles are written
+	// between tics, and it reads nothing else but three settings): worked out once a hand a tic and kept on the grab's
+	// handler. The busy half (PalmOk) is NOT kept: it may change inside a tic as a thing is locked, taken or let go.
 	static play bool PalmPose(PlayerPawn pmo, PlayerInfo p, int hand)
+	{
+		RSQDG_Grab gr = (hand == 0 || hand == 1) ? RSQDG_Grab.Get() : null;
+		if (!gr) return PalmPoseNow(pmo, p, hand);
+		if (gr.poseTic[hand] == gametic + 1 && gr.poseMo[hand] == pmo) return gr.poseIs[hand];
+		bool out = PalmPoseNow(pmo, p, hand);
+		gr.poseTic[hand] = gametic + 1; gr.poseMo[hand] = pmo; gr.poseIs[hand] = out;
+		return out;
+	}
+	private static play bool PalmPoseNow(PlayerPawn pmo, PlayerInfo p, int hand)
 	{
 		double rl  = abs(NormDeg(Roll(pmo, hand)));
 		double tgt = Num("rsqdg_palm_roll", p, 90.0);
