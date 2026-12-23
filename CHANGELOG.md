@@ -3,6 +3,15 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 The first real fight in your full load order (launch 19 of your 20; rig only)
+
+- Run without Corruption Cards, whose mode chooser had frozen the player and covered the view in every earlier full-order check. This time the player fired for the whole fight.
+- Clean: 40 monsters, the fight, the Saber and the Whip drawn and swung, the Wheel's tool cards and its ring, 22 menus, a save, the next map, a save. No script abort.
+- Seen in the pictures (`design/rigcheck_2026-12-23/`): the fight with the lighting on; your Castlevania whip in the full order; the saber's blade and hilt; the ShieldSaw card putting the shield on your arm; a flare from the Flare card; the ring open.
+- Gore Light Simple against Full, same frozen scene: I can see no difference in the gore on the floor.
+- Not seen: gore under Darkness (the setting did not darken the room on the rig), Grenade's Blast Quality (my barrel never blew), the Saber's trails on either setting (too short-lived for the rig's frame rate), the flashlight card.
+- Load time, measured clean: 20 seconds from launch to map on the rig. All the lists together are 3.2 of those; the lighting's lists at most about 1.3. Splitting the light lists would save about a second at best, so they stay as they are.
+
 ## 2026-12-23 The lighting: Gore Light, Simple or Full (your yes of 12-22 23:27; loads and runs on the rig, the look not seen)
 
 - New row on the lighting's menu, above Soft Room Light: **Gore Light: Simple / Full.** It ships on Simple.

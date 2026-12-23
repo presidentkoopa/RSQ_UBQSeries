@@ -1003,3 +1003,22 @@ DELIVERED to C:\Users\Command\Desktop\RSQTEST (07:53 his time, the three packs o
 ## 2026-12-23 08:03 his time  HIS RULE: NOTHING THAT GETS IN THE WAY IS LOADED IN A CHECK
 HIS WORDS: "learn from your dumbfuck mistakes ... stop loading shit that gets in the way like controls and corruption cards". He did NOT answer whether the second launch may run: none is run until he says (2 left of 20).
 DONE: Corruption Cards is out of my rig scripts (real.sh, one.sh; Controls was never in them), the rule stands at the top of real.sh; the slow line stamper is replaced (stamp.py, one program for the whole run); tools/rig/HANDBOOK_test_rig.md has a new section 2.12 with the four lessons (never Controls or Corruption Cards; look at a frame before believing a fight; no per-line shell stamper; keep frames until looked at). The same four were proposed to him as an addition to his rig skill.
+
+## 2026-12-23 08:05 to 08:25 his time  LAUNCH 19 OF 20: EVERYTHING LEFT IN ONE (his word: "what the fuck do you think you have next that can't be all done in one launch")
+READ AS GO (he had been asked "run it now?" and answered with that; told him I was running it). /home/claude/rig/one.sh, log logs/one2.*; his full order WITHOUT Corruption Cards (and without Controls, as always), Avatar for Tactical Rig, custom shaders on, 400 px, every frame kept until looked at; pictures in design/rigcheck_2026-12-23/.
+RESULT: rc 0; `menu 0` at every mark (no screen in the way); MAP01, 40 summoned, the player FIRING for 420 tics (the first real fight in the full order: BD's rifle, gore, the lighting, hands and guns drawn; picture 1), kill monsters, the gore and Darkness pictures, two barrels, the saber drawn and swung both ways, the whip drawn and swung, the three tool cards, the ring opened, 22 menus, a save, MAP02, a save. NO VM abort. Log: Environment's four sky lines; 6 "invalid state Flash from actor BrutalWeapon" and 1 "invalid state Missile from BrutalNightmareDemon" (Brutal Doom's and XMVE's own).
+SEEN, by me, in the frames:
+   GORE LIGHT: the same frozen scene on Simple and on Full, level, up and down at the floor: I can tell no difference in the gore on the floor at this size (picture 2). The scene is lit, the gore is lit.
+   THE WHIP in the full order: the violet chain, the handle in BD22's hand, the wrist loop (picture 6).
+   THE SABER: blade and hilt drawn in the hand (picture 5).
+   THE WHEEL: the ShieldSaw card puts the shield on the arm (picture 7, plain); the Flare card puts something dark green in the off hand, and later frames show fire at the feet and an orange light (a flare burning); the ring opens on the off hand (small cards at the left edge of picture 6).
+NOT SEEN, said plainly:
+   DARKNESS: rstl_dark 0.8 did not darken the room in the frames, so whether gore glows in the dark on Simple is NOT answered (both rows are alike; picture 3). Why it did not darken is not known.
+   BLAST QUALITY: the barrel was summoned at the player's feet and the shots passed over it; no blast in any frame (picture 4).
+   THE SABER'S TRAILS: none in a frame on either setting (a frame every 15 tics or so, a trail lives 6): not seen, not disproved.
+   THE FLASHLIGHT CARD: no flashlight in the frame I looked at.
+THE LIGHT LISTS' START-UP TIME, measured clean (one long-lived stamper): launch to map 20.1 s on this machine. Scripts 5.7 s (the engine's figure). ALL the lists together (script parsing's end to the renderer's start): 3.2 s, of which the 12 tier packs' own brightmap lists 1.85 s (they print 5,328 "Brightmap not found" lines, 444 a pack: names of pictures that are not there) and everything after them, the lighting's lists included (25 MB of text), at most 1.25 s. ANSWER TO HIS "how much time do i save on load": splitting or trimming the light lists can save at most about one second of twenty here. Not worth doing. The 5,328 missing brightmap lines are in the tier packs' generated lists (Monsters' tools): noted, not touched.
+CORRECTION OF LAUNCH 18'S NUMBERS: "50 s to the map" and "12.3 s of scripts" were my stamper's doing; 20.1 s and 5.7 s are the engine's.
+PACKS: nothing was rebuilt for this launch; the Wheel, Saber and lighting packs in RSQTEST are the ones it ran.
+LEFT FOR HIS EYES, in the headset (each is a compare he asked for): Trails Specks / Glows; Blast Quality Fancy / Cheap; Gore Light Simple / Full under Darkness.
+ONE LAUNCH LEFT OF 20.
