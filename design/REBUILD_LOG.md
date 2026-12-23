@@ -883,3 +883,11 @@ NOT BUILT, NOT RUN. Launches used: 0 of 20.
    ASLEEP: with the trigger let go and the hand still, 70 of 70 whip-tics asleep; the whip's cost then 0.04 ms a tic against 0.32 to 0.44 awake (this machine; sim 0.25). Wall traces: about 1,400 of 1,600 skipped a 70 tics.
    No VM abort in any run.
 NOT PROVEN: Hand on the Handle OFF (launch 7: the lash and crack work, 256; the twirl's test poses are made for the 50-degree handle and raised no shield there; the world handle was not in the picture). The perfect crack's held world (no lash reached 75). Real Whip off (the three moves). With his real load order. Anything by a person.
+
+## 2026-12-23 12:25 UTC (07:25 his time)  THE WHIP: LAUNCHES 9 AND 10, DELIVERED
+9  HIS REAL ORDER on Maps of Chaos (rig/real.sh new, NO_OLD=1; main's packs as built on 12-22 plus the new Whip): rc 0, MAP01, 40 monsters, 20 menus (RSQWP_Options among them), save, MAP02, save. No VM abort. The only Script error lines are Environment's four sky lines (his card: leave them). Gun Bonsai took the whip weapon as before.
+10 THE FINAL PACK (after the README, GLDEFS.txt added to tools/build_all.py's list for Whip: it was not being packed; rsqrope.md3, rsqwp_handle.md3, whiphandle.obj out, gen_whiphand.py no longer writes the tube): loads alone, no script error; with Hand on the Handle OFF the picture (rig/wp8.png) shows the whip's own handle in the world at the right size, the chain from its tip, the strap from its ring.
+DELIVERED 07:24 his time: C:\Users\Command\Desktop\RSQTEST\RSQ_Whip.pk3 (9,655,420 bytes, md5 aef8a5c4b460aa84127b4d5fd9f7b639, main c365ba066).
+LAUNCHES USED: 10 of 20.
+STILL OPEN ON THE WHIP: the hip (old leather coil; he has been told twice, not asked again); the glow map's effect not looked at in the dark; Real Whip off not run; the perfect crack not reached; nothing by a person.
+NEXT (the queue of 10:15 UTC, items 3 to 7): build every OTHER pack changed since 23:38 of 12-22 and batch them with the 10 launches left (scan each for same-name members first: the one kind of slip the engine has found so far); time the light lists; housekeeping (CHANGELOG, README_SOURCES); Wheel's ITEMS ring; the five deep ones; deliver.
