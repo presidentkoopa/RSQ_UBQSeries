@@ -1049,6 +1049,89 @@ class RSQCO_Marine : Actor
 		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
 	}
 
+	// ------------------------------------------------------------------------------------------------ he moves in a fight
+	//
+	// HE DOES NOT STAND AND SHOOT (work order B1). With a monster in his sights he keeps the distance his gun wants and steps
+	// from side to side, as Quake III Arena's bots do. Read in its source (id Software, GPL; numbers only, no code of it is
+	// here): code/game/ai_dmq3.c BotAttackMove, 2631-2760, laid out in notes/PARTNER_AI_SOURCES.md:
+	//   a distance to hold, give or take 40 (2700-2701); nearer than that he backs off, further he comes in (2743-2748)
+	//   he strafes all the while; after 0.4 s a side, each think has 6.5 chances in 100 of changing sides (2716-2725)
+	//   one think in ten he gives a little ground instead (2738)
+	//   a step that cannot be made flips the side at once (2755)
+	// Quake 3 thinks ten times a second and this runs 35: the odds are the same over a second (FM_FLIP), and "a think" is 4 tics.
+	// WHAT IS THIS LANE'S: the distance for each kind of gun but the close one (Quake 3's 140 is for all its guns; a Doom
+	// chaingun is not a Doom shotgun); FM_SPEED; and three rules a bot in a deathmatch does not need: he stays within a
+	// straight walk of you, he does not crowd you, and HE NEVER STEPS INTO YOUR LINE OF FIRE.
+	const FM_RANGE = 40.0;
+	const FM_MIN = 14;          // tics a side before it may change: 0.4 s
+	const FM_FLIP = 0.019;      // a tic: 1 - (1 - 0.065) ^ (10 / 35)
+	const FM_BACK = 0.1;
+	const FM_SPEED = 5.0;       // units a tic. His filmed sidestep is a walking step, and faster than this his feet slide (HANDOFF)
+	const FM_LEASH = 320.0;     // from you: a straight walk's reach (DIRECT)
+	int fmSide, fmTic, nFightMove;
+	bool fmBack;
+
+	double IdealDist(RSQCO_Gun g)
+	{
+		if (g.shot == RSQCO_Gun.S_MELEE) return 0;
+		if (g.shot == RSQCO_Gun.S_MISSILE) return Bursts(g) ? 420.0 : 300.0;
+		if (g.pellets >= 14) return 140.0;      // the double: Quake 3's own number
+		if (g.pellets >= 2) return 200.0;
+		return 300.0;
+	}
+
+	// is this spot in front of your gun? (where you face, out to 512 units, your own width and a little)
+	bool InYourFire(Vector2 p)
+	{
+		Vector2 u = (cos(leader.angle), sin(leader.angle));
+		Vector2 r = p - leader.pos.xy;
+		double along = r.x * u.x + r.y * u.y;
+		if (along < 0 || along > 512.0) return false;
+		return abs(r.x * u.y - r.y * u.x) < leader.radius + 24.0;
+	}
+
+	// sets his speed for this tic and says true, or leaves it alone and says false
+	bool FightMove()
+	{
+		int now = level.maptime;
+		if (foe == null || foeSeen != now || staying || leader == null || !OnFloor()) return false;
+		if (Distance2D(leader) > FM_LEASH) return false;                // you have gone on: he comes after you, fight or no fight
+		RSQCO_Gun g = Gun();
+		Vector2 to = foe.pos.xy - pos.xy;
+		double far = to.Length();
+		if (far < 1.0) return false;
+		Vector2 fwd = to / far;
+		Vector2 side = (-fwd.y, fwd.x);
+		if (fmSide == 0) { fmSide = random[RSQCO_Move](0, 1) == 0 ? 1 : -1; fmTic = now; }
+		if (now - fmTic > FM_MIN && frandom[RSQCO_Move](0.0, 1.0) < FM_FLIP) { fmSide = -fmSide; fmTic = now; }
+		if ((now & 3) == 0) fmBack = frandom[RSQCO_Move](0.0, 1.0) < FM_BACK;
+		double ideal = IdealDist(g);
+		for (int k = 0; k < 2; k++)
+		{
+			Vector2 way = side * fmSide;
+			if (g.shot == RSQCO_Gun.S_MELEE)
+			{
+				if (far <= radius + foe.radius + 8.0) return false;        // on it: he stands and cuts
+				way = fwd;                                                  // a saw goes straight in
+			}
+			else if (fmBack) way -= fwd;
+			else if (far > ideal + FM_RANGE) way += fwd;
+			else if (far < ideal - FM_RANGE) way -= fwd;
+			if (way.Length() < 0.01) return false;
+			way = way.Unit();
+			Vector2 p = pos.xy + way * 40.0;
+			double fromYou = (p - leader.pos.xy).Length();
+			if (fromYou < FM_LEASH && fromYou > SPACE && !InYourFire(p) && Walkable(pos, (p, pos.z)))
+			{
+				vel.xy = way * FM_SPEED;
+				nFightMove++;
+				return true;
+			}
+			fmSide = -fmSide; fmTic = now;                              // no step that way: the other side, at once
+		}
+		return false;
+	}
+
 	// ------------------------------------------------------------------------------------------------ small things
 
 	void Say(String what)
@@ -1386,6 +1469,12 @@ class RSQCO_Marine : Actor
 			// the player stands in his line of fire: he steps aside. This is not being stuck
 			vel.xy = flankDir * 7.0;
 			want = 7.0;
+			markTic = level.maptime; markDist = 1000000.0; stalls = 0;
+		}
+		else if (FightMove())
+		{
+			// a monster in his sights: he keeps his distance and sidesteps (above). This is not being stuck either
+			want = FM_SPEED;
 			markTic = level.maptime; markDist = 1000000.0; stalls = 0;
 		}
 		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
