@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 08:12. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 08:28. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -107,7 +107,7 @@ open it himself). The rig's own config has `rsqco_debug` on; his install default
   rig), dodge from a monster's missile (rig: an imp's ball, no hurt; missiles are not in the blockmap, the handler lists them).
 - "Beside you" is now within one step of height, not two: he can climb.
 
-## HIS CAPTURED MOVES (08:12; `moves.zs`, `body.zs`, `tools/mocap`). Checked on the rig, not worn
+## HIS CAPTURED MOVES (08:28; `moves.zs`, `body.zs`, `tools/mocap`). Checked on the rig, not worn
 His word, 07:36: "non commercial personal project ... get that carnegie shit."
 - **Source:** the Carnegie Mellon Graphics Lab Motion Capture Database, B. Hahne's BVH conversion (free to use, its own words
   in `tools/mocap/bvh/READMEFIRST.txt`; credited in CREDITS.txt). Read from github una-dinosauria/cmu-mocap by partial clone
@@ -116,23 +116,23 @@ His word, 07:36: "non commercial personal project ... get that carnegie shit."
   forward and up, the head, each ankle and foot's turn, each wrist. In leg and arm lengths, so both bodies use it.
   `clips.txt` says which clip and which seconds. `--stats` says what a clip holds; `--sheet` draws the table as stick men.
 - **In the game** (`rsqco_mocap`, menu "Captured Moves", default on): `ready` (standing, knees bent), `walk`, `run` (from 9
-  units a tic), `back`. Hips, chest and feet are the filmed man's; the gun stays in both hands on the chest, the head still
-  looks where he looks. DOWN and the ledge stay hand-written and he eases between (`cap`). A new move is eased in over 7 tics.
+  units a tic), `sidel` / `sider`, `back`. **His legs go the way he travels and his chest faces what he faces** (`moWay`,
+  `moTwist`): across his chest he steps sideways, away from it he backs off. The gun stays in both hands on the chest; the
+  head looks where he looks. DOWN and the ledge stay hand-written and he eases between (`cap`). A new move eases in over 7 tics.
 - **HIS FEET SLIDE and always will:** a Doom marine covers ground five to ten times as fast as a man. The stride runs at
   the filmed pace, at most 1.3 times it.
 - **One-off moves** (`body.DoMove(name, yaw, rate)`; "Play" cannot be a method's name, `play` is a keyword): `roll`, a dive
   roll, on his dodge, the way he is thrown; `rise`, off his knee when he gets up from DOWN. The gun is not shouldered in one.
 - **The carried gun turns with his chest** (lean, roll), not with the map: it is placed in the chest's own axes.
 - **Converted, in the table, NOT WIRED:** `duck`, `getup` and `fall` (flat on his face: DOWN is still one knee, this lane's
-  call), `jump`, `crouch` (crouched walk). Fetched, not converted: sideways steps (69_42, 83_xx), turns, a limp, idles.
-- **Rig (`tools/movetest` modes 1 to 4, `tools/rigmove.sh`: a stage across the view, the eye riding beside him):** ready, walk,
-  run, the roll and the rise seen close (`renders/captured_walk.png`, `captured_run.png`, `captured_roll.png`). A real dodge
-  from an imp's ball, DOWN and up, a fight (5 shots, 4 kills), 30 s of doom2 MAP02: no script error. NOT SEEN: `back`, the
-  first marine's body (pictures are Doomguy), a save and load, aiming while he runs.
+  call), `jump`, `crouch` (crouched walk). Fetched, not converted: single side steps (83_xx), turns (69_16), a limp, idles.
+- **Rig (`tools/movetest` modes 1 to 6, `tools/rigmove.sh`: a stage across the view, the eye riding beside him):** ready, walk,
+  run, roll, rise, the sideways step and backing off seen close (`renders/captured_*.png`). A real dodge from an imp's ball,
+  DOWN and up, a fight (5 shots, 5 kills), 30 s of doom2 MAP01 (12 shots, 11 kills): no script error. NOT SEEN: the first
+  marine's body (pictures are Doomguy), a save and load, a sideways RUN (only the walk's pace was staged).
 
 ## Next, in order. His word 07:41: "WHAT THE FUYCK IS THIS GOOD FOR UNTIL MORE IS BUILT?" BUILD FIRST; sweep after a batch
-1. His legs go the way he travels while his chest faces his aim (today he runs "forward" whichever way he slides): sideways
-   steps, turns on the spot. Then a hit reaction, idles, hand signals, the duck, the crouched walk.
+1. Turns on the spot (today his feet swivel), a hit reaction, idles while he waits, hand signals, the duck, the crouched walk.
 2. **The animation research was NEVER RUN** (his word, 08:02: "we never sent a new lane on one"). The prompt sits unused in
    `docs/ANIMATION_BRIEF.md`. Do not wait on it or speak as if it exists. This lane picks clips from Carnegie Mellon's index.
 3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.

@@ -104,11 +104,18 @@ class RSQCO_MoveTest : EventHandler
 		}
 		if (cm.GetInt() == 4 && t == 90) m.GoDown(pmo);
 		if (cm.GetInt() == 4 && t == 170) m.GetUp("the test", 100);
-		if (cm.GetInt() <= 2 && t >= 90 && (t - 90) % 105 == 0) { far2 = legs % 2 == 0 ? b.xy : a.xy; m.Order(RSQCO_Marine.O_GO, legs % 2 == 0 ? b : a); legs++; }
+		// modes 5 and 6: his chest is held one way while he goes back and forth, to see the sideways step and the backing off
+		if (cm.GetInt() >= 5 && m.body != null)
+		{
+			Vector2 ab = (b.xy - a.xy).Unit();
+			m.body.testFace = true;
+			m.body.testFaceYaw = cm.GetInt() == 5 ? atan2(-vf.y, -vf.x) : atan2(ab.y, ab.x);      // 5: at the eye. 6: along the stage
+		}
+		if ((cm.GetInt() <= 2 || cm.GetInt() >= 5) && t >= 90 && (t - 90) % 105 == 0) { far2 = legs % 2 == 0 ? b.xy : a.xy; m.Order(RSQCO_Marine.O_GO, legs % 2 == 0 ? b : a); legs++; }
 		if (t % 7 == 0 && m.body != null)
 		{
 			String n = (m.body.mv != null && m.body.mv.ok) ? m.body.mv.names[m.body.moClip] : "none";
-			Console.Printf("RSQCO MT %d speed %.1f move %s tic %.1f cap %.2f", t, (m.pos.xy - was.xy).Length(), n, m.body.moT, m.body.cap);
+			Console.Printf("RSQCO MT %d speed %.1f move %s tic %.1f way %d twist %.0f", t, (m.pos.xy - was.xy).Length(), n, m.body.moT, m.body.moWay, m.body.moTwist);
 		}
 		was = m.pos;
 	}

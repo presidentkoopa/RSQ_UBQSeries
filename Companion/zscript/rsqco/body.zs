@@ -160,6 +160,9 @@ class RSQCO_Body play
 	double shotT, shotRate, shotYaw;
 	double moYaw;               // which way the captured move faces: his chest's way, or a one-off's own
 	bool gHas; double gA, gP, gR;       // the carried gun's turn last tic
+	int moWay;                  // how he is going against where his chest faces: 0 forward, 1 to his left, 2 to his right, 3 backward
+	double moTwist;             // his chest turned this far from the way his legs go, degrees
+	bool testFace; double testFaceYaw;      // TEST ONLY (tools/movetest): hold his chest this way while he walks
 	const RUN_AT = 9.0;         // map units a tic: from here he runs (a Doom marine walks at 8 and runs at 16)
 	bool snapNow;
 
@@ -257,6 +260,7 @@ class RSQCO_Body play
 		bool aimNow = armed && aiming && !shotOn;                // in a roll or getting up, the gun is not at his shoulder
 		gunUp += ((aimNow ? 1.0 : 0.0) - gunUp) * 0.3;
 		if (aimNow) face = aimYaw - BLADE;                      // he stands to his gun
+		if (testFace) face = testFaceYaw;
 		chestYaw += clamp(Actor.DeltaAngle(chestYaw, face), -TURN, TURN);
 		Vector3 eyeAt = m.pos + (0, 0, EYE);
 		Vector3 toLook = look - eyeAt;
@@ -313,9 +317,7 @@ class RSQCO_Body play
 		cap += (((useMo && (shotOn || (doing != 5 && doing != 6 && low < 0.05))) ? 1.0 : 0.0) - cap) * 0.25;
 		if (!useMo) { cap = 0; moHas = false; }
 		if (!moHas) moYaw = chestYaw;
-		moYaw += clamp(Actor.DeltaAngle(moYaw, shotOn ? shotYaw : chestYaw), -25.0, 25.0);
-		Vector3 mfw = (cos(moYaw), sin(moYaw), 0);
-		Vector3 mlf = (-mfw.y, mfw.x, 0);
+		double moWant = shotOn ? shotYaw : chestYaw;
 		if (useMo)
 		{
 			int c = mv.Find("ready");
@@ -329,8 +331,16 @@ class RSQCO_Body play
 			}
 			else if (down && speed > 0.3)
 			{
+				// HIS LEGS GO THE WAY HE TRAVELS; HIS CHEST FACES WHAT HE FACES. Going much across his chest he steps sideways,
+				// going away from it he backs off. Which of the four it is holds until he is well into another.
 				moRun = speed > (moRun ? RUN_AT - 1.5 : RUN_AT + 1.0);
-				c = mv.Find(ahead < -0.4 ? "back" : (moRun ? "run" : "walk"));
+				double going = atan2(gaitDir.y, gaitDir.x);
+				double rel = Actor.DeltaAngle(chestYaw, going);        // + is to his left
+				double a = abs(rel);
+				moWay = a < (moWay == 0 ? 62.0 : 48.0) ? 0 : (a > (moWay == 3 ? 118.0 : 132.0) ? 3 : (rel > 0 ? 1 : 2));
+				c = mv.Find(moWay == 3 ? "back" : (moWay == 1 ? "sidel" : (moWay == 2 ? "sider" : (moRun ? "run" : "walk"))));
+				if (c < 0) { c = mv.Find(moRun ? "run" : "walk"); moWay = 0; }
+				moWant = going + (moWay == 3 ? 180.0 : (moWay == 1 ? -90.0 : (moWay == 2 ? 90.0 : 0.0)));
 			}
 			if (c < 0) c = 0;
 			if (mv.loops[c] == 0) { }                                // a one-off: DoMove set its tic
@@ -355,13 +365,20 @@ class RSQCO_Body play
 			for (int k = 0; k < RSQCO_Moves.W; k++) mo[k] += (mv.cur[k] - mo[k]) * ease;
 			moHas = true;
 		}
+		moYaw += clamp(Actor.DeltaAngle(moYaw, moWant), -25.0, 25.0);
+		moTwist += clamp((shotOn ? 0.0 : Actor.DeltaAngle(moYaw, chestYaw)) - moTwist, -20.0, 20.0);
+		Vector3 mfw = (cos(moYaw), sin(moYaw), 0);
+		Vector3 mlf = (-mfw.y, mfw.x, 0);
 		if (cap > 0.001)
 		{
 			// the filmed man's chest: its forward and its up, turned to face where this one's chest is asked to face.
 			// His "up" is the line from his hips to his neck, which in this body leans back a little: turned on by that much.
 			Vector3 hm = (RSQCO_B.Hip(kind, 0) + RSQCO_B.Hip(kind, 1)) * 0.5;
-			Vector3 mx = RSQCO_M.Norm(mfw * mo[3] + mlf * mo[4] + up * mo[5], fw);
-			Vector3 mz = RSQCO_M.Norm(mfw * mo[6] + mlf * mo[7] + up * mo[8], up);
+			// (turned on by moTwist, so the chest faces what he faces while the legs go their own way)
+			Vector3 cfw = (cos(moYaw + moTwist), sin(moYaw + moTwist), 0);
+			Vector3 clf = (-cfw.y, cfw.x, 0);
+			Vector3 mx = RSQCO_M.Norm(cfw * mo[3] + clf * mo[4] + up * mo[5], fw);
+			Vector3 mz = RSQCO_M.Norm(cfw * mo[6] + clf * mo[7] + up * mo[8], up);
 			Vector3 my = RSQCO_M.Norm(mz cross mx, lf);
 			double back = atan2(hm.x, -hm.z);
 			mz = RSQCO_M.Norm(mz * cos(back) + (my cross mz) * sin(back), up);

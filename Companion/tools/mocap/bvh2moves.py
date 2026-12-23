@@ -195,12 +195,6 @@ def fix_units(t, bias):
     return t
 
 
-def close_loop(t):
-    """a loop's last pose must run into its first: the misfit is spread over the whole loop"""
-    n = len(t); full = np.concatenate([t, t[:1]]); gap = full[-1] - t[0]      # nothing here: the caller gives the frame after the loop
-    return t
-
-
 def cycle(c, lo, hi):
     """the cleanest whole stride (left heel to left heel) between seconds lo and hi. Returns the table, and how far he went, in leg lengths"""
     i0, i1 = int(lo / c.dt), min(int(hi / c.dt), c.n - 1)
@@ -220,7 +214,7 @@ def cycle(c, lo, hi):
         root = c.pel[a, :2] + np.outer(np.arange(b - a + 1), v)
         h = v / max(np.linalg.norm(v), 1e-9)
         t = table(c, a, b + 1, h, root)
-        miss = float(np.abs(t[-1, :34] - t[0, :34]).mean())
+        miss = float(np.abs(t[-1, POS] - t[0, POS]).mean())
         if best is None or miss < best[0]: best = (miss, t, float(np.linalg.norm(c.pel[b, :2] - c.pel[a, :2]) / c.leg), (b - a) * c.dt, a)
     miss, t, dist, secs, a = best
     n = max(int(round(secs * FPS)), 8)
@@ -228,6 +222,57 @@ def cycle(c, lo, hi):
     gap = t[-1] - t[0]
     t = t[:-1] - np.outer(np.arange(n) / n, gap)             # the misfit, spread over the loop
     t[:, 34] = dist / n; t[:, 35] = 0
+    return t, dist, secs, a * c.dt, miss
+
+
+POS = [i for i in range(34) if i not in (15, 16, 20, 21)]       # the columns that are places and unit vectors, not degrees
+
+
+def mirror(t):
+    """the same move the other way round: left and right change places"""
+    m = t.copy()
+    m[:, 12:17], m[:, 17:22] = t[:, 17:22], t[:, 12:17]
+    m[:, 22:28], m[:, 28:34] = t[:, 28:34], t[:, 22:28]
+    for k in (1, 4, 7, 10, 13, 15, 18, 20, 23, 26, 29, 32, 35): m[:, k] = -m[:, k]
+    return m
+
+
+def side_cycle(c, lo, hi):
+    """the cleanest whole sideways stride between seconds lo and hi, AS A STEP TO HIS LEFT (one to his right is mirrored).
+    He must be going across the way he faces, and facing the same way at both ends. Root: facing as he faces."""
+    i0, i1 = int(lo / c.dt), min(int(hi / c.dt), c.n - 1)
+    vel = smooth(np.gradient(c.pel[:, :2], axis=0) / c.dt, 0.4 / c.dt)
+    sp = np.linalg.norm(vel, axis=1) / c.leg
+    u = vel / np.maximum(np.linalg.norm(vel, axis=1, keepdims=True), 1e-9)
+    left = unit(np.stack([(c.hipL - c.hipR)[:, 0], (c.hipL - c.hipR)[:, 1]], axis=1))
+    face = np.stack([left[:, 1], -left[:, 0]], axis=1)
+    across = np.sum(u * left, axis=1)
+    best = None
+    for sign in (1.0, -1.0):
+        lead = c.anL if sign > 0 else c.anR
+        sig = smooth((np.sum((lead[:, :2] - c.pel[:, :2]) * left, axis=1) * sign)[:, None], 0.03 / c.dt)[:, 0]
+        ok = (sp > 0.3) & (across * sign > 0.8)
+        peaks = [i for i in range(max(i0, 2), i1 - 1) if sig[i] >= sig[i - 1] and sig[i] > sig[i + 1] and ok[i]]
+        keep = []
+        for p in peaks:
+            if keep and p - keep[-1] < 0.35 / c.dt:
+                if sig[p] > sig[keep[-1]]: keep[-1] = p
+            else: keep.append(p)
+        for a, b in zip(keep, keep[1:]):
+            secs = (b - a) * c.dt
+            if secs < 0.5 or secs > 2.2 or not ok[a:b].all() or np.dot(face[a], face[b]) < math.cos(math.radians(12)): continue
+            head = face[a:b + 1].mean(axis=0); head /= np.linalg.norm(head)
+            v = (c.pel[b, :2] - c.pel[a, :2]) / (b - a)
+            t = table(c, a, b + 1, head, c.pel[a, :2] + np.outer(np.arange(b - a + 1), v))
+            miss = float(np.abs(t[-1, POS] - t[0, POS]).mean())
+            if best is None or miss < best[0]: best = (miss, t, float(np.linalg.norm(c.pel[b, :2] - c.pel[a, :2]) / c.leg), secs, a, sign)
+    if best is None: raise SystemExit("no whole sideways stride found between %.1f and %.1f s" % (lo, hi))
+    miss, t, dist, secs, a, sign = best
+    n = max(int(round(secs * FPS)), 8)
+    t = resample(t, n + 1)
+    t = t[:-1] - np.outer(np.arange(n) / n, t[-1] - t[0])
+    t[:, 34] = 0; t[:, 35] = sign * dist / n
+    if sign < 0: t = mirror(t)
     return t, dist, secs, a * c.dt, miss
 
 
@@ -265,6 +310,14 @@ def build(folder, spec, out):
         if not ln: continue
         name, kind, clip, lo, hi = ln[0], ln[1], ln[2], float(ln[3]), float(ln[4])
         c = measure(find(folder, clip)); bias = flat_foot(c)
+        if kind == "side":
+            t, dist, secs, at, miss = side_cycle(c, lo, hi)
+            print("%-10s %s  sideways stride %.2f s from %.2f s, %d tics, %.2f legs, misfit %.3f" % (name, clip, secs, at, len(t), dist, miss))
+            for nm, tt in ((name + "l", t), (name + "r", mirror(t))):
+                tt = fix_units(tt.copy(), bias)
+                lines.append("clip %s %d 1 %.4f %s" % (nm, len(tt), dist, clip))
+                for row in tt: lines.append(" ".join(("%.3f" % v).rstrip("0").rstrip(".") if abs(v) >= 0.0005 else "0" for v in row))
+            continue
         if kind == "cycle":
             t, dist, secs, at, miss = cycle(c, lo, hi)
             print("%-10s %s  stride %.2f s from %.2f s, %d tics, %.2f legs, misfit %.3f" % (name, clip, secs, at, len(t), dist, miss))

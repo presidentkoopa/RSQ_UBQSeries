@@ -1,6 +1,7 @@
 # The companion's captured moves: which clip, and which seconds of it. bvh2moves.py reads this.
 # name    kind    clip     from  to (seconds)
 #   cycle: the cleanest whole stride between those seconds, made to loop, played by how far he has gone
+#   side:  the same for a sideways stride; writes <name>l (to his left) and <name>r (its mirror)
 #   loop:  those seconds on the spot, made to loop          once: those seconds, played through one time
 # Clips are the Carnegie Mellon database's own numbers (subject_motion); its index says what each is.
 ready     loop    140_06   10.0  13.0     # "Idle": standing ready, knees a little bent
@@ -8,6 +9,7 @@ walk      cycle   16_15    0.8   3.6      # "walk"
 run       cycle   127_06   0.2   1.4      # "Run" (action adventure set)
 crouch    cycle   136_09   3.5   9.0      # "Walk Crouched"
 back      cycle   136_25   3.0   12.0     # "Normal Walk Backwards"
+side      side    69_42    2.0   42.0     # "walk sideways and turn (repeated)": makes sidel, and sider by mirroring it
 roll      once    127_23   0.6   1.9      # "Run Dive Over Roll Run": the dive and the roll, to his feet
 rise      once    140_01   3.0   5.3      # "Get Up Face Down": its end, from all fours to standing
 duck      once    139_09   1.6   4.6      # "Ducking"
