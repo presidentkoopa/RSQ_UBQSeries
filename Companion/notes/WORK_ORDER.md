@@ -69,7 +69,16 @@ Each mod is read properly first (its README and the code that does the thing), t
 |---|---|---|
 | F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 15:00, branch `companion-hook`, NOT TESTED. Not yet: his own hook-and-kick on a monster |
 | F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | PART: the shield that turns a shot back, CODED 15:25, branch `companion-shield`, NOT TESTED. Not yet: bullets, a bash, the saw thrown |
-| F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 15:10, branch `companion-grenades`, NOT TESTED. No throwing move yet (a captured throw is wanted) |
+| F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 15:10, branch `companion-grenades`, NOT TESTED. His throw is the filmed one since 15:45 (`companion-moves` merged in) |
 | F4 | Saber: a blade of his own; he bats a missile back | |
 | F5 | Melee: fists, a headlock held for your shot, an uppercut that sets up yours | |
 | F6 | Whip, Gadgets, Distance Grab: read, then decide | |
+
+## G. Moves (his word, 14:52: "Lets pause here and get that throwing move in. What about slashing and whip cracking? Or melee")
+| # | Item | Status |
+|---|---|---|
+| G1 | A captured throw, and his grenade thrown with it | CODED 15:45, branches `companion-moves` and `companion-grenades`, NOT TESTED |
+| G2 | Captured: a punch, a kick, two sword cuts, a whip's crack (a fishing cast: the database has no whip), a wave. In his table, and his left arm can play any of them with a gun in his right | CODED 15:40, branch `companion-moves`, NOT TESTED. Nothing uses them yet but the throw |
+| G3 | Melee that uses them: a left jab and a kick at a monster on top of him, alongside the gun butt | |
+| G4 | A blade in his left hand that uses `slash` and `cut` (RSQ Saber's own saber) | |
+| G5 | A whip that uses `crack` (RSQ Whip's own whip) | |
