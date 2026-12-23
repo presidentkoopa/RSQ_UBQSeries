@@ -48,7 +48,7 @@ class champion_BaseController : thinker
 	private transient bool ldClsGot;
 	bool LdHas()
 		{
-		if (!ldClsGot) { ldClsGot = true; Name n = ld_token2; class<Inventory> c = n; ldCls = c; }
+		if (!ldClsGot) { ldClsGot = true; Name ldn = ld_token2; class<Inventory> ldc = ldn; ldCls = ldc; }
 		if (!ldCls || !champion) return false;
 		let tk = champion.FindInventory(ldCls);
 		return tk && tk.Amount > 0;

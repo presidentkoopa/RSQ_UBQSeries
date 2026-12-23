@@ -382,7 +382,7 @@ class champion_Handler : EventHandler
 			{
 			pbGot = true;
 			static const Name PBN[] = { 'champion_PersistentInfo', 'LDLegendaryMonsterTransformed', 'champion_DarkGreenToken', 'champion_WhiteToken', 'champion_CloneToken', 'champion_YellowToken', 'champion_TitanToken' };
-			for (int k = 0; k < 7; k++) { class<Inventory> c = PBN[k]; pbC[k] = c; }
+			for (int k = 0; k < 7; k++) { class<Inventory> pcl = PBN[k]; pbC[k] = pcl; }
 			}
 		int bits = 0;
 		for (Inventory it = a.Inv; it; it = it.Inv)
