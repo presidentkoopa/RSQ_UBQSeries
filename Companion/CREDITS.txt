@@ -55,6 +55,10 @@ THE MARK ON A MONSTER YOU GIVE HIM (sprites/RQCM*, RQCN*; the THAT ONE order's i
   RSQ ShieldSaw's lock diamond, the series' own (ShieldSaw/sprites SSQR*, SSQC*; see ShieldSaw/CREDITS.txt), copied
   as it is and shown in his colour.
 
+HIS HOOK (zscript/rsqco/hook.zs)
+  Nothing of it is in this pack: the claw's pictures, the chain's link, its colour and its sounds are RSQ Grapple's
+  (jpalomo's claw and link; see Grapple/CREDITS.txt), used by name when RSQ Grapple is loaded.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2

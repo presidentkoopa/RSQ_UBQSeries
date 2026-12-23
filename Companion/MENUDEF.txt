@@ -38,6 +38,8 @@ OptionMenu "RSQCO_Options"
 	Option "He Fights", "rsqco_fight", "OnOff"
 	// tip: A thin line of light from his gun to what he is aiming at, so you always know what he is about to shoot.
 	Option "His Laser", "rsqco_laser", "OnOff"
+	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
+	Option "His Hook", "rsqco_hook", "OnOff"
 	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
