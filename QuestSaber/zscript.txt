@@ -257,6 +257,37 @@ class UBQS_Data
 	{
 		UBQS_FX.Fx(at, 'UXGL', 1, life, sc, a, rgb, 0.9);
 	}
+	// THE TRAILS, TWO WAYS (owner 2026-12-23, his card on the code read's step 4, "trails as particles": "Build both, I
+	// compare"). Trails (ubqs_trail_specks):
+	//   Specks (the default): each blob of a swing's trail and of a bolt's trail is ONE OF THE ENGINE'S OWN PARTICLES,
+	//       wearing the same glow picture (UXGL) in the blade's color, added to the picture as the glow is, as big, as
+	//       bright and as long-lived as the glow, fading out evenly and shrinking a tenth a tic. No actor is made for
+	//       it: nothing to spawn, tick and destroy (the code read counted trails as the most objects this mod makes).
+	//       It keeps the world's time, not real time: in slow motion a speck fades slowly with the world.
+	//   Glows: the blobs as they were, an effect actor each (Glow, above).
+	// The laser line of a lock, the cuts and the sparks are not trails: they are glows whatever this says.
+	// Written 2026-12-23, not built, not run: how alike the two look is for his eye.
+	static play void TrailGlow(Vector3 at, int rgb, double sc, double a, int life)
+	{
+		if (!ubqs_trail_specks) { Glow(at, rgb, sc, a, life); return; }
+		FSpawnParticleParams p;
+		p.color1 = rgb;
+		p.texture = TexMan.CheckForTexture("UXGLA0", TexMan.Type_Sprite);
+		p.style = STYLE_Add;
+		p.flags = SPF_FULLBRIGHT;
+		p.lifetime = max(1, life);
+		p.size = 64.0 * sc;                  // the glow picture is 64 across, drawn at sc
+		p.sizestep = -p.size * 0.1;          // the glow shrinks to 0.9 of itself a tic
+		p.pos = at;
+		p.vel = (0, 0, 0);
+		p.accel = (0, 0, 0);
+		p.startalpha = a;
+		p.fadestep = a / max(1, life);       // the glow's own fade: evenly to nothing over its life
+		p.startroll = 0;
+		p.rollvel = 0;
+		p.rollacc = 0;
+		level.SpawnParticle(p);
+	}
 }
 
 // ---- A LIGHT ---------------------------------------------------------------------------------------------
@@ -354,8 +385,8 @@ class UBQS_Bolt : FastProjectile
 		// THE BOLT: a hot core where it is and a trail of its colour behind -- CombatFX glows, a few a tic
 		Vector3 step = level.Vec3Diff(from, pos);
 		int n = clamp(int(step.Length() / 14.0), 1, 4);
-		for (int i = 0; i < n; i++) UBQS_Data.Glow(from + step * ((i + 0.5) / n), rgb, 0.075, 0.7, 5);
-		UBQS_Data.Glow(pos, UBQS_Data.Mix(rgb, 0xFFFFFF, 0.6), 0.045, 1.0, 2);
+		for (int i = 0; i < n; i++) UBQS_Data.TrailGlow(from + step * ((i + 0.5) / n), rgb, 0.075, 0.7, 5);
+		UBQS_Data.TrailGlow(pos, UBQS_Data.Mix(rgb, 0xFFFFFF, 0.6), 0.045, 1.0, 2);
 	}
 	States
 	{

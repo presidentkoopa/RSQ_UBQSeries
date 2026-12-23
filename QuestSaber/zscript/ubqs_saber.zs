@@ -1569,8 +1569,8 @@ class UBQS_SaberBase : Weapon abstract
 			double s = (i + 0.5) / steps;
 			Vector3 b = lastBase + (base - lastBase) * s;
 			Vector3 e = lastTip + (tip - lastTip) * s;
-			UBQS_Data.Glow(b + (e - b) * 0.6, rgb, 0.10, 0.4, life);
-			UBQS_Data.Glow(b + (e - b) * 0.95, rgb, 0.12, 0.5, life);
+			UBQS_Data.TrailGlow(b + (e - b) * 0.6, rgb, 0.10, 0.4, life);     // (specks or glows: zscript.txt TrailGlow)
+			UBQS_Data.TrailGlow(b + (e - b) * 0.95, rgb, 0.12, 0.5, life);
 		}
 	}
 

@@ -90,6 +90,11 @@ OptionValue "UBQS_HitStop"
 	6, "Heavy"
 }
 // ubqs_lights: lights per blade (0 none, 1 one: Quest, 2, 3: PC)
+OptionValue "UBQS_Trails"
+{
+	1, "Specks"
+	0, "Glows"
+}
 OptionValue "UBQS_Lights"
 {
 	0, "Off"
@@ -177,6 +182,8 @@ OptionMenu "UBQS_Test"
 	Option "Blade Light", "ubqs_lights", "UBQS_Lights"
 	// tip: The off blade casts its own dynamic light.
 	Option "Off Blade Light", "ubqs_lights_offhand", "OnOff"
+	// tip: How a swing's trail and a bolt's trail are drawn. Specks are the engine's own particles. Glows is the old way. Compare them.
+	Option "Trails", "ubqs_trail_specks", "UBQS_Trails"
 	StaticText " "
 	StaticText "Fighting", "Gold"
 	// tip: How fast the blade must travel to cut.

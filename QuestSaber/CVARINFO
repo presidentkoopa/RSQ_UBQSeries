@@ -31,6 +31,7 @@ user  float  ubqs_size          = 1.3;    // main blade length. FIVE VALUES EXIS
                                           // value between two of them silently becomes one of them.
 user  int    ubqs_color_off     = 2;      // off blade
 user  float  ubqs_size_off      = 1.3;   // off blade length; -1 the same as the main hand
+nosave bool ubqs_trail_specks  = true;   // Trails (owner 2026-12-23, "Build both, I compare"): 1 Specks, a swing's and a bolt's trail as the engine's own particles (no actors); 0 Glows, as they were (zscript.txt TrailGlow)
 user  bool   ubqs_lights_offhand = true;  // NEW. The off blade's own dynamic light. It replaces the
                                           // hand-distance merge that used to decide this for you:
                                           // "only the main hand's light when your blades are close

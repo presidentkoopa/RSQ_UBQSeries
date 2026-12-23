@@ -93,7 +93,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Test and Debug | (page) | Fine tuning: the second saber and its blade, swing and block feel, Force gestures, raw numbers and the debug view. |
 | Reset All | (button) | Puts every RSQ Saber setting back to its default. Asks first. |
 
-<details><summary>RSQ Saber: Test And Debug (30 rows)</summary>
+<details><summary>RSQ Saber: Test And Debug (32 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -110,6 +110,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Off Length | 99 cm | The off blade's length, or the same as the main blade. |
 | Blade Light | High | How many dynamic lights each blade casts. |
 | Off Blade Light | On | The off blade casts its own dynamic light. |
+| Trails | Specks | How a swing's trail and a bolt's trail are drawn. Specks are the engine's own particles. Glows is the old way. Compare them. |
 | **Fighting** | | |
 | Swing to Cut | 8 (3 to 20) | How fast the blade must travel to cut. |
 | Turned Shots Go | Your Aim | Where a turned shot goes. |
