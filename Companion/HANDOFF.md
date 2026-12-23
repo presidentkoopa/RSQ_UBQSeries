@@ -1,0 +1,82 @@
+# HANDOFF: RSQ Companion, 2026-12-23 04:10. Stage 0 done on the rig. No pack yet. Not tested in a headset
+
+A second marine for stock QuestZDoom 17.3. The brief is RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`;
+the evidence is `11_COMPANION.md` beside it. This file is the current state and replaces the brief as what a lane
+reads first. One file, overwritten each session.
+
+## His words (2026-12-23)
+- "Faux local Co-Op with a fellow 3d Space Marine." "target pcvr i9 9900kf 3080ti." "QZD for now."
+- "a PoC companion, someone i expect to be reliable across any map"
+- 03:34, when told a lane would build it: "re read your own damn handoff we're stayin together! set reminders every
+  few mintues to get started and stay on target, e:\doomwork has doom2.wad"
+- On dying: "sure, let's say that it partakes in the RSQ Series, it can go DOWN and be revived by looking for its
+  target, or if we get to it and press use before time is up? this might requre a slight new adjsutment ot how DOWN
+  works but we can get there later"
+
+**DOWN is RSQ SlowMo's** (`SlowMo/zscript/rsqsm/down.zs`, `design/NEAR_DEATH.md`, `design/DOWN_LIVES_MINIBOSS_TIERS.md`;
+asked by name through `RSQSM_Service`: "down", "down.hold", "down.target"). The companion's DOWN is Stage 3, not now:
+it goes down instead of dying; it gets up when its target (what downed it) is dealt with, or when the player reaches
+it and presses Use before the time is up. Read those three files before designing it; do not change SlowMo without
+asking him.
+
+## Calls made without his word, each easy to undo. He has not confirmed them
+- **Home:** folder `Companion/`, pack `RSQ_Companion.pk3`, prefix `RSQCO_` / `rsqco_`. He was shown these and said
+  "get started". No row in `WHO_OWNS_WHAT.md` and no entry in `tools/build_all.py` yet.
+- **Branch:** `companion-not-tested`, made by this lane. The series skill says never make a branch; his rule of
+  2026-12-21 says untested work is pushed to a branch, and the repo already has `avatar-armlayer-vanilla-not-tested`.
+  Nothing here touches `main`.
+
+## The rig, as brought up in this session
+- `doom2.wad` is his: `E:\DOOMWork\doom2.wad`, 14,604,584 bytes, md5 `25e1459ca71d321525f84628f45ca8cd`, copied
+  through the device bridge (read-only access to `E:\DOOMWork`). It is not in the repo. `doom.wad` was not found in
+  the part of that folder the search covered; the `WADs/` sets that need it are not usable yet. Ask him.
+- Engine: `tools/rig/bin` copied to a scratch folder with `tools/rig/PINS` beside it. `qz: engine OK` on every run.
+- `Companion/tools/rigrun.sh <name> <secs> "<console script>" <pk3...>`: one headless run; FAIL on a non-zero exit
+  or any script error. **Give every pack by its full path**: the launcher changes folder first, and a missing
+  `-file` is dropped without a word.
+- Speed: all 32 maps of doom2, loaded one after another with a probe, in 29 seconds.
+- `vm_jit` is off on the rig. That says nothing about his PC build (still open: type `vm_jit` in his console).
+
+## Stage 0: what the engine answered (`Companion/tools/stage0a`, `stage0b`; logs were read, not kept)
+| # | Question | Answer on the rig |
+|---|---|---|
+| N1 | Do VUOS 0.4.0 and zdoom-pathfinding load on 17.3? | Yes, each alone and both together, to MAP01. VUOS made 3 objectives on MAP01. The pathfinding library prints 5 script warnings |
+| N3 | Do Doom-format lines hold ZDoom specials at run time? | Yes. MAP01: `Door_Open` 11, `Door_Raise` 12, `Plat_DownWaitUpStayLip` 206, `Exit_Normal` 243, with args |
+| N4 | What is in the `Monster` bundle? | SOLID SHOOTABLE COUNTKILL ISMONSTER CANPUSHWALLS CANUSEWALLS ACTIVATEMCROSS CANPASS. A plain Actor has none |
+| N5 | Does an imp go for a FRIENDLY actor that has not hurt it? | **No.** 8 seconds in plain sight, player on notarget: target stays none |
+| N6 | Does ISMONSTER change that? | No. So leave ISMONSTER off: it keeps the companion out of other mods' monster scans |
+| N7 | Whose keys does a locked door ask for? | **The activator's.** Run by a keyless actor: refused, even when the player holds the key. Run with the player's pawn as activator: opens. The lock is `args[3]`; `locknumber` was 0 |
+| N8 | A door run again while moving or open? | Returns 0 and changes nothing. `Door.m_Direction` 1 opening, 0 waiting; `m_TopCountdown` counts down |
+| N9 | `WorldLineActivated` on a walk-over teleport? | Fires for the player (type 1). **It also fires for an actor with no ACTIVATEMCROSS (type 4): the engine lets any walker use a teleport line.** Running the Teleport special with the actor as activator also teleports it |
+
+The player's own pawn, read on the rig: DoomPlayer radius 16, height 56, step 24, `+DROPOFF +NOBLOCKMONST
++SLIDESONWALLS +CANPUSHWALLS +FRIENDLY`, no COUNTKILL, no ISMONSTER.
+
+**What that changes in the brief.**
+- "Never trip a line by walking" cannot be done by flags alone (N9). Do it with `WorldLinePreActivated`: when the
+  `Thing` is the companion and the line's family is not on its allowed list, set `ShouldActivate` false. Walking
+  through a teleporter is then simply allowed, which is what following needs.
+- A locked door is run with **the player's pawn as activator**, after the player's `CheckKeys` says yes (N7).
+- Monsters ignore it until it hurts them (N5). Fine for Stage 1. In Stage 3 decide whether it draws fire.
+
+## doom2, all 32 maps: which specials there are (special: lines / of which repeat)
+25,815 lines, 10,507 two-sided, 4,752 sectors; the biggest map is MAP15 with 1,690 lines.
+`Teleport` 70: 439/432 · `Plat_DownWaitUpStayLip` 206: 423/423 · `Door_Raise` 12: 377/376 · `Door_Open` 11: 310/56 ·
+`Door_LockedRaise` 13: 158/45 · 242: 106/11 · 100: 103/0 · `Exit_Normal` 243: 74/0 · 21: 53/4 · 25: 35/0 · 228: 34/1 ·
+112: 19/4 · 44: 13/13 · 241: 11/0 · `Door_Close` 10: 10/2 · 168: 10/9 · 230: 10/9 · `Exit_Secret` 244: 5/0 · the rest
+under 10 each. Doors, lifts and teleports are the three families that matter, and most of them repeat.
+
+## Next, in order. Do not skip ahead
+1. **Stage 1, follow** (brief §5): the actor with its flags set one by one and the player's box; velocity mover;
+   trail with jump crumbs and the lines he used; the one line-use function; the ladder ending in catch-up; exactly
+   one on every map; the `WorldLinePreActivated` guard; `RSQCO` log lines; one menu page.
+2. A test-only walker that moves the player's pawn, so the rig can measure rung 5 per minute per map on doom2.
+3. Add the folder to `tools/build_all.py` and `build_all.sh`, build `RSQ_Companion_Test_1.pk3`, give it to him, stop.
+4. Only after he has worn it: the line graph (Stage 2), then fighting and DOWN (Stage 3), leading (4), the body (5).
+
+## Rules that bind this work
+- A missing file: stop and tell him. No stand-in.
+- No subagents or parallel workers without asking him, with a count and a cost.
+- Commit and push before every reply ends. Say what was pushed and where.
+- Do not edit `Avatar/`, `TacticalRig/`, `SlowMo/`, any weapon set, VUOS, or the pathfinding library's repository.
+- Nothing is done until he has worn it.
