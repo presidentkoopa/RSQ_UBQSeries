@@ -255,6 +255,8 @@ OptionMenu "RSQTHP_Test"
 	Slider "Bits Fly to Me", "rsqgb_kr_magnet", 0.0, 4.0, 0.5, 1
 	// tip: Bits glow, sparkle as they fly to you and pop when you pick them up.
 	Option "Bit Sparkle", "rsqvr_kr_sparkle", "OnOff"
+	// tip: Reward bits lying still are looked at a few times a second, not every tic. They still glow and fly to you.
+	Option "Resting Bits Sleep", "rsqvr_kr_nap", "OnOff"
 	// tip: The LEVEL UP band when you gain a level.
 	Option "Player Level Up", "rsqthp_lvl", "OnOff"
 	// tip: A tag off the gun when a weapon gains a level.

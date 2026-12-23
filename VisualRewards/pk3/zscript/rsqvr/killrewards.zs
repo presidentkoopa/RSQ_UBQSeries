@@ -629,6 +629,53 @@ class RSQ_KRHandler : EventHandler
 	{
 		// FIGHT KILL REWARDS: the last tic a fight ran (FightOn: the Boss's killing blow still counts)
 		if (rsqvr_fkr && FightNow()) fkrSeen = level.maptime + 1;
+		if (napBit.Size() || napReq.Size()) NapTick();
+	}
+
+	// RESTING BITS SLEEP DEEPER (RSQ_KRBit NapAsk / NapDo, above the bits): the parked bits and the tic each is next visited.
+	// Saved: a parked bit in a save must still be visited after the load. Parking is done here, never from a bit's own
+	// tick (the engine's list must not change while it is being walked).
+	const STAT_KRNAP = 24;       // below STAT_FIRST_THINKING (32): never ticked by the engine (words 28, numbers 30, Optimization 25 to 27)
+	Array<Actor> napBit;
+	Array<int> napDue;
+	transient Array<Actor> napReq;
+	transient CVar cvNapOn;
+	void NapRequest(Actor b) { if (b) napReq.Push(b); }
+	static int NapCall(Actor b, int what, int now)
+	{
+		let b1 = RSQ_KRHealthBit(b);  if (b1) return b1.NapDo(what, now);
+		let b2 = RSQ_KRArmorBit(b);   if (b2) return b2.NapDo(what, now);
+		let b3 = RSQ_KRAmmoBit(b);    if (b3) return b3.NapDo(what, now);
+		let b4 = RSQ_KRGoldBit(b);    if (b4) return b4.NapDo(what, now);
+		let b5 = RSQ_KRSteelBit(b);   if (b5) return b5.NapDo(what, now);
+		let b6 = RSQ_KRBatteryBit(b); if (b6) return b6.NapDo(what, now);
+		return 0;
+	}
+	private void NapTick()
+	{
+		if (!cvNapOn) cvNapOn = RSQTHP_CvKeep.Find("rsqvr_kr_nap");
+		bool on = cvNapOn && cvNapOn.GetBool();
+		int now = level.maptime;
+		for (int i = 0; i < napReq.Size(); i++)
+		{
+			Actor b = napReq[i];
+			if (!b || b.bDestroyed) continue;
+			if (!on) { NapCall(b, 2, now); continue; }
+			b.ChangeStatNum(STAT_KRNAP);
+			int due = NapCall(b, 0, now);
+			if (due > 0) { napBit.Push(b); napDue.Push(due); }
+		}
+		napReq.Clear();
+		for (int i = napBit.Size() - 1; i >= 0; i--)
+		{
+			Actor b = napBit[i];
+			int due = -1;
+			if (!b || b.bDestroyed) due = 0;
+			else if (!on) due = NapCall(b, 2, now);
+			else if (now >= napDue[i]) due = NapCall(b, 1, now);
+			if (due == 0) { napBit.Delete(i); napDue.Delete(i); }
+			else if (due > 0) napDue[i] = due;
+		}
 	}
 
 	// a bit bound for a DOWN plate: not picked up by touch, no gravity, through walls
@@ -835,6 +882,81 @@ mixin class RSQ_KRBit
 		else if (!isFrozen() && tics != -1 && --tics <= 0) SetState(CurState.NextState);
 		return true;
 	}
+	// RESTING BITS SLEEP DEEPER (owner's answer 2026-12-23 00:49 EST; codereads/VisualRewards.md step 3; switch rsqvr_kr_nap,
+	// on). A sleeping bit above still had its own tick called every tic to ask the same questions. With the switch on it
+	// is taken off the engine's list altogether (RSQ_KRHandler parks it: STAT_KRNAP, a list the engine never ticks) and the
+	// handler VISITS it instead: when its frame is due to change, when a player could have come within reach, when its
+	// last two seconds begin (the blink is every tic's work: it wakes for it), and at least every 4 tics, so a thing that
+	// moves it (Distance Grab, a blast, a lift) is noticed within a ninth of a second. A visit makes up the tics it sat
+	// out (frames, life) exactly as its sleeping tick would have, then lets it sleep on or puts it back on the engine's
+	// list. It stays where it lies in the map's blocks all the while: touched, searched for and drawn as ever.
+	bool napOn;           // parked: off the engine's list, visited by the handler
+	int napAt;            // the last tic its sleeping tick was run or made up
+	transient bool napAsk;
+	transient CVar cvNap;
+	// (71 below: VanishTick's longer window, BLINK_T 70, and one: nearer its end than this a bit ticks itself. Written as
+	// a number: this is a mixin, and a constant in one is not known to load on QuestZDoom 17.3.)
+	// at the end of a sleeping tic: may the handler park it?
+	void NapAsk()
+	{
+		if (napOn || napAsk) return;
+		if (!cvNap) cvNap = RSQTHP_CvKeep.Find("rsqvr_kr_nap");
+		if (!cvNap || !cvNap.GetBool()) return;
+		if (!cvLife) cvLife = RSQTHP_CvKeep.Find("rsqgb_kr_life");
+		int life = cvLife ? cvLife.GetInt() : 7;
+		if (life > 0 && self is 'RSQ_KRGoldBit') life = max(life, rsqvr_gold_life);
+		if (life > 0 && life * TICRATE - bitLife <= 71 + 4) return;
+		let h = RSQ_KRHandler(EventHandler.Find("RSQ_KRHandler"));
+		if (!h) return;
+		napAsk = true;
+		napAt = level.maptime;
+		h.NapRequest(self);
+	}
+	// the handler's call, at the start of tic `now` (before the thinkers' turn). what 0: parked just now; 1: a visit;
+	// 2: wake at once (the switch went off). Returns the tic of the next visit, or 0: it is back on the engine's list.
+	int NapDo(int what, int now)
+	{
+		napAsk = false;
+		if (what == 0) napOn = true;
+		bool wake = what == 2 || !asleep || Owner || !bSpecial || bankFor != 0 || bNoGravity || DropTime != 0
+			|| !(vel == (0, 0, 0)) || !(pos == sleepPos) || floorz != sleepFloor;
+		if (!wake && now >= lookAt)
+		{
+			int sl = ReachSlack();
+			if (sl <= 0) wake = true; else lookAt = now + sl;
+		}
+		if (!cvLife) cvLife = RSQTHP_CvKeep.Find("rsqgb_kr_life");
+		int life = cvLife ? cvLife.GetInt() : 7;
+		if (life > 0 && self is 'RSQ_KRGoldBit') life = max(life, rsqvr_gold_life);
+		// a bit that sleeps on is made up through this tic; one that wakes ticks this tic itself
+		int upto = wake ? now - 1 : now;
+		if (!wake && life > 0 && life * TICRATE - (bitLife + (upto - napAt)) <= 71) { wake = true; upto = now - 1; }
+		int missed = max(0, upto - napAt);
+		for (int k = 0; k < missed; k++)
+		{
+			// (Dozing's frames, a tic at a time)
+			if (freezetics > 0) freezetics--;
+			else if (!isFrozen() && tics != -1 && --tics <= 0) { SetState(CurState.NextState); if (bDestroyed) return 0; }
+		}
+		if (life > 0)
+		{
+			bitLife += missed;
+			if (bitLife >= life * TICRATE) { Destroy(); return 0; }
+		}
+		napAt = upto;
+		if (wake)
+		{
+			if (what == 2 || !asleep || Owner || !bSpecial || bankFor != 0 || bNoGravity || DropTime != 0
+				|| !(vel == (0, 0, 0)) || !(pos == sleepPos) || floorz != sleepFloor) asleep = false;
+			napOn = false;
+			if (!Owner) ChangeStatNum(Thinker.STAT_DEFAULT);     // (picked up into an inventory, the engine has moved it already)
+			return 0;
+		}
+		int due = min(now + 4, lookAt);
+		if (tics != -1 && freezetics <= 0) due = min(due, now + max(1, tics));
+		if (life > 0) due = min(due, now + max(1, life * TICRATE - bitLife - 71));
+		return max(due, now + 1);
+	}
 	// the tick of a sleeping bit: BitTick's life and vanish (the rest of BitTick finds nothing to do for it)
 	void SleepBitTick()
 	{
@@ -952,7 +1074,7 @@ class RSQ_KRHealthBit : Health
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;        // never left lying because you are full; it heals what it can
 	}
-	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) { SleepBitTick(); if (!bDestroyed) NapAsk(); } return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 	override bool TryPickup(in out Actor toucher)
 	{
 		// the base 25, x its worth over the cap (2026-11-27: Rich Bits removed, F3)
@@ -973,7 +1095,7 @@ class RSQ_KRArmorBit : BasicArmorBonus
 		Armor.SaveAmount 10;
 		Armor.MaxSaveAmount 250;
 	}
-	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) { SleepBitTick(); if (!bDestroyed) NapAsk(); } return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 	override bool TryPickup(in out Actor toucher)
 	{
 		SaveAmount = 10 * W();
@@ -997,7 +1119,7 @@ class RSQ_KRAmmoBit : Inventory
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;
 	}
-	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) { SleepBitTick(); if (!bDestroyed) NapAsk(); } return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
 	static void AmmoOf(Weapon w, Array<Class<Ammo> > list)
 	{
@@ -1104,7 +1226,7 @@ class RSQ_KRGoldBit : Inventory
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;
 	}
-	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) { SleepBitTick(); if (!bDestroyed) NapAsk(); } return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
 	static bool LogOn() { return rsqvr_gold_log; }
 	static int Value() { return max(0, rsqvr_gold_value); }
@@ -1239,7 +1361,7 @@ class RSQ_KRSteelBit : Inventory
 		Inventory.PickupMessage "";
 		+INVENTORY.ALWAYSPICKUP;
 	}
-	override void Tick() { if (Dozing()) { if (!bDestroyed) SleepBitTick(); return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
+	override void Tick() { if (Dozing()) { if (!bDestroyed) { SleepBitTick(); if (!bDestroyed) NapAsk(); } return; } Vector3 was = pos; Super.Tick(); if (!bDestroyed) { BitTick(); if (!bDestroyed) CanSleep(was); } }
 
 	static bool LogOn() { return rsqvr_steel_log; }
 	static int Value() { return max(0, rsqvr_steel_value); }
