@@ -307,7 +307,7 @@ class RSQCO_Marine : Actor
 	// HIS WEIGHT IN HOW HE MOVES (owner 08:24; the body's side of it is in body.zs). His thinking asks for a speed and used to
 	// have it in one tic, which is what something with no mass does. Now he comes up to it and off it.
 	//   - The speed is on Holden's critically damped spring (RSQCO_Spring). Its half-life going up is HEFT_UP: Doom's own
-	//     marine, the player, gets to half his speed in 7 tics (the engine's friction of 0.90625 a tic), so this one does too.
+	//     marine, the player, gets to half his speed in 7 tics (Doom's friction of 0.90625 a tic: from memory of Doom's source, not checked in 17.3's), so this one does too.
 	//     A filmed man is far slower (Holden fitted 0.63 s to a capture of standing to running), but a man does not cover
 	//     ground like a Doom marine either: he is matched to the player, who is the other marine in the room.
 	//   - He brakes harder than he starts (HEFT_DOWN), or he would run past the place he is stopping at.

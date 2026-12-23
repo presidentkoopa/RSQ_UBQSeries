@@ -118,7 +118,7 @@ systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK
   a half-life: `RSQCO_Spring.Toward`. Every spring here is that one. His "Fitting Code Driven Displacement": a filmed man
   standing to running fits a half-life of 0.63 s.
 - **He gets up to speed and brakes in the MARINE** (`Heft`, between his thinking and the engine's physics): half-life 7 tics
-  up (the Doom player's own, friction 0.90625), 2.5 down. Only his speed has weight; his direction is still at once, or he
+  up (the Doom player's own, friction 0.90625: FROM MEMORY of Doom's source, not checked in 17.3's), 2.5 down. Only his speed has weight; his direction is still at once, or he
   swings wide into the trail's walls. Not in the air, a dodge or DOWN.
 - **Body:** he tips by how hard he speeds up or slows (`LEAN_PER`); a landing, each footfall, a shot and a hit go into
   three springs (`wY`, `wP`, `wR`); `Flinch` from `DamageMobj`. **A change of move is inertialized** (Bollo, GDC 2018; Holden's
