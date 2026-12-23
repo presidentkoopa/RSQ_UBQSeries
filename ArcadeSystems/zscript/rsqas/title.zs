@@ -6,10 +6,19 @@ class RSQAS_Title : EventHandler
 	// THE MENU'S SONG IS OURS (owner 2026-12-23 09:02: "we need to ensure our main menu does not have tis music overwritten by Synthdoom or any other
 	// mod, like the breakroom"): whatever a music mod starts here is put back within a tic, for as long as the title stands. The song that already
 	// plays goes on, so this never starts it over. Every page opened from the title (options, ranking, the demo's staff roll) is on this map too.
-	override void WorldTick()
+	// SILENCE until the splash (2026-12-23 13:18: "scrambled, then black with thre dots ..., then music, our splash screen"): mainmenu.zs says when.
+	ui void Song(RSQAS_Session s)
 	{
-		if (gamestate != GS_TITLELEVEL || !(level.MapName ~== "TITLEMAP")) return;
+		if (!(level.MapName ~== "TITLEMAP")) return;
+		if (s && !s.booted && !s.song) { if (musplaying.name != "") S_ChangeMusic(""); return; }
 		if (!(musplaying.name ~== RSQAS_Roll.SONG)) S_ChangeMusic(RSQAS_Roll.SONG, 0, true);
+	}
+	// the start's first tics, before the menu is up to draw it
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (gamestate != GS_TITLELEVEL || Menu.GetCurrentMenu()) return;
+		let s = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
+		if (s && !s.booted) RSQAS_MainMenu.DrawStart(s.clock);
 	}
 
 	// The title screen is always up on the title map: no "press a key" step. NOT AT ONCE when a menu closes: a new game closes them all and begins only a
@@ -18,6 +27,8 @@ class RSQAS_Title : EventHandler
 	ui int bare;
 	override void UiTick()
 	{
+		let s = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
+		if (gamestate == GS_TITLELEVEL) { Song(s); if (s && !s.booted) s.clock++; }
 		if (gamestate != GS_TITLELEVEL || level.maptime < 8 || Menu.GetCurrentMenu()) { bare = 0; return; }
 		if (++bare > 4) { bare = 0; Menu.SetMenu('MainMenu'); }
 	}

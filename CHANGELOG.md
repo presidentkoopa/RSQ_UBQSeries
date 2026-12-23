@@ -3,6 +3,10 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Arcade Systems: the start (your words, 13:14 and 13:18; loads clean, not run)
+
+- Switched on, the game shows a scrambled screen made of its own letters and monsters, then black with three dots coming up one after another in the middle, then the music and our splash, then the main menu. Silent until the splash. A press skips it. Once a session, as before.
+
 ## 2026-12-23 RSQ Arcade Systems: pool, shot for shot; RSQ Grenade, RSQ Miniboss: the last white-maker effects (your words, 12:01 and 12:05; the shots run on the rig)
 
 - **The whole stick counts now**, not only its way along the cloth. Raise the butt and strike the ball on one side: it curves. Strike down hard: it hops, over another ball or off the table. A ball off the table rolls across the floor, is a foul, and is put back; the eight off the table loses.

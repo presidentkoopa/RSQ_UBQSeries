@@ -45,7 +45,10 @@ class RSQAS_MainMenu : ListMenu
 	int idle;			// tics since the last press; on the menu itself only while it is the one in front
 	bool demo;			// this page (the ranking, the roll) was opened by the demo
 	bool wasDemo;		// the menu has just come back from it
-	const BOOT_END = 120;	// tics the boot screen holds
+	// THE START (owner 2026-12-23 13:18: "scrambled, then black with thre dots appearing in middle in sequence, then music, our splash screen, then main menu"): a board
+	// switched on. Its clock is the session's (title.zs), since the first tics of it come before this menu is up.
+	const SCRAMBLE = 40; const DOTGAP = 14; const DOTS_END = 96;	// the scramble; from one dot to the next; and where the splash and the song begin
+	const BOOT_END = DOTS_END + 120;	// tics till the splash has stood
 	const BOOT_FADE = 14;	// and the tics it takes to go
 
 	override void Init(Menu parent, ListMenuDescriptor desc)
@@ -68,7 +71,8 @@ class RSQAS_MainMenu : ListMenu
 		session = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
 		if (session) { demo = session.demo; session.demo = false; }
 		boot = session && !session.booted && gamestate == GS_TITLELEVEL;		// (never over a game: it takes every press while it stands)
-		if (!boot) age = 200;		// the name types in once a session, after the boot screen
+		if (boot) age = session.clock;
+		else age = 200;		// the name types in once a session, after the boot screen
 	}
 
 	void Add(String s, int k, bool on) { label.Push(s); kind.Push(k); live.Push(on); }
@@ -129,10 +133,11 @@ class RSQAS_MainMenu : ListMenu
 		Super.Ticker();
 		age++;
 		idle++;
+		if (boot && session) { if (age >= DOTS_END) session.song = true; }
 		if (boot || gamestate != GS_TITLELEVEL) idle = 0;
 		if (idle > 10) wasDemo = false;
 		if (idle > DEMO_WAIT && GetClassName() == 'RSQAS_MainMenu') { idle = 0; wasDemo = true; ShowDemo('RSQAS_Ranking'); return; }
-		if (boot && age >= BOOT_END + BOOT_FADE) { boot = false; age = 0; if (session) session.booted = true; }
+		if (boot && age >= BOOT_END + BOOT_FADE) { boot = false; age = 0; if (session) session.booted = session.song = true; }
 		for (int i = 0; i < label.Size(); i++)
 		{
 			double want = (i == sel) ? SLIDE_OUT : 0;
@@ -230,9 +235,28 @@ class RSQAS_MainMenu : ListMenu
 	}
 
 	// THE BOOT SCREEN (render 54): the off-white page, the coin going into the cartridge, the series' name typed in.
+	// the scramble, then the three dots; false once the splash is due
+	static ui bool DrawStart(int t)
+	{
+		if (t >= DOTS_END) return false;
+		int w = Screen.GetWidth(), h = Screen.GetHeight();
+		Screen.Dim(Color(255, 0, 0, 0), 1.0, 0, 0, w, h);
+		if (t < SCRAMBLE)
+		{
+			let tx = TexMan.CheckForTexture(String.Format("graphics/rsqas/title/RQSCR%d.png", (t / 9) % 4), TexMan.Type_Any);
+			if (tx.IsValid()) Screen.DrawTexture(tx, false, 0, 0, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, PW, DTA_DestHeightF, PH);
+			return true;
+		}
+		int side = max(4, h / 64);
+		for (int i = 0; i < 3 && t >= SCRAMBLE + (i + 1) * DOTGAP - 4; i++) Screen.Dim(Color(255, 236, 236, 236), 1.0, w / 2 + (i - 1) * side * 3 - side / 2, h / 2 - side / 2, side, side);
+		return true;
+	}
+
 	ui void DrawBoot()
 	{
-		double a = clamp(1.0 - double(age - BOOT_END) / BOOT_FADE, 0, 1);
+		if (DrawStart(age)) return;
+		int age = self.age - DOTS_END;
+		double a = clamp(1.0 - double(self.age - BOOT_END) / BOOT_FADE, 0, 1);
 		Box(0, 0, PW, PH, Color(255, 0, 0, 0));
 		Box(0, 0, PW, PH, Color(255, 236, 234, 228), a);
 		if (age < 10 || a < 1) return;
@@ -298,7 +322,8 @@ class RSQAS_MainMenu : ListMenu
 // What must outlive a map change but not the session: whether the boot screen has run. And the word from the menu to the page it opens: this is the demo.
 class RSQAS_Session : StaticEventHandler
 {
-	ui bool booted, demo;
+	ui bool booted, demo, song;		// (song: the start has come to the splash, the title's song may play)
+	ui int clock;						// tics since the title first stood
 }
 
 // THE RANKING, from the title: the best five finished routes (run.zs Ranking; a route goes onto it at its tally,
