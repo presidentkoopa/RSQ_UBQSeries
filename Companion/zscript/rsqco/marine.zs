@@ -1460,6 +1460,8 @@ class RSQCO_Marine : Actor
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
+		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
+		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
