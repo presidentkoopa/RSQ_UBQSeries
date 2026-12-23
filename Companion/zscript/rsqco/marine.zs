@@ -550,6 +550,10 @@ class RSQCO_Marine : Actor
 		{
 			Actor g = hand.hot[k];
 			if (g == null) { hand.hot.Delete(k); continue; }
+			// one that is flying AWAY from him is no reason to run (seen on the rig 2026-12-23: he dived from his own
+			// grenade as it left his hand, 17 units off). If it comes back, or stops near him, it counts again.
+			Vector2 gone = g.pos.xy - pos.xy;
+			if (g.vel.xy.Length() > 4.0 && (g.vel.x * gone.x + g.vel.y * gone.y) > 0) continue;
 			double far = Distance2D(g);
 			if (far < near && abs(g.pos.z - pos.z) < 128.0) { near = far; worst = g; }
 		}
@@ -877,7 +881,9 @@ class RSQCO_Marine : Actor
 		// He keeps a monster he can no longer see for FORGET tics, facing where he last saw it, and then lets it go. That is
 		// Valve's number for a companion who is following (Source SDK 2013, ai_behavior_follow.cpp: enemies unseen for 5.0 s
 		// are forgotten). He still never hurts what he cannot see: Fight() checks his sight before every shot.
-		if (best != null && best != foe && TandemFirst(best) > 0) { nTandem++; Say(String.Format("TANDEM %s is in the air by your hand: his first", best.GetClassName())); }
+		// (said once for each time a monster is thrown up, whether or not it was already his)
+		if (best != null && TandemFirst(best) > 0) { if (best != tdLast) { tdLast = best; nTandem++; Say(String.Format("TANDEM %s is in the air by your hand: his first", best.GetClassName())); } }
+		else tdLast = null;
 		if (best != null) { foe = best; foeSeen = level.maptime; foeAt = best.pos; }
 		else if (foe == null || !Hostile(foe) || level.maptime - foeSeen > FORGET) foe = null;
 	}

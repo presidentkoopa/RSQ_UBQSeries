@@ -11,7 +11,7 @@ version "4.14"
 class RSQCO_Check2 : EventHandler
 {
 	int scene, t0;
-	Actor ma, mb;
+	Actor ma, mb, held;
 	class<Ammo> kind;
 	int per;
 
@@ -53,7 +53,7 @@ class RSQCO_Check2 : EventHandler
 			if (scene >= 10)
 			{
 				Vector3 where = ck.Spot(0, 70);
-				if (scene == 11) where = ck.Spot(-100, 70);
+				if (scene == 11) where = ck.Spot(-40, 70);
 				if (scene == 13) where = ck.Spot(-40, 70);
 				if (scene == 17) where = ck.Spot(-150, 0);
 				ck.Reset(m, pmo, where, scene != 11 && scene != 17);
@@ -78,7 +78,7 @@ class RSQCO_Check2 : EventHandler
 		// ---- 11: the saw (rsqco_gun 0): a pinky that cannot move 160 off; he goes in and cuts
 		if (scene == 11)
 		{
-			if (k == 5) { ma = ck.Put("Demon", ck.Spot(60, 70), m, 4000, true); ck.shots0 = m.nShots; }
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(-140, 70), m, 4000, true); ck.shots0 = m.nShots; }      // (on his own side of your line of fire: he will not cross that)
 			if (k > 5 && k % 35 == 0 && ma != null)
 				Console.Printf("CK 11 tic %d: gun %s; the pinky is %d from him with %d health; shots %d", k, gun, m.Distance2D(ma), ma.health, m.nShots - ck.shots0);
 		}
@@ -133,7 +133,14 @@ class RSQCO_Check2 : EventHandler
 		// ---- 17: RSQ Grapple is told your hook has fired; he is 205 from you and told there is no walking to you
 		if (scene == 17)
 		{
-			if (k == 20) { let g = RSQGR_Core.Get(); if (g != null) g.Event(0, "fire"); Console.Printf("CK 17 the grapple's record: your hook fired at tic %d (%s)", now, g != null ? "told" : "NO CORE"); }
+			if (k == 20)
+			{
+				m.SetOrigin(ck.Spot(-150, 0), false);                   // (he has walked to you since the scene began: back he goes, 205 off)
+				m.vel = (0, 0, 0);
+				let g = RSQGR_Core.Get();
+				if (g != null) g.Event(0, "fire");
+				Console.Printf("CK 17 the grapple's record: your hook fired at tic %d (%s)", now, g != null ? "told" : "NO CORE");
+			}
 			if (k >= 20 && k <= 80) m.directOk = false;
 			if (k >= 15 && k % 10 == 0 && k < 220)
 				Console.Printf("CK 17 tic %d: he is %d from you, hook phase %d, hooks done %d, claws in the map %d, links %d", k, m.Distance2D(pmo), m.hookPhase, m.nHook, Count("RSQCO_Claw"), Count("RSQGR_Link"));
@@ -185,15 +192,12 @@ class RSQCO_Check2 : EventHandler
 				ma.vel.z = 16;
 				Console.Printf("CK 20 tic %d: the far pinky is kicked by you (RSQ Grapple's record: %s)", k, g != null ? "set" : "NO CORE");
 			}
-			if (k == 270 && m.foe != null)
-			{
-				let hl = RSQML_Headlock.Get();
-				if (hl != null) hl.collar[0] = m.foe;
-				Console.Printf("CK 20 tic %d: the %s pinky, the one he is shooting, is in your headlock (%s)", k, m.foe == ma ? "far" : "near", hl != null ? "set" : "NO HEADLOCK");
-			}
-			if (k == 330) { let hl = RSQML_Headlock.Get(); if (hl != null) hl.collar[0] = null; Console.Printf("CK 20 tic %d: let go", k); }
+			if (k == 270 && m.foe != null) { held = m.foe; Console.Printf("CK 20 tic %d: the %s pinky, the one he is shooting, is put in your headlock", k, m.foe == ma ? "far" : "near"); }
+			// (RSQ Melee lets go of a hold your hand is not making, every tic: so it is set again every tic, after its turn)
+			if (k >= 270 && k < 330 && held != null) { let hl = RSQML_Headlock.Get(); if (hl != null) hl.collar[0] = held; }
+			if (k == 330) { let hl = RSQML_Headlock.Get(); if (hl != null) hl.collar[0] = null; held = null; Console.Printf("CK 20 tic %d: let go", k); }
 			if (k >= 60 && k % 5 == 0 && k < 400)
-				Console.Printf("CK 20 tic %d: his foe is the %s one; the far one is %.0f off the floor; tandems %d; shots %d", k, m.foe == ma ? "far" : m.foe == mb ? "near" : "NO", ma != null ? ma.pos.z - ma.floorz : 0, m.nTandem, m.nShots);
+				Console.Printf("CK 20 tic %d: his foe is the %s one; the far one is %.0f off the floor, in the air by you %.0f; held: far %d near %d; tandems %d; shots %d", k, m.foe == ma ? "far" : m.foe == mb ? "near" : "NO", ma != null ? ma.pos.z - ma.floorz : 0, m.TandemFirst(ma), m.TandemHeld(ma), m.TandemHeld(mb), m.nTandem, m.nShots);
 		}
 	}
 }

@@ -30,6 +30,7 @@ extend class RSQCO_Marine
 	transient bool tdAsked;
 	transient CVar cvTandem;
 	int nTandem;
+	Actor tdLast;                   // the one last said to be in the air by your hand
 
 	bool TandemOn()
 	{

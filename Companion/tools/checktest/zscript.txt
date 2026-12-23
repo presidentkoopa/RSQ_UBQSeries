@@ -101,6 +101,7 @@ class RSQCO_Check : EventHandler
 		m.foe = null;
 		m.angle = atan2(-f.y, -f.x);
 		m.orderTic = -100;
+		m.hurtTic = 0;
 		if (stay) m.Order(RSQCO_Marine.O_STAY, where);
 		else m.Order(RSQCO_Marine.O_COME, where);
 		pmo.health = 100;
