@@ -277,6 +277,86 @@ class champion_Handler : EventHandler
 	override void WorldTick()
 		{
 		if (level.maptime % TICRATE == 1) champion_ReadOptions(false);
+		if (ldqMo.Size()) LdPass();
+		}
+
+	// LEGENDARIES IN ONE PASS (RSQ, work order item 3; codereads/Miniboss.md step 2). His champion_LDoomDelayer was one
+	// thinker on every counting monster, asking "has LegenDoom made you legendary yet?" each tic for 3 seconds (for the
+	// whole map with LegenDoom's Legendaries Over Time). The watchers are rows here and the question is asked in ONE loop
+	// a tic. It works the same with LegenDoom 3.0 loaded and with the built-in Lite: both are seen by the token, as before.
+	//   WHEN   his watcher looked in the thinkers' turn of tics t0 .. t0+105 (t0 = the later of its spawn tic and tic 3).
+	//          The engine calls WorldTick BEFORE the thinkers' turn, so this pass looks at the start of tics t0+1 ..
+	//          t0+106: it sees everything his look saw, and makes the Champion at most one tic later than he did.
+	//   WHAT   the same: the record given and set whenever the token is there, the controller made once (LDQ_GIVEN),
+	//          the row dropped once given, once the monster is gone, or after its 106 looks; never dropped with
+	//          Legendaries Over Time (his watcher stayed too), but for a monster that is gone (his did nothing then).
+	//   SAVES  the rows are in the save with this handler. A watcher in an OLDER save hands itself to LdAdd (delayer.txt).
+	const LDQ_COLOURS = 1; const LDQ_ICONS = 2; const LDQ_PARTICLES = 4; const LDQ_BUNDLES = 8;
+	const LDQ_DORMANT = 16; const LDQ_BOOST = 32; const LDQ_ADDITIVE = 64; const LDQ_GIVEN = 128;
+	Array<Actor> ldqMo;
+	Array<class<Thinker> > ldqCol;
+	Array<int> ldqId, ldqFlags, ldqMutCh, ldqMut, ldqT0;
+	Array<double> ldqScale, ldqAlpha;
+	transient class<Inventory> ldqTok;
+	transient bool ldqTokGot;
+
+	void LdAdd(Actor mo, class<Thinker> col, int id, int flags, int mutCh, int mut, double iscale, double ialpha, int born)
+		{
+		if (!mo || !col) return;
+		ldqMo.Push(mo); ldqCol.Push(col); ldqId.Push(id); ldqFlags.Push(flags); ldqMutCh.Push(mutCh); ldqMut.Push(mut);
+		ldqScale.Push(iscale); ldqAlpha.Push(ialpha);
+		ldqT0.Push(max(born, 3));
+		}
+
+	private void LdDrop(int k)
+		{
+		ldqMo.Delete(k); ldqCol.Delete(k); ldqId.Delete(k); ldqFlags.Delete(k); ldqMutCh.Delete(k); ldqMut.Delete(k);
+		ldqScale.Delete(k); ldqAlpha.Delete(k); ldqT0.Delete(k);
+		}
+
+	private void LdPass()
+		{
+		if (!ldqTokGot) { ldqTokGot = true; string ldtoken = "LDLegendaryMonsterToken"; ldqTok = ldtoken; }
+		int now = level.time;
+		for (int k = 0; k < ldqMo.Size(); k++)
+			{
+			if (now <= ldqT0[k]) continue;                    // his first look was in tic t0's own turn: seen from t0+1
+			Actor mo = ldqMo[k];
+			int lf = ldqFlags[k];
+			if (mo && ldqTok && mo.CountInv(ldqTok))
+				{
+				mo.A_GiveInventory("champion_PersistentInfo");
+				let info = champion_PersistentInfo(mo.FindInventory("champion_PersistentInfo"));
+				if (info)
+					{
+					info.c = ldqCol[k];
+					info.i = ldqId[k];
+					}
+				// (his watcher made a controller here every look, given or not: one made after the first had no monster,
+				// did nothing and removed itself on its first tic (baseclass.txt Tick). Only the one that counts is made.)
+				champion_BaseController controller = null;
+				if ((lf & LDQ_GIVEN) == 0) controller = champion_BaseController(new(ldqCol[k]));
+				if (controller)
+					{
+					controller.champion       = mo;
+					controller.colours        = (lf & LDQ_COLOURS) != 0;
+					controller.icons          = (lf & LDQ_ICONS) != 0;
+					controller.particles      = (lf & LDQ_PARTICLES) != 0;
+					controller.bundles        = (lf & LDQ_BUNDLES) != 0;
+					controller.mutationchance = ldqMutCh[k];
+					controller.mutation       = ldqMut[k];
+					controller.legend         = true;
+					controller.ld_dormant     = (lf & LDQ_DORMANT) != 0;
+					controller.ld_boost       = (lf & LDQ_BOOST) != 0;
+					controller.icon_scale     = ldqScale[k];
+					controller.icon_alpha     = ldqAlpha[k];
+					lf |= LDQ_GIVEN;
+					ldqFlags[k] = lf;
+					}
+				}
+			if ((lf & LDQ_ADDITIVE) != 0) { if (!mo) { LdDrop(k); k--; } continue; }
+			if ((lf & LDQ_GIVEN) != 0 || !mo || now - ldqT0[k] >= 106) { LdDrop(k); k--; }
+			}
 		}
 
 	// the weights and the forced type, folded into one number that changes when any of them does
@@ -565,27 +645,13 @@ class champion_Handler : EventHandler
 				if(champion_WeightedColours.Size() > 0)
 					{
 					int i = random(0,champion_WeightedColours.Size()-1);
-					let delayer = new("champion_LDoomDelayer");
-					if(delayer)
-						{
-						delayer.holder 			= e.Thing;
-						delayer.champColor		= champion_WeightedColours[i];
-						delayer.controllerID	= champion_ControllerID(champion_WeightedColours[i].GetClassName());
-						
-						delayer.colours			= colours;
-						delayer.icons 			= icons;
-						delayer.particles 		= particles;
-						delayer.bundles 		= bundles;
-						delayer.mutationchance 	= mutationchance;
-						//delayer.mutation		= -1;
-						delayer.ld_dormant		= ld_dormant;
-						delayer.ld_boost 		= ld_boost;
-						delayer.ld_additive		= ld_additive;
-						
-						delayer.icon_scale		= icon_scale;
-						delayer.icon_alpha		= icon_alpha;
-						delayer.mutation 		= champion_doMutation(e.Thing, champion_WeightedColours[i]);
-						}
+					// RSQ (work order item 3, "legendaries in one pass"): his watcher object (champion_LDoomDelayer, one
+					// thinker a monster) is a row in this handler's list now, walked once a tic by LdPass below. The same
+					// draws in the same order (the color above, the mutation here), the same settings kept as they stand now.
+					int lf = (colours ? LDQ_COLOURS : 0) | (icons ? LDQ_ICONS : 0) | (particles ? LDQ_PARTICLES : 0) | (bundles ? LDQ_BUNDLES : 0)
+						| (ld_dormant ? LDQ_DORMANT : 0) | (ld_boost ? LDQ_BOOST : 0) | (ld_additive ? LDQ_ADDITIVE : 0);
+					LdAdd(e.Thing, champion_WeightedColours[i], champion_ControllerID(champion_WeightedColours[i].GetClassName()), lf,
+						mutationchance, champion_doMutation(e.Thing, champion_WeightedColours[i]), icon_scale, icon_alpha, level.time);
 					}
 				}
 			}
