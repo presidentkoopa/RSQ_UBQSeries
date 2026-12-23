@@ -51,7 +51,7 @@ def draw(items, cam, out):
     for md, sk, at, rot, true in items:
         p = prog(sh.get(sk) if isinstance(sk, str) and '/' not in sk else None); GL.glUseProgram(p); L = lambda n: GL.glGetUniformLocation(p, n.encode()); M = np.eye(4); M[:3, :3] = rot if rot is not None else np.eye(3)
         if true: M[:3, :3] = np.diag((1, 1, 1 / 1.2)) @ M[:3, :3]
-        M[:3, 3] = (at[0], at[1], at[2] / 1.2); m = M.astype('<f4').T.copy(); GL.glUniformMatrix4fv(L('M'), 1, 0, pt(m)); GL.glUniformMatrix4fv(L('VP'), 1, 0, pt(VP)); GL.glUniform4f(L('uCameraPos'), ex, ez / 1.2, ey, 0); GL.glUniform1f(L('timer'), 3.)
+        M[:3, 3] = (at[0], at[1], at[2] / 1.2); m = M.astype('<f4').T.copy(); GL.glUniformMatrix4fv(L('M'), 1, 0, pt(m)); GL.glUniformMatrix4fv(L('VP'), 1, 0, pt(VP)); GL.glUniform4f(L('uCameraPos'), ex, ez / 1.2, ey, 0); GL.glUniform1f(L('timer'), float(os.environ.get('TIMER', 3)))
         fs = [os.path.join(K.OUT, sk + '.jpg')] if '/' not in sk else [sk]
         if os.path.exists(os.path.join(K.OUT, sk + '_glow.png')): fs += [os.path.join(K.OUT, sk + '_glow.png'), os.path.join(K.OUT, sk + '_spill.jpg')]
         for i, q in enumerate(fs): GL.glActiveTexture(0x84C0 + i); t = tex(q); GL.glBindTexture(0xDE1, t); GL.glUniform1i(L(('tex', 'glowmask', 'spill')[i]), i)

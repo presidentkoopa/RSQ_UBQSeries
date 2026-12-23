@@ -223,7 +223,7 @@ def view(out, cam, hour=3):
     c = open(HERE + '/rast.c').read()                    # the haze: all that is east of the glass but the sky (64)
     c = c.replace('float l=a->light;', 'float l=a->light;float hx=cam[0]+fw*cy+vx*sy,hk=(hx>1580&&!(a->fl&64))?1-expf(-%f*sqrtf(vx*vx+vy*vy+g*g)/64000.f):0;static float HZ[3]={%f,%f,%f};' % (thick, *hz)).replace('O[i]=col[i]*l;', 'O[i]=col[i]*l*(1-hk)+HZ[i]*hk;').replace('float k=l*d[3]/255.f;for(int i=0;i<3;i++)O[i]+=', 'float k=l*d[3]/255.f*(1-hk);for(int i=0;i<3;i++)O[i]+=')
     open(d + '/r.c', 'w').write(c); subprocess.run(['gcc', '-O3', '-w', '-o', d + '/r', d + '/r.c', '-lm'], check=True); subprocess.run([d + '/r', d + '/scene.bin', d + '/o'], check=True)
-    Image.frombytes('RGB', (W * Q, H * Q), open(d + '/o', 'rb').read()).resize((W, H), Image.BOX).save(out); print(out, len(tris), 'triangles')
+    Image.frombytes('RGB', (W * Q, H * Q), open(d + '/o', 'rb').read()).resize((W, H), Image.BOX).save(out); __import__('shutil').rmtree(d); print(out, len(tris), 'triangles')
 
 
 if __name__ == '__main__':

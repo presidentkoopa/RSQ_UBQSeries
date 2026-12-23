@@ -1,4 +1,4 @@
 // Written by tools/arcade/forge/lanewall.py
-HardwareShader Texture "models/rsqas/lanewall_left.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/lanewall_left_glow.png" Texture "spill" "models/rsqas/lanewall_left_spill.jpg" }
-HardwareShader Texture "models/rsqas/lanewall_right.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/lanewall_right_glow.png" Texture "spill" "models/rsqas/lanewall_right_spill.jpg" }
-HardwareShader Texture "models/rsqas/lanewall_over.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/lanewall_over_glow.png" Texture "spill" "models/rsqas/lanewall_over_spill.jpg" }
+HardwareShader Texture "models/rsqas/lanewall_left.jpg" { Shader "shaders/rsqas/lanewall.fp" Texture "glowmask" "models/rsqas/lanewall_left_glow.png" Texture "spill" "models/rsqas/lanewall_left_spill.jpg" }
+HardwareShader Texture "models/rsqas/lanewall_right.jpg" { Shader "shaders/rsqas/lanewall.fp" Texture "glowmask" "models/rsqas/lanewall_right_glow.png" Texture "spill" "models/rsqas/lanewall_right_spill.jpg" }
+HardwareShader Texture "models/rsqas/lanewall_over.jpg" { Shader "shaders/rsqas/lanewall.fp" Texture "glowmask" "models/rsqas/lanewall_over_glow.png" Texture "spill" "models/rsqas/lanewall_over_spill.jpg" }

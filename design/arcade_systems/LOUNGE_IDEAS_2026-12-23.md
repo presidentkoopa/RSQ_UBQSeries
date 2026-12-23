@@ -19,3 +19,8 @@ Pictures: `renders/lounge_plans_2026-12-23/`. He picks the plan. The highway is 
 - **Posters.** The game already reads any loaded map's lines and monsters (roomart.zs): a poster can be put together on the spot for the fifteen maps of the route. None made ahead.
 - **Forge2's kit** has a wall fan (saturn1 town_fan, fan_blades, fan_hub), a burnt-down cigarette (trailblazer last_smoke, smoke_ash), neon and signs. The mockups use the fan and the Avatar's own cigarette (rtcig.md3).
 - **OTEX 1.1** is needed for the lanes' wood; the mockup's wood is a stand in.
+
+## For one day (his words, 2026-12-23 15:26). Not to be built until he says so
+- "One day we will make little routines for certain monsters. Bowling smoking a 3d cigarette, drinks, chat windows, dialogue trees. Lots of fun tk be had here. Bartender interactions. Buy booze for level benefits."
+- 14:27, of nine ideas for life in the lounge: "i love all your ideas, maybe not 4 right now" (4: guests who notice him, wave, raise a glass, move over on the couch).
+- 15:04, the bowling wall: no characters on it: "just simple pins and a ball", "Can the neon pins breathe?"
