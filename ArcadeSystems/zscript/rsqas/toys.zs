@@ -44,7 +44,7 @@ class RSQAS_ToyHands play
 	PlayerPawn mo;
 	bool vr, good[2], grip[2], press[2], wasGrip[2];
 	Vector3 palm[2], going[2], rel1[2], rel2[2], way[2];
-	double ang[2], pit[2], lastAngle;
+	double ang[2], pit[2], rol[2], lastAngle;        // as an actor's: the way he points, and down is plus
 	bool on[32];                // which hand is on which thing already
 	bool wanted[2];             // its grip was asked for last tic
 
@@ -60,10 +60,10 @@ class RSQAS_ToyHands play
 		{
 			if (!vr && i == 1) { good[i] = false; grip[i] = false; press[i] = false; continue; }
 			Vector3 at;
-			if (vr) { at = i ? mo.OffhandPos : mo.AttackPos; ang[i] = i ? mo.OffhandAngle : mo.AttackAngle; pit[i] = i ? mo.OffhandPitch : mo.AttackPitch; }
+			if (vr) { at = i ? mo.OffhandPos : mo.AttackPos; ang[i] = (i ? mo.OffhandAngle : mo.AttackAngle) + 90; pit[i] = -(i ? mo.OffhandPitch : mo.AttackPitch); rol[i] = i ? mo.OffhandRoll : mo.AttackRoll; }      // (the engine keeps a hand's yaw less 90, and up is plus: hw_openxrdevice.cpp 590)
 			else { at = (mo.pos.xy, mo.player.viewz); ang[i] = mo.angle; pit[i] = mo.pitch; }
 			way[i] = (cos(ang[i]) * cos(pit[i]), sin(ang[i]) * cos(pit[i]), -sin(pit[i]));
-			palm[i] = at + way[i] * (vr ? 4 : 30);
+			palm[i] = at + way[i] * (vr ? 1.5 : 30);
 			Vector3 rel = palm[i] - mo.pos;
 			if (!good[i]) { rel1[i] = rel; rel2[i] = rel; }
 			going[i] = turned ? (0, 0, 0) : (rel - rel2[i]) * 0.5;                 // over two tics: a slow frame gives one of them nothing
@@ -97,6 +97,101 @@ class RSQAS_ToyHands play
 	}
 	// this hand could take hold here: its grip is ours while it is
 	void Want(int i) { if (vr) { wanted[i] = true; RSQAS_Grips.Ready(i, true); } }
+
+	// ---- THE HAND HE SEES STAYS ON WHAT HE HOLDS (owner 2026-12-23 09:28: "when we rack the pistol, our hand rides the slide"). RSQ Avatar draws it there: a
+	// service found by the name (RSQ_HandHold; its contract is at the foot of Avatar/zscript/rsqav/handler.zs), asked again every tic. `at`: where the closed
+	// fingers go round it; without `there` only the pose, the hand stays his. It turns as his own hand turns. While it is his the gun in that hand is put away.
+	const FISTX = -0.7; const FISTZ = -0.8;         // the hollow of the closed hand, from the controller, along the aim and up (measured off models/rsqav/hand_r.md3)
+	Actor mark[2];
+	transient Array<Service> who2; transient bool looked;
+	void Hold(int i, String pose, Vector3 at = (0, 0, 0), bool there = false)
+	{
+		if (!vr || !good[i]) return;
+		if (!looked) { looked = true; let it = ServiceIterator.Find("RSQ_HandHold"); Service s; while (s = it.Next()) who2.Push(s); }
+		if (who2.Size() == 0) return;
+		if (there)
+		{
+			if (!mark[i]) mark[i] = Actor.Spawn("RSQAS_HoldMark", at, NO_REPLACE);
+			if (!mark[i]) return;
+			double a = ang[i], p = pit[i], r = rol[i];
+			Vector3 z = (sin(p) * cos(a), sin(p) * sin(a), cos(p)) * cos(r) - (-sin(a), cos(a), 0) * sin(r);
+			Vector3 o = way[i] * FISTX + z * FISTZ;
+			mark[i].SetOrigin(at - (o.x, o.y, o.z / level.pixelstretch), false);
+			mark[i].angle = a - 90; mark[i].pitch = -p; mark[i].roll = r;
+		}
+		for (int k = 0; k < who2.Size(); k++)
+		{
+			if (!who2[k]) continue;
+			// (a thing just out of the drawn arm's reach, a paddle far up the table: the hand is his own again, but it has not let go: closed, and no gun in it)
+			if (who2[k].GetInt("hold", pose, i, 0, there ? mark[i] : null) || (there && who2[k].GetInt("hold", pose, i, 0, null))) { RSQAS_HandsFull.Hide(mo, i); return; }
+		}
+	}
+}
+class RSQAS_HoldMark : Actor { Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +DONTSPLASH +NOSAVEGAME Radius 1; Height 1; } States { Spawn: TNT1 A -1; Stop; } }
+
+// THE GUN IS PUT AWAY while its hand holds something: everything that weapon draws (a set's own free hand too) is there and is not drawn, stands still, and does not
+// fire. It is not taken off the player: RSQ Avatar's arms hang on the other hand's weapon and its picture. RSQ Avatar's own layers (71270 to 71279) are left alone.
+// A layer's flags can only be set from a layer's own state, so this has one; and only a CustomInventory's state may be a layer's (RSQ Miniboss's RSQMB_WCItem
+// does the same; as a plain Inventory it stopped the game, 2026-12-23).
+class RSQAS_HandsFull : CustomInventory
+{
+	const LAYER = 71980;
+	int till[2], idle;
+	Array<PSprite> hid, shut, back; Array<int> whose;
+	Default { +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE +INVENTORY.UNCLEARABLE Inventory.MaxAmount 1; }
+	static void Hide(PlayerPawn mo, int h)
+	{
+		let it = RSQAS_HandsFull(mo.FindInventory("RSQAS_HandsFull"));
+		if (!it) { mo.GiveInventory("RSQAS_HandsFull", 1); it = RSQAS_HandsFull(mo.FindInventory("RSQAS_HandsFull")); }
+		if (it) it.till[h] = level.maptime + 2;
+	}
+	override void Travelled() { Super.Travelled(); till[0] = till[1] = 0; }
+	override void DoEffect()
+	{
+		Super.DoEffect();
+		PlayerInfo p = Owner ? Owner.player : null;
+		if (!p) return;
+		idle++;
+		for (int h = 0; h < 2; h++)
+		{
+			Weapon w = h ? p.OffhandWeapon : p.ReadyWeapon;
+			bool on = till[h] >= level.maptime && till[h] <= level.maptime + 2 && w;
+			if (on)
+			{
+				idle = 0;
+				for (PSprite ps = p.psprites; ps; ps = ps.Next)
+				{
+					if (ps.Caller != w || (ps.ID >= 71270 && ps.ID < 71280)) continue;
+					int k = 0; while (k < hid.Size() && hid[k] != ps) k++;
+					if (k == hid.Size()) { hid.Push(ps); whose.Push(h); shut.Push(ps); }
+					if (ps.Tics >= 0) ps.Tics = 2;
+				}
+				if (h) p.WeaponState &= ~(WF_OFFHANDREADY | WF_OFFHANDREADYALT); else p.WeaponState &= ~(WF_WEAPONREADY | WF_WEAPONREADYALT);
+			}
+			else for (int k = hid.Size() - 1; k >= 0; k--) if (whose[k] == h) { if (hid[k]) back.Push(hid[k]); hid.Delete(k); whose.Delete(k); }
+		}
+		if (shut.Size() + back.Size() > 0) { if (!p.FindPSprite(LAYER)) p.SetPSprite(LAYER, FindState("Work"), false, self); idle = 0; }
+		else if (idle > 35) { if (p.FindPSprite(LAYER)) p.SetPSprite(LAYER, null); Destroy(); }
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	Use:
+		TNT1 A 0;
+		Fail;
+	Work:
+		TNT1 A 1
+		{
+			let it = RSQAS_HandsFull(invoker);
+			if (!it) return;
+			for (int i = 0; i < it.shut.Size(); i++) if (it.shut[i]) { A_OverlayFlags(it.shut[i].ID, PSPF_RENDERSTYLE | PSPF_FORCESTYLE, true); A_OverlayRenderStyle(it.shut[i].ID, STYLE_None); }
+			for (int i = 0; i < it.back.Size(); i++) if (it.back[i]) A_OverlayFlags(it.back[i].ID, PSPF_RENDERSTYLE | PSPF_FORCESTYLE, false);
+			it.shut.Clear(); it.back.Clear();
+		}
+		Loop;
+	}
 }
 
 // A MONSTER'S PICTURE that goes through a monster's own frames
@@ -519,6 +614,7 @@ class RSQAS_Toys : EventHandler
 	RSQAS_ToyHands hands;
 	bool up;
 
+	override void OnRegister() { SetOrder(-5); }        // before RSQ Avatar's: a hand it draws on a thing is told where the thing is this tic
 	override void WorldLoaded(WorldEvent e) { if (!e.IsSaveGame) { toys.Clear(); bagToy = null; up = false; } }
 	void Add(RSQAS_Toy t) { t.room = self; toys.Push(t); t.Lay(); }
 	void Lay()

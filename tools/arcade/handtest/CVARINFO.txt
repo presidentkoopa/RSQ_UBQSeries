@@ -1,0 +1,5 @@
+server string qzt_lhand = "";
+server string qzt_rhand = "";
+server float qzt_rgrip = -1;
+server float qzt_lgrip = -1;
+server float qzt_rtrigger = -1;

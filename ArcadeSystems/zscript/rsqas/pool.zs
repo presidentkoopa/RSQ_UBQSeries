@@ -856,8 +856,6 @@ class RSQAS_PoolToy : RSQAS_Toy
 			hand = -1; lost = 0; if (ballHand >= 0) SetDown(); Say("rsqas/pool_cushion", hisCue);        // it falls
 			return;
 		}
-		let sv = Of("RSQAV_HandPoseService");                           // (RSQ Avatar, by name: the back hand is closed on it)
-		if (sv) sv.GetInt("hand.pose", "grip", hand, 0, h.mo);
 		bool mine = ph == PH_HIS && turn == side && !Flying();
 		if (mine && inHand && InHand2(h, took)) took = true;                // (the press that put it down is not the shot's)
 		if (h.vr) Stick(h, mine && ballHand < 0 && bst[0] == B_ON);
@@ -892,6 +890,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 			return true;
 		}
 		if (ball[0]) ball[0].SetOrigin(At3((bx[0], by[0], max(BALLZ + 0.6, min(q.z, BALLZ + 14)))), true);
+		if (ball[0]) h.Hold(ballHand, "grip", ball[0].pos, true);
 		return false;
 	}
 	Vector2, bool Gaze(RSQAS_ToyHands h)                            // where he looks on the cloth
@@ -923,7 +922,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 		{
 			Vector3 f = True3(h.palm[o]) - b;
 			double l = f.Length();
-			if (l > 7 && l < 48 && (f dot d) > 0.35 * l) { d = f / l; calm = 0.6; if (mayHit) { let sv = Of("RSQAV_HandPoseService"); if (sv) sv.GetInt("hand.pose", "open", o, 0, h.mo); } }
+			if (l > 7 && l < 48 && (f dot d) > 0.35 * l) { d = f / l; calm = 0.6; }
 		}
 		if (fresh || (hisDir dot d) < 0.5) hisDir = d;
 		hisDir = hisDir * (1 - calm) + d * calm;
@@ -940,7 +939,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 			if (need > slope && need < 1.5) { d = (p.x, p.y, need); d = d / d.Length(); flat = sqrt(d.x * d.x + d.y * d.y); }
 		}
 		Vector3 tip = b + d * BACKHAND, was = tipShown, step1 = tip - tipRaw;
-		if (fresh || step1.Length() > 14) { fresh = false; tipRaw = tipShown = tip; thrust = 0; Lie(hisCue, tip, d); return; }
+		if (fresh || step1.Length() > 14) { fresh = false; tipRaw = tipShown = tip; thrust = 0; Lie(hisCue, tip, d); OnCue(h, d); return; }
 		double go = step1 dot d, speed = max((go + thrust) * 0.5, go * 0.7);
 		tipRaw = tip; thrust = go;
 		tipShown = tip;
@@ -969,6 +968,18 @@ class RSQAS_PoolToy : RSQAS_Toy
 			}
 		}
 		Lie(hisCue, tipShown, d);
+		OnCue(h, d);
+	}
+	// both his hands on it: the back one closed round it, the other loosely, wherever along it that hand is
+	void OnCue(RSQAS_ToyHands h, Vector3 d)
+	{
+		Vector3 b = tipShown - d * BACKHAND;
+		h.Hold(hand, "grip", At3(b), true);
+		int o = 1 - hand;
+		if (!h.good[o] || ballHand == o) return;
+		Vector3 f = True3(h.palm[o]) - b;
+		double l = f dot d;
+		if (l > 7 && l < BACKHAND - 2 && (f - d * l).Length() < 7) h.Hold(o, "relax", At3(b + d * l), true);
 	}
 	// WITHOUT A HEADSET: the cue goes behind the ball, along his look; use held is power, let go is the shot
 	void Look2(RSQAS_ToyHands h, bool mayHit, bool took)

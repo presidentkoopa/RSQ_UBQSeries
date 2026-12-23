@@ -476,7 +476,7 @@ class RSQAS_BestCard play
 			{
 				beast = pc.Size() - 1;
 				rest = clamp(cur.Tics, 4, 20);
-				if (!known) { g.A_SetRenderStyle(1.0, STYLE_Stencil); g.SetShade(Color(255, 0, 0, 0)); }
+				if (!known) { g.A_SetRenderStyle(0.99, STYLE_TranslucentStencil); g.SetShade(Color(255, 0, 0, 0)); }
 			}
 		}
 		if (!known) return;

@@ -212,7 +212,7 @@ class RSQAS_HandBoard play
 				bool turned = abs(Actor.DeltaAngle(lastAngle, mo.angle)) > 6;
 				lastAngle = mo.angle;
 				if (!mo.OverrideAttackPosDir) Look(mo);
-				else if (!turned) { Feel(0, mo.AttackPos, mo.pos, mo.AttackAngle, mo.AttackPitch); Feel(1, mo.OffhandPos, mo.pos, mo.OffhandAngle, mo.OffhandPitch); }
+				else if (!turned) { Feel(0, mo.AttackPos, mo.pos, mo.AttackAngle + 90, -mo.AttackPitch); Feel(1, mo.OffhandPos, mo.pos, mo.OffhandAngle + 90, -mo.OffhandPitch); }
 			}
 			if (at >= 0 && t - shownAt > SHOWN) Show(-1);
 			if (at >= 0) fore[at] = max(fore[at], 1.2);       // (the one shown stays forward)
@@ -511,18 +511,23 @@ class RSQAS_Shard : RSQAS_CardGlyph
 class RSQAS_Grips : EventHandler
 {
 	bool shut[2];               // the grip is closed on a map
-	bool near[2];               // the hand is on one it could take
-	ui bool eaten[2];
+	int near[2];                // the hand is on one it could take: until this tic. Each thing it is on says so every tic, and none says no: another's yes stands
+	ui int eaten[2];            // which of its keys are down and were taken, a bit each
 	static bool Down(int h) { let g = RSQAS_Grips(EventHandler.Find("RSQAS_Grips")); return g && h < 2 && g.shut[h]; }
-	static void Ready(int h, bool r) { let g = RSQAS_Grips(EventHandler.Find("RSQAS_Grips")); if (g && h < 2) g.near[h] = r; }
-	override void WorldLoaded(WorldEvent e) { shut[0] = shut[1] = near[0] = near[1] = false; }
-	ui static bool Key(String cv, String plain, int code)
+	static void Ready(int h, bool r) { let g = RSQAS_Grips(EventHandler.Find("RSQAS_Grips")); if (g && h < 2 && r) g.near[h] = level.maptime + 2; }
+	override void WorldLoaded(WorldEvent e) { shut[0] = shut[1] = false; near[0] = near[1] = 0; }
+	// THE TRIGGER TAKES HOLD TOO (2026-12-23). With QuestZDoom's own default (vr_secondary_button_mappings on) the gun hand's grip is a shift key: no script is ever told of
+	// it, and that hand could not take hold of anything. So on a thing it could take, the trigger is the grip, and does not fire. With the grip held as well the
+	// engine sends the trigger under another key (447 becomes 446; the other hand's 42 becomes 56, its grip's 443 becomes 436): the hand is shut while any of them is down.
+	// Which of a hand's keys this is, or -1
+	ui static int Key(int h, int code)
 	{
-		let c = CVar.FindCVar(cv);
-		String s = c ? c.GetString() : plain;
-		Array<String> f; s.Split(f, " ");
-		for (int i = 0; i < f.Size(); i++) if (f[i] != "" && f[i].ToInt(10) == code) return true;
-		return false;
+		let c = CVar.FindCVar(h ? "rsqdg_keys_off" : "rsqdg_keys_main");
+		String s = c ? c.GetString() : h ? "443 436" : "446";
+		s = s .. (h ? " 42 56" : " 447");
+		Array<String> f; s.Split(f, " ", TOK_SKIPEMPTY);
+		for (int i = 0; i < f.Size() && i < 30; i++) if (f[i].ToInt(10) == code) return i;
+		return -1;
 	}
 	override bool InputProcess(InputEvent e)
 	{
@@ -530,9 +535,13 @@ class RSQAS_Grips : EventHandler
 		bool d = e.Type == InputEvent.Type_KeyDown;
 		for (int h = 0; h < 2; h++)
 		{
-			if (!Key(h ? "rsqdg_keys_off" : "rsqdg_keys_main", h ? "443 436" : "446", e.KeyScan)) continue;
-			if (d && near[h]) { eaten[h] = true; EventHandler.SendNetworkEvent("rsqas_grip", h, 1); return true; }
-			if (!d && eaten[h]) { eaten[h] = false; EventHandler.SendNetworkEvent("rsqas_grip", h, 0); return true; }
+			if (d ? near[h] < level.maptime && !eaten[h] : !eaten[h]) continue;
+			int k = Key(h, e.KeyScan);
+			if (k < 0) continue;
+			int was = eaten[h];
+			if (d) eaten[h] |= 1 << k; else if (was & (1 << k)) eaten[h] &= ~(1 << k); else continue;
+			if ((was != 0) != (eaten[h] != 0)) EventHandler.SendNetworkEvent("rsqas_grip", h, eaten[h] != 0);
+			return true;
 		}
 		return false;
 	}

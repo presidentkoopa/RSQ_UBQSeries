@@ -630,7 +630,7 @@ class RSQAS_BarToy : RSQAS_Toy
 				if (level1 < -0.1) { full[k] = false; Splash(k, gpos[k], mo.floorz); if (keep) { keep.Act(3, 20); keep.Voice(true, 0.6); } }      // poured out on the floor
 			}
 		}
-		if (h.grip[i]) { h.Want(i); return; }
+		if (h.grip[i]) { h.Want(i); h.Hold(i, "grip", at, true); return; }
 		grab[i] = -1;
 		g.pitch = 0; g.roll = 0;
 		Vector3 v = h.going[i];

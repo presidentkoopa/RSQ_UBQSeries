@@ -6,8 +6,8 @@
 //   it), in the lane's colour, coming in row by row;
 //   its name; and MONSTERS, ITEMS and SECRETS, counted from its THINGS and SECTORS for the skill being played, the
 //   figures racing and locking;
-// and in the lane's mouth THE MAP'S OWN MONSTERS stand, at their true size: the kinds it holds most of, the big ones
-// at the back. Between the cards: the stage, and the route's fifteen places with the way come so far.
+// Nobody stands in the two lanes (owner 2026-12-23 09:25: "get monsters out of the tunnels in the break room, ok? dead ones in thepurple tunnel and the
+// secret rainbow tunnel": fallen.zs). Between the cards: the stage, and the route's fifteen places with the way come so far.
 // On the floor before the cards stand THE HOLOGRAMS of the same maps (hologram.zs).
 // Read: Doom, Hexen and UDMF format maps, in a WAD or as maps/NAME.wad in a pk3. Nothing blinks; the camera is not touched; the lanes, the walk-in choice and the fade are handler.zs's.
 
@@ -328,7 +328,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 	bool rested;
 	RSQAS_HandBoard hands;      // the route map on the wall
 	int sunk;                   // how far the boards have gone down
-	// THE BOARDS GO DOWN with the wall they hang on (secret.zs); `z`: how far, all told. The monsters in the halls' mouths stay. False: they do not hang yet
+	// THE BOARDS GO DOWN with the wall they hang on (secret.zs); `z`: how far, all told. False: they do not hang yet
 	bool Sink(int z)
 	{
 		if (!up) return false;
@@ -355,21 +355,6 @@ class RSQAS_RoomArt : RSQAS_Tally
 		double k = tall / max(1.0, sz.y) * fit;
 		let g = Actor.Spawn("RSQAS_CardGlyph", (origin + right * (x * fit) + (0, -0.6), eyeZ + foot * fit), NO_REPLACE);
 		if (g) { g.angle = faceAngle; g.picnum = t; g.scale = (k, k); glyphs.Push(g); }
-	}
-
-	// a monster kind stood in the lane's mouth at its true size, facing the stand
-	void StandIn(String cls, double x, double y)
-	{
-		class<Actor> c = cls;
-		if (!c) return;
-		c = Actor.GetReplacement(c);
-		let def = GetDefaultByType(c);
-		TextureID t; bool flip; Vector2 sc;
-		if (def && def.SpawnState) [t, flip, sc] = def.SpawnState.GetSpriteTexture(1);
-		if (!t.IsValid()) return;
-		let s = level.PointInSector((x, y));
-		let g = Actor.Spawn("RSQAS_CardGlyph", (x, y, s.floorplane.ZatPoint((x, y))), NO_REPLACE);
-		if (g) { g.angle = 270; g.picnum = t; g.scale = def.scale; glyphs.Push(g); }
 	}
 
 	// ONE LANE'S CARD: its middle at x on the back wall. colour: the lane's flat (the drawing), font: its small letters
@@ -401,16 +386,6 @@ class RSQAS_RoomArt : RSQAS_Tally
 			Icon("TROOA1", -84, -45, 13);
 			Icon("MEDIA0", -84, -58, 9);
 			Slab("graphics/rsqas/RQCM063.png", -90, -62, 12, 12, 32, 32);
-			// its monsters in the lane's mouth: the six kinds it holds most of, the tallest at the back
-			double lx = lane == 0 ? -304 : 304;
-			for (int n = 0; n < 6; n++)
-			{
-				int best = -1;
-				for (int i = 0; i < d.kindNum.Size(); i++) if (d.kindCount[i] > 0 && (best < 0 || d.kindCount[i] > d.kindCount[best])) best = i;
-				if (best < 0) break;
-				d.kindCount[best] = 0;
-				StandIn(RSQAS_MapData.MonsterOf(d.kindNum[best]), lx + ((n & 1) ? 56 : -56) * (1.0 - n * 0.06), 300 + n * 34);
-			}
 		}
 		else Row(m, "A", 0.62, -34);
 	}

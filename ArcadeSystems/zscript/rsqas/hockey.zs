@@ -355,9 +355,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 			if (l > 14) { was[side] = to; d = (0, 0); moved = d; }              // a snap turn, or the tracking: no swing
 			m[side] = to;
 			mv[side] = (d + moved) * 0.5; moved = d;                            // over two tics: a slow frame gives one of them nothing
-			// RSQ Avatar, by name: this hand holds a knob
-			let sv = Of("RSQAV_HandPoseService");
-			if (sv) sv.GetInt("hand.pose", "grip", hand, 0, h.mo);
+			h.Hold(hand, "grip", KnobAt(side), true);
 			return;
 		}
 		mv[side] = (0, 0);

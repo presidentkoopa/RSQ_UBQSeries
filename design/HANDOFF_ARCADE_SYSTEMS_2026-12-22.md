@@ -69,11 +69,24 @@ His words are in `zscript/rsqas/secret.zs`'s head. What is there:
 - **The demo** (`mainmenu.zs`): the title left alone for 30 seconds shows the ranking for 10, then the staff roll, then the menu again. Any press ends it and does nothing else.
 - **The title** (`title.zs`, 09:02): its song is put back within a tic whatever a music mod starts. The menu waits 4 tics before it comes back by itself: put up at once, it stood over every new game begun from the title and paused it (and Corruption Cards never dealt).
 - **Corruption Cards** (his own patched pack, not in this repo): `CCards_Game.WorldLoaded` returns, right after `global = CCards_Global.Get()`, on a map whose name begins RSQAR. Never ship a CCARDS lump of ours: any second one turns off its Daily mode and the unlocked daily decks.
-- **PARKED (09:14): monsters that breathe in the staff roll.** The film he was shown: `tools/arcade/cutup/rollfilm.py`.
+- **The staff roll waits for the release** (09:25: "i don't want to add crerators and make a new stafgf rol  until relase"). The film of it with breathing monsters: `tools/arcade/cutup/rollfilm.py`.
+- **Nobody stands in the green and red tunnels** (09:25). The dead lie in the purple and the rainbow one only.
+- **HIS HANDS STAY ON WHAT THEY HOLD** (RAN on the rig 12-23 12:00 with his Vanilla 0.99.6 Body Test 2: paddle, claw stick, cue with both hands; the knob is taken, its turning not proved; the glass, the coasters and a headset not): `toys.zs` `RSQAS_ToyHands.Hold(hand, pose, at, there)` asks RSQ Avatar's `RSQ_HandHold` service every tic and stands a marker where
+  the controller would be. On the paddle, the claw's stick, both hands of the cue, the ball in hand, the radio's knobs, a glass; the palm open by the claw's buttons and the coasters. Only where an avatar
+  answers (Avatar's branch `avatar-armlayer-vanilla-not-tested`, his Vanilla Body Test 2; not the packs on main). `RSQAS_HandsFull` puts that hand's gun away: not drawn, frozen, does not fire.
+- **THE GUN HAND'S GRIP IS NEVER TOLD TO A SCRIPT** with QuestZDoom's default (`vr_secondary_button_mappings` on: it is a shift key). So on a thing it could take, the TRIGGER takes hold and does not fire
+  (`handboard.zs` RSQAS_Grips). `Ready()` only ever says yes, for two tics: a no wiped another machine's yes.
+- **NEVER A SOLID STENCIL.** A sprite in STYLE_Stencil (or TranslucentStencil at alpha 1) leaves the engine's flat fill on: every solid sprite and model drawn after it is white (betting board, map board, radio, 12-23).
+  Use TranslucentStencil at 0.99. RSQ Monsters still has about fifty of them.
+- **A layer's state needs a CustomInventory** (`RSQAS_HandsFull`): as a plain Inventory it stopped the game.
+- The test: `tools/arcade/handtest/` (go.sh; the rig draws this room slowly, so a hand is some tics old: stand still before reading one).
+- **THE ENGINE'S HAND ANGLES ARE NOT AN ACTOR'S** (hw_openxrdevice.cpp 590): the way a hand points is `AttackAngle + 90`, and `AttackPitch` is plus UP. Every machine here read them raw until 12-23 10:04: palms and
+  fingertips a hand's length to the right, a one-handed cue pointing sideways. Fixed in toys, memcard, handboard, radio. The palm is now 1.5 units ahead of the controller, not 4.
 - **The memory card's face** always grins.
 - `run.zs`: an eighth part on the card. Old cards still load.
 - Pictures without the game: `tools/arcade/roomview/view.py`.
-- Talked about, not built: attachments as the crane's best prize (when his new weapon sets are there), healthkits and armor in it, a grenade seller among the bar's regulars.
+- Talked about, not built: attachments as the crane's best prize (when his new weapon sets are there), healthkits and armor in it, a grenade seller among the bar's regulars, a video poker machine (his, 12-23 09:28: "oh man for later: a video poker machine!").
+- **What he wants of the hands** (09:28): as in Vanilla Doom VR, "when we rack the pistol, our hand rides the slide": the drawn hand stays ON the paddle, the stick, the cue, the knob while it is held.
 
 ## 1. Where it is
 
@@ -395,7 +408,7 @@ None of this is ordered. Do not start any of it on your own; ask which, in one s
 3. **Passwords** (11:10: "if i gave you my password you could load my run or my seed or my loadout?"). Worked out in `HANDOFF_ARCADE_LOOK_2026-12-22.md` Part 3. Sort
    `MapList` by name first, or two players with another load order get different routes.
 4. **A weapon bench** (09:09: "a fun interface in the break room where you could better examine your weapons?"). `RSQGB_Service` gives any gun's level, XP and upgrades.
-5. **Monsters that breathe** in the two hallways ahead, with `design/SPRITE_CUTUP.md`. Another session's tool; not tried in the game.
+5. (Monsters that breathe in the two hallways ahead: out, 12-23 09:25, nobody stands there.)
 6. The title's marine from the newest Avatar.
 7. Sounds for the memory card and the route map.
 8. The words marked as Claude's in `WORDS.txt`, and the staff roll's twenty work labels.

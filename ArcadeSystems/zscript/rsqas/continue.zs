@@ -18,7 +18,9 @@
 // One amber letter: the picture's shape filled with one colour.
 class RSQAS_ContGlyph : RSQAS_Glyph
 {
-	Default { RenderStyle "Stencil"; }
+	// never a SOLID stencil: the engine leaves its flat fill switched on, and every solid sprite and model drawn after it is white (hw_renderstate.h
+	// SetTextureMode has no way back to normal; seen on the betting board, 2026-12-23). A hair under solid, it is put back.
+	override void BeginPlay() { Super.BeginPlay(); A_SetRenderStyle(0.99, STYLE_TranslucentStencil); }
 }
 
 // GAME OVER is on its way to the title: kept over the one map change between the route map and the room.

@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Arcade Systems: your hands stay on what they hold; white boxes gone (your words, 09:25 to 11:48; run six times on the rig, not headset tested)
+
+- **Hands.** On the hockey paddle, the claw's stick, the pool cue (both hands), the cue ball, the radio's knobs and a glass, the hand you see closes round the thing and stays on it, and the gun in that hand is put away until you let go. It needs the newest avatar (Vanilla Doom VR Body Test 2); without it the machines work and the hands are as before.
+- **The trigger takes hold too.** QuestZDoom does not tell any mod about the gun hand's grip in its default buttons, so that hand could not take hold of anything. On a thing it can take, the trigger grabs and does not fire.
+- **Every machine read your hands turned 90 degrees to the right**, up and down swapped. Fixed: hockey, claw, pool, bar, bets, radio, route map, memory card.
+- **White boxes** over the map board, the betting board and the radio: an engine fault set off by the fighters' black outlines. Gone.
+- **Nobody stands in the green and red tunnels.** The dead lie in the purple and the rainbow one only.
+
 ## 2026-12-23 RSQ Arcade Systems: a new game starts the first time; the title keeps its own music (your words, 09:02; loads clean, not run in a map)
 
 - A new game begun from the title had the main menu put back over it, which paused it: Corruption Cards never dealt until you started a second one. The menu now stays away.

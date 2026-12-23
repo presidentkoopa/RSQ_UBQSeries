@@ -1,6 +1,6 @@
 // RSQ_ArcadeSystems -- THE THIRD HALL (owner 2026-12-22 12:56, of the neon hall: "i like how you made this ... you can't just settle on a
-// theme. that was the whole point of this lane"). The neon hall is the theme. Ahead of him two of them, green and red, with what is alive
-// in the maps to come (roomart.zs). Behind the stand a third, built just the same in the room's violet, and in it lies everyone he
+// theme. that was the whole point of this lane"). The neon hall is the theme. Ahead of him two of them, green and red, and nobody
+// in them (09:25 on 12-23). Behind the stand a third, built just the same in the room's violet, and in it lies everyone he
 // killed on the map he has just left, in the picture and the color each died in: a few by its mouth, or a hall full, away into the
 // dark. No numbers and no words (owner 11:51). He can walk in among them.
 //

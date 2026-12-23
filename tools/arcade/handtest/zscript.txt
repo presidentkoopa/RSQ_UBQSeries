@@ -1,0 +1,107 @@
+version "4.14"
+class HR_Driver : EventHandler
+{
+	double knobX, knobY; Vector3 rh, lh; double rp, lp; int stage, t0; double worst, worstObj, worst2; int ammo0; double cx0; Vector2 mal0;
+	void S(String n, String v) { let c = CVar.FindCVar(n); if (n.IndexOf("hand") >= 0) c.SetString(v); else c.SetFloat(v.ToDouble() > 0 ? 1 : 0); }
+	void Pose() { S("qzt_rhand", String.Format("%f %f %f %f 0 0", rh.x, rh.y, rh.z, rp)); S("qzt_lhand", String.Format("%f %f %f %f 0 0", lh.x, lh.y, lh.z, lp)); }
+	Actor Piece(bool left) { let it = ThinkerIterator.Create("Actor"); Actor a; while (a = Actor(it.Next())) { String n = a.GetClassName(); if (n ~== (left ? "RSQAV_HandL" : "RSQAV_HandR")) return a; } return null; }
+	RSQAS_Toy Toy(RSQAS_Toys t, String c) { for (int i = 0; i < t.toys.Size(); i++) { String n = t.toys[i].GetClassName(); if (n ~== c) return t.toys[i]; } return null; }
+	// him and the hand's height so that palm i is at a point
+	// (this rig draws few frames, and the hands are only as new as the last one: he stands still, is put there once, and once more)
+	void Bring(RSQAS_ToyHands h, int i, Vector3 at, int t)
+	{
+		let mo = h.mo; Vector3 rel = h.palm[i] - mo.pos; mo.vel = (0, 0, 0);
+		if (t == -65 || t == 0 || t == 22) mo.SetOrigin((at.xy - rel.xy, mo.floorz), false);
+		if (t == -40 || t == -15) { double y = clamp((at.z - h.palm[i].z) * 1.2 / 34, -0.8, 0.8); if (i) lh.y += y; else rh.y += y; }
+	}
+	int shots; override void WorldThingSpawned(WorldEvent e) { if (e.Thing) { String n = e.Thing.GetClassName(); if (n.IndexOf("Casing") >= 0 || n.IndexOf("Puff") >= 0) shots++; } }
+	void Next(int n) { stage = n; t0 = level.maptime; worst = worstObj = worst2 = 0; }
+	int Away(PlayerPawn mo, int h) { let it = RSQAS_HandsFull(mo.FindInventory("RSQAS_HandsFull")); if (!it) return -1; int n = 0; for (int i = 0; i < it.whose.Size(); i++) if (it.whose[i] == h) n++; return n; }
+	int Rounds(PlayerPawn mo) { return shots; }
+	void Layers(PlayerPawn mo, String s) { String o = ""; for (PSprite ps = mo.player.psprites; ps; ps = ps.Next) { String c = ps.Caller ? String.Format("%s", ps.Caller.GetClassName()) : "-"; o = o .. String.Format(" [%d %s t%d]", ps.ID, c, ps.Tics); } Console.Printf("HR %s layers%s ready %x", s, o, mo.player.WeaponState); }
+	void Near(RSQAS_ToyHands h, int i, String what, Vector3 obj)
+	{
+		let m = h.mark[i], a = Piece(i == 1); int t = level.maptime - t0;
+		if (!m || !a) { if (t % 20 == 0) Console.Printf("HR %s hand %d: marker %d piece %d", what, i, m != null, a != null); return; }
+		double d = (a.pos - m.pos).Length(), o = (m.pos - obj).Length();
+		if (t > 145) { if (i) worst2 = max(worst2, d); else worst = max(worst, d); worstObj = max(worstObj, o); }
+		if (t % 10 == 0) Console.Printf("HR %s t%d hand %d thing %.1f %.1f %.1f marker off %.2f piece off marker %.2f controller off marker %.1f, layers put away %d", what, t, i, obj.x, obj.y, obj.z, o, d, ((i ? h.mo.OffhandPos : h.mo.AttackPos) - m.pos).Length(), Away(h.mo, i));
+	}
+	override void WorldTick()
+	{
+		let mo = players[0].mo; int mt = level.maptime;
+		if (!mo || !(level.MapName.Left(5) ~== "RSQAR")) return;
+		if (mt == 1) { rh = (0.12, 1.1, -0.45); lh = (-0.25, 1.1, -0.35); rp = lp = 30; Next(0); }
+		if (mt < 2) return;
+		Pose();
+		let toys = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));
+		if (!toys || !toys.up || !toys.hands || !toys.hands.mo) return;
+		let h = toys.hands; int t = mt - t0;
+		let hk = RSQAS_HockeyToy(Toy(toys, "RSQAS_HockeyToy")); let cl = RSQAS_CraneToy(Toy(toys, "RSQAS_CraneToy")); let po = RSQAS_PoolToy(Toy(toys, "RSQAS_PoolToy"));
+		let ra = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
+		if (stage == 0)
+		{
+			// which way does the hand point? the hand is moved ahead in the headset's room; the palm less the controller must go the same way
+			if (t == 60) { Console.Printf("HR faces %.1f AttackAngle %.1f AttackPitch %.1f ang %.1f pit %.1f way %.2f %.2f %.2f", mo.angle, mo.AttackAngle, mo.AttackPitch, h.ang[0], h.pit[0], h.way[0].x, h.way[0].y, h.way[0].z); rp = 0; }
+			if (t == 70) { Console.Printf("HR raw pitch 0 (30 up from level): AttackPitch %.1f pit %.1f way z %.2f", mo.AttackPitch, h.pit[0], h.way[0].z); rp = 30; Layers(mo, "before"); ammo0 = Rounds(mo); S("qzt_rtrigger", "1"); }
+			if (t == 80) S("qzt_rtrigger", "0");
+			if (t == 120) { Console.Printf("HR shot in the open: %d -> %d", ammo0, Rounds(mo)); Next(1); }
+			return;
+		}
+		if (stage != 4 && stage != 5) t -= 90;
+		if (stage == 1)                 // THE PADDLE
+		{
+			if (t > 22 && t < 45 && hk.hand < 0) hk.m[0] = (h.palm[0].x - hk.HKX, h.palm[0].y - hk.HKY);        // (the paddle is laid under his palm: the monster has it still)
+			if (t < 30) { Bring(h, 0, hk.KnobAt(0), t); return; }
+			if (t == 30) { Console.Printf("HR paddle: palm off %.2f", (h.palm[0] - hk.KnobAt(0)).Length()); S("qzt_rtrigger", "1"); ammo0 = Rounds(mo); mal0 = hk.m[0]; }
+			if (t > 45) { double u = (t - 45) * 6.0; rh.x += 0.012 * cos(u); rh.z += 0.006 * sin(u * 2); }
+			if (t == 60) Layers(mo, "holding");
+			if (t == 128) { Console.Printf("HR trigger while holding: %d -> %d", ammo0, Rounds(mo)); }
+			if (t > 32) Near(h, 0, "paddle", hk.KnobAt(0));
+			if (t == 130) { Console.Printf("HR paddle DONE hand %d side %d went %.1f %.1f worst piece %.2f marker to knob %.2f", hk.hand, hk.side, hk.m[0].x - mal0.x, hk.m[0].y - mal0.y, worst, worstObj); S("qzt_rtrigger", "0"); }
+			if (t == 140) rh = (0.12, 1.5, -0.45);
+			if (t == 165) { Layers(mo, "let go"); ammo0 = Rounds(mo); S("qzt_rtrigger", "1"); let a = Piece(false); if (a) Console.Printf("HR let go: piece off controller %.2f", (a.pos - mo.AttackPos).Length()); }
+			if (t == 180) S("qzt_rtrigger", "0");
+			if (t == 200) { Console.Printf("HR shot after letting go: %d -> %d", ammo0, Rounds(mo)); rh = (0.12, 1.1, -0.45); Next(2); }
+			return;
+		}
+		if (stage == 2)                 // THE CLAW'S STICK
+		{
+			Vector3 k = (cl.CRX + 23.3, cl.CRY, 30.3);
+			if (t < 30) { Bring(h, 0, k, t); return; }
+			if (t == 30) { S("qzt_rtrigger", "1"); cx0 = cl.cy; Console.Printf("HR stick: palm off %.2f", (h.palm[0] - k).Length()); }
+			if (t == 50) rh.z -= 0.12;
+			if (t > 32) Near(h, 0, "stick", k + (cl.leanX * 1.6, cl.leanY * 1.6, 0));
+			if (t == 100) { Console.Printf("HR stick DONE claw north %.1f worst piece %.2f marker to stick %.2f", cl.cy - cx0, worst, worstObj); S("qzt_rtrigger", "0"); rh = (0.12, 1.1, -0.45); Next(3); }
+			return;
+		}
+		if (stage == 3)                 // THE CUE
+		{
+			if (t < 30) { Bring(h, 0, (po.PLX + po.RACKX, po.PLY + po.RACKY - 6, 32), t); return; }
+			if (t == 29) shots = 0;
+			if (t == 30) S("qzt_rtrigger", "1");
+			if (t == 45) { Console.Printf("HR cue: taken by hand %d", po.hand); mo.SetOrigin((po.PLX - 4, po.PLY - 62, mo.floorz), false); rh = (0.12, 1.05, -0.15); lh = (0.10, 1.05, -0.62); }
+			if (t > 80) { rh.z += 0.004 * cos((t - 60) * 8.0); rh.x = 0.12 + 0.05 * sin((t - 60) * 4.0); }
+			if (t > 70 && po.hand >= 0) { Vector3 b = po.tipShown - po.hisDir * po.BACKHAND; Near(h, 0, "cue back", po.At3(b)); double l = (po.True3(h.palm[1]) - b) dot po.hisDir; Near(h, 1, "cue front", po.At3(b + po.hisDir * l)); }
+			if (t == 190) { Console.Printf("HR cue DONE dir %.2f %.2f %.2f worst back %.2f front %.2f marker to cue %.2f", po.hisDir.x, po.hisDir.y, po.hisDir.z, worst, worst2, worstObj); S("qzt_rtrigger", "0"); lh = (-0.25, 1.1, -0.35); rh = (0.12, 1.1, -0.45); Next(4); }
+			return;
+		}
+		if (stage == 4)                 // THE RADIO: the console script turns him to the east wall
+		{
+			if (abs(Actor.DeltaAngle(mo.angle, 0)) > 20) { if (t > 900) { Console.Printf("HR radio: never turned, %.1f", mo.angle); Next(5); } return; }
+			Console.Printf("HR turned to %.1f", mo.angle); Next(6);
+		}
+		if (stage == 6)
+		{
+			Vector3 k = ra.Spot(ra.VX, ra.KY, 0);
+			if (t < 40) { Bring(h, 0, k - (1.5, 0, 0), t); if (t == 39) { rh.y += 0.09; } return; }
+			if (t == 58) { Vector3 s = ra.Spot3(h.palm[0]); Console.Printf("HR knob: palm on the panel at %.0f %.0f, %.1f off it; the knob %.0f %.0f", s.x, s.y, s.z, ra.VX, ra.KY); S("qzt_rtrigger", "1"); knobX = rh.x; knobY = rh.y - 0.09; }
+			if (t > 70) { double u = min((t - 70) * 2.0, 120.0); rh.x = knobX + 0.09 * sin(u); rh.y = knobY + 0.09 * cos(u); }
+			if (t > 62) Near(h, 0, "knob", ra.Spot(ra.VX, ra.KY, 20));
+			if (t == 57) cx0 = ra.vol;
+			if (t == 150) { Console.Printf("HR knob DONE held %d volume %.2f -> %.2f worst piece %.2f", ra.held[0], cx0, ra.vol, worst); S("qzt_rtrigger", "0"); Next(5); }
+			return;
+		}
+		if (stage == 5 && t == 20) { Layers(mo, "end"); Console.Printf("HR ALL DONE item %d", mo.CountInv("RSQAS_HandsFull")); }
+	}
+}

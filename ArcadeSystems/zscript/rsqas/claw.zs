@@ -167,6 +167,8 @@ class RSQAS_CraneToy : RSQAS_Toy
 				{
 					if (off < 8) h.Want(i);
 					if (steers) { wantX = clamp((h.palm[i].x - knob.x) / 5, -1, 1); wantY = clamp((h.palm[i].y - knob.y) / 5, -1, 1); }
+					if (steers) h.Hold(i, "grip", knob + (leanX * 1.6, leanY * 1.6, 0), true);
+					else if (h.Off(i, red) < 8 || h.Off(i, cyan) < 8) h.Hold(i, "open");
 				}
 				else if (here && h.good[i])                                     // no headset: the claw goes to where he looks, on the pile; use is the red button, and on the cyan one the cyan
 				{

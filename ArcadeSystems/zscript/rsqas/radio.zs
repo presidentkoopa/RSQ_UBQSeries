@@ -216,11 +216,13 @@ class RSQAS_Radio : EventHandler
 		if (abs(b.z) < abs(a.z)) a = b;
 		// a knob: 1 the stations', 2 how loud. Once taken it is held until the grip opens or the hand is well away
 		int w = held[i];
-		if (w) { if (abs(a.z) > 6 || abs(a.x - (w == 1 ? TX : VX)) > 320 || abs(a.y - KY) > 320) w = 0; }
-		else if (abs(a.z) < 3) w = Which(a.x, a.y, 125);
+		if (w) { if (abs(a.z) > 8 || abs(a.x - (w == 1 ? TX : VX)) > 320 || abs(a.y - KY) > 320) w = 0; }
+		else if (abs(a.z) < 5) w = Which(a.x, a.y, 125);
 		if (w) RSQAS_Grips.Ready(i, true);
 		if (w && RSQAS_Grips.Down(i))
 		{
+			let toy = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));
+			if (toy && toy.hands) toy.hands.Hold(i, "grip", Spot(w == 1 ? TX : VX, KY, 20), true);            // his fingers stay round it
 			double kx = a.x - (w == 1 ? TX : VX), ky = KY - a.y;
 			double at = kx * kx + ky * ky > 400 ? atan2(kx, ky) : heldAt[i];        // clockwise from the top
 			if (!held[i]) { held[i] = w; heldAt[i] = at; if (knob) knob.A_StartSound("rsqas/boardtouch", CHAN_AUTO); return; }
@@ -321,7 +323,7 @@ class RSQAS_Radio : EventHandler
 		if (mo && mo.health > 0)
 		{
 			if (!mo.OverrideAttackPosDir) Eye(mo);
-			else { Feel(0, mo.AttackPos, mo.AttackAngle, mo.AttackPitch); Feel(1, mo.OffhandPos, mo.OffhandAngle, mo.OffhandPitch); }
+			else { Feel(0, mo.AttackPos, mo.AttackAngle + 90, -mo.AttackPitch); Feel(1, mo.OffhandPos, mo.OffhandAngle + 90, -mo.OffhandPitch); }
 		}
 		for (int r = 0; r < 6; r++)
 		{

@@ -147,7 +147,7 @@ class RSQAS_ArenaPic play
 			let g = Actor.Spawn("RSQAS_CardGlyph", b.At(x + (i == 0 ? -edge : i == 1 ? edge : 0), y + (i == 2 ? -edge : i == 3 ? edge : 0), t - 0.3), NO_REPLACE);
 			if (!g) continue;
 			g.angle = b.pg.facing; g.scale = p.mo.scale; g.picnum = p.mo.picnum; g.bXFlip = p.mo.bXFlip;
-			g.A_SetRenderStyle(1.0, STYLE_Stencil); g.SetShade(0xFF000000);
+			g.A_SetRenderStyle(0.99, STYLE_TranslucentStencil); g.SetShade(0xFF000000);        // (never solid: RSQAS_ContGlyph, continue.zs)
 			p.edge.Push(g);
 		}
 		if (pose == "Death") p.Go(p.Of("Death"));
@@ -1454,6 +1454,7 @@ class RSQAS_ArenaToy : RSQAS_Toy
 				Vector3 at = (p ? BLUEX : REDX, COASTY, COASTZ + 1);
 				double d = h.Off(i, at);
 				if (d < 10 && !Shut()) Attend(1, at, 40);
+				if (d < 8) h.Hold(i, "open");
 				bool on = d < (h.vr ? 5.0 : 4.0), fresh = on && !was[p * 2 + i];
 				was[p * 2 + i] = on;
 				if (h.vr ? fresh : on && h.press[i]) Bet(p);

@@ -176,7 +176,7 @@ class RSQAS_MemCardRoom : EventHandler
 			lastAngle = mo.angle;
 			if (mo.OverrideAttackPosDir)
 			{
-				if (!turned) { Feel(0, mo.AttackPos, mo.pos, mo.AttackAngle, mo.AttackPitch); Feel(1, mo.OffhandPos, mo.pos, mo.OffhandAngle, mo.OffhandPitch); }
+				if (!turned) { Feel(0, mo.AttackPos, mo.pos, mo.AttackAngle + 90, -mo.AttackPitch); Feel(1, mo.OffhandPos, mo.pos, mo.OffhandAngle + 90, -mo.OffhandPitch); }
 			}
 			else
 			{
