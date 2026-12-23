@@ -72,7 +72,7 @@ Each mod is read properly first (its README and the code that does the thing), t
 | F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 14:37, branch `companion-grenades`, NOT TESTED. His throw is the filmed one since 14:56 (`companion-moves` merged in) |
 | F4 | Saber: a blade of his own; he bats a missile back | A saber cut at a monster that reaches him is coded (G4). Turning shots back with it, a throw, and anything of the Force are not |
 | F5 | Melee: fists, a headlock held for your shot, an uppercut that sets up yours | His fist and his boot are coded (G3). The headlock held for your shot and the uppercut that sets up yours are not |
-| F6 | Whip, Gadgets, Distance Grab: read, then decide | |
+| F6 | Whip, Gadgets, Distance Grab: read, then decide | His whip's crack is coded (G5). Gadgets and distance grab are not |
 
 ## G. Moves (his word, 14:52: "Lets pause here and get that throwing move in. What about slashing and whip cracking? Or melee")
 | # | Item | Status |
@@ -81,6 +81,9 @@ Each mod is read properly first (its README and the code that does the thing), t
 | G2 | Captured: a punch, a kick, two sword cuts, a whip's crack (a fishing cast: the database has no whip), a wave. In his table, and his left arm can play any of them with a gun in his right | CODED 14:56, branch `companion-moves`, NOT TESTED. Nothing uses them yet but the throw |
 | G3 | Melee that uses them: a left jab at a monster that has reached him, and every third blow his boot, which throws it back | CODED 15:01, branch `companion-melee`, NOT TESTED. The gun butt (`companion-rifle-butt`) strikes at the same reach: when both are merged, one has to go first |
 | G4 | A blade in his left hand that uses `slash` and `cut` (RSQ Saber's own saber) | CODED 15:17, branch `companion-blade`, NOT TESTED. How the blade sits in his hand is a guess (the table has no wrist turn) |
-| G5 | A whip that uses `crack` (RSQ Whip's own whip) | |
+| G5 | A whip that uses `crack` (RSQ Whip's own whip) | CODED 15:32, branch `companion-whip`, NOT TESTED. The chain trails his hand by a simple rule, not RSQ Whip's simulation; how the handle sits in his hand is a guess |
+
+
+All the moves he asked for at 14:52 are coded as of 15:32 (throw, melee, slashing, whip cracking), each on its own branch, none run.
 
 (2026-12-23 15:05: every CODED time on this page was set again from the branches' own commit times. Those written before were from memory and up to 50 minutes out.)
