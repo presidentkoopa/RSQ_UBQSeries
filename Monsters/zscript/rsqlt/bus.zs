@@ -21,6 +21,7 @@
 class RSQLT_BusMon play
 {
 	Actor mo;
+	bool gone;              // taken out of the handler's list (its monster was removed): BusFind never answers with it
 	int tier;               // 2..13 on the ladder, else 0
 	int tierAt;             // the tic the tier was last asked
 	bool owned;
@@ -82,11 +83,32 @@ extend class RSQLT_Handler
 		return false;
 	}
 
+	// HIT AND LOOK BY POINTER (work order item 5; codereads/Monsters.md step 4). Every hit on a monster searched this list
+	// of every monster for it. Now: the one found last is tried first (a blast's pellets strike the same body), then
+	// the pointer its kit holds (RS_BDKit.busRef: a Brutal Doom monster's own item, the one place the engine lets a
+	// monster point at something), and only then the list. An answer is used only if it still names this monster.
+	private transient RSQLT_BusMon busLast;
 	RSQLT_BusMon BusFind(Actor mo)
 	{
-		for (int i = 0; i < bus.Size(); i++) if (bus[i].mo == mo) return bus[i];
+		if (!mo) { for (int i = 0; i < bus.Size(); i++) if (bus[i].mo == mo) return bus[i]; return null; }
+		if (busLast && busLast.mo == mo && BusHolds(busLast)) return busLast;
+		let k = RS_BDKit.Of(mo);
+		if (k)
+		{
+			let kb = RSQLT_BusMon(k.busRef);
+			if (kb && kb.mo == mo && BusHolds(kb)) { busLast = kb; return kb; }
+		}
+		for (int i = 0; i < bus.Size(); i++) if (bus[i].mo == mo)
+		{
+			busLast = bus[i];
+			if (k) k.busRef = bus[i];
+			return bus[i];
+		}
 		return null;
 	}
+	// is this record still in the list (one taken out when its monster was removed must not be answered with: its
+	// `gone` mark is set where it is taken out)
+	private bool BusHolds(RSQLT_BusMon b) { return !b.gone; }
 
 	RSQLT_BusMon BusAdd(Actor mo)
 	{
@@ -115,8 +137,10 @@ extend class RSQLT_Handler
 	}
 
 	// ---------------------------------------------------------------- owning and letting go
+	bool busAllFree;        // every monster is known released (false in a save made before this was kept: one pass frees them)
 	void Own(RSQLT_BusMon b)
 	{
+		busAllFree = false;
 		let mo = b.mo;
 		b.oRollSprite = mo.bRollSprite;
 		b.oStretch = mo.bStretchPixels;
@@ -171,7 +195,8 @@ extend class RSQLT_Handler
 	}
 
 	// ---------------------------------------------------------------- events
-	override void WorldThingSpawned(WorldEvent e)
+	// a birth, from RS_RetierHandler's one hook (work order item 5; monsters/RS_Retier.zs ONE BIRTH LISTENER)
+	void MnSpawned(WorldEvent e)
 	{
 		let mo = e.Thing;
 		if (mo && mo.bIsMonster && !mo.player) BusAdd(mo);
@@ -201,7 +226,7 @@ extend class RSQLT_Handler
 	{
 		// Brutal Doom destroys gore by the hundred: only a monster is looked for
 		if (!e.Thing || !e.Thing.bIsMonster) return;
-		for (int i = 0; i < bus.Size(); i++) if (bus[i].mo == e.Thing) { bus.Delete(i); break; }
+		for (int i = 0; i < bus.Size(); i++) if (bus[i].mo == e.Thing) { bus[i].gone = true; bus.Delete(i); break; }
 	}
 
 	// a hitscan's hit point comes after the damage in the same tic (p_map.cpp:5106): it places a flash still unplaced
@@ -358,10 +383,12 @@ extend class RSQLT_Handler
 	// ---------------------------------------------------------------- every tic
 	void BusTick()
 	{
-		if (!BusOn()) { BusReleaseAll(); return; }
+		// (work order item 5) with the channel off this released every monster again every tic; a release does something
+		// only to one that is held, and one is held only by Own below, so it is done once after any was held
+		if (!BusOn()) { if (!busAllFree) { busAllFree = true; BusReleaseAll(); } return; }
 		int t = level.maptime;
 		// drop the gone
-		for (int i = bus.Size() - 1; i >= 0; i--) if (!bus[i].mo) bus.Delete(i);
+		for (int i = bus.Size() - 1; i >= 0; i--) if (!bus[i].mo) { bus[i].gone = true; bus.Delete(i); }
 		if ((t & 7) == 0) BusSelect();
 		bool wipes = rsqlt_x_wipe && Roster() != null;
 		for (int i = 0; i < bus.Size(); i++)
@@ -386,6 +413,10 @@ extend class RSQLT_Handler
 		for (int i = 0; i < bus.Size(); i++)
 		{
 			let b = bus[i];
+			// WORK ONLY FOR COLORED ONES (work order item 5; codereads/Monsters.md step 2): a monster not held, whose
+			// tier was asked within the last 105 tics and was none, is passed at once. Every test below is a plain
+			// look that changes nothing, the tier would not be asked again yet, and "no tier" ends it: the same answer.
+			if (!b.owned && b.tier == 0 && t - b.tierAt <= 105) continue;
 			let mo = b.mo;
 			if (!mo || mo.health <= 0 || mo.bInvisible) continue;
 			if (b.yieldUntil > t) continue;
