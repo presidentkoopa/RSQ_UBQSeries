@@ -435,6 +435,7 @@ class RSQCO_Marine : Actor
 		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
 		body.Pose(self, wantYaw, foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
 		ShieldTick();           // his shield, with RSQ ShieldSaw loaded (shield.zs): after the pose, so it sits on this tic's hand
+		BladePose();                                            // the saber in his left hand, or put out (blade.zs)
 	}
 
 	override void OnDestroy()
@@ -1464,6 +1465,7 @@ class RSQCO_Marine : Actor
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
 		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
+		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
