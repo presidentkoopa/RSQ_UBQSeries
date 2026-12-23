@@ -3,7 +3,7 @@
 The owner, 08:37: "WHY IS THIS GUESS WORK WHEN SO MUCH OPEN SOURCE IS AVAILABLE? ... WHY DID YOU TURN DOWN MY OFFER FOR A
 RESEARCH PASS". This lane had told him at 08:02 not to send the animation research; that was the wrong call. This brief
 replaces `ANIMATION_BRIEF.md` for a research lane. State when written: NOT SENT. The answer goes in
-`Companion/docs/MOVEMENT_REPORT.md`, never the engine survey.
+`Companion/notes/MOVEMENT_REPORT.md`, never the engine survey.
 
 ---
 
@@ -36,6 +36,6 @@ C. A COMPANION WHO FOLLOWS AND FIGHTS. Read Source SDK 2013's npc_playercompanio
 D. VR. What shipped VR games and their talks say about a character standing near the player:
    personal space in metres, eye contact, what breaks presence. Name the talk or the source.
 
-Hand back ONE file for RSQ_UBQSeries Companion/docs/MOVEMENT_REPORT.md (NOT the engine survey):
+Hand back ONE file for RSQ_UBQSeries Companion/notes/MOVEMENT_REPORT.md (NOT the engine survey):
 a table for each of A to D with repo, licence, file, function, numbers; then, for each, the one
 change you would make to him first and why.

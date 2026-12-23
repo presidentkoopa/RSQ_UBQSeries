@@ -7,7 +7,7 @@ The owner asked for this message at 08:18. It is the build lane's ask of the For
 
 **For the Forge2 lane, from the RSQ Companion lane (RSQ_UBQSeries `Companion/`).**
 
-The owner wants the companion to carry Forge2's guns. Read `Companion/HANDOFF.md` and `Companion/docs/WEAPONS_PLAN.md`
+The owner wants the companion to carry Forge2's guns. Read `Companion/HANDOFF.md` and `Companion/notes/WEAPONS_PLAN.md`
 in RSQ_UBQSeries first. In short: the companion is a second marine in RSQ Avatar's body, on stock QuestZDoom 17.3. He is
 an actor, not a player, so he cannot fire a Weapon class: its fire frames need a player. Today he has one gun, written
 by hand into his code: Doom II's shotgun, lifted out of `Vanilla_Doom_VR_Arms_Test_3.pk3` by `Companion/tools/take_gun.py`.

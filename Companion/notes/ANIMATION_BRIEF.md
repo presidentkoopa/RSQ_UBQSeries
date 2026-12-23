@@ -77,5 +77,5 @@ Which of the moves in B are normally keyed by hand even in studios, and are not 
 a nod)? Where is the line?
 
 ## 4. What to hand back
-One file, for RSQ_UBQSeries `Companion/docs/ANIMATION_REPORT.md` (NOT the engine survey): a table of sources with a plain yes, no or "ask" for shipping; a
+One file, for RSQ_UBQSeries `Companion/notes/ANIMATION_REPORT.md` (NOT the engine survey): a table of sources with a plain yes, no or "ask" for shipping; a
 table of clips per move; the answers to C and D with sources; and a list of what you could not find.

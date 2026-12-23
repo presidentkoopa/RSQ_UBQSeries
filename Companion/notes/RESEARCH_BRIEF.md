@@ -207,7 +207,7 @@ dialogue systems, anything that needs a language model or a network at run time,
 ## 6. What to hand back: `12_COMPANION_PRIOR_ART.md`
 
 1. **The ten changes this research makes to the design**, ranked, each one sentence, each naming the section
-   of [`11_COMPANION.md`](https://github.com/presidentkoopa/RSQ_EngineSurvey/blob/main/QZD_17.3/apply/11_COMPANION.md) or the stage of [`docs/BUILD_BRIEF.md`](BUILD_BRIEF.md) it
+   of [`11_COMPANION.md`](https://github.com/presidentkoopa/RSQ_EngineSurvey/blob/main/QZD_17.3/apply/11_COMPANION.md) or the stage of [`notes/BUILD_BRIEF.md`](BUILD_BRIEF.md) it
    changes. This is the part the owner reads.
 2. **Decisions in §2 that the research confirms, and any it says are wrong**, with the evidence.
 3. One section per question in §4: what was found, what to copy, what to avoid, what is contested, sources as
