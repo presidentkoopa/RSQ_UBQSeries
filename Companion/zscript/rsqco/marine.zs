@@ -23,7 +23,7 @@ class RSQCO_Marine : Actor
 
 	// ---- the body it wears (body.zs): RSQ Avatar's marine in fifteen pieces. null: the flat sprite
 	RSQCO_Body body;
-	transient CVar cvBody, cvMocap, cvWeight, cvSteps, cvHeft;
+	transient CVar cvBody, cvMocap, cvWeight, cvSteps, cvHeft, cvFit;
 	int bodyAsk;                // when the menu was last asked
 	int bodyIs;                 // -1 the flat sprite, 0 Avatar's first marine, 1 Doomguy
 
@@ -404,6 +404,8 @@ class RSQCO_Marine : Actor
 		if (cvSteps == null) cvSteps = CVar.FindCVar("rsqco_steps");
 		body.heavy = cvWeight == null || cvWeight.GetBool();
 		body.steps = cvSteps == null || cvSteps.GetBool();
+		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
+		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
 		body.armed = cvFight == null || cvFight.GetBool();
 		body.aiming = foe != null;
 		body.aimYaw = aimYaw;
@@ -491,6 +493,75 @@ class RSQCO_Marine : Actor
 		}
 		if (mantleTics == 0) { Say("MOVE ledge grab: he did not make the top"); return false; }
 		vel = (0, 0, JUMP_Z);
+		return true;
+	}
+
+	// A LIVE GRENADE OF YOURS BESIDE HIM (RSQ Grenade; series.zs): he gets clear. It cannot hurt him (nothing of yours can:
+	// DamageMobj), so this is him knowing what it is. Inside DIVE_IN he dives from it; inside CLEAR he runs from it until it
+	// has gone off. CLEAR is the grenade's own reach and a little: its blast is 85 over 200 units, then 75 over 255
+	// (Grenade/zscript/rsqgn/thrown.zs 352, 353). THE 140 AND THE 12 A TIC ARE THIS LANE'S.
+	const CLEAR = 280.0;
+	const DIVE_IN = 140.0;
+	int nClear, clearTic;
+	bool GetClear()
+	{
+		if (hand == null || hand.hot.Size() == 0) return false;
+		Actor worst = null;
+		// (once he is clear he stays clear, a little further out than he ran to: seen on the rig, at the edge of 280 he stepped
+		// back in toward his post and out again until it went off)
+		bool wasClear = level.maptime <= clearTic + 10;
+		double near = wasClear ? CLEAR + 48.0 : CLEAR;
+		for (int k = hand.hot.Size() - 1; k >= 0; k--)
+		{
+			Actor g = hand.hot[k];
+			if (g == null) { hand.hot.Delete(k); continue; }
+			double far = Distance2D(g);
+			if (far < near && abs(g.pos.z - pos.z) < 128.0) { near = far; worst = g; }
+		}
+		if (worst == null) return false;
+		if (near >= CLEAR)
+		{
+			// far enough: he stands and watches it
+			clearTic = level.maptime;
+			vel.xy = (0, 0);
+			wantYaw = AngleTo(worst);
+			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+			wantLook = worst.pos;
+			wantGesture = 0;
+			if (InStateSequence(CurState, FindState("See"))) SetStateLabel("Spawn");
+			return true;
+		}
+		Vector2 away = pos.xy - worst.pos.xy;
+		if (away.Length() < 1.0) away = (cos(angle + 180.0), sin(angle + 180.0));
+		away = away.Unit();
+		// straight away from it, else as near to that as there is floor for
+		static const double TURNS[] = { 0, 40, -40, 80, -80 };
+		Vector2 w = (0, 0);
+		bool found = false;
+		for (int t = 0; t < 5 && !found; t++)
+		{
+			w = Actor.RotateVector(away, TURNS[t]);
+			found = Walkable(pos, (pos.xy + w * 48.0, pos.z));
+		}
+		if (!found) return false;                                                   // nowhere to go: he stands it
+		int now = level.maptime;
+		if (now > clearTic + 105) { nClear++; Say(String.Format("SERIES clear of %s, %d away", worst.GetClassName(), near)); }
+		clearTic = now;
+		if (near < DIVE_IN && OnFloor() && now >= dashTic + 60)
+		{
+			vel = (w * DASH_XY, DASH_Z);
+			dashTic = now;
+			if (body != null) body.DoMove("roll", atan2(w.y, w.x), 1.5);
+			nDash++;
+			A_StartSound("*jump", CHAN_BODY);
+			return true;
+		}
+		vel.xy = w * 12.0;
+		wantYaw = atan2(w.y, w.x);
+		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+		wantLook = worst.pos;
+		wantGesture = 1;
+		if (!InStateSequence(CurState, FindState("See"))) SetStateLabel("See");
 		return true;
 	}
 
@@ -926,6 +997,7 @@ class RSQCO_Marine : Actor
 		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
 		Dodge();
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
+		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
 		if (ackTics > 0) ackTics--;
 		if (staying)

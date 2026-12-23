@@ -32,6 +32,8 @@ OptionMenu "RSQCO_Options"
 	Option "Companion", "rsqco_on", "OnOff"
 	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.
 	Option "Body", "rsqco_body", "RSQCO_Body"
+	// tip: What he wears: his own armour recoloured. Doom's co-op colours, a few old friends, and some that are just silly.
+	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
 	// tip: He carries Doom's shotgun and fights beside you: your target first, never through you, and he leaves your kills to you.
 	Option "He Fights", "rsqco_fight", "OnOff"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
@@ -60,6 +62,40 @@ OptionMenu "RSQCO_Test"
 	Title "RSQ COMPANION: TEST AND DEBUG"
 	// tip: Writes what he does to the console.
 	Option "Console Log", "rsqco_debug", "OnOff"
+}
+
+OptionValue "RSQCO_Outfit"
+{
+	0, "His Own"
+	1, "Indigo (Doom's player 2)"
+	2, "Brown (Doom's player 3)"
+	3, "Red (Doom's player 4)"
+	4, "1993"
+	5, "Doom 64"
+	6, "Nightmare"
+	7, "Invulnerable"
+	8, "UAC Security"
+	9, "Radiation Suit"
+	10, "Baron"
+	11, "Cacodemon"
+	12, "Colonial"
+	13, "Arctic"
+	14, "Castle Guard"
+	15, "Night Hunter"
+	16, "Trooper"
+	17, "Plumber"
+	18, "Hazard Tape"
+	19, "Hi-Vis"
+	20, "Santa"
+	21, "Bones"
+	22, "Harlequin"
+	23, "Colour Bars"
+	24, "Neon"
+	25, "Cow"
+	26, "Solid Gold"
+	27, "Plastic Army Man"
+	28, "Handheld"
+	29, "Hologram"
 }
 
 OptionValue "RSQCO_Body"

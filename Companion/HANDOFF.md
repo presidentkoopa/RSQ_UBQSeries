@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 11:08. ONE PAGE. The research batch is done; stopped; the next move is his
+# HANDOFF: RSQ Companion, 2026-12-23 13:20. ONE PAGE. The 12:36 batch is done (outfits, the series, the plans); the next move is his
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -16,6 +16,11 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
   he travels, his chest faces what he faces. His feet hold where they are put when he stands and turns.
 - Has weight: a run-up and braking, lean, a knee bend before a jump and on landing, a flinch when hit, footsteps.
 - Looks about in glances, at the player one time in three; keeps facing where a monster went for five seconds.
+- **Wears outfits** (12:36, redone at 12:53 "it looks like a blanket tint"): 30, each his own armour painted again part by
+  part with markings laid on his body. Options > RSQ Companion > Outfit. Pictures of all 30 on both bodies, one rig run
+  each: `renders/outfits_doomguy.png`, `renders/outfits_marine.png`. Made by `tools/outfits.py` and `tools/skinmap.py`.
+- **Knows the series** (12:39): which of its 30 mods are loaded; answers other mods by name (`RSQCO_Service`); dives and
+  runs clear of a live RSQ Grenade grenade of the player's. `zscript/rsqco/series.zs`.
 
 ## What is unproven or known bad
 - **His feet at a run.** At a Doom marine's walk (8 units a tic) his feet now keep up with the ground. At a run of 16 they
@@ -23,29 +28,38 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
   read as a scurry. JUDGE IT IN THE VIDEO (`renders/companion_reel.mp4`, 25 s, from the rig).
 - **Sideways and backward** are walking-pace clips: at speed they slide the most. A filmed sideways RUN is not in yet.
 - The three sounds are unheard (the rig has none). His glances cannot be seen in stills. The dive roll may read as a tangle.
+- **In Arcade Systems' break room he may shoot the arena's two fighters.** NOT CHECKED: the rig would not go to the room by
+  console. `notes/ARCADE_GAMES.md` has the one-line fix; it is not made.
+- **With RSQ Optimization and Brutal Doom** monster bullets become cheap rounds; whether those can still hit him is NOT READ.
+- Outfits were seen standing, from the front, on the rig. Not seen from behind, not seen moving, not worn.
 
-## The research batch (his "go", 10:49). What was done with `notes/MOVEMENT_REPORT.md`; sources with file and line: `notes/MOVEMENT_SOURCES.md`
-1. **Feet: DONE in part.** His legs may go to 3 times their filmed pace (ALS's cap; it was 1.3). NOT done: a longer stride.
-   Measured: in every filmed stride his leg is already at full reach, so there is nothing to lengthen.
-2. **Weight: DONE.** A landing presses him down only above a set fall speed (ALS). His lean was already the right shape;
-   Overgrowth's own code, which the report could not open, was read and does the same four things he does.
-3. **Following: DONE in part.** He keeps a monster he lost sight of for 5 seconds, facing where it went, then lets it go
-   (Valve). Already there: he steps back when the player is in his face; his stuck ladder waits 1 s a rung (Valve: 1 to 3).
-4. **VR: DONE.** He glances instead of staring: a look lasts 1 to 3 s, 3 to 5 once relaxed, 1 in 3 at the player (Valve's
-   companion code, read for its numbers). Inside 3 metres of the player he moves no faster than a walk. His stand-off was
-   not changed: 80 to 128 map units, which is what Doom's own helper code uses (128); the report's 1.5 to 2 m is nearer.
-5. **Checked first: DONE.** Every number the report had only recalled was read in the real header and is right.
-- **Checks:** a save and load with him in the game: fine, he walked on after it. The first marine's body: seen running.
-  All 24 maps, a minute each, monsters alive: no script error; he took the catch-up on 4 of them, once each; on the whole he
-  was 85 to 120 units from the player (MAP07 277: he was DOWN twice there).
+## The 12:36 batch: what was asked, what was done, how it was checked
+1. **Outfits: BUILT.** First try was one colour over all his armour; he said so; redone by mapping every pixel of both
+   skins to a body part from the models themselves. Checked: a test card outfit (front red, back blue, tops white) came
+   out right on both bodies; then one rig run and one picture for each of the 30 on each body, no script error.
+2. **The ten series mods he named, and the rest: READ IN PART, three things built.** `notes/SERIES.md` says for each what
+   was read (file and line), what he does today, what is next and what that lane would have to offer. Checked on the rig:
+   with RSQ Grenade's real pack, its own thrown grenade put 40 units from him: he dove the next tic, was 313 units away in
+   a second, stood there until it went off, both times. With 31 series packs loaded at once (all but Tactical Rig, which
+   Avatar already carries) the game starts, he is in the map, his log says "30 of 30 loaded", and no script error is his.
+   With the ten named mods together the game ran 70 s with him in it. With RSQ Controls in the set the rig's clock never
+   started (its first-run screen, most likely): so "he follows and fights with everything loaded" is NOT SEEN.
+3. **Arcade Systems' games: READ, PLANNED, nothing built.** `notes/ARCADE_GAMES.md`. Every game already has a brain per
+   seat; he needs a seat, which that lane would have to offer. A message for that lane is written there and NOT SENT.
+4. **The furthest he could go: WRITTEN.** `notes/FURTHEST.md`. Quake 3's bot code, Left 4 Dead's slides and what could be
+   reached on Ellie were read for it: `notes/PARTNER_AI_SOURCES.md`, file and line. Ellie's own chapter was NOT opened.
+5. **His inventory (12:41, 13:15): PLANNED, not built.** `notes/SERIES.md`, last section.
+- The 10:49 research batch before this one is in `notes/BUILD_LOG.md` and git; nothing of it changed.
 
 ## What is next
-1. **He looks at the video**, or wears him. What to judge: his legs at a run, the sideways step, the glances, the footsteps.
-2. On his word: a filmed sideways run and backward run; turning on the spot with a real step; his guns.
-3. His guns are PARKED. `notes/FORGE2_BRIEF.md` is a question for his Forge2 lane that has NOT been sent. Nothing is waiting on it.
+1. **His inventory**, on Doom's own guns first (told to him at 13:15; he had not answered when this was written). Forge2's
+   guns stay PARKED: `notes/FORGE2_BRIEF.md` was never sent.
+2. From `notes/FURTHEST.md`, in the order argued there: he moves and reacts in a fight (Quake 3's attack move, with his
+   captured sidestep); his own laser and orders by the player's beam; barks; air hockey once Arcade Systems offers a seat.
+3. Still open from before: he has not looked at the video or worn him; a filmed sideways run; turning with a real step.
 
 ## Rules. His words; they bind
-- **STOPPED AGAIN** after the batch he allowed at 10:49 ("go"). No reminder is scheduled. Do nothing until he says.
+- Each batch is his to start. No reminder is scheduled; set none unless he says.
 - **He does not do small steps** (10:48: "i have too many [propects to do incremental shit wiht you"): one batch, checked on the rig, one report.
 - **A message for another lane means you wait.** Stop the work that depends on its answer, ask him whether it was sent, and do
   not build on that ground until the reply is in front of you. (Broken twice on 12-23: 09:09 "why the fcuk did you give me a
@@ -55,9 +69,10 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - **Nothing of this project goes in RSQ_EngineSurvey** (07:38). Its notes 11 to 14 there are this lane's, from before: do not touch.
 - Commit and push before a reply ends; say what was pushed and where. No subagents or big jobs without asking, with a count and a cost.
 - A missing file: stop and tell him. Testing on the rig is open (06:42); a run over a minute goes in the background.
-- Do not edit `Avatar/`, `TacticalRig/`, `SlowMo/`, `Gadgets/`, any weapon set, VUOS, the pathfinding library, or Forge2.
+- Do not edit `Avatar/`, `TacticalRig/`, `SlowMo/`, `Gadgets/`, `ArcadeSystems/`, any other series mod, any weapon set, VUOS, the pathfinding library, or Forge2.
 - **This file stays one page** (10:02: "I AM OVERWHELMED AT THE AMOUT OF AND SIMOTANELOUS LACK OF DOCUMENTATION"). Short plain answers.
 
 ## `notes/`: he never has to open it, and nothing in it is an instruction
-`BUILD_LOG.md` (everything built and checked, in detail, with the rig), `MOVEMENT_REPORT.md`, `MOVEMENT_SOURCES.md`, `WEAPONS_PLAN.md`,
+`FURTHEST.md`, `SERIES.md`, `ARCADE_GAMES.md`, `PARTNER_AI_SOURCES.md` (today's four), `BUILD_LOG.md` (everything built and checked
+before today, with the rig), `MOVEMENT_REPORT.md`, `MOVEMENT_SOURCES.md`, `WEAPONS_PLAN.md`,
 the briefs (`MOVEMENT_`, `FORGE2_`, `ANIMATION_`, `RESEARCH_`, `BUILD_`), the rig skill's text.

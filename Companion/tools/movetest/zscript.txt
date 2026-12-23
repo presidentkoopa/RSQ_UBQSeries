@@ -56,6 +56,7 @@ class RSQCO_MoveTest : EventHandler
 		return false;
 	}
 
+	Actor bomb; bool wasBomb;
 	override void WorldTick()
 	{
 		let c = CVar.FindCVar("rsqco_mt");
@@ -120,6 +121,36 @@ class RSQCO_MoveTest : EventHandler
 			if (t == 700) m.SetOrigin(m.pos + (0, 0, 96), false);
 			if (t == 770) m.GoDown(pmo);
 			if (t == 840) m.GetUp("the test", 100);
+		}
+		// mode 11: THE WARDROBE. He stands facing the eye and wears each outfit in turn, 28 tics each; the log says which, so a
+		// picture can be matched to its outfit.
+		// mode 13: A GRENADE AT HIS FEET (needs RSQ_Grenade.pk3 loaded): RSQ Grenade's own thrown grenade is put 40 units from
+		// him at tic 120 and again at 330, with its own fuse; the log says how far from it he is until it goes off.
+		if (cm.GetInt() == 13)
+		{
+			if (t == 120 || t == 330)
+			{
+				String cn = "RSQGN_Thrown";                     // (by name at run time: without RSQ Grenade there is no such class)
+				class<Actor> gc = cn;
+				bomb = gc ? Actor.Spawn(gc, m.pos + (40, 0, 8), ALLOW_REPLACE) : null;
+				Console.Printf("RSQCO MT grenade %s at tic %d", bomb != null ? "down" : "NOT MADE (is RSQ Grenade loaded?)", t);
+			}
+			if (bomb != null && t % 7 == 0) Console.Printf("RSQCO MT tic %d he is %d from the grenade, clears %d", t, m.Distance2D(bomb), m.nClear);
+			if (bomb == null && wasBomb) Console.Printf("RSQCO MT tic %d it went off; he has %d health, is %d from where he stood", t, m.health, (m.pos.xy - a.xy).Length());
+			wasBomb = bomb != null;
+		}
+		// mode 12: he stands facing the eye in whatever he has on (one picture of one outfit)
+		if (cm.GetInt() == 12 && m.body != null) { m.body.testFace = true; m.body.testFaceYaw = atan2(-vf.y, -vf.x); }
+		if (cm.GetInt() == 11 && m.body != null)
+		{
+			m.body.testFace = true; m.body.testFaceYaw = atan2(-vf.y, -vf.x);
+			if (t >= 60 && (t - 60) % 28 == 0)
+			{
+				int n = ((t - 60) / 28) % RSQCO_Fit.COUNT;
+				let cf = CVar.FindCVar("rsqco_outfit");
+				if (cf != null) cf.SetInt(n);
+				Console.Printf("RSQCO FIT %d at tic %d", n, t);
+			}
 		}
 		// mode 9: he stands and his chest is turned right round, 3 degrees a tic, to see his feet hold and step
 		if (cm.GetInt() == 9 && t >= 90 && m.body != null) { m.body.testFace = true; m.body.testFaceYaw = (t - 90) * 3.0; }

@@ -163,9 +163,19 @@ class RSQCO_Handler : EventHandler
 
 	// every missile as it is spawned, the newest 64: what the marine looks through for one that is coming at him (marine.zs Dodge)
 	transient Array<Actor> shots;
+	// THE SERIES (series.zs): what of it is loaded, asked once a map; and the things of the player's that are about to go
+	// off, kept as they are thrown (RSQ Grenade's thrown grenade and its bomblets, by name: marine.zs GetClear)
+	transient RSQCO_Series series;
+	transient Array<Actor> hot;
 	override void WorldThingSpawned(WorldEvent e)
 	{
-		if (marine == null || e.Thing == null || !e.Thing.bMissile) return;
+		if (marine == null || e.Thing == null) return;
+		if (series != null && series.has[RSQCO_Series.M_GRENADE])
+		{
+			Name cn = e.Thing.GetClassName();
+			if (cn == 'RSQGN_Thrown' || cn == 'RSQGN_Bomblet') { if (hot.Size() >= 16) hot.Delete(0); hot.Push(e.Thing); return; }
+		}
+		if (!e.Thing.bMissile) return;
 		if (shots.Size() >= 64) shots.Delete(0);
 		shots.Push(e.Thing);
 	}
@@ -261,6 +271,7 @@ class RSQCO_Handler : EventHandler
 		let pmo = Leader();
 		if (pmo == null) return;
 		bool on = On();
+		if (series == null) series = RSQCO_Series.Read(Debug());         // what of the series is loaded (series.zs)
 		if (Debug() && !saidMap)
 		{
 			saidMap = true;

@@ -54,6 +54,7 @@ Options > Radiant Silvergun Options > RSQ Companion.
 |---|---|---|
 | Companion | On | Off: he is not there |
 | Body | The Other One | Which marine he is. The Other One: whichever you are not wearing in RSQ Avatar (Doomguy without it). Marine, Doomguy, or Flat for the old sprite |
+| Outfit | His Own | What he wears: 30 of them, his own armour painted again part by part. Doom's co-op colours, 1993, Doom 64, Nightmare, UAC Security, Radiation Suit, Baron, Cacodemon, Bones, Plumber, Santa, Cow, Solid Gold, a hologram and more (`renders/outfits_doomguy.png`, `renders/outfits_marine.png`) |
 | He Fights | On | Off: no gun, and he shoots nothing |
 | His Kills Are Yours | On | On: his hits count as yours (score, gold), and monsters he hurts come for you. Off: they are his, and monsters turn on him |
 | Hand Orders | On | The three orders by hand |
@@ -63,6 +64,12 @@ Options > Radiant Silvergun Options > RSQ Companion.
 ## With other mods
 
 - **RSQ Avatar:** he is the marine you are not. It does not need to be loaded: his body is in this pack.
+- **The whole series:** he knows which of its mods are loaded, and any mod can ask him where he is and how he is
+  (`RSQCO_Service`, in `zscript/rsqco/series.zs`). Nothing of yours can hurt him: your grenade, saw, saber, fists and hook
+  all pass. What you hit, he fights first, and leaves you the kill.
+- **RSQ Grenade:** he dives and runs clear of a live grenade of yours.
+- **RSQ SlowMo:** in your slow motion he moves at full speed, as you do.
+- What he will do with each of the others is in `notes/SERIES.md`; the break room's games, in `notes/ARCADE_GAMES.md`.
 
 ## What was tested
 

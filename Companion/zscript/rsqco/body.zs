@@ -19,6 +19,9 @@ class RSQCO_Part : Actor
 	Actor boss;         // the marine it is a piece of
 	bool fresh;
 
+	// wear another skin (an outfit, or his own again): the engine swaps a model's skin on a living actor
+	void Fit(String path, Name skin) { A_ChangeModel("", 0, "", "", 0, path, skin); }
+
 	Default
 	{
 		Radius 1;
@@ -274,6 +277,26 @@ class RSQCO_Body play
 		wYv += k * 0.25;
 	}
 
+	// HIS OUTFIT (owner 12:36: "spin up some new outfits for him ... both doom flavored and off the wall"). An outfit is his
+	// own skin painted again part by part (tools/outfits.py makes them and the list, gen_outfits.zs). Each piece is handed
+	// its skin. Doomguy's hands are the first marine's gauntlets, so they take that body's sheet.
+	int outfit, fitWas, fitKind;
+	void Dress()
+	{
+		for (int i = 0; i < P_GUN; i++)
+		{
+			let a = part[i];
+			if (a == null) continue;
+			bool hand = i == P_HAND_R || i == P_HAND_L;
+			String stem = RSQCO_Fit.Stem(outfit);
+			if (stem == "") a.Fit(kind == 0 ? "models/rsqco/av" : "models/rsqco/dg", kind == 0 ? "rsqav.png" : (hand ? "rsqav_dg.png" : "doomguy.png"));
+			else a.Fit("models/rsqco/fit", String.Format("%s_%s.jpg", stem, kind == 0 ? "m" : (hand ? "g" : "d")));
+			if (RSQCO_Fit.Drawn(outfit) == 1) a.A_SetRenderStyle(0.8, STYLE_Add);
+			else a.A_SetRenderStyle(1.0, STYLE_Normal);
+		}
+		fitWas = outfit; fitKind = kind;
+	}
+
 	void Drop()
 	{
 		for (int i = 0; i < P_COUNT; i++)
@@ -299,6 +322,7 @@ class RSQCO_Body play
 			a.boss = m;
 			a.fresh = true;
 			part[i] = a;
+			fitWas = -1;                                            // a new piece: dress him again
 		}
 		a.Scale = (sc, sc);
 		a.angle = ang;
@@ -758,5 +782,6 @@ class RSQCO_Body play
 			Place(m, sd == 0 ? P_SHIN_R : P_SHIN_L, leg[sd].mid, leg[sd].lower.angle, leg[sd].lower.pitch, leg[sd].lower.roll, sc, ps);
 			Place(m, sd == 0 ? P_FOOT_R : P_FOOT_L, leg[sd].end, fyaw, fpitch, 0, sc, ps);
 		}
+		if (fitWas != outfit || fitKind != kind) Dress();          // his outfit, when it or his body changed
 	}
 }
