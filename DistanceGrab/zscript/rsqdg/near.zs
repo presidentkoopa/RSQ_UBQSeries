@@ -191,10 +191,16 @@ class RSQDG_Near : EventHandler
 		// corpse. The + 8 is slack against the rounding in a diagonal corner and costs one cell at
 		// most. checkh is left at 128: it is not the box, only the height the portal groups are
 		// collected over (checkz + checkh, :1083).
-		let it = BlockThingsIterator.CreateFromPos(hp.x, hp.y, hp.z, 128, nearU + 8, false);
-		while (it.Next())
+		// ONE SEARCH (aim.zs): the shared list when it was made this tic, else this small walk of its own
+		let aimG = RSQDG_Aim.Get();
+		bool shared = aimG && aimG.GatherHave(pmo);
+		BlockThingsIterator it = shared ? null : BlockThingsIterator.CreateFromPos(hp.x, hp.y, hp.z, 128, nearU + 8, false);
+		int gi = 0;
+		while (true)
 		{
-			Actor a = it.thing;
+			Actor a;
+			if (shared) { if (gi >= aimG.gAll.Size()) break; a = aimG.gAll[gi++]; }
+			else { if (!it.Next()) break; a = it.thing; }
 			if (!a || a == pmo || a.player) continue;
 			// TURNED AWAY BEFORE THE DISTANCE (performance, 2026-11-27): this walk runs per hand every tic. A living monster
 			// was skipped below anyway, and RSQDG_Policy.Decide refuses NOINTERACTION, MISSILE and INVISIBLE things before it

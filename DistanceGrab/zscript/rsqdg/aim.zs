@@ -60,6 +60,39 @@ class RSQDG_Aim : EventHandler
 	// was made or loaded (dFull): first-tic work (the mass table's load, a load's clean-up) happens as it did.
 	// The two stand-down clocks are kept by PalmOk, once a tic whoever asks (reach.zs StandClocks).
 	private transient bool dFull;
+	// ONE SEARCH (work order item 2; codereads/DistanceGrab.md step 3: "one gather for pickups, monsters, barrels and
+	// grip"). While this handler runs the mod's tick (gLive), the first of the two wide searches that is needed (the
+	// cone's pickups, cone.zs Gather; the lock-on's monsters, lockon.zs BestMonster: each 512 units round a palm) walks the
+	// block map ONCE over a box that holds every search's own box, and keeps what it met (gAll). Each search then looks
+	// through that list with its own tests, unchanged. The two small ones (a barrel in punching reach, a thing in the
+	// grip's reach: 96 and about 18 units) use the list only when it has been made this tic; on a quiet tic they walk
+	// their own few blocks as before, which is less than the wide walk.
+	// THE SAME THINGS ARE FOUND: a block walk hands back everything in the blocks its box touches and tests nothing
+	// (p_maputl.cpp FMultiBlockThingsIterator::Next), every search has a distance test of its own that is tighter than
+	// its box, and this box holds theirs. A thing destroyed since the walk reads as null and is passed over. The order
+	// things come in may differ, which could only matter between two things at exactly the same distance or angle.
+	// Asked from outside the mod's tick (another mod's question to the service), every search walks for itself.
+	transient Array<Actor> gAll;
+	private transient int gTic;
+	private transient Actor gMo;
+	private transient bool gLive;
+	bool GatherHave(PlayerPawn pmo) const { return gLive && pmo && gTic == gametic + 1 && gMo == pmo; }
+	bool GatherAll(PlayerPawn pmo, PlayerInfo p)
+	{
+		if (!gLive || !pmo || !p) return false;
+		if (gTic == gametic + 1 && gMo == pmo) return true;
+		double reach = max(RSQDG_Reach.Num("rsqdg_reach", p, 512.0), 0.0) + 2.0;
+		double body = RSQDG_LockOn.PUNCH_RANGE + 34.0;
+		Vector3 o0 = RSQDG_Reach.Palm(pmo, 0), o1 = RSQDG_Reach.Palm(pmo, 1), b = pmo.Pos;
+		double x0 = min(b.x - body, min(o0.x, o1.x) - reach), x1 = max(b.x + body, max(o0.x, o1.x) + reach);
+		double y0 = min(b.y - body, min(o0.y, o1.y) - reach), y1 = max(b.y + body, max(o0.y, o1.y) + reach);
+		double z0 = min(b.z, min(o0.z, o1.z)), z1 = max(b.z + pmo.Height, max(o0.z, o1.z));
+		gAll.Clear();
+		BlockThingsIterator it = BlockThingsIterator.CreateFromPos((x0 + x1) * 0.5, (y0 + y1) * 0.5, z0, (z1 - z0) + reach, max(x1 - x0, y1 - y0) * 0.5 + 1.0, false);
+		while (it.Next()) if (it.thing) gAll.Push(it.thing);
+		gTic = gametic + 1; gMo = pmo;
+		return true;
+	}
 	private bool DgAsleep()
 	{
 		let p = players[consoleplayer];
@@ -82,8 +115,9 @@ class RSQDG_Aim : EventHandler
 	override void WorldTick()
 	{
 		if (!dGot) DgGet();
+		gLive = true;   // ONE SEARCH: the list is shared only inside this run
 		DgTick();
-		if (DgAsleep()) return;
+		if (DgAsleep()) { gLive = false; gAll.Clear(); return; }
 		dFull = true;
 		if (dLock) dLock.DgTick();
 		if (dGrab) dGrab.DgTick();
@@ -95,6 +129,7 @@ class RSQDG_Aim : EventHandler
 		if (dLaser) dLaser.DgTick();
 		if (dNear) dNear.DgTick();
 		if (dPerk) dPerk.DgTick();
+		gLive = false; gAll.Clear();
 	}
 	override void WorldLoaded(WorldEvent e)
 	{

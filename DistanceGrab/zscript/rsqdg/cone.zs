@@ -40,10 +40,16 @@ class RSQDG_Cone play
 		Vector3 m = (o0 + o1) * 0.5;
 		double half = max(abs(o0.x - o1.x), abs(o0.y - o1.y)) * 0.5;
 		double z = min(o0.z, o1.z);
-		BlockThingsIterator it = BlockThingsIterator.CreateFromPos(m.x, m.y, z, reach + abs(o0.z - o1.z), reach + half + 1, false);
-		while (it.Next())
+		// ONE SEARCH (aim.zs): inside the mod's tick the walk is the shared one; the tests below are the same either way
+		let aimG = RSQDG_Aim.Get();
+		bool shared = aimG && pmo && aimG.GatherAll(pmo, pmo.player);
+		BlockThingsIterator it = shared ? null : BlockThingsIterator.CreateFromPos(m.x, m.y, z, reach + abs(o0.z - o1.z), reach + half + 1, false);
+		int gi = 0;
+		while (true)
 		{
-			Actor a = it.thing;
+			Actor a;
+			if (shared) { if (gi >= aimG.gAll.Size()) break; a = aimG.gAll[gi++]; }
+			else { if (!it.Next()) break; a = it.thing; }
 			if (!a || a == pmo) continue;
 			if (a.bNOINTERACTION || a.bMISSILE || a.bINVISIBLE || a.player || (a.bISMONSTER && a.Health > 0)) continue;
 			cand.Push(a);

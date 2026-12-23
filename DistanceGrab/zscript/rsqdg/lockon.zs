@@ -142,10 +142,16 @@ class RSQDG_LockOn : EventHandler
 		Vector3 dir = RSQDG_Reach.Dir(pmo, h);   // read once for the whole walk (OffAxisFrom says why)
 		Actor best = null;
 		double bestAng = cone;
-		let it = BlockThingsIterator.CreateFromPos(o.x, o.y, o.z, reach, reach, false);
-		while (it.Next())
+		// ONE SEARCH (aim.zs): inside the mod's tick the walk is the shared one; the tests below are the same either way
+		let aimG = RSQDG_Aim.Get();
+		bool shared = aimG && aimG.GatherAll(pmo, p);
+		BlockThingsIterator it = shared ? null : BlockThingsIterator.CreateFromPos(o.x, o.y, o.z, reach, reach, false);
+		int gi = 0;
+		while (true)
 		{
-			Actor t = it.thing;
+			Actor t;
+			if (shared) { if (gi >= aimG.gAll.Size()) break; t = aimG.gAll[gi++]; }
+			else { if (!it.Next()) break; t = it.thing; }
 			if (!Lockable(t, pmo)) continue;
 			double dist;
 			double ang = OffAxisFrom(o, dir, t, dist);
@@ -185,10 +191,16 @@ class RSQDG_LockOn : EventHandler
 	{
 		let hold = RSQDG_Hold.Get();
 		let fl = RSQDG_Flight.Get();
-		let it = BlockThingsIterator.Create(pmo, PUNCH_RANGE + 32);
-		while (it.Next())
+		// ONE SEARCH (aim.zs): the shared list when it was made this tic, else this small walk of its own
+		let aimG = RSQDG_Aim.Get();
+		bool shared = aimG && aimG.GatherHave(pmo);
+		BlockThingsIterator it = shared ? null : BlockThingsIterator.Create(pmo, PUNCH_RANGE + 32);
+		int gi = 0;
+		while (true)
 		{
-			Actor b = it.thing;
+			Actor b;
+			if (shared) { if (gi >= aimG.gAll.Size()) break; b = aimG.gAll[gi++]; }
+			else { if (!it.Next()) break; b = it.thing; }
 			if (!IsBarrel(b) || (hold && hold.IsHeld(b)) || (fl && fl.IsFlying(b))) continue;
 			if ((b.Pos.xy - pmo.Pos.xy).Length() - b.Radius > PUNCH_RANGE) continue;
 			if (b.Pos.z > pmo.Pos.z + pmo.Height || b.Pos.z + b.Height < pmo.Pos.z) continue;
