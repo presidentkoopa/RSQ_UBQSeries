@@ -29,7 +29,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 | B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | CODED 14:21, branch `companion-fight-move`, NOT TESTED |
 | B2 | Reaction time and a head that turns at a human rate | CODED 14:22, branch `companion-reaction`, NOT TESTED |
 | B3 | Personalities as a file of numbers: Rookie, Veteran, Maniac, Guardian; a menu row | HELD TO THE END: his word of 12:40 was "that can come much later", and it stands on B1 and B2, which have not been run |
-| B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | |
+| B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | CODED 16:27, branch `companion-tandems`, NOT TESTED. Rule 3 stands: what you threw up he takes to its last point of health, and the kill is yours. His to say if that should change |
 | B5 | His own melee: a rifle butt when a monster is on him | CODED 14:26, branch `companion-rifle-butt`, NOT TESTED |
 | B6 | He starts slow motion for both when he dives from a rocket (SlowMo's "start") | CODED 16:14, branch `companion-slowmo`, NOT TESTED |
 
