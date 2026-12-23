@@ -3,6 +3,19 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Wheel: your tools on the items ring, and less baggage (your cards; written, not built, not run)
+
+- **Flashlight, Flare Gun and ShieldSaw are cards on the items ring.** Take a card and the tool comes into your off hand, exactly as its own grip or button does; take it again and it goes away (the ShieldSaw is also called home while it flies). The Flare Gun card's number is your flares. New row: Tools on the Items Ring, on.
+- Nothing in RSQ FnF or RSQ ShieldSaw changed, and each still has its own grip and key. Taking them off the body is the Avatar session's (a note is in `design/`).
+- **Support for mods you have no sets for is out:** DoomRL Arsenal, Doomablo, Pandemonia with Anarchy and Insurrection, Guncaster, MetaDoom, BorderDoom, Combined Arms, Doom Infinite, Final Doomer, Lithium, and the Model Swapper's page. It had been switched off since November 9. LegenDoom's rarity and effects rows stay. Their weapons are still ordinary weapons to the Wheel.
+- With it went 14 hidden settings and about 5,400 lines of the Wheel's script. It is all in the repo's history for the day you make sets.
+- This is a large cut in the ring's code, checked by reading only. The first run should be the Wheel on its own.
+
+## 2026-12-23 RSQ Saber: trails two ways, for you to compare (your card; written, not built, not run)
+
+- New row on Test and Debug: **Trails: Specks / Glows.** Specks (the default) draws a swing's trail and a bolt's trail with the engine's own particles wearing the same glow picture, so no object is made for each blob. Glows is the old way.
+- Known differences on Specks: in slow motion a speck fades with the world (a glow kept real time), and it shrinks by a fixed step. How alike they look is for your eye.
+
 ## 2026-12-23 RSQ Whip is your Castlevania whip, the holy chain (your word, 05:00; rig-run, not headset tested)
 
 - The whip in your hand is RSQ Castlevania's whip at its top level, taken from your repo and not redrawn: the glowing chain, the morning star, the handle with its lit jewels, the wrist strap that swings. The Series' own hand holds it. Its pictures are at the size of Castlevania's light pack, the one you wore.
