@@ -1553,11 +1553,12 @@ class RSQGC_GunCard : EventHandler
 		if (shows == 2 || isItem) { mFn.Push(1); StatusNums(pmo); } else mFn.Push(0);
 		if (isItem) { mFn.Push(1); mFw.Push(RSQGC_Items.Sig(w)); mFn.Push(int(sScheme)); } else mFn.Push(0);
 		mFw.Push(RSQGC_Glow.Sig());
+		mFn.Push(ci("rsqgc_watch_words", 1));
 		string sig;
 		if (FactsSame(c)) sig = c.fSig;
 		else
 		{
-			sig = Signature(pmo, w, 9, style) .. (mir ? " m" : "") .. String.Format(" c%d q%d v%d b%d w%d %.2f", sColor, q, shows, ci("rsqgc_watch_bonsai", 0), sLowWarn, sLowFrac)
+			sig = String.Format("ww%d ", ci("rsqgc_watch_words", 1)) .. Signature(pmo, w, 9, style) .. (mir ? " m" : "") .. String.Format(" c%d q%d v%d b%d w%d %.2f", sColor, q, shows, ci("rsqgc_watch_bonsai", 0), sLowWarn, sLowFrac)
 				.. ExtraSig(pmo, hand, w) .. (shows == 2 || isItem ? StatusSig(pmo) : "") .. (isItem ? RSQGC_Items.Sig(w) .. String.Format(" s%d", sScheme) : "") .. RSQGC_Glow.Sig();
 			FactsKeep(c, sig);
 		}
@@ -1624,11 +1625,12 @@ class RSQGC_GunCard : EventHandler
 		StatusNums(pmo);
 		mFn.Push(q); mFn.Push(mir ? 1 : 0);
 		mFw.Push(RSQGC_Glow.Sig());
+		mFn.Push(ci("rsqgc_watch_words", 1));
 		string sig;
 		if (FactsSame(c)) sig = c.fSig;
 		else
 		{
-			sig = "status" .. StatusSig(pmo) .. String.Format(" q%d", q) .. (mir ? " m" : "") .. RSQGC_Glow.Sig();
+			sig = String.Format("ww%d ", ci("rsqgc_watch_words", 1)) .. "status" .. StatusSig(pmo) .. String.Format(" q%d", q) .. (mir ? " m" : "") .. RSQGC_Glow.Sig();
 			FactsKeep(c, sig);
 		}
 		if (sig != c.sig || c.mir != mir || c.rot != rot)
