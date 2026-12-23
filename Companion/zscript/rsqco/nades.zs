@@ -184,7 +184,8 @@ extend class RSQCO_Marine
 		if (nadeWind > 0)
 		{
 			nadeWind--;
-			vel.xy = (0, 0);                                                    // he stands to throw
+			wantYaw = atan2(nadeAt.y - pos.y, nadeAt.x - pos.x);                // he faces where it is going (marine.zs stops him)
+			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 			bool letGo = nadeWind == 0;
 			if (nadeSwing && body != null && body.ShotAt() >= NADE_LETGO) letGo = true;      // the filmed hand is at its fastest
 			if (letGo) { nadeWind = 0; nadeSwing = false; NadeThrow(); }
