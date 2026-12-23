@@ -166,6 +166,7 @@ class RSQCO_Handler : EventHandler
 	// THE SERIES (series.zs): what of it is loaded, asked once a map; and the things of the player's that are about to go
 	// off, kept as they are thrown (RSQ Grenade's thrown grenade and its bomblets, by name: marine.zs GetClear)
 	transient RSQCO_Series series;
+	transient RSQCO_Guns guns;
 	transient Array<Actor> hot;
 	override void WorldThingSpawned(WorldEvent e)
 	{
@@ -272,6 +273,7 @@ class RSQCO_Handler : EventHandler
 		if (pmo == null) return;
 		bool on = On();
 		if (series == null) series = RSQCO_Series.Read(Debug());         // what of the series is loaded (series.zs)
+		if (guns == null) guns = RSQCO_Guns.Load(Debug());                // the guns a weapon pack offers him (guns.zs)
 		if (Debug() && !saidMap)
 		{
 			saidMap = true;

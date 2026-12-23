@@ -7,6 +7,7 @@ version "4.14"
 #include "zscript/rsqco/lines.zs"     // RSQCO_Lines: what family a line's special is, its lock, the sector it works
 #include "zscript/rsqco/gen_avatar.zs" // MADE BY tools/wear_avatar.py: RSQ Avatar's limb maths and both bodies' measures, as RSQCO_
 #include "zscript/rsqco/moves.zs"     // RSQCO_Moves: his captured moves, read from the lump RQCMOVES (MADE BY tools/mocap/bvh2moves.py)
+#include "zscript/rsqco/guns.zs"      // RSQCO_Guns: the guns a weapon pack offers him (its lump RSQCOGUN), and his own shotgun as one of them
 #include "zscript/rsqco/gen_outfits.zs" // RSQCO_Fit: his outfits (MADE BY tools/outfits.py)
 #include "zscript/rsqco/body.zs"      // RSQCO_Body: the fifteen pieces, posed every tic from what the marine wants and how it moved
 #include "zscript/rsqco/marine.zs"    // RSQCO_Marine: the actor, its mover, the ladder, the one place a line is ever used

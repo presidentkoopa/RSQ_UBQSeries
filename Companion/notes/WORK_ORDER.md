@@ -1,0 +1,63 @@
+# The work order (opened 2026-12-23 13:55)
+
+His words, 13:55, with a picture of the list from `FURTHEST.md`: "you are clear to make changes to get the work order done,
+, use agents if you want, sue a work flow, check your workj the the survey and engine source. get us the best buddy we can
+have. set reminders to continue every ten minutes".
+
+How it is worked: one item at a time, top to bottom. Each is looked up first (the engine survey, read-only; the series'
+own code; the sources in `PARTNER_AI_SOURCES.md`), built, checked on the rig, committed and pushed to `main`, and marked
+here. A reminder every ten minutes picks up the next. Nothing goes into RSQ_EngineSurvey. Another mod's file is changed
+only where the item cannot be done on his side, and the change is said in the commit and here.
+
+Status words: DONE (built, checked on the rig, pushed) · PART (what is and is not there) · NEXT · WAITS (on what).
+
+## A. His guns and his inventory (asked 12:41, 13:15; Forge2 ready 13:53)
+| # | Item | Status |
+|---|---|---|
+| A1 | Read every loaded pack's `RSQCOGUN` (Forge2's format as shipped) into a table; his own shotgun as one of them | DONE 14:05. Rig: Vanilla Doom VR 0.99.10's lump: 8 guns, 9 attachments, every piece found |
+| A2 | His body shows any gun of the table from its pieces: slide, hinge, spin, magazine, flash; his wrists where the gun says; three ways to hold (shoulder, pistol, low) | NEXT |
+| A3 | He fires by the gun's numbers: pellets, spread, damage steps, rate, magazine and reload; missiles; the saw. His rules stay (never through you, your kills) and a rocket is never fired where its blast reaches you or him | |
+| A4 | Inventory: he holds real items. When you pick up a gun he has one too; your ammo pickups give him his share; he takes nothing off the floor | |
+| A5 | He picks the gun for the job (distance, what it is, what he has rounds for) | |
+| A6 | Attachments shown on his gun and counted (quiet, spread, long) | |
+| A7 | His guns level and take upgrades the way yours do (read Gun Bonsai VR first) | |
+
+## B. A fighter with his own style
+| # | Item | Status |
+|---|---|---|
+| B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | |
+| B2 | Reaction time and a head that turns at a human rate | |
+| B3 | Personalities as a file of numbers: Rookie, Veteran, Maniac, Guardian; a menu row | |
+| B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | |
+| B5 | His own melee: a rifle butt when a monster is on him | |
+| B6 | He starts slow motion for both when he dives from a rocket (SlowMo's "start") | |
+
+## C. A partner you trust
+| # | Item | Status |
+|---|---|---|
+| C1 | A laser on his gun in his own colour | |
+| C2 | Your LaserSight beam is how you point for him | |
+| C3 | He hands you a magazine, a medkit or a grenade when you are low | |
+| C4 | Barks (needs sounds made; the rig is deaf, so his ears) | |
+| C5 | Down: he drags himself toward you and holds a hand up | |
+
+## D. Someone who is there between fights
+| # | Item | Status |
+|---|---|---|
+| D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | |
+| D2 | Idle life: checks his gun, sits when you stop long, a wave when you load in, a salute at the exit | |
+| D3 | Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how bold he is | |
+| D4 | A pose for photos | |
+
+## E. Only this engine and VR
+| # | Item | Status |
+|---|---|---|
+| E1 | A fist bump and a high five; a hand on his shoulder holds him back | |
+| E2 | A pulse in your controller when he goes down or calls a target | |
+| E3 | His helmet camera on your wrist | |
+| E4 | A squad: a second and a third marine | |
+| E5 | A director | |
+
+## Open from before (not in his list, still true)
+He has not looked at the video or worn him. A filmed sideways run. Turning with a real step. Whether RSQ Optimization's
+monster rounds can hit him (not read).
