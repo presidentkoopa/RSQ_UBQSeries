@@ -31,6 +31,8 @@ The break room's sounds (sounds/rsqas/room/): made by tools/arcade/room_sounds.p
 NazdyNate, garsipal, qubodup and MATRIXXX_.
 The break room's furniture (models/rsqas/: air hockey, LUCKY CLAW, the bar, the lounge): shaped with Forge 2 (this series) by tools/arcade/forge/, painted
 with RSQ Babel Tiers' monsters.
+The poker machine (models/rsqas/pokercab.*, models/rsqas/poker/): made by tools/arcade/forge/poker_cab.py and poker_cards.py. Its cards' monsters are this
+series' recolors (MonsterRecolour/rsrecolour and babel) of Doom's by id Software; the ace is bent with arap.py from facebookresearch/AnimatedDrawings (MIT).
 
 The tombstone (models/rsqas/tombstone.md3, tombstone.png, tombgold.png, graphics/rsqas/stone/RQTOMB.png): gy_tomb4.png by Captain J, from m8f's
   Graveyard (GPLv3), as in RSQ Graveyard, made into voxels by tools/arcade/stone_vox.py; its gold is after RSQ Graveyard's.

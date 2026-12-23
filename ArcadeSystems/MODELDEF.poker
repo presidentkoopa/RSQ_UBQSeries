@@ -1,0 +1,681 @@
+// Written by tools/arcade/forge/poker_cards.py: the poker machine (tools/arcade/forge/poker_cab.py; zscript/rsqas/poker.zs)
+Model RSQAS_PropPoker
+{
+	Path "models/rsqas"
+	Model 0 "pokercab.md3"
+	Skin 0 "pokercab.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "A" 0 0
+}
+Model RSQAS_PropPoker
+{
+	Path "models/rsqas"
+	Model 0 "pokercab.md3"
+	Skin 0 "pokercab_off.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "B" 0 0
+}
+Model RSQAS_PokerGlass
+{
+	Path "models/rsqas/poker"
+	Model 0 "glass.md3"
+	Skin 0 "screen.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "A" 0 0
+}
+Model RSQAS_PokerGlass
+{
+	Path "models/rsqas/poker"
+	Model 0 "glass.md3"
+	Skin 0 "far.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "B" 0 0
+}
+Model RSQAS_PokerGlass
+{
+	Path "models/rsqas/poker"
+	Model 0 "glass.md3"
+	Skin 0 "dead.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "C" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_2.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "A" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_3.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "B" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_4.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "C" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_5.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "D" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_6.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "E" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_7.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "F" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_8.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "G" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_9.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "H" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_10.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "I" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_J.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "J" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_Q.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "K" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_K.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "L" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_red_A.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "M" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_2.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "N" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_3.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "O" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_4.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "P" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_5.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "Q" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_6.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "R" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_7.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "S" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_8.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "T" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_9.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "U" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_10.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "V" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_J.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "W" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_Q.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "X" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_K.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "Y" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_green_A.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "Z" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_2.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "A" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_3.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "B" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_4.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "C" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_5.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "D" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_6.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "E" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_7.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "F" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_8.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "G" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_9.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "H" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_10.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "I" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_J.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "J" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_Q.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "K" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_K.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "L" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_blue_A.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "M" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_2.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "N" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_3.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "O" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_4.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "P" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_5.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "Q" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_6.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "R" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_7.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "S" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_8.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "T" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_9.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "U" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_10.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "V" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_J.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "W" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_Q.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "X" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_K.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "Y" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "face_purple_A.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL2 "Z" 0 0
+}
+Model RSQAS_PokerCard
+{
+	Path "models/rsqas/poker"
+	Model 0 "card.md3"
+	Skin 0 "back.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "[" 0 0
+}
+Model RSQAS_PokerHeld
+{
+	Path "models/rsqas/poker"
+	Model 0 "held.md3"
+	Skin 0 "gold.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "A" 0 0
+}
+Model RSQAS_PokerRow
+{
+	Path "models/rsqas/poker"
+	Model 0 "row.md3"
+	Skin 0 "gold.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "A" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num00.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "A" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num01.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "B" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num02.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "C" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num03.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "D" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num04.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "E" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num05.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "F" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num06.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "G" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num07.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "H" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num08.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "I" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num09.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "J" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num10.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "K" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num11.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "L" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num12.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "M" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num13.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "N" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num14.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "O" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num15.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "P" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num16.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "Q" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num17.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "R" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num18.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "S" 0 0
+}
+Model RSQAS_PokerNum
+{
+	Path "models/rsqas/poker"
+	Model 0 "num.md3"
+	Skin 0 "num19.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "T" 0 0
+}
+Model RSQAS_PokerButton
+{
+	Path "models/rsqas/poker"
+	Model 0 "button.md3"
+	Skin 0 "hold0.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "A" 0 0
+}
+Model RSQAS_PokerButton
+{
+	Path "models/rsqas/poker"
+	Model 0 "button.md3"
+	Skin 0 "hold1.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "B" 0 0
+}
+Model RSQAS_PokerButton
+{
+	Path "models/rsqas/poker"
+	Model 0 "button.md3"
+	Skin 0 "hold2.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "C" 0 0
+}
+Model RSQAS_PokerButton
+{
+	Path "models/rsqas/poker"
+	Model 0 "button.md3"
+	Skin 0 "deal0.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "D" 0 0
+}
+Model RSQAS_PokerButton
+{
+	Path "models/rsqas/poker"
+	Model 0 "button.md3"
+	Skin 0 "deal1.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 "E" 0 0
+}

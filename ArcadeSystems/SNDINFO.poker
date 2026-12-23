@@ -1,0 +1,15 @@
+// RSQ_ArcadeSystems -- THE POKER MACHINE'S SOUNDS (tools/arcade/forge/poker_sounds.py: made from nothing, no recordings). Small, dry and quiet.
+rsqas/poker_press     sounds/rsqas/room/poker_press.ogg
+rsqas/poker_card      sounds/rsqas/room/poker_card.ogg
+rsqas/poker_hold      sounds/rsqas/room/poker_hold.ogg
+rsqas/poker_free      sounds/rsqas/room/poker_free.ogg
+rsqas/poker_tick      sounds/rsqas/room/poker_tick.ogg
+rsqas/poker_pays      sounds/rsqas/room/poker_pays.ogg
+$limit   rsqas/poker_card   3
+$limit   rsqas/poker_tick   2
+$rolloff rsqas/poker_press  40 320
+$rolloff rsqas/poker_card   40 320
+$rolloff rsqas/poker_hold   40 320
+$rolloff rsqas/poker_free   40 320
+$rolloff rsqas/poker_tick   40 320
+$rolloff rsqas/poker_pays   40 380

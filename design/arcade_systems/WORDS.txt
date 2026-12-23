@@ -14,6 +14,7 @@ SECRET %d/%d	his, 12-23 06:48: "sent to up to X secret maps"
 -%dG	his, 12-23 07:14: "maybe it says -1000G ? above it"
 CONTINUE	his, the same (the line in RSQ Score's own account of his gold)
 CONTINUE?	his: "for a continue countdown it could be useful"
+FOR AMUSEMENT ONLY	his, 12-23: "a dirty video pocker machine by the corner of the bar with a sticker saying FOR AMUSEMENT ONLY" (painted on the poker machine's skin)
 GAME START	his pick, 12-21 title menu option A
 ITEMS    %5d	his: "monsters items and secrets"
 MEMORY	the card's name (memory card)
