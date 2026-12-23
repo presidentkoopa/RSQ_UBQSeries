@@ -23,7 +23,7 @@ the balls), the Tactical Rig was changed without asking (commit a1216cbea3, on m
 - `handler.zs`: a wrist source may answer 4 (the set has this hand on its gun and cannot say where). Then no own hand is put beside the set's on a
   steadied gun. The other four packs have not been written again (`port.py --check --all` will say so).
 
-## What the rig showed (QuestZDoom 17.3, PC order and Quest order, Freedoom: NOT his doom2.wad)
+## What the rig showed (QuestZDoom 17.3, PC order and Quest order). First on Freedoom; run again at 19:05 on his own doom2.wad: the same within a millimetre
 | | 0.99.3 | Arms Test 1 |
 |---|---|---|
 | the four arm pieces | in the world, 35 times a second | held layers, every frame, all six runs |
@@ -48,8 +48,9 @@ Pictures: RSQ_VanillaDoomGuns `pictures/arms_test_1/`. The tools: `tools/rigtest
 - Not checked: a headset, a Quest's speed, a netgame, his real doom2.wad, a map's mirror, the long weapon checks.
 
 ## What was not there
-- **His doom2.wad.** Asked for twice; the request to read it from his PC was cut off unanswered. Everything ran on Freedoom.
-- **The bridge to his PC.** Not asked for: this job bakes nothing.
+- **His doom2.wad, until 19:01.** It was built and first checked on Freedoom, against his rule (above). He then pointed to `E:\DOOMWork`; the checks were run
+  again on it. The pictures in the repo are the Freedoom ones: no picture of the game goes in a repository.
+- **The bridge to his PC.** Not used: this job bakes nothing. The `f2s_` requests in its window are another session's.
 
 ## What he has agreed to next, in order
 1. He wears Arms Test 1 and says.
