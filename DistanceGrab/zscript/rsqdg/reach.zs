@@ -134,9 +134,9 @@ class RSQDG_Reach
 		RSQDG_Grab gr = (hand == 0 || hand == 1) ? RSQDG_Grab.Get() : null;
 		if (!gr) return PalmPoseNow(pmo, p, hand);
 		if (gr.poseTic[hand] == gametic + 1 && gr.poseMo[hand] == pmo) return gr.poseIs[hand];
-		bool out = PalmPoseNow(pmo, p, hand);
-		gr.poseTic[hand] = gametic + 1; gr.poseMo[hand] = pmo; gr.poseIs[hand] = out;
-		return out;
+		bool posed = PalmPoseNow(pmo, p, hand);
+		gr.poseTic[hand] = gametic + 1; gr.poseMo[hand] = pmo; gr.poseIs[hand] = posed;
+		return posed;
 	}
 	private static play bool PalmPoseNow(PlayerPawn pmo, PlayerInfo p, int hand)
 	{
