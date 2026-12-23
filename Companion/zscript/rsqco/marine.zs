@@ -320,7 +320,8 @@ class RSQCO_Marine : Actor
 		Laser();                // (first: it draws from where his muzzle was put last tic)
 		MarkThat();
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
-		if (!bDestroyed && !isFrozen() && !HookTick()) { Think(); Heft(); Launch(); }
+		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
+		if (!bDestroyed && !isFrozen() && !HookKickTick() && !HookTick()) { Think(); Heft(); Launch(); }
 		Super.Tick();
 		if (!bDestroyed) Wear();
 	}
