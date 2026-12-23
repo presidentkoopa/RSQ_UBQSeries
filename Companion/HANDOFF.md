@@ -116,8 +116,11 @@ Known, not fixed:
   does not run there as built. What does: a flat glowing actor wearing the pattern as a material shader, plus a
   dynamic light. His "pool of light that walks to the exit and heals you" is the companion's lead stage with a light
   for a body: remember it at Stage 4.
-- **Research pass, 04:05, brief written:** RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_RESEARCH_BRIEF.md`. It is for
-  another lane; the answer goes to `12_COMPANION_PRIOR_ART.md` there. Its section 7 lists what the build needs from him.
+- **Research pass: asked 04:05, answered 04:36.** He pasted the research lane's report; it is in RSQ_EngineSurvey as
+  `QZD_17.3/apply/12_COMPANION_PRIOR_ART.md`, unedited, with this lane's reading as Appendix A (what happens to each of
+  its ten changes, and the build's numbers today). It confirms the big bets and says: hide the catch-up teleport, score
+  the standing spots, slow the stuck ladder to 2 s / 5 s / 6 s unseen, and in Stage 3 never steal a kill, never fire
+  through him, no splash near him. Brutal Doom's players expect Use on the marine to mean stay or follow.
 - Found on the way: the engine's own `ScriptedMarine` (eleven weapon variants, the player's sprite) and MBF's helper
   dog are in this fork's `qzdoom.pk3`. Stage 3 should read `scriptedmarine.zs` before writing a shot.
 
@@ -128,7 +131,9 @@ Known, not fixed:
    put through one repeatable door and made to wait until it shuts, onto one lift, through one teleporter, through
    one locked door with and without the key, and off one ledge, each on three maps, and the marine has to arrive
    without a catch-up. This is what the sweep could not show. Do not run it without his yes.
-3. Fix what 1 and 2 show. Then the shared menu, `build_all`, a README.
+3. Fix what 1 and 2 show. **Test 2 then takes the research's Stage 1 changes** (Appendix A.2 of the report): the
+   catch-up only where he is not looking and without the fog in view; the slower ladder; Use on the marine for stay
+   or follow; scored standing spots. None of these is written. Then the shared menu, `build_all`, a README.
 4. Only after he has worn it: the line graph (Stage 2), then fighting and DOWN (Stage 3), leading (4), the body (5).
 
 ## Rules that bind this work
