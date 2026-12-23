@@ -94,5 +94,11 @@ on `RSQAV_WristSource` instead (`zscript/rsqav/handler.zs`), in its own pk3 load
 controller's frame; 2 with the wrist in the OTHER hand's controller's frame (a hand brought to the gun). The body asks
 every tic, hides its own hand there and runs the forearm to the wrist it was given. 3 is 1 for a hand the engine goes on drawing while the
 gun is steadied. 4: the set has this hand on its gun and cannot say where the wrist is; the arm stays on the real hand, and the body's own hand
-is not put beside the set's on a steadied gun (Vanilla Doom VR). The first set to do this is
+is not put beside the set's on a steadied gun (Vanilla Doom VR).
+
+Two more things a wrist source can say (`handler.zs`, both first used by Vanilla Doom VR's bridge):
+`OwnHands(p)`: the set draws this body's own hands on its guns, so a body that would wear the set's gloves (Doomguy) has its arm go to the `main` and
+`off` wrist lines and not `mainglove` and `offglove`. `KeptHand(p)`: on a steadied gun that has no place for the other hand the engine drops the set's
+free hand; the set answers a sprite and a frame, has a MODELDEF block for them on `RSQAV_HandL` and `RSQAV_HandR` (its free hand's own, Scale 1 1 1
+where that has -1 1 1), and the same picture stays where it was. The first set to do this is
 [BD22 VR Reloaded](../bd22/README.md).

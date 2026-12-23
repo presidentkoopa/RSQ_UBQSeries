@@ -51,12 +51,18 @@ off-hand wrists: a set built again has to go through `arms_pack.py` again. `port
 - Not checked: a headset, a Quest's speed, a netgame, a map's mirror, the long weapon checks. The repo's pictures are Freedoom's (Arms Test 1 only).
 
 ## What he has agreed to next, in order
-1. He wears Arms Test 1 and says.
-2. Only then the wrist: the arm ported again from RS Avatar as ONE SKIN THAT BENDS, pictures of it bent every way before it goes in a pack.
-   Read in the engine's code, never run: a mod can set a boned model's exact pose every FRAME from ui code (`SetAnimationUI`, SAF_INSTANT, frame rate 0:
-   `p_actionfunctions.cpp` 5193-5339, `models.cpp` getCurrentFrame). One number an actor, so an arm is three or four skinned pieces cut where it stays
-   straight, each with a table of bends made ahead. A held layer drawn for an actor wears that actor's pose (B.J.'s fingers do, `tools/fingers.py`).
-   On the rig a boned model needs Forge 2's `nestedmap.so` preloaded (never copied over the rig's libGLESv3.so: that is a link to the system's).
+1. He wears Arms Test 2 and says. The wrist's picture as it is now went to him with it (both marines, bent hard).
+2. Only then the wrist, pictures before a pack. What was found on the way, 2026-12-22:
+   - The gauntlet ends AT the wrist joint: its open rim is 4.4 cm in radius and within 7 mm of the joint on every gun (the pack's models). A sleeve bent
+     about that joint has the ball's own shape on the outside. So the ball is not the wrong shape; what is wrong with it is its size against the
+     sleeve, its picture (orange ribs), and that until Arms Test 1 it stood between two things that moved apart. He may not mind it now: ask first.
+   - If he does: the arm ported again from RS Avatar as ONE SKIN THAT BENDS. Read in the engine's code, never run: a mod can set a boned model's exact
+     pose every FRAME from ui code (`SetAnimationUI`, SAF_INSTANT, frame rate 0: `p_actionfunctions.cpp` 5193-5339, `models.cpp` getCurrentFrame). One
+     number an actor, so an arm is three or four skinned pieces cut where it stays straight, each with a table of bends made ahead. A held layer drawn
+     for an actor wears that actor's pose (B.J.'s fingers do, `tools/fingers.py`).
+   - On the rig a boned model needs Forge 2's `nestedmap.so` PRELOADED. Never copy it over the rig's libGLESv3.so: that is a link to the system's own
+     library, and the copy goes through it (this session did; `apt-get install --reinstall libgles2` put it right).
+3. The gun set's own build: the kit changes into Forge2's repo, Doomguy's hands and the off-hand wrists into `gun.py`, so a pack need not be patched.
 
 ## What is up, besides
 | Body | Where | |
