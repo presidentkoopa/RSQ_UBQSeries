@@ -1022,3 +1022,19 @@ CORRECTION OF LAUNCH 18'S NUMBERS: "50 s to the map" and "12.3 s of scripts" wer
 PACKS: nothing was rebuilt for this launch; the Wheel, Saber and lighting packs in RSQTEST are the ones it ran.
 LEFT FOR HIS EYES, in the headset (each is a compare he asked for): Trails Specks / Glows; Blast Quality Fancy / Cheap; Gore Light Simple / Full under Darkness.
 ONE LAUNCH LEFT OF 20.
+
+## 2026-12-23 08:25 his time  WRAP-UP (his word: "let's wrap this up what do you need from me what is left on the table"). READ THIS FIRST
+DONE AND ON MAIN: the work order's items 2 to 17, written and run in his full order with a real fight (launch 19); True Bullets' one home in RSQ Ballistics; one throw reader; RSQ Whip = his Castlevania holy chain; the Wheel's tool cards and its dropped mod support; the Saber's trails both ways; Gore Light; the changelog mod by mod. Every pack of it is in C:\Users\Command\Desktop\RSQTEST. Items 18 Avatar and 19 Tactical Rig are another session's. 19 of his 20 launches used.
+NOTHING HAS BEEN WORN. No timing in a headset. "Runs clean on the rig" is all that is claimed.
+WHAT HE WAS ASKED FOR AT WRAP-UP: 1. take 3.01-Environmental_BloomBoost.pk3 and 3.02-Environmental_Subtlelights.pk3 out of his load order (both are inside RSQ Environment; BloomBoost left in runs its two full-screen passes anyway); 2. his eyes in the headset on three compares: Saber Trails Specks / Glows, Grenade Blast Quality Fancy / Cheap, Gore Light Simple / Full with Darkness up; 3. the rig skill's card, if he wants the lessons kept.
+OPEN, small, each told to him:
+   - Darkness 0.8 did not darken the room on the rig in launch 19: not known whether that is the rig or the lighting. Gore glowing in the dark on Simple is therefore unanswered.
+   - The flashlight card on the Wheel: given, used without error, no flashlight seen in the one frame looked at.
+   - The Whip: the hip coil is still the old leather one (his word: nothing built by me); the shield's fast-spin number (11) is mine; perfect crack and Real Whip off never tried; about 423,000 triangles against 600 before, not timed.
+   - Miniboss's and Score's deep changes ran in a real fight without error; that each does its job (a legendary met, a kiosk used, a bonus paid as before) was not checked.
+   - The tier packs' generated lists name 5,328 brightmap pictures that are not there (444 a pack): about 1.9 s of a 20 s start on the rig goes to those lists. Monsters' tools; not touched.
+   - README_SOURCES: 193 cites marked (!) to re-read; the documents were behind the code before the rewrite (see the entry on them).
+   - The lighting pack was made by gore_patch_pack.py from the shipped pack, not by the whole build (design/NOTE_FOR_LIGHTING_SESSION_gore_light.md).
+   - Notes left for other sessions: design/NOTE_FOR_AVATAR_SESSION_tools_on_the_wheel.md (the tools off the body).
+PARKED BY HIM: RSQ Gadgets; the weapon sets (to be rebuilt by him); Saber color by skin; the Start Fight tie-ins; a Gun Bonsai branch for the sentry.
+RIG RULES LEARNED TODAY: tools/rig/HANDBOOK_test_rig.md section 2.12 (never Controls or Corruption Cards in a check; one check is one launch; look at a frame before believing a fight).
