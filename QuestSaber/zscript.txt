@@ -5342,6 +5342,10 @@ class UBQS_Force : Inventory
 	private void GripTick(bool held)
 	{
 		let mo = gripped;
+		// every tic the grip holds, the scorer and the bars are told (UBQS_Memory TOLD, NOT ASKED): the one in the grip
+		// and each held with it, as UBQS_SaberService "gripped" answers
+		UBQS_Memory.TellGrip(mo);
+		for (int tg = 0; tg < extraGrip.Size(); tg++) if (extraGrip[tg]) UBQS_Memory.TellGrip(extraGrip[tg]);
 		// AND KEEPS CRACKLING while it is held, every 5 tics at a random point on the body -- one flash
 		// and then nothing for as long as you hold it read as the choke having stopped.
 		if (mo && (level.maptime % 5) == 0)
@@ -7469,10 +7473,32 @@ class UBQS_Memory : EventHandler
 		if (!mo) return;
 		let h = UBQS_Memory(EventHandler.Find("UBQS_Memory"));
 		if (!h) return;
+		// told to a scorer as it happens (TOLD, NOT ASKED, below)
+		Tell(kind == M_BLOCKED ? "blocked" : (kind == M_PERFECT ? "perfect" : "pulled"), mo);
 		for (int k = 0; k < h.who.Size(); k++)
 			if (h.who[k] == mo && h.what[k] == kind) { h.when[k] = level.maptime; return; }
 		if (h.who.Size() >= 64) { h.who.Delete(0); h.what.Delete(0); h.when.Delete(0); }
 		h.who.Push(mo); h.what.Push(kind); h.when.Push(level.maptime);
+	}
+
+	// TOLD, NOT ASKED (owner's answer 2026-12-23 00:50 EST). RSQ Score asked this saber four questions about every
+	// monster a player struck, each tic ("blocked", "perfect", "pulled", "gripped"), and RSQ Visual Rewards asked
+	// "gripped" for every bar. The saber now tells them when it happens: a block, a parry and a pull as they are noted
+	// (Note, above), a grip every tic it holds (UBQS_Force.GripTick), and a bare hello every 35 tics so each knows this
+	// saber tells and stops asking. Found by name, nothing linked: without them, or with an older one that does not
+	// know the words, nothing happens and the questions are answered as before (UBQS_SaberService).
+	static void Tell(String what, Actor mo)
+	{
+		let it = UBQS_Lookup.Find("RS_ScoreService");
+		Service s;
+		while (s = it.Next()) s.GetInt("told.saber", what, 0, 0, mo);
+	}
+	static void TellGrip(Actor mo)
+	{
+		if (mo) Tell("gripped", mo);
+		let it = UBQS_Lookup.Find("RSQVR_Service");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSQVR_Service') s.GetInt("told.mark", "UBQS_SaberService", mo != null ? 8 : 0, 0, mo);
 	}
 
 	static clearscope int Since(int kind, Actor mo, int keep)
@@ -7620,6 +7646,7 @@ class UBQS_Memory : EventHandler
 			else if (level.maptime - yankedDead[k] > 105) { yanked.Delete(k); yankedDead.Delete(k); yankedWhat.Delete(k); }
 		}
 		if (level.maptime % 35) return;
+		Tell("", null); TellGrip(null);     // the hello (TOLD, NOT ASKED, above)
 		for (int k = who.Size() - 1; k >= 0; k--)
 			if (!who[k] || level.maptime - when[k] > KEEP) { who.Delete(k); what.Delete(k); when.Delete(k); }
 	}

@@ -755,15 +755,46 @@ class RSQTHP_Handler : EventHandler
 		return b;
 	}
 
+	// MARKS TOLD, NOT ASKED (owner's answer 2026-12-23 00:50 EST; codereads/VisualRewards.md step 5). Every bar asked every
+	// marker service its questions every fourth tic, though hardly any monster is ever locked, gripped or stunned. A mod
+	// can now TELL instead (RSQVR_Service "told.mark": its own service's class name, the mark bits, the monster): every
+	// tic the mark holds, and a bare hello (no monster) at least every 35 tics. A service that has been heard from in the
+	// last 70 tics is not asked; its marks are what it told this tic or the last. One that never tells (an older pack)
+	// is asked as before, and so is every one for the first moments after a load (nothing here is saved).
+	transient Array<Actor> tmV;
+	transient Array<int> tmBits, tmTic;
+	transient Array<Name> tlName;
+	transient Array<int> tlTic;
+	int MarkTold(Name teller, int bits, Actor mo)
+	{
+		int now = level.maptime;
+		int k = tlName.Find(teller);
+		if (k == tlName.Size()) { tlName.Push(teller); tlTic.Push(now); } else tlTic[k] = now;
+		if (!mo || bits == 0) return 1;
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == mo && tmBits[i] == bits) { tmTic[i] = now; return 1; }
+		for (int i = tmV.Size() - 1; i >= 0; i--) if (!tmV[i] || now - tmTic[i] > 8) { tmV.Delete(i); tmBits.Delete(i); tmTic.Delete(i); }
+		tmV.Push(mo); tmBits.Push(bits); tmTic.Push(now);
+		return 1;
+	}
+	private bool MarkTells(Service s)
+	{
+		if (tlName.Size() == 0) return false;
+		int k = tlName.Find(s.GetClassName());
+		return k < tlName.Size() && level.maptime - tlTic[k] <= 70;
+	}
+
 	// what the series' mods say about this monster (bit mask: 1 hooked, 2 stunned, 4 locked, 8 gripped, 16 whipped)
 	int MarkersOf(Actor a)
 	{
 		if (!svcFound) FindServices();
 		int bits = 0;
+		int now = level.maptime;
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == a && now - tmTic[i] <= 1) bits |= tmBits[i];
 		for (int i = 0; i < svc.Size(); i++)
 		{
 			let s = svc[i];
 			if (!s) continue;
+			if (MarkTells(s)) continue;
 			switch (svcKind[i])
 			{
 			case SV_SHIELD:

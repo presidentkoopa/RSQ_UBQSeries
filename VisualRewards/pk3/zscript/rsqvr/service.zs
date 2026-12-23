@@ -86,6 +86,8 @@ class RSQVR_Service : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		if (request == "loaded") return 1;
+		// a mod tells a bar's mark instead of being asked for it (rsqthp/handler.zs MARKS TOLD, NOT ASKED)
+		if (request == "told.mark") { let th = RSQTHP_Handler.Get(); Name tn = stringArg; return th ? th.MarkTold(tn, intArg, Actor(objectArg)) : 0; }
 		if (request == "kr.battery") return RSQ_KRBatteryBit.Burst(Actor(objectArg), clamp(intArg, 0, 32));
 		if (request == "burst.ammo") { let kr = RSQ_KRHandler(RSQTHP_CvKeep.Handler("RSQ_KRHandler")); return kr ? kr.AmmoBurst(Actor(objectArg), clamp(intArg, 0, 1000)) : 0; }
 		if (request == "scene.push" || request == "scene.pop")

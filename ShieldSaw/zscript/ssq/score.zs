@@ -28,9 +28,30 @@ class SSQ_ScoreMemory play
 	Array<Actor> retFrom;		// ...and who fired that bullet
 	Array<int> retTic;
 
+	// TOLD, NOT ASKED (owner's answer 2026-12-23 00:50 EST). RSQ Score asked the shield "blocked" and "perfect" about every
+	// monster a player struck, each tic, and RSQ Visual Rewards asked "locked" for every bar. The shield now tells them:
+	// a block and a perfect block as they happen (Blocked, below), a lock-on ring every tic it stands (SSQ_Handler
+	// TellLocks, state.zs), and a bare hello every 35 tics so each knows this shield tells and stops asking. Found by
+	// name, nothing linked: without them, or with an older one that does not know the words, nothing happens and the
+	// questions are answered as before (SSQ_ScoreService).
+	static void TellScore(String what, Actor mo)
+	{
+		let it = SSQ_Lookup.Find("RS_ScoreService");
+		Service s;
+		while (s = it.Next()) s.GetInt("told.shield", what, 0, 0, mo);
+	}
+	static void TellLock(Actor mo)
+	{
+		let it = SSQ_Lookup.Find("RSQVR_Service");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSQVR_Service') s.GetInt("told.mark", "SSQ_ScoreService", mo != null ? 4 : 0, 0, mo);
+	}
+
 	void Blocked(Actor source, bool perfect = false)
 	{
 		if (!source) return;
+		TellScore("blocked", source);
+		if (perfect) TellScore("perfect", source);
 		for (int k = 0; k < blockSrc.Size(); k++)
 			if (blockSrc[k] == source)
 			{

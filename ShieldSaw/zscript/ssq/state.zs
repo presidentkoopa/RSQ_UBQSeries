@@ -373,8 +373,20 @@ class SSQ_Handler : EventHandler
 		for (int i = 0; i < 3; i++) menuLv[i] = on ? SSQ_Upg.Lv(saw, U[i]) : -1;
 	}
 
+	// the lock-on rings told to the bars every tic they stand, and the hello (score.zs TOLD, NOT ASKED)
+	private void TellLocks()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i]) continue;
+			for (int k = 0; k < mLocks[i].Size(); k++) if (mLocks[i][k]) SSQ_ScoreMemory.TellLock(mLocks[i][k]);
+		}
+		if (Level.maptime % 35 == 5) { SSQ_ScoreMemory.TellScore("", null); SSQ_ScoreMemory.TellLock(null); }
+	}
+
 	override void WorldTick()
 	{
+		TellLocks();
 		MenuRefresh();
 		// SHIELD SIZE (Gun Bonsai VR patch): each player's shield scale, kept here for SSQ_Guard.Scale (clearscope)
 		for (int sk = 0; sk < MAXPLAYERS; sk++)

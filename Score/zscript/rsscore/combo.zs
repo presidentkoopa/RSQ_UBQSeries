@@ -317,18 +317,99 @@ class RS_ComboLedger : EventHandler
 		// tools.zs Classify, and the Whip's Ground Crack is a touch.)
 		int t;
 		// the saber: the Force pull, the grip held now, its block and its parry
-		t = AskSaber("pulled", v);
-		if (t >= 0) Note(v, pn, "force.pull", now - t);
-		if (AskSaber("gripped", v) == 1) Note(v, pn, "force.grip", now);
-		t = AskSaber("blocked", v);
-		if (t >= 0) Note(v, pn, "saber.block", now - t);
-		t = AskSaber("perfect", v);
-		if (t >= 0) Note(v, pn, "saber.parry", now - t);
+		if (ToldBy(0))
+		{
+			// it TELLS (TOLD, NOT ASKED, below): the same four answers from what it told, in the same order
+			t = ToldSince(TK_SAB_PULL, v, 70);
+			if (t >= 0) Note(v, pn, "force.pull", now - t);
+			if (ToldSince(TK_SAB_GRIP, v, 1) >= 0) Note(v, pn, "force.grip", now);
+			t = ToldSince(TK_SAB_BLOCK, v, KEEP);
+			if (t >= 0) Note(v, pn, "saber.block", now - t);
+			t = ToldSince(TK_SAB_PERFECT, v, KEEP);
+			if (t >= 0) Note(v, pn, "saber.parry", now - t);
+		}
+		else
+		{
+			t = AskSaber("pulled", v);
+			if (t >= 0) Note(v, pn, "force.pull", now - t);
+			if (AskSaber("gripped", v) == 1) Note(v, pn, "force.grip", now);
+			t = AskSaber("blocked", v);
+			if (t >= 0) Note(v, pn, "saber.block", now - t);
+			t = AskSaber("perfect", v);
+			if (t >= 0) Note(v, pn, "saber.parry", now - t);
+		}
 		// the ShieldSaw's block and its perfect block
-		t = RS_Melee.AskShield("blocked", v);
-		if (t >= 0) Note(v, pn, "shield.block", now - t);
-		t = RS_Melee.AskShield("perfect", v);
-		if (t >= 0) Note(v, pn, "shield.perfect", now - t);
+		if (ToldBy(1))
+		{
+			t = ToldSince(TK_SH_BLOCK, v, KEEP);
+			if (t >= 0) Note(v, pn, "shield.block", now - t);
+			t = ToldSince(TK_SH_PERFECT, v, KEEP);
+			if (t >= 0) Note(v, pn, "shield.perfect", now - t);
+		}
+		else
+		{
+			t = RS_Melee.AskShield("blocked", v);
+			if (t >= 0) Note(v, pn, "shield.block", now - t);
+			t = RS_Melee.AskShield("perfect", v);
+			if (t >= 0) Note(v, pn, "shield.perfect", now - t);
+		}
+	}
+
+	// TOLD, NOT ASKED (owner's answer 2026-12-23 00:50 EST; codereads/Score.md step 4). Poll above asked the saber four
+	// questions and the shield two about every monster a player struck, once a tic, to hear "no" nearly every time. The
+	// saber and the shield can now TELL when one of those things happens (RS_ScoreService "told.saber" / "told.shield":
+	// the word, the monster), say hello at least every 35 tics, and tell a grip every tic it holds. What they told is
+	// kept here with its tic, and Poll reads it in place of asking once that mod (a) first told more than KEEP tics ago,
+	// the longest any of the answers reaches back, so nothing from before the telling is missed, and (b) was heard from in
+	// the last 70 tics. Else it asks as before: an older saber or shield never tells, and is asked for good.
+	// Saved with the ledger, so a load changes nothing.
+	enum ETold { TK_SAB_BLOCK, TK_SAB_PERFECT, TK_SAB_PULL, TK_SAB_GRIP, TK_SH_BLOCK, TK_SH_PERFECT }
+	Array<Actor> tsV;
+	Array<int> tsKind, tsTic;
+	int tsFrom0, tsFrom1;      // the tic a mod first told, plus one (0: never). 0 the saber, 1 the shield
+	int tsHello0, tsHello1;    // the tic it was last heard from
+	int Told(int mod, String what, Actor mo)
+	{
+		int now = level.maptime;
+		if (mod == 0) { if (tsFrom0 == 0) tsFrom0 = now + 1; tsHello0 = now; }
+		else { if (tsFrom1 == 0) tsFrom1 = now + 1; tsHello1 = now; }
+		if (!mo) return 1;
+		int kind = -1;
+		if (mod == 0)
+		{
+			if (what == "blocked") kind = TK_SAB_BLOCK;
+			else if (what == "perfect") kind = TK_SAB_PERFECT;
+			else if (what == "pulled") kind = TK_SAB_PULL;
+			else if (what == "gripped") kind = TK_SAB_GRIP;
+		}
+		else
+		{
+			if (what == "blocked") kind = TK_SH_BLOCK;
+			else if (what == "perfect") kind = TK_SH_PERFECT;
+		}
+		if (kind < 0) return -1;
+		for (int i = 0; i < tsV.Size(); i++) if (tsV[i] == mo && tsKind[i] == kind) { tsTic[i] = now; return 1; }
+		for (int i = tsV.Size() - 1; i >= 0; i--) if (!tsV[i] || now - tsTic[i] > KEEP) { tsV.Delete(i); tsKind.Delete(i); tsTic.Delete(i); }
+		if (tsV.Size() >= 256) { tsV.Delete(0); tsKind.Delete(0); tsTic.Delete(0); }
+		tsV.Push(mo); tsKind.Push(kind); tsTic.Push(now);
+		return 1;
+	}
+	private bool ToldBy(int mod)
+	{
+		int from = mod == 0 ? tsFrom0 : tsFrom1;
+		int hello = mod == 0 ? tsHello0 : tsHello1;
+		int now = level.maptime;
+		return from > 0 && now - (from - 1) > KEEP && now >= hello && now - hello <= 70;
+	}
+	private int ToldSince(int kind, Actor mo, int keep)
+	{
+		for (int i = 0; i < tsV.Size(); i++)
+			if (tsV[i] == mo && tsKind[i] == kind)
+			{
+				int t = level.maptime - tsTic[i];
+				return (t >= 0 && t <= keep) ? t : -1;
+			}
+		return -1;
 	}
 
 	static int AskSaber(String request, Actor about)
