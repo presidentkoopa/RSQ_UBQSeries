@@ -41,8 +41,8 @@ class RSQAS_GadgetToy : RSQAS_Toy
 	Array<RSQAS_Vended> sold;
 	Array<Actor> tags;
 	RSQAS_Page board;
-	int taken, rattle, at[2], since[2], quiet;
-	bool used[2], shut[2];
+	int paidIn, rattle, at[2], since[2], quiet;
+	bool used[2], holds[2];
 	String shown;
 
 	static double SlotX(int i) { return 14.4 - (i % 4) * 9.6; }
@@ -56,7 +56,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		for (int i = -1; i <= 1; i += 2) Block(VMX + i * 12, VMY, 12, TALLZ);
 		Write((VMX, VMY + FRONT, 0), 90); board = page;
 		shown = ""; tags.Clear(); rattle = 0;
-		at[0] = at[1] = -1; shut[0] = shut[1] = false;
+		at[0] = at[1] = -1; holds[0] = holds[1] = false;
 		Array<String> have;
 		let s = Of("RSQGA_Service");
 		if (s) { String l = s.GetString("list"); l.Split(have, ","); }
@@ -126,8 +126,8 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		keyIn[i] = 6; Say("rsqas/vend_key", key[i]);
 		if (!item[i] || spin[i] > 0 || sold.Size() >= 6 || !Fits(i, mo)) { No(); return; }
 		let b = Of("RS_ScoreService");
-		if (b ? b.GetInt("gold.spend", "gadgets", COST[i], 0, mo) < 0 : taken >= FREEBIES) { No(); return; }
-		if (b) Say("rsqas/coin_drop", key[i]); else taken++;
+		if (b ? b.GetInt("gold.spend", "gadgets", COST[i], 0, mo) < 0 : paidIn >= FREEBIES) { No(); return; }
+		if (b) Say("rsqas/coin_drop", key[i]); else paidIn++;
 		let v = new("RSQAS_Vended");
 		v.mo = item[i]; v.slot = i; v.place = clamp(SlotX(i) * 0.55 + frandom[rsqastoy](-1.5, 1.5), -9.0, 9.0);
 		sold.Push(v);
@@ -223,7 +223,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		if ((mo.pos.xy - (VMX, VMY)).Length() > 90) { at[0] = at[1] = -1; return; }
 		for (int i = 0; i < 2; i++)
 		{
-			if (shut[i]) continue;                              // (it has something out of the hatch)
+			if (holds[i]) continue;                              // (it has something out of the hatch)
 			int n = Spot(h, i);
 			if (!h.vr)
 			{
@@ -279,7 +279,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 			if (h.good[i]) v.mo.SetOrigin(h.palm[i] - (0, 0, 2), true);
 			v.mo.angle = h.ang[i];
 			if (h.good[i] && h.grip[i]) { h.Want(i); h.Hold(i, "grip"); return false; }
-			shut[i] = false;
+			holds[i] = false;
 			if (Hand(v, h.mo)) return true;
 			v.phase = 2; v.stay = 0; No();                        // (no room for it any more: back where it lay)
 			return false;
@@ -288,12 +288,12 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		bool on = false;
 		for (int i = 0; i < 2; i++)
 		{
-			if (!h.good[i] || shut[i] || h.Off(i, v.mo.pos + (0, 0, 2.5)) > (h.vr ? 6.5 : 5.0)) continue;
+			if (!h.good[i] || holds[i] || h.Off(i, v.mo.pos + (0, 0, 2.5)) > (h.vr ? 6.5 : 5.0)) continue;
 			on = true;
 			if (h.vr) h.Want(i);
 			if (!h.press[i]) continue;
 			if (!h.vr) { if (Hand(v, h.mo)) return true; No(); return false; }
-			v.phase = 3; v.by = i; shut[i] = true;
+			v.phase = 3; v.by = i; holds[i] = true;
 			return false;
 		}
 		v.stay = on && h.vr ? v.stay + 1 : 0;
