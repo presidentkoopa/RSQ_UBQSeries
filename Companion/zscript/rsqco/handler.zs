@@ -136,6 +136,36 @@ class RSQCO_Handler : EventHandler
 	// ------------------------------------------------------------------------------------------------ lines
 
 	// what HE used goes on his next crumb, so the marine can do there what he did
+	// THE PLAYER'S OWN SHOTS PASS THROUGH HIM. He is SHOOTABLE so that a monster's bullet finds him; for the length of each
+	// hitscan or rail shot the player fires, he is not. (His own flag is put back every tic by the marine as well.)
+	override bool WorldHitscanPreFired(WorldEvent e)
+	{
+		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = false;
+		return false;
+	}
+	override void WorldHitscanFired(WorldEvent e)
+	{
+		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown;
+	}
+	override bool WorldRailgunPreFired(WorldEvent e)
+	{
+		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = false;
+		return false;
+	}
+	override void WorldRailgunFired(WorldEvent e)
+	{
+		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown;
+	}
+
+	// every missile as it is spawned, the newest 64: what the marine looks through for one that is coming at him (marine.zs Dodge)
+	transient Array<Actor> shots;
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (marine == null || e.Thing == null || !e.Thing.bMissile) return;
+		if (shots.Size() >= 64) shots.Delete(0);
+		shots.Push(e.Thing);
+	}
+
 	// what the player hurts is his: the marine goes for it first and never takes the kill (marine.zs Fight)
 	override void WorldThingDamaged(WorldEvent e)
 	{
@@ -219,7 +249,7 @@ class RSQCO_Handler : EventHandler
 		Console.Printf("RSQCO %s %s secs %d rung2 %d rung4 %d jumps %d rung5 %d maxgap %.0f crumbs %d cuts %d guard %d fast %.1f",
 			word, level.MapName, level.maptime / 35, marine.nUse, marine.nTrail, marine.nJump, marine.nCatch, marine.maxGap,
 			Newest() + 1, cuts, vetoes, fast);
-		Console.Printf("RSQCO %s fight: shots %d held %d kills %d blank pellets %d orders %d", word, marine.nShots, marine.nHeld, marine.nKills, marine.nBlank, marine.nOrder);
+		Console.Printf("RSQCO %s fight: shots %d held %d kills %d blank pellets %d orders %d down %d up %d health %d ledges %d jumps %d dodges %d", word, marine.nShots, marine.nHeld, marine.nKills, marine.nBlank, marine.nOrder, marine.nDown, marine.nUp, marine.health, marine.nMantle, marine.nHop, marine.nDash);
 	}
 
 	override void WorldTick()

@@ -1,0 +1,38 @@
+version "4.14"
+// TEST ONLY, never shipped: load after RSQ_Companion.pk3. Set rsqco_dt:
+//   1  an imp downs him at tic 120 and is killed at 190 (up: his target is dead)
+//   2  downed at 120, nothing else (the rig presses Use, or the clock runs)
+//   3  at tic 100 he is put at the foot of MAP01's first ledge, 48 under the player's start: he has to grab it
+//   4  he is told to stay in the room under the ledge and at tic 110 an imp's fireball is sent at him from 70 units: he has to dodge
+// Prints his state every 35 tics.
+class RSQCO_DownTest : EventHandler
+{
+	Actor imp;
+	override void WorldTick()
+	{
+		int t = level.maptime;
+		let c = CVar.FindCVar("rsqco_dt");
+		int mode = c ? c.GetInt() : 0;
+		if (mode == 0) return;
+		let it = ThinkerIterator.Create("RSQCO_Marine");
+		let m = RSQCO_Marine(it.Next());
+		if (m == null) return;
+		if (mode <= 2)
+		{
+			if (t == 110) imp = Actor.Spawn("DoomImp", m.pos + (200, 0, 0), ALLOW_REPLACE);
+			if (t == 120 && imp != null) { imp.A_SetTics(-1); m.DamageMobj(imp, imp, 40, 'Normal'); m.DamageMobj(imp, imp, 500, 'Normal'); }
+			if (t == 190 && mode == 1 && imp != null) imp.DamageMobj(null, null, 10000, 'Normal', DMG_FORCED);
+		}
+		if (mode == 3 && t == 100) { m.SetOrigin((-96, 900, 8), false); m.Settle(); Console.Printf("RSQCO TEST put at the foot of the ledge, floor %.0f", m.floorz); }
+		if (mode == 4 && t == 80) { m.staying = true; m.SetOrigin((-96, 960, 8), false); m.post = m.pos; m.Settle(); }
+		if (mode == 4 && t == 110)
+		{
+			imp = Actor.Spawn("DoomImp", m.pos + (0, 300, 0), ALLOW_REPLACE);
+			if (imp != null) { imp.A_SetTics(-1); imp.bSolid = false; imp.bShootable = false; }
+			let ball = Actor.Spawn("DoomImpBall", m.pos + (0, 70, 32), ALLOW_REPLACE);
+			if (ball != null) { ball.target = imp; ball.vel = (0, -6, 0); ball.angle = 270; }
+			Console.Printf("RSQCO TEST fireball sent from 70 units, his health %d", m.health);
+		}
+		if ((t % 35) == 0 && t >= 70) Console.Printf("RSQCO TEST tic %d at %.0f %.0f %.0f down %d health %d", t, m.pos.x, m.pos.y, m.pos.z, m.isDown, m.health);
+	}
+}

@@ -15,7 +15,7 @@ class RSQCO_Marine : Actor
 	// ---- what the brain wants, for whatever body draws it (a sprite now, RSQ Avatar later). The body reads; it never writes.
 	double wantYaw;             // which way the body should face
 	Vector3 wantLook;           // what the head should look at
-	int wantGesture;            // 0 idle, 1 walking, 2 a hand up (waiting on a door or lift; told to stay), 3 a nod, 4 a shake of the head
+	int wantGesture;            // 0 idle, 1 walking, 2 a hand up (waiting on a door or lift; told to stay), 3 a nod, 4 a shake of the head, 5 down, 6 up a ledge
 
 	PlayerPawn leader;
 	transient RSQCO_Handler hand;
@@ -60,8 +60,24 @@ class RSQCO_Marine : Actor
 	Array<int> hisTic;
 	transient CVar cvFight, cvCredit;
 	int nShots, nHeld, nKills, nBlank;
+	int lastHisHurt;            // when the player last hurt a monster
 	bool holdFire;              // told to hold his fire (commands.zs)
 	int flankTic, flankSide; Vector2 flankDir;      // the player is in his line of fire: which way he steps to clear it
+
+	// ---- DOWN (below)
+	bool isDown;
+	Actor downedBy;             // the monster that put him down: kill it and he is up
+	int downTic;                // when he went down
+	bool downLate;              // nobody came in time: he gets up by himself, later and weaker
+	int downs;                  // how many times on this map
+	int hurtTic;
+	int nDown, nUp;
+
+	// ---- his moves (below): the ledge grab, the jump, the dodge
+	int mantleTics, shoveTics;
+	double mantleTop, mantleYaw;
+	int hopTic, dashTic, airJumps;
+	int nMantle, nHop, nDash;
 
 	// ---- counts, for the log
 	int born;
@@ -89,6 +105,17 @@ class RSQCO_Marine : Actor
 		+SLIDESONWALLS
 		+CANPASS
 		+INTERPOLATEANGLES
+		// DOWN (below): a monster can hurt him. SHOOTABLE so its bullets find him; the handler takes the flag off for the
+		// length of each of the player's own shots, so those still pass through him.
+		Health 100;
+		+SHOOTABLE
+		+DONTTHRUST
+		+NOTAUTOAIMED
+		+DONTGIB
+		+NOICEDEATH
+		+DONTMORPH
+		PainChance 0;
+		BloodColor "80 00 00";
 	}
 
 	States
@@ -105,7 +132,9 @@ class RSQCO_Marine : Actor
 	override bool CanCollideWith(Actor other, bool passive)
 	{
 		if (other == null) return true;
-		if (other.player != null || other.bMissile) return false;
+		if (other.player != null) return false;
+		// a monster's missile hits him; yours, a friend's and his own fly through
+		if (other.bMissile) return !isDown && other.target != null && other.target.bIsMonster && !other.target.bFriendly;
 		return true;
 	}
 
@@ -119,7 +148,7 @@ class RSQCO_Marine : Actor
 
 	void Order(int what, Vector3 where)
 	{
-		if (level.maptime < orderTic + 12) return;
+		if (isDown || level.maptime < orderTic + 12) return;
 		orderTic = level.maptime;
 		ackTics = 30;
 		refused = false;
@@ -161,6 +190,12 @@ class RSQCO_Marine : Actor
 	override bool Used(Actor user)
 	{
 		if (user == null || user != leader) return false;
+		if (isDown)
+		{
+			if (downLate) return true;          // too late for a hand up: he is getting up by himself
+			GetUp("you reached him", HEALTH_FULL);
+			return true;
+		}
 		Order(staying ? O_COME : O_STAY, pos);
 		return true;
 	}
@@ -177,9 +212,87 @@ class RSQCO_Marine : Actor
 		return Walkable(pos, (t.xy, FloorAt(t.xy)));
 	}
 
+	// ------------------------------------------------------------------------------------------------ DOWN
+	//
+	// The owner, 2026-12-23 03:40: "it partakes in the RSQ Series, it can go DOWN and be revived by looking for its target, or
+	// if we get to it and press use before time is up". As the series' own DOWN (RSQ SlowMo, down.zs), by its rules:
+	//   A MONSTER MUST BE TO BLAME. Only a monster's hit hurts him. You, a barrel you set off, a crusher, a floor of slime:
+	//     nothing. A hit that would kill him holds him at one point of health, and he is DOWN.
+	//   ONE KILL OWED. The monster that put him down is his target. Whoever kills it, he is up at once, at full health.
+	//   OR YOU REACH HIM. Use on him, and he is up at once, at full health.
+	//   THE CLOCK. DOWN_FOR seconds for either, shorter each time he goes down on the same map (20, 14, 8).
+	// WHAT THE OWNER HAS NOT SAID is what happens when the time is up. This lane's call, easy to change: he does not die
+	// (the fourth promise: he never ends your session, and a partner you can lose for good is a chore). He is out of the
+	// fight for LATE_FOR seconds more, then drags himself up at a quarter of his health.
+	// While he is down nothing can hurt him and monsters lose interest (he is not SHOOTABLE). RSQ SlowMo is not touched
+	// and not needed: this is his own clock, in game time.
+
+	const DOWN_FOR = 700;       // tics to save him: 20 s
+	const DOWN_LESS = 210;      // less each time he goes down on the map, to a floor of DOWN_MIN
+	const DOWN_MIN = 280;
+	const LATE_FOR = 700;       // nobody came: this long again before he is up by himself
+	const HEALTH_FULL = 100;
+
+	int DownClock() { return max(DOWN_FOR - DOWN_LESS * max(downs - 1, 0), DOWN_MIN); }
+
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
-		return 0;       // Stage 1. Going DOWN is Stage 3 (HANDOFF.md)
+		if (isDown || damage <= 0) return 0;
+		if (source == null || !source.bIsMonster || source.bFriendly || source.player != null) return 0;
+		hurtTic = level.maptime;
+		if (damage >= health) { GoDown(source); return 0; }
+		health -= damage;
+		return damage;
+	}
+
+	void GoDown(Actor by)
+	{
+		isDown = true;
+		downedBy = by;
+		downTic = level.maptime;
+		downLate = false;
+		downs++; nDown++;
+		health = 1;
+		bShootable = false;
+		foe = null; hadFoe = false;
+		sent = false;
+		vel = (0, 0, 0);
+		A_StartSound("*death", CHAN_VOICE);
+		Say(String.Format("DOWN by %s, %d s to save him", by != null ? by.GetClassName() : 'None', DownClock() / 35));
+	}
+
+	void GetUp(String why, int hp)
+	{
+		isDown = false;
+		downedBy = null;
+		health = hp;
+		bShootable = true;
+		nUp++;
+		ackTics = 30; refused = false;
+		A_StartSound("*land", CHAN_VOICE);
+		// as Settle, but his place on your trail is kept: that is the way back to you
+		stalls = 0; bump = 0; forceTrail = 0; farTics = 0; badTics = 0; waitTics = 0;
+		markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
+		lastPos = pos;
+		holding = false;
+		Say(String.Format("UP: %s, health %d", why, hp));
+	}
+
+	// one tic of being down. true while he still is
+	bool Downed()
+	{
+		if (!isDown) return false;
+		vel.xy = (0, 0);
+		int since = level.maptime - downTic;
+		if (downedBy == null || downedBy.health <= 0) { GetUp("his target is dead", HEALTH_FULL); return false; }
+		if (!downLate && since >= DownClock()) { downLate = true; Say("DOWN: nobody came in time"); }
+		if (downLate && since >= DownClock() + LATE_FOR) { GetUp("by himself", HEALTH_FULL / 4); return false; }
+		wantGesture = 5;
+		if (leader != null) wantLook = leader.pos + (0, 0, leader.height * 0.5);
+		bool walkingNow = InStateSequence(CurState, FindState("See"));
+		if (walkingNow) SetStateLabel("Spawn");
+		lastPos = pos;
+		return true;
 	}
 
 	override void Tick()
@@ -235,6 +348,115 @@ class RSQCO_Marine : Actor
 		Super.OnDestroy();
 	}
 
+	// ------------------------------------------------------------------------------------------------ his moves
+	//
+	// FROM ZMOVEMENT 3.2.1 BY IVORY DUKE (the owner, 2026-12-23 07:01, with the pack: "for him"). ZMovement's moves are a
+	// player's, worked by his buttons; these are the same moves and the same numbers for an actor that decides for itself.
+	//   THE LEDGE GRAB (its LedgeGrabInitiator / LedgeGrab): something in his way whose top is higher than a step and no more
+	//     than 1.2 of his height above his feet, with room on it: straight up the face at 8 a tic, for a second at most,
+	//     then 5 forward onto it. ZMovement starts at 0.6 of his height, since its player can jump the rest; he cannot,
+	//     so his starts where his step ends.
+	//   THE JUMP (its jump and double jump): where your trail leaves the floor, so does he, and once more in the air (its
+	//     second jump is 1.2 of the first) when your trail is still above him.
+	//   THE DODGE (its Dash): a monster's missile about to reach him: sideways at one and a half times running speed with
+	//     three quarters of a jump under it, to whichever side has floor.
+
+	const JUMP_Z = 8.0;         // Doom's own jump
+	const DASH_XY = 18.0;       // ZMovement: zm_dashboost 1.5 of zm_maxgroundspeed 12
+	const DASH_Z = 4.1;         // ZMovement: zm_jumpheight 5.5 times zm_dashheight 0.75
+
+	bool OnFloor() { return pos.z <= floorz + 1.0 || bOnMobj; }
+
+	bool TryMantle(double yaw)
+	{
+		if (mantleTics > 0 || !OnFloor() || ceilingz <= pos.z + Height * 1.6) return false;
+		Vector2 dir = (cos(yaw), sin(yaw));
+		// the top of what is in his way: the floor a little past his own box, the nearest that is higher than he can step
+		double top = pos.z;
+		bool found = false;
+		for (double f = radius + 4.0; f <= radius + 28.0; f += 8.0)
+		{
+			double z = FloorAt(pos.xy + dir * f);
+			if (z > pos.z + MaxStepHeight) { top = z; found = true; break; }
+		}
+		if (!found || top > pos.z + Height * 1.2) return false;
+		// is there room for him up there? (ZMovement: stand him on it and try a step forward)
+		Vector3 old = pos;
+		SetOrigin((pos.xy, top), false);
+		bool room = CheckMove(pos.xy + dir * (radius + 6.0));
+		SetOrigin(old, false);
+		if (!room) return false;
+		mantleTics = 35; mantleTop = top; mantleYaw = yaw;
+		vel = (0, 0, JUMP_Z);
+		A_StartSound("*grunt", CHAN_BODY);
+		Say(String.Format("MOVE ledge grab, %.0f up", top - pos.z));
+		return true;
+	}
+
+	// one tic of the ledge grab. true while it lasts
+	bool Mantling()
+	{
+		if (shoveTics > 0)
+		{
+			shoveTics--;
+			vel.xy = (cos(mantleYaw), sin(mantleYaw)) * 5.0;
+			wantYaw = mantleYaw;
+			wantGesture = 1;
+			lastPos = pos;
+			markTic = level.maptime; markDist = 1000000.0; stalls = 0; bump = 0;
+			return true;
+		}
+		if (mantleTics <= 0) return false;
+		mantleTics--;
+		wantYaw = mantleYaw;
+		wantGesture = 6;
+		lastPos = pos;
+		markTic = level.maptime; markDist = 1000000.0; stalls = 0; bump = 0;
+		if (pos.z >= mantleTop)
+		{
+			mantleTics = 0;
+			shoveTics = 8;
+			vel = ((cos(mantleYaw), sin(mantleYaw)) * 5.0, 0);
+			nMantle++;
+			return true;
+		}
+		if (mantleTics == 0) { Say("MOVE ledge grab: he did not make the top"); return false; }
+		vel = (0, 0, JUMP_Z);
+		return true;
+	}
+
+	// a monster's missile about to reach him: out of its way
+	void Dodge()
+	{
+		int now = level.maptime;
+		if (now < dashTic + 60 || !OnFloor() || ((now + born) & 3) != 0) return;
+		// (missiles are not in the blockmap, so no blockmap scan finds them: the handler keeps the newest as they are spawned)
+		if (hand == null) return;
+		for (int k = hand.shots.Size() - 1; k >= 0; k--)
+		{
+			Actor mi = hand.shots[k];
+			if (mi == null || !mi.bMissile) { hand.shots.Delete(k); continue; }
+			if (mi.target == null || !mi.target.bIsMonster || mi.target.bFriendly) continue;
+			Vector3 toMe = pos + (0, 0, Height * 0.5) - mi.pos;
+			double sp = mi.vel.Length(), far = toMe.Length();
+			if (sp < 1.0 || far < 1.0 || far / sp > 18.0) continue;                   // not in the next half second
+			if ((mi.vel dot toMe) / (sp * far) < 0.94) continue;                       // not at him
+			Vector2 side = (-mi.vel.y, mi.vel.x).Unit();
+			if ((now & 4) != 0) side = -side;
+			if (!Walkable(pos, (pos.xy + side * 40.0, pos.z)))
+			{
+				side = -side;
+				if (!Walkable(pos, (pos.xy + side * 40.0, pos.z))) return;             // no floor either side: he takes it
+			}
+			vel = (side * DASH_XY, DASH_Z);
+			dashTic = now;
+			nDash++;
+			A_StartSound("*jump", CHAN_BODY);
+			Say(String.Format("MOVE dodge from %s", mi.GetClassName()));
+			return;
+		}
+	}
+
 	// ------------------------------------------------------------------------------------------------ the fight
 	//
 	// HE FIGHTS BESIDE YOU, BY FOUR RULES (RSQ_EngineSurvey QZD_17.3/apply/12_COMPANION_PRIOR_ART.md, changes 2 and 3):
@@ -245,6 +467,7 @@ class RSQCO_Marine : Actor
 	//   3. YOUR HITS, YOUR KILLS. A pellet does what one of yours does (5, 10 or 15). It cannot finish a monster you have
 	//      hurt in the last five seconds, nor a boss: those are left on one point of health for you.
 	//   4. NOTHING YOU DID NOT SEE. A hit on a monster you cannot see does no damage, unless that monster is coming at you.
+	//   5. NOT YOUR FIGHT FOR YOU. While you have hurt nothing for five seconds he fires at well under half his rate.
 	// HIS GUN IS DOOM'S SHOTGUN: seven pellets, about one shot a second. No splash, so nothing of his can reach you.
 	// WHOSE KILL: with "His Kills Are Yours" on (the default) you are the source of every hit, so score, gold and the monster's
 	// anger all go to you, as with the series' sentry. Off: they are his, and monsters turn on him.
@@ -254,6 +477,7 @@ class RSQCO_Marine : Actor
 
 	void HeHurt(Actor mo)
 	{
+		lastHisHurt = level.maptime;
 		for (int i = 0; i < hisMo.Size(); i++) if (hisMo[i] == mo) { hisTic[i] = level.maptime; return; }
 		if (hisMo.Size() >= 12) { hisMo.Delete(0); hisTic.Delete(0); }
 		hisMo.Push(mo); hisTic.Push(level.maptime);
@@ -381,6 +605,8 @@ class RSQCO_Marine : Actor
 					v.DamageMobj(self, by, dmg, 'Hitscan', 0, a);
 					hits++; total += dmg;
 					if (v.health <= 0) nKills++;
+					// now and then what he hits turns on him: that is how he comes to be hurt
+					else if (i == 0 && !v.bNoTargetSwitch && random[RSQCO_Shot](0, 2) == 0) v.target = self;
 				}
 			}
 			else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);
@@ -388,7 +614,9 @@ class RSQCO_Marine : Actor
 		A_StartSound("weapons/shotgf", CHAN_WEAPON);
 		SoundAlert(leader);                                     // a shotgun is heard; what it wakes comes for the player, as his own would
 		if (body != null) body.Fired();
-		nextShot = level.maptime + 36;
+		// HE DOES NOT WIN A FIGHT YOU SIT OUT (seen on the rig: the player walked a corridor without firing and he killed all six
+		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate.
+		nextShot = level.maptime + (level.maptime - lastHisHurt <= HIS_FOR ? 36 : 90);
 		nShots++;
 		Say(String.Format("SHOT at %s pellets %d damage %d", foe != null ? foe.GetClassName() : 'None', hits, total));
 	}
@@ -564,6 +792,14 @@ class RSQCO_Marine : Actor
 		if (at < hand.tbase) at = hand.tbase;
 		if (at > newest + 1) at = newest + 1;
 
+		if (Downed()) return;
+		bShootable = true;                                      // (the handler takes it off for the length of the player's own shots)
+		if (health < HEALTH_FULL && foe == null && level.maptime > hurtTic + 175 && (level.maptime & 3) == 0) health++;
+		if (Mantling()) return;
+		if (OnFloor()) airJumps = 0;
+		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
+		Dodge();
+		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		Fight();
 		if (ackTics > 0) ackTics--;
 		if (staying)
@@ -655,6 +891,14 @@ class RSQCO_Marine : Actor
 			int i = at - hand.tbase;
 			goal = (hand.tx[i], hand.ty[i], hand.tz[i]);
 			onTrail = true;
+			// THE JUMP: this crumb of his trail is off the floor, and so was he. On the floor: jump. In the air and it is
+			// still above: once more (ZMovement's double jump).
+			double over = goal.z - FloorAt(goal.xy);
+			if (over > 12.0 && (goal.xy - pos.xy).Length() < 96.0)
+			{
+				if (OnFloor() && level.maptime > hopTic + 12) { vel.z = JUMP_Z; hopTic = level.maptime; nHop++; Say("MOVE jump"); }
+				else if (!OnFloor() && airJumps == 0 && vel.z < 0 && goal.z > pos.z + 16.0) { vel.z = JUMP_Z * 1.2; airJumps = 1; nHop++; Say("MOVE second jump"); }
+			}
 			// he used a line about here: do what he did, if it has shut again behind him
 			int li = hand.tl[i];
 			if (li >= 0 && li < level.Lines.Size() && replayed != at && (goal.xy - pos.xy).Length() < 96.0)
@@ -666,7 +910,8 @@ class RSQCO_Marine : Actor
 
 		// ---- stand off: near him, in sight, about on his level
 		if (holding) { if (gap > HOLD_OUT || !sees) holding = false; }
-		else if (gap < HOLD_IN && sees && abs(dz) <= 48.0) holding = true;
+		// (it was two stairs, 48: he stood under a ledge he can climb now and called it beside you. One step.)
+		else if (gap < HOLD_IN && sees && abs(dz) <= MaxStepHeight) holding = true;
 		if (holding && directOk) at = newest + 1;       // beside him with open floor between: his trail so far is behind it
 
 		bool crowd = gap < SPACE && abs(dz) < Height;
@@ -729,6 +974,7 @@ class RSQCO_Marine : Actor
 
 		// stopped dead against something with a door's line on it: do not wait a second to try it
 		if (moved < 0.5) bump++; else bump = 0;
+		if (bump == 2 && dist > 1.0 && TryMantle(atan2(d.y, d.x))) return;
 		if (bump == 4 && waitTics <= 0)
 		{
 			Line bl = MovementBlockingLine != null ? MovementBlockingLine : BlockingLine;

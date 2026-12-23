@@ -33,6 +33,13 @@ WHAT THIS PK3 SHIPS, AND WHOSE IT IS
   Generated for this pack
       MODELDEF.txt, MODELDEF.gun, the clear placeholder sprites, the four order pictures (graphics/RQCI*.png).
 
+HIS MOVES
+  Ivory Duke
+      ZMovement 3.2.1 (Gameplay_ZMovement_3.2.1.pk3; its Credits.ZMV: all coding Ivory Duke; inspiration Ijon; help
+      Michaelis and DoomKrakken). His ledge grab, his jump and second jump, and his dodge are ZMovement's ledge grab,
+      jump, double jump and dash, with its numbers, rewritten for an actor that is not a player (zscript/rsqco/marine.zs,
+      "his moves"). ZMovement itself is not in this pack and is not needed.
+
 READ, NOT SHIPPED
   Nothing of these is in the pack; they were read while it was designed (RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md):
   Vortex Universal Objective System 0.40; zdoom-pathfinding (disasteroftheuniverse); Brutal Doom 22 test 6 (Sergeant Mark IV).

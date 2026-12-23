@@ -132,6 +132,7 @@ class RSQCO_Body play
 	Vector3 muzzle;             // where the muzzle is, in the map: the marine's shots start here
 	bool lhHas; double lhA, lhP, lhR;
 	int sprGun;
+	double low;                 // 0 on his feet, 1 down on one knee with a hand on the floor
 	RSQCO_Limb arm[2];
 	RSQCO_Limb leg[2];
 	int kind;                   // 0 Avatar's first marine, 1 Doomguy
@@ -207,7 +208,7 @@ class RSQCO_Body play
 		if (a.sprite != ws) a.sprite = ws;
 	}
 
-	// m: the marine. face: which way its chest should go. look: a point in the map its head should turn to. doing: 0 idle, 1 walking, 2 a hand up, 3 a nod, 4 a shake of the head
+	// m: the marine. face: which way its chest should go. look: a point in the map its head should turn to. doing: 0 idle, 1 walking, 2 a hand up, 3 a nod, 4 a shake of the head, 5 down, 6 up a ledge
 	void Pose(Actor m, double face, Vector3 look, int doing)
 	{
 		double ps = level.pixelstretch;
@@ -240,6 +241,7 @@ class RSQCO_Body play
 		}
 		side = clamp(side, -HEAD_SIDE, HEAD_SIDE);
 		if (doing == 4) side += 28.0 * sin(level.maptime * 45.0);     // a shake of the head: no
+		if (doing == 5) { updown = 32.0; side = 0; }              // down: his head hangs
 		if (doing == 3) updown = min(updown + 24.0, 40.0);         // a nod: the chin goes down while the marine says so, and comes back
 		headYaw += clamp(Actor.DeltaAngle(headYaw, chestYaw + side), -HEAD_TURN, HEAD_TURN);
 		headPitch += clamp(updown - headPitch, -6.0, 6.0);
@@ -257,10 +259,13 @@ class RSQCO_Body play
 		double ahead = speed > 0.3 ? (gaitDir.x * fw.x + gaitDir.y * fw.y) : 0;
 		lean += (clamp(run * 7.0 * ahead, -3.0, 7.0) - lean) * 0.25;
 
+		low += ((doing == 5 ? 1.0 : 0.0) - low) * 0.18;
 		// ---- where the neck is: over the feet, down a little with each step, a breath when it stands
 		Vector3 e = RSQCO_B.Eye(kind);
 		double breath = sin(level.maptime * 3.2) * 0.25 * (1.0 - run);
 		double sink = (run * 1.6 + abs(sin(gaitPhase)) * run * 1.1 - breath) * sc;
+		sink += low * 17.0 * sc;                                // down: his hips come most of the way to the floor
+		lean += (low * 30.0 - lean) * (low > 0.01 ? 0.3 : 0.0);  // and he is bent over
 		Vector3 feet = (m.pos.x, m.pos.y, m.pos.z * ps);
 		Vector3 under = feet - fw * (1.1 * sc);                 // the feet stand a little ahead of the neck in the model
 		Vector3 neck = under + up * ((RSQCO_B.EyeHeight(kind) - e.z) * sc - sink) + fw * (sin(lean) * 23.0 * sc);
@@ -327,8 +332,9 @@ class RSQCO_Body play
 			Vector3 handAt, wrist, ax, ay, az, hint;
 			double ha, hpi, hr;
 			int fingers;
-			bool handUp = doing == 2 && sd == 1 && run < 0.2;       // waiting on a door or a lift, or told to stay: the left hand comes up, open
-			if (armed && !handUp)
+			bool onFloor = sd == 1 && low > 0.3;                    // down: his left hand is on the floor
+			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
+			if (armed && !handUp && !onFloor)
 			{
 				fingers = H_GRIP;
 				if (sd == 0)
@@ -366,6 +372,14 @@ class RSQCO_Body play
 					handAt = sh + (fw * 11.0 + lf * 3.0 - up * 1.0) * sc;
 					hpi = -72.0;
 					fingers = H_OPEN;
+					if (doing == 6) { handAt = sh + (fw * 12.0 + lf * 1.0 + up * 7.0) * sc; hpi = 10.0; }       // over his head, flat on the edge
+				}
+				if (onFloor)
+				{
+					Vector3 flat = under + (fw * 9.0 + lf * 8.5) * sc;
+					handAt = (flat.x, flat.y, feet.z + 2.5 * sc);
+					hpi = 20.0;
+					fingers = H_OPEN;
 				}
 				if (sd == 1) lhHas = false;
 				ax = RSQCO_M.AxX(ha, hpi);
@@ -400,6 +414,7 @@ class RSQCO_Body play
 			double swing = gaitAmp * sin(ph);
 			double lift = max(0.0, cos(ph)) * gaitAmp * 0.45 + air * 6.0 * sc;
 			Vector3 ankle = (rest.x, rest.y, feet.z + RSQCO_B.Ankle(kind, sd) * sc + lift) + way * swing;
+			if (low > 0.01) ankle += (sd == 0 ? fw * (-9.0) : fw * 5.0) * (sc * low);       // down: the right foot back, on that knee
 			double fyaw = chestYaw + sign * 7.0;
 			Vector3 ff = (cos(fyaw), sin(fyaw), 0);
 			Vector3 knee = ff + fw * 0.25 + lf * (sign * 0.12);     // knees point where the feet point

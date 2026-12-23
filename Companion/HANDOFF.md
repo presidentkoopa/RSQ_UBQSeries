@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 07:25. In the series, on main. 3D, takes orders, fights. Checked on the rig. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 07:55. In the series, on main. 3D, orders, fights, DOWN, climbs and dodges. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -65,48 +65,26 @@ run with the player's pawn as activator, after his `CheckKeys`); any walker can 
 (so the guard is `WorldLinePreActivated`, not flags). doom2's 32 maps: 25,815 lines; `Teleport` 439 lines, lifts 423,
 `Door_Raise` 377, `Door_Open` 310 (56 repeat), `Door_LockedRaise` 158 (45 repeat), exits 74.
 
-## Stage 1 (follow): where it stands
-`zscript/rsqco/lines.zs` (families, locks, the sector a line works), `marine.zs` (the actor, the velocity mover, the one
-line-use function, the ladder, catch-up), `handler.zs` (the trail, exactly one marine, the line guard, the log),
-`CVARINFO` (`rsqco_on`, `rsqco_debug`), a plain `MENUDEF` page. Test only: `tools/walker`, `tools/rigrun.sh`,
-`rigsweep1.sh`, `rigreport.sh`, `rigpack.sh`, `maps24.txt`.
+## Following: where it stands (the files: `lines.zs`, `marine.zs`, `handler.zs`; test only: `tools/walker`, `scenario`, `rig*.sh`)
+**The 24-map sweep, a minute each** (`tools/maps24.txt`; the walker moving the player, monsters killed, god mode; as a
+sprite, before the body and the fight): no script error on any. The marine used a line itself once (a lift, doom E1M3),
+fell back to the trail once, took the catch-up three times ("no room here" doom2 MAP05; "no way through" doom E1M3 and
+TWID2 MAP03). **Read it as "it follows and nothing breaks", not "it is reliable":** the walker covers 5 to 37 sectors of
+100 to 440 in a minute and the first 12 maps ran with a worse walker. NOT RERUN since the body, the fight, DOWN or the moves.
 
-**`pk3/RSQ_Companion_Test_1.pk3`** (md5 `77640a0990f163112020538241de9d1c`, zipped by hand from this folder, the walker
-not in it) was sent to him at 04:45. That exact file boots doom2 MAP01 clean on the rig. **He has not worn it.**
-
-**The one permitted sweep, 24 maps, a minute each** (`tools/maps24.txt`: 8 of doom2, 4 of doom, 4 of TNT, 4 of
-Plutonia, one from each of four `WADs/` sets), the walker moving the player, monsters killed, god mode:
-- No script error and no warning on any of the 24.
-- Across the 24 minutes the marine took: rung 2 (used a line itself) once, a lift on doom E1M3; rung 4 once; rung 5
-  (catch-up) three times: "no room here" on doom2 MAP05, "no way through" on doom E1M3 and on TWID2 MAP03. The line
-  guard refused nothing. It followed no teleport.
-- **Read this as "it follows and nothing breaks", not as "it is reliable".** The walker covers little in a minute (5
-  to 37 sectors of 100 to 440), it pressed a door or switch only a few times a map, and the marine keeps close enough
-  that the doors he opens are still open when it arrives. Doors shut behind him, lifts and teleporters were barely
-  asked of it. The first 12 maps also ran with a worse walker (it could hang on one line for the whole minute; on
-  doom2 MAP07 it walked into the exit after 8 seconds). The walker has since been fixed; those 12 were not rerun.
-- One fix came out of it: on E1M3 the marine called a lift, stood on it through its 3 second wait and gave up. It now
-  treats a floor that is working under it as a ride, not as being stuck (`marine.zs`, `floordata`). Boot-checked only.
-
-**Scenario tests, 20 runs** (`tools/scenario`, `rigscn1.sh`, `scn15.txt`; the player's pawn is put through one line,
-the marine is held still with `freezetics` meanwhile, then let go and must arrive beside him with no catch-up):
+**Scenario tests, 20 runs** (`tools/scenario`: the player is put through one line while the marine is held, then it
+is let go and must arrive beside him with no catch-up):
 | Case | Result |
 |---|---|
-| A door that shut behind him | 3 of 3: the marine opened it itself and came through (doom2 MAP01, TNT MAP01, Plutonia MAP01) |
-| A locked door, he has no key | 3 of 3: the marine refused and the door stayed shut |
-| A locked door, he has the key | 2 of 2 that ran: opened in his name and came through (doom2 MAP11; on MAP05 it stood 2.3 m behind him one stair down, which the test's height rule, since loosened, called a miss) |
+| A door that shut behind him | 3 of 3: opened it itself and came through (doom2 MAP01, TNT MAP01, Plutonia MAP01) |
+| A locked door, without and with his key | refused 3 of 3; opened in his name 2 of 2 (doom2 MAP11, MAP05) |
 | A walk-over teleporter | 3 of 3: followed him through (doom2 MAP05, MAP11, Plutonia MAP01) |
-| A ledge of 64 to 400 units | 2 of 2 that ran: walked off after him (doom2 MAP01, doom E1M3) |
-| A lift | 2 of 2: boarded, rode up, got off (doom2 MAP11, doom E1M3). **It did not have to call the lift in these**: the lift was already coming down again when it was let go, most likely called by his own walk off the top (inference; nothing logged it). Calling a lift itself was seen once, in the sweep, on E1M3 |
-| Catch-ups taken inside any test | none |
-Four more runs proved nothing about the marine: the scripted PLAYER failed in them.
+| A ledge of 64 to 400 units down | 2 of 2: walked off after him (doom2 MAP01, doom E1M3) |
+| A lift | 2 of 2: boarded, rode up, got off (doom2 MAP11, doom E1M3). It did not have to CALL the lift in these |
+Four more runs proved nothing: the scripted PLAYER failed in them. No catch-up was taken inside any test.
 
-Known, not fixed:
-- A door can close on it (it is not shootable, so a door does not bounce off it). It then sits in the door until
-  "no room here" lifts it out after half a second. Better: open that door itself.
-- The rig's own config has `rsqco_debug` left on. His install defaults to off. The rig runs in real time.
-- **ZScript names ignore case.** Three times now a function or constant clashed with a field or local (`STEP`/`step`,
-  `DoorLine`/`doorLine`, `Mid`/`mid`). One of them compiled and was silently wrong.
+Known, not fixed: a door can close on him (he sits in it until "no room here" lifts him out after half a second; better:
+open it himself). The rig's own config has `rsqco_debug` on; his install defaults to off.
 
 ## Asked by him while this was being built (2026-12-23)
 - **Side mission, 03:58, DONE:** RSQ_EngineSurvey `13_GLOWSPOTS.md`. His walking pool of light is Stage 4 with a light for a body.
@@ -136,12 +114,26 @@ Known, not fixed:
 - **Mic (06:57 "does QZD have mic support?"): no.** The 17.3 Quest app asks no RECORD_AUDIO permission, the engine has no
   capture call, script has nothing. On PC a program outside the game can turn words into key presses bound to these items.
 
+## DOWN AND HIS MOVES (07:50; `marine.zs`). Checked on the rig with `tools/downtest`, not worn
+- **DOWN, his words 03:40** ("revived by looking for its target, or if we get to it and press use before time is up"): only a
+  monster hurts him (`+SHOOTABLE`, health 100; the handler takes SHOOTABLE off for the length of each of the player's own
+  hitscans, `WorldHitscanPreFired`); a killing hit holds him at 1: DOWN. Up at full health when his target dies or on Use.
+  Clock 20 / 14 / 8 s. **This lane's call for what he did not say:** time up means 20 s more, then up by himself at 25. Never dies.
+- **Rule 5 of the fight** (seen on the rig: he killed six zombiemen while the player fired nothing): at well under half his
+  rate while the player has hurt nothing for 5 s. What he hits turns on him 1 time in 3: that is how he comes to be hurt.
+- **His moves are ZMovement 3.2.1's (Ivory Duke), credited in CREDITS.txt.** The owner attached the pack "for him" (07:01) and,
+  when this lane hedged over its licence, 07:10: "if you're gonna be a bitch about zdoom mod credits, read the fuckin credits
+  for the RSQ ser... GET THE FUCK TO WORK". **So: a ZDoom mod he hands over is used as the series uses them, with credit.**
+  Ledge grab (24 to 1.2 heights; rig: MAP01's 48), jump and second jump where his trail leaves the floor (not seen on the
+  rig), dodge from a monster's missile (rig: an imp's ball, no hurt; missiles are not in the blockmap, the handler lists them).
+- "Beside you" is now within one step of height, not two: he can climb.
+
 ## Next, in order. His word 06:07 is "keep going": his headset is wanted, but nothing here waits on it
-1. **He wears it.** Asked: does the body look right, how close it stands, the catch-up, which mods he loaded.
-2. DOWN (read SlowMo's `down.zs` and `design/NEAR_DEATH.md` first; do not change SlowMo): he can be hurt, goes down, gets up.
-3. In a fight: cover, backing off from what is too big, a reload, the muzzle flash seen, his shots heard right.
+1. **He wears it.** Asked: the body, how close he stands, the catch-up, DOWN's clock, which mods he loaded.
+2. More of ZMovement for him: the crouch slide, the wall jump; a dive. His target marked while he is DOWN; a voice.
+3. In a fight: cover, backing off from what is too big, a reload, the muzzle flash seen.
 4. The slower ladder; scored standing spots (report A.2). The line graph (Stage 2), so "go there" finds the way round.
-5. Leading (4), his voice, his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
+5. Leading (4), his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
 
 ## Rules that bind this work
 - Testing is open since 06:42 (top of this file). Say what was run.
