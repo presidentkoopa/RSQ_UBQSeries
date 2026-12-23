@@ -1,0 +1,179 @@
+// Written by tools/arcade/forge/modeldef.py: the bar (tools/arcade/forge/bar.py; zscript/rsqas/bar.zs)
+Model RSQAS_PropBar
+{
+	Path "models/rsqas"
+	Model 0 "bar.md3"
+	Skin 0 "bar.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBooth
+{
+	Path "models/rsqas"
+	Model 0 "booth.md3"
+	Skin 0 "booth.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropStool
+{
+	Path "models/rsqas"
+	Model 0 "stool.md3"
+	Skin 0 "stool.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropRegister
+{
+	Path "models/rsqas"
+	Model 0 "register.md3"
+	Skin 0 "register.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+}
+Model RSQAS_PropGlass0
+{
+	Path "models/rsqas"
+	Model 0 "glass0.md3"
+	Skin 0 "glass0.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass1
+{
+	Path "models/rsqas"
+	Model 0 "glass1.md3"
+	Skin 0 "glass1.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass2
+{
+	Path "models/rsqas"
+	Model 0 "glass2.md3"
+	Skin 0 "glass2.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass3
+{
+	Path "models/rsqas"
+	Model 0 "glass3.md3"
+	Skin 0 "glass3.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass4
+{
+	Path "models/rsqas"
+	Model 0 "glass4.md3"
+	Skin 0 "glass4.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass5
+{
+	Path "models/rsqas"
+	Model 0 "glass5.md3"
+	Skin 0 "glass5.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass6
+{
+	Path "models/rsqas"
+	Model 0 "glass6.md3"
+	Skin 0 "glass6.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass7
+{
+	Path "models/rsqas"
+	Model 0 "glass7.md3"
+	Skin 0 "glass7.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass8
+{
+	Path "models/rsqas"
+	Model 0 "glass8.md3"
+	Skin 0 "glass8.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass9
+{
+	Path "models/rsqas"
+	Model 0 "glass9.md3"
+	Skin 0 "glass9.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass10
+{
+	Path "models/rsqas"
+	Model 0 "glass10.md3"
+	Skin 0 "glass10.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass11
+{
+	Path "models/rsqas"
+	Model 0 "glass11.md3"
+	Skin 0 "glass11.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}
+Model RSQAS_PropGlass12
+{
+	Path "models/rsqas"
+	Model 0 "glass12.md3"
+	Skin 0 "glass12.png"
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+}

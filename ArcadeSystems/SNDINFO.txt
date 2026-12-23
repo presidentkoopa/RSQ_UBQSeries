@@ -9,3 +9,7 @@ rsqas/boardgo     DSTELEPT
 rsqas/boardrip    DSSWTCHX
 rsqas/boarddeal   DSSWTCHN
 rsqas/boardsmash  DSBAREXP
+// the break room's games (toys.zs)
+rsqas/bag         DSPUNCH
+rsqas/bench       DSWPNUP
+rsqas/can         DSITEMUP

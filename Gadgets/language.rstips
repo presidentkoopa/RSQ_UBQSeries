@@ -1,0 +1,32 @@
+// GENERATED from the "// tip:" comments of MENUDEF.txt (as tools/rsmenu/menutool.py tips does). The tooltip panel reads it.
+[enu default]
+
+RSTIP_RSQGA_Options__ACCENT = "3CFFBE";
+RSTIP_RSQGA_Options__ICON = "graphics/rsqga/QGAICSEN.png";
+RSTIP_RSQGA_Options_GadgetsinLevels = "Monsters sometimes leave a gadget, and a few lie next to each map's items.";
+RSTIP_RSQGA_Options_GadgetsinLevels_D = "On";
+RSTIP_RSQGA_Options_GadgetsinLevels_V = "1";
+RSTIP_RSQGA_Options_DropChance = "How often, in a hundred.";
+RSTIP_RSQGA_Options_DropChance_D = "1.0";
+RSTIP_RSQGA_Options_DropChance_V = "1.0";
+RSTIP_RSQGA_Options_StartWithOneofEach = "One of each in your pockets on every map.";
+RSTIP_RSQGA_Options_StartWithOneofEach_D = "Off";
+RSTIP_RSQGA_Options_StartWithOneofEach_V = "0";
+RSTIP_RSQGA_Options_WhoComes = "Who the beacon calls. The Other One: the marine you are not.";
+RSTIP_RSQGA_Options_WhoComes_D = "The Other One";
+RSTIP_RSQGA_Options_WhoComes_V = "0";
+RSTIP_RSQGA_Options_HisKillsAreYours = "The marine's kills score for you.";
+RSTIP_RSQGA_Options_HisKillsAreYours_D = "On";
+RSTIP_RSQGA_Options_HisKillsAreYours_V = "1";
+RSTIP_RSQGA_Options_KillstoRecharge = "After he dies, this many monsters must die before the beacon works again.";
+RSTIP_RSQGA_Options_KillstoRecharge_D = "15";
+RSTIP_RSQGA_Options_KillstoRecharge_V = "15";
+RSTIP_RSQGA_Options_HandSigns = "A fist up: he holds. An arm out: he goes there. A hand on his shoulder: he follows.";
+RSTIP_RSQGA_Options_HandSigns_D = "On";
+RSTIP_RSQGA_Options_HandSigns_V = "1";
+RSTIP_RSQGA_Options_ResetAll = "Puts every RSQ Gadgets setting back to its default. Asks first.";
+
+RSTIP_RSQ_RSOptions__ACCENT = "E84848";
+RSTIP_RSQ_RSOptions_RSQGadgets = "Sentry guns, decoys, shields, mines, teleporters and swarmers. Hold them, throw them, put them down.";
+RSTIP_RSQ_RSOptions_RSQGadgets_A = "3CFFBE";
+RSTIP_RSQ_RSOptions_RSQGadgets_I = "graphics/rsqga/QGAICSEN.png";

@@ -1,26 +1,10 @@
-// RSQ_ArcadeSystems -- the title screen's marine (tools/arcade/pose_avatar.py). RSQ Avatar's own
-// pieces, posed once and carried here so the title shows him whatever else is loaded.
-Model RSQAS_TitleMarine
-{
-	Path "models/rsqas"
-	Model 0 "marine.md3"
-	Skin 0 "rsqav.png"
-	FrameIndex BAL1 A 0 0
-	FrameIndex BAL1 B 0 1
-	FrameIndex BAL1 C 0 2
-	FrameIndex BAL1 D 0 3
-	FrameIndex BAL1 E 0 4
-	FrameIndex BAL1 F 0 5
-	FrameIndex BAL1 G 0 6
-	FrameIndex BAL1 H 0 7
-}
-
+// RSQ_ArcadeSystems
 // GAME OVER's marine, his head down (tools/arcade/pose_avatar.py low; zscript/rsqas/gameover.zs)
 Model RSQAS_LowMarine
 {
 	Path "models/rsqas"
 	Model 0 "marinelow.md3"
-	Skin 0 "rsqav.png"
+	Skin 0 "rsqav.jpg"
 	FrameIndex BAL1 A 0 0
 	FrameIndex BAL1 B 0 1
 	FrameIndex BAL1 C 0 2

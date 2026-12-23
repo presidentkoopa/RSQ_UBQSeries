@@ -1,0 +1,6 @@
+#!/bin/sh
+# build.sh -- pack RSQ_Gadgets.pk3 (an explicit include list; tools/ stays out). Run tools/assets.py and tools/gadgets.py into first if a sprite, a sound
+# or a model changed (tools/age.py writes the skins, tools/companion_bake.py the marine).
+cd "$(dirname "$0")" && rm -f RSQ_Gadgets.pk3 && \
+zip -q -r -X RSQ_Gadgets.pk3 zscript.txt MAPINFO.txt CVARINFO.txt CVARINFO.companion MENUDEF.txt KEYCONF.txt SNDINFO.txt SNDINFO.companion \
+	MODELDEF.txt MODELDEF.companion GLDEFS.txt TEXTURES.txt CREDITS.txt README.md language.rstips zscript models sprites sounds graphics && echo "built RSQ_Gadgets.pk3"

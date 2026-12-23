@@ -32,6 +32,10 @@ OptionMenu "RSQAS_Options"
 	SafeCommand "New Route", "netevent rsqas_new", "Are you sure? The route in progress is thrown away."
 	// tip: Every map of a route starts with the pistol and full health. Off: what you carry comes with you.
 	Option "Pistol Start", "rsqas_pistolstart", "OnOff"
+	// tip: The break room's own sounds: the air, the neon, the machines and whatever is far off. They stay under the radio.
+	Option "Room Ambience", "rsqas_ambience", "OnOff"
+	// tip: The arena's big screens show what its two flying cameras see. Each costs a second view of the pit while a fight is on.
+	Option "Arena Screens", "rsqas_screens", "OnOff"
 	StaticText " "
 	// tip: The route's seed, for testing and for sharing a route.
 	Submenu "Test and Debug", "RSQAS_Test"
@@ -59,4 +63,16 @@ ListMenu "MainMenu"
 ListMenu "RSQAS_Ranking"
 {
 	Class "RSQAS_RankMenu"
+}
+
+// The staff roll, opened by the title's STAFF ROLL row (zscript/rsqas/rollmenu.zs).
+ListMenu "RSQAS_StaffRoll"
+{
+	Class "RSQAS_RollMenu"
+}
+
+// The password, opened by the title's PASSWORD row (zscript/rsqas/pass.zs).
+ListMenu "RSQAS_Password"
+{
+	Class "RSQAS_PassMenu"
 }

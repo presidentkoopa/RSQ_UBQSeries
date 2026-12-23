@@ -1,0 +1,36 @@
+// Written by tools/arcade/forge/glow.py. The furniture is alight: tubes hum and stutter, veins pulse, light falls on what is round it.
+HardwareShader Texture "models/rsqas/arc.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/arc_glow.png" Texture "spill" "models/rsqas/arc_spill.png" }
+HardwareShader Texture "models/rsqas/arcade.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/arcade_glow.png" Texture "spill" "models/rsqas/arcade_spill.png" }
+HardwareShader Texture "models/rsqas/bar.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/bar_glow.jpg" Texture "spill" "models/rsqas/bar_spill.jpg" }
+HardwareShader Texture "models/rsqas/booth.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/booth_glow.png" Texture "spill" "models/rsqas/booth_spill.png" }
+HardwareShader Texture "models/rsqas/cactus.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/cactus_glow.jpg" Texture "spill" "models/rsqas/cactus_spill.png" }
+HardwareShader Texture "models/rsqas/chair.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/chair_glow.png" Texture "spill" "models/rsqas/chair_spill.png" }
+HardwareShader Texture "models/rsqas/couch.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/couch_glow.png" Texture "spill" "models/rsqas/couch_spill.png" }
+HardwareShader Texture "models/rsqas/crane.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/crane_glow.jpg" Texture "spill" "models/rsqas/crane_spill.jpg" }
+HardwareShader Texture "models/rsqas/hockey.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/hockey_glow.jpg" Texture "spill" "models/rsqas/hockey_spill.jpg" }
+HardwareShader Texture "models/rsqas/jukebox.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/jukebox_glow.jpg" Texture "spill" "models/rsqas/jukebox_spill.png" }
+HardwareShader Texture "models/rsqas/lava.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/lava_glow.png" Texture "spill" "models/rsqas/lava_spill.png" }
+HardwareShader Texture "models/rsqas/monstera.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/monstera_glow.jpg" Texture "spill" "models/rsqas/monstera_spill.jpg" }
+HardwareShader Texture "models/rsqas/pool.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/pool_glow.png" Texture "spill" "models/rsqas/pool_spill.png" }
+HardwareShader Texture "models/rsqas/poolkit2.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/poolkit2_glow.png" Texture "spill" "models/rsqas/poolkit2_spill.png" }
+HardwareShader Texture "models/rsqas/poolkit.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/poolkit_glow.png" Texture "spill" "models/rsqas/poolkit_spill.png" }
+HardwareShader Texture "models/rsqas/register.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/register_glow.png" Texture "spill" "models/rsqas/register_spill.png" }
+HardwareShader Texture "models/rsqas/side.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/side_glow.png" Texture "spill" "models/rsqas/side_spill.png" }
+HardwareShader Texture "models/rsqas/snake.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/snake_glow.png" Texture "spill" "models/rsqas/snake_spill.jpg" }
+HardwareShader Texture "models/rsqas/stool.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/stool_glow.png" Texture "spill" "models/rsqas/stool_spill.png" }
+HardwareShader Texture "models/rsqas/well.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/well_glow.png" Texture "spill" "models/rsqas/well_spill.png" }
+HardwareShader Texture "models/rsqas/glass0.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass1.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass2.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass3.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass4.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass5.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass6.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass7.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass8.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass9.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass10.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass11.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/glass12.png" { Shader "shaders/rsqas/drink.fp" }
+HardwareShader Texture "models/rsqas/well_top.png" { Shader "shaders/rsqas/well.fp" }
+HardwareShader Texture "models/rsqas/arcade_screen.png" { Shader "shaders/rsqas/tablegame.fp" Texture "game" "models/rsqas/arcade_game.png" }

@@ -1,0 +1,409 @@
+// wr_q_items.zs -- RSQ Wheel: the ITEMS ring (owner 2026-12-23: "maybe we do an item wheel ... what do you think of an
+// inventory wheel", then "what about ... the wheel expansion").
+//
+// One card more on the first ring, its last: ITEMS, there only while he carries something that belongs behind it. It opens
+// exactly as a slot does (ROLE_ITEMS in zscript.zs navigate): the ring becomes BACK and the items, Open Wheel or BACK returns.
+//
+// WHAT IS BEHIND IT, oldest first, so a card keeps its place when something new is picked up:
+//   RSQ Gadgets' tools   weapons whose class name starts with RSQGA_ (isGadget; by name only, the mod may be absent).
+//                        Their cards stand here instead of in a weapon slot, and one is taken like any gun (ROLE_GUN).
+//   the inventory bar    everything he carries with INVENTORY.INVBAR, from any mod (barItem). Taking one closes the ring
+//                        and uses one (ROLE_ITEM).
+// MORE THAN FIT: ITEM_CARDS a ring; past that the last card is MORE, which turns to the next lot and round again.
+//
+// USING ONE IS A NET EVENT OF ITS OWN ("wr_useitem:<class>"), read for every player (zscript.zs NetworkProcess, before the
+// ring's own-player gate): the ring lives on one machine, the item is used on all of them. QuestZDoom refuses an item
+// while the player or the world is frozen (player_inventory.zs UseInventory), and the ring freezes both, so the use waits
+// for the thaw (tickItemUse), ITEM_WAIT tics at most.
+extend class wr_Rig
+{
+	const SLOT_ITEMS  = 10;         // the ITEMS ring, as mSlotOpen counts slots (0..9 are the weapon slots)
+	const ITEM_CARDS  = 12;         // items on one ring, when there are more than one ring of them
+	const ITEM_WAIT   = 35;
+	const ITEM_ROWS   = 12;         // the ITEMS card's list on the data sheet
+	const COLOR_ITEMS = 0x5DCAA5;
+
+	int mItemPage;                          // which lot of items is on the ring (MORE)
+	Array<Class<Inventory> > mItemCls;      // everything the open ITEMS ring was built from, all lots
+	int mSheetItem;                         // the card the data sheet describes as an item (0: a gun, as ever)
+	Class<Inventory> mItemUse[MAXPLAYERS];  // what each player is about to use
+	int mItemWait[MAXPLAYERS];
+
+	private bool itemsOn() const { return cvBool("wr_items", true); }
+	private bool onItems() const { return mSlotOpen == SLOT_ITEMS + 1; }
+
+	// ---- what belongs here ----------------------------------------------------------------------------------
+	clearscope static bool isGadget(Class<Actor> c)
+	{
+		if (c == null || !(c is 'Weapon')) return false;
+		String n = c.GetClassName();
+		return n.Left(6) ~== "RSQGA_";
+	}
+
+	// The same rules a slot's guns pass (slotWeapons): not one of the never-on-the-wheel weapons, not an off-hand copy of
+	// one he owns, and with Either Hand off only what the ring's hand may hold.
+	private bool gadgetFits(PlayerPawn pmo, Weapon w)
+	{
+		if (!w || !isGadget(w.GetClass()) || notOnWheel(w.GetClass())) return false;
+		Class<Weapon> mainGun = mainOfCopy(w.GetClass());
+		if (mainGun && pmo.FindInventory(mainGun)) return false;
+		return eitherHand() || !w.bNoHandSwitch || w.bOffhandWeapon == (mRigHand == 1);
+	}
+
+	// Not a running powerup, a key or ammo, whatever flags a mod left on them: none of those can be used. Nor a mod's
+	// hidden marker: no picture and no name.
+	private bool barItem(Inventory it)
+	{
+		if (!it || !it.bInvBar || it.Amount <= 0) return false;
+		if (it is 'Weapon' || it is 'Powerup' || it is 'Key' || it is 'Ammo') return false;
+		String t = it.GetTag();
+		String cn = it.GetClassName();
+		return itemIcon(it).IsValid() || !(t ~== cn);
+	}
+
+	private void itemList(PlayerPawn pmo, out Array<Class<Inventory> > into)
+	{
+		into.Clear();
+		if (!pmo || !itemsOn()) return;
+		Array<Class<Inventory> > bag;
+		for (let it = pmo.Inv; it; it = it.Inv)   // newest first, so each goes in at the front
+		{
+			Class<Inventory> c = (class<Inventory>)(it.GetClass());
+			if (it is 'Weapon')
+			{
+				if (gadgetFits(pmo, Weapon(it)) && into.Find(c) == into.Size()) into.Insert(0, c);
+			}
+			else if (barItem(it) && bag.Find(c) == bag.Size()) bag.Insert(0, c);
+		}
+		for (int i = 0; i < bag.Size(); ++i) into.Push(bag[i]);
+	}
+
+	// ---- its picture, its name, its count -------------------------------------------------------------------
+	clearscope static bool drawsSomething(TextureID t)
+	{
+		return t.IsValid() && !(TexMan.GetName(t).Left(4) ~== "TNT1");
+	}
+
+	// The icon its mod drew for the inventory bar first, then what it looks like on the floor.
+	private TextureID itemIcon(Inventory it)
+	{
+		TextureID none;
+		none.SetInvalid();
+		if (!it) return none;
+		TextureID own = ownIconOf(it.GetClass());
+		if (own.IsValid()) return own;
+		if (drawsSomething(it.AltHUDIcon)) return it.AltHUDIcon;
+		if (drawsSomething(it.Icon)) return it.Icon;
+		TextureID t = spawnTex(it.GetClass());
+		return drawsSomething(t) ? t : none;
+	}
+
+	// How many: an item's amount; a gadget's count as RSQ Gadgets tells it ("count"), else its ammo, else its amount.
+	private int itemCount(Inventory it)
+	{
+		if (!it) return 0;
+		let w = Weapon(it);
+		if (!w) return it.Amount;
+		let sv = RSQWR_Lookup.Find("RSQGA_Service").Next();
+		int n = sv ? sv.GetInt("count", w.GetClassName(), 0, 0, players[consoleplayer].mo) : 0;
+		if (n > 0) return n;
+		n = ammoLoaded(w);
+		return n >= 0 ? n : w.Amount;
+	}
+
+	// Many mods write a Tag as "Name - what it does": the name, and the rest as its line on the data sheet. No Tag at all:
+	// the class name made readable. Color codes are dropped.
+	static string, string itemWords(Inventory it)
+	{
+		if (!it) return "", "";
+		string raw = it.GetTag();
+		string cn = it.GetClassName();
+		if (raw.Length() == 0 || raw ~== cn) return readable(cn), "";
+		string t = "";
+		int n = int(raw.Length());
+		for (int i = 0; i < n; ++i)
+		{
+			if (raw.ByteAt(i) != 0x1C) { t = t .. raw.Mid(i, 1); continue; }
+			++i;
+			if (i < n && raw.ByteAt(i) == 0x5B) { while (i < n && raw.ByteAt(i) != 0x5D) ++i; }   // [name]
+		}
+		t.StripLeftRight();
+		int cut = t.IndexOf(" - ");
+		if (cut > 0) return t.Left(cut), t.Mid(cut + 3);
+		return t, "";
+	}
+
+	// RSQGA_SentryGun -> Sentry Gun: a mod's capitals before the first _ go, a _ is a space, and so is a new capital.
+	static string readable(string cn)
+	{
+		string s = cn;
+		int u = s.IndexOf("_");
+		if (u > 0 && u < int(s.Length()) - 1)
+		{
+			string pre = s.Left(u);
+			string up = pre.MakeUpper();
+			if (pre == up) s = s.Mid(u + 1);
+		}
+		string res = "";
+		int was = 0;
+		for (int i = 0; i < int(s.Length()); ++i)
+		{
+			int ch = s.ByteAt(i);
+			if (ch >= 0x41 && ch <= 0x5A && was >= 0x61 && was <= 0x7A) res = res .. " ";
+			if (ch == 0x5F) res = res .. " ";
+			else res = res .. s.Mid(i, 1);
+			was = ch;
+		}
+		return res;
+	}
+
+	// A weapon's name wherever the Wheel writes one: its Tag, and for a gadget the name part only.
+	static string shownTag(Weapon w)
+	{
+		if (!w) return "";
+		if (!isGadget(w.GetClass())) return "" .. w.GetTag();
+		string nm, about;
+		[nm, about] = itemWords(w);
+		return nm;
+	}
+
+	// ---- the cards ------------------------------------------------------------------------------------------
+	private void pushItemCard(Class<Inventory> c, int role, string label, int col, int slot)
+	{
+		mTypes.Push(c);
+		mCardLabel.Push(label);
+		mCardSlots.Push(slot);
+		mCardColor.Push(col);
+		mSlotCount.Push(1);
+		mSlotAllDry.Push(false);
+		mCardRole.Push(role);
+	}
+
+	// The first ring's ITEMS card, after every weapon: it wears the first thing behind it and says how many there are, as
+	// a slot's card does. Slot -1: no weapon slot, so no number and nothing to fan.
+	private void addItemsCard(PlayerPawn pmo)
+	{
+		Array<Class<Inventory> > list;
+		itemList(pmo, list);
+		if (list.Size() == 0) return;
+		while (mCardRole.Size() < mTypes.Size()) mCardRole.Push(ROLE_GUN);   // ensureFistCards alone pushes no role
+		mTypes.Push(list[0]);
+		mCardSlots.Push(-1);
+		mCardColor.Push(COLOR_ITEMS);
+		mSlotCount.Push(list.Size());
+		mSlotAllDry.Push(false);
+		mCardRole.Push(ROLE_ITEMS);
+	}
+
+	// The ITEMS ring. False, and nothing built, when he carries nothing for it (any more): the ring is the slots again.
+	private bool gatherItemRing(PlayerPawn pmo)
+	{
+		itemList(pmo, mItemCls);
+		int n = mItemCls.Size();
+		if (n == 0) return false;
+		mFansEnabled = false;
+		// one over is no reason for a MORE card: it would stand where that one item can
+		int per = n <= ITEM_CARDS + 1 ? n : ITEM_CARDS;
+		if (mItemPage < 0 || mItemPage * per >= n) mItemPage = 0;
+		pushItemCard((class<Inventory>)('wr_BackCard'), ROLE_BACK, "BACK", COLOR_BACK, -1);
+		for (int i = mItemPage * per; i < n && i < (mItemPage + 1) * per; ++i)
+		{
+			let it = pmo.FindInventory(mItemCls[i]);
+			if (!it) continue;
+			string nm, about;
+			[nm, about] = itemWords(it);
+			let w = Weapon(it);
+			if (w) pushItemCard(mItemCls[i], ROLE_GUN, nm, int(cardColorFor(w, glSlotOf(w))), glSlotOf(w));
+			else   pushItemCard(mItemCls[i], ROLE_ITEM, nm, COLOR_ITEMS, -1);
+		}
+		if (per < n) pushItemCard((class<Inventory>)('wr_BackCard'), ROLE_MORE, "MORE", COLOR_BACK, -1);
+		return true;
+	}
+
+	// The card shows a count of its own (an item, or a gadget on this ring), not a gun's rounds.
+	private bool itemCounted(int i) const
+	{
+		return roleOf(i) == ROLE_ITEM || (onItems() && roleOf(i) == ROLE_GUN);
+	}
+
+	// Can the Wheel stand this item's voxel on its card? Asked before it is spawned: a gun's pickup is spawned to find
+	// out, but an item's may count toward the map's items or do something as it appears.
+	private static bool itemMeasured(Class<Actor> c)
+	{
+		TextureID t = spawnTex(c);
+		if (!drawsSomething(t)) return false;
+		Vector2 vs = wr_VoxSize.Size(TexMan.GetName(t));
+		return vs.x > 0 && vs.y > 0;
+	}
+
+	// ---- while it is open -----------------------------------------------------------------------------------
+	// Five times a second or so: counts follow what he has, and a ring whose item is used up (or that gained one) is
+	// built again; the last one gone, that is the slots.
+	private void tickItems(PlayerPawn pmo)
+	{
+		if (!onItems() || mPage != PAGE_WEAPONS || level.maptime % 7 != 0) return;
+		Array<Class<Inventory> > list;
+		itemList(pmo, list);
+		bool same = list.Size() == mItemCls.Size();
+		for (int i = 0; same && i < list.Size(); ++i) if (list[i] != mItemCls[i]) same = false;
+		if (!same) { rebuildPage(pmo); return; }
+		for (int i = 0; i < mTypes.Size() && i < mAmmos.Size(); ++i)
+		{
+			if (mAmmos[i] == 0 || !itemCounted(i)) continue;
+			let it = pmo.FindInventory(mTypes[i]);
+			int n = itemCount(it);
+			wr_BB.SetBillboardText(mAmmos[i], String.Format("%d", n));
+			wr_BB.UpdateBillboard(mAmmos[i], n, glAmmo(Weapon(it), n));
+		}
+	}
+
+	// ---- the data sheet -------------------------------------------------------------------------------------
+	// True while the lit card is an item, ITEMS or MORE: the sheet is this file's.
+	private bool itemSheetUp(PlayerPawn pmo)
+	{
+		int i = cardIndexOf(mHovered);
+		int role = roleOf(i);
+		if (i < 0 || (role != ROLE_ITEM && role != ROLE_ITEMS && role != ROLE_MORE)) { mSheetItem = 0; return false; }
+		if (mSheetItem == mHovered && level.maptime - mSheetBuiltTic < SHEET_TICK) return true;
+		mSheetItem = mHovered;
+		mSheetBuiltTic = level.maptime;
+		mSheetValid = false;   // the next gun's rows are written whatever the sheet showed before
+		itemSheet(pmo, i, role);
+		return true;
+	}
+
+	private void itemSheet(PlayerPawn pmo, int i, int role)
+	{
+		mSheetUsed = 0;
+		Inventory it = null;
+		if (role == ROLE_ITEM) it = pmo.FindInventory(mTypes[i]);
+		string title, about;
+		title = role == ROLE_MORE ? "MORE" : "ITEMS";
+		if (role == ROLE_ITEM) [title, about] = itemWords(it);
+		color tint = color(mCardColor[i]);
+		if (mSheetTitle != 0)
+		{
+			wr_BB.SetBillboardText(mSheetTitle, title);
+			wr_BB.UpdateBillboard(mSheetTitle, 0, mGL ? color(0xFFF8EC) : tint);
+		}
+		if (mGLSheetShadow != 0) wr_BB.SetBillboardText(mGLSheetShadow, title);
+		if (mSheetAccent != 0) wr_BB.UpdateBillboard(mSheetAccent, 0, mGL ? wr_GunLook.Scale(tint, 0.62) : tint);
+
+		if (role == ROLE_ITEM)
+		{
+			sheetRow(String.Format("HAVE %d", itemCount(it)), SHEET_HOT);
+			aboutRows(about);
+		}
+		else
+		{
+			// what is behind the card: all of it for ITEMS, the next lot for MORE
+			Array<Class<Inventory> > list;
+			itemList(pmo, list);
+			int from = role == ROLE_MORE ? (mItemPage + 1) * ITEM_CARDS : 0;
+			if (from >= list.Size()) from = 0;
+			for (int k = from; k < list.Size(); ++k)
+			{
+				if (k - from >= ITEM_ROWS) { sheetRow(String.Format("+%d MORE", list.Size() - k), SHEET_DIM); break; }
+				let li = pmo.FindInventory(list[k]);
+				string nm, ab;
+				[nm, ab] = itemWords(li);
+				nm = nm.MakeUpper();
+				if (nm.CodePointCount() > 20) nm = nm.Left(19) .. ".";
+				sheetRow(String.Format("%s  %d", nm, itemCount(li)), SHEET_TEXT);
+			}
+		}
+		setSheetBar(0, SHEET_MEAS, false);
+		blankRestOfSheet();
+	}
+
+	// A gadget's own rows on a gun's sheet (buildSheetRows): how many when it has no ammo to say it, and what it does.
+	private void gadgetRows(Weapon w)
+	{
+		if (!isGadget(w.GetClass())) return;
+		if (w.Ammo1 == null && w.Ammo2 == null) sheetRow(String.Format("HAVE %d", itemCount(w)), SHEET_HOT);
+		string nm, about;
+		[nm, about] = itemWords(w);
+		aboutRows(about);
+	}
+
+	// The item's own line, wrapped as LegenDoom's descriptions are, on up to six rows.
+	private void aboutRows(string about)
+	{
+		if (about.Length() == 0) return;
+		Array<string> words;
+		about.Split(words, " ", TOK_SKIPEMPTY);
+		string cur = "";
+		int rows = 0;
+		for (int i = 0; i < words.Size() && rows < 6; ++i)
+		{
+			string next = cur.Length() ? (cur .. " " .. words[i]) : words[i];
+			if (int(next.Length()) <= LD_DESCR_WIDTH || cur.Length() == 0) { cur = next; continue; }
+			sheetRow(cur.MakeUpper(), SHEET_TEXT);
+			++rows;
+			cur = words[i];
+		}
+		if (rows < 6 && cur.Length()) sheetRow(cur.MakeUpper(), SHEET_TEXT);
+	}
+
+	// ---- taking one -----------------------------------------------------------------------------------------
+	// Card ci is an item: use one. False: it is not, and is taken as always (a gadget is a gun's card).
+	private bool takeItem(PlayerPawn pmo, int ci)
+	{
+		if (roleOf(ci) != ROLE_ITEM || !pmo || !mOpen) return false;
+		let it = pmo.FindInventory(mTypes[ci]);
+		if (!it || it.Amount <= 0)   // gone since the ring was built
+		{
+			feedback(Sound("wristrig/nope"), 0.35, 60);
+			rebuildPage(pmo);
+			return true;
+		}
+		string cn = it.GetClassName();
+		feedback(Sound("wristrig/lock"), 0.75, 90);
+		// the card comes apart as a taken gun's does (commitAs)
+		if (ci < mCardX.Size())
+		{
+			Vector3 burstAt = cardPos(ci);
+			color hue = sparkColor(color(mCardColor[ci]));
+			sparks(burstAt, hue, 1.0);
+			if (cvBool("wr_flash", true))
+			{
+				wr_BB.AddBillboard(burstAt, panelWNow() * 1.3, panelHNow() * 1.3,
+					pmo.angle + 180, PANEL_TILT, wr_BB.BBF_FIXED,
+					wr_BB.BB_RING, 0, hue,
+					wr_BB.BBFL_NOHIT, 0.35);
+			}
+			mFlipCard = ci;
+			mFlipTics = CLOSE_TICS;
+		}
+		closeRig(true);   // hands back the freeze, which the use waits for
+		EventHandler.SendNetworkEvent("wr_useitem:" .. cn);
+		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel t%d: item %s taken", level.maptime, cn);
+		return true;
+	}
+
+	private void useItemEvent(int p, string cn)
+	{
+		if (p < 0 || p >= MAXPLAYERS || !playeringame[p]) return;
+		Class<Inventory> c = cn;
+		if (!c) return;
+		mItemUse[p] = c;
+		mItemWait[p] = ITEM_WAIT;
+	}
+
+	// Every player's waiting use, on every machine the same. One that does nothing (full health, a dead item) is a dull
+	// sound in his own hand, and the item is kept, as the engine has it.
+	private void tickItemUse()
+	{
+		for (int p = 0; p < MAXPLAYERS; ++p)
+		{
+			if (mItemWait[p] <= 0) continue;
+			let mo = playeringame[p] ? players[p].mo : null;
+			let it = mo ? mo.FindInventory(mItemUse[p]) : null;
+			bool can = mo && mo.health > 0 && it && it.bInvBar && it.Amount > 0;
+			if (can && (mo.isFrozen() || (players[p].cheats & CF_TOTALLYFROZEN)) && --mItemWait[p] > 0) continue;
+			mItemWait[p] = 0;
+			if (can && mo.UseInventory(it)) continue;
+			if (p == consoleplayer) feedback(Sound("wristrig/nope"), 0.35, 60);
+		}
+	}
+}

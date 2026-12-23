@@ -123,7 +123,7 @@ class RSQAS_RollBand play
 	}
 
 	// the names in at most `most` lines, broken between names, as narrow as they go. Answers the longest line's length.
-	static int Wrap(Array<String> who, int most, out Array<String> lines)
+	static clearscope int Wrap(Array<String> who, int most, out Array<String> lines)
 	{
 		int w = 0;
 		for (int i = 0; i < who.Size(); i++) w = max(w, int(who[i].Length()));
@@ -297,7 +297,7 @@ class RSQAS_Roll play
 	}
 
 	// ---- THE LIST
-	static String Trim(String s)
+	static clearscope String Trim(String s)
 	{
 		int a = 0, b = s.Length();
 		while (a < b && s.ByteAt(a) <= 32) a++;
@@ -305,7 +305,8 @@ class RSQAS_Roll play
 		return s.Mid(a, b - a);
 	}
 
-	bool Read()
+	bool Read() { return ReadList(cred, kinds); }
+	static clearscope bool ReadList(Array<RSQAS_RollCredit> cred, Array<RSQAS_RollKind> kinds)
 	{
 		int lump = Wads.CheckNumForFullName("STAFFROLL.txt");
 		if (lump < 0) { Console.Printf("RSQAS staff roll: no STAFFROLL.txt"); return false; }

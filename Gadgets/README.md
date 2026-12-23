@@ -1,0 +1,61 @@
+# RSQ Gadgets
+
+Things you hold, throw and put down: a sentry gun and its heads, a hologram decoy, a shield, a teleporter, spring mines, a ball of razor mites, and a beacon that calls a marine. Each is a weapon in slot 0, so either hand, RSQ Wheel and the holsters hold it like a gun. Nothing in this mod is given to you: monsters and maps leave them.
+
+<a name="how-to-play"></a>
+## How to play
+
+| Do this | What happens |
+|---|---|
+| Hold the trigger | A ghost of it stands on the floor where your hand points: green where it fits, red where it does not |
+| Let go | It is there |
+| Use on it | It goes back into your pockets, with the health or time it has left |
+| Swing and let go (mine, decoy, swarmers) | It is thrown |
+| Trigger while a decoy or a pad is out | The decoy goes off or on; the pad takes you to it |
+| Alt fire while it is out | It comes back to your pockets from anywhere |
+
+| Tool | What it does |
+|---|---|
+| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. 250 health. Kills are yours |
+| Missile, Flame, Shock and Gun Head | Touch one to a standing sentry, or pull the trigger near one, and it changes heads; the old head comes back to you. Put on a bare floor, a head uses the tripod of a sentry you carry, or brings its own |
+| Holo Decoy | Monsters within 1200 that see it go for it. 60 seconds in all; off does not count |
+| Shield | A wall for 35 seconds, green to red. It stops monsters and their shots. Yours go through |
+| Teleporter | Put the pad down, then the trigger brings you back to it. It will not land you on a friend |
+| Emergency Teleporter | The hit that would kill you sends you to your pad, or to where you came into the map, with 25 health. One use |
+| Spring Mine | Waits for a monster, jumps up and blows. A friend takes a tenth of it |
+| Swarmers | Eight mites hunt for six seconds, then the ball flies back. Catch it, or it drops at your feet. Ten seconds to recharge |
+| Beacon | Calls one marine who stays with you |
+
+A sentry, a mine or a shield left behind when you leave a map is gone. The decoy, the pad and the ball come with you.
+
+## Options
+
+Options > Radiant Silvergun Options > RSQ Gadgets
+
+| Option | Default | What it does |
+|---|---|---|
+| Gadgets in Levels | On | Monsters sometimes leave a gadget, and a few lie next to each map's items |
+| Drop Chance | 1.0 (0 to 25) | How often, in a hundred |
+| Start With One of Each | Off | One of each in your pockets on every map |
+| Who Comes | The Other One | Who the beacon calls |
+| His Kills Are Yours | On | The marine's kills score for you |
+| Kills to Recharge | 15 (1 to 50) | After he dies, this many monsters must die before the beacon works again |
+| Hand Signs | On | A fist up, an arm out, a hand on his shoulder |
+| Reset All | (button) | Every setting back to its default |
+
+## Works with
+
+| Mod | What changes |
+|---|---|
+| Any mod | Spawn a tool by its class name, or ask `RSQGA_Service`: `GetString("list")`, `GetString("name", class)`, `GetInt("give", class, how many, 0, pawn)`, `GetInt("count", class, 0, 0, pawn)` |
+| RSQ VisualRewards | "The pad is blocked" and "Saved" are its toasts |
+| RSQ Glow In The Dark | Its Fake Lights stand in for this mod's lights |
+
+## Limits
+
+- A rocket that bursts on the shield can still reach you with its blast.
+- Drop Chance is rolled for every monster and every item, and a map lays out two at most.
+
+## Credits
+
+Every original author, tool by tool, is in **CREDITS.txt**: Captain Toenail, David Raven, DeVloek, Gothic, Mor'ladim, Player701, scalliano and those they credit.

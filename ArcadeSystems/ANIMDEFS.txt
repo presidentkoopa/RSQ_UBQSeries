@@ -53,3 +53,6 @@ Texture Optional RQXHWF00
 	Pic RQXHWF09 Tics 5
 	Pic RQXHWF10 Tics 5
 	Pic RQXHWF11 Tics 5
+// what the arena's two camera souls see (zscript/rsqas/arena.zs)
+cameratexture RSQACM1 256 144
+cameratexture RSQACM2 256 144

@@ -1,0 +1,174 @@
+// RSQ_ArcadeSystems -- THE BREAK ROOM'S SOUNDS (owner 2026-12-23 01:07: "source some low hum air hockeyt sounds, we need to think ambience for our break
+// room."). The files are tools/arcade/room_sounds.py's; what each is made of, by whom and under what licence (all CC0) stands at its top.
+//
+// A LOOP HAS NO $volume HERE: A_SoundVolume, which turns the beds down under the radio, sets a sound's whole loudness and would throw $volume away.
+// How loud a loop is belongs where it is started (ambience.zs Level1). They have no $limit either: two or three of one may run at once.
+
+// ---- air hockey
+rsqas/hockey_hum      sounds/rsqas/room/hockey_hum.ogg            // loop: start it at about 0.45
+rsqas/hockey_slide    sounds/rsqas/room/hockey_slide.ogg          // loop: as loud as the puck is fast, 0.3 at most
+rsqas/hockey_hit1     sounds/rsqas/room/hockey_hit1.ogg
+rsqas/hockey_hit2     sounds/rsqas/room/hockey_hit2.ogg
+rsqas/hockey_hit3     sounds/rsqas/room/hockey_hit3.ogg
+$random rsqas/hockey_hit  { rsqas/hockey_hit1 rsqas/hockey_hit2 rsqas/hockey_hit3 }
+rsqas/hockey_rail1    sounds/rsqas/room/hockey_rail1.ogg
+rsqas/hockey_rail2    sounds/rsqas/room/hockey_rail2.ogg
+$random rsqas/hockey_rail { rsqas/hockey_rail1 rsqas/hockey_rail2 }
+rsqas/hockey_drop     sounds/rsqas/room/hockey_drop.ogg
+rsqas/hockey_goal     sounds/rsqas/room/hockey_goal.ogg
+$limit   rsqas/hockey_hum   0
+$limit   rsqas/hockey_slide 0
+$limit   rsqas/hockey_hit1  4
+$limit   rsqas/hockey_hit2  4
+$limit   rsqas/hockey_hit3  4
+$volume  rsqas/hockey_rail1 0.7
+$volume  rsqas/hockey_rail2 0.7
+$volume  rsqas/hockey_drop  0.7
+$volume  rsqas/hockey_goal  0.6
+$rolloff rsqas/hockey_hum   48 520
+$rolloff rsqas/hockey_slide 40 360
+
+// ---- LUCKY CLAW
+rsqas/claw_motor      sounds/rsqas/room/claw_motor.ogg            // loop: start it at about 0.4
+rsqas/claw_drop       sounds/rsqas/room/claw_drop.ogg
+rsqas/claw_shut       sounds/rsqas/room/claw_shut.ogg
+rsqas/claw_slip       sounds/rsqas/room/claw_slip.ogg
+rsqas/claw_win        sounds/rsqas/room/claw_win.ogg
+rsqas/claw_attract    sounds/rsqas/room/claw_attract.ogg
+$alias   rsqas/cranewin     rsqas/claw_win                            // (its first name; pool.zs pays with it)
+$limit   rsqas/claw_motor   0
+$volume  rsqas/claw_drop    0.7
+$volume  rsqas/claw_shut    0.7
+$volume  rsqas/claw_slip    0.7
+$volume  rsqas/claw_win     0.7
+$volume  rsqas/claw_attract 0.5
+$limit   rsqas/claw_attract 1
+$rolloff rsqas/claw_motor   48 420
+$rolloff rsqas/claw_attract 64 700
+
+// ---- the bar
+rsqas/glass_clink1    sounds/rsqas/room/glass_clink1.ogg
+rsqas/glass_clink2    sounds/rsqas/room/glass_clink2.ogg
+$random rsqas/glass_clink { rsqas/glass_clink1 rsqas/glass_clink2 }
+rsqas/glass_pick      sounds/rsqas/room/glass_pick.ogg
+rsqas/glass_set       sounds/rsqas/room/glass_set.ogg
+rsqas/glass_smash     sounds/rsqas/room/glass_smash.ogg
+rsqas/drink_gulp      sounds/rsqas/room/drink_gulp.ogg
+rsqas/register_ching  sounds/rsqas/room/register_ching.ogg
+rsqas/register_key    sounds/rsqas/room/register_key.ogg
+rsqas/ice             sounds/rsqas/room/ice.ogg
+rsqas/pour            sounds/rsqas/room/pour.ogg
+rsqas/stool_creak     sounds/rsqas/room/stool_creak.ogg
+rsqas/fridge_hum      sounds/rsqas/room/fridge_hum.ogg            // loop
+$limit   rsqas/fridge_hum      0
+$limit   rsqas/glass_set       4
+$volume  rsqas/glass_clink1    0.6
+$volume  rsqas/glass_clink2    0.6
+$volume  rsqas/glass_smash     0.8
+$volume  rsqas/register_ching  0.7
+$volume  rsqas/stool_creak     0.7
+$rolloff rsqas/fridge_hum      32 300
+
+// ---- the lounge
+rsqas/lava_bloop      sounds/rsqas/room/lava_bloop.ogg
+rsqas/leaf_rustle     sounds/rsqas/room/leaf_rustle.ogg
+rsqas/lamp_click      sounds/rsqas/room/lamp_click.ogg
+rsqas/table_bang      sounds/rsqas/room/table_bang.ogg
+$volume  rsqas/leaf_rustle 0.7
+$volume  rsqas/lava_bloop  0.8
+$volume  rsqas/table_bang  0.7
+
+// ---- pool: one ball on another, by how hard: 1 soft, 2 medium, 3 hard
+rsqas/pool_break      sounds/rsqas/room/pool_break.ogg
+rsqas/pool_click1     sounds/rsqas/room/pool_click1.ogg
+rsqas/pool_click2     sounds/rsqas/room/pool_click2.ogg
+rsqas/pool_click3     sounds/rsqas/room/pool_click3.ogg
+rsqas/pool_rail       sounds/rsqas/room/pool_rail.ogg
+rsqas/pool_pocket     sounds/rsqas/room/pool_pocket.ogg
+rsqas/pool_return     sounds/rsqas/room/pool_return.ogg
+rsqas/pool_chalk      sounds/rsqas/room/pool_chalk.ogg
+rsqas/pool_strike     sounds/rsqas/room/pool_strike.ogg
+rsqas/pool_rack       sounds/rsqas/room/pool_rack.ogg
+$alias   rsqas/pool_cue     rsqas/pool_strike                         // (pool.zs calls these two so)
+$alias   rsqas/pool_cushion rsqas/pool_rail
+$alias   rsqas/juke_key     rsqas/register_key                        // (lounge.zs: the jukebox)
+$alias   rsqas/juke_hit     rsqas/table_bang
+$limit   rsqas/pool_click1 6
+$limit   rsqas/pool_click2 6
+$limit   rsqas/pool_click3 6
+$limit   rsqas/pool_rail   4
+$limit   rsqas/pool_pocket 4
+$limit   rsqas/pool_return 4
+$volume  rsqas/pool_break  0.8
+$volume  rsqas/pool_click3 0.8
+$volume  rsqas/pool_rail   0.6
+$volume  rsqas/pool_pocket 0.7
+$volume  rsqas/pool_return 0.8
+$volume  rsqas/pool_chalk  0.6
+$volume  rsqas/pool_rack   0.7
+
+// ---- the arena (rsqas/bell was DSTINK, in SNDINFO.txt: that line goes, or it wins over this one)
+rsqas/crowd_low       sounds/rsqas/room/crowd_low.ogg             // loop: start it at about 0.35
+rsqas/crowd_cheer     sounds/rsqas/room/crowd_cheer.ogg
+rsqas/crowd_groan     sounds/rsqas/room/crowd_groan.ogg
+rsqas/bell            sounds/rsqas/room/bell.ogg
+rsqas/arena_bell      sounds/rsqas/room/arena_bell.ogg            // three strikes: it is over
+rsqas/arena_gate      sounds/rsqas/room/arena_gate.ogg            // up in 2.3 seconds, then it hits its stop
+rsqas/crowd_stomp     sounds/rsqas/room/crowd_stomp.ogg           // loop, a beat every 0.56 s: start it at about 0.5
+rsqas/crowd_glass     sounds/rsqas/room/crowd_low.ogg             // loop: the same, for ambience.zs at the bar's window
+rsqas/coin_drop       sounds/rsqas/room/coin_drop.ogg
+rsqas/coin_sweep      sounds/rsqas/room/coin_sweep.ogg
+rsqas/coins_pay       sounds/rsqas/room/coins_pay.ogg
+$limit   rsqas/crowd_stomp 0
+$limit   rsqas/crowd_glass 0
+$limit   rsqas/coin_drop   6
+$volume  rsqas/arena_bell  0.7
+$volume  rsqas/arena_gate  0.8
+$volume  rsqas/coin_drop   0.6
+$volume  rsqas/coin_sweep  0.7
+$volume  rsqas/coins_pay   0.7
+$rolloff rsqas/arena_bell  240 1300
+$rolloff rsqas/arena_gate  240 1300
+$rolloff rsqas/crowd_stomp 240 1100
+$rolloff rsqas/crowd_glass 40 340
+$limit   rsqas/crowd_low   0
+$volume  rsqas/crowd_cheer 0.8
+$volume  rsqas/crowd_groan 0.8
+$volume  rsqas/bell        0.7
+$rolloff rsqas/crowd_low   240 1000
+$rolloff rsqas/crowd_cheer 300 1400
+$rolloff rsqas/crowd_groan 300 1400
+
+// ---- the room itself (zscript/rsqas/ambience.zs)
+rsqas/room_tone       sounds/rsqas/room/room_tone.ogg             // loop
+rsqas/neon_buzz       sounds/rsqas/room/neon_buzz.ogg             // loop
+rsqas/arcade_far      sounds/rsqas/room/arcade_far.ogg            // loop
+$limit   rsqas/room_tone  0
+$limit   rsqas/neon_buzz  0
+$limit   rsqas/arcade_far 0
+$rolloff rsqas/neon_buzz  28 280
+$rolloff rsqas/arcade_far 120 800
+rsqas/neon_flicker1   sounds/rsqas/room/neon_flicker1.ogg
+rsqas/neon_flicker2   sounds/rsqas/room/neon_flicker2.ogg
+rsqas/neon_flicker3   sounds/rsqas/room/neon_flicker3.ogg
+$random rsqas/neon_flicker { rsqas/neon_flicker1 rsqas/neon_flicker2 rsqas/neon_flicker3 }
+$rolloff rsqas/neon_flicker1 64 700
+$rolloff rsqas/neon_flicker2 64 700
+$rolloff rsqas/neon_flicker3 64 700
+rsqas/drip1           sounds/rsqas/room/drip1.ogg
+rsqas/drip2           sounds/rsqas/room/drip2.ogg
+rsqas/drip3           sounds/rsqas/room/drip3.ogg
+$random rsqas/drip { rsqas/drip1 rsqas/drip2 rsqas/drip3 }
+rsqas/pipe_knock1     sounds/rsqas/room/pipe_knock1.ogg
+rsqas/pipe_knock2     sounds/rsqas/room/pipe_knock2.ogg
+$random rsqas/pipe_knock { rsqas/pipe_knock1 rsqas/pipe_knock2 }
+rsqas/distant_roar1   sounds/rsqas/room/distant_roar1.ogg
+rsqas/distant_roar2   sounds/rsqas/room/distant_roar2.ogg
+$random rsqas/distant_roar { rsqas/distant_roar1 rsqas/distant_roar2 }
+$rolloff rsqas/distant_roar1 500 2400
+$rolloff rsqas/distant_roar2 500 2400
+rsqas/step_carpet1    sounds/rsqas/room/step_carpet1.ogg
+rsqas/step_carpet2    sounds/rsqas/room/step_carpet2.ogg
+rsqas/step_carpet3    sounds/rsqas/room/step_carpet3.ogg
+rsqas/step_carpet4    sounds/rsqas/room/step_carpet4.ogg
+$random rsqas/step_carpet { rsqas/step_carpet1 rsqas/step_carpet2 rsqas/step_carpet3 rsqas/step_carpet4 }

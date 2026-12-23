@@ -1,0 +1,553 @@
+// RSQ_ArcadeSystems -- WHAT THERE IS TO DO IN THE BREAK ROOM (owner 2026-12-22 22:53: "brainstorm other things to do with the break room ...
+// maybe we have a random monster in there as apunchying bag for players who want to let off some steam? the gunbench is a cool idea ... i
+// wasn't keen on the crane game idea until now ... and an air hocket table would fuckin rule ... give it to a friendly chaingunner").
+//
+//   south wall, west to east   THE PUNCHING BAG (RSQAS_BagToy), a couch, an arcade cabinet (touch it: the ranking), the hall of the
+//                              dead, a drinks machine (touch it: a can, once a visit), THE GUN BENCH (RSQAS_BenchToy)
+//   by the green hall          THE CRANE (RSQAS_CraneToy)
+//   west wall                  LUCKY CLAW, the bestiary (RSQAS_BestiaryToy), AIR HOCKEY: two monsters at it until he takes a paddle (RSQAS_HockeyToy)
+//   by the red hall            THE BAR (RSQAS_BarToy); its window looks on the arena (RSQAS_ArenaToy). The couches, plants and lamps are RSQAS_LoungeToy
+//
+// The furniture is tools/arcade/props.py's. Every hand is read once a tic, here (RSQAS_ToyHands), and handed to each toy. Without a headset
+// there is one hand, a little ahead of his eyes, and the use key is its grip and its push. Nothing here is in a savegame: Lay() puts it all
+// up again. Not in a net game.
+class RSQAS_Prop : RSQAS_CardGlyph { Default { -WALLSPRITE } }
+class RSQAS_PropVend : RSQAS_Prop {}
+class RSQAS_PropCab : RSQAS_Prop {}
+class RSQAS_PropBench : RSQAS_Prop {}
+class RSQAS_PropPad : RSQAS_Prop {}
+class RSQAS_PropCrane : RSQAS_Prop {}
+class RSQAS_PropStick : RSQAS_Prop {}
+class RSQAS_PropButton : RSQAS_Prop {}
+class RSQAS_PropButton2 : RSQAS_Prop {}
+class RSQAS_PropCable : RSQAS_Prop {}
+class RSQAS_PropClaw : RSQAS_Prop {}
+class RSQAS_PropBeam : RSQAS_Prop {}
+class RSQAS_PropTrolley : RSQAS_Prop {}
+class RSQAS_PropGlass : RSQAS_Prop { Default { RenderStyle "Add"; Alpha 0.8; } }
+class RSQAS_PropHockey : RSQAS_Prop {}
+class RSQAS_PropPuck : RSQAS_Prop {}
+class RSQAS_PropMallet : RSQAS_Prop {}
+class RSQAS_PropMallet2 : RSQAS_Prop {}
+class RSQAS_ToyPic : RSQAS_CardGlyph { Default { -WALLSPRITE } }       // a picture that turns to him, standing on its own foot
+
+// what a player cannot walk through, where a piece of furniture stands
+class RSQAS_ToyBlock : Actor
+{
+	Default { Radius 12; Height 40; +SOLID +NOGRAVITY +DONTSPLASH +NOSAVEGAME }
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
+// THE HANDS, read once a tic
+class RSQAS_ToyHands play
+{
+	PlayerPawn mo;
+	bool vr, good[2], grip[2], press[2], wasGrip[2];
+	Vector3 palm[2], going[2], rel1[2], rel2[2], way[2];
+	double ang[2], pit[2], lastAngle;
+	bool on[32];                // which hand is on which thing already
+	bool wanted[2];             // its grip was asked for last tic
+
+	void Read(PlayerPawn who)
+	{
+		mo = who;
+		vr = mo.OverrideAttackPosDir;
+		// (what was asked for is given back, or a grip would stay taken from his guns where nothing else gives it back: the route map only does while it hangs there)
+		for (int i = 0; i < 2; i++) if (wanted[i]) { wanted[i] = false; RSQAS_Grips.Ready(i, false); }
+		bool turned = abs(Actor.DeltaAngle(lastAngle, mo.angle)) > 6;           // (a snap turn moves the hands without a swing)
+		lastAngle = mo.angle;
+		for (int i = 0; i < 2; i++)
+		{
+			if (!vr && i == 1) { good[i] = false; grip[i] = false; press[i] = false; continue; }
+			Vector3 at;
+			if (vr) { at = i ? mo.OffhandPos : mo.AttackPos; ang[i] = i ? mo.OffhandAngle : mo.AttackAngle; pit[i] = i ? mo.OffhandPitch : mo.AttackPitch; }
+			else { at = (mo.pos.xy, mo.player.viewz); ang[i] = mo.angle; pit[i] = mo.pitch; }
+			way[i] = (cos(ang[i]) * cos(pit[i]), sin(ang[i]) * cos(pit[i]), -sin(pit[i]));
+			palm[i] = at + way[i] * (vr ? 4 : 30);
+			Vector3 rel = palm[i] - mo.pos;
+			if (!good[i]) { rel1[i] = rel; rel2[i] = rel; }
+			going[i] = turned ? (0, 0, 0) : (rel - rel2[i]) * 0.5;                 // over two tics: a slow frame gives one of them nothing
+			if (going[i].Length() > 14) going[i] = (0, 0, 0);                    // tracking lost
+			rel2[i] = rel1[i]; rel1[i] = rel;
+			good[i] = true;
+			grip[i] = vr ? RSQAS_Grips.Down(i) : (mo.player.cmd.buttons & BT_USE) != 0;
+			press[i] = grip[i] && !wasGrip[i];
+			wasGrip[i] = grip[i];
+		}
+	}
+	// how far hand i is from a point (without a headset: how far his look passes it by, when it is in reach)
+	double Off(int i, Vector3 at)
+	{
+		if (!good[i]) return 9999;
+		if (vr) return (palm[i] - at).Length();
+		Vector3 e = (mo.pos.xy, mo.player.viewz), d = at - e;
+		double far = d dot way[i];
+		if (far < 0 || far > 72) return 9999;
+		return (d - way[i] * far).Length();
+	}
+	// a hand has just come onto this point (without a headset: use is pressed on it). `id` 0..15, one for each thing that is touched
+	bool Touched(int i, Vector3 at, double near, int id)
+	{
+		bool now = Off(i, at) < near;
+		int k = id * 2 + i;
+		if (!vr) return now && press[i];
+		bool fresh = now && !on[k];
+		on[k] = now;
+		return fresh;
+	}
+	// this hand could take hold here: its grip is ours while it is
+	void Want(int i) { if (vr) { wanted[i] = true; RSQAS_Grips.Ready(i, true); } }
+}
+
+// A MONSTER'S PICTURE that goes through a monster's own frames
+class RSQAS_Puppet play
+{
+	Actor mo;
+	class<Actor> kind;
+	State cur;
+	int left;
+	bool ended;
+
+	static RSQAS_Puppet Make(String what, Vector3 at, double size)
+	{
+		class<Actor> c = what;
+		if (!c) return null;
+		class<Actor> r = Actor.GetReplacement(c);
+		let p = new("RSQAS_Puppet");
+		p.mo = Actor.Spawn("RSQAS_ToyPic", at, NO_REPLACE);
+		if (!p.mo) return null;
+		p.kind = r ? r : c;
+		if (!p.Go(p.Of("See")) && !p.Go(p.Of("Spawn"))) { p.kind = c; if (!p.Go(p.Of("See"))) p.Go(p.Of("Spawn")); }
+		let d = GetDefaultByType(p.kind);
+		p.mo.scale = (d.scale.x * size, d.scale.y * size);
+		return p;
+	}
+	State Of(StateLabel l) { return kind ? GetDefaultByType(kind).FindState(l) : null; }
+	bool Go(State s)
+	{
+		if (!s) return false;
+		State old = cur;
+		cur = s; ended = false;
+		if (Frame()) return true;
+		cur = old;
+		return false;
+	}
+	bool Frame()                                    // the first picture from here on that shows something
+	{
+		for (int i = 0; i < 16 && cur; i++)
+		{
+			TextureID x; bool fl;
+			[x, fl] = RSQAS_Look.Of(cur, 0);
+			int w = 0, h = 0;
+			if (x.IsValid()) [w, h] = TexMan.GetSize(x);
+			if (cur.Tics != 0 && w > 4)
+			{
+				if (mo) { mo.picnum = x; mo.bXFlip = fl; }
+				left = cur.Tics < 0 ? 100000 : clamp(cur.Tics, 2, 20);
+				return true;
+			}
+			cur = cur.NextState;
+		}
+		return false;
+	}
+	void Step()
+	{
+		if (ended || !cur || --left > 0) return;
+		cur = cur.NextState;
+		if (!cur || !Frame()) ended = true;
+	}
+	void Wipe() { if (mo) mo.Destroy(); }
+}
+
+class RSQAS_Toy play
+{
+	RSQAS_Toys room;
+	Array<Actor> all;
+	RSQAS_Page page;
+	Array<Actor> sign;
+	Actor Put(class<Actor> c, Vector3 at, double a = 0) { let g = Actor.Spawn(c, at, NO_REPLACE); if (g) { g.angle = a; all.Push(g); } return g; }
+	void Block(double x, double y, double r, double h) { let b = Actor.Spawn("RSQAS_ToyBlock", (x, y, 0), NO_REPLACE); if (b) { b.A_SetSize(r, h); all.Push(b); } }
+	Actor Pic(String tex, Vector3 at, double sc)
+	{
+		TextureID x = TexMan.CheckForTexture(tex, TexMan.Type_Any);
+		if (!x.IsValid()) return null;
+		let g = Actor.Spawn("RSQAS_ToyPic", at, NO_REPLACE);
+		if (g) { g.picnum = x; g.scale = (sc, sc); all.Push(g); }
+		return g;
+	}
+	void Say(String s, Actor who = null) { let a = who ? who : (all.Size() ? all[0] : null); if (a) a.A_StartSound(s, CHAN_AUTO); }
+	void Write(Vector3 at, double facing)
+	{
+		page = new("RSQAS_Page");
+		page.mid = at; page.near = (cos(facing), sin(facing)); page.right = (-sin(facing), cos(facing)); page.facing = facing;
+		page.size = 1; page.eye = 0; page.stretch = level.pixelstretch;
+	}
+	void Rub() { for (int i = 0; i < sign.Size(); i++) if (sign[i]) sign[i].Destroy(); sign.Clear(); }
+	virtual void Lay() {}
+	virtual void Step(RSQAS_ToyHands h) {}
+	virtual void Wipe() { Rub(); for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy(); all.Clear(); }
+	// the picture an item lies on the floor with
+	static TextureID ItemPic(String what)
+	{
+		TextureID x; bool fl;
+		class<Actor> c = what;
+		if (!c) return x;
+		for (int k = 0; k < 2; k++)
+		{
+			class<Actor> r = k ? c : Actor.GetReplacement(c);
+			State s = r ? GetDefaultByType(r).SpawnState : null;
+			for (int i = 0; i < 4 && s; i++)
+			{
+				[x, fl] = RSQAS_Look.Of(s, 0);
+				int w = 0, h = 0;
+				if (x.IsValid()) [w, h] = TexMan.GetSize(x);
+				if (w > 4) return x;
+				s = s.NextState;
+			}
+		}
+		return x;
+	}
+}
+
+// ---- THE PUNCHING BAG: a monster, a different one each time, that stands there and takes it. Fists, guns, anything. Beaten to death it falls
+// as it falls in the game, and another walks up. Over its head: how hard the last one was; under that, in yellow, the hardest there has been.
+class RSQAS_Bag : Actor
+{
+	Default { Health 100000; Radius 20; Height 56; Mass 100000; +SOLID +SHOOTABLE +NOBLOOD +DONTTHRUST +NEVERTARGET +NOSAVEGAME +DONTSPLASH }
+	States { Spawn: TNT1 A -1; Stop; }
+	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		let r = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));
+		if (r && r.bagToy && damage > 0) r.bagToy.Hit(damage, inflictor && inflictor != source ? inflictor.vel.xy : (0, 0));
+		return 0;
+	}
+}
+class RSQAS_BagToy : RSQAS_Toy
+{
+	const BAGX = 244.0; const BAGY = -150.0;
+	const HARD = 1.1;           // a hand going this far in a tic is a punch
+	const BESTVAR = "rsqas_punch";
+	RSQAS_Bag body;
+	RSQAS_Puppet pup;
+	Vector2 knock, shove;
+	int hp, calm, sum, sumAt, down, cool[2];
+	String kindNow;
+
+	override void Lay()
+	{
+		Write((BAGX, BAGY, 0), 45);
+		Fresh();
+	}
+	void Fresh()
+	{
+		static const String KINDS[] = { "ZombieMan", "ShotgunGuy", "ChaingunGuy", "DoomImp", "Demon", "Cacodemon", "HellKnight", "BaronOfHell", "Revenant", "Fatso", "Archvile", "Cyberdemon" };
+		if (pup) pup.Wipe();
+		if (body) body.Destroy();
+		String k = KINDS[Random[rsqastoy](0, 11)];
+		if (k == kindNow) k = "DoomImp";
+		TextureID have = RSQAS_Toy.ItemPic(k);
+		if (!have.IsValid()) k = kindNow == "DoomImp" ? "ZombieMan" : "DoomImp";              // (Doom 1 has no pictures of Doom 2's)
+		kindNow = k;
+		pup = RSQAS_Puppet.Make(k, (BAGX, BAGY, 0), 1.0);
+		body = RSQAS_Bag(Actor.Spawn("RSQAS_Bag", (BAGX, BAGY, 0), NO_REPLACE));
+		if (!pup || !body) return;
+		let d = GetDefaultByType(pup.kind);
+		body.A_SetSize(clamp(d.radius, 16, 34), clamp(d.height, 40, 110));
+		hp = clamp(d.health, 60, 1500);
+		down = 0; knock = (0, 0); shove = (0, 0);
+	}
+	void Hit(int n, Vector2 dir)
+	{
+		if (!pup || down) return;
+		n = min(n, 9999);
+		if (dir.Length() > 0.1) shove += dir / dir.Length() * clamp(n * 0.12, 1.0, 7.0);
+		sum = level.maptime - sumAt < 4 ? sum + n : n;                         // a shotgun's pellets are one blow
+		sumAt = level.maptime;
+		hp -= n;
+		let cv = CVar.FindCVar(BESTVAR);
+		if (cv && sum > cv.GetInt()) cv.SetInt(sum);
+		Rub();
+		String s = String.Format("%d", sum), b = String.Format("%d", cv ? cv.GetInt() : sum);
+		double top = body ? body.height + 26 : 90;
+		page.Text(s, "R", 0.9, -int(s.Length()) * 7.2, top + 14, 0, sign);
+		page.Text(b, "Y", 0.45, -int(b.Length()) * 3.6, top, 0, sign);
+		let d = GetDefaultByType(pup.kind);
+		if (hp <= 0)
+		{
+			down = 1;
+			if (!pup.Go(pup.Of("Death"))) pup.ended = true;
+			if (pup.mo) pup.mo.A_StartSound(d.DeathSound, CHAN_VOICE);
+			if (body) body.bSolid = false;
+			return;
+		}
+		pup.Go(pup.Of("Pain"));
+		calm = 12;
+		if (pup.mo) pup.mo.A_StartSound(d.PainSound, CHAN_VOICE);
+	}
+	override void Step(RSQAS_ToyHands h)
+	{
+		if (!pup || !pup.mo || !body) return;
+		pup.Step();
+		if (down) { down++; if (down > 35 * 4) { Rub(); Fresh(); } return; }
+		if (calm > 0 && --calm == 0) pup.Go(pup.Of("See"));
+		if (pup.ended) pup.Go(pup.Of("See"));
+		knock += shove; shove = shove * 0.78 - knock * 0.10;
+		pup.mo.SetOrigin((BAGX + knock.x, BAGY + knock.y, 0), true);
+		if (sign.Size() && level.maptime - sumAt > 35 * 6) Rub();
+		for (int i = 0; i < 2; i++)
+		{
+			if (cool[i] > 0) { cool[i]--; continue; }
+			if (!h.good[i]) continue;
+			double go = h.going[i].Length();
+			if (!h.vr) { if (!h.press[i] || (h.palm[i].xy - (BAGX, BAGY)).Length() > body.radius + 26) continue; go = 2.0; }
+			else if (go < HARD || (h.palm[i].xy - (BAGX, BAGY)).Length() > body.radius + 5 || h.palm[i].z < 4 || h.palm[i].z > body.height + 6) continue;
+			cool[i] = 9;
+			pup.mo.A_StartSound("rsqas/bag", CHAN_AUTO, 0, clamp(0.4 + go * 0.2, 0.5, 1.0));
+			Hit(int(go * go * 9) + 1, h.vr ? h.going[i].xy : h.way[i].xy);
+		}
+	}
+	override void Wipe() { if (pup) pup.Wipe(); if (body) body.Destroy(); Super.Wipe(); }
+}
+
+// ---- (THE CRANE, LUCKY CLAW, is claw.zs)
+
+// ---- (AIR HOCKEY is hockey.zs)
+
+// ---- THE GUN BENCH (owner, 09:09: "a fun interface in the break room where you could better examine your weapons?"; 22:53, of the UAC rifle: "our gold
+// standard for all weaponsets, so it might be an angle to introduce things like weapon customization").
+// One of his guns floats over the bench, turning: the gun itself, whatever set it is from. The two gold pads go through what he carries. Take hold of
+// it and it turns with the hand; carry it off and it is the gun in his hand. On the board behind: its name, and with Gun Bonsai VR its level and
+// how far it is to the next.
+// ATTACHMENTS: any gun whose set answers a ForgeBenchService (the UAC rifle does; Forge 2 can give every set it makes one) has a line on the board for
+// each place it can take something: touch the line, and the next thing he has goes on there.
+//   GetInt("places", gun) a bit for each place he has something for; GetString("on", gun, place) what is on it; GetInt("next", gun, place) the next one goes on
+class RSQAS_BenchToy : RSQAS_Toy
+{
+	const BNX = 330.0; const BNY = -240.0;
+	const GUNZ = 34.0;
+	Actor gun;
+	Weapon shown;
+	int which, hand, spin, looked;
+	bool carried;
+	Array<int> place;           // the attachment lines on the board, top to bottom
+
+	override void Lay()
+	{
+		Put("RSQAS_PropBench", (BNX, BNY, 0));
+		Put("RSQAS_PropPad", (BNX + 34, BNY + 4, 25)); Put("RSQAS_PropPad", (BNX - 34, BNY + 4, 25));
+		for (int i = -1; i <= 1; i++) Block(BNX + i * 30, BNY + 1, 14, 26);
+		Write((BNX, BNY - 9.4, 0), 90);
+		hand = -1; which = 0; shown = null;
+	}
+	// a gun that can be shown: it has a picture or a model to lie on the floor with
+	static bool Shows(Inventory v)
+	{
+		let w = Weapon(v);
+		if (!w || w.bPowered_Up) return false;
+		String n = w.GetClassName();
+		TextureID x = RSQAS_Toy.ItemPic(n);
+		return x.IsValid();
+	}
+	Weapon Nth(PlayerPawn mo, int n)
+	{
+		int k = 0;
+		Weapon first;
+		for (let v = mo.Inv; v; v = v.Inv)
+		{
+			if (!Shows(v)) continue;
+			let w = Weapon(v);
+			if (!first) first = w;
+			if (k == n) return w;
+			k++;
+		}
+		which = 0;
+		return first;
+	}
+	void Take(PlayerPawn mo, int by)
+	{
+		int n = 0;
+		for (let v = mo.Inv; v; v = v.Inv) if (Shows(v)) n++;
+		if (n < 1) { if (gun) gun.Destroy(); gun = null; shown = null; Rub(); return; }
+		which = (which + by + n) % n;
+		shown = Nth(mo, which);
+		if (gun) gun.Destroy();
+		gun = null;
+		if (!shown) return;
+		Name gn = shown.GetClassName();
+		class<Actor> gc = gn;
+		if (!gc) return;
+		gun = Actor.Spawn(gc, (BNX, BNY + 3, GUNZ), NO_REPLACE);
+		if (gun) { gun.bSpecial = false; gun.bNoGravity = true; gun.bDropped = false; gun.vel = (0, 0, 0); }
+		Tell();
+	}
+	static Service Ask(String nm) { let it = ServiceIterator.Find(nm); return it ? it.Next() : null; }
+	Service Bench(out int bits)
+	{
+		let it = ServiceIterator.Find("ForgeBenchService");
+		Service s;
+		while (s = it.Next()) { bits = s.GetInt("places", "", 0, 0, shown); if (bits) return s; }
+		bits = 0;
+		return null;
+	}
+	void Tell()
+	{
+		Rub(); place.Clear();
+		if (!shown) return;
+		String nm = shown.GetTag();
+		double sc = min(0.42, 80.0 / (16.0 * max(1, int(nm.Length()))));
+		page.Text(nm, "W", sc, -int(nm.Length()) * 8 * sc, 64, 1, sign);
+		let gb = Ask("RSQ_MeleeUpgradeService");
+		int lv = gb ? gb.GetInt("weapon.level", "", 0, 0, shown) : -1;
+		if (lv >= 0)
+		{
+			String l = String.Format("%d", lv);
+			page.Text(l, "Y", 0.5, -40, 56, 1, sign);
+			double xp = clamp(gb.GetInt("weapon.xp", "", 0, 0, shown) / 1000.0, 0.0, 1.0);
+			let b = page.Flat("graphics/rsqas/RQSC07.png", -22, 54, 0.6, 62, 3); if (b) sign.Push(b);
+			if (xp > 0.01) { b = page.Flat("graphics/rsqas/RQSC02.png", -22, 54, 1, 62 * xp, 3); if (b) sign.Push(b); }
+		}
+		int bits; Service s; s = Bench(bits);
+		for (int i = 0; i < 8 && s; i++)
+		{
+			if (!(bits & (1 << i))) continue;
+			String on = s.GetString("on", "", i, 0, shown);
+			double z = LineZ(place.Size()), x = LineX(place.Size());
+			let b = page.Flat(on == "" ? "graphics/rsqas/RQSC07.png" : "graphics/rsqas/RQSC09.png", x, z, 0.6, 42, 4.4); if (b) sign.Push(b);
+			double k = min(0.2, 40.0 / (16.0 * max(1, int(on.Length()))));
+			if (on != "") page.Text(on, "W", k, x + 1, z - 0.8, 1.2, sign);
+			place.Push(i);
+		}
+	}
+	double LineZ(int n) { return 49.0 - (n / 2) * 5.6; }
+	double LineX(int n) { return n % 2 ? 1.0 : -43.0; }
+	override void Step(RSQAS_ToyHands h)
+	{
+		let mo = h.mo;
+		bool here = (mo.pos.xy - (BNX, BNY + 30)).Length() < 90;
+		if (!shown || shown.owner != mo || !gun) { if (++looked % 20 == 1) Take(mo, 0); if (!gun) return; }
+		if (here && hand < 0)
+			for (int i = 0; i < 2; i++)
+			{
+				// (as he faces the bench his left is the east end)
+				if (h.Touched(i, (BNX + 34, BNY + 4, 27), 5, 1)) { Take(mo, -1); Say("rsqas/bench"); return; }
+				if (h.Touched(i, (BNX - 34, BNY + 4, 27), 5, 2)) { Take(mo, 1); Say("rsqas/bench"); return; }
+				for (int k = 0; k < place.Size(); k++)
+				{
+					if (!h.Touched(i, page.At(LineX(k) + 21, LineZ(k) - 2.2, 3), 4.2, 3 + k)) continue;
+					int bits; Service s; s = Bench(bits);
+					if (s && s.GetInt("next", "", place[k], 0, shown)) { Say("rsqas/bench"); Tell(); }
+					return;
+				}
+				if (h.Off(i, gun.pos + (0, 0, 2)) < 11)
+				{
+					h.Want(i);
+					if (h.press[i]) { hand = i; carried = false; Say("rsqas/bench"); break; }
+				}
+			}
+		if (hand >= 0)
+		{
+			gun.SetOrigin(h.palm[hand] - (0, 0, 2), true);
+			gun.angle = h.ang[hand]; gun.pitch = h.pit[hand];
+			carried = (gun.pos.xy - (BNX, BNY + 3)).Length() > 34;
+			if (h.grip[hand]) { h.Want(hand); return; }
+			hand = -1;
+			if (carried && shown) mo.player.PendingWeapon = shown;
+			gun.pitch = 0;
+		}
+		spin++;
+		Vector3 to = (BNX, BNY + 3, GUNZ + 1.2 * sin(spin * 3.0));
+		gun.vel = (0, 0, 0);
+		gun.SetOrigin(gun.pos + (to - gun.pos) * 0.25, true);
+		gun.angle += 1.4;
+	}
+	override void Wipe() { if (gun) gun.Destroy(); Super.Wipe(); }
+}
+
+// ---- THE REST OF THE FURNITURE
+class RSQAS_CornerToy : RSQAS_Toy
+{
+	const CAX = -152.0; const VEX = 188.0; const WALLY = -242.0;
+	RSQAS_Puppet pup;
+	Actor can;
+	int popped;
+	bool drunk;
+	double walk;
+	override void Lay()
+	{
+		Put("RSQAS_PropCab", (CAX, WALLY, 0)); Block(CAX, WALLY, 13, 54);
+		Put("RSQAS_PropVend", (VEX, WALLY, 0)); Block(VEX, WALLY, 13, 54);
+		static const String WHO[] = { "ZombieMan", "DoomImp", "Demon", "Revenant", "HellKnight", "ChaingunGuy" };
+		String k = WHO[Random[rsqastoy](0, 5)];
+		TextureID have = RSQAS_Toy.ItemPic(k);
+		if (!have.IsValid()) k = "DoomImp";
+		pup = RSQAS_Puppet.Make(k, (CAX, WALLY - 1.5, 28), 0.22);
+	}
+	override void Step(RSQAS_ToyHands h)
+	{
+		if (pup && pup.mo)                          // the game nobody is playing
+		{
+			pup.Step();
+			if (pup.ended) pup.Go(pup.Of("See"));
+			walk += 2.2;
+			pup.mo.SetOrigin((CAX + 5.5 * sin(walk), WALLY - 1.5, 28), true);
+		}
+		for (int i = 0; i < 2; i++)
+		{
+			if (h.Touched(i, (CAX, WALLY + 6, 28), 9, 12)) EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_ranking");
+			if (!drunk && h.Touched(i, (VEX, WALLY + 12, 32), 14, 13))
+			{
+				drunk = true; popped = 1;
+				can = Pic("BON1A0", (VEX, WALLY + 13, 8), 0.8);
+				Say("rsqas/can", can);
+			}
+		}
+		if (popped > 0)
+		{
+			popped++;
+			if (can) can.SetOrigin(can.pos + ((h.mo.pos + (0, 0, 34)) - can.pos) * (popped < 14 ? 0.0 : 0.16), true);
+			if (popped > 40) { popped = 0; if (can) can.Destroy(); h.mo.GiveBody(10); h.mo.A_StartSound("rsqas/can", CHAN_AUTO); }
+		}
+	}
+	override void Wipe() { if (pup) pup.Wipe(); Super.Wipe(); }
+}
+
+class RSQAS_Toys : EventHandler
+{
+	Array<RSQAS_Toy> toys;
+	RSQAS_BagToy bagToy;
+	RSQAS_ToyHands hands;
+	bool up;
+
+	override void WorldLoaded(WorldEvent e) { if (!e.IsSaveGame) { toys.Clear(); bagToy = null; up = false; } }
+	void Add(RSQAS_Toy t) { t.room = self; toys.Push(t); t.Lay(); }
+	void Lay()
+	{
+		hands = new("RSQAS_ToyHands");
+		bagToy = new("RSQAS_BagToy");
+		Add(bagToy);  Add(new("RSQAS_BenchToy")); Add(new("RSQAS_CornerToy"));
+		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy" };                 // (theirs are later files: by name)
+		for (int i = 0; i < 8; i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
+		up = true;
+	}
+	// a room loaded from a save: what each had used up stays used up
+	void Again()
+	{
+		if (!up) return;
+		for (int i = 0; i < toys.Size(); i++) { toys[i].Wipe(); toys[i].Lay(); }
+	}
+	override void WorldTick()
+	{
+		if (multiplayer) return;
+		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (!h || !h.inRoom || h.leaving) return;
+		if (!up) { if (level.maptime >= 6) Lay(); return; }
+		let mo = players[consoleplayer].mo;
+		if (!mo || mo.health <= 0) return;
+		hands.Read(mo);
+		for (int i = 0; i < toys.Size(); i++) toys[i].Step(hands);
+	}
+	override void InterfaceProcess(ConsoleEvent e)
+	{
+		if (e.Name ~== "rsqas_ranking") Menu.SetMenu('RSQAS_Ranking');
+	}
+}

@@ -52,6 +52,7 @@ HANDSYNC_COPIES = [
 THROW = os.path.join(HUB, 'tools', 'core', 'throw_template.zs')
 THROW_COPIES = [
     ('Grenade/zscript/rsqgn/throw.zs', 'RSQGN'),
+    ('Gadgets/zscript/rsqga/throw.zs', 'RSQGA'),
     ('FlashFlare/zscript/rsqff/throw.zs', 'RSQFF'),
     ('ShieldSaw/zscript/ssq/throw.zs', 'SSQ'),
     ('QuestSaber/zscript/ubqs_throw.zs', 'UBQS'),
@@ -80,6 +81,7 @@ FAKELIGHT_COPIES = [
     ('TacticalRig/zscript/rsqtr/fakelight.zs', 'RSQTR', 'TacticalRig/sprites/qfkl'),
     ('LaserSight/zscript/rsqls/fakelight.zs', 'RSQLS', 'LaserSight/sprites/qfkl'),
     ('Wheel/zscript/wheel/fakelight.zs', 'RSQWR', 'Wheel/sprites/qfkl'),
+    ('Gadgets/zscript/rsqga/fakelight.zs', 'RSQGA', 'Gadgets/sprites/qfkl'),
     ('QuestSaber/zscript/ubqs_fakelight.zs', 'UBQS', 'QuestSaber/sprites/qfkl'),
     ('Miniboss/zscript/rsqmb/fakelight.zs', 'RSQMB', 'Miniboss/sprites/qfkl'),
     ('Grenade/zscript/rsqgn/fakelight.zs', 'RSQGN', 'Grenade/sprites/qfkl'),

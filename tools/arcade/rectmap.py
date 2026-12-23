@@ -2,6 +2,10 @@
 # whose rectangle-to-line code this is, made a class): every sector is an axis-aligned rectangle, later rectangles
 # paint over earlier ones, the rectangles are laid on the grid of all their edges, and every grid edge between two
 # different rectangles (or a rectangle and the void) becomes a line. UDMF, namespace zdoom; the engine builds the nodes.
+#
+# AND PLAIN POLYGONS (2026-12-23, the arena: "make it half octoagon off the bar"): RectMap.P([(x, y) ...], as R). A polygon paints over nothing and lies on no
+# rectangle: where one's edge runs along another's, or along a rectangle's outer edge, the two are cut at each other's corners and the pieces they share become
+# two-sided lines; every other piece is a wall. check() finds what that cannot mend: lines twice in one place, lines that cross, a corner in the middle of a line.
 import glob
 import os
 import shutil
@@ -28,6 +32,15 @@ class RectMap:
         self.used.update([d['ftex'], d['ctex'], wall, d['side']])
         return d
 
+    def P(self, pts, **k):
+        """A sector with any corners, in order either way round, no holes; the keys are R's."""
+        pts = [(round(float(x), 3), round(float(y), 3)) for x, y in pts]
+        if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) > 0:
+            pts.reverse()                   # with the clock: a line's front is on its right
+        d = self.R(0, 0, 0, 0, **k)
+        d['pts'] = pts
+        return d
+
     def void(self, x0, y0, x1, y1):
         """Solid again: a pillar."""
         self.rects.append(dict(x0=x0, y0=y0, x1=x1, y1=y1, void=True))
@@ -45,16 +58,19 @@ class RectMap:
 
     def udmf(self):
         rects = self.rects
-        xs = sorted({r[k] for r in rects for k in ('x0', 'x1')})
-        ys = sorted({r[k] for r in rects for k in ('y0', 'y1')})
+        boxes = [r for r in rects if not r.get('pts')]
+        xs = sorted({r[k] for r in boxes for k in ('x0', 'x1')})
+        ys = sorted({r[k] for r in boxes for k in ('y0', 'y1')})
         xi = {x: i for i, x in enumerate(xs)}
         yi = {y: i for i, y in enumerate(ys)}
         cell = [[-1] * (len(ys) - 1) for _ in range(len(xs) - 1)]
         for n, r in enumerate(rects):
+            if r.get('pts'):
+                continue
             for i in range(xi[r['x0']], xi[r['x1']]):
                 for j in range(yi[r['y0']], yi[r['y1']]):
                     cell[i][j] = -1 if r.get('void') else n
-        live = sorted({c for col in cell for c in col if c >= 0})
+        live = sorted({c for col in cell for c in col if c >= 0} | {n for n, r in enumerate(rects) if r.get('pts')})
         sec = {n: i for i, n in enumerate(live)}
 
         def at(i, j):
@@ -93,6 +109,7 @@ class RectMap:
             o = rects[other]
             return 'sidedef { sector = %d; texturetop = "%s"; texturebottom = "%s"; }' % (sec[n], o.get('sidetop') or o['side'], o['side'])
 
+        edges = []
         for (a, b, axis, fixed, d), runs in sorted(segs.items()):
             runs.sort()
             merged = [list(runs[0])]
@@ -107,16 +124,24 @@ class RectMap:
                     p, q = ((fixed, lo), (fixed, hi)) if d == 1 else ((fixed, hi), (fixed, lo))
                 else:
                     p, q = ((hi, fixed), (lo, fixed)) if d == -1 else ((lo, fixed), (hi, fixed))
-                S.append(sidedef(a, b))
-                props = 'v1 = %d; v2 = %d; sidefront = %d;' % (v(*p), v(*q), len(S) - 1)
-                if b < 0:
-                    props += ' blocking = true;'
-                else:
-                    S.append(sidedef(b, a))
-                    props += ' sideback = %d; twosided = true;' % (len(S) - 1)
-                L.append('linedef { %s }' % props)
+                edges.append((p, q, a, b))
+        for n, r in enumerate(rects):
+            for p, q in zip(r.get('pts', ()), r.get('pts', ())[1:] + r.get('pts', ())[:1]):
+                edges.append((p, q, n, -1))
+        self.lines = []
+        for p, q, a, b in self.join(edges):
+            S.append(sidedef(a, b))
+            props = 'v1 = %d; v2 = %d; sidefront = %d;' % (v(*p), v(*q), len(S) - 1)
+            if b < 0:
+                props += ' blocking = true;'
+            else:
+                S.append(sidedef(b, a))
+                props += ' sideback = %d; twosided = true;' % (len(S) - 1)
+                if rects[a].get('glass') or rects[b].get('glass'): props += ' blockeverything = true; blocksight = true; blocksound = true;'      # (the arena's window)
+            L.append('linedef { %s }' % props)
+            self.lines.append((p, q, a, b))
         out = ['namespace = "zdoom";']
-        out += ['vertex { x = %d.0; y = %d.0; }' % p for p in V]
+        out += ['vertex { x = %s; y = %s; }' % (float(x), float(y)) for x, y in V]
         out += L + S
         for n in live:
             r = rects[n]
@@ -128,6 +153,57 @@ class RectMap:
                 t['x'], t['y'], t['z'], t['angle'], t['type'], ((' id = %d;' % t['tid']) if t['tid'] else '') +
                 ((' arg0 = %d; arg1 = %d; arg2 = %d; arg3 = %d;' % t['args']) if t.get('args') else '')))
         return '\n'.join(out) + '\n', len(V), len(L), len(live)
+
+    @staticmethod
+    def join(edges):
+        """The rectangles' lines and the polygons' edges, cut at each other's corners; two one-sided pieces back to back become one line."""
+        whole = [e for e in edges if e[3] >= 0]
+        single = [e for e in edges if e[3] < 0]
+        corners = sorted({p for e in edges for p in e[:2]})
+        cut = {}
+        for p, q, a, _ in single:
+            dx, dy = q[0] - p[0], q[1] - p[1]
+            n = dx * dx + dy * dy
+            on = []
+            for c in corners:
+                t = ((c[0] - p[0]) * dx + (c[1] - p[1]) * dy) / n
+                if 0 < t < 1 and c != p and c != q and abs((c[0] - p[0]) * dy - (c[1] - p[1]) * dx) < 0.01 * n ** 0.5:
+                    on.append((t, c))
+            path = [p] + [c for _, c in sorted(on)] + [q]
+            for u, w in zip(path, path[1:]):
+                assert (u, w) not in cut, 'two sectors on one side of %s %s' % (u, w)
+                cut[(u, w)] = a
+        out = list(whole)
+        for (u, w), a in cut.items():
+            b = cut.get((w, u))
+            if b is None:
+                out.append((u, w, a, -1))
+            elif a > b:
+                out.append((u, w, a, b))
+        return out
+
+    def check(self):
+        """What is wrong with the last udmf()'s lines, as a list of words; empty when nothing is."""
+        bad, seen = [], set()
+        for p, q, a, b in self.lines:
+            k = (min(p, q), max(p, q))
+            if k in seen:
+                bad.append('twice: %s %s' % k)
+            seen.add(k)
+        slant = [l for l in self.lines if self.rects[l[2]].get('pts') or (l[3] >= 0 and self.rects[l[3]].get('pts'))]
+        corners = {p for l in self.lines for p in l[:2]}
+        side = lambda p, q, c: ((q[0] - p[0]) * (c[1] - p[1]) - (q[1] - p[1]) * (c[0] - p[0])) / (((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2) ** 0.5)
+        for p, q, _, _ in slant:
+            x0, x1, y0, y1 = min(p[0], q[0]), max(p[0], q[0]), min(p[1], q[1]), max(p[1], q[1])
+            for c in corners:
+                if c != p and c != q and x0 - .01 <= c[0] <= x1 + .01 and y0 - .01 <= c[1] <= y1 + .01 and abs(side(p, q, c)) < 0.005:
+                    bad.append('a corner %s on the line %s %s' % (c, p, q))
+            for u, w, _, _ in self.lines:
+                if max(u[0], w[0]) < x0 or min(u[0], w[0]) > x1 or max(u[1], w[1]) < y0 or min(u[1], w[1]) > y1:
+                    continue
+                if side(p, q, u) * side(p, q, w) < -1e-6 and side(u, w, p) * side(u, w, q) < -1e-6:
+                    bad.append('cross: %s %s and %s %s' % (p, q, u, w))
+        return bad
 
     def wad(self, name):
         text, nv, nl, ns = self.udmf()

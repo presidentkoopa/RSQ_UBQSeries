@@ -21,6 +21,7 @@ gen RSQMB  Miniboss/zscript/rsqmb/rsmenu.zs
 gen RSQGBV GunBonsaiOffhandVR/rsq/zscript/rsmenu.zs
 gen RSQWH  Wheel/zscript/wheel/rsmenu.zs
 gen RSQWP  Whip/zscript/rsqwp/rsmenu.zs
+gen RSQGA  Gadgets/zscript/rsqga/rsmenu.zs
 gen RSQGC  GunCards/zscript/rsqgc/rsmenu.zs
 gen RSQGN  Grenade/zscript/rsqgn/rsmenu.zs
 gen RSQML  Melee/zscript/rsqml/rsmenu.zs

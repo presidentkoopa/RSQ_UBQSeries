@@ -1,0 +1,54 @@
+// RSQ Gadgets options, the series' menu (tools/rsmenu)
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry: the parent is PROTECTED, so the first definition stays and later ones add nothing; each mod adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQGA_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQGARSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: Sentry guns, decoys, shields, mines, teleporters and swarmers. Hold them, throw them, put them down.
+	Submenu "RSQ Gadgets", "RSQGA_Options"
+	RSQGAResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSQGA_Options"
+{
+	Class "RSQGA_TipMenu"
+	Title "RSQ GADGETS"
+	StaticText "Gadgets", "Gold"
+	// tip: Monsters sometimes leave a gadget, and a few lie next to each map's items.
+	Option "Gadgets in Levels", "rsqga_drops", "OnOff"
+	// tip: How often, in a hundred.
+	Slider "Drop Chance", "rsqga_drop_chance", 0.0, 25.0, 0.5, 1
+	// tip: One of each in your pockets on every map.
+	Option "Start With One of Each", "rsqga_start", "OnOff"
+	StaticText " "
+	StaticText "Beacon", "Gold"
+	// tip: Who the beacon calls. The Other One: the marine you are not.
+	Option "Who Comes", "rsqga_comp_body", "RSQGA_WhoComes"
+	// tip: The marine's kills score for you.
+	Option "His Kills Are Yours", "rsqga_comp_credit", "OnOff"
+	// tip: After he dies, this many monsters must die before the beacon works again.
+	Slider "Kills to Recharge", "rsqga_comp_kills", 1, 50, 1, 0
+	// tip: A fist up: he holds. An arm out: he goes there. A hand on his shoulder: he follows.
+	Option "Hand Signs", "rsqga_comp_hands", "OnOff"
+	StaticText " "
+	// tip: Puts every RSQ Gadgets setting back to its default. Asks first.
+	RSQGAResetAll "Reset All", "Reset all RSQ Gadgets settings?"
+}
+
+OptionValue "RSQGA_WhoComes"
+{
+	0, "The Other One"
+	1, "Slayer"
+	2, "Doomguy"
+}

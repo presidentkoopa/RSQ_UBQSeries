@@ -34,7 +34,7 @@ class RSQAST_Driver : EventHandler
 			{
 				double go = CVar.FindCVar("rsqast_swing").GetFloat(); if (go > 10) go = 10 - go;
 				if (nth & 1) go = -go;      // (over 10: the other way)
-				mc.Feel(2, (64 + 10 * abs(go) / go - (sw - 6) * go, -101, 48 + 34), mo.pos, 90, 0);
+				mc.Feel(2, (64 + 10 * abs(go) / go - (sw - 6) * go, -101, 34), mo.pos, 90, 0);
 				if (sw == 0) Console.Printf("RSQAST swings at the card, %.1f a tic", go);
 				if (sw == 23) Console.Printf("RSQAST card: phase %d, rate %.1f, turn %.1f, hurt %d", mc.phase, mc.rate, mc.spun, mc.hurt);
 			}

@@ -1,0 +1,21 @@
+version "4.14"
+
+// RSQ_Gadgets -- tools you hold, throw and put down, for stock QuestZDoom 17.3 (ZScript and lumps only, no engine changes). Out of the eleven ZDoom
+// inventory gadgets the owner sent (2026-12-23), forged in 3D and rebuilt for two hands. Loads and plays alone; every other mod is asked by name.
+#include "zscript/rsqga/lookup.zs"      // RSQGA_Lookup: ServiceIterator.Find, remembered (tools/lookup)
+#include "zscript/rsqga/cvkeep.zs"      // RSQGA_CvKeep: settings by name, each looked up once (tools/cvkeep)
+#include "zscript/rsqga/fakelight.zs"   // RSQGA_FakeLights: RSQ Glow In The Dark's Fake Lights (tools/core/fakelight_template.zs)
+#include "zscript/rsqga/rsmenu.zs"      // Radiant Silvergun Options (tools/rsmenu)
+#include "zscript/rsqga/throw.zs"       // ONE STANDARD THROW (tools/core/throw_template.zs)
+#include "zscript/rsqga/geo.zs"         // the hands, the rumble
+#include "zscript/rsqga/weapon.zs"      // the tools in the hand
+#include "zscript/rsqga/hand.zs"        // the handling, the gate, the pockets
+#include "zscript/rsqga/out.zs"         // what stands in the world: the shared part, the ghost, the blast
+#include "zscript/rsqga/sentry.zs"      // the sentry gun and its four heads
+#include "zscript/rsqga/decoy.zs"
+#include "zscript/rsqga/pad.zs"
+#include "zscript/rsqga/shield.zs"
+#include "zscript/rsqga/mine.zs"
+#include "zscript/rsqga/swarm.zs"
+#include "zscript/rsqga/drops.zs"       // the drops, and RSQGA_Service
+#include "zscript/rsqga/companion.zs"   // the Beacon and its marine

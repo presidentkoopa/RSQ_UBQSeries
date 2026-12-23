@@ -1,0 +1,41 @@
+// RSQ Gadgets -- sounds. The originals' own, renamed to QGA* so no other mod's are replaced (tools/assets.py; CREDITS.txt)
+rsqga/get       QGAGET      // SMINGET   Spring Mine
+rsqga/no        QGANO       // VPTFAIL   Portable Teleport Device
+rsqga/clank     QGACLNK     // MINBNC    Spring Mine
+rsqga/toss      QGALEAP     // MINLNCH   Spring Mine
+rsqga/leap      QGALEAP
+rsqga/arm       QGASET1     // SMNSET1   Spring Mine
+rsqga/ready     QGASET2     // SMNSET2   Spring Mine
+rsqga/bang      QGABANG     // SPRNMNXP  Spring Mine
+rsqga/fire      QGAFIRE     // DSSENTFI  Sentry Gun
+rsqga/ping      QGAPING     // DSSENTID  Sentry Gun
+rsqga/die       QGADIE      // DSSENTDI  Sentry Gun
+rsqga/rocket    QGARKT      // VRKTLNCH  Missile Pod
+rsqga/flame     QGAFLAM     // TRFLMS    Flame Turret
+rsqga/shock     QGASHOK     // PODELECT  Electric Pod
+rsqga/burst     QGABRST     // SHPODEXP  Swarmers
+rsqga/mites     QGAMITE     // SHDPFLY   Swarmers
+rsqga/slice     QGASLIC     // SHDPHIT   Swarmers
+rsqga/holoon    QGAHON      // VHDGON    HoloDoomguy
+rsqga/holooff   QGAHOFF     // VHDGOFF   HoloDoomguy
+rsqga/go        QGAGO       // VPTACTIV  Portable Teleport Device
+rsqga/shieldon  QGASON      // DSFRCON   Deployable Shield
+rsqga/shieldoff QGASOFF     // DSFRCOFF  Deployable Shield
+rsqga/shieldhum QGASLOP     // DSFRCLOP  Deployable Shield
+rsqga/zap1      QGAZAP1     // DSZAPHT1-3  Deployable Shield
+rsqga/zap2      QGAZAP2
+rsqga/zap3      QGAZAP3
+$random rsqga/zap { rsqga/zap1 rsqga/zap2 rsqga/zap3 }
+rsqga/vox1      QGAVOX1     // VHDGVOX1-7  HoloDoomguy
+rsqga/vox2      QGAVOX2
+rsqga/vox3      QGAVOX3
+rsqga/vox4      QGAVOX4
+rsqga/vox5      QGAVOX5
+rsqga/vox6      QGAVOX6
+rsqga/vox7      QGAVOX7
+$random rsqga/taunt { rsqga/vox1 rsqga/vox2 rsqga/vox3 rsqga/vox4 rsqga/vox5 rsqga/vox6 rsqga/vox7 }
+$volume rsqga/go 0.5
+$volume rsqga/no 0.8
+$limit rsqga/fire 6
+$limit rsqga/mites 3
+$limit rsqga/slice 4

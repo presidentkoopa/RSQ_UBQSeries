@@ -1,0 +1,362 @@
+// Written by tools/arcade/forge/modeldef.py: the lounge (tools/arcade/forge/lounge.py; zscript/rsqas/lounge.zs)
+Model RSQAS_PropCouch2
+{
+	Path "models/rsqas"
+	Model 0 "couch.md3"
+	Skin 0 "couch.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropChair
+{
+	Path "models/rsqas"
+	Model 0 "chair.md3"
+	Skin 0 "chair.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropSide
+{
+	Path "models/rsqas"
+	Model 0 "side.md3"
+	Skin 0 "side.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropMonstera
+{
+	Path "models/rsqas"
+	Model 0 "monstera.md3"
+	Skin 0 "monstera.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropSnake
+{
+	Path "models/rsqas"
+	Model 0 "snake.md3"
+	Skin 0 "snake.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropCactus
+{
+	Path "models/rsqas"
+	Model 0 "cactus.md3"
+	Skin 0 "cactus.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropLava
+{
+	Path "models/rsqas"
+	Model 0 "lava.md3"
+	Skin 0 "lava.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropArc
+{
+	Path "models/rsqas"
+	Model 0 "arc.md3"
+	Skin 0 "arc.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropArcOff
+{
+	Path "models/rsqas"
+	Model 0 "arc.md3"
+	Skin 0 "arc_off.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropArcade
+{
+	Path "models/rsqas"
+	Model 0 "arcade.md3"
+	SurfaceSkin 0 0 "arcade.jpg"
+	SurfaceSkin 0 1 "arcade_screen.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropWell
+{
+	Path "models/rsqas"
+	Model 0 "well.md3"
+	SurfaceSkin 0 0 "well.jpg"
+	SurfaceSkin 0 1 "well_top.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropLavaWax
+{
+	Path "models/rsqas"
+	Model 0 "lavawax.md3"
+	Skin 0 "lavawax.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+	FrameIndex BAL1 E 0 4
+	FrameIndex BAL1 F 0 5
+	FrameIndex BAL1 G 0 6
+	FrameIndex BAL1 H 0 7
+	FrameIndex BAL1 I 0 8
+	FrameIndex BAL1 J 0 9
+	FrameIndex BAL1 K 0 10
+	FrameIndex BAL1 L 0 11
+	FrameIndex BAL1 M 0 12
+	FrameIndex BAL1 N 0 13
+	FrameIndex BAL1 O 0 14
+	FrameIndex BAL1 P 0 15
+	FrameIndex BAL1 Q 0 16
+	FrameIndex BAL1 R 0 17
+	FrameIndex BAL1 S 0 18
+	FrameIndex BAL1 T 0 19
+	FrameIndex BAL1 U 0 20
+	FrameIndex BAL1 V 0 21
+	FrameIndex BAL1 W 0 22
+	FrameIndex BAL1 X 0 23
+	FrameIndex BAL1 Y 0 24
+	FrameIndex BAL1 Z 0 25
+}
+Model RSQAS_PropLavaGlass
+{
+	Path "models/rsqas"
+	Model 0 "lavaglass.md3"
+	Skin 0 "lavaglass.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropJukebox
+{
+	Path "models/rsqas"
+	Model 0 "jukebox.md3"
+	Skin 0 "jukebox.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropPool
+{
+	Path "models/rsqas"
+	Model 0 "pool.md3"
+	Skin 0 "pool.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropPoolLamp
+{
+	Path "models/rsqas"
+	Model 0 "poollamp.md3"
+	Skin 0 "poolkit.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropCueRack
+{
+	Path "models/rsqas"
+	Model 0 "poolrack.md3"
+	Skin 0 "poolkit.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropCue
+{
+	Path "models/rsqas"
+	Model 0 "poolcue.md3"
+	Skin 0 "poolkit.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropCue2
+{
+	Path "models/rsqas"
+	Model 0 "poolcue.md3"
+	Skin 0 "poolkit2.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall0
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball0.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall1
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball1.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall2
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball2.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall3
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball3.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall4
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball4.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall5
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball5.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall6
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball6.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall7
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball7.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall8
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball8.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall9
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball9.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall10
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball10.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall11
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball11.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall12
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball12.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall13
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball13.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall14
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball14.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBall15
+{
+	Path "models/rsqas"
+	Model 0 "poolball.md3"
+	Skin 0 "poolball15.png"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}

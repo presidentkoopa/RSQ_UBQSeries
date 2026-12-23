@@ -120,7 +120,7 @@ class wr_Watch : EventHandler
 		}
 		else
 		{
-			wr_BB.SetBillboardText(mTitle, w.GetTag());
+			wr_BB.SetBillboardText(mTitle, wr_Rig.shownTag(w));
 			// rounds: the magazine if the set has one, else what the ammo pool holds
 			int mag = (w.Ammo2 && w.Ammo1 && w.Ammo2 != w.Ammo1) ? w.Ammo2.Amount : -1;
 			if (w.Ammo1)

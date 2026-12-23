@@ -1,0 +1,33 @@
+// The air hockey table and its pieces, forged (tools/arcade/forge/airhockey.py)
+Model RSQAS_PropHockey
+{
+	Path "models/rsqas"
+	Model 0 "hockey.md3"
+	Skin 0 "hockey.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropPuck
+{
+	Path "models/rsqas"
+	Model 0 "hockeypuck.md3"
+	Skin 0 "hockey.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropMallet
+{
+	Path "models/rsqas"
+	Model 0 "hockeymallet.md3"
+	Skin 0 "hockey.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropMallet2
+{
+	Path "models/rsqas"
+	Model 0 "hockeymallet2.md3"
+	Skin 0 "hockey.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}

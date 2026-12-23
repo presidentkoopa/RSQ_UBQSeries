@@ -331,6 +331,8 @@ extend class wr_Rig
 		if (webNode(id) >= 0) return;
 		let c = webClassOf(id);
 		bool dbg = cvBool("wr_debug", false);
+		// RSQ ITEMS (2026-12-23): an item is used with the ring closing, never held or holstered: a dull tick
+		if (roleOfId(id) == ROLE_ITEM) { webResetFold(); webTick(h, true); return; }
 		if (!c) return;
 		webResetFold();
 		if (h == 0)

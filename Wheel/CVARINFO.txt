@@ -108,6 +108,10 @@ user bool wr_hold_still = true;
 // they do reach wear a gold running light. Off (default): next / previous reach every gun, holstered or not, and no
 // card wears the light.
 user bool wr_cycle_skip_holstered = false;
+// Items Card (owner 2026-12-23: "maybe we do an item wheel ... what do you think of an inventory wheel"): on (default), the
+// first ring has an ITEMS card while you carry something for it: inventory bar items of any mod, and RSQ Gadgets' tools
+// (weapons named RSQGA_...), which then leave their weapon slots. Off: no ITEMS card, and the tools sit in their slots.
+user bool wr_items = true;
 
 // RSQ: THE WRIST CARD. Bring a forearm up across your chest as if checking a watch (wrist in front of
 // your face, hand pointing across the body) and hold it wr_watch_dwell tics: that hand's gun shows

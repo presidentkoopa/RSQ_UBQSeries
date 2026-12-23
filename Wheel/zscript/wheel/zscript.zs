@@ -282,6 +282,10 @@ class wr_Rig : EventHandler
 	const ROLE_GUN  = 0;   // a gun: taking it puts it in the hand, as always
 	const ROLE_SLOT = 1;   // a slot of two or more guns: taking it opens the slot (its guns on the ring)
 	const ROLE_BACK = 2;   // the open slot's way back to the slots
+	// RSQ ITEMS (owner 2026-12-23: "maybe we do an item wheel"; wr_q_items.zs)
+	const ROLE_ITEMS = 3;  // the first ring's ITEMS card: taking it opens the ITEMS ring
+	const ROLE_ITEM  = 4;  // an item: taking it uses one
+	const ROLE_MORE  = 5;  // the ITEMS ring's next lot
 	Array<int>   mCardRole;
 	int          mSlotOpen;        // 0: the slots (or grouping off); else the slot on the ring, plus one
 	int          mStickRimCard;    // the card the stick has been pushed to the rim on...
@@ -634,6 +638,7 @@ class wr_Rig : EventHandler
 
 		int index = cardIndexOf(mHovered);
 		if (index < 0 || index >= mTypes.Size()) return null;
+		if (roleOf(index) == ROLE_ITEMS) return null;   // RSQ ITEMS: a gadget may be the card's face; it is no one gun
 
 		// Null on a non-weapon page, and that is the useful answer rather
 		// than a limitation: every weapon-shaped path downstream (the sheet's
@@ -739,6 +744,9 @@ class wr_Rig : EventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		// RSQ ITEMS: an item off the ITEMS ring is used on every machine, whoever took it (wr_q_items.zs tickItemUse)
+		if ((e.Name.ByteAt(0) | 0x20) == 0x77 && e.Name.Left(11) ~== "wr_useitem:") { useItemEvent(e.Player, e.Name.Mid(11)); return; }
+
 		// Every peer's handler receives every player's netevents. This rig
 		// drives consoleplayer's pawn, so anyone else's wheel binds must not
 		// reach it -- the constellation and honeycomb already guard the same
@@ -1574,6 +1582,7 @@ class wr_Rig : EventHandler
 	private void refreshSheet(PlayerPawn pmo)
 	{
 		if (mSheetPlate == 0) return;
+		if (itemSheetUp(pmo)) return;   // RSQ ITEMS: an item's card has rows of its own (wr_q_items.zs)
 
 		// Nothing hovered shows what the hand is already holding -- the same
 		// question the centre cell answers, so the sheet is never blank and
@@ -1909,7 +1918,7 @@ class wr_Rig : EventHandler
 		// under the reader.
 		mSheetUsed = 0;
 
-		string title = w ? ("" .. w.GetTag()) : "EMPTY";
+		string title = w ? shownTag(w) : "EMPTY";
 		// a grenade kind's card hovered: its own name, not the grenade's Tag (owner 2026-11-25: "every one i hover over just
 		// says FRAG")
 		int hk = HoveredKind();
@@ -2030,11 +2039,12 @@ class wr_Rig : EventHandler
 		// are routinely given headroom over it, so a full magazine would print
 		// as a fraction of something it never reaches. A count with no
 		// denominator is true; a fraction against the wrong ceiling is not.
+		gadgetRows(w);   // RSQ ITEMS: a gadget's count and what it does
 		seriesRows(w);   // RSQ: what the other Radiant Silvergun mods know about this gun
 
 		if (w.Ammo1 == null && w.Ammo2 == null)
 		{
-			sheetRow("AMMO          --", SHEET_DIM);
+			if (!isGadget(w.GetClass())) sheetRow("AMMO          --", SHEET_DIM);
 		}
 		else
 		{
@@ -3106,6 +3116,7 @@ class wr_Rig : EventHandler
 		// weapon actually under the selector. Nothing is authored here.
 		mSheetShown = null;
 		mSheetValid = false;
+		mSheetItem  = 0;   // RSQ ITEMS
 		mSheetUsed  = 0;
 	}
 
@@ -3924,6 +3935,8 @@ class wr_Rig : EventHandler
 		// RSQ GROUP BY SLOT (owner 2026-11-15, his pick 1 of "what do we do about our massive wheel"; Always Group): the
 		// ring is the slots, and a slot opens into a ring of its own guns. No fans while it is on: a slot's guns have their ring.
 		bool group = groupBySlots();
+		// RSQ ITEMS: the ITEMS ring, in every Ring Layout; with nothing left for it, the slots
+		if (onItems()) { if (gatherItemRing(pmo)) return; mSlotOpen = 0; }
 		if (group && mSlotOpen > 0 && gatherOneSlot(pmo, mSlotOpen - 1)) return;
 		if (group) mSlotOpen = 0;   // the slot it was in has fewer than two guns now: the slots
 
@@ -4052,6 +4065,7 @@ class wr_Rig : EventHandler
 		}
 
 		ensureFistCards(pmo);
+		addItemsCard(pmo);   // RSQ ITEMS: last, after every weapon
 	}
 
 	// RSQ GROUP BY SLOT: THE WEAPON LEVEL. The BACK card first (always at the ring's first bearing, top left), then every
@@ -4121,6 +4135,8 @@ class wr_Rig : EventHandler
 
 			// RSQ (owner 2026-12-14, notOnWheel): the sabers, the whip and the ShieldSaw are no cards
 			if (notOnWheel(type)) continue;
+			// RSQ ITEMS: a gadget's card is on the ITEMS ring instead
+			if (isGadget(type) && itemsOn()) continue;
 			// RSQ (BD22 VR one entry): an off-hand version is not a card of its own while you own its gun
 			Class<Weapon> mainGun = mainOfCopy(type);
 			if (mainGun && pmo.FindInventory(mainGun)) continue;
@@ -4492,7 +4508,7 @@ class wr_Rig : EventHandler
 		// Measured, like a ring card's. Clones tend to have the LONGEST
 		// names in a set -- "Plasma Rifle" becomes "Plasma Rifle Mk II" --
 		// so the fan is where an unfitted label overflows first.
-		string stag = wrapLabel(kind >= 0 ? KindName(kind) : held.GetTag(), panelWNow() * LABEL_FIT_FRAC, panelHNow());
+		string stag = wrapLabel(kind >= 0 ? KindName(kind) : shownTag(held), panelWNow() * LABEL_FIT_FRAC, panelHNow());
 		int slid = wr_BB.AddBillboardPersistent(
 			(0, 0, 0), 3.5, 2.5, 0, 0,
 			wr_BB.BBF_FIXED, wr_BB.BB_TEXT, 0,
@@ -4554,6 +4570,7 @@ class wr_Rig : EventHandler
 	{
 		collapseSlot();
 		if (cardIndex < 0 || cardIndex >= mCardSlots.Size()) return;
+		if (roleOf(cardIndex) != ROLE_GUN) return;   // RSQ ITEMS: the ITEMS card stands among fanning ones and never fans
 
 		// RSQ: the fist's own card (ensureFistCards) never fans, and no fan repeats it
 		if (cardIndex < mTypes.Size() && isFistClass(mTypes[cardIndex])) return;
@@ -5511,6 +5528,13 @@ class wr_Rig : EventHandler
 		// RSQ (owner 2026-11-03): the fist, the lightsaber and the whip wear the Wheel's own icons (ownIcon, cached).
 		TextureID own = ownIconOf(it.GetClass());
 		if (own.IsValid()) return own;
+
+		// RSQ ITEMS: an item's inventory bar icon leads, and a gadget's (its pickup is a mesh, no sprite worth showing)
+		if (!(it is 'Weapon') || isGadget(it.GetClass()))
+		{
+			TextureID pic = itemIcon(it);
+			if (pic.IsValid() || !(it is 'Weapon')) return pic;
+		}
 
 		// RSQ: an off-hand copy with no picture of its own: its gun's pickup sprite and icon (artClass)
 		Class<Actor> art = artClass(it.GetClass());
@@ -6562,6 +6586,7 @@ class wr_Rig : EventHandler
 			// worst possible moment to find out. The colour is the resting state,
 			// not a hover state, so it is readable without pointing at anything.
 			let heldNow = Weapon(players[consoleplayer].mo.FindInventory(mTypes[i]));
+			if (roleOf(i) == ROLE_ITEMS) heldNow = null;   // RSQ ITEMS: a gadget is only its face
 			int rest = (cv("wr_ammo", 1.0) > 0.0 && ammoLoaded(heldNow) == 0)
 			         ? COLOR_DRY : int(glRest(mCardColor[i]));   // RSQ GL: washed in the gun's colour
 			mBaseColor.Push(rest);
@@ -6628,7 +6653,7 @@ class wr_Rig : EventHandler
 			// panel behind it would be permanently unreachable.
 			string rawTag = (i < mCardLabel.Size() && mCardLabel[i].Length() > 0)
 			                  ? mCardLabel[i]
-			                  : (heldNow != null ? ("" .. heldNow.GetTag())
+			                  : (heldNow != null ? shownTag(heldNow)
 			                                     : ("" .. GetDefaultByType(mTypes[i]).GetTag()));
 			// RSQ GROUP BY SLOT: a slot's card says how many weapons it holds, "3 WEAPONS" (owner 2026-11-17: "weapons", not
 			// "guns"; "1 WEAPON" should one ever show), its picture the one you last had from it, its corner the slot
@@ -6640,6 +6665,7 @@ class wr_Rig : EventHandler
 				else rawTag = String.Format("%d WEAPONS", mSlotCount[i]);
 			}
 			else if (role == ROLE_BACK) rawTag = "BACK";
+			else if (role == ROLE_ITEMS) rawTag = mSlotCount[i] == 1 ? "1 ITEM" : String.Format("%d ITEMS", mSlotCount[i]);
 			string tag = wrapLabel(rawTag, panelW * LABEL_FIT_FRAC, panelH);
 			int lid = wr_BB.AddBillboardPersistent(
 				(0, 0, 0), 3.5, 2.5, 0, 0,
@@ -6724,12 +6750,14 @@ class wr_Rig : EventHandler
 			int aid = 0;
 			double aw = AMMO_W_FRAC;
 			int rounds = ammoLoaded(held);
+			bool counted = itemCounted(i);   // RSQ ITEMS: how many, not how many rounds
+			if (counted) rounds = itemCount(heldItem);
 			if (cv("wr_ammo", 1.0) > 0.0 && rounds >= 0)
 			{
 				// WG13 reads its number from `data`; the other two read `text`.
 				// Passing both costs nothing and means the payload can be
 				// switched at spawn without a branch here.
-				string atext = ammoText(heldNow, rounds);
+				string atext = counted ? String.Format("%d", rounds) : ammoText(heldNow, rounds);
 				aw = readoutAspect(atext);
 
 				aid = wr_BB.AddBillboardPersistent(
@@ -6753,6 +6781,7 @@ class wr_Rig : EventHandler
 			// card's class is the gun you are already carrying, so asking
 			// here would mark every card on that page.
 			let wcls = (class<Weapon>)(mTypes[i]);
+			if (role == ROLE_ITEMS) wcls = null;   // RSQ ITEMS
 			// Weapons page only. A model card's class IS the gun in hand (the
 			// cast succeeds for every shelf row), so asking there marked and
 			// glowed every card on the page.
@@ -9008,6 +9037,7 @@ class wr_Rig : EventHandler
 			if (level.maptime - mTimeOpenAt >= 8) mTimeOpenAt = 0;
 		}
 		stampUse();   // RSQ WH4
+		tickItemUse();   // RSQ ITEMS: an item taken off the ring, once the ring's freeze is off
 		webCycleTick();   // RSQ HOLSTER WEB: next / prev hold to the rotation's pick (wr_web.zs)
 		// RSQ HOLD STILL: no sliding while the wheel is up (a push, a grapple's pull, momentum), only gravity
 		if (mHeldStill && mOpen) { let hp = players[consoleplayer].mo; if (hp) hp.vel.xy = (0, 0); }
@@ -9130,6 +9160,7 @@ class wr_Rig : EventHandler
 		// Before layout, so the artwork is queued for the same frame the cards
 		// are placed in.
 		if (mRebuildTics > 0 && --mRebuildTics == 0) rebuildPage(pmo);   // see commitModel
+		tickItems(pmo);   // RSQ ITEMS: used up or gained while the ring is open
 		repaintFaces(pmo);
 
 		// Same reason, and the same frame: rows rebuilt here are positioned by
@@ -10090,13 +10121,17 @@ class wr_Rig : EventHandler
 		for (int i = 0; i < mTypes.Size(); ++i)
 		{
 			// RSQ GROUP BY SLOT: the BACK card has no gun to stand on it
-			if (roleOf(i) == ROLE_BACK) { pushCardModel(null, 1.0, 0, 0, 0); continue; }
+			if (roleOf(i) == ROLE_BACK || roleOf(i) == ROLE_MORE) { pushCardModel(null, 1.0, 0, 0, 0); continue; }
 			// RSQ: a card with the Wheel's own icon (ownIconOf) has no pickup to show: the saber, the shield saw, the whip
 			// and the fist (and the gloves) show their own pack's mesh instead (spawnOwnProp, owner 11-11); the icon
 			// stays when that pack is not loaded or the card has no prop (the flare, the torch, the Force hand)
 			if (ownIconOf(mTypes[i]).IsValid()) { if (!spawnOwnProp(mTypes[i], pmo)) pushCardModel(null, 1.0, 0, 0, 0); continue; }
+			// RSQ ITEMS: an item is spawned only when its voxel can be shown, and never counts toward the map's items
+			bool isItem = !(mTypes[i] is 'Weapon');
+			if (isItem && !itemMeasured(mTypes[i])) { pushCardModel(null, 1.0, 0, 0, 0); continue; }
 			let a = Actor.Spawn(artClass(mTypes[i]), pmo.Pos, NO_REPLACE);   // RSQ: an off-hand copy shows its gun (artClass)
 			if (a == null) { pushCardModel(null, 1.0, 0, 0, 0); continue; }
+			if (isItem) { a.ClearCounters(); a.bFloatBob = false; }
 
 			// bSpecial is the one that matters: an Inventory actor in the world
 			// is picked up on touch, and a prop that vanishes into your backpack
@@ -10689,9 +10724,11 @@ class wr_Rig : EventHandler
 	private bool navigate(PlayerPawn pmo, int ci)
 	{
 		int role = roleOf(ci);
-		if (role == ROLE_GUN || !pmo || !mOpen) return false;
+		if (role == ROLE_GUN || role == ROLE_ITEM || !pmo || !mOpen) return false;
 		int from = mSlotOpen;
 		if (role == ROLE_SLOT && ci < mCardSlots.Size()) mSlotOpen = mCardSlots[ci] + 1;
+		else if (role == ROLE_ITEMS) { mSlotOpen = SLOT_ITEMS + 1; mItemPage = 0; }   // RSQ ITEMS
+		else if (role == ROLE_MORE) ++mItemPage;   // past the last lot is the first again (gatherItemRing)
 		else mSlotOpen = 0;
 		rebuildPage(pmo);
 		mOpenTics = 0;
@@ -10728,6 +10765,8 @@ class wr_Rig : EventHandler
 		// RSQ GROUP BY SLOT: taking a slot's card opens the slot; taking BACK returns to the slots. Every way of taking a
 		// card comes through here (trigger, Use, a pull out of the card), so all of them do it.
 		if (mPage == PAGE_WEAPONS && !mTestCard && navigate(pmo, cardIndexOf(mHovered))) return;
+		// RSQ ITEMS: an item is used, not held
+		if (mPage == PAGE_WEAPONS && !mTestCard && takeItem(pmo, cardIndexOf(mHovered))) return;
 		mPickCls = null;
 		if (mPage == PAGE_WEAPONS)
 		{

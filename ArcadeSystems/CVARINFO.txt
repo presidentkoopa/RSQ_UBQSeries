@@ -19,3 +19,21 @@ nosave string rsqas_name = "";
 server int rsqas_seed = 0;
 // Between a route's maps: off, everything you carry comes with you; on, every map starts with the pistol.
 server bool rsqas_pistolstart = false;
+// a password on its way from the title to the break room (pass.zs, handler.zs Enter)
+nosave noarchive string rsqas_pass = "";
+// the hardest blow the punching bag has had (toys.zs)
+nosave int rsqas_punch = 0;
+// the bestiary (bestiary.zs is the only reader and writer): "<family><tier><seen>.<kills>.<killed him>.<map>", no string over 960 letters
+nosave string rsqas_beast0 = "";
+nosave string rsqas_beast1 = "";
+nosave string rsqas_beast2 = "";
+nosave string rsqas_beast3 = "";
+nosave string rsqas_beast4 = "";
+nosave string rsqas_beast5 = "";
+nosave string rsqas_beast6 = "";
+nosave string rsqas_beast7 = "";
+// the break room's own sounds (ambience.zs); the arena's two live screens (arena.zs)
+nosave bool rsqas_ambience = true;
+nosave bool rsqas_screens = true;
+// the people of the break room: who they are to him, and last night (cast.zs is the only reader and writer)
+nosave string rsqas_cast = "";

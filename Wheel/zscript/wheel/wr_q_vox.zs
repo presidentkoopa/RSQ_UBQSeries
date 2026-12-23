@@ -264,9 +264,8 @@ class wr_VoxCache : StaticEventHandler
 		int t0 = MSTime(), n = 0;
 		for (let it = pmo.Inv; it; it = it.Inv)
 		{
-			let w = Weapon(it);
-			if (!w) continue;
-			let st = w.FindState("Spawn");
+			if (!(it is 'Weapon') && !it.bInvBar) continue;   // the guns, and the ITEMS ring's items (2026-12-23)
+			let st = it.FindState("Spawn");
 			if (!st) continue;
 			TextureID t; bool fl; Vector2 ss;
 			[t, fl, ss] = st.GetSpriteTexture(0);

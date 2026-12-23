@@ -126,6 +126,8 @@ OptionMenu wr_Options
 	Option "Either Hand",               "wr_either_hand",  "OnOff"
 	// tip: Next and previous weapon skip guns that have a holster.
 	Option "Skip Holstered Guns",       "wr_cycle_skip_holstered", "OnOff"
+	// tip: A card on the wheel that opens a ring of your items and gadgets.
+	Option "Items Card",                "wr_items",        "OnOff"
 	// tip: How big the whole wheel is.
 	Slider "Wheel Size",                "wr_scale",        0.3, 3.0, 0.05, 2
 	StaticText " "

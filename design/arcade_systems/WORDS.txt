@@ -4,7 +4,6 @@
 # how can you STOP doing that".)
 
 # ---- HIS
-ARCADE ROUTE	his pick, 12-21 title menu option A
 CARD	the card's name (memory card)
 CONTINUE?	his: "for a continue countdown it could be useful"
 GAME START	his pick, 12-21 title menu option A
@@ -15,7 +14,6 @@ MEMORY CARD %02d  STAGE %d/%d  SEED %06d	the save's name in the list; shown to h
 MONSTERS %5d	his: "monsters items and secrets"
 MONSTERS %d   ITEMS %d   SECRETS %d	his: "monsters items and secrets"
 OPTION	his pick, 12-21 title menu option A
-RADIANT SILVERGUN	the series' name, as he writes it
 RADIO	his pick, 12-21 title menu option A
 RANKING	his pick, 12-21 title menu option A
 ROUTE MAP	his pick, 12-22 06:54: the board keeps ROUTE MAP, the seed and HP
@@ -61,8 +59,6 @@ Arcade Route	Claude's, before 2026-12-22 07:05
 Are you sure? Every RSQ mod goes back to its default settings.	Claude's, before 2026-12-22 07:05
 Are you sure? The route in progress is thrown away.	Claude's, before 2026-12-22 07:05
 CONTINUE %7d	Claude's, before 2026-12-22 07:05
-CREDITS 00	Claude's, before 2026-12-22 07:05
-DOOM ARCADE VR	Claude's, before 2026-12-22 07:05
 ENEMY    %7d	Claude's, before 2026-12-22 07:05
 ENEMY %5s	Claude's, before 2026-12-22 07:05
 ENEMY %d  HP %d	Claude's, before 2026-12-22 07:05
@@ -71,7 +67,6 @@ Every map of a route starts with the pistol and full health. Off: what you carry
 GAME OVER	Claude's, before 2026-12-22 07:05
 LOAD A MAP PACK	Claude's, before 2026-12-22 07:05
 MAP CHECK %02d/%02d	Claude's, before 2026-12-22 07:05
-MAPS %04d	Claude's, before 2026-12-22 07:05
 NO MAPS	Claude's, before 2026-12-22 07:05
 NO RECORD	Claude's, before 2026-12-22 07:05
 New Route	Claude's, before 2026-12-22 07:05
@@ -105,7 +100,6 @@ TIME  %5s	Claude's, before 2026-12-22 07:05
 Test and Debug	Claude's, before 2026-12-22 07:05
 The arcade route: five maps picked from whatever you loaded, a choice of two after each one.	Claude's, before 2026-12-22 07:05
 The route's seed, for testing and for sharing a route.	Claude's, before 2026-12-22 07:05
-UBQ SERIES	Claude's, before 2026-12-22 07:05
 
 # ---- NOT WORDS: names the engine reads, never shown
 BLUDA0	a name in the code
@@ -166,3 +160,68 @@ SYNTHDOOM	owner 2026-12-22 13:23, on his picture of the radio
 YAMAHA	owner 2026-12-22 13:23, on his picture of the radio
 COSMIC HORROR	owner 2026-12-22 13:23, on his picture of the radio
 SOUNDSCAPE	not shown: part of a music mod's file name, to know it by
+DOOM ARCADE	owner 2026-12-22 23:24: "replace RADIANT SILVERGUN with DOOM ARCADE"
+CREDITS 01	owner 2026-12-22 23:24: "where it says CREDITS 00 change it to 01"
+TOTAL MAPS: %04d	owner 2026-12-22 23:32: "Have maps day Total Maps: XXXX"
+RS DOOM SERIES	owner 2026-12-22 23:24: "lets say we put 'RS Doom Series' on our splash screen"
+PASSWORD	owner 2026-12-22 22:53: "or the password screen, i like that idea it sounds badass"
+ABCDEFGHJKLMNPQRSTUVWXYZ23456789	the letters a password is made of, not a word
+COMMON	owner's own picture of LUCKY CLAW, sent 2026-12-23 00:36
+UNCOMMON	owner's own picture of LUCKY CLAW, sent 2026-12-23 00:36
+RARE	owner's own picture of LUCKY CLAW, sent 2026-12-23 00:36
+EPIC	owner's own picture of LUCKY CLAW, sent 2026-12-23 00:36
+RIGGED.	owner's own picture of LUCKY CLAW, sent 2026-12-23 00:36
+DROP IT HERE!	owner's own picture of LUCKY CLAW, sent 2026-12-23 00:36
+LUCKY CLAW	owner's own picture, sent 2026-12-23 00:36: the crane's name; here what the gold was spent on, in RSQ Score's log
+BIG BAD	his, 2026-12-23 01:05: "i'm not a fan of worst enemy i'd rather it say Big Bad" (painted: tools/arcade/bestiary_art.py)
+UNTOUCHABLE	his, 2026-12-23 01:13: 'never beath = "Untouchable", punching bag = "Glass Joe" = Rival can stay, Never Beaten = "Stomping On", maybe a few more, and we assume there can be more than one' (painted: tools/arcade/bestiary_art.py)
+GLASS JOE	his, 2026-12-23 01:13: 'never beath = "Untouchable", punching bag = "Glass Joe" = Rival can stay, Never Beaten = "Stomping On", maybe a few more, and we assume there can be more than one' (painted: tools/arcade/bestiary_art.py)
+RIVAL	his, 2026-12-23 01:13: 'never beath = "Untouchable", punching bag = "Glass Joe" = Rival can stay, Never Beaten = "Stomping On", maybe a few more, and we assume there can be more than one' (painted: tools/arcade/bestiary_art.py)
+STOMPING ON	his, 2026-12-23 01:13: 'never beath = "Untouchable", punching bag = "Glass Joe" = Rival can stay, Never Beaten = "Stomping On", maybe a few more, and we assume there can be more than one' (painted: tools/arcade/bestiary_art.py)
+KILLED	his, 2026-12-23 01:05: "change KILLS to KILLED" (painted: tools/arcade/bestiary_art.py)
+KILLED BY	his, 2026-12-23 01:05: "change KILLED YOU to KILLED BY" (painted: tools/arcade/bestiary_art.py)
+PLACE YOUR BETS	owner's own picture of the betting board, sent 2026-12-23 00:36
+BETTING CLOSES IN %02d	owner's own picture of the betting board, sent 2026-12-23 00:36
+PAYS %d TO %d	owner's own picture of the betting board, sent 2026-12-23 00:36
+GOLD %s	owner's own picture of the betting board, sent 2026-12-23 00:36
+POOL	not shown: a name inside the scripts
+RSQACM1	not shown: a name inside the scripts
+RSQACM2	not shown: a name inside the scripts
+RSQAS_PropBall%d	not shown: a name inside the scripts
+STFST01	not shown: a name inside the scripts
+RETURNING CHAMP	his, 2026-12-23 02:29: "remove THE LOCAL FAVORITE and replace with Returning Champ, replace TROUBLE IN TWO COLORS with Challenger"
+CHALLENGER	his, 2026-12-23 02:29: "remove THE LOCAL FAVORITE and replace with Returning Champ, replace TROUBLE IN TWO COLORS with Challenger"
+TROOPER	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+SERGEANT	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+GUNNER	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+PINKY	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+CACO	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+KNIGHT	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+BARON	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+REVENANT	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+MANCUBUS	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+SPIDER	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+IMP	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+GREEN	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+BLUE	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+PURPLE	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+CYAN	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+BROWN	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+YELLOW	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+FIREBLU	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+GRAY	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+RED	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+ABYSS	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+BLACK	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+WHITE	names and colors of fighters, as RED BARON and FIREBLU CACO on his own picture of the board (2026-12-23 00:36 and 02:29)
+FIGHT!	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+WINNER	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+DRAW	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+HOUSE LIMIT	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+FREE BETS	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+PAID %dG	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+PAYS %dG	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+TIME %02d	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+NEXT FIGHT IN %02d	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+Room Ambience	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"
+Arena Screens	the board's signs and two menu rows: listed to him 2026-12-23 02:20 and 02:26; he answered 02:29 with changes to other lines only and "i want all that in"

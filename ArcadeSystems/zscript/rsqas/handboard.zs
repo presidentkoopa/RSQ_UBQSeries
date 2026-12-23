@@ -345,8 +345,9 @@ class RSQAS_HandBoard play
 		if (players[consoleplayer].mo) players[consoleplayer].mo.A_StartSound("rsqas/boardrip", CHAN_AUTO);
 		// what will stand there: a dozen loaded maps not on the route are counted, a few a tic, and one about as strong is taken
 		hole = tile; tried = 0;
-		int c;
-		[c, holeHp] = RSQAS_Handler.Scan(h.run.maps[tile]);
+		int c; bool brain;
+		[c, holeHp, brain] = RSQAS_Handler.Scan(h.run.maps[tile]);
+		holeHp = RSQAS_Handler.Rank(h.run.maps[tile], holeHp, brain);
 		pool.Clear(); seenMap.Clear(); seenHp.Clear();
 		Array<String> all;
 		RSQAS_Handler.MapList(all);
@@ -371,11 +372,11 @@ class RSQAS_HandBoard play
 		if (hole < 0) return;
 		for (int k = 0; k < 2 && tried < 14 && pool.Size() > 0; k++)
 		{
-			int n = Random[rsqasrip](0, pool.Size() - 1), c, hp;
+			int n = Random[rsqasrip](0, pool.Size() - 1), c, hp; bool brain;
 			String m = pool[n];
 			pool.Delete(n); tried++;
-			[c, hp] = RSQAS_Handler.Scan(m);
-			if (c > 0) { seenMap.Push(m); seenHp.Push(hp); }
+			[c, hp, brain] = RSQAS_Handler.Scan(m);
+			if (c > 0) { seenMap.Push(m); seenHp.Push(RSQAS_Handler.Rank(m, hp, brain)); }
 		}
 		if (tried < 14 && pool.Size() > 0) return;
 		// one of the three nearest

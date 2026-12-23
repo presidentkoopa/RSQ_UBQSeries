@@ -1,0 +1,4 @@
+// RSQ Gadgets -- settings. nosave: they change the game for everyone, and a load must not put the old value back (owner 2026-12-07).
+nosave bool   rsqga_drops       = true;   // a monster you kill may leave a gadget, and one or two lie beside a map's items (drops.zs)
+nosave float  rsqga_drop_chance = 1.0;    // ... in a hundred, 0 to 25
+nosave bool   rsqga_start       = false;  // one of each in your pockets on every map
