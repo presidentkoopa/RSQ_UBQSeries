@@ -15,13 +15,16 @@ version "4.14"
 #include "zscript/rsqas/rollmenu.zs" // RSQAS_RollMenu: the same staff roll, opened from the title
 #include "zscript/rsqas/tally.zs"         // RSQAS_Tally: the end of a route: the tally, then the ranking
 #include "zscript/rsqas/routemap.zs"  // RSQAS_RouteMap: the board with all fifteen maps on the route's tree
+#include "zscript/rsqas/inkfont.zs"  // the posters' letters (written by tools/arcade/poster_art.py)
+#include "zscript/rsqas/poster.zs"  // RSQAS_Poster: a poster for any loaded map, put together on the spot; RSQAS_PosterInk paints its lines and words
 #include "zscript/rsqas/hologram.zs"  // RSQAS_Hologram: a map as a glowing model standing in the route room
 #include "zscript/rsqas/roomart.zs"   // RSQAS_RoomArt: the route room's two cards: each map drawn, its monsters, items and secrets
 #include "zscript/rsqas/fallmap.zs"   // RSQAS_FallMap: the continue screen's map, tilted, with the way walked and the X
-#include "zscript/rsqas/shards.zs"      // the pieces the route map breaks into (written by tools/arcade/gen_art.py)
+#include "zscript/rsqas/shards.zs"      // the pieces the route map breaks into (written by tools/arcade/poster_art.py)
 #include "zscript/rsqas/handboard.zs"  // RSQAS_HandBoard: the route map in the hand: touch a map to see it, slap one to go
 #include "zscript/rsqas/halls.zs"     // RSQAS_Halls: the two halls' frames of light and the swell that runs down them
-#include "zscript/rsqas/memcard.zs"   // RSQAS_MemCardRoom: the memory card floating in the break room: touch it to save
+#include "zscript/rsqas/memcard.zs"   // RSQAS_MemCardRoom: the memory card floating in the break room: slap it to save
+#include "zscript/rsqas/slots.zs"  // RSQAS_SlotBoard: its eight save slots
 #include "zscript/rsqas/stats.zs"     // RSQAS_Stats: what the player did over the route, counted
 #include "zscript/rsqas/gameover.zs"  // RSQAS_GameOver: GAME OVER as three panels: the count, the marine, the score and three letters
 #include "zscript/rsqas/radio.zs"  // RSQAS_Radio: the radio on the break room's wall

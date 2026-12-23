@@ -1,12 +1,13 @@
-// WRITTEN BY tools/arcade/gen_art.py shards: where the middle of each piece of the route map's sheet (graphics/rsqas/RQSHnn.png)
-// stood, across from its middle and up from its foot, in the board's own units.
+// WRITTEN BY tools/arcade/poster_art.py: where the middle of each piece of the route map's sheet (graphics/rsqas/RQSHnn.png)
+// stood, across from its middle and up from its foot, in the board's own units; and what one of a piece's dots measures there.
 class RSQAS_Shards
 {
+	const DOTW = 0.250000; const DOTH = 0.208232;
 	static int Count() { return 40; }
 	static double, double At(int i)
 	{
-		static const double x[] = { -123.0, 101.0, -12.0, 63.0, 136.0, 27.0, 3.0, -126.0, -64.0, -2.0, 50.0, 98.0, -53.0, -119.0, -67.0, 122.0, -108.0, -14.0, 134.0, -128.0, 35.0, 122.0, -75.0, 11.0, 113.0, -120.0, -13.0, 99.0, 58.0, -15.0, -82.0, 0.0, -32.0, 4.0, -49.0, 95.0, 84.0, -54.0, 32.0, -75.0 };
-		static const double z[] = { 132.0, 151.0, 83.0, 146.0, 138.0, 68.0, 130.0, 27.0, 189.0, 53.0, 116.0, 127.0, 91.0, 98.0, 114.0, 196.0, 201.0, 57.0, 110.0, 67.0, 20.0, 47.0, 210.0, 163.0, 81.0, 180.0, 19.0, 30.0, 47.0, 115.0, 44.0, 194.0, 157.0, 115.0, 42.0, 106.0, 195.0, 145.0, 156.0, 154.0 };
+		static const double x[] = { -78.0, 62.0, -8.8, 39.8, 86.2, 14.2, 2.8, -81.0, -40.5, -1.5, 31.5, 61.5, -30.5, -77.2, -43.0, 78.8, -63.2, -9.5, 84.0, -83.0, 22.5, 80.5, -44.5, 6.2, 72.2, -76.2, -4.8, 57.2, 35.8, -10.8, -53.5, 0.0, -20.8, 0.2, -30.2, 61.5, 49.2, -33.5, 20.0, -46.8 };
+		static const double z[] = { 51.6, 57.9, 31.7, 55.6, 52.1, 26.2, 50.4, 10.8, 75.0, 21.7, 47.1, 47.9, 35.6, 37.3, 43.3, 75.2, 76.6, 19.8, 44.8, 25.2, 7.9, 17.9, 81.0, 63.1, 30.2, 68.3, 6.7, 12.7, 16.0, 45.2, 17.5, 74.1, 61.8, 44.8, 15.8, 42.3, 75.2, 56.2, 60.4, 59.3 };
 		return x[i], z[i];
 	}
 }

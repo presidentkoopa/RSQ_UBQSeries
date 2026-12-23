@@ -6,8 +6,9 @@
 // saving the game in a new slot without menus. the expression can be ouch face o[r] grinning face and the background behind
 // the head can have some spin or life to it"):
 //   the swing is what moves it: how fast the hand goes is how fast it spins, and the side it is hit on is the way it turns;
-//   it is knocked the way the hand went and swings back. The save is asked for on the very tic of the slap, so whatever hitch
-//   writing it costs is hidden in the blow.
+//   it is knocked the way the hand went and swings back.
+//   THE FIRST SLAP OPENS EIGHT SAVE SLOTS beside it (owner 2026-12-23 12:50; slots.zs), A SECOND SAVES at once, into the first empty one or the one last used.
+//   A save is asked for on the very tic of the blow, so whatever hitch writing it costs is hidden in it.
 //   HE IS ALWAYS HAPPY (owner 2026-12-23 06:56: "the smackable memroy card needs to always be happy not bloody"): he grins, however often and however hard.
 //   It spins, the sunburst races; thin lines of light run in to its contacts; it comes round, and
 //   SAVED types itself in over it, and the stage under that.
@@ -15,8 +16,9 @@
 //   A slow hand only pushes it about. Without a headset: walk into it.
 // (Its first fanfare had letters in six colours, squares flying everywhere and spun by itself: "looks like a casino game".)
 //
-// THE SAVE is the game's own (SavegameManager.DoSave, a ui call, so it is asked for by an interface event), a named one in a new
-// slot every time, not an autosave: autosaves write over each other after four. They are numbered: MEMORY CARD 01, 02...
+// THE SAVE is the game's own (SavegameManager.DoSave, a ui call, so it is asked for by an interface event), a named one, one file a slot, written over in
+// place. Its title carries the slot's number and what the board shows of it (slots.zs RSQAS_SlotRec). The ones made before there were slots, a new file each,
+// have a shorter title: they are left alone, and the title's MEMORY CARD row (the engine's own load screen) still has them all.
 // LOADING one: handler.zs RSQAS_Loaded puts the run that was saved back on the run card, and the room is laid out again.
 //
 // SOUNDS (SNDINFO.txt): rsqas/cardslap the blow, rsqas/cardsaved as SAVED comes up. Doom's own stand in.
@@ -54,12 +56,15 @@ class RSQAS_MemCardRoom : EventHandler
 	Actor card, face, glow, light, back, sun, pins;       // back: the dark behind SAVED
 	Array<Actor> ring, bits, word, small;
 	RSQAS_Page page;
+	RSQAS_SlotBoard slots;      // the eight slots, while they are open
 
 	override void WorldLoaded(WorldEvent e) { Forget(); }
 	void Forget()
 	{
 		phase = AWAY; armed = true; page = null; card = face = glow = light = back = sun = pins = null; spun = rate = 0; off = shove = (0, 0, 0); for (int i = 0; i < 4; i++) { felt[i] = -9; cool[i] = 0; }
 		ring.Clear(); bits.Clear(); word.Clear(); small.Clear();
+		if (slots) slots.Close();               // (a room loaded from a save: the board was open when it was made)
+		slots = null;
 	}
 
 	Actor Piece(String tex, class<Actor> cls = "RSQAS_CardGlyph")
@@ -147,11 +152,56 @@ class RSQAS_MemCardRoom : EventHandler
 			card.A_StartSound("rsqas/cardslap", CHAN_AUTO, 0, clamp(0.55 + go * 0.12, 0.6, 1.0));
 		blow = level.maptime;
 		if (phase != IDLE) return;                          // it is still at it: spun on, not saved twice
-		phase = SAVING; t0 = level.maptime;
-		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
-		EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave", h && h.run ? h.run.seed : 0, h && h.run ? h.run.row + 1 : 0);
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		if (!slots)
+		{
+			slots = RSQAS_SlotBoard.Open(self, (X, Y), mo);
+			Look();
+			return;
+		}
+		if (!slots.known || level.maptime - slots.born < RSQAS_SlotBoard.DEAF || slots.loading) return;
+		int s = slots.First();
+		if (s) SaveTo(s);
 	}
 	int blow;                   // the tic of the last one
+
+	// the saves are looked through (the ui does it, and sends each of ours back: NetworkProcess)
+	void Look() { EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_slots"); }
+	// the slot used last, 0 none yet
+	static int Last() { let cv = CVar.FindCVar("rsqas_slot"); return cv ? cv.GetInt() : 0; }
+
+	// INTO THIS SLOT, with what its picture will be: the toughest monster of the map won last (of the first one before any is), in its strength's color
+	void SaveTo(int slot)
+	{
+		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (phase != IDLE || !h || !h.run || !h.run.valid) return;
+		phase = SAVING; t0 = level.maptime;
+		let run = h.run;
+		int r = clamp(run.row - 1, 0, RSQAS_Run.ROWS - 1), c = run.row > 0 ? run.path[r] : 0;
+		let d = RSQAS_MapData.Read(run.maps[RSQAS_Run.Index(r, clamp(c, 0, r))], RSQAS_RoomArt.SkillBit(), true);
+		let mo = players[consoleplayer].mo;
+		int rank = Ask("RSQMB_Service", "rank", mo), score = Ask("RS_ScoreService", "score", mo), lives = Ask("RS_ScoreService", "lives", mo);
+		if (score < 0) score = run.tScore;
+		let cv = CVar.FindCVar("rsqas_slot");
+		if (cv) cv.SetInt(slot);
+		EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave:" .. RSQAS_SlotRec.Title(slot, run, rank, lives, score, RSQAS_Poster.Toughest(d), RSQAS_Poster.Tier(d.health)), slot);
+		if (slots) { slots.sel = slot; slots.busyAt = level.maptime; }
+	}
+	// another mod's own number, asked by name: -1 when it is not loaded
+	static int Ask(String who, String what, Actor mo)
+	{
+		let it = ServiceIterator.Find(who);
+		Service s = it ? it.Next() : null;
+		return s ? s.GetInt(what, "", 0, 0, mo) : -1;
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!slots || e.IsManual || multiplayer) return;
+		if (e.Name ~== "rsqas_slotsbegin") slots.Forget();
+		else if (e.Name.Left(11) == "rsqas_slot:") slots.Found(e.Args[0], e.Name.Mid(11), e.Args[1] != 0);
+		else if (e.Name ~== "rsqas_slotsend") slots.Draw();
+	}
 
 	override void WorldTick()
 	{
@@ -248,6 +298,12 @@ class RSQAS_MemCardRoom : EventHandler
 			glow.SetOrigin((c.xy + behind, c.z), true);
 		}
 		if (light) { light.args[1] = int(80 + 130 * hot); light.args[2] = int(130 + 10 * hot); light.args[3] = int(44 + 70 * hot); }
+		if (slots)
+		{
+			let ty = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));       // (its hands are read before this, once a tic)
+			if ((h && h.leaving) || mo.health <= 0 || !slots.Step(ty ? ty.hands : null, mo)) { slots.Close(); slots = null; }
+			s = t - t0;                                                 // (a slot may have been saved into just now)
+		}
 		if (phase == IDLE || s < POP) Turn(yaw);
 		if (phase != SAVING) return;
 
@@ -268,6 +324,7 @@ class RSQAS_MemCardRoom : EventHandler
 		}
 		if (s == POP)
 		{
+			if (slots) Look();                                          // the file is written: the board shows it
 			card.A_StartSound("rsqas/cardsaved", CHAN_AUTO);
 			page.Text("SAVED", "G", 0.32, -5 * 32 * 0.32 * 0.5, 60, 5, word);
 			for (int i = 0; i < word.Size(); i++) word[i].bInvisible = true;
@@ -292,20 +349,49 @@ class RSQAS_MemCardRoom : EventHandler
 		}
 	}
 
-	// THE SAVE ITSELF, on the ui side
+	// THE SAVES THEMSELVES, on the ui side
+	ui static int Find1(SavegameManager m, int slot)        // where this slot's file is in the engine's list, -1 it has none
+	{
+		for (int i = 0; i < m.SavegameCount(); i++) { let n = m.GetSavegame(i); if (n && !n.bNoDelete && RSQAS_SlotRec.SlotOf(n.SaveTitle) == slot) return i; }
+		return -1;
+	}
 	override void InterfaceProcess(ConsoleEvent e)
 	{
-		if (!(e.Name ~== "rsqas_cardsave")) return;
+		if (e.IsManual || e.Name.Left(10) != "rsqas_slot" && e.Name.Left(10) != "rsqas_card") return;
 		let m = SavegameManager.GetManager();
 		if (!m) return;
-		m.ReadSaveStrings();
-		int no = 1;
-		for (int i = 0; i < m.SavegameCount(); i++)
+		if (e.Name ~== "rsqas_slots")
 		{
-			let n = m.GetSavegame(i);
-			if (n && n.SaveTitle.Left(12) == "MEMORY CARD ") no = max(no, n.SaveTitle.Mid(12, 3).ToInt(10) + 1);
+			m.ReadSaveStrings();
+			EventHandler.SendNetworkEvent("rsqas_slotsbegin");
+			for (int s = 1; s <= RSQAS_SlotBoard.SLOTS; s++)
+			{
+				int at = Find1(m, s);
+				if (at < 0) continue;
+				let n = m.GetSavegame(at);
+				EventHandler.SendNetworkEvent("rsqas_slot:" .. n.SaveTitle, s, n.bOldVersion || n.bMissingWads);
+			}
+			EventHandler.SendNetworkEvent("rsqas_slotsend");
 		}
-		m.DoSave(0, String.Format("MEMORY CARD %02d  STAGE %d/%d  SEED %06d", no, e.Args[1], RSQAS_Run.ROWS, e.Args[0]));      // (0: always a new file)
-		Console.Printf("RSQAS memory card: save %02d, stage %d", no, e.Args[1]);
+		else if (e.Name.Left(15) == "rsqas_cardsave:")
+		{
+			m.ReadSaveStrings();
+			// (the first in the engine's list always means a new file: its own line for that is put there, as its save menu does, and taken away again)
+			m.InsertNewSaveNode();
+			int at = Find1(m, e.Args[0]);
+			m.DoSave(max(0, at), e.Name.Mid(15));
+			m.RemoveNewSaveNode();
+			if (at > 0) Console.Printf("RSQAS memory card: slot %d written over", e.Args[0]); else Console.Printf("RSQAS memory card: slot %d, a new file", e.Args[0]);
+		}
+		else if (e.Name ~== "rsqas_cardload")
+		{
+			m.ReadSaveStrings();
+			int at = Find1(m, e.Args[0]);
+			if (at < 0) return;
+			let n = m.GetSavegame(at);
+			if (n.bOldVersion || n.bMissingWads) return;
+			Console.Printf("RSQAS memory card: slot %d is loaded", e.Args[0]);
+			m.LoadSavegame(at);
+		}
 	}
 }

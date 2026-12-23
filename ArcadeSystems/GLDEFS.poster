@@ -1,0 +1,20 @@
+// a poster's ink (zscript/rsqas/poster.zs)
+HardwareShader Texture "RQPSK00" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC00" }
+HardwareShader Texture "RQPSK01" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC01" }
+HardwareShader Texture "RQPSK02" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC02" }
+HardwareShader Texture "RQPSK03" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC03" }
+HardwareShader Texture "RQPSK04" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC04" }
+HardwareShader Texture "RQPSK05" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC05" }
+HardwareShader Texture "RQPSK06" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC06" }
+HardwareShader Texture "RQPSK07" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC07" }
+HardwareShader Texture "RQPSK08" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC08" }
+HardwareShader Texture "RQPSK09" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC09" }
+HardwareShader Texture "RQPSK10" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC10" }
+HardwareShader Texture "RQPSK11" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC11" }
+HardwareShader Texture "RQPSK12" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC12" }
+HardwareShader Texture "RQPSK13" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC13" }
+HardwareShader Texture "RQPSK14" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC14" }
+HardwareShader Texture "RQPSK15" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC15" }
+HardwareShader Texture "RQPSK16" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC16" }
+HardwareShader Texture "RQPSK17" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC17" }
+HardwareShader Texture "RQPSK18" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC18" }

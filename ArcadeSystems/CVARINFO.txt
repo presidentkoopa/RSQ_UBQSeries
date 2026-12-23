@@ -8,6 +8,8 @@ nosave string rsqas_rank = "";
 nosave string rsqas_best = "";
 // what the player did over the route, counted (stats.zs is the only reader and writer)
 nosave string rsqas_stats = "";
+// the memory card's slot he used last, 1 to 8 (memcard.zs)
+nosave int rsqas_slot = 0;
 // the radio's station (radio.zs)
 nosave string rsqas_radio = "";
 nosave float rsqas_radiovol = 1.0;

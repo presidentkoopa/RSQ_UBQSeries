@@ -19,6 +19,10 @@ ITEMS    %5d	his: "monsters items and secrets"
 MEMORY	the card's name (memory card)
 MEMORY CARD	his pick, 12-21 title menu option A; "mock us up a memory card"
 MEMORY CARD %02d  STAGE %d/%d  SEED %06d	the save's name in the list; shown to him 12-22 03:55
+EMPTY	his, 12-23 12:50: "can we slap the memopru7 card to display a 8 save slots? staying out of menu entirely and still making hard saves?", and on his picture of it, sent then (painted: tools/arcade/poster_art.py)
+RUN %d	his, 12-23 12:50: "can we slap the memopru7 card to display a 8 save slots? staying out of menu entirely and still making hard saves?", and on his picture of it, sent then
+RANK %d	his, 12-23 12:50: "can we slap the memopru7 card to display a 8 save slots? staying out of menu entirely and still making hard saves?", and on his picture of it, sent then
+LIVES %d	his, 12-23 12:50: "can we slap the memopru7 card to display a 8 save slots? staying out of menu entirely and still making hard saves?", and on his picture of it, sent then
 MONSTERS %5d	his: "monsters items and secrets"
 MONSTERS %d   ITEMS %d   SECRETS %d	his: "monsters items and secrets"
 OPTION	his pick, 12-21 title menu option A

@@ -277,38 +277,7 @@ if __name__ == '__main__':
     holo_art()
 
 
-def shards(out, mod):
-    """The route map's sheet broken: cut along straight cracks round forty points, each piece a picture with its middle marked, and
-    where each middle was on the sheet (zscript/rsqas/shards.zs)."""
-    import numpy as np, struct, zlib
-    from PIL import Image
-    b = np.array(Image.open(os.path.join(out, 'RQTBOARD.png')).convert('RGBA')); H, W = b.shape[:2]
-    rng = np.random.RandomState(7); pts = np.stack([rng.uniform(0, W, 40), rng.uniform(0, H, 40)], 1)
-    yy, xx = np.mgrid[0:H, 0:W]; d = np.hypot(xx[..., None] - pts[:, 0], (yy[..., None] - pts[:, 1]))
-    who = d.argmin(2); two = np.sort(d, 2); edge = two[..., 1] - two[..., 0] < 1.6
-    at = []
-    for i in range(40):
-        ys, xs = np.nonzero(who == i)
-        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-        im = b[y0:y1, x0:x1].copy(); on = who[y0:y1, x0:x1] == i; im[edge[y0:y1, x0:x1]] = (150, 225, 255, 255); im[~on] = 0
-        fp = os.path.join(out, 'RQSH%02d.png' % i); Image.fromarray(im, 'RGBA').save(fp)
-        ox, oy = (x1 - x0) // 2, (y1 - y0) // 2
-        q = open(fp, 'rb').read(); c = b'grAb' + struct.pack('>ii', ox, oy)
-        open(fp, 'wb').write(q[:33] + struct.pack('>I', 8) + c + struct.pack('>I', zlib.crc32(c)) + q[33:])
-        at.append((x0 + ox - W / 2, 222 - (y0 + oy)))
-    open(os.path.join(mod, 'zscript', 'rsqas', 'shards.zs'), 'w').write('''// WRITTEN BY tools/arcade/gen_art.py shards: where the middle of each piece of the route map's sheet (graphics/rsqas/RQSHnn.png)
-// stood, across from its middle and up from its foot, in the board's own units.
-class RSQAS_Shards
-{
-	static int Count() { return %d; }
-	static double, double At(int i)
-	{
-		static const double x[] = { %s };
-		static const double z[] = { %s };
-		return x[i], z[i];
-	}
-}
-''' % (len(at), ', '.join('%.1f' % a for a, _ in at), ', '.join('%.1f' % c for _, c in at)))
+# ---- (the route map's wall, its posters and the pieces it breaks into: poster_art.py)
 
 
 # ---- THE CONTINUE SCREEN (renders 06 and 47): zscript/rsqas/continue.zs, fallmap.zs.
@@ -325,21 +294,8 @@ def continue_art():
     for n, c in {'RQHLY': (255, 214, 40), 'RQHLR': (255, 50, 30), 'RQHLD': (92, 26, 30), 'RQHLG': (255, 208, 64), 'RQHND': (84, 34, 40),
                  'RQHLW': (235, 245, 255), 'RQHLC': (40, 170, 190), 'RQHLT': (16, 62, 74), 'RQHLN': (56, 255, 124), 'RQHLO': (255, 104, 44), 'RQHLP': (255, 60, 200)}.items():
         Image.new('RGB', (16, 16), c).save(os.path.join(out, n + '.png'))
-    # the route map's tiles (routemap.zs): 200 x 124, a frame and a foot bar. G taken, W on offer, C still to be reached, T passed by
-    for n, c, f in (('G', (255, 208, 64), 6), ('W', (240, 248, 255), 6), ('C', (30, 128, 146), 4), ('T', (18, 52, 62), 3)):
-        a = np.zeros((124, 200, 4), np.uint8); a[...] = (*[int(v * .05) for v in c], 255)
-        a[:f] = a[-f:] = (*c, 255); a[:, :f] = a[:, -f:] = (*c, 255)
-        a[-32:] = (*[int(v * {'G': .55, 'W': .36}.get(n, .7)) for v in c], 255); a[-32:-32 + f] = (*c, 255)
-        Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQTF%s.png' % n))
-    # its board: near black, a fine grid, a teal rule at its top and round it
-    a = np.zeros((220, 304, 4), np.uint8); a[...] = (2, 8, 14, 255)
-    a[::16] = (6, 26, 34, 255); a[:, ::16] = (6, 26, 34, 255)
-    a[:18] = (8, 40, 50, 255); a[17:19] = (36, 140, 158, 255)
-    a[:2] = a[-2:] = (36, 140, 158, 255); a[:, :2] = a[:, -2:] = (36, 140, 158, 255)
-    Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQTBOARD.png'))
     # the plate the run to beat's times stand on
     a = np.zeros((42, 130, 4), np.uint8); a[...] = (255, 60, 200, 255); a[5:-5, 5:-5] = (64, 0, 46, 255); Image.fromarray(a, 'RGBA').save(os.path.join(out, 'RQTPACE.png'))
-    shards(out, mod)
     # the dark behind the page: soft at its sides and top, whole at the floor
     yy, xx = np.mgrid[0:40, 0:64]
     soft = np.clip(np.minimum(xx, 63 - xx) / 12.0, 0, 1) * np.clip(yy / 9.0, 0, 1); soft = soft * soft * (3 - 2 * soft)

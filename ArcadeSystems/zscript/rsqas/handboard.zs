@@ -3,7 +3,8 @@
 //
 // It stood five meters high in the corner behind the stand, where nobody could reach it. Owner, 07:06: "that thing should be on a
 // wall somewhere, we can walk up to i[t]": it hangs on the hall's west wall at arm's height, on the way from the stand to the
-// left lane, the pit straight behind whoever stands at it. It has no words of its own but its name and the seed.
+// left lane, the pit straight behind whoever stands at it. It has no words of its own but its name and the seed; each map is a poster (12-23 12:58, routemap.zs),
+// and it is as wide as the wall is free from the hockey table to LUCKY CLAW: the bestiary's binder, which stood behind it, hangs behind the table now.
 //   A HAND NEAR a map: the map comes forward to it, by itself.
 //   TOUCHED: the pit's two holograms are put away and that map stands there alone, large, its name and counts before it. Touched
 //     again, or either of the two on offer touched, or nothing touched for twenty seconds: the two come back.
@@ -20,8 +21,8 @@
 // Without a headset: look at a map from close by and press USE to see it; on one of the two on offer, USE again goes.
 class RSQAS_HandBoard play
 {
-	const SIZE = 0.27;
-	const X = -444.0; const Y = -16.0; const FOOT = 10.0;   // on the west wall (x -448), its lower edge over the floor
+	const X = -446.0; const Y = 29.0; const FOOT = 2.0;     // on the west wall (x -448), its middle, its lower edge over the floor
+	const FRONT = 4.0;          // the posters' faces stand this far before it: a hand is measured from there
 	const FAST = 1.5;           // units a tic, into the board: about 1.6 m a second
 	const PUNCH = 2.1;          // and to break it: about 2.2 m a second
 	const GO_IN = 26;           // tics from the slap to the map
@@ -54,8 +55,8 @@ class RSQAS_HandBoard play
 	{
 		let b = new("RSQAS_HandBoard");
 		b.h = h; b.art = art; b.at = -1; b.going = -1;
-		b.bd = RSQAS_RouteMap.Stand(h.run, h.run.row == 0 ? 0 : h.prevCol, (X, Y, FOOT), (0, Y), SIZE);
-		b.face = b.bd.page.near / RSQAS_RouteMap.HAND_NEAR; b.side = b.bd.page.right;
+		b.bd = RSQAS_RouteMap.Stand(h.run, h.run.row == 0 ? 0 : h.prevCol, (X, Y, FOOT), (0, Y));
+		b.face = b.bd.page.near; b.side = b.bd.page.right;
 		for (int i = 0; i < 3; i++) { b.felt[i] = -9; b.tileOf[i] = -1; b.gripTile[i] = -1; }
 		b.hole = -1; b.smashed = -1;
 		return b;
@@ -77,14 +78,14 @@ class RSQAS_HandBoard play
 	{
 		for (int r = 0; r < RSQAS_Run.ROWS; r++)
 			for (int c = 0; c <= r; c++)
-				if (abs(x - bd.TileX(r, c)) < RSQAS_RouteMap.STEP_X * 0.5 && z > bd.TileZ(r) - 3 && z < bd.TileZ(r) + RSQAS_RouteMap.TILE_H + 3) return RSQAS_Run.Index(r, c);
+				if (abs(x - bd.TileX(r, c)) < RSQAS_RouteMap.TILE_W * 0.5 + RSQAS_RouteMap.REACHZ && z > bd.TileZ(r, c) - RSQAS_RouteMap.REACHZ && z < bd.TileZ(r, c) + RSQAS_RouteMap.TILE_H + RSQAS_RouteMap.REACHZ) return RSQAS_Run.Index(r, c);
 		return -1;
 	}
-	// a point of the room on the board: across, up, and how far before it (room units)
+	// a point of the room on the board: across, up, and how far before its posters
 	Vector3 Flat(Vector3 p) const
 	{
 		Vector2 d = p.xy - (X, Y);
-		return ((d dot side) / SIZE, (p.z - FOOT) / SIZE, d dot face);
+		return (d dot side, p.z - FOOT, (d dot face) - FRONT);
 	}
 
 	// ONE HAND, every tic, as the memory card feels them (memcard.zs)
@@ -102,7 +103,7 @@ class RSQAS_HandBoard play
 		if (Grips(i, tip, a, v, ang)) return;
 		double into = -((v.xy) dot face);                   // how fast it goes at the board
 		int tile = a.z < 11 && a.z > -9 ? Over(a.x, a.y) : -1;
-		if (tile < 0 && freed[i] && into >= PUNCH && v.Length() < 14 && a.z < 3 + into && a.z > -9 && abs(a.x) < 152 && a.y > 0 && a.y < 221) { Smash(tip, v); return; }
+		if (tile < 0 && freed[i] && into >= PUNCH && v.Length() < 14 && a.z < 3 + into && a.z > -9 && abs(a.x) < RSQAS_RouteMap.BOARD_W * 0.5 && a.y > 0 && a.y < RSQAS_RouteMap.BOARD_H) { Smash(tip, v); return; }
 		if (tile < 0) { held[i] = 0; tileOf[i] = -1; if (a.z > 5 || a.z < -12 || Over(a.x, a.y) < 0) freed[i] = true; return; }
 		fore[tile] = max(fore[tile], 1.8 * clamp((11 - a.z) / 5, 0, 1));
 		if (a.z > 5) { freed[i] = true; held[i] = 0; return; }
@@ -134,7 +135,7 @@ class RSQAS_HandBoard play
 		words.Clear();
 		// the one shown has the white frame
 		if (at >= 0 && Head(at)) Head(at).picnum = frame;
-		if (tile >= 0 && Head(tile)) { frame = Head(tile).picnum; Head(tile).picnum = TexMan.CheckForTexture("graphics/rsqas/RQTFW.png", TexMan.Type_Any); }
+		if (tile >= 0 && Head(tile)) { frame = Head(tile).picnum; Head(tile).picnum = TexMan.CheckForTexture("graphics/rsqas/poster/RQPSFW.png", TexMan.Type_Any); }
 		at = tile;
 		if (art.holoL) art.holoL.Away(tile >= 0);
 		if (art.holoR) art.holoR.Away(tile >= 0);
@@ -244,12 +245,12 @@ class RSQAS_HandBoard play
 		bool down = players[consoleplayer].cmd.buttons & BT_USE, press = down && !usedDown;
 		usedDown = down;
 		Vector3 eye = (mo.pos.xy, players[consoleplayer].viewz);
-		if ((eye.xy - (X, Y)).Length() > 100) return;
+		if (((eye.xy - (X, Y)) dot face) > 90 || abs((eye.xy - (X, Y)) dot side) > 130) return;
 		Vector2 d = (cos(mo.angle), sin(mo.angle));
 		double toward = -(d dot face);
 		if (toward < 0.2) return;
 		double far = ((eye.xy - (X, Y)) dot face) / toward;
-		if (far < 0) return;
+		if (far < 0 || far > 130) return;
 		Vector3 p = Flat((eye.xy + d * far, eye.z - tan(mo.pitch) * far));
 		int tile = Over(p.x, p.y);
 		if (tile < 0) return;
@@ -265,21 +266,21 @@ class RSQAS_HandBoard play
 		if (!RSQAS_Run.Best(c, tm)) return;
 		for (int r = 0; r < RSQAS_Run.ROWS; r++)
 		{
-			double x = bd.TileX(r, c[r]) + 11, z = bd.TileZ(r) + RSQAS_RouteMap.TILE_H + 8.0;
-			if (r + 1 < RSQAS_Run.ROWS) { let g = bd.page.Stroke(9, x, z - 4, bd.TileX(r + 1, c[r + 1]) + 11, z - 4 + RSQAS_RouteMap.STEP_Z, 4.6, 1.8); if (g) lead.Push(g); }
+			double x = bd.TileX(r, c[r]) + 5.6, z = bd.TileZ(r, c[r]) + RSQAS_RouteMap.TILE_H + 1.4;
+			if (r + 1 < RSQAS_Run.ROWS) { let g = bd.page.Stroke(9, x, z - 1.1, bd.TileX(r + 1, c[r + 1]) + 5.6, bd.TileZ(r + 1, c[r + 1]) + RSQAS_RouteMap.TILE_H + 0.3, 7.8, 0.5); if (g) lead.Push(g); }
 			int sec = tm[r] / 35;
 			String w = String.Format("%d:%02d", sec / 60, sec % 60);
-			let g = bd.page.Flat("graphics/rsqas/RQTPACE.png", x - 13, z, 5.0, 26, 8.4); if (g) lead.Push(g);
-			double sc = min(0.32, 23.0 / (16 * w.Length()));
-			bd.page.Text(w, "W", sc, x - w.Length() * 8.0 * sc, z - 1.8, 5.4, lead);
+			let g = bd.page.Flat("graphics/rsqas/RQTPACE.png", x - 3.8, z, 8.2, 7.6, 2.3); if (g) lead.Push(g);
+			double sc = min(0.09, 6.8 / (16 * w.Length()));
+			bd.page.Text(w, "W", sc, x - w.Length() * 8.0 * sc, z - 0.45, 8.5, lead);
 		}
 	}
 
-	// ---- DOOMGUY: on the last map won, at its left end; beside the first map while none is
+	// ---- DOOMGUY: on the last map won, at its upper left corner; under the first map while none is
 	Vector2 Spot(int r) const
 	{
-		if (r < 0 || h.run.path[r] < 0) return (bd.TileX(0, 0) - 40, bd.TileZ(0) + 7);
-		return (bd.TileX(r, h.run.path[r]) - RSQAS_RouteMap.TILE_W * 0.5 - 0.5, bd.TileZ(r) + 7);
+		if (r < 0 || h.run.path[r] < 0) return (bd.TileX(0, 0) - 4, bd.TileZ(0, 0) - 9);
+		return (bd.TileX(r, h.run.path[r]) - RSQAS_RouteMap.TILE_W * 0.5 - 0.4, bd.TileZ(r, h.run.path[r]) + RSQAS_RouteMap.TILE_H - 5);
 	}
 	void Him(int t)
 	{
@@ -289,20 +290,20 @@ class RSQAS_HandBoard play
 		if (!mo) return;
 		if (!faceBack)
 		{
-			faceBack = bd.page.Flat("graphics/rsqas/RQHLY.png", 0, 0, 5.6, 18, 22);
-			faceSun = bd.page.Flat("graphics/rsqas/RQMSv00.png", 0, 0, 6.0, 16, 20);
-			faceHim = bd.page.Flat("RQST01", 0, 0, 6.4, 18, 16);
+			faceBack = bd.page.Flat("graphics/rsqas/RQHLY.png", 0, 0, 6.2, 5.4, 6.4);
+			faceSun = bd.page.Flat("graphics/rsqas/RQMSv00.png", 0, 0, 6.5, 4.8, 5.8);
+			faceHim = bd.page.Flat("RQST01", 0, 0, 6.8, 5.4, 4.8);
 			if (!faceBack || !faceSun || !faceHim) return;
 		}
 		// he comes from the map before, and hops up
 		double u = clamp((t - readyAt - 24) / 22.0, 0, 1);
 		u = u * u * (3 - 2 * u);
 		Vector2 a = Spot(r - 1), b = Spot(r), p = r >= 0 ? a + (b - a) * u : b;
-		double up = r >= 0 ? 12 * sin(180 * u) : 0;
+		double up = r >= 0 ? 6 * sin(180 * u) : 0;
 		p.y += up;
-		faceBack.SetOrigin(bd.page.At(p.x - 9, p.y + 22, 5.6 + up * 0.5), t > readyAt + 24);
-		faceSun.SetOrigin(bd.page.At(p.x, p.y + 21, 6.0 + up * 0.5), t > readyAt + 24);
-		faceHim.SetOrigin(bd.page.At(p.x, p.y + 1, 6.4 + up * 0.5), t > readyAt + 24);
+		faceBack.SetOrigin(bd.page.At(p.x - 2.7, p.y + 6.4, 6.2 + up * 0.5), t > readyAt + 24);
+		faceSun.SetOrigin(bd.page.At(p.x, p.y + 6.1, 6.5 + up * 0.5), t > readyAt + 24);
+		faceHim.SetOrigin(bd.page.At(p.x, p.y + 0.3, 6.8 + up * 0.5), t > readyAt + 24);
 		faceSun.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQMSv%02d.png", (t / 5) % 15), TexMan.Type_Any);
 		int bad = clamp((100 - mo.health) / 20, 0, 4), look = (t / 26) % 7;
 		faceHim.picnum = TexMan.CheckForTexture(going >= 0 || (u > 0 && u < 1) || (r >= 0 && t - readyAt < 110) ? String.Format("RQEVL%d", bad) : String.Format("RQST%d%d", bad, look == 2 ? 0 : look == 5 ? 2 : 1), TexMan.Type_Any);
@@ -361,24 +362,27 @@ class RSQAS_HandBoard play
 		if (!Head(tile)) return null;
 		int r, c; RowCol(tile, r, c);
 		let l = new("RSQAS_LooseTile");
-		l.Take(bd.page.At(bd.TileX(r, c), bd.TileZ(r) + 15, 0) + (face.x, face.y, 0) * sent[tile], side, face);
+		l.Take(bd.page.At(bd.TileX(r, c), bd.TileZ(r, c) + RSQAS_RouteMap.TILE_H * 0.5, 0) + (face.x, face.y, 0) * sent[tile], side, face);
 		for (int j = bd.from[tile]; j < bd.to[tile]; j++) { l.Add(bd.bits[j]); bd.bits[j] = null; }
 		bd.to[tile] = bd.from[tile]; fore[tile] = sent[tile] = 0; bd.data[tile] = null;
+		let ink = RSQAS_PosterInk.Get();
+		if (ink) ink.Give(bd.cell[tile]);                   // (what is written on it stays until the page is wanted again: three others go first)
+		bd.cell[tile] = -1;
 		return l;
 	}
 
 	void Fill()
 	{
 		if (hole < 0) return;
-		for (int k = 0; k < 2 && tried < 14 && pool.Size() > 0; k++)
+		if (tried < 14 && pool.Size() > 0)                  // (one map's lumps a tic)
 		{
 			int n = Random[rsqasrip](0, pool.Size() - 1), c, hp; bool brain;
 			String m = pool[n];
 			pool.Delete(n); tried++;
 			[c, hp, brain] = RSQAS_Handler.Scan(m);
 			if (c > 0) { seenMap.Push(m); seenHp.Push(RSQAS_Handler.Rank(m, hp, brain)); }
+			return;
 		}
-		if (tried < 14 && pool.Size() > 0) return;
 		// one of the three nearest
 		int pick = -1;
 		int which = Random[rsqasrip](0, 2);
@@ -408,21 +412,21 @@ class RSQAS_HandBoard play
 		if (players[consoleplayer].mo) { players[consoleplayer].mo.A_StartSound("rsqas/boardslap", CHAN_AUTO); players[consoleplayer].mo.A_StartSound("rsqas/boardsmash", CHAN_AUTO); }
 		Vector3 f = Flat(hit);
 		double hard = clamp(v.Length() / PUNCH, 1.0, 2.2);
-		// its sheet, in the pieces it was cut into (tools/arcade/gen_art.py shards)
+		// its sheet, in the pieces it was cut into (tools/arcade/poster_art.py)
 		for (int i = 0; i < RSQAS_Shards.Count(); i++)
 		{
 			double x, z; [x, z] = RSQAS_Shards.At(i);
 			let g = RSQAS_Shard(Actor.Spawn("RSQAS_Shard", bd.page.At(x, z, 0.3), NO_REPLACE));
 			if (!g) continue;
 			g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQSH%02d.png", i), TexMan.Type_Any);
-			g.scale = (SIZE, SIZE); g.angle = bd.page.facing;
+			g.scale = (RSQAS_Shards.DOTW, RSQAS_Shards.DOTH); g.angle = bd.page.facing;
 			g.Fly(Away(x - f.x, z - f.y, hard));
 		}
 		for (int i = 0; i < 15; i++)
 		{
 			int r, c; RowCol(i, r, c);
 			let l = Loosen(i);
-			if (l) l.Throw(Away(bd.TileX(r, c) - f.x, bd.TileZ(r) + 15 - f.y, hard) * 0.8);
+			if (l) l.Throw(Away(bd.TileX(r, c) - f.x, bd.TileZ(r, c) + RSQAS_RouteMap.TILE_H * 0.5 - f.y, hard) * 0.8);
 		}
 		for (int i = 0; i < bd.bits.Size(); i++) if (bd.bits[i]) bd.bits[i].Destroy();
 		for (int i = 0; i < lead.Size(); i++) if (lead[i]) lead[i].Destroy();
@@ -433,7 +437,7 @@ class RSQAS_HandBoard play
 	}
 	Vector3 Away(double dx, double dz, double hard)
 	{
-		double d = max(8.0, sqrt(dx * dx + dz * dz)), k = hard * (0.6 + 60.0 / (d + 22)) * FRandom[rsqasfx](0.7, 1.25);
+		double d = max(3.0, sqrt(dx * dx + dz * dz)), k = hard * (0.6 + 22.0 / (d + 8)) * FRandom[rsqasfx](0.7, 1.25);
 		return ((side * (dx / d) * k * 0.9 + face * (FRandom[rsqasfx](0.25, 0.95) * hard))     // (down and to the sides, not into his face)
 			, dz / d * k * 0.9 + FRandom[rsqasfx](0.8, 2.4));
 	}

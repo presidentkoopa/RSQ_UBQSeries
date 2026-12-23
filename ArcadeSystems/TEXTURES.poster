@@ -1,0 +1,20 @@
+// the clear sheets the posters' ink shows on (GLDEFS.poster gives each its canvas)
+Texture "RQPSK00", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK01", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK02", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK03", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK04", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK05", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK06", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK07", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK08", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK09", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK10", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK11", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK12", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK13", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK14", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK15", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK16", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK17", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK18", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }

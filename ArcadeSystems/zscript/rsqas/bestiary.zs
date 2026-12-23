@@ -529,11 +529,11 @@ class RSQAS_BestCard play
 	void Wipe() { for (int i = 0; i < pc.Size(); i++) if (pc[i]) pc[i].Destroy(); pc.Clear(); }
 }
 
-// ---- THE BINDER. 150 wide and 80 high, its middle 52 up, on the west wall. Only the open page is there: about ten pieces a card. The cards he has
+// ---- THE BINDER. 150 wide and 80 high, its middle 52 up, on the west wall behind the hockey table (it hung at y 44, where the route's posters are now, 2026-12-23). Only the open page is there: about ten pieces a card. The cards he has
 // met come first, weakest kind to toughest, each kind by its tiers; after them the ones he has not, dark.
 class RSQAS_BestiaryToy : RSQAS_Toy
 {
-	const WALLX = -446.0; const MIDY = 44.0; const TOPZ = 92.0; const HALFW = 75.0;
+	const WALLX = -446.0; const MIDY = -150.0; const TOPZ = 92.0; const HALFW = 75.0;
 	const PIXW = 0.2016129; const PIXH = 0.1680672;       // a pixel of the binder: 150 / 744, 80 / 476
 	const FULL = 12;
 	const NEARBY = 5.0;
