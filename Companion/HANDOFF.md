@@ -136,9 +136,9 @@ His word, 07:36: "non commercial personal project ... get that carnegie shit."
 2. **The animation research was NEVER RUN** (his word, 08:02: "we never sent a new lane on one"). The prompt sits unused in
    `docs/ANIMATION_BRIEF.md`. Do not wait on it or speak as if it exists. This lane picks clips from Carnegie Mellon's index.
 3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.
-4. In a fight: cover, backing off from what is too big, a reload, the muzzle flash seen. His target marked while DOWN; a voice.
-5. The slower ladder; scored standing spots. The line graph (Stage 2), so "go there" finds the way round. Leading. The break room.
-6. The 24-map sweep with all of it in (last whole one was the sprite; 22 of 24 ran with the body, fight, DOWN: no script error).
+4. **His guns as data, then Forge2's guns, a loadout, GBOVR: `docs/WEAPONS_PLAN.md`** (his word 08:15, on Vortex's weapon slot
+   system). In a fight: cover, backing off from what is too big, a reload. His target marked while DOWN; a voice.
+5. The slower ladder; scored standing spots. The line graph (Stage 2), so "go there" finds the way round. Leading. The break room. Then the 24-map sweep with all of it in (22 of 24 ran with the body, fight and DOWN: no script error).
 
 ## Rules that bind this work
 - Testing is open since 06:42 (top of this file). Say what was run. **A rig run over a minute goes in the background:** a
