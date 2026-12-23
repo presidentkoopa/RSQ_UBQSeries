@@ -564,3 +564,4 @@
   7 GUN CARDS, fixed words as one piece: "why do you turn off every fucking thing you make you idiot. bake this turn it the fuck on". BAKE IT, ON. RULE FROM THIS, HIS WORD OVER THE DOCUMENT: what he tells me to make ships ON, with its switch there to turn it off; the four of answer 6 the same.
   8 SABER, SHIELDSAW, WHIP, GRAPPLE, MELEE TELL SCORE AND VISUAL REWARDS: NOW, ALL FIVE, then back to the order at item 8.
   HOW TO ASK HIM: one short question, what he would see in his game, no working words ("cap", "search order", "listener" lost him: "all i read is ai slop jargon"). A step the order names that I would leave out is ALWAYS a card to him, never a line in a report.
+  ANSWER 4 WRITTEN, NOT BUILT, NOT RUN: SlowMo clock.zs PITCH_MASK 7 (each slowed thing asked for a playing sound every 8th tic, was every 4th), in the stepping pass and the slowing pass.

@@ -165,6 +165,10 @@ class RSQSM_Clock : EventHandler
 	private transient bool   cvSlowOwn;
 
 	const MAXSCAN = 4000;
+	// SOUND PITCH, ASKED HALF AS OFTEN (owner's answer, 2026-12-23 00:45 EST: "Ask half as often"): each slowed thing is asked
+	// whether it plays a sound every 8th tic, not every 4th. A sound begun between may play at its own pitch for up to
+	// 8 tics (about a quarter second) before it is bent. 7 here is "every 8th"; 3 was "every 4th".
+	const PITCH_MASK = 7;
 
 	static RSQSM_Clock Get() { return RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock")); }
 
@@ -1812,7 +1816,7 @@ class RSQSM_Clock : EventHandler
 			}
 			if (acts) nap[i] = 2;
 			else { nap[i] = 3; lvx[i] = a.pos.x; lvy[i] = a.pos.y; if (a.freezetics < 1) a.freezetics = 1; }
-			if (((pt + i) & 3) == 0 && a.IsActorPlayingSound(0)) Repitch(a, 1.0 - (1.0 - scale) * follow);
+			if (((pt + i) & PITCH_MASK) == 0 && a.IsActorPlayingSound(0)) Repitch(a, 1.0 - (1.0 - scale) * follow);
 		}
 	}
 	// damage, death, revival: a napping thing wakes the same tic (its new state is stretched from its first look)
@@ -1985,7 +1989,7 @@ class RSQSM_Clock : EventHandler
 			if (back) nap[i] = 0;
 			// THE PITCH EVERY 4TH TIC, SPREAD (performance 2026-12-14): each entry still every 4th tic, a quarter of them each
 			// tic, not all of them on one tic in four
-			bool doPitch = ((pt + i) & 3) == 0;
+			bool doPitch = ((pt + i) & PITCH_MASK) == 0;
 			// (FactorFor for a non-missile, inline: Refresh ran this tic already)
 			double want = a.bMISSILE ? FactorFor(a, baseSpeed[i]) : (scale >= 0.9999 ? 1.0 : (NearAPlayer(a) ? scale : 1.0));
 			double f = fac[i];
