@@ -15,6 +15,7 @@ class RSQGA_SentryOut : RSQGA_Out
 	const OPEN0 = 10;			// tics as a closed case; then two tics a frame
 	const READY = 46;			// the feet are down and the gun is to the front
 	const HEALTHY = 1000;		// Kept(): the health and this many times the head
+	const KILL_UNIT = 10000;		// ... and this many times its kills (owner 2026-12-23: "The sentry shows its kills"; it keeps the count when taken back)
 	// how far the tripod stands below (or above) its place in each of the 17 frames, printed by gadgets.py into: the head rides on it
 	static const double RISE[] = { -47.5, -47.5, -47.5, -47.5, -47.5, -43.63, -33.96, -21.4, -8.83, 0.84, 4.71, 4.63, 4.24, 3.32, 1.95, 0.61, 0 };
 	static const double REACH[] = { 1500, 1800, 250, 420 };		// by head
@@ -25,6 +26,7 @@ class RSQGA_SentryOut : RSQGA_Out
 	int kind;					// the head on it
 	bool loaner;				// it came with a head, on a tripod of its own: taken back it is that head again
 	int serial;					// which sentry a hand touched (hand.zs)
+	int kills, killsShown;		// what it has killed; the number RSQ VisualRewards holds over it (Count)
 	double aimYaw, aimPitch, spin, turned;
 	int fireAt, flashTill, volley;
 	transient SpriteID sprGun, sprPod, sprFlame, sprShock;	// the four heads' pictures, looked up once (the engine searches its whole list of names at each ask)
@@ -44,11 +46,13 @@ class RSQGA_SentryOut : RSQGA_Out
 	}
 
 	override class<RSQGA_Tool> Tool() { if (loaner) return RSQGA_Head.Of(kind); return "RSQGA_SentryGun"; }
-	override int Kept() { return health + (loaner ? 0 : kind * HEALTHY); }
+	override int Kept() { return health + (loaner ? 0 : kind * HEALTHY) + kills * KILL_UNIT; }
 	override bool MayTake() { return health > 0 && age >= READY; }
 	override void Begin(int had)
 	{
 		if (had <= 0) return;
+		kills = had / KILL_UNIT;
+		had = had % KILL_UNIT;
 		if (had >= HEALTHY) kind = clamp(had / HEALTHY, 0, 3);
 		if (had % HEALTHY > 0) health = min(had % HEALTHY, Default.health);
 	}
@@ -109,7 +113,8 @@ class RSQGA_SentryOut : RSQGA_Out
 		if (health <= 0) return;
 		if (age == OPEN0) A_StartSound("rsqga/arm", CHAN_BODY);
 		if (age == OPEN0 + 20) A_StartSound("rsqga/ready", CHAN_BODY);
-		if (tracer) { Aggro(tracer); tracer = null; }		// what its round hit, told back by RSQ Ballistics (RSQGA_Handler.TrueBullet)
+		if (tracer) { Struck(tracer); tracer = null; }		// what its round hit, told back by RSQ Ballistics (RSQGA_Handler.TrueBullet)
+		if (kills != killsShown) Count();
 		if (age >= READY) Think();
 		Parts();
 		if (health < 90 && (level.maptime & 7) == 0)
@@ -161,6 +166,22 @@ class RSQGA_SentryOut : RSQGA_Out
 		return hit;
 	}
 	Actor Whose() { return target ? target : Actor(self); }
+	// something of this sentry's has just struck v: a kill is counted, or it may turn on the sentry
+	void Struck(Actor v) { if (!v) return; if (v.health <= 0) { if (v.bIsMonster) kills++; } else Aggro(v); }
+	// THE NUMBER OVER IT: its kills, held there by RSQ VisualRewards (its "word.hold", asked by name; without that mod nothing is shown)
+	void Count()
+	{
+		let it = RSQGA_Lookup.Find("RSQVR_Service");
+		Service sv = null;
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSQVR_Service') { sv = s; break; }
+		if (sv)
+		{
+			if (killsShown > 0) sv.GetInt("word.clear", String.Format("%d", killsShown), 0, 0, self);
+			if (kills > 0) sv.GetInt("word.hold", String.Format("%d", kills), 0xFFD040, 0.6, self);
+		}
+		killsShown = kills;
+	}
 	// it was hit from here: two in three turn on the sentry instead of on you (owner 2026-12-23: "2 in 3 go for the sentry"; it was one in three)
 	void Aggro(Actor v) { if (v && v.bIsMonster && v.health > 0 && !v.bNOTARGETSWITCH && random[RSQGA_Shot](0, 2) != 0) v.target = self; }
 
@@ -198,7 +219,7 @@ class RSQGA_SentryOut : RSQGA_Out
 		Vector3 dr = Dir(yaw, aimPitch - 9);
 		let m = Spawn("RSQGA_Rocket", pos + (0, 0, PIVOT) + dr * 22, ALLOW_REPLACE);
 		if (!m) return;
-		m.target = Whose(); m.tracer = foe; m.angle = yaw; m.pitch = aimPitch - 9; m.vel = dr * m.speed;
+		m.target = Whose(); m.master = self; m.tracer = foe; m.angle = yaw; m.pitch = aimPitch - 9; m.vel = dr * m.speed;
 		A_StartSound("rsqga/rocket", CHAN_WEAPON, CHANF_OVERLAP, 0.8);
 	}
 
@@ -211,37 +232,74 @@ class RSQGA_SentryOut : RSQGA_Out
 		double far = Line(yaw, pit, REACH[2], tr) ? tr.Distance : REACH[2];
 		RSQGA_Flame.Fly(pos + (0, 0, PIVOT), Dir(yaw, pit), far);
 		if (level.maptime % 6 > 1) return;
-		// everything in the cone, six times a second
-		Array<Actor> hit;
+		// everything in the cone, six times a second. FLAME SETS THINGS OFF BIGGER (owner 2026-12-23): a mine of ours or a barrel in it goes up
+		// with half as much again (COOK; the number is Claude's)
+		Array<Actor> hit, toCook;
 		let it = BlockThingsIterator.Create(self, REACH[2]);
 		while (it.Next())
 		{
 			let m = it.thing;
-			if (!Hostile(m) || abs(DeltaAngle(aimYaw, AngleTo(m))) > 17 || !Sees(m, REACH[2])) continue;
+			if (!m || abs(DeltaAngle(aimYaw, AngleTo(m))) > 17) continue;
+			if (m is "RSQGA_MineOut" || (m is "ExplosiveBarrel" && m.health > 0)) { if (Sees(m, REACH[2])) toCook.Push(m); continue; }
+			if (!Hostile(m) || !Sees(m, REACH[2])) continue;
 			hit.Push(m);
+		}
+		for (int i = 0; i < toCook.Size(); i++)
+		{
+			let c = toCook[i];
+			if (!c) continue;
+			let mine = RSQGA_MineOut(c);
+			if (mine) { mine.Cook(self); continue; }
+			// a barrel: its own blast, by its own death, and one of ours on top of it
+			Vector3 at = c.pos + (0, 0, c.height * 0.5);
+			c.DamageMobj(self, Whose(), c.health + 10, 'Fire', DMG_THRUSTLESS, aimYaw);
+			RSQGA_Boom.Go(self, at, Whose(), 64, 96, 1.0, self);
 		}
 		for (int i = 0; i < hit.Size(); i++)
 		{
 			let m = hit[i];
 			if (!m) continue;
 			m.DamageMobj(self, Whose(), random[RSQGA_Shot](4, 8), 'Fire', DMG_THRUSTLESS, aimYaw);
-			if (m && m.health > 0) { RSQGA_Burn.Light(m, Whose()); Aggro(m); }
+			if (m && m.health > 0) RSQGA_Burn.Light(m, Whose(), self);
+			Struck(m);
 		}
 	}
 
+	// SHOCK. It jumps from the first to two more near it and stops them short. And (owner 2026-12-23):
+	//   SHOCK RUNS ACROSS WATER   one of them standing in water or slime: every monster standing in liquid within POOL_REACH of it takes the last jump's
+	//                             hit too (Wet: the floor's own terrain says it is a liquid)
+	//   MITES CARRY THE SHOCK     a swarm's mites near any of the arcs are charged for a while (RSQGA_Handler.Charge; swarm.zs)
+	const POOL_REACH = 320.0;			// (Claude's number)
+	const POOL_MOST = 12;
+	static bool Wet(Actor m)
+	{
+		if (!m || m.pos.z > m.floorz + 1) return false;
+		let td = m.GetFloorTerrain();
+		return td && td.IsLiquid;
+	}
+	// stopped short: its own pain, held most of a second
+	static void Stun(Actor m)
+	{
+		if (!m || m.health <= 0 || m.bBOSS) return;
+		State p = m.FindState("Pain");
+		if (p) { m.SetState(p); if (m && m.tics >= 0) m.tics = max(m.tics, 24); }
+	}
 	void Shock()
 	{
 		flashTill = level.maptime + 6;
 		A_StartSound("rsqga/shock", CHAN_WEAPON, CHANF_OVERLAP);
 		Vector3 from = pos + (0, 0, PIVOT) + Dir(aimYaw, aimPitch) * 16;
-		Actor had0 = null, had1 = null;
+		Array<Actor> had;
 		Actor m = foe;
+		Actor inWater = null;
 		for (int i = 0; i < 3 && m; i++)
 		{
-			if (i == 0) had0 = m; else had1 = m;
+			had.Push(m);
 			Vector3 to = m.pos + (0, 0, m.height * 0.6);
 			Arc(from, to);
+			RSQGA_Handler.Charge(from, to);
 			from = to;
+			if (!inWater && Wet(m)) inWater = m;
 			// the next: the nearest within 190 of this one that it has not had
 			Actor nx = null;
 			double best = 190;
@@ -251,21 +309,40 @@ class RSQGA_SentryOut : RSQGA_Out
 				while (it.Next())
 				{
 					let q = it.thing;
-					if (q == had0 || q == had1 || !Hostile(q)) continue;
+					if (!Hostile(q)) continue;
+					int k = had.Find(q);
+					if (k < had.Size()) continue;
 					double dd = m.Distance3D(q);
 					if (dd >= best || !m.CheckSight(q, SF_IGNOREVISIBILITY)) continue;
 					best = dd; nx = q;
 				}
 			}
 			m.DamageMobj(self, Whose(), 26 - i * 6, 'Electric', DMG_THRUSTLESS, aimYaw);
-			if (m && m.health > 0 && !m.bBOSS)
-			{
-				// a short stun: its own pain, held most of a second
-				State p = m.FindState("Pain");
-				if (p) { m.SetState(p); if (m && m.tics >= 0) m.tics = max(m.tics, 24); }
-			}
-			if (m) Aggro(m);
+			Stun(m);
+			Struck(m);
 			m = nx;
+		}
+		if (!inWater) return;
+		// the pool: asked first, hurt after
+		Array<Actor> pool;
+		let it = BlockThingsIterator.Create(inWater, POOL_REACH);
+		while (it.Next() && pool.Size() < POOL_MOST)
+		{
+			let q = it.thing;
+			if (!Hostile(q) || !Wet(q) || inWater.Distance2D(q) > POOL_REACH) continue;
+			int k = had.Find(q);
+			if (k < had.Size()) continue;
+			pool.Push(q);
+		}
+		Vector3 wp = inWater.pos + (0, 0, 6);
+		for (int i = 0; i < pool.Size(); i++)
+		{
+			let q = pool[i];
+			if (!q) continue;
+			Arc(wp, q.pos + (0, 0, 6));
+			q.DamageMobj(self, Whose(), 14, 'Electric', DMG_THRUSTLESS, aimYaw);
+			Stun(q);
+			Struck(q);
 		}
 	}
 	// lightning between two points: sparks along a broken line
@@ -386,7 +463,7 @@ class RSQGA_Tracer : Actor
 		if (!v) return;
 		v.DamageMobj(by, owner, dmg, 'Bullet', 0, yaw);
 		let s = RSQGA_SentryOut(by);
-		if (s) { s.Aggro(v); return; }
+		if (s) { s.Struck(v); return; }
 		let c = RSQGA_Companion(by);
 		if (c) c.Drawn(v);
 	}
@@ -449,7 +526,7 @@ class RSQGA_Rocket : Actor
 		QGAR A 1;
 		Loop;
 	Death:
-		TNT1 A 0 { RSQGA_Boom.Go(self, pos, target, 62, 120, 0.8); }
+		TNT1 A 0 { RSQGA_Boom.Go(self, pos, target, 62, 120, 0.8, RSQGA_SentryOut(master)); }
 		TNT1 A 1;
 		Stop;
 	}
@@ -490,9 +567,10 @@ class RSQGA_Flame : Actor
 class RSQGA_Burn : Actor
 {
 	int left;
+	RSQGA_SentryOut lit;		// the sentry whose flame it is: a monster that burns to death is its kill
 	Default { RenderStyle "Add"; Alpha 0.8; Scale 1.2; +NOINTERACTION +NOBLOCKMAP +BRIGHT +DONTSPLASH +FORCEXYBILLBOARD }
 	States { Spawn: QGAU ABCD 3; Loop; }
-	static void Light(Actor who, Actor by)
+	static void Light(Actor who, Actor by, RSQGA_SentryOut from = null)
 	{
 		let h = RSQGA_Handler.Get();
 		if (!h || !who) return;
@@ -500,11 +578,11 @@ class RSQGA_Burn : Actor
 		{
 			let b = h.burns[i];
 			if (!b || b.bDestroyed) { h.burns.Delete(i); continue; }
-			if (b.master == who) { b.left = 105; return; }
+			if (b.master == who) { b.left = 105; if (from) b.lit = from; return; }
 		}
 		let b = RSQGA_Burn(Actor.Spawn("RSQGA_Burn", who.pos, NO_REPLACE));
 		if (!b) return;
-		b.master = who; b.target = by; b.left = 105; h.burns.Push(b);
+		b.master = who; b.target = by; b.lit = from; b.left = 105; h.burns.Push(b);
 	}
 	override void Tick()
 	{
@@ -512,6 +590,10 @@ class RSQGA_Burn : Actor
 		if (bDestroyed || IsFrozen()) return;
 		if (!master || master.health <= 0 || --left <= 0) { Destroy(); return; }
 		SetOrigin(master.pos + (0, 0, master.height * 0.35), true);
-		if (left % 15 == 0) master.DamageMobj(self, target, 4, 'Fire', DMG_THRUSTLESS | DMG_NO_PAIN);
+		if (left % 15 == 0)
+		{
+			master.DamageMobj(self, target, 4, 'Fire', DMG_THRUSTLESS | DMG_NO_PAIN);
+			if (lit && master && master.health <= 0 && master.bIsMonster) lit.kills++;
+		}
 	}
 }

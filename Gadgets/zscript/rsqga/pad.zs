@@ -104,7 +104,11 @@ class RSQGA_PadOut : RSQGA_Out
 		while (it.Next())
 		{
 			let t = it.thing;
-			if (!t || t == self || t.bNOTELEPORT || !On(t)) continue;
+			if (!t || t == self) continue;
+			// GADGETS GO THROUGH THE PAD DOOR (owner 2026-12-23): a tool of ours in flight, any but a pad
+			let o = RSQGA_Out(t);
+			if (o) { if (o.flying && !(o is "RSQGA_PadOut") && On(o) && !Came(o)) go.Push(o); continue; }
+			if (t.bNOTELEPORT || !On(t)) continue;
 			if (t.bMissile || t.health <= 0 || !(t.player || t.bIsMonster) || Came(t)) continue;
 			go.Push(t);
 		}
@@ -123,7 +127,7 @@ class RSQGA_PadOut : RSQGA_Out
 	void Pass(Actor t)
 	{
 		Vector3 to = twin.pos;
-		if (t.bMissile)
+		if (t.bMissile || t is "RSQGA_Out")
 		{
 			// a missile keeps its place over the pad, its height and its way: it flies on out of the other as it flew into this one
 			Vector3 off = level.Vec3Diff(pos, t.pos);

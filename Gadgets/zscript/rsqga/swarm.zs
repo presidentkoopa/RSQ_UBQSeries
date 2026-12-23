@@ -8,6 +8,7 @@ class RSQGA_SwarmOut : RSQGA_Out
 	enum EPhase { PH_AIR, PH_OPEN, PH_HOME, PH_WAIT, PH_LIE };
 	int phase, since, homed;
 	Array<Actor> prey;
+	Array<RSQGA_Mite> mites;		// its eight, for the shock that charges them (RSQGA_Handler.Charge)
 
 	Default
 	{
@@ -28,6 +29,8 @@ class RSQGA_SwarmOut : RSQGA_Out
 		flying = false; bMissile = false; bNoGravity = true; vel = (0, 0, 0);
 		if (pos.z < floorz + 24) SetOrigin((pos.x, pos.y, min(floorz + 24, ceilingz - 12)), true);
 		Go(PH_OPEN);
+		let hh = RSQGA_Handler.Get();
+		if (hh) hh.swarms.Push(self);
 		A_StartSound("rsqga/burst", CHAN_BODY);
 		Ring(0xFF5040, 16, 5, 0, 5);
 		GoHunt();
@@ -36,6 +39,7 @@ class RSQGA_SwarmOut : RSQGA_Out
 			let m = RSQGA_Mite(Spawn("RSQGA_Mite", pos, NO_REPLACE));
 			if (!m) { homed++; continue; }
 			m.ball = self; m.target = target; m.no = i;
+			mites.Push(m);
 			double a = 360.0 * i / MITES;
 			m.vel = (cos(a) * 9, sin(a) * 9, frandom[RSQGA_Shot](1, 6));
 		}
@@ -98,6 +102,7 @@ class RSQGA_Mite : Actor
 {
 	RSQGA_SwarmOut ball;
 	int no, biteAt, turnAt;
+	int chargedTill;			// MITES CARRY THE SHOCK (owner 2026-12-23): it flew by a shock head's arc, and until this tic its bite shocks too
 	Actor prey;
 	Default { Radius 3; Height 4; +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +BRIGHT +INTERPOLATEANGLES; Obituary "%o was cut to ribbons by %k's swarmers."; }
 	States { Spawn: QGAO A -1; Stop; }
@@ -107,6 +112,7 @@ class RSQGA_Mite : Actor
 		if (bDestroyed || IsFrozen()) return;
 		if (!ball || ball.bDestroyed || GetAge() > 420) { Destroy(); return; }
 		roll += 47;
+		if (level.maptime < chargedTill && ((level.maptime + no) & 3) == 0) A_SpawnParticle(0xBFE8FF, SPF_FULLBRIGHT, 5, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, -1, -0.4);
 		bool home = ball.phase != RSQGA_SwarmOut.PH_OPEN;
 		if (home) prey = null;
 		else if (!prey || prey.health <= 0 || level.maptime >= turnAt)
@@ -130,6 +136,13 @@ class RSQGA_Mite : Actor
 		if (!m.bNOBLOOD && !m.bINVULNERABLE) m.SpawnBlood(pos, angle + 180, dmg);
 		A_StartSound("rsqga/slice", CHAN_BODY, 0, 0.5);
 		m.DamageMobj(self, target, dmg, 'None', DMG_THRUSTLESS, angle);
+		if (level.maptime < chargedTill && m && m.health > 0)
+		{
+			// the shock's last jump (14) and its stop, and a spark where it bit
+			m.DamageMobj(self, target, 14, 'Electric', DMG_THRUSTLESS, angle);
+			RSQGA_SentryOut.Stun(m);
+			for (int k = 0; k < 6; k++) A_SpawnParticle((k & 1) ? 0xBFE8FF : 0x5AA0FF, SPF_FULLBRIGHT, 7, 5, 0, frandom[RSQGA_Fx](-6, 6), frandom[RSQGA_Fx](-6, 6), frandom[RSQGA_Fx](-6, 6), 0, 0, 0, 0, 0, 0, 1.0, -1, -0.5);
+		}
 		vel = (cos(angle + 150 + no * 8) * 8, sin(angle + 150 + no * 8) * 8, 3);		// off it, and round again
 	}
 }

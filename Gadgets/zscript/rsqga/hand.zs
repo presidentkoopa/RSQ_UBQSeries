@@ -23,6 +23,7 @@ class RSQGA_Handler : EventHandler
 	Vector3 startAt[MAXPLAYERS];	// where each came into the map
 	Array<Actor> gated;				// what the player's own shots go through (Watch)
 	Array<RSQGA_Burn> burns;
+	Array<RSQGA_SwarmOut> swarms;		// the balls that have opened (swarm.zs): whose mites a shock may charge
 	Array<RSQGA_Casing> shells;		// the shells lying about, oldest first (sentry.zs RSQGA_Casing)
 	RSQGA_Gate gateA, gateB;
 	int serials;
@@ -50,6 +51,30 @@ class RSQGA_Handler : EventHandler
 		bool went = sv.GetInt("truebullet", "Bullet", dmg, 2400.0, card) > 0;
 		card.Destroy();
 		return went;
+	}
+	// MITES CARRY THE SHOCK: every mite within CHARGE_NEAR of the arc from a to b is charged for CHARGE_TICS (both Claude's numbers)
+	const CHARGE_NEAR = 48.0;
+	const CHARGE_TICS = 105;
+	static void Charge(Vector3 a, Vector3 b)
+	{
+		let h = Get();
+		if (!h || h.swarms.Size() == 0) return;
+		Vector3 ab = level.Vec3Diff(a, b);
+		double l2 = ab dot ab;
+		for (int i = h.swarms.Size() - 1; i >= 0; i--)
+		{
+			let sw = h.swarms[i];
+			if (!sw || sw.bDestroyed || sw.phase > RSQGA_SwarmOut.PH_HOME) { h.swarms.Delete(i); continue; }
+			for (int j = 0; j < sw.mites.Size(); j++)
+			{
+				let m = sw.mites[j];
+				if (!m || m.bDestroyed) continue;
+				Vector3 am = level.Vec3Diff(a, m.pos);
+				double t = 0;
+				if (l2 > 0.01) t = clamp((am dot ab) / l2, 0.0, 1.0);
+				if ((am - ab * t).Length() < CHARGE_NEAR) m.chargedTill = level.maptime + CHARGE_TICS;
+			}
+		}
 	}
 	static clearscope bool OwnShot(Actor inflictor, Actor source) { return source && source.player && !Ours(inflictor); }
 
@@ -274,8 +299,9 @@ class RSQGA_Handler : EventHandler
 			{
 				// the tripod is the carried sentry's: it keeps the health that sentry had (it came back whole), and the head it wore comes to your
 				// pockets, or lies at your feet when they are full of that head (it was lost)
-				class<RSQGA_Tool> hc = RSQGA_Head.Of(clamp(g.keep / RSQGA_SentryOut.HEALTHY, 0, 3));
-				had = g.keep % RSQGA_SentryOut.HEALTHY;
+				int kept = g.keep % RSQGA_SentryOut.KILL_UNIT;
+				class<RSQGA_Tool> hc = RSQGA_Head.Of(clamp(kept / RSQGA_SentryOut.HEALTHY, 0, 3));
+				had = kept % RSQGA_SentryOut.HEALTHY + (g.keep / RSQGA_SentryOut.KILL_UNIT) * RSQGA_SentryOut.KILL_UNIT;		// its health and its kills
 				g.Spend();
 				if (!Give(pmo, hc)) Actor.Spawn(hc, pmo.pos, ALLOW_REPLACE);
 				g.keep = 0;

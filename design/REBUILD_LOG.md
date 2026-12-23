@@ -767,3 +767,15 @@ His card answer: "Yes" (one copy watches the hands and tells the others; each mo
    STAMPED (python3 tools/core/stamp.py) into Grenade, Gadgets, FlashFlare, ShieldSaw, QuestSaber, DistanceGrab, Melee; the one settings line in six of them put back through each mod's keeper, in that file only (what tools/cvkeep/keep_all.py does to a whole mod). stamp.py --check: every copy matches its master.
    NOT TOUCHED: weaponsets/WoS_Reloaded and GNRC_Reloaded. stamp.py keeps them, and BD22 VR Reloaded (RSVR) and BrutalWolf Reloaded (RSQBW) in their own repos, on tools/core/throw_template_old.zs (the master as it was) through OLD_THROW_PREFIXES. An old copy has no keeper, is in nobody's list and reads for itself: in his load order BD22 VR Reloaded's copy still reads, beside the one reader.
    CHANGED FOR THE PLAYER, to look at: the hands' history is one now, so a Forget by any mod (a thing put into a hand) forgets that hand for every mod.
+
+## 2026-12-23 11:20 UTC  RSQ GADGETS: THE FOUR COMBOS AND THE SENTRY'S KILL COUNT. WRITTEN, NOT BUILT, NOT RUN
+
+His card answers: combos, all four; kill feedback "The sentry shows its kills,consider getting the sentry a branch in GunBonsai, long term, not now"; attacks "does the start fight card from the code you read ring a bell? no? big surprise."; build "keep writing, no builds, stop when wrign is caught up".
+LESSON: I pitched attack events as a new system with an alarm and a timer. RSQ Miniboss's Start Fight card is that system already (the meter, the gold card on the off wrist, the fight he calls in when he is ready), and I had worked in that mod the same night. Look for what the series already has before proposing a thing.
+   SHOCK RUNS ACROSS WATER (sentry.zs Shock, Wet, Stun, POOL_REACH 320, POOL_MOST 12: my numbers): one of the three it jumps to standing in liquid (the floor's terrain): every monster standing in liquid within reach takes the last jump's 14 and its stop.
+   FLAME SETS THINGS OFF BIGGER (sentry.zs Flame; mine.zs Cook): a mine of ours in the cone goes up at once at half as much again (195 over 278); a barrel is killed (its own blast) with a blast of ours on top (64 over 96). My numbers.
+   GADGETS GO THROUGH THE PAD DOOR (pad.zs Door, Pass): any tool of ours in flight but a pad.
+   MITES CARRY THE SHOCK (hand.zs Charge, swarms; swarm.zs mites, chargedTill): mites within 48 of a shock arc are charged 105 tics; a charged bite adds 14 Electric and the stop. My numbers.
+   THE SENTRY'S KILLS (sentry.zs kills, Struck, Count, KILL_UNIT; out.zs Boom.Go's last argument; RSQGA_Burn.lit): counted from the gun head (both ways of its shot), the missile's blast, the flame, the burning, the shock and its pool, a cooked-off barrel. Kept in the tool's number when it is taken back (times 10000, over the health and the head). Shown as RSQ VisualRewards' held word over it.
+   FOR LATER, HIS WORDS, NOT NOW: a Gun Bonsai branch for the sentry.
+   WRITING IS CAUGHT UP. Nothing is built or run. Left for his word: what Gadgets adds to the Start Fight card's fight; the sentry pictures both ways (needs packs); building and checking everything written since 23:38 of 12-22.

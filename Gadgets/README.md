@@ -16,7 +16,7 @@ Things you hold, throw and put down: a sentry gun and its heads, a hologram deco
 
 | Tool | What it does |
 |---|---|
-| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. With RSQ Ballistics, its gun head's shots are True Bullets: rounds you can see fly, with holes and dust (the switch is RSQ Ballistics' True Bullets). Without it they hit at once. 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you. Your own shots hit it and hurt it |
+| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. With RSQ Ballistics, its gun head's shots are True Bullets: rounds you can see fly, with holes and dust (the switch is RSQ Ballistics' True Bullets). Without it they hit at once. 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you. Your own shots hit it and hurt it. With RSQ VisualRewards a number over it counts its kills, and it keeps the count when you take it back |
 | Missile, Flame, Shock and Gun Head | Touch one to a standing sentry, or pull the trigger near one, and it changes heads; the old head comes back to you. Put on a bare floor, a head uses the tripod of a sentry you carry, or brings its own |
 | Holo Decoy | Monsters within 1200 that see it go for it. 60 seconds in all; off does not count |
 | Shield | A wall for 35 seconds, green to red. It stops monsters and their shots. Yours go through. Thrown, its wall faces the way you threw it |
@@ -25,6 +25,15 @@ Things you hold, throw and put down: a sentry gun and its heads, a hologram deco
 | Spring Mine | Waits for a monster, jumps up and blows. A friend takes a tenth of it |
 | Swarmers | Eight mites hunt for six seconds, then the ball flies back. Catch it, or it drops at your feet. Ten seconds to recharge |
 | Beacon | Calls one marine who stays with you. With RSQ Ballistics his rifle fires True Bullets, as the sentry's gun head does. Your own shots hit him and hurt him |
+
+**Together:**
+
+| This | With this | Gives |
+|---|---|---|
+| Shock head | A monster standing in water or slime | The arc runs to every monster standing in liquid near it |
+| Flame head | A spring mine or a barrel in its fire | It goes up at once, half as big again |
+| A mine, a decoy, the swarm ball, a sentry's case, a shield, thrown | Two teleporter pads | It flies into one pad and out of the other |
+| Swarmers | A shock head's arc | Mites that fly by it are charged for three seconds: their bites shock and stop what they bite |
 
 A sentry, a mine or a shield left behind when you leave a map is gone. The decoy, the pad and the ball come with you.
 

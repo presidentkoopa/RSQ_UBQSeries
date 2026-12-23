@@ -15,6 +15,14 @@ class RSQGA_MineOut : RSQGA_Out
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Mine"; }
 	override bool MayTake() { return leap == 0; }
 	override void Landed() { A_StartSound("rsqga/arm", CHAN_BODY); }
+	// FLAME SETS THINGS OFF BIGGER (owner 2026-12-23): caught in a sentry's flame it goes up at once, half as much again (130 over 185 is its own)
+	void Cook(RSQGA_SentryOut by)
+	{
+		if (bDestroyed) return;
+		RSQGA_Boom.Go(self, pos + (0, 0, 30), target, 195, 278, 1.9, by);
+		Ring(0xFFB050, 32, 12, 30, 7);
+		Destroy();
+	}
 	override void Work()
 	{
 		if (leap > 0)			// C-H: its dome is on the way up (one model; gadgets.py `mine`)

@@ -145,7 +145,7 @@ class RSQGA_Boom : Actor
 	Default { RenderStyle "Add"; +NOINTERACTION +NOBLOCKMAP +BRIGHT +FORCEXYBILLBOARD }
 	States { Spawn: QGAX ABCDEF 3; Stop; }
 
-	static void Go(Actor from, Vector3 at, Actor by, int damage, double reach, double size = 1.0)
+	static void Go(Actor from, Vector3 at, Actor by, int damage, double reach, double size = 1.0, RSQGA_SentryOut sentry = null)
 	{
 		let b = Actor.Spawn("RSQGA_Boom", at, NO_REPLACE);
 		if (!b) return;
@@ -167,6 +167,11 @@ class RSQGA_Boom : Actor
 			hit.Push(m); share.Push((1 - 0.75 * far / reach) * (RSQGA_Handler.Friend(m) ? 0.1 : 1.0));
 		}
 		for (int i = 0; i < hit.Size(); i++)
-			if (hit[i]) hit[i].DamageMobj(b, by ? by : Actor(b), max(1, int(damage * share[i])), 'Explosive', DMG_EXPLOSION, VectorAngle(hit[i].pos.x - at.x, hit[i].pos.y - at.y));
+		{
+			let v = hit[i];
+			if (!v) continue;
+			v.DamageMobj(b, by ? by : Actor(b), max(1, int(damage * share[i])), 'Explosive', DMG_EXPLOSION, VectorAngle(v.pos.x - at.x, v.pos.y - at.y));
+			if (sentry && v && v.health <= 0 && v.bIsMonster && !RSQGA_Handler.Friend(v)) sentry.kills++;		// (its missile's or its cooked-off barrel's kill)
+		}
 	}
 }
