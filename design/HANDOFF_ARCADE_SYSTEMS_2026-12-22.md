@@ -7,7 +7,55 @@ and what is left. The blow-by-blow history is `HANDOFF_ARCADE_SYSTEMS_2026-12-21
 7 Art and maps: what makes what · 8 Words · 9 With other mods · 10 Art that failed · 11 Traps · 12 The rig · 13 What is proven and what is not ·
 14 What is left · 15 The two days · 16 First message for the new lane
 
+## 0. Since this was written (2026-12-22, 23:50). It wins over what is below
+
+**His orders of 22:53 to 23:33, and what was done.** He then forbade all launching and testing (23:33), and cleared compiling only (23:43): everything marked NOT RUN compiles without errors on QuestZDoom 17.3, alone and with the UAC rifle, and has not been played.
+
+| What | Where | State |
+|---|---|---|
+| RADIO and ARCADE ROUTE off the title, STAFF ROLL on it | `mainmenu.zs`, `rollmenu.zs` | ran on the rig |
+| The menu opened over a game could not be left: B and the menu button close it, the boot page never comes over a game | `mainmenu.zs` | ran on the rig |
+| The raised stand is gone, the floor is flat | `mkroom.py`, `memcard.zs` | ran on the rig |
+| His marine picture, breathing | `tools/arcade/title_marine.py`, `graphics/rsqas/title/` | the still ran; the breathing NOT RUN |
+| DOOM ARCADE, version under it, TOTAL MAPS, CREDITS 01, RS DOOM SERIES 20XX, the sky faded out above his hips | `mainmenu.zs` | NOT RUN |
+| Map packs' maps first; the games' own only fill in; boss maps last; `MapList` sorted by name (old seeds give other routes) | `handler.zs` IsStock, Rank, Draw | NOT RUN |
+| Punching bag, crane, air hockey, gun bench, drinks machine, cabinet, couch | `toys.zs`, `tools/arcade/props.py` | NOT RUN |
+| Password | `pass.zs` | NOT RUN |
+
+- The bench asks a gun's own pack about attachments through `ForgeBenchService` (`places`, `on`, `next`: top of `RSQAS_BenchToy`). The UAC rifle pack he sent was given
+  one; Forge 2's kit (`forge2/kit/items.zs`) still needs the same few lines so that every set it makes has it.
+- **The weapon sets are off limits** (23:50: "don't fuick with the weapon sets they're all going in the trash"). No finishes, no attachments, no bench work for them.
+- He plays it himself and does not want to be told what is untested over and over. Say it once.
+
 ---
+
+
+## 0b. THE BREAK ROOM, BAR AND ARENA (2026-12-23, 00:00 to 02:30). It wins over everything about furniture below
+
+His words: forge it from photographs, DOOM ARCADE neon, years of dirt; a bar, chairs, a register; LUCKY CLAW; a bestiary; bets on two monsters; real air hockey with two
+monsters at it; neon glassware; plants, couches, tables, lamps; a big half-octagon arena off the bar with a crowd up into the dark; pool with a cue the monsters hold;
+people who come back (three imps in shifts, the drunk). The shared layout, his words beside the numbers: `design/arcade_systems/BARROOM.md`.
+
+**All three mods load clean on QuestZDoom 17.3** (2026-12-23 02:46: scripts compile, alone and beside RSQ Score and RSQ Monsters). **None of it has been run in a map.**
+
+| What | Script (`ArcadeSystems/zscript/rsqas/`) | Models, art, sounds (`tools/arcade/`) |
+|---|---|---|
+| Air hockey | `hockey.zs` | `forge/airhockey.py`, `forge/neon.py` (the livery) |
+| LUCKY CLAW | `claw.zs` | `forge/crane.py` |
+| The bar, drinks, bartender, shop | `bar.zs` | `forge/bar.py`, `forge/bar_print.py`, `bar_art.py` |
+| Lounge, jukebox, table game | `lounge.zs` (the list at its top moves things) | `forge/lounge.py`, `forge/lounge_print.py` |
+| Pool | `pool.zs` | `forge/lounge.py` pool, poolkit; `lounge_print.py` kit |
+| The arena, bets, screens, camera souls | `arena.zs` | `room_arena.py`, `arena_art.py`, `rectmap.py` P() |
+| Who is here tonight | `cast.zs` | |
+| Bestiary | `bestiary.zs` | `bestiary_art.py` |
+| Sounds, ambience | `ambience.zs`, `SNDINFO.room` | `room_sounds.py` |
+
+- **Forging:** shapes and bakes run in his Blender through the bridge (`forge/pc.py`: put it at `scripts\hk_forge.py`, the rest in `work\forge\f2_hk`), then here: `print`, `age`
+  (`grime.py`), `into`, `glow.py` (light maps, `GLDEFS.neon`), `modeldef.py`. Stills: `roomshot.py`, `shots.py`, `show.py`. His pictures go to `Desktop\break_room_renders`.
+- **The shaders** (`shaders/rsqas/`): `neon.fp` (tubes hum and stutter, veins climb, light spills), `drink.fp`, `well.fp` (the table with no bottom), `tablegame.fp`.
+- `tools/arcade/props.py` still makes the drinks machine, the old cabinet, the gun bench and the pads out of boxes. He hates boxes; he will build arcade cabinets later.
+- **Words:** the board says RETURNING CHAMP and CHALLENGER (his, 02:29); everything a player reads is in WORDS.txt.
+- **RSQ Gadgets** (`Gadgets/`, new): eleven tools and the Beacon's marine with his UAC rifle. **RSQ Wheel**: an items ring (`wr_items`).
 
 ## 1. Where it is
 
@@ -24,7 +72,7 @@ and what is left. The blow-by-blow history is `HANDOFF_ARCADE_SYSTEMS_2026-12-21
   `presidentkoopa/RSQ_EngineSurvey`; look there before guessing.
 - Needs no other mod. Works beside the rest of the series.
 - The old branches `arcade-systems` and `arcade-staff-roll` were merged and deleted. Work from `main`.
-- **It has never been in a headset.** Every "works" below means on the rig.
+- **He plays it** (2026-12-22 22:38). Never tell him it is untested in a headset. "Works" below means what was checked on the rig.
 
 ## 2. His rulings
 
@@ -309,7 +357,7 @@ bodies in 28 looks; the radio's touch, both knobs, next maps, a music mod that s
 series packs, no errors.
 
 **Not proven, by anyone:**
-- **A headset.** Sizes, reach, how thin lines look, the frame rate on a Quest. A two-map room is about 2,000 pieces. If it is slow, the plans on the boards go first
+- Sizes, reach, how thin lines look, the frame rate on a Quest: he plays it, but his findings are not written down here. A two-map room is about 2,000 pieces. If it is slow, the plans on the boards go first
   (the holograms show the same maps), but that is his call.
 - How hard a real arm must swing. `FAST` and `PUNCH` in `memcard.zs` and `handboard.zs` are guesses.
 - **The real SynthDoom, Yamaha and Cosmic Horror files.** Only stand-ins with matching names were used.

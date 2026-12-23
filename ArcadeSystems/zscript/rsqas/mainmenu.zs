@@ -1,7 +1,7 @@
 // RSQ_ArcadeSystems -- THE TITLE SCREEN: our own main menu, drawn over the title map (maps/TITLEMAP.wad).
 // The owner's layout (2026-12-21, the mock-up he was shown and his choice of rows at 20:02): the scene on the left
 // falling to pure black on the right, the game's name in the thin letters over one white line, the rows on the black
-// side with a solid block cursor. The title screen says RADIANT SILVERGUN ("DROP THE WORD QUEST", 19:49).
+// side with a solid block cursor. The title screen says DOOM ARCADE (owner 2026-12-22 23:24; it said RADIANT SILVERGUN).
 // Nothing here blinks or flashes: letters type in once, the chosen row slides out, the cursor is a solid block.
 //
 // The screen is one flat panel in the headset, taller than wide (4.0 : 4.5), so everything is laid out on an 800 x 900
@@ -9,11 +9,11 @@
 // alphabet, RQTSnnn the small one, nnn the ASCII code.
 // Nothing stands in the black half (owner 20:24: no monster there).
 //
-// THE ROWS. GAME START is Doom's own New Game (class, episode, skill). ARCADE ROUTE and TRAINING ROOM jump straight to
-// the skill question for their episode, found by name in the game's own episode list, so they work whatever else is
-// loaded; TRAINING ROOM shows only when RSQ Controls (its map's home) is loaded. MEMORY CARD is the load screen. RANKING
-// opens the table of the best five routes (RSQAS_RankMenu below; tally.zs fills it). RADIO is not built yet: it
-// shows dim and the cursor passes over it.
+// THE ROWS. GAME START is Doom's own New Game (class, episode, skill); Arcade Route is one of its episodes, so it has no row of
+// its own (owner 2026-12-22 22:53: "they're the same thing"). TRAINING ROOM jumps straight to the skill question for its episode,
+// found by name in the game's own episode list; it shows only when RSQ Controls (its map's home) is loaded. MEMORY CARD is the
+// load screen. RANKING opens the table of the best five routes (RSQAS_RankMenu below; tally.zs fills it). STAFF ROLL plays the
+// credits (rollmenu.zs); it stands where RADIO did (same message: "take radio off of title, put Staff Roll on there").
 class RSQAS_MainMenu : ListMenu
 {
 	const PW = 800.0;
@@ -22,8 +22,10 @@ class RSQAS_MainMenu : ListMenu
 	const ROW_Y = 644.0;
 	const ROW_H = 29.0;
 	const SLIDE_OUT = 14.0;
+	// the marine: his pictures' left and top, and their size; how many there are to a breath, and tics each (tools/arcade/title_marine.py)
+	const HIM_X = -10.0; const HIM_Y = 56.0; const HIM_K = 0.82; const HIM_N = 48; const HIM_TICS = 3;
 
-	enum ERow { R_START, R_ROUTE, R_TRAIN, R_CARD, R_RADIO, R_RANK, R_OPTION };
+	enum ERow { R_START, R_TRAIN, R_CARD, R_PASS, R_ROLL, R_RANK, R_OPTION };
 
 	Array<String> label;
 	Array<int> kind;
@@ -31,7 +33,7 @@ class RSQAS_MainMenu : ListMenu
 	int sel;
 	int age;			// tics since the menu opened: the type-in runs on it
 	double slide[16];	// each row's slide, eased
-	int routeEp, trainEp, mapCount;
+	int trainEp, mapCount;
 	bool boot;			// the boot screen runs first, once a session (render 54)
 	RSQAS_Session session;
 	const BOOT_END = 120;	// tics the boot screen holds
@@ -42,19 +44,18 @@ class RSQAS_MainMenu : ListMenu
 		Super.Init(parent, desc);
 		DontDim = true;
 		DontBlur = true;
-		routeEp = FindEpisode("Arcade Route");
 		trainEp = FindEpisode("RSQ Arcade Tutorial");
 		Add("GAME START", R_START, true);
-		Add("ARCADE ROUTE", R_ROUTE, true);
 		if (trainEp >= 0) Add("TRAINING ROOM", R_TRAIN, true);
 		Add("MEMORY CARD", R_CARD, true);
-		Add("RADIO", R_RADIO, false);
+		Add("PASSWORD", R_PASS, true);
+		Add("STAFF ROLL", R_ROLL, true);
 		Add("RANKING", R_RANK, true);
 		Add("OPTION", R_OPTION, true);
 		sel = (desc && desc.mSelectedItem >= 0 && desc.mSelectedItem < label.Size() && live[desc.mSelectedItem]) ? desc.mSelectedItem : 0;
 		mapCount = CountMaps();
 		session = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
-		boot = session && !session.booted;
+		boot = session && !session.booted && gamestate == GS_TITLELEVEL;		// (never over a game: it takes every press while it stands)
 		if (!boot) age = 200;		// the name types in once a session, after the boot screen
 	}
 
@@ -129,15 +130,29 @@ class RSQAS_MainMenu : ListMenu
 			MenuSound("menu/choose");
 			int k = kind[sel];
 			if (k == R_START) Menu.SetMenu('PlayerclassMenu');
-			else if (k == R_ROUTE) { if (routeEp >= 0) Menu.SetMenu('Skillmenu', routeEp); else Menu.SetMenu('PlayerclassMenu'); }
 			else if (k == R_TRAIN) Menu.SetMenu('Skillmenu', trainEp);
 			else if (k == R_CARD) Menu.SetMenu('LoadGameMenu');
+			else if (k == R_PASS) Menu.SetMenu('RSQAS_Password');
+			else if (k == R_ROLL) Menu.SetMenu('RSQAS_StaffRoll');
 			else if (k == R_RANK) Menu.SetMenu('RSQAS_Ranking');
 			else if (k == R_OPTION) Menu.SetMenu('OptionsMenu');
 			return true;
 		}
-		if (mkey == MKEY_Back) return true;		// the title screen is the bottom of the stack: nothing to go back to
+		if (mkey == MKEY_Back)
+		{
+			// over a game, back returns to it. On the title there is nothing to go back to. (It was swallowed in both, and a player who
+			// opened the menu in a game could not leave it.)
+			return gamestate == GS_LEVEL ? Super.MenuEvent(mkey, fromcontroller) : true;
+		}
 		return Super.MenuEvent(mkey, fromcontroller);
+	}
+
+	// The headset's menu button comes as a raw Escape, which this engine's menus do not answer: the button that opened the menu
+	// over a game closes it too.
+	override bool OnInputEvent(InputEvent ev)
+	{
+		if (ev.Type == InputEvent.Type_KeyDown && ev.KeyScan == InputEvent.Key_Escape && gamestate == GS_LEVEL) return MenuEvent(MKEY_Back, true);
+		return Super.OnInputEvent(ev);
 	}
 
 	// One line in the thin letters. big: the game's name alphabet. n: letters typed so far (-1 all).
@@ -170,9 +185,9 @@ class RSQAS_MainMenu : ListMenu
 	{
 		Txt(s, x + 4, y + 4, true, Color(255, 96, 72, 168), typed);
 		Txt(s, x, y, true, Color(255, 255, 255, 255), typed);
-		// SILVER in the gun's own light
-		int a = s.IndexOf("SILVER");
-		if (a >= 0 && typed > a) Txt("SILVER", x + a * 42.0, y, true, Color(255, 190, 236, 255), min(6, typed - a));
+		// the second word in the light SILVER had
+		int a = s.IndexOf(" ") + 1;
+		if (a > 0 && typed > a) Txt(s.Mid(a), x + a * 42.0, y, true, Color(255, 190, 236, 255), typed - a);
 	}
 
 	// THE BOOT SCREEN (render 54): the off-white page, the coin going into the cartridge, the series' name typed in.
@@ -187,14 +202,26 @@ class RSQAS_MainMenu : ListMenu
 		if (tx.IsValid())
 			Screen.DrawTexture(tx, false, 290, 290 + (1 - ma) * 10, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true,
 				DTA_DestWidthF, 220.0, DTA_DestHeightF, 153.0, DTA_Alpha, ma);
-		String s = "UBQ SERIES";
+		String s = "RS DOOM SERIES";
 		Txt(s, 400 - s.Length() * 21.0 * 0.5, 500, false, Color(255, 58, 58, 66), clamp((age - 30) / 3, 0, s.Length()));
-		if (age > 68) Txt("2026", 400 - 42, 552, false, Color(255, 58, 58, 66));
+		if (age > 68) Txt("20XX", 400 - 42, 552, false, Color(255, 58, 58, 66));
 	}
 
 	override void Drawer()
 	{
 		if (boot) { DrawBoot(); return; }
+
+		// On the title only: over a game this menu shows the game. The sky goes dark before its edge at the marine's hips, then the
+		// marine: the owner's picture, breathing.
+		if (gamestate == GS_TITLELEVEL)
+		{
+			int y0 = int(230 * Screen.GetHeight() / PH), y1 = int(455 * Screen.GetHeight() / PH), ys = max(2, (y1 - y0) / 64);
+			for (int y = y0; y < y1; y += ys)
+				Screen.Dim(Color(255, 0, 0, 0), double(y + ys - y0) / (y1 - y0), 0, y, Screen.GetWidth(), min(ys, y1 - y));
+			Screen.Dim(Color(255, 0, 0, 0), 1.0, 0, y1, Screen.GetWidth(), Screen.GetHeight() - y1);
+			let him = TexMan.CheckForTexture(String.Format("graphics/rsqas/title/RQTM%02d.png", (age / HIM_TICS) % HIM_N), TexMan.Type_Any);
+			if (him.IsValid()) Screen.DrawTexture(him, false, HIM_X, HIM_Y, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, 590 * HIM_K, DTA_DestHeightF, 720 * HIM_K);
+		}
 
 		// the scene falls to black on the right
 		int x0 = int(470 * Screen.GetWidth() / PW), x1 = int(600 * Screen.GetWidth() / PW), step = max(2, (x1 - x0) / 48);
@@ -203,14 +230,13 @@ class RSQAS_MainMenu : ListMenu
 		Screen.Dim(Color(255, 0, 0, 0), 1.0, x1, 0, Screen.GetWidth() - x1, Screen.GetHeight());
 
 		// the name types in, then the line is drawn under it from the left
-		String name = "RADIANT SILVERGUN";
+		String name = "DOOM ARCADE";
 		Shadowed(name, 36, 522, min(name.Length(), age / 2));
 		double ln = clamp((age - 34) / 14.0, 0, 1);
 		Box(0, 596, PW * ln, 3, Color(255, 255, 255, 255));
 		if (ln < 1) return;
 
-		Txt("DOOM ARCADE VR", 36, 612, false, Color(255, 255, 176, 64));
-		Txt("VER 2.83", PW - 36, 612, false, Color(255, 255, 96, 72), -1, true);
+		Txt("VER 2.83", 36, 612, false, Color(255, 255, 96, 72));
 
 		for (int i = 0; i < label.Size(); i++)
 		{
@@ -225,8 +251,8 @@ class RSQAS_MainMenu : ListMenu
 			else Txt(label[i], x, y, false, live[i] ? Color(255, 150, 150, 160) : Color(255, 70, 70, 78));
 		}
 
-		Txt(String.Format("MAPS %04d", mapCount), 36, 860, false, Color(255, 255, 255, 255));
-		Txt("CREDITS 00", PW - 36, 860, false, Color(255, 255, 208, 64), -1, true);
+		Txt(String.Format("TOTAL MAPS: %04d", mapCount), 36, 860, false, Color(255, 255, 255, 255));
+		Txt("CREDITS 01", PW - 36, 860, false, Color(255, 255, 208, 64), -1, true);
 	}
 }
 

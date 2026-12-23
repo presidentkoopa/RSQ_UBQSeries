@@ -10240,6 +10240,94 @@ class RSQGC_SideStates : Weapon
 		WZEB K -1;
 		WZEB L -1;
 		Stop;
+	W00:
+		WZEC A -1;
+		WZEC B -1;
+		WZEC C -1;
+		WZEC D -1;
+		WZEC E -1;
+		WZEC F -1;
+		WZEC G -1;
+		WZEC H -1;
+		WZEC I -1;
+		Stop;
+	W01:
+		WZED A -1;
+		WZED B -1;
+		WZED C -1;
+		WZED D -1;
+		WZED E -1;
+		WZED F -1;
+		WZED G -1;
+		WZED H -1;
+		WZED I -1;
+		Stop;
+	W02:
+		WZEE A -1;
+		WZEE B -1;
+		WZEE C -1;
+		WZEE D -1;
+		WZEE E -1;
+		WZEE F -1;
+		WZEE G -1;
+		WZEE H -1;
+		WZEE I -1;
+		Stop;
+	W03:
+		WZEF A -1;
+		WZEF B -1;
+		WZEF C -1;
+		WZEF D -1;
+		WZEF E -1;
+		WZEF F -1;
+		WZEF G -1;
+		WZEF H -1;
+		WZEF I -1;
+		Stop;
+	W10:
+		WZEG A -1;
+		WZEG B -1;
+		WZEG C -1;
+		WZEG D -1;
+		WZEG E -1;
+		WZEG F -1;
+		WZEG G -1;
+		WZEG H -1;
+		WZEG I -1;
+		Stop;
+	W11:
+		WZEH A -1;
+		WZEH B -1;
+		WZEH C -1;
+		WZEH D -1;
+		WZEH E -1;
+		WZEH F -1;
+		WZEH G -1;
+		WZEH H -1;
+		WZEH I -1;
+		Stop;
+	W12:
+		WZEI A -1;
+		WZEI B -1;
+		WZEI C -1;
+		WZEI D -1;
+		WZEI E -1;
+		WZEI F -1;
+		WZEI G -1;
+		WZEI H -1;
+		WZEI I -1;
+		Stop;
+	W13:
+		WZEJ A -1;
+		WZEJ B -1;
+		WZEJ C -1;
+		WZEJ D -1;
+		WZEJ E -1;
+		WZEJ F -1;
+		WZEJ G -1;
+		WZEJ H -1;
+		WZEJ I -1;
+		Stop;
 	}
 
 	private static State Walk(State s, int n) { for (int i = 0; i < n && s; i++) s = s.NextState; return s; }
@@ -10585,6 +10673,39 @@ class RSQGC_SideStates : Weapon
 	{
 		if (row < 0 || row >= ROWS || fam < 0 || fam > 3) return 0;
 		return RSQGC_SideStates.ROW_Y[row * 4 + fam];
+	}
+	// THE FIXED WORDS, ONE PIECE EACH (tools/gen_side.py WORDS): which baked word this text at this unit is, or -1
+	static int WordAt(String s, int u0)
+	{
+		if (u0 == 0 && s == "MAG") return 0;
+		if (u0 == 0 && s == "AMMO") return 1;
+		if (u0 == 0 && s == "RELOAD") return 2;
+		if (u0 == 11 && s == "RESERVE") return 3;
+		if (u0 == 0 && s == "LAUNCHER") return 4;
+		if (u0 == 0 && s == "GOLD") return 5;
+		if (u0 == 0 && s == "MODE") return 6;
+		if (u0 == 0 && s == "GRENADES") return 7;
+		if (u0 == 0 && s == "KILLS") return 8;
+		return -1;
+	}
+	// set 0 small Quest, 1 small PCVR; the word's number from WordAt
+	static State Word(int set, int fam, int wi)
+	{
+		if (set < 0 || set > 1 || fam < 0 || fam > 3 || wi < 0 || wi >= 9) return null;
+		let d = GetDefaultByType("RSQGC_SideStates");
+		State st = null;
+		switch (set * 4 + fam)
+		{
+		case 0: st = d.FindState("W00"); break;
+		case 1: st = d.FindState("W01"); break;
+		case 2: st = d.FindState("W02"); break;
+		case 3: st = d.FindState("W03"); break;
+		case 4: st = d.FindState("W10"); break;
+		case 5: st = d.FindState("W11"); break;
+		case 6: st = d.FindState("W12"); break;
+		case 7: st = d.FindState("W13"); break;
+		}
+		return Walk(st, wi);
 	}
 	static State Panel(int fam, int hi)
 	{

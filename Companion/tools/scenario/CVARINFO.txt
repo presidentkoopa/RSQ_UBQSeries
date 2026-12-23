@@ -1,0 +1,4 @@
+// RSQ Companion scenario tests. TEST ONLY, never ships.
+server string rsqco_scn = "";      // door, lock, tele, ledge, lift
+server int rsqco_scn_skip = 0;     // take the candidate after this many
+server bool rsqco_scn_plan = false;  // only say which line would be used

@@ -82,7 +82,7 @@ class RSQMB_VRFin : EventHandler
 	// ---- events -----------------------------------------------------------------------------------------------------
 	override void WorldLoaded(WorldEvent e) { debug = (rsqmb_debug ? 1 : 0) != 0; }
 
-	override void WorldThingDied(WorldEvent e)
+	void MbDied(WorldEvent e)        // called by RSQMB_Handler.WorldThingDied, the mod's one death hook (handler.zs)
 	{
 		let a = e.Thing;
 		if (!a || !a.bIsMonster || !GuardOn()) return;
@@ -92,7 +92,7 @@ class RSQMB_VRFin : EventHandler
 		dTr.Push(a.Translation); dTic.Push(level.maptime);
 	}
 
-	override void WorldThingDamaged(WorldEvent e)
+	void MbDamaged(WorldEvent e)     // called by RSQMB_Handler.WorldThingDamaged, the mod's one damage hook (handler.zs)
 	{
 		let v = e.Thing;
 		if (!v || !On() || !v.bIsMonster || v.bBOSS) return;

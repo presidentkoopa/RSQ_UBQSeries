@@ -31,6 +31,7 @@ IF I SAY FIX IT:
 - For the wrist, show me pictures of it bent every way before it goes in a pack.
 
 RULES:
+- You do not have something (a file, the pack I am playing, anything): ASK ME and STOP. The question is the last thing you do until I answer. Two sessions told me and kept working "meanwhile". That is not stopping.
 - A file is missing (doom2.wad, a wad, a mod, a pack): STOP and tell me. Do nothing until I answer. No stand-in, no Freedoom, no work meanwhile. My doom2.wad is under E:\DOOMWork.
 - Never say "fixed" or "done" off the test rig. Say "ran on the rig, not in a headset". Only my headset counts.
 - If something has a limit, tell me before you build it, not after.

@@ -216,6 +216,8 @@ OptionMenu "RSQTHP_Options"
 	StaticText "HP Bars", 1
 	// tip: Health bars over every monster you hit.
 	Option "HP Bars", "rsqthp_on", "OnOff"
+	// tip: Health bar pieces are kept and reused instead of made new for each hurt monster. Looks the same.
+	Option "Reuse Bar Parts", "rsqthp_part_pool", "OnOff", "rsqthp_on"
 	// tip: The bars' colors, colorblind schemes included.
 	Option "Bar Colors", "rsqthp_scheme", "RSQTHP_Schemes"
 	// tip: How big the health bars are.
@@ -249,10 +251,14 @@ OptionMenu "RSQTHP_Test"
 	Option "Kill Rewards", "rsqgb_kr_enabled", "OnOff"
 	// tip: How many bits a kill throws.
 	Option "Bits per Kill", "rsqgb_kr_amount", "RSQ_KRAmounts"
+	// tip: The most bits one death throws. Past it each bit is worth several and drawn bigger: the same reward, fewer objects.
+	Option "Most Bits a Death", "rsqgb_kr_maxbits", "RSQ_KRMaxBits"
 	// tip: Bits within this many meters fly to you (0 is off).
 	Slider "Bits Fly to Me", "rsqgb_kr_magnet", 0.0, 4.0, 0.5, 1
 	// tip: Bits glow, sparkle as they fly to you and pop when you pick them up.
 	Option "Bit Sparkle", "rsqvr_kr_sparkle", "OnOff"
+	// tip: Reward bits lying still are looked at a few times a second, not every tic. They still glow and fly to you.
+	Option "Resting Bits Sleep", "rsqvr_kr_nap", "OnOff"
 	// tip: The LEVEL UP band when you gain a level.
 	Option "Player Level Up", "rsqthp_lvl", "OnOff"
 	// tip: A tag off the gun when a weapon gains a level.
@@ -273,6 +279,8 @@ OptionMenu "RSQTHP_Test"
 	Option "Tier Icons", "rsqthp_tiericons", "OnOff"
 	// tip: A bar only over the monster a gun points at.
 	Option "Only Where I Aim", "rsqthp_aimed", "OnOff"
+	// tip: A bar only over what you aim at, what you hit or what hit you in the last 5 seconds, and Bosses, champions and marked monsters.
+	Option "Only What I Fight", "rsqthp_attention", "OnOff"
 	// tip: What your hit took off stays lit half a second, then drains.
 	Option "Damage Chunk", "rsqthp_chunk", "OnOff"
 	// tip: Friendly monsters get a blue bar.
@@ -491,6 +499,12 @@ OptionMenu "TopHPBars_Settings"
 
 // KILL REWARDS' choices (the owner, 2026-11-02: "the menu I do not understand"); moved from RSQ Gun Bonsai VR with Kill
 // Rewards on 2026-11-03. Its rows are on the one page above; SoM's raw numbers on Test and Debug, so nothing is lost.
+OptionValue "RSQ_KRMaxBits"
+{
+	100, "100"
+	40, "40"
+}
+
 OptionValue "RSQ_KRAmounts"
 {
 	0, "$RSQ_MENU_KR_FEW"

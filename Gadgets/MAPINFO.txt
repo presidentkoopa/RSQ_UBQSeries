@@ -1,0 +1,6 @@
+// RSQ Gadgets -- MAPINFO. RSQGA_Handler: both hands, what is put down and thrown, the gate (hand.zs). RSQGA_Drops: what monsters and maps leave
+// (drops.zs). RSQGA_CompanionHandler: the Beacon's marine (companion.zs). RSQGA_ThrowSampler (static): the hands every tic for the throw (throw.zs).
+GameInfo
+{
+	AddEventHandlers = "RSQGA_Handler", "RSQGA_Drops", "RSQGA_CompanionHandler", "RSQGA_ThrowSampler"
+}

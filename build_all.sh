@@ -95,10 +95,16 @@ rm -f "$OUT/RSQ_Wheel.pk3"
 zip -q -r -X "$OUT/RSQ_Wheel.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF MENUDEF.txt SNDINFO.txt MODELDEF.txt TEXTURES.txt WRPALS.txt WRFONTS.txt CREDITS.txt README.md zscript sounds models sprites graphics
 echo "built pk3/RSQ_Wheel.pk3"
 
+# Gadgets: eleven tools and the Beacon's marine (2026-12-23); its explicit include list (tools/ stays out).
+cd "$HUB/Gadgets"
+rm -f "$OUT/RSQ_Gadgets.pk3"
+zip -q -r -X "$OUT/RSQ_Gadgets.pk3" zscript.txt MAPINFO.txt CVARINFO.txt CVARINFO.companion MENUDEF.txt KEYCONF.txt SNDINFO.txt SNDINFO.companion MODELDEF.txt MODELDEF.companion GLDEFS.txt TEXTURES.txt CREDITS.txt README.md zscript models sprites sounds graphics
+echo "built pk3/RSQ_Gadgets.pk3"
+
 # GunCards: the cards on the guns (moved out of Wheel 2026-10-31); its explicit include list (tools/ stays out).
 cd "$HUB/GunCards"
 rm -f "$OUT/RSQ_GunCards.pk3"
-zip -q -r -X "$OUT/RSQ_GunCards.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF.txt MENUDEF.txt MODELDEF.txt TEXTURES.txt GLDEFS.txt VOXELDEF.txt CREDITS.txt README.md language.rstips zscript models sprites graphics voxels shaders
+zip -q -r -X "$OUT/RSQ_GunCards.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF.txt MENUDEF.txt MODELDEF.txt TEXTURES.txt GLDEFS.txt VOXELDEF.txt CREDITS.txt README.md language.rstips zscript models sprites graphics graphics voxels shaders
 echo "built pk3/RSQ_GunCards.pk3"
 # (Gun Cards' off-hand small card on another pack's guns ships in that pack: BD22 VR Reloaded, RSQ Grenade; 2026-11-16,
 # GunCards/tools/gen_modelcard.py. The RSQ_GunCards_<pack>.pk3 bridges are gone.)
@@ -143,6 +149,12 @@ rm -f "$OUT/RSQ_Controls.pk3"
 zip -q -r -X "$OUT/RSQ_Controls.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt README.md CREDITS.txt VOXELDEF.txt zscript maps voxels sprites textures flats
 echo "built pk3/RSQ_Controls.pk3"
 
+# Companion: a second marine in RSQ Avatar's body (2026-12-23); its explicit include list (tools/ and docs/ stay out).
+cd "$HUB/Companion"
+rm -f "$OUT/RSQ_Companion.pk3"
+zip -q -r -X "$OUT/RSQ_Companion.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt MODELDEF.txt MODELDEF.gun RQCMOVES.txt CREDITS.txt README.md language.rstips zscript models sprites graphics
+echo "built pk3/RSQ_Companion.pk3"
+
 # Arcade Systems: its own build.sh checks every word a player reads (tools/arcade/words.py), then packs
 sh "$HUB/ArcadeSystems/build.sh" && mv "$HUB/ArcadeSystems/RSQ_ArcadeSystems.pk3" "$OUT/RSQ_ArcadeSystems.pk3"
 
@@ -159,7 +171,7 @@ echo "built pk3/RSQ_Graveyard.pk3"
 OUT="$OUT" sh "$HUB/Ballistics/build.sh"
 
 # RSQ_GunBonsaiVR (the Gun Bonsai Offhand VR patch): everything but the build script, notes, the old readme.txt, tools and git files (its build.ps1).
-# Needs Gun Bonsai 0.10.6 (ToxicFrog, not included) loaded just before it.
+# Gun Bonsai 0.10.6 (ToxicFrog) is in the folder: one mod, loaded alone.
 cd "$HUB/GunBonsaiOffhandVR"
 rm -f "$OUT/RSQ_GunBonsaiVR.pk3"
 zip -q -r -X "$OUT/RSQ_GunBonsaiVR.pk3" . -x '.git*' 'build.ps1' 'NOTES.md' 'readme.txt' 'tools/*' 'docs/*' '*.pk3'

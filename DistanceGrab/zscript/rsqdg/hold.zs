@@ -206,7 +206,8 @@ class RSQDG_Hold : EventHandler
 			if (a.Radius > thin) a.A_SetSize(thin, a.Height);
 		}
 
-		held[hand] = a;
+		held[hand] = a; restClean = false;
+		TellHeld(hand);
 		frozen[hand] = false;
 		worldHeld[hand] = false;
 		palmWait[hand] = 0;
@@ -313,6 +314,7 @@ class RSQDG_Hold : EventHandler
 	private void Forget(int hand)
 	{
 		held[hand] = null;
+		TellHeld(hand);
 		palmWait[hand] = 0;
 		lateAt[hand] = 0;
 		SwingForget(hand);
@@ -668,7 +670,7 @@ class RSQDG_Hold : EventHandler
 		sag[h] = heavy * amount * (3.0 + swing * 4.0) / RSQDG_Reach.PIXELSTRETCH;
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		let p = players[consoleplayer];
 		if (!p || !p.mo) { DropAll(); return; }
@@ -687,10 +689,13 @@ class RSQDG_Hold : EventHandler
 
 		let aim = RSQDG_Aim.Get();
 		bool good = aim && aim.PoseGood();
+		ShieldWatch();   // the missile list, begun when a carry begins and emptied when the last one ends
 
 		for (int h = 0; h < 2; h++)
 		{
 			Actor a = held[h];
+			if ((level.maptime % 35) == 3) toldOnce[h] = false;   // said again once a second (TellHeld)
+			TellHeld(h);
 			if (!a) { Forget(h); continue; }
 
 			// GOT UP, or GOT TAKEN: an Arch-Vile raised it, or something put
@@ -1082,11 +1087,59 @@ class RSQDG_Hold : EventHandler
 	// every missile spawned -- 0.7 ms a tic measured on the rig; now pruned at most once a tic. ShieldTick still skips a
 	// dead or non-missile entry itself.)
 	private transient int pruneTic;
+	// ONLY WHILE SOMETHING IS CARRIED (2026-12-22, design/codereads/DistanceGrab.md step 4): every missile anyone fired was
+	// written down all map long, for a shield that is rarely up. Now none is while both hands are empty; the tic a carry
+	// begins the map's missiles are looked for once (ShieldWatch, in the order they were born, as the list had them), so a
+	// shot already on its way when the barrel is picked up is stopped as before. The list is emptied when the last carry ends.
+	private transient bool shieldWas;
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		if (!e.Thing || !e.Thing.bMISSILE) return;
+		if (!held[0] && !held[1]) return;
 		if (flying.Size() >= 64 && pruneTic != level.maptime) { pruneTic = level.maptime; PruneFlying(); }
 		flying.Push(e.Thing);
+	}
+	// ASLEEP (aim.zs ONE HANDLER): both hands empty. The tick then came down to: the missile list emptied when the last
+	// carry ended, both hands' leftovers forgotten, the burden token looked for. The first two are done once after a
+	// carry (restClean; a new hold takes it back), the token only while there may be one: Heavy Slows You on, one given
+	// at the last look, or not looked yet since a load (the report: "looked for in your inventory, though Heavy Slows
+	// You is off").
+	private transient bool restClean, burdenKnown, burdenHad;
+	bool DgResting() const { return !held[0] && !held[1]; }
+	void DgQuiet(PlayerPawn pmo, PlayerInfo p)
+	{
+		if (!restClean) { ShieldWatch(); Forget(0); Forget(1); PruneFlying(); restClean = true; }
+		if ((level.maptime % 35) == 3) { toldOnce[0] = false; toldOnce[1] = false; TellHeld(0); TellHeld(1); }
+		if (!burdenKnown || burdenHad || RSQDG_Reach.Flag("rsqdg_heavy", p, false)) UpdateBurden(pmo, p);
+	}
+
+	// HAND STATE TOLD BY ITS OWNER (work order item 2; codereads/Melee.md step 2: "Distance Grab ... say when a hand is
+	// busy; Melee keeps it"). RSQ Melee asked by name, for each hand each tic, what this mod's hand carries ("hold.thing",
+	// "hold.full"). It is TOLD now, when it changes: at a take, when a hand is forgotten, and once a second again (a load
+	// puts Melee's copy back to "not known", and then it asks as before until it is told). By name, as it asked: with
+	// no RSQ Melee, or an older one, the words go nowhere. The console player's hands only, as the answers were.
+	private transient Actor toldHeld[2];
+	private transient bool toldOnce[2];
+	private void TellHeld(int hand)
+	{
+		if (hand != 0 && hand != 1) return;
+		if (toldOnce[hand] && toldHeld[hand] == held[hand]) return;
+		toldOnce[hand] = true; toldHeld[hand] = held[hand];
+		let it = RSQDG_Lookup.Find("RSQML_Service");
+		Service s;
+		while (s = it.Next()) s.GetInt("told.hold", "", hand, 0, held[hand]);
+	}
+
+	private void ShieldWatch()
+	{
+		bool now = held[0] || held[1];
+		if (now == shieldWas) return;
+		shieldWas = now;
+		flying.Clear();
+		if (!now) return;
+		let it = ThinkerIterator.Create('Actor');
+		Actor m;
+		while (m = Actor(it.Next())) if (m.bMISSILE) flying.Push(m);
 	}
 	private void PruneFlying()
 	{
@@ -1145,6 +1198,7 @@ class RSQDG_Hold : EventHandler
 	// from anywhere never works in VR. Given and taken HERE, every tic, by the
 	// thing that knows what is held: a flag set in one place and cleared in
 	// another is the bug that outlives the session.
+	private transient RSQDG_Bag burdenBag;
 	private void UpdateBurden(PlayerPawn pmo, PlayerInfo p)
 	{
 		double factor = 1.0;
@@ -1156,7 +1210,12 @@ class RSQDG_Hold : EventHandler
 			factor = 1.0 / (1.0 + CarriedKg() / ref);
 		}
 
-		let tok = RSQDG_Burden(pmo.FindInventory("RSQDG_Burden"));
+		// (2026-12-22: the token was looked for in his whole inventory every tic, though Heavy Slows You is off as shipped
+		// and he rarely has one. RSQDG_Bag keeps the engine's answer until something is added or a second has gone: bag.zs)
+		if (!burdenBag) burdenBag = new('RSQDG_Bag');
+		burdenBag.Open(pmo, 1);
+		let tok = RSQDG_Burden(burdenBag.Find(0, 'RSQDG_Burden'));
+		burdenKnown = true; burdenHad = false;
 		if (factor > 0.99)
 		{
 			if (tok) tok.Destroy();
@@ -1167,6 +1226,7 @@ class RSQDG_Hold : EventHandler
 			tok = RSQDG_Burden(pmo.GiveInventoryType("RSQDG_Burden"));
 			if (!tok) return;
 		}
+		burdenHad = true;
 		tok.factor = factor;
 	}
 
@@ -1178,8 +1238,8 @@ class RSQDG_Hold : EventHandler
 		if (tok) tok.Destroy();
 	}
 
-	override void WorldLoaded(WorldEvent e) { if (e.IsSaveGame) return; DropAll(); TakeBurden(); }   // a load keeps its carry (as throw.zs)
-	override void WorldUnloaded(WorldEvent e) { DropAll(); TakeBurden(); }
+	void DgLoaded(WorldEvent e) { if (e.IsSaveGame) return; DropAll(); TakeBurden(); }   // a load keeps its carry (as throw.zs)
+	void DgUnloaded(WorldEvent e) { DropAll(); TakeBurden(); }
 }
 
 // The slowdown itself. Nothing but a number the hold handler writes. Undroppable,

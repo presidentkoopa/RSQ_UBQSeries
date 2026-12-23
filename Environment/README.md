@@ -10,6 +10,8 @@ or a bad day) at its own time (dawn, day, dusk or night), with animated skies an
 and goes in fronts and follows your fight. Three parts, each with its own switch, built from seven community mods that the
 series used to load separately (FancyWorld v2, Universal Ambience, Ambient Decorations, Universal Rain and Snow v3,
 MTO Liquids, OpenWindows and LiveReverb). Doom II's 30th-anniversary palette comes with it as an optional color grade.
+Two more small ones are built in since 2026-12-22: Subtlelights (smaller, softer lights on Doom's own shots, torches, lamps
+and pickups) and Bloom Boost (bright things glow more).
 
 <a name="how-to-play"></a>
 ## How to play
@@ -47,6 +49,8 @@ Nothing to press: it plays around you. Every row is a switch or a slider on the 
 | Stand in a room that RSQ Glow In The Dark colors, under open sky | The rain and its splashes take half the room's glow color; a strike flares the room it hits and rolls a wave from it | RSQ Glow In The Dark |
 | Press Go Outside, then Lightning Now, Meteor Now, Hellfire Now, Whirl Now, Tear the Sky, or Dawn, Day, Dusk, Night (Test and Debug, Try It Now) | You are taken to the map's biggest open-sky area; that strike, whirl or tear happens ahead of you now; the day jumps to that time and eases over. Hold Storm Level (same page) shows a place's peak without waiting | |
 | Turn on the 30th Anniversary Palette | The whole view is graded to Doom II's 30th-anniversary palette, as strongly as Palette Strength says | 30th Anniversary Palette: On (default Off) |
+| Move a Bloom Boost slider off its default (Test and Debug) | Bright things glow more or less: the glow is taken from a picture with more or less contrast, the rest of the view stays as it was | Bloom Boost: On (default) and Engine Bloom: On |
+| Look at a torch, a lamp, a key, a rocket or a plasma shot of Doom's own | Its light is smaller and fades with distance (Subtlelights). Things Brutal Doom and other mods replace keep those mods' lights | Always; it has no switch, as Subtlelights had none |
 | Go into slow motion | The world's sounds drop in pitch and the pops thin out | RSQ SlowMo |
 | Fight a Boss | The world's sounds duck under the fight | RSQ Miniboss |
 
@@ -77,6 +81,8 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Liquid Splashes | On | Whatever falls into water, nukage, blood, slime or lava splashes. MObreck's MTO Liquids, with Heretic's splash. |
 | Open Windows | On | Climb through windows and other openings with nothing in them. Monsters that were kept out stay out. Off shuts them again at once. |
 | 30th Anniversary Palette | Off | Doom II's 30th-anniversary palette over the whole view. Costs a little on Quest while it is on. |
+| Bloom Boost | On | Bright things glow more. The picture is changed only for the engine's Bloom to take its glow from, then put back, so the glow grows and the rest stays. Engine Bloom must be on. Set how much with the three Bloom Boost sliders in Test and Debug: at their defaults it changes nothing and costs nothing. Was the Bloom Boost mod. |
+| Engine Bloom |  | The game engine's own glow round bright things. Bloom Boost works on this glow and does nothing while it is off. |
 | **Ambience** | | |
 | Ambience | On | Rooms, liquids, skies and decorations hum, drip and burn. |
 | Ambience Volume | 1 (0 to 1) | How loud the room sounds are. |
@@ -91,15 +97,19 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Intensity | Stormy | Mild keeps it gentle; Stormy runs the full fronts; Unbelievable sets the storm on the monsters and turns a Bossfight's sky to Hell. |
 | Follows the Fight | On | With RSQ Miniboss: the fight's heat and the Boss meter build the storm, a Bossfight is its peak, and it breaks when a fight ends. |
 | Weather Skies | On | Animated skies: the day's own sky and a storm's sky at its peak. Always puts the day's sky up even with the map's own time. |
-| Test and Debug | (page) | The palette's strength, liquid pops, the ambient voices, the weather's amount, size, light and volumes, buttons to see each effect now, and the debug log. |
+| Test and Debug | (page) | The palette's strength, Bloom Boost's sliders, liquid pops, the ambient voices, the weather's amount, size, light and volumes, buttons to see each effect now, and the debug log. |
 | Reset All | (button) | Puts every RSQ Environment setting back to its default. Asks first. |
 
-<details><summary>RSQ Environment: Test And Debug (26 rows)</summary>
+<details><summary>RSQ Environment: Test And Debug (30 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | **World** | | |
 | Palette Strength | 0.75 (0.1 to 1) | How strongly the 30th-anniversary palette colors the view. |
+| Bloom Boost Gamma | 1 (0.45 to 2.2) | Bloom Boost: how the picture's brightness curve is bent for the glow. 1 leaves it as it is. |
+| Bloom Boost Contrast | 100 (50 to 200) | Bloom Boost: how much stronger bright things are made for the glow, in percent. 100 leaves them as they are; higher glows more. |
+| Bloom Boost Brightness | 0 (-50 to 50) | Bloom Boost: lifts or lowers the whole picture for the glow. 0 leaves it as it is. |
+| Engine Bloom Amount |  | How strong the game engine's own glow is. |
 | Liquid Pops | 6 (0 to 16) | Bubbles a second popping on lava, nukage and slime near you; 0 for none. |
 | **Ambience** | | |
 | Ambient Voices | 6 (0 to 16) | How many room sounds play at once round each player. More is richer and costs more sound channels. |
@@ -148,6 +158,7 @@ Options > Radiant Silvergun Options > RSQ Environment
 | Brutal Doom 22, its voxel pack, XMVE | Their decorations are mapped back to the vanilla ones they replace, so they sound as Doom's would. |
 | FancyWorld, Universal Ambience, Ambient Decorations, Universal Rain and Snow | Do not load them with it: each part does what its old mod did, and the old ones would play everything twice. |
 | LiveReverb, MTO Liquids, OpenWindows | Not needed any more. Left in the load order before this pk3 they do no harm. A game saved with LiveReverb loads only while its pk3 is still there, so finish those saves first, then take the three out. |
+| Subtlelights, Bloom Boost | Not needed any more. Left in the load order before this pk3 they do no harm: Bloom Boost's own pk3 then does its work from its own settings and the one built in here stands down. A game saved with Bloom Boost loaded loads only while its pk3 is still there, as with LiveReverb: finish those saves first, then take it out. If you had moved Bloom Boost's sliders, set them again on this mod's Test and Debug page. |
 
 Inside the mod, the parts do not double up: with World on, Ambience leaves the liquids to World; with Weather on, it leaves
 the sky to Weather.
@@ -194,6 +205,11 @@ rooms.
   and timing (`TERRAIN.mto`, `zscript/rsenv/mto.zs`). The series added the on/off switch.
 - **OpenWindows** and **LiveReverb**: their authors (neither pk3 names one; still to be credited). The ideas are theirs; the
   code here is new.
+- **Subtlelights**: its author (the pk3 names none; still to be credited). Its light definitions are here whole and unchanged
+  (`GLDEFS.rsenvsubtle`).
+- **Bloom Boost**: its author (the pk3 names none; still to be credited). The two passes and their maths are Bloom Boost's
+  (`shaders/rsenv/bloom_pre.fp`, `bloom_post.fp`); the series bound them to the settings and switches them off while they
+  would change nothing (`zscript/rsenv/bloom.zs`).
 - **The weather's art**: Pokemon Mystery Dungeon: Red Rescue Team (Chunsoft / Nintendo, GBA): the rain, the splash, the hail
   and its sparkle, the blizzard's flakes, and its Meteor event (the fireball coming down, the dust shockwave), from the
   owner's rips, recolored to Doom's palette. RPG Maker VX Ace's Exclusive Battle Animations "Meteor" (Enterbrain /

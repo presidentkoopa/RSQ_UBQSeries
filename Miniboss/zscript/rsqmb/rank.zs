@@ -561,6 +561,25 @@ extend class RSQMB_Handler
 
 
 	// ---- the director ----------------------------------------------------------------------------------------------------
+	// THE MAP'S MONSTERS, ONE KEPT LIST (design/codereads/Miniboss.md section 8; design/HANDOFF_2026-12-22_1230.md): every
+	// monster as it is born (handler.zs WorldThingSpawned), and the whole map walked afresh every 5 seconds and after a load
+	// (the list is not saved), which also finds a thing made a monster after its birth and drops what is gone. The dead
+	// stay: a raised one is the same object.
+	const DIR_LIST_EVERY = 175;
+	transient Array<Actor> dirMon;
+	transient int dirMonAt;
+	transient bool dirMonHave;
+	void DirMonsters(int now)
+	{
+		if (dirMonHave && now >= dirMonAt && now - dirMonAt < DIR_LIST_EVERY) return;
+		dirMonHave = true; dirMonAt = now;
+		dirMon.Clear();
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bISMONSTER) dirMon.Push(a);
+	}
+	void DirBorn(Actor a) { if (dirMonHave && a && a.bISMONSTER) dirMon.Push(a); }
+
 	void DirTick(int now, bool busy)
 	{
 		// the damage average halves every 4 s (0.5 ^ (1/140) a tic)
@@ -577,11 +596,14 @@ extend class RSQMB_Handler
 				// past it the rest of the 1536-unit block scan changed nothing but the debug line's number, so it stops there
 				// (the full count while the debug log is on)
 				if (n >= DIR_BUSY_CAP && !debug) continue;
-				let bi = BlockThingsIterator.Create(p, 1536);
-				while (bi.Next())
+				// (2026-12-22: every thing in the blocks within 1,536 units was looked at here, 0.045 ms a tic on the rig in a
+				// fight, all map long. Now the map's monsters only: DirMonsters, below. The same test, so the same count: a
+				// monster within 1,536 units was in those blocks, unless it is kept out of the block map, which is asked.)
+				DirMonsters(now);
+				for (int k = dirMon.Size() - 1; k >= 0; k--)
 				{
-					let a = bi.thing;
-					if (a && a.target == p && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && !a.bCORPSE && a.Distance2D(p) < 1536)      // (after you, first: nearly nothing in the block is)
+					let a = dirMon[k];
+					if (a && a.target == p && a.bISMONSTER && !a.bFRIENDLY && a.health > 0 && !a.bCORPSE && !a.bNOBLOCKMAP && a.Distance2D(p) < 1536)
 					{
 						n++;
 						if (n >= DIR_BUSY_CAP && !debug) break;

@@ -50,18 +50,67 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 
 | Option | Default | What it does |
 |---|---|---|
-| Global Style |  | Changes Glow In The Dark, Environment and Texture Lights at once. Arcade: sunny days with light through the windows, neon at dusk, black rooms and lit lamps at night. Neon: strong glow that changes color every few minutes, under dusk and night skies. Blackout: pitch black, lit only by lamps, windows and neon lines. Daylight: long days, soft glow, bright windows. Standard: the defaults. Change any setting and this shows Custom. |
-| Save My Style |  | Saves your current settings as My Style. Pick My Style in Global Style to get them back. |
+| Global Style |  | One choice sets the whole look at once: color, darkness, neon, Wireframe World, smoke, sky and weather. Doom Arcade is the default. Change any setting afterwards and this row reads Custom; nothing is lost. All of the color profiles are still there: pick any of them under any style. |
+| Light From |  | Takes only the light of a style: darkness, smoke and glow. Everything else stays as it is, so the light of one style can go with the lines of another. Mixed: the light matches no style. |
+| Neon Lines From |  | Takes only the lines of a style: neon, Wireframe World, grid and Music Pulse. Mixed: the lines match no style. |
+| Sky And Weather From |  | Takes only the sky and weather of a style: time of day, weather, sky color, stars, haze and wet ground. Mixed: they match no style. |
+| Random Style |  | Switches to another style, picked at random. |
+| Save My Style 1 |  | Saves your current settings as My Style 1. Pick My Style 1 in Global Style to get them back. |
+| Save My Style 2 |  | Saves your current settings as My Style 2. |
+| Save My Style 3 |  | Saves your current settings as My Style 3. |
+| Print This Style |  | Writes your current settings as one line to the console and the log file. Send that line and a name, and it can be built in as a style for everyone. |
 | Texture Lights | On | Every lamp drawn on a wall, floor or ceiling texture gives light. Off removes them all. |
 | Light On Floors | On | Lamps light the floor under and in front of them, and walls and pillars shadow it. It needs no dynamic lights. |
-| Dynamic Lights | On | Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on. |
+| Dynamic Lights | Off | Real dynamic lights on the lamps nearest you. Only while the game's own Dynamic Lights option is on. |
 | Light Through Windows | On | Experimental. With RSQ Environment's weather, daylight spills in at every window and doorway to the open sky, and the sun lands on the floor in the window's shape. |
+| Moving Lights | 4 (0 to 4) | Experimental. Rockets, plasma, fireballs and their blasts light the room as they fly, with the game's dynamic lights off. 0: none. |
+| Gun Flash Light | On | Experimental. Every shot lights the room for a moment from the muzzle, either hand. Needs Moving Lights above 0. |
+| Explosion Light | On | Experimental. Explosions, barrels and grenades light the room: white-hot, then orange. Needs Moving Lights above 0. |
+| Explosion Rings | On | Experimental. A ring of light runs out from an explosion across the floor, the walls and the monsters. |
+| Gore Light | Simple | Experimental. Simple: blood and gore keep the room's light, the lamps' light as the floor under them has it, your flashlight, flares, shots and blasts, and Darkness. They skip a pool's glow, soft room light and the sky's light. Full: lit like every other sprite. Simple is less work in a big fight. |
+| Soft Room Light | 1 (0 to 1) | Experimental. A bright spot in a dark room (the light under a fixture, a lit alcove) gets a soft edge in place of a hard one, on the floor, the walls and the ceiling. 0: off. |
+| Room Light Reach | 96 (32 to 256) | Experimental. How far a bright spot's light runs past its edge, in map units. |
+| Lamp Color In Room Light | 0.6 (0 to 1) | Experimental. How much of its lamps' color a bright spot's light takes: red lamps over it, red light under them. 0: plain light. |
+| Lit Pixel Glow | 1 (0 to 2) | Experimental. A texture's lit pixels throw a soft glow on the texture around them. 0: off. |
+| Glow In The Dark Wall Bands | 1 (0 to 1) | Experimental. How much of Glow In The Dark's wide color band on the walls is shown. 0: no band at all; its neon lines and the darkness stay. |
+| Floor And Ceiling Glow | 1 (0 to 2) | Experimental. Glow In The Dark's color runs on from the foot of a wall across the floor, and from its top across the ceiling. 0: walls only, as before. |
+| Living Sky | 1 (0 to 1) | With RSQ Environment's weather: lightning lights up the clouds in the same instant it lights the rooms, any sky takes the color of the hour, and stars come out in a dark sky. 0: the sky as drawn. |
+| Lightning Is Light | On | With RSQ Environment: a lightning strike is a real light where it hits. It comes in through the windows and doors that face it, and walls throw shadows in it. |
+| Wet Ground | 1 (0 to 1) | With RSQ Environment: rain leaves the open ground dark and shining with puddles that mirror the sky, your lights and the lightning; and every liquid under open sky answers what falls on it (rings in rain, a hiss on lava, ash afloat, a film of dust). 0: off. |
+| Haze In The Air | 1 (0 to 1) | With RSQ Environment: dust, ash and mist hang in the air and thicken with distance, so near things stay clear and far walls fade into the weather's color. 0: the old flat veil over the whole picture. |
+| Pixel Relief | 1 (0 to 2) | No new art. Every texture's own pixels are treated as little raised blocks, and your light shades their rims by where it really is: sweep the flashlight over a brick wall and each brick catches light on one side and goes dark on the other, in hard Doom pixels. Only your own light does this (flashlight, flares, gunfire, blasts), and it costs nothing where none is. |
+| Light Shafts | On | When smoke hangs in a room and the sun stands outside a window, the smoke shows the beam coming in, cut to the window's own shape. Needs RSQ Environment's weather giving a sun. |
+| Dust In Sunbeams | 0.35 (0 to 1) | How much a sunbeam shows in clear air, as dust does it. At 0 a beam only shows where smoke hangs. Needs Light Shafts on. |
+| See By Sound | Off | Every shot sends a ring of pale light out through the room, through walls, as sound goes. In a black style it shows you the room and the monsters in it for a moment. The style Echo is built on it. |
+| Bullet Marks | On | With RSQ Ballistics loaded: its bullet holes, metal scars and soot are drawn on walls, floors and ceilings together with all of this light. Without it, nothing changes. |
+| Smoke In The Air | 1 (0 to 1) | Shots and blasts leave smoke where they happened. It hangs for half a minute, fogs what is behind it, and takes the light: a flashlight's beam shows in it and a flare makes it glow. 0: off. |
+| Sky Colors | Natural | Recolors your sky, every animated frame, with no new sky files. The sky's own picture always shows. Tinted: it leans to your two colors. Two-Tone: its own shapes in your two colors. Each Global Style picks its own. |
+| Sky Color Strength | 1 (0 to 1) | How much of the recoloring shows over the natural sky. |
+| Sky Color, Low | 300 (0 to 360) | The color low in the sky and in the dark of the clouds, as a place on the color wheel: 0 red, 60 yellow, 120 green, 180 cyan, 240 blue, 300 magenta, 360 white. |
+| Sky Color, High | 185 (0 to 360) | The color high in the sky and in the light of the clouds. |
+| Stars | 1 (0 to 1) | How many stars a dark sky shows. 0: none. |
+| Texture Packs' Lights | On | With D3TX, OTEX for Classic Doom or Heretex loaded: their lamps light the rooms through the field, from the pack's own table, and the dynamic lights those packs make are switched off. |
+| Lamps That Are Things | On | Tech lamps, candelabras, torches and burning barrels light the room round them, with no dynamic light. Brutal Doom's own versions count too. |
+| Shadows (Experimental) | 0 (0 to 1) | High-end and experimental, not recommended: the most expensive part of the lighting, and in a big fight it can cost you the headset's full frame rate. Walls, ledges and shut doors stop the light of your flashlight, flares, rockets and explosions, so they cast real shadows. How dark a shadow is. 0: off. |
+| Things Cast Shadows | On | Part of Shadows, so high-end and experimental too. Monsters, barrels, pillars and you block light: a monster's shadow runs up the wall behind it in the flashlight, a flare, a shot's flash or lightning. Does nothing while Shadows is 0. |
+| Liquid Light | 1 (0 to 2) | Experimental. Nukage, lava, blood, water and lit floors throw their color on the floor, the walls and the monsters around them, and the light swims. 0: off. |
+| Flashlight And Flares | On | Experimental. RSQ Flash and Flare's flashlight and flares light the walls, floors, ceilings and monsters themselves, with the game's dynamic lights off: a real cone of light from the flashlight, a wavering glow around each flare. Off: they make dynamic lights, as before. |
+| Flashlight Brightness | 1 (0 to 2) | Experimental. How bright the flashlight's beam is. |
+| Flashlight Bounce | 0.5 (0 to 1) | Experimental. The spot where the beam lands throws some of its light back on the room around it, as a lit wall does in the dark. 0: the beam alone. |
+| Flare Brightness | 1 (0 to 2) | Experimental. How bright a flare's light is. |
+| Smooth Flashlight | On | Experimental. The beam and the flares' light are placed again every frame, so they stay on your hand between the game's 35 steps a second. Off: they move 35 times a second. |
+| Darkness | 0 (0 to 1) | Experimental. Takes the room's own light away, pixel by pixel. 1: pure black wherever no lamp, window, liquid, neon line or lit pixel gives light. 0: off. Glow In The Dark's darkness works room by room; this goes all the way to black and leaves every pool of light where it is. |
+| Darkness Distance | 0 (0 to 2048) | Experimental. The room's light fades to black with distance from you: full near you, gone this far away, in map units. Lamps, neon lines and screens still show beyond it. 0: off. |
+| Dark Corners | 0 (0 to 1) | Experimental. Shades the corners: the room's light dims where a floor or a ceiling meets a wall, and along the foot and the top of a wall. 0: off. |
+| Darkness On Monsters | 1 (0 to 1) | Experimental. How much of the darkness monsters and items take. 1: as dark as the room around them. 0: they keep the room's light and stand out. Fireballs, plasma, lamps and your own hands and gun are never darkened. |
+| Darkness Under The Sky | 0 (0 to 1) | Experimental. How much of the darkness the open air takes: yards, streets and everything else under the sky. 0: outdoors keeps the light the weather gives it. 1: as dark as indoors. |
 | Shoot Out Lamps | On | A shot on a lamp puts it out for the rest of the map. |
 | Brightness | 1 (0.25 to 2) | How bright the lamps are. |
 | Test and Debug | (page) | The range, how much lit floor and wall and how many dynamic lights show at once, the window light's brightness and a way to find a window, and the debug log. |
-| Reset All | (button) | Puts every RSQ Texture Lights setting back to its default. Asks first. |
+| Frame Rate Test | (button) | Measures what each lighting feature costs on your machine. Stand somewhere busy and press it: for about a minute it switches each feature off in turn, writes the frame rate of each to the console and the log, and puts everything back. |
+| Reset All | (button) |  |
 
-<details><summary>RSQ Texture Lights: Test And Debug (7 rows)</summary>
+<details><summary>RSQ Texture Lights: Test And Debug (6 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|

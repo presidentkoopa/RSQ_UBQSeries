@@ -11,7 +11,15 @@ A ring of cards that opens in the air in front of your hand, one card for each w
 |---|---|---|
 | Press Open Wheel (RSQoopaControls: right grip + right stick click) | The ring opens in front of your main hand and stays up. Letting go of the key takes nothing | |
 | Pull a trigger on a card that says "N WEAPONS" | That slot opens: the ring now holds that slot's weapons and a BACK card, and stays up. Taking BACK returns to the slots | Ring Layout: Always Group (default) |
-| Press Open Wheel while the ring is up | The ring closes. With a slot open it goes back to the slots instead | |
+| Pull a trigger on the card that says "N ITEMS" (the ring's last card) | The ring holds your items and gadgets and a BACK card, and stays up. Taking BACK, or pressing Open Wheel, returns to the first ring | Items Card: On (default), and something to put there: an inventory bar item from any mod, or a tool from RSQ Gadgets |
+| Pull a trigger on an item's card | One is used and the ring closes. If it does nothing (a medkit at full health), a dull sound, and the item is kept | An item on the items ring |
+| Pull a trigger on the FLASHLIGHT card | The ring closes and RSQ FnF's flashlight comes into your off hand, switched on, as a grip at its clip does. Take the card again and it goes away | Tools on the Items Ring: On (default); RSQ FnF loaded with its flashlight on |
+| Pull a trigger on the FLARE GUN card | The ring closes and RSQ FnF's flare gun comes into your off hand (a loose flare with its Flare Pocket set to Hand Flares), as a grip at the pocket does. Take the card again and it goes back. The card's number is the flares you carry. With a lit flare in the hand the card does nothing | Tools on the Items Ring: On (default); RSQ FnF loaded, and a flare to take |
+| Pull a trigger on the SHIELDSAW card | The ring closes and the ShieldSaw comes into your off hand, as its own button does. Take the card again and it goes away; while it flies, it is called home | Tools on the Items Ring: On (default); RSQ ShieldSaw loaded and the saw carried |
+| Pull a trigger on a gadget's card | The gadget goes into the pointing hand and the ring closes, as with a gun. The off hand's alt fire puts it in the off hand and the ring stays up | RSQ Gadgets |
+| Press alt fire on an item's card | A dull tick in that hand, nothing else | |
+| Pull a trigger on the MORE card | The ring shows the next items, and after the last ones the first again | More than 13 items and gadgets |
+| Press Open Wheel while the ring is up | The ring closes. With a slot or the items open it goes back to the first ring instead | |
 | Press Open Wheel twice within about a third of a second | The ring closes and the hand that last took a gun from it gets back the gun it held before | Double Tap above 0 (default 10 tics) |
 | Open the ring, any way | Time stops until the ring closes | Time While Open: Frozen (default) |
 | With the ring up, push the stick to walk or turn, or pull a trigger off the cards | Nothing: the Wheel freezes the player until the ring closes. A stick turn (snap or smooth) is handed back the tic it lands, so a snap can show for a frame | Hold Still While Open: On (default) for walking and turning |
@@ -66,6 +74,8 @@ Options > Radiant Silvergun Options > RSQ Wheel
 |---|---|---|
 | Either Hand | On | Either hand can take a gun from the wheel. Off: only the hand that opened it. |
 | Skip Holstered Guns | Off | Next and previous weapon skip guns that have a holster. |
+| Items Card | On | A card on the wheel that opens a ring of your items and gadgets. |
+| Tools on the Items Ring | On | Puts the flashlight, the flare gun and the ShieldSaw on the items ring. Take a card to bring one out or put it away. |
 | Wheel Size | 1 (0.3 to 3) | How big the whole wheel is. |
 | **Time** | | |
 | Time While Open | Frozen | While the wheel is open, time runs, slows or stops. |
@@ -183,6 +193,9 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | RSQ Gun Cards | With Card Look: By Gun, cards take Gun Cards' Card Colour setting. The sheet shows Gun Cards' weapon condition. The Wheel's own wrist card stands down while Gun Cards' watch card is on |
 | RSQ Laser Sight | Nothing for pointing: with the ring up every hand points from the hand itself, never along Laser Sight's beam, and the ring draws its own beam there. Laser Sight's beam still shows on a hand holding a laser gun |
 | RSQ Grenade | The grenade's card opens a fan of the other grenade kinds you own; taking one sets that kind. The grenade always goes to the main hand |
+| RSQ Gadgets | Its tools (weapons whose class name starts with RSQGA_) have their cards on the items ring, with their count, instead of in a weapon slot. With Items Card off they sit in their slots. Next and previous weapon still reach them |
+| RSQ FnF, RSQ ShieldSaw | The flashlight, the flare gun and the ShieldSaw each have a card on the items ring (Tools on the Items Ring). The Wheel asks each mod by name whether the tool can be had and where it is, and taking the card sends the tool's own event, the one its own grip or button sends. Neither mod is changed or needed. The ShieldSaw is still no weapon card |
+| Any mod with inventory bar items | They are on the items ring: the mod's own icon, else the picture of the item on the floor; the name; the count. The data sheet shows HAVE and the number, and the rest of a name written "Name - what it does" |
 | RSQ ShieldSaw | The ShieldSaw has no card and is never picked from the Wheel, assigned a holster from it, or reached with next or previous: its own button draws it and puts it away |
 | RSQ Saber | Neither saber has a card, and neither is picked from the Wheel, assigned a holster from it, or reached with next or previous: the saber has its own button and the second saber its own holster. The Force hand's card wears the Wheel's icon |
 | RSQ Whip | The whip has no card and is never picked from the Wheel, assigned a holster from it, or reached with next or previous: it has its own holster |
@@ -197,7 +210,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | A weapon pack with a GunModeService (GNRC Reloaded) | The sheet shows the gun's fire mode |
 | ModelSwapper | The sheet names the model the gun in a hand wears |
 | RS_Main (its tier colour service) | Cards and the sheet take the weapon's tier colour (Rarity Colours) |
-| DoomRL Arsenal, Doomablo, Pandemonia, Anarchy, Insurrection, Guncaster, MetaDoom, BorderDoom, DOOM Infinite, Combined Arms, Final Doomer, Lithium | Nothing. Their readers are parked: each answers "off" unless wr_unpark_mods is set to 1 in the console, whatever its own switch says |
+| DoomRL Arsenal, Doomablo, Pandemonia, Anarchy, Insurrection, Guncaster, MetaDoom, BorderDoom, DOOM Infinite, Combined Arms, Final Doomer, Lithium, the Model Swapper | Nothing: the Wheel has no special support for them (taken out 2026-12-23; it was switched off since 2026-11-09). Their weapons are ordinary weapons to it: a card, the engine's own numbers on the data sheet, and what the Wheel counts itself |
 
 ## Limits
 
@@ -205,7 +218,9 @@ Options > Radiant Silvergun Options > RSQ Wheel
 - While the ring is up the Wheel sets the engine's total freeze on the player: no walking or firing until it closes. QuestZDoom turns the player for the turn stick before any mod sees it, and its freeze no longer stops turning, so the Wheel hands a stick turn back the tic it lands: a turn of the view that both hands share the same tic is the stick's, and only that is undone; looking round with your head is not.
 - No grip button is read. The ring reads the Open Wheel key, fire and alt fire of both hands, and keys bound to next and previous weapon. Use is read only to open a fan (Ring Layout: When Crowded); otherwise Use and the grenade keys are taken and do nothing while the ring is up. The movement stick is not read.
 - With Weapon Wheel off, the Open Wheel key and the console toggles do nothing, next and previous weapon are left to the engine, and neither the floor weapon sheet nor the wrist card shows.
-- There is one page of cards: weapons. There is no inventory page.
+- Items share the ring with weapons, one card opening theirs. Running powerups, keys and ammo have no card: they cannot be used from an inventory bar.
+- The items ring holds up to 13 items and gadgets; with more, it shows 12 at a time and a MORE card.
+- An item's card shows a turning 3D model only when what lies on the floor is a voxel the Wheel can measure; a gadget's shows its icon.
 - A card shows a turning 3D model only when the gun's pickup is a voxel the Wheel can measure, or one of the series' own hand weapons; any other gun keeps its flat icon.
 - KILLS, FIRED and HIT are counted from a gun's ammo going down, so a gun that uses no ammo gets no such row.
 - The sheet holds at most 28 rows; more are dropped.

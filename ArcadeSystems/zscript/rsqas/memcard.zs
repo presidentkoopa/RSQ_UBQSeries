@@ -30,7 +30,7 @@ class RSQAS_CardLight : PointLight { Default { +NOSAVEGAME } }
 
 class RSQAS_MemCardRoom : EventHandler
 {
-	const X = 64.0; const Y = -92.0; const FLOOR = 48.0;    // on the stand (mkroom.py), to the right of where a player starts
+	const X = 64.0; const Y = -92.0; const FLOOR = 0.0;     // on the room's floor (mkroom.py), to the right of where a player starts
 	const HIGH = 33.0;          // its middle over the stand
 	const WIDE = 11.0;          // a hand this near its middle, across, and TALL up or down, is on it
 	const TALL = 13.0;

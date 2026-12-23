@@ -108,6 +108,11 @@ user bool wr_hold_still = true;
 // they do reach wear a gold running light. Off (default): next / previous reach every gun, holstered or not, and no
 // card wears the light.
 user bool wr_cycle_skip_holstered = false;
+// Items Card (owner 2026-12-23: "maybe we do an item wheel ... what do you think of an inventory wheel"): on (default), the
+// first ring has an ITEMS card while you carry something for it: inventory bar items of any mod, and RSQ Gadgets' tools
+// (weapons named RSQGA_...), which then leave their weapon slots. Off: no ITEMS card, and the tools sit in their slots.
+user bool wr_items = true;
+user bool wr_tools = true;   // Tools on the Items Ring (owner 2026-12-23): the flashlight, the flare gun and the ShieldSaw as cards there (wr_q_tools.zs)
 
 // RSQ: THE WRIST CARD. Bring a forearm up across your chest as if checking a watch (wrist in front of
 // your face, hand pointing across the body) and hold it wr_watch_dwell tics: that hand's gun shows
@@ -671,84 +676,13 @@ user bool  wr_ld_compat = true;
 
 // The rolled-effect row (DETERMINED, REPLICATING, ...) on top of the
 // rarity above -- see wr_compat_legendoom.zs. Its own switch, under
-// wr_ld_compat, same relationship wr_drla_mods below has to
-// wr_drla_compat: the master switch turns LegenDoom reading off entirely,
+// wr_ld_compat: the master switch turns LegenDoom reading off entirely,
 // this one just hides the extra row.
 user bool  wr_ld_effects = true;
 
-// Same again, for DoomRL Arsenal's assembly tier (Basic/Advanced/Master/
-// Exotic) -- see wr_compat_drla.zs. A separate switch from wr_ld_compat for
-// the same reason that one is separate from wr_tier_color: either mod's
-// colouring can be dropped on its own.
-user bool  wr_drla_compat = true;
-
-// The Mod Station row (NANO, BULK, AGIL, ...) on top of the tier above --
-// see wr_compat_drla.zs. Its own switch, under wr_drla_compat, the same
-// relationship wr_sheet_stats has to the RS rows: the master switch turns
-// DRLA reading off entirely, this one just hides the extra row.
-user bool  wr_drla_mods = true;
-
-// Same again, for Doomablo's own rarity (Common/Uncommon/Rare/Epic/
-// Legendary/Mythic/Unique) -- see wr_compat_doomablo.zs. Doomablo stores
-// this as a plain field, read the same way RS_Main's Tier is, but it is
-// still a different mod's field under a different name, so it gets its
-// own switch rather than folding into wr_tier_color.
-user bool  wr_dbl_compat = true;
-
-// The whole Pandemonia family -- base game (durability/magazine/sidegrade/
-// Game Level, wr_compat_pandemonia.zs), Anarchy (the Anarchic Sigil,
-// wr_compat_pandemonia_anarchy.zs), and Insurrection (augments, durability,
-// Superior text, color tag, combo bar, Sacrosanct Aeonstave leveling,
-// wr_compat_pandemonia_insurrection.zs -- formerly wr_compat_pandemonium.zs,
-// "Pandemonium" was this fork's own earlier misnomer for the family name).
-// One shared switch rather than three, since a player either has the
-// family loaded or doesn't. No rarity/tier concept anywhere in it, so
-// unlike the three compat switches above this never touches the title row
-// or wr_tier_color -- purely the extra rows it adds.
-user bool  wr_pand_compat = true;
-
-// Guncaster's player-side resource pools (spell cooldown, charge, hover,
-// glide, stomp, curse) -- see wr_compat_guncaster.zs. No per-weapon tier in
-// this mod at all -- it is one class with no rarity system -- so this
-// reads the weapon's OWNER, not the weapon, and never touches the title
-// row or wr_tier_color.
-user bool  wr_gc_compat = true;
-
-// MetaDoom's plasma rifle heat and Unmaker demon keys -- see
-// wr_compat_metadoom.zs. No tier ladder in this mod either.
-user bool  wr_meta_compat = true;
-
-// BorderDoom's cached per-weapon stats (damage/accuracy/firerate/recoil/
-// clip/level) -- see wr_compat_borderdoom.zs. Read off the array the
-// mutating GetCurrentDamage family writes into as a side effect, never
-// that ACS call itself -- see the file header for why. No tier row.
-user bool  wr_bd_compat = true;
-
-// DOOM Infinite's procedural weapon generator -- see
-// wr_compat_doominfinite.zs. The flagship compat target: real ZScript, and
-// the only mod here whose rolled stats are fully populated on a weapon still
-// lying on the FLOOR, which is what makes a genuine before-you-take-it
-// comparison possible at all. Feeds the universal damage/rate/pellet/crit
-// rows as a declared source AND colours the card by its flavour quirk, so
-// this is also the fifth mod that gets a tier word on the title row.
-user bool  wr_di_compat = true;
-
-// Combined Arms' four classes and every meter they run on -- see
-// wr_compat_combinedarms.zs. That mod is DECORATE + ACS with no ZScript, so
-// none of the field reflection the switches above rely on applies to it at
-// all; its state lives in inventory item counts instead, read by walking
-// what the player carries. No rarity ladder, so no title row, no
-// wr_tier_color -- purely the rows it adds.
-user bool  wr_ca_compat = true;
-
-// Final Doomer's nine weapon sets -- see wr_compat_finaldoomer.zs. Pure
-// DECORATE + ACS like Combined Arms, so the same owned-item walk, and no
-// rarity ladder anywhere across all nine sets -- no title row, no
-// wr_tier_color. Coverage is uneven on purpose: five sets (Whitemare,
-// Hellbound, JPCP, Alien Vendetta, BTSX) have real live counters worth a
-// row; Doom II and Aliens TC are fixed math with nothing to read past
-// which set is active.
-user bool  wr_fd_compat = true;
+// (The switches for DoomRL Arsenal, Doomablo, Pandemonia, Guncaster, MetaDoom, BorderDoom, Doom Infinite, Combined Arms,
+// Final Doomer, the Model Swapper and Lithium, and wr_unpark_mods, went on 2026-12-23 with those mods' support: the
+// owner has no sets for them now. An old config naming one loads quietly.)
 
 // Lithium's seven characters and their weapons -- see wr_compat_lithium.zs.
 // Real ZScript, so magazines/mana/heat/charge/spin-up/status effects are all
@@ -779,36 +713,6 @@ user bool  wr_fd_compat = true;
 // have. ON by default -- turn it off to get them back, or to A/B them
 // against this mod's own.
 user bool  wr_suppress_native_wheel = true;
-
-user bool  wr_ms_compat = true;
-
-user bool  wr_lith_compat = true;
-
-// Lithium's RPG layer -- the seven attributes, the 76-entry upgrade tree, the
-// rifle's fire mode.
-//
-// Everything else this wheel reads is a field or an inventory count. THIS one
-// switch calls into another mod's own ACS (its script 17002), which is the
-// thing wr_compat_borderdoom.zs refuses to do. It is allowed here because that
-// script was disassembled out of Lithium's shipped bytecode and contains no
-// line-special opcode at all, so BorderDoom's failure -- a "getter" that
-// mutated ammo capacity -- is structurally impossible rather than merely
-// unobserved.
-//
-// ON, after five independent gates were built in front of the call: the owner
-// must be a Lith_Player by class ancestry (so nothing fires when Lithium is
-// absent), the version must match 1.7.0 EXACTLY, only five allowlisted info
-// codes are permitted (the six that write savegame-persisted state are refused
-// mechanically), the index is clamped here because Lithium does not
-// bounds-check and GZDoom's global-array read INSERTS on a miss, and a canary
-// verifies the returned data before any of it is trusted.
-//
-// The residual risk this switch exists for: the canary necessarily runs AFTER
-// the first call, so it detects a script 17002 that belongs to some other mod
-// rather than preventing one call to it. That needs Lithium loaded, reporting
-// 1.7.0, AND another mod owning the same script number. Narrow -- but this is
-// the manual kill for it, and for a Lithium update landing before a patch.
-user bool  wr_lith_acs = true;
 
 // INSPECT MODE -- the data card without the wheel.
 //
@@ -850,7 +754,3 @@ user bool  wr_stats_track = true;
 
 // The cards on the guns (wr_card_*) moved to RSQ Gun Cards (rsqgc_*), 2026-10-31.
 user int    wr_ring_art = 0;             // the ring's plates: 0 its own (Ermac style), 1 the status bar's stone
-
-// OTHER-MOD SUPPORT PARKED (owner 2026-11-09, wr_modsupport.zs): every compat reader but LegenDoom answers off.
-// No menu row; 1 brings them back for testing only.
-user bool  wr_unpark_mods = false;

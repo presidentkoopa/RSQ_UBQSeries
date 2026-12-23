@@ -38,12 +38,11 @@ class RSQML_Slappers : StaticEventHandler
 	int restoreStage[MAXPLAYERS], restoreTic[MAXPLAYERS]; // giving the main gun back its hand
 	String restoreOff[MAXPLAYERS];
 	bool wasOn, seen, loaded;
-	bool boxWas, boxSeen;     // Boxing Gloves, a tic ago (the menu flip equips at once)
 	// a map begun: read the toggle afresh, so a new map is never a flip (a static handler is never saved)
 	// A SAVE LOADED (2026-12-07): rsqml_slappers is nosave now (owner: options reverted on every load), so a load no longer
 	// puts back the toggle the save was made with. What the save holds is read instead (SaveSlapped: guns in the stash), as
 	// if it were the toggle before: Slappers Only turned off since -> the guns come back; turned on -> the gloves go on.
-	override void WorldLoaded(WorldEvent e) { seen = false; boxSeen = false; loaded = e.IsSaveGame; for (int i = 0; i < MAXPLAYERS; i++) { equipStage[i] = 0; restoreStage[i] = 0; } }
+	override void WorldLoaded(WorldEvent e) { seen = false; loaded = e.IsSaveGame; for (int i = 0; i < MAXPLAYERS; i++) { equipStage[i] = 0; restoreStage[i] = 0; } }
 	static bool SaveSlapped()
 	{
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
@@ -79,12 +78,13 @@ class RSQML_Slappers : StaticEventHandler
 		return !(n ~== "Fist" || n ~== "Melee_Attacks" || n ~== "RSQ_Hands");
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (called by RSQML_Gloves.WorldThingSpawned, the mod's one spawn hook, 2026-12-22; it was a hook of its own)
+	void Spawned(Actor thing)
 	{
 		// anything that reached the world as a gun anyway (spawned with NO_REPLACE): a gun
 		// lying on the floor with no owner goes
 		// (performance 2026-11-27: a weapon first, the setting after: most things spawned are no weapon)
-		let w = Weapon(e.thing);
+		let w = Weapon(thing);
 		if (!w || w.owner || !On()) return;
 		if (IsGun(w.GetClass())) w.Destroy();
 	}
@@ -105,16 +105,11 @@ class RSQML_Slappers : StaticEventHandler
 		bool slap = On();
 		// ONE SET OF HANDS (owner 2026-11-24: "I ONLY NEED ONE SET OF HANDS"): Melee's own hands are no longer handed out
 		// beside Brutal Doom's fist (Start With Melee Hands, rsqml_gloves, is gone). The punch
-		// reader works on any fist. Melee's hands come as the boxing gloves (Boxing Gloves, Slappers Only), and since
+		// reader works on any fist. Melee's hands come as the boxing gloves (Slappers Only), and since
 		// 2026-12-14 ("fists are fists") as the main hand's fist in BD22 VR Reloaded, which gives the glove in place of
 		// Brutal Doom's fists (service.zs "fists"; DropSpareHands keeps it there).
-		bool box = false;   // Boxing Gloves is out of the game (owner 2026-12-15 16:40; gloves.zs Gloved): never read
-		bool gloves = slap || box;
-		// BOXING GLOVES TURNED ON IN THE MENU ARE PUT ON AT ONCE (owner 2026-12-07): given and raised in both hands, as
-		// Slappers Only does, with nothing stashed (your guns stay in your inventory). A map start or a load is no flip:
-		// there the gloves only go in your inventory, as before (owner 2026-11-11: "Inventory only").
-		bool boxFlipOn = boxSeen && box && !boxWas && !slap;
-		boxWas = box; boxSeen = true;
+		// (The separate Boxing Gloves switch went 2026-12-22, the owner's call 1 of the code read: its setting and its path
+		// here. Slappers Only wears the gloves as before.)
 		// THE TOGGLE FLIPPED (a nosave cvar, read once a tic): act now, not at the next level
 		if (loaded) { loaded = false; wasOn = SaveSlapped(); seen = true; }
 		bool flipOn = seen && slap && !wasOn;
@@ -134,11 +129,10 @@ class RSQML_Slappers : StaticEventHandler
 				GiveGloves(pmo); Strip(pmo); GiveKit(pmo); StartEquip(pn);
 			}
 			if (flipOff) Restore(pn, pmo);
-			if (boxFlipOn) { GiveGloves(pmo); StartEquip(pn); }
 			if (dueTic[pn] > 0 && level.maptime >= dueTic[pn])
 			{
 				dueTic[pn] = 0;
-				if (gloves) GiveGloves(pmo);
+				if (slap) GiveGloves(pmo);
 				else DropSpareHands(pmo);
 				if (slap) { Strip(pmo); GiveKit(pmo); StartEquip(pn); }
 				// Start With Melee Hands: the gloves go in your inventory only (owner 2026-11-11: "Inventory only").

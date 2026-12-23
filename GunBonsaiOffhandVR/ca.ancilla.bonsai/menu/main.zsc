@@ -1,0 +1,6 @@
+#include "ca.ancilla.bonsai/menu/GenericMenu.zsc"
+#include "ca.ancilla.bonsai/menu/NewLDEffectMenu.zsc"
+#include "ca.ancilla.bonsai/menu/PlayerLevelUpMenu.zsc"
+#include "ca.ancilla.bonsai/menu/StatusDisplay.zsc"
+#include "ca.ancilla.bonsai/menu/WeaponLevelUpMenu.zsc"
+

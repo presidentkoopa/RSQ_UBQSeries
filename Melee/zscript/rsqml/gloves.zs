@@ -296,6 +296,8 @@ class RSQML_Gloves : StaticEventHandler
 	static bool PaintHand(PlayerPawn pmo, int h, bool fist) { return fist || (h == 0 && RSQML_Shove.GunIn(pmo)) || Carrying(pmo, h); }
 	static bool Carrying(PlayerPawn pmo, int h)
 	{
+		let tsim = RSQML_Sim.Get();   // told by Distance Grab (core.zs HAND STATE TOLD BY ITS OWNER): not asked
+		if (tsim && pmo && (h == 0 || h == 1) && tsim.toldKnown[h] && pmo.player == players[consoleplayer]) return tsim.toldThing[h] != null;
 		let dg = RSQML.Svc("RSQDG_ThrowService");
 		return dg && dg.GetInt("hold.full", "", h, 0, pmo) == 1;
 	}
@@ -597,8 +599,9 @@ class RSQML_Gloves : StaticEventHandler
 			if (!pmo || pmo.health <= 0) continue;
 			RSQML_Body.Ensure(pmo);
 			// 2026-12-14: the yaw steps, every tic whatever the hands hold (RSQML_TurnGuard, core.zs)
-			if (!turnG[pn]) turnG[pn] = new('RSQML_TurnGuard');
-			turnG[pn].Note(pmo.angle);
+			let tgs = RSQML_Hands.Turn(pmo);   // the hands record: the one yaw-step record this player's punches and shoves share (core.zs)
+			if (tgs) turnG[pn] = tgs;
+			else { if (!turnG[pn]) turnG[pn] = new('RSQML_TurnGuard'); turnG[pn].Note(pmo.angle); }
 			for (int h = 0; h < 2; h++)
 			{
 				Weapon g; bool fist;
@@ -956,6 +959,29 @@ class RSQML_Gloves : StaticEventHandler
 	// Missiles are not in the blockmap (a projectile is +NOBLOCKMAP), so a blockmap query never finds them: the
 	// enemy missiles in the level are listed as they spawn (the ShieldSaw keeps the same list for the same reason).
 	Array<Actor> missiles;
+	// ONE EAR FOR THE SERIES (work order item 12, 2026-12-23; RSQ ShieldSaw state.zs has the why). This handler hears every
+	// spawn for its own work, so it hands RSQ ShieldSaw each missile as it spawns (its SSQ_ScoreService "told.missile") and
+	// ShieldSaw's own ear comes off the engine's list. Only while ShieldSaw says its shield is out (service.zs "ssq.awake";
+	// believed for SSQ_HEARD tics after its last word, two of its hellos). Found by name: without ShieldSaw, or with one
+	// from before this, nothing is said and nothing changes.
+	transient bool ssqAwake;
+	transient int ssqHeard;
+	transient Service ssqSvc;
+	transient bool ssqLooked;
+	const SSQ_HEARD = 70;
+	void ShieldAwake(bool on) { ssqAwake = on; ssqHeard = gametic; }
+	private void TellShield(Actor m)
+	{
+		if (gametic - ssqHeard > SSQ_HEARD || gametic < ssqHeard) { ssqAwake = false; return; }
+		if (!ssqLooked)
+		{
+			ssqLooked = true;
+			let it = RSQML_Lookup.Find("SSQ_ScoreService");
+			Service sv;
+			while (sv = it.Next()) if (sv.GetClassName() == 'SSQ_ScoreService') { ssqSvc = sv; break; }
+		}
+		if (ssqSvc) ssqSvc.GetInt("told.missile", "", 0, 0, m);
+	}
 	Array<Actor> returned;      // missiles sent back at their shooters (the Hadouken), and what each hits for
 	Array<double> returnedMult;
 	Array<int> retHand;     // ... and which hand sent it: 0 a punch (Hadouken, a punched bullet; RSQ Score reads it, "returned.by")
@@ -1010,11 +1036,30 @@ class RSQML_Gloves : StaticEventHandler
 	// Only a missile that can hurt: Brutal Doom's fireballs spawn three trail puffs a tic (ImpFireBallTrail1-3, missiles
 	// with the imp as their shooter and no damage), and its gore flies as missiles too. Listing those cost a scan each
 	// and, punched, each played a punch sound of its own.
+	// ONE SPAWN HOOK FOR THE MOD (2026-12-22, design/codereads/Melee.md step 6): this handler, Slappers Only, the shove and
+	// the two-hand moves each heard every object born in the game. Now the engine calls this one, and it passes the object on
+	// in the order the four were called in (MAPINFO: Gloves, Slappers, Shove, TwoHand), each with its own test as before.
+	private transient RSQML_Slappers spSlap;
+	private transient RSQML_Shove spShove;
+	private transient RSQML_TwoHand spTwo;
+	private transient bool spLooked;
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let m = e.Thing;
-		if (m && m.bMissile && m.GetClassName() == 'RSQSM_Round') return;      // RSQ SlowMo's slowed bullets are not missiles to swat
-		if (m && m.bMissile && !(m.target && m.target.player) && m.GetMissileDamage(0, 1) > 0) missiles.Push(m);
+		// (RSQ SlowMo's slowed bullets, RSQSM_Round, are not missiles to swat)
+		if (m && m.bMissile && m.GetClassName() != 'RSQSM_Round' && !(m.target && m.target.player) && m.GetMissileDamage(0, 1) > 0) missiles.Push(m);
+		// RSQ ShieldSaw is told its missiles while its shield is out (work order item 12; TellShield below)
+		if (ssqAwake && m && m.bMissile) TellShield(m);
+		if (!spLooked)
+		{
+			spLooked = true;
+			spSlap = RSQML_Slappers(StaticEventHandler.Find("RSQML_Slappers"));
+			spShove = RSQML_Shove(StaticEventHandler.Find("RSQML_Shove"));
+			spTwo = RSQML_TwoHand(StaticEventHandler.Find("RSQML_TwoHand"));
+		}
+		if (spSlap) spSlap.Spawned(m);
+		if (spShove) spShove.Spawned(m);
+		if (spTwo) spTwo.Spawned(m);
 	}
 
 	// ---- BULLETS (owner 11-03; the README limit "the swat and the Hadouken see a monster's missiles only"). A bullet is

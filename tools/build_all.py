@@ -46,10 +46,11 @@ MODS = {
                      'TRNSLATE.txt', 'SNDINFO.txt', 'KEYCONF.txt', 'DECORATE.txt', 'CVARINFO.ldlite', 'MENUDEF.ldlite', 'SNDINFO.ldlite',
                      'LANGUAGE.ldlite', 'GLDEFS.ldlite', 'CREDITS.ldlite', 'zscript', 'graphics', 'models', 'sprites', 'voxels', 'decorate', 'filter', 'sounds']),   # TRNSLATE / SNDINFO / KEYCONF: mk_champions; DECORATE, *.ldlite, decorate, filter, sounds: LegenDoom Lite (2026-11-23)
     'Whip':         ('RSQ_Whip.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt',
-                     'SNDINFO.txt', 'MODELDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'sounds', 'models', 'sprites']),
+                     'SNDINFO.txt', 'MODELDEF.txt', 'GLDEFS.txt', 'CREDITS.txt', 'README.md', 'zscript', 'sounds', 'models', 'sprites']),   # GLDEFS: the chain whip's handle glow map (2026-12-23)
     'Wheel':        ('RSQ_Wheel.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'KEYCONF', 'MENUDEF.txt',
                      'SNDINFO.txt', 'MODELDEF.txt', 'TEXTURES.txt', 'WRPALS.txt', 'WRFONTS.txt', 'CREDITS.txt', 'README.md',
                      'zscript', 'sounds', 'models', 'sprites', 'graphics']),
+    'Gadgets':      ('RSQ_Gadgets.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'CVARINFO.companion', 'MENUDEF.txt', 'KEYCONF.txt', 'SNDINFO.txt', 'SNDINFO.companion', 'MODELDEF.txt', 'MODELDEF.companion', 'GLDEFS.txt', 'TEXTURES.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sprites', 'sounds', 'graphics']),   # eleven tools for the off hand and the Beacon's marine (2026-12-23)
     'GunCards':     ('RSQ_GunCards.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt',
                      'MODELDEF.txt', 'TEXTURES.txt', 'GLDEFS.txt', 'VOXELDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models',
                      'sprites', 'graphics', 'voxels', 'shaders']),   # GLDEFS + shaders: Card Effects (2026-12-15, cardfx.zs)
@@ -69,12 +70,14 @@ MODS = {
                      'VOXELDEF.txt', 'voxels', 'sounds', 'MODELDEF.torch']),
     'Environment':  ('RSQ_Environment.pk3', 'all', ['tools/*', 'docs/*']),   # World, Ambience and Weather: FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow, rebuilt and merged (2026-12-16)
     'ArcadeSystems': ('RSQ_ArcadeSystems.pk3', 'all', ['renders/*', '*.sh', '*.pk3']),   # RSQ Arcade Systems (2026-12-22): ArcadeSystems/build.sh checks its words first (tools/arcade/words.py)
+    'Companion':    ('RSQ_Companion.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'MODELDEF.gun', 'RQCMOVES.txt', 'CREDITS.txt', 'README.md',
+                     'zscript', 'models', 'sprites', 'graphics']),   # RSQ Companion (2026-12-23): a second marine in RSQ Avatar's body; models/, MODELDEF.txt and gen_avatar.zs are made by Companion/tools/wear_avatar.py
     'Droplets':     ('RSQ_Droplets.pk3', 'all', ['tools/*', '*.sh', '*.pk3']),   # Droplets 1.3.1 (Josh771) rebuilt: drops are particles, marks are painted into canvas tiles (2026-12-16)
     'TextureLights': ('RSQ_TextureLights.pk3', 'all', ['tools/*', '*.sh', '*.pk3']),   # Texture Lights (Marisa Kirisame) rebuilt: lamps by arithmetic, lamps that glow in the dark and light painted onto the room, with dynamic lights off (2026-12-16)
     'Graveyard':    ('RSQ_Graveyard.pk3', 'all', ['.gitignore', 'tools/*', 'add-ons/*', 'docs/*']),   # m8f's Graveyard (GPLv3), RSQ Edition: the whole folder ships (copying.txt, credits.txt, README.md included)
     'Gore':         ('RSQ_Optimization.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'MODELDEF.residue', 'MODELDEF.residuebw', 'MODELDEF.chunks', 'MODELDEF.chunksbw', 'MODELDEF.fx', 'MODELDEF.rounds', 'TEXTURES.residue', 'ANIMDEFS.residue', 'GLDEFS.residue', 'TEXTURES.residuebw', 'ANIMDEFS.residuebw', 'GLDEFS.residuebw', 'ANIMDEFS.paint', 'TEXTURES.paint', 'GLDEFS.paint', 'GLDEFS.skins', 'GLDEFS.firesky', 'TEXTURES.firesky', 'MODELDEF.paint', 'shaders', 'zscript', 'graphics', 'models']),   # RSQ_Optimization (formerly RSQ_Gore; renamed 2026-12-03): same list as Gore/build.sh; tools/ and generated/ never ship. NOT installed until the owner signs off the look
     'Monsters':     ('RSQ_Monsters.pk3', 'all', ['*.md', '.gitignore', 'EXCLUDED.txt', 'ELITE_SYSTEMS.txt', 'docs/*', 'tools/*']),   # RS Monsters (owner's), Quest edition; tools/: the recolour bake and its rig probes (2026-11-13), never shipped
-    'GunBonsaiOffhandVR': ('RSQ_GunBonsaiVR.pk3', 'all', ['.git*', 'build.ps1', 'NOTES.md', 'readme.txt', 'README_draft.md', 'tools/*', 'docs/*', '*.pk3']),  # readme.txt: the old pre-README notes (0.99a item 30), not shipped; README_draft.md: not yet approved
+    'GunBonsaiOffhandVR': ('RSQ_GunBonsaiVR.pk3', 'all', ['.git*', 'build.ps1', 'NOTES.md', 'readme.txt', 'README_draft.md', 'tools/*', 'docs/*', '*.pk3']),  # ONE MOD (owner 2026-12-23: "we merged GB into GBOVR"): Gun Bonsai's own files stand in the folder; zscript.txt is Gun Bonsai's, zscript.zz-rsq ours, compiled after it. readme.txt: the old pre-README notes (0.99a item 30), not shipped; README_draft.md: not yet approved
 }
 
 

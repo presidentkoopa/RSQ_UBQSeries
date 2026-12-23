@@ -45,6 +45,7 @@
 
 class RS_BDKit : Inventory
 {
+	RSQLT_BusMon busRef;        // this monster's record in the looks' list (rsqlt/bus.zs BusFind): found once, kept here
 	int  fam, entry, rung;
 	bool hpOnly;                // an ACS health-bar boss: the health curve and the tint, nothing else
 	bool helper;                // called in by a Black / White monster: never calls in turn
@@ -1155,7 +1156,9 @@ class RS_BDTierHandler : EventHandler
 		gonRung.Push(known ? RungOf(a) : 0); gonFam.Push(gk ? gk.fam : -1);
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// A BIRTH, from RS_RetierHandler's one hook (work order item 5; RS_Retier.zs ONE BIRTH LISTENER), after its own work
+	// as the engine called them. `rh` answers "does its class's name begin RS_" from its kept list.
+	void MnSpawned(WorldEvent e, RS_RetierHandler rh)
 	{
 		let a = e.Thing;
 		if (!a) return;
@@ -1185,8 +1188,8 @@ class RS_BDTierHandler : EventHandler
 		}
 		if (a.player || a.bFRIENDLY || a.health <= 0) return;
 		if (a.FindInventory("RS_BDKit")) return;
+		if (rh.IsRsClass(a)) return;                  // ColorfulHell's own: RS_Retier's ladder, not this one
 		String cn = a.GetClassName();
-		if (cn.Left(3) ~== "RS_") return;             // ColorfulHell's own: RS_Retier's ladder, not this one
 		int v = Resolve(a.GetClass());
 		// a monster with no family that rises out of a tinted body (a last stand, a crawler): the body's colour, no kit
 		if (v < 0)

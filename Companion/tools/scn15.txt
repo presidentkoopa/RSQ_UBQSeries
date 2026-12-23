@@ -1,0 +1,15 @@
+door_d2m01 doom2 1 door 0
+door_tntm01 tnt 1 door 0
+door_plum01 plutonia 1 door 0
+lock_d2m05 doom2 5 lock 0
+lock_d2m11 doom2 11 lock 0
+lock_tntm01 tnt 1 lock 0
+tele_d2m05 doom2 5 tele 0
+tele_d2m11 doom2 11 tele 0
+tele_plum01 plutonia 1 tele 0
+ledge_d2m01 doom2 1 ledge 0
+ledge_tntm01 tnt 1 ledge 0
+ledge_e1m3 doom 1_3 ledge 0
+lift_d2m11 doom2 11 lift 0
+lift_e1m3 doom 1_3 lift 0
+lift_e1m3b doom 1_3 lift 1

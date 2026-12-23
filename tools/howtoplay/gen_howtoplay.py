@@ -63,7 +63,7 @@ MODS = [
     ("GunCards", "RSQGC", "GunCards/zscript/rsqgc", "", "GunCards/zscript.txt", "GunCards/MENUDEF.txt", "GunCards/MAPINFO.txt", 15, 3),
     ("Wheel", "RSQWH", "Wheel/zscript/wheel", "", "Wheel/zscript.txt", "Wheel/MENUDEF.txt", "Wheel/MAPINFO.txt", 16, 3),
     ("GlowInTheDark", "RSQGD", "GlowInTheDark/zscript/rsqgd", "", "GlowInTheDark/zscript/rsqgd/rsqgd.zs", "GlowInTheDark/MENUDEF.txt", "GlowInTheDark/MAPINFO.txt", 17, 3),
-    ("GunBonsaiOffhandVR", "RSQGBV", "GunBonsaiOffhandVR/rsq/zscript", "", "GunBonsaiOffhandVR/zscript.txt", "GunBonsaiOffhandVR/menudef.rsq", "GunBonsaiOffhandVR/mapinfo.rsq", 18, 3),
+    ("GunBonsaiOffhandVR", "RSQGBV", "GunBonsaiOffhandVR/rsq/zscript", "", "GunBonsaiOffhandVR/zscript.zz-rsq", "GunBonsaiOffhandVR/menudef.rsq", "GunBonsaiOffhandVR/mapinfo.rsq", 18, 3),
     # RSQ Monsters (added 2026-11-27, once its README was read from code; it was left out only because it had not been):
     # no event handler of its own prefix, so its probe is its first MAPINFO handler (RS_RetierHandler)
     ("Monsters", "RSQMN", "Monsters/zscript/monsters", "", "Monsters/zscript.txt", "Monsters/MENUDEF.txt", "Monsters/MAPINFO.txt", 19, 3),

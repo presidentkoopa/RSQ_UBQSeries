@@ -340,6 +340,60 @@ class RSQGC_GunCard : EventHandler
 	}
 
 	// what the extra lines say, for the watch card's signature
+	// NUMBERS FOR NUMBERS, WORDS STAY WORDS (owner's answer 2026-12-23 00:47 EST; codereads/GunCards.md step 3). While the
+	// wrist card is up, everything it shows was written into one long text each tic and compared with the last one. Now
+	// the same facts are put in a row of numbers (mFn) and a short row of words (mFw: the gun's mode, the upgrades' names,
+	// an item card's text, the glow's) and compared with the rows kept on the card (FactsSame). Only when a number or a
+	// word differs is the text written, and the text then decides exactly as before. The text is a plain writing-out of
+	// these facts, so "same facts" is "same text".
+	// KEEP IN STEP: SigNums with Signature, ExtraNums with ExtraSig, StatusNums with StatusSig. A fact added to one of
+	// the texts and not to its numbers would no longer redraw the card.
+	private transient Array<double> mFn;
+	private transient Array<String> mFw;
+	private void SigNums(PlayerPawn pmo, Weapon w, int kind, int style)
+	{
+		mFn.Push(kind); mFn.Push(style);
+		Name cn = 'none';
+		if (w) cn = w.GetClassName();
+		mFn.Push(int(cn));
+		mFn.Push(Loaded(w)); mFn.Push(Reserve(w));
+		mFw.Push(ModeOf(w));
+		let e = RSQGC_Bonsai.Entry(pmo, w);
+		if (e && e.lvl >= 0)
+		{
+			mFn.Push(1); mFn.Push(e.lvl); mFn.Push(e.permille / 20); mFn.Push(e.names.Size());
+			for (int i = 0; i < e.names.Size(); i++) { mFw.Push(e.names[i]); mFn.Push(int(e.levels[i])); mFn.Push(int(e.on[i])); }
+		}
+		else mFn.Push(0);
+	}
+	private void ExtraNums(PlayerPawn pmo, int hand, Weapon w)
+	{
+		mFn.Push(int(PlusNow(hand))); mFn.Push(int(KillsWith(w))); mFn.Push(int(Grenades(pmo))); mFn.Push(int(RSQGC_Cnd.CardValue(w)));
+		mFn.Push(int(Gold(pmo, hand))); mFn.Push(int(Launcher(w, hand)));
+	}
+	private void StatusNums(PlayerPawn pmo)
+	{
+		int mask, others;
+		[mask, others] = HeldKeys(pmo);
+		bool c, k;
+		[c, k] = MapKeys(pmo);
+		mFn.Push(pmo.Health); mFn.Push(int(ArmorOf(pmo))); mFn.Push(mask); mFn.Push(others); mFn.Push(c ? 1 : 0); mFn.Push(k ? 1 : 0);
+		mFn.Push(int(KeyArt())); mFn.Push(int(Grenades(pmo))); mFn.Push(ci("rsqgc_keys", 1)); mFn.Push(int(Gold(pmo, 1)));
+	}
+	// are the rows just filled the ones kept on this card, and is the card's text still the one they were written to
+	private bool FactsSame(RSQGC_SideCard c)
+	{
+		if (!c.fGot || c.sig != c.fSig || c.fNum.Size() != mFn.Size() || c.fWrd.Size() != mFw.Size()) return false;
+		for (int i = 0; i < mFn.Size(); i++) if (c.fNum[i] != mFn[i]) return false;
+		for (int i = 0; i < mFw.Size(); i++) if (c.fWrd[i] != mFw[i]) return false;
+		return true;
+	}
+	// the rows kept with the text they were written to
+	private void FactsKeep(RSQGC_SideCard c, String sig)
+	{
+		c.fGot = true; c.fSig = sig;
+		c.fNum.Copy(mFn); c.fWrd.Copy(mFw);
+	}
 	string ExtraSig(PlayerPawn pmo, int hand, Weapon w)
 	{
 		return String.Format(" +%d k%d g%d c%d au%d ub%d", PlusNow(hand), KillsWith(w), Grenades(pmo), RSQGC_Cnd.CardValue(w), Gold(pmo, hand), Launcher(w, hand));
@@ -1119,20 +1173,66 @@ class RSQGC_GunCard : EventHandler
 	bool sAliveOff;
 	double sAlpha, sTiltMax, sVUnits, sLowFrac;
 	int mFuse[2];
+	// (2026-12-22, design/codereads/GunCards.md step 4: each of these 24 settings was found by its name every tic. A setting's
+	// object is the same for the whole session, so each is found once and only read after that: the same values.)
+	private transient CVar rc[24];
+	private transient bool rcHave;
 	void ReadTic()
 	{
-		sShowHands = ci("rsqgc_show_hands", 0); sWatch = ci("rsqgc_watch", 1); sCard = ci("rsqgc_card", 1);
-		sLook = ci("rsqgc_look", 1); sHands = ci("rsqgc_hands", 0); sHideEye = ci("rsqgc_hide_eye", 0);
-		sWorld = ci("rsqgc_world", 0); sDebug = ci("rsqgc_debug_log", 0); sFade = ci("rsqgc_fade", 4);
-		sWatchShows = ci("rsqgc_watch_shows", 0); sTint = ci("rsqgc_tint", 0); sColor = ci("rsqgc_color", 0);
-		sStyle = ci("rsqgc_style", 0); sSmallFont = ci("rsqgc_small_font", 0); sLabel = ci("rsqgc_label", 1);
-		sTextQ = ci("rsqgc_text_q", 0); sTilt = ci("rsqgc_tilt", 0); sScheme = vr_control_scheme;
-		sLinger = ci("rsqgc_linger", 70); sLowWarn = ci("rsqgc_lowwarn", 1);
-		let c = RSQGC_CvKeep.Find("rsqgc_alive");
-		sAliveOff = c && !c.GetBool();
-		sAlpha = cv("rsqgc_alpha", 0.85); sTiltMax = cv("rsqgc_tilt_max", 20); sVUnits = vr_vunits_per_meter;
-		sLowFrac = cv("rsqgc_lowammo_frac", 0.25);
-		sFx = ci("rsqgc_fx", 1);
+		if (!rcHave)
+		{
+			rcHave = true;
+			rc[0] = RSQGC_CvKeep.Find("rsqgc_show_hands");
+			rc[1] = RSQGC_CvKeep.Find("rsqgc_watch");
+			rc[2] = RSQGC_CvKeep.Find("rsqgc_card");
+			rc[3] = RSQGC_CvKeep.Find("rsqgc_look");
+			rc[4] = RSQGC_CvKeep.Find("rsqgc_hands");
+			rc[5] = RSQGC_CvKeep.Find("rsqgc_hide_eye");
+			rc[6] = RSQGC_CvKeep.Find("rsqgc_world");
+			rc[7] = RSQGC_CvKeep.Find("rsqgc_debug_log");
+			rc[8] = RSQGC_CvKeep.Find("rsqgc_fade");
+			rc[9] = RSQGC_CvKeep.Find("rsqgc_watch_shows");
+			rc[10] = RSQGC_CvKeep.Find("rsqgc_tint");
+			rc[11] = RSQGC_CvKeep.Find("rsqgc_color");
+			rc[12] = RSQGC_CvKeep.Find("rsqgc_style");
+			rc[13] = RSQGC_CvKeep.Find("rsqgc_small_font");
+			rc[14] = RSQGC_CvKeep.Find("rsqgc_label");
+			rc[15] = RSQGC_CvKeep.Find("rsqgc_text_q");
+			rc[16] = RSQGC_CvKeep.Find("rsqgc_tilt");
+			rc[17] = RSQGC_CvKeep.Find("rsqgc_linger");
+			rc[18] = RSQGC_CvKeep.Find("rsqgc_lowwarn");
+			rc[19] = RSQGC_CvKeep.Find("rsqgc_alpha");
+			rc[20] = RSQGC_CvKeep.Find("rsqgc_tilt_max");
+			rc[21] = RSQGC_CvKeep.Find("rsqgc_lowammo_frac");
+			rc[22] = RSQGC_CvKeep.Find("rsqgc_fx");
+			rc[23] = RSQGC_CvKeep.Find("rsqgc_alive");
+		}
+		sShowHands = rc[0] ? rc[0].GetInt() : 0;
+		sWatch = rc[1] ? rc[1].GetInt() : 1;
+		sCard = rc[2] ? rc[2].GetInt() : 1;
+		sLook = rc[3] ? rc[3].GetInt() : 1;
+		sHands = rc[4] ? rc[4].GetInt() : 0;
+		sHideEye = rc[5] ? rc[5].GetInt() : 0;
+		sWorld = rc[6] ? rc[6].GetInt() : 0;
+		sDebug = rc[7] ? rc[7].GetInt() : 0;
+		sFade = rc[8] ? rc[8].GetInt() : 4;
+		sWatchShows = rc[9] ? rc[9].GetInt() : 0;
+		sTint = rc[10] ? rc[10].GetInt() : 0;
+		sColor = rc[11] ? rc[11].GetInt() : 0;
+		sStyle = rc[12] ? rc[12].GetInt() : 0;
+		sSmallFont = rc[13] ? rc[13].GetInt() : 0;
+		sLabel = rc[14] ? rc[14].GetInt() : 1;
+		sTextQ = rc[15] ? rc[15].GetInt() : 0;
+		sTilt = rc[16] ? rc[16].GetInt() : 0;
+		sLinger = rc[17] ? rc[17].GetInt() : 70;
+		sLowWarn = rc[18] ? rc[18].GetInt() : 1;
+		sAlpha = rc[19] ? rc[19].GetFloat() : 0.85;
+		sTiltMax = rc[20] ? rc[20].GetFloat() : 20;
+		sLowFrac = rc[21] ? rc[21].GetFloat() : 0.25;
+		sFx = rc[22] ? rc[22].GetInt() : 1;
+		sScheme = vr_control_scheme;
+		sVUnits = vr_vunits_per_meter;
+		sAliveOff = rc[23] && !rc[23].GetBool();
 	}
 	// the statics above, from this tic's settings
 	double AlphaT(int hand)
@@ -1372,7 +1472,7 @@ class RSQGC_GunCard : EventHandler
 				// 2026-11-10: in the world they showed nowhere)
 				wc.Fill(pmo, cw, CardColourT(p, cw), self, other[hand], shows);
 				double sSide, sUp, sIn;
-				[sSide, sUp, sIn] = RSQGC_Spots.SpotFor(cw.GetClassName());   // this gun's spot (spots.zs)
+				[sSide, sUp, sIn] = SpotKept(hand, cw);   // this gun's spot (spots.zs), kept while nothing it hangs on changes
 				wc.Place(pmo, cv("rsqgc_world_scale", 1.4), wantFull ? WatchNudge(true) : sUp, wantFull ? WatchNudge(false) : sSide, mShow[hand] * AlphaT(hand), wantFull ? 0 : sIn);
 				continue;
 			}
@@ -1444,8 +1544,24 @@ class RSQGC_GunCard : EventHandler
 		// the item card is for the five items with a card of their own (items.zs OwnCard); any other weapon with no ammo
 		// pile has the Weapon card, its name in the counts' place (owner 2026-11-27: "Watch card with real lines")
 		bool isItem = RSQGC_Items.OwnCard(w);
-		string sig = Signature(pmo, w, 9, style) .. (mir ? " m" : "") .. String.Format(" c%d q%d v%d b%d w%d %.2f", sColor, q, shows, ci("rsqgc_watch_bonsai", 0), sLowWarn, sLowFrac)
-			.. ExtraSig(pmo, hand, w) .. (shows == 2 || isItem ? StatusSig(pmo) : "") .. (isItem ? RSQGC_Items.Sig(w) .. String.Format(" s%d", sScheme) : "") .. RSQGC_Glow.Sig();
+		// the facts as numbers and words first (NUMBERS FOR NUMBERS, above): the text is written only if one differs
+		mFn.Clear(); mFw.Clear();
+		mFn.Push(1);
+		SigNums(pmo, w, 9, style);
+		mFn.Push(mir ? 1 : 0); mFn.Push(int(sColor)); mFn.Push(q); mFn.Push(int(shows)); mFn.Push(ci("rsqgc_watch_bonsai", 0)); mFn.Push(int(sLowWarn)); mFn.Push(sLowFrac);
+		ExtraNums(pmo, hand, w);
+		if (shows == 2 || isItem) { mFn.Push(1); StatusNums(pmo); } else mFn.Push(0);
+		if (isItem) { mFn.Push(1); mFw.Push(RSQGC_Items.Sig(w)); mFn.Push(int(sScheme)); } else mFn.Push(0);
+		mFw.Push(RSQGC_Glow.Sig());
+		mFn.Push(ci("rsqgc_watch_words", 1));
+		string sig;
+		if (FactsSame(c)) sig = c.fSig;
+		else
+		{
+			sig = String.Format("ww%d ", ci("rsqgc_watch_words", 1)) .. Signature(pmo, w, 9, style) .. (mir ? " m" : "") .. String.Format(" c%d q%d v%d b%d w%d %.2f", sColor, q, shows, ci("rsqgc_watch_bonsai", 0), sLowWarn, sLowFrac)
+				.. ExtraSig(pmo, hand, w) .. (shows == 2 || isItem ? StatusSig(pmo) : "") .. (isItem ? RSQGC_Items.Sig(w) .. String.Format(" s%d", sScheme) : "") .. RSQGC_Glow.Sig();
+			FactsKeep(c, sig);
+		}
 		if (sig != c.sig || c.mir != mir || c.rot != rot)
 		{
 			c.sig = sig; c.mir = mir; c.rot = rot; c.quality = q;
@@ -1502,8 +1618,21 @@ class RSQGC_GunCard : EventHandler
 		bool mir = MirroredT(p, hand);
 		int rot = SideRot(pmo, hand);
 		int q = QualityT();
-		string sig = "status" .. StatusSig(pmo) .. String.Format(" q%d", q) .. (mir ? " m" : "") .. RSQGC_Glow.Sig();
 		let c = Side(hand);
+		// the facts as numbers and words first (NUMBERS FOR NUMBERS, above)
+		mFn.Clear(); mFw.Clear();
+		mFn.Push(2);
+		StatusNums(pmo);
+		mFn.Push(q); mFn.Push(mir ? 1 : 0);
+		mFw.Push(RSQGC_Glow.Sig());
+		mFn.Push(ci("rsqgc_watch_words", 1));
+		string sig;
+		if (FactsSame(c)) sig = c.fSig;
+		else
+		{
+			sig = String.Format("ww%d ", ci("rsqgc_watch_words", 1)) .. "status" .. StatusSig(pmo) .. String.Format(" q%d", q) .. (mir ? " m" : "") .. RSQGC_Glow.Sig();
+			FactsKeep(c, sig);
+		}
 		if (sig != c.sig || c.mir != mir || c.rot != rot)
 		{
 			c.sig = sig; c.mir = mir; c.rot = rot; c.quality = q;
@@ -1561,7 +1690,7 @@ class RSQGC_GunCard : EventHandler
 		if (rarCol >= 0) tPanel = TransFor(rarCol);
 		// THIS GUN'S SPOT (owner 11-06, spots.zs): its saved Up / Side / In, else the Placement sliders
 		double spS, spU, spI;
-		[spS, spU, spI] = RSQGC_Spots.SpotFor(w.GetClassName());
+		[spS, spU, spI] = SpotKept(hand, w);
 		mSpotSide[hand] = spS; mSpotUp[hand] = spU; mSpotIn[hand] = spI;
 		TiltTo(pmo, hand, mir);
 		mCurTilt = hand;
@@ -1670,6 +1799,43 @@ class RSQGC_GunCard : EventHandler
 	// origin): 6.6 right, 11.3 down, 16.9 forward, moved back by rsqgc_in.
 	int mCurTilt;
 	double mSpotSide[2], mSpotUp[2], mSpotIn[2];   // the small card's spot this tic per hand (spots.zs)
+
+	// FACTS ON CHANGE (work order item 7; codereads/GunCards.md step 3): THE GUN'S SPOT. Each tic, for each hand with a card,
+	// the saved spots' text was read, the gun's class name made small letters and searched for in it (twice for an
+	// off-hand twin), its three numbers cut out and read, and three settings asked. The answer hangs on four things: the
+	// gun's class, that text, and the three settings. It is kept a hand and worked out again when one of them differs.
+	private transient bool mSpGot[2];
+	private transient Name mSpCls0, mSpCls1;
+	private transient String mSpStore0, mSpStore1;
+	private transient double mSpDef[6], mSpOut[6];
+	private double, double, double SpotKept(int hand, Weapon w)
+	{
+		if (hand < 0 || hand > 1 || !w)
+		{
+			double a0, b0, c0;
+			String wn = "";
+			if (w) wn = w.GetClassName();
+			[a0, b0, c0] = RSQGC_Spots.SpotFor(wn);
+			return a0, b0, c0;
+		}
+		Name cn = w.GetClassName();
+		String st = RSQGC_Spots.Store();
+		double d0 = RSQGC_Spots.Num("rsqgc_side"), d1 = RSQGC_Spots.Num("rsqgc_up"), d2 = RSQGC_Spots.Num("rsqgc_in");
+		int o = hand * 3;
+		bool same = mSpGot[hand] && mSpDef[o] == d0 && mSpDef[o + 1] == d1 && mSpDef[o + 2] == d2;
+		if (same) same = hand == 0 ? (mSpCls0 == cn && mSpStore0 == st) : (mSpCls1 == cn && mSpStore1 == st);
+		if (!same)
+		{
+			mSpGot[hand] = true;
+			mSpDef[o] = d0; mSpDef[o + 1] = d1; mSpDef[o + 2] = d2;
+			if (hand == 0) { mSpCls0 = cn; mSpStore0 = st; } else { mSpCls1 = cn; mSpStore1 = st; }
+			double a, b, c;
+			String wn = cn;
+			[a, b, c] = RSQGC_Spots.SpotFor(wn);
+			mSpOut[o] = a; mSpOut[o + 1] = b; mSpOut[o + 2] = c;
+		}
+		return mSpOut[o], mSpOut[o + 1], mSpOut[o + 2];
+	}
 	void TiltTo(PlayerPawn pmo, int hand, bool mir)
 	{
 		mTiltX[hand] = 0; mTiltY[hand] = 0;

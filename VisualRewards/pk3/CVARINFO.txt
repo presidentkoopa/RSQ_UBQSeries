@@ -5,6 +5,7 @@
 // reload included. nosave keeps the menu's value through every load, is still written to the config and play code reads
 // it as before. The config keeps it in its own section, so a value saved under the old scope starts once from its default.
 nosave bool   rsqthp_on       = true;   // bars on/off
+nosave bool   rsqthp_part_pool = true; // Reuse Bar Parts (owner 2026-12-23): a bar's parts are kept and reused, not born and removed (handler.zs PartGet)
 nosave int    rsqthp_scheme   = 0;      // 0 Classic (coldcite's A), 1 Red (coldcite's B), 2 Protanopia, 3 Deuteranopia,
                                       // 4 Tritanopia, 5 High Contrast, 6 Cyan / Lavender / Orange, 7 Random (11-03)
 nosave float  rsqthp_scale    = 0.3;    // bar size (coldcite's Scale)
@@ -16,6 +17,7 @@ nosave bool   rsqthp_overheal = true;   // strip above the bar for health over s
 nosave bool   rsqthp_markers  = true;   // hooked / stunned / locked / gripped icons from the series' mods, and the frozen /
                                       // held icon right of the bar (owner's picks 36, 37: on with the markers)
 nosave bool   rsqthp_tiericons = true;   // (owner 11-10) the tier gem (RSQ Monsters) and the Champion icon beside the bar; Champions' own icon hidden
+nosave bool   rsqthp_attention = false; // Only What I Fight (2026-12-22, an option): a bar only over what you aim at, hit or are hit by lately, Bosses, champions, marked
 nosave bool   rsqthp_aimed    = false;  // Aimed Only (owner's pick 35, an option): a bar only over the monster a hand's gun
                                       // points at (and half a second after the aim leaves it)
 // QoL round (owner's picks, 2026-10-31). HP6-HP9 are always on (bar.zs); these four are options, off by default:
@@ -72,6 +74,7 @@ user   int    rsqthp_lvl_tagcol   = 3;     // Weapon Tag Border colour (one stea
 // Monsters burst into bits of health, armour and ammo when they die. On by default (the owner: bits from the start).
 nosave bool  rsqgb_kr_enabled   = true;
 nosave int   rsqgb_kr_mode      = 0;     // 0 By Health (spawn health / ratio; the owner's default, 2026-11-03 10:16), 1 Range (min..max)
+nosave int   rsqgb_kr_maxbits   = 100;   // Most Bits a Death: 100 (as before) or 40 (fewer, each worth more and drawn bigger; the same reward)
 nosave int   rsqgb_kr_amount    = 1;     // Bits per Kill: 0 Few (1 per 20 health), 1 Standard (per 10), 2 Many (per 5), 3 Custom
 nosave int   rsqgb_kr_hp_ratio  = 10;    // Custom: health per bit (SoM's som_kr_hp_ratio)
 nosave int   rsqgb_kr_boss      = 3;     // Boss Fountain: x bits for a BOSS (SoM's som_kr_boss_mult)
@@ -86,6 +89,7 @@ nosave int   rsqgb_kr_ammo_give = 0;     // Ammo Bits Give: 0 the guns in your h
 nosave bool  rsqgb_kr_ammotype1 = true;  // which of a gun's two ammo types count (clip mods: SoM's readme)
 nosave bool  rsqgb_kr_ammotype2 = false;
 nosave bool  rsqvr_kr_sparkle   = true;  // Bit Sparkle (owner-approved look 2026-12-14): a baked pixel halo on every bit, a pixel sparkle trail while it flies to you, a pop when picked up; big bits gold (rsqvr/bitsparkle.zs). Off: the old look
+nosave bool  rsqvr_kr_nap       = true;  // Resting Bits Sleep (owner 2026-12-23): a bit lying still is taken off the engine's list and visited by the handler
 nosave bool  rsqvr_kr_other     = true;  // Ammo for Other Guns (owner 2026-11-27: "a new kind of bit, a different shade of green ... these new green bits give ammo for other guns in your inventory"): one ammo roll in three drops the teal bit, 5 rounds for each ammo type of the guns you carry but hold in neither hand (all in hand: as the ammo bit); killrewards.zs
 nosave float rsqgb_kr_magnet    = 2.0;   // Bits Fly to Me: metres, 0 = off; the reach is this row alone (2026-11-27: Gun Bonsai VR's Magnet node, which could raise it, is removed, owner: "Remove it"); 2 m by default (owner 11-04: a VR player standing still picks bits up)
 nosave noarchive bool rsqgb_kr_debug = false;   // Debug Log: one console line a kill (what burst into how many bits)

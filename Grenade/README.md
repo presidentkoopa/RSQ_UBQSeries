@@ -65,7 +65,7 @@ Options > Customize Controls > RSQ Grenade
 
 | Key | Default bind | Command |
 |---|---|---|
-| Quick Grenade | modifier + right stick up (Axis8Plus), if free | `rsqgn_quickthrow` |
+| Quick Grenade | Axis8Plus | `rsqgn_quickthrow` |
 <!-- /GEN:keys -->
 
 ## Options
@@ -75,6 +75,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 
 | Option | Default | What it does |
 |---|---|---|
+| Blast Quality | Fancy | Cheap: the fire bloom, embers and the bits thrown up from slime, lava, blood and water are light particles, and at most 8 blasts light the room. Fancy: every blast in full. |
 | **Grenades** | | |
 | Grenades in Levels | On | Extra grenades scattered next to each map's items. |
 | **Throwing** | | |
@@ -85,15 +86,15 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Test and Debug | (page) | Brutal Doom tie-ins, grenade kinds, barrels, throw numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Grenade setting back to its default. Asks first. |
 
-<details><summary>RSQ Grenade: Test And Debug (51 rows)</summary>
+<details><summary>RSQ Grenade: Test And Debug (62 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | **Basics** | | |
 | Grenades | On | Turns the whole grenade on or off (the barrels have their own switch). |
 | Start With | 3 (0 to 8) | How many grenades you start with in a new game or after dying. |
-| Quick Grenade | On | The Quick Grenade key or the series' quick grenade button throws one, as Brutal Doom throws. |
-| Quick Grenade Key | (key) | The key or button that throws a quick grenade. |
+| Quick Grenade | On | The Quick Grenade key (or, with BD22 VR loaded, its Toss Grenade key) throws one, as Brutal Doom throws. |
+| Quick Grenade Key | (key) | The key or button that throws a quick grenade. Default: modifier + right stick up (Axis8Plus), when nothing else holds it. |
 | Barrels | On | Our barrels, with a blink and one of the new explosions; off leaves the stock barrel. |
 | Grenade Explosion | New | The grenade's blast art: the new pixel-art blast or the original; the damage is the same. |
 | Explosion Color | Normal | The color of barrel and grenade blasts (Room Complement needs Glow In The Dark, Kill Color RSQ Monsters). |
@@ -135,6 +136,17 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Ceiling Fit | All Mods | Keeps explosion art from poking through the ceiling, for this mod or every mod. |
 | BD Launchers | On | Brutal Doom's rocket and grenade launcher shots go off with our blast. |
 | Effects Cap | 600 (100 to 2000) | Most explosion effects alive at once; past it a blast shows its first tic only. |
+| **Extra Blast Looks** | | |
+| Barrel Ring and Chunks | On | Half of barrel blasts also throw a floor shockwave ring and seven hot chunks. |
+| Frag Chunks | Off | Half of frag blasts also throw six hot chunks that grow as they fly. |
+| Incendiary | On | Half of incendiary blasts also get a fire column, a ring of burning fuel and burning globs. |
+| Freeze | On | Half of freeze blasts also get a cold-snap ring, frost and a crown of crystals that shatter. |
+| Impact | On | Half of impact blasts also get a hit-stop, a streak star, shock rings and rubble. |
+| Stun | On | Half of stun blasts also get jumping pixel lightning and two pulse rings. |
+| Smoke | On | Half of smoke blasts also get a burst, low rolling puffs and a hissing column. |
+| Flash | On | Half of flash blasts also get a hard pixel star, eight rays and a negative afterimage. |
+| Charm | On | Half of charm blasts also get pink twinkles spiralling up and two slow pink rings. |
+| Infight | On | Half of infight blasts also get anger marks, green arcs and two fast green rings. |
 | **Contexts** | | |
 | Contexts | On | The room changes a blast (the rows below); off, every blast is as in the open. |
 | Wall | On | Near a wall the blast fans along it and leaves a scorch. |
@@ -148,7 +160,7 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Only in Slow Motion | Off | Needs RSQ SlowMo: thrown grenades can be shot only while the world is slowed. |
 | Faster in Slow Motion | Off | Needs RSQ SlowMo: in slow motion a thrown grenade runs faster than the world. |
 | Slow Motion Speed | 0.5 (0 to 1) | Needs RSQ SlowMo: how far from the world's speed up to real speed a thrown grenade runs in slow motion. |
-| Skeet Slow Motion | On | Needs RSQ Gun Bonsai VR's Skeet Window, which it no longer offers (2026-11-25): this row does nothing now. |
+| Skeet Slow Motion | On | Needs RSQ Gun Bonsai VR's Skeet Window: its slow motion after a throw. |
 | Neon Room Color | On | Needs RSQ Grapple's Neon Crescent: it takes the room's Glow In The Dark color; off keeps it pink. |
 | Debug Log | Off | Logs the pin, fuse, flashes, throw and scatter to the console. |
 | Reset All | (button) | Puts every RSQ Grenade setting back to its default. |

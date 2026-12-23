@@ -25,10 +25,10 @@ gitd_in, gitd_out, wad1, wad2 = sys.argv[1:5]
 src = open(os.path.join(here, 'field.glsl')).read()
 src = src.replace('// @TORCH@', open(os.path.join(here, 'torch.glsl')).read()).replace('// @DARK@', open(os.path.join(here, 'dark.glsl')).read())
 
-def make(kind, push, normal, lambert, guard='', tint='', world=False, fullskip='', roomneg='d = max(d, vec3(0.0));      // a thing drawn at full brightness (a plasma ball, the VR gun) reads as a room at full light: nothing is ever taken from a thing'):
+def make(kind, push, normal, lambert, guard='', tint='', world=False, fullskip='', gore='', roomneg='d = max(d, vec3(0.0));      // a thing drawn at full brightness (a plasma ball, the VR gun) reads as a room at full light: nothing is ever taken from a thing'):
     # the things' shaders have no height pictures: no shadow test there (a thing takes all of a light)
     t = src if world else src[:src.index('// @WORLD@')] + 'float RF_Shadow(vec3 n, vec3 lp) { return 1.0; }\n' + src[src.index('// @ENDWORLD@') + len('// @ENDWORLD@'):]
-    return t.replace('@ROOMNEG@', roomneg).replace('@GUARD@', guard).replace('@TINT@', tint).replace('@KIND@', kind).replace('@PUSH@', push).replace('@NORMAL@', normal).replace('@LAMBERT@', lambert).replace('@FULLSKIP@', fullskip)
+    return t.replace('@ROOMNEG@', roomneg).replace('@GUARD@', guard).replace('@TINT@', tint).replace('@KIND@', kind).replace('@PUSH@', push).replace('@NORMAL@', normal).replace('@LAMBERT@', lambert).replace('@FULLSKIP@', fullskip).replace('@GORE@', gore)
 
 # ---- sprites: their own small program ----
 thing_n = ('vec3 n = vec3(uCameraPos.x - pixelpos.x, 0.0, uCameraPos.z - pixelpos.z);\n'
@@ -48,6 +48,26 @@ fullskip = ('if (uLightLevel < 0.0 && uFogEnabled <= 0 && (uTextureMode & TEXF_G
             '\t{\n\t\tvec3 rfk0 = texelFetch(hdrtex, RF_H(0, 255), 0).rgb;      // Darkness\'s sliders (dark.glsl RF_Dark)\n'
             '\t\tif (rfk0.r + rfk0.g + rfk0.b <= 0.0 && RF_Out() <= 0.0) { RF_Dust(material); RF_Smoke(material); return; }\n\t}')
 open(os.path.join(root, 'shaders/rstl/field_thing.fp'), 'w').write(make('sprites (monsters, items, decorations, gore, projectiles)', '0.0', thing_n, '', guard, fullskip=fullskip))
+# GORE LIGHT (owner 2026-12-22 23:27: "build it and show me ... there's got to be a trick around this ... some of our blood
+# like RSQ droplets glows in the dark"; 2026-12-23 07:28: get it written). A fight stacks blood and gore sprites in layers,
+# and each pixel of each layer paid for the whole light: about 16 to 24 of its reads are the map-wide pictures of the
+# lamps' light with its heights (8), the soft room light and pools (4 to 7) and the sky's (4 to 9).
+# field_gore.fp is the thing program with ONE more step, used for the sprites in the mods' gore folders (build_things.py,
+# gore_rule.py). While Gore Light is Simple (rstl_gore_simple; the numbers' x19 green, field.zs HeaderPaint) a gore pixel
+# takes: the room's own light (the engine's), the lamps' light AS THE FLOOR UNDER IT HAS IT (4 reads, no heights; times
+# 1.25, a thing's own gain, so a piece lying on the floor is lit as before), every light that moves (flashlight, flares,
+# shots, blasts, rings), and Darkness, dust and smoke in full. THE TRICK HE ASKED FOR is that last part: plain unlit gore
+# would keep its brightness when Darkness takes the room down, and glow in the dark; this does not.
+# What Simple leaves out: the lamps' fall-off with height (a piece in the air is lit as the floor below it), the soft room
+# light and a pool's glow on the piece, the sky's light through a door or window. Full (the switch off): field_thing.fp's
+# own lines, to the letter. NOT TIMED, NOT SEEN (written 2026-12-23 under "no test until i say").
+goreway = ('\n\tvec3 rfg = texelFetch(hdrtex, RF_H(19, 0), 0).rgb;      // green: Gore Light is Simple (field.zs HeaderPaint)\n'
+           '\tif (rfg.g > 0.5)\n\t{\n'
+           '\t\tif (!RF_dynOk) RF_Dyn(n);\n'
+           '\t\tvec3 rfs = RF_Power(RF_Field(n, true) * 1.25) + RF_dyn;\n'
+           '\t\tmaterial.Bright.rgb += rfs + RF_Dark(n, rfs);\n'
+           '\t\tRF_Dust(material);\n\t\tRF_Smoke(material);\n\t\treturn;\n\t}')
+open(os.path.join(root, 'shaders/rstl/field_gore.fp'), 'w').write(make('gore sprites (blood, gibs, bodies in pieces: the sprites of the mods\' gore folders)', '0.0', thing_n, '', guard, fullskip=fullskip, gore=goreway))
 # A model's skin (the VR hands and guns). BD22 VR Reloaded's are drawn at full brightness whatever the room is (seen on
 # the rig: a bright gun in a black room), and light added to full brightness shows nothing. So a skin is also TINTED:
 # a little darker with no light on it, brighter and coloured in light.

@@ -7,13 +7,11 @@ Maps played the normal way are not touched.
 
 <p align="center"><img src="renders/break_room.jpg" alt="The break room: both maps standing as holograms, their names and counts on the board, a hallway to each" width="720"></p>
 
-**[Download RSQ_ArcadeSystems.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3)**. It needs no other mod. **Not tested in a headset yet.**
+**[Download RSQ_ArcadeSystems.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3)**. It needs no other mod.
 
 ## How to start
 
-Pick **ARCADE ROUTE** on the title screen, or New Game > Arcade Route.
-
-<p align="center"><img src="renders/title.jpg" alt="The title screen" width="420"></p>
+Pick **GAME START** on the title screen, then Arcade Route.
 
 ## The break room
 
@@ -47,6 +45,26 @@ hallway for the easier one or the red hallway for the harder one.
 **The purple hallway** behind you holds everything you killed on the last map.
 
 <p align="center"><img src="renders/purple_hallway.jpg" alt="The purple hallway, full of the last map's dead" width="420"></p>
+
+**The punching bag** is a random monster. Punch it or shoot it. The big number is your last hit, the yellow one your best. Kill it and another walks up.
+
+**The gun bench** shows any gun you carry. The two gold pads go through them. Grab the gun to turn it over, or carry it off to use it. With Gun Bonsai VR
+its level is on the board. A gun that takes attachments lists what is on it: touch a line to change it.
+
+**The crane**: grip the stick and lean it, push the red button to drop the claw. What it picks up is yours. Three goes a visit.
+
+**Air hockey**: hold a hand low over the table. First to seven against a chaingunner. Beat him for a box of bullets.
+
+**The drinks machine**: touch it for 10 health, once a visit. **The arcade cabinet**: touch it for the ranking.
+
+## Passwords
+
+PASSWORD on the title shows the password of your run. Another player with the same maps types it in and stands in the break room at the same stage, with
+the same two maps to choose from. Guns, ammo and score are not in it.
+
+## Which maps come first
+
+Maps from your map packs are used first. Doom's, Doom II's, TNT's and Plutonia's own maps only fill in when the packs do not have enough, and their boss maps always come last.
 
 ## On a map
 
@@ -88,11 +106,11 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 On the test rig, with doom2.wad: whole routes, dying, saving and loading, the hallways, the route map, the memory card, and Doom II's MAP01
 to MAP06 played the normal way with nothing changed. The radio was tested with stand-in music files.
 
-**Not tested:** a headset, a Quest's speed, how it sounds, and the real music mods on the radio.
+**Not tested:** a Quest's speed, how it sounds, and the real music mods on the radio.
 
 - Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing.
 - Games saved in the break room with an older version do not load.
-- RADIO on the title screen does nothing yet. The radio itself is in the break room.
+- The break room's games, the bar, the arena, pool, the bestiary, passwords and the new map order (2026-12-22 and 23) have not been run yet.
 
 ## Credits
 

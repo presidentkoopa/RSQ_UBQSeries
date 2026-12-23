@@ -38,6 +38,11 @@ class RSQGC_SideCard play
 	const C_GOLD = 0xFFC828;    // the Boss kiosk's gold (RSQ Score's), off-hand watch card only
 	Array<RSQGC_SideOp> ops;
 	string sig;
+	// the facts this text was written from, as numbers and words (card.zs NUMBERS FOR NUMBERS): not saved
+	transient bool fGot;
+	transient String fSig;
+	transient Array<double> fNum;
+	transient Array<String> fWrd;
 	int hand;
 	int rot;                    // 0 / 1: which way up the text is baked (card.zs SideRot)
 	bool mir;
@@ -75,6 +80,15 @@ class RSQGC_SideCard play
 	void SText(int row, string s, int u0, int col)
 	{
 		s = s.MakeUpper();
+		// THE FIXED WORDS, ONE PIECE EACH (owner 2026-12-23 00:50 EST; Whole-Word Labels, rsqgc_watch_words, on): a label
+		// that never changes (MAG, RESERVE, KILLS ...) is one baked piece, not a layer a letter (tools/gen_side.py WORDS)
+		if (ci('rsqgc_watch_words', 1) != 0)
+		{
+			int wi = RSQGC_SideStates.WordAt(s, u0);
+			State wst = null;
+			if (wi >= 0) wst = RSQGC_Glow.SWord(quality, Fam(), wi);
+			if (wst) { Add(wst, col, RSQGC_SideStates.RowY(row, Fam())); Used(row); return; }
+		}
 		int u = u0;
 		for (int i = 0; i < int(s.Length()); i++)
 		{

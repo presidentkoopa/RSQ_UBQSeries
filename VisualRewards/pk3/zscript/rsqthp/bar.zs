@@ -69,6 +69,7 @@ class RSQTHP_Bar : Actor
 	int markPhase, markBits, bossBits;
 	int statNow, lastFt;    // frozen / held icon (1 frozen, 2 held), and the freezetics seen last tic
 	int aimTic;             // Aimed Only: the last tic a hand's gun pointed at this bar's monster
+	int hitTic, hurtTic;    // Only What I Fight: the last tic a player hit it, and the last tic it hurt a player
 	bool aimMade;           // made only because it was aimed at (full health): goes when the aim has left
 	bool champ;             // carries Champions' icon: lifted above it
 	int peak;               // the most health seen: a LegenDoom candidate's bar is drawn against it (handler.zs FullOf)
@@ -134,14 +135,14 @@ class RSQTHP_Bar : Actor
 
 	override void OnDestroy()
 	{
-		if (over) over.Destroy();
-		if (mark) mark.Destroy();
-		if (stat) stat.Destroy();
-		if (boss) boss.Destroy();
-		if (gemP) gemP.Destroy();
-		if (champP) champP.Destroy();
-		if (mutP) mutP.Destroy();
-		if (chunkP) chunkP.Destroy();
+		EndPart(over);
+		EndPart(mark);
+		EndPart(stat);
+		EndPart(boss);
+		EndPart(gemP);
+		EndPart(champP);
+		EndPart(mutP);
+		EndPart(chunkP);
 		// out of the handler's bars and barWho (2026-12-12 code read, handler.zs barWho's note): no stale entry is left
 		if (h) h.BarGone(self);
 		Super.OnDestroy();
@@ -170,7 +171,7 @@ class RSQTHP_Bar : Actor
 		if (aimMade)
 		{
 			if (who.health < h.FullOf(who, peak)) aimMade = false;
-			else if ((!h.aimedOnly || level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER) && !h.DownMarked(who)) { Destroy(); return; }
+			else if ((!(h.aimedOnly || h.attn) || level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER) && !h.DownMarked(who)) { Destroy(); return; }
 		}
 		if (LiteTic()) return;
 		Update();
@@ -208,6 +209,13 @@ class RSQTHP_Bar : Actor
 		// Aimed Only: only while a hand's gun points at it, and AIM_LINGER tics after
 		// (never a DOWN target's: RSQ SlowMo's DOWN v3 keeps its bar up, hit or not -- RSQSM_Service "down.mark", by name)
 		if (h.aimedOnly && level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER && !h.DownMarked(who)) return true;
+		// Only What I Fight (handler.zs attn): aimed at, hit by a player or hurting one lately, a Boss, a champion, marked, DOWN
+		if (h.attn && !who.player)
+		{
+			int t = level.maptime;
+			if (t - aimTic > RSQTHP_Handler.AIM_LINGER && t - hitTic > RSQTHP_Handler.ATTN_TICS && t - hurtTic > RSQTHP_Handler.ATTN_TICS
+				&& !who.bBOSS && !champ && bossBits == 0 && !h.DownMarked(who)) return true;
+		}
 		if (culled) return true;                                    // HP3 Nearest 24
 		if (h.limit && cam && camD > h.limitDist) return true;      // HP4 Distance Limit
 		return false;
@@ -355,8 +363,8 @@ class RSQTHP_Bar : Actor
 		if (key != statKey)
 		{
 			statKey = key;
-			if (key && !stat) stat = RSQTHP_Part(Spawn("RSQTHP_Part", Pos, NO_REPLACE));
-			if (!key && stat) { stat.Destroy(); stat = null; }
+			if (key && !stat) stat = NewPart();
+			if (!key && stat) { EndPart(stat); stat = null; }
 			if (stat) { stat.sprite = h.sprStat; stat.frame = key - 1; }
 		}
 
@@ -378,11 +386,11 @@ class RSQTHP_Bar : Actor
 		x1 = x0 + (x1 - x0) * drainK;
 		if (hi && x1 - x0 >= 0.5)
 		{
-			if (!chunkP) chunkP = RSQTHP_Part(Spawn("RSQTHP_Part", Pos, NO_REPLACE));
+			if (!chunkP) chunkP = NewPart();
 			chunkP.sprite = h.sprChunk; chunkP.frame = 0;
 			chunkX0 = x0; chunkW = x1 - x0;
 		}
-		else if (chunkP) { chunkP.Destroy(); chunkP = null; }
+		else if (chunkP) { EndPart(chunkP); chunkP = null; }
 
 		// ---- the series' markers, every 4th tic ---------------------------------------------------
 		if (((level.maptime + markPhase) & 3) == 0)
@@ -391,8 +399,8 @@ class RSQTHP_Bar : Actor
 			if (bits != markBits)
 			{
 				markBits = bits;
-				if (bits && !mark) mark = RSQTHP_Part(Spawn("RSQTHP_Part", Pos, NO_REPLACE));
-				if (!bits && mark) { mark.Destroy(); mark = null; }
+				if (bits && !mark) mark = NewPart();
+				if (!bits && mark) { EndPart(mark); mark = null; }
 				// whipped (16): RSYW, frame = the other four bits; else RSYZ, frame = the mask - 1
 				if (mark) { if (bits & 16) { mark.sprite = h.sprWhip; mark.frame = bits & 15; } else { mark.sprite = h.sprMark; mark.frame = bits - 1; } }
 			}
@@ -404,8 +412,8 @@ class RSQTHP_Bar : Actor
 			if (bb != bossBits)
 			{
 				bossBits = bb;
-				if (bb && !boss) boss = RSQTHP_Part(Spawn("RSQTHP_Part", Pos, NO_REPLACE));
-				if (!bb && boss) { boss.Destroy(); boss = null; }
+				if (bb && !boss) boss = NewPart();
+				if (!bb && boss) { EndPart(boss); boss = null; }
 				if (boss) { boss.sprite = h.sprBoss; boss.frame = bb - 1; }
 			}
 			// THE TIER GEM AND THE CHAMPION ICON (owner 11-10; handler.zs): beside the bar, SyncParts places them
@@ -459,10 +467,10 @@ class RSQTHP_Bar : Actor
 			double fill = double(extra - (laps - 1) * mx) / mx; // (0, 1]
 			int f20 = clamp(int(ceil(fill * 20 - 0.0001)), 1, 20);
 			int pips = min(laps - 1, 4);
-			if (!over) over = RSQTHP_Part(Spawn("RSQTHP_Part", Pos, NO_REPLACE));
+			if (!over) over = NewPart();
 			if (over) { over.sprite = h.sprOver[h.set * 5 + pips]; over.frame = f20 - 1; }
 		}
-		else if (over) { over.Destroy(); over = null; }
+		else if (over) { EndPart(over); over = null; }
 	}
 
 	// COLOURS 6 and 7 (the owner, 11-03: "I enjoy the green yellow red for the hp bars but I'd like a lavender, orange, cyan, or
@@ -494,10 +502,22 @@ class RSQTHP_Bar : Actor
 		if (want != tintNow) { tintNow = want; A_SetTranslation(want); }
 	}
 
+	// BAR PARTS REUSED (owner's answer 2026-12-23 00:49 EST; codereads/VisualRewards.md step 4; handler.zs PartGet / PartFree):
+	// a part is taken from the handler's kept parts and handed back, not born and removed each time a bar needs one.
+	RSQTHP_Part NewPart()
+	{
+		if (h) return h.PartGet(Pos);
+		return RSQTHP_Part(Spawn("RSQTHP_Part", Pos, NO_REPLACE));
+	}
+	void EndPart(RSQTHP_Part p)
+	{
+		if (!p) return;
+		if (h) h.PartFree(p); else p.Destroy();
+	}
 	RSQTHP_Part SidePart(RSQTHP_Part p, int f, int spr)
 	{
-		if (f < 0) { if (p) p.Destroy(); return null; }
-		if (!p) p = RSQTHP_Part(Spawn("RSQTHP_Part", Pos, NO_REPLACE));
+		if (f < 0) { EndPart(p); return null; }
+		if (!p) p = NewPart();
 		if (p) { p.sprite = spr; p.frame = f; }
 		return p;
 	}

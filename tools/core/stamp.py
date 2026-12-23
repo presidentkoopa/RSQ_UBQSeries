@@ -52,6 +52,7 @@ HANDSYNC_COPIES = [
 THROW = os.path.join(HUB, 'tools', 'core', 'throw_template.zs')
 THROW_COPIES = [
     ('Grenade/zscript/rsqgn/throw.zs', 'RSQGN'),
+    ('Gadgets/zscript/rsqga/throw.zs', 'RSQGA'),
     ('FlashFlare/zscript/rsqff/throw.zs', 'RSQFF'),
     ('ShieldSaw/zscript/ssq/throw.zs', 'SSQ'),
     ('QuestSaber/zscript/ubqs_throw.zs', 'UBQS'),
@@ -80,6 +81,7 @@ FAKELIGHT_COPIES = [
     ('TacticalRig/zscript/rsqtr/fakelight.zs', 'RSQTR', 'TacticalRig/sprites/qfkl'),
     ('LaserSight/zscript/rsqls/fakelight.zs', 'RSQLS', 'LaserSight/sprites/qfkl'),
     ('Wheel/zscript/wheel/fakelight.zs', 'RSQWR', 'Wheel/sprites/qfkl'),
+    ('Gadgets/zscript/rsqga/fakelight.zs', 'RSQGA', 'Gadgets/sprites/qfkl'),
     ('QuestSaber/zscript/ubqs_fakelight.zs', 'UBQS', 'QuestSaber/sprites/qfkl'),
     ('Miniboss/zscript/rsqmb/fakelight.zs', 'RSQMB', 'Miniboss/sprites/qfkl'),
     ('Grenade/zscript/rsqgn/fakelight.zs', 'RSQGN', 'Grenade/sprites/qfkl'),
@@ -88,6 +90,7 @@ FAKELIGHT_COPIES = [
     ('Monsters/zscript/monsters/rsqmn_fakelight.zs', 'RSQMN', 'Monsters/sprites/qfkl'),
     ('GunCards/zscript/rsqgc/fakelight.zs', 'RSQGC', 'GunCards/sprites/qfkl'),
     ('Graveyard/zscript/rsqgy/fakelight.zs', 'RSQGY', 'Graveyard/sprites/qfkl'),
+    ('Whip/zscript/rsqwp/fakelight.zs', 'RSQWP', 'Whip/sprites/qfkl'),
 ]
 BD22_FAKELIGHT_COPIES = [
     ('src/zscript/rsvr/fakelight.zs', 'RSVR', 'src/sprites/qfkl'),
@@ -144,8 +147,15 @@ def plain(t):
     return re.sub(r'\b\w+_CvKeep\.Get\(', 'CVar.GetCVar(', re.sub(r'\b\w+_CvKeep\.Find\(', 'CVar.FindCVar(', t))
 
 
+# THE ONE READER (2026-12-23) is in the master. The weapon sets' copies are not to be touched (owner: "the weapon sets are going in the trash,
+# rebuilding them"), and BD22 VR Reloaded's and BrutalWolf Reloaded's are in their own repos: those four stay on the master as it was,
+# throw_template_old.zs, until somebody restamps them on purpose (take the prefix out of this set). An old copy reads the hands for itself.
+THROW_OLD = os.path.join(HUB, 'tools', 'core', 'throw_template_old.zs')
+OLD_THROW_PREFIXES = {'WOSB_GN', 'GNRCB_GN', 'RSVR', 'RSQBW'}
+
+
 def throw_file(prefix):
-    return read(THROW).replace('@P@', prefix)
+    return read(THROW_OLD if prefix in OLD_THROW_PREFIXES else THROW).replace('@P@', prefix)
 
 
 def fakelights(check, bad):

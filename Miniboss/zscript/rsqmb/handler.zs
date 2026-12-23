@@ -177,14 +177,18 @@ class RSQMB_Handler : EventHandler
 		double t0 = debug ? MSTimeF() : 0;
 		Tick2();
 		BfTick();
-		FightTick();
-		CampTick();                      // camp.zs: camping in a fight sends a thrall straight at you (design/BOSS_REWORK.md 4)
+		bool mbQuiet = MbQuiet();        // QUIET MEANS QUIET (below)
+		if (!mbQuiet)
+		{
+			FightTick();
+			CampTick();                  // camp.zs: camping in a fight sends a thrall straight at you (design/BOSS_REWORK.md 4)
+		}
 		if (bosses.Size()) BigTick();    // bigfix.zs: a Big Boss held to its life's health once LegenDoom's rise is past
 		RankTick();                      // rank.zs: Rank from play, the World Tier following it, the director (design/BOSS_REWORK.md 1)
-		TeleTick();                      // telegraph.zs: every Boss's telegraphed attack and BREAK! (BOSS_REWORK.md 3); finisher.zs's finishers
+		if (!mbQuiet || !MbQuiet()) TeleTick();   // telegraph.zs: every Boss's telegraphed attack and BREAK! (BOSS_REWORK.md 3); finisher.zs's finishers
 		if (tuAt.Size()) TierUpTick();   // tierup.zs
 		LossTick();                      // tierup.zs: a Score life spent during a fight is a loss; the beams out; the tier-downs
-		if (!liveTic) { liveTic = true; ExKeepLoad(); RageLegacy(); }   // bigboss.zs: a death's reload (a new map start or a savegame load); a save from before greed went
+		if (!liveTic) { liveTic = true; ExKeepLoad(); }   // bigboss.zs: a death's reload (a new map start or a savegame load)
 		HoldTiers();                     // fight.zs: nothing in a fight changes colour or body (owner 2026-11-17)
 		ExKeepTick();                    // bigboss.zs: the Big Boss bar given back after a death's reload
 		if (((bosses.Size() || arrPhase || (fxp && fxp.shots.Size())) && fxOn && UseSprites()) || beadBoom.Size()) FxEnsureDriver();   // beadBoom: fx.zs, a finished fight's bead bursts
@@ -192,6 +196,21 @@ class RSQMB_Handler : EventHandler
 	}
 
 	void AddCost(double ms) { costMs += ms; }
+
+	// QUIET MEANS QUIET (work order item 3; codereads/Miniboss.md step 3: "skip Fight, Camp, Big, Telegraph, tiers and
+	// tokens when no fight is on or landing"). With no Boss alive or landing and nothing left over, FightTick, CampTick
+	// and TeleTick walked empty lists every tic. They are not called while: no fight is landing (arrPhase), no Boss is
+	// undone, no color re-roll is due, no carried Champions record is still followed (tfMon), no thrall is rushing a
+	// camper, the camping clocks were put back by a CampTick that ran with no fight on (campClean), and no finisher is
+	// waiting to be paid (finWho; asked again just before TeleTick, should this tic's Rank or a blow have made one).
+	// BigTick and HoldTiers had their own "no Boss" test already; the meter, Rank, the lives' count and the kept bar
+	// run every tic as before: they are the quiet state's own work.
+	private bool MbQuiet()
+	{
+		if (arrPhase != 0 || rerollAt > 0 || campRush || !campInit || !campClean || finWho.Size() > 0 || tfMon.Size() > 0) return false;
+		for (int i = 0; i < bosses.Size(); i++) { let b = bosses[i]; if (b && !b.done) return false; }
+		return true;
+	}
 
 	private void Tick2()
 	{
@@ -425,8 +444,49 @@ class RSQMB_Handler : EventHandler
 		return null;
 	}
 
-	// The killing blow names its source (a hitscan's WorldThingDied names only the puff).
+	// ONE SPAWN, ONE DAMAGE AND ONE DEATH HOOK (work order item 3; codereads/Miniboss.md step 5). The mod had three
+	// listeners for every death (this handler, RSQMB_ThrallDrops, RSQMB_VRFin), two for every hit (this, RSQMB_VRFin) and
+	// two at order 0 for every spawned thing (this, RSQMB_ThrallDrops). The engine calls THIS handler now and it calls the
+	// others' (MbDied, MbDamaged, MbSpawned) after its own, in MAPINFO's order, which was the engine's; no handler
+	// between them listens to these. NOT folded in: RSQMB_SwapCatch's spawn hook, which must run BEFORE Champions' own
+	// handler (its SetOrder(-1000), carry.zs), and Champions' own hooks (champions/handler.txt).
+	//
+	// WHO HEARS A KILL, AND IN WHAT ORDER (written down first, as the order asks; read from the code and from
+	// p_interaction.cpp: the blow that takes the last health sends WorldThingDamaged FIRST, with health already at or
+	// under 0, and only then dies and sends WorldThingDied):
+	//  THE BLOW (WorldThingDamaged)
+	//   1. Rank: RankDamaged (a player hurt: heavy damage, the clean win, the director's heat)
+	//   2. the Big Boss's health: DpsNote (the player's damage a second)
+	//   3. finishers: FinDamaged (a melee strike on a staggered thrall or a Boss in BREAK!)
+	//   4. the fight, with the blow's SOURCE as the killer: Death -> a Boss: BossDied (FxBossDied, FightDeath: the wave
+	//      and the re-roll, BfPayoff, the music back, Score's "Miniboss Called", TierUpOnKill); a thrall: ThrallKilled
+	//   5. the VR finisher's guard (RSQMB_VRFin.MbDamaged)
+	//  THE DEATH (WorldThingDied)
+	//   6. the fight again, with the INFLICTOR as the killer: Death (nothing left to do when the blow was heard at 4;
+	//      it is what hears a death that came with no blow)
+	//   7. Rank: a player's death (RankPlayerDied), or a kill (RankKill; the killer is the inflictor's player, else the
+	//      dead thing's target when that is a player)
+	//   8. the Boss meter: BfKill, with the same killer
+	//   9. the thralls' drops: RSQMB_ThrallDrops.MbDied notes the body
+	//  10. the VR finisher: RSQMB_VRFin.MbDied notes the body
+	//  Champions' own handlers stand before this one in MAPINFO and hear both events before it.
+	private transient RSQMB_ThrallDrops hThr;
+	private transient RSQMB_VRFin hFin;
+	private transient bool hGot;
+	private void MbGet()
+	{
+		hGot = true;
+		hThr = RSQMB_ThrallDrops(EventHandler.Find("RSQMB_ThrallDrops"));
+		hFin = RSQMB_VRFin(EventHandler.Find("RSQMB_VRFin"));
+	}
 	override void WorldThingDamaged(WorldEvent e)
+	{
+		MbDamagedOwn(e);
+		if (!hGot) MbGet();
+		if (hFin) hFin.MbDamaged(e);
+	}
+	// The killing blow names its source (a hitscan's WorldThingDied names only the puff).
+	private void MbDamagedOwn(WorldEvent e)
 	{
 		RankDamaged(e);    // rank.zs: a player hurt (heavy damage, the clean win, the director's intensity)
 		DpsNote(e);   // bigfix.zs: the player's damage per second, for the Big Boss's health (design/BOSS_REWORK.md 9)
@@ -436,6 +496,13 @@ class RSQMB_Handler : EventHandler
 	}
 
 	override void WorldThingDied(WorldEvent e)
+	{
+		MbDiedOwn(e);
+		if (!hGot) MbGet();
+		if (hThr) hThr.MbDied(e);
+		if (hFin) hFin.MbDied(e);
+	}
+	private void MbDiedOwn(WorldEvent e)
 	{
 		if (e.Thing && bosses.Size() > 0) Death(e.Thing, PlayerOf(e.Inflictor));
 		// rank.zs: a kill (the same killer BfKill reads), a player's death
@@ -508,22 +575,6 @@ class RSQMB_Handler : EventHandler
 		if (debug) Console.Printf("RSQMB boss %d died (killer %s)", b.idx, killer ? "player" : "none");
 	}
 
-	// ---- greed is gone (owner 2026-11-17): a save from before, loaded with monsters it enraged, gets them back as they were
-	void RageLegacy()
-	{
-		let it = ThinkerIterator.Create("RSQMB_Rage");
-		Array<RSQMB_Rage> old;
-		RSQMB_Rage r;
-		while (r = RSQMB_Rage(it.Next())) old.Push(r);
-		for (int i = 0; i < old.Size(); i++)
-		{
-			r = old[i];
-			if (r.Owner && !r.Owner.bDestroyed) r.Restore(r.Owner);
-			r.Destroy();
-		}
-		if (debug && old.Size()) Console.Printf("RSQMB: %d monster(s) a save's greed rule had enraged put back", old.Size());
-	}
-
 	transient RSQMB_SwapCatch swapCatch;
 	// LEGENDOOM'S AFTER-IMAGES (owner 2026-11-22: "the legendoom lighting effect ... a hit on my pc"). LegenDoom 3.0 (its own
 	// pk3, not edited) gives every transformed legendary monster a ghost every tic (LEGENDMON.acs, the
@@ -537,6 +588,13 @@ class RSQMB_Handler : EventHandler
 	transient class<Actor> ldGhost;
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		MbSpawnedOwn(e);
+		if (!hGot) MbGet();
+		if (hThr) hThr.MbSpawned(e);
+	}
+	private void MbSpawnedOwn(WorldEvent e)
+	{
+		if (e.Thing && e.Thing.bISMONSTER) DirBorn(e.Thing);   // rank.zs: the kept list of the map's monsters
 		if (e.Thing && e.Thing.bISMONSTER && bosses.Size()) BigAdopt(e.Thing);   // bigkit.zs
 		if (!ldGhostLooked)
 		{

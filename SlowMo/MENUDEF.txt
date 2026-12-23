@@ -96,6 +96,8 @@ OptionMenu "RSQSM_Test"
 	Slider "Ease Out", "rsm_ramp_out", 0.0, 2.0, 0.05, 2
 	// tip: Map units around a player that slow.
 	Slider "Range", "rsqsm_radius", 1000, 8000, 250, 0
+	// tip: While time is slow, things no player can see take their steps a few tics apart instead of gliding. Nothing to see; less work. Off: as before.
+	Option "Out Of Sight: Things Step", "rsqsm_unseen_step", "OnOff"
 	// tip: How far slowed things' sounds drop in pitch.
 	Slider "Sound Follows", "rsm_sound_follow", 0.0, 1.0, 0.1, 1
 	// tip: A dodgeable round's speed at the set world speed, map units per tic.
@@ -114,6 +116,8 @@ OptionMenu "RSQSM_Test"
 	Option "Shot Trails", "rsqsm_trails", "OnOff"
 	// tip: Slowed missiles leave a wake.
 	Option "Missile Wakes", "rsqsm_wakes", "OnOff"
+	// tip: Wakes only for missiles in front of you. Turn toward one and its trail starts fresh.
+	Option "Wakes Only In View", "rsqsm_wakes_view", "OnOff", "rsqsm_wakes"
 	// tip: The adrenaline meter's bar: fills as you earn, drains as you spend.
 	Option "Stored Bar", "rsqsm_storebar", "OnOff", "rsqsm_adrenaline"
 	// tip: The countdown bar's sweeping band, breathing edge and refill glint.

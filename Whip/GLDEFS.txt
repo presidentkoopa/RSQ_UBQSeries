@@ -1,0 +1,3 @@
+// RSQ Whip. The chain whip's handle glows where Castlevania painted it to (its GLDEFS.rscv, whip1.png and whip1_b.png: the handle awake;
+// tools/gen_chainwhip.py brings both).
+brightmap texture "models/rsqwp/rsqwp_chandle.png" { map "models/rsqwp/rsqwp_chandle_b.png" }

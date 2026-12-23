@@ -15,6 +15,7 @@ nosave bool  rsqbl_chips     = true;   // Rubble: a hit knocks a chunk off the s
 nosave bool  rsqbl_flinch    = true;   // Monsters Flinch: a heavy hit staggers a monster and breaks off its attack
 nosave bool  rsqbl_incoming  = true;   // Incoming Fire: a monster's shot that lands near your head throws dust and grit at you, and your hands tick
 nosave bool  rsqbl_slowmo    = true;   // Slow Motion Beat: a kill by a ricochet or through cover, or three quick kills, asks RSQ SlowMo for a beat of slow motion
+nosave int   rsqbl_true_bullets = 2;    // True Bullets, the one home (truebullets.zs): 0 Off, 1 Simple, 2 True: a player's shot, and his sentry's, companion's and gadgets', flies as a round
 nosave bool  rsqbl_rounds    = true;   // Monster Bullets Fly: a monster's instant-hit shot flies as a visible round you can step out of
 nosave bool  rsqbl_impacts   = true;   // Wall Impacts: true RSQ Ballistics makes the grit, chunks and the material's sound for every gun and a weapon set's own impact pack stands down; false a loaded weapon set makes its own
 nosave float rsqbl_amount    = 1.5;    // Effects Amount: scales how many chunks, dust puffs and sparks there may be at once: 0.5 Low, 1 Normal, 1.5 High, 2.5 Lobby Fight

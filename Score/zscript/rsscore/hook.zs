@@ -107,6 +107,9 @@ class RS_Bonus_HookKick : RS_ScoreBonus
 	const MULT = 0.3;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Kick"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Bonus_HookKick'; }
+	override String GateTool() const { return "hook.kick"; }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Melee.KillTool(ev) == "hook.kick" ? MULT : 0.0; }
 }
 
@@ -121,6 +124,9 @@ class RS_Bonus_AirSpike : RS_ScoreBonus
 	const WINDOW = 140;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Air Spike"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Bonus_AirSpike'; }
+	override String GateTool() const { return "hook.spike"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!ev.victim || ev.killerNum < 0 || RS_Melee.KillTool(ev) != "hook.spike") return 0.0;
@@ -141,6 +147,9 @@ class RS_Bonus_Lashed : RS_ScoreBonus
 	const MULT = 0.25;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Lashed"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Bonus_Lashed'; }
+	override int GateKinds() const { return (1 << RS_Melee.MK_WHIP); }
 	override double Evaluate(RS_ScoreEvent ev) { return RS_Melee.Kind(ev) == RS_Melee.MK_WHIP ? MULT : 0.0; }
 }
 
@@ -155,6 +164,9 @@ class RS_Bonus_WideSwing : RS_ScoreBonus
 	const MAXMULT = 0.9;
 	override int Family() const { return FAM_MELEE; }
 	override String DisplayName() const { return "Wide Swing"; }
+	// sorted by kind of kill (bonus.zs GateFor): Evaluate's own first test, told to the handler
+	override Name GateFor() const { return 'RS_Bonus_WideSwing'; }
+	override String GateTool() const { return "whip.crack"; }
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!ev.killer || ev.ringOut || RS_Melee.KillTool(ev) != "whip.crack") return 0.0;
@@ -179,7 +191,7 @@ class RS_Bonus_GroundCrack : RS_ScoreBonus
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!ev.killer || ev.ringOut || !ev.victim || ev.killerNum < 0 || !RS_Melee.Airborne(ev.victim)) return 0.0;
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		int t = led ? led.SinceTool(ev.victim, ev.killerNum, "whip.ground") : -1;
 		return (t >= 0 && t <= WINDOW) ? MULT : 0.0;
 	}

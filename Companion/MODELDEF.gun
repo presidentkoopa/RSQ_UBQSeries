@@ -1,0 +1,40 @@
+// RSQ Companion: the gun in his hands. MADE BY tools/take_gun.py FROM Vanilla_Doom_VR_Arms_Test_3.pk3. DO NOT EDIT BY HAND: run the tool again.
+// The owner's Doom II shotgun (RSQ_VanillaDoomGuns): centimetres, x along the aim, the trigger at 0.
+
+Model RSQCO_GunBody
+{
+	Path "models/rsqco/gun"
+	Model 0 "shotgun_body.md3"
+	SurfaceSkin 0 0 "shotgun.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_GunPump
+{
+	Path "models/rsqco/gun"
+	Model 0 "shotgun_charge.md3"
+	SurfaceSkin 0 0 "shotgun.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_GunFlash
+{
+	Path "models/rsqco/gun"
+	Model 0 "shotgun_flash.md3"
+	SurfaceSkin 0 0 "shotgun_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}

@@ -18,6 +18,14 @@
 //
 // The pointed crack at a monster, the snag (wrap, trip, interrupt, pin), the parry, the pickup fetch, the switch throw
 // and Whip Style went the same day ("i want to tone this thing down"). Code only: not compiled, not run.
+//
+// 2026-12-23 (owner: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain form"; its numbers:
+// "Castlevania's, all of them"). With Real Whip on (rsqwp_real, the default: real.zs) NO MOVE IS READ OFF THE HAND: the
+// thong itself is the weapon and this file only lends it the shockwave (GroundImpact) and the targets' rules. With Real
+// Whip off the moves are read here as before, three now: Castlevania's FORWARD LASH (a hard push forward, then a stop:
+// the thong flies out along the hand's line to LASH_REACH and strikes what its outer part passes) between the two.
+// Castlevania's numbers: the Wide Swing 70 (it was 8), the lash 160, each times the holy chain's 1.6; the swing's reach
+// times the holy chain's 1.5. The Series' own rules stayed: monsters only, and a barrel is RSQ Melee's to launch.
 extend class RSQWP_Whip
 {
 	// ---- the numbers that were here before 2026-11-27, unchanged unless said --------------------------------------
@@ -31,7 +39,7 @@ extend class RSQWP_Whip
 	const SWEEP_MPS = 2.0;        // the hand's average speed through it
 	const SWEEP_REACH = 2.6;      // metres: the arm and the thong
 	const SWEEP_FAN = 60.0;       // degrees either side of the swing's middle: 120 in all (was 75; owner 2026-11-27: "a nearly 120 arc")
-	const SWEEP_DMG = 8;
+	const SWEEP_DMG = 70;         // x the chain's (chain.zs CHAIN_DMG). Castlevania's (owner 2026-12-23: "Castlevania's, all of them"); it was 8
 	const SWEEP_PUSH = 7.0;       // map units a tic, the Wide Swing's knockback; the shockwave's push outward too
 	const HEAVY_MASS = 1000;      // from this mass a monster is not pushed or lifted (the sweep's rule, named)
 	// ---- chosen 2026-11-27 (owner: "damage + knockback + slomo", "sends enemies airborne with contextual slowmo") ---
@@ -117,6 +125,8 @@ extend class RSQWP_Whip
 	// ---- every tic, per whip (whip.zs WorldTick2) -------------------------------------------------------------------
 	void LashTick(int i, PlayerPawn pmo, int hand)
 	{
+		// no hand to read (a menu just closed, a save, the first tics): nothing read across it is a move
+		if (!RSQWP_Util.PoseGood(pmo, hand)) { LsReset(i); lsLast[i] = level.maptime + 2; return; }
 		Vector3 eye = pmo.pos + (0, 0, SteadyEye(pmo));
 		// 2026-11-27 (findings F1; owner: a snap turn or a head turn must not trigger either move): the hand against the
 		// body in the WORLD's axes. It was turned by minus the pawn's angle, and on QuestZDoom that angle follows the
@@ -145,6 +155,7 @@ extend class RSQWP_Whip
 		{
 			LsReset(i);
 			lsLast[i] = level.maptime;
+			RealQuiet(i, 3);               // real.zs: and the real whip makes no crack out of a turn
 			return;
 		}
 		if (!lsHave[i]) { lsRel[i] = rel; lsHave[i] = true; return; }
@@ -168,7 +179,11 @@ extend class RSQWP_Whip
 		lsSpd[i * 8 + lsAt[i]] = v.Length();
 		lsYaw[i * 8 + lsAt[i]] = atan2(rel.y, rel.x);
 		if (wstate[i] != ST_OUT || reachTic[i] > 0 || level.maptime - lsLast[i] < LASH_GAP) return;
+		// THE REAL WHIP (real.zs, Real Whip on): no move is read off the hand. What the thong does is the move: its tip past
+		// the speed of a crack is the crack, wherever it is; the three below are the whip with Real Whip off.
+		if (realOn) return;
 		if (Sweep(i, pmo, hand)) return;
+		if (ForwardLash(i, pmo, hand)) return;
 		GroundCrack(i, pmo, hand);
 	}
 
@@ -190,7 +205,7 @@ extend class RSQWP_Whip
 		lsLast[i] = level.maptime;
 		// the fan's middle: where the hand was halfway through (its bearing is the world's already)
 		double mid = Actor.Normalize180(LsYawAgo(i, SWEEP_WIN / 2));
-		double reach = SWEEP_REACH * M2U();
+		double reach = SWEEP_REACH * CHAIN_LEN * M2U();
 		int n = 0;
 		Actor bar = null;
 		double barD = 1e9;
@@ -209,13 +224,13 @@ extend class RSQWP_Whip
 			}
 			// 2026-12-12 code read: + bFRIENDLY. The swing hurt, pushed and staggered friendly monsters (allies, Brutal
 			// Doom's marines) in its fan, while the Ground Crack's shockwave already skipped them; now both do.
-			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v)) continue;
+			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v) || JustHit(i, v)) continue;
 			Vector2 to = v.pos.xy - pmo.pos.xy;
 			if (to.Length() - v.radius > reach) continue;
 			if (abs(Actor.DeltaAngle(mid, atan2(to.y, to.x))) > SWEEP_FAN) continue;
 			if (!pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
-			RSQWP_Events.Whipped(v, pmo);   // noted BEFORE the blow (service.zs), so a scorer hearing the death reads it
-			RSQWP_Perks.Hurt(v, pmo, pmo, SWEEP_DMG, DmgType(), DMG_THRUSTLESS);
+			Note(i, v); RSQWP_Events.Whipped(v, pmo);   // noted BEFORE the blow (service.zs), so a scorer hearing the death reads it
+			RSQWP_Perks.Hurt(v, pmo, pmo, int(SWEEP_DMG * CHAIN_DMG), DmgType(), DMG_THRUSTLESS);
 			if (!v || v.bDestroyed || v.Health <= 0) { n++; continue; }
 			Vector2 away = to.Length() > 0.01 ? to.Unit() : Actor.AngleToVector(mid, 1);
 			if (!v.bDONTTHRUST && v.Mass < HEAVY_MASS) v.vel.xy += away * SWEEP_PUSH * clamp(400.0 / max(v.Mass, 50), 0.3, 2.0);
@@ -273,7 +288,8 @@ extend class RSQWP_Whip
 				pt = (pt.x, pt.y, level.PointInSector(pt.xy).floorplane.ZatPoint(pt.xy));
 		}
 		reachPt[i] = pt;
-		reachTic[i] = REACH_TICS;
+		reachTic[i] = REACH_TICS; flyOf[i] = REACH_TICS; flyTic[i] = REACH_TICS + FLY_HOLD;     // chain.zs Fly: the thong rolls out to the spot
+		reachKind[i] = 1;
 		Noise(pmo, 'swish', org);
 		Buzz(pmo, hand, 0.6, 3);
 		if ((rsqwp_debug != 0))
@@ -286,9 +302,9 @@ extend class RSQWP_Whip
 	// thrown up (SHOCK_LIFT) and outward (the Wide Swing's push, by its mass as there) and staggered; a boss, a monster
 	// that cannot be pushed, or one of HEAVY_MASS or more is only staggered; one that flies is pushed, not lifted. No
 	// damage: his words give the shockwave none. RSQ SlowMo is asked when it caught at least one.
-	void GroundImpact(int i, PlayerPawn pmo, int hand, Vector3 at)
+	void GroundImpact(int i, PlayerPawn pmo, int hand, Vector3 at, double size = 1.0)
 	{
-		double r = SHOCK_M * M2U();
+		double r = SHOCK_M * M2U() * size;     // size: the real whip's crack on the floor, by its speed (real.zs); 1 as it was
 		Noise(pmo, 'crackheavy', at);
 		RSQWP_Looks.Spark(at + (0, 0, 4), 'crack');
 		RSQWP_Looks.Ring(at, r);
@@ -311,13 +327,13 @@ extend class RSQWP_Whip
 				if (db - v.radius <= r && db < barD && v.pos.z <= at.z + r && v.pos.z + v.height >= at.z - r) { bar = v; barD = db; }
 				continue;
 			}
-			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v)) continue;
+			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v) || JustHit(i, v)) continue;
 			Vector2 to = v.pos.xy - at.xy;
 			double l = to.Length();
 			if (l - v.radius > r) continue;
 			if (v.pos.z > at.z + r || v.pos.z + v.height < at.z - r) continue;   // a floor above or below the wave
 			if (!pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
-			RSQWP_Events.Whipped(v, pmo);
+			Note(i, v); RSQWP_Events.Whipped(v, pmo);
 			if (score) score.GetInt("touch", "ground.crack", pmo.PlayerNumber(), 0, v);
 			if (!v.bBOSS && !v.bDONTTHRUST && v.Mass < HEAVY_MASS)
 			{
@@ -332,6 +348,101 @@ extend class RSQWP_Whip
 		if (n > 0) AskSlow(SHOCK_SLOW_MS);
 		if ((rsqwp_debug != 0))
 			Console.Printf("T_WPW %d IMPACT t%d at (%.0f %.0f %.0f): %d in the shockwave, %d thrown up", i, level.maptime, at.x, at.y, at.z, n, lifted);
+	}
+
+	// ---- THE FORWARD LASH (from RSQ Castlevania, 2026-12-23; there from RS Dracula, 2026-12-12). Real Whip off only. -----
+	// Richter's whip in SotN is a straight crack forward (src/ric/pl_whip.c: the pieces snap out from the hand along
+	// his facing, the tip pieces carry the hitbox). In VR: a hard forward push of the whip hand, then a stop (the same
+	// snap the Ground Crack reads, aimed forward): the thong flies out along the line the hand points, to LASH_REACH, in
+	// LASH_TICS, and everything along its outer part is struck (LashImpact). More forward than down, or it is a Ground
+	// Crack; a level arc round the body is the Wide Swing, read first. Design: 3BH-2 (crack by speed, the original's
+	// reach, no faster than the original's attack).
+	const LASH_MPS = 2.0;         // the hand's forward speed at the push's fastest tic, m/s
+	const LASH_REACH = 120.0;     // map units: the holy chain's (Castlevania's level 3; its leather whip reaches 72, about the original's cracked length)
+	const LASH_TICS = 3;          // the snap's flight: faster than the Ground Crack's REACH_TICS
+	const LASH_COOL = 12;         // tics between two lashes: about the original's whip attack rate [C: pl_setstep.c timing]
+	const LASH_DMG = 160;         // x the chain's (chain.zs CHAIN_DMG): the original's four hits of 25 and their 15 splash in one
+	const LASH_PUSH = 4.0;        // map units a tic, along the lash
+
+	bool ForwardLash(int i, PlayerPawn pmo, int hand)
+	{
+		if (level.maptime - lsLast[i] < LASH_COOL) return false;
+		Vector2 face = Actor.AngleToVector(pmo.angle, 1);
+		double best = 0; int at = 0;
+		for (int a = 1; a <= FLICK_WIN; a++)
+		{
+			Vector3 va = LsVelAgo(i, a);
+			double fwd = va.xy dot face;
+			if (fwd > best) { best = fwd; at = a; }
+		}
+		if (best < LASH_MPS) return false;
+		Vector3 pv = LsVelAgo(i, at);
+		double side = abs(pv.xy dot (-face.y, face.x));
+		if (side > best || -pv.z > best) return false;                  // across, or down: the swing's or the crack's
+		if (LsSpdAgo(i, 0) > pv.Length() * FLICK_STOP) return false;   // the hand has not stopped yet
+		lsLast[i] = level.maptime;
+		Vector3 org = RSQWP_Util.HandPos(pmo, hand);
+		Vector3 dir = RSQWP_Util.MapDir(RSQWP_Util.HandYaw(pmo, hand), RSQWP_Util.HandPitch(pmo, hand));
+		Vector3 pt = org + dir * LASH_REACH;
+		let tr = GetTracer();
+		tr.shooter = pmo;
+		if (tr.Trace(org, level.PointInSector(org.xy), dir, LASH_REACH, 0, RSQWP_Tracer.WALLMASK, true, pmo) && tr.Results.HitType != TRACE_HitNone)
+			pt = org + dir * max(8.0, tr.Results.Distance - 2);         // a wall or floor stops it short
+		reachPt[i] = pt;
+		reachTic[i] = LASH_TICS; flyOf[i] = LASH_TICS; flyTic[i] = LASH_TICS + FLY_HOLD;
+		reachKind[i] = 2;
+		Noise(pmo, 'swish', org);
+		Buzz(pmo, hand, 0.5, 2);
+		if ((rsqwp_debug != 0))
+			Console.Printf("T_WPW %d FORWARD LASH t%d: forward %.1f m/s, tip (%.0f %.0f %.0f)", i, level.maptime, best, pt.x, pt.y, pt.z);
+		return true;
+	}
+
+	// THE LASH LANDS: the crack at the tip, and every living shootable thing whose body the outer 60% of the line
+	// passes within its radius (plus the thong's own 6) is struck, flinches and is pushed along the lash.
+	void LashImpact(int i, PlayerPawn pmo, int hand, Vector3 tip)
+	{
+		Vector3 org = RSQWP_Util.HandPos(pmo, hand);
+		Vector3 seg = tip - org;
+		double len = seg.Length();
+		if (len < 1) return;
+		Vector3 dir = seg / len;
+		Noise(pmo, 'crack', tip);
+		RSQWP_Looks.Spark(tip, 'crack');
+		Buzz(pmo, hand, 1.0, 4);
+		int n = 0;
+		// the Series' targets, as the Wide Swing's: monsters; the nearest barrel-like thing on the line is RSQ Melee's
+		// (AskBarrel). Castlevania's lash strikes every shootable thing (its candles).
+		Actor bar = null;
+		double barD = 1e9;
+		let it = BlockThingsIterator.CreateFromPos(tip.x, tip.y, tip.z, 64, len + 32, false);
+		while (it.Next())
+		{
+			let v = it.thing;
+			bool barrel = MaybeBarrel(v, pmo);
+			if (!barrel && (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v) || JustHit(i, v))) continue;
+			// the nearest point of the line to the thing's middle, on the outer part of the lash
+			Vector3 mid = v.pos + (0, 0, v.height / 2);
+			double u = clamp((mid - org) dot dir, len * 0.4, len);       // the nearest point of the OUTER part to it
+			Vector3 near = org + dir * u;
+			if ((near.xy - mid.xy).Length() > v.radius + 6) continue;
+			if (near.z < v.pos.z - 6 || near.z > v.pos.z + v.height + 6) continue;
+			if (!pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
+			if (barrel)
+			{
+				if (u < barD) { bar = v; barD = u; }
+				continue;
+			}
+			Note(i, v); RSQWP_Events.Whipped(v, pmo);
+			RSQWP_Perks.Hurt(v, pmo, pmo, int(LASH_DMG * CHAIN_DMG), DmgType(), DMG_THRUSTLESS);
+			n++;
+			if (!v || v.bDestroyed || v.Health <= 0) continue;
+			if (!v.bDONTTHRUST && v.Mass < HEAVY_MASS) v.vel.xy += dir.xy * LASH_PUSH * clamp(400.0 / max(v.Mass, 50), 0.3, 2.0);
+			Stagger(v);
+		}
+		if (bar && AskBarrel(pmo, hand, bar, "whip lash")) n++;
+		if ((rsqwp_debug != 0))
+			Console.Printf("T_WPW %d LASH LANDS t%d at (%.0f %.0f %.0f): %d struck", i, level.maptime, tip.x, tip.y, tip.z, n);
 	}
 }
 

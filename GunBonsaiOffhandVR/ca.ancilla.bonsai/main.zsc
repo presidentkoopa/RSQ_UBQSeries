@@ -1,0 +1,26 @@
+#include "ca.ancilla.bonsai/libtooltipmenu/Tooltips.zsc"
+#include "ca.ancilla.bonsai/libtooltipmenu/TooltipOptionMenu.zsc"
+
+#include "ca.ancilla.bonsai/util.zsc"
+
+#include "ca.ancilla.bonsai/menu/main.zsc"
+#include "ca.ancilla.bonsai/upgrades/main.zsc"
+
+#include "ca.ancilla.bonsai/debug.zsc"
+#include "ca.ancilla.bonsai/hud.zsc"
+#include "ca.ancilla.bonsai/settings.zsc"
+#include "ca.ancilla.bonsai/RC.zsc"
+
+#include "ca.ancilla.bonsai/EventHandler.zsc"
+#include "ca.ancilla.bonsai/LegendoomEffectGiver.zsc"
+#include "ca.ancilla.bonsai/LegendoomUtil.zsc"
+#include "ca.ancilla.bonsai/LegendoomWeaponInfo.zsc"
+#include "ca.ancilla.bonsai/PerPlayerStats.zsc"
+#include "ca.ancilla.bonsai/PerPlayerStatsProxy.zsc"
+#include "ca.ancilla.bonsai/PlayerUpgradeGiver.zsc"
+#include "ca.ancilla.bonsai/Service.zsc"
+#include "ca.ancilla.bonsai/UpgradeGiver.zsc"
+#include "ca.ancilla.bonsai/WeaponUpgradeGiver.zsc"
+#include "ca.ancilla.bonsai/WeaponInfo.zsc"
+#include "ca.ancilla.bonsai/WeaponTypeInference.zsc"
+

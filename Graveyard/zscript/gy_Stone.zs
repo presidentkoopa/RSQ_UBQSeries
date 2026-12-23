@@ -474,9 +474,24 @@ class gy_Stone : Actor
   void updateTint()
   {
     int want = 0;                                        // 0 none, 1 gold, 10..17 living blue, 20..27 living gold
-    if (_cfgLiving) { want = (_kind == 2 ? 20 : 10) + clamp(int(livingPulse() * 8), 0, 7); }
+    if (_cfgLiving)
+    {
+      // UNIFORM: ONE PULSE WORKED OUT, GIVEN TO ALL (owner's pick 2026-12-23; codereads/Graveyard.md step 5). In Uniform
+      // (mode 0) the pulse hangs on the map's clock alone, so the first stone of the tic works it out and the others
+      // take it from the handler. The other modes hang on the stone's own place: worked out by each, as before.
+      double lp2;
+      if (_cfgLivingMode == 0 && _eh)
+      {
+        if (_eh.uniAt != level.time + 1) { _eh.uniAt = level.time + 1; _eh.uniPulse = livingPulse(); }
+        lp2 = _eh.uniPulse;
+      }
+      else { lp2 = livingPulse(); }
+      want = (_kind == 2 ? 20 : 10) + clamp(int(lp2 * 8), 0, 7);
+    }
     else if (_kind == 2) { want = 1; }
-    if (_cfgLiving && intCvar("gy_living_debug", 0) != 0 && (level.time % 10) == 0)
+    // (2026-12-22: the kept copy, read with the other settings every 17 to 29 tics, in place of a lookup by name in
+    // every stone every tic for a test switch that is never on)
+    if (_cfgLiving && _cfgDebugPop && (level.time % 10) == 0)
     {
       Color lc = lightColor();
       Console.Printf("RSQ Graveyard: living stone kind %d mode %d t%d pulse %.2f tint step %d light %d %d %d",
@@ -489,9 +504,26 @@ class gy_Stone : Actor
     else                { A_SetTranslation(String.Format("gy_l%s%d", want >= 20 ? "g" : "b", want % 10)); }
   }
 
+  // SETTINGS READ ONCE A SECOND FOR ALL STONES (owner's pick 2026-12-23, written without a run; work order item 17,
+  // codereads/Graveyard.md step 2). Every stone looked its twelve settings up by name every 17 to 29 tics. The first
+  // stone to ask in a second reads them and leaves them with the map's gy_EventHandler; every other stone asking in
+  // that second copies them from there (the same player's settings: lookPlayer). A changed setting reaches every stone
+  // within about two seconds; it was under one.
+  private transient gy_EventHandler _eh;
   private
   void readConfig()
   {
+    if (!_eh) { _eh = gy_EventHandler(EventHandler.Find("gy_EventHandler")); }
+    int lp  = lookPlayer();
+    int now = level.time + 1;
+    if (_eh && _eh.cfgAt > 0 && now >= _eh.cfgAt && now - _eh.cfgAt < 35 && _eh.cfgLook == lp)
+    {
+      _cfgAnim = _eh.cfgAnim; _cfgPopin = _eh.cfgPopin; _cfgAmount = _eh.cfgAmount; _cfgSpeed = _eh.cfgSpeed;
+      _cfgLight = _eh.cfgLight; _cfgFlicker = _eh.cfgFlicker; _cfgRadius = _eh.cfgRadius; _cfgBright = _eh.cfgBright;
+      _cfgCull = _eh.cfgCull; _cfgLiving = _eh.cfgLiving; _cfgLivingMode = _eh.cfgLivingMode; _cfgDebugPop = _eh.cfgDebugPop;
+      _cfgTimer = 17 + (_phaseOffset % 13);
+      return;
+    }
     _cfgAnim    = boolCvar ("gy_anim_enabled" , true);
     _cfgPopin   = boolCvar ("gy_popin_enabled", true);
     _cfgAmount  = floatCvar("gy_bounce_amount", 0.05);
@@ -504,6 +536,13 @@ class gy_Stone : Actor
     _cfgLiving     = boolCvar("gy_living", true);
     _cfgLivingMode = intCvar ("gy_living_mode", 0);
     _cfgDebugPop   = intCvar ("gy_living_debug", 0) != 0;
+    if (_eh)
+    {
+      _eh.cfgAt = now; _eh.cfgLook = lp;
+      _eh.cfgAnim = _cfgAnim; _eh.cfgPopin = _cfgPopin; _eh.cfgAmount = _cfgAmount; _eh.cfgSpeed = _cfgSpeed;
+      _eh.cfgLight = _cfgLight; _eh.cfgFlicker = _cfgFlicker; _eh.cfgRadius = _cfgRadius; _eh.cfgBright = _cfgBright;
+      _eh.cfgCull = _cfgCull; _eh.cfgLiving = _cfgLiving; _eh.cfgLivingMode = _cfgLivingMode; _eh.cfgDebugPop = _cfgDebugPop;
+    }
 
     // stagger the next refresh so the graves don't all re-read on one tic
     _cfgTimer = 17 + (_phaseOffset % 13);

@@ -2,8 +2,11 @@
 //
 // ALWAYS OUT while it is the weapon in the hand: the thong hangs from the handle and follows it (whip.zs).
 // 2026-11-27 (owner: "what i want is to do a big wide swing ... and if i crack down to the ground the impact sends out a
-// shockwave", "i want to tone this thing down"): its two moves are read from the hand (lash.zs); the weapon's trigger
-// and alt fire do nothing, and no other button is read. The mark, the lock, the rope's buttons and the lasso went.
+// shockwave", "i want to tone this thing down"): its moves are read from the hand (lash.zs); the mark, the lock, the
+// rope's buttons and the lasso went.
+// 2026-12-23 (owner: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain form"): with Real Whip
+// on (real.zs) THE TRIGGER IS THE COIL: held, the thong runs out; let go, it gathers. It is read from the player's
+// buttons there (real.zs RealTrig), not here: this weapon still fires nothing (WRF_NOFIRE), and alt fire does nothing.
 // Either hand, ONE whip: Whip In (rsqwp_whip_hand) picks the hand (whip.zs WhipIn).
 //
 // Hand on the Handle (on): the weapon draws the FBX hand round the drawn handle (A_WhipLook); off, no model: the whip
@@ -55,6 +58,7 @@ class RSQWP_WhipWeapon : Weapon
 		if (!pmo || !w) return;
 		int i = pmo.PlayerNumber() * 2 + Hand();
 		w.reachTic[i] = 0;     // a Ground Crack on its way is over: no impact from a whip put away
+		w.flyTic[i] = 0;       // (and its thong stops rolling out to the spot: chain.zs Fly)
 		w.WeaponUp(i, pmo);
 	}
 

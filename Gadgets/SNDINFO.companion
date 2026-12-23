@@ -1,0 +1,12 @@
+// THE BEACON'S MARINE. All made by tools/companion_bake.py; his voice is his radio.
+rsqga/comp/fire    "models/rsqga/companion_fire.wav"
+rsqga/comp/magout  "models/rsqga/companion_mag_out.wav"
+rsqga/comp/magin   "models/rsqga/companion_mag_in.wav"
+rsqga/comp/beam    "models/rsqga/companion_beam.wav"
+rsqga/comp/yes     "models/rsqga/companion_yes.wav"
+rsqga/comp/here    "models/rsqga/companion_here.wav"
+rsqga/comp/hold    "models/rsqga/companion_hold.wav"
+rsqga/comp/go      "models/rsqga/companion_go.wav"
+rsqga/comp/hurt    "models/rsqga/companion_hurt.wav"
+rsqga/comp/lost    "models/rsqga/companion_lost.wav"
+$limit rsqga/comp/fire 4

@@ -60,7 +60,8 @@ class RSQSM_Body : EventHandler
 	{
 		return a && a.bMISSILE && a.radius <= 8 && GetDefaultByType(a.GetClass()).Speed >= 30;
 	}
-	override void WorldThingSpawned(WorldEvent e)
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmSpawned(WorldEvent e)
 	{
 		let a = e.Thing;
 		if (BulletLike(a) && !(a.target && a.target.player)) bullets.Push(a);
@@ -78,7 +79,8 @@ class RSQSM_Body : EventHandler
 	private transient bool firstTicDone;
 
 	// ---- every tic ------------------------------------------------------------------------------------
-	override void WorldTick()
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmTick()
 	{
 		if (!firstTicDone) { firstTicDone = true; for (int n = 0; n < MAXPLAYERS; n++) { leanX[n] = 0; leanY[n] = 0; } }
 		for (int i = bullets.Size() - 1; i >= 0; i--)
@@ -178,7 +180,8 @@ class RSQSM_Body : EventHandler
 	}
 
 	// ---- the lean arrives (every machine) ---------------------------------------------------------------
-	override void NetworkProcess(ConsoleEvent e)
+	// (work order item 6, EIGHT HANDLERS INTO THREE: called by RSQSM_Clock's one hook, in the engine's own order; clock.zs)
+	void SmNet(ConsoleEvent e)
 	{
 		int n = e.Player;
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;

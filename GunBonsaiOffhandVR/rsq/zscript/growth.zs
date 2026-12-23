@@ -33,6 +33,14 @@ class RSQGB_Growth : EventHandler
 	int lastExpanded;
 	override void WorldTick()
 	{
+		// the hello to RSQ Visual Rewards: this pack TELLS its stun mark (core.zs RSQ_Dazed.TellStun), so its marker
+		// service need not be asked for every bar
+		if (level.maptime % 35 == 9)
+		{
+			let vit = ServiceIterator.Find("RSQVR_Service");
+			Service vs;
+			while (vs = vit.Next()) if (vs.GetClassName() == 'RSQVR_Service') vs.GetInt("told.mark", "RSQTHP_MarkerGBVR", 0, 0, null);
+		}
 		if (level.maptime % 17) return;
 		int now = Expanded() ? 1 : 2;
 		if (now == lastExpanded) return;

@@ -41,6 +41,9 @@ GLOW = 8                # the sector special: its light swells and falls, slowly
 ANIMS = ('0NUKEA01', '0LAVAD01')
 
 
+from room_arena import arena  # noqa: E402
+
+
 def lean(rgb, share):
     ch = [int(255 * (1 - share) + ((rgb >> sh) & 255) * share) for sh in (16, 8, 0)]
     return (ch[0] << 16) | (ch[1] << 8) | ch[2]
@@ -58,12 +61,19 @@ def build():
     up = dict(ceil=240, ctex=roof)
     m.R(x0, y0, x1, y1, tag=1, ftex=floor, ctex=trim, wall=trim, side=lip, light=255)
     m.R(x0 + 48, y0 + 48, x1 - 48, y1 - 20, tag=1, ftex=floor, side=lip, light=255, **up)
-    m.R(-48, -176, 48, -80, ceil=248, ctex=PANEL, ftex=floor, side=lip, tag=1, light=255)       # the light panel over the stand
-    # the stand, ringed in hazard stripes: three steps up (2026-12-22), so the eye looks down into the pit
-    m.R(-144, -208, 144, -48, floor=16, ftex=HAZARD, side=lip, tag=2, light=255, **up)
-    m.R(-128, -192, 128, -64, floor=32, ftex=trim, side=lip, tag=2, light=255, **up)
-    m.R(-112, -176, 112, -80, floor=48, ftex=trim, side=lip, tag=2, light=255, **up)
-    m.R(-48, -176, 48, -80, floor=48, ftex=trim, side=lip, ceil=248, ctex=PANEL, tag=2, light=255)
+    # THE CARPET (owner 2026-12-23 00:21, his picture: "a weird texture we can use for carpet. from the purple hall into the main room ... the holo maps keep their
+    # wirereame flooring, and the exit halls keep their glowing tile, but i'd like to see this somewhere in the middle, maybe around the pit of maps"): out of the
+    # purple hall, then all round the pit, a line of violet light at its edge. Everything outside it is the neon tile still.
+    carpet, line = 'RQXCPT', 'RQAC09'
+    for g, tex in ((2, line), (0, carpet)):
+        m.R(-96 - g, y0, 96 + g, y0 + 48, tag=1, ftex=tex, ctex=trim, side=lip, light=255)
+        m.R(-96 - g, y0 + 48, 96 + g, -110, tag=1, ftex=tex, side=lip, light=255, **up)
+        m.R(-296 - g, -112 - g, 296 + g, 236, tag=1, ftex=tex, side=lip, light=255, **up)
+        m.R(-96, -114, 96, -110, tag=1, ftex=carpet, side=lip, light=255, **up)
+        m.R(-200, 236, 200, y1, tag=1, ftex=carpet, ctex=trim, side=lip, light=255)
+    m.R(-48, -176, 48, -80, ceil=248, ctex=PANEL, ftex=carpet, side=lip, tag=1, light=255)       # the light panel over the stand
+    # (A stand of three steps stood under it, 48 high, and he began on top of it. Owner 2026-12-22 22:53: "why is there a raised
+    # platform as soon as i walk into it? that's goofy." The floor is flat now, and the lines of light meet where he begins.)
     # THE PIT (2026-12-22): where the holograms of the maps stand (zscript/rsqas/hologram.zs: BASE_Z, PIT_Z and the
     # places in roomart.zs). Two steps of 20 down, a hazard ring round it; the projectors' light is the script's. All of it is black, so that
     # RSQ Glow In The Dark, which lights dark walls, leaves nothing bright behind the holograms. There
@@ -76,7 +86,7 @@ def build():
     for (lx0, lx1), n, sx in zip(LANES, 'GR', (-1, 1)):
         cx = (lx0 + lx1) // 2
         along, across = 'RQXH%sA' % n, 'RQXH%sL' % n
-        a, b = sorted((sx * 144, cx + sx * 8))
+        a, b = sorted((0, cx + sx * 8))
         m.R(a, -136, b, -120, ftex=across, side=lip, tag=1, light=255, extra=' ypanningfloor = 8.0;', **up)
         pan = ' xpanningfloor = 8.0;'
         m.R(cx - 8, -128, cx + 8, y1 - 20, ftex=along, side=lip, tag=1, light=255, extra=pan, **up)
@@ -115,7 +125,7 @@ def build():
             V(xa, a, xb, a + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, light=lit)
     V(vx0, 0, vx1, 1, ceil=160, ftex=trim, ctex=trim, side='RQXHWT', light=200)
     V(vx0 + 10, 1, vx1 - 10, 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, light=255)
-    m.R(-8, y0, 8, -208, ftex='RQXHVL', ctex=trim, side='RQXHWS', tag=1, light=255)     # a line in the floor to the stand
+    m.R(-8, y0, 8, -136, ftex='RQXHVL', ctex=trim, side='RQXHWS', tag=1, light=255)     # a line in the floor to the stand
     trim, lip = 'RQXHWT', 'RQXHWS'
     # light ribs and lamps
     for wx, xa, xb in ((x0, x0, x0 + 8), (x1, x1 - 8, x1)):
@@ -171,6 +181,32 @@ def build():
                 m.R(xa, ya, xb, ya + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, **over)
         m.R(lx0, y1, lx1, y1 + 1, ceil=160, ftex=trim, ctex=trim, side='RQXHWT', tag=tag, light=200)     # the wall over the mouth
         m.R(lx0 + 30, y1 + 1, lx1 - 30, y1 + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, tag=tag, light=255)     # the mouth
+    # THE BAR ROOM (owner 2026-12-23 01:31: "it needs to be clsoed off at one end, maybe bigger"; 01:46: "half octoagon off the bar, large, across from the bar so the
+    # abrtender and customers can watch"; all its numbers: /home/claude/lanes/BARROOM.md): behind this room's east wall, as long as the arena's window, which is its
+    # whole south side. Carpet, with a border of the neon tile; the white line round its walls; a corner of solid wall for the counter's closed end to run into.
+    # The bar, the pool table, the booths and the rest are models (bar.zs, pool.zs, lounge.zs).
+    trim, lip = 'RQXHWT', 'RQXHWS'
+    bx0, bx1, by0, by1, in0, in1, corner = 452, 1136, 36, 248, 40, 150, 488
+    for g, tex, top in ((0, floor, 192), (15, 'RQAC09', 192), (17, 'RQXCPT', 192), (30, 'RQXCPT', 208)):
+        k = dict(ftex=tex, ceil=top, ctex=roof if g == 30 else trim, wall=low, side=lip, light=215)
+        m.R(corner + g, by0 + g, bx1 - g, by1 - g, **k)
+        m.R(bx0 + (0 if g < 17 else -6), max(by0 + g, in0), corner + 30, in1 - g, **k)
+    m.R(bx0, by0, corner, in0, ftex=floor, ceil=192, ctex=trim, wall=low, side=lip, light=215)
+    m.R(440, 120, 448, 136, tag=1, ftex=floor, ctex=trim, wall=trim, side=lip, light=255)                                    # (a rib stood where the way in is)
+    m.R(446, in0, bx0, in1, ceil=128, ftex='RQXCPT', ctex=trim, wall=lip, side=lip, sidetop=high, light=255)               # the way in
+    m.R(446, in0, 449, in1, ceil=128, ftex='RQAC09', ctex=trim, wall=lip, side=lip, sidetop=high, light=255)                # the line of light he steps over
+    m.R(320, 52, x1 - 2, 138, tag=1, ftex='RQAC09', side=lip, light=255, **up); m.R(312, 54, x1 - 2, 136, tag=1, ftex='RQXCPT', side=lip, light=255, **up)      # the carpet runs over from the pit
+    m.R(x1 - 48, 52, x1 - 2, 138, tag=1, ftex='RQAC09', ctex=trim, side=lip, light=255); m.R(x1 - 48, 54, x1 - 2, 136, tag=1, ftex='RQXCPT', ctex=trim, side=lip, light=255)
+    m.strip(corner, by1, 520, by1 + 2, lip, room_wall=low, over=high); m.strip(720, by1, bx1, by1 + 2, lip, room_wall=low, over=high)
+    m.strip(bx1, by0, bx1 + 2, by1, lip, room_wall=low, over=high)
+    for sx in (520, 624):                                       # what the two cameras see, over the bottles (arena.zs hangs the pictures)
+        m.R(sx, by1, sx + 96, by1 + 2, floor=124, ceil=180, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side=low, sidetop=high, light=255)
+    m.strip(616, by1, 624, by1 + 2, lip, room_wall=low, over=high)
+    for ry in (60, 216):                                        # its own ribs
+        m.R(bx1 - 8, ry - 8, bx1, ry + 8, floor=192, ceil=192, side=RIB, light=255, ftex=trim, ctex=trim)
+    for lx, ly, lz, c, r in ((560, 140, 90, 0xFF3C96, 120), (690, 140, 90, 0x28F6E0, 120), (880, 152, 60, 0xFFD090, 130), (910, 70, 80, 0xFF3C96, 110), (1066, 180, 90, 0xB0A0FF, 130)):
+        m.light(lx, ly, lz, c, r)
+    arena(m)                                                    # PLACE YOUR BETS, behind the bar room's window (room_arena.py)
     m.tint = None
     # the players, on the stand, looking at the boards
     m.T(0, -128, 1, angle=90)

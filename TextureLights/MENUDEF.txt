@@ -24,6 +24,11 @@ AddOptionMenu "RSQ_RSOptions"
 }
 // ----------------------------------------------------------------------------------------------------
 
+OptionValue "RSTL_GoreLight"
+{
+	1, "Simple"
+	0, "Full"
+}
 OptionValue "RSTL_SkyMode"
 {
 	0, "Natural"
@@ -87,6 +92,8 @@ OptionMenu "RSTL_Options"
 	Option "Explosion Light", "rstl_dynblast", "OnOff", "rstl_on"
 	// tip: Experimental. A ring of light runs out from an explosion across the floor, the walls and the monsters.
 	Option "Explosion Rings", "rstl_dynring", "OnOff", "rstl_dynblast"
+	// tip: Experimental. Simple: blood and gore keep the room's light, the lamps' light as the floor under them has it, your flashlight, flares, shots and blasts, and Darkness. They skip a pool's glow, soft room light and the sky's light. Full: lit like every other sprite. Simple is less work in a big fight.
+	Option "Gore Light", "rstl_gore_simple", "RSTL_GoreLight", "rstl_on"
 	// tip: Experimental. A bright spot in a dark room (the light under a fixture, a lit alcove) gets a soft edge in place of a hard one, on the floor, the walls and the ceiling. 0: off.
 	Slider "Soft Room Light", "rstl_roomlight", 0, 1, 0.1, 1, "rstl_on"
 	// tip: Experimental. How far a bright spot's light runs past its edge, in map units.

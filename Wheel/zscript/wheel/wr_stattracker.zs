@@ -144,6 +144,26 @@ class wr_ClassStats
 	int damageSamples;
 }
 
+// RECORDS BY POINTER (work order item 11, 2026-12-23; codereads/Wheel.md step 4, "records of shots by pointer: two inventory
+// searches and lists at each hit"). A gun's record was found by searching the player's inventory for the ledger and then
+// walking the ledger's list, five times for one hit (both hands' drain polled, both hands' records for the attribution,
+// then the gun's and its class's) and twice a tic besides. The ledger and the records of the two guns and the two classes
+// asked about last are kept here, and handed back while they are still the same: the same pawn, the ledger still his, the
+// record still that gun's (a record leaves the ledger's list only when its gun is gone, which this reads as null). Anything
+// else goes the old way and is then kept. Nothing is counted differently. A Service: rows only, the engine keeps it for
+// the session; after a load or on a new map the pawn is another object and everything is found afresh.
+class RSQWR_StatKeep : Service
+{
+	PlayerPawn pawn;
+	wr_StatLedger ledger;
+	Weapon w0, w1;
+	wr_WeaponStats s0, s1;
+	bool wTurn;
+	Name c0, c1;
+	wr_ClassStats cs0, cs1;
+	bool cTurn;
+}
+
 // The hidden per-player carrier. Auto-granted lazily (wr_StatLedger.StatsFor
 // grants it itself the first time anything asks, rather than depending
 // solely on PlayerSpawned/PlayerEntered firing) so an existing save from
@@ -162,6 +182,28 @@ class wr_StatLedger : Inventory
 		+INVENTORY.UNCLEARABLE
 	}
 
+	// the keeper's rows are written here, in play scope (the keeper holds rows only)
+	static play void KeepStart(RSQWR_StatKeep k, PlayerPawn p, wr_StatLedger l)
+	{
+		k.pawn = p; k.ledger = l;
+		k.w0 = null; k.w1 = null; k.s0 = null; k.s1 = null;
+		k.c0 = 'None'; k.c1 = 'None'; k.cs0 = null; k.cs1 = null;
+	}
+	static play void KeepGun(RSQWR_StatKeep k, Weapon w, wr_WeaponStats s)
+	{
+		if (k.w0 == w) { k.s0 = s; return; }
+		if (k.w1 == w) { k.s1 = s; return; }
+		if (k.wTurn) { k.w1 = w; k.s1 = s; } else { k.w0 = w; k.s0 = s; }
+		k.wTurn = !k.wTurn;
+	}
+	static play void KeepClass(RSQWR_StatKeep k, Name c, wr_ClassStats s)
+	{
+		if (k.c0 == c) { k.cs0 = s; return; }
+		if (k.c1 == c) { k.cs1 = s; return; }
+		if (k.cTurn) { k.c1 = c; k.cs1 = s; } else { k.c0 = c; k.cs0 = s; }
+		k.cTurn = !k.cTurn;
+	}
+
 	// Finds (or, with create=true, makes) the record for one specific
 	// weapon INSTANCE on one specific player. Prunes dead references on the
 	// way past -- a weapon reference nulls itself out when the actor it
@@ -172,13 +214,25 @@ class wr_StatLedger : Inventory
 	{
 		if (!pawn || !w) return null;
 
-		let ledger = wr_StatLedger(pawn.FindInventory("wr_StatLedger"));
+		// RECORDS BY POINTER (see RSQWR_StatKeep): one of the two guns asked about last, and still that gun's record
+		let k = RSQWR_StatKeep(Service.Find("RSQWR_StatKeep"));
+		bool mine = k && k.pawn == pawn && k.ledger && k.ledger.Owner == pawn;
+		if (mine)
+		{
+			if (k.w0 == w && k.s0 && k.s0.wpn == w) return k.s0;
+			if (k.w1 == w && k.s1 && k.s1.wpn == w) return k.s1;
+		}
+
+		wr_StatLedger ledger = null;
+		if (mine) ledger = k.ledger;
+		else ledger = wr_StatLedger(pawn.FindInventory("wr_StatLedger"));
 		if (!ledger)
 		{
 			if (!create) return null;
 			ledger = wr_StatLedger(pawn.GiveInventoryType("wr_StatLedger"));
 			if (!ledger) return null;
 		}
+		if (k && !mine) KeepStart(k, pawn, ledger);
 
 		for (int i = ledger.mStats.Size() - 1; i >= 0; --i)
 		{
@@ -187,7 +241,11 @@ class wr_StatLedger : Inventory
 
 		for (int i = 0; i < ledger.mStats.Size(); ++i)
 		{
-			if (ledger.mStats[i].wpn == w) return ledger.mStats[i];
+			if (ledger.mStats[i].wpn == w)
+			{
+				if (k) KeepGun(k, w, ledger.mStats[i]);
+				return ledger.mStats[i];
+			}
 		}
 
 		if (!create) return null;
@@ -195,6 +253,7 @@ class wr_StatLedger : Inventory
 		let s = new("wr_WeaponStats");
 		s.wpn = w;
 		ledger.mStats.Push(s);
+		if (k) KeepGun(k, w, s);
 		return s;
 	}
 
@@ -205,17 +264,34 @@ class wr_StatLedger : Inventory
 	{
 		if (!pawn || cls == 'None') return null;
 
-		let ledger = wr_StatLedger(pawn.FindInventory("wr_StatLedger"));
+		// RECORDS BY POINTER (see RSQWR_StatKeep). A class's record is never taken off the ledger's list, so one kept for
+		// this ledger is still the one.
+		let k = RSQWR_StatKeep(Service.Find("RSQWR_StatKeep"));
+		bool mine = k && k.pawn == pawn && k.ledger && k.ledger.Owner == pawn;
+		if (mine)
+		{
+			if (k.c0 == cls && k.cs0) return k.cs0;
+			if (k.c1 == cls && k.cs1) return k.cs1;
+		}
+
+		wr_StatLedger ledger = null;
+		if (mine) ledger = k.ledger;
+		else ledger = wr_StatLedger(pawn.FindInventory("wr_StatLedger"));
 		if (!ledger)
 		{
 			if (!create) return null;
 			ledger = wr_StatLedger(pawn.GiveInventoryType("wr_StatLedger"));
 			if (!ledger) return null;
 		}
+		if (k && !mine) KeepStart(k, pawn, ledger);
 
 		for (int i = 0; i < ledger.mClassStats.Size(); ++i)
 		{
-			if (ledger.mClassStats[i].cls == cls) return ledger.mClassStats[i];
+			if (ledger.mClassStats[i].cls == cls)
+			{
+				if (k) KeepClass(k, cls, ledger.mClassStats[i]);
+				return ledger.mClassStats[i];
+			}
 		}
 
 		if (!create) return null;
@@ -223,6 +299,7 @@ class wr_StatLedger : Inventory
 		let c = new("wr_ClassStats");
 		c.cls = cls;
 		ledger.mClassStats.Push(c);
+		if (k) KeepClass(k, cls, c);
 		return c;
 	}
 }
@@ -259,9 +336,13 @@ class wr_StatEvents : EventHandler
 		return c ? c.GetFloat() : fallback;
 	}
 
-	private static bool active()
+	// (work order item 11, 2026-12-23: asked every tic and at every hit, death and spawn in the level; the setting is found
+	// once and read from its own object, wr_inspect.zs cvAt's reason. The same value at the same moment.)
+	transient CVar pcTrack;
+	private bool active()
 	{
-		return cv("wr_stats_track", 1.0) > 0.0;
+		if (!pcTrack) pcTrack = RSQWR_CvKeep.Find("wr_stats_track");
+		return pcTrack ? pcTrack.GetFloat() > 0.0 : true;
 	}
 
 	// SHOT DETECTION. Not hooked off any weapon's own fire state -- there

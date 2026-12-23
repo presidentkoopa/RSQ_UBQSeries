@@ -1,0 +1,1013 @@
+// RSQ_Companion -- the marine.
+//
+// STAGE 1: IT FOLLOWS. Four promises (RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md 3.1):
+//   never lost, never in the way, never changes the map's outcome, never ends the session.
+//
+// HOW IT MOVES. Its velocity is set toward a goal each tic and the engine moves it, as it moves the player: in steps
+// shorter than its radius, sliding along walls, dropping off ledges (survey 26 6, 7, 10.1). It wears the player's own
+// box and step height, read from his pawn, so where he walked it fits.
+//
+// NOT THE MONSTER BUNDLE. `Monster` sets COUNTKILL, ISMONSTER and the three flags that work lines by touch (rig, N4).
+// Each flag here is set on purpose. Not SHOOTABLE in Stage 1: your shots pass through it and nothing hurts it.
+
+class RSQCO_Marine : Actor
+{
+	// ---- what the brain wants, for whatever body draws it (a sprite now, RSQ Avatar later). The body reads; it never writes.
+	double wantYaw;             // which way the body should face
+	Vector3 wantLook;           // what the head should look at
+	int wantGesture;            // 0 idle, 1 walking, 2 a hand up (waiting on a door or lift; told to stay), 3 a nod, 4 a shake of the head, 5 down, 6 up a ledge
+
+	PlayerPawn leader;
+	transient RSQCO_Handler hand;
+	bool sized;
+
+	// ---- the body it wears (body.zs): RSQ Avatar's marine in fifteen pieces. null: the flat sprite
+	RSQCO_Body body;
+	transient CVar cvBody, cvMocap;
+	int bodyAsk;                // when the menu was last asked
+	int bodyIs;                 // -1 the flat sprite, 0 Avatar's first marine, 1 Doomguy
+
+	// ---- the trail
+	int at;                     // the next crumb to reach, counted from the trail's start (the newest + 1: caught up)
+	int seenSerial;             // the trail this count belongs to; a load starts a new one
+	int replayed;               // the crumb whose line was last seen to
+	bool directOk;              // a straight walk to him is open (asked every few tics)
+	int forceTrail;             // tics left of "stay on his trail" after a straight walk failed
+	bool holding;
+
+	// ---- the ladder
+	double markDist; Vector3 markPos; int markTic; int markAt;
+	int stalls;
+	int bump; Vector3 lastPos;
+	int waitTics;               // standing by for a door or a lift it has just worked
+	int farTics, badTics;
+
+	// ---- his orders (Use on him): stay here, or come along
+	bool staying;
+	Vector3 post;               // where he was told to stay
+	int orderTic;               // when he was last told, so one press is one order
+	int ackTics;                // tics left of showing that he heard
+	bool sent;                  // on his way to a post he was pointed at
+	bool refused;               // he was pointed somewhere he can see no way to: a shake of the head
+	int sentTic; Vector3 sentFrom;
+
+	// ---- the fight (Fight, below)
+	Actor foe;                  // what he is shooting at
+	bool hadFoe;
+	double aimYaw, aimPitch;    // where his gun points, eased toward the foe
+	int nextShot;
+	Array<Actor> hisMo;         // what the player has hurt lately, and when: those kills are the player's
+	Array<int> hisTic;
+	transient CVar cvFight, cvCredit;
+	int nShots, nHeld, nKills, nBlank;
+	int lastHisHurt;            // when the player last hurt a monster
+	bool holdFire;              // told to hold his fire (commands.zs)
+	int flankTic, flankSide; Vector2 flankDir;      // the player is in his line of fire: which way he steps to clear it
+
+	// ---- DOWN (below)
+	bool isDown;
+	Actor downedBy;             // the monster that put him down: kill it and he is up
+	int downTic;                // when he went down
+	bool downLate;              // nobody came in time: he gets up by himself, later and weaker
+	int downs;                  // how many times on this map
+	int hurtTic;
+	int nDown, nUp;
+
+	// ---- his moves (below): the ledge grab, the jump, the dodge
+	int mantleTics, shoveTics;
+	double mantleTop, mantleYaw;
+	int hopTic, dashTic, airJumps;
+	int nMantle, nHop, nDash;
+
+	// ---- counts, for the log
+	int born;
+	int nUse, nTrail, nJump, nCatch, nOrder;
+	double maxGap;
+
+	const REACH = 24.0;         // this near a crumb is at it
+	const HOLD_IN = 80.0;       // stop this far from him
+	const HOLD_OUT = 128.0;     // and start again past this
+	const SPACE = 40.0;         // nearer than this is in his face
+	const DIRECT = 320.0;       // a straight walk is tried inside this
+
+	Default
+	{
+		Radius 16;
+		Height 56;
+		Mass 100;
+		Speed 0;
+		Translation "112:127=96:111";       // the second player's indigo
+		Tag "Marine";
+		+SOLID
+		+FRIENDLY
+		+DROPOFF
+		+NOBLOCKMONST
+		+SLIDESONWALLS
+		+CANPASS
+		+INTERPOLATEANGLES
+		// DOWN (below): a monster can hurt him. SHOOTABLE so its bullets find him; the handler takes the flag off for the
+		// length of each of the player's own shots, so those still pass through him.
+		Health 100;
+		+SHOOTABLE
+		+DONTTHRUST
+		+NOTAUTOAIMED
+		+DONTGIB
+		+NOICEDEATH
+		+DONTMORPH
+		PainChance 0;
+		BloodColor "80 00 00";
+	}
+
+	States
+	{
+	Spawn:
+		PLAY A -1;
+		Stop;
+	See:
+		PLAY ABCD 4;
+		Loop;
+	}
+
+	// You walk through it and it through you; a missile flies through it. Asked both ways, and either no passes (survey 26 12.1).
+	override bool CanCollideWith(Actor other, bool passive)
+	{
+		if (other == null) return true;
+		if (other.player != null) return false;
+		// a monster's missile hits him; yours, a friend's and his own fly through
+		if (other.bMissile) return !isDown && other.target != null && other.target.bIsMonster && !other.target.bFriendly;
+		return true;
+	}
+
+	// HIS ORDERS. Use on him: stay here, and again to come along. By hand (hands.zs): a fist up, stay; a hand drawn in, come
+	// along; an arm out, go there. One order every third of a second at most. Only his own player gives them.
+	// Told to stay, he stays: no ladder, no catch-up, however far you go. Told to come, he walks your trail from where he
+	// stood, as far back as it is kept, and takes the catch-up only when that is gone.
+	// GO THERE is honest about what he can do today: a place he can see and walk straight to. Anywhere else he shakes his
+	// head and stays as he was (the way round is the line graph, which is not built).
+	enum EOrder { O_COME, O_STAY, O_GO }
+
+	void Order(int what, Vector3 where)
+	{
+		if (isDown || level.maptime < orderTic + 12) return;
+		orderTic = level.maptime;
+		ackTics = 30;
+		refused = false;
+		if (what == O_STAY)
+		{
+			staying = true; sent = false;
+			post = pos;
+			vel.xy = (0, 0);
+			Say("ORDER stay");
+		}
+		else if (what == O_GO)
+		{
+			if (CanWalkTo(where))
+			{
+				staying = true; sent = true;
+				post = (where.xy, FloorAt(where.xy));
+				sentTic = level.maptime; sentFrom = pos;
+				Say("ORDER go there");
+			}
+			else
+			{
+				refused = true;
+				Say("ORDER go there: he sees no way");
+			}
+		}
+		else
+		{
+			// as Settle, but his place on your trail is kept: that is the way back to you
+			staying = false; sent = false;
+			stalls = 0; bump = 0; forceTrail = 0; farTics = 0; badTics = 0; waitTics = 0;
+			markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
+			lastPos = pos;
+			holding = false;
+			Say("ORDER come along");
+		}
+		nOrder++;
+	}
+
+	override bool Used(Actor user)
+	{
+		if (user == null || user != leader) return false;
+		if (isDown)
+		{
+			if (downLate) return true;          // too late for a hand up: he is getting up by himself
+			GetUp("you reached him", HEALTH_FULL);
+			return true;
+		}
+		Order(staying ? O_COME : O_STAY, pos);
+		return true;
+	}
+
+	// A place he can walk straight to: near enough, nothing in the way at the height of a step, and floor all the way.
+	bool CanWalkTo(Vector3 t)
+	{
+		Vector2 d = t.xy - pos.xy;
+		double far = d.Length();
+		if (far < 8.0) return true;
+		if (far > 1600.0) return false;
+		FLineTraceData tr;
+		if (LineTrace(atan2(d.y, d.x), far, 0, TRF_THRUACTORS, MaxStepHeight, 0, 0, tr) && tr.HitType != TRACE_HitNone && tr.Distance < far - 16.0) return false;
+		return Walkable(pos, (t.xy, FloorAt(t.xy)));
+	}
+
+	// ------------------------------------------------------------------------------------------------ DOWN
+	//
+	// The owner, 2026-12-23 03:40: "it partakes in the RSQ Series, it can go DOWN and be revived by looking for its target, or
+	// if we get to it and press use before time is up". As the series' own DOWN (RSQ SlowMo, down.zs), by its rules:
+	//   A MONSTER MUST BE TO BLAME. Only a monster's hit hurts him. You, a barrel you set off, a crusher, a floor of slime:
+	//     nothing. A hit that would kill him holds him at one point of health, and he is DOWN.
+	//   ONE KILL OWED. The monster that put him down is his target. Whoever kills it, he is up at once, at full health.
+	//   OR YOU REACH HIM. Use on him, and he is up at once, at full health.
+	//   THE CLOCK. DOWN_FOR seconds for either, shorter each time he goes down on the same map (20, 14, 8).
+	// WHAT THE OWNER HAS NOT SAID is what happens when the time is up. This lane's call, easy to change: he does not die
+	// (the fourth promise: he never ends your session, and a partner you can lose for good is a chore). He is out of the
+	// fight for LATE_FOR seconds more, then drags himself up at a quarter of his health.
+	// While he is down nothing can hurt him and monsters lose interest (he is not SHOOTABLE). RSQ SlowMo is not touched
+	// and not needed: this is his own clock, in game time.
+
+	const DOWN_FOR = 700;       // tics to save him: 20 s
+	const DOWN_LESS = 210;      // less each time he goes down on the map, to a floor of DOWN_MIN
+	const DOWN_MIN = 280;
+	const LATE_FOR = 700;       // nobody came: this long again before he is up by himself
+	const HEALTH_FULL = 100;
+
+	int DownClock() { return max(DOWN_FOR - DOWN_LESS * max(downs - 1, 0), DOWN_MIN); }
+
+	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		if (isDown || damage <= 0) return 0;
+		if (source == null || !source.bIsMonster || source.bFriendly || source.player != null) return 0;
+		hurtTic = level.maptime;
+		if (damage >= health) { GoDown(source); return 0; }
+		health -= damage;
+		return damage;
+	}
+
+	void GoDown(Actor by)
+	{
+		isDown = true;
+		downedBy = by;
+		downTic = level.maptime;
+		downLate = false;
+		downs++; nDown++;
+		health = 1;
+		bShootable = false;
+		foe = null; hadFoe = false;
+		sent = false;
+		vel = (0, 0, 0);
+		A_StartSound("*death", CHAN_VOICE);
+		Say(String.Format("DOWN by %s, %d s to save him", by != null ? by.GetClassName() : 'None', DownClock() / 35));
+	}
+
+	void GetUp(String why, int hp)
+	{
+		isDown = false;
+		downedBy = null;
+		health = hp;
+		bShootable = true;
+		nUp++;
+		ackTics = 30; refused = false;
+		A_StartSound("*land", CHAN_VOICE);
+		// as Settle, but his place on your trail is kept: that is the way back to you
+		stalls = 0; bump = 0; forceTrail = 0; farTics = 0; badTics = 0; waitTics = 0;
+		markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
+		lastPos = pos;
+		holding = false;
+		if (body != null) body.DoMove("rise", body.chestYaw, 1.5);                         // off his knee, as a man gets up
+		Say(String.Format("UP: %s, health %d", why, hp));
+	}
+
+	// one tic of being down. true while he still is
+	bool Downed()
+	{
+		if (!isDown) return false;
+		vel.xy = (0, 0);
+		int since = level.maptime - downTic;
+		if (downedBy == null || downedBy.health <= 0) { GetUp("his target is dead", HEALTH_FULL); return false; }
+		if (!downLate && since >= DownClock()) { downLate = true; Say("DOWN: nobody came in time"); }
+		if (downLate && since >= DownClock() + LATE_FOR) { GetUp("by himself", HEALTH_FULL / 4); return false; }
+		wantGesture = 5;
+		if (leader != null) wantLook = leader.pos + (0, 0, leader.height * 0.5);
+		bool walkingNow = InStateSequence(CurState, FindState("See"));
+		if (walkingNow) SetStateLabel("Spawn");
+		lastPos = pos;
+		return true;
+	}
+
+	override void Tick()
+	{
+		if (!bDestroyed && !isFrozen()) Think();
+		Super.Tick();
+		if (!bDestroyed) Wear();
+	}
+
+	// WHICH BODY (Options > RSQ Companion > Body). "The Other One": whichever marine you are not wearing in RSQ Avatar, as the
+	// series' beacon marine picks his; with no RSQ Avatar loaded that is Doomguy.
+	int BodyWanted()
+	{
+		if (cvBody == null) cvBody = CVar.FindCVar("rsqco_body");
+		int v = cvBody ? cvBody.GetInt() : 0;
+		if (v == 3) return -1;
+		if (v == 1) return 0;
+		if (v == 2) return 1;
+		if (leader != null && leader.player != null)
+		{
+			let c = CVar.GetCVar("rsqav_body", leader.player);
+			if (c != null && c.GetInt() == 1) return 0;
+		}
+		return 1;
+	}
+
+	// after it has moved: put the body where it stands now
+	void Wear()
+	{
+		if (bodyAsk == 0 || level.maptime >= bodyAsk) { bodyIs = BodyWanted(); bodyAsk = level.maptime + 35; }
+		if (bodyIs < 0)
+		{
+			if (body != null) { body.Drop(); body = null; }
+			bInvisible = false;
+			return;
+		}
+		if (body == null || body.kind != bodyIs)
+		{
+			if (body != null) body.Drop();
+			body = RSQCO_Body.Create(bodyIs);
+		}
+		bInvisible = true;          // the sprite; the pieces are actors of their own
+		if (cvMocap == null) cvMocap = CVar.FindCVar("rsqco_mocap");
+		body.captured = cvMocap == null || cvMocap.GetBool();
+		body.armed = cvFight == null || cvFight.GetBool();
+		body.aiming = foe != null;
+		body.aimYaw = aimYaw;
+		body.aimPitch = aimPitch;
+		body.Pose(self, wantYaw, foe != null ? foe.pos + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
+	}
+
+	override void OnDestroy()
+	{
+		if (body != null) body.Drop();
+		Super.OnDestroy();
+	}
+
+	// ------------------------------------------------------------------------------------------------ his moves
+	//
+	// FROM ZMOVEMENT 3.2.1 BY IVORY DUKE (the owner, 2026-12-23 07:01, with the pack: "for him"). ZMovement's moves are a
+	// player's, worked by his buttons; these are the same moves and the same numbers for an actor that decides for itself.
+	//   THE LEDGE GRAB (its LedgeGrabInitiator / LedgeGrab): something in his way whose top is higher than a step and no more
+	//     than 1.2 of his height above his feet, with room on it: straight up the face at 8 a tic, for a second at most,
+	//     then 5 forward onto it. ZMovement starts at 0.6 of his height, since its player can jump the rest; he cannot,
+	//     so his starts where his step ends.
+	//   THE JUMP (its jump and double jump): where your trail leaves the floor, so does he, and once more in the air (its
+	//     second jump is 1.2 of the first) when your trail is still above him.
+	//   THE DODGE (its Dash): a monster's missile about to reach him: sideways at one and a half times running speed with
+	//     three quarters of a jump under it, to whichever side has floor.
+
+	const JUMP_Z = 8.0;         // Doom's own jump
+	const DASH_XY = 18.0;       // ZMovement: zm_dashboost 1.5 of zm_maxgroundspeed 12
+	const DASH_Z = 4.1;         // ZMovement: zm_jumpheight 5.5 times zm_dashheight 0.75
+
+	bool OnFloor() { return pos.z <= floorz + 1.0 || bOnMobj; }
+
+	bool TryMantle(double yaw)
+	{
+		if (mantleTics > 0 || !OnFloor() || ceilingz <= pos.z + Height * 1.6) return false;
+		Vector2 dir = (cos(yaw), sin(yaw));
+		// the top of what is in his way: the floor a little past his own box, the nearest that is higher than he can step
+		double top = pos.z;
+		bool found = false;
+		for (double f = radius + 4.0; f <= radius + 28.0; f += 8.0)
+		{
+			double z = FloorAt(pos.xy + dir * f);
+			if (z > pos.z + MaxStepHeight) { top = z; found = true; break; }
+		}
+		if (!found || top > pos.z + Height * 1.2) return false;
+		// is there room for him up there? (ZMovement: stand him on it and try a step forward)
+		Vector3 old = pos;
+		SetOrigin((pos.xy, top), false);
+		bool room = CheckMove(pos.xy + dir * (radius + 6.0));
+		SetOrigin(old, false);
+		if (!room) return false;
+		mantleTics = 35; mantleTop = top; mantleYaw = yaw;
+		vel = (0, 0, JUMP_Z);
+		A_StartSound("*grunt", CHAN_BODY);
+		Say(String.Format("MOVE ledge grab, %.0f up", top - pos.z));
+		return true;
+	}
+
+	// one tic of the ledge grab. true while it lasts
+	bool Mantling()
+	{
+		if (shoveTics > 0)
+		{
+			shoveTics--;
+			vel.xy = (cos(mantleYaw), sin(mantleYaw)) * 5.0;
+			wantYaw = mantleYaw;
+			wantGesture = 1;
+			lastPos = pos;
+			markTic = level.maptime; markDist = 1000000.0; stalls = 0; bump = 0;
+			return true;
+		}
+		if (mantleTics <= 0) return false;
+		mantleTics--;
+		wantYaw = mantleYaw;
+		wantGesture = 6;
+		lastPos = pos;
+		markTic = level.maptime; markDist = 1000000.0; stalls = 0; bump = 0;
+		if (pos.z >= mantleTop)
+		{
+			mantleTics = 0;
+			shoveTics = 8;
+			vel = ((cos(mantleYaw), sin(mantleYaw)) * 5.0, 0);
+			nMantle++;
+			return true;
+		}
+		if (mantleTics == 0) { Say("MOVE ledge grab: he did not make the top"); return false; }
+		vel = (0, 0, JUMP_Z);
+		return true;
+	}
+
+	// a monster's missile about to reach him: out of its way
+	void Dodge()
+	{
+		int now = level.maptime;
+		if (now < dashTic + 60 || !OnFloor() || ((now + born) & 3) != 0) return;
+		// (missiles are not in the blockmap, so no blockmap scan finds them: the handler keeps the newest as they are spawned)
+		if (hand == null) return;
+		for (int k = hand.shots.Size() - 1; k >= 0; k--)
+		{
+			Actor mi = hand.shots[k];
+			if (mi == null || !mi.bMissile) { hand.shots.Delete(k); continue; }
+			if (mi.target == null || !mi.target.bIsMonster || mi.target.bFriendly) continue;
+			Vector3 toMe = pos + (0, 0, Height * 0.5) - mi.pos;
+			double sp = mi.vel.Length(), far = toMe.Length();
+			if (sp < 1.0 || far < 1.0 || far / sp > 18.0) continue;                   // not in the next half second
+			if ((mi.vel dot toMe) / (sp * far) < 0.94) continue;                       // not at him
+			Vector2 side = (-mi.vel.y, mi.vel.x).Unit();
+			if ((now & 4) != 0) side = -side;
+			if (!Walkable(pos, (pos.xy + side * 40.0, pos.z)))
+			{
+				side = -side;
+				if (!Walkable(pos, (pos.xy + side * 40.0, pos.z))) return;             // no floor either side: he takes it
+			}
+			vel = (side * DASH_XY, DASH_Z);
+			dashTic = now;
+			if (body != null) body.DoMove("roll", atan2(vel.y, vel.x), 1.5);        // he dives and rolls the way he is thrown
+			nDash++;
+			A_StartSound("*jump", CHAN_BODY);
+			Say(String.Format("MOVE dodge from %s", mi.GetClassName()));
+			return;
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------------ the fight
+	//
+	// HE FIGHTS BESIDE YOU, BY FOUR RULES (RSQ_EngineSurvey QZD_17.3/apply/12_COMPANION_PRIOR_ART.md, changes 2 and 3):
+	//   1. YOUR TARGET FIRST. What you have just hurt, then what is coming at you, then the nearest thing that is awake.
+	//      He never wakes a monster: one that has no target of its own is left alone until you start it.
+	//   2. NEVER THROUGH YOU. Before every shot the line from his muzzle to the target is measured against where you stand,
+	//      and a pellet that would still find you is thrown away.
+	//   3. YOUR HITS, YOUR KILLS. A pellet does what one of yours does (5, 10 or 15). It cannot finish a monster you have
+	//      hurt in the last five seconds, nor a boss: those are left on one point of health for you.
+	//   4. NOTHING YOU DID NOT SEE. A hit on a monster you cannot see does no damage, unless that monster is coming at you.
+	//   5. NOT YOUR FIGHT FOR YOU. While you have hurt nothing for five seconds he fires at well under half his rate.
+	// HIS GUN IS DOOM'S SHOTGUN: seven pellets, about one shot a second. No splash, so nothing of his can reach you.
+	// WHOSE KILL: with "His Kills Are Yours" on (the default) you are the source of every hit, so score, gold and the monster's
+	// anger all go to you, as with the series' sentry. Off: they are his, and monsters turn on him.
+
+	const SIGHT = 1024.0;       // he fights inside this
+	const HIS_FOR = 175;        // tics a monster you hurt stays yours
+
+	void HeHurt(Actor mo)
+	{
+		lastHisHurt = level.maptime;
+		for (int i = 0; i < hisMo.Size(); i++) if (hisMo[i] == mo) { hisTic[i] = level.maptime; return; }
+		if (hisMo.Size() >= 12) { hisMo.Delete(0); hisTic.Delete(0); }
+		hisMo.Push(mo); hisTic.Push(level.maptime);
+	}
+
+	bool HisLately(Actor mo)
+	{
+		for (int i = 0; i < hisMo.Size(); i++) if (hisMo[i] == mo) return level.maptime - hisTic[i] <= HIS_FOR;
+		return false;
+	}
+
+	bool Hostile(Actor mo)
+	{
+		return mo != null && mo.bIsMonster && mo.bShootable && mo.health > 0 && !mo.bFriendly && !mo.bDormant && mo.player == null;
+	}
+
+	void Pick()
+	{
+		Actor best = null;
+		double bestScore = 1000000.0;
+		let it = BlockThingsIterator.Create(self, SIGHT);
+		int seen = 0;
+		while (it.Next() && seen < 200)
+		{
+			seen++;
+			Actor mo = it.thing;
+			if (!Hostile(mo)) continue;
+			bool his = HisLately(mo);
+			if (mo.target == null && !his) continue;            // asleep: he does not start it
+			double far = Distance3D(mo);
+			if (far > SIGHT || !CheckSight(mo)) continue;
+			double score = far - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0);
+			if (score < bestScore) { bestScore = score; best = mo; }
+		}
+		foe = best;
+	}
+
+	// would a shot along from -> to pass through, or close by, the player?
+	bool ThroughHim(Vector3 from, Vector3 to)
+	{
+		Vector2 d = to.xy - from.xy;
+		double len = d.Length();
+		if (len < 1.0) return false;
+		Vector2 u = d / len;
+		Vector2 r = leader.pos.xy - from.xy;
+		double along = r.x * u.x + r.y * u.y;
+		if (along < 0 || along > len) return false;             // behind the muzzle, or past the target
+		double off = abs(r.x * u.y - r.y * u.x);
+		return off < leader.radius + 16.0;
+	}
+
+	void Fight()
+	{
+		if (cvFight == null) cvFight = CVar.FindCVar("rsqco_fight");
+		if (cvFight != null && !cvFight.GetBool()) { foe = null; hadFoe = false; return; }
+		if (holdFire) { foe = null; hadFoe = false; return; }
+		int now = level.maptime;
+		if (foe != null && !Hostile(foe)) foe = null;
+		if (((now + born) & 7) == 0) Pick();
+		if (foe == null) { hadFoe = false; return; }
+
+		// HE AIMS FROM HIS EYE, AND THE SHOT LEAVES HIS MUZZLE. (Seen on the rig: aiming from the muzzle at an imp that stood
+		// inside its length, the aim swung round and never settled, and he never fired.) Nearer than the gun is long, the
+		// shot leaves his eye too.
+		Vector3 eye = pos + (0, 0, 38.0);
+		Vector3 to = foe.pos + (0, 0, foe.height * 0.55);
+		Vector3 d = to - eye;
+		double yaw = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
+		Vector3 from = (body != null && body.armed && body.gunUp > 0.5 && d.xy.Length() > 48.0) ? body.muzzle : eye;
+		if (!hadFoe) { aimYaw = angle; aimPitch = 0; hadFoe = true; }
+		aimYaw += clamp(DeltaAngle(aimYaw, yaw), -20.0, 20.0);
+		aimPitch += clamp(pit - aimPitch, -10.0, 10.0);
+
+		if (now < nextShot) return;
+		if (abs(DeltaAngle(aimYaw, yaw)) > 4.0 || abs(pit - aimPitch) > 4.0) return;       // not on it yet
+		if (body != null && body.armed && body.gunUp < 0.85) return;                         // the gun is not at his shoulder yet
+		if (!CheckSight(foe)) return;
+		if (ThroughHim(from, to))
+		{
+			// rule 2: he holds his fire, and steps aside until the line is clear
+			nHeld++;
+			if (!staying)
+			{
+				Vector2 u = (to.xy - from.xy).Unit();
+				Vector2 perp = (-u.y, u.x);
+				Vector2 r = pos.xy - leader.pos.xy;
+				double sideNow = r.x * perp.x + r.y * perp.y;
+				if (flankSide == 0 || now > flankTic + 35) flankSide = sideNow > 4.0 ? 1 : sideNow < -4.0 ? -1 : ((born & 1) ? 1 : -1);
+				Vector2 way = perp * flankSide;
+				if (!Walkable(pos, (pos.xy + way * 40.0, pos.z)))
+				{
+					flankSide = -flankSide;
+					way = -way;
+					if (!Walkable(pos, (pos.xy + way * 40.0, pos.z))) way = (0, 0);      // no floor either side: he waits
+				}
+				flankDir = way;
+				flankTic = now;
+			}
+			return;
+		}
+		Shoot(from, yaw, pit);
+	}
+
+	void Shoot(Vector3 from, double yaw, double pit)
+	{
+		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
+		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		int hits = 0, total = 0;
+		for (int i = 0; i < 7; i++)
+		{
+			double a = yaw + frandom[RSQCO_Shot](-5.6, 5.6);          // the shotgun's own spread
+			double p = pit + frandom[RSQCO_Shot](-0.8, 0.8);
+			FLineTraceData tr;
+			if (!LineTrace(a, 2048.0, p, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) continue;
+			if (tr.HitType == TRACE_HitActor && tr.HitActor != null)
+			{
+				Actor v = tr.HitActor;
+				if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
+				int dmg = 5 * random[RSQCO_Shot](1, 3);
+				if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
+				else if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0); // rule 3
+				if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
+				if (dmg > 0)
+				{
+					v.DamageMobj(self, by, dmg, 'Hitscan', 0, a);
+					hits++; total += dmg;
+					if (v.health <= 0) nKills++;
+					// now and then what he hits turns on him: that is how he comes to be hurt
+					else if (i == 0 && !v.bNoTargetSwitch && random[RSQCO_Shot](0, 2) == 0) v.target = self;
+				}
+			}
+			else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);
+		}
+		A_StartSound("weapons/shotgf", CHAN_WEAPON);
+		SoundAlert(leader);                                     // a shotgun is heard; what it wakes comes for the player, as his own would
+		if (body != null) body.Fired();
+		// HE DOES NOT WIN A FIGHT YOU SIT OUT (seen on the rig: the player walked a corridor without firing and he killed all six
+		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate.
+		nextShot = level.maptime + (level.maptime - lastHisHurt <= HIS_FOR ? 36 : 90);
+		nShots++;
+		Say(String.Format("SHOT at %s pellets %d damage %d", foe != null ? foe.GetClassName() : 'None', hits, total));
+	}
+
+	// ------------------------------------------------------------------------------------------------ small things
+
+	void Say(String what)
+	{
+		if (hand != null && hand.Debug()) Console.Printf("RSQCO %s tic %d at %.0f %.0f %.0f", what, level.maptime, pos.x, pos.y, pos.z);
+	}
+
+	static double FloorAt(Vector2 p)
+	{
+		Sector s = level.PointInSector(p);
+		if (s == null) return 0;
+		return s.floorplane.ZatPoint(p);
+	}
+
+	// Is the floor between two points one he could walk: no rise or drop taller than a step, sampled every 24 units.
+	bool Walkable(Vector3 a, Vector3 b)
+	{
+		Vector2 d = b.xy - a.xy;
+		double len = d.Length();
+		if (len < 1.0) return true;
+		int n = int(len / 24.0) + 1;
+		if (n > 20) return false;
+		double z = a.z;
+		for (int i = 1; i <= n; i++)
+		{
+			double zi = FloorAt(a.xy + d * (double(i) / n));
+			if (abs(zi - z) > MaxStepHeight) return false;
+			z = zi;
+		}
+		return abs(z - b.z) <= MaxStepHeight;
+	}
+
+	// ------------------------------------------------------------------------------------------------ lines
+
+	// THE ONE PLACE A LINE IS EVER USED. Doors and lifts that repeat, and nothing else: never a line that works once,
+	// never an exit, never a script. Level.ExecuteSpecial does not clear the line or flip its switch (survey 20 4.2).
+	// A lock asks the ACTIVATOR's keys (rig, N7): a locked door is run in the player's name, after his own keys say yes.
+	bool UseLine(Line l, bool onlyIfShut)
+	{
+		if (l == null || leader == null) return false;
+		int fam = RSQCO_Lines.Family(l);
+		if (fam != RSQCO_Lines.FAM_DOOR && fam != RSQCO_Lines.FAM_LIFT) return false;
+		if (!RSQCO_Lines.Repeats(l)) return false;
+		Sector sec = RSQCO_Lines.Works(l);
+		if (sec != null)
+		{
+			if (sec.PlaneMoving(Sector.ceiling) || sec.PlaneMoving(Sector.floor)) { waitTics = 35; return true; }       // already on its way
+			if (onlyIfShut)
+			{
+				Vector2 c = sec.centerspot;
+				double f = sec.floorplane.ZatPoint(c);
+				if (fam == RSQCO_Lines.FAM_DOOR && sec.ceilingplane.ZatPoint(c) - f >= Height) return false;      // open
+				if (fam == RSQCO_Lines.FAM_LIFT && f - pos.z <= MaxStepHeight) return false;                    // down, or not above
+			}
+		}
+		Actor who = self;
+		int lock = RSQCO_Lines.Lock(l);
+		if (lock > 0)
+		{
+			if (!leader.CheckKeys(lock, false, true)) return false;
+			who = leader;
+		}
+		int r = level.ExecuteSpecial(l.special, who, l, false, l.args[0], l.args[1], l.args[2], l.args[3], l.args[4]);
+		if (r != 0)
+		{
+			nUse++;
+			waitTics = 70;
+			Say(String.Format("RUNG 2 line %d special %d", l.Index(), l.special));
+		}
+		return r != 0;
+	}
+
+	// ------------------------------------------------------------------------------------------------ placing
+
+	bool PlaceAt(Vector3 p)
+	{
+		Vector3 old = pos;
+		SetOrigin(p, false);
+		if (TestMobjLocation()) return true;
+		SetOrigin(old, false);
+		return false;
+	}
+
+	// Beside the player, behind him first. The last try is his own spot, which fits: it is his box.
+	void PlaceNear(Vector3 c, double facing)
+	{
+		for (int ring = 0; ring < 3; ring++)
+		{
+			double r = 80.0 + 32.0 * ring;
+			for (int k = 0; k < 12; k++)
+			{
+				double a = facing + 180.0 + ((k & 1) ? -1.0 : 1.0) * 30.0 * ((k + 1) / 2);
+				Vector2 q = c.xy + (cos(a), sin(a)) * r;
+				double z = FloorAt(q);
+				if (abs(z - c.z) > MaxStepHeight) continue;
+				Vector3 old = pos;
+				if (!PlaceAt((q.x, q.y, z))) continue;
+				if (leader == null || CheckSight(leader)) return;
+				SetOrigin(old, false);
+			}
+		}
+		SetOrigin(c, false);
+	}
+
+	// Is a place inside what he is looking at? Half of a headset's view and a little over. (His eyes; walls are CheckSight's business.)
+	bool InHisView(Vector3 p)
+	{
+		if (leader == null) return false;
+		Vector2 d = p.xy - leader.pos.xy;
+		if (d.Length() < 1.0) return true;
+		return abs(DeltaAngle(leader.angle, atan2(d.y, d.x))) < 65.0;
+	}
+
+	// RUNG 5. It cannot fail.
+	// NOT SEEN WHERE IT CAN BE HELPED (the research's first change, 12_COMPANION_PRIOR_ART.md): PlaceNear tries behind him first, so
+	// he mostly arrives out of view, and then there is no fog and no flash: he is simply there when you turn. The fog is kept as
+	// an honest tell for the two cases that cannot be hidden: he vanishes while you watch him, or the only room is in front of you.
+	void CatchUp(String why)
+	{
+		if (leader == null) return;
+		Vector3 old = pos;
+		bool sawGo = InHisView(old) && CheckSight(leader);
+		PlaceNear(leader.pos, leader.angle);
+		if ((pos - old).Length() > 1.0)
+		{
+			if (sawGo) SpawnTeleportFog(old, true, false);
+			if (InHisView(pos)) SpawnTeleportFog(pos, false, false);
+			if (body != null) body.snap = true;
+		}
+		vel = (0, 0, 0);
+		angle = AngleTo(leader);
+		nCatch++;
+		Say(String.Format("RUNG 5 %s%s", why, InHisView(pos) ? " (in his view)" : " (unseen)"));
+		Settle();
+	}
+
+	void Settle()
+	{
+		if (hand != null) at = hand.Newest() + 1;
+		stalls = 0; bump = 0; forceTrail = 0; farTics = 0; badTics = 0; waitTics = 0;
+		markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
+		lastPos = pos;
+		holding = false;
+	}
+
+	// ------------------------------------------------------------------------------------------------ the tic
+
+	void Think()
+	{
+		if (hand == null) hand = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		if (hand == null || leader == null || leader.health <= 0)
+		{
+			vel.xy = (0, 0);
+			return;
+		}
+		if (!sized)
+		{
+			// his box and his step, whatever mod made him
+			A_SetSize(leader.radius, leader.height);
+			MaxStepHeight = leader.MaxStepHeight;
+			sized = true;
+			born = level.maptime;
+			Settle();
+		}
+
+		// ---- the trail may have started over (a load) or been trimmed
+		int newest = hand.Newest();
+		if (seenSerial != hand.serial) { seenSerial = hand.serial; at = newest + 1; replayed = -1; }
+		if (at < hand.tbase) at = hand.tbase;
+		if (at > newest + 1) at = newest + 1;
+
+		if (Downed()) return;
+		bShootable = true;                                      // (the handler takes it off for the length of the player's own shots)
+		if (health < HEALTH_FULL && foe == null && level.maptime > hurtTic + 175 && (level.maptime & 3) == 0) health++;
+		if (Mantling()) return;
+		if (OnFloor()) airJumps = 0;
+		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
+		Dodge();
+		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
+		Fight();
+		if (ackTics > 0) ackTics--;
+		if (staying)
+		{
+			// at his post, or on his way to it. Pushed off it (a lift, a crusher's floor): he steps back onto it.
+			Vector2 back = post.xy - pos.xy;
+			double off = back.Length();
+			bool going = false;
+			if (sent)
+			{
+				if (off < 16.0) { sent = false; Say("POST reached"); }
+				else
+				{
+					going = true;
+					vel.xy = back / off * min(9.0, off);
+					wantYaw = atan2(back.y, back.x);
+					if (level.maptime >= sentTic + 35)
+					{
+						// no nearer in a second: this is as far as he gets, and here he stays
+						if ((pos - sentFrom).Length() < 24.0) { post = pos; sent = false; going = false; Say("POST not reached: he stays here"); }
+						sentTic = level.maptime; sentFrom = pos;
+					}
+				}
+			}
+			else if (off > 24.0 && off < 256.0) { going = true; vel.xy = back / off * min(6.0, off); }
+			if (!going)
+			{
+				vel.xy = (0, 0);
+				if (CheckSight(leader)) wantYaw = AngleTo(leader);
+			}
+			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+			wantLook = leader.pos + (0, 0, leader.height * 0.9);
+			wantGesture = (refused && ackTics > 0) ? 4 : going ? 1 : ackTics > 0 ? 2 : 0;      // a shake of the head; walking; a hand up: "here"
+			bool walkingNow = InStateSequence(CurState, FindState("See"));
+			if (going && !walkingNow) SetStateLabel("See");
+			else if (!going && walkingNow) SetStateLabel("Spawn");
+			lastPos = pos;
+			return;
+		}
+
+		double gap = Distance2D(leader);
+		double dz = leader.pos.z - pos.z;
+		bool sees = CheckSight(leader);
+		if (!sees && gap > maxGap) maxGap = gap;
+
+		// ---- somewhere it cannot be, or too far to matter
+		if (!level.IsPointInLevel(pos)) { CatchUp("out of the map"); return; }
+		if (!TestMobjLocation()) { if (++badTics > 17) { CatchUp("no room here"); return; } } else badTics = 0;
+		if (gap > 1700.0) { CatchUp("too far"); return; }
+		if (gap > 900.0 && !sees) { if (++farTics > 105) { CatchUp("left behind"); return; } } else farTics = 0;
+
+		// ---- a straight walk to him, asked every 6 tics
+		if (forceTrail > 0) forceTrail--;
+		if (((level.maptime + born) % 6) == 0)
+		{
+			directOk = forceTrail <= 0 && sees && gap < DIRECT && Walkable(pos, leader.pos);
+		}
+
+		// ---- his crumbs: step past the ones it has reached; a jump is followed by jumping
+		for (int guard = 0; guard < 6 && at <= newest; guard++)
+		{
+			int i = at - hand.tbase;
+			Vector3 c = (hand.tx[i], hand.ty[i], hand.tz[i]);
+			if (hand.tk[i] == RSQCO_Handler.CR_JUMP)
+			{
+				// he was carried here in one tic: a teleporter, a script. Go the same way.
+				Vector3 old = pos;
+				if (!PlaceAt(c)) PlaceNear(c, angle);
+				SpawnTeleportFog(old, true, false);
+				SpawnTeleportFog(pos, false, false);
+				if (body != null) body.snap = true;
+				vel = (0, 0, 0);
+				nJump++;
+				Say("JUMP after him");
+				at++;
+				markTic = level.maptime; markDist = 1000000.0; stalls = 0;
+				continue;
+			}
+			if ((c.xy - pos.xy).Length() < REACH && abs(c.z - pos.z) < 40.0) { at++; continue; }
+			break;
+		}
+
+		// ---- the goal: him, when a straight walk is open or his trail is used up; else his next crumb.
+		// A straight walk leaves the crumb count alone until it ends beside him, so a walk that fails resumes where it left.
+		Vector3 goal = leader.pos;
+		bool onTrail = false;
+		if (!directOk && at <= newest)
+		{
+			int i = at - hand.tbase;
+			goal = (hand.tx[i], hand.ty[i], hand.tz[i]);
+			onTrail = true;
+			// THE JUMP: this crumb of his trail is off the floor, and so was he. On the floor: jump. In the air and it is
+			// still above: once more (ZMovement's double jump).
+			if (hand.tk[i] == RSQCO_Handler.CR_AIR && (goal.xy - pos.xy).Length() < 96.0)
+			{
+				if (OnFloor() && level.maptime > hopTic + 12) { vel.z = JUMP_Z; hopTic = level.maptime; nHop++; Say("MOVE jump"); }
+				else if (!OnFloor() && airJumps == 0 && vel.z < 0 && goal.z > pos.z + 16.0) { vel.z = JUMP_Z * 1.2; airJumps = 1; nHop++; Say("MOVE second jump"); }
+			}
+			// he used a line about here: do what he did, if it has shut again behind him
+			int li = hand.tl[i];
+			if (li >= 0 && li < level.Lines.Size() && replayed != at && (goal.xy - pos.xy).Length() < 96.0)
+			{
+				replayed = at;
+				UseLine(level.Lines[li], true);
+			}
+		}
+
+		// ---- stand off: near him, in sight, about on his level
+		if (holding) { if (gap > HOLD_OUT || !sees) holding = false; }
+		// (it was two stairs, 48: he stood under a ledge he can climb now and called it beside you. One step.)
+		else if (gap < HOLD_IN && sees && abs(dz) <= MaxStepHeight) holding = true;
+		if (holding && directOk) at = newest + 1;       // beside him with open floor between: his trail so far is behind it
+
+		bool crowd = gap < SPACE && abs(dz) < Height;
+		if (crowd)
+		{
+			// in his face: step straight back from him
+			Vector2 away = pos.xy - leader.pos.xy;
+			if (away.Length() < 1.0) away = (cos(leader.angle + 180.0), sin(leader.angle + 180.0));
+			goal = (pos.xy + away.Unit() * 64.0, pos.z);
+			holding = false;
+			onTrail = false;
+		}
+
+		Vector2 d = goal.xy - pos.xy;
+		double dist = d.Length();
+		double want = 0;
+		if (waitTics > 0) waitTics--;
+		// On a floor that is working (a lift coming down, waiting, going up): that is not being stuck. Ride it.
+		// (Seen on the rig, doom E1M3: it called the lift, stood on it through its 3 second wait, and gave up.)
+		if (CurSector != null && CurSector.floordata != null && waitTics < 10) waitTics = 10;
+		if (!holding && dist > 0.5)
+		{
+			double top = max(7.0, hand.fast * 1.15);
+			if (gap > DIRECT) top = min(top * 1.4, 30.0);
+			want = min(top, dist);
+			Vector2 u = d / dist;
+			vel.xy = u * want;
+			wantYaw = atan2(u.y, u.x);
+		}
+		else
+		{
+			vel.xy = (0, 0);
+			wantYaw = AngleTo(leader);
+		}
+		if (flankTic == level.maptime && flankDir.Length() > 0.5)
+		{
+			// the player stands in his line of fire: he steps aside. This is not being stuck
+			vel.xy = flankDir * 7.0;
+			want = 7.0;
+			markTic = level.maptime; markDist = 1000000.0; stalls = 0;
+		}
+		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+		wantLook = leader.pos + (0, 0, leader.height * 0.9);
+		wantGesture = ackTics > 12 ? (refused ? 4 : 3) : waitTics > 0 ? 2 : (want > 1.0 ? 1 : 0);       // 3: a nod, he heard "come along"; 4: a shake, he sees no way
+
+		// ---- the sprite body
+		bool walking = InStateSequence(CurState, FindState("See"));
+		if (want > 1.0 && !walking) SetStateLabel("See");
+		else if (want <= 1.0 && walking) SetStateLabel("Spawn");
+
+		// ---- the ladder. Progress is the goal getting nearer; on a straight walk he moves too, so ground covered counts.
+		double moved = (pos.xy - lastPos.xy).Length();
+		lastPos = pos;
+		if (holding || crowd || want <= 1.0)
+		{
+			stalls = 0; bump = 0;
+			markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
+			return;
+		}
+
+		// stopped dead against something with a door's line on it: do not wait a second to try it
+		if (moved < 0.5) bump++; else bump = 0;
+		if (bump == 2 && dist > 1.0 && TryMantle(atan2(d.y, d.x))) return;
+		if (bump == 4 && waitTics <= 0)
+		{
+			Line bl = MovementBlockingLine != null ? MovementBlockingLine : BlockingLine;
+			if (bl != null) UseLine(bl, false);
+		}
+
+		bool ahead = at != markAt || dist < markDist - 8.0 || (!onTrail && (pos.xy - markPos.xy).Length() > 16.0);
+		if (ahead)
+		{
+			if (at != markAt || dist < markDist - 8.0) stalls = 0;
+			markTic = level.maptime; markDist = dist; markPos = pos; markAt = at;
+			return;
+		}
+		if (level.maptime - markTic < 35) return;
+		if (waitTics > 0) { markTic = level.maptime; return; }      // a door or a lift is on its way: give it its time
+
+		markTic = level.maptime; markDist = dist; markPos = pos;
+		stalls++;
+		if (stalls == 1)
+		{
+			Line bl = MovementBlockingLine != null ? MovementBlockingLine : BlockingLine;
+			if (bl != null && UseLine(bl, false)) return;                                       // rung 2
+			if (!onTrail && at <= newest) { forceTrail = 175; directOk = false; nTrail++; Say("RUNG 4 back to his trail"); }
+			return;
+		}
+		if (stalls == 2)
+		{
+			if (!onTrail && at <= newest && forceTrail <= 0) { forceTrail = 175; directOk = false; nTrail++; Say("RUNG 4 back to his trail"); }
+			return;
+		}
+		CatchUp("no way through");                                                              // rung 5
+	}
+}

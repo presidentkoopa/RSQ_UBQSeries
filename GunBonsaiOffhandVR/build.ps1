@@ -1,11 +1,7 @@
 # Build the Gun Bonsai VR / Offhand patch pk3.
 #
-# A pk3 is just a zip. Everything in this directory except the build script,
-# the git metadata and the notes goes in at the same relative path Gun Bonsai
-# uses, so GZDoom's later-lump-wins rule substitutes our copies for the stock
-# ones. That is the whole mechanism -- there is no patching step.
-#
-# Load order matters and is not negotiable: this must come AFTER GunBonsai.
+# A pk3 is just a zip. Gun Bonsai's own files stand in this directory with ours (one mod, 2026-12-22): loaded alone, never
+# beside a Gun Bonsai pk3.
 
 $ErrorActionPreference = 'Stop'
 

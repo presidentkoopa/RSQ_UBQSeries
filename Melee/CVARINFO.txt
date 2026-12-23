@@ -18,8 +18,6 @@ nosave bool  rsqml_slappers = false;
 // No menu row since 2026-12-07 (owner: the bare-hand looks show only on a glove left in a hand after both gloves rows
 // go off); the looks and this setting stay for old saves and the console.
 user int     rsqml_hands_model = 0;
-// Boxing Gloves: Melee's hands wear SuperPunchOut's boxing gloves. Slappers Only wears them too.
-nosave bool  rsqml_boxing = false;
 // Brutal Doom Fists (11-09): on, a hand holding Brutal Doom's fists (Melee_Attacks, or anything made from it
 // or put in its place) or BD22 VR's free off fist punches with Melee's punch reader (jab, hook, uppercut, read by RSQ
 // Score); off, Melee leaves those fists alone and Brutal Doom punches as it ships. Does nothing without Brutal Doom.

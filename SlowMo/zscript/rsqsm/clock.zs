@@ -121,9 +121,48 @@ class RSQSM_Clock : EventHandler
 	// An entry dropped from the list leaves a hole (act[i] = null) until Compact, so the index lists stay valid.
 	Array<int>    nap;      // 1 napping, 0 awake (parallel to act)
 	private transient Array<int> wk, zz;   // indexes of the awake and the napping entries (rebuilt from nap after a load)
+	// OUT OF SIGHT, THINGS STEP (2026-12-22; design/codereads/SlowMo.md step 1; owner 12-22 18:55: yes). Slow time is made by
+	// visiting every slowed thing every tic and handing it less speed, less gravity and longer frames. That is right for
+	// what he looks at. A thing NO player can see (behind him, or behind a wall) is now given back its own full speed,
+	// gravity and frame lengths, exactly as Drop gives them back, and sits tics out instead: the engine's own counter
+	// (Actor.freezetics: AActor::Tick leaves at once while it is above 0, p_mobj.cpp:3948) is set to 1 on every tic but one
+	// in 1/scale, so at a fifth of the speed it acts one tic in five. On average the same speed, the same fall and the same
+	// frame lengths; its steps are the ones it takes at full speed. The counter is never set above 1, so nothing can be
+	// left frozen: when this handler stops looking at a thing, for any reason, its next tic is an ordinary one.
+	// WHO MAY STEP (StepMay): never a missile or a charging thing (dodging them is the point; they always glide), never a
+	// living monster that is not at its full health (RSQ Visual Rewards draws a hit-stop on a hurt monster's bar from this
+	// same counter, and gives such a bar its whole update; nothing is asked of that mod), never a class seen to move in a
+	// tic it was told to sit out (it has tic code of its own: noStep). Only while the clock holds steady.
+	// WHO SEES (StepJudge): within STEP_NEAR units he always does; else it must lie inside 75 degrees of where he looks (the
+	// pawn's angle follows the headset on QuestZDoom) AND his line of sight to it must be open. A stepper is asked every
+	// tic for the angle (turn your head and it glides that tic) and, inside the angle, for the line on the tics it acts
+	// and every 4th tic. At most STEP_JUDGE gliding things a tic are asked whether they may step; the rest glide on until
+	// their turn. Sounds keep their slowed pitch (Repitch, every 4th tic, as before).
+	// nap[i]: 2 a stepper that acted last tic, 3 one that sat (both saved, as 1 is for a napper); -1 for the rest of the
+	// tic it came back in (it is not judged twice). Its factor is 1.0 while it steps; lvx, lvy hold where it sat.
+	private transient Array<int> sp;       // indexes of the stepping entries (rebuilt from nap after a load)
+	private transient int stepJudged;      // gliding things asked this tic
+	private transient Array<Name> noStep;  // classes that moved while told to sit
+	private transient double npC[MAXPLAYERS], npS[MAXPLAYERS];   // cos and sin of each player's angle (NearSnap's order)
+	private transient PlayerPawn npMo[MAXPLAYERS];
+	const STEP_CONE = 0.2588;              // cos 75 degrees
+	const STEP_NEAR = 192.0;
+	const STEP_JUDGE = 16;
 	private transient bool idxOk;
 	private transient int  zzAt, holes;
 	private transient bool looked;         // the first look of this slow motion has run (Gather)
+	// LOOK ONLY NEAR HIM, WITHOUT THE WALK (owner's answer 2026-12-23 00:44 EST: "Do the cheaper way"). The walk over every
+	// thing in the level every 17 tics is gone. What it found were things not on the list that had come into the bubble.
+	// Those things are now KNOWN: farQ holds every living thing this slow motion has seen and not listed (out of the
+	// bubble at the first look, turned away at birth, or dropped from the list while alive). A seventeenth of farQ is
+	// looked at each tic (FarSlice), so each is still asked "are you in the bubble now" once every 17 tics, as before,
+	// but no tic carries the whole walk. Shots, gore and effects are on it like everything else (a search of the map's
+	// blocks would never see them). The one full walk left is the first look when a slow motion begins.
+	// OVER THE LIMIT (MAXSCAN things listed) the far ones wait: within FAR_TIGHT of the limit only a thing inside half
+	// the bubble's reach is taken on.
+	private transient Array<Actor> farQ;
+	private transient int farAt;
+	const FAR_TIGHT = 200;
 	const NAP_EVERY = 8;
 
 	// ---- local (this machine) ---------------------------------------------------
@@ -138,6 +177,10 @@ class RSQSM_Clock : EventHandler
 	private transient bool   cvSlowOwn;
 
 	const MAXSCAN = 4000;
+	// SOUND PITCH, ASKED HALF AS OFTEN (owner's answer, 2026-12-23 00:45 EST: "Ask half as often"): each slowed thing is asked
+	// whether it plays a sound every 8th tic, not every 4th. A sound begun between may play at its own pitch for up to
+	// 8 tics (about a quarter second) before it is bent. 7 here is "every 8th"; 3 was "every 4th".
+	const PITCH_MASK = 7;
 
 	static RSQSM_Clock Get() { return RSQSM_Clock(RSQSM_CvKeep.Handler("RSQSM_Clock")); }
 
@@ -264,6 +307,73 @@ class RSQSM_Clock : EventHandler
 	// OnRegister also runs when a save is loaded, AFTER the synced fields are read back
 	// (p_saveg.cpp), so it touches only this machine's transient state; the synced
 	// defaults are set in WorldLoaded for a new level.
+	// EIGHT HANDLERS INTO THREE (work order item 6; codereads/SlowMo.md step 7). The engine called four of this mod's
+	// map handlers one after another for every tic (the clock, the body, DOWN, the arrows), two for every birth (the
+	// clock, the body), two for every hurt and every death (the clock, DOWN), and so on. They stand side by side in
+	// MAPINFO with the same order number, no other mod's handler between them, so the CLOCK is the one the engine calls
+	// for the world's events now and it calls the others itself in the engine's order (a map's end runs backward: the
+	// arrows, DOWN, then the clock, as the engine did). The classes keep their names (other mods find them by name).
+	// What the engine still calls itself: this clock, the shots' one hook (a hitscan fired), and the three that draw
+	// (the body's, DOWN's and the arrows' own picture each frame, with the two session handlers).
+	private transient RSQSM_Body smBody;
+	private transient RSQSM_Down smDown;
+	private transient RSQSM_Arrows smArr;
+	private transient bool smGot;
+	private void SmGet()
+	{
+		if (smGot) return;
+		smGot = true;
+		smBody = RSQSM_Body(EventHandler.Find("RSQSM_Body"));
+		smDown = RSQSM_Down(EventHandler.Find("RSQSM_Down"));
+		smArr = RSQSM_Arrows(EventHandler.Find("RSQSM_Arrows"));
+	}
+	override void WorldLoaded(WorldEvent e)
+	{
+		SmGet();
+		SmLoadedOwn(e);
+		if (smDown) smDown.SmLoaded(e);
+		if (smArr) smArr.SmLoaded(e);
+	}
+	override void WorldUnloaded(WorldEvent e)
+	{
+		SmGet();
+		if (smArr) smArr.SmUnloaded(e);
+		if (smDown) smDown.SmUnloaded(e);
+		SmUnloadedOwn(e);
+	}
+	override void WorldTick()
+	{
+		SmGet();
+		SmTickOwn();
+		if (smBody) smBody.SmTick();
+		if (smDown) smDown.SmTick();
+		if (smArr) smArr.SmTick();
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		SmGet();
+		SmSpawnedOwn(e);
+		if (smBody) smBody.SmSpawned(e);
+	}
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		SmGet();
+		SmDamagedOwn(e);
+		if (smDown) smDown.SmDamaged(e);
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		SmGet();
+		SmDiedOwn(e);
+		if (smDown) smDown.SmDied(e);
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		SmGet();
+		SmNetOwn(e);
+		if (smBody) smBody.SmNet(e);
+	}
+
 	override void OnRegister()
 	{
 		gestArmed = true;
@@ -271,7 +381,7 @@ class RSQSM_Clock : EventHandler
 		cvTic = -1;
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	private void SmLoadedOwn(WorldEvent e)
 	{
 		rival = RivalLoaded();
 		if (e.IsSaveGame) return;
@@ -317,7 +427,7 @@ class RSQSM_Clock : EventHandler
 
 	// Leaving the level: every slowed thing is put back (a hub keeps them), and the
 	// meter goes with the players to the next one.
-	override void WorldUnloaded(WorldEvent e)
+	private void SmUnloadedOwn(WorldEvent e)
 	{
 		for (int i = act.Size() - 1; i >= 0; i--) Drop(i);
 		ClearAll();
@@ -343,7 +453,8 @@ class RSQSM_Clock : EventHandler
 	{
 		act.Clear(); fac.Clear(); baseGrav.Clear(); baseSpeed.Clear(); carry.Clear();
 		lastState.Clear(); lastTics.Clear(); lvx.Clear(); lvy.Clear(); lvz.Clear();
-		nap.Clear(); wk.Clear(); zz.Clear(); idxOk = true; zzAt = 0; holes = 0; looked = false;
+		nap.Clear(); wk.Clear(); zz.Clear(); sp.Clear(); idxOk = true; zzAt = 0; holes = 0; looked = false;
+		farQ.Clear(); farAt = 0;
 	}
 
 	// ---- the doors ---------------------------------------------------------------------
@@ -369,7 +480,7 @@ class RSQSM_Clock : EventHandler
 	bool   smokeMove[MAXPLAYERS];       // Move at Full Speed While Smoking was asked
 	int    smokeResume[MAXPLAYERS];     // tics carried in from the last level, started on this one's first tic (0 none)
 
-	override void NetworkProcess(ConsoleEvent e)
+	private void SmNetOwn(ConsoleEvent e)
 	{
 		// rsm_toggle's first argument says who: 1 the wrist cross, 2 this mod's key (KEYCONF). Bare, a key bound by hand.
 		if (e.Name ~== "rsm_toggle")
@@ -1327,7 +1438,7 @@ class RSQSM_Clock : EventHandler
 		if (developer >= 1) Console.Printf("%s", s);
 	}
 	// ---- every tic ---------------------------------------------------------------------
-	override void WorldTick()
+	private void SmTickOwn()
 	{
 		GbRefresh();
 		curDepth = Depth();
@@ -1385,7 +1496,8 @@ class RSQSM_Clock : EventHandler
 		// a quiet corner walked every thinker in the level each tic; the 17-tic look finds what comes into range after)
 		bool gat = running && (!looked || level.maptime % 17 == 0);
 		if (holes > 0 && (gat || holes * 4 > act.Size() || act.Size() >= MAXSCAN)) Compact();
-		if (gat) { looked = true; Gather(); }
+		if (running && !looked) { looked = true; Gather(); }     // the first look of this slow motion; after it FarSlice finds what comes in
+		else if (running) FarSlice();
 		Process();
 		// the walkers' steps are spread by a thinker that runs after the actors (smooth.zs)
 		if (running && (RSQSM_CvKeep.Find('rsqsm_smooth').GetBool() ? 1.0 : 0.0) != 0) smooth = RSQSM_Smooth.Ensure(smooth);
@@ -1515,6 +1627,7 @@ class RSQSM_Clock : EventHandler
 			if (!playeringame[p] || !players[p].mo) continue;
 			Vector3 pp = players[p].mo.pos;
 			npX[npN] = pp.x; npY[npN] = pp.y; npZ[npN] = pp.z;
+			npC[npN] = cos(players[p].mo.angle); npS[npN] = sin(players[p].mo.angle); npMo[npN] = players[p].mo;
 			npN++;
 		}
 		npOn = true;
@@ -1591,11 +1704,11 @@ class RSQSM_Clock : EventHandler
 		if (idxOk && nap.Size() == act.Size()) return;
 		int n = act.Size();
 		if (nap.Size() != n) { nap.Resize(n); for (int i = 0; i < n; i++) nap[i] = 0; }
-		wk.Clear(); zz.Clear(); zzAt = 0; holes = 0;
+		wk.Clear(); zz.Clear(); sp.Clear(); zzAt = 0; holes = 0;
 		for (int i = 0; i < n; i++)
 		{
 			if (!act[i]) { holes++; continue; }
-			if (nap[i]) zz.Push(i); else wk.Push(i);
+			if (nap[i] >= 2) sp.Push(i); else if (nap[i] == 1) zz.Push(i); else { nap[i] = 0; wk.Push(i); }
 		}
 		idxOk = true;
 	}
@@ -1635,6 +1748,90 @@ class RSQSM_Clock : EventHandler
 	{
 		for (int p = 0; p < zz.Size(); p++) { nap[zz[p]] = 0; wk.Push(zz[p]); }
 		zz.Clear(); zzAt = 0;
+		// the steppers too: awake at factor 1.0, so Process hands each the clock's factor this tic (or drops it)
+		for (int p = 0; p < sp.Size(); p++)
+		{
+			int i = sp[p];
+			Actor a = act[i];
+			nap[i] = 0; wk.Push(i);
+			if (a) { lastState[i] = a.CurState; lastTics[i] = a.tics; lvx[i] = a.vel.x; lvy[i] = a.vel.y; lvz[i] = a.vel.z; }
+		}
+		sp.Clear();
+	}
+
+	// ---- OUT OF SIGHT, THINGS STEP (see sp, above) ----
+	// does entry i act on tic t: one tic in 1/scale, each entry on its own tics
+	private bool StepActs(int i, int t) { return floor((t + 1 + i) * scale) > floor((t + i) * scale); }
+	private bool StepMay(Actor a)
+	{
+		if (a.bMISSILE || a.bSKULLFLY) return false;
+		if (a.bISMONSTER && a.health > 0 && a.health != a.SpawnHealth()) return false;
+		return noStep.Size() == 0 || noStep.Find(a.GetClassName()) == noStep.Size();
+	}
+	// true: it glides (a player may see it, or it is out of the slowed range). ask: his line of sight is asked for a thing
+	// inside his angle (false: it is taken as hidden still). Called inside a pass only (NearSnap's places).
+	private bool StepJudge(Actor a, bool ask)
+	{
+		bool inRange = false;
+		for (int p = 0; p < npN; p++)
+		{
+			Vector3 d = level.Vec3Diff((npX[p], npY[p], npZ[p]), a.pos);
+			double d2 = d.x * d.x + d.y * d.y;
+			if (d2 < STEP_NEAR * STEP_NEAR) return true;
+			if (d2 + d.z * d.z > cvRadius2) continue;
+			inRange = true;
+			double c = d.x * npC[p] + d.y * npS[p];                      // how far along his view it lies
+			if (c <= 0 || c * c < STEP_CONE * STEP_CONE * d2) continue;  // outside 75 degrees of where he looks
+			if (ask && npMo[p] && npMo[p].CheckSight(a)) return true;
+		}
+		return !inRange;
+	}
+	// an awake entry, at its factor, goes to stepping: its own speed, gravity and frame length back (as Drop), then the counter
+	private void StepIn(Actor a, int i)
+	{
+		double f = fac[i];
+		if (f != 1.0 && f > 0)
+		{
+			double r = 1.0 / f;
+			a.vel *= r;
+			a.Gravity = baseGrav[i];
+			if (a.tics > 0) a.tics = max(1, int(a.tics / r));
+		}
+		fac[i] = 1.0; carry[i] = 0;
+		sp.Push(i);
+		if (StepActs(i, level.maptime)) nap[i] = 2;
+		else { nap[i] = 3; lvx[i] = a.pos.x; lvy[i] = a.pos.y; if (a.freezetics < 1) a.freezetics = 1; }
+	}
+	private void StepDel(int p)
+	{
+		int last = sp.Size() - 1;
+		sp[p] = sp[last];
+		sp.Resize(last);
+	}
+	// every tic the clock holds steady: each stepper sits this tic out or acts; one a player may see, one that may step no
+	// more or one out of range goes back to the awake list at factor 1.0, where Process finds it this same tic
+	private void StepPass(double follow, int pt)
+	{
+		int t = level.maptime;
+		for (int p = sp.Size() - 1; p >= 0; p--)
+		{
+			int i = sp[p];
+			Actor a = act[i];
+			if (!a || a.bDestroyed) { act[i] = null; nap[i] = 0; holes++; StepDel(p); continue; }
+			// told to sit last tic, and it is somewhere else: it has tic code of its own; its class steps no more
+			if (nap[i] == 3 && (a.pos.x != lvx[i] || a.pos.y != lvy[i]) && noStep.Size() < 64) noStep.Push(a.GetClassName());
+			bool acts = StepActs(i, t);
+			if (!StepMay(a) || StepJudge(a, acts || ((t + i) & 3) == 0))
+			{
+				nap[i] = -1; wk.Push(i); StepDel(p);
+				lastState[i] = a.CurState; lastTics[i] = a.tics;
+				lvx[i] = a.vel.x; lvy[i] = a.vel.y; lvz[i] = a.vel.z;
+				continue;
+			}
+			if (acts) nap[i] = 2;
+			else { nap[i] = 3; lvx[i] = a.pos.x; lvy[i] = a.pos.y; if (a.freezetics < 1) a.freezetics = 1; }
+			if (((pt + i) & PITCH_MASK) == 0 && a.IsActorPlayingSound(0)) Repitch(a, 1.0 - (1.0 - scale) * follow);
+		}
 	}
 	// damage, death, revival: a napping thing wakes the same tic (its new state is stretched from its first look)
 	void Rouse(Actor a)
@@ -1707,7 +1904,7 @@ class RSQSM_Clock : EventHandler
 		NearSnap();     // (performance, 2026-11-27: the players' places read once for the pass, NearAPlayer above)
 		while ((a = Actor(it.Next())) && act.Size() < MAXSCAN)
 		{
-			if (!NearAPlayer(a) || RealTime(a)) continue;     // the cheap distance test first
+			if (!NearAPlayer(a) || RealTime(a)) { farQ.Push(a); continue; }     // the cheap distance test first; remembered for FarSlice
 			if (!first)
 			{
 				// 2026-12-12 code read: the walk jumped to wherever a search found the actor. One actor listed late
@@ -1729,14 +1926,56 @@ class RSQSM_Clock : EventHandler
 			}
 			Consider(a, false, true);
 		}
+		// the limit ended the walk early: what it did not reach is remembered too (FarSlice asks each whether it is
+		// listed before it lists it)
+		while (a) { farQ.Push(a); a = Actor(it.Next()); }
 		npOn = false;
+	}
+
+	// A seventeenth of the known, unlisted things each tic: gone ones forgotten, one now in the bubble listed.
+	private void FarSlice()
+	{
+		int n = farQ.Size();
+		if (n == 0) return;
+		NearSnap();
+		int todo = (n + 16) / 17;
+		bool tight = act.Size() >= MAXSCAN - FAR_TIGHT;
+		while (todo-- > 0 && farQ.Size() > 0)
+		{
+			if (farAt >= farQ.Size()) farAt = 0;
+			Actor a = farQ[farAt];
+			bool forget = !a || a.bDestroyed;
+			if (!forget && NearAPlayer(a) && !RealTime(a) && act.Size() < MAXSCAN && (!tight || NearHalf(a)))
+			{
+				Consider(a, false);        // (asks whether it is listed already: a thing can be here and on the list)
+				forget = true;             // listed now, or was: Drop remembers it again if it leaves the list alive
+			}
+			if (forget)
+			{
+				int last = farQ.Size() - 1;
+				farQ[farAt] = farQ[last];
+				farQ.Resize(last);
+			}
+			else farAt++;
+		}
+		npOn = false;
+	}
+	// inside half the bubble's reach of a player (FarSlice, near the limit)
+	private bool NearHalf(Actor a)
+	{
+		for (int i = 0; i < npN; i++)
+		{
+			Vector3 d = level.Vec3Diff((npX[i], npY[i], npZ[i]), a.pos);
+			if (d dot d <= cvRadius2 * 0.25) return true;
+		}
+		return false;
 	}
 
 	// (performance 2026-11-27: this runs for every thing spawned -- about 40 a tic in a Brutal Doom fight -- so the settings
 	// it asks are read once a tic, not once a spawn; WatchCloseCall and WatchBlast still check their own settings when called)
 	private transient int spTic;
 	private transient bool spCC, spBlast, spDown;
-	override void WorldThingSpawned(WorldEvent e)
+	private void SmSpawnedOwn(WorldEvent e)
 	{
 		if (!e.Thing) return;
 		if (spTic != level.maptime + 1)
@@ -1751,7 +1990,13 @@ class RSQSM_Clock : EventHandler
 		// (performance 2026-12-03: the class before WatchBlast's two settings, read by name, ~1.3 us on every spawn; only a
 		// grenade's class is ever watched, and WatchBlast tests the same class again)
 		if (spBlast && BlastKind(e.Thing) != 0) WatchBlast(e.Thing);
-		if (Active()) { Refresh(); Consider(e.Thing, true); }
+		if (Active())
+		{
+			Refresh();
+			int had = act.Size();
+			Consider(e.Thing, true);
+			if (looked && act.Size() == had) farQ.Push(e.Thing);     // not taken on (a kind never slowed as it stands now, or the limit): remembered for FarSlice
+		}
 	}
 
 	// The factor an actor wants: the clock near a player, full speed out of range.
@@ -1784,12 +2029,16 @@ class RSQSM_Clock : EventHandler
 		double follow = clamp(CvLocal("rsm_sound_follow", 1.0), 0.0, 1.0);
 		int pt = ++pitchTick;
 		bool wakes = (rsqsm_wakes ? 1.0 : 0.0) != 0;
+		bool wakesView = (rsqsm_wakes_view ? 1.0 : 0.0) != 0;     // Wakes Only In View (InView, below)
 		// the clock holding still at a slowed speed: only then may anything nap; any change wakes them all, so a ramp and
 		// the way out work every entry as before (and restore every one)
 		bool steady = scale == target && scale < 0.9999;
-		if (!steady) { if (zz.Size()) RouseAll(); }
-		else Sweep();
+		bool stepOn = (rsqsm_unseen_step ? 1.0 : 0.0) != 0;     // Out Of Sight: Things Step (sp, above)
+		if (!steady || (!stepOn && sp.Size())) { if (zz.Size() || sp.Size()) RouseAll(); }
+		if (steady) Sweep();
 		NearSnap();     // (performance, 2026-11-27: the players' places read once for the pass, NearAPlayer)
+		stepJudged = 0;
+		if (steady && stepOn && sp.Size()) StepPass(follow, pt);
 		for (int k = wk.Size() - 1; k >= 0; k--)
 		{
 			int i = wk[k];
@@ -1799,9 +2048,11 @@ class RSQSM_Clock : EventHandler
 				Drop(i); Unwake(k);
 				continue;
 			}
+			bool back = nap[i] < 0;      // came back from stepping this tic (StepPass): not asked again
+			if (back) nap[i] = 0;
 			// THE PITCH EVERY 4TH TIC, SPREAD (performance 2026-12-14): each entry still every 4th tic, a quarter of them each
 			// tic, not all of them on one tic in four
-			bool doPitch = ((pt + i) & 3) == 0;
+			bool doPitch = ((pt + i) & PITCH_MASK) == 0;
 			// (FactorFor for a non-missile, inline: Refresh ran this tic already)
 			double want = a.bMISSILE ? FactorFor(a, baseSpeed[i]) : (scale >= 0.9999 ? 1.0 : (NearAPlayer(a) ? scale : 1.0));
 			double f = fac[i];
@@ -1885,12 +2136,18 @@ class RSQSM_Clock : EventHandler
 					if (fr > 0 && fr < 1) { double k = fr ** (want - 1.0); a.vel.x *= k; a.vel.y *= k; }
 				}
 				if (doPitch) Repitch(a, 1.0 - (1.0 - want) * follow);
-				if (wakes && a.bMISSILE && (level.maptime + i) % 2 == 0) Wake(a, baseSpeed[i]);
+				if (wakes && a.bMISSILE && (level.maptime + i) % 2 == 0 && (!wakesView || InView(a))) Wake(a, baseSpeed[i]);
 			}
 			else if (doPitch) Repitch(a, 1.0);
 
 			if (want >= 0.9999 && (!Active() || !NearAPlayer(a))) { Drop(i); Unwake(k); continue; }
 			lvx[i] = a.vel.x; lvy[i] = a.vel.y; lvz[i] = a.vel.z;
+			// OUT OF SIGHT, THINGS STEP: at its factor now, slowed, not a missile nor charging, and no player can see it
+			if (stepOn && steady && !back && want < 0.9999 && stepJudged < STEP_JUDGE && StepMay(a))
+			{
+				stepJudged++;
+				if (!StepJudge(a, true)) { StepIn(a, i); Unwake(k); }
+			}
 		}
 		npOn = false;
 	}
@@ -1965,6 +2222,7 @@ class RSQSM_Clock : EventHandler
 		holes++;
 		act[i] = null;
 		if (i < nap.Size()) nap[i] = 0;
+		if (a && !a.bDestroyed && looked) farQ.Push(a);     // known and unlisted again: FarSlice finds it if it comes back
 	}
 	// off the awake list (Process walks it from the end, so the one moved into place k was already done this tic)
 	private void Unwake(int k)
@@ -2045,6 +2303,23 @@ class RSQSM_Clock : EventHandler
 	// a bullet carrying a tail rider (once per bullet; the dead are dropped as the list is walked)
 	private transient Array<Actor> ridden;
 
+	// WAKES ONLY IN VIEW (owner's answer 2026-12-23 00:49 EST; codereads/SlowMo.md step 5; switch rsqsm_wakes_view, on).
+	// A slowed missile behind him left a wake piece every other tic that he could not see. With the switch on a wake is
+	// made only for a missile in front of a player: close by, or inside the cone the stepping uses (75 degrees either
+	// side of where he looks). What he may notice: a missile he turns to has no trail behind it for the half second a
+	// wake piece lives. Off: every slowed missile leaves its wake, as before.
+	private bool InView(Actor a)
+	{
+		for (int p = 0; p < npN; p++)
+		{
+			Vector3 d = level.Vec3Diff((npX[p], npY[p], npZ[p]), a.pos);
+			double d2 = d.x * d.x + d.y * d.y;
+			if (d2 < STEP_NEAR * STEP_NEAR) return true;
+			double c = d.x * npC[p] + d.y * npS[p];
+			if (c > 0 && c * c >= STEP_CONE * STEP_CONE * d2) return true;
+		}
+		return false;
+	}
 	private void Wake(Actor a, double full)
 	{
 		if (a.bINVISIBLE || a.vel.Length() < 0.5) return;
@@ -2147,7 +2422,7 @@ class RSQSM_Clock : EventHandler
 	// the source itself; a death that never passes through damage (a script's A_Die) still counts
 	// through WorldThingDied as before.
 	private transient Actor lastKilled;
-	override void WorldThingDied(WorldEvent e)
+	private void SmDiedOwn(WorldEvent e)
 	{
 		if (e.Thing && zz.Size()) Rouse(e.Thing);
 		if (e.Thing && !StoodDown()) BarrelDeath(e);
@@ -2160,7 +2435,7 @@ class RSQSM_Clock : EventHandler
 		if (src && src.player) AddAdrenaline(rsqsm_adr_kill);
 	}
 
-	override void WorldThingDamaged(WorldEvent e)
+	private void SmDamagedOwn(WorldEvent e)
 	{
 		if (e.Thing && zz.Size()) Rouse(e.Thing);     // a napping thing hit wakes this tic (RESTING THINGS NAP)
 		if (e.Thing && e.Thing.player && e.Damage > 0) AddAdrenaline(e.Damage * 0.5);
@@ -2854,6 +3129,7 @@ class RSQSM_AdrToken : Inventory
 // The Gun Bonsai VR patch's Adrenaline upgrade charges it on melee kills.
 class RSQSM_Service : Service
 {
+	private transient RSQSM_Clock keptClock;
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		// "scale" FIRST (performance, 2026-11-27): every series effect that keeps its own clock asks it every tic, each one
@@ -2862,7 +3138,11 @@ class RSQSM_Service : Service
 		// gives exactly what it got there (the same -1 without a clock); every other request costs one more test.
 		if (request ~== "scale")
 		{
-			let sc = RSQSM_Clock.Get();
+			// ONE CLOCK (work order item 6; codereads/SlowMo.md step 3): the clock is kept here, not found by name among
+			// every handler of every mod at each ask (every spark, ring and blast of the series asks each tic). A new map
+			// or a load removes the old clock, and a removed object reads as nothing: it is found again then.
+			if (!keptClock) keptClock = RSQSM_Clock.Get();
+			let sc = keptClock;
 			if (!sc) return -1;
 			return int(clamp(sc.scale, 0.0, 1.0) * 1000);
 		}

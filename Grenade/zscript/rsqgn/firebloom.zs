@@ -32,6 +32,9 @@ class RSQGN_FireBloom : Actor
 	{
 		if (!at || !On()) return;
 		Vector3 c = at.pos + (0, 0, 12);
+		// BLAST QUALITY, CHEAP (owner 2026-12-23; explosions.zs RSQGN_Fx.Cheap): the same eighteen flames, thrown the same
+		// way, each one still picture of the flame as a particle: it slows to a stop over its life, grows and fades
+		if (RSQGN_Fx.Cheap()) { CheapBurst(at, c, rk, shade); return; }
 		// the core: four big slow flames on the blast itself
 		for (int i = 0; i < 4; i++)
 		{
@@ -52,6 +55,35 @@ class RSQGN_FireBloom : Actor
 			f.vel = (cos(a) * sp, sin(a) * sp, frandom[RSQGN_Bloom](0.5, 3.5));
 			f.Start(0.45 * rk, 0.07 * rk, random[RSQGN_Bloom](0, 2));
 			f.Tint(shade);
+		}
+	}
+
+	static void CheapFlame(Actor at, Vector3 p, Vector3 v, double s, double g, int skip, int shade)
+	{
+		static const int FR[] = { 2, 3, 4, 5 };            // QGVF C, D, E, F: the flame's full frames
+		TextureID tex; double px;
+		[tex, px] = RSQGN_Fx.TexOf(at, Actor.GetSpriteIndex('QGVF'), FR[skip & 3]);
+		int life = 12 - skip;
+		// thrown and slowing to a stop (the flames' own x0.86 a tic carries them about 7 tics of their first speed; a
+		// steady slowing to nothing over the life carries them 6), and heat rises
+		Vector3 acc = -v / life + (0, 0, 0.06);
+		RSQGN_Fx.TexPix(at, tex, p, v, acc, px * s, px * g, life, 0.9, shade == 0 ? 0xFFFFFF : shade, true, true);
+	}
+	static void CheapBurst(Actor at, Vector3 c, double rk, int shade)
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			Vector3 p = c + (frandom[RSQGN_Bloom](-6, 6), frandom[RSQGN_Bloom](-6, 6), frandom[RSQGN_Bloom](0, 10));
+			double a = frandom[RSQGN_Bloom](0, 360);
+			Vector3 v = (cos(a), sin(a), frandom[RSQGN_Bloom](0.6, 1.6)) * frandom[RSQGN_Bloom](0.5, 1.5);
+			CheapFlame(at, p, v, 1.0 * rk, 0.09 * rk, random[RSQGN_Bloom](0, 3), shade);
+		}
+		for (int i = 0; i < 14; i++)
+		{
+			double a = i * (360.0 / 14) + frandom[RSQGN_Bloom](-12, 12);
+			double sp = frandom[RSQGN_Bloom](5.0, 9.0) * rk;
+			Vector3 v = (cos(a) * sp, sin(a) * sp, frandom[RSQGN_Bloom](0.5, 3.5));
+			CheapFlame(at, c, v, 0.45 * rk, 0.07 * rk, random[RSQGN_Bloom](0, 2), shade);
 		}
 	}
 

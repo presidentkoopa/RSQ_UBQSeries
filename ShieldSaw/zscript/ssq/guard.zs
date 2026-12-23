@@ -100,10 +100,9 @@ class SSQ_Guard : Inventory
 		return lv > 0 ? SSQ_Upg.Num("ShieldSize.scale", lv, 1.0) : 1.0;
 	}
 
-	static clearscope Vector3 PlateCentre(PlayerPawn mo, SSQ_Pose pose, bool stowed)
+	static clearscope Vector3 PlateCentre(PlayerPawn mo, SSQ_Pose pose)
 	{
 		let p = mo.player;
-		if (stowed) return SSQ_Handler.MountPlateCentre(mo);
 		double s = Side(p);
 		double k = Scale(mo.PlayerNumber());
 		return pose.pos[0]
@@ -113,9 +112,8 @@ class SSQ_Guard : Inventory
 	}
 
 	// OUTWARD: away from the forearm, which the mesh puts on the plate's +L side.
-	static clearscope Vector3 PlateNormal(PlayerPawn mo, SSQ_Pose pose, bool stowed)
+	static clearscope Vector3 PlateNormal(PlayerPawn mo, SSQ_Pose pose)
 	{
-		if (stowed) return SSQ_Handler.MountPlateNormal(mo);
 		return pose.L * (-Side(mo.player));
 	}
 
@@ -231,21 +229,12 @@ class SSQ_Guard : Inventory
 		if (st == SSQ_Handler.SS_DRAWN && pose.Fresh(Level.maptime))
 		{
 			plateHeld = 1;
-			plateC = PlateCentre(mo, pose, false);
-			plateN = PlateNormal(mo, pose, false);
+			plateC = PlateCentre(mo, pose);
+			plateN = PlateNormal(mo, pose);
 			plateR = PlateRadius(saw && saw.Revved(), GrowK(), pnum) * BraceK(h, pnum);
 			return true;
 		}
-		// 2026-11-27 (owner: "it does not live anywhere by default"): a shield that is away is nowhere and blocks nothing;
-		// Block While Holstered is the MOUNTED shield's, at the shoulder it hangs on
-		if (st == SSQ_Handler.SS_STOWED && saw && h.mMounted[pnum] && BackPlate(mo) > 0)
-		{
-			plateHeld = 0;
-			plateC = PlateCentre(mo, pose, true);
-			plateN = PlateNormal(mo, pose, true);
-			plateR = PlateRadius(false, GrowK(), pnum);
-			return true;
-		}
+		// a shield that is away is nowhere and blocks nothing (owner 11-27; the mounted shield's plate went 2026-12-22)
 		return false;
 	}
 
@@ -1056,8 +1045,8 @@ class SSQ_Guard : Inventory
 		let g = SSQ_Guard(mo.FindInventory('SSQ_Guard'));
 		if (!g) return;
 		let p = mo.player;
-		Vector3 C = PlateCentre(mo, pose, false);
-		Vector3 n = PlateNormal(mo, pose, false);
+		Vector3 C = PlateCentre(mo, pose);
+		Vector3 n = PlateNormal(mo, pose);
 		double R = PlateRadius(saw.Revved(), g.GrowK(), mo.PlayerNumber());
 
 		if (SSQ_Handler.UVI(p, 'ssq_debug_ring', 0) != 0) g.Ring(mo, C, n, R * BraceK(SSQ_Handler.Get(), mo.PlayerNumber()), pose);

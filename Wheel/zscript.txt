@@ -22,28 +22,23 @@ version "4.10"
 #include "zscript/wheel/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/wheel/wr_q_pallum.zs"
 #include "zscript/wheel/wr_q_shim.zs"
-#include "zscript/wheel/wr_modsupport.zs"   // other-mod support parked except LegenDoom (owner 2026-11-09)
 #include "zscript/wheel/wr_q_look.zs"
 #include "zscript/wheel/wr_q_vox.zs"
 #include "zscript/wheel/wr_q_bonsai.zs"   // RSQ: Gun Bonsai level and upgrades, by name
 #include "zscript/wheel/wr_compat_legendoom.zs"
-#include "zscript/wheel/wr_compat_drla.zs"
-#include "zscript/wheel/wr_compat_doomablo.zs"
-#include "zscript/wheel/wr_compat_pandemonia.zs"
-#include "zscript/wheel/wr_compat_pandemonia_anarchy.zs"
-#include "zscript/wheel/wr_compat_pandemonia_insurrection.zs"
-#include "zscript/wheel/wr_compat_guncaster.zs"
-#include "zscript/wheel/wr_compat_metadoom.zs"
-#include "zscript/wheel/wr_compat_borderdoom.zs"
-#include "zscript/wheel/wr_compat_combinedarms.zs"
-#include "zscript/wheel/wr_compat_doominfinite.zs"
-#include "zscript/wheel/wr_compat_finaldoomer.zs"
-#include "zscript/wheel/wr_compat_modelswapper.zs"
-#include "zscript/wheel/wr_compat_lithium.zs"
+#include "zscript/wheel/wr_compat_stubs.zs"   // an empty stand-in for a class an old save may hold (the dropped mods' support, 2026-12-23)
 #include "zscript/wheel/wr_stats.zs"
 #include "zscript/wheel/wr_stattracker.zs"
 #include "zscript/wheel/zscript.zs"
+#include "zscript/wheel/wr_ring_open.zs"   // wr_Rig, continued: the ring, opened and chosen from
+#include "zscript/wheel/wr_sheet.zs"   // wr_Rig, continued: the sheet
+#include "zscript/wheel/wr_cards.zs"   // wr_Rig, continued: the cards
+#include "zscript/wheel/wr_ring_place.zs"   // wr_Rig, continued: the ring, placed
+#include "zscript/wheel/wr_inspect.zs"   // wr_Rig, continued: inspect and compare
+#include "zscript/wheel/wr_ring_reach.zs"   // wr_Rig, continued: the ring, reached into
 #include "zscript/wheel/wr_q_gunlook.zs"   // RSQ: the Colour by Gun look (owner's pick 2026-11-02)
+#include "zscript/wheel/wr_q_items.zs"   // RSQ: the ITEMS ring (owner 2026-12-23)
+#include "zscript/wheel/wr_q_tools.zs"   // RSQ: the flashlight, the flare gun and the ShieldSaw on the ITEMS ring (owner 2026-12-23)
 #include "zscript/wheel/wr_web.zs"      // RSQ: the holster web and the shared next / prev rotation (owner 2026-11-07)
 #include "zscript/wheel/wr_q_watch.zs"
 // The cards on the guns moved to their own mod, RSQ Gun Cards (GunCards/, RSQ_GunCards.pk3), 2026-10-31.

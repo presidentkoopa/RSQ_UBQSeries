@@ -1,0 +1,56 @@
+RSQ Gadgets -- credits
+======================
+
+Eleven ZDoom inventory gadgets, sent by presidentkoopa on 2026-12-23, are where all of this comes from. The models are new, made with Forge 2 from the
+originals' sprites; the ZScript is new, written for this pack (presidentkoopa's Radiant Silvergun Quest series). What each original gave, and what of it
+this pk3 ships under a name of our own (QGA*), is below. The names are the packs' own credits, as written there.
+
+SENTRY GUN (SentryGun.wad)
+  Submitted, Decorate, GLDefs: Captain Toenail.  Sounds: Valve, id Software.  Sprites: id Software, 3D Realms, Raven.  Sprite Edit: Captain Toenail.
+  Idea Base: MW2 Sentry killstreak.
+  Ships: its three sounds; the box, the gun and the wreck (only without models); its explosion XPL1.
+
+MISSILE POD (MissilePod.wad): the sentry's missile head
+  Submitted, Decorate: Mor'ladim.  Sounds: Mor'ladim, Atomic Bomberman, Phantasy Star Online.  Sprites: Mor'ladim, Quake 3, Duke Nukem 3D.
+  Ships: its launch sound, its missile PMSL, its pod (only without models).
+
+FLAME TURRET (FlameTurret.wad): the sentry's flame head
+  Submitted, Decorate: Mor'ladim.  Sounds: Mor'ladim, Fate.  Sprites: Mor'ladim, Raven Software.
+  Ships: its flame sound, its flame TFLM, its turret (only without models).
+
+ELECTRIC POD (ElectricPod.wad): the sentry's shock head
+  Submitted, Decorate, Sounds: Mor'ladim.  Sprites: Mor'ladim, Raven Software.
+  Ships: its electric sound, its pod (only without models).
+
+HOLO DECOY (HoloDoomguy.pk3)
+  Code: DeVloek, Gothic, Player701.  GLDefs: DeVloek.  Sounds: 3D Realms, ZeroXDiamond.  Sprites: id Software, 3D Realms, Mark Quinn, Kinsie.
+  Sprite Edit: DeVloek.  Idea base: HoloDuke.
+  Ships: the hologram's sprites, its on and off, its seven lines.
+
+TELEPORTER, EMERGENCY TELEPORTER (PortableTeleportDevice.pk3)
+  Code, GLDefs, Sounds: DeVloek.  Sprites: Sonik.O.Fan, Inti Creates.  Sprite Edit: DeVloek.  Idea base: Captain Toenail's Sigil Scroll.
+  Ships: its two sounds; the devices' sprites (only without models).
+
+SHIELD (DeployableShield.wad)
+  Submitted: David Raven.  Decorate: Captain Toenail, David Raven.  Sounds: Quake 2, Half Life.  Sprites: Doom, Duke3D, Rogue Entertainment.
+  Sprite Edit: Captain Toenail, scalliano, David Raven.  Idea Base: David Raven.
+  Ships: its sounds, its hit flash FHIT; the emitter's sprites (only without models).
+
+SPRING MINE (SpringMine.wad)
+  Submitted, Decorate: Mor'ladim.  Sounds: Mor'ladim, Phantasy Star Online, Fate.
+  Sprites: Mor'ladim, Legend of the Monster Hunter, Dark Forces (Mine sprite used as base).  Idea Base: Original idea.
+  Ships: its six sounds; the mine's sprites (only without models).
+
+SWARMERS (Swarmers.wad)
+  Submitted, Decorate: Mor'ladim.  Sounds: Mor'ladim, Atomic Bomberman.  Sprites: Mor'ladim, Raven Software.
+  Ships: three of its sounds; the ball and the mite (only without models).
+
+BEACON (Beacon.wad)
+  Submitted, Decorate: scalliano.  Sprites: Rogue Entertainment.  Sprite Edit: scalliano.  Idea Base: Strife/CIF3 Beacon.
+  Ships: its sprite (only without models). The marine it calls is RSQ Avatar's body with a mind of our own: zscript/rsqga/companion.zs.
+
+NOT USED: Elemental Gems (ElementalGems.wad), the eleventh. Nothing of it is in here.
+
+OURS, FROM ELSEWHERE IN THE SERIES
+  ONE STANDARD THROW, the remembered lookups and settings, Fake Lights and the options menu are the series' shared pieces (tools/ in the repository).
+  How the hands are read and the rumble is made: RSQ Grenade.

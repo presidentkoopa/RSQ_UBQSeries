@@ -98,7 +98,7 @@ class RSQAV_Handler : EventHandler
 	transient Service rigBody;
 	transient bool rigLooked;
 
-	transient CVar cvEnable, cvHands, cvArms, cvTorso, cvLegs, cvNet, cvEye, cvBack, cvDown, cvFade;
+	transient CVar cvEnable, cvHands, cvArms, cvTorso, cvLegs, cvNet, cvEye, cvBack, cvDown, cvFade, cvLookBack;
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvArmFit, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
@@ -114,7 +114,8 @@ class RSQAV_Handler : EventHandler
 		cvArms = CVar.FindCVar('rsqav_arms');         cvTorso = CVar.FindCVar('rsqav_torso');
 		cvLegs = CVar.FindCVar('rsqav_legs');         cvNet = CVar.FindCVar('rsqav_netplay');
 		cvEye = CVar.FindCVar('rsqav_eyeheight');     cvBack = CVar.FindCVar('rsqav_torso_back');
-		cvDown = CVar.FindCVar('rsqav_torso_down');   cvFade = CVar.FindCVar('rsqav_torso_fade');
+		cvDown = CVar.FindCVar('rsqav_torso_down');   cvFade = CVar.FindCVar('rsqav_torso_lookfade');
+		cvLookBack = CVar.FindCVar('rsqav_torso_lookback');
 		cvGF = CVar.FindCVar('rsqav_grip_fwd');       cvGU = CVar.FindCVar('rsqav_grip_up');
 		cvGI = CVar.FindCVar('rsqav_grip_in');        cvHY = CVar.FindCVar('rsqav_hand_yaw');
 		cvHP = CVar.FindCVar('rsqav_hand_pitch');     cvHR = CVar.FindCVar('rsqav_hand_roll');
@@ -740,7 +741,14 @@ class RSQAV_Handler : EventHandler
 		Vector3 nx = RSQAV_M.AxX(hy, hp * 0.5);
 		Vector3 nz = RSQAV_M.AxZ(hy, hp * 0.5, 0);
 		Vector3 e = RSQAV_B.Eye(body);
-		frNeck = eye - (nx * e.x + nz * e.z) * s - fw * (F(cvBack, 6.0) * cm) - up * (F(cvDown, 0.0) * cm);
+		// THE BODY STEPS BACK AS YOU LOOK DOWN (2026-12-23, the owner: "get the rest of the marine in the game"). These suits' chests
+		// are 22 to 24 cm deep in front of the neck and the eyes come 22 cm forward of it looking down, so the eyes were over the
+		// open top of the chest and looked into it; the torso was faded to a fifth to hide that, and what was left to see was two
+		// thigh tops. rsqav_torso_lookback more centimetres behind the eyes (12) and you look down the FRONT of a solid chest:
+		// chest, belt, legs, boots (rig, both bodies). It comes in over the same 10 to 35 degrees the fade did, while the torso
+		// is still below the view. The holsters hang off this neck (PinOrigin), so they stay on the hips.
+		double lookBack = F(cvLookBack, 12.0) * clamp((hp - 10.0) / 25.0, 0.0, 1.0);
+		frNeck = eye - (nx * e.x + nz * e.z) * s - fw * ((F(cvBack, 6.0) + lookBack) * cm) - up * (F(cvDown, 0.0) * cm);
 		frPs = ps; frCm = cm; frS = s; frHy = hy; frHp = hp; frFloorZ = floorZ; frVr = vr; frEye = eye; frBodyRef = bodyRef;
 		frRig = ry < 900.0; frStandM = standM;
 		// the level-eye point, in the map: the neck with the eye's rest offset put back along the body's own heading
@@ -776,9 +784,10 @@ class RSQAV_Handler : EventHandler
 
 		if (wantTorso)
 		{
-			// THE TORSO FADES AS YOU LOOK DOWN, the rig's own rule and numbers (vest.zs FADE_FROM, FADE_TO): solid
-			// to 10 degrees of head pitch, down to rsqav_torso_fade by 35. A chest this deep fills the view otherwise.
-			double low = clamp(F(cvFade, 0.2), 0.0, 1.0);
+			// The torso can fade as you look down, the rig's own rule and numbers (vest.zs FADE_FROM, FADE_TO): solid to 10 degrees
+			// of head pitch, down to rsqav_torso_lookfade by 35. It is 1, solid, since 2026-12-23: the body steps back instead
+			// (SolveFrame). The old name rsqav_torso_fade is not read: a saved 0.2 would hide the new default.
+			double low = clamp(F(cvFade, 1.0), 0.0, 1.0);
 			torsoFade = 1.0 - clamp((hp - 10.0) / 25.0, 0.0, 1.0) * (1.0 - low);
 			Place(P_TORSO, neck, by, 0, 0, s, ps);
 			let t = parts[P_TORSO];

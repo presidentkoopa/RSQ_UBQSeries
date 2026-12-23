@@ -342,8 +342,10 @@ extend class RSTL_Handler
 		int sw6 = (int(clamp(rstl_sky, 0.0, 1.0) * 255) << 16) | (int(clamp(rstl_skystars, 0.0, 1.0) * 255) << 8) | int(clamp(rstl_gdflat, 0.0, 1.0) * 255);      // blue: Neon Floor Edges
 		if (sw6 != fSw6Last) { fSw6Last = sw6; Fill(fCh, 8, 0, 9, 1, 0xFF000000 | sw6); }
 		// x19: red = Shadows From Your Own Lights off (field.glsl RF_Shadow: a light at the eye skips the walk)
-		int eye = rstl_eyeshadow ? 0 : 255;
-		if (eye != fEyeLast) { fEyeLast = eye; Fill(fCh, 19, 0, 20, 1, 0xFF000000 | (eye << 16)); }
+		//      green = GORE LIGHT is Simple (owner 2026-12-22/23; rstl_gore_simple): read only by the gore sprites' program
+		//      (shaders/rstl/field_gore.fp; tools/field/build_field.py says what Simple takes and leaves out)
+		int eye = (rstl_eyeshadow ? 0 : 255) | (rstl_gore_simple ? 0x10000 : 0);      // (kept as one number: bit 16 is the gore switch)
+		if (eye != fEyeLast) { fEyeLast = eye; Fill(fCh, 19, 0, 20, 1, 0xFF000000 | ((eye & 255) << 16) | ((eye & 0x10000) != 0 ? 0xFF00 : 0)); }
 		// x9: THE STRIKE for the sky: red = which way it was from the eye (the map's angle x 255 / 360), green = how fresh
 		// x10: THE SUN: red = its angle x 255 / 360, green = its height x 255 / 90, blue = its strength
 		// x11: red = WET GROUND (the weather's "wet" x the slider), green = the time of day x 60 (0 dawn .. 3 night) + 20

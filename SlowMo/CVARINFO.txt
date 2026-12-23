@@ -22,6 +22,8 @@ nosave bool  rsqsm_rounds       = true;  // enemy hitscans become dodgeable roun
 nosave float rsqsm_round_speed  = 14;    // a round's speed at the set depth, map units per tic (14 = about 14 m/s)
 nosave bool  rsqsm_trails       = true;  // your shots leave a fading trail
 nosave bool  rsqsm_wakes        = true;  // slowed missiles leave a wake
+nosave bool  rsqsm_wakes_view   = true;  // wakes only for missiles in front of a player (owner 2026-12-23)
+nosave bool  rsqsm_unseen_step  = true;   // Out Of Sight: Things Step (2026-12-22): what no player can see sits tics out instead of gliding (clock.zs sp)
 nosave float rsqsm_shove_adr    = 10;    // Shove Cost (owner 2026-12-19): adrenaline a gun-butt shove's slow motion takes (a second of held slow motion costs 10); too little in the meter: the shove lands with no slow motion. 0: free, as before
 nosave bool  rsqsm_adrenaline   = true;  // the held slow motion costs adrenaline (on by default, owner 11-16: "Turn it on")
 nosave float rsqsm_adr_min      = 25;    // needed to start it

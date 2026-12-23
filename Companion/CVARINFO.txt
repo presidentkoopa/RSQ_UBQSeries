@@ -1,0 +1,9 @@
+// RSQ Companion
+server bool rsqco_on = true;       // Companion: a second marine follows you
+server int rsqco_body = 0;         // Body: 0 the other one (the marine you are not wearing in RSQ Avatar), 1 Marine, 2 Doomguy, 3 flat sprite
+server bool rsqco_fight = true;    // He Fights: a shotgun in his hands, and he uses it
+server bool rsqco_credit = true;   // His Kills Are Yours: you are the source of his hits (score, gold, the monster's anger)
+server bool rsqco_items = true;    // Command Items: his orders as things you carry (RSQ Wheel's ITEMS ring, the inventory bar)
+server bool rsqco_hands = true;    // Hand Orders: a fist up, a hand drawn in, an arm out (a hand with no gun, grip shut)
+server bool rsqco_mocap = true;    // Captured Moves: he stands, walks and runs as a filmed man did (the lump RQCMOVES). Off: the hand-written stride
+server bool rsqco_debug = false;   // Test and Debug: RSQCO lines in the console (map, each rung of the ladder, totals)

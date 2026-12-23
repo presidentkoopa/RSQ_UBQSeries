@@ -343,6 +343,7 @@ class RSQGR_Core : EventHandler
 		}
 		chain[pn] = 0;
 		airChain[pn] = false;
+		TellMelee(pn);
 		djReady[pn] = false;
 	}
 
@@ -760,7 +761,27 @@ class RSQGR_Core : EventHandler
 	}
 
 	// ---- the modes ------------------------------------------------------------------------------------------------
-	void SetMode(int pn, int m) { mode[pn] = m; modeAge[pn] = 0; pStuck[pn] = 0; }
+	void SetMode(int pn, int m) { mode[pn] = m; modeAge[pn] = 0; pStuck[pn] = 0; TellMelee(pn); }
+
+	// THE GRAPPLE TELLS RSQ MELEE WHAT ITS HOOK IS DOING (work order item 17, 2026-12-23; Melee core.zs THE GRAPPLE, TOLD).
+	// Melee asked this mod two things by name every tic ("g2.mode", "g2.air"), to keep a hand on the hook from being read
+	// as a punch. They are said instead, the moment either changes (this machine's player: the one Melee reads hands
+	// for), and once a second as a hello: a Melee that has not heard for two seconds asks as before, and one from
+	// before this ignores the word. intArg: 1 the hook is working (mode above 0), 2 in the air after a kick-off.
+	transient Service meleeSvc;
+	transient int meleeLook;
+	void TellMelee(int pn)
+	{
+		if (pn != consoleplayer || pn < 0 || pn >= MAXPLAYERS) return;
+		if (!meleeSvc && gametic >= meleeLook)
+		{
+			meleeLook = gametic + 35;
+			let it = RSQGR_Lookup.Find("RSQML_Service");
+			Service s;
+			while (s = it.Next()) if (s.GetClassName() == 'RSQML_Service') { meleeSvc = s; break; }
+		}
+		if (meleeSvc) meleeSvc.GetInt("told.grapple", "", (mode[pn] > 0 ? 1 : 0) | (airChain[pn] ? 2 : 0));
+	}
 
 	// THE AIR SPIKE IS BACK (owner 2026-11-27, "Bring it back": "The spike works again during the fly-to and right after
 	// the kick. About 30 new lines using the spike code already there. The pull-to-you, Scorpion Pull and Yank Picks stay
@@ -1081,6 +1102,7 @@ class RSQGR_Core : EventHandler
 		pmo.player.keepmomentum = true;
 		pmo.vel = (d.x * KICK_OUT, d.y * KICK_OUT, sqrt(2 * g * h));
 		airChain[pn] = true;
+		TellMelee(pn);
 		djReady[pn] = true;
 		rising[pn] = true;
 		ceilCut[pn] = h < want - 0.5;
@@ -1278,6 +1300,7 @@ class RSQGR_Core : EventHandler
 	// ---- every tic ------------------------------------------------------------------------------------------------
 	override void WorldTick()
 	{
+		if (level.maptime % 35 == 13) TellMelee(consoleplayer);     // the hello to RSQ Melee (TellMelee)
 		StepFlight();
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
 		{
@@ -1288,6 +1311,7 @@ class RSQGR_Core : EventHandler
 				if (mode[pn] != M_NONE || claw[pn]) { EndVictim(pn, "you died"); SetMode(pn, M_NONE); HangEnd(pn); if (claw[pn]) claw[pn].Destroy(); claw[pn] = null; }
 				ClearMarkers(pn);   // 2026-12-15 code review: the marks outlived you (a respawn kept snapping to them)
 				chain[pn] = 0; airChain[pn] = false; djReady[pn] = false; flung[pn] = false; cancelFall[pn] = false;
+				TellMelee(pn);
 				lipWatch[pn] = false; lCand[pn] = false;
 				spikeMon[pn] = null;
 				if (airWait[pn]) { airWait[pn] = false; HangEnd(pn); }

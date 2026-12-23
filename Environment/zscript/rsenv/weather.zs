@@ -415,6 +415,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		dvX.Clear(); dvY.Clear(); dvVX.Clear(); dvVY.Clear(); dvLife.Clear(); dvAge.Clear(); dvSnd.Clear();
 		curProf = -1;                                   // read the cvars on the first tic
 		flashT = thunderIn = calmT = tearT = 0;
+		plSky = ""; plAt = 65;      // (the next sky loaded early: a new map starts with none)
 		strikeIn = 35 * 6; devilIn = 35 * 4; tearIn = 35 * 12;
 		phase = 0; phaseT = 35 * 20; storm = 0.1; sEff = 0.1; slow = 1.0;
 		windA = cfrandom[RSEnv](0.0, 360.0);
@@ -507,6 +508,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		if (smSvc) { int sc = smSvc.GetInt("scale"); slow = (sc > 0 && sc <= 1000) ? max(0.15, sc / 1000.0) : 1.0; }
 		gs = clamp(rsenv_weather_size, 0.3, 2.0);
 		if ((level.maptime & 7) == 0) Every8(cam);
+		PreloadTick(cam);      // the next sky's pictures, one every 4th tic (THE NEXT SKY LOADED EARLY)
 		if (flashT > 0) flashT--;
 		if (!def) return;
 		Front();
@@ -624,7 +626,13 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		for (int j = 0; j < 64 && n > 0; j++)           // a sky that ACS changes is picked up within n/64 x 8 tics
 		{
 			refresh = (refresh + 1) % n;
-			secKind[refresh] = KindOf(level.Sectors[refresh]);
+			int kindNow = KindOf(level.Sectors[refresh]);
+			if (kindNow != secKind[refresh])
+			{
+				secKind[refresh] = kindNow;
+				let dk = RSEnv_DayKeeper.Get();
+				if (dk) dk.openFor = -1;     // the day's light keeps a list of the open sectors (day.zs OpenList): made again
+			}
 		}
 		camOut = n > 0 && secKind[cam.CurSector.Index()] != 0;
 		if (!def) return;
@@ -680,6 +688,19 @@ class RSEnv_WeatherHandler : StaticEventHandler
 			if (rsenv_weather_skies > 0 && def.skyStorm.Length() && (sEff >= 0.72 || (stormUp && sEff >= 0.6))) sk = def.skyStorm;
 			if (boss && curInten >= 2 && rsenv_weather_skies > 0) sk = "RSKHM01";
 			SetSky(sk.Length() ? TexMan.CheckForTexture(sk, TexMan.Type_Any) : skyOrig1);
+			// the sky that is likely next, for PreloadTick: the place's storm sky while a storm is on its way up (it goes up
+			// at 0.72), else the next hour's sky in the last 3 hundredths of a day before the hour turns
+			String nx = "";
+			if (rsenv_weather_skies > 0)
+			{
+				if (def.skyStorm.Length() && sEff >= 0.45 && sEff < 0.72 && !(now ~== def.skyStorm)) nx = def.skyStorm;
+				else if (rsenv_weather_daylen > 0 && rsenv_weather_time > 0)
+				{
+					int tn = RSEnv_Day.TimeAt(dayP + 0.03);
+					if (tn != dayTime) nx = RSEnv_Day.Sky(def.id, kd, tn);
+				}
+			}
+			PreloadWant(nx);
 		}
 		DayLight();
 		Outside();
@@ -756,6 +777,49 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	}
 
 	// a weather sky up (or the map's own back): only when it changes
+	// THE NEXT SKY LOADED EARLY (owner's pick 2026-12-23, written without a run; work order item 17, codereads/
+	// Environment.md step 2: "the next sky ahead, one picture every few tics"). A sky is 64 pictures, and the engine loads
+	// each the first time it is drawn: one small stop every 6 tics for 11 seconds after a sky changes. The sky that is
+	// likely next (Every8 says which) has its pictures drawn once each ahead of time, one every 4th tic, as a speck in
+	// front of the eye too small and too faint to see (a twentieth of a unit, 2% there, for 2 tics): the engine loads the
+	// picture for the speck, so the sky's own change finds them loaded. Presentation only; a speck behind a wall is not
+	// drawn and that picture loads when the sky shows it, as before. Only this mod's own skies (RSK..01 to ..64).
+	transient String plSky;       // the sky being loaded ahead ("": none)
+	transient int plAt;           // its next picture, 1 to 64; 65: all drawn once
+	private void PreloadWant(String sk)
+	{
+		if (sk == plSky) return;
+		if (sk.Length() != 7 || !(sk.Left(3) ~== "RSK") || !(sk.Mid(5, 2) == "01")) { plSky = ""; plAt = 65; return; }
+		plSky = sk;
+		plAt = (sk ~== TexMan.GetName(skyNow)) ? 65 : 1;      // up already: nothing to load
+	}
+	private void PreloadTick(Actor cam)
+	{
+		if (plAt > 64 || plSky.Length() == 0 || (level.maptime & 3) != 2 || !cam) return;
+		TextureID t = TexMan.CheckForTexture(String.Format("%s%02d", plSky.Left(5), plAt), TexMan.Type_Any);
+		plAt++;
+		if (!t.IsValid()) return;
+		FSpawnParticleParams pp;
+		pp.texture = t;
+		pp.color1 = 0xFFFFFF;
+		pp.style = STYLE_Translucent;
+		pp.flags = 0;
+		pp.lifetime = 2;
+		pp.size = 0.05;
+		pp.sizestep = 0;
+		pp.startalpha = 0.02;
+		pp.fadestep = 0;
+		pp.startroll = 0;
+		pp.rollvel = 0;
+		pp.rollacc = 0;
+		Vector3 fw = (cos(cam.angle) * cos(cam.pitch), sin(cam.angle) * cos(cam.pitch), -sin(cam.pitch));
+		double eye = cam.player ? cam.player.viewz - cam.pos.z : cam.height * 0.5;
+		pp.pos = cam.pos + (0, 0, eye) + fw * 48;
+		pp.vel = (0, 0, 0);
+		pp.accel = (0, 0, 0);
+		level.SpawnParticle(pp);
+	}
+
 	private void SetSky(TextureID t)
 	{
 		if (!skySaved) return;

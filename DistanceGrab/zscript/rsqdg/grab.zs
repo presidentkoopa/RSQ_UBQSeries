@@ -56,6 +56,9 @@ class RSQDG_Grab : EventHandler
 	// FIGHTING HANDS (reach.zs MeleeHand / Punching): per hand of this machine's player, the tic the
 	// punch-speed stand-down ends, and the tic it was last measured
 	transient int punchUntil[2], punchSeen[2];
+	transient int poseTic[2];     // reach.zs PalmPose: the tic (+ 1) the pose half was last worked out, whose, and its answer
+	transient Actor poseMo[2];
+	transient bool poseIs[2];
 	transient int clockTic[2];   // reach.zs StandClocks: the tic (+ 1) both clocks were last kept
 	private transient bool tokLooked;
 	private transient class<Inventory> tokRifle, tokMelee, tokAimed;
@@ -79,6 +82,13 @@ class RSQDG_Grab : EventHandler
 		return bag.Count(0, tokRifle) > 0 || bag.Count(1, tokMelee) > 0 || bag.Count(2, tokAimed) > 0;
 	}
 	private transient bool twoSaid;
+	// ASLEEP (aim.zs ONE HANDLER): nothing armed, locked, dwelt on or said, and the two-handing note up to date. With
+	// no palm turned out the tick then changes nothing (the stand-down clocks are kept by the driver's own PalmOk).
+	bool DgResting(bool two) const
+	{
+		return !armed[0] && !armed[1] && !lockActor[0] && !lockActor[1] && !dwellOn[0] && !dwellOn[1]
+			&& busySaid[0] == "" && busySaid[1] == "" && twoSaid == two;
+	}
 
 	// ---- THE STAND-DOWN, REMEMBERED FOR THE TIC (performance, 2026-11-27; reach.zs BusyWhy and TwoHandWhy say why) ----
 	//
@@ -342,7 +352,7 @@ class RSQDG_Grab : EventHandler
 		}
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		let p = players[consoleplayer];
 		if (!p || !p.mo)
@@ -478,14 +488,14 @@ class RSQDG_Grab : EventHandler
 		if (pd.Length() > reach) Unlock(hand, p, "out of range");
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		for (int i = 0; i < MAXPLAYERS; i++) twoUntil[i] = 0;
 		lockActor[0] = null; lockActor[1] = null;
 		armed[0] = false; armed[1] = false;
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		lockActor[0] = null; lockActor[1] = null;
 		armed[0] = false; armed[1] = false;

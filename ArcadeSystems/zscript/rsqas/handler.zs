@@ -89,6 +89,7 @@ class RSQAS_Handler : EventHandler
 	int prevCol;                // the column of the map just played (the offer is prevCol and prevCol + 1)
 	bool resume;                // the card said PLAYING: both alcoves go back to that map
 	bool building;
+	RSQAS_Pass pass;            // the password this route is built from (pass.zs)
 	Array<String> cand;         // maps still to read
 	Array<String> gotNm;        // maps read and kept
 	Array<int> gotMon;
@@ -118,18 +119,81 @@ class RSQAS_Handler : EventHandler
 	// a loaded map's monsters and their health, (-1, 0) when it cannot be read or nothing stands in it. Counted by this mod's own
 	// reader (roomart.zs) since 2026-12-22: it asked RSQ Miniboss, whose shipped pack does not know the question, and so every
 	// route there was in the order drawn, not from easy to hard. The same skill is always counted, so a seed is one route.
-	static int, int Scan(String m, int skill = 4)
+	// The third answer: it holds a Boss Brain or its shooters, so its own monsters say nothing about how hard it is.
+	static int, int, bool Scan(String m, int skill = 4)
 	{
 		let d = RSQAS_MapData.Read(m, skill, true);
 		int n = d.tnum.Size();
-		if (n == 0) return -1, 0;
-		if (d.monsters == 0) return n >= 20 ? 1 : 0, n * 30;    // another game's monsters have numbers of their own: a guess by its size
-		return d.monsters, d.health;
+		if (n == 0) return -1, 0, false;
+		bool brain = false;
+		// A BOSS MAP, whoever made it (owner 2026-12-23 03:35: "bad habit of seeding the boss map first since the mosnter count is low"): a Boss Brain, or a Cyberdemon
+		// or a Spider Mastermind that is half of all the health in it, or one that stands where the games put theirs and is nearly empty
+		int big = 0;
+		for (int i = 0; i < n; i++)
+		{
+			if (d.tnum[i] == 88 || d.tnum[i] == 89) brain = true;
+			big += d.tnum[i] == 16 ? 4000 : d.tnum[i] == 7 ? 3000 : 0;
+		}
+		if (big * 2 >= max(1, d.health)) brain = brain || big > 0;
+		if (d.monsters < 40 && BossSlot(m)) brain = true;
+		if (d.monsters == 0) return n >= 20 ? 1 : 0, n * 30, brain;    // another game's monsters have numbers of their own: a guess by its size
+		return d.monsters, d.health, brain;
+	}
+
+	// ---- THE GAMES' OWN MAPS (owner 2026-12-22 23:32: "with stock maps the easy path stars on the boss map becasue of monster count, so
+	// we need a solution for stock doom 1 and doom 2, tnt, plutonia. the real reward and path comes from non stock mapsets, really").
+	// A boss map holds few monsters, so by health alone it came first. Now: a boss map, and any map with a Boss Brain, comes after all
+	// others; the games' other maps also count by their place in the game; and they fill a route only where map packs do not.
+	static clearscope bool IsStock(String m)
+	{
+		if (Wads.CheckNumForFullName(String.Format("maps/%s.wad", m)) >= 0) return false;
+		int l = Wads.CheckNumForName(m, Wads.ns_global);
+		if (l < 0) return false;
+		String f = Wads.GetContainerName(Wads.GetLumpContainer(l));
+		f = f.MakeLower();
+		f.Replace(String.Format("%c", 92), "/");
+		int cut = f.RightIndexOf("/");
+		if (cut >= 0) f = f.Mid(cut + 1);
+		static const String own[] = { "doom.wad", "doom1.wad", "doomu.wad", "doombfg.wad", "bfgdoom.wad", "doom2.wad", "doom2f.wad", "doom2bfg.wad", "bfgdoom2.wad", "tnt.wad", "plutonia.wad" };
+		for (int i = 0; i < own.Size(); i++) if (f == own[i]) return true;
+		return false;
+	}
+	// E1M8, MAP07, MAP30: where a pack made for the game puts its boss as well
+	static clearscope bool BossSlot(String m)
+	{
+		m = m.MakeUpper();
+		if (m == "MAP07" || m == "MAP30") return true;
+		return m.Length() == 4 && m.ByteAt(0) == 69 && m.ByteAt(2) == 77 && m.ByteAt(3) == 56;
+	}
+	const THIN = 15;            // fewer monsters than this is no map to begin a route on
+	const LAST = 10000000;      // more health than any map has
+	// what a map is sorted by
+	static clearscope int Rank(String m, int health, bool brain)
+	{
+		m = m.MakeUpper();
+		if (IsStock(m))
+		{
+			int place = 16;
+			if (m.Length() == 4 && m.ByteAt(0) == 69 && m.ByteAt(2) == 77)          // E1M1: an episode begins easy again
+			{
+				int e = m.ByteAt(1) - 48, k = m.ByteAt(3) - 48;
+				if (k == 8) return LAST + e * 100000;
+				place = k == 9 ? 18 + e * 2 : k * 3 + e * 2;
+			}
+			else if (m.ByteAt(0) == 77 && m.ByteAt(1) == 65 && m.ByteAt(2) == 80)
+			{
+				place = m.Mid(3).ToInt(10);
+				if (place == 7 || place == 30) return LAST + place * 10000;
+				if (place > 30) place = 20;                                         // the two secret ones are met halfway
+			}
+			health = int(health * (0.4 + 0.04 * place));
+		}
+		return brain ? LAST + min(health, 900000) : health;
 	}
 
 	// ---- A NEW ROUTE
 	// every loaded map a route may hold
-	static void MapList(out Array<String> all)
+	static clearscope void MapList(out Array<String> all)
 	{
 		int n = LevelInfo.GetLevelInfoCount();
 		for (int i = 0; i < n; i++)
@@ -141,6 +205,14 @@ class RSQAS_Handler : EventHandler
 			if (!LevelInfo.MapExists(m)) continue;
 			all.Push(m);
 		}
+		// by name, not by load order: two players with the same maps get the same route from the same seed (pass.zs)
+		for (int i = 1; i < all.Size(); i++)
+		{
+			String m = all[i];
+			int j = i - 1;
+			while (j >= 0 && m < all[j]) { all[j + 1] = all[j]; j--; }
+			all[j + 1] = m;
+		}
 	}
 
 	// fresh: a new draw even if a seed is set (the board was punched to pieces)
@@ -150,20 +222,30 @@ class RSQAS_Handler : EventHandler
 		cand.Clear(); gotNm.Clear(); gotMon.Clear(); gotHp.Clear();
 		let sc = CVar.FindCVar("rsqas_seed");
 		seedNow = sc && !fresh ? sc.GetInt() : 0;
+		if (pass) seedNow = pass.seed;
 		if (seedNow <= 0) seedNow = Random[rsqasseed](1, 999999);
 		rng = seedNow;
 		Array<String> all;
 		MapList(all);
 		// a draw of SAMPLE of them, by the seed
-		int want = min(SAMPLE, all.Size());
-		for (int i = 0; i < want; i++)
-		{
-			int k = i + Dice(all.Size() - i);
-			String t = all[i]; all[i] = all[k]; all[k] = t;
-			cand.Push(all[i]);
-		}
+		// the map packs' maps first; the games' own only when there may not be enough of those (Rank, above)
+		Array<String> packs, stock;
+		for (int i = 0; i < all.Size(); i++) { if (IsStock(all[i])) stock.Push(all[i]); else packs.Push(all[i]); }
+		Draw(packs, SAMPLE);
+		if (packs.Size() < RSQAS_Run.COUNT * 2) Draw(stock, SAMPLE - cand.Size());
 		toRead = cand.Size();
 		Console.Printf("RSQAS route: seed %d, %d maps loaded, reading %d", seedNow, all.Size(), toRead);
+	}
+
+	void Draw(Array<String> from, int most)
+	{
+		int want = min(most, from.Size());
+		for (int i = 0; i < want; i++)
+		{
+			int k = i + Dice(from.Size() - i);
+			String t = from[i]; from[i] = from[k]; from[k] = t;
+			cand.Push(from[i]);
+		}
 	}
 
 	void BuildStep()
@@ -172,10 +254,10 @@ class RSQAS_Handler : EventHandler
 		{
 			String m = cand[cand.Size() - 1];
 			cand.Pop();
-			int c, h;
-			[c, h] = Scan(m);
-			if (c <= 0) continue;                         // empty, or not readable: not a map for a route
-			gotNm.Push(m); gotMon.Push(c); gotHp.Push(h);
+			int c, h; bool brain;
+			[c, h, brain] = Scan(m);
+			if (c <= 0 && !brain) continue;               // empty, or not readable: not a map for a route
+			gotNm.Push(m); gotMon.Push(c); gotHp.Push(Rank(m, h, brain));
 		}
 		uHead = "PLEASE WAIT";
 		uSub = String.Format("MAP CHECK %02d/%02d", toRead - cand.Size(), toRead);
@@ -194,17 +276,44 @@ class RSQAS_Handler : EventHandler
 		Array<int> pick;
 		int have = gotNm.Size();
 		Array<int> order;
-		for (int i = 0; i < have; i++) order.Push(i);
-		for (int i = 0; i < have; i++) { int k = i + Dice(have - i); int t = order[i]; order[i] = order[k]; order[k] = t; }
-		for (int i = 0; i < RSQAS_Run.COUNT; i++) pick.Push(order[i % have]);
+		for (int half = 0; half < 2; half++)            // the map packs' first, then the games' own, each shuffled
+		{
+			int from = order.Size();
+			for (int i = 0; i < have; i++) if (IsStock(gotNm[i]) == (half == 1)) order.Push(i);
+			for (int i = from; i < order.Size(); i++) { int k = i + Dice(order.Size() - i); int t = order[i]; order[i] = order[k]; order[k] = t; }
+		}
+		// at most five boss maps, one for each end of the route: they are sorted last. Real maps before nearly empty ones; both only when nothing else is left
+		int bosses = 0;
+		for (int turn = 0; turn < 3; turn++)
+			for (int i = 0; i < order.Size() && pick.Size() < RSQAS_Run.COUNT; i++)
+			{
+				int k = order[i];
+				if (k < 0) continue;
+				bool boss = gotHp[k] >= LAST, thin = !boss && gotMon[k] < THIN;
+				if (turn < 2 && boss && bosses >= RSQAS_Run.ROWS) continue;
+				if (turn < 1 && thin) continue;
+				if (boss) bosses++;
+				pick.Push(k); order[i] = -1;
+			}
+		int own = pick.Size();
+		for (int i = 0; own > 0 && pick.Size() < RSQAS_Run.COUNT; i++) pick.Push(pick[i % own]);          // (too few maps: round and round)
 		for (int i = 1; i < pick.Size(); i++)
 			for (int j = i; j > 0 && gotHp[pick[j]] < gotHp[pick[j - 1]]; j--) { int t = pick[j]; pick[j] = pick[j - 1]; pick[j - 1] = t; }
 		run = new("RSQAS_Run");
 		for (int i = 0; i < RSQAS_Run.ROWS; i++) { run.path[i] = -1; run.rTics[i] = -1; }        // (nothing taken yet: the board showed a gold way up its left side)
 		run.valid = true; run.seed = seedNow; run.row = 0; run.col = 0; run.state = RSQAS_Run.CHOOSING;
 		for (int i = 0; i < pick.Size(); i++) run.maps.Push(gotNm[pick[i]]);
-		run.Save();
 		prevCol = 0; resume = false;
+		if (pass)                   // he goes on where the password's run was
+		{
+			run.row = pass.row; run.tCont = pass.cont;
+			for (int i = 0; i < RSQAS_Run.ROWS; i++) run.path[i] = pass.path[i];
+			run.col = pass.row > 0 ? pass.path[pass.row - 1] : 0;
+			prevCol = run.col;
+			if (pass.row > 0) RSQAS_Stats.Empty();
+			pass = null;
+		}
+		run.Save();
 		String hps = ""; for (int i = 0; i < pick.Size(); i++) hps.AppendFormat(" %s %d", gotNm[pick[i]], gotHp[pick[i]]);
 		Console.Printf("RSQAS route built: seed %d, %d maps kept of %d read:%s", seedNow, have, toRead, hps);
 		Offer();
@@ -379,6 +488,13 @@ class RSQAS_Handler : EventHandler
 		}
 		// THE ROOM (a loaded one still has its lanes' dark)
 		if (!loaded) Darken();
+		let pw = CVar.FindCVar("rsqas_pass");
+		if (!loaded && pw && pw.GetString() != "")
+		{
+			let p = RSQAS_Pass.Open(pw.GetString());
+			pw.SetString("");
+			if (p.good && p.sameMaps) { pass = p; RSQAS_Run.Clear(); run = RSQAS_Run.Load(); }
+		}
 		if (run.valid && run.state == RSQAS_Run.CLEARED)
 		{
 			// the map just played is counted, and added to the route's totals (run.zs)
@@ -564,6 +680,8 @@ class RSQAS_Loaded : StaticEventHandler
 		if (fa && fa.up) fa.Again();
 		let ra = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
 		if (ra) ra.Again();
+		let to = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));
+		if (to) to.Again();
 		Console.Printf("RSQAS loaded: %s, %s", level.MapName, h.run && h.run.valid ? String.Format("stage %d, seed %d", h.run.row + 1, h.run.seed) : "no run");
 	}
 }

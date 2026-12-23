@@ -137,8 +137,17 @@ class UBQS_Throw play
 	{
 		let s = UBQS_ThrowSampler.Get();
 		if (!s || !pmo || !pmo.player) return 0, (0, 0, 0), false, false;
-		s.Look(pmo);
 		double m; Vector3 v; bool ahead, fresh;
+		if (!s.Mine())
+		{
+			// THE ONE READER (below, at the sampler): another copy reads the hands. Its answer, asked by name
+			let w = s.work;
+			m = w.GetDouble("read", "", h, 0, pmo);
+			int f = w.GetInt("flags");
+			if (m > 0) v = (w.GetDouble("x"), w.GetDouble("y"), w.GetDouble("z"));
+			return m, v, (f & 1) != 0, (f & 2) != 0;
+		}
+		s.Look(pmo);
 		[m, v, ahead, fresh] = s.Release(pmo, h);
 		return m, v, ahead, fresh;
 	}
@@ -173,8 +182,15 @@ class UBQS_Throw play
 	{
 		let s = UBQS_ThrowSampler.Get();
 		if (!s || !pmo || !pmo.player) return 0, (0, 0, 0);
-		s.Look(pmo);
 		double m; Vector3 v;
+		if (!s.Mine())
+		{
+			let w = s.work;
+			m = w.GetDouble("fast", "", h, 0, pmo);
+			if (m > 0) v = (w.GetDouble("x"), w.GetDouble("y"), w.GetDouble("z"));
+			return m, v;
+		}
+		s.Look(pmo);
 		[m, v] = s.FastestAny(pmo, h);
 		return m, v;
 	}
@@ -184,6 +200,7 @@ class UBQS_Throw play
 	{
 		let s = UBQS_ThrowSampler.Get();
 		if (!s || !pmo) return true;
+		if (!s.Mine()) return s.work.GetInt("fresh", "", h, 0, pmo) != 0;
 		s.Look(pmo);
 		return s.FreshNow(pmo, h);
 	}
@@ -192,7 +209,9 @@ class UBQS_Throw play
 	static void Forget(PlayerPawn pmo, int h)
 	{
 		let s = UBQS_ThrowSampler.Get();
-		if (s && pmo) s.Clear(pmo.PlayerNumber(), h);
+		if (!s || !pmo) return;
+		if (!s.Mine()) { s.work.GetInt("forget", "", h, 0, pmo); return; }
+		s.Clear(pmo.PlayerNumber(), h);
 	}
 
 	// where hand h points, a unit vector in real space: the engine's own aim of that controller (AttackDir / OffhandDir,
@@ -437,6 +456,62 @@ class UBQS_ThrowRelease play
 	}
 }
 
+// THE ONE READER'S KEEPER: what another mod's copy asks of the copy that reads the hands (see the sampler, THE ONE READER). A reading is asked
+// in one call ("read", "fast"), which answers its speed and keeps the rest; "x", "y", "z" and "flags" (1 it went ahead, 2 the pose was fresh)
+// hand over what was kept. Its class name is what the copies find each other by.
+class UBQS_ThrowKeep : Service
+{
+	Vector3 keptV;
+	int keptF;
+
+	override double GetDouble(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (request == "x") return keptV.x;
+		if (request == "y") return keptV.y;
+		if (request == "z") return keptV.z;
+		keptV = (0, 0, 0); keptF = 0;
+		let pmo = PlayerPawn(objectArg);
+		let s = UBQS_ThrowSampler.Get();
+		if (!s || !pmo || !pmo.player) return 0;
+		double m; Vector3 v; bool ahead, fresh;
+		if (request == "read")
+		{
+			s.Look(pmo);
+			[m, v, ahead, fresh] = s.Release(pmo, intArg);
+			keptV = v;
+			if (ahead) keptF |= 1;
+			if (fresh) keptF |= 2;
+			return m;
+		}
+		if (request == "fast")
+		{
+			s.Look(pmo);
+			[m, v] = s.FastestAny(pmo, intArg);
+			keptV = v;
+			return m;
+		}
+		return 0;
+	}
+	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (request == "flags") return keptF;
+		let pmo = PlayerPawn(objectArg);
+		let s = UBQS_ThrowSampler.Get();
+		if (request == "fresh")
+		{
+			if (!s || !pmo) return 1;
+			s.Look(pmo);
+			return s.FreshNow(pmo, intArg) ? 1 : 0;
+		}
+		if (request == "forget")
+		{
+			if (s && pmo) s.Clear(pmo.PlayerNumber(), intArg);
+			return 1;
+		}
+		return 0;
+	}
+}
+
 // THE SAMPLER: both hands of every player, every tic, against the body, with the tic each pose was seen on. Read through
 // UBQS_Throw. A look is made once a tic, before anything moves the pawn (WorldTick runs before the thinkers; an earlier
 // reader in the same tic makes it then, also before them). The frame that wrote the hand drew the eye partway between the
@@ -469,6 +544,28 @@ class UBQS_ThrowSampler : StaticEventHandler
 
 	static UBQS_ThrowSampler Get() { return UBQS_ThrowSampler(StaticEventHandler.Find("UBQS_ThrowSampler")); }
 
+	// THE ONE READER (owner 2026-12-23: "Yes", to "one copy do the watching and tell the others"; each mod still works alone). Every mod that
+	// throws carries this file, and every copy read both hands of every player every tic and did the same sums on them: nine times over in a
+	// full load order. Now ONE copy reads. Each copy has a keeper (UBQS_ThrowKeep, below), a service, and the engine hands every copy the same
+	// list of those in the same order (its services are made once, at startup): the FIRST in that list is the reader's, for everybody. The
+	// reader's own askers go on as before; every other copy's askers ask the reader's keeper by name (UBQS_Throw.Read, Fastest, Fresh, Forget),
+	// so nothing is linked and a copy loaded alone is its own reader. A copy stamped before this (the old weapon sets', BD22 VR Reloaded's,
+	// BrutalWolf Reloaded's: tools/core/throw_template_old.zs) has no keeper: it is in nobody's list, and reads for itself as it always did.
+	// The hands' history is ONE now: a Forget by any mod forgets that hand for all of them (one thing is in a hand at a time).
+	Service work;				// the reader's keeper
+	bool workGot, workMine;
+	bool Mine()
+	{
+		if (!workGot)
+		{
+			workGot = true;
+			let it = ServiceIterator.Find("_throwkeep");
+			work = it.Next();
+			workMine = !work || work.GetClassName() == 'UBQS_ThrowKeep';
+		}
+		return workMine;
+	}
+
 	// THE FRAME'S OWN OFFSETS FIRST (2026-12-12, the ShieldSaw flew out walking down stairs: rig, stairs of 16, hands
 	// still, read 2.28 m/s at 72 Hz and 3.49 at 30 Hz, never on the flat). The raw field is drawn from the frame's
 	// INTERPOLATED eye, and on a stair the view rises and falls on its own curve (the step-up's viewheight recovery, the
@@ -485,6 +582,7 @@ class UBQS_ThrowSampler : StaticEventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (!(e.Name ~== "RSQ_hs")) return;
+		if (!Mine()) return;		// THE ONE READER: another copy takes them
 		int i = e.Player;
 		if (i < 0 || i >= MAXPLAYERS || !playeringame[i]) return;
 		off[i * 2] = UnpackOff(e.Args[0]);
@@ -546,6 +644,7 @@ class UBQS_ThrowSampler : StaticEventHandler
 
 	override void WorldTick()
 	{
+		if (!Mine()) return;		// THE ONE READER: another copy reads the hands
 		for (int i = 0; i < MAXPLAYERS; i++)
 			if (playeringame[i] && players[i].mo)
 				Look(players[i].mo);

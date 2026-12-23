@@ -433,8 +433,10 @@ OptionMenu "RSQTR_Test"
 	Slider "Torso Back", "rsqav_torso_back", -10, 25, 1, 0
 	// tip: Lowers the torso under your head.
 	Slider "Torso Down", "rsqav_torso_down", -10, 25, 1, 0
-	// tip: How faint the torso gets when you look down at it.
-	Slider "Torso Fades To", "rsqav_torso_fade", 0, 1, 0.05, 2
+	// tip: How much further back the body stands when you look down, so you see your chest and legs.
+	Slider "Step Back Looking Down", "rsqav_torso_lookback", 0, 25, 1, 0
+	// tip: How faint the torso gets when you look down at it. 1 is solid.
+	Slider "Torso Fades To", "rsqav_torso_lookfade", 0, 1, 0.05, 2
 	StaticText " "
 	StaticText "Hand On Controller", "gold"
 	// tip: Slides the body's hand forward or back on the controller.

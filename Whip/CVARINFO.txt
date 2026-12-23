@@ -24,3 +24,10 @@ nosave float  rsqwp_rope_width    = 1.0;    // the thong's thickness (radius, ma
 
 
 nosave int    rsqwp_debug         = 0;      // 1: log events (T_WPW lines), 2: every tic (turns, mends), 3: cost (T_WPWMS)
+
+// THE REAL WHIP (2026-12-23, from RSQ Castlevania: zscript/rsqwp/real.zs). Its numbers are constants there.
+nosave bool   rsqwp_real          = true;   // Real Whip: the trigger lets the chain out, the crack is the tip's own speed, the hum, the twirl. Off: the moves are read off the hand (lash.zs)
+nosave float  rsqwp_crack_speed   = 1.0;    // the tip speed a crack needs, times this (lower: easier to crack)
+nosave bool   rsqwp_shield        = true;   // twirled, the whip stops what flies at you: a monster's shot is knocked aside, or sent back when it spins fast
+nosave bool   rsqwp_perfect       = true;   // a perfect crack holds the world for a moment
+user   float  rsqwp_feel          = 1.0;    // the hum and the kick in the whip hand, times this (0 none)

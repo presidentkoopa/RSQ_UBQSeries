@@ -94,7 +94,8 @@ class RSQLT_Lineup : EventHandler
 	bool standing;         // a row is up: only then does WorldTick look for it (no cost in normal play)
 	RSQLT_LineupJob job;   // the row being put up
 
-	override void WorldThingSpawned(WorldEvent e)
+	// a birth, from RS_RetierHandler's one hook (work order item 5; monsters/RS_Retier.zs ONE BIRTH LISTENER)
+	void MnSpawned(WorldEvent e)
 	{
 		if (!job || job.phase != 0 || job.made) return;
 		let a = e.Thing;

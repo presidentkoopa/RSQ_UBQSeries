@@ -227,8 +227,12 @@ class RSQAS_MapData
 		}
 		for (int i = 0; i < kindNum.Size(); i++)
 		{
-			class<Actor> c = MonsterOf(kindNum[i]);
-			if (c) c = Actor.GetReplacement(c);
+			class<Actor> c = MonsterOf(kindNum[i]), r;
+			if (c) r = Actor.GetReplacement(c);
+			// a monster pack often puts a draw of lots in a monster's place, and that has 1,000 health whatever it draws: every map was then sorted by its count alone,
+			// and the boss maps came first
+			class<RandomSpawner> lots = (class<RandomSpawner>)(r);
+			if (r && !lots && GetDefaultByType(r).bIsMonster) c = r;
 			if (c) health += GetDefaultByType(c).health * kindCount[i];
 		}
 		for (int i = 0; i < ssecret.Size(); i++) secrets += ssecret[i];

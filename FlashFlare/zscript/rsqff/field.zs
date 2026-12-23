@@ -52,6 +52,54 @@ class RSQFF_FieldAsk : Service
 		answer = s && s.GetInt("torch.ready") == 1;
 		return answer;
 	}
+
+	// TOLD BY OBJECT (work order item 15, 2026-12-23; codereads/FlashFlare.md step 1: "making and taking apart a text of up
+	// to 18 numbers each tic, and one for each flare each fourth tic"). A Texture Lights that answers "torch.cards" 1
+	// takes the same numbers on a CARD: one actor of this mod's (RSQFF_FieldCard, never drawn, never ticking), read there
+	// only by the engine's own fields, so neither mod names a class of the other. One that does not (an older one) is
+	// told in text as before. The card is the map's: a new map, a new card.
+	private bool cardsAsked, cardsOk;
+	private Actor theCard;
+	play Actor Card()
+	{
+		if (!cardsAsked)
+		{
+			cardsAsked = true;
+			let s = Lights();
+			cardsOk = s && s.GetInt("torch.cards") == 1;
+		}
+		if (!cardsOk) return null;
+		if (!theCard)
+		{
+			// a loaded save brings its own card back: that one is used, so a card is never left over
+			let it = ThinkerIterator.Create("RSQFF_FieldCard");
+			theCard = Actor(it.Next());
+			if (!theCard) theCard = Actor.Spawn("RSQFF_FieldCard", (0, 0, 0));
+		}
+		return theCard;
+	}
+}
+
+// the card (RSQFF_FieldAsk.Card): numbers on an actor's own fields. Nothing of it is drawn, it is in no sector's list and
+// it does nothing each tic.
+class RSQFF_FieldCard : Actor
+{
+	Default
+	{
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOSECTOR
+		+NOGRAVITY
+		+NOTONAUTOMAP
+		+DONTSPLASH
+	}
+	override void Tick() {}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
 }
 
 class RSQFF_Field play
@@ -70,6 +118,20 @@ class RSQFF_Field play
 	{
 		let a = Ask();
 		if (!a || !a.Ready()) return false;
+		// by object (RSQFF_FieldAsk.Card; Texture Lights' torch.zs "torch.beam.card" names the fields)
+		let c = a.Card();
+		if (c)
+		{
+			c.SetXYZ(lens);
+			c.Vel = dir; c.Prev = mv; c.SpawnPoint = dv;
+			c.Scale = (inner, outer);
+			c.Speed = reach;
+			c.Score = (col.r << 16) | (col.g << 8) | col.b;
+			c.Alpha = strength;
+			c.special1 = lands ? 1 : 0;
+			c.WorldOffset = hit;
+			return a.Lights().GetInt("torch.beam.card", "", n, 0, c) == 1;
+		}
 		String s = String.Format("%.3f %.3f %.3f %.6f %.6f %.6f %.2f %.2f %.0f %d %.3f %.3f %.3f %.3f %.6f %.6f %.6f",
 			lens.x, lens.y, lens.z, dir.x, dir.y, dir.z, inner, outer, reach, (col.r << 16) | (col.g << 8) | col.b, strength,
 			mv.x, mv.y, mv.z, dv.x, dv.y, dv.z);
@@ -89,6 +151,21 @@ class RSQFF_Field play
 	{
 		let a = Ask();
 		if (!f || !a || !a.Ready()) return false;
+		// by object ("torch.flare.card")
+		let c = a.Card();
+		if (c)
+		{
+			c.target = f;
+			c.specialf1 = zofs;
+			c.Speed = reach;
+			c.Score = (col.r << 16) | (col.g << 8) | col.b;
+			c.Alpha = 1.0;
+			c.special1 = led ? 1 : 0;
+			c.Vel = mv;
+			bool took = a.Lights().GetInt("torch.flare.card", "", 0, 0, c) == 1;
+			c.target = null;
+			return took;
+		}
 		String s = String.Format("%.2f %.1f %d 1", zofs, reach, (col.r << 16) | (col.g << 8) | col.b);
 		if (led) s = s .. String.Format(" %.3f %.3f %.3f", mv.x, mv.y, mv.z);
 		return a.Lights().GetInt("torch.flare", s, 0, 0, f) == 1;

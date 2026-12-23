@@ -306,6 +306,24 @@ class RSQGO_Manager : EventHandler
 	// never change, so "none of them takes it" is a fact about the class name; a class one of them takes still goes the
 	// full way every time (the hits keep their counters). Transient: empty after a load, refilled on the first asks.
 	transient Map<Name, int> notOurs;
+	// ASKED FIRST (work order item 10; codereads/Optimization.md step 2, "one answer per class name ... or nothing. Asked
+	// first. The answer must be dropped when a switch changes"): the "nothing takes it" answer was read last, after the
+	// kept-by-the-parent table, the soul trails' table and four switch reads. It is read first now, and it also holds
+	// two more kinds of nothing: a class the parent mod keeps that none of its own tables takes, and, while Gore Takeover
+	// is off, a class that is neither an RSQ FX card nor a bullet. What it holds hangs on one switch alone, Gore Takeover
+	// (the tables are fixed, and FX's cards and the bullets never enter it), so it is emptied when that switch moves
+	// (TakeSwitchTick, once a tic). A soul trail's class never enters it: its answer changes with its own switch and
+	// with slow motion (souls.zs SoulTake).
+	transient int takeGoreWas;     // 0 not looked, 1 Gore Takeover was off, 2 on
+	void TakeSwitchTick()
+	{
+		int g = IsOn() ? 2 : 1;
+		if (g != takeGoreWas) { takeGoreWas = g; notOurs.Clear(); }
+	}
+	private void TakeNone(Name rn)
+	{
+		if (!SoulName(rn)) notOurs.Insert(rn, 1);
+	}
 	// 2026-12-12 code read: rsqgo_on (Gore Takeover) used to gate this whole function, so Off also silently turned off
 	// Bullet Impacts, Decorations, Fire And Smoke and Monster Rounds while their rows still read On. It now gates only
 	// the gore takeover (RSQ Gore's own cards, below fxC0, and the phase 2-4 tables); RSQ FX's cards and the rounds
@@ -355,17 +373,18 @@ class RSQGO_Manager : EventHandler
 		if (!e.Replacee) return;
 		if (prSeen != 1 && PrSkip(e)) return;       // 2026-12-21 (prests.zs): ZBloody Hell's invisible BloodPool
 		if (!BdHere()) return;
-		bool keep = ParentKeeps(e.Replacee.GetClassName());
+		Name rn = e.Replacee.GetClassName();
+		if (notOurs.CheckKey(rn)) return;           // asked first (see notOurs)
+		bool keep = ParentKeeps(rn);
 		// 2026-12-12 (souls.zs): Brutal Doom's lost soul trails, behind their own switch (Lost Soul Trails)
 		if (rsqgo_fx_souls && !keep)
 		{
-			Class<Actor> sc = SoulTake(e.Replacee.GetClassName());
+			Class<Actor> sc = SoulTake(rn);
 			if (sc) { e.Replacement = sc; return; }
 		}
 		bool goreOn = IsOn();
 		if (!goreOn && FxSwitches() == 0 && (RdSwitches() & 1) == 0) return;
 		if (!Ready()) return;
-		Name rn = e.Replacee.GetClassName();
 		// Brutal Wolfenstein II's own phase 1 set (cards_bw.zs), then what it keeps (parents.zs)
 		if (parentSeen == 2)
 		{
@@ -396,8 +415,7 @@ class RSQGO_Manager : EventHandler
 				}
 			}
 		}
-		if (keep) return;
-		if (notOurs.CheckKey(rn)) return;
+		if (keep) { TakeNone(rn); return; }
 		int c;
 		bool has;
 		[c, has] = data.byName.CheckValue(rn);
@@ -405,7 +423,7 @@ class RSQGO_Manager : EventHandler
 		{
 			// Monster Rounds (rounds.zs): Brutal Doom's bullets fly as rounds; 2 = a bullet kind left as BD's this tic
 			if (RdTake(e, rn) > 0) return;
-			if (!goreOn) return;    // the gore tables below are Gore Takeover's (and notOurs is filled only by them)
+			if (!goreOn) { TakeNone(rn); return; }    // the gore tables below are Gore Takeover's
 			// phase 4 (deaths.zs): death-group launchers and wall-blood missiles
 			Class<Actor> dc = RSQGO_Deaths.Lookup(self, rn);
 			if (dc) { e.Replacement = dc; return; }
@@ -416,7 +434,7 @@ class RSQGO_Manager : EventHandler
 			if (!res) res = RSQGO_ResidueRings.Get(true);
 			Class<Actor> rc = res ? res.TakeOver(e.Replacee) : null;
 			if (rc) e.Replacement = rc;
-			else if (res) notOurs.Insert(rn, 1);
+			else if (res) TakeNone(rn);
 			return;
 		}
 		if (c < data.fxC0 && !goreOn) return;    // RSQ Gore's own card: Gore Takeover is off
@@ -435,6 +453,7 @@ class RSQGO_Manager : EventHandler
 	{
 		if (!prebuilt) Prebuild();  // the first tic after a load (see Prebuild)
 		bool bd = BdHere();
+		if (bd) TakeSwitchTick();   // the kept "nothing takes it" answers are dropped when Gore Takeover is switched
 		if (bd) WakeTick();         // 2026-12-12 (upkeep.zs): dozing casings, meat, VisualThinkers and BD rests due now
 		if (bd || prAsleep) SweepParked();  // parked actors on a moving floor (see SweepParked)
 		UpTick();                   // 2026-12-12 (upkeep.zs): Brutal Doom's tokens, still things, unseen emitters, rests

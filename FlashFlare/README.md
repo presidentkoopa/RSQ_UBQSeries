@@ -50,7 +50,7 @@ A road flare and a flashlight you take off your own body with the off hand. The 
 | Point the lit flashlight | The light reaches 640 or 896 map units and its pool lights a sphere of 192 or 256 units at most | Beam Quality: Quest or PCVR (default High) |
 | Turn the lit flashlight fast | The pool keeps up with the beam at once (Off), or trails it less or more before it settles | Beam Weight: Off, Light or Heavy (default Medium) |
 | Point the lit flashlight | A see-through cone 4 m long shines from the lens along the flashlight and stops at the first wall or monster; at PCVR and High it has two layers and dust drifts in it. It stays on the flashlight, so on a fast turn the pool trails it | Show Cone: On (default Off); Beam Length (default 4 m); Beam Quality |
-| Point the lit flashlight | A soft spot is drawn where the beam lands, fading out over the last quarter of the reach | Beam Hotspot: On (default Off) |
+| Point the lit flashlight | A soft spot is drawn where the beam lands, fading out over the last quarter of the reach | Beam Hotspot: On (default) |
 | Point the lit flashlight | The light takes that DarkDoomZ type's color, its beam and spill angles averaged for the pool's size and twice its averaged radius for the reach (DarkDoomZ's Simple quality: one light); Beam Size and Beam Colour no longer apply | Beam Look: DarkDoomZ (default Flash and Flare); DarkDoomZ Beam Type (default Halogen) |
 | Kill a Legion of Bones monster | 8 times in 100 it drops one battery bit; a legendary or champion always drops 3. Each bit picked up gives 15% of a full charge | Bones Drop Battery Bits: On (default Off); Legion of Bones; RSQ VisualRewards; Battery Never Drains: Off |
 | Press the grip at the pocket | Nothing. No flares are given or scattered and none hangs at the pocket; a flare in the hand is put away (unlit: back to your count; lit: it falls burning). The flashlight still works | Flares: Off (default On) |
@@ -109,8 +109,8 @@ Options > Radiant Silvergun Options > RSQ Flash and Flare
 | Beam Quality | High | Quest, PCVR or High: how far the light reaches, how big its pool can grow, and the cone's layers and dust. |
 | Beam Weight | Medium | How far the light trails a fast turn of the hand before it settles on the beam. |
 | Beam Length | 4 (1 to 15) | The visible cone fades out over this length; the light reaches further. |
-| Beam Hotspot | Off | A soft spot where the beam lands. |
-| Show Cone | Off | Shows the visible tapered cone and its dust; off, the light alone. |
+| Beam Hotspot | On | A soft spot where the beam lands. |
+| Show Cone | On | Shows the visible tapered cone and its dust; off, the light alone. |
 | Battery Minutes | 1 (0 to 60) | Minutes of light from a full battery (0 never drains). |
 | Beam Look | Flash and Flare | The beam's look: Flash and Flare's own, or DarkDoomZ's flashlight types. |
 | DarkDoomZ Beam Type | Halogen | Under the DarkDoomZ look, its type sets the light's color, pool size and reach; Beam Quality still sets the cone. |

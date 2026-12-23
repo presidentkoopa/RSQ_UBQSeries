@@ -87,9 +87,9 @@ class RS_ScorePanels : EventHandler
 		return -1;
 	}
 
-	override void WorldThingSpawned(WorldEvent e)
+	// (called by RS_ScoreShots.WorldThingSpawned, the level's one spawn listener, 2026-12-22; it was a listener of its own)
+	void Spawned(Actor m)
 	{
-		let m = e.Thing;
 		if (!m || !m.bMissile) return;
 		let src = m.target;
 		if (!src || src.player || !src.bIsMonster || src.bFriendly) return;
@@ -111,11 +111,12 @@ class RS_ScorePanels : EventHandler
 		return false;
 	}
 
-	override void WorldThingDamaged(WorldEvent e)
+	// THE BLOW, from RS_ScoreHandler's one hook (work order item 4; event.zs RS_Blow)
+	void ScBlow(RS_Blow b)
 	{
-		let p = e.Thing;
-		if (!p || !p.player || !e.Inflictor) return;
-		for (int i = 0; i < rsShot.Size(); i++) if (rsShot[i] == e.Inflictor) { rsHurt[i] = 1; return; }
+		let p = b.v;
+		if (!p || !p.player || !b.inf) return;
+		for (int i = 0; i < rsShot.Size(); i++) if (rsShot[i] == b.inf) { rsHurt[i] = 1; return; }
 	}
 
 	override void WorldTick()

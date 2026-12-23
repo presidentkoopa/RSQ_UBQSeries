@@ -1,0 +1,67 @@
+// RSQ Companion -- MENUDEF. The series' menu: one page, On/Off first; one sub menu, "Test and Debug"; Reset All.
+// THE TIPS ARE THIS LANE'S OWN WORDS (2026-12-23): the owner has not read them yet. The series' tips are his to approve (tools/rsmenu/rstips.py).
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQCO_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQCORSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: A second marine who goes through the map with you, in RSQ Avatar's body.
+	Submenu "RSQ Companion", "RSQCO_Options"
+	RSQCOResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSQCO_Options"
+{
+	Class "RSQCO_TipMenu"
+	Title "RSQ COMPANION"
+	// tip: A second marine follows you through the map. Off: he is not there.
+	Option "Companion", "rsqco_on", "OnOff"
+	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.
+	Option "Body", "rsqco_body", "RSQCO_Body"
+	// tip: He carries Doom's shotgun and fights beside you: your target first, never through you, and he leaves your kills to you.
+	Option "He Fights", "rsqco_fight", "OnOff"
+	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
+	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
+	// tip: He stands, walks and runs as a real man did, from motion capture. Off: the old hand-written stride.
+	Option "Captured Moves", "rsqco_mocap", "OnOff"
+	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
+	Option "Hand Orders", "rsqco_hands", "OnOff"
+	// tip: His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.
+	Option "Command Items", "rsqco_items", "OnOff"
+	StaticText " "
+	// tip: Rows for testing.
+	Submenu "Test and Debug", "RSQCO_Test"
+	StaticText " "
+	// tip: Puts every RSQ Companion setting back to its default.
+	RSQCOResetAll "Reset All", "Reset all RSQ Companion settings?"
+}
+
+OptionMenu "RSQCO_Test"
+{
+	Class "RSQCO_TipMenu"
+	Title "RSQ COMPANION: TEST AND DEBUG"
+	// tip: Writes what he does to the console.
+	Option "Console Log", "rsqco_debug", "OnOff"
+}
+
+OptionValue "RSQCO_Body"
+{
+	0, "The Other One"
+	1, "Marine"
+	2, "Doomguy"
+	3, "Flat"
+}

@@ -1,0 +1,420 @@
+// RSQ Companion: the marine's body. MADE BY tools/wear_avatar.py FROM RSQ Avatar (e885f121d 2026-12-23 02:47:13 -0500). DO NOT EDIT BY HAND: run the tool again.
+// Each piece is one of RSQ Avatar's rigid MD3 models, bound here to the companion's own piece class.
+
+Model RSQCO_Torso
+{
+	Path "models/rsqco/av"
+	Model 0 "torso.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_Collar
+{
+	Path "models/rsqco/av"
+	Model 0 "collar.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_Head
+{
+	Path "models/rsqco/av"
+	Model 0 "head.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_UArmR
+{
+	Path "models/rsqco/av"
+	Model 0 "uarm_r.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_UArmL
+{
+	Path "models/rsqco/av"
+	Model 0 "uarm_l.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_FArmR
+{
+	Path "models/rsqco/av"
+	Model 0 "farm_r.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_FArmL
+{
+	Path "models/rsqco/av"
+	Model 0 "farm_l.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_HandR
+{
+	Path "models/rsqco/av"
+	Model 0 "hand_r.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+	FrameIndex RQCA B 0 1
+	FrameIndex RQCA C 0 2
+	FrameIndex RQCA D 0 3
+	FrameIndex RQCA E 0 4
+	FrameIndex RQCA F 0 5
+	FrameIndex RQCA G 0 6
+	FrameIndex RQCA H 0 7
+}
+
+Model RSQCO_HandL
+{
+	Path "models/rsqco/av"
+	Model 0 "hand_l.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+	FrameIndex RQCA B 0 1
+	FrameIndex RQCA C 0 2
+	FrameIndex RQCA D 0 3
+	FrameIndex RQCA E 0 4
+	FrameIndex RQCA F 0 5
+	FrameIndex RQCA G 0 6
+	FrameIndex RQCA H 0 7
+}
+
+Model RSQCO_ThighR
+{
+	Path "models/rsqco/av"
+	Model 0 "thigh_r.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_ThighL
+{
+	Path "models/rsqco/av"
+	Model 0 "thigh_l.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_ShinR
+{
+	Path "models/rsqco/av"
+	Model 0 "shin_r.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_ShinL
+{
+	Path "models/rsqco/av"
+	Model 0 "shin_l.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_FootR
+{
+	Path "models/rsqco/av"
+	Model 0 "foot_r.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_FootL
+{
+	Path "models/rsqco/av"
+	Model 0 "foot_l.md3"
+	Skin 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCA A 0 0
+}
+
+Model RSQCO_Torso
+{
+	Path "models/rsqco/dg"
+	Model 0 "torso.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_Collar
+{
+	Path "models/rsqco/dg"
+	Model 0 "collar.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_Head
+{
+	Path "models/rsqco/dg"
+	Model 0 "head.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_UArmR
+{
+	Path "models/rsqco/dg"
+	Model 0 "uarm_r.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_UArmL
+{
+	Path "models/rsqco/dg"
+	Model 0 "uarm_l.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_FArmR
+{
+	Path "models/rsqco/dg"
+	Model 0 "farm_r.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_FArmL
+{
+	Path "models/rsqco/dg"
+	Model 0 "farm_l.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_ThighR
+{
+	Path "models/rsqco/dg"
+	Model 0 "thigh_r.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_ThighL
+{
+	Path "models/rsqco/dg"
+	Model 0 "thigh_l.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_ShinR
+{
+	Path "models/rsqco/dg"
+	Model 0 "shin_r.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_ShinL
+{
+	Path "models/rsqco/dg"
+	Model 0 "shin_l.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_FootR
+{
+	Path "models/rsqco/dg"
+	Model 0 "foot_r.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_FootL
+{
+	Path "models/rsqco/dg"
+	Model 0 "foot_l.md3"
+	Skin 0 "doomguy.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+}
+
+Model RSQCO_HandR
+{
+	Path "models/rsqco/dg"
+	Model 0 "gaunt_r.md3"
+	Skin 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+	FrameIndex RQCD B 0 1
+	FrameIndex RQCD C 0 2
+	FrameIndex RQCD D 0 3
+	FrameIndex RQCD E 0 4
+	FrameIndex RQCD F 0 5
+	FrameIndex RQCD G 0 6
+	FrameIndex RQCD H 0 7
+}
+
+Model RSQCO_HandL
+{
+	Path "models/rsqco/dg"
+	Model 0 "gaunt_l.md3"
+	Skin 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQCD A 0 0
+	FrameIndex RQCD B 0 1
+	FrameIndex RQCD C 0 2
+	FrameIndex RQCD D 0 3
+	FrameIndex RQCD E 0 4
+	FrameIndex RQCD F 0 5
+	FrameIndex RQCD G 0 6
+	FrameIndex RQCD H 0 7
+}

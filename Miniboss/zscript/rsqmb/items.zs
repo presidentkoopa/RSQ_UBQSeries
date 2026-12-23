@@ -78,19 +78,8 @@ class RSQMB_Thrall : RSQMB_Token
 	RSQMB_Boss boss;
 }
 
-// THE GREED RULE IS GONE (owner 2026-11-17: "the greed penalty needs to go"). A save from before may still hold monsters it
-// enraged, each with this token: the first tic after such a save loads (handler.zs RageLegacy) puts back what the rage wrote
-// (only where nobody else changed it since) and the token goes.
-class RSQMB_Rage : RSQMB_Token
-{
-	double baseSpeed, rageSpeed;
-	double baseMult, rageMult;
-	int    baseMMC, rageMMC;
-
-	void Restore(Actor a)
-	{
-		if (abs(a.Speed - rageSpeed) < 0.0001) a.Speed = baseSpeed;
-		if (abs(a.MissileChanceMult - rageMult) < 0.000001) a.MissileChanceMult = baseMult;
-		if (a.MinMissileChance == rageMMC) a.MinMissileChance = baseMMC;
-	}
-}
+// THE GREED RULE IS GONE (owner 2026-11-17: "the greed penalty needs to go"). A save from before that day may still hold
+// monsters it enraged, each with this token. Until 2026-12-22 the first tic after a load put such monsters back as they
+// were (handler.zs RageLegacy); that clean-up is out (owner's card, 2026-12-22: "Remove the two hidden"), so in a save that
+// old they stay fast. The class stays, empty, because such a save names it.
+class RSQMB_Rage : RSQMB_Token {}

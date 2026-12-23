@@ -31,7 +31,16 @@ class RSQGR_Claw : Actor
 	Actor victim;          // what it bit, followed while bitten (null: geometry or nothing)
 	Vector3 victimOfs;
 	int holdTics;          // PH_OUT: come back by itself after this many tics (0: the core says when)
-	Array<RSQGR_Link> links;
+	Array<RSQGR_Link> links;                // (a save from before 2026-12-23 holds its links here: LayChain removes them)
+	// LINKS AS THE ENGINE'S LIGHT PICTURES (owner's pick 2026-12-23, written without a run; work order item 17,
+	// codereads/Grapple.md step 2: "links as VisualThinkers ... same picture, size and colour; look once in the headset").
+	// A link was an actor: made through every mod's spawn listeners, kept in a sector's lists, moved with SetOrigin. It is
+	// a VisualThinker now: a picture in the world with no body, no states and no spawn event, on a list the engine does
+	// not tick (STAT_LINK), placed by this claw each tic with its last place kept for the frames in between. The same
+	// picture (RSGLA0), scale (LINK_SCALE), gunmetal translation, style and sector light as the actor had.
+	Array<RSQGR_LinkVT> vlinks;
+	transient TextureID texLink;
+	transient bool texLinkGot;
 	// the flight (RSQGR_Core.StepFlight)
 	int pn;
 	Vector3 flyDir;
@@ -165,7 +174,9 @@ class RSQGR_Claw : Actor
 		double step = CHAIN_STEP;
 		int want = avail > 0 ? int(avail / step) + 1 : 0;
 		if (want > CHAIN_CAP) { step = avail / (CHAIN_CAP - 1); want = CHAIN_CAP; }
-		while (links.Size() > want) { let l = links[links.Size() - 1]; if (l) l.Destroy(); links.Pop(); }
+		while (links.Size() > 0) { let ol = links[links.Size() - 1]; if (ol) ol.Destroy(); links.Pop(); }     // an old save's actor links
+		while (vlinks.Size() > want) { let l = vlinks[vlinks.Size() - 1]; if (l) l.Destroy(); vlinks.Pop(); }
+		if (!texLinkGot) { texLinkGot = true; texLink = TexMan.CheckForTexture("RSGLA0", TexMan.Type_Sprite); }
 		if (total < 0.001) return;
 		Vector3 u = d / total;
 		// while it flies: the damped ripple
@@ -178,28 +189,28 @@ class RSQGR_Claw : Actor
 			double s = k * step;
 			Vector3 q = hand + u * (CHAIN_START + s);
 			if (amp > 0.01 && avail > 0) q += side * (amp * sin(180.0 * s / avail) * sin(s * 360.0 / RIPPLE_WAVE - liveAge * RIPPLE_SPIN));
-			if (k >= links.Size()) links.Push(null);
-			let l = links[k];
+			if (k >= vlinks.Size()) vlinks.Push(null);
+			let l = vlinks[k];
 			if (!l)
 			{
-				l = RSQGR_Link(Spawn("RSQGR_Link", q, NO_REPLACE));
-				links[k] = l;
+				l = RSQGR_LinkVT(VisualThinker.Spawn("RSQGR_LinkVT", texLink, q, (0, 0, 0), 1.0, 0, 0, (LINK_SCALE, LINK_SCALE), (0, 0), STYLE_Normal));
+				vlinks[k] = l;
 				if (!l) continue;
-				l.Scale = (LINK_SCALE, LINK_SCALE);
+				l.ChangeStatNum(RSQGR_LinkVT.STAT_LINK);
 				l.Translation = tLink;
+				l.Put(q, q);
 			}
-			else l.SetOrigin(q, true);
+			else l.Put(q, l.Pos);
 		}
 		if (live && RSQGR_Util.Debug())
 		{
 			// every link as drawn: the one scale, the gunmetal, none fullbright (no running link, no orb)
 			int big = 0, bright = 0, other = 0;
-			for (int k = 0; k < links.Size(); k++)
+			for (int k = 0; k < vlinks.Size(); k++)
 			{
-				let l = links[k];
+				let l = vlinks[k];
 				if (!l) continue;
 				if (l.Scale.x > LINK_SCALE + 0.0001) big++;
-				if (l.CurState && l.CurState.bFullbright) bright++;
 				if (l.Translation != tLink) other++;
 			}
 			Console.Printf("T_G2 t%d p%d claw #%d chain: %d links %.2f apart, ripple %.2f, all at scale %.3f: larger %d, fullbright %d, not gunmetal %d",
@@ -211,12 +222,27 @@ class RSQGR_Claw : Actor
 	{
 		for (int k = 0; k < links.Size(); k++) if (links[k]) links[k].Destroy();
 		links.Clear();
+		for (int k = 0; k < vlinks.Size(); k++) if (vlinks[k]) vlinks[k].Destroy();
+		vlinks.Clear();
 		Super.OnDestroy();
 	}
 }
 
-// One link: jpalomo's tenda0 (40 px), drawn at a third of his 5 units and tinted gunmetal by its claw, which places it every
-// tic.
+// One link as the engine's light picture (RSQGR_Claw.vlinks has the why): jpalomo's tenda0 (40 px), drawn at a third of his
+// 5 units and tinted gunmetal by its claw, which places it every tic. On a list the engine does not tick.
+class RSQGR_LinkVT : VisualThinker
+{
+	const STAT_LINK = 22;      // below STAT_FIRST_THINKING (32): never ticked (the series uses 23 to 30 elsewhere)
+	void Put(Vector3 newPos, Vector3 lastPos)
+	{
+		Prev = lastPos;
+		Pos = newPos;
+		UpdateSector();
+	}
+}
+
+// One link as an actor: until 2026-12-23 the chain was made of these. The class stays for a save that holds some (the claw
+// removes them at its next tic).
 class RSQGR_Link : Actor
 {
 	Default

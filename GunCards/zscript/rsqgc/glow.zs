@@ -26,6 +26,10 @@ class RSQGC_Glow play
 	{
 		return Mode() > 0 ? RSQGC_SideStatesB.Glyph(set, fam, pos, code) : RSQGC_SideStates.Glyph(set, fam, pos, code);
 	}
+	static State SWord(int set, int fam, int wi)
+	{
+		return Mode() > 0 ? RSQGC_SideStatesB.Word(set, fam, wi) : RSQGC_SideStates.Word(set, fam, wi);
+	}
 	static State SKey(int src, int fam, int type, int after, int dim)
 	{
 		return Mode() > 0 ? RSQGC_SideStatesB.Key(src, fam, type, after, dim) : RSQGC_SideStates.Key(src, fam, type, after, dim);

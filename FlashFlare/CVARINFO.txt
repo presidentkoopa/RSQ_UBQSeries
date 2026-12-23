@@ -38,10 +38,10 @@ nosave int    rsqff_fl_size     = 0;      // Beam Size: 0 Narrow (6/14 deg), 1 M
 nosave int    rsqff_fl_color    = 21;     // Beam Colour (owner 11-06: six): 20 Warm White, 0 White, 21 Pink, 22 Cyan, 23 Amber, 24 Violet (RSQ Miniboss's PALETTE), 98 Random of the six (each switch-on)
 nosave int    rsqff_fl_quality  = 2;      // Beam Quality: the light's reach and its largest pool (a sphere, map units), the cone's layers and dust: 0 Quest (reach 640, pool 192, one-layer cone), 1 PCVR (896, 256, two layers, dust), 2 High (1152, 320, more dust)
 nosave float  rsqff_fl_cone_m   = 4.0;    // Beam Length: the visible cone fades out over this (the light reaches the whole reach)
-nosave bool   rsqff_fl_hot      = false;  // Beam Hotspot: the soft sprite where the beam lands (off: the pool light alone shows it)
+nosave bool   rsqff_fl_hot      = true;   // Beam Hotspot: the soft sprite where the beam lands (off: the pool light alone shows it); on by default since 2026-12-23, cfgver 9 (owner: "i want that FnF shit on by default")
 nosave int    rsqff_fl_style    = 0;      // Light Style: 0 FnF (Beam Size / Colour / Quality), 1 DarkDoomZ (its flashlight's types, rewritten from our lens: ddzlight.zs, zlib)
 nosave int    rsqff_fl_ddz_type = 1;      // DarkDoomZ Type: 0 Incandescent, 1 Halogen (DarkDoomZ's default), 2 LED, 3 Red Filter
-nosave bool   rsqff_fl_cone     = false;  // Show Cone: the visible tapered cone (and its dust); off, the light alone (off by default since 2026-12-15, cfgver 6)
+nosave bool   rsqff_fl_cone     = true;   // Show Cone: the visible tapered cone (and its dust); off, the light alone (off by default 2026-12-15, cfgver 6; ON again 2026-12-23, cfgver 9)
 nosave int    rsqff_fl_weight   = 2;      // Beam Weight (2026-12-15): how far the light trails a fast turn of the hand: 0 Off, 1 Light, 2 Medium, 3 Heavy (a spring's smooth time of 0 / 1.2 / 2 / 3.5 tics)
 nosave int    rsqff_fl_batt     = 1;      // Battery Minutes: minutes of light from full, Ermac's default 3; 0 = never drains (battery.zs)
 nosave int    rsqff_fl_meter    = 2;      // Flashlight Meter (meter.zs): the bulb and bar on the HUD while the light is on: 0 Off, 1 Helmet Only, 2 hand or helmet

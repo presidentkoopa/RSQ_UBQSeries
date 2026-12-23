@@ -1790,7 +1790,7 @@ void SetupMaterial(inout Material material)
 	if (!RF_on) return;
 	@NORMAL@
 	@GUARD@
-	@FULLSKIP@
+	@FULLSKIP@@GORE@
 	vec3 rfl = RF_All(n, onFloor);
 	material.Bright.rgb += rfl + RF_Dark(n, rfl);
 	@TINT@

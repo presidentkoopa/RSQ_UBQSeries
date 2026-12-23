@@ -74,6 +74,8 @@ OptionMenu "RSQGC_Test"
 	StaticText "Cards", 1
 	// tip: Shows Gun Bonsai's level, XP and upgrades below the Weapon card on the watch.
 	Option "Gun Bonsai on Card", "rsqgc_watch_bonsai", "OnOff"
+	// tip: The wrist card's labels (MAG, RESERVE, KILLS) are one piece each instead of a piece a letter. Same letters.
+	Option "Whole-Word Labels", "rsqgc_watch_words", "OnOff"
 	// tip: Puts both guns on the main hand's small card, the off hand's rounds in the small row.
 	Option "Both Guns One Card", "rsqgc_hands", "OnOff"
 	// tip: The small card's colors: Ermac's own or the Wheel's palette.

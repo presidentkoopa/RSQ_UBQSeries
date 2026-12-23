@@ -69,6 +69,7 @@ class RSQWP_Whip : EventHandler
 	double  handSpd[NW];         // the handle tip's recent speed, room units a tic (decays 7% a tic)
 	bool    byWeapon[NW];        // this whip is the RSQWP_WhipWeapon's (weapon.zs): its model holds the handle
 	int     reachTic[NW];        // the Ground Crack's flight (lash.zs): tics left until the thong lands
+	int     reachKind[NW];       // what lands: 1 the Ground Crack's impact, 2 the Forward Lash (lash.zs)
 	Vector3 reachPt[NW];         // and where on the floor it lands (map)
 	double  baseLen[NW];
 	RSQWP_Rope wl[NW * NP];      // the drawn whip: piece 0 the handle, 1..NN the thong
@@ -140,13 +141,30 @@ class RSQWP_Whip : EventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (e.Player < 0 || e.Player >= MAXPLAYERS || !playeringame[e.Player]) return;
-		if (e.Name ~== "rsqwp_hp0" || e.Name ~== "rsqwp_hp1")
+		// BOTH HANDS IN ONE EVENT (work order item 14, 2026-12-23; codereads/Whip.md step 4): each frame sent one event a
+		// hand, and every event is handed to every handler of every mod. One event carries both now: each axis's two
+		// numbers (main hand low, off hand high) at the same 1/256 of a unit, 16 bits each (+-128 units, past any arm's
+		// reach; HP_NONE: that hand had no pose this frame, as when it was not sent).
+		if (e.Name ~== "rsqwp_hp")
 		{
-			int j = e.Player * 2 + (e.Name ~== "rsqwp_hp1" ? 1 : 0);
-			hpRel[j] = (e.Args[0] / 256.0, e.Args[1] / 256.0, e.Args[2] / 256.0);
-			hpTic[j] = level.maptime;
+			for (int hh = 0; hh < 2; hh++)
+			{
+				int x = HpGet(e.Args[0], hh), y = HpGet(e.Args[1], hh), z = HpGet(e.Args[2], hh);
+				if (x == HP_NONE || y == HP_NONE || z == HP_NONE) continue;
+				int j = e.Player * 2 + hh;
+				hpRel[j] = (x / 256.0, y / 256.0, z / 256.0);
+				hpTic[j] = level.maptime;
+			}
 		}
 	}
+
+	const HP_NONE = -32768;
+	static clearscope int HpGet(int packed, int hand)
+	{
+		int v = (hand ? (packed >> 16) : packed) & 0xFFFF;
+		return v >= 0x8000 ? v - 0x10000 : v;
+	}
+	static clearscope int HpPut(int lo, int hi) { return (lo & 0xFFFF) | ((hi & 0xFFFF) << 16); }
 
 	// The whip comes into a hand (weapon.zs Tend): out of the hand coiled, a short tail hanging.
 	void Start(int i, PlayerPawn pmo, int hand)
@@ -155,11 +173,12 @@ class RSQWP_Whip : EventHandler
 		wby[i] = pmo;
 		wstate[i] = ST_OUT;
 		wage[i] = 0;
-		wlen[i] = WhipLen();
+		wlen[i] = WhipLen() * CHAIN_LEN;      // the chain (chain.zs)
 		wext[i] = 1.0;
 		handSpd[i] = 0; reachTic[i] = 0; baseLen[i] = wlen[i];
 		LsReset(i);                           // lash.zs: the hand that drew it is not a swing or a crack
-		lsLast[i] = level.maptime;
+		RealReset(i);                         // real.zs
+		lsLast[i] = level.maptime + (level.maptime < 40 ? 30 : 0);     // the first poses of a level are no swing
 		Vector3 b, d;
 		[b, d] = Handle(i, pmo, hand);
 		hb[i] = b; hd[i] = d;
@@ -223,6 +242,7 @@ class RSQWP_Whip : EventHandler
 		Vector3 b, d;
 		[b, d] = AimHandle(i, pmo, hand);
 		if (!byWeapon[i] || !HandOnHandle(pmo)) return b, d;
+		bool rigHand = TestHand(pmo, hand);      // the test rig's scripted hand, when a test pack brings one (below)
 		// HAND ON THE HANDLE (owner 2026-11-03 19:25: the FBX hand's magazine hold, "assume the hand is set to receive a
 		// vertical cylinder ... the whip handle"): the weapon whip's handle is the one drawn in that grip (MODELDEF
 		// RSQWP_WhipWeapon, tools/gen_whiphand.py), RSQ Saber's hilt line: GRIP_UP above the aim, turned with the
@@ -232,6 +252,7 @@ class RSQWP_Whip : EventHandler
 		double yaw = RSQWP_Util.HandYaw(pmo, hand);
 		double pit = RSQWP_Util.HandPitch(pmo, hand);
 		double rol = hand == 0 ? pmo.AttackRoll : pmo.OffhandRoll;
+		if (rigHand) { int j = TestSlot(pmo, hand); yaw = thYaw[j]; pit = thPitch[j]; rol = thRoll[j]; }
 		Vector3 fw = (cos(pit) * cos(yaw), cos(pit) * sin(yaw), sin(pit));
 		Vector3 flatRight = (sin(yaw), -cos(yaw), 0);
 		Vector3 levelUp = flatRight cross fw;
@@ -241,7 +262,10 @@ class RSQWP_Whip : EventHandler
 		bool leftHanded = vr_control_scheme >= 10;
 		bool physRight = (hand == 0) != leftHanded;
 		Vector3 cardX = physRight ? right * HANDX_SIGN : -right * HANDX_SIGN;   // the engine mirrors the physical left hand
-		double k = (vr_vunits_per_meter) * 0.01;   // cm -> room units
+		hside[i] = -cardX;               // the hand's left: the wrist loop stays square to it (strap.zs)
+		// cm -> room units, at the size the engine draws a held model (vr_weaponScale: the drawn handle's butt moves with
+		// it; Castlevania's fix of 2026-12-21)
+		double k = (vr_vunits_per_meter) * 0.01 * vr_weaponScale;
 		b += (fw * RSQWP_HandFit.BUTT_FWD + upv * RSQWP_HandFit.BUTT_UP + cardX * RSQWP_HandFit.BUTT_X) * k;
 		d = fw * cos(RSQWP_HandFit.GRIP_UP) + upv * sin(RSQWP_HandFit.GRIP_UP);
 		return b, d.Unit();
@@ -254,8 +278,41 @@ class RSQWP_Whip : EventHandler
 		Vector3 b = ToRoom(BodyHand(pmo, hand));
 		double yaw = RSQWP_Util.HandYaw(pmo, hand);
 		double pit = RSQWP_Util.HandPitch(pmo, hand);
+		if (TestHand(pmo, hand)) { int j = TestSlot(pmo, hand); yaw = thYaw[j]; pit = thPitch[j]; }
 		Vector3 d = (cos(pit) * cos(yaw), cos(pit) * sin(yaw), sin(pit));
 		return b, d.Unit();
+	}
+
+	// THE TEST RIG'S HAND (Castlevania, 2026-12-21). The rig that tries this whip with nobody in the headset poses the
+	// controllers once a DRAWN FRAME, and on a loaded machine it draws about two frames for every three tics: the hand the
+	// whip was shown stood still for a tic and then jumped two, which no arm does and which a thong answers with speeds of
+	// its own (measured: Castlevania's vr/WHIP_REAL.md). So a test pack may bring a service whose class name holds
+	// "RSQWP_TestHand" that knows the scripted hand tic for tic: where it is from the player's feet (ahead, left, up: map
+	// units), which way the controller points (yaw from the player's facing, pitch up, degrees) and its roll. The whip
+	// then reads the hand from it, in BodyHand, AimHandle and Handle. NO SUCH SERVICE SHIPS: in a player's game this is
+	// one null check.
+	transient Service testSvc;
+	transient bool testAsked;
+	transient int thAt[NW];
+	transient bool thOk[NW];
+	transient Vector3 thPos[NW];
+	transient double thYaw[NW], thPitch[NW], thRoll[NW];
+	static int TestSlot(PlayerPawn pmo, int hand) { return (pmo.PlayerNumber() * 2 + (hand & 1)) % NW; }
+	bool TestHand(PlayerPawn pmo, int hand)
+	{
+		if (!testAsked) { testAsked = true; testSvc = RSQWP_Lookup.Find("RSQWP_TestHand").Next(); }
+		if (!testSvc || !pmo || !pmo.player) return false;
+		int j = TestSlot(pmo, hand);
+		if (thAt[j] == level.maptime + 1) return thOk[j];
+		thAt[j] = level.maptime + 1;
+		thOk[j] = testSvc.GetInt("have", "", hand, 0, pmo) == 1;
+		if (!thOk[j]) return false;
+		Vector2 f = Actor.AngleToVector(pmo.angle, 1);
+		thPos[j] = pmo.pos + (f * testSvc.GetDouble("ahead", "", hand, 0, pmo) + (-f.y, f.x) * testSvc.GetDouble("left", "", hand, 0, pmo), testSvc.GetDouble("up", "", hand, 0, pmo));
+		thYaw[j] = pmo.angle + testSvc.GetDouble("yaw", "", hand, 0, pmo);
+		thPitch[j] = testSvc.GetDouble("pitch", "", hand, 0, pmo);
+		thRoll[j] = testSvc.GetDouble("roll", "", hand, 0, pmo);
+		return true;
 	}
 
 	// Hand on the Handle (rsqwp_hand_handle, the player's own setting, on by default)
@@ -278,12 +335,49 @@ class RSQWP_Whip : EventHandler
 		msSum += tickMs; msMax = max(msMax, tickMs); msN++;
 		if (msN >= 70)
 		{
-			if (rsqwp_debug == 3) Console.Printf("T_WPWMS t%d mean %.3f max %.3f ms over %d tics (sim %.3f, sweeps %.3f, draw %.3f)", level.maptime, msSum / msN, msMax, msN, msSim / msN, msCol / msN, msDraw / msN);
-			msSum = 0; msMax = 0; msN = 0; msSim = 0; msCol = 0; msDraw = 0;
+			if (rsqwp_debug == 3) Console.Printf("T_WPWMS t%d mean %.3f max %.3f ms over %d tics (sim %.3f, sweeps %.3f, draw %.3f; asleep %d whip-tics)", level.maptime, msSum / msN, msMax, msN, msSim / msN, msCol / msN, msDraw / msN, slpN);
+			if (rsqwp_debug == 3) Console.Printf("T_WPWALL t%d wall traces made %d, skipped %d (no line near the link's move)", level.maptime, nbStatTrace, nbStatSkip);
+			msSum = 0; msMax = 0; msN = 0; msSim = 0; msCol = 0; msDraw = 0; slpN = 0; nbStatTrace = 0; nbStatSkip = 0;
 		}
 	}
 	double msSum, msMax, msSim, msCol, msDraw;
 	int msN;
+
+	// ASLEEP WHEN COILED AND STILL (2026-12-22; design/codereads/Whip.md step 1, the owner's call 1: yes). After 30 quiet
+	// tics the whip is back in its coil with four links hanging, and it still ran the whole simulation (all its
+	// sub-steps), every sweep against walls and things and placed all 26 parts, every tic, to arrive at the picture it
+	// already had. Now, once the coil is at rest, the tip has stopped and the handle has not moved, those four steps (Sim,
+	// Collide, Mend, Draw) are left out: every part stays where it is. Its thinking still runs every tic (Deliberate, the
+	// two moves, Reach, CoilTic), so a wind-up or a swing is seen as before. It wakes the tic the handle moves: faster
+	// than SLEEP_HAND, or SLEEP_DRIFT away from where it fell asleep (the simulation then runs from that pose to the
+	// hand's, as on any tic), or the coil is asked to do anything, or the handle part is to show or hide.
+	// A hand that walks or turns is never asleep: the thong is kept in the map's own space.
+	const SLEEP_SETTLE = 12;      // quiet tics past the reel-in before it may sleep
+	const SLEEP_HAND = 0.05;      // the handle's tip slower than this (units a tic; a held-still hand's tremble)
+	const SLEEP_TIP = 0.05;       // the thong's tip slower than this at its last simulated tic
+	const SLEEP_DRIFT = 0.12;     // handle base and tip within this of where it fell asleep (about 4 mm)
+	transient bool slpHid[NW];    // the handle part was hidden at the last Draw
+	transient int slpN;           // whip-tics asleep (Debug 3's line)
+	transient int slpRest[NW];    // tics in a row the coil has been at rest (the real whip's count: below)
+	bool Asleep(int i, Vector3 b, Vector3 d, double hs)
+	{
+		int o = i * NP;
+		bool hid = byWeapon[i] && wby[i] && HandOnHandle(wby[i]) && !rsqwp_handtest;
+		// THE REAL WHIP (2026-12-23) keeps no quiet count: its trigger is the coil (CoilTic), and quiet stays 0. So it
+		// counts for itself the tics the coil has stood at rest (the trigger let go, the thong gathered), and sleeps
+		// after SLEEP_SETTLE of them under the same other conditions. While it sleeps the crack, the shield and the hum
+		// (real.zs RealTick) and the thong's touch (chain.zs) are left out with the simulation: all of them read a thong
+		// that moves, and this one does not. The twirl's ring of handle directions is still fed (WorldTick2, before this).
+		bool rest = cgoal[i] == COIL_REST && abs(cp[i] - COIL_REST) < 0.001 && abs(cps[i]) < 0.0001;
+		slpRest[i] = rest ? slpRest[i] + 1 : 0;
+		bool settled = realOn ? slpRest[i] >= SLEEP_SETTLE : quiet[i] >= QUIET_TICS + SLEEP_SETTLE;
+		bool ok = wstate[i] != ST_ROLL && !snapDraw[i] && wl[o + NN] && hid == slpHid[i]
+			&& settled && rest && flyTic[i] <= 0 && (!realOn || (!twOn[i] && !spOn[i]))
+			&& tipSpd[i] < SLEEP_TIP && hs < SLEEP_HAND
+			&& (b - hb[i]).Length() < SLEEP_DRIFT && ((b + d * HANDLEN) - (hb[i] + hd[i] * HANDLEN)).Length() < SLEEP_DRIFT;
+		slpHid[i] = hid;
+		return ok;
+	}
 
 	// 2026-11-27 (owner: "what i want is to do a big wide swing ... and if i crack down to the ground", "i want to tone
 	// this thing down"): one whip, one tic. The thong follows the hand (Carry, Deliberate, CoilTic, Sim, Collide, Mend,
@@ -291,6 +385,9 @@ class RSQWP_Whip : EventHandler
 	// The mark, the lock, the wrap, the lasso, the rope, the fetch and the fireballs are gone from here.
 	void WorldTick2()
 	{
+		realOn = rsqwp_real;         // REAL WHIP, the one switch (real.zs): on, the thong is the weapon; off, the moves are read off the hand
+		if (level.maptime % 35 == 3) ShotsTidy();     // the monsters' shots the shield knows of (real.zs): the dead ones out
+		SlowTick();                  // a perfect crack's moment of slow motion (real.zs)
 		// the whip weapon is in every player's slot 1 while RSQ Whip is on (no console needed)
 		if (level.maptime % 35 == 1 && rsqwp_on && rsqwp_whip_weapon)
 			for (int pn = 0; pn < MAXPLAYERS; pn++)
@@ -324,6 +421,8 @@ class RSQWP_Whip : EventHandler
 			int hand = i & 1;
 			int pn = i / 2;
 			wage[i]++;
+			baseLen[i] = WhipLen() * CHAIN_LEN;
+			if (reachTic[i] <= 0 && wlen[i] < baseLen[i]) wlen[i] = min(baseLen[i], wlen[i] + 8.0);     // back to its length after a blow's flight (chain.zs Fly)
 			Carry(i, pmo, frameTurn[pn]);
 			if (wstate[i] == ST_ROLL && cp[i] >= NN - 0.001) { Halt(i); continue; }
 			Vector3 b, d;
@@ -350,10 +449,16 @@ class RSQWP_Whip : EventHandler
 			double hs = ((aimB + aimD * HANDLEN) - (ab[i] + ad[i] * HANDLEN)).Length();
 			ab[i] = aimB; ad[i] = aimD;
 			handSpd[i] = max(handSpd[i] * 0.93, hs);
-			Deliberate(i, pmo, hand, aimD, hs);
-			LashTick(i, pmo, hand);       // THE TWO MOVES (lash.zs): the Wide Swing, the Ground Crack
-			Reach(i, pmo, hand);          // a Ground Crack's thong on its way to the floor
+			// THE REAL WHIP'S TWIRL (real.zs): the wrist circling stiffens the thong so it goes round with the handle, and
+			// then it is no wind-up
+			if (realOn && Twirl(i, d)) { windTics[i] = 0; swinging[i] = false; released[i] = false; stiff[i] = min(1.0, stiff[i] + TW_RAMP); }
+			else Deliberate(i, pmo, hand, aimD, hs);
+			if (realOn) RealTrig(i, pmo, hand);   // the trigger: held, the thong runs out; let go, it gathers (real.zs)
+			LashTick(i, pmo, hand);       // Real Whip off, THE MOVES (lash.zs): the Wide Swing, the Forward Lash, the Ground Crack
+			Reach(i, pmo, hand);          // a Ground Crack's or a Forward Lash's thong on its way
 			CoilTic(i, hs);
+			StrapTick(i, pmo, b, d);      // the wrist loop under the pommel swings (strap.zs); asleep or not
+			if (Asleep(i, b, d, hs)) { slpN++; continue; }
 			Vector3 peakAt, peakVel;
 			double tA = MSTimeF();
 			[peakAt, peakVel] = Sim(i, hb[i], hd[i], b, d);
@@ -363,6 +468,9 @@ class RSQWP_Whip : EventHandler
 			Collide(i, pmo, hand);
 			msCol += MSTimeF() - tA;
 			Mend(i, pmo, b, d);
+			Fly(i);                       // a lash or a ground crack rolls out to where it lands (chain.zs)
+			if (realOn) RealTick(i, pmo, hand, peakAt, peakVel);   // the crack, the shield, the hum (real.zs)
+			Touch(i, pmo, hand);          // whatever the thong itself runs into (chain.zs)
 			tA = MSTimeF();
 			Draw(i);
 			msDraw += MSTimeF() - tA;
@@ -376,7 +484,7 @@ class RSQWP_Whip : EventHandler
 	// rendered frame from the INTERPOLATED eye, view bob included (hw_openxrdevice.cpp: CenterEyePos.Z + the
 	// controller's height); input.zs found the same for climbing. So the machine with the hands measures each frame
 	// the controller against that same frame's eye (RenderEvent.ViewPos: height) and against the pawn (flat), and
-	// sends it (rsqwp_hp0 / rsqwp_hp1, 1/256 unit); the whip puts it back on the pawn and its steady eye height
+	// sends it (rsqwp_hp, both hands in one event, 1/256 unit); the whip puts it back on the pawn and its steady eye height
 	// (SteadyEye: no bob, no step dip, no interpolation). Without a fresh one (2 tics), the engine's pose as before.
 	Vector3 hpRel[NW];
 	int     hpTic[NW];
@@ -393,6 +501,7 @@ class RSQWP_Whip : EventHandler
 	Vector3 BodyHand(PlayerPawn pmo, int hand)
 	{
 		if (!pmo || !pmo.player) return RSQWP_Util.HandPos(pmo, hand);
+		if (TestHand(pmo, hand)) return thPos[TestSlot(pmo, hand)];     // the test rig's scripted hand (AimHandle)
 		int j = pmo.PlayerNumber() * 2 + (hand & 1);
 		if (level.maptime - hpTic[j] > 2 || !RSQWP_Util.PoseGood(pmo, hand)) return RSQWP_Util.HandPos(pmo, hand);
 		return pmo.pos + (hpRel[j].x, hpRel[j].y, SteadyEye(pmo) + hpRel[j].z);
@@ -406,6 +515,10 @@ class RSQWP_Whip : EventHandler
 		int pn = consoleplayer;
 		if (wstate[pn * 2] == ST_IDLE && wstate[pn * 2 + 1] == ST_IDLE) return;
 		if (mo.AttackPos == mo.OffhandPos) return;      // the collapsed pose (a menu, a save): never a hand
+		int px[2];
+		int py[2];
+		int pz[2];
+		bool any = false;
 		for (int hand = 0; hand < 2; hand++)
 		{
 			Vector3 h = hand == 0 ? mo.AttackPos : mo.OffhandPos;
@@ -415,9 +528,14 @@ class RSQWP_Whip : EventHandler
 			// hung the hand on, as the series' HandSync does since 264493242. OpenXR (Quest): the pawn's X/Y as before.
 			Vector3 ref = OpenVR() ? e.ViewPos : (mo.pos.x, mo.pos.y, e.ViewPos.z);
 			Vector3 rel = h - ref;
-			if (abs(rel.x) > 200 || abs(rel.y) > 200 || abs(rel.z) > 200) continue;
-			EventHandler.SendNetworkEvent(hand ? "rsqwp_hp1" : "rsqwp_hp0", int(rel.x * 256), int(rel.y * 256), int(rel.z * 256));
+			int x = int(rel.x * 256), y = int(rel.y * 256), z = int(rel.z * 256);
+			// (it was 200 units: both are past any arm's reach, and a hand that far is not a hand)
+			if (abs(x) > 32767 || abs(y) > 32767 || abs(z) > 32767) { px[hand] = HP_NONE; py[hand] = HP_NONE; pz[hand] = HP_NONE; continue; }
+			px[hand] = x; py[hand] = y; pz[hand] = z;
+			any = true;
 		}
+		// both hands in one event (NetworkProcess has the why)
+		if (any) EventHandler.SendNetworkEvent("rsqwp_hp", HpPut(px[0], px[1]), HpPut(py[0], py[1]), HpPut(pz[0], pz[1]));
 	}
 
 	// QuestZDoom 17.3's VR_OPENVR (hw_vrmodes.h): PCVR through SteamVR
@@ -614,6 +732,9 @@ class RSQWP_Whip : EventHandler
 		bool attack = windTics[i] >= WIND_TICS || swinging[i] || (stiff[i] > 0.01 && !released[i]);
 		bool busy = reachTic[i] > 0;
 		if (wstate[i] == ST_ROLL) cgoal[i] = NN;
+		// THE REAL WHIP (real.zs): the trigger is the coil. Held, all of it runs out; let go, it gathers back to the coil
+		// it rests in. Nothing else pays it out or reels it in.
+		else if (realOn) { cgoal[i] = rlTrig[i] ? 0.0 : double(COIL_REST); quiet[i] = 0; }
 		else if (attack || busy) { cgoal[i] = 0; quiet[i] = 0; }
 		else
 		{
@@ -658,6 +779,7 @@ class RSQWP_Whip : EventHandler
 			flo[o + k] = -1e9; cei[o + k] = 1e9; wln[o + k] = null;
 		}
 		segWas[i] = seg;
+		RealQuiet(i, 4);             // real.zs: a thong just laid out makes no crack and no shield
 	}
 
 	// ---- the deliberate attack ---------------------------------------------------------------------------------
@@ -666,6 +788,8 @@ class RSQWP_Whip : EventHandler
 	const WIND_AHEAD = 0.35;     // ... and pointing no further ahead than this (cos to the body's facing): up and back
 	const WIND_EYE = 14.0;       // ... with the hand no lower than this under the eyes (map units, ~40 cm): the shoulder
 	const WIND_TICS = 2;         // held this long, the thong stiffens
+	const WIND_SIDE = -0.25;     // (Real Whip) or pointing this far behind the body's facing (cos: 105 degrees round and more) ...
+	const WIND_SIDE_EYE = 24.0;  // ... with the hand no lower than this under the eyes (map units, ~70 cm)
 	const WIND_RAMP = 0.12;      // stiffness gained a tic while wound up (the thong rises behind you over ~8 tics)
 	const SWING_GO = 2.5;        // the handle's tip this fast (room units a tic) after a wind-up: the swing
 	const SWING_WAIT = 10;       // a swing must start within this many tics of leaving the wind-up
@@ -691,6 +815,9 @@ class RSQWP_Whip : EventHandler
 		double eye = pmo.pos.z + (pmo.player ? SteadyEye(pmo) : pmo.Height * 0.8);
 		Vector2 fwd = Actor.AngleToVector(pmo.angle, 1);
 		bool wound = d.z >= WIND_UP && (d.xy dot fwd) <= WIND_AHEAD && hp.z >= eye - WIND_EYE;
+		// THE REAL WHIP (real.zs): cocked back to the SIDE is a wind-up too -- the controller pointing behind the body at any
+		// height, the hand not hanging -- so a sidearm swing across the front throws the thong the way the overhand does
+		if (realOn && !wound) wound = (d.xy dot fwd) <= WIND_SIDE && hp.z >= eye - WIND_SIDE_EYE;
 		if (wound)
 		{
 			windTics[i]++;
@@ -988,7 +1115,7 @@ class RSQWP_Whip : EventHandler
 		Vector3 pa = wp[o];
 		double cpPrev = cp0;
 		Vector3 pE = cp0 > 0 ? CoilAt(cp0, pa, h0, seg, cs, coilSz) : pa;   // the coil's end a sub-step ago
-		double best = -1;
+		double best = -1, endSp = 0, sumSp = 0;
 		Vector3 bestAt = ToMap(wp[o + NN]), bestVel = (0, 0, 0);
 		for (int s = 1; s <= SUB; s++)
 		{
@@ -1145,7 +1272,9 @@ class RSQWP_Whip : EventHandler
 			Vector3 tv = (wp[o + NN] - wq[o + NN]) * SUB;
 			double sp = tv.Length();
 			if (sp > best) { best = sp; bestAt = ToMap(wp[o + NN]); bestVel = tv; }
+			endSp = sp; sumSp += sp;
 		}
+		tipEnd[i] = endSp; tipMean[i] = sumSp / SUB;     // real.zs: has the tip passed its fastest, and was that one sub-step's jolt
 		cp[i] = cpEnd;
 		fb[i] = B; fv[i] = BV; fd[i] = D; fdv[i] = DV;
 		// never a broken number: a NaN anywhere (it cannot come from the model; belt and braces) lays the whip out again
@@ -1186,6 +1315,49 @@ class RSQWP_Whip : EventHandler
 	// Floors, ceilings and walls, swept from where each link was at the start of the tic. The coil's links are the
 	// handle's (held in the hand): not swept. 2026-11-27 (owner: "exactly" two moves, "i want to tone this thing down"):
 	// the thong meets no thing any more -- no sting on what it passes through, no edge to catch.
+	// WALLS BY NEIGHBORHOOD (work order item 14, 2026-12-23; codereads/Whip.md step 2: "gather the lines near the whip once
+	// a tic, skip the traces if there are none"). Every free link that moved traced its own move against the map, up to
+	// 25 traces a tic, in the open too. A wall trace can only stop at a wall line its move crosses (floors and ceilings
+	// it crosses are passed over below, and it sees no actors), so the map's lines round this tic's whole whip are
+	// gathered once (the box of every free link's move, a unit wider each way), and a link is traced only when its own
+	// move's box touches one of their boxes. No line near: no trace, and the same result the trace would have given.
+	transient Array<double> nbL, nbR, nbB, nbT;     // the gathered lines' boxes (left, right, bottom, top)
+	transient int nbStatSkip, nbStatTrace;          // traces skipped and made (Debug 3's line)
+	private void WallsNear(int o, int kc)
+	{
+		nbL.Clear(); nbR.Clear(); nbB.Clear(); nbT.Clear();
+		double x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30, z0 = 1e30;
+		for (int k = kc + 1; k < NP; k++)
+		{
+			Vector3 m = ToMap(wp[o + k]);
+			Vector3 m0 = wt[o + k];
+			x0 = min(x0, min(m.x, m0.x)); x1 = max(x1, max(m.x, m0.x));
+			y0 = min(y0, min(m.y, m0.y)); y1 = max(y1, max(m.y, m0.y));
+			z0 = min(z0, min(m.z, m0.z));
+		}
+		if (x1 < x0) return;
+		x0 -= 1.0; y0 -= 1.0; x1 += 1.0; y1 += 1.0;
+		double r = max(x1 - x0, y1 - y0) * 0.5;
+		let it = BlockLinesIterator.CreateFromPos(((x0 + x1) * 0.5, (y0 + y1) * 0.5, z0), 1.0, r);
+		while (it.Next())
+		{
+			Line l = it.CurLine;
+			double lx0 = min(l.v1.p.x, l.v2.p.x), lx1 = max(l.v1.p.x, l.v2.p.x);
+			double ly0 = min(l.v1.p.y, l.v2.p.y), ly1 = max(l.v1.p.y, l.v2.p.y);
+			if (lx1 < x0 || lx0 > x1 || ly1 < y0 || ly0 > y1) continue;
+			nbL.Push(lx0); nbR.Push(lx1); nbB.Push(ly0); nbT.Push(ly1);
+		}
+	}
+	private bool WallNearMove(Vector3 a, Vector3 b)
+	{
+		int n = nbL.Size();
+		if (n == 0) return false;
+		double x0 = min(a.x, b.x) - 1.0, x1 = max(a.x, b.x) + 1.0, y0 = min(a.y, b.y) - 1.0, y1 = max(a.y, b.y) + 1.0;
+		for (int q = 0; q < n; q++)
+			if (!(nbR[q] < x0 || nbL[q] > x1 || nbT[q] < y0 || nbB[q] > y1)) return true;
+		return false;
+	}
+
 	bool Collide(int i, PlayerPawn pmo, int hand)
 	{
 		int o = i * NP;
@@ -1194,6 +1366,7 @@ class RSQWP_Whip : EventHandler
 		int nStop = 0;
 		int kc = int(cp[i]);
 		for (int k = 0; k < NP; k++) stopped[k] = k <= kc;
+		WallsNear(o, kc);
 		for (int k = kc + 1; k < NP; k++)
 		{
 			Vector3 m = ToMap(wp[o + k]);
@@ -1201,8 +1374,10 @@ class RSQWP_Whip : EventHandler
 			WallClear(o + k, m);
 			Vector3 mv = m - m0;
 			double ml = mv.Length();
-			if (ml > 0.5)
+			if (ml > 0.5 && !WallNearMove(m0, m)) nbStatSkip++;
+			else if (ml > 0.5)
 			{
+				nbStatTrace++;
 				Vector3 dir = mv / ml;
 				bool any = tr.Trace(m0, level.PointInSector(m0.xy), dir, ml + 0.5, 0, RSQWP_Tracer.WALLMASK, true, pmo);
 				// a floor or a ceiling crossed: the sub-steps already met it (flo/cei) and the clamp below puts the link on
@@ -1302,7 +1477,8 @@ class RSQWP_Whip : EventHandler
 		}
 		reachTic[i]--;
 		if (reachTic[i] > 0) return;
-		GroundImpact(i, pmo, hand, reachPt[i]);
+		if (reachKind[i] == 2) LashImpact(i, pmo, hand, reachPt[i]);
+		else GroundImpact(i, pmo, hand, reachPt[i]);
 	}
 
 	// An EDGE, not a flat wall (Mend's Graze reads it: a link only bent round a lip or a lintel is left alone). A
@@ -1371,41 +1547,7 @@ class RSQWP_Whip : EventHandler
 		q.feels = pmo; q.left = !right; q.amp = amp; q.total = tics; q.tleft = tics;
 	}
 
-	// The handle and the plaited thong: core's rope tube (rsqrope.md3) in the whip's skins,
-	// tapering from the handle to the popper.
-	void Draw(int i)
-	{
-		int o = i * NP;
-		double w0 = rsqwp_rope_width * 1.15;
-		Vector3 base = ToMap(hb[i]);
-		for (int k = 0; k < NP; k++)
-		{
-			Vector3 pa = k == 0 ? base : ToMap(wp[o + k - 1]);
-			Vector3 pb = ToMap(wp[o + k]);
-			double w = k == 0 ? 0.69 * 1.7 : w0 * max(0.18, 1.0 - 0.8 * (k - 1.0) / NN);   // the handle keeps its size whatever the thong's thickness
-			RSQWP_Rope r = wl[o + k];
-			bool fresh = false;
-			if (!r)
-			{
-				r = RSQWP_Rope(Actor.Spawn(k == 0 ? "RSQWP_WhipHandle" : "RSQWP_WhipLink", pa, NO_REPLACE));
-				wl[o + k] = r;
-				fresh = true;
-			}
-			if (!r) continue;
-			// HAND ON THE HANDLE: the weapon's own model draws the handle in the hand (no lag against the hand); this
-			// world piece stays hidden, the thong starts at its tip all the same
-			r.bINVISIBLE = k == 0 && byWeapon[i] && wby[i] && HandOnHandle(wby[i]) && !rsqwp_handtest;
-			if (!fresh) r.SetOrigin(pa, !snapDraw[i]);     // a snap (Seat, a re-laid thong): no smear from where it was
-			Vector3 room = ToRoom(pb - pa);
-			double l = room.Length();
-			if (l < 0.01) { r.scale = (w, 0.001); if (fresh || snapDraw[i]) r.ClearInterpolation(); continue; }
-			r.angle = atan2(room.y, room.x);
-			r.pitch = -atan2(room.z, room.xy.Length()) + 90;
-			r.scale = (w, l / RSQWP_Rope.ROPE_L);
-			if (fresh || snapDraw[i]) r.ClearInterpolation();
-		}
-		snapDraw[i] = false;
-	}
+	// (the handle, the chain and the morning star are drawn by chain.zs Draw)
 
 	void Halt(int i)
 	{
@@ -1415,20 +1557,26 @@ class RSQWP_Whip : EventHandler
 		reachTic[i] = 0;
 		stiff[i] = 0; swinging[i] = false; windTics[i] = 0; stuckTics[i] = 0; bodyHad[i] = false;
 		LsReset(i);
+		RealReset(i);
+		flyTic[i] = 0;
 		for (int k = 0; k < NP; k++)
 		{
 			if (wl[i * NP + k]) wl[i * NP + k].Destroy();
 			wl[i * NP + k] = null;
 		}
+		if (star[i]) star[i].Destroy();
+		star[i] = null;
+		StrapDrop(i);
 	}
 
 	override void WorldUnloaded(WorldEvent e)
 	{
 		for (int i = 0; i < NW; i++) if (wstate[i] != ST_IDLE) Halt(i);
+		SlowEnd();                   // real.zs: never leave a level with the world held
 	}
 }
 
-// The thong's pieces and the handle: core's rope tube with the whip's skins (MODELDEF).
+// The thong's pieces and the handle: since 2026-12-23 Castlevania's chain piece and its handle (MODELDEF, chain.zs).
 // Subclasses of RSQWP_Rope, so every tracer that skips the rope skips the whip.
 class RSQWP_WhipLink : RSQWP_Rope {}
 class RSQWP_WhipHandle : RSQWP_Rope {}

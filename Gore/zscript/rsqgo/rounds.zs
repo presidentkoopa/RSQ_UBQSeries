@@ -489,10 +489,28 @@ extend class RSQGO_Manager
 		// ---- lines a projectile sets off by crossing
 		if (!rdCrossBuilt) RdBuildCross();
 		Vector3 to = r.pos + ext;
-		for (int i = 0; i < rdCross.Size(); i++)
-			if (RdCrosses(r.pos.xy, to.xy, rdCross[i])) return true;
+		int nc = rdCross.Size();
+		if (nc <= RD_CROSS_WALK)
+		{
+			for (int i = 0; i < nc; i++)
+				if (RdCrosses(r.pos.xy, to.xy, rdCross[i])) return true;
+			return false;
+		}
+		// TRIGGER LINES NEAR THE BULLET ONLY (2026-12-22, design/codereads/Optimization.md step 3): a map with many such
+		// lines had every bullet walk the whole list every tic. Past RD_CROSS_WALK lines the engine's own block search
+		// hands over the lines of the blocks this tic's step touches, and only those that are on the list (rdCrossHas)
+		// are tested, by the same test: the same answer. A short list is still walked, which is the cheaper way then.
+		Vector3 stepMid = r.pos + ext * 0.5;
+		double rad = max(abs(ext.x), abs(ext.y)) * 0.52 + 2.0;     // the step's box, and the test's own 1 % at each end
+		let bl = BlockLinesIterator.CreateFromPos(stepMid, r.height, rad);
+		while (bl.Next())
+		{
+			Line l = bl.CurLine;
+			if (l && rdCrossHas.CheckKey(l.Index()) && RdCrosses(r.pos.xy, to.xy, l)) return true;
+		}
 		return false;
 	}
+	const RD_CROSS_WALK = 32;      // up to this many trigger lines on the map: walk the list
 
 	// segment p .. p + d against an axis-aligned box (slab test)
 	static bool RdSegBox(Vector3 p, Vector3 d, Vector3 lo, Vector3 hi)
@@ -631,6 +649,9 @@ extend class RSQGO_Manager
 // "it crashes when we don't load BD"). A MODELDEF block for a class that is not loaded stops the engine, so Brutal Doom's
 // tracers get our mesh as they spawn instead: A_ChangeModel naming our own definition (MODELDEF.rounds), the same mesh,
 // scale and frame their blocks had. One cached name lookup a spawn; without Brutal Doom no name ever matches.
+// (work order item 10, 2026-12-23: the spawns are no longer told to this handler. The manager's one spawn hook asks one
+// table for the upkeep and for this look, upkeep.zs SpawnAns, and gives the mesh itself. The class stays, with its
+// names, because a save made before holds it; it is off MAPINFO's list and hears nothing.)
 class RSQGO_RoundHMG : Actor     // holds MODELDEF.rounds' heavy machine gun round; never spawned. Its state names the sprite MG74
 {                                // (Brutal Doom's), so MODELDEF finds the sprite even when Brutal Doom is not loaded
 	States { Spawn: MG74 A -1; Stop; }
@@ -640,37 +661,20 @@ class RSQGO_TracerLook : EventHandler
 {
 	// Brutal Doom's tracer classes and the definition each draws with: 1 RSQGO_RoundM, 2 RSQGO_RoundMS (its 1/3-size
 	// strong round), 3 RSQGO_RoundHMG
-	static const String NAMES[] = { "MonsterTracer", "MonsterMinigunTracer", "MonsterMinigunTracer_SlaughterFest",
-		"ShotgunguyTracer", "ShotgunguyTracer_SlaughterFest", "ZombieManTracer", "ZombieManTracer_SlaughterFest",
-		"MarineTracer", "MastermindTracer", "DecorativeTracer", "MarineStrongTracer", "HeavyMachinegunProjectile" };
-	static const int KINDS[] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3 };
-	private transient Map<Name, int> kind;
-	private transient bool built, none;
-
-	// no Brutal Doom, no tracers: off the list, so the spawns are not told to it (manager.zs RSQGO_Take)
-	override void WorldLoaded(WorldEvent e)
+	// (the two lists stand inside the function: a list declared in the class itself is not known to a function of it on
+	// QuestZDoom 17.3, "Unknown identifier": rig, 2026-12-23)
+	// the look of a class: 0 not a tracer of Brutal Doom's. Asked once a class name (upkeep.zs SpawnAns).
+	static int KindOf(Name n)
 	{
-		String n = "MonsterTracer";
-		Class<Actor> c = n;
-		if (!c) Destroy();
-	}
-
-	override void WorldThingSpawned(WorldEvent e)
-	{
-		if (none) return;
-		let a = e.Thing;
-		if (!a) return;
-		if (!built)
+		static const String NAMES[] = { "MonsterTracer", "MonsterMinigunTracer", "MonsterMinigunTracer_SlaughterFest",
+			"ShotgunguyTracer", "ShotgunguyTracer_SlaughterFest", "ZombieManTracer", "ZombieManTracer_SlaughterFest",
+			"MarineTracer", "MastermindTracer", "DecorativeTracer", "MarineStrongTracer", "HeavyMachinegunProjectile" };
+		static const int KINDS[] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3 };
+		for (int i = 0; i < NAMES.Size(); i++)
 		{
-			built = true;
-			String n = "MonsterTracer";     // 2026-12-22: no Brutal Doom, no tracers: nothing to ask on every spawn
-			Class<Actor> c = n;
-			if (!c) { none = true; return; }
-			for (int i = 0; i < NAMES.Size(); i++) kind.Insert(NAMES[i], KINDS[i]);
+			Name t = NAMES[i];
+			if (t == n) return KINDS[i];
 		}
-		int k = kind.GetIfExists(a.GetClassName());
-		if (k == 1) a.A_ChangeModel('RSQGO_RoundM');
-		else if (k == 2) a.A_ChangeModel('RSQGO_RoundMS');
-		else if (k == 3) a.A_ChangeModel('RSQGO_RoundHMG');
+		return 0;
 	}
 }

@@ -1,0 +1,78 @@
+// The crane, forged (tools/arcade/forge/crane.py)
+Model RSQAS_PropCrane
+{
+	Path "models/rsqas"
+	Model 0 "crane.md3"
+	Skin 0 "crane.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropBeam
+{
+	Path "models/rsqas"
+	Model 0 "crane_beam.md3"
+	Skin 0 "crane.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropTrolley
+{
+	Path "models/rsqas"
+	Model 0 "crane_trolley.md3"
+	Skin 0 "crane.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropStick
+{
+	Path "models/rsqas"
+	Model 0 "crane_stick.md3"
+	Skin 0 "crane.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropButton
+{
+	Path "models/rsqas"
+	Model 0 "crane_button.md3"
+	SurfaceSkin 0 0 "crane.jpg"
+	SurfaceSkin 0 1 "crane_lens_red.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropButton2
+{
+	Path "models/rsqas"
+	Model 0 "crane_button.md3"
+	SurfaceSkin 0 0 "crane.jpg"
+	SurfaceSkin 0 1 "crane_lens_cyan.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropCable
+{
+	Path "models/rsqas"
+	Model 0 "crane_cable.md3"
+	Skin 0 "crane.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropGlass
+{
+	Path "models/rsqas"
+	Model 0 "crane_glass.md3"
+	Skin 0 "crane_glass.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropClaw
+{
+	Path "models/rsqas"
+	Model 0 "crane_claw.md3"
+	Skin 0 "crane.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+}

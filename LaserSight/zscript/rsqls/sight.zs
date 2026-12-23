@@ -48,25 +48,23 @@ class RSQLS_Glow : RSQLS_Spot
 	States { Spawn: RSLG A -1 Bright; Stop; }
 }
 
-// PHASE 3 pieces. A dot along a thrown weapon's arc; the spread ring (RSLR, a
-// thin circle at 0.9 of the sprite's radius); the range readout's glyphs (RSQLS_ReadoutGlyph, below).
-class RSQLS_ArcDot : RSQLS_Spot {}
-// THE BEAM ALONG THE ARC (owner 2026-11-06, BUGS_1.0 #38): one segment of the beam bent along a thrown weapon's arc, a
-// crossed-quad model (MODELDEF RSQLS_ArcSeg, tools/gen_assets.py) laid from one point of the arc to the next
+// THE ARC AND THE SPREAD RING ARE GONE (owner 2026-12-23 01:22 EST: "i've never seen the arc or spread ring they can both
+// go"), and the learner that watched every shot for them (learn.zs, RSQLS_Learn). These three classes stay under their
+// names only because a save made with the arc or the ring switched on holds some: one loaded from such a save removes
+// itself on its first tic.
+class RSQLS_ArcDot : RSQLS_Spot { override void Tick() { Destroy(); } }
+// (2026-12-23, owner: "Yes, delete them": the arc's model, its skin, its blank sprite and the ring's picture are out of the pack, and the arc's
+// MODELDEF block with them; the stubs draw nothing)
 class RSQLS_ArcSeg : Actor
 {
-	Default
-	{
-		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP
-		+BRIGHT
-		RenderStyle "Add";
-		Radius 1; Height 1;
-	}
-	States { Spawn: RSLV A -1 Bright; Stop; }
+	Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTONAUTOMAP +BRIGHT RenderStyle "Add"; Radius 1; Height 1; }
+	States { Spawn: TNT1 A -1; Stop; }
+	override void Tick() { Destroy(); }
 }
 class RSQLS_Ring : RSQLS_Spot
 {
-	States { Spawn: RSLR A -1 Bright; Stop; }
+	States { Spawn: TNT1 A -1; Stop; }
+	override void Tick() { Destroy(); }
 }
 // THE RANGE READOUT's glyph (owner 11-10: "Redo it as glyphs"): one character, a billboard whose picture is set
 // through picnum (graphics/rsqls/RSLNnnn, tools/gen_readout_glyphs.py), drawn AddShaded in the dot's colour. The
@@ -134,8 +132,7 @@ class RSQLS_Sight : EventHandler
 	transient int beamMask;   // the same, beam only
 	// The line each hand's beam was drawn on this tic (its muzzle and barrel, from the held model), for RSQ Wheel's
 	// card pick (owner 11-05: "use the gun's laser sight to select from the wheel"; RSQ Wheel reads it through
-	// RSQLS_SightService "laser.line"). Valid while beamMask has the hand; a beam bent along a grenade arc gives the
-	// line it leaves the muzzle on.
+	// RSQLS_SightService "laser.line"). Valid while beamMask has the hand.
 	transient Vector3 lineAt[2], lineDir[2];
 	// A RELOAD OR A SWITCH (owner 11-10: "hide it until ready again"). The beam's kept pose (above) is for the frames
 	// between shots (11-09: "PCVR laser sight disappears between shots. not good."), so it holds for a second after
@@ -332,21 +329,6 @@ class RSQLS_Sight : EventHandler
 	private int   lightRadius[2];
 	private bool  lightOn[2];
 
-	// ---- phase 3 ------------------------------------------------------------
-	const ARC_N = 24;          // dots along a thrown weapon's arc, per hand
-	const ARC_TICS = 140;      // the longest flight simulated: four seconds
-	const RING_PX = 28.8;      // RSLR's ring radius in pixels (0.9 x 32)
-	private Actor arcDot[48];  // ARC_N per hand
-	private bool  arcShown[2];
-	const SEG_N = 64;          // the most segments of the beam bent along an arc, per hand
-	const SEG_LEN = 8.0;       // map units a segment covers at most (shorter arcs: fewer segments)
-	// 2026-12-12 code read: the most segments actually laid, per hand. Up to 64 crossed-quad rods moved (sector relink) and
-	// drawn every tic per hand was a large share of the cost of a held grenade launcher; past 32 a long arc just gets
-	// longer segments. SEG_N stays 64 so arcSeg's slots (saved with the handler) keep their layout.
-	const SEG_USE = 32;
-	private Actor arcSeg[128]; // SEG_N per hand
-	private bool  segShown[2];
-	private Actor ring[2];
 	// THE RANGE READOUT: READ_N characters, READ_LAYERS actors each, spawned once (the first time it shows) and moved.
 	const READ_N = 8;
 	const READ_LAYERS = 2;     // two on the same spot: AddShaded draws by brightness (RSQ Score's wrist, rig 11-01)
@@ -354,11 +336,6 @@ class RSQLS_Sight : EventHandler
 	private bool  readShown;
 	private transient TextureID readTex[128];   // by ASCII code: RSLNnnn
 	private transient bool readTexFound;
-	// The simulated path (no dynamic arrays of vectors on 4.12-4.14: three of doubles).
-	private transient Array<double> arcX, arcY, arcZ;
-	private void ArcClear() { arcX.Clear(); arcY.Clear(); arcZ.Clear(); }
-	private void ArcPush(Vector3 v) { arcX.Push(v.x); arcY.Push(v.y); arcZ.Push(v.z); }
-	private Vector3 ArcAt(int i) { return (arcX[i], arcY[i], arcZ[i]); }
 	// Brutal Doom's bore muzzle (RSQLS_BDBore.Muzzle) for the gun class each hand last held (performance, 2026-11-27).
 	// Muzzle(w) answers by the gun's class alone and cost dozens of string compares and by-name class lookups a hand, every
 	// tic; it is read again only when the class changes. Transient: a loaded game starts with none and reads it afresh.
@@ -402,17 +379,6 @@ class RSQLS_Sight : EventHandler
 		a.bINVISIBLE = false;
 	}
 
-	// 2026-12-12 code read: the arc's dots and segments were moved (SetOrigin, a sector relink each) every tic even with the
-	// gun held still. A shown one that would move less than a quarter unit (under a centimetre) is left where it is.
-	private static void PutNear(Actor a, bool wasShown, Vector3 pos)
-	{
-		if (wasShown && !a.bINVISIBLE)
-		{
-			Vector3 d = pos - a.pos;
-			if (d dot d < 0.0625) return;
-		}
-		Put(a, wasShown, pos);
-	}
 
 	private static void Hide(Actor a) { if (a) a.bINVISIBLE = true; }
 
@@ -433,19 +399,7 @@ class RSQLS_Sight : EventHandler
 		spotShown[h] = false;
 		hitPrimed[h] = false;
 	}
-	private void HideArc(int h)
-	{
-		if (!arcShown[h]) return;
-		for (int i = 0; i < ARC_N; i++) Hide(arcDot[h * ARC_N + i]);
-		arcShown[h] = false;
-	}
-	private void HideArcBeam(int h)
-	{
-		if (!segShown[h]) return;
-		for (int i = 0; i < SEG_N; i++) Hide(arcSeg[h * SEG_N + i]);
-		segShown[h] = false;
-	}
-	private void HideHand(int h) { HideBeam(h); HideSpot(h); HideArc(h); HideArcBeam(h); Hide(ring[h]); rangeM[h] = 0; muzzlePrimed[h] = false; }
+	private void HideHand(int h) { HideBeam(h); HideSpot(h); rangeM[h] = 0; muzzlePrimed[h] = false; }
 
 	// ---- the watch check, read by name -------------------------------------------
 	// RSQ Gun Cards' watch check (RSQGC_GCopyService "inspect": 0 not, 2 checked), the reader the watch card is shown
@@ -481,7 +435,7 @@ class RSQLS_Sight : EventHandler
 		// RSQ Monsters' are pickups), and a rod laid parallel to the gun's beam is one built for a gun placement. How such
 		// a pair comes to be drawn on the gun hand during the check was not found (read only, not run). So while EITHER
 		// hand's watch check is met, every laser layer of both hands goes (HideHand: SetPsprite null on the beam layer,
-		// the dot, arc, ring, readout), whatever drew it; lowering the wrist brings them back.
+		// the dot, readout), whatever drew it; lowering the wrist brings them back.
 		// Code only, not shown.
 		// BUT NOT A GUN HELD ON ITS SIDE AND AIMED (owner 2026-11-12 14:11: "turn on lasers when holding the gun 'gangsta
 		// style' even when two handing the gun"): a gun rolled over reads as that wrist's watch check, and the laser went
@@ -644,13 +598,12 @@ class RSQLS_Sight : EventHandler
 			if (!spot[h] || !glow[h]) continue;
 			DrawHand(h, pmo, p, wantBeam, wantDot);
 			// What actually drew (review, 10-26): a dot-only laser that hits nothing is no light.
-			// a beam bent along a grenade arc is a beam too (check 11-16 LS10: Distance Grab and the Wheel ask "laser.beam")
-			if (beamShown[h] || segShown[h] || spotShown[h]) liveMask |= 1 << h;
-			if (beamShown[h] || segShown[h]) beamMask |= 1 << h;
+			if (beamShown[h] || spotShown[h]) liveMask |= 1 << h;
+			if (beamShown[h]) beamMask |= 1 << h;
 		}
 		UpdateReadout(pmo, p);
 		if (level.maptime % 35 == 0 && RSQLS_Hand.Flag("rsqls_debug", p, false))
-			Console.Printf("[RSQLS] MASK t%d live %d beam %d (straight %d %d, bent %d %d)", level.maptime, liveMask, beamMask, beamShown[0], beamShown[1], segShown[0], segShown[1]);
+			Console.Printf("[RSQLS] MASK t%d live %d beam %d (%d %d)", level.maptime, liveMask, beamMask, beamShown[0], beamShown[1]);
 	}
 
 	// 0 plain, 1 liquid, 2 metal: by the texture's name (Doom's own naming), cached per texture.
@@ -752,24 +705,10 @@ class RSQLS_Sight : EventHandler
 			}
 			if (level.maptime % 35 == 0)
 			{
-				bool dArc; double d1, d2, d3, d4;
-				[dArc, d1, d2, d3, d4] = RSQLS_Learn.Arc(w);
-				Console.Printf("[RSQLS] DOT h%d t%d %s from %.2f %.2f %.2f dir %.5f %.5f %.5f arc %s", h, level.maptime, w.GetClassName(), muzzle.x, muzzle.y, muzzle.z, dir.x, dir.y, dir.z, dArc ? "on" : "off");
+				Console.Printf("[RSQLS] DOT h%d t%d %s from %.2f %.2f %.2f dir %.5f %.5f %.5f", h, level.maptime, w.GetClassName(), muzzle.x, muzzle.y, muzzle.z, dir.x, dir.y, dir.z);
 			}
 		}
 		else if (dbgGun[h]) dbgGun[h] = null;
-
-		// A THROWN WEAPON (grenades): once it has been seen firing, the line is
-		// the ballistic path its projectile will take, and the spot is where it
-		// lands (learn.zs). The straight beam would point at the wrong place.
-		bool arcOn = false;
-		double aSp, aGr, aEl, aYw;
-		if (w && rsqls_arc)
-			[arcOn, aSp, aGr, aEl, aYw] = RSQLS_Learn.Arc(w);
-		// THE BEAM BENDS WITH THE ARC (owner 2026-11-06: "the grenade launcher laser is a straight line and not an arc"):
-		// with Arc With Beam on, the beam is drawn along the arc (LayArcBeam), never straight; off, only the dots show
-		bool arcBeam = arcOn && wantBeam && rsqls_arc_beam;
-		if (arcOn) wantBeam = false;
 
 		// ---- the trace: from the muzzle, along the barrel -------------------------
 		// TRF_ABSPOSITION with coordinates computed here and zero offsets:
@@ -779,46 +718,9 @@ class RSQLS_Sight : EventHandler
 		FLineTraceData t;
 		bool hit;
 		Vector3 end;
-		if (arcOn)
-		{
-			// One tic at a time, exactly as the engine will move it: position
-			// plus velocity, then gravity off the velocity. Each tic's segment is
-			// a LineTrace, so the arc stops at the first wall, floor or body.
-			ArcClear();
-			double g = level.gravity * aGr * 0.00125;
-			Sector s0 = level.PointInSector(muzzle.xy);
-			if (s0) g *= s0.gravity;
-			Vector3 v = RSQLS_Hand.Fwd(aimYaw + aYw, aimPitch + aEl) * aSp;
-			Vector3 pos = muzzle;
-			hit = false;
-			ArcPush(muzzle);
-			// 2026-12-12 code read: two tics a step (one LineTrace per two tics, so up to 70 a hand, not 140). Exact at
-			// every second tic: tic 1 moves v, tic 2 moves v - g, so two tics move 2v - g and take 2g off the velocity.
-			// The trace is the chord over the two tics, a hair straighter than the curve; the drawn arc is the same.
-			for (int i = 0; i < ARC_TICS; i += 2)
-			{
-				Vector3 np = pos + v * 2 - (0, 0, g);
-				v.z -= g * 2;
-				Vector3 seg = np - pos;
-				double sl = seg.Length();
-				if (sl > 0.01 && pmo.LineTrace(VectorAngle(seg.x, seg.y), sl, -atan2(seg.z, seg.xy.Length()),
-					TRF_ABSPOSITION, pos.z, pos.x, pos.y, t))
-				{
-					hit = true;
-					ArcPush(t.HitLocation);
-					break;
-				}
-				ArcPush(np);
-				pos = np;
-			}
-			end = ArcAt(arcX.Size() - 1);
-		}
-		else
-		{
-			hit = pmo.LineTrace(VectorAngle(dir.x, dir.y), range, -atan2(dir.z, dir.xy.Length()),
-				TRF_ABSPOSITION, muzzle.z, muzzle.x, muzzle.y, t);
-			end = hit ? t.HitLocation : (muzzle + dir * range);
-		}
+		hit = pmo.LineTrace(VectorAngle(dir.x, dir.y), range, -atan2(dir.z, dir.xy.Length()),
+			TRF_ABSPOSITION, muzzle.z, muzzle.x, muzzle.y, t);
+		end = hit ? t.HitLocation : (muzzle + dir * range);
 		bool sky = hit && t.HitType == FLineTraceData.TRACE_HasHitSky;
 		double hitCm = -1;      // room centimetres from the muzzle to what the trace hit
 		{
@@ -829,7 +731,7 @@ class RSQLS_Sight : EventHandler
 			double roomM = (rd.x, rd.y, rd.z * RSQLS_Hand.Ps()).Length() / vu;
 			rangeM[h] = (hit && !sky) ? roomM : 0;
 			rangeU[h] = (hit && !sky) ? rd.Length() : 0;
-			if (hit && !sky && !arcOn) hitCm = roomM * 100.0;
+			if (hit && !sky) hitCm = roomM * 100.0;
 		}
 
 		// ---- lead (the spot only): a tic ahead, if asked for ---------------------
@@ -888,23 +790,6 @@ class RSQLS_Sight : EventHandler
 		int dotRgb  = ColorOf(p, h, w, true,  hostile, head);
 		TranslationID dotTint  = RSQLS_Colors.Tint(dotRgb);
 		rangeRgb[h] = dotRgb;
-		if (arcOn) LayArc(h, dotTint, p); else HideArc(h);
-		// the bent beam: a measured gun in a measured (or kept) pose, as the straight beam; any other gun whenever its arc
-		// is known (it has no pose to check); its colour and brightness are the beam's
-		if (arcBeam && (row >= 0 || ci < 0))
-		{
-			Sector bs = Level.PointInSector(muzzle.xy);
-			double blit = bs ? clamp(bs.lightlevel / 255.0, 0.0, 1.0) : 0.5;
-			double ba = rsqls_beam_a * (1.0 - (1.0 - rsqls_beam_daylight) * blit);
-			LayArcBeam(h, beamRgb, clamp(ba, 0.05, 1.0), p);
-			if (segShown[h] && arcX.Size() >= 2)
-			{
-				Vector3 d0 = ArcAt(1) - ArcAt(0);
-				lineAt[h] = ArcAt(0);
-				lineDir[h] = d0.Length() > 0 ? d0.Unit() : dir;
-			}
-		}
-		else HideArcBeam(h);
 
 		// The room's light at the muzzle, 0..1. Dark rooms show the beam.
 		Sector sec = Level.PointInSector(muzzle.xy);
@@ -950,7 +835,7 @@ class RSQLS_Sight : EventHandler
 		// LASER IN SCOPE (ScopeFov, above): 2 hides the dot while the scope's picture is up on this hand
 		double scopeFov = ScopeFov(h, p);
 		if (scopeFov > 0 && rsqls_scope_dot == 2) wantDot = false;
-		if (!wantDot || !hit || sky || (dotRange > 0 && dist > dotRange) || (enemyOnly && !hostile)) { HideSpot(h); Hide(ring[h]); return; }
+		if (!wantDot || !hit || sky || (dotRange > 0 && dist > dotRange) || (enemyOnly && !hostile)) { HideSpot(h); return; }
 
 		let s = spot[h];
 		Vector3 at = drawEnd;
@@ -1032,8 +917,6 @@ class RSQLS_Sight : EventHandler
 		s.Alpha = clamp(rsqls_spot_a * sAlphaK, 0.0, 1.0);
 		s.Translation = dotTint;
 
-		// ---- the spread ring: where this gun's shots can land (learn.zs) -------
-		LayRing(h, w, p, at, dist, wallS, flatS, sAngle, arcOn, dotTint, shownS);
 
 		// ---- the glow: off, a bloom, a real light, or both ----------------------
 		int gmode = RSQLS_CvKeep.Find('rsqls_glow').GetInt();
@@ -1109,171 +992,6 @@ class RSQLS_Sight : EventHandler
 			need = max(need, ((n dot (p.xy - a.pos.xy)) + 2.0) / -nw);
 		}
 		return p + w * min(need, bl);
-	}
-
-	// The arc: ARC_N dots spaced evenly by length along the simulated path.
-	private void LayArc(int h, TranslationID tint, PlayerInfo p)
-	{
-		int n = arcX.Size();
-		if (n < 2) { HideArc(h); return; }
-		double total = 0;
-		for (int i = 1; i < n; i++) total += (ArcAt(i) - ArcAt(i - 1)).Length();
-		if (total < 1) { HideArc(h); return; }
-		double size = rsqls_arc_size * 0.022;
-		double alpha = clamp(rsqls_arc_a, 0.0, 1.0);
-		int seg = 1;
-		double segStart = 0, segLen = (ArcAt(1) - ArcAt(0)).Length();
-		for (int k = 0; k < ARC_N; k++)
-		{
-			int slot = h * ARC_N + k;
-			arcDot[slot] = Ensure(arcDot[slot], "RSQLS_ArcDot");
-			let d = arcDot[slot];
-			if (!d) continue;
-			double want = total * (k + 1) / (ARC_N + 1);
-			while (seg < n - 1 && segStart + segLen < want)
-			{
-				segStart += segLen;
-				seg++;
-				segLen = (ArcAt(seg) - ArcAt(seg - 1)).Length();
-			}
-			double f = segLen > 0.001 ? clamp((want - segStart) / segLen, 0.0, 1.0) : 0.0;
-			Vector3 at = ArcAt(seg - 1) + (ArcAt(seg) - ArcAt(seg - 1)) * f;
-			PutNear(d, arcShown[h], at);
-			d.Scale = (size, size);
-			d.Alpha = alpha;
-			d.Translation = tint;
-		}
-		arcShown[h] = true;
-	}
-
-	// THE BEAM ALONG THE ARC: the simulated path cut into equal segments (at most SEG_LEN map units, at most SEG_N), each
-	// a thin crossed-quad rod (Scale.Y its length, Scale.X its thickness; pitch 90 turns the model's +Z onto the level,
-	// then up or down by the segment's own climb).
-	// CONTINUOUS (owner 2026-11-06: it drew as a dashed line): every segment reaches half a segment past both of its ends,
-	// so each point of the path is covered by exactly two segments (one at the very start and end), at half the
-	// brightness each: one even line with no gaps between segments.
-	// The same look as the straight beam: the plain segment in the beam colour.
-	private void LayArcBeam(int h, int rgb, double alpha, PlayerInfo p)
-	{
-		int n = arcX.Size();
-		if (n < 2) { HideArcBeam(h); return; }
-		Array<double> cum;
-		cum.Push(0);
-		for (int i = 1; i < n; i++) cum.Push(cum[i - 1] + (ArcAt(i) - ArcAt(i - 1)).Length());
-		double total = cum[n - 1];
-		if (total < 1) { HideArcBeam(h); return; }
-		int segs = clamp(int(ceil(total / SEG_LEN)), 1, SEG_USE);
-		double step = total / segs;
-		double thick = 0.5;
-		TranslationID coreTint = RSQLS_Colors.Tint(rgb);
-		double coreA = alpha;
-		// where each walk along the path left off (PathAtFrom): the segments' starts, and their ends, run forward along it
-		int fromAt = 1, toAt = 1;
-		double fromWas = 0, toWas = 0;
-		for (int k = 0; k < SEG_N; k++)
-		{
-			int slot = h * SEG_N + k;
-			if (k >= segs) { Hide(arcSeg[slot]); continue; }
-			Vector3 from, to;
-			double fromD = max(0.0, step * (k - 0.5)), toD = min(total, step * (k + 1.5));
-			[fromAt, from] = PathAtFrom(cum, fromD, (k > 0 && fromD >= fromWas) ? fromAt : 1);
-			[toAt, to] = PathAtFrom(cum, toD, (k > 0 && toD >= toWas) ? toAt : 1);
-			fromWas = fromD; toWas = toD;
-			Vector3 d = to - from;
-			double len = d.Length();
-			double ang = VectorAngle(d.x, d.y);
-			double pit = 90 - atan2(d.z, d.xy.Length());
-			arcSeg[slot] = Ensure(arcSeg[slot], "RSQLS_ArcSeg");
-			let a = arcSeg[slot];
-			if (a)
-			{
-				PutNear(a, segShown[h] && !a.bINVISIBLE, from);
-				a.Angle = ang;
-				a.Pitch = pit;
-				a.Scale = (thick, max(len, 0.01));
-				a.Alpha = coreA * 0.5;
-				a.Translation = coreTint;
-			}
-		}
-		segShown[h] = true;
-		// BEAM SPARKLE ON THE BENT BEAM TOO (check 11-16 LS7): one point of the arc's path, picked by its length, sparkles
-		// as the straight beam's do (Sparkle keeps its own pace per hand).
-		if (RSQLS_Hand.Flag("rsqls_beam_sparkle", p, false))
-		{
-			double at = frandom[RSQLSSpark](0, total);
-			int k = 1;
-			while (k < n - 1 && cum[k] < at) k++;
-			Vector3 a0 = ArcAt(k - 1), a1 = ArcAt(k);
-			Vector3 sd = a1 - a0;
-			if (sd.Length() > 1) Sparkle(h, a0, sd.Unit(), sd.Length(), rgb, alpha);
-		}
-	}
-
-	// The point `dist` map units along the arc's path (cum: the path's running length at each point).
-	private Vector3 PathAt(Array<double> cum, double dist)
-	{
-		int n = cum.Size();
-		for (int i = 1; i < n; i++)
-		{
-			if (cum[i] >= dist || i == n - 1)
-			{
-				double sl = cum[i] - cum[i - 1];
-				double f = sl > 0.001 ? clamp((dist - cum[i - 1]) / sl, 0.0, 1.0) : 0.0;
-				return ArcAt(i - 1) + (ArcAt(i) - ArcAt(i - 1)) * f;
-			}
-		}
-		return ArcAt(0);
-	}
-	// PathAt, its walk started at index `start` instead of 1: the index it stopped at, and PathAt's point (performance, 2026-11-27).
-	// LayArcBeam asks for up to 128 points a hand a tic, each walking the up-to-141-point path from its first point:
-	// thousands of steps while a grenade arc shows. Its two series of distances only grow (step * (k - 0.5) and
-	// step * (k + 1.5), clamped), and cum never falls (lengths added), so where a walk stopped for a shorter distance d0 every
-	// earlier i had cum[i] < d0 <= d and i < n - 1: PathAt's test fails there for d too, and its first i is at or after that
-	// stop. The caller passes the last stop only when d >= d0 holds (a NaN compares false and walks from 1, as PathAt).
-	// The point returned is PathAt's, computed by the same lines. start 1 is PathAt exactly.
-	private int, Vector3 PathAtFrom(Array<double> cum, double dist, int start)
-	{
-		int n = cum.Size();
-		for (int i = max(start, 1); i < n; i++)
-		{
-			if (cum[i] >= dist || i == n - 1)
-			{
-				double sl = cum[i] - cum[i - 1];
-				double f = sl > 0.001 ? clamp((dist - cum[i - 1]) / sl, 0.0, 1.0) : 0.0;
-				return i, ArcAt(i - 1) + (ArcAt(i) - ArcAt(i - 1)) * f;
-			}
-		}
-		return 1, ArcAt(0);
-	}
-
-	// The ring: the widest spread this gun has shown, drawn at the spot as an
-	// ellipse (horizontal and vertical spread separately), facing the surface the
-	// way the spot does. Not on an arc, and not before the gun has fired.
-	private void LayRing(int h, Weapon w, PlayerInfo p, Vector3 at, double dist,
-		bool wallS, bool flatS, double sAngle, bool arcOn, TranslationID tint, bool spotWasShown)
-	{
-		double sh, sv;
-		[sh, sv] = RSQLS_Learn.Spread(w);
-		double minDeg = rsqls_spread_min;
-		if (arcOn || !rsqls_spread || max(sh, sv) < minDeg)
-		{
-			Hide(ring[h]);
-			return;
-		}
-		ring[h] = Ensure(ring[h], "RSQLS_Ring");
-		let r = ring[h];
-		if (!r) return;
-		if (sv < minDeg) sv = sh;    // a purely sideways spread still draws a circle's height
-		if (sh < minDeg) sh = sv;
-		double rh = dist * tan(sh), rv = dist * tan(sv);
-		r.bWALLSPRITE = wallS; r.bFLATSPRITE = flatS; r.Angle = sAngle;
-		Vector3 rat = at;
-		if (wallS) rat += (cos(sAngle), sin(sAngle), 0) * 0.2;
-		else if (flatS) rat.z += 0.2;
-		Put(r, spotWasShown && !r.bINVISIBLE, rat);
-		r.Scale = (rh / RING_PX, rv / RING_PX);
-		r.Alpha = clamp(rsqls_spread_a, 0.0, 1.0);
-		r.Translation = tint;
 	}
 
 	// THE RANGE READOUT: the distance to what the main hand's laser is on (the off hand's when the main has none),
@@ -1446,7 +1164,6 @@ class RSQLS_Sight : EventHandler
 		if (m8fState > 0) M8FGiveBack(players[consoleplayer]);
 		for (int h = 0; h < 2; h++)
 		{
-			arcShown[h] = false; segShown[h] = false;
 			beamShown[h] = false; spotShown[h] = false; lightOn[h] = false;
 			muzzlePrimed[h] = false; hitPrimed[h] = false;
 		}
@@ -1458,8 +1175,7 @@ class RSQLS_Sight : EventHandler
 //   GetInt("laser.beam", "", hand)    -> 1 if a beam (straight or bent) drew on that hand (0 main, 1 off) last tic
 //   GetDouble("laser.line", "x"|"y"|"z"|"dx"|"dy"|"dz", hand) -> the line that hand's beam was drawn on last tic
 //                                        (muzzle in map units, unit barrel direction); 0 when no beam drew there.
-//                                        RSQ Wheel's card pick reads it (owner 11-05). A beam bent along a grenade
-//                                        arc counts: its line is the one it leaves the muzzle on.
+//                                        RSQ Wheel's card pick reads it (owner 11-05).
 // RSQ_DistanceGrab asks this so its grab beam stands down on a hand the laser
 // already lights.
 class RSQLS_SightService : Service

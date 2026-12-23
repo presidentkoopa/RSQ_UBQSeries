@@ -80,13 +80,20 @@ class RSQTHP_Handler : EventHandler
 {
 	// ---- settings, refreshed every tic -------------------------------------------------------
 	bool   on, overheal, markers, stealth, bright, aimedOnly;
+	// ONLY WHAT I FIGHT (rsqthp_attention, 2026-12-22, the owner: "i like this idea as long as it is optional"): a bar is
+	// drawn only over a monster a hand's gun points at (as Only Where I Aim), one a player hit in the last ATTN_TICS, one
+	// that hurt a player in the last ATTN_TICS, a Boss, a champion or a marked monster (crown, chain link, gem), and a
+	// DOWN target. Every other hurt monster keeps its bar hidden (it follows and updates every 4th tic, as any hidden
+	// bar). The same art, icons and words; off by default.
+	bool   attn;
+	const ATTN_TICS = 175;           // 5 seconds
 	bool   chunk, ally, nearest, limit;   // QoL options HP1..HP4
 	double limitDist;
 	int    scheme;          // the colour scheme (rsqthp_scheme)
 	int    set;             // art set 0..4 (A Classic, B Red, C protan+deutan, D tritan, E high contrast)
 	double scale, offset, far;
 	int    ver;             // bumps when the look changes, so bars rebuild their frame
-	transient CVar cOn, cScheme, cScale, cFar, cOffset, cBright, cStealth, cOver, cMark, cAim;
+	transient CVar cOn, cScheme, cScale, cFar, cOffset, cBright, cStealth, cOver, cMark, cAim, cAttn;
 	transient CVar cChunk, cAlly, cNear, cLimit, cLimitD;
 	transient bool cvFound;
 
@@ -268,6 +275,7 @@ class RSQTHP_Handler : EventHandler
 		cMark = RSQTHP_CvKeep.Find('rsqthp_markers');
 		cTierIcons = RSQTHP_CvKeep.Find('rsqthp_tiericons');
 		cAim = RSQTHP_CvKeep.Find('rsqthp_aimed');
+		cAttn = RSQTHP_CvKeep.Find('rsqthp_attention');
 		cChunk = RSQTHP_CvKeep.Find('rsqthp_chunk');
 		cAlly = RSQTHP_CvKeep.Find('rsqthp_ally');
 		cNear = RSQTHP_CvKeep.Find('rsqthp_nearest');
@@ -407,6 +415,7 @@ class RSQTHP_Handler : EventHandler
 		markers = cMark ? cMark.GetBool() : true;
 		tierIcons = cTierIcons ? cTierIcons.GetBool() : true;
 		aimedOnly = cAim ? cAim.GetBool() : false;
+		attn = cAttn ? cAttn.GetBool() : false;
 		chunk = cChunk ? cChunk.GetBool() : false;
 		bool al = cAlly ? cAlly.GetBool() : false;
 		if (al != ally) ver++;
@@ -508,6 +517,9 @@ class RSQTHP_Handler : EventHandler
 		if (!a || a.health <= 0 || !Eligible(a)) return;
 		let b = Ensure(a, false, a.health + max(0, e.Damage));
 		if (b && IsFire(e.DamageType)) b.Burned(e.Inflictor);
+		// Only What I Fight: a player's hit on it, and its hit on a player (its bar, if it has one)
+		if (b && e.DamageSource && e.DamageSource.player) b.hitTic = level.maptime;
+		if (attn && a.player && e.DamageSource && !e.DamageSource.player) { let sb = BarFor(e.DamageSource); if (sb) sb.hurtTic = level.maptime; }
 		// a player's hit: the flash (HP7) and the chunk it took off (HP1)
 		Actor src = e.DamageSource;
 		if (!src && e.Inflictor) src = e.Inflictor.target;
@@ -531,8 +543,52 @@ class RSQTHP_Handler : EventHandler
 		return 0;
 	}
 
+	// BAR PARTS REUSED (owner's answer 2026-12-23 00:49 EST; codereads/VisualRewards.md step 4; switch rsqthp_part_pool, on).
+	// A hurt monster's bar is up to nine small parts, each born when wanted and removed when not. With the switch on a
+	// part no longer wanted is hidden and kept here, and the next bar that wants one takes it and sets it as a new one
+	// stands: every field a bar ever sets on a part (bar.zs: picture, frame, brightness, style and alpha, size, offset,
+	// place, hidden). The parts are the same objects drawn the same way, so nothing looks different. A part's own tick
+	// does nothing, so parts are also taken off the engine's list (stat 23), here in the handler's tick, never in a bar's.
+	// The kept parts are in the map and so in the save, and so is this list.
+	const STAT_PART = 23;        // below STAT_FIRST_THINKING (32): never ticked by the engine
+	const PART_KEEP = 256;       // more spare parts than this are removed as before
+	Array<RSQTHP_Part> partPool;
+	transient Array<RSQTHP_Part> partNew;
+	transient CVar cvPartPool;
+	bool PartPoolOn() { if (!cvPartPool) cvPartPool = RSQTHP_CvKeep.Find('rsqthp_part_pool'); return cvPartPool && cvPartPool.GetBool(); }
+	RSQTHP_Part PartGet(Vector3 at)
+	{
+		bool reuse = PartPoolOn();
+		RSQTHP_Part p = null;
+		while (reuse && partPool.Size() && !p) { p = partPool[partPool.Size() - 1]; partPool.Pop(); }
+		if (p)
+		{
+			p.bInvisible = false; p.bBright = false; p.Scale = (1, 1); p.SpriteOffset = (0, 0);
+			p.A_SetRenderStyle(1.0, STYLE_Normal);
+			p.SetOrigin(at, false); p.Prev = at;
+			p.sprite = p.SpawnState.sprite; p.frame = p.SpawnState.Frame;
+			return p;
+		}
+		p = RSQTHP_Part(Actor.Spawn("RSQTHP_Part", at, NO_REPLACE));
+		if (p && reuse) partNew.Push(p);
+		return p;
+	}
+	void PartFree(RSQTHP_Part p)
+	{
+		if (!p) return;
+		if (!PartPoolOn() || partPool.Size() >= PART_KEEP) { p.Destroy(); return; }
+		p.bInvisible = true;
+		partPool.Push(p);
+	}
+	private void PartTick()
+	{
+		for (int i = 0; i < partNew.Size(); i++) if (partNew[i] && !partNew[i].bDestroyed) partNew[i].ChangeStatNum(STAT_PART);
+		partNew.Clear();
+	}
+
 	override void WorldTick()
 	{
+		if (partNew.Size()) PartTick();
 		ReadSettings();
 		if (champIconsSeen.Size()) ChampIconsTick();
 		if (!svcFound) FindServices();
@@ -549,7 +605,7 @@ class RSQTHP_Handler : EventHandler
 		if (!on) return;
 
 		aim[0] = null; aim[1] = null;
-		if (aimedOnly) TraceAims();
+		if (aimedOnly || attn) TraceAims();
 		if (nearest) { if ((level.maptime & 3) == 0) CullFar(); }
 		else if (anyCulled) { anyCulled = false; for (int i = 0; i < bars.Size(); i++) if (bars[i]) bars[i].culled = false; }
 
@@ -686,6 +742,7 @@ class RSQTHP_Handler : EventHandler
 		b.who = a;
 		b.h = self;
 		b.aimTic = aimed ? level.maptime : -AIM_LINGER - 1;
+		b.hitTic = -ATTN_TICS - 1; b.hurtTic = -ATTN_TICS - 1;
 		b.peak = max(peak, a.health);
 		b.aimMade = aimed && a.health >= FullOf(a, b.peak);
 		b.markPhase = spawnedBars & 3;
@@ -698,15 +755,48 @@ class RSQTHP_Handler : EventHandler
 		return b;
 	}
 
+	// MARKS TOLD, NOT ASKED (owner's answer 2026-12-23 00:50 EST; codereads/VisualRewards.md step 5). Every bar asked every
+	// marker service its questions every fourth tic, though hardly any monster is ever locked, gripped or stunned. A mod
+	// can now TELL instead (RSQVR_Service "told.mark": its own service's class name, the mark bits, the monster): every
+	// tic the mark holds, and a bare hello (no monster) at least every 35 tics. A service that has been heard from in the
+	// last 70 tics is not asked; its marks are what it told this tic or the last. One that never tells (an older pack)
+	// is asked as before, and so is every one for the first moments after a load (nothing here is saved).
+	transient Array<Actor> tmV;
+	transient Array<int> tmBits, tmTic;      // tmTic: the tic the mark ends
+	transient Array<Name> tlName;
+	transient Array<int> tlTic;
+	// until: the tic the mark ends (it shows while the map's clock is under it); 0: this tic and the next
+	int MarkTold(Name teller, int bits, Actor mo, int endTic = 0)
+	{
+		int now = level.maptime;
+		if (endTic <= 0) endTic = now + 2;
+		int k = tlName.Find(teller);
+		if (k == tlName.Size()) { tlName.Push(teller); tlTic.Push(now); } else tlTic[k] = now;
+		if (!mo || bits == 0) return 1;
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == mo && tmBits[i] == bits) { tmTic[i] = endTic; return 1; }
+		for (int i = tmV.Size() - 1; i >= 0; i--) if (!tmV[i] || now >= tmTic[i]) { tmV.Delete(i); tmBits.Delete(i); tmTic.Delete(i); }
+		tmV.Push(mo); tmBits.Push(bits); tmTic.Push(endTic);
+		return 1;
+	}
+	private bool MarkTells(Service s)
+	{
+		if (tlName.Size() == 0) return false;
+		int k = tlName.Find(s.GetClassName());
+		return k < tlName.Size() && level.maptime - tlTic[k] <= 70;
+	}
+
 	// what the series' mods say about this monster (bit mask: 1 hooked, 2 stunned, 4 locked, 8 gripped, 16 whipped)
 	int MarkersOf(Actor a)
 	{
 		if (!svcFound) FindServices();
 		int bits = 0;
+		int now = level.maptime;
+		for (int i = 0; i < tmV.Size(); i++) if (tmV[i] == a && now < tmTic[i]) bits |= tmBits[i];
 		for (int i = 0; i < svc.Size(); i++)
 		{
 			let s = svc[i];
 			if (!s) continue;
+			if (MarkTells(s)) continue;
 			switch (svcKind[i])
 			{
 			case SV_SHIELD:

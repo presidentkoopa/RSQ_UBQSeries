@@ -25,3 +25,6 @@ Graphic "RQEVL1", 36, 32 { Offset 18, 32 Patch "STFEVL1", 6, 2 }
 Graphic "RQEVL2", 36, 32 { Offset 18, 32 Patch "STFEVL2", 6, 2 }
 Graphic "RQEVL3", 36, 32 { Offset 18, 32 Patch "STFEVL3", 6, 2 }
 Graphic "RQEVL4", 36, 32 { Offset 18, 32 Patch "STFEVL4", 6, 2 }
+
+// the carpet (the owner's picture, 2026-12-23), once every 128
+Texture "RQXCPT", 1024, 1024 { XScale 8.0 YScale 8.0 WorldPanning Patch "graphics/rsqas/hall/RQCARPET.png", 0, 0 }

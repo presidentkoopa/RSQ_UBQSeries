@@ -14,8 +14,51 @@
 // of the world.
 // ============================================================================
 
+// ============================================================================
+// RS_Blow -- ONE BLOW, READ ONCE (work order item 4: "one blow record ... for all five listeners").
+// RS_ScoreHandler's WorldThingDamaged is the one hook the engine calls for the four listeners that stood side by side
+// in the load order (the handler's marks, RS_ScoreShots, RS_ComboLedger, RS_ScorePanels): it reads the event into this
+// record once and hands it to each in the order the engine called them. Who, whom, with what, how hard, and what each
+// listener asked of the event again for itself: is the struck thing a monster, did a player strike, which player.
+// NOT IN IT, and why: the head check (RS_ScoreHead, order -100: it must judge before every other mod hears the blow),
+// its late payment (RS_ScoreHeadLate, order 1000: after every mod has heard it) and the crit listener (a session
+// handler: the engine calls those before every map handler). Their place among the other mods' listeners is part of
+// what they do, so they keep their own hooks.
+// ============================================================================
+class RS_Blow play
+{
+	Actor v, inf, src;       // the struck, the inflictor, the source
+	int dmg, flags, tic;
+	Name dt;
+	bool mon;                // v is a monster (bIsMonster)
+	bool byPlayer;           // src is a player's pawn
+	int pn;                  // that player's number, or -1
+
+	void Read(WorldEvent e)
+	{
+		v = e.Thing; inf = e.Inflictor; src = e.DamageSource;
+		dmg = e.Damage; flags = e.DamageFlags; dt = e.DamageType;
+		tic = level.maptime;
+		mon = v != null && v.bIsMonster;
+		byPlayer = src != null && src.player != null;
+		pn = byPlayer ? src.PlayerNumber() : -1;
+	}
+}
+
 class RS_ScoreEvent play
 {
+	// ONE KILL RECORD (work order item 4). The combo ledger and what it says of the killing blow were looked up again by
+	// every bonus that asked (RS_Rows.Tool, RS_Melee.Tagged: the ledger found by name among every handler of every mod,
+	// then its list searched, then the tags' text cut up; some 60 bonuses ask). Kept here: the ledger, found once a kill;
+	// the killing tool and the run's tags, read once and again only if the ledger has changed since (its `rev` counts
+	// every change), the tic has moved, or the record's victim or player was changed.
+	RS_ComboLedger led;
+	bool ledAsked;
+	RS_ComboLedger Ledger() { if (!ledAsked) { ledAsked = true; led = RS_ComboLedger.Get(); } return led; }
+	String toolNow, tagsNow;
+	bool toolGot, tagsGot;
+	int toolRev, toolTic, toolPn, tagsRev, tagsTic, tagsPn;
+	Actor toolV, tagsV;
 	// ---- who ---------------------------------------------------------------
 	Actor victim;
 	Actor killer;            // the player pawn, when a player gets the credit
