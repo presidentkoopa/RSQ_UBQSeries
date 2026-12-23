@@ -3,7 +3,7 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
-## 2026-12-23 The lighting: Gore Light, Simple or Full (your yes of 12-22 23:27; written, not built, not run)
+## 2026-12-23 The lighting: Gore Light, Simple or Full (your yes of 12-22 23:27; loads and runs on the rig, the look not seen)
 
 - New row on the lighting's menu, above Soft Room Light: **Gore Light: Simple / Full.** It ships on Simple.
 - **Simple:** blood, gibs and bodies in pieces keep the room's light, take the lamps' light as the floor under them has it, and are lit by your flashlight, flares, shots and blasts. Darkness, dust and smoke work on them in full, so gore does not glow in a darkened room. That was the trick you asked for.
@@ -11,17 +11,17 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **Full:** gore is lit like every other sprite, as today.
 - It covers 2,871 of the 22,348 lit sprites: the gore folders of Brutal Doom 22 and XMVE. RSQ Droplets' blood is not in the lighting and stays as it is.
 - Why: a fight stacks gore in layers, and every pixel of every layer paid for the whole light. Simple drops roughly half of that work on a gore pixel. Not timed, not seen.
-- The lighting pack needs its whole build for this, and a shader nobody has launched can stop the game at start. So no pack was made. First run when you allow one.
+- Launched once at 07:45 in your full load order: it loads, the gore shader compiles and Brutal Doom's blood is drawn through it, two maps and two saves with no abort. Simple against Full was NOT seen: Corruption Cards' mode chooser covered the view in that launch.
 
-## 2026-12-23 RSQ Wheel: your tools on the items ring, and less baggage (your cards; written, not built, not run)
+## 2026-12-23 RSQ Wheel: your tools on the items ring, and less baggage (your cards; loads and runs on the rig, the cards are given, only the ShieldSaw's was seen working)
 
 - **Flashlight, Flare Gun and ShieldSaw are cards on the items ring.** Take a card and the tool comes into your off hand, exactly as its own grip or button does; take it again and it goes away (the ShieldSaw is also called home while it flies). The Flare Gun card's number is your flares. New row: Tools on the Items Ring, on.
 - Nothing in RSQ FnF or RSQ ShieldSaw changed, and each still has its own grip and key. Taking them off the body is the Avatar session's (a note is in `design/`).
 - **Support for mods you have no sets for is out:** DoomRL Arsenal, Doomablo, Pandemonia with Anarchy and Insurrection, Guncaster, MetaDoom, BorderDoom, Combined Arms, Doom Infinite, Final Doomer, Lithium, and the Model Swapper's page. It had been switched off since November 9. LegenDoom's rarity and effects rows stay. Their weapons are still ordinary weapons to the Wheel.
 - With it went 14 hidden settings and about 5,400 lines of the Wheel's script. It is all in the repo's history for the day you make sets.
-- This is a large cut in the ring's code, checked by reading only. The first run should be the Wheel on its own.
+- This is a large cut in the ring's code. It loads and its menus open in your full load order; the ring itself was not opened in that launch.
 
-## 2026-12-23 RSQ Saber: trails two ways, for you to compare (your card; written, not built, not run)
+## 2026-12-23 RSQ Saber: trails two ways, for you to compare (your card; loads and runs on the rig, the trails not seen)
 
 - New row on Test and Debug: **Trails: Specks / Glows.** Specks (the default) draws a swing's trail and a bolt's trail with the engine's own particles wearing the same glow picture, so no object is made for each blob. Glows is the old way.
 - Known differences on Specks: in slow motion a speck fades with the world (a glow kept real time), and it shrinks by a fixed step. How alike they look is for your eye.
