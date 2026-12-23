@@ -262,6 +262,7 @@ class RSQAS_Toy play
 	Array<Actor> sign;
 	bool shut, taken;                           // out of order; somebody else is at it (order.zs sets them, each toy's own Step reads them)
 	virtual bool Mark(int n, bool s, bool t) { shut = s; taken = t; return true; }          // n: which alley or lane of it, for a toy that has several and keeps this itself; false: not that one
+	virtual void Bowled(int n, int how, bool his) {}          // on bowling lane n: 1 a strike, 2 a spare, 3 a ball in the gutter (bowling.zs tells every toy)
 	Actor Put(class<Actor> c, Vector3 at, double a = 0) { let g = Actor.Spawn(c, at, NO_REPLACE); if (g) { g.angle = a; all.Push(g); } return g; }
 	void Block(double x, double y, double r, double h) { let b = Actor.Spawn("RSQAS_ToyBlock", (x, y, 0), NO_REPLACE); if (b) { b.A_SetSize(r, h); all.Push(b); } }
 	Actor Pic(String tex, Vector3 at, double sc)
@@ -609,6 +610,7 @@ class RSQAS_Toys : EventHandler
 		bagToy = new("RSQAS_BagToy");
 		Add(bagToy);  Add(new("RSQAS_BenchToy")); Add(new("RSQAS_CornerToy"));
 		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BowlToy", "RSQAS_SkiToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_NutToy", "RSQAS_SoulToy", "RSQAS_PinkyToy", "RSQAS_CacoToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
+		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BowlToy", "RSQAS_SkiToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_CheerToy", "RSQAS_StuckToy", "RSQAS_DanceToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
 		for (int i = 0; i < MORE.Size(); i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
 		up = true;
 	}

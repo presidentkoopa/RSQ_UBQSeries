@@ -437,7 +437,7 @@ class RSQAS_BowlOne play                                          // one of the 
 class RSQAS_BowlMan play                                          // one of the two who bowl
 {
 	RSQAS_Puppet pup; int who, look, folk, mood, stance; double wild, fast, hook;
-	Vector2 w, goal; double heading;
+	Vector2 w, goal; double heading, facing;                        // facing: where he looks when he stands (cheer.zs)
 	State drawnState; int drawnRot; TextureID drawnPic;
 }
 
@@ -459,6 +459,7 @@ class RSQAS_BowlToy : RSQAS_RollToy
 	int held[2];                                                    // which ball a hand has, -1 none
 	bool tookNow;
 	RSQAS_BowlMan man[2];
+	int apart;                                                      // so many tics yet the two are at something else, and nobody bowls (cheer.zs)
 	int folkLane, fph, fpt, fturn, fball; double fx, fway, fspeed, fturns;
 
 	static RSQAS_BowlToy Here()
@@ -646,7 +647,7 @@ class RSQAS_BowlToy : RSQAS_RollToy
 				Rides(b, d, l.mid);
 				for (int i = 0; i < 10; i++) if (d.pst[i] == 1 || (d.calm[i] && d.pst[i] != 3)) ShowPin(l, i, 0);
 				PinNoise(l);
-				if (d.ballSt == 2 && d.gutT == 1) Sound1(b.mo, "rsqas/lane_gutter", 0.8);
+				if (d.ballSt == 2 && d.gutT == 1) { Sound1(b.mo, "rsqas/lane_gutter", 0.8); Tell(l.num, 3, !l.folks); }
 				double v = abs(d.bvx) + abs(d.bvy);
 				if (d.ballSt == 1 && v < 0.04) d.ballSt = 4;                    // it has come to rest on the boards: the bar takes it too
 				if (d.ballSt >= 3 || d.struck) l.after++;
@@ -725,7 +726,9 @@ class RSQAS_BowlToy : RSQAS_RollToy
 		if (l.ball >= 0) Rumble(ball[l.ball].mo, "rsqas/lane_roll", 0, 1);
 		l.ph = LN_BAR; l.pt = 0;
 		if (l.folks) Cheer(n, now == 0);
+		if (now == 0) Tell(l.num, l.upWas == 1023 ? 1 : 2, !l.folks);
 	}
+	void Tell(int n, int how, bool his) { for (int i = 0; i < room.toys.Size(); i++) if (room.toys[i]) room.toys[i].Bowled(n, how, his); }
 	void NextCard(RSQAS_BowlLane l)                                 // at two on a lane, the other one's turn when a frame is done
 	{
 		if (!l.folks) return;
@@ -769,7 +772,7 @@ class RSQAS_BowlToy : RSQAS_RollToy
 		let b = ball[i]; let d = b.own; let l = lane[b.where];
 		b.t++;
 		d.Tic(); Rides(b, d, l.mid);
-		if (d.ballSt == 2 && d.gutT == 1) Sound1(b.mo, "rsqas/lane_gutter", 0.8);
+		if (d.ballSt == 2 && d.gutT == 1) { Sound1(b.mo, "rsqas/lane_gutter", 0.8); Tell(l.num, 3, true); }
 		bool stops = !l.shut && d.by > BARFRONT - BR - 1;
 		if (stops) Sound1(b.mo, "rsqas/lane_pit", 0.6);
 		if (!stops && d.ballSt < 3 && b.t < 1500 && abs(d.bvx) + abs(d.bvy) > 0.04) return;
@@ -963,7 +966,7 @@ class RSQAS_BowlToy : RSQAS_RollToy
 		double own = p ? ((p.id * 29 + 7) % 10) / 9.0 : frandom[rsqastoy](0, 1);
 		m.wild = 0.9 + 7.0 * own * own * RSQAS_HockeyToy.Nature(p, 0);     // how far off he is by the time it is at the pins
 		m.fast = 5.6 + RSQAS_HockeyToy.Skill(m.who, 3) * 3.0 + own; m.hook = own < 0.55 ? 0.22 : 0;
-		m.w = m.goal = Waits(s); m.heading = 90;
+		m.w = m.goal = Waits(s); m.heading = m.facing = 90;
 		m.pup = RSQAS_Puppet.Make(RSQAS_HockeyToy.Kind(m.who), (m.w.x, m.w.y, 0), 1.0);
 		if (!m.pup || !m.pup.mo) return;
 		let g = m.pup.mo;
@@ -1007,6 +1010,7 @@ class RSQAS_BowlToy : RSQAS_RollToy
 			if (folkLane < 0) return;
 			l = lane[folkLane];
 		}
+		if (apart > 0 && (fball < 0 || ball[fball].st != AT_FOLK)) { apart--; for (int s = 0; s < 2; s++) Moves(s, mo); return; }
 		fpt++;
 		let m = man[fturn];
 		double side1 = folkLane == 0 ? -1 : 1;
@@ -1081,7 +1085,7 @@ class RSQAS_BowlToy : RSQAS_RollToy
 		Vector2 d = m.goal - m.w; double l = d.Length();
 		bool walks = l > 0.05 || (runs && fpt < 30);
 		if (l > 0.05) m.w = l <= 1.7 ? m.goal : m.w + d * (1.7 / l);
-		double want = l > 1 ? atan2(d.y, d.x) : 90;
+		double want = l > 1 ? atan2(d.y, d.x) : m.facing;
 		m.heading += clamp(Actor.DeltaAngle(m.heading, want), -14, 14);
 		m.pup.mo.SetOrigin((m.w.x, m.w.y, 0), true);
 		m.pup.Step();

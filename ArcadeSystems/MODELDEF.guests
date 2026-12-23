@@ -1,0 +1,12 @@
+// The guests' own things (zscript/rsqas/stuck.zs): the tub chair of MODELDEF.lounge, but one that rocks, tips and goes along
+Model RSQAS_PropTight
+{
+	Path "models/rsqas"
+	Model 0 "chair.md3"
+	Skin 0 "chair.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}

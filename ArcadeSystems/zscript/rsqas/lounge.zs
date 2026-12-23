@@ -88,9 +88,9 @@ class RSQAS_LoungeToy : RSQAS_Toy
 	static const double SPO[] =  { -18, 0, 18, 0, 0, 0, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18 };
 	const ROUND0 = 9; const LANES0 = 18;        // where the seats of the lounge and of the bowling room begin
 	// by the pool table's wall; at the window; four at the jukebox (the first leans on it); and one at each end of the middle booth
-	static const double STX[] =  { 936, 648, 1519, 1504, 1480, 1488, 878, 942 };
-	static const double STY[] =  { 238,  41,  120,   78,   90,  118,  60,  60 };
-	static const double STA[] =  { 235, 270,  200,    0,    0,  -20, 270, 270 };
+	static const double STX[] =  { 936, 648, 1519, 1504, 1480, 1512, 878, 942 };
+	static const double STY[] =  { 238,  41,  120,   78,   90,  146,  60,  60 };
+	static const double STA[] =  { 235, 270,  200,    0,    0,  -65, 270, 270 };
 	const JUKE0 = 7; const GUARD0 = 11;         // where those begin among the people
 
 	int age;
@@ -237,7 +237,7 @@ class RSQAS_LoungeToy : RSQAS_Toy
 		for (int r = 0; r < FOLK; r++)
 		{
 			let f = pal[r];
-			if (!f) continue;
+			if (!f || f.led) continue;                                                                // (dance.zs has two of them)
 			f.leanTo = 0;
 			f.Struck(h);
 			if (r < 2)

@@ -168,6 +168,7 @@ class RSQAS_BarFolk play
 	TextureID bare, paint;                      // the last frame shown, and it in his tier's paint
 	Actor ball; int ballT; double ballA;
 	int id, like, hitRest; bool greeted, floats, limp;                 // who he is (cast.zs), and what he thinks of the player
+	bool led;                                                          // another toy moves him tonight (dance.zs)
 	Actor wear; double wearAt; double rise;                            // a paper hat, a bandage, a towel; and how far the music has lifted him
 
 	static RSQAS_BarFolk Make(String k, Vector3 where, double a, int t = 1, int odd = ODD_NONE)
