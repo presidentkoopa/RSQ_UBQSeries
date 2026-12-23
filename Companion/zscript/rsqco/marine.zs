@@ -776,6 +776,11 @@ class RSQCO_Marine : Actor
 	// anger all go to you, as with the series' sentry. Off: they are his, and monsters turn on him.
 
 	const SIGHT = 1024.0;       // he fights inside this
+	const REACT = 9;            // tics from seeing a monster, when he was at ease, to his first shot at it
+	const REACT_CALM = 70;      // at ease: nothing to shoot for this long (Quake 3: 2 s)
+	const VIEW_PART = 0.35;     // of what is left to turn, a tic
+	const VIEW_MAX = 10.0;      // degrees a tic
+	int seeTic;
 	const HIS_FOR = 175;        // tics a monster you hurt stays yours
 
 	void HeHurt(Actor mo)
@@ -893,6 +898,12 @@ class RSQCO_Marine : Actor
 		if (foe != null && !Hostile(foe)) foe = null;
 		if (((now + born) & 7) == 0) Pick();
 		if (foe == null) { hadFoe = false; return; }
+		// HE HAS TO NOTICE IT (work order B2). Quake III Arena's bots do not aim at an enemy until it has been in sight for half
+		// their reaction time, nor fire until all of it (code/game/ai_dmq3.c 3304-3305, 3584-3585); and an enemy taken up while
+		// already fighting counts as seen two seconds ago, so there is no wait (3039). Here: with nothing to shoot for two
+		// seconds, the next monster costs him REACT tics. REACT IS THIS LANE'S (Quake 3 reads it from each bot's own file, which
+		// is not in its source): a quarter of a second.
+		if (!hadFoe && now - lastFoeTic > REACT_CALM) seeTic = now;
 		lastFoeTic = now;
 		bool seesFoe = CheckSight(foe);
 		if (seesFoe) { foeSeen = now; foeAt = foe.pos; }
@@ -906,8 +917,14 @@ class RSQCO_Marine : Actor
 		double yaw = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
 		Vector3 from = (body != null && body.armed && body.gunUp > 0.5 && d.xy.Length() > 48.0) ? body.muzzle : eye;
 		if (!hadFoe) { aimYaw = angle; aimPitch = 0; hadFoe = true; }
-		aimYaw += clamp(DeltaAngle(aimYaw, yaw), -20.0, 20.0);
-		aimPitch += clamp(pit - aimPitch, -10.0, 10.0);
+		if (now < seeTic + REACT / 2) return;                    // not yet: the gun is coming up, his aim has not begun
+		// HIS AIM COMES ROUND AS A HEAD DOES, fast when far off and slowing as it arrives, never faster than VIEW_MAX. Quake 3:
+		// the turn each think is what is left times the bot's view factor, capped at its view max change, which the code keeps
+		// between 240 and 360 degrees a second (ai_main.c 760-800; chars.h 39-41). 10 degrees a tic is 350 a second. VIEW_PART
+		// IS THIS LANE'S (the factor is in the bots' files). It was a flat 20 degrees a tic: 700 a second, a machine's.
+		aimYaw += clamp(DeltaAngle(aimYaw, yaw) * VIEW_PART, -VIEW_MAX, VIEW_MAX);
+		aimPitch += clamp((pit - aimPitch) * VIEW_PART, -VIEW_MAX * 0.5, VIEW_MAX * 0.5);
+		if (now < seeTic + REACT) return;                        // he has seen it; he has not yet decided to shoot
 
 		if (now < nextShot) return;
 		if (abs(DeltaAngle(aimYaw, yaw)) > 4.0 || abs(pit - aimPitch) > 4.0) return;       // not on it yet
