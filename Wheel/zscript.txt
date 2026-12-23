@@ -43,6 +43,12 @@ version "4.10"
 #include "zscript/wheel/wr_stats.zs"
 #include "zscript/wheel/wr_stattracker.zs"
 #include "zscript/wheel/zscript.zs"
+#include "zscript/wheel/wr_ring_open.zs"   // wr_Rig, continued: the ring, opened and chosen from
+#include "zscript/wheel/wr_sheet.zs"   // wr_Rig, continued: the sheet
+#include "zscript/wheel/wr_cards.zs"   // wr_Rig, continued: the cards
+#include "zscript/wheel/wr_ring_place.zs"   // wr_Rig, continued: the ring, placed
+#include "zscript/wheel/wr_inspect.zs"   // wr_Rig, continued: inspect and compare
+#include "zscript/wheel/wr_ring_reach.zs"   // wr_Rig, continued: the ring, reached into
 #include "zscript/wheel/wr_q_gunlook.zs"   // RSQ: the Colour by Gun look (owner's pick 2026-11-02)
 #include "zscript/wheel/wr_web.zs"      // RSQ: the holster web and the shared next / prev rotation (owner 2026-11-07)
 #include "zscript/wheel/wr_q_watch.zs"

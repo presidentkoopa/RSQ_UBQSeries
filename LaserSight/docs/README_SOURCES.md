@@ -115,7 +115,7 @@ of its function. Rows are numbered in the README's order.
 | W2 | The hand's weapon; none: "" | S:1567, S:1568 | GetString |
 | W2 | Brutal Doom's line first, else the console player's beam line; "x y z" | S:1571, S:1572, S:1573, S:1574 | GetString |
 | W3 | The Wheel asks "laser.beam" and hides its own beam on that hand | Wheel/zscript/wheel/wr_q_shim.zs:1365, Wheel/zscript/wheel/wr_q_shim.zs:1328 | wr_VRState.laserBeamOn; WorldTick |
-| W3 | The Wheel asks "laser.line" and points along it | Wheel/zscript/wheel/wr_q_shim.zs:1372, Wheel/zscript/wheel/zscript.zs:8861 | wr_VRState.laserLine; wr_Rig.laserLine |
+| W3 | The Wheel asks "laser.line" and points along it | Wheel/zscript/wheel/wr_q_shim.zs:1372, Wheel/zscript/wheel/wr_inspect.zs:974 | wr_VRState.laserLine; wr_Rig.laserLine |
 | W3 | A hand with no beam answers 0 | S:622, S:657, S:1504 | WorldTick; GetInt |
 | W4 | Distance Grab asks "laser.beam"; its rsqdg_ls_yield (default false) decides | DistanceGrab/zscript/rsqdg/laser.zs:415, DistanceGrab/zscript/rsqdg/laser.zs:403, DistanceGrab/CVARINFO.txt:241 | RSQDG laser LaserOn |
 | W5 | VisualRewards asks "muzzle.at" of services named ...MuzzleService | VisualRewards/pk3/zscript/rsqvr/worldwords.zs:253, VisualRewards/pk3/zscript/rsqvr/worldwords.zs:257 | MuzzleAt |

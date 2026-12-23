@@ -93,7 +93,7 @@ named in full. Each line number is the line that does the thing, not the start o
 | W5 | The off hand card's MODELDEF blocks, sprite names and gun list ship here | MODELDEF.guncards.txt:1, zscript/rsqgn/gcsprites.zs:6, RSQGCOFF.txt:3 | (generated lumps) |
 | W5 | fuse.count / fuse.amber answered only while cooking with Cook Sense 3 | U:266, U:272, U:275, U:276 | RSQGN_Service.GetInt |
 | W6 | kinds.owned, kind, kind.set (refused while the spoon is gone or the type is not owned), kind.name, kind.colour.of | U:203, U:209, U:210, U:212, U:213, U:136, U:138, U:253 | RSQGN_Service.GetInt; GetString |
-| W6 | The Wheel eats +user1 and the rsqgn_quickthrow key while it is open | Wheel/zscript/wheel/zscript.zs:963, Wheel/zscript/wheel/zscript.zs:964 | (the Wheel's input handler) |
+| W6 | The Wheel eats +user1 and the rsqgn_quickthrow key while it is open | Wheel/zscript/wheel/wr_ring_open.zs:267, Wheel/zscript/wheel/wr_ring_open.zs:268 | (the Wheel's input handler) |
 | W7 | The Rig names this grenade's class for its grenade spot | TacticalRig/zscript/rsqtr/rig.zs:1437 | (the Rig's constant) |
 | W7 | kind.colour answered; a grenade in the off hand is hand 1 | U:260, U:264, H:357 | RSQGN_Service.GetInt; RSQGN_Handler.HandOf |
 | W9 | Room Complement: Glow In The Dark's service must say enabled; the sector's glow turned half way round | X:462, X:615, X:616, X:617, X:619 | RSQGN_Boom.Begin; RoomTint |

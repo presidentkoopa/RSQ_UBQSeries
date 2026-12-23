@@ -95,7 +95,7 @@ start of its function.
 | W1 | This mod acts on the two events; putting away needs a holster (the Rig's handler found, rsqtr_on not off) | Z:6723, Z:6725, Z:6830, Z:6817, Z:6818 | UBQS_Bridge.NetworkProcess; SetDual; HolsterThere |
 | W1 | Second Saber Starts 0 with a holster: given put away; the mark is an inventory item, dropped only when there is no holster or no dual | Z:7097, Z:7098, Z:6602, Z:7110, CVARINFO:14, MENUDEF:167 | UBQS_Bridge.WorldTick; UBQS_DualAway |
 | W1 | The Rig reads ubqs_show; this mod's hip draw stands down for the Rig's service | TacticalRig/zscript/rsqtr/rig.zs:3990, HIP:35, HIP:48 | (the Rig's DrawMarkers); UBQS_HipShow.WorldTick |
-| W2 | The Wheel's own icon and home hand for the saber | Wheel/zscript/wheel/zscript.zs:5510, Wheel/zscript/wheel/zscript.zs:5525, Wheel/zscript/wheel/zscript.zs:10709 | (the Wheel's ownBases, ownIcon, homeHandOf) |
+| W2 | The Wheel's own icon and home hand for the saber | Wheel/zscript/wheel/wr_cards.zs:1694, Wheel/zscript/wheel/wr_cards.zs:1709, Wheel/zscript/wheel/wr_ring_reach.zs:1718 | (the Wheel's ownBases, ownIcon, homeHandOf) |
 | W2 | The icons this mod sets | Z:477, Z:6029 | UBQS_SaberBase Default; UBQS_ForceHand Default |
 | W3 | Gun Bonsai VR's service by name, counted only when it answers "loaded" 1; levels and numbers asked by name | Z:7540, Z:7543, Z:7548, Z:7554 | UBQS_Upg.Svc; Lv; Num |
 | W3 | Credit: a turned shot's master, the bolt's master, the thrown saber's tracer, the Force item's master | Z:2457, Z:2778, Z:3211, Z:5566 | UBQS_SaberBase.BatBack; BlockFx; Throw; UBQS_Force.UpgRefresh |
