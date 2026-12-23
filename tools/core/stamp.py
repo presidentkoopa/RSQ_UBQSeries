@@ -146,8 +146,15 @@ def plain(t):
     return re.sub(r'\b\w+_CvKeep\.Get\(', 'CVar.GetCVar(', re.sub(r'\b\w+_CvKeep\.Find\(', 'CVar.FindCVar(', t))
 
 
+# THE ONE READER (2026-12-23) is in the master. The weapon sets' copies are not to be touched (owner: "the weapon sets are going in the trash,
+# rebuilding them"), and BD22 VR Reloaded's and BrutalWolf Reloaded's are in their own repos: those four stay on the master as it was,
+# throw_template_old.zs, until somebody restamps them on purpose (take the prefix out of this set). An old copy reads the hands for itself.
+THROW_OLD = os.path.join(HUB, 'tools', 'core', 'throw_template_old.zs')
+OLD_THROW_PREFIXES = {'WOSB_GN', 'GNRCB_GN', 'RSVR', 'RSQBW'}
+
+
 def throw_file(prefix):
-    return read(THROW).replace('@P@', prefix)
+    return read(THROW_OLD if prefix in OLD_THROW_PREFIXES else THROW).replace('@P@', prefix)
 
 
 def fakelights(check, bad):
