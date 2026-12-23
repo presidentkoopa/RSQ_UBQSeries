@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 Tier lights: one file for each tier set (your word, 23:27; a list split, nothing run)
+
+- `RSQ_TierLights_FIELD_EXPERIMENTAL.pk3` (the one you load) now lists only the BDXM tiers' monster pictures. The 4,956 "nonexistent texture" lines at every start are gone: they were the Babel tiers' pictures.
+- New: `RSQ_TierLights_Babel_FIELD_EXPERIMENTAL.pk3`, the same for the Babel tier packs. Load the one that goes with your tier packs, not both.
+- No line was changed, only sorted into the two files; the shader is the same file in both. Nothing changes in play.
+
 ## 2026-12-22 Subtlelights and Bloom Boost are inside RSQ Environment (your word, 22:49; one rig batch on your real load order, not headset tested)
 
 - **Subtlelights** (`3.02-Environmental_Subtlelights.pk3`): its light file is in RSQ Environment whole and unchanged. The same smaller, softer lights on Doom's own shots, torches, lamps and pickups. No switch, as it had none.
