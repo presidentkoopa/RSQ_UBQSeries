@@ -7418,6 +7418,16 @@ class UBQS_SaberService : Service
 
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		// FOR RSQ SHIELDSAW (UBQS_Memory ONE EAR FOR THE SERIES):
+		//   "tells.missile" -> 1: this mod hands ShieldSaw each missile as it spawns while ShieldSaw is awake
+		//   "ssq.awake"     intArg 1 ShieldSaw's shield is out (said at the change and once a second), 0 away
+		if (request == "tells.missile") return 1;
+		if (request == "ssq.awake")
+		{
+			let mem = UBQS_Memory(EventHandler.Find("UBQS_Memory"));
+			if (mem) mem.ShieldAwake(intArg != 0);
+			return 1;
+		}
 		// FOR A SCORER (RS_Score's melee family): tics since the saber did this to that monster, or -1.
 		//   "blocked" its attack stopped (10 s)   "perfect" parried (10 s)   "pulled" yanked by Pull (2 s)
 		//   "thrown.leg" objectArg = a UBQS_Thrown: 0 on its way out, 1 on its way home, -1 otherwise
@@ -7613,10 +7623,36 @@ class UBQS_Memory : EventHandler
 		return k == 1;
 	}
 
+	// ONE EAR FOR THE SERIES (work order item 12, 2026-12-23; RSQ ShieldSaw state.zs has the why). This handler hears every
+	// spawn for its own work, so it hands RSQ ShieldSaw each missile as it spawns (its SSQ_ScoreService "told.missile") and
+	// ShieldSaw's own ear comes off the engine's list. Only while ShieldSaw says its shield is out (UBQS_SaberService
+	// "ssq.awake"; believed for SSQ_HEARD tics after its last word, two of its hellos). Found by name: without ShieldSaw,
+	// or with one from before this, nothing is said and nothing changes.
+	transient bool ssqAwake;
+	transient int ssqHeard;
+	transient Service ssqSvc;
+	transient bool ssqLooked;
+	const SSQ_HEARD = 70;
+	void ShieldAwake(bool on) { ssqAwake = on; ssqHeard = gametic; }
+	private void TellShield(Actor m)
+	{
+		if (gametic - ssqHeard > SSQ_HEARD || gametic < ssqHeard) { ssqAwake = false; return; }
+		if (!ssqLooked)
+		{
+			ssqLooked = true;
+			let it = UBQS_Lookup.Find("SSQ_ScoreService");
+			Service sv;
+			while (sv = it.Next()) if (sv.GetClassName() == 'SSQ_ScoreService') { ssqSvc = sv; break; }
+		}
+		if (ssqSvc) ssqSvc.GetInt("told.missile", "", 0, 0, m);
+	}
+
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		// a claw is not in flight: it is melee, decided on contact by the attacker's own line (ModifyDamage)
 		if (e.Thing && e.Thing.bMissile && !(e.Thing is "UBQS_Thrown") && !ClawKnown(e.Thing)) missiles.Push(e.Thing);
+		// RSQ ShieldSaw is told its missiles while its shield is out (work order item 12; TellShield)
+		if (ssqAwake && e.Thing && e.Thing.bMissile) TellShield(e.Thing);
 		let inv = Inventory(e.Thing);
 		if (!inv || inv.Owner || !inv.bDropped) return;
 		PadWhat();

@@ -150,6 +150,9 @@ class SSQ_ScoreService : Service
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		let h = SSQ_Handler.Get();
+		// "told.missile": objectArg a missile that has just spawned, said by a mod of the series that hears every spawn
+		// (the Saber, Melee) while this mod is awake (state.zs ONE EAR FOR THE SERIES). First: it is asked the most.
+		if (request == "told.missile") { if (h) h.MissileNoted(Actor(objectArg)); return 1; }
 		// "locked": 1 the shield's lock-on ring is on this monster now (any player's), 0 not
 		// (RSQ_TopHPBars' marker). Read from the lock lists the rings are drawn from.
 		if (request == "locked")

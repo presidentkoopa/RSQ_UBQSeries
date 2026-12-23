@@ -114,6 +114,16 @@ class RSQML_Service : Service
 			if (tsim && (intArg == 0 || intArg == 1)) { tsim.toldThing[intArg] = Actor(objectArg); tsim.toldKnown[intArg] = true; }
 			return 1;
 		}
+		// "tells.missile" -> 1: this mod hands RSQ ShieldSaw each missile as it spawns while ShieldSaw is awake
+		// "ssq.awake"   intArg 1 RSQ ShieldSaw's shield is out (said at the change and once a second), 0 away
+		//               (gloves.zs ONE EAR FOR THE SERIES)
+		if (request == "tells.missile") return 1;
+		if (request == "ssq.awake")
+		{
+			let gl = RSQML_Gloves(StaticEventHandler.Find("RSQML_Gloves"));
+			if (gl) gl.ShieldAwake(intArg != 0);
+			return 1;
+		}
 		// "told.wheel"  intArg 1 the ring of RSQ Wheel is open, 0 closed. Said by the Wheel when it changes and once a second
 		//               (its wr_ring_open.zs tellOpen); kept on RSQML_Sim (core.zs THE RING, TOLD).
 		if (request == "told.wheel")
