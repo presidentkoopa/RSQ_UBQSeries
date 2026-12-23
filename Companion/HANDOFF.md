@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 08:40. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 08:33. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -111,7 +111,7 @@ His word, 07:36: "non commercial personal project ... get that carnegie shit."
   DOWN and up, a fight (5 shots, 5 kills), 30 s of doom2 MAP01 (12 shots, 11 kills): no script error. NOT SEEN: the first
   marine's body (pictures are Doomguy), a save and load, a sideways RUN (only the walk's pace was staged).
 
-## HIS WEIGHT (08:40; `marine.zs` Heft, `body.zs`). Checked on the rig, not worn, NOT HEARD
+## HIS WEIGHT (08:33; `marine.zs` Heft, `body.zs`). Checked on the rig, not worn, NOT HEARD
 His words, 08:24: "can we get some kind of heaviness or physcs or weight to him?" and 08:26: "did you look up inertia
 systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK and he caught it. Looked up, then rebuilt:
 - **Holden, "Spring-It-On" (theorangeduck.com/page/spring-roll-call):** the critically damped spring stepped exactly, set by
