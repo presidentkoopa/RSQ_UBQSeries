@@ -54,6 +54,7 @@ version "4.14"
 #include "zscript/rsqas/stuck.zs"  // RSQAS_StuckToy: a mancubus in a chair that is too small
 #include "zscript/rsqas/beats.zs"  // RSQAS_Beats: how fast our songs go (written by tools/arcade/beats.py)
 #include "zscript/rsqas/dance.zs"  // RSQAS_DanceToy: two who dance by the jukebox; RSQAS_Hears: where the song is
+#include "zscript/rsqas/clutter.zs"  // RSQAS_ClutterToy: coasters, wet rings, popcorn, crooked pictures, bowling shoes, chalk, coats on hooks
 #include "zscript/rsqas/order.zs"  // RSQAS_OrderToy: a machine out of order, or somebody at it
 #include "zscript/rsqas/chatter.zs"  // RSQAS_ChatterToy: the guests' talk
 #include "zscript/rsqas/bestiary.zs"  // RSQAS_Bestiary: every monster met, killed, and killed by; RSQAS_BestiaryToy: the binder on the west wall

@@ -1,0 +1,410 @@
+// Written by tools/arcade/forge/clutter.py: coasters, popcorn, picture frames, bowling shoes, coats (zscript/rsqas/clutter.zs)
+Model RSQAS_ClutCoaster0
+{
+	Path "models/rsqas/clutter"
+	Model 0 "coaster.md3"
+	Skin 0 "coaster0.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutCoaster1
+{
+	Path "models/rsqas/clutter"
+	Model 0 "coaster.md3"
+	Skin 0 "coaster1.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutCoaster2
+{
+	Path "models/rsqas/clutter"
+	Model 0 "coaster.md3"
+	Skin 0 "coaster2.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutKernel
+{
+	Path "models/rsqas/clutter"
+	Model 0 "kernel.md3"
+	Skin 0 "grain.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutHandful
+{
+	Path "models/rsqas/clutter"
+	Model 0 "handful.md3"
+	Skin 0 "grain.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutBucket
+{
+	Path "models/rsqas/clutter"
+	Model 0 "bucket.md3"
+	SurfaceSkin 0 0 "bucket.jpg"
+	SurfaceSkin 0 1 "popcorn.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+	FrameIndex BAL1 B 0 1
+	FrameIndex BAL1 C 0 2
+	FrameIndex BAL1 D 0 3
+}
+Model RSQAS_ClutTipped
+{
+	Path "models/rsqas/clutter"
+	Model 0 "tipped.md3"
+	SurfaceSkin 0 0 "tipped.jpg"
+	SurfaceSkin 0 1 "popcorn.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame0
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo0.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame1
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo1.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame2
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo2.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame3
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo3.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame4
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo4.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame5
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo5.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame6
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo6.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame7
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo7.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutFrame8
+{
+	Path "models/rsqas/clutter"
+	Model 0 "frame.md3"
+	SurfaceSkin 0 0 "frame.jpg"
+	SurfaceSkin 0 1 "photo8.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe0
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe0l.md3"
+	Skin 0 "shoe0l.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe1
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe0r.md3"
+	Skin 0 "shoe0r.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe2
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe1l.md3"
+	Skin 0 "shoe1l.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe3
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe1r.md3"
+	Skin 0 "shoe1r.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe4
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe2l.md3"
+	Skin 0 "shoe2l.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe5
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe2r.md3"
+	Skin 0 "shoe2r.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe6
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe3l.md3"
+	Skin 0 "shoe3l.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe7
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe3r.md3"
+	Skin 0 "shoe3r.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe8
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe4l.md3"
+	Skin 0 "shoe4l.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe9
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe4r.md3"
+	Skin 0 "shoe4r.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe10
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe5l.md3"
+	Skin 0 "shoe5l.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe11
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe5r.md3"
+	Skin 0 "shoe5r.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe12
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe6l.md3"
+	Skin 0 "shoe6l.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutShoe13
+{
+	Path "models/rsqas/clutter"
+	Model 0 "shoe6r.md3"
+	Skin 0 "shoe6r.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutRack
+{
+	Path "models/rsqas/clutter"
+	Model 0 "rack.md3"
+	Skin 0 "rack.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutChalk
+{
+	Path "models/rsqas/clutter"
+	Model 0 "chalk.md3"
+	Skin 0 "chalk.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutJacket
+{
+	Path "models/rsqas/clutter"
+	Model 0 "jacket.md3"
+	Skin 0 "jacket.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutLongCoat
+{
+	Path "models/rsqas/clutter"
+	Model 0 "longcoat.md3"
+	Skin 0 "longcoat.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutGreatCoat
+{
+	Path "models/rsqas/clutter"
+	Model 0 "greatcoat.md3"
+	Skin 0 "greatcoat.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutHat
+{
+	Path "models/rsqas/clutter"
+	Model 0 "hat.md3"
+	Skin 0 "hat.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_ClutHooks
+{
+	Path "models/rsqas/clutter"
+	Model 0 "hooks.md3"
+	Skin 0 "hooks.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}

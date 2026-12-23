@@ -610,6 +610,7 @@ class RSQAS_Toys : EventHandler
 		bagToy = new("RSQAS_BagToy");
 		Add(bagToy);  Add(new("RSQAS_BenchToy")); Add(new("RSQAS_CornerToy"));
 		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BowlToy", "RSQAS_SkiToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_NutToy", "RSQAS_SoulToy", "RSQAS_PinkyToy", "RSQAS_CacoToy", "RSQAS_CheerToy", "RSQAS_StuckToy", "RSQAS_DanceToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
+		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BowlToy", "RSQAS_SkiToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_ClutterToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
 		for (int i = 0; i < MORE.Size(); i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
 		up = true;
 	}

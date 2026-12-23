@@ -1,0 +1,6 @@
+// RSQ_ArcadeSystems -- the small stuff (clutter.zs): sounds the room already has, under names of their own; how loud and how high is clutter.zs's.
+$alias   rsqas/clut_card      rsqas/pool_rail
+$alias   rsqas/clut_shoe      rsqas/table_bang
+$alias   rsqas/clut_corn      rsqas/leaf_rustle
+$alias   rsqas/clut_cloth     rsqas/leaf_rustle
+$alias   rsqas/clut_frame     rsqas/lamp_click
