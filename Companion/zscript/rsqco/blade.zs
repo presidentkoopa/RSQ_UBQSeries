@@ -104,13 +104,14 @@ extend class RSQCO_Marine
 	}
 
 	// is it near enough, and level enough with him, to be cut?
-	bool BladeNear(Actor v, double reach)
+	bool BladeNear(Actor v, double within)
 	{
-		return v != null && Hostile(v) && Distance2D(v) < radius + v.radius + reach && abs(v.pos.z - pos.z) < height;
+		return v != null && Hostile(v) && Distance2D(v) < radius + v.radius + within && abs(v.pos.z - pos.z) < height;
 	}
 
 	// his arm is in a move of this file's
-	bool BladeMoving() { return body != null && body.shotOn && body.shotArm; }
+	String sbClip;                  // the move that carries it
+	bool BladeMoving() { return body != null && body.ArmIn(sbClip); }
 
 	// one monster cut. True if it died of it.
 	bool BladeCutOne(Actor v, int dmg0, Actor by)
@@ -168,7 +169,8 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (v != sbAt) { sbAt = v; sbRow = 0; }
 		int cut = ((sbRow % SB_THIRD) == SB_THIRD - 1) ? SB_CUT : SB_SLASH;
-		if (!body.DoArm(cut == SB_CUT ? "cut" : "slash", AngleTo(v), SB_RATE))
+		sbClip = cut == SB_CUT ? "cut" : "slash";
+		if (!body.DoArm(sbClip, AngleTo(v), SB_RATE))
 		{
 			sbTic = now + 35;                                                   // no such move: no blade. Ask again in a second.
 			return;

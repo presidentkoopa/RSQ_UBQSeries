@@ -994,8 +994,9 @@ class RSQCO_Marine : Actor
 		if (now < seeTic + REACT) return;                        // he has seen it; he has not yet decided to shoot
 
 		// A MONSTER ON TOP OF HIM GETS THE GUN IN ITS FACE (work order B5), whatever the gun's own clock says
+		// (with His Fists on, melee.zs calls Butt in the jab's place; with RSQ Saber loaded the blade has it)
 		if (seesFoe && now >= buttTic && Distance2D(foe) < radius + foe.radius + BUTT_REACH && abs(foe.pos.z - pos.z) < height
-			&& abs(DeltaAngle(aimYaw, yaw)) < 40.0)
+			&& abs(DeltaAngle(aimYaw, yaw)) < 40.0 && !MeleeOn() && !(BladeOn() && body != null && body.captured))
 		{
 			Butt(yaw);
 			return;
@@ -1087,8 +1088,8 @@ class RSQCO_Marine : Actor
 		}
 		else if (g.shot == RSQCO_Gun.S_MELEE)
 		{
-			double reach = g.reach * 41.0 / 165.0 + radius;            // centimetres to map units, at his size
-			if (foe == null || Distance2D(foe) - foe.radius > reach) { nextShot = now + 4; return; }
+			double sawFar = g.reach * 41.0 / 165.0 + radius;            // centimetres to map units, at his size
+			if (foe == null || Distance2D(foe) - foe.radius > sawFar) { nextShot = now + 4; return; }
 			int dmg = random[RSQCO_Shot](g.dmgLo, g.dmgHi);
 			if (foe != thatOne && (foe.bBoss || HisLately(foe)) && dmg >= foe.health) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him)
 			if (!foe.bNoBlood) foe.SpawnBlood(foe.pos + (0, 0, foe.height * 0.5), yaw, max(dmg, 1));
@@ -1473,13 +1474,14 @@ class RSQCO_Marine : Actor
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
+		// HIS ARM'S MOVES, one at a time (each starts only when no other is playing). The order is who asks first:
+		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait; first, because it drops its move for a monster (idle.zs)
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
-		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
-		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
-		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
-		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait: he stands for it (idle.zs)
 		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)
+		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
+		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
+		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{

@@ -64,11 +64,11 @@ extend class RSQCO_Marine
 	int whFly;                      // tics into the thong's run out along the line; 0 before it
 	int whTic;                      // no new crack before this tic
 	int whEnd;                      // the whip is put away after this tic whatever the move says
-	Actor whAt;                     // at what
+	Actor whFoe;                     // at what
 	Vector3 whTip;                  // where the crack lands, map units
-	double whX[26];                 // the thong's nodes, room units; node 0 is the handle's tip
-	double whY[26];
-	double whZ[26];
+	double whPx[26];                 // the thong's nodes, room units; node 0 is the handle's tip
+	double whPy[26];
+	double whPz[26];
 	Actor whPiece[27];              // 0 the handle, 1 to 25 the links, 26 the morning star
 	int nCrack;
 	transient CVar cvWhip;
@@ -81,7 +81,7 @@ extend class RSQCO_Marine
 	}
 
 	// his arm is in a move of this file's
-	bool WhipMoving() { return body != null && body.shotOn && body.shotArm; }
+	bool WhipMoving() { return body != null && body.ArmIn("crack"); }
 
 	// put away: its pieces go
 	void WhipEnd()
@@ -178,9 +178,9 @@ extend class RSQCO_Marine
 		{
 			if (now > whEnd || !WhipMoving()) return false;                     // (WhipPose puts it away)
 			vel.xy = (0, 0);
-			if (!whLanded && whAt != null)
+			if (!whLanded && whFoe != null)
 			{
-				wantYaw = AngleTo(whAt);
+				wantYaw = AngleTo(whFoe);
 				angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 			}
 			nextShot = max(nextShot, now + 2);                                  // no shot while his whip is out
@@ -197,7 +197,7 @@ extend class RSQCO_Marine
 			return false;
 		}
 		whOut = true; whLaid = false; whLanded = false; whFly = 0;
-		whAt = foe;
+		whFoe = foe;
 		whTic = now + WH_EVERY;
 		whEnd = now + WH_LONGEST;
 		A_StartSound("rsqwp/whip/swish", CHAN_AUTO, 0, 0.7);
@@ -228,11 +228,11 @@ extend class RSQCO_Marine
 		else u /= ul;
 		Vector3 hd = f * cos(WH_LIFT) + u * sin(WH_LIFT);
 		Vector3 n0 = hb + hd * WH_HANDLE;
-		whX[0] = n0.x; whY[0] = n0.y; whZ[0] = n0.z;
+		whPx[0] = n0.x; whPy[0] = n0.y; whPz[0] = n0.z;
 		if (!whLaid)
 		{
 			// first tic: the thong hangs from the handle's tip
-			for (int k = 1; k <= WH_NN; k++) { whX[k] = n0.x; whY[k] = n0.y; whZ[k] = n0.z - WH_LINK * k; }
+			for (int k = 1; k <= WH_NN; k++) { whPx[k] = n0.x; whPy[k] = n0.y; whPz[k] = n0.z - WH_LINK * k; }
 			whLaid = true;
 		}
 
@@ -241,14 +241,14 @@ extend class RSQCO_Marine
 		{
 			Vector3 org = h.pos;
 			Vector3 to = (cos(angle), sin(angle), 0);
-			double reach = 96.0;
-			if (whAt != null && Hostile(whAt))
+			double span = 96.0;
+			if (whFoe != null && Hostile(whFoe))
 			{
-				Vector3 mid = whAt.pos + (0, 0, whAt.height / 2) - org;
+				Vector3 mid = whFoe.pos + (0, 0, whFoe.height / 2) - org;
 				double ml = mid.Length();
-				if (ml > 1.0) { to = mid / ml; reach = clamp(ml + 8.0, 48.0, WH_REACH); }
+				if (ml > 1.0) { to = mid / ml; span = clamp(ml + 8.0, 48.0, WH_REACH); }
 			}
-			whTip = org + to * reach;
+			whTip = org + to * span;
 			whFly = 1;
 		}
 
@@ -271,7 +271,7 @@ extend class RSQCO_Marine
 				{
 					double s = double(k) / WH_NN, back = max(0.0, s - j);
 					Vector3 want = n0 + d * (back > 0 ? j - back : s) + over * (l * 0.16 * (1.0 - prog) * min(1.0, back * 7.0));
-					whX[k] = want.x; whY[k] = want.y; whZ[k] = want.z;
+					whPx[k] = want.x; whPy[k] = want.y; whPz[k] = want.z;
 				}
 			}
 			if (whFly >= WH_FLY) WhipLand(h.pos);
@@ -283,14 +283,14 @@ extend class RSQCO_Marine
 			double low = (floorz + 1.0) * ps;
 			for (int k = 1; k <= WH_NN; k++)
 			{
-				Vector3 p = (whX[k], whY[k], whZ[k] - WH_SAG);
-				Vector3 q = (whX[k - 1], whY[k - 1], whZ[k - 1]);
+				Vector3 p = (whPx[k], whPy[k], whPz[k] - WH_SAG);
+				Vector3 q = (whPx[k - 1], whPy[k - 1], whPz[k - 1]);
 				Vector3 d = p - q;
 				double l = d.Length();
 				if (l < 0.001) { d = (0, 0, -1); l = 1.0; }
 				p = q + d * (WH_LINK / l);
 				if (p.z < low) p.z = low;
-				whX[k] = p.x; whY[k] = p.y; whZ[k] = p.z;
+				whPx[k] = p.x; whPy[k] = p.y; whPz[k] = p.z;
 			}
 		}
 
@@ -298,15 +298,15 @@ extend class RSQCO_Marine
 		WhipLay(WhipPiece(0, h.pos), hb, n0, -1.0, hot, ps);
 		for (int k = 1; k <= WH_NN; k++)
 		{
-			Vector3 pa = (whX[k - 1], whY[k - 1], whZ[k - 1]);
-			Vector3 pb = (whX[k], whY[k], whZ[k]);
+			Vector3 pa = (whPx[k - 1], whPy[k - 1], whPz[k - 1]);
+			Vector3 pb = (whPx[k], whPy[k], whPz[k]);
 			WhipLay(WhipPiece(k, h.pos), pa, pb, WH_W, hot, ps);
 		}
 		Actor star = WhipPiece(26, h.pos);
 		if (star != null)
 		{
-			Vector3 pa = (whX[WH_NN - 1], whY[WH_NN - 1], whZ[WH_NN - 1]);
-			Vector3 pb = (whX[WH_NN], whY[WH_NN], whZ[WH_NN]);
+			Vector3 pa = (whPx[WH_NN - 1], whPy[WH_NN - 1], whPz[WH_NN - 1]);
+			Vector3 pb = (whPx[WH_NN], whPy[WH_NN], whPz[WH_NN]);
 			Vector3 d = pb - pa;
 			star.SetOrigin((pb.x, pb.y, pb.z / ps), true);
 			star.frame = hot ? 1 : 0;

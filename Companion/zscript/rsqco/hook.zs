@@ -164,9 +164,9 @@ extend class RSQCO_Marine
 		{
 			vel.xy = (0, 0);
 			hookFlown = min(hookFlown + HOOK_SPEED, hookFar);
-			Vector3 at = hookFrom + hookDir * hookFlown;
-			hookClaw.SetOrigin(at, true);
-			HookChain(HookHand(), at);
+			Vector3 clawAt = hookFrom + hookDir * hookFlown;
+			hookClaw.SetOrigin(clawAt, true);
+			HookChain(HookHand(), clawAt);
 			if (hookFlown >= hookFar)
 			{
 				hookClaw.SetStateLabel("Spawn");                                    // shut: it has bitten

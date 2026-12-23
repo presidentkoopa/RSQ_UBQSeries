@@ -352,6 +352,9 @@ class RSQCO_Body play
 	// blow, on the tic the filmed hand was fastest
 	double ShotAt() { return shotOn ? shotT : 0; }
 
+	// is his free arm in THIS move now? (Each thing that plays one asks by its name: another may have taken his arm since.)
+	bool ArmIn(String name) { return shotOn && shotArm && mv != null && shotClip == mv.Find(name); }
+
 	// His knees go before a jump: pressed down this hard, model units a tic.
 	void Bend(double k) { wYv += k; }
 
@@ -654,7 +657,7 @@ class RSQCO_Body play
 		double gs = EYE * ps / CM;                              // a centimetre of gun, in visual units
 		Vector3 gAt, gx, gy, gz;
 		double gYaw = 0, gPitch = 0, gRoll = 0, slideBack = 0, loadPart = 0;
-		int hold = Hold();
+		int holdNow = Hold();
 		if (gun != gunWas) { DropGun(); gunWas = gun; gHas = false; lhHas = false; if (gun != null) gpc.Resize(gun.pieces.Size()); }
 		if (armed && gun != null)
 		{
@@ -662,8 +665,8 @@ class RSQCO_Body play
 			Vector3 shR = neck + (tx * shc0.x + ty * shc0.y + tz * shc0.z) * sc;
 			// carried: across the body and TURNED WITH THE CHEST, whatever the chest is doing (a run's lean, a roll). A pistol
 			// hangs steeper; a low gun points ahead and a little down.
-			double lp = (hold == H_PISTOL ? 55.0 : hold == H_LOW ? 22.0 : 38.0) + sin(gaitPhase * 2.0) * run * 4.0 * (1.0 - cap) + wY * 1.3;      // and the gun dips with a landing
-			double ly = hold == H_PISTOL ? 25.0 : hold == H_LOW ? 14.0 : 42.0;
+			double lp = (holdNow == H_PISTOL ? 55.0 : holdNow == H_LOW ? 22.0 : 38.0) + sin(gaitPhase * 2.0) * run * 4.0 * (1.0 - cap) + wY * 1.3;      // and the gun dips with a landing
+			double ly = holdNow == H_PISTOL ? 25.0 : holdNow == H_LOW ? 14.0 : 42.0;
 			Vector3 l1 = RSQCO_M.AxX(ly, lp), l2 = RSQCO_M.AxY(ly, lp, 0);
 			double cYaw, cPitch, cRoll;
 			[cYaw, cPitch, cRoll] = RSQCO_M.AxesToEuler(tx * l1.x + ty * l1.y + tz * l1.z, tx * l2.x + ty * l2.y + tz * l2.z, gHas, gA, gP, gR);
@@ -676,7 +679,7 @@ class RSQCO_Body play
 			gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll);
 			Vector3 aDir = RSQCO_M.AxX(aimYaw, aimPitch);
 			Vector3 cAt, aAt;
-			if (hold == H_LOW)
+			if (holdNow == H_LOW)
 			{
 				// his right wrist stays at his hip, and the gun is wherever that puts it
 				// (a gun hung under its handle, the saw, is held higher, or its bar is at his knees: seen on the rig)
@@ -684,7 +687,7 @@ class RSQCO_Body play
 				cAt = hip - (gx * gun.main.x + gy * gun.main.y + gz * gun.main.z) * gs;
 				aAt = cAt;
 			}
-			else if (hold == H_PISTOL)
+			else if (holdNow == H_PISTOL)
 			{
 				cAt = neck + (tx * 5.0 + ty * (-6.0) + tz * (-16.0)) * sc;
 				aAt = shR + ty * (9.0 * gs) + tz * (5.0 * gs) + aDir * (46.0 * gs);       // out in front of his right eye
@@ -820,7 +823,7 @@ class RSQCO_Body play
 			Vector3 sh = neck + (tx * shc.x + ty * shc.y + tz * shc.z) * sc;
 			// BOTH MARINES WEAR THE FIRST BODY'S HANDS: Doomguy's are its gauntlets in his green, as on the avatar the owner wears
 			// (tools/wear_avatar.py). So the wrist's place in the hand, its hinge and the hand's size are the first body's.
-			Vector3 wr = RSQCO_C.Wrist(sd);
+			Vector3 wrOff = RSQCO_C.Wrist(sd);
 			Vector3 handAt, wrist, ax, ay, az, hint;
 			double ha, hpi, hr;
 			int fingers;
@@ -845,13 +848,13 @@ class RSQCO_Body play
 					// hand comes up from below: its forearm's way is the gun's up. On a pistol it lies along the gun, as the right.
 					wrist = gAt + (gx * (gun.off.x - slideBack) + gy * gun.off.y + gz * gun.off.z) * gs;
 					if (rlOn) { wrist = rlWrist; fingers = rlGrip ? H_GRIP : H_RELAX; }      // reloading: it is doing the work (above)
-					if (hold == H_PISTOL && !rlOn) { ax = gx; ay = gy; az = gz; }
+					if (holdNow == H_PISTOL && !rlOn) { ax = gx; ay = gy; az = gz; }
 					else { ax = gz; ay = -gy; az = gx; }
 					[ha, hpi, hr] = RSQCO_M.AxesToEuler(ax, ay, lhHas, lhA, lhP, lhR);
 					lhA = ha; lhP = hpi; lhR = hr; lhHas = true;
 					hint = lf * 0.35 - up - fw * 0.2;                 // the elbow down
 				}
-				handAt = wrist - (ax * wr.x + ay * wr.y + az * wr.z) * hs;
+				handAt = wrist - (ax * wrOff.x + ay * wrOff.y + az * wrOff.z) * hs;
 			}
 			else
 			{
@@ -898,13 +901,13 @@ class RSQCO_Body play
 					hpi = -asin(clamp(fa.z, -1.0, 1.0));
 					Vector3 hx = RSQCO_M.AxX(ha, hpi), hy = RSQCO_M.AxY(ha, hpi, 0), hz = RSQCO_M.AxZ(ha, hpi, 0);
 					Vector3 mw = sh + (mfw * mo[b] + mlf * mo[b + 1] + up * mo[b + 2]) * armLen;
-					handAt = mw - (hx * wr.x + hy * wr.y + hz * wr.z) * hs;
+					handAt = mw - (hx * wrOff.x + hy * wrOff.y + hz * wrOff.z) * hs;
 				}
 				if (sd == 1) lhHas = false;
 				ax = RSQCO_M.AxX(ha, hpi);
 				ay = RSQCO_M.AxY(ha, hpi, hr);
 				az = RSQCO_M.AxZ(ha, hpi, hr);
-				wrist = handAt + (ax * wr.x + ay * wr.y + az * wr.z) * hs;
+				wrist = handAt + (ax * wrOff.x + ay * wrOff.y + az * wrOff.z) * hs;
 				hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45;      // elbows out and back
 			}
 
@@ -970,7 +973,7 @@ class RSQCO_Body play
 				Vector3 pt = (fPt[f3], fPt[f3 + 1], fPt[f3 + 2]);
 				Vector3 o = (fOff[f3], fOff[f3 + 1], fOff[f3 + 2]);
 				Vector3 shown = (fLock[sd] ? pt : ankle) + o;
-				bool unlock = fLock[sd] && (pt - ankle).Length() > UNLOCK;
+				bool footOff = fLock[sd] && (pt - ankle).Length() > UNLOCK;
 				bool settled = !fLock[sd] && fCon[sd] && inCon && o.Length() < 0.4;      // (the addition)
 				if ((!fCon[sd] && inCon) || settled)
 				{
@@ -979,7 +982,7 @@ class RSQCO_Body play
 					o = shown - pt;
 					fOffV[f3] += inV.x; fOffV[f3 + 1] += inV.y; fOffV[f3 + 2] += inV.z;
 				}
-				else if ((fLock[sd] && fCon[sd] && !inCon) || unlock)
+				else if ((fLock[sd] && fCon[sd] && !inCon) || footOff)
 				{
 					fLock[sd] = false;
 					o = shown - ankle;

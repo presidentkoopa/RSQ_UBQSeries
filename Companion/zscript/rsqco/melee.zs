@@ -62,13 +62,14 @@ extend class RSQCO_Marine
 	bool MeleeHasPack() { return hand != null && hand.series != null && hand.series.has[RSQCO_Series.M_MELEE]; }
 
 	// is it near enough, and level enough with him, to be hit?
-	bool MeleeNear(Actor v, double reach)
+	bool MeleeNear(Actor v, double within)
 	{
-		return v != null && Hostile(v) && Distance2D(v) < radius + v.radius + reach && abs(v.pos.z - pos.z) < height;
+		return v != null && Hostile(v) && Distance2D(v) < radius + v.radius + within && abs(v.pos.z - pos.z) < height;
 	}
 
 	// his arm or leg is in a move of this file's
-	bool MeleeMoving() { return body != null && body.shotOn && body.shotArm; }
+	String mlClip;                  // the move that carries it
+	bool MeleeMoving() { return body != null && body.ArmIn(mlClip); }
 
 	void MeleeBegin(Actor v)
 	{
@@ -76,7 +77,19 @@ extend class RSQCO_Marine
 		if (v != mlAt) { mlAt = v; mlRow = 0; }
 		mlMove = ((mlRow % ML_BOOT) == ML_BOOT - 1 && !v.bDontThrust) ? ML_KICK : ML_JAB;
 		double yaw = AngleTo(v);
-		mlSwing = body != null && body.DoArm(mlMove == ML_KICK ? "kick" : "jab", yaw, ML_RATE);
+		// WITH A LONG GUN IN HIS HANDS THE JAB IS THE GUN'S BUTT (Butt, marine.zs: work order B5): at once, no move to wait for.
+		// The boot is still every third blow. (Decided at the merge of 2026-12-23; the owner may say otherwise.)
+		RSQCO_Gun g = Gun();
+		if (mlMove == ML_JAB && g.shot != RSQCO_Gun.S_MELEE && g.muzzle >= 25.0)
+		{
+			Butt(yaw);
+			mlMove = ML_NONE; mlAfter = false;
+			mlRow++;
+			mlTic = now + ML_EVERY;
+			return;
+		}
+		mlClip = mlMove == ML_KICK ? "kick" : "jab";
+		mlSwing = body != null && body.DoArm(mlClip, yaw, ML_RATE);
 		mlEnd = now + (mlSwing ? ML_LONGEST : ML_BLIND);
 		mlAfter = false;
 		Sound snd = "skeleton/swing";
@@ -165,9 +178,11 @@ extend class RSQCO_Marine
 		// ---- a new one?
 		if (now < mlTic || !MeleeOn() || foe == null || !OnFloor() || body == null || body.shotOn) return false;
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
+		if (BladeOn() && body.captured) return false;                          // with RSQ Saber loaded the blade has it (blade.zs)
 		if (!MeleeNear(foe, ML_REACH) || !CheckSight(foe)) return false;
 		if (abs(DeltaAngle(aimYaw, AngleTo(foe))) > 40.0) return false;      // his aim has not come round to it yet
 		MeleeBegin(foe);
+		if (mlMove == ML_NONE) return false;                                   // (it was the gun's butt: done in the one tic)
 		vel.xy = (0, 0);
 		return true;
 	}

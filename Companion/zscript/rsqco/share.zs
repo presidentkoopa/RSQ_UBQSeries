@@ -135,8 +135,8 @@ extend class RSQCO_Marine
 			wantYaw = AngleTo(leader);
 			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 			bool letGo = shWind == 0;
-			if (shSwing && body != null && body.shotOn && body.shotArm && body.ShotAt() >= SH_LETGO) letGo = true;
-			if (shSwing && (body == null || !body.shotOn || !body.shotArm)) { shWind = 0; shSwing = false; return false; }   // the move was cut (a dive): nothing thrown
+			if (shSwing && body != null && body.ArmIn("throw") && body.ShotAt() >= SH_LETGO) letGo = true;
+			if (shSwing && (body == null || !body.ArmIn("throw"))) { shWind = 0; shSwing = false; return false; }   // the move was cut (a dive): nothing thrown
 			if (letGo) { shWind = 0; shSwing = false; ShareThrow(); }
 			return true;
 		}

@@ -30,6 +30,7 @@ extend class RSQCO_Marine
 	const IDLE_LONGEST = 230;       // tics: no idle move lasts longer (the wait is 208)
 
 	bool idOn;                      // an idle move is playing
+	String idClip;                  // ...this one
 	int idEnd;                      // it is dropped after this tic whatever the move says
 	int idStill;                    // tics both of you have stood still with nothing to fight
 	int idNext;                     // no wait before this tic
@@ -49,6 +50,7 @@ extend class RSQCO_Marine
 	bool IdleBegin(String clip, double yaw)
 	{
 		if (body == null || body.shotOn || !body.DoArm(clip, yaw, 1.0)) return false;
+		idClip = clip;
 		idOn = true;
 		idEnd = level.maptime + IDLE_LONGEST;
 		idYouAt = leader.pos;
@@ -75,7 +77,7 @@ extend class RSQCO_Marine
 		if (idOn)
 		{
 			// ---- in one: drop it for a monster, a hit, or you walking off
-			bool mine = body != null && body.shotOn && body.shotArm;
+			bool mine = body != null && body.ArmIn(idClip);
 			if (!mine || now > idEnd) { idOn = false; return false; }
 			bool drop = foe != null || now < hurtTic + 5 || !idSees || (leader.pos.xy - idYouAt.xy).Length() > IDLE_LEASH || !IdleOn();
 			if (drop)

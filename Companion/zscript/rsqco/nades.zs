@@ -187,12 +187,13 @@ extend class RSQCO_Marine
 			wantYaw = atan2(nadeAt.y - pos.y, nadeAt.x - pos.x);                // he faces where it is going (marine.zs stops him)
 			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 			bool letGo = nadeWind == 0;
-			if (nadeSwing && body != null && body.ShotAt() >= NADE_LETGO) letGo = true;      // the filmed hand is at its fastest
+			if (nadeSwing && body != null && body.ArmIn("throw") && body.ShotAt() >= NADE_LETGO) letGo = true;      // the filmed hand is at its fastest
+			if (nadeSwing && (body == null || !body.ArmIn("throw"))) { nadeWind = 0; nadeSwing = false; return; }             // the move was cut (a dive): nothing thrown
 			if (letGo) { nadeWind = 0; nadeSwing = false; NadeThrow(); }
 			return;
 		}
 		// by himself: what he is fighting stands in a crowd, far enough from you and from him
-		if (foe != null && now >= nadeNext && foeSeen == now && !holdFire && OnFloor() && CountInv(am) > 0 && (now & 7) == 0)
+		if (foe != null && now >= nadeNext && foeSeen == now && !holdFire && OnFloor() && CountInv(am) > 0 && (now & 7) == 0 && body != null && !body.shotOn)
 		{
 			if (NadeGood(foe.pos) && NadeCrowd(foe) >= NADE_CROWD) NadeBegin(foe.pos, "a crowd");
 		}
