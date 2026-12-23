@@ -7,6 +7,11 @@ The owner, 07:17: "more animations? what do you need for that? research?"
 For a research lane. The build lane (RSQ_UBQSeries `Companion/`, its `HANDOFF.md`) will use the answer. Do not write
 code. Say what is fact with its source, what is a secondary source, and what is your own inference.
 
+> **State, 2026-12-23 08:05: NOT SENT. No research lane has been run on this.** Since it was written the build lane
+> settled question A.1 itself (Carnegie Mellon's terms and B. Hahne's conversion: `tools/mocap/bvh/READMEFIRST.txt`) and
+> put ten Carnegie Mellon clips in the game. If this is ever sent, skip A.1, and in B ask only for what the build's own
+> picks (`tools/mocap/clips.txt`) lack.
+
 ## 1. What the build has, so you know what an answer has to fit
 
 - The companion is RSQ Avatar's body: **fifteen rigid pieces** (torso, collar, head; upper arm, forearm, hand and thigh,
