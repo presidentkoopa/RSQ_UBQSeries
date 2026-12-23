@@ -1,0 +1,200 @@
+version "4.14"
+// RSQ Companion, Stage 0 probe B. TEST ONLY, never ships. N5 to N9 of RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md §7.
+
+// the flags planned for the companion, without and with ISMONSTER
+class RSQCO_S0_Dummy : Actor
+{
+	Default
+	{
+		Radius 16; Height 56; Health 1000;
+		+SOLID +SHOOTABLE +FRIENDLY +DROPOFF +NOBLOCKMONST +SLIDESONWALLS +CANPASS
+	}
+	States { Spawn: PLAY A -1; Stop; }
+}
+class RSQCO_S0_DummyM : RSQCO_S0_Dummy
+{
+	Default { +ISMONSTER }
+}
+
+class RSQCO_S0b : EventHandler
+{
+	int t;
+	Actor dummy, imp;
+	int doorLine, lockLine, teleLine;
+	Sector doorSec;
+	Vector2 teleN, teleStart;
+	bool teleSaw;
+	bool arena;
+
+	static PlayerPawn First()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (playeringame[i] && players[i].mo != null) return players[i].mo;
+		}
+		return null;
+	}
+
+	static String Cn(Actor a) { return a != null ? a.GetClassName() .. "" : "none"; }
+
+	Sector SecOf(Line l)
+	{
+		if (l.args[0] == 0) return l.backsector;
+		let it = level.CreateSectorTagIterator(l.args[0], l);
+		int s = it.Next();
+		if (s < 0) return null;
+		return level.Sectors[s];
+	}
+
+	int Run(Line l, Actor who)
+	{
+		return level.ExecuteSpecial(l.special, who, l, false, l.args[0], l.args[1], l.args[2], l.args[3], l.args[4]);
+	}
+
+	void ShowDoor(String tag)
+	{
+		if (doorSec == null) return;
+		let d = Door(doorSec.ceilingdata);
+		Console.Printf("RSQCO S0 %s t%d ceiling %.1f floor %.1f moving %d door %d dir %d countdown %d", tag, t,
+			doorSec.ceilingplane.ZatPoint(doorSec.centerspot), doorSec.floorplane.ZatPoint(doorSec.centerspot),
+			doorSec.PlaneMoving(Sector.ceiling), d != null, d != null ? d.m_Direction : -9, d != null ? d.m_TopCountdown : -9);
+	}
+
+	override void WorldLineActivated(WorldEvent e)
+	{
+		Console.Printf("RSQCO S0 N9 WorldLineActivated t%d thing %s player %d line %d special %d type %x", t, Cn(e.Thing),
+			e.Thing != null && e.Thing.player != null, e.ActivatedLine != null ? e.ActivatedLine.Index() : -1,
+			e.ActivatedLine != null ? e.ActivatedLine.special : -1, e.ActivationType);
+		teleSaw = true;
+	}
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		doorLine = -1; lockLine = -1; teleLine = -1;
+		for (int i = 0; i < level.Lines.Size(); i++)
+		{
+			Line l = level.Lines[i];
+			bool two = l.sidedef[1] != null;
+			bool rep = (l.flags & Line.ML_REPEAT_SPECIAL) != 0;
+			if (doorLine < 0 && l.special == Door_Raise && two && rep) doorLine = i;
+			if (lockLine < 0 && l.special == Door_LockedRaise && two) lockLine = i;
+			if (teleLine < 0 && l.special == 70 && two) teleLine = i;      // 70: Teleport
+		}
+		arena = level.total_monsters == 0 && doorLine < 0;
+		Console.Printf("RSQCO S0 %s: first Door_Raise %d, first Door_LockedRaise %d, first Teleport %d, monsters %d", level.MapName, doorLine, lockLine, teleLine, level.total_monsters);
+	}
+
+	override void WorldTick()
+	{
+		t++;
+		let pmo = First();
+		if (pmo == null) return;
+
+		// ---- N5, N6: an empty map (the rig's arena). Does an imp come for a friendly that has not hurt it?
+		if (arena)
+		{
+			if (t == 10 || t == 310)
+			{
+				if (dummy != null) dummy.Destroy();
+				if (imp != null) imp.Destroy();
+				dummy = Actor.Spawn(t == 10 ? "RSQCO_S0_Dummy" : "RSQCO_S0_DummyM", (-250, -150, 0));
+				imp = Actor.Spawn("DoomImp", (-60, -300, 0));
+				if (imp != null && dummy != null)
+				{
+					imp.angle = imp.AngleTo(dummy);
+					Console.Printf("RSQCO S0 N5 t%d dummy %s ismonster %d, imp sees it %d, imp sees player %d, player notarget %d", t, Cn(dummy), dummy.bIsMonster,
+						imp.CheckSight(dummy), imp.CheckSight(pmo), (pmo.player.cheats & CF_NOTARGET) != 0);
+				}
+			}
+			if (imp != null && dummy != null && (t % 35) == 0)
+			{
+				Console.Printf("RSQCO S0 N5 t%d imp target %s health %d dist %.0f | dummy health %d", t, Cn(imp.target), imp.health, imp.Distance2D(dummy), dummy.health);
+			}
+			return;
+		}
+
+		// ---- N8: a repeatable Door_Raise run on its own line, then again while it moves, then again while it waits open
+		if (doorLine >= 0)
+		{
+			Line l = level.Lines[doorLine];
+			if (t == 20)
+			{
+				doorSec = SecOf(l);
+				if (dummy == null) dummy = Actor.Spawn("RSQCO_S0_Dummy", pmo.pos);
+				ShowDoor("N8 before");
+				Console.Printf("RSQCO S0 N8 line %d args %d %d %d: first run (activator: the dummy) returns %d", doorLine, l.args[0], l.args[1], l.args[2], Run(l, dummy));
+			}
+			if (t == 22) Console.Printf("RSQCO S0 N8 second run, 2 tics later, returns %d", Run(l, dummy));
+			if (t == 80) Console.Printf("RSQCO S0 N8 third run, 60 tics later, returns %d", Run(l, dummy));
+			if (t >= 20 && t <= 110 && ((t - 20) % 6) == 0) ShowDoor("N8");
+			if (t == 82 || t == 84) ShowDoor("N8");
+		}
+
+		// ---- N7: a locked door. Whose keys does the special ask for?
+		if (lockLine >= 0)
+		{
+			Line l = level.Lines[lockLine];
+			if (t == 120)
+			{
+				doorSec = SecOf(l);
+				if (dummy == null) dummy = Actor.Spawn("RSQCO_S0_Dummy", pmo.pos);
+				Console.Printf("RSQCO S0 N7 line %d args %d %d %d %d %d locknumber %d repeat %d", lockLine, l.args[0], l.args[1], l.args[2], l.args[3], l.args[4], l.locknumber, (l.flags & Line.ML_REPEAT_SPECIAL) != 0);
+				Console.Printf("RSQCO S0 N7 no keys: player CheckKeys %d, dummy CheckKeys %d, run by dummy returns %d", pmo.CheckKeys(l.args[3], false, true), dummy.CheckKeys(l.args[3], false, true), Run(l, dummy));
+				ShowDoor("N7 after dummy, no keys");
+				pmo.GiveInventory("RedCard", 1); pmo.GiveInventory("BlueCard", 1); pmo.GiveInventory("YellowCard", 1);
+				pmo.GiveInventory("RedSkull", 1); pmo.GiveInventory("BlueSkull", 1); pmo.GiveInventory("YellowSkull", 1);
+				Console.Printf("RSQCO S0 N7 player has keys: player CheckKeys %d, dummy CheckKeys %d, run by dummy returns %d", pmo.CheckKeys(l.args[3], false, true), dummy.CheckKeys(l.args[3], false, true), Run(l, dummy));
+				ShowDoor("N7 after dummy, player has keys");
+			}
+			if (t == 124)
+			{
+				Console.Printf("RSQCO S0 N7 run with the PLAYER as activator returns %d", Run(l, pmo));
+				ShowDoor("N7 after player");
+			}
+			if (t == 140) ShowDoor("N7 later");
+		}
+
+		// ---- N9: a walk-over teleport line. The player crosses by velocity; then the dummy does; then the dummy runs the special itself
+		if (teleLine >= 0)
+		{
+			Line l = level.Lines[teleLine];
+			if (t == 220)
+			{
+				Vector2 d = l.delta;
+				teleN = (d.y, -d.x).Unit();            // to the right of v1 -> v2: the front side
+				teleStart = l.v1.p + d * 0.5 + teleN * 40.0;
+				Sector fs = level.PointInSector(teleStart);
+				double z = fs.floorplane.ZatPoint(teleStart);
+				Console.Printf("RSQCO S0 N9 line %d args %d %d %d activation %x repeat %d; player placed at %.0f %.0f %.0f (front side, 40 out), fits %d", teleLine, l.args[0], l.args[1], l.args[2], l.activation,
+					(l.flags & Line.ML_REPEAT_SPECIAL) != 0, teleStart.x, teleStart.y, z, pmo.CheckPosition(teleStart));
+				pmo.SetOrigin((teleStart.x, teleStart.y, z), false);
+				teleSaw = false;
+			}
+			if (t > 220 && t <= 236)
+			{
+				pmo.vel.xy = -teleN * 8.0;
+				Console.Printf("RSQCO S0 N9 player t%d at %.0f %.0f", t, pmo.pos.x, pmo.pos.y);
+			}
+			if (t == 240)
+			{
+				Console.Printf("RSQCO S0 N9 player crossing: event seen %d", teleSaw);
+				if (dummy == null) dummy = Actor.Spawn("RSQCO_S0_Dummy", pmo.pos);
+				Sector fs = level.PointInSector(teleStart);
+				dummy.SetOrigin((teleStart.x, teleStart.y, fs.floorplane.ZatPoint(teleStart)), false);
+				teleSaw = false;
+			}
+			if (t > 240 && t <= 256)
+			{
+				dummy.vel.xy = -teleN * 8.0;
+				Console.Printf("RSQCO S0 N9 dummy t%d at %.0f %.0f", t, dummy.pos.x, dummy.pos.y);
+			}
+			if (t == 260)
+			{
+				Console.Printf("RSQCO S0 N9 dummy walked across: event seen %d (it has no ACTIVATEMCROSS)", teleSaw);
+				Vector3 was = dummy.pos;
+				int r = Run(l, dummy);
+				Console.Printf("RSQCO S0 N9 dummy runs the Teleport special itself: returns %d, moved %.0f units, now at %.0f %.0f %.0f", r, (dummy.pos - was).Length(), dummy.pos.x, dummy.pos.y, dummy.pos.z);
+			}
+		}
+	}
+}

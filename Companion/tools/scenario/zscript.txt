@@ -1,0 +1,376 @@
+version "4.14"
+// RSQ Companion: scenario tests. TEST ONLY, never ships. Load after RSQ_Companion.
+//
+// The sweep could not show the hard cases, because the marine keeps close and the doors he opens are still open when it
+// arrives. Each scenario here finds one suitable line on whatever map is loaded, puts the PLAYER's pawn through it as a
+// player would go, HOLDS THE MARINE STILL meanwhile (freezetics), and then lets it go. It has to arrive beside him
+// without the catch-up teleport.
+//   door   a repeatable door on its own line: he goes through, it shuts, the marine must open it again
+//   lock   the same with a locked door: first the marine is asked to open it while he has no key (it must refuse)
+//   tele   a walk-over teleporter that repeats
+//   ledge  a drop of 64 to 400 units with no special
+//   lift   a lift with its own face as the switch: he rides it up and walks off; the marine must call it and ride
+// One line of result: RSQCO SCN RESULT <scenario> <map> PASS|FAIL|SKIP ...
+
+class RSQCO_Scn : EventHandler
+{
+	enum EScn { S_NONE, S_DOOR, S_LOCK, S_TELE, S_LEDGE, S_LIFT };
+
+	int kind;
+	String kindName;
+	int skip;
+	bool planOnly;
+	bool begun, over;
+	int phase, phaseTic, deadline;
+	int lineIdx;
+	Sector sec;                 // the door or the lift
+	Sector lowSec;
+	Vector2 mid, nrm;           // the line's middle; the unit normal toward the side he starts on
+	Vector2 startAt;
+	Vector2 offMid, offNrm;     // lift: the middle of the way off at the top, and the normal pointing off the lift
+	double restZ;
+	int c0, u0, j0;
+	Vector3 lastP;
+	bool shutSeen;
+	bool refusedOk;
+
+	static PlayerPawn First()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (playeringame[i] && players[i].mo != null) return players[i].mo;
+		}
+		return null;
+	}
+
+	static RSQCO_Marine Marine()
+	{
+		let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		return h != null ? h.marine : null;
+	}
+
+	static Vector2 MidOf(Line l) { return l.v1.p + l.delta * 0.5; }
+
+	// the unit normal pointing to the line's FRONT side (checked on the rig: Stage 0b, N9)
+	static Vector2 FrontN(Line l)
+	{
+		Vector2 n = (l.delta.y, -l.delta.x);
+		if (n.Length() < 0.01) return (1, 0);
+		return n.Unit();
+	}
+
+	static double FloorAt(Vector2 p)
+	{
+		Sector s = level.PointInSector(p);
+		return s != null ? s.floorplane.ZatPoint(p) : 0;
+	}
+
+	static bool Fits(PlayerPawn pmo, Vector2 p)
+	{
+		Vector3 old = pmo.pos;
+		pmo.SetOrigin((p.x, p.y, FloorAt(p)), false);
+		bool ok = pmo.TestMobjLocation();
+		pmo.SetOrigin(old, false);
+		return ok;
+	}
+
+	static double Gap(Sector s)
+	{
+		Vector2 c = s.centerspot;
+		return s.ceilingplane.ZatPoint(c) - s.floorplane.ZatPoint(c);
+	}
+
+	static bool Blocks(Line l)
+	{
+		return (l.flags & (Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING | Line.ML_BLOCKMONSTERS)) != 0;
+	}
+
+	void Say(String s)
+	{
+		Console.Printf("RSQCO SCN %s %s %s", kindName, level.MapName, s);
+	}
+
+	void Result(String word, String why)
+	{
+		let pmo = First();
+		let m = Marine();
+		double gap = (pmo != null && m != null) ? m.Distance2D(pmo) : -1;
+		bool sees = pmo != null && m != null && m.CheckSight(pmo);
+		Console.Printf("RSQCO SCN RESULT %s %s %s %s line %d gap %.0f sees %d rung5 +%d use +%d jumps +%d tics %d",
+			kindName, level.MapName, word, why, lineIdx, gap, sees,
+			m != null ? m.nCatch - c0 : -1, m != null ? m.nUse - u0 : -1, m != null ? m.nJump - j0 : -1, level.maptime);
+		if (pmo != null && m != null)
+		{
+			Console.Printf("RSQCO SCN DETAIL %s %s he z %.0f floor %.0f | marine z %.0f floor %.0f holding %d stalls %d wait %d at %d newest %d direct %d floormover %d",
+				kindName, level.MapName, pmo.pos.z, pmo.floorz, m.pos.z, m.floorz, m.holding, m.stalls, m.waitTics, m.at,
+				m.hand != null ? m.hand.Newest() : -1, m.directOk, m.CurSector != null && m.CurSector.floordata != null);
+		}
+		over = true;
+	}
+
+	// ---------------------------------------------------------------------------------------------- finding a line
+
+	bool TryLine(PlayerPawn pmo, Line l)
+	{
+		if (l.sidedef[1] == null || l.frontsector == null || l.backsector == null) return false;
+		Vector2 m = MidOf(l);
+		Vector2 fn = FrontN(l);
+		bool rep = RSQCO_Lines.Repeats(l);
+
+		if (kind == S_DOOR || kind == S_LOCK)
+		{
+			if (l.special != (kind == S_DOOR ? Door_Raise : Door_LockedRaise) || !rep || l.args[0] != 0) return false;
+			if ((l.activation & SPAC_Use) == 0) return false;
+			if (Gap(l.backsector) > 8.0) return false;                    // shut now
+			if (l.delta.Length() < 48.0) return false;
+			if (!Fits(pmo, m + fn * 48.0)) return false;
+			if (!Fits(pmo, m - fn * 200.0)) return false;                 // room on the far side
+			sec = l.backsector; mid = m; nrm = fn; startAt = m + fn * 48.0;
+			return true;
+		}
+		if (kind == S_TELE)
+		{
+			if (l.special != 70 || !rep || (l.activation & SPAC_Cross) == 0) return false;      // 70: Teleport
+			if (!Fits(pmo, m + fn * 40.0)) return false;
+			mid = m; nrm = fn; startAt = m + fn * 40.0;
+			return true;
+		}
+		if (kind == S_LEDGE)
+		{
+			if (l.special != 0 || Blocks(l)) return false;
+			double f = l.frontsector.floorplane.ZatPoint(m), b = l.backsector.floorplane.ZatPoint(m);
+			double drop = abs(f - b);
+			if (drop < 64.0 || drop > 400.0) return false;
+			double top = min(l.frontsector.ceilingplane.ZatPoint(m), l.backsector.ceilingplane.ZatPoint(m));
+			if (top - max(f, b) < 64.0) return false;
+			Vector2 hi = f > b ? fn : -fn;
+			Sector lo = f > b ? l.backsector : l.frontsector;
+			if (lo.damageamount > 0) return false;
+			if (level.PointInSector(m - hi * 120.0) != lo) return false;
+			if (!Fits(pmo, m + hi * 40.0) || !Fits(pmo, m - hi * 120.0)) return false;
+			mid = m; nrm = hi; startAt = m + hi * 40.0; lowSec = lo;
+			return true;
+		}
+		if (kind == S_LIFT)
+		{
+			if ((l.special != Plat_DownWaitUpStayLip && l.special != Plat_DownWaitUpStay) || !rep) return false;
+			if ((l.activation & SPAC_Use) == 0) return false;
+			Sector s = RSQCO_Lines.Works(l);
+			if (s == null || (s != l.frontsector && s != l.backsector)) return false;      // its own face is the switch
+			Sector o = s == l.frontsector ? l.backsector : l.frontsector;
+			double rz = s.floorplane.ZatPoint(s.centerspot);
+			if (o.floorplane.ZatPoint(m) > rz - 48.0) return false;                         // this side is the bottom
+			if (level.PointInSector(s.centerspot) != s) return false;
+			Vector2 lowN = o == l.frontsector ? fn : -fn;
+			if (!Fits(pmo, m + lowN * 40.0)) return false;
+			// a way off at the top: another line of the lift whose far side is level with it
+			bool found = false;
+			int n = s.lines.Size();
+			for (int i = 0; i < n && !found; i++)
+			{
+				Line w = s.lines[i];
+				if (w == null || w == l || w.sidedef[1] == null || w.frontsector == null || w.backsector == null || Blocks(w)) continue;
+				Sector h = w.frontsector == s ? w.backsector : w.frontsector;
+				Vector2 wm = MidOf(w);
+				if (abs(h.floorplane.ZatPoint(wm) - rz) > 24.0) continue;
+				if (h.ceilingplane.ZatPoint(wm) - rz < 64.0) continue;
+				Vector2 wn = FrontN(w);
+				if (h != w.frontsector) wn = -wn;
+				if (!Fits(pmo, wm + wn * 96.0)) continue;
+				offMid = wm; offNrm = wn; found = true;
+			}
+			if (!found) return false;
+			sec = s; lowSec = o; restZ = rz; mid = m; nrm = lowN; startAt = m + lowN * 40.0;
+			return true;
+		}
+		return false;
+	}
+
+	bool Find(PlayerPawn pmo)
+	{
+		int left = skip;
+		int n = level.Lines.Size();
+		for (int i = 0; i < n; i++)
+		{
+			if (!TryLine(pmo, level.Lines[i])) continue;
+			if (left > 0) { left--; continue; }
+			lineIdx = i;
+			return true;
+		}
+		return false;
+	}
+
+	// ---------------------------------------------------------------------------------------------- the tic
+
+	void Go(PlayerPawn pmo, Vector2 dir, double speed)
+	{
+		if (dir.Length() < 0.01) return;
+		dir = dir.Unit();
+		pmo.angle = atan2(dir.y, dir.x);
+		pmo.vel.xy = dir * speed;
+	}
+
+	void Next(int p)
+	{
+		phase = p;
+		phaseTic = level.maptime;
+	}
+
+	override void WorldTick()
+	{
+		if (over) return;
+		let pmo = First();
+		if (pmo == null) return;
+		if (!begun)
+		{
+			if (level.maptime < 40) return;
+			begun = true;
+			lineIdx = -1;
+			CVar c = CVar.FindCVar("rsqco_scn");
+			kindName = c != null ? c.GetString() : "";
+			c = CVar.FindCVar("rsqco_scn_skip"); skip = c != null ? c.GetInt() : 0;
+			c = CVar.FindCVar("rsqco_scn_plan"); planOnly = c != null && c.GetBool();
+			if (kindName ~== "door") kind = S_DOOR;
+			else if (kindName ~== "lock") kind = S_LOCK;
+			else if (kindName ~== "tele") kind = S_TELE;
+			else if (kindName ~== "ledge") kind = S_LEDGE;
+			else if (kindName ~== "lift") kind = S_LIFT;
+			else { over = true; return; }
+			if (Marine() == null) { Result("FAIL", "no-marine"); return; }
+			if (!Find(pmo)) { Result("SKIP", "no-such-line-here"); return; }
+			Line l = level.Lines[lineIdx];
+			Say(String.Format("PLAN line %d special %d args %d %d %d %d start %.0f %.0f", lineIdx, l.special, l.args[0], l.args[1], l.args[2], l.args[3], startAt.x, startAt.y));
+			if (planOnly) { over = true; return; }
+			// put him in front of it, facing it; the marine follows the jump
+			pmo.SetOrigin((startAt.x, startAt.y, FloorAt(startAt)), false);
+			pmo.vel = (0, 0, 0);
+			pmo.angle = atan2(-nrm.y, -nrm.x);
+			lastP = pmo.pos;
+			Next(1);
+			return;
+		}
+
+		let m = Marine();
+		if (m == null) { Result("FAIL", "marine-gone"); return; }
+		Line l = level.Lines[lineIdx];
+		int since = level.maptime - phaseTic;
+		double stride = (pmo.pos.xy - lastP.xy).Length();
+		lastP = pmo.pos;
+		double across = (pmo.pos.xy - mid) dot (-nrm);       // how far past the line he is
+
+		if (phase == 1)
+		{
+			// let the marine arrive beside him and settle
+			if (since < 60) return;
+			c0 = m.nCatch; u0 = m.nUse; j0 = m.nJump;
+			if (m.Distance2D(pmo) > 260.0) { Result("FAIL", "marine-not-beside-him-at-the-start"); return; }
+			if (kind == S_LOCK)
+			{
+				// he has no key: the marine must refuse, and the door must stay shut
+				bool r = m.UseLine(l, false);
+				refusedOk = !r && Gap(sec) < 8.0 && sec.ceilingdata == null;
+				Say(String.Format("no key: marine UseLine returned %d, door shut %d -> %s", r, Gap(sec) < 8.0, refusedOk ? "refused, good" : "WRONG"));
+				u0 = m.nUse;
+				pmo.GiveInventory("RedCard", 1); pmo.GiveInventory("BlueCard", 1); pmo.GiveInventory("YellowCard", 1);
+				pmo.GiveInventory("RedSkull", 1); pmo.GiveInventory("BlueSkull", 1); pmo.GiveInventory("YellowSkull", 1);
+			}
+			if (kind == S_DOOR || kind == S_LOCK)
+			{
+				if (!l.Activate(pmo, Line.front, SPAC_Use)) { Result("FAIL", "he-could-not-open-it"); return; }
+				m.freezetics = 400;
+			}
+			else if (kind == S_LIFT)
+			{
+				if (!l.Activate(pmo, lowSec == l.frontsector ? Line.front : Line.back, SPAC_Use)) { Result("FAIL", "he-could-not-call-it"); return; }
+				m.freezetics = 2000;
+			}
+			else m.freezetics = 70;
+			Next(2);
+			return;
+		}
+
+		if (kind == S_DOOR || kind == S_LOCK)
+		{
+			if (phase == 2)
+			{
+				if (Gap(sec) >= pmo.height) Next(3);
+				else if (since > 150) Result("FAIL", "door-did-not-open-for-him");
+			}
+			else if (phase == 3)
+			{
+				Go(pmo, -nrm, 10.0);
+				if (across >= 200.0) { pmo.vel.xy = (0, 0); Next(4); }
+				else if (since > 210) Result("FAIL", "he-did-not-get-through");
+			}
+			else if (phase == 4)
+			{
+				// wait for it to shut behind him, then let the marine go
+				if (Gap(sec) < 8.0 && sec.ceilingdata == null) { shutSeen = true; m.freezetics = 0; deadline = level.maptime + 420; Next(9); }
+				else if (since > 420) Result("FAIL", "door-never-shut");
+			}
+		}
+		else if (kind == S_TELE)
+		{
+			if (phase == 2)
+			{
+				Go(pmo, -nrm, 8.0);
+				if (stride > 64.0) { pmo.vel.xy = (0, 0); deadline = level.maptime + 350; Next(9); }
+				else if (since > 60) Result("FAIL", "he-was-not-teleported");
+			}
+		}
+		else if (kind == S_LEDGE)
+		{
+			if (phase == 2)
+			{
+				Go(pmo, -nrm, 10.0);
+				if (across >= 160.0) { pmo.vel.xy = (0, 0); deadline = level.maptime + 350; Next(9); }
+				else if (since > 120) Result("FAIL", "he-did-not-get-off-the-ledge");
+			}
+		}
+		else if (kind == S_LIFT)
+		{
+			double fz = sec.floorplane.ZatPoint(sec.centerspot);
+			if (phase == 2)
+			{
+				if (fz <= pmo.pos.z + 24.0) Next(3);
+				else if (since > 250) Result("FAIL", "lift-did-not-come-down");
+			}
+			else if (phase == 3)
+			{
+				Vector2 d = sec.centerspot - pmo.pos.xy;
+				if (d.Length() < 12.0) { pmo.vel.xy = (0, 0); Next(4); }
+				else { Go(pmo, d, min(10.0, d.Length())); if (since > 120) Result("FAIL", "he-did-not-get-on"); }
+			}
+			else if (phase == 4)
+			{
+				if (abs(fz - restZ) < 1.0 && !sec.PlaneMoving(Sector.floor) && sec.floordata == null) Next(5);
+				else if (since > 500) Result("FAIL", "lift-did-not-come-back-up");
+			}
+			else if (phase == 5)
+			{
+				Vector2 d = offMid - pmo.pos.xy;
+				if (d.Length() < 16.0) Next(6);
+				else { Go(pmo, d, 10.0); if (since > 150) Result("FAIL", "he-did-not-reach-the-way-off"); }
+			}
+			else if (phase == 6)
+			{
+				Go(pmo, offNrm, 10.0);
+				if ((pmo.pos.xy - offMid) dot offNrm >= 96.0) { pmo.vel.xy = (0, 0); m.freezetics = 0; deadline = level.maptime + 700; Next(9); }
+				else if (since > 100) Result("FAIL", "he-did-not-get-off-at-the-top");
+			}
+		}
+
+		if (phase == 9 && !over)
+		{
+			// THE TEST: beside him, in sight, about on his level, and no catch-up taken
+			bool beside = m.Distance2D(pmo) < 200.0 && abs(m.pos.z - pmo.pos.z) <= 64.0 && m.CheckSight(pmo) && m.freezetics == 0;
+			if (m.nCatch > c0) Result("FAIL", "it-took-the-catch-up");
+			else if (beside && since > 20)
+			{
+				if (kind == S_LOCK && !refusedOk) Result("FAIL", "arrived-but-it-opened-the-lock-without-his-key");
+				else Result("PASS", "arrived");
+			}
+			else if (level.maptime > deadline) Result("FAIL", "did-not-arrive-in-time");
+		}
+	}
+}

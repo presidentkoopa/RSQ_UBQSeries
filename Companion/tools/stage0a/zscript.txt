@@ -1,0 +1,78 @@
+version "4.14"
+// RSQ Companion, Stage 0 probe. TEST ONLY, never ships. Answers N3 and N4 of RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md §7.
+
+class RSQCO_S0_Mon : Actor
+{
+	Default { Monster; }
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
+class RSQCO_S0_Plain : Actor
+{
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
+class RSQCO_S0 : EventHandler
+{
+	int t;
+
+	static void Flags(String who, Actor a)
+	{
+		Console.Printf("RSQCO S0 N4 %s: solid %d shootable %d countkill %d ismonster %d canpushwalls %d canusewalls %d activatemcross %d canpass %d friendly %d",
+			who, a.bSolid, a.bShootable, a.bCountKill, a.bIsMonster, a.bCanPushWalls, a.bCanUseWalls, a.bActivateMCross, a.bCanPass, a.bFriendly);
+	}
+
+	override void WorldTick()
+	{
+		t++;
+		if (t != 10) return;
+		PlayerPawn pmo = null;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (playeringame[i] && players[i].mo != null) { pmo = players[i].mo; break; }
+		}
+		if (pmo == null) return;
+
+		if (level.MapName ~== "MAP01")
+		{
+			let m = Actor.Spawn("RSQCO_S0_Mon", pmo.pos);
+			if (m != null) { Flags("Monster bundle", m); m.Destroy(); }
+			let p = Actor.Spawn("RSQCO_S0_Plain", pmo.pos);
+			if (p != null) { Flags("plain Actor", p); p.Destroy(); }
+			Flags("player", pmo);
+			Console.Printf("RSQCO S0 player: class %s radius %.1f height %.1f step %.1f drop %.1f dropoff %d noblockmonst %d slides %d speed %.2f",
+				pmo.GetClassName(), pmo.radius, pmo.height, pmo.MaxStepHeight, pmo.MaxDropOffHeight, pmo.bDropoff, pmo.bNoBlockMonst, pmo.bSlidesOnWalls, pmo.Speed);
+			CVar j = CVar.FindCVar("vm_jit");
+			Console.Printf("RSQCO S0 vm_jit: %s", j != null ? (j.GetBool() ? "on" : "off") : "no such cvar");
+			Console.Printf("RSQCO S0 names: Door_Close %d Door_Open %d Door_Raise %d Door_LockedRaise %d Generic_Door %d Plat_DownWaitUpStay %d Plat_DownWaitUpStayLip %d Teleport_NoFog %d Teleport_Line %d Teleport_NewMap %d Exit_Normal %d Exit_Secret %d ACS_Execute %d",
+				Door_Close, Door_Open, Door_Raise, Door_LockedRaise, Generic_Door, Plat_DownWaitUpStay, Plat_DownWaitUpStayLip, Teleport_NoFog, Teleport_Line, Teleport_NewMap, Exit_Normal, Exit_Secret, ACS_Execute);
+		}
+
+		// N3: what a Doom-format map's lines hold at run time, and how often each special turns up
+		Array<int> spec;
+		Array<int> count;
+		Array<int> rep;
+		int n = level.Lines.Size();
+		int two = 0;
+		int shown = 0;
+		for (int i = 0; i < n; i++)
+		{
+			Line l = level.Lines[i];
+			if (l.sidedef[1] != null) two++;
+			if (l.special == 0) continue;
+			int k = spec.Find(l.special);
+			if (k == spec.Size()) { spec.Push(l.special); count.Push(0); rep.Push(0); }
+			count[k]++;
+			if ((l.flags & Line.ML_REPEAT_SPECIAL) != 0) rep[k]++;
+			if (shown < 6 && level.MapName ~== "MAP01")
+			{
+				Console.Printf("RSQCO S0 N3 line %d special %d args %d %d %d %d %d activation %x repeat %d lock %d twosided %d",
+					i, l.special, l.args[0], l.args[1], l.args[2], l.args[3], l.args[4], l.activation, (l.flags & Line.ML_REPEAT_SPECIAL) != 0, l.locknumber, l.sidedef[1] != null);
+				shown++;
+			}
+		}
+		String s = "";
+		for (int k = 0; k < spec.Size(); k++) s = String.Format("%s %d:%d/%d", s, spec[k], count[k], rep[k]);
+		Console.Printf("RSQCO S0 MAP %s lines %d twosided %d sectors %d specials(special:count/repeatable)%s", level.MapName, n, two, level.Sectors.Size(), s);
+	}
+}

@@ -1,0 +1,23 @@
+// RSQ Companion. STAGE 1: a plain page of its own. The series' shared "Radiant Silvergun Options" pieces (tools/rsmenu) are not stamped in yet.
+AddOptionMenu "OptionsMenu"
+{
+	Submenu "RSQ Companion", "RSQCO_Options"
+}
+
+OptionMenu "RSQCO_Options"
+{
+	Title "RSQ Companion"
+	Option "Companion", "rsqco_on", "OnOff"
+	Option "Body", "rsqco_body", "RSQCO_Body"
+	StaticText " "
+	StaticText "Test and Debug", 1
+	Option "Console Log", "rsqco_debug", "OnOff"
+}
+
+OptionValue "RSQCO_Body"
+{
+	0, "The Other One"
+	1, "Marine"
+	2, "Doomguy"
+	3, "Flat"
+}

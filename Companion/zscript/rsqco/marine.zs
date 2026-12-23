@@ -1,0 +1,451 @@
+// RSQ_Companion -- the marine.
+//
+// STAGE 1: IT FOLLOWS. Four promises (RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md 3.1):
+//   never lost, never in the way, never changes the map's outcome, never ends the session.
+//
+// HOW IT MOVES. Its velocity is set toward a goal each tic and the engine moves it, as it moves the player: in steps
+// shorter than its radius, sliding along walls, dropping off ledges (survey 26 6, 7, 10.1). It wears the player's own
+// box and step height, read from his pawn, so where he walked it fits.
+//
+// NOT THE MONSTER BUNDLE. `Monster` sets COUNTKILL, ISMONSTER and the three flags that work lines by touch (rig, N4).
+// Each flag here is set on purpose. Not SHOOTABLE in Stage 1: your shots pass through it and nothing hurts it.
+
+class RSQCO_Marine : Actor
+{
+	// ---- what the brain wants, for whatever body draws it (a sprite now, RSQ Avatar later). The body reads; it never writes.
+	double wantYaw;             // which way the body should face
+	Vector3 wantLook;           // what the head should look at
+	int wantGesture;            // 0 idle, 1 walking, 2 waiting on a door or lift
+
+	PlayerPawn leader;
+	transient RSQCO_Handler hand;
+	bool sized;
+
+	// ---- the body it wears (body.zs): RSQ Avatar's marine in fifteen pieces. null: the flat sprite
+	RSQCO_Body body;
+	transient CVar cvBody;
+	int bodyAsk;                // when the menu was last asked
+	int bodyIs;                 // -1 the flat sprite, 0 Avatar's first marine, 1 Doomguy
+
+	// ---- the trail
+	int at;                     // the next crumb to reach, counted from the trail's start (the newest + 1: caught up)
+	int seenSerial;             // the trail this count belongs to; a load starts a new one
+	int replayed;               // the crumb whose line was last seen to
+	bool directOk;              // a straight walk to him is open (asked every few tics)
+	int forceTrail;             // tics left of "stay on his trail" after a straight walk failed
+	bool holding;
+
+	// ---- the ladder
+	double markDist; Vector3 markPos; int markTic; int markAt;
+	int stalls;
+	int bump; Vector3 lastPos;
+	int waitTics;               // standing by for a door or a lift it has just worked
+	int farTics, badTics;
+
+	// ---- counts, for the log
+	int born;
+	int nUse, nTrail, nJump, nCatch;
+	double maxGap;
+
+	const REACH = 24.0;         // this near a crumb is at it
+	const HOLD_IN = 80.0;       // stop this far from him
+	const HOLD_OUT = 128.0;     // and start again past this
+	const SPACE = 40.0;         // nearer than this is in his face
+	const DIRECT = 320.0;       // a straight walk is tried inside this
+
+	Default
+	{
+		Radius 16;
+		Height 56;
+		Mass 100;
+		Speed 0;
+		Translation "112:127=96:111";       // the second player's indigo
+		Tag "Marine";
+		+SOLID
+		+FRIENDLY
+		+DROPOFF
+		+NOBLOCKMONST
+		+SLIDESONWALLS
+		+CANPASS
+		+INTERPOLATEANGLES
+	}
+
+	States
+	{
+	Spawn:
+		PLAY A -1;
+		Stop;
+	See:
+		PLAY ABCD 4;
+		Loop;
+	}
+
+	// You walk through it and it through you; a missile flies through it. Asked both ways, and either no passes (survey 26 12.1).
+	override bool CanCollideWith(Actor other, bool passive)
+	{
+		if (other == null) return true;
+		if (other.player != null || other.bMissile) return false;
+		return true;
+	}
+
+	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		return 0;       // Stage 1. Going DOWN is Stage 3 (HANDOFF.md)
+	}
+
+	override void Tick()
+	{
+		if (!bDestroyed && !isFrozen()) Think();
+		Super.Tick();
+		if (!bDestroyed) Wear();
+	}
+
+	// WHICH BODY (Options > RSQ Companion > Body). "The Other One": whichever marine you are not wearing in RSQ Avatar, as the
+	// series' beacon marine picks his; with no RSQ Avatar loaded that is Doomguy.
+	int BodyWanted()
+	{
+		if (cvBody == null) cvBody = CVar.FindCVar("rsqco_body");
+		int v = cvBody ? cvBody.GetInt() : 0;
+		if (v == 3) return -1;
+		if (v == 1) return 0;
+		if (v == 2) return 1;
+		if (leader != null && leader.player != null)
+		{
+			let c = CVar.GetCVar("rsqav_body", leader.player);
+			if (c != null && c.GetInt() == 1) return 0;
+		}
+		return 1;
+	}
+
+	// after it has moved: put the body where it stands now
+	void Wear()
+	{
+		if (bodyAsk == 0 || level.maptime >= bodyAsk) { bodyIs = BodyWanted(); bodyAsk = level.maptime + 35; }
+		if (bodyIs < 0)
+		{
+			if (body != null) { body.Drop(); body = null; }
+			bInvisible = false;
+			return;
+		}
+		if (body == null || body.kind != bodyIs)
+		{
+			if (body != null) body.Drop();
+			body = RSQCO_Body.Create(bodyIs);
+		}
+		bInvisible = true;          // the sprite; the pieces are actors of their own
+		body.Pose(self, wantYaw, wantLook, wantGesture);
+	}
+
+	override void OnDestroy()
+	{
+		if (body != null) body.Drop();
+		Super.OnDestroy();
+	}
+
+	// ------------------------------------------------------------------------------------------------ small things
+
+	void Say(String what)
+	{
+		if (hand != null && hand.Debug()) Console.Printf("RSQCO %s tic %d at %.0f %.0f %.0f", what, level.maptime, pos.x, pos.y, pos.z);
+	}
+
+	static double FloorAt(Vector2 p)
+	{
+		Sector s = level.PointInSector(p);
+		if (s == null) return 0;
+		return s.floorplane.ZatPoint(p);
+	}
+
+	// Is the floor between two points one he could walk: no rise or drop taller than a step, sampled every 24 units.
+	bool Walkable(Vector3 a, Vector3 b)
+	{
+		Vector2 d = b.xy - a.xy;
+		double len = d.Length();
+		if (len < 1.0) return true;
+		int n = int(len / 24.0) + 1;
+		if (n > 20) return false;
+		double z = a.z;
+		for (int i = 1; i <= n; i++)
+		{
+			double zi = FloorAt(a.xy + d * (double(i) / n));
+			if (abs(zi - z) > MaxStepHeight) return false;
+			z = zi;
+		}
+		return abs(z - b.z) <= MaxStepHeight;
+	}
+
+	// ------------------------------------------------------------------------------------------------ lines
+
+	// THE ONE PLACE A LINE IS EVER USED. Doors and lifts that repeat, and nothing else: never a line that works once,
+	// never an exit, never a script. Level.ExecuteSpecial does not clear the line or flip its switch (survey 20 4.2).
+	// A lock asks the ACTIVATOR's keys (rig, N7): a locked door is run in the player's name, after his own keys say yes.
+	bool UseLine(Line l, bool onlyIfShut)
+	{
+		if (l == null || leader == null) return false;
+		int fam = RSQCO_Lines.Family(l);
+		if (fam != RSQCO_Lines.FAM_DOOR && fam != RSQCO_Lines.FAM_LIFT) return false;
+		if (!RSQCO_Lines.Repeats(l)) return false;
+		Sector sec = RSQCO_Lines.Works(l);
+		if (sec != null)
+		{
+			if (sec.PlaneMoving(Sector.ceiling) || sec.PlaneMoving(Sector.floor)) { waitTics = 35; return true; }       // already on its way
+			if (onlyIfShut)
+			{
+				Vector2 c = sec.centerspot;
+				double f = sec.floorplane.ZatPoint(c);
+				if (fam == RSQCO_Lines.FAM_DOOR && sec.ceilingplane.ZatPoint(c) - f >= Height) return false;      // open
+				if (fam == RSQCO_Lines.FAM_LIFT && f - pos.z <= MaxStepHeight) return false;                    // down, or not above
+			}
+		}
+		Actor who = self;
+		int lock = RSQCO_Lines.Lock(l);
+		if (lock > 0)
+		{
+			if (!leader.CheckKeys(lock, false, true)) return false;
+			who = leader;
+		}
+		int r = level.ExecuteSpecial(l.special, who, l, false, l.args[0], l.args[1], l.args[2], l.args[3], l.args[4]);
+		if (r != 0)
+		{
+			nUse++;
+			waitTics = 70;
+			Say(String.Format("RUNG 2 line %d special %d", l.Index(), l.special));
+		}
+		return r != 0;
+	}
+
+	// ------------------------------------------------------------------------------------------------ placing
+
+	bool PlaceAt(Vector3 p)
+	{
+		Vector3 old = pos;
+		SetOrigin(p, false);
+		if (TestMobjLocation()) return true;
+		SetOrigin(old, false);
+		return false;
+	}
+
+	// Beside the player, behind him first. The last try is his own spot, which fits: it is his box.
+	void PlaceNear(Vector3 c, double facing)
+	{
+		for (int ring = 0; ring < 3; ring++)
+		{
+			double r = 80.0 + 32.0 * ring;
+			for (int k = 0; k < 12; k++)
+			{
+				double a = facing + 180.0 + ((k & 1) ? -1.0 : 1.0) * 30.0 * ((k + 1) / 2);
+				Vector2 q = c.xy + (cos(a), sin(a)) * r;
+				double z = FloorAt(q);
+				if (abs(z - c.z) > MaxStepHeight) continue;
+				Vector3 old = pos;
+				if (!PlaceAt((q.x, q.y, z))) continue;
+				if (leader == null || CheckSight(leader)) return;
+				SetOrigin(old, false);
+			}
+		}
+		SetOrigin(c, false);
+	}
+
+	// RUNG 5. It cannot fail.
+	void CatchUp(String why)
+	{
+		if (leader == null) return;
+		Vector3 old = pos;
+		PlaceNear(leader.pos, leader.angle);
+		if ((pos - old).Length() > 1.0)
+		{
+			SpawnTeleportFog(old, true, false);
+			SpawnTeleportFog(pos, false, false);
+		}
+		vel = (0, 0, 0);
+		angle = AngleTo(leader);
+		nCatch++;
+		Say(String.Format("RUNG 5 %s", why));
+		Settle();
+	}
+
+	void Settle()
+	{
+		if (hand != null) at = hand.Newest() + 1;
+		stalls = 0; bump = 0; forceTrail = 0; farTics = 0; badTics = 0; waitTics = 0;
+		markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
+		lastPos = pos;
+		holding = false;
+	}
+
+	// ------------------------------------------------------------------------------------------------ the tic
+
+	void Think()
+	{
+		if (hand == null) hand = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		if (hand == null || leader == null || leader.health <= 0)
+		{
+			vel.xy = (0, 0);
+			return;
+		}
+		if (!sized)
+		{
+			// his box and his step, whatever mod made him
+			A_SetSize(leader.radius, leader.height);
+			MaxStepHeight = leader.MaxStepHeight;
+			sized = true;
+			born = level.maptime;
+			Settle();
+		}
+
+		// ---- the trail may have started over (a load) or been trimmed
+		int newest = hand.Newest();
+		if (seenSerial != hand.serial) { seenSerial = hand.serial; at = newest + 1; replayed = -1; }
+		if (at < hand.tbase) at = hand.tbase;
+		if (at > newest + 1) at = newest + 1;
+
+		double gap = Distance2D(leader);
+		double dz = leader.pos.z - pos.z;
+		bool sees = CheckSight(leader);
+		if (!sees && gap > maxGap) maxGap = gap;
+
+		// ---- somewhere it cannot be, or too far to matter
+		if (!level.IsPointInLevel(pos)) { CatchUp("out of the map"); return; }
+		if (!TestMobjLocation()) { if (++badTics > 17) { CatchUp("no room here"); return; } } else badTics = 0;
+		if (gap > 1700.0) { CatchUp("too far"); return; }
+		if (gap > 900.0 && !sees) { if (++farTics > 105) { CatchUp("left behind"); return; } } else farTics = 0;
+
+		// ---- a straight walk to him, asked every 6 tics
+		if (forceTrail > 0) forceTrail--;
+		if (((level.maptime + born) % 6) == 0)
+		{
+			directOk = forceTrail <= 0 && sees && gap < DIRECT && Walkable(pos, leader.pos);
+		}
+
+		// ---- his crumbs: step past the ones it has reached; a jump is followed by jumping
+		for (int guard = 0; guard < 6 && at <= newest; guard++)
+		{
+			int i = at - hand.tbase;
+			Vector3 c = (hand.tx[i], hand.ty[i], hand.tz[i]);
+			if (hand.tk[i] == RSQCO_Handler.CR_JUMP)
+			{
+				// he was carried here in one tic: a teleporter, a script. Go the same way.
+				Vector3 old = pos;
+				if (!PlaceAt(c)) PlaceNear(c, angle);
+				SpawnTeleportFog(old, true, false);
+				SpawnTeleportFog(pos, false, false);
+				vel = (0, 0, 0);
+				nJump++;
+				Say("JUMP after him");
+				at++;
+				markTic = level.maptime; markDist = 1000000.0; stalls = 0;
+				continue;
+			}
+			if ((c.xy - pos.xy).Length() < REACH && abs(c.z - pos.z) < 40.0) { at++; continue; }
+			break;
+		}
+
+		// ---- the goal: him, when a straight walk is open or his trail is used up; else his next crumb.
+		// A straight walk leaves the crumb count alone until it ends beside him, so a walk that fails resumes where it left.
+		Vector3 goal = leader.pos;
+		bool onTrail = false;
+		if (!directOk && at <= newest)
+		{
+			int i = at - hand.tbase;
+			goal = (hand.tx[i], hand.ty[i], hand.tz[i]);
+			onTrail = true;
+			// he used a line about here: do what he did, if it has shut again behind him
+			int li = hand.tl[i];
+			if (li >= 0 && li < level.Lines.Size() && replayed != at && (goal.xy - pos.xy).Length() < 96.0)
+			{
+				replayed = at;
+				UseLine(level.Lines[li], true);
+			}
+		}
+
+		// ---- stand off: near him, in sight, about on his level
+		if (holding) { if (gap > HOLD_OUT || !sees) holding = false; }
+		else if (gap < HOLD_IN && sees && abs(dz) <= 48.0) holding = true;
+		if (holding && directOk) at = newest + 1;       // beside him with open floor between: his trail so far is behind it
+
+		bool crowd = gap < SPACE && abs(dz) < Height;
+		if (crowd)
+		{
+			// in his face: step straight back from him
+			Vector2 away = pos.xy - leader.pos.xy;
+			if (away.Length() < 1.0) away = (cos(leader.angle + 180.0), sin(leader.angle + 180.0));
+			goal = (pos.xy + away.Unit() * 64.0, pos.z);
+			holding = false;
+			onTrail = false;
+		}
+
+		Vector2 d = goal.xy - pos.xy;
+		double dist = d.Length();
+		double want = 0;
+		if (waitTics > 0) waitTics--;
+		// On a floor that is working (a lift coming down, waiting, going up): that is not being stuck. Ride it.
+		// (Seen on the rig, doom E1M3: it called the lift, stood on it through its 3 second wait, and gave up.)
+		if (CurSector != null && CurSector.floordata != null && waitTics < 10) waitTics = 10;
+		if (!holding && dist > 0.5)
+		{
+			double top = max(7.0, hand.fast * 1.15);
+			if (gap > DIRECT) top = min(top * 1.4, 30.0);
+			want = min(top, dist);
+			Vector2 u = d / dist;
+			vel.xy = u * want;
+			wantYaw = atan2(u.y, u.x);
+		}
+		else
+		{
+			vel.xy = (0, 0);
+			wantYaw = AngleTo(leader);
+		}
+		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+		wantLook = leader.pos + (0, 0, leader.height * 0.9);
+		wantGesture = waitTics > 0 ? 2 : (want > 1.0 ? 1 : 0);
+
+		// ---- the sprite body
+		bool walking = InStateSequence(CurState, FindState("See"));
+		if (want > 1.0 && !walking) SetStateLabel("See");
+		else if (want <= 1.0 && walking) SetStateLabel("Spawn");
+
+		// ---- the ladder. Progress is the goal getting nearer; on a straight walk he moves too, so ground covered counts.
+		double moved = (pos.xy - lastPos.xy).Length();
+		lastPos = pos;
+		if (holding || crowd || want <= 1.0)
+		{
+			stalls = 0; bump = 0;
+			markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
+			return;
+		}
+
+		// stopped dead against something with a door's line on it: do not wait a second to try it
+		if (moved < 0.5) bump++; else bump = 0;
+		if (bump == 4 && waitTics <= 0)
+		{
+			Line bl = MovementBlockingLine != null ? MovementBlockingLine : BlockingLine;
+			if (bl != null) UseLine(bl, false);
+		}
+
+		bool ahead = at != markAt || dist < markDist - 8.0 || (!onTrail && (pos.xy - markPos.xy).Length() > 16.0);
+		if (ahead)
+		{
+			if (at != markAt || dist < markDist - 8.0) stalls = 0;
+			markTic = level.maptime; markDist = dist; markPos = pos; markAt = at;
+			return;
+		}
+		if (level.maptime - markTic < 35) return;
+		if (waitTics > 0) { markTic = level.maptime; return; }      // a door or a lift is on its way: give it its time
+
+		markTic = level.maptime; markDist = dist; markPos = pos;
+		stalls++;
+		if (stalls == 1)
+		{
+			Line bl = MovementBlockingLine != null ? MovementBlockingLine : BlockingLine;
+			if (bl != null && UseLine(bl, false)) return;                                       // rung 2
+			if (!onTrail && at <= newest) { forceTrail = 175; directOk = false; nTrail++; Say("RUNG 4 back to his trail"); }
+			return;
+		}
+		if (stalls == 2)
+		{
+			if (!onTrail && at <= newest && forceTrail <= 0) { forceTrail = 175; directOk = false; nTrail++; Say("RUNG 4 back to his trail"); }
+			return;
+		}
+		CatchUp("no way through");                                                              // rung 5
+	}
+}
