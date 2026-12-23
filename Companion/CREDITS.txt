@@ -67,6 +67,13 @@ HIS SHIELD (zscript/rsqco/shield.zs)
   Nothing of it is in this pack: the shield's model and its sound are RSQ ShieldSaw's own (see ShieldSaw/CREDITS.txt),
   used by name when RSQ ShieldSaw is loaded.
 
+HIS FIST AND HIS BOOT (zscript/rsqco/melee.zs)
+  The moves are the Carnegie Mellon clips 143_23 and 143_24 above. The blow is Doom's own punch (id Software).
+  RSQ Melee (presidentkoopa)
+      With it loaded, its sounds are played by name: rsqml/swing, rsqml/jab1 to jab3, rsqml/uppercut (his uploads, from
+      Streets of Rage 2, Sega 1992: RSQ Melee's SNDINFO and CREDITS). Nothing of RSQ Melee is in this pack. Without it,
+      Doom II's own skeleton/swing and skeleton/melee.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2

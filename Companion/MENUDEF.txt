@@ -44,6 +44,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Grenades", "rsqco_nades", "OnOff"
 	// tip: With RSQ ShieldSaw: a monster's shot he could not dodge is turned back off its shield on his arm, and is yours.
 	Option "His Shield", "rsqco_shield", "OnOff"
+	// tip: A monster that reaches him gets his left fist, and every third blow his boot, which throws it back to where his gun can work.
+	Option "His Fists", "rsqco_melee", "OnOff"
 	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.

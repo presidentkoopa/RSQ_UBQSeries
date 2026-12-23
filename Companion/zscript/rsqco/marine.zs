@@ -1463,6 +1463,7 @@ class RSQCO_Marine : Actor
 		Fight();
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
+		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
