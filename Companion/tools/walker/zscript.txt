@@ -84,6 +84,9 @@ class RSQCO_Walk : EventHandler
 			if (playeringame[i] && players[i].mo != null) { pmo = players[i].mo; break; }
 		}
 		if (pmo == null || pmo.health <= 0 || level.maptime < 20) return;
+		// (the walked player is kept alive here, not by the god cheat: a map started from the console clears cheats, and
+		// typing god again would switch it off if the map had not changed)
+		if (pmo.health < 500) { pmo.health = 500; pmo.player.health = 500; }
 		if (!begun)
 		{
 			begun = true;
