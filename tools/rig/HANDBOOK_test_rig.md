@@ -208,3 +208,19 @@ give each class by name.
 `qz: engine OK: QuestZDoom qzd17.3 (9afc750...)` on every launch. A rig from a later, unreleased commit once ran
 silently for a day (4.15pre, ZScript 4.12) and every result from it had to be thrown away. If you see anything
 but `engine OK`, stop.
+
+## 2.12 What never goes into a check (the owner, 2026-12-23 08:03)
+
+"stop loading shit that gets in the way like controls and corruption cards". A check loads what is being checked and
+what it needs to run, nothing that puts a screen up or holds the player.
+
+- **Never RSQ Controls** (it rebinds; an older rule) and **never RSQ Corruption Cards**: its game mode chooser stands
+  over the view from the first tic, the view stops following the head while it stands, the hands are not drawn, and it
+  holds the player TOTALLY FROZEN (its own `ccards_selector_nofreeze`, false). Four full-order launches "fought" with a
+  player who could not fire, and nobody knew, because nobody had looked at a frame.
+- **Look at one frame of the fight before believing any run fought.** `qz_state` says `menu 0` when no menu is up; a
+  run whose every line says `menu 3` was behind a screen.
+- **Never put the engine's output through a shell loop that starts a program a line** (`while read; do date ...`): it
+  held the engine back by about 2 ms a line and made a start-up time worthless. Stamp lines with one long-lived
+  program (`python3 -u stamp.py`), or do not stamp.
+- **Keep the frames until you have looked at them.** Convert, look, then delete.
