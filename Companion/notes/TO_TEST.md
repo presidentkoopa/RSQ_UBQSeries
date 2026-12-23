@@ -1,0 +1,24 @@
+# What is waiting to be tested (opened 2026-12-23 14:20)
+
+His words, 14:18: "code only, checks when i say so, keep me informed what you code" and "keep a log of what you want to test".
+14:19: "USE A NEW FUCKING BRANCH FOR EACH FUCKING FEATURE YOU CODE".
+
+So: no rig run of any kind until he says. Every feature is its own branch off `main`, pushed, its commit marked NOT
+TESTED. `main` and `pk3/RSQ_Companion.pk3` stay as the last state that was checked (commit 71bbbc875, 14:17). This page
+is the list of what each branch needs when he says "check". It lives on `main`.
+
+A branch that has never been compiled may not even load: the first test of every branch is "does the pack start".
+
+| Branch | What it adds | What I want to test, in one run where possible |
+|---|---|---|
+
+## Still unchecked on `main` (built and run, but not all of it seen)
+- His kit (A4, A5): the double chosen up close on a big monster; rockets chosen far off; the BFG on a boss. Only the
+  pistol and the chaingun were seen chosen.
+- The saw (A3): never fired at anything; he does not close in.
+- The hand reload (A8): the hand's path was logged for the pistol and the shotgun and is right by the numbers. NOT judged
+  for looks on any gun; the chaingun's, plasma's, rocket's and BFG's reloads were not looked at at all.
+- The gun rack (A2): one side only. His fingers on each grip and the pistol's second hand were not looked at closely.
+- Outfits: seen standing, from the front. Not from behind, not moving.
+- The break room: whether he shoots the arena's fighters.
+- With every series pack loaded: him following and fighting (RSQ Controls held the rig's clock).

@@ -4,13 +4,12 @@ His words, 13:55, with a picture of the list from `FURTHEST.md`: "you are clear 
 , use agents if you want, sue a work flow, check your workj the the survey and engine source. get us the best buddy we can
 have. set reminders to continue every ten minutes".
 
-RIG RUNS ARE BATCHED (his word, 14:17: "be ware of too many rig checks"): several items are built, then checked together in one
-run. How it is worked: one item at a time, top to bottom. Each is looked up first (the engine survey, read-only; the series'
-own code; the sources in `PARTNER_AI_SOURCES.md`), built, checked on the rig, committed and pushed to `main`, and marked
-here. A reminder every ten minutes picks up the next. Nothing goes into RSQ_EngineSurvey. Another mod's file is changed
-only where the item cannot be done on his side, and the change is said in the commit and here.
+SINCE 14:18: CODE ONLY, NO CHECKS UNTIL HE SAYS; A NEW BRANCH FOR EACH FEATURE (his words, in HANDOFF.md). Each item below
+that is coded after 14:18 names its branch; what it needs tested is in `TO_TEST.md`. Before 14:18 each item was looked up,
+built, checked on the rig and pushed to `main`. Nothing goes into RSQ_EngineSurvey. Another mod's file is changed only
+where the item cannot be done on his side, and the change is said in the commit and here.
 
-Status words: DONE (built, checked on the rig, pushed) · PART (what is and is not there) · NEXT · WAITS (on what).
+Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branch, NOT TESTED) · PART · NEXT · WAITS (on what).
 
 ## A. His guns and his inventory (asked 12:41, 13:15; Forge2 ready 13:53)
 | # | Item | Status |

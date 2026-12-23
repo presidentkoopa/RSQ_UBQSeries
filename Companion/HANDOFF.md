@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 13:20. ONE PAGE. The 12:36 batch is done (outfits, the series, the plans); the next move is his
+# HANDOFF: RSQ Companion, 2026-12-23 14:20. ONE PAGE. The work order is open: CODE ONLY, a branch a feature, no checks until he says
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -52,15 +52,23 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - The 10:49 research batch before this one is in `notes/BUILD_LOG.md` and git; nothing of it changed.
 
 ## What is next
-1. **His inventory**, on Doom's own guns first (told to him at 13:15; he had not answered when this was written). Forge2's
-   guns stay PARKED: `notes/FORGE2_BRIEF.md` was never sent.
-2. From `notes/FURTHEST.md`, in the order argued there: he moves and reacts in a fight (Quake 3's attack move, with his
-   captured sidestep); his own laser and orders by the player's beam; barks; air hockey once Arcade Systems offers a seat.
+1. `notes/WORK_ORDER.md`: A1 to A5 and A8 (his guns from Forge2's `RSQCOGUN`, firing by the gun's numbers, the hand reload, his
+   kit) are on `main`, checked on the rig. Next: B (he moves and reacts in a fight, personalities), C (laser, pointing, handing
+   you things), F (he uses the series' own toys: grapple, shield and saw, grenades), then D and E.
+2. The Forge2 lane answered (its `docs/COMPANION_GUNS.md`); the pack with his guns is `Vanilla_Doom_VR_0.99.10.pk3` in his
+   Desktop's WEAPONTEST (418 MB, never in a repo). The rig has a small copy of only his pieces (`rigdata/pk3/vdvr_co_test.pk3`).
 3. Still open from before: he has not looked at the video or worn him; a filmed sideways run; turning with a real step.
 
 ## Rules. His words; they bind
-- Each batch is his to start. No reminder is scheduled; set none unless he says.
-- **He does not do small steps** (10:48: "i have too many [propects to do incremental shit wiht you"): one batch, checked on the rig, one report.
+- **THE WORK ORDER** (13:55: "get us the best buddy we can have"): `notes/WORK_ORDER.md`, top to bottom. A reminder every ten
+  minutes continues it (his word); set the next each time; if he says stop, set none.
+- **CODE ONLY. CHECKS WHEN HE SAYS** (14:18: "code only, checks when i say so, keep me informed what you code"; "keep a log of
+  what you want to test"). No rig run of any kind without his word. The log is `notes/TO_TEST.md`, on `main`. Tell him in
+  plain words what was coded, every time.
+- **A NEW BRANCH FOR EACH FEATURE** (14:19: "USE A NEW FUCKING BRANCH FOR EACH FUCKING FEATURE YOU CODE"). Off `main`, pushed, the
+  commit marked NOT TESTED. `main` and `pk3/RSQ_Companion.pk3` stay as last checked (71bbbc875). This is his word and it beats
+  the skill's "never create a branch".
+- **He does not do small steps** (10:48: "i have too many [propects to do incremental shit wiht you"): do not ask after each step.
 - **A message for another lane means you wait.** Stop the work that depends on its answer, ask him whether it was sent, and do
   not build on that ground until the reply is in front of you. (Broken twice on 12-23: 09:09 "why the fcuk did you give me a
   research handoff and do a shitload of work withgout the results".) Never tell a lane to wait on an answer nobody is making.
