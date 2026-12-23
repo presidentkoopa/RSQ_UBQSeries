@@ -29,6 +29,8 @@ class wr_Watch : EventHandler
 	override void OnRegister() { mHand = -1; }
 
 	private static double cv(Name n, double f) { let c = RSQWR_CvKeep.Find(n); return c ? c.GetFloat() : f; }
+	transient CVar pcGcw, pcMode, pcDwell, pcWatch;     // found once (WorldTick)
+	transient wr_Rig mRig;
 
 	// Is this hand in the watch pose?
 	private bool watching(PlayerPawn pmo, int h)
@@ -55,17 +57,24 @@ class wr_Watch : EventHandler
 	{
 		let pmo = PlayerPawn(players[consoleplayer].mo);
 		if (!pmo || players[consoleplayer].playerstate != PST_LIVE) { hide(); return; }
+		// SETTINGS FOUND ONCE (work order item 11, 2026-12-23; wr_inspect.zs cvAt): this tic searched for four settings by
+		// name, one of them four times, and for the ring by name. Each is found once and read from its own object: the
+		// same values at the same moment. (Gun Cards' setting is asked for again until that mod is there.)
 		// RSQ Gun Cards' watch card replaces this one when that mod is loaded and its watch card is on
-		let gcw = RSQWR_CvKeep.Find("rsqgc_watch");
-		if (gcw && gcw.GetInt() > 0) { hide(); return; }
+		if (!pcGcw) pcGcw = RSQWR_CvKeep.Find("rsqgc_watch");
+		if (pcGcw && pcGcw.GetInt() > 0) { hide(); return; }
 		// WEAPON WHEEL OFF stops the wrist card too (2026-12-07, owner: Wheel F10)
-		if (cv("wr_wheel_mode", 1) == 0) { hide(); return; }
-		let rig = wr_Rig.Get();
-		bool ringUp = rig && rig.IsOpen();
-		int dwell = int(cv("wr_watch_dwell", 8));
+		if (!pcMode) pcMode = RSQWR_CvKeep.Find("wr_wheel_mode");
+		if (pcMode && pcMode.GetFloat() == 0) { hide(); return; }
+		if (!mRig) mRig = wr_Rig.Get();
+		bool ringUp = mRig && mRig.IsOpen();
+		if (!pcDwell) pcDwell = RSQWR_CvKeep.Find("wr_watch_dwell");
+		int dwell = int(pcDwell ? pcDwell.GetFloat() : 8);
+		if (!pcWatch) pcWatch = RSQWR_CvKeep.Find("wr_watch");
+		bool watchOn = pcWatch && pcWatch.GetBool();
 		for (int h = 0; h < 2; h++)
 		{
-			if (RSQWR_CvKeep.Find("wr_watch") && RSQWR_CvKeep.Find("wr_watch").GetBool() && !ringUp && watching(pmo, h)) mDwell[h]++;
+			if (watchOn && !ringUp && watching(pmo, h)) mDwell[h]++;
 			else mDwell[h] = 0;
 		}
 		int want = -1;

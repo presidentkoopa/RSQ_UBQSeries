@@ -389,8 +389,15 @@ class RSQML_Sim : StaticEventHandler
 	// map start and every load, it is asked as before. The console player's two hands (all Distance Grab answers for).
 	transient Actor toldThing[2];
 	transient bool toldKnown[2];
-	override void WorldLoaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; }
-	override void WorldUnloaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; }
+	// THE RING, TOLD (work order item 11, 2026-12-23): RSQ Wheel says when its ring opens and closes, and where it stands
+	// once a second (its wr_ring_open.zs tellOpen -> service.zs "told.wheel"). toldWheel: 0 not heard, 1 closed, 2 open;
+	// believed while it was heard within WHEEL_HEARD tics (two of its hellos), else the Wheel is asked as before
+	// (shove.zs Quiet).
+	transient int toldWheel, toldWheelTic;
+	const WHEEL_HEARD = 70;
+	bool WheelTold() { return toldWheel != 0 && gametic - toldWheelTic <= WHEEL_HEARD && gametic >= toldWheelTic; }
+	override void WorldLoaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; toldWheel = 0; }
+	override void WorldUnloaded(WorldEvent e) { toldKnown[0] = false; toldKnown[1] = false; toldThing[0] = null; toldThing[1] = null; toldWheel = 0; }
 	// RSQ Gun Bonsai VR, or null (RSQML.GB): asked again after a second
 	private transient int gbTic;
 	private transient Service gbNow;

@@ -114,6 +114,14 @@ class RSQML_Service : Service
 			if (tsim && (intArg == 0 || intArg == 1)) { tsim.toldThing[intArg] = Actor(objectArg); tsim.toldKnown[intArg] = true; }
 			return 1;
 		}
+		// "told.wheel"  intArg 1 the ring of RSQ Wheel is open, 0 closed. Said by the Wheel when it changes and once a second
+		//               (its wr_ring_open.zs tellOpen); kept on RSQML_Sim (core.zs THE RING, TOLD).
+		if (request == "told.wheel")
+		{
+			let wsim = RSQML_Sim.Get();
+			if (wsim) { wsim.toldWheel = intArg ? 2 : 1; wsim.toldWheelTic = gametic; }
+			return 1;
+		}
 		// "pound.high"  objectArg a player's pawn -> the tic (level.maptime) of that player's last Ground Pound made in the air
 		//               (twohand.zs Pound), -1 never
 		if (request == "pound.high")

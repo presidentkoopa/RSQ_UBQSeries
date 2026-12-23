@@ -87,6 +87,7 @@ class RSQML_Shove : StaticEventHandler
 	bool fearSlow;
 	Array<Actor> fearPaid;
 	transient Service svcSlowMo, svcGrapple, svcWheel;
+	transient RSQML_Sim simKept;
 	int svcLook, quietTill;
 	// the award's name low in the view
 	String sayName;
@@ -211,8 +212,13 @@ class RSQML_Shove : StaticEventHandler
 			if (!svcWheel) svcWheel = RSQML.Svc("wr_RigService");
 			svcLook = gametic + TICRATE;
 		}
+		// the ring: told by RSQ Wheel when it says so (core.zs THE RING, TOLD), asked by name otherwise
+		bool ring;
+		if (!simKept) simKept = RSQML_Sim.Get();      // found once: it lives as long as the game
+		if (simKept && simKept.WheelTold()) ring = simKept.toldWheel == 2;
+		else ring = svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1;
 		bool q = (svcGrapple && (svcGrapple.GetInt("g2.mode", "", 0, 0, pmo) > 0 || svcGrapple.GetInt("g2.air", "", 0, 0, pmo) == 1))
-			|| (svcWheel && svcWheel.GetInt("IsOpen", "", 0, 0, pmo) == 1);
+			|| ring;
 		if (q) quietTill = gametic + RING;
 		return gametic < quietTill;
 	}

@@ -70,12 +70,27 @@ extend class wr_Rig
 	// INSPECT MODE'S OWN TICK. Runs whether or not the ring is open, which is
 	// the whole point -- see the mInspect* fields for why the sheet needed to
 	// escape the wheel at all.
+	// SETTINGS FOUND ONCE, READ WHERE THEY STAND (work order item 11, 2026-12-23; codereads/Wheel.md step 2, "settings on
+	// change ... a dozen searches a tic closed"). With the ring closed, about a dozen settings were each SEARCHED for by
+	// name every tic (cv: the keeper's store found, its table read, the kind asked, then the value). A setting's object is
+	// the same one for the whole session (cvkeep.zs), so the ones read every tic are found once and their value is read
+	// straight from the object: the same value at the same moment, a change shows on the very next read, no search.
+	// cvAt answers as cv() does (a yes/no setting as 1 or 0).
+	transient CVar pcInspect, pcMode, pcInspReach, pcInspDwell, pcHoldStill;
+	static double cvAt(CVar c, double fallback)
+	{
+		if (c == null) return fallback;
+		return (c.GetRealType() == CVar.CVAR_Bool) ? (c.GetBool() ? 1.0 : 0.0) : c.GetFloat();
+	}
+
 	private void tickInspect()
 	{
 		// THE RING WINS. Its own sheet is already showing what the selector
 		// is on, and two sheets would be two answers to one question.
 		// WEAPON WHEEL OFF stops the sheet too (2026-12-07, owner: Wheel F10).
-		if (mOpen || cv("wr_inspect", 1.0) <= 0.0 || cv("wr_wheel_mode", 1.0) == 0.0)
+		if (!pcInspect) pcInspect = RSQWR_CvKeep.Find("wr_inspect");
+		if (!pcMode) pcMode = RSQWR_CvKeep.Find("wr_wheel_mode");
+		if (mOpen || cvAt(pcInspect, 1.0) <= 0.0 || cvAt(pcMode, 1.0) == 0.0)
 		{
 			endInspect();
 			return;
@@ -112,7 +127,8 @@ extend class wr_Rig
 		// 2026-12-12 code read: the traces ran 512 units from both hands every tic of normal play, and anything past
 		// Inspect Within (about 48 units, tested below) was thrown away. They now stop at that reach, plus the body's
 		// height and radius for the hand's own offset from the feet Distance3D measures from.
-		double inspReach = clamp(cv("wr_inspect_reach", 1.7), 0.3, 20.0) * 28.3;
+		if (!pcInspReach) pcInspReach = RSQWR_CvKeep.Find("wr_inspect_reach");
+		double inspReach = clamp(cvAt(pcInspReach, 1.7), 0.3, 20.0) * 28.3;
 		double traceLen = inspReach + pmo.height + pmo.radius;
 
 		// RSQ: REMA's engine keeps what each hand's laser rests on (LaserTraceTargetMain/Off).
@@ -171,7 +187,8 @@ extend class wr_Rig
 
 		mInspectHand = hand;
 
-		int want = int(cv("wr_inspect_dwell", 18.0));
+		if (!pcInspDwell) pcInspDwell = RSQWR_CvKeep.Find("wr_inspect_dwell");
+		int want = int(cvAt(pcInspDwell, 18.0));
 		// Capped just past the dwell. The counter is also the grace that runs
 		// down after the laser leaves the target, so an uncapped count froze
 		// the card in mid-air for exactly as long as you had been looking.

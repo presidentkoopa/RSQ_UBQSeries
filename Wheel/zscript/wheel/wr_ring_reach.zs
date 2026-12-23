@@ -16,6 +16,8 @@ extend class wr_Rig
 			mTimeLast = nowMs;
 			if (level.maptime - mTimeOpenAt >= 8) mTimeOpenAt = 0;
 		}
+		mirrorMode();   // the master switch onto the engine's own wheel, on a tic no event did it (wr_ring_open.zs)
+		if (level.maptime % 35 == 11) tellOpen();   // the hello to RSQ Melee (wr_ring_open.zs)
 		stampUse();   // RSQ WH4
 		webCycleTick();   // RSQ HOLSTER WEB: next / prev hold to the rotation's pick (wr_web.zs)
 		// RSQ HOLD STILL: no sliding while the wheel is up (a push, a grapple's pull, momentum), only gravity

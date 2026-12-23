@@ -162,9 +162,13 @@ class wr_Keybind
 // =====================================================================
 class wr_RigService : Service
 {
-	private wr_Rig Rig() const
+	// (work order item 11, 2026-12-23: every ask from another mod searched for the ring by name. It is found once and
+	// found again only when it is gone: a map's ring goes with its map, and a gone object reads as none.)
+	private wr_Rig mRig;
+	private wr_Rig Rig()
 	{
-		return wr_Rig(EventHandler.Find("wr_Rig"));
+		if (!mRig) mRig = wr_Rig(EventHandler.Find("wr_Rig"));
+		return mRig;
 	}
 
 	// Neither the scope keyword nor the parameter defaults are restated
@@ -810,9 +814,12 @@ class wr_TurnBack : EventHandler
 {
 	override void OnRegister() { SetOrder(1000000); }
 
+	// (work order item 11, 2026-12-23: the ring is found once a map, not searched for by name every tic. Both handlers are
+	// this map's and go together with it.)
+	transient wr_Rig mRig;
 	override void WorldTick()
 	{
-		let rig = wr_Rig(EventHandler.Find("wr_Rig"));
-		if (rig) rig.turnTick();
+		if (!mRig) mRig = wr_Rig(EventHandler.Find("wr_Rig"));
+		if (mRig) mRig.turnTick();
 	}
 }

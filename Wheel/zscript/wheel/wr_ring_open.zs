@@ -69,14 +69,12 @@ extend class wr_Rig
 		// a button press, and a latch would need somewhere to live and a reason
 		// to trust it after a save load.
 		{
-			int mode = 1;
-			let mc = RSQWR_CvKeep.Find("wr_wheel_mode");
-			if (mc) mode = mc.GetInt();
-
-			let sup = RSQWR_CvKeep.Find("wr_suppress_native_wheel");
 			// (performance, 2026-11-27, owner's pick: every handler is handed every event, ~10 a tic in a fight, so this
-			// wrote the cvar ~350 times a second; it is still checked on every event, written only when it differs)
-			if (sup && sup.GetBool() != (mode != 2)) sup.SetBool(mode != 2);
+			// wrote the cvar ~350 times a second; it was then checked on every event and written only when it differed.
+			// Work order item 11, 2026-12-23, codereads/Wheel.md step 6, "the setting mirrored once a tic": it is checked
+			// by the first event of a tic, as early as before, and by WorldTick on a tic with no event; the rest of the
+			// tic's events skip it. Both settings are found once, wr_inspect.zs cvAt.)
+			int mode = mirrorMode();
 
 			// Gate ONLY the three open binds. The rest of this handler is the
 			// ModelSwapper cycle and the ring's own interaction events; the
@@ -568,6 +566,7 @@ extend class wr_Rig
 		tF = MSTime();
 
 		mOpen      = true;
+		tellOpen();
 		mHovered   = 0;
 		mOffHit    = 0;
 		mHoverTics = 0;
@@ -798,9 +797,44 @@ extend class wr_Rig
 	// nothing). It now runs from wr_TurnBack, ordered after every other handler, so every reader of the series sees the
 	// same two yaw steps -- the snap, and the hand-back the tic after -- and each step is the snap rule's to take out
 	// (RSQ Melee gloves/shove/club, the throw and gesture templates, Distance Grab: every step owes one hand arrival).
+	// THE RING TELLS RSQ MELEE WHEN IT OPENS AND CLOSES (work order item 11, 2026-12-23; Melee core.zs THE RING, TOLD).
+	// Melee asked this mod "is the ring open" by name every tic, to keep a hand on the ring from being read as a punch.
+	// The ring says it instead, the moment it changes, and says where it stands once a second (the hello: a Melee that
+	// has not heard from the ring for two seconds asks as before, so a Wheel from before this, or none, changes nothing).
+	// A Melee from before this ignores the word. Asked by name: neither mod needs the other.
+	transient Service mMeleeSvc;
+	transient int mMeleeLook;
+	void tellOpen()
+	{
+		if (!mMeleeSvc && gametic >= mMeleeLook)
+		{
+			mMeleeLook = gametic + 35;
+			let it = RSQWR_Lookup.Find("RSQML_Service");
+			Service s;
+			while (s = it.Next()) if (s.GetClassName() == 'RSQML_Service') { mMeleeSvc = s; break; }
+		}
+		if (mMeleeSvc) mMeleeSvc.GetInt("told.wheel", "", mOpen ? 1 : 0);
+	}
+
+	// THE MASTER SWITCH MIRRORED ONTO wr_suppress_native_wheel, ONCE A TIC (NetworkProcess has the why). Answers the mode.
+	transient CVar pcSup;
+	transient int mMirrorTic;
+	int mirrorMode()
+	{
+		if (!pcMode) pcMode = RSQWR_CvKeep.Find("wr_wheel_mode");
+		int mode = pcMode ? pcMode.GetInt() : 1;
+		if (mMirrorTic == gametic + 1) return mode;
+		mMirrorTic = gametic + 1;
+		if (!pcSup) pcSup = RSQWR_CvKeep.Find("wr_suppress_native_wheel");
+		if (pcSup && pcSup.GetBool() != (mode != 2)) pcSup.SetBool(mode != 2);
+		return mode;
+	}
+
 	void turnTick()
 	{
-		if (mOpen && cvBool("wr_hold_still", true)) { let hp = players[consoleplayer].mo; if (hp && hp.player.playerstate == PST_LIVE) holdTurn(hp); }
+		if (!mOpen) { mTurnHeld = false; return; }     // (closed: no setting is read)
+		if (!pcHoldStill) pcHoldStill = RSQWR_CvKeep.Find("wr_hold_still");   // found once (wr_inspect.zs cvAt)
+		if (cvAt(pcHoldStill, 1.0) > 0.0) { let hp = players[consoleplayer].mo; if (hp && hp.player.playerstate == PST_LIVE) holdTurn(hp); }
 		else mTurnHeld = false;
 	}
 
@@ -845,6 +879,7 @@ extend class wr_Rig
 			releaseDecor();
 
 			mOpen     = false;
+			tellOpen();
 			mHovered  = 0;
 			mOffHit   = 0;
 			mTouching = false;

@@ -1974,6 +1974,7 @@ extend class wr_Rig
 		releaseDecor();
 
 		mOpen      = false;
+		tellOpen();         // (wr_ring_open.zs: RSQ Melee is told)
 		mOpenTics  = 0;
 		mSlotOpen  = 0;     // RSQ GROUP BY SLOT
 		mWallK     = 1.0;   // RSQ KEEP OUT OF WALLS: a closed ring is full size (the inspect card reads the same sizes)
