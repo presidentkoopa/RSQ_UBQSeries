@@ -5,7 +5,7 @@ pieces, arms and legs worked out every tic, no drawn frames.
 
 **[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod.
 
-**Early. Nobody has worn it yet.** He follows. He does not fight, lead, take orders or go DOWN yet.
+**Early. Nobody has worn it yet.** He follows, and stays when told. He does not fight, lead or go DOWN yet.
 
 ## What he does now
 
@@ -14,6 +14,8 @@ pieces, arms and legs worked out every tic, no drawn frames.
   never opens a one-time door, never sets off a trap.
 - **Locked doors:** he opens one only when you hold the key.
 - **Teleporters:** he walks through after you.
+- **Orders:** press Use on him and he stays where he is, a hand up. Use again and he nods and comes along, by the
+  way you went.
 - **Never in the way:** you walk through him and your shots pass through him. Nothing hurts him.
 - **His body:** he stands and breathes, walks and runs with his arms swinging, turns his head to you, and holds a
   hand up while he waits on a door or a lift.
@@ -38,7 +40,7 @@ On the test rig, with doom2.wad, doom.wad, TNT and Plutonia, as a flat sprite: 2
 script error, and set tests of a door shut behind the player, a locked door with and without the key, a teleporter,
 a ledge and a lift.
 
-**Not tested:** the 3D body in the game (it compiles, the map starts, and it was drawn outside the game from the
+**Not tested:** Use on him (it compiles; nobody has pressed it), the 3D body in the game (it compiles, the map starts, and it was drawn outside the game from the
 same models: `docs/body_drawn_0.png`), a headset, a Quest's speed, any mod loaded beside it.
 
 - Single player only.

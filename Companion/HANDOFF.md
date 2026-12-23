@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 06:20. In the series, on main. RSQ Avatar's body. Not worn, not seen in the engine
+# HANDOFF: RSQ Companion, 2026-12-23 06:25. In the series, on main. RSQ Avatar's body. Not worn, not seen in the engine
 
 **NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** That means every run of the rig,
 a compile check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was
@@ -38,7 +38,7 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
 dealt with or he reaches it and presses Use in time. Read those files first; do not change SlowMo without asking him.
 
 ## Where it lives. His word, 06:06: "just get him into the fucking series he isn't a fucking gadget"
-- **On `main`**: folder `Companion/`, pack `pk3/RSQ_Companion.pk3` (md5 `1781cf951dee8df6feb8414ff1966639`, boots), prefix
+- **On `main`**: folder `Companion/`, pack `pk3/RSQ_Companion.pk3` (md5 `7cf9394d709eae837865dccaf0a01a37`, boots), prefix
   `RSQCO_` / `rsqco_`. In `tools/build_all.py`, `build_all.sh`, `tools/rsmenu/gen_rsmenu.sh` and `rstips.py`; a section in
   `WHO_OWNS_WHAT.md`; a row in the series README. Radiant Silvergun Options has its row; `menutool.py check Companion` is OK.
 - Branch `companion-not-tested` is merged and no longer used. It is not deleted: branches are his.
@@ -138,7 +138,7 @@ Known, not fixed:
 ## Next, in order. His word 06:07 is "keep going": his headset is wanted, but nothing here waits on it
 1. **He wears it, or says yes to pictures on the rig.** Asked: does the body look right, how close it stands, the
    catch-up flash, which mods he loaded. Fix what he reports before anything below.
-2. Orders: Use on him for stay or follow; then your hands (a fist up, an arm out, a nod). `14_COMPANION_IDEAS.md` §1.
+2. Orders. **Use on him = stay / come along is WRITTEN (06:25; `Used`, compiles, nobody has pressed it).** Next: your hands (a fist up, an arm out, a nod): `14_COMPANION_IDEAS.md` §1; the grip is read as Gadgets reads it.
 3. The catch-up where you are not looking and without the fog; the slower ladder; scored standing spots (report A.2).
 4. A gun in his hands and fighting, then DOWN (Stage 3: read `scriptedmarine.zs` and SlowMo's `down.zs` first).
 5. The line graph (Stage 2), leading (4), his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
