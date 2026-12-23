@@ -361,39 +361,39 @@ class RS_SuperEye02 : Actor   // CHP 12/12_WX:13272 (SuperEye02_C)
 	{
 	Spawn:
 		KIRC C 2;
-		KIRC C 0 A_Fadein(0.25);
+		KIRC C 0 { RS_Solid.FadeIn(self, 0.25); }
 		KIRC B 2 A_SetScale(0.75);
-		KIRC B 0 A_Fadein(0.25);
+		KIRC B 0 { RS_Solid.FadeIn(self, 0.25); }
 		KIRC A 2 A_SetScale(1.5);
-		KIRC A 0 A_Fadeout(0.05);
+		KIRC A 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC D 2 A_SetScale(0.9);
-		KIRC D 0 A_Fadeout(0.05);
+		KIRC D 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC C 2 A_SetScale(0.6);
-		KIRC C 0 A_Fadeout(0.05);
+		KIRC C 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC B 2 A_SetScale(0.45);
-		KIRC B 0 A_Fadeout(0.05);
+		KIRC B 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC A 2 A_SetScale(0.33);
-		KIRC A 0 A_Fadeout(0.05);
+		KIRC A 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC D 2 A_SetScale(0.246);
-		KIRC D 0 A_Fadeout(0.05);
+		KIRC D 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC C 2 A_SetScale(0.197);
-		KIRC C 0 A_Fadeout(0.05);
+		KIRC C 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC B 2 A_SetScale(0.157);
-		KIRC B 0 A_Fadeout(0.05);
+		KIRC B 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC A 2 A_SetScale(0.126);
-		KIRC A 0 A_Fadeout(0.05);
+		KIRC A 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC D 2 A_SetScale(0.101);
-		KIRC D 0 A_Fadeout(0.05);
+		KIRC D 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC C 2 A_SetScale(0.081);
-		KIRC C 0 A_Fadeout(0.05);
+		KIRC C 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC B 2 A_SetScale(0.064);
-		KIRC B 0 A_Fadeout(0.05);
+		KIRC B 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC A 2 A_SetScale(0.052);
-		KIRC A 0 A_Fadeout(0.05);
+		KIRC A 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC D 2 A_SetScale(0.101);
-		KIRC D 0 A_Fadeout(0.05);
+		KIRC D 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC C 2 A_SetScale(0.081);
-		KIRC C 0 A_Fadeout(0.05);
+		KIRC C 0 { RS_Solid.FadeOut(self, 0.05); }
 		Stop;
 	}
 }

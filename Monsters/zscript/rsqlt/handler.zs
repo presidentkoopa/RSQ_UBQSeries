@@ -419,7 +419,7 @@ class RSQLT_Handler : EventHandler
 	{
 		if (f.shader) return;        // the tier shader draws this one
 		if (!f.styleOwned || StyleTaken(f)) return;
-		f.mo.A_SetRenderStyle(1.0, STYLE_Stencil);
+		f.mo.A_SetRenderStyle(0.99, STYLE_TranslucentStencil);   // (a solid one turns the models after it white: RS_Solid.zs)
 		f.mo.SetShade(c);
 		f.sStyle = f.mo.GetRenderStyle();
 		f.sAlpha = f.mo.Alpha;

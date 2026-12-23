@@ -1985,10 +1985,10 @@ class RS_BVileCloud : Actor   // CH Archviles.txt:3967
 	{
 	Spawn:
 		VILE A 1 A_SetSpeed(12);
-		VILE B 1 A_FadeOut(0.25);
+		VILE B 1 { RS_Solid.FadeOut(self, 0.25); }
 		VILE C 1 A_SetSpeed(8);
-		VILE D 1 A_FadeOut(0.25);
-		VILE E 1 A_FadeOut(0.25);
+		VILE D 1 { RS_Solid.FadeOut(self, 0.25); }
+		VILE E 1 { RS_Solid.FadeOut(self, 0.25); }
 		Goto Death;
 	Death:
 		VILE F 1 A_SpawnItemEx("RS_ArchRingHelp",0,0,3,0,0,0,SXF_NOCHECKPOSITION);
@@ -2013,13 +2013,13 @@ class RS_BVileCloud2 : Actor   // CH Archviles.txt:3993
 	{
 	Spawn:
 		VILE A 1;
-		VILE B 1 A_FadeOut(0.15);
+		VILE B 1 { RS_Solid.FadeOut(self, 0.15); }
 		VILE C 1;
-		VILE D 1 A_FadeOut(0.15);
+		VILE D 1 { RS_Solid.FadeOut(self, 0.15); }
 		VILE C 1;
-		VILE E 1 A_FadeOut(0.15);
+		VILE E 1 { RS_Solid.FadeOut(self, 0.15); }
 		VILE E 1;
-		VILE F 1 A_FadeOut(0.15);
+		VILE F 1 { RS_Solid.FadeOut(self, 0.15); }
 		VILE F 1;
 		Stop;
 	}

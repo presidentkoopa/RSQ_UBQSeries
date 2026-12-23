@@ -2021,7 +2021,7 @@ class RS_BlackVile : Actor   // CH Archviles.txt:4347
 		VILE QQ 1 A_RadiusGive("RS_EyeIseeViles",64,RGF_NOSIGHT,2,"RS_BVileEye2");
 		VILE QQ 1 A_RadiusGive("RS_EyeIseeViles",64,RGF_NOSIGHT,2,"RS_BVileEye");
 		VILE Q 1 A_KillChildren("extreme",KILS_FOILINVUL|KILS_KILLMISSILES);
-		VILE QQQQQQQ 7 A_FadeOut(0.1);
+		VILE QQQQQQQ 7 { RS_Solid.FadeOut(self, 0.1); }
 		Stop;
 	}
 }

@@ -682,7 +682,7 @@ class RS_ESShade : Actor   // CHP 16/16_W:9950 (ESShade_C)
 	Spawn:
 		TNT1 A 0;
 		W5PD A 3;
-		W5PD D 3 A_FadeOut(0.10);
+		W5PD D 3 { RS_Solid.FadeOut(self, 0.10); }
 		Goto Spawn+1;
 	}
 }
@@ -866,7 +866,7 @@ class RS_WhiteSpidChaosTrail : Actor   // CHP 16/16_W:15087 (WhiteSpidChaosTrail
 	Spawn:
 		BLL9 A 0;
 		BLL9 A 0 A_SpawnItemEx("RS_ESZapZap2", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION|SXF_TRANSFERSTENCILCOL|SXF_TRANSFERSCALE|SXF_TRANSFERALPHA);
-		BLL9 AB 4 Bright A_FadeOut(0.05);
+		BLL9 AB 4 Bright { RS_Solid.FadeOut(self, 0.05); }
 		Goto spawn+2;
 	}
 }

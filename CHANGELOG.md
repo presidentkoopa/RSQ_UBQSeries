@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Monsters and Visual Rewards: the effects that turned things white (your word, 12:01; loads clean, not run in a map)
+
+- The same engine fault as the break room's white boxes: a solid flat-colour effect makes the solid sprites and models drawn after it plain white or gray. All 47 such effects of RSQ Monsters, its hit flash, and Visual Rewards' monster silhouette are now drawn a hair see-through, which does not set it off. Their colour, and how long each lasts, are kept.
+- For the next one who writes an effect here: `RenderStyle "Stencil"` is still what you write; `Monsters/zscript/monsters/RS_Solid.zs` puts it right as it enters the map, and its FadeOut / FadeIn are used in place of the engine's.
+
 ## 2026-12-23 RSQ Arcade Systems: your hands stay on what they hold; white boxes gone (your words, 09:25 to 11:48; run six times on the rig, not headset tested)
 
 - **Hands.** On the hockey paddle, the claw's stick, the pool cue (both hands), the cue ball, the radio's knobs and a glass, the hand you see closes round the thing and stays on it, and the gun in that hand is put away until you let go. It needs the newest avatar (Vanilla Doom VR Body Test 2); without it the machines work and the hands are as before.

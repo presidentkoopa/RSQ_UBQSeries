@@ -2427,7 +2427,7 @@ class RS_BlackRevEx3 : Actor   // CH Revenants.txt:4221
 		DKNT K 8 Bright;
 		DKNT L 8 Bright;
 		DKNT MN 8 Bright;
-		DKNT OOO 10 A_FadeOut(0.33);
+		DKNT OOO 10 { RS_Solid.FadeOut(self, 0.33); }
 		Stop;
 	}
 }

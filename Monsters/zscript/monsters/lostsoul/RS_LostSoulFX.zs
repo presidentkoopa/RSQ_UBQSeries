@@ -1062,11 +1062,11 @@ class RS_LSoulEXShade : Actor   // CH lostsouls.txt:3068
 		TNT1 A 0;
 	Fly:
 		ETHS A 2 Bright A_SetScale(1.33,1.33);
-		ETHS A 2 Bright A_FadeOut(0.25);
+		ETHS A 2 Bright { RS_Solid.FadeOut(self, 0.25); }
 		ETHS A 2 Bright A_SetScale(1.5,1.5);
-		ETHS A 2 Bright A_FadeOut(0.25);
+		ETHS A 2 Bright { RS_Solid.FadeOut(self, 0.25); }
 		ETHS A 2 Bright A_SetScale(1.67,1.67);
-		ETHS A 2 Bright A_FadeOut(0.15);
+		ETHS A 2 Bright { RS_Solid.FadeOut(self, 0.15); }
 		Stop;
 	}
 }

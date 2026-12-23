@@ -289,7 +289,7 @@ class RSQVR_Beam : Actor
 			silOn = true;
 		}
 		mon.bInvisible = wasInvisible;
-		mon.A_SetRenderStyle(a, STYLE_Stencil);
+		mon.A_SetRenderStyle(0.99, STYLE_TranslucentStencil);   // (a solid Stencil turns every solid sprite and model drawn after it white on 17.3; it never showed `a` either)
 		mon.SetShade(band < 0 ? Color(255, 255, 255, 255) : RSQVR_FxHandler.BandCol(rgb, band));
 	}
 	void MonReal()

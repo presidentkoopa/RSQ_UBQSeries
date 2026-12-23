@@ -77,7 +77,7 @@ His words are in `zscript/rsqas/secret.zs`'s head. What is there:
 - **THE GUN HAND'S GRIP IS NEVER TOLD TO A SCRIPT** with QuestZDoom's default (`vr_secondary_button_mappings` on: it is a shift key). So on a thing it could take, the TRIGGER takes hold and does not fire
   (`handboard.zs` RSQAS_Grips). `Ready()` only ever says yes, for two tics: a no wiped another machine's yes.
 - **NEVER A SOLID STENCIL.** A sprite in STYLE_Stencil (or TranslucentStencil at alpha 1) leaves the engine's flat fill on: every solid sprite and model drawn after it is white (betting board, map board, radio, 12-23).
-  Use TranslucentStencil at 0.99. RSQ Monsters still has about fifty of them.
+  Use TranslucentStencil at 0.99. RSQ Monsters (RS_Solid.zs) and Visual Rewards fixed 12-23; one is left in RSQ Grenade (explosions.zs 925) and two in Miniboss (champ_darkgreen, champ_white).
 - **A layer's state needs a CustomInventory** (`RSQAS_HandsFull`): as a plain Inventory it stopped the game.
 - The test: `tools/arcade/handtest/` (go.sh; the rig draws this room slowly, so a hand is some tics old: stand still before reading one).
 - **THE ENGINE'S HAND ANGLES ARE NOT AN ACTOR'S** (hw_openxrdevice.cpp 590): the way a hand points is `AttackAngle + 90`, and `AttackPitch` is plus UP. Every machine here read them raw until 12-23 10:04: palms and

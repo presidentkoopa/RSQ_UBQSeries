@@ -1977,7 +1977,7 @@ class RS_WhiteSpidBoltTrail : Actor   // CH Spiders.txt:4135
 		BLST ABCD 1 Bright;
 		Goto Death;
 	Death:
-		BLST EFGHIJKLMN 1 Bright A_FadeOut(0.05);
+		BLST EFGHIJKLMN 1 Bright { RS_Solid.FadeOut(self, 0.05); }
 		Stop;
 	}
 }

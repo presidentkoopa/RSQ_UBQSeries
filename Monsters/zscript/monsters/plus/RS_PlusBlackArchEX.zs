@@ -347,13 +347,13 @@ class RS_BVileEXCloud2 : RS_BVileEXCloud   // CHP 14/14_KX:7967 (BVileEXCloud2_C
 	Spawn:
 	Death:
 		SILE G 1;
-		SILE I 1 A_FadeOut(0.15);
+		SILE I 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE I 1;
-		SILE H 1 A_FadeOut(0.15);
+		SILE H 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE G 1;
-		SILE H 1 A_FadeOut(0.15);
+		SILE H 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE H 1;
-		SILE I 1 A_FadeOut(0.15);
+		SILE I 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE I 1 A_SpawnItemEx("RS_ArchRingHelp", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 224);
 		Stop;
 	}
@@ -377,24 +377,24 @@ class RS_BVileEXCloud : Actor   // CHP 14/14_KX:7758 (BVileEXCloud_C)
 	{
 	Spawn:
 		SILE A 1;
-		SILE B 1 A_FadeOut(0.15);
+		SILE B 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE C 1;
-		SILE D 1 A_FadeOut(0.15);
+		SILE D 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE C 1;
-		SILE E 1 A_FadeOut(0.15);
+		SILE E 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE E 1;
-		SILE F 1 A_FadeOut(0.15);
+		SILE F 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE F 1 A_SpawnItemEx("RS_ArchRingHelp", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 224);
 		Stop;
 	Death:
 		SILE G 1;
-		SILE I 1 A_FadeOut(0.15);
+		SILE I 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE I 1;
-		SILE H 1 A_FadeOut(0.15);
+		SILE H 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE G 1;
-		SILE H 1 A_FadeOut(0.15);
+		SILE H 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE H 1;
-		SILE I 1 A_FadeOut(0.15);
+		SILE I 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE I 1 A_SpawnItemEx("RS_ArchRingHelp", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 224);
 		Stop;
 	}
@@ -477,13 +477,13 @@ class RS_BVileEXWAVE : Actor   // CHP 14/14_KX:11356 (BVileEXWAVE_C)
 	{
 	Spawn:
 		TNT1 A 4 A_Explode(random(2,7), 64);
-		BLST ABCD 1 Bright A_FadeOut(0.0625);
+		BLST ABCD 1 Bright { RS_Solid.FadeOut(self, 0.0625); }
 		TNT1 A 0 A_Explode(random(2,7), 64);
-		BLST EFGHI 1 Bright A_FadeOut(0.0625);
+		BLST EFGHI 1 Bright { RS_Solid.FadeOut(self, 0.0625); }
 		TNT1 A 0 A_Explode(random(2,7), 64);
-		BLST JKLMN 1 Bright A_FadeOut(0.0625);
+		BLST JKLMN 1 Bright { RS_Solid.FadeOut(self, 0.0625); }
 		TNT1 A 0 A_Explode(random(2,7), 64);
-		BLST OP 1 Bright A_FadeOut(0.0625);
+		BLST OP 1 Bright { RS_Solid.FadeOut(self, 0.0625); }
 		TNT1 A 0 A_Explode(random(2,7), 64);
 		Stop;
 	}
@@ -499,13 +499,13 @@ class RS_BVileEXCloud5 : RS_BVileEXCloud   // CHP 14/14_KX:8970 (BVileEXCloud5_C
 	Spawn:
 	Death:
 		FX07 A 1;
-		FX07 C 1 A_FadeOut(0.15);
+		FX07 C 1 { RS_Solid.FadeOut(self, 0.15); }
 		FX07 C 1;
-		FX07 B 1 A_FadeOut(0.15);
+		FX07 B 1 { RS_Solid.FadeOut(self, 0.15); }
 		FX07 A 1;
-		FX07 B 1 A_FadeOut(0.15);
+		FX07 B 1 { RS_Solid.FadeOut(self, 0.15); }
 		FX07 B 1;
-		FX07 C 1 A_FadeOut(0.15);
+		FX07 C 1 { RS_Solid.FadeOut(self, 0.15); }
 		FX07 C 1 A_SpawnItemEx("RS_ArchRingHelp", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 224);
 		Stop;
 	}
@@ -816,13 +816,13 @@ class RS_BVileEXCloud4 : RS_BVileEXCloud   // CHP 14/14_KX:8635 (BVileEXCloud4_C
 	Spawn:
 	Death:
 		VILE "[" 1;
-		VILE "]" 1 A_FadeOut(0.15);
+		VILE "]" 1 { RS_Solid.FadeOut(self, 0.15); }
 		VILE "[" 1;
-		VILE "]" 1 A_FadeOut(0.15);
+		VILE "]" 1 { RS_Solid.FadeOut(self, 0.15); }
 		VILE "[" 1;
-		VILE "]" 1 A_FadeOut(0.15);
+		VILE "]" 1 { RS_Solid.FadeOut(self, 0.15); }
 		VILE "[" 1;
-		VILE "]" 1 A_FadeOut(0.15);
+		VILE "]" 1 { RS_Solid.FadeOut(self, 0.15); }
 		VILE "[" 1 A_SpawnItemEx("RS_ArchRingHelp", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 224);
 		Stop;
 	}
@@ -954,7 +954,7 @@ class RS_BVileEXBlackHole2 : Actor   // CHP 14/14_KX:13072 (BVileEXBlackHole2_C)
 		Loop;
 	Death:
 		TNT1 A 0 A_StopSoundEx("SoundSlot5");
-		BHOL ABCDEFGHI 3 A_FadeOut(0.2);
+		BHOL ABCDEFGHI 3 { RS_Solid.FadeOut(self, 0.2); }
 		Stop;
 	}
 }
@@ -1038,13 +1038,13 @@ class RS_BVileEXCloud3 : RS_BVileEXCloud   // CHP 14/14_KX:8301 (BVileEXCloud3_C
 	Spawn:
 	Death:
 		SILE R 1;
-		SILE S 1 A_FadeOut(0.15);
+		SILE S 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE T 1;
-		SILE U 1 A_FadeOut(0.15);
+		SILE U 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE V 1;
-		SILE W 1 A_FadeOut(0.15);
+		SILE W 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE X 1;
-		SILE Y 1 A_FadeOut(0.15);
+		SILE Y 1 { RS_Solid.FadeOut(self, 0.15); }
 		SILE Z 1 A_SpawnItemEx("RS_ArchRingHelp", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION, 224);
 		Stop;
 	}

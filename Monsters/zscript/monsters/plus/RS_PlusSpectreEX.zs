@@ -306,7 +306,7 @@ class RS_ShadowDarkBeamTrailEX : Actor   // CHP 07/07_KX:5000 (ShadowDarkBeamTra
 	States
 	{
 	Spawn:
-		BAL1 AAAABBBB 1 A_FadeOut(0.125);
+		BAL1 AAAABBBB 1 { RS_Solid.FadeOut(self, 0.125); }
 		Stop;
 	}
 }

@@ -504,31 +504,31 @@ class RS_OldTimeyMOT : Actor   // CHP 14/14_WX:10077 (OldTimeyMOT_C)
 		TNT1 A 0;
 		TNT1 A 0 A_Jump(256, "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9");
 	A1:
-		TCLK A 15 A_FadeOut(0.05);
+		TCLK A 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A2:
-		TCLK B 15 A_FadeOut(0.05);
+		TCLK B 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A3:
-		TCLK C 15 A_FadeOut(0.05);
+		TCLK C 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A4:
-		TCLK D 15 A_FadeOut(0.05);
+		TCLK D 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A5:
-		TCLK E 15 A_FadeOut(0.05);
+		TCLK E 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A6:
-		TCLK F 15 A_FadeOut(0.05);
+		TCLK F 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A7:
-		TCLK G 15 A_FadeOut(0.05);
+		TCLK G 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A8:
-		TCLK H 15 A_FadeOut(0.05);
+		TCLK H 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A9:
-		TCLK I 15 A_FadeOut(0.05);
+		TCLK I 15 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	}
 }
@@ -572,31 +572,31 @@ class RS_ClockMOT : Actor   // CHP 14/14_WX:8249 (ClockMOT_C)
 		TNT1 A 0 A_Jump(256, "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9");
 		Stop;
 	A1:
-		TCLK A 10 A_FadeOut(0.05);
+		TCLK A 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A2:
-		TCLK B 10 A_FadeOut(0.05);
+		TCLK B 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A3:
-		TCLK C 10 A_FadeOut(0.05);
+		TCLK C 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A4:
-		TCLK D 10 A_FadeOut(0.05);
+		TCLK D 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A5:
-		TCLK E 10 A_FadeOut(0.05);
+		TCLK E 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A6:
-		TCLK F 10 A_FadeOut(0.05);
+		TCLK F 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A7:
-		TCLK G 10 A_FadeOut(0.05);
+		TCLK G 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A8:
-		TCLK H 10 A_FadeOut(0.05);
+		TCLK H 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	A9:
-		TCLK I 10 A_FadeOut(0.05);
+		TCLK I 10 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	}
 }
@@ -619,39 +619,39 @@ class RS_SuperEye01 : Actor   // CHP 14/14_WX:9378 (SuperEye01_C)
 	{
 	Spawn:
 		KIRC C 2;
-		KIRC C 0 A_Fadein(0.25);
+		KIRC C 0 { RS_Solid.FadeIn(self, 0.25); }
 		KIRC B 2 A_SetScale(0.75);
-		KIRC B 0 A_Fadein(0.25);
+		KIRC B 0 { RS_Solid.FadeIn(self, 0.25); }
 		KIRC A 2 A_SetScale(1.5);
-		KIRC A 0 A_Fadeout(0.05);
+		KIRC A 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC D 2 A_SetScale(0.9);
-		KIRC D 0 A_Fadeout(0.05);
+		KIRC D 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC C 2 A_SetScale(0.6);
-		KIRC C 0 A_Fadeout(0.05);
+		KIRC C 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC B 2 A_SetScale(0.45);
-		KIRC B 0 A_Fadeout(0.05);
+		KIRC B 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC A 2 A_SetScale(0.33);
-		KIRC A 0 A_Fadeout(0.05);
+		KIRC A 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC D 2 A_SetScale(0.246);
-		KIRC D 0 A_Fadeout(0.05);
+		KIRC D 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC C 2 A_SetScale(0.197);
-		KIRC C 0 A_Fadeout(0.05);
+		KIRC C 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC B 2 A_SetScale(0.157);
-		KIRC B 0 A_Fadeout(0.05);
+		KIRC B 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC A 2 A_SetScale(0.126);
-		KIRC A 0 A_Fadeout(0.05);
+		KIRC A 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC D 2 A_SetScale(0.101);
-		KIRC D 0 A_Fadeout(0.05);
+		KIRC D 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC C 2 A_SetScale(0.081);
-		KIRC C 0 A_Fadeout(0.05);
+		KIRC C 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC B 2 A_SetScale(0.064);
-		KIRC B 0 A_Fadeout(0.05);
+		KIRC B 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC A 2 A_SetScale(0.052);
-		KIRC A 0 A_Fadeout(0.05);
+		KIRC A 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC D 2 A_SetScale(0.101);
-		KIRC D 0 A_Fadeout(0.05);
+		KIRC D 0 { RS_Solid.FadeOut(self, 0.05); }
 		KIRC C 2 A_SetScale(0.081);
-		KIRC C 0 A_Fadeout(0.05);
+		KIRC C 0 { RS_Solid.FadeOut(self, 0.05); }
 		Stop;
 	}
 }
@@ -1017,7 +1017,7 @@ class RS_CloneTrailMOT : Actor   // CHP 14/14_WX:11307 (CloneTrailMOT_C)
 	States
 	{
 	Spawn:
-		SBS4 ABC 1 A_FadeOut(0.05);
+		SBS4 ABC 1 { RS_Solid.FadeOut(self, 0.05); }
 		Loop;
 	}
 }
