@@ -76,7 +76,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Test and Debug | (page) | Every trigger, Be Quick or Be Dead, raw numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ SlowMo setting back to its default. Asks first. |
 
-<details><summary>RSQ SlowMo: Test And Debug (115 rows)</summary>
+<details><summary>RSQ SlowMo: Test And Debug (117 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -97,6 +97,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Ease In | 0.15 (0 to 1) | Seconds to slow down over. |
 | Ease Out | 0.4 (0 to 2) | Seconds to come back to full speed over. |
 | Range | 3000 (1000 to 8000) | Map units around a player that slow. |
+| Out Of Sight: Things Step | On | While time is slow, things no player can see take their steps a few tics apart instead of gliding. Nothing to see; less work. Off: as before. |
 | Sound Follows | 1 (0 to 1) | How far slowed things' sounds drop in pitch. |
 | Round Speed | 14 (4 to 40) | A dodgeable round's speed at the set world speed, map units per tic. |
 | Slow Me Too Strength | 1 (0 to 1) | How much of the world's slowing you take with Slow Me Too: 1 as slow as the world, 0 none. |

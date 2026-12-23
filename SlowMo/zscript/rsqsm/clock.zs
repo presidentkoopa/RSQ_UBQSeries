@@ -121,6 +121,33 @@ class RSQSM_Clock : EventHandler
 	// An entry dropped from the list leaves a hole (act[i] = null) until Compact, so the index lists stay valid.
 	Array<int>    nap;      // 1 napping, 0 awake (parallel to act)
 	private transient Array<int> wk, zz;   // indexes of the awake and the napping entries (rebuilt from nap after a load)
+	// OUT OF SIGHT, THINGS STEP (2026-12-22; design/codereads/SlowMo.md step 1; owner 12-22 18:55: yes). Slow time is made by
+	// visiting every slowed thing every tic and handing it less speed, less gravity and longer frames. That is right for
+	// what he looks at. A thing NO player can see (behind him, or behind a wall) is now given back its own full speed,
+	// gravity and frame lengths, exactly as Drop gives them back, and sits tics out instead: the engine's own counter
+	// (Actor.freezetics: AActor::Tick leaves at once while it is above 0, p_mobj.cpp:3948) is set to 1 on every tic but one
+	// in 1/scale, so at a fifth of the speed it acts one tic in five. On average the same speed, the same fall and the same
+	// frame lengths; its steps are the ones it takes at full speed. The counter is never set above 1, so nothing can be
+	// left frozen: when this handler stops looking at a thing, for any reason, its next tic is an ordinary one.
+	// WHO MAY STEP (StepMay): never a missile or a charging thing (dodging them is the point; they always glide), never a
+	// living monster that is not at its full health (RSQ Visual Rewards draws a hit-stop on a hurt monster's bar from this
+	// same counter, and gives such a bar its whole update; nothing is asked of that mod), never a class seen to move in a
+	// tic it was told to sit out (it has tic code of its own: noStep). Only while the clock holds steady.
+	// WHO SEES (StepJudge): within STEP_NEAR units he always does; else it must lie inside 75 degrees of where he looks (the
+	// pawn's angle follows the headset on QuestZDoom) AND his line of sight to it must be open. A stepper is asked every
+	// tic for the angle (turn your head and it glides that tic) and, inside the angle, for the line on the tics it acts
+	// and every 4th tic. At most STEP_JUDGE gliding things a tic are asked whether they may step; the rest glide on until
+	// their turn. Sounds keep their slowed pitch (Repitch, every 4th tic, as before).
+	// nap[i]: 2 a stepper that acted last tic, 3 one that sat (both saved, as 1 is for a napper); -1 for the rest of the
+	// tic it came back in (it is not judged twice). Its factor is 1.0 while it steps; lvx, lvy hold where it sat.
+	private transient Array<int> sp;       // indexes of the stepping entries (rebuilt from nap after a load)
+	private transient int stepJudged;      // gliding things asked this tic
+	private transient Array<Name> noStep;  // classes that moved while told to sit
+	private transient double npC[MAXPLAYERS], npS[MAXPLAYERS];   // cos and sin of each player's angle (NearSnap's order)
+	private transient PlayerPawn npMo[MAXPLAYERS];
+	const STEP_CONE = 0.2588;              // cos 75 degrees
+	const STEP_NEAR = 192.0;
+	const STEP_JUDGE = 16;
 	private transient bool idxOk;
 	private transient int  zzAt, holes;
 	private transient bool looked;         // the first look of this slow motion has run (Gather)
@@ -343,7 +370,7 @@ class RSQSM_Clock : EventHandler
 	{
 		act.Clear(); fac.Clear(); baseGrav.Clear(); baseSpeed.Clear(); carry.Clear();
 		lastState.Clear(); lastTics.Clear(); lvx.Clear(); lvy.Clear(); lvz.Clear();
-		nap.Clear(); wk.Clear(); zz.Clear(); idxOk = true; zzAt = 0; holes = 0; looked = false;
+		nap.Clear(); wk.Clear(); zz.Clear(); sp.Clear(); idxOk = true; zzAt = 0; holes = 0; looked = false;
 	}
 
 	// ---- the doors ---------------------------------------------------------------------
@@ -1515,6 +1542,7 @@ class RSQSM_Clock : EventHandler
 			if (!playeringame[p] || !players[p].mo) continue;
 			Vector3 pp = players[p].mo.pos;
 			npX[npN] = pp.x; npY[npN] = pp.y; npZ[npN] = pp.z;
+			npC[npN] = cos(players[p].mo.angle); npS[npN] = sin(players[p].mo.angle); npMo[npN] = players[p].mo;
 			npN++;
 		}
 		npOn = true;
@@ -1591,11 +1619,11 @@ class RSQSM_Clock : EventHandler
 		if (idxOk && nap.Size() == act.Size()) return;
 		int n = act.Size();
 		if (nap.Size() != n) { nap.Resize(n); for (int i = 0; i < n; i++) nap[i] = 0; }
-		wk.Clear(); zz.Clear(); zzAt = 0; holes = 0;
+		wk.Clear(); zz.Clear(); sp.Clear(); zzAt = 0; holes = 0;
 		for (int i = 0; i < n; i++)
 		{
 			if (!act[i]) { holes++; continue; }
-			if (nap[i]) zz.Push(i); else wk.Push(i);
+			if (nap[i] >= 2) sp.Push(i); else if (nap[i] == 1) zz.Push(i); else { nap[i] = 0; wk.Push(i); }
 		}
 		idxOk = true;
 	}
@@ -1635,6 +1663,90 @@ class RSQSM_Clock : EventHandler
 	{
 		for (int p = 0; p < zz.Size(); p++) { nap[zz[p]] = 0; wk.Push(zz[p]); }
 		zz.Clear(); zzAt = 0;
+		// the steppers too: awake at factor 1.0, so Process hands each the clock's factor this tic (or drops it)
+		for (int p = 0; p < sp.Size(); p++)
+		{
+			int i = sp[p];
+			Actor a = act[i];
+			nap[i] = 0; wk.Push(i);
+			if (a) { lastState[i] = a.CurState; lastTics[i] = a.tics; lvx[i] = a.vel.x; lvy[i] = a.vel.y; lvz[i] = a.vel.z; }
+		}
+		sp.Clear();
+	}
+
+	// ---- OUT OF SIGHT, THINGS STEP (see sp, above) ----
+	// does entry i act on tic t: one tic in 1/scale, each entry on its own tics
+	private bool StepActs(int i, int t) { return floor((t + 1 + i) * scale) > floor((t + i) * scale); }
+	private bool StepMay(Actor a)
+	{
+		if (a.bMISSILE || a.bSKULLFLY) return false;
+		if (a.bISMONSTER && a.health > 0 && a.health != a.SpawnHealth()) return false;
+		return noStep.Size() == 0 || noStep.Find(a.GetClassName()) == noStep.Size();
+	}
+	// true: it glides (a player may see it, or it is out of the slowed range). ask: his line of sight is asked for a thing
+	// inside his angle (false: it is taken as hidden still). Called inside a pass only (NearSnap's places).
+	private bool StepJudge(Actor a, bool ask)
+	{
+		bool inRange = false;
+		for (int p = 0; p < npN; p++)
+		{
+			Vector3 d = level.Vec3Diff((npX[p], npY[p], npZ[p]), a.pos);
+			double d2 = d.x * d.x + d.y * d.y;
+			if (d2 < STEP_NEAR * STEP_NEAR) return true;
+			if (d2 + d.z * d.z > cvRadius2) continue;
+			inRange = true;
+			double c = d.x * npC[p] + d.y * npS[p];                      // how far along his view it lies
+			if (c <= 0 || c * c < STEP_CONE * STEP_CONE * d2) continue;  // outside 75 degrees of where he looks
+			if (ask && npMo[p] && npMo[p].CheckSight(a)) return true;
+		}
+		return !inRange;
+	}
+	// an awake entry, at its factor, goes to stepping: its own speed, gravity and frame length back (as Drop), then the counter
+	private void StepIn(Actor a, int i)
+	{
+		double f = fac[i];
+		if (f != 1.0 && f > 0)
+		{
+			double r = 1.0 / f;
+			a.vel *= r;
+			a.Gravity = baseGrav[i];
+			if (a.tics > 0) a.tics = max(1, int(a.tics / r));
+		}
+		fac[i] = 1.0; carry[i] = 0;
+		sp.Push(i);
+		if (StepActs(i, level.maptime)) nap[i] = 2;
+		else { nap[i] = 3; lvx[i] = a.pos.x; lvy[i] = a.pos.y; if (a.freezetics < 1) a.freezetics = 1; }
+	}
+	private void StepDel(int p)
+	{
+		int last = sp.Size() - 1;
+		sp[p] = sp[last];
+		sp.Resize(last);
+	}
+	// every tic the clock holds steady: each stepper sits this tic out or acts; one a player may see, one that may step no
+	// more or one out of range goes back to the awake list at factor 1.0, where Process finds it this same tic
+	private void StepPass(double follow, int pt)
+	{
+		int t = level.maptime;
+		for (int p = sp.Size() - 1; p >= 0; p--)
+		{
+			int i = sp[p];
+			Actor a = act[i];
+			if (!a || a.bDestroyed) { act[i] = null; nap[i] = 0; holes++; StepDel(p); continue; }
+			// told to sit last tic, and it is somewhere else: it has tic code of its own; its class steps no more
+			if (nap[i] == 3 && (a.pos.x != lvx[i] || a.pos.y != lvy[i]) && noStep.Size() < 64) noStep.Push(a.GetClassName());
+			bool acts = StepActs(i, t);
+			if (!StepMay(a) || StepJudge(a, acts || ((t + i) & 3) == 0))
+			{
+				nap[i] = -1; wk.Push(i); StepDel(p);
+				lastState[i] = a.CurState; lastTics[i] = a.tics;
+				lvx[i] = a.vel.x; lvy[i] = a.vel.y; lvz[i] = a.vel.z;
+				continue;
+			}
+			if (acts) nap[i] = 2;
+			else { nap[i] = 3; lvx[i] = a.pos.x; lvy[i] = a.pos.y; if (a.freezetics < 1) a.freezetics = 1; }
+			if (((pt + i) & 3) == 0 && a.IsActorPlayingSound(0)) Repitch(a, 1.0 - (1.0 - scale) * follow);
+		}
 	}
 	// damage, death, revival: a napping thing wakes the same tic (its new state is stretched from its first look)
 	void Rouse(Actor a)
@@ -1787,9 +1899,12 @@ class RSQSM_Clock : EventHandler
 		// the clock holding still at a slowed speed: only then may anything nap; any change wakes them all, so a ramp and
 		// the way out work every entry as before (and restore every one)
 		bool steady = scale == target && scale < 0.9999;
-		if (!steady) { if (zz.Size()) RouseAll(); }
-		else Sweep();
+		bool stepOn = (rsqsm_unseen_step ? 1.0 : 0.0) != 0;     // Out Of Sight: Things Step (sp, above)
+		if (!steady || (!stepOn && sp.Size())) { if (zz.Size() || sp.Size()) RouseAll(); }
+		if (steady) Sweep();
 		NearSnap();     // (performance, 2026-11-27: the players' places read once for the pass, NearAPlayer)
+		stepJudged = 0;
+		if (steady && stepOn && sp.Size()) StepPass(follow, pt);
 		for (int k = wk.Size() - 1; k >= 0; k--)
 		{
 			int i = wk[k];
@@ -1799,6 +1914,8 @@ class RSQSM_Clock : EventHandler
 				Drop(i); Unwake(k);
 				continue;
 			}
+			bool back = nap[i] < 0;      // came back from stepping this tic (StepPass): not asked again
+			if (back) nap[i] = 0;
 			// THE PITCH EVERY 4TH TIC, SPREAD (performance 2026-12-14): each entry still every 4th tic, a quarter of them each
 			// tic, not all of them on one tic in four
 			bool doPitch = ((pt + i) & 3) == 0;
@@ -1891,6 +2008,12 @@ class RSQSM_Clock : EventHandler
 
 			if (want >= 0.9999 && (!Active() || !NearAPlayer(a))) { Drop(i); Unwake(k); continue; }
 			lvx[i] = a.vel.x; lvy[i] = a.vel.y; lvz[i] = a.vel.z;
+			// OUT OF SIGHT, THINGS STEP: at its factor now, slowed, not a missile nor charging, and no player can see it
+			if (stepOn && steady && !back && want < 0.9999 && stepJudged < STEP_JUDGE && StepMay(a))
+			{
+				stepJudged++;
+				if (!StepJudge(a, true)) { StepIn(a, i); Unwake(k); }
+			}
 		}
 		npOn = false;
 	}

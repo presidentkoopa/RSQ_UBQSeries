@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 RSQ SlowMo: out of your sight, things step instead of glide (your yes of 18:55; rig-proven, not headset tested)
+
+- While time is slow, SlowMo visited every slowed thing every tic to hand it less speed, less gravity and longer frames, seen or not. Now a thing no player can see (behind you, or behind a wall) gets its own full values back and sits tics out by the engine's own counter: at a fifth of the speed it acts one tic in five. The engine does nothing for it on the tics it sits.
+- What you look at is untouched. Within 192 units a thing always glides. Turn your head and a thing glides that same tic; a thing that comes round a corner glides within 4 tics. Missiles and charging things always glide. Hurt monsters always glide (Visual Rewards reads a hit-stop on their bars from the same counter).
+- New row: Slow Motion Options, Test and Debug, "Out Of Sight: Things Step", On. Off is exactly the old way.
+- A test copy watched a slowed fight with two half turns in the full load order: no thing sat a tic while a player could see it, no missile, charger or hurt monster sat, and after the slow motion every thing had its own speed and gravity back.
+- Not tried: DOWN (a twentieth of the speed), two players, a big map's crowd. Steps 2 to 5 and 7 of the report give nothing or too little: see design/REBUILD_LOG.md.
+
 ## 2026-12-22 RSQ Gun Bonsai VR: "whose shot was that" asked once a hit (rig-proven, not headset tested)
 
 - Every hit worked out which gun earned it three times over (damage, XP, kill), asking Distance Grab and Grapple by name each time; every shotgun pellet is a hit. Now the first answer serves all three.
