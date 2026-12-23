@@ -56,6 +56,18 @@ class RSQAS_Stats : EventHandler
 	bool wasGround, wasDown, wasUp, low, reloading[2];
 	int still;
 	Weapon held[2];
+	// (code read 2026-12-23, owner: fix it) THE SAME GUN ASKED AGAIN, every hit of a burst and every shot: answered from its
+	// class, without its name as text and the walk of the guns' names. And each hand's "Reload" state is looked up when the
+	// gun in that hand changes, not every tic.
+	class<Actor> gunSeenC; int gunSeenI;
+	Weapon relW[2]; State relS[2];
+	int GunIx(Weapon w)
+	{
+		class<Actor> c = w.GetClass();
+		if (c == gunSeenC && gunSeenI >= 0 && gunSeenI < gunN.Size()) return gunSeenI;
+		gunSeenI = Gun(w.GetClassName()); gunSeenC = c;
+		return gunSeenI;
+	}
 	Array<Actor> underfoot;
 	// THIS MAP ALONE (GAME OVER asks it who hurt him last; the rest was the stat wall's and is kept for what comes)
 	const DIRS = 24;                                            // where a hit came from, round him from ahead, to his right
@@ -143,7 +155,7 @@ class RSQAS_Stats : EventHandler
 		on = c && c.OnRoute();
 		mis.Clear(); misGroup.Clear(); grpLeft.Clear(); grpHit.Clear(); underfoot.Clear();
 		who = consoleplayer;
-		misGun.Clear(); gunN.Clear(); gunK.Clear(); gunD.Clear(); foeN.Clear(); foeT.Clear(); foeK.Clear(); hurtN.Clear(); hurtT.Clear(); hurtD.Clear();
+		misGun.Clear(); gunN.Clear(); gunSeenC = null; gunK.Clear(); gunD.Clear(); foeN.Clear(); foeT.Clear(); foeK.Clear(); hurtN.Clear(); hurtT.Clear(); hurtD.Clear();
 		for (int i = 0; i < DIRS; i++) took[i] = 0;
 		foeLast = ""; foeLastTier = 0;
 		tookAll = 0; life.Clear(); lifeStep = 35;
@@ -180,7 +192,7 @@ class RSQAS_Stats : EventHandler
 		let p = players[who];
 		Weapon w = offNow > 0 ? p.OffhandWeapon : p.ReadyWeapon;
 		if (!w) w = p.OffhandWeapon;
-		return w ? Gun(w.GetClassName()) : -1;
+		return w ? GunIx(w) : -1;
 	}
 	override bool WorldHitscanPreFired(WorldEvent e) { if (on && Him(e.Thing)) offNow = (e.AttackLineFlags & LAF_ISOFFHAND) ? 1 : 0; return false; }
 
@@ -206,7 +218,7 @@ class RSQAS_Stats : EventHandler
 		bool off = mo.OverrideAttackPosDir && mo.AttackPos != mo.OffhandPos && (t.pos - mo.OffhandPos).Length() < (t.pos - mo.AttackPos).Length();
 		Weapon w = off ? mo.player.OffhandWeapon : mo.player.ReadyWeapon;
 		if (!w) w = off ? mo.player.ReadyWeapon : mo.player.OffhandWeapon;
-		misGun.Push(w ? Gun(w.GetClassName()) : -1);
+		misGun.Push(w ? GunIx(w) : -1);
 	}
 
 	override void WorldThingDamaged(WorldEvent e)
@@ -329,7 +341,8 @@ class RSQAS_Stats : EventHandler
 			if (w && held[h] && w != held[h]) now[SWITCHED]++;
 			if (w) held[h] = w;
 			let ps = p.FindPSprite(h ? PSP_OFFHANDWEAPON : PSP_WEAPON);
-			let st = w ? w.FindState("Reload") : null;
+			if (w != relW[h]) { relW[h] = w; relS[h] = w ? w.FindState("Reload") : null; }
+			let st = relS[h];
 			bool r = ps && st && ps.CurState && ps.CurState.InStateSequence(st);
 			if (r && !reloading[h]) now[RELOADS]++;
 			reloading[h] = r;

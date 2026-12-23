@@ -513,6 +513,7 @@ class RSQAS_CornerToy : RSQAS_Toy
 
 class RSQAS_Toys : EventHandler
 {
+	transient RSQAS_Handler roomH;      // found once, not every tic on every map (code read 2026-12-23)
 	Array<RSQAS_Toy> toys;
 	RSQAS_BagToy bagToy;
 	RSQAS_ToyHands hands;
@@ -538,7 +539,8 @@ class RSQAS_Toys : EventHandler
 	override void WorldTick()
 	{
 		if (multiplayer) return;
-		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (!roomH) roomH = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		let h = roomH;
 		if (!h || !h.inRoom || h.leaving) return;
 		if (!up) { if (level.maptime >= 6) Lay(); return; }
 		let mo = players[consoleplayer].mo;

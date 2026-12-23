@@ -35,6 +35,11 @@ class RSQAS_Bestiary : StaticEventHandler
 
 	Array<Actor> pool; Array<int> met;      // the living monsters not yet met by everyone, and which players have met each (a bit a player)
 	int turn, lastTic;
+	// THE HITS ON A MONSTER ALREADY MET (code read 2026-12-23, owner: fix it). Meet() looked for the monster in `pool` one by
+	// one on every hit, and a monster met by everyone is no longer in it, so each later hit walked the whole list (thousands on
+	// a big map) to find nothing. The last 32 monsters found NOT to be in the pool are remembered and answered at once. Nothing
+	// that is remembered can come back into the pool but by the re-walk after a load, which empties this too.
+	Actor notIn[32]; int notAt;
 	Actor hitV, hitS, hitI; int hitTic;     // the last blow that killed: on whom, whose, with what
 	Actor paid; int paidTic;
 	Service roster; bool asked;
@@ -226,8 +231,13 @@ class RSQAS_Bestiary : StaticEventHandler
 	void Meet(int pn, Actor a, int at = -1)
 	{
 		if (pn < 0) return;
-		for (int i = 0; i < pool.Size() && at < 0; i++) if (pool[i] == a) at = i;
-		if (at < 0 || (met[at] & (1 << pn))) return;
+		if (at < 0)
+		{
+			if (a) { for (int k = 0; k < 32; k++) if (notIn[k] == a) return; }        // met before: no walk (notIn, above)
+			for (int i = 0; i < pool.Size() && at < 0; i++) if (pool[i] == a) at = i;
+			if (at < 0) { if (a) { notIn[notAt] = a; notAt = (notAt + 1) & 31; } return; }
+		}
+		if (met[at] & (1 << pn)) return;
 		met[at] = met[at] | (1 << pn);
 		if (pn == consoleplayer) { let r = Of(a); r.seen++; }
 		for (int p = 0; p < MAXPLAYERS; p++) if (playeringame[p] && !(met[at] & (1 << p))) return;
@@ -249,6 +259,7 @@ class RSQAS_Bestiary : StaticEventHandler
 		if (t > 1 && t != lastTic && t != lastTic + 1)      // a savegame, or a hub's map come back to: whoever is still asleep is yet to be met
 		{
 			pool.Clear(); met.Clear();
+			for (int k = 0; k < 32; k++) notIn[k] = null;
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
 			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && !a.target && Foe(a)) { pool.Push(a); met.Push(0); }

@@ -564,23 +564,36 @@ class RSQCO_Marine : Actor
 		return mo != null && mo.bIsMonster && mo.bShootable && mo.health > 0 && !mo.bFriendly && !mo.bDormant && mo.player == null;
 	}
 
+	// (code read 2026-12-23, owner: fix it) TWO THINGS, the choice itself unchanged (the best-scored monster he can see):
+	//   - it sight-checked EVERY awake monster in reach before choosing, up to 200 sight checks in one tic in a crowd. Now
+	//     the monsters are listed with their scores first and sight is checked from the best score down, stopping at the
+	//     first he can see: one check when the best one is in view.
+	//   - its limit of 200 counted every thing in reach, gore, corpses and pickups too, so in a mess he could run out before
+	//     reaching a monster. The 200 now counts monsters; the walk itself stops at 4,000 things.
 	void Pick()
 	{
-		Actor best = null;
-		double bestScore = 1000000.0;
+		Array<Actor> cand; Array<double> candScore;
 		let it = BlockThingsIterator.Create(self, SIGHT);
-		int seen = 0;
-		while (it.Next() && seen < 200)
+		int seen = 0, scanned = 0;
+		while (it.Next() && seen < 200 && scanned < 4000)
 		{
-			seen++;
+			scanned++;
 			Actor mo = it.thing;
 			if (!Hostile(mo)) continue;
+			seen++;
 			bool his = HisLately(mo);
 			if (mo.target == null && !his) continue;            // asleep: he does not start it
 			double far = Distance3D(mo);
-			if (far > SIGHT || !CheckSight(mo)) continue;
-			double score = far - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0);
-			if (score < bestScore) { bestScore = score; best = mo; }
+			if (far > SIGHT) continue;
+			cand.Push(mo); candScore.Push(far - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0));
+		}
+		Actor best = null;
+		while (cand.Size() > 0 && best == null)
+		{
+			int k = 0;
+			for (int i = 1; i < cand.Size(); i++) if (candScore[i] < candScore[k]) k = i;
+			if (CheckSight(cand[k])) best = cand[k];
+			else { cand.Delete(k); candScore.Delete(k); }
 		}
 		// He keeps a monster he can no longer see for FORGET tics, facing where he last saw it, and then lets it go. That is
 		// Valve's number for a companion who is following (Source SDK 2013, ai_behavior_follow.cpp: enemies unseen for 5.0 s

@@ -30,6 +30,7 @@ class RSQAS_CardLight : PointLight { Default { +NOSAVEGAME } }
 
 class RSQAS_MemCardRoom : EventHandler
 {
+	transient RSQAS_Handler roomH;      // found once, not every tic on every map (code read 2026-12-23)
 	const X = 64.0; const Y = -92.0; const FLOOR = 0.0;     // on the room's floor (mkroom.py), to the right of where a player starts
 	const HIGH = 33.0;          // its middle over the stand
 	const WIDE = 11.0;          // a hand this near its middle, across, and TALL up or down, is on it
@@ -155,7 +156,8 @@ class RSQAS_MemCardRoom : EventHandler
 	override void WorldTick()
 	{
 		if (multiplayer) return;
-		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		if (!roomH) roomH = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		let h = roomH;
 		if (phase == AWAY)
 		{
 			if (!h || !h.inRoom || h.building || h.leaving || !h.run || !h.run.valid || h.run.state == RSQAS_Run.FINISHED || level.maptime < 14) return;
