@@ -26,8 +26,8 @@ of its function. Rows are numbered in the README's order.
 | H2 | No pose row, so no beam; the dot is still placed | S:928, S:949, S:1007 | DrawHand |
 | H3 | The test: MELEEWEAPON, or CHEATNOTWEAPON and not measured, with Show on Melee off: the hand is not live (beam, dot, arc, ring all hidden) | S:518, S:519, S:649, S:440, CVARINFO.txt:10 | HandLive; WorldTick; HideHand |
 | H3 | A weapon flagged MELEEWEAPON never counts as measured | S:518 | HandLive |
-| H3 | The sabers, the whip and the glove are flagged MELEEWEAPON | QuestSaber/zscript.txt:467, Whip/zscript/rsqwp/weapon.zs:45, Melee/zscript/rsqml/gloves.zs:49 | UBQS_SaberBase, RSQWP_WhipWeapon, RSQ_Glove Default |
-| H3 | The ShieldSaw, the Force hand, the hand grenade and a weapon set's bare hand are flagged CHEATNOTWEAPON | ShieldSaw/zscript/ssq/shield.zs:27, QuestSaber/zscript.txt:6020, Grenade/zscript/rsqgn/weapon.zs:66, weaponsets/WoS_Reloaded/zscript/rsq/hands.zs:281 | SSQ_ShieldSaw, UBQS_ForceHand, RSQGN_Grenade, RSQ_Hands Default |
+| H3 | The sabers, the whip and the glove are flagged MELEEWEAPON | QuestSaber/zscript/ubqs_saber.zs:96, Whip/zscript/rsqwp/weapon.zs:45, Melee/zscript/rsqml/gloves.zs:49 | UBQS_SaberBase, RSQWP_WhipWeapon, RSQ_Glove Default |
+| H3 | The ShieldSaw, the Force hand, the hand grenade and a weapon set's bare hand are flagged CHEATNOTWEAPON | ShieldSaw/zscript/ssq/shield.zs:27, QuestSaber/zscript/ubqs_force.zs:1360, Grenade/zscript/rsqgn/weapon.zs:66, weaponsets/WoS_Reloaded/zscript/rsq/hands.zs:281 | SSQ_ShieldSaw, UBQS_ForceHand, RSQGN_Grenade, RSQ_Hands Default |
 | H4 | No weapon in the hand: not live, before any setting but the hand's own switch is read | S:471 | HandLive |
 | H5 | On a wall: turned to the wall's normal, 0.4 units off it | S:962, S:975, S:976, S:1005 | DrawHand |
 | H5 | On a floor or ceiling: laid flat, 0.3 units off | S:978, S:981, S:983, S:986 | DrawHand |
