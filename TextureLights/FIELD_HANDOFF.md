@@ -270,7 +270,7 @@ seam (the field's 16-unit texels cannot place a 1.4-unit line; the wall's line i
   (`rooms.zs RoomSum`, checked every 35 tics; doors left out). NOT seen on the rig (no lift in the test views).
 - **Babel monsters**: the Babel monsters themselves (plain sprites in `RSQ_BabelTiers_Common`) are in the thing list
   now. **The tier packs' monsters (Babel's and BDXM's, 76,356 frames, 12 tier shaders)** get the field from ONE new
-  small pack, `RSQ_TierLights_FIELD_EXPERIMENTAL.pk3` (`tools/field/build_tiers.py`): each tier's own shader with the
+  small pack, `RSQ_TierLights_BDXM_FIELD_EXPERIMENTAL.pk3` (`tools/field/build_tiers.py`): each tier's own shader with the
   field added, and every tier pack's material line again pointing at it. Load it with the tier packs. It is separate
   because of the console line above (76,000 of them without the tier packs). Rig: the tier shader with the field
   compiles and draws (forced onto a wall, `probes/lt`); NO tier monster was seen lit.

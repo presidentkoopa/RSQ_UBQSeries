@@ -22,6 +22,12 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - The title's song is put back at once if SynthDoom or any other mod starts its own there.
 - RSQ Corruption Cards (your patched pack, sent to you, not in this repo): it no longer deals in the break room or counts it toward your streak.
 
+## 2026-12-23 The XMVE tier lights pack says what it is for (your yes, 12:14)
+
+- `RSQ_TierLights_FIELD_EXPERIMENTAL.pk3` is now **`RSQ_TierLights_BDXM_FIELD_EXPERIMENTAL.pk3`**. Same pack, byte for byte; only the name changed. It lights the Brutal Doom and XMVE tier monsters and goes with the `RSQ_BDXMTiers_` packs.
+- `RSQ_TierLights_Babel_FIELD_EXPERIMENTAL.pk3` is unchanged and goes with the `RSQ_BabelTiers_` packs.
+- Your launcher list needs the one line changed to the new name. The copy under the old name in your folders is the same pack and can be deleted.
+
 ## 2026-12-23 The first real fight in your full load order (launch 19 of your 20; rig only)
 
 - Run without Corruption Cards, whose mode chooser had frozen the player and covered the view in every earlier full-order check. This time the player fired for the whole fight.

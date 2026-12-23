@@ -4,7 +4,7 @@
 #
 # Every tier monster's frame already has a material shader (its tier's look, shaders/rsqlt/<tier>.fp), and a texture
 # has one shader, so the field's thing shader cannot be given to it. Rebuilding 25 packs (684 MB) to test a lighting
-# experiment is no way to hand it to the owner either. So ONE small pack of its own (RSQ_TierLights_FIELD_EXPERIMENTAL)
+# experiment is no way to hand it to the owner either. So ONE small pack of its own (RSQ_TierLights_BDXM_FIELD_EXPERIMENTAL)
 # carries, for every tier frame:
 #   shaders/rstl/lt_<tier>.fp   the tier's own shader with the field's lookup added (its function renamed LT_Setup,
 #                               called first, exactly as Neon's is)

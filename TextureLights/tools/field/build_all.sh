@@ -14,8 +14,8 @@ skip=$(grep -viE "legendoom|brutal22|BD22_VR|XMVE|LegionOfBones|TextureLights|Gl
 [ -n "$series" ] && skip="$skip $(ls "$series"/*.pk3 | grep -viE 'TextureLights|GlowInTheDark|BabelTiers_Common' | tr '\n' ' ')"
 [ -n "$series" ] && [ -f "$series/RSQ_BabelTiers_Common.pk3" ] && mods="$mods $series/RSQ_BabelTiers_Common.pk3"
 python3 "$here/build_things.py" --skip $skip "$out/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3" --mods $mods
-[ -n "$series" ] && python3 "$here/build_tiers.py" "$series" "$out/RSQ_TierLights_FIELD_EXPERIMENTAL.pk3"      # (merge_tiers.py starts faster; whether it draws slower is not settled: ENGINE_COST_RULEBOOK.md, 5)
-# (then merge_tiers.py, then split_tiers.py: ONE LIST A TIER SET since 2026-12-22. RSQ_TierLights_FIELD_EXPERIMENTAL.pk3 is the BDXM tiers' list and
+[ -n "$series" ] && python3 "$here/build_tiers.py" "$series" "$out/RSQ_TierLights_BDXM_FIELD_EXPERIMENTAL.pk3"      # (merge_tiers.py starts faster; whether it draws slower is not settled: ENGINE_COST_RULEBOOK.md, 5)
+# (then merge_tiers.py, then split_tiers.py: ONE LIST A TIER SET since 2026-12-22. RSQ_TierLights_BDXM_FIELD_EXPERIMENTAL.pk3 is the BDXM tiers' list and
 #  RSQ_TierLights_Babel_FIELD_EXPERIMENTAL.pk3 the Babel tiers'; a player loads the one that goes with his tier packs)
 # (after merge_packs.py, the merged pack unpacked: merge_programs.py <folder>, ten world programs -> four; FIELD_HANDOFF.md, "The exact test")
 python3 "$here/build_world.py" "$out/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3" "$list" $WORLD_EXTRA      # WORLD_EXTRA: maps (wads) and packs not in the list
