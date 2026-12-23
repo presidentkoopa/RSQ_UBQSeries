@@ -139,6 +139,17 @@ class RSQCO_MoveTest : EventHandler
 			if (bomb == null && wasBomb) Console.Printf("RSQCO MT tic %d it went off; he has %d health, is %d from where he stood", t, m.health, (m.pos.xy - a.xy).Length());
 			wasBomb = bomb != null;
 		}
+		// mode 14: THE GUN RACK. He stands three quarters on to the eye with whatever gun rsqco_gun puts in his hands: carried
+		// until tic 70, then aimed; he "fires" (the gun's parts only) at 110 and 150 and reloads at 170.
+		if (cm.GetInt() == 14 && m.body != null)
+		{
+			double toEye = atan2(-vf.y, -vf.x);
+			m.body.testFace = true; m.body.testFaceYaw = toEye + 35.0;
+			m.testAim = t >= 70; m.testAimYaw = toEye + 55.0;
+			if (t == 110 || t == 150) m.body.Fired();
+			if (t == 170 && m.body.gun != null && m.body.gun.reload > 0) m.body.Reloading(m.body.gun.reload);
+			if (t == 60 && m.body.gun != null) Console.Printf("RSQCO MT gun %s hold %d pieces %d", m.body.gun.title, m.body.Hold(), m.body.gpc.Size());
+		}
 		// mode 12: he stands facing the eye in whatever he has on (one picture of one outfit)
 		if (cm.GetInt() == 12 && m.body != null) { m.body.testFace = true; m.body.testFaceYaw = atan2(-vf.y, -vf.x); }
 		if (cm.GetInt() == 11 && m.body != null)

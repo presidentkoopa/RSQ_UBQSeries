@@ -141,13 +141,23 @@ class RSQCO_Body play
 	// ---- the gun. The marine says: armed, aiming and where; Fired() when it shoots. The rest is worked out here.
 	const CM = 165.0;           // the body stands 165 cm to the eye, as RSQ Avatar reckons it: a centimetre of gun is EYE / CM map units
 	const BLADE = 20.0;         // aiming, his chest is turned this far to the right of his aim, as a man with a long gun stands
-	const BUTT = 24.5;          // the shotgun's butt is this far behind its trigger, cm (the model's own measure)
-	const PUMP_AT = 30.0;       // where his left wrist is along the gun, cm from the trigger (the pump runs 22 to 53)
-	const PUMP_GO = 8.0;        // how far the pump comes back, cm
+	// WHICH GUN is the marine's to say (gun: one of guns.zs' table, or his own shotgun as one of them). Its pieces, its
+	// wrists, its length and how its parts move are all the gun's own numbers. HOW HE HOLDS IT is worked out from them:
+	//   H_SHOULDER  a gun with a butt: the butt in his right shoulder
+	//   H_PISTOL    a short gun (its muzzle under 25 cm from the trigger): out in front of his face at arm's length
+	//   H_LOW       no butt, and the grip well off the bore (12 cm and over: the chaingun, the plasma rifle, the BFG, the
+	//               saw's top handle): at his right hip, both hands on it
+	// THE 25, THE 12 AND WHERE THE PISTOL AND THE LOW GUN SIT ARE THIS LANE'S, set by eye on the rig.
+	enum EHold { H_SHOULDER, H_PISTOL, H_LOW }
 	bool armed, aiming;
 	double aimYaw, aimPitch;
-	double gunUp;               // 0 carried low across the body, 1 at the shoulder
-	int pumpTics, flashTics, kickTics;
+	double gunUp;               // 0 carried low across the body, 1 up and aimed
+	RSQCO_Gun gun, gunWas;
+	Array<Actor> gpc;           // the gun's pieces, as the gun lists them
+	int flashTics, kickTics;
+	int cycleTics, cycleLen;    // a slide or a pump going back and forward after a shot
+	int loadTics, loadLen;      // a reload: the magazine out and in, the barrels open and shut
+	double spinDeg, spinRate;   // barrels that turn
 	Vector3 muzzle;             // where the muzzle is, in the map: the marine's shots start here
 	bool lhHas; double lhA, lhP, lhR;
 	int sprGun;
@@ -243,13 +253,60 @@ class RSQCO_Body play
 		return o;
 	}
 
-	// he has just fired: the flash, the kick, and then the pump
+	int Hold()
+	{
+		if (gun == null || gun.butt > 0.5) return H_SHOULDER;
+		if (gun.muzzle < 25.0) return H_PISTOL;
+		if (abs(gun.main.z) >= 12.0) return H_LOW;
+		return H_SHOULDER;
+	}
+
+	// he has just fired: the flash, the kick, and then whatever of the gun moves. A slow gun (a pump: 30 tics a shot and
+	// over) is worked after the kick, as his shotgun always was (22 tics, the pump moving in the last 14); a fast one's
+	// slide goes with the shot.
 	void Fired()
 	{
 		flashTics = 3;
-		wPv -= 3.5; wYv += 0.5;                                 // the kick goes through his shoulders into his legs
-		kickTics = 6;
-		pumpTics = 22;
+		bool big = gun == null || gun.rate >= 20;
+		wPv -= big ? 3.5 : 1.0; wYv += big ? 0.5 : 0.15;        // the kick goes through his shoulders into his legs
+		kickTics = big ? 6 : 2;
+		if (gun == null || gun.rate >= 30) { cycleLen = 22; cycleTics = 22; }
+		else { cycleLen = min(4, gun.rate); cycleTics = cycleLen; }
+		spinRate = 1.0;
+	}
+
+	// he reloads: tics is how long the gun's own reload takes
+	void Reloading(int tics) { loadLen = max(tics, 1); loadTics = loadLen; }
+
+	void DropGun()
+	{
+		for (int i = 0; i < gpc.Size(); i++) if (gpc[i] != null) gpc[i].Destroy();
+		gpc.Clear();
+		gunWas = null;
+	}
+
+	// one piece of the gun, put where it is this tic
+	private void GunPiece(Actor m, int k, Vector3 vis, double ang, double pit, double rol, double gs, double ps, bool shown)
+	{
+		Vector3 mp = (vis.x, vis.y, vis.z / ps);
+		Actor a = gpc[k];
+		bool fresh = false;
+		if (a == null)
+		{
+			class<Actor> c = gun.pieces[k].cls;
+			if (!c) return;
+			a = Actor.Spawn(c, mp, NO_REPLACE);
+			if (a == null) return;
+			let rp = RSQCO_Part(a);
+			if (rp != null) rp.boss = m;                            // one of his own pieces: it goes when he goes
+			a.bInterpolateAngles = true;
+			gpc[k] = a;
+			fresh = true;
+		}
+		a.Scale = (gs, gs);
+		a.angle = ang; a.pitch = pit; a.roll = rol;
+		a.bInvisible = !shown;
+		a.SetOrigin(mp, !(fresh || snapNow || (mp - a.pos).Length() > 96.0));
 	}
 
 	// A ONE-OFF MOVE, played through once over whatever he was doing: a dive roll, getting up. yaw: which way it faces in
@@ -299,6 +356,7 @@ class RSQCO_Body play
 
 	void Drop()
 	{
+		DropGun();
 		for (int i = 0; i < P_COUNT; i++)
 		{
 			if (part[i] != null) part[i].Destroy();
@@ -561,52 +619,95 @@ class RSQCO_Body play
 		Place(m, P_COLLAR, neck, cA, cP, cR, sc, ps);
 		Place(m, P_HEAD, neck, headYaw, headPitch, 0, sc, ps);
 
-		// ---- the gun: carried low across the body, or with its butt in the right shoulder
+		// ---- the gun: carried low across the body; aimed, by how this gun is held (Hold)
 		double gs = EYE * ps / CM;                              // a centimetre of gun, in visual units
 		Vector3 gAt, gx, gy, gz;
-		double gYaw = 0, gPitch = 0, gRoll = 0, pumpBack = 0;
-		if (armed)
+		double gYaw = 0, gPitch = 0, gRoll = 0, slideBack = 0, loadPart = 0;
+		int hold = Hold();
+		if (gun != gunWas) { DropGun(); gunWas = gun; gHas = false; lhHas = false; if (gun != null) gpc.Resize(gun.pieces.Size()); }
+		if (armed && gun != null)
 		{
 			Vector3 shc0 = RSQCO_B.Shoulder(kind, 0);
 			Vector3 shR = neck + (tx * shc0.x + ty * shc0.y + tz * shc0.z) * sc;
-			// carried: across the body and TURNED WITH THE CHEST, whatever the chest is doing (a run's lean, a roll)
-			double lp = 38.0 + sin(gaitPhase * 2.0) * run * 4.0 * (1.0 - cap) + wY * 1.3;      // and the gun dips with a landing
-			Vector3 l1 = RSQCO_M.AxX(42.0, lp), l2 = RSQCO_M.AxY(42.0, lp, 0);
+			// carried: across the body and TURNED WITH THE CHEST, whatever the chest is doing (a run's lean, a roll). A pistol
+			// hangs steeper; a low gun points ahead and a little down.
+			double lp = (hold == H_PISTOL ? 55.0 : hold == H_LOW ? 22.0 : 38.0) + sin(gaitPhase * 2.0) * run * 4.0 * (1.0 - cap) + wY * 1.3;      // and the gun dips with a landing
+			double ly = hold == H_PISTOL ? 25.0 : hold == H_LOW ? 14.0 : 42.0;
+			Vector3 l1 = RSQCO_M.AxX(ly, lp), l2 = RSQCO_M.AxY(ly, lp, 0);
 			double cYaw, cPitch, cRoll;
 			[cYaw, cPitch, cRoll] = RSQCO_M.AxesToEuler(tx * l1.x + ty * l1.y + tz * l1.z, tx * l2.x + ty * l2.y + tz * l2.z, gHas, gA, gP, gR);
 			gA = cYaw; gP = cPitch; gR = cRoll; gHas = true;
-			Vector3 cAt = neck + (tx * 6.0 + ty * (-5.0) + tz * (-17.5)) * sc;      // the trigger, in front of the right hip
-			Vector3 aDir = RSQCO_M.AxX(aimYaw, aimPitch);
-			Vector3 aAt = shR + (tx * 2.0 + ty * 1.5 - tz * 1.5) * sc + aDir * (BUTT * gs);
 			gYaw = cYaw + Actor.DeltaAngle(cYaw, aimYaw) * gunUp;
 			gPitch = cPitch + (aimPitch - cPitch) * gunUp;
 			gRoll = cRoll * (1.0 - gunUp);
-			gAt = cAt + (aAt - cAt) * gunUp;
-			if (kickTics > 0) { kickTics--; gPitch -= kickTics * 1.2; gAt -= RSQCO_M.AxX(gYaw, gPitch) * (kickTics * 0.7 * gs); }
 			gx = RSQCO_M.AxX(gYaw, gPitch);
 			gy = RSQCO_M.AxY(gYaw, gPitch, gRoll);
 			gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll);
-			if (pumpTics > 0)
+			Vector3 aDir = RSQCO_M.AxX(aimYaw, aimPitch);
+			Vector3 cAt, aAt;
+			if (hold == H_LOW)
 			{
-				pumpTics--;
-				if (pumpTics < 14) pumpBack = PUMP_GO * sin(pumpTics / 14.0 * 180.0);     // back and forward again, after the kick
+				// his right wrist stays at his hip, and the gun is wherever that puts it
+				// (a gun hung under its handle, the saw, is held higher, or its bar is at his knees: seen on the rig)
+				Vector3 hip = neck + (tx * 5.5 + ty * (-6.5) + tz * (gun.main.z > 0 ? -9.0 : -15.5)) * sc;
+				cAt = hip - (gx * gun.main.x + gy * gun.main.y + gz * gun.main.z) * gs;
+				aAt = cAt;
 			}
-			Place(m, P_GUN, gAt, gYaw, gPitch, gRoll, gs, ps);
-			Place(m, P_PUMP, gAt - gx * (pumpBack * gs), gYaw, gPitch, gRoll, gs, ps);
-			Vector3 mz = gAt + gx * (72.0 * gs);
+			else if (hold == H_PISTOL)
+			{
+				cAt = neck + (tx * 5.0 + ty * (-6.0) + tz * (-16.0)) * sc;
+				aAt = shR + ty * (9.0 * gs) + tz * (5.0 * gs) + aDir * (46.0 * gs);       // out in front of his right eye
+			}
+			else
+			{
+				cAt = neck + (tx * 6.0 + ty * (-5.0) + tz * (-17.5)) * sc;      // the trigger, in front of the right hip
+				double butt = gun.butt > 0.5 ? gun.butt : 22.0;                  // (a long gun with no stock: as if it had a short one)
+				aAt = shR + (tx * 2.0 + ty * 1.5 - tz * 1.5) * sc + aDir * (butt * gs);
+			}
+			gAt = cAt + (aAt - cAt) * gunUp;
+			if (kickTics > 0) { kickTics--; gPitch -= kickTics * 1.2; gAt -= gx * (kickTics * 0.7 * gs); gx = RSQCO_M.AxX(gYaw, gPitch); gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll); }
+			// what of it moves
+			double cyc = 0;
+			if (cycleTics > 0)
+			{
+				cycleTics--;
+				if (cycleLen >= 22) { if (cycleTics < 14) cyc = sin(cycleTics / 14.0 * 180.0); }     // a pump: back and forward again, after the kick
+				else cyc = sin((cycleTics + 0.5) / cycleLen * 180.0);
+			}
+			if (loadTics > 0) { loadTics--; double t = 1.0 - double(loadTics) / loadLen; loadPart = clamp(min(t, 1.0 - t) * 4.0, 0.0, 1.0); }       // out, held, back
+			if (spinRate > 0.01) { spinRate *= 0.9; } else spinRate = 0;
+			bool flash = flashTics > 0;
+			if (flash) flashTics--;
+			for (int k = 0; k < gun.pieces.Size(); k++)
+			{
+				let pc = gun.pieces[k];
+				Vector3 at = gAt;
+				double pa = gYaw, pp = gPitch, pr = gRoll;
+				bool shown = true;
+				if (pc.move == RSQCO_GunBit.M_SLIDE) { at -= gx * (pc.a * cyc * gs); if (gun.offOn == k) slideBack = pc.a * cyc; }
+				else if (pc.move == RSQCO_GunBit.M_HINGE)
+				{
+					// barrels that drop open about a pin: turned about the gun's left-right line through (b, c)
+					pp = gPitch + pc.a * loadPart;
+					Vector3 hx = RSQCO_M.AxX(pa, pp), hz = RSQCO_M.AxZ(pa, pp, pr);
+					at += ((gx - hx) * pc.b + (gz - hz) * pc.c) * gs;
+				}
+				else if (pc.move == RSQCO_GunBit.M_SPIN)
+				{
+					spinDeg = (spinDeg + pc.a * spinRate) % 360.0;
+					pr = gRoll + spinDeg;
+					Vector3 sz = RSQCO_M.AxZ(pa, pp, pr);
+					at += (gz - sz) * (pc.b * gs);
+				}
+				else if (pc.move == RSQCO_GunBit.M_MAG) { at += (gx * pc.a + gy * pc.b + gz * pc.c) * (14.0 * loadPart * gs); shown = loadPart < 0.98; }
+				else if (pc.move == RSQCO_GunBit.M_FLASH) shown = flash;
+				GunPiece(m, k, at, pa, pp, pr, gs, ps, shown);
+				if (pc.move == RSQCO_GunBit.M_FLASH && gpc[k] != null && flash) gpc[k].frame = flashTics % 3;
+			}
+			Vector3 mz = gAt + gx * (gun.muzzle * gs);
 			muzzle = (mz.x, mz.y, mz.z / ps);
-			if (flashTics > 0)
-			{
-				flashTics--;
-				Place(m, P_FLASH, gAt, gYaw, gPitch, gRoll, gs, ps);
-				if (part[P_FLASH] != null) { part[P_FLASH].frame = flashTics % 3; part[P_FLASH].bInvisible = false; }
-			}
-			else if (part[P_FLASH] != null) part[P_FLASH].bInvisible = true;
 		}
-		else
-		{
-			for (int g = P_GUN; g <= P_FLASH; g++) { if (part[g] != null) part[g].Destroy(); part[g] = null; }
-		}
+		else DropGun();
 
 		// ---- the arms. With a gun: the right hand on its wrist, the left under its pump. Without: they hang, and swing against the legs
 		for (int sd = 0; sd < 2; sd++)
@@ -622,23 +723,24 @@ class RSQCO_Body play
 			int fingers;
 			bool onFloor = sd == 1 && low > 0.3;                    // down: his left hand is on the floor
 			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
-			if (armed && !handUp && !onFloor)
+			if (armed && gun != null && !handUp && !onFloor)
 			{
 				fingers = H_GRIP;
 				if (sd == 0)
 				{
-					// where the set has the wrist of the hand on this gun (its RSQAVHND.txt: VDVR_Shotgun main), cm
-					wrist = gAt + (gx * (-8.39) + gy * (-6.12) + gz * (-0.64)) * gs;
+					// where the gun has the wrist of the hand on it (its `main`), cm
+					wrist = gAt + (gx * gun.main.x + gy * gun.main.y + gz * gun.main.z) * gs;
 					ax = gx; ay = gy; az = gz;
 					ha = gYaw; hpi = gPitch; hr = gRoll;
 					hint = lf * (-0.75) - up * 0.9 - fw * 0.2;       // the elbow down and out to the right
 				}
 				else
 				{
-					// under the pump, the wrist straight below it (the set's vdvr_avatar_wrists.zs: 38.9 along, 8.39 under; here
-					// at PUMP_AT, which his arm reaches). The hand comes up from below: its forearm's way is the gun's up.
-					wrist = gAt + (gx * (PUMP_AT - pumpBack) + gy * (-2.35) + gz * (-8.39)) * gs;
-					ax = gz; ay = -gy; az = gx;
+					// where the gun has his other wrist (its `off`), going with the pump if it rides one. Under a long gun the
+					// hand comes up from below: its forearm's way is the gun's up. On a pistol it lies along the gun, as the right.
+					wrist = gAt + (gx * (gun.off.x - slideBack) + gy * gun.off.y + gz * gun.off.z) * gs;
+					if (hold == H_PISTOL) { ax = gx; ay = gy; az = gz; }
+					else { ax = gz; ay = -gy; az = gx; }
 					[ha, hpi, hr] = RSQCO_M.AxesToEuler(ax, ay, lhHas, lhA, lhP, lhR);
 					lhA = ha; lhP = hpi; lhR = hr; lhHas = true;
 					hint = lf * 0.35 - up - fw * 0.2;                 // the elbow down

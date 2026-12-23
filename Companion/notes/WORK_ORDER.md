@@ -15,12 +15,13 @@ Status words: DONE (built, checked on the rig, pushed) · PART (what is and is n
 | # | Item | Status |
 |---|---|---|
 | A1 | Read every loaded pack's `RSQCOGUN` (Forge2's format as shipped) into a table; his own shotgun as one of them | DONE 14:05. Rig: Vanilla Doom VR 0.99.10's lump: 8 guns, 9 attachments, every piece found |
-| A2 | His body shows any gun of the table from its pieces: slide, hinge, spin, magazine, flash; his wrists where the gun says; three ways to hold (shoulder, pistol, low) | NEXT |
-| A3 | He fires by the gun's numbers: pellets, spread, damage steps, rate, magazine and reload; missiles; the saw. His rules stay (never through you, your kills) and a rocket is never fired where its blast reaches you or him | |
+| A2 | His body shows any gun of the table from its pieces: slide, hinge, spin, magazine, flash; his wrists where the gun says; three ways to hold (shoulder, pistol, low) | DONE 14:10. Rig: all eight, carried and aimed, one side only: `renders/gunrack.png`. Not looked at closely: his fingers on each grip, the pistol's second hand |
+| A3 | He fires by the gun's numbers: pellets, spread, damage steps, rate, magazine and reload; missiles; the saw. His rules stay (never through you, your kills) and a rocket is never fired where its blast reaches you or him | DONE 14:12 but the saw. Rig, a walked fight on MAP01, 50 s each: pistol 26 shots 1 reload, super shotgun 10 and 10, chaingun 57, rocket 13 (held 147 times by the blast rule), plasma 34, BFG 8; his own shotgun with no pack 16 shots 11 kills as before. THE SAW cuts only what walks into it: he does not close in yet (B1) |
 | A4 | Inventory: he holds real items. When you pick up a gun he has one too; your ammo pickups give him his share; he takes nothing off the floor | |
 | A5 | He picks the gun for the job (distance, what it is, what he has rounds for) | |
 | A6 | Attachments shown on his gun and counted (quiet, spread, long) | |
 | A7 | His guns level and take upgrades the way yours do (read Gun Bonsai VR first) | |
+| A8 | He reloads by hand (his word, 14:08: "make sur ehe reloads by hand too"): the left hand takes the magazine out, goes to his belt, seats a fresh one; shells into a shotgun's port; the open breech of the double | NEXT |
 
 ## B. A fighter with his own style
 | # | Item | Status |
@@ -61,3 +62,14 @@ Status words: DONE (built, checked on the rig, pushed) · PART (what is and is n
 ## Open from before (not in his list, still true)
 He has not looked at the video or worn him. A filmed sideways run. Turning with a real step. Whether RSQ Optimization's
 monster rounds can hit him (not read).
+
+## F. He uses the series' own toys (his word, 14:03: "the series has the shieldsaw, grapple,all sorts of shit. do deep dives here, i want to see some wild shit")
+Each mod is read properly first (its README and the code that does the thing), then built on his side.
+| # | Item | Status |
+|---|---|---|
+| F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | |
+| F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | |
+| F3 | Grenade: he carries them and throws on your word, never where you stand | |
+| F4 | Saber: a blade of his own; he bats a missile back | |
+| F5 | Melee: fists, a headlock held for your shot, an uppercut that sets up yours | |
+| F6 | Whip, Gadgets, Distance Grab: read, then decide | |

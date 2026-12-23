@@ -407,9 +407,11 @@ class RSQCO_Marine : Actor
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
 		body.armed = cvFight == null || cvFight.GetBool();
+		body.gun = Gun();
 		body.aiming = foe != null;
 		body.aimYaw = aimYaw;
 		body.aimPitch = aimPitch;
+		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
 		body.Pose(self, wantYaw, foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
 	}
 
@@ -563,6 +565,23 @@ class RSQCO_Marine : Actor
 		wantGesture = 1;
 		if (!InStateSequence(CurState, FindState("See"))) SetStateLabel("See");
 		return true;
+	}
+
+	// ------------------------------------------------------------------------------------------------ his gun (guns.zs)
+	// The gun in his hands. With no weapon pack's guns loaded: his own shotgun. Test and Debug's rsqco_gun puts a gun of the
+	// table in his hands by its number (-1: he chooses).
+	RSQCO_Gun own, held;
+	bool testAim; double testAimYaw;        // TEST ONLY (tools/movetest): he aims this way with nothing to aim at
+	transient CVar cvGun;
+	RSQCO_Gun Gun()
+	{
+		if (own == null) own = RSQCO_Guns.Built();
+		if (hand == null || hand.guns == null || hand.guns.guns.Size() == 0) return own;
+		if (cvGun == null) cvGun = CVar.FindCVar("rsqco_gun");
+		int want = cvGun ? cvGun.GetInt() : -1;
+		if (want >= 0 && want < hand.guns.guns.Size()) return hand.guns.guns[want];
+		if (held == null) held = hand.guns.Find("VDVR_Shotgun");
+		return held != null ? held : own;
 	}
 
 	// a monster's missile about to reach him: out of its way
@@ -777,44 +796,109 @@ class RSQCO_Marine : Actor
 		Shoot(from, yaw, pit);
 	}
 
+	// HE FIRES THE GUN IN HIS HANDS, BY THE GUN'S OWN NUMBERS (guns.zs): how many pellets, how wide, what each does, how often,
+	// how many before he must reload and how long that takes. His rules above hold for every gun.
+	//   a pellet    Doom's own spread: the sum of two halves, times the gun's number (Forge2 docs/COMPANION_GUNS.md).
+	//               Damage in the gun's steps (5, 10 or 15 for Doom's).
+	//   a missile   the pack's own (a rocket, a plasma ball). What it does when it lands is the missile's, so rules 3 and 4
+	//               cannot be kept for it; rule 2 is kept harder: NOTHING THAT BURSTS IS FIRED WHERE THE BURST COULD REACH YOU
+	//               OR HIM (BLAST: Doom's rocket hurts out to 128 units; 200 and 160 are this lane's margins).
+	//   a saw       what is inside its reach in front of him is cut.
+	const BLAST_YOU = 200.0;
+	const BLAST_HIM = 160.0;
+	int rounds;                 // left in the gun (a gun with no magazine: never counted)
+	RSQCO_Gun roundsOf;
+	int loadUntil;
+	int nReload;
+
+	bool Bursts(RSQCO_Gun g)
+	{
+		if (g.shot != RSQCO_Gun.S_MISSILE) return false;
+		class<Actor> c = g.missile;
+		if (!c) return false;
+		let d = GetDefaultByType(c);
+		return d.bExtremeDeath || g.missile ~== "Rocket" || g.missile ~== "BFGBall" || d.GetClassName() == 'Rocket' || d is 'Rocket' || d is 'BFGBall';
+	}
+
 	void Shoot(Vector3 from, double yaw, double pit)
 	{
+		RSQCO_Gun g = Gun();
+		int now = level.maptime;
+		if (roundsOf != g) { roundsOf = g; rounds = g.mag; loadUntil = 0; }
+		if (now < loadUntil) return;
+		if (g.mag > 0 && rounds <= 0)
+		{
+			rounds = g.mag;
+			loadUntil = now + g.reload;
+			nextShot = loadUntil;
+			nReload++;
+			if (body != null) body.Reloading(g.reload);
+			if (g.sndReload != "") A_StartSound(g.sndReload, CHAN_WEAPON);
+			Say(String.Format("RELOAD %s %d tics", g.title, g.reload));
+			return;
+		}
 		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
 		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
 		int hits = 0, total = 0;
-		for (int i = 0; i < 7; i++)
+		if (g.shot == RSQCO_Gun.S_MISSILE)
 		{
-			double a = yaw + frandom[RSQCO_Shot](-5.6, 5.6);          // the shotgun's own spread
-			double p = pit + frandom[RSQCO_Shot](-0.8, 0.8);
-			FLineTraceData tr;
-			if (!LineTrace(a, 2048.0, p, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) continue;
-			if (tr.HitType == TRACE_HitActor && tr.HitActor != null)
+			if (foe == null) return;
+			if (Bursts(g) && (foe.Distance3D(leader) < BLAST_YOU || Distance3D(foe) < BLAST_HIM)) { nHeld++; nextShot = now + 10; return; }
+			class<Actor> mc = g.missile;
+			for (int i = 0; i < g.missiles; i++)
 			{
-				Actor v = tr.HitActor;
-				if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
-				int dmg = 5 * random[RSQCO_Shot](1, 3);
-				if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
-				else if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0); // rule 3
-				if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
-				if (dmg > 0)
-				{
-					v.DamageMobj(self, by, dmg, 'Hitscan', 0, a);
-					hits++; total += dmg;
-					if (v.health <= 0) nKills++;
-					// now and then what he hits turns on him: that is how he comes to be hurt
-					else if (i == 0 && !v.bNoTargetSwitch && random[RSQCO_Shot](0, 2) == 0) v.target = self;
-				}
+				Actor mi = SpawnMissileXYZ(from, foe, mc, true, by);
+				if (mi != null) hits++;
 			}
-			else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);
 		}
-		A_StartSound("weapons/shotgf", CHAN_WEAPON);
-		SoundAlert(leader);                                     // a shotgun is heard; what it wakes comes for the player, as his own would
+		else if (g.shot == RSQCO_Gun.S_MELEE)
+		{
+			double reach = g.reach * 41.0 / 165.0 + radius;            // centimetres to map units, at his size
+			if (foe == null || Distance2D(foe) - foe.radius > reach) { nextShot = now + 4; return; }
+			int dmg = random[RSQCO_Shot](g.dmgLo, g.dmgHi);
+			if ((foe.bBoss || HisLately(foe)) && dmg >= foe.health) dmg = max(foe.health - 1, 0);      // rule 3
+			if (!foe.bNoBlood) foe.SpawnBlood(foe.pos + (0, 0, foe.height * 0.5), yaw, max(dmg, 1));
+			if (dmg > 0) { foe.DamageMobj(self, by, dmg, 'Melee', 0, yaw); hits++; total += dmg; if (foe.health <= 0) nKills++; }
+		}
+		else
+		{
+			int step = max(1, g.dmgStep);
+			for (int i = 0; i < g.pellets; i++)
+			{
+				double a = yaw + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.spread;
+				double p = pit + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.high;
+				FLineTraceData tr;
+				if (!LineTrace(a, 2048.0, p, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) continue;
+				if (tr.HitType == TRACE_HitActor && tr.HitActor != null)
+				{
+					Actor v = tr.HitActor;
+					if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
+					int dmg = step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step));
+					if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
+					else if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0); // rule 3
+					if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
+					if (dmg > 0)
+					{
+						v.DamageMobj(self, by, dmg, 'Hitscan', 0, a);
+						hits++; total += dmg;
+						if (v.health <= 0) nKills++;
+						// now and then what he hits turns on him: that is how he comes to be hurt
+						else if (i == 0 && !v.bNoTargetSwitch && random[RSQCO_Shot](0, 2) == 0) v.target = self;
+					}
+				}
+				else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);
+			}
+		}
+		if (g.sndFire != "") A_StartSound(g.sndFire, CHAN_WEAPON);
+		SoundAlert(leader);                                     // a gun is heard; what it wakes comes for the player, as his own would
 		if (body != null) body.Fired();
+		if (g.mag > 0) rounds--;
 		// HE DOES NOT WIN A FIGHT YOU SIT OUT (seen on the rig: the player walked a corridor without firing and he killed all six
-		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate.
-		nextShot = level.maptime + (level.maptime - lastHisHurt <= HIS_FOR ? 36 : 90);
+		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate (36 to 90, as it
+		// was for his shotgun: two and a half times as slow).
+		nextShot = now + (now - lastHisHurt <= HIS_FOR ? g.rate : int(g.rate * 2.5));
 		nShots++;
-		Say(String.Format("SHOT at %s pellets %d damage %d", foe != null ? foe.GetClassName() : 'None', hits, total));
+		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
 	}
 
 	// ------------------------------------------------------------------------------------------------ small things
