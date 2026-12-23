@@ -696,3 +696,5 @@ LESSON: the first try at these cards used "ghost", a word from the code he had n
    3. SENTRY HEAT (sentry.zs Aggro): two in three, was one in three.
    Gadgets/README.md: three rows. design/GADGETS_REBUILD.md has a State table for the other session.
    NOT KNOWN UNTIL IT RUNS: everything. To look at first: the half-second freeze the engine gives a teleported player (it is in today's pad too) on a jump in the air; a thrown case on stairs and ledges; whether the unseen solid catcher over a pad upsets any other mod that walks over solid things; the tap against a quick throw.
+   HEADS, second card (four other takes): his answer "nothign for now". Parked; not to be raised again unasked.
+   NEXT, no card needed (inside his pick "Hands-on": it holds the code read's steps and faults): design/codereads/Gadgets.md section 8 steps 1, 2 (but the shells), 3 (but the look every 8 tics and the rifle), 4, and faults 2, 3, 6, 7, 8. NEEDS HIS CARD FIRST: the code read's seven "your calls", the pairings, the words and marks, the attack events.
