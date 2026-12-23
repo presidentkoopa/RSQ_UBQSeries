@@ -214,6 +214,16 @@ class RSQCO_Body play
 	// for a body his size is a sprinter's pace and twice it. So the walk is only for creeping: at 9 units a tic the walk's feet
 	// covered a ninth of the ground he did, and the run's cover a third. (Until 08:45 this was 9.0, a number with no reason.)
 	const RUN_AT = 2.0;
+	// HOW FAST HIS LEGS MAY GO: up to three times the pace they were filmed at. That is the Advanced Locomotion System's cap
+	// (github dyanikoglu/ALS-Community, MIT, ALSCharacterAnimInstance.cpp CalculateStandingPlayRate: Clamp(..., 0.0f, 3.0f));
+	// Source allows 10 and Half-Life has no cap (notes/MOVEMENT_REPORT.md A). His filmed run covers 2.89 map units a tic,
+	// so his feet now keep up with the ground to 8.7 units a tic, a Doom marine's walk; at a run of 16 they cover 54% of it.
+	// MEASURED, 10:55: his stride cannot also be made longer, as the report hoped. In every filmed stride his leg is already
+	// at full reach (hip to ankle 0.96 to 1.02 of the leg), so there is nothing left to stretch. (It was 1.3 until 10:55.)
+	const RATE_MAX = 3.0;
+	// A landing presses him down only from this fall speed, map units a tic: ALS gates its landing at 200 cm/s
+	// (CalculateLandPrediction), which is 1.42 at his 4.02 cm a unit. Below it a stair is a stair, not a landing.
+	const LAND_FROM = 1.42;
 	bool snapNow;
 
 	static RSQCO_Body Create(int k)
@@ -325,7 +335,7 @@ class RSQCO_Body play
 			Vector2 cf = (cos(chestYaw), sin(chestYaw));
 			double leanP = clamp((acc.x * cf.x + acc.y * cf.y) * LEAN_PER, -12.0, 16.0);
 			double leanR = clamp((acc.y * cf.x - acc.x * cf.y) * LEAN_PER * 0.6, -9.0, 9.0);
-			if (down && !wasDown && begun)
+			if (down && !wasDown && begun && -lastVz > LAND_FROM)
 			{
 				// he lands: as hard as he was falling
 				double hit = clamp(-lastVz * 0.5, 0.4, 9.0);
@@ -442,7 +452,7 @@ class RSQCO_Body play
 				{
 					double per = mv.dist[c] * legLen;                  // map units to one whole stride
 					double nat = 1.0 / mv.len[c];                       // strides a tic, at the pace he was filmed at
-					moPhase = (moPhase + clamp(speed / per, nat * 0.6, nat * 1.3)) % 1.0;
+					moPhase = (moPhase + clamp(speed / per, nat * 0.6, nat * RATE_MAX)) % 1.0;
 				}
 				moT = moPhase * mv.len[c];
 			}

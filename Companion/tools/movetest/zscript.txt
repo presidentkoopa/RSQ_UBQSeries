@@ -102,6 +102,25 @@ class RSQCO_MoveTest : EventHandler
 			m.dashTic = t;
 			m.body.DoMove("roll", atan2(d.y, d.x), 1.5);
 		}
+		// mode 10: THE SHOW REEL, for a video: run there and back, a sideways step, backing off, a dive roll, a full turn on
+		// the spot, a jump, a drop from 96 units, DOWN and up. 25 seconds.
+		if (cm.GetInt() == 10 && m.body != null)
+		{
+			Vector2 ab = (b.xy - a.xy).Unit();
+			if (t == 90) m.Order(RSQCO_Marine.O_GO, b);
+			if (t == 175) m.Order(RSQCO_Marine.O_GO, a);
+			if (t >= 260 && t < 420) { m.body.testFace = true; m.body.testFaceYaw = t < 340 ? atan2(-vf.y, -vf.x) : atan2(ab.y, ab.x) + 180.0; }
+			if (t == 260) m.Order(RSQCO_Marine.O_GO, b);
+			if (t == 340) m.Order(RSQCO_Marine.O_GO, a);
+			if (t == 420) m.body.testFace = false;
+			if (t == 440) { m.vel = (ab * 18.0, 4.1); m.dashTic = t; m.body.DoMove("roll", atan2(ab.y, ab.x), 1.5); }
+			if (t >= 510 && t < 630) { m.body.testFace = true; m.body.testFaceYaw = atan2(ab.y, ab.x) + (t - 510) * 3.0; }
+			if (t == 630) m.body.testFace = false;
+			if (t == 650) m.BendToJump();
+			if (t == 700) m.SetOrigin(m.pos + (0, 0, 96), false);
+			if (t == 770) m.GoDown(pmo);
+			if (t == 840) m.GetUp("the test", 100);
+		}
 		// mode 9: he stands and his chest is turned right round, 3 degrees a tic, to see his feet hold and step
 		if (cm.GetInt() == 9 && t >= 90 && m.body != null) { m.body.testFace = true; m.body.testFaceYaw = (t - 90) * 3.0; }
 		// mode 8: he is told to jump where he stands

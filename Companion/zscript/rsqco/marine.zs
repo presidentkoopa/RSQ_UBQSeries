@@ -88,6 +88,7 @@ class RSQCO_Marine : Actor
 	const HOLD_IN = 80.0;       // stop this far from him
 	const HOLD_OUT = 128.0;     // and start again past this
 	const SPACE = 40.0;         // nearer than this is in his face
+	const NEAR_SLOW = 75.0;     // inside this of the player he moves no faster than a walk
 	const DIRECT = 320.0;       // a straight walk is tried inside this
 
 	Default
@@ -407,7 +408,7 @@ class RSQCO_Marine : Actor
 		body.aiming = foe != null;
 		body.aimYaw = aimYaw;
 		body.aimPitch = aimPitch;
-		body.Pose(self, wantYaw, foe != null ? foe.pos + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
+		body.Pose(self, wantYaw, foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
 	}
 
 	override void OnDestroy()
@@ -581,7 +582,46 @@ class RSQCO_Marine : Actor
 			double score = far - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0);
 			if (score < bestScore) { bestScore = score; best = mo; }
 		}
-		foe = best;
+		// He keeps a monster he can no longer see for FORGET tics, facing where he last saw it, and then lets it go. That is
+		// Valve's number for a companion who is following (Source SDK 2013, ai_behavior_follow.cpp: enemies unseen for 5.0 s
+		// are forgotten). He still never hurts what he cannot see: Fight() checks his sight before every shot.
+		if (best != null) { foe = best; foeSeen = level.maptime; foeAt = best.pos; }
+		else if (foe == null || !Hostile(foe) || level.maptime - foeSeen > FORGET) foe = null;
+	}
+
+	const FORGET = 175;         // tics: 5 s
+	int foeSeen; Vector3 foeAt;
+
+	// WHERE HE LOOKS WHEN NOTHING IS AFTER HIM. Until 10:55 he stared at the player without a break. Valve's companions do
+	// not (Source SDK 2013, hl2/npc_playercompanion.cpp PickTacticalLookTarget and its COMPANION_MIN/MAX_LOOK_TIME; read for
+	// its numbers, none of its code is here): a look lasts 1 to 3 seconds, 3 to 5 once relaxed, and up to half a second
+	// more; one look in three is at the player; it takes 120 seconds without trouble to relax. The research's reason
+	// (notes/MOVEMENT_REPORT.md D): up close, a steady stare is what people back away from.
+	// THIS LANE'S OWN, marked: Valve's other looks go to spots a mapper marked as worth a look. Doom maps have none, so
+	// his go where the player is looking (he checks what you check) or a little to either side of the way he faces.
+	int lookUntil, lastFoeTic; Vector3 lookAt; bool lookYou;
+	Vector3 LookNow()
+	{
+		int now = level.maptime;
+		Vector3 you = leader.pos + (0, 0, leader.height * 0.9);
+		if (ackTics > 0) return you;                              // he was just spoken to: he looks at who spoke
+		if (now >= lookUntil)
+		{
+			bool relaxed = now - lastFoeTic > 120 * 35;
+			double secs = (relaxed ? frandom[rsqcolook](3.0, 5.0) : frandom[rsqcolook](1.0, 3.0)) + frandom[rsqcolook](0.0, 0.5);
+			lookUntil = now + int(secs * 35.0);
+			lookYou = random[rsqcolook](0, 2) == 0;
+			if (random[rsqcolook](0, 1) == 0)
+			{
+				lookAt = you + (cos(leader.angle) * cos(leader.pitch), sin(leader.angle) * cos(leader.pitch), -sin(leader.pitch)) * 512.0;
+			}
+			else
+			{
+				double a = angle + frandom[rsqcolook](-70.0, 70.0);
+				lookAt = pos + (cos(a) * 384.0, sin(a) * 384.0, 38.0 + frandom[rsqcolook](-24.0, 24.0));
+			}
+		}
+		return lookYou ? you : lookAt;
 	}
 
 	// would a shot along from -> to pass through, or close by, the player?
@@ -607,12 +647,15 @@ class RSQCO_Marine : Actor
 		if (foe != null && !Hostile(foe)) foe = null;
 		if (((now + born) & 7) == 0) Pick();
 		if (foe == null) { hadFoe = false; return; }
+		lastFoeTic = now;
+		bool seesFoe = CheckSight(foe);
+		if (seesFoe) { foeSeen = now; foeAt = foe.pos; }
 
 		// HE AIMS FROM HIS EYE, AND THE SHOT LEAVES HIS MUZZLE. (Seen on the rig: aiming from the muzzle at an imp that stood
 		// inside its length, the aim swung round and never settled, and he never fired.) Nearer than the gun is long, the
 		// shot leaves his eye too.
 		Vector3 eye = pos + (0, 0, 38.0);
-		Vector3 to = foe.pos + (0, 0, foe.height * 0.55);
+		Vector3 to = (seesFoe ? foe.pos : foeAt) + (0, 0, foe.height * 0.55);       // unseen: where he last saw it
 		Vector3 d = to - eye;
 		double yaw = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
 		Vector3 from = (body != null && body.armed && body.gunUp > 0.5 && d.xy.Length() > 48.0) ? body.muzzle : eye;
@@ -623,7 +666,7 @@ class RSQCO_Marine : Actor
 		if (now < nextShot) return;
 		if (abs(DeltaAngle(aimYaw, yaw)) > 4.0 || abs(pit - aimPitch) > 4.0) return;       // not on it yet
 		if (body != null && body.armed && body.gunUp < 0.85) return;                         // the gun is not at his shoulder yet
-		if (!CheckSight(foe)) return;
+		if (!seesFoe) return;
 		if (ThroughHim(from, to))
 		{
 			// rule 2: he holds his fire, and steps aside until the line is clear
@@ -901,7 +944,7 @@ class RSQCO_Marine : Actor
 				if (CheckSight(leader)) wantYaw = AngleTo(leader);
 			}
 			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
-			wantLook = leader.pos + (0, 0, leader.height * 0.9);
+			wantLook = LookNow();
 			wantGesture = (refused && ackTics > 0) ? 4 : going ? 1 : ackTics > 0 ? 2 : 0;      // a shake of the head; walking; a hand up: "here"
 			bool walkingNow = InStateSequence(CurState, FindState("See"));
 			if (going && !walkingNow) SetStateLabel("See");
@@ -1007,6 +1050,10 @@ class RSQCO_Marine : Actor
 		{
 			double top = max(7.0, hand.fast * 1.15);
 			if (gap > DIRECT) top = min(top * 1.4, 30.0);
+			// Close to the player he does not come at him fast. Valve, making Half-Life: Alyx: soldiers running at the player at
+			// full speed were "simply too overwhelming in VR" (notes/MOVEMENT_REPORT.md D, which says about 3 metres).
+			// 75 map units is 3 m at his size. THE 8 IS THIS LANE'S: a Doom marine's walk.
+			if (gap < NEAR_SLOW) top = min(top, 8.0);
 			want = min(top, dist);
 			Vector2 u = d / dist;
 			vel.xy = u * want;
@@ -1025,7 +1072,7 @@ class RSQCO_Marine : Actor
 			markTic = level.maptime; markDist = 1000000.0; stalls = 0;
 		}
 		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
-		wantLook = leader.pos + (0, 0, leader.height * 0.9);
+		wantLook = LookNow();
 		wantGesture = ackTics > 12 ? (refused ? 4 : 3) : waitTics > 0 ? 2 : (want > 1.0 ? 1 : 0);       // 3: a nod, he heard "come along"; 4: a shake, he sees no way
 
 		// ---- the sprite body

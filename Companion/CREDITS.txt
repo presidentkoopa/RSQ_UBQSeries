@@ -56,6 +56,15 @@ HIS WEIGHT
       (RSQCO_Spring, zscript/rsqco/body.zs). "Fitting Code Driven Displacement": the half-life of a filmed man's start.
   David Bollo (The Coalition)
       Inertialization (GDC 2018, Gears of War 4): a change of move carries the old pose's misfit and lets it die away.
+  Daniel Holden, Motion-Matching (github orangeduck/Motion-Matching, MIT)
+      His foot locking (contact_update) and his rule for a planted foot, ported: his feet hold where they are put.
+  Doğa Can Yanıkoğlu and LongmireLocomotion, Advanced Locomotion System (github dyanikoglu/ALS-Community, MIT)
+      Read for how legs follow ground speed: his legs go at most three times their filmed pace, as theirs do.
+  Valve, Source SDK 2013 (npc_playercompanion.cpp, ai_behavior_follow.cpp)
+      Read for numbers only, none of its code is here: how long a companion looks at something and how often at the
+      player, and how long it remembers a monster it can no longer see.
+  Wolfire Games, Overgrowth (github WolfireGames/overgrowth, Apache 2.0, aschar.as)
+      Read to check his lean, landing, knee bend and flinch against David Rosen's.
   The three sounds in sounds/rsqco are this pack's own, made by arithmetic.
 
 READ, NOT SHIPPED

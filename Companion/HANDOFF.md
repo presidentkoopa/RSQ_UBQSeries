@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 10:05. ONE PAGE. Stopped; the next move is his
+# HANDOFF: RSQ Companion, 2026-12-23 11:08. ONE PAGE. The research batch is done; stopped; the next move is his
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -13,32 +13,40 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - Fights with Doom II's shotgun: his target first, never through him, leaves him his kills. Goes DOWN instead of dying; up when
   what downed him dies or on Use. Grabs ledges, jumps where the trail jumped, dive-rolls from a monster's missile.
 - Moves on motion capture (Carnegie Mellon): ready stance, walk, run, sideways, backing off, roll, rising. His legs go the way
-  he travels, his chest faces what he faces.
+  he travels, his chest faces what he faces. His feet hold where they are put when he stands and turns.
 - Has weight: a run-up and braking, lean, a knee bend before a jump and on landing, a flinch when hit, footsteps.
+- Looks about in glances, at the player one time in three; keeps facing where a monster went for five seconds.
 
 ## What is unproven or known bad
-- **His feet slide at speed** (he covers ground 5 to 10 times as fast as the man who was filmed). Nothing holds a foot at that pace.
-- The three sounds are unheard. Every number of his weight was tuned from one look. The dive roll may read as a tangle up close.
-- Never tried: a save and load with him in it; the first marine's body moving (every picture is Doomguy).
-- The 24-map run has not been done since he got motion capture and weight.
+- **His feet at a run.** At a Doom marine's walk (8 units a tic) his feet now keep up with the ground. At a run of 16 they
+  cover about half of it, and nothing in any engine read does better. His legs go up to 3 times their filmed pace: that may
+  read as a scurry. JUDGE IT IN THE VIDEO (`renders/companion_reel.mp4`, 25 s, from the rig).
+- **Sideways and backward** are walking-pace clips: at speed they slide the most. A filmed sideways RUN is not in yet.
+- The three sounds are unheard (the rig has none). His glances cannot be seen in stills. The dive roll may read as a tangle.
 
-## What the research says to change, in order. NONE STARTED. (`notes/MOVEMENT_REPORT.md`, back 09:55)
-1. **Feet:** keep driving his stride by ground covered; lengthen the stride, then let it run up to 3 times its filmed pace
-   (today 1.3); past that let the feet slide and hide it with lean. Three shipped engines do this; none plants feet at his speed.
-2. **Weight:** lean as a share of his own top acceleration, and dip on landing only above a set fall speed. (Close to what is built.)
-3. **Following:** make way when the player bumps him or looks at him up close; give up a blocked path for 1 to 3 seconds, not at
-   once; forget a monster unseen for 5 seconds while following. Stand-off distance in other games: 112 to 128 of their units.
-4. **VR:** stand 1.5 to 2 metres off (38 to 50 map units), never inside 1.2; glance at him, do not stare; slow down within 3 metres.
-5. **Check first:** the report marks some numbers as recalled from memory, could not read Overgrowth, and never reached Valve's
-   file for Alyx. 3 and 4 disagree on how far he stands: that is settled in the headset, not on paper.
+## The research batch (his "go", 10:49). What was done with `notes/MOVEMENT_REPORT.md`; sources with file and line: `notes/MOVEMENT_SOURCES.md`
+1. **Feet: DONE in part.** His legs may go to 3 times their filmed pace (ALS's cap; it was 1.3). NOT done: a longer stride.
+   Measured: in every filmed stride his leg is already at full reach, so there is nothing to lengthen.
+2. **Weight: DONE.** A landing presses him down only above a set fall speed (ALS). His lean was already the right shape;
+   Overgrowth's own code, which the report could not open, was read and does the same four things he does.
+3. **Following: DONE in part.** He keeps a monster he lost sight of for 5 seconds, facing where it went, then lets it go
+   (Valve). Already there: he steps back when the player is in his face; his stuck ladder waits 1 s a rung (Valve: 1 to 3).
+4. **VR: DONE.** He glances instead of staring: a look lasts 1 to 3 s, 3 to 5 once relaxed, 1 in 3 at the player (Valve's
+   companion code, read for its numbers). Inside 3 metres of the player he moves no faster than a walk. His stand-off was
+   not changed: 80 to 128 map units, which is what Doom's own helper code uses (128); the report's 1.5 to 2 m is nearer.
+5. **Checked first: DONE.** Every number the report had only recalled was read in the real header and is right.
+- **Checks:** a save and load with him in the game: fine, he walked on after it. The first marine's body: seen running.
+  All 24 maps, a minute each, monsters alive: no script error; he took the catch-up on 4 of them, once each; on the whole he
+  was 85 to 120 units from the player (MAP07 277: he was DOWN twice there).
 
 ## What is next
-1. **He wears it.** Five minutes: his feet when he runs beside him, whether he keeps up, whether the footsteps are bearable.
-2. On his word, the five changes, one at a time, each shown to him before the next.
+1. **He looks at the video**, or wears him. What to judge: his legs at a run, the sideways step, the glances, the footsteps.
+2. On his word: a filmed sideways run and backward run; turning on the spot with a real step; his guns.
 3. His guns are PARKED. `notes/FORGE2_BRIEF.md` is a question for his Forge2 lane that has NOT been sent. Nothing is waiting on it.
 
 ## Rules. His words; they bind
-- **STOPPED** (09:12: "DONT DO A GOD DAMN THIUNG"; 10:03 he allowed this tidy-up only). No reminder is scheduled. Do nothing until he says.
+- **STOPPED AGAIN** after the batch he allowed at 10:49 ("go"). No reminder is scheduled. Do nothing until he says.
+- **He does not do small steps** (10:48: "i have too many [propects to do incremental shit wiht you"): one batch, checked on the rig, one report.
 - **A message for another lane means you wait.** Stop the work that depends on its answer, ask him whether it was sent, and do
   not build on that ground until the reply is in front of you. (Broken twice on 12-23: 09:09 "why the fcuk did you give me a
   research handoff and do a shitload of work withgout the results".) Never tell a lane to wait on an answer nobody is making.
