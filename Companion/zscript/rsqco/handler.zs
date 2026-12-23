@@ -245,7 +245,7 @@ class RSQCO_Handler : EventHandler
 	// his orders as things the player carries (commands.zs): there while the marine is and Command Items is on
 	void Pockets(PlayerPawn pmo)
 	{
-		static const String ITEMS[] = { "RSQCO_CmdStay", "RSQCO_CmdCome", "RSQCO_CmdGo", "RSQCO_CmdFire" };
+		static const String ITEMS[] = { "RSQCO_CmdStay", "RSQCO_CmdCome", "RSQCO_CmdGo", "RSQCO_CmdThat", "RSQCO_CmdFire" };
 		if (cvItems == null) cvItems = CVar.FindCVar("rsqco_items");
 		bool want = marine != null && (cvItems == null || cvItems.GetBool());
 		for (int i = 0; i < ITEMS.Size(); i++)

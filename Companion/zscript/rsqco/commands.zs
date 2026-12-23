@@ -8,6 +8,7 @@
 //   STAY HERE         he stays where he is.                 COME ALONG        he walks your trail back to you.
 //   GO WHERE I POINT  to the place your gun hand points at (your eyes, without a headset), if he can see a way.
 //   HOLD FIRE         he lowers his gun and shoots nothing until you take it again: then it says FIRE AT WILL.
+//   THAT ONE          the monster you point at is his: first, and to the finish.
 //
 // The handler hands them out while he is there and Command Items is on, and takes them back when not (handler.zs).
 
@@ -68,6 +69,113 @@ class RSQCO_CmdGo : RSQCO_Command
 		if (tr.HitType == TRACE_HitWall) to.xy -= (cos(yaw), sin(yaw)) * 32.0;
 		him.Order(RSQCO_Marine.O_GO, to);
 		return true;
+	}
+}
+
+// THAT ONE (work order C2: your pointing is his order). The monster your gun hand points at (your eyes, without a headset)
+// is his: he goes for it before anything else, and this one he may finish. It is the same line GO WHERE I POINT reads, and
+// the line RSQ LaserSight draws its beam on, so with a laser on your gun the dot is what you are telling him.
+class RSQCO_CmdThat : RSQCO_Command
+{
+	Default { Tag "Marine: That One"; Inventory.Icon "RQCITG"; }
+	override bool Give(RSQCO_Marine him)
+	{
+		let pmo = PlayerPawn(owner);
+		if (pmo == null || pmo.player == null) return false;
+		Vector3 from = (pmo.pos.xy, pmo.player.viewz);
+		double yaw = pmo.angle, pit = pmo.pitch;
+		if (RSQCO_Hands.InVR(pmo))
+		{
+			from = pmo.AttackPos;
+			Vector3 ap = pmo.AttackDir(pmo, pmo.angle, pmo.pitch);
+			yaw = ap.x; pit = ap.y;
+		}
+		FLineTraceData tr;
+		Actor v = null;
+		if (pmo.LineTrace(yaw, 2048, pit, TRF_ABSPOSITION, from.z, from.x, from.y, tr) && tr.HitType == TRACE_HitActor) v = tr.HitActor;
+		if (v == him && v != null)
+		{
+			// (he stands in the way: look past him)
+			FLineTraceData tr2;
+			if (pmo.LineTrace(yaw, 2048, pit, TRF_ABSPOSITION, tr.HitLocation.z, tr.HitLocation.x + cos(yaw) * 40.0, tr.HitLocation.y + sin(yaw) * 40.0, tr2) && tr2.HitType == TRACE_HitActor) v = tr2.HitActor;
+		}
+		if (v == null || !him.Hostile(v)) { him.refused = true; him.ackTics = 30; him.Say("ORDER that one: nothing there to shoot"); return true; }
+		him.ThatOne(v);
+		return true;
+	}
+}
+
+// THE MARK ON THE ONE YOU GAVE HIM: RSQ ShieldSaw's own lock diamond (its SSQ_LockMark and SSQ_LockCentre, ShieldSaw/zscript/
+// ssq/disc.zs 703-775: the same pictures under this pack's sprite names, the same two actors, drawn the same way), in his
+// colour, not the ShieldSaw's green. So a monster marked for him looks like a monster marked in this series.
+class RSQCO_Mark : Actor
+{
+	const HIS = 0x40FFC0;
+	Actor centre;
+	Default
+	{
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOTONAUTOMAP
+		+FORCEXYBILLBOARD
+		RenderStyle "AddShaded";
+		Alpha 0.95;
+		Scale 0.35;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetShade(HIS);
+		Follow();
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		if (bDestroyed) return;
+		Follow();
+	}
+	void Follow()
+	{
+		if (!centre) centre = Spawn('RSQCO_MarkCentre', pos);
+		if (!centre) return;
+		if (centre.pos != pos) centre.SetOrigin(pos, true);
+		centre.frame = frame;
+	}
+	override void OnDestroy()
+	{
+		if (centre) centre.Destroy();
+		Super.OnDestroy();
+	}
+	States
+	{
+	Spawn:
+		RQCM ABCD 3 Bright;
+		Loop;
+	}
+}
+
+class RSQCO_MarkCentre : Actor
+{
+	Default
+	{
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOTONAUTOMAP
+		+FORCEXYBILLBOARD
+		RenderStyle "Add";
+		Alpha 0.95;
+		Scale 0.35;
+	}
+	States
+	{
+	Spawn:
+		RQCN A -1 Bright;       // the frame letter is copied from the ring every tic
+		Stop;
+	Names:                      // never entered: it makes the engine know the other frames
+		RQCN BCD -1;
+		Stop;
 	}
 }
 
