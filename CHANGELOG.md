@@ -28,6 +28,101 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **Not changed:** the whip at your hip is still the old leather coil.
 - On the rig: a hard lash took 256 off a Baron; fireballs at a fast spin were sent back, at a slow spin knocked aside; coiled and still the whip sleeps (0.04 ms a tic against 0.3 to 0.4 awake on that machine). Not run: the perfect crack, Real Whip off. Nobody has held it.
 
+## 2026-12-23 The rewrite, mod by mod (work order items 3 to 17 and your card answers; written 12-22 23:38 to 12-23 03:00; run once on the rig in your full load order, not headset tested, nothing timed)
+
+What you can see or switch comes first in each mod. "Nothing to see" means the mod does less work and should play exactly as before. No score, price or damage number was changed.
+
+**New switches, all ON as you ordered (each has a tooltip):**
+- RSQ SlowMo: Wakes Only In View. RSQ Monsters: Painted Art Only In View. RSQ Visual Rewards: Resting Bits Sleep, Reuse Bar Parts. RSQ Gun Cards: Whole-Word Labels. RSQ Ballistics: True Bullets (Off, Simple, True; ships True).
+- RSQ Grenade: Blast Quality, the first row of its menu (Cheap, Fancy; ships Fancy, your pick).
+
+**RSQ Miniboss (item 3).** Nothing to see.
+- With no fight on, the fight, camping and teleport parts are not run at all.
+- LegenDoom legendaries are watched in one pass instead of one watcher per monster.
+- A champion's shot learns its shooter's powers in one look instead of up to seven.
+- The kiosk skips its hand and card work while it is shut. Its lights and turning guns keep moving.
+- Champions' settings are read when they change, not every monster.
+
+**RSQ Score (item 4).** Nothing to see.
+- One record of a blow and one of a kill, shared by every part of Score.
+- Tool and tag names are worked out once and kept.
+- 67 of the 161 bonuses are skipped at once when the kind of kill cannot be theirs. The other 94 are asked as before, in the same order.
+- The head-shot check, its late bonus and the crit roll stay separate (your answer).
+
+**RSQ Monsters (item 5).**
+- Painted Art Only In View: a colored monster behind you and more than 256 units away keeps the picture it has until you turn.
+- One listener for a monster's birth instead of four. Monsters with no color cost less each tic.
+- The kit stays on every monster (your answer).
+
+**RSQ Visual Rewards (item 5).**
+- Resting Bits Sleep: a bit lying still is parked and visited at most every 4 tics. It can still be touched, grabbed and flown to you. Worst case it reaches you 4 tics later.
+- Reuse Bar Parts: a bar's parts are kept and handed to the next bar instead of made new.
+
+**RSQ SlowMo (item 6).**
+- The hitch twice a second is gone: the walk over everything in the level is spread over 17 tics. The one full look when a slow motion starts stays.
+- Wakes Only In View: a slowed shot's trail is made only in front of you or close by.
+- A sound's pitch is checked half as often. A sound that starts in slow motion may play at normal pitch for up to a quarter second.
+- Eight listeners became three.
+
+**RSQ Gun Cards (item 7).**
+- Whole-Word Labels: MAG, AMMO, RELOAD, RESERVE, LAUNCHER, GOLD, MODE, GRENADES and KILLS are each one baked piece instead of a letter a layer. A letter can sit up to 0.23 mm off where it was on the wrist. Every old voxel is byte for byte as it was.
+- While the wrist card is up, its numbers are compared as numbers; the text is written only when something changed.
+
+**The mods tell instead of being asked (your answer 8).** Nothing to see.
+- The Saber and the ShieldSaw tell Score about blocks, perfect blocks, pulls and grips. The Saber, the ShieldSaw, the Whip and Gun Bonsai VR's stun tell Visual Rewards about marks on bars.
+- The Grapple and the Wheel tell Melee when they are busy.
+- Each mod still works alone: with the other one missing or older, it asks as before.
+
+**RSQ Laser Sight (item 8).**
+- The arc and the spread ring are out, with their seven settings and menu rows and their art (your answers). A save made with them on still loads.
+- The off-hand gun list is read once a gun, not every tic.
+
+**RSQ Gun Bonsai VR (item 9).** Nothing to see.
+- Only the 11 upgrades that do something each tic are called each tic; the other 55 are left alone.
+- A stunned monster that is also frozen keeps its star.
+- Letter widths on the gauges, dying-body names and a burst's parent shot are each worked out once and kept.
+
+**RSQ Optimization (item 10).** Nothing to see.
+- One answer per kind of thing at its birth, for both the gore takeover and the bullet look, from one listener instead of two.
+- The gore pieces stay as separate scripts (your second answer: leave it), so old saves keep loading.
+
+**RSQ Wheel (item 11).** Nothing to see.
+- The ring's one 11,534-line script is seven files by job. Moved, not rewritten.
+- Gun stats are found by the gun in hand instead of five searches a hit.
+- Settings read with the ring closed are found once.
+
+**RSQ ShieldSaw (item 12).** Nothing to see.
+- With the shield put away and no disc flying, the mod is asleep. Drawing it in the middle of incoming fire picks up the shots already in the air.
+
+**RSQ Grenade (item 13).**
+- Blast Quality. Fancy is the look you know. Cheap draws the fire bloom, embers and slime, lava, blood and water debris as specks, and counts the rocket blast's light toward the 8. On Cheap a speck is a square, wears a plain tint and does not bounce.
+- One ceiling measure a blast instead of one a layer. One listener for births instead of three.
+
+**RSQ Whip (item 14).** Replaced the same morning by your Castlevania whip (entry above). Kept from this item: the whip checks only walls near it, and both hands travel in one message (90 a second, as you chose).
+
+**RSQ Flash and Flare (item 15).**
+- Show Cone and Beam Hotspot are on by default (your card). A setup that had them off is turned on once.
+- A flare at rest that nobody can see makes no flame, sparks or smoke. Its light stays.
+- The beam and the flares are handed to the lighting as an object, not as text. The battery's token is found once.
+
+**RSQ Saber (item 16).**
+- 1,920 hilt and glow pictures that nothing asks for are out of the pack (3,360 down to 1,440). Written blind: if a hilt is missing on any draw, ignition, holster or on the hip, tell me which.
+- A holstered saber rests. Its first swing after a draw starts clean.
+- The script is in its five parts (saber, blade, thrown, force, remote). Moved, not rewritten.
+
+**The small ones (item 17).**
+- RSQ PlayLog: its switch goes back to Off once.
+- RSQ Grapple: the chain's links are drawn a cheaper way. Written blind: look at the chain from above and below.
+- RSQ Graveyard: the stones read their settings once a second between them, not each stone.
+- RSQ Environment: the next sky is loaded a little before it is needed, so the change should not hitch.
+- RSQ Droplets: one question to Babel a kind of thing, kept.
+
+**RSQ Ballistics: True Bullets has one home.** Off, Simple, True. It flies every shot of yours, your sentry's and your marine's. It stands down while a weapon set flies its own. Your own True Bullets no longer stop at your own shield's wall.
+
+**One throw reader.** One copy watches your hands for throws and tells the others (Grenade, Flash and Flare, ShieldSaw, Saber, Distance Grab, Melee). Each mod still works alone. The weapon sets and BD22 VR Reloaded keep their own.
+
+**RSQ Gadgets** is parked on your word. It starts you with three of each.
+
 ## 2026-12-23 Last night's rewrite runs (17 engine launches of your 20; rig only)
 
 - Everything written after 23:38 on 12-22 (the work order's items 3 to 17, True Bullets' one home in RSQ Ballistics, the one throw reader, the small card answers) was built and run for the first time: your real load order on Maps of Chaos, 40 monsters, every menu, a save, the next map, a save. No script abort.
@@ -35,7 +130,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - RSQ Ballistics' new setting is `rsqbl_true_bullets` (True Bullets: Off, Simple, True).
 - Checked the same way with RSQ Avatar loaded in place of RSQ Tactical Rig (your rule of 06:33) and with the other session's RSQ Environment, RSQ Gun Bonsai VR and RSQ Glow In The Dark.
 - This shows nothing breaks. It does not show that each change does what it was written for, and nothing was timed.
-- Each mod's own changes are in `design/REBUILD_LOG.md` (entries of 12-22 18:06 to 12-23); their changelog lines mod by mod are still to be written.
+- Each mod's own changes are listed mod by mod in the next entry; the working detail is in `design/REBUILD_LOG.md`.
 
 ## 2026-12-22 Tier lights: one file for each tier set (your word, 23:27; a list split, nothing run)
 
