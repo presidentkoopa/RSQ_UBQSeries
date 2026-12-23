@@ -1,0 +1,20 @@
+// Written by tools/arcade/forge/lanes.py. The tubes and what they light (shaders/rsqas/neon.fp), the boards under their varnish (lane.fp), the balls' polish (laneball.fp).
+HardwareShader Texture "models/rsqas/bowlhouse.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/bowlhouse_glow.png" Texture "spill" "models/rsqas/bowlhouse_spill.jpg" }
+HardwareShader Texture "models/rsqas/bowlreturn.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/bowlreturn_glow.png" Texture "spill" "models/rsqas/bowlreturn_spill.jpg" }
+HardwareShader Texture "models/rsqas/ltube_amb.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/ltube_amb_glow.png" Texture "spill" "models/rsqas/ltube_amb_spill.jpg" }
+HardwareShader Texture "models/rsqas/ltube_cya.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/ltube_cya_glow.png" Texture "spill" "models/rsqas/ltube_cya_spill.jpg" }
+HardwareShader Texture "models/rsqas/ltube_pnk.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/ltube_pnk_glow.png" Texture "spill" "models/rsqas/ltube_pnk_spill.jpg" }
+HardwareShader Texture "models/rsqas/ltube_red.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/ltube_red_glow.png" Texture "spill" "models/rsqas/ltube_red_spill.jpg" }
+HardwareShader Texture "models/rsqas/ltube_vio.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/ltube_vio_glow.png" Texture "spill" "models/rsqas/ltube_vio_spill.jpg" }
+HardwareShader Texture "models/rsqas/ski0.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/ski0_glow.png" Texture "spill" "models/rsqas/ski0_spill.jpg" }
+HardwareShader Texture "models/rsqas/ski1.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/ski1_glow.png" Texture "spill" "models/rsqas/ski1_spill.jpg" }
+HardwareShader Texture "models/rsqas/ski2.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/ski2_glow.png" Texture "spill" "models/rsqas/ski2_spill.jpg" }
+HardwareShader Texture "models/rsqas/skibutton.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/skibutton_glow.png" Texture "spill" "models/rsqas/skibutton_spill.jpg" }
+HardwareShader Texture "models/rsqas/skirings.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/skirings_glow.png" Texture "spill" "models/rsqas/skirings_spill.jpg" }
+HardwareShader Texture "models/rsqas/bowllane.jpg" { Shader "shaders/rsqas/lane.fp" }
+HardwareShader Texture "models/rsqas/bowlball0.jpg" { Shader "shaders/rsqas/laneball.fp" }
+HardwareShader Texture "models/rsqas/bowlball1.jpg" { Shader "shaders/rsqas/laneball.fp" }
+HardwareShader Texture "models/rsqas/bowlball2.jpg" { Shader "shaders/rsqas/laneball.fp" }
+HardwareShader Texture "models/rsqas/bowlball3.jpg" { Shader "shaders/rsqas/laneball.fp" }
+HardwareShader Texture "models/rsqas/bowlball4.jpg" { Shader "shaders/rsqas/laneball.fp" }
+HardwareShader Texture "models/rsqas/skiball.jpg" { Shader "shaders/rsqas/laneball.fp" }

@@ -34,6 +34,8 @@ version "4.14"
 #include "zscript/rsqas/arena.zs"  // RSQAS_ArenaToy: PLACE YOUR BETS, two monsters behind the window and his gold on one of them
 #include "zscript/rsqas/hockey.zs"  // RSQAS_HockeyToy: AIR HOCKEY, two monsters at it until he takes a paddle
 #include "zscript/rsqas/pool.zs"  // RSQAS_PoolToy: POOL, eight ball, two monsters or him
+#include "zscript/rsqas/bowling.zs"  // RSQAS_BowlToy: four lanes, five balls, ten pins that are bodies of their own; two of the evening's people on one of them
+#include "zscript/rsqas/skiball.zs"  // RSQAS_SkiToy: four alleys, nine balls, rings 10 to 100
 #include "zscript/rsqas/bar.zs"  // RSQAS_BarToy: the bar: thirteen drinks, the bartender, the regulars, the register, the stools
 #include "zscript/rsqas/poker.zs"  // RSQAS_PokerToy: the poker machine by the corner of the bar
 #include "zscript/rsqas/lounge.zs"  // RSQAS_LoungeToy: couch, chairs, tables, plants, lamps, and who is lying about on them

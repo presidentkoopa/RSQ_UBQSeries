@@ -1,0 +1,53 @@
+// RSQ_ArcadeSystems -- BOWLING AND SKI BALL (zscript/rsqas/bowling.zs, skiball.zs). The files are tools/arcade/forge/lanes_sounds.py's, made as the room's own are
+// (SNDINFO.room, tools/arcade/room_sounds.py; the recordings in them are CC0). A loop has no $volume: how loud it is belongs where it is started.
+rsqas/lane_roll       sounds/rsqas/room/lane_roll.ogg             // loop: as loud as the ball is fast, and as high
+rsqas/lane_drop       sounds/rsqas/room/lane_drop.ogg
+rsqas/lane_pin1       sounds/rsqas/room/lane_pin1.ogg             // one pin on another, by how hard
+rsqas/lane_pin2       sounds/rsqas/room/lane_pin2.ogg
+rsqas/lane_pin3       sounds/rsqas/room/lane_pin3.ogg
+rsqas/lane_crash      sounds/rsqas/room/lane_crash.ogg            // a fast ball into a full rack
+rsqas/lane_gutter     sounds/rsqas/room/lane_gutter.ogg
+rsqas/lane_pit        sounds/rsqas/room/lane_pit.ogg
+rsqas/lane_bar        sounds/rsqas/room/lane_bar.ogg
+rsqas/lane_set        sounds/rsqas/room/lane_set.ogg
+rsqas/lane_return     sounds/rsqas/room/lane_return.ogg
+rsqas/ski_roll        sounds/rsqas/room/ski_roll.ogg              // loop
+rsqas/ski_ramp        sounds/rsqas/room/ski_ramp.ogg
+rsqas/ski_knock       sounds/rsqas/room/ski_knock.ogg
+rsqas/ski_drop        sounds/rsqas/room/ski_drop.ogg
+rsqas/ski_balls       sounds/rsqas/room/ski_balls.ogg
+rsqas/ski_button      sounds/rsqas/room/ski_button.ogg
+$limit   rsqas/lane_roll   0
+$limit   rsqas/ski_roll    0
+$limit   rsqas/lane_pin1   5
+$limit   rsqas/lane_pin2   5
+$limit   rsqas/lane_pin3   4
+$limit   rsqas/ski_knock   4
+$limit   rsqas/ski_drop    4
+$volume  rsqas/lane_drop   0.8
+$volume  rsqas/lane_crash  0.8
+$volume  rsqas/lane_gutter 0.7
+$volume  rsqas/lane_pit    0.7
+$volume  rsqas/lane_bar    0.6
+$volume  rsqas/lane_set    0.7
+$volume  rsqas/lane_return 0.7
+$volume  rsqas/ski_drop    0.7
+$volume  rsqas/ski_balls   0.7
+// quiet at a distance; the pins are as far away as the lane is long (550) and must still be heard from the foul line
+$rolloff rsqas/lane_roll   90 620
+$rolloff rsqas/lane_drop   60 420
+$rolloff rsqas/lane_pin1   320 900
+$rolloff rsqas/lane_pin2   320 900
+$rolloff rsqas/lane_pin3   320 950
+$rolloff rsqas/lane_crash  340 1000
+$rolloff rsqas/lane_gutter 90 620
+$rolloff rsqas/lane_pit    240 760
+$rolloff rsqas/lane_bar    200 700
+$rolloff rsqas/lane_set    240 760
+$rolloff rsqas/lane_return 40 320
+$rolloff rsqas/ski_roll    40 260
+$rolloff rsqas/ski_ramp    48 340
+$rolloff rsqas/ski_knock   48 340
+$rolloff rsqas/ski_drop    56 380
+$rolloff rsqas/ski_balls   56 380
+$rolloff rsqas/ski_button  32 220

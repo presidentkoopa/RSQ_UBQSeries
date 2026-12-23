@@ -1,0 +1,294 @@
+// Written by tools/arcade/forge/lanes.py: bowling and ski ball (zscript/rsqas/bowling.zs, skiball.zs)
+Model RSQAS_BowlBed
+{
+	Path "models/rsqas"
+	Model 0 "bowllane.md3"
+	Skin 0 "bowllane.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlBed
+{
+	Path "models/rsqas"
+	Model 0 "bowllane.md3"
+	Skin 0 "bowllaneoff.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_BowlTubes
+{
+	Path "models/rsqas"
+	Model 0 "bowltubes.md3"
+	Skin 0 "ltube_vio.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlTubes
+{
+	Path "models/rsqas"
+	Model 0 "bowltubes.md3"
+	Skin 0 "ltube_cya.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_BowlTubes
+{
+	Path "models/rsqas"
+	Model 0 "bowltubes.md3"
+	Skin 0 "ltube_pnk.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_BowlTubes
+{
+	Path "models/rsqas"
+	Model 0 "bowltubes.md3"
+	Skin 0 "ltube_amb.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_BowlTubes
+{
+	Path "models/rsqas"
+	Model 0 "bowltubes.md3"
+	Skin 0 "ltube_off.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_BowlHouse
+{
+	Path "models/rsqas"
+	Model 0 "bowlhouse.md3"
+	Skin 0 "bowlhouse.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlPit
+{
+	Path "models/rsqas"
+	Model 0 "bowlpit.md3"
+	Skin 0 "bowlpit.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlPit
+{
+	Path "models/rsqas"
+	Model 0 "bowlpit.md3"
+	Skin 0 "bowlpitoff.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_BowlPin
+{
+	Path "models/rsqas"
+	Model 0 "bowlpin.md3"
+	Skin 0 "bowlpin.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlBall
+{
+	Path "models/rsqas"
+	Model 0 "bowlball.md3"
+	Skin 0 "bowlball0.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlBall
+{
+	Path "models/rsqas"
+	Model 0 "bowlball.md3"
+	Skin 0 "bowlball1.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_BowlBall
+{
+	Path "models/rsqas"
+	Model 0 "bowlball.md3"
+	Skin 0 "bowlball2.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_BowlBall
+{
+	Path "models/rsqas"
+	Model 0 "bowlball.md3"
+	Skin 0 "bowlball3.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_BowlBall
+{
+	Path "models/rsqas"
+	Model 0 "bowlball.md3"
+	Skin 0 "bowlball4.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_BowlBar
+{
+	Path "models/rsqas"
+	Model 0 "bowlbar.md3"
+	Skin 0 "bowlbar.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlSetter
+{
+	Path "models/rsqas"
+	Model 0 "bowlset.md3"
+	Skin 0 "bowlset.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlBoard
+{
+	Path "models/rsqas"
+	Model 0 "bowlboard.md3"
+	Skin 0 "bowlboard.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BowlReturn
+{
+	Path "models/rsqas"
+	Model 0 "bowlreturn.md3"
+	Skin 0 "bowlreturn.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkiBed
+{
+	Path "models/rsqas"
+	Model 0 "ski.md3"
+	Skin 0 "ski0.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkiBed
+{
+	Path "models/rsqas"
+	Model 0 "ski.md3"
+	Skin 0 "ski1.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SkiBed
+{
+	Path "models/rsqas"
+	Model 0 "ski.md3"
+	Skin 0 "ski2.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_SkiBed
+{
+	Path "models/rsqas"
+	Model 0 "ski.md3"
+	Skin 0 "skioff.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_SkiTubes
+{
+	Path "models/rsqas"
+	Model 0 "skitubes.md3"
+	Skin 0 "ltube_cya.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkiTubes
+{
+	Path "models/rsqas"
+	Model 0 "skitubes.md3"
+	Skin 0 "ltube_pnk.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SkiTubes
+{
+	Path "models/rsqas"
+	Model 0 "skitubes.md3"
+	Skin 0 "ltube_amb.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_SkiTubes
+{
+	Path "models/rsqas"
+	Model 0 "skitubes.md3"
+	Skin 0 "ltube_off.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_SkiRings
+{
+	Path "models/rsqas"
+	Model 0 "skirings.md3"
+	Skin 0 "skirings.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkiRings
+{
+	Path "models/rsqas"
+	Model 0 "skirings.md3"
+	Skin 0 "skiringsoff.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SkiBall
+{
+	Path "models/rsqas"
+	Model 0 "skiball.md3"
+	Skin 0 "skiball.jpg"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkiButton
+{
+	Path "models/rsqas"
+	Model 0 "skibutton.md3"
+	Skin 0 "skibutton.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkiButton
+{
+	Path "models/rsqas"
+	Model 0 "skibutton.md3"
+	Skin 0 "skibuttonoff.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SkiCollar
+{
+	Path "models/rsqas"
+	Model 0 "skicollar.md3"
+	Skin 0 "skicollar.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
