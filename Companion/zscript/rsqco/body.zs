@@ -150,6 +150,7 @@ class RSQCO_Body play
 	// THE 25, THE 12 AND WHERE THE PISTOL AND THE LOW GUN SIT ARE THIS LANE'S, set by eye on the rig.
 	enum EHold { H_SHOULDER, H_PISTOL, H_LOW }
 	bool armed, aiming;
+	bool guard;                 // his left arm is up with a shield on it (the marine says: shield.zs)
 	double aimYaw, aimPitch;
 	double gunUp;               // 0 carried low across the body, 1 up and aimed
 	RSQCO_Gun gun, gunWas;
@@ -825,7 +826,7 @@ class RSQCO_Body play
 			int fingers;
 			bool reachOut = reach && sd == 1 && low > 0.3;          // down, and you are near: that hand is held out to you
 			bool onFloor = sd == 1 && low > 0.3 && !reachOut;       // down: his left hand is on the floor
-			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
+			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1) || (guard && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
 			bool freeArm = shotOn && shotArm && sd == 1;            // his left arm is in a filmed move of its own
 			if (armed && gun != null && !handUp && !onFloor && !freeArm && !reachOut)
 			{

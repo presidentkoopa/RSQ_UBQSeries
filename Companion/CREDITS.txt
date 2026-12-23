@@ -63,6 +63,10 @@ HIS GRENADES (zscript/rsqco/nades.zs)
   Nothing of them is in this pack: the grenade, its ammo, its picture on the FRAG OUT order and its sound are RSQ
   Grenade's own (see Grenade/CREDITS.txt), used by name when RSQ Grenade is loaded.
 
+HIS SHIELD (zscript/rsqco/shield.zs)
+  Nothing of it is in this pack: the shield's model and its sound are RSQ ShieldSaw's own (see ShieldSaw/CREDITS.txt),
+  used by name when RSQ ShieldSaw is loaded.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2
