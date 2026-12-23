@@ -930,3 +930,13 @@ READ ON THE REBASE, THE ARCADE SYSTEMS SESSION'S ENTRY ABOVE (his orders to it a
 DELIVERED to RSQTEST: RSQ_GunBonsaiVR.pk3 (41697694), RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3 (a74f8af5), RSQ_Environment_FIELD_EXPERIMENTAL.pk3 (392fb8bc; over 25 MB, so through a file card in the chat: tell him each time that the card is only the way in). These three are that session's builds; GITD's rebuild has not been looked at in the game by anyone.
 CHANGELOG.md: two entries (the Whip; the rewrite runs). STILL OWED: changelog lines mod by mod for items 3 to 17, README_SOURCES; Wheel's ITEMS ring and parked-mod support; Saber trails both ways; the five deep ones; the light lists' start-up time; the gore switch.
 LAUNCHES USED: 17 of 20.
+
+## 2026-12-23 06:48 his time  HIS RULE: "no test until i say, get the code in"
+No engine launch from here until he says so (17 of 20 used; the count stands). Code only: written, read, pushed. First: the Wheel's ITEMS ring.
+
+## 2026-12-23 (after 06:48 his time)  THE WHEEL'S ITEMS RING TAKES THE FLASHLIGHT, THE FLARE GUN AND THE SHIELDSAW. WRITTEN, NOT BUILT, NOT RUN
+HIS CARD (05:10): "the flaregun and flashlight go into our gadgets wheel, off of the avatar, the shieldsaw can live in there too".
+READ FIRST: the Wheel's ITEMS ring (wr_q_items.zs) already carries any mod's inventory-bar item as a card (picture, name, count, data sheet, used by a net event on every machine), and the Wheel already has its own icons for these three (WRITORCH, WRIFLARE, WRISSAW, 11-05). Each tool already has its own take / put-back network event (FnF: "rsqff_fl_take" / "rsqff_fl_back", "rsqff_take" / "rsqff_back"; ShieldSaw: "ssq-draw"), and FnF answers "torch.phase", "flare.phase", "flare.count" by name.
+WRITTEN: Wheel/zscript/wheel/wr_q_tools.zs (new): three small items of the Wheel's own on the inventory bar (RSQWR_ToolTorch, RSQWR_ToolFlare, RSQWR_ToolSaw : RSQWR_Tool), given to each player while the tool can be had and taken away when not, once a second on every machine (wr_Rig.tickTools, called beside tickItemUse); the flare card's count is his flares. Use sends the tool's event from the user's machine and uses nothing up; wr_q_items.zs tickItemUse plays no dud sound for a tool. New setting `user bool wr_tools = true` ("Tools on the Items Ring", after Items Card; tip; in wr_reset; README rows). FnF and ShieldSaw untouched; the ShieldSaw is still no weapon card (notOnWheel stands).
+FOR THE AVATAR SESSION: design/NOTE_FOR_AVATAR_SESSION_tools_on_the_wheel.md ("off of the avatar" is theirs to do).
+NOT KNOWN UNTIL IT RUNS: everything. First to look at: the three cards' pictures, the count on the flare card, a take and a put-back of each, the engine's own inventory bar now showing three more items.

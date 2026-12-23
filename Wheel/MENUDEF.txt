@@ -128,6 +128,8 @@ OptionMenu wr_Options
 	Option "Skip Holstered Guns",       "wr_cycle_skip_holstered", "OnOff"
 	// tip: A card on the wheel that opens a ring of your items and gadgets.
 	Option "Items Card",                "wr_items",        "OnOff"
+	// tip: Puts the flashlight, the flare gun and the ShieldSaw on the items ring. Take a card to bring one out or put it away.
+	Option "Tools on the Items Ring",   "wr_tools",        "OnOff"
 	// tip: How big the whole wheel is.
 	Slider "Wheel Size",                "wr_scale",        0.3, 3.0, 0.05, 2
 	StaticText " "

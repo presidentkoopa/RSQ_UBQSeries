@@ -8,7 +8,8 @@
 //   RSQ Gadgets' tools   weapons whose class name starts with RSQGA_ (isGadget; by name only, the mod may be absent).
 //                        Their cards stand here instead of in a weapon slot, and one is taken like any gun (ROLE_GUN).
 //   the inventory bar    everything he carries with INVENTORY.INVBAR, from any mod (barItem). Taking one closes the ring
-//                        and uses one (ROLE_ITEM).
+//                        and uses one (ROLE_ITEM). The series' own tools are among them: the flashlight, the flare gun
+//                        and the ShieldSaw, each as an item of the Wheel's (wr_q_tools.zs).
 // MORE THAN FIT: ITEM_CARDS a ring; past that the last card is MORE, which turns to the next lot and round again.
 //
 // USING ONE IS A NET EVENT OF ITS OWN ("wr_useitem:<class>"), read for every player (zscript.zs NetworkProcess, before the
@@ -402,6 +403,8 @@ extend class wr_Rig
 			bool can = mo && mo.health > 0 && it && it.bInvBar && it.Amount > 0;
 			if (can && (mo.isFrozen() || (players[p].cheats & CF_TOTALLYFROZEN)) && --mItemWait[p] > 0) continue;
 			mItemWait[p] = 0;
+			// a tool of the series (wr_q_tools.zs) is never used up: its use sends its own event and answers no, which is no dud
+			if (can && it is 'RSQWR_Tool') { mo.UseInventory(it); continue; }
 			if (can && mo.UseInventory(it)) continue;
 			if (p == consoleplayer) feedback(Sound("wristrig/nope"), 0.35, 60);
 		}

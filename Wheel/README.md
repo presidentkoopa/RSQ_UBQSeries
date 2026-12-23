@@ -13,6 +13,9 @@ A ring of cards that opens in the air in front of your hand, one card for each w
 | Pull a trigger on a card that says "N WEAPONS" | That slot opens: the ring now holds that slot's weapons and a BACK card, and stays up. Taking BACK returns to the slots | Ring Layout: Always Group (default) |
 | Pull a trigger on the card that says "N ITEMS" (the ring's last card) | The ring holds your items and gadgets and a BACK card, and stays up. Taking BACK, or pressing Open Wheel, returns to the first ring | Items Card: On (default), and something to put there: an inventory bar item from any mod, or a tool from RSQ Gadgets |
 | Pull a trigger on an item's card | One is used and the ring closes. If it does nothing (a medkit at full health), a dull sound, and the item is kept | An item on the items ring |
+| Pull a trigger on the FLASHLIGHT card | The ring closes and RSQ FnF's flashlight comes into your off hand, switched on, as a grip at its clip does. Take the card again and it goes away | Tools on the Items Ring: On (default); RSQ FnF loaded with its flashlight on |
+| Pull a trigger on the FLARE GUN card | The ring closes and RSQ FnF's flare gun comes into your off hand (a loose flare with its Flare Pocket set to Hand Flares), as a grip at the pocket does. Take the card again and it goes back. The card's number is the flares you carry. With a lit flare in the hand the card does nothing | Tools on the Items Ring: On (default); RSQ FnF loaded, and a flare to take |
+| Pull a trigger on the SHIELDSAW card | The ring closes and the ShieldSaw comes into your off hand, as its own button does. Take the card again and it goes away; while it flies, it is called home | Tools on the Items Ring: On (default); RSQ ShieldSaw loaded and the saw carried |
 | Pull a trigger on a gadget's card | The gadget goes into the pointing hand and the ring closes, as with a gun. The off hand's alt fire puts it in the off hand and the ring stays up | RSQ Gadgets |
 | Press alt fire on an item's card | A dull tick in that hand, nothing else | |
 | Pull a trigger on the MORE card | The ring shows the next items, and after the last ones the first again | More than 13 items and gadgets |
@@ -72,6 +75,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Either Hand | On | Either hand can take a gun from the wheel. Off: only the hand that opened it. |
 | Skip Holstered Guns | Off | Next and previous weapon skip guns that have a holster. |
 | Items Card | On | A card on the wheel that opens a ring of your items and gadgets. |
+| Tools on the Items Ring | On | Puts the flashlight, the flare gun and the ShieldSaw on the items ring. Take a card to bring one out or put it away. |
 | Wheel Size | 1 (0.3 to 3) | How big the whole wheel is. |
 | **Time** | | |
 | Time While Open | Frozen | While the wheel is open, time runs, slows or stops. |
@@ -190,6 +194,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | RSQ Laser Sight | Nothing for pointing: with the ring up every hand points from the hand itself, never along Laser Sight's beam, and the ring draws its own beam there. Laser Sight's beam still shows on a hand holding a laser gun |
 | RSQ Grenade | The grenade's card opens a fan of the other grenade kinds you own; taking one sets that kind. The grenade always goes to the main hand |
 | RSQ Gadgets | Its tools (weapons whose class name starts with RSQGA_) have their cards on the items ring, with their count, instead of in a weapon slot. With Items Card off they sit in their slots. Next and previous weapon still reach them |
+| RSQ FnF, RSQ ShieldSaw | The flashlight, the flare gun and the ShieldSaw each have a card on the items ring (Tools on the Items Ring). The Wheel asks each mod by name whether the tool can be had and where it is, and taking the card sends the tool's own event, the one its own grip or button sends. Neither mod is changed or needed. The ShieldSaw is still no weapon card |
 | Any mod with inventory bar items | They are on the items ring: the mod's own icon, else the picture of the item on the floor; the name; the count. The data sheet shows HAVE and the number, and the rest of a name written "Name - what it does" |
 | RSQ ShieldSaw | The ShieldSaw has no card and is never picked from the Wheel, assigned a holster from it, or reached with next or previous: its own button draws it and puts it away |
 | RSQ Saber | Neither saber has a card, and neither is picked from the Wheel, assigned a holster from it, or reached with next or previous: the saber has its own button and the second saber its own holster. The Force hand's card wears the Wheel's icon |

@@ -20,6 +20,7 @@ extend class wr_Rig
 		if (level.maptime % 35 == 11) tellOpen();   // the hello to RSQ Melee (wr_ring_open.zs)
 		stampUse();   // RSQ WH4
 		tickItemUse();   // RSQ ITEMS: an item taken off the ring, once the ring's freeze is off
+		tickTools();     // RSQ TOOLS: the flashlight's, the flare gun's and the ShieldSaw's items come and go (wr_q_tools.zs)
 		webCycleTick();   // RSQ HOLSTER WEB: next / prev hold to the rotation's pick (wr_web.zs)
 		// RSQ HOLD STILL: no sliding while the wheel is up (a push, a grapple's pull, momentum), only gravity
 		if (mHeldStill && mOpen) { let hp = players[consoleplayer].mo; if (hp) hp.vel.xy = (0, 0); }
