@@ -3,6 +3,18 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 Subtlelights and Bloom Boost are inside RSQ Environment (your word, 22:49; one rig batch on your real load order, not headset tested)
+
+- **Subtlelights** (`3.02-Environmental_Subtlelights.pk3`): its light file is in RSQ Environment whole and unchanged. The same smaller, softer lights on Doom's own shots, torches, lamps and pickups. No switch, as it had none.
+- **Bloom Boost** (`3.01-Environmental_BloomBoost.pk3`): rebuilt. The same two screen passes and the same sums, so the same glow at the same slider values. The old mod found eight settings by name and re-sent six numbers to the shaders every tic; now the sliders feed the shaders themselves and no script runs.
+- **What you might gain:** with its three sliders at their defaults Bloom Boost changes nothing in the picture, but the old mod still ran both full-screen passes on each eye every frame. The built-in one runs them only while a slider is off its default.
+- New rows: Bloom Boost and Engine Bloom on RSQ Environment's page; Bloom Boost Gamma, Contrast, Brightness and Engine Bloom Amount on Test and Debug. They start at Bloom Boost's own defaults: **if you had moved the old sliders, set them again.**
+- Both old pk3s may stay in the load order or come out. While the old Bloom Boost is loaded the built-in one stands down. A game saved with the old Bloom Boost loaded loads only while that pk3 is still there (as with LiveReverb): finish those saves, then take it out.
+- In both packs: `RSQ_Environment_FIELD_EXPERIMENTAL.pk3` (the one you load) and `RSQ_Environment.pk3`. The FIELD pack also has the kept list of open-sky sectors from earlier tonight, which until now was only in the plain pack.
+- Neither old pk3 names its author: still to be credited.
+- **RSQ Miniboss** (your card, "Remove the two hidden"): the clean-up for saves made before November 17 is out; in a save that old, monsters the greed rule enraged stay fast. The old wrist quad STAYS: it is what draws the Start Fight card when your off hand holds no weapon, so it is not a leftover.
+- Not tried: the glow itself (the rig cannot show it to me; the passes were switched on there and the game ran on), the headset.
+
 ## 2026-12-22 RSQ Gun Bonsai VR is ONE pack now: Gun Bonsai 0.10.6 is inside it (your word, 22:29; rig-run on your doom2.wad, not headset tested)
 
 - `RSQ_GunBonsaiVR.pk3` now holds Gun Bonsai 0.10.6 itself (your own `4.01-GunBonsai-0.10.6.pk3`, byte for byte) with the VR patch laid over it. **Take `4.01-GunBonsai-0.10.6.pk3` out of your load order and load only `RSQ_GunBonsaiVR.pk3`.** With both loaded the game stops (every class would be there twice).

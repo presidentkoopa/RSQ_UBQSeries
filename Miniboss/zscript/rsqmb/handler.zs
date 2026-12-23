@@ -184,7 +184,7 @@ class RSQMB_Handler : EventHandler
 		TeleTick();                      // telegraph.zs: every Boss's telegraphed attack and BREAK! (BOSS_REWORK.md 3); finisher.zs's finishers
 		if (tuAt.Size()) TierUpTick();   // tierup.zs
 		LossTick();                      // tierup.zs: a Score life spent during a fight is a loss; the beams out; the tier-downs
-		if (!liveTic) { liveTic = true; ExKeepLoad(); RageLegacy(); }   // bigboss.zs: a death's reload (a new map start or a savegame load); a save from before greed went
+		if (!liveTic) { liveTic = true; ExKeepLoad(); }   // bigboss.zs: a death's reload (a new map start or a savegame load)
 		HoldTiers();                     // fight.zs: nothing in a fight changes colour or body (owner 2026-11-17)
 		ExKeepTick();                    // bigboss.zs: the Big Boss bar given back after a death's reload
 		if (((bosses.Size() || arrPhase || (fxp && fxp.shots.Size())) && fxOn && UseSprites()) || beadBoom.Size()) FxEnsureDriver();   // beadBoom: fx.zs, a finished fight's bead bursts
@@ -506,22 +506,6 @@ class RSQMB_Handler : EventHandler
 		if (killer) Award(killer, "Miniboss Called", 1500);
 		TierUpOnKill(b, killer);   // tierup.zs: Miniboss Kills Tier Up Monsters (owner 11-15 19:41)
 		if (debug) Console.Printf("RSQMB boss %d died (killer %s)", b.idx, killer ? "player" : "none");
-	}
-
-	// ---- greed is gone (owner 2026-11-17): a save from before, loaded with monsters it enraged, gets them back as they were
-	void RageLegacy()
-	{
-		let it = ThinkerIterator.Create("RSQMB_Rage");
-		Array<RSQMB_Rage> old;
-		RSQMB_Rage r;
-		while (r = RSQMB_Rage(it.Next())) old.Push(r);
-		for (int i = 0; i < old.Size(); i++)
-		{
-			r = old[i];
-			if (r.Owner && !r.Owner.bDestroyed) r.Restore(r.Owner);
-			r.Destroy();
-		}
-		if (debug && old.Size()) Console.Printf("RSQMB: %d monster(s) a save's greed rule had enraged put back", old.Size());
 	}
 
 	transient RSQMB_SwapCatch swapCatch;
