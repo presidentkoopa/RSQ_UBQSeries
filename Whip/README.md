@@ -47,7 +47,12 @@ Options > Radiant Silvergun Options > RSQ Whip
 | Option | Default | What it does |
 |---|---|---|
 | **Whip** | | |
-| Whip In | Main Hand | Which hand holds the whip. Swing wide to hit everything in front. Flick down to crack the floor and launch monsters. |
+| Whip In | Main Hand | Which hand holds the whip. |
+| Real Whip | On | Hold the trigger to let the chain out, then swing. The faster the tip goes, the harder the crack. Off: the old swing and flick moves. |
+| Speed a Crack Needs | 1 (0.5 to 1.5) | How fast the tip must go to crack. Lower is easier. |
+| Twirl It as a Shield | On | Circle your wrist to spin the chain. Spun, it knocks down shots that can be shot. |
+| Perfect Crack Holds the World | On | A crack at top speed hits half again as hard and holds the world for a moment. |
+| Hum and Kick in the Hand | 1 (0 to 3) | How strong the hum and the kick are in your whip hand. 0 turns them off. |
 | Test and Debug | (page) | The hand on the handle, how the whip moves, and the debug log. |
 | Reset All | (button) | Puts every RSQ Whip setting back to its default. Asks first. |
 
@@ -56,18 +61,18 @@ Options > Radiant Silvergun Options > RSQ Whip
 | Option | Default | What it does |
 |---|---|---|
 | **Basics** | | |
-| Whip | On | The bullwhip. Swing wide to hit everything in front. Flick down to crack the floor and launch monsters. |
+| Whip | On | The chain whip. Turns the whole mod on or off. |
 | Whip in Slot 1 | On | Spawn with the whip in weapon slot 1. |
 | Show Whip | On | The whip hangs coiled at your hip when you're not holding it. |
 | **Whip** | | |
 | Hand on the Handle | On | Draws a hand gripping the whip's handle. |
 | **Thong** | | |
-| Thickness | 1 (0.2 to 2) | The thong's thickness. |
+| Thickness | 1 (0.2 to 2) | The chain's thickness. |
 | Stiffness | 1 (0.25 to 4) | How stiff the thong bends. |
 | Damping | 1 (0 to 4) | How quickly the thong's bending settles. |
 | Air Drag | 1 (0 to 4) | Air drag on the thong. |
 | Hand Smoothing | 0.8 (0 to 2) | How many tics the handle trails the hand on a steady motion (0 raw). |
-| Debug Log | Off | Logs the two moves, every tic, or the cost to the console. |
+| Debug Log | Off | Logs cracks and moves, every tic, or the cost to the console. |
 
 </details>
 <!-- /GEN:options -->

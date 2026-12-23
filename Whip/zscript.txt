@@ -11,10 +11,13 @@ version "4.14"
 // colour-blind palette only they used (cb.zs) are gone.
 #include "zscript/rsqwp/util.zs"
 #include "zscript/rsqwp/fx.zs"
+#include "zscript/rsqwp/fakelight.zs"   // the Series' stand-in for a light (tools/core/stamp.py): the crack's flash
 #include "zscript/rsqwp/service.zs"   // RSQWP_Service: what the whip has done, for any mod that asks by name (11-03)
 #include "zscript/rsqwp/hook.zs"      // the thong's tube piece and the whip's line tracer (what is left of the hook's file)
 #include "zscript/rsqwp/handfit.zs"   // Hand on the Handle: the drawn handle's place (tools/gen_whiphand.py)
 #include "zscript/rsqwp/whip.zs"      // the thong, the hand, the tic
-#include "zscript/rsqwp/lash.zs"      // THE TWO MOVES (2026-11-27): the Wide Swing and the Ground Crack
+#include "zscript/rsqwp/lash.zs"      // the moves read off the hand (Real Whip off), the shockwave, the targets' rules
+#include "zscript/rsqwp/chain.zs"     // THE CHAIN (2026-12-23, from RSQ Castlevania): its look, the thong's own touch, a blow's flight
+#include "zscript/rsqwp/real.zs"      // THE REAL WHIP (2026-12-23, from RSQ Castlevania): the trigger, the crack, the hum, the shield
 #include "zscript/rsqwp/weapon.zs"
 #include "zscript/rsqwp/hip.zs"       // Show Whip without RSQ Tactical Rig: the whip at the main hand's hip (the Rig's spot, copied)

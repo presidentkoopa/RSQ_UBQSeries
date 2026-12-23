@@ -1,22 +1,52 @@
-// The whip: one tube (rsqrope.md3, from RSQ_Grapple's tools/gen_rope.py: authored along +Z, Scale.Y =
-// length / 32, Scale.X = thickness, pitched 90 degrees past the piece's direction; CORRECTPIXELSTRETCH)
-// in plaited leather for the thong and wrapped leather for the handle (tools/gen_whip.py).
+// THE CHAIN WHIP (owner 2026-12-23: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain form").
+// RSQ Castlevania's forged Vampire Killer at its second level, brought here by tools/gen_chainwhip.py and not redrawn:
+// the chain piece (2 surfaces, 4,032 triangles), the morning star (7 surfaces, 75,136) and the handle (8 surfaces,
+// 247,004). Every piece is authored along +Z like the rope tube before it (Scale.Y = length / 32, Scale.X = thickness,
+// pitched 90 degrees past the piece's direction; CORRECTPIXELSTRETCH); the blocks are Castlevania's own (its MODELDEF,
+// RCVW_WhipLink frame B and RCVW_WhipStar frame A). zscript/rsqwp/chain.zs Draw lays them.
 Model RSQWP_WhipLink
 {
 	Path "models/rsqwp"
-	Model 0 "rsqrope.md3"
-	Skin 0 "rsqwhip.png"
+	Model 0 "rsqwp_chain.md3"
+	SurfaceSkin 0 0 "rsqwp_chain.png"
+	SurfaceSkin 0 1 "rsqwp_chain.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
 	CORRECTPIXELSTRETCH
 	FrameIndex RSWP A 0 0
 }
+Model RSQWP_WhipStar
+{
+	Path "models/rsqwp"
+	Model 0 "rsqwp_star.md3"
+	SurfaceSkin 0 0 "rsqwp_star.png"
+	SurfaceSkin 0 1 "rsqwp_star.png"
+	SurfaceSkin 0 2 "rsqwp_star.png"
+	SurfaceSkin 0 3 "rsqwp_star.png"
+	SurfaceSkin 0 4 "rsqwp_star.png"
+	SurfaceSkin 0 5 "rsqwp_star.png"
+	SurfaceSkin 0 6 "rsqwp_star.png"
+	Scale 0.34 0.34 0.34
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RSWP A 0 0
+}
+// The handle drawn in the world (Hand on the Handle off, or the test row): the same handle laid along +Z from its butt,
+// 32 long (rsqwp_chandle_w.md3), so chain.zs scales all three axes by its length / 32.
 Model RSQWP_WhipHandle
 {
 	Path "models/rsqwp"
-	Model 0 "rsqrope.md3"
-	Skin 0 "rsqwhiph.png"
+	Model 0 "rsqwp_chandle_w.md3"
+	SurfaceSkin 0 0 "rsqwp_chandle.png"
+	SurfaceSkin 0 1 "rsqwp_chandle.png"
+	SurfaceSkin 0 2 "rsqwp_chandle.png"
+	SurfaceSkin 0 3 "rsqwp_chandle.png"
+	SurfaceSkin 0 4 "rsqwp_chandle.png"
+	SurfaceSkin 0 5 "rsqwp_chandle.png"
+	SurfaceSkin 0 6 "rsqwp_chandle.png"
+	SurfaceSkin 0 7 "rsqwp_chandle.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -33,11 +63,20 @@ Model RSQWP_WhipHandle
 // through the grip, laid on the palm (tools/gen_whiphand.py). BD22's hand block space (Scale -1 1 1, Offset 0 -24 -10).
 // The hand in slot 7 with Skin 7 "fbx_hand.png", so BD22's Hand Skin Tone (its handtone.zs reads that text) tones it.
 // weapon.zs A_WhipLook picks WHPH (this) or WHPW (no model: the whip draws its own handle) by rsqwp_hand_handle.
+// 2026-12-23: the handle in that grip is Castlevania's (rsqwp_chandle.md3: slid butt onto butt onto the old tube's line,
+// tools/gen_chainwhip.py; its grip is 1.90 to 2.07 cm thick where the fingers are, the old tube was 2.20).
 Model RSQWP_WhipWeapon
 {
 	Path "models/rsqwp"
-	Model 0 "rsqwp_handle.md3"
-	Skin 0 "rsqwhiph.png"
+	Model 0 "rsqwp_chandle.md3"
+	SurfaceSkin 0 0 "rsqwp_chandle.png"
+	SurfaceSkin 0 1 "rsqwp_chandle.png"
+	SurfaceSkin 0 2 "rsqwp_chandle.png"
+	SurfaceSkin 0 3 "rsqwp_chandle.png"
+	SurfaceSkin 0 4 "rsqwp_chandle.png"
+	SurfaceSkin 0 5 "rsqwp_chandle.png"
+	SurfaceSkin 0 6 "rsqwp_chandle.png"
+	SurfaceSkin 0 7 "rsqwp_chandle.png"
 	Model 7 "rsqwp_hand.md3"
 	Skin 7 "fbx_hand.png"
 	Scale -1.0 1.0 1.0

@@ -90,6 +90,7 @@ FAKELIGHT_COPIES = [
     ('Monsters/zscript/monsters/rsqmn_fakelight.zs', 'RSQMN', 'Monsters/sprites/qfkl'),
     ('GunCards/zscript/rsqgc/fakelight.zs', 'RSQGC', 'GunCards/sprites/qfkl'),
     ('Graveyard/zscript/rsqgy/fakelight.zs', 'RSQGY', 'Graveyard/sprites/qfkl'),
+    ('Whip/zscript/rsqwp/fakelight.zs', 'RSQWP', 'Whip/sprites/qfkl'),
 ]
 BD22_FAKELIGHT_COPIES = [
     ('src/zscript/rsvr/fakelight.zs', 'RSVR', 'src/sprites/qfkl'),

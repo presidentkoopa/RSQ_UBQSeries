@@ -25,7 +25,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: A bullwhip in slot 1, its thong alive in your hand. Swing it wide and everything in front of you gets cracked.
+	// tip: A chain whip in slot 1 with a morning star at its end. Hold the trigger to let it out, then crack it at them.
 	Submenu "RSQ Whip", "RSQWP_Options"
 	RSQWPResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
@@ -36,8 +36,18 @@ OptionMenu "RSQWP_Options"
 	Class "RSQWP_TipMenu"
 	Title "RSQ WHIP"
 	StaticText "Whip", "Gold"
-	// tip: Which hand holds the whip. Swing wide to hit everything in front. Flick down to crack the floor and launch monsters.
+	// tip: Which hand holds the whip.
 	Option "Whip In", "rsqwp_whip_hand", "RSQWP_WhipHand"
+	// tip: Hold the trigger to let the chain out, then swing. The faster the tip goes, the harder the crack. Off: the old swing and flick moves.
+	Option "Real Whip", "rsqwp_real", "OnOff"
+	// tip: How fast the tip must go to crack. Lower is easier.
+	Slider "Speed a Crack Needs", "rsqwp_crack_speed", 0.5, 1.5, 0.05, 2
+	// tip: Circle your wrist to spin the chain. Spun, it knocks down shots that can be shot.
+	Option "Twirl It as a Shield", "rsqwp_shield", "OnOff"
+	// tip: A crack at top speed hits half again as hard and holds the world for a moment.
+	Option "Perfect Crack Holds the World", "rsqwp_perfect", "OnOff"
+	// tip: How strong the hum and the kick are in your whip hand. 0 turns them off.
+	Slider "Hum and Kick in the Hand", "rsqwp_feel", 0.0, 3.0, 0.25, 2
 	StaticText " "
 	// tip: The hand on the handle, how the whip moves, and the debug log.
 	Submenu "Test and Debug", "RSQWP_Test"
@@ -51,7 +61,7 @@ OptionMenu "RSQWP_Test"
 	Title "RSQ WHIP: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
-	// tip: The bullwhip. Swing wide to hit everything in front. Flick down to crack the floor and launch monsters.
+	// tip: The chain whip. Turns the whole mod on or off.
 	Option "Whip", "rsqwp_on", "OnOff"
 	// tip: Spawn with the whip in weapon slot 1.
 	Option "Whip in Slot 1", "rsqwp_whip_weapon", "OnOff"
@@ -63,7 +73,7 @@ OptionMenu "RSQWP_Test"
 	Option "Hand on the Handle", "rsqwp_hand_handle", "OnOff"
 	StaticText " "
 	StaticText "Thong", "Gold"
-	// tip: The thong's thickness.
+	// tip: The chain's thickness.
 	Slider "Thickness", "rsqwp_rope_width", 0.2, 2.0, 0.1, 1
 	// tip: How stiff the thong bends.
 	Slider "Stiffness", "rsqwp_whip_bend", 0.25, 4.0, 0.25, 2
@@ -74,7 +84,7 @@ OptionMenu "RSQWP_Test"
 	// tip: How many tics the handle trails the hand on a steady motion (0 raw).
 	Slider "Hand Smoothing", "rsqwp_whip_smooth", 0.0, 2.0, 0.1, 1
 	StaticText " "
-	// tip: Logs the two moves, every tic, or the cost to the console.
+	// tip: Logs cracks and moves, every tic, or the cost to the console.
 	Option "Debug Log", "rsqwp_debug", "RSQWP_Debug"
 	// (no Reset All here, check 11-16 WP10: it reset this page only; the one on RSQ Whip's page resets both)
 }
