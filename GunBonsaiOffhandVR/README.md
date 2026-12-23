@@ -176,7 +176,7 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 
 - This mod adds no upgrade. No file in the pk3 defines an upgrade class: every choice on a level-up screen is Gun Bonsai's own.
 - No other mod's menu row is locked or unlocked by this mod. Its service answers `loaded` 0 and every upgrade level 0, whatever was learned in an older save.
-- The pk3 INCLUDES Gun Bonsai 0.10.6 (since 2026-12-22; `tools/merge_base.py` lays this mod over the copy in `base/` at every build). Load it alone: a Gun Bonsai pk3 loaded as well defines every class twice and the game stops. A new Gun Bonsai release is taken in by replacing `base/GunBonsai-0.10.6.pk3` and building again.
+- The pk3 INCLUDES Gun Bonsai 0.10.6 (since 2026-12-22; its files stand in this folder; `zscript.txt` is Gun Bonsai's, `zscript.zz-rsq` ours). Load it alone: a Gun Bonsai pk3 loaded as well defines every class twice and the game stops. A new Gun Bonsai release is taken in by replacing its files in this folder and building again (the ones we changed, in `ca.ancilla.bonsai/`, by hand).
 - No controller button, grip, trigger, stick or hand move is read. Everything goes through the info key and the engine's menu keys.
 - The number keys take only cards 1 to 4 of the page shown.
 - With no weapon in either hand the STATUS screen shows both weapon cards empty; the player panel works as usual.

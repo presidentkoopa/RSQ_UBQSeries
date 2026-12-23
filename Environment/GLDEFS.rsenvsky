@@ -1,4 +1,4 @@
-// RSQ Environment: the sky reads the weather from RSQ Texture Lights' numbers (shaders/rsenv/sky.fp; without Texture Lights each line prints a harmless error). GENERATED: RSQ Environment's
+// RSQ Environment: the sky reads the weather from RSQ Texture Lights' numbers (shaders/rsenv/sky.fp; without it textures/rsenv/RSTLHDR.png stands in: all black, and the shader then draws the picture as it is; the lighting's canvas of that name takes its place in any load order). GENERATED: RSQ Environment's
 // weather skies (its textures/rsenv/sky) and the IWADs' own. A sky that is not loaded prints a harmless line.
 material texture "SKY1" { shader "shaders/rsenv/sky.fp" texture hdrtex "RSTLHDR" }
 material texture "SKY2" { shader "shaders/rsenv/sky.fp" texture hdrtex "RSTLHDR" }

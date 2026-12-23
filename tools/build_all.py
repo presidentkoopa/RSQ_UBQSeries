@@ -77,7 +77,7 @@ MODS = {
     'Graveyard':    ('RSQ_Graveyard.pk3', 'all', ['.gitignore', 'tools/*', 'add-ons/*', 'docs/*']),   # m8f's Graveyard (GPLv3), RSQ Edition: the whole folder ships (copying.txt, credits.txt, README.md included)
     'Gore':         ('RSQ_Optimization.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'MODELDEF.residue', 'MODELDEF.residuebw', 'MODELDEF.chunks', 'MODELDEF.chunksbw', 'MODELDEF.fx', 'MODELDEF.rounds', 'TEXTURES.residue', 'ANIMDEFS.residue', 'GLDEFS.residue', 'TEXTURES.residuebw', 'ANIMDEFS.residuebw', 'GLDEFS.residuebw', 'ANIMDEFS.paint', 'TEXTURES.paint', 'GLDEFS.paint', 'GLDEFS.skins', 'GLDEFS.firesky', 'TEXTURES.firesky', 'MODELDEF.paint', 'shaders', 'zscript', 'graphics', 'models']),   # RSQ_Optimization (formerly RSQ_Gore; renamed 2026-12-03): same list as Gore/build.sh; tools/ and generated/ never ship. NOT installed until the owner signs off the look
     'Monsters':     ('RSQ_Monsters.pk3', 'all', ['*.md', '.gitignore', 'EXCLUDED.txt', 'ELITE_SYSTEMS.txt', 'docs/*', 'tools/*']),   # RS Monsters (owner's), Quest edition; tools/: the recolour bake and its rig probes (2026-11-13), never shipped
-    'GunBonsaiOffhandVR': ('RSQ_GunBonsaiVR.pk3', 'all', ['.git*', 'build.ps1', 'NOTES.md', 'readme.txt', 'README_draft.md', 'tools/*', 'docs/*', '*.pk3']),  # readme.txt: the old pre-README notes (0.99a item 30), not shipped; README_draft.md: not yet approved
+    'GunBonsaiOffhandVR': ('RSQ_GunBonsaiVR.pk3', 'all', ['.git*', 'build.ps1', 'NOTES.md', 'readme.txt', 'README_draft.md', 'tools/*', 'docs/*', '*.pk3']),  # ONE MOD (owner 2026-12-23: "we merged GB into GBOVR"): Gun Bonsai's own files stand in the folder; zscript.txt is Gun Bonsai's, zscript.zz-rsq ours, compiled after it. readme.txt: the old pre-README notes (0.99a item 30), not shipped; README_draft.md: not yet approved
 }
 
 
@@ -192,13 +192,6 @@ def build(folder):
         for r in sorted(made):
             z.writestr(r, made[r])
     print('built pk3/%s (%d files)' % (name, len(entries) + len(made)))
-    if folder == 'GunBonsaiOffhandVR':
-        # ONE PACK (owner 2026-12-22): Gun Bonsai itself with this pack laid over it, when his copy of it is in base/
-        gb = os.path.join(src, 'base', 'GunBonsai-0.10.6.pk3')
-        if os.path.isfile(gb):
-            import subprocess
-            subprocess.run([sys.executable, os.path.join(src, 'tools', 'merge_base.py'), gb, out, out + '.tmp'], check=True)
-            os.replace(out + '.tmp', out)
     for rel in CFG_BESIDE.get(folder, []):
         import shutil
         shutil.copyfile(os.path.join(src, rel), os.path.join(OUT, os.path.basename(rel)))

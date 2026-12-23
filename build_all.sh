@@ -171,7 +171,7 @@ echo "built pk3/RSQ_Graveyard.pk3"
 OUT="$OUT" sh "$HUB/Ballistics/build.sh"
 
 # RSQ_GunBonsaiVR (the Gun Bonsai Offhand VR patch): everything but the build script, notes, the old readme.txt, tools and git files (its build.ps1).
-# Needs Gun Bonsai 0.10.6 (ToxicFrog, not included) loaded just before it.
+# Gun Bonsai 0.10.6 (ToxicFrog) is in the folder: one mod, loaded alone.
 cd "$HUB/GunBonsaiOffhandVR"
 rm -f "$OUT/RSQ_GunBonsaiVR.pk3"
 zip -q -r -X "$OUT/RSQ_GunBonsaiVR.pk3" . -x '.git*' 'build.ps1' 'NOTES.md' 'readme.txt' 'tools/*' 'docs/*' '*.pk3'

@@ -904,3 +904,12 @@ A SCAN BEFORE THE FIRST LAUNCH (/tmp/wp/scan.py: a field and a function of one n
 14 LOADED AND RAN, with ONE ABORT in the first fight: RSQ Score tools.zs Canon "array access out of bounds. Size = 0" (my 00:23 change, tools and tags as kept numbers): a rule read for the first time registers tools, which empties the kept lists while a row was being filled list by list. Fixed: every answer worked out first (again if the registry changed meanwhile), then the row stored; the stored number is checked against the lists' length. The abort also cost that run its first save.
 15 running.
 LAUNCHES USED: 15 of 20.
+
+## 2026-12-23 06:40 (his time)  THE WHOLE SERIES BUILT AND LOAD-CHECKED (the Arcade Systems session)
+HIS ORDERS: 06:08 "build and compile check, if it loads, quit out and tell me"; 06:22 "we merged GB into GBOVR. environment needs to work without GITD, and GITD ... needs to be rebuilt"; 06:33 "stop loading tactical rig"; 06:33 "yes" (push).
+RESULT: the full set with Avatar loads, no script error (doom2.wad, scripts only: NO MAP WAS RUN). RULE: Tactical Rig is never loaded again in a check; its pack is not rebuilt.
+FIXED TO LOAD: Gadgets pad.zs and swarm.zs (a member and a function, or a constant, of one name). The same slips in Flash and Flare, Visual Rewards, Ballistics, Gun Bonsai VR, Distance Grab and Optimization were found here too; the other session's fixes (above) are the ones kept.
+GUN BONSAI VR IS ONE MOD IN THE SOURCE: Gun Bonsai 0.10.6's files stand in GunBonsaiOffhandVR/ (zscript.txt is its own, zscript.zz-rsq ours). tools/merge_base.py is gone. Its own sprites/ui/.gitignore hides 36 of its sprites: they are added by force.
+ENVIRONMENT IS ONE PACK, with the sky: textures/rsenv/RSTLHDR.png (black) stands in for GITD's canvas, which takes its place in any load order. The FIELD_EXPERIMENTAL file is the same pack.
+GITD (RSQ_GlowInTheDark_FIELD_EXPERIMENTAL) brought up to the source by TextureLights/tools/field/refresh_pack.py (new). Not looked at in the game.
+KNOWN: TextureLights/ built as a pack of its own stops the game (its filter/doom/GLDEFS.rstlmods is of 12-18 and names a canvas that is gone). pk3/RSQ_TextureLights.pk3 left as it was; GITD has Texture Lights inside.

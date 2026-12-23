@@ -8,7 +8,7 @@ class RSQGA_SwarmOut : RSQGA_Out
 	enum EPhase { PH_AIR, PH_OPEN, PH_HOME, PH_WAIT, PH_LIE };
 	int phase, since, homed;
 	Array<Actor> prey;
-	Array<RSQGA_Mite> mites;		// its eight, for the shock that charges them (RSQGA_Handler.Charge)
+	Array<RSQGA_Mite> brood;		// its eight, for the shock that charges them (RSQGA_Handler.Charge)
 
 	Default
 	{
@@ -39,7 +39,7 @@ class RSQGA_SwarmOut : RSQGA_Out
 			let m = RSQGA_Mite(Spawn("RSQGA_Mite", pos, NO_REPLACE));
 			if (!m) { homed++; continue; }
 			m.ball = self; m.target = target; m.no = i;
-			mites.Push(m);
+			brood.Push(m);
 			double a = 360.0 * i / MITES;
 			m.vel = (cos(a) * 9, sin(a) * 9, frandom[RSQGA_Shot](1, 6));
 		}

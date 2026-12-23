@@ -14,8 +14,8 @@ class RSQGA_PadOut : RSQGA_Out
 	const COLUMN = 56.0;				// what is this far over a pad is on it
 	bool shut;
 	RSQGA_PadOut twin;				// the other pad of the same teleporter (weapon.zs Pair)
-	Array<Actor> came;				// who arrived here and has not stepped off yet
-	Array<Actor> seen;				// the missiles that asked to pass over it since the last tic
+	Array<Actor> cameIn;				// who arrived here and has not stepped off yet
+	Array<Actor> askers;				// the missiles that asked to pass over it since the last tic
 	RSQGA_PadCatch catch_;
 	Default
 	{
@@ -82,9 +82,9 @@ class RSQGA_PadOut : RSQGA_Out
 	}
 
 	// ---- THE DOOR -------------------------------------------------------------------------------------------------------------------------------------
-	bool Came(Actor t) { int i = came.Find(t); return i < came.Size(); }
-	void Arrived(Actor t) { if (t && !Came(t)) came.Push(t); }
-	void Seen(Actor m) { int i = seen.Find(m); if (i >= seen.Size()) seen.Push(m); }
+	bool Came(Actor t) { int i = cameIn.Find(t); return i < cameIn.Size(); }
+	void Arrived(Actor t) { if (t && !Came(t)) cameIn.Push(t); }
+	void Seen(Actor m) { int i = askers.Find(m); if (i >= askers.Size()) askers.Push(m); }
 	// on the pad: a walker's middle over it and his feet near it; a missile anywhere in the column over it
 	bool On(Actor t)
 	{
@@ -95,9 +95,9 @@ class RSQGA_PadOut : RSQGA_Out
 	}
 	void Door()
 	{
-		for (int i = came.Size() - 1; i >= 0; i--) { let t = came[i]; if (!t || t.bDestroyed || !On(t)) came.Delete(i); }
+		for (int i = cameIn.Size() - 1; i >= 0; i--) { let t = cameIn[i]; if (!t || t.bDestroyed || !On(t)) cameIn.Delete(i); }
 		if (catch_ && catch_.pos != pos) catch_.SetOrigin(pos, false);		// (a lift took the pad along)
-		if (!twin || twin.bDestroyed || twin.flying) { seen.Clear(); return; }
+		if (!twin || twin.bDestroyed || twin.flying) { askers.Clear(); return; }
 		// asked first, moved after: a move changes what stands in the blocks under the iterator
 		Array<Actor> go;
 		let it = BlockThingsIterator.Create(self, radius + 40);
@@ -113,14 +113,14 @@ class RSQGA_PadOut : RSQGA_Out
 			go.Push(t);
 		}
 		// the missiles that asked to pass: they overlapped the pad then; now only their height is looked at
-		for (int i = 0; i < seen.Size(); i++)
+		for (int i = 0; i < askers.Size(); i++)
 		{
-			let m = seen[i];
+			let m = askers[i];
 			if (!m || m.bDestroyed || !m.bMissile || m.bNOTELEPORT || Came(m)) continue;
 			double dz = m.pos.z - pos.z;
 			if (dz > -m.height && dz < COLUMN) go.Push(m);
 		}
-		seen.Clear();
+		askers.Clear();
 		for (int i = 0; i < go.Size(); i++) if (go[i] && !go[i].bDestroyed && twin && !twin.bDestroyed) Pass(go[i]);
 	}
 	// through: out of the other pad, as it came in
@@ -149,7 +149,7 @@ class RSQGA_PadOut : RSQGA_Out
 		twin.Arrived(t);
 		if (!t.Teleport(to, t.angle, TELF_SOURCEFOG | TELF_DESTFOG | TELF_KEEPORIENTATION)) twin.NotCome(t);
 	}
-	void NotCome(Actor t) { int i = came.Find(t); if (i < came.Size()) came.Delete(i); }
+	void NotCome(Actor t) { int i = cameIn.Find(t); if (i < cameIn.Size()) cameIn.Delete(i); }
 	override void OnDestroy() { if (catch_) catch_.Destroy(); Super.OnDestroy(); }
 	void Spark() { Ring(0x50FF60, 10, 2, 6, 3); A_StartSound("rsqga/go", CHAN_AUTO, CHANF_OVERLAP, 0.5); }
 

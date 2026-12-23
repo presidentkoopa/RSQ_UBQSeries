@@ -66,9 +66,9 @@ class RSQGA_Handler : EventHandler
 		{
 			let sw = h.swarms[i];
 			if (!sw || sw.bDestroyed || sw.phase > RSQGA_SwarmOut.PH_HOME) { h.swarms.Delete(i); continue; }
-			for (int j = 0; j < sw.mites.Size(); j++)
+			for (int j = 0; j < sw.brood.Size(); j++)
 			{
-				let m = sw.mites[j];
+				let m = sw.brood[j];
 				if (!m || m.bDestroyed) continue;
 				Vector3 am = level.Vec3Diff(a, m.pos);
 				double t = 0;
