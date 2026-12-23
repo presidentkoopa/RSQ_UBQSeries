@@ -38,7 +38,7 @@ class RSQAS_Run
 	const STARTWITH = 1; const MOSTHELD = 9;
 	int held, bought;
 	bool woke;                            // he has just used one, and wakes before the stone in the break room (stone.zs)
-	int amb;                              // AMBUSHED! (ambush.zs): 0 not yet on this route, 1 he is in it, 2 it is behind him
+	int amb;                              // a random hallway (ambush.zs): 0 not yet on this route, 1 he is in it, 2 it is behind him
 	// THE HIDDEN PATH (secret.zs): what he found on the map just left (1 every secret, 2 its secret exit); is the wall down; is he on one of its maps, or was
 	// just now; which of them is next; and the maps
 	int found, hNext;

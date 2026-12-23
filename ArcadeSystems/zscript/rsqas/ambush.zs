@@ -1,4 +1,5 @@
-// RSQ_ArcadeSystems -- AMBUSHED! (owner 2026-12-23 12:50: "is there a way we could intrpduice random events when we think we're going to a level? like, AMBUSHED!
+// RSQ_ArcadeSystems -- RANDOM HALLWAYS, AND THE FIRST OF THEM: THE WAVE FIGHT (13:38: "why would it say ambushed when it's supposed to be the first example of a random
+// hallway?": so it has no name of its own on show, only WARNING; the next ones go into HALLWAYS below). (owner 2026-12-23 12:50: "is there a way we could intrpduice random events when we think we're going to a level? like, AMBUSHED!
 // or something, and this red hallway and this warning appears? there's a fight with some high tier CH monsters mixed with BD XMVE, maybe like a wave thing where we
 // can use Gadgets lkikw turrets and temp shields to fight off waves! like the ant lion fight from Episode 2 in half life. a center circular chamber with waist high
 // cover some elevation and grapple ledges and broadcasted drops in of gadets, health, while countdowns of enemies happen, we scale the attack based on the danger
@@ -8,7 +9,7 @@
 // first map, once a route at most, never on the hidden path). The card (run.zs) says he is playing the map he chose, and `amb`: 0 not yet, 1 he is here, 2 it is behind
 // him. So he goes on to that map from here; a fall here is a fall on the route (continue.zs OnRoute), and the break room, whatever brought him back to it, makes a 1 a 2.
 // THE MAP is maps/RSQAMB.wad (tools/arcade/mkambush.py: its numbers are here too, and the sector tags).
-// THE HALL: it goes dark ahead of him, the way back shuts, WARNING, AMBUSHED!, and its light comes back with the way into the chamber.
+// THE HALL: it goes dark ahead of him, the way back shuts, WARNING, and its light comes back with the way into the chamber.
 // THE FIGHT: 15 seconds, then four waves, 12 seconds between them. The number over the middle, and over every gate, is white for the seconds left, red for the enemies
 // left. The gates a wave comes by glow for the last seconds before it.
 // WHO COMES: the families of RSQ Monsters at a high tier (asked by name for "set.class"), and Brutal Doom XMVE's by class name; without XMVE the game's own.
@@ -20,6 +21,8 @@ class RSQAS_AmbushDark : RSQAS_Dark { Default { +NOSAVEGAME } }
 class RSQAS_Ambush : RSQAS_StageCard
 {
 	const MAP = "RSQAMB";
+	// every random hallway there is: one of these comes when one is due. Each is a map whose script sends him on as Leave() does here
+	static String Hallway() { static const String HALLWAYS[] = { "RSQAMB" }; return HALLWAYS[Random[rsqashall](0, HALLWAYS.Size() - 1)]; }
 	const RIM = 700.0;                  // from the middle to a wall
 	const HALLB = 32.0;                 // a hall's first rib, from the chamber's wall
 	const BAYW = 96.0;
@@ -606,7 +609,7 @@ class RSQAS_Ambush : RSQAS_StageCard
 		level.ChangeLevel(m, 0, CHANGELEVEL_NOINTERMISSION);
 	}
 
-	// ---- WARNING, then AMBUSHED!: the stage card's pieces, across the hall ahead of him
+	// ---- WARNING: the stage card's pieces, across the hall ahead of him
 	void Words(String s, int hold)
 	{
 		TakeAway();
@@ -635,9 +638,8 @@ class RSQAS_Ambush : RSQAS_StageCard
 				for (int i = 0; i < MAXPLAYERS; i++) if (playeringame[i] && players[i].mo && players[i].mo.pos.y < STARTY + 20) away = false;
 				if (away) doorWant[6] = 0;
 			}
-			if (t == 104) Words("WARNING", 78);
-			if (t == 204) Words("AMBUSHED!", 98);
-			if (t >= 326) { act = WALKING; since = t; doorWant[7] = 1; }
+			if (t == 104) Words("WARNING", 98);
+			if (t >= 226) { act = WALKING; since = t; doorWant[7] = 1; }
 		}
 		else if (act == WALKING)
 		{

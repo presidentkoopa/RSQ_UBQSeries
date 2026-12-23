@@ -172,8 +172,8 @@ map RSQAR12 "Route Room"
 	allowcrouch
 }
 
-// AMBUSHED! (tools/arcade/mkambush.py, zscript/rsqas/ambush.zs): the room sends him here now and then, and it sends him on.
-map RSQAMB "AMBUSHED!"
+// THE FIRST RANDOM HALLWAY (tools/arcade/mkambush.py, zscript/rsqas/ambush.zs): the room sends him here now and then, and it sends him on.
+map RSQAMB "WARNING"
 {
 	cluster = 0
 	next = RSQAR00

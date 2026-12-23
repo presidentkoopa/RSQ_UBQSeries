@@ -3,7 +3,7 @@
 middle in sequence, then music, our splash screen, then main menu"). Every 8 by 8 square holds a piece of our own game in the wrong place and the wrong colors: the small letters
 (RQCW), the colored monsters (MonsterRecolour). 13:26: "i expected a cacophony of noise and static and
 letters appearing in different places, i don't care if it's a comfort risk". So: sixteen wild pictures, a new one every tic, RQSCR00..15 (static in streaks, scrambles, letters of every size,
-sprites torn across). RQBADGE: our own badge for the page after the check sum. And sounds/rsqas/room/scramble.ogg.
+sprites torn across). And sounds/rsqas/room/scramble.ogg.
   python3 tools/arcade/bootscreen.py [preview.gif]"""
 import os,sys,numpy as np
 from PIL import Image
@@ -53,21 +53,6 @@ def wild(f):
 def save(a,n): Image.fromarray(a).resize((PW*2,PH*2),0).quantize(48,dither=0).save(G+'title/'+n+'.png',optimize=True)
 W8=[wild(f) for f in range(16)]
 for f,a in enumerate(W8): save(a,'RQSCR%02d'%f)
-# ---- OUR OWN BADGE. (His picture, 13:27, is the FBI's page. Its seal is not free to use: 18 USC 701 and 709. The line under it is.) Black and gold, eight points, a horned skull
-S=160; yy,xx=np.mgrid[0:S,0:S]-(S-1)/2; r=np.hypot(xx,yy); th=np.arctan2(yy,xx); A=np.zeros((S,S,4),np.uint8); gd=[(255,206,64),(214,140,30),(140,82,16)]
-star=78-9*np.abs(((th/(np.pi/8))%2)-1); lit=((xx*-.6+yy*-.8)/np.maximum(r,1)); 
-for lo,hi,fn in ((62,99,lambda:np.where(lit>.25,0,np.where(lit>-.35,1,2))),):
-    m=(r<star)&(r>=lo); k=fn(); 
-    for i in range(3): A[m&(k==i)]=(*gd[i],255)
-A[r<63]=(10,9,16,255); A[(r<63)&(r>=60)]=(*gd[0],255); A[(r<47)&(r>=45.5)]=(*gd[1],255)
-for i in range(16):
-    a=i*np.pi/8; cx,cy=53.2*np.cos(a),53.2*np.sin(a); d=np.abs(xx-cx)+np.abs(yy-cy); A[d<(4 if i%2==0 else 2.2)]=(*(gd[0] if i%2==0 else (226,40,36)),255)
-SK=["..x................x..",".xx................xx.",".xx................xx.",".xxx....xxxxxx....xxx.",".xxxx.xxxxxxxxxx.xxxx.","..xxxxxxxxxxxxxxxxxx..","...xxxxxxxxxxxxxxxx...","....xxxxxxxxxxxxxx....","....xxxxxxxxxxxxxx....","....x...xxxxxx...x....","....x....xxxx....x....","....x.r..xxxx..r.x....","....xx...xxxx...xx....","....xxxxxx..xxxxxx....",".....xxxxx..xxxxx.....","......xxxxxxxxxx......",".......x.xx.xx.x......",".......x.xx.xx.x......","........xxxxxxx......."]
-k=3; oy=int(S/2-len(SK)*k/2)-1; ox=int(S/2-11*k)
-for j,l in enumerate(SK):
-    for i,ch in enumerate(l):
-        if ch!='.': A[oy+j*k:oy+j*k+k,ox+i*k:ox+i*k+k]=(*((232,224,200) if ch=='x' and i<13 else (176,160,128) if ch=='x' else (255,48,36)),255)
-Image.fromarray(A).resize((S*2,S*2),0).save(G+'title/RQBADGE.png',optimize=True)
 # ---- THE NOISE: hiss, a stuck counter, chirps out of the wrong place, all through a six-bit converter
 import subprocess
 SR=22050; n=int(SR*1.43); t=np.arange(n)/SR; s=np.zeros(n); i=0

@@ -3,9 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Arcade Systems: random hallways, eight save slots, the poster wall (your words, 12:50, 12:58 and 13:38; loads clean, not run)
+
+- **Random hallways.** About one time in five (its own row in the options), a hallway leads somewhere else first. The first of them: WARNING, a red hall, then a round chamber with cover, ledges and six gates; 15 seconds, four waves sized to the map you chose, gadgets, health and ammo dropped in; then on to your map with 150 gold and more. RSQ Miniboss keeps its Bosses out of it: use both new packs.
+- **Memory card:** slap it and eight slots open beside it. Slap an empty one to save, hold a hand on a full one to write over it, pull one out to load it. Real saves, no menu.
+- **The route map** is a wall of fifteen posters, each made on the spot from the map itself. The bestiary's binder moved to the south end of that wall.
+
 ## 2026-12-23 RSQ Arcade Systems: the start (your words, 13:14 to 13:28; loads clean, not run)
 
-- Switched on: a second and a half of static, scrambled pieces of our own game and letters all over, with the noise to go with it; black, three dots one after another; then the music starts and the check sum page comes up (its numbers are true sums of the maps you have loaded, its first date is now), then WINNERS DON'T USE DRUGS under a badge of our own (the FBI's seal is protected by law, the line is not), black, our splash, the main menu. A press skips it. Once a session.
+- Switched on: a second and a half of static, scrambled pieces of our own game and letters all over, with the noise to go with it; black, three dots one after another; then the music starts and the check sum page comes up (its numbers are true sums of the maps you have loaded, its first date is now); black, our splash, the main menu. A press skips it. Once a session.
+- A page of your own after the check sum: put a picture at `graphics/rsqas/title/RQPAGE.png` in any pack loaded after this one. No picture, no page.
 
 ## 2026-12-23 RSQ Arcade Systems: pool, shot for shot; RSQ Grenade, RSQ Miniboss: the last white-maker effects (your words, 12:01 and 12:05; the shots run on the rig)
 

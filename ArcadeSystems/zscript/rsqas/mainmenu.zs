@@ -49,7 +49,9 @@ class RSQAS_MainMenu : ListMenu
 	// board's check sum; 13:26: "i expected a cacophony of noise and static and letters appearing in different places"). Its clock is the session's (title.zs), since its first
 	// tics come before this menu is up.
 	const NOISE = 50; const DOTGAP = 14; const DOTS_END = NOISE + 56;		// the noise; from one dot to the next; and where the dots end and the song begins
-	const SUM_END = DOTS_END + 105; const BADGE_END = SUM_END + 105; const SPLASH = BADGE_END + 18;		// the check sum, the badge, the black, the splash
+	const SUM_END = DOTS_END + 105; const PAGE_END = SUM_END + 105; const SPLASH = PAGE_END + 18;		// the check sum, his own page, the black, the splash
+	// HIS OWN PAGE (13:39: "i'll do it my fucking self"): graphics/rsqas/title/RQPAGE.png in any pack loaded after this one is shown on black after the check sum. No file, no page
+	const PAGE = "graphics/rsqas/title/RQPAGE.png";
 	const BOOT_END = SPLASH + 120;	// tics till the splash has stood
 	const BOOT_FADE = 14;	// and the tics it takes to go
 
@@ -135,6 +137,7 @@ class RSQAS_MainMenu : ListMenu
 		Super.Ticker();
 		age++;
 		idle++;
+		if (boot && age == SUM_END && !TexMan.CheckForTexture(PAGE, TexMan.Type_Any).IsValid()) age = PAGE_END;
 		if (boot && session) { if (age >= DOTS_END) session.song = true; }
 		if (boot || gamestate != GS_TITLELEVEL) idle = 0;
 		if (idle > 10) wasDemo = false;
@@ -287,14 +290,15 @@ class RSQAS_MainMenu : ListMenu
 			Color blue = Color(255, 110, 110, 235);
 			Old(now.MakeUpper(), 34, 806, 22, blue); Old("DEC.10(FRI)00:00", 414, 806, 22, blue);		// (now; and the day Doom came out, 1993)
 		}
-		else if (t < BADGE_END)
+		else if (t < PAGE_END)
 		{
-			// his picture is the FBI's page (13:27). Its seal is not free to use (18 USC 701, 709); the line is. So: our own badge
-			double a = clamp((t - SUM_END) / 8.0, 0, 1) * clamp((BADGE_END - t) / 8.0, 0, 1);
-			let tx = TexMan.CheckForTexture("graphics/rsqas/title/RQBADGE.png", TexMan.Type_Any);
-			if (tx.IsValid()) Screen.DrawTexture(tx, false, 200, 120, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, 400.0, DTA_DestHeightF, 400.0, DTA_Alpha, a);
-			String s = "WINNERS DON'T USE DRUGS";
-			if (a > 0.6) { Old(s, 400 - s.Length() * 15.0, 610, 30, Color(255, 255, 206, 64)); Old("RS DOOM SERIES", 400 - 14 * 10.0, 680, 20, Color(255, 214, 140, 30)); }
+			let tx = TexMan.CheckForTexture(PAGE, TexMan.Type_Any);
+			if (tx.IsValid())
+			{
+				Vector2 sz = TexMan.GetScaledSize(tx);
+				double k = min(w * 0.8 / max(sz.x, 1), h * 0.8 / max(sz.y, 1)), a = clamp((t - SUM_END) / 8.0, 0, 1) * clamp((PAGE_END - t) / 8.0, 0, 1);
+				Screen.DrawTexture(tx, false, (w - sz.x * k) / 2, (h - sz.y * k) / 2, DTA_DestWidthF, sz.x * k, DTA_DestHeightF, sz.y * k, DTA_TopLeft, true, DTA_Alpha, a);
+			}
 		}
 		return true;
 	}

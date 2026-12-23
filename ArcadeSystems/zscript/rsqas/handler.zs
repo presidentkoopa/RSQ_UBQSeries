@@ -499,7 +499,7 @@ class RSQAS_Handler : EventHandler
 		if (loaded && run && run.valid) run.Save();
 		run = RSQAS_Run.Load();
 		leaving = false; secretExit = false;
-		if (RSQAS_Ambush.Here())                            // AMBUSHED! on the way to the map he chose (ambush.zs): every way out leads on to it
+		if (RSQAS_Ambush.Here())                            // a random hallway on the way to the map he chose (ambush.zs): every way out leads on to it
 		{
 			if (run.valid && run.amb == 1 && run.state == RSQAS_Run.PLAYING) { level.NextMap = run.Current(); level.NextSecretMap = run.Current(); }
 			else run = null;
@@ -658,7 +658,7 @@ class RSQAS_Handler : EventHandler
 		int fl = CHANGELEVEL_NOINTERMISSION;
 		let ps = CVar.FindCVar("rsqas_pistolstart");
 		if (ps && ps.GetBool()) fl |= CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH;
-		if (!resume && RSQAS_Ambush.Due(run)) { run.amb = 1; run.Save(); m = RSQAS_Ambush.MAP; }
+		if (!resume && RSQAS_Ambush.Due(run)) { run.amb = 1; run.Save(); m = RSQAS_Ambush.Hallway(); }
 		Console.Printf("RSQAS room sends you to %s (stage %d of %d, %s)", m, run.row + 1, RSQAS_Run.ROWS, right ? "right" : "left");
 		level.ChangeLevel(m, 0, fl);
 	}
