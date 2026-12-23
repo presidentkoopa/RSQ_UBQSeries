@@ -1,0 +1,80 @@
+version "4.14"
+// RSQ Companion: the walker. TEST ONLY, never ships.
+// Nobody walks a map on the rig, so this moves the PLAYER's own pawn: straight ahead by velocity, sliding along walls as a
+// player does, using whatever it bumps into as a player would, turning when it is stopped and now and then for no reason.
+// It is a monkey, not a route: it is there to lay a real trail over real geometry for the marine to keep up with.
+
+class RSQCO_Walk : EventHandler
+{
+	double heading;
+	int turnIn, stuck;
+	Vector3 last;
+	bool begun;
+	double total;
+	int uses, jumps, seen;
+	Array<int> been;
+
+	override void WorldTick()
+	{
+		PlayerPawn pmo = null;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (playeringame[i] && players[i].mo != null) { pmo = players[i].mo; break; }
+		}
+		if (pmo == null || pmo.health <= 0 || level.maptime < 20) return;
+		if (!begun)
+		{
+			begun = true;
+			heading = pmo.angle;
+			last = pmo.pos;
+			turnIn = 105;
+			been.Resize(level.Sectors.Size());
+		}
+		double moved = (pmo.pos.xy - last.xy).Length();
+		last = pmo.pos;
+		if (moved > 64.0) jumps++; else total += moved;
+		int sn = pmo.CurSector != null ? pmo.CurSector.sectornum : -1;
+		if (sn >= 0 && sn < been.Size() && been[sn] == 0) { been[sn] = 1; seen++; }
+
+		if (moved < 1.0) stuck++; else stuck = 0;
+
+		// press Use on what is in front, as a player would: every 6 tics, a knee-high look 56 units ahead
+		if ((level.maptime % 6) == 0)
+		{
+			FLineTraceData d;
+			pmo.LineTrace(heading, 56.0, 0, TRF_THRUACTORS, 24.0, 0, 0, d);
+			if (d.HitType == TRACE_HitWall && d.HitLine != null && d.HitLine.special != 0 && d.HitLine.Activate(pmo, d.LineSide, SPAC_Use)) uses++;
+		}
+
+		// a new heading when stopped, and now and then: of eight ways, the one with the most room, and more so if it
+		// ends somewhere not yet walked
+		if (stuck >= 6 || --turnIn <= 0)
+		{
+			double best = -1000000.0, bestA = heading;
+			for (int k = 0; k < 8; k++)
+			{
+				double a = heading + 45.0 * k + frandom[rsqcowalk](-15.0, 15.0);
+				FLineTraceData d;
+				pmo.LineTrace(a, 640.0, 0, TRF_THRUACTORS, 24.0, 0, 0, d);
+				double room = d.Distance;
+				Vector2 end = pmo.pos.xy + (cos(a), sin(a)) * max(0.0, room - 24.0);
+				Sector es = level.PointInSector(end);
+				double score = room + frandom[rsqcowalk](0.0, 120.0);
+				if (es != null && es.sectornum < been.Size() && been[es.sectornum] == 0) score += 500.0;
+				if (k == 4) score -= 250.0;        // not straight back, unless it is the only way
+				if (stuck >= 6 && k == 0) score -= 400.0;
+				if (score > best) { best = score; bestA = a; }
+			}
+			heading = bestA;
+			stuck = 0;
+			turnIn = random[rsqcowalk](70, 210);
+		}
+		pmo.angle = heading;
+		pmo.vel.xy = (cos(heading), sin(heading)) * 10.0;
+
+		if ((level.maptime % 350) == 0)
+		{
+			Console.Printf("RSQCO WALK %s secs %d walked %.0f sectors %d of %d used %d jumps %d", level.MapName, level.maptime / 35, total, seen, been.Size(), uses, jumps);
+		}
+	}
+}

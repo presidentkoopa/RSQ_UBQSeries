@@ -1,0 +1,234 @@
+// RSQ_Companion -- the handler: the player's trail, exactly one marine, the line guard, the log.
+//
+// THE TRAIL is the floor the whole thing stands on. The player walked it with the box and the rules the marine moves by,
+// so the marine fits wherever a crumb is. It needs nothing from the map, so it works on every map.
+//
+// NOTHING HERE IS REBUILT IN WorldLoaded: a map handler gets no WorldLoaded on a game load (survey 23 5.2). The trail is
+// transient and starts again by itself when it is found empty; the marine is looked for whenever the pointer is empty.
+
+class RSQCO_Handler : EventHandler
+{
+	enum ECrumb
+	{
+		CR_WALK,
+		CR_JUMP         // he arrived here in one tic from somewhere else: a teleporter, a script
+	};
+
+	const CAP = 400;            // crumbs kept
+	const STEP = 24.0;          // a crumb every this far
+	const JUMP = 64.0;          // further than this in one tic is not walking (RSQ Avatar's own figure, rsqav/handler.zs)
+
+	RSQCO_Marine marine;
+	int lookTic;
+
+	// the trail: parallel arrays, because a dynamic array cannot hold vectors (survey 14 6.2). tbase counts what was trimmed.
+	transient Array<double> tx, ty, tz;
+	transient Array<int> tk, tl;
+	transient int tbase;
+	transient int serial;
+	transient Vector3 prevP;
+	transient bool hasPrev;
+	transient int pendingLine;
+	transient bool pendingSet;
+	transient double fast;      // the fastest he has stepped lately, units a tic: the marine's speed is set from it
+	transient CVar cvOn, cvDebug;
+	transient int cuts, vetoes;
+	transient bool saidMap;
+
+	static PlayerPawn Leader()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (playeringame[i] && players[i].mo != null) return players[i].mo;
+		}
+		return null;
+	}
+
+	bool On()
+	{
+		if (cvOn == null) cvOn = CVar.FindCVar("rsqco_on");
+		return cvOn == null || cvOn.GetBool();
+	}
+
+	bool Debug()
+	{
+		if (cvDebug == null) cvDebug = CVar.FindCVar("rsqco_debug");
+		return cvDebug != null && cvDebug.GetBool();
+	}
+
+	int Newest()
+	{
+		return tbase + tx.Size() - 1;
+	}
+
+	// ------------------------------------------------------------------------------------------------ the trail
+
+	private void Push(Vector3 p, int kind)
+	{
+		if (tx.Size() == 0 && serial == 0) serial = level.maptime * 2 + 1;
+		tx.Push(p.x); ty.Push(p.y); tz.Push(p.z);
+		tk.Push(kind);
+		tl.Push(pendingSet ? pendingLine : -1);
+		pendingSet = false;
+		if (tx.Size() > CAP)
+		{
+			int drop = CAP / 4;
+			tx.Delete(0, drop); ty.Delete(0, drop); tz.Delete(0, drop); tk.Delete(0, drop); tl.Delete(0, drop);
+			tbase += drop;
+		}
+	}
+
+	// He has come back to where he was: the loop between is not a way anywhere. Cut it, unless the marine is inside it,
+	// or a jump or a used line is.
+	private void CutLoop()
+	{
+		int n = tx.Size();
+		if (n < 12) return;
+		int last = n - 1;
+		int from = max(0, n - 200);
+		int floorI = marine != null ? marine.at - tbase : 0;
+		for (int j = last - 8; j >= from; j--)
+		{
+			if (j < floorI) break;
+			if (tk[j] != CR_WALK || tl[j] >= 0) break;
+			double dx = tx[j] - tx[last], dy = ty[j] - ty[last];
+			if (dx * dx + dy * dy > 20.0 * 20.0 || abs(tz[j] - tz[last]) > 24.0) continue;
+			bool clean = true;
+			for (int k = j + 1; k <= last; k++)
+			{
+				if (tk[k] != CR_WALK || tl[k] >= 0) { clean = false; break; }
+			}
+			if (!clean) return;
+			int gone = last - j;
+			tx.Delete(j + 1, gone); ty.Delete(j + 1, gone); tz.Delete(j + 1, gone); tk.Delete(j + 1, gone); tl.Delete(j + 1, gone);
+			cuts++;
+			return;
+		}
+	}
+
+	private void Record(PlayerPawn pmo)
+	{
+		Vector3 p = pmo.pos;
+		if (!hasPrev)
+		{
+			hasPrev = true; prevP = p;
+			Push(p, CR_WALK);
+			return;
+		}
+		double stride = (p.xy - prevP.xy).Length();       // (not "step": ZScript names ignore case, and STEP is the constant above)
+		prevP = p;
+		if (stride > JUMP)
+		{
+			Push(p, CR_JUMP);
+			return;
+		}
+		fast = max(fast * 0.985, stride);
+		int n = tx.Size();
+		if (n == 0) { Push(p, CR_WALK); return; }
+		double dx = p.x - tx[n - 1], dy = p.y - ty[n - 1];
+		if (dx * dx + dy * dy >= STEP * STEP)
+		{
+			Push(p, CR_WALK);
+			CutLoop();
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------------ lines
+
+	// what HE used goes on his next crumb, so the marine can do there what he did
+	override void WorldLineActivated(WorldEvent e)
+	{
+		if (e.Thing == null || e.ActivatedLine == null) return;
+		if (e.Thing.player != null && e.Thing == Leader())
+		{
+			pendingLine = e.ActivatedLine.Index();
+			pendingSet = true;
+		}
+	}
+
+	// THE GUARD. The engine lets any walker work some lines by crossing them, whatever its flags (rig, N9). The marine may
+	// cross a teleporter or a walk-over lift that repeats, as a monster may. Anything else it touches does not happen.
+	override void WorldLinePreActivated(WorldEvent e)
+	{
+		if (e.Thing == null || e.ActivatedLine == null || !(e.Thing is "RSQCO_Marine")) return;
+		int fam = RSQCO_Lines.Family(e.ActivatedLine);
+		bool ok = (fam == RSQCO_Lines.FAM_TELE || fam == RSQCO_Lines.FAM_LIFT) && RSQCO_Lines.Repeats(e.ActivatedLine);
+		if (!ok)
+		{
+			e.ShouldActivate = false;
+			vetoes++;
+			if (Debug()) Console.Printf("RSQCO GUARD line %d special %d refused", e.ActivatedLine.Index(), e.ActivatedLine.special);
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------------ exactly one
+
+	private void Ensure(PlayerPawn pmo)
+	{
+		let it = ThinkerIterator.Create("RSQCO_Marine");
+		RSQCO_Marine m;
+		int n = 0;
+		while ((m = RSQCO_Marine(it.Next())) != null && n < 64)
+		{
+			n++;
+			if (marine == null) marine = m;
+			else if (m != marine) m.Destroy();
+		}
+		if (marine != null || pmo.health <= 0) return;
+		marine = RSQCO_Marine(Actor.Spawn("RSQCO_Marine", pmo.pos));
+		if (marine == null) return;
+		marine.leader = pmo;
+		marine.hand = self;
+		marine.angle = pmo.angle;
+		marine.PlaceNear(pmo.pos, pmo.angle);
+		marine.SpawnTeleportFog(marine.pos, false, false);
+		if (Debug()) Console.Printf("RSQCO SPAWN tic %d at %.0f %.0f %.0f", level.maptime, marine.pos.x, marine.pos.y, marine.pos.z);
+	}
+
+	void Totals(String word)
+	{
+		if (marine == null) { Console.Printf("RSQCO %s %s secs %d no marine", word, level.MapName, level.maptime / 35); return; }
+		Console.Printf("RSQCO %s %s secs %d rung2 %d rung4 %d jumps %d rung5 %d maxgap %.0f crumbs %d cuts %d guard %d fast %.1f",
+			word, level.MapName, level.maptime / 35, marine.nUse, marine.nTrail, marine.nJump, marine.nCatch, marine.maxGap,
+			Newest() + 1, cuts, vetoes, fast);
+	}
+
+	override void WorldTick()
+	{
+		let pmo = Leader();
+		if (pmo == null) return;
+		bool on = On();
+		if (Debug() && !saidMap)
+		{
+			saidMap = true;
+			Console.Printf("RSQCO MAP %s lines %d sectors %d", level.MapName, level.Lines.Size(), level.Sectors.Size());
+		}
+
+		Record(pmo);
+
+		if (marine == null)
+		{
+			if (on && level.maptime >= lookTic)
+			{
+				lookTic = level.maptime + 35;
+				Ensure(pmo);
+			}
+		}
+		else if (!on)
+		{
+			marine.Destroy();
+			marine = null;
+		}
+		else
+		{
+			marine.leader = pmo;
+		}
+
+		if (Debug() && level.maptime > 0 && (level.maptime % 350) == 0) Totals("STAT");
+	}
+
+	override void WorldUnloaded(WorldEvent e)
+	{
+		if (Debug()) Totals("END");
+	}
+}

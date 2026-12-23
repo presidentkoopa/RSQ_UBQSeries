@@ -1,0 +1,8 @@
+version "4.14"
+// RSQ_Companion -- a second marine for stock QuestZDoom 17.3 (ZScript 4.14). No engine changes, no other mod needed.
+// STAGE 1: it follows. It does not fight, lead or go DOWN yet (HANDOFF.md).
+// The research and the build brief: RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md, COMPANION_HANDOFF.md.
+
+#include "zscript/rsqco/lines.zs"     // RSQCO_Lines: what family a line's special is, its lock, the sector it works
+#include "zscript/rsqco/marine.zs"    // RSQCO_Marine: the actor, its mover, the ladder, the one place a line is ever used
+#include "zscript/rsqco/handler.zs"   // RSQCO_Handler: the player's trail, exactly one marine, the line guard, the log

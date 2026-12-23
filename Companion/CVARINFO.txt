@@ -1,0 +1,3 @@
+// RSQ Companion
+server bool rsqco_on = true;       // Companion: a second marine follows you
+server bool rsqco_debug = false;   // Test and Debug: RSQCO lines in the console (map, each rung of the ladder, totals)
