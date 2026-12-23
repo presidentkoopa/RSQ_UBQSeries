@@ -26,7 +26,15 @@
 //   - A plain hitscan (no projectile: BD22 VR's Hitscan mode, any other player hitscan) rolls when the hit lands. Nothing
 //     flies to colour; the crit still shows mk's impact FX. A melee hitscan (LAF_ISMELEEATTACK: fists, saws, kicks) is
 //     not a shot and never rolls.
-//   - MONSTERS NEVER CRIT THE PLAYER: only a player's blow is ever looked at, and only monsters carry the items.
+//   - MONSTERS NEVER CRIT THE PLAYER: only a player's blow is ever looked at, and only a monster can be hit by one.
+//
+// JUDGED ON THE PLAYER'S SIDE (2026-12-22, design/codereads/Score.md step 1, the owner's call 1: yes). Every monster
+// carried two items for this from its spawn (RS_ScoreCritBrain to judge each blow, RS_ScoreCritController for the stun),
+// and the engine calls every item of every monster every tic. Now the blow is judged where it is dealt: the player's
+// RS_ScoreTracker hears every blow he deals (ModifyDamage, active) and asks RS_ScoreCritHandler.Blow. A monster carries
+// RS_ScoreCritController only from a stun to the end of that stun's cooldown, and nothing else. What changes with it:
+// the crit's factor is applied with the player's other damage items, BEFORE the monster's own protection items, not
+// after them (for a monster without protection items, the same number).
 //
 // WHAT A CRIT DOES WHEN IT LANDS: Mikk-'s CRITICAL SHOTS (mk-crits), its critical hit, ported (one path, Land, below).
 // His damage factor (rs_score_crit_factor), his 50-tic stun (Pain state, held), his FX at the blow, his sound from the
@@ -82,150 +90,14 @@ class RS_ScoreCritRolled : Inventory
 	}
 }
 
+// A SAVE MAY HOLD IT (2026-12-22): every monster carried one until crits were judged on the player's side (see the top).
+// It does nothing, and one found on a monster of an old save takes itself off.
 class RS_ScoreCritBrain : Inventory
 {
-	// his csh_sounds / csh_visualFX, in his order (the menu's RSQSC_CritSounds / RSQSC_CritFX numbers)
-	static const String CRIT_SOUNDS[] =
+	override void Tick()
 	{
-		"",
-		"rs_score_crit/mmz/clash",
-		"rs_score_crit/cod/hitmark",
-		"rs_score_crit/dks/dink",
-		"rs_score_crit/dks/kill1",
-		"rs_score_crit/dks/kill2",
-		"rs_score_crit/dks/meat",
-		"rs_score_crit/tf2/crit",
-		"rs_score_crit/tf2/rec",
-		"rs_score_crit/tf2/mini",
-		"rs_score_crit/csz/headshot",
-		"rs_score_crit/csg/helmet",
-		"rs_score_crit/csg/headshot",
-		"rs_score_crit/re1/slash",
-		"rs_score_crit/re1/pop",
-		"rs_score_crit/nmc/cutbody",
-		"rs_score_crit/htd/splat"
-	};
-
-	static const String CRIT_FX[] =
-	{
-		"",
-		"RS_ScoreCritFX_SmallBloodSplatter",
-		"RS_ScoreCritFX_LargeBloodSplatter",
-		"RS_ScoreCritFX_SharpBlueFlash",
-		"RS_ScoreCritFX_RoundRedFlash",
-		"RS_ScoreCritFX_RoundBlueRedFlash",
-		"RS_ScoreCritFX_BloodSplat",
-		"RS_ScoreCritFX_TF2Crit"
-	};
-
-	// Every blow on this monster passes here first (the handler gives the controller, then this: this is ahead of it in
-	// the monster's inventory, so the controller sees what this decided).
-	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
-	{
-		if (!passive) return;
-
-		Actor monster = owner;
-		if (!monster || !source || !source.player) return;   // a player's blow only: monsters never crit
-		if (!rs_score_crit_enabled || damageType == 'critical') return;
-
-		let h = RS_ScoreCritHandler.Get();
-		if (!h) return;
-
-		// ONE BLOW, ONE CRIT. A blow can reach this monster more than once in a tic through the same inflictor: Score's
-		// head-shot damage (head.zs DealPending: the same puff or missile, type 'Head', sized from the blow already
-		// multiplied), a crit rocket's hit and then its explosion. The first is judged; the rest pass as they are: no
-		// second roll, sound, FX, stun or multiplier.
-		if (h.Judged(monster, inflictor) >= 0) return;
-
-		String how = h.CritBlow(inflictor, source, flags);
-		h.Judge(monster, inflictor, how != "");
-		if (how == "") return;
-
-		newdamage = Land(monster, damage, inflictor, source, how);
-	}
-
-	// MK'S CRIT, the one path every crit takes: the stun, the FX, the sound, the damage, the ledger's "crit". Returns the
-	// blow's new damage.
-	int Land(Actor monster, int damage, Actor inflictor, Actor src, String how)
-	{
-		let info = RS_ScoreCritController(monster.FindInventory("RS_ScoreCritController"));
-
-		// what the FX, the sound and the log need, read BEFORE the stun's state change
-		Vector3 at = monster.pos + (0, 0, monster.height * 0.5);
-		if (inflictor) at = inflictor.pos;
-		TranslationID btrans = monster.BloodTranslation;   // a TranslationID under version 4.14 (his 4.3 read an int)
-		String mname = monster.GetClassName();
-		String iname = "nothing";
-		if (inflictor) iname = inflictor.GetClassName();
-
-		bool wasStunned = info && info.isStunned;
-		bool toPain = false;
-		// 2026-12-12 code read: the stun chained. Every pellet and round rolls (15 %, up to 40 % with Crit Boost), so a
-		// shotgun or a minigun put a new 50-tic stun on the tic after the last one ended and a Cyberdemon or a Boss
-		// stood in its Pain frame the whole fight (mk-crits' 10-tic attack window had kept it rare; "Random only" took
-		// it away). The stun per crit stays as the README has it; after a stun ends the monster cannot be stunned again
-		// for STUN_COOLDOWN tics, and bosses get a short flinch or none (RS_ScoreCritController.StunLen). A crit in the
-		// cooldown, or on a monster with no stun, still lands its damage, FX, sound and ledger "crit".
-		int stunLen = info ? info.StunLen() : 0;
-		bool cooling = info && !wasStunned && level.maptime < info.stunReadyTic;
-		if (info && !wasStunned && !cooling && stunLen > 0)
-		{
-			toPain = info.InitStun(stunLen);
-
-			// [crash fix] the state change may have ended the monster (and this item with it): touch nothing of it then
-			if (!monster || monster.bDestroyed || !info || info.bDestroyed)
-			{
-				if (RS_ScoreCritHandler.DebugOn())
-					Console.Printf("RS_Score crit: %s ended by its Pain state on the crit; nothing more done", mname);
-				return damage;
-			}
-		}
-
-		// the critical blow itself is never also multiplied by the stunned factor (the controller reads this)
-		monster.GiveInventory("RS_ScoreCritJustStunned", 1);
-
-		int eff = rs_score_crit_effect;
-		String fxName = "none";
-		if (eff > 0 && eff < CRIT_FX.Size())
-		{
-			class<Actor> fxc = (class<Actor>)(CRIT_FX[eff]);
-			let hitfx = fxc ? Actor.Spawn(fxc, at) : null;
-			if (hitfx)
-			{
-				fxName = hitfx.GetClassName();
-				if (eff <= 2 || eff == 6) hitfx.translation = btrans;
-			}
-		}
-
-		int snd = rs_score_crit_sound;
-		String sndName = "none";
-		if (src && snd > 0 && snd < CRIT_SOUNDS.Size())
-		{
-			src.A_StartSound(CRIT_SOUNDS[snd], 99, 0, rs_score_crit_vol);
-			sndName = CRIT_SOUNDS[snd];
-		}
-
-		int newdamage = int(damage * rs_score_crit_factor);
-
-		// Score: the ledger's "crit" tag on this blow (taken by the blow's own entry, this tic)
-		if (src && src.player)
-		{
-			let led = RS_ComboLedger.Get();
-			int pn = src.PlayerNumber();
-			if (led && monster && pn >= 0 && pn < MAXPLAYERS)
-			{
-				led.Poll(monster, pn);
-				led.Touch(monster, pn, "crit", level.maptime);
-			}
-		}
-
-		if (RS_ScoreCritHandler.DebugOn())
-			Console.Printf("RS_Score crit: CRITICAL HIT (%s) on %s by %s: %d -> %d, stun %s, fx %s, sound %s",
-				how, mname, iname, damage, newdamage,
-				wasStunned ? "already running (not restarted)" : (!info ? "none (no controller)" : (cooling ? "none (cooldown after its last stun)"
-					: (stunLen <= 0 ? "none (RSQ Miniboss Boss)" : String.Format("%d tics, %s", stunLen, toPain ? "Pain state" : "held in its frame (no Pain state)")))),
-				fxName, sndName);
-		return newdamage;
+		Super.Tick();
+		if (owner) Destroy();
 	}
 }
 
@@ -244,14 +116,27 @@ class RS_ScoreCritController : Inventory
 	int stunTime;
 	bool isStunned;
 	int stunReadyTic;   // level.maptime from which a crit may stun this monster again
+	int just;           // the critical blow itself: 2 of this monster's tics in which the stunned factor is not applied
+	                    // (his csh_JustStunned, which was an item given at every crit)
 
 	// how long a crit stuns this monster: 0 never
-	int StunLen()
+	static int StunLenOf(Actor m)
 	{
-		if (!owner) return 0;
-		if (RS_Boost.Has(owner, "RSQMB_Ward")) return 0;
-		if (owner.bBOSS) return BOSS_STUN_TICS;
+		if (!m) return 0;
+		if (RS_Boost.Has(m, "RSQMB_Ward")) return 0;
+		if (m.bBOSS) return BOSS_STUN_TICS;
 		return STUN_TICS;
+	}
+
+	// ON A MONSTER ONLY WHILE IT HAS SOMETHING TO SAY (2026-12-22): given at a stun (Land); off again when the stun, the
+	// crit blow's 2 tics and the cooldown are over, or its monster is dead. In its own tic, not in DoEffect: an item
+	// that leaves inside DoEffect ends the engine's walk over the monster's other items for that tic.
+	override void Tick()
+	{
+		Super.Tick();
+		if (!owner) return;
+		if (owner.health < 1) { if (!stunTime) Destroy(); return; }
+		if (!isStunned && !stunTime && just <= 0 && level.maptime >= stunReadyTic) Destroy();
 	}
 
 	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
@@ -260,7 +145,7 @@ class RS_ScoreCritController : Inventory
 		{
 			double a = max(1, ApplyDamageFactors(GetClass(), damageType, damage, int(damage * rs_score_crit_factor_r)));
 
-			if (owner.CountInv("RS_ScoreCritJustStunned"))
+			if (just > 0)
 				a = damage;
 
 			newdamage = int(a);
@@ -296,6 +181,7 @@ class RS_ScoreCritController : Inventory
 	{
 		Super.DoEffect();
 
+		if (just > 0) just--;
 		if (!owner) return;
 
 		if (owner.health < 1)
@@ -348,7 +234,8 @@ class RS_ScoreCritDelayer : Inventory
 	}
 }
 
-// his csh_JustStunned: the critical blow itself (2 tics), so the stunned factor never stacks on a crit
+// his csh_JustStunned: the critical blow itself (2 tics), so the stunned factor never stacks on a crit.
+// Not given since 2026-12-22 (the controller counts those tics itself: just); a save may hold one, and it goes by itself.
 class RS_ScoreCritJustStunned : RS_ScoreCritDelayer
 {
 	Default
@@ -436,9 +323,165 @@ class RS_ScoreCritHandler : StaticEventHandler
 
 	bool Active() { return !mkLoaded && !rcLoaded; }
 
+	// his csh_sounds / csh_visualFX, in his order (the menu's RSQSC_CritSounds / RSQSC_CritFX numbers)
+	static const String CRIT_SOUNDS[] =
+	{
+		"",
+		"rs_score_crit/mmz/clash",
+		"rs_score_crit/cod/hitmark",
+		"rs_score_crit/dks/dink",
+		"rs_score_crit/dks/kill1",
+		"rs_score_crit/dks/kill2",
+		"rs_score_crit/dks/meat",
+		"rs_score_crit/tf2/crit",
+		"rs_score_crit/tf2/rec",
+		"rs_score_crit/tf2/mini",
+		"rs_score_crit/csz/headshot",
+		"rs_score_crit/csg/helmet",
+		"rs_score_crit/csg/headshot",
+		"rs_score_crit/re1/slash",
+		"rs_score_crit/re1/pop",
+		"rs_score_crit/nmc/cutbody",
+		"rs_score_crit/htd/splat"
+	};
+
+	static const String CRIT_FX[] =
+	{
+		"",
+		"RS_ScoreCritFX_SmallBloodSplatter",
+		"RS_ScoreCritFX_LargeBloodSplatter",
+		"RS_ScoreCritFX_SharpBlueFlash",
+		"RS_ScoreCritFX_RoundRedFlash",
+		"RS_ScoreCritFX_RoundBlueRedFlash",
+		"RS_ScoreCritFX_BloodSplat",
+		"RS_ScoreCritFX_TF2Crit"
+	};
+
+	// EVERY BLOW A PLAYER DEALS PASSES HERE FIRST (his RS_ScoreTracker's ModifyDamage, active: tracker.zs). Returns the
+	// blow's damage, changed by a crit or not.
+	int Blow(Actor src, Actor monster, int damage, Name damageType, Actor inflictor, int flags)
+	{
+		if (!monster || !src || !src.player) return damage;   // a player's blow only: monsters never crit
+		if (!rs_score_crit_enabled || damageType == 'critical') return damage;
+		if (!monster.bISMONSTER || monster.health <= 0 || !CanCrit(monster)) return damage;
+
+		// ONE BLOW, ONE CRIT. A blow can reach this monster more than once in a tic through the same inflictor: Score's
+		// head-shot damage (head.zs DealPending: the same puff or missile, type 'Head', sized from the blow already
+		// multiplied), a crit rocket's hit and then its explosion. The first is judged; the rest pass as they are: no
+		// second roll, sound, FX, stun or multiplier.
+		if (Judged(monster, inflictor) >= 0) return damage;
+
+		String how = CritBlow(inflictor, src, flags);
+		Judge(monster, inflictor, how != "");
+		if (how == "") return damage;
+
+		return Land(monster, damage, inflictor, src, how);
+	}
+
+	// WHICH MONSTERS, as the items were given: a real target (shootable, and a kill by Score's own test) from its first
+	// blow; anything else a player hits from its NEXT blow on (late, noted in WorldThingDamaged below).
+	Array<Actor> late;
+	bool CanCrit(Actor t)
+	{
+		if (!Active()) return false;
+		if (t.bShootable && (t.bCountKill || RS_ScoreHandler.IsScorable(t))) return true;
+		return late.Size() > 0 && late.Find(t) < late.Size();
+	}
+
+	// MK'S CRIT, the one path every crit takes: the stun, the FX, the sound, the damage, the ledger's "crit". Returns the
+	// blow's new damage.
+	int Land(Actor monster, int damage, Actor inflictor, Actor src, String how)
+	{
+		let info = RS_ScoreCritController(monster.FindInventory("RS_ScoreCritController"));
+
+		// what the FX, the sound and the log need, read BEFORE the stun's state change
+		Vector3 at = monster.pos + (0, 0, monster.height * 0.5);
+		if (inflictor) at = inflictor.pos;
+		TranslationID btrans = monster.BloodTranslation;   // a TranslationID under version 4.14 (his 4.3 read an int)
+		String mname = monster.GetClassName();
+		String iname = "nothing";
+		if (inflictor) iname = inflictor.GetClassName();
+
+		bool wasStunned = info && info.isStunned;
+		bool toPain = false;
+		// 2026-12-12 code read: the stun chained. Every pellet and round rolls (15 %, up to 40 % with Crit Boost), so a
+		// shotgun or a minigun put a new 50-tic stun on the tic after the last one ended and a Cyberdemon or a Boss
+		// stood in its Pain frame the whole fight (mk-crits' 10-tic attack window had kept it rare; "Random only" took
+		// it away). The stun per crit stays as the README has it; after a stun ends the monster cannot be stunned again
+		// for STUN_COOLDOWN tics, and bosses get a short flinch or none (RS_ScoreCritController.StunLen). A crit in the
+		// cooldown, or on a monster with no stun, still lands its damage, FX, sound and ledger "crit".
+		int stunLen = RS_ScoreCritController.StunLenOf(monster);
+		bool cooling = info && !wasStunned && level.maptime < info.stunReadyTic;
+		if (!wasStunned && !cooling && stunLen > 0)
+		{
+			// the controller comes with the stun, and takes itself off when its cooldown has run out
+			if (!info)
+			{
+				monster.GiveInventory("RS_ScoreCritController", 1);
+				info = RS_ScoreCritController(monster.FindInventory("RS_ScoreCritController"));
+			}
+			if (info) toPain = info.InitStun(stunLen);
+
+			// [crash fix] the state change may have ended the monster (and this item with it): touch nothing of it then
+			if (!monster || monster.bDestroyed || !info || info.bDestroyed)
+			{
+				if (RS_ScoreCritHandler.DebugOn())
+					Console.Printf("RS_Score crit: %s ended by its Pain state on the crit; nothing more done", mname);
+				return damage;
+			}
+		}
+
+		// the critical blow itself is never also multiplied by the stunned factor (the controller reads this, for 2 of its tics)
+		if (info) info.just = 2;
+
+		int eff = rs_score_crit_effect;
+		String fxName = "none";
+		if (eff > 0 && eff < CRIT_FX.Size())
+		{
+			class<Actor> fxc = (class<Actor>)(CRIT_FX[eff]);
+			let hitfx = fxc ? Actor.Spawn(fxc, at) : null;
+			if (hitfx)
+			{
+				fxName = hitfx.GetClassName();
+				if (eff <= 2 || eff == 6) hitfx.translation = btrans;
+			}
+		}
+
+		int snd = rs_score_crit_sound;
+		String sndName = "none";
+		if (src && snd > 0 && snd < CRIT_SOUNDS.Size())
+		{
+			src.A_StartSound(CRIT_SOUNDS[snd], 99, 0, rs_score_crit_vol);
+			sndName = CRIT_SOUNDS[snd];
+		}
+
+		int newdamage = int(damage * rs_score_crit_factor);
+
+		// Score: the ledger's "crit" tag on this blow (taken by the blow's own entry, this tic)
+		if (src && src.player)
+		{
+			let led = RS_ComboLedger.Get();
+			int pn = src.PlayerNumber();
+			if (led && monster && pn >= 0 && pn < MAXPLAYERS)
+			{
+				led.Poll(monster, pn);
+				led.Touch(monster, pn, "crit", level.maptime);
+			}
+		}
+
+		if (RS_ScoreCritHandler.DebugOn())
+			Console.Printf("RS_Score crit: CRITICAL HIT (%s) on %s by %s: %d -> %d, stun %s, fx %s, sound %s",
+				how, mname, iname, damage, newdamage,
+				wasStunned ? "already running (not restarted)" : (cooling ? "none (cooldown after its last stun)"
+					: (stunLen <= 0 ? "none (RSQ Miniboss Boss)" : (!info ? "none (no controller)" : String.Format("%d tics, %s", stunLen, toPain ? "Pain state" : "held in its frame (no Pain state)")))),
+				fxName, sndName);
+		return newdamage;
+	}
+
 	override void WorldUnloaded(WorldEvent e)
 	{
 		rounds.Clear();
+		late.Clear();
 		judgedV.Clear();
 		judgedInf.Clear();
 		judgedCrit.Clear();
@@ -451,17 +494,7 @@ class RS_ScoreCritHandler : StaticEventHandler
 		let t = e.Thing;
 		if (!t || !Active()) return;
 
-		if (t.bISMONSTER)
-		{
-			// 2026-12-12 code read: every ISMONSTER spawn got both items, Brutal Doom's gore and death helpers
-			// (BootSmearerRed, Dying_Headshot, DyingSergeant...) included, and with crits off too: two extra spawns
-			// (each one fanned out to every mod's WorldThingSpawned) and two thinkers per helper. Now only a real target
-			// gets them at its spawn (shootable, and a kill by Score's own test), and only with crits on; anything else
-			// a player actually hits, or any monster hit after crits are turned on, gets them at that blow
-			// (WorldThingDamaged below), so it can crit from the next blow on.
-			if (rs_score_crit_enabled && t.bShootable && (t.bCountKill || RS_ScoreHandler.IsScorable(t))) GiveCritItems(t);
-			return;
-		}
+		if (t.bISMONSTER) return;   // a monster carries nothing for this (2026-12-22: judged on the player's side)
 
 		Actor shooter = t.target;
 		if (!shooter || !shooter.player) return;   // a player's shot only (monsters never crit)
@@ -484,21 +517,14 @@ class RS_ScoreCritHandler : StaticEventHandler
 		if (t.bMISSILE && rs_score_crit_enabled && Strikes(t)) RollShot(t, shooter);
 	}
 
-	// his handler's order: the controller, then the brain (the brain ends up ahead of it in the inventory)
-	static void GiveCritItems(Actor t)
-	{
-		t.GiveInventory("RS_ScoreCritController", 1);
-		t.GiveInventory("RS_ScoreCritBrain", 1);
-	}
-
-	// (2026-12-12 code read) the late give: a monster a player hits that has no crit items yet (one not judged a kill at
-	// its spawn, or spawned while crits were off)
+	// a monster a player hits that is no kill by Score's test (a mod's helper, a thing that only counts later): it can
+	// crit from its next blow on, as when it was handed the items at its first
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		let t = e.Thing;
 		if (!t || !t.bISMONSTER || t.health <= 0 || !Active() || !rs_score_crit_enabled) return;
 		if (!e.DamageSource || !e.DamageSource.player) return;
-		if (!t.FindInventory("RS_ScoreCritBrain")) GiveCritItems(t);
+		if (!CanCrit(t)) late.Push(t);
 	}
 
 	// A SHOT'S IMPACT CAN LAND A BLOW: read from the class's defaults, so it says the same at the spawn and at a blow
@@ -609,7 +635,7 @@ class RS_ScoreCritHandler : StaticEventHandler
 		return best.FindInventory("RS_ScoreCritShot") ? 1 : 0;
 	}
 
-	// this tic's blows already judged (Brain.ModifyDamage): -1 not yet, 0 judged no crit, 1 judged a crit
+	// this tic's blows already judged (Blow): -1 not yet, 0 judged no crit, 1 judged a crit
 	Array<Actor> judgedV;
 	Array<Actor> judgedInf;
 	Array<bool>  judgedCrit;
@@ -678,6 +704,8 @@ class RS_ScoreCritHandler : StaticEventHandler
 	{
 		for (int i = rounds.Size() - 1; i >= 0; i--)
 			if (!rounds[i]) rounds.Delete(i);
+		for (int i = late.Size() - 1; i >= 0; i--)
+			if (!late[i] || late[i].health <= 0) late.Delete(i);
 	}
 }
 

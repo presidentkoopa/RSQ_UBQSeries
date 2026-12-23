@@ -225,6 +225,7 @@ class RS_ScoreTracker : Inventory
 	// rig, and a life earned while at 1 HP was spent at once.
 	int  hpSeen;             // the health at the start of this tic (the last tic's, after its hits)
 	int  preHp;              // the health just before the hit being dealt (ModifyDamage, below), when it ran
+	private transient RS_ScoreCritHandler critH;   // found once (the active half of ModifyDamage)
 	bool preFresh;
 	bool lethalHit;          // a hit since the health was last above 1 would have killed him
 	bool diedSpent;          // he died through the hold and its one life is spent (cleared when he is alive again)
@@ -249,11 +250,22 @@ class RS_ScoreTracker : Inventory
 
 	// ---------------------------------------------------------- the life hold
 	// The health just before a hit (only for hits the engine runs ModifyDamage for: not DMG_NO_FACTOR, which the
-	// tic's hpSeen covers). The damage is not changed.
+	// tic's hpSeen covers). A hit you TAKE is not changed; a blow you DEAL may be made a critical hit.
 	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
 	{
 		newdamage = damage;
-		if (!passive || !owner || !owner.player) return;
+		if (!owner || !owner.player) return;
+		if (!passive)
+		{
+			// A BLOW YOU DEAL (active: `source` is the one hit). Critical hits are judged here, on your side (crit.zs,
+			// 2026-12-22): no monster carries anything for it.
+			if (source && source != owner)
+			{
+				if (!critH) critH = RS_ScoreCritHandler.Get();
+				if (critH) newdamage = critH.Blow(owner, source, damage, damageType, inflictor, flags);
+			}
+			return;
+		}
 		preHp = owner.health;
 		preFresh = true;
 	}

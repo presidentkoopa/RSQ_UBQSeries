@@ -21,7 +21,7 @@ nosave bool   rsqthp_aimed    = false;  // Aimed Only (owner's pick 35, an optio
 // QoL round (owner's picks, 2026-10-31). HP6-HP9 are always on (bar.zs); these four are options, off by default:
 nosave bool   rsqthp_chunk    = false;  // HP1 Damage Chunk: what your hit took off stays lit half a second, then drains
 nosave bool   rsqthp_ally     = false;  // HP2 Ally Colour: friendly monsters (allies, Brutal Doom's marines) get a blue bar
-nosave bool   rsqthp_nearest  = false;  // HP3 Nearest 24: only the 24 bars nearest you are drawn
+nosave bool   rsqthp_nearest  = true;   // HP3 Nearest 24: only the 24 bars nearest you are drawn (on by default since 2026-12-22, the owner's call 3 of the code read)
 nosave bool   rsqthp_limit    = false;  // HP4 Distance Limit: no bars farther than rsqthp_limitdist
 nosave float  rsqthp_limitdist = 1536;  // HP4: that distance, map units (Tuning)
 // Damage Numbers (owner, 2026-11-03): damnums by Xaser Acheron folded in. Its own cvars, renamed, same scopes and defaults

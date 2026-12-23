@@ -193,7 +193,8 @@ class RS_ScoreHUD : EventHandler
 		cNone = Font.FindFontColor("");
 		String label = "Score: ";
 		kLabelW = kLine.StringWidth(label);
-		for (int i = 0; i < label.Length(); i++) { String ch = label.Mid(i, 1); kLetCh.Push(ch); kLetW.Push(kLine.StringWidth(ch)); }
+		int labelN = label.Length();
+		for (int i = 0; i < labelN; i++) { String ch = label.Mid(i, 1); kLetCh.Push(ch); kLetW.Push(kLine.StringWidth(ch)); }
 	}
 	private ui void KeepRows(int n)
 	{

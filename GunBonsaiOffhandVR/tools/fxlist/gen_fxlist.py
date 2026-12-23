@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""The named list of effect classes that go without an owner (RSQ Gun Bonsai VR, the owner's call 1, 2026-12-22).
+
+    python3 GunBonsaiOffhandVR/tools/fxlist/gen_fxlist.py <BD22 VR Reloaded repo>/src [--write]
+
+Reads every actor (DECORATE) and class (ZScript) under <src> and names the ones that can never hurt anything:
+  - nothing in the class or in any class it inherits from deals damage, fires, explodes or runs a script
+    (HARM below), it is not a monster, a weapon or an item, and it has no Damage of its own;
+  - every class it inherits from is in <src> too (or is plain Actor);
+  - every other class it names (what it spawns, drops or gives) is itself on the list.
+Anything the reading cannot prove is left OFF the list, and is credited to a gun as before.
+--write puts the list in GunBonsaiOffhandVR/rsq/zscript/fxlist.zs (GENERATED: never edit by hand).
+"""
+import os, re, sys
+HARM = re.compile(r'\b(A_Explode|A_CustomMissile|A_SpawnProjectile|A_Fire\w+|A_CustomBulletAttack|A_CustomRailgun|A_RailAttack|A_CustomPunch|'
+                  r'A_CustomMeleeAttack|A_CustomComboAttack|A_Damage\w+|A_RadiusDamage\w*|A_BFGSpray|A_Saw|A_Punch|A_Blast|A_Kill\w+|A_Die|'
+                  r'A_RadiusGive|A_Give\w+|A_Take\w+|A_Teleport\w*|A_Warp|A_ChangeFlag|A_Morph|A_Thrust\w+|A_RadiusThrust|A_Recoil|A_Push\w*|'
+                  r'A_ThrowGrenade|A_Mushroom|A_Tracer\w*|A_SeekerMissile|A_Chase|A_Look\w*|A_Burst|A_Raise\w+|A_Respawn|A_Tele\w+|A_CallSpecial|'
+                  r'A_BrainSpit|A_PainAttack|A_VileAttack|A_SkullAttack|A_M?eleeAttack|A_BulletAttack|A_PoisonBag|A_Detonate|A_Countdown|'
+                  r'ACS_\w+|Thing_\w+|LineAttack|DamageMobj|RadiusAttack|Line_\w+|Door_\w+|Floor_\w+|Radius_Quake2?|SpawnMissile\w*|'
+                  r'AimLineAttack|GiveInventory\w*|TakeInventory|SetOrigin|Teleport\w*|ExplodeMissile|CallACS|ACS_NamedExecute\w*)\b', re.I)
+BADPROP = re.compile(r'^\s*(Damage\s+[^0\s;]|Damage\s*\(|DamageFunction|PoisonDamage|Monster\b|\+ISMONSTER|\+SHOOTABLE|\+SOLID|Projectile\b.*\n?\s*Damage|'
+                     r'\+PUSHABLE|\+SPECIAL|\+COUNTKILL|\+SKULLFLY|\+RIPPER|Health\s+\d|Obituary|HitObituary|\+BLOODSPLATTER)', re.I | re.M)
+HEAD_DEC = re.compile(r'^\s*(actor)\s+("?)([A-Za-z_][\w]*)\2\s*(?::\s*("?)([A-Za-z_][\w]*)\4)?', re.I | re.M)
+HEAD_ZS = re.compile(r'^\s*(class)\s+("?)([A-Za-z_][\w]*)\2\s*(?::\s*("?)([A-Za-z_][\w]*)\4)?', re.I | re.M)
+# an effect by its name too: the reading alone also passes data holders and things whose harm is done for them by another class
+EFFECT = re.compile(r'smoke|particle|fog|shockwave|trail|case\d|casing|hull\d|flame|_fx|fxbase|spark|flare|brass', re.I)
+# base Brutal Doom's, which is not in this repo: read from brutal22test6 on 2026-11-27 for RSQ Score (crit.zs, WorldThingSpawned):
+# brass (+THRUACTORS), case and flash spawners (+NOINTERACTION +NOCLIP), the far-fire sound carrier and the look-only tracer (Damage 0)
+BASE_BD = ['EmptyBrass', 'RifleCaseSpawn', 'PlayerMuzzle1', 'DistantFireSoundRifle', 'DecorativeTracer']
+def strip(t):
+    t = re.sub(r'/\*.*?\*/', ' ', t, flags=re.S)
+    return re.sub(r'//[^\n]*', '', t)
+def read(src):
+    blocks = {}
+    for dp, dn, fn in os.walk(src):
+        for f in fn:
+            if not re.search(r'\.(dec|txt|zs|zsc)$|^decorate', f, re.I): continue
+            try: t = strip(open(os.path.join(dp, f), encoding='utf-8', errors='replace').read())
+            except OSError: continue
+            zs = re.search(r'\.(zs|zsc)$', f, re.I) is not None
+            hs = list((HEAD_ZS if zs else HEAD_DEC).finditer(t))
+            for i, m in enumerate(hs):
+                body = t[m.end(): hs[i + 1].start() if i + 1 < len(hs) else len(t)]
+                blocks[m.group(3).lower()] = (m.group(3), (m.group(5) or ('object' if zs else 'actor')).lower(), body)
+    return blocks
+def main():
+    src = sys.argv[1]
+    blocks = read(src)
+    names = set(blocks)
+    inert = set()
+    for k, (nm, par, body) in blocks.items():
+        if HARM.search(body) or BADPROP.search(body): continue
+        inert.add(k)
+    changed = True
+    while changed:
+        changed = False
+        for k in list(inert):
+            nm, par, body = blocks[k]
+            ok = par == 'actor' or par in inert
+            if ok:
+                for w in set(x.lower() for x in re.findall(r'"([A-Za-z_]\w*)"', body)) | set(x.lower() for x in re.findall(r'\b([A-Za-z_]\w{3,})\b', body)):
+                    if w != k and w in names and w not in inert: ok = False; break
+            if not ok: inert.discard(k); changed = True
+    out = sorted(set([blocks[k][0] for k in inert if EFFECT.search(blocks[k][0])] + BASE_BD))
+    print(f'{len(blocks)} classes read, {len(out)} can never hurt anything')
+    if '--write' in sys.argv:
+        dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'rsq', 'zscript', 'fxlist.zs')
+        with open(dst, 'w', encoding='utf-8', newline='\n') as f:
+            f.write('// GENERATED by GunBonsaiOffhandVR/tools/fxlist/gen_fxlist.py from BD22 VR Reloaded\'s src. Do not edit.\n'
+                    '// EFFECTS WITHOUT AN OWNER (owner\'s call 1, 2026-12-22): classes that can never hurt anything (no damage, no shot, no\n'
+                    '// blast, no script, in the class, in what it inherits from or in anything it spawns). The event handler credits none of\n'
+                    '// them to a gun (EventHandler.zsc WorldThingSpawned). A class not named here is credited as before.\n'
+                    'class RSQ_GBFxList {\n  static const String NAMES[] = {\n')
+            f.write(',\n'.join(f'    "{n}"' for n in out))
+            f.write('\n  };\n}\n\n'
+                    '// Gun Bonsai\'s own scripts are compiled before these and cannot name this list, so it is handed over: the\n'
+                    '// classes that exist in this load order, once (EventHandler.zsc rsqFx).\n'
+                    'class RSQ_GBFxFill : StaticEventHandler {\n'
+                    '  void Fill() {\n'
+                    '    let h = TFLV_EventHandler(StaticEventHandler.Find("TFLV_EventHandler"));\n'
+                    '    if (!h || h.rsqFx.Size() > 0) return;\n'
+                    '    for (int i = 0; i < RSQ_GBFxList.NAMES.Size(); i++) {\n'
+                    '      class<Actor> c = RSQ_GBFxList.NAMES[i];\n'
+                    '      if (c) h.rsqFx.Push(c);\n'
+                    '    }\n'
+                    '  }\n'
+                    '  override void OnRegister() { Fill(); }\n'
+                    '  override void WorldLoaded(WorldEvent e) { Fill(); }\n'
+                    '}\n')
+        print('wrote', os.path.normpath(dst))
+    else:
+        print(' '.join(out)[:2500])
+if __name__ == '__main__': main()

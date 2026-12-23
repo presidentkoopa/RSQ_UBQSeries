@@ -89,7 +89,7 @@
 //   or its Boss lives; a Big Boss fight is one too, "bigboss"). A fight that ran within the last two tics still counts,
 //   so the Boss's own killing blow (RSQ Miniboss closes the fight in its WorldThingDamaged, before this WorldThingDied) does.
 //   Without RSQ Miniboss there is never a fight: Kill Rewards as before.
-//   The cap holds: its slots (at most 4 per kind, more bits ride as worth) are kept back from the burst's 100.
+//   The cap holds: its slots (at most 4 per kind, more bits ride as worth) are kept back from the burst's MAX_BITS.
 //   Debug Log: a line for every kill during a fight (the bonus, or why not).
 //   Code only, not run (2026-11-23, owner: hold rig checks until we talk).
 class RSQ_KRHandler : EventHandler
@@ -312,7 +312,7 @@ class RSQ_KRHandler : EventHandler
 		if (killer && !bankFor && DownNow(killer.PlayerNumber()) && rsqgb_kr_debug)
 			Console.Printf("RSQ KR t%d: player %d is DOWN but %s died %.0f units away (3x Bits Fly to Me: %.0f): ordinary bits", level.maptime,
 				killer.PlayerNumber(), cn, a.Distance3D(killer), 3.0 * MagnetM(killer) * 34.0);
-		// THE CAP (owner 2026-11-16 11:3x, "100 bits at most"): one death throws at most MAX_BITS bit actors, the gold
+		// THE CAP (owner 2026-11-16 11:3x, "100 bits at most"; MAX_BITS is 40 since 2026-12-22): one death throws at most MAX_BITS bit actors, the gold
 		// fountain and Fight Kill Rewards' extra bits included. Over the cap, each bit carries the worth of several (RSQ_KRBit
 		// worth: its health / armour / ammo / gold / steel x worth), so the total reward is what it was. The fountain's
 		// slots come first (FOUNTAIN_SLOTS at most) and the fight's (FIGHT_SLOTS a kind), then the burst gets the rest. A
@@ -435,7 +435,8 @@ class RSQ_KRHandler : EventHandler
 	// the gold roll"): the Gold Share is not rolled at all and every roll goes on to steel and the mix, so loading RSQ Score
 	// costs a common kill no bits. Until 2026-11-27 a gold roll here dropped nothing, a quarter of the bits gone.
 	transient bool goldOK;
-	const MAX_BITS = 100;            // bit actors one death may throw (owner 2026-11-16, "100 bits at most")
+	const MAX_BITS = 40;             // bit actors one death may throw (owner 2026-11-16, "100 bits at most"; 40 since 2026-12-22,
+	                                 // his call 2 of the code read: the rest ride as worth, each such bit drawn bigger, nothing lost)
 	const FOUNTAIN_SLOTS = 25;       // of them, the gold fountain's at most (its default 20 fits whole)
 	// thr: 1 a thrall's, 0 not, -1 ask the body now (ThrallHere): the callers pass what they read at the death
 	// cap: bit actors at most (the counts it returns are bits of value: over the cap a bit is worth several)

@@ -62,12 +62,12 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Damage Numbers | On | Numbers pop off a monster for each hit. |
 | Number Size | 1 (0.25 to 3) | How big the damage numbers are. |
 | **Banners** | | |
-| Scene Music | On | A Boss fight and being DOWN play their own track. |
-| Scene Music Mode | Over My Music | Over My Music: your song (a music mod's, like SynthDoom's) keeps playing silent under the track and fades back in where it has got to. In Place of My Music: the track replaces the music and your song comes back from its start. |
+| Scene Music | On | A Boss fight and being DOWN play their own track in place of the level music. |
+| Scene Music Mode | Over My Music | Over My Music: your song keeps playing silent under a Boss fight or DOWN track and comes back where it got to. In Place: your song comes back from its start. |
 | Test and Debug | (page) | Every look and number of bars, numbers, bits and banners, and the logs. |
 | Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. Asks first. |
 
-<details><summary>RSQ VisualRewards: Test And Debug (105 rows)</summary>
+<details><summary>RSQ VisualRewards: Test And Debug (106 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -80,7 +80,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Weapon Level Up | On | A tag off the gun when a weapon gains a level. |
 | Banners | On | The big banners: REVIVE, -1UP, BOSS DEFEATED!, BOSS WINS!, +1UP. |
 | **HP Bars** | | |
-| Full Bright | Off | Bars ignore the sector's light. |
+| Full Bright | On | Bars ignore the sector's light. |
 | Fade With Stealth | On | Bars fade with a see-through monster. |
 | Overheal Strip | On | A strip above the bar for health over the monster's start health. |
 | Status Markers | On | Hooked, stunned, locked, gripped and frozen icons beside the bar. |
@@ -88,7 +88,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Only Where I Aim | Off | A bar only over the monster a gun points at. |
 | Damage Chunk | Off | What your hit took off stays lit half a second, then drains. |
 | Ally Bars | Off | Friendly monsters get a blue bar. |
-| Nearest 24 Only | Off | Only the 24 bars nearest you are drawn. |
+| Nearest 24 Only | On | Only the 24 bars nearest you are drawn. |
 | Distance Limit | Off | No bars farther than the Limit Distance. |
 | Far Size | 2 (1 to 3) | How much bigger bars grow at range (1 is off). |
 | Height | 0.1 (-0.5 to 0.5) | The bar's height above the monster, as a share of its height. |
@@ -182,7 +182,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Toasts | On | The small messages low in the view (a backfire, a repair, a reward word), with Banners on or off. |
 | Invulnerability Bar | On | The magenta bar in the top stack while you are invulnerable. |
 | Scene Music Volume | 1 (0.1 to 1) | How loud a scene's track plays. |
-| Scene Crossfade | 2 (0.5 to 5) | How long a scene's track takes to come up to full volume. |
+| Scene Crossfade | 2 (0.5 to 5) | How long a scene's track takes to come in or go. |
 | **Logs** | | |
 | Gold Log | Off | A console line for every kill that threw gold and every gold bit picked up. |
 | Steel Log | Off | A console line for every kill that threw steel and every steel bit picked up. |
@@ -194,7 +194,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 
 | Option | Default | What it does |
 |---|---|---|
-| RSQ VisualRewards | (page) |  |
+| RSQ VisualRewards | (page) | Opens RSQ VisualRewards' options: health bars, damage numbers and combo heat. |
 
 </details>
 <!-- /GEN:options -->
@@ -232,7 +232,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 - A monster has no bar until its health differs from its starting health, unless Only Where I Aim is on.
 - Your own bar is hidden in first person. Damage numbers never show for hits on players.
 - Only the 12 nearest numbers show (Most Numbers); bars can be cut to the nearest 24 or by distance (off by default).
-- Bits vanish after 7 s (gold after 20 s), blinking out first. One death throws at most 100 bits; past that each bit is worth several and drawn bigger.
+- Bits vanish after 7 s (gold after 20 s), blinking out first. One death throws at most 40 bits; past that each bit is worth several and drawn bigger.
 - An ammo bit gives nothing when neither hand holds a gun that uses ammo (Ammo Bits Give: Guns in Hand).
 - A light green ammo bit feeds only guns you carry outside your hands; with every carried gun in a hand it is an ordinary ammo bit (Ammo Bits Give decides).
 - A bit is picked up only by touching it or by standing within Bits Fly to Me; at 0 m it never flies to you.

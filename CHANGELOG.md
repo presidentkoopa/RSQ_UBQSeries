@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 Score, Gun Bonsai VR, Visual Rewards: three of your yeses of 18:55 (one rig batch, not headset tested)
+
+- **RSQ Score: critical hits are judged on your side.** Every monster carried two items for crits from its birth, and the engine calls each one every tic. Now your own tracker judges each blow you deal, and a monster carries one item only from a stun to the end of that stun's cooldown. In the rig fight: 52 items on 26 monsters before, none at rest now. What changes: a crit's doubling is applied before a monster's own protection, not after; for a monster without protection, the same number. Old saves load; the old items take themselves off.
+- **RSQ Gun Bonsai VR: effects go without an owner.** 46 named classes that can never hurt anything (casings, smoke, particles, shockwaves, trails, and base Brutal Doom's brass, case spawner, muzzle flash, far-fire sound and show tracer) are no longer looked up in the recent-shot list. The list is made by a tool from BD22 VR Reloaded's source (`GunBonsaiOffhandVR/tools/fxlist`); a class is named only if nothing in it, in what it inherits or in what it spawns can deal damage. Puffs are not on it: a puff carries a hitscan's credit.
+- **RSQ Visual Rewards: one death throws at most 40 bits** (was 100). The rest ride as worth, each such bit drawn bigger; the total reward is the same. Seen on the rig: two Barons, 40 bit actors each.
+- **RSQ Visual Rewards: Nearest 24 Only is on by default.** YOUR SAVED SETTING WINS over a new default: switch it on yourself once (Health Bars options, "Nearest 24 Only").
+- Not shown by this batch: that a crit's numbers match the old ones blow for blow (a rig fight does not repeat exactly, old pack against old pack either), and Gun Bonsai's XP with Brutal Doom's own effects (Brutal Doom is not on the rig).
+
 ## 2026-12-22 RSQ SlowMo: out of your sight, things step instead of glide (your yes of 18:55; rig-proven, not headset tested)
 
 - While time is slow, SlowMo visited every slowed thing every tic to hand it less speed, less gravity and longer frames, seen or not. Now a thing no player can see (behind you, or behind a wall) gets its own full values back and sits tics out by the engine's own counter: at a fifth of the speed it acts one tic in five. The engine does nothing for it on the tics it sits.

@@ -12,6 +12,7 @@ version "4.14"
 #include "rsq/zscript/core.zs"
 #include "rsq/zscript/service.zs"   // RSQGB_Service: a gun's level and upgrades, asked by name (RSQ Wheel)
 #include "rsq/zscript/hudservice.zs"
+#include "rsq/zscript/fxlist.zs"    // GENERATED (tools/fxlist): the effect classes that go without an owner
 #include "rsq/ui/skin.zs"
 #include "rsq/ui/draw.zs"
 #include "rsq/ui/data.zs"
