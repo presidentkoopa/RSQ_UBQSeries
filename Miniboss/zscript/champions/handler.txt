@@ -364,13 +364,47 @@ class champion_Handler : EventHandler
 			}
 		}
 		
+	// RSQ, POWERS AS BITS: which of the seven tokens a missile's shooter is asked for it holds, from one walk of its
+	// inventory. A bit is set as CountInv answered above 0: that very class, with an amount. LegenDoom's token is found by
+	// name (no such class without LegenDoom or Lite's own: the bit stays clear, as CountInv answered 0).
+	const PB_INFO = 1;
+	const PB_LD = 2;
+	const PB_DGREEN = 4;
+	const PB_WHITE = 8;
+	const PB_CLONE = 16;
+	const PB_YELLOW = 32;
+	const PB_TITAN = 64;
+	private transient class<Inventory> pbC[7];
+	private transient bool pbGot;
+	int PowerBits(Actor a)
+		{
+		if (!pbGot)
+			{
+			pbGot = true;
+			static const Name PBN[] = { 'champion_PersistentInfo', 'LDLegendaryMonsterTransformed', 'champion_DarkGreenToken', 'champion_WhiteToken', 'champion_CloneToken', 'champion_YellowToken', 'champion_TitanToken' };
+			for (int k = 0; k < 7; k++) { class<Inventory> c = PBN[k]; pbC[k] = c; }
+			}
+		int bits = 0;
+		for (Inventory it = a.Inv; it; it = it.Inv)
+			{
+			if (it.Amount <= 0) continue;
+			let cl = it.GetClass();
+			for (int k = 0; k < 7; k++) if (pbC[k] && cl == pbC[k]) { bits |= 1 << k; break; }
+			}
+		return bits;
+		}
+
 	Override void WorldThingSpawned(WorldEvent e)
 		{
 		if (!e.Thing) return;   // RSQ (2026-11-23): another mod's handler, running before this one inside RSQ Miniboss, may have removed it (VM abort, line 331)
+		// RSQ, POWERS AS BITS (work order item 3; codereads/Miniboss.md step 4): a missile asked its shooter for up to seven
+		// tokens by text, each a text-to-class lookup and a walk of the inventory. One walk of the shooter's inventory says
+		// which of them it holds (PowerBits); every test below reads that. The tokens are still given as before.
+		int pb = (e.Thing.bMISSILE && e.Thing.Target) ? PowerBits(e.Thing.Target) : 0;
 		// (performance, 2026-11-27) this runs for every actor spawned in the game: the option switches
 		// (missilecolour, creepyMissiles, off by default) are read before the shooter's inventory is walked.
 		// All the tests are plain reads, so the order changes nothing.
-		if(e.Thing && e.Thing.bMISSILE && missilecolour && e.Thing.Target && e.Thing.Target.CountInv("champion_PersistentInfo"))
+		if(e.Thing && e.Thing.bMISSILE && missilecolour && e.Thing.Target && (pb & PB_INFO) != 0)
 			{
 			
 			if(e.Thing.Target.Health < 1) 
@@ -384,7 +418,7 @@ class champion_Handler : EventHandler
 				
 			
 			string token = "LDLegendaryMonsterTransformed";
-			if(ld_dormant && !e.Thing.Target.CountInv(token))
+			if(ld_dormant && (pb & PB_LD) == 0)
 				return;
 				
 			let info = champion_PersistentInfo(e.Thing.Target.FindInventory("champion_PersistentInfo"));
@@ -400,46 +434,46 @@ class champion_Handler : EventHandler
 				}
 			}
 		
-		if(e.Thing.bMISSILE && creepyMissiles && e.Thing.Target && e.Thing.Target.CountInv("champion_DarkGreenToken"))
+		if(e.Thing.bMISSILE && creepyMissiles && e.Thing.Target && (pb & PB_DGREEN) != 0)
 			{
 			string token = "LDLegendaryMonsterTransformed";
-			if(ld_dormant && !e.Thing.Target.CountInv(token))
+			if(ld_dormant && (pb & PB_LD) == 0)
 				return;
 				
-			class<inventory> creeper = (e.Thing.Target.CountInv(token))? 'champion_RedMissileCreep' : 'champion_DarkGreenMissileCreep';
+			class<inventory> creeper = ((pb & PB_LD) != 0)? 'champion_RedMissileCreep' : 'champion_DarkGreenMissileCreep';
 			e.Thing.GiveInventory(creeper,1);
 			}
 			
-		if(e.Thing.bMISSILE && creepyMissiles && e.Thing.Target && e.Thing.Target.CountInv("champion_WhiteToken"))
+		if(e.Thing.bMISSILE && creepyMissiles && e.Thing.Target && (pb & PB_WHITE) != 0)
 			{
 			string token = "LDLegendaryMonsterTransformed";
-			if(ld_dormant && !e.Thing.Target.CountInv(token))
+			if(ld_dormant && (pb & PB_LD) == 0)
 				return;
 				
 			e.Thing.GiveInventory("champion_WhiteMissileCreep",1);
 			}
 		
-		if(e.Thing && e.Thing.bMISSILE && e.Thing.Target && e.Thing.Target.CountInv("champion_CloneToken"))
+		if(e.Thing && e.Thing.bMISSILE && e.Thing.Target && (pb & PB_CLONE) != 0)
 			{
 			e.Thing.Scale.X = e.Thing.scale.y = e.Thing.Scale.y * 0.75;
 			e.Thing.A_Scalevelocity(0.75);
 			}
 		
-		if(e.Thing && e.Thing.bMISSILE && e.Thing.Target && e.Thing.Target.CountInv("champion_YellowToken"))
+		if(e.Thing && e.Thing.bMISSILE && e.Thing.Target && (pb & PB_YELLOW) != 0)
 			{
 			string token = "LDLegendaryMonsterTransformed";
-			if(ld_dormant && !e.Thing.Target.CountInv(token))
+			if(ld_dormant && (pb & PB_LD) == 0)
 				return;
 			
 			double factor = 1.5;
 			if(ld_boost)
-				factor = e.Thing.Target.CountInv(token)? 2.0 : 1.5;
+				factor = ((pb & PB_LD) != 0)? 2.0 : 1.5;
 				
 			e.Thing.A_ScaleVelocity(factor);
 			}
 			
 		// Triple-split projectiles for titans mutations.
- 		if(e.Thing && e.Thing.bMISSILE && !e.Thing.CountInv("champion_TitanToken") && e.Thing.Target && e.Thing.Target.CountInv("champion_TitanToken") )
+ 		if(e.Thing && e.Thing.bMISSILE && !e.Thing.CountInv("champion_TitanToken") && e.Thing.Target && (pb & PB_TITAN) != 0 )
 			{
 			let mislx = e.Thing.SpawnMissileAngleZSpeed (	e.Thing.Pos.z, 
 															e.Thing.GetClassName(),

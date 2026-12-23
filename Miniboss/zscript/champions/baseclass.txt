@@ -42,6 +42,17 @@ class champion_BaseController : thinker
 	
 	string ld_token1;
 	string ld_token2;
+	// RSQ (work order item 3; codereads/Miniboss.md step 4, "one per sleeping champion a tic"): LegenDoom's token as a class,
+	// found once by its name; the question is CountInv's own (that class, with an amount).
+	private transient class<Inventory> ldCls;
+	private transient bool ldClsGot;
+	bool LdHas()
+		{
+		if (!ldClsGot) { ldClsGot = true; Name n = ld_token2; class<Inventory> c = n; ldCls = c; }
+		if (!ldCls || !champion) return false;
+		let tk = champion.FindInventory(ldCls);
+		return tk && tk.Amount > 0;
+		}
 	
 	bool legend;		// [LD-Compat] monster is legendary	
 	bool transformed;// [LD-Compat] monster has transformed
@@ -326,7 +337,7 @@ class champion_BaseController : thinker
 			if(level.isFrozen())
 				return;
 				
-			if(champion && ld_dormant && champion.CountInv(ld_token2))
+			if(champion && ld_dormant && LdHas())      // RSQ (work order item 3): the token's class kept, not looked up by text each tic
 				{
 				ld_dormant = false;
 				//champion.A_SpawnItemEx("ArchvileFire",flags:SXF_TRANSFERTRANSLATION);
