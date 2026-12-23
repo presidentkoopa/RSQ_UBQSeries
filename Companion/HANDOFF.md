@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 04:10. Stage 0 done on the rig. No pack yet. Not tested in a headset
+# HANDOFF: RSQ Companion, 2026-12-23 04:20. Stage 1 first cut runs on the rig. No pack yet. Not tested in a headset
 
 A second marine for stock QuestZDoom 17.3. The brief is RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`;
 the evidence is `11_COMPANION.md` beside it. This file is the current state and replaces the brief as what a lane
@@ -31,8 +31,9 @@ asking him.
   through the device bridge (read-only access to `E:\DOOMWork`). It is not in the repo.
 - `doom.wad` is his too (he said where, 03:54): `D:\SteamLibrary\steamapps\common\DooM VR\___Sourceport\doom.wad`,
   12,408,292 bytes, md5 `c4fe9fd920207691a9f493668e0a2083`. E1M1 boots on it, and so does the first map of every set
-  in `WADs/` (four on doom.wad, one on doom2.wad). `PLUTONIA.WAD` and `TNT.WAD` are in that folder as well: **not
-  copied, he was not asked.** Ask before using them for the sweep.
+  in `WADs/` (four on doom.wad, one on doom2.wad). `PLUTONIA.WAD` and `TNT.WAD` are in that folder too; he
+  said yes to them at 03:56 and both are on the rig (md5 `75c8cf89566741fa9d22447604053bd7`,
+  `4e158d9953c79ccf97bd0663244cc6b6`); MAP01 of each boots.
 - Engine: `tools/rig/bin` copied to a scratch folder with `tools/rig/PINS` beside it. `qz: engine OK` on every run.
 - `Companion/tools/rigrun.sh <name> <secs> "<console script>" <pk3...>`: one headless run; FAIL on a non-zero exit
   or any script error. **Give every pack by its full path**: the launcher changes folder first, and a missing
@@ -69,12 +70,39 @@ The player's own pawn, read on the rig: DoomPlayer radius 16, height 56, step 24
 112: 19/4 · 44: 13/13 · 241: 11/0 · `Door_Close` 10: 10/2 · 168: 10/9 · 230: 10/9 · `Exit_Secret` 244: 5/0 · the rest
 under 10 each. Doors, lifts and teleports are the three families that matter, and most of them repeat.
 
+## Stage 1 (follow): where it stands
+Written and pushed: `zscript/rsqco/lines.zs` (families, locks, the sector a line works), `marine.zs` (the actor, the
+velocity mover, the one line-use function, the ladder, catch-up), `handler.zs` (the trail, exactly one marine, the
+line guard, the log), `CVARINFO` (`rsqco_on`, `rsqco_debug`), a plain `MENUDEF` page, `tools/walker` (test only).
+- **On the rig:** compiles with no warning and boots doom2 MAP01. With the walker moving the player for 60 seconds
+  (monsters killed, god mode) the marine kept up with **no rung taken**: no line used, no fall back to the trail, no
+  catch-up; the widest gap out of sight was 90 units.
+- **That run proves little yet.** The walker reached 13 of MAP01's 59 sectors and used no door, so the marine was
+  never asked to pass a door, a lift or a teleporter. **Fix the walker first** (it traces ahead and presses Use, but
+  `used` stayed 0: find out why before trusting any sweep).
+- The rig runs in real time: 60 game seconds took 62. `i_timescale 6` changed nothing. A sweep is a minute a map;
+  two can run side by side on this machine's two cores.
+- A trap met twice: **ZScript names ignore case.** A local `step` hid the constant `STEP`, and a function `DoorLine`
+  clashed with a field `doorLine`. The first compiled and was silently wrong (a crumb every tic).
+- Not done in Stage 1: the series' shared menu (`tools/rsmenu`), a row in `tools/build_all.py` and `build_all.sh`,
+  `WHO_OWNS_WHAT.md`, a README, any pack in `pk3/`.
+
+## Asked by him while this was being built (2026-12-23)
+- **Side mission, 03:58, NOT DONE:** `github.com/presidentkoopa/DXR` (his old engine, abandoned) has a custom shader
+  in `main.fp` with `wg_type`s, "i think htye stopped at 21 or os". He wants to know what each was and whether it can
+  work on QZD ("remember to check the survey": 12_MODEL_LOOKS and 16_RENDERING_WORLD on custom shaders). Why: "we had
+  something called GlowSpots... an autnonbmous pool of light on the floor in a room of darkness which moved on its
+  own toweards the exit and healed you if you were in it." That is a guide, and Stage 4 (leading) should remember it.
+- **Research pass, 04:05, brief written:** RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_RESEARCH_BRIEF.md`. It is for
+  another lane; the answer goes to `12_COMPANION_PRIOR_ART.md` there. Its section 7 lists what the build needs from him.
+- Found on the way: the engine's own `ScriptedMarine` (eleven weapon variants, the player's sprite) and MBF's helper
+  dog are in this fork's `qzdoom.pk3`. Stage 3 should read `scriptedmarine.zs` before writing a shot.
+
 ## Next, in order. Do not skip ahead
-1. **Stage 1, follow** (brief §5): the actor with its flags set one by one and the player's box; velocity mover;
-   trail with jump crumbs and the lines he used; the one line-use function; the ladder ending in catch-up; exactly
-   one on every map; the `WorldLinePreActivated` guard; `RSQCO` log lines; one menu page.
-2. A test-only walker that moves the player's pawn, so the rig can measure rung 5 per minute per map on doom2.
-3. Add the folder to `tools/build_all.py` and `build_all.sh`, build `RSQ_Companion_Test_1.pk3`, give it to him, stop.
+1. The side mission above (bounded: read the shader, check the survey, answer him).
+2. Fix the walker so it opens doors and covers a map; then sweep Stage 1 over doom2, doom, TNT and Plutonia and the
+   five sets in `WADs/`, a minute a map, and report rung 5 per minute per map with the worst maps named.
+3. Fix what the sweep shows. Then the shared menu, `build_all`, `RSQ_Companion_Test_1.pk3`; give it to him; stop.
 4. Only after he has worn it: the line graph (Stage 2), then fighting and DOWN (Stage 3), leading (4), the body (5).
 
 ## Rules that bind this work
