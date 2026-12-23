@@ -28,3 +28,4 @@ Pictures: `renders/lounge_plans_2026-12-23/`. He picks the plan. The highway is 
   Found: RSQVR_Service answers `word.hold` (a word kept over an actor until `word.clear`), `word` (once), `worldword` with `over`, `at:x,y,z`, `id:`, `size:`, `label`, and `pop` (a ring and star burst). No bubble picture behind a word yet.
 - 15:35: "Do we order a drink via menu or just a random effect for a flat cost, buy more at your risk until you get the effect you want ( just like drinking) lol"
   Today: no menu; thirteen glasses stand on the counter, each its own price and effect (bar.zs, the table over RSQAS_Buzz). Not decided.
+- 16:35, asked "only random drinks, or random plus the 13 you can pick from?": "Random plus 14". Read as: the thirteen glasses stay as they are and the random one is the fourteenth (told him so; a fourteenth drink of its own would be his to name). For when he opens the bar again; not built.
