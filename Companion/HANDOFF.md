@@ -146,6 +146,5 @@ Known, not fixed:
 - **No tests without his permission** (top of this file).
 - A missing file: stop and tell him. No stand-in.
 - No subagents or parallel workers without asking him, with a count and a cost.
-- Commit and push before every reply ends. Say what was pushed and where.
+- Commit and push before every reply ends. Say what was pushed and where. Nothing is done until he has worn it.
 - Do not edit `Avatar/`, `TacticalRig/`, `SlowMo/`, any weapon set, VUOS, or the pathfinding library's repository.
-- Nothing is done until he has worn it.
