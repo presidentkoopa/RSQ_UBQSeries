@@ -7,6 +7,14 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
   and armlayer.zs. None of them has been in a headset with the new ones; `port.py --check --all` will call them out of date.
 - **The pack he wears is RSQ_VanillaDoomGuns' `pk3/Vanilla_Doom_VR_Arms_Test_3.pk3`** (on that repo's main too). It is 0.99.3 patched by
   `avatar/arms_pack.py` there. A release under a plain number waits for his word on Arms Test 3's wrists.
+- **Packing keeps it now.** RSQ_VanillaDoomGuns `guns/with_avatar.py` dresses the pack (`avatar/dress.py`: Doomguy's hands, the other hand's wrists,
+  the kept hand, the lids), all out of the pack itself. Arms Test 3 was built again through it: the same but for what RSQ_Avatar.pk3 has changed.
+  It takes a set whose kit has the guest and an RSQ Avatar pack with main's scripts (it stops and says which is missing).
+- **The rest of the body: he asked for it at 01:38 and has not said what looks wrong there.** Two things were tried or weighed, and neither is in a pack:
+  lids on the torso and legs made it WORSE (a piece in the world is drawn from both sides, so an open end shows its own inside, and a lid is a flat
+  patch under the faded torso; `solid.py` says so and leaves them out). And drawing the torso and legs as held layers would gain little: the engine
+  already moves a world piece every frame between tics, and it would draw the body over the world. What lags is the script's one tic behind the head.
+  **Ask him what he sees before building.** A picture of both marines looked straight down on went to him (`looking_down.jpg`).
 - **Forge 2's own kit has not got the three kit changes** (RSQ_VanillaDoomGuns `forge/forge2/kit` has). A message for that lane went to him to pass on.
 ## THE RULE THIS SESSION BROKE. Read it before anything else
 **A file is missing: STOP and tell him. Do no work until he has answered.** doom2.wad, a wad, a mod, a pack, anything. No stand-in (Freedoom does not
