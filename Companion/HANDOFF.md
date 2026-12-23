@@ -135,12 +135,13 @@ Known, not fixed:
   the break room exists: `ArcadeSystems/`. Both read into RSQ_EngineSurvey `QZD_17.3/apply/14_COMPANION_IDEAS.md` §0a.
 - The engine's own `ScriptedMarine` and MBF's helper dog are in this fork's `qzdoom.pk3`: read before Stage 3's first shot.
 
-## Next, in order. Do not skip ahead
-1. **He wears Test 2, or says yes to pictures of it on the rig first.** Asked: does the body look right, how close it
-   stands, walking through it, the catch-up flash, which mods he loaded. Test 1 (the sprite) is superseded.
-2. Fix what he reports. Then the research's Stage 1 changes (Appendix A.2 of the report): catch-up unseen, the slower
-   ladder, Use for stay or follow, scored standing spots. Then the shared menu, `build_all`, a README.
-3. Then the line graph (Stage 2), fighting and DOWN (Stage 3), leading (4). Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
+## Next, in order. His word 06:07 is "keep going": his headset is wanted, but nothing here waits on it
+1. **He wears it, or says yes to pictures on the rig.** Asked: does the body look right, how close it stands, the
+   catch-up flash, which mods he loaded. Fix what he reports before anything below.
+2. Orders: Use on him for stay or follow; then your hands (a fist up, an arm out, a nod). `14_COMPANION_IDEAS.md` §1.
+3. The catch-up where you are not looking and without the fog; the slower ladder; scored standing spots (report A.2).
+4. A gun in his hands and fighting, then DOWN (Stage 3: read `scriptedmarine.zs` and SlowMo's `down.zs` first).
+5. The line graph (Stage 2), leading (4), his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
 
 ## Rules that bind this work
 - **No tests without his permission** (top of this file).
