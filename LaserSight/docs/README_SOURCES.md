@@ -1,5 +1,7 @@
 # RSQ LaserSight: where each README claim comes from
 
+> 2026-12-23: the arc, the spread ring and the learner (`learn.zs`, the `L:` rows; H17, H27, H35, H36, X6 to X8 and the arc halves of W1, X1, X14) were taken out of the mod on the owner's word. Those rows are history.
+
 Commit read: 692b3e53c (2026-11-27). Paths are inside `LaserSight/` unless they start with another mod's folder. `S` is
 `zscript/rsqls/sight.zs`, `B` is `zscript/rsqls/beam.zs`, `L` is `zscript/rsqls/learn.zs`, `H` is
 `zscript/rsqls/hand.zs`, `HD` is `zscript/rsqls/head.zs`, `M` is `zscript/rsqls/muzzles.zs`, `ST` is

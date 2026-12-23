@@ -71,18 +71,11 @@ nosave color rsqls_col_head      = "ff ff ff";
 nosave bool  rsqls_head_pulse    = true;
 nosave float rsqls_head_pulse_hz = 4.0;
 
-// ---- phase 3: learned from each gun, the pack's muzzles, the range readout ----
-nosave bool  rsqls_arc          = false;    // a gun that lobs its shot (a grenade launcher) shows its arc, once it has fired once (the hand grenade is not measured: no arc)
-nosave bool  rsqls_arc_beam     = false;    // the beam as well as the arc's dots, bent along the arc (owner 11-06; it was straight). ON by default (owner 11-06 06:59)
+// ---- phase 3: the pack's muzzles, the range readout (the arc and the spread ring went 2026-12-23, owner) ----
 user   bool  rsqls_beam_sparkle = false;   // Beam Sparkle (owner 11-07, built 11-10): the Quest beam's outer shell sparkles gently; off
 nosave bool  rsqls_dot_enemy    = true;   // Dot Only on Enemies (owner 11-06; on by default, owner 12-14: "no dot by default, just a tapered beam, and the dot on enemies only"): the dot shows only on a live hostile monster, never on a wall or floor
 nosave int   rsqls_scope_dot    = 1;       // Laser in Scope (2026-12-14): while Brutal Doom VR's scope picture is up on that hand (RSQ_ScopeService): 0 as usual, 1 a small point (1/24 of the scope's field, no bloom, no light), 2 hidden
-nosave float rsqls_arc_size     = 1.0;     // arc dot size
-nosave float rsqls_arc_a        = 0.8;     // arc dot brightness
-nosave bool  rsqls_spread       = false;   // OFF by default (owner 10-29: no ring). a ring at the spot: where this gun's shots can land (its widest spread seen)
-nosave float rsqls_spread_min   = 0.75;    // degrees: tighter than this draws no ring
-nosave float rsqls_spread_a     = 0.6;     // ring brightness
 nosave int   rsqls_readout      = 0;       // range readout: 0 off, 1 by the gun, 2 at the spot
 nosave int   rsqls_readout_units = 0;       // 0 metres, 1 feet, 2 map units
 nosave float rsqls_readout_size = 1.0;
-user bool   rsqls_debug        = false; // log what the arc learner sees, and each hand's gun as resolved (BD22 or a weapon set's) with the dot's line every second, and what the dot is on (HEAD / BODY, by which rule) (testing)
+user bool   rsqls_debug        = false; // log each hand's gun as resolved (BD22 or a weapon set's) with the dot's line every second, and what the dot is on (HEAD / BODY, by which rule) (testing)

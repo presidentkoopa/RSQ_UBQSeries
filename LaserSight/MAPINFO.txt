@@ -2,5 +2,5 @@
 // matter: what other mods read from it (its services, M8F's laser switch it holds at 0) is not ordered by tic.
 GameInfo
 {
-	AddEventHandlers = "RSQLS_ColorTable", "RSQLS_Beams", "RSQLS_Learn", "RSQLS_Sight"
+	AddEventHandlers = "RSQLS_ColorTable", "RSQLS_Beams", "RSQLS_Sight"
 }

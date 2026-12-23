@@ -30,8 +30,7 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Walk from a dark room into a bright one | The beam dims with the room's light at the muzzle: in full light it is 35% of what it is in the dark | Beam in Daylight (default 0.35); Beam Brightness (default 0.8) |
 | Put the dot on water, nukage, slime, lava, blood or a fall (by the texture's name) | The dot swims: its size goes up and down by 18% and it is drawn at 75% brightness | Dot Reacts to Surface: On (default); Dot Only on Enemies: Off (default On) |
 | Put the dot on metal (a texture named METAL, SUPPORT, DOOR, STEEL, SHAWN, PLAT or PIPE) | The dot's bloom and light are 1.5 times wider | Dot Reacts to Surface: On (default); Dot Only on Enemies: Off (default On) |
-| Fire a gun whose shot falls under gravity (a grenade launcher) once, with that hand's fire held | The shot is learned for the rest of the session. From then on that gun's beam bends along the path the shot will fly, 24 dots mark the path, and the dot is where it lands | Grenade Arc: On (default); Arc With Beam: On (default) |
-| Die | Every beam, dot, arc and readout hides | |
+| Die | Every beam, dot and readout hides | |
 | Hold a melee weapon or a thing that is not a gun | A dot only, traced from the controller along where the hand points. Never a beam | Show on Melee: On (default Off) |
 | Put the dot on a live monster that is not friendly | The dot and the beam turn the Target Color (yellow) | Color on Target: On (default Off); Target Lock: On (default) |
 | Put the dot on a live monster that is not friendly | The dot is smaller by that share, and still pulses | Lock Tighten above 0 (default 0) |
@@ -40,7 +39,6 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Point the dot at a wall, a floor or a ceiling | The dot is painted flat on that surface too, and on anything else it hits | Dot Only on Enemies: Off (default On) |
 | Point at something further than the limit | No dot | Dot Range Limit above 0 (default 0: as far as Trace Range) |
 | Point at something | The range to it is drawn as digits in the dot's color, beside the gun or over the dot: the main hand's, or the off hand's when the main hand has none. Meters show one decimal under 10 m | Show Range: At Gun or At Dot (default Off); Range Units: Meters (default), Feet or Map Units |
-| Fire a bullet gun three times with that hand's fire held | A ring at the dot shows where that gun's shots can land: the angle 95% of its seen shots fell inside | Spread Ring: On (default Off); Ring Minimum Spread (default 0.75) |
 | Reload, raise or lower a weapon | That hand's beam and dot are off while its weapon is not ready | Only When Ready: On (default Off) |
 | Pick up the light amplification goggles | The laser shows only while you carry the goggles' power; without it nothing is drawn | Infrared Only: On (default Off) |
 | Hold a gun in each hand | Both hands use the one Laser Color | Color Mode: Single (default Per Hand) |
@@ -48,8 +46,6 @@ A laser on the gun in each hand: a beam from the muzzle along the barrel, and a 
 | Switch to a gun in another weapon slot | The laser takes that slot's color (Slot 1 to Slot 0) | Color per Slot: On (default Off) |
 | Hold a gun | The beam's color runs round the hues at 60 degrees a second, the two hands half a turn apart; the dot too | Cycle Colors: On (default Off); Dot Cycles Too: On (default); Cycle Speed (default 60) |
 | Hold a measured gun | Now and then a small spark shows beside the beam, in the beam's color whitened | Beam Sparkle: On (default Off) |
-| Hold a gun whose falling shot has been learned | Only the 24 dots mark the path. No beam is drawn on that gun at all | Arc With Beam: Off (default On) |
-| Hold a gun whose falling shot has been learned | The plain straight beam and dot, as on any gun | Grenade Arc: Off (default On) |
 | Point a gun at the floor | The laser stays on at any angle | Aim Down Off: 0 (default 55) |
 | Point the dot at something | No bloom and no light (Off), a real light of its color as well as the bloom (Both), or the light only (Light) | Dot Glow: Off, Both or Light (default Bloom) |
 | Move a hand | The dot is drawn that many tics ahead of where the hand's movement carries it | Dot Lead above 0 (default 0) |
@@ -80,12 +76,10 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Show Dot | On | The dot where the laser lands. |
 | Dot Size | 0.25 (0.25 to 4) | How big the dot is. |
 | Laser Color | d6 42 a8 | The laser's color. |
-| **Extras** | | |
-| Grenade Arc | Off | Grenade launchers show their arc after the first shot. |
 | Test and Debug | (page) | Colors, when it shows, tuning numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ Laser Sight setting back to its default. Asks first. |
 
-<details><summary>RSQ Laser Sight: Test And Debug (57 rows)</summary>
+<details><summary>RSQ Laser Sight: Test And Debug (51 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -143,16 +137,10 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 | Slot 9 | ff ff ff | The laser color for slot 9. |
 | Slot 0 | ff 20 10 | The laser color for slot 0. |
 | **Extras** | | |
-| Arc With Beam | Off | The beam bends along the grenade arc as well as its dots. |
-| Spread Ring | Off | A ring at the dot shows where this gun's shots can land. |
 | Range Units | Meters | The range readout in meters, feet or map units. |
-| Arc Dot Size | 1 (0.25 to 4) | The size of the arc's dots. |
-| Arc Brightness | 0.8 (0.1 to 1) | The brightness of the arc's dots. |
-| Ring Minimum Spread | 0.75 (0 to 5) | A spread tighter than this many degrees draws no ring. |
-| Ring Brightness | 0.6 (0.1 to 1) | How bright the spread ring is. |
 | Readout Size | 1 (0.5 to 3) | How big the range readout is. |
 | **Debug** | | |
-| Debug Log | Off | Logs the arc learner, each hand's gun and what the dot is on, every second. |
+| Debug Log | Off | Logs each hand's gun and what the dot is on, every second. |
 
 </details>
 <!-- /GEN:options -->
@@ -161,7 +149,7 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 
 | Mod | What changes |
 |---|---|
-| Any mod that asks: service `RSQLS_SightService` | GetInt `"laser.beam"` (intArg the hand, 0 main, 1 off): 1 when a beam or a bent beam drew on that hand last tic. GetDouble `"laser.line"` with stringArg `"x"`, `"y"`, `"z"`, `"dx"`, `"dy"` or `"dz"`: the muzzle (map units) and the unit direction that hand's beam was drawn on last tic; for a bent beam, the line it leaves the muzzle on; 0 when no beam drew there. GetIntUI `"menu.locked"` (stringArg `"TargetLock"`, `"TargetColour"` or `"Headshot"`): for this mod's own menu rows. Any other GetInt request answers -1. Only the player at this machine is answered for |
+| Any mod that asks: service `RSQLS_SightService` | GetInt `"laser.beam"` (intArg the hand, 0 main, 1 off): 1 when a beam drew on that hand last tic. GetDouble `"laser.line"` with stringArg `"x"`, `"y"`, `"z"`, `"dx"`, `"dy"` or `"dz"`: the muzzle (map units) and the unit direction that hand's beam was drawn on last tic; for a bent beam, the line it leaves the muzzle on; 0 when no beam drew there. GetIntUI `"menu.locked"` (stringArg `"TargetLock"`, `"TargetColour"` or `"Headshot"`): for this mod's own menu rows. Any other GetInt request answers -1. Only the player at this machine is answered for |
 | Any mod that asks: service `RSQLS_MuzzleService` | GetString `"muzzle.at"` (intArg the hand, objectArg the player's pawn): `"x y z"`, that hand's muzzle in map units. With BD22 VR Reloaded's muzzle handler running, its own muzzle for that gun; else the muzzle the beam was drawn from last tic; `""` when neither is known or the hand is empty |
 | RSQ Wheel | The Wheel asks `"laser.beam"` and `"laser.line"` (the Wheel's own code): a hand whose beam this mod drew points at the cards along that beam and the Wheel draws no beam of its own there. A hand with no beam from this mod (any melee weapon, an empty hand, a gun that is not measured and has no learned arc) answers 0 |
 | RSQ Distance Grab | It asks `"laser.beam"` and, with its own setting on (`rsqdg_ls_yield`, default Off), hides its grab beam on a hand this mod's beam is on (Distance Grab's own code) |
@@ -178,15 +166,11 @@ Options > Radiant Silvergun Options > RSQ Laser Sight
 
 ## Limits
 
-- No keys and no KEYCONF. The only buttons the code reads are each hand's primary and secondary fire, and only to time the beam after a shot and to learn what a gun fires. No grip, Use button, stick or body move is read.
-- A beam is drawn only on a measured gun. Any other gun has a dot only; the one exception is a gun whose falling shot has been learned, which gets the bent beam.
+- No keys and no KEYCONF. The only buttons the code reads are each hand's primary and secondary fire, and only to time the beam after a shot. No grip, Use button, stick or body move is read.
+- A beam is drawn only on a measured gun. Any other gun has a dot only.
 - A hand holding a melee weapon gets nothing. With Show on Melee on it gets a dot, never a beam. No setting gives such a hand a beam.
-- The series' hand grenade is a thing that is not a gun: the hand holding it gets no laser and no arc.
+- The series' hand grenade is a thing that is not a gun: the hand holding it gets no laser.
 - An empty hand gets nothing, with Show on Melee on too.
-- Only a gun's primary fire is drawn as an arc or a spread ring. A falling shot from secondary fire is learned under its own name and never drawn.
-- A gun that has fired any bullet is never drawn as an arc. What was learned lasts until the game is closed and is not saved: after loading a save each gun is learned again on its next shot.
-- A shot is learned only when it leaves within 96 map units of the hand, within 30 degrees of where the hand points, at 6 map units a tic or faster, with that hand's fire held in the last 8 tics.
-- The arc is followed for at most 140 tics (4 seconds) of flight and stops at the first wall, floor or body.
 - The beam's width has no setting. Its length is the longest of 72 fixed lengths, 10 cm to 6 m, that does not pass what it hits.
 - The beam is drawn on the gun every frame; the dot is a thing in the world moved once a tic.
 - The off hand's beam is the md3 rod with Visual Flair on Beam only on guns whose pack carries the rod for them (BD22 VR Reloaded's guns, from tools/gen_offrods.py): the engine puts a layer on the off controller only when the off hand's gun calls it, and then its model must be named for that gun's class, which only the pack that makes the gun can carry. Any other gun in the off hand keeps the plain voxel beam.
