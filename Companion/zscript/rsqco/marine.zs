@@ -909,6 +909,13 @@ class RSQCO_Marine : Actor
 		aimYaw += clamp(DeltaAngle(aimYaw, yaw), -20.0, 20.0);
 		aimPitch += clamp(pit - aimPitch, -10.0, 10.0);
 
+		// A MONSTER ON TOP OF HIM GETS THE GUN IN ITS FACE (work order B5), whatever the gun's own clock says
+		if (seesFoe && now >= buttTic && Distance2D(foe) < radius + foe.radius + BUTT_REACH && abs(foe.pos.z - pos.z) < height
+			&& abs(DeltaAngle(aimYaw, yaw)) < 40.0)
+		{
+			Butt(yaw);
+			return;
+		}
 		if (now < nextShot) return;
 		if (abs(DeltaAngle(aimYaw, yaw)) > 4.0 || abs(pit - aimPitch) > 4.0) return;       // not on it yet
 		if (body != null && body.armed && body.gunUp < 0.85) return;                         // the gun is not at his shoulder yet
@@ -1047,6 +1054,42 @@ class RSQCO_Marine : Actor
 		nextShot = now + (now - lastHisHurt <= HIS_FOR ? g.rate : int(g.rate * 2.5));
 		nShots++;
 		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
+	}
+
+	// ------------------------------------------------------------------------------------------------ the gun as a club
+	//
+	// A monster that has reached him is struck with the gun, not shot at from an inch (work order B5). The blow is Doom's own
+	// punch, 2 to 20 (the Fist's A_Punch: random(1, 10) times 2), and it shoves what it hits back, less the heavier it is.
+	// His rules hold: your monster and a boss are left on one point of health. BUTT_REACH, BUTT_EVERY AND BUTT_SHOVE ARE THIS
+	// LANE'S. Not with a pistol or a saw in his hands: the saw is already a blade, and a pistol is no club.
+	const BUTT_REACH = 20.0;    // units between his edge and the monster's
+	const BUTT_EVERY = 30;      // tics between blows
+	const BUTT_SHOVE = 7.0;     // units a tic it is thrown back at, for a monster of Mass 100
+	int buttTic, nButt;
+	void Butt(double yaw)
+	{
+		int now = level.maptime;
+		RSQCO_Gun g = Gun();
+		if (g.shot == RSQCO_Gun.S_MELEE || g.muzzle < 25.0) return;
+		buttTic = now + BUTT_EVERY;
+		nextShot = max(nextShot, now + 10);                     // the gun has to come back to his shoulder
+		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
+		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor v = foe;
+		int dmg = random[RSQCO_Shot](1, 10) * 2;
+		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+		if (!v.bNoBlood) v.SpawnBlood(v.pos + (0, 0, v.height * 0.6), yaw, max(dmg, 1));
+		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', 0, yaw);
+		if (v != null && v.health > 0 && !v.bDontThrust)
+		{
+			double heavy = 100.0 / max(100.0, double(v.Mass));
+			v.vel.xy += (cos(yaw), sin(yaw)) * (BUTT_SHOVE * heavy);
+		}
+		else if (v != null && v.health <= 0) nKills++;
+		A_StartSound("skeleton/melee", CHAN_WEAPON);                // Doom II's own thump (the revenant's punch landing); silent in Doom 1
+		if (body != null) body.Jab();
+		nButt++;
+		Say(String.Format("BUTT %s damage %d", v != null ? v.GetClassName() .. "" : "nothing", dmg));
 	}
 
 	// ------------------------------------------------------------------------------------------------ small things

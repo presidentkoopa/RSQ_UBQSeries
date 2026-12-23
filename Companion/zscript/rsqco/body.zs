@@ -275,6 +275,10 @@ class RSQCO_Body play
 		spinRate = 1.0;
 	}
 
+	// he strikes with the gun: it is thrown forward and comes back (marine.zs Butt)
+	int jabTics;
+	void Jab() { jabTics = 8; wPv += 2.5; }
+
 	// he reloads: tics is how long the gun's own reload takes
 	void Reloading(int tics) { loadLen = max(tics, 1); loadTics = loadLen; }
 
@@ -672,6 +676,15 @@ class RSQCO_Body play
 			}
 			gAt = cAt + (aAt - cAt) * gunUp;
 			if (kickTics > 0) { kickTics--; gPitch -= kickTics * 1.2; gAt -= gx * (kickTics * 0.7 * gs); gx = RSQCO_M.AxX(gYaw, gPitch); gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll); }
+			if (jabTics > 0)
+			{
+				// the blow: out 18 cm and back over 8 tics, the muzzle tipped up as the butt comes round
+				jabTics--;
+				double jb = sin((8 - jabTics) / 8.0 * 180.0);
+				gAt += gx * (18.0 * jb * gs);
+				gPitch -= 22.0 * jb;
+				gx = RSQCO_M.AxX(gYaw, gPitch); gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll);
+			}
 			// what of it moves
 			double cyc = 0;
 			if (cycleTics > 0)
