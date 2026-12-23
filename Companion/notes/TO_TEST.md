@@ -1,3 +1,8 @@
+# WAITING TO BE RUN (code only since the checks; no rig run without his word)
+| Branch | What it is | What to check |
+|---|---|---|
+| `companion-fist-bump` | E1. In the headset, nothing to fight: a fist (grip shut) held out at him from within 96 units for 8 tics; he turns and holds his left fist out (a new captured move `offer`, CMU 79_06 "hand shake", mirrored); your fist within 10 units of his is the bump (Doom's `misc/chat2`, a count). A fist held out at him is no longer read as "go there". `RQCMOVES.txt` grew by the one clip. Setting `rsqco_bump`, menu row Fist Bump | 1. The pack starts; `tools/nameclash.py` first. 2. On the rig: the left controller as a fist held out at him (`qz_lgrip 1`, the hand 0.5 m ahead): does he turn and hold his fist out; a strip. 3. The hand moved onto his: BUMP met, the knock starts, his arm comes back. 4. Left hanging: his arm comes back by itself at the clip's tic 89. 5. GO THERE still works when the arm is out at a far wall. 6. THE HEADSET: is 10 units a fair touch, does the handshake's arm read as an offered fist |
+
 # THE CHECK OF 2026-12-23 (16:34 to 17:10): what was run, what was seen, what was not
 
 His word, 16:34: "Begin. Get our boi where he needs to be. Prove it all. As few launches as possible. Godmode. Spawn in
@@ -45,7 +50,7 @@ boot (`rsqml/swing`, `rsqml/jab1` to `jab3`, `rsqml/uppercut`), the butt (`skele
 | Fault | Where it was | The fix |
 |---|---|---|
 | **NO MONSTER COULD EVER TARGET HIM.** A pinky given him as its target never took a step | ON MAIN, since he got his body: his actor had the INVISIBLE flag to hide its sprite, and the engine drops an invisible target (gzdoom 9afc750 `p_enemy.cpp` 2408-2414) | His sprite is a render style that draws nothing. Monsters come for him now (seen: pinkies bite him) |
-| **The chainsaw never cut** (seen before today, never explained) | on main: a local `reach` and the constant `REACH`: the same name to this engine | renamed; he goes in and saws (26 cuts in 9 s) |
+| **The chainsaw never cut** (seen before today, never explained) | on main: he never walked in to a monster, and a saw has no reach | the new fight movement takes him straight in with a saw: 26 cuts in 9 s. **CORRECTION, 17:25: I first put this down to two names that differ only by case (a local `reach`, the constant `REACH`) and said so in a commit and to him. That was wrong:** his laser has the same pair of names and draws its full length. The rename did no harm and proved nothing |
 | The pack did not start | a field `thatOne` and a function `ThatOne` | field renamed |
 | The whip's fields `whAt`, `whY` were the same names as locals `what`, `why`; three more in `body.zs` | the new code, and main | renamed before the first clean start |
 | A thrown stimpack lay at your feet untaken | the engine only picks up when the taker moves | what he threw is handed over when it reaches you |

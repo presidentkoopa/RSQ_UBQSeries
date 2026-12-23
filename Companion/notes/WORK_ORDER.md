@@ -53,7 +53,7 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 ## E. Only this engine and VR
 | # | Item | Status |
 |---|---|---|
-| E1 | A fist bump and a high five; a hand on his shoulder holds him back | |
+| E1 | A fist bump and a high five; a hand on his shoulder holds him back | PART: the fist bump CODED 17:23, branch `companion-fist-bump`, NOT TESTED. The high five (the mocap database's are walk-ins) and the hand on his shoulder: not done |
 | E2 | A pulse in your controller when he goes down or calls a target | |
 | E3 | His helmet camera on your wrist | |
 | E4 | A squad: a second and a third marine | |
