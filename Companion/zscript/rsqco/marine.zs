@@ -806,6 +806,7 @@ class RSQCO_Marine : Actor
 	void Pick()
 	{
 		Array<Actor> cand; Array<double> candScore;
+		if (foe != null && TandemHeld(foe)) foe = null;         // it is in your headlock now: yours (tandem.zs)
 		let it = BlockThingsIterator.Create(self, SIGHT);
 		int seen = 0, scanned = 0;
 		while (it.Next() && seen < 200 && scanned < 4000)
@@ -818,7 +819,8 @@ class RSQCO_Marine : Actor
 			if (mo.target == null && !his) continue;            // asleep: he does not start it
 			double far = Distance3D(mo);
 			if (far > SIGHT) continue;
-			cand.Push(mo); candScore.Push(far - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0));
+			if (TandemHeld(mo)) continue;                       // in your headlock: he leaves it alone
+			cand.Push(mo); candScore.Push(far - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0) - TandemFirst(mo));    // what you threw up is first
 		}
 		Actor best = null;
 		while (cand.Size() > 0 && best == null)
@@ -831,6 +833,7 @@ class RSQCO_Marine : Actor
 		// He keeps a monster he can no longer see for FORGET tics, facing where he last saw it, and then lets it go. That is
 		// Valve's number for a companion who is following (Source SDK 2013, ai_behavior_follow.cpp: enemies unseen for 5.0 s
 		// are forgotten). He still never hurts what he cannot see: Fight() checks his sight before every shot.
+		if (best != null && best != foe && TandemFirst(best) > 0) { nTandem++; Say(String.Format("TANDEM %s is in the air by your hand: his first", best.GetClassName())); }
 		if (best != null) { foe = best; foeSeen = level.maptime; foeAt = best.pos; }
 		else if (foe == null || !Hostile(foe) || level.maptime - foeSeen > FORGET) foe = null;
 	}
