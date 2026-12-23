@@ -76,7 +76,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Test and Debug | (page) | Every trigger, Be Quick or Be Dead, raw numbers and the debug log. |
 | Reset All | (button) | Puts every RSQ SlowMo setting back to its default. Asks first. |
 
-<details><summary>RSQ SlowMo: Test And Debug (117 rows)</summary>
+<details><summary>RSQ SlowMo: Test And Debug (118 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
@@ -107,6 +107,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Color Drain Amount | 0.35 (0.05 to 1) | How much color goes at full depth. |
 | Shot Trails | On | Your shots leave a fading trail. |
 | Missile Wakes | On | Slowed missiles leave a wake. |
+| Wakes Only In View | On | Wakes only for missiles in front of you. Turn toward one and its trail starts fresh. |
 | Stored Bar | On | The adrenaline meter's bar: fills as you earn, drains as you spend. |
 | Bar Animation | On | The countdown bar's sweeping band, breathing edge and refill glint. |
 | Bar Color | Teal | The countdown bar's color. |

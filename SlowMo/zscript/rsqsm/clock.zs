@@ -2029,6 +2029,7 @@ class RSQSM_Clock : EventHandler
 		double follow = clamp(CvLocal("rsm_sound_follow", 1.0), 0.0, 1.0);
 		int pt = ++pitchTick;
 		bool wakes = (rsqsm_wakes ? 1.0 : 0.0) != 0;
+		bool wakesView = (rsqsm_wakes_view ? 1.0 : 0.0) != 0;     // Wakes Only In View (InView, below)
 		// the clock holding still at a slowed speed: only then may anything nap; any change wakes them all, so a ramp and
 		// the way out work every entry as before (and restore every one)
 		bool steady = scale == target && scale < 0.9999;
@@ -2135,7 +2136,7 @@ class RSQSM_Clock : EventHandler
 					if (fr > 0 && fr < 1) { double k = fr ** (want - 1.0); a.vel.x *= k; a.vel.y *= k; }
 				}
 				if (doPitch) Repitch(a, 1.0 - (1.0 - want) * follow);
-				if (wakes && a.bMISSILE && (level.maptime + i) % 2 == 0) Wake(a, baseSpeed[i]);
+				if (wakes && a.bMISSILE && (level.maptime + i) % 2 == 0 && (!wakesView || InView(a))) Wake(a, baseSpeed[i]);
 			}
 			else if (doPitch) Repitch(a, 1.0);
 
@@ -2302,6 +2303,23 @@ class RSQSM_Clock : EventHandler
 	// a bullet carrying a tail rider (once per bullet; the dead are dropped as the list is walked)
 	private transient Array<Actor> ridden;
 
+	// WAKES ONLY IN VIEW (owner's answer 2026-12-23 00:49 EST; codereads/SlowMo.md step 5; switch rsqsm_wakes_view, on).
+	// A slowed missile behind him left a wake piece every other tic that he could not see. With the switch on a wake is
+	// made only for a missile in front of a player: close by, or inside the cone the stepping uses (75 degrees either
+	// side of where he looks). What he may notice: a missile he turns to has no trail behind it for the half second a
+	// wake piece lives. Off: every slowed missile leaves its wake, as before.
+	private bool InView(Actor a)
+	{
+		for (int p = 0; p < npN; p++)
+		{
+			Vector3 d = level.Vec3Diff((npX[p], npY[p], npZ[p]), a.pos);
+			double d2 = d.x * d.x + d.y * d.y;
+			if (d2 < STEP_NEAR * STEP_NEAR) return true;
+			double c = d.x * npC[p] + d.y * npS[p];
+			if (c > 0 && c * c >= STEP_CONE * STEP_CONE * d2) return true;
+		}
+		return false;
+	}
 	private void Wake(Actor a, double full)
 	{
 		if (a.bINVISIBLE || a.vel.Length() < 0.5) return;
