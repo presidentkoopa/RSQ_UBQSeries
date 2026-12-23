@@ -126,7 +126,16 @@ class RSQAS_Handler : EventHandler
 		int n = d.tnum.Size();
 		if (n == 0) return -1, 0, false;
 		bool brain = false;
-		for (int i = 0; i < n; i++) if (d.tnum[i] == 88 || d.tnum[i] == 89) brain = true;
+		// A BOSS MAP, whoever made it (owner 2026-12-23 03:35: "bad habit of seeding the boss map first since the mosnter count is low"): a Boss Brain, or a Cyberdemon
+		// or a Spider Mastermind that is half of all the health in it, or one that stands where the games put theirs and is nearly empty
+		int big = 0;
+		for (int i = 0; i < n; i++)
+		{
+			if (d.tnum[i] == 88 || d.tnum[i] == 89) brain = true;
+			big += d.tnum[i] == 16 ? 4000 : d.tnum[i] == 7 ? 3000 : 0;
+		}
+		if (big * 2 >= max(1, d.health)) brain = brain || big > 0;
+		if (d.monsters < 40 && BossSlot(m)) brain = true;
 		if (d.monsters == 0) return n >= 20 ? 1 : 0, n * 30, brain;    // another game's monsters have numbers of their own: a guess by its size
 		return d.monsters, d.health, brain;
 	}
@@ -149,6 +158,14 @@ class RSQAS_Handler : EventHandler
 		for (int i = 0; i < own.Size(); i++) if (f == own[i]) return true;
 		return false;
 	}
+	// E1M8, MAP07, MAP30: where a pack made for the game puts its boss as well
+	static clearscope bool BossSlot(String m)
+	{
+		m = m.MakeUpper();
+		if (m == "MAP07" || m == "MAP30") return true;
+		return m.Length() == 4 && m.ByteAt(0) == 69 && m.ByteAt(2) == 77 && m.ByteAt(3) == 56;
+	}
+	const THIN = 15;            // fewer monsters than this is no map to begin a route on
 	const LAST = 10000000;      // more health than any map has
 	// what a map is sorted by
 	static clearscope int Rank(String m, int health, bool brain)
@@ -265,7 +282,21 @@ class RSQAS_Handler : EventHandler
 			for (int i = 0; i < have; i++) if (IsStock(gotNm[i]) == (half == 1)) order.Push(i);
 			for (int i = from; i < order.Size(); i++) { int k = i + Dice(order.Size() - i); int t = order[i]; order[i] = order[k]; order[k] = t; }
 		}
-		for (int i = 0; i < RSQAS_Run.COUNT; i++) pick.Push(order[i % have]);
+		// at most five boss maps, one for each end of the route: they are sorted last. Real maps before nearly empty ones; both only when nothing else is left
+		int bosses = 0;
+		for (int turn = 0; turn < 3; turn++)
+			for (int i = 0; i < order.Size() && pick.Size() < RSQAS_Run.COUNT; i++)
+			{
+				int k = order[i];
+				if (k < 0) continue;
+				bool boss = gotHp[k] >= LAST, thin = !boss && gotMon[k] < THIN;
+				if (turn < 2 && boss && bosses >= RSQAS_Run.ROWS) continue;
+				if (turn < 1 && thin) continue;
+				if (boss) bosses++;
+				pick.Push(k); order[i] = -1;
+			}
+		int own = pick.Size();
+		for (int i = 0; own > 0 && pick.Size() < RSQAS_Run.COUNT; i++) pick.Push(pick[i % own]);          // (too few maps: round and round)
 		for (int i = 1; i < pick.Size(); i++)
 			for (int j = i; j > 0 && gotHp[pick[j]] < gotHp[pick[j - 1]]; j--) { int t = pick[j]; pick[j] = pick[j - 1]; pick[j - 1] = t; }
 		run = new("RSQAS_Run");
