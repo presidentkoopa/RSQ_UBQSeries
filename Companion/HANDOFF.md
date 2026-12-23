@@ -5,7 +5,7 @@
 run, and call nothing tested that was not looked at. Subagents and big jobs still need his yes first (the rules below).
 
 **What this is, his words, 05:17: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"**
-Stock QuestZDoom 17.3. Brief: RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`; evidence: `11_COMPANION.md`
+Stock QuestZDoom 17.3. Brief: `Companion/docs/BUILD_BRIEF.md`; evidence: `11_COMPANION.md`
 beside it. This file is the current state; a lane reads it first. One file, overwritten each session.
 
 ## His words (2026-12-23)
@@ -139,4 +139,5 @@ open it himself). The rig's own config has `rsqco_debug` on; his install default
 - Testing is open since 06:42 (top of this file). Say what was run.
 - A missing file: stop and tell him. No stand-in. No subagents or parallel workers without asking him, with a count and a cost.
 - Commit and push before every reply ends. Say what was pushed and where. Nothing is done until he has worn it.
+- **Nothing of this project goes in RSQ_EngineSurvey: no handoff, no brief.** His word, 07:38, when this lane had put its build brief and two research briefs there: "GET IT THE FUCK OUT OF THERE AND WHERE IT NEEDS TO GO". They are `docs/BUILD_BRIEF.md`, `docs/RESEARCH_BRIEF.md`, `docs/ANIMATION_BRIEF.md` here.
 - Do not edit `Avatar/`, `TacticalRig/`, `SlowMo/`, any weapon set, VUOS, or the pathfinding library's repository.

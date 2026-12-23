@@ -893,8 +893,7 @@ class RSQCO_Marine : Actor
 			onTrail = true;
 			// THE JUMP: this crumb of his trail is off the floor, and so was he. On the floor: jump. In the air and it is
 			// still above: once more (ZMovement's double jump).
-			double over = goal.z - FloorAt(goal.xy);
-			if (over > 12.0 && (goal.xy - pos.xy).Length() < 96.0)
+			if (hand.tk[i] == RSQCO_Handler.CR_AIR && (goal.xy - pos.xy).Length() < 96.0)
 			{
 				if (OnFloor() && level.maptime > hopTic + 12) { vel.z = JUMP_Z; hopTic = level.maptime; nHop++; Say("MOVE jump"); }
 				else if (!OnFloor() && airJumps == 0 && vel.z < 0 && goal.z > pos.z + 16.0) { vel.z = JUMP_Z * 1.2; airJumps = 1; nHop++; Say("MOVE second jump"); }

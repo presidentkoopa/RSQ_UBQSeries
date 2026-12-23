@@ -11,7 +11,8 @@ class RSQCO_Handler : EventHandler
 	enum ECrumb
 	{
 		CR_WALK,
-		CR_JUMP         // he arrived here in one tic from somewhere else: a teleporter, a script
+		CR_JUMP,        // he arrived here in one tic from somewhere else: a teleporter, a script
+		CR_AIR          // he was off the floor and rising here: he jumped
 	};
 
 	const CAP = 400;            // crumbs kept
@@ -128,7 +129,10 @@ class RSQCO_Handler : EventHandler
 		double dx = p.x - tx[n - 1], dy = p.y - ty[n - 1];
 		if (dx * dx + dy * dy >= STEP * STEP)
 		{
-			Push(p, CR_WALK);
+			// (his feet over the floor HE stands on, not the floor under his middle: at a ledge's edge those differ, and
+			// measured the second way the marine hopped 17 times on doom2 MAP02 where nobody had jumped)
+			bool rising = p.z > pmo.floorz + 8.0 && !pmo.bOnMobj && pmo.vel.z > 0;
+			Push(p, rising ? CR_AIR : CR_WALK);
 			CutLoop();
 		}
 	}
