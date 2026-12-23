@@ -33,9 +33,24 @@ class RSQGA_Handler : EventHandler
 	// FRIENDLY FIRE (owner 2026-12-23: "enable friendly fire, problem solved."; how far: "Sentry and marine only"). A player's own shot hits and hurts
 	// his sentry and his marine; his shots still pass his shield's wall. A blow that one of our own things struck in his name (the sentry's bullet, the
 	// mine's blast, a mite, the burning, the marine's round, the missile) is not "his own shot": those spare friends as before.
-	static clearscope bool Ours(Actor a) { return a && (a is "RSQGA_Out" || a is "RSQGA_Boom" || a is "RSQGA_Mite" || a is "RSQGA_Burn" || a is "RSQGA_Companion" || a is "RSQGA_Rocket" || a is "RSQGA_BulletRound" || a is "RSQGA_ShieldPost"); }
-	// what the sentry's gun head and the marine fire: 0 the hit at once, 1 Simple, 2 True (sentry.zs Shoot)
-	static int Bullets() { let c = RSQGA_CvKeep.Find('rsqga_bullets'); if (!c) return 2; return clamp(c.GetInt(), 0, 2); }
+	static clearscope bool Ours(Actor a) { return a && (a is "RSQGA_Out" || a is "RSQGA_Boom" || a is "RSQGA_Mite" || a is "RSQGA_Burn" || a is "RSQGA_Companion" || a is "RSQGA_Rocket" || a is "RSQGA_ShieldPost"); }
+	// A SHOT ASKED OF TRUE BULLETS' ONE HOME, RSQ Ballistics (its service "truebullet", by name, nothing linked): true, a round is on its way and
+	// the hit is that mod's to make; false, there is no such mod or its True Bullets is Off, and the asker makes the hit himself.
+	static bool TrueBullet(Actor by, Actor owner, Vector3 at, double yaw, double pit, int dmg)
+	{
+		if (!by || !owner) return false;
+		let it = RSQGA_Lookup.Find("RSQBL_Service");
+		Service sv = null;
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSQBL_Service') { sv = s; break; }
+		if (!sv) return false;
+		let card = Actor.Spawn("RSQGA_ShotCard", at, NO_REPLACE);
+		if (!card) return false;
+		card.angle = yaw; card.pitch = pit; card.target = owner; card.master = by;
+		bool went = sv.GetInt("truebullet", "Bullet", dmg, 2400.0, card) > 0;
+		card.Destroy();
+		return went;
+	}
 	static clearscope bool OwnShot(Actor inflictor, Actor source) { return source && source.player && !Ours(inflictor); }
 
 	static bool Toast(Actor who, String text)
@@ -65,6 +80,7 @@ class RSQGA_Handler : EventHandler
 	}
 	void SetGate(bool on)
 	{
+		gateNow = on; gateHeld = false;
 		for (int i = gated.Size() - 1; i >= 0; i--)
 		{
 			let a = gated[i];
@@ -80,6 +96,25 @@ class RSQGA_Handler : EventHandler
 			gateA = null; gateB = null;
 		}
 	}
+	// A HITSCAN FIRED WHILE THE THINKERS RUN THAT IS THE PLAYER'S ALL THE SAME (2026-12-23): a True Bullets round delivers its hit from where it has
+	// flown to, a ricochet is fired for him by a helper, a friend shoots. The engine says who is about to fire before every hitscan and again after
+	// (src/playsim/p_map.cpp:4718, :5106): for a player, a friend, or a helper that touches nothing and whose owner is one, the posts are off for
+	// that one trace. (Without this a flying round of his stopped at his own shield's wall: it lands in the thinkers' turn, when the posts are on.)
+	bool gateNow, gateHeld;
+	override bool WorldHitscanPreFired(WorldEvent e)
+	{
+		if (gated.Size() == 0 || !gateNow) return false;
+		Actor t = e.Thing;
+		if (!t) return false;
+		bool his = t.player || t.bFRIENDLY || t is "RSQGA_SentryOut";
+		if (!his && t.bNoInteraction && !t.bIsMonster && t.target && (t.target.player || t.target.bFRIENDLY)) his = true;
+		if (!his) return false;
+		Posts(false);
+		gateHeld = true;
+		return false;
+	}
+	override void WorldHitscanFired(WorldEvent e) { if (gateHeld) { gateHeld = false; if (gateNow) Posts(true); } }
+	void Posts(bool on) { for (int i = 0; i < gated.Size(); i++) { let a = gated[i]; if (a && a is "RSQGA_ShieldPost") a.bShootable = on; } }
 	// the sentry's own shot, fired while the thinkers run
 	static void Open(bool on) { let h = Get(); if (h) h.SetGate(on); }
 

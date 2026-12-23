@@ -19,5 +19,6 @@ version "4.14"
 #include "zscript/rsqbl/burst.zs"      // what flies off a hit, by what was hit (the RS_Ballistics effect library)
 #include "zscript/rsqbl/react.zs"      // monsters flinch; the beat of slow motion on a trick kill (asked of RSQ SlowMo)
 #include "zscript/rsqbl/rounds.zs"     // a monster's hitscan flies as a real round
+#include "zscript/rsqbl/truebullets.zs" // TRUE BULLETS, the one home: a player's shot, and any shot of his things that asks, flies as a round
 #include "zscript/rsqbl/service.zs"    // what other mods may ask by name
 #include "zscript/rsqbl/rsmenu.zs"     // the series' menu kit (tools/rsmenu/rsmenu_template.zs)

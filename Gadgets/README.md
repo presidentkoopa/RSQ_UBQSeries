@@ -16,7 +16,7 @@ Things you hold, throw and put down: a sentry gun and its heads, a hologram deco
 
 | Tool | What it does |
 |---|---|
-| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. Its gun head fires real rounds you can see fly; with RSQ Ballistics they leave holes and dust (True Bullets, in the options). 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you. Your own shots hit it and hurt it |
+| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. With RSQ Ballistics, its gun head's shots are True Bullets: rounds you can see fly, with holes and dust (the switch is RSQ Ballistics' True Bullets). Without it they hit at once. 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you. Your own shots hit it and hurt it |
 | Missile, Flame, Shock and Gun Head | Touch one to a standing sentry, or pull the trigger near one, and it changes heads; the old head comes back to you. Put on a bare floor, a head uses the tripod of a sentry you carry, or brings its own |
 | Holo Decoy | Monsters within 1200 that see it go for it. 60 seconds in all; off does not count |
 | Shield | A wall for 35 seconds, green to red. It stops monsters and their shots. Yours go through. Thrown, its wall faces the way you threw it |
@@ -24,7 +24,7 @@ Things you hold, throw and put down: a sentry gun and its heads, a hologram deco
 | Emergency Teleporter | The hit that would kill you sends you to your pad, or to where you came into the map, with 25 health. One use |
 | Spring Mine | Waits for a monster, jumps up and blows. A friend takes a tenth of it |
 | Swarmers | Eight mites hunt for six seconds, then the ball flies back. Catch it, or it drops at your feet. Ten seconds to recharge |
-| Beacon | Calls one marine who stays with you. His rifle fires real rounds, as the sentry's gun head does. Your own shots hit him and hurt him |
+| Beacon | Calls one marine who stays with you. With RSQ Ballistics his rifle fires True Bullets, as the sentry's gun head does. Your own shots hit him and hurt him |
 
 A sentry, a mine or a shield left behind when you leave a map is gone. The decoy, the pad and the ball come with you.
 
@@ -37,7 +37,6 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | Gadgets in Levels | On | Monsters sometimes leave a gadget, and a few lie next to each map's items |
 | Drop Chance | 1.0 (0 to 25) | How often, in a hundred |
 | Start With One of Each | Off | One of each in your pockets on every map |
-| True Bullets | True | What the sentry gun and the marine fire. True: real rounds that fly, can miss, and leave holes and dust with RSQ Ballistics. Simple: looks the same for far less work, but the hit is decided when the shot is fired. Off: instant hits |
 | Load Gadgets Early | On | Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out |
 | Who Comes | The Other One | Who the beacon calls |
 | His Kills Are Yours | On | The marine's kills score for you |
@@ -52,6 +51,7 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | Any mod | Spawn a tool by its class name, or ask `RSQGA_Service`: `GetString("list")`, `GetString("name", class)`, `GetInt("give", class, how many, 0, pawn)`, `GetInt("count", class, 0, 0, pawn)` |
 | RSQ VisualRewards | "The pad is blocked" and "Saved" are its toasts |
 | RSQ Glow In The Dark | Its Fake Lights stand in for this mod's lights |
+| RSQ Ballistics | The sentry's gun head and the marine fire its True Bullets (asked by name: its service's "truebullet") |
 
 ## Limits
 

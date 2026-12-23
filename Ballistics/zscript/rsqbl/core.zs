@@ -66,7 +66,7 @@ class RSQBL_Handler : EventHandler
 		for (class<Object> c = a.GetClass(); c; c = c.GetParentClass())
 		{
 			Name n = c.GetClassName();
-			if (n == 'RSQ_PlayerRound' || n == 'RSQBW_Round') return true;
+			if (n == 'RSQ_PlayerRound' || n == 'RSQBW_Round' || n == 'RSQBL_TrueBullet') return true;		// (the last: this mod's own, truebullets.zs)
 		}
 		return false;
 	}

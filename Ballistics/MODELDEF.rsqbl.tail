@@ -1,3 +1,5 @@
 
 // a monster's bullet in flight: the owner's RS_Ballistics tracer (80 long, 7 across, +x forward)
 Model RSQBL_BulletRound { Path "models/rsqbl/round" Model 0 "btracer.obj" Skin 0 "btracer.png" Scale 0.4 0.22 0.22 USEACTORPITCH FrameIndex RBTR A 0 0 }
+// a True Bullets round in flight (truebullets.zs): the same tracer
+Model RSQBL_TrueBullet { Path "models/rsqbl/round" Model 0 "btracer.obj" Skin 0 "btracer.png" Scale 0.4 0.22 0.22 USEACTORPITCH FrameIndex RBTR A 0 0 }

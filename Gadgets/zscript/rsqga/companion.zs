@@ -358,6 +358,7 @@ class RSQGA_Companion : Actor
 	{
 		if (bDestroyed) return;
 		if (health <= 0 || IsFrozen()) { Super.Tick(); return; }
+		if (tracer) { Drawn(tracer); tracer = null; }		// what his round hit, told back by RSQ Ballistics
 		if (((level.maptime + seed) & 3) == 0) Think();
 		if (bDestroyed) return;
 		Step();
@@ -765,16 +766,12 @@ class RSQGA_Companion : Actor
 		jolt = max(jolt, 0.12);
 		A_StartSound("rsqga/comp/fire", CHAN_WEAPON, CHANF_OVERLAP, 0.75, ATTN_NORM, frandom[RSQGA_Fx](0.94, 1.06));
 		RSQGA_Casing.Toss(from + dr * 10, yaw);
-		// some 20 a second, 30 at his best: a third of yours with a chaingun. Three ways, as the sentry's gun (sentry.zs Shoot; rsqga_bullets)
+		// some 20 a second, 30 at his best: a third of yours with a chaingun. Asked of RSQ Ballistics' True Bullets first, as the sentry's gun
+		// (sentry.zs Shoot); told no, the hit is made here at once
 		int dmg = int(random[RSQGA_Comp](4, 8) * (1 + 0.04 * levels) + 0.5);
-		int way = RSQGA_Handler.Bullets();
-		if (way >= 2) { RSQGA_BulletRound.Fire(self, By(), from + dr * min(MUZZLE_X, max(0.0, far - 4)), yaw, pit, dmg); return true; }
-		Vector3 endAt = from + dr * far;
-		if (hit) endAt = tr.HitLocation;
-		bool puff = hit && tr.HitType != TRACE_HasHitSky;
-		if (way == 1) { RSQGA_Tracer.Lite(self, By(), Muzzle(), dr, max(0.0, far - MUZZLE_X), yaw, pit, dmg, v, endAt, hit, puff); return true; }
+		if (RSQGA_Handler.TrueBullet(self, By(), from + dr * min(MUZZLE_X, max(0.0, far - 4)), yaw, pit, dmg)) return true;
 		RSQGA_Tracer.Fly(Muzzle(), dr, far - MUZZLE_X, yaw, pit);
-		if (hit) RSQGA_Tracer.Strike(self, By(), v, endAt, dr, yaw, dmg, puff);
+		if (hit) RSQGA_Tracer.Strike(self, By(), v, tr.HitLocation, dr, yaw, dmg, tr.HitType != TRACE_HasHitSky);
 		return true;
 	}
 	// his round hit it: one in four turns on him, not on you

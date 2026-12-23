@@ -26,6 +26,7 @@ Built 2026-12-19. **Rig only: nothing here has been seen in a headset yet.**
 | Keep hitting one spot | Every sixth hit on the same spot it comes apart: a big piece drops with a heavy burst of dust | Rubble: On |
 | Shoot a computer panel or a screen | It shorts out: an electric arc and its buzz | Sparks and Flashes: On |
 | Play with no RSQ weapon set loaded | Each hit plays the sound of what it hit (concrete, wood, metal, pipe, machine, glass) | A weapon set's own impact sounds take over when one is loaded |
+| Fire a gun, or let your sentry or your marine fire | The shot is a True Bullet: a round you can see fly, that lands a moment later with the same damage, the same hole and dust, and the kill is yours | True Bullets: True (default), Simple or Off. RSQ Ballistics is the one home for True Bullets; a weapon set that still has its own keeps doing your guns itself. Another mod asks for a round through the service's "truebullet" |
 | Get shot at by a plain Doom zombie, shotgun guy, chaingunner or spider | Its shot is a visible round that takes a moment to arrive: you can see it, step out of it, and hear it crack past. Same damage as before | Monster Bullets Fly: On. This makes those monsters easier. Brutal Doom's monsters already fire real bullets and are not changed |
 | Kill with a ricochet or through cover, or kill three monsters in under a second | A beat of slow motion | Slow Motion Beat: On, and RSQ SlowMo (its Other Mods switch and its own cooldown) |
 
@@ -49,6 +50,7 @@ Options > Radiant Silvergun Options > RSQ Ballistics
 | Incoming Fire | On | A monster's shot that lands near your head throws dust and grit at you, and your hands tick. |
 | Slow Motion Beat | On | A kill by a ricochet or through cover, or three quick kills, gives a beat of slow motion. Needs RSQ SlowMo. |
 | Effects Amount | High | How much rubble, dust and sparks there may be at once: Low, Normal, High, Lobby Fight. Lower it if a big fight drops frames. |
+| True Bullets | True | Your shots, and your sentry's, companion's and gadgets', fly as real rounds. True: each round checks its path as it flies. Simple: looks the same for less work, but what it hits is decided when it is fired. Off: instant hits. A weapon set with its own True Bullets on keeps doing your guns itself. |
 | Monster Bullets Fly | On | A monster's instant-hit shot flies as a visible round you can step out of. |
 | Wall Impacts | RSQ Ballistics | Who makes a bullet's hit on a wall: RSQ Ballistics for every gun, or a loaded RSQ weapon set with its own pack. |
 | Test and Debug | (page) | Cover Thickness (40), Monster Holes (On), Debug Log (Off). |

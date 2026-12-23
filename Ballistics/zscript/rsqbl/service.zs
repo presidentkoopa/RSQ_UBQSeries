@@ -8,12 +8,18 @@
 //                               every gun of every set. 0 with Wall Impacts set to Weapon Set (rsqbl_impacts 0).
 //   s.GetIntUI("marks.near")    1: the empty cubes round every mark say that one is near (marks.zs PaintNear)
 //   s.GetInt("marks")           how many marks are kept on this map
+//   s.GetInt("truebullet", damageType, damage, reach, card)
+//                               TRUE BULLETS, the one home (truebullets.zs): fire a round for a thing of the player's. `card` is any actor of the
+//                               asker's own standing where the shot starts, turned the way it goes (angle, pitch), its `target` the shot's OWNER
+//                               (the player) and its `master` the thing that fires. damageType "" is Bullet, reach 0 is 2400. 1: a round is on
+//                               its way (what it hits is told back as the firing thing's `tracer`); 0: True Bullets is Off, make the hit yourself.
 class RSQBL_Service : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg)
 	{
 		if (request ~== "loaded") return 1;
 		if (request ~== "owns.impacts") return (rsqbl_on && rsqbl_impacts) ? 1 : 0;
+		if (request ~== "truebullet") return RSQBL_TrueBullets.Door(Actor(objectArg), intArg, doubleArg, stringArg);
 		if (request ~== "marks")
 		{
 			let h = RSQBL_Handler(EventHandler.Find('RSQBL_Handler'));

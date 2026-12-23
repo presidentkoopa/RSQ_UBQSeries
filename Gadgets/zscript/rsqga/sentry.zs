@@ -109,6 +109,7 @@ class RSQGA_SentryOut : RSQGA_Out
 		if (health <= 0) return;
 		if (age == OPEN0) A_StartSound("rsqga/arm", CHAN_BODY);
 		if (age == OPEN0 + 20) A_StartSound("rsqga/ready", CHAN_BODY);
+		if (tracer) { Aggro(tracer); tracer = null; }		// what its round hit, told back by RSQ Ballistics (RSQGA_Handler.TrueBullet)
 		if (age >= READY) Think();
 		Parts();
 		if (health < 90 && (level.maptime & 7) == 0)
@@ -163,10 +164,11 @@ class RSQGA_SentryOut : RSQGA_Out
 	// it was hit from here: two in three turn on the sentry instead of on you (owner 2026-12-23: "2 in 3 go for the sentry"; it was one in three)
 	void Aggro(Actor v) { if (v && v.bIsMonster && v.health > 0 && !v.bNOTARGETSWITCH && random[RSQGA_Shot](0, 2) != 0) v.target = self; }
 
-	// THE GUN HEAD'S SHOT, three ways (owner 2026-12-23: "it should be TrueBullet: On, Simple, True and our tooltip can explain. simple should be
-	// your optimization of it"; rsqga_bullets, RSQGA_Handler.Bullets): 2 TRUE a real round that flies (RSQGA_BulletRound), 1 SIMPLE a streak that
-	// takes a round's time to carry a hit decided here (RSQGA_Tracer.Lite), 0 OFF the hit at once, as it was. The line is looked along first in all
-	// three: a friend or a thing of ours in it, and it does not fire.
+	// THE GUN HEAD'S SHOT. TRUE BULLETS HAVE ONE HOME, RSQ BALLISTICS (owner 2026-12-23: "we have one home for TrueBullet and it lives in ballistics,
+	// it covers every shot fired by the player or their turret or companion or gadet or whaterver."): the shot is ASKED of it (RSQGA_Handler.TrueBullet),
+	// and with its True Bullets on it flies as a round whose hit, hole and dust are that mod's doing and whose kill is the owner's. Told no (RSQ
+	// Ballistics not loaded, or its True Bullets Off), the hit is made here at once, as it was. The line is looked along first either way: a friend or a
+	// thing of ours in it, and it does not fire.
 	void Shoot()
 	{
 		double yaw = aimYaw + frandom[RSQGA_Shot](-1.4, 1.4), pit = aimPitch + frandom[RSQGA_Shot](-0.9, 0.9);
@@ -181,13 +183,9 @@ class RSQGA_SentryOut : RSQGA_Out
 		RSQGA_Casing.Toss(at, aimYaw);
 		double far = hit ? tr.Distance : 2400.0;
 		int dmg = 3 * random[RSQGA_Shot](1, 5);
-		int way = RSQGA_Handler.Bullets();
-		if (way >= 2) { RSQGA_BulletRound.Fire(self, Whose(), at + dr * min(24.0, max(0.0, far - 4)), yaw, pit, dmg); return; }
-		Vector3 endAt = at + dr * far;
-		if (hit) endAt = tr.HitLocation;
-		if (way == 1) { RSQGA_Tracer.Lite(self, Whose(), at + dr * min(24.0, far), dr, max(0.0, far - 24), yaw, pit, dmg, v, endAt, hit, hit); return; }
+		if (RSQGA_Handler.TrueBullet(self, Whose(), at + dr * min(24.0, max(0.0, far - 4)), yaw, pit, dmg)) return;
 		RSQGA_Tracer.Fly(at + dr * 24, dr, far - 24, yaw, pit);
-		if (hit) RSQGA_Tracer.Strike(self, Whose(), v, endAt, dr, yaw, dmg, true);
+		if (hit) RSQGA_Tracer.Strike(self, Whose(), v, tr.HitLocation, dr, yaw, dmg, true);
 	}
 
 	void Missile()
@@ -367,31 +365,11 @@ class RSQGA_SentryHead : Actor
 	}
 }
 
-// THE STREAK OF LIGHT, and the two cheap ways of a shot (rsqga_bullets 0 and 1; the real round, 2, is RSQGA_BulletRound below and wears one of these).
-//   Fly     OFF: a streak thrown down the line of a hit that has already been made (as it always was).
-//   Lite    SIMPLE (owner 2026-12-23: "simple should be your optimization of it"): the shooter has looked along the line already, so what the shot
-//           will meet and where is known. The streak flies there at a round's speed, moved by the engine with no script a tic (it touches nothing),
-//           and the hit is made when it arrives: if what it was going to hit is still there. A monster that has stepped out of the way is missed; one
-//           that steps INTO the way is not hit (True does both rightly). The cost is the instant shot's, and one small thing more in the air.
-//   Strike  what either does where it ends: blood or a puff, the hit with the owner as its source, and the turn of what was hit.
+// THE STREAK OF LIGHT down the line of a hit made at once (the shot when RSQ Ballistics' True Bullets does not take it), and what that hit does.
 class RSQGA_Tracer : Actor
 {
-	const LITE_UNITS = 90.0;		// a tic, as the real round flies
-	Actor by, victim;
-	Vector3 dr, endAt;
-	int dmg;
-	bool puffs, aimed;		// aimed: there was something in the line when it was fired
 	Default { RenderStyle "Add"; +NOINTERACTION +NOBLOCKMAP +BRIGHT +DONTSPLASH }
-	States
-	{
-	Spawn:
-		QGAT A 9;
-		Stop;
-	Fly:		// Lite: as many tics as the way is long (set by Lite), then it is there
-		QGAT A 1;
-		QGAT A 0 { Arrive(); }
-		Stop;
-	}
+	States { Spawn: QGAT A 9; Stop; }
 	static void Fly(Vector3 at, Vector3 dr, double far, double yaw, double pit)
 	{
 		if (far < 90) return;
@@ -400,6 +378,7 @@ class RSQGA_Tracer : Actor
 		int n = clamp(int(far / 190), 1, 8);
 		t.angle = yaw; t.pitch = pit; t.vel = dr * (far / n); t.tics = n;
 	}
+	// where it ends: blood or a puff, the hit with the owner as its source, and the turn of what was hit
 	static void Strike(Actor by, Actor owner, Actor v, Vector3 at, Vector3 dr, double yaw, int dmg, bool puff)
 	{
 		if (v && !v.bNOBLOOD && !v.bINVULNERABLE && !v.bDORMANT) v.SpawnBlood(at, yaw + 180, dmg);
@@ -411,117 +390,13 @@ class RSQGA_Tracer : Actor
 		let c = RSQGA_Companion(by);
 		if (c) c.Drawn(v);
 	}
-	static void Lite(Actor by, Actor owner, Vector3 at, Vector3 dr, double far, double yaw, double pit, int dmg, Actor v, Vector3 endAt, bool hit, bool puff)
-	{
-		let t = RSQGA_Tracer(Actor.Spawn("RSQGA_Tracer", at, NO_REPLACE));
-		if (!t) { if (hit) Strike(by, owner, v, endAt, dr, yaw, dmg, puff); return; }
-		int n = max(1, int(ceil(far / LITE_UNITS)));
-		t.angle = yaw; t.pitch = pit; t.vel = dr * (far / n);
-		t.by = by; t.target = owner; t.victim = v; t.dr = dr; t.endAt = endAt; t.puffs = puff;
-		t.aimed = v != null;
-		t.dmg = 0;
-		if (hit) t.dmg = dmg;
-		t.SetStateLabel("Fly");
-		t.tics = n;
-	}
-	void Arrive()
-	{
-		if (dmg <= 0) return;
-		Actor v = victim;
-		if (aimed)
-		{
-			if (!v || v.health <= 0) return;		// what it was going to hit is dead or gone
-			Vector3 d = level.Vec3Diff(v.pos, endAt);
-			if (d.xy.Length() > v.radius + 24 || d.z < -24 || d.z > v.height + 24) return;		// it is not there any more: a miss
-		}
-		Strike(by, target, v, endAt, dr, angle, dmg, puffs);
-	}
 }
 
-// THE ROUND the gun head and the marine fire (owner 2026-12-23: "they fire truebullets right? or the enemy 3d bullet?"; "My TrueBullets from BD22 VR
-// Reloaded and my weaponsets"; "Um, did you read RSQ Ballistics or no"). Their shots were a line worked out in script and a streak drawn after: no
-// bullet, and nothing RSQ Ballistics could hear of. Now each shot is a REAL PROJECTILE, as RSQ Ballistics' own flying round for monsters is
-// (Ballistics/zscript/rsqbl/rounds.zs: FastProjectile, 90 a tic), with the PLAYER as its owner:
-//   RSQ Ballistics follows every damaging projectile whose owner is a player (flight.zs Track): where this one lands it leaves its hole and its dust,
-//     with nothing asked of Ballistics and nothing changed in it. Without Ballistics it flies and hits all the same.
-//   the engine does the hit: the damage, the blood, and the player as the source, so the kill is his (score, gold, bestiary).
-//   "bullet" in its NAME makes RSQ SlowMo treat it as one (rounds.zs says why).
-// A weapon set's True Bullets cannot be borrowed: its handler makes a round only out of a PLAYER's own hitscan, aims it through his controller, and
-// his recoil and his muzzle flash answer the same event (weaponsets/WoS_Reloaded/zscript/rsq/playerrounds.zs:228-290).
-// It flies through friends and through our own things (the gun does not fire with one in its line anyway), and after REACH tics it is gone.
-// THE COST: the engine moves a fast projectile in steps no longer than its radius, so some 16 steps a tic for each round in the air.
-class RSQGA_BulletRound : FastProjectile
+// the card a shot is asked of RSQ Ballistics with (RSQGA_Handler.TrueBullet): it stands where the shot starts, turned the way it goes
+class RSQGA_ShotCard : Actor
 {
-	const REACH = 27;			// tics: 2430 units, as far as the instant shot reached (2400)
-	int flatDmg;
-	Actor from;					// the sentry or the marine that fired it
-	Actor look;					// its streak
-	Default
-	{
-		Radius 6;
-		Height 6;
-		Speed 90;
-		DamageFunction (flatDmg);
-		DamageType "Bullet";
-		Projectile;
-		+BLOODSPLATTER;
-		+NOEXTREMEDEATH;
-		+DONTSPLASH;
-		Obituary "%o was shot down by %k's sentry.";
-	}
-	States
-	{
-	Spawn:
-		TNT1 A 1;
-		Loop;
-	Death:		// a wall, a floor
-		TNT1 A 1 { Ended(true); }
-		Stop;
-	Crash:		// something that does not bleed
-		TNT1 A 1 { Ended(true); }
-		Stop;
-	XDeath:		// something that does
-		TNT1 A 1 { Ended(false); }
-		Stop;
-	}
-
-	static void Fire(Actor by, Actor owner, Vector3 at, double yaw, double pit, int dmg)
-	{
-		let r = RSQGA_BulletRound(Actor.Spawn("RSQGA_BulletRound", at, NO_REPLACE));
-		if (!r) return;
-		r.from = by; r.target = owner; r.flatDmg = dmg;
-		r.angle = yaw; r.pitch = pit;
-		double cp = cos(pit);
-		r.vel = (cp * cos(yaw), cp * sin(yaw), -sin(pit)) * r.Speed;
-		r.look = Actor.Spawn("RSQGA_Tracer", at, NO_REPLACE);
-		if (r.look) { r.look.angle = yaw; r.look.pitch = pit; r.look.tics = -1; }
-	}
-	override bool CanCollideWith(Actor other, bool passive)
-	{
-		if (other && (other.player || other.bFRIENDLY || other is "RSQGA_Out")) return false;
-		return Super.CanCollideWith(other, passive);
-	}
-	override void Tick()
-	{
-		Super.Tick();
-		if (bDestroyed) return;
-		if (look) look.SetOrigin(pos, true);
-		if (bMissile && GetAge() > REACH) { if (look) look.Destroy(); Destroy(); }
-	}
-	// it has met something: the streak goes, a wall gets its puff, and what it hit may turn on whoever fired it (the engine has just made the
-	// player its target, as the source of the hit)
-	void Ended(bool puff)
-	{
-		if (look) look.Destroy();
-		if (puff) { let p = Spawn("BulletPuff", pos, ALLOW_REPLACE); if (p) p.target = target; }
-		let v = BlockingMobj;
-		if (!v || !from) return;
-		let s = RSQGA_SentryOut(from);
-		if (s) { s.Aggro(v); return; }
-		let c = RSQGA_Companion(from);
-		if (c) c.Drawn(v);
-	}
-	override void OnDestroy() { if (look) look.Destroy(); Super.OnDestroy(); }
+	Default { +NOINTERACTION +NOBLOCKMAP +NOSECTOR +DONTSPLASH }
+	States { Spawn: TNT1 A 1; Stop; }
 }
 
 // A SHELL (owner 2026-12-23: "they stay, but set a max so they keep spawning out the first one spawned in as more come and make sure they rerst or

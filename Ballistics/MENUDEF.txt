@@ -32,6 +32,13 @@ OptionValue "RSQBL_Guard"
 	2, "Off"
 }
 
+OptionValue "RSQBL_TrueBullets"
+{
+	0, "Off"
+	1, "Simple"
+	2, "True"
+}
+
 OptionValue "RSQBL_Impacts"
 {
 	1, "RSQ Ballistics"
@@ -76,6 +83,8 @@ OptionMenu "RSQBL_Options"
 	Option "Monsters Flinch", "rsqbl_flinch", "OnOff"
 	// tip: A monster's shot that lands near your head throws dust and grit at you, and your hands tick.
 	Option "Incoming Fire", "rsqbl_incoming", "OnOff"
+	// tip: Your shots, and your sentry's, companion's and gadgets', fly as real rounds. True: each round checks its path as it flies. Simple: looks the same for less work, but what it hits is decided when it is fired. Off: instant hits. A weapon set with its own True Bullets on keeps doing your guns itself.
+	Option "True Bullets", "rsqbl_truebullets", "RSQBL_TrueBullets"
 	// tip: A monster's instant-hit shot flies as a visible round. It takes a moment to arrive and can be stepped out of.
 	Option "Monster Bullets Fly", "rsqbl_rounds", "OnOff"
 	// tip: Who makes a bullet's hit on a wall: RSQ Ballistics for every gun, or a loaded RSQ weapon set with its own pack.
