@@ -129,7 +129,8 @@ Known, not fixed:
   the standing spots, slow the stuck ladder to 2 s / 5 s / 6 s unseen, and in Stage 3 never steal a kill, never fire
   through him, no splash near him. Brutal Doom's players expect Use on the marine to mean stay or follow.
 - **Brutal Doom 22's marines, 05:01, read from his pack** (`E:\DOOMWork\1.00_brutal22test6.pk3`, read only): Appendix B
-  of that report. Its "pathfinder" is a no-clip ghost that flies to him and respawns the marine. Nothing to copy.
+  of that report. Its "pathfinder" is a no-clip ghost. His rule, 05:16: take nothing, but be onto each of its ideas
+  more than it is: the list is B.4 (fights, backs off, looks after him, talks, orders, idle life, rescue).
 - Found on the way: the engine's own `ScriptedMarine` (eleven weapon variants, the player's sprite) and MBF's helper
   dog are in this fork's `qzdoom.pk3`. Stage 3 should read `scriptedmarine.zs` before writing a shot.
 
