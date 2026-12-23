@@ -15,6 +15,7 @@ server bool rsqco_laser = true;    // His Laser: a line of light from his gun to
 server bool rsqco_hook = true;     // His Hook: with RSQ Grapple loaded, when you hook away he throws a claw of his own after you
 server bool rsqco_nades = true;    // His Grenades: with RSQ Grenade loaded he carries its grenades and throws them, on your word or at a crowd
 server bool rsqco_shield = true;   // His Shield: with RSQ ShieldSaw loaded, a monster's shot he could not dodge is turned back off its shield on his arm
+server bool rsqco_sawthrow = true; // His Saw Throw: with RSQ ShieldSaw loaded, now and then he throws its disc at the monster he is fighting, and it comes back
 server bool rsqco_melee = true;    // His Fists: a monster that reaches him gets his left fist, and every third blow his boot
 server bool rsqco_blade = true;    // His Blade: with RSQ Saber loaded, a monster that reaches him is cut with a saber in his left hand
 server bool rsqco_whip = true;     // His Whip: with RSQ Whip loaded, a monster at the whip's range gets its chain cracked at it from his left hand
