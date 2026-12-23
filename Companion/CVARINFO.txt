@@ -11,5 +11,6 @@ server bool rsqco_mocap = true;    // Captured Moves: he stands, walks and runs 
 server bool rsqco_weight = true;   // His Weight: he leans into a start and off a stop, sinks when he lands, dips on each footfall, is knocked by a hit
 server float rsqco_heft = 4.0;     // (no menu row: for measuring) the half-life of his run-up, tics. 7 is the Doom player's own; 4 keeps up as well as no weight (marine.zs Heft)
 server bool rsqco_steps = true;    // His Footsteps: his boots and his landings are heard
+server bool rsqco_nades = true;    // His Grenades: with RSQ Grenade loaded he carries its grenades and throws them, on your word or at a crowd
 server bool rsqco_debug = false;   // Test and Debug: RSQCO lines in the console (map, each rung of the ladder, totals)
 server int rsqco_gun = -1;         // Test and Debug: -1 he chooses his gun; 0 and up puts that gun of the loaded table in his hands
