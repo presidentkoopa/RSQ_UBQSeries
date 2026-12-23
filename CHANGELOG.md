@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Arcade Systems: life in the lounge (your words, 14:27 to 15:04; loads clean, not run in a map)
+
+- **The animals:** a lost soul that naps on the pool light and can be petted; a pinky asleep by the couch; a cacodemon at the window watching the cars; a tiny spider that steals peanuts off the bar.
+- **The guests:** a high-five on a strike, a slump on a gutter ball; two dancing at the jukebox on the beat of the song; a mancubus stuck in a chair too small for him.
+- **Small things:** coasters, wet rings, popcorn, crooked pictures of our own rooms, bowling shoes on a rack, chalk dust, coats on hooks. Most can be picked up.
+- **The bowling walls** are neon: a ball and plain pins that breathe. The lanes and the alleys are OTEX's wood.
+
 ## 2026-12-23 RSQ Arcade Systems: the lounge, bowling, ski ball, poker, the window (your words, 12:06 to 12:52; loads clean together, not run in a map)
 
 - **The bar opens into a lounge**, with rounded corners, hanging lamps and a window on a highway: your Highway 95 voxel cars, sky, haze and street lamps. The hour goes on with the route, and its light falls on the floor. What stands past the road is left empty.

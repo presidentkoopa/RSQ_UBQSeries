@@ -14,12 +14,17 @@ Seven pieces were built side by side and merged: poker (`poker.zs`), rooms and w
 posters (`slots.zs`, `poster.zs`, `routemap.zs`), the hallway fight (`ambush.zs`). **All load together** with Score, Gun Bonsai VR, Miniboss, Monsters, Gadgets, Avatar, Glow In
 The Dark. None has been run in a map: map launches need his yes. Pool has been run, shot for shot.
 
+- **15:31: "we are done developing this room for now."** Nothing more is built in the break room, bar, lounge or bowling room until he says so. His ideas for later: end of `design/arcade_systems/LOUNGE_IDEAS_2026-12-23.md`.
+- Added 14:27 to 15:45: `pets.zs`, `cheer.zs`, `dance.zs`, `beats.zs`, `stuck.zs`, `clutter.zs`, the walls (`tools/arcade/forge/lanewall.py`, `shaders/rsqas/lanewall.fp`). To see a room without a game: `WAD=<doom2.wad> tools/arcade/roomview/room.py view`.
+- He wants pictures of what was built, not only packs. Quick way in for him: console, `map RSQAR00`.
+- Known and left: `radio.zs` Volume() repeats the whole room song, but the song loops from 12.47 s, so the radio's meters and the halls' light drift off the music after the first pass.
+- Neon with faces on it was thrown out ("there is an obvious ai quality to that stuff"): plain shapes only.
 - Packs that go together: ArcadeSystems, Miniboss, Gadgets, GunBonsaiVR, GlowInTheDark (its source is `lab/fx_lab/experimental/gitd_experimental/`).
 - `toys.zs` MORE lists every toy; `RSQAS_OrderToy` must come after the machines it looks up. `shut`, `taken` and `Mark()` are in `RSQAS_Toy`: never declare them again in a toy.
 - Every number of the rooms: end of `design/arcade_systems/BARROOM.md`. Pictures: `design/arcade_systems/renders/lounge_built_2026-12-23/`.
 - Look at first in the engine: speed at the window, haze, how dark the walls are, loudness of talk and fans, throw strength (`Holds()` in bowling.zs 1.6, skiball.zs 1.7).
 - **His to say, not decided:** the name of the options row now called "Random Hallways" (he did not pick it) and how often; what is past the road, where the neon goes, how high up;
-  whether free Respec and the starting gadgets stay off on a route, and the wording; prices; the poker cards' ranks. OTEX 1.1 would replace the painted lane wood.
+  whether free Respec and the starting gadgets stay off on a route, and the wording; prices; the poker cards' ranks. Which of Forge2's 36 pieces he wants (`f2_a.jpg`, `f2_b.jpg`, `f2_neon.jpg` in the renders).
 - Not done: the patched Corruption Cards skips RSQAR maps only, and should skip RSQAMB too.
 - He wants to be asked before anything is named, worded or added.
 

@@ -17,7 +17,7 @@ class RSQAS_SmokeToy : RSQAS_Toy
 	enum ECig { C_RESTS, C_HELD, C_FALLS, C_LIES }
 	static const double TX[] = { 544.0, 655.5, 906.5, -222.0, 1084.0, 1448.0, 738.0 };          // (the second one on the bar: 8 west of the plan's 664, where one of the regulars has his glass)
 	static const double TY[] = { 160.0, 160.0,  50.5, -200.0,  160.0,  250.0, 392.0 };
-	static const double TZ[] = { 31.1, 31.1, 26.0, 18.1, 24.3, 18.1, 18.1 };
+	static const double TZ[] = { 31.1, 31.1, 26.0, 14.1, 24.3, 14.1, 14.1 };
 	static const double TA[] = { 200.0, 290.0, 110.0, 20.0, 290.0, 200.0, 110.0 };                // which of its four rests the cigarette lies in
 
 	Actor tray[TRAYS], cig[TRAYS], coal[TRAYS], curl[TRAYS * 2];
