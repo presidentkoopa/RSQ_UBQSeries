@@ -1,18 +1,80 @@
 version "4.14"
 // RSQ Companion: the walker. TEST ONLY, never ships.
-// Nobody walks a map on the rig, so this moves the PLAYER's own pawn: straight ahead by velocity, sliding along walls as a
-// player does, using whatever it bumps into as a player would, turning when it is stopped and now and then for no reason.
-// It is a monkey, not a route: it is there to lay a real trail over real geometry for the marine to keep up with.
+// Nobody walks a map on the rig, so this moves the PLAYER's own pawn by velocity, as a player moves: it slides along
+// walls, drops off ledges, and presses Use on what is in front of it. It heads for the nearest sector it has not stood
+// in yet (a breadth-first search over two-sided lines), gives a sector up after 8 seconds, and wanders for a moment when
+// it is stopped. It is there to lay a real trail over real geometry for the marine to keep up with, not to be clever.
 
 class RSQCO_Walk : EventHandler
 {
+	Array<int> been;            // per sector: 0 not yet, 1 stood in, 2 given up
+	int goalSec, viaLine, goalTic, planTic;
+	int pressedLine, pressedTic;
+	double bestD; int bestTic;
+	int roam;                   // tics left of wandering
 	double heading;
-	int turnIn, stuck;
+	int stuck;
 	Vector3 last;
 	bool begun;
 	double total;
-	int uses, jumps, seen;
-	Array<int> been;
+	int uses, jumps, seen, gaveUp;
+
+	// the nearest sector not yet stood in, and the first line to cross on the way to it
+	void Plan(PlayerPawn pmo)
+	{
+		planTic = level.maptime;
+		int n = level.Sectors.Size();
+		if (pmo.CurSector == null || n == 0) { goalSec = -1; viaLine = -1; return; }
+		Array<int> mark; mark.Resize(n);
+		Array<int> first; first.Resize(n);
+		for (int i = 0; i < n; i++) { mark[i] = 0; first[i] = -1; }
+		Array<int> q;
+		int s0 = pmo.CurSector.sectornum;
+		mark[s0] = 1;
+		q.Push(s0);
+		int head = 0;
+		while (head < q.Size() && head < n)
+		{
+			int s = q[head++];
+			if (s != s0 && been[s] == 0)
+			{
+				if (s != goalSec || first[s] != viaLine) { goalTic = level.maptime; bestD = 1000000.0; bestTic = level.maptime; }
+				goalSec = s; viaLine = first[s];
+				return;
+			}
+			Sector sec = level.Sectors[s];
+			int m = sec.lines.Size();
+			for (int i = 0; i < m; i++)
+			{
+				Line l = sec.lines[i];
+				if (l == null || l.sidedef[1] == null || l.frontsector == null || l.backsector == null) continue;
+				if ((l.flags & Line.ML_BLOCKING) != 0) continue;
+				int o = l.frontsector == sec ? l.backsector.sectornum : l.frontsector.sectornum;
+				if (o < 0 || o >= n || mark[o] != 0) continue;
+				mark[o] = 1;
+				first[o] = s == s0 ? l.Index() : first[s];
+				q.Push(o);
+			}
+		}
+		goalSec = -1; viaLine = -1;
+	}
+
+	// the walker is the player, but a test must not end the map: no exit is ever taken
+	override void WorldLinePreActivated(WorldEvent e)
+	{
+		if (e.Thing != null && e.Thing.player != null && e.ActivatedLine != null && RSQCO_Lines.Family(e.ActivatedLine) == RSQCO_Lines.FAM_EXIT) e.ShouldActivate = false;
+	}
+
+	void Press(PlayerPawn pmo, double a)
+	{
+		FLineTraceData d;
+		pmo.LineTrace(a, 56.0, 0, TRF_THRUACTORS, 24.0, 0, 0, d);
+		if (d.HitType != TRACE_HitWall || d.HitLine == null || d.HitLine.special == 0) return;
+		int li = d.HitLine.Index();
+		if (li == pressedLine && level.maptime - pressedTic < 70) return;       // not the same thing over and over
+		pressedLine = li; pressedTic = level.maptime;
+		if (d.HitLine.Activate(pmo, d.LineSide, SPAC_Use)) uses++;
+	}
 
 	override void WorldTick()
 	{
@@ -27,54 +89,83 @@ class RSQCO_Walk : EventHandler
 			begun = true;
 			heading = pmo.angle;
 			last = pmo.pos;
-			turnIn = 105;
 			been.Resize(level.Sectors.Size());
+			for (int i = 0; i < been.Size(); i++) been[i] = 0;
+			goalSec = -1; viaLine = -1;
 		}
 		double moved = (pmo.pos.xy - last.xy).Length();
 		last = pmo.pos;
 		if (moved > 64.0) jumps++; else total += moved;
 		int sn = pmo.CurSector != null ? pmo.CurSector.sectornum : -1;
-		if (sn >= 0 && sn < been.Size() && been[sn] == 0) { been[sn] = 1; seen++; }
+		bool fresh = false;
+		if (sn >= 0 && sn < been.Size() && been[sn] != 1) { been[sn] = 1; seen++; fresh = true; }
 
 		if (moved < 1.0) stuck++; else stuck = 0;
 
-		// press Use on what is in front, as a player would: every 6 tics, a knee-high look 56 units ahead
-		if ((level.maptime % 6) == 0)
+		// press Use on what is ahead, as a player would
+		if ((level.maptime % 4) == 0)
 		{
-			FLineTraceData d;
-			pmo.LineTrace(heading, 56.0, 0, TRF_THRUACTORS, 24.0, 0, 0, d);
-			if (d.HitType == TRACE_HitWall && d.HitLine != null && d.HitLine.special != 0 && d.HitLine.Activate(pmo, d.LineSide, SPAC_Use)) uses++;
+			Press(pmo, heading);
+			Press(pmo, heading + 25.0);
+			Press(pmo, heading - 25.0);
+		}
+		if (stuck == 3)
+		{
+			Line bl = pmo.MovementBlockingLine != null ? pmo.MovementBlockingLine : pmo.BlockingLine;
+			if (bl != null && bl.special != 0 && bl.Activate(pmo, Line.front, SPAC_Use)) uses++;
 		}
 
-		// a new heading when stopped, and now and then: of eight ways, the one with the most room, and more so if it
-		// ends somewhere not yet walked
-		if (stuck >= 6 || --turnIn <= 0)
+		if (roam > 0)
 		{
-			double best = -1000000.0, bestA = heading;
-			for (int k = 0; k < 8; k++)
+			roam--;
+			if (roam == 0) Plan(pmo);
+		}
+		else
+		{
+			if (stuck >= 8)
 			{
-				double a = heading + 45.0 * k + frandom[rsqcowalk](-15.0, 15.0);
-				FLineTraceData d;
-				pmo.LineTrace(a, 640.0, 0, TRF_THRUACTORS, 24.0, 0, 0, d);
-				double room = d.Distance;
-				Vector2 end = pmo.pos.xy + (cos(a), sin(a)) * max(0.0, room - 24.0);
-				Sector es = level.PointInSector(end);
-				double score = room + frandom[rsqcowalk](0.0, 120.0);
-				if (es != null && es.sectornum < been.Size() && been[es.sectornum] == 0) score += 500.0;
-				if (k == 4) score -= 250.0;        // not straight back, unless it is the only way
-				if (stuck >= 6 && k == 0) score -= 400.0;
-				if (score > best) { best = score; bestA = a; }
+				// stopped: wander a moment, then think again
+				heading += 45.0 * random[rsqcowalk](1, 7);
+				roam = random[rsqcowalk](20, 50);
+				stuck = 0;
 			}
-			heading = bestA;
-			stuck = 0;
-			turnIn = random[rsqcowalk](70, 210);
+			else
+			{
+				// 8 seconds on one sector, or 3 without getting nearer its line: give it up
+				if (goalSec >= 0 && (level.maptime - goalTic > 280 || level.maptime - bestTic > 105)) { been[goalSec] = 2; gaveUp++; goalSec = -1; }
+				if (goalSec < 0 || fresh || level.maptime - planTic > 70) Plan(pmo);
+				if (viaLine >= 0 && viaLine < level.Lines.Size())
+				{
+					Line l = level.Lines[viaLine];
+					Vector2 mid = l.v1.p + l.delta * 0.5;
+					Vector2 d = mid - pmo.pos.xy;
+					double dl = d.Length();
+					if (dl < bestD - 8.0) { bestD = dl; bestTic = level.maptime; }
+					if (dl > 24.0) heading = atan2(d.y, d.x);
+					else
+					{
+						// at the line: go square across it, away from the side we are on
+						Vector2 nrm = (l.delta.y, -l.delta.x);
+						if (nrm.Length() > 0.01)
+						{
+							nrm = nrm.Unit();
+							if ((pmo.pos.xy - mid) dot nrm > 0) nrm = -nrm;
+							heading = atan2(nrm.y, nrm.x);
+						}
+					}
+				}
+				else if (goalSec < 0 && (level.maptime % 105) == 0)
+				{
+					heading += frandom[rsqcowalk](-90.0, 90.0);             // nowhere new to go: wander
+				}
+			}
 		}
 		pmo.angle = heading;
 		pmo.vel.xy = (cos(heading), sin(heading)) * 10.0;
 
 		if ((level.maptime % 350) == 0)
 		{
-			Console.Printf("RSQCO WALK %s secs %d walked %.0f sectors %d of %d used %d jumps %d", level.MapName, level.maptime / 35, total, seen, been.Size(), uses, jumps);
+			Console.Printf("RSQCO WALK %s secs %d walked %.0f sectors %d of %d gaveup %d used %d jumps %d", level.MapName, level.maptime / 35, total, seen, been.Size(), gaveUp, uses, jumps);
 		}
 	}
 }

@@ -329,6 +329,9 @@ class RSQCO_Marine : Actor
 		double dist = d.Length();
 		double want = 0;
 		if (waitTics > 0) waitTics--;
+		// On a floor that is working (a lift coming down, waiting, going up): that is not being stuck. Ride it.
+		// (Seen on the rig, doom E1M3: it called the lift, stood on it through its 3 second wait, and gave up.)
+		if (CurSector != null && CurSector.floordata != null && waitTics < 10) waitTics = 10;
 		if (!holding && dist > 0.5)
 		{
 			double top = max(7.0, hand.fast * 1.15);

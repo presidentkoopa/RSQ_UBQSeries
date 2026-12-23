@@ -1,8 +1,10 @@
-# HANDOFF: RSQ Companion, 2026-12-23 04:25. Stage 1 first cut runs on the rig. No pack yet. Not tested in a headset
+# HANDOFF: RSQ Companion, 2026-12-23 04:45. `RSQ_Companion_Test_1.pk3` is built and with him. Not worn yet
 
 **NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** That means every run of the rig,
 a compile check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was
 named. Everything on the rig before 04:17 was run without asking.
+**Granted so far (04:19, "granted."):** compile and boot checks of a few seconds each, and ONE sweep of 24 maps for a
+minute each. That sweep is spent. The full 298-map sweep was offered and he has not said yes to it.
 
 A second marine for stock QuestZDoom 17.3. The brief is RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`;
 the evidence is `11_COMPANION.md` beside it. This file is the current state and replaces the brief as what a lane
@@ -75,21 +77,37 @@ The player's own pawn, read on the rig: DoomPlayer radius 16, height 56, step 24
 under 10 each. Doors, lifts and teleports are the three families that matter, and most of them repeat.
 
 ## Stage 1 (follow): where it stands
-Written and pushed: `zscript/rsqco/lines.zs` (families, locks, the sector a line works), `marine.zs` (the actor, the
-velocity mover, the one line-use function, the ladder, catch-up), `handler.zs` (the trail, exactly one marine, the
-line guard, the log), `CVARINFO` (`rsqco_on`, `rsqco_debug`), a plain `MENUDEF` page, `tools/walker` (test only).
-- **On the rig:** compiles with no warning and boots doom2 MAP01. With the walker moving the player for 60 seconds
-  (monsters killed, god mode) the marine kept up with **no rung taken**: no line used, no fall back to the trail, no
-  catch-up; the widest gap out of sight was 90 units.
-- **That run proves little yet.** The walker reached 13 of MAP01's 59 sectors and used no door, so the marine was
-  never asked to pass a door, a lift or a teleporter. **Fix the walker first** (it traces ahead and presses Use, but
-  `used` stayed 0: find out why before trusting any sweep).
-- The rig runs in real time: 60 game seconds took 62. `i_timescale 6` changed nothing. A sweep is a minute a map;
-  two can run side by side on this machine's two cores.
-- A trap met twice: **ZScript names ignore case.** A local `step` hid the constant `STEP`, and a function `DoorLine`
-  clashed with a field `doorLine`. The first compiled and was silently wrong (a crumb every tic).
-- Not done in Stage 1: the series' shared menu (`tools/rsmenu`), a row in `tools/build_all.py` and `build_all.sh`,
-  `WHO_OWNS_WHAT.md`, a README, any pack in `pk3/`.
+`zscript/rsqco/lines.zs` (families, locks, the sector a line works), `marine.zs` (the actor, the velocity mover, the one
+line-use function, the ladder, catch-up), `handler.zs` (the trail, exactly one marine, the line guard, the log),
+`CVARINFO` (`rsqco_on`, `rsqco_debug`), a plain `MENUDEF` page. Test only: `tools/walker`, `tools/rigrun.sh`,
+`rigsweep1.sh`, `rigreport.sh`, `rigpack.sh`, `maps24.txt`.
+
+**`pk3/RSQ_Companion_Test_1.pk3`** (md5 `77640a0990f163112020538241de9d1c`, zipped by hand from this folder, the walker
+not in it) was sent to him at 04:45. That exact file boots doom2 MAP01 clean on the rig. **He has not worn it.**
+
+**The one permitted sweep, 24 maps, a minute each** (`tools/maps24.txt`: 8 of doom2, 4 of doom, 4 of TNT, 4 of
+Plutonia, one from each of four `WADs/` sets), the walker moving the player, monsters killed, god mode:
+- No script error and no warning on any of the 24.
+- Across the 24 minutes the marine took: rung 2 (used a line itself) once, a lift on doom E1M3; rung 4 once; rung 5
+  (catch-up) three times: "no room here" on doom2 MAP05, "no way through" on doom E1M3 and on TWID2 MAP03. The line
+  guard refused nothing. It followed no teleport.
+- **Read this as "it follows and nothing breaks", not as "it is reliable".** The walker covers little in a minute (5
+  to 37 sectors of 100 to 440), it pressed a door or switch only a few times a map, and the marine keeps close enough
+  that the doors he opens are still open when it arrives. Doors shut behind him, lifts and teleporters were barely
+  asked of it. The first 12 maps also ran with a worse walker (it could hang on one line for the whole minute; on
+  doom2 MAP07 it walked into the exit after 8 seconds). The walker has since been fixed; those 12 were not rerun.
+- One fix came out of it: on E1M3 the marine called a lift, stood on it through its 3 second wait and gave up. It now
+  treats a floor that is working under it as a ride, not as being stuck (`marine.zs`, `floordata`). Boot-checked only.
+
+Known, not fixed:
+- A door can close on it (it is not shootable, so a door does not bounce off it). It then sits in the door until
+  "no room here" lifts it out after half a second. Better: open that door itself.
+- The rig's own config has `rsqco_debug` left on from earlier runs. His install defaults to off.
+- The rig runs in real time; `i_timescale` changed nothing.
+- **ZScript names ignore case.** A local `step` hid the constant `STEP`; a function `DoorLine` clashed with a field
+  `doorLine`. The first compiled and was silently wrong.
+- Not done: the series' shared menu (`tools/rsmenu`), a row in `tools/build_all.py` and `build_all.sh`,
+  `WHO_OWNS_WHAT.md`, a README.
 
 ## Asked by him while this was being built (2026-12-23)
 - **Side mission, 03:58, DONE (read only, nothing run):** RSQ_EngineSurvey `QZD_17.3/apply/13_GLOWSPOTS.md`. DXR's
@@ -104,12 +122,13 @@ line guard, the log), `CVARINFO` (`rsqco_on`, `rsqco_debug`), a plain `MENUDEF` 
   dog are in this fork's `qzdoom.pk3`. Stage 3 should read `scriptedmarine.zs` before writing a shot.
 
 ## Next, in order. Do not skip ahead
-1. **Wait for his yes on tests.** Asked at 04:25: (a) compile and boot checks, a few seconds of rig time each;
-   (b) a small Stage 1 sweep, 24 maps for a minute each, about 12 minutes of rig time; (c) the full sweep, 298 maps,
-   about two and a half hours of rig time over many turns. He has answered none of them yet.
-2. With (a) and (b): fix the walker so it opens doors and covers a map (`used` stayed 0, 13 of 59 sectors on
-   MAP01), sweep, and report rung 5 per minute per map with the worst maps named. Fix what it shows.
-3. Then the shared menu, `build_all`, `RSQ_Companion_Test_1.pk3`; give it to him; stop.
+1. **He wears Test 1 and says what he sees.** Asked: how close it stands, walking through it, the catch-up flash, and
+   which mods he loaded with it.
+2. **Asked at 04:45, not yet answered:** scenario tests on the rig, about 20 runs of 15 seconds: the player's pawn is
+   put through one repeatable door and made to wait until it shuts, onto one lift, through one teleporter, through
+   one locked door with and without the key, and off one ledge, each on three maps, and the marine has to arrive
+   without a catch-up. This is what the sweep could not show. Do not run it without his yes.
+3. Fix what 1 and 2 show. Then the shared menu, `build_all`, a README.
 4. Only after he has worn it: the line graph (Stage 2), then fighting and DOWN (Stage 3), leading (4), the body (5).
 
 ## Rules that bind this work

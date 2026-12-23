@@ -1,0 +1,24 @@
+d2_map01|doom2|1|
+d2_map02|doom2|2|
+d2_map05|doom2|5|
+d2_map07|doom2|7|
+d2_map11|doom2|11|
+d2_map15|doom2|15|
+d2_map20|doom2|20|
+d2_map29|doom2|29|
+d1_e1m1|doom|1 1|
+d1_e1m3|doom|1 3|
+d1_e2m2|doom|2 2|
+d1_e3m6|doom|3 6|
+tnt_map01|tnt|1|
+tnt_map09|tnt|9|
+tnt_map20|tnt|20|
+tnt_map30|tnt|30|
+plu_map01|plutonia|1|
+plu_map08|plutonia|8|
+plu_map11|plutonia|11|
+plu_map28|plutonia|28|
+twid_e1m2|doom|1 2|TUD_TheWay_id_DoIt_Episode_123
+neis_e1m1|doom|1 1|TUD_NoEndInSight_
+moc_e1m1|doom|1 1|MapsOfChaos_OVERKILL
+twid2_map03|doom2|3|TheWay_id_DoIt_DOOM2
