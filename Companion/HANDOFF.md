@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 05:05. Test 1 is with him, not worn. Scenario tests run. Waiting on him
+# HANDOFF: RSQ Companion, 2026-12-23 05:20. Test 1 is with him, not worn. Scenario tests run. Waiting on him
 
 **NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** That means every run of the rig,
 a compile check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was
@@ -7,9 +7,9 @@ named. Everything on the rig before 04:17 was run without asking.
 minute each (spent); and at 04:45 ("cleared.") about 20 scenario runs (spent: 20 run, plus plan-only checks of 3
 seconds). The full 298-map sweep was offered and he has not said yes to it. **Nothing further is granted.**
 
-A second marine for stock QuestZDoom 17.3. The brief is RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`;
-the evidence is `11_COMPANION.md` beside it. This file is the current state and replaces the brief as what a lane
-reads first. One file, overwritten each session.
+**What this is, his words, 05:17: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"**
+Stock QuestZDoom 17.3. Brief: RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`; evidence: `11_COMPANION.md`
+beside it. This file is the current state; a lane reads it first. One file, overwritten each session.
 
 ## His words (2026-12-23)
 - "Faux local Co-Op with a fellow 3d Space Marine." "target pcvr i9 9900kf 3080ti." "QZD for now."
@@ -129,8 +129,7 @@ Known, not fixed:
   the standing spots, slow the stuck ladder to 2 s / 5 s / 6 s unseen, and in Stage 3 never steal a kill, never fire
   through him, no splash near him. Brutal Doom's players expect Use on the marine to mean stay or follow.
 - **Brutal Doom 22's marines, 05:01, read from his pack** (`E:\DOOMWork\1.00_brutal22test6.pk3`, read only): Appendix B
-  of that report. Its "pathfinder" is a no-clip ghost. His rule, 05:16: take nothing, but be onto each of its ideas
-  more than it is: the list is B.4 (fights, backs off, looks after him, talks, orders, idle life, rescue).
+  of that report: a no-clip ghost, no path finding. His rule, 05:16: take nothing, be onto its ideas more than it is (B.4).
 - Found on the way: the engine's own `ScriptedMarine` (eleven weapon variants, the player's sprite) and MBF's helper
   dog are in this fork's `qzdoom.pk3`. Stage 3 should read `scriptedmarine.zs` before writing a shot.
 
