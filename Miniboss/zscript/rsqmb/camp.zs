@@ -22,6 +22,7 @@ extend class RSQMB_Handler
 	int campRushEnd, campArrowEnd;
 	double campRushMult;
 	bool campInit;
+	transient bool campClean;     // the last CampTick ran with no fight on (handler.zs MbQuiet)
 	void CampTick()
 	{
 		int now = level.maptime;
@@ -43,6 +44,7 @@ extend class RSQMB_Handler
 			if (!t) { if (debug) Console.Printf("RSQMB camping: player %d stayed put; no living thrall to send", pn); continue; }
 			SendAt(t, pmo);
 		}
+		campClean = !on;   // handler.zs MbQuiet: with no fight on, every player's camping clock was just put back to "not counting"
 	}
 	Actor NearestThrall(Actor pmo)
 	{

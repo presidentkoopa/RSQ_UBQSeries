@@ -177,11 +177,15 @@ class RSQMB_Handler : EventHandler
 		double t0 = debug ? MSTimeF() : 0;
 		Tick2();
 		BfTick();
-		FightTick();
-		CampTick();                      // camp.zs: camping in a fight sends a thrall straight at you (design/BOSS_REWORK.md 4)
+		bool mbQuiet = MbQuiet();        // QUIET MEANS QUIET (below)
+		if (!mbQuiet)
+		{
+			FightTick();
+			CampTick();                  // camp.zs: camping in a fight sends a thrall straight at you (design/BOSS_REWORK.md 4)
+		}
 		if (bosses.Size()) BigTick();    // bigfix.zs: a Big Boss held to its life's health once LegenDoom's rise is past
 		RankTick();                      // rank.zs: Rank from play, the World Tier following it, the director (design/BOSS_REWORK.md 1)
-		TeleTick();                      // telegraph.zs: every Boss's telegraphed attack and BREAK! (BOSS_REWORK.md 3); finisher.zs's finishers
+		if (!mbQuiet || !MbQuiet()) TeleTick();   // telegraph.zs: every Boss's telegraphed attack and BREAK! (BOSS_REWORK.md 3); finisher.zs's finishers
 		if (tuAt.Size()) TierUpTick();   // tierup.zs
 		LossTick();                      // tierup.zs: a Score life spent during a fight is a loss; the beams out; the tier-downs
 		if (!liveTic) { liveTic = true; ExKeepLoad(); }   // bigboss.zs: a death's reload (a new map start or a savegame load)
@@ -192,6 +196,21 @@ class RSQMB_Handler : EventHandler
 	}
 
 	void AddCost(double ms) { costMs += ms; }
+
+	// QUIET MEANS QUIET (work order item 3; codereads/Miniboss.md step 3: "skip Fight, Camp, Big, Telegraph, tiers and
+	// tokens when no fight is on or landing"). With no Boss alive or landing and nothing left over, FightTick, CampTick
+	// and TeleTick walked empty lists every tic. They are not called while: no fight is landing (arrPhase), no Boss is
+	// undone, no color re-roll is due, no carried Champions record is still followed (tfMon), no thrall is rushing a
+	// camper, the camping clocks were put back by a CampTick that ran with no fight on (campClean), and no finisher is
+	// waiting to be paid (finWho; asked again just before TeleTick, should this tic's Rank or a blow have made one).
+	// BigTick and HoldTiers had their own "no Boss" test already; the meter, Rank, the lives' count and the kept bar
+	// run every tic as before: they are the quiet state's own work.
+	private bool MbQuiet()
+	{
+		if (arrPhase != 0 || rerollAt > 0 || campRush || !campInit || !campClean || finWho.Size() > 0 || tfMon.Size() > 0) return false;
+		for (int i = 0; i < bosses.Size(); i++) { let b = bosses[i]; if (b && !b.done) return false; }
+		return true;
+	}
 
 	private void Tick2()
 	{
