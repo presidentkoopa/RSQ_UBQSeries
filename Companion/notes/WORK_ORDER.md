@@ -68,7 +68,7 @@ Each mod is read properly first (its README and the code that does the thing), t
 | # | Item | Status |
 |---|---|---|
 | F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 14:34, branch `companion-hook`, RUN ON THE RIG 12-23 (TO_TEST.md). His own hook-and-kick on a monster: CODED 18:09, branch `companion-hook-kick`, NOT TESTED |
-| F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | PART: the shield that turns a shot back, CODED 14:48, branch `companion-shield`, RUN ON THE RIG 12-23 (TO_TEST.md). Not yet: bullets, a bash, the saw thrown |
+| F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | PART: the shield that turns a shot back, CODED 14:48, branch `companion-shield`, RUN ON THE RIG 12-23 (TO_TEST.md). The saw thrown: CODED 18:40, branch `companion-saw-throw`, NOT TESTED. Not yet: bullets, a bash |
 | F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 14:37, branch `companion-grenades`, RUN ON THE RIG 12-23 (TO_TEST.md). His throw is the filmed one since 14:56 (`companion-moves` merged in) |
 | F4 | Saber: a blade of his own; he bats a missile back | A saber cut at a monster that reaches him is coded (G4). Turning shots back with it, a throw, and anything of the Force are not |
 | F5 | Melee: fists, a headlock held for your shot, an uppercut that sets up yours | His fist and his boot are coded (G3). The uppercut that sets up yours: CODED 18:26, branch `companion-uppercut`, NOT TESTED (RSQ Score does not pay for his launch: only RSQ Melee can write who launched). The headlock held for your shot is not |
