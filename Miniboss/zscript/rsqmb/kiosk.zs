@@ -1347,7 +1347,8 @@ class RSQMB_Kiosk : Actor
 		if (level.maptime <= revealUntil + 1) anim = true;
 		bool turned = abs(Actor.DeltaAngle(fy, lastFy)) > 0.01;
 		lastFy = fy;
-		if (!anim && !turned && !dirty) return;
+		if (!anim && !turned && !dirty) { layRest = true; return; }
+		layRest = false;
 		dirty = false;
 		Vector3 F = (cos(fy), sin(fy), 0);
 		Vector3 R = (-sin(fy), cos(fy), 0);
@@ -1377,6 +1378,7 @@ class RSQMB_Kiosk : Actor
 		else Watch();
 		if (open) Interact();
 		else { hover[0] = -1; hover[1] = -1; }
+		if (Asleep()) { Animate(); return; }
 		StripTick();
 		Animate();
 		PipTick();
@@ -1397,6 +1399,20 @@ class RSQMB_Kiosk : Actor
 	}
 
 	// who is standing at it, and is he still
+	// ASLEEP WHILE SHUT (work order item 3; codereads/Miniboss.md step 7). A kiosk stands shut until someone stands still
+	// beside it. Shut and settled, its tick came down to: the safe zone, the watch for a customer, the frames and the
+	// turning guns (Animate: seen from across the room, so kept) and then five things that did nothing: the strip, the
+	// pip, the word, the going groups and a layout that worked every group's size out again to find nothing had moved,
+	// and a look for the input handler to say "not mine" again. Those are left out while: it is shut and not leaving, the
+	// last layout found nothing to place (layRest), the last word to the input handler was "not mine" (pubRest), and
+	// no strip, pip, word or going group is left. Opening, leaving and a load (both marks start false) wake it.
+	private transient bool layRest, pubRest;
+	private bool Asleep()
+	{
+		if (open || leaveAt > 0 || goneAt > 0 || !layRest || !pubRest || pip || wordT0 > 0 || wordQ.Size() > 0 || stripFor >= 0 || stripSig != "") return false;
+		for (int g = 0; g < G_NUM; g++) if (gGone[g] > 0) return false;
+		return true;
+	}
 	void Watch()
 	{
 		double range = rsqmb_kiosk_range * 32.0;
@@ -1658,9 +1674,11 @@ class RSQMB_Kiosk : Actor
 	void Publish()
 	{
 		let h = RSQMB_KioskInput(RSQMB_CvKeep.Handler("RSQMB_KioskInput"));
+		pubRest = true;
 		if (!h) return;
 		if (open && customer && customer.PlayerNumber() == consoleplayer)
 		{
+			pubRest = false;
 			h.kiosk = self;
 			h.hover[0] = hover[0]; h.hover[1] = hover[1];
 		}
