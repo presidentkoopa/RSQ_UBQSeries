@@ -342,7 +342,7 @@ class RSQDG_Grab : EventHandler
 		}
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		let p = players[consoleplayer];
 		if (!p || !p.mo)
@@ -478,14 +478,14 @@ class RSQDG_Grab : EventHandler
 		if (pd.Length() > reach) Unlock(hand, p, "out of range");
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		for (int i = 0; i < MAXPLAYERS; i++) twoUntil[i] = 0;
 		lockActor[0] = null; lockActor[1] = null;
 		armed[0] = false; armed[1] = false;
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		lockActor[0] = null; lockActor[1] = null;
 		armed[0] = false; armed[1] = false;

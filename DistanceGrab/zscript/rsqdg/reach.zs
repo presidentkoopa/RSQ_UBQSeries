@@ -579,7 +579,7 @@ class RSQDG_Reach
 class RSQDG_Perk : EventHandler
 {
 	int laLevel[MAXPLAYERS];
-	override void WorldTick()
+	void DgTick()
 	{
 		if (level.maptime % 35 != 5) return;
 		let gb = RSQDG_Lookup.Find("RSQGB_Service").Next();

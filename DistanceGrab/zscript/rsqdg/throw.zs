@@ -680,7 +680,7 @@ class RSQDG_Throw : EventHandler
 		return false;
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		let p = players[consoleplayer];
 		if (!p) return;
@@ -811,7 +811,7 @@ class RSQDG_Throw : EventHandler
 		}
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		// A savegame brings its throws back with it -- that is why this is a
 		// plain, serialized handler.
@@ -821,7 +821,7 @@ class RSQDG_Throw : EventHandler
 		for (int i = 0; i < MAX_AIR; i++) airA[i] = null;
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		for (int i = 0; i < MAX_AIR; i++) airA[i] = null;
 		for (int k = 0; k < MAX_SETTLE; k++) Finish(k, true);

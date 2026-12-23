@@ -205,7 +205,7 @@ class RSQDG_LockOn : EventHandler
 		mon = null; lastPos = (0, 0, 0); offTics = 0;
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		TickSteer();
 
@@ -464,14 +464,14 @@ class RSQDG_LockOn : EventHandler
 		return true;
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		if (e.IsSaveGame) return;
 		mon = null; lastPos = (0, 0, 0); offTics = 0;
 		for (int i = 0; i < MAX_STEER; i++) { sA[i] = null; sT[i] = null; metBar[i] = null; }
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		mon = null; lastPos = (0, 0, 0); offTics = 0;
 		for (int i = 0; i < MAX_STEER; i++) { sA[i] = null; sT[i] = null; metBar[i] = null; }

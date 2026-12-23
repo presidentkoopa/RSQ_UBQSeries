@@ -122,7 +122,7 @@ class RSQDG_Tell : EventHandler
 		litWas[h] = 0;
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		let p = players[consoleplayer];
 		UpdateGlow(p);
@@ -242,7 +242,7 @@ class RSQDG_Tell : EventHandler
 		}
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		// A SAVEGAME KEEPS WHAT IT LIT, and this handler's record of what to
 		// put back (both serialized). Clearing the record here is what left a
@@ -257,7 +257,7 @@ class RSQDG_Tell : EventHandler
 		while (old = Actor(it.Next())) old.Destroy();
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		// PUT BACK, then forget: in a hub this level is kept as it is left, and
 		// an object left recoloured -- or a twin left glowing, frozen, its Tick

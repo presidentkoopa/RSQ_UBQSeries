@@ -346,7 +346,7 @@ class RSQDG_Laser : EventHandler
 		return Translation.GetID("RSQDG_Idle");
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		TickHands();
 		EngineFlush();
@@ -610,7 +610,7 @@ class RSQDG_Laser : EventHandler
 
 	// A level change destroys the actors; the pointers clear themselves, and
 	// the visible flags must too so the next spawn teleports into place.
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		leadPrimed[0] = false; leadPrimed[1] = false;
 		toPrimed[0] = false; toPrimed[1] = false;

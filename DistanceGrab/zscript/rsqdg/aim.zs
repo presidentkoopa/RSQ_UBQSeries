@@ -16,6 +16,82 @@
 // file writes to the playsim and nothing else in the package runs the cone.
 class RSQDG_Aim : EventHandler
 {
+	// ONE HANDLER (work order item 2, 2026-12-22: "one handler in place of twelve"; codereads/DistanceGrab.md step 7). The
+	// mod's eleven level handlers each had WorldTick, WorldLoaded and WorldUnloaded of their own and the engine called
+	// all of them. THIS one is called now, and it calls the other ten itself, in the order MAPINFO lists them (which was
+	// the engine's order: events.cpp walks forward for WorldTick and WorldLoaded and BACKWARD for WorldUnloaded, so the
+	// unload runs last to first and this handler's own comes last). The ten keep their class names, their fields and
+	// their places in MAPINFO, so a save holds them as before; their old hooks are plain functions (DgTick, DgLoaded,
+	// DgUnloaded) that the engine no longer finds. Left where they were, each the only listener of its kind:
+	// RSQDG_Hold.WorldThingSpawned, RSQDG_Throw.WorldThingDied, RSQDG_Near's key, menu and network hooks, OnRegister.
+	// A handler missing from an old save is passed over, as the engine passed over it.
+	private transient RSQDG_LockOn dLock;
+	private transient RSQDG_Grab dGrab;
+	private transient RSQDG_Flight dFlight;
+	private transient RSQDG_Hold dHold;
+	private transient RSQDG_Throw dThrow;
+	private transient RSQDG_Feel dFeel;
+	private transient RSQDG_Tell dTell;
+	private transient RSQDG_Laser dLaser;
+	private transient RSQDG_Near dNear;
+	private transient RSQDG_Perk dPerk;
+	private transient bool dGot;
+	private void DgGet()
+	{
+		dGot = true;
+		dLock = RSQDG_LockOn(EventHandler.Find("RSQDG_LockOn"));
+		dGrab = RSQDG_Grab(EventHandler.Find("RSQDG_Grab"));
+		dFlight = RSQDG_Flight(EventHandler.Find("RSQDG_Flight"));
+		dHold = RSQDG_Hold(EventHandler.Find("RSQDG_Hold"));
+		dThrow = RSQDG_Throw(EventHandler.Find("RSQDG_Throw"));
+		dFeel = RSQDG_Feel(EventHandler.Find("RSQDG_Feel"));
+		dTell = RSQDG_Tell(EventHandler.Find("RSQDG_Tell"));
+		dLaser = RSQDG_Laser(EventHandler.Find("RSQDG_Laser"));
+		dNear = RSQDG_Near(EventHandler.Find("RSQDG_Near"));
+		dPerk = RSQDG_Perk(EventHandler.Find("RSQDG_Perk"));
+	}
+	override void WorldTick()
+	{
+		if (!dGot) DgGet();
+		DgTick();
+		if (dLock) dLock.DgTick();
+		if (dGrab) dGrab.DgTick();
+		if (dFlight) dFlight.DgTick();
+		if (dHold) dHold.DgTick();
+		if (dThrow) dThrow.DgTick();
+		if (dFeel) dFeel.DgTick();
+		if (dTell) dTell.DgTick();
+		if (dLaser) dLaser.DgTick();
+		if (dNear) dNear.DgTick();
+		if (dPerk) dPerk.DgTick();
+	}
+	override void WorldLoaded(WorldEvent e)
+	{
+		DgGet();
+		DgLoaded(e);
+		if (dLock) dLock.DgLoaded(e);
+		if (dGrab) dGrab.DgLoaded(e);
+		if (dFlight) dFlight.DgLoaded(e);
+		if (dHold) dHold.DgLoaded(e);
+		if (dThrow) dThrow.DgLoaded(e);
+		if (dFeel) dFeel.DgLoaded(e);
+		if (dTell) dTell.DgLoaded(e);
+		if (dNear) dNear.DgLoaded(e);
+	}
+	override void WorldUnloaded(WorldEvent e)
+	{
+		if (!dGot) DgGet();
+		if (dLaser) dLaser.DgUnloaded(e);
+		if (dTell) dTell.DgUnloaded(e);
+		if (dFeel) dFeel.DgUnloaded(e);
+		if (dThrow) dThrow.DgUnloaded(e);
+		if (dHold) dHold.DgUnloaded(e);
+		if (dFlight) dFlight.DgUnloaded(e);
+		if (dGrab) dGrab.DgUnloaded(e);
+		if (dLock) dLock.DgUnloaded(e);
+		DgUnloaded(e);
+	}
+
 	private Actor target[2];
 
 	// WHY THE CONE IS NOT RUN BY ITS CONSUMERS. It is a blockmap walk per hand
@@ -43,7 +119,7 @@ class RSQDG_Aim : EventHandler
 	private bool poseTrusted;
 	bool PoseGood() const { return poseTrusted; }
 
-	override void WorldTick()
+	void DgTick()
 	{
 		// consoleplayer, because the VR pose fields are written for the camera
 		// player alone and hold class defaults for everyone else -- both writers
@@ -543,7 +619,7 @@ class RSQDG_Aim : EventHandler
 		}
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		Migrate();
 		target[0] = null; target[1] = null;
@@ -552,7 +628,7 @@ class RSQDG_Aim : EventHandler
 		poseTrusted = false;
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		target[0] = null; target[1] = null;
 		primed[0] = false; primed[1] = false;

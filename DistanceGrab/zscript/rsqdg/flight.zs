@@ -870,7 +870,7 @@ class RSQDG_Flight : EventHandler
 		Abort(1);
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		TickOffHand();
 		let p = players[consoleplayer];
@@ -1401,8 +1401,8 @@ class RSQDG_Flight : EventHandler
 		}
 	}
 
-	override void WorldLoaded(WorldEvent e) { AbortAll(); for (int i = 0; i < MAXPLAYERS; i++) offNext[i] = null; }
-	override void WorldUnloaded(WorldEvent e) { AbortAll(); for (int i = 0; i < MAXPLAYERS; i++) offNext[i] = null; }
+	void DgLoaded(WorldEvent e) { AbortAll(); for (int i = 0; i < MAXPLAYERS; i++) offNext[i] = null; }
+	void DgUnloaded(WorldEvent e) { AbortAll(); for (int i = 0; i < MAXPLAYERS; i++) offNext[i] = null; }
 }
 
 // WHERE A TURNED VOXEL'S MIDDLE GOES, AND THE OFFSET THAT PUTS IT BACK.

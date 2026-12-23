@@ -556,7 +556,7 @@ class RSQDG_Feel : EventHandler
 	}
 
 	// ---- per tic: the rumble, the queue, the approach ramp --
-	override void WorldTick()
+	void DgTick()
 	{
 		let p = players[consoleplayer];
 		if (!p || !p.mo) return;
@@ -609,7 +609,7 @@ class RSQDG_Feel : EventHandler
 		}
 	}
 
-	override void WorldUnloaded(WorldEvent e)
+	void DgUnloaded(WorldEvent e)
 	{
 		for (int h = 0; h < 2; h++)
 		{
@@ -623,7 +623,7 @@ class RSQDG_Feel : EventHandler
 		rumbleSpot = null;
 	}
 
-	override void WorldLoaded(WorldEvent e)
+	void DgLoaded(WorldEvent e)
 	{
 		// Nothing owed carries across a map.
 		for (int h = 0; h < 2; h++)

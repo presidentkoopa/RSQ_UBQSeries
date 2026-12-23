@@ -257,7 +257,7 @@ class RSQDG_Near : EventHandler
 	}
 
 	// ---- the local loop ----------------------------------------------------------------------
-	override void WorldTick()
+	void DgTick()
 	{
 		// (the hold handler found once, not once per player slot: the same handler every time, performance 2026-11-27)
 		let holdAll = RSQDG_Hold.Get();
@@ -317,7 +317,7 @@ class RSQDG_Near : EventHandler
 	// on a load, so a new level clears the mark and a load is handled on its first tic (WorldTick).
 	private transient bool afterLoad;
 	override void OnRegister() { afterLoad = true; }
-	override void WorldLoaded(WorldEvent e) { afterLoad = false; }
+	void DgLoaded(WorldEvent e) { afterLoad = false; }
 
 	// ---- the act (every machine) -----------------------------------------------------------
 	override void NetworkProcess(ConsoleEvent e)

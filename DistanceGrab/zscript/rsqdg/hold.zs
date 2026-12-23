@@ -668,7 +668,7 @@ class RSQDG_Hold : EventHandler
 		sag[h] = heavy * amount * (3.0 + swing * 4.0) / RSQDG_Reach.PIXELSTRETCH;
 	}
 
-	override void WorldTick()
+	void DgTick()
 	{
 		let p = players[consoleplayer];
 		if (!p || !p.mo) { DropAll(); return; }
@@ -1201,8 +1201,8 @@ class RSQDG_Hold : EventHandler
 		if (tok) tok.Destroy();
 	}
 
-	override void WorldLoaded(WorldEvent e) { if (e.IsSaveGame) return; DropAll(); TakeBurden(); }   // a load keeps its carry (as throw.zs)
-	override void WorldUnloaded(WorldEvent e) { DropAll(); TakeBurden(); }
+	void DgLoaded(WorldEvent e) { if (e.IsSaveGame) return; DropAll(); TakeBurden(); }   // a load keeps its carry (as throw.zs)
+	void DgUnloaded(WorldEvent e) { DropAll(); TakeBurden(); }
 }
 
 // The slowdown itself. Nothing but a number the hold handler writes. Undroppable,
