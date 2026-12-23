@@ -26,26 +26,26 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 ## B. A fighter with his own style
 | # | Item | Status |
 |---|---|---|
-| B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | CODED 14:27, branch `companion-fight-move`, NOT TESTED |
-| B2 | Reaction time and a head that turns at a human rate | CODED 14:31, branch `companion-reaction`, NOT TESTED |
+| B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | CODED 14:21, branch `companion-fight-move`, NOT TESTED |
+| B2 | Reaction time and a head that turns at a human rate | CODED 14:22, branch `companion-reaction`, NOT TESTED |
 | B3 | Personalities as a file of numbers: Rookie, Veteran, Maniac, Guardian; a menu row | |
 | B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | |
-| B5 | His own melee: a rifle butt when a monster is on him | CODED 14:40, branch `companion-rifle-butt`, NOT TESTED |
+| B5 | His own melee: a rifle butt when a monster is on him | CODED 14:26, branch `companion-rifle-butt`, NOT TESTED |
 | B6 | He starts slow motion for both when he dives from a rocket (SlowMo's "start") | |
 
 ## C. A partner you trust
 | # | Item | Status |
 |---|---|---|
-| C1 | A laser on his gun in his own colour | CODED 14:36, branch `companion-laser`, NOT TESTED |
+| C1 | A laser on his gun in his own colour | CODED 14:23, branch `companion-laser`, NOT TESTED |
 | C2 | Your LaserSight beam is how you point for him | CODED 14:44 as an order item, THAT ONE, branch `companion-that-one`, NOT TESTED. (GO WHERE I POINT already reads your gun hand's line, which is the beam's) |
 | C3 | He hands you a magazine, a medkit or a grenade when you are low | |
 | C4 | Barks (needs sounds made; the rig is deaf, so his ears) | |
-| C5 | Down: he drags himself toward you and holds a hand up | CODED 14:48, branch `companion-down-crawl`, NOT TESTED |
+| C5 | Down: he drags himself toward you and holds a hand up | CODED 14:28, branch `companion-down-crawl`, NOT TESTED |
 
 ## D. Someone who is there between fights
 | # | Item | Status |
 |---|---|---|
-| D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | PART: the no-shooting rule CODED 14:35, branch `companion-break-room`, NOT TESTED. The seat in air hockey waits on Arcade Systems |
+| D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | PART: the no-shooting rule CODED 14:23, branch `companion-break-room`, NOT TESTED. The seat in air hockey waits on Arcade Systems |
 | D2 | Idle life: checks his gun, sits when you stop long, a wave when you load in, a salute at the exit | |
 | D3 | Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how bold he is | |
 | D4 | A pose for photos | |
@@ -67,18 +67,20 @@ monster rounds can hit him (not read).
 Each mod is read properly first (its README and the code that does the thing), then built on his side.
 | # | Item | Status |
 |---|---|---|
-| F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 15:00, branch `companion-hook`, NOT TESTED. Not yet: his own hook-and-kick on a monster |
-| F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | PART: the shield that turns a shot back, CODED 15:25, branch `companion-shield`, NOT TESTED. Not yet: bullets, a bash, the saw thrown |
-| F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 15:10, branch `companion-grenades`, NOT TESTED. His throw is the filmed one since 15:45 (`companion-moves` merged in) |
+| F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 14:34, branch `companion-hook`, NOT TESTED. Not yet: his own hook-and-kick on a monster |
+| F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | PART: the shield that turns a shot back, CODED 14:48, branch `companion-shield`, NOT TESTED. Not yet: bullets, a bash, the saw thrown |
+| F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 14:37, branch `companion-grenades`, NOT TESTED. His throw is the filmed one since 14:56 (`companion-moves` merged in) |
 | F4 | Saber: a blade of his own; he bats a missile back | |
-| F5 | Melee: fists, a headlock held for your shot, an uppercut that sets up yours | |
+| F5 | Melee: fists, a headlock held for your shot, an uppercut that sets up yours | His fist and his boot are coded (G3). The headlock held for your shot and the uppercut that sets up yours are not |
 | F6 | Whip, Gadgets, Distance Grab: read, then decide | |
 
 ## G. Moves (his word, 14:52: "Lets pause here and get that throwing move in. What about slashing and whip cracking? Or melee")
 | # | Item | Status |
 |---|---|---|
-| G1 | A captured throw, and his grenade thrown with it | CODED 15:45, branches `companion-moves` and `companion-grenades`, NOT TESTED |
-| G2 | Captured: a punch, a kick, two sword cuts, a whip's crack (a fishing cast: the database has no whip), a wave. In his table, and his left arm can play any of them with a gun in his right | CODED 15:40, branch `companion-moves`, NOT TESTED. Nothing uses them yet but the throw |
-| G3 | Melee that uses them: a left jab and a kick at a monster on top of him, alongside the gun butt | |
+| G1 | A captured throw, and his grenade thrown with it | CODED 14:56, branches `companion-moves` and `companion-grenades`, NOT TESTED |
+| G2 | Captured: a punch, a kick, two sword cuts, a whip's crack (a fishing cast: the database has no whip), a wave. In his table, and his left arm can play any of them with a gun in his right | CODED 14:56, branch `companion-moves`, NOT TESTED. Nothing uses them yet but the throw |
+| G3 | Melee that uses them: a left jab at a monster that has reached him, and every third blow his boot, which throws it back | CODED 15:01, branch `companion-melee`, NOT TESTED. The gun butt (`companion-rifle-butt`) strikes at the same reach: when both are merged, one has to go first |
 | G4 | A blade in his left hand that uses `slash` and `cut` (RSQ Saber's own saber) | |
 | G5 | A whip that uses `crack` (RSQ Whip's own whip) | |
+
+(2026-12-23 15:05: every CODED time on this page was set again from the branches' own commit times. Those written before were from memory and up to 50 minutes out.)
