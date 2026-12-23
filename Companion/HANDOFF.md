@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 08:35. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 08:40. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN, HAS WEIGHT. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -95,8 +95,8 @@ His word, 07:36: "non commercial personal project ... get that carnegie shit."
 - **`tools/mocap/bvh2moves.py`**: a clip in, a table out (`RQCMOVES.txt`, a lump in the pack): per tic the hips, the chest's
   forward and up, the head, each ankle and foot's turn, each wrist. In leg and arm lengths, so both bodies use it.
   `clips.txt` says which clip and which seconds. `--stats` says what a clip holds; `--sheet` draws the table as stick men.
-- **In the game** (`rsqco_mocap`, menu "Captured Moves", default on): `ready` (standing, knees bent), `walk`, `run` (from 9
-  units a tic), `sidel` / `sider`, `back`. **His legs go the way he travels and his chest faces what he faces** (`moWay`,
+- **In the game** (`rsqco_mocap`, menu "Captured Moves", default on): `ready` (standing, knees bent), `walk`, `run` (from 2
+  units a tic: the capture's own speeds, see `RUN_AT`; the walk is only for creeping), `sidel` / `sider`, `back`. **His legs go the way he travels and his chest faces what he faces** (`moWay`,
   `moTwist`): across his chest he steps sideways, away from it he backs off. The gun stays in both hands on the chest; the
   head looks where he looks. DOWN and the ledge stay hand-written and he eases between (`cap`). A new move eases in over 7 tics.
 - **HIS FEET SLIDE and always will:** a Doom marine covers ground five to ten times as fast as a man. The stride runs at
@@ -133,8 +133,8 @@ systems for vr movement or did you fuck around?" THE FIRST VERSION WAS GUESSWORK
 
 ## Next, in order. His word 07:41: "WHAT THE FUYCK IS THIS GOOD FOR UNTIL MORE IS BUILT?" BUILD FIRST; sweep after a batch
 1. Turns on the spot (today his feet swivel), idles while he waits, hand signals, the duck, the crouched walk.
-2. **The animation research was NEVER RUN** (his word, 08:02: "we never sent a new lane on one"). The prompt sits unused in
-   `docs/ANIMATION_BRIEF.md`. Do not wait on it or speak as if it exists. This lane picks clips from Carnegie Mellon's index.
+2. **RESEARCH: `docs/MOVEMENT_BRIEF.md`, given to him 08:38, NOT SENT YET.** This lane told him at 08:02 not to send a research
+   pass and then guessed at his weight; his word, 08:37: "WHY ARE YOU FUCKING GUESSING". LOOK UP OPEN SOURCE BEFORE BUILDING.
 3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.
 4. **His guns as data, then Forge2's guns, a loadout, GBOVR: `docs/WEAPONS_PLAN.md`** (his word 08:15, on Vortex's weapon slot
    system). In a fight: cover, backing off from what is too big, a reload. His target marked while DOWN; a voice.

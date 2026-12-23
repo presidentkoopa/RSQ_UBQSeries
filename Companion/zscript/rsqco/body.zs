@@ -203,7 +203,11 @@ class RSQCO_Body play
 	const LEAN_PER = 9.0;       // degrees he tips for each map unit a tic a tic of speeding up
 	double lastVz; bool wasDown; double foot0, foot1;
 	bool testFace; double testFaceYaw;      // TEST ONLY (tools/movetest): hold his chest this way while he walks
-	const RUN_AT = 9.0;         // map units a tic: from here he runs (a Doom marine walks at 8 and runs at 16)
+	// WHERE HE BREAKS INTO A RUN, FROM THE CAPTURE'S OWN NUMBERS (tools/mocap prints them; his leg is 20.4 map units):
+	// the filmed walk covers 0.78 map units a tic and the filmed run 2.89. A Doom marine "walks" at 8 and runs at 16, which
+	// for a body his size is a sprinter's pace and twice it. So the walk is only for creeping: at 9 units a tic the walk's feet
+	// covered a ninth of the ground he did, and the run's cover a third. (Until 08:45 this was 9.0, a number with no reason.)
+	const RUN_AT = 2.0;
 	bool snapNow;
 
 	static RSQCO_Body Create(int k)
@@ -413,7 +417,7 @@ class RSQCO_Body play
 			{
 				// HIS LEGS GO THE WAY HE TRAVELS; HIS CHEST FACES WHAT HE FACES. Going much across his chest he steps sideways,
 				// going away from it he backs off. Which of the four it is holds until he is well into another.
-				moRun = speed > (moRun ? RUN_AT - 1.5 : RUN_AT + 1.0);
+				moRun = speed > (moRun ? RUN_AT - 0.5 : RUN_AT + 0.5);
 				double going = atan2(gaitDir.y, gaitDir.x);
 				double rel = Actor.DeltaAngle(chestYaw, going);        // + is to his left
 				double a = abs(rel);
