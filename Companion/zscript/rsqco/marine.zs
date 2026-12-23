@@ -567,12 +567,152 @@ class RSQCO_Marine : Actor
 		return true;
 	}
 
-	// ------------------------------------------------------------------------------------------------ his gun (guns.zs)
-	// The gun in his hands. With no weapon pack's guns loaded: his own shotgun. Test and Debug's rsqco_gun puts a gun of the
-	// table in his hands by its number (-1: he chooses).
+	// ------------------------------------------------------------------------------------------------ his guns and his kit
+	// (guns.zs; owner 12:41 "a custom inventory for thewm with certain weapons", 13:15 "we need to get him an inventory too")
+	//
+	// WITH NO WEAPON PACK'S GUNS LOADED he has what he always had: his own shotgun, never empty.
+	// WITH ONE (its lump RSQCOGUN), HE HAS A KIT, and it costs you nothing (Left 4 Dead's rule for its bots, "Trust":
+	// notes/PARTNER_AI_SOURCES.md):
+	//   GUNS   When you carry a gun he has one too, from then on, with the rounds that gun comes with. He takes no gun off
+	//          the floor. His sidearm (the table's first short gun) is his from the start.
+	//   AMMO   is real: Doom's own ammo items, in his inventory, where any mod can count them. When your count of a kind goes
+	//          up (you picked some up) he is given as much. A shot takes what that gun takes. HIS SIDEARM NEVER RUNS DRY, so he
+	//          is never a man with nothing in his hands.
+	//   WHICH  Every second, and when the gun in his hands is dry, he takes the gun for the job (Choose).
+	// "His Guns" in the menu: Yours (this), or His Shotgun Only (as it was). Test and Debug's rsqco_gun puts one gun of the
+	// table in his hands whatever he has.
 	RSQCO_Gun own, held;
 	bool testAim; double testAimYaw;        // TEST ONLY (tools/movetest): he aims this way with nothing to aim at
-	transient CVar cvGun;
+	transient CVar cvGun, cvGuns;
+	Array<String> owned;        // the Weapon classes he has one of
+	Array<String> ammoKind;     // your ammo, as last counted: the kind...
+	Array<int> ammoSeen;        // ...and how much
+	int kitTic, chooseTic, nSwap;
+
+	bool Kitted()
+	{
+		if (hand == null || hand.guns == null || hand.guns.guns.Size() == 0) return false;
+		if (cvGuns == null) cvGuns = CVar.FindCVar("rsqco_guns");
+		return cvGuns == null || cvGuns.GetInt() == 0;
+	}
+
+	bool Owns(RSQCO_Gun g)
+	{
+		for (int i = 0; i < owned.Size(); i++) if (owned[i] ~== g.weapon) return true;
+		return false;
+	}
+
+	RSQCO_Gun Sidearm()
+	{
+		for (int i = 0; i < hand.guns.guns.Size(); i++) { let g = hand.guns.guns[i]; if (g.shot == RSQCO_Gun.S_HITSCAN && g.muzzle < 25.0) return g; }
+		return null;
+	}
+
+	// the ammo a gun takes, and how much a shot: the Weapon's own kind; a shot's worth is Doom's (the sets' guns count their
+	// own magazines and take nothing a shot): 2 for a gun of 14 pellets and over, 40 for the BFG's ball, else 1
+	class<Ammo> AmmoOf(RSQCO_Gun g)
+	{
+		class<Weapon> wc = g.weapon;
+		if (!wc) return null;
+		return GetDefaultByType(wc).AmmoType1;
+	}
+	int UseOf(RSQCO_Gun g)
+	{
+		if (g.shot == RSQCO_Gun.S_MELEE) return 0;
+		if (g.shot == RSQCO_Gun.S_MISSILE) return g.missile ~== "BFGBall" ? 40 : 1;
+		return g.pellets >= 14 ? 2 : 1;
+	}
+	bool Loaded(RSQCO_Gun g)
+	{
+		if (g == own || g == Sidearm()) return true;
+		int use = UseOf(g);
+		if (use == 0) return true;
+		class<Ammo> at = AmmoOf(g);
+		return at != null && CountInv(at) >= use;
+	}
+
+	// what you carry, he has one of; what you pick up, he is given as much
+	void Kit()
+	{
+		for (int i = 0; i < hand.guns.guns.Size(); i++)
+		{
+			let g = hand.guns.guns[i];
+			if (Owns(g)) continue;
+			class<Weapon> wc = g.weapon;
+			bool his = g == Sidearm();
+			if (!his && wc != null && leader.FindInventory(wc, true) != null) his = true;
+			if (!his && wc != null)
+			{
+				// (the gun this one stands in for, Doom's own, counts as it: a cheat or a script can hand you that one)
+				class<Actor> was = Actor.GetReplacee(wc);
+				class<Inventory> wi = (class<Inventory>)(was);
+				if (wi != null && wi != wc && leader.FindInventory(wi) != null) his = true;
+			}
+			if (!his) continue;
+			owned.Push(g.weapon);
+			class<Ammo> at = AmmoOf(g);
+			int give = wc != null ? GetDefaultByType(wc).AmmoGive1 : 0;
+			if (at != null && give > 0) GiveInventory(at, give);
+			Say(String.Format("KIT he has a %s too, and %d rounds with it", g.title, give));
+		}
+		// your ammo: a count that went up is a pickup, and he is given as much
+		for (int i = 0; i < hand.guns.guns.Size(); i++)
+		{
+			class<Ammo> at = AmmoOf(hand.guns.guns[i]);
+			if (at == null) continue;
+			String nm = at.GetClassName() .. "";
+			int k = ammoKind.Find(nm);
+			int have = leader.CountInv(at);
+			if (k == ammoKind.Size()) { ammoKind.Push(nm); ammoSeen.Push(have); continue; }
+			if (have > ammoSeen[k]) { GiveInventory(at, have - ammoSeen[k]); Say(String.Format("KIT %d %s, as you picked up; he has %d", have - ammoSeen[k], nm, CountInv(at))); }
+			ammoSeen[k] = have;
+		}
+	}
+
+	// THE GUN FOR THE JOB. Quake 3 gives every gun a weight by the fight (notes/PARTNER_AI_SOURCES.md); these are that idea
+	// with Doom's guns told apart by their own numbers, not their names. THE SCORES ARE THIS LANE'S.
+	double Worth(RSQCO_Gun g, double far, int hp, bool boss)
+	{
+		if (g.shot == RSQCO_Gun.S_MELEE) return far < 72.0 ? 30.0 : 0.0;                 // the saw: only what is on him
+		if (g.shot == RSQCO_Gun.S_MISSILE)
+		{
+			if (Bursts(g))
+			{
+				if (far < BLAST_HIM + 96.0) return 0;                                         // never near
+				if (g.missile ~== "BFGBall") return (boss || hp >= 500) ? 95.0 : 0.0;          // the big one is for the big ones
+				return hp >= 150 ? 85.0 : hp >= 60 ? 40.0 : 5.0;
+			}
+			return hp >= 100 ? 75.0 : 55.0;                                                // plasma: a hard hitter at any range
+		}
+		if (g.pellets >= 14) return far < 256.0 ? (hp >= 60 ? 80.0 : 50.0) : far < 512.0 ? 40.0 : 10.0;       // the double: close
+		if (g.pellets >= 2) return far < 400.0 ? 60.0 : far < 800.0 ? 45.0 : 20.0;         // a shotgun
+		if (g.rate <= 6) return far > 500.0 ? 65.0 : 52.0;                                 // a fast single: the chaingun, good far off
+		return 15.0;                                                                        // a pistol
+	}
+
+	void Choose()
+	{
+		RSQCO_Gun best = null;
+		double top = -1;
+		double far = foe != null ? Distance3D(foe) : 300.0;
+		int hp = foe != null ? foe.health : 60;
+		for (int i = 0; i < hand.guns.guns.Size(); i++)
+		{
+			let g = hand.guns.guns[i];
+			if (!Owns(g) || !Loaded(g)) continue;
+			double w = Worth(g, far, hp, foe != null && foe.bBoss);
+			if (g == held) w += 8.0;                                                       // he does not swap for a hair's difference
+			if (w > top) { top = w; best = g; }
+		}
+		if (best == null) best = Sidearm();
+		if (best != null && best != held)
+		{
+			if (held != null) { nSwap++; nextShot = max(nextShot, level.maptime + 18); }     // a swap takes half a second
+			held = best;
+			Say(String.Format("GUN %s (the %s is %d off with %d health)", held.title, foe != null ? foe.GetClassName() .. "" : "nothing", far, hp));
+		}
+	}
+
 	RSQCO_Gun Gun()
 	{
 		if (own == null) own = RSQCO_Guns.Built();
@@ -580,7 +720,10 @@ class RSQCO_Marine : Actor
 		if (cvGun == null) cvGun = CVar.FindCVar("rsqco_gun");
 		int want = cvGun ? cvGun.GetInt() : -1;
 		if (want >= 0 && want < hand.guns.guns.Size()) return hand.guns.guns[want];
-		if (held == null) held = hand.guns.Find("VDVR_Shotgun");
+		if (!Kitted()) return own;
+		int now = level.maptime;
+		if (now >= kitTic) { kitTic = now + 17; Kit(); }
+		if (held == null || now >= chooseTic || !Loaded(held)) { chooseTic = now + 35; Choose(); }
 		return held != null ? held : own;
 	}
 
@@ -893,6 +1036,11 @@ class RSQCO_Marine : Actor
 		SoundAlert(leader);                                     // a gun is heard; what it wakes comes for the player, as his own would
 		if (body != null) body.Fired();
 		if (g.mag > 0) rounds--;
+		if (Kitted() && g != own && g != Sidearm())
+		{
+			class<Ammo> at = AmmoOf(g);
+			if (at != null) TakeInventory(at, UseOf(g));
+		}
 		// HE DOES NOT WIN A FIGHT YOU SIT OUT (seen on the rig: the player walked a corridor without firing and he killed all six
 		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate (36 to 90, as it
 		// was for his shotgun: two and a half times as slow).

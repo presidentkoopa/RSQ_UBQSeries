@@ -36,6 +36,8 @@ OptionMenu "RSQCO_Options"
 	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
 	// tip: He carries Doom's shotgun and fights beside you: your target first, never through you, and he leaves your kills to you.
 	Option "He Fights", "rsqco_fight", "OnOff"
+	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
+	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
 	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
 	// tip: He stands, walks and runs as a real man did, from motion capture. Off: the old hand-written stride.
@@ -96,6 +98,12 @@ OptionValue "RSQCO_Outfit"
 	27, "Plastic Army Man"
 	28, "Handheld"
 	29, "Hologram"
+}
+
+OptionValue "RSQCO_Guns"
+{
+	0, "Yours"
+	1, "His Shotgun Only"
 }
 
 OptionValue "RSQCO_Body"
