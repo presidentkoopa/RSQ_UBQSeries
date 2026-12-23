@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 14:20. ONE PAGE. The work order is open: CODE ONLY, a branch a feature, no checks until he says
+# HANDOFF: RSQ Companion, 2026-12-23 17:10. ONE PAGE. 18 features were merged, run on the rig and are on main. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -19,6 +19,12 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - **Wears outfits** (12:36, redone at 12:53 "it looks like a blanket tint"): 30, each his own armour painted again part by
   part with markings laid on his body. Options > RSQ Companion > Outfit. Pictures of all 30 on both bodies, one rig run
   each: `renders/outfits_doomguy.png`, `renders/outfits_marine.png`. Made by `tools/outfits.py` and `tools/skinmap.py`.
+- **Since the check of 16:34** (all on `main`, run on the rig, `notes/TO_TEST.md` has every result): he sidesteps and keeps his
+  distance in a fight, takes a moment to notice, shows a laser, takes THAT ONE, crawls to you when down, strikes with the gun
+  butt, his fist and his boot, cuts with RSQ Saber's blade, cracks RSQ Whip's chain, throws RSQ Grenade's grenades with a
+  filmed throw, turns shots with RSQ ShieldSaw's shield, hooks after you, asks RSQ SlowMo for slow motion when he dives from
+  a rocket, shoots what you launch or kick and leaves your headlock alone, waves, waits, and throws you ammo and stimpacks.
+  **MONSTERS CAN TARGET HIM NOW** (they never could: his actor was flagged invisible). Pictures: `renders/check/`.
 - **Knows the series** (12:39): which of its 30 mods are loaded; answers other mods by name (`RSQCO_Service`); dives and
   runs clear of a live RSQ Grenade grenade of the player's. `zscript/rsqco/series.zs`.
 
@@ -40,7 +46,9 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
   held the rig's clock).
 
 ## What is next
-1. `notes/WORK_ORDER.md`: A1 to A5 and A8 (his guns from Forge2's `RSQCOGUN`, firing by the gun's numbers, the hand reload, his
+0. HIS FIVE DECISIONS at the foot of the results in `notes/TO_TEST.md` (the whip's 256, rule 3 and tandems, who strikes
+   first, where his stimpacks come from, the downward cut). Then what the check could not do: his ears, the headset.
+1. `notes/WORK_ORDER.md`: left are B3 personalities (held: his "much later"), E1 to E5, D3, D4, A6, A7, C4. A1 to A5 and A8 (his guns from Forge2's `RSQCOGUN`, firing by the gun's numbers, the hand reload, his
    kit) are on `main`, checked on the rig. Next: B (he moves and reacts in a fight, personalities), C (laser, pointing, handing
    you things), F (he uses the series' own toys: grapple, shield and saw, grenades), then D and E.
 2. The Forge2 lane answered (its `docs/COMPANION_GUNS.md`); the pack with his guns is `Vanilla_Doom_VR_0.99.10.pk3` in his
@@ -51,13 +59,14 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - **THE WORK ORDER** (13:55: "get us the best buddy we can have"): `notes/WORK_ORDER.md`, top to bottom. A reminder every ten
   minutes continues it (his word); set the next each time; if he says stop, set none.
 - **CODE ONLY. CHECKS WHEN HE SAYS** (14:18: "code only, checks when i say so, keep me informed what you code"; "keep a log of
-  what you want to test"). No rig run of any kind without his word. The log is `notes/TO_TEST.md`, on `main`. Tell him in
-  plain words what was coded, every time.
+  what you want to test"). No rig run of any kind without his word. He gave it once, at 16:34 ("Begin. ... Prove it all. As
+  few launches as possible"), for the check that is done: ask again before the next. `notes/TO_TEST.md` is that check's
+  results. Tell him in plain words what was coded, every time.
 - **NEVER INVENT ART** (14:30: "never invent art, use from the series, or any other of my repos"; 14:28: "the entire UBQS at our
   disposal ... and you invented icon"). Pictures, models and sounds come from the series or another of his repos, credited.
   Look there first, every time. What this lane had already made itself is listed at the foot of `notes/TO_TEST.md`.
 - **A NEW BRANCH FOR EACH FEATURE** (14:19: "USE A NEW FUCKING BRANCH FOR EACH FUCKING FEATURE YOU CODE"). Off `main`, pushed, the
-  commit marked NOT TESTED. `main` and `pk3/RSQ_Companion.pk3` stay as last checked (71bbbc875). This is his word and it beats
+  commit marked NOT TESTED. `main` and `pk3/RSQ_Companion.pk3` are the state checked at 17:10. This is his word and it beats
   the skill's "never create a branch".
 - **He does not do small steps** (10:48: "i have too many [propects to do incremental shit wiht you"): do not ask after each step.
 - **A message for another lane means you wait.** Stop the work that depends on its answer, ask him whether it was sent, and do

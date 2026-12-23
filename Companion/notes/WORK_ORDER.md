@@ -9,7 +9,7 @@ that is coded after 14:18 names its branch; what it needs tested is in `TO_TEST.
 built, checked on the rig and pushed to `main`. Nothing goes into RSQ_EngineSurvey. Another mod's file is changed only
 where the item cannot be done on his side, and the change is said in the commit and here.
 
-Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branch, NOT TESTED) · PART · NEXT · WAITS (on what).
+Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branch, RUN ON THE RIG 12-23 (TO_TEST.md)) · PART · NEXT · WAITS (on what).
 
 ## A. His guns and his inventory (asked 12:41, 13:15; Forge2 ready 13:53)
 | # | Item | Status |
@@ -26,27 +26,27 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 ## B. A fighter with his own style
 | # | Item | Status |
 |---|---|---|
-| B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | CODED 14:21, branch `companion-fight-move`, NOT TESTED |
-| B2 | Reaction time and a head that turns at a human rate | CODED 14:22, branch `companion-reaction`, NOT TESTED |
+| B1 | He moves in a fight: holds a distance, strafes, changes direction, backs off (Quake 3 `BotAttackMove`, numbers in PARTNER_AI_SOURCES.md), on his captured sidestep and backing clips | CODED 14:21, branch `companion-fight-move`, RUN ON THE RIG 12-23 (TO_TEST.md) |
+| B2 | Reaction time and a head that turns at a human rate | CODED 14:22, branch `companion-reaction`, RUN ON THE RIG 12-23 (TO_TEST.md) |
 | B3 | Personalities as a file of numbers: Rookie, Veteran, Maniac, Guardian; a menu row | HELD TO THE END: his word of 12:40 was "that can come much later", and it stands on B1 and B2, which have not been run |
-| B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | CODED 16:27, branch `companion-tandems`, NOT TESTED. Rule 3 stands: what you threw up he takes to its last point of health, and the kill is yours. His to say if that should change |
-| B5 | His own melee: a rifle butt when a monster is on him | CODED 14:26, branch `companion-rifle-butt`, NOT TESTED |
-| B6 | He starts slow motion for both when he dives from a rocket (SlowMo's "start") | CODED 16:14, branch `companion-slowmo`, NOT TESTED |
+| B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | CODED 16:27, branch `companion-tandems`, RUN ON THE RIG 12-23 (TO_TEST.md). Rule 3 stands: what you threw up he takes to its last point of health, and the kill is yours. His to say if that should change |
+| B5 | His own melee: a rifle butt when a monster is on him | CODED 14:26, branch `companion-rifle-butt`, RUN ON THE RIG 12-23 (TO_TEST.md) |
+| B6 | He starts slow motion for both when he dives from a rocket (SlowMo's "start") | CODED 16:14, branch `companion-slowmo`, RUN ON THE RIG 12-23 (TO_TEST.md) |
 
 ## C. A partner you trust
 | # | Item | Status |
 |---|---|---|
-| C1 | A laser on his gun in his own colour | CODED 14:23, branch `companion-laser`, NOT TESTED |
-| C2 | Your LaserSight beam is how you point for him | CODED 14:27 as an order item, THAT ONE, branch `companion-that-one`, NOT TESTED. (GO WHERE I POINT already reads your gun hand's line, which is the beam's) |
-| C3 | He hands you a magazine, a medkit or a grenade when you are low | Ammo from his own and a stimpack (2 a map, from nowhere): CODED 16:01, branch `companion-hands-you`, NOT TESTED. A grenade: not done (he holds none without `companion-grenades`) |
+| C1 | A laser on his gun in his own colour | CODED 14:23, branch `companion-laser`, RUN ON THE RIG 12-23 (TO_TEST.md) |
+| C2 | Your LaserSight beam is how you point for him | CODED 14:27 as an order item, THAT ONE, branch `companion-that-one`, RUN ON THE RIG 12-23 (TO_TEST.md). (GO WHERE I POINT already reads your gun hand's line, which is the beam's) |
+| C3 | He hands you a magazine, a medkit or a grenade when you are low | Ammo from his own and a stimpack (2 a map, from nowhere): CODED 16:01, branch `companion-hands-you`, RUN ON THE RIG 12-23 (TO_TEST.md). A grenade: not done (he holds none without `companion-grenades`) |
 | C4 | Barks (needs sounds made; the rig is deaf, so his ears) | |
-| C5 | Down: he drags himself toward you and holds a hand up | CODED 14:28, branch `companion-down-crawl`, NOT TESTED |
+| C5 | Down: he drags himself toward you and holds a hand up | CODED 14:28, branch `companion-down-crawl`, RUN ON THE RIG 12-23 (TO_TEST.md) |
 
 ## D. Someone who is there between fights
 | # | Item | Status |
 |---|---|---|
-| D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | PART: the no-shooting rule CODED 14:23, branch `companion-break-room`, NOT TESTED. The seat in air hockey waits on Arcade Systems |
-| D2 | Idle life: checks his gun, sits when you stop long, a wave when you load in, a salute at the exit | PART: a wave as a map begins and when he sees you again, and a look about and at his wrist when you both stand: CODED 15:47, branch `companion-idles`, NOT TESTED. Checking his gun and a salute: the mocap database has neither. Sitting: its sits are onto stools |
+| D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | PART: the no-shooting rule CODED 14:23, branch `companion-break-room`, RUN ON THE RIG 12-23 (TO_TEST.md). The seat in air hockey waits on Arcade Systems |
+| D2 | Idle life: checks his gun, sits when you stop long, a wave when you load in, a salute at the exit | PART: a wave as a map begins and when he sees you again, and a look about and at his wrist when you both stand: CODED 15:47, branch `companion-idles`, RUN ON THE RIG 12-23 (TO_TEST.md). Checking his gun and a salute: the mocap database has neither. Sitting: its sits are onto stools |
 | D3 | Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how bold he is | |
 | D4 | A pose for photos | |
 
@@ -67,9 +67,9 @@ monster rounds can hit him (not read).
 Each mod is read properly first (its README and the code that does the thing), then built on his side.
 | # | Item | Status |
 |---|---|---|
-| F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 14:34, branch `companion-hook`, NOT TESTED. Not yet: his own hook-and-kick on a monster |
-| F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | PART: the shield that turns a shot back, CODED 14:48, branch `companion-shield`, NOT TESTED. Not yet: bullets, a bash, the saw thrown |
-| F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 14:37, branch `companion-grenades`, NOT TESTED. His throw is the filmed one since 14:56 (`companion-moves` merged in) |
+| F1 | Grapple: he hooks after you, and hooks a monster for a kick of his own | PART: he hooks after you, CODED 14:34, branch `companion-hook`, RUN ON THE RIG 12-23 (TO_TEST.md). Not yet: his own hook-and-kick on a monster |
+| F2 | ShieldSaw: a shield on his arm he raises for you; a saw he throws that comes back | PART: the shield that turns a shot back, CODED 14:48, branch `companion-shield`, RUN ON THE RIG 12-23 (TO_TEST.md). Not yet: bullets, a bash, the saw thrown |
+| F3 | Grenade: he carries them and throws on your word, never where you stand | CODED 14:37, branch `companion-grenades`, RUN ON THE RIG 12-23 (TO_TEST.md). His throw is the filmed one since 14:56 (`companion-moves` merged in) |
 | F4 | Saber: a blade of his own; he bats a missile back | A saber cut at a monster that reaches him is coded (G4). Turning shots back with it, a throw, and anything of the Force are not |
 | F5 | Melee: fists, a headlock held for your shot, an uppercut that sets up yours | His fist and his boot are coded (G3). The headlock held for your shot and the uppercut that sets up yours are not |
 | F6 | Whip, Gadgets, Distance Grab: read, then decide | His whip's crack is coded (G5). Gadgets and distance grab are not |
@@ -77,13 +77,15 @@ Each mod is read properly first (its README and the code that does the thing), t
 ## G. Moves (his word, 14:52: "Lets pause here and get that throwing move in. What about slashing and whip cracking? Or melee")
 | # | Item | Status |
 |---|---|---|
-| G1 | A captured throw, and his grenade thrown with it | CODED 14:56, branches `companion-moves` and `companion-grenades`, NOT TESTED |
-| G2 | Captured: a punch, a kick, two sword cuts, a whip's crack (a fishing cast: the database has no whip), a wave. In his table, and his left arm can play any of them with a gun in his right | CODED 14:56, branch `companion-moves`, NOT TESTED. Nothing uses them yet but the throw |
-| G3 | Melee that uses them: a left jab at a monster that has reached him, and every third blow his boot, which throws it back | CODED 15:01, branch `companion-melee`, NOT TESTED. The gun butt (`companion-rifle-butt`) strikes at the same reach: when both are merged, one has to go first |
-| G4 | A blade in his left hand that uses `slash` and `cut` (RSQ Saber's own saber) | CODED 15:17, branch `companion-blade`, NOT TESTED. How the blade sits in his hand is a guess (the table has no wrist turn) |
-| G5 | A whip that uses `crack` (RSQ Whip's own whip) | CODED 15:32, branch `companion-whip`, NOT TESTED. The chain trails his hand by a simple rule, not RSQ Whip's simulation; how the handle sits in his hand is a guess |
+| G1 | A captured throw, and his grenade thrown with it | CODED 14:56, branches `companion-moves` and `companion-grenades`, RUN ON THE RIG 12-23 (TO_TEST.md) |
+| G2 | Captured: a punch, a kick, two sword cuts, a whip's crack (a fishing cast: the database has no whip), a wave. In his table, and his left arm can play any of them with a gun in his right | CODED 14:56, branch `companion-moves`, RUN ON THE RIG 12-23 (TO_TEST.md). Nothing uses them yet but the throw |
+| G3 | Melee that uses them: a left jab at a monster that has reached him, and every third blow his boot, which throws it back | CODED 15:01, branch `companion-melee`, RUN ON THE RIG 12-23 (TO_TEST.md). The gun butt (`companion-rifle-butt`) strikes at the same reach: when both are merged, one has to go first |
+| G4 | A blade in his left hand that uses `slash` and `cut` (RSQ Saber's own saber) | CODED 15:17, branch `companion-blade`, RUN ON THE RIG 12-23 (TO_TEST.md). How the blade sits in his hand is a guess (the table has no wrist turn) |
+| G5 | A whip that uses `crack` (RSQ Whip's own whip) | CODED 15:32, branch `companion-whip`, RUN ON THE RIG 12-23 (TO_TEST.md). The chain trails his hand by a simple rule, not RSQ Whip's simulation; how the handle sits in his hand is a guess |
 
 
 All the moves he asked for at 14:52 are coded as of 15:32 (throw, melee, slashing, whip cracking), each on its own branch, none run.
 
 (2026-12-23 15:05: every CODED time on this page was set again from the branches' own commit times. Those written before were from memory and up to 50 minutes out.)
+
+(2026-12-23 17:10: the check. Every item marked RUN ON THE RIG was merged to `main` and run; what was proven, seen and not is in `notes/TO_TEST.md`. D1's break room rule is the one item NOT run.)
