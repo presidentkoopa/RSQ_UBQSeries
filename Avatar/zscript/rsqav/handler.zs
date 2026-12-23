@@ -43,6 +43,14 @@ class RSQAV_WristSource play
 	// 4: the set is drawing this hand, on the gun, and cannot say where its wrist is: the arm stays on your real hand, as with 0, and the body's
 	//    own hand is not put there beside the set's when the gun is steadied (Vanilla Doom VR, 2026-12-22)
 	virtual int, Vector3 Wrist(PlayerInfo p, int role) { return 0, (0, 0, 0); }
+	// Does the set draw THIS BODY'S OWN hands on its guns (true), where it has gloves of its own for a body that wears them (which.zs Gloves)?
+	// Then the arm goes to the wrist lines of those hands (RSQAVHND main, off) and not the gloves' (mainglove, offglove).
+	virtual bool OwnHands(PlayerInfo p) { return false; }
+	// THE OTHER HAND ON A STEADIED GUN THAT HAS NO PLACE FOR IT. The engine drops the off-hand weapon's layers then, the set's free hand with them, and
+	// the body puts its own hand at the controller. A set whose free hand is a model can have that drawn there instead, the same picture as the moment
+	// before: it answers the sprite and the frame, and has a MODELDEF block for them on RSQAV_HandL and RSQAV_HandR: its own free hand's, with
+	// Scale 1 1 1 where that has -1 1 1 (armlayer.zs says why), Offset 0 -30 -5. The arm goes to the wrist line of the weapon in that hand.
+	virtual Name, int KeptHand(PlayerInfo p) { return 'None', 0; }
 }
 
 class RSQAV_Handler : EventHandler
@@ -547,12 +555,14 @@ class RSQAV_Handler : EventHandler
 		gunSeen[role] = c;
 		gunFound[role] = -1;
 		String tail = role == 0 ? ":0" : ":1";
+		bool setOwn = false;                                 // the set has this body's own hands on its guns (a wrist source says)
+		for (int k = 0; k < wristSrc.Size() && !setOwn; k++) if (wristSrc[k] != null) setOwn = wristSrc[k].OwnHands(p);
 		class<Object> k = c;
 		while (k != null && k != "Weapon")
 		{
 			String nm = k.GetClassName();
 			Name key = nm.MakeLower() .. tail;
-			if (RSQAV_B.Gloves(body))
+			if (RSQAV_B.Gloves(body) && !setOwn)
 			{
 				Name g = nm.MakeLower() .. ":g" .. (role == 0 ? "0" : "1");
 				if (gunLine.CheckKey(g)) key = g;
@@ -822,6 +832,7 @@ class RSQAV_Handler : EventHandler
 			bool steady = false;                             // the gun is steadied with this hand: what belongs to it is not drawn (armlayer.zs)
 			int srcMode = 0;                                 // a set that says where this hand is, this tic (RSQAV_WristSource)
 			bool setsHand = false;                           // the set has this hand on the gun, somewhere (a wrist source's 4)
+			Name keptPic = 'None'; int keptFrame = 0;        // the set's own free hand, kept on a steadied gun (a wrist source's KeptHand)
 			Vector3 srcAt;
 			Vector3 gunAt, gunX, gunY, gunZ;
 			if (!tracked)
@@ -1003,7 +1014,19 @@ class RSQAV_Handler : EventHandler
 				Vector3 at = srcAt;
 				if (gun >= 0) at = (gunWrist[gun * 3], gunWrist[gun * 3 + 1], gunWrist[gun * 3 + 2]);
 				an.own = steady && srcMode == 0 && wantHands && !setsHand;
-				if (steady && srcMode == 0)
+				keptPic = 'None';
+				for (int k = 0; k < wristSrc.Size() && an.own && keptPic == 'None'; k++)
+				{
+					if (wristSrc[k] != null) [keptPic, keptFrame] = wristSrc[k].KeptHand(p);
+				}
+				an.plain = an.own && keptPic != 'None';
+				if (an.plain)
+				{
+					int kg = GunHand(p, role);                    // the set's own free hand, drawn where it was: the arm to its wrist line
+					if (kg >= 0) at = (gunWrist[kg * 3], gunWrist[kg * 3 + 1], gunWrist[kg * 3 + 2]);
+					else an.plain = false;
+				}
+				if (steady && srcMode == 0 && !an.plain)
 				{
 					// no gun has it: his own hand where the controller is, and the arm to its wrist
 					Vector3 d = (wrist - gunAt) / an.hs;
@@ -1020,7 +1043,7 @@ class RSQAV_Handler : EventHandler
 				if (parts[pFArm] != null) parts[pFArm].bOnlyVisibleInMirrors = true;
 				if (pulse[pFArm] != null) pulse[pFArm].bOnlyVisibleInMirrors = true;
 			}
-			if (lay && own) RSQAV_ArmNow.ByPieces(p, body, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, an.frameF, RSQAV_Own.HandFrame(pose));
+			if (lay && own) RSQAV_ArmNow.ByPieces(p, body, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, an.frameF, RSQAV_Own.HandFrame(pose), an.plain ? keptPic : 'None', keptFrame);
 			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame, an.frameF);
 			if (lay && !own) RSQAV_Skins.Arm(an, hw, body, RSQAV_Skins.Of(sd, hurt), armored, shine);
 			for (int k = 0; k < 2; k++)
