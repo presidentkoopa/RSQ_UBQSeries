@@ -437,10 +437,18 @@ class RSQLS_Beams : StaticEventHandler
 				}
 			}
 		}
+		// ROWS FOUND ONCE A GUN (work order item 8; codereads/LaserSight.md step 4): the list of off-hand guns was walked
+		// for the gun in the off hand every tic; the answer for the gun last asked about is kept (it changes only when
+		// the gun's class does: the list is read once a session)
 		Name c = w.GetClassName();
-		for (int i = 0; i < offRods.Size(); i++) if (offRods[i] == c) return true;
-		return false;
+		if (offAskGot && offAskCls == c) return offAskYes;
+		bool yes = false;
+		for (int i = 0; i < offRods.Size(); i++) if (offRods[i] == c) { yes = true; break; }
+		offAskGot = true; offAskCls = c; offAskYes = yes;
+		return yes;
 	}
+	private transient bool offAskGot, offAskYes;
+	private transient Name offAskCls;
 
 	// Which look hand h's beam wears now: low ammo's glitch over the elements over the pulses; plain with Visual Flair on
 	// Beam Off (rsqls_beam_flair).
