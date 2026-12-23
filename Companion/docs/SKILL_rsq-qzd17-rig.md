@@ -10,9 +10,10 @@ The owner: "im tired of you idiots having to learn the engine 30000 times". Read
 
 ## Before anything
 
-- **Ask before you run.** His rule (2026-12-23): "no tests without permissioj". Every rig run needs his yes, a compile
-  check included. Name the test, how long it runs, what it costs. A yes covers only what was named. When he grants a
-  batch ("batched rig checks, if you ned more than ten tell me"), count the runs and stop at the number.
+- **Testing: read the project's HANDOFF.md for where his word stands.** On 2026-12-23 he first said "no tests without
+  permissioj" (every rig run needed his yes, a compile check included), then cleared batches of ten, then at 06:42 said
+  "your restriction on testing is lifted, this work matters". If the handoff says nothing, ask once, naming the test, how
+  long it runs and what it costs. Either way: say what you ran, and never call a thing tested that you did not look at.
 - **A file is missing: stop and tell him.** No stand-in. Freedoom does not count. His IWADs are his and never go in a repo.
   On his PC: `E:\DOOMWork\doom2.wad`; `doom.wad`, `PLUTONIA.WAD`, `TNT.WAD` in
   `D:\SteamLibrary\steamapps\common\DooM VR\___Sourceport`. Copy them through the device bridge with his say.
@@ -56,6 +57,13 @@ Convert the few you want to PNG and delete every `.ppm` at once: an unthrottled 
 - Hands: `qz_rhand`, `qz_lhand`, same six numbers. Grips and triggers: `qz_lgrip 1`, `qz_rgrip`, `qz_ltrigger`, `qz_rtrigger` (over 0.5 is pressed).
 - `+use; wait 4; -use` presses Use. It reaches an actor's `Used(Actor user)`.
 - A grip arrives in `InputProcess` as a key: 446 the main hand, 443 or 436 the other (RSQ Distance Grab's `rsqdg_keys_main` / `rsqdg_keys_off` when loaded).
+- **Turn the player, not the head, to face something:** `vr_snapTurn 120` then one flick `qz_rstick "-1 0"; wait 4; qz_rstick "0 0"`
+  turns him 120 degrees left, and the hands turn with him. `qz_hmd` yaw turns the view but leaves the hands where they were.
+- **Gestures that worked** (left hand, the head at 1.6 m): a fist over the eyes `qz_lhand "-0.15 1.85 -0.30 30 0 0"` then
+  `qz_lgrip 1`; an arm out and level `qz_lhand "-0.2 1.35 -0.75 30 0 0"`; pointing at the floor ahead, the fourth number 38 to 52;
+  a pull to the chest: the third number from -0.75 to -0.25 inside 12 tics with the grip held.
+- **To force what will not happen by itself** (a catch-up, a death), load a test-only pack after the mod: an EventHandler that
+  calls the thing at a known tic and prints what it finds (`Companion/tools/catchtest`). Never put that in the shipped pack.
 - In script the hands are `pmo.AttackPos`, `pmo.OffhandPos`, `pmo.AttackDir(pmo, angle, pitch)`, `pmo.OffhandDir(...)`, live when `pmo.player.PlayInVR && pmo.OverrideAttackPosDir`. Fingers and the trigger's travel cannot be read.
 
 ## ZScript on 17.3: measured, not remembered

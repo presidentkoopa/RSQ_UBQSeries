@@ -1,0 +1,19 @@
+version "4.14"
+// TEST ONLY, never shipped: load after RSQ_Companion.pk3. Calls the marine's catch-up at tics 150 and 300 and counts the
+// teleport fog in the map the tic after, so the rig can say whether a catch-up out of the player's view made a flash.
+class RSQCO_CatchTest : EventHandler
+{
+	override void WorldTick()
+	{
+		int t = level.maptime;
+		if (t != 150 && t != 151 && t != 300 && t != 301) return;
+		let it = ThinkerIterator.Create("RSQCO_Marine");
+		let m = RSQCO_Marine(it.Next());
+		if (m == null) { Console.Printf("RSQCO TEST tic %d no marine", t); return; }
+		if (t == 150 || t == 300) m.CatchUp("test");
+		int fog = 0;
+		let fi = ThinkerIterator.Create("TeleportFog");
+		while (fi.Next()) fog++;
+		Console.Printf("RSQCO TEST tic %d fog actors %d marine at %.0f %.0f", t, fog, m.pos.x, m.pos.y);
+	}
+}

@@ -49,15 +49,15 @@ On the test rig, with doom2.wad, doom.wad, TNT and Plutonia:
   player, a locked door with and without the key, a teleporter, a ledge and a lift.
 - The 3D body in the game: both marines seen standing (the picture at the top is the rig's own frame).
 - Use on him: he took the order to stay.
-- The three orders by hand, given with the rig's left controller: stay, come along, and "go there" to a place he could
-  not reach, which he refused.
+- The three orders by hand, given with the rig's left controller: stay; come along; "go there" to a place he could
+  not reach, which he refused, and to a place he could, which he walked to.
+- The catch-up, forced twice by a test pack: he arrived out of view both times and no flash was made.
 
 - His walk, a drop off a ledge after the player, the hand up and the nod, seen in the rig's frames:
 
 <p align="center"><img src="renders/walk_and_drop.png" alt="Seven frames from the rig: he walks toward the player, stands at a ledge, drops off it and walks on" width="760"></p>
 
-**Not tested:** a headset, a Quest's speed, any mod loaded beside it; the catch-up with no flash (it compiles; none
-was staged); "go there" to a place he can reach.
+**Not tested:** a headset, a Quest's speed, any mod loaded beside it; a catch-up that has to land in front of you.
 
 - Single player only.
 

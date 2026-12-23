@@ -1,10 +1,8 @@
-# HANDOFF: RSQ Companion, 2026-12-23 06:55. In the series, on main. RSQ Avatar's body, seen in the game on the rig. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 07:00. In the series, on main. RSQ Avatar's body, orders by hand, checked on the rig. Not worn
 
-**NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** Every run of the rig, a compile
-check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was named.
-**Granted:** compile and boot checks of a few seconds (04:19). **06:24: "you are clear to do batched rig checks, if you
-ned more than ten tell me"**: batches of rig checks, up to ten; more than ten, tell him first. Used since: 6 (06:55).
-Spent and gone: one 24-map sweep, about 20 scenario runs. The 298-map sweep was offered and never granted.
+**TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
+"no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
+run, and call nothing tested that was not looked at. Subagents and big jobs still need his yes first (the rules below).
 
 **What this is, his words, 05:17: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"**
 Stock QuestZDoom 17.3. Brief: RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`; evidence: `11_COMPANION.md`
@@ -30,6 +28,8 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
 - **Checked on the rig, 06:30:** both bodies stand in the game (`renders/first_look.png`); Use gave "ORDER stay"; the
   three hand orders fired from the rig's left controller (`qz_lhand`, `qz_lgrip`): stay, a refused "go there", come along.
   06:50: the walk, a drop off a ledge (the air pose), the hand up and the nod seen in frames (`renders/walk_and_drop.png`), small.
+  07:00: the hand up at the shoulder seen; "go there" walked 288 units to its post; the catch-up forced twice by
+  `tools/catchtest`: unseen both times, no fog. HOW TO DRIVE THE RIG'S HANDS: `docs/SKILL_rsq-qzd17-rig.md`.
 - **Orders** (`marine.zs` Order, `hands.zs`): Use, or by hand with an empty hand and the grip shut. "Go there" only to a
   place he can see and walk straight to; else a shake of the head. The way round waits on the line graph.
 
@@ -138,12 +138,12 @@ Known, not fixed:
 ## Next, in order. His word 06:07 is "keep going": his headset is wanted, but nothing here waits on it
 1. **He wears it.** Asked: does the body look right, how close it stands, the catch-up flash, which mods he loaded.
 2. Orders: Use and the three hand orders are in and fired on the rig. Left: a nod and a shake of HIS head as yes and no (needs a question first).
-3. The catch-up with no fog when it is out of his view is WRITTEN (06:55; boots, none staged on the rig). Left: the slower ladder; scored standing spots (report A.2).
+3. Left of the research's Stage 1 changes: the slower ladder; scored standing spots (report A.2). The unseen catch-up is in and checked.
 4. A gun in his hands and fighting, then DOWN (Stage 3: read `scriptedmarine.zs` and SlowMo's `down.zs` first).
 5. The line graph (Stage 2), leading (4), his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
 
 ## Rules that bind this work
-- **No tests without his permission** (top of this file).
+- Testing is open since 06:42 (top of this file). Say what was run.
 - A missing file: stop and tell him. No stand-in. No subagents or parallel workers without asking him, with a count and a cost.
 - Commit and push before every reply ends. Say what was pushed and where. Nothing is done until he has worn it.
 - Do not edit `Avatar/`, `TacticalRig/`, `SlowMo/`, any weapon set, VUOS, or the pathfinding library's repository.

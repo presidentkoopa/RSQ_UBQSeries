@@ -399,7 +399,7 @@ class RSQCO_Marine : Actor
 			bool going = false;
 			if (sent)
 			{
-				if (off < 16.0) sent = false;
+				if (off < 16.0) { sent = false; Say("POST reached"); }
 				else
 				{
 					going = true;
@@ -408,7 +408,7 @@ class RSQCO_Marine : Actor
 					if (level.maptime >= sentTic + 35)
 					{
 						// no nearer in a second: this is as far as he gets, and here he stays
-						if ((pos - sentFrom).Length() < 24.0) { post = pos; sent = false; going = false; }
+						if ((pos - sentFrom).Length() < 24.0) { post = pos; sent = false; going = false; Say("POST not reached: he stays here"); }
 						sentTic = level.maptime; sentFrom = pos;
 					}
 				}
