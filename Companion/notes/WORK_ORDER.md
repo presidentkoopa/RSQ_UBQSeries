@@ -47,14 +47,14 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 |---|---|---|
 | D1 | The break room: no shooting in it; then a seat in air hockey (Arcade Systems must offer the seat, or it is written there) | PART: the no-shooting rule CODED 14:23, branch `companion-break-room`, merged to `main` 12-23 but NOT RUN (the arcade maps were not loaded in the check). The seat in air hockey waits on Arcade Systems |
 | D2 | Idle life: checks his gun, sits when you stop long, a wave when you load in, a salute at the exit | PART: a wave as a map begins and when he sees you again, and a look about and at his wrist when you both stand: CODED 15:47, branch `companion-idles`, RUN ON THE RIG 12-23 (TO_TEST.md). Checking his gun and a salute: the mocap database has neither. Sitting: its sits are onto stools |
-| D3 | Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how bold he is | |
+| D3 | Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how bold he is | CODED 17:51, branch `companion-trust` (on top of the fist bump), NOT TESTED. A hand up, the kill he is owed and fist bumps raise it; left down lowers it (this lane's). "Handing him ammo" is not in: no such act exists in the pack |
 | D4 | A pose for photos | CODED 17:37, branch `companion-pose`, NOT TESTED. Three held poses of a filmed routine, asked with both fists up. No order item: the series has no picture for one |
 
 ## E. Only this engine and VR
 | # | Item | Status |
 |---|---|---|
 | E1 | A fist bump and a high five; a hand on his shoulder holds him back | PART: the fist bump CODED 17:23, branch `companion-fist-bump`, NOT TESTED. The high five (the mocap database's are walk-ins) and the hand on his shoulder: not done |
-| E2 | A pulse in your controller when he goes down or calls a target | |
+| E2 | A pulse in your controller when he goes down or calls a target | CODED 17:53, branch `companion-pulse`, NOT TESTED. Going down only: he calls no targets yet. The headset only can tell |
 | E3 | His helmet camera on your wrist | |
 | E4 | A squad: a second and a third marine | |
 | E5 | A director | |
