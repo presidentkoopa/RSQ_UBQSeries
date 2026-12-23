@@ -146,6 +146,16 @@ class RSQCO_Body play
 	double air;                 // 0 on the floor, 1 off it
 	int spr;
 	bool snap;                  // the marine was put somewhere else this tic: every piece lands there, none glides
+	// ---- his captured moves (moves.zs)
+	bool captured;              // the marine's word (rsqco_mocap): move as the filmed man moved
+	transient RSQCO_Moves mv;
+	double mo[36];              // the tic of the move he is in, eased: a new move is come to over a few tics, never jumped to
+	bool moHas, moRun, tHas;
+	int moClip, moSeam;
+	double moPhase, moT;        // how far through a stride (0 to 1); and the tic of a move that is not a stride
+	double cap;                 // 0 the hand-written pose, 1 the captured one
+	double tA, tP, tR;          // the chest's turn last tic
+	const RUN_AT = 9.0;         // map units a tic: from here he runs (a Doom marine walks at 8 and runs at 16)
 	bool snapNow;
 
 	static RSQCO_Body Create(int k)
@@ -274,9 +284,69 @@ class RSQCO_Body play
 		Vector3 tx = RSQCO_M.AxX(chestYaw, lean);
 		Vector3 ty = RSQCO_M.AxY(chestYaw, lean, 0);
 		Vector3 tz = RSQCO_M.AxZ(chestYaw, lean, 0);
+		double cA = chestYaw, cP = lean, cR = 0;
 
-		Place(m, P_TORSO, neck, chestYaw, lean, 0, sc, ps);
-		Place(m, P_COLLAR, neck, chestYaw, lean, 0, sc, ps);
+		// ---- HIS CAPTURED MOVES. Standing, walking, running and backing off, his hips, the turn of his chest and his feet
+		// are a filmed man's (moves.zs). Down on a knee and up a ledge stay hand-written, and he eases between the two.
+		if (captured && mv == null) mv = RSQCO_Moves.Load();
+		bool useMo = captured && mv != null && mv.ok;
+		double legLen = (RSQCO_B.LegL1(kind, 0) + RSQCO_B.LegL2(kind, 0)) * sc;
+		cap += (((useMo && doing != 5 && doing != 6 && low < 0.05) ? 1.0 : 0.0) - cap) * 0.25;
+		if (!useMo) { cap = 0; moHas = false; }
+		if (useMo)
+		{
+			int c = mv.Find("ready");
+			if (down && speed > 0.3)
+			{
+				moRun = speed > (moRun ? RUN_AT - 1.5 : RUN_AT + 1.0);
+				c = mv.Find(ahead < -0.4 ? "back" : (moRun ? "run" : "walk"));
+			}
+			if (c < 0) c = 0;
+			if (mv.loops[c] != 0 && mv.dist[c] > 0.5)
+			{
+				// a stride: he is as far through it as the ground he has covered says, but never faster than a man's legs go.
+				// (A Doom marine covers ground five times as fast as the man who was filmed. His feet slide, as Doom's always have.)
+				if (down)
+				{
+					double per = mv.dist[c] * legLen;                  // map units to one whole stride
+					double nat = 1.0 / mv.len[c];                       // strides a tic, at the pace he was filmed at
+					moPhase = (moPhase + clamp(speed / per, nat * 0.6, nat * 1.3)) % 1.0;
+				}
+				moT = moPhase * mv.len[c];
+			}
+			else if (c != moClip) moT = 0;
+			else moT += 1.0;
+			if (c != moClip) { moClip = c; moSeam = 7; }
+			mv.Sample(c, moT);
+			double ease = !moHas ? 1.0 : (moSeam > 0 ? 0.3 : 0.75);
+			if (moSeam > 0) moSeam--;
+			for (int k = 0; k < RSQCO_Moves.W; k++) mo[k] += (mv.cur[k] - mo[k]) * ease;
+			moHas = true;
+		}
+		if (cap > 0.001)
+		{
+			// the filmed man's chest: its forward and its up, turned to face where this one's chest is asked to face.
+			// His "up" is the line from his hips to his neck, which in this body leans back a little: turned on by that much.
+			Vector3 hm = (RSQCO_B.Hip(kind, 0) + RSQCO_B.Hip(kind, 1)) * 0.5;
+			Vector3 mx = RSQCO_M.Norm(fw * mo[3] + lf * mo[4] + up * mo[5], fw);
+			Vector3 mz = RSQCO_M.Norm(fw * mo[6] + lf * mo[7] + up * mo[8], up);
+			Vector3 my = RSQCO_M.Norm(mz cross mx, lf);
+			double back = atan2(hm.x, -hm.z);
+			mz = RSQCO_M.Norm(mz * cos(back) + (my cross mz) * sin(back), up);
+			mx = my cross mz;
+			tx = RSQCO_M.Norm(tx * (1.0 - cap) + mx * cap, fw);
+			tz = RSQCO_M.Norm(tz * (1.0 - cap) + mz * cap, up);
+			ty = RSQCO_M.Norm(tz cross tx, lf);
+			tx = ty cross tz;
+			[cA, cP, cR] = RSQCO_M.AxesToEuler(tx, ty, tHas, tA, tP, tR);
+			Vector3 pel = feet + (fw * mo[0] + lf * mo[1]) * legLen + up * (RSQCO_B.Ankle(kind, 0) * sc + mo[2] * legLen);
+			Vector3 mNeck = pel - (tx * hm.x + ty * hm.y + tz * hm.z) * sc;
+			neck = neck + (mNeck - neck) * cap;
+		}
+		tA = cA; tP = cP; tR = cR; tHas = true;
+
+		Place(m, P_TORSO, neck, cA, cP, cR, sc, ps);
+		Place(m, P_COLLAR, neck, cA, cP, cR, sc, ps);
 		Place(m, P_HEAD, neck, headYaw, headPitch, 0, sc, ps);
 
 		// ---- the gun: carried low across the body, or with its butt in the right shoulder
@@ -381,6 +451,18 @@ class RSQCO_Body play
 					hpi = 20.0;
 					fingers = H_OPEN;
 				}
+				if (cap > 0.5 && !handUp && !onFloor)
+				{
+					// empty hands: where the filmed man's wrist was from his shoulder, in this one's arm lengths
+					int b = 22 + sd * 6;
+					double armLen = (RSQCO_B.ArmL1(kind, sd) + RSQCO_B.ArmL2(kind, sd)) * sc;
+					Vector3 fa = RSQCO_M.Norm(fw * mo[b + 3] + lf * mo[b + 4] + up * mo[b + 5], -up);
+					ha = atan2(fa.y, fa.x);
+					hpi = -asin(clamp(fa.z, -1.0, 1.0));
+					Vector3 hx = RSQCO_M.AxX(ha, hpi), hy = RSQCO_M.AxY(ha, hpi, 0), hz = RSQCO_M.AxZ(ha, hpi, 0);
+					Vector3 mw = sh + (fw * mo[b] + lf * mo[b + 1] + up * mo[b + 2]) * armLen;
+					handAt = mw - (hx * wr.x + hy * wr.y + hz * wr.z) * hs;
+				}
 				if (sd == 1) lhHas = false;
 				ax = RSQCO_M.AxX(ha, hpi);
 				ay = RSQCO_M.AxY(ha, hpi, hr);
@@ -416,13 +498,23 @@ class RSQCO_Body play
 			Vector3 ankle = (rest.x, rest.y, feet.z + RSQCO_B.Ankle(kind, sd) * sc + lift) + way * swing;
 			if (low > 0.01) ankle += (sd == 0 ? fw * (-9.0) : fw * 5.0) * (sc * low);       // down: the right foot back, on that knee
 			double fyaw = chestYaw + sign * 7.0;
+			double fpitch = 0;
+			if (cap > 0.001)
+			{
+				// the filmed man's ankle, from the spot under his hips, in this one's leg lengths; and how his foot was turned
+				int b = 12 + sd * 5;
+				Vector3 ma = feet + (fw * mo[b] + lf * mo[b + 1]) * legLen + up * (RSQCO_B.Ankle(kind, sd) * sc + mo[b + 2] * legLen + air * 6.0 * sc);
+				ankle = ankle + (ma - ankle) * cap;
+				fyaw += Actor.DeltaAngle(fyaw, chestYaw + mo[b + 3]) * cap;
+				fpitch = mo[b + 4] * cap;
+			}
 			Vector3 ff = (cos(fyaw), sin(fyaw), 0);
 			Vector3 knee = ff + fw * 0.25 + lf * (sign * 0.12);     // knees point where the feet point
 			leg[sd].Solve(hipAt, ankle, knee, sc, 0);
 
 			Place(m, sd == 0 ? P_THIGH_R : P_THIGH_L, hipAt, leg[sd].upper.angle, leg[sd].upper.pitch, leg[sd].upper.roll, sc, ps);
 			Place(m, sd == 0 ? P_SHIN_R : P_SHIN_L, leg[sd].mid, leg[sd].lower.angle, leg[sd].lower.pitch, leg[sd].lower.roll, sc, ps);
-			Place(m, sd == 0 ? P_FOOT_R : P_FOOT_L, leg[sd].end, fyaw, 0, 0, sc, ps);
+			Place(m, sd == 0 ? P_FOOT_R : P_FOOT_L, leg[sd].end, fyaw, fpitch, 0, sc, ps);
 		}
 	}
 }

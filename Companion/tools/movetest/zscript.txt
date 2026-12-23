@@ -1,0 +1,105 @@
+version "4.14"
+// TEST ONLY, never ships: load after RSQ_Companion.pk3 and set rsqco_mt 1. A STAGE FOR LOOKING AT HOW HE MOVES.
+// It finds a flat stretch of floor that lies straight across the player's view, stands the player in front of the
+// middle of it (rsqco_mt_far away) and the marine at one end, and sends him to the other end and back, so the rig's
+// pictures show him side on. (The headset decides where the player looks, so the stage is turned to the view, not the
+// view to the stage.) Prints how fast he really goes and which captured move he is in.
+class RSQCO_MoveTest : EventHandler
+{
+	Vector3 a, b, was;
+	bool has, none;
+	double eyeFar;
+	Vector2 far2;
+	int legs;
+
+	bool Flat(Vector2 p, double z)
+	{
+		if (!level.IsPointInLevel((p.x, p.y, z + 24))) return false;
+		let s = level.PointInSector(p);
+		return s != null && abs(s.floorplane.ZAtPoint(p) - z) < 1.0 && s.ceilingplane.ZAtPoint(p) - z > 80.0;
+	}
+
+	bool Stage(PlayerPawn pmo, RSQCO_Marine m, double far, double half, bool sky)
+	{
+		Vector2 f = (cos(pmo.angle), sin(pmo.angle));
+		Vector2 r = (f.y, -f.x);
+		for (int si = 0; si < level.Sectors.Size(); si++)
+		{
+			Sector s = level.Sectors[si];
+			if (sky && s.GetTexture(Sector.ceiling) != skyflatnum) continue;      // out of doors first: there is light to see him by
+			for (int li = 0; li < s.lines.Size(); li++)
+			{
+				// candidates: spots a little inside each wall of each sector
+				Line l = s.lines[li];
+				Vector2 e = (l.v1.p + l.v2.p) * 0.5 + (s.centerspot - (l.v1.p + l.v2.p) * 0.5).Unit() * 40.0;
+				if (level.PointInSector(e) != s) continue;
+				double z = s.floorplane.ZAtPoint(e);
+				Vector2 mid = e + f * far;
+				bool good = Flat(e, z);
+				for (double k = -half; good && k <= half; k += 16.0) good = Flat(mid + r * k, z);
+				for (double k = -half; good && k <= half; k += 32.0)
+					for (double j = 0; good && j < far; j += 32.0) good = Flat(e + r * k + f * j, z);
+				if (!good) continue;
+				Vector2 pa = mid - r * half, pb = mid + r * half;
+				m.SetOrigin((pa.x, pa.y, z), false);
+				if (!m.CanWalkTo((pb.x, pb.y, z))) continue;
+				m.SetOrigin((pb.x, pb.y, z), false);
+				if (!m.CanWalkTo((pa.x, pa.y, z))) continue;
+				m.SetOrigin((pa.x, pa.y, z), false);
+				if (m.body != null) m.body.snap = true;
+				a = (pa.x, pa.y, z); b = (pb.x, pb.y, z);
+				pmo.SetOrigin((e.x, e.y, z), false);
+				pmo.vel = (0, 0, 0);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar("rsqco_mt");
+		if (c == null || c.GetInt() == 0 || none) return;
+		let cm = c;
+		let pmo = players[0].mo;
+		if (pmo == null) return;
+		let it = ThinkerIterator.Create("RSQCO_Marine");
+		let m = RSQCO_Marine(it.Next());
+		if (m == null) return;
+		int t = level.maptime;
+		if (!has && t >= 20)
+		{
+			c = CVar.FindCVar("rsqco_mt_far");
+			double far = c ? c.GetInt() : 100;
+			c = CVar.FindCVar("rsqco_mt_half");
+			double half = c ? c.GetInt() : 150;
+			if (!Stage(pmo, m, far, half, true) && !Stage(pmo, m, far, half, false) && !Stage(pmo, m, far, half * 0.6, false)) { none = true; Console.Printf("RSQCO MT no stage on this map"); return; }
+			has = true;
+			eyeFar = far;
+			m.Order(RSQCO_Marine.O_STAY, m.pos);
+			Console.Printf("RSQCO MT stage %d %d to %d %d", a.x, a.y, b.x, b.y);
+		}
+		if (!has) return;
+		// the eye rides beside him, so he stays in the middle of the picture
+		pmo.vel = (0, 0, 0);
+		pmo.bNoGravity = true;
+		Vector2 vf = (b.xy - a.xy).Unit();
+		vf = (-vf.y, vf.x);
+		// mode 2: he is pushed along at a run's pace, to see the run (going to a post he only walks)
+		Vector2 step = m.pos.xy - was.xy;
+		if (cm.GetInt() == 2 && step.Length() > 4.0 && step.Length() < 12.0)
+		{
+			Vector2 more = step.Unit() * 8.0;
+			if ((far2 - m.pos.xy).Length() > 40.0) { m.SetOrigin((m.pos.x + more.x, m.pos.y + more.y, m.pos.z), true); step += more; }
+		}
+		Vector2 lead = step.Length() < 40.0 ? step : (0, 0);
+		pmo.SetOrigin((m.pos.x + lead.x - vf.x * eyeFar, m.pos.y + lead.y - vf.y * eyeFar, a.z), true);
+		if (t >= 90 && (t - 90) % 105 == 0) { far2 = legs % 2 == 0 ? b.xy : a.xy; m.Order(RSQCO_Marine.O_GO, legs % 2 == 0 ? b : a); legs++; }
+		if (t % 7 == 0 && m.body != null)
+		{
+			String n = (m.body.mv != null && m.body.mv.ok) ? m.body.mv.names[m.body.moClip] : "none";
+			Console.Printf("RSQCO MT %d speed %.1f move %s tic %.1f cap %.2f", t, (m.pos.xy - was.xy).Length(), n, m.body.moT, m.body.cap);
+		}
+		was = m.pos;
+	}
+}

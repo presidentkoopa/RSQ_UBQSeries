@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 07:55. In the series, on main. 3D, orders, fights, DOWN, climbs and dodges. Rig-checked. Not worn
+# HANDOFF: RSQ Companion, 2026-12-23 08:10. In the series, on main. 3D, orders, fights, DOWN, climbs, dodges, MOVES LIKE A FILMED MAN. Rig-checked. Not worn
 
 **TESTING. His word, 06:42: "your restriction on testing is lifted, this work matters."** Before that, the same day:
 "no tests without permissioj" (04:17), then batches of ten (06:24). So: run what the work needs on the rig, say what was
@@ -9,21 +9,18 @@ Stock QuestZDoom 17.3. Brief: `Companion/docs/BUILD_BRIEF.md`; evidence: `11_COM
 beside it. This file is the current state; a lane reads it first. One file, overwritten each session.
 
 ## His words (2026-12-23)
-- "Faux local Co-Op with a fellow 3d Space Marine." "target pcvr i9 9900kf 3080ti." "QZD for now."
-- "a PoC companion, someone i expect to be reliable across any map"
-- 03:34, when told a lane would build it: "re read your own damn handoff we're stayin together! set reminders every
-  few mintues to get started and stay on target, e:\doomwork has doom2.wad"
-- On dying: "sure, let's say that it partakes in the RSQ Series, it can go DOWN and be revived by looking for its
-  target, or if we get to it and press use before time is up? this might requre a slight new adjsutment ot how DOWN
-  works but we can get there later"
+- "Faux local Co-Op with a fellow 3d Space Marine." "target pcvr i9 9900kf 3080ti." "QZD for now." "a PoC companion,
+  someone i expect to be reliable across any map". 03:34: "we're stayin together! set reminders every few mintues".
+- On dying, 03:40: "it partakes in the RSQ Series, it can go DOWN and be revived by looking for its target, or if we
+  get to it and press use before time is up?"
 
 ## THE BODY IS RSQ AVATAR'S. This lane got it wrong first; do not repeat it
 He said Avatar in his first message. This lane put the body last and gave him a sprite as Test 1. 05:57: "i thoguith we
 were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `zscript/rsqco/body.zs`.
 - `tools/wear_avatar.py` READS `Avatar/` and writes into `Companion/` only: both bodies' fifteen MD3 pieces (`models/rsqco`), `MODELDEF.txt`, and Avatar's limb maths and measures as RSQCO_ names (`gen_avatar.zs`). Run it again when Avatar changes (last: `e885f121d`).
 - **Doomguy's hands (his word 06:34: "my avatar of that same model ha sfixed hands why doesn't he"):** the avatar he wears gets them when a gun pack is built (RSQ_VanillaDoomGuns `avatar/dg_hands.py`, `solid.py`), not from `Avatar/models`. `wear_avatar.py` now runs those two tools: the first body's gauntlets in his green, a 3 cm wrist in his sleeves. Seen on the rig.
-- A pose is where the hands and feet should be; the limbs are solved every tic (no drawn frames). Today: stands and
-  breathes, walks and runs with arms swinging, legs tucked in the air, head turns to him, a hand up while it waits.
+- A pose is where the hands and feet should be; the limbs are solved every tic (no drawn frames). Standing, walking and
+  running are a filmed man's (HIS CAPTURED MOVES below); in the air, a hand up, a nod, DOWN, the ledge are hand-written.
 - Options > RSQ Companion > Body: The Other One (whichever marine he is not wearing in Avatar), Marine, Doomguy, Flat.
 - **Checked on the rig, 06:30:** both bodies stand in the game (`renders/first_look.png`); Use gave "ORDER stay"; the
   three hand orders fired from the rig's left controller (`qz_lhand`, `qz_lgrip`): stay, a refused "go there", come along.
@@ -38,14 +35,12 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
 dealt with or he reaches it and presses Use in time. Read those files first; do not change SlowMo without asking him.
 
 ## Where it lives. His word, 06:06: "just get him into the fucking series he isn't a fucking gadget"
-- **On `main`**: folder `Companion/`, pack `pk3/RSQ_Companion.pk3` (md5 `7cf9394d709eae837865dccaf0a01a37`, boots), prefix
+- **On `main`**: folder `Companion/`, pack `pk3/RSQ_Companion.pk3`, prefix
   `RSQCO_` / `rsqco_`. In `tools/build_all.py`, `build_all.sh`, `tools/rsmenu/gen_rsmenu.sh` and `rstips.py`; a section in
   `WHO_OWNS_WHAT.md`; a row in the series README. Radiant Silvergun Options has its row; `menutool.py check Companion` is OK.
 - Branch `companion-not-tested` is merged and no longer used. It is not deleted: branches are his.
 - **His to look at:** the menu's tips and the README are this lane's own words; no icon or title art exists for it.
-- The Beacon's marine in `Gadgets/` is untouched and is another lane's. He does not care which is which (06:06).
-- **Reminders, 06:07:** "keep going, you have a tall work order for a miracle AAA VR action commando companion, set
-  reminders to deliver thate xactr thign". One is kept running, a few minutes apart, until he says stop.
+- **Reminders, 06:07:** "set reminders to deliver thate xactr thign". One is kept running, a few minutes apart, until he says stop.
 
 ## The rig, as brought up in this session
 - `doom2.wad` is his: `E:\DOOMWork\doom2.wad`, 14,604,584 bytes, md5 `25e1459ca71d321525f84628f45ca8cd`, copied
@@ -56,14 +51,12 @@ dealt with or he reaches it and presses Use in time. Read those files first; do 
 - `Companion/tools/rigrun.sh <name> <secs> "<console script>" <pk3...>`: one headless run; FAIL on a non-zero exit
   or any script error. **Give every pack by its full path**: the launcher changes folder first, and a missing
   `-file` is dropped without a word.
-- `vm_jit` is off on the rig. That says nothing about his PC build (still open: type `vm_jit` in his console).
+- `vm_jit` is off on the rig. That says nothing about his PC build.
 
 ## Stage 0: what the engine answered (the table: RSQ_EngineSurvey `QZD_17.3/apply/11_COMPANION.md` section 7a)
-VUOS and the pathfinding library load; Doom-format lines hold ZDoom specials at run time; `Monster` is a bundle of eight
-flags the marine must not take; an imp ignores a friendly until hurt; a locked door asks the ACTIVATOR's keys (so it is
-run with the player's pawn as activator, after his `CheckKeys`); any walker can use a teleport line whatever its flags
-(so the guard is `WorldLinePreActivated`, not flags). doom2's 32 maps: 25,815 lines; `Teleport` 439 lines, lifts 423,
-`Door_Raise` 377, `Door_Open` 310 (56 repeat), `Door_LockedRaise` 158 (45 repeat), exits 74.
+Doom-format lines hold ZDoom specials at run time; `Monster` is eight flags the marine must not take; a locked door asks
+the ACTIVATOR's keys (so it is run with the player's pawn, after his `CheckKeys`); any walker can use a teleport line
+(so the guard is `WorldLinePreActivated`, not flags).
 
 ## Following: where it stands (the files: `lines.zs`, `marine.zs`, `handler.zs`; test only: `tools/walker`, `scenario`, `rig*.sh`)
 **The 24-map sweep, a minute each** (`tools/maps24.txt`; the walker moving the player, monsters killed, god mode; as a
@@ -81,24 +74,16 @@ is let go and must arrive beside him with no catch-up):
 | A walk-over teleporter | 3 of 3: followed him through (doom2 MAP05, MAP11, Plutonia MAP01) |
 | A ledge of 64 to 400 units down | 2 of 2: walked off after him (doom2 MAP01, doom E1M3) |
 | A lift | 2 of 2: boarded, rode up, got off (doom2 MAP11, doom E1M3). It did not have to CALL the lift in these |
-Four more runs proved nothing: the scripted PLAYER failed in them. No catch-up was taken inside any test.
 
 Known, not fixed: a door can close on him (he sits in it until "no room here" lifts him out after half a second; better:
 open it himself). The rig's own config has `rsqco_debug` on; his install defaults to off.
 
 ## Asked by him while this was being built (2026-12-23)
-- **Side mission, 03:58, DONE:** RSQ_EngineSurvey `13_GLOWSPOTS.md`. His walking pool of light is Stage 4 with a light for a body.
-- **Research pass: asked 04:05, answered 04:36.** He pasted the research lane's report; it is in RSQ_EngineSurvey as
-  `QZD_17.3/apply/12_COMPANION_PRIOR_ART.md`, unedited, with this lane's reading as Appendix A (what happens to each of
-  its ten changes, and the build's numbers today). It confirms the big bets and says: hide the catch-up teleport, score
-  the standing spots, slow the stuck ladder to 2 s / 5 s / 6 s unseen, and in Stage 3 never steal a kill, never fire
-  through him, no splash near him. Brutal Doom's players expect Use on the marine to mean stay or follow.
-- **Brutal Doom 22's marines, 05:01, read from his pack** (`E:\DOOMWork\1.00_brutal22test6.pk3`, read only): Appendix B
-  of that report: a no-clip ghost, no path finding. His rule, 05:16: take nothing, be onto its ideas more than it is (B.4).
-- **THERE IS A SECOND COMPANION IN THE SERIES (found 05:30, told him).** `Gadgets/zscript/rsqga/companion.zs` on main,
-  another lane's, begun 02:47: the Beacon's marine, Avatar's body, a gun, cover, gestures. Not this lane's to edit. And
-  the break room exists: `ArcadeSystems/`. Both read into RSQ_EngineSurvey `QZD_17.3/apply/14_COMPANION_IDEAS.md` §0a.
-- The engine's own `ScriptedMarine` and MBF's helper dog are in this fork's `qzdoom.pk3`: read before Stage 3's first shot.
+- Side mission (GlowSpots), the research lane's report and this lane's reading of it, Brutal Doom 22's marines (his rule,
+  05:16: take nothing, be onto its ideas more than it is) and the ideas list are RSQ_EngineSurvey `QZD_17.3/apply/` 12 to 14.
+  THEY WERE FILED THERE BEFORE HIS 07:38 WORD AND ARE NOT TO BE TOUCHED OR ADDED TO; whether they stay is his to say.
+- **A second companion is in the series:** `Gadgets/zscript/rsqga/companion.zs`, the Beacon's marine, another lane's. Not
+  this lane's to edit. The break room exists: `ArcadeSystems/`.
 
 ## THE FIGHT (07:20; `marine.zs` Fight, `body.zs` the gun). Checked on the rig, not worn
 - **The gun is his own Doom II shotgun** out of his Vanilla Doom VR pack (`tools/take_gun.py` reads
@@ -111,8 +96,7 @@ open it himself). The rig's own config has `rsqco_debug` on; his install default
   Hold Fire held for 90 tics. Bug found and fixed there: aiming from the muzzle at a point-blank target never settled.
 - **Orders as items** (`commands.zs`, his word 06:57: "how about a quickwheel for commands, as well?"): four INVBAR items, so
   RSQ Wheel's ITEMS ring shows them; used from the console with the Wheel loaded, each fired. Not opened on the ring by hand.
-- **Mic (06:57 "does QZD have mic support?"): no.** The 17.3 Quest app asks no RECORD_AUDIO permission, the engine has no
-  capture call, script has nothing. On PC a program outside the game can turn words into key presses bound to these items.
+- **Mic (06:57 "does QZD have mic support?"): no.** No RECORD_AUDIO permission, no capture call, nothing in script.
 
 ## DOWN AND HIS MOVES (07:50; `marine.zs`). Checked on the rig with `tools/downtest`, not worn
 - **DOWN, his words 03:40** ("revived by looking for its target, or if we get to it and press use before time is up"): only a
@@ -128,15 +112,37 @@ open it himself). The rig's own config has `rsqco_debug` on; his install default
   rig), dodge from a monster's missile (rig: an imp's ball, no hurt; missiles are not in the blockmap, the handler lists them).
 - "Beside you" is now within one step of height, not two: he can climb.
 
-## Next, in order. His word 06:07 is "keep going": his headset is wanted, but nothing here waits on it
-1. **He wears it.** Asked: the body, how close he stands, the catch-up, DOWN's clock, which mods he loaded.
-2. More of ZMovement for him: the crouch slide, the wall jump; a dive. His target marked while he is DOWN; a voice.
-3. In a fight: cover, backing off from what is too big, a reload, the muzzle flash seen.
-4. The slower ladder; scored standing spots (report A.2). The line graph (Stage 2), so "go there" finds the way round.
-5. Leading (4), his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
+## HIS CAPTURED MOVES (08:10; `moves.zs`, `body.zs`, `tools/mocap`). Checked on the rig, not worn
+His word, 07:36: "non commercial personal project ... get that carnegie shit."
+- **Source:** the Carnegie Mellon Graphics Lab Motion Capture Database, B. Hahne's BVH conversion (free to use, its own words
+  in `tools/mocap/bvh/READMEFIRST.txt`; credited in CREDITS.txt). Read from github una-dinosauria/cmu-mocap by partial clone
+  (only the clips asked for; the whole set is 2 GB). The ten clips in use are in `tools/mocap/bvh/` gzipped (2.7 MB).
+- **`tools/mocap/bvh2moves.py`**: a clip in, a table out (`RQCMOVES.txt`, a lump in the pack): per tic the hips, the chest's
+  forward and up, the head, each ankle and foot's turn, each wrist. In leg and arm lengths, so both bodies use it.
+  `clips.txt` says which clip and which seconds. `--stats` says what a clip holds; `--sheet` draws the table as stick men.
+- **In the game** (`rsqco_mocap`, menu "Captured Moves", default on): `ready` (standing, knees bent), `walk`, `run` (from 9
+  units a tic), `back`. Hips, chest and feet are the filmed man's; the gun stays in both hands on the chest, the head still
+  looks where he looks. DOWN and the ledge stay hand-written and he eases between (`cap`). A new move is eased in over 7 tics.
+- **HIS FEET SLIDE and always will:** a Doom marine covers ground five to ten times as fast as a man. The stride runs at
+  the filmed pace, at most 1.3 times it.
+- **Converted, in the table, NOT WIRED:** `roll` (dive roll), `duck`, `getup`, `fall`, `jump`, `crouch` (crouched walk).
+- **Rig (`tools/movetest`, `tools/rigmove.sh`: a stage across the view, the eye riding beside him):** ready, walk and run seen
+  close, side on (`renders/captured_walk.png`, `captured_run.png`). DOWN and up, and 30 s of doom2 MAP02 with monsters: no
+  script error. NOT SEEN: `back`, the first marine's body (pictures are Doomguy), a save and load, aiming while he runs.
+
+## Next, in order. His word 07:41: "WHAT THE FUYCK IS THIS GOOD FOR UNTIL MORE IS BUILT?" BUILD FIRST; sweep after a batch
+1. Wire the one-off moves: the dive roll on his dodge, `getup` out of DOWN, `fall` into it, `duck`, `jump`, the crouched walk.
+   Then sideways steps (clips 69_42, 83_xx are fetched), turns on the spot, hit reactions, idles, hand signals.
+2. The research lane's answer, when he brings it, goes to `docs/ANIMATION_REPORT.md` (brief: `docs/ANIMATION_BRIEF.md`):
+   better clips, other libraries he may ship from, a set filmed with a long gun.
+3. **He wears it.** Asked: the body, how he moves, how close he stands, the catch-up, DOWN's clock, which mods he loaded.
+4. In a fight: cover, backing off from what is too big, a reload, the muzzle flash seen. His target marked while DOWN; a voice.
+5. The slower ladder; scored standing spots. The line graph (Stage 2), so "go there" finds the way round. Leading. The break room.
+6. The 24-map sweep with all of it in (last whole one was the sprite; 22 of 24 ran with the body, fight, DOWN: no script error).
 
 ## Rules that bind this work
-- Testing is open since 06:42 (top of this file). Say what was run.
+- Testing is open since 06:42 (top of this file). Say what was run. **A rig run over a minute goes in the background:** a
+  seven-minute blocking sweep left him unanswered (07:41: "WHY THE FUCK DID IT TAKE SO FUCKIN LONG TO REPLY").
 - A missing file: stop and tell him. No stand-in. No subagents or parallel workers without asking him, with a count and a cost.
 - Commit and push before every reply ends. Say what was pushed and where. Nothing is done until he has worn it.
 - **Nothing of this project goes in RSQ_EngineSurvey: no handoff, no brief.** His word, 07:38, when this lane had put its build brief and two research briefs there: "GET IT THE FUCK OUT OF THERE AND WHERE IT NEEDS TO GO". They are `docs/BUILD_BRIEF.md`, `docs/RESEARCH_BRIEF.md`, `docs/ANIMATION_BRIEF.md` here.

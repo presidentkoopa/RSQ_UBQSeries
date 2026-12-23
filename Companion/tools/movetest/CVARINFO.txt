@@ -1,0 +1,4 @@
+// TEST ONLY, never ships.
+server int rsqco_mt = 0;         // 1: lay the stage and send him back and forth across the view
+server int rsqco_mt_far = 100;   // how far the stage is in front of the player
+server int rsqco_mt_half = 150;  // half the stage's length

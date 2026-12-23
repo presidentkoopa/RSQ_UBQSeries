@@ -40,6 +40,15 @@ HIS MOVES
       jump, double jump and dash, with its numbers, rewritten for an actor that is not a player (zscript/rsqco/marine.zs,
       "his moves"). ZMovement itself is not in this pack and is not needed.
 
+HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
+  Carnegie Mellon University Graphics Lab
+      The CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu. "The data used in this project was obtained from
+      mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      Clips 140_06, 16_15, 127_06, 136_09, 136_25, 127_23, 139_09, 140_01, 90_16, 16_01, measured by
+      tools/mocap/bvh2moves.py into RQCMOVES.txt (where the hips, chest, head, ankles and wrists are on every tic).
+  Bruce Hahne (cgspeed.com)
+      The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
+
 READ, NOT SHIPPED
   Nothing of these is in the pack; they were read while it was designed (RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md):
   Vortex Universal Objective System 0.40; zdoom-pathfinding (disasteroftheuniverse); Brutal Doom 22 test 6 (Sergeant Mark IV).

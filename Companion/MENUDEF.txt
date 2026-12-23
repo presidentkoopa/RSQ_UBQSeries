@@ -36,6 +36,8 @@ OptionMenu "RSQCO_Options"
 	Option "He Fights", "rsqco_fight", "OnOff"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
 	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
+	// tip: He stands, walks and runs as a real man did, from motion capture. Off: the old hand-written stride.
+	Option "Captured Moves", "rsqco_mocap", "OnOff"
 	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
 	Option "Hand Orders", "rsqco_hands", "OnOff"
 	// tip: His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.

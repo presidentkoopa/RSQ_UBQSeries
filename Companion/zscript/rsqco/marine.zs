@@ -23,7 +23,7 @@ class RSQCO_Marine : Actor
 
 	// ---- the body it wears (body.zs): RSQ Avatar's marine in fifteen pieces. null: the flat sprite
 	RSQCO_Body body;
-	transient CVar cvBody;
+	transient CVar cvBody, cvMocap;
 	int bodyAsk;                // when the menu was last asked
 	int bodyIs;                 // -1 the flat sprite, 0 Avatar's first marine, 1 Doomguy
 
@@ -335,6 +335,8 @@ class RSQCO_Marine : Actor
 			body = RSQCO_Body.Create(bodyIs);
 		}
 		bInvisible = true;          // the sprite; the pieces are actors of their own
+		if (cvMocap == null) cvMocap = CVar.FindCVar("rsqco_mocap");
+		body.captured = cvMocap == null || cvMocap.GetBool();
 		body.armed = cvFight == null || cvFight.GetBool();
 		body.aiming = foe != null;
 		body.aimYaw = aimYaw;

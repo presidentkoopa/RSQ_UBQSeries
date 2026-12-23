@@ -39,7 +39,9 @@ pieces, arms and legs worked out every tic, no drawn frames.
 - **Orders on RSQ Wheel:** Stay Here, Come Along, Go Where I Point and Hold Fire are four things you carry. With RSQ
   Wheel they are on its ITEMS ring; without it, on the inventory bar.
 - **Never in the way:** you walk through him and your shots pass through him. Nothing of yours hurts him.
-- **His body:** he stands and breathes, walks and runs with his arms swinging, turns his head to you, and holds a
+- **He moves like a man.** Standing, walking and running are motion capture of a real person (Carnegie Mellon's
+  database), fitted to his body every tic. Options > RSQ Companion > Captured Moves turns it off.
+- **His body:** he turns his head to you, and holds a
   hand up while he waits on a door or a lift.
 
 ## Options
@@ -81,6 +83,8 @@ On the test rig, with doom2.wad, doom.wad, TNT and Plutonia:
 - ZMovement 3.2.1 itself loads beside it with no error.
 
 - His walk, a drop off a ledge after the player, the hand up and the nod, seen in the rig's frames:
+
+<p align="center"><img src="renders/captured_run.png" alt="Twenty-four frames from the rig, side on: he stands ready, breaks into a run leaning forward with the shotgun in both hands, and stops" width="760"></p>
 
 <p align="center"><img src="renders/walk_and_drop.png" alt="Seven frames from the rig: he walks toward the player, stands at a ledge, drops off it and walks on" width="760"></p>
 
