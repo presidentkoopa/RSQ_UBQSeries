@@ -10,47 +10,45 @@ Freedoom anyway. His doom2.wad is on his PC under `E:\DOOMWork`.
 still true of everything below that this session did not touch: the bodies are stiff pieces, the wrist is two pieces with a ball in the gap (he hates
 the balls), the Tactical Rig was changed without asking (commit a1216cbea3, on main; do not touch that mod unless he asks).
 
-## What this session did, on his word ("begin this however you see fit, on a new branch")
-**One job: the arms and the guns on the same layer in Vanilla Doom VR.** Both marines, both hands, left-handed, two pistols.
+## What this session did. Two packs, both in RSQ_VanillaDoomGuns `pk3/` on that branch and in his Desktop `WEAPONTEST` folder
+Both are 0.99.3 patched (`avatar/arms_pack.py` there; no rebuild), checked on the rig in PC order and Quest order, on HIS doom2.wad (from 19:01 on;
+Arms Test 1 was first built and checked on Freedoom, against the rule above).
 
-- The pack to wear: RSQ_VanillaDoomGuns, branch `avatar-armlayer-vanilla-not-tested`, `pk3/Vanilla_Doom_VR_Arms_Test_1.pk3`. It is 0.99.3 with four
-  script files changed, the bridge added, the second pistol's two lines in RSQAVHND, and nothing else (`avatar/arms_pack.py` there patches a pack that is; no
-  rebuild). The menu's title says ARMS TEST 1.
-- How: the body's own pieces carry both arms as held layers (`armlayer.zs` ByPieces), as with BD22 VR Reloaded. `own.zs` ArmPieces says yes to that
-  set. The engine asks the weapon in the OTHER hand where such a layer goes; that set's free hand and second pistol now ask a guest
-  (`VDVR_LayerGuest`, Forge 2's kit in that repo: `forge/forge2/kit/gun.zs`, `extras.zs`), and the guest is in the pack (`avatar/bridge`).
-  **Forge2's own repo has not got the kit change**: the next set built from there will not have it until it is copied over.
-- `handler.zs`: a wrist source may answer 4 (the set has this hand on its gun and cannot say where). Then no own hand is put beside the set's on a
-  steadied gun. The other four packs have not been written again (`port.py --check --all` will say so).
+**Arms Test 1: the arms and the guns on the same layer.** He looked at it at 22:57: "pretty happy with this". The body's own pieces carry both arms
+as held layers (`armlayer.zs` ByPieces; `own.zs` ArmPieces says yes to that set). The engine asks the weapon in the OTHER hand where such a layer goes;
+that set's free hand and second pistol ask a guest (`VDVR_LayerGuest`, kit `gun.zs`, `extras.zs`), and the guest is the bridge in the pack (`avatar/bridge`).
 
-## What the rig showed (QuestZDoom 17.3, PC order and Quest order). First on Freedoom; run again at 19:05 on his own doom2.wad: the same within a millimetre
-| | 0.99.3 | Arms Test 1 |
-|---|---|---|
-| the four arm pieces | in the world, 35 times a second | held layers, every frame, all six runs |
-| an arm crossing in front of the gun | the gun and its hand show through the arm | the arm covers them |
-| gun hand, sleeve to glove, hands moving and walking | 13 mm, worst 25 | 8 mm, worst 18 |
-| other hand, the same, PC order | 16 mm, worst 38 | 13 mm, worst 25 |
-| other hand, the same, Quest order | not run | 8 mm, worst 18 |
-| a pistol steadied with both hands | the other hand is gone | the body's own hand is there |
-| script errors | none | none |
+**Arms Test 2: what he said of the hands at 23:00** ("super tiny compared to the marine", "obviously not the right hands", "often two left hands one
+above the other and reversed, posed like they're climbing a pole"). NOT seen by him yet.
+- **Doomguy has hands of his own.** lillwasa's Doomguy has no fingers, so the set's bare gloves stood in. Now he wears the first body's gauntlets, which
+  the set has on every gun in every pose, in his green and his blue (`avatar/dg_hands.py`: two pictures, the same MODELDEF blocks eight frames on).
+  Kit `hand.zs` Suit answers 3 and 4 for him; `handler.zs` asks the set which wrists to go to (a wrist source's OwnHands).
+- **The arm reaches the hand on the gun** (pump, fore end, slide, magazine), both marines. Before, the sleeve ended at the real hand in the air. Where that
+  wrist is was never written by the set's build: `avatar/off_wrists.py` reads it out of the pack's own models (checked against a wrist the pack does
+  state: 0.1 mm off). The bridge answers 2 with it and moves it as the gun moves that hand. Not followed: the kick, a spin, a toss.
+- **A pistol in both hands:** the free hand's gauntlet stays, the same picture where it was (a wrist source's KeptHand; 0.00 mm from the free hand on
+  the rig, PC and Quest order, left-handed too). In Arms Test 1 the body's stiff own hand was put there: his two hands on a pole.
+  The engine mirrors what a LEFT hand holds (hw_vrmodes.cpp 468): that is why the kept hand's block has Scale 1 1 1.
+- The gloves are still there (VR Hands in the menu, or the avatar off). With them the arm does not go to the gun, and nothing is doubled.
 
-Pictures: RSQ_VanillaDoomGuns `pictures/arms_test_1/`. The tools: `tools/rigtest/pcvr` (its `cmph.py` leaves the free hand out: its layer number is
-1000000, over the 71000 it stops at).
+**Not done from the build's side:** Forge2's own repo has none of the kit changes, and the forge's `gun.py` does not make Doomguy's hands or the
+off-hand wrists: a set built again has to go through `arms_pack.py` again. `port.py --check --all` will call the other packs out of date.
+
+## What the rig showed for Arms Test 2 (his doom2.wad; hands moving and walking)
+| | Arms Test 2 |
+|---|---|
+| all four arm pieces | held layers in every run: both marines, PC and Quest order, left-handed, gloves, avatar off |
+| gun hand, sleeve to glove | 8 mm, worst 21 |
+| other hand, PC order / Quest order | 13 mm, worst 21 / 7 to 9 mm, worst 17 |
+| shotgun in both hands, other arm to the gun | 22 mm, worst 44 to 54 (the sleeve slides over a bent wrist; before it was 10 cm short, standing still) |
+| script errors | none |
 
 ## Limits, all told to him
-- Arms draw over walls, monsters and the holster rings now, as the guns always did. The engine draws what you hold in front of the world.
-- On a PC the other arm is worked out from where that controller was a frame ago, so its sleeve trails the glove by about a centimetre in a fast
-  move. Making that arm a layer of the off-hand weapon itself would cure it and bring back a one-tic blink when a gun is steadied.
-- **Two hands on a shotgun: the sleeve still ends at the real hand while the set's glove sits on the pump.** As in 0.99.3. The set does not say where
-  that wrist is. The numbers are in the set's build (`seats.pkl`), which needs his doom2.wad and the bridge to make again; or they can be worked out
-  from the hand models in the pack. Then the bridge answers 2 with the wrist and the arm goes to the pump.
-- The ball in the Slayer's wrist is still there. Not touched: he said the wrist waits until he has worn this.
-- Not checked: a headset, a Quest's speed, a netgame, his real doom2.wad, a map's mirror, the long weapon checks.
-
-## What was not there
-- **His doom2.wad, until 19:01.** It was built and first checked on Freedoom, against his rule (above). He then pointed to `E:\DOOMWork`; the checks were run
-  again on it. The pictures in the repo are the Freedoom ones: no picture of the game goes in a repository.
-- **The bridge to his PC.** Not used: this job bakes nothing. The `f2s_` requests in its window are another session's.
+- Arms draw over walls, monsters and the holster rings, as the guns always did.
+- On a PC the other arm is worked out from where that controller was a frame ago: its sleeve trails the glove by about a centimetre in a fast move.
+- The ball in the Slayer's wrist is still there. He has said the wrist waits for pictures first.
+- Doomguy's hands are the Slayer's gauntlets recoloured, not a mesh of his own: his model has none.
+- Not checked: a headset, a Quest's speed, a netgame, a map's mirror, the long weapon checks. The repo's pictures are Freedoom's (Arms Test 1 only).
 
 ## What he has agreed to next, in order
 1. He wears Arms Test 1 and says.
