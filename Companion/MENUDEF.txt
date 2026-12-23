@@ -38,6 +38,10 @@ OptionMenu "RSQCO_Options"
 	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
 	// tip: He stands, walks and runs as a real man did, from motion capture. Off: the old hand-written stride.
 	Option "Captured Moves", "rsqco_mocap", "OnOff"
+	// tip: He has weight: he leans into a start and back from a stop, sinks at the knees when he lands, and a hit knocks him.
+	Option "His Weight", "rsqco_weight", "OnOff"
+	// tip: His boots on the floor and his landings are heard.
+	Option "His Footsteps", "rsqco_steps", "OnOff"
 	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
 	Option "Hand Orders", "rsqco_hands", "OnOff"
 	// tip: His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.

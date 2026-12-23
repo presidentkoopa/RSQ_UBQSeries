@@ -41,6 +41,8 @@ pieces, arms and legs worked out every tic, no drawn frames.
 - **Never in the way:** you walk through him and your shots pass through him. Nothing of yours hurts him.
 - **He moves like a man.** Standing, walking and running are motion capture of a real person (Carnegie Mellon's
   database), fitted to his body every tic. Options > RSQ Companion > Captured Moves turns it off.
+- **He has weight.** He gets up to speed and brakes like you do, leans into it, sinks at the knees when he lands, and a
+  hit knocks him. His boots are heard. Options > RSQ Companion > His Weight and His Footsteps.
 - **His body:** he turns his head to you, and holds a
   hand up while he waits on a door or a lift.
 

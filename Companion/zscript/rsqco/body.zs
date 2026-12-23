@@ -97,6 +97,22 @@ class RSQCO_B
 	static clearscope double Ankle(int b, int side) { if (b == 1) return RSQCO_C_Doomguy.Ankle(side); return RSQCO_C.Ankle(side); }
 }
 
+// A CRITICALLY DAMPED SPRING, STEPPED EXACTLY, SET BY ITS HALF-LIFE. This is Daniel Holden's, from "Spring-It-On: The Game
+// Developer's Spring-Roll-Call" (theorangeduck.com/page/spring-roll-call, 2021): his critical_spring_damper_exact with a
+// goal that stands still and a step of one tic. It reaches its goal as fast as anything can without going past it, so
+// nothing wobbles, and the half-life (tics) is the one number to tune. x: where it is. v: how fast it is going.
+class RSQCO_Spring
+{
+	static clearscope double, double Toward(double x, double v, double goal, double halflife)
+	{
+		double y = (4.0 * 0.69314718056) / (halflife + 0.00001) / 2.0;
+		double j0 = x - goal;
+		double j1 = v + j0 * y;
+		double e = exp(-y);
+		return e * (j0 + j1) + goal, e * (v - j1 * y);
+	}
+}
+
 class RSQCO_Body play
 {
 	enum EPiece
@@ -162,6 +178,28 @@ class RSQCO_Body play
 	bool gHas; double gA, gP, gR;       // the carried gun's turn last tic
 	int moWay;                  // how he is going against where his chest faces: 0 forward, 1 to his left, 2 to his right, 3 backward
 	double moTwist;             // his chest turned this far from the way his legs go, degrees
+	// ---- HIS WEIGHT (his word, 08:24: "can we get some kind of heaviness or physcs or weight to him?"; and 08:26: "did you
+	// look up inertia systems ... or did you fuck around?"). Looked up, then built:
+	//   - He gets up to speed and comes off it as a man does, in the MARINE (marine.zs Heft), not as a trick of drawing.
+	//   - What the ground, the gun and a hit do to him is carried by three of Holden's springs (RSQCO_Spring above).
+	//   - He leans by how hard he is speeding up or slowing down, as a thing with mass must.
+	//   - A new move is not blended into: the old pose's misfit is carried over and dies away (inertialization: Bollo, Gears
+	//     of War, GDC 2018; Holden's decay spring), so the captured motion is played exactly, not smeared.
+	//   - Nothing is instant (Stress Level Zero on Boneworks: "a pure simulation where there isn't something introducing an
+	//     infinite force").
+	bool heavy;                 // the marine's word (rsqco_weight)
+	bool steps;                 // and rsqco_steps: his boots are heard
+	Vector2 lastVel;            // how he moved last tic: the change is how hard he is being pushed
+	double wY, wYv;             // how far his hips are pressed down, model units: a landing, each footfall
+	double wP, wPv;             // how far he is tipped forward, degrees: into a start, back from a stop, a shot, a hit
+	double wR, wRv;             // and to his left
+	double off[36], offV[36];   // the misfit carried over from the move before, dying away
+	double moWas[36];
+	const HL_SQUAT = 4.0;       // half-lives, tics
+	const HL_LEAN = 3.5;
+	const HL_SEAM = 3.5;
+	const LEAN_PER = 9.0;       // degrees he tips for each map unit a tic a tic of speeding up
+	double lastVz; bool wasDown; double foot0, foot1;
 	bool testFace; double testFaceYaw;      // TEST ONLY (tools/movetest): hold his chest this way while he walks
 	const RUN_AT = 9.0;         // map units a tic: from here he runs (a Doom marine walks at 8 and runs at 16)
 	bool snapNow;
@@ -184,6 +222,7 @@ class RSQCO_Body play
 	void Fired()
 	{
 		flashTics = 3;
+		wPv -= 3.5; wYv += 0.5;                                 // the kick goes through his shoulders into his legs
 		kickTics = 6;
 		pumpTics = 22;
 	}
@@ -198,6 +237,16 @@ class RSQCO_Body play
 		int c = mv.Find(name);
 		if (c < 0) return;
 		shotOn = true; shotClip = c; shotT = 0; shotRate = rate; shotYaw = yaw;
+	}
+
+	// Something hit him, from that way in the map: he is knocked from it, harder for a harder hit.
+	void Flinch(double from, int damage)
+	{
+		double k = clamp(damage * 0.5, 3.0, 11.0);
+		double d = Actor.DeltaAngle(chestYaw, from);
+		wPv -= cos(d) * k;
+		wRv -= sin(d) * k;
+		wYv += k * 0.25;
 	}
 
 	void Drop()
@@ -251,8 +300,32 @@ class RSQCO_Body play
 		Vector3 moved = (begun && !snapNow) ? m.pos - lastAt : (0, 0, 0);
 		if (moved.Length() > 64.0) moved = (0, 0, 0);          // put somewhere else: that is not a stride
 		lastAt = m.pos;
-		double speed = moved.xy.Length();
 		bool down = m.pos.z <= m.floorz + 2.0 || m.bOnMobj;
+		double speed = moved.xy.Length();
+		// ---- his weight: how hard he is speeding up or slowing down tips him; a landing presses him down
+		if (heavy)
+		{
+			Vector2 acc = (begun && !snapNow) ? moved.xy - lastVel : (0, 0);
+			if (acc.Length() > 6.0) acc = (0, 0);                   // thrown by a dodge or put somewhere: that is not his legs
+			Vector2 cf = (cos(chestYaw), sin(chestYaw));
+			double leanP = clamp((acc.x * cf.x + acc.y * cf.y) * LEAN_PER, -12.0, 16.0);
+			double leanR = clamp((acc.y * cf.x - acc.x * cf.y) * LEAN_PER * 0.6, -9.0, 9.0);
+			if (down && !wasDown && begun)
+			{
+				// he lands: as hard as he was falling
+				double hit = clamp(-lastVz * 0.5, 0.4, 9.0);
+				wYv += hit;
+				wPv += hit * 0.6;
+				if (steps && hit > 1.5) m.A_StartSound("rsqco/land", CHAN_BODY, CHANF_OVERLAP, clamp(hit / 8.0, 0.3, 1.0), ATTN_NORM);
+			}
+			[wY, wYv] = RSQCO_Spring.Toward(wY, wYv, 0, HL_SQUAT);
+			[wP, wPv] = RSQCO_Spring.Toward(wP, wPv, leanP, HL_LEAN);
+			[wR, wRv] = RSQCO_Spring.Toward(wR, wRv, leanR, HL_LEAN);
+			wY = clamp(wY, -2.5, 15.0);
+		}
+		else { wY = 0; wYv = 0; wP = 0; wPv = 0; wR = 0; wRv = 0; }
+		lastVel = moved.xy;
+		wasDown = down; lastVz = m.vel.z;
 		air += ((down ? 0.0 : 1.0) - air) * 0.4;
 
 		// ---- chest and head
@@ -272,6 +345,7 @@ class RSQCO_Body play
 			updown = clamp(-atan2(toLook.z, toLook.xy.Length()), -HEAD_UPDOWN, HEAD_UPDOWN);
 		}
 		side = clamp(side, -HEAD_SIDE, HEAD_SIDE);
+		updown += wY * 1.6;                                     // his head goes down with a landing
 		if (doing == 4) side += 28.0 * sin(level.maptime * 45.0);     // a shake of the head: no
 		if (doing == 5) { updown = 32.0; side = 0; }              // down: his head hangs
 		if (doing == 3) updown = min(updown + 24.0, 40.0);         // a nod: the chin goes down while the marine says so, and comes back
@@ -324,7 +398,6 @@ class RSQCO_Body play
 			if (shotOn)
 			{
 				c = shotClip;
-				if (c != moClip) { moClip = c; moSeam = 5; }
 				moT = shotT;
 				shotT += shotRate;
 				if (shotT >= mv.len[c] - 1) shotOn = false;
@@ -358,11 +431,23 @@ class RSQCO_Body play
 			}
 			else if (c != moClip) moT = 0;
 			else moT += 1.0;
-			if (c != moClip) { moClip = c; moSeam = 7; }
+			bool seam = c != moClip || (shotOn && shotT <= shotRate);
+			moClip = c;
 			mv.Sample(c, moT);
-			double ease = !moHas ? 1.0 : (moSeam > 0 ? 0.3 : 0.75);
-			if (moSeam > 0) moSeam--;
-			for (int k = 0; k < RSQCO_Moves.W; k++) mo[k] += (mv.cur[k] - mo[k]) * ease;
+			for (int k = 0; k < RSQCO_Moves.W; k++)
+			{
+				if (!moHas) { off[k] = 0; offV[k] = 0; moWas[k] = mv.cur[k]; }
+				else if (seam)
+				{
+					// a new move: carry over how far the pose he is in stands from it, and how fast that pose was going
+					offV[k] = mo[k] - moWas[k];
+					off[k] = mo[k] - mv.cur[k] + offV[k];
+				}
+				moWas[k] = mo[k];
+				[off[k], offV[k]] = RSQCO_Spring.Toward(off[k], offV[k], 0, HL_SEAM);
+				mo[k] = mv.cur[k] + off[k];
+			}
+			if (!moHas) { for (int k = 0; k < RSQCO_Moves.W; k++) moWas[k] = mo[k]; }
 			moHas = true;
 		}
 		moYaw += clamp(Actor.DeltaAngle(moYaw, moWant), -25.0, 25.0);
@@ -387,11 +472,35 @@ class RSQCO_Body play
 			tz = RSQCO_M.Norm(tz * (1.0 - cap) + mz * cap, up);
 			ty = RSQCO_M.Norm(tz cross tx, lf);
 			tx = ty cross tz;
-			[cA, cP, cR] = RSQCO_M.AxesToEuler(tx, ty, tHas, tA, tP, tR);
-			Vector3 pel = feet + (mfw * mo[0] + mlf * mo[1]) * legLen + up * (RSQCO_B.Ankle(kind, 0) * sc + mo[2] * legLen);
-			Vector3 mNeck = pel - (tx * hm.x + ty * hm.y + tz * hm.z) * sc;
-			neck = neck + (mNeck - neck) * cap;
+			// his feet come down: each one presses him into his legs a little, and is heard
+			if (heavy && down && speed > 0.3 && !shotOn && cap > 0.6)
+			{
+				if ((mo[14] < 0.035 && foot0 >= 0.035) || (mo[19] < 0.035 && foot1 >= 0.035))
+				{
+					wYv += moRun ? 1.2 : 0.55;
+					if (steps) m.A_StartSound("rsqco/step", CHAN_BODY, CHANF_OVERLAP, moRun ? 0.5 : 0.28, ATTN_NORM, moRun ? 0.92 : 1.0);
+				}
+			}
+			foot0 = mo[14]; foot1 = mo[19];
 		}
+		// his weight on the chest: tipped forward or back and to a side, and pressed down, by the three springs
+		if (heavy && (abs(wP) > 0.01 || abs(wR) > 0.01))
+		{
+			Vector3 x2 = tx * cos(wP) - tz * sin(wP);
+			Vector3 z2 = tz * cos(wP) + tx * sin(wP);
+			ty = RSQCO_M.Norm(ty * cos(wR) + z2 * sin(wR), lf);
+			tz = RSQCO_M.Norm(x2 cross ty, up);
+			tx = ty cross tz;
+		}
+		if (cap > 0.001)
+		{
+			Vector3 hm = (RSQCO_B.Hip(kind, 0) + RSQCO_B.Hip(kind, 1)) * 0.5;
+			Vector3 pel = feet + (mfw * mo[0] + mlf * mo[1]) * legLen + up * (RSQCO_B.Ankle(kind, 0) * sc + mo[2] * legLen - wY * sc);
+			Vector3 mNeck = pel - (tx * hm.x + ty * hm.y + tz * hm.z) * sc;
+			neck = neck + (mNeck - neck) * cap - up * (wY * sc * (1.0 - cap));
+		}
+		else neck -= up * (wY * sc);
+		if (cap > 0.001 || (heavy && (abs(wP) > 0.01 || abs(wR) > 0.01))) [cA, cP, cR] = RSQCO_M.AxesToEuler(tx, ty, tHas, tA, tP, tR);
 		tA = cA; tP = cP; tR = cR; tHas = true;
 
 		Place(m, P_TORSO, neck, cA, cP, cR, sc, ps);
@@ -407,7 +516,7 @@ class RSQCO_Body play
 			Vector3 shc0 = RSQCO_B.Shoulder(kind, 0);
 			Vector3 shR = neck + (tx * shc0.x + ty * shc0.y + tz * shc0.z) * sc;
 			// carried: across the body and TURNED WITH THE CHEST, whatever the chest is doing (a run's lean, a roll)
-			double lp = 38.0 + sin(gaitPhase * 2.0) * run * 4.0 * (1.0 - cap);
+			double lp = 38.0 + sin(gaitPhase * 2.0) * run * 4.0 * (1.0 - cap) + wY * 1.3;      // and the gun dips with a landing
 			Vector3 l1 = RSQCO_M.AxX(42.0, lp), l2 = RSQCO_M.AxY(42.0, lp, 0);
 			double cYaw, cPitch, cRoll;
 			[cYaw, cPitch, cRoll] = RSQCO_M.AxesToEuler(tx * l1.x + ty * l1.y + tz * l1.z, tx * l2.x + ty * l2.y + tz * l2.z, gHas, gA, gP, gR);

@@ -23,7 +23,7 @@ class RSQCO_Marine : Actor
 
 	// ---- the body it wears (body.zs): RSQ Avatar's marine in fifteen pieces. null: the flat sprite
 	RSQCO_Body body;
-	transient CVar cvBody, cvMocap;
+	transient CVar cvBody, cvMocap, cvWeight, cvSteps;
 	int bodyAsk;                // when the menu was last asked
 	int bodyIs;                 // -1 the flat sprite, 0 Avatar's first marine, 1 Doomguy
 
@@ -240,6 +240,7 @@ class RSQCO_Marine : Actor
 		if (isDown || damage <= 0) return 0;
 		if (source == null || !source.bIsMonster || source.bFriendly || source.player != null) return 0;
 		hurtTic = level.maptime;
+		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
 		if (damage >= health) { GoDown(source); return 0; }
 		health -= damage;
 		return damage;
@@ -298,9 +299,38 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
-		if (!bDestroyed && !isFrozen()) Think();
+		if (!bDestroyed && !isFrozen()) { Think(); Heft(); }
 		Super.Tick();
 		if (!bDestroyed) Wear();
+	}
+
+	// HIS WEIGHT IN HOW HE MOVES (owner 08:24; the body's side of it is in body.zs). His thinking asks for a speed and used to
+	// have it in one tic, which is what something with no mass does. Now he comes up to it and off it.
+	//   - The speed is on Holden's critically damped spring (RSQCO_Spring). Its half-life going up is HEFT_UP: Doom's own
+	//     marine, the player, gets to half his speed in 7 tics (the engine's friction of 0.90625 a tic), so this one does too.
+	//     A filmed man is far slower (Holden fitted 0.63 s to a capture of standing to running), but a man does not cover
+	//     ground like a Doom marine either: he is matched to the player, who is the other marine in the room.
+	//   - He brakes harder than he starts (HEFT_DOWN), or he would run past the place he is stopping at.
+	//   - ONLY HIS SPEED HAS WEIGHT. The way he goes is still his thinking's, at once: a marine who swung wide at every
+	//     corner of the trail would walk into its walls.
+	//   - Not in the air, not in a dodge, not DOWN: those are thrown, not walked.
+	const HEFT_UP = 7.0;
+	const HEFT_DOWN = 2.5;
+	double heftS, heftV;
+	Vector2 heftDir;
+	void Heft()
+	{
+		if (cvWeight == null) cvWeight = CVar.FindCVar("rsqco_weight");
+		double ask = vel.xy.Length();
+		Vector2 dir = ask > 0.01 ? vel.xy / ask : heftDir;
+		bool on = (cvWeight == null || cvWeight.GetBool()) && !isDown && OnFloor() && level.maptime >= dashTic + 14;
+		if (!on) { heftS = ask; heftV = 0; heftDir = dir; return; }
+		if (ask > 0.01 && (dir dot heftDir) < -0.2) { heftS *= 0.25; heftV = 0; }      // the other way: he plants a foot first
+		[heftS, heftV] = RSQCO_Spring.Toward(heftS, heftV, ask, ask > heftS ? HEFT_UP : HEFT_DOWN);
+		if (ask < 0.01 && heftS < 0.15) { heftS = 0; heftV = 0; }
+		heftS = max(heftS, 0.0);
+		heftDir = dir;
+		vel.xy = dir * heftS;
 	}
 
 	// WHICH BODY (Options > RSQ Companion > Body). "The Other One": whichever marine you are not wearing in RSQ Avatar, as the
@@ -338,6 +368,10 @@ class RSQCO_Marine : Actor
 		bInvisible = true;          // the sprite; the pieces are actors of their own
 		if (cvMocap == null) cvMocap = CVar.FindCVar("rsqco_mocap");
 		body.captured = cvMocap == null || cvMocap.GetBool();
+		if (cvWeight == null) cvWeight = CVar.FindCVar("rsqco_weight");
+		if (cvSteps == null) cvSteps = CVar.FindCVar("rsqco_steps");
+		body.heavy = cvWeight == null || cvWeight.GetBool();
+		body.steps = cvSteps == null || cvSteps.GetBool();
 		body.armed = cvFight == null || cvFight.GetBool();
 		body.aiming = foe != null;
 		body.aimYaw = aimYaw;
@@ -753,6 +787,7 @@ class RSQCO_Marine : Actor
 			if (sawGo) SpawnTeleportFog(old, true, false);
 			if (InHisView(pos)) SpawnTeleportFog(pos, false, false);
 			if (body != null) body.snap = true;
+				heftS = 0; heftV = 0;
 		}
 		vel = (0, 0, 0);
 		angle = AngleTo(leader);
@@ -875,6 +910,7 @@ class RSQCO_Marine : Actor
 				SpawnTeleportFog(old, true, false);
 				SpawnTeleportFog(pos, false, false);
 				if (body != null) body.snap = true;
+				heftS = 0; heftV = 0;
 				vel = (0, 0, 0);
 				nJump++;
 				Say("JUMP after him");

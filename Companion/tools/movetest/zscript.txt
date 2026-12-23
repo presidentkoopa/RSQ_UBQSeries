@@ -102,6 +102,8 @@ class RSQCO_MoveTest : EventHandler
 			m.dashTic = t;
 			m.body.DoMove("roll", atan2(d.y, d.x), 1.5);
 		}
+		// mode 7: he is lifted 96 units and let go, to see him land
+		if (cm.GetInt() == 7 && t >= 90 && (t - 90) % 100 == 0) m.SetOrigin(m.pos + (0, 0, 96), false);
 		if (cm.GetInt() == 4 && t == 90) m.GoDown(pmo);
 		if (cm.GetInt() == 4 && t == 170) m.GetUp("the test", 100);
 		// modes 5 and 6: his chest is held one way while he goes back and forth, to see the sideways step and the backing off

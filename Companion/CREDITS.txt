@@ -49,6 +49,15 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
 
+HIS WEIGHT
+  Daniel Holden (theorangeduck.com)
+      "Spring-It-On: The Game Developer's Spring-Roll-Call" (2021): the critically damped spring stepped exactly and set by
+      its half-life, which carries his run-up, his braking, his lean, his landings and every change of move
+      (RSQCO_Spring, zscript/rsqco/body.zs). "Fitting Code Driven Displacement": the half-life of a filmed man's start.
+  David Bollo (The Coalition)
+      Inertialization (GDC 2018, Gears of War 4): a change of move carries the old pose's misfit and lets it die away.
+  The three sounds in sounds/rsqco are this pack's own, made by arithmetic.
+
 READ, NOT SHIPPED
   Nothing of these is in the pack; they were read while it was designed (RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md):
   Vortex Universal Objective System 0.40; zdoom-pathfinding (disasteroftheuniverse); Brutal Doom 22 test 6 (Sergeant Mark IV).

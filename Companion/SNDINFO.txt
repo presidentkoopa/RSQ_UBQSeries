@@ -1,0 +1,7 @@
+// RSQ Companion: the weight of him. These three are this lane's own, made by a few lines of arithmetic (a falling low tone
+// and a breath of noise): no recording, nobody else's. NOT HEARD BY THE LANE: the rig runs without sound.
+rsqco/step1   "sounds/rsqco/step1.wav"
+rsqco/step2   "sounds/rsqco/step2.wav"
+$random rsqco/step { rsqco/step1 rsqco/step2 }
+rsqco/land    "sounds/rsqco/land.wav"
+$limit rsqco/step 2
