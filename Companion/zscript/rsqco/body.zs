@@ -795,7 +795,7 @@ class RSQCO_Body play
 			bool reachOut = reach && sd == 1 && low > 0.3;          // down, and you are near: that hand is held out to you
 			bool onFloor = sd == 1 && low > 0.3 && !reachOut;       // down: his left hand is on the floor
 			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
-			if (armed && gun != null && !handUp && !onFloor)
+			if (armed && gun != null && !handUp && !onFloor && !reachOut)
 			{
 				fingers = H_GRIP;
 				if (sd == 0)
