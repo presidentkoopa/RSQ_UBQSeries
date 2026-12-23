@@ -922,7 +922,7 @@ class RSQGN_Boom : Actor
 			f.frame = v.frame;
 			f.angle = v.angle;
 			f.scale = v.scale;
-			f.A_SetRenderStyle(0.9, STYLE_Stencil);
+			f.A_SetRenderStyle(0.99, STYLE_TranslucentStencil);   // (a solid Stencil turns every solid sprite and model drawn after it white on 17.3)
 			f.SetShade(0xFFFFFF);
 		}
 	}

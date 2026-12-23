@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-23 RSQ Arcade Systems: pool, shot for shot; RSQ Grenade, RSQ Miniboss: the last white-maker effects (your words, 12:01 and 12:05; the shots run on the rig)
+
+- **The whole stick counts now**, not only its way along the cloth. Raise the butt and strike the ball on one side: it curves. Strike down hard: it hops, over another ball or off the table. A ball off the table rolls across the floor, is a foul, and is put back; the eight off the table loses.
+- **A slow frame no longer spoils a shot.** A hand that stood still for a frame and then leapt was read as a shot several times too hard, or as none.
+- Run with a hand moved every tic: straight, soft, one-handed, follow, draw, side off a cushion either way, slip off the edge, three pots in the corner (one with shaking hands): all as they should be.
+- Grenade's one-tic white body flash and Miniboss's creep trails no longer turn the sprites and models after them white.
+
 ## 2026-12-23 RSQ Monsters and Visual Rewards: the effects that turned things white (your word, 12:01; loads clean, not run in a map)
 
 - The same engine fault as the break room's white boxes: a solid flat-colour effect makes the solid sprites and models drawn after it plain white or gray. All 47 such effects of RSQ Monsters, its hit flash, and Visual Rewards' monster silhouette are now drawn a hair see-through, which does not set it off. Their colour, and how long each lasts, are kept.

@@ -1,4 +1,15 @@
 version "4.14"
+// it stands first among the room's things and puts the hands where the driver says, a new place every tic
+class HR_Fake : RSQAS_Toy
+{
+	HR_Driver dr;
+	override void Step(RSQAS_ToyHands h)
+	{
+		if (!dr || !dr.fed) return;
+		for (int i = 0; i < 2; i++) { h.ang[i] = dr.HA + 90; h.pit[i] = -dr.HP; h.way[i] = (cos(h.ang[i]) * cos(h.pit[i]), sin(h.ang[i]) * cos(h.pit[i]), -sin(h.pit[i])); h.palm[i] = (i ? dr.H1 : dr.H0) + h.way[i] * 1.5; h.good[i] = true; }
+		h.grip[0] = true; h.grip[1] = false; h.press[0] = h.press[1] = false;
+	}
+}
 class HR_Driver : EventHandler
 {
 	double knobX, knobY; Vector3 rh, lh; double rp, lp; int stage, t0; double worst, worstObj, worst2; int ammo0; double cx0; Vector2 mal0;
@@ -27,6 +38,84 @@ class HR_Driver : EventHandler
 		if (t > 145) { if (i) worst2 = max(worst2, d); else worst = max(worst, d); worstObj = max(worstObj, o); }
 		if (t % 10 == 0) Console.Printf("HR %s t%d hand %d thing %.1f %.1f %.1f marker off %.2f piece off marker %.2f controller off marker %.1f, layers put away %d", what, t, i, obj.x, obj.y, obj.z, o, d, ((i ? h.mo.OffhandPos : h.mo.AttackPos) - m.pos).Length(), Away(h.mo, i));
 	}
+	// ---- POOL: real strokes. Map place of palm = him + A * room + b, with A found by three moves
+	Vector3 A0, A1, A2, P0; Vector3 r0; int sh, st1; bool cal; double maxz, minr; Vector2 c0; int hitT; double spd, vlaunch; Vector2 o1a; int upd; Vector3 lastp; int offN; String fell; Vector3 want0, want1; bool one; double errm;
+	override void OnRegister() { SetOrder(-20); }
+	Vector3 Rel(RSQAS_ToyHands h, int i) { return h.palm[i] - h.mo.pos; }
+	Vector3 Inv(Vector3 d) { double det = A0 dot (A1 cross A2); return ((d dot (A1 cross A2)) / det, (d dot (A2 cross A0)) / det, (d dot (A0 cross A1)) / det); }
+	Vector3 H0, H1; double HA, HP; bool fed;
+	Vector3 B0[2];
+	void HandAt(int i, Vector3 map, PlayerPawn mo) { Vector3 q = Inv(map - mo.pos - B0[i]); if (i) lh = q; else rh = q; }
+	void Balls(RSQAS_PoolToy po, double cx, double cy) { for (int i = 1; i < 16; i++) { po.bst[i] = po.B_TRAY; po.bz[i] = 0; po.Still(i); if (po.ball[i]) po.ball[i].SetOrigin((po.PLX + po.SlotX(i), po.PLY + po.TRAYY, po.TRAYZ), false); } po.SetAt(0, cx, cy); po.ph = po.PH_HIS; po.pt = 0; po.turn = po.side; po.inHand = 0; po.group[0] = po.group[1] = 0; po.ballHand = -1; po.downs = po.offs = 0; }
+	// a stroke: from where, which way (flat degrees), down (slope), where on the ball (radii: across, up), how fast a tic, both hands, the hands' shake
+	void Pool(RSQAS_PoolToy po, RSQAS_ToyHands h, int t)
+	{
+		let mo = h.mo;
+		static const String NAME[] = { "break", "straight", "straight soft", "one hand", "high (follow)", "low (draw)", "left side, off a cushion", "no side, off a cushion", "right side, off a cushion", "pot: thin", "pot: half ball", "pot: long, hands shaking", "very fast", "pushed slowly", "curve: raised, struck on the side", "raised, no side", "jump over a ball", "off the table", "slip: far off its middle" };
+		//                             cx   cy   deg slope across up  speed one shake
+		static const double S1[] = {
+			-18, 0, 0, 0.09, 0, 0, 6.5, 0, 0,        -18, 0, 0, 0.09, 0, 0, 2, 0, 0,       -18, 0, 0, 0.09, 0, 0, 0.6, 0, 0,     -18, 0, 0, 0.09, 0, 0, 2, 1, 0,
+			-18, 0, 0, 0.09, 0, 0.5, 2, 0, 0,        -18, 0, 0, 0.11, 0, -0.5, 2.5, 0, 0,
+			-18, -8, 60, 0.10, -0.45, 0, 2, 0, 0,    -18, -8, 60, 0.10, 0, 0, 2, 0, 0,     -18, -8, 60, 0.10, 0.45, 0, 2, 0, 0,
+			-18, 6, 999, 0.09, 0, 0, 2.2, 0, 0,      -18, 0, 999, 0.09, 0, 0, 2, 0, 0,     -18, 0, 999, 0.09, 0, 0, 2, 0, 0.25,
+			-18, 0, 0, 0.09, 0, 0, 11, 0, 0,         -18, 0, 0, 0.09, 0, 0, 0.12, 0, 0,
+			-18, 0, 0, 1.4, 0.5, 0, 1.6, 0, 0,       -18, 0, 0, 1.0, 0, 0, 2.5, 0, 0,      -18, 0, 0, 0.85, 0, 0, 4, 0, 0,
+			10, 0, 0, 0.55, 0, 0, 6.5, 0, 0,         -18, 0, 0, 0.09, 0.85, 0, 2, 0, 0 };
+		static const double OB[] = { 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 99,0, 99,0, 99,0, 12,11, 12,6, 20,7, 0,0, 0,0, 99,0, 99,0, -9,0, 99,0, 0,0 };
+		if (sh >= NAME.Size()) { S("qzt_rtrigger", "0"); Next(7); return; }
+		int k = sh * 9; double cx = S1[k], cy = S1[k + 1], deg = S1[k + 2], slope = S1[k + 3];
+		if (t == 0)
+		{
+			if (sh > 0) { Balls(po, cx, cy); if (OB[sh * 2] < 90) po.SetAt(1, OB[sh * 2], OB[sh * 2 + 1]); } else { po.inHand = 2; po.ph = po.PH_HIS; po.turn = po.side; }
+			if (sh > 0 && sh != 2 && sh != 14 && sh != 16 && sh < 17) { sh++; t0 = level.maptime + 1; return; }
+			hitT = 0; maxz = 0; upd = 0; offN = 0; errm = 0; vlaunch = 0; minr = 0; st1 = 0;
+		}
+		if (sh == 0) { cx = po.bx[0]; cy = po.by[0]; if (po.ph == po.PH_ROLL) { cx = c0.x; cy = c0.y; } else c0 = (cx, cy); deg = atan2(-cy, po.FOOTX - cx); }
+		if (deg > 900)          // at the ghost ball for the far corner
+		{
+			double px = po.MouthX(5), py = po.MouthY(5), ox = OB[sh * 2], oy = OB[sh * 2 + 1], dx = px - ox, dy = py - oy, dd = sqrt(dx * dx + dy * dy);
+			deg = atan2(oy - dy / dd * 2.1 - cy, ox - dx / dd * 2.1 - cx);
+		}
+		Vector3 d = (cos(deg), sin(deg), -slope); d = d / d.Length();
+		Vector3 n = (sin(deg), -cos(deg), 0), u = n cross d;           // across: his right; up
+		Vector3 aim = (cx, cy, po.BALLZ) + n * (S1[k + 4] * po.BRAD) + u * (S1[k + 5] * po.BRAD);
+		double run = -7;                                              // tip from the ball's middle, along the stick
+		if (t > 45) run = min(-7 + (t - 45) * S1[k + 6], 7);
+		if (S1[k + 6] > 5 && t <= 45) run = -25;
+		if (S1[k + 6] > 5 && t > 45) run = min(-25 + (t - 45) * S1[k + 6], 7);
+		Vector3 b = aim + d * (run - po.BACKHAND), f = b + d * 24;
+		double q = S1[k + 8]; if (q > 0) { b += (frandom(-q, q), frandom(-q, q), frandom(-q, q)); f += (frandom(-q, q), frandom(-q, q), frandom(-q, q)); }
+		mo.vel = (0, 0, 0); if (t == 0) mo.SetOrigin((po.PLX - 66, po.PLY - 40, mo.floorz), false);
+		if (t < 46 || !hitT)
+		{
+			// the hands are given straight to the game, a new place every tic, as a headset does (the rig draws this room four times a second)
+			Vector3 w = (d.x, d.y, d.z / po.TALLER); w = w / w.Length();
+			H0 = po.At3(b) - w * 1.5; H1 = po.At3(S1[k + 7] > 0 ? b + (0, -20, -10) : f) - w * 1.5; HA = deg - 90; HP = asin(w.z); fed = true;
+		}
+		if (t > 30 && t < 46) errm = max(errm, (po.True3(h.palm[0]) - b).Length());
+		if (t > 45 && !hitT) { if ((h.palm[0] - lastp).Length() > 0.001) upd++; }
+		lastp = h.palm[0];
+		if (t > 45 && !hitT && po.ph == po.PH_ROLL)
+		{
+			hitT = t; vlaunch = sqrt(po.vx[0] * po.vx[0] + po.vy[0] * po.vy[0]);
+			Console.Printf("HR POOL %s: hand off %.2f, moved %d of %d tics, struck at %.2f, way %.2f wanted %.2f, spin %.2f %.2f %.2f, up %.2f", NAME[sh], errm, upd, t - 45, vlaunch, atan2(po.vy[0], po.vx[0]), deg, po.wx[0], po.wy[0], po.wz[0], po.vz[0]);
+		}
+		if (hitT && t > hitT + 3 && t < hitT + 40) { }
+		if (hitT)
+		{
+			maxz = max(maxz, po.bz[0]);
+			if (t - hitT < 60) minr = max(minr, abs((po.bx[0] - cx) * -sin(deg) + (po.by[0] - cy) * cos(deg)));
+			if (sh == 14 || sh == 16) if ((t - hitT) % 5 == 0 && t - hitT < 40) Console.Printf("HR    +%d cue ball %.1f %.1f up %.2f", t - hitT, po.bx[0], po.by[0], po.bz[0]);
+		}
+		bool done = hitT && t > hitT + 20 && !po.Moving() && !po.Flying();
+		if (done || t > 620)
+		{
+			String o = ""; for (int i = 0; i < 16; i++) if (po.downs & (1 << i)) o = o .. " " .. i;
+			int on = 0; for (int i = 1; i < 16; i++) if (po.bst[i] == po.B_ON && po.by[i] == po.by[i]) on++;
+			Console.Printf("HR POOL %s: %s after %d tics; cue ball %.1f %.1f (state %d); ball 1 %.1f %.1f (state %d); down:%s; off %d; first hit %d; most up %.2f; most aside %.2f; %d on the cloth", NAME[sh], hitT ? "done" : "NEVER STRUCK", hitT ? t - hitT : t, po.bx[0], po.by[0], po.bst[0], po.bx[1], po.by[1], po.bst[1], o, po.offs, po.firstHit, maxz, minr, on);
+			sh++; t0 = level.maptime + 1;
+		}
+	}
 	override void WorldTick()
 	{
 		let mo = players[0].mo; int mt = level.maptime;
@@ -39,7 +128,33 @@ class HR_Driver : EventHandler
 		let h = toys.hands; int t = mt - t0;
 		let hk = RSQAS_HockeyToy(Toy(toys, "RSQAS_HockeyToy")); let cl = RSQAS_CraneToy(Toy(toys, "RSQAS_CraneToy")); let po = RSQAS_PoolToy(Toy(toys, "RSQAS_PoolToy"));
 		let ra = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
-		if (stage == 0)
+		if (stage == 0)                 // POOL ONLY: he is turned east by the console script first
+		{
+			if (t == 5) Console.Printf("HR start, angle %.1f", mo.angle);
+			if (abs(Actor.DeltaAngle(mo.angle, 0)) > 20 && t < 300) return;
+			t0 = mt; Next(8); return;
+		}
+		if (stage == 8)                 // the cue off the rack
+		{
+			t -= 90;
+			if (t < 30) { Bring(h, 0, (po.PLX + po.RACKX, po.PLY + po.RACKY - 6, 32), t); return; }
+			if (t == 30) S("qzt_rtrigger", "1");
+			if (t == 60) { Console.Printf("HR cue: taken by hand %d, angle %.1f", po.hand, mo.angle); mo.vel = (0,0,0); r0 = rh = (0.12, 1.1, -0.45); lh = (0.12, 1.1, -0.45); }
+			if (t == 90) { P0 = Rel(h, 0); B0[0] = Rel(h, 0); B0[1] = Rel(h, 1); rh.x += 0.3; }
+			if (t == 120) { A0 = (Rel(h, 0) - P0) / 0.3; rh = r0; rh.y += 0.3; }
+			if (t == 150) { A1 = (Rel(h, 0) - P0) / 0.3; rh = r0; rh.z += 0.3; }
+			if (t == 180) { A2 = (Rel(h, 0) - P0) / 0.3; for (int i = 0; i < 2; i++) B0[i] = B0[i] - A0 * r0.x - A1 * r0.y - A2 * r0.z; Console.Printf("HR a metre: %.1f %.1f %.1f / %.1f %.1f %.1f / %.1f %.1f %.1f", A0.x, A0.y, A0.z, A1.x, A1.y, A1.z, A2.x, A2.y, A2.z); }
+			if (t > 180 && (po.ph == po.PH_HIS && !po.Flying())) { Console.Printf("HR racked, his break, at t%d", t); sh = 0; let f = new("HR_Fake"); f.dr = self; toys.toys.Insert(0, f); Next(9); }
+			if (t == 900) { Console.Printf("HR never his turn: phase %d turn %d side %d", po.ph, po.turn, po.side); Next(5); }
+			return;
+		}
+		if (stage == 9) { if (t >= 0) Pool(po, h, t); return; }
+		if (stage == 7)                 // BALL IN HAND
+		{
+			if (t == 1) { S("qzt_rtrigger", "0"); Console.Printf("HR ALL DONE hand %d", po.hand); Next(5); }
+			return;
+		}
+		if (stage == 99)
 		{
 			// which way does the hand point? the hand is moved ahead in the headset's room; the palm less the controller must go the same way
 			if (t == 60) { Console.Printf("HR faces %.1f AttackAngle %.1f AttackPitch %.1f ang %.1f pit %.1f way %.2f %.2f %.2f", mo.angle, mo.AttackAngle, mo.AttackPitch, h.ang[0], h.pit[0], h.way[0].x, h.way[0].y, h.way[0].z); rp = 0; }
@@ -48,7 +163,7 @@ class HR_Driver : EventHandler
 			if (t == 120) { Console.Printf("HR shot in the open: %d -> %d", ammo0, Rounds(mo)); Next(1); }
 			return;
 		}
-		if (stage != 4 && stage != 5) t -= 90;
+		
 		if (stage == 1)                 // THE PADDLE
 		{
 			if (t > 22 && t < 45 && hk.hand < 0) hk.m[0] = (h.palm[0].x - hk.HKX, h.palm[0].y - hk.HKY);        // (the paddle is laid under his palm: the monster has it still)

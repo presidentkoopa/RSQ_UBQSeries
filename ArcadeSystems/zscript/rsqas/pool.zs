@@ -10,7 +10,9 @@
 //
 // THE BALLS (Roll, Pair, Edge, Cloth): each has a speed and a spin of its own. The tip's place on the ball gives the spin; the cloth drags at the ball until it rolls;
 // a struck ball takes the speed and the striker keeps its spin, and so it follows, stops or draws back. Small steps, and two balls that have met are run back to where
-// they touched. Balls at rest cost nothing.
+// they touched. Balls at rest cost nothing. A shot is the whole stick, not only its way along the cloth: the tip's place and a raised cue give spin round every axis,
+// so a ball struck down on one side curves, and one struck down hard hops (the slate gives half of it back), over another ball or off the table. Off the table is a
+// foul: it is picked up and put back; the eight off the table loses.
 //
 // HE PLAYS: a cue off the rack, or out of the hand of the one who waits, by the grip. Fresh rack, his break. The hand that took it is the back hand, the other is the
 // bridge, the cue lies through both and what the TIP does is what the ball gets. One hand works too. The rail lifts the stick, never his hand. Ball in hand: he picks
@@ -63,17 +65,20 @@ class RSQAS_PoolToy : RSQAS_Toy
 	const LEANS = 1.0;                                              // -1 bends them the other way
 	const PRIZE = 60;
 
-	enum EBall { B_ON, B_DROP, B_GONE, B_RETURN, B_TRAY, B_FLY }
+	enum EBall { B_ON, B_DROP, B_GONE, B_RETURN, B_TRAY, B_FLY, B_OFF }
 	enum EPhase { PH_RACK, PH_THINK, PH_CHALK, PH_SET, PH_WALK, PH_BEND, PH_STROKE, PH_PULL, PH_DRIVE, PH_ROLL, PH_HIS, PH_OVER }
 
 	// ---- the balls
 	Actor ball[16];
 	double bx[16], by[16], vx[16], vy[16], wx[16], wy[16], wz[16];  // where, how fast (units a tic), what spin (radians a tic)
 	Vector3 facex[16], facey[16];                                   // which way the ball itself is turned
+	double bz[16], vz[16];                                          // how high over the cloth, and how fast up
 	double wasA[16], wasP[16], wasR[16];
 	int bst[16], bt[16];                                            // EBall, and its clock
 	Vector3 flyFrom[16]; double toX[16], toY[16];
 	bool moved[16];
+	const GRAV = 0.294; const WOOD = 1.56; const FLOORZ1 = -26.52;     // gravity in the balls' own size (57 mm is 2.1); the rail's top, and the floor, for a ball's middle over the cloth
+	int offs;                                                       // bits: what left the table
 	int rolls, firstHit, downs, cushT, clickT;                      // how long this shot has run; what the cue ball met first; bits: what fell
 	bool breaks;                                                    // this shot is the break, its balls not met yet
 
@@ -101,6 +106,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 	// ---- him
 	Actor hisCue; RSQAS_HockeyBuzz buzz[2];
 	int hand, side, lost, ballHand;                                 // his back hand, -1 no cue; whose place he has, -1 none; how long the cue has lain; the hand with the cue ball
+	int stale; Vector3 lastHand;                                    // tics since his hand was last read (a slow frame), and where it was
 	Vector3 hisDir, tipRaw, tipShown; double thrust; bool fresh, charging; double charge;
 
 	// ---- PLACES
@@ -150,14 +156,14 @@ class RSQAS_PoolToy : RSQAS_Toy
 		g.angle = an; g.pitch = pi1; g.roll = ro;
 		wasA[i] = an; wasP[i] = pi1; wasR[i] = ro;
 	}
-	void Still(int i) { vx[i] = vy[i] = wx[i] = wy[i] = wz[i] = 0; }
-	bool Goes(int i) { return bst[i] == B_ON && (vx[i] != 0 || vy[i] != 0 || wx[i] != 0 || wy[i] != 0); }
+	void Still(int i) { vx[i] = vy[i] = wx[i] = wy[i] = wz[i] = vz[i] = 0; }
+	bool Goes(int i) { return bst[i] == B_ON && (vx[i] != 0 || vy[i] != 0 || wx[i] != 0 || wy[i] != 0 || vz[i] != 0 || bz[i] != 0); }
 	bool Moving() { for (int i = 0; i < 16; i++) if (Goes(i)) return true; return false; }
-	void SetAt(int i, double x, double y) { bx[i] = x; by[i] = y; bst[i] = B_ON; Still(i); if (ball[i]) { ball[i].bInvisible = false; ball[i].SetOrigin(At3((x, y, BALLZ)), true); } }
+	void SetAt(int i, double x, double y) { bx[i] = x; by[i] = y; bz[i] = 0; bst[i] = B_ON; Still(i); if (ball[i]) { ball[i].bInvisible = false; ball[i].SetOrigin(At3((x, y, BALLZ)), true); } }
 	void Fly(int i, double x, double y, int late)                   // through the air to its place on the table
 	{
 		if (!ball[i]) return;
-		flyFrom[i] = True3(ball[i].pos); toX[i] = x; toY[i] = y; bst[i] = B_FLY; bt[i] = -late; Still(i);
+		flyFrom[i] = True3(ball[i].pos); toX[i] = x; toY[i] = y; bst[i] = B_FLY; bt[i] = -late; bz[i] = 0; Still(i);
 	}
 	double SlotX(int i) { return RACKX + (i - 8) * TRAYSTEP; }
 
@@ -172,7 +178,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 	void Roll()                                                     // one tic of it
 	{
 		double most = 0;
-		for (int i = 0; i < 16; i++) if (bst[i] == B_ON) most = max(most, sqrt(vx[i] * vx[i] + vy[i] * vy[i]));
+		for (int i = 0; i < 16; i++) if (bst[i] == B_ON) most = max(most, sqrt(vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]));
 		int n = clamp(int(most / 0.4) + 1, 1, 26);
 		double part = 1.0 / n;
 		clickT = 0; if (cushT > 0) cushT--;
@@ -180,8 +186,10 @@ class RSQAS_PoolToy : RSQAS_Toy
 		{
 			for (int i = 0; i < 16; i++)
 			{
-				moved[i] = bst[i] == B_ON && (vx[i] != 0 || vy[i] != 0);
-				if (moved[i]) { bx[i] += vx[i] * part; by[i] += vy[i] * part; }
+				moved[i] = bst[i] == B_ON && (vx[i] != 0 || vy[i] != 0 || vz[i] != 0 || bz[i] != 0);
+				if (!moved[i]) continue;
+				bx[i] += vx[i] * part; by[i] += vy[i] * part;
+				if (bz[i] != 0 || vz[i] != 0) Air(i, part);
 			}
 			for (int i = 0; i < 15; i++)
 			{
@@ -191,24 +199,55 @@ class RSQAS_PoolToy : RSQAS_Toy
 					if ((!moved[i] && !moved[j]) || bst[j] != B_ON) continue;
 					double dx = bx[i] - bx[j];
 					if (dx >= BDIA || dx <= -BDIA) continue;
-					double dy = by[i] - by[j];
-					if (dx * dx + dy * dy < BDIA * BDIA) { Pair(i, j, part); moved[i] = moved[j] = true; }
+					double dy = by[i] - by[j], dz = bz[i] - bz[j];
+					if (dx * dx + dy * dy + dz * dz < BDIA * BDIA) { Pair(i, j, part); moved[i] = moved[j] = true; }
 				}
 			}
-			for (int i = 0; i < 16; i++) if (bst[i] == B_ON && (abs(bx[i]) > FARX || abs(by[i]) > FARY)) Edge(i);
+			for (int i = 0; i < 16; i++) if (bst[i] == B_ON && (abs(bx[i]) > FARX || abs(by[i]) > FARY)) { if (bz[i] > 1.0) Over1(i); else Edge(i); }
 		}
 		rolls++;
 		double slow = ROLLF * (1 + max(0, rolls - 260) / 50.0);           // (nothing creeps for ever)
 		for (int i = 0; i < 16; i++)
 		{
 			if (!Goes(i)) continue;
-			Cloth(i, slow);
+			if (bz[i] == 0) Cloth(i, slow);
 			Spins(i);
-			if (ball[i] && bst[i] == B_ON) ball[i].SetOrigin(At3((bx[i], by[i], BALLZ)), true);
+			if (ball[i] && bst[i] == B_ON) ball[i].SetOrigin(At3((bx[i], by[i], BALLZ + bz[i])), true);
 		}
+	}
+	// A BALL OFF THE CLOTH: it falls, and the slate gives half of it back. Over the rail there is the wood, and past the wood the floor
+	bool OnWood(int i) { return abs(bx[i]) > NOSEX || abs(by[i]) > NOSEY; }
+	void Air(int i, double part)
+	{
+		vz[i] -= GRAV * part; bz[i] += vz[i] * part;
+		double ground = bz[i] > 0.8 && OnWood(i) ? WOOD : 0;
+		if (bz[i] > ground) return;
+		double hard = -vz[i];
+		bz[i] = ground;
+		if (hard > 0.3) { vz[i] = hard * 0.5; Noise(i, "rsqas/pool_cushion", 0.1 + hard * 0.3, 1.3); }
+		else
+		{
+			vz[i] = 0;
+			if (ground > 0 && abs(vx[i]) + abs(vy[i]) < 0.25) { vx[i] = bx[i] < 0 ? 0.25 : -0.25; vy[i] = by[i] < 0 ? 0.12 : -0.12; }      // (it does not stay lying on the wood)
+		}
+	}
+	void Over1(int i)                                               // it is up over the cushion: is it past the wood
+	{
+		if (abs(bx[i]) < EDGEX && abs(by[i]) < EDGEY) return;
+		bst[i] = B_OFF; bt[i] = 0; offs |= 1 << i; if (i == 0) downs |= 1;
+	}
+	void Falls(int i)                                               // one tic of a ball that has left the table, to the floor and along it
+	{
+		vz[i] -= GRAV; bz[i] += vz[i]; bx[i] += vx[i]; by[i] += vy[i];
+		if (bz[i] < FLOORZ1) { double hard = -vz[i]; bz[i] = FLOORZ1; vz[i] = hard > 0.6 ? hard * 0.5 : 0; vx[i] *= 0.93; vy[i] *= 0.93; wy[i] = vx[i] / BRAD; wx[i] = -vy[i] / BRAD; if (hard > 0.6) Noise(i, "rsqas/pool_cushion", 0.2 + hard * 0.12, 1.4); }
+		if (abs(bx[i]) > 90) { bx[i] = clamp(bx[i], -90, 90); vx[i] *= -0.5; }
+		if (abs(by[i]) > 85) { by[i] = clamp(by[i], -85, 85); vy[i] *= -0.5; }
+		Spins(i);
+		if (ball[i]) ball[i].SetOrigin(At3((bx[i], by[i], BALLZ + bz[i])), true);
 	}
 	void Pair(int i, int j, double part)
 	{
+		if (bz[i] != 0 || bz[j] != 0 || vz[i] != 0 || vz[j] != 0) { Pair3(i, j); return; }
 		double rx = bx[i] - bx[j], ry = by[i] - by[j], dvx = vx[i] - vx[j], dvy = vy[i] - vy[j];
 		double b = rx * dvx + ry * dvy, d = max(0.001, sqrt(rx * rx + ry * ry));
 		if (b < 0)
@@ -236,6 +275,24 @@ class RSQAS_PoolToy : RSQAS_Toy
 			double q = (BDIA - d) * 0.5 / d;
 			bx[i] += rx * q; by[i] += ry * q; bx[j] -= rx * q; by[j] -= ry * q;
 		}
+	}
+	void Pair3(int i, int j)                                        // one of them is in the air: along the line between them, whichever way that lies
+	{
+		Vector3 r = (bx[i] - bx[j], by[i] - by[j], bz[i] - bz[j]);
+		double d = max(0.001, r.Length()); r = r / d;
+		double vn = (vx[i] - vx[j]) * r.x + (vy[i] - vy[j]) * r.y + (vz[i] - vz[j]) * r.z;
+		if (vn < 0)
+		{
+			double push = -0.97 * vn;
+			vx[i] += r.x * push; vy[i] += r.y * push; vz[i] += r.z * push;
+			vx[j] -= r.x * push; vy[j] -= r.y * push; vz[j] -= r.z * push;
+			if (i == 0 && firstHit < 0) firstHit = j;
+			Click(i, push);
+		}
+		double q = (BDIA - d) * 0.5;
+		if (q <= 0) return;
+		bx[i] += r.x * q; by[i] += r.y * q; bz[i] = max(0, bz[i] + r.z * q);
+		bx[j] -= r.x * q; by[j] -= r.y * q; bz[j] = max(0, bz[j] - r.z * q);
 	}
 	void Edge(int i)
 	{
@@ -291,7 +348,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 	void Down(int i, int q)
 	{
 		downs |= 1 << i;
-		bst[i] = B_DROP; bt[i] = 0; flyFrom[i] = (bx[i], by[i], BALLZ); toX[i] = PockX(q); toY[i] = PockY(q);
+		bst[i] = B_DROP; bt[i] = 0; bz[i] = 0; flyFrom[i] = (bx[i], by[i], BALLZ); toX[i] = PockX(q); toY[i] = PockY(q);
 		Noise(i, "rsqas/pool_pocket", 0.45 + 0.2 * sqrt(vx[i] * vx[i] + vy[i] * vy[i]), 1.0);
 		Still(i);
 	}
@@ -302,7 +359,8 @@ class RSQAS_PoolToy : RSQAS_Toy
 			let g = ball[i];
 			if (!g || bst[i] == B_ON || bst[i] == B_TRAY) continue;
 			int t = ++bt[i];
-			if (bst[i] == B_DROP)
+			if (bst[i] == B_OFF) { if (t < 90) Falls(i); }
+			else if (bst[i] == B_DROP)
 			{
 				double u = min(1, t / 4.0);
 				g.SetOrigin(At3((flyFrom[i].x + (toX[i] - flyFrom[i].x) * u, flyFrom[i].y + (toY[i] - flyFrom[i].y) * u, BALLZ - t * t * 0.09)), true);
@@ -332,7 +390,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 			}
 		}
 	}
-	bool Flying() { for (int i = 0; i < 16; i++) if (bst[i] == B_FLY || bst[i] == B_DROP) return true; return false; }
+	bool Flying() { for (int i = 0; i < 16; i++) if (bst[i] == B_FLY || bst[i] == B_DROP || (bst[i] == B_OFF && bt[i] < 90)) return true; return false; }
 	bool FreeAt(double x, double y, int but)
 	{
 		for (int k = 0; k < 16; k++) if (k != but && bst[k] == B_ON && Gap2(k, x, y) < (BDIA + 0.1) * (BDIA + 0.1)) return false;
@@ -403,8 +461,11 @@ class RSQAS_PoolToy : RSQAS_Toy
 	void Judge()
 	{
 		int s = turn; bool brk = inHand == 2, good = false;
-		bool foul = (downs & 1) || firstHit < 0 || (!brk && !(legals & (1 << firstHit)));
+		bool foul = (downs & 1) || offs || firstHit < 0 || (!brk && !(legals & (1 << firstHit)));
 		inHand = 0;
+		if ((offs & (1 << 8)) && !brk) { offs = 0; Fly(8, FOOTX, 0, 0); Over(1 - s); return; }
+		for (int i = 1; i < 16; i++) if (offs & (1 << i)) { double x, y; [x, y] = FreeBy(FOOTX, 0, i, 31); Fly(i, x, y, 0); }     // off the table: picked up and put back
+		offs = 0;
 		if (downs & (1 << 8))
 		{
 			if (brk) { double x, y; [x, y] = FreeBy(FOOTX, 0, 8, 31); if (ball[8]) { ball[8].bInvisible = false; Fly(8, x, y, 0); } }
@@ -710,6 +771,17 @@ class RSQAS_PoolToy : RSQAS_Toy
 		}
 		return best;
 	}
+	// his own stick, as it lies: d the way it points, o how far off the ball's middle the tip met it. The push goes along the stick; what of it goes down, the slate throws back
+	void Strike(Vector3 d, double v, Vector3 o)
+	{
+		double flat = max(0.05, sqrt(d.x * d.x + d.y * d.y));
+		v = min(v, HARDEST);
+		Launch((d.x / flat, d.y / flat), v * flat, 0, 0);
+		Vector3 spin = (o cross d) * (2.5 * v / (BRAD * BRAD));
+		wx[0] = spin.x; wy[0] = spin.y; wz[0] = spin.z;
+		double hop = (-d.z - 0.2) * v * 0.7;                            // (the few degrees the rail makes him lift it by do not count)
+		if (hop > 0.25) { vz[0] = hop; bz[0] = 0.001; }
+	}
 	void Launch(Vector2 d, double v, double sideways, double top)    // the tip meets the ball
 	{
 		legals = 0; for (int i = 1; i < 16; i++) if (May(i, turn)) legals |= 1 << i;
@@ -718,7 +790,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 		vx[0] = d.x * v; vy[0] = d.y * v;
 		double spin = 2.5 * v * top / BRAD;                             // (top and sideways: where on the ball, in its own radius)
 		wy[0] = spin * d.x; wx[0] = -spin * d.y; wz[0] = 2.5 * v * sideways / BRAD;
-		rolls = 0; firstHit = -1; downs = 0; ph = PH_ROLL; pt = 0; ballHand = -1; charging = false;
+		rolls = 0; firstHit = -1; downs = offs = 0; vz[0] = bz[0] = 0; ph = PH_ROLL; pt = 0; ballHand = -1; charging = false;
 		Noise(0, "rsqas/pool_cue", 0.25 + v * 0.14, 0.94 + min(v, 6) * 0.02);
 		breaks = inHand == 2 && v > 3;               // (it is heard when the balls meet)
 	}
@@ -915,6 +987,9 @@ class RSQAS_PoolToy : RSQAS_Toy
 	void Stick(RSQAS_ToyHands h, bool mayHit)
 	{
 		int o = 1 - hand;
+		// a frame that comes late gives a hand that stands still and then leaps: the leap is shared out over the tics it took, or a hitch would be a hard shot
+		if ((h.palm[hand] - lastHand).Length() < 0.0001 && stale < 12 && !fresh) { stale++; Lie(hisCue, tipShown, hisDir); OnCue(h, hisDir); return; }
+		int took = stale + 1; stale = 0; lastHand = h.palm[hand];
 		Vector3 b = True3(h.palm[hand]), d = (h.way[hand].x, h.way[hand].y, h.way[hand].z * TALLER);
 		d = d / max(d.Length(), 0.001);
 		double calm = 0.35;                                             // one hand: it is steadied more
@@ -939,8 +1014,8 @@ class RSQAS_PoolToy : RSQAS_Toy
 			if (need > slope && need < 1.5) { d = (p.x, p.y, need); d = d / d.Length(); flat = sqrt(d.x * d.x + d.y * d.y); }
 		}
 		Vector3 tip = b + d * BACKHAND, was = tipShown, step1 = tip - tipRaw;
-		if (fresh || step1.Length() > 14) { fresh = false; tipRaw = tipShown = tip; thrust = 0; Lie(hisCue, tip, d); OnCue(h, d); return; }
-		double go = step1 dot d, speed = max((go + thrust) * 0.5, go * 0.7);
+		if (fresh || step1.Length() > 14 * took) { fresh = false; tipRaw = tipShown = tip; thrust = 0; Lie(hisCue, tip, d); OnCue(h, d); return; }
+		double go = (step1 dot d) / took, speed = max((go + thrust) * 0.5, go * 0.7);
 		tipRaw = tip; thrust = go;
 		tipShown = tip;
 		if (mayHit && flat > 0.4)
@@ -955,12 +1030,11 @@ class RSQAS_PoolToy : RSQAS_Toy
 				double meets = s - sqrt(BRAD * BRAD - wide * wide) - 0.12;
 				if (meets > -0.8 && adv >= meets)
 				{
-					if (speed > 0.22 && go > 0.6 * step1.Length())
+					if (speed > 0.22 && go * took > 0.6 * step1.Length())
 					{
-						Vector2 p = (d.x / flat, d.y / flat);
-						double sideways = -(off.x * p.y - off.y * p.x) / BRAD, top = -off.z / BRAD, v = speed * 1.35 * flat;
+						double v = speed * 1.35;
 						if (wide > 0.68 * BRAD) { v *= 0.4; Noise(0, "rsqas/pool_chalk", 0.8, 1.4); }                      // it slips off the side of it
-						Launch(p, max(v, 0.15), sideways * 0.75, top * 0.75);
+						Strike(d, max(v, 0.15), off * -0.75);
 						Pulse(h.mo, hand, 0.25 + v * 0.15, 3); if (calm > 0.5) Pulse(h.mo, o, 0.15 + v * 0.08, 2);
 					}
 					else tipShown = was + d * meets;                                // only laid against it: it stops there
