@@ -36,6 +36,9 @@ class RSQGA_SentryOut : RSQGA_Out
 		+SHOOTABLE
 		+SOLID
 		+NOTARGETSWITCH
+		// thrown (2026-12-23), it flies and bounces as the mine does; put down by hand it is never a missile (out.zs Set)
+		+MISSILE +DROPOFF +BOUNCEONACTORS +ALLOWBOUNCEONACTORS +CANBOUNCEWATER;
+		BounceType "Doom"; BounceFactor 0.3; WallBounceFactor 0.3; BounceSound "rsqga/clank";
 	}
 
 	override class<RSQGA_Tool> Tool() { if (loaner) return RSQGA_Head.Of(kind); return "RSQGA_SentryGun"; }
@@ -49,8 +52,18 @@ class RSQGA_SentryOut : RSQGA_Out
 	}
 	bool Standing() { return health > 0 && age >= READY; }
 
+	// THROWN: a shut case, small, that nothing can shoot or bump into until it has come to rest
+	override void Flung() { A_SetSize(9, 12); bSolid = false; bShootable = false; SetStateLabel("Fly"); }
 	override void Landed()
 	{
+		if (wasFlung)
+		{
+			wasFlung = false;
+			if (!Grow()) return;
+			bSolid = true; bShootable = true;
+			angle = flungYaw;
+			SetStateLabel("Spawn");			// the lid opens now, not in the air
+		}
 		aimYaw = angle; aimPitch = 0;
 		RSQGA_Handler.Watch(self);
 		A_StartSound("rsqga/clank", CHAN_BODY);
@@ -142,8 +155,8 @@ class RSQGA_SentryOut : RSQGA_Out
 		return hit;
 	}
 	Actor Whose() { return target ? target : Actor(self); }
-	// it was hit from here: one in three turns on the sentry instead of on you
-	void Aggro(Actor v) { if (v && v.bIsMonster && v.health > 0 && !v.bNOTARGETSWITCH && random[RSQGA_Shot](0, 2) == 0) v.target = self; }
+	// it was hit from here: two in three turn on the sentry instead of on you (owner 2026-12-23: "2 in 3 go for the sentry"; it was one in three)
+	void Aggro(Actor v) { if (v && v.bIsMonster && v.health > 0 && !v.bNOTARGETSWITCH && random[RSQGA_Shot](0, 2) != 0) v.target = self; }
 
 	void Shoot()
 	{
@@ -296,6 +309,9 @@ class RSQGA_SentryOut : RSQGA_Out
 		QGAS A 10;
 		QGAS BCDEFGHIJKLMNOP 2;
 		QGAS Q -1;
+		Stop;
+	Fly:		// thrown: the shut case, until it lands
+		QGAS A -1;
 		Stop;
 	Death:
 		QGAS Q 350;

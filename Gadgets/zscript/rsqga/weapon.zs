@@ -46,7 +46,7 @@ class RSQGA_Tool : Weapon
 	// ---- how many
 	virtual int Count() { return AmmoType1 ? (Ammo1 ? Ammo1.Amount : 0) : stock; }
 	void Spend() { if (Ammo1) Ammo1.Amount = max(Ammo1.Amount - 1, 0); else stock = max(stock - 1, 0); }
-	bool Gain()
+	virtual bool Gain()
 	{
 		if (AmmoType1) { if (!Ammo1 || Ammo1.Amount >= Ammo1.MaxAmount) return false; Ammo1.Amount++; return true; }
 		if (stock + (StillOut() ? 1 : 0) > most || stock >= most) return false;
@@ -60,7 +60,7 @@ class RSQGA_Tool : Weapon
 		if (stock + (StillOut() ? 1 : 0) < most) { stock++; item.bPickupGood = true; }
 		return true;
 	}
-	bool StillOut() { if (isOut && (!outThing || outThing.bDestroyed)) { isOut = false; outThing = null; } return isOut; }
+	virtual bool StillOut() { if (isOut && (!outThing || outThing.bDestroyed)) { isOut = false; outThing = null; } return isOut; }
 
 	// ---- what each is
 	virtual class<RSQGA_Out> OutClass() { return null; }
@@ -72,6 +72,11 @@ class RSQGA_Tool : Weapon
 	virtual void Act(PlayerPawn pmo) {}
 	virtual int HeldFrame() { return 0; }
 	virtual int HeadKind() { return -1; }				// a sentry's head: which
+	// 2026-12-23 (owner: "Point to place, swing to throw"; "Throw and jump, and two pads"): what the two pads need of the handling
+	virtual bool MayPut() { return !Acts(); }			// the trigger may put one down now
+	virtual bool TapActs() { return false; }			// a short pull works it, a long one or a swing puts another out (the second pad)
+	virtual void PutOut(Actor a) { outThing = a; isOut = true; }		// one of it stands in the world now and answers to this
+	virtual void Back(Actor from) { if (from && outThing == from) { isOut = false; outThing = null; } }		// ... and that one is back
 
 	// a new map: what stood in the old one is behind you, but the decoy, the pad and the ball come along
 	override void Travelled()
@@ -117,6 +122,7 @@ class RSQGA_SentryGun : RSQGA_Tool
 	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_SentryCount"; Inventory.Icon "QGAICSEN"; Inventory.PickupMessage "SENTRY GUN"; Tag "Sentry Gun - Shoots what comes near"; }
 	override class<RSQGA_Out> OutClass() { return "RSQGA_SentryOut"; }
 	override double, double Room() { return 18, 46; }
+	override bool Throws() { return true; }		// the case, thrown, opens where it comes to rest (sentry.zs Flung, Landed)
 	States { Spawn: QGAI A -1; Stop; }
 }
 
@@ -140,6 +146,7 @@ class RSQGA_Shield : RSQGA_Tool
 	override class<RSQGA_Out> OutClass() { return "RSQGA_ShieldOut"; }
 	override int GhostNo() { return 2; }
 	override double, double Room() { return 8, 24; }
+	override bool Throws() { return true; }
 	override int HeldFrame() { return 2; }
 	States { Spawn: QGAI C -1; Stop; }
 }
@@ -155,14 +162,52 @@ class RSQGA_Mine : RSQGA_Tool
 	States { Spawn: QGAI D -1; Stop; }
 }
 
-// THE TELEPORTER: the pad goes down first; from then on the trigger brings you to it
+// THE TELEPORTER (owner 2026-12-23: "Throw and jump, and two pads"). You carry TWO pads. Each is put down or thrown like any tool. While a pad is out:
+//   a short pull of the trigger    you are at the newest pad, wherever it is: on the floor, or still in the air
+//   a long pull, or a swing        the other pad goes out (the long pull shows where, as for any tool)
+//   alt fire                       the newest pad comes back to your pockets
+// Two pads out are a DOOR (pad.zs): what steps on one comes out of the other. outThing is the newest pad out, `older` the one before it.
 class RSQGA_Teleporter : RSQGA_Tool
 {
-	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoUse 0; Weapon.AmmoGive 0; Inventory.Icon "QGAICTEL"; Inventory.PickupMessage "TELEPORTER"; Tag "Teleporter - Takes you back to its pad"; }
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoUse 0; Weapon.AmmoGive 0; RSQGA_Tool.Most 2; Inventory.Icon "QGAICTEL"; Inventory.PickupMessage "TELEPORTER"; Tag "Teleporter - Takes you to its pad"; }
+	Actor older;
 	override class<RSQGA_Out> OutClass() { return "RSQGA_PadOut"; }
 	override int GhostNo() { return 4; }
 	override double, double Room() { return 20, 16; }
-	override int Count() { if (!StillOut()) stock = 1; return stock; }		// a crushed pad is not lost
+	override bool Throws() { return true; }
+	// the newest pad gone (crushed, taken): the one before it is the newest now
+	override bool StillOut()
+	{
+		if (older && older.bDestroyed) older = null;
+		if (!Super.StillOut() && older) { outThing = older; isOut = true; older = null; Pair(); }
+		return isOut;
+	}
+	int Outs() { int n = StillOut() ? 1 : 0; if (older) n++; return n; }
+	override int Count() { stock = max(most - Outs(), 0); return stock; }		// a crushed pad is not lost: what is not out is in your pockets
+	override bool Gain() { int was = stock; return Count() > was; }				// (true only when a pad has just come back)
+	override bool MayPut() { return Count() > 0; }
+	override bool TapActs() { return StillOut() && Count() > 0; }
+	override void PutOut(Actor a)
+	{
+		if (StillOut()) older = outThing;
+		outThing = a; isOut = true;
+		Count(); Pair();
+	}
+	override void Back(Actor from)
+	{
+		if (!from) return;
+		if (older == from) older = null;
+		else if (outThing == from) { outThing = older; isOut = older != null; older = null; }
+		Pair();
+	}
+	// each pad knows the other
+	void Pair()
+	{
+		let a = RSQGA_PadOut(outThing), b = RSQGA_PadOut(older);
+		if (a) a.twin = b;
+		if (b) b.twin = a;
+	}
+	override void Travelled() { older = null; Super.Travelled(); Count(); }
 	override bool Acts() { return StillOut(); }
 	override void Act(PlayerPawn pmo) { let d = RSQGA_PadOut(outThing); if (d) d.Bring(pmo); }
 	override int HeldFrame() { let d = RSQGA_PadOut(outThing); return (StillOut() && d && !d.shut) ? 5 : 4; }
@@ -199,6 +244,7 @@ class RSQGA_Head : RSQGA_Tool
 {
 	override class<RSQGA_Out> OutClass() { return "RSQGA_SentryOut"; }
 	override double, double Room() { return 18, 46; }
+	override bool Throws() { return true; }
 	override int HeldFrame() { return 7 + HeadKind(); }
 	static class<RSQGA_Tool> Of(int k)
 	{

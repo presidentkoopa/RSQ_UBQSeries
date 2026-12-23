@@ -5,6 +5,8 @@ class RSQGA_Out : Actor
 {
 	int age;
 	bool flying;
+	bool wasFlung;		// it was thrown, and has not landed since (2026-12-23: every tool can be thrown)
+	double flungYaw;	// ... the way it was thrown
 
 	Default
 	{
@@ -25,6 +27,7 @@ class RSQGA_Out : Actor
 	virtual void Begin(int had) {}
 	virtual void Landed() {}
 	virtual void InAir() {}							// every tic it flies
+	virtual void Flung() {}							// it has just left the hand
 	virtual void Work() {}							// every tic it stands
 
 	void Set(PlayerPawn by, int had)
@@ -35,8 +38,10 @@ class RSQGA_Out : Actor
 	void Fling(PlayerPawn by, int had, Vector3 v)
 	{
 		target = by; vel = v; flying = true; angle = VectorAngle(v.x, v.y);
+		wasFlung = true; flungYaw = angle;
 		Gravity = RSQGA_Throw.FALL_GRAVITY;
 		Begin(had);
+		Flung();
 	}
 
 	override void Tick()
@@ -68,6 +73,20 @@ class RSQGA_Out : Actor
 		return true;
 	}
 	override bool Used(Actor user) { return Take(user); }
+
+	// THROWN, IT FLEW SMALL (a case 36 across would catch on every door frame); landed, it is its own size again. False: there is no room for it
+	// here, and it is back in its thrower's pockets as it was, or lies there to be picked up.
+	bool Grow()
+	{
+		if (A_SetSize(Default.radius, Default.height, true)) return true;
+		let p = PlayerPawn(target);
+		let c = Tool();
+		bool home = p && p.health > 0 && c && RSQGA_Handler.Give(p, c, Kept(), self);
+		if (!home && c) Spawn(c, pos, ALLOW_REPLACE);
+		if (p) p.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.7);
+		Destroy();
+		return false;
+	}
 
 	bool Friend(Actor a) { return RSQGA_Handler.Friend(a); }
 	bool Hostile(Actor m) { return m && m.bIsMonster && m.bShootable && m.health > 0 && !m.bFRIENDLY && !m.bDORMANT; }

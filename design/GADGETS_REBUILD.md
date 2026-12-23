@@ -4,6 +4,18 @@
 
 His words: "consider a complete and total rebuild not just for performance, but for pure badassery."
 
+## State (kept current)
+
+**He picked "Hands-on, then attacks" (2026-12-23 03:16 EST).** This session now writes in `Gadgets/`. The session that built it should pull before touching `Gadgets/zscript/rsqga/`.
+
+| Piece | His word | State |
+|---|---|---|
+| Placing | "Point to place, swing to throw" | WRITTEN, NOT BUILT, NOT RUN: the sentry, the four heads, the shield and the pad can be thrown like the mine. The two remotes are never put down, so there is nothing of them to throw |
+| Teleporter | "Throw and jump, and two pads" | WRITTEN, NOT BUILT, NOT RUN: two pads; a short pull (under 9 tics, my number) jumps to the newest, also in the air; a long pull or a swing puts the second out; two at rest are a door for players, monsters and missiles |
+| Sentry heat | "2 in 3 go for the sentry" | WRITTEN, NOT BUILT, NOT RUN |
+| Heads in the fist | "there is a fun idea in here somewhere i don't want to say no to this but i don't like that sopecific thing" | NOT WRITTEN. Parked until he has other takes to pick from |
+| The pairings, the words and marks, speed (the code read's steps), the attack events | not asked yet | NOT STARTED: each comes to him as a card first |
+
 Nothing below has been tried in the headset. Where I say a thing would feel a certain way, that is a guess until you have held it.
 
 ## What is good and stays

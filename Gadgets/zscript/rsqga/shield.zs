@@ -11,10 +11,20 @@ class RSQGA_ShieldOut : RSQGA_Out
 	RSQGA_ShieldPost posts[7];
 	int up, hitTic, stage;
 
-	Default { Radius 8; Height 24; }
+	Default
+	{
+		Radius 8; Height 24;
+		// thrown (2026-12-23), it flies and bounces as the mine does
+		+MISSILE +DROPOFF +BOUNCEONACTORS +ALLOWBOUNCEONACTORS +CANBOUNCEWATER;
+		BounceType "Doom"; BounceFactor 0.3; WallBounceFactor 0.3; BounceSound "rsqga/clank";
+	}
 	override bool MayTake() { return false; }
 	override bool Used(Actor user) { return false; }
-	override void Landed() { A_StartSound("rsqga/clank", CHAN_BODY); }
+	override void Landed()
+	{
+		if (wasFlung) { wasFlung = false; angle = flungYaw; }		// its wall faces the way it was thrown
+		A_StartSound("rsqga/clank", CHAN_BODY);
+	}
 
 	override void Work()
 	{

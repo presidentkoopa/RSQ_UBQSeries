@@ -10,17 +10,17 @@ Things you hold, throw and put down: a sentry gun and its heads, a hologram deco
 | Hold the trigger | A ghost of it stands on the floor where your hand points: green where it fits, red where it does not |
 | Let go | It is there |
 | Use on it | It goes back into your pockets, with the health or time it has left |
-| Swing and let go (mine, decoy, swarmers) | It is thrown |
+| Swing and let go (any tool but the two remotes) | It is thrown, and sets itself up where it comes to rest. A sentry's case opens there; a shield's wall faces the way you threw it |
 | Trigger while a decoy or a pad is out | The decoy goes off or on; the pad takes you to it |
 | Alt fire while it is out | It comes back to your pockets from anywhere |
 
 | Tool | What it does |
 |---|---|
-| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. 250 health. Kills are yours |
+| Sentry Gun | Lands as a case, opens, stands up and shoots what comes within 1500. 250 health. Kills are yours. Two in three of the monsters it hits turn on it, not on you |
 | Missile, Flame, Shock and Gun Head | Touch one to a standing sentry, or pull the trigger near one, and it changes heads; the old head comes back to you. Put on a bare floor, a head uses the tripod of a sentry you carry, or brings its own |
 | Holo Decoy | Monsters within 1200 that see it go for it. 60 seconds in all; off does not count |
 | Shield | A wall for 35 seconds, green to red. It stops monsters and their shots. Yours go through |
-| Teleporter | Put the pad down, then the trigger brings you back to it. It will not land you on a friend |
+| Teleporter | You carry two pads. Put one down or throw it; a short pull of the trigger takes you to it, even while it is still in the air. A long pull or a swing puts the second pad out. Two pads on the floor are a door: you, a monster or a rocket that comes onto one comes out of the other. It will not land you on a friend |
 | Emergency Teleporter | The hit that would kill you sends you to your pad, or to where you came into the map, with 25 health. One use |
 | Spring Mine | Waits for a monster, jumps up and blows. A friend takes a tenth of it |
 | Swarmers | Eight mites hunt for six seconds, then the ball flies back. Catch it, or it drops at your feet. Ten seconds to recharge |

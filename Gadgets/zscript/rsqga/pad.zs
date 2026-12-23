@@ -1,12 +1,34 @@
 // RSQ Gadgets -- THE TELEPORT PAD (DeVloek's Portable Teleport Device). Its ring is green while there is room to stand on it, red while there is not. A
 // friend on it shuts it: nobody is telefragged by a friend. A monster on it is another matter.
+//
+// 2026-12-23 (owner: "Throw and jump, and two pads"):
+//   THROWN  it flies as the mine does, and the trigger takes you to it while it is still in the air (Bring: the engine puts a teleported player at the
+//           height asked for, src/playsim/p_teleport.cpp:115-120; only "on the floor" is worked out for him).
+//   A DOOR  two pads out, both at rest: a player, a monster or a missile that comes onto one comes out of the other (Door). Whoever has just arrived on
+//           a pad is let be until he has stepped off it (came), or he would go back and forth for ever.
+//   MISSILES are in no block of the map (Projectile is +NOBLOCKMAP), so a search of the blocks never finds one. But a missile asks every SOLID thing
+//           in its way whether it may pass (src/playsim/p_map.cpp:1511-1514): RSQGA_PadCatch stands over the pad to be asked, always answers
+//           "pass", and tells the pad who asked (Seen). It is not SHOOTABLE, so no bullet and no blast ever meets it.
 class RSQGA_PadOut : RSQGA_Out
 {
+	const COLUMN = 56.0;				// what is this far over a pad is on it
 	bool shut;
-	Default { Radius 20; Height 8; }
+	RSQGA_PadOut twin;				// the other pad of the same teleporter (weapon.zs Pair)
+	Array<Actor> came;				// who arrived here and has not stepped off yet
+	Array<Actor> seen;				// the missiles that asked to pass over it since the last tic
+	RSQGA_PadCatch catch_;
+	Default
+	{
+		Radius 20; Height 8;
+		+MISSILE +DROPOFF +BOUNCEONACTORS +ALLOWBOUNCEONACTORS +CANBOUNCEWATER;
+		BounceType "Doom"; BounceFactor 0.3; WallBounceFactor 0.3; BounceSound "rsqga/clank";
+	}
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Teleporter"; }
+	override void Flung() { A_SetSize(9, 8); }		// small in the air: a disc 40 across would catch on every door frame
 	override void Landed()
 	{
+		if (wasFlung) { wasFlung = false; A_SetSize(Default.radius, Default.height); }
+		if (!catch_) { catch_ = RSQGA_PadCatch(Spawn("RSQGA_PadCatch", pos, NO_REPLACE)); if (catch_) catch_.pad = self; }
 		A_StartSound("rsqga/clank", CHAN_BODY);
 		Ring(0x50FF60, 24, 3);
 		RSQGA_FakeLights.Attach(self, 'rsqgapad', DynamicLight.PointLight, Color(255, 50, 190, 60), 56, 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, 10));
@@ -14,7 +36,8 @@ class RSQGA_PadOut : RSQGA_Out
 	override void Work()
 	{
 		if (ceilingz - floorz < 10) { RSQGA_Boom.Go(self, pos + (0, 0, 4), target, 0, 0, 0.6); Destroy(); return; }		// a door or a crusher came down on it
-		if (age % 9 != 0) return;
+		Door();
+		if (bDestroyed || age % 9 != 0) return;
 		bool was = shut;
 		shut = !Clear(pos, target, 56, ceilingz);
 		if (was != shut) frame = shut ? 1 : 0;
@@ -29,7 +52,7 @@ class RSQGA_PadOut : RSQGA_Out
 		while (it.Next())
 		{
 			let t = it.thing;
-			if (!t || t == who || !t.bSolid || t.health <= 0 && t.bIsMonster) continue;
+			if (!t || t == who || !t.bSolid || t.health <= 0 && t.bIsMonster || t is "RSQGA_PadCatch") continue;
 			if (abs(t.pos.x - at.x) >= t.radius + r || abs(t.pos.y - at.y) >= t.radius + r || t.pos.z >= at.z + tall || t.pos.z + t.height <= at.z) continue;
 			if (t.bIsMonster && !t.bFRIENDLY && !t.bBOSS) continue;
 			return false;
@@ -37,10 +60,15 @@ class RSQGA_PadOut : RSQGA_Out
 		return true;
 	}
 
+	// the trigger: to this pad, on the floor or in the air
 	bool Bring(PlayerPawn pmo)
 	{
-		if (!Clear(pos, pmo, pmo.height, ceilingz)) { pmo.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.8); RSQGA_Handler.Toast(pmo, "THE PAD IS BLOCKED"); return false; }
-		return Move(pmo, pos);
+		Vector3 to = pos;
+		if (flying) to.z = max(floorz, min(pos.z, ceilingz - pmo.height));		// in the air: no higher than he has headroom for
+		if (!Clear(to, pmo, pmo.height, ceilingz)) { pmo.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.8); RSQGA_Handler.Toast(pmo, "THE PAD IS BLOCKED"); return false; }
+		if (!Move(pmo, to)) return false;
+		if (!flying) Arrived(pmo);
+		return true;
 	}
 	// there at once, looking the way you look
 	static bool Move(PlayerPawn pmo, Vector3 to)
@@ -52,5 +80,88 @@ class RSQGA_PadOut : RSQGA_Out
 		for (int h = 0; h < 2; h++) RSQGA_Throw.Forget(pmo, h);			// the jump is no throw
 		return true;
 	}
+
+	// ---- THE DOOR -------------------------------------------------------------------------------------------------------------------------------------
+	bool Came(Actor t) { int i = came.Find(t); return i < came.Size(); }
+	void Arrived(Actor t) { if (t && !Came(t)) came.Push(t); }
+	void Seen(Actor m) { int i = seen.Find(m); if (i >= seen.Size()) seen.Push(m); }
+	// on the pad: a walker's middle over it and his feet near it; a missile anywhere in the column over it
+	bool On(Actor t)
+	{
+		if (!t) return false;
+		double dz = t.pos.z - pos.z;
+		if (t.bMissile) return Distance2D(t) < radius + t.radius && dz > -t.height && dz < COLUMN;
+		return Distance2D(t) < radius + 4 && dz > -8 && dz < 24;
+	}
+	void Door()
+	{
+		for (int i = came.Size() - 1; i >= 0; i--) { let t = came[i]; if (!t || t.bDestroyed || !On(t)) came.Delete(i); }
+		if (catch_ && catch_.pos != pos) catch_.SetOrigin(pos, false);		// (a lift took the pad along)
+		if (!twin || twin.bDestroyed || twin.flying) { seen.Clear(); return; }
+		// asked first, moved after: a move changes what stands in the blocks under the iterator
+		Array<Actor> go;
+		let it = BlockThingsIterator.Create(self, radius + 40);
+		while (it.Next())
+		{
+			let t = it.thing;
+			if (!t || t == self || t.bNOTELEPORT || !On(t)) continue;
+			if (t.bMissile || t.health <= 0 || !(t.player || t.bIsMonster) || Came(t)) continue;
+			go.Push(t);
+		}
+		// the missiles that asked to pass: they overlapped the pad then; now only their height is looked at
+		for (int i = 0; i < seen.Size(); i++)
+		{
+			let m = seen[i];
+			if (!m || m.bDestroyed || !m.bMissile || m.bNOTELEPORT || Came(m)) continue;
+			double dz = m.pos.z - pos.z;
+			if (dz > -m.height && dz < COLUMN) go.Push(m);
+		}
+		seen.Clear();
+		for (int i = 0; i < go.Size(); i++) if (go[i] && !go[i].bDestroyed && twin && !twin.bDestroyed) Pass(go[i]);
+	}
+	// through: out of the other pad, as it came in
+	void Pass(Actor t)
+	{
+		Vector3 to = twin.pos;
+		if (t.bMissile)
+		{
+			// a missile keeps its place over the pad, its height and its way: it flies on out of the other as it flew into this one
+			Vector3 off = level.Vec3Diff(pos, t.pos);
+			to = twin.pos + (off.x, off.y, max(off.z, 0));
+			to.z = min(to.z, twin.ceilingz - t.height);
+			twin.Arrived(t);
+			t.SetOrigin(to, false);
+			Spark(); twin.Spark();
+			return;
+		}
+		let pmo = PlayerPawn(t);
+		if (pmo)
+		{
+			if (twin.shut || !Clear(to, pmo, pmo.height, twin.ceilingz)) return;
+			twin.Arrived(pmo);
+			if (!Move(pmo, to)) twin.NotCome(pmo);
+			return;
+		}
+		twin.Arrived(t);
+		if (!t.Teleport(to, t.angle, TELF_SOURCEFOG | TELF_DESTFOG | TELF_KEEPORIENTATION)) twin.NotCome(t);
+	}
+	void NotCome(Actor t) { int i = came.Find(t); if (i < came.Size()) came.Delete(i); }
+	override void OnDestroy() { if (catch_) catch_.Destroy(); Super.OnDestroy(); }
+	void Spark() { Ring(0x50FF60, 10, 2, 6, 3); A_StartSound("rsqga/go", CHAN_AUTO, CHANF_OVERLAP, 0.5); }
+
 	States { Spawn: QGAP A -1; Stop; Frames: QGAP AB 0; Stop; }
+}
+
+// asked by every solid thing and every missile that moves over a pad whether it may pass: always yes, and a missile is made known to the pad
+class RSQGA_PadCatch : Actor
+{
+	RSQGA_PadOut pad;
+	Default { Radius 20; Height 56; +SOLID +NOGRAVITY +NOTELEPORT +DONTSPLASH +NOTAUTOAIMED +NOBLOOD +DONTTHRUST +NOTONAUTOMAP; }
+	States { Spawn: TNT1 A -1; Stop; }
+	override void Tick() {}			// it stands there
+	override bool CanCollideWith(Actor other, bool passive)
+	{
+		if (passive && pad && other && other.bMissile && !other.bNOTELEPORT) pad.Seen(other);
+		return false;
+	}
 }

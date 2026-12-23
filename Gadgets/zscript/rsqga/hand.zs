@@ -1,8 +1,10 @@
 // RSQ Gadgets -- THE HANDLING, for both hands at once.
 //   PUT IT DOWN     hold the trigger: a faint ghost of it stands on the floor where the hand points, green where there is room, red where there is not.
 //                   Let go and it is there.
-//   THROW IT        a mine, a decoy or the ball: swing and let go. The hand's own motion throws it (throw.zs, the series' ONE STANDARD THROW).
+//   THROW IT        any of them but the two remotes (owner 2026-12-23: "Point to place, swing to throw"; it was the mine, the decoy and the ball): swing and let go.
+//                   The hand's own motion throws it (throw.zs, the series' ONE STANDARD THROW).
 //   WORK IT         a decoy or a pad that is out: the trigger works it (decoy off and on, you to the pad), alt fire calls it back into your pockets.
+//   THE SECOND PAD  one pad out and one in your pockets: a short pull (under TAP_TICS tics) takes you to the pad, a long pull or a swing puts the other out.
 //   A SENTRY HEAD   touch it to a standing sentry, or pull the trigger near one.
 //   THE BALL        put a hand to it as it comes back.
 //
@@ -13,6 +15,7 @@ class RSQGA_Handler : EventHandler
 	const REACH = 250.0;			// how far off you can put a thing down (some 7 m)
 	const TOUCH = 26.0;				// a head this near the sentry's goes on (0.75 m, centre to centre)
 	const NEARBY = 120.0;			// ... and this near with the trigger
+	const TAP_TICS = 9;				// a pull shorter than this many tics is a tap (the teleporter with its second pad still in your pockets)
 
 	// ---- the playsim's
 	Vector3 evAt[MAXPLAYERS], evVel[MAXPLAYERS];
@@ -70,7 +73,7 @@ class RSQGA_Handler : EventHandler
 		let w = RSQGA_Tool(pmo.FindInventory(c));
 		if (w)
 		{
-			if (from && w.outThing == from) { w.isOut = false; w.outThing = null; }
+			if (from) w.Back(from);
 			if (!w.Gain()) return false;
 		}
 		else
@@ -144,7 +147,9 @@ class RSQGA_Handler : EventHandler
 		if (!w || w.Count() <= 0 || pmo.health <= 0) return;
 		bool gone = false;
 		let t = RSQGA_Tool(pmo.FindInventory("RSQGA_Teleporter"));
-		if (t && t.StillOut() && RSQGA_PadOut.Clear(t.outThing.pos, pmo, pmo.height, t.outThing.ceilingz)) gone = RSQGA_PadOut.Move(pmo, t.outThing.pos);
+		RSQGA_PadOut pd = null;
+		if (t && t.StillOut()) pd = RSQGA_PadOut(t.outThing);
+		if (pd && !pd.flying && RSQGA_PadOut.Clear(pd.pos, pmo, pmo.height, pd.ceilingz)) { gone = RSQGA_PadOut.Move(pmo, pd.pos); if (gone) pd.Arrived(pmo); }
 		// a friend standing at the start: a step to the side of it
 		for (int i = 0; i < 5 && !gone; i++)
 		{
@@ -184,7 +189,7 @@ class RSQGA_Handler : EventHandler
 	{
 		let c = w.OutClass();
 		let ball = RSQGA_Swarmers(w);
-		if (!c || w.Count() <= 0 || w.Acts() || (ball && !ball.Charged())) return;
+		if (!c || w.Count() <= 0 || !w.MayPut() || (ball && !ball.Charged())) return;
 		Vector3 at = evAt[n];
 		Vector3 mid = pmo.pos + (0, 0, pmo.height * 0.6);
 		if (thrown)
@@ -218,7 +223,7 @@ class RSQGA_Handler : EventHandler
 		else { a.angle = yaw; a.Set(pmo, w.keep); }
 		w.keep = 0;
 		w.Spend();
-		if (w is "RSQGA_Decoy" || w is "RSQGA_Teleporter" || ball) { w.outThing = a; w.isOut = true; }
+		if (w is "RSQGA_Decoy" || w is "RSQGA_Teleporter" || ball) w.PutOut(a);
 		RSQGA_Buzzer.Start(pmo, h, 0.5, 5);
 		Tidy(pmo, w);
 		if (s) { let g = RSQGA_Tool(pmo.FindInventory("RSQGA_SentryGun")); if (g) Tidy(pmo, g); }
@@ -251,7 +256,8 @@ class RSQGA_Handler : EventHandler
 	private transient RSQGA_ThrowRelease rel[2];
 	private transient RSQGA_Tool last[2];
 	private transient bool trigPrev[2], altPrev[2], aiming[2], spotOk[2], touched[2];
-	private transient int held[2], waitTill[2];
+	private transient int held[2], waitTill[2], downAt[2];
+	private transient bool tapUp[2];			// the trigger just let go was a tap: it works the tool, it puts nothing down
 	private transient Vector3 spot[2];
 	private transient double spotYaw[2];
 
@@ -270,7 +276,7 @@ class RSQGA_Handler : EventHandler
 			if (w != last[h])
 			{
 				// a new thing in this hand: the trigger that was already down is not for it, and a head just taken off does not go straight back on
-				last[h] = w; Hide(h); held[h] = 0; touched[h] = true; trigPrev[h] = trig; altPrev[h] = alt;
+				last[h] = w; Hide(h); held[h] = 0; touched[h] = true; trigPrev[h] = trig; altPrev[h] = alt; tapUp[h] = false; downAt[h] = level.maptime - TAP_TICS;
 				if (rel[h]) rel[h].Cancel();
 				if (w) RSQGA_Throw.Forget(pmo, h);
 			}
@@ -290,7 +296,10 @@ class RSQGA_Handler : EventHandler
 			}
 			if (altPress && w.StillOut()) { Send("rsqga_back", h); Wait(h); continue; }
 
-			if (w.Acts())
+			// THE SECOND PAD: the trigger is both "take me there" and "put the other one out": told apart by how long it is held, and by a swing
+			bool tap = w.TapActs();
+			if (press) downAt[h] = level.maptime;
+			if (w.Acts() && !tap)
 			{
 				int need = w.HoldTics();
 				if (need == 0) { if (press) { Send("rsqga_act", h); Wait(h); } continue; }
@@ -310,8 +319,10 @@ class RSQGA_Handler : EventHandler
 			if (sw && !sw.Charged()) { if (press) pmo.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.6); continue; }
 			if (press) aiming[h] = true;
 			if (!aiming[h]) continue;
-			if (trig) { Aim(pmo, w, h); continue; }
+			bool quick = tap && level.maptime - downAt[h] < TAP_TICS;
+			if (trig) { if (!quick) Aim(pmo, w, h); continue; }
 			if (!up) { Hide(h); continue; }
+			tapUp[h] = quick;
 			if (w.Throws() && RSQGA_Geo.InVR(pmo))
 			{
 				if (!rel[h]) rel[h] = new("RSQGA_ThrowRelease");
@@ -384,6 +395,7 @@ class RSQGA_Handler : EventHandler
 	{
 		bool any = ghost[h] != null;
 		Hide(h);
+		if (tapUp[h]) { tapUp[h] = false; Send("rsqga_act", h); Wait(h); return; }		// a tap with a still hand: to the pad
 		if (w.GhostNo() < 0) { SendThrow(pmo, w, h, 0, (0, 0, 0)); return; }
 		if (!any) return;
 		if (!spotOk[h]) { pmo.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.7); return; }
@@ -399,6 +411,7 @@ class RSQGA_Handler : EventHandler
 		[ms, v, ahead, fresh] = RSQGA_Throw.Read(pmo, h);
 		if (ms < RSQGA_Throw.LOB_MPS) { SetIt(pmo, w, h); return; }
 		Hide(h);
+		tapUp[h] = false;
 		SendThrow(pmo, w, h, ms, v);
 	}
 	private void SendThrow(PlayerPawn pmo, RSQGA_Tool w, int h, double ms, Vector3 v)
