@@ -71,7 +71,7 @@ class RS_Rows play
 	static bool ChainTag(RS_ScoreEvent ev, String tag)
 	{
 		RS_Combo.ChainOf(ev);
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return false;
 		for (int k = 0; k < ev.chainIdx.Size(); k++) if (led.TagAt(ev.chainIdx[k], tag)) return true;
 		return false;
@@ -812,7 +812,7 @@ class RS_Row_DoubleTap : RS_ScoreBonus
 	{
 		if (RS_Rows.Tool(ev) != "gun.pistol") return 0.0;
 		RS_Combo.ChainOf(ev);
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		int n = ev.chainIdx.Size();
 		if (!led || n < 1) return 0.0;
 		int k = ev.chainIdx[n - 1];
@@ -851,7 +851,7 @@ class RS_Row_Headshot : RS_ScoreBonus
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		RS_Combo.ChainOf(ev);
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		int n = ev.chainIdx.Size();
 		bool head = led && n >= 1 && (led.BlowCondAt(ev.chainIdx[n - 1]) & RS_ComboLedger.C_HEAD) != 0;   // the KILLING blow's, not the run's
 		if (RS_ScoreHead.LogOn() && ev.victim)

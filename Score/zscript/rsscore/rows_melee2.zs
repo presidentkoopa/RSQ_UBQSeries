@@ -165,7 +165,7 @@ class RS_RowM2_SeeingStars : RS_ScoreBonus
 	{
 		if (!ev.killer || ev.ringOut || ev.killerNum < 0) return 0.0;
 		RS_Combo.ChainOf(ev);
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return 0.0;
 		for (int k = 0; k < ev.chainIdx.Size(); k++)
 		{

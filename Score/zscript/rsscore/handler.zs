@@ -420,7 +420,31 @@ class RS_ScoreHandler : EventHandler
 
 	// ------------------------------------------------------------------ kills
 
+	// ONE DEATH HOOK, ONE BLOW HOOK (work order item 4). The engine called four of Score's handlers one after another
+	// for every blow (this one, RS_ScoreShots, RS_ComboLedger, RS_ScorePanels) and two for every death (this one,
+	// RS_ScoreShots). They stand side by side in MAPINFO with the same order number, and no other mod's handler can come
+	// between them, so this handler is the one the engine calls now and it calls the others itself, in that order.
+	private transient RS_ScoreShots m_hShots;
+	private transient RS_ComboLedger m_hLedger;
+	private transient RS_ScorePanels m_hPanels;
+	private transient bool m_hGot;
+	private transient RS_Blow m_blow;
+	private transient int m_blowDeep;
+	private void ScGet()
+	{
+		if (m_hGot) return;
+		m_hGot = true;
+		m_hShots = RS_ScoreShots.Get();
+		m_hLedger = RS_ComboLedger.Get();
+		m_hPanels = RS_ScorePanels.Get();
+	}
 	override void WorldThingDied(WorldEvent e)
+	{
+		ScDiedOwn(e);
+		ScGet();
+		if (m_hShots) m_hShots.ScDied(e);
+	}
+	private void ScDiedOwn(WorldEvent e)
 	{
 		Actor victim = e.Thing;
 		RS_Boost.NoteDeath(self, victim);   // boost.zs: an Undying champion's heart, before its master
@@ -579,6 +603,22 @@ class RS_ScoreHandler : EventHandler
 	private transient bool m_ldReady;
 	private transient class<Inventory> m_ldRisen;
 	override void WorldThingDamaged(WorldEvent e)
+	{
+		ScGet();
+		// the blow, read once for the four (event.zs RS_Blow). A blow dealt from inside a listener would come back in
+		// here before this one is done: that one gets a record of its own.
+		RS_Blow b = m_blow;
+		if (!b || m_blowDeep > 0) b = new("RS_Blow");
+		if (!m_blow) m_blow = b;
+		m_blowDeep++;
+		b.Read(e);
+		ScBlowOwn(e);
+		if (m_hShots) m_hShots.ScBlow(b);
+		if (m_hLedger) m_hLedger.ScBlow(b);
+		if (m_hPanels) m_hPanels.ScBlow(b);
+		m_blowDeep--;
+	}
+	private void ScBlowOwn(WorldEvent e)
 	{
 		let v = e.Thing;
 		if (!m_ldReady) { m_ldReady = true; String n = "LDLegendaryMonsterTransformed"; m_ldRisen = n; }

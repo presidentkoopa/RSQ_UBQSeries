@@ -122,7 +122,7 @@ class RS_Melee play
 	private static int KindOf(RS_ScoreEvent ev)
 	{
 		if (!ev.killer || ev.ringOut) return MK_NONE;	// a Ring Out was struck by the level or a monster
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		String tool = led ? led.ToolNow(ev.victim, ev.killerNum) : "";
 		if (tool != "") return KindFromTool(tool);
 		Name dt = ev.damageType;
@@ -177,15 +177,29 @@ class RS_Melee play
 	// the killing blow's tool, as the ledger classified it ("" when it never saw the blow)
 	static String KillTool(RS_ScoreEvent ev)
 	{
-		let led = RS_ComboLedger.Get();
-		return (led && ev.victim && ev.killerNum >= 0) ? led.ToolNow(ev.victim, ev.killerNum) : "";
+		let led = ev.Ledger();
+		if (!led || !ev.victim || ev.killerNum < 0) return "";
+		// read once a kill (event.zs): again only if the ledger, the tic, the victim or the player has changed
+		if (!ev.toolGot || ev.toolRev != led.rev || ev.toolTic != level.maptime || ev.toolPn != ev.killerNum || ev.toolV != ev.victim)
+		{
+			ev.toolGot = true; ev.toolRev = led.rev; ev.toolTic = level.maptime; ev.toolPn = ev.killerNum; ev.toolV = ev.victim;
+			ev.toolNow = led.ToolNow(ev.victim, ev.killerNum);
+		}
+		return ev.toolNow;
 	}
 
 	// a tag on the killing blow's run (the ledger keeps the mods' "how it landed" facts: hit.heavy, crit, wall...)
 	static bool Tagged(RS_ScoreEvent ev, String tag)
 	{
-		let led = RS_ComboLedger.Get();
-		return led && ev.victim && ev.killerNum >= 0 && led.TagNow(ev.victim, ev.killerNum, tag);
+		let led = ev.Ledger();
+		if (!led || !ev.victim || ev.killerNum < 0) return false;
+		// the run's tags read once a kill (event.zs), as KillTool above
+		if (!ev.tagsGot || ev.tagsRev != led.rev || ev.tagsTic != level.maptime || ev.tagsPn != ev.killerNum || ev.tagsV != ev.victim)
+		{
+			ev.tagsGot = true; ev.tagsRev = led.rev; ev.tagsTic = level.maptime; ev.tagsPn = ev.killerNum; ev.tagsV = ev.victim;
+			ev.tagsNow = led.TagsNow(ev.victim, ev.killerNum);
+		}
+		return RS_Tool.HasTag(ev.tagsNow, tag);
 	}
 
 	// Ask the ShieldSaw (if loaded) what it remembers. -1: nothing.
@@ -283,7 +297,7 @@ class RS_Melee play
 		if (AskShield("returned", ev.victim) >= 0) return true;                // a returned bullet
 		// the ledger read the killing blow as a returned shot of any hand's: a Hadouken, a Swat, the Guard's reflect
 		// (Reflect Guard 3's bullet lands as your own hitscan: sheet S16), a whip return, a body shield's (11-03)
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (led && ev.killerNum >= 0 && RS_Tool.InGroup(led.ToolNow(ev.victim, ev.killerNum), "return")) return true;
 		return false;
 	}
@@ -991,14 +1005,15 @@ class RS_ScoreShots : EventHandler
 	// player, same tic, one after another. A kill by blow 2 proves the swing reached power 1.6 (the
 	// second is only launched then), blow 3 power 2.4. A hard swing that kills with its FIRST blow
 	// cannot be told from a soft one, and is not paid: the weight has to be what killed it.
-	override void WorldThingDamaged(WorldEvent e)
+	// THE BLOW, from RS_ScoreHandler's one hook (work order item 4; event.zs RS_Blow). The same tests in the same order.
+	void ScBlow(RS_Blow b)
 	{
-		let v = e.Thing;
+		let v = b.v;
 		if (!v) return;
-		let inf = e.Inflictor, src = e.DamageSource;
+		let inf = b.inf, src = b.src;
 		Classes();
-		if (inf && src && src.player && IsGloveHit(inf)) NoteGlove(src.PlayerNumber(), inf);
-		if (inf && src && src.player && IsSwing(inf))
+		if (inf && b.byPlayer && IsGloveHit(inf)) NoteGlove(b.pn, inf);
+		if (inf && b.byPlayer && IsSwing(inf))
 		{
 			if (swVictim == v && swSource == src && swTic == level.maptime) swCount++;
 			else { swVictim = v; swSource = src; swTic = level.maptime; swCount = 1; }
@@ -1008,9 +1023,9 @@ class RS_ScoreShots : EventHandler
 			// what can send a body somewhere: the Force, a boot, a fist, a whip's crack (Ring Out, Juggle). The inflictor's
 			// name is made a string only for a player's blow that is none of those damage types (performance, 2026-11-27:
 			// this runs for every blow anything lands, and the same test in the same terms was building it for all of them)
-			if (src && src.player && inf)
+			if (b.byPlayer && inf)
 			{
-				Name dt = e.DamageType;
+				Name dt = b.dt;
 				bool launch = dt == 'Kick' || dt == 'HeadKick' || dt == 'Melee' || dt == 'Whip';
 				if (!launch)
 				{
@@ -1023,8 +1038,8 @@ class RS_ScoreShots : EventHandler
 		}
 		killVictim = v;
 		kSource = src;
-		kFlags = e.DamageFlags;
-		kBefore = v.health + e.Damage;
+		kFlags = b.flags;
+		kBefore = v.health + b.dmg;
 		killTic = level.maptime;
 		killStack = (swVictim == v && swTic == level.maptime) ? swCount : 0;
 	}
@@ -1086,7 +1101,8 @@ class RS_ScoreShots : EventHandler
 	// last two seconds (a death drop: A_NoBlocking's DropItem, Brutal Doom's own drops). Not the
 	// engine's DROPPED flag: every item spawned after the map loads carries that (Inventory.BeginPlay),
 	// Brutal Doom's map weapons included, since its spawners make them at run time.
-	override void WorldThingDied(WorldEvent e)
+	// A DEATH, from RS_ScoreHandler's one hook (work order item 4), after the handler's own work as the engine called them
+	void ScDied(WorldEvent e)
 	{
 		let v = e.Thing;
 		if (!v || !v.bIsMonster) return;

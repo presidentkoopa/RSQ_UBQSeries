@@ -111,11 +111,12 @@ class RS_ScorePanels : EventHandler
 		return false;
 	}
 
-	override void WorldThingDamaged(WorldEvent e)
+	// THE BLOW, from RS_ScoreHandler's one hook (work order item 4; event.zs RS_Blow)
+	void ScBlow(RS_Blow b)
 	{
-		let p = e.Thing;
-		if (!p || !p.player || !e.Inflictor) return;
-		for (int i = 0; i < rsShot.Size(); i++) if (rsShot[i] == e.Inflictor) { rsHurt[i] = 1; return; }
+		let p = b.v;
+		if (!p || !p.player || !b.inf) return;
+		for (int i = 0; i < rsShot.Size(); i++) if (rsShot[i] == b.inf) { rsHurt[i] = 1; return; }
 	}
 
 	override void WorldTick()

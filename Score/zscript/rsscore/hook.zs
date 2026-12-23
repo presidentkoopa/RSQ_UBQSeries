@@ -179,7 +179,7 @@ class RS_Bonus_GroundCrack : RS_ScoreBonus
 	override double Evaluate(RS_ScoreEvent ev)
 	{
 		if (!ev.killer || ev.ringOut || !ev.victim || ev.killerNum < 0 || !RS_Melee.Airborne(ev.victim)) return 0.0;
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		int t = led ? led.SinceTool(ev.victim, ev.killerNum, "whip.ground") : -1;
 		return (t >= 0 && t <= WINDOW) ? MULT : 0.0;
 	}

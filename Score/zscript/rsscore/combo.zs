@@ -119,30 +119,38 @@ class RS_ComboLedger : EventHandler
 
 	static RS_ComboLedger Get() { return RS_ComboLedger(EventHandler.Find("RS_ComboLedger")); }
 
-	override void WorldThingDamaged(WorldEvent e)
+	// every change to the runs counts here: a kill record keeps what it read while this stands still (event.zs)
+	transient int rev;
+	// the head check, found once for this map's ledger (it was found by name twice a blow)
+	private transient RS_ScoreHead m_hc;
+	private transient bool m_hcGot;
+	private RS_ScoreHead HeadCheck() { if (!m_hcGot) { m_hcGot = true; m_hc = RS_ScoreHead.Get(); } return m_hc; }
+
+	// THE BLOW, from RS_ScoreHandler's one hook (work order item 4; event.zs RS_Blow). The same tests in the same order.
+	void ScBlow(RS_Blow b)
 	{
-		let v = e.Thing;
-		if (!v || !v.bIsMonster || v.player) return;
-		let src = e.DamageSource;
-		if (!src || !src.player) return;
+		let v = b.v;
+		if (!v || !b.mon || v.player) return;
+		let src = b.src;
+		if (!b.byPlayer) return;
 		// [11-09 head shots] the head check's own head-damage blow belongs to the blow that earned it (head.zs): it is
 		// not a blow of its own (it would split the run and count a second hit)
-		let hc = RS_ScoreHead.Get();
+		let hc = HeadCheck();
 		if (hc && hc.IsOwnBlow()) return;
-		int pn = src.PlayerNumber();
+		int pn = b.pn;
 		Poll(v, pn);
-		String tool = RS_Tool.Classify(v, e.Inflictor, src, e.DamageType, e.DamageFlags);
-		Touch(v, pn, tool, level.maptime, CondOf(v, src, e.DamageType, e.Inflictor));
+		String tool = RS_Tool.Classify(v, b.inf, src, b.dt, b.flags);
+		Touch(v, pn, tool, level.maptime, CondOf(v, src, b.dt, b.inf));
 		// a grenade's blast carries the throw's facts (RSQGN_Service, 11-03): tags on the run
-		if (RS_Tool.Prefix(tool) == "grenade" && e.Inflictor)
+		if (RS_Tool.Prefix(tool) == "grenade" && b.inf)
 		{
-			if (RS_Svc.Int(RS_Svc.GRENADE, "teeth", 0, e.Inflictor) == 1) Touch(v, pn, "teeth", level.maptime);
-			if (RS_Svc.Int(RS_Svc.GRENADE, "skeet", 0, e.Inflictor) == 1) Touch(v, pn, "skeet", level.maptime);
-			if (RS_Svc.Int(RS_Svc.GRENADE, "impact", 0, e.Inflictor) == 1) Touch(v, pn, "impact", level.maptime);
-			if (RS_Svc.Int(RS_Svc.GRENADE, "cooked", 0, e.Inflictor) >= 35) Touch(v, pn, "cooked", level.maptime);
+			if (RS_Svc.Int(RS_Svc.GRENADE, "teeth", 0, b.inf) == 1) Touch(v, pn, "teeth", level.maptime);
+			if (RS_Svc.Int(RS_Svc.GRENADE, "skeet", 0, b.inf) == 1) Touch(v, pn, "skeet", level.maptime);
+			if (RS_Svc.Int(RS_Svc.GRENADE, "impact", 0, b.inf) == 1) Touch(v, pn, "impact", level.maptime);
+			if (RS_Svc.Int(RS_Svc.GRENADE, "cooked", 0, b.inf) >= 35) Touch(v, pn, "cooked", level.maptime);
 		}
 		// Switcharoo (bonuses.zs): the gun that fired, read off the blow (BD22 VR's guns never call the old door)
-		if (tool.Left(3) == "gun" || tool == "rig.draw") RS_ScoreTracker.NoteFire(src, e.Inflictor);
+		if (tool.Left(3) == "gun" || tool == "rig.draw") RS_ScoreTracker.NoteFire(src, b.inf);
 	}
 
 	// the facts about this blow a pattern step may ask for
@@ -157,7 +165,7 @@ class RS_ComboLedger : EventHandler
 		{
 			// [11-09 head shots] Score's own head check (head.zs) judged this very blow just before (it runs first):
 			// every monster, BD, ColorfulHell or a pack's
-			let hc = RS_ScoreHead.Get();
+			let hc = HeadCheck();
 			int hv = hc ? hc.VerdictOf(v, inf) : -2;
 			if (hv == RS_ScoreHead.HV_HEAD) c |= C_HEAD;
 		}
@@ -176,6 +184,7 @@ class RS_ComboLedger : EventHandler
 
 	private void Drop(int k)
 	{
+		rev++;
 		eV.Delete(k); ePn.Delete(k); eFirst.Delete(k); eLast.Delete(k); eTool.Delete(k); eCond.Delete(k); eTags.Delete(k); eHits.Delete(k); eBlowCond.Delete(k); eBlowTic.Delete(k);
 	}
 
@@ -191,6 +200,7 @@ class RS_ComboLedger : EventHandler
 	void Touch(Actor v, int pn, String tool, int tic, int cond = 0)
 	{
 		if (!v || tool == "") return;
+		rev++;
 		tool = RS_Tool.Canon(tool);
 		int j = LastOf(v, pn);
 		if (RS_Tool.IsTag(tool))
@@ -245,6 +255,7 @@ class RS_ComboLedger : EventHandler
 
 	private void AddTag(int k, String tag)
 	{
+		rev++;
 		if (RS_Tool.HasTag(eTags[k], tag)) return;
 		eTags[k] = eTags[k] == "" ? tag : eTags[k] .. "," .. tag;
 	}
@@ -255,6 +266,7 @@ class RS_ComboLedger : EventHandler
 	void Note(Actor v, int pn, String tool, int tic)
 	{
 		if (!v || tool == "" || tic < level.maptime - KEEP) return;
+		rev++;
 		int last = LastOf(v, pn);
 		int same = -1;
 		for (int k = eV.Size() - 1; k >= 0; k--) if (eV[k] == v && ePn[k] == pn && eTool[k] == tool) { same = k; break; }
@@ -284,6 +296,7 @@ class RS_ComboLedger : EventHandler
 
 	private void Append(Actor v, int pn, String tool, int tic, int at, int cond)
 	{
+		rev++;
 		if (eV.Size() >= MAXE) { Drop(0); at = max(0, at - 1); }
 		at = clamp(at, 0, eV.Size());
 		eV.Insert(at, v); ePn.Insert(at, pn); eTool.Insert(at, tool); eFirst.Insert(at, tic); eLast.Insert(at, tic);
@@ -355,6 +368,12 @@ class RS_ComboLedger : EventHandler
 	}
 
 	// a tag on the newest run of (v, pn) inside the chain gap
+	// the tags TagNow searches, whole: TagNow(v, pn, tag) is RS_Tool.HasTag(TagsNow(v, pn), tag) (the kill record keeps this)
+	String TagsNow(Actor v, int pn)
+	{
+		int j = LastOf(v, pn);
+		return (j >= 0 && level.maptime - eLast[j] <= CHAIN_GAP) ? eTags[j] : "";
+	}
 	bool TagNow(Actor v, int pn, String tag)
 	{
 		int j = LastOf(v, pn);
@@ -404,7 +423,7 @@ class RS_Combo play
 		ev.chainAsked = true;
 		ev.chain.Clear(); ev.chainIdx.Clear(); ev.chainSpan = 0;
 		if (!ev.killer || ev.killerNum < 0 || !ev.victim) return;
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return;
 		led.Poll(ev.victim, ev.killerNum);
 		led.Chain(ev.victim, ev.killerNum, ev.chain, ev.chainIdx, ev.chainSpan);
@@ -466,7 +485,7 @@ class RS_Combo play
 		[ps, pc, m] = reg.ComboSteps(c);
 		int n = ev.chain.Size();
 		if (pc < 1 || n < 1) return false;
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return false;
 		if (!led.StepOk(ev.chainIdx[n - 1], reg.Step(ps + pc - 1))) return false;
 		used.Push(n - 1);
@@ -645,7 +664,7 @@ class RS_Bonus_Chain : RS_ScoreBonus
 		[ps, pc, m] = reg.ComboSteps(c);
 		int n = ev.chain.Size();
 		if (pc < 1 || n < 1) return false;
-		let led = RS_ComboLedger.Get();
+		let led = ev.Ledger();
 		if (!led) return false;
 		if (!StepAt(led, reg, ev, n - 1, ps + pc - 1)) return false;
 		used.Push(n - 1);
