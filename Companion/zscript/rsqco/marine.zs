@@ -21,6 +21,12 @@ class RSQCO_Marine : Actor
 	transient RSQCO_Handler hand;
 	bool sized;
 
+	// ---- the body it wears (body.zs): RSQ Avatar's marine in fifteen pieces. null: the flat sprite
+	RSQCO_Body body;
+	transient CVar cvBody;
+	int bodyAsk;                // when the menu was last asked
+	int bodyIs;                 // -1 the flat sprite, 0 Avatar's first marine, 1 Doomguy
+
 	// ---- the trail
 	int at;                     // the next crumb to reach, counted from the trail's start (the newest + 1: caught up)
 	int seenSerial;             // the trail this count belongs to; a load starts a new one
@@ -91,6 +97,49 @@ class RSQCO_Marine : Actor
 	{
 		if (!bDestroyed && !isFrozen()) Think();
 		Super.Tick();
+		if (!bDestroyed) Wear();
+	}
+
+	// WHICH BODY (Options > RSQ Companion > Body). "The Other One": whichever marine you are not wearing in RSQ Avatar, as the
+	// series' beacon marine picks his; with no RSQ Avatar loaded that is Doomguy.
+	int BodyWanted()
+	{
+		if (cvBody == null) cvBody = CVar.FindCVar("rsqco_body");
+		int v = cvBody ? cvBody.GetInt() : 0;
+		if (v == 3) return -1;
+		if (v == 1) return 0;
+		if (v == 2) return 1;
+		if (leader != null && leader.player != null)
+		{
+			let c = CVar.GetCVar("rsqav_body", leader.player);
+			if (c != null && c.GetInt() == 1) return 0;
+		}
+		return 1;
+	}
+
+	// after it has moved: put the body where it stands now
+	void Wear()
+	{
+		if (bodyAsk == 0 || level.maptime >= bodyAsk) { bodyIs = BodyWanted(); bodyAsk = level.maptime + 35; }
+		if (bodyIs < 0)
+		{
+			if (body != null) { body.Drop(); body = null; }
+			bInvisible = false;
+			return;
+		}
+		if (body == null || body.kind != bodyIs)
+		{
+			if (body != null) body.Drop();
+			body = RSQCO_Body.Create(bodyIs);
+		}
+		bInvisible = true;          // the sprite; the pieces are actors of their own
+		body.Pose(self, wantYaw, wantLook, wantGesture);
+	}
+
+	override void OnDestroy()
+	{
+		if (body != null) body.Drop();
+		Super.OnDestroy();
 	}
 
 	// ------------------------------------------------------------------------------------------------ small things

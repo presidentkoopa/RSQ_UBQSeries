@@ -8,7 +8,16 @@ OptionMenu "RSQCO_Options"
 {
 	Title "RSQ Companion"
 	Option "Companion", "rsqco_on", "OnOff"
+	Option "Body", "rsqco_body", "RSQCO_Body"
 	StaticText " "
 	StaticText "Test and Debug", 1
 	Option "Console Log", "rsqco_debug", "OnOff"
+}
+
+OptionValue "RSQCO_Body"
+{
+	0, "The Other One"
+	1, "Marine"
+	2, "Doomguy"
+	3, "Flat"
 }

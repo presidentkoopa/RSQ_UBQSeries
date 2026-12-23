@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 05:40. Test 1 is with him, not worn. Scenario tests run. Waiting on him
+# HANDOFF: RSQ Companion, 2026-12-23 06:10. Test 2 (RSQ Avatar's body) is with him: not worn, not seen in the engine
 
 **NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** That means every run of the rig,
 a compile check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was
@@ -20,11 +20,22 @@ beside it. This file is the current state; a lane reads it first. One file, over
   target, or if we get to it and press use before time is up? this might requre a slight new adjsutment ot how DOWN
   works but we can get there later"
 
-**DOWN is RSQ SlowMo's** (`SlowMo/zscript/rsqsm/down.zs`, `design/NEAR_DEATH.md`, `design/DOWN_LIVES_MINIBOSS_TIERS.md`;
-asked by name through `RSQSM_Service`: "down", "down.hold", "down.target"). The companion's DOWN is Stage 3, not now:
-it goes down instead of dying; it gets up when its target (what downed it) is dealt with, or when the player reaches
-it and presses Use before the time is up. Read those three files before designing it; do not change SlowMo without
-asking him.
+## THE BODY IS RSQ AVATAR'S. This lane got it wrong first; do not repeat it
+He said Avatar in his first message. This lane put the body last and gave him a sprite as Test 1. 05:57: "i thoguith we
+were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `zscript/rsqco/body.zs`.
+- `tools/wear_avatar.py` READS `Avatar/` and writes into `Companion/` only: both bodies' fifteen rigid MD3 pieces
+  (`models/rsqco/av`, `dg`), `MODELDEF.txt`, and Avatar's limb maths and measures as RSQCO_ names (`gen_avatar.zs`).
+  Run it again when Avatar's models or maths change. It was run against Avatar at `e885f121d`.
+- A pose is where the hands and feet should be; the limbs are solved every tic (no drawn frames). Today: stands and
+  breathes, walks and runs with arms swinging, legs tucked in the air, head turns to him, a hand up while it waits.
+- Options > RSQ Companion > Body: The Other One (whichever marine he is not wearing in Avatar), Marine, Doomguy, Flat.
+- **Checked:** compiles, boots, and drawn OUTSIDE the engine from the same models and rules (`tools/look.py`,
+  `docs/body_drawn_0.png`, `_1.png`): both bodies stand together in six poses. **Not checked: what the engine draws.**
+  A picture on the rig is a test and needs his yes. `pk3/RSQ_Companion_Test_2.pk3`, md5 `77a530eb04b27c5e89d3073054242805`.
+
+**DOWN is RSQ SlowMo's** (`SlowMo/zscript/rsqsm/down.zs`, `design/NEAR_DEATH.md`; asked by name through
+`RSQSM_Service`). The companion's DOWN is Stage 3: it goes down instead of dying, and gets up when what downed it is
+dealt with or he reaches it and presses Use in time. Read those files first; do not change SlowMo without asking him.
 
 ## Calls made without his word, each easy to undo. He has not confirmed them
 - **Home:** folder `Companion/`, pack `RSQ_Companion.pk3`, prefix `RSQCO_` / `rsqco_`. He was shown these and said
@@ -36,16 +47,12 @@ asking him.
 ## The rig, as brought up in this session
 - `doom2.wad` is his: `E:\DOOMWork\doom2.wad`, 14,604,584 bytes, md5 `25e1459ca71d321525f84628f45ca8cd`, copied
   through the device bridge (read-only access to `E:\DOOMWork`). It is not in the repo.
-- `doom.wad` is his too (he said where, 03:54): `D:\SteamLibrary\steamapps\common\DooM VR\___Sourceport\doom.wad`,
-  12,408,292 bytes, md5 `c4fe9fd920207691a9f493668e0a2083`. E1M1 boots on it, and so does the first map of every set
-  in `WADs/` (four on doom.wad, one on doom2.wad). `PLUTONIA.WAD` and `TNT.WAD` are in that folder too; he
-  said yes to them at 03:56 and both are on the rig (md5 `75c8cf89566741fa9d22447604053bd7`,
-  `4e158d9953c79ccf97bd0663244cc6b6`); MAP01 of each boots.
+- `doom.wad`, `PLUTONIA.WAD`, `TNT.WAD` are his too (`D:\SteamLibrary\steamapps\common\DooM VR\___Sourceport`, his yes
+  03:54 and 03:56). All on the rig; the first map of each and of every set in `WADs/` boots.
 - Engine: `tools/rig/bin` copied to a scratch folder with `tools/rig/PINS` beside it. `qz: engine OK` on every run.
 - `Companion/tools/rigrun.sh <name> <secs> "<console script>" <pk3...>`: one headless run; FAIL on a non-zero exit
   or any script error. **Give every pack by its full path**: the launcher changes folder first, and a missing
   `-file` is dropped without a word.
-- Speed: all 32 maps of doom2, loaded one after another with a probe, in 29 seconds.
 - `vm_jit` is off on the rig. That says nothing about his PC build (still open: type `vm_jit` in his console).
 
 ## Stage 0: what the engine answered
@@ -102,14 +109,11 @@ the marine is held still with `freezetics` meanwhile, then let go and must arriv
 | A ledge of 64 to 400 units | 2 of 2 that ran: walked off after him (doom2 MAP01, doom E1M3) |
 | A lift | 2 of 2: boarded, rode up, got off (doom2 MAP11, doom E1M3). **It did not have to call the lift in these**: the lift was already coming down again when it was let go, most likely called by his own walk off the top (inference; nothing logged it). Calling a lift itself was seen once, in the sweep, on E1M3 |
 | Catch-ups taken inside any test | none |
-Four runs proved nothing about the marine, because the scripted PLAYER failed (TNT MAP01: he could not get through the
-locked door's far side; twice he did not get off the chosen ledge; doom E1M3 has no second lift of the kind).
+Four more runs proved nothing about the marine: the scripted PLAYER failed in them.
 
 Known, not fixed:
 - A door can close on it (it is not shootable, so a door does not bounce off it). It then sits in the door until
   "no room here" lifts it out after half a second. Better: open that door itself.
-- `pk3/RSQ_Companion_Test_1.pk3` is older than the folder by one change: the handler now logs `RSQCO CROSS` when the
-  marine walks over an allowed line. Behaviour is the same.
 - The rig's own config has `rsqco_debug` left on. His install defaults to off. The rig runs in real time.
 - **ZScript names ignore case.** Three times now a function or constant clashed with a field or local (`STEP`/`step`,
   `DoorLine`/`doorLine`, `Mid`/`mid`). One of them compiled and was silently wrong.
@@ -117,9 +121,7 @@ Known, not fixed:
   `WHO_OWNS_WHAT.md`, a README.
 
 ## Asked by him while this was being built (2026-12-23)
-- **Side mission, 03:58, DONE (read only):** RSQ_EngineSurvey `QZD_17.3/apply/13_GLOWSPOTS.md`. GlowSpots do not run
-  on stock QZD; a flat glowing actor with a material shader plus a dynamic light does. His "pool of light that walks
-  to the exit and heals you" is the companion's lead stage with a light for a body: remember it at Stage 4.
+- **Side mission, 03:58, DONE:** RSQ_EngineSurvey `13_GLOWSPOTS.md`. His walking pool of light is Stage 4 with a light for a body.
 - **Research pass: asked 04:05, answered 04:36.** He pasted the research lane's report; it is in RSQ_EngineSurvey as
   `QZD_17.3/apply/12_COMPANION_PRIOR_ART.md`, unedited, with this lane's reading as Appendix A (what happens to each of
   its ten changes, and the build's numbers today). It confirms the big bets and says: hide the catch-up teleport, score
@@ -130,16 +132,15 @@ Known, not fixed:
 - **THERE IS A SECOND COMPANION IN THE SERIES (found 05:30, told him).** `Gadgets/zscript/rsqga/companion.zs` on main,
   another lane's, begun 02:47: the Beacon's marine, Avatar's body, a gun, cover, gestures. Not this lane's to edit. And
   the break room exists: `ArcadeSystems/`. Both read into RSQ_EngineSurvey `QZD_17.3/apply/14_COMPANION_IDEAS.md` §0a.
-- Found on the way: the engine's own `ScriptedMarine` (eleven weapon variants, the player's sprite) and MBF's helper
-  dog are in this fork's `qzdoom.pk3`. Stage 3 should read `scriptedmarine.zs` before writing a shot.
+- The engine's own `ScriptedMarine` and MBF's helper dog are in this fork's `qzdoom.pk3`: read before Stage 3's first shot.
 
 ## Next, in order. Do not skip ahead
-1. **He wears Test 1 and says what he sees.** Asked: how close it stands, walking through it, the catch-up flash, and
-   which mods he loaded with it.
-2. Fix what he reports. **Test 2 then takes the research's Stage 1 changes** (Appendix A.2 of the report): the
-   catch-up only where he is not looking and without the fog in view; the slower ladder; Use on the marine for stay
-   or follow; scored standing spots. None of these is written. Then the shared menu, `build_all`, a README.
-3. Only after he has worn it: the line graph (Stage 2), then fighting and DOWN (Stage 3), leading (4), the body (5).
+1. **He wears Test 2, or says yes to pictures of it on the rig first.** Asked: does the body look right, how close it
+   stands, walking through it, the catch-up flash, which mods he loaded. Test 1 (the sprite) is superseded.
+2. **He says how the two marines relate** (the Beacon's in Gadgets, and this one). Asked 05:40, not answered.
+3. Fix what he reports. Then the research's Stage 1 changes (Appendix A.2 of the report): catch-up unseen, the slower
+   ladder, Use for stay or follow, scored standing spots. Then the shared menu, `build_all`, a README.
+4. Then the line graph (Stage 2), fighting and DOWN (Stage 3), leading (4). Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
 
 ## Rules that bind this work
 - **No tests without his permission** (top of this file).
