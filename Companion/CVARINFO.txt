@@ -18,5 +18,6 @@ server bool rsqco_shield = true;   // His Shield: with RSQ ShieldSaw loaded, a m
 server bool rsqco_melee = true;    // His Fists: a monster that reaches him gets his left fist, and every third blow his boot
 server bool rsqco_blade = true;    // His Blade: with RSQ Saber loaded, a monster that reaches him is cut with a saber in his left hand
 server bool rsqco_whip = true;     // His Whip: with RSQ Whip loaded, a monster at the whip's range gets its chain cracked at it from his left hand
+server bool rsqco_idle = true;     // Between Fights: he waves when a map begins and when he sees you again, and looks about when you both stand
 server bool rsqco_debug = false;   // Test and Debug: RSQCO lines in the console (map, each rung of the ladder, totals)
 server int rsqco_gun = -1;         // Test and Debug: -1 he chooses his gun; 0 and up puts that gun of the loaded table in his hands

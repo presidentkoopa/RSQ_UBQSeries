@@ -1469,6 +1469,7 @@ class RSQCO_Marine : Actor
 		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
 		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
 		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
+		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait: he stands for it (idle.zs)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
