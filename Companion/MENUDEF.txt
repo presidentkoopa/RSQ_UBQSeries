@@ -32,6 +32,8 @@ OptionMenu "RSQCO_Options"
 	Option "Companion", "rsqco_on", "OnOff"
 	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.
 	Option "Body", "rsqco_body", "RSQCO_Body"
+	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
+	Option "Hand Orders", "rsqco_hands", "OnOff"
 	StaticText " "
 	// tip: Rows for testing.
 	Submenu "Test and Debug", "RSQCO_Test"

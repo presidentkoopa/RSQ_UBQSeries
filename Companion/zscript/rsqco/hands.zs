@@ -1,0 +1,131 @@
+// RSQ_Companion -- ORDERS BY HAND. In the headset, with a hand that holds no gun, grip shut:
+//
+//   A FIST UP        over your eyes and in front of them, held a third of a second: he stays where he is.
+//   A HAND DRAWN IN  from arm's length to your chest, in one pull: he comes along.
+//   AN ARM OUT       held still on a place: he goes there, if he can see a way (marine.zs Order).
+//
+// He answers with his body: a hand up, a nod, a shake of the head. Use on him works without a headset (marine.zs Used).
+//
+// HOW THE HANDS ARE READ is the series' way (RSQ Gadgets geo.zs and its marine, RSQ Grenade before it): where a hand is
+// (AttackPos, OffhandPos) and where it points (AttackDir, OffhandDir) on the console player's own machine, the grips as key
+// codes (RSQ Distance Grab's rsqdg_keys_main / rsqdg_keys_off when it is loaded, else its defaults). What a sign decides
+// travels as a network event, so the order itself is play code like any other.
+//
+// NOT TRIED IN A HEADSET (2026-12-23). The measures are RSQ Gadgets' own, in map units.
+
+class RSQCO_Hands : EventHandler
+{
+	const HOLDFOR = 13;                 // tics a sign is held before he takes it
+	const PULL = 11.0;                  // how far a hand comes in, map units, to be "come along"
+	const PULLTICS = 14;                // and in how long
+
+	bool shut[2];                       // the grips, this machine's player: 0 the main hand, 1 the other
+	ui bool sentDown[2];
+	private transient int raised[2], pointed[2], farTic[2];
+	private transient bool spent[2];    // this grip has given its order: open the hand first
+	private transient double wasYaw[2], wasPit[2], farAt[2];
+	private transient CVar cvHands;
+
+	static bool InVR(PlayerPawn pmo) { return pmo && pmo.player && pmo.player.PlayInVR && pmo.OverrideAttackPosDir; }
+
+	static RSQCO_Marine Him()
+	{
+		let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		return h ? h.marine : null;
+	}
+
+	private ui bool Key(Name cv, String plain, int code)
+	{
+		let c = CVar.FindCVar(cv);
+		String s = c ? c.GetString() : plain;
+		Array<String> f; s.Split(f, " ");
+		for (int i = 0; i < f.Size(); i++) if (f[i] != "" && f[i].ToInt(10) == code) return true;
+		return false;
+	}
+
+	override bool InputProcess(InputEvent e)
+	{
+		if (e.Type != InputEvent.Type_KeyDown && e.Type != InputEvent.Type_KeyUp) return false;
+		bool d = e.Type == InputEvent.Type_KeyDown;
+		for (int h = 0; h < 2; h++)
+		{
+			if (!Key(h ? 'rsqdg_keys_off' : 'rsqdg_keys_main', h ? "443 436" : "446", e.KeyScan)) continue;
+			if (d != sentDown[h]) { sentDown[h] = d; EventHandler.SendNetworkEvent("rsqco_grip", h, d); }
+		}
+		return false;                   // the key still does whatever else it does
+	}
+
+	// a hand with no gun in it
+	private bool Bare(PlayerInfo p, int h)
+	{
+		let w = h ? p.OffhandWeapon : p.ReadyWeapon;
+		if (!w || w is "Fist") return true;
+		String n = w.GetClassName(); n = n.MakeLower();
+		return n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0;
+	}
+
+	private void Signs(PlayerPawn pmo)
+	{
+		if (!InVR(pmo) || pmo.health <= 0 || pmo.AttackPos == pmo.OffhandPos) return;
+		double ps = level.pixelstretch;
+		if (ps < 0.1) ps = 1.2;
+		for (int h = 0; h < 2; h++)
+		{
+			if (!shut[h]) { raised[h] = 0; pointed[h] = 0; spent[h] = false; farAt[h] = 0; continue; }
+			if (spent[h] || !Bare(pmo.player, h)) continue;
+			Vector3 at = h == 0 ? pmo.AttackPos : pmo.OffhandPos;
+			Vector3 r = at - (pmo.pos.xy, pmo.player.viewz);
+			double ahead = r.x * cos(pmo.angle) + r.y * sin(pmo.angle), flat = r.xy.Length(), tall = r.z * ps;
+			Vector3 ap = h == 0 ? pmo.AttackDir(pmo, pmo.angle, pmo.pitch) : pmo.OffhandDir(pmo, pmo.angle, pmo.pitch);
+			double yaw = ap.x, pit = ap.y;
+			bool steady = abs(Actor.DeltaAngle(yaw, wasYaw[h])) < 2.5 && abs(pit - wasPit[h]) < 2.5;
+			wasYaw[h] = yaw; wasPit[h] = pit;
+
+			// A FIST UP: over the eyes and before them, so it is no reach over the shoulder
+			raised[h] = (tall > 3.5 && ahead > 3 && flat < 18) ? raised[h] + 1 : 0;
+			if (raised[h] >= HOLDFOR) { spent[h] = true; EventHandler.SendNetworkEvent("rsqco_stay"); continue; }
+
+			// A HAND DRAWN IN: how far out it has been since the grip shut, and how fast it came back
+			if (flat > farAt[h] || level.maptime - farTic[h] > PULLTICS) { farAt[h] = flat; farTic[h] = level.maptime; }
+			if (farAt[h] > 20 && flat < farAt[h] - PULL && tall < 3.5) { spent[h] = true; EventHandler.SendNetworkEvent("rsqco_come"); continue; }
+
+			// AN ARM OUT, and still
+			pointed[h] = (steady && ahead > 15 && flat > 18 && tall < 5 && tall > -18) ? pointed[h] + 1 : 0;
+			if (pointed[h] < HOLDFOR) continue;
+			FLineTraceData tr;
+			if (!pmo.LineTrace(yaw, 1600, pit, TRF_ABSPOSITION | TRF_THRUACTORS, at.z, at.x, at.y, tr) || tr.HitType == TRACE_HitNone || tr.Distance < 60) { pointed[h] = 0; continue; }
+			spent[h] = true;
+			Vector3 to = tr.HitLocation;
+			if (tr.HitType == TRACE_HitWall) to.xy -= (cos(yaw), sin(yaw)) * 32.0;      // not into the wall: a step short of it
+			EventHandler.SendNetworkEvent("rsqco_go", int(to.x * 8), int(to.y * 8), int(to.z * 8));
+		}
+	}
+
+	override void WorldTick()
+	{
+		if (!playeringame[consoleplayer]) return;
+		let pmo = players[consoleplayer].mo;
+		if (pmo == null || Him() == null) return;
+		if (cvHands == null) cvHands = CVar.FindCVar("rsqco_hands");
+		if (cvHands != null && !cvHands.GetBool()) return;
+		Signs(pmo);
+	}
+
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.IsManual || e.Name.IndexOf("rsqco_") != 0) return;
+		int n = e.Player;
+		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
+		if (e.Name == "rsqco_grip")
+		{
+			if (n == consoleplayer && e.Args[0] >= 0 && e.Args[0] < 2) shut[e.Args[0]] = e.Args[1] != 0;
+			return;
+		}
+		let him = Him();
+		let pmo = players[n].mo;
+		if (him == null || pmo == null || pmo != him.leader || pmo.health <= 0) return;
+		if (e.Name == "rsqco_stay") him.Order(RSQCO_Marine.O_STAY, him.pos);
+		else if (e.Name == "rsqco_come") him.Order(RSQCO_Marine.O_COME, him.pos);
+		else if (e.Name == "rsqco_go") him.Order(RSQCO_Marine.O_GO, (e.Args[0] / 8.0, e.Args[1] / 8.0, e.Args[2] / 8.0));
+	}
+}

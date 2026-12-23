@@ -9,6 +9,9 @@ RSTIP_RSQCO_Options_Companion_V = "1";
 RSTIP_RSQCO_Options_Body = "Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.";
 RSTIP_RSQCO_Options_Body_D = "The Other One";
 RSTIP_RSQCO_Options_Body_V = "0";
+RSTIP_RSQCO_Options_HandOrders = "In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.";
+RSTIP_RSQCO_Options_HandOrders_D = "On";
+RSTIP_RSQCO_Options_HandOrders_V = "1";
 RSTIP_RSQCO_Options_TestandDebug = "Rows for testing.";
 RSTIP_RSQCO_Options_ResetAll = "Puts every RSQ Companion setting back to its default.";
 

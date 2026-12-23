@@ -3,6 +3,8 @@
 A second marine who goes through the map with you, for stock QuestZDoom 17.3. He wears RSQ Avatar's body: fifteen
 pieces, arms and legs worked out every tic, no drawn frames.
 
+<p align="center"><img src="renders/first_look.png" alt="The companion in the game: Doomguy, standing in a doorway of Doom II MAP01" width="420"></p>
+
 **[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod.
 
 **Early. Nobody has worn it yet.** He follows, and stays when told. He does not fight, lead or go DOWN yet.
@@ -16,6 +18,9 @@ pieces, arms and legs worked out every tic, no drawn frames.
 - **Teleporters:** he walks through after you.
 - **Orders:** press Use on him and he stays where he is, a hand up. Use again and he nods and comes along, by the
   way you went.
+- **Orders by hand**, in the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays;
+  draw the hand in to your chest and he comes along; hold an arm out at a place and he goes there, if he can see a
+  straight way to it. If he cannot, he shakes his head.
 - **Never in the way:** you walk through him and your shots pass through him. Nothing hurts him.
 - **His body:** he stands and breathes, walks and runs with his arms swinging, turns his head to you, and holds a
   hand up while he waits on a door or a lift.
@@ -28,6 +33,7 @@ Options > Radiant Silvergun Options > RSQ Companion.
 |---|---|---|
 | Companion | On | Off: he is not there |
 | Body | The Other One | Which marine he is. The Other One: whichever you are not wearing in RSQ Avatar (Doomguy without it). Marine, Doomguy, or Flat for the old sprite |
+| Hand Orders | On | The three orders by hand |
 | Test and Debug > Console Log | Off | Writes what he does to the console |
 
 ## With other mods
@@ -36,12 +42,17 @@ Options > Radiant Silvergun Options > RSQ Companion.
 
 ## What was tested
 
-On the test rig, with doom2.wad, doom.wad, TNT and Plutonia, as a flat sprite: 24 maps for a minute each with no
-script error, and set tests of a door shut behind the player, a locked door with and without the key, a teleporter,
-a ledge and a lift.
+On the test rig, with doom2.wad, doom.wad, TNT and Plutonia:
 
-**Not tested:** Use on him (it compiles; nobody has pressed it), the 3D body in the game (it compiles, the map starts, and it was drawn outside the game from the
-same models: `docs/body_drawn_0.png`), a headset, a Quest's speed, any mod loaded beside it.
+- Following, as a flat sprite: 24 maps for a minute each with no script error, and set tests of a door shut behind the
+  player, a locked door with and without the key, a teleporter, a ledge and a lift.
+- The 3D body in the game: both marines seen standing (the picture above is the rig's own frame).
+- Use on him: he took the order to stay.
+- The three orders by hand, given with the rig's left controller: stay, come along, and "go there" to a place he could
+  not reach, which he refused.
+
+**Not tested:** a headset, a Quest's speed, any mod loaded beside it; how he looks walking and running in the game
+(drawn outside it only: `docs/body_drawn_0.png`); "go there" to a place he can reach.
 
 - Single player only.
 

@@ -165,7 +165,7 @@ class RSQCO_Body play
 		if (a.sprite != spr) a.sprite = spr;
 	}
 
-	// m: the marine. face: which way its chest should go. look: a point in the map its head should turn to. doing: 0 idle, 1 walking, 2 a hand up, 3 a nod
+	// m: the marine. face: which way its chest should go. look: a point in the map its head should turn to. doing: 0 idle, 1 walking, 2 a hand up, 3 a nod, 4 a shake of the head
 	void Pose(Actor m, double face, Vector3 look, int doing)
 	{
 		double ps = level.pixelstretch;
@@ -193,6 +193,7 @@ class RSQCO_Body play
 			updown = clamp(-atan2(toLook.z, toLook.xy.Length()), -HEAD_UPDOWN, HEAD_UPDOWN);
 		}
 		side = clamp(side, -HEAD_SIDE, HEAD_SIDE);
+		if (doing == 4) side += 28.0 * sin(level.maptime * 45.0);     // a shake of the head: no
 		if (doing == 3) updown = min(updown + 24.0, 40.0);         // a nod: the chin goes down while the marine says so, and comes back
 		headYaw += clamp(Actor.DeltaAngle(headYaw, chestYaw + side), -HEAD_TURN, HEAD_TURN);
 		headPitch += clamp(updown - headPitch, -6.0, 6.0);

@@ -15,7 +15,7 @@ class RSQCO_Marine : Actor
 	// ---- what the brain wants, for whatever body draws it (a sprite now, RSQ Avatar later). The body reads; it never writes.
 	double wantYaw;             // which way the body should face
 	Vector3 wantLook;           // what the head should look at
-	int wantGesture;            // 0 idle, 1 walking, 2 a hand up (waiting on a door or lift; told to stay), 3 a nod
+	int wantGesture;            // 0 idle, 1 walking, 2 a hand up (waiting on a door or lift; told to stay), 3 a nod, 4 a shake of the head
 
 	PlayerPawn leader;
 	transient RSQCO_Handler hand;
@@ -47,6 +47,9 @@ class RSQCO_Marine : Actor
 	Vector3 post;               // where he was told to stay
 	int orderTic;               // when he was last told, so one press is one order
 	int ackTics;                // tics left of showing that he heard
+	bool sent;                  // on his way to a post he was pointed at
+	bool refused;               // he was pointed somewhere he can see no way to: a shake of the head
+	int sentTic; Vector3 sentFrom;
 
 	// ---- counts, for the log
 	int born;
@@ -94,32 +97,72 @@ class RSQCO_Marine : Actor
 		return true;
 	}
 
-	// USE ON HIM: stay here, and again to come along. One press, one order. Only his own player gives it.
+	// HIS ORDERS. Use on him: stay here, and again to come along. By hand (hands.zs): a fist up, stay; a hand drawn in, come
+	// along; an arm out, go there. One order every third of a second at most. Only his own player gives them.
 	// Told to stay, he stays: no ladder, no catch-up, however far you go. Told to come, he walks your trail from where he
 	// stood, as far back as it is kept, and takes the catch-up only when that is gone.
-	override bool Used(Actor user)
+	// GO THERE is honest about what he can do today: a place he can see and walk straight to. Anywhere else he shakes his
+	// head and stays as he was (the way round is the line graph, which is not built).
+	enum EOrder { O_COME, O_STAY, O_GO }
+
+	void Order(int what, Vector3 where)
 	{
-		if (user == null || user != leader) return false;
-		if (level.maptime < orderTic + 12) return true;
+		if (level.maptime < orderTic + 12) return;
 		orderTic = level.maptime;
-		staying = !staying;
 		ackTics = 30;
-		if (staying)
+		refused = false;
+		if (what == O_STAY)
 		{
+			staying = true; sent = false;
 			post = pos;
 			vel.xy = (0, 0);
+			Say("ORDER stay");
+		}
+		else if (what == O_GO)
+		{
+			if (CanWalkTo(where))
+			{
+				staying = true; sent = true;
+				post = (where.xy, FloorAt(where.xy));
+				sentTic = level.maptime; sentFrom = pos;
+				Say("ORDER go there");
+			}
+			else
+			{
+				refused = true;
+				Say("ORDER go there: he sees no way");
+			}
 		}
 		else
 		{
 			// as Settle, but his place on your trail is kept: that is the way back to you
+			staying = false; sent = false;
 			stalls = 0; bump = 0; forceTrail = 0; farTics = 0; badTics = 0; waitTics = 0;
 			markTic = level.maptime; markDist = 1000000.0; markPos = pos; markAt = at;
 			lastPos = pos;
 			holding = false;
+			Say("ORDER come along");
 		}
 		nOrder++;
-		Say(staying ? "ORDER stay" : "ORDER come along");
+	}
+
+	override bool Used(Actor user)
+	{
+		if (user == null || user != leader) return false;
+		Order(staying ? O_COME : O_STAY, pos);
 		return true;
+	}
+
+	// A place he can walk straight to: near enough, nothing in the way at the height of a step, and floor all the way.
+	bool CanWalkTo(Vector3 t)
+	{
+		Vector2 d = t.xy - pos.xy;
+		double far = d.Length();
+		if (far < 8.0) return true;
+		if (far > 1600.0) return false;
+		FLineTraceData tr;
+		if (LineTrace(atan2(d.y, d.x), far, 0, TRF_THRUACTORS, MaxStepHeight, 0, 0, tr) && tr.HitType != TRACE_HitNone && tr.Distance < far - 16.0) return false;
+		return Walkable(pos, (t.xy, FloorAt(t.xy)));
 	}
 
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
@@ -336,17 +379,38 @@ class RSQCO_Marine : Actor
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
-			// at his post. Pushed off it (a lift, a crusher's floor): he steps back onto it. He watches you while he can see you.
+			// at his post, or on his way to it. Pushed off it (a lift, a crusher's floor): he steps back onto it.
 			Vector2 back = post.xy - pos.xy;
 			double off = back.Length();
-			if (off > 24.0 && off < 256.0) vel.xy = back / off * min(6.0, off);
-			else vel.xy = (0, 0);
-			if (CheckSight(leader)) wantYaw = AngleTo(leader);
+			bool going = false;
+			if (sent)
+			{
+				if (off < 16.0) sent = false;
+				else
+				{
+					going = true;
+					vel.xy = back / off * min(9.0, off);
+					wantYaw = atan2(back.y, back.x);
+					if (level.maptime >= sentTic + 35)
+					{
+						// no nearer in a second: this is as far as he gets, and here he stays
+						if ((pos - sentFrom).Length() < 24.0) { post = pos; sent = false; going = false; }
+						sentTic = level.maptime; sentFrom = pos;
+					}
+				}
+			}
+			else if (off > 24.0 && off < 256.0) { going = true; vel.xy = back / off * min(6.0, off); }
+			if (!going)
+			{
+				vel.xy = (0, 0);
+				if (CheckSight(leader)) wantYaw = AngleTo(leader);
+			}
 			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 			wantLook = leader.pos + (0, 0, leader.height * 0.9);
-			wantGesture = ackTics > 0 ? 2 : 0;         // a hand up: "here"
+			wantGesture = (refused && ackTics > 0) ? 4 : going ? 1 : ackTics > 0 ? 2 : 0;      // a shake of the head; walking; a hand up: "here"
 			bool walkingNow = InStateSequence(CurState, FindState("See"));
-			if (walkingNow) SetStateLabel("Spawn");
+			if (going && !walkingNow) SetStateLabel("See");
+			else if (!going && walkingNow) SetStateLabel("Spawn");
 			lastPos = pos;
 			return;
 		}
@@ -449,7 +513,7 @@ class RSQCO_Marine : Actor
 		}
 		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 		wantLook = leader.pos + (0, 0, leader.height * 0.9);
-		wantGesture = ackTics > 12 ? 3 : waitTics > 0 ? 2 : (want > 1.0 ? 1 : 0);       // 3: a nod, he heard "come along"
+		wantGesture = ackTics > 12 ? (refused ? 4 : 3) : waitTics > 0 ? 2 : (want > 1.0 ? 1 : 0);       // 3: a nod, he heard "come along"; 4: a shake, he sees no way
 
 		// ---- the sprite body
 		bool walking = InStateSequence(CurState, FindState("See"));

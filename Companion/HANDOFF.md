@@ -1,11 +1,10 @@
-# HANDOFF: RSQ Companion, 2026-12-23 06:25. In the series, on main. RSQ Avatar's body. Not worn, not seen in the engine
+# HANDOFF: RSQ Companion, 2026-12-23 06:40. In the series, on main. RSQ Avatar's body, seen in the game on the rig. Not worn
 
-**NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** That means every run of the rig,
-a compile check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was
-named. Everything on the rig before 04:17 was run without asking.
-**Granted so far (04:19, "granted."):** compile and boot checks of a few seconds each, and ONE sweep of 24 maps for a
-minute each (spent); and at 04:45 ("cleared.") about 20 scenario runs (spent: 20 run, plus plan-only checks of 3
-seconds). The full 298-map sweep was offered and he has not said yes to it. **Nothing further is granted.**
+**NO TESTS WITHOUT HIS PERMISSION (his word, 04:17: "no tests without permissioj").** Every run of the rig, a compile
+check included. Ask first, naming the test, how long it runs and what it costs; a yes covers only what was named.
+**Granted:** compile and boot checks of a few seconds (04:19). **06:24: "you are clear to do batched rig checks, if you
+ned more than ten tell me"**: batches of rig checks, up to ten; more than ten, tell him first. Used since: 4 (06:30).
+Spent and gone: one 24-map sweep, about 20 scenario runs. The 298-map sweep was offered and never granted.
 
 **What this is, his words, 05:17: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"**
 Stock QuestZDoom 17.3. Brief: RSQ_EngineSurvey `QZD_17.3/apply/COMPANION_HANDOFF.md`; evidence: `11_COMPANION.md`
@@ -29,9 +28,11 @@ were buulding a 3d I SAID AVATAR LIKE TEN TMIES". The body came the same hour: `
 - A pose is where the hands and feet should be; the limbs are solved every tic (no drawn frames). Today: stands and
   breathes, walks and runs with arms swinging, legs tucked in the air, head turns to him, a hand up while it waits.
 - Options > RSQ Companion > Body: The Other One (whichever marine he is not wearing in Avatar), Marine, Doomguy, Flat.
-- **Checked:** compiles, boots, and drawn OUTSIDE the engine from the same models and rules (`tools/look.py`,
-  `docs/body_drawn_0.png`, `_1.png`): both bodies stand together in six poses. **Not checked: what the engine draws.**
-  A picture on the rig is a test and needs his yes (asked 06:05, not answered). Test 2 is the same build as the series pack.
+- **Checked on the rig, 06:30:** both bodies stand in the game (`renders/first_look.png`); Use gave "ORDER stay"; the
+  three hand orders fired from the rig's left controller (`qz_lhand`, `qz_lgrip`): stay, a refused "go there", come along.
+  **Not seen in the game:** the walk and run (drawn outside it only: `tools/look.py`, `docs/`), the hand up, the nod.
+- **Orders** (`marine.zs` Order, `hands.zs`): Use, or by hand with an empty hand and the grip shut. "Go there" only to a
+  place he can see and walk straight to; else a shake of the head. The way round waits on the line graph.
 
 **DOWN is RSQ SlowMo's** (`SlowMo/zscript/rsqsm/down.zs`, `design/NEAR_DEATH.md`; asked by name through
 `RSQSM_Service`). The companion's DOWN is Stage 3: it goes down instead of dying, and gets up when what downed it is
@@ -136,9 +137,8 @@ Known, not fixed:
 - The engine's own `ScriptedMarine` and MBF's helper dog are in this fork's `qzdoom.pk3`: read before Stage 3's first shot.
 
 ## Next, in order. His word 06:07 is "keep going": his headset is wanted, but nothing here waits on it
-1. **He wears it, or says yes to pictures on the rig.** Asked: does the body look right, how close it stands, the
-   catch-up flash, which mods he loaded. Fix what he reports before anything below.
-2. Orders. **Use on him = stay / come along is WRITTEN (06:25; `Used`, compiles, nobody has pressed it).** Next: your hands (a fist up, an arm out, a nod): `14_COMPANION_IDEAS.md` §1; the grip is read as Gadgets reads it.
+1. **He wears it.** Asked: does the body look right, how close it stands, the catch-up flash, which mods he loaded.
+2. Orders: Use and the three hand orders are in and fired on the rig. Left: a nod and a shake of HIS head as yes and no (needs a question first).
 3. The catch-up where you are not looking and without the fog; the slower ladder; scored standing spots (report A.2).
 4. A gun in his hands and fighting, then DOWN (Stage 3: read `scriptedmarine.zs` and SlowMo's `down.zs` first).
 5. The line graph (Stage 2), leading (4), his seat in the break room. Ideas: RSQ_EngineSurvey `14_COMPANION_IDEAS.md`.
