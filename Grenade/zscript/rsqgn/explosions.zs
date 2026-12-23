@@ -31,6 +31,66 @@ class RSQGN_Fx play
 {
 	const LIGHT_CAP = 8;   // explosion lights alive at once, at most (past it a new blast goes without: owner, "optimized")
 
+	// BLAST QUALITY (owner 2026-12-23, his words: "option in the menu near the top Blast Quality: Cheap / Fancy", and for
+	// the fire bloom, the embers, the liquids' debris and the glow lights: "all under the same umbrella switch").
+	// rsqgn_blast_quality 1 Cheap (the default: what he asks for ships on), 0 Fancy (every blast as it was made).
+	// CHEAP: the fire bloom's flames (firebloom.zs), a blast's embers and the bits a blast throws up from nukage, lava,
+	// blood or under water (barrel.zs) are each ONE STILL PICTURE drawn as one of the engine's particles (TexPix): it
+	// flies, falls, and fades; it does not flip through its pictures, bounce, skid, cool or land on a ledge, and it is
+	// gone about when it would have landed. And a rocket blast's light (flip.zs) counts toward LIGHT_CAP, so a ninth
+	// lit blast at once has none. Nothing else about a blast changes.
+	static bool Cheap() { return rsqgn_blast_quality != 0; }
+	// a textured particle is drawn 2.5/7 of its size to each side of its point, as a square (QZD 17.3 hw_sprites.cpp
+	// ProcessParticle): size = the width wanted x 1.4
+	const PIX_W = 1.4;
+	// sprite `sp`, frame `fr`, as a picture (asked of any state: the sprite and frame are given)
+	static TextureID, double TexOf(Actor from, int sp, int fr)
+	{
+		TextureID none;
+		if (!from) return none, 0;
+		State st = from.CurState ? from.CurState : from.SpawnState;
+		if (!st) return none, 0;
+		TextureID tex; bool flip; Vector2 sc;
+		[tex, flip, sc] = st.GetSpriteTexture(0, 0, (0, 0), sp, fr);
+		if (!tex.IsValid()) return none, 0;
+		Vector2 sz = TexMan.GetScaledSize(tex);
+		return tex, max(sz.x, sz.y);
+	}
+	// one still picture as a particle: `width` map units across, growing `grow` a tic, gone after `ttl` tics, fading all
+	// the way. Slowed as Pix slows (RSQGN_Clock: life 1/w as long, velocity x w, acceleration x w squared).
+	static void TexPix(Actor from, TextureID tex, Vector3 p, Vector3 v, Vector3 acc, double width, double grow, int ttl, double a, int rgb, bool add, bool bright)
+	{
+		if (!from || !tex.IsValid() || ttl <= 0 || width <= 0) return;
+		double w = RSQGN_Clock.W();
+		if (w <= 0) w = 1.0;
+		FSpawnParticleParams pp;
+		pp.texture = tex;
+		pp.color1 = rgb;
+		pp.style = add ? STYLE_Add : STYLE_Translucent;
+		pp.flags = bright ? SPF_FULLBRIGHT : 0;
+		pp.lifetime = RSQGN_Clock.Life(ttl, w);
+		if (w < 1.0) { v *= w; acc *= w * w; grow *= w; }
+		pp.size = width * PIX_W;
+		pp.sizestep = grow * PIX_W;
+		pp.startalpha = a;
+		pp.fadestep = -1;
+		pp.startroll = 0;
+		pp.rollvel = 0;
+		pp.rollacc = 0;
+		pp.pos = p;
+		pp.vel = v;
+		pp.accel = acc;
+		from.Level.SpawnParticle(pp);
+	}
+	// tics until a thing at z, thrown up at vz under gravity g, is back down at floorZ (at most `most`)
+	static int FallTics(double z, double floorZ, double vz, double g, int most)
+	{
+		if (g <= 0) return most;
+		double h = max(0.0, z - floorZ);
+		double t = (vz + sqrt(vz * vz + 2 * g * h)) / g;
+		return clamp(int(t + 0.5), 1, most);
+	}
+
 	static bool B(Name n, bool d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetBool() : d; }
 	static int N(Name n, int d) { let c = RSQGN_CvKeep.Find(n); return c ? c.GetInt() : d; }
 
@@ -227,6 +287,29 @@ class RSQGN_CeilFit play
 		return z, sy;
 	}
 
+	// Fit, for a point whose room the caller has already measured (RSQGN_BarrelFX.RoomHas: a plain room, not under sky,
+	// the switch on): the ceiling and floor at the point are handed in. The sums are Fit's own, line for line.
+	static double, double FitKnown(Actor a, Vector3 p, double sy, RSQGN_CeilWatch w, double ceilAt, double floorAt)
+	{
+		if (!a || a.bFlatSprite || a.bWallSprite || sy <= 0) return p.z, sy;
+		bool ok; double up, h;
+		if (w) { [ok, up, h] = w.ExtentOf(a); }
+		else { [ok, up, h] = Extent(a); }
+		if (!ok) return p.z, sy;
+		double ceil = ceilAt - MARGIN;
+		double z = p.z;
+		if (z + up * sy <= ceil) return z, sy;              // under it already: as drawn
+		double flr = floorAt;
+		double room = ceil - flr;
+		if (room <= 1) return z, sy;
+		if (h * sy > room) sy = room / h;
+		double top = z + up * sy;
+		if (top > ceil) z -= top - ceil;
+		double bottom = z + (up - h) * sy;
+		if (bottom < flr) z += flr - bottom;
+		return z, sy;
+	}
+
 	// for an actor that keeps its own scale (the original blast's and the kinds' art): its z and y scale fitted this tic
 	// from the y scale it was given (baseSY, read once), so the fit never compounds
 	static double Apply(Actor a, double baseSY)
@@ -323,23 +406,23 @@ class RSQGN_CeilWatch : EventHandler
 
 	// (performance 2026-11-27: Looks() lowercased the class name and searched it for eleven words on every spawn; its answer
 	// is kept per class, and the setting is read once a tic)
-	private transient Map<Name, int> looksBy;     // 1 yes, 2 no
 	private transient int modeTic, modeNow;
-	override void WorldThingSpawned(WorldEvent e)
+	// (work order item 13, 2026-12-23: no longer told every spawn by the engine. RSQGN_Handler's one spawn hook, hand.zs,
+	// calls this with what its one table holds for the class's name: `known` 0 not asked, 1 its art, 2 not. Answers the
+	// known to keep: worked out here the first time a thing of the class gets this far, as before.)
+	int GnSpawned(Actor t, int known)
 	{
-		if (level.maptime < 2 || who.Size() >= CAP || !e.Thing) return;
+		if (level.maptime < 2 || who.Size() >= CAP || !t) return known;
 		if (modeTic != level.maptime + 1) { modeTic = level.maptime + 1; modeNow = RSQGN_CeilFit.Mode(); }
-		if (modeNow < 2) return;
+		if (modeNow < 2) return known;
 		// (the flags Looks also tests can differ per actor of one class: those are tested every time, the name once)
-		let t = e.Thing;
-		if (t.player || t.bIsMonster || t is "Inventory" || t.bFlatSprite || t.bWallSprite) return;
-		Name cn = t.GetClassName();
-		int known = looksBy.Get(cn);
-		if (known == 0) { known = (Looks(t) && !Tiny(t)) ? 1 : 2; looksBy.Insert(cn, known); }
-		if (known != 1) return;
+		if (t.player || t.bIsMonster || t is "Inventory" || t.bFlatSprite || t.bWallSprite) return known;
+		if (known == 0) known = (Looks(t) && !Tiny(t)) ? 1 : 2;
+		if (known != 1) return known;
 		Sync();
-		who.Push(e.Thing); base.Push(e.Thing.scale.y); fitted.Push(e.Thing.scale.y); PushKey();
+		who.Push(t); base.Push(t.scale.y); fitted.Push(t.scale.y); PushKey();
 		if (Decor(t)) { Fit(who.Size() - 1); Keep(who.Size() - 1); }
+		return known;
 	}
 
 	// ONLY WHAT CHANGED IS REFITTED (owner's pick 2026-11-27, performance decision #4): every watched actor -- up to CAP

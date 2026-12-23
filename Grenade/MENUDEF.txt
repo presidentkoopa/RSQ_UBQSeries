@@ -31,6 +31,9 @@ OptionMenu "RSQGN_Options"
 {
 	Class "RSQGN_TipMenu"
 	Title "RSQ GRENADE"
+	// tip: Cheap: the fire bloom, embers and the bits thrown up from slime, lava, blood and water are light particles, and at most 8 blasts light the room. Fancy: every blast in full.
+	Option "Blast Quality", "rsqgn_blast_quality", "RSQGN_BlastQuality"
+	StaticText " "
 	StaticText "Grenades", "Gold"
 	// tip: Extra grenades scattered next to each map's items.
 	Option "Grenades in Levels", "rsqgn_scatter", "OnOff"
@@ -221,6 +224,12 @@ OptionValue "RSQGN_QuickKind"
 	6, "Flash"
 	7, "Charm"
 	8, "Infight"
+}
+
+OptionValue "RSQGN_BlastQuality"
+{
+	1, "Cheap"
+	0, "Fancy"
 }
 
 OptionValue "RSQGN_CeilFit"

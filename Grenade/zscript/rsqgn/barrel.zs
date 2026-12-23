@@ -500,7 +500,10 @@ class RSQGN_BarrelLayer : RSQGN_BarrelBit
 		if (place == 0 && !sheet)
 		{
 			double fz, fsy;
-			[fz, fsy] = RSQGN_CeilFit.Fit(self, p, sy);
+			// one ceiling measure a blast (RSQGN_BarrelFX.RoomHas): this layer's point is known to stand in the room its
+			// player measured this tic; anywhere else it measures for itself, as before
+			if (fx && fx.RoomHas(p)) { [fz, fsy] = fx.RoomFit(self, p, sy); }
+			else { [fz, fsy] = RSQGN_CeilFit.Fit(self, p, sy); }
 			if (sy > 0 && fsy != sy) sx *= fsy / sy;     // scaled, not scrunched (owner 2026-11-27)
 			p.z = fz; sy = fsy;
 		}
@@ -690,6 +693,73 @@ class RSQGN_BarrelFX : Actor
 	// the tint this sequence's art wears now ('None': its own colours)
 	Name TintName() { return (tintable && boss) ? boss.tintName : 'None'; }
 
+	// ONE CEILING MEASURE A BLAST (work order item 13, 2026-12-23; codereads/Grenade.md step 4: "up to 27 ceiling
+	// measures a tic for each blast become one or none"). Every layer asked the map which room its own point stands in,
+	// whether that room has sky, whether it is a plain room, and how high its ceiling is, every tic. This player stands
+	// still, so it asks once which room it is in and how far it is to that room's nearest wall line (roomClear2): a point
+	// nearer to the player than that is in the same room, whatever its shape. Once a tic it reads that room's ceiling,
+	// floor and sky; its layers within the clear distance are fitted from those (RSQGN_CeilFit.FitKnown: Fit's own sums),
+	// and a layer farther out, or a player in a room with a floor above a floor or a portal, measures for itself as
+	// before. The answers are the same ones.
+	const ROOM_LINES = 512;           // a room with more wall lines than this is not walked: its layers measure as before
+	transient bool roomGot, roomOk;
+	transient Sector roomSec;
+	transient double roomClear2;
+	transient Vector2 roomAt;
+	transient int roomTic, roomMode;
+	transient bool roomSky, roomSlopeC, roomSlopeF;
+	transient double roomCeil, roomFloor;
+	transient RSQGN_CeilWatch roomW;
+	private void RoomLook()
+	{
+		roomGot = true; roomOk = false;
+		roomAt = pos.xy;
+		roomW = RSQGN_CeilWatch.Get();
+		roomSec = Level.PointInSector(pos.xy);
+		if (!roomSec || !roomW || !roomW.Plain(roomSec) || roomSec.lines.Size() > ROOM_LINES) return;
+		double best = 1e30;
+		for (int i = 0; i < roomSec.lines.Size(); i++)
+		{
+			Line l = roomSec.lines[i];
+			Vector2 a = l.v1.p, d = l.delta;
+			double dd = d dot d;
+			double t = dd > 0 ? clamp(((pos.xy - a) dot d) / dd, 0.0, 1.0) : 0.0;
+			Vector2 off = pos.xy - (a + d * t);
+			double q = off dot off;
+			if (q < best) best = q;
+		}
+		if (best >= 1e30 || best < 1.0) return;          // on a wall line: no room to be sure of
+		roomClear2 = best;
+		roomOk = true;
+	}
+	bool RoomHas(Vector3 p)
+	{
+		if (!roomGot || pos.xy != roomAt) RoomLook();     // (it stands still; if anything ever moves it, it looks again)
+		if (!roomOk) return false;
+		Vector2 off = p.xy - pos.xy;
+		if (off dot off >= roomClear2) return false;
+		if (roomTic != level.maptime + 1)
+		{
+			roomTic = level.maptime + 1;
+			roomMode = RSQGN_CeilFit.Mode();
+			roomSky = roomSec.GetTexture(Sector.ceiling) == skyflatnum;
+			roomSlopeC = roomSec.ceilingplane.isSlope();
+			roomSlopeF = roomSec.floorplane.isSlope();
+			roomCeil = roomSec.ceilingplane.ZatPoint(pos.xy);
+			roomFloor = roomSec.floorplane.ZatPoint(pos.xy);
+		}
+		return true;
+	}
+	double, double RoomFit(Actor a, Vector3 p, double sy)
+	{
+		if (roomMode <= 0 || roomSky) return p.z, sy;       // (Fit: switched off, or under sky: as drawn)
+		double c = roomSlopeC ? roomSec.ceilingplane.ZatPoint(p.xy) : roomCeil;
+		double f = roomSlopeF ? roomSec.floorplane.ZatPoint(p.xy) : roomFloor;
+		double z, s;
+		[z, s] = RSQGN_CeilFit.FitKnown(a, p, sy, roomW, c, f);
+		return z, s;
+	}
+
 	// the tint changed (Kill Colour): the embers and debris take it now; the layers take it on their next tic (Apply)
 	void Retint()
 	{
@@ -813,6 +883,21 @@ class RSQGN_BarrelFX : Actor
 	{
 		if (b && !b.Room()) return;
 		double z = frandom[RSQGNBarrel](RSQGN_BarrelData.E_Z0(g), RSQGN_BarrelData.E_Z1(g)) * 0.001 * k;
+		// BLAST QUALITY, CHEAP (owner 2026-12-23; explosions.zs RSQGN_Fx.Cheap): the ember as a particle, its first picture,
+		// thrown the same way under the same gravity; it fades over its life and is gone when it would be back down
+		if (RSQGN_Fx.Cheap() && b)
+		{
+			Vector3 ep = pos + (off.x * k, off.y * k, z);
+			double evz = frandom[RSQGNBarrel](RSQGN_BarrelData.E_VZ0(g), RSQGN_BarrelData.E_VZ1(g)) * 0.001;
+			double eg = RSQGN_BarrelData.E_GRAV(g) * 0.001;
+			int elife = RSQGN_BarrelData.E_KIND(g) == 0 ? random[RSQGNBarrel](RSQGN_BarrelData.E_LIFE0(g), RSQGN_BarrelData.E_LIFE1(g))
+				: random[RSQGNBarrel](8, 12);
+			elife = RSQGN_Fx.FallTics(ep.z, floorz, evz, eg, max(1, elife));
+			TextureID etex; double epx;
+			[etex, epx] = RSQGN_Fx.TexOf(self, b.Spr(RSQGN_BarrelData.E_SPR(g)), 0);
+			RSQGN_Fx.TexPix(self, etex, ep, (v.x, v.y, evz), (0, 0, -eg), epx * RSQGN_BarrelData.E_SCALE(g) * 0.001, 0, elife, 1.0, CheapCol(), true, true);
+			return;
+		}
 		let e = RSQGN_BarrelEmber(Spawn("RSQGN_BarrelEmber", pos + (off.x * k, off.y * k, z)));
 		if (!e) return;
 		e.RSQCount(b);
@@ -872,6 +957,24 @@ class RSQGN_BarrelFX : Actor
 		{
 			if (b && !b.Room()) return;
 			Vector2 d = (cos(dir) * sgn, sin(dir) * sgn);
+			// BLAST QUALITY, CHEAP (owner 2026-12-23; explosions.zs RSQGN_Fx.Cheap): the bits a blast throws up from
+			// nukage, lava, blood or under water, as particles: each its first picture, thrown the same way under the
+			// same gravity, fading, gone when it would have landed (no bounce, skid, cooling or twinkle). Every other
+			// sequence's debris is as it was.
+			if (b && CheapLiquid())
+			{
+				Vector3 dp = pos + (d.x * xo, d.y * xo, z);
+				double dg = RSQGN_BarrelData.D_GRAV(g) * 0.001;
+				double dvz = cos(ang) * v;
+				int o2 = mirror ? opt : PickOpt(g);
+				TextureID dtex; double dpx;
+				[dtex, dpx] = RSQGN_Fx.TexOf(self, b.Spr(RSQGN_BarrelData.O_SPR(o2)), 0);
+				int dlife = RSQGN_Fx.FallTics(dp.z, floorz, dvz, dg, cap) + 3;
+				RSQGN_Fx.TexPix(self, dtex, dp, (d.x * sin(ang) * v, d.y * sin(ang) * v, dvz), (0, 0, -dg), dpx * RSQGN_BarrelData.D_CELL(g) * 0.001, 0,
+					dlife, 1.0, CheapCol(), false, RSQGN_BarrelData.O_BRIGHT(o2) != 0);
+				anyDebris = true;
+				continue;
+			}
 			let p = RSQGN_BarrelDebris(Spawn("RSQGN_BarrelDebris", pos + (d.x * xo, d.y * xo, z)));
 			if (!p) continue;
 			p.RSQCount(b);
@@ -898,6 +1001,20 @@ class RSQGN_BarrelFX : Actor
 			p.TintTo(TintName());
 			kids.Push(p);
 		}
+	}
+
+	// Blast Quality, Cheap: is this one of the liquids' sequences (nukage, lava, blood, under water)?
+	bool CheapLiquid()
+	{
+		if (!RSQGN_Fx.Cheap()) return false;
+		return seq == RSQGN_BarrelData.X_NUKAGE || seq == RSQGN_BarrelData.X_LAVA || seq == RSQGN_BarrelData.X_BLOOD
+			|| seq == RSQGN_BarrelData.X_WATER_B || seq == RSQGN_BarrelData.X_WATER_G;
+	}
+	// the colour a cheap particle of this sequence is drawn in: the blast's tint where the art wears one, else its own
+	int CheapCol()
+	{
+		if (tintable && boss && boss.tintRGB >= 0) return boss.tintRGB;
+		return 0xFFFFFF;
 	}
 
 	// a shape in a palette, by the design's weights

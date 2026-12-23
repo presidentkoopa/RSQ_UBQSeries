@@ -210,9 +210,51 @@ class RSQGN_Handler : EventHandler
 	// (performance 2026-11-27: Active() -- a class looked up by name and two settings -- once a tic, not once a missile)
 	private transient int actTic;
 	private transient bool actNow;
+	// ONE SPAWN HOOK (work order item 13, 2026-12-23; codereads/Grenade.md step 7: "one spawn hook for launchers and
+	// ceiling watch: one name lookup in place of two, on every spawn"). Three handlers of this mod were each told every
+	// spawn in the game: this one (Brutal Doom's own toss, the missiles a thrown grenade can be shot by), RSQGN_BDLaunchers
+	// (sixteen class names compared one by one) and RSQGN_CeilWatch (its own table by name). The engine tells this one
+	// alone now; it reads ONE table by the class's name (gnAns: what the class is to all three) and calls the other two
+	// itself, in the order the engine called them (MAPINFO: this, the launchers, the ceiling watch), each only when the
+	// class is one of its own. A thing one of them removes is not handed on, as before (a removed thing read as none).
+	const GA_ASKED = 1;        // the class has been looked at
+	const GA_TOSS = 2;         // Brutal Doom's HandGrenade
+	const GA_SHOT = 4;         // a Brutal Doom launcher shot (RSQGN_BDLaunchers.IsShot)
+	const GA_LOOK = 8;         // one of its drawing-only explosion actors (IsLook)
+	const GA_CEIL = 0x300;     // the ceiling watch's answer for the name: 0 not asked, 0x100 its art, 0x200 not
+	transient Map<Name, int> gnAns;
+	transient RSQGN_BDLaunchers gnLaunch;
+	transient RSQGN_CeilWatch gnCeil;
+	transient bool gnLooked;
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let a = e.Thing;
+		if (!a) return;
+		Name cn = a.GetClassName();
+		int v = gnAns.GetIfExists(cn);
+		if (!v)
+		{
+			v = GA_ASKED | (cn == 'HandGrenade' ? GA_TOSS : 0) | (RSQGN_BDLaunchers.IsShot(cn) ? GA_SHOT : 0)
+				| (RSQGN_BDLaunchers.IsLook(a) ? GA_LOOK : 0);
+			gnAns.Insert(cn, v);
+		}
+		if (!gnLooked)
+		{
+			gnLooked = true;
+			gnLaunch = RSQGN_BDLaunchers(EventHandler.Find("RSQGN_BDLaunchers"));
+			gnCeil = RSQGN_CeilWatch(EventHandler.Find("RSQGN_CeilWatch"));
+		}
+		if ((v & GA_TOSS) || a.bMissile) { GnSpawnedOwn(a); if (!a || a.bDestroyed) return; }
+		if ((v & (GA_SHOT | GA_LOOK)) && gnLaunch) { gnLaunch.GnSpawned(a, (v & GA_SHOT) != 0); if (!a || a.bDestroyed) return; }
+		if (gnCeil)
+		{
+			int k = (v & GA_CEIL) >> 8;
+			int k2 = gnCeil.GnSpawned(a, k);
+			if (k2 != k) gnAns.Insert(cn, (v & ~GA_CEIL) | (k2 << 8));
+		}
+	}
+	private void GnSpawnedOwn(Actor a)
+	{
 		// TWO GRENADES ON BD22'S TOSS KEY (owner 2026-12-16 06:12: "why does our quick grenade fire two grenades with
 		// bd22 loaded"). BD22 VR Reloaded puts its HandGrenades weapon away for this pack, but every BD22 weapon's own
 		// User1 / TossGrenade state (DEFAULTWEAPON.dec:633) still throws a HandGrenade while GrenadeAmmo is left, on
