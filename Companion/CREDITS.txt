@@ -51,6 +51,13 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
 
+HIS BLADE (zscript/rsqco/blade.zs)
+  The cuts are the Carnegie Mellon clips 02_08 and 02_07 above.
+  RSQ Saber (presidentkoopa; where its saber and sounds came from is in its own CREDITS.txt and SNDINFO)
+      With it loaded: its thrown saber's world model (MODELDEF "Model UBQS_Thrown", sprite UCST) is what he holds, its
+      setting ubqs_damage is what a cut does, and its sounds are played by name (ubqs/on, ubqs/swing, ubqs/hit,
+      ubqs/wall, ubqs/off). Nothing of RSQ Saber is in this pack; without it he has no blade.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2

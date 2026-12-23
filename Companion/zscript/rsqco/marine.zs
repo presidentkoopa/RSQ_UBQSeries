@@ -413,6 +413,7 @@ class RSQCO_Marine : Actor
 		body.aimPitch = aimPitch;
 		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
 		body.Pose(self, wantYaw, foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
+		BladePose();                                            // the saber in his left hand, or put out (blade.zs)
 	}
 
 	override void OnDestroy()
@@ -1231,6 +1232,7 @@ class RSQCO_Marine : Actor
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
+		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
