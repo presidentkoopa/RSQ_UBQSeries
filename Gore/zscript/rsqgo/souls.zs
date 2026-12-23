@@ -156,16 +156,24 @@ extend class RSQGO_Manager
 
 	// CheckReplacement's ask, before anything else: a lost soul trail becomes a card while Lost Soul Trails is on and
 	// nothing is slowed; one map read a spawn
+	private void SoulBuild()
+	{
+		slBuilt = true;
+		slKind.Insert('SoulTrails', 1);
+		slKind.Insert('SoulTrails2', 2);
+		slKind.Insert('SoulTrailsNormal', 3);
+		slKind.Insert('SoulTrailsNormal2', 4);
+	}
+	// one of Brutal Doom's soul trail classes, whatever the switches say (manager.zs TakeNone)
+	bool SoulName(Name rn)
+	{
+		if (!slBuilt) SoulBuild();
+		return slKind.CheckKey(rn);
+	}
+
 	Class<Actor> SoulTake(Name rn)
 	{
-		if (!slBuilt)
-		{
-			slBuilt = true;
-			slKind.Insert('SoulTrails', 1);
-			slKind.Insert('SoulTrails2', 2);
-			slKind.Insert('SoulTrailsNormal', 3);
-			slKind.Insert('SoulTrailsNormal2', 4);
-		}
+		if (!slBuilt) SoulBuild();
 		int k = slKind.GetIfExists(rn);
 		if (k == 0) return null;
 		if (RdSwitches() & 4) return null;      // slowed: RSQ SlowMo slows BD's own

@@ -179,8 +179,9 @@ python3 -I Gore/tools/gen_parent_rests.py <game folder> <qzdoom.pk3> <lights.pk3
 - **prests.zs** grew from the Blood family's rests: -1 frames of scenery, loops with no action shown in groups (one per
   loop and phase), its own clock (stopped by a time freeze), movers by their boxes (a sleeper near a lift wakes once and
   stays awake until the lift stops), PrStreaks, a back-off for what lies still in frames it may not sleep in.
-- **Where nothing can be replaced** (no Brutal Doom, no ZBloody Hell) RSQGO_Take and RSQGO_TracerLook take themselves
-  off the handler list at WorldLoaded: called for every spawn, they cost Aliens Eradication (50 spawns a tic) more than the
+- **Where nothing can be replaced** (no Brutal Doom, no ZBloody Hell) RSQGO_Take takes itself
+  off the handler list at WorldLoaded (RSQGO_TracerLook is no handler since 2026-12-23: the manager's one spawn hook
+  gives Brutal Doom's bullets their look, upkeep.zs SpawnAns): called for every spawn, they cost Aliens Eradication (50 spawns a tic) more than the
   sleep saved. Before this build the pack made every one of these games a little slower (Castlevania's fight 1.20 to
   1.67 ms a tic) and took any class sharing a Brutal Doom name for Brutal Doom's.
 
