@@ -249,6 +249,8 @@ OptionMenu "RSQTHP_Test"
 	Option "Kill Rewards", "rsqgb_kr_enabled", "OnOff"
 	// tip: How many bits a kill throws.
 	Option "Bits per Kill", "rsqgb_kr_amount", "RSQ_KRAmounts"
+	// tip: The most bits one death throws. Past it each bit is worth several and drawn bigger: the same reward, fewer objects.
+	Option "Most Bits a Death", "rsqgb_kr_maxbits", "RSQ_KRMaxBits"
 	// tip: Bits within this many meters fly to you (0 is off).
 	Slider "Bits Fly to Me", "rsqgb_kr_magnet", 0.0, 4.0, 0.5, 1
 	// tip: Bits glow, sparkle as they fly to you and pop when you pick them up.
@@ -491,6 +493,12 @@ OptionMenu "TopHPBars_Settings"
 
 // KILL REWARDS' choices (the owner, 2026-11-02: "the menu I do not understand"); moved from RSQ Gun Bonsai VR with Kill
 // Rewards on 2026-11-03. Its rows are on the one page above; SoM's raw numbers on Test and Debug, so nothing is lost.
+OptionValue "RSQ_KRMaxBits"
+{
+	100, "100"
+	40, "40"
+}
+
 OptionValue "RSQ_KRAmounts"
 {
 	0, "$RSQ_MENU_KR_FEW"

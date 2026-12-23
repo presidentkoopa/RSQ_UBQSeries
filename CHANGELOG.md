@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 Put back: nothing that changes play or look is on unless you switch it on (your word, 19:29 and 19:30)
+
+- **RSQ Score: critical hits are judged on the monster again**, exactly as before tonight. The player's-side version stays in git (commit 00c23e88c) until you answer that call.
+- **RSQ Visual Rewards: 100 bits a death is the default again.** New row on the Kill Rewards page: "Most Bits a Death", 100 or 40. "Nearest 24 Only" is off by default again.
+- **RSQ SlowMo: "Out Of Sight: Things Step" is off by default.** Off is the old way, tic for tic.
+- Still in: Gun Bonsai VR's list of effect classes that are not looked up for gun credit (nothing to see, no number changed).
+- One rig run on the full order: loads, a fight, a slow motion, a Baron's death at cap 100, the three menus, a save, the next map. No script error.
+
 ## 2026-12-22 Score, Gun Bonsai VR, Visual Rewards: three of your yeses of 18:55 (one rig batch, not headset tested)
 
 - **RSQ Score: critical hits are judged on your side.** Every monster carried two items for crits from its birth, and the engine calls each one every tic. Now your own tracker judges each blow you deal, and a monster carries one item only from a stun to the end of that stun's cooldown. In the rig fight: 52 items on 26 monsters before, none at rest now. What changes: a crit's doubling is applied before a monster's own protection, not after; for a monster without protection, the same number. Old saves load; the old items take themselves off.

@@ -67,13 +67,14 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Test and Debug | (page) | Every look and number of bars, numbers, bits and banners, and the logs. |
 | Reset All | (button) | Puts every RSQ VisualRewards setting back to its default. Asks first. |
 
-<details><summary>RSQ VisualRewards: Test And Debug (106 rows)</summary>
+<details><summary>RSQ VisualRewards: Test And Debug (107 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|
 | **Basics** | | |
 | Kill Rewards | On | Monsters burst into bits of health, armor and ammo when they die. |
 | Bits per Kill | $RSQ_MENU_KR_STANDARD | How many bits a kill throws. |
+| Most Bits a Death | 100 | The most bits one death throws. Past it each bit is worth several and drawn bigger: the same reward, fewer objects. |
 | Bits Fly to Me | 2 (0 to 4) | Bits within this many meters fly to you (0 is off). |
 | Bit Sparkle | On | Bits glow, sparkle as they fly to you and pop when you pick them up. |
 | Player Level Up | On | The LEVEL UP band when you gain a level. |
@@ -88,7 +89,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Only Where I Aim | Off | A bar only over the monster a gun points at. |
 | Damage Chunk | Off | What your hit took off stays lit half a second, then drains. |
 | Ally Bars | Off | Friendly monsters get a blue bar. |
-| Nearest 24 Only | On | Only the 24 bars nearest you are drawn. |
+| Nearest 24 Only | Off | Only the 24 bars nearest you are drawn. |
 | Distance Limit | Off | No bars farther than the Limit Distance. |
 | Far Size | 2 (1 to 3) | How much bigger bars grow at range (1 is off). |
 | Height | 0.1 (-0.5 to 0.5) | The bar's height above the monster, as a share of its height. |
@@ -232,7 +233,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 - A monster has no bar until its health differs from its starting health, unless Only Where I Aim is on.
 - Your own bar is hidden in first person. Damage numbers never show for hits on players.
 - Only the 12 nearest numbers show (Most Numbers); bars can be cut to the nearest 24 or by distance (off by default).
-- Bits vanish after 7 s (gold after 20 s), blinking out first. One death throws at most 40 bits; past that each bit is worth several and drawn bigger.
+- Bits vanish after 7 s (gold after 20 s), blinking out first. One death throws at most 100 bits (Most Bits a Death: 100 or 40); past that each bit is worth several and drawn bigger.
 - An ammo bit gives nothing when neither hand holds a gun that uses ammo (Ammo Bits Give: Guns in Hand).
 - A light green ammo bit feeds only guns you carry outside your hands; with every carried gun in a hand it is an ordinary ammo bit (Ammo Bits Give decides).
 - A bit is picked up only by touching it or by standing within Bits Fly to Me; at 0 m it never flies to you.

@@ -312,14 +312,14 @@ class RSQ_KRHandler : EventHandler
 		if (killer && !bankFor && DownNow(killer.PlayerNumber()) && rsqgb_kr_debug)
 			Console.Printf("RSQ KR t%d: player %d is DOWN but %s died %.0f units away (3x Bits Fly to Me: %.0f): ordinary bits", level.maptime,
 				killer.PlayerNumber(), cn, a.Distance3D(killer), 3.0 * MagnetM(killer) * 34.0);
-		// THE CAP (owner 2026-11-16 11:3x, "100 bits at most"; MAX_BITS is 40 since 2026-12-22): one death throws at most MAX_BITS bit actors, the gold
+		// THE CAP (owner 2026-11-16 11:3x, "100 bits at most"; Most Bits a Death, MaxBits): one death throws at most that many bit actors, the gold
 		// fountain and Fight Kill Rewards' extra bits included. Over the cap, each bit carries the worth of several (RSQ_KRBit
 		// worth: its health / armour / ammo / gold / steel x worth), so the total reward is what it was. The fountain's
 		// slots come first (FOUNTAIN_SLOTS at most) and the fight's (FIGHT_SLOTS a kind), then the burst gets the rest. A
 		// death under the cap is untouched: the same rolls, the same bits (an imp's 6 rolls, a Baron's 300).
 		int fountN = RSQ_KRGoldBit.FountainCount(a, boss, gkind);
 		int fountSlots = min(fountN, FOUNTAIN_SLOTS);
-		int burstCap = max(1, MAX_BITS - fountSlots - fightSlots);
+		int burstCap = max(1, MaxBits() - fountSlots - fightSlots);
 		[nh, na, nm] = Burst(a, num, boss, thrall ? 1 : 0, burstCap);
 		int shared = lastGold;
 		int steelN = lastSteel;
@@ -435,13 +435,16 @@ class RSQ_KRHandler : EventHandler
 	// the gold roll"): the Gold Share is not rolled at all and every roll goes on to steel and the mix, so loading RSQ Score
 	// costs a common kill no bits. Until 2026-11-27 a gold roll here dropped nothing, a quarter of the bits gone.
 	transient bool goldOK;
-	const MAX_BITS = 40;             // bit actors one death may throw (owner 2026-11-16, "100 bits at most"; 40 since 2026-12-22,
-	                                 // his call 2 of the code read: the rest ride as worth, each such bit drawn bigger, nothing lost)
+	const MAX_BITS = 100;            // bit actors one death may throw (owner 2026-11-16, "100 bits at most")
+	// MOST BITS A DEATH (rsqgb_kr_maxbits, 2026-12-22; his call 2 of the code read, and his word the same evening: "maybe i
+	// need to see it first"): an option, 100 as before by default; 40 throws fewer, each worth more and drawn bigger.
+	static int MaxBits() { return clamp(rsqgb_kr_maxbits, 20, MAX_BITS); }
 	const FOUNTAIN_SLOTS = 25;       // of them, the gold fountain's at most (its default 20 fits whole)
 	// thr: 1 a thrall's, 0 not, -1 ask the body now (ThrallHere): the callers pass what they read at the death
 	// cap: bit actors at most (the counts it returns are bits of value: over the cap a bit is worth several)
-	int, int, int Burst(Actor a, int num, bool boss = false, int thr = -1, int cap = MAX_BITS)
+	int, int, int Burst(Actor a, int num, bool boss = false, int thr = -1, int cap = -1)
 	{
+		if (cap < 0) cap = MaxBits();
 		if (num > cap) { int ch, ca, cm; [ch, ca, cm] = BurstCapped(a, num, boss, thr, cap); return ch, ca, cm; }
 		lastSpawned = 0;
 		int wh, wa, wm;
@@ -592,7 +595,7 @@ class RSQ_KRHandler : EventHandler
 		{
 			int cnt = k == 0 ? nm : no;
 			if (cnt <= 0) continue;
-			int m = clamp(cnt, 1, MAX_BITS / 2);     // each kind at most half the cap
+			int m = clamp(cnt, 1, MaxBits() / 2);     // each kind at most half the cap
 			int each = cnt / m, extra = cnt % m;
 			class<Actor> bc = "RSQ_KRAmmoBit";
 			if (k == 1) bc = "RSQ_KROtherAmmoBit";
