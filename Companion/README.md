@@ -11,7 +11,8 @@ pieces, arms and legs worked out every tic, no drawn frames.
 
 ## What he does now
 
-- **Follows you across any map.** He walks the way you walked. Only when that fails does he appear beside you.
+- **Follows you across any map.** He walks the way you walked. Only when that fails does he appear beside you:
+  behind you where there is room, with no flash, so he is simply there when you turn.
 - **Doors and lifts:** he opens a door that shut behind you and rides a lift after you. He never throws a switch,
   never opens a one-time door, never sets off a trap.
 - **Locked doors:** he opens one only when you hold the key.
@@ -46,13 +47,17 @@ On the test rig, with doom2.wad, doom.wad, TNT and Plutonia:
 
 - Following, as a flat sprite: 24 maps for a minute each with no script error, and set tests of a door shut behind the
   player, a locked door with and without the key, a teleporter, a ledge and a lift.
-- The 3D body in the game: both marines seen standing (the picture above is the rig's own frame).
+- The 3D body in the game: both marines seen standing (the picture at the top is the rig's own frame).
 - Use on him: he took the order to stay.
 - The three orders by hand, given with the rig's left controller: stay, come along, and "go there" to a place he could
   not reach, which he refused.
 
-**Not tested:** a headset, a Quest's speed, any mod loaded beside it; how he looks walking and running in the game
-(drawn outside it only: `docs/body_drawn_0.png`); "go there" to a place he can reach.
+- His walk, a drop off a ledge after the player, the hand up and the nod, seen in the rig's frames:
+
+<p align="center"><img src="renders/walk_and_drop.png" alt="Seven frames from the rig: he walks toward the player, stands at a ledge, drops off it and walks on" width="760"></p>
+
+**Not tested:** a headset, a Quest's speed, any mod loaded beside it; the catch-up with no flash (it compiles; none
+was staged); "go there" to a place he can reach.
 
 - Single player only.
 

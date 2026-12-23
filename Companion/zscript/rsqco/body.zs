@@ -115,6 +115,8 @@ class RSQCO_Body play
 	Vector3 lastAt;
 	double air;                 // 0 on the floor, 1 off it
 	int spr;
+	bool snap;                  // the marine was put somewhere else this tic: every piece lands there, none glides
+	bool snapNow;
 
 	static RSQCO_Body Create(int k)
 	{
@@ -159,7 +161,7 @@ class RSQCO_Body play
 		a.pitch = pit;
 		a.roll = rol;
 		// a new piece, or the marine was put somewhere else: land there, do not streak across the map
-		bool jump = a.fresh || (mp - a.pos).Length() > 96.0;
+		bool jump = a.fresh || snapNow || (mp - a.pos).Length() > 96.0;
 		a.SetOrigin(mp, !jump);
 		a.fresh = false;
 		if (a.sprite != spr) a.sprite = spr;
@@ -174,7 +176,8 @@ class RSQCO_Body play
 		double hs = EYE * ps / RSQCO_C.EYEHEIGHT;               // the same for the hands, which are the first body's on both
 
 		// ---- how it moved since last tic
-		Vector3 moved = begun ? m.pos - lastAt : (0, 0, 0);
+		snapNow = snap; snap = false;
+		Vector3 moved = (begun && !snapNow) ? m.pos - lastAt : (0, 0, 0);
 		if (moved.Length() > 64.0) moved = (0, 0, 0);          // put somewhere else: that is not a stride
 		lastAt = m.pos;
 		double speed = moved.xy.Length();
@@ -245,8 +248,9 @@ class RSQCO_Body play
 			if (doing == 2 && sd == 1 && run < 0.2)
 			{
 				// waiting on a door or a lift, or told to stay: the left hand comes up, open
-				handAt = sh + (fw * 13.0 + lf * 2.0 - up * 6.0) * sc;
-				hpi = -55.0;
+				// (seen on the rig 06:50 at chest height: it read as a hand at the belt. Now at the shoulder, fingers up)
+				handAt = sh + (fw * 11.0 + lf * 3.0 - up * 1.0) * sc;
+				hpi = -72.0;
 				fingers = H_OPEN;
 			}
 

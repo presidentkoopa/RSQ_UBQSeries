@@ -90,7 +90,7 @@ def pose(kind, chestYaw, speed, phase, doing, air=0.0, headYaw=None, headPitch=0
         handAt = sh + (fw * (2.0 + 3.0 * run + sw * 7.0) + lf * (sign * (3.5 + air * 5.0)) - up * (21.0 - 5.0 * run - abs(sw) * 2.5 - air * 6.0)) * sc
         ha, hpi, hr = chestYaw, 80.0 - sw * 25.0 - run * 15.0, 0; fr = 3 if run > 0.5 else 1
         if doing == 2 and sd == 1 and run < 0.2:
-            handAt = sh + (fw * 13.0 + lf * 2.0 - up * 6.0) * sc; hpi = -55.0; fr = 0
+            handAt = sh + (fw * 11.0 + lf * 3.0 - up * 1.0) * sc; hpi = -72.0; fr = 0
         ax, ay, az = AxX(ha, hpi), AxY(ha, hpi, hr), AxZ(ha, hpi, hr)
         wr = M0["Wrist"][sd]; wrist = handAt + (ax * wr.x + ay * wr.y + az * wr.z) * hs
         hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45

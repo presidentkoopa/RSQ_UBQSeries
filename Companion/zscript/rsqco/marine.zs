@@ -323,21 +323,35 @@ class RSQCO_Marine : Actor
 		SetOrigin(c, false);
 	}
 
+	// Is a place inside what he is looking at? Half of a headset's view and a little over. (His eyes; walls are CheckSight's business.)
+	bool InHisView(Vector3 p)
+	{
+		if (leader == null) return false;
+		Vector2 d = p.xy - leader.pos.xy;
+		if (d.Length() < 1.0) return true;
+		return abs(DeltaAngle(leader.angle, atan2(d.y, d.x))) < 65.0;
+	}
+
 	// RUNG 5. It cannot fail.
+	// NOT SEEN WHERE IT CAN BE HELPED (the research's first change, 12_COMPANION_PRIOR_ART.md): PlaceNear tries behind him first, so
+	// he mostly arrives out of view, and then there is no fog and no flash: he is simply there when you turn. The fog is kept as
+	// an honest tell for the two cases that cannot be hidden: he vanishes while you watch him, or the only room is in front of you.
 	void CatchUp(String why)
 	{
 		if (leader == null) return;
 		Vector3 old = pos;
+		bool sawGo = InHisView(old) && CheckSight(leader);
 		PlaceNear(leader.pos, leader.angle);
 		if ((pos - old).Length() > 1.0)
 		{
-			SpawnTeleportFog(old, true, false);
-			SpawnTeleportFog(pos, false, false);
+			if (sawGo) SpawnTeleportFog(old, true, false);
+			if (InHisView(pos)) SpawnTeleportFog(pos, false, false);
+			if (body != null) body.snap = true;
 		}
 		vel = (0, 0, 0);
 		angle = AngleTo(leader);
 		nCatch++;
-		Say(String.Format("RUNG 5 %s", why));
+		Say(String.Format("RUNG 5 %s%s", why, InHisView(pos) ? " (in his view)" : " (unseen)"));
 		Settle();
 	}
 
@@ -445,6 +459,7 @@ class RSQCO_Marine : Actor
 				if (!PlaceAt(c)) PlaceNear(c, angle);
 				SpawnTeleportFog(old, true, false);
 				SpawnTeleportFog(pos, false, false);
+				if (body != null) body.snap = true;
 				vel = (0, 0, 0);
 				nJump++;
 				Say("JUMP after him");
