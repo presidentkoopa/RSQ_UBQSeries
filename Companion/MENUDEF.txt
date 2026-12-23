@@ -48,6 +48,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Fists", "rsqco_melee", "OnOff"
 	// tip: With RSQ Saber loaded: a monster that reaches him is cut with a saber in his left hand, lit for the cut and put out after it.
 	Option "His Blade", "rsqco_blade", "OnOff"
+	// tip: With RSQ Whip loaded: a monster a few steps off gets the holy chain cracked at it from his left hand. It staggers and is pushed back.
+	Option "His Whip", "rsqco_whip", "OnOff"
 	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.

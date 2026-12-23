@@ -81,6 +81,16 @@ HIS BLADE (zscript/rsqco/blade.zs)
       setting ubqs_damage is what a cut does, and its sounds are played by name (ubqs/on, ubqs/swing, ubqs/hit,
       ubqs/wall, ubqs/off). Nothing of RSQ Saber is in this pack; without it he has no blade.
 
+HIS WHIP (zscript/rsqco/whip.zs)
+  The arm is the Carnegie Mellon clip 79_34 above (a fishing cast: that database has no whip).
+  RSQ Whip (presidentkoopa; the chain, the morning star and the handle are RSQ Castlevania's, and where its sounds
+  came from is in its own CREDITS.txt and SNDINFO)
+      With it loaded: its own pieces are spawned by name (RSQWP_WhipHandle, RSQWP_WhipLink, RSQWP_WhipStar) and laid
+      as its chain.zs lays them; the crack is its forward lash (lash.zs: the reach, the damage, the push, the
+      flinch) and the thong runs out along the line by its own rule (chain.zs Fly, ported); its sounds are played by
+      name (rsqwp/whip/swish, rsqwp/whip/cracklight, rsqwp/hit). No picture, model or sound of RSQ Whip is in this
+      pack; without it he has no whip.
+
 HIS OUTFITS (models/rsqco/fit)
   Every outfit is one of the two bodies' own skins above, painted again by tools/outfits.py: the same pictures, the
   same credit. No other art is in them. The names and colours nod to Doom, Doom 64, and to games the owner's Forge2

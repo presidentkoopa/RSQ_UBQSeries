@@ -436,12 +436,14 @@ class RSQCO_Marine : Actor
 		body.Pose(self, wantYaw, foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
 		ShieldTick();           // his shield, with RSQ ShieldSaw loaded (shield.zs): after the pose, so it sits on this tic's hand
 		BladePose();                                            // the saber in his left hand, or put out (blade.zs)
+		WhipPose();                                             // the chain in his left hand, link by link, and the crack (whip.zs)
 	}
 
 	override void OnDestroy()
 	{
 		HookEnd("he is gone");
 		if (body != null) body.Drop();
+		WhipEnd();                                              // (its pieces are RSQ Whip's own and do not go by themselves)
 		Super.OnDestroy();
 	}
 
@@ -1466,6 +1468,7 @@ class RSQCO_Marine : Actor
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
 		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
 		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
+		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
