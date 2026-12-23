@@ -12,6 +12,7 @@ class RSQCO_Check2 : EventHandler
 {
 	int scene, t0;
 	Actor ma, mb, held;
+	Vector3 eyeWas;
 	class<Ammo> kind;
 	int per;
 
@@ -56,7 +57,12 @@ class RSQCO_Check2 : EventHandler
 				if (scene == 11) where = ck.Spot(-40, 70);
 				if (scene == 13) where = ck.Spot(-40, 70);
 				if (scene == 17) where = ck.Spot(-150, 0);
-				ck.Reset(m, pmo, where, scene != 11 && scene != 17);
+				if (scene == 21) where = ck.Spot(-80, -40);
+				if (scene == 22) where = ck.mid;
+				if (scene >= 23 && scene <= 25) where = ck.Spot(0, 95);
+				if (scene == 26) where = ck.Spot(-30, 95);
+				if (eyeWas.Length() > 1.0) { ck.eye = eyeWas; eyeWas = (0, 0, 0); }
+				ck.Reset(m, pmo, where, scene != 11 && scene != 17 && scene != 21);
 				m.hurtTic = 0;
 			}
 		}
@@ -144,6 +150,57 @@ class RSQCO_Check2 : EventHandler
 			if (k >= 20 && k <= 80) m.directOk = false;
 			if (k >= 15 && k % 10 == 0 && k < 220)
 				Console.Printf("CK 17 tic %d: he is %d from you, hook phase %d, hooks done %d, claws in the map %d, links %d", k, m.Distance2D(pmo), m.hookPhase, m.nHook, Count("RSQCO_Claw"), Count("RSQGR_Link"));
+		}
+		// ---- 21: the hook again, with him where the eye can see him (197 off, 24 degrees to its left)
+		if (scene == 21)
+		{
+			if (k == 20)
+			{
+				m.SetOrigin(ck.Spot(-80, -40), false);
+				m.vel = (0, 0, 0);
+				let g = RSQGR_Core.Get();
+				if (g != null) g.Event(0, "fire");
+				Console.Printf("CK 21 the grapple's record: your hook fired at tic %d", now);
+			}
+			if (k >= 20 && k <= 80) m.directOk = false;
+			if (k >= 15 && k % 5 == 0 && k < 80)
+				Console.Printf("CK 21 tic %d: he is %d from you, hook phase %d, hooks done %d, claws in the map %d, links %d", k, m.Distance2D(pmo), m.hookPhase, m.nHook, Count("RSQCO_Claw"), Count("RSQGR_Link"));
+		}
+		// ---- 22: THAT ONE on a pinky 45 units in front of the eye, to see the mark
+		if (scene == 22)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(60, 95), m, 6000, true); mb = ck.Put("Demon", ck.Spot(-120, 0), m, 6000, true); }
+			if (k == 40 && ma != null) m.ThatOne(ma);
+			if (k == 100) Console.Printf("CK 22 tic %d: his foe is the %s one, marks in the map %d", k, m.foe == ma ? "marked" : "other", Count("RSQCO_Mark"));
+		}
+		// ---- 23: the wait, 45 units from the eye (his wrist comes up at its tics 160 to 200); then a second wait, and a
+		// pinky is put in at 300: he has to drop it
+		if (scene == 23)
+		{
+			if (k == 10 || k == 240) { m.idStill = 415; m.idNext = 0; }
+			if (k == 300) ma = ck.Put("Demon", ck.Spot(130, 95), m, 900, false);
+			if ((k > 10 && k < 240 && k % 40 == 0) || (k >= 290 && k <= 340 && k % 5 == 0))
+				Console.Printf("CK 23 tic %d: idle on %d, move %s at %.0f, his foe %s, shots %d", k, m.idOn, ck.MoveName(m), m.body != null ? m.body.ShotAt() : 0, m.foe != null ? "yes" : "none", m.nShots);
+		}
+		// ---- 24: the wait; at 70 you are 130 units from where you stood: he has to drop it
+		if (scene == 24)
+		{
+			if (k == 10) { m.idStill = 415; m.idNext = 0; }
+			if (k == 70) { eyeWas = ck.eye; ck.eye = ck.eye + rv * 130.0; }
+			if (k >= 60 && k <= 110 && k % 5 == 0)
+				Console.Printf("CK 24 tic %d: idle on %d, move %s, you are %d from him", k, m.idOn, ck.MoveName(m), m.Distance2D(pmo));
+		}
+		// ---- 25: the blade, 45 units from the eye
+		if (scene == 25)
+		{
+			if (k == 5) ma = ck.Put("Demon", ck.Spot(120, 95), m, 900, false);
+			if (k > 5 && k % 35 == 0) Console.Printf("CK 25 tic %d: slashes %d, downward cuts %d, blade out %d; move %s", k, m.nSlash, m.nChop, m.sbOut, ck.MoveName(m));
+		}
+		// ---- 26: the whip, 45 units from the eye
+		if (scene == 26)
+		{
+			if (k == 5) ma = ck.Put("Demon", ck.Spot(65, 95), m, 6000, true);
+			if (k > 5 && k % 35 == 0) Console.Printf("CK 26 tic %d: cracks %d, whip out %d; move %s", k, m.nCrack, m.whOut, ck.MoveName(m));
 		}
 		// ---- 18: the first gun you carry that takes ammo is put in your hands, and you are left one pickup's worth
 		if (scene == 18)
