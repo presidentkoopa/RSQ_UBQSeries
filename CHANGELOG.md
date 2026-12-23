@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-22 The small ones (order item 17): Graveyard and Environment (rig-run on your doom2.wad, not headset tested)
+
+- **RSQ Graveyard.** Every stone looked up a test switch by name every tic, and it is never on. It reads its kept copy now.
+- **RSQ Environment.** The day's light looked at every sector of the map every 8th tic to pass over the closed ones. It keeps a list of the open-sky sectors now, made again when a sector opens or closes. On a big map that tic costs what its open sky costs. The same sectors get the same light. (Only the two changed scripts went into the shipped pack; the source folder also holds sky-shader files that belong to the experimental pack, and those stayed out.)
+- **RSQ Droplets: tried and NOT shipped.** With Brutal Doom's blood, every drop's flight is traced and thrown away unless it meets a wall (about 8 traces a hit on the rig). I wrote a test that skips the flights when no wall is in reach, with a proof copy: it never made a wrong skip, but it almost never found room to skip either: on two outdoor Doom 2 maps 20 and 1 of 289 places had no wall near. It would cost more than it saves. Taken back out. The real gain there is your call 1 (one spray a monster a tic, not one a pellet).
+- Not built, next to nothing: PlayLog's switch scope, Droplets' Babel question, the stones' settings once a second. Grapple's links as lighter objects need a look in the headset: a question for you later.
+
 ## 2026-12-22 RSQ Saber: the four unused picture sets are out (your yes in the order, item 16; rig-run on your doom2.wad, not headset tested)
 
 - Sets S (the old solid tube) and L, M, N (hilts with a stub of blade) were never drawn: the code has only ever asked for K (hilt) and G (glow) since 10-01. Out in one step: 6,720 picture files, 800 of 1,370 model blocks, three stub models. The pack went from 11.0 MB and about 10,500 files to 7.8 MB and 3,814; the game has 800 fewer model blocks to read at every start.

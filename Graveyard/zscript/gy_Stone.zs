@@ -476,7 +476,9 @@ class gy_Stone : Actor
     int want = 0;                                        // 0 none, 1 gold, 10..17 living blue, 20..27 living gold
     if (_cfgLiving) { want = (_kind == 2 ? 20 : 10) + clamp(int(livingPulse() * 8), 0, 7); }
     else if (_kind == 2) { want = 1; }
-    if (_cfgLiving && intCvar("gy_living_debug", 0) != 0 && (level.time % 10) == 0)
+    // (2026-12-22: the kept copy, read with the other settings every 17 to 29 tics, in place of a lookup by name in
+    // every stone every tic for a test switch that is never on)
+    if (_cfgLiving && _cfgDebugPop && (level.time % 10) == 0)
     {
       Color lc = lightColor();
       Console.Printf("RSQ Graveyard: living stone kind %d mode %d t%d pulse %.2f tint step %d light %d %d %d",

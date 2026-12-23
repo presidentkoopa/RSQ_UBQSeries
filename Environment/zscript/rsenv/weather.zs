@@ -624,7 +624,13 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		for (int j = 0; j < 64 && n > 0; j++)           // a sky that ACS changes is picked up within n/64 x 8 tics
 		{
 			refresh = (refresh + 1) % n;
-			secKind[refresh] = KindOf(level.Sectors[refresh]);
+			int kindNow = KindOf(level.Sectors[refresh]);
+			if (kindNow != secKind[refresh])
+			{
+				secKind[refresh] = kindNow;
+				let dk = RSEnv_DayKeeper.Get();
+				if (dk) dk.openFor = -1;     // the day's light keeps a list of the open sectors (day.zs OpenList): made again
+			}
 		}
 		camOut = n > 0 && secKind[cam.CurSector.Index()] != 0;
 		if (!def) return;

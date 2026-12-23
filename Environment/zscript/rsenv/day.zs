@@ -58,15 +58,32 @@ class RSEnv_DayKeeper : EventHandler
 
 	// the open rooms' light LEVEL times the daylight (only when no Glow In The Dark is loaded to do it); a level someone
 	// else changed since we wrote it is theirs (a map's light special)
+	// THE OPEN SECTORS, KEPT (2026-12-22; design/codereads/Environment.md step 3): Levels and Apply looked at every sector
+	// of the map every 8th tic to pass over the closed ones. Their numbers are kept in a list, made again when the count
+	// changes, when weather.zs finds a sector's kind changed, and every 64th call (about 15 seconds), so a big map costs what its open sky costs. The same sectors get
+	// the same values; only the order they are visited in differs.
+	transient Array<int> openIdx;
+	transient int openFor, openAge;
+	void OpenList(Array<int> secKind)
+	{
+		int n = min(secKind.Size(), level.Sectors.Size());
+		if (openFor == n && ++openAge < 64) return;
+		openFor = n; openAge = 0;
+		openIdx.Clear();
+		for (int i = 0; i < n; i++) if (secKind[i] != 0) openIdx.Push(i);
+	}
+
 	void Levels(Array<int> secKind, double f)
 	{
 		if (!have) Capture();
 		if (f == lvlNow) return;
 		lvlNow = f;
 		int n = min(lvl.Size(), level.Sectors.Size());
-		for (int i = 0; i < n; i++)
+		OpenList(secKind);
+		for (int k = openIdx.Size() - 1; k >= 0; k--)
 		{
-			if (i >= secKind.Size() || secKind[i] == 0) continue;
+			int i = openIdx[k];
+			if (i >= n) continue;
 			Sector s = level.Sectors[i];
 			if (s.lightlevel != lastLvl[i]) lvl[i] = s.lightlevel;
 			int v = f >= 1.0 ? lvl[i] : max(24, int(lvl[i] * f));
@@ -81,9 +98,11 @@ class RSEnv_DayKeeper : EventHandler
 		if (!have) Capture();
 		int n = min(col.Size(), level.Sectors.Size());
 		int sn = int(clamp(snowAmt, 0.0, 1.0) * 88);
-		for (int i = 0; i < n; i++)
+		OpenList(secKind);
+		for (int k = openIdx.Size() - 1; k >= 0; k--)
 		{
-			if (i >= secKind.Size() || secKind[i] == 0) continue;
+			int i = openIdx[k];
+			if (i >= n) continue;
 			Sector s = level.Sectors[i];
 			int cc = s.ColorMap.LightColor;
 			if (cc != lastCol[i]) { col[i] = cc; des[i] = s.ColorMap.Desaturation; }
