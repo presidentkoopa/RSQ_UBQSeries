@@ -21,7 +21,7 @@ Status words: DONE (built, checked on the rig, pushed) · PART (what is and is n
 | A5 | He picks the gun for the job (distance, what it is, what he has rounds for) | |
 | A6 | Attachments shown on his gun and counted (quiet, spread, long) | |
 | A7 | His guns level and take upgrades the way yours do (read Gun Bonsai VR first) | |
-| A8 | He reloads by hand (his word, 14:08: "make sur ehe reloads by hand too"): the left hand takes the magazine out, goes to his belt, seats a fresh one; shells into a shotgun's port; the open breech of the double | NEXT |
+| A8 | He reloads by hand (his word, 14:08: "make sur ehe reloads by hand too"): the left hand takes the magazine out, goes to his belt, seats a fresh one; shells into a shotgun's port; the open breech of the double | DONE 14:20. Rig, by numbers: pistol, the hand leaves the gun, is 20 units off and at his belt at the middle of the 46 tics, holding the magazine, and is back at the end; shotgun, three trips belt to port in 102 tics. In pictures (`renders/reload_pistol_and_super.png`): the double's barrels drop open and shut. NOT judged for looks: too small on the rig to see his fingers |
 
 ## B. A fighter with his own style
 | # | Item | Status |

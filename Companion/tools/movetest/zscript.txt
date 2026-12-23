@@ -150,6 +150,21 @@ class RSQCO_MoveTest : EventHandler
 			if (t == 170 && m.body.gun != null && m.body.gun.reload > 0) m.body.Reloading(m.body.gun.reload);
 			if (t == 60 && m.body.gun != null) Console.Printf("RSQCO MT gun %s hold %d pieces %d", m.body.gun.title, m.body.Hold(), m.body.gpc.Size());
 		}
+		// mode 15: THE RELOAD. As mode 14, and he reloads at tic 80 and again as soon as each reload is over.
+		if (cm.GetInt() == 15 && m.body != null)
+		{
+			double toEye = atan2(-vf.y, -vf.x);
+			m.body.testFace = true; m.body.testFaceYaw = toEye + 35.0;
+			m.testAim = t >= 40; m.testAimYaw = toEye + 55.0;
+			if (m.body.rlOn && t % 4 == 0 && m.body.part[RSQCO_Body.P_HAND_L] != null && m.body.part[RSQCO_Body.P_TORSO] != null)
+			{
+				double ps = level.pixelstretch;
+				Vector3 w = (m.body.rlWrist.x, m.body.rlWrist.y, m.body.rlWrist.z / ps);
+				Vector3 hp = m.body.part[RSQCO_Body.P_HAND_L].pos;
+				Console.Printf("RSQCO MT reload %.2f: his left hand is %.1f from where it is sent, %.1f under his neck, %.1f from the muzzle, holding %d", 1.0 - double(m.body.loadTics) / m.body.loadLen, (hp - w).Length(), m.body.part[RSQCO_Body.P_TORSO].pos.z - hp.z, (hp - m.body.muzzle).Length(), m.body.rlGrip);
+			}
+			if (t >= 80 && m.body.loadTics <= 0 && m.body.gun != null && m.body.gun.reload > 0 && (t - 80) % 8 == 0) { m.body.Reloading(m.body.gun.reload); Console.Printf("RSQCO MT reload begins tic %d, %d tics", t, m.body.gun.reload); }
+		}
 		// mode 12: he stands facing the eye in whatever he has on (one picture of one outfit)
 		if (cm.GetInt() == 12 && m.body != null) { m.body.testFace = true; m.body.testFaceYaw = atan2(-vf.y, -vf.x); }
 		if (cm.GetInt() == 11 && m.body != null)

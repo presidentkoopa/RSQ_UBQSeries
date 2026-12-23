@@ -285,6 +285,12 @@ class RSQCO_Body play
 		gunWas = null;
 	}
 
+	// from a to b as t goes from t0 to t1, starting and stopping gently
+	static double Ease(double x) { x = clamp(x, 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
+	static Vector3 Seg(Vector3 a, Vector3 b, double t, double t0, double t1) { return a + (b - a) * Ease((t - t0) / (t1 - t0)); }
+	bool rlOn, rlGrip;          // reloading: his left hand is off the gun, at rlWrist; rlGrip: it holds something
+	Vector3 rlWrist;
+
 	// one piece of the gun, put where it is this tic
 	private void GunPiece(Actor m, int k, Vector3 vis, double ang, double pit, double rol, double gs, double ps, bool shown)
 	{
@@ -674,7 +680,70 @@ class RSQCO_Body play
 				if (cycleLen >= 22) { if (cycleTics < 14) cyc = sin(cycleTics / 14.0 * 180.0); }     // a pump: back and forward again, after the kick
 				else cyc = sin((cycleTics + 0.5) / cycleLen * 180.0);
 			}
-			if (loadTics > 0) { loadTics--; double t = 1.0 - double(loadTics) / loadLen; loadPart = clamp(min(t, 1.0 - t) * 4.0, 0.0, 1.0); }       // out, held, back
+			// HE RELOADS BY HAND (owner 14:08: "make sur ehe reloads by hand too"). His left hand leaves its grip and does the work;
+			// the right holds the gun. Which work, by what the gun has:
+			//   a magazine piece   to the magazine, out with it along its own way, down to his belt, back with a fresh one, in
+			//   barrels on a pin   they drop open; to his belt for shells; to the breech; they shut
+			//   neither            from his belt to the loading port (the gun's "mag" mount), one trip for every two rounds it
+			//                      holds, three at most
+			// lt runs 0 to 1 over the gun's own reload time. WHERE HIS BELT IS AND THE SHARE OF THE TIME EACH PART TAKES ARE THIS LANE'S.
+			double lt = -1;
+			if (loadTics > 0) { loadTics--; lt = 1.0 - double(loadTics) / loadLen; }
+			rlOn = false;
+			Vector3 magOff = (0, 0, 0);
+			bool magShown = true;
+			if (lt >= 0)
+			{
+				int magK = -1, hingeK = -1;
+				for (int k = 0; k < gun.pieces.Size(); k++)
+				{
+					if (gun.pieces[k].move == RSQCO_GunBit.M_MAG) magK = k;
+					else if (gun.pieces[k].move == RSQCO_GunBit.M_HINGE) hingeK = k;
+				}
+				Vector3 portC = (gun.off.x * 0.4, 0, -4.0);
+				bool found = false;
+				for (int k = 0; k < gun.mounts.Size(); k++) if (gun.mounts[k].place == "mag") { portC = gun.mounts[k].at; found = true; }
+				if (!found && gun.shot == RSQCO_Gun.S_MISSILE) portC = (-8.0, 0, 0);
+				if (hingeK >= 0) portC = (gun.pieces[hingeK].b - 9.0, 0, 1.0);          // the breech, behind the pin
+				Vector3 grip = gAt + (gx * gun.off.x + gy * gun.off.y + gz * gun.off.z) * gs;
+				Vector3 port = gAt + (gx * portC.x + gy * portC.y + gz * (portC.z - 6.0)) * gs;      // his wrist is under what his fingers hold
+				Vector3 belt = neck + (tx * 4.0 + ty * 6.5 + tz * (-17.0)) * sc;
+				rlOn = true; rlGrip = false;
+				if (magK >= 0)
+				{
+					let mg = gun.pieces[magK];
+					Vector3 pull = port + (gx * mg.a + gy * mg.b + gz * mg.c) * (10.0 * gs);
+					if (lt < 0.18) rlWrist = Seg(grip, port, lt, 0.0, 0.18);
+					else if (lt < 0.30) rlWrist = Seg(port, pull, lt, 0.18, 0.30);
+					else if (lt < 0.48) rlWrist = Seg(pull, belt, lt, 0.30, 0.48);
+					else if (lt < 0.58) rlWrist = belt;
+					else if (lt < 0.76) rlWrist = Seg(belt, pull, lt, 0.58, 0.76);
+					else if (lt < 0.88) rlWrist = Seg(pull, port, lt, 0.76, 0.88);
+					else rlWrist = Seg(port, grip, lt, 0.88, 1.0);
+					if (lt >= 0.18 && lt < 0.88) { magOff = rlWrist - port; rlGrip = true; }
+					magShown = !(lt > 0.44 && lt < 0.60);                                 // the old one is put away, the new one taken
+				}
+				else if (hingeK >= 0)
+				{
+					loadPart = lt < 0.06 ? 0 : lt < 0.2 ? Ease((lt - 0.06) / 0.14) : lt < 0.84 ? 1.0 : lt < 0.97 ? 1.0 - Ease((lt - 0.84) / 0.13) : 0;
+					if (lt < 0.32) rlWrist = Seg(grip, belt, lt, 0.05, 0.32);
+					else if (lt < 0.44) rlWrist = belt;
+					else if (lt < 0.68) rlWrist = Seg(belt, port, lt, 0.44, 0.68);
+					else if (lt < 0.80) rlWrist = port;
+					else rlWrist = Seg(port, grip, lt, 0.80, 1.0);
+					rlGrip = lt > 0.36 && lt < 0.74;
+				}
+				else
+				{
+					int trips = gun.shot == RSQCO_Gun.S_MISSILE ? 1 : clamp(gun.mag / 2, 1, 3);
+					double u = clamp((lt - 0.1) / 0.8, 0.0, 0.9999) * trips;
+					double f = u - floor(u);
+					rlWrist = f < 0.45 ? Seg(port, belt, f, 0.0, 0.45) : f < 0.9 ? Seg(belt, port, f, 0.45, 0.9) : port;
+					if (lt < 0.1) rlWrist = Seg(grip, port, lt, 0.0, 0.1);
+					else if (lt > 0.9) rlWrist = Seg(port, grip, lt, 0.9, 1.0);
+					rlGrip = f > 0.4 && f < 0.92;
+				}
+			}
 			if (spinRate > 0.01) { spinRate *= 0.9; } else spinRate = 0;
 			bool flash = flashTics > 0;
 			if (flash) flashTics--;
@@ -699,7 +768,7 @@ class RSQCO_Body play
 					Vector3 sz = RSQCO_M.AxZ(pa, pp, pr);
 					at += (gz - sz) * (pc.b * gs);
 				}
-				else if (pc.move == RSQCO_GunBit.M_MAG) { at += (gx * pc.a + gy * pc.b + gz * pc.c) * (14.0 * loadPart * gs); shown = loadPart < 0.98; }
+				else if (pc.move == RSQCO_GunBit.M_MAG) { at += magOff; shown = magShown; }
 				else if (pc.move == RSQCO_GunBit.M_FLASH) shown = flash;
 				GunPiece(m, k, at, pa, pp, pr, gs, ps, shown);
 				if (pc.move == RSQCO_GunBit.M_FLASH && gpc[k] != null && flash) gpc[k].frame = flashTics % 3;
@@ -739,7 +808,8 @@ class RSQCO_Body play
 					// where the gun has his other wrist (its `off`), going with the pump if it rides one. Under a long gun the
 					// hand comes up from below: its forearm's way is the gun's up. On a pistol it lies along the gun, as the right.
 					wrist = gAt + (gx * (gun.off.x - slideBack) + gy * gun.off.y + gz * gun.off.z) * gs;
-					if (hold == H_PISTOL) { ax = gx; ay = gy; az = gz; }
+					if (rlOn) { wrist = rlWrist; fingers = rlGrip ? H_GRIP : H_RELAX; }      // reloading: it is doing the work (above)
+					if (hold == H_PISTOL && !rlOn) { ax = gx; ay = gy; az = gz; }
 					else { ax = gz; ay = -gy; az = gx; }
 					[ha, hpi, hr] = RSQCO_M.AxesToEuler(ax, ay, lhHas, lhA, lhP, lhR);
 					lhA = ha; lhP = hpi; lhR = hr; lhHas = true;
