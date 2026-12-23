@@ -37,6 +37,7 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | Gadgets in Levels | On | Monsters sometimes leave a gadget, and a few lie next to each map's items |
 | Drop Chance | 1.0 (0 to 25) | How often, in a hundred |
 | Start With One of Each | Off | One of each in your pockets on every map |
+| Load Gadgets Early | On | Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out |
 | Who Comes | The Other One | Who the beacon calls |
 | His Kills Are Yours | On | The marine's kills score for you |
 | Kills to Recharge | 15 (1 to 50) | After he dies, this many monsters must die before the beacon works again |

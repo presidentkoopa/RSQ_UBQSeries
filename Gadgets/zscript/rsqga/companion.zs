@@ -408,7 +408,9 @@ class RSQGA_Companion : Actor
 		else if (lost >= 900) { lost = 0; Rejoin(p); if (jumped) return; }
 		bossWas = p.pos;
 
-		if (((now + seed) & 7) < 4 || !foe) Pick(p);
+		// (owner 2026-12-23: "Yes") with nobody to shoot and no fight in the last two seconds he looks round every 8 tics, as he does with a target; it
+		// was every 4. In a fight, between two targets, it is every 4 as before.
+		if (((now + seed) & 7) < 4 || (!foe && now <= foeTic + 70)) Pick(p);
 		// slowly better: to the half while there is a fight, to the whole when it is over
 		if (now > hurtTic + 175 && health < (foe ? full / 2 : full) && ++regen >= (foe ? 8 : 5)) { regen = 0; health++; }
 

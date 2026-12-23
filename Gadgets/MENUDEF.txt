@@ -31,6 +31,8 @@ OptionMenu "RSQGA_Options"
 	Slider "Drop Chance", "rsqga_drop_chance", 0.0, 25.0, 0.5, 1
 	// tip: One of each in your pockets on every map.
 	Option "Start With One of Each", "rsqga_start", "OnOff"
+	// tip: Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out.
+	Option "Load Gadgets Early", "rsqga_load_early", "OnOff"
 	StaticText " "
 	StaticText "Beacon", "Gold"
 	// tip: Who the beacon calls. The Other One: the marine you are not.

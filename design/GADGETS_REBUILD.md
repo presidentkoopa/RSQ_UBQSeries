@@ -14,7 +14,12 @@ His words: "consider a complete and total rebuild not just for performance, but 
 | Teleporter | "Throw and jump, and two pads" | WRITTEN, NOT BUILT, NOT RUN: two pads; a short pull (under 9 tics, my number) jumps to the newest, also in the air; a long pull or a swing puts the second out; two at rest are a door for players, monsters and missiles |
 | Sentry heat | "2 in 3 go for the sentry" | WRITTEN, NOT BUILT, NOT RUN |
 | Heads in the fist | "there is a fun idea in here somewhere i don't want to say no to this but i don't like that sopecific thing" | NOT WRITTEN. Parked. Offered four other takes on a card (man the sentry, shoulder turret, stick it anywhere, give it to the marine); his answer: "nothign for now". Do not bring it up again unasked |
-| The pairings, the words and marks, speed (the code read's steps), the attack events | not asked yet | NOT STARTED: each comes to him as a card first |
+| Speed: the code read's steps 1 to 4 and faults 2, 3, 6, 7, 8 | inside his pick | WRITTEN, NOT BUILT, NOT RUN |
+| Pictures | "Small things small, sentry both ways" | The mite, mine, ball, pad and remote pictures are 512 now (`Gadgets/tools/small.py`; the full-size ones are kept in `Gadgets/tools/skins_full/`). THE SENTRY BOTH WAYS IS OWED: two packs for him to compare (`small.py --sentry 1024` for the light one) when he allows packs to be built |
+| Load early | "Yes" | WRITTEN, NOT BUILT, NOT RUN: `rsqga_load_early`, on, menu row "Load Gadgets Early" |
+| The marine's rifle | "No" | Left as it is. (The two rifle files are still one file twice: not touched) |
+| The marine looks half as often with no target | "Yes" | WRITTEN, NOT BUILT, NOT RUN |
+| The pairings, the words and marks, the attack events | not asked yet | NOT STARTED: each comes to him as a card first |
 
 Nothing below has been tried in the headset. Where I say a thing would feel a certain way, that is a guess until you have held it.
 

@@ -279,6 +279,54 @@ class RSQGA_Handler : EventHandler
 	private transient double spotYaw[2];
 
 	private void Send(String what, int a = 0, int b = 0, int c = 0) { EventHandler.SendNetworkEvent(what, a, b, c); }
+
+	// ---- LOADED EARLY (owner 2026-12-23: "Yes"; rsqga_load_early, on) ------------------------------------------------------------------------------
+	// The big pictures of what this machine's player carries are each drawn once, one a frame, as a dot in the screen's corner: the video card has them
+	// then, and not at the first sight of the thing in a fight (the engine loads a picture when it is first drawn, and before a map only with its own
+	// Precache setting on and only for what stands in the map: src/rendering/hwrenderer/hw_precache.cpp:151-177, :269). Looked for once a second, so a
+	// tool just picked up follows. A new map and a loaded game start again (the engine drops what the map before did not use).
+	static const String SKINS[] = { "case", "sentry", "sentry_missile", "sentry_flame", "sentry_shock", "disc", "remote", "shield", "mine", "pad", "swarmer", "mite", "beacon", "companion_rifle", "companion_slayer", "companion_doomguy" };
+	private transient ui int skinsDone, skinsWant, skinsLookAt;
+	private ui int SkinBits(Name n)
+	{
+		if (n == 'RSQGA_SentryGun' || n == 'RSQGA_HeadGun') return 0x3;
+		if (n == 'RSQGA_HeadMissile') return 0x7;
+		if (n == 'RSQGA_HeadFlame') return 0xB;
+		if (n == 'RSQGA_HeadShock') return 0x13;
+		if (n == 'RSQGA_Decoy') return 0x60;
+		if (n == 'RSQGA_Shield') return 0x80;
+		if (n == 'RSQGA_Mine') return 0x100;
+		if (n == 'RSQGA_Teleporter') return 0x240;
+		if (n == 'RSQGA_Emergency') return 0x40;
+		if (n == 'RSQGA_Swarmers') return 0xC00;
+		if (n == 'RSQGA_Beacon') return 0xF000;
+		return 0;
+	}
+	override void RenderOverlay(RenderEvent e)
+	{
+		int now = level.maptime;
+		if (skinsWant == skinsDone && now < skinsLookAt && now + 70 > skinsLookAt) return;
+		if (now >= skinsLookAt || now + 70 <= skinsLookAt)
+		{
+			skinsLookAt = now + 35;
+			if (consoleplayer < 0 || consoleplayer >= MAXPLAYERS || !playeringame[consoleplayer] || !players[consoleplayer].mo) return;
+			let cv = RSQGA_CvKeep.Get('rsqga_load_early', players[consoleplayer]);
+			if (cv && !cv.GetBool()) { skinsWant = skinsDone; return; }
+			int w = 0;
+			for (Inventory i = players[consoleplayer].mo.Inv; i; i = i.Inv) if (i is "RSQGA_Tool") w |= SkinBits(i.GetClassName());
+			skinsWant = skinsDone | w;
+		}
+		int todo = skinsWant & ~skinsDone;
+		if (todo == 0) return;
+		for (int k = 0; k < SKINS.Size(); k++)
+		{
+			if (!(todo & (1 << k))) continue;
+			skinsDone |= 1 << k;
+			TextureID t = TexMan.CheckForTexture("models/rsqga/" .. SKINS[k] .. ".png", TexMan.Type_Any);
+			if (t.IsValid()) Screen.DrawTexture(t, false, 0, 0, DTA_DestWidth, 1, DTA_DestHeight, 1, DTA_Alpha, 0.02);
+			break;		// one a frame
+		}
+	}
 	private void Hide(int h) { if (ghost[h]) ghost[h].Destroy(); aiming[h] = false; }
 
 	private void Local(PlayerPawn pmo)

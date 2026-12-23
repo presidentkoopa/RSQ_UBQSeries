@@ -707,3 +707,11 @@ LESSON: the first try at these cards used "ghost", a word from the code he had n
    STEP 4 (decoy.zs): Lure lists, Ask draws the sight lines over the next eight tics (askPer = the list / 8, 4 at least). Who is asked and what he is told is the same; a monster turns to the decoy up to eight tics later than before.
    FAULTS: 2 and 3 (hand.zs Put: a head set on a carried sentry's tripod keeps that sentry's health; the head it wore lies at his feet when his pockets are full of it), 6 (sentry.zs Die: the wreck is not solid), 7 (the keepers, above), 8 (Calm, above).
    STILL FOR HIS CARDS: the code read's seven calls and the trace above.
+
+## 2026-12-23 09:12 UTC  RSQ GADGETS: FOUR CARDS ANSWERED, WRITTEN, NOT BUILT, NOT RUN
+
+His answers: Pictures "Small things small, sentry both ways"; Load early "Yes"; Rifle "No"; Marine "Yes".
+   1. PICTURES: Gadgets/tools/small.py (new) wrote mite, mine, swarmer, pad and remote at 512 (were 2048; 20.5 MB of pictures -> 1.9 MB); the full-size ones are in Gadgets/tools/skins_full/ (not packed). 512 is MY number. OWED: the sentry both ways = two packs for him (small.py --sentry 1024 makes the light one); not made, packs are not to be built yet.
+   2. LOAD EARLY (hand.zs RSQGA_Handler.RenderOverlay, CVARINFO rsqga_load_early = true, MENUDEF "Load Gadgets Early", tips regenerated, README row by hand: this README has no generated blocks): the big pictures of what this machine's player carries are each drawn once as a dot, one a frame. NOT KNOWN: whether a picture drawn flat is the same one on the card as the model's (it should be while texture upscaling is off, the default), so whether the hitch is gone is for a run.
+   3. RIFLE: "No". Nothing touched.
+   4. MARINE (companion.zs Think): Pick every 8 tics with no target and no fight in the last 70 tics; every 4 between targets in a fight, as before.
