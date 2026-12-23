@@ -340,7 +340,8 @@ def build(folder, spec, out):
         else:
             loop = 1 if kind == "loop" else 0
             t, dist = still(c, lo, hi, loop)
-            print("%-10s %s  %.2f to %.2f s, %d tics, %.2f legs" % (name, clip, lo, hi, len(t), dist))
+            if kind == "oncem": t = mirror(t)              # the same one-off the other way round: his left arm does what the filmed man's right did
+            print("%-10s %s  %.2f to %.2f s, %d tics, %.2f legs%s" % (name, clip, lo, hi, len(t), dist, " (mirrored)" if kind == "oncem" else ""))
         t = fix_units(t, bias)
         lines.append("clip %s %d %d %.4f %s" % (name, len(t), loop, dist, clip))
         for row in t: lines.append(" ".join(("%.3f" % v).rstrip("0").rstrip(".") if abs(v) >= 0.0005 else "0" for v in row))
