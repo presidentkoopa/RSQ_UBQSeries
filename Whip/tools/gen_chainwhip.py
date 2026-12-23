@@ -16,7 +16,9 @@ NOT redrawn: every triangle and every picture is the one made there. This tool o
   * COPIES the chain piece and the morning star as they are: rsqwp_chain.md3, rsqwp_star.md3.
   * SIZES the pictures the way Castlevania's own light pack does (vr/pack.py smaller(): from a 4096 sheet to --res, by
     area), the size the owner wore on 2026-12-22 (vr/WORN.md: "the 1K textures"): rsqwp_chandle.png and its glow map
-    rsqwp_chandle_b.png (whip1.png, whip1_b.png), rsqwp_chain.png (chain.png), rsqwp_star.png (star.png).
+    rsqwp_chandle_b.png (whip0.png, whip0_b.png: the handle's calm look, the one Castlevania shows on the leather whip and
+    on the chain, its subweapons.zs: frame 1, whip1.png, is the holy whip's handle awake), rsqwp_chain.png (chain.png),
+    rsqwp_star.png (star.png).
     --res 4096 copies them untouched.
 Left there: the leather form, the chain awake and red (its third level), the wrist loop that swings from the pommel
 (whip_loop.md3: its swing is that mod's dangle.zs), Simon's hand."""
@@ -149,7 +151,7 @@ def main():
 
     # 4. the pictures
     print('pictures at %d:' % res)
-    for src, out in (('whip1.png', 'rsqwp_chandle.png'), ('whip1_b.png', 'rsqwp_chandle_b.png'), ('chain.png', 'rsqwp_chain.png'), ('star.png', 'rsqwp_star.png')):
+    for src, out in (('whip0.png', 'rsqwp_chandle.png'), ('whip0_b.png', 'rsqwp_chandle_b.png'), ('chain.png', 'rsqwp_chain.png'), ('star.png', 'rsqwp_star.png')):
         picture(os.path.join(M, src), os.path.join(OUT, out), res)
 
 
