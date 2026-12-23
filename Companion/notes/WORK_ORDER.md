@@ -30,17 +30,17 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 | B2 | Reaction time and a head that turns at a human rate | CODED 14:31, branch `companion-reaction`, NOT TESTED |
 | B3 | Personalities as a file of numbers: Rookie, Veteran, Maniac, Guardian; a menu row | |
 | B4 | Tandems with the series: a launched monster, a headlocked monster, a kicked monster | |
-| B5 | His own melee: a rifle butt when a monster is on him | |
+| B5 | His own melee: a rifle butt when a monster is on him | CODED 14:40, branch `companion-rifle-butt`, NOT TESTED |
 | B6 | He starts slow motion for both when he dives from a rocket (SlowMo's "start") | |
 
 ## C. A partner you trust
 | # | Item | Status |
 |---|---|---|
 | C1 | A laser on his gun in his own colour | CODED 14:36, branch `companion-laser`, NOT TESTED |
-| C2 | Your LaserSight beam is how you point for him | |
+| C2 | Your LaserSight beam is how you point for him | CODED 14:44 as an order item, THAT ONE, branch `companion-that-one`, NOT TESTED. (GO WHERE I POINT already reads your gun hand's line, which is the beam's) |
 | C3 | He hands you a magazine, a medkit or a grenade when you are low | |
 | C4 | Barks (needs sounds made; the rig is deaf, so his ears) | |
-| C5 | Down: he drags himself toward you and holds a hand up | |
+| C5 | Down: he drags himself toward you and holds a hand up | CODED 14:48, branch `companion-down-crawl`, NOT TESTED |
 
 ## D. Someone who is there between fights
 | # | Item | Status |
