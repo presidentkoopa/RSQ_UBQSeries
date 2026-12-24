@@ -85,6 +85,7 @@ RSTIP_RSQCO_Options_HisGuns_V = "0";
 RSTIP_RSQCO_Options_HisGunsLevel = "With RSQ Gun Bonsai VR: each gun of his earns XP for what he hits and levels as yours do. Its level-up waits for you; the info key opens his cards after your own.";
 RSTIP_RSQCO_Options_HisGunsLevel_D = "On";
 RSTIP_RSQCO_Options_HisGunsLevel_V = "1";
+RSTIP_RSQCO_Options_ShowHisGunsAndLevels = "Every gun he has fought with, its level and its upgrades, and the card to pick when one has a level waiting. In the game: Use on him twice.";
 RSTIP_RSQCO_Options_HisLevelsCountForYou = "On: each level a gun of his gains also counts toward your own level in Gun Bonsai, as your guns' levels do. Off: his levels are his alone.";
 RSTIP_RSQCO_Options_HisLevelsCountForYou_D = "Off";
 RSTIP_RSQCO_Options_HisLevelsCountForYou_V = "0";

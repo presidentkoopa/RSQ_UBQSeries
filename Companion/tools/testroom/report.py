@@ -51,6 +51,7 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   67: ('a hand on his shoulder',         lambda L: any(re.search(r'held 1, .*shots 0', l) for l in L) and any(re.search(r'held 0, times 1', l) for l in L)),
   68: ('he checks his gun',              lambda L: (most(L, r'checks (\d+)') or 0) > 0 and all(m.group(1) == m.group(2) for l in L for m in [re.search(r'in the gun (-?\d+) \(were (-?\d+)\)', l)] if m)),
   69: ('your gun gains nothing from him', lambda L: any('ROOM 69 tic' in l for l in L) and all(m.group(1) == m.group(3) and m.group(2) == m.group(4) for l in L for m in [re.search(r'level (-?\d+) xp (-?\d+) \(were (-?\d+) and (-?\d+)\)', l)] if m)),
+  71: ('his screen: Use twice',         lambda L: any('opened 1 times; staying 1' in l for l in L) and any('is OFF' in l for l in L)),
   59: ('the Wheel: his ring',            lambda L: any('into slot' in l and 'RSQCO_Cmd' in l and 'RSQGA_' not in l for l in L)),
   60: ('the Wheel: the gadget ring',     lambda L: any('into slot' in l and 'RSQGA_' in l and 'RSQCO_Cmd' not in l for l in L)),
 }

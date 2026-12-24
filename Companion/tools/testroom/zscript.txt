@@ -63,6 +63,16 @@ class RSQCO_Room : EventHandler
 		if (u != null) u.OnActivate(st, info);
 	}
 
+	String ShotgunFirst(RSQCO_Marine m, PlayerPawn pmo)
+	{
+		let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
+		if (st == null || m.hand == null || m.hand.guns == null || m.hand.guns.guns.Size() < 3) return "?";
+		Weapon w = m.LevelObject(m.hand.guns.guns[2]);
+		TFLV_WeaponInfo info = w != null ? st.RsqFriendInfoFor(w, "The marine") : null;
+		if (info == null || info.upgrades.upgrades.Size() == 0) return "none";
+		return String.Format("%s, level %d", info.upgrades.upgrades[0].enabled ? "on" : "OFF", info.upgrades.upgrades[0].level);
+	}
+
 	bool HasBar(Actor who)
 	{
 		let th = RSQTHP_Handler.Get();
@@ -172,7 +182,7 @@ class RSQCO_Room : EventHandler
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if ((scene < 50 || scene > 70) && scene != 41) return;
+		if ((scene < 50 || scene > 71) && scene != 41) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100 && scene != 54) m.health = 100;
 		RSQCO_Gun g = m.Gun();
@@ -416,6 +426,30 @@ class RSQCO_Room : EventHandler
 			}
 			if (k > 5 && k % 180 == 0) for (int i = 0; i < strayBy.Size(); i++) Console.Printf("ROOM 69 STRAY %s: %d hits, %d damage", strayBy[i], strayN[i], strayDmg[i]);
 			if (k > 5 && k % 60 == 0) Console.Printf("ROOM %d tic %d: his %s; most of his in the air %d; YOUR gun: level %d xp %d (were %d and %d); his level %d", scene, k, gun, seenFly, lv, xp, base0, base1, m.lvLevel);
+		}
+		// ---- 71: HIS SCREEN. Three of his guns are given levels; he stands within your reach; the console presses Use twice, then
+		// walks the screen. Seen in the pictures; here: that the order was taken back and the screen was opened
+		if (scene == 71)
+		{
+			if (k == 5)
+			{
+				m.SetOrigin((0, -552, 0), false); m.staying = true; m.sent = false; m.post = m.pos;
+				let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
+				for (int i = 1; i < 6 && m.hand != null && m.hand.guns != null && i < m.hand.guns.guns.Size(); i++)
+				{
+					Weapon w = m.LevelObject(m.hand.guns.guns[i]);
+					TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+					if (info == null) continue;
+					info.level = i; info.XP = i == 3 ? info.maxXP + 1 : info.maxXP * 0.15 * i;
+					AddUp(st, info, "TFLV_Upgrade_ExplosiveShots", i); AddUp(st, info, "TFLV_Upgrade_RapidFire", 1);
+					if (i > 1) AddUp(st, info, "TFLV_Upgrade_IncendiaryShots", 2);
+				}
+				base0 = m.nScreen;
+			}
+			// Use, twice, 8 tics apart, as the engine calls it (p_map.cpp P_UseTraverse). The console's +use for 3 tics is lost when a frame
+			// takes longer than that (launch room23: 9 tics a frame at 800 pixels). That a real Use reaches him was seen on 12-23.
+			if (k == 30 || k == 38) { bool did = m.Used(pmo); Console.Printf("ROOM 71 tic %d: Use on him: %d; staying %d", k, did, m.staying); }
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 71 tic %d: his screen opened %d times; staying %d, his post %d %d; his shotgun's first upgrade is %s", k, m.nScreen - base0, m.staying, m.post.x, m.post.y, ShotgunFirst(m, pmo));
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).

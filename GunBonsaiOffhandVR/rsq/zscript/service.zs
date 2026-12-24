@@ -62,6 +62,10 @@
 //   GetInt "friend.own"   intArg = the player number, stringArg = the friend's name ("" every friend): the friend's OWN
 //                         level, counted as the player's is: one for every N levels his guns have gained, N being the
 //                         player's own step (WeaponInfo RSQ_PlayerLevels: rsq_gb_player_levels, 3). It gives no upgrade.
+//   GetInt "friend.knows"         intArg and stringArg as above, nameArg = a weapon's class: 1 when that gun of his has a record
+//   GetInt "friend.link"  (play)  objectArg = that Weapon object, stringArg, intArg as above: ties its record to it (made if there is none)
+//                         without a blow being struck. After a change of map, before the screen
+//   GetInt "friend.screen" (play) the same, objectArg = the gun in his hands: opens HIS status screen (rsq/ui/friend_menu.zs). 1 done
 // "friend.claim" with doubleArg over 0: each level that gun gains also counts toward the player's own level, as a level
 // of the player's guns does (WeaponInfo FinishLevelUp); 0, the default: it does not.
 // WHOSE DAMAGE: Gun Bonsai pays for damage whose source is a player (EventHandler GetPlayerDamageSource). A friend may
@@ -119,6 +123,23 @@ class RSQGB_Service : Service
 				}
 				return sum / TFLV_WeaponInfo.RSQ_PlayerLevels();
 			}
+			// HIS STATUS SCREEN (rsq/ui/friend_menu.zs)
+			if (request == "friend.knows")
+			{
+				String kc = nameArg;
+				for (int i = 0; i < fst.weapons.Size(); ++i)
+				{
+					let w = fst.weapons[i];
+					if (w && w.rsqFriend && w.rsqFriendName == stringArg && w.wpnClass ~== kc) return 1;
+				}
+				return 0;
+			}
+			if (request == "friend.link")
+			{
+				let kw = Weapon(objectArg);
+				return (kw && fst.RsqFriendInfoFor(kw, stringArg)) ? 1 : 0;
+			}
+			if (request == "friend.screen") return fst.RsqOpenFriend(stringArg, Weapon(objectArg), intArg) ? 1 : 0;
 			let lw = Weapon(objectArg);
 			TFLV_WeaponInfo fi = null;
 			for (int i = 0; lw && i < fst.weapons.Size(); ++i)

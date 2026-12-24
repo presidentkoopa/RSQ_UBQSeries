@@ -82,6 +82,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: With RSQ Gun Bonsai VR: each gun of his earns XP for what he hits and levels as yours do. Its level-up waits for you; the info key opens his cards after your own.
 	Option "His Guns Level", "rsqco_levels", "OnOff"
+	// tip: Every gun he has fought with, its level and its upgrades, and the card to pick when one has a level waiting. In the game: Use on him twice.
+	Command "Show His Guns And Levels", "netevent rsqco_levels_show"
 	// tip: On: each level a gun of his gains also counts toward your own level in Gun Bonsai, as your guns' levels do. Off: his levels are his alone.
 	Option "His Levels Count For You", "rsqco_levels_count", "OnOff"
 	// tip: With RSQ Visual Rewards: his own level stands over him (one for every 3 levels his guns gain), and LEVEL UP! shows over him when a gun of his or he gains one.

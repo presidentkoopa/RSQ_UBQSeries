@@ -144,6 +144,13 @@ class RSQCO_Hands : EventHandler
 
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		// (his options' row and a bound key: the only one of these that may be typed, for it gives him no order)
+		if (e.Name == "rsqco_levels_show")
+		{
+			let hm = Him();
+			if (hm != null && e.Player >= 0 && e.Player < MAXPLAYERS && playeringame[e.Player] && players[e.Player].mo == hm.leader) hm.LevelScreen();
+			return;
+		}
 		if (e.IsManual || e.Name.IndexOf("rsqco_") != 0) return;
 		int n = e.Player;
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;

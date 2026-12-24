@@ -127,8 +127,24 @@ class RSQUI_Handler : StaticEventHandler
 		disp.Draw(e, canDraw);
 	}
 
+	// "rsqui-friend" (friend_menu.zs): args what, the record's place in the player's list, the upgrade's place in its bag.
+	// what: 0 switch the upgrade off or on, 1 tune it down, 2 up, 3 pick the gun's waiting level
+	void FriendAsks(int pn, int what, int rec, int up)
+	{
+		let mo = players[pn].mo;
+		let st = mo ? TFLV_PerPlayerStats.GetStatsFor(mo) : null;
+		if (!st || rec < 0 || rec >= st.weapons.Size()) return;
+		let w = st.weapons[rec];
+		if (!w || !w.rsqFriend) return;
+		if (what == 3) { w.StartLevelUp(); return; }
+		if (!w.upgrades || up < 0 || up >= w.upgrades.upgrades.Size()) return;
+		if (what == 0) w.ToggleUpgrade(up);
+		else w.TuneUpgrade(up, what == 1 ? -1 : 1);
+	}
+
 	override void NetworkProcess(ConsoleEvent e)
 	{
+		if (e.name == "rsqui-friend") { FriendAsks(e.player, e.args[0], e.args[1], e.args[2]); return; }
 		if (e.name != "rsqui-menu-hand") return;
 		let mo = players[e.player].mo;
 		let st = mo ? TFLV_PerPlayerStats.GetStatsFor(mo) : null;

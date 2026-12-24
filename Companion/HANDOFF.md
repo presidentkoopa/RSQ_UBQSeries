@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 08:39. ONE PAGE. EVERYTHING CODED IS ON MAIN AND IN pk3/, run on the rig. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 08:51. ONE PAGE. EVERYTHING CODED IS ON MAIN AND IN pk3/, run on the rig. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -6,7 +6,9 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 ## Where he is
 - **`main`** has everything: the 18 features of 12-23 and all of `companion-check-2` (merged 08:39). `pk3/` holds the six packs, file for file what the
   last launch loaded. Results: `notes/TO_TEST.md`, top.
-- NEXT IS HIS: the headset. Then pick up: his Gun Bonsai status screen (every use of `menuHand` in Gun Bonsai VR was read 08:10), then the list below.
+- HIS STATUS SCREEN is in (Use on him twice; `notes/LEVELLING_PLAN.md`). No words of this lane's in it: "stop inventing dialogue" (08:48).
+- NEXT: the list below. "rig confirmed is good enough for me" (08:40): work does not wait for the headset. No launch is left: ask.
+- HIS NAME is "still WIP" (08:46; he thinks of one): it stays "The marine" (`levels.zs` LV_NAME) until he says.
 - New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> [short]`, with his word for each launch.
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.
 
@@ -20,7 +22,7 @@ he checks his gun (R7); his spring mine and holo decoy (R8).
 ## Not done, and why (`notes/WORK_ORDER.md` has every item)
 - R6 high five; R7 salute (no filmed clip exists) and sit (chairs and stools only). R9 a headlock of his own (he said "Skip it", then "All of it": LAST).
   R10 Beam and the melee upgrades on his guns: to look at.
-- His Gun Bonsai status screen (Use twice; the shoulder later), a respec, ammo shown on his gun, the wrist camera ("check forge2 parts
+- A respec, ammo shown on his gun, the wrist camera ("check forge2 parts
   kit"), FX Lab when he levels (needs his word to change FX Lab).
 - AFTER THE FIRST TEST, his word: 1 v 1 ("real damage both ways, toggle on off"), hunted, against, break up, the Break Room, pool,
   personalities. ANY weapon pack, "a dozen or more" (03:30).
@@ -36,7 +38,7 @@ handle and the disc sit in his hand is a guess for his eye.
 
 ## Rules. His words; they bind
 - **CODE ONLY. CHECKS WHEN HE SAYS** (14:18: "code only, checks when i say so, keep me informed what you code"; "keep a
-  log of what you want to test"). The last word (12-24 08:24, two launches) is used up. No rig run of any kind
+  log of what you want to test"). The last word (12-24 08:46, two launches) is used up. No rig run of any kind
   without a new word. 14:25: "we will test this together i prommiose". "One check is one launch. He counts launches."
 - **A NEW BRANCH FOR EACH FEATURE** (14:19: "USE A NEW FUCKING BRANCH FOR EACH FUCKING FEATURE YOU CODE"). Off `main`,
   pushed, the commit marked NOT TESTED, NOT COMPILED. His word beats the skill's "never create a branch".

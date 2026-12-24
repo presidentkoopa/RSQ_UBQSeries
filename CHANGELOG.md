@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Companion and Gun Bonsai VR: his status screen (run on the rig, not worn)
+
+**Update both together.** Use on him twice, or Show His Guns And Levels in his options: every gun of his, its level and its upgrades, in Gun Bonsai's own screen.
+Switch an upgrade off or on, tune it, or pick the card of a gun that is ready to level up.
+
 ## 2026-12-24 RSQ Companion: everything coded since the first day, and the five mods it needed (run on the rig, not worn)
 
 **Update these six together:** RSQ Companion, Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets.
