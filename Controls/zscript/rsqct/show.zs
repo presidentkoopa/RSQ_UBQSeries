@@ -16,8 +16,47 @@ class RSQCT_Show : Actor
 // a sign: a picture that hangs flat, both sides
 class RSQCT_Sign : RSQCT_Show { Default { +WALLSPRITE +BRIGHT RenderStyle "Translucent"; Alpha 1.0; } States { Spawn: RQGA A -1; Stop; Names: RQGA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; RQGB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; RQGC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; Stop; } }
 
+// ONE ARCADE LETTER, a block (owner 2026-12-24 18:30, of DoDonPachi's PLAYER-1; 18:31: "i like your letter style tho too, so maybe an option? ... or both"). The letters of a sign go round
+// once each, one after another, and then stand still to be read. Radiant Silvergun Options > Arcade Letters: Both, Climbing Light, Spinning
+class RSQCT_Letter : Actor
+{
+	const TURN = 26;            // tics one takes to go round
+	const LAG = 4;              // ...and how long after the one before it
+	const REST = 130;           // from one turn to the next
+	int nth; double faces;
+	Default { Radius 4; Height 8; +NOBLOCKMAP +NOGRAVITY +DONTSPLASH +NOTONAUTOMAP +INTERPOLATEANGLES +NOINTERACTION +BRIGHT }
+	States { Spawn: BAL1 A -1; Stop; Plain: BAL1 B -1; Stop; }
+	override void Tick() {}     // (RSQCT_Showroom turns those near you)
+}
+
 class RSQCT_Showroom : EventHandler
 {
+	Array<RSQCT_Letter> letters;
+	transient CVar cvLetters;
+	int lookAs;              // the option as the letters have it, + 1
+	override void WorldTick()
+	{
+		if (letters.Size() == 0) return;
+		if (!cvLetters) cvLetters = CVar.FindCVar("rsqct_letters");
+		int look = cvLetters ? cvLetters.GetInt() : 0;
+		if (lookAs != look + 1)
+		{
+			lookAs = look + 1;
+			for (int i = 0; i < letters.Size(); i++) if (letters[i]) { { if (look == 2) letters[i].SetStateLabel("Plain"); else letters[i].SetStateLabel("Spawn"); letters[i].angle = letters[i].faces; } }
+		}
+		if (look == 1) return;
+		let mo = players[consoleplayer].mo;             // (what is drawn, not what is played: each machine turns what its own player sees)
+		if (!mo) return;
+		for (int i = 0; i < letters.Size(); i++)
+		{
+			let l = letters[i];
+			if (!l) continue;
+			int u = (level.maptime + 4 * RSQCT_Letter.REST - l.nth * RSQCT_Letter.LAG) % RSQCT_Letter.REST;
+			if (u > RSQCT_Letter.TURN) continue;
+			if (abs(l.pos.x - mo.pos.x) > 1500 || abs(l.pos.y - mo.pos.y) > 1500) { l.angle = l.faces; continue; }
+			l.angle = l.faces + 360.0 * u / RSQCT_Letter.TURN;
+		}
+	}
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (!(level.MapName ~== "RSQCLASS") || e.IsSaveGame || e.IsReopen) return;
@@ -32,6 +71,15 @@ class RSQCT_Showroom : EventHandler
 			if (!a) continue;
 			a.angle = RSQCT_ShowData.A[i]; a.pitch = RSQCT_ShowData.P[i]; a.roll = RSQCT_ShowData.R[i];
 			a.spin = RSQCT_ShowData.SPIN[i]; a.bob = RSQCT_ShowData.BOB[i]; a.home = a.pos; a.bobAt = i * 47;
+		}
+		for (int i = 0; i < RSQCT_LetterData.N; i++)
+		{
+			String cn = RSQCT_LetterData.CLS[i];
+			class<Actor> c = cn;
+			let l = c ? RSQCT_Letter(Actor.Spawn(c, (RSQCT_LetterData.X[i], RSQCT_LetterData.Y[i], RSQCT_LetterData.Z[i]), NO_REPLACE)) : null;
+			if (!l) continue;
+			l.faces = RSQCT_LetterData.A[i]; l.angle = l.faces; l.nth = RSQCT_LetterData.I[i]; l.Scale = (RSQCT_LetterData.S[i], RSQCT_LetterData.S[i]);
+			letters.Push(l);
 		}
 		for (int i = 0; i < RSQCT_SignData.N; i++)
 		{

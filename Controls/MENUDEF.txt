@@ -28,6 +28,13 @@ ListMenu "RSQCT_HowTo"
 	Class "RSQCT_HowToMenu"
 }
 
+OptionValue "RSQCT_Letters"
+{
+	0, "Both"
+	1, "Climbing Light"
+	2, "Spinning"
+}
+
 AddOptionMenu "RSQ_RSOptions"
 {
 	// tip: Every RSQ mod's moves, buttons and gestures, a page each.
@@ -35,6 +42,8 @@ AddOptionMenu "RSQ_RSOptions"
 	// tip-for "Controls": Switches your buttons: RSQoopaControls for the right or left hand, or your own. Asks first.
 	// tip: Sets the VR HUD's size and place to RSQ Controls', or puts your own back. Asks first.
 	RSQCTHudRow "VR HUD"
+	// tip: The big arcade letters, in the Tutorial and the staff roll. Climbing Light: bands of light go up through them. Spinning: solid letters turn round, one after another.
+	Option "Arcade Letters", "rsqct_letters", "RSQCT_Letters"
 	// THE TUTORIAL'S ROW: one press starts the map RSQCLASS (zscript/rsqct/trainask.zs). The How To Play row puts it at the
 	// foot, in gold, above Reset All RSQ Mods to Default (owner 2026-12-16 07:40).
 	// tip: Takes you to the Tutorial map now. The game you are in is left behind.

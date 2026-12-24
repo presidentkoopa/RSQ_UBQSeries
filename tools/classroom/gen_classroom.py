@@ -116,9 +116,14 @@ def dress(k, y0, length, colour, floor, zb, ceil, x0, x1, door_out, zs):
     R(x1, ys - 5, x1 + 2, ys + 5, floor=zb + 40, ceil=zb + 50, light=255, wall="OSWTCHB1", side=WALL, wscale=3.2, lid=1000 + k)
     hang("SKIP", "WHITE", x1 - 3, ys, zb + 62, 9, 60, angle=180)
 
-SIGN, SIGNAT, PICS = [], [], []
+SIGN, SIGNAT, PICS, BLOCKS = [], [], [], []
 def hang(text, colour, x, y, z, h, w=0, angle=270):
     """a sign in the arcade letters (colour "THIN": the title screen's): its middle at x, y, z over the floor there; h high, no wider than w"""
+    if h >= 15 and colour != "THIN":                          # a big one stands as blocks, a letter each (letters.py): RSQCT_Letter turns them
+        n = len(text); dot = min(h / 7., (w or 9999) / (8. * n - 1)); a = math.radians(angle + 90)
+        for i, ch in enumerate(text):
+            if ch != " ": o = (i - (n - 1) / 2.) * 8 * dot; BLOCKS.append((ch, colour, x + OX[0] + o * math.cos(a), y + o * math.sin(a), z, angle, dot, i))
+        return
     key = (text, colour, h, w)
     if key not in SIGN: SIGN.append(key)
     SIGNAT.append((SIGN.index(key), x + OX[0], y, z, angle))
@@ -913,7 +918,12 @@ def write_signs():
     z += "class RSQCT_SignData play\n{\n\tconst N = %d;\n" % len(SIGNAT)
     for ty, nm, fn in (("String", "SPR", lambda t: '"%s"' % signame(t[0])[:4]), ("int", "FR", lambda t: "%d" % (t[0] % 26)), ("double", "X", lambda t: "%.1f" % t[1]), ("double", "Y", lambda t: "%.1f" % t[2]), ("double", "Z", lambda t: "%.1f" % t[3]), ("double", "A", lambda t: "%.0f" % t[4])):
         z += "\tstatic const %s %s[] = { %s };\n" % (ty, nm, ", ".join(fn(t) for t in SIGNAT))
+    z += "}\nclass RSQCT_LetterData play\n{\n\tconst N = %d;\n" % len(BLOCKS)
+    for ty, nm, fn in (("String", "CLS", lambda t: '"RSQCT_L%03d%s"' % (ord(t[0]), t[1])), ("double", "X", lambda t: "%.2f" % t[2]), ("double", "Y", lambda t: "%.2f" % t[3]), ("double", "Z", lambda t: "%.1f" % t[4]), ("int", "A", lambda t: "%d" % t[5]), ("double", "S", lambda t: "%.3f" % t[6]), ("int", "I", lambda t: "%d" % t[7])):
+        z += "\tstatic const %s %s[] = { %s };\n" % (ty, nm, ", ".join(fn(t) for t in BLOCKS))
     open(f, "w").write(z + "}\n")
+    import letters
+    letters.write({t[:2] for t in BLOCKS}, neon.INK)
 def main():
     showroom.clear()
     build()

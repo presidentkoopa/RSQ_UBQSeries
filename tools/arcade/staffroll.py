@@ -138,6 +138,19 @@ def letters(cred):
         a = np.zeros(m.shape + (4,), np.uint8); a[sh] = (0, 0, 0, 255); a[o] = (0x4a, 0x1c, 0x70, 255)
         for y in range(28): a[y + 6][m[y + 6]] = (255, 190, 40, 255)            # (one gold: the light that climbs through it is the shader's)
         save(Image.fromarray(a, 'RGBA'), os.path.join(OUT, 'title_%02d.png' % i))
+        # ...and the letter as a block going round, 13 steps to half a turn (the other half is the same, mirrored): owner 2026-12-24 18:30
+        g = D4[ch]; xs = np.arange(28) - 13.5; DEEP = 9
+        for st in range(1, 24):
+            th = np.pi * 2 * st / 24; b = np.zeros((40, 40, 4), np.uint8)
+            for d in sorted(range(DEEP), key=lambda q: (q - (DEEP - 1) / 2) * np.cos(th)):
+                face = d == (DEEP - 1 if np.cos(th) > 0 else 0)
+                for c in range(28):
+                    if not g[:, c].any(): continue
+                    u = xs[c] * np.cos(th) + (d - (DEEP - 1) / 2) * np.sin(th); w = max(1, int(np.ceil(abs(np.cos(th)))))
+                    u0 = int(round(19.5 + u)); ys = np.nonzero(g[:, c])[0] + 6
+                    for q in range(w):
+                        if 0 <= u0 + q < 40: b[ys, u0 + q] = (255, 190, 40, 255) if face else (112, 26, 14, 255)
+            save(Image.fromarray(b, 'RGBA'), os.path.join(OUT, 'title_%02d_%02d.png' % (i, st)))
         x = 40 + 32 * i; full[46:74, x:x + 28][m[6:34, 6:34]] = a[6:34, 6:34, :3][m[6:34, 6:34]]
     glow = Image.fromarray(full, 'RGB').filter(ImageFilter.GaussianBlur(9)); glow = Image.fromarray((np.asarray(glow) * .55).astype(np.uint8))
     names = sorted(os.path.relpath(f, MOD).replace(os.sep, '/') for f in glob.glob(os.path.join(OUT, 'word_*', '*.png')) + glob.glob(os.path.join(OUT, 'title_[0-9]*.png')))

@@ -7,6 +7,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 - **RSQ Avatar: the game could fall over** when the first gun went into a holster, or Holstered Guns was switched High / Low Poly, while the whip or the flare showed on your body.
 - **New arcade letters**, DoDonPachi (Patrick H. Lauke), in the Tutorial's signs and the staff roll, with bands of light climbing through them.
+- **The big letters are solid and turn round one after another**, as DoDonPachi's PLAYER-1. Radiant Silvergun Options > Arcade Letters: Both, Climbing Light, Spinning.
 - **The lobby says DOOM ARCADE VR** in the title screen's letters, glowing.
 
 ## 2026-12-24 RSQ Controls: the Tutorial rebuilt; RSQ Whip as in RSQ Castlevania; RSQ Companion on stage (run on the rig, not worn)

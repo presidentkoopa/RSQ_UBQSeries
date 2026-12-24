@@ -305,7 +305,7 @@ class RSQAS_RollMenu : RSQAS_MainMenu
 		{
 			if (i == 5) continue;
 			if (t < 6 + n++ * 3) break;
-			Screen.DrawTexture(TexMan.CheckForTexture(String.Format("graphics/rsqas/roll/title_%02d.png", i), TexMan.Type_Any), false, PW * 0.5 + (-160 + i * 32 - 4) * k, 28 + 12 * k, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true,
+			Screen.DrawTexture(TexMan.CheckForTexture(RSQAS_Roll.TitlePic(i, t > 60 ? t : 0), TexMan.Type_Any), false, PW * 0.5 + (-160 + i * 32 - 4) * k, 28 + 12 * k, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true,
 				DTA_DestWidthF, 40 * k, DTA_DestHeightF, 40 * k, DTA_LeftOffset, 0, DTA_TopOffset, 0);
 		}
 	}

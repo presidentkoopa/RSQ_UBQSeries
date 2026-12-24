@@ -62,6 +62,7 @@ Its three rows sit first in Options > Radiant Silvergun Options, put there by th
 |---|---|---|
 | How To Play | (page) | Opens the How To Play page (the same as F1). |
 | VR HUD | RSQ Controls / My Own (shows which is on) | Sets eight of QuestZDoom's own settings (Options > VR Options > VR HUD/Automap Options): VR HUD Scale 0.50, HUD Item Scale to fullscreen, Alt-HUD Item Scale default, Stereo Effect 1.40, Distance 1.00, Pitch Rotate 10, Fix Pitch off, Fix Roll on. Asks first; your own are saved. Never changed by the Controls row. |
+| Arcade Letters | Both | The big arcade letters of the Tutorial and the staff roll. Climbing Light: bands of light go up through them. Spinning: solid letters turn round, one after another. Both |
 | Controls | RSQ Controls (Right Hand) / RSQ Controls (Left Hand) / My Own (shows which is on) | Asks "Switch to ...? Do you really want to do this?"; Yes switches: to RSQoopaControls (your own set saved first, every button set, natural crouch on) or back to My Own (your saved binds and setting written back). |
 
 ## Works with
