@@ -716,7 +716,7 @@ class RSQAS_Handler : EventHandler
 		if (level.maptime == 2 && !multiplayer && run && run.valid && run.woke && players[consoleplayer].mo)
 		{
 			let mo = players[consoleplayer].mo;
-			mo.SetOrigin((RSQAS_StoneToy.CX + 62, RSQAS_StoneToy.CY, 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0);
+			mo.SetOrigin((RSQAS_StoneToy.Before(66, 0), 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0);
 			mo.A_SetAngle(180);
 		}
 		if (building) { BuildStep(); return; }

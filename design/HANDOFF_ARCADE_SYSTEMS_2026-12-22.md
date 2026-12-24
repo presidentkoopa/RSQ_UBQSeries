@@ -14,7 +14,8 @@ Seven pieces were built side by side and merged: poker (`poker.zs`), rooms and w
 posters (`slots.zs`, `poster.zs`, `routemap.zs`), the hallway fight (`ambush.zs`). **All load together** with Score, Gun Bonsai VR, Miniboss, Monsters, Gadgets, Avatar, Glow In
 The Dark. None has been run in a map: map launches need his yes. Pool has been run, shot for shot.
 
-- **2026-12-24 06:00, PAUSED: "lets pause here once you report".** State:
+- **2026-12-24 07:24, HIS PLAN IS BUILT** (top of `BARROOM.md`), and the serious fixes are IN `main` and in the pack (ALL_FIXES_JOINED.diff is history now). Also: the tombstone breathes (stone.zs Breathe), QUIT on the title, the episode and skill lists in the title's look (mainmenu.zs RSQAS_ListPage, MENUDEF ForceList). Built, map proved (`room.py check`), scripts load clean. **No map and no menu was run: he has not seen it in the game.** Next: route length (LOUNGE_IDEAS, 07:24), tickets redeemed at the bar (his idea, 07:02), monster tiers by how far along the route.
+- **2026-12-24 06:00, (older) PAUSED: "lets pause here once you report".** State:
   - **The fixes for the serious bugs are all written, joined and load-checked together (exit 0), NOT INSTALLED**: they wait for his report on playing the room. One file: `design/arcade_systems/CODE_READ_2026-12-24/fixes/ALL_FIXES_JOINED.diff` (`git apply` on 83f9e04f8; ArcadeSystems and GunBonsaiOffhandVR have not changed since). Reports: `fix_fix*.md` beside it. None has been run in a map.
   - Of the README's 17: 1 to 14 and 17 are in. **15** (Corruption Cards) is a separate diff for his own pack, not compiled. **16** (hockey paddle) needs his word. ARENA-X4 and the claw's legendaries need his word too.
   - Nothing of it is in `main`'s code or in `pk3/`. The packs he has are the ones of 2026-12-23.

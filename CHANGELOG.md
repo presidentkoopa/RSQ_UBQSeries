@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Arcade Systems: your floor plan, built (your words, 07:02 and 07:24; loads clean, not run in a map)
+
+- **The ring** is more than half again as wide and has twenty rows of stands. It lies under the bar and the lounge, with glass over it in both.
+- **The TVs** are in the lounge and the bowling room. The betting board hangs beside the bar's window.
+- **Fewer guests** round the pool table. The punching bag is out. The knife switch, the gadget machine, the poker machine and the tombstone stand where you put them.
+- **The tombstone breathes:** its letters glow violet and swell to rose, with a pool of light at its foot.
+- **QUIT** on the title. The episode and skill lists have the title's look, however long a pack makes them.
+- **Fixed:** New Route in the break room, a letter key on the title, a missing map, the slab in the hallway fight and Gun Bonsai's Elemental upgrades no longer stop the game or lock you in. The route is saved to
+  disk as you go. Passwords work right after starting. Gadgets cannot be pulled out of the machine for free. Running, turning or closing a menu no longer counts as a punch.
+
 ## 2026-12-24 RSQ Gadgets: rebuilt, and every one of them is used up (your words, 04:50 to 06:00; run on the rig, not worn)
 
 - **Nothing recharges.** A sentry is one magazine, a pad is one jump, a ball is one throw, a beacon is one marine. Spent, the mesh itself burns away (FX Lab's fire).

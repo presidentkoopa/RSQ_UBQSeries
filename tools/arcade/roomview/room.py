@@ -49,7 +49,7 @@ def lamp(name): m = re.search(r'double ' + name + r'\(int i\) \{ static const do
 PX, PY, TURN, KIND, WIDE, HIGHT, WHAT = (table('lounge.zs', n) for n in ('PX', 'PY', 'TURN', 'KIND', 'WIDE', 'HIGH', 'WHAT'))
 STX, STY = table('lounge.zs', 'STX'), table('lounge.zs', 'STY')
 PLACES = [('lounge.zs %s' % w, x, y) for w, x, y in zip(WHAT, PX, PY)] + [('lounge.zs stands %d' % i, x, y) for i, (x, y) in enumerate(zip(STX, STY))] + [('window.zs lamp %d' % i, x, y) for i, (x, y) in enumerate(zip(lamp('LampX'), lamp('LampY')))]
-PLACES += [('bar.zs stool', 525 + 36 * i, 140) for i in range(6)] + [('bar.zs booth', 830 + 80 * i, 72) for i in range(3)] + [('bar.zs the bar', 620, 170), ('register', 510, 172), ('pool.zs table', 880, 152), ('pool.zs rack', 880, 246), ('poker', 471, 138), ('the gun kiosk', 60, 246), ('memory card', 64, -92)]
+PLACES += [('bar.zs stool', 525 + 36 * i, 140) for i in range(6)] + [('bar.zs booth', 830 + 80 * i, 72) for i in range(3)] + [('bar.zs the bar', 620, 170), ('register', 510, 172), ('pool.zs table', 880, 152), ('pool.zs rack', 880, 246), ('poker', 472, 160), ('the gun kiosk', 60, 246), ('memory card', 64, -92)]
 PLACES += [('alley', 1200 + 40 * i, y) for i in range(4) for y in (433, 554)] + [('lane', x, y) for x in (884, 936, 1020, 1072) for y in (486, 1030, 1062)] + [('ball return', 978, y) for y in (420, 478)] + [('fan', 1386, 425), ('fan', 1106, 350)]
 
 
@@ -58,7 +58,7 @@ def blocks():
     for x, y, t, k, w in zip(PX, PY, TURN, KIND, WIDE):
         a, b = math.cos(math.radians(t)), math.sin(math.radians(t)); B += [(x + a * o, y + b * o, w) for o in {1: (-24, 0, 24), 7: (-13.5, 0, 13.5), 5: (-9, 9)}.get(k, (0,))]
     B += [(488 + i * 22.8, 170, 12) for i in range(11)] + [(753, 169 + min(i * 26, 65), 13) for i in range(4)] + [(830 + 80 * b + o, 72, 8.5) for b in range(3) for o in (-13.5, 0, 13.5)] + [(880 + o, 152, 22) for o in (-20, 0, 20)]
-    B += [(1200 + 40 * i, y, 20) for i in range(4) for y in range(452, 560, 20)] + [(978, y, 9) for y in (429, 447, 465)] + [(471, 146, 12)]                # the other lanes' things, about
+    B += [(1200 + 40 * i, y, 20) for i in range(4) for y in range(452, 560, 20)] + [(978, y, 9) for y in (429, 447, 465)] + [(472, 166, 12)]                # the other lanes' things, about
     return B
 
 

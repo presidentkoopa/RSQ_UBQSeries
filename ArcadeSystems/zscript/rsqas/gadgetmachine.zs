@@ -23,7 +23,7 @@ class RSQAS_Vended play              // one that was bought, on its way or lying
 
 class RSQAS_GadgetToy : RSQAS_Toy
 {
-	const VMX = 188.0; const VMY = -242.0;                     // its middle, on the floor; it looks north
+	const VMX = 162.0; const VMY = -242.0;                     // its middle, on the floor; it looks north
 	const HALFW = 24.0; const FRONT = 12.0; const TALLZ = 68.0;
 	const WINX = 20.0; const WINZ0 = 24.5; const WINZ1 = 60.0;
 	const HATZ = 9.6; const HATY = 7.0; const HATHALF = 13.0;

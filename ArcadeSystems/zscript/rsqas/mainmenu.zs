@@ -22,20 +22,20 @@ class RSQAS_MainMenu : ListMenu
 	const PW = 800.0;
 	const PH = 900.0;
 	const ROW_X = 480.0;
-	const ROW_Y = 644.0;
+	const ROW_Y = 614.0;
 	const ROW_H = 29.0;
 	const SLIDE_OUT = 14.0;
 	// the marine: his pictures' left and top, and their size; how many there are to a breath, and tics each (tools/arcade/title_marine.py)
 	const HIM_X = -10.0; const HIM_Y = 56.0; const HIM_K = 0.82; const HIM_N = 48; const HIM_TICS = 3;
 
-	enum ERow { R_START, R_TRAIN, R_CARD, R_PASS, R_ROLL, R_RANK, R_OPTION };
+	enum ERow { R_START, R_TRAIN, R_CARD, R_PASS, R_ROLL, R_RANK, R_OPTION, R_QUIT };
 
 	Array<String> label;
 	Array<int> kind;
 	Array<bool> live;
 	int sel;
 	int age;			// tics since the menu opened: the type-in runs on it
-	double slide[16];	// each row's slide, eased
+	double slide[64];	// each row's slide, eased
 	int trainEp, mapCount;
 	int credits;		// THE CONTINUES HE HOLDS on the route on the card; a new game's one when there is none
 	bool boot;			// the boot screen runs first, once a session (render 54)
@@ -68,6 +68,7 @@ class RSQAS_MainMenu : ListMenu
 		Add("STAFF ROLL", R_ROLL, true);
 		Add("RANKING", R_RANK, true);
 		Add("OPTION", R_OPTION, true);
+		Add("QUIT", R_QUIT, true);		// (owner 2026-12-24 07:24: "our main menu (which has no quit button!!!!)")
 		sel = (desc && desc.mSelectedItem >= 0 && desc.mSelectedItem < label.Size() && live[desc.mSelectedItem]) ? desc.mSelectedItem : 0;
 		mapCount = CountMaps();
 		let run = RSQAS_Run.Load();
@@ -162,7 +163,7 @@ class RSQAS_MainMenu : ListMenu
 		if (idle > 10) wasDemo = false;
 		if (idle > DEMO_WAIT && GetClassName() == 'RSQAS_MainMenu') { idle = 0; wasDemo = true; ShowDemo('RSQAS_Ranking'); return; }
 		if (boot && age >= BOOT_END + BOOT_FADE) { boot = false; age = 0; if (session) session.booted = session.song = true; }
-		for (int i = 0; i < label.Size(); i++)
+		for (int i = 0; i < min(64, label.Size()); i++)
 		{
 			double want = (i == sel) ? SLIDE_OUT : 0;
 			slide[i] += (want - slide[i]) * 0.35;
@@ -203,6 +204,7 @@ class RSQAS_MainMenu : ListMenu
 			else if (k == R_ROLL) Menu.SetMenu('RSQAS_StaffRoll');
 			else if (k == R_RANK) Menu.SetMenu('RSQAS_Ranking');
 			else if (k == R_OPTION) Menu.SetMenu('OptionsMenu');
+			else if (k == R_QUIT) Menu.SetMenu('QuitMenu');
 			return true;
 		}
 		if (mkey == MKEY_Back)
@@ -340,10 +342,9 @@ class RSQAS_MainMenu : ListMenu
 		if (age > 68) Txt("20XX", 400 - 42, 552, false, Color(255, 58, 58, 66));
 	}
 
-	override void Drawer()
+	// the sky and the marine
+	ui void Scene()
 	{
-		if (boot) { DrawBoot(); return; }
-
 		// On the title only: over a game this menu shows the game. The sky goes dark before its edge at the marine's hips, then the
 		// marine: the owner's picture, breathing.
 		if (gamestate == GS_TITLELEVEL)
@@ -355,6 +356,12 @@ class RSQAS_MainMenu : ListMenu
 			let him = TexMan.CheckForTexture(String.Format("graphics/rsqas/title/RQTM%02d.png", (age / HIM_TICS) % HIM_N), TexMan.Type_Any);
 			if (him.IsValid()) Screen.DrawTexture(him, false, HIM_X, HIM_Y, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, 590 * HIM_K, DTA_DestHeightF, 720 * HIM_K);
 		}
+	}
+
+	override void Drawer()
+	{
+		if (boot) { DrawBoot(); return; }
+		Scene();
 
 		// the scene falls to black on the right
 		int x0 = int(470 * Screen.GetWidth() / PW), x1 = int(600 * Screen.GetWidth() / PW), step = max(2, (x1 - x0) / 48);
@@ -388,6 +395,122 @@ class RSQAS_MainMenu : ListMenu
 		Txt(String.Format("CREDITS %02d", credits), PW - 36, 860, false, Color(255, 255, 208, 64), -1, true);
 	}
 }
+
+// THE EPISODES AND THE SKILLS, in the title's own look (owner 2026-12-24 07:24: "we need to style our episode and skill menus like our main menu"). The engine fills both lists itself
+// (doommenu.cpp M_StartupEpisodeMenu, M_StartupSkillMenu), whatever packs are loaded; here they are only drawn, and a press is given to the engine's own row. MENUDEF's
+// ForceList keeps a long list a list. The words over them are the game's own.
+class RSQAS_ListPage : RSQAS_MainMenu
+{
+	const TOPY = 214.0; const RIGHT = 772.0; const MOST = 20;
+	Array<int> item;			// each row's place in the engine's list
+	double size, wide;			// the letters' size; the widest row
+	int first;					// the row at the top, when there are more than fit
+
+	// a picture's words: a pack may give only the picture
+	static String Said(ListMenuItem it)
+	{
+		let t = ListMenuItemTextItem(it);
+		if (t) return StringTable.Localize(t.mText);
+		let p = ListMenuItemPatchItem(it);
+		if (!p) return "";
+		String n = TexMan.GetName(p.mTexture); n = n.MakeUpper();
+		if (n == "M_JKILL") return StringTable.Localize("$SKILL_BABY");
+		if (n == "M_ROUGH") return StringTable.Localize("$SKILL_EASY");
+		if (n == "M_HURT") return StringTable.Localize("$SKILL_NORMAL");
+		if (n == "M_ULTRA") return StringTable.Localize("$SKILL_HARD");
+		if (n == "M_NMARE") return StringTable.Localize("$SKILL_NIGHTMARE");
+		for (int i = 1; i < 5; i++) if (n == String.Format("M_EPI%d", i)) return StringTable.Localize(String.Format("$TXT_D1E%d", i));
+		return n;
+	}
+	virtual String Head() { return StringTable.Localize("$MNU_EPISODE"); }
+
+	override void Init(Menu parent, ListMenuDescriptor desc)
+	{
+		int was = desc ? desc.mSelectedItem : 0;
+		Super.Init(parent, desc);
+		boot = false; age = 0; sel = 0; first = 0;
+		label.Clear(); kind.Clear(); live.Clear(); item.Clear();
+		int most = 10;
+		for (int i = 0; desc && i < desc.mItems.Size() && item.Size() < 64; i++)
+		{
+			if (!desc.mItems[i].Selectable()) continue;
+			String s = Said(desc.mItems[i]); s = s.MakeUpper();
+			if (i == was) sel = item.Size();
+			Add(s, 0, true); item.Push(i); slide[item.Size() - 1] = 0;
+			most = max(most, s.Length());
+		}
+		size = clamp(500.0 / (most * 21.0), 0.60, 1.0);
+		wide = most * 21.0 * size;
+	}
+	override void Ticker()
+	{
+		Super.Ticker();
+		if (mDesc && sel < item.Size()) mDesc.mSelectedItem = item[sel];
+		if (sel < first) first = sel;
+		if (sel >= first + MOST) first = sel - MOST + 1;
+	}
+	override bool MouseEvent(int type, int x, int y) { return true; }		// (its rows are not where the engine thinks they are)
+	override bool MenuEvent(int mkey, bool fromcontroller)
+	{
+		idle = 0;
+		if (label.Size() == 0) { Close(); return true; }
+		if (mkey == MKEY_Up || mkey == MKEY_Down) { Step(mkey == MKEY_Up ? -1 : 1); return true; }
+		if (mkey == MKEY_Enter)
+		{
+			MenuSound("menu/choose");
+			mDesc.mSelectedItem = item[sel];
+			mDesc.mItems[item[sel]].Activate();
+			return true;
+		}
+		if (mkey == MKEY_Back) { MenuSound("menu/backup"); Close(); return true; }
+		return true;
+	}
+	// the thin letters at any size
+	ui double Thin(String s, double x, double y, bool big, double k, Color c, int n = 999)
+	{
+		double a = (big ? 42.0 : 21.0) * k;
+		for (int i = 0; i < s.Length() && i < n; i++)
+		{
+			int ch = s.ByteAt(i);
+			let tx = TexMan.CheckForTexture(String.Format("RQT%s%03d", big ? "B" : "S", ch), TexMan.Type_Any);
+			if (ch == 32 || !tx.IsValid()) continue;
+			Vector2 z = TexMan.GetScaledSize(tx);
+			Screen.DrawTexture(tx, false, x + i * a, y, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, z.x * k, DTA_DestHeightF, z.y * k, DTA_Color, c);
+		}
+		return x + min(n, s.Length()) * a;
+	}
+	override void Drawer()
+	{
+		Scene();
+		double left = min(RIGHT - 380, RIGHT - 24 - wide);
+		// the scene falls to black on the right, as far over as the rows need
+		int w = Screen.GetWidth(), h = Screen.GetHeight(), x0 = int((left - 150) * w / PW), x1 = int((left - 26) * w / PW), step = max(2, (x1 - x0) / 48);
+		for (int x = x0; x < x1; x += step) Screen.Dim(Color(255, 0, 0, 0), double(x + step - x0) / (x1 - x0), x, 0, min(step, x1 - x), h);
+		Screen.Dim(Color(255, 0, 0, 0), 1.0, x1, 0, w - x1, h);
+
+		String s = Head(); s = s.MakeUpper();
+		double k = min(1.0, 728.0 / (s.Length() * 42.0));
+		Thin(s, 40, 100 + 4 * k, true, k, Color(255, 96, 72, 168), age);
+		Thin(s, 36, 100, true, k, Color(255, 255, 255, 255), age);
+		double ln = clamp((age - 8) / 12.0, 0, 1);
+		Box(0, 174, PW * ln, 3, Color(255, 255, 255, 255));
+		if (ln < 1) return;
+		int n = label.Size();
+		double each = min(44.0, 640.0 / max(1, min(n, MOST))), tall = 27 * size;
+		for (int i = first; i < n && i < first + MOST; i++)
+		{
+			double y = TOPY + (i - first) * each, x = left + slide[i];
+			if (i == sel)
+			{
+				Box(left - 10, y, 8, tall, Color(255, 255, 80, 64));
+				double e = Thin(label[i], x, y, false, size, Color(255, 255, 255, 255));
+				Box(e + 2, y, 17 * size, tall, Color(255, 255, 255, 255));
+			}
+			else Thin(label[i], x, y, false, size, Color(255, 150, 150, 160));
+		}
+	}
+}
+class RSQAS_SkillPage : RSQAS_ListPage { override String Head() { return StringTable.Localize("$MNU_CHOOSESKILL"); } }
 
 // What must outlive a map change but not the session: whether the boot screen has run. And the word from the menu to the page it opens: this is the demo.
 class RSQAS_Session : StaticEventHandler

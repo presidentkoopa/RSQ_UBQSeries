@@ -4,6 +4,7 @@
 # how can you STOP doing that".)
 
 # ---- HIS
+QUIT	his, 12-24 07:24: "our main menu (which has no quit button!!!!)"
 CARD	the card's name (memory card)
 FOUND ALL	his, 12-23 06:51: "'Found all Secrets!' appears"
 SECRETS!	his, 12-23 06:51: "'Found all Secrets!' appears"
@@ -246,3 +247,9 @@ DEC.10(FRI)00:00	the second date on his picture of a board's start, 2026-12-23 1
 WARNING	his, 2026-12-23 12:50: "this red hallway and this warning appears"
 RSQAMB	not shown: a name inside the scripts
 RSQGA_	not shown: a name inside the scripts
+M_JKILL	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
+M_ROUGH	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
+M_HURT	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
+M_ULTRA	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
+M_NMARE	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
+M_EPI%d	a picture's name in the game's own wad, never shown (mainmenu.zs Said)

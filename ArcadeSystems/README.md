@@ -46,7 +46,9 @@ hallway for the easier one or the red hallway for the harder one.
 
 <p align="center"><img src="renders/purple_hallway.jpg" alt="The purple hallway, full of the last map's dead" width="420"></p>
 
-**The punching bag** is a random monster. Punch it or shoot it. The big number is your last hit, the yellow one your best. Kill it and another walks up.
+**The tombstone** in the corner by the red hallway sells continues for gold. Slap it with 1000 gold and you get one more. The price doubles each time on a route.
+
+<p align="center"><img src="renders/room_tombstone.jpg" alt="The tombstone, its letters lit violet, beside the red hallway" width="720"></p>
 
 **The gun bench** shows any gun you carry. The two gold pads go through them. Grab the gun to turn it over, or carry it off to use it. With Gun Bonsai VR
 its level is on the board. A gun that takes attachments lists what is on it: touch a line to change it.
@@ -57,8 +59,29 @@ its level is on the board. A gun that takes attachments lists what is on it: tou
 
 **The gadget machine** (RSQ Gadgets): press the button under a gadget, or lay a hand on the glass before it; it drops into the hatch, take it out. 20 to 200 gold. A knock on the glass only rattles it.
 **The gun kiosk** (RSQ Gun Bonsai VR): the guns in your hands and their upgrades. Keep a finger on one upgrade and it goes; pick one of three others, at the same level. 100 gold, twice as much each time for that gun on that route.
-**The knife switch** by the red hallway (RSQ Miniboss or RSQ Monsters): up, the monsters are one color harder, free; down, one color easier, 150 gold. Twice each way a visit.
+**The knife switch** by the green hallway (RSQ Miniboss or RSQ Monsters): up, the monsters are one color harder, free; down, one color easier, 150 gold. Twice each way a visit.
 **The arcade cabinet**: touch it for the ranking.
+
+## The bar, the lounge and the lanes
+
+Through the opening in the right wall. Every picture here is drawn from the room's own map and models.
+
+**The bar**: thirteen drinks, each with its own effect on the next map. Beside it are a pool table and a poker machine.
+
+<p align="center"><img src="renders/room_bar.jpg" alt="The bar: guests on the stools, the bottles lit behind the counter" width="720"></p>
+
+**The lounge** has a window over the highway, a jukebox, a table game and ski ball.
+
+<p align="center"><img src="renders/room_lounge.jpg" alt="The lounge: couches on the round floor, the window, booths at the glass over the ring" width="720"></p>
+
+**The bowling room** is through the door in the bar.
+
+<p align="center"><img src="renders/room_bowling.jpg" alt="Four bowling lanes between neon walls" width="720"></p>
+
+**The ring** lies under the windows of the bar and the lounge. Two monsters fight; lay a hand on the red or the blue coaster on the counter to bet gold.
+Screens in the lounge and the bowling room show the fight too.
+
+<p align="center"><img src="renders/room_arena.jpg" alt="The ring from the stands, the bar and the lounge lit up behind their windows" width="720"></p>
 
 ## Passwords
 

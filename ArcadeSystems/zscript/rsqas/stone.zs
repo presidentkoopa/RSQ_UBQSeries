@@ -16,6 +16,8 @@
 // Without RSQ Score there is no gold and there are no lives: one continue for nothing, once a route.
 class RSQAS_StonePic : RSQAS_CardGlyph { Default { -WALLSPRITE -NOINTERACTION -BRIGHT Radius 14; Height 48; }
 	States { Spawn: BAL1 A -1; Stop; Gold: BAL1 B -1; Stop; } }
+class RSQAS_StoneVein : RSQAS_CardGlyph { Default { -WALLSPRITE RenderStyle "Add"; Alpha 0; } States { Spawn: BAL1 A -1; Stop; Rose: BAL1 B -1; Stop; } }
+class RSQAS_StonePool : RSQAS_CardGlyph { Default { -WALLSPRITE +FLATSPRITE RenderStyle "Add"; Alpha 0; } }
 class RSQAS_Ghost : RSQAS_LowMarine { Default { RenderStyle "Translucent"; Alpha 0; } }
 class RSQAS_GhostDG : RSQAS_Ghost {}
 
@@ -38,7 +40,16 @@ class RSQAS_Light : Actor
 
 class RSQAS_StoneToy : RSQAS_FloatToy
 {
-	const CX = -130.0; const CY = -128.0; const BIG = 1.35; const LITTLE = 0.40;
+	const CX = 402.0; const CY = 204.0; const FACES = 225.0;          // in the corner by the red hall, looking into the room (his floor plan, 2026-12-24 07:24)
+	const BIG = 1.35; const LITTLE = 0.40;
+	// so far out before it, so far to its left
+	static clearscope Vector2 Before(double ahead, double left) { return (CX + cos(FACES) * ahead - sin(FACES) * left, CY + sin(FACES) * ahead + cos(FACES) * left); }
+	// IT BREATHES (owner 2026-12-24 07:24: "let's give the tombstone some life to it, some breathing color glow that pairs well with the room"): the letters and the lines cut in it
+	// hold a light, the room's violet, and at the top of each breath its rose. A pool of it on the floor, a light on what stands near, and now and then a mote going up.
+	// Six seconds a breath, as the pins on the bowling wall. Gold puts it out while it lasts.
+	const BREATH = 210;
+	Actor vein[2], pool, lamp;
+	double glows;
 	const PRICE = 1000;
 	const SHOW = 185;           // tics from the slap until the stone is stone again
 	const RISE0 = 14; const RISE1 = 170;            // the ghost's way up
@@ -71,7 +82,7 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 
 	override void Lay()
 	{
-		home = (CX, CY, 25); off = shove = (0, 0, 0); spun = rate = 0; yaw = 0; wide = 19; lean = leaning = 0; gold = false;
+		home = (CX, CY, 25); off = shove = (0, 0, 0); spun = rate = 0; yaw = FACES; glows = 0; pool = lamp = vein[0] = vein[1] = null; wide = 19; lean = leaning = 0; gold = false;
 		body = null; ghost = null; shaft.Clear(); small.Clear(); hotAt = noAt = -9999; shownHeld = -1; shownWhat = -1;
 		cool[0] = cool[1] = 0;
 	}
@@ -86,12 +97,21 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 	{
 		body = Put("RSQAS_StonePic", (CX, CY, 0));
 		if (!body) return;
-		body.scale = (BIG, BIG); body.angle = 0;                             // it stands in the floor, facing where he wakes
+		body.scale = (BIG, BIG); body.angle = FACES;                             // it stands in the floor, facing where he wakes
+		for (int i = 0; i < 2; i++)
+		{
+			vein[i] = Put("RSQAS_StoneVein", (CX, CY, 0));
+			if (!vein[i]) continue;
+			vein[i].scale = (BIG * 1.004, BIG * 1.004); vein[i].angle = FACES; vein[i].frame = i;
+		}
+		pool = Put("RSQAS_StonePool", (Before(8, 0), 0.4));
+		if (pool) { pool.picnum = TexMan.CheckForTexture("graphics/rsqas/stone/RQSTPOOL.png", TexMan.Type_Any); pool.scale = (0.5, 0.5); }
+		lamp = Put("PointLight", (Before(16, 0), 26));
 		if (!run.woke) return;
 		// HE WAKES (handler.zs put him before the stone): two lives, in their boxes, within reach
 		run.woke = false; run.Save();
 		String bx = BOX; class<Actor> c = bx;            // (a name kept in a variable: a written one has to exist, and RSQ Score may not be loaded)
-		if (c && Named("RS_ScoreService")) for (int i = 0; i < LIVES; i++) Actor.Spawn(c, (CX + 12, CY + (i ? 58 : -58), 0), NO_REPLACE);
+		if (c && Named("RS_ScoreService")) for (int i = 0; i < LIVES; i++) Actor.Spawn(c, (Before(46, i ? 32 : -32), 0), NO_REPLACE);
 	}
 
 	// the row of small stones, and the words over the big one
@@ -101,10 +121,9 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 		int n = run.held;
 		for (int i = 0; i < n; i++)
 		{
-			double side = (i & 1) ? 1 : -1, k = 48 + (i / 2) * 21;           // out from the big one, to both sides, a little behind it
-			let g = Actor.Spawn("RSQAS_StonePic", (CX - 6, CY + side * k, 0), NO_REPLACE);
+			let g = Actor.Spawn("RSQAS_StonePic", (434, 158 - i * 20, 0), NO_REPLACE);           // a row along the wall on its left (the red hall's mouth is on its other side)
 			if (!g) continue;
-			g.scale = (LITTLE, LITTLE); g.frame = 1;
+			g.scale = (LITTLE, LITTLE); g.frame = 1; g.angle = 180;
 			small.Push(g);
 		}
 		Write((CX, CY, 0), yaw);
@@ -138,6 +157,24 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 		let v = Named("RSQVR_Service");
 		if (v) v.GetInt("beam", "v1", 0xFFC030, 1.1, body);
 		Console.Printf("RSQAS continue: one bought, %d held", run.held);
+	}
+
+	void Breathe(bool dimmed, int t)
+	{
+		glows += ((dimmed ? 0.0 : 1.0) - glows) * 0.06;
+		double p = double(t % BREATH) / BREATH, u = clamp(p / 0.42, 0.0, 1.0), d = clamp((p - 0.50) / 0.44, 0.0, 1.0);          // in, held, out, a rest (shaders/rsqas/lanewall.fp)
+		double b = u * u * (3 - 2 * u) * (1 - d * d * (3 - 2 * d)), rose = b * b;
+		if (vein[0]) vein[0].alpha = glows * (0.42 + 0.58 * b) * (1 - 0.7 * rose);
+		if (vein[1]) vein[1].alpha = glows * rose;
+		for (int i = 0; i < 2; i++) if (vein[i]) vein[i].A_SetRoll(-lean, SPF_INTERPOLATE);
+		int cr = int(150 + 105 * rose), cg = int(70 + 10 * rose), cb = int(255 - 75 * rose);
+		if (pool) { pool.alpha = glows * (0.16 + 0.44 * b); double w = 0.46 + 0.08 * b; pool.scale = (w, w); }
+		if (lamp) { lamp.args[0] = cr; lamp.args[1] = cg; lamp.args[2] = cb; lamp.args[3] = int(glows * (46 + 62 * b)); }
+		if (body && glows > 0.6 && t % 11 == 3 && b > 0.35)
+		{
+			Vector2 q = Before(frandom[rsqasfx](6, 14), frandom[rsqasfx](-22, 22));
+			body.A_SpawnParticle(cr << 16 | cg << 8 | cb, SPF_FULLBRIGHT, 80, frandom[rsqasfx](1.2, 2.4), 0, q.x - CX, q.y - CY, frandom[rsqasfx](2, 30), 0, 0, 0.35, 0, 0, 0.002, 0.8, -1);
+		}
 	}
 
 	// ---- THE COLUMN OF LIGHT, as the life box's own (lifecrate.zs BeamStep), let in and out by `much`
@@ -185,6 +222,7 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 
 		// GOLD from the moment the beam shows it again
 		bool now = s >= 7 && s < SHOW;
+		Breathe(now, t);
 		if (now != gold) { gold = now; body.frame = gold ? 1 : 0; if (gold) body.A_StartSound("rsqas/stonebuy", CHAN_VOICE); }
 		Column(s, s < 4 || s > SHOW ? 0 : min(clamp((s - 4) / 10.0, 0, 1), clamp((SHOW - s) / 45.0, 0, 1)));
 

@@ -63,10 +63,10 @@ class RSQAS_LoungeToy : RSQAS_Toy
 	static const int KIND[] =    { 1, 0, 0, 2, 3, 4, 4,                          5, 0, 0, 1, 3, 2, 4, 4, 4, 0, 0, 0, 6,
 		7, 7, 0, 0, 0, 1, 1, 1, 0, 0, 3, 2, 4,
 		0, 1, 1, 1, 0, 0, 3, 2, 4, 4, 0, 0, 0};             // EKind
-	static const double PX[] =   { -222, -222, -282, -268, -176, -424, -60, 1196, 1162, 1230, 1100, 1152, 784, 1476, 1156, 968, 830, 910, 990, 1536,
+	static const double PX[] =   { -222, -222, -282, -268, -176, -424, -318, 1196, 1162, 1230, 1100, 1152, 784, 1476, 1156, 968, 830, 910, 990, 1536,
 		1330, 1410, 1330, 1410, 1448, 1448, 1514, 1448, 1389, 1389, 1530, 1380, 1162,
 		738, 738, 738, 674, 800, 800, 690, 800, 690, 1088, 862, 896, 830};
-	static const double PY[] =   { -240, -200, -196, -246, -250, -238, -246, 92, 92, 92, 232, 236, 230, 408, 60, 236, 48, 48, 48, 96,
+	static const double PY[] =   { -240, -200, -196, -246, -250, -238, -240, 92, 92, 92, 232, 236, 230, 408, 60, 236, 48, 48, 48, 96,
 		72, 72, 48, 48, 250, 184, 250, 316, 216, 284, 330, 406, 392,
 		400, 340, 462, 400, 370, 432, 496, 506, 306, 288, 300, 292, 292};       // (T_SIDE1 to 3: bar.zs BoothX, TABLEY)
 	static const double TURN[] = {    0,    0,  -94,    0,    0,    0,    0,        0,  -90,   90,  180,  180,   0,  120,    0,  70,   0,   0,   0,  90,
@@ -88,9 +88,9 @@ class RSQAS_LoungeToy : RSQAS_Toy
 	static const double SPO[] =  { -18, 0, 18, 0, 0, 0, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18, -18, 0, 18 };
 	const ROUND0 = 9; const LANES0 = 18;        // where the seats of the lounge and of the bowling room begin
 	// by the pool table's wall; at the window; four at the jukebox (the first leans on it); and one at each end of the middle booth
-	static const double STX[] =  { 936, 648, 1519, 1504, 1480, 1512, 878, 942 };
-	static const double STY[] =  { 238,  41,  120,   78,   90,  146,  60,  60 };
-	static const double STA[] =  { 235, 270,  200,    0,    0,  -65, 270, 270 };
+	static const double STX[] =  { 1290, 1455, 1519, 1504, 1480, 1512, 878, 942 };
+	static const double STY[] =  {  54,  54,  120,   78,   90,  146,  60,  60 };
+	static const double STA[] =  { 270, 270,  200,    0,    0,  -65, 270, 270 };
 	const JUKE0 = 7; const GUARD0 = 11;         // where those begin among the people
 
 	int age;
@@ -260,7 +260,8 @@ class RSQAS_LoungeToy : RSQAS_Toy
 			else if (r >= JUKE0) Dance(r, f, beat);
 			else if (r == 4 && palSpot[r] >= LANES0) f.Face((978, 760));                                      // down the lanes
 			else if (r == 4 && palSpot[r] >= ROUND0) f.Face((1560, 250));                                     // out of the window (window.zs)
-			else if (live == 2 && (age / 350 + r) % 3) f.Face((792, -120));                                   // the fight; else the pool (BARROOM.md: its table's middle)
+			else if (live == 2 && (age / 350 + r) % 3) f.Face((996, -200));                                   // the fight; else the pool (BARROOM.md: its table's middle)
+			else if (r == 5) f.Face((f.at.x, -200));                                                        // at the lounge's glass over the ring
 			else f.Face((880, 152));
 			f.Fidget(mo, loud);
 			if (r == 2 || r == 3) AtGame(r, f);

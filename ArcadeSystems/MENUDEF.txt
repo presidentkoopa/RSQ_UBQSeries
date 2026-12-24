@@ -71,6 +71,22 @@ ListMenu "MainMenu"
 	Class "RSQAS_MainMenu"
 }
 
+// The game's own lists of episodes and skills, drawn in the title's look (zscript/rsqas/mainmenu.zs RSQAS_ListPage). The engine fills them.
+ListMenu "EpisodeMenu"
+{
+	ForceList
+	Position 0, 0
+	Linespacing 1
+	Class "RSQAS_ListPage"
+}
+ListMenu "SkillMenu"
+{
+	ForceList
+	Position 0, 0
+	Linespacing 1
+	Class "RSQAS_SkillPage"
+}
+
 // The ranking table, opened by the title's RANKING row (zscript/rsqas/mainmenu.zs RSQAS_RankMenu).
 ListMenu "RSQAS_Ranking"
 {
