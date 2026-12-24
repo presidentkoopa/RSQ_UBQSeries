@@ -123,14 +123,20 @@ HIS ANSWERS, 12-24 09:00 (question dialog):
 - Losing the duel, and DOWN in any fight: "yeah for DOWN when he comes to get us, the countdown stops, and the bar fills up 2x as fast, lets say he
   takes 1/2 damage when reviving us, if he goes DOWN then one of us needs to shoot our target or we lose a score life / die".
 - Who writes his seats in Arcade Systems (minigames, gun bench): "Wait until that chat is done". THEY WAIT.
+HIS ANSWERS, 12-24 10:35 to 10:40, on his weapons: "combat control, we can tell him to use certain kinds of weapons or not?"; "he proibablyt doesn't need
+  a full arsenal?"; "shield and grenades i want him to know but nothing else". CODED: the toys behind one switch, off (`companion-less`). PUT TO HIM; at
+  10:55 ("we have a lot still left on the docket dude") this lane chose, and told him, and CODED it (`companion-guns`): pistol, a main gun and a heavy gun, given by the order "Rip: Use This" with the gun in your hand; or a pistol and one gun.
+  VUWS (github vortexdesign/vortex-universal-weapon-slot-system, MIT, read 12-24): for players only; its idea, a gun's SLOT NUMBER as its kind in any
+  pack, is the engine's own `player.weapons.LocateWeapon`. Not to be loaded for him.
+  A NEW WEAPON SET: `tools/packcheck.py <pack.pk3>` says gun by gun whether he can carry it. The table is written by Forge2's `forge2.companion`, by hand, last.
 THIS LANE'S READINGS in H0, for him to change: a full bar gets you up; the bar fills by itself at twice the speed it drains.
 | # | Item | Status |
 |---|---|---|
 | H0 | He gets you up when you go DOWN | DONE 12-24 09:31, on `main`, run on the rig. `rescue.zs`; RSQ SlowMo changed for it (`down.help`, `down.friend`) |
 | H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | DONE 12-24 09:31, on `main`, run on the rig. The order "Rip: 1 v 1"; "1 v 1: Real Damage" in the menu; losing is a DOWN he gets you up from. `duel.zs` |
-| H2 | Be hunted: he starts away from you and hunts you through the map | NOT CODED. Needs H1's fight and a search of the map (his path code) |
-| H3 | Work against: he is on the other side for a whole map | NOT CODED. Needs H1 |
-| H4 | Team up, break up: trust (D3) decides. At the bottom he walks off, or turns on you; a way to win him back | NOT CODED. Trust is coded (`companion-trust`), never run |
+| H2 | Be hunted: he starts away from you and hunts you through the map | CODED 12-24 11:00, branch `companion-hunt`, NOT COMPILED, NOT RUN. The order Hunt Me: he starts on ground you have walked, out of sight, and comes down your trail (`hunt.zs`) |
+| H3 | Work against: he is on the other side for a whole map | CODED 12-24 11:00, same branch. The order Against Me: hunt after hunt, and no help between |
+| H4 | Team up, break up: trust decides | CODED 12-24 11:00, same branch. At 10 or under he turns on you; beat him and give him your hand twice and he is back. Menu: Trust Can Break You Up |
 | H5 | Play pool, hang out | The Break Room: D1 above and `ARCADE_GAMES.md` (how he plays each game is written; none coded) |
 
 ## THE PAUSE (his word, 2026-12-24 04:05)
@@ -171,3 +177,24 @@ THE README WEARS THE SERIES' LOOK (04:27): its title, divider and section header
 (`design/readme_art/make_mod_art.py` and `apply_readme_art.py`, a row for Companion added to each: the player's
 sprite, as RSQ Avatar has, in blue), run for his page alone. Nothing was drawn by hand.
 
+
+## H. BUILD ORDER: the saber duel and more moves (asked 2026-12-24 11:26: "can you make a build order out of what you learned"). CODED 12-24 11:45 to 11:58, NOT COMPILED, NOT RUN
+H1 to H5 and H7: `saberduel.zs`. H8: `moves2.zs`. H11: sabers in Hunt Me and Against Me come with H1; the hall is `hall.zs`. All on `companion-check-3`, with everything of
+`companion-hunt`. H6 and H9 wait for the two downloads, H0 for his word: "no checks until code is done and i give the word" (11:37).
+From `SABER_REPORT.md`. Each is a branch of its own, in this order; each can be fought with as it stands. Numbers marked * are this lane's own.
+| # | What he will see | What it takes | Needs |
+|---|---|---|---|
+| H0 | What is on `companion-hunt` runs | the launches that are owed. Nothing more should be stacked on code that has never been compiled | 3 launches |
+| H1 | YOUR BLADES MEET. They clash, spark and buzz; your saber can hurt him; his gun is away and the saber in his right hand | RSQ Saber tells him where your blade is; blade against blade every tic; RSQ Saber's own clash, sparks and sounds; he is no "friend" while a duel lasts | his yes to change RSQ Saber |
+| H2 | A REAL EXCHANGE. Seven cuts, five guards, a plain block, a perfect block that throws his arm wide | the one filmed slash turned to seven lines, at its filmed pace (lands at 23 tics; 28* easy, 16* hard); guards by his arm solver across your blade's path; perfect: your blade arrived within 7 tics, moving; he is open 31 tics | H1 |
+| H3 | FEET. He waits out of reach, steps in, strikes, steps out, circles | filmed walk, back and side steps he has; waits at 80 to 90*, strikes at 48 to 56* between middles; never comes nearer than 40; steps back for you | H2 |
+| H4 | HE THINKS LIKE A DUELLIST. Bold, then careful; reads a cut you repeat; falls for a feint; makes mistakes you can see | Jedi Academy's mood number, 1 to 7; reads right 55, 75 or 90 in 100*; reacts in 12, 9 or 5 tics*; Easy, Normal, Hard | H3 |
+| H5 | IT STARTS AND ENDS WELL. The 1 v 1 order with both sabers out is a saber duel; Real Damage on: DOWN; off: first to three touches | the 1 v 1 that is there. No new order, no new key | H4 |
+| H6 | HIS CUTS ARE A SWORDSMAN'S OWN | Touche's film in place of the turned slash, if its moves are any good | he downloads one file |
+| H7 | BLADES LOCKED, and a shove out of it | he gives way to your hand all the while. No VR game was found that has one: last, and dropped if it feels bad | H5 |
+| H8 | MORE MOVES IN ANY FIGHT, from film we may already use: blocks a claw high and low; roundhouse and side kick; punch runs; a knock shown on the side he was hit; a turn to what is behind him | Carnegie Mellon 135_04, 07, 11; 144_07, 08, 20, 21, 26, 27; `clips.txt` | nothing |
+| H9 | Spinning back kick when surrounded, push kick, ducks, side steps, a bow, a victory | ACCAD's film | he downloads it |
+| H10 | HIS BRAIN | CODED 12-24 12:07 to 12:30 from `PARTNER_REPORT.md` and `PARTNER_REPORT_2.md`, on `companion-brain`, NOT COMPILED, NOT RUN: `brain.zs`, `place.zs`, `signals.zs`, `rival.zs` | a launch |
+| H12 | HIS HELMET LAMP (his word 12:16) | CODED 12:35, `lamp.zs`, the same branch, NOT COMPILED, NOT RUN | a launch |
+| H11 | Sabers in Hunt Me and Against Me (LOW PRIORITY, as all of the sabers); the training hall behaves (TABLED, both 12-24 12:46) | H5; `TRAINING_HALL.md` plan A | nothing |
+H8 needs nothing from anyone and can go beside H1.

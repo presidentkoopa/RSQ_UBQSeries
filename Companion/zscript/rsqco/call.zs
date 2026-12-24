@@ -10,7 +10,7 @@ extend class RSQCO_Marine
 {
 	const CALL_FAR = 900.0;         // it is this near to you
 	const CALL_OFF = 75.0;          // degrees off where you face
-	const CALL_EVERY = 210;         // tics between two calls
+	// CALL_EVERY (a setting now: tune.zs) was 210;         // tics between two calls
 	const CALL_AGAIN = 1050;        // tics before the same monster is called again
 	const CALL_HOLD = 105;          // tics the arrow stands
 
@@ -48,7 +48,7 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (clWho != null && (now >= clEnd || !Hostile(clWho))) CallDone();
 		if (now < clNext || ((now + born) & 15) != 5) return;
-		if (leader == null || leader.health <= 0 || isDown || holdFire || !CallOn()) return;
+		if (leader == null || leader.health <= 0 || isDown || holdFire || NotYours() || !CallOn()) return;
 		if (level.MapName.Left(5) ~== "RSQAR") return;          // the break room: no fight there
 		for (int i = clSaid.Size() - 1; i >= 0; i--) if (clSaid[i] == null || now - clWhen[i] > CALL_AGAIN) { clSaid.Delete(i); clWhen.Delete(i); }
 		let it = BlockThingsIterator.Create(leader, CALL_FAR);
@@ -62,11 +62,11 @@ extend class RSQCO_Marine
 			if (mo == null || mo.target != leader || !Hostile(mo)) continue;
 			double far = leader.Distance3D(mo);
 			if (far >= near || abs(leader.DeltaAngle(leader.angle, leader.AngleTo(mo))) < CALL_OFF) continue;
-			if (clSaid.Find(mo) != clSaid.Size() || TandemHeld(mo) || !CheckSight(mo)) continue;
+			if (clSaid.Find(mo) != clSaid.Size() || TandemHeld(mo) || !CheckSight(mo) || !BnMay(BNA_POINT, mo)) continue;
 			best = mo; near = far;
 		}
 		if (best == null) return;
-		clNext = now + CALL_EVERY;
+		clNext = now + (BrainOn() ? CALL_EVERY * 2 : CALL_EVERY);               // (12 s: a warning that comes too often is not heard)
 		clSaid.Push(best); clWhen.Push(now);
 		if (thatFoe == null) { foe = best; foeSeen = now; foeAt = best.pos; }
 		CallDone();
@@ -74,6 +74,7 @@ extend class RSQCO_Marine
 		int shown = sm != null ? sm.GetInt("arrow.add", "companion.call", LASER_COLOUR, 1.0, best) : 0;
 		clWho = best; clEnd = now + CALL_HOLD;
 		PulseAsk(2, CallSide(best));
+		SgRest(best);                                           // (his laser on it a second before he fires: signals.zs)
 		nCall++;
 		Say(String.Format("CALLS %s, %d from you and %d degrees off your view: arrow %d", best.GetClassName(), near, abs(leader.DeltaAngle(leader.angle, leader.AngleTo(best))), shown));
 	}

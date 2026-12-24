@@ -1,5 +1,5 @@
 // RSQ Companion: HIS FIST AND HIS BOOT (work order G3; owner 2026-12-23 14:52: "What about slashing and whip cracking?
-// Or melee"). NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// Or melee"). Run on the rig: notes/TO_TEST.md.
 //
 // A monster that has reached him is hit, not shot at from an inch. He jabs it with his LEFT fist, his right hand keeping the
 // gun, and every third blow at the same monster is his BOOT, which throws it back to where his gun can work. Both are filmed
@@ -109,10 +109,9 @@ extend class RSQCO_Marine
 		mlRow++;
 		double yaw = AngleTo(v);
 		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = random[RSQCO_Shot](1, 10) * 2;                                            // Doom's punch
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		String what = v.GetClassName() .. "";
 		bool canShove = !v.bDontThrust;
 		double heavy = 100.0 / max(100.0, double(v.Mass));

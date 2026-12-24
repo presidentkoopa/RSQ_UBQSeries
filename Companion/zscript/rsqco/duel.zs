@@ -1,5 +1,5 @@
 // RSQ Companion: 1 v 1 (the owner, 2026-12-24 03:30: "someone we can 1 v 1"; 03:35: "real damage both ways, toggle on off";
-// 09:00, of losing it: DOWN, "when he comes to get us, the countdown stops"). NOT COMPILED, NOT RUN.
+// 09:00, of losing it: DOWN, "when he comes to get us, the countdown stops"). Run on the rig: notes/TO_TEST.md.
 //
 // THE ORDER "1 v 1" (RSQ Wheel's ITEMS ring, or the inventory bar) starts it; taken again it calls it off.
 //   FIRST       DU_READY tics in which he walks off from you, his back turned, to DU_APART. Nobody can be hurt yet. Both
@@ -10,6 +10,7 @@
 //               hit him); and every trick of his arms but the butt of his gun: no fist, blade, whip, saw, hook, grenade.
 //               His Guns' upgrades do not ride on what he fires at you, but for the pace of Rapid Fire.
 //   HE MISSES   his aim wanders up to DU_ERR degrees off you, a new error every DU_ERR_FOR tics. Without it he is a machine.
+//               (With He Thinks For Himself on the error grows with distance and speed and settles while you stand: rival.zs RvAim.)
 //   REAL DAMAGE (Options, on): your health and his. The first to be brought down loses.
 //               YOU:  with RSQ SlowMo you go DOWN with no kill owed ("down.friend", down.zs FriendDown) and he comes and
 //                     gets you up (rescue.zs). It does not count toward your DOWNs. Without RSQ SlowMo, or with its DOWN or
@@ -44,9 +45,9 @@ class RSQCO_DuelGuard : Inventory
 
 extend class RSQCO_Marine
 {
-	const DU_READY = 105;           // 3 s
+	// DU_READY (a setting now: tune.zs) was 105;           // 3 s
 	const DU_APART = 256.0;
-	const DU_ERR = 5.0;
+	// DU_ERR (a setting now: tune.zs) was 5.0;
 	const DU_ERR_FOR = 12;
 	const DU_PRETEND = 100;
 	bool duelOn;
@@ -65,13 +66,15 @@ extend class RSQCO_Marine
 	void DuelAsk()
 	{
 		if (duelOn) { DuelOver("called off"); return; }
+		hunting = false;                // (hunt.zs says so after)
 		if (cvFight == null) cvFight = CVar.FindCVar("rsqco_fight");
-		if (leader == null || leader.health <= 0 || isDown || heDown || foe != null || (cvFight != null && !cvFight.GetBool()) || level.MapName.Left(5) ~== "RSQAR")
+		if (leader == null || InHall() || leader.health <= 0 || isDown || heDown || foe != null || (cvFight != null && !cvFight.GetBool()) || level.MapName.Left(5) ~== "RSQAR")
 		{
 			refused = true; ackTics = 30;
 			Say("DUEL refused");
 			return;
 		}
+		if (psOn) PoseDrop("a duel");           // (PoseTick is not asked in a duel: he would hold his pose through it, with no gun)
 		if (leader.FindInventory("RSQCO_DuelGuard") == null) leader.GiveInventory("RSQCO_DuelGuard", 1);
 		if (cvReal == null) cvReal = CVar.FindCVar("rsqco_duel_real");
 		duelOn = true;
@@ -92,7 +95,11 @@ extend class RSQCO_Marine
 	void DuelOver(String why)
 	{
 		if (!duelOn) return;
+		RvOver(why);                    // (who won, for his mood: rival.zs)
 		duelOn = false;
+		SvStop();                       // (beaten he is DOWN and Think comes no further than that: his saber would have stayed lit in his hand. saberduel.zs)
+		hunting = false;
+		huNext = 0;
 		duLost = false;
 		foe = null; hadFoe = false;
 		if (!isDown) { ackTics = 30; refused = false; }
@@ -111,7 +118,7 @@ extend class RSQCO_Marine
 	{
 		if (!duelOn) return;
 		if (leader.health <= 0) { DuelOver("you are dead"); return; }
-		if (heDown) { DuelOver("a monster has put you down"); return; }
+		if (youDown) { DuelOver("a monster has put you down"); return; }
 		if (duLost) { DuelYouLose(); return; }
 		if (level.maptime == duGo) { seeTic = level.maptime; PulseAsk(1); Say("DUEL begins"); }
 	}
@@ -148,6 +155,7 @@ extend class RSQCO_Marine
 			let sv = HeAsk();
 			if (sv != null) down = sv.GetInt("down.friend", "", leader.PlayerNumber(), 0, self);
 		}
+		if (down == 1) { downByHim = true; dbTic = level.maptime; }
 		Say(down == 1 ? "DUEL you are DOWN" : "DUEL no DOWN to be had: you are left on 1 health");
 	}
 
@@ -155,6 +163,7 @@ extend class RSQCO_Marine
 	int DuelHimHurt(Actor inflictor, int damage)
 	{
 		hurtTic = level.maptime;
+		RvFelt();                       // (rival.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : Actor(leader)), damage);
 		if (!duReal)
 		{
@@ -181,6 +190,7 @@ extend class RSQCO_Marine
 	// how far off you his aim is just now, degrees
 	double DuelMiss()
 	{
+		if (BrainOn()) return RvMiss();                             // (rival.zs)
 		if (level.maptime >= duErrTic) { duErrTic = level.maptime + DU_ERR_FOR; duErr = frandom[RSQCO_Shot](-DU_ERR, DU_ERR); }
 		return duErr;
 	}

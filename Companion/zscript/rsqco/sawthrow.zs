@@ -1,5 +1,5 @@
 // RSQ Companion: THE SAW HE THROWS (the rest of work order F2: "a saw he throws that comes back").
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ SHIELDSAW LOADED, now and then he throws its disc at the monster he is fighting, with his filmed throw; it
 // does to the monster what your own thrown disc does, and comes back to his hand.
@@ -103,7 +103,7 @@ class RSQCO_Saw : Actor
 	{
 		int base = int((24 + random[RSQCO_Shot](0, 20)) * cutScale);
 		int size = max(v.SpawnHealth(), v.health);
-		bool spared = v.bBoss || boss.HisLately(v);                                     // rule 3: never its last point
+		bool spared = boss.Spares(v);                                     // rule 3: never its last point
 		String legendName = "LDLegendaryMonsterToken", changedName = "LDLegendaryMonsterTransformed";
 		class<Inventory> legend = legendName, changed = changedName;
 		bool twice = legend != null && v.FindInventory(legend) != null && !(changed != null && v.FindInventory(changed) != null);
@@ -184,7 +184,7 @@ class RSQCO_Saw : Actor
 				if (inTics % 3 == 0)
 				{
 					int grind = inDps * 3;
-					if (quarry.bBoss || boss.HisLately(quarry)) grind = min(grind, quarry.health - 1);
+					if (boss.Spares(quarry)) grind = min(grind, quarry.health - 1);
 					if (grind > 0) boss.SawHurt(self, quarry, grind, 0);
 					A_StartSound("ssq/grind", CHAN_5, 0, 0.8);
 				}
@@ -206,7 +206,7 @@ extend class RSQCO_Marine
 {
 	const SAW_NEAR = 160.0;         // nearer than this his gun, his blade or his fist has it
 	const SAW_FAR = 640.0;
-	const SAW_EVERY = 280;          // tics: 8 s
+	// SAW_EVERY (a setting now: tune.zs) was 280;          // tics: 8 s
 	const SAW_RATE = 1.5;           // as his grenade's throw (NADE_RATE)
 	const SAW_LETGO = 31.0;         // the clip's tic on which the hand lets go (NADE_LETGO)
 	const SAW_WIND = 12;            // tics from deciding to letting go, with no filmed throw to time it by
@@ -241,7 +241,7 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (now < sawNext || sawOut != null || !SawOn() || isDown || !OnFloor() || nadeWind > 0) return false;
 		if (body == null || body.shotOn || now < shieldUntil) return false;
-		if (foe == null || foeSeen != now || !Hostile(foe) || HisLately(foe)) return false;
+		if (foe == null || foeSeen != now || !Hostile(foe) || HisLately(foe) || !BnMay(BNA_AWAY)) return false;
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
 		double gap = Distance2D(foe);
 		if (gap < SAW_NEAR || gap > SAW_FAR || SawCrossesYou(foe.pos.xy)) return false;
@@ -252,8 +252,7 @@ extend class RSQCO_Marine
 	void SawHurt(Actor disc, Actor v, int dmg, int flags)
 	{
 		if (v == null || dmg <= 0) return;
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		v.DamageMobj(disc, by, dmg, 'Saw', flags);
 		if (v == null || v.health <= 0) nKills++;
 	}

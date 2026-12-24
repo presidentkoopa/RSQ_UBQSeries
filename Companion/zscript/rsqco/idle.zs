@@ -1,5 +1,5 @@
 // RSQ Companion: WHAT HE DOES BETWEEN FIGHTS (work order D2: "Idle life: checks his gun, sits when you stop long, a wave
-// when you load in, a salute at the exit"). NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// when you load in, a salute at the exit"). Run on the rig: notes/TO_TEST.md.
 //
 // Two filmed moves of the Carnegie Mellon database, in his table (tools/mocap/clips.txt), played through body.zs DoArm: his
 // LEFT arm follows the film, his right hand keeps the gun low.
@@ -22,8 +22,8 @@ extend class RSQCO_Marine
 	const IDLE_HELLO = 70;          // tics into a map at which he waves, if he sees you
 	const IDLE_GONE = 700;          // tics out of his sight (20 s) after which seeing you again is worth a wave
 	const IDLE_AFTER = 420;         // tics both of you still (12 s) before the first wait
-	const IDLE_EVERY_LO = 1050;     // tics from one wait to the next (30 to 45 s)
-	const IDLE_EVERY_HI = 1575;
+	// IDLE_EVERY_LO (a setting now: tune.zs) was 1050;     // tics from one wait to the next (30 to 45 s)
+	// IDLE_EVERY_HI (a setting now: tune.zs) was 1575;
 	const IDLE_STILL = 0.5;         // units a tic: slower than this is standing
 	const IDLE_NEAR = 512.0;        // you are within this of him, or there is no wave and no wait
 	const IDLE_LEASH = 96.0;        // you have walked this far from where you stood: he drops it
@@ -128,11 +128,11 @@ extend class RSQCO_Marine
 		bool still = vel.xy.Length() < IDLE_STILL && leader.vel.xy.Length() < IDLE_STILL && idSees && far < IDLE_NEAR;
 		if (!still) { idStill = 0; return false; }
 		idStill++;
-		if (idStill >= IDLE_AFTER && now >= idNext)
+		if (idStill >= IDLE_AFTER && now >= idNext && BnMay(BNA_IDLE))
 		{
 			// every second time it is his gun he looks at, when it is one he loads
 			RSQCO_Gun g = Gun();
-			if ((nWait & 1) == 1 && g != null && g.shot != RSQCO_Gun.S_MELEE && g.mag > 0 && body.loadTics <= 0)
+			if ((nWait & 1) == 1 && g != null && g.shot != RSQCO_Gun.S_MELEE && g.mag > 0 && body.loadTics <= 0 && !HallNoGuns())
 			{
 				body.Reloading(IDLE_CHECK);
 				idGun = true; idYouAt = leader.pos; idStill = 0;

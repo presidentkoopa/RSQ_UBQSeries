@@ -59,4 +59,17 @@ crash = 0
 for f in sorted(glob.glob(os.path.join(folder, '**', '*.zs'), recursive=True)):
     for ln, l in enumerate(open(f, errors='replace').read().split('\n'), 1):
         if re.search(r'\bout\s+Vector[23]\b', l.split('//')[0]): crash += 1; print('CRASHES THE ENGINE: %s:%d  %s' % (os.path.basename(f), ln, l.strip()[:120]))
+# DOES NOT COMPILE: a part of a vector straight off a call, `Where().xy` (launch room42, 2026-12-24, never started for it; and once before). Take it
+# into a variable first. Looked for in this pack and in the test packs beside it.
+packs = sorted(glob.glob(os.path.join(folder, '**', '*.zs'), recursive=True)) + sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '*', 'zscript.txt')))
+vec = set(['AngleToVector', 'Vec3Angle', 'Vec3Offset', 'Vec3To', 'Vec2To', 'Vec2Angle', 'Vec2Offset', 'RotateVector', 'PosRelative'])
+for f in packs: vec |= set(re.findall(r'\bVector[23]\s+(\w+)\s*\(', open(f, errors='replace').read()))
+for f in packs:
+    for ln, l in enumerate(open(f, errors='replace').read().split('\n'), 1):
+        l = l.split('//')[0]
+        for m in re.finditer(r'\b(\w+)\s*\(', l):
+            if m.group(1) not in vec: continue
+            i, d = m.end(), 1
+            while i < len(l) and d: d += (l[i] == '(') - (l[i] == ')'); i += 1
+            if re.match(r'\.(xy|x|y|z)\b', l[i:]): crash += 1; print('DOES NOT COMPILE: %s:%d  %s' % (os.path.basename(f), ln, l.strip()[:120]))
 if crash: sys.exit(3)

@@ -1,5 +1,5 @@
 // RSQ Companion: HIS DIVE SLOWS TIME FOR YOU BOTH (work order B6: "He starts slow motion for both when he dives from a
-// rocket (SlowMo's 'start')"). NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// rocket (SlowMo's 'start')"). Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ SLOWMO LOADED, when he dives out of the way of a ROCKET (marine.zs Dodge) and you can see him, he asks RSQ SlowMo
 // for slow motion, by name. He is full speed in slow motion already (RSQ SlowMo leaves classes named RSQ* in real time:

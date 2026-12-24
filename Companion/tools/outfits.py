@@ -371,9 +371,9 @@ R = {   # every outfit's painting
 # name in the menu, its painting, how he is drawn (0 solid, 1 a hologram: light added to the room, no solid colour)
 OUTFITS = [
     ("His Own", "", 0),
-    ("Indigo (Doom's player 2)", "indigo", 0),
-    ("Brown (Doom's player 3)", "brown", 0),
-    ("Red (Doom's player 4)", "red", 0),
+    ("Indigo", "indigo", 0),
+    ("Brown", "brown", 0),
+    ("Red", "red", 0),
     ("1993", "y1993", 0),
     ("Doom 64", "d64", 0),
     ("Nightmare", "night", 0),
@@ -393,7 +393,7 @@ OUTFITS = [
     ("Santa", "santa", 0),
     ("Bones", "bones", 0),
     ("Harlequin", "jester", 0),
-    ("Colour Bars", "bars", 0),
+    ("Color Bars", "bars", 0),
     ("Neon", "neon", 0),
     ("Cow", "cow", 0),
     ("Solid Gold", "gold", 0),

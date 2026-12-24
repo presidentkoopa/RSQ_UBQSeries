@@ -82,6 +82,7 @@ class RSQCO_CmdThat : RSQCO_Command
 	{
 		let pmo = PlayerPawn(owner);
 		if (pmo == null || pmo.player == null) return false;
+		if (him.NotYours()) { him.NoOrder(); return true; }      // (hunt.zs: he shoots no monster for you. It would have taken him off the hunt)
 		Vector3 from = (pmo.pos.xy, pmo.player.viewz);
 		double yaw = pmo.angle, pit = pmo.pitch;
 		if (RSQCO_Hands.InVR(pmo))
@@ -184,6 +185,7 @@ class RSQCO_CmdFire : RSQCO_Command
 	Default { Tag "Rip: Hold Fire"; Inventory.Icon "RQCIFR"; }
 	override bool Give(RSQCO_Marine him)
 	{
+		if (him.against) { him.NoOrder(); return true; }         // (as Order, marine.zs)
 		him.holdFire = !him.holdFire;
 		him.ackTics = 30;
 		him.refused = false;
@@ -197,5 +199,5 @@ class RSQCO_CmdFire : RSQCO_Command
 class RSQCO_CmdDuel : RSQCO_Command
 {
 	Default { Tag "Rip: 1 v 1"; Inventory.Icon "RQCIVS"; }
-	override bool Give(RSQCO_Marine him) { him.DuelAsk(); return true; }
+	override bool Give(RSQCO_Marine him) { if (him.broken || (him.NotYours() && !him.duelOn)) him.NoOrder(); else him.DuelAsk(); return true; }      // (broken: he takes no orders, so no round of his is called off)
 }

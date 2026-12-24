@@ -43,6 +43,7 @@ class RSQCO_Gun
 	int shot;
 	int pellets; double spread, high; int dmgLo, dmgHi, dmgStep;       // hitscan (and melee: dmgLo, dmgHi; reach in `reach`)
 	String missile; int missiles;                                      // missile
+	int burst;                                                         // how far it bursts, units; 0 it does not; -1 the table does not say
 	double reach;                                                      // melee, cm
 	int rate, mag, reload;
 	String sndFire, sndCycle, sndReload, sndIdle;
@@ -117,7 +118,7 @@ class RSQCO_Guns
 			if (p.Size() < 2 || p[0].Left(2) == "//") continue;
 			String w = p[0];
 			int n = p.Size();
-			if (w == "gun") { g = new("RSQCO_Gun"); f = null; g.weapon = p[1]; g.title = p[1]; g.offOn = -1; g.dmgStep = 1; g.missiles = 1; guns.Push(g); continue; }
+			if (w == "gun") { g = new("RSQCO_Gun"); f = null; g.weapon = p[1]; g.title = p[1]; g.offOn = -1; g.dmgStep = 1; g.missiles = 1; g.burst = -1; guns.Push(g); continue; }
 			if (w == "attach") { f = new("RSQCO_GunFit"); g = null; f.item = p[1]; f.title = p[1]; f.spread = 1; f.kick = 1; f.hurt = 1; fits.Push(f); continue; }
 			if (f != null)
 			{
@@ -173,7 +174,7 @@ class RSQCO_Guns
 						else if (p[k] == "high") g.high = p[k + 1].ToDouble();
 					}
 				}
-				else if (p[1] == "missile" && n >= 5) { g.shot = RSQCO_Gun.S_MISSILE; g.missile = p[2]; g.missiles = max(1, p[3].ToInt()); g.spread = p[4].ToDouble(); }
+				else if (p[1] == "missile" && n >= 5) { g.shot = RSQCO_Gun.S_MISSILE; g.missile = p[2]; g.missiles = max(1, p[3].ToInt()); g.spread = p[4].ToDouble(); if (n >= 7 && p[5] == "burst") g.burst = max(0, p[6].ToInt()); }
 				else if (p[1] == "melee" && n >= 5) { g.shot = RSQCO_Gun.S_MELEE; g.reach = p[2].ToDouble(); g.dmgLo = p[3].ToInt(); g.dmgHi = p[4].ToInt(); }
 			}
 			else if (w == "rate") g.rate = max(1, p[1].ToInt());

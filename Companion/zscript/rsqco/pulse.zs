@@ -1,5 +1,5 @@
 // RSQ Companion: A PULSE IN YOUR CONTROLLERS WHEN HE GOES DOWN (work order E2: "A pulse in your controller when he
-// goes down or calls a target"). NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// goes down or calls a target"). Run on the rig: notes/TO_TEST.md.
 //
 // WHEN HE GOES DOWN, both your controllers knock PULSE_DOWN times, PULSE_GAP tics apart: you know it with your back
 // to him. A gun buzzes its own hand once a shot; three slow knocks in both hands is nothing a gun does.

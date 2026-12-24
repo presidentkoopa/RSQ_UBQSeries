@@ -54,16 +54,16 @@ class RSQCO_CmdFrag : RSQCO_Command
 
 extend class RSQCO_Marine
 {
-	const NADE_START = 2;
-	const NADE_MOST = 4;
+	// NADE_START (a setting now: tune.zs) was 2;
+	// NADE_MOST (a setting now: tune.zs) was 4;
 	const NADE_SAFE_YOU = 320.0;    // from you, where it lands: its blast reaches 255
 	const NADE_SAFE_HIM = 290.0;    // from him
 	const NADE_FAR = 720.0;         // he does not throw further
 	const NADE_SPEED = 16.0;        // units a tic along the floor
 	const NADE_GRAV = 0.35;
-	const NADE_CROWD = 3;           // this many monsters...
+	// NADE_CROWD (a setting now: tune.zs) was 3;           // this many monsters...
 	const NADE_CROWD_R = 160.0;     // ...within this of the one he fights
-	const NADE_EVERY = 700;         // tics between two he throws unasked: twenty seconds
+	// NADE_EVERY (a setting now: tune.zs) was 700;         // tics between two he throws unasked: twenty seconds
 	const NADE_WIND = 12;           // tics from deciding to letting go, when there is no filmed throw to time it by
 	const NADE_RATE = 1.5;          // the filmed throw is played this many times as fast
 	const NADE_LETGO = 31.0;        // the clip's tic on which the hand lets go
@@ -89,6 +89,7 @@ extend class RSQCO_Marine
 	// is this a place a grenade may land?
 	bool NadeGood(Vector3 at)
 	{
+		if (HallNoNades()) return false;
 		double far = (at.xy - pos.xy).Length();
 		return far > NADE_SAFE_HIM && far < NADE_FAR && (at.xy - leader.pos.xy).Length() > NADE_SAFE_YOU;
 	}
@@ -105,6 +106,13 @@ extend class RSQCO_Marine
 		return n;
 	}
 
+	// is something in the way of his arm? (launch room40: a pinky in his face knocked his grenade back at his feet, and he ran from it, 400 units from you)
+	bool NadeShut(Vector3 to)
+	{
+		FLineTraceData tr;
+		LineTrace(atan2(to.y - pos.y, to.x - pos.x), 160.0, -10.0, 0, height * 0.8, 0, 0, tr);
+		return tr.HitType == TRACE_HitActor || tr.HitType == TRACE_HitWall;
+	}
 	void NadeBegin(Vector3 at, String why)
 	{
 		nadeAt = at;
@@ -122,7 +130,7 @@ extend class RSQCO_Marine
 	{
 		class<Inventory> am = NadeAmmo();
 		ackTics = 30;
-		refused = !NadesOn() || am == null || CountInv(am) <= 0 || !NadeGood(at) || nadeWind > 0;
+		refused = NotYours() || !NadesOn() || am == null || CountInv(am) <= 0 || !NadeGood(at) || nadeWind > 0;
 		nOrder++;
 		if (refused) { Say("ORDER frag out: no (none left, too near you or him, or too far)"); return; }
 		NadeBegin(at, "your order");
@@ -146,7 +154,7 @@ extend class RSQCO_Marine
 		double vz = d.z / tics + 0.5 * fall * tics;
 		Actor g = Spawn(gc, from, ALLOW_REPLACE);
 		if (g == null) return;
-		g.target = leader;
+		g.target = TurnedBy();
 		g.Gravity = NADE_GRAV;
 		g.vel = (d.x / flat * NADE_SPEED, d.y / flat * NADE_SPEED, vz);
 		g.angle = atan2(d.y, d.x);
@@ -207,7 +215,7 @@ extend class RSQCO_Marine
 		// by himself: what he is fighting stands in a crowd, far enough from you and from him
 		if (foe != null && now >= nadeNext && foeSeen == now && !holdFire && OnFloor() && CountInv(am) > 0 && (now & 7) == 0 && body != null && !body.shotOn)
 		{
-			if (NadeGood(foe.pos) && NadeCrowd(foe) >= NADE_CROWD) NadeBegin(foe.pos, "a crowd");
+			if (BnMay(BNA_NADE, foe) && NadeGood(foe.pos) && NadeCrowd(foe) >= NADE_CROWD && !NadeShut(foe.pos)) NadeBegin(foe.pos, "a crowd");
 		}
 	}
 }

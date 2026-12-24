@@ -24,114 +24,264 @@ AddOptionMenu "RSQ_RSOptions"
 }
 // ----------------------------------------------------------------------------------------------------
 
+// ---- how to use him (zscript/rsqco/help.zs): from his own page, and F1 / Read This! (handed to RSQ Controls' How To Play when that is loaded)
+ListMenu "RSQCO_Help"
+{
+	Class "RSQCO_HelpMenu"
+}
+
+ListMenu "ReadThisMenu"
+{
+	Class "RSQCO_HelpMenu"
+}
+
 OptionMenu "RSQCO_Options"
 {
 	Class "RSQCO_TipMenu"
 	Title "RSQ COMPANION"
-	// tip: Rip Van Tear, a second marine, follows you through the map. Off: he is not there.
+	// tip: Rip Van Tear, a second marine, goes through the map with you. Off: he is not there.
 	Option "Companion", "rsqco_on", "OnOff"
-	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.
+	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar.
 	Option "Body", "rsqco_body", "RSQCO_Body"
-	// tip: What he wears: his own armour recoloured. Doom's co-op colours, a few old friends, and some that are just silly.
+	// tip: What he wears: his own armor recolored, from co-op colors to plain silly.
 	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
-	// tip: He carries Doom's shotgun and fights beside you: your target first, never through you, and he leaves your kills to you.
+	StaticText " "
+	StaticText "Fighting", "gold"
+	// tip: He fights beside you, never shoots through you, and leaves your kills to you. Off: he only follows.
 	Option "He Fights", "rsqco_fight", "OnOff"
-	// tip: With RSQ SlowMo: when you go DOWN he comes to you. While he is on you DEATH IN stands still and the bar fills; full, you are up. If he goes DOWN too, one of you must shoot his target.
-	Option "He Revives You", "rsqco_revive", "OnOff"
-	// tip: The 1 v 1 order starts a duel. On: your health and his; lose and you go DOWN, and he gets you up. Off: every hit counts and none hurts.
-	Option "1 v 1: Real Damage", "rsqco_duel_real", "OnOff"
-	// tip: In the headset, with nothing to fight: hold a fist out at him from near by and he holds his own out. Put yours on it.
-	Option "Fist Bump", "rsqco_bump", "OnOff"
-	// tip: Never shown. A hand up when he is down, the kill he is owed and fist bumps make him bolder: further from you, nearer the monsters. Left down, he keeps close. Off: as he began.
-	Option "Trust", "rsqco_trust", "OnOff"
-	// tip: A thin line of light from his gun to what he is aiming at, so you always know what he is about to shoot.
-	Option "His Laser", "rsqco_laser", "OnOff"
-	// tip: With a weapon pack that has his guns: every attachment you carry is on his gun too, where it fits, and counts in his shots: a tighter spread, less jump, a quiet muzzle.
-	Option "His Attachments", "rsqco_fits", "OnOff"
-	// tip: With RSQ Visual Rewards: he has the health bar its monsters have, by your own bar settings. A change shows on the next map.
-	Option "His Health Bar", "rsqco_bar", "OnOff"
-	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
-	Option "His Hook", "rsqco_hook", "OnOff"
-	// tip: With RSQ Grapple loaded: now and then he hooks the monster he is fighting, is pulled to it and kicks it, as your own hook does. Never your monster, never a boss.
-	Option "His Hook Kick", "rsqco_hookkick", "OnOff"
-	// tip: With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.
-	Option "His Grenades", "rsqco_nades", "OnOff"
-	// tip: With RSQ Gadgets, and only a kind you carry: with two or more coming at you both he leaves a spring mine (two a map); going down he drops a holo decoy (one a map). None of yours is used.
-	Option "His Gadgets", "rsqco_gadgets", "OnOff"
-	// tip: With RSQ ShieldSaw: a monster's shot he could not dodge is turned back off its shield on his arm, and is yours.
-	Option "His Shield", "rsqco_shield", "OnOff"
-	// tip: With RSQ ShieldSaw loaded: now and then he throws its disc at the monster he is fighting. It cuts, sticks or glances as yours does, and comes back to his hand.
-	Option "His Saw Throw", "rsqco_sawthrow", "OnOff"
-	// tip: A monster that reaches him gets his left fist, and every third blow his boot, which throws it back to where his gun can work.
-	Option "His Fists", "rsqco_melee", "OnOff"
-	// tip: With RSQ Melee loaded: now and then he knocks a light monster that has reached him into the air, and does not touch it while it is up. That shot is yours.
-	Option "His Uppercut", "rsqco_upper", "OnOff"
-	// tip: With RSQ Saber loaded, and only while your own saber is out: a monster that reaches him is cut with a saber in his left hand. With yours away it is his gun's butt and his fist.
-	Option "His Blade", "rsqco_blade", "OnOff"
-	// tip: With RSQ Saber loaded: a shot coming at him that is not a rocket is batted back at the monster that fired it. A rocket he dives from, as before. Needs His Blade, and your own saber out.
-	Option "His Blade Bats Shots", "rsqco_bat", "OnOff"
-	// tip: With RSQ Whip loaded: a monster a few steps off gets the holy chain cracked at it from his left hand. It staggers and is pushed back.
-	Option "His Whip", "rsqco_whip", "OnOff"
-	// tip: With RSQ ShieldSaw loaded: every third blow at a monster that has reached him is a shove with his shield, which throws it back. Off: his boot, or a third slash of his blade. Needs His Shield.
-	Option "His Shield Bash", "rsqco_bash", "OnOff"
-	// tip: He waves when a map begins and when he sees you again after a while. When you both stand a while he looks about and checks his wrist.
-	Option "Between Fights", "rsqco_idle", "OnOff"
-	// tip: When you are badly hurt he throws you a stimpack (two a map). When the gun in your hands is nearly dry he throws you its ammo from his own.
-	Option "He Shares", "rsqco_share", "OnOff"
-	// tip: With RSQ SlowMo loaded: when he dives from a rocket and you can see him, time slows for a second and a half. RSQ SlowMo's cooldown and its Other Mods switch still rule.
-	Option "His Dive Slows Time", "rsqco_slowmo", "OnOff"
-	// tip: With RSQ Melee or RSQ Grapple: a monster you uppercut or kick into the air he shoots while it is up there. One you hold in a headlock he leaves alone.
-	Option "Tandems", "rsqco_tandem", "OnOff"
-	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
+	// tip: He weighs the fight: easy, he leaves you the kills; hard, he holds nothing back. Off: a fixed order.
+	Option "Thinks For Himself", "rsqco_brain", "OnOff"
+	// tip: You Give Him: hold a gun and take the order Use This, and it is his.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
-	// tip: With RSQ Gun Bonsai VR: each gun of his earns XP for what he hits and levels as yours do. Its level-up waits for you; the info key opens his cards after your own.
-	Option "His Guns Level", "rsqco_levels", "OnOff"
-	// tip: Every gun he has fought with, its level and its upgrades, and the card to pick when one has a level waiting. In the game: Use on him twice.
-	Command "Show His Guns And Levels", "netevent rsqco_levels_show"
-	// tip: On: each level a gun of his gains also counts toward your own level in Gun Bonsai, as your guns' levels do. Off: his levels are his alone.
-	Option "His Levels Count For You", "rsqco_levels_count", "OnOff"
-	// tip: With RSQ Visual Rewards: his own level stands over him (one for every 3 levels his guns gain), and LEVEL UP! shows over him when a gun of his or he gains one.
-	Option "His Level Over Him", "rsqco_levels_tag", "OnOff"
-	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
-	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
-	// tip: He stands, walks and runs as a real man did, from motion capture. Off: the old hand-written stride.
-	Option "Captured Moves", "rsqco_mocap", "OnOff"
-	// tip: He has weight: he leans into a start and back from a stop, sinks at the knees when he lands, and a hit knocks him.
-	Option "His Weight", "rsqco_weight", "OnOff"
-	// tip: His boots on the floor and his landings are heard.
-	Option "His Footsteps", "rsqco_steps", "OnOff"
-	// tip: Put an empty hand on his shoulder and shut the grip: he stops, holds his fire and looks at you until you let go. A monster that hurts him breaks it off.
-	Option "Hand On His Shoulder", "rsqco_shoulder", "OnOff"
-	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
-	Option "Hand Orders", "rsqco_hands", "OnOff"
-	// tip: In the headset: when he goes down, both your controllers knock three times, so you know it with your back to him.
-	Option "Controller Pulse", "rsqco_pulse", "OnOff"
-	// tip: A monster comes for you from where you are not looking and he sees it: his laser goes on it, your controller on that side knocks twice, and with RSQ SlowMo an arrow points at it.
-	Option "He Calls Targets", "rsqco_call", "OnOff"
-	// tip: His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.
-	Option "Command Items", "rsqco_items", "OnOff"
+	// tip: Off: he uses the shield, saw, grenades, hook and saber. On: his uppercut, whip and gadgets too.
+	Option "Every Toy", "rsqco_toys", "OnOff"
 	StaticText " "
-	// tip: Rows for testing.
+	StaticText "Together", "gold"
+	// tip: With RSQ SlowMo: when you go DOWN he comes and gets you up.
+	Option "He Revives You", "rsqco_revive", "OnOff"
+	// tip: In a 1 v 1 his shots hurt you and yours hurt him. Off: hits count and nobody is hurt.
+	Option "Real Duel Damage", "rsqco_duel_real", "OnOff"
+	// tip: Leave him DOWN too often and he hunts you, until you beat him and give him your hand.
+	Option "Can Turn On You", "rsqco_breakup", "OnOff"
+	StaticText " "
+	StaticText "Look", "gold"
+	// tip: A thin line of light from his gun to what he is about to shoot.
+	Option "His Laser", "rsqco_laser", "OnOff"
+	// tip: In The Dark: on in dark rooms, and while your own RSQ FnF flashlight is on. It shines where he looks.
+	Option "Helmet Lamp", "rsqco_lamp", "RSQCO_Lamp"
+	// tip: Automatic: lights the walls with the experimental RSQ Glow In The Dark, or a glow without it. Dynamic Light: one small real light.
+	Option "Lamp Light", "rsqco_lamplight", "RSQCO_LampLight", "rsqco_lamp"
+	StaticText " "
+	// tip: Every gun he has fought with, its level and upgrades, and the card to pick when one is waiting. In the game: Use on him twice.
+	Command "Guns And Levels", "netevent rsqco_levels_show"
+	// tip: How to give him orders, revive him, and understand his signals. With RSQ Controls he is on F1 too.
+	Command "Help", "openmenu RSQCO_Help"
+	// tip: Every toy and move of his with its own switch, all his numbers, and the debug log.
 	Submenu "Test and Debug", "RSQCO_Test"
-	StaticText " "
-	// tip: Puts every RSQ Companion setting back to its default.
+	// tip: Puts every RSQ Companion setting back to its default. Asks first.
 	RSQCOResetAll "Reset All", "Reset all RSQ Companion settings?"
 }
 
+// ---- Test and Debug: every toy and move with its own switch, and every number (zscript/rsqco/tune.zs) ----
 OptionMenu "RSQCO_Test"
 {
 	Class "RSQCO_TipMenu"
 	Title "RSQ COMPANION: TEST AND DEBUG"
+	StaticText "Fighting", "gold"
+	// tip: His hits count as yours for score and gold, and monsters he hurts come for you. Off: they are his.
+	Option "Kills Are Yours", "rsqco_credit", "OnOff"
+	// tip: He throws you a stimpack when you are badly hurt, and ammo when your gun is nearly dry.
+	Option "He Shares", "rsqco_share", "OnOff"
+	// tip: He shoots what you launch or kick into the air, and leaves what you hold in a headlock.
+	Option "Tandems", "rsqco_tandem", "OnOff"
+	// tip: With RSQ SlowMo: time slows for a moment when he dives from a rocket and you can see him.
+	Option "Dive Slows Time", "rsqco_slowmo", "OnOff"
+	// tip: How far off he takes on a monster, in map units.
+	Slider "Fighting Range", "rsqco_n_sight", 256, 2048, 64, 0
+	// tip: How long he needs from seeing a monster to his first shot. 35 is one second.
+	Slider "Reaction Time", "rsqco_n_react", 0, 35, 1, 0
+	// tip: His shots' damage. 1 is the gun's own.
+	Slider "Gun Damage", "rsqco_n_damage", 0.25, 3.00, 0.25, 2
+	// tip: In an easy fight he stops taking kills past this share of them. 0.35 is about one in three.
+	Slider "His Share Of Kills", "rsqco_n_share", 0.00, 1.00, 0.05, 2
+	StaticText " "
+	StaticText "Following", "gold"
+	// tip: How far from you he lets you get before he comes after you, in map units. A step is about 24.
+	Slider "Follow Distance", "rsqco_n_follow", 80, 320, 8, 0
+	StaticText " "
+	StaticText "Fists And Kicks", "gold"
+	// tip: A monster that reaches him gets his left fist, and every third blow his boot.
+	Option "Fists", "rsqco_melee", "OnOff"
+	// tip: Roundhouse, side kicks, three punches in a run, and a kick at what is behind him.
+	Option "Kicks And Runs", "rsqco_moves2", "OnOff", "rsqco_melee"
+	// tip: He stops a claw or a bite he sees coming with his left arm.
+	Option "Blocks Claws", "rsqco_block", "OnOff"
+	// tip: With RSQ Melee: he knocks a light monster into the air and leaves that shot to you. Needs Every Toy.
+	Option "Uppercut", "rsqco_upper", "OnOff", "rsqco_toys"
+	StaticText " "
+	StaticText "Toys", "gold"
+	// tip: With RSQ ShieldSaw: a shot he could not dodge is turned back off the shield on his arm.
+	Option "Shield", "rsqco_shield", "OnOff"
+	// tip: Every third blow up close is a shove with his shield.
+	Option "Shield Bash", "rsqco_bash", "OnOff", "rsqco_shield"
+	// tip: He throws the disc of his shield at what he fights, and it comes back to his hand.
+	Option "Saw Throw", "rsqco_sawthrow", "OnOff"
+	// tip: The least time between two throws of his saw.
+	Slider "Seconds Between Saws", "rsqco_n_sawevery", 1, 60, 1, 0
+	// tip: With RSQ Grenade: he throws them at a crowd, or where you point with Frag Out. Never at your feet.
+	Option "Grenades", "rsqco_nades", "OnOff"
+	// tip: How many grenades he begins a game with.
+	Slider "Grenades At Start", "rsqco_n_nadestart", 0, 10, 1, 0
+	// tip: He picks up no more than this many.
+	Slider "Most Grenades", "rsqco_n_nademost", 0, 20, 1, 0
+	// tip: How many monsters must stand together before he throws one by himself.
+	Slider "Grenade Crowd", "rsqco_n_nadecrowd", 1, 10, 1, 0
+	// tip: The least time between two he throws by himself.
+	Slider "Seconds Between Grenades", "rsqco_n_nadeevery", 2, 120, 1, 0
+	// tip: With RSQ Grapple: he hooks after you to where he cannot walk.
+	Option "Hook", "rsqco_hook", "OnOff"
+	// tip: He hooks the monster he fights, is pulled to it and kicks it. Never yours, never a boss.
+	Option "Hook Kick", "rsqco_hookkick", "OnOff"
+	// tip: The least time between two hook kicks.
+	Slider "Seconds Between Hook Kicks", "rsqco_n_hookevery", 1, 60, 1, 0
+	// tip: With RSQ Whip: he cracks it at a monster a few steps off. Needs Every Toy.
+	Option "Whip", "rsqco_whip", "OnOff", "rsqco_toys"
+	// tip: The least time between two cracks of his whip.
+	Slider "Seconds Between Whips", "rsqco_n_whipevery", 1, 30, 1, 0
+	// tip: With RSQ Gadgets, a kind you carry: a spring mine, and a decoy as he goes DOWN. Needs Every Toy.
+	Option "Gadgets", "rsqco_gadgets", "OnOff", "rsqco_toys"
+	// tip: How many spring mines he may set on each map. A change counts from the next map.
+	Slider "Mines A Map", "rsqco_n_mines", 0, 10, 1, 0
+	// tip: How many holo decoys he may drop on each map. A change counts from the next map.
+	Slider "Decoys A Map", "rsqco_n_decoys", 0, 10, 1, 0
+	StaticText " "
+	StaticText "Saber", "gold"
+	// tip: With RSQ Saber, while yours is out: a monster that reaches him is cut.
+	Option "Saber", "rsqco_blade", "OnOff"
+	// tip: He bats a shot back at the monster that fired it, but never a rocket.
+	Option "Bats Shots", "rsqco_bat", "OnOff", "rsqco_blade"
+	// tip: How good he is in a 1 v 1 with sabers.
+	Option "Saber Skill", "rsqco_saberskill", "RSQCO_Skill"
+	// tip: His blade may stay against yours when you stop it. Push him off or pull away.
+	Option "Blades Lock", "rsqco_saberlock", "OnOff"
+	StaticText " "
+	StaticText "Against You", "gold"
+	// tip: How long he walks off for before a 1 v 1 begins.
+	Slider "Seconds To Get Ready", "rsqco_n_duelready", 1, 15, 1, 0
+	// tip: How many degrees off his shots at you may go. Lower is deadlier.
+	Slider "His Aim At You", "rsqco_n_duelaim", 1.0, 15.0, 0.5, 1
+	// tip: How long you have before a hunt begins.
+	Slider "Seconds Of Head Start", "rsqco_n_hunthead", 3, 60, 1, 0
+	// tip: With Against Me, the rest between one round and the next.
+	Slider "Seconds Between Rounds", "rsqco_n_huntrest", 5, 120, 5, 0
+	StaticText " "
+	StaticText "Lamp", "gold"
+	// tip: The beam you see in the air in front of his lamp.
+	Option "Lamp Beam", "rsqco_lampbeam", "OnOff", "rsqco_lamp"
+	// tip: The color of his lamp: the six colors of the RSQ FnF flashlight.
+	Option "Lamp Color", "rsqco_lampcol", "RSQCO_LampCol", "rsqco_lamp"
+	// tip: How strong his lamp is, its glow, beam and spot together.
+	Slider "Lamp Brightness", "rsqco_n_lampbright", 0.1, 1.5, 0.1, 1
+	// tip: In The Dark: his lamp comes on where a room is this dark or darker. 0 is black, 255 the brightest.
+	Slider "Comes On At Light", "rsqco_n_lampdark", 0, 240, 8, 0
+	// tip: How far his lamp lights, in map units.
+	Slider "Lamp Reach", "rsqco_n_lampreach", 256, 2000, 64, 0
+	// tip: How wide his beam opens, in degrees to each side.
+	Slider "Lamp Width", "rsqco_n_lampwide", 9, 40, 1, 0
+	// tip: How far the beam you see in the air goes, in map units.
+	Slider "Beam Length", "rsqco_n_lamplong", 32, 480, 16, 0
+	// tip: How long the lamp on his helmet is, in centimeters.
+	Slider "Lamp Size", "rsqco_n_lampsize", 4, 30, 1, 0
+	// tip: Moves the lamp forward or back on his helmet.
+	Slider "Lamp Forward", "rsqco_n_lampx", -4.0, 10.0, 0.2, 1
+	// tip: Moves the lamp left or right on his helmet. Under 0 it is on his right.
+	Slider "Lamp Left", "rsqco_n_lampy", -7.0, 7.0, 0.2, 1
+	// tip: Moves the lamp up or down on his helmet.
+	Slider "Lamp Up", "rsqco_n_lampz", 0.0, 12.0, 0.2, 1
+	StaticText " "
+	StaticText "DOWN", "gold"
+	// tip: How long you have to get him up the first time he goes DOWN on a map.
+	Slider "Seconds To Save Him", "rsqco_n_downtime", 5, 60, 1, 0
+	// tip: Each more time he goes DOWN on the same map takes this much off. Never under 8 seconds.
+	Slider "Seconds Lost Each Time", "rsqco_n_downless", 0, 15, 1, 0
+	StaticText " "
+	StaticText "Sharing", "gold"
+	// tip: How many stimpacks he has to throw you on each map. A change counts from the next map.
+	Slider "Stimpacks A Map", "rsqco_n_stims", 0, 10, 1, 0
+	// tip: He throws you a stimpack when your health is under this.
+	Slider "Throws One Under", "rsqco_n_stimat", 5, 95, 5, 0
+	// tip: How many of his own grenades he gives you on each map. A change counts from the next map.
+	Slider "Grenades For You", "rsqco_n_giftnades", 0, 10, 1, 0
+	StaticText " "
+	StaticText "Signals", "gold"
+	// tip: A monster comes from behind you: his laser goes on it and your controller on that side knocks twice.
+	Option "Calls Targets", "rsqco_call", "OnOff"
+	// tip: Losing: two knocks, his arm back, his laser on the way out. Go and he covers you. Stay and he stays.
+	Option "Calls A Retreat", "rsqco_retreat", "OnOff", "rsqco_brain"
+	// tip: He waves when he sees you again, looks about, and checks his gun.
+	Option "Between Fights", "rsqco_idle", "OnOff"
+	// tip: The least time between two targets he calls. Twice this while he thinks for himself.
+	Slider "Seconds Between Calls", "rsqco_n_callevery", 2, 60, 1, 0
+	// tip: Your health or his must be under this before he calls a retreat, or the fight must have gone nowhere for a while.
+	Slider "Retreat Under Health", "rsqco_n_retreathealth", 5, 95, 5, 0
+	// tip: The least time between two retreats he calls.
+	Slider "Seconds Between Retreats", "rsqco_n_retreatevery", 10, 300, 5, 0
+	// tip: How often he looks about or checks his gun while you both stand still.
+	Slider "Seconds Between Looks", "rsqco_n_idleevery", 5, 120, 5, 0
+	StaticText " "
+	StaticText "Trust", "gold"
+	// tip: Unseen. Getting him up and fist bumps make him bolder; left DOWN, he keeps close.
+	Option "Trust", "rsqco_trust", "OnOff"
+	StaticText " "
+	StaticText "Orders And Hands", "gold"
+	// tip: His orders as things you carry. With RSQ Wheel they are on its ITEMS ring.
+	Option "Order Items", "rsqco_items", "OnOff"
+	// tip: In the headset, empty hand, grip shut: a fist up stays him, a pull calls him, a pointing arm sends him.
+	Option "Hand Orders", "rsqco_hands", "OnOff"
+	// tip: In the headset: hold a fist out near him and he holds out his.
+	Option "Fist Bump", "rsqco_bump", "OnOff"
+	// tip: In the headset: an empty hand shut on his shoulder holds him back until you let go.
+	Option "Hand On Shoulder", "rsqco_shoulder", "OnOff"
+	// tip: In the headset: both controllers knock three times when he goes DOWN.
+	Option "Controller Knocks", "rsqco_pulse", "OnOff"
+	StaticText " "
+	StaticText "Guns And Levels", "gold"
+	// tip: With a weapon pack that has them: every attachment you carry is on his gun too, and counts.
+	Option "Attachments", "rsqco_fits", "OnOff"
+	// tip: With RSQ Gun Bonsai VR: each gun of his earns XP and levels, and you pick its upgrades.
+	Option "Guns Level", "rsqco_levels", "OnOff"
+	// tip: A level of his guns also counts toward your own level in Gun Bonsai.
+	Option "Levels Count For You", "rsqco_levels_count", "OnOff", "rsqco_levels"
+	// tip: With RSQ Visual Rewards: his level stands over his head, and LEVEL UP when he gains one.
+	Option "Level Over Him", "rsqco_levels_tag", "OnOff", "rsqco_levels"
+	// tip: With RSQ Visual Rewards: he has a health bar like its monsters. Counts from the next map.
+	Option "Health Bar", "rsqco_bar", "OnOff"
+	StaticText " "
+	StaticText "Body", "gold"
+	// tip: He moves as a filmed man did. Off: the older hand-written stride.
+	Option "Captured Moves", "rsqco_mocap", "OnOff"
+	// tip: He leans into a start, brakes, and sinks at the knees when he lands.
+	Option "Weight", "rsqco_weight", "OnOff"
+	// tip: How slowly he gets up to speed. 0 is at once, 7 is like the player.
+	Slider "Heft", "rsqco_heft", 0.0, 10.0, 0.5, 1
+	// tip: His boots and his landings are heard.
+	Option "Footsteps", "rsqco_steps", "OnOff"
+	// tip: How loud his boots and his landings are.
+	Slider "Footstep Volume", "rsqco_n_stepvol", 0.0, 2.0, 0.1, 1
+	StaticText " "
+	StaticText "Debug", "gold"
+	// tip: Puts one gun of the loaded weapon pack in his hands, by its number. Under 0 he picks for himself.
+	Slider "Force A Gun", "rsqco_gun", -1, 20, 1, 0
 	// tip: Writes what he does to the console.
-	Option "Console Log", "rsqco_debug", "OnOff"
+	Option "Debug Log", "rsqco_debug", "OnOff"
 }
 
 OptionValue "RSQCO_Outfit"
 {
 	0, "His Own"
-	1, "Indigo (Doom's player 2)"
-	2, "Brown (Doom's player 3)"
-	3, "Red (Doom's player 4)"
+	1, "Indigo"
+	2, "Brown"
+	3, "Red"
 	4, "1993"
 	5, "Doom 64"
 	6, "Nightmare"
@@ -151,7 +301,7 @@ OptionValue "RSQCO_Outfit"
 	20, "Santa"
 	21, "Bones"
 	22, "Harlequin"
-	23, "Colour Bars"
+	23, "Color Bars"
 	24, "Neon"
 	25, "Cow"
 	26, "Solid Gold"
@@ -160,10 +310,42 @@ OptionValue "RSQCO_Outfit"
 	29, "Hologram"
 }
 
+OptionValue "RSQCO_Lamp"
+{
+	1, "In The Dark"
+	2, "Always"
+	0, "Off"
+}
+
+OptionValue "RSQCO_LampLight"
+{
+	0, "Automatic"
+	1, "Glow Only"
+	2, "Dynamic Light"
+}
+
+OptionValue "RSQCO_LampCol"
+{
+	0, "Warm White"
+	1, "White"
+	2, "Amber"
+	3, "Cyan"
+	4, "Violet"
+	5, "Pink"
+}
+
+OptionValue "RSQCO_Skill"
+{
+	0, "Easy"
+	1, "Normal"
+	2, "Hard"
+}
+
 OptionValue "RSQCO_Guns"
 {
-	0, "Yours"
-	1, "His Shotgun Only"
+	0, "You Give Him"
+	2, "All You Carry"
+	1, "Shotgun Only"
 }
 
 OptionValue "RSQCO_Body"

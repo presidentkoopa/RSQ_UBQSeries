@@ -64,7 +64,7 @@ extend class RSQCO_Marine
 
 	bool ShieldOn()
 	{
-		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SAW] || leader == null) return false;
+		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SAW] || leader == null || HallNoStop()) return false;
 		if (cvShield == null) cvShield = CVar.FindCVar("rsqco_shield");
 		return cvShield == null || cvShield.GetBool();
 	}
@@ -96,7 +96,7 @@ extend class RSQCO_Marine
 				Actor shooter = mi.target;
 				mi.vel = (-mi.vel.x, -mi.vel.y, -mi.vel.z);
 				mi.angle = mi.angle + 180.0;
-				mi.target = leader;
+				mi.target = TurnedBy();
 				mi.tracer = shooter;
 				shieldUntil = now + SHIELD_SHOW;
 				shieldNext = now + SHIELD_EVERY;

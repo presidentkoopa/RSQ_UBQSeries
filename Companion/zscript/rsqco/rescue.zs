@@ -1,6 +1,6 @@
 // RSQ Companion: HE GETS YOU UP WHEN YOU GO DOWN (the owner, 2026-12-24 09:00: "for DOWN when he comes to get us, the
 // countdown stops, and the bar fills up 2x as fast, lets say he takes 1/2 damage when reviving us, if he goes DOWN then one
-// of us needs to shoot our target or we lose a score life / die"). NOT COMPILED, NOT RUN.
+// of us needs to shoot our target or we lose a score life / die"). Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ SLOWMO LOADED (its DOWN is the only DOWN you have), the moment you are DOWN:
 //   HE COMES      whatever he was told: he leaves his post, starts no other move, and does not circle in the fight. He takes
@@ -46,12 +46,15 @@ extend class RSQCO_Marine
 	{
 		bool was = heDown;
 		heDown = false;
+		youDown = false;
 		let sv = HeAsk();
 		if (sv != null && leader != null && leader.player != null)
 		{
 			if (cvRevive == null) cvRevive = CVar.FindCVar("rsqco_revive");
-			if (cvRevive == null || cvRevive.GetBool()) heDown = sv.GetInt("down", "", leader.PlayerNumber(), 0, null) == 1;
+			youDown = sv.GetInt("down", "", leader.PlayerNumber(), 0, null) == 1;
+			heDown = youDown && (cvRevive == null || cvRevive.GetBool()) && (!against || downByHim) && !HallLesson();      // (against you, he comes only for what he did: hunt.zs)
 		}
+		if (downByHim && !youDown && level.maptime > dbTic + 5) downByHim = false;
 		if (heDown && !was) heNear = 0;
 		if (heDown && !was) Say(String.Format("RESCUE you are DOWN, %.0f away: he comes", Distance2D(leader)));
 		if (!heDown && was)

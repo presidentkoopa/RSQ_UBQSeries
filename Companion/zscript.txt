@@ -11,12 +11,18 @@ version "4.14"
 #include "zscript/rsqco/gen_outfits.zs" // RSQCO_Fit: his outfits (MADE BY tools/outfits.py)
 #include "zscript/rsqco/body.zs"      // RSQCO_Body: the fifteen pieces, posed every tic from what the marine wants and how it moved
 #include "zscript/rsqco/marine.zs"    // RSQCO_Marine: the actor, its mover, the ladder, the one place a line is ever used
+#include "zscript/rsqco/tune.zs"      // ...his numbers as settings (extends RSQCO_Marine)
+#include "zscript/rsqco/brain.zs"     // ...what he knows of the fight, whose monster is whose, and what comes first (extends RSQCO_Marine)
+#include "zscript/rsqco/signals.zs"   // ...and what you see of it: his head first, a look at you, the retreat, the big one (extends RSQCO_Marine)
+#include "zscript/rsqco/place.zs"     // ...where he stands: beside you, out of your line, the other side of a door (extends RSQCO_Marine; after brain.zs)
 #include "zscript/rsqco/attach.zs"    // ...and what is on its mounts: every attachment the player carries, shown and counted
+#include "zscript/rsqco/lamp.zs"      // his helmet lamp: its glow, its beam, and how it lights a room (extends RSQCO_Marine)
 #include "zscript/rsqco/hook.zs"      // his hook: with RSQ Grapple loaded, when you hook away he hooks after you (extends RSQCO_Marine)
 #include "zscript/rsqco/hookkick.zs"  // ...and at a monster: he is pulled to it and arriving is the kick, as your own hook does it
 #include "zscript/rsqco/shield.zs"    // his shield: with RSQ ShieldSaw loaded, a shot he could not dodge is turned back off it (extends RSQCO_Marine)
 #include "zscript/rsqco/sawthrow.zs"  // ...and the disc thrown: it cuts, sticks or glances as your own does, and comes back to his hand
 #include "zscript/rsqco/melee.zs"     // ...his fist and his boot at a monster that has reached him (filmed moves)
+#include "zscript/rsqco/moves2.zs"    // ...and more of them: a roundhouse, a side kick, a run of three; a claw blocked; a heavy hit; a kick at what is behind him
 #include "zscript/rsqco/upper.zs"     // ...his uppercut: with RSQ Melee loaded it lifts a light monster and he leaves the shot in the air to you
 #include "zscript/rsqco/blade.zs"     // ...with RSQ Saber loaded: a saber in his left hand at a monster that has reached him (filmed cuts)
 #include "zscript/rsqco/bat.zs"       // ...and at a shot coming in: he bats it back at the monster that fired it
@@ -35,6 +41,12 @@ version "4.14"
 #include "zscript/rsqco/call.zs"      // he calls a target you cannot see (extends RSQCO_Marine)
 #include "zscript/rsqco/rescue.zs"    // he gets you up when you go DOWN, with RSQ SlowMo loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/duel.zs"      // 1 v 1 (extends RSQCO_Marine)
+#include "zscript/rsqco/hunt.zs"      // he hunts you, he is against you, you break up and team up (extends RSQCO_Marine; after commands.zs)
+#include "zscript/rsqco/rival.zs"     // hunting you without cheating, an equal with a gun, what he remembers (extends RSQCO_Marine; after duel.zs, hunt.zs and brain.zs)
+#include "zscript/rsqco/saberduel.zs"  // ...with sabers, while you have an RSQ Saber in a hand (extends RSQCO_Marine; after blade.zs and duel.zs)
+#include "zscript/rsqco/owedmark.zs"  // the mark on the monster he owes, and his revive blast, with RSQ Score loaded (extends RSQCO_Marine)
+#include "zscript/rsqco/loadout.zs"   // three guns: his sidearm, a main gun and a heavy you give him (extends RSQCO_Marine; after commands.zs)
+#include "zscript/rsqco/hall.zs"      // RSQ Controls' training hall: he behaves in it (extends RSQCO_Marine)
 #include "zscript/rsqco/gadget.zs"    // his gadgets, with RSQ Gadgets loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/shoulder.zs"  // your hand on his shoulder holds him back (extends RSQCO_Marine)
 #include "zscript/rsqco/pulse.zs"     // ...a pulse in both your controllers when he goes down (the engine's own buzz, as RSQ Distance Grab reaches it)
@@ -43,3 +55,4 @@ version "4.14"
 #include "zscript/rsqco/nades.zs"     // his grenades: with RSQ Grenade loaded he carries and throws its own (extends RSQCO_Marine)
 #include "zscript/rsqco/series.zs"    // RSQCO_Series: what of the series is loaded; RSQCO_Service: what he answers other mods
 #include "zscript/rsqco/handler.zs"   // RSQCO_Handler: the player's trail, exactly one marine, the line guard, the log
+#include "zscript/rsqco/help.zs"      // RSQCO_HelpMenu: how to use him, from his options page and from F1 when RSQ Controls is not loaded

@@ -9,8 +9,8 @@
 // Switch: His Gadgets (rsqco_gadgets). The numbers are this lane's own.
 extend class RSQCO_Marine
 {
-	const GT_MINES = 2;             // a map
-	const GT_DECOYS = 1;            // a map
+	// GT_MINES (a setting now: tune.zs) was 2;             // a map
+	// GT_DECOYS (a setting now: tune.zs) was 1;            // a map
 	const GT_EVERY = 350;           // tics between two mines
 	const GT_NEAR = 420.0;          // a monster on foot this near counts
 	const GT_FIRST = 130.0;         // the nearest of them is still this far off
@@ -23,7 +23,8 @@ extend class RSQCO_Marine
 
 	Service GadgetService(String what)
 	{
-		if (leader == null) return null;
+		if (leader == null || InHall()) return null;
+		if (!ToysOn()) return null;
 		if (cvGadgets == null) cvGadgets = CVar.FindCVar("rsqco_gadgets");
 		if (cvGadgets != null && !cvGadgets.GetBool()) return null;
 		Service sv = RSQCO_Series.Ask("RSQGA_Service");

@@ -149,7 +149,7 @@ class RSQCO_Handler : EventHandler
 	}
 	override void WorldHitscanFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown;
+		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown && !marine.InHall();
 	}
 	override bool WorldRailgunPreFired(WorldEvent e)
 	{
@@ -158,7 +158,7 @@ class RSQCO_Handler : EventHandler
 	}
 	override void WorldRailgunFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown;
+		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown && !marine.InHall();
 	}
 
 	// every missile as it is spawned, the newest 64: what the marine looks through for one that is coming at him (marine.zs Dodge)
@@ -181,11 +181,15 @@ class RSQCO_Handler : EventHandler
 		shots.Push(e.Thing);
 	}
 
+	// something loud, and a boss's end (signals.zs)
+	override void WorldThingDied(WorldEvent e) { if (marine != null) marine.SgDied(e.Thing); }
+
 	// what the player hurts is his: the marine goes for it first and never takes the kill (marine.zs Fight)
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (marine == null || e.Thing == null || e.DamageSource == null) return;
-		if (marine.duelOn && e.Thing == marine.leader && e.DamageSource.bIsMonster && !e.DamageSource.bFriendly) marine.DuelOver("a monster has hurt you");
+		if (marine.duelOn && !marine.hunting && e.Thing == marine.leader && e.DamageSource.bIsMonster && !e.DamageSource.bFriendly) marine.DuelOver("a monster has hurt you");
+		if (e.Thing == marine.leader) marine.BnHurt(e.DamageSource, e.Damage);         // (brain.zs)
 		if (e.DamageSource == marine.leader && e.Inflictor != marine && e.Thing.bIsMonster) marine.HeHurt(e.Thing);
 	}
 
@@ -246,7 +250,7 @@ class RSQCO_Handler : EventHandler
 	// his orders as things the player carries (commands.zs): there while the marine is and Command Items is on
 	void Pockets(PlayerPawn pmo)
 	{
-		static const String ITEMS[] = { "RSQCO_CmdStay", "RSQCO_CmdCome", "RSQCO_CmdGo", "RSQCO_CmdThat", "RSQCO_CmdFire", "RSQCO_CmdDuel" };
+		static const String ITEMS[] = { "RSQCO_CmdStay", "RSQCO_CmdCome", "RSQCO_CmdGo", "RSQCO_CmdThat", "RSQCO_CmdFire", "RSQCO_CmdGun", "RSQCO_CmdDuel", "RSQCO_CmdHunt", "RSQCO_CmdAgainst" };
 		if (cvItems == null) cvItems = CVar.FindCVar("rsqco_items");
 		bool want = marine != null && (cvItems == null || cvItems.GetBool());
 		for (int i = 0; i < ITEMS.Size(); i++)

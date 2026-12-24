@@ -1,0 +1,11 @@
+// TEST ONLY. room.sh <name> rest: claws, one monster at a time; then what room46 did not reach (console.txt from 54 on, without 69 and its flood), 2026-12-24
+qzt_walk 0; rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; rsqsm_debug 1; wr_debug 1; qz_state; rsqco_gun -1;
+rsqco_credit 0; rsqco_bash 0; rsqco_melee 0; rsqco_moves2 0; rsqco_blade 0; rsqco_hookkick 0; rsqco_nades 0; rsqco_sawthrow 0; rsqco_n_damage 0.1; rsqco_ck 93; wait 600; closemenu; resurrect;
+rsqco_bash 1; rsqco_melee 1; rsqco_moves2 1; rsqco_blade 1; rsqco_hookkick 1; rsqco_nades 1; rsqco_sawthrow 1; rsqco_n_damage 1.0; rsqco_credit 1;
+rsqco_toys 1; rsqco_guns 2; rsqco_ck 72; wait 400; closemenu; resurrect;
+rsqco_ck 54; wait 160; rsqco_ck 41; wait 420; qz_rhand "0.25 1.3 -0.3 30 0 0"; rsqco_ck 42; wait 20; qz_lhand "-0.2 1.35 -0.75 30 0 0"; qz_lgrip 1; wait 140; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
+rsqco_ck 63; wait 260; rsqco_ck 64; wait 200; rsqco_ck 68; wait 130; rsqco_ck 66; wait 280; rsqco_ck 65; wait 420;
+rsqco_ck 50; rsqco_gun 0; wait 200; rsqco_gun 1; wait 200; rsqco_gun 2; wait 200; rsqco_gun 3; wait 200; rsqco_gun 4; wait 200; rsqco_gun 5; wait 200; rsqco_gun 6; wait 200; rsqco_gun 7; wait 250; rsqco_gun -1; rsqco_ck 20; wait 420;
+rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; rsqco_ck 60; wait 5; qz_ltrigger 1; wait 14; qz_ltrigger 0; wait 160; +wr_wheel; wait 3; -wr_wheel; wait 60; +wr_wheel; wait 3; -wr_wheel; wait 30;
+rsqml_slappers 1; rsqgd_enabled 1; rsqgd_items 3; rsqco_gun 2; rsqco_ck 56; wait 400; rsqml_slappers 0; rsqgd_items 1; rsqco_gun -1;
+rsqco_ck 0; wait 10; map map02; wait 120; rsqco_ck 1; wait 150; rsqco_ck 0; qz_state; quit

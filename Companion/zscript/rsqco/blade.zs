@@ -1,5 +1,5 @@
 // RSQ Companion: HIS BLADE (work order G4; owner 2026-12-23 14:52: "What about slashing and whip cracking? Or melee").
-// NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // ONLY WHILE YOUR OWN SABER IS OUT: THE OWNER'S WORD (2026-12-24 02:02, asked who strikes first up close: "Butt and fist
 // first", the choice that read "the blade only comes out when you have yours out"). With an RSQ Saber in either of your
@@ -106,6 +106,7 @@ extend class RSQCO_Marine
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SABER] || leader == null) return false;
 		if (cvBlade == null) cvBlade = CVar.FindCVar("rsqco_blade");
 		if (cvBlade != null && !cvBlade.GetBool()) return false;
+		if (svOn) return false;                 // (a duel of sabers: saberduel.zs has his blade)
 		return sbOut || YourSaberOut();         // (a cut that has begun is finished, whatever you do with yours)
 	}
 
@@ -144,7 +145,7 @@ extend class RSQCO_Marine
 	{
 		double yaw = AngleTo(v);
 		int dmg = dmg0;
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		Sound snd = "ubqs/hit";
 		if (v.bNoBlood) snd = "ubqs/wall";
 		else v.SpawnBlood(v.pos + (0, 0, v.height * 0.6), yaw, max(dmg, 1));
@@ -164,8 +165,7 @@ extend class RSQCO_Marine
 		if (cvSaberDmg == null) cvSaberDmg = CVar.FindCVar("ubqs_damage");
 		int dmg0 = int(cvSaberDmg != null ? cvSaberDmg.GetFloat() : 30.0);                  // RSQ Saber's own cut
 		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		int hits = 0;
 		// a slash is an arc: whatever else stands in it is cut too (found first, cut after: a cut can end what the search is on)
 		Array<Actor> also;
@@ -255,6 +255,7 @@ extend class RSQCO_Marine
 	// Every tic, after his body is posed (marine.zs Wear): the blade in his left hand, or put out.
 	void BladePose()
 	{
+		if (svOn && body != null && body.svHas) { SvAfter(); return; }           // a duel of sabers has it (saberduel.zs)
 		int now = level.maptime;
 		if (sbOut && (!BladeMoving() || now > sbEnd || !BladeOn()))
 		{

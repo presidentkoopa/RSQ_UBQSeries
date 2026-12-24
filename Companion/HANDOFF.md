@@ -1,19 +1,24 @@
-# HANDOFF: RSQ Companion, 2026-12-24 09:32. ONE PAGE. EVERYTHING CODED IS ON MAIN AND IN pk3/, run on the rig. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 14:08. ONE PAGE. EVERYTHING IS ON `main` AND IN pk3/, RUN ON THE RIG (room44 to room47). NO LAUNCH IS LEFT
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
 
 ## Where he is
-- **`main`** has everything: the 18 features of 12-23 and all of `companion-check-2` (merged 08:39). `pk3/` holds the six packs, file for file what the
-  last launch loaded. Results: `notes/TO_TEST.md`, top.
-- HIS STATUS SCREEN is in (Use on him twice; `notes/LEVELLING_PLAN.md`). No words of this lane's in it: "stop inventing dialogue" (08:48).
-- NEXT: the list below. "rig confirmed is good enough for me" (08:40): work does not wait for the headset. No launch is left: ask.
-- HIS NAME IS RIP VAN TEAR (his word, 12-24 09:06; `levels.zs` LV_NAME, his tag, the menu; his orders say "Rip:").
-- NEW 09:31, on `main`: his name; he gets you up when you go DOWN (`rescue.zs`); 1 v 1 (`duel.zs`). RSQ SlowMo changed for both (two added requests), for his
-  answer of 09:00. NEXT: he hunts you; he is against you for a map; break up and team up by trust. No launch is left: ask.
-- WAITS: minigames, Break Room and gun bench, "Wait until that chat is done" (Arcade Systems, 09:00).
-- New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> [short]`, with his word for each launch.
-- It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.
+- **`main` is the whole of him**: the 18 features of 12-23, his brain (`brain.zs`, `place.zs`, `signals.zs`, `rival.zs`; `notes/BRAIN.md`), three guns, Hunt Me and Against Me, breaking up,
+  the duel of sabers, the new kicks and claw blocks, his helmet lamp, his menu, F1 and his Help. `pk3/RSQ_Companion.pk3` is what the last launch loaded, file for file. Results: `notes/TO_TEST.md`, top.
+- **WAITS FOR HIM TO PLAY IT.** "rig confirmed is good enough for me" (08:40), "we are close to the end here and i'd like to get going" (13:48). His faults come next; fix and hand over.
+- NOT RUN: the RIP tab inside RSQ Controls (that mod is never loaded in a check; only strings changed), a saber parry, a flat screen, RSQ Controls' training hall (`hall.zs`; tabled 12:46).
+- HIS NAME IS RIP VAN TEAR (09:06). No words of this lane's in his mouth: "stop inventing dialogue" (08:48).
+- **F1**: what you WANT on the left, HOW on the right, in whole sentences. His word on the first draft: "teaches me fuckin nothing" (13:39). The words live in `design/controls/F1_CORE.md` (tables Tab and Explain),
+  `Controls/zscript/rsqct/howto_data.zs` and `help.zs`: change all three. NEVER run the generator over `howto.zs`: it has hand-made fixes the generator lacks.
+- **HIS MENU** (12:47): 14 choices in front, 79 rows in Test and Debug, a tip on every row, no brackets (`design/MENU_STANDARD.md`). His numbers are settings (`tune.zs`, cvars `rsqco_n_*`). A new row goes to
+  Test and Debug unless a player would change it.
+- **NOT ONLY A VR MOD** (12:21): new work must hold on a flat screen too.
+- A NEW WEAPON SET: when he puts the pk3 on his Desktop, run Forge2's `forge2.companion` on it here (bpy 5.3.1 by pip; 48 s) and `tools/packcheck.py`.
+- RSQ Melee and ShieldSaw are being merged into RSQ Avatar by that lane (13:28). He finds them by class name, so it should make no difference: look at it once such a set exists.
+- WAITS: Touche's `animation_data.zip` and ACCAD's film from him; minigames, Break Room and gun bench ("Wait until that chat is done", 09:00).
+- New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> all|rest|final|last|short`, with his word for each launch. Run nothing heavy beside it (room46 died of memory).
+- It changes nine other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets, SlowMo, Score, Saber, and the RIP tab in Controls. They must ship together with it.
 
 ## What came to main on 12-24
 Fist bump; the pose; trust; three knocks when he goes down; his hook and kick; uppercut; the saw thrown; his blade bats a shot;
@@ -27,8 +32,7 @@ he checks his gun (R7); his spring mine and holo decoy (R8).
   R10 Beam and the melee upgrades on his guns: to look at.
 - A respec, ammo shown on his gun, the wrist camera ("check forge2 parts
   kit"), FX Lab when he levels (needs his word to change FX Lab).
-- AFTER THE FIRST TEST, his word: hunted, against, break up, the Break Room, pool,
-  personalities. ANY weapon pack, "a dozen or more" (03:30).
+- AFTER THE FIRST TEST, his word: the Break Room, pool, personalities. ANY weapon pack, "a dozen or more" (03:30).
 
 ## His answers that bind the code
 Whip "Cut to 64"; what he launches or kicks "Let him finish it"; up close "Butt and fist first", his blade only while yours is out; the

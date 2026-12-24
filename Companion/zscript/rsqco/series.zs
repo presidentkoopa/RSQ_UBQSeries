@@ -82,6 +82,21 @@ class RSQCO_Series play
 	}
 }
 
+// WHAT HE FIGHTS WITH BESIDE HIS GUNS (the owner, 2026-12-24 10:40: "shield and grenades i want him to know but nothing else"; 11:06, asked
+// about the rest: "the hook, and yeah the saw and may as well learn the saber too"). So: the shield (the block, the shove, the disc
+// thrown), the grenades, the hook and its kick, the saber (while yours is out) and batting shots with it. His whip, his uppercut and his
+// gadgets are not taken out: they are behind one switch, All His Toys (rsqco_toys), and it is off. His fist, boot and gun butt stay
+// for what has reached him.
+extend class RSQCO_Marine
+{
+	transient CVar cvToys;
+	bool ToysOn()
+	{
+		if (cvToys == null) cvToys = CVar.FindCVar("rsqco_toys");
+		return cvToys != null && cvToys.GetBool();
+	}
+}
+
 // WHAT THE COMPANION ANSWERS ANY MOD THAT ASKS, by name (the series' way: nothing links, and without this pack there is no such
 // service and nothing to read):
 //     let it = ServiceIterator.Find("RSQCO_Service"); Service s = it.Next();

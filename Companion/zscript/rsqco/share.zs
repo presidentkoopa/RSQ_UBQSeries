@@ -1,5 +1,5 @@
 // RSQ Companion: HE SHARES (work order C3: "He hands you a magazine, a medkit or a grenade when you are low").
-// NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WHEN YOU ARE LOW HE THROWS YOU WHAT YOU NEED, with the filmed throw (the Carnegie Mellon database's "Catch And Throw",
 // 143_20, his LEFT arm, his right keeping the gun: body.zs DoArm), and it lands at your feet or in your hands:
@@ -24,9 +24,9 @@ extend class RSQCO_Marine
 	const SH_EVERY = 350;           // tics between two throws (10 s)
 	const SH_NEAR = 400.0;          // you are within this, and seen
 	const SH_BUSY = 160.0;          // a monster of his this near: he has other things to do
-	const SH_HURT = 35;             // your health under this
-	const SH_STIMS = 2;             // stimpacks he has a map
-	const SH_NADES = 2;             // grenades he gives you a map (this lane's number, as SH_STIMS)
+	// SH_HURT (a setting now: tune.zs) was 35;             // your health under this
+	// SH_STIMS (a setting now: tune.zs) was 2;             // stimpacks he has a map
+	// SH_NADES (a setting now: tune.zs) was 2;             // grenades he gives you a map (this lane's number, as SH_STIMS)
 	const SH_LOW = 2;               // pickups' worth of ammo at which you are low, and which he must have to give one
 	const SH_SPEED = 8.0;           // units a tic along the floor
 	const SH_RATE = 1.5;            // the filmed throw is played this many times as fast
@@ -53,6 +53,7 @@ extend class RSQCO_Marine
 
 	bool ShareOn()
 	{
+		if (InHall()) return false;                             // (its rooms hand out their own: hall.zs)
 		if (cvShare == null) cvShare = CVar.FindCVar("rsqco_share");
 		return cvShare == null || cvShare.GetBool();
 	}
@@ -78,7 +79,7 @@ extend class RSQCO_Marine
 	{
 		shWhat = null; shAmount = 0;
 		if (shMap != level.MapName) { shMap = level.MapName; shStims = SH_STIMS; shNades = SH_NADES; }
-		if (leader.health < SH_HURT && shStims > 0)
+		if ((leader.health < SH_HURT || SgGift()) && shStims > 0)      // (SgGift: he has just looked you over after a hard fight, signals.zs)
 		{
 			shWhat = "Stimpack";
 			return true;
@@ -173,12 +174,14 @@ extend class RSQCO_Marine
 			return true;
 		}
 		if (now < shTic || ((now + born) & 31) != 9) return false;                  // one look a second, near enough
+		if (!BnMay(BNA_GIFT)) return false;                                         // (his brain: one kindness in a while, and not in a bad fight. brain.zs)
 		if (!ShareOn() || leader.health <= 0 || !OnFloor() || body == null || body.shotOn) return false;
 		if (foe != null && Distance2D(foe) < SH_BUSY) return false;
 		double far = Distance2D(leader);
 		if (far > SH_NEAR || far < 40.0 || !CheckSight(leader)) return false;
 		if (!ShareChoose()) return false;
 		shTic = now + SH_EVERY;
+		BnDid(BNA_GIFT);
 		shSwing = body.DoArm("throw", AngleTo(leader), SH_RATE);
 		shWind = shSwing ? SH_LONGEST : SH_BLIND;
 		vel.xy = (0, 0);

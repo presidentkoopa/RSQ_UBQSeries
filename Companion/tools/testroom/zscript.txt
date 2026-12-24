@@ -20,7 +20,7 @@ version "4.14"
 class RSQCO_Room : EventHandler
 {
 	int scene, t0;
-	Actor ma, mb;
+	Actor ma, mb, mc;
 	int base0, base1, base2;
 	bool isRoom;
 	RSQCO_Gun gunWas;
@@ -52,6 +52,27 @@ class RSQCO_Room : EventHandler
 		class<Ammo> at = m.AmmoOf(g);
 		if (at != null) m.GiveInventory(at, 400);
 		Console.Printf("ROOM %d tic %d: GUN %s in his hands (weapon %s)", scene, k, g.title, g.weapon);
+	}
+
+	int walkAt, swungAt;
+	// the order Use This, with a gun of the table in your hand: 1 the first fast single, 2 the first that fires a missile that bursts
+	void Hand(RSQCO_Marine m, PlayerPawn pmo, int which)
+	{
+		for (int i = 0; i < m.hand.guns.guns.Size(); i++)
+		{
+			let g = m.hand.guns.guns[i];
+			if (which == 1 ? !(g.shot == RSQCO_Gun.S_HITSCAN && g.pellets < 2 && g.rate <= 6) : !m.Bursts(g)) continue;
+			class<Inventory> wc = g.weapon;
+			let w = wc != null ? Weapon(pmo.FindInventory(wc)) : null;
+			if (w == null) { Console.Printf("ROOM 80 you do not carry %s", g.weapon); return; }
+			let was = pmo.player.ReadyWeapon;
+			pmo.player.ReadyWeapon = w;
+			let ord = Inventory(pmo.FindInventory("RSQCO_CmdGun"));
+			bool took = ord != null && ord.Use(false);
+			pmo.player.ReadyWeapon = was;
+			Console.Printf("ROOM 80 the order Use This with %s in your hand: taken %d, refused %d", g.weapon, took, m.refused);
+			return;
+		}
 	}
 
 	void AddUp(TFLV_PerPlayerStats st, TFLV_WeaponInfo info, String cls, int n)
@@ -175,16 +196,21 @@ class RSQCO_Room : EventHandler
 			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
 			// (72 to 77 are played with your god mode off: it is put back when they end)
-			if (scene >= 72 && scene <= 77) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
-			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 77)) && scene != 41)
+			if (scene >= 72 && scene <= 98) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
+			pmo.angle = 90; m.holdFire = false;      // (room44: the Wheel's scene had really given him an order)
+			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 98)) && scene != 41)
 			{
+				// (nothing of the scene before is left standing: a hunt, a break up, or you out of your place)
+				ck.eye = (0, -600, 0);
+				m.DuelOver("the test"); m.against = false; m.broken = false; m.downByHim = false;
+				if (m.trRead && m.trust < RSQCO_Marine.TR_START) m.trust = RSQCO_Marine.TR_START;
 				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66 || scene == 69 || scene == 70 || scene >= 72;
 				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
 				m.hurtTic = 0;
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if ((scene < 50 || scene > 77) && scene != 41) return;
+		if ((scene < 50 || scene > 98) && scene != 41) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100 && scene != 54 && scene < 72) m.health = 100;
 		RSQCO_Gun g = m.Gun();
@@ -453,6 +479,35 @@ class RSQCO_Room : EventHandler
 			if (k == 30 || k == 38) { bool did = m.Used(pmo); Console.Printf("ROOM 71 tic %d: Use on him: %d; staying %d", k, did, m.staying); }
 			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 71 tic %d: his screen opened %d times; staying %d, his post %d %d; his shotgun's first upgrade is %s", k, m.nScreen - base0, m.staying, m.post.x, m.post.y, ShotgunFirst(m, pmo));
 		}
+		Middle(ck, pmo, m, k, now, gun);
+		Later(ck, pmo, m, k, now);
+		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
+		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
+		if (scene == 60 && k == 5)
+		{
+			String got = "none";
+			for (int i = 0; i < AllActorClasses.Size() && got == "none"; i++)
+			{
+				class<Actor> ac = AllActorClasses[i];
+				String n = ac.GetClassName();
+				if (!(n.Left(6) ~== "RSQGA_") || !(ac is "Weapon")) continue;
+				class<Inventory> ic = (class<Inventory>)(ac);
+				if (ic != null && pmo.GiveInventory(ic, 1)) got = n;
+			}
+			Console.Printf("ROOM 60 a gadget given to you: %s", got);
+		}
+		if ((scene == 59 || scene == 60) && k % 35 == 0)
+		{
+			int orders = 0;
+			for (let it = pmo.Inv; it != null; it = it.Inv) if (it is "RSQCO_Command") orders++;
+			Console.Printf("ROOM %d tic %d: you carry %d of his orders", scene, k, orders);
+		}
+	}
+
+	// ONE FUNCTION MAY NOT GROW WITHOUT END (tools/bigfuncs.py): past 256 different whole numbers the engine compiles `scene == 93` as
+	// ALWAYS TRUE, and these scenes ran inside every other one (launch room40).
+	void Middle(RSQCO_Check ck, PlayerPawn pmo, RSQCO_Marine m, int k, int now, String gun)
+	{
 		// ---- 72, 73: YOU GO DOWN and he gets you up (RSQ SlowMo's own lines, rsqsm_debug, say what the clock does).
 		// 72 he reaches you, the bar fills, you are up; the monster (500 health) is let go. 73 as he kneels he is hit for 40
 		// (20 should land), then put DOWN: he must shoot it from his knee, and its death gets both of you up.
@@ -510,26 +565,283 @@ class RSQCO_Room : EventHandler
 				pmo.health, m.health, m.isDown ? "DOWN" : "up", m.Distance2D(pmo), gun, m.nShots, m.foe == null ? "nothing" : m.foe == pmo ? "YOU" : m.foe.GetClassName() .. "", m.nDuelWon - base1, m.nDuelLost - base2,
 				m.heOn ? "ON YOU" : m.heDown ? "you are DOWN, he comes" : "-");
 		}
-		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
-		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
-		if (scene == 60 && k == 5)
+		// ---- 78: HE is DOWN by one zombieman; his mark is on it. One more stands beside him, one far off. The first is killed in your
+		// name: he is up, and his blast should kill the one beside him, not hurt the far one, nor you, 100 off.
+		// 79: you are both DOWN, by two monsters: your red mark on one, his green on the other. HIS is killed: he is up, comes, you are up.
+		if (scene == 78 || scene == 79)
 		{
-			String got = "none";
-			for (int i = 0; i < AllActorClasses.Size() && got == "none"; i++)
+			if (k == 5)
 			{
-				class<Actor> ac = AllActorClasses[i];
-				String n = ac.GetClassName();
-				if (!(n.Left(6) ~== "RSQGA_") || !(ac is "Weapon")) continue;
-				class<Inventory> ic = (class<Inventory>)(ac);
-				if (ic != null && pmo.GiveInventory(ic, 1)) got = n;
+				pmo.A_SetHealth(100); m.health = 100;
+				m.SetOrigin(ck.Spot(60, -40), false); m.staying = true; m.post = m.pos; m.sent = false;
+				ma = ck.Put("ZombieMan", ck.Spot(-110, -140), m, 5000, true);
+				mb = ck.Put("ZombieMan", scene == 78 ? ck.Spot(150, -60) : ck.Spot(110, -170), scene == 78 ? Actor(m) : Actor(pmo), scene == 78 ? 200 : 5000, true);      // (200: the blast alone does about 260 to it there)
+				if (scene == 78) mc = ck.Put("ZombieMan", ck.Spot(-140, -420), m, 300, true);
+				base0 = m.nBlast;
 			}
-			Console.Printf("ROOM 60 a gadget given to you: %s", got);
+			if (scene == 78 && k < 90) pmo.A_SetHealth(100);        // (they shoot at you while he is DOWN: you are not to go down in this one)
+			if (k == 20 && ma != null) m.DamageMobj(ma, ma, 900, 'None');
+			if (scene == 79 && k == 24 && mb != null) pmo.DamageMobj(mb, mb, 999, 'None');
+			if (k == (scene == 78 ? 90 : 100) && ma != null)
+			{
+				base1 = pmo.health;
+				ma.DamageMobj(pmo, pmo, 99999, 'None');
+				Console.Printf("ROOM %d tic %d: what put him down is killed in your name: health %d", scene, k, ma != null ? ma.health : 0);
+			}
+			if (k == (scene == 78 ? 92 : 102)) Console.Printf("ROOM %d tic %d: his blast went off %d times, %d from you, and took %d health off you", scene, k, m.nBlast - base0, m.Distance2D(pmo), base1 - pmo.health);
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM %d tic %d: he is %s, his health %d; the monster he owes: %s, sprite mark %d; you %s, health %d, your target is %s; his blasts %d; beside him %d, far off %d", scene, k,
+				m.isDown ? "DOWN" : "up", m.health, m.Owed() == null ? "none" : m.Owed() == ma ? "the first" : "ANOTHER", m.owedMark != null, m.youDown ? "are DOWN" : "are up", pmo.health,
+				m.YouOwe(mb) ? "the second" : m.YouOwe(ma) ? "the first" : "none", m.nBlast - base0, mb != null ? mb.health : 0, mc != null ? mc.health : 0);
 		}
-		if ((scene == 59 || scene == 60) && k % 35 == 0)
+		// ---- 80: THREE GUNS. All of the pack's guns are yours; you hand him the chaingun, then the rocket launcher, by the order, with
+		// that gun in your hand. A weak monster: the chaingun. A tough one far off: the rockets. The launcher again: put away.
+		if (scene == 80)
 		{
-			int orders = 0;
-			for (let it = pmo.Inv; it != null; it = it.Inv) if (it is "RSQCO_Command") orders++;
-			Console.Printf("ROOM %d tic %d: you carry %d of his orders", scene, k, orders);
+			if (k == 5)
+			{
+				m.SetOrigin(ck.Spot(-60, 60), false); m.staying = true; m.post = m.pos; m.sent = false;
+				m.loMain = ""; m.loHeavy = "";
+				for (int i = 0; i < m.hand.guns.guns.Size(); i++)
+				{
+					class<Inventory> wc = m.hand.guns.guns[i].weapon;
+					if (wc != null && pmo.FindInventory(wc) == null) pmo.GiveInventory(wc, 1);
+					class<Ammo> at = m.AmmoOf(m.hand.guns.guns[i]);
+					if (at != null) { pmo.GiveInventory(at, 100); m.GiveInventory(at, 100); }
+				}
+				ma = ck.Put("ZombieMan", ck.Spot(-60, -500), m, 90000, true);
+				if (ma != null) { ma.health = 20; ma.bBuddha = true; }      // (weak, and it does not die: his shotgun would have it before the first order)
+				Console.Printf("ROOM 80 you carry %d of the table's guns", m.owned.Size());
+			}
+			if (k == 60) Hand(m, pmo, 1);
+			if (k == 130) Hand(m, pmo, 2);
+			if (k == 190) { if (ma != null) ma.Destroy(); ma = ck.Put("BaronOfHell", ck.Spot(-60, -640), m, 90000, true); }
+			if (k == 300) Hand(m, pmo, 2);
+			if (ma != null && k < 190) ma.health = 20;
+			if (!m.isDown) m.health = 100;          // (the baron is not to put him down)
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 80 tic %d: his main [%s], his heavy [%s]; in his hands %s, swaps %d, shots %d; he fights %s, %d off", k, m.loMain, m.loHeavy, gun, m.nSwap, m.nShots,
+				m.foe != null ? m.foe.GetClassName() .. "" : "nothing", m.foe != null ? m.Distance2D(m.foe) : 0);
+		}
+	}
+
+	void Later(RSQCO_Check ck, PlayerPawn pmo, RSQCO_Marine m, int k, int now)
+	{
+		// ---- 81: HUNT ME. The test walks you out of the side room to the stage, gives the order in your name, and stands you still at 40
+		// health. He must go, come down your trail, find you, win, and get you up. (His head start is cut short.)
+		// 82: AGAINST ME, BY TRUST. His trust is set to 12 and he is left lying once more (-6): he breaks with you. The test beats him and
+		// gives him a hand, twice: he is your partner again.
+		if (scene == 81 || scene == 82)
+		{
+			static const int WX[] = { -1400, -1400, -1250, -1088, -700, -300, 0 };
+			static const int WY[] = { -150, 150, 0, 0, 0, -400, -600 };
+			if (k == 3)
+			{
+				walkAt = 0; pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false; m.loMain = ""; m.loHeavy = "";
+				pmo.SetOrigin((WX[0], WY[0], 0), false);
+				ck.eye = pmo.pos;               // (tools/checktest puts you back on ck.eye every tic of every scene: it walks with you, or you never leave the stage)
+				base0 = m.nHunt; base1 = m.nBreak; base2 = m.nTeam; seenFly = 0; seenSeek = 0;
+			}
+			if (k > 3 && walkAt < 7)
+			{
+				Vector2 d = (WX[walkAt], WY[walkAt]) - pmo.pos.xy;
+				double far = d.Length();
+				if (far < 14.0) walkAt++;
+				else pmo.SetOrigin((pmo.pos.xy + d / far * 12.0, pmo.floorz), true);
+				ck.eye = pmo.pos;
+				if (walkAt == 7)
+				{
+					pmo.angle = 90;
+					Console.Printf("ROOM %d tic %d: you have walked; %d crumbs behind you", scene, k, m.hand.tx.Size());
+					if (scene == 81) { pmo.A_SetHealth(40); m.HuntAsk(false); }
+					else { m.trRead = true; m.trust = 12; m.Trusted(-6, "the test"); }
+				}
+			}
+			if (m.duelOn && m.hunting && m.duGo > now + 40) { m.duGo = now + 40; m.huKnock = m.duGo; }
+			if (scene == 82)
+			{
+				if (m.huNext > now + 40) m.huNext = now + 40;
+				if (m.duelOn && !m.duReal) m.duReal = true;
+				if (m.DuelLive() && k % 60 == 0) m.DamageMobj(pmo, pmo, 500, 'None');
+				if (m.isDown && seenFly == 0) seenFly = k;
+				if (m.isDown && seenFly > 0 && k > seenFly + 30) { m.Used(pmo); seenFly = 0; Console.Printf("ROOM 82 tic %d: your hand: he is %s, trust %d", k, m.isDown ? "DOWN" : "up", m.trust); }
+			}
+			if (k > 3 && k % 15 == 0) Console.Printf("ROOM %d tic %d: he is %s%s%s, at %d %d, %d from you, seen %d; hunts %d, breaks %d, teams %d, trust %d; you %d health%s; won by him %d", scene, k, m.isDown ? "DOWN" : "up",
+				m.duelOn ? (m.DuelLive() ? ", HUNTING" : ", waiting") : ", at ease", m.against ? ", AGAINST YOU" : "", m.pos.x, m.pos.y, m.Distance2D(pmo), m.CheckSight(pmo), m.nHunt - base0, m.nBreak - base1, m.nTeam - base2, m.trust,
+				pmo.health, m.youDown ? " and DOWN" : "", m.nDuelLost);
+		}
+		// ---- 90 to 92: A DUEL OF SABERS. The console has put RSQ Saber in your hand; your right controller is driven from here (qzt_rhand).
+		// 90 your blade is held still, upright before you: some cuts stop on it, the others touch you. 91 you swing across him whenever he
+		// is near: he stops some and is touched by others. 92 you beat your upright blade to the left into every cut of his: some are parries, and
+		// he stands open. (Not a wide swing: that reaches him before his blade is there, and it is he who is touched.)
+		if (scene >= 90 && scene <= 92)
+		{
+			let rh = CVar.FindCVar("qzt_rhand");
+			if (k == 5)
+			{
+				pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false;
+				m.SetOrigin(ck.Spot(60, 0), false);
+				base0 = m.nSvCut; base1 = m.nSvStopped; base2 = m.nSvParry; seenFly = m.nSvGuard; seenBounce = m.nSvYou; seenSeek = m.nSvHim; walkAt = -1; swungAt = -100;
+				let ord = Inventory(pmo.FindInventory("RSQCO_CmdDuel"));
+				Console.Printf("ROOM %d the order: taken %d; your saber out %d", scene, ord != null ? ord.Use(false) : false, m.YourSaberOut());
+			}
+			if (m.duelOn && m.duGo > now + 20) m.duGo = now + 20;
+			if (m.DuelLive()) { if (pmo.health < 60) pmo.A_SetHealth(100); if (m.health < 60) m.health = 100; }
+			// the hand: x to the right, y up, z back, metres; then pitch (30 is the hand level and MORE IS UP; the blade itself stands
+			// 50 above the hand: design/rigcheck_2026-11-27/QuestSaber.md), yaw (to the left is more), roll
+			double hx = 0, hy = 1.2, hp = 70, hyaw = 0;
+			bool go = scene == 91 ? (m.svOn && m.Distance2D(pmo) < 66.0 && k >= swungAt + 45) : (scene == 92 && m.svOn && m.svState == 3 && m.svPh >= 11.0);
+			if (go && walkAt < 0) { walkAt = k; swungAt = k; }
+			if (scene == 91)
+			{
+				hp = 10; hyaw = -75; hx = 0.25;
+				if (walkAt >= 0) { double f = clamp((k - walkAt) / 8.0, 0.0, 1.0); hyaw = -75.0 + 150.0 * f; hx = 0.25 - 0.4 * f; if (k > walkAt + 16) walkAt = -1; }
+			}
+			if (scene == 92)
+			{
+				hp = 60; hx = 0.4;
+				if (walkAt >= 0) { hx = 0.4 - 0.8 * clamp((k - walkAt) / 4.0, 0.0, 1.0); if (k > walkAt + 16) walkAt = -1; }
+			}
+			if (rh != null) rh.SetString(String.Format("%.3f %.3f -0.45 %.1f %.1f 0", hx, hy, hp, hyaw));
+			if (k > 5 && k % 5 == 0 && m.svOn) Console.Printf("ROOM %d tic %d: state %d for %d, mood %d, line %d at %.1f; %d off; cuts %d stopped %d parried %d; he stopped %d; touches you %d him %d; your swing %.1f",
+				scene, k, m.svState, now - m.svSince, m.svMoodIs, m.svLine, m.svPh, m.Distance2D(pmo), m.nSvCut - base0, m.nSvStopped - base1, m.nSvParry - base2, m.nSvGuard - seenFly, m.nSvYou - seenBounce, m.nSvHim - seenSeek, m.svYouE[0]);
+			if (k > 5 && k % 5 == 0 && m.svOn) Console.Printf("ROOM %d tic %d: his blade %d %d %d to %d %d %d; yours lit %d, %d %d %d to %d %d %d", scene, k, m.svHisB.x, m.svHisB.y, m.svHisB.z, m.svHisT.x, m.svHisT.y, m.svHisT.z,
+				m.svYouLit[0], m.svNowB[0], m.svNowB[1], m.svNowB[2], m.svNowT[0], m.svNowT[1], m.svNowT[2]);
+		}
+		else { let rh = CVar.FindCVar("qzt_rhand"); if (rh != null && rh.GetString() != "") rh.SetString(""); }
+		// ---- 93: HIS NEW MOVES. Two tough pinkies walk onto him, and one comes from behind: kicks of three kinds, runs of three, claws blocked.
+		if (scene == 93)
+		{
+			if (k == 5)
+			{
+				m.SetOrigin(ck.Spot(60, 0), false); m.staying = true; m.post = m.pos; m.sent = false; m.health = 100;
+				// (ONE monster at a time, that pain does not stop: in room46 three of them hurt each other and no claw could be read)
+				ma = ck.Put("HellKnight", ck.Spot(115, -10), m, 9000, false);
+				if (ma != null) ma.bNoPain = true;
+			}
+			if (k == 300)
+			{
+				if (ma != null) ma.Destroy();
+				mb = ck.Put("Demon", ck.Spot(115, 10), m, 6000, false);
+				if (mb != null) mb.bNoPain = true;
+			}
+			if (!m.isDown) m.health = 100;
+			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 93 tic %d: roundhouse %d, side kick %d, behind him %d, runs %d, claws blocked %d, arm up for nothing %d; he is %s", k, m.nMxRound, m.nMxSide, m.nMxBack, m.nMxRun, m.nBkMet, m.nBkIdle, m.isDown ? "DOWN" : "up");
+		}
+		// ---- 94: HIS LAMP. The room goes dark: it comes on by itself. He looks along a wall, at the floor, at you; the console changes
+		// the way it lights (rsqco_lamplight). Then the room is light again and it goes off.
+		if (scene == 94)
+		{
+			if (k == 5)
+			{
+				m.SetOrigin(ck.Spot(90, 0), false); m.staying = true; m.post = m.pos; m.sent = false; m.health = 100;
+				for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(80);
+			}
+			if (k == 300) for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(208);
+			if (k > 60 && k < 300 && m.lpKind > 0) pmo.angle = pmo.AngleTo(m) * 0.5 + atan2(m.lpHit.y - pmo.pos.y, m.lpHit.x - pmo.pos.x) * 0.5;      // (you look at where he shines)
+			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 94 tic %d: lamp %d, beam %d, glow %d, lands on %d at %.0f, spot on a wall %d, on a floor %d, real light %d, the surfaces show it %d", k, m.lpLit,
+				m.lpCone != null && !m.lpCone.bInvisible, m.lpHalo != null && !m.lpHalo.bInvisible, m.lpKind, m.lpFar, m.lpWall != null && !m.lpWall.bInvisible, m.lpFlat != null && !m.lpFlat.bInvisible, m.lpPool != null, m.lpField);
+		}
+		// ---- 95: A REAL FIGHT, HIS BRAIN AND HIS PLACE. Three imps and two shotgun men ahead of you, awake; at 220 a chaingunner behind you.
+		// Where he stands against you, how bad he thinks it is, what it costs.
+		if (scene == 95)
+		{
+			if (k == 5)
+			{
+				m.staying = false; m.sent = false; m.health = 100;
+				ma = ck.Put("DoomImp", ck.Spot(-60, -480), pmo, 300, false);
+				mb = ck.Put("DoomImp", ck.Spot(60, -520), pmo, 300, false);
+				mc = ck.Put("DoomImp", ck.Spot(0, -600), pmo, 300, false);
+				ck.Put("ShotgunGuy", ck.Spot(-120, -560), pmo, 200, false);
+				ck.Put("ShotgunGuy", ck.Spot(120, -560), pmo, 200, false);
+			}
+			if (k == 220) ck.Put("ChaingunGuy", ck.Spot(0, 260), pmo, 200, false);
+			if (!m.isDown) m.health = 100;
+			pmo.A_SetHealth(100);
+			if (k > 5 && k % 10 == 0)
+			{
+				double off = Actor.DeltaAngle(pmo.angle, pmo.AngleTo(m));
+				Console.Printf("ROOM 95 tic %d: danger %.0f, his foe %s; he is %.0f from you, %.0f degrees off your view; in your line %d; traces %d in %d tics, most %d; shots %d", k, m.bnDanger,
+					m.foe != null ? m.foe.GetClassName() .. "" : "none", m.Distance2D(pmo), off, abs(off) < 12.0, m.wsRayAll, m.wsTics, m.wsRayMost, m.nShots);
+			}
+		}
+		Latest(ck, pmo, m, k, now);
+	}
+
+	void Latest(RSQCO_Check ck, PlayerPawn pmo, RSQCO_Marine m, int k, int now)
+	{
+		static const int LX[] = { -1400, -1400, -1250, -1088, -700, -300, 0 };
+		static const int LY[] = { -150, 150, 0, 0, 0, -400, -600 };
+		// ---- 96: THE RETREAT. You walk in from far off with him behind you, badly hurt, into a crowd that is too much. When he calls it you go back
+		// the way you came, stop once and stand, and go on.
+		// ---- 98: HE REMEMBERS. The same walk with nothing about, to where you both went DOWN in 79.
+		if (scene == 96 || scene == 98)
+		{
+			if (k == 3)
+			{
+				walkAt = 0; swungAt = 0; pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false;
+				pmo.SetOrigin((LX[0], LY[0], 0), false); ck.eye = pmo.pos;
+				m.SetOrigin((LX[0] - 60, LY[0] - 40, 0), false);
+				m.sgRetNext = 0;
+				let kp = RSQCO_RivalKept(pmo.FindInventory("RSQCO_RivalKept"));
+				if (kp != null) kp.kpHas = false;
+			}
+			if (k > 3 && walkAt < 7)
+			{
+				Vector2 d = (LX[walkAt], LY[walkAt]) - pmo.pos.xy;
+				double far = d.Length();
+				if (far < 14.0) walkAt++;
+				else { pmo.SetOrigin((pmo.pos.xy + d / far * 9.0, pmo.floorz), true); pmo.angle = atan2(d.y, d.x); }
+				ck.eye = pmo.pos;
+				if (walkAt == 7)
+				{
+					Console.Printf("ROOM %d tic %d: you are there; he is %d from you", scene, k, m.Distance2D(pmo));
+					if (scene == 96)
+					{
+						pmo.A_SetHealth(35);
+						for (int i = 0; i < 4; i++) ck.Put("Demon", (330 + 120 * i, -900 + 60 * i, 0), pmo, 900, false);
+						ck.Put("HellKnight", (620, -940, 0), pmo, 3000, false);
+						ck.Put("HellKnight", (560, -300, 0), pmo, 3000, false);
+					}
+				}
+			}
+			if (scene == 96 && walkAt == 7)
+			{
+				pmo.A_SetHealth(35); m.health = 100;
+				if (m.RetreatOn() && swungAt == 0) swungAt = k + 50;          // (you have seen the sign)
+				if (swungAt > 0 && k > swungAt)
+				{
+					int t = k - swungAt;
+					if (t < 60 || (t > 130 && t < 220))
+					{
+						Vector2 w = t < 60 ? (-300, -400) : (-700, 0);
+						Vector2 d = w - pmo.pos.xy;
+						double far = d.Length();
+						if (far > 14.0) pmo.SetOrigin((pmo.pos.xy + d / far * 8.0, pmo.floorz), true);
+					}
+					ck.eye = pmo.pos;
+					if (t == 260) for (int i = 0; i < ck.mons.Size(); i++) if (ck.mons[i] != null) ck.mons[i].Destroy();
+				}
+				if (k % 10 == 0) Console.Printf("ROOM 96 tic %d: the retreat is at %d; danger %.0f; you at %d %d; he %d from you, %d from the nearest of them; shots %d", k, m.sgRet, m.bnDanger, pmo.pos.x, pmo.pos.y,
+					m.Distance2D(pmo), m.foe != null ? int(m.Distance2D(m.foe)) : -1, m.nShots);
+			}
+			if (scene == 98 && k % 15 == 0) Console.Printf("ROOM 98 tic %d: you at %d %d; he %d from you; remembering %d; looks at you %d", k, pmo.pos.x, pmo.pos.y, m.Distance2D(pmo), m.rvTell, abs(m.AbsAngle(m.angle, m.AngleTo(pmo))) < 30.0);
+		}
+		// ---- 97: YOU LOAD BY HAND in a fight: shells go from your pocket one by one and no trigger is held. He is to come beside you and keep firing.
+		if (scene == 97)
+		{
+			if (k == 5)
+			{
+				m.staying = false; m.sent = false; pmo.A_SetHealth(100); m.health = 100;
+				ma = ck.Put("HellKnight", ck.Spot(-100, -620), pmo, 6000, false);
+				mb = ck.Put("HellKnight", ck.Spot(100, -640), pmo, 6000, false);
+				mc = ck.Put("HellKnight", ck.Spot(0, -600), pmo, 6000, false);
+				if (pmo.player.ReadyWeapon != null && pmo.player.ReadyWeapon.Ammo1 != null) pmo.player.ReadyWeapon.Ammo1.Amount = 40;
+				base0 = m.nShots;
+			}
+			pmo.A_SetHealth(100); m.health = 100;
+			if (k >= 120 && k < 260 && k % 20 == 0 && pmo.player.ReadyWeapon != null && pmo.player.ReadyWeapon.Ammo1 != null) pmo.player.ReadyWeapon.Ammo1.Amount--;
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 97 tic %d: your %s; danger %.0f; you load %d, he covers %d; he is %d from you, %.0f degrees off your view; shots %d", k, pmo.player.ReadyWeapon != null ? pmo.player.ReadyWeapon.GetClassName() .. "" : "nothing", m.bnDanger, m.YouReload(), m.BnCover(), m.Distance2D(pmo),
+				Actor.DeltaAngle(pmo.angle, pmo.AngleTo(m)), m.nShots - base0);
 		}
 	}
 }
+

@@ -121,7 +121,7 @@ extend class RSQCO_Marine
 		if (cvHook == null) cvHook = CVar.FindCVar("rsqco_hook");
 		if (cvHook != null && !cvHook.GetBool()) return false;
 		int now = level.maptime;
-		if (now < hookNext || isDown || staying || !OnFloor() || leader.health <= 0) return false;
+		if (now < hookNext || HallNoHook() || isDown || staying || NotYours() || !OnFloor() || leader.health <= 0) return false;
 		int since = hand.series.Hooked(leader);
 		if (since < 0 || since > HOOK_AFTER) return false;                          // you have not hooked just now
 		if (leader.pos.z > leader.floorz + 4.0) return false;                       // you are still in the air: wait to see where you land

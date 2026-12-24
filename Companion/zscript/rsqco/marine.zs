@@ -85,8 +85,8 @@ class RSQCO_Marine : Actor
 	double maxGap, gapSum; int gapN, gapFar;
 
 	const REACH = 24.0;         // this near a crumb is at it
-	const HOLD_IN = 80.0;       // stop this far from him
-	const HOLD_OUT = 128.0;     // and start again past this
+	// HOLD_IN (a setting now: tune.zs) was 80.0;       // stop this far from him
+	// HOLD_OUT (a setting now: tune.zs) was 128.0;     // and start again past this
 	const SPACE = 40.0;         // nearer than this is in his face
 	const NEAR_SLOW = 75.0;     // inside this of the player he moves no faster than a walk
 	const DIRECT = 320.0;       // a straight walk is tried inside this
@@ -135,7 +135,7 @@ class RSQCO_Marine : Actor
 		if (other == null) return true;
 		if (other.player != null) return false;
 		// a monster's missile hits him; yours, a friend's and his own fly through
-		if (other.bMissile) return !isDown && other.target != null && ((other.target.bIsMonster && !other.target.bFriendly) || (other.target == leader && DuelLive()));      // (yours too, in a duel: duel.zs)
+		if (other.bMissile) return !isDown && !InHall() && other.target != null && ((other.target.bIsMonster && !other.target.bFriendly) || (other.target == leader && DuelLive()));      // (yours too, in a duel: duel.zs)
 		return true;
 	}
 
@@ -151,6 +151,7 @@ class RSQCO_Marine : Actor
 	{
 		if (isDown || level.maptime < orderTic + 12) return;
 		orderTic = level.maptime;
+		if (against) { NoOrder(); return; }                      // (hunt.zs)
 		ackTics = 30;
 		refused = false;
 		if (what == O_STAY)
@@ -196,7 +197,10 @@ class RSQCO_Marine : Actor
 			if (heDown) return true;            // you are DOWN yourself: one of you must shoot his target (rescue.zs)
 			if (downLate) return true;          // too late for a hand up: he is getting up by himself
 			if (!downDuel) Trusted(TR_REACHED, "you reached him while he was down");      // (trust.zs)
+			bool dueling = downDuel;
 			GetUp("you reached him", HEALTH_FULL);
+			if (dueling) Mended();              // (hunt.zs)
+			if (!dueling) UpBlast();            // (owedmark.zs)
 			return true;
 		}
 		if (UsedTwice()) return true;                                   // the second press: his guns and levels (status.zs)
@@ -231,8 +235,8 @@ class RSQCO_Marine : Actor
 	// While he is down nothing can hurt him and monsters lose interest (he is not SHOOTABLE). RSQ SlowMo is not touched
 	// and not needed: this is his own clock, in game time.
 
-	const DOWN_FOR = 700;       // tics to save him: 20 s
-	const DOWN_LESS = 210;      // less each time he goes down on the map, to a floor of DOWN_MIN
+	// DOWN_FOR (a setting now: tune.zs) was 700;       // tics to save him: 20 s
+	// DOWN_LESS (a setting now: tune.zs) was 210;      // less each time he goes down on the map, to a floor of DOWN_MIN
 	const DOWN_MIN = 280;
 	const LATE_FOR = 700;       // nobody came: this long again before he is up by himself
 	const HEALTH_FULL = 100;
@@ -241,20 +245,25 @@ class RSQCO_Marine : Actor
 
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
-		if (isDown || damage <= 0) return 0;
+		if (isDown || damage <= 0 || InHall()) return 0;        // (nothing in the training hall hurts him: hall.zs)
 		if (source != null && source == leader && DuelLive()) return DuelHimHurt(inflictor, damage);      // (duel.zs)
 		if (source == null || !source.bIsMonster || source.bFriendly || source.player != null) return 0;
-		DuelOver("a monster has hurt him");
+		if (!hunting) DuelOver("a monster has hurt him");
+		damage = ClawMet(inflictor, source, damage, mod);       // his arm was up for this one (moves2.zs)
+		if (damage <= 0) return 0;
 		hurtTic = level.maptime;
 		if (heOn) damage = max(1, (damage + 1) / 2);            // getting you up, he takes half (rescue.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
 		if (damage >= health) { GoDown(source); return 0; }
 		health -= damage;
+		HitHard(AngleTo(inflictor != null ? inflictor : source), damage);      // a heavy one turns him and knocks him along (moves2.zs)
 		return damage;
 	}
 
 	void GoDown(Actor by)
 	{
+		SvStop();
+		DuelOver("a monster has put him down");
 		isDown = true;
 		heOn = false;                   // (he was getting you up: rescue.zs)
 		downedBy = by;
@@ -320,6 +329,7 @@ class RSQCO_Marine : Actor
 			// (a dead thing's target is what killed it: p_interaction.cpp 412. trust.zs)
 			if (downedBy != null && leader != null && downedBy.target == leader) Trusted(TR_KILLED, "you killed what put him down");
 			GetUp("his target is dead", HEALTH_FULL);
+			UpBlast();                          // (owedmark.zs)
 			return false;
 		}
 		if (!downLate && since >= DownClock()) { downLate = true; if (!downDuel) Trusted(-TR_LEFT, "he was down and nobody came in time"); Say("DOWN: nobody came in time"); }
@@ -335,10 +345,15 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
+		TuneTick();             // his numbers as the menu has them (tune.zs)
 		FitTick();              // what is on his gun's mounts: attach.zs
 		Laser();                // (first: it draws from where his muzzle was put last tic)
 		MarkThat();
+		MarkOwed();             // (owedmark.zs)
 		TrustTick();            // (trust.zs)
+		BnTick();               // (brain.zs)
+		SgTick();               // (signals.zs)
+		RivalTick();            // (rival.zs: what he sees and hears of you in a hunt, his aim in a duel, what he remembers)
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
 		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
 		if (!bDestroyed && !isFrozen() && !HookKickTick() && !HookTick()) { Think(); Heft(); Launch(); }
@@ -346,6 +361,7 @@ class RSQCO_Marine : Actor
 		if (!bDestroyed) CallTick();    // (call.zs)
 		if (!bDestroyed) PulseTick();   // (pulse.zs)
 		if (!bDestroyed) Wear();
+		if (!bDestroyed) LampTick();                            // his helmet lamp (lamp.zs)
 	}
 
 	// HIS WEIGHT IN HOW HE MOVES (owner 08:24; the body's side of it is in body.zs). His thinking asks for a speed and used to
@@ -454,17 +470,18 @@ class RSQCO_Marine : Actor
 		if (cvSteps == null) cvSteps = CVar.FindCVar("rsqco_steps");
 		body.heavy = cvWeight == null || cvWeight.GetBool();
 		body.steps = cvSteps == null || cvSteps.GetBool();
+		body.stepLoud = TN_STEPS;                               // (tune.zs)
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
-		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn;      // (posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
+		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn && !HallNoGuns();      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
 		body.reach = (isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
 		body.helper = heOn;
 		body.gun = Gun();
-		body.aiming = foe != null;
+		body.aiming = foe != null && !SgGunDown();              // (signals.zs)
 		body.aimYaw = aimYaw;
 		body.aimPitch = aimPitch;
 		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
-		body.Pose(self, wantYaw, foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
+		body.Pose(self, wantYaw, SgLook(foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook), SgDoing(wantGesture));      // (his head goes first: signals.zs)
 		ShieldTick();           // his shield, with RSQ ShieldSaw loaded (shield.zs): after the pose, so it sits on this tic's hand
 		BladePose();                                            // the saber in his left hand, or put out (blade.zs)
 		WhipPose();                                             // the chain in his left hand, link by link, and the crack (whip.zs)
@@ -476,6 +493,9 @@ class RSQCO_Marine : Actor
 		HookEnd("he is gone");
 		if (body != null) body.Drop();
 		WhipEnd();                                              // (its pieces are RSQ Whip's own and do not go by themselves)
+		if (thatMark != null) thatMark.Destroy();
+		if (owedMark != null) owedMark.Destroy();
+		LampEnd();                                              // (his lamp and its light: lamp.zs)
 		SawEnd();                                               // (his disc in the air goes with him: sawthrow.zs)
 		Super.OnDestroy();
 	}
@@ -656,7 +676,7 @@ class RSQCO_Marine : Actor
 	{
 		if (hand == null || hand.guns == null || hand.guns.guns.Size() == 0) return false;
 		if (cvGuns == null) cvGuns = CVar.FindCVar("rsqco_guns");
-		return cvGuns == null || cvGuns.GetInt() == 0;
+		return cvGuns == null || cvGuns.GetInt() != 1;
 	}
 
 	bool Owns(RSQCO_Gun g)
@@ -702,7 +722,7 @@ class RSQCO_Marine : Actor
 			let g = hand.guns.guns[i];
 			if (Owns(g)) continue;
 			class<Weapon> wc = g.weapon;
-			bool his = g == Sidearm();
+			bool his = g == Sidearm() || Given(g);
 			if (!his && wc != null && leader.FindInventory(wc, true) != null) his = true;
 			if (!his && wc != null)
 			{
@@ -746,7 +766,7 @@ class RSQCO_Marine : Actor
 		{
 			if (Bursts(g))
 			{
-				if (far < BLAST_HIM + 96.0) return 0;                                         // never near
+				if (far < BlastHim(g) + 96.0) return 0;                                         // never near
 				if (g.missile ~== "BFGBall") return (boss || hp >= 500) ? 95.0 : 0.0;          // the big one is for the big ones
 				return hp >= 150 ? 85.0 : hp >= 60 ? 40.0 : 5.0;
 			}
@@ -764,7 +784,8 @@ class RSQCO_Marine : Actor
 		double top = -1;
 		double far = foe != null ? Distance3D(foe) : 300.0;
 		int hp = foe != null ? foe.health : 60;
-		for (int i = 0; i < hand.guns.guns.Size(); i++)
+		if (ThreeGuns()) best = ChooseOfThree(far, hp, foe != null && foe.bBoss);      // (loadout.zs)
+		else for (int i = 0; i < hand.guns.guns.Size(); i++)
 		{
 			let g = hand.guns.guns[i];
 			if (!Owns(g) || !Loaded(g)) continue;
@@ -799,7 +820,7 @@ class RSQCO_Marine : Actor
 	void Dodge()
 	{
 		int now = level.maptime;
-		if (now < dashTic + 60 || !OnFloor() || ((now + born) & 3) != 0) return;
+		if (now < dashTic + 60 || !OnFloor() || ((now + born) & 3) != 0 || HallNoStop()) return;
 		// (missiles are not in the blockmap, so no blockmap scan finds them: the handler keeps the newest as they are spawned)
 		if (hand == null) return;
 		for (int k = hand.shots.Size() - 1; k >= 0; k--)
@@ -846,8 +867,8 @@ class RSQCO_Marine : Actor
 	// WHOSE KILL: with "His Kills Are Yours" on (the default) you are the source of every hit, so score, gold and the monster's
 	// anger all go to you, as with the series' sentry. Off: they are his, and monsters turn on him.
 
-	const SIGHT = 1024.0;       // he fights inside this
-	const REACT = 9;            // tics from seeing a monster, when he was at ease, to his first shot at it
+	// SIGHT (a setting now: tune.zs) was 1024.0;       // he fights inside this
+	// REACT (a setting now: tune.zs) was 9;            // tics from seeing a monster, when he was at ease, to his first shot at it
 	const REACT_CALM = 70;      // at ease: nothing to shoot for this long (Quake 3: 2 s)
 	const VIEW_PART = 0.35;     // of what is left to turn, a tic
 	const VIEW_MAX = 10.0;      // degrees a tic
@@ -871,7 +892,7 @@ class RSQCO_Marine : Actor
 	bool Hostile(Actor mo)
 	{
 		if (mo != null && mo == leader) return DuelLive() && leader.health > 0;      // (duel.zs)
-		return mo != null && mo.bIsMonster && mo.bShootable && mo.health > 0 && !mo.bFriendly && !mo.bDormant && mo.player == null;
+		return mo != null && mo.bIsMonster && mo.bShootable && mo.health > 0 && !mo.bFriendly && !mo.bDormant && mo.player == null && !HallSpares(mo);      // (a teacher in the training hall: hall.zs)
 	}
 
 	// (code read 2026-12-23, owner: fix it) TWO THINGS, the choice itself unchanged (the best-scored monster he can see):
@@ -886,7 +907,7 @@ class RSQCO_Marine : Actor
 		{
 			// it is you, while he sees you and for FORGET tics after (duel.zs)
 			if (!DuelLive()) foe = null;
-			else if (CheckSight(leader)) { foe = leader; foeSeen = level.maptime; foeAt = leader.pos; }
+			else if (RvSight()) { foe = leader; foeSeen = level.maptime; foeAt = leader.pos; }
 			else if (foe == null || level.maptime - foeSeen > FORGET) foe = null;
 			return;
 		}
@@ -905,6 +926,7 @@ class RSQCO_Marine : Actor
 			double far = Distance3D(mo);
 			if (far > SIGHT) continue;
 			if (TandemHeld(mo)) continue;                       // in your headlock: he leaves it alone
+			if (BrainOn()) { cand.Push(mo); candScore.Push(-BnWorth(mo)); continue; }      // (brain.zs)
 			cand.Push(mo); candScore.Push(far - (YouOwe(mo) ? 1000.0 : 0.0) - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0) - TandemFirst(mo));    // what you threw up is first
 		}
 		Actor best = null;
@@ -915,6 +937,7 @@ class RSQCO_Marine : Actor
 			if (CheckSight(cand[k])) best = cand[k];
 			else { cand.Delete(k); candScore.Delete(k); }
 		}
+		if (best != null && best != foe && BrainOn() && !BnSwap(best, BnWorth(best)) && CheckSight(foe)) best = foe;      // (he does not flit)
 		// He keeps a monster he can no longer see for FORGET tics, facing where he last saw it, and then lets it go. That is
 		// Valve's number for a companion who is following (Source SDK 2013, ai_behavior_follow.cpp: enemies unseen for 5.0 s
 		// are forgotten). He still never hurts what he cannot see: Fight() checks his sight before every shot.
@@ -939,8 +962,10 @@ class RSQCO_Marine : Actor
 	Vector3 LookNow()
 	{
 		int now = level.maptime;
+		if (RvBlind()) return RvLook();                           // (hunting you, and he does not see you: rival.zs)
 		Vector3 you = leader.pos + (0, 0, leader.height * 0.9);
 		if (ackTics > 0) return you;                              // he was just spoken to: he looks at who spoke
+		if (BrainOn()) return SgAbout(you);                       // (signals.zs)
 		if (now >= lookUntil)
 		{
 			bool relaxed = now - lastFoeTic > 120 * 35;
@@ -1003,11 +1028,12 @@ class RSQCO_Marine : Actor
 		if (cvFight == null) cvFight = CVar.FindCVar("rsqco_fight");
 		if (cvFight != null && !cvFight.GetBool()) { foe = null; hadFoe = false; return; }
 		if (holdFire && !duelOn) { foe = null; hadFoe = false; return; }
+		if (svOn) return;               // (his gun is away: in the air of a dodge, or while you are far off, he would have fired it, and struck with it. saberduel.zs)
 		// NOT IN THE BREAK ROOM (work order D1). RSQ Arcade Systems' room has real monsters in it that are not his to shoot: the
 		// arena's two fighters, who have targets and so pass his "never wake a monster" rule, the punching bag, the bar's
 		// people. Its maps are named RSQAR00 to RSQAR09 (ArcadeSystems/MAPINFO.txt, read 2026-12-23). In them he carries his
 		// gun and fires at nothing.
-		if (level.MapName.Left(5) ~== "RSQAR") { foe = null; hadFoe = false; return; }
+		if (level.MapName.Left(5) ~== "RSQAR" || HallNoGuns()) { foe = null; hadFoe = false; return; }
 		int now = level.maptime;
 		if (foe != null && !Hostile(foe)) foe = null;
 		if (((now + born) & 7) == 0) Pick();
@@ -1022,7 +1048,7 @@ class RSQCO_Marine : Actor
 		// is not in its source): a quarter of a second.
 		if (!hadFoe && now - lastFoeTic > REACT_CALM) seeTic = now;
 		lastFoeTic = now;
-		bool seesFoe = CheckSight(foe);
+		bool seesFoe = foe == leader ? RvSight() : CheckSight(foe);      // (hunting you he must have seen you: rival.zs)
 		if (seesFoe) { foeSeen = now; foeAt = foe.pos; }
 
 		// HE AIMS FROM HIS EYE, AND THE SHOT LEAVES HIS MUZZLE. (Seen on the rig: aiming from the muzzle at an imp that stood
@@ -1035,18 +1061,19 @@ class RSQCO_Marine : Actor
 		if (duelOn) yaw += DuelMiss();                           // (duel.zs)
 		Vector3 from = (body != null && body.armed && body.gunUp > 0.5 && d.xy.Length() > 48.0) ? body.muzzle : eye;
 		if (!hadFoe) { aimYaw = angle; aimPitch = 0; hadFoe = true; }
-		if (now < seeTic + REACT / 2) return;                    // not yet: the gun is coming up, his aim has not begun
+		if (now < seeTic + RvReact() / 2) return;                    // not yet: the gun is coming up, his aim has not begun
 		// HIS AIM COMES ROUND AS A HEAD DOES, fast when far off and slowing as it arrives, never faster than VIEW_MAX. Quake 3:
 		// the turn each think is what is left times the bot's view factor, capped at its view max change, which the code keeps
 		// between 240 and 360 degrees a second (ai_main.c 760-800; chars.h 39-41). 10 degrees a tic is 350 a second. VIEW_PART
 		// IS THIS LANE'S (the factor is in the bots' files). It was a flat 20 degrees a tic: 700 a second, a machine's.
 		aimYaw += clamp(DeltaAngle(aimYaw, yaw) * VIEW_PART, -VIEW_MAX, VIEW_MAX);
 		aimPitch += clamp((pit - aimPitch) * VIEW_PART, -VIEW_MAX * 0.5, VIEW_MAX * 0.5);
-		if (now < seeTic + REACT) return;                        // he has seen it; he has not yet decided to shoot
+		if (now < seeTic + RvReact()) return;                        // he has seen it; he has not yet decided to shoot
 
 		// A MONSTER ON TOP OF HIM GETS THE GUN IN ITS FACE (work order B5), whatever the gun's own clock says
 		// (with His Fists on, melee.zs calls Butt in the jab's place; with RSQ Saber loaded the blade has it)
 		if (seesFoe && now >= buttTic && Distance2D(foe) < radius + foe.radius + BUTT_REACH && abs(foe.pos.z - pos.z) < height
+			&& Gun().shot != RSQCO_Gun.S_MELEE && Gun().muzzle >= 25.0      // (Butt does nothing with a pistol or a saw: he shoots instead. In a duel, stood against, he did neither)
 			&& abs(DeltaAngle(aimYaw, yaw)) < 40.0 && (duelOn || (!MeleeOn() && !(BladeOn() && body != null && body.captured))))
 		{
 			Butt(yaw);
@@ -1105,9 +1132,15 @@ class RSQCO_Marine : Actor
 		if (g.shot != RSQCO_Gun.S_MISSILE) return false;
 		class<Actor> c = g.missile;
 		if (!c) return false;
+		if (g.burst >= 0) return g.burst > 0;                   // the pack's table says (guns.zs: shot missile ... burst <units>)
+		// ANY PACK'S MISSILE BURSTS UNTIL IT IS KNOWN NOT TO. It used to know Doom's Rocket and BFG ball by name, so a pack with an
+		// exploding missile of its own would have had it fired beside you. Nothing in script can read another class's blast.
 		let d = GetDefaultByType(c);
-		return d.bExtremeDeath || g.missile ~== "Rocket" || g.missile ~== "BFGBall" || d.GetClassName() == 'Rocket' || d is 'Rocket' || d is 'BFGBall';
+		return !(d is 'PlasmaBall');
 	}
+	// how near you such a shot may land: BLAST_YOU, or further when the table says it reaches further
+	double BlastYou(RSQCO_Gun g) { return max(BLAST_YOU, g.burst + 72.0); }
+	double BlastHim(RSQCO_Gun g) { return max(BLAST_HIM, g.burst + 32.0); }
 
 	void Shoot(Vector3 from, double yaw, double pit)
 	{
@@ -1127,18 +1160,18 @@ class RSQCO_Marine : Actor
 			Say(String.Format("RELOAD %s %d tics", g.title, g.reload));
 			return;
 		}
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (!duelOn && (cvCredit == null || cvCredit.GetBool())) ? Actor(leader) : Actor(self);      // (in a duel his hits are his own: duel.zs)
+		Actor by = duelOn ? Actor(self) : HitBy();      // (in a duel his hits are his own: duel.zs)
 		int hits = 0, total = 0;
 		if (g.shot == RSQCO_Gun.S_MISSILE)
 		{
 			if (foe == null) return;
-			if (Bursts(g) && ((!duelOn && foe.Distance3D(leader) < BLAST_YOU) || Distance3D(foe) < BLAST_HIM)) { nHeld++; nextShot = now + 10; return; }
+			if (Bursts(g) && ((!duelOn && foe.Distance3D(leader) < BlastYou(g)) || Distance3D(foe) < BlastHim(g))) { nHeld++; nextShot = now + 10; return; }
 			class<Actor> mc = g.missile;
 			for (int i = 0; i < g.missiles; i++)
 			{
 				Actor mi = SpawnMissileXYZ(from, foe, mc, true, by);
 				if (!duelOn) LevelShot(mi, g);                                           // (...and this missile's: levels.zs)
+				else if (mi != null && BrainOn()) { mi.angle = yaw; mi.VelFromAngle(mi.vel.xy.Length(), yaw); }      // (his error in a duel goes for a rocket too: rival.zs)
 				if (mi != null) hits++;
 			}
 		}
@@ -1147,7 +1180,7 @@ class RSQCO_Marine : Actor
 			double sawFar = g.reach * 41.0 / 165.0 + radius;            // centimetres to map units, at his size
 			if (foe == null || Distance2D(foe) - foe.radius > sawFar) { nextShot = now + 4; return; }
 			int dmg = random[RSQCO_Shot](g.dmgLo, g.dmgHi);
-			if (foe != thatFoe && (foe.bBoss || HisLately(foe)) && dmg >= foe.health && TandemFirst(foe) <= 0 && !LastStand(foe)) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
+			if (foe != thatFoe && Spares(foe) && dmg >= foe.health && TandemFirst(foe) <= 0 && !LastStand(foe)) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
 			if (!foe.bNoBlood) foe.SpawnBlood(foe.pos + (0, 0, foe.height * 0.5), yaw, max(dmg, 1));
 			if (dmg > 0) { foe.DamageMobj(self, by, dmg, 'Melee', 0, yaw); hits++; total += dmg; if (foe.health <= 0) nKills++; }
 		}
@@ -1165,15 +1198,15 @@ class RSQCO_Marine : Actor
 					Actor v = tr.HitActor;
 					if (v == leader && DuelLive())
 					{
-						int hurt = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) + 0.5);
+						int hurt = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) * TN_HURT + 0.5);
 						if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(hurt, 1));
 						if (hurt > 0) { v.DamageMobj(self, self, hurt, 'Hitscan', 0, a); hits++; total += hurt; }
 						continue;
 					}
-					if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
-					int dmg = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) + 0.5);
+					if (v == leader || v.player != null || v.bFriendly || !v.bShootable || HallSpares(v)) continue;      // rule 2: never him, never a friend
+					int dmg = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) * TN_HURT + 0.5);
 					if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
-					else if (v != thatFoe && (v.bBoss || HisLately(v)) && dmg >= v.health && TandemFirst(v) <= 0 && !LastStand(v)) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
+					else if (v != thatFoe && Spares(v) && dmg >= v.health && TandemFirst(v) <= 0 && !LastStand(v)) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
 					if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
 					if (dmg > 0)
 					{
@@ -1181,7 +1214,7 @@ class RSQCO_Marine : Actor
 						hits++; total += dmg;
 						if (v.health <= 0) nKills++;
 						// now and then what he hits turns on him: that is how he comes to be hurt
-						else if (i == 0 && !v.bNoTargetSwitch && random[RSQCO_Shot](0, 2) == 0) v.target = self;
+						else if (!InHall() && i == 0 && !v.bNoTargetSwitch && random[RSQCO_Shot](0, 2) == 0) v.target = self;
 					}
 				}
 				else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);
@@ -1199,7 +1232,7 @@ class RSQCO_Marine : Actor
 		// HE DOES NOT WIN A FIGHT YOU SIT OUT (seen on the rig: the player walked a corridor without firing and he killed all six
 		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate (36 to 90, as it
 		// was for his shotgun: two and a half times as slow).
-		nextShot = now + LevelGap(duelOn || now - lastHisHurt <= HIS_FOR ? g.rate : int(g.rate * 2.5));      // (LevelGap: Rapid Fire on this gun, levels.zs)
+		nextShot = now + LevelGap(int(g.rate * BnSlack()));      // (LevelGap: Rapid Fire on this gun, levels.zs)
 		nShots++;
 		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
 	}
@@ -1228,6 +1261,7 @@ class RSQCO_Marine : Actor
 
 	double IdealDist(RSQCO_Gun g)
 	{
+		if (svOn) return SVD_WAIT;              // (a saber in his hand: saberduel.zs)
 		if (g.shot == RSQCO_Gun.S_MELEE) return 0;
 		if (g.shot == RSQCO_Gun.S_MISSILE) return Bursts(g) ? 420.0 : 300.0;
 		if (g.pellets >= 14) return 140.0;      // the double: Quake 3's own number
@@ -1251,6 +1285,8 @@ class RSQCO_Marine : Actor
 		int now = level.maptime;
 		if (foe == null || foeSeen != now || staying || leader == null || !OnFloor()) return false;
 		double tether = Leash();                                        // (FM_LEASH, further or nearer by his trust in you: trust.zs)
+		if (RvLeaving()) return false;                                  // (he is going: rival.zs)
+		if (BrainOn() && !duelOn && (BnCover() || BnBand() >= 2)) tether = min(tether, WS_NEED);      // (you need him near: place.zs)
 		if (Distance2D(leader) > tether) return false;                  // you have gone on: he comes after you, fight or no fight
 		RSQCO_Gun g = Gun();
 		Vector2 to = foe.pos.xy - pos.xy;
@@ -1261,7 +1297,7 @@ class RSQCO_Marine : Actor
 		if (fmSide == 0) { fmSide = random[RSQCO_Move](0, 1) == 0 ? 1 : -1; fmTic = now; }
 		if (now - fmTic > FM_MIN && frandom[RSQCO_Move](0.0, 1.0) < FM_FLIP) { fmSide = -fmSide; fmTic = now; }
 		if ((now & 3) == 0) fmBack = frandom[RSQCO_Move](0.0, 1.0) < BackOdds();
-		double ideal = IdealDist(g) * Nearer();
+		double ideal = IdealDist(g) * Nearer() * RvNearer();
 		for (int k = 0; k < 2; k++)
 		{
 			Vector2 way = side * fmSide;
@@ -1302,6 +1338,7 @@ class RSQCO_Marine : Actor
 	transient CVar cvLaser;
 	void Laser()
 	{
+		if (SgBeam()) return;                                   // (on the floor of the way out: signals.zs)
 		if (body == null || !body.armed || body.gun == null || body.gunUp < 0.85 || foe == null || isDown) return;
 		if (cvLaser == null) cvLaser = CVar.FindCVar("rsqco_laser");
 		if (cvLaser != null && !cvLaser.GetBool()) return;
@@ -1338,11 +1375,10 @@ class RSQCO_Marine : Actor
 		buttTic = now + BUTT_EVERY;
 		nextShot = max(nextShot, now + 10);                     // the gun has to come back to his shoulder
 		if (!duelOn) LevelClaim(g);                             // (the blow is that gun's, for its level: levels.zs)
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (!duelOn && (cvCredit == null || cvCredit.GetBool())) ? Actor(leader) : Actor(self);      // (in a duel his hits are his own: duel.zs)
+		Actor by = duelOn ? Actor(self) : HitBy();      // (in a duel his hits are his own: duel.zs)
 		Actor v = foe;
 		int dmg = random[RSQCO_Shot](1, 10) * 2;
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		if (!v.bNoBlood) v.SpawnBlood(v.pos + (0, 0, v.height * 0.6), yaw, max(dmg, 1));
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', 0, yaw);
 		if (v != null && v.health > 0 && !v.bDontThrust)
@@ -1396,7 +1432,7 @@ class RSQCO_Marine : Actor
 	// A lock asks the ACTIVATOR's keys (rig, N7): a locked door is run in the player's name, after his own keys say yes.
 	bool UseLine(Line l, bool onlyIfShut)
 	{
-		if (l == null || leader == null) return false;
+		if (l == null || leader == null || HallShut(l)) return false;
 		int fam = RSQCO_Lines.Family(l);
 		if (fam != RSQCO_Lines.FAM_DOOR && fam != RSQCO_Lines.FAM_LIFT) return false;
 		if (!RSQCO_Lines.Repeats(l)) return false;
@@ -1476,7 +1512,7 @@ class RSQCO_Marine : Actor
 	// an honest tell for the two cases that cannot be hidden: he vanishes while you watch him, or the only room is in front of you.
 	void CatchUp(String why)
 	{
-		if (leader == null) return;
+		if (leader == null || HuntLost(why)) return;
 		Vector3 old = pos;
 		bool sawGo = InHisView(old) && CheckSight(leader);
 		PlaceNear(leader.pos, leader.angle);
@@ -1511,6 +1547,9 @@ class RSQCO_Marine : Actor
 		if (hand == null) hand = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
 		if (hand == null || leader == null || leader.health <= 0)
 		{
+			// (you are dead: DuelTick below is not reached, so the duel or the hunt ends here, or it goes on when a Score life
+			// gets you up. And the next round of Against Me waits its whole rest again)
+			if (hand != null && leader != null) { DuelOver("you are dead"); huNext = 0; }
 			vel.xy = (0, 0);
 			return;
 		}
@@ -1532,19 +1571,22 @@ class RSQCO_Marine : Actor
 
 		HelpLook();                                             // are you DOWN? (rescue.zs)
 		if (Downed()) return;
-		bShootable = true;                                      // (the handler takes it off for the length of the player's own shots)
+		bShootable = !InHall();                                 // (the handler takes it off for the length of the player's own shots)
 		if (health < HEALTH_FULL && !duelOn && foe == null && level.maptime > hurtTic + 175 && (level.maptime & 3) == 0) health++;
 		if (Mantling()) return;
 		if (OnFloor()) airJumps = 0;
 		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
 		DuelTick();                                             // (duel.zs)
 		if (HelpTick()) { lastPos = pos; return; }              // you are DOWN and he is on you (rescue.zs)
-		if (ShoulderTick()) { lastPos = pos; return; }          // your hand is on his shoulder (shoulder.zs)
+		if (HuntTick()) { if (svOn) SvStop(); lastPos = pos; return; }              // hunting you, or against you (hunt.zs)
+		if (RvSaber() && SvTick()) { lastPos = pos; return; }                // a duel of sabers (saberduel.zs)
+		if (!duelOn && ShoulderTick()) { lastPos = pos; return; }          // your hand is on his shoulder (shoulder.zs)
 		BatTick();                                              // his blade at a shot coming in, with RSQ Saber loaded (bat.zs)
 		Dodge();
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
+		if (SgRetreatMove(true)) { lastPos = pos; return; }           // he calls a retreat, or runs past you in one (signals.zs)
 		// HIS ARM'S MOVES, one at a time (each starts only when no other is playing). The order is who asks first:
 		// (none of them while you are DOWN: he is on his way to you, rescue.zs; nor in a duel, duel.zs)
 		if (!heDown && !duelOn)
@@ -1555,13 +1597,10 @@ class RSQCO_Marine : Actor
 		GadgetTick();                                           // his spring mine, with RSQ Gadgets loaded (gadget.zs)
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
-		if (BashTick()) { lastPos = pos; return; }                    // his shield is driven into a monster: he stands (bash.zs, with RSQ ShieldSaw loaded)
-		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)
-		if (UpperTick()) { lastPos = pos; return; }                   // his uppercut, or what it launched is still up and is yours (upper.zs, with RSQ Melee loaded)
-		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
-		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
-		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
-		if (SawTick()) { lastPos = pos; return; }                     // his arm is back to throw his disc: he stands (sawthrow.zs, with RSQ ShieldSaw loaded)
+		if (GuardTick()) { lastPos = pos; return; }                   // a claw blocked, a heavy hit, a kick or a run of blows he is in, what is behind him (moves2.zs)
+		// ...then his shield's shove, a thing thrown to you, an uppercut, his blade, his kicks and runs, his fist, his whip, his disc: in the order
+		// they are worth just now (brain.zs BnMoves), or as they were written, with his brain off. In each he stands
+		if (BnMoves()) { lastPos = pos; return; }
 		}
 		if (ackTics > 0) ackTics--;
 		if (staying && !heDown && !duelOn)
@@ -1602,17 +1641,21 @@ class RSQCO_Marine : Actor
 			return;
 		}
 
+		if (HallTick()) { lastPos = pos; return; }                    // the training hall: he stands aside (hall.zs)
+		if (SgRetreatMove(false)) { lastPos = pos; return; }          // a retreat: he covers you (signals.zs)
+		if (RvTellTick()) { lastPos = pos; return; }                  // where one of you went DOWN once: he slows, looks, goes first (rival.zs)
+
 		double gap = Distance2D(leader);
 		double dz = leader.pos.z - pos.z;
-		bool sees = CheckSight(leader);
+		bool sees = RvSight();
 		if (!sees && gap > maxGap) maxGap = gap;
 		gapSum += gap; gapN++; if (gap > 256.0) gapFar++;       // for the log: how far behind he is on the whole, not at his worst
 
 		// ---- somewhere it cannot be, or too far to matter
 		if (!level.IsPointInLevel(pos)) { CatchUp("out of the map"); return; }
 		if (!TestMobjLocation()) { if (++badTics > 17) { CatchUp("no room here"); return; } } else badTics = 0;
-		if (gap > 1700.0) { CatchUp("too far"); return; }
-		if (gap > 900.0 && !sees) { if (++farTics > 105) { CatchUp("left behind"); return; } } else farTics = 0;
+		if (!hunting && gap > 1700.0) { CatchUp("too far"); return; }
+		if (!hunting && gap > 900.0 && !sees) { if (++farTics > 105) { CatchUp("left behind"); return; } } else farTics = 0;
 
 		// ---- a straight walk to him, asked every 6 tics
 		if (forceTrail > 0) forceTrail--;
@@ -1675,10 +1718,10 @@ class RSQCO_Marine : Actor
 		if (heDown) holding = false;                    // you are DOWN: all the way to you
 		else if (holding) { if (gap > HOLD_OUT || !sees) holding = false; }
 		// (it was two stairs, 48: he stood under a ledge he can climb now and called it beside you. One step.)
-		else if (gap < HOLD_IN && sees && abs(dz) <= MaxStepHeight) holding = true;
+		else if (gap < HOLD_IN && sees && abs(dz) <= MaxStepHeight && !HallOnward()) holding = true;
 		if (holding && directOk) at = newest + 1;       // beside him with open floor between: his trail so far is behind it
 
-		bool crowd = !heDown && (gap < SPACE || DuelApart(gap)) && abs(dz) < Height;
+		bool crowd = !heDown && !HallOnward() && (gap < SPACE || DuelApart(gap)) && abs(dz) < Height;
 		if (crowd)
 		{
 			// in his face: step straight back from him
@@ -1702,6 +1745,7 @@ class RSQCO_Marine : Actor
 		{
 			double top = max(7.0, hand.fast * 1.15);
 			if (gap > DIRECT) top = min(top * 1.4, 30.0);
+			if (hunting && duelOn && !sees) top = RvGait();                 // (hunt.zs)
 			// Close to the player he does not come at him fast. Valve, making Half-Life: Alyx: soldiers running at the player at
 			// full speed were "simply too overwhelming in VR" (notes/MOVEMENT_REPORT.md D, which says about 3 metres).
 			// 75 map units is 3 m at his size. THE 8 IS THIS LANE'S: a Doom marine's walk.
@@ -1724,6 +1768,7 @@ class RSQCO_Marine : Actor
 			want = 7.0;
 			markTic = level.maptime; markDist = 1000000.0; stalls = 0;
 		}
+		else if (!heDown && StandMove(gap, sees)) { if (wsGoes) want = vel.xy.Length(); }      // his place, with his brain on (place.zs)
 		else if (!heDown && FightMove())
 		{
 			// a monster in his sights: he keeps his distance and sidesteps (above). This is not being stuck either

@@ -1,0 +1,13 @@
+// TEST ONLY. room.sh <name> final: what room44 left open (2026-12-24). No Wheel in it: it was left open in room44 and the world stood still behind it
+rsqsm_auto_cooldown 0; rsqgd_enabled 0; qzt_walk 0; wait 80; god; rsqco_debug 1; rsqsm_debug 1; qz_state; rsqco_gun -1;
+// his own help page: every list, then a row down; then F1's own name, which hands over to a page called RSQCT_HowTo (the test pack's, RSQ Controls is never loaded here)
+openmenu RSQCO_Help; wait 40; rig_key DownArrow; wait 25; rig_key RightArrow; wait 30; rig_key RightArrow; wait 30; rig_key RightArrow; wait 30; rig_key RightArrow; wait 30; closemenu; wait 10;
+openmenu RSQCO_Options; wait 40; closemenu; wait 10; openmenu ReadThisMenu; wait 40; closemenu; wait 10;
+rsqco_credit 0; rsqco_bash 0; rsqco_ck 93; wait 600; closemenu; resurrect; rsqco_bash 1; rsqco_credit 1;
+rsqco_ck 95; wait 460; closemenu; resurrect;
+rsqco_ck 96; wait 800; closemenu; resurrect;
+// what room44's log lost: MAP29 and the sabers
+rsqco_ck 0; wait 5; qzt_walk 1; map MAP29; wait 90; kill monsters; wait 1400; qz_state;
+qzt_walk 0; map MAP01; wait 90; give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
+rsqco_ck 90; wait 600; closemenu; resurrect; rsqco_ck 91; wait 600; closemenu; resurrect; rsqco_ck 92; wait 600; closemenu; resurrect;
+rsqco_ck 0; wait 20; quit

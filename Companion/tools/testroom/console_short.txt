@@ -1,9 +1,22 @@
-// TEST ONLY. A SHORT LAUNCH (room.sh <name> short), 2026-12-24: the duel and the rescue. 72, 74, 73, then the Wheel (59).
-// (76, 77 and 75 passed in room26 and are left out: rsqco_duel_real 0; rsqco_ck 76; wait 700; rsqco_duel_real 1; rsqco_ck 77; wait 260; rsqco_ck 75; wait 460) Every scene closes any menu first and stands you up if the last one killed you (room25: the script left
-// his screen open, a menu stops the game, and nothing after it played).
-rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; rsqsm_debug 1; wr_debug 1; qz_state; rsqco_gun -1;
-rsqco_ck 72; wait 420; closemenu; resurrect;
-rsqco_ck 74; wait 900; closemenu; resurrect;
-rsqco_ck 73; wait 560; closemenu; resurrect;
+// TEST ONLY. A SHORT LAUNCH (room.sh <name> short), 2026-12-24: everything coded since room29. 80 three guns; 78, 79 his mark and his blast
+// (RSQ Score loaded for the first time here); 81 hunted; 82 break up and team up; 73, 74 the rescue and the 1 v 1 again, with RSQ Score in; 59 the Wheel.
+rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; rsqsm_debug 1; rs_score_debug 1; wr_debug 1; qz_state; rsqco_gun -1;
+rsqco_ck 80; wait 420; closemenu; resurrect;
+rsqco_ck 78; wait 260; closemenu; resurrect;
+rsqco_ck 79; wait 420; closemenu; resurrect;
+rsqco_ck 81; wait 900; closemenu; resurrect;
+rsqco_ck 82; wait 900; closemenu; resurrect;
+rsqco_ck 73; wait 420; closemenu; resurrect;
+rsqco_ck 74; wait 700; closemenu; resurrect;
+rsqco_bash 0; rsqco_ck 93; wait 600; closemenu; resurrect; rsqco_bash 1;
+rsqco_ck 95; wait 500; closemenu; resurrect;
+rsqco_ck 96; wait 800; closemenu; resurrect;
+rsqco_ck 97; wait 330; closemenu; resurrect;
+rsqco_ck 98; wait 620; closemenu; resurrect;
+rsqco_lamp 1; rsqco_lamplight 1; rsqco_ck 94; wait 150; rsqco_lamplight 2; wait 100; rsqco_lamplight 0; wait 150; closemenu; resurrect;
 rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160; qz_state; +wr_wheel; wait 3; -wr_wheel; wait 40;
+give UBQS_Saber; wait 5; use UBQS_Saber; wait 50;
+rsqco_ck 90; wait 700; closemenu; resurrect;
+rsqco_ck 91; wait 700; closemenu; resurrect;
+rsqco_ck 92; wait 700; closemenu; resurrect;
 rsqco_ck 0; wait 20; quit

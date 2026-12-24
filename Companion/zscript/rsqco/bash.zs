@@ -1,5 +1,5 @@
 // RSQ Companion: HIS SHIELD BASH (the rest of work order F2: "bullets, a bash, the saw thrown": this is the bash).
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ SHIELDSAW LOADED, every third blow at a monster that has reached him is a SHOVE WITH HIS SHIELD: it comes
 // up on his left arm, he drives it into the monster with a filmed shove, and the monster is thrown back and lifted,
@@ -80,7 +80,7 @@ extend class RSQCO_Marine
 			return sbAt == v && (sbRow % SB_THIRD) == SB_THIRD - 1 && now >= sbTic && sbMove == SB_NONE && !sbOut && BladeNear(v, SB_REACH);
 		}
 		baForBlade = false;
-		return MeleeOn() && mlAt == v && (mlRow % ML_BOOT) == ML_BOOT - 1 && now >= mlTic && mlMove == ML_NONE && MeleeNear(v, ML_REACH);
+		return ShieldsTurn() && MeleeOn() && mlAt == v && (mlRow % ML_BOOT) == ML_BOOT - 1 && now >= mlTic && mlMove == ML_NONE && MeleeNear(v, ML_REACH);
 	}
 
 	void BashLand()
@@ -99,9 +99,8 @@ extend class RSQCO_Marine
 		if (cvSsqKnock == null) cvSsqKnock = CVar.FindCVar("ssq_bash_knock");
 		if (cvSsqLift == null) cvSsqLift = CVar.FindCVar("ssq_bash_lift");
 		int dmg = int(clamp(10.0 + 0.15 * eff, 10.0, 40.0) * (cvSsqBashDmg != null ? cvSsqBashDmg.GetFloat() : 1.0));
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+		Actor by = HitBy();         // (you or him: hall.zs)
 		String what = v.GetClassName() .. "";
 		Vector3 face = (v.pos.xy - (cos(yaw), sin(yaw)) * v.radius * 0.8, v.pos.z + v.height * 0.6);
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', DMG_THRUSTLESS, yaw);

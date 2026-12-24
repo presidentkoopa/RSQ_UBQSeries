@@ -1,5 +1,5 @@
 // RSQ Companion: TRUST (work order D3: "Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how
-// bold he is"). NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// bold he is"). Run on the rig: notes/TO_TEST.md.
 //
 // ONE NUMBER, 0 to 100, never shown: no meter, no message, no sound. It starts at TR_START (50), and AT 50 HE IS EXACTLY
 // THE MARINE THAT WAS RUN ON THE RIG: every effect below is nothing at 50 and grows evenly to either end.
@@ -70,7 +70,9 @@ extend class RSQCO_Marine
 			trust = keeper != null ? clamp(keeper.kept, 0, 100) : TR_START;
 			trBumpSeen = nBump;
 			Say(String.Format("TRUST %d at the start of the map", trust));
+			TrustTurns();               // (hunt.zs: he may have broken with you on the last one)
 		}
+		if (broken && !BreakOn()) TrustTurns();         // (Trust, or Trust Can Break You Up, switched off: he comes round now, not on the next map)
 		if (nBump != trBumpSeen)
 		{
 			trBumpSeen = nBump;
@@ -93,6 +95,7 @@ extend class RSQCO_Marine
 		}
 		if (keeper != null) keeper.kept = trust;
 		Say(String.Format("TRUST %d (was %d): %s", trust, before, why));
+		TrustTurns();                   // break up, team up (hunt.zs)
 	}
 
 	// -1 to 1; 0 at the start, and with Trust switched off

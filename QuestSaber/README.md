@@ -157,7 +157,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 | BD22 VR Reloaded | Its RSQ_Hands is the off hand's empty hand: a put-away second saber leaves RSQ_Hands there, not the Force hand, and with a gun in the main hand the second saber does not come up by itself. Its `rsq_flick` setting switches this mod's flick reload off too |
 | Brutal Doom | Its sword (DSweap) becomes the saber (Sword Becomes Saber, default On). Its Dual button (+user3) puts the second saber away and brings it out |
 | Wardust's Lightsaber, SWSP_Saber, Xim's Star Wars Doom | Their saber is replaced by this one on the map and in your inventory |
-| Any mod, by name | This mod answers `UBQS_SaberService`: `saber.lit` (hand 0 or 1: 1 lit or thrown, 0 blade off, -1 no saber), `gripped` (a monster), `blocked`, `perfect`, `pulled` (tics since, or -1), `thrown.leg` (0 out, 1 home), and for the menu `menu.locked`. It acts on the network events `ubqs_remote`, `ubqs_twist`, `ubqs_dual_in`, `ubqs_dual_out`, `ubqs_blade2`, `ubqs_ignite` and RSQ Accessibility's `rsqa_alt` |
+| Any mod, by name | This mod answers `UBQS_SaberService`: `saber.lit` (hand 0 or 1: 1 lit or thrown, 0 blade off, -1 no saber), `gripped` (a monster), `blocked`, `perfect`, `pulled` (tics since, or -1), `thrown.leg` (0 out, 1 home), for the menu `menu.locked`, and for a duel of sabers (RSQ Companion) `blade.tells`, `blade.meets` and, as numbers, `blade.len`, `blade.x` to `blade.vz`: where a player's blade is and how it moves. It acts on the network events `ubqs_remote`, `ubqs_twist`, `ubqs_dual_in`, `ubqs_dual_out`, `ubqs_blade2`, `ubqs_ignite` and RSQ Accessibility's `rsqa_alt` |
 
 ## Limits
 

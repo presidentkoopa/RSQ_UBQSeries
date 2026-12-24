@@ -151,6 +151,13 @@ class RSQCO_Body play
 	enum EHold { H_SHOULDER, H_PISTOL, H_LOW }
 	bool armed, aiming;
 	bool guard;                 // his left arm is up with a shield on it (the marine says: shield.zs)
+	// ---- a saber in his right hand (the marine says: saberduel.zs). svRel: the middle of the hilt from his right shoulder; svDir: the way the
+	// blade points; both along svFw (toward you), svLf (his left) and up. What came of it: svAt, svWay (visual space), svSh, svArm.
+	bool saber;
+	Vector3 svFw, svLf, svRel, svDir;
+	double svTwist, svBend;     // his chest turned to his left, and tipped forward, degrees
+	Vector3 svAt, svWay, svSh; double svArm; bool svHas;
+	bool svPrev; double svA, svP, svR;
 	double aimYaw, aimPitch;
 	double gunUp;               // 0 carried low across the body, 1 up and aimed
 	RSQCO_Gun gun, gunWas;
@@ -211,6 +218,7 @@ class RSQCO_Body play
 	//     infinite force").
 	bool heavy;                 // the marine's word (rsqco_weight)
 	bool steps;                 // and rsqco_steps: his boots are heard
+	double stepLoud;            // ...and how loudly (tune.zs)
 	double chestV;              // how fast his chest is turning
 	Vector2 lastVel;            // how he moved last tic: the change is how hard he is being pushed
 	double wY, wYv;             // how far his hips are pressed down, model units: a landing, each footfall
@@ -286,7 +294,10 @@ class RSQCO_Body play
 
 	// he strikes with the gun: it is thrown forward and comes back (marine.zs Butt)
 	int jabTics;
-	void Jab() { jabTics = 8; wPv += 2.5; }
+	void Jab() { jabTics = 8; wPv += 2.5; jabOut = false; }
+	// ...or, in the middle of a run of blows, from his hip at what the run is at, by his right hand (moves2.zs)
+	bool jabOut;
+	void Stroke() { Jab(); jabOut = true; }
 	bool helper;                // on one knee beside you, getting you up (rescue.zs): his head is up, on you
 	bool reach;                 // down and you are near (the marine says): his free hand is held out to you
 
@@ -491,6 +502,7 @@ class RSQCO_Body play
 
 		// ---- how it moved since last tic
 		snapNow = snap; snap = false;
+		if (!saber) { svHas = false; svPrev = false; }
 		Vector3 moved = (begun && !snapNow) ? m.pos - lastAt : (0, 0, 0);
 		if (moved.Length() > 64.0) moved = (0, 0, 0);          // put somewhere else: that is not a stride
 		lastAt = m.pos;
@@ -510,7 +522,7 @@ class RSQCO_Body play
 				double hit = clamp(-lastVz * 0.5, 0.4, 9.0);
 				wYv += hit;
 				wPv += hit * 0.6;
-				if (steps && hit > 1.5) m.A_StartSound("rsqco/land", CHAN_BODY, CHANF_OVERLAP, clamp(hit / 8.0, 0.3, 1.0), ATTN_NORM);
+				if (steps && hit > 1.5) m.A_StartSound("rsqco/land", CHAN_BODY, CHANF_OVERLAP, clamp(hit / 8.0, 0.3, 1.0) * stepLoud, ATTN_NORM);
 			}
 			[wY, wYv] = RSQCO_Spring.Toward(wY, wYv, 0, HL_SQUAT);
 			[wP, wPv] = RSQCO_Spring.Toward(wP, wPv, leanP, HL_LEAN);
@@ -677,7 +689,7 @@ class RSQCO_Body play
 				if ((mo[14] < 0.035 && foot0 >= 0.035) || (mo[19] < 0.035 && foot1 >= 0.035))
 				{
 					wYv += moRun ? 1.2 : 0.55;
-					if (steps) m.A_StartSound("rsqco/step", CHAN_BODY, CHANF_OVERLAP, moRun ? 0.5 : 0.28, ATTN_NORM, moRun ? 1.45 : 1.6);   // (RSQ Melee's thud, pitched up to a boot: this lane's two numbers, NOT HEARD)
+					if (steps) m.A_StartSound("rsqco/step", CHAN_BODY, CHANF_OVERLAP, (moRun ? 0.5 : 0.28) * stepLoud, ATTN_NORM, moRun ? 1.45 : 1.6);   // (RSQ Melee's thud, pitched up to a boot: this lane's two numbers, NOT HEARD)
 				}
 			}
 			foot0 = mo[14]; foot1 = mo[19];
@@ -691,6 +703,17 @@ class RSQCO_Body play
 			tz = RSQCO_M.Norm(x2 cross ty, up);
 			tx = ty cross tz;
 		}
+		// a cut is in his chest too (saberduel.zs): turned about the way up, and tipped
+		if (saber && (abs(svTwist) > 0.1 || abs(svBend) > 0.1))
+		{
+			double tc = cos(svTwist), ts = sin(svTwist);
+			tx = (tx.x * tc - tx.y * ts, tx.x * ts + tx.y * tc, tx.z);
+			tz = (tz.x * tc - tz.y * ts, tz.x * ts + tz.y * tc, tz.z);
+			Vector3 bx = tx * cos(svBend) - tz * sin(svBend);
+			tz = RSQCO_M.Norm(tz * cos(svBend) + tx * sin(svBend), up);
+			ty = RSQCO_M.Norm(tz cross bx, lf);
+			tx = ty cross tz;
+		}
 		if (cap > 0.001)
 		{
 			Vector3 hm = (RSQCO_B.Hip(kind, 0) + RSQCO_B.Hip(kind, 1)) * 0.5;
@@ -699,7 +722,7 @@ class RSQCO_Body play
 			neck = neck + (mNeck - neck) * cap - up * (wY * sc * (1.0 - cap));
 		}
 		else neck -= up * (wY * sc);
-		if (cap > 0.001 || (heavy && (abs(wP) > 0.01 || abs(wR) > 0.01))) [cA, cP, cR] = RSQCO_M.AxesToEuler(tx, ty, tHas, tA, tP, tR);
+		if (saber || cap > 0.001 || (heavy && (abs(wP) > 0.01 || abs(wR) > 0.01))) [cA, cP, cR] = RSQCO_M.AxesToEuler(tx, ty, tHas, tA, tP, tR);
 		tA = cA; tP = cP; tR = cR; tHas = true;
 
 		Place(m, P_TORSO, neck, cA, cP, cR, sc, ps);
@@ -759,7 +782,10 @@ class RSQCO_Body play
 				// the blow: out 18 cm and back over 8 tics, the muzzle tipped up as the butt comes round
 				jabTics--;
 				double jb = sin((8 - jabTics) / 8.0 * 180.0);
-				gAt += gx * (18.0 * jb * gs);
+				// (a stroke: carried low the gun points across him, so it goes the way the move faces, and up. 28 cm out and 10 up is
+				// what his arm reaches from there: worked out from both bodies' shoulders and arm lengths, gen_avatar.zs)
+				if (jabOut) gAt += (cos(shotYaw) * 28.0, sin(shotYaw) * 28.0, 10.0) * (jb * gs);
+				else gAt += gx * (18.0 * jb * gs);
 				gPitch -= 22.0 * jb;
 				gx = RSQCO_M.AxX(gYaw, gPitch); gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll);
 			}
@@ -904,7 +930,35 @@ class RSQCO_Body play
 			bool onFloor = sd == 1 && low > 0.3 && !reachOut;       // down: his left hand is on the floor
 			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1) || (guard && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
 			bool freeArm = shotOn && shotArm && sd == 1;            // his left arm is in a filmed move of its own
-			if (armed && gun != null && !handUp && !onFloor && !freeArm && !reachOut)
+			if (saber && sd == 0)
+			{
+				// HIS SABER. A hilt goes through this fist 50 degrees up from the hand's own front, the tilt RSQ Saber holds yours at (zscript.txt Up:
+				// 50); seen down that line its four fingers lie one behind another (hand_r.md3, its grip, drawn and looked at, 2026-12-24). What is
+				// left free, the turn about the hilt, brings the hand's back as near as it can to his forearm's way.
+				double armLen = (RSQCO_B.ArmL1(kind, 0) + RSQCO_B.ArmL2(kind, 0)) * sc;
+				Vector3 way = RSQCO_M.Norm(svFw * svDir.x + svLf * svDir.y + up * svDir.z, up);
+				Vector3 hilt = sh + svFw * svRel.x + svLf * svRel.y + up * svRel.z;
+				Vector3 fa = RSQCO_M.Norm(hilt - sh, svFw);
+				Vector3 pr = RSQCO_M.Norm(fa - way * (fa dot way), RSQCO_M.Norm(svFw - way * (svFw dot way), svLf));
+				ax = way * 0.6428 + pr * 0.7660;
+				az = way * 0.7660 - pr * 0.6428;
+				ay = az cross ax;
+				Vector3 fist = (ax * -1.86 + ay * -1.13 + az * -1.05) * hs;      // from the hand's own middle to the hole in it
+				handAt = hilt - fist;
+				[ha, hpi, hr] = RSQCO_M.AxesToEuler(ax, ay, svPrev, svA, svP, svR);
+				svPrev = true; svA = ha; svP = hpi; svR = hr;
+				wrist = handAt + (ax * wrOff.x + ay * wrOff.y + az * wrOff.z) * hs;
+				double far = (wrist - sh).Length();
+				if (far > armLen * 0.98)
+				{
+					Vector3 pull = (wrist - sh) * (armLen * 0.98 / far - 1.0);
+					wrist += pull; handAt += pull;
+				}
+				fingers = H_GRIP;
+				hint = lf * (-0.75) - up * 0.9 - fw * 0.2;       // the elbow down and out to the right
+				svSh = sh; svArm = armLen; svAt = handAt + fist; svWay = way; svHas = true;
+			}
+			else if (armed && gun != null && !handUp && !onFloor && !freeArm && !reachOut)
 			{
 				fingers = H_GRIP;
 				if (sd == 0)

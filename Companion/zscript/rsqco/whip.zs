@@ -1,5 +1,5 @@
 // RSQ Companion: HIS WHIP (work order G5; owner 2026-12-23 14:52: "What about slashing and whip cracking? Or melee").
-// NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ WHIP LOADED, a monster at the whip's range gets RSQ Whip's holy chain cracked at it from his LEFT hand, his right
 // keeping the gun. The arm is a filmed move: the Carnegie Mellon database has no whip, so it is its fishing cast (79_34,
@@ -51,7 +51,7 @@ extend class RSQCO_Marine
 	const WH_HEAVY = 1000;          // RSQ Whip's HEAVY_MASS
 	const WH_NEAR = 56.0;           // this lane's: nearer than this the whip is the wrong tool
 	const WH_FAR = 112.0;           // this lane's: farther than this it would not reach
-	const WH_EVERY = 105;           // this lane's: tics from one crack to the next starting
+	// WH_EVERY (a setting now: tune.zs) was 105;           // this lane's: tics from one crack to the next starting
 	const WH_RATE = 1.5;            // this lane's: the filmed move is played this many times as fast (as his throw is)
 	const WH_CRACK_AT = 25.0;       // the clip's tic on which the filmed hand was fastest (clips.txt: tic 25 of 52)
 	const WH_LONGEST = 40;          // tics: the whip is out no longer than this for one crack
@@ -76,6 +76,7 @@ extend class RSQCO_Marine
 	bool WhipOn()
 	{
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_WHIP] || leader == null) return false;
+		if (!ToysOn()) return false;
 		if (cvWhip == null) cvWhip = CVar.FindCVar("rsqco_whip");
 		return cvWhip == null || cvWhip.GetBool();
 	}
@@ -135,8 +136,7 @@ extend class RSQCO_Marine
 		if (star != null) star.A_StartSound("rsqwp/whip/cracklight", CHAN_VOICE);
 		else A_StartSound("rsqwp/whip/cracklight", CHAN_AUTO);
 		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		Array<Actor> struck;
 		BlockThingsIterator it = BlockThingsIterator.CreateFromPos(tip.x, tip.y, tip.z, 64.0, len + 32.0, false);
 		while (it.Next())
@@ -157,7 +157,7 @@ extend class RSQCO_Marine
 			Actor v = struck[i];
 			if (v == null || !Hostile(v)) continue;
 			int dmg = WH_DMG;
-			if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+			if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 			total += dmg;
 			v.A_StartSound("rsqwp/hit", CHAN_BODY, CHANF_OVERLAP);
 			if (dmg > 0) v.DamageMobj(self, by, dmg, 'Whip', DMG_THRUSTLESS, atan2(dir.y, dir.x));

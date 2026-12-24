@@ -1,5 +1,5 @@
 // RSQ Companion: HIS OWN HOOK AND KICK (the rest of work order F1: "he hooks after you, and hooks a monster for a kick
-// of his own"). NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// of his own"). Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ GRAPPLE LOADED, now and then he throws his claw at the monster he is fighting, is pulled to it, and ARRIVING
 // IS THE KICK, as your own hook does it (the owner's rule for RSQ Grapple, core.zs head, 2026-11-24: "if i grapple a
@@ -43,7 +43,7 @@ extend class RSQCO_Marine
 	const HKK_FAR = 600.0;          // (the claw reaches 780)
 	const HKK_YOU = 400.0;          // the monster is no further than this from you
 	const HKK_STEP = 96.0;          // ...and no more than this above or below him
-	const HKK_EVERY = 350;          // tics: 10 s
+	// HKK_EVERY (a setting now: tune.zs) was 350;          // tics: 10 s
 	const HKK_HEALTH = 50;
 	const HKK_DAMAGE = 30;          // RSQ Grapple's KICK_DAMAGE
 	const HKK_STAGGER = 15;         // its KICK_STAGGER
@@ -92,7 +92,7 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (now < hkkNext || now < hookNext || hookPhase != 0 || isDown || staying || !OnFloor() || health < HKK_HEALTH) return false;
 		if (body == null || body.shotOn || leader.health <= 0) return false;
-		if (heDown || duelOn || foe == null || foeSeen < now - 1 || !Hostile(foe) || foe.bBoss || HisLately(foe)) return false;
+		if (heDown || duelOn || foe == null || foeSeen < now - 1 || !Hostile(foe) || foe.bBoss || HisLately(foe) || !BnMay(BNA_AWAY)) return false;
 		// (foeSeen is last tic's: this runs before he thinks. He saw it then.)
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
 		if (foe.pos.z > foe.floorz + 8.0 || abs(foe.pos.z - pos.z) > HKK_STEP) return false;
@@ -131,10 +131,9 @@ extend class RSQCO_Marine
 		if (away.Length() < 0.5) away = (-cos(angle), -sin(angle));
 		away = away.Unit();
 		Vector3 hitAt = HkkMid(v) + (away * v.radius, 0);
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = HKK_DAMAGE;
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);      // rule 3
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);      // rule 3
 		int before = v.health;
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', DMG_THRUSTLESS);
 		bool killed = v == null || v.health <= 0;

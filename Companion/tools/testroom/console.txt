@@ -1,18 +1,19 @@
 // TEST ONLY. THE ONE LAUNCH'S CONSOLE SCRIPT (room.sh joins the lines; a line that begins // is left out).
 // The scenes are the four test packs'; this only names them in order and sets what a scene needs set.
 // (RSQ SlowMo's cooldown is 0 from the start: set later, a countdown already running still refuses his dive, launch 6)
-rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; wr_debug 1; qz_state;
+// (his whip, uppercut and gadgets are off by themselves now, and he carries three guns: these scenes were made for all of it)
+rsqco_toys 1; rsqco_guns 2; rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; wr_debug 1; qz_state;
 // ---- tools/checktest: 1 fight, 2 reaction, 3 THAT ONE, 4 butt and boot, 5 DOWN and the crawl, 6 wave and wait, 7 stimpack, 8 the moves
 rsqco_ck 67; wait 20; qz_lhand "-0.24 1.36 -0.95 30 0 0"; wait 5; qz_lgrip 1; wait 145; qz_lgrip 0; wait 5; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 90;
 rsqco_ck 0; wait 80; qz_lhand "-0.15 1.85 -0.30 30 0 0"; wait 4; qz_lgrip 1; wait 40; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
 rsqco_ck 1; wait 300; rsqco_ck 2; wait 250; rsqco_ck 3; wait 220;
 // (4 and 10 are about his butt, fist and boot: what reaches a monster before it is on him is off for them, and his hits are his own)
 rsqco_credit 0; rsqco_whip 0; rsqco_sawthrow 0; rsqco_hookkick 0; rsqco_nades 0; rsqco_bash 0; rsqco_upper 0;
-rsqco_gun 2; rsqco_ck 4; wait 420; rsqco_gun -1; rsqco_bash 1; rsqco_upper 1;
+rsqco_moves2 0; rsqco_gun 2; rsqco_ck 4; wait 420; rsqco_gun -1; rsqco_bash 1; rsqco_upper 1; rsqco_moves2 1;
 rsqco_credit 1; rsqco_whip 1; rsqco_sawthrow 1; rsqco_hookkick 1; rsqco_nades 1; rsqco_ck 5; wait 330; rsqco_ck 6; wait 300; rsqco_ck 7; wait 200; rsqco_ck 8; wait 600;
 // ---- tools/checktest2: 10 jab and boot with a pistol, 11 the saw, then your saber out for his blade (12, 25), 13 and 26 the whip,
 // 14 FRAG OUT, 15 the shield, 16 the dive and slow motion, 17 and 21 his hook, 22 the mark, 23 and 24 the wait, 18 ammo thrown, 19 the wave
-rsqco_credit 0; rsqco_whip 0; rsqco_sawthrow 0; rsqco_hookkick 0; rsqco_nades 0; rsqco_bash 0; rsqco_upper 0; rsqco_gun 1; rsqco_blade 0; rsqco_ck 10; wait 420; rsqco_bash 1; rsqco_upper 1;
+rsqco_credit 0; rsqco_whip 0; rsqco_sawthrow 0; rsqco_hookkick 0; rsqco_nades 0; rsqco_bash 0; rsqco_upper 0; rsqco_moves2 0; rsqco_gun 1; rsqco_blade 0; rsqco_ck 10; wait 420; rsqco_bash 1; rsqco_upper 1; rsqco_moves2 1;
 rsqco_credit 1; rsqco_whip 1; rsqco_sawthrow 1; rsqco_hookkick 1; rsqco_nades 1; rsqco_gun 0; rsqco_ck 11; wait 300; rsqco_gun -1; rsqco_blade 1;
 give UBQS_Saber; wait 5; use UBQS_Saber; wait 50;
 rsqco_ck 12; wait 300; rsqco_ck 13; wait 250; rsqco_ck 14; wait 300; rsqco_ck 15; wait 220; rsqco_ck 16; wait 220; rsqco_ck 17; wait 240;

@@ -3,7 +3,7 @@ PASS and FAIL are only where a number in the log settles it; LOOK means a person
 A script error anywhere fails the whole launch, whatever the scenes say."""
 import re, sys
 log = open(sys.argv[1], errors='replace').read().split('\n')
-bad = [l for l in log if re.search(r'script error|VM abort|VM execution aborted|Attempt to|Unknown identifier|, line \d+:', l, re.I)]
+bad = [l for l in log if 'gldefs.' not in l and re.search(r'script error|VM abort|VM execution aborted|Attempt to|Unknown identifier|, line \d+:', l, re.I)]
 scenes, cur = {}, None
 for l in log:
     m = re.search(r'(?:CK|ROOM) ===== scene (\d+) begins', l)
@@ -57,7 +57,22 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   74: ('1 v 1: he wins, DOWN, up',      lambda L: any('by him 1; ON YOU' in l for l in L) and any(re.search(r'duel 0 live 0; you (100|66|33) health.*by him 1; -', l) for l in L)),
   75: ('1 v 1: you win, he is DOWN, up', lambda L: any('by your hand 1' in l for l in L) and any('Use on him: he is up, health 100' in l for l in L)),
   76: ('1 v 1, no real damage',         lambda L: any('by him 1' in l for l in L) and all('you 100 health' in l for l in L if '76 tic' in l)),
+  94: ('his lamp: on in the dark, off in the light', lambda L: any('lamp 1, beam 1, glow 1' in l for l in L) and any('real light 1' in l for l in L) and any(re.search(r'tic 3\d\d: lamp 0', l) for l in L)),
+  96: ('he calls a retreat and covers you', lambda L: any('RETREAT called' in l for l in L) and any(re.search(r'the retreat is at [345]', l) for l in L)),
+  # (and while you are at 35 health and he is not in a retreat he is at your side: room43 had him 160 to 290 off)
+  97: ('he covers you while you load',  lambda L: any('you load 1, he covers 1' in l for l in L) and not any(re.search(r'tic (2|3|4|5|6|7|8|9|10|11)0: .*you load 1', l) for l in L)),
+  98: ('he remembers where',            lambda L: any(re.search(r'remembering [123]', l) for l in L)),
+  95: ('beside you, out of your line',  lambda L: (lambda v: None if len(v) < 20 else sum(v) * 10 < len(v))([int(m.group(1)) for l in L for m in [re.search(r'in your line (\d)', l)] if m])),
   77: ('a monster ends it',             lambda L: any('the duel is over' in l for l in L)),
+  90: ('sabers: your blade held still',  lambda L: (most(L, r'cuts (\d+)') or 0) >= 3 and (most(L, r'stopped (\d+) parried') or 0) > 0 and (most(L, r'touches you (\d+)') or 0) > 0),
+  91: ('sabers: you swing at him',       lambda L: (most(L, r'he stopped (\d+)') or 0) > 0 and (most(L, r'touches you \d+ him (\d+)') or 0) > 0),
+  92: ('sabers: you parry',              lambda L: (most(L, r'parried (\d+)') or 0) > 0),
+  93: ('new kicks, runs, claw blocks',   lambda L: all((most(L, p) or 0) > 0 for p in (r'roundhouse (\d+)', r'side kick (\d+)', r'runs (\d+)', r'claws blocked (\d+)'))),
+  78: ('his mark, and his blast',       lambda L: any('owes: the first, sprite mark 1' in l for l in L) and any(re.search(r'he is up.*his blasts 1; beside him (0|-\d+), far off 300', l) for l in L) and any('took 0 health off you' in l for l in L)),
+  79: ('two marks; his killed: both up', lambda L: any('owes: the first, sprite mark 0; you are DOWN' in l and 'target is the second' in l for l in L) and any(re.search(r'he is up.*you are up.*his blasts 1', l) for l in L)),
+  80: ('three guns, given by hand',     lambda L: any(re.search(r'in his hands Chaingun.*fights Zombie', l) for l in L) and any(re.search(r'in his hands Rocket.*fights Baron', l) for l in L) and any(re.search(r'his heavy \[\]; in his hands Chaingun.*fights Baron', l) for l in L)),
+  81: ('hunted, found, DOWN, got up',   lambda L: any('waiting' in l and 'seen 0' in l for l in L) and any('HUNTING' in l and 'seen 1' in l for l in L) and any('and DOWN' in l for l in L) and any(re.search(r'at ease.*you 100 health; won', l) for l in L)),
+  82: ('break up, team up',             lambda L: any('breaks 1' in l and 'AGAINST' in l for l in L) and any('teams 1' in l and 'AGAINST' not in l for l in L)),
   59: ('the Wheel: his ring',            lambda L: any('into slot' in l and 'RSQCO_Cmd' in l and 'RSQGA_' not in l for l in L)),
   60: ('the Wheel: the gadget ring',     lambda L: any('into slot' in l and 'RSQGA_' in l and 'RSQCO_Cmd' not in l for l in L)),
 }

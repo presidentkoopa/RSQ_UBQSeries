@@ -1,4 +1,4 @@
-// RSQ Companion: A POSE FOR PHOTOS (work order D4). NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// RSQ Companion: A POSE FOR PHOTOS (work order D4). Run on the rig: notes/TO_TEST.md.
 //
 // IN THE HEADSET: BOTH FISTS UP over your eyes (both grips shut), held a third of a second: he strikes a pose and HOLDS IT,
 // for POSE_HOLD tics or until you ask again. Ask again and he goes on to the next of three; a fourth time lets him go.
@@ -41,7 +41,7 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		ackTics = 30;
-		refused = isDown || foe != null || !OnFloor() || body == null || leader == null;
+		refused = isDown || NotYours() || foe != null || !OnFloor() || body == null || leader == null;
 		if (refused) { Say("POSE: no (down, in a fight, or in the air)"); return; }
 		if (psOn)
 		{

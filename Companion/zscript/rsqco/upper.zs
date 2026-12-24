@@ -1,5 +1,5 @@
 // RSQ Companion: HIS UPPERCUT SETS UP YOUR SHOT (work order F5: "an uppercut that sets up yours").
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ MELEE LOADED, a light monster that has reached him is now and then hit UPWARD: it leaves the floor, held in
 // its pain for the flight, and HE DOES NOT SHOOT, CUT OR HIT IT WHILE IT IS UP: that shot is yours. (The other way
@@ -59,6 +59,7 @@ extend class RSQCO_Marine
 	bool UpperOn()
 	{
 		if (!MeleeHasPack()) return false;
+		if (!ToysOn()) return false;
 		if (cvUpper == null) cvUpper = CVar.FindCVar("rsqco_upper");
 		return cvUpper == null || cvUpper.GetBool();
 	}
@@ -99,8 +100,7 @@ extend class RSQCO_Marine
 		Actor v = ucAt;
 		if (!MeleeNear(v, UC_LAND) || !UcCan(v)) { Say("UPPERCUT missed: it had gone"); return; }
 		double yaw = AngleTo(v);
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = min(random[RSQCO_Shot](1, 10) * 2, v.health - 1);                        // Doom's punch; never the last point
 		String what = v.GetClassName() .. "";
 		double lift = UcLift(v);
@@ -175,6 +175,7 @@ extend class RSQCO_Marine
 		}
 
 		// ---- a new one?
+		if (BrainOn() && BnBand() >= 2) return false;                           // (a hard fight: no time to set one up for you. brain.zs)
 		if (now < ucNext || !UpperOn() || foe == null || !OnFloor() || body == null || body.shotOn) return false;
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
 		if (!MeleeNear(foe, UC_REACH) || !CheckSight(foe) || !UcCan(foe)) return false;

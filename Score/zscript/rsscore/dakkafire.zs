@@ -66,17 +66,19 @@ class RS_ScoreDakkaFire : Actor
 	}
 
 	// who: the player revived (the fire's owner: it never hurts him). livesLeft as revive.zs: 0 is soul fire, -1 not known.
-	static RS_ScoreDakkaFire Start(Actor who, int livesLeft = -1)
+	// around: where it burns, when that is not round him (a friend of his: awards.zs "revivefire.friend").
+	static RS_ScoreDakkaFire Start(Actor who, int livesLeft = -1, Actor around = null)
 	{
 		if (!who) return null;
-		let c = RS_ScoreDakkaFire(Actor.Spawn("RS_ScoreDakkaFire", (who.pos.xy, who.floorz), NO_REPLACE));
+		if (!around) around = who;
+		let c = RS_ScoreDakkaFire(Actor.Spawn("RS_ScoreDakkaFire", (around.pos.xy, around.floorz), NO_REPLACE));
 		if (!c) return null;
 		c.target = who;
 		c.soul = livesLeft == 0 || (livesLeft < 0 && random(1, 6) == 1);
-		c.spin0 = who.angle;
-		c.floorZ = who.floorz;
+		c.spin0 = around.angle;
+		c.floorZ = around.floorz;
 		// a room lower than the fire: the panels pressed to its height (the fire meets the ceiling, as the original's did)
-		double room = who.ceilingz - who.floorz - 2.0;
+		double room = around.ceilingz - around.floorz - 2.0;
 		c.yScale = room < FIRE_TOP ? max(0.25, room / FIRE_TOP) : 1.0;
 		for (int i = 0; i < RS_ScoreDakkaData.NAMES; i++)
 			c.sprIdx[i] = GetSpriteIndex(c.soul ? RS_ScoreDakkaData.Soul(i) : RS_ScoreDakkaData.Fire(i));

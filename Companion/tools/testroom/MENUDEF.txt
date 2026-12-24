@@ -1,0 +1,6 @@
+// TEST ONLY: stands where RSQ Controls' How To Play would, to see that F1 is handed over (Companion/zscript/rsqco/help.zs). Never shipped
+OptionMenu "RSQCT_HowTo"
+{
+	Title "HANDED OVER"
+	StaticText "F1 went to the page named RSQCT_HowTo"
+}
