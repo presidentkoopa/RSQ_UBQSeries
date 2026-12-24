@@ -88,13 +88,13 @@ Through the opening in the right wall.
 
 ## The bathrooms
 
-Two of them, for any monster, behind the doorway in the back wall between the two plants. A hell knight keeps the towels.
+Two of them, one teal and one violet, for any monster, behind the doorway in the back wall between the two plants. A hell knight keeps the towels.
 
 <table align="center"><tr>
-<td align="center" width="50%"><img src="renders/bathroom_sinks.jpg" alt="Two basins under a gold framed mirror" width="420"><br><sub>The sinks. The mirror is blank in this drawing</sub></td>
+<td align="center" width="50%"><img src="renders/bathroom_sinks.jpg" alt="Two basins under a mirror with neon round it" width="420"><br><sub>The sinks. The mirror is blank in this drawing</sub></td>
 <td align="center" width="50%"><img src="renders/bathroom_way_out.jpg" alt="The neon sign over the door" width="420"><br><sub>What you see on your way out</sub></td>
 </tr><tr>
-<td align="center" width="50%"><img src="renders/bathroom_stalls.jpg" alt="Three walnut stalls" width="420"><br><sub>The stalls</sub></td>
+<td align="center" width="50%"><img src="renders/bathroom_stalls.jpg" alt="Teal stalls in the violet bathroom" width="420"><br><sub>The stalls</sub></td>
 <td align="center" width="50%"><img src="renders/bathroom_towels.jpg" alt="The towel counter between the two doors" width="420"><br><sub>The towel counter. He is not in this drawing</sub></td>
 </tr></table>
 

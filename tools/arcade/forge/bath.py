@@ -3,11 +3,12 @@
 painted by hand). The rooms themselves are OTEX (room_bath.py). Forge2's own pieces: the tap, the wall lamp, the door's lever and hinge (kit pt), the folded towels (kit dbp54). The rest is made here
 with its Shop, as the lounge's furniture is (lounge.py).
     bath.py forge [names]      shapes and paints them: WORK/bath_<name>.png, .npz
-    bath.py into  [names]      ArcadeSystems/models/rsqas/bath/*
+    bath.py into  [names]      ArcadeSystems/models/rsqas/bath/*  (then bath_paint.py, for the doors' and the seats' colors)
+    bath.py neon               the lines of neon
 Heights are true (map height x 1.2) and squashed on the way out; MODELDEF.bath gives them back. A thing faces +y, its foot's middle at 0. CLEAN: nothing goes through grime.py."""
 import math, os, sys
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.environ.setdefault('WORK', '/tmp/bathforge'); R2 = os.environ.setdefault('FORGE2', '/home/claude/rs_forge2')
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, HERE + '/..'); os.environ.setdefault('WORK', '/tmp/bathforge'); R2 = os.environ.setdefault('FORGE2', '/home/claude/rs_forge2')
 from airhockey import loft, tube, WORK, MOD  # noqa: E402
 from forge2 import smooth  # noqa: E402
 from forge2.smooth import Shop, fillet  # noqa: E402
@@ -88,13 +89,13 @@ def sign(s):                                          # WASH / YOUR HANDS, two c
 
 
 MAKE = dict(toilet=toilet, basin=basin, door=door, frame=frame, sconce=sconce, towels=towels, towel=towel, roll=roll, seat=seat, sign=sign); SIZE = dict(toilet=1024, basin=1024, door=1024, frame=1024, sconce=512, towels=512, towel=256, roll=256, seat=1024, sign=512)
-GLOW = dict(pink=(255, 40, 140), teal=(40, 235, 235), lamp=(255, 196, 120)); smooth.MATS.setdefault('light', ((.5, .5, .5), 0, 0, (.5, .5, .5), 0, 0))
+GLOW = dict(pink=(255, 40, 140), teal=(40, 235, 235), lamp=(255, 196, 120), violet=(140, 70, 255)); smooth.MATS.setdefault('light', ((.5, .5, .5), 0, 0, (.5, .5, .5), 0, 0))
 
 
 def into(names):
     from forge2.mesh import write_md3_tris
     from PIL import Image
-    im = np.zeros((48, 64, 3)); u = np.linspace(0, 1, 64)                  # what glows: each color a band, dark at a tube's edge, white in its middle
+    im = np.zeros((64, 64, 3)); u = np.linspace(0, 1, 64)                  # what glows: each color a band, dark at a tube's edge, white in its middle
     for i, c in enumerate(GLOW.values()): c = np.array(c, float); im[i * 16:i * 16 + 16] = np.clip(c * (.55 + .6 * u[:, None]) + (255 - c) * u[:, None] ** 4 * .85, 0, 255)
     Image.fromarray(im.astype(np.uint8)).save(os.path.join(OUT, 'glow.png'))
     for k in names:
@@ -103,15 +104,53 @@ def into(names):
             sf = []
             for q, (v, n, t, f) in S.items():
                 if (q in GLOW) != bool(lit): continue
-                if lit: t = np.c_[.02 + .96 * np.clip(n[:, 1], 0, 1), np.full(len(n), (list(GLOW).index(q) * 16 + 8) / 48.)]
+                if lit: t = np.c_[.02 + .96 * np.clip(n[:, 1], 0, 1), np.full(len(n), (list(GLOW).index(q) * 16 + 8) / 64.)]
                 n = n * (1, 1, 1.2); sf.append((q, np.array([v / (1, 1, 1.2)]), np.array([n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)]), t, f))
             if sf: write_md3_tris(os.path.join(OUT, k + ('_lit' if lit else '') + '.md3'), sf, 'glow.png' if lit else k + '.jpg'); print(k, 'lit' if lit else '', [(q[0], len(q[4])) for q in sf], np.concatenate([q[1][0] for q in sf]).min(0).round(1), np.concatenate([q[1][0] for q in sf]).max(0).round(1))
         Image.open(os.path.join(WORK, 'bath_%s.png' % k)).convert('RGB').save(os.path.join(OUT, k + '.jpg'), quality=92)
 
 
+def neon():
+    """THE NEON (owner 14:26: "soem tasteful neaon"): lines of tube along what is there already, in the rooms' own places (map units): x, y, z from the room's middle at the floor. Each line is a glass tube
+    and, on what it hangs on, its glow: two strips that fade out, added to what is behind (the halls' own neon pictures, models/rsqas/hall)."""
+    from forge2.mesh import write_md3_tris
+    import room_bath as RB
+    X0, X1, Y0, Y1 = RB.X0, RB.X1, RB.Y0, RB.Y1; OE = (-227, -387); OW = (RB.MX, -340); T = {}
+    def line(room, c, pts, n, glow=11, r=.55, shut=False):   # n: out of the wall it hangs on
+        p = [np.array(q, float) for q in pts]; p = p + [p[0]] if shut else p; T.setdefault((room, c), []).append((p, np.array(n, float), glow, r))
+    f = lambda y, z: [(X0 + 1, y, z), (X1 - 1, y, z)]
+    # on the panels' rim, all round but for the door and the mirror
+    z = 49.0; line('e', 0, [(X0, RB.D0 - 5, z), (X0, Y0 + .4, z)], (1, 0, 0)); line('e', 0, [(X0 + .4, Y0, z), (X1 - .4, Y0, z)], (0, 1, 0)); line('e', 0, [(X1, Y0 + .4, z), (X1, Y1 - .4, z)], (-1, 0, 0)); line('e', 0, [(X1 - .4, Y1, z), (-165, Y1, z)], (0, -1, 0)); line('e', 0, [(X0 + .4, Y1, z), (-283, Y1, z)], (0, -1, 0))
+    y = Y1 + 1.2; a, b, lo, hi, e = -281.5, -166.5, 45, 101, 4                                                                       # round the mirror
+    line('e', 1, [(a + e, y, lo), (b - e, y, lo), (b - 1, y, lo + 1), (b, y, lo + e), (b, y, hi - e), (b - 1, y, hi - 1), (b - e, y, hi), (a + e, y, hi), (a + 1, y, hi - 1), (a, y, hi - e), (a, y, lo + e), (a + 1, y, lo + 1)], (0, -1, 0), 9, .6, True)
+    line('e', 1, f(Y0 + 66, 74.2), (0, 1, 0), 0, .7)                                                                                 # over the stalls, from wall to wall
+    line('e', 1, [(-277, Y1 - 24.8, 1.6), (-171, Y1 - 24.8, 1.6)], (0, -1, 0), 0); line('e', 1, [(-277, Y1 - 24.6, 28.6), (-171, Y1 - 24.6, 28.6)], (0, -1, 0), 0, .4)          # under the sinks' counter and along its edge
+    q = 127.2; line('e', 2, [(-259, -403, q), (-189, -403, q), (-189, -333, q), (-259, -333, q)], (0, 0, -1), 10, .6, True)             # round the light in the ceiling
+    line('w', 2, [(-419, -377.3, 1.6), (-325, -377.3, 1.6)], (0, 1, 0), 0); line('w', 2, [(-419, -377.5, 29.6), (-325, -377.5, 29.6)], (0, 1, 0), 0, .4); line('w', 2, [(-419.6, -420, z), (-324.4, -420, z)], (0, 1, 0))
+    line('w', 2, [(-391, -353, q), (-353, -353, q), (-353, -315, q), (-391, -315, q)], (0, 0, -1), 9, .6, True)
+    line('w', 2, [(-406, -255.2, 0), (-406, -255.2, 92), (-405, -255.2, 95), (-402, -255.2, 96), (-342, -255.2, 96), (-339, -255.2, 95), (-338, -255.2, 92), (-338, -255.2, 0)], (0, 1, 0), 10, .8)          # the doorway, seen from the break room
+    for (room, c), L in T.items():
+        for side in ((0, 1) if room == 'e' else (0,)):
+            o = OE if room == 'e' else OW; tv, tn, tu, tf, gv, gu, gf = [], [], [], [], [], [], []
+            for p, n, glow, r in L:
+                for a, b in zip(p, p[1:]):
+                    d = b - a; l = np.linalg.norm(d); d = d / l; s = np.cross(n, d); k = 8; i0 = len(tv)
+                    for e, x in ((a - d * r * .5, 0), (b + d * r * .5, 1)):
+                        for j in range(k): w = 2 * Pi * j / k; h = n * math.cos(w) + s * math.sin(w); tv.append(e + n * (r + .15) + h * r); tn.append(h); tu.append(.02 + .96 * max(0., math.cos(w)))
+                    tf += [t for j in range(k) for t in ((i0 + j, i0 + (j + 1) % k, i0 + k + (j + 1) % k), (i0 + j, i0 + k + (j + 1) % k, i0 + k + j))]
+                    if not glow: continue
+                    i0 = len(gv); m = s * glow; gv += [a - m + n * .12, b - m + n * .12, b + m + n * .12, a + m + n * .12]; gu += [(.26, .5), (.26, .5), (.99, .5), (.99, .5)]; gf += [(i0, i0 + 1, i0 + 2), (i0, i0 + 2, i0 + 3)]
+            name = {0: 'pink', 1: 'teal', 2: 'violet'}[c if c == 2 or not side else 1 - c]; band = (['pink', 'teal', 'lamp', 'violet'].index(name) * 16 + 8) / 64.
+            org = np.array((o[0], o[1], 0)); mir = np.array((-1, 1, 1)) if side else np.array((1, 1, 1)); fn = {'e': ('e', 'v')[side], 'w': 'w'}[room]
+            V = (np.array(tv) - org) * mir; N = np.array(tn) * mir; write_md3_tris(os.path.join(OUT, 'neon_%s%d.md3' % (fn, c)), [('t', np.array([V]), np.array([N]), np.c_[tu, np.full(len(tu), band)], np.array(tf))], 'glow.png')
+            if gv: V = (np.array(gv) - org) * mir; write_md3_tris(os.path.join(OUT, 'halo_%s%d.md3' % (fn, c)), [('h', np.array([V]), np.array([np.tile((0., 0., 1.), (len(V), 1))]), np.array(gu), np.array(gf))], 'neon_%s.png' % name)
+            print('neon', fn, c, name, len(tf), len(gf))
+
+
 if __name__ == '__main__':
     a = sys.argv[2:] or list(MAKE)
     if sys.argv[1] == 'into': into(a)
+    elif sys.argv[1] == 'neon': neon()
     else:
         from forge2.forged.mods.pt import parts as PT
         from forge2.forged.mods.dbp54 import parts as DB

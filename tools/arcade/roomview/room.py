@@ -209,7 +209,7 @@ def view(out, cam, hour=3):
     for f, x, y, z, t in [('bar', 620, 170, 0, 90), ('register', 510, 172, 31, 90), ('pool', 880, 152, 0, 0)] + [('stool', 525 + 36 * i, 140, 0, 90) for i in range(6)] + [('booth', 830 + 80 * i, 72, 0, 180) for i in range(3)]: md3(f + '.md3', next(f + e for e in ('.jpg', '.png') if os.path.exists(A + 'models/rsqas/' + f + e)), x, y, z, t, .95)
     import machines
     for q in machines.P:
-        c, x, y, z, t = q[:5]; f, sk, sc = machines.BL[c]; sk = q[6] if len(q) > 6 else sk; tid(A + 'models/rsqas/' + sk, machines.skin(sk) if A + 'models/rsqas/' + sk not in ids else None); md3(f, sk, x, y, z, t, 1.0, 0, sc * (q[5] if len(q) > 5 else 1))
+        c, x, y, z, t = q[:5]; f, sk, sc = machines.BL[c]; sk = q[6] if len(q) > 6 else sk; tid(A + 'models/rsqas/' + sk, machines.skin(sk) if A + 'models/rsqas/' + sk not in ids else None); md3(f, sk, x, y, z, t, 1.0, 2 if 'Halo' in c else 0, sc * (q[5] if len(q) > 5 else 1))
     if os.environ.get('WAD') and not os.environ.get('EMPTY'):
         for nm, im, x, y, z, pw, h, ox, oy in machines.people(os.environ['WAD'], cam):
             pw, h, ox, oy = (.84 * v for v in (pw, h, ox, oy)); l = math.hypot(cam[0] - x, cam[1] - y); rx, ry = -(cam[1] - y) / l, (cam[0] - x) / l; z0 = z + (oy - h if nm[:4] != 'HEAD' else -h / 2); z0 = max(z0, z)

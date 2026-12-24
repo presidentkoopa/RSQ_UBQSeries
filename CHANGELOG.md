@@ -5,7 +5,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 ## 2026-12-24 RSQ Arcade Systems: two bathrooms (compiled, not run, not worn)
 
-- **Two bathrooms** behind the break room's back wall: stalls whose doors swing, toilets that flush, taps that run under your hands, soap, real mirrors, WASH YOUR HANDS in neon over the way out.
+- **Two bathrooms**, one teal and one violet, with neon along the walls, the mirrors and the stalls, behind the break room's back wall: stalls whose doors swing, toilets that flush, taps that run under your hands, soap, real mirrors, WASH YOUR HANDS in neon over the way out.
 - **A hell knight with towels.** Wet hands get one. Unwashed ones get a growl.
 
 ## 2026-12-24 RSQ_Avatar_For_Sets.pk3: for whoever packs a weapon set (run on the rig, not worn)

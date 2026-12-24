@@ -26,10 +26,11 @@ for x, y, z in zip(sm('TX'), sm('TY'), sm('TZ')): P.append(('RSQAS_PropAshtray',
 
 for k in (0, 1):                                                 # the bathrooms (zscript/rsqas/bath.zs)
     sx = lambda x: -744 - x if k else x
-    P += [('RSQAS_Bath' + c, sx(x), -298, 30, 180) for x in (-251, -203) for c in ('Basin',)] + [('RSQAS_BathToilet', sx(-281 + 53 * i), -490, 0, 0) for i in range(3)] + [('RSQAS_BathDoor', sx(-301 + 53 * i), -424, 0, (180 if k else 0) + (1 - 2 * k) * a) for i, a in enumerate((-70, 0, 8))]
+    P += [('RSQAS_Bath' + c, sx(x), -298, 30, 180) for x in (-251, -203) for c in ('Basin',)] + [('RSQAS_BathToilet' + 'V' * k, sx(-281 + 53 * i), -490, 0, 0) for i in range(3)] + [('RSQAS_BathDoor' + 'V' * k, sx(-301 + 53 * i), -424, 0, (180 if k else 0) + (1 - 2 * k) * a) for i, a in enumerate((-70, 0, 8))]
     P += [('RSQAS_BathFrame', sx(-224), -282.2, 73, 180), ('RSQAS_BathSign', sx(-307.7), -332, 95, 90 if k else -90), ('RSQAS_BathSignLit', sx(-307.7), -332, 95, 90 if k else -90)] + [(c, sx(x), -282.1, 76, 180) for x in (-291, -161) for c in ('RSQAS_BathSconce', 'RSQAS_BathSconceLit')]
+    P += [('RSQAS_Bath%s%s%d' % (h, 'EV'[k], c), sx(-227), -387, 0, 0) for h in ('Neon', 'Halo') for c in range(3)]
     P += [('RSQAS_BathRoll', sx(-256 + 53 * i), -464, 27, 90 if not k else -90) for i in range(3)] + [('RSQAS_BathSeat', sx(-165), -356, 0, 90 if not k else -90)]
-P += [('RSQAS_BathTowels', x, -388, 31, 0) for x in (-402, -342)] + [(c, x, -421.9, 76, 0) for x in (-408, -336) for c in ('RSQAS_BathSconce', 'RSQAS_BathSconceLit')]
+P += [('RSQAS_Bath%sW2' % h, -372, -340, 0, 0) for h in ('Neon', 'Halo')] + [('RSQAS_BathTowels', x, -388, 31, 0) for x in (-402, -342)] + [(c, x, -421.9, 76, 0) for x in (-408, -336) for c in ('RSQAS_BathSconce', 'RSQAS_BathSconceLit')]
 
 
 # who, where, how he looks: (sprite and frame, x, y, floor height, way he faces)

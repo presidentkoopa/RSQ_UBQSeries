@@ -13,7 +13,7 @@ Model RSQAS_BathToilet
 	Scale 1 1 1.2
 	Path "models/rsqas/bath"
 	Model 0 "toilet.md3"
-	Skin 0 "toilet.jpg"
+	Skin 0 "toilet_t.jpg"
 	DONTCULLBACKFACES
 	FrameIndex BAL1 A 0 0
 }
@@ -22,7 +22,7 @@ Model RSQAS_BathDoor
 	Scale 1 1 1.2
 	Path "models/rsqas/bath"
 	Model 0 "door.md3"
-	Skin 0 "door.jpg"
+	Skin 0 "door_t.jpg"
 	DONTCULLBACKFACES
 	FrameIndex BAL1 A 0 0
 }
@@ -104,6 +104,150 @@ Model RSQAS_BathSeat
 	Path "models/rsqas/bath"
 	Model 0 "seat.md3"
 	Skin 0 "seat.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathDoorV
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "door.md3"
+	Skin 0 "door_v.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathToiletV
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "toilet.md3"
+	Skin 0 "toilet_v.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathNeonE0
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "neon_e0.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathHaloE0
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "halo_e0.md3"
+	Skin 0 "halo_pink.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathNeonE1
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "neon_e1.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathHaloE1
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "halo_e1.md3"
+	Skin 0 "halo_teal.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathNeonE2
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "neon_e2.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathHaloE2
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "halo_e2.md3"
+	Skin 0 "halo_violet.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathNeonV0
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "neon_v0.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathHaloV0
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "halo_v0.md3"
+	Skin 0 "halo_teal.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathNeonV1
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "neon_v1.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathHaloV1
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "halo_v1.md3"
+	Skin 0 "halo_pink.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathNeonV2
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "neon_v2.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathHaloV2
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "halo_v2.md3"
+	Skin 0 "halo_violet.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathNeonW2
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "neon_w2.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathHaloW2
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "halo_w2.md3"
+	Skin 0 "halo_violet.png"
 	DONTCULLBACKFACES
 	FrameIndex BAL1 A 0 0
 }

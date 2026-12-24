@@ -1,3 +1,28 @@
-// OTEX pictures drawn smaller, for the bathrooms (tools/arcade/room_bath.py)
-Texture "RQXBTL", 256, 128 { XScale 2.6666 YScale 2.6666 WorldPanning Patch "textures/otex/OPALCC29.png", 0, 0 }
-Texture "RQXBTW", 128, 128 { XScale 2 YScale 2 WorldPanning Patch "textures/otex/OWOODH33.png", 0, 0 }
+// OTEX pictures in the arcade's colors, some drawn smaller, for the bathrooms (written by tools/arcade/bath_paint.py; tools/arcade/room_bath.py)
+Texture "RQXBTL", 256, 128 { XScale 2.6666 YScale 2.6666 WorldPanning Patch "textures/rsqas/bath/RQBTL.png", 0, 0 }
+Texture "RQXBTS", 128, 128 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBTS.png", 0, 0 }
+Texture "RQXBTC", 128, 128 { XScale 2.0000 YScale 2.0000 WorldPanning Patch "textures/rsqas/bath/RQBTC.png", 0, 0 }
+Texture "RQXBTU", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBTU.png", 0, 0 }
+Texture "RQXBTF", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBTF.png", 0, 0 }
+Texture "RQXBTE", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBTE.png", 0, 0 }
+Texture "RQXBTK", 256, 128 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBTK.png", 0, 0 }
+Texture "RQXBTR", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBTR.png", 0, 0 }
+Texture "RQXBTT", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBTT.png", 0, 0 }
+Texture "RQXBVL", 256, 128 { XScale 2.6666 YScale 2.6666 WorldPanning Patch "textures/rsqas/bath/RQBVL.png", 0, 0 }
+Texture "RQXBVS", 128, 128 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBVS.png", 0, 0 }
+Texture "RQXBVC", 128, 128 { XScale 2.0000 YScale 2.0000 WorldPanning Patch "textures/rsqas/bath/RQBVC.png", 0, 0 }
+Texture "RQXBVU", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBVU.png", 0, 0 }
+Texture "RQXBVF", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBVF.png", 0, 0 }
+Texture "RQXBVE", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBVE.png", 0, 0 }
+Texture "RQXBVK", 256, 128 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBVK.png", 0, 0 }
+Texture "RQXBVR", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBVR.png", 0, 0 }
+Texture "RQXBVT", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBVT.png", 0, 0 }
+Texture "RQXBWL", 256, 128 { XScale 2.6666 YScale 2.6666 WorldPanning Patch "textures/rsqas/bath/RQBWL.png", 0, 0 }
+Texture "RQXBWS", 128, 128 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBWS.png", 0, 0 }
+Texture "RQXBWC", 128, 128 { XScale 2.0000 YScale 2.0000 WorldPanning Patch "textures/rsqas/bath/RQBWC.png", 0, 0 }
+Texture "RQXBWU", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBWU.png", 0, 0 }
+Texture "RQXBWF", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBWF.png", 0, 0 }
+Texture "RQXBWE", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBWE.png", 0, 0 }
+Texture "RQXBWK", 256, 128 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBWK.png", 0, 0 }
+Texture "RQXBWR", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBWR.png", 0, 0 }
+Texture "RQXBWT", 64, 64 { XScale 1.0000 YScale 1.0000 WorldPanning Patch "textures/rsqas/bath/RQBWT.png", 0, 0 }

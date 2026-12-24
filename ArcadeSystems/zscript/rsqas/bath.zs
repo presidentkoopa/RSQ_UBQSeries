@@ -20,6 +20,24 @@ class RSQAS_BathRoll : RSQAS_Prop {}
 class RSQAS_BathSeat : RSQAS_Prop {}
 class RSQAS_BathSign : RSQAS_Prop {}
 class RSQAS_BathSignLit : RSQAS_Prop {}
+class RSQAS_BathDoorV : RSQAS_BathDoor {}
+class RSQAS_BathToiletV : RSQAS_Prop {}
+class RSQAS_BathNeon : RSQAS_Prop { Default { RenderRadius 200; } }                      // the lines of tube, a room's to each color (forge/bath.py neon), and what they throw on the wall
+class RSQAS_BathHalo : RSQAS_BathNeon { Default { RenderStyle "Add"; } }
+class RSQAS_BathNeonE0 : RSQAS_BathNeon {}
+class RSQAS_BathHaloE0 : RSQAS_BathHalo {}
+class RSQAS_BathNeonE1 : RSQAS_BathNeon {}
+class RSQAS_BathHaloE1 : RSQAS_BathHalo {}
+class RSQAS_BathNeonE2 : RSQAS_BathNeon {}
+class RSQAS_BathHaloE2 : RSQAS_BathHalo {}
+class RSQAS_BathNeonV0 : RSQAS_BathNeon {}
+class RSQAS_BathHaloV0 : RSQAS_BathHalo {}
+class RSQAS_BathNeonV1 : RSQAS_BathNeon {}
+class RSQAS_BathHaloV1 : RSQAS_BathHalo {}
+class RSQAS_BathNeonV2 : RSQAS_BathNeon {}
+class RSQAS_BathHaloV2 : RSQAS_BathHalo {}
+class RSQAS_BathNeonW2 : RSQAS_BathNeon {}
+class RSQAS_BathHaloW2 : RSQAS_BathHalo {}
 class RSQAS_BathSpot : Actor { Default { Radius 1; Height 1; +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +DONTSPLASH +NOSAVEGAME } States { Spawn: TNT1 A -1; Stop; } }
 
 class RSQAS_BathToy : RSQAS_Toy
@@ -48,18 +66,24 @@ class RSQAS_BathToy : RSQAS_Toy
 			Lamp((Side(k, -291), -282.1, 76), 180); Lamp((Side(k, -161), -282.1, 76), 180);
 			for (int i = 0; i < 3; i++)
 			{
-				Put("RSQAS_BathToilet", (Side(k, X0 + STALL * i + 27), Y0, 0));
+				Put(k ? "RSQAS_BathToiletV" : "RSQAS_BathToilet", (Side(k, X0 + STALL * i + 27), Y0, 0));
 				Put("RSQAS_BathRoll", (Side(k, X0 + STALL * i + 52), Y0 + 26, 27), -q);
 			}
 			Put("RSQAS_BathSeat", (Side(k, -165), -356, 0), -q);
 		}
+		for (int c = 0; c < 3; c++) for (int k = 0; k < 4; k++)
+		{
+			class<Actor> n = String.Format("RSQAS_Bath%s%s%d", k & 1 ? "Halo" : "Neon", k > 1 ? "V" : "E", c);
+			if (n) Put(n, (Side(k / 2, -227), -387, 0));
+		}
+		Put("RSQAS_BathNeonW2", (MX, -340, 0)); Put("RSQAS_BathHaloW2", (MX, -340, 0));
 		for (int t = 0; t < TAPS; t++) Put("RSQAS_BathBasin", (SinkX(t), SINKY, SINKZ), 180);
 		Put("RSQAS_BathTowels", (MX - 30, -389, 31)); Put("RSQAS_BathTowels", (MX + 30, -389, 31));
 		Lamp((MX - 36, -421.9, 76), 0); Lamp((MX + 36, -421.9, 76), 0);
 		for (int d = 0; d < DOORS; d++)
 		{
 			int k = d / 3; double x = X0 + STALL * (d % 3);
-			door[d] = Put("RSQAS_BathDoor", (Side(k, x + 7), Y0 + 66, 0), k ? 180 : 0);
+			door[d] = Put(k ? "RSQAS_BathDoorV" : "RSQAS_BathDoor", (Side(k, x + 7), Y0 + 66, 0), k ? 180 : 0);
 			turn[d] = spin[d] = 0; shutNow[d] = true; creak1[d] = 0; flushAt[d] = -999;
 			button[d] = Put("RSQAS_BathSpot", (Side(k, x + 27), Y0 + 4.3, 34));
 		}

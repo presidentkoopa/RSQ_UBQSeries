@@ -3,8 +3,9 @@ Design and direction: presidentkoopa. Programmed by Claude.
 The engine: QuestZDoom 17.3 (Team Beef, emawind84).
 
 OTEX 1.1 by Ola Bjorling (ukiro) -- doom.ukiro.com, ukiro@ukiro.com
-  A few of its textures and flats, their names kept: textures/otex/ (OPALCC29, OWOODH33, OMRBLB47, OCONCA49, OLGHTB01) and flats/otex/ (0CONCD01,
-  0HEXAA01, 0TL08A01, 0TL16B01, 0MRBLA44, 0MRBLB00, 0MRBLF00, 0LGHTI01, 0WRNGA01, 0NUKEA01-08, 0LAVAD01-08, 0BLODA01-08, 0WATER01-08, 0TLPTA01-08). OTEX's terms: free to use in free
+  Recolored for the bathrooms, textures/rsqas/bath/: OPALCC29, OWOODH33, OMRBLB47, 0TL08A01, 0TL16B01, 0MRBLA44, 0MRBLB00, 0MRBLF00.
+  A few of its textures and flats, their names kept: textures/otex/ (OCONCA49, OLGHTB01) and flats/otex/ (0CONCD01,
+  0HEXAA01, 0LGHTI01, 0WRNGA01, 0NUKEA01-08, 0LAVAD01-08, 0BLODA01-08, 0WATER01-08, 0TLPTA01-08). OTEX's terms: free to use in free
   (non-commercial) levels, with credit; partial redistribution allowed.
 The boards' letters (graphics/rsqas/) are the series' Score Small letters, from RSQ Visual Rewards (its CREDITS.txt).
 The route room is built the way RSQ Controls' Tutorial is (tools/classroom/gen_classroom.py).
