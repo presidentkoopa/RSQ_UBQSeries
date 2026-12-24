@@ -72,7 +72,7 @@ class RSQAS_KeyRoom : EventHandler
 		if (k == n + 2) { Done(); return; }
 		if (k == n) { if (typed.Length()) typed = typed.Left(typed.Length() - 1); }
 		else if (int(typed.Length()) < most) typed = typed .. keys.Mid(k, 1);
-		else { Snd("menu/invalid"); return; }
+		else { Snd("rsqas/pass_move2"); return; }
 		no = other = 0; Snd("rsqas/pass_move2"); Typed1();
 	}
 	void Done()
@@ -89,7 +89,7 @@ class RSQAS_KeyRoom : EventHandler
 			if (p.good) other = 175;
 			if (p.good) Console.Printf("RSQAS password: made with other maps than are loaded here"); else Console.Printf("RSQAS password: a letter is wrong");
 		}
-		no = 60; Snd("menu/invalid"); Typed1();
+		no = 60; Snd("rsqas/pass_move2"); Typed1();
 	}
 	// a beam from a to b: a thin strip, its broad side to his eye
 	void Ray1(int i, Vector3 a, Vector3 b, Vector3 eye)

@@ -250,7 +250,7 @@ class RSQAS_KeyMenu : RSQAS_MainMenu
 		if (sel1 < 0) { Above(true); return; }
 		if (sel1 < n) { Take(keys.ByteAt(sel1)); return; }
 		if (sel1 == n) { Rub(); return; }
-		if (int(typed.Length()) == most) Done(); else MenuSound("menu/invalid");
+		if (int(typed.Length()) == most) Done(); else MenuSound("rsqas/pass_move2");
 	}
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
@@ -359,7 +359,7 @@ class RSQAS_PassMenu : RSQAS_KeyMenu
 		if (!p.good || !p.sameMaps || !cv || RSQAS_NameMenu.Route() < 0)
 		{
 			no = 60; other = p.good && !p.sameMaps ? 175 : 0;
-			MenuSound("menu/invalid");
+			MenuSound("rsqas/pass_move2");
 			if (p.good) Console.Printf("RSQAS password: made with other maps than are loaded here");
 			else Console.Printf("RSQAS password: a letter is wrong");
 			sel1 = keys.Length();                   // (to DEL)
