@@ -106,6 +106,13 @@ extend class RSQCO_Marine
 		return n;
 	}
 
+	// is something in the way of his arm? (launch room40: a pinky in his face knocked his grenade back at his feet, and he ran from it, 400 units from you)
+	bool NadeShut(Vector3 to)
+	{
+		FLineTraceData tr;
+		LineTrace(atan2(to.y - pos.y, to.x - pos.x), 160.0, -10.0, 0, height * 0.8, 0, 0, tr);
+		return tr.HitType == TRACE_HitActor || tr.HitType == TRACE_HitWall;
+	}
 	void NadeBegin(Vector3 at, String why)
 	{
 		nadeAt = at;
@@ -208,7 +215,7 @@ extend class RSQCO_Marine
 		// by himself: what he is fighting stands in a crowd, far enough from you and from him
 		if (foe != null && now >= nadeNext && foeSeen == now && !holdFire && OnFloor() && CountInv(am) > 0 && (now & 7) == 0 && body != null && !body.shotOn)
 		{
-			if (BnMay(BNA_NADE, foe) && NadeGood(foe.pos) && NadeCrowd(foe) >= NADE_CROWD) NadeBegin(foe.pos, "a crowd");
+			if (BnMay(BNA_NADE, foe) && NadeGood(foe.pos) && NadeCrowd(foe) >= NADE_CROWD && !NadeShut(foe.pos)) NadeBegin(foe.pos, "a crowd");
 		}
 	}
 }

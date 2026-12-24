@@ -10,6 +10,7 @@ REAL=${REAL:-/mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.p
 [ "$REAL" = light ] && REAL=$P/vdvr_co_test.pk3
 [ -f "$REAL" ] || { echo "the weapon pack is not there: $REAL"; exit 1; }
 python3 $C/tools/nameclash.py > /dev/null; [ $? = 3 ] && { python3 $C/tools/nameclash.py | grep CRASHES; exit 1; }      # (what is known to crash the engine is never launched)
+python3 $C/tools/bigfuncs.py > /tmp/big.txt; grep "testroom\|zscript.txt.*TOO NEAR" /tmp/big.txt && { echo "a test function is near the engine's limit: split it"; exit 1; }      # (tools/bigfuncs.py says why)
 mkdir -p $B; rm -f $B/*.pk3
 (cd $H && RSQ_OUT=$B python3 tools/build_all.py QuestSaber Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score Companion >/dev/null 2>&1)
 for t in checktest checktest2 checktest3 testroom; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
@@ -20,7 +21,7 @@ for f in "${packs[@]}"; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; d
 # every scene is stamped with the frame it begins at (qz_state), so its frames can be found (sheets.py)
 stamp() { sed 's/rsqco_ck \([1-9][0-9]*\);/rsqco_ck \1; qz_state;/g'; }
 if [ "$mode" = compile ]; then script="wait 70; quit"; secs=240; every=999999
-elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/testroom/console_short.txt | tr '\n' ' ' | stamp); secs=600; every=${EVERY:-5}
+elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/testroom/console_short.txt | tr '\n' ' ' | stamp); secs=800; every=${EVERY:-5}
 else script=$(grep -v '^//' $C/tools/testroom/console.txt | tr '\n' ' ' | stamp); secs=${SECS:-1500}; every=${EVERY:-5}; fi
 rm -rf $D/dump_$n $D/shots/$n; mkdir -p $D/dump_$n $D/shots/$n
 ( while [ -d $D/dump_$n ]; do python3 - $D/dump_$n $D/shots/$n <<'PY'

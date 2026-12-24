@@ -196,8 +196,8 @@ class RSQCO_Room : EventHandler
 			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
 			// (72 to 77 are played with your god mode off: it is put back when they end)
-			if (scene >= 72 && scene <= 95) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
-			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 95)) && scene != 41)
+			if (scene >= 72 && scene <= 98) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
+			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 98)) && scene != 41)
 			{
 				// (nothing of the scene before is left standing: a hunt, a break up, or you out of your place)
 				ck.eye = (0, -600, 0);
@@ -209,7 +209,7 @@ class RSQCO_Room : EventHandler
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if ((scene < 50 || scene > 95) && scene != 41) return;
+		if ((scene < 50 || scene > 98) && scene != 41) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100 && scene != 54 && scene < 72) m.health = 100;
 		RSQCO_Gun g = m.Gun();
@@ -478,6 +478,35 @@ class RSQCO_Room : EventHandler
 			if (k == 30 || k == 38) { bool did = m.Used(pmo); Console.Printf("ROOM 71 tic %d: Use on him: %d; staying %d", k, did, m.staying); }
 			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 71 tic %d: his screen opened %d times; staying %d, his post %d %d; his shotgun's first upgrade is %s", k, m.nScreen - base0, m.staying, m.post.x, m.post.y, ShotgunFirst(m, pmo));
 		}
+		Middle(ck, pmo, m, k, now, gun);
+		Later(ck, pmo, m, k, now);
+		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
+		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
+		if (scene == 60 && k == 5)
+		{
+			String got = "none";
+			for (int i = 0; i < AllActorClasses.Size() && got == "none"; i++)
+			{
+				class<Actor> ac = AllActorClasses[i];
+				String n = ac.GetClassName();
+				if (!(n.Left(6) ~== "RSQGA_") || !(ac is "Weapon")) continue;
+				class<Inventory> ic = (class<Inventory>)(ac);
+				if (ic != null && pmo.GiveInventory(ic, 1)) got = n;
+			}
+			Console.Printf("ROOM 60 a gadget given to you: %s", got);
+		}
+		if ((scene == 59 || scene == 60) && k % 35 == 0)
+		{
+			int orders = 0;
+			for (let it = pmo.Inv; it != null; it = it.Inv) if (it is "RSQCO_Command") orders++;
+			Console.Printf("ROOM %d tic %d: you carry %d of his orders", scene, k, orders);
+		}
+	}
+
+	// ONE FUNCTION MAY NOT GROW WITHOUT END (tools/bigfuncs.py): past 256 different whole numbers the engine compiles `scene == 93` as
+	// ALWAYS TRUE, and these scenes ran inside every other one (launch room40).
+	void Middle(RSQCO_Check ck, PlayerPawn pmo, RSQCO_Marine m, int k, int now, String gun)
+	{
 		// ---- 72, 73: YOU GO DOWN and he gets you up (RSQ SlowMo's own lines, rsqsm_debug, say what the clock does).
 		// 72 he reaches you, the bar fills, you are up; the monster (500 health) is let go. 73 as he kneels he is hit for 40
 		// (20 should land), then put DOWN: he must shoot it from his knee, and its death gets both of you up.
@@ -591,6 +620,10 @@ class RSQCO_Room : EventHandler
 			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 80 tic %d: his main [%s], his heavy [%s]; in his hands %s, swaps %d, shots %d; he fights %s, %d off", k, m.loMain, m.loHeavy, gun, m.nSwap, m.nShots,
 				m.foe != null ? m.foe.GetClassName() .. "" : "nothing", m.foe != null ? m.Distance2D(m.foe) : 0);
 		}
+	}
+
+	void Later(RSQCO_Check ck, PlayerPawn pmo, RSQCO_Marine m, int k, int now)
+	{
 		// ---- 81: HUNT ME. The test walks you out of the side room to the stage, gives the order in your name, and stands you still at 40
 		// health. He must go, come down your trail, find you, win, and get you up. (His head start is cut short.)
 		// 82: AGAINST ME, BY TRUST. His trust is set to 12 and he is left lying once more (-6): he breaks with you. The test beats him and
@@ -693,7 +726,7 @@ class RSQCO_Room : EventHandler
 			if (k == 5)
 			{
 				m.SetOrigin(ck.Spot(90, 0), false); m.staying = true; m.post = m.pos; m.sent = false; m.health = 100;
-				for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(56);
+				for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(80);
 			}
 			if (k == 300) for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(208);
 			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 94 tic %d: lamp %d, beam %d, glow %d, lands on %d at %.0f, spot on a wall %d, on a floor %d, real light %d, the surfaces show it %d", k, m.lpLit,
@@ -722,26 +755,84 @@ class RSQCO_Room : EventHandler
 					m.foe != null ? m.foe.GetClassName() .. "" : "none", m.Distance2D(pmo), off, abs(off) < 12.0, m.wsRayAll, m.wsTics, m.wsRayMost, m.nShots);
 			}
 		}
-		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
-		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
-		if (scene == 60 && k == 5)
+		Latest(ck, pmo, m, k, now);
+	}
+
+	void Latest(RSQCO_Check ck, PlayerPawn pmo, RSQCO_Marine m, int k, int now)
+	{
+		static const int LX[] = { -1400, -1400, -1250, -1088, -700, -300, 0 };
+		static const int LY[] = { -150, 150, 0, 0, 0, -400, -600 };
+		// ---- 96: THE RETREAT. You walk in from far off with him behind you, badly hurt, into a crowd that is too much. When he calls it you go back
+		// the way you came, stop once and stand, and go on.
+		// ---- 98: HE REMEMBERS. The same walk with nothing about, to where you both went DOWN in 79.
+		if (scene == 96 || scene == 98)
 		{
-			String got = "none";
-			for (int i = 0; i < AllActorClasses.Size() && got == "none"; i++)
+			if (k == 3)
 			{
-				class<Actor> ac = AllActorClasses[i];
-				String n = ac.GetClassName();
-				if (!(n.Left(6) ~== "RSQGA_") || !(ac is "Weapon")) continue;
-				class<Inventory> ic = (class<Inventory>)(ac);
-				if (ic != null && pmo.GiveInventory(ic, 1)) got = n;
+				walkAt = 0; swungAt = 0; pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false;
+				pmo.SetOrigin((LX[0], LY[0], 0), false); ck.eye = pmo.pos;
+				m.SetOrigin((LX[0] - 60, LY[0] - 40, 0), false);
+				m.sgRetNext = 0;
+				let kp = RSQCO_RivalKept(pmo.FindInventory("RSQCO_RivalKept"));
+				if (kp != null) kp.kpHas = false;
 			}
-			Console.Printf("ROOM 60 a gadget given to you: %s", got);
+			if (k > 3 && walkAt < 7)
+			{
+				Vector2 d = (LX[walkAt], LY[walkAt]) - pmo.pos.xy;
+				double far = d.Length();
+				if (far < 14.0) walkAt++;
+				else { pmo.SetOrigin((pmo.pos.xy + d / far * 9.0, pmo.floorz), true); pmo.angle = atan2(d.y, d.x); }
+				ck.eye = pmo.pos;
+				if (walkAt == 7)
+				{
+					Console.Printf("ROOM %d tic %d: you are there; he is %d from you", scene, k, m.Distance2D(pmo));
+					if (scene == 96)
+					{
+						pmo.A_SetHealth(35);
+						for (int i = 0; i < 4; i++) ck.Put("Demon", (-240 + 140 * i, -930, 0), pmo, 900, false);
+						ck.Put("HellKnight", (-40, -970, 0), pmo, 3000, false);
+						ck.Put("HellKnight", (120, -970, 0), pmo, 3000, false);
+					}
+				}
+			}
+			if (scene == 96 && walkAt == 7)
+			{
+				pmo.A_SetHealth(35); m.health = 100;
+				if (m.RetreatOn() && swungAt == 0) swungAt = k + 50;          // (you have seen the sign)
+				if (swungAt > 0 && k > swungAt)
+				{
+					int t = k - swungAt;
+					if (t < 60 || (t > 130 && t < 220))
+					{
+						Vector2 w = t < 60 ? (-300, -400) : (-700, 0);
+						Vector2 d = w - pmo.pos.xy;
+						double far = d.Length();
+						if (far > 14.0) pmo.SetOrigin((pmo.pos.xy + d / far * 8.0, pmo.floorz), true);
+					}
+					ck.eye = pmo.pos;
+					if (t == 260) for (int i = 0; i < ck.mons.Size(); i++) if (ck.mons[i] != null) ck.mons[i].Destroy();
+				}
+				if (k % 10 == 0) Console.Printf("ROOM 96 tic %d: the retreat is at %d; danger %.0f; you at %d %d; he %d from you, %d from the nearest of them; shots %d", k, m.sgRet, m.bnDanger, pmo.pos.x, pmo.pos.y,
+					m.Distance2D(pmo), m.foe != null ? int(m.Distance2D(m.foe)) : -1, m.nShots);
+			}
+			if (scene == 98 && k % 15 == 0) Console.Printf("ROOM 98 tic %d: you at %d %d; he %d from you; remembering %d; looks at you %d", k, pmo.pos.x, pmo.pos.y, m.Distance2D(pmo), m.rvTell, abs(m.AbsAngle(m.angle, m.AngleTo(pmo))) < 30.0);
 		}
-		if ((scene == 59 || scene == 60) && k % 35 == 0)
+		// ---- 97: YOU LOAD BY HAND in a fight: shells go from your pocket one by one and no trigger is held. He is to come beside you and keep firing.
+		if (scene == 97)
 		{
-			int orders = 0;
-			for (let it = pmo.Inv; it != null; it = it.Inv) if (it is "RSQCO_Command") orders++;
-			Console.Printf("ROOM %d tic %d: you carry %d of his orders", scene, k, orders);
+			if (k == 5)
+			{
+				m.staying = false; m.sent = false; pmo.A_SetHealth(100); m.health = 100;
+				ma = ck.Put("HellKnight", ck.Spot(-100, -620), pmo, 6000, false);
+				mb = ck.Put("HellKnight", ck.Spot(100, -640), pmo, 6000, false);
+				pmo.GiveInventory("Shell", 40);
+				base0 = m.nShots;
+			}
+			pmo.A_SetHealth(100); m.health = 100;
+			if (k >= 120 && k < 260 && k % 20 == 0) pmo.TakeInventory("Shell", 1);
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 97 tic %d: danger %.0f; you load %d, he covers %d; he is %d from you, %.0f degrees off your view; shots %d", k, m.bnDanger, m.YouReload(), m.BnCover(), m.Distance2D(pmo),
+				Actor.DeltaAngle(pmo.angle, pmo.AngleTo(m)), m.nShots - base0);
 		}
 	}
 }
+
