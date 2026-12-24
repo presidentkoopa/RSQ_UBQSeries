@@ -98,6 +98,11 @@ ANY WEAPON PACK is a rule from now on: he reads each pack's `RSQCOGUN` lump (For
 lump and nothing of his; nothing of his may depend on one pack's classes. First thing fixed under it: his hidden weapon
 objects (`LEVELLING_PLAN.md`, 03:32).
 None of the rows below is coded. The reading in each is THIS LANE'S, for him to change.
+HIS ANSWERS (question dialog, 03:33 and 03:35): the new modes start "After the first test"; in a 1 v 1, "real damage
+both ways, toggle on off" (real damage is the rule, with a switch). He asked: "we have a wheel, right, to interact with
+this guy with? as an extension of RSQ Wheel when it is loaded?" ANSWER: his orders are items on RSQ Wheel's ITEMS ring
+(`commands.zs`), mixed with the player's other items; he has no ring of his own; RSQ Wheel is unchanged. A ring of his
+own is a change in RSQ Wheel: asked of him, not yet answered.
 | # | Item | Status |
 |---|---|---|
 | H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | NOT CODED. To read first: his rule 2 (he never fires where you stand) and his `DamageMobj` (your hits do nothing to him today) |

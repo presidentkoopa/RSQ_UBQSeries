@@ -214,3 +214,17 @@ the class runs when a map places one); it is never announced (no PostBeginPlay, 
 the item lights, Score's drop note never hear of it); a search of the map's items walks the running lists only and does
 not reach it. No owner, no pockets. The table above stands as what was read; its "was at risk" rows are closed this way.
 
+## ITEM 9, PART CODED 03:37 (`companion-levels` 8bea28848, `companion-check-2` b98b385fc). NOT COMPILED
+READ: RSQ Visual Rewards `rsqvr/service.zs` (head, and 102 to 111), `rsqvr/words.zs` 258 to 337, `rsqthp/handler.zs` 437
+to 445. ITS WORDS take any actor: a held word ("word.hold"), a one-off word ("word"), a ring and stars ("pop").
+ITS HEALTH BARS DO NOT: `Eligible` takes a monster or a player's own body, and he is neither (he is +FRIENDLY without
+ISMONSTER); it has the look for a friend (Ally Colour: the blue bar with the heart, `bar.zs` 263, 359, 451) and no
+request that gives a bar to a named actor.
+CODED: HIS OWN LEVEL = one for every 3 levels his guns have gained (Gun Bonsai VR's own step for the player; a new
+request "friend.own" in `RSQGB_Service`). "LV n" held over him from level 1 on, and LEVEL UP! with the ring when a gun
+of his gains a level (larger when he himself does): Visual Rewards' own words, in his laser's colour. Cvar
+`rsqco_levels_tag`, menu His Level Over Him (on). The tag is set when he next claims a blow.
+NOT CODED, WAITS FOR HIS WORD: the health bar. It needs ONE new request in RSQ Visual Rewards (a bar for a named actor,
+in its ally look). This lane may not change Visual Rewards without his word.
+TO SEE: whether the Word Font has digits ("LV 2").
+
