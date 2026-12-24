@@ -86,6 +86,24 @@ Through the opening in the right wall.
 <td align="center" width="50%"><img src="renders/room_bowling.jpg" alt="Four bowling lanes between neon walls" width="420"><br><sub>The bowling room</sub></td>
 </tr></table>
 
+## The bathrooms
+
+Two of them, for any monster, behind the doorway in the back wall between the two plants. A hell knight keeps the towels.
+
+<table align="center"><tr>
+<td align="center" width="50%"><img src="renders/bathroom_sinks.jpg" alt="Two basins under a gold framed mirror" width="420"><br><sub>The sinks. The mirror is blank in this drawing</sub></td>
+<td align="center" width="50%"><img src="renders/bathroom_way_out.jpg" alt="The neon sign over the door" width="420"><br><sub>What you see on your way out</sub></td>
+</tr><tr>
+<td align="center" width="50%"><img src="renders/bathroom_stalls.jpg" alt="Three walnut stalls" width="420"><br><sub>The stalls</sub></td>
+<td align="center" width="50%"><img src="renders/bathroom_towels.jpg" alt="The towel counter between the two doors" width="420"><br><sub>The towel counter. He is not in this drawing</sub></td>
+</tr></table>
+
+- **Stall doors** swing both ways: walk in, or push them with a hand.
+- **Toilets** flush from the button on top.
+- **Taps** run while your hands are under them. The bottle beside each one is soap.
+- **The mirrors are real.** With RSQ Avatar loaded, you are in them.
+- **WASH YOUR HANDS** glows over the door on your way out. Come out with wet hands and he holds out a towel. Come out without washing and he growls.
+
 ## How a run goes
 
 **A board is five maps.** Beat all five and a new board is up when you get back. Your gold, continues, score and guns stay with you.
@@ -133,13 +151,13 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 - **On the test rig, with doom2.wad:** a run from the title to the staff roll, the break room's games, a continue, GAME OVER, saving and loading, and passwords. Doom II's MAP01 to MAP06 played the normal way with nothing changed.
 - **On the test rig, standing in them:** the turning hallways. The lights your steps throw have not been seen there, and the steel's light was changed afterwards.
 - **Not run again since the hallways and the keyboard went in:** the whole run above.
-- **Compiled only:** the keyboard you point at.
+- **Compiled only:** the keyboard you point at, and the bathrooms.
 - **Not tested:** a Quest's speed, how it sounds, and the real music mods on the radio.
 
 Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing. Games saved in the break room with an older version do not load, and passwords
 of eleven letters no longer work.
 
-**Which pictures are the game.** These are drawings, made outside the game from the room's own map and models: the turning hallways, the turquoise hallway, the tombstone, the bar, the lounge, the
+**Which pictures are the game.** These are drawings, made outside the game from the room's own map and models: the turning hallways, the turquoise hallway, the tombstone, the bar, the lounge, the bathrooms, the
 bowling room, the ring and the burning city. The rest are from the game. The break room and memory card pictures are from 2026-12-22, and the turquoise drawing is older than the turning hallways: all three show the hallways as they were.
 
 ## Credits

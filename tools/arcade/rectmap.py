@@ -156,6 +156,7 @@ class RectMap:
             props = 'v1 = %d; v2 = %d; sidefront = %d;' % (v(*p), v(*q), len(S) - 1)
             if b < 0:
                 props += ' blocking = true;'
+                if rects[a].get('mirror') and p[1] == q[1] == rects[a]['mirror']: props += ' special = 182;'        # (Line_Mirror: the engine's own)
                 if rects[a].get('fore') and not rects[a].get('forced'):        # (it is the solid of a walk that is not drawn itself: Sector_Set3DFloor, solid, seen and shot through, alpha 0)
                     props += ' special = 160; arg0 = %d; arg1 = 49; arg2 = 1; arg3 = 0;' % rects[a]['fore']; rects[a]['forced'] = True
             else:
@@ -163,6 +164,7 @@ class RectMap:
                 props += ' sideback = %d; twosided = true;' % (len(S) - 1)
                 if rects[a].get('glass') or rects[b].get('glass'): props += ' blockeverything = true; blocksight = true; blocksound = true;'      # (the arena's window)
                 if bool(rects[a].get('pit')) != bool(rects[b].get('pit')): props += ' blocking = true; blockplayers = true; blockeverything = true;'          # (nobody walks off the edge)
+                if bool(rects[a].get('fence')) != bool(rects[b].get('fence')): props += ' blocking = true; blockplayers = true;'          # (furniture: nobody walks through it, a hand or a shot does)
                 if rects[a].get('pegtop') or rects[b].get('pegtop'): props += ' dontpegtop = true;'
             L.append('linedef { %s }' % props)
             self.lines.append((p, q, a, b))

@@ -302,3 +302,4 @@ SAME MAPSET	owner 2026-12-24 10:43: "you both need to load the same mapset(s)"
 DEL	a key of the keyboard he asked for, 2026-12-24 12:59
 OK	a key of the keyboard he asked for, 2026-12-24 12:59
 ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	the name page's keys
+WASH YOUR HANDS	owner 2026-12-24 11:23: "a glowing neon wash your hands"

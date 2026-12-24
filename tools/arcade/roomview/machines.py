@@ -24,9 +24,16 @@ for x, y, z, a, w in zip(*(fan(n) for n in ('FX', 'FY', 'FZ', 'FA', 'FW'))): P +
 sm = lambda n: [float(v) for v in re.search(r'static const double ' + n + r'\[\] = \{([^}]*)\}', re.sub(r'//.*', '', open(A + 'zscript/rsqas/smoke.zs').read()))[1].split(',')]
 for x, y, z in zip(sm('TX'), sm('TY'), sm('TZ')): P.append(('RSQAS_PropAshtray', x, y, z, 0))
 
+for k in (0, 1):                                                 # the bathrooms (zscript/rsqas/bath.zs)
+    sx = lambda x: -744 - x if k else x
+    P += [('RSQAS_Bath' + c, sx(x), -298, 30, 180) for x in (-251, -203) for c in ('Basin',)] + [('RSQAS_BathToilet', sx(-281 + 53 * i), -490, 0, 0) for i in range(3)] + [('RSQAS_BathDoor', sx(-301 + 53 * i), -424, 0, (180 if k else 0) + (1 - 2 * k) * a) for i, a in enumerate((-70, 0, 8))]
+    P += [('RSQAS_BathFrame', sx(-224), -282.2, 73, 180), ('RSQAS_BathSign', sx(-307.7), -332, 95, 90 if k else -90), ('RSQAS_BathSignLit', sx(-307.7), -332, 95, 90 if k else -90)] + [(c, sx(x), -282.1, 76, 180) for x in (-291, -161) for c in ('RSQAS_BathSconce', 'RSQAS_BathSconceLit')]
+    P += [('RSQAS_BathRoll', sx(-256 + 53 * i), -464, 27, 90 if not k else -90) for i in range(3)] + [('RSQAS_BathSeat', sx(-165), -356, 0, 90 if not k else -90)]
+P += [('RSQAS_BathTowels', x, -388, 31, 0) for x in (-402, -342)] + [(c, x, -421.9, 76, 0) for x in (-408, -336) for c in ('RSQAS_BathSconce', 'RSQAS_BathSconceLit')]
+
 
 # who, where, how he looks: (sprite and frame, x, y, floor height, way he faces)
-PEOPLE = [('TROOA', 561, 128, 14, 90), ('SPOSA', 597, 128, 14, 90), ('SKELA', 669, 128, 14, 60), ('TROOF', 1020, 476, 0, 90), ('SPOSA', 936, 440, 0, 60), ('BOSSA', 870, 92, 0, 80), ('BOS2A', 925, 205, 0, 230), ('TROOA', 1376, 180, 0, 40),
+PEOPLE = [('BOS2A', -372, -409, 0, 90), ('TROOA', 561, 128, 14, 90), ('SPOSA', 597, 128, 14, 90), ('SKELA', 669, 128, 14, 60), ('TROOF', 1020, 476, 0, 90), ('SPOSA', 936, 440, 0, 60), ('BOSSA', 870, 92, 0, 80), ('BOS2A', 925, 205, 0, 230), ('TROOA', 1376, 180, 0, 40),
           ('CPOSA', 1240, 398, 0, 95), ('HEADA', 1515, 250, 44, 0), ('SKELA', 1500, 116, 0, 40), ('BSPIA', 760, 430, 0, 300)]
 def people(wad, cam):
     b = open(wad, 'rb').read(); n, d = struct.unpack('<ii', b[4:12]); L = {}

@@ -1,0 +1,109 @@
+// THE BATHROOMS' FURNITURE, out of the Forge (tools/arcade/forge/bath.py; zscript/rsqas/bath.zs)
+Model RSQAS_BathBasin
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "basin.md3"
+	Skin 0 "basin.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathToilet
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "toilet.md3"
+	Skin 0 "toilet.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathDoor
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "door.md3"
+	Skin 0 "door.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathFrame
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "frame.md3"
+	Skin 0 "frame.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathSconce
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "sconce.md3"
+	Skin 0 "sconce.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathSconceLit
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "sconce_lit.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathTowels
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "towels.md3"
+	Skin 0 "towels.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathTowel
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "towel.md3"
+	Skin 0 "towel.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathRoll
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "roll.md3"
+	Skin 0 "roll.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathSign
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "sign.md3"
+	Skin 0 "sign.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathSignLit
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "sign_lit.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_BathSeat
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "seat.md3"
+	Skin 0 "seat.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}

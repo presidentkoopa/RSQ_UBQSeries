@@ -1,0 +1,3 @@
+// OTEX pictures drawn smaller, for the bathrooms (tools/arcade/room_bath.py)
+Texture "RQXBTL", 256, 128 { XScale 2.6666 YScale 2.6666 WorldPanning Patch "textures/otex/OPALCC29.png", 0, 0 }
+Texture "RQXBTW", 128, 128 { XScale 2 YScale 2 WorldPanning Patch "textures/otex/OWOODH33.png", 0, 0 }

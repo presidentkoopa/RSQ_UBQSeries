@@ -87,7 +87,7 @@ def check():
         for q in Q[(np.minimum(s0, s1) < -.002) & (np.maximum(s0, s1) > .002) & (np.minimum(t0, t1) < -.002) & (np.maximum(t0, t1) > .002)]: say('lines cross', P[i], q)
     r = random.Random(1)
     for n in range(6000):
-        x, y = r.uniform(-450, 1640), r.uniform(-500, 1095); w = where(x, y)
+        x, y = r.uniform(-610, 1640), r.uniform(-500, 1095); w = where(x, y)
         if len(w) > 1: say('two sectors at', x, y, w)
     for n, x, y in PLACES:
         w = where(x + .013, y + .017)
@@ -96,20 +96,20 @@ def check():
     for t in M['thing']:
         if len(where(t['x'] + .01, t['y'] + .01)) != 1: say('thing', t['type'], t['x'], t['y'], 'is outside')
     # what stands in a wall: a block against the walls themselves
-    walls = [l for l in L if 'sideback' not in l or l.get('blockeverything') or min(S[sec(l, 'sidefront')]['heightceiling'], S[sec(l, 'sideback')]['heightceiling']) - max(S[sec(l, 'sidefront')]['heightfloor'], S[sec(l, 'sideback')]['heightfloor']) < 56 or abs(S[sec(l, 'sidefront')]['heightfloor'] - S[sec(l, 'sideback')]['heightfloor']) > 24]
+    walls = [l for l in L if 'sideback' not in l or l.get('blockeverything') or l.get('blockplayers') or min(S[sec(l, 'sidefront')]['heightceiling'], S[sec(l, 'sideback')]['heightceiling']) - max(S[sec(l, 'sidefront')]['heightfloor'], S[sec(l, 'sideback')]['heightfloor']) < 56 or abs(S[sec(l, 'sidefront')]['heightfloor'] - S[sec(l, 'sideback')]['heightfloor']) > 24]
     W = np.array([(*V[int(l['v1'])], *V[int(l['v2'])]) for l in walls])
     def dist(x, y): d = W[:, 2:] - W[:, :2]; t = np.clip(((x - W[:, 0]) * d[:, 0] + (y - W[:, 1]) * d[:, 1]) / (d ** 2).sum(1), 0, 1); return np.hypot(W[:, 0] + d[:, 0] * t - x, W[:, 1] + d[:, 1] * t - y).min()
     # can he walk everywhere? a player is 16 wide each way; on a grid of 4
-    G = 4; ok = set(); B = blocks(); xs, ys = range(-444, 1560, G), range(-252, 1064, G)
+    G = 4; ok = set(); B = blocks(); xs, ys = range(-600, 1560, G), range(-488, 1064, G)
     free = lambda x, y: all(abs(x - a) >= 16 + w or abs(y - b) >= 16 + w for a, b, w in B) and dist(x, y) >= 16 and len(where(x + .01, y + .01)) == 1
     todo = [(0, -128)]; ok.add((0, -128))
     while todo:
         x, y = todo.pop()
         for q in ((x + G, y), (x - G, y), (x, y + G), (x, y - G)):
-            if q not in ok and -444 <= q[0] <= 1560 and -252 <= q[1] <= 640 and free(*q): ok.add(q); todo.append(q)
+            if q not in ok and -600 <= q[0] <= 1560 and -488 <= q[1] <= 640 and free(*q): ok.add(q); todo.append(q)
     near = lambda x, y, d: any(math.hypot(a - x, b - y) <= d for a, b in ok)
     for n, x, y, d in (('the bar', 620, 116, 6), ('the table game', 1196, 124, 14), ('the round floor', 1410, 250, 16), ('an alley 1', 1200, 408, 10), ('an alley 4', 1320, 408, 10), ('the window', 1540, 160, 30), ('the jukebox', 1508, 96, 24), ('booth 4', 1330, 100, 16), ('the door', 1022, 256, 6), ('the back couches', 768, 400, 24),
-                       ('lane 1', 884, 460, 8), ('lane 4', 1072, 460, 8), ('the fan', 1080, 350, 12), ('the west couch of the back lounge', 700, 372, 20)):
+                       ('the right bathroom\'s sink', -227, -330, 8), ('the left one\'s', -517, -330, 8), ('a stall', -281, -440, 8), ('the last stall', -175, -440, 8), ('a stall on the left', -463, -440, 8), ('the attendant', -372, -358, 8), ('lane 1', 884, 460, 8), ('lane 4', 1072, 460, 8), ('the fan', 1080, 350, 12), ('the west couch of the back lounge', 700, 372, 20)):
         if not near(x, y, d): say('he cannot get to', n)
     print(len(L), 'lines', len(S), 'sectors', len(PLACES), 'places; he can stand on', len(ok), 'of the grid\'s points;', 'NOTHING WRONG' if not bad else '%d WRONG' % len(bad)); [print(' ', b) for b in bad[:40]]; return ok, not bad
 
@@ -124,12 +124,12 @@ def slabs(s):
 
 
 TX = {}
-for f in ('TEXTURES.halls', 'TEXTURES.rainbow', 'TEXTURES.txt', 'TEXTURES.road'):
+for f in ('TEXTURES.halls', 'TEXTURES.rainbow', 'TEXTURES.txt', 'TEXTURES.road', 'TEXTURES.bath'):
     for q in re.finditer(r'Texture "(\w+)", (\d+), (\d+) \{ XScale ([\d.]+) YScale ([\d.]+).*?Patch "([^"]+)"', open(A + f).read()): TX[q[1]] = (A + q[6], int(q[2]) / float(q[4]), int(q[3]) / float(q[5]))
 FILES = {os.path.splitext(f)[0]: d + '/' + f for d, _, fs in os.walk(A) if '/textures' in d or '/flats' in d for f in fs if f.endswith('.png')}
-def tex(n):
+def tex(n, _said=set()):
     if n not in TX:
-        if n not in FILES: print('NO PICTURE', n); return TX['RQXHWT']
+        if n not in FILES: (n in _said) or print('NO PICTURE', n); _said.add(n); return TX['RQXHWT']
         TX[n] = (FILES[n], *Image.open(FILES[n]).size)
     return TX[n]
 

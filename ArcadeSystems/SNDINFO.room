@@ -173,3 +173,10 @@ rsqas/step_carpet3    sounds/rsqas/room/step_carpet3.ogg
 rsqas/step_carpet4    sounds/rsqas/room/step_carpet4.ogg
 $random rsqas/step_carpet { rsqas/step_carpet1 rsqas/step_carpet2 rsqas/step_carpet3 rsqas/step_carpet4 }
 rsqas/scramble   "sounds/rsqas/room/scramble.ogg"      // the start's noise (tools/arcade/bootscreen.py)
+
+// ---- the bathrooms (tools/arcade/bath_sounds.py: made there from nothing)
+rsqas/bath_tap        sounds/rsqas/room/bath_tap.ogg              // loop: start it at about 0.45
+rsqas/bath_flush      sounds/rsqas/room/bath_flush.ogg
+$limit   rsqas/bath_tap     0
+$rolloff rsqas/bath_tap     40 360
+$rolloff rsqas/bath_flush   60 620

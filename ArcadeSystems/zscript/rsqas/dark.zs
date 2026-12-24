@@ -19,6 +19,7 @@ class RSQAS_RoomDark : EventHandler
 		Vector2 c = s.centerspot;
 		if (c.x > 448 && c.y < 36 && c.y > -1200) return "", 0;                                       // the arena has a dark of its own
 		if (c.x > 1561) return "", 0;                                                                   // the highway outside the window
+		if (c.x < -147 && c.y < -262 && c.y > -500) return "", 0;                                       // the bathrooms are lit
 		for (int t = s.CountTags() - 1; t >= 0; t--)
 		{
 			int g = s.GetTag(t);

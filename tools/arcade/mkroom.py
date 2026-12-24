@@ -42,6 +42,7 @@ ANIMS = ('0NUKEA01', '0LAVAD01')
 
 
 from room_arena import arena  # noqa: E402
+from room_bath import bath  # noqa: E402
 from room_lounge import BLACK, HIGH, bowling, lounge, outside  # noqa: E402
 
 
@@ -195,6 +196,7 @@ def build():
         m.strip(a, by1, b, by1 + 2, lip, room_wall=low, over=high)
     for lx, ly, lz, c, r in ((560, 140, 90, 0xFF3C96, 120), (690, 140, 90, 0x28F6E0, 120), (880, 152, 60, 0xFFD090, 130), (910, 70, 80, 0xFF3C96, 110), (1066, 180, 90, 0xB0A0FF, 130)):
         m.light(lx, ly, lz, c, r)
+    bath(m)                                                     # the two bathrooms, south of this room (room_bath.py)
     arena(m)                                                    # PLACE YOUR BETS, behind the bar room's window (room_arena.py)
     lounge(m)
     bowling(m)
