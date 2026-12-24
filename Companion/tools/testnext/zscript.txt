@@ -139,8 +139,8 @@ class RSQCN_Next : EventHandler
 
 	void Lock(RSQCO_Marine m, PlayerPawn p, int k)
 	{
-		if (k == 30) { Put(m, 20, -510, 90); a1 = Make("DoomImp", 20, -462, m, 300); m.hlNext = 0; m.nHold = 0; }
-		if (k > 30 && k < 200 && a1 && m.nHold == 0) { m.hlNext = 0; if (m.Distance2D(a1) > 60.0) a1.SetOrigin((m.pos.xy + (cos(m.angle), sin(m.angle)) * 44.0, 0), true); }
+		if (k == 30) { Put(m, 20, -510, 90); a1 = Make("DoomImp", 20, -462, m, 300); m.nHold = 0; m.hlNext = level.maptime + 30; }
+		if (k > 60 && k < 200 && a1 && m.nHold == 0) { m.hlNext = 0; if (m.Distance2D(a1) > 60.0) a1.SetOrigin((m.pos.xy + (cos(m.angle), sin(m.angle)) * 44.0, 0), true); }
 		if (k % 35 == 0) Console.Printf("NEXT 3 tic %d: band %d, near %d, crowd %d, aim %.0f off, in view %d; held %d, his arm %d, imp %s %d health, %.0f from him", k, m.BnBand(), a1 ? m.MeleeNear(a1, RSQCO_Marine.HL_REACH) : 0, m.HoldCrowd(), a1 ? m.DeltaAngle(m.aimYaw, m.AngleTo(a1)) : 0, m.InHisView(m.pos), m.nHold, m.hlAt != null, a1 ? "there" : "gone", a1 ? a1.health : 0, a1 ? a1.Distance2D(m) : 0);
 		if (m.hlAt != null) { step++; if (k & 32) { camHas = true; camA = -60.0; FilmHim(m, 90.0, 44.0, 0); } }
 		if (k == 260) { Told(m.nHold > 0 && step > 30, String.Format("he took it by the neck %d times and held it %d tics", m.nHold, step)); }

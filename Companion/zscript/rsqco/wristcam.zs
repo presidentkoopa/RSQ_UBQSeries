@@ -55,15 +55,16 @@ class RSQCO_WristCam : EventHandler
 	const WC_LOOK = 50.0;
 	const WC_LOOK_KEEP = 65.0;
 	const WC_HOLD = 3;              // tics of looking before it is there
-	const WC_BACK = 4.0;            // cm from the controller back along the arm, and off the back of the wrist. (Higher up the arm it was behind RSQ Avatar's
+	const WC_BACK = 1.0;            // cm from the controller back along the arm, and off the back of the wrist. (Higher up the arm it was behind RSQ Avatar's
 	const WC_UP = 5.0;              // forearm: that goes to your elbow, not straight back from your hand. Launches next3 and next4)
+	const WC_UP_SLEEVE = 9.5;       // with RSQ Avatar loaded: clear of its sleeve, which hid it at 5 (launch next6)
 	const WC_BESIDE = 7.5;          // with RSQ Gun Cards loaded its own card lies there: this one lies above it, as you see it
 	const WC_WIDE = 9.0;            // cm across. The box is 14.9 of its own units
 
 	RSQCO_WristScreen box;
 	RSQCO_HelmetEye eye;
 	int held, away;
-	bool lit, corner, asked, cards, over;         // over: turned round along the arm, so that it reads upright
+	bool lit, corner, asked, cards, sleeve, over;         // over: turned round along the arm, so that it reads upright
 	double pa, pp, pr;
 	bool hasPrev;
 	int nLook;
@@ -129,8 +130,8 @@ class RSQCO_WristCam : EventHandler
 		Vector3 bx = back, by = over ? -hx : hx, bz = bx cross by;
 		Vector3 eyeUp = (cos(pmo.angle) * sin(pmo.pitch), sin(pmo.angle) * sin(pmo.pitch), cos(pmo.pitch));
 		if ((bz dot eyeUp) < -0.2) { over = !over; by = -by; bz = -bz; hasPrev = false; }
-		if (!asked) { asked = true; String gn = "RSQGC_GCopyService"; class<Object> gc = gn; cards = gc != null; }
-		Vector3 offs = (back * WC_UP - hx * WC_BACK + bz * (cards ? WC_BESIDE : 0.0)) * cm;      // visual space
+		if (!asked) { asked = true; sleeve = m.hand != null && m.hand.series != null && m.hand.series.has[RSQCO_Series.M_AVATAR]; String gn = "RSQGC_GCopyService"; class<Object> gc = gn; cards = gc != null; }
+		Vector3 offs = (back * (sleeve ? WC_UP_SLEEVE : WC_UP) - hx * WC_BACK + bz * (cards ? WC_BESIDE : 0.0)) * cm;      // visual space
 		Vector3 at = pmo.OffhandPos + (offs.x, offs.y, offs.z / ps);
 		Vector3 you = (pmo.pos.xy, pmo.player.viewz);
 		Vector3 toYou = you - at;
