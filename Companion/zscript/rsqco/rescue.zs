@@ -26,9 +26,11 @@ extend class RSQCO_Marine
 	const HE_OUT = 64.0;
 	const HE_FRONT = 38.0;
 	const HE_BRAKE = 200.0;
+	const HE_EASE = 0.12;           // of what is left, a tic. 0.2 let him slide 39 units by you (launch room28); worked out with his own spring
 	bool heDown;                    // you are DOWN and he means to get you up
 	bool heOn;                      // he is on you
 	int nRescue;
+	Vector3 heSpot;                 // where he kneels: kept, so he does not circle you as you turn
 	int heNear;                     // tics he has been beside you, not yet kneeling
 	const HE_LATE = 35;
 	transient CVar cvRevive;
@@ -96,9 +98,17 @@ extend class RSQCO_Marine
 			if (heOn) { heOn = false; Say("RESCUE he lost hold of you"); }
 			return false;
 		}
-		if (!heOn) { heOn = true; nRescue++; Say("RESCUE he is on you"); }
+		if (!heOn)
+		{
+			heftS = 0; heftV = 0;                                   // he is there: his run does not carry him on
+			heSpot = HelpFront();
+			if (!Walkable(leader.pos, heSpot) || (heSpot.xy - pos.xy).Length() > 24.0) heSpot = pos;
+			heOn = true; nRescue++; Say("RESCUE he is on you");
+		}
 		sv.GetInt("down.help", "", leader.PlayerNumber(), 0, self);
+		Vector2 left = heSpot.xy - pos.xy;                          // the last of the way, on his knee
 		vel.xy = (0, 0);
+		if (left.Length() > 3.0) vel.xy = left * 0.2;
 		foe = null; hadFoe = false;
 		wantYaw = AngleTo(leader);
 		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);

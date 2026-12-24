@@ -1707,7 +1707,7 @@ class RSQCO_Marine : Actor
 			// 75 map units is 3 m at his size. THE 8 IS THIS LANE'S: a Doom marine's walk.
 			if (gap < NEAR_SLOW) top = min(top, 8.0);
 			want = min(top, dist);
-			if (heDown && gap < HE_BRAKE) want = min(want, max(dist * 0.2, 1.5));      // (he brakes, or his weight carries him past you)
+			if (heDown && gap < HE_BRAKE) want = min(want, max(dist * HE_EASE, 1.5));      // (he brakes, or his weight carries him past you)
 			Vector2 u = d / dist;
 			vel.xy = u * want;
 			wantYaw = atan2(u.y, u.x);
