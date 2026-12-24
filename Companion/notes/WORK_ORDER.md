@@ -127,3 +127,17 @@ HIS ANSWERS, 03:40 (question dialog):
 | H4 | Team up, break up: trust (D3) decides. At the bottom he walks off, or turns on you; a way to win him back | NOT CODED. Trust is coded (`companion-trust`), never run |
 | H5 | Play pool, hang out | The Break Room: D1 above and `ARCADE_GAMES.md` (how he plays each game is written; none coded) |
 
+## THE PAUSE (his word, 2026-12-24 04:05)
+"we pause after wheel, take stock of what we did, you send me all renders you have on disk, or if a shitload - then the
+'good' ones, produce a readme, player facing, with a table of contents allowing for a more technical and feature deep
+dive, ok? ping me when that is done, and we will begin structuring tests"
+HIS WHEEL, his answer 04:07: "i'm thinking we change the data card, we pull trigger on it with mainhand, and we go to
+companion wheel, we pull trigger with offhand, we go to gadget wheel". CODED 04:09, branch `companion-wheel` 87d37bbad,
+in `companion-check-2` 44653e57b, NOT COMPILED. CHANGES RSQ WHEEL (`wr_q_items.zs`, `wr_ring_open.zs`,
+`wr_ring_reach.zs`): a trigger on the data sheet turns the ring to his orders (main hand) or the gadgets (off hand);
+again, BACK or Open Wheel returns; switch Sheet Rings (on). NOT DONE: a line on the sheet that says so.
+THE CODE QUEUE STOPS HERE (his status screen, respec, ammo on his gun, the blast credit, the Gadgets tool, the wrist
+camera, FX Lab at a level-up: none coded; FX Lab and gold skins wait for his word). NO MORE 10-MINUTE CODE REMINDERS.
+NOW, in this order: 1. take stock. 2. his renders (all on disk, or the good ones). 3. `Companion/README.md`, player
+facing, a table of contents, a technical and feature deep dive under it. 4. PING HIM. Then he structures the tests.
+
