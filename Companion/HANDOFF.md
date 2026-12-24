@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 04:20. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 04:23. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -78,7 +78,8 @@ the first check), no call to a function that is not there, no field declared twi
      him the renders, a player-facing README with a deep dive, PING HIM; then tests. No more code (WORK_ORDER.md).
      04:20: DONE: 27 renders sent to him in the chat (`renders/`, `renders/check/`), `README.md` rewritten (player
      part, contents, deep dive; every feature RUN or CODED), he was pinged. NEXT IS HIS: structuring the tests.
-     NO REMINDER IS SET. Nothing is to be coded or run until he says.
+     04:21 HIS WORD: "All of it, then ping": the Half done list, this lane's art, Optimization's rounds. THE LIST AND
+     ITS STATE: `notes/WORK_ORDER.md`, "THE REST" (R1 to R10). Code only, no rig run. A 10-minute reminder runs it.
   3. DONE 02:45 (branch `companion-levels`, in `companion-check-2`, not compiled): A7, "levelling first"; "gunbonsai,
      ours, RSQ GBOVR, the one with offhand support"; "full version". His guns level inside RSQ Gun Bonsai VR, a record
      each; the player picks his cards. THIS LANE CHANGED Gun Bonsai VR's core, with his leave. Plan and what was read:

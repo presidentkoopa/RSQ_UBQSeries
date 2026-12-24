@@ -141,3 +141,22 @@ camera, FX Lab at a level-up: none coded; FX Lab and gold skins wait for his wor
 NOW, in this order: 1. take stock. 2. his renders (all on disk, or the good ones). 3. `Companion/README.md`, player
 facing, a table of contents, a technical and feature deep dive under it. 4. PING HIM. Then he structures the tests.
 
+## THE REST (his word, 2026-12-24 04:19 to 04:21)
+He sent two pictures of this lane's own list of what is not done (the "Half done" list, "Art I made early and still owe
+you replacements for", and "RSQ Optimization's monster rounds: I never read whether they can hit him") with "ping me".
+Asked with the question dialog what he meant, he chose: "All of it, then ping" (everything in both pictures that can be
+done without a rig run; this lane says what cannot). CODE ONLY, a branch each, merged into `companion-check-2`.
+| # | Item | Status |
+|---|---|---|
+| R1 | RSQ Optimization's monster rounds and him | READ 04:23, NOTHING TO CHANGE. `Gore/zscript/rsqgo/rounds.zs` 463 to 487 (RdBlocked): a round gives the shot back to Brutal Doom's own bullet the tic before it would touch ANY thing in the blockmap that is SOLID or SHOOTABLE, and he is both (`marine.zs` 102, 112). The real bullet then meets him by his own rule (`CanCollideWith`: a monster's missile hits him unless he is down). A hitscan flown as a round is fired again by its shooter where it would hit: the engine's own hitscan, which finds him. While he is down a round near him is handed back a tic early and flies through: one spawn more, no harm. Only with Brutal Doom's monsters |
+| R2 | The art this lane made | CODED 04:23, branch `companion-series-art` 9411b0f3b, in check-2. Stay = Visual Rewards' hand marker, Come = its hook, Hold Fire = its lock, Go = RSQ Score's dash; boots and landing = RSQ Melee's thuds (THE SERIES HAS NO BOOT SOUND; pitch numbers are this lane's, NOT HEARD) |
+| R3 | The Wheel's sheet says what a trigger on it does | TO DO (`Wheel/zscript/wheel/wr_sheet.zs`), on `companion-wheel` |
+| R4 | He hands you a grenade | TO DO (`share.zs`, `nades.zs`, RSQ Grenade's service) |
+| R5 | He calls a target, and the controller pulse for it | TO DO: his reading of "calls": a monster coming at you that you cannot see and he can |
+| R6 | A hand on his shoulder holds him back; a high five | TO DO (headset only: cannot be checked on the rig) |
+| R7 | Idle: checks his gun, a salute, sits | TO DO: checking his gun from his own reload moves; a salute and a sit need clips: search the database again, say what is there |
+| R8 | A Gadgets tool of his (F6) | TO DO: one request in RSQ Gadgets ("Yes: I change Gadgets"); the mine and the decoy. Distance Grab: its grab is a player's palm; nothing for him |
+| R9 | A headlock of his own | He said "Skip it" at 02:02 and it is on the list he sent at 04:19. TO DO LAST, and say so |
+| R10 | Beam and the five melee upgrades on his guns | TO LOOK AT: each expects a player; say for each whether it can be done without a run |
+THEN PING HIM (PushNotification and the reply).
+
