@@ -2,7 +2,9 @@
 // first as the game starts, then with RSQ Saber's saber out (its Force hand).
 rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; qz_state;
 rsqco_ck 67; wait 20; qz_lhand "-0.24 1.36 -0.95 30 0 0"; wait 5; qz_lgrip 1; wait 145; qz_lgrip 0; wait 5; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 90;
-rsqco_ck 0; wait 5; give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
+// a fist over the eyes with the pack's own empty hand: an order
+rsqco_ck 0; wait 80; qz_lhand "-0.15 1.85 -0.30 30 0 0"; wait 4; qz_lgrip 1; wait 40; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40; qz_state;
+give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
 rsqco_ck 67; wait 20; qz_lhand "-0.24 1.36 -0.95 30 0 0"; wait 5; qz_lgrip 1; wait 145; qz_lgrip 0; wait 5; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 90;
 // a fist over the eyes with the Force hand: "stay" (or "come along" if he was staying)
 rsqco_ck 0; wait 80; qz_lhand "-0.15 1.85 -0.30 30 0 0"; wait 4; qz_lgrip 1; wait 40; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
