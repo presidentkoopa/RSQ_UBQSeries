@@ -1,0 +1,148 @@
+diff -ruN --strip-trailing-cr src/ZSCRIPT.txt new/ZSCRIPT.txt
+--- src/ZSCRIPT.txt	2024-06-19 07:09:22.000000000 -0400
++++ new/ZSCRIPT.txt	2026-12-24 15:20:40.735432290 -0500
+@@ -3,6 +3,7 @@
+ #include "zscript/corruptioncards/functions.zscript"
+ #include "zscript/corruptioncards/thinkers.zscript"
+ #include "zscript/corruptioncards/cardtypes.zscript"
++#include "zscript/corruptioncards/rsqroom.zscript"
+ #include "zscript/corruptioncards/generator.zscript"
+ #include "zscript/corruptioncards/rules.zscript"
+ #include "zscript/corruptioncards/main.zscript"
+diff -ruN --strip-trailing-cr src/zscript/corruptioncards/functions.zscript new/zscript/corruptioncards/functions.zscript
+--- src/zscript/corruptioncards/functions.zscript	2026-12-18 17:25:41.000000000 -0500
++++ new/zscript/corruptioncards/functions.zscript	2026-12-24 15:20:33.177927056 -0500
+@@ -146,8 +146,19 @@
+ 		return ev.global.ccversion;
+ 	}
+ 
++	// RSQ (owner 2026-12-24 15:15): RSQ Arcade Systems' break room (maps RSQAR00 and on) is nobody's level: no cards are dealt there, none works there, it is not counted toward the
++	// streak, and nobody in it is frozen or cannot be hurt while a hand is chosen. What he has collected waits for the next map.
++	static clearscope bool RSQRoom()
++	{
++		return Level.MapName.Left(5) ~== "RSQAR";
++	}
++
+ 	static bool GameDisabled()
+ 	{
++		if(RSQRoom())
++		{
++			return true;
++		}
+ 		return (Cvar.GetCvar("ccards_disable", null).GetBool());
+ 	}
+ 
+diff -ruN --strip-trailing-cr src/zscript/corruptioncards/main.zscript new/zscript/corruptioncards/main.zscript
+--- src/zscript/corruptioncards/main.zscript	2025-05-27 11:39:30.000000000 -0400
++++ new/zscript/corruptioncards/main.zscript	2026-12-24 15:20:33.178353723 -0500
+@@ -441,7 +441,7 @@
+ 			{
+ 				op = DeckOperationCard(deck[i]);
+ 
+-				if(op)
++				if(op && !op.isDisabled)	// RSQ
+ 				{
+ 					op.Operation();
+ 				}
+@@ -486,7 +486,7 @@
+ 		{
+ 			publicdeck[i].game = CCards_Functions.GetGame();
+ 			
+-			if(!publicdeck[i].started)
++			if(!publicdeck[i].started && !publicdeck[i].isDisabled)	// RSQ
+ 			{
+ 				publicdeck[i].PreGameStart();
+ 				publicdeck[i].started = false;
+@@ -769,6 +769,13 @@
+ 
+ 	Override void WorldLoaded(WorldEvent e)
+ 	{
++		// RSQ: the break room (functions.zscript RSQRoom). The rest of this mod still asks for the global
++		if(CCards_Functions.RSQRoom())
++		{
++			global = CCards_Global.Get();
++			return;
++		}
++
+ 		if(Level.MapName == "TITLEMAP" || CCards_Functions.GameDisabled() || level.ClusterFlags & Level.CLUSTER_HUB)
+ 		{
+ 			return;
+@@ -793,7 +800,10 @@
+ 			for(int i; i<global.collection.Size(); i++)
+ 			{
+ 				deck.Push(global.collection[i]);
+-				global.collection[i].PreGameStart();
++				if(!global.collection[i].isDisabled)	// RSQ: switched off in the break room (rsqroom.zscript)
++				{
++					global.collection[i].PreGameStart();
++				}
+ 				global.collection[i].started = true;
+ 			}
+ 			global.progress++;
+diff -ruN --strip-trailing-cr src/zscript/corruptioncards/rsqroom.zscript new/zscript/corruptioncards/rsqroom.zscript
+--- src/zscript/corruptioncards/rsqroom.zscript	1969-12-31 19:00:00.000000000 -0500
++++ new/zscript/corruptioncards/rsqroom.zscript	2026-12-24 15:20:40.735343175 -0500
+@@ -0,0 +1,51 @@
++// RSQ (owner 2026-12-24 15:16: "that lightswitch graphic i mentioned could be great to use with corruption cards in the break room, switch on and off currently in play cards").
++// THE CARDS HE HOLDS, for a board of switches in RSQ Arcade Systems' break room. Found by "RSQ_CardSwitches" in its name; nothing links to this mod. A card switched off stays his
++// and does nothing until it is switched on again (Card.isDisabled, this mod's own).
++//   GetInt("count")                     how many cards he holds from map to map
++//   GetInt("on", "", i)                 1 it works, 0 it is switched off, -1 no such card
++//   GetInt("set", "", i, on)            switch it; answers what it is now
++//   GetString("name", "", i)            its words, as the list of cards has them
++//   GetString("class" | "picture" | "sprite" | "back", "", i)
++class CCards_RSQ_CardSwitches : Service
++{
++	static play Card Of(int i)
++	{
++		let g = CCards_Global.Get();
++		return g && i >= 0 && i < g.collection.Size() ? g.collection[i] : null;
++	}
++
++	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
++	{
++		if(request ~== "count")
++		{
++			let g = CCards_Global.Get();
++			return g ? g.collection.Size() : 0;
++		}
++
++		let c = Of(intArg);
++		if(!c)
++		{
++			return -1;
++		}
++		if(request ~== "set")
++		{
++			c.isDisabled = doubleArg == 0;
++		}
++		return c.isDisabled ? 0 : 1;
++	}
++
++	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
++	{
++		let c = Of(intArg);
++		if(!c)
++		{
++			return "";
++		}
++		if(request ~== "name") return c.GetHint();
++		if(request ~== "class") return c.GetClassName();
++		if(request ~== "picture") return c.image;
++		if(request ~== "sprite") return c.spriteimage;
++		if(request ~== "back") return c.background;
++		return "";
++	}
++}
+diff -ruN --strip-trailing-cr src/zscript/corruptioncards/ui.zscript new/zscript/corruptioncards/ui.zscript
+--- src/zscript/corruptioncards/ui.zscript	2024-05-17 10:32:04.000000000 -0400
++++ new/zscript/corruptioncards/ui.zscript	2026-12-24 15:20:33.178481887 -0500
+@@ -244,7 +244,7 @@
+ 
+ 	override void UITick()
+ 	{
+-		if (players[consoleplayer].mo.FindInventory("CCards_Actor_FlipperInventory"))
++		if (players[consoleplayer].mo && !CCards_Functions.RSQRoom() && players[consoleplayer].mo.FindInventory("CCards_Actor_FlipperInventory"))
+ 		{
+ 			Shader.SetEnabled(players[consoleplayer], "cc_flipper", true);
+ 		}

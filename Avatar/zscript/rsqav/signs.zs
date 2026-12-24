@@ -132,6 +132,7 @@ extend class RSQAV_Handler
 	{
 		if (e.Player != consoleplayer || !playeringame[consoleplayer] || !players[consoleplayer].mo) return;
 		if (e.Name ~== "rsqav_taunt") SgButton(players[consoleplayer].mo);
+		else if (e.Name ~== /*keep*/"rsqtr_recenter") StartOver();
 		else if (e.Name ~== /*keep*/"bonsai-level-up") LkLevel(players[consoleplayer].mo, e.Args[0], e.Args[1]);
 	}
 }

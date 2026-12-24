@@ -312,8 +312,8 @@ OptionMenu "RSQTR_Test"
 	Option "Torso Catches Up", "rsqtr_body_catch", "OnOff"
 	// tip: Both hands held to your chest turn the torso to where your head faces.
 	Option "Recenter by Hands", "rsqtr_recenter_hands", "OnOff"
-	// tip: A key that turns the torso to where your head faces.
-	Control "Recenter Torso", "rsqtr_recenter"
+	// tip: Puts your whole body right: turn, height, arms. Stand up, look straight ahead, press it.
+	Control "Reset Avatar", "rsqtr_recenter"
 	// tip: What the mirror shows: your front, your back or both.
 	Option "Mirror Shows", "rsqtr_mirror_view", "RSQTR_MirrorView"
 	// tip: A head turned further than this takes the body round with it.

@@ -408,6 +408,21 @@ class RSQTR_Body play
 		recentered++;
 	}
 
+	// THE WHOLE BODY PUT RIGHT (the key, now "Reset Avatar"; owner 2026-12-24 15:17: "alt tabbing completely fucks the avatar, tac rig recenter button is useless now so we need to use that to
+	// reset our avatar"). Two things outlive a loss of focus, and the turn alone (Recenter) mends neither: the head's pitch, which the script has only as a running sum (TrackPitch, above),
+	// and the kept eye height, which goes up when the headset is lifted off. So: you stand and look STRAIGHT AHEAD when you press it, and that is level, and that is your height.
+	void ResetAll(PlayerPawn pmo)
+	{
+		Recenter(pmo);
+		pitchOff = pmo.OverrideAttackPosDir ? pmo.pitch : 0;
+		headPitch = pmo.pitch - pitchOff;
+		aimFor = 0;
+		double h = pmo.HmdPosition.y;
+		standEye = seatEye = h > 0.3 ? h : 0;
+		standLow = seatLow = 0;
+		stickDir = 0; stickUntil = 0;
+	}
+
 	// THE RECENTER POSE (rsqtr_recenter_hands): where a hand is against the chest point, in ROOM METRES, in the HEAD's
 	// frame (forward, left, up), from your live eyes (the headset's own height: the hands are placed from it) with the
 	// nod taken out (NeckShift). The head's frame, not the body's: the gesture is for a torso turned away from you, and a

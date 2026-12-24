@@ -244,6 +244,17 @@ class RSQAS_Puppet play
 	State cur;
 	int left;
 	bool ended;
+	double hang; bool flies;                        // how far this picture hangs under its own foot, in its dots; and whether he is one who hovers
+
+	// OUT OF THE FLOOR (owner 2026-12-24 15:15: "some monsters are in the floor"). Doom's monsters are drawn four or five dots lower than they stand. In a map the engine lifts a real
+	// monster's picture out (hw_sprites.cpp PerformSpriteClipAdjustment); these are pictures only, and it does not. So it is done here, for the eye alone (WorldOffset): where he stands does
+	// not change, so whatever is reckoned from his place stays right. Only for one whose feet are on the floor, not on a stool or in the air.
+	void Feet()
+	{
+		if (!mo) return;
+		double up = flies || abs(mo.pos.z - mo.CurSector.floorplane.ZAtPoint(mo.pos.xy)) > 1.0 ? 0 : hang * abs(mo.scale.y);
+		mo.WorldOffset = (mo.WorldOffset.xy, up);
+	}
 
 	static RSQAS_Puppet Make(String what, Vector3 at, double size)
 	{
@@ -257,6 +268,8 @@ class RSQAS_Puppet play
 		if (!p.Go(p.Of("See")) && !p.Go(p.Of("Spawn"))) { p.kind = c; if (!p.Go(p.Of("See"))) p.Go(p.Of("Spawn")); }
 		let d = GetDefaultByType(p.kind);
 		p.mo.scale = (d.scale.x * size, d.scale.y * size);
+		p.flies = d.bFloat || d.bNoGravity;
+		p.Feet();
 		return p;
 	}
 	State Of(StateLabel l) { return kind ? GetDefaultByType(kind).FindState(l) : null; }
@@ -280,6 +293,9 @@ class RSQAS_Puppet play
 			if (cur.Tics != 0 && w > 4)
 			{
 				if (mo) { mo.picnum = x; mo.bXFlip = fl; }
+				Vector2 sz = TexMan.GetScaledSize(x), o = TexMan.GetScaledOffset(x);
+				hang = max(0, sz.y - o.y);
+				Feet();
 				left = cur.Tics < 0 ? 100000 : clamp(cur.Tics, 2, 20);
 				return true;
 			}
@@ -289,6 +305,7 @@ class RSQAS_Puppet play
 	}
 	void Step()
 	{
+		Feet();                                     // (his size and his place may have changed since: he dances, he sits down)
 		if (ended || !cur || --left > 0) return;
 		cur = cur.NextState;
 		if (!cur || !Frame()) ended = true;

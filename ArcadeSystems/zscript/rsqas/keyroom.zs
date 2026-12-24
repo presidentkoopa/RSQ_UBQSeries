@@ -3,8 +3,8 @@
 //
 // A menu of this engine is a flat screen, and a script is given the hands only while a level runs with no menu up (gl_openvr.cpp 2343 and 2497). So with a headset the title's PASSWORD row
 // leads here: the break room's own map, but he stands in a small black cell of it (mkroom.py, KEYROOM) and nothing else of the room is laid out. The keyboard hangs before him; each controller has
-// a beam and a dot; the trigger or the grip presses the key the dot is on. The password first, then his three letters; then the map is begun again as ARCADE ROUTE begins, with
-// that password on its way (handler.zs Enter). Without a headset the title's own page stays as it is: a mouse and a keyboard.
+// a beam and a dot; the trigger or the grip presses the key the dot is on. The password first, then his three letters; then the game's own skill question,
+// and the route begins as ARCADE ROUTE does, with that password on its way (handler.zs Enter). Back from that question and the keyboard hangs there again. Without a headset the title's own page stays as it is: a mouse and a keyboard.
 class RSQAS_KeyRoom : EventHandler
 {
 	const KX = -2272.0; const KY = -480.0;                          // where he stands (mkroom.py KEYROOM)
@@ -113,13 +113,19 @@ class RSQAS_KeyRoom : EventHandler
 		for (int k = 0; k < kl.Size(); k++) if (x >= kl[k] - 0.3 && x < kl[k] + kw[k] + 0.3 && z <= kt[k] + 0.3 && z > kt[k] - (k < int(keys.Length()) + 3 ? TALLK - 0.3 : 5.0)) return k;
 		return -1;
 	}
+	override void InterfaceProcess(ConsoleEvent e)
+	{
+		if (e.IsManual || !(e.Name ~== "rsqas_askskill")) return;
+		int ep = RSQAS_NameMenu.Route();
+		if (ep >= 0) Menu.SetMenu('Skillmenu', ep);
+	}
 	override void WorldTick()
 	{
 		if (!on) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
 		t++;
-		if (gone < 0) return;
+		if (gone < 0) { if (gone < -1 && ++gone == -1) { gone = 0; Board(); } return; }      // (the world stands while the skill question is up: it runs on only when he has gone back from it)
 		if (t == 1)
 		{
 			RSQAS_Handler.TurnHim(mo, (KX, KY, 0), 90);
@@ -129,7 +135,7 @@ class RSQAS_KeyRoom : EventHandler
 		{
 			let pw = CVar.FindCVar("rsqas_pass");
 			if (gone == 1) { if (pw) pw.SetString(""); level.ExitLevel(0, false); }                 // MAPINFO: next = EndTitle
-			else { CVar.SaveConfig(); level.ChangeLevel(level.MapName, 0, CHANGELEVEL_NOINTERMISSION); }
+			else { CVar.SaveConfig(); EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_askskill"); gone = -14; return; }
 			gone = -1; return;
 		}
 		if (no > 0 && --no == 0) Typed1();

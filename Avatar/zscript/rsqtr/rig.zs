@@ -1008,7 +1008,7 @@ class RSQTR_Rig : EventHandler
 		// "Recenter Torso" (KEYCONF rsqtr_recenter, 11-03 18:56): the body is this machine's own, so only its player's
 		if (e.Name == "rsqtr_recenter")
 		{
-			if (n == consoleplayer && pmo) DoRecenter(pmo);
+			if (n == consoleplayer && pmo) DoRecenter(pmo, true);      // (the body itself starts over on the same event: RSQ Avatar's signs.zs)
 			return;
 		}
 		if (!pmo || pmo.health <= 0) return;
@@ -3275,11 +3275,12 @@ class RSQTR_Rig : EventHandler
 	}
 
 	// the torso to the head's facing, with the click and the tick (the gesture, the key, RSQ ShieldSaw's key)
-	void DoRecenter(PlayerPawn pmo)
+	// all: the key, everything put right (RSQTR_Body.ResetAll). Not from the two hands on the chest: he may be looking down at them
+	void DoRecenter(PlayerPawn pmo, bool all = false)
 	{
 		if (!pmo || !pmo.player || pmo.player != players[consoleplayer]) return;
 		if (!body) body = new("RSQTR_Body");
-		body.Recenter(pmo);
+		if (all) body.ResetAll(pmo); else body.Recenter(pmo);
 		// a soft click: Doom's own switch sound (doom2.wad DSSWTCHN), quiet, heard only here
 		pmo.A_StartSound("switches/normbutn", CHAN_AUTO, CHANF_LOCAL, 0.3);
 		RSQTR_Buzzer.Start(pmo, 0, 0.3, 3);

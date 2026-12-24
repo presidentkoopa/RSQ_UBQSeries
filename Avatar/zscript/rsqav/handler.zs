@@ -266,6 +266,26 @@ class RSQAV_Handler : EventHandler
 		hasPrevRel[1] = false;
 	}
 
+	// RESET AVATAR (the rig's recenter key; owner 2026-12-24 15:17). The body as on a map's first tic: every piece made again, nothing remembered. The rig puts the turn, the head's pitch
+	// and the kept height right on the same press (body.zs ResetAll); this is the body's own: its height goes only up, so a headset once lifted off left him too tall for good.
+	void StartOver()
+	{
+		DropAll();
+		standEye = 0; lastHmd = 0;
+		gaitPhase = 0; gaitAmp = 0;
+		arm[0] = null;                                  // (WorldTick makes all four limbs again)
+		frTic = 0; ctlTic = 0; ctlHas0 = false; ctlHas1 = false;
+		geTic = 0; geLp = 0; geLr = 0; geSwell = 0; geDip = 0; geLean = (0, 0); geLeanV = (0, 0); geKick = (0, 0); geFall = 0; geSink = 0; geSinkV = 0;
+		for (int h = 0; h < 2; h++)
+		{
+			armNow[h] = null; handOn[h] = null; gunSeen[h] = null; gunFound[h] = -1;
+			holdTic[h] = 0; holdE[h] = 0; holdFar[h] = false;
+			geFeel[h] = false; geFlat[h] = 0; geMine[h] = false; geUp[h] = false; geRubs[h] = false; geTuck[h] = 0; geFist[h] = 0; geOnChest[h] = false;
+			geSign[h] = 0; geSignT[h] = 0; sgWant[h] = 0; sgAsk[h] = 0;
+		}
+		Sweep();
+	}
+
 	// A loaded save or a revisited hub map can hold pieces this handler no longer has pointers to.
 	private void Sweep()
 	{

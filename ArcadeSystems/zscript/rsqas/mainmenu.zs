@@ -10,7 +10,7 @@
 // Nothing stands in the black half (owner 20:24: no monster there).
 //
 // THE ROWS. GAME START is Doom's own New Game (class, episode, skill); Arcade Route is one of its episodes, so it has no row of
-// its own (owner 2026-12-22 22:53: "they're the same thing"). TRAINING ROOM jumps straight to the skill question for its episode,
+// its own (owner 2026-12-22 22:53: "they're the same thing"). TRAINING ROOM starts its episode at once, with no skill question (Straight below; owner 2026-12-24 15:12),
 // found by name in the game's own episode list; it shows only when RSQ Controls (its map's home) is loaded. MEMORY CARD is the
 // load screen. RANKING opens the table of the best five routes (RSQAS_RankMenu below; tally.zs fills it). STAFF ROLL plays the
 // credits (rollmenu.zs); it stands where RADIO did (same message: "take radio off of title, put Staff Roll on there").
@@ -115,6 +115,22 @@ class RSQAS_MainMenu : ListMenu
 		return -1;
 	}
 
+	// AN EPISODE BEGUN AT ONCE (owner 2026-12-24 15:12: "training room and password go to choose skill level in menu, make fix"). The engine takes the episode only by way of its skill
+	// menu (doommenu.cpp M_SetSpecialMenu), so that is opened and answered in the same tic, with the row it would have stood on: the last skill he chose, or the game's default.
+	static void Straight(int ep)
+	{
+		Menu.SetMenu('Skillmenu', ep);
+		int skill = 2;
+		let d = ListMenuDescriptor(MenuDescriptor.GetDescriptor('SkillMenu'));
+		if (d && d.mSelectedItem >= 0 && d.mSelectedItem < d.mItems.Size())
+		{
+			Name a; int p;
+			[a, p] = d.mItems[d.mSelectedItem].GetAction();
+			if (a == 'Startgame' || a == 'StartgameConfirm') skill = p;
+		}
+		Menu.SetMenu('Startgame', skill);
+	}
+
 	// Maps a player can be sent to: everything loaded but our own rooms, the title and the training room.
 	static int CountMaps()
 	{
@@ -206,12 +222,12 @@ class RSQAS_MainMenu : ListMenu
 			MenuSound("menu/choose");
 			int k = kind[sel];
 			if (k == R_START) Menu.SetMenu('PlayerclassMenu');
-			else if (k == R_TRAIN) Menu.SetMenu('Skillmenu', trainEp);
+			else if (k == R_TRAIN) Straight(trainEp);
 			else if (k == R_CARD) Menu.SetMenu('LoadGameMenu');
 			else if (k == R_PASS && RSQAS_KeyRoom.Headset() && RSQAS_NameMenu.Route() >= 0)      // he points at the keys, and a hand is only there in a level (keyroom.zs)
 			{
 				let tv = CVar.FindCVar("rsqas_typing"); if (tv) tv.SetInt(1);
-				Menu.SetMenu('Skillmenu', RSQAS_NameMenu.Route());
+				Straight(RSQAS_NameMenu.Route());                 // the keyboard first; the skill is asked when the password and the name are in (keyroom.zs)
 			}
 			else if (k == R_PASS) Menu.SetMenu('RSQAS_Password');
 			else if (k == R_ROLL) Menu.SetMenu('RSQAS_StaffRoll');

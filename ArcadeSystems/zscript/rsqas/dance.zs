@@ -198,6 +198,7 @@ class RSQAS_DanceToy : RSQAS_Toy
 			Vector2 e = h.mo.pos.xy - f.at.xy; double l = max(1.0, e.Length()), hi = f.tall * f.wearAt * (1 + d.tall * k), g1 = tilt * k;
 			f.wear.bRollSprite = true; f.wear.roll = g1;
 			f.wear.SetOrigin(f.pup.mo.pos + (e.x / l * 1.5 + e.y / l * hi * sin(g1), e.y / l * 1.5 - e.x / l * hi * sin(g1), hi * cos(g1)), true);
+			f.wear.WorldOffset = f.pup.mo.WorldOffset;
 		}
 	}
 	void Holds(RSQAS_BarFolk f, State st) { if (st && f.pup.Go(st)) { f.pup.left = 100000; f.doing = 2; f.mood = 20; } }

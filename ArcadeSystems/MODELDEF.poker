@@ -1,6 +1,9 @@
 // Written by tools/arcade/forge/poker_cards.py: the poker machine (tools/arcade/forge/poker_cab.py; zscript/rsqas/poker.zs)
+// SEATED (owner 2026-12-24 15:16: "the poker buttons are floating above the machine"): the engine draws every model's heights 1.2 times smaller than its mesh says (models.cpp), and the
+// machine's pieces are placed by plain map heights (poker.zs): Scale 1 1 1.2 on all of them, as the other machines have it.
 Model RSQAS_PropPoker
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "pokercab.md3"
 	Skin 0 "pokercab.jpg"
@@ -9,6 +12,7 @@ Model RSQAS_PropPoker
 }
 Model RSQAS_PropPoker
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "pokercab.md3"
 	Skin 0 "pokercab_off.jpg"
@@ -17,6 +21,7 @@ Model RSQAS_PropPoker
 }
 Model RSQAS_PokerGlass
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "glass.md3"
 	Skin 0 "screen.png"
@@ -25,6 +30,7 @@ Model RSQAS_PokerGlass
 }
 Model RSQAS_PokerGlass
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "glass.md3"
 	Skin 0 "far.png"
@@ -33,6 +39,7 @@ Model RSQAS_PokerGlass
 }
 Model RSQAS_PokerGlass
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "glass.md3"
 	Skin 0 "dead.png"
@@ -41,6 +48,7 @@ Model RSQAS_PokerGlass
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_2.png"
@@ -49,6 +57,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_3.png"
@@ -57,6 +66,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_4.png"
@@ -65,6 +75,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_5.png"
@@ -73,6 +84,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_6.png"
@@ -81,6 +93,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_7.png"
@@ -89,6 +102,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_8.png"
@@ -97,6 +111,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_9.png"
@@ -105,6 +120,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_10.png"
@@ -113,6 +129,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_J.png"
@@ -121,6 +138,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_Q.png"
@@ -129,6 +147,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_K.png"
@@ -137,6 +156,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_red_A.png"
@@ -145,6 +165,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_2.png"
@@ -153,6 +174,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_3.png"
@@ -161,6 +183,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_4.png"
@@ -169,6 +192,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_5.png"
@@ -177,6 +201,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_6.png"
@@ -185,6 +210,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_7.png"
@@ -193,6 +219,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_8.png"
@@ -201,6 +228,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_9.png"
@@ -209,6 +237,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_10.png"
@@ -217,6 +246,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_J.png"
@@ -225,6 +255,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_Q.png"
@@ -233,6 +264,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_K.png"
@@ -241,6 +273,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_green_A.png"
@@ -249,6 +282,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_2.png"
@@ -257,6 +291,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_3.png"
@@ -265,6 +300,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_4.png"
@@ -273,6 +309,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_5.png"
@@ -281,6 +318,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_6.png"
@@ -289,6 +327,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_7.png"
@@ -297,6 +336,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_8.png"
@@ -305,6 +345,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_9.png"
@@ -313,6 +354,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_10.png"
@@ -321,6 +363,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_J.png"
@@ -329,6 +372,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_Q.png"
@@ -337,6 +381,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_K.png"
@@ -345,6 +390,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_blue_A.png"
@@ -353,6 +399,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_2.png"
@@ -361,6 +408,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_3.png"
@@ -369,6 +417,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_4.png"
@@ -377,6 +426,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_5.png"
@@ -385,6 +435,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_6.png"
@@ -393,6 +444,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_7.png"
@@ -401,6 +453,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_8.png"
@@ -409,6 +462,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_9.png"
@@ -417,6 +471,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_10.png"
@@ -425,6 +480,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_J.png"
@@ -433,6 +489,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_Q.png"
@@ -441,6 +498,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_K.png"
@@ -449,6 +507,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "face_purple_A.png"
@@ -457,6 +516,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerCard
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "card.md3"
 	Skin 0 "back.png"
@@ -465,6 +525,7 @@ Model RSQAS_PokerCard
 }
 Model RSQAS_PokerHeld
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "held.md3"
 	Skin 0 "gold.png"
@@ -473,6 +534,7 @@ Model RSQAS_PokerHeld
 }
 Model RSQAS_PokerRow
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "row.md3"
 	Skin 0 "gold.png"
@@ -481,6 +543,7 @@ Model RSQAS_PokerRow
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num00.png"
@@ -489,6 +552,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num01.png"
@@ -497,6 +561,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num02.png"
@@ -505,6 +570,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num03.png"
@@ -513,6 +579,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num04.png"
@@ -521,6 +588,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num05.png"
@@ -529,6 +597,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num06.png"
@@ -537,6 +606,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num07.png"
@@ -545,6 +615,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num08.png"
@@ -553,6 +624,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num09.png"
@@ -561,6 +633,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num10.png"
@@ -569,6 +642,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num11.png"
@@ -577,6 +651,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num12.png"
@@ -585,6 +660,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num13.png"
@@ -593,6 +669,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num14.png"
@@ -601,6 +678,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num15.png"
@@ -609,6 +687,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num16.png"
@@ -617,6 +696,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num17.png"
@@ -625,6 +705,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num18.png"
@@ -633,6 +714,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerNum
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "num.md3"
 	Skin 0 "num19.png"
@@ -641,6 +723,7 @@ Model RSQAS_PokerNum
 }
 Model RSQAS_PokerButton
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "button.md3"
 	Skin 0 "hold0.png"
@@ -649,6 +732,7 @@ Model RSQAS_PokerButton
 }
 Model RSQAS_PokerButton
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "button.md3"
 	Skin 0 "hold1.png"
@@ -657,6 +741,7 @@ Model RSQAS_PokerButton
 }
 Model RSQAS_PokerButton
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "button.md3"
 	Skin 0 "hold2.png"
@@ -665,6 +750,7 @@ Model RSQAS_PokerButton
 }
 Model RSQAS_PokerButton
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "button.md3"
 	Skin 0 "deal0.png"
@@ -673,6 +759,7 @@ Model RSQAS_PokerButton
 }
 Model RSQAS_PokerButton
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/poker"
 	Model 0 "button.md3"
 	Skin 0 "deal1.png"

@@ -120,7 +120,7 @@ def lumps():
     open(os.path.join(MOD, 'GLDEFS.poker'), 'w').write('\n'.join(g) + '\n')
     L = ['// Written by tools/arcade/forge/poker_cards.py: the poker machine (tools/arcade/forge/poker_cab.py; zscript/rsqas/poker.zs)']
     def model(cls, md3, frames, path='models/rsqas'):
-        for skin, spr, fr in frames: L.extend(['Model %s' % cls, '{', '\tPath "%s"' % path, '\tModel 0 "%s.md3"' % md3, '\tSkin 0 "%s"' % skin, '\tDONTCULLBACKFACES', '\tFrameIndex %s "%s" 0 0' % (spr, chr(65 + fr)), '}'])
+        for skin, spr, fr in frames: L.extend(['Model %s' % cls, '{', '\tScale 1 1 1.2', '\tPath "%s"' % path, '\tModel 0 "%s.md3"' % md3, '\tSkin 0 "%s"' % skin, '\tDONTCULLBACKFACES', '\tFrameIndex %s "%s" 0 0' % (spr, chr(65 + fr)), '}'])
     model('RSQAS_PropPoker', 'pokercab', [('pokercab.jpg', 'BAL1', 0), ('pokercab_off.jpg', 'BAL1', 1)])
     P = 'models/rsqas/poker'; model('RSQAS_PokerGlass', 'glass', [('screen.png', 'BAL1', 0), ('far.png', 'BAL1', 1), ('dead.png', 'BAL1', 2)], P)
     model('RSQAS_PokerCard', 'card', [('face_%s_%s.png' % (s, r), 'BAL%d' % (1 + i // 2), i % 2 * 13 + j) for i, s in enumerate(SUITS) for j, r in enumerate(RANKS)] + [('back.png', 'BAL1', 26)], P)

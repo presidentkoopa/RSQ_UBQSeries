@@ -23,7 +23,7 @@ No server and no account. Your whole route fits in eighteen letters.
 
 1. In the break room, smack the **PASSWORD** board beside the memory card. Your password comes up.
 2. **SCREENSHOT** under it saves a picture to send. It goes where your other screenshots go.
-3. Your friend picks PASSWORD on the title, then the difficulty. A keyboard hangs in front of him: he points a controller at the keys and pulls the trigger. On a flat screen it is the mouse or a real keyboard.
+3. Your friend picks PASSWORD on the title. A keyboard hangs in front of him: he points a controller at the keys and pulls the trigger. The difficulty is asked after that. On a flat screen it is the mouse or a real keyboard.
 4. He starts **the same route from its first map**, with your name and score on his board and on the ranking.
 
 You both need the same maps loaded. The password holds the route, your name, your score and how far you got: no guns and no gold.

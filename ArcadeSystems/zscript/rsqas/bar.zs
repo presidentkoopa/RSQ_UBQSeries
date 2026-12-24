@@ -317,6 +317,7 @@ class RSQAS_BarFolk play
 			double l = max(1.0, d.Length());
 			wear.bInvisible = doing > 3;            // (not on one who lies there)
 			wear.SetOrigin(pup.mo.pos + (d.x / l * 1.5, d.y / l * 1.5, tall * wearAt), true);
+			wear.WorldOffset = pup.mo.WorldOffset;                  // (as far out of the floor as he is: toys.zs Feet)
 		}
 		// the picture from where he is seen: sixteen of them, the front one 0, against the clock (a monster drawn from eight sides has each twice)
 		State s = pup.cur;
