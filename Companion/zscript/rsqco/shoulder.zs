@@ -21,8 +21,7 @@ extend class RSQCO_Marine
 	bool ShoulderHand(int h)
 	{
 		if (!shoHands.shut[h]) return false;
-		if (h == 0 && leader.player.ReadyWeapon != null && !leader.player.ReadyWeapon.bMeleeWeapon) return false;
-		if (h == 1 && leader.player.OffhandWeapon != null && !leader.player.OffhandWeapon.bMeleeWeapon) return false;
+		if (!shoHands.Bare(leader.player, h)) return false;             // (the hand signs' own test: hands.zs)
 		Vector3 fist = h == 0 ? leader.AttackPos : leader.OffhandPos;
 		if (abs(fist.z - (pos.z + height * SHO_AT)) > SHO_TALL) return false;
 		for (int s = -1; s <= 1; s += 2)
