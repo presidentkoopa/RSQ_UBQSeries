@@ -11,10 +11,10 @@
 // tab's rows from that mod's README (@P@_HowToData, generated); RSQ Score's tab is its Glossary (its families are the
 // tab's sections). A mod is loaded when the class its tab names (@P@_HowToData.PROBE) exists.
 //   Up / Down: the list (Page Up / Down a page). Left / Right: the next section or tab (through all of them, wrapping).
-//   Select on a SHOW ME row: the menu closes and RSQ Tactical Rig's ghost hand does that move once on your body.
+//   Select on a SHOW ME row: the menu closes and RSQ Avatar's ghost hand does that move once on your body.
 //   Select on SHOW ON MY BODY: the menu closes and the Rig's mirror stands in front of you with that place lit.
 //   Back: close. A click picks a tab, a section, a place on the figure or a row; a click on the picked SHOW row acts.
-// Without RSQ Tactical Rig (or with it off, or out of a game) no SHOW row is listed: the Rig answers by name
+// Without RSQ Avatar (or with it off, or out of a game) no SHOW row is listed: the Rig answers by name
 // (RSQTR_RigService "ghost.demo" / "mirror.show") and the page shows only what it says it can do.
 //
 // WHO OPENS IT: RSQ Controls' MENUDEF has  ListMenu "ReadThisMenu" { Class "@P@_HowToMenu" }  (the engine's help, F1 /
@@ -137,7 +137,7 @@ class @P@_HowToMenu : ListMenu
 	const SHOWME = "SHOW ME";
 	const SHOWME_TEXT = "THE MENU CLOSES AND A GHOST HAND DOES THE MOVE AT THE REAL PLACE ON YOUR BODY.";
 	const SHOWBODY = "SHOW ON MY BODY";
-	const SHOWBODY_TEXT = "THE MENU CLOSES AND THE TACTICAL RIG'S MIRROR STANDS IN FRONT OF YOU WITH THIS PLACE LIT.";
+	const SHOWBODY_TEXT = "THE MENU CLOSES AND A FIGURE OF YOU STANDS IN FRONT OF YOU WITH THIS PLACE LIT.";
 	// the TUTORIAL tab's one row (2026-12-12; the Training Room is the Tutorial since 2026-12-14): the hall of booths, map
 	// RSQCLASS (RSQ Controls' maps/RSQCLASS.wad)
 	const TRAINING = "PLAY THE TUTORIAL";
@@ -159,7 +159,7 @@ class @P@_HowToMenu : ListMenu
 	Array<int> mShown;
 	bool mHanded;            // left-handed: the main hand is the left one
 	bool mChecked;           // the version hand-over looked at
-	Service mRig;            // RSQ Tactical Rig's RSQTR_RigService, if it is loaded
+	Service mRig;            // RSQ Avatar's RSQTR_RigService, if it is loaded
 
 	Font fBig, fSmall;
 	double s, ox, oy;
@@ -403,7 +403,7 @@ class @P@_HowToMenu : ListMenu
 		return "";
 	}
 
-	// RSQ Tactical Rig says it can do this now (RSQTR_RigService, by name; 0 without the Rig)
+	// RSQ Avatar says it can do this now (RSQTR_RigService, by name; 0 without the Rig)
 	static Service Rig()
 	{
 		let it = ServiceIterator.Find("RSQTR_RigService");
@@ -1352,6 +1352,8 @@ class OptionMenuItem@P@HowToLink : OptionMenuItemSubmenu
 		return self;
 	}
 
+	OptionMenuItem lastRow;   // the row the cursor was on in Radiant Silvergun Options, and the scroll
+	int lastScroll;
 	override void Ticker()
 	{
 		let m = OptionMenu(Menu.GetCurrentMenu());
@@ -1376,12 +1378,31 @@ class OptionMenuItem@P@HowToLink : OptionMenuItemSubmenu
 			{
 				if (!d.mItems[i]) continue;
 				String cn = d.mItems[i].GetClassName();
-				if (cn.IndexOf("RSQCTTutorial") >= 0) { tu = i; break; }
+				if (cn.IndexOf("@P@Tutorial") >= 0) { tu = i; break; }
 			}
-			// GO TO TRAINING ROOM FIRST (2026-12-14b, the owner's note 15: "a row like 'Go to Training Room'", made
-			// prominent): the Tutorial row, then this one, then Controls
-			int want = tu >= 0 ? 1 : 0;
-			if (at == want && sc == want + 1 && (tu < 0 || tu == 0)) return;
+			// GO TO TUTORIAL AT THE FOOT (owner 2026-12-16 07:40: "why is go to tutorial the top option? you think i want to be
+			// mid game and open my options menu and be teleported to a tutorial"): How To Play, then Controls, at the top; the
+			// Tutorial row (one press changes the map) at the bottom, right above Reset All RSQ Mods to Default when that row is
+			// there (it stays last), else last. Was first since 2026-12-14b (note 15: "made prominent").
+			int want = 0;
+			int rs = -1;
+			for (int i = 0; i < d.mItems.Size(); i++)
+			{
+				if (!d.mItems[i]) continue;
+				String cn = d.mItems[i].GetClassName();
+				if (cn.IndexOf("ResetSeries") >= 0) { rs = i; break; }
+			}
+			int tuWant = rs >= 0 ? rs - 1 : d.mItems.Size() - 1;
+			// THE ROW YOU WERE ON (owner 2026-12-15 18:38: "every time i go into the options menu it puts me at the top of our
+			// options menu when zdoom remembers everything else ... muscle memory is sending me to the tutorial over and over").
+			// Each time the menu opens, rsmenu's Arrange sorts these three rows to the bottom and the code below moves them
+			// back to the top, and both set the cursor to the first row. So the row under the cursor is kept here, every
+			// tic the menu stands in order, and put back after the move.
+			if (at == want && sc == want + 1 && (tu < 0 || tu == tuWant))
+			{
+				if (d.mSelectedItem >= 0 && d.mSelectedItem < d.mItems.Size()) { lastRow = d.mItems[d.mSelectedItem]; lastScroll = d.mScrollPos; }
+				return;
+			}
 			OptionMenuItem std, tut;
 			if (sc >= 0) std = d.mItems[sc];
 			else std = new("OptionMenuItem@P@StdControls").Init(OptionMenuItem@P@StdControls.LABEL);
@@ -1390,14 +1411,28 @@ class OptionMenuItem@P@HowToLink : OptionMenuItemSubmenu
 				if (d.mItems[i] == self || d.mItems[i] == std || (tut && d.mItems[i] == tut)) d.mItems.Delete(i);
 			int last = d.mItems.Size() - 1;
 			if (last >= 0 && IsBlank(d.mItems[last])) d.mItems.Delete(last);
-			int nx = 0;
-			if (tut) { d.mItems.Insert(0, tut); nx = 1; }
-			d.mItems.Insert(nx, self);
-			d.mItems.Insert(nx + 1, std);
-			nx += 2;
+			d.mItems.Insert(0, self);
+			d.mItems.Insert(1, std);
+			int nx = 2;
 			if (d.mItems.Size() > nx && !IsBlank(d.mItems[nx])) d.mItems.Insert(nx, new("OptionMenuItemStaticText").Init(" "));
+			if (tut)
+			{
+				// above the series' Reset All (last), set apart by a blank like it; else at the end
+				int r = -1;
+				for (int i = 0; i < d.mItems.Size(); i++)
+				{
+					if (!d.mItems[i]) continue;
+					String cn = d.mItems[i].GetClassName();
+					if (cn.IndexOf("ResetSeries") >= 0) { r = i; break; }
+				}
+				if (r < 0) r = d.mItems.Size();
+				if (r > 0 && !IsBlank(d.mItems[r - 1])) { d.mItems.Insert(r, new("OptionMenuItemStaticText").Init(" ")); r++; }
+				d.mItems.Insert(r, tut);
+			}
 			d.mSelectedItem = 0;
 			d.mScrollPos = 0;
+			for (int i = 0; lastRow && i < d.mItems.Size(); i++)
+				if (d.mItems[i] == lastRow && lastRow.Selectable()) { d.mSelectedItem = i; d.mScrollPos = max(0, lastScroll); break; }
 		}
 		else if (MenuDescriptor.GetDescriptor('RSQ_RSOptions'))
 		{

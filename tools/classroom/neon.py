@@ -71,8 +71,11 @@ class Light:
 # ---- WHAT IS DRAWN ON EACH ROOM'S FLOOR. x and y in map units from the room's south-west corner, north up; Z pixels a unit
 Z = 2
 def mural(k, w, l, colour, mid=None):
+    global Z
+    Z = 1.5 if k == 21 else 2                               # (a big room: its floor a little coarser)
+    w, l = int(w), int(l)
     X = lambda x, y: (x * Z, (l - y) * Z); c = TUBE[colour]; c2 = TOP.get(colour, c); cx = mid[0] if mid else w / 2; cy = mid[1] if mid else l / 2
-    A, B = Light(w * Z, l * Z), Light(w * Z, l * Z)                                                    # two colours
+    A, B = (Light(int(w * Z), int(l * Z)) for _ in range(2))                                                    # two colours
     P = lambda L, pts, t=2.5: L.line([X(*p) for p in pts], t * Z)
     C = lambda L, x, y, r, a=0, b=360, t=2.5: L.arc(*X(x, y), r * Z, a, b, t * Z)
     pol = lambda x, y, r, a: (x + r * math.cos(math.radians(a)), y + r * math.sin(math.radians(a)))
@@ -82,6 +85,25 @@ def mural(k, w, l, colour, mid=None):
             C(B, cx + s * 13, cy + 7, 7, t=2); C(B, cx + s * 12, cy - 12, 5, t=2); P(B, [(cx + s * 6, cy + 7), (cx + s * 8, cy - 12)], 2); P(B, [(cx + s * 20, cy + 7), (cx + s * 16.5, cy - 12)], 2)
         for a in range(0, 360, 30): P(A, [pol(cx, cy, 90, a), pol(cx, cy, 98, a)], 1.6)
         c2 = WHITE
+    elif k == 21:                                           # YOUR COMPANION: the stage, what each camera sees of it, and the steps he took, as they were filmed
+        F = Light(int(w * Z), int(l * Z))
+        for r, t in ((404, 3), (304, 1), (204, 1)): C(A if r == 404 else F, cx, cy, r, t=t)
+        for a in range(0, 360, 15): P(F, [pol(cx, cy, 160, a), pol(cx, cy, 396, a)], .8)
+        for r, t in ((122, 3), (84, 1.2), (30, 2)): C(A, cx, cy, r, t=t)
+        for a in range(0, 360, 10): P(A, [pol(cx, cy, 108 if a % 30 else 96, a), pol(cx, cy, 116, a)], 1.6)
+        for a in (62, 118, 152, 208, 242, 298):
+            q = pol(cx, cy, 340, 90 - a); C(B, *q, 17, t=2)
+            for e in (-22, 22): P(B, [pol(cx, cy, 322, 90 - a), pol(cx, cy, 158, 90 - a + e)], 1.2)
+        C(A, cx, cy - 236, 34, t=3); C(A, cx, cy - 236, 26, t=1.2)                                                                       # you
+        g = (cx + 226, cy - 62); C(B, *g, 34, t=4); C(B, *g, 18, t=2.5); [P(B, [pol(*g, 40, a), pol(*g, 54, a)], 3) for a in (0, 90, 180, 270)]    # there
+        x = 0; walk = table()['walk']; n = 0; was = [1, 1]; pos = 40.
+        while pos < cy - 290:
+            f = walk[n % len(walk)]; n += 1; pos += f[34] * 44
+            for i, s in ((0, 1), (1, -1)):
+                on = f[36 + i] > .5
+                if on and not was[i]: P(B, [(cx + s * 9, pos + 10), (cx + s * 10, pos + 18)], 6); C(B, cx + s * 9, pos + 2, 3, t=1.6)
+                was[i] = on
+        return finish(k, F.out(c, .5) * .35 + A.out(c) + B.out((1., .45, .15)), w, l, colour)
     elif k == 0:                                            # THE DOOR: this way
         for i in range(7): y = 60 + i * 44; x = cx + (mid[0] * 0) + min(150, i * 27); P(A, [(x - 40, y), (x, y + 30), (x + 40, y)], 3)
     elif k == 2:                                            # HOLSTERS: you, and the places a gun hangs
@@ -104,7 +126,7 @@ def mural(k, w, l, colour, mid=None):
         if k == 5: C(B, cx, cy, 70, t=2); [P(B, [(cx - 70, cy + s * 6), (cx - 90, cy + s * 6)], 2) or P(B, [(cx + 70, cy + s * 6), (cx + 90, cy + s * 6)], 2) for s in (-1, 1)]
         else: C(B, cx, cy, 108, t=3); C(B, cx, cy, 98, t=1.2); C(B, cx, cy, 30, t=2)
         c2 = (1., .25, .2)
-    elif k == 6:                                            # HADOUKEN: waves down the lane at you
+    elif k == 6:                                            # HADOUKEN (not in the map since 2026-12-24): waves down the lane at you
         for i in range(8): C(A, cx, l - 176, 60 + i * 44, 215, 325, 4.2 - i * .4)
         c2 = WHITE
     elif k == 7:                                            # SHIELDSAW: its blade
@@ -166,9 +188,48 @@ def mural(k, w, l, colour, mid=None):
         return finish(k, a, w, l, colour)
     finish(k, A.out(c) + B.out(c2), w, l, colour)
 def finish(k, a, w, l, colour):
-    comb = to(load('RQHWF00'), TUBE[colour]); comb = np.tile(comb, (math.ceil(l * Z / 128), math.ceil(w * Z / 256), 1))[:l * Z, :w * Z]
-    E = Light(w * Z, l * Z); E.line([(16, 16), (w * Z - 16, 16), (w * Z - 16, l * Z - 16), (16, l * Z - 16), (16, 16)], 4)           # and a line of light round the floor's edge
+    W, H = int(w * Z), int(l * Z); comb = to(load('RQHWF00'), TUBE[colour]); comb = np.tile(comb, (math.ceil(H / 128), math.ceil(W / 256), 1))[:H, :W]
+    E = Light(W, H)
+    if k == 21: E.arc(W / 2, H / 2, 430 * Z, t=4)
+    else: E.line([(16, 16), (W - 16, 16), (W - 16, H - 16), (16, H - 16), (16, 16)], 4)           # and a line of light round the floor's edge
     save('RQZM%02d' % k, comb * .55 + a * .92 + E.out(TUBE[colour]) * .8, w, l, 220)
+
+# ---- THE COMPANION'S FILMED MOVES (Companion/RQCMOVES.txt: a real person's, Carnegie Mellon's motion capture), as men of light on his stage's screens
+RUN, SHOW = 18, 24                 # the small screens round the wall: one run, each a frame on from the last, so it runs round the room; the big screen: this many frames
+def table():
+    t, cur = {}, None
+    for ln in open(os.path.join(HUB, 'Companion', 'RQCMOVES.txt')):
+        p = ln.split()
+        if not p or ln[0] == '#': continue
+        if p[0] == 'clip': cur = t[p[1]] = []
+        else: cur.append([float(v) for v in p])
+    return {k: np.array(v) for k, v in t.items()}
+def man(L, f, ox, oy, s, turn, t=2.):
+    """one tic of a clip, seen from turn degrees round him; ox, oy the floor under his hips; s pixels a leg"""
+    c, n = math.cos(math.radians(turn)), math.sin(math.radians(turn)); P = lambda p: (ox + (p[0] * c - p[1] * n) * s, oy - p[2] * s)
+    ARM = .72; pel, tx, tz = f[0:3], f[3:6], f[6:9]; ty = np.cross(tz, tx); neck = pel + tz * .62; head = neck + tz * .20 + f[9:12] * .06
+    J = [head]
+    for i, sg in ((0, -1), (1, 1)):
+        hip = pel + ty * .11 * sg; ank = f[12 + i * 5:15 + i * 5] + np.array([0, 0, .06]); d = ank - hip; q = np.linalg.norm(d); a = min(q, .999) / 2
+        kn = hip + d / max(q, 1e-6) * a + tx * math.sqrt(max(.25 - a * a, 0)); yaw = math.radians(f[15 + i * 5]); toe = ank + np.array([math.cos(yaw), math.sin(yaw), -math.sin(math.radians(f[16 + i * 5]))]) * .15
+        sh = neck + ty * .21 * sg - tz * .05; wr = sh + f[22 + i * 6:25 + i * 6] * ARM; el = wr - f[25 + i * 6:28 + i * 6] * ARM * .48
+        L.line([P(pel), P(hip), P(kn), P(ank), P(toe)], t); L.line([P(neck), P(sh), P(el), P(wr)], t); J += [hip, kn, ank, sh, el, wr]
+    L.line([P(pel), P(neck)], t); x, y = P(head); L.arc(x, y, .13 * s, t=t)
+    return [P(j) for j in J]
+def screens(colour):
+    m = table(); c = TUBE[colour]; dots = (1., .45, .15)
+    def frame(w, h, k):
+        a = np.zeros((h, w, 3), np.float32) + .010; a[::8] += .012; a[:, ::int(10 * k)] += np.array(c, np.float32) * .035; a[::int(10 * k)] += np.array(c, np.float32) * .035; return a
+    def shot(name, w, h, k, men):
+        W, H = int(w * k), int(h * k); A, B, E = Light(W, H), Light(W, H), Light(W, H); E.line([(3, 3), (W - 4, 3), (W - 4, H - 4), (3, H - 4), (3, 3)], 1.6)
+        for f, ox, s, turn in men:
+            A.line([((ox - 22) * k, (h - 9) * k), ((ox + 22) * k, (h - 9) * k)], .8)
+            for x, y in man(A, f, ox * k, (h - 10) * k, s * k, turn): B.arc(x, y, 1.1, t=1.3)                    # the markers on him
+        save(name, frame(W, H, k) + A.out(c, .8) + B.out(dots, .7) + E.out(c, .6), w, h, 64)
+    r = m['run']
+    for i in range(RUN): shot('RQZR%02d' % i, 70, 116, 1.8, [(r[int(i * len(r) / RUN)], 35, 46, 25)])
+    at = lambda n, i: m[n][min(int(i * len(m[n]) / SHOW), len(m[n]) - 1)]
+    for i in range(SHOW): shot('RQZK%02d' % i, 232, 116, 1.5, [(at('combo', i), 44, 44, 20), (at('sidek', (i + 8) % SHOW), 116, 44, 40), (at('upper', (i + 16) % SHOW), 188, 44, 200)])
 
 def letters(L, text, x, y, h):
     """the title's thin letters, bent into tube"""
@@ -193,5 +254,7 @@ def main(rooms):
     for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
     del DEFS[:]; surfaces(); signs({k: r[:2] for k, r in rooms.items()})
     for k, (name, colour, w, l, mid) in rooms.items(): mural(k, w, l, colour, mid)
+    screens('GREEN')
     open(os.path.join(HUB, 'Controls', 'TEXTURES.txt'), 'w').write("// Written by tools/classroom/neon.py: the training hall's surfaces, the floors' drawings and the signs, at their size in the map.\n" + '\n'.join(DEFS) + '\n')
+    open(os.path.join(HUB, 'Controls', 'ANIMDEFS.txt'), 'w').write('// Written by tools/classroom/neon.py: the companion\'s filmed moves on his stage\'s screens\ntexture RQYR00 range RQYR%02d tics 2\ntexture RQYK00 range RQYK%02d tics 3\n' % (RUN - 1, SHOW - 1))
     print(len(DEFS), 'pictures,', sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) >> 10, 'KB')

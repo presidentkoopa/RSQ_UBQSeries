@@ -31,7 +31,7 @@
 
 extend class RSQCO_Marine
 {
-	const HA_ROOMS = 20;            // classes.zs NR
+	const HA_ROOMS = 22;            // classes.zs NR
 	const HA_ROOM = 100;            // ...TAG_ROOM
 	const HA_DOOR = 200;            // ...TAG_DOOR
 	const HA_PLATE = 150;           // ...TAG_CALL
@@ -41,6 +41,7 @@ extend class RSQCO_Marine
 	const HA_R_DOWN = 13;
 	const HA_R_RANK = 14;
 	const HA_R_BOSS = 15;
+	const HA_R_RIP = 21;            // his own: he is with you there as anywhere, once its stage lets him go (stage.zs)
 	// the rooms that give you guns, a bit each (Enter: GunKit): THE WHEEL, HOLSTERS, GUNS, TWO HANDS (1 to 4), SLOW, DOWN, MONSTER TIERS,
 	// THE BOSS (12 to 15). Every other room takes yours as you come in and gives none back
 	const HA_ARMED = 0xF01E;
@@ -136,7 +137,7 @@ extend class RSQCO_Marine
 			Sector fl = level.Sectors[i];
 			for (int n = 0; n < fl.lines.Size(); n++) haSouth = min(haSouth, min(fl.lines[n].v1.p.y, fl.lines[n].v2.p.y));
 		}
-		if (haSouth < 1000000.0)
+		if (haSouth < 1000000.0 && haRoom != HA_R_RIP)
 		{
 			Sector one = level.PointInSector((HA_X, haSouth + HA_Y));
 			Sector two = level.PointInSector((HA_X2, haSouth + HA_Y));
@@ -237,7 +238,7 @@ extend class RSQCO_Marine
 	bool HallTick()
 	{
 		int k = HallRoom();
-		if (k < 0) return false;
+		if (k < 0 || k == HA_R_RIP) return false;
 		bool lead = haPlace && foe == null && !heDown && OnFloor();
 		Vector2 p = (HA_DOORX, haSouth + HA_IN);                // not in yet: in at the door
 		bool inside = HallIn();

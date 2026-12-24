@@ -1,0 +1,3 @@
+// Written by tools/classroom/neon.py: the companion's filmed moves on his stage's screens
+texture RQYR00 range RQYR17 tics 2
+texture RQYK00 range RQYK23 tics 3

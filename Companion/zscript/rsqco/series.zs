@@ -106,6 +106,7 @@ extend class RSQCO_Marine
 //   GetInt "staying"     1 told to stay, 0 coming along
 //   GetInt "fighting"    1 while he has a monster in his sights
 //   GetInt "health"      his health, 0 to 100
+//   GetInt "stage", "do", "busy", "fall", "orders", "bumps", "poses", "sent"    for a room that teaches him: stage.zs
 //   GetInt "outfit"      the outfit he wears (0 his own; gen_outfits.zs)
 //   GetInt "is"          objectArg = an actor: 1 when it is him or a piece of his body (so a mod can leave him alone), 0 not
 //   GetString "at"       "x y z", where he stands; "" when he is not in the map
@@ -132,6 +133,15 @@ class RSQCO_Service : Service
 			return (p != null && p.boss == m) ? 1 : 0;
 		}
 		if (m == null) return -1;
+		// (stage.zs: a room that has him on its stage)
+		if (request == "stage") { m.stOn = Actor(objectArg); return (m.StageThere()) ? 1 : 0; }
+		if (request == "do") return m.StageDo(stringArg, intArg != 0);
+		if (request == "busy") return (m.body != null && m.body.shotOn) ? 1 : 0;
+		if (request == "fall") { m.StageFall(); return m.isDown ? 1 : 0; }
+		if (request == "orders") return m.nOrder;
+		if (request == "bumps") return m.nBump;
+		if (request == "poses") return m.nPose;
+		if (request == "sent") return (m.sent) ? 1 : 0;
 		if (request == "down") return m.isDown ? 1 : 0;
 		if (request == "staying") return m.staying ? 1 : 0;
 		if (request == "fighting") return m.foe != null ? 1 : 0;
@@ -139,6 +149,9 @@ class RSQCO_Service : Service
 		if (request == "outfit") return m.body != null ? m.body.outfit : 0;
 		return -1;
 	}
+
+	// GetObject "who"    he himself (a room hangs its words on him)
+	override Object GetObject(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { if (request == "who") return Him(); return null; }
 
 	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{

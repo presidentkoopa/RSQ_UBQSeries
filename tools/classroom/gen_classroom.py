@@ -26,7 +26,7 @@ becomes a line. No nodes: the engine builds its own. UDMF, namespace zdoom.
 
 NUMBERS (classes.zs says the same). Room k: every floor sector tag 100+k; its exit door tag 200+k; a second door 300+k
 (GRENADES's gap in the wall, GRAPPLE's stairs). MapSpots: 100k+1 the teacher, +2 the lock, +3 +4 props."""
-import os, re, sys, struct, glob, shutil
+import math, os, re, sys, struct, glob, shutil
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import neon
@@ -170,6 +170,55 @@ def doorway(x, y, z, tag, wall, use=None, face="ODOORE01"):
     k = dict(use=use) if use else {}
     R(x - DOORW, y + 2, x + DOORW, y + GAP - 2, floor=z, ceil=z, ftex="0GRATA01", tag=tag, wall=wall, side=face, door=True, **k)
 
+# ---- A ROOM THAT IS NOT A BOX (owner 2026-12-24 17:23: "you can design something that isn't boxes if you feel like it"). Everything else in this map is rectangles on a grid; these sectors have
+# their own outline, and are joined to the grid where a rectangle's edge is one of LINK's
+POLY, PLINE, LINK = [], [], []     # sectors; lines (p, q, front, back, front side's extras, back side's extras, line's extras); (y, x0, x1, sector)
+def psec(floor, ceil, ftex, tag, pan=None): POLY.append(dict(floor=floor, ceil=ceil, ftex=ftex, tag=tag, pan=pan)); used.add(ftex); return len(POLY) - 1
+def loop(pts, front, back, tex):
+    """a step or a post standing in a sector: its outline, anticlockwise"""
+    used.add(tex)
+    for a, b in zip(pts, pts[1:] + pts[:1]): PLINE.append((a, b, front, back, 'texturebottom = "%s";' % tex, "", ""))
+def facet(p, q, sec, off, recess=None, tex=None, z=None, wscale=None, lid=0):
+    """a piece of the round wall from p to q; recess: something let into the middle of it, so many units wide, z its foot and its head"""
+    A = neo("A"); used.add(A); L = math.hypot(q[0] - p[0], q[1] - p[1]); at = lambda t, d=0: (p[0] + (q[0] - p[0]) * t - (q[1] - p[1]) / L * d, p[1] + (q[1] - p[1]) * t + (q[0] - p[0]) / L * d)
+    wall = lambda a, b, o: PLINE.append((a, b, sec, None, 'texturemiddle = "%s"; offsetx_mid = %.2f;' % (A, o), "", " dontpegbottom = true;"))
+    if not recess: wall(p, q, off); return off + L
+    used.add(tex); t0 = (1 - recess / L) / 2; a, b = at(t0), at(1 - t0); a2, b2 = at(t0, 2), at(1 - t0, 2)
+    n = psec(z[0], z[1], "RQYBLK", 0)
+    wall(p, a, off); wall(b, q, off + L * (1 - t0))
+    PLINE.append((a, b, sec, n, 'texturetop = "%s"; texturebottom = "%s"; offsetx_top = %.2f; offsetx_bottom = %.2f;' % (A, A, off + L * t0, off + L * t0), "", " dontpegtop = true; dontpegbottom = true;"))
+    for u, v, w in ((a, a2, 0), (a2, b2, 1), (b2, b, 0)):
+        PLINE.append((u, v, n, None, 'texturemiddle = "%s";%s' % (tex if w else "RQYBLK", (" scalex_mid = %.4f; scaley_mid = %.4f;" % (wscale, wscale)) if w and wscale else ""), "", (" id = %d;" % lid) if w and lid else ""))
+    return off + L
+def stage_room(k, y0, colour, nxt, R0=440, half=72):
+    """YOUR COMPANION: a motion capture stage, round, 880 across"""
+    CUR[0] = colour; d = int(math.sqrt(R0 * R0 - half * half)); cx, cy = DX, y0 + 8 + d; length = 16 + 2 * d; y1 = y0 + length
+    ROOMY[k] = (y0, length, 0); PLAN[k] = (BOARD[k][0], colour, 2 * R0, length, (R0, length // 2)); fl = "RQYM%02d" % k; pan = (cx - R0, y1, 2 * R0, length)
+    room_ = psec(0, CEIL, fl, 100 + k, pan)
+    for a, b in ((y0, y0 + 8), (y1 - 8, y1)): R(cx - half, a, cx + half, b, ftex=fl, tag=100 + k, pan=pan)
+    LINK.append((y0 + 8, cx - half, cx + half, room_)); LINK.append((y1 - 8, cx - half, cx + half, room_))
+    # the wall, clockwise from the way out's east side to the way in's, and from there up the west side. 15 pieces a side, by the angle from north
+    h = math.degrees(math.atan2(half, d)); st = (180 - 2 * h) / 15; pt = lambda a: (round(cx + R0 * math.sin(math.radians(a)), 2), round(cy + R0 * math.cos(math.radians(a)), 2))
+    ends = {h: (cx + half, y1 - 8), 180 - h: (cx + half, y0 + 8), 180 + h: (cx - half, y0 + 8), 360 - h: (cx - half, y1 - 8)}; P = lambda a: next((v for q, v in ends.items() if abs(q - a) < .01), None) or pt(a)
+    run = 0
+    for side in (0, 1):
+        big = {1: ("K", 232, "RQYK00", (36, 152), None, 0), 6: ("N", 224, "RQYN%02d" % k, (124, 180), None, 0)} if not side else {6: ("C", 224, "RQCTRL01", (30, 30 + 224 * CHART_H // CHART_W), CHART_W / 224., 0), 11: ("B", 232, "RQB%02d00" % k, (36, 152), 1024 / 232., 900 + k)}
+        base = h + 180 * side; off = 0.; i = 0
+        while i < 15:
+            if i in big: _, w, tex, z, ws, lid = big[i]; off = facet(P(base + st * i), P(base + st * (i + 3)), room_, off, w, tex, z, ws, lid); i += 3
+            else: off = facet(P(base + st * i), P(base + st * (i + 1)), room_, off, 70, "RQYR%02d" % run, (122, 238)); run += 1; i += 1
+    assert run == neon.RUN, run
+    ring = lambda x, y, r, n, a0=0: [(round(x + r * math.cos(math.radians(a0 + 360. * i / n)), 2), round(y + r * math.sin(math.radians(a0 + 360. * i / n)), 2)) for i in range(n)]
+    low = psec(6, CEIL, fl, 100 + k, pan); top = psec(12, CEIL, fl, 100 + k, pan)
+    loop(ring(cx, cy, 152, 32), room_, low, neo("S")); loop(ring(cx, cy, 128, 32), low, top, neo("S"))
+    for a in (62, 118, 152, 208, 242, 298):                                                                                      # the cameras' posts
+        q = psec(160, CEIL, "RQYBLK", 100 + k); loop(ring(cx + 352 * math.sin(math.radians(a)), cy + 352 * math.cos(math.radians(a)), 7, 4, 45 - a), room_, q, neo("P"))
+    for a in (45, 135, 225, 315): light(int(cx + 400 * math.sin(math.radians(a))), int(cy + 400 * math.cos(math.radians(a))), 104, TIER[colour][1], 160)
+    T(cx, cy, tid=100 * k + 1); T(cx, cy - 236, tid=100 * k + 7, angle=90); T(cx + 226, cy - 62, tid=100 * k + 3)
+    for jx in (cx - DOORW - 8, cx + DOORW): R(jx, y1, jx + 8, y1 + 2, floor=0, ceil=136, light=255, wall=ctex(nxt), side=WALL)
+    doorway(cx, y1, 0, 200 + k, WALL, face=neo("D", nxt))
+    return tunnel(cx, y1 + GAP, 0, nxt)
+
 def crate(x, y, zb, tag):
     """a 64 x 64 x 64 crate on the map's 64 grid (so its top lines up): OCRATA01 at half size on every face"""
     x -= x % 64; y -= y % 64
@@ -197,6 +246,9 @@ BOARD = {
     20: ("YOUR BODY", "CYAN", "THIS IS YOU. STAND ON THE MARK",
          ["LOOK DOWN AT YOURSELF", "STAND UP STRAIGHT, HANDS FLAT ON YOUR CHEST: IT FITS ITSELF TO YOU", "SQUEEZE GRIP. PULL THE TRIGGER. THEN BOTH",
           "PUT A HAND ON THE MIRROR", "THE FINGER: GRIP, PALM TO YOUR OWN FACE", "KICK: RIGHT STICK DOWN"]),
+    21: ("YOUR COMPANION", "GREEN", "EVERY MOVE HE MAKES WAS FILMED ON A REAL PERSON. HE OBEYS YOUR EMPTY HANDS",
+         ["WATCH HIM WORK", "STAY: A FIST UP IN FRONT OF YOUR EYES. HOLD IT THERE", "GO THERE: ARM OUT, MAKE A FIST, POINT IT AT THE RING ON THE FLOOR. HOLD IT",
+          "COME HERE: REACH OUT, MAKE A FIST, PULL IT IN TO YOUR CHEST", "FIST BUMP: UP CLOSE, HOLD YOUR FIST OUT TO HIM, THEN TOUCH HIS", "HE IS DOWN: GO TO HIM, PRESS A"]),
     0: ("THE DOOR", "COMMON", "YOU START WITH YOUR FISTS. A WORKS ON BOTH TOO",
         ["PUT YOUR FIST ON THE RED BUTTON", "PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
     1: ("THE WHEEL", "FIREBLU", "HOLD RIGHT GRIP, CLICK THE RIGHT STICK: THE WHEEL OPENS",
@@ -214,8 +266,6 @@ BOARD = {
     5: ("HANDS", "GRAY", "EMPTY HANDS ARE FISTS. A LANDED PUNCH STUNS IT FOR A BEAT",
         ["JAB: STRAIGHT AT IT", "HOOK: ACROSS IT, FROM THE SIDE", "UPPERCUT: UPWARD INTO IT",
          "GROUND POUND: BOTH HANDS DOWN PAST YOUR HIPS, HARD, TOGETHER", "CLEAR OUT: BOTH HANDS TIPPED UP, THRUST THEM FORWARD TOGETHER"]),
-    6: ("HADOUKEN", "BLUE", "IT THROWS A SLOW SHOT AT YOU",
-        ["PUNCH THE SHOT: IT FLIES BACK", "THEN ITS BULLETS: IT COUNTS 3, 2, 1. PUNCH ACROSS YOUR CHEST AS THEY REACH YOU"]),
     7: ("SHIELDSAW", "BLACK", "THE SHIELD IS IN YOUR OFF HAND",
         ["BLOCK: HOLD ITS FACE BETWEEN YOU AND THE SHOT", "BASH: SHOVE ITS FACE INTO THE MONSTER", "HOLD THE OFF TRIGGER, POINT IT AT THE MONSTER: A RING",
          "HOLD THE OFF TRIGGER, SWING, LET GO: THE DISC FLIES", "HIT THE MONSTER WITH THE DISC",
@@ -229,13 +279,14 @@ BOARD = {
          ["MAIN HAND TO THE FRONT OF YOUR BELT, MAIN HAND SIDE, PRESS A. PULL THE RING, SWING, LET GO", "LAND ONE BEHIND THE WALL, AT THE RED LOCK",
           "PIN STILL IN: HOLD GRIP, PULL THE TRIGGER OF THE GRENADE HAND: THE NEXT TYPE", "PIN WITH YOUR TEETH: GRENADE TO YOUR MOUTH, HOLD ITS TRIGGER"]),
     # FLASHLIGHT AND FLARE (owner 2026-12-15 08:02: "save grenades until this grenade room, then after it we have the
-    # Flashlight and Flare room"): RSQ FnF's own moves, worded from its README and the Tactical Rig's (the flashlight clip
+    # Flashlight and Flare room"): RSQ FnF's own moves, worded from its README and the RSQ Avatar's (the flashlight clip
     # on the chest toward the off hand, the Flare holster on the off hand's hip)
-    # (with the Tactical Rig, which HOLSTERS already needs, both hang at the off hip: the flare in its holster, the
+    # (with the RSQ Avatar, which HOLSTERS already needs, both hang at the off hip: the flare in its holster, the
     # flashlight's clip behind it; rig 12-15: the chest clip of FnF's own README is not used then)
-    19: ("FLASHLIGHT AND FLARE", "WHITE", "BOTH HANG AT YOUR OFF HIP: THE FLARE, AND THE FLASHLIGHT BEHIND IT. THE OFF HAND TAKES THEM",
-         ["FLASHLIGHT: OFF HAND BEHIND YOUR OFF HIP, SQUEEZE GRIP. ITS TRIGGER SWITCHES IT", "PUT IT BACK: OFF HAND THERE AGAIN, SQUEEZE GRIP",
-          "FLARE: OFF HAND AT YOUR OFF HIP, SQUEEZE GRIP. PULL THE OFF TRIGGER: IT LIGHTS", "THROW IT: HOLD THE OFF TRIGGER, SWING, LET GO"]),
+    # (2026-12-24: FnF's defaults since 12-18 are the light on the helmet, the off grip twice, and the flare gun in the pocket: the board had still the clip and the hand flare)
+    19: ("FLASHLIGHT AND FLARE", "WHITE", "THE LIGHT IS ON YOUR HELMET. THE FLARE GUN HANGS AT YOUR OFF HIP",
+         ["FLASHLIGHT ON: SQUEEZE THE OFF HAND'S GRIP TWICE, FAST", "TWICE AGAIN: OFF",
+          "FLARE GUN: OFF HAND AT YOUR OFF HIP, SQUEEZE GRIP", "FIRE IT: PULL THE OFF TRIGGER. GRIP AT THE HIP AGAIN PUTS IT AWAY"]),
     11: ("GRAPPLE", "GREEN", "THE DOOR IS UP ON THE LEDGE",
          ["AIM AT THE MONSTER, CLICK THE RIGHT STICK: YOU FLY TO IT AND KICK", "CHAIN: JUMP IN THE AIR AFTER THE KICK, THEN HOOK THE OTHER MONSTER",
           "GROUND POUND WHILE IN THE AIR: SWING BOTH HANDS DOWN HARD",
@@ -256,10 +307,10 @@ BOARD = {
            "KILL THE BOSS: EACH LIFE LOST, IT CANNOT BE HURT FOR 5 S AND UP TO 2 THRALLS COME BACK"]),
     16: ("HEADLOCK", "GRAY", "YOUR OFF HAND CAN TAKE HOLD OF A MONSTER",
          ["OFF HAND ON THE MONSTER, SQUEEZE AND HOLD THE OFF GRIP", "HOLDING IT, PUNCH IT 3 TIMES: THE THIRD SENDS IT FLYING",
-          "TAKE IT AGAIN, SWING YOUR OFF ARM, LET GO OF THE GRIP: THROWN", "HUMAN SHIELD: TAKE IT AND KEEP HOLDING FOR 4 SECONDS",
-          "WALL SPLAT: PUNCH THE ONE BY THE WALL INTO THE WALL", "GUARD: BOTH FISTS UP AT YOUR FACE"]),
+          "TAKE IT AGAIN, SWING YOUR OFF ARM, LET GO OF THE GRIP: THROWN",
+          "WALL SPLAT: PUNCH THE ONE BY THE WALL INTO THE WALL"]),
     # (owner 2026-12-15 11:44: "can we note that smoking slow mo is different than regular slow mo, more advantageous, and
-    # don't we get unlimited mags or something else?": the window's own parts, Tactical Rig smoke80.zs: no reloads, damage
+    # don't we get unlimited mags or something else?": the window's own parts, RSQ Avatar smoke80.zs: no reloads, damage
     # taken x0.25, your hits x1.5, 15 s)
     17: ("SMOKE BREAK", "FIREBLU", "A SMOKE IS MORE THAN SLOW MO. FOR ITS 15 S: NO RELOADS, YOU TAKE A QUARTER OF THE DAMAGE, YOUR HITS LAND x1.5",
          ["MAIN HAND AT THE POCKET ON YOUR CHEST STRAP, OFF HAND'S SIDE: SQUEEZE GRIP", "CIGARETTE TO YOUR LIPS, PRESS A",
@@ -291,11 +342,13 @@ def build():
     # ---- 20 YOUR BODY (Cyan), THE FIRST ROOM (owner 2026-12-24 16:51: "you need a room of your own it has to be the first fuckin room"): a mirror as big as a wall (the engine's own, line
     # special 182: hw_portal.cpp), a mark on the floor to stand on, a zombie to be rude to. What clears it is seen by RSQ Avatar (its RSQAV_BodyService) and the controllers
     k = 20; y0 = y
-    y = room(k, y0, 480, "CYAN", "COMMON", WALL, x0=-384, nb=(-376, -136), mid=(374, 372))
+    y = room(k, y0, 480, "CYAN", "GREEN", WALL, x0=-384, nb=(-376, -136), mid=(374, 372))
     R(-116, y0 + 480, 96, y0 + 482, floor=0, ceil=168, light=255, wall="RQYBLK", side=WALL, mirror=True, lid=970)
     for mx in (-122, 96): R(mx, y0 + 480, mx + 6, y0 + 482, floor=0, ceil=174, light=255, wall=ctex("CYAN"), side=WALL)
     T(-10, y0 + 190, ttype=1, angle=90)
     pad(-270, y0 + 350, "0TECHB07", half=32, tag=100 + k); T(-270, y0 + 350, tid=100 * k + 1)
+    # ---- 21 YOUR COMPANION (Green), after YOUR BODY (owner 2026-12-24 17:23: "his room should be after yours, it can be larger if it needs to be"): RSQ Companion's own
+    y = stage_room(21, y, "GREEN", "COMMON")
     # ---- 0 THE DOOR (Common): fists only; a door with no switch: a hand lifts it (RSQ Melee), Use opens it
     k = 0; y0 = y
     y = room(k, y0, 384, "COMMON", "BROWN", WALL, mid=(256, 0), door_use=dict(special=12, args=(0, 16, 150)))   # Door_Raise, arg 0: an ordinary door
@@ -307,7 +360,7 @@ def build():
     R(45, y0 + 384, 59, y0 + 386, floor=35, ceil=49, light=255, wall="0WRNGA01", side=WALL)
     R(47, y0 + 384, 57, y0 + 386, floor=37, ceil=47, light=255, wall="OSWTCHB1", side=WALL, wscale=3.2, lid=950)
     T(-120, y0 + 300, tid=1)
-    # ---- 2 HOLSTERS (Brown), before THE WHEEL (owner 2026-12-15 02:58: holstering before the Wheel assigns a holster): Tactical Rig. The figure on the pad; holster with the main hand, draw with the off hand
+    # ---- 2 HOLSTERS (Brown), before THE WHEEL (owner 2026-12-15 02:58: holstering before the Wheel assigns a holster): RSQ Avatar. The figure on the pad; holster with the main hand, draw with the off hand
     k = 2; y0 = y
     y = room(k, y0, 448, "BROWN", "FIREBLU", WALL, mid=(256, 250))
     pad(0, y0 + 250, "0HEXAA08", half=48, tag=100 + k); T(0, y0 + 250, tid=100 * k + 7, angle=90)
@@ -336,18 +389,13 @@ def build():
     pad(0, y0 + 300, "0TECHB07", zb=8, tag=100 + k); T(0, y0 + 300, tid=100 * k + 1)
     # ---- 16 HEADLOCK (Gray), standing here after HANDS: the off grip takes the teacher; the combo; the throw
     k = 16; y0 = y
-    y = room(k, y0, 512, "GRAY", "BLUE", WALL, mid=(256, 280))
+    y = room(k, y0, 512, "GRAY", "BLACK", WALL, mid=(256, 280))
     drawn(k, -158, y0 + 280 - 158, 158, y0 + 280 + 158, floor=8, side=neo("S"))                                  # the ring: a step up, a post at each corner
     for px in (-146, 146):
         for py in (-146, 146): R(px - 5, y0 + 280 + py - 5, px + 5, y0 + 280 + py + 5, floor=56, ftex="RQYBLK", side=neo("P", "RED" if px * py > 0 else "BLUE"), tag=100 + k, post=True)
     pad(0, y0 + 280, "0TECHB07", zb=8, tag=100 + k); T(0, y0 + 280, tid=100 * k + 1)
     pad(-196, y0 + 250, "0TECHB02", half=32, tag=100 + k); T(-196, y0 + 250, tid=100 * k + 3)
-    # ---- 6 SWAT (Blue): a mound at the far end, a lane to you (the lock is gone: swatting the shot is the whole ask)
-    k = 6; y0 = y
-    y = room(k, y0, 640, "BLUE", "BLACK", WALL)
-    R(-32, y0, -16, y0 + 400, ftex="0WRNGA01", tag=100 + k); R(96, y0, 112, y0 + 400, ftex="0WRNGA01", tag=100 + k)
-    R(-56, y0 + 400, 136, y0 + 528, floor=32, ftex="0TECHB06", tag=100 + k, side=WALL, light=224)
-    T(40, y0 + 464, tid=100 * k + 1, z=32)
+    # (6 HADOUKEN stood here until 2026-12-24: no fist sends a shot back any more, RSQ Melee as it is inside RSQ Avatar)
     # ---- 7 SHIELDSAW (Black): the lock takes only the thrown disc
     k = 7; y0 = y
     y = room(k, y0, 576, "BLACK", "WHITE", WALL, mid=(256, 330))
@@ -649,6 +697,10 @@ def udmf():
             # a south edge (axis y, d -1) runs west; a north edge east
             if axis == "x": p, q = ((fixed, lo), (fixed, hi)) if d == 1 else ((fixed, hi), (fixed, lo))
             else: p, q = ((hi, fixed), (lo, fixed)) if d == -1 else ((lo, fixed), (hi, fixed))
+            link = next((g[3] for g in LINK if b < 0 and axis == "y" and g[0] == fixed and g[1] <= lo and hi <= g[2]), None)
+            if link is not None:
+                S.append('sidedef { sector = %d; }' % sec[a]); S.append('sidedef { sector = %d; }' % (len(live) + link))
+                L.append("linedef { v1 = %d; v2 = %d; sidefront = %d; sideback = %d; twosided = true; }" % (v(*p), v(*q), len(S) - 2, len(S) - 1)); continue
             S.append(sidedef(a, b)); sf = len(S) - 1
             props = "v1 = %d; v2 = %d; sidefront = %d;" % (v(*p), v(*q), sf)
             if b < 0 and rects[a].get("mirror"): props += " special = 182; id = %d; blocking = true;" % rects[a]["lid"]
@@ -669,13 +721,20 @@ def udmf():
                 # a neon wall is one picture from the dark down to the floor: a hole in it does not move the rest of it
                 if not (ra.get("door") or rb.get("door") or ra.get("post") or rb.get("post")) and any(re.match(r"RQY..A$", q["side"]) for q in (ra, rb)): props += " dontpegtop = true; dontpegbottom = true;"
             L.append("linedef { %s }" % props)
+    for p, q, f, b, fx, bx, lx in PLINE:
+        S.append('sidedef { sector = %d; %s }' % (len(live) + f, fx)); n = len(S) - 1
+        if b is not None: S.append('sidedef { sector = %d; %s }' % (len(live) + b, bx))
+        L.append("linedef { v1 = %d; v2 = %d; sidefront = %d;%s%s }" % (v(*p), v(*q), n, (" sideback = %d; twosided = true;" % (n + 1)) if b is not None else " blocking = true;", lx))
     out = ['namespace = "zdoom";']
-    out += ["vertex { x = %d.0; y = %d.0; }" % p for p in V]
+    out += ["vertex { x = %.2f; y = %.2f; }" % p for p in V]
     out += L + S
     for n in live:
         r = rects[n]
         out.append('sector { heightfloor = %d; heightceiling = %d; texturefloor = "%s"; textureceiling = "%s"; lightlevel = %d;%s }' % (
             r["floor"], r["ceil"], r["ftex"], r["ctex"], r["light"], ((" id = %d;" % r["tag"]) if r["tag"] else "") + ("") + ((" xscalefloor = %.4f; yscalefloor = %.4f;" % (128. / r["size"], 128. / r["size"])) if r.get("size") else "") + ((" xpanningfloor = %.1f; ypanningfloor = %.1f;" % (-r["pan"][0] % r["pan"][2], r["pan"][1] % r["pan"][3])) if r.get("pan") else "") + ((" xscalefloor = %.2f; yscalefloor = %.2f;" % (r["fscale"], r["fscale"])) if r.get("fscale") else "")))
+    for r in POLY:
+        x0, y1, w, h = r["pan"] or (0, 0, 0, 0)
+        out.append('sector { heightfloor = %d; heightceiling = %d; texturefloor = "%s"; textureceiling = "RQYBLK"; lightlevel = 255;%s%s }' % (r["floor"], r["ceil"], r["ftex"], (" id = %d;" % r["tag"]) if r["tag"] else "", " xpanningfloor = %.1f; ypanningfloor = %.1f;" % (-x0 % w, y1 % h) if r["pan"] else ""))
     for t in things:
         out.append("thing { x = %d.0; y = %d.0; height = %d.0; angle = %d; type = %d;%s skill1 = true; skill2 = true; skill3 = true; skill4 = true; skill5 = true; single = true; coop = true; dm = true; }" % (
             t["x"], t["y"], t["z"], t["angle"], t["type"], ((" id = %d;" % t["tid"]) if t["tid"] else "") + ((" arg0 = %d; arg1 = %d; arg2 = %d; arg3 = %d;" % t["args"]) if t.get("args") else "")))

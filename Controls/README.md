@@ -6,7 +6,7 @@ The series' buttons and its How To Play. RSQ_Controls.pk3 is the pk3 that sets t
 **RSQoopaControls**, the owner's controller layout, once when it first loads, and any time from Radiant Silvergun
 Options, where the same row switches back to **your own controls** (saved the moment you switched away from them).
 It also carries the series' one How To Play page, "HOW TO RIP AND TEAR": core moves only, five tabs (CONTROLS,
-BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: twenty rooms, each taught by one of the colored monsters, each
+BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: twenty-one rooms, each taught by one of the colored monsters, each
 opened by making that room's move.
 
 <a name="how-to-play"></a>
@@ -25,11 +25,11 @@ opened by making that room's move.
 | Press Controls while it says My Own (Options > Radiant Silvergun Options, right under How To Play), then Yes | Your own binds of every key the layout uses (press and double press), your crouch setting and your hand are saved, then every button is set to RSQ Controls, right-handed, and natural crouch is turned on. No other key changes. The row now says RSQ Controls (Right Hand) | |
 | Press Controls while it says RSQ Controls (Right Hand), then Yes | The same layout, left-handed: the engine's control scheme goes to left-handed, which swaps the hands, so the main hand is the left one, the modifier is the left grip and X / Y are the main hand's buttons. The row says RSQ Controls (Left Hand). How To Play and the Tutorial's boards and wall chart follow the hand that is on | |
 | Press Controls while it says RSQ Controls (Left Hand), then Yes | You switch back to your own controls: every saved bind, double bind and setting is written back exactly as it was (a key that was empty is emptied), your hand too. The row says My Own. With nothing of your own saved it goes back to Right Hand. Your own set is saved only when you leave it, never over it with RSQ Controls | Your own controls saved once (else the row steps between the two hands) |
-| Pick SHOW ME under a body move on How To Play | Every menu closes and RSQ Tactical Rig's ghost hand does that move once on your body | RSQ Tactical Rig, on, in a game, in VR |
+| Pick SHOW ME under a body move on How To Play | Every menu closes and RSQ Avatar's ghost hand does that move once on your body | RSQ Avatar, on, in a game, in VR |
 | Start a new game | About 5 seconds into the first map, one line: "HOW TO PLAY: OPTIONS > RADIANT SILVERGUN OPTIONS", once that game | |
 | Open How To Play and press Left on the CONTROLS tab | The TUTORIAL tab: one row, PLAY THE TUTORIAL. Select asks yes / no; Yes starts the Tutorial (the map RSQCLASS) | |
 | Press Go to Tutorial (Options > Radiant Silvergun Options, the first row, in gold), then Yes | The Tutorial starts (from the title screen or a game: the game you are in is left) | |
-| Type `map RSQCLASS` in the console | The Tutorial starts: twenty rooms (THE DOOR, HOLSTERS, THE WHEEL, GUNS, TWO HANDS, HANDS, HEADLOCK, HADOUKEN, SHIELDSAW, SABER, THE FORCE, REACH, GRENADES, FLASHLIGHT AND FLARE, GRAPPLE, SLOW, DOWN, MONSTER TIERS, THE BOSS, SMOKE BREAK). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
+| Type `map RSQCLASS` in the console | The Tutorial starts: twenty-one rooms (YOUR BODY, YOUR COMPANION, THE DOOR, HOLSTERS, THE WHEEL, GUNS, TWO HANDS, HANDS, HEADLOCK, SHIELDSAW, SABER, THE FORCE, REACH, GRENADES, FLASHLIGHT AND FLARE, GRAPPLE, SLOW, DOWN, MONSTER TIERS, THE BOSS, SMOKE BREAK). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
 | Start the Tutorial without a room's mod | That room is open from the start, its teacher says NOT LOADED | |
 
 ## Keys
@@ -68,11 +68,11 @@ Its three rows sit first in Options > Radiant Silvergun Options, put there by th
 |---|---|
 | Every series mod | Its core moves are rows on HANDS or ARCADE (design/controls/F1_CORE.md), shown when the mod is loaded (a class of its own is there). Everything else stays in its README and options page |
 | RSQ Score | The page uses Score's fonts and colors when Score is loaded, the engine's own otherwise |
-| RSQ Tactical Rig | SHOW ME and SHOW ON MY BODY rows, asked of its `RSQTR_RigService` by name ("ghost.demo", "mirror.show") |
+| RSQ Avatar | SHOW ME and SHOW ON MY BODY rows, asked of its `RSQTR_RigService` by name ("ghost.demo", "mirror.show") |
 | RSQ VisualRewards | The new-game line is its toast (`RSQVR_Service` "toast"); without it, a plain print |
-| The whole series, in the Tutorial | Each room asks its mod by name: Visual Rewards (the teachers' words), Glow In The Dark (the room's glow, flares, waves), RSQ Monsters (the teachers' colors), RSQ Melee (punches, shots sent back), RSQ SlowMo, RSQ Distance Grab, RSQ Grenade, RSQ Grapple. Without one, that part is left out |
+| The whole series, in the Tutorial | Each room asks its mod by name: Visual Rewards (the teachers' words), Glow In The Dark (the room's glow, flares, waves), RSQ Monsters (the teachers' colors), RSQ Melee (punches; it is inside RSQ Avatar), RSQ SlowMo, RSQ Distance Grab, RSQ Grenade, RSQ Grapple. Without one, that part is left out |
 | Brutal Doom | The Tutorial's teachers are Brutal Doom's monsters (found by class name) |
-| RSQ SlowMo, RSQ Grapple, RSQ Wheel, RSQ ShieldSaw, RSQ Tactical Rig, RSQ Glow In The Dark | RSQoopaControls binds their keys (`rsqsm_toggle`, `rsqsm_dodge`, `+rsqgr_hook`, `+wr_wheel`, `ssq_draw`, `rsqtr_recenter`, `netevent rsqgd_randomize`) |
+| RSQ SlowMo, RSQ Grapple, RSQ Wheel, RSQ ShieldSaw, RSQ Avatar, RSQ Glow In The Dark | RSQoopaControls binds their keys (`rsqsm_toggle`, `rsqsm_dodge`, `+rsqgr_hook`, `+wr_wheel`, `ssq_draw`, `rsqtr_recenter`, `netevent rsqgd_randomize`) |
 | Brutal Doom, BD22 VR Reloaded, Gun Bonsai | RSQoopaControls binds their keys too (`+user1`, `+zoom`, `+reload`, `+user3`, `brutaltaunt`; `netevent bonsai-show-info`) |
 | A series pk3 built before 2026-11-27 | It still carries its own older How To Play. When that one opens, it hands over to this one, the newest |
 
