@@ -304,7 +304,7 @@ extend class RSQCO_Marine
 		if (BnOff(mo) > 60.0) s += 15.0;
 		s += 15.0 * clamp((1024.0 - far) / 768.0, 0.0, 1.0);
 		if (mo == bnHurtBy && now <= bnHurtTic + BN_AVENGE) s += 30.0;
-		s += PeWorth(mo) + LrWorth(mo) + DrWorth(mo);                                  // (who he is: people.zs; what hurts you most: learn.zs)
+		s += PeWorth(mo) + LrWorth(mo) + DrWorth(mo) + MateWorth(mo);                                  // (who he is: people.zs; what hurts you most: learn.zs)
 		// yours: he keeps off it, less so as it gets worse. A tough one you are on he helps with (his own share of it: Spares)
 		double keepOff = band == 0 ? 60.0 : band == 1 ? 40.0 : band == 2 ? 10.0 : 0.0;
 		if (mo.SpawnHealth() >= 300 && band >= 1) keepOff *= 0.4;
@@ -397,6 +397,7 @@ extend class RSQCO_Marine
 	}
 	private bool BnMoveTick(int m)
 	{
+		if (mate > 0 && (m == 1 || m == 8)) return false;                       // (a gift and a headlock are Rip's: mates.zs)
 		switch (m)
 		{
 		case 0: return BashTick();

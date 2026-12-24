@@ -48,7 +48,7 @@ extend class RSQCO_Marine
 		heDown = false;
 		youDown = false;
 		let sv = HeAsk();
-		if (sv != null && leader != null && leader.player != null)
+		if (mate == 0 && sv != null && leader != null && leader.player != null)
 		{
 			if (cvRevive == null) cvRevive = CVar.FindCVar("rsqco_revive");
 			youDown = sv.GetInt("down", "", leader.PlayerNumber(), 0, null) == 1;

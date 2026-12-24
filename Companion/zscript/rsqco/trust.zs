@@ -82,7 +82,7 @@ extend class RSQCO_Marine
 
 	void Trusted(int by, String why)
 	{
-		if (leader == null || by == 0) return;
+		if (leader == null || by == 0 || mate > 0) return;
 		if (!trRead) TrustTick();
 		int before = trust;
 		trust = clamp(trust + by, 0, 100);

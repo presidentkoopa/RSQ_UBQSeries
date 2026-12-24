@@ -99,3 +99,7 @@ server float rsqco_n_lampx = 2.4;      // Lamp Forward
 server float rsqco_n_lampy = 4.9;      // Lamp Left
 server float rsqco_n_lampz = 6.8;      // Lamp Up
 server float rsqco_n_stepvol = 1.0;    // Footstep Volume
+server bool rsqco_mapmind = true;  // Remembers The Map: lost, he shows you a door you have not opened (mapmind.zs)
+server bool rsqco_secrets = true;  // Hints At Secrets: ...or, seldom, the wall of a secret not found
+server bool rsqco_director = true; // Highs And Lows: he alone, by how hard it is going (director.zs)
+server int rsqco_squad = 1;        // Squad Size: 1 Rip, 2 or 3 with one or two more (mates.zs)

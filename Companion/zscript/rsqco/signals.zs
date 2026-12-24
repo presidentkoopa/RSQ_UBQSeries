@@ -152,10 +152,10 @@ extend class RSQCO_Marine
 		SgReloads();
 		SgSeen();
 		SgEyes();
-		SgAfter();
+		if (mate == 0) SgAfter();
 		SgBig();
 		SgResting();
-		SgRetreatTick();
+		if (mate == 0) SgRetreatTick();
 	}
 
 	// ------------------------------------------------------------------------------------------------ his head goes first

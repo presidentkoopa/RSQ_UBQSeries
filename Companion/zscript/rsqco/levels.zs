@@ -71,7 +71,7 @@ extend class RSQCO_Marine
 
 	bool LevelsOn()
 	{
-		if (leader == null || leader.player == null) return false;
+		if (leader == null || leader.player == null || mate > 0) return false;      // (mates.zs)
 		if (cvLevels == null) cvLevels = CVar.FindCVar("rsqco_levels");
 		if (cvLevels != null && !cvLevels.GetBool()) return false;
 		return LevelService() != null;      // (His Kills Are Yours on or off: see the head)

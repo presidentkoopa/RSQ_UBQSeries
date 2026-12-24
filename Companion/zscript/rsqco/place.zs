@@ -426,6 +426,7 @@ extend class RSQCO_Marine
 		}
 		else w += abs(w) * 0.25;                                        // he does not leave for a hair's difference
 		w -= crowd;
+		w += MatePlace(p);                                              // (another marine is there: mates.zs)
 		w += LrSide(aside);                                             // (the side you do not step to: learn.zs)
 		wsG[i] = w;
 		return true;

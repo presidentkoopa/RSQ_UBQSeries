@@ -74,6 +74,7 @@ extend class RSQCO_Marine
 		LP_BRIGHT = LP_DARK + 24;
 		LP_INNER = LP_OUTER - 8.0;
 		PeTune();                       // (who he is: people.zs)
+		MateTune();                     // (mates.zs)
 		DrTune();                       // (director.zs)
 	}
 }

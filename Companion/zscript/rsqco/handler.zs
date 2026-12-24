@@ -87,7 +87,7 @@ class RSQCO_Handler : EventHandler
 		if (n < 12) return;
 		int last = n - 1;
 		int from = max(0, n - 200);
-		int floorI = marine != null ? marine.at - tbase : 0;
+		int floorI = marine != null ? Hindmost() - tbase : 0;
 		for (int j = last - 8; j >= from; j--)
 		{
 			if (j < floorI) break;
@@ -144,21 +144,21 @@ class RSQCO_Handler : EventHandler
 	// hitscan or rail shot the player fires, he is not. (His own flag is put back every tic by the marine as well.)
 	override bool WorldHitscanPreFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader && !marine.DuelLive()) marine.bShootable = false;
+		PassAll(e.Thing, true);                 // (mates.zs)
 		return false;
 	}
 	override void WorldHitscanFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown && !marine.InHall();
+		PassAll(e.Thing, false);
 	}
 	override bool WorldRailgunPreFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader && !marine.DuelLive()) marine.bShootable = false;
+		PassAll(e.Thing, true);                 // (mates.zs)
 		return false;
 	}
 	override void WorldRailgunFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown && !marine.InHall();
+		PassAll(e.Thing, false);
 	}
 
 	// every missile as it is spawned, the newest 64: what the marine looks through for one that is coming at him (marine.zs Dodge)
@@ -189,8 +189,8 @@ class RSQCO_Handler : EventHandler
 	{
 		if (marine == null || e.Thing == null || e.DamageSource == null) return;
 		if (marine.duelOn && !marine.hunting && e.Thing == marine.leader && e.DamageSource.bIsMonster && !e.DamageSource.bFriendly) marine.DuelOver("a monster has hurt you");
-		if (e.Thing == marine.leader) marine.BnHurt(e.DamageSource, e.Damage);         // (brain.zs)
-		if (e.DamageSource == marine.leader && e.Inflictor != marine && e.Thing.bIsMonster) marine.HeHurt(e.Thing);
+		if (e.Thing == marine.leader) { marine.BnHurt(e.DamageSource, e.Damage); for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) mates[i].BnHurt(e.DamageSource, e.Damage); }         // (brain.zs)
+		if (e.DamageSource == marine.leader && !(e.Inflictor is "RSQCO_Marine") && e.Thing.bIsMonster) { marine.HeHurt(e.Thing); for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) mates[i].HeHurt(e.Thing); }
 	}
 
 	override void WorldLineActivated(WorldEvent e)
@@ -233,6 +233,7 @@ class RSQCO_Handler : EventHandler
 		while ((m = RSQCO_Marine(it.Next())) != null && n < 64)
 		{
 			n++;
+			if (m.mate > 0) { if (mates.Find(m) == mates.Size()) mates.Push(m); continue; }      // (one of the squad: mates.zs)
 			if (marine == null) marine = m;
 			else if (m != marine) m.Destroy();
 		}
@@ -299,12 +300,14 @@ class RSQCO_Handler : EventHandler
 		{
 			marine.Destroy();
 			marine = null;
+			MatesGone();
 		}
 		else
 		{
 			marine.leader = pmo;
 		}
 		if ((level.maptime % 35) == 3) Pockets(pmo);
+		if ((level.maptime % 35) == 7) Muster(pmo);                      // (mates.zs)
 
 		if (Debug() && level.maptime > 0 && (level.maptime % 350) == 0) Totals("STAT");
 	}
