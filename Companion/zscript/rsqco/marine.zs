@@ -1504,6 +1504,7 @@ class RSQCO_Marine : Actor
 		if (Mantling()) return;
 		if (OnFloor()) airJumps = 0;
 		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
+		if (ShoulderTick()) { lastPos = pos; return; }          // your hand is on his shoulder (shoulder.zs)
 		BatTick();                                              // his blade at a shot coming in, with RSQ Saber loaded (bat.zs)
 		Dodge();
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)

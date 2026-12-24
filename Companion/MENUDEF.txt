@@ -94,6 +94,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Weight", "rsqco_weight", "OnOff"
 	// tip: His boots on the floor and his landings are heard.
 	Option "His Footsteps", "rsqco_steps", "OnOff"
+	// tip: Put an empty hand on his shoulder and shut the grip: he stops, holds his fire and looks at you until you let go. A monster that hurts him breaks it off.
+	Option "Hand On His Shoulder", "rsqco_shoulder", "OnOff"
 	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
 	Option "Hand Orders", "rsqco_hands", "OnOff"
 	// tip: In the headset: when he goes down, both your controllers knock three times, so you know it with your back to him.
