@@ -139,8 +139,10 @@ class RSQAS_StageCard : EventHandler
 
 	void Place(PlayerPawn mo)
 	{
-		let run = RSQAS_Run.Load();
-		if (!run.valid || run.state != RSQAS_Run.PLAYING || !(run.Current() ~== level.MapName)) return;
+		// ROUTE-3, GOLD-2 (code read 2026-12-24): the route handler's own verdict on this map, not the card's (it read the card a second time, by the map's name alone)
+		let rh = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+		let run = rh ? rh.run : null;
+		if (!run || !run.valid || run.state != RSQAS_Run.PLAYING || !(run.Current() ~== level.MapName)) return;
 
 		double eye = mo.player ? mo.player.viewheight : 41.0;
 		double a = mo.angle;

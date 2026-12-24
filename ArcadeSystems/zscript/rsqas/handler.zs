@@ -496,6 +496,11 @@ class RSQAS_Handler : EventHandler
 	{
 		inRoom = IsRoom(level.MapName);
 		uPick = -1;
+		// ROUTE-3, GOLD-2 (code read 2026-12-24): IS THIS GAME ON THE ROUTE AT ALL? The card alone cannot say: an unfinished route's card names a map, and an ordinary
+		// game that came to the same map was taken over. A game is on the route from the break room on; a loaded one if it was when it was saved (RSQAS_Loaded.route)
+		let st = RSQAS_Loaded(StaticEventHandler.Find("RSQAS_Loaded"));
+		bool ours = inRoom || RSQAS_Ambush.Here() || (loaded ? run && run.valid : !st || st.route);
+		if (st) st.route = ours;
 		// A SAVED GAME brings its own run back: what was saved with it is what the run card says from now on (memcard.zs)
 		if (loaded && run && run.valid) run.Save();
 		run = RSQAS_Run.Load();
@@ -510,7 +515,7 @@ class RSQAS_Handler : EventHandler
 		if (!inRoom)
 		{
 			// a route map, and only that: the card says this map is being played (or was just left and is loaded again)
-			if (run.valid && (run.state == RSQAS_Run.PLAYING || run.state == RSQAS_Run.CLEARED) && run.Current() ~== level.MapName)
+			if (ours && run.valid && (run.state == RSQAS_Run.PLAYING || run.state == RSQAS_Run.CLEARED) && run.Current() ~== level.MapName)
 			{
 				String j = RoomFor(level.cluster);
 				level.NextMap = j;
@@ -772,6 +777,11 @@ class RSQAS_Handler : EventHandler
 // 2026-12-22, and as true of the autosave on entering it). The room is laid out again as if it had just been entered.
 class RSQAS_Loaded : StaticEventHandler
 {
+	// ROUTE-3, GOLD-2 (code read 2026-12-24): this game has been in the break room (RSQAS_Handler.Enter keeps it). Here, because this handler outlives the maps
+	// and is in no save. Every new game begins without it (the engine calls NewGame for a new game and for the title, never for a loaded one)
+	bool route;
+	override void NewGame() { route = false; }
+
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (!e.IsSaveGame) return;
