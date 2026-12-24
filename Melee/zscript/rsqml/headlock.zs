@@ -172,6 +172,7 @@ class RSQML_Headlock : StaticEventHandler
 		{
 			String own = ow.GetClassName();
 			if (own.MakeLower().IndexOf("ssq_") == 0) return false;
+			if (RSQML.BodyHand(ow) < 0) return false;      // it is loading a gun, or on its way to one
 		}
 		// 2026-12-12: an off hand on a door face is the door lift's grip (door.zs, moved here from Distance Grab, whose
 		// "near.dist" used to answer -2 for it)

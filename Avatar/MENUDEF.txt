@@ -103,6 +103,22 @@ OptionMenu "RSQTR_Options"
 	Option "Wipe Off Blood", "rsqav_wipe", "OnOff"
 	// tip: Your body breathes, flinches when hit, lands on its knees and leans as you strafe.
 	Option "Living Body", "rsqav_alive", "OnOff"
+	// tip: Empty hand. Grip, palm to your face: the finger, and they hate it. Fist held out: thumbs up. Point and pull: bang.
+	Option "Hand Signs", "rsqav_signs", "OnOff"
+	// tip: Brutal Doom's kick with your own leg. Jump and it hits harder, duck and you slide. Right stick down in RSQ Controls.
+	Option "Quick Kick", "rsqav_kick", "OnOff"
+	StaticText " "
+	StaticText "On Your Arms", "gold"
+	// tip: Berserk: glowing veins that beat with your heart.
+	Option "Berserk Veins", "rsqav_zerk", "OnOff"
+	// tip: Gun Bonsai levels a gun up: a white flash runs down that arm.
+	Option "Level-Up Sweep", "rsqav_sweep", "OnOff"
+	// tip: Under a quarter of your health your arms glitch, and then they tear.
+	Option "Near Death Glitch", "rsqav_dying", "OnOff"
+	// tip: Fire, lightning or acid on a gun (Gun Bonsai) creeps up the arm that holds it.
+	Option "Elements", "rsqav_elements", "OnOff"
+	// tip: Invulnerable: you turn to gold.
+	Option "Solid Gold", "rsqav_gold", "OnOff"
 	StaticText " "
 	StaticText "Holsters", "gold"
 	// tip: Guns hang on your body. Off: nothing is worn, and nothing of the holsters runs.

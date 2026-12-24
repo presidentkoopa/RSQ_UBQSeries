@@ -270,7 +270,7 @@ class RSQML_Shove : StaticEventHandler
 		let w = pmo.player ? pmo.player.ReadyWeapon : null;
 		if (!w) return false;
 		Name cn = w.GetClassName();
-		if (cn == 'Melee_Attacks' || cn == 'RSQ_Hands' || cn == 'Fist') return false;
+		if (cn == 'Melee_Attacks' || cn == 'RSQ_Hands' || cn == 'Fist' || RSQML.BodyHand(w) != 0) return false;
 		if (w.bMeleeWeapon || cn == 'DSweap' || cn == 'Chain_saw' || cn == 'RSQ_Off_BrutalAxe') return false;
 		return true;
 	}

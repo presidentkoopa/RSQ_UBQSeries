@@ -25,8 +25,9 @@ class RSQAV_Echo : Actor
 
 extend class RSQAV_Handler
 {
-	enum EGesture { GE_FINGERS, GE_TOUCH, GE_DRAW, GE_TUCK, GE_NOD, GE_LISTEN, GE_FAR, GE_WOUND, GE_WIPE, GE_ALIVE, GE_COUNT }
-	static const Name GE_SET[] = { 'rsqav_fingers', 'rsqav_touch', 'rsqav_quickdraw', 'rsqav_tuck', 'rsqav_nod', 'rsqav_listen', 'rsqav_far', 'rsqav_wound', 'rsqav_wipe', 'rsqav_alive' };
+	enum EGesture { GE_FINGERS, GE_TOUCH, GE_DRAW, GE_TUCK, GE_NOD, GE_LISTEN, GE_FAR, GE_WOUND, GE_WIPE, GE_ALIVE, GE_SIGNS, GE_ZERK, GE_SWEEP, GE_DYING, GE_ELEMENTS, GE_GOLD, GE_COUNT }
+	static const Name GE_SET[] = { 'rsqav_fingers', 'rsqav_touch', 'rsqav_quickdraw', 'rsqav_tuck', 'rsqav_nod', 'rsqav_listen', 'rsqav_far', 'rsqav_wound', 'rsqav_wipe', 'rsqav_alive',
+		'rsqav_signs', 'rsqav_zerk', 'rsqav_sweep', 'rsqav_dying', 'rsqav_elements', 'rsqav_gold' };
 	transient CVar geCv[GE_COUNT];
 	bool GeOn(int g)
 	{
@@ -49,6 +50,21 @@ extend class RSQAV_Handler
 		if (w == null || RSQAV_Own.OnlyAHand(w)) return true;
 		for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null && wristSrc[k].Bare(p, role)) return true;
 		return false;
+	}
+
+	// RSQ Melee is here, and on
+	transient bool geMlRead; transient CVar geMl;
+	private bool GeMelee() { if (!geMlRead) { geMlRead = true; geMl = CVar.FindCVar(/*keep*/'rsqml_on'); } return geMl && geMl.GetBool(); }
+
+	// what a weapon is, for a mod that punches (signs.zs RSQAV_RSQ_BareHands)
+	int HandKind(Weapon w)
+	{
+		if (!w || !playeringame[consoleplayer]) return 0;
+		let p = players[consoleplayer];
+		int role = w == p.ReadyWeapon ? 0 : w == p.OffhandWeapon ? 1 : -1;
+		if (role < 0) return 0;
+		for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null) { int hand = wristSrc[k].Punches(p, role); if (hand) return hand; }
+		return 0;
 	}
 
 	private void GeBuzz(PlayerPawn pmo, int role, double amp, int tics) { RSQTR_Buzzer.Start(pmo, role, amp, tics); }
@@ -84,10 +100,15 @@ extend class RSQAV_Handler
 			if (sp && !geSpread[r]) GeBuzz(pmo, r, 0.2, 2);
 			geSpread[r] = sp;
 			if (sp) for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null) wristSrc[k].Spread(p, r);
+			// swung: with RSQ Melee an empty hand is a fist, and closes by itself
+			if (geBare[r] && geFist[r] > 0 && !sp && GeMelee()) for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null) wristSrc[k].Clench(p, r);
 		}
+		Kick(p, pmo);
 		GeAlive(p, pmo);
 		GeChest(pmo, tracked);
-		if (!tracked) return;
+		Looks(p, pmo);
+		if (!tracked) { geSign[0] = 0; geSign[1] = 0; return; }
+		GeSigns(p, pmo);
 		GeWipe(pmo);
 		GeSenses(p, pmo);
 		GeNod(p, pmo);
@@ -97,6 +118,7 @@ extend class RSQAV_Handler
 	// a bare hand's pose (consts.zs HandPose): 0 spread, 1 at ease, 3 a fist, 4 pointing, 7 thumb and first finger together, as on a pistol's slide
 	private int GePose(PlayerInfo p, int role, int was)
 	{
+		if (geSign[role]) return geSign[role] == SG_BANG ? 4 : geSign[role];
 		if (geSpread[role]) return 0;
 		if (!GeOn(GE_FINGERS)) return was;
 		bool t = geTrig[role], g = geGrip[role];
@@ -215,6 +237,11 @@ extend class RSQAV_Handler
 	transient bool geUp[2], geRubs[2];   // at the ear or the brow; rubbing
 	private bool GeShows(PlayerInfo p, int role)
 	{
+		if (geBare[role] && geSign[role])                         // a sign is always this body's own hand
+		{
+			for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null) wristSrc[k].Borrow(p, role);
+			return true;
+		}
 		if (!geBare[role] || !(geSpread[role] || geUp[role] || geRubs[role] || (geOnChest[role] && geCalm > 0) || (geGrip[role] && GeOn(GE_FINGERS)))) return false;
 		bool shut = false;
 		for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null && wristSrc[k].Shut(p, role)) { shut = true; wristSrc[k].Borrow(p, role); }
@@ -506,7 +533,7 @@ extend class RSQAV_Handler
 		if (go.Length() > 40.0) go = (0, 0);
 		double run = go.Length();
 		// breath: fourteen a minute at rest, over thirty and deeper after a run or when badly hurt
-		double goal = clamp((run - 6.0) / 10.0, 0.0, 1.0);
+		double goal = max(clamp((run - 6.0) / 10.0, 0.0, 1.0), lkHard);
 		geTired += (max(goal, hurt >= 3 ? 0.6 : 0.0) - geTired) * (goal > geTired ? 0.012 : 0.004);
 		geBreath = (geBreath + 2.4 + 3.6 * geTired) % 360.0;
 		geSwell = (0.007 + 0.012 * geTired) * sin(geBreath);
@@ -529,6 +556,15 @@ extend class RSQAV_Handler
 	}
 	override void WorldThingDamaged(WorldEvent e)
 	{
+		// a punch of RSQ Melee's that landed: the set's own knuckles are told, the nearer hand's (blood on them, a flare under berserk)
+		if (e.Thing && e.Inflictor && e.DamageSource && playeringame[consoleplayer] && e.DamageSource == players[consoleplayer].mo && e.Thing != e.DamageSource && e.Inflictor.GetClassName() == /*keep*/'RSQ_GloveFist')
+		{
+			let me = players[consoleplayer].mo;
+			Vector3 h0 = HandNow(me, 0) - e.Inflictor.pos, h1 = HandNow(me, 1) - e.Inflictor.pos;
+			int r = h1.Length() < h0.Length() ? 1 : 0;
+			for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null) wristSrc[k].Landed(players[consoleplayer], r, e.Thing);
+			return;
+		}
 		if (e.Damage <= 0 || !e.Thing || !playeringame[consoleplayer] || e.Thing != players[consoleplayer].mo) return;
 		Actor by = e.Inflictor ? e.Inflictor : e.DamageSource;
 		if (!by || by == e.Thing) return;

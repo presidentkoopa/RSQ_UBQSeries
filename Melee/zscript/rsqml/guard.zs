@@ -126,11 +126,11 @@ class RSQML_Guard : StaticEventHandler
 		// another fist in the main hand, and in the off hand nothing, a fist or BD22 VR's free hand)
 		if (!p || !p.ReadyWeapon) return false;
 		String mn = p.ReadyWeapon.GetClassName();
-		if (!RSQML.IsGloveName(mn) && !(p.ReadyWeapon is "Fist") && !RSQML_Gloves.IsBDFistClass(p.ReadyWeapon.GetClass())) return false;
+		if (!RSQML.IsGloveName(mn) && !(p.ReadyWeapon is "Fist") && !RSQML_Gloves.IsBDFistClass(p.ReadyWeapon.GetClass()) && RSQML.BodyHand(p.ReadyWeapon) <= 0) return false;
 		let o = p.OffhandWeapon;
 		if (!o) return true;
 		String on = o.GetClassName();
-		return RSQML.IsGloveName(on) || o is "Fist" || on ~== "RSQ_Hands" || RSQML_Gloves.IsBDFistClass(o.GetClass());
+		return RSQML.IsGloveName(on) || o is "Fist" || on ~== "RSQ_Hands" || RSQML_Gloves.IsBDFistClass(o.GetClass()) || RSQML.BodyHand(o) > 0;
 	}
 
 	// THE GUARD FLASH (the owner's pick, 2026-11-02): where the blow is stopped -- between it and your face, 12 map

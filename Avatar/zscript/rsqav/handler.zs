@@ -64,6 +64,14 @@ class RSQAV_WristSource play
 	virtual void Borrow(PlayerInfo p, int role) { }
 	// asked each tic that hand is over a full holster: the set spreads its fingers
 	virtual void Spread(PlayerInfo p, int role) { }
+	// asked each tic an empty hand of the set's is swung, with RSQ Melee there: it closes
+	virtual void Clench(PlayerInfo p, int role) { }
+	// what this hand is to somebody who punches (RSQ Melee): 0 no hand of yours, 1 a fist that is a weapon, 2 an empty hand, -1 a hand that is busy with a gun
+	virtual int Punches(PlayerInfo p, int role) { return 0; }
+	// that punch landed on somebody
+	virtual void Landed(PlayerInfo p, int role, Actor who) { }
+	// the picture HeldHand names, with the two hand signs too (tools/signs.py: poses 8 and 9 of the hand): the frame of the first of them, or -1: it has none
+	virtual int SignHand(PlayerInfo p) { return -1; }
 }
 
 class RSQAV_Handler : EventHandler
@@ -402,7 +410,7 @@ class RSQAV_Handler : EventHandler
 		int ws = pi >= P_HOL_R ? RSQAV_Mounts.Look(body, lit, armored) : RSQAV_B.Sprite(body, pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
 		// (the enum has the right piece before the left one of every pair; the hands stay clean: they are other pictures in most packs)
-		if (pi < P_HOL_R && pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, pi <= P_HEAD ? GeLevel(2) : RSQAV_Skins.Of(1 - (pi & 1), hurt), armored, shine);
+		if (pi < P_HOL_R && pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, pi <= P_HEAD ? GeLevel(2) : RSQAV_Skins.Of(1 - (pi & 1), hurt), armored, shine, false, lkGold ? LK_GOLD : 0);
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
@@ -1069,6 +1077,7 @@ class RSQAV_Handler : EventHandler
 				ha = cy - sign * F(cvHY, 0.0);
 				hpi = cp + F(cvHP, 0.0);
 				hr = cr - sign * F(cvHR, 0.0);
+				if (geSign[role]) hpi -= SgKick(role);
 			}
 
 			Vector3 ax = RSQAV_M.AxX(ha, hpi);
@@ -1209,11 +1218,11 @@ class RSQAV_Handler : EventHandler
 			}
 			if (lay && own) RSQAV_ArmNow.ByPieces(p, body, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, an.frameF, RSQAV_Own.HandFrame(pose), an.plain ? keptPic : 'None', keptFrame);
 			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame, an.frameF);
-			if (lay && !own) RSQAV_Skins.Arm(an, hw, body, GeLevel(sd), armored, shine);
+			if (lay && !own) RSQAV_Skins.Arm(an, hw, body, GeLevel(sd), armored, shine, lkArm[role * 2 + 1]);
 			for (int k = 0; k < 2; k++)
 			{
 				let q = parts[k ? pFArm : pUArm];                        // (a steadied gun's arm wears its piece's picture)
-				if (q != null) RSQAV_Skins.Piece(q, body, GeLevel(sd), armored, shine, lay && own);
+				if (q != null) RSQAV_Skins.Piece(q, body, GeLevel(sd), armored, shine, lay && own, lkArm[role * 2 + k]);
 			}
 
 			// the hand it draws, where that has a picture of its own that can shine
@@ -1242,11 +1251,19 @@ class RSQAV_Handler : EventHandler
 				Place(pHand, handPos, ha, hpi, hr, handS, ps);
 				if (parts[pHand] != null)
 				{
-					parts[pHand].frame = RSQAV_Own.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose);
+					parts[pHand].frame = RSQAV_Own.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose > 7 && body != 0 ? 3 : pose);      // (Doomguy's own hand has no fingers)
+					if (heldPic == 'None') RSQAV_Skins.Piece(parts[pHand], body, 0, false, false, false, lkGold ? LK_GOLD : 0);
 					if (heldPic != 'None')
 					{
 						parts[pHand].sprite = Actor.GetSpriteIndex(heldPic);
 						parts[pHand].frame = heldFrame + clamp(pose, 0, 7);
+						if (pose > 7)
+						{
+							int at = -1;
+							for (int k = 0; k < wristSrc.Size() && at < 0; k++) if (wristSrc[k] != null) at = wristSrc[k].SignHand(p);
+							parts[pHand].frame = at >= 0 ? at + pose - 8 : heldFrame + 3;
+						}
+						RSQAV_Skins.Piece(parts[pHand], body, 0, false, false);
 					}
 					bool drawn = gun >= 0 || srcMode > 0 || (lay && steady);
 					if (drawn) parts[pHand].bOnlyVisibleInMirrors = true;
@@ -1307,16 +1324,23 @@ class RSQAV_Handler : EventHandler
 				double side2 = max(0.0, ho.x * ho.x + ho.y * ho.y - along * along);
 				ankle += fw * (sqrt(max(0.0, flat * flat - side2)) - along);
 			}
-			else if (ho.Length() > (la + lb) * 0.999) lgk = min(ho.Length() / ((la + lb) * 0.999), LEG_STRETCH);
+			double kick = 0;
+			if (kiKind != KI_NONE && sd == 0)
+			{
+				[ankle, kick] = KickFoot(ankle, hip, (la + lb) * 1.12);
+				ho = ankle - hip;
+			}
+			if (ho.Length() > (la + lb) * 0.999) lgk = min(ho.Length() / ((la + lb) * 0.999), LEG_STRETCH);
 			double fyaw = by + sign * 7.0;
 			Vector3 ff = (cos(fyaw), sin(fyaw), 0);
 			Vector3 hint = ff + fw * 0.25 + lf * (sign * 0.12);     // knees point where the feet point
+			if (kick > 0) { fyaw += RSQAV_M.Wrap(kiYaw - fyaw) * kick; hint += (0, 0, 1.4 * kick); }
 			leg[sd].Solve(hip, ankle, hint, s * lgk, 0);
 
 			hipAt[sd] = hip;
 			Place(pThigh, hip, leg[sd].upper.angle, leg[sd].upper.pitch, leg[sd].upper.roll, s, ps, lgk);
 			Place(pShin, leg[sd].mid, leg[sd].lower.angle, leg[sd].lower.pitch, leg[sd].lower.roll, s, ps, lgk);
-			Place(pFoot, leg[sd].end, fyaw, 0, 0, s, ps);
+			Place(pFoot, leg[sd].end, fyaw, -58.0 * kick, 0, s, ps);
 		}
 		Holsters(p, pmo, neck, by, s, ps, wantTorso, wantLegs);
 

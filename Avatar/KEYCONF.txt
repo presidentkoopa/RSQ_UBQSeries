@@ -5,3 +5,6 @@ addkeysection "RSQ Tactical Rig" rsqtr_keys
 addmenukey "Recenter Torso" rsqtr_recenter
 alias rsqav_wallmirror "netevent rsqav_wallmirror"
 addmenukey "Wall Mirror" rsqav_wallmirror
+addmenukey "Quick Kick" "+zoom"
+alias rsqav_taunt "netevent rsqav_taunt"
+addmenukey "The Finger" rsqav_taunt

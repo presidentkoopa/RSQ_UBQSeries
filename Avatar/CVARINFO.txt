@@ -196,6 +196,14 @@ user bool  rsqav_far        = true;    // a hand over the brow
 user bool  rsqav_wound      = true;    // a hand on the chest quiets the red pulse
 user bool  rsqav_wipe       = true;    // rub the blood off
 user bool  rsqav_alive      = true;    // breath, flinch, knees, lean
+user bool  rsqav_signs      = true;    // the finger, thumbs up, the finger gun (signs.zs)
+user bool  rsqav_kick       = true;    // the quick kick (kick.zs), on +zoom
+// what happens to you shows on your arms (looks.zs)
+user bool  rsqav_zerk       = true;    // berserk veins
+user bool  rsqav_sweep      = true;    // Gun Bonsai's level-up runs down the arm
+user bool  rsqav_dying      = true;    // near death they glitch
+user bool  rsqav_elements   = true;    // a gun's element creeps up the arm
+user bool  rsqav_gold       = true;    // invulnerable: solid gold
 user bool  rsqav_debug      = false;   // print the solve once a second
 
 // The bench (test only): one piece alone in front of you. 0 off; 1 torso, 2 collar, 3 head, 4 right upper arm, 5 left,

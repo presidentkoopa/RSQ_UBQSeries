@@ -247,6 +247,18 @@ class RSQML play
 
 	static bool HasSound(String n) { Sound s = n; return int(s) > 0; }
 
+	// WHAT THE BODY SAYS OF A HAND IT KNOWS (2026-12-24, the owner: "bake melee into the avatar"): RSQ Avatar, asked by name. A weapon set that draws hands
+	// of its own has weapons that are only a hand, and no list of names here can know them, nor when one of them is holding a shell.
+	// 0 not one of those; 1 a fist, a weapon of its own; 2 an empty hand; -1 that hand, busy. (Melee needs no Avatar: without it, always 0)
+	static int BodyHand(Weapon w)
+	{
+		if (!w) return 0;
+		let s = Svc("RSQAV_RSQ_BareHands");
+		return s ? s.GetInt("hand", "", 0, 0, w) : 0;
+	}
+	// a hand that is nobody's weapon: its blow is the player's own
+	static bool NoWeapon(Weapon w) { return !w || w.GetClassName() == 'RSQ_Hands' || BodyHand(w) == 2; }
+
 	static bool Descends(Actor a, Name n)
 	{
 		for (class<Object> c = a.GetClass(); c; c = c.GetParentClass())

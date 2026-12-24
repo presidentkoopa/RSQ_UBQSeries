@@ -457,7 +457,7 @@ class RSQML_Gloves : StaticEventHandler
 			State closed = w.FindState("AmmoH");
 			return psp && psp.Caller == w && closed && psp.CurState == closed;
 		}
-		return false;
+		return RSQML.BodyHand(w) > 0;      // a weapon set's own fist or empty hand, as RSQ Avatar knows it
 	}
 
 	// ---- BRUTAL DOOM'S FISTS, BY NAME (owner 11-09: "we need some kind of patch for that in BD22, or in RSQ Melee probably
@@ -504,15 +504,15 @@ class RSQML_Gloves : StaticEventHandler
 	{
 		if (w && RSQML.IsGloveName(w.GetClassName())) return w;
 		int i = pmo.PlayerNumber() * 2 + h;
-		if (i < 0 || i >= MAXPLAYERS * 2) return (!w || w.GetClassName() == 'RSQ_Hands') ? Actor(pmo) : Actor(w);
-		Weapon pay = (w && w.GetClassName() != 'RSQ_Hands') ? w : null;
+		if (i < 0 || i >= MAXPLAYERS * 2) return RSQML.NoWeapon(w) ? Actor(pmo) : Actor(w);
+		Weapon pay = RSQML.NoWeapon(w) ? null : w;
 		let b = RSQ_GloveFist(fistBlow[i]);
 		// another fist weapon in that hand now: a fresh helper, so Gun Bonsai never splits one helper between two weapons
 		if (b && b.payTo != pay) { b.Destroy(); b = null; }
 		if (!b)
 		{
 			b = RSQ_GloveFist(Actor.Spawn("RSQ_GloveFist", at, NO_REPLACE));
-			if (!b) return (!w || w.GetClassName() == 'RSQ_Hands') ? Actor(pmo) : Actor(w);
+			if (!b) return RSQML.NoWeapon(w) ? Actor(pmo) : Actor(w);
 			b.payTo = pay;
 			b.hand = h;
 			fistBlow[i] = b;
