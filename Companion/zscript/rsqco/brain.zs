@@ -89,7 +89,7 @@ extend class RSQCO_Marine
 		if (!BrainOn()) return v.bBoss || HisLately(v);
 		if (v.bBoss) return true;                                               // the big one is yours, whatever happens
 		if (BnBand() >= 2 || BnCover()) return false;
-		if (HisLately(v) || BnClaimOf(v) >= 0.6) return v.target != leader || !BnClose(v);      // (yours; but not if it has turned on you and is on you)
+		if (HisLately(v) || BnClaimOf(v) >= 0.6) return v.target != leader || leader.health >= 50 || !BnClose(v);      // (yours; but not if it is on you and you are badly hurt)
 		// he has had more than his share, and you have seen him kill lately: he only holds it for you
 		return v != bnHurtBy && BnHisShare() > BN_SHARE && level.maptime < bnShownTic + BN_SHOWN && BnOff(v) < 60.0 && BnSeesYou(v);
 	}
