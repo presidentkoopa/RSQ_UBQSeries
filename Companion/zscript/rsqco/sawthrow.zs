@@ -267,6 +267,7 @@ extend class RSQCO_Marine
 		if (v == null || !Hostile(v) || SawCrossesYou(v.pos.xy)) { Say("SAW not thrown: it had gone, or you stepped in"); return; }
 		sawOut = RSQCO_Saw(Spawn("RSQCO_Saw", HookHand(), NO_REPLACE));
 		if (sawOut == null) return;
+		LevelShot(sawOut, Gun());       // what it cuts pays the gun in his hands, as his blows do (it paid yours: seen 2026-12-24)
 		sawOut.boss = self;
 		sawOut.quarry = v;
 		sawOut.angle = AngleTo(v);

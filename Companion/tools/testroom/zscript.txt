@@ -164,15 +164,15 @@ class RSQCO_Room : EventHandler
 		{
 			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
-			if ((scene >= 50 && scene <= 69) && scene != 41)
+			if ((scene >= 50 && scene <= 70) && scene != 41)
 			{
-				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66 || scene == 69;
+				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66 || scene == 69 || scene == 70;
 				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
 				m.hurtTic = 0;
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if ((scene < 50 || scene > 69) && scene != 41) return;
+		if ((scene < 50 || scene > 70) && scene != 41) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100 && scene != 54) m.health = 100;
 		RSQCO_Gun g = m.Gun();
@@ -386,7 +386,7 @@ class RSQCO_Room : EventHandler
 		}
 		// ---- 69: WHOSE XP. He alone fires (the console puts plasma, then a shotgun, in his hands) with every upgrade that sets something
 		// off: weak monsters all round the big one die of it. The gun in YOUR hand must gain nothing at all.
-		if (scene == 69)
+		if (scene == 69 || scene == 70)      // (70: the same without acid, for the memory it takes)
 		{
 			Service gb = RSQCO_Series.Ask("RSQGB_Service");
 			Weapon rw = pmo.player.ReadyWeapon;
@@ -403,7 +403,7 @@ class RSQCO_Room : EventHandler
 					"TFLV_Upgrade_ExplosiveDeath", "TFLV_Upgrade_Submunitions", "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Thunderbolt",
 					"TFLV_Upgrade_CorrosiveShots", "TFLV_Upgrade_AcidSpray", "TFLV_Upgrade_IncendiaryShots", "TFLV_Upgrade_Conflagration", "TFLV_Upgrade_PoisonShots", "TFLV_Upgrade_Putrefaction" };
 				int put = 0;
-				for (int i = 0; i < UP.Size(); i++) { class<Object> uc = UP[i]; if (uc == null) { Console.Printf("ROOM 69 no such upgrade: %s", UP[i]); continue; } AddUp(st, info, UP[i], 3); put++; }
+				for (int i = 0; i < UP.Size(); i++) { if (scene == 70 && (UP[i] ~== "TFLV_Upgrade_CorrosiveShots" || UP[i] ~== "TFLV_Upgrade_AcidSpray")) continue; class<Object> uc = UP[i]; if (uc == null) { Console.Printf("ROOM 69 no such upgrade: %s", UP[i]); continue; } if (info != null && info.upgrades.Level(UP[i]) >= 3) continue; AddUp(st, info, UP[i], 3); put++; }
 				Console.Printf("ROOM 69 %d upgrades on his %s; in your hand %s", put, gun, rw != null ? rw.GetClassName() .. "" : "nothing");
 			}
 			if (k > 60 && k % 50 == 0) for (int i = 0; i < 4; i++) ck.Put("ZombieMan", ck.Spot(-60 + 80 * i, -240 - 30 * (i & 1)), m, 20, false);
@@ -415,7 +415,7 @@ class RSQCO_Room : EventHandler
 				seenFly = max(seenFly, air);
 			}
 			if (k > 5 && k % 180 == 0) for (int i = 0; i < strayBy.Size(); i++) Console.Printf("ROOM 69 STRAY %s: %d hits, %d damage", strayBy[i], strayN[i], strayDmg[i]);
-			if (k > 5 && k % 60 == 0) Console.Printf("ROOM 69 tic %d: his %s; most of his in the air %d; YOUR gun: level %d xp %d (were %d and %d); his level %d", k, gun, seenFly, lv, xp, base0, base1, m.lvLevel);
+			if (k > 5 && k % 60 == 0) Console.Printf("ROOM %d tic %d: his %s; most of his in the air %d; YOUR gun: level %d xp %d (were %d and %d); his level %d", scene, k, gun, seenFly, lv, xp, base0, base1, m.lvLevel);
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).

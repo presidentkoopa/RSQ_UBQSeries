@@ -1,16 +1,12 @@
-// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): WHOSE XP. He alone fires; the gun in your hand must gain nothing.
-rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; qz_state;
-give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
+// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): what the full run of 2026-12-24 08:24 did not reach (56, 59, 60, the change of map), his
+// saw's credit (23, 34, 36), and the memory the chain upgrades take without acid (70) and with it (69), at XP 1 so nothing else is picked.
+rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; wr_debug 1; qz_state;
+rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160;
+rsqco_ck 60; wait 5; qz_ltrigger 1; wait 4; qz_ltrigger 0; wait 160; qz_ltrigger 1; wait 4; qz_ltrigger 0; wait 160; +wr_wheel; wait 3; -wr_wheel; wait 30;
+rsqco_credit 0; rsqco_ck 34; wait 420; rsqco_ck 36; wait 700; rsqco_credit 1; rsqco_ck 23; wait 300;
 bonsai_damage_to_xp_factor 50; bonsai_upgrade_choices_per_gun_level 1;
-rsqco_credit 1; rsqco_gun 6; rsqco_ck 69; wait 700;
-rsqco_credit 0; rsqco_gun 6; rsqco_ck 0; wait 5; rsqco_ck 69; wait 400;
-rsqco_credit 1; rsqco_gun 2; rsqco_ck 0; wait 5; rsqco_ck 69; wait 500;
-// the other levelling scenes again: 43 and 52 (his guns level), 53 (missile upgrades), 62 (HE Shots), 56 (Slappers)
-rsqco_credit 0; rsqco_gun -1; rsqco_ck 0; wait 5; rsqco_ck 43; wait 400; rsqco_credit 1; rsqco_gun 2; rsqco_ck 52; wait 300;
-rsqco_gun 5; rsqco_ck 53; wait 400; rsqco_gun 2; rsqco_ck 62; wait 420;
-rsqml_slappers 1; rsqgd_items 3; rsqco_ck 56; wait 300; rsqml_slappers 0; rsqgd_items 1;
-give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
-// the bash and the rocket again (scenes 39 and 16)
-bonsai_damage_to_xp_factor 1; bonsai_upgrade_choices_per_gun_level 4; rsqco_gun -1;
-rsqco_ck 16; wait 220; rsqco_ck 39; wait 350; rsqco_ck 39; wait 5; rsqco_ck 0; wait 5; rsqco_ck 39; wait 350;
-rsqco_ck 0; wait 20; qz_state; quit
+rsqml_slappers 1; rsqgd_items 3; rsqco_gun 2; rsqco_ck 56; wait 400; rsqml_slappers 0; rsqgd_items 1;
+bonsai_damage_to_xp_factor 1; bonsai_upgrade_choices_per_gun_level 4;
+rsqco_gun 6; rsqco_ck 70; wait 340; rsqco_ck 0; wait 150;
+rsqco_gun 6; rsqco_ck 69; wait 340;
+rsqco_gun -1; rsqco_ck 0; wait 60; changemap map02; wait 120; rsqco_ck 1; wait 150; rsqco_ck 0; qz_state; quit
