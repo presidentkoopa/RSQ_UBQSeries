@@ -6,10 +6,10 @@
 //   YOU KICK IT (RSQ Grapple's kick): the same, for TD_KICK_FOR tics while it is off the floor.
 //   YOU HOLD IT IN A HEADLOCK (RSQ Melee): he does not shoot it and does not choose it. It is your shield, and your kill.
 //
-// HOW THIS SITS WITH HIS RULE 3, WHICH IS NOT CHANGED: a monster you launched or kicked is one you hurt, so it is "yours",
-// and he leaves a monster of yours on one point of health. So he does not finish what you threw up: he brings it down to
-// its last point in the air, and the last blow is yours. Whether that is the tandem the owner wants, or whether he should
-// be allowed the kill on what you set up for him, is the owner's to say.
+// HE MAY FINISH IT: THE OWNER'S WORD (2026-12-24 02:02, asked whether he should leave what you launched or kicked on one
+// point of health: "Let him finish it"). Rule 3 (your monster is left on its last point) does not hold for a monster that
+// is in the air by your hand, for as long as it is: marine.zs asks TandemFirst where it applies rule 3 to his shots.
+// Once it is down again it is yours as before.
 //
 // WHAT IS THE SERIES' (read 2026-12-23; asked by name, nothing links, nothing of theirs is changed):
 //   RSQ Melee     RSQML_Service GetInt "launch.age" (objectArg a monster, intArg a player number: "tics since that player's
