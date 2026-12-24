@@ -157,7 +157,7 @@ extend class RSQCO_Marine
 			Actor v = struck[i];
 			if (v == null || !Hostile(v)) continue;
 			int dmg = WH_DMG;
-			if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+			if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 			total += dmg;
 			v.A_StartSound("rsqwp/hit", CHAN_BODY, CHANF_OVERLAP);
 			if (dmg > 0) v.DamageMobj(self, by, dmg, 'Whip', DMG_THRUSTLESS, atan2(dir.y, dir.x));

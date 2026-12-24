@@ -174,12 +174,14 @@ extend class RSQCO_Marine
 			return true;
 		}
 		if (now < shTic || ((now + born) & 31) != 9) return false;                  // one look a second, near enough
+		if (!BnMay(BNA_GIFT)) return false;                                         // (his brain: one kindness in a while, and not in a bad fight. brain.zs)
 		if (!ShareOn() || leader.health <= 0 || !OnFloor() || body == null || body.shotOn) return false;
 		if (foe != null && Distance2D(foe) < SH_BUSY) return false;
 		double far = Distance2D(leader);
 		if (far > SH_NEAR || far < 40.0 || !CheckSight(leader)) return false;
 		if (!ShareChoose()) return false;
 		shTic = now + SH_EVERY;
+		BnDid(BNA_GIFT);
 		shSwing = body.DoArm("throw", AngleTo(leader), SH_RATE);
 		shWind = shSwing ? SH_LONGEST : SH_BLIND;
 		vel.xy = (0, 0);

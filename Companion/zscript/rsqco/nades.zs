@@ -208,7 +208,7 @@ extend class RSQCO_Marine
 		// by himself: what he is fighting stands in a crowd, far enough from you and from him
 		if (foe != null && now >= nadeNext && foeSeen == now && !holdFire && OnFloor() && CountInv(am) > 0 && (now & 7) == 0 && body != null && !body.shotOn)
 		{
-			if (NadeGood(foe.pos) && NadeCrowd(foe) >= NADE_CROWD) NadeBegin(foe.pos, "a crowd");
+			if (BnMay(BNA_NADE, foe) && NadeGood(foe.pos) && NadeCrowd(foe) >= NADE_CROWD) NadeBegin(foe.pos, "a crowd");
 		}
 	}
 }

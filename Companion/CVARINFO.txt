@@ -3,6 +3,7 @@ server bool rsqco_on = true;       // Companion: a second marine follows you
 server int rsqco_body = 0;         // Body: 0 the other one (the marine you are not wearing in RSQ Avatar), 1 Marine, 2 Doomguy, 3 flat sprite
 server int rsqco_outfit = 0;       // Outfit: which recolouring of his armour he wears (the list: zscript/rsqco/gen_outfits.zs, made by tools/outfits.py)
 server int rsqco_guns = 0;         // His Guns: 0 the ones you give him (a sidearm, a main gun, a heavy), 2 every one you carry, 1 his own shotgun only
+server bool rsqco_brain = true;    // He Thinks For Himself: he weighs the fight (brain.zs). Off: the fixed order he had before
 server bool rsqco_fight = true;    // He Fights: a shotgun in his hands, and he uses it
 server bool rsqco_credit = true;   // His Kills Are Yours: you are the source of his hits (score, gold, the monster's anger)
 server bool rsqco_levels_tag = true;      // His Level Over Him: with RSQ Visual Rewards, "LV n" over him and LEVEL UP! when a gun of his or he gains a level

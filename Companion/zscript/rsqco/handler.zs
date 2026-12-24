@@ -186,6 +186,7 @@ class RSQCO_Handler : EventHandler
 	{
 		if (marine == null || e.Thing == null || e.DamageSource == null) return;
 		if (marine.duelOn && !marine.hunting && e.Thing == marine.leader && e.DamageSource.bIsMonster && !e.DamageSource.bFriendly) marine.DuelOver("a monster has hurt you");
+		if (e.Thing == marine.leader) marine.BnHurt(e.DamageSource, e.Damage);         // (brain.zs)
 		if (e.DamageSource == marine.leader && e.Inflictor != marine && e.Thing.bIsMonster) marine.HeHurt(e.Thing);
 	}
 

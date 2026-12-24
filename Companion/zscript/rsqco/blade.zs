@@ -145,7 +145,7 @@ extend class RSQCO_Marine
 	{
 		double yaw = AngleTo(v);
 		int dmg = dmg0;
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		Sound snd = "ubqs/hit";
 		if (v.bNoBlood) snd = "ubqs/wall";
 		else v.SpawnBlood(v.pos + (0, 0, v.height * 0.6), yaw, max(dmg, 1));

@@ -62,11 +62,11 @@ extend class RSQCO_Marine
 			if (mo == null || mo.target != leader || !Hostile(mo)) continue;
 			double far = leader.Distance3D(mo);
 			if (far >= near || abs(leader.DeltaAngle(leader.angle, leader.AngleTo(mo))) < CALL_OFF) continue;
-			if (clSaid.Find(mo) != clSaid.Size() || TandemHeld(mo) || !CheckSight(mo)) continue;
+			if (clSaid.Find(mo) != clSaid.Size() || TandemHeld(mo) || !CheckSight(mo) || !BnMay(BNA_POINT, mo)) continue;
 			best = mo; near = far;
 		}
 		if (best == null) return;
-		clNext = now + CALL_EVERY;
+		clNext = now + (BrainOn() ? CALL_EVERY * 2 : CALL_EVERY);               // (12 s: a warning that comes too often is not heard)
 		clSaid.Push(best); clWhen.Push(now);
 		if (thatFoe == null) { foe = best; foeSeen = now; foeAt = best.pos; }
 		CallDone();

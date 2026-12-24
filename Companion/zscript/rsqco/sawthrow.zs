@@ -103,7 +103,7 @@ class RSQCO_Saw : Actor
 	{
 		int base = int((24 + random[RSQCO_Shot](0, 20)) * cutScale);
 		int size = max(v.SpawnHealth(), v.health);
-		bool spared = v.bBoss || boss.HisLately(v);                                     // rule 3: never its last point
+		bool spared = boss.Spares(v);                                     // rule 3: never its last point
 		String legendName = "LDLegendaryMonsterToken", changedName = "LDLegendaryMonsterTransformed";
 		class<Inventory> legend = legendName, changed = changedName;
 		bool twice = legend != null && v.FindInventory(legend) != null && !(changed != null && v.FindInventory(changed) != null);
@@ -184,7 +184,7 @@ class RSQCO_Saw : Actor
 				if (inTics % 3 == 0)
 				{
 					int grind = inDps * 3;
-					if (quarry.bBoss || boss.HisLately(quarry)) grind = min(grind, quarry.health - 1);
+					if (boss.Spares(quarry)) grind = min(grind, quarry.health - 1);
 					if (grind > 0) boss.SawHurt(self, quarry, grind, 0);
 					A_StartSound("ssq/grind", CHAN_5, 0, 0.8);
 				}
@@ -241,7 +241,7 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (now < sawNext || sawOut != null || !SawOn() || isDown || !OnFloor() || nadeWind > 0) return false;
 		if (body == null || body.shotOn || now < shieldUntil) return false;
-		if (foe == null || foeSeen != now || !Hostile(foe) || HisLately(foe)) return false;
+		if (foe == null || foeSeen != now || !Hostile(foe) || HisLately(foe) || !BnMay(BNA_AWAY)) return false;
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
 		double gap = Distance2D(foe);
 		if (gap < SAW_NEAR || gap > SAW_FAR || SawCrossesYou(foe.pos.xy)) return false;

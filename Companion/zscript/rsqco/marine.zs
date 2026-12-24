@@ -350,6 +350,7 @@ class RSQCO_Marine : Actor
 		MarkThat();
 		MarkOwed();             // (owedmark.zs)
 		TrustTick();            // (trust.zs)
+		BnTick();               // (brain.zs)
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
 		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
 		if (!bDestroyed && !isFrozen() && !HookKickTick() && !HookTick()) { Think(); Heft(); Launch(); }
@@ -919,6 +920,7 @@ class RSQCO_Marine : Actor
 			double far = Distance3D(mo);
 			if (far > SIGHT) continue;
 			if (TandemHeld(mo)) continue;                       // in your headlock: he leaves it alone
+			if (BrainOn()) { cand.Push(mo); candScore.Push(-BnWorth(mo)); continue; }      // (brain.zs)
 			cand.Push(mo); candScore.Push(far - (YouOwe(mo) ? 1000.0 : 0.0) - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0) - TandemFirst(mo));    // what you threw up is first
 		}
 		Actor best = null;
@@ -929,6 +931,7 @@ class RSQCO_Marine : Actor
 			if (CheckSight(cand[k])) best = cand[k];
 			else { cand.Delete(k); candScore.Delete(k); }
 		}
+		if (best != null && best != foe && BrainOn() && !BnSwap(best, BnWorth(best)) && CheckSight(foe)) best = foe;      // (he does not flit)
 		// He keeps a monster he can no longer see for FORGET tics, facing where he last saw it, and then lets it go. That is
 		// Valve's number for a companion who is following (Source SDK 2013, ai_behavior_follow.cpp: enemies unseen for 5.0 s
 		// are forgotten). He still never hurts what he cannot see: Fight() checks his sight before every shot.
@@ -1168,7 +1171,7 @@ class RSQCO_Marine : Actor
 			double sawFar = g.reach * 41.0 / 165.0 + radius;            // centimetres to map units, at his size
 			if (foe == null || Distance2D(foe) - foe.radius > sawFar) { nextShot = now + 4; return; }
 			int dmg = random[RSQCO_Shot](g.dmgLo, g.dmgHi);
-			if (foe != thatFoe && (foe.bBoss || HisLately(foe)) && dmg >= foe.health && TandemFirst(foe) <= 0 && !LastStand(foe)) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
+			if (foe != thatFoe && Spares(foe) && dmg >= foe.health && TandemFirst(foe) <= 0 && !LastStand(foe)) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
 			if (!foe.bNoBlood) foe.SpawnBlood(foe.pos + (0, 0, foe.height * 0.5), yaw, max(dmg, 1));
 			if (dmg > 0) { foe.DamageMobj(self, by, dmg, 'Melee', 0, yaw); hits++; total += dmg; if (foe.health <= 0) nKills++; }
 		}
@@ -1194,7 +1197,7 @@ class RSQCO_Marine : Actor
 					if (v == leader || v.player != null || v.bFriendly || !v.bShootable || HallSpares(v)) continue;      // rule 2: never him, never a friend
 					int dmg = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) + 0.5);
 					if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
-					else if (v != thatFoe && (v.bBoss || HisLately(v)) && dmg >= v.health && TandemFirst(v) <= 0 && !LastStand(v)) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
+					else if (v != thatFoe && Spares(v) && dmg >= v.health && TandemFirst(v) <= 0 && !LastStand(v)) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
 					if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
 					if (dmg > 0)
 					{
@@ -1220,7 +1223,7 @@ class RSQCO_Marine : Actor
 		// HE DOES NOT WIN A FIGHT YOU SIT OUT (seen on the rig: the player walked a corridor without firing and he killed all six
 		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate (36 to 90, as it
 		// was for his shotgun: two and a half times as slow).
-		nextShot = now + LevelGap(duelOn || now - lastHisHurt <= HIS_FOR ? g.rate : int(g.rate * 2.5));      // (LevelGap: Rapid Fire on this gun, levels.zs)
+		nextShot = now + LevelGap(int(g.rate * BnSlack()));      // (LevelGap: Rapid Fire on this gun, levels.zs)
 		nShots++;
 		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
 	}
@@ -1363,7 +1366,7 @@ class RSQCO_Marine : Actor
 		Actor by = duelOn ? Actor(self) : HitBy();      // (in a duel his hits are his own: duel.zs)
 		Actor v = foe;
 		int dmg = random[RSQCO_Shot](1, 10) * 2;
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		if (!v.bNoBlood) v.SpawnBlood(v.pos + (0, 0, v.height * 0.6), yaw, max(dmg, 1));
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', 0, yaw);
 		if (v != null && v.health > 0 && !v.bDontThrust)
@@ -1582,14 +1585,9 @@ class RSQCO_Marine : Actor
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
 		if (GuardTick()) { lastPos = pos; return; }                   // a claw blocked, a heavy hit, a kick or a run of blows he is in, what is behind him (moves2.zs)
-		if (BashTick()) { lastPos = pos; return; }                    // his shield is driven into a monster: he stands (bash.zs, with RSQ ShieldSaw loaded)
-		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)
-		if (UpperTick()) { lastPos = pos; return; }                   // his uppercut, or what it launched is still up and is yours (upper.zs, with RSQ Melee loaded)
-		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
-		if (MoveTick()) { lastPos = pos; return; }                    // a kick or a run of blows in its place (moves2.zs)
-		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
-		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
-		if (SawTick()) { lastPos = pos; return; }                     // his arm is back to throw his disc: he stands (sawthrow.zs, with RSQ ShieldSaw loaded)
+		// ...then his shield's shove, a thing thrown to you, an uppercut, his blade, his kicks and runs, his fist, his whip, his disc: in the order
+		// they are worth just now (brain.zs BnMoves), or as they were written, with his brain off. In each he stands
+		if (BnMoves()) { lastPos = pos; return; }
 		}
 		if (ackTics > 0) ackTics--;
 		if (staying && !heDown && !duelOn)

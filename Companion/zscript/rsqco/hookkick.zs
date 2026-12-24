@@ -92,7 +92,7 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (now < hkkNext || now < hookNext || hookPhase != 0 || isDown || staying || !OnFloor() || health < HKK_HEALTH) return false;
 		if (body == null || body.shotOn || leader.health <= 0) return false;
-		if (heDown || duelOn || foe == null || foeSeen < now - 1 || !Hostile(foe) || foe.bBoss || HisLately(foe)) return false;
+		if (heDown || duelOn || foe == null || foeSeen < now - 1 || !Hostile(foe) || foe.bBoss || HisLately(foe) || !BnMay(BNA_AWAY)) return false;
 		// (foeSeen is last tic's: this runs before he thinks. He saw it then.)
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
 		if (foe.pos.z > foe.floorz + 8.0 || abs(foe.pos.z - pos.z) > HKK_STEP) return false;
@@ -133,7 +133,7 @@ extend class RSQCO_Marine
 		Vector3 hitAt = HkkMid(v) + (away * v.radius, 0);
 		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = HKK_DAMAGE;
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);      // rule 3
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);      // rule 3
 		int before = v.health;
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', DMG_THRUSTLESS);
 		bool killed = v == null || v.health <= 0;

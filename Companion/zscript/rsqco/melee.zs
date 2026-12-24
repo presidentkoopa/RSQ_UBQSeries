@@ -111,7 +111,7 @@ extend class RSQCO_Marine
 		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
 		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = random[RSQCO_Shot](1, 10) * 2;                                            // Doom's punch
-		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
+		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		String what = v.GetClassName() .. "";
 		bool canShove = !v.bDontThrust;
 		double heavy = 100.0 / max(100.0, double(v.Mass));

@@ -175,6 +175,7 @@ extend class RSQCO_Marine
 		}
 
 		// ---- a new one?
+		if (BrainOn() && BnBand() >= 2) return false;                           // (a hard fight: no time to set one up for you. brain.zs)
 		if (now < ucNext || !UpperOn() || foe == null || !OnFloor() || body == null || body.shotOn) return false;
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
 		if (!MeleeNear(foe, UC_REACH) || !CheckSight(foe) || !UcCan(foe)) return false;
