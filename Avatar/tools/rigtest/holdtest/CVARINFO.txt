@@ -1,0 +1,7 @@
+server int ht_role = 1;
+server string ht_pose = "grip";
+server int ht_mark = 1;
+server int ht_far = 0;
+server int ht_from = 80;
+server int ht_to = 200;
+server float ht_dist = 6;

@@ -233,7 +233,13 @@ class SSQ_Handler : EventHandler
 	{
 		if (!w) return false;
 		String n = w.GetClassName();
-		return n.IndexOf('Hands') >= 0 || n.IndexOf('UBQS_') == 0;
+		return n.IndexOf('Hands') >= 0 || n.IndexOf('UBQS_') == 0 || IsSetHand(n);
+	}
+	// the empty hand, or the other fist, of a set RS Forge made (Vanilla Doom VR's VDVR_FreeHand, VDVR_FistTwin): the set puts them there by itself (2026-12-24)
+	static clearscope bool IsSetHand(String n)
+	{
+		int l = n.Length();
+		return l > 9 && (n.Mid(l - 9) == "_FreeHand" || n.Mid(l - 9) == "_FistTwin");
 	}
 
 	// the off-hand weapon another mod would hand back when we let go, if there is one: the pack's empty hands
@@ -246,6 +252,14 @@ class SSQ_Handler : EventHandler
 		{
 			let w = Weapon(mo.FindInventory(fillers[k]));
 			if (w) return w;
+			// (a set's own free hand, before a saber nobody picked)
+			for (let i = mo.Inv; i && k == 0; i = i.Inv)
+			{
+				let f = Weapon(i);
+				if (!f) continue;
+				String n = f.GetClassName();
+				if (n.Length() > 9 && n.Mid(n.Length() - 9) == "_FreeHand") return f;
+			}
 		}
 		return null;
 	}
@@ -430,7 +444,7 @@ class SSQ_Handler : EventHandler
 			let p = players[i];
 			if (p.playerstate != PST_LIVE || p.mo.health <= 0) continue;
 			mTrigWas[i] = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
-			mLockWas[i] = (p.cmd.buttons & BT_OFFHANDATTACK) != 0;
+			mLockWas[i] = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
 		}
 	}
 	void GoAway()
@@ -885,7 +899,8 @@ class SSQ_Handler : EventHandler
 		// hand's throw button (or Use), along the off hand's line.
 		// 2026-11-27 17:00 (owner): the OFF hand's trigger held rings targets, nearest the OFF hand's line (the saw's own
 		// hand, mPose). Main fire no longer rings anything: it is the main gun's alone.
-		bool aiming = (p.cmd.buttons & BT_OFFHANDATTACK) != 0;
+		// (2026-12-24: by either name it comes under, as the rev and the throw read it. RSQ Controls sends the left trigger as alt fire: the saw revved and nothing was ringed)
+		bool aiming = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
 		mMainFrom[i] = pose.pos[0];
 		mMainAim[i] = pose.F;
 		// let go of the lock: the rings stay ssq_keep_marks tics (5 s), long enough to rev and throw

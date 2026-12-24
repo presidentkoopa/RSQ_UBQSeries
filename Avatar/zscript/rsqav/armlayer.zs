@@ -119,6 +119,7 @@ class RSQAV_ArmNow play
 	ui double seenF;
 	ui Vector3 seenA, seenB, seenC;      // the hands it was solved for: with the clock standing (a pause, a frozen world) they still move
 	ui Vector3 uT, uR, fT, fR, hT, hR;
+	ui Vector3 otherT, otherR; ui bool otherHas;      // PlaceOther's last
 	ui Vector3 pivot;                    // the fixed point this weapon's layers turn about (Weapon.ModifyBobPivotLayer3D): a gun that kicks about the wrist has one
 
 	// a controller in visual space, now: where it is and its three axes. The engine writes these fields every frame. On the Quest they are
@@ -158,8 +159,13 @@ class RSQAV_ArmNow play
 		return (c1 dot lw, c2 dot lw, c3 dot lw) + pivot, (atan2(c3.x, c3.z), asin(clamp(-c3.y, -1.0, 1.0)), atan2(c1.y, c2.y));
 	}
 
+	// NO HANDS TO GO BY. With a menu open the engine writes both hands to one spot in the middle of you, and goes on drawing the gun at the controller (rig, 2026-12-24): an
+	// arm solved for that stood across your view until the menu closed. A layer is placed against the controller, so what it had last is still right
+	private static ui bool NoHands(PlayerPawn pmo) { return (pmo.AttackPos - pmo.OffhandPos).Length() < 0.01; }
+
 	private ui void SolveNow(PlayerPawn pmo, double f)
 	{
+		if (seenTic > 0 && NoHands(pmo)) return;
 		Vector3 turned = (pmo.AttackAngle + pmo.OffhandAngle * 3, pmo.AttackPitch + pmo.OffhandPitch * 3, pmo.AttackRoll + pmo.OffhandRoll * 3);
 		if (seenTic == level.maptime + 1 && seenF == f && seenA == pmo.AttackPos && seenB == pmo.OffhandPos && seenC == turned) return;       // both layers, both eyes: solved once
 		seenTic = level.maptime + 1; seenF = f;
@@ -237,6 +243,7 @@ class RSQAV_ArmNow play
 		let pmo = w ? PlayerPawn(w.owner) : null;
 		let n = av && pmo ? av.armNow[1] : null;
 		if (!n || n.cm <= 0) return (0, 0, 0), (0, 0, 0);
+		if (n.otherHas && NoHands(pmo)) return n.otherT, n.otherR;
 		n.pivot = w.ModifyBobPivotLayer3D(0, f);
 		Vector3 c, cx, cy, cz, h, hx, hy, hz;
 		[c, cx, cy, cz] = Controller(pmo, 0, f, n.ps);
@@ -244,6 +251,7 @@ class RSQAV_ArmNow play
 		if (n.left) { hx = -hx; hy = -hy; }                             // (Turn takes it for a piece mirrored along the hinge: a hand is, side to side)
 		Vector3 t, r;
 		[t, r] = n.Turn(h, hx, hy, hz, c, cx, cy, cz);
+		n.otherT = t; n.otherR = r; n.otherHas = true;
 		return t, r;
 	}
 

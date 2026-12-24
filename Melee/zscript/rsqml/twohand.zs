@@ -176,6 +176,7 @@ class RSQML_TwoHand : StaticEventHandler
 	{
 		NadeTick();
 		DropTick();
+		HolsterTick();
 		if (level.maptime % ASK_EVERY) return;
 		let own = RSQML_GCopy.Get();
 		if (!own) return;
@@ -226,6 +227,24 @@ class RSQML_TwoHand : StaticEventHandler
 		return POP_VZ * f * clamp(sqrt(300.0 / max(o.mass, 1.0)), 0.55, 1.0);
 	}
 
+	// either hand in a holster of RSQ Tactical Rig's or RSQ Avatar's (every pack's copy is asked, by name)
+	static bool AtHolster(PlayerPawn pmo)
+	{
+		let it = RSQML_Lookup.Find("RSQTR_RigService");
+		Service s;
+		while (s = it.Next()) for (int h = 0; h < 2; h++) if (s.GetInt("rig.region", "", h, 0, pmo) >= 0) return true;
+		return false;
+	}
+
+	// NOR A SHOVE OUT OF ONE (2026-12-24, the one launch: both hands brought up from the thighs at once were a Clear Out, 15 damage to what stood there): when a hand was last at a holster
+	const DRAW_QUIET = 14;       // this long after it, both hands coming forward are a draw
+	int holsterTic[MAXPLAYERS];
+	void HolsterTick()
+	{
+		if (level.maptime % 3) return;
+		for (int pn = 0; pn < MAXPLAYERS; pn++) if (playeringame[pn] && players[pn].mo && AtHolster(players[pn].mo)) holsterTic[pn] = level.maptime;
+	}
+
 	void Pound(PlayerPawn pmo, double mps)
 	{
 		// (hands free or full, owner 2026-12-16 09:28: no BothFists here any more; Best reads a hand with a gun too)
@@ -234,6 +253,12 @@ class RSQML_TwoHand : StaticEventHandler
 		{
 			// a grenade in a hand, or one drawn or thrown in the last NADE_QUIET tics: a throw, not a pound
 			if (dbg) Console.Printf("RSQML ground pound: not with a grenade (in hand, or %d tics since one)", NADE_QUIET);
+			return;
+		}
+		// NOT AT A HOLSTER (2026-12-24): two guns dropped to the thighs fast enough were a pound, and in the air it threw you at the floor
+		if (AtHolster(pmo))
+		{
+			if (dbg) Console.Printf("RSQML ground pound: not with a hand at a holster");
 			return;
 		}
 		Weapon g;
@@ -352,6 +377,12 @@ class RSQML_TwoHand : StaticEventHandler
 	void ClearOut(PlayerPawn pmo, double mps)
 	{
 		// hands free or full (owner 2026-12-16 09:28: "if we do it for one we do it for another"): no BothFists here any more
+		int pnum = pmo.PlayerNumber();
+		if (pnum >= 0 && holsterTic[pnum] > 0 && level.maptime >= holsterTic[pnum] && level.maptime - holsterTic[pnum] <= DRAW_QUIET)
+		{
+			if (RSQML.Debug() > 0) Console.Printf("RSQML clear out: not straight out of a holster");
+			return;
+		}
 		Weapon g;
 		int lv;
 		[g, lv] = Best(pmo, "ClearOut", "rsqml_clearout");

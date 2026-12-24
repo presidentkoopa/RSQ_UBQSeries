@@ -442,7 +442,7 @@ class RSQML_Door : StaticEventHandler
 		while (it.Next())
 		{
 			Line l = it.CurLine;
-			if (!l || l.special == 0 || !(l.activation & (SPAC_Use | SPAC_UseThrough))) continue;
+			if (!l || l.special == 0 || !(l.activation & (SPAC_Use | SPAC_UseThrough)) || RSQML.EndsLevel(l)) continue;
 			if (IsDoorSpecial(l.special) && l.args[0] == 0 && l.backsector) continue;   // the door lift's
 			if (Level.PointOnLineSide(hand.xy, l) != 0 || !l.frontsector) continue;    // the front face only
 			Vector2 a = l.v1.p, d = l.delta;
@@ -531,7 +531,7 @@ class RSQML_Door : StaticEventHandler
 			double dist = (hand.xy - at).Length();
 			if (dist >= bestD) continue;
 			if (hand.z < l.frontsector.floorplane.ZatPoint(at) || hand.z > l.frontsector.ceilingplane.ZatPoint(at)) continue;
-			if (!ButtonTex(l)) continue;
+			if (RSQML.EndsLevel(l) || !ButtonTex(l)) continue;
 			bestD = dist; best = l; bestAt = at;
 		}
 		if (!best) return null, null;

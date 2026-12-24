@@ -172,6 +172,7 @@ class RSQML_Headlock : StaticEventHandler
 		{
 			String own = ow.GetClassName();
 			if (own.MakeLower().IndexOf("ssq_") == 0) return false;
+			if (RSQML.BodyHand(ow) < 0) return false;      // it is loading a gun, or on its way to one
 		}
 		// 2026-12-12: an off hand on a door face is the door lift's grip (door.zs, moved here from Distance Grab, whose
 		// "near.dist" used to answer -2 for it)
@@ -242,8 +243,7 @@ class RSQML_Headlock : StaticEventHandler
 		if (rel[n]) rel[n].Cancel();
 		// the grab is no throw: the off hand's throw history starts here (ONE STANDARD THROW's Forget)
 		RSQML_Throw.Forget(pmo, 1);
-		bool shield = ShieldOn(pmo);
-		collarEnd[n] = level.maptime + (shield ? 60 * TICRATE : int(Num("rsqml_headlock_secs", 3.0) * TICRATE));
+		collarEnd[n] = level.maptime + int(Num("rsqml_headlock_secs", 3.0) * TICRATE);      // it breaks free then, grip or no grip (2026-12-24; as a Human Shield it was held a minute)
 		collarPing[n] = 0;
 		punches[n] = 0;
 		comboN[n] = 0;
@@ -255,13 +255,6 @@ class RSQML_Headlock : StaticEventHandler
 		let dg = RSQML.Svc("RSQDG_ThrowService");
 		if (!dg || dg.GetInt("headlock.caught", "", n, 0, a) != 1) RSQ_Buzz.Start(pmo, 1, 0.5, 4);
 		if (RSQML.Debug() > 0) Console.Printf("RSQML headlock: holding %s (t%d)", a.GetClassName(), level.maptime);
-	}
-
-	// HUMAN SHIELD: the row; with Gun Bonsai VR, and the off glove's node learned (owner 11-04 "Row can still turn it off")
-	static bool ShieldOn(PlayerPawn pmo)
-	{
-		if (!Flag("rsqml_headlock_shield", false)) return false;
-		return !RSQML.GB() || RSQML.GrappleLevel(pmo, "HumanShield") > 0;
 	}
 
 	// ---- THE THREE-HIT COMBO (owner 2026-11-23: "i'd like our headlock to have a three punch combo doing increasing damage
@@ -377,7 +370,7 @@ class RSQML_Headlock : StaticEventHandler
 		at.z = clamp(at.z, a.floorz, max(a.floorz, a.ceilingz - a.height));
 		a.SetOrigin(at, true);
 		a.Vel = (0, 0, 0);
-		a.Angle = ShieldOn(pmo) ? pmo.Angle : a.AngleTo(pmo);
+		a.Angle = a.AngleTo(pmo);
 		return true;
 	}
 

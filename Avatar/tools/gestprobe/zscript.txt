@@ -1,0 +1,136 @@
+version "4.14"
+class GestProbe : EventHandler
+{
+	int stage, t, from; bool on; Vector3 L, R; double Lp, Ly, Lr, Rp, Ry, Rr; int lg, lt, rg, rt; Actor foe; int echoes, ordersC, ordersS; double mxLean, mxDip, mxRoll; String how;
+	static void Set(Name n, String s) { let c = CVar.FindCVar(n); if (c && c.GetString() != s) c.SetString(s); }
+	void Hands()
+	{
+		Set('qzt_lhand', String.Format("%.4f %.4f %.4f %.1f %.1f %.1f", L.x, L.y, L.z, Lp, Ly, Lr)); Set('qzt_rhand', String.Format("%.4f %.4f %.4f %.1f %.1f %.1f", R.x, R.y, R.z, Rp, Ry, Rr));
+		Set('qzt_lgrip', lg ? "1" : "0"); Set('qzt_ltrigger', lt ? "1" : "0"); Set('qzt_rgrip', rg ? "1" : "0"); Set('qzt_rtrigger', rt ? "1" : "0");
+	}
+	void Rest() { L = (-0.25, 1.0, -0.38); R = (0.25, 1.25, -0.40); Lp = 30; Ly = 0; Lr = 0; Rp = 30; Ry = 0; Rr = 0; lg = 0; lt = 0; rg = 0; rt = 0; }
+	RSQAV_Handler B() { return RSQAV_Handler(EventHandler.Find("RSQAV_Handler")); }
+	Vector3 ToRoom(PlayerPawn mo, Vector3 m)      // a place in the map, as the headset's room has it (head 0 1.6 0)
+	{
+		let b = B(); Vector3 d = (m.x, m.y, m.z * level.pixelstretch) - b.frEye; d /= 34.0; double c = cos(b.frHy), s = sin(b.frHy);
+		return (d.x * s - d.y * c, 1.6 + d.z, -(d.x * c + d.y * s));
+	}
+	void Say(String what)
+	{
+		let p = players[consoleplayer]; let mo = p.mo; let b = B(); let g = VDVR_Gun(p.ReadyWeapon); let f = VDVR_FreeHand(p.OffhandWeapon);
+		let h = b.parts[RSQAV_Handler.P_HAND_L]; let hr = b.parts[RSQAV_Handler.P_HAND_R];
+		Console.Printf("GP %d %s | main %s off %s | hand looks %d pose %d lent %d | bare %d/%d feel %d/%d flat %.2f mine %d spread %d/%d | L frame %d hid %d mir %d R frame %d hid %d mir %d", level.maptime, what,
+			p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none', p.OffhandWeapon ? p.OffhandWeapon.GetClassName() : 'none', f ? f.looks : -9, f ? f.Pose_() : -9, f ? level.maptime - f.lentAt : -9,
+			b.geBare[0], b.geBare[1], b.geFeel[0], b.geFeel[1], b.geFlat[1], b.geMine[1], b.geSpread[0], b.geSpread[1], h ? h.frame : -1, h ? h.bInvisible : 0, h ? h.bOnlyVisibleInMirrors : 0, hr ? hr.frame : -1, hr ? hr.bInvisible : 0, hr ? hr.bOnlyVisibleInMirrors : 0);
+		if (g) Console.Printf("GP    gun cup %d stock %d up %d braced %d look %d phase %d fumes %d tricks %d recoil %.2f tuck %.2f", g.cupped, g.shouldered, g.upright, g.braced, g.offLook, g.phase, g.fumes, g.tricks, g.recoil, b.geTuck[0]);
+		Vector3 e0 = b.geAt[0], e1 = b.geAt[1], fw = (cos(b.frHy), sin(b.frHy), 0), sd = (-fw.y, fw.x, 0); Console.Printf("GP    hands from the eyes (ahead, left, up cm): main %.0f %.0f %.0f other %.0f %.0f %.0f | aim up %.0f rounds %d chamber %d | vel %.1f %.1f | arm %.0f cm off, head %.0f | holster under each hand %d %d, grips %d %d", e0 dot fw, e0 dot sd, e0.z, e1 dot fw, e1 dot sd, e1.z, VDVR_At.Pitch(mo, 0), g ? g.rounds : -1, g ? g.chamber : -1, mo.vel.xy.Length(), mo.vel.z, ArmOff(b), b.frHy, RSQTR_Rig.Get().HoverRegion(0), RSQTR_Rig.Get().HoverRegion(1), RSQTR_Rig.Get().gripDown[0], RSQTR_Rig.Get().gripDown[1]);
+		Console.Printf("GP    ear %d near %d echoes %d brow %d far %d | red %.3f calm %.2f chest %d hurt %d clean %d/%d/%d | lean %.1f %.1f dip %.2f swell %.4f | hp %d", b.geEar, b.geNear.Size(), echoes, b.geBrow, b.geFar.Size(), b.pulseAlpha, b.geCalm, b.geOnChest[1], b.hurt, b.geClean[0], b.geClean[1], b.geClean[2], b.geLp, b.geLr, b.geDip / b.frCm, b.geSwell, mo.health);
+		if (h && b.geFeel[1])      // how far the drawn hand's outermost point is off what it touches, cm (0 is on it, minus is inside)
+		{
+			double ps = level.pixelstretch, s = h.scale.x, w = 1000; Vector3 x = RSQAV_M.AxX(h.angle, h.pitch), y = RSQAV_M.AxY(h.angle, h.pitch, h.roll), z = RSQAV_M.AxZ(h.angle, h.pitch, h.roll), at = (h.pos.x, h.pos.y, h.pos.z * ps);
+			int k; double hs; Name nm = 'None'; int bb = b.body;
+			if (h.sprite == Actor.GetSpriteIndex("VDXH")) bb = 0;
+			for (int i = 0; i < RSQAV_Touch.PTS; i++) { Vector3 q = RSQAV_Touch.Pt(bb, b.geGrip[1] ? 1 : 0, i, -1); w = min(w, (at + (x * q.x + y * q.y + z * q.z) * s - b.geP[1]) dot b.geN[1]); }
+			Vector3 q = RSQAV_Touch.Palm3(bb, -1); Vector3 c = mo.OffhandPos;
+			Console.Printf("GP    TOUCH gap %.2f cm, palm to it %.2f, normal %.2f %.2f %.2f, controller past it %.1f cm", w / b.frCm, -((x * q.x + y * q.y + z * q.z) dot b.geN[1]), b.geN[1].x, b.geN[1].y, b.geN[1].z, -(((c.x, c.y, c.z * ps) - b.geP[1]) dot b.geN[1]) / b.frCm);
+		}
+	}
+	void ToWall(PlayerPawn mo, double turn)       // stand 18 units off the nearest straight wall, it being `turn` round from where you face
+	{
+		FLineTraceData d; double best = 9999, ba = 0;
+		for (int i = 0; i < 1; i++) { mo.LineTrace(mo.angle + turn, 3000, 0, TRF_THRUACTORS, 40, 0, 0, d); if (d.HitType == TRACE_HitWall && d.Distance < best && d.Distance > 20) { best = d.Distance; ba = mo.angle + turn; } }
+		mo.SetOrigin(mo.pos + (cos(ba), sin(ba), 0) * (best - 18.0), false); mo.vel = (0, 0, 0);
+		Console.Printf("GP wall %.0f away at %.0f, now facing %.0f", best, ba, mo.angle);
+	}
+	void Mate(PlayerPawn mo) { String nm = "RSQCO_Marine"; class<Actor> k = nm; Actor a = k ? Actor(ThinkerIterator.Create(k).Next()) : null; if (a) a.SetOrigin(mo.Vec3Angle(90, mo.angle), false); if (a) Console.Printf("GP mate at %.0f %.0f %.0f of %.0f %.0f %.0f, sight %d, angle %.0f, head %.0f, class %s", a.pos.x, a.pos.y, a.pos.z, mo.pos.x, mo.pos.y, mo.pos.z, mo.CheckSight(a), mo.AngleTo(a), B().frHy, a.GetClassName()); }
+	double ArmOff(RSQAV_Handler b) { Vector3 v = b.frEye + b.geAt[1] * b.frCm, c = b.arm[0].end - b.arm[0].mid, d = v - b.arm[0].mid; return (d - c * clamp((d dot c) / max(1, c dot c), 0, 1)).Length() / b.frCm; }
+	int home; Vector3 homeAt; double homeA;
+	override void WorldThingSpawned(WorldEvent e) { if (e.Thing is "RSQAV_Echo") echoes++; }
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name == "rsqco_come") { ordersC++; Console.Printf("GP ORDER come"); } if (e.Name == "rsqco_stay") { ordersS++; Console.Printf("GP ORDER stay"); } if (e.Name == "gp_mate") Mate(players[e.Player].mo); if (e.Name == "gp_say") Say("said"); if (e.Name == "gp_foe") PutFoe(players[e.Player].mo, e.Args[0]); }
+	void PutFoe(PlayerPawn mo, double far) { if (foe) foe.Destroy(); FLineTraceData d; double a = mo.angle, best = 0; mo.LineTrace(a, 3000, 0, TRF_THRUACTORS, 40, 0, 0, d); best = d.Distance; foe = Actor.Spawn("ZombieMan", mo.Vec3Angle(min(far, best - 40), a)); if (foe) foe.bDormant = false; Console.Printf("GP foe %.0f off, room %.0f", foe ? mo.Distance2D(foe) : -1, best); }
+	const STAGE_T = 40;
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar('gp_go'); if (!c || c.GetInt() == 0) return;
+		let p = players[consoleplayer]; let mo = p.mo; let b = B(); let g = VDVR_Gun(p.ReadyWeapon);
+		p.cheats |= CF_NOTARGET; if (!on) { on = true; Rest(); homeAt = mo.pos; homeA = mo.angle; stage = c.GetInt() - 1; t = 0; mo.GiveInventory("VDVR_Shotgun", 1); mo.GiveInventory("Shell", 40); Console.Printf("GP body %d ps %.2f", b.body, level.pixelstretch); }
+		t++; bool begins = t == 1, end = t == STAGE_T; double k = double(t) / STAGE_T;
+		mxLean = max(mxLean, abs(b.geLp)); mxRoll = max(mxRoll, abs(b.geLr)); mxDip = max(mxDip, b.geDip / b.frCm);
+		switch (stage)
+		{
+		case 0: how = "rest"; break;
+		case 1: how = "grip alone"; lg = 1; break;
+		case 2: how = "trigger alone"; lg = 0; lt = 1; break;
+		case 3: how = "both"; lg = 1; lt = 1; break;
+		case 4: how = "open"; lg = 0; lt = 0; break;
+		case 5: how = "over the pistol, 11 cm: no"; L = R + (0, 0.11, 0); break;
+		case 6: how = "away"; L = R + (-0.3, 0, 0); break;
+		case 7: how = "from below, 10 cm: cup"; L = R + (-0.04, -0.09, 0); break;
+		case 8: how = "16 cm: still"; L = R + (-0.10, -0.12, 0); break;
+		case 9: how = "20 cm: gone"; L = R + (-0.14, -0.15, 0); break;
+		case 10: how = "cup, the pistol fires"; L = R + (-0.04, -0.09, 0); rt = t > 20 && t < 32; break;
+		case 11: how = "barrel to the lips"; if (begins) Rest(); if (t == 4) Say("before the breath"); R = (0.03, 1.36, -0.16); Rp = -45; break;
+		case 12: how = "muzzle up by the head"; R = (0.22, 1.50, -0.12); Rp = -45; break;
+		case 13: how = "wall on the right, left palm to it"; if (begins) { Rest(); R = (0.2, 0.9, -0.2); ToWall(mo, -90); } L = (0.30 + 0.35 * k, 1.35, -0.30); if (t == 25) Say("half way"); break;
+		case 14: how = "the same, a fist"; lg = 1; break;
+		case 15: how = "wall on the left, back of the hand"; if (begins) { Rest(); ToWall(mo, 90); } L = (-0.35 - 0.3 * k, 1.35, -0.25); break;
+		case 16: how = "wall ahead, fingers first"; if (begins) { Rest(); ToWall(mo, 0); } L = (-0.15, 1.35, -0.35 - 0.3 * k); break;
+		case 17: how = "off the wall again"; L = (-0.25, 1.1, -0.30); break;
+		case 18: how = "own chest"; if (begins) { mo.SetOrigin(homeAt, false);  Rest(); } L = (0.10, 1.22, -0.30 + 0.20 * k); Ly = -80; break;
+		case 19: how = "own thigh"; Ly = 0; L = (-0.13, 0.72, -0.06); break;
+		case 20: how = "low health, hand away"; if (begins) Rest(); mo.health = 20; p.health = 20; break;
+		case 21: how = "low health, hand on the wound"; Ly = -80; L = (0.08, 1.25, -0.10); mo.health = 20; p.health = 20; break;
+		case 22: how = "wipe the chest"; mo.health = 40; p.health = 40; L = (0.06 * sin(t * 40), 1.25 + 0.05 * cos(t * 40), -0.17); break;
+		case 23: how = "wipe the chest more"; L = (0.06 * sin(t * 40), 1.25 + 0.05 * cos(t * 40), -0.17); break;
+		case 24: how = "wipe the right arm"; R = (0.22, 1.20, -0.42); Ly = 0; L = (0.22, 1.20, -0.22 + 0.10 * sin(t * 30)); break;
+		case 25: how = "wipe the right arm more"; L = (0.22, 1.20, -0.22 + 0.10 * sin(t * 30)); break;
+		case 26: how = "hurt again: the blood is back"; if (begins) { Rest(); mxLean = 0; mxRoll = 0; PutFoe(mo, 700); } if (t == 5) { mo.DamageMobj(foe, foe, 8, 'None'); } if (t == 9 || t == 14) Say("hit"); if (end) Console.Printf("GP    most lean %.1f roll %.1f", mxLean, mxRoll); break;
+		case 27: how = "hand over the brow"; mo.health = 100; p.health = 100; L = (0, 1.67, -0.12); break;
+		case 28: how = "hand at the ear"; L = (-0.13, 1.57, 0.03); break;
+		case 29: how = "hand at the ear, on"; break;
+		case 30: how = "strafe right"; if (begins) { Rest(); mxRoll = 0; mo.SetOrigin(homeAt, false);  } mo.vel.xy = (sin(mo.angle), -cos(mo.angle)) * (t < 12 ? 10 : 0); if (end) Console.Printf("GP    most roll %.1f, sign now %.1f", mxRoll, b.geLr); if (t == 11) Say("strafing"); break;
+		case 31: how = "landing"; if (begins) { mxDip = 0; mo.SetOrigin(mo.pos + (0, 0, min(60, mo.ceilingz - mo.floorz - mo.height - 4)), false); } if (end) Console.Printf("GP    most dip %.1f cm", mxDip); break;
+		case 32: how = "shotgun, arm out"; if (begins) { Rest(); mo.A_SelectWeapon("VDVR_Shotgun"); } R = (0.2, 1.3, -0.62); break;
+		case 33: how = "shotgun, arm out, up"; break;
+		case 34: how = "shotgun in the shoulder"; R = (0.17, 1.38, -0.24); break;
+		case 35: how = "gun to the right hip, put away"; { bool ok; Vector3 v; [ok, v] = b.WornGrip(mo, 0); if (ok) R = ToRoom(mo, v); if (begins) Console.Printf("GP    holster %d at %.2f %.2f %.2f", ok, R.x, R.y, R.z); } break;
+		case 36: how = "hands away"; Rest(); break;
+		case 37: how = "main hand over that holster"; { bool ok; Vector3 v; [ok, v] = b.WornGrip(mo, 0); if (ok) R = ToRoom(mo, v); } break;
+		case 38: how = "the other hand over that holster"; R = (0.25, 1.25, -0.40); { bool ok; Vector3 v; [ok, v] = b.WornGrip(mo, 0); if (ok) L = ToRoom(mo, v); } break;
+		case 39: how = "between"; if (begins) { Rest(); mo.SetOrigin(homeAt, false); mo.health = 100; p.health = 100; mo.GiveInventory("VDVR_Pistol", 1); mo.A_SelectWeapon("VDVR_Pistol"); } break;
+		case 40: how = "fire"; if (begins && foe) foe.Destroy(); rt = t > 10 && t < 22; break;
+		case 41: how = "barrel to the lips"; if (t == 2) Say("before the breath"); R = (0.03, 1.38, -0.14); Rp = 105; break;
+		case 42: how = "muzzle up by the head"; R = (0.22, 1.42, -0.12); Rp = 105; if (end) { let h = VDVR_Hand.Of(mo, "VDVR_HandRight"); Console.Printf("GP    finger %d (2 is straight)", h.at); } break;
+		case 43: how = "own chest, turned right"; if (begins) Rest(); Ly = -80; L = (0.08, 1.25, -0.16 + 0.10 * k); break;
+		case 44: how = "own chest, turned left"; Ly = 80; L = (0.0, 1.25, -0.16 + 0.10 * k); break;
+		case 45: how = "own chest, palm down"; Ly = 0; Lr = 90; L = (-0.05, 1.25, -0.16 + 0.10 * k); break;
+		case 46: how = "wall on the right, palm"; if (begins) { Rest(); R = (0.2, 0.9, -0.2); ToWall(mo, -90); } L = (0.40 + 0.15 * k, 1.30, -0.35); break;
+		case 47: how = "rub the arm by the pistol"; if (begins) { Rest(); mo.SetOrigin(homeAt, false); } R = (0.22, 1.20, -0.42); L = (0.22, 1.18, -0.24 + 0.10 * sin(t * 24)); if (t > 1) { mo.health = 40; p.health = 40; } break;
+		case 48: how = "shotgun up"; if (begins) { Rest(); mo.health = 100; p.health = 100; mo.A_SelectWeapon("VDVR_Shotgun"); } break;
+		case 49: how = "shotgun in the shoulder"; R = (0.17, 1.38, -0.24); break;
+		case 50: case 51: how = stage == 50 ? "to the right hip" : "grip there: put away"; { bool ok; Vector3 v; [ok, v] = b.WornGrip(mo, 0); if (ok) R = ToRoom(mo, v); rg = stage == 51 && t > 5 && t < 15; RSQTR_Rig.Get().gripDown[0] = rg; } break;
+		case 52: how = "hands away"; Rest(); break;
+		case 53: how = "main hand over the full holster"; { bool ok; Vector3 v; [ok, v] = b.WornGrip(mo, 0); if (ok) R = ToRoom(mo, v); } break;
+		case 54: how = "hands away"; Rest(); break;
+		case 55: how = "the other hand over it"; { bool ok; Vector3 v; [ok, v] = b.WornGrip(mo, 0); if (ok) L = ToRoom(mo, v); } break;
+		case 56: how = "walk, by the stick"; if (begins) { Rest(); mxRoll = 0; mxLean = 0; } if (t == 20) Say("walking"); if (end) Console.Printf("GP    most lean %.1f roll %.1f", mxLean, mxRoll); break;
+		case 58: how = "rub the arm again"; if (begins) Rest(); R = (0.22, 1.20, -0.42); L = (0.22, 1.18, -0.24 + 0.10 * sin(t * 24)); mo.health = 40; p.health = 40; break;
+		case 59: how = "rub the arm, on"; L = (0.22, 1.18, -0.24 + 0.10 * sin(t * 24)); break;
+		case 60: how = "chest, the left hand"; mo.health = 20; p.health = 20; R = (0.25, 1.25, -0.40); Ly = -80; L = (0.08, 1.25, -0.08); break;
+		case 61: how = "ear"; mo.health = 100; p.health = 100; Rest(); L = (-0.13, 1.57, 0.03); break;
+		case 62: how = "wall ahead, both hands"; if (begins) { Rest(); ToWall(mo, 0); } L = (-0.15, 1.35, -0.35 - 0.3 * k); R = (0.15, 1.35, -0.35 - 0.3 * k); break;
+		case 63: how = "the fists again"; Rest(); break;
+		case 64: how = "both triggers: they hit"; lt = t > 10 && t < 16; rt = lt; if (t == 13) Say("hitting"); break;
+		case 57: how = "walk, by the stick, on"; if (end) Console.Printf("GP    most lean %.1f roll %.1f", mxLean, mxRoll); break;
+		default: Console.Printf("GP done"); c.SetInt(0); mo.SetOrigin(homeAt, false); return;
+		}
+		if (stage >= 46 && stage <= 49 && (t % 5 == 0 || t < 3))
+		{
+			let n = b.armNow[1]; let q = p.FindPSprite(71273); let u = p.FindPSprite(71272); let fa = b.parts[RSQAV_Handler.P_FARM_L]; let f = VDVR_FreeHand(p.OffhandWeapon);
+			Console.Printf("GA %d s%d on %d has %d from %d hand %d braced %d own %d at %.1f %.1f %.1f len %.3f drawnF %.3f frame %d/%d cuff %.2f sh %.0f %.0f %.0f | layer %s %s %d, upper %d | piece mir %d inv %d worn %d scale %.2f %.2f at %.0f %.0f %.0f | fit %.3f src %d feel %d look %d | off hand %.0f %.0f %.0f", level.maptime, stage, n.on, n.has, n.from, n.hand, n.braced, n.own, n.at1.x, n.at1.y, n.at1.z, n.len1, n.drawnF, n.frame, n.frameF, n.cuff1, n.sh1.x, n.sh1.y, n.sh1.z,
+				q ? "yes" : "no", q && q.Caller ? q.Caller.GetClassName() .. "" : "none", q ? q.Frame : -1, u != null, fa.bOnlyVisibleInMirrors, fa.bInvisible, fa.worn, fa.scale.x, fa.scale.y, fa.pos.x, fa.pos.y, fa.pos.z, b.armFit, b.srcWas1, b.geFeel[1], f ? f.looks : -9, mo.OffhandPos.x, mo.OffhandPos.y, mo.OffhandPos.z);
+		}
+		Hands();
+		if (end) { Say(how); stage++; t = 0; }
+	}
+}

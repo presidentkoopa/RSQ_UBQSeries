@@ -27,3 +27,26 @@ rsqtr/smokepad   rtsmpad
 // the rise: the same bass drop with a reversed swell in front (edited for the owner 2026-12-15), started 0.8 s after
 // lighting so its dip is the spit and its hit lands as slow time starts
 rsqtr/smokerise  rtsmrise
+// THE QUICK KICK AND THE FINGER (2026-12-24): Brutal Doom 22's own (CREDITS.txt), under names of ours
+rsqav/kick       "sounds/rsqav/kick.ogg"
+rsqav/kickhit1 "sounds/rsqav/kickhit1.ogg"
+rsqav/kickhit2 "sounds/rsqav/kickhit2.ogg"
+rsqav/kickhit3 "sounds/rsqav/kickhit3.ogg"
+rsqav/kickwal1 "sounds/rsqav/kickwal1.ogg"
+rsqav/kickwal2 "sounds/rsqav/kickwal2.ogg"
+rsqav/kickwal3 "sounds/rsqav/kickwal3.ogg"
+rsqav/slidstr1 "sounds/rsqav/slidstr1.ogg"
+rsqav/slidstr2 "sounds/rsqav/slidstr2.ogg"
+rsqav/slidstr3 "sounds/rsqav/slidstr3.ogg"
+rsqav/slidend1 "sounds/rsqav/slidend1.ogg"
+rsqav/slidend2 "sounds/rsqav/slidend2.ogg"
+rsqav/fuck1 "sounds/rsqav/fuck1.ogg"
+rsqav/fuck2 "sounds/rsqav/fuck2.ogg"
+rsqav/fuck3 "sounds/rsqav/fuck3.ogg"
+rsqav/fuck4 "sounds/rsqav/fuck4.ogg"
+$random rsqav/kickhit { rsqav/kickhit1 rsqav/kickhit2 rsqav/kickhit3 }
+$random rsqav/kickwall { rsqav/kickwal1 rsqav/kickwal2 rsqav/kickwal3 }
+$random rsqav/slide { rsqav/slidstr1 rsqav/slidstr2 rsqav/slidstr3 }
+$random rsqav/slideend { rsqav/slidend1 rsqav/slidend2 }
+$random rsqav/offend { rsqav/fuck1 rsqav/fuck2 rsqav/fuck3 rsqav/fuck4 }
+$limit rsqav/offend 1

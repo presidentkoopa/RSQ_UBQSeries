@@ -11,14 +11,15 @@
 
 | | |
 |---|---|
-| **Download** | [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) |
+| **Download** | [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3), and [RSQ_Avatar_Skins.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_Skins.pk3) for the outfits |
 | **Plays on** | Stock QuestZDoom 17.3, on a Quest or in PC VR. Script and lumps only: no engine changes |
 | **Needs** | Nothing else |
 | **Load it instead of** | RSQ_TacticalRig.pk3, never beside it: the whole Rig is built in |
 | **What it is** | You, in the game: a body worked out from your headset and two controllers |
 
-**What is in the download today, and what is coming.** Everything marked 🔸 on this page is finished and passed the test rig on 2026-12-24, and is **not in the download yet**: it goes in once it has been
-worn in a headset. Everything without the mark is in the download now.
+**The outfits are a second file.** Load [RSQ_Avatar_Skins.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_Skins.pk3) with it for the 29 painted ones (48 MB). The six that move work without it.
+
+**New on 2026-12-24:** the outfits, the hands, the kick, what your body does by itself, what happens on your arms, and real holsters on the body. All of it passed the test rig. The arms and hands have been worn in a headset; the new things have not been yet.
 
 Every picture on this page is drawn from the mod's own models and skins, not from inside a headset.
 
@@ -45,7 +46,7 @@ Every picture on this page is drawn from the mod's own models and skins, not fro
 
 <a name="36-outfits"></a><img src="../design/readme_art/heads/avatar/36-outfits.gif" alt="36 outfits" height="44">
 
-🔸 One row in the menu, changed while you play. They go on **everything**: arms, empty hands, the hand on your gun, the hand on your shield, and the body in the mirror. Your blood and damage show on them too.
+One row in the menu, changed while you play. They go on **everything**: arms, empty hands, legs, and the body in the mirror, and the hand on your gun and your shield in a weapon set made for them. Your blood and damage show on them too.
 
 - **Doom's own:** Indigo, Brown and Red (co-op players 2 to 4), 1993, Doom 64, Nightmare, Invulnerable, UAC Security, Radiation Suit, Baron, Cacodemon.
 - **Old friends:** Colonial, Arctic, Castle Guard, Night Hunter, Trooper, Plumber.
@@ -64,7 +65,7 @@ The first 29 after your own are the ones Rip Van Tear wears in [RSQ Companion](.
 
 <a name="your-hands"></a><img src="../design/readme_art/heads/avatar/your-hands.gif" alt="Your hands" height="44">
 
-🔸 An empty hand is a hand, not a picture of one.
+An empty hand is a hand, not a picture of one.
 
 <p align="center"><img src="docs/avatar_hand_poses.jpg" alt="The hand's poses: open, at ease, fist, point, pinch, the finger, thumbs up" width="1000"></p>
 
@@ -87,7 +88,7 @@ Holding a gun in the other hand? Keep the two about half a metre apart. Closer t
 
 <a name="the-quick-kick"></a><img src="../design/readme_art/heads/avatar/the-quick-kick.gif" alt="The quick kick" height="44">
 
-🔸 Brutal Doom's kick, with **your own leg**. Right stick down in RSQ Controls. Your guns stay up and keep firing.
+Brutal Doom's kick, with **your own leg**. Right stick down in RSQ Controls. Your guns stay up and keep firing.
 
 | Kick | Damage | With berserk |
 |---|---|---|
@@ -103,7 +104,7 @@ It knocks light monsters off their feet, makes noise, and does not hit friends. 
 
 <a name="what-your-body-does-by-itself"></a><img src="../design/readme_art/heads/avatar/what-your-body-does-by-itself.gif" alt="What your body does by itself">
 
-🔸 No buttons. Each has its own switch.
+No buttons. Each has its own switch.
 
 | | |
 |---|---|
@@ -121,7 +122,7 @@ It knocks light monsters off their feet, makes noise, and does not hit friends. 
 
 <a name="what-happens-on-your-arms"></a><img src="../design/readme_art/heads/avatar/what-happens-on-your-arms.gif" alt="What happens on your arms">
 
-🔸 Things that happen to you show on you.
+Things that happen to you show on you.
 
 <p align="center"><img src="docs/avatar_arm_looks.jpg" alt="The arm in each look: berserk, level up, near death, fire, lightning, acid, invulnerable" width="1000"></p>
 
@@ -140,9 +141,9 @@ It knocks light monsters off their feet, makes noise, and does not hit friends. 
 The whole of [RSQ Tactical Rig](../TacticalRig/README.md), hung on this body.
 
 - **Six holsters:** both hips, both sides of the chest, over each shoulder. Grip to put a gun away, grip to draw it. Each hand on its own.
-- 🔸 **Real holsters on your legs, chest and back,** with your guns hanging in them, instead of rings in the air.
-- 🔸 **Holstered guns in high or low detail.** High is the very gun you hold. Low is the pick for a Quest.
-- 🔸 **A gun stays where you put it.** Put it in any empty holster and that one is its own from then on.
+- **Real holsters on your legs, chest and back,** with your guns hanging in them, instead of rings in the air.
+- **Holstered guns in high or low detail.** High is the very gun you hold. Low is the pick for a Quest.
+- **A gun stays where you put it.** Put it in any empty holster and that one is its own from then on.
 - **Your guns stay on you** from one map to the next, and through a save.
 - **Ammo light and count** on a full holster: green, yellow or red.
 - **Places for the rest:** the grenade pouch, the ammo pouch, sabers, the whip, flares.
@@ -159,7 +160,7 @@ How each of these works, press by press: [the Tactical Rig page](../TacticalRig/
 
 <a name="with-fists-and-a-saw"></a><img src="../design/readme_art/heads/avatar/with-fists-and-a-saw.gif" alt="With fists and a saw" height="44">
 
-🔸 **The next Vanilla Doom VR has all of this baked in:** this body, [RSQ Melee](../Melee/README.md) and [RSQ ShieldSaw](../ShieldSaw/README.md), as one. One file, plus one with the outfits.
+**Not out yet: the next Vanilla Doom VR has all of this baked in:** this body, [RSQ Melee](../Melee/README.md) and [RSQ ShieldSaw](../ShieldSaw/README.md), as one. One file, plus one with the outfits.
 
 - **Your fists are his fists.** Punch with the marine's own hands. The head takes 1.8 times the damage. Catch a monster winding up and it is three times, and he freezes.
 - **The Headlock:** grab one with your off hand and punch it. The third one sends him flying.
@@ -180,9 +181,9 @@ Load those packs **without** RSQ_Melee.pk3 and RSQ_ShieldSaw.pk3: a second copy 
 |---|---|
 | **Vanilla Doom VR** | The marine's hands on every gun, his arms on them |
 | **BD22 VR Reloaded** | The same, with [RSQ_Avatar_BD22.pk3](bd22/README.md) after both |
-| **RSQ Companion** | 🔸 Nod, shake your head, thumbs up. Rip wears the same bodies and the same outfits |
-| **RSQ Gun Bonsai VR** | 🔸 Level-ups and elements show on your arms |
-| **RSQ Controls** | 🔸 The kick on the right stick, the finger on a stick clicked twice |
+| **RSQ Companion** | Nod, shake your head, thumbs up. Rip wears the same bodies and the same outfits |
+| **RSQ Gun Bonsai VR** | Level-ups and elements show on your arms |
+| **RSQ Controls** | The kick on the right stick, the finger on a stick clicked twice |
 | **RSQ TacticalRig** | **Never together.** It is already in here |
 | **Little Mac, Simon Belmont, Jones, B.J.** | Their own packs wear this same body and holsters. [docs/STANDARD.md](docs/STANDARD.md) |
 
@@ -198,13 +199,13 @@ Options > Radiant Silvergun Options > RSQ Avatar. The features on this page are 
 |---|---|---|
 | Body | On | Wear the body |
 | Marine | Doom Slayer | The Doom Slayer or Doomguy |
-| Outfit 🔸 | Your Own | One of the 36 |
+| Outfit | Your Own | One of the 36 |
 | Show Damage | On | Blood and wear as your health drops |
-| Hand Signs 🔸 | On | [The finger, thumbs up, finger gun](#your-hands) |
-| Quick Kick 🔸 | On | [The kick](#the-quick-kick) |
+| Hand Signs | On | [The finger, thumbs up, finger gun](#your-hands) |
+| Quick Kick | On | [The kick](#the-quick-kick) |
 | Holsters | On | Guns hang on you |
-| Holsters On The Body 🔸 | On | Real holsters, not rings in the air |
-| Holstered Guns 🔸 | High Poly | Low Poly is the pick for a Quest |
+| Holsters On The Body | On | Real holsters, not rings in the air |
+| Holstered Guns | High Poly | Low Poly is the pick for a Quest |
 | Cigarettes | On | The pocket on your chest |
 | Seated | Off | You play sitting down |
 | Measure Height | | Fits the holsters to you |
@@ -217,7 +218,7 @@ Options > Radiant Silvergun Options > RSQ Avatar. The features on this page are 
 
 # For modders
 
-🔸 **Put a skin on the player from your own mod,** as loot, a prize or an unlock: your pictures in your pack and one setting. Nothing of this mod is changed.
+**Put a skin on the player from your own mod,** as loot, a prize or an unlock: your pictures in your pack and one setting. Nothing of this mod is changed.
 [SKINS_FROM_ANOTHER_MOD.md](SKINS_FROM_ANOTHER_MOD.md).
 
 **Put this body's hands on your weapon set:** [docs/FOR_WEAPON_SETS.md](docs/FOR_WEAPON_SETS.md).
@@ -293,7 +294,7 @@ Measured on the test rig, hands held in front at chest height:
 | 25 degrees down | 7 |
 | 50 degrees down | 13 (all but the head and collar, which only mirrors show) |
 
-- 🔸 **The outfits are in a file of their own,** so a weapon pack does not grow with them, and only the one you wear is loaded.
+- **The outfits are in a file of their own,** so a weapon pack does not grow with them, and only the one you wear is loaded.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -306,8 +307,8 @@ Measured on the test rig, hands held in front at chest height:
 | | |
 |---|---|
 | **Worn in a headset** | The arms and hands, in Vanilla Doom VR (2026-12-23) |
-| **Run on the rig, 2026-12-24** 🔸 | One scripted run through 68 checks, all passing: outfits on both marines with their 2,842 picture names, every hand sign, all three kicks, every arm look, holstering with both hands, punches, the Headlock, the saw blocking, ringing, thrown and caught, reloads with the saw up, a change of map, a save and a load |
-| **Not tested** | How the new features feel. Speed on a Quest. The new build with the rest of the series loaded since the outfits went in |
+| **Run on the rig, 2026-12-24** | One scripted run through 68 checks, all passing: outfits on both marines with their 2,842 picture names, every hand sign, all three kicks, every arm look, holstering with both hands, the menu, punches, the Headlock, the saw blocking, ringing, thrown and caught, reloads with the saw up, a change of map, a save and a load |
+| **Not tested** | How the new features feel. Speed on a Quest. Long play. Twenty of the series' mods were loaded and played together for half a minute, and the BD22 add-on, both clean |
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -316,6 +317,7 @@ Measured on the test rig, hands held in front at chest height:
 <a name="known-gaps"></a><img src="../design/readme_art/heads/avatar/known-gaps.gif" alt="Known gaps" height="44">
 
 - **Weapon sets that draw their own hands** and do not know this body show two pairs. Turn Hands off in Test and Debug.
+- **The hands on the guns** keep their own colours under an outfit in RSQ_Avatar_BD22.pk3 and in a Vanilla Doom VR older than the next one. The separate RSQ_ShieldSaw.pk3 keeps its own glove.
 - **In a mirror,** a hand holding a gun can show its own colours and not the outfit's.
 - **A level-up look needs Gun Bonsai VR,** and that has no frost: its shock is the lightning.
 - **Net games:** only you have a body, on your own machine, and it is off unless Net Games is on. The kick is single player.

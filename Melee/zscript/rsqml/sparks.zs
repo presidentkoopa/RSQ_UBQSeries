@@ -247,7 +247,7 @@ class RSQML_Impact play
 		// THE SHARDS
 		Shards(who ? who : victim, at, p, counter ? 0xFF5050 : kind == IM_UPPER ? 0xD090FF : 0xFFB040);
 		// THE HIT-STOP: a hard blow on a monster still standing holds it a beat; the knock lands when it lets go
-		if (hard && victim && victim.health > 0 && !victim.player && victim.bIsMonster && HitStop())
+		if (hard && victim && victim.health > 0 && !victim.player && !victim.bBoss && victim.bIsMonster && HitStop())
 			victim.freezetics = max(victim.freezetics, 2 + int(3 * p + 0.5));
 		// THE WORD
 		if ((hard || counter) && Words(who)) Word(who, victim, counter, kill);

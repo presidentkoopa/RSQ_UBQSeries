@@ -18,7 +18,7 @@ class RSQTR_Fit
 {
 	Array<String> cls, holder, spr;
 	Array<int> frn;
-	Array<double> len, yaw, pitch, cx, cy, cz, squat, real;
+	Array<double> len, yaw, pitch, cx, cy, cz, squat, real, thick;
 
 	static RSQTR_Fit Load()
 	{
@@ -39,7 +39,7 @@ class RSQTR_Fit
 				String c = t[0];
 				c = c.MakeLower();
 				int at = f.cls.Find(c);
-				if (at == f.cls.Size()) { f.cls.Push(c); f.len.Push(0); f.yaw.Push(0); f.pitch.Push(0); f.holder.Push(t[0]); f.cx.Push(0); f.cy.Push(0); f.cz.Push(0); f.squat.Push(0); f.real.Push(0); f.spr.Push(""); f.frn.Push(0); }
+				if (at == f.cls.Size()) { f.cls.Push(c); f.len.Push(0); f.yaw.Push(0); f.pitch.Push(0); f.holder.Push(t[0]); f.cx.Push(0); f.cy.Push(0); f.cz.Push(0); f.squat.Push(0); f.real.Push(0); f.thick.Push(0); f.spr.Push(""); f.frn.Push(0); }
 				f.len[at] = t[1].ToDouble();
 				f.yaw[at] = t[2].ToDouble();
 				f.pitch[at] = t[3].ToDouble();
@@ -47,6 +47,7 @@ class RSQTR_Fit
 				if (t.Size() > 8) f.squat[at] = t[8].ToDouble();
 				if (t.Size() > 10) { f.spr[at] = t[9]; f.frn[at] = t[10].ToInt(); }
 				f.real[at] = t.Size() > 11 ? t[11].ToDouble() : 0;
+				f.thick[at] = t.Size() > 12 ? t[12].ToDouble() : 0;      // its true thickness, metres: how far it stands off the holster it hangs on
 				if (t.Size() > 7) { f.cx[at] = t[5].ToDouble(); f.cy[at] = t[6].ToDouble(); f.cz[at] = t[7].ToDouble(); }
 			}
 		}
@@ -63,11 +64,17 @@ class RSQTR_Fit
 		return l.IndexOf(n) >= 0;
 	}
 
+	static play bool High() { return RSQTR_Rig.Opt("rsqtr_guns_full", players[consoleplayer], 1) != 0; }
 	Vector3 Centre(int at) { return (cx[at], cy[at], cz[at]); }
 
-	int Find(String c)
+	play int Find(String c)
 	{
 		c = c.MakeLower();
+		if (High())
+		{
+			int hi = cls.Find("hi:" .. c);           // the model you hold, where the pack has a row for it (Holstered Guns)
+			if (hi < cls.Size() && len[hi] > 0) return hi;
+		}
 		int at = cls.Find(c);
 		return at < cls.Size() && len[at] > 0 ? at : -1;
 	}

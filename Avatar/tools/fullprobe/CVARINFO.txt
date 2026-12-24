@@ -1,0 +1,7 @@
+nosave noarchive string qzt_lhand = "";
+nosave noarchive string qzt_rhand = "";
+nosave noarchive string qzt_ltrigger = "";
+nosave noarchive string qzt_rtrigger = "";
+nosave noarchive string qzt_lgrip = "";
+nosave noarchive string qzt_rgrip = "";
+nosave noarchive int gp_go = 0;

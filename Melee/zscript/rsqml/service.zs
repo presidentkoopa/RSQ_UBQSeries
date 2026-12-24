@@ -97,12 +97,10 @@ class RSQML_Service : Service
 		if (!(request ~== "menu.locked")) return 0;
 		let sim = RSQML_Sim(StaticEventHandler.Find("RSQML_Sim"));
 		if (!sim || !players[consoleplayer].mo) return 1;
-		static const String F[] = { "Guard", "WallSplat", "GroundPound", "ClearOut", "HumanShield" };
+		static const String F[] = { "WallSplat", "GroundPound", "ClearOut" };
 		for (int i = 0; i < F.Size(); i++)
 		{
 			if (!(stringArg ~== F[i])) continue;
-			// Start With Guard gives Guard at level 1 before it is learned: the Guard row then acts, so it is open
-			if (i == 0 && sim.menuLv[0] >= 0 && RSQML.MV((rsqml_guard_start ? 1 : 0)) != 0) return 0;
 			return sim.menuLv[i] < 0 ? 0 : (sim.menuLv[i] >= 1 ? 0 : 1);
 		}
 		return 0;
@@ -264,14 +262,8 @@ class RSQML_Service : Service
 			RSQML_Spark.Dizzy(v, intArg);
 			return 1;
 		}
-				if (request == "guard")
-		{
-			let a = Actor(objectArg);
-			let gd = RSQML_Guard.Get();
-			if (!a || !a.player || !gd) return 0;
-			int pn = a.PlayerNumber();
-			return (pn >= 0 && pn < MAXPLAYERS) ? gd.guardTics[pn] : 0;
-		}
+		if (request == "guard" || request == "guarded") return 0;      // (nobody guards with his fists now: RSQ ShieldSaw. RSQ Score still asks)
+		if (request == "returned.by") return -1;                         // (nor sends a missile back with them)
 		if (request == "headlock.claim")
 		{
 			let hl = RSQML_Headlock.Get();
@@ -284,19 +276,6 @@ class RSQML_Service : Service
 			if (!lm || lm.health <= 0 || intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg] || !players[intArg].mo) return 0;
 			RSQML_Launched.Mark(lm, players[intArg].mo);
 			return 1;
-		}
-		if (request == "returned.by")
-		{
-			let gl = RSQML_Gloves.Get();
-			let m = Actor(objectArg);
-			return (gl && m) ? gl.ReturnedHow(m) : -1;
-		}
-		// ---- 11-09, RSQ Score's melee rows: 0 is always "no" ----
-		if (request == "guarded")
-		{
-			let gd = RSQML_Guard.Get();
-			int t = gd ? gd.GuardedAge(Actor(objectArg), intArg) : -1;
-			return t >= 0 ? t + 1 : 0;
 		}
 		if (request == "barrel.kicked")
 		{
@@ -317,7 +296,7 @@ class RSQML_Service : Service
 			if (!pmo || !hl || !pmo.player) return 0;
 			int pn = pmo.PlayerNumber();
 			if (!hl.HoldsAny(pn) || !hl.collar[pn] || hl.collar[pn].health <= 0) return 0;
-			return RSQML_Headlock.ShieldOn(pmo) ? 2 : 1;
+			return 1;
 		}
 		if (request == "fear")
 		{

@@ -1,8 +1,7 @@
 // RSQ Melee -- MENUDEF. The series' menu (design/MENU_STANDARD.md, owner 11-24): the front page holds the choices a
 // player makes, short labels, On/Off; ONE sub menu, "Test and Debug", with the numbers, the rarer switches, the grip
-// keys and the debug log. No help text on the page: each row's "// tip:" comment says what it does. Guard, Wall Splat, Ground Pound, Clear Out and Human Shield are RSQMLGbOption rows: with RSQ
-// Gun Bonsai VR loaded each greys while its upgrade is not learned (RSQML_Service "menu.locked", service.zs). Hadouken and
-// Heavy Hands are plain rows: under Gun Bonsai VR the gloves learn them, but any other fist still plays the row
+// keys and the debug log. No help text on the page: each row's "// tip:" comment says what it does. Wall Splat, Ground Pound and Clear Out are RSQMLGbOption rows: with RSQ
+// Gun Bonsai VR loaded each greys while its upgrade is not learned (RSQML_Service "menu.locked", service.zs). Heavy Hands is a plain row: under Gun Bonsai VR the gloves learn them, but any other fist still plays the row
 // (core.zs FistLevel, owner 11-04 "Punch with any fist"), so the row always acts.
 // Reset All (RSQMLResetAll) resets every row on both pages.
 // ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
@@ -35,10 +34,28 @@ OptionMenu "RSQML_Options"
 	Title "RSQ MELEE"
 	RSQMLGbLine ""
 	StaticText "Hands", "Gold"
-	// tip: Hook, jab, uppercut a monster. Headlock or Meatshield, punch a barrel, lift a door, hit a switch.
+	// tip: Punch with your own hands. The head takes 1.8 times, and 3 times if you catch it winding up to hit you.
 	Option "Real Melee", "rsqml_on", "OnOff"
 	// tip: 00 Agent difficulty. No big head mode.... yet...
 	Option "Slappers Only", "rsqml_slappers", "OnOff"
+	StaticText " "
+	StaticText "Moves", "Gold"
+	// tip: Grip a monster with your empty hand and punch it three times. It breaks free after 3 seconds.
+	Option "Headlock", "rsqml_headlock", "OnOff"
+	// tip: Punch a monster who is close to a wall for extra damage and stun.
+	RSQMLGbOption "Wall Splat", "rsqml_wallsplat", "OnOff", "RSQML_Service", "WallSplat"
+	// tip: Slam both fists down: a shockwave hits everything within 2.5 m. Not with a hand at a holster.
+	RSQMLGbOption "Ground Pound", "rsqml_groundpound", "OnOff", "RSQML_Service", "GroundPound"
+	// tip: Thrust both palms forward to shove back everything in front of you.
+	RSQMLGbOption "Clear Out", "rsqml_clearout", "OnOff", "RSQML_Service", "ClearOut"
+	// tip: Two-handed weapon? Jam the stock into a monster to knock it away.
+	Option "Gun Butt Shove", "rsqml_shove", "OnOff"
+	StaticText " "
+	StaticText "Doors and Switches", "Gold"
+	// tip: Grab a door and lift it open by hand.
+	Option "Lift Doors", "rsqml_door", "OnOff"
+	// tip: A punch works the switch or door it hits. Never the exit: that takes Use.
+	Option "Punch Switches", "rsqml_punch_use", "OnOff"
 	StaticText " "
 	// tip: Tuning numbers, rarer switches and the debug log.
 	Submenu "Test and Debug", "RSQML_Test"
@@ -51,10 +68,6 @@ OptionMenu "RSQML_Test"
 	Class "RSQML_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ MELEE: TEST AND DEBUG"
 	StaticText "Basics", "Gold"
-	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
-	// 2026-11-27 (owner: "can fists just smack away missiles"): the row is every fist's now; there is no open palm.
-	// tip: Punch back bullets and fireballs, though one is a little faster than the other.
-	Option "Hadouken", "rsqml_swat", "OnOff"
 	// 2026-11-27 (owner: "can triggers do targeting for barrel throwing or barrel punching"): the painted monster, not the nearest.
 	// 2026-12-12: the master row of the barrel launches (the two rows below say how).
 	// tip: A head-targeting icon appears near a barrel, showing you where it will land once you hit it.
@@ -65,32 +78,14 @@ OptionMenu "RSQML_Test"
 	// tip: Any punch, shove, butt strike or whip near a barrel sends it at what you look at.
 	Option "Any Blow Launches Barrels", "rsqml_barrel_anyblow", "OnOff", "rsqml_barrel_launch"
 	// 2026-12-12 (owner: door lift moves to RSQ Melee, one copy): was RSQ Distance Grab's front-page row.
-	// tip: Grab a door and lift it open by hand.
-	Option "Lift Doors", "rsqml_door", "OnOff"
-	// tip: Two-handed weapon? Jam the stock into a monster to knock it away.
-	Option "Gun Butt Shove", "rsqml_shove", "OnOff"
-	// tip: Off hand grip next to a monster to grab it, and then punch it three times to send it flying.
-	Option "Headlock", "rsqml_headlock", "OnOff"
-	// tip: Your headlocked monster turns away from you as a shield while you grip.
-	RSQMLGbOption "Human Shield", "rsqml_headlock_shield", "OnOff", "RSQML_Service", "HumanShield"
-	// tip: Boxing gloves up at your face: blocks incoming forward damage.
-	RSQMLGbOption "Guard", "rsqml_guard", "OnOff", "RSQML_Service", "Guard"
 	// tip: Punches freeze monsters for a beat and knock them further.
 	Option "Heavy Hands", "rsqml_heavyhands", "OnOff"
 	// tip: Alternate left and right hooks quickly and each fist is ready to hit again sooner.
 	Option "Dempsey", "rsqml_dempsey", "OnOff"
-	// tip: Slam both fists down: a shockwave hits everything within 2.5 m.
-	RSQMLGbOption "Ground Pound", "rsqml_groundpound", "OnOff", "RSQML_Service", "GroundPound"
-	// tip: Thrust both palms forward to shove back everything in front of you.
-	RSQMLGbOption "Clear Out", "rsqml_clearout", "OnOff", "RSQML_Service", "ClearOut"
 	StaticText " "
 	StaticText "Hands", "Gold"
 	// tip: A forward jab with BD22's fists lands BD22 VR's own punch (BD22 VR Reloaded only).
 	Option "VR Punch", "rsqml_bd_punch", "OnOff"
-	// tip: Your punches, the gun butt shove, the pistol whip, the butt strike and the VR punch work a switch or door they hit.
-	Option "Melee Opens Switches", "rsqml_punch_use", "OnOff"
-	// tip: A monster's bullet met by your fist: the swat knocks it away, the Hadouken sends it back.
-	Option "Swat Bullets", "rsqml_bullets", "OnOff"
 	// tip: RSQ SlowMo slows the world until a launched barrel goes off, 3 seconds at most.
 	Option "Barrel Slow Mo", "rsqml_barrel_slowmo", "OnOff", "rsqml_barrel_launch"
 	// tip: A glowing ring shows where a barrel will land: red on a monster, amber on the floor.
@@ -107,18 +102,12 @@ OptionMenu "RSQML_Test"
 	Option "Impact Words", "rsqml_impact_words", "OnOff"
 	// tip: A hard blow holds the monster for a few tics before the knock throws it.
 	Option "Hit Stop", "rsqml_hitstop", "OnOff"
-	// tip: With Gun Bonsai VR loaded, Guard works at level 1 before it is learned.
-	Option "Start With Guard", "rsqml_guard_start", "OnOff"
 	StaticText " "
 	StaticText "Punch", "Gold"
 	// owner 2026-12-15: off the front page (tooltip sheet). Impact Style, Pound Effects and Pound Bounce keep their
 	// defaults (Arcade, Full, On); Hadouken is the front page's swat row now, this sends the shot back (it needs that row on).
 	// tip: Classic shows the hit spark alone; Arcade adds bursts, shards, hit stop and words.
 	Option "Impact Style", "rsqml_impact", "RSQML_ImpactStyle"
-	// tip: A punch knocks a monster's missile back at its shooter.
-	Option "Return to Shooter", "rsqml_hadouken", "OnOff"
-	// tip: Punch a monster who is close to a wall for extra damage and stun.
-	RSQMLGbOption "Wall Splat", "rsqml_wallsplat", "OnOff", "RSQML_Service", "WallSplat"
 	// 2026-12-14 (owner: "spice it up"; his picks: glowing floor cracks, pixel debris and a dust wall, monsters bounce up).
 	// tip: Classic is the thud, rainbow wave and dust; Full adds glowing floor cracks, flying rocks, a dust wall and sparks.
 	Option "Pound Effects", "rsqml_pound_fx", "RSQML_PoundFX", "rsqml_groundpound"

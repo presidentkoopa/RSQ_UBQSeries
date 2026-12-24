@@ -793,6 +793,8 @@ Model RSQAV_HandR
 	FrameIndex RQAV F 0 5
 	FrameIndex RQAV G 0 6
 	FrameIndex RQAV H 0 7
+	FrameIndex RQAV I 0 8
+	FrameIndex RQAV J 0 9
 }
 
 Model RSQAV_HandR
@@ -812,6 +814,8 @@ Model RSQAV_HandR
 	FrameIndex RQAP F 0 5
 	FrameIndex RQAP G 0 6
 	FrameIndex RQAP H 0 7
+	FrameIndex RQAP I 0 8
+	FrameIndex RQAP J 0 9
 }
 
 Model RSQAV_HandR
@@ -832,6 +836,8 @@ Model RSQAV_HandR
 	FrameIndex RQBV F 0 5
 	FrameIndex RQBV G 0 6
 	FrameIndex RQBV H 0 7
+	FrameIndex RQBV I 0 8
+	FrameIndex RQBV J 0 9
 }
 
 Model RSQAV_HandR
@@ -851,6 +857,8 @@ Model RSQAV_HandR
 	FrameIndex RQBP F 0 5
 	FrameIndex RQBP G 0 6
 	FrameIndex RQBP H 0 7
+	FrameIndex RQBP I 0 8
+	FrameIndex RQBP J 0 9
 }
 
 Model RSQAV_HandL
@@ -871,6 +879,8 @@ Model RSQAV_HandL
 	FrameIndex RQAV F 0 5
 	FrameIndex RQAV G 0 6
 	FrameIndex RQAV H 0 7
+	FrameIndex RQAV I 0 8
+	FrameIndex RQAV J 0 9
 }
 
 Model RSQAV_HandL
@@ -890,6 +900,8 @@ Model RSQAV_HandL
 	FrameIndex RQAP F 0 5
 	FrameIndex RQAP G 0 6
 	FrameIndex RQAP H 0 7
+	FrameIndex RQAP I 0 8
+	FrameIndex RQAP J 0 9
 }
 
 Model RSQAV_HandL
@@ -910,6 +922,8 @@ Model RSQAV_HandL
 	FrameIndex RQBV F 0 5
 	FrameIndex RQBV G 0 6
 	FrameIndex RQBV H 0 7
+	FrameIndex RQBV I 0 8
+	FrameIndex RQBV J 0 9
 }
 
 Model RSQAV_HandL
@@ -929,6 +943,8 @@ Model RSQAV_HandL
 	FrameIndex RQBP F 0 5
 	FrameIndex RQBP G 0 6
 	FrameIndex RQBP H 0 7
+	FrameIndex RQBP I 0 8
+	FrameIndex RQBP J 0 9
 }
 
 Model RSQAV_ThighR

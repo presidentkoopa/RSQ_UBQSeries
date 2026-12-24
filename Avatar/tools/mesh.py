@@ -107,7 +107,7 @@ def thin(s, want, frames=None, uv=1.0, nrm=0.5, prune=True, lock=None):
     return pick(s, dst[:int(n)].reshape(-1, 3).astype(np.int64))
 
 
-def remake(surfs, texs, want, size=512, prune=True):
+def remake(surfs, texs, want, size=512, prune=True, show=None):
     """One light mesh with one small skin of its own, for a weapon that only hangs on a belt: the shape is thinned with no regard
     for the old skins' seams, unwrapped afresh, and painted with what the full model wears at each spot. (thin() keeps the old
     skin, but a skin cut into thousands of islands lets it drop almost nothing.) surfs: one frame each; texs: their pictures
@@ -122,6 +122,7 @@ def remake(surfs, texs, want, size=512, prune=True):
     F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
     # ---- the full model as points with a colour and a direction, denser than the new skin
     a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]; area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2; rng = np.random.default_rng(1)
+    if show is not None: area = area * show                      # (painted only with what can be seen from outside: a gun's works and the backs of its plates came through as black)
     n = size * size * 2; t = rng.choice(len(T), n, p=area / area.sum()); r = rng.random((n, 2)); m = r.sum(1) > 1; r[m] = 1 - r[m]; w = np.c_[1 - r.sum(1), r]
     SP = np.einsum('ij,ijk->ik', w, V[T[t]]); own = np.concatenate([np.full(len(s['tris']), i) for i, s in enumerate(surfs)])[t]
     UV = np.concatenate([s['uv'] for s in surfs]); NN = np.concatenate([s['nrm'][0] for s in surfs]); u = np.einsum('ij,ijk->ik', w, UV[T[t]]) % 1.0; SN = np.einsum('ij,ijk->ik', w, NN[T[t]])

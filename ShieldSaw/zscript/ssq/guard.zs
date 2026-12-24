@@ -226,7 +226,9 @@ class SSQ_Guard : Inventory
 		int st = h.StateOf(pnum);
 		let pose = h.PoseOf(pnum);
 		let saw = SSQ_ShieldSaw(mo.FindInventory('SSQ_ShieldSaw'));
-		if (st == SSQ_Handler.SS_DRAWN && pose.Fresh(Level.maptime))
+		// A STUTTER DOES NOT DROP THE SHIELD (2026-12-24, the rig: at 8 pictures a second the hand's news comes in lumps, 4 or 5 tics apart, and a bullet between two went through):
+		// the plate stays where it was last seen for a quarter of a second
+		if (st == SSQ_Handler.SS_DRAWN && pose.count > 0 && Level.maptime - pose.stamp[0] <= 9)
 		{
 			plateHeld = 1;
 			plateC = PlateCentre(mo, pose);

@@ -11,6 +11,7 @@ user bool   rsqtr_watch_move  = false;   // Use during RSQ Gestures' watch check
 user string rsqtr_keys_main   = "446";   // key codes that are the MAIN grip (446 KEY_PAD_LTRIGGER: only with vr_secondary_button_mappings 0)
 user string rsqtr_keys_off    = "443 436"; // key codes that are the OFF grip (443 KEY_PAD_RTHUMB, 436 KEY_PAD_DPAD_UP with the main grip held)
 user int    rsqtr_markers     = 1;       // region rings: 0 never, 1 when a hand is near, (2, "Always While Moving Holsters", left the menu 2026-11-16: it drew as 1; a saved 2 still reads as 1)
+user int    rsqtr_guns_full   = 1;       // Holstered Guns: 1 high poly, the very models you hold; 0 light copies (a pack gives both: RSQTRFIT rows "hi:<Class>"; one without them shows what it has)
 user bool   rsqtr_icons       = true;
 user float  rsqtr_icon_scale  = 1.0;
 user float  rsqtr_icon_m      = 0.25;    // metres: every measured gun stored on the body (a pistol's length)
@@ -108,6 +109,7 @@ user bool  rsqtr_cig_mayhem  = true;    // Smoke Mayhem: RSQ Glow In The Dark's 
 user int   rsqtr_vest_low   = 35;      // health under which RSQ Avatar's body breathes red (the rig torso's setting, kept under its name)
 user int    rsqtr_cfgver      = 0;       // settings version this machine has been moved to (internal)
 user int   rsqtr_swap        = 0;       // a gun in the hand at another gun's holster: that gun comes to the hand; yours goes 0 Into the Wheel (its own holster if it has one), 1 Takes That Holster (owner 11-12; Big Pass 5: Options revisits it)
+user bool   rsqtr_putwhere   = true;    // a gun put into an empty holster that is nobody's stays there, and it is its own from then on
 user bool  rsqtr_quickswap   = true;    // a gun in the hand at a full holster swaps at once (no Press Delay)
 user bool  rsqtr_keep        = true;    // what each holster holds is kept from level to level
 user bool  rsqtr_ammo_light  = true;    // a full holster shows its gun's ammo: green, yellow (low / reload), red (empty)
@@ -123,6 +125,8 @@ user bool  rsqtr_down_lift  = true;    // Holsters Ride Up When Down (owner 11-1
 
 user bool  rsqav_enable     = true;    // the whole body
 user int   rsqav_body       = 0;       // which marine: 0 the Doom Slayer, 1 Doomguy (which.zs)
+user int   rsqav_outfit     = 0;       // what he wears: 0 his own, then RSQ Companion's outfits, then the living ones (zscript/rsqav/fits.zs, tools/fits.py)
+user string rsqav_skin      = "";      // a skin another mod brings, by its name; it goes over the outfit, and choosing an outfit takes it off (zscript/rsqav/fits.zs)
 user bool  rsqav_hands      = true;    // draw the body's own hands (switch off with weapon packs that bring hands)
 user bool  rsqav_arms       = true;
 user bool  rsqav_torso      = true;
@@ -135,8 +139,16 @@ user float rsqav_eyeheight  = 0;
 // Where the torso hangs from your eyes, in centimetres. The suit's chest is deep; back keeps it out of your chin.
 user float rsqav_torso_back = 6;
 user float rsqav_torso_down = 0;
+// How much further behind your eyes the body stands when you look down, in centimetres: all of it by 35 degrees down, none above 10.
+// The chest is deep; without this your eyes are over its open top.
+user float rsqav_torso_lookback = 12;
+// THE HOLSTERS ON THE BODY: real ones on the marine's thighs, chest and back, and the guns in them (2026-12-24, the owner). Off: rings in the air, as before.
+user bool  rsqav_holsters = true;
+// ...and the rings at them as well. A hand at a holster lights its lamp either way.
+user bool  rsqav_holster_rings = false;
 // How far the torso fades as you look down: its opacity at 35 degrees down and below (solid above 10). 1 never fades.
-user float rsqav_torso_fade = 0.2;
+// (Was rsqav_torso_fade, 0.2. A new name, so that a saved 0.2 does not hide the new default.)
+user float rsqav_torso_lookfade = 1;
 
 // Where your palm is from the controller's aim point, in centimetres, in the weapon's own frame.
 user float rsqav_grip_fwd   = 0;       // minus is toward you. 0: where Forge2's seat puts a hand on the controller
@@ -175,6 +187,25 @@ user bool  rsqav_hurt       = true;
 user bool  rsqav_damage     = true;    // blood and wear on the body and the arms as health drops (skins.zs)
 user bool  rsqav_shine      = true;    // sweat, leather and metal catch the light as you move (tools/skin.fp); off, no shader runs
 
+// what the body does without a button (gestures.zs)
+user bool  rsqav_fingers    = true;    // a bare hand points, pinches, makes a fist and opens
+user bool  rsqav_touch      = true;    // it stops at walls and at your own body
+user bool  rsqav_quickdraw  = true;    // fingers spread over a full holster
+user bool  rsqav_tuck       = true;    // the elbow comes in under a shouldered gun
+user bool  rsqav_nod        = true;    // nod: your Companion comes; shake: he stays
+user bool  rsqav_listen     = true;    // a hand at the ear
+user bool  rsqav_far        = true;    // a hand over the brow
+user bool  rsqav_wound      = true;    // a hand on the chest quiets the red pulse
+user bool  rsqav_wipe       = true;    // rub the blood off
+user bool  rsqav_alive      = true;    // breath, flinch, knees, lean
+user bool  rsqav_signs      = true;    // the finger, thumbs up, the finger gun (signs.zs)
+user bool  rsqav_kick       = true;    // the quick kick (kick.zs), on +zoom
+// what happens to you shows on your arms (looks.zs)
+user bool  rsqav_zerk       = true;    // berserk veins
+user bool  rsqav_sweep      = true;    // Gun Bonsai's level-up runs down the arm
+user bool  rsqav_dying      = true;    // near death they glitch
+user bool  rsqav_elements   = true;    // a gun's element creeps up the arm
+user bool  rsqav_gold       = true;    // invulnerable: solid gold
 user bool  rsqav_debug      = false;   // print the solve once a second
 
 // The bench (test only): one piece alone in front of you. 0 off; 1 torso, 2 collar, 3 head, 4 right upper arm, 5 left,

@@ -68,15 +68,25 @@ class RSQAV_Own play
 	{
 		let o = p.OffhandWeapon;
 		if (o == null || p.FindPSprite(PSP_OFFHANDWEAPON) == null) return false;
-		static const String GUEST[] = { "RSQAV_BD22Arms", "VDVR_AvatarArms", "VDVR_AvatarArms" };
-		static const String HANDS[] = { "RSQ_Hands", "VDVR_FreeHand", "VDVR_Gun" };
-		for (int i = 0; i < 3; i++)
+		static const String GUEST[] = { "RSQAV_BD22Arms", "VDVR_AvatarArms", "VDVR_AvatarArms", "VDVR_AvatarArms" };
+		static const String HANDS[] = { "RSQ_Hands", "VDVR_FreeHand", "VDVR_Gun", "SSQ_ShieldSaw" };      // (the shield hands the question on to the free hand it pushed out: its shield.zs SetHands)
+		for (int i = 0; i < 4; i++)
 		{
 			class<Object> g = GUEST[i];
 			class<Weapon> h = HANDS[i];
 			if (g && h && o is h) return true;
 		}
 		return false;
+	}
+
+	// ANOTHER MOD'S BARE HAND: a weapon that is nothing but a picture of a hand. RSQ Melee's (RSQ_Glove, RSQ_GloveOff, and any it names so) is what the
+	// holsters put in your hand when the gun goes away, and it was drawn on top of the body's own (2026-12-24, the owner: "when i holster the gun i get
+	// the gloved hand and the avatar hand"). With this body's hands on, its picture is not drawn (handler.zs); what it does as a weapon stays.
+	static bool OnlyAHand(Weapon w)
+	{
+		if (w == null) return false;
+		String n = w.GetClassName();
+		return n.Left(9) ~== "RSQ_Glove";
 	}
 
 	// ---- what the holsters ask of the weapon set

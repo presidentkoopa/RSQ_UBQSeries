@@ -36,6 +36,7 @@ pack_list SlowMo       RSQ_SlowMo.pk3       models/rsqsm
 # Avatar: RSQ Tactical Rig with the whole body laid over it. Lumps both have are merged, which zip cannot do,
 # so this one pack is built by the Python script (its 'over' mode).
 python3 "$HUB/tools/build_all.py" Avatar
+python3 "$HUB/Avatar/tools/fits_pack.py" "$HUB/pk3/RSQ_Avatar_Skins.pk3"
 
 # ShieldSaw: everything but docs, tools, scripts, the handoff and git files (its build.sh).
 # README.md ships: it carries the credits.

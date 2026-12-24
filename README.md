@@ -394,7 +394,7 @@ Six holsters (both hips, both sides of the chest, and one over each shoulder) ca
 
 **Look down. You have a body.** A torso, arms that run from your shoulders to your real hands, gauntlets, legs that bend when you crouch, a head in mirrors, and your guns in holsters on it. Two marines: the Doom Slayer, or Doomguy. Blood shows on your skin as you are hurt.
 
-**Finished and rig-tested, coming to the download once it has been worn:** 36 outfits you pick in the menu (Santa is in there), hands that point, pinch, make a fist and stop at walls, the finger, thumbs up and finger guns, Brutal Doom's kick with your own leg, glowing veins with berserk, arms that glitch near death and turn to gold, and a body that breathes and flinches. [Everything it does](Avatar/README.md).
+**New on 2026-12-24, rig-tested, not worn yet:** 36 outfits you pick in the menu (Santa is in there), hands that point, pinch, make a fist and stop at walls, the finger, thumbs up and finger guns, Brutal Doom's kick with your own leg, glowing veins with berserk, arms that glitch near death and turn to gold, and a body that breathes and flinches. [Everything it does](Avatar/README.md).
 
 **RSQ Avatar is the new Tactical Rig:** it has the whole Rig built in, so load it instead of RSQ_TacticalRig.pk3, never beside it. The old Rig is still here and still works alone.
 
@@ -703,7 +703,8 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | pk3 | What it does |
 |---|---|
 | [RSQ_TacticalRig.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3) | Your guns on your body: six holsters on hips, chest and shoulders, a grenade spot, a keyring and an ammo pouch on the belt, spots for the saber, the whip and the flare, and cigarettes in a chest pocket. |
-| [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) | **New.** A whole body: two marines, arms, hands, legs, a head in mirrors, and RSQ Tactical Rig built in. 36 outfits, hand signs and a kick are [on their way](Avatar/README.md). Load it instead of RSQ_TacticalRig.pk3, never beside it. |
+| [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) | **New.** A whole body: two marines, arms, hands, legs, a head in mirrors, and RSQ Tactical Rig built in. 36 outfits, hand signs, a kick, and arms that show what happens to you. [Everything it does](Avatar/README.md). Load it instead of RSQ_TacticalRig.pk3, never beside it. |
+| [RSQ_Avatar_Skins.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_Skins.pk3) | **New.** The Avatar's 29 painted outfits. Load it with RSQ_Avatar.pk3, or with a weapon set that has the Avatar baked in. |
 | [RSQ_Avatar_BD22.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_BD22.pk3) | **New, untested in a headset.** An add-on: BD22 VR Reloaded's guns in the Avatar's own hands. Load after BD22 VR Reloaded (3.0.6.17 or newer) and RSQ_Avatar.pk3. [What it is and what was checked](Avatar/bd22/README.md). |
 
 **Hands**
@@ -712,7 +713,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 |---|---|
 | [RSQ_Saber.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Saber.pk3) | A lightsaber in each hand: cut, block shots and bullets, lock on and throw it. The Force on alt fire: Push, Pull, Grip, a Force jump. |
 | [RSQ_ShieldSaw.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ShieldSaw.pk3) | A shield with a saw in its rim, in the off hand: block, bash, rev, ring targets and throw it round the room. One key draws it and calls it home. |
-| [RSQ_Melee.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Melee.pk3) | Fighting with your body: jabs, hooks and uppercuts, fists that knock shots away, the gun-butt shove, the Headlock, barrels sent at the monster your trigger paints, doors lifted by hand and switches flipped with a palm. |
+| [RSQ_Melee.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Melee.pk3) | Fighting with your body: jabs, hooks and uppercuts, head shots and counters, the gun-butt shove, the Headlock, barrels sent at the monster your trigger paints, doors lifted by hand and switches flipped with a palm. |
 | [RSQ_Whip.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Whip.pk3) | A bullwhip with two moves: a Wide Swing and a Ground Crack. |
 | [RSQ_Grenade.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grenade.pk3) | A hand grenade: pull the pin, cook it, throw it with your arm. Nine types. Also the series' barrels and explosions. |
 | [RSQ_FnF.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FnF.pk3) | Flash and Flare: a road flare you strike and throw by hand, and a flashlight on a clip. |

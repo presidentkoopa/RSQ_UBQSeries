@@ -3,6 +3,30 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Avatar, Melee and ShieldSaw: outfits, hands, a kick (run on the rig, not worn)
+
+**RSQ Avatar.** Everything it does: [Avatar/README.md](Avatar/README.md).
+
+- **36 outfits**, RSQ Companion's and six that move, on your arms, hands and gun hands. The pictures are a file of their own: **RSQ_Avatar_Skins.pk3**.
+- **Hands:** they point, pinch, make a fist, stop at walls and lie on your own chest. The finger, thumbs up, finger gun.
+- **Brutal Doom's kick** with your own leg: standing, in the air, sliding.
+- **Your arms show it:** berserk veins, a level-up flash, a glitch near death, fire, lightning and acid, gold when invulnerable.
+- **Your body** breathes, flinches and leans. Listen, look far, hold a wound, wipe off blood, nod to your Companion.
+- **Real holsters on the body**, and a gun stays in the holster you put it in.
+- An arm no longer jumps across your view while a menu is open. The options page is down to 14 settings.
+
+**RSQ Melee.**
+
+- **The head** takes 1.8 times the damage. **A counter** does 3 times and freezes the monster. Bosses are never frozen.
+- **Taken out:** the Guard, knocking shots away, the Hadouken and the Human Shield. The ShieldSaw stops shots.
+- No Ground Pound with a hand at a holster, and no Clear Out when you draw two guns fast. A punch never ends the level.
+- An empty hand of RSQ Avatar or a weapon set punches.
+
+**RSQ ShieldSaw.**
+
+- **The thrown saw no longer sticks** to the first monster it grinds: it goes on to the next ring and is home in about two seconds.
+- A stutter no longer lets a bullet through. The left trigger rings targets under either of its names. A weapon set's empty hand comes back when the saw goes away.
+
 ## 2026-12-24 RSQ Companion and RSQ SlowMo: Rip Van Tear, he gets you up, 1 v 1 (run on the rig, not worn)
 
 **Update both together.**

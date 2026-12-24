@@ -164,15 +164,16 @@ class RSQTR_MirrorView play
 	double MapAngle(double a) { return back ? a : 2 * yaw + 180 - a; }
 	double MapRoll(double r) { return back ? r : -r; }
 
-	Actor Copy(Actor m, Actor src)
+	Actor Copy(Actor m, Actor src, class<Actor> wear = null)
 	{
 		if (!src || src.bINVISIBLE)
 		{
 			if (m) m.bINVISIBLE = true;
 			return m;
 		}
-		if (m && m.GetClass() != src.GetClass()) { m.Destroy(); m = null; }
-		if (!m) m = Actor.Spawn(src.GetClass(), src.pos);
+		if (!wear) wear = src.GetClass();
+		if (m && m.GetClass() != wear) { m.Destroy(); m = null; }
+		if (!m) m = Actor.Spawn(wear, src.pos);
 		if (!m) return null;
 		let si = RSQTR_Icon(src), mi = RSQTR_Icon(m);
 		if (si && mi && si.wearing != "") mi.Wear(si.wearing, si.Scale.X, si.Alpha);
@@ -206,7 +207,9 @@ class RSQTR_MirrorView play
 		{
 			Vector3 F, L, U;
 			[F, L, U] = RSQTR_Fit.Basis(m.angle, m.pitch, m.roll);
-			RSQTR_Carry.Put(m, Map(si.placed) - (F * si.cOff.x + L * si.cOff.y + U * si.cOff.z) * (web ? wk : 1.0));
+			Vector3 od = F * si.cOff.x + L * si.cOff.y + U * si.cOff.z;
+			if (si.tall) od.z /= RSQTR_Body.Ps();
+			RSQTR_Carry.Put(m, Map(si.placed) - od * (web ? wk : 1.0));
 		}
 		m.sprite = src.sprite;
 		m.frame = src.frame;
@@ -225,7 +228,11 @@ class RSQTR_MirrorView play
 		let av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
 		for (int i = 0; i < RSQAV_Handler.P_COUNT; i++)
 		{
-			mAv[i] = Copy(mAv[i], av ? av.parts[i] : null);
+			// the chest's two holsters hang off the middle of the torso and a copy's mesh is not turned inside out: seen from the front each wears the other's
+			class<Actor> wear = null;
+			if ((web || !back) && i == RSQAV_Handler.P_CHEST_R) wear = "RSQAV_ChestL";
+			if ((web || !back) && i == RSQAV_Handler.P_CHEST_L) wear = "RSQAV_ChestR";
+			mAv[i] = Copy(mAv[i], av ? av.parts[i] : null, wear);
 			if (mAv[i]) mAv[i].bONLYVISIBLEINMIRRORS = false;
 			mAvPulse[i] = Copy(mAvPulse[i], av ? av.pulse[i] : null);
 			if (mAvPulse[i]) mAvPulse[i].bONLYVISIBLEINMIRRORS = false;
