@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 03:12. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 03:24. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -63,6 +63,7 @@ the first check), no call to a function that is not there, no field declared twi
      the foot of `notes/LEVELLING_PLAN.md`. OWED: his status screen, respec, bar and "Lv. 2". HIS ANSWERS 03:12: the
      screen opens by "Both" (Use twice now, hand on shoulder after he has worn him); levels count for him "Off by
      default, and lets use rsq fxlab to have fun with his model when he levels a gun or himself" (owed, FXLab's own).
+     03:24: his hidden weapon objects made nothing to the other mods (Owner set; what was read: LEVELLING_PLAN.md).
   3. DONE 02:45 (branch `companion-levels`, in `companion-check-2`, not compiled): A7, "levelling first"; "gunbonsai,
      ours, RSQ GBOVR, the one with offhand support"; "full version". His guns level inside RSQ Gun Bonsai VR, a record
      each; the player picks his cards. THIS LANE CHANGED Gun Bonsai VR's core, with his leave. Plan and what was read:

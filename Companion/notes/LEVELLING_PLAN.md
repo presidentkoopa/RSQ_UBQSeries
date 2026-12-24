@@ -187,3 +187,20 @@ DONE from it: his levels counting for the player (`rsqco_levels_count`, menu His
   level is counted as Gun Bonsai counts the player's, one step for each level any gun of his gains; shown as the
   "Lv." over him. If he means something else he will say.
 
+## ITEM 6, CODED 03:24 (`companion-levels` 9d9680f29, `companion-check-2` 58d614014). NOT COMPILED
+"some RSQ Mods may not apply to him, like GunCards": his hidden weapon objects and the other mods. READ:
+| Who | What it does with a gun lying in a map | His object |
+|---|---|---|
+| RSQ Melee `slappers.zs` 83 to 90 | with Slappers on, DESTROYS any gun spawned without an owner | was at risk |
+| Glow In The Dark `things.zs` 199 to 208 (and Texture Lights' copy) | lights loose guns at item level 3 (default 1) | was at risk: a stray light |
+| RSQ Score `melee.zs` 1045, 1167 | a gun born within 2 s beside a fresh corpse is noted as its drop (a list of 32) | harmless, still so |
+| Gadgets `drops.zs` 38, FlashFlare `handler.zs` 845, Grenade `scatter.zs` 31, Arcade `ambush.zs` 596 | scatter beside pickups: only `bSpecial` ones with no owner | never (not `bSpecial`) |
+| RSQ Gun Cards `card.zs` 774, `cnd.zs` 383 | keys only; a player's missiles only | never |
+| RSQ Saber's Force `ubqs_force.zs` 518 to 531, RSQ Distance Grab | found through the blockmap | never (out of it) |
+| Vanilla Doom VR 0.99.10 (the staged pack) `vdvr_gun.zs` 72 to 92, `vdvr_fx.zs` 312 | its gun class does nothing a tic, nothing with an owner until attached; its spawn hook reads rockets and plasma only | never |
+THE FIX, his side only: each object's `Owner` is set to him, without its being put in his pockets. Every reader above
+passes over an owned item, and the engine runs no world code on one (`inventory.zs` 96 to 118). If something still
+takes one away three times in a map, that gun's levelling rests for the map and he says so once.
+NOT READ: any weapon pack but Vanilla Doom VR. A pack whose weapon's own Tick expects its owner to be a player would
+stop the game with this; the two weapon sets in this repo were not read for it.
+
