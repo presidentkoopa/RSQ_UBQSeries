@@ -14,6 +14,7 @@ Seven pieces were built side by side and merged: poker (`poker.zs`), rooms and w
 posters (`slots.zs`, `poster.zs`, `routemap.zs`), the hallway fight (`ambush.zs`). **All load together** with Score, Gun Bonsai VR, Miniboss, Monsters, Gadgets, Avatar, Glow In
 The Dark. None has been run in a map: map launches need his yes. Pool has been run, shot for shot.
 
+- **2026-12-24 02:18: "make notes but build nothing until my report on existing work".** The hallway events are named **Special Stage**; he brings an arcade font for it. Notes: end of LOUNGE_IDEAS_2026-12-23.md.
 - **15:31: "we are done developing this room for now."** Nothing more is built in the break room, bar, lounge or bowling room until he says so. His ideas for later: end of `design/arcade_systems/LOUNGE_IDEAS_2026-12-23.md`.
 - Added 14:27 to 15:45: `pets.zs`, `cheer.zs`, `dance.zs`, `beats.zs`, `stuck.zs`, `clutter.zs`, the walls (`tools/arcade/forge/lanewall.py`, `shaders/rsqas/lanewall.fp`). To see a room without a game: `WAD=<doom2.wad> tools/arcade/roomview/room.py view`.
 - He wants pictures of what was built, not only packs. Quick way in for him: console, `map RSQAR00`.
