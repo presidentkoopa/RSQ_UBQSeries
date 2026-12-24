@@ -28,6 +28,8 @@ server bool rsqas_pistolstart = false;
 server int rsqas_ambush = 5;
 // a password on its way from the title to the break room (pass.zs, handler.zs Enter)
 nosave noarchive string rsqas_pass = "";
+// 1: the title sent him to the keyboard he points at (keyroom.zs)
+nosave noarchive int rsqas_typing = 0;
 // the hardest blow the punching bag has had (toys.zs)
 nosave int rsqas_punch = 0;
 // the bestiary (bestiary.zs is the only reader and writer): "<family><tier><seen>.<kills>.<killed him>.<map>", no string over 960 letters

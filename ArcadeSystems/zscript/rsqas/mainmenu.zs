@@ -155,6 +155,7 @@ class RSQAS_MainMenu : ListMenu
 	override void Ticker()
 	{
 		Super.Ticker();
+		if (GetClass() == 'RSQAS_MainMenu') { let tv = CVar.FindCVar("rsqas_typing"); if (tv && tv.GetInt()) tv.SetInt(0); }      // (he came back from the skill question)
 		age++;
 		idle++;
 		// the board check takes as long as it takes: the start's clock waits for it
@@ -207,6 +208,11 @@ class RSQAS_MainMenu : ListMenu
 			if (k == R_START) Menu.SetMenu('PlayerclassMenu');
 			else if (k == R_TRAIN) Menu.SetMenu('Skillmenu', trainEp);
 			else if (k == R_CARD) Menu.SetMenu('LoadGameMenu');
+			else if (k == R_PASS && RSQAS_KeyRoom.Headset() && RSQAS_NameMenu.Route() >= 0)      // he points at the keys, and a hand is only there in a level (keyroom.zs)
+			{
+				let tv = CVar.FindCVar("rsqas_typing"); if (tv) tv.SetInt(1);
+				Menu.SetMenu('Skillmenu', RSQAS_NameMenu.Route());
+			}
 			else if (k == R_PASS) Menu.SetMenu('RSQAS_Password');
 			else if (k == R_ROLL) Menu.SetMenu('RSQAS_StaffRoll');
 			else if (k == R_RANK) Menu.SetMenu('RSQAS_Ranking');

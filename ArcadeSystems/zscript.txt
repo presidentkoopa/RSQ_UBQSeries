@@ -60,4 +60,5 @@ version "4.14"
 #include "zscript/rsqas/chatter.zs"  // RSQAS_ChatterToy: the guests' talk
 #include "zscript/rsqas/bestiary.zs"  // RSQAS_Bestiary: every monster met, killed, and killed by; RSQAS_BestiaryToy: the binder on the west wall
 #include "zscript/rsqas/pass.zs"  // RSQAS_Pass: a route and its score in eighteen letters; RSQAS_PassToy: the board to smack; the title's PASSWORD and NAME pages
+#include "zscript/rsqas/keyroom.zs"  // RSQAS_KeyRoom: the password's keyboard in the world, pressed by pointing a controller at it
 #include "zscript/rsqas/continue.zs"  // RSQAS_Continue: CONTINUE? 9 to 0 and GAME OVER when the player falls on a route map

@@ -221,7 +221,7 @@ class RSQAS_PassToy : RSQAS_Toy
 
 // A KEYBOARD ON THE PAGE (owner 2026-12-24 12:59: "can we have an in game VR keyboard to enter password as part of the TITLEMAP when people select enter password"). The stick goes from
 // key to key and A presses it; back rubs the last letter out, and on an empty line leaves. A real keyboard types straight in, and a mouse presses the keys. (This engine has no pointer
-// for a hand in its menus, on the PC or on the Quest: the stick it is.) The password's page and the name's are this with other keys.
+// for a hand in its menus, on the PC or on the Quest: with a headset the PASSWORD row leads to keyroom.zs instead, where he points.) The password's page and the name's are this with other keys.
 class RSQAS_KeyMenu : RSQAS_MainMenu
 {
 	String keys, typed; int cols, most, sel1, no, hit;         // sel1: the key; keys.Length() is DEL, one more OK; -1 what stands over the keys (Above)

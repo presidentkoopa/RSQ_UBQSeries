@@ -23,10 +23,8 @@ No server and no account. Your whole route fits in eighteen letters.
 
 1. In the break room, smack the **PASSWORD** board beside the memory card. Your password comes up.
 2. **SCREENSHOT** under it saves a picture to send. It goes where your other screenshots go.
-3. Your friend picks PASSWORD on the title and enters it on the keyboard there: the stick moves, A presses, B rubs out. A real keyboard works too.
+3. Your friend picks PASSWORD on the title, then the difficulty. A keyboard hangs in front of him: he points a controller at the keys and pulls the trigger. On a flat screen it is the mouse or a real keyboard.
 4. He starts **the same route from its first map**, with your name and score on his board and on the ranking.
-
-<p align="center"><img src="renders/keyboard.jpg" alt="The keyboard on the title, with its letters, DEL and OK" width="420"></p>
 
 You both need the same maps loaded. The password holds the route, your name, your score and how far you got: no guns and no gold.
 
@@ -135,7 +133,7 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 - **On the test rig, with doom2.wad:** a run from the title to the staff roll, the break room's games, a continue, GAME OVER, saving and loading, and passwords. Doom II's MAP01 to MAP06 played the normal way with nothing changed.
 - **On the test rig, standing in them:** the turning hallways. The lights your steps throw have not been seen there, and the steel's light was changed afterwards.
 - **Not run again since the hallways and the keyboard went in:** the whole run above.
-- **Compiled only:** the keyboard's buttons. The page has been seen in the game.
+- **Compiled only:** the keyboard you point at.
 - **Not tested:** a Quest's speed, how it sounds, and the real music mods on the radio.
 
 Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing. Games saved in the break room with an older version do not load, and passwords

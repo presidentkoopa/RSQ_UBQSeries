@@ -507,6 +507,8 @@ class RSQAS_Handler : EventHandler
 	{
 		inRoom = IsRoom(level.MapName);
 		uPick = -1;
+		let kr = RSQAS_KeyRoom(EventHandler.Find("RSQAS_KeyRoom"));
+		if (!loaded && kr && kr.on) { inRoom = false; run = null; building = false; return; }          // he is at the keyboard: no room is laid out, and the card is not touched (keyroom.zs)
 		// ROUTE-3, GOLD-2 (code read 2026-12-24): IS THIS GAME ON THE ROUTE AT ALL? The card alone cannot say: an unfinished route's card names a map, and an ordinary
 		// game that came to the same map was taken over. A game is on the route from the break room on; a loaded one if it was when it was saved (RSQAS_Loaded.route)
 		let st = RSQAS_Loaded(StaticEventHandler.Find("RSQAS_Loaded"));

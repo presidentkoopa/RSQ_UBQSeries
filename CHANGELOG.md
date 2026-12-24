@@ -40,7 +40,7 @@ The Avatar with Melee and ShieldSaw baked in, in one file. It goes inside a weap
 ## 2026-12-24 RSQ Arcade Systems: the hallways turn, and a keyboard for passwords (hallways run on the rig, not worn)
 
 - **The hallways turn.** A grated walk over nukage or lava, neon frames rolling round it, each at its own pace. The walk stays still and you cannot fall off. Your steps throw rings of light.
-- **A keyboard on the title** for passwords and your three letters: stick and A, a mouse, or a real one.
+- **A keyboard for passwords that you point at**: PASSWORD on the title, the difficulty, then aim either controller at a key and pull the trigger (compiled only). On a flat screen: a mouse or a real keyboard.
 - **README** put in order, with new pictures.
 
 ## 2026-12-24 RSQ Companion and RSQ SlowMo: Rip Van Tear, he gets you up, 1 v 1 (run on the rig, not worn)

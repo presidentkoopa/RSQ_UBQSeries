@@ -129,6 +129,7 @@ def build():
         V(-96, first + 1, 96, first + 12, ceil=158, ftex=trim, ctex=trim, wall=T('W0'), side=lip, light=255)
         V(-86, first + 1, 86, first + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, light=255)
     m.R(-2000, -1200, -1936, -1136, floor=-4, ceil=0, ftex=BLACK, ctex=BLACK, wall=BLACK, light=255, fore=30)
+    m.R(-2272 - 90, -480 - 40, -2272 + 90, -480 + 70, ceil=160, ftex=BLACK, ctex=BLACK, wall=BLACK, light=255)      # KEYROOM: where he points at the password's keys (keyroom.zs KX, KY)
     tube(0, 'V', 9, -1, 0, 64, 144)
     tube(0, 'Z', 10, 1, 10, 64, 144)
     m.R(-196, y1, 196, y1 + 10, floor=208, ceil=208, ftex='RQXCPT', ctex='RQXHWT', wall='RQXHWT', side='RQXHWL', sidetop=high, light=255, tag=11)
