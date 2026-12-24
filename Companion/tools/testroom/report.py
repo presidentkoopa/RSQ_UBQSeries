@@ -23,7 +23,7 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   3:  ('THAT ONE: the far one is his',   lambda L: any('his foe is the far one' in l for l in L)),
   4:  ('butt and boot',                  lambda L: (most(L, r'butts (\d+)') or 0) > 0 and (most(L, r'boots (\d+)') or 0) > 0),
   10: ('jab and boot with a pistol',     lambda L: any('MELEE jab' in l for l in L) and any('MELEE boot' in l for l in L)),
-  16: ('his dive slows time',            lambda L: (most(L, r'slow motion let in (\d+)') or 0) > 0),
+  16: ('a rocket: dive and slow, or shield', lambda L: (most(L, r'slow motion let in (\d+)') or 0) > 0 or any('SHIELD turned a Rocket' in l for l in L)),
   5:  ('DOWN and the crawl',             lambda L: any('down 1' in l for l in L)),
   7:  ('a stimpack reaches you',         lambda L: (most(L, r'reached you (\d+)') or 0) > 0),
   30: ('trust: +8, +4, -6',              lambda L: None),
@@ -50,6 +50,7 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   66: ('his decoy as he goes down',      lambda L: (most(L, r'dropped (\d+)') or 0) > 0 and any('RSQGA_Holo and RSQGA_Holo' in l for l in L)),
   67: ('a hand on his shoulder',         lambda L: any(re.search(r'held 1, .*shots 0', l) for l in L) and any(re.search(r'held 0, times 1', l) for l in L)),
   68: ('he checks his gun',              lambda L: (most(L, r'checks (\d+)') or 0) > 0 and all(m.group(1) == m.group(2) for l in L for m in [re.search(r'in the gun (-?\d+) \(were (-?\d+)\)', l)] if m)),
+  69: ('your gun gains nothing from him', lambda L: any('ROOM 69 tic' in l for l in L) and all(m.group(1) == m.group(3) and m.group(2) == m.group(4) for l in L for m in [re.search(r'level (-?\d+) xp (-?\d+) \(were (-?\d+) and (-?\d+)\)', l)] if m)),
   59: ('the Wheel: his ring',            lambda L: any('into slot' in l and 'RSQCO_Cmd' in l and 'RSQGA_' not in l for l in L)),
   60: ('the Wheel: the gadget ring',     lambda L: any('into slot' in l and 'RSQGA_' in l and 'RSQCO_Cmd' not in l for l in L)),
 }

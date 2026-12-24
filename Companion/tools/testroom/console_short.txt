@@ -1,11 +1,11 @@
-// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): his shoulder and a hand sign with what is REALLY in your left hand:
-// first as the game starts, then with RSQ Saber's saber out (its Force hand).
+// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): WHOSE XP. He alone fires; the gun in your hand must gain nothing.
 rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; qz_state;
-rsqco_ck 67; wait 20; qz_lhand "-0.24 1.36 -0.95 30 0 0"; wait 5; qz_lgrip 1; wait 145; qz_lgrip 0; wait 5; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 90;
-// a fist over the eyes with the pack's own empty hand: an order
-rsqco_ck 0; wait 80; qz_lhand "-0.15 1.85 -0.30 30 0 0"; wait 4; qz_lgrip 1; wait 40; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40; qz_state;
 give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
-rsqco_ck 67; wait 20; qz_lhand "-0.24 1.36 -0.95 30 0 0"; wait 5; qz_lgrip 1; wait 145; qz_lgrip 0; wait 5; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 90;
-// a fist over the eyes with the Force hand: "stay" (or "come along" if he was staying)
-rsqco_ck 0; wait 80; qz_lhand "-0.15 1.85 -0.30 30 0 0"; wait 4; qz_lgrip 1; wait 40; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
-qz_state; quit
+bonsai_damage_to_xp_factor 50; bonsai_upgrade_choices_per_gun_level 1;
+rsqco_credit 1; rsqco_gun 6; rsqco_ck 69; wait 700;
+rsqco_credit 0; rsqco_gun 6; rsqco_ck 0; wait 5; rsqco_ck 69; wait 400;
+rsqco_credit 1; rsqco_gun 2; rsqco_ck 0; wait 5; rsqco_ck 69; wait 500;
+// the bash and the rocket again (scenes 39 and 16)
+bonsai_damage_to_xp_factor 1; bonsai_upgrade_choices_per_gun_level 4; rsqco_gun -1;
+rsqco_ck 16; wait 220; rsqco_ck 39; wait 350; rsqco_ck 39; wait 5; rsqco_ck 0; wait 5; rsqco_ck 39; wait 350;
+rsqco_ck 0; wait 20; qz_state; quit
