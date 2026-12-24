@@ -1431,6 +1431,7 @@ Model RSQGA_Burner
 	Model 0 "held_fg_burner.md3"
 	SurfaceSkin 0 0 "fg_burner.png"
 	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1442,6 +1443,7 @@ Model RSQGA_Burner
 	Model 0 "held_fg_burner.md3"
 	SurfaceSkin 0 0 "fg_burner.png"
 	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
 	Model 1 "fg_hand_sl.md3"
 	Path "models/rsqav"
 	Skin 1 "rsqav.png"
@@ -1457,6 +1459,7 @@ Model RSQGA_Burner
 	Model 0 "held_fg_burner.md3"
 	SurfaceSkin 0 0 "fg_burner.png"
 	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
 	Model 1 "fg_hand_dg.md3"
 	Path "models/rsqavdg"
 	Skin 1 "doomguy.png"
@@ -1628,6 +1631,138 @@ Model RSQGA_Scanner
 	FrameIndex QGHD W 0 0
 	FrameIndex QGHD W 1 22
 }
+Model RSQGA_MineArms
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "fg_mine_arms.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJH R 0 1
+}
+Model RSQGA_MineArms
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "fg_mine_arms.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJS R 0 1
+	FrameIndex QGJS R 1 17
+}
+Model RSQGA_MineArms
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "fg_mine_arms.png"
+	Model 1 "fg_hand_dg.md3"
+	Path "models/rsqavdg"
+	Skin 1 "doomguy.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJD R 0 1
+	FrameIndex QGJD R 1 17
+}
+Model RSQGA_MineTrip
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_trip.md3"
+	SurfaceSkin 0 0 "fg_mine_trip.png"
+	SurfaceSkin 0 1 "fg_mine_trip.png"
+	SurfaceSkin 0 2 "fg_mine_trip.png"
+	SurfaceSkin 0 3 "fg_mine_trip.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJH S 0 1
+}
+Model RSQGA_MineTrip
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_trip.md3"
+	SurfaceSkin 0 0 "fg_mine_trip.png"
+	SurfaceSkin 0 1 "fg_mine_trip.png"
+	SurfaceSkin 0 2 "fg_mine_trip.png"
+	SurfaceSkin 0 3 "fg_mine_trip.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJS S 0 1
+	FrameIndex QGJS S 1 18
+}
+Model RSQGA_MineTrip
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_trip.md3"
+	SurfaceSkin 0 0 "fg_mine_trip.png"
+	SurfaceSkin 0 1 "fg_mine_trip.png"
+	SurfaceSkin 0 2 "fg_mine_trip.png"
+	SurfaceSkin 0 3 "fg_mine_trip.png"
+	Model 1 "fg_hand_dg.md3"
+	Path "models/rsqavdg"
+	Skin 1 "doomguy.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJD S 0 1
+	FrameIndex QGJD S 1 18
+}
+Model RSQGA_Burner
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_burner.md3"
+	SurfaceSkin 0 0 "fg_burner.png"
+	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJH U 0 1
+}
+Model RSQGA_Burner
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_burner.md3"
+	SurfaceSkin 0 0 "fg_burner.png"
+	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJS U 0 1
+	FrameIndex QGJS U 1 20
+}
+Model RSQGA_Burner
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_burner.md3"
+	SurfaceSkin 0 0 "fg_burner.png"
+	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
+	Model 1 "fg_hand_dg.md3"
+	Path "models/rsqavdg"
+	Skin 1 "doomguy.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJD U 0 1
+	FrameIndex QGJD U 1 20
+}
 Model RSQGA_Decoy
 {
 	Path "models/rsqga"
@@ -1728,6 +1863,7 @@ Model RSQGA_Burner
 	Model 0 "fg_burner.md3"
 	SurfaceSkin 0 0 "fg_burner.png"
 	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
 	Scale 1.0 1.0 1.0
 	FrameIndex QGAI R 0 0
 }
@@ -2624,6 +2760,50 @@ Model RSQGA_MineOutArms
 	USEACTORROLL
 	FrameIndex QGM2 B 0 0
 }
+Model RSQGA_MineOutArms
+{
+	Path "models/rsqga"
+	Model 0 "fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "li_off.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex QGM2 C 0 1
+}
+Model RSQGA_MineOutArms
+{
+	Path "models/rsqga"
+	Model 0 "fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "fg_mine_arms.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex QGM2 D 0 1
+}
+Model RSQGA_MineOutArms
+{
+	Path "models/rsqga"
+	Model 0 "fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "li_off.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex QGM2 E 0 2
+}
+Model RSQGA_MineOutArms
+{
+	Path "models/rsqga"
+	Model 0 "fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "fg_mine_arms.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex QGM2 F 0 2
+}
 Model RSQGA_MineOutTrip
 {
 	Path "models/rsqga"
@@ -2649,6 +2829,32 @@ Model RSQGA_MineOutTrip
 	USEACTORPITCH
 	USEACTORROLL
 	FrameIndex QGM3 B 0 0
+}
+Model RSQGA_MineOutTrip
+{
+	Path "models/rsqga"
+	Model 0 "fg_mine_trip.md3"
+	SurfaceSkin 0 0 "fg_mine_trip.png"
+	SurfaceSkin 0 1 "li_off.png"
+	SurfaceSkin 0 2 "fg_mine_trip.png"
+	SurfaceSkin 0 3 "fg_mine_trip.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex QGM3 C 0 1
+}
+Model RSQGA_MineOutTrip
+{
+	Path "models/rsqga"
+	Model 0 "fg_mine_trip.md3"
+	SurfaceSkin 0 0 "fg_mine_trip.png"
+	SurfaceSkin 0 1 "fg_mine_trip.png"
+	SurfaceSkin 0 2 "fg_mine_trip.png"
+	SurfaceSkin 0 3 "fg_mine_trip.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex QGM3 D 0 1
 }
 Model RSQGA_MineOutBall
 {
@@ -2785,6 +2991,7 @@ Model RSQGA_BurnerOut
 	Model 0 "fg_burner.md3"
 	SurfaceSkin 0 0 "fg_burner.png"
 	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
 	Scale 1.0 1.0 1.0
 	FrameIndex QGBN A 0 0
 }
@@ -2794,8 +3001,29 @@ Model RSQGA_BurnerOut
 	Model 0 "fg_burner.md3"
 	SurfaceSkin 0 0 "fg_burner.png"
 	SurfaceSkin 0 1 "li_off.png"
+	SurfaceSkin 0 2 "fg_burner.png"
 	Scale 1.0 1.0 1.0
 	FrameIndex QGBN B 0 0
+}
+Model RSQGA_BurnerOut
+{
+	Path "models/rsqga"
+	Model 0 "fg_burner.md3"
+	SurfaceSkin 0 0 "fg_burner.png"
+	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex QGBN C 0 1
+}
+Model RSQGA_BurnerOut
+{
+	Path "models/rsqga"
+	Model 0 "fg_burner.md3"
+	SurfaceSkin 0 0 "fg_burner.png"
+	SurfaceSkin 0 1 "li_off.png"
+	SurfaceSkin 0 2 "fg_burner.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex QGBN D 0 1
 }
 Model RSQGA_CarOut
 {

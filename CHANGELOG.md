@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Gadgets: three more to work with the other hand (not run, not worn)
+
+- **Clamp mine:** close your other hand on it and pull: the arms open, and it jumps at them from three metres. On a monster its arms now shut.
+- **Laser mine:** close your other hand on it and push: the battery goes home. Twice as far, half as long.
+- **Burner:** close your other hand on it and twist: a wide ring of fire for half the time. Twist again to put it back.
+
 ## 2026-12-24 RSQ Gadgets: no more Beacon (not run, not worn)
 
 - **The Beacon and its marine are gone.** RSQ Companion is the partner. The Beacon's three menu rows, its place in the starting kit, its drops and its shelf in RSQ Arcade Systems' gadget machine went with it.

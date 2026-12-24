@@ -11,6 +11,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); G_ = os.path.join(HERE, '..'); sys.path[:0] = [os.path.join(HERE, 'forge')]
 from holds import *
 from table import TABLE
+HERE = os.path.dirname(os.path.abspath(__file__))              # (holds.py has a HERE of its own)
 FORGE = os.path.abspath(os.path.join(F, '..', '..')); sys.path.insert(0, FORGE)
 M = os.path.join(G_, 'models', 'rsqga'); QUICK = 'quick' in sys.argv; ST = 1.2; SIZE = 1024
 LIT = dict(sentry_cannon=['eye'], mine_charge=['charge_glass', 'charge_lamp', 'charge_lit'], mine_arms=['mine_button'], mine_trip=['mine_eye'], mine_ball=['mine_lamp'], decoy=['cell_lens', 'cell_windows'], shield=['orb_light'],
@@ -102,6 +103,39 @@ def claws(deg):
             i = up & (np.abs((a - l + 180) % 360 - 180) < 60); u = np.array([math.cos(math.radians(l)), math.sin(math.radians(l)), 0]); c = u * 2.2 + (0, 0, -5.6); R = rot(np.cross([0, 0, 1.], u), deg); P[i] = (p[i] - c) @ R.T + c; N[i] = n[i] @ R.T
         return P, N
     return g
+# ---- WHAT THE OTHER HAND WORKS (2026-12-24, his word: "we need to manipulate them all"): a part's poses, a frame each, in the forge's own frame (the face looks to -y).
+def arms(deg):
+    """the clamp mine: each of its four arms bent at the hub. + towards its face (cocked), - away from it (shut on what it is on)"""
+    def g(p, n):
+        r = np.hypot(p[:, 0], p[:, 2]); a = np.arctan2(p[:, 2], p[:, 0]); tip = r > r.max() * .93; first = np.angle(np.exp(4j * a[tip]).mean()) / 4; P, N = p.copy(), n.copy()
+        arm = first + np.round((a - first) / (np.pi / 2)) * np.pi / 2; u = np.c_[np.cos(arm), 0 * arm, np.sin(arm)]; t = np.clip(((p * u).sum(1) - 2.9) / 1.6, 0, 1); t = t * t * (3 - 2 * t)
+        for i in np.where(t > 0)[0]: c = u[i] * 3.7 + (0, .4, 0); R = rot(np.cross(u[i], [0, -1., 0]), deg * t[i]); P[i] = R @ (p[i] - c) + c; N[i] = R @ n[i]
+        return P, N
+    return g
+def proud(far, wire=False):
+    """the laser mine: its battery stands out of its cradle, and the wires' ends go with it"""
+    def g(p, n): w = np.clip((-p[:, 2] - .3) / 4.2, 0, 1) if wire else np.ones(len(p)); P = p.copy(); P[:, 0] += far * w * w * (3 - 2 * w); return P, n
+    return g
+def turned(deg):
+    """the burner: the ring with its three clamps turned about the middle"""
+    R = rot((0, 1, 0), deg)
+    return lambda p, n: (p @ R.T, n @ R.T)
+def ring_off(part):
+    """the burner's ring with its clamps cut out of its body: (what stays, the ring). A triangle that is half of each stays: all that is round there looks the same turned"""
+    v, f, uv, n = part; r = np.hypot(v[:, 0], v[:, 2]); a = np.degrees(np.arctan2(v[:, 2], v[:, 0])); clamp = (np.abs((a - 90 + 60) % 120 - 60) < 24) & (r > 4.9) & (v[:, 1] < -2.75)
+    foot = (np.abs((a - 90 + 60) % 120 - 60) < 26) & (r > 4.6); go = (((r > 6.05) & (v[:, 1] < -.15)) | clamp)[f].all(1) | (clamp[f].any(1) & foot[f].all(1))
+    # behind each clamp, where nothing was ever made: a piece of plate a hair under the plate's own height, in its colour
+    by = (np.abs(np.abs((a - 90 + 60) % 120 - 60) - 30) < 5) & (r > 4.4) & (r < 5.6); y = np.percentile(v[by][:, 1], 25) + .12; c = np.argmin(np.hypot(v[f[~go]][:, :, 0].mean(1), v[f[~go]][:, :, 2].mean(1) - 4.6) + np.abs(v[f[~go]][:, :, 1].mean(1) - y)); u0 = uv[~go][c].mean(0); W, F_ = [], []
+    for l in (90, 210, 330):
+        t = np.radians(np.linspace(l - 26, l + 26, 7)); b = len(v) + len(W) * 14; W.append(np.vstack([np.c_[q * np.cos(t), 0 * t + y, q * np.sin(t)] for q in (4.5, 6.9)])); F_ += [x for i in range(6) for x in ((b + i, b + i + 7, b + i + 1), (b + i + 1, b + i + 7, b + i + 8))]
+    v2 = np.vstack([v] + W); F_ = np.array(F_); e = np.cross(v2[F_[:, 1]] - v2[F_[:, 0]], v2[F_[:, 2]] - v2[F_[:, 0]])[:, 1]; F_[e > 0] = F_[e > 0][:, ::-1]; k = len(F_)
+    return (v2, np.vstack([f[~go], F_]), np.concatenate([uv[~go], np.tile(u0, (k, 3, 1))]), np.concatenate([n[~go], np.tile([0, -1., 0], (k, 3, 1))])), (v, f[go], uv[go], n[go])
+STILL = lambda p, n: (p, n)
+def poses(n, q):
+    """every pose of a part, or None: it has one. mine_arms: flat, cocked, shut; mine_trip: as you get it, pushed in; burner: as you get it, turned"""
+    if n == 'mine_arms': return [STILL, arms(32), arms(-48)] if q == 'mine' else [STILL] * 3
+    if n == 'mine_trip': return [proud(1.7, q == 'mine_wires'), STILL] if q in ('mine_battery', 'mine_wires') else [STILL] * 2
+    if n == 'burner': return [STILL, turned(38)] if q == 'reactor_ring' else [STILL] * 2
 CAGE = about(rot((1, 0, 0), 118), (0, .4, 2.9))
 def blips(part):
     """the scanner's picture without the two that were drawn on it: ours are alive"""
@@ -117,6 +151,7 @@ def parts_of(n):
     P = load(n)
     if n == 'scanner': P['tracker_arcs'] = blips(P['tracker_arcs'])
     if n == 'mine_trip': P.pop('mine_beam', None)
+    if n == 'burner': P['reactor'], P['reactor_ring'] = ring_off(P['reactor'])
     return P
 def world():
     for n, (R, big, foot) in WORLD.items():
@@ -124,7 +159,7 @@ def world():
         if foot: c[2] = -lo[2] * k
         m = put(R, c, k, ST); S = []
         for q, p in P.items():
-            fr = None
+            fr = poses(n, q)
             if n == 'shield': fr = [claws(0), claws(34)] if q == 'orb' else [about(np.eye(3), (0, 0, 0))] * 2
             if n == 'car':
                 fr = [about(np.eye(3), (0, 0, 0))] * 8
@@ -172,7 +207,7 @@ def held(fold_):
             for d in o.get('drop', ()): P.pop(d, None)
             if L == 'G': v, f, uv, nn = P['alarm_cage']; P['alarm_cage'] = (CAGE(v, v)[0], f, uv, (nn.reshape(-1, 3) @ rot((1, 0, 0), 118).T).reshape(nn.shape))
             if L == 'Z': P.pop('charge_pin')
-            if key + L not in seen: S = [surf(q, p, put(R, at, k)) for q, p in P.items()]; write('held_fg_' + key, S)
+            if key + L not in seen: S = [surf(q, p, put(R, at, k), poses(n, q)) for q, p in P.items()]; write('held_fg_' + key, S)
             out[key] = [q for q in P]
         for b in H:
             t, palm = close(H[b], P, R, at, k, o.get('most', (3,) * 5), o.get('least', (0,) * 5)); K[b].append(H[b].pose(t))
@@ -224,15 +259,17 @@ def modeldef(out, folded):
         for i, (md, sk, _) in enumerate(models): T.append('\tModel %d "%s.md3"\n' % (i, md) + ''.join('\tSurfaceSkin %d %d "%s.png"\n' % (i, j, q) for j, q in enumerate(sk)))
         T.append(lines if 'Scale' in lines else '\tScale 1.0 1.0 1.0\n' + lines); T.extend('\tFrameIndex %s %s %d %d\n' % (spr, fr, i, f) for i, (_, _, f) in enumerate(models)); T.append('}\n')
     HEAD = dict(head_gun=('sentry', 'li_green', 'sentry'), head_missile=('sentry_missile', 'li_green', 'sentry_missile'), head_flame=('sentry_flame', 'li_green'), head_shock=('sentry_shock', 'li_green'))
-    def hand(cls, fr):
-        n = ORDER[ord(fr) - 65]; key = n + ('_open' if fr == 'M' else '_bare' if fr == 'Z' else ''); md = [] if n == 'empty' else [('held_fg_' + key, HEAD.get(n) or [skin_of(n, q, fr == 'E') for q in out[key]], 0)]
-        if md: m(cls, 'QGAH', fr, md, HELD)
-        for spr, b, path, pic in (('QGHS', 'sl', 'models/rsqav', 'rsqav.png'), ('QGHD', 'dg', 'models/rsqavdg', 'doomguy.png')):
+    def hand(cls, fr, worked=0):
+        """worked: the pose the other hand has put it in; it has sprites of its own (QGJ?), for the letters of QGH? are all taken"""
+        n = ORDER[ord(fr) - 65]; key = n + ('_open' if fr == 'M' else '_bare' if fr == 'Z' else ''); md = [] if n == 'empty' else [('held_fg_' + key, HEAD.get(n) or [skin_of(n, q, fr == 'E') for q in out[key]], worked)]; s = 'QGJ' if worked else 'QGH'
+        if md: m(cls, 'QGJH' if worked else 'QGAH', fr, md, HELD)
+        for spr, b, path, pic in ((s + 'S', 'sl', 'models/rsqav', 'rsqav.png'), (s + 'D', 'dg', 'models/rsqavdg', 'doomguy.png')):
             i = len(md); T.append('Model %s\n{\n\tPath "models/rsqga"\n' % cls); SPR.add(spr + fr)
             for j, (q, sk, _) in enumerate(md): T.append('\tModel %d "%s.md3"\n' % (j, q) + ''.join('\tSurfaceSkin %d %d "%s.png"\n' % (j, a, c) for a, c in enumerate(sk)))
-            T.append('\tModel %d "fg_hand_%s.md3"\n\tPath "%s"\n\tSkin %d "%s"\n' % (i, b, path, i, pic) + HELD); T.extend('\tFrameIndex %s %s %d 0\n' % (spr, fr, j) for j in range(i)); T.append('\tFrameIndex %s %s %d %d\n}\n' % (spr, fr, i, ord(fr) - 65))
+            T.append('\tModel %d "fg_hand_%s.md3"\n\tPath "%s"\n\tSkin %d "%s"\n' % (i, b, path, i, pic) + HELD); T.extend('\tFrameIndex %s %s %d %d\n' % (spr, fr, j, f) for j, (_, _, f) in enumerate(md)); T.append('\tFrameIndex %s %s %d %d\n}\n' % (spr, fr, i, ord(fr) - 65))
     for c, fr in USES.items():
         for f in fr: hand('RSQGA_' + c, f)
+    for c, f in (('MineArms', 'R'), ('MineTrip', 'S'), ('Burner', 'U')): hand('RSQGA_' + c, f, 1)
     for c, n in FLOORS.items(): m('RSQGA_' + c, 'QGAI', FLOOR[c], [('fg_' + n, [skin_of(n, q) for q in parts_of(n)], 0)], {'mine_ball': '\tScale 1.0 1.0 1.0\n\tZOffset 4.2\n', 'stinger': '\tScale 1.0 1.0 1.0\n\tZOffset 2.2\n'}.get(n, ''))        # (these two are made about their middle)
     for c, n in (('SentryGun', TUR[0]), ('SentryHeavy', TUR[1]), ('SentryLight', TUR[2])): m('RSQGA_' + c, 'QGAI', FLOOR[c], [('fg_floor_' + n, ['fg_' + n] * len(folded[n]), 0)])
     N = 'USEACTORPITCH', 'USEACTORROLL'; turn = '\tUSEACTORPITCH\n\tUSEACTORROLL\n'
@@ -241,13 +278,13 @@ def modeldef(out, folded):
         for f in range(17): m('RSQGA_SentryOut', 'QGB%d' % t, chr(65 + f), [('fg_base%d' % t, ['fg_' + n] * len(BASE[n]), f)])
         m('RSQGA_SentryHead', 'QGT%d' % t, 'A', [('fg_head%d' % t, ['fg_' + n] * sum(q in ('head', 'eye') for q in P), 0)], turn)
         for f in range(8): m('RSQGA_SentryBarrel', 'QGR%d' % t, chr(65 + f), [('fg_barrel%d' % t, ['fg_' + n], f % 4)] + ([('fg_flash%d' % t, ['flash'], 0)] if f > 3 else []), turn + '\tNoInterpolation\n\tDONTCULLBACKFACES\n')
-    full = lambda n, off=False: ('fg_' + n, [skin_of(n, q, off) for q in parts_of(n)], 0)
+    full = lambda n, off=False, f=0: ('fg_' + n, [skin_of(n, q, off) for q in parts_of(n)], f)
     for cls, spr, n in (('RSQGA_MineOut', 'QGAM', 'mine_charge'), ('RSQGA_MineOutArms', 'QGM2', 'mine_arms'), ('RSQGA_MineOutTrip', 'QGM3', 'mine_trip'), ('RSQGA_MineOutBall', 'QGM4', 'mine_ball')):
-        m(cls, spr, 'A', [full(n, True)], turn); m(cls, spr, 'B', [full(n)], turn)
+        for f in range(dict(mine_arms=3, mine_trip=2).get(n, 1)): m(cls, spr, 'ACE'[f], [full(n, True, f)], turn); m(cls, spr, 'BDF'[f], [full(n, False, f)], turn)      # a pose, unlit and lit
     m('RSQGA_Beam', 'QGMB', 'A', [('fg_beam', ['li_red'], 0)], turn + '\tNoInterpolation\n'); m('RSQGA_DecoyOut', 'QGAD', 'A', [full('decoy', True)]); m('RSQGA_DecoyOut', 'QGAD', 'B', [full('decoy')])
     red = ('fg_pad', ['li_red' if q in LIT['pad'] else 'fg_pad' for q in parts_of('pad')], 0); m('RSQGA_PadOut', 'QGAP', 'A', [full('pad')]); m('RSQGA_PadOut', 'QGAP', 'B', [red])
     for f, c in enumerate(('fg_shield', 'li_yellow', 'li_orange', 'li_red', 'li_off', 'fg_shield')): m('RSQGA_ShieldOut', 'QGAE', 'ABCDEF'[f], [('fg_shield', ['fg_shield' if q == 'orb' else c for q in parts_of('shield')], 0 if f == 5 else 1)])
-    m('RSQGA_BurnerOut', 'QGBN', 'A', [full('burner')]); m('RSQGA_BurnerOut', 'QGBN', 'B', [full('burner', True)])
+    [m('RSQGA_BurnerOut', 'QGBN', 'ABCD'[2 * f + off], [full('burner', bool(off), f)]) for f in (0, 1) for off in (0, 1)]
     for f in range(8): m('RSQGA_CarOut', 'QGCR', chr(65 + f), [full('car')[:2] + (f,)], turn)
     m('RSQGA_Mite', 'QGAO', 'A', [full('stinger')], turn); m('RSQGA_Mite', 'QGAO', 'B', [('mite', ('mite',), 0)], '\tScale 0.9 0.9 0.9\n' + turn); m('RSQGA_SwarmOut', 'QGAB', 'A', [full('stinger')])
     for c, s in zip('GYOR', ('green', 'yellow', 'orange', 'red')):
@@ -293,7 +330,7 @@ def script(D):
 
 def ghosts(D, folded):
     k = dict(disc=.8, shield=.9, mine=.7, pad=.8, sentry=1.0)
-    for g, n in (('disc', 'decoy'), ('shield', 'shield'), ('mine', 'mine_arms'), ('pad', 'pad')): S = mesh.read(os.path.join(M, 'fg_%s.md3' % n)); [s.update(pos=s['pos'][-1:] / k[g], nrm=s['nrm'][-1:]) for s in S]; mesh.write(os.path.join(M, 'ghost_%s.md3' % g), [mesh.join(S, 'ghost')])
+    for g, n in (('disc', 'decoy'), ('shield', 'shield'), ('mine', 'mine_arms'), ('pad', 'pad')): S = mesh.read(os.path.join(M, 'fg_%s.md3' % n)); e = slice(-1, None) if g == 'shield' else slice(0, 1); [s.update(pos=s['pos'][e] / k[g], nrm=s['nrm'][e]) for s in S]; mesh.write(os.path.join(M, 'ghost_%s.md3' % g), [mesh.join(S, 'ghost')])
     a = mesh.read(os.path.join(M, 'fg_base1.md3')); [s.update(pos=s['pos'][-1:], nrm=s['nrm'][-1:]) for s in a]
     for q in ('fg_head1', 'fg_barrel1'): b = mesh.read(os.path.join(M, q + '.md3')); [s.update(pos=s['pos'][:1] + (0, 0, D[0]['piv']), nrm=s['nrm'][:1]) for s in b]; a += b
     mesh.write(os.path.join(M, 'ghost_sentry.md3'), [mesh.join(a, 'ghost')])

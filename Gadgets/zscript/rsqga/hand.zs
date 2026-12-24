@@ -371,6 +371,8 @@ class RSQGA_Handler : EventHandler
 		if (!w) return;
 		// OTHER HAND: what the hand that does not hold it did to it
 		if (e.Name == "rsqga_pull") { if (w.PullsApart()) { w.Pulled(pmo, h); if (n == consoleplayer && w is "RSQGA_Teleporter") Loose(pmo, 1 - h); } return; }
+		if (e.Name == "rsqga_push") { if (w.Presses()) w.PressedIn(pmo, h); return; }
+		if (e.Name == "rsqga_twist") { if (w.Twists()) w.TwistedBy(pmo, h); return; }
 		if (e.Name == "rsqga_open") { w.Opened(pmo, e.Args[1] != 0); RSQGA_Buzzer.Start(pmo, 1 - h, 0.4, 3); return; }
 		if (e.Name == "rsqga_both") { w.Both(pmo, e.Args[1] != 0); return; }
 		if (e.Name == "rsqga_up") { w.Up(pmo, e.Args[1] != 0); return; }
@@ -701,15 +703,20 @@ class RSQGA_Handler : EventHandler
 	// ---- OTHER HAND (owner 2026-12-24: "reforge them with posed hands ... and make them interactable more") -------------------------------------------------
 	// h holds a gadget; what does the hand that does not hold it do about it? Told by where the two are, and by that hand's grip:
 	//   PULL   its grip closed within NEAR_IT of the thing, then drawn PULLED_OFF further: the wall charge's ring is out; or a pad comes off the pair and that hand has
-	//          it till its grip opens (Loose)
+	//          it till its grip opens (Loose); or the clamp mine's arms are open
+	//   PUSH   its grip closed on the thing, then brought PUSHED_IN nearer: the laser mine's battery is home
+	//   TWIST  its grip closed on the thing, then one wrist turned TWISTED degrees against the other: the burner's ring is turned
 	//   OPEN   brought within NEAR_IT, no grip needed: the emergency button's cage goes up. Drawn off and brought down on it again: the button
 	//   BOTH   there, and staying there: the car's remote is in both hands, and drives
 	//   UP     the holding hand itself, brought up before the eyes: the scanner looks
 	const NEAR_IT = 8.5;			// a quarter of a metre, hand to hand
 	const NEAR_REMOTE = 13.0;		// ... the remote is a wide one
 	const PULLED_OFF = 5.0;
-	private transient bool gripWas[2], pulling[2], bothOn[2], upOn[2], offIt[2];
-	private transient double pullFrom[2];
+	const PUSHED_IN = 2.2;			// six and a half centimetres
+	const TWISTED = 35.0;
+	private transient bool gripWas[2], pulling[2], pushing[2], twisting[2], bothOn[2], upOn[2], offIt[2];
+	private transient double pullFrom[2], pushFrom[2], twistFrom[2];
+	private static double RollOf(PlayerPawn pmo, int h) { return h == 0 ? pmo.AttackRoll : pmo.OffhandRoll; }
 	private transient RSQGA_Tool otherOf[2];
 	private transient Actor looseAt[2];			// a pad in this hand, off the other's pair
 	private void OtherHand(PlayerPawn pmo, int h)
@@ -720,7 +727,7 @@ class RSQGA_Handler : EventHandler
 		bool vr = RSQGA_Geo.InVR(pmo), g = shut[o], closed = g && !gripWas[o];
 		gripWas[o] = g;
 		Carry(pmo, o);
-		if (w != otherOf[h]) { otherOf[h] = w; pulling[h] = false; bothOn[h] = false; upOn[h] = false; offIt[h] = false; }
+		if (w != otherOf[h]) { otherOf[h] = w; pulling[h] = false; pushing[h] = false; twisting[h] = false; bothOn[h] = false; upOn[h] = false; offIt[h] = false; }
 		if (!w) return;
 		if (!vr)
 		{
@@ -737,6 +744,22 @@ class RSQGA_Handler : EventHandler
 			if (pulling[h] && off > pullFrom[h] + PULLED_OFF) { pulling[h] = false; Send("rsqga_pull", h); }
 		}
 		else pulling[h] = false;
+		if (w.Presses())
+		{
+			if (closed && off < NEAR_IT + 3) { pushing[h] = true; pushFrom[h] = off; RSQGA_Buzzer.Start(pmo, o, 0.3, 2); }
+			if (!g) pushing[h] = false;
+			if (pushing[h] && off > pushFrom[h]) pushFrom[h] = off;			// (drawn back first: the push is from there)
+			if (pushing[h] && off < pushFrom[h] - PUSHED_IN) { pushing[h] = false; Send("rsqga_push", h); }
+		}
+		else pushing[h] = false;
+		if (w.Twists())
+		{
+			double turn = Actor.DeltaAngle(RollOf(pmo, h), RollOf(pmo, o));
+			if (closed && off < NEAR_IT + 3) { twisting[h] = true; twistFrom[h] = turn; RSQGA_Buzzer.Start(pmo, o, 0.3, 2); }
+			if (!g) twisting[h] = false;
+			if (twisting[h] && abs(Actor.DeltaAngle(twistFrom[h], turn)) > TWISTED) { twisting[h] = false; Send("rsqga_twist", h); }
+		}
+		else twisting[h] = false;
 		if (w.Opens()) { offIt[h] = false; if (off < NEAR_IT) Send("rsqga_open", h, 1); }
 		else if (w.Smacked())
 		{

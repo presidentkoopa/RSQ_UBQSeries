@@ -77,12 +77,12 @@ One rule for all of them:
 | Light Sentry | 3 | 180 small rounds, turned on them at once, not far | The same |
 | Missile, Flame and Shock Head | 3 each | Touch one to a standing sentry, or pull the trigger near one: it snaps on with a magazine of its own (12 missiles, 11 seconds of flame, 14 arcs). What was on it comes back to you | As the sentry |
 | Wall Charge | 8 | Sticks where you press it or throw it. Goes off when one of them passes | Alt fire sets off **every mine you have out**, one after the other. The last one leaves its detonator in your hand, with their number on it |
-| Clamp Mine | 8 | Thrown at a monster, or lying where one walks, it clamps on and waits. It goes when you say so, when he dies, or when he **hits something hard**: throw him | The same |
-| Laser Mine | 5 | A beam nine metres long, off whatever it is on, for 45 seconds. Break it and it goes | The same |
+| Clamp Mine | 8 | Thrown at a monster, or lying where one walks, it clamps on and waits. It goes when you say so, when he dies, or when he **hits something hard**: throw him. **Pull its arms open** with the other hand first and it jumps at them from three metres | The same |
+| Laser Mine | 5 | A beam nine metres long, off whatever it is on, for 45 seconds. Break it and it goes. **Push its battery in** with the other hand: twice as far, half as long | The same |
 | Hazard Ball | 5 | Bowl it: it rolls after the nearest and goes off by itself | By itself, or the same |
 | Car Bomb | 3 | Set it down, take the remote in both hands, drive. They come to look at it and do not hit it. **What lands on its roof stays there**: a mine, a pad, a burner, a sentry, a grenade | Trigger or alt fire. Shot to pieces it goes up as well |
 | Shield | 3 | A wall that stops monsters and their shots, not yours. 35 seconds or 700 damage; blue to red is what is left | **Punch the wall from behind** (or Use on it): it flies at them |
-| Burner | 3 | A ring of fire 2.7 metres round it for 30 seconds: they burn in it and their missiles burn up on it | Runs out |
+| Burner | 3 | A ring of fire 2.7 metres round it for 30 seconds: they burn in it and their missiles burn up on it. **Twist its ring** with the other hand: a wide ring for half the time. Twist again to put it back | Runs out |
 | Jump Pads | 3 | Throw one, and a short pull of the trigger takes you to it, even in the air. Two on the floor are a door for you, monsters, rockets and gadgets | One jump and that pad is gone. A door passes eight things that are not you |
 | Holo Decoy | 3 | Your own hologram: it moves as you do and they go for it, for 60 seconds | Trigger or alt fire: it blows up in their faces |
 | Motion Scanner | 3 | Hold it up before your eyes: those on the move show as red dots, near ones low, through the walls. It ticks faster the nearer they are | A minute of battery, only while it is up. Then it is dead |

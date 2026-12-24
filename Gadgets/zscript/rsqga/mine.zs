@@ -4,7 +4,8 @@
 //   RSQGA_MineOut       THE WALL CHARGE. It wakes in a second, or at once with its ring pulled; it goes when they pass. On a monster it goes in a second
 //   RSQGA_MineOutArms   THE CLAMP MINE. Its arms close on a monster, thrown at him or lying where he walks, and hold. It goes when you say so, when he dies,
 //                       and when he HITS SOMETHING HARD: throw him (any mod that can: RSQ Distance Grab does)
-//   RSQGA_MineOutTrip   THE LASER MINE. A beam off what it is on, 320 units at most, for 45 seconds ("the laser mine sheouldn't go forever")
+//                       Its arms pulled open in the hand (cocked), it jumps at them from three metres
+//   RSQGA_MineOutTrip   THE LASER MINE. (Its battery pushed in: twice as far, half as long.) A beam off what it is on, 320 units at most, for 45 seconds ("the laser mine sheouldn't go forever")
 //   RSQGA_MineOutBall   THE HAZARD BALL. It rolls after them and goes off by itself
 class RSQGA_MineOut : RSQGA_Out
 {
@@ -28,6 +29,7 @@ class RSQGA_MineOut : RSQGA_Out
 		Obituary "%o stepped on %k's spring mine.";
 	}
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Mine"; }
+	virtual int PoseAt() { return 0; }				// its first letter in the pose it is in: unlit, and the next one lit
 	virtual int WakeTics() { return hot ? 1 : ARM; }
 	override String Skins() { return "4---4-"; }
 	override bool MayTake() { return offAt == 0 && !rider; }
@@ -81,7 +83,7 @@ class RSQGA_MineOut : RSQGA_Out
 		flying = false; age = 0; vel = (0, 0, 0); bNoGravity = true; rider = m;
 		Vector3 d = level.Vec3Diff(m.pos, at);
 		rideYaw = DeltaAngle(m.angle, VectorAngle(d.x, d.y)); rideOut = max(d.xy.Length(), 2); rideUp = clamp(d.z, 4, max(m.height, 5.0));
-		pitch = 90; frame = 1;
+		pitch = 90; frame = 1 + PoseAt();
 		away = (0, 0, 0);
 		A_StartSound("rsqga/arm", CHAN_BODY);
 		RSQGA_Buzzer.Start(target, 0, 0.3, 3); RSQGA_Buzzer.Start(target, 1, 0.3, 3);
@@ -113,17 +115,17 @@ class RSQGA_MineOut : RSQGA_Out
 	{
 		if (age > FUSE) { rider = null; Bang(); return; }
 		Carried();
-		frame = (age & 7) < 4 ? 1 : 0;
+		frame = ((age & 7) < 4 ? 1 : 0) + PoseAt();
 		if (age % 9 == 0) A_StartSound("rsqga/ping", CHAN_VOICE, 0, 0.8, ATTN_NORM, 1.0 + 0.02 * age);
 	}
-	virtual void Awake() { A_StartSound("rsqga/ready", CHAN_BODY); frame = 1; }
+	virtual void Awake() { A_StartSound("rsqga/ready", CHAN_BODY); frame = 1 + PoseAt(); }
 	// what it waits for, asked every 8 tics
 	virtual void Watchful()
 	{
-		frame = (age & 31) < 24 ? 1 : 0;		// it blinks
+		frame = ((age & 31) < 24 ? 1 : 0) + PoseAt();		// it blinks
 		if (!Nearest(NEAR)) return;
 		A_StartSound("rsqga/leap", CHAN_BODY);
-		SetOff(5); frame = 1;
+		SetOff(5); frame = 1 + PoseAt();
 	}
 	virtual void EachTic() {}
 
@@ -157,6 +159,10 @@ class RSQGA_MineOut : RSQGA_Out
 class RSQGA_MineOutArms : RSQGA_MineOut
 {
 	const GRAB = 58.0;
+	const JUMP = 110.0;				// cocked, it goes for them from here (three metres; Claude's number)
+	bool sprung;					// its arms were pulled open in the hand
+	void Spring() { sprung = true; frame = (frame & 1) + PoseAt(); }
+	override int PoseAt() { return rider ? 4 : sprung ? 2 : 0; }		// A flat, C cocked, E shut on a monster
 	double wasFast;					// how fast its monster went, a moment ago
 	Default { Obituary "%o was wearing %k's clamp mine."; }
 	override class<RSQGA_Tool> Tool() { return "RSQGA_MineArms"; }
@@ -174,24 +180,28 @@ class RSQGA_MineOutArms : RSQGA_MineOut
 		if (wasFast > 14 && v < wasFast * 0.45) { rider = null; cooked = true; Bang(); return; }
 		wasFast = max(v, wasFast * 0.8);
 		Carried();
-		frame = (age & 31) < 8 ? 1 : 0;
+		frame = ((age & 31) < 8 ? 1 : 0) + PoseAt();
 		if (age % 70 == 0) A_StartSound("rsqga/ping", CHAN_VOICE, 0, 0.4, ATTN_IDLE);
 	}
 	override void Watchful()
 	{
-		frame = (age & 63) < 8 ? 1 : 0;
-		let m = Nearest(GRAB);
+		frame = ((age & 63) < 8 ? 1 : 0) + PoseAt();
+		let m = Nearest(sprung ? JUMP : GRAB);
 		if (!m) return;
 		A_StartSound("rsqga/leap", CHAN_BODY);
 		stuck = false;
 		Ride(m, m.pos + (cos(m.AngleTo(self)) * m.radius * 0.8, sin(m.AngleTo(self)) * m.radius * 0.8, m.height * 0.6));
 	}
-	States { Spawn: QGM2 A -1; Stop; Frames: QGM2 AB 0; Stop; }
+	States { Spawn: QGM2 A -1; Stop; Frames: QGM2 ABCDEF 0; Stop; }
 }
 
 class RSQGA_MineOutTrip : RSQGA_MineOut
 {
 	const FAR = 320.0;				// nine metres
+	const FULL_FAR = 640.0;			// its battery pushed home: twice that, and it drains twice as fast (Claude's numbers)
+	bool fullOn;
+	void FullPower() { fullOn = true; frame = (frame & 1) + PoseAt(); }
+	override int PoseAt() { return fullOn ? 2 : 0; }		// A the battery out, C pushed in
 	const LIFE = 45 * TICRATE;
 	int left;						// of its battery
 	Array<Actor> beam;
@@ -205,10 +215,11 @@ class RSQGA_MineOutTrip : RSQGA_MineOut
 	override void EachTic()
 	{
 		if (left <= 0 || offAt > 0) return;
-		if (--left <= 0)
+		left -= fullOn ? 2 : 1;
+		if (left <= 0)
 		{
 			// the battery is flat: it lies there, and a shot or the detonator still sets it off
-			Dark(); frame = 0;
+			left = 0; Dark(); frame = PoseAt();
 			A_StopSound(CHAN_6); A_StartSound("rsqga/beamoff", CHAN_VOICE, 0, 0.5, ATTN_NORM, 1.5);
 			return;
 		}
@@ -216,7 +227,9 @@ class RSQGA_MineOutTrip : RSQGA_MineOut
 		FLineTraceData tr;
 		double yaw = VectorAngle(away.x, away.y), pit = away.z > 0.5 ? -90 : away.z < -0.5 ? 90 : 0;
 		Vector3 at = pos + away * 5;
-		bool hit = RSQGA_Geo.Trace(self, at, yaw, pit, FAR, 0, tr);
+		double most = fullOn ? FULL_FAR : FAR;
+		int pieces = fullOn ? 20 : 10;
+		bool hit = RSQGA_Geo.Trace(self, at, yaw, pit, most, 0, tr);
 		if (hit && tr.HitType == TRACE_HitActor && Hostile(tr.HitActor))
 		{
 			A_StartSound("rsqga/leap", CHAN_BODY);
@@ -224,11 +237,11 @@ class RSQGA_MineOutTrip : RSQGA_MineOut
 			return;
 		}
 		// one of yours, or a barrel, stands in it: it shines on past him
-		if (hit && tr.HitType == TRACE_HitActor) hit = RSQGA_Geo.Trace(self, at, yaw, pit, FAR, TRF_THRUACTORS, tr);
-		double l = hit ? tr.Distance : FAR;
+		if (hit && tr.HitType == TRACE_HitActor) hit = RSQGA_Geo.Trace(self, at, yaw, pit, most, TRF_THRUACTORS, tr);
+		double l = hit ? tr.Distance : most;
 		bool on = left > 5 * TICRATE || (left & 7) < 5;		// its last five seconds it flickers
-		int n = on ? clamp(int(ceil(l / 32)), 1, 10) : 0;
-		for (int i = 0; i < 10; i++)
+		int n = on ? clamp(int(ceil(l / 32)), 1, pieces) : 0;
+		for (int i = 0; i < pieces; i++)
 		{
 			let b = i < beam.Size() ? beam[i] : null;
 			if (i >= n) { if (b) b.bInvisible = true; continue; }
@@ -238,11 +251,11 @@ class RSQGA_MineOutTrip : RSQGA_MineOut
 			if (b.pos != w) b.SetOrigin(w, false);
 			b.angle = yaw; b.pitch = pit;
 		}
-		if ((age & 31) == 0) frame = 1;
+		if ((age & 31) == 0) frame = 1 + PoseAt();
 	}
 	void Dark() { for (int i = 0; i < beam.Size(); i++) if (beam[i]) beam[i].Destroy(); beam.Clear(); }
 	override void OnDestroy() { Dark(); Super.OnDestroy(); }
-	States { Spawn: QGM3 A -1; Stop; Frames: QGM3 AB 0; Stop; }
+	States { Spawn: QGM3 A -1; Stop; Frames: QGM3 ABCD 0; Stop; }
 }
 // 32 units of the beam
 class RSQGA_Beam : Actor

@@ -107,6 +107,11 @@ class RSQGA_Tool : Weapon
 	virtual bool Smacked() { return false; }		// ... and brought down on it again, sets it off
 	virtual bool BothHands() { return false; }		// it does something for as long as both hands are on it
 	virtual void Both(PlayerPawn pmo, bool on) {}
+	virtual bool Presses() { return false; }		// ... closed on it and pushed into it, that hand presses a part of it home
+	virtual void PressedIn(PlayerPawn pmo, int h) {}
+	virtual bool Twists() { return false; }		// ... closed on it and turned at the wrist, it turns a part of it
+	virtual void TwistedBy(PlayerPawn pmo, int h) {}
+	virtual bool Worked() { return false; }		// that part has been worked: it is held in its other pose (sprites QGJ?, tools/forge_in.py `poses`)
 	virtual bool HeldUp() { return false; }			// ... or for as long as it is held up before the eyes
 	virtual void Up(PlayerPawn pmo, bool on) {}
 
@@ -166,7 +171,7 @@ class RSQGA_Tool : Weapon
 		if (psp)
 		{
 			Name pic = RSQGA_Tool.Hands(player);
-			if (invoker.along) pic = pic == 'QGHS' ? 'QGJS' : pic == 'QGHD' ? 'QGJD' : 'QGJH';
+			if (invoker.along || invoker.Worked()) pic = pic == 'QGHS' ? 'QGJS' : pic == 'QGHD' ? 'QGJD' : 'QGJH';
 			psp.Sprite = invoker.HeldSprite(pic); psp.Frame = invoker.HeldFrame();
 		}
 		invoker.layUsed = 0;
@@ -206,7 +211,7 @@ class RSQGA_Tool : Weapon
 		QGAH ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHS ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0;
 		QGG0 ABCDEFGHIJ 0; QGG1 ABCDEFGHIJ 0; QGY0 ABCDEFGHIJ 0; QGY1 ABCDEFGHIJ 0; QGO0 ABCDEFGHIJ 0; QGO1 ABCDEFGHIJ 0; QGR0 ABCDEFGHIJ 0; QGR1 ABCDEFGHIJ 0;
 		QGDT ABCDEFGHIJKLMNOPQRST 0;
-		QGJH V 0; QGJS V 0; QGJD V 0;
+		QGJH RSUV 0; QGJS RSUV 0; QGJD RSUV 0;
 		QGG2 ABCDEFGHIJ 0; QGG3 ABCDEFGHIJ 0; QGY2 ABCDEFGHIJ 0; QGY3 ABCDEFGHIJ 0; QGO2 ABCDEFGHIJ 0; QGO3 ABCDEFGHIJ 0; QGR4 ABCDEFGHIJ 0; QGR5 ABCDEFGHIJ 0;
 		Stop;
 	Laid:		// a layer of what is drawn on it (Lay)
@@ -335,17 +340,39 @@ class RSQGA_Mine : RSQGA_MineTool
 // THE CLAMP MINE: its arms close on a monster and stay there till you say so, or till that monster hits something hard: throw him
 class RSQGA_MineArms : RSQGA_MineTool
 {
-	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineArmsCount"; Inventory.Icon "QGAICMAR"; Inventory.PickupMessage "CLAMP MINE"; Tag "Clamp Mine - Holds on to a monster. Then throw him"; }
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineArmsCount"; Inventory.Icon "QGAICMAR"; Inventory.PickupMessage "CLAMP MINE"; Tag "Clamp Mine - Holds on to a monster. Then throw him. Pull its arms open first and it jumps at them"; }
+	bool cocked;
 	override class<RSQGA_Out> OutClass() { return "RSQGA_MineOutArms"; }
 	override int Letter() { return 17; }
+	override bool PullsApart() { return Count() > 0 && !cocked; }
+	override bool Worked() { return cocked && Count() > 0; }
+	override void Pulled(PlayerPawn pmo, int h)
+	{
+		if (cocked || Count() <= 0) return;
+		cocked = true;
+		pmo.A_StartSound("rsqga/arm", CHAN_AUTO, CHANF_OVERLAP);
+		RSQGA_Buzzer.Start(pmo, h, 0.6, 4); RSQGA_Buzzer.Start(pmo, 1 - h, 0.8, 5);
+	}
+	override void PutOut(Actor a) { let m = RSQGA_MineOutArms(a); if (m && cocked) m.Spring(); cocked = false; Super.PutOut(a); }
 	States { Spawn: QGAI O -1; Stop; }
 }
 // THE LASER MINE: a beam off whatever it is on, nine metres at most, for as long as its battery lasts
 class RSQGA_MineTrip : RSQGA_MineTool
 {
-	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineTripCount"; Inventory.Icon "QGAICMTR"; Inventory.PickupMessage "LASER MINE"; Tag "Laser Mine - A beam across the way, for 45 seconds"; }
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineTripCount"; Inventory.Icon "QGAICMTR"; Inventory.PickupMessage "LASER MINE"; Tag "Laser Mine - A beam across the way, for 45 seconds. Push its battery in: twice as far, half as long"; }
+	bool pushed;
 	override class<RSQGA_Out> OutClass() { return "RSQGA_MineOutTrip"; }
 	override int Letter() { return 18; }
+	override bool Presses() { return Count() > 0 && !pushed; }
+	override bool Worked() { return pushed && Count() > 0; }
+	override void PressedIn(PlayerPawn pmo, int h)
+	{
+		if (pushed || Count() <= 0) return;
+		pushed = true;
+		pmo.A_StartSound("rsqga/clank", CHAN_AUTO, CHANF_OVERLAP, 0.7, ATTN_NORM, 1.3); pmo.A_StartSound("rsqga/beamon", CHAN_AUTO, CHANF_OVERLAP, 0.4, ATTN_NORM, 1.7);
+		RSQGA_Buzzer.Start(pmo, h, 0.5, 4); RSQGA_Buzzer.Start(pmo, 1 - h, 0.9, 4);
+	}
+	override void PutOut(Actor a) { let m = RSQGA_MineOutTrip(a); if (m && pushed) m.FullPower(); pushed = false; Super.PutOut(a); }
 	States { Spawn: QGAI P -1; Stop; }
 }
 // THE HAZARD BALL: thrown or bowled, it rolls after them and goes off by itself
@@ -504,7 +531,18 @@ class RSQGA_Swarmers : RSQGA_Tool
 // THE BURNER (owner 2026-12-24, the green clamps: "can be a 30s of damaging floor shield"; burner.zs)
 class RSQGA_Burner : RSQGA_Tool
 {
-	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_BurnerCount"; Inventory.Icon "QGAICBUR"; Inventory.PickupMessage "BURNER"; Tag "Burner - A ring of fire round it for 30 seconds"; }
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_BurnerCount"; Inventory.Icon "QGAICBUR"; Inventory.PickupMessage "BURNER"; Tag "Burner - A ring of fire round it for 30 seconds. Twist it: a wide ring, half as long"; }
+	bool ringTurned;
+	override bool Twists() { return Count() > 0; }
+	override bool Worked() { return ringTurned && Count() > 0; }
+	override void TwistedBy(PlayerPawn pmo, int h)
+	{
+		if (Count() <= 0) return;
+		ringTurned = !ringTurned;			// (and back again)
+		pmo.A_StartSound("rsqga/cage", CHAN_AUTO, CHANF_OVERLAP, 0.8, ATTN_NORM, ringTurned ? 0.9 : 1.2);
+		RSQGA_Buzzer.Start(pmo, h, 0.5, 4); RSQGA_Buzzer.Start(pmo, 1 - h, 0.7, 4);
+	}
+	override void PutOut(Actor a) { let b = RSQGA_BurnerOut(a); if (b && ringTurned) b.Widen(); ringTurned = false; Super.PutOut(a); }
 	override class<RSQGA_Out> OutClass() { return "RSQGA_BurnerOut"; }
 	override int GhostNo() { return 4; }
 	override double, double Room() { return 15, 12; }

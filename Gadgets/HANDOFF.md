@@ -4,6 +4,9 @@
 Mended after that run and not run again: the burner's fire thinned (it was a white wall), more monsters come to the car (none did in the scene).
 2026-12-24, 18:32, NOT RUN: **the Beacon and its marine are OUT** (his word: "no beacon"; the partner is RSQ Companion). And the sentry and the held tool keep their sprite numbers (each was a
 search of all sprite names every tic). **EVERY GADGET KEEPS ITS PARTS APART** (his word: "we need to manipulate them all"): never join the surfaces of a gadget to save draws.
+2026-12-24, evening, NOT RUN: **three more for the other hand** (hand.zs OTHER HAND: PULL, PUSH, TWIST). Clamp mine: arms pulled open, it jumps 110 units. Laser mine: battery pushed in, 640 units and half the time.
+Burner: ring twisted 35 degrees, 150 units and half the time, twist again for back. Poses: `forge_in.py` `poses`, held on sprites QGJ? R S U. The clamp mine now also SHUTS on its monster. Every number is Claude's.
+Not done, asked of him: hazard ball, decoy, stingers. TWIST reads AttackRoll and OffhandRoll: never tried on his PC.
 NOT SEEN in the game: the flashlight and the flare gun in the Avatar's hand (the scene could not force them out; same way of drawing as the whip's, which was seen).
 
 His words: "reforge them with posed hands so they cooperate with our avatar, and make them interactable more"; turrets "modularity ... when i want to expand them alter, and
