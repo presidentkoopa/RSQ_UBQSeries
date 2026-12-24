@@ -1,7 +1,10 @@
-// RSQ Companion: the weight of him. These three are this lane's own, made by a few lines of arithmetic (a falling low tone
-// and a breath of noise): no recording, nobody else's. NOT HEARD BY THE LANE: the rig runs without sound.
-rsqco/step1   "sounds/rsqco/step1.wav"
-rsqco/step2   "sounds/rsqco/step2.wav"
+// RSQ Companion: the weight of him. THE SERIES' OWN SOUND (the owner 2026-12-23 14:30: "never invent art, use from the
+// series"; 2026-12-24 04:21, the three sounds this lane had made by arithmetic are gone): RSQ Melee's two thuds (its
+// sounds/rsqml/fx/thud1.ogg and thud2.ogg, "Ground Pound, a toss landing"; credited there), copied so that he has them
+// without RSQ Melee. His landing is the thud as it is; his boots are the same thuds, quiet and pitched up (body.zs).
+// The series has no boot on a floor: these are the nearest thing it has. NOT HEARD BY THE LANE: the rig runs without sound.
+rsqco/step1   "sounds/rsqco/thud1.ogg"
+rsqco/step2   "sounds/rsqco/thud2.ogg"
 $random rsqco/step { rsqco/step1 rsqco/step2 }
-rsqco/land    "sounds/rsqco/land.wav"
+rsqco/land    "sounds/rsqco/thud2.ogg"
 $limit rsqco/step 2

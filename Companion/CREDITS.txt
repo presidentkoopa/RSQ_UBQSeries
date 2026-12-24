@@ -31,7 +31,7 @@ WHAT THIS PK3 SHIPS, AND WHOSE IT IS
       RS_Avatar and RSQ Avatar: the bodies, their measures and the limb maths this pack carries a copy of
       (zscript/rsqco/gen_avatar.zs), and the series' shared menu pieces (zscript/rsqco/rsmenu.zs).
   Generated for this pack
-      MODELDEF.txt, MODELDEF.gun, the clear placeholder sprites, the four order pictures (graphics/RQCI*.png).
+      MODELDEF.txt, MODELDEF.gun, the clear placeholder sprites, (the four order pictures this lane had drawn are gone, 2026-12-24: see below).
 
 HIS MOVES
   Ivory Duke
@@ -122,3 +122,12 @@ HIS WEIGHT
 READ, NOT SHIPPED
   Nothing of these is in the pack; they were read while it was designed (RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md):
   Vortex Universal Objective System 0.40; zdoom-pathfinding (disasteroftheuniverse); Brutal Doom 22 test 6 (Sergeant Mark IV).
+
+HIS ORDERS' PICTURES AND HIS BOOTS: THE SERIES' OWN (2026-12-24; the owner: "never invent art, use from the series")
+      graphics/RQCIST.png  Stay Here: RSQ Visual Rewards' "gripped" marker, the hand (its graphics/rsqthp/RQK4.png), three times its size.
+      graphics/RQCICM.png  Come Along: RSQ Visual Rewards' "hooked" marker, the hook (RQK1.png), three times its size.
+      graphics/RQCIFR.png  Hold Fire: RSQ Visual Rewards' "locked" marker (RQK3.png), three times its size.
+      graphics/RQCIGO.png  Go Where I Point: RSQ Score's dash (its graphics/RSSCCH06.png), as it is.
+      sounds/rsqco/thud1.ogg, thud2.ogg  his boots and his landing: RSQ Melee's thuds (its sounds/rsqml/fx/), as they are.
+      Each is credited in the mod it comes from. Nothing of this lane's own drawing or sound is left in the pack.
+
