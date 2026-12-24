@@ -52,14 +52,17 @@ the first check), no call to a function that is not there, no field declared twi
   or kicks "Let him finish it"; up close "Butt and fist first" (his blade only while the player's own saber is out);
   the downward cut "Drop it". Stimpacks "From nowhere, 2 a map": no change.
 - TO DO, in this order (code only, a branch each):
-  1. Air Combo for his launch: "fix it, there is no melee lane": add the request to RSQ Melee's service here, and
-     `upper.zs` calls it. HE HAS ALLOWED THIS LANE TO CHANGE RSQ Melee FOR THIS.
+  1. DONE 02:14 (branch `companion-air-combo`, in `companion-check-2`, not compiled): Air Combo for his launch, "fix
+     it, there is no melee lane": RSQ Melee's service has `launch.mark` and `upper.zs` calls it. THIS LANE CHANGED RSQ
+     Melee, with his leave, for this only. A check must build RSQ Melee from the branch too.
   2. A6 attachments: "Every one you carry".
   3. F6: "Yes: I change Gadgets": the small change in RSQ Gadgets so he can set a tool down. ALLOWED FOR THIS.
   4. E3 wrist camera: "check forge2 parts kit" for a wrist screen; build with what is there, or say there is none.
   5. A7 his guns level: "A system of his own". A big job: a plan and a cost to him first.
 - NOT BUILT, his word: a headlock of his own ("Skip it").
-- STILL TO ASK HIM: B3 personalities, now? And whether the ten-minute reminders go back on (they are off).
+- B3 personalities (02:12): "not yet, we will do tests first. soon."
+- THE REMINDERS (02:12): "every ten until this code is done, then, present a plan to test". So: a reminder every ten
+  minutes works items 2 to 5; when they are coded, WRITE HIM A PLAN TO TEST (do not run it) and set no more.
 
 ## What is left of the work order, and why each waits (`notes/WORK_ORDER.md` has every item)
 A6, A7, E3, F6, the Air Combo: answered, to do (above). B3: to ask. C4 barks: sounds, and his ears; never invent art. D1 a seat at air

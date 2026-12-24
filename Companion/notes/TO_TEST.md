@@ -6,7 +6,7 @@ The nine branches of the table below are merged into ONE branch, `companion-chec
 - `tools/nameclash.py`: no member twice. A scan for calls to functions that are not there and for fields declared twice: none. That is all a compile would have been asked first; the engine has not seen any of it.
 - The scenes are `Companion/tools/checktest3` on that branch (test only): scenes 30 to 42, one per row below that a rig can show.
 
-THE ONE LAUNCH, when he says: the pack built from `companion-check-2`, `tools/checktest`, `tools/checktest3` (NOT `checktest2`), the light gun pack, RSQ Melee, Saber, Whip, SlowMo, Grapple, Grenade, ShieldSaw. No RSQ Controls, no Corruption Cards. MAP01, about 125 s of game. The console script:
+THE ONE LAUNCH, when he says: the pack built from `companion-check-2`, **RSQ Melee ALSO BUILT FROM THAT BRANCH** (since 12-24 it carries one change to RSQ Melee: the service request `launch.mark`; the `pk3/RSQ_Melee.pk3` on `main` does not have it), `tools/checktest`, `tools/checktest3` (NOT `checktest2`), the light gun pack, RSQ Melee, Saber, Whip, SlowMo, Grapple, Grenade, ShieldSaw. No RSQ Controls, no Corruption Cards. MAP01, about 125 s of game. The console script:
 
 ```
 wait 60; god; rsqco_debug 1; rsqco_credit 0; qz_state;
