@@ -198,6 +198,7 @@ class RSQCO_Marine : Actor
 			GetUp("you reached him", HEALTH_FULL);
 			return true;
 		}
+		if (UsedTwice()) return true;                                   // the second press: his guns and levels (status.zs)
 		Order(staying ? O_COME : O_STAY, pos);
 		return true;
 	}

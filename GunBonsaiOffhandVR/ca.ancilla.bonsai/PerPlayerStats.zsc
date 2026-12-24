@@ -1066,6 +1066,17 @@ class TFLV_PerPlayerStats : Object play {
     return info;
   }
 
+  // RSQ (a friend's status screen, rsq/ui/friend_menu.zs): whose guns it shows, and the one in his hands. A menu only reads these.
+  string rsqMenuFriend;
+  Weapon rsqMenuHeld;
+  bool RsqOpenFriend(string who, Weapon held, int pn) {
+    if (who == "") return false;
+    rsqMenuFriend = who;
+    rsqMenuHeld = held;
+    if (pn == consoleplayer) Menu.SetMenu("RSQUI_A_FriendMenu");
+    return true;
+  }
+
   // Every hit whose inflictor is `cause` (the friend himself, or one missile of his) belongs to the friend's record for
   // `wpn`, and to nothing else: the record is set, not added to, so a friend who changes gun does not split his hits
   // between the two. ResolveCredit finds it by FindProvenance, as it finds any claimed shot.
