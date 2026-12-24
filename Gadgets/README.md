@@ -67,6 +67,10 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 - A rocket that bursts on the shield can still reach you with its blast.
 - Drop Chance is rolled for every monster and every item, and a map lays out two at most.
 
+## Marked for re-forging
+
+All eleven gadgets are marked as in need of re-forging, or of replacing with things from the forge kit (owner 2026-12-24: "mark all of these for being in need of re-forging or replacing with stuff from out forge kit"): the sentry gun and its heads, the holo decoy, the shield, the teleporter, the emergency teleporter, the spring mine, the swarmers and the beacon. It is a mark only: nothing has been re-forged or replaced, and the forge kit has not been looked at yet.
+
 ## Credits
 
 Every original author, tool by tool, is in **CREDITS.txt**: Captain Toenail, David Raven, DeVloek, Gothic, Mor'ladim, Player701, scalliano and those they credit.
