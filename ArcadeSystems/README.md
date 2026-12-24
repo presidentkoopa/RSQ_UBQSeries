@@ -133,14 +133,16 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 ## What was tested
 
 - **On the test rig, with doom2.wad:** a run from the title to the staff roll, the break room's games, a continue, GAME OVER, saving and loading, and passwords. Doom II's MAP01 to MAP06 played the normal way with nothing changed.
-- **On the test rig, standing in them:** the turning hallways.
+- **On the test rig, standing in them:** the turning hallways. The lights your steps throw have not been seen there, and the steel's light was changed afterwards.
+- **Not run again since the hallways and the keyboard went in:** the whole run above.
 - **Compiled only:** the keyboard's buttons. The page has been seen in the game.
 - **Not tested:** a Quest's speed, how it sounds, and the real music mods on the radio.
 
 Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing. Games saved in the break room with an older version do not load, and passwords
 of eleven letters no longer work.
 
-The hallway pictures and the bar, lounge, lanes and ring are renders of the room's own design. The others are from the game.
+**Which pictures are the game.** These are drawings, made outside the game from the room's own map and models: the turning hallways, the turquoise hallway, the tombstone, the bar, the lounge, the
+bowling room, the ring and the burning city. The rest are from the game. The break room and memory card pictures are from 2026-12-22, and the turquoise drawing is older than the turning hallways: all three show the hallways as they were.
 
 ## Credits
 
