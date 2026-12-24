@@ -13,6 +13,7 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - CODED SINCE, NOT COMPILED, on `companion-hunt`: his green mark and revive blast (RSQ Score changed, his "yes" of 09:34); shield and grenades only
   ("nothing else", 10:40); three guns by the order Use This; hunted, against, break up, team up. Launches are owed: `notes/TO_TEST.md`, top.
 - A NEW WEAPON SET: when he puts the pk3 on his Desktop, run Forge2's `forge2.companion` on it here (bpy 5.3.1 by pip; 48 s) and `tools/packcheck.py`.
+- NEXT TO BUILD: `notes/WORK_ORDER.md` H, the saber duel and more moves (12-24 11:26), from `notes/SABER_REPORT.md`. The hook, the saw and the saber are on again (11:06).
 - WAITS: minigames, Break Room and gun bench, "Wait until that chat is done" (Arcade Systems, 09:00).
 - New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> [short]`, with his word for each launch.
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.

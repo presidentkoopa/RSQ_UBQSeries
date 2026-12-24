@@ -177,3 +177,21 @@ THE README WEARS THE SERIES' LOOK (04:27): its title, divider and section header
 (`design/readme_art/make_mod_art.py` and `apply_readme_art.py`, a row for Companion added to each: the player's
 sprite, as RSQ Avatar has, in blue), run for his page alone. Nothing was drawn by hand.
 
+
+## H. BUILD ORDER: the saber duel and more moves (asked 2026-12-24 11:26: "can you make a build order out of what you learned"). NOTHING CODED YET
+From `SABER_REPORT.md`. Each is a branch of its own, in this order; each can be fought with as it stands. Numbers marked * are this lane's own.
+| # | What he will see | What it takes | Needs |
+|---|---|---|---|
+| H0 | What is on `companion-hunt` runs | the launches that are owed. Nothing more should be stacked on code that has never been compiled | 3 launches |
+| H1 | YOUR BLADES MEET. They clash, spark and buzz; your saber can hurt him; his gun is away and the saber in his right hand | RSQ Saber tells him where your blade is; blade against blade every tic; RSQ Saber's own clash, sparks and sounds; he is no "friend" while a duel lasts | his yes to change RSQ Saber |
+| H2 | A REAL EXCHANGE. Seven cuts, five guards, a plain block, a perfect block that throws his arm wide | the one filmed slash turned to seven lines, at its filmed pace (lands at 23 tics; 28* easy, 16* hard); guards by his arm solver across your blade's path; perfect: your blade arrived within 7 tics, moving; he is open 31 tics | H1 |
+| H3 | FEET. He waits out of reach, steps in, strikes, steps out, circles | filmed walk, back and side steps he has; waits at 80 to 90*, strikes at 48 to 56* between middles; never comes nearer than 40; steps back for you | H2 |
+| H4 | HE THINKS LIKE A DUELLIST. Bold, then careful; reads a cut you repeat; falls for a feint; makes mistakes you can see | Jedi Academy's mood number, 1 to 7; reads right 55, 75 or 90 in 100*; reacts in 12, 9 or 5 tics*; Easy, Normal, Hard | H3 |
+| H5 | IT STARTS AND ENDS WELL. The 1 v 1 order with both sabers out is a saber duel; Real Damage on: DOWN; off: first to three touches | the 1 v 1 that is there. No new order, no new key | H4 |
+| H6 | HIS CUTS ARE A SWORDSMAN'S OWN | Touche's film in place of the turned slash, if its moves are any good | he downloads one file |
+| H7 | BLADES LOCKED, and a shove out of it | he gives way to your hand all the while. No VR game was found that has one: last, and dropped if it feels bad | H5 |
+| H8 | MORE MOVES IN ANY FIGHT, from film we may already use: blocks a claw high and low; roundhouse and side kick; punch runs; a knock shown on the side he was hit; a turn to what is behind him | Carnegie Mellon 135_04, 07, 11; 144_07, 08, 20, 21, 26, 27; `clips.txt` | nothing |
+| H9 | Spinning back kick when surrounded, push kick, ducks, side steps, a bow, a victory | ACCAD's film | he downloads it |
+| H10 | HIS BRAIN | waits for `PARTNER_REPORT.md` (his research, sent for 11:28) | that report |
+| H11 | Sabers in Hunt Me and Against Me; the training hall behaves | H5; `TRAINING_HALL.md` plan A | nothing |
+H8 needs nothing from anyone and can go beside H1.
