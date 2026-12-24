@@ -1,7 +1,7 @@
 // RSQ Companion: HIS GADGETS, with RSQ Gadgets loaded (work order F6 and R8; owner 2026-12-24: "Yes: I change Gadgets").
 //   the spring mine   two or more monsters are coming at him or you on foot, the nearest still GT_FIRST off (the mine lies
 //                     still 40 tics before it is live): he leaves one where he stands, GT_MINES a map, and never with you
-//                     inside GT_CLEAR of it. (It was "when he backs off" until 2026-12-24 08:05: with a pistol he never does)
+//                     inside GT_CLEAR of it. (It was "when he backs off" until 2026-12-24: with a pistol he never does)
 //   the holo decoy    he goes DOWN with monsters after him: he drops one, GT_DECOYS a map, and they go for it instead
 // ONLY A KIND YOU CARRY YOURSELF (Gadgets' "count"), as with his guns; his are his own and nothing leaves your pockets. The
 // tool is Gadgets' own, set by its own request ("friend.set", drops.zs, added for him): your kill, and a friend is spared as
