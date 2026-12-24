@@ -248,12 +248,15 @@ class TFLV_Upgrade_ShockDot : TFLV_Upgrade_Dot {
     let aux = TFLV_Upgrade_ChainLightning_Aux(self.Spawn("TFLV_Upgrade_ChainLightning_Aux", pos));
     aux.tracer = owner;
     aux.target = self.target;
+    TFLV_PerPlayerStats.RsqFriendMade(self.target, aux, self);   // RSQ: a friend's gun set it off: it pays that gun
     aux.level = self.chain; // determines max jumps
     aux.damage = owner.SpawnHealth() * (0.5 + 0.003 * stacks);
 //    DEBUG("Chain lightning, base damage=%d", aux.damage);
     return;
   }
 
+  // RSQ (a friend's gun): the shock passed on is that gun's
+  TFLV_Upgrade_Dot RsqShared(Actor to, TFLV_Upgrade_Dot item) { TFLV_PerPlayerStats.RsqFriendBurn(self.target, self, item, stacks); return item; }
   void Kaboom() {
     let scale = 1.0 + 0.01 * stacks;
     // Apply stun to target.
@@ -268,7 +271,7 @@ class TFLV_Upgrade_ShockDot : TFLV_Upgrade_Dot {
       if (targets[i] == owner) continue;
 
       let zap = TFLV_Upgrade_ShockDot(
-        TFLV_Upgrade_Dot.GiveStacks(self.target, targets[i], "TFLV_Upgrade_ShockDot", stacks, thunderbolt*5));
+        RsqShared(targets[i], TFLV_Upgrade_Dot.GiveStacks(self.target, targets[i], "TFLV_Upgrade_ShockDot", stacks, thunderbolt*5)));
       zap.stacks = max(zap.stacks, self.stacks);
       zap.bolt_cap = max(zap.bolt_cap, zap.level * 5);
     }

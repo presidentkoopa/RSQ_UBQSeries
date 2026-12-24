@@ -141,6 +141,7 @@ class TFLV_Upgrade_AcidDot : TFLV_Upgrade_Dot {
         let aux = TFLV_Upgrade_AcidSpray_Aux(owner.Spawn("TFLV_Upgrade_AcidSpray_Aux", owner.pos));
         // Copy parameters from self.
         aux.target = self.target;
+        TFLV_PerPlayerStats.RsqFriendMade(self.target, aux, self);   // RSQ: a friend's gun set it off: it pays that gun
         aux.level = self.level;
         aux.splash = self.splash;
         aux.concentration = self.concentration;
@@ -229,6 +230,7 @@ class TFLV_Upgrade_AcidSpray_Aux : Actor {
 
   void SpreadTo(Actor target) {
     let acid = TFLV_Upgrade_AcidDot(TFLV_Upgrade_Dot.GiveStacks(self.target, target, "TFLV_Upgrade_AcidDot", stacks, softcap));
+    TFLV_PerPlayerStats.RsqFriendBurn(self.target, self, acid, stacks);   // RSQ: a friend's gun
     acid.level = max(acid.level, level);
     acid.concentration = max(acid.concentration, concentration);
     acid.splash = max(acid.splash, splash);

@@ -809,10 +809,41 @@ class TFLV_PerPlayerStats : Object play {
     if (!st || !st.rsqAnyFriend) return;
     TFLV_WeaponInfo info = st.creditingInfo;
     if (from) {
-      let p = st.FindProvenance(from);
-      info = p ? p.Dominant() : null;
+      let d = TFLV_Upgrade_Dot(from);                    // a burn, a shock: its own credit record
+      info = d ? (d.credit ? d.credit.Dominant() : null) : st.RsqFriendByMaster(from);
     }
-    if (info && info.rsqFriend) st.RegisterProvenance(made, info, 1.0);
+    if (info && info.rsqFriend) made.master = info.wpn;
+  }
+
+  // THE GUN IS NAMED ON THE THING ITSELF (2026-12-24): a friend's missile, and whatever an upgrade of his sets off, has his
+  // gun for its master, and that is all that is asked. The ring (PROV_MAX, 96) is not used for them: his plasma with Rapid
+  // Fire and Homing had 192 balls in the air, the oldest fell off it and paid the gun in the PLAYER's hand (its lightsaber
+  // gained eleven levels while he alone fired), and his shots pushed the player's own off it.
+  TFLV_WeaponInfo RsqFriendByMaster(Actor thing) const {
+    if (!rsqAnyFriend || !thing) return null;
+    let w = Weapon(thing.master);
+    if (!w || w.owner) return null;                      // (his weapon objects have no owner: Companion levels.zs)
+    for (int i = 0; i < weapons.size(); ++i)
+      if (weapons[i] && weapons[i].rsqFriend && weapons[i].wpn == w) return weapons[i];
+    return null;
+  }
+  TFLV_VR_Provenance RsqFriendProv(Actor thing) {
+    let fi = RsqFriendByMaster(thing);
+    if (!fi) return null;
+    let p = new("TFLV_VR_Provenance");
+    p.Init(thing, TFLV_VR_Attribution.HINT_PROJECTILE);
+    p.Add(fi, 1.0);
+    return p;
+  }
+  // a burn given by something a friend's upgrade set off (a cloud, a spray): its damage is his gun's too
+  static void RsqFriendBurn(Actor player, Actor by, TFLV_Upgrade_Dot item, double count) {
+    if (!item || !player || !player.player) return;
+    let st = GetStatsFor(player);
+    if (!st || !st.rsqAnyFriend) return;
+    let info = st.RsqFriendByMaster(by);
+    let d = TFLV_Upgrade_Dot(by);
+    if (!info && d && d.credit) info = d.credit.Dominant();
+    if (info && info.rsqFriend) item.AddCredit(info, max(count, 1.0));
   }
 
   TFLV_VR_Provenance RegisterProvenance(Actor cause, TFLV_WeaponInfo info, double weight = 1.0, int typeHint = -1) {
@@ -1043,6 +1074,7 @@ class TFLV_PerPlayerStats : Object play {
     let info = RsqFriendInfoFor(wpn, who);
     if (!info) return false;
     if (pays >= 0) info.rsqFriendPays = pays > 0;
+    if (cause.master == wpn) return true;                // a shot of his: it says so itself (RsqFriendByMaster)
     let p = FindProvenance(cause);
     if (!p) {
       p = new("TFLV_VR_Provenance");
@@ -1156,6 +1188,7 @@ class TFLV_PerPlayerStats : Object play {
     if (shot) {
       let w = Weapon(shot);
       if (w && w.owner == owner) return HandHolding(w);
+      if (RsqFriendByMaster(shot)) return -1;            // RSQ: a friend's: in no hand of yours
       let p = FindProvenance(shot);
       if (p) { let d = p.Dominant(); return d ? HandHolding(d.wpn) : -1; }
       for (int k = 0; k < 3; ++k) {
@@ -1302,6 +1335,8 @@ class TFLV_PerPlayerStats : Object play {
   // nobody claimed.
   TFLV_VR_Provenance ResolveSpawn(Actor shot) {
     if (!shot) return null;
+    let his = RsqFriendProv(shot);                       // RSQ (a friend's gun)
+    if (his) { ++provClaims; return his; }
     // Already claimed by the mod that fired it? Nothing to do.
     let existing = FindProvenance(shot);
     if (existing) { ++provClaims; return existing; }
@@ -1333,6 +1368,8 @@ class TFLV_PerPlayerStats : Object play {
     // and is a reserved word.
     let dotItem = TFLV_Upgrade_Dot(shot);
     if (dotItem && dotItem.credit && !dotItem.credit.IsEmpty()) return dotItem.credit;
+    let his = RsqFriendProv(shot);                       // RSQ (a friend's gun)
+    if (his) { ++provClaims; return his; }
 
     // RSQ PATCH (XP credit): the Force's own blow pays the Force hand, and nothing else does (IsForceCause).
     if (IsForceCause(shot)) {
