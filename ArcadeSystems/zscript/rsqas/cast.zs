@@ -264,7 +264,7 @@ class RSQAS_Cast : EventHandler
 		visits++;
 		// which evening. Late in a route the big ones are about; after a hard map the quiet ones
 		let run = RSQAS_Run.Load();
-		int row = run.valid ? run.row : 0;
+		int row = run.valid ? run.row + (run.board > 0 ? 3 : 0) : 0;
 		let fc = CVar.FindCVar("rsqas_fallen");
 		String fell = fc ? fc.GetString() : "";              // (the pictures of whoever he killed on the last map: fallen.zs)
 		fell = fell.MakeLower();

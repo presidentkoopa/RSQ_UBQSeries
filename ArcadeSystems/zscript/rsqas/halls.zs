@@ -27,6 +27,7 @@ class RSQAS_Halls : EventHandler
 	{
 		on = level.MapName.Left(5) ~== "RSQAR";
 		if (!on) return;
+		calm = false;
 		sec.Clear(); bayOf.Clear(); hall.Clear(); rings.Clear();
 		for (int i = 0; i < level.Sectors.Size(); i++)
 		{
@@ -68,6 +69,39 @@ class RSQAS_Halls : EventHandler
 		Light();
 	}
 
+	// THE WAY TO STOP (owner 2026-12-24 08:17: "white hallway seems too bright for our dark arcade room but i like where you're going. maybe a soft blue or turquiose"): when a board is won
+	// the hall behind the stand, where the last map's dead lie, turns from the room's violet to a soft turquoise. Its pictures again in that color: tools/arcade/hallart.py, RQXHA*.
+	bool calm;
+	static TextureID Swapped(TextureID x, String from, String to)
+	{
+		String n = TexMan.GetName(x);
+		if (!(n.Left(5) ~== from)) return x;
+		let y = TexMan.CheckForTexture(to .. n.Mid(5), TexMan.Type_Any);
+		return y.IsValid() ? y : x;
+	}
+	void Turn(bool yes)
+	{
+		if (!on || yes == calm) return;
+		calm = yes;
+		String a = yes ? "RQXHV" : "RQXHA", b = yes ? "RQXHA" : "RQXHV";
+		for (int i = 0; i < level.Sectors.Size(); i++)
+		{
+			Sector s = level.Sectors[i];
+			if (s.centerspot.y > -120 || abs(s.centerspot.x) > 110) continue;
+			for (int p = 0; p < 2; p++) { let x = s.GetTexture(p), y = Swapped(x, a, b); if (x != y) s.SetTexture(p, y); }
+			for (int k = 0; k < s.Lines.Size(); k++)
+				for (int d = 0; d < 2; d++)
+				{
+					let sd = s.Lines[k].sidedef[d];
+					if (!sd || s.Lines[k].v1.p.y > -120 || s.Lines[k].v2.p.y > -120) continue;
+					for (int t = 0; t < 3; t++) { let x = sd.GetTexture(t), y = Swapped(x, a, b); if (x != y) sd.SetTexture(t, y); }
+				}
+		}
+		TextureID ring = TexMan.CheckForTexture(yes ? "graphics/rsqas/hall/RQHAR.png" : "graphics/rsqas/hall/RQHVR.png", TexMan.Type_Any), mouth = TexMan.CheckForTexture(yes ? "graphics/rsqas/hall/RQHAM.png" : "graphics/rsqas/hall/RQHVM.png", TexMan.Type_Any);
+		for (int k = 0; k <= RIBS; k++) { int i = 2 * (RIBS + 1) + k; if (i < rings.Size() && rings[i]) rings[i].picnum = k ? ring : mouth; }
+		Console.Printf("RSQAS halls: the one behind the stand is %s", yes ? "turquoise, he may stop" : "violet");
+	}
+
 	RSQAS_Radio radio;
 	// how bright bay k of a hall is now, 0..1: dimmer with each rib, and the swell on its way down
 	double Swell(int k, int h)
@@ -98,8 +132,8 @@ class RSQAS_Halls : EventHandler
 				sec[i].SetGlowColor(Sector.ceiling, Shade(c, w * 0.55)); sec[i].SetGlowHeight(Sector.ceiling, 40);
 				continue;
 			}
-			int lo = hall[i] == 2 ? Shade(0x6A30FF, w * 0.5) : hall[i] ? Shade(0xFF7010, w * 0.55) : Shade(0x90FF18, w * 0.5);
-			int hi = hall[i] == 2 ? Shade(0x3050FF, w * 0.5) : hall[i] ? Shade(0xFF2008, w * 0.6) : Shade(0x10FF60, w * 0.5);
+			int lo = hall[i] == 2 ? Shade(calm ? 0x20D8C8 : 0x6A30FF, w * 0.5) : hall[i] ? Shade(0xFF7010, w * 0.55) : Shade(0x90FF18, w * 0.5);
+			int hi = hall[i] == 2 ? Shade(calm ? 0x2090E0 : 0x3050FF, w * 0.5) : hall[i] ? Shade(0xFF2008, w * 0.6) : Shade(0x10FF60, w * 0.5);
 			sec[i].SetGlowColor(Sector.floor, lo);   sec[i].SetGlowHeight(Sector.floor, 44);
 			sec[i].SetGlowColor(Sector.ceiling, hi); sec[i].SetGlowHeight(Sector.ceiling, 40);
 		}
@@ -121,5 +155,14 @@ class RSQAS_Halls : EventHandler
 		return max(1, (int(((c >> 16) & 255) * w) << 16) | (int(((c >> 8) & 255) * w) << 8) | int((c & 255) * w));
 	}
 
-	override void WorldTick() { if (on) Light(); }
+	override void WorldTick()
+	{
+		if (!on) return;
+		if (level.maptime < 700 && level.maptime % 2)
+		{
+			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+			if (h && h.run && h.run.valid && h.run.board > 0) Turn(h.run.state == RSQAS_Run.NEXT || h.run.MayStop());
+		}
+		Light();
+	}
 }

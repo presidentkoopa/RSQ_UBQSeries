@@ -195,8 +195,9 @@ class RSQAS_HandBoard play
 		{
 			// the pieces have the room for a second; then the new route is drawn, and the room laid out for it
 			if (t - smashed != 40 || h.leaving) return;
-			RSQAS_Run.Clear();
-			h.run = null; h.resume = false;
+			// (with boards behind him only this one is lost: BeginBuild keeps the run and draws the board anew)
+			if (!h.run || !h.run.valid || h.run.board < 1) { RSQAS_Run.Clear(); h.run = null; }
+			h.resume = false;
 			art.hands = null;
 			art.Redo();
 			h.BeginBuild(true);

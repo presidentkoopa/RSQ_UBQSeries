@@ -113,7 +113,7 @@ class RSQAS_Fallen : EventHandler
 	{
 		if (level.maptime != 2 || multiplayer) return;
 		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
-		if (!h || !h.inRoom || h.leaving || !h.run || !h.run.valid || h.run.state != RSQAS_Run.CHOOSING || h.run.row == 0) return;
+		if (!h || !h.inRoom || h.leaving || !h.run || !h.run.valid || h.run.state != RSQAS_Run.CHOOSING && h.run.state != RSQAS_Run.NEXT || h.run.Beaten() == 0) return;
 		let cv = CVar.FindCVar(CARD);
 		if (!cv) return;
 		told = cv.GetString();

@@ -245,7 +245,10 @@ class RSQAS_Handler : EventHandler
 		building = true;
 		cand.Clear(); gotNm.Clear(); gotMon.Clear(); gotHp.Clear();
 		let sc = CVar.FindCVar("rsqas_seed");
-		seedNow = sc && !fresh ? sc.GetInt() : 0;
+		// THE NEXT BOARD OF A LONG RUN (run.zs): the run goes on, only its maps are new. The board punched to pieces: the same board again, by another seed
+		next = run && run.valid && (run.state == RSQAS_Run.NEXT || fresh && run.board > 0) ? run : null;
+		boardNow = next ? next.board : pass ? pass.board : 0;
+		seedNow = next && !fresh ? next.seed : sc && !fresh ? sc.GetInt() : 0;
 		if (pass) seedNow = pass.seed;
 		if (seedNow <= 0) seedNow = Random[rsqasseed](1, 999999);
 		rng = seedNow;
@@ -255,24 +258,28 @@ class RSQAS_Handler : EventHandler
 		Array<String> hid;
 		SecretMaps(hid);
 		if (int(all.Size()) - int(hid.Size()) >= RSQAS_Run.COUNT) for (int i = 0; i < hid.Size(); i++) { int k = all.Find(hid[i]); if (k < all.Size()) all.Delete(k); }
-		// a draw of SAMPLE of them, by the seed
-		// the map packs' maps first; the games' own only when there may not be enough of those (Rank, above)
+		// EVERY MAP IN ONE LINE, by the seed: the map packs' maps first, each shuffled, then the games' own. A board reads the next stretch of it: so nothing comes twice before all of it has
+		// been read, and a password's board is the same board for whoever types it. The stretch is a quarter of what is loaded, SAMPLE at most
 		Array<String> packs, stock;
 		for (int i = 0; i < all.Size(); i++) { if (IsStock(all[i])) stock.Push(all[i]); else packs.Push(all[i]); }
-		Draw(packs, SAMPLE);
-		if (packs.Size() < RSQAS_Run.COUNT * 2) Draw(stock, SAMPLE - cand.Size());
+		Array<String> way;
+		Draw(packs, way); Draw(stock, way);
+		int n = way.Size(), take = min(n, clamp(n / 4, 20, SAMPLE));
+		cand.Clear();
+		for (int i = take - 1; i >= 0; i--) cand.Push(way[(boardNow * take + i) % n]);
+		rng = (seedNow + boardNow * 7919) & 0x7fffffff;
 		toRead = cand.Size();
-		Console.Printf("RSQAS route: seed %d, %d maps loaded, reading %d", seedNow, all.Size(), toRead);
+		Console.Printf("RSQAS route: seed %d, board %d, %d maps loaded, reading %d", seedNow, boardNow + 1, all.Size(), toRead);
 	}
+	RSQAS_Run next; int boardNow;
 
-	void Draw(Array<String> from, int most)
+	void Draw(Array<String> from, out Array<String> way)
 	{
-		int want = min(most, from.Size());
-		for (int i = 0; i < want; i++)
+		for (int i = 0; i < from.Size(); i++)
 		{
 			int k = i + Dice(from.Size() - i);
 			String t = from[i]; from[i] = from[k]; from[k] = t;
-			cand.Push(from[i]);
+			way.Push(from[i]);
 		}
 	}
 
@@ -332,6 +339,14 @@ class RSQAS_Handler : EventHandler
 		run.held = RSQAS_Run.STARTWITH;
 		run.valid = true; run.seed = seedNow; run.row = 0; run.col = 0; run.state = RSQAS_Run.CHOOSING;
 		for (int i = 0; i < pick.Size(); i++) run.maps.Push(gotNm[pick[i]]);
+		run.board = boardNow;
+		if (next)                   // the run goes on: all but its maps and its way through them
+		{
+			run.tKills = next.tKills; run.tTics = next.tTics; run.tCont = next.tCont; run.tScore = next.tScore; run.held = next.held; run.bought = next.bought; run.woke = next.woke;
+			run.tint = next.tint; run.top = next.top;
+			if (next.state == RSQAS_Run.NEXT) run.found = next.found;             // (what he found on the last map: the question ball)
+			next = null;
+		}
 		prevCol = 0; resume = false;
 		if (pass)                   // he goes on where the password's run was
 		{
@@ -483,12 +498,12 @@ class RSQAS_Handler : EventHandler
 		if (!run || !run.valid) return;
 		String l = resume ? run.Current() : run.Offer(prevCol, false);
 		String r = resume ? run.Current() : run.Offer(prevCol, true);
-		uHead = String.Format("STAGE %d/%d", run.row + 1, RSQAS_Run.ROWS);
+		uHead = String.Format("STAGE %s", run.Stages());
 		uSub = String.Format("SEED %06d", run.seed);
 		[uLeft1, uLeft2, uLeft3] = Card(l);
 		[uRight1, uRight2, uRight3] = Card(r);
 		Signs();
-		Console.Printf("RSQAS room %s: stage %d of %d, left %s, right %s%s", level.MapName, run.row + 1, RSQAS_Run.ROWS, l, r, resume ? " (resume)" : "");
+		Console.Printf("RSQAS room %s: stage %d of %d, left %s, right %s%s", level.MapName, run.Stage(), (run.board + 1) * RSQAS_Run.ROWS, l, r, resume ? " (resume)" : "");
 	}
 
 	// ROUTE-4 (code read 2026-12-24): the engine writes its config only when the game is closed in good order, and the card, the ranking and all the rest are in it.
@@ -571,17 +586,16 @@ class RSQAS_Handler : EventHandler
 			run.rTics[run.row] = run.pTics; run.rKills[run.row] = run.pKills; run.rAll[run.row] = run.pAll;
 			if (run.pScore >= 0) run.tScore = run.pScore;
 			run.pKills = 0; run.pTics = 0; run.pScore = 0; run.pAll = 0;
+			run.top = max(run.top, run.Tier(run.Stage()));
 			if (run.row >= RSQAS_Run.ROWS - 1)
 			{
-				run.state = RSQAS_Run.FINISHED;
-				run.Save();
+				// THE BOARD IS WON: the next one is drawn at once, and the hall behind him is the way to stop (halls.zs, WorldTick below)
 				if (!multiplayer) run.KeepBest();
-				uHead = "ROUTE CLEAR";
-				uSub = String.Format("SEED %06d", run.seed);
-				uLeft1 = ""; uLeft2 = ""; uLeft3 = ""; uRight1 = ""; uRight2 = ""; uRight3 = "";
-				endTic = level.maptime + END_WAIT;
-				Signs();
-				Console.Printf("RSQAS route clear: seed %d", run.seed);
+				run.board++; run.row = 0; run.col = 0; run.amb = 0; run.state = RSQAS_Run.NEXT;
+				for (int i = 0; i < RSQAS_Run.ROWS; i++) { run.path[i] = -1; run.rTics[i] = -1; }
+				run.Save();
+				Console.Printf("RSQAS board %d won: seed %d, %d maps beaten", run.board, run.seed, run.Beaten());
+				BeginBuild();
 				return;
 			}
 			prevCol = run.col;
@@ -593,7 +607,7 @@ class RSQAS_Handler : EventHandler
 		}
 		else if (run.valid && run.state == RSQAS_Run.CHOOSING) { prevCol = run.col; resume = false; Offer(); }
 		else if (run.valid && run.state == RSQAS_Run.PLAYING) { resume = true; Offer(); }      // the game was closed in the map
-		else BeginBuild();                                                                    // no run, or a finished one
+		else BeginBuild();                                                                    // no run, or a finished one, or a board won and the next not drawn yet
 	}
 
 	override void WorldUnloaded(WorldEvent e)
@@ -632,11 +646,58 @@ class RSQAS_Handler : EventHandler
 		return -1;
 	}
 
+	// ---- HE STOPS (owner 2026-12-24 08:09 and 08:17): a board is won, and he has walked down the turquoise hall into its dark. The run is over and won: he stands where he began, and
+	// the tally, the ranking and the staff roll come as they always did (tally.zs)
+	void Finish(PlayerPawn mo)
+	{
+		if (leaving || !run || !run.MayStop()) return;
+		run.EndPath();
+		run.state = RSQAS_Run.FINISHED;
+		run.Save();
+		CVar.SaveConfig();
+		for (int i = 0; i < voids.Size(); i++) if (voids[i]) voids[i].Destroy();
+		voids.Clear(); voidT = 0;
+		let art = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt"));
+		if (art) { if (art.hands) art.hands.TakeDown(); art.hands = null; art.Redo(); }
+		let halls = RSQAS_Halls(EventHandler.Find("RSQAS_Halls"));
+		if (halls) halls.Turn(false);
+		uHead = "ROUTE CLEAR";
+		uSub = String.Format("SEED %06d", run.seed);
+		uLeft1 = ""; uLeft2 = ""; uLeft3 = ""; uRight1 = ""; uRight2 = ""; uRight3 = "";
+		Signs();
+		endTic = level.maptime + END_WAIT;
+		mo.SetOrigin((0, -128, 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0); mo.A_SetAngle(90); mo.ClearInterpolation();
+		Console.Printf("RSQAS route clear: seed %d, %d maps beaten", run.seed, run.Beaten());
+	}
+	// THE MONSTERS' COLOR FOR THIS STAGE (run.zs Tier): asked of RSQ Miniboss, whose Rank writes it, and it is told to hold it there (no rise and no fall by fighting, while he is on a
+	// route); without RSQ Miniboss, of RSQ Monsters itself. In the room it is the next map's, so the knife switch's lamp shows what is coming.
+	void Paint()
+	{
+		if (!run || !run.valid || run.state == RSQAS_Run.FINISHED) return;
+		int want = run.Tier(run.Stage());
+		let s = RSQAS_SwitchToy.Ranker();
+		if (s)
+		{
+			for (int k = 0; k < 13; k++) { int now = s.GetInt("rank.tier"); if (now < 1 || now == want) break; s.GetInt("rank.step", "", now < want ? 1 : -1); }
+			s.GetInt("rank.hold", "", 1);
+		}
+		else { let c = RSQAS_SwitchToy.World(); if (c && c.GetInt() != want) c.SetInt(want); }
+		Console.Printf("RSQAS color: stage %d, %s", run.Stage(), RSQAS_ArenaToy.ColorName(want));
+	}
+	int painted;                                 // the stage the color was last set for on this map
+
 	// ---- NOTHING (owner 2026-12-24 08:17: "when we walk down our easy or hard and the darkness overtakes us, let's make sure there is a beat where the player sees nothing around
 	// them. from there we roll our special stage chance"): past the end of the light the dark closes round him, four walls of it, over him and under him, and goes with him. Only his own
 	// hands are there. Then the chance is thrown (Go: RSQAS_Ambush.Due), and he goes where it says, or to the map he chose.
 	const CLOSES = 18; const BEAT = 62;          // tics till it is all round him, till he goes
-	transient Array<Actor> voids; transient int voidT;
+	transient Array<Actor> voids; transient int voidT, voidWay, voidWho;          // voidWay: 0 the green hall, 1 the red, 2 the rainbow, 3 the turquoise. Once it closes it closes: a step back is still in it
+	void Take(int who, int hall)
+	{
+		voidWho = who; voidWay = hall;
+		let mo = players[who].mo;
+		if (!Swallow(mo)) return;
+		if (hall == 3) Finish(mo); else if (hall == 2) GoHidden(); else Go(hall == 1);
+	}
 	bool Swallow(PlayerPawn mo)                     // true: the beat is over
 	{
 		TextureID black = TexMan.CheckForTexture("RQAC10", TexMan.Type_Any);
@@ -738,6 +799,7 @@ class RSQAS_Handler : EventHandler
 
 	override void WorldTick()
 	{
+		if (run && run.valid && !building && level.maptime >= 3 && painted != run.Stage() && !multiplayer) { painted = run.Stage(); Paint(); }
 		if (!inRoom || leaving) return;
 		// the typing: the next letters are shown, and the block stands where the one after them will land
 		for (int k = 0; k < TYPE_RATE && typing.Size() > 0; k++) { if (typing[0]) typing[0].bInvisible = false; typing.Delete(0); }
@@ -779,23 +841,23 @@ class RSQAS_Handler : EventHandler
 			leaving = true; level.ExitLevel(0, false);      // MAPINFO: next = EndTitle
 			return;
 		}
+		if (voids.Size()) { Take(voidWho, voidWay); return; }
 		// which lane a player is in, and whether one has walked on into its dark
 		int side = -1;
-		bool gone = false;
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if (!playeringame[i] || !players[i].mo) continue;
 			Vector3 p = players[i].mo.pos;
+			if (abs(p.x) < HALL_X && p.y <= -LANE_GO && run.MayStop()) { Take(i, 3); return; }
 			if (p.y < LANE_Y) continue;
-			if (abs(p.x) < HALL_X && run.open) { if (p.y >= LANE_GO && Leads(-1)) { if (Swallow(players[i].mo)) GoHidden(); return; } continue; }
+			if (abs(p.x) < HALL_X && run.open) { if (p.y >= LANE_GO && Leads(-1)) { Take(i, 2); return; } continue; }
 			int here = (p.x > LANE_L0 && p.x < LANE_L1) ? 0 : ((p.x > LANE_R0 && p.x < LANE_R1) ? 1 : -1);
 			if (here < 0) continue;
 			if (side < 0 || p.y >= LANE_GO) side = here;
-			if (p.y >= LANE_GO && Leads(here)) { if (!Swallow(players[i].mo)) return; gone = true; break; }
+			if (p.y >= LANE_GO && Leads(here)) { uPick = here; Take(i, here); return; }
 		}
 		uPick = side;
 		if (side != signPick) Signs(false);
-		if (gone) Go(side == 1);
 	}
 
 	// "netevent rsqas_new": the card is cleared; in the room a new route is built at once
@@ -803,7 +865,7 @@ class RSQAS_Handler : EventHandler
 	{
 		if (!(e.Name ~== "rsqas_new")) return;
 		RSQAS_Run.Clear();
-		run = null;
+		run = null; painted = 0;
 		Console.Printf("RSQAS route: a new route will be drawn in the room");
 		if (inRoom && !leaving)
 		{

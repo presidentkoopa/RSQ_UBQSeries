@@ -3,6 +3,15 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Arcade Systems and RSQ Miniboss: longer routes (your words, 07:24 to 08:25; loads clean, not run in a map)
+
+- **A run no longer stops at five maps.** Beat the board and a new one is up when you are back in the room. Gold, guns, continues and score stay with you.
+- **The hallway behind you turns turquoise** when a board is done. Walk into it to end the run: totals, ranking, staff roll. Or pick a map and go on.
+- **Monsters' color goes by how far you are,** not by how well you fight: Common to Blue, Purple to Brown, Yellow to Gray, then Red and Abyss. The knife switch still moves it. Off a route, RSQ Miniboss ranks as before.
+- **The ranking** goes by maps beaten, then highest color, then score. Your old lines are kept.
+- **Passwords** are eleven letters now. The old ones no longer work.
+- **The dark at the end of a hallway** holds on to you: stepping back no longer gets you out of it.
+
 ## 2026-12-24 RSQ Arcade Systems: your floor plan, built (your words, 07:02 and 07:24; loads clean, not run in a map)
 
 - **The ring** is more than half again as wide and has twenty rows of stands. It lies under the bar and the lounge, with glass over it in both.

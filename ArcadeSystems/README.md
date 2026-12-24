@@ -1,7 +1,7 @@
 <p align="center"><img src="../design/readme_art/mods/arcadesystems_title.gif" alt="RSQ Arcade Systems"></p>
 
-A run through your own map packs, for stock QuestZDoom 17.3. Five maps are picked from whatever you have loaded. After each
-one you come back to the break room and choose the next: the easier map on the left, the harder one on the right.
+A run through your own map packs, for stock QuestZDoom 17.3. Maps are picked from whatever you have loaded. After each
+one you come back to the break room and choose the next: the easier map on the left, the harder one on the right. A run goes on for as long as you like.
 
 Maps played the normal way are not touched.
 
@@ -62,6 +62,18 @@ its level is on the board. A gun that takes attachments lists what is on it: tou
 **The knife switch** by the green hallway (RSQ Miniboss or RSQ Monsters): up, the monsters are one color harder, free; down, one color easier, 150 gold. Twice each way a visit.
 **The arcade cabinet**: touch it for the ranking.
 
+## How long a run is
+
+Your maps are drawn on a board, five deep. Beat all five and a new board with new maps is up when you are back in the break room. Your gold, continues and score stay with you, and so do your guns, unless Pistol Start is on.
+
+From then on, each time a board is done, the hallway behind you turns turquoise. Walk into it and the run ends there: your totals, the ranking and the staff roll. Or pick a map and go on.
+
+<p align="center"><img src="renders/room_turquoise.jpg" alt="The hallway behind you, lit turquoise" width="720"></p>
+
+The further you get, the harder the monsters' color (RSQ Miniboss or RSQ Monsters): Common to Blue on the first board, Purple to Brown on the second, Yellow to Gray on the third, then Red and Abyss. Fighting well no longer raises it on a run. The knife switch still moves it.
+
+The ranking goes by how many maps you beat, then by the highest color you beat one at, then by score.
+
 ## The bar, the lounge and the lanes
 
 Through the opening in the right wall. Every picture here is drawn from the room's own map and models.
@@ -85,7 +97,7 @@ Screens in the lounge and the bowling room show the fight too.
 
 ## Passwords
 
-PASSWORD on the title shows the password of your run. Another player with the same maps types it in and stands in the break room at the same stage, with
+PASSWORD on the title shows the password of your run. Another player with the same maps types it in and stands in the break room at the same stage of the same board, with
 the same two maps to choose from. Guns, ammo and score are not in it.
 
 ## Which maps come first
@@ -106,7 +118,7 @@ Let it run out and the route is over: your numbers, the monster that killed you,
 
 <p align="center"><img src="renders/game_over.jpg" alt="GAME OVER" width="560"></p>
 
-Win all five and you get your totals, the ranking and the staff roll.
+End the run by the turquoise hallway and you get your totals, the ranking and the staff roll.
 
 <p align="center"><img src="renders/staff_roll.jpg" alt="The staff roll" width="420"></p>
 
@@ -136,7 +148,7 @@ to MAP06 played the normal way with nothing changed. The radio was tested with s
 
 - Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing.
 - Games saved in the break room with an older version do not load.
-- The break room's games, the bar, the arena, pool, the bestiary, passwords and the new map order (2026-12-22 and 23) have not been run yet.
+- The break room's games, the bar, the arena, pool, the bestiary, passwords, the new map order and longer runs (2026-12-22 to 24) have not been run yet.
 
 ## Credits
 

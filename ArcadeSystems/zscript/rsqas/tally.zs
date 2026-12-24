@@ -8,7 +8,7 @@
 //   THE SCORE     RSQ Score's running total when RSQ Score is loaded (asked by name). Without it: the enemies killed.
 //   THE RANKING   after the tally has stood a few seconds: the best five routes (run.zs Ranking, kept in the config),
 //                 this one in yellow if it made the table. NAME is the first three letters of the player's name.
-//                 ROUTE is the goal the route ended at (G1..G5) and its seed.
+//                 ROUTE is how many maps he beat, and the highest color.
 //   THE STAFF ROLL after the ranking (staffroll.zs), as arcade machines do. Any button ends it.
 // Nothing blinks; the camera is not touched. The room leaves for the title when the staff roll is over (handler.zs WorldTick).
 class RSQAS_Tally : RSQAS_StageCard
@@ -99,12 +99,12 @@ class RSQAS_Tally : RSQAS_StageCard
 		int score = run.tScore > 0 ? run.tScore : run.tKills;
 		int secs = run.tTics / 35;
 		rows.Clear();
-		rows.Push(String.Format("STAGE    %7s", String.Format("%d/%d", RSQAS_Run.ROWS, RSQAS_Run.ROWS)));
+		rows.Push(String.Format("STAGE    %7s", String.Format("%d/%d", run.Beaten(), run.Beaten())));
 		rows.Push(String.Format("ENEMY    %7d", run.tKills));
 		rows.Push(String.Format("TIME     %7s", String.Format("%d:%02d", secs / 60, secs % 60)));
 		rows.Push(String.Format("CONTINUE %7d", run.tCont));
 		rows.Push(String.Format("SCORE    %7d", score));
-		place = multiplayer ? -1 : RSQAS_Run.Rank(Initials(mo.player), score, run.seed, run.col + 1);
+		place = multiplayer ? -1 : RSQAS_Run.Rank(Initials(mo.player), score, run.seed, run.Beaten(), run.top);
 		CVar.SaveConfig();                                  // ROUTE-4 (code read 2026-12-24): the finished route and its place on the table are on the disk now, not only when the game is closed
 		Tape(70, String.Format("ROUTE CLEAR   SEED %06d   ", run.seed), -1);
 		Row("ROUTE CLEAR", "G", 0.62, 54);
@@ -117,13 +117,13 @@ class RSQAS_Tally : RSQAS_StageCard
 	{
 		Wipe();
 		Stand(null);
-		Array<String> n; Array<int> sc, sd, g;
-		RSQAS_Run.Ranking(n, sc, sd, g);
+		Array<String> n; Array<int> sc, sd, g, k;
+		RSQAS_Run.Ranking(n, sc, sd, g, k);
 		Tape(70, "RANKING   ", -1);
 		Row("RANKING", "G", 0.62, 54);
 		Row("RANK NAME   SCORE ROUTE    ", "A", 0.44, 28);
 		for (int i = 0; i < n.Size(); i++)
-			Row(String.Format("%d    %s %8d %s", i + 1, n[i], sc[i], RSQAS_Run.Reached(g[i], sd[i])), i == place ? "Y" : "W", 0.44, 17 - i * 10);
+			Row(String.Format("%d    %s %8d %s", i + 1, n[i], sc[i], RSQAS_Run.Reached(g[i], k[i])), i == place ? "Y" : "W", 0.44, 17 - i * 10);
 		// the table's figures are true at once: it is a record, not a count
 		for (int i = 0; i < digG.Size(); i++)
 			if (digG[i]) digG[i].picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQC%s%03d.png", digFont[i], digCh[i]), TexMan.Type_Any);
@@ -184,7 +184,7 @@ class RSQAS_Tally : RSQAS_StageCard
 		if (phase == 4) return;
 		if (phase == 0)
 		{
-			if (level.maptime != 12) return;
+			if (level.maptime < 12 || level.maptime % 4) return;             // (he may stop at any moment of a visit: handler.zs Finish)
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
 			// ROUTE-X1, ROUTE-11 (code read 2026-12-24): not while a new route is being drawn. Until that is done the run is still the finished one of last time:
 			// with forty maps or more to read its tally came up over the new route's boards, and it took a second place on the ranking

@@ -86,3 +86,6 @@ Pictures: `renders/lounge_plans_2026-12-23/`. He picks the plan. The highway is 
   - DECIDED: the hallway that ends a run is a soft blue or turquoise. Comes with the longer routes.
   - THE TUNNEL, a special stage (his picture, on F-Zero GX's tunnel chapter): a long round tunnel, blast doors sliding shut from floor, walls and ceiling; begins already at full speed; green tanks give back boost, and boost is needed to beat the timer; three doors at the end, then dash plates and a jump off a ramp and out. OURS: no name, car or track of that game. Nothing built.
   - THE CAR STAGE (his SF2 picture, 02:17): the mod already has thirteen of his Highway 95 voxel cars in thirty paints (MODELDEF.road). Nothing built.
+
+- 08:25, verbatim: "longer routes first". BUILT (handoff, section 00). A board is five deep; the hallway behind him turns turquoise when one is done and ends the run; monsters' color by how far he is; ranking by maps beaten, highest color, score.
+  - NOT BUILT, he liked it ("i like the route ideas"): the room changing from board to board, seen out of the window: rain, a blackout, the city on fire.

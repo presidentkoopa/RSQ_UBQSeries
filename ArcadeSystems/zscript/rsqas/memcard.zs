@@ -330,7 +330,7 @@ class RSQAS_MemCardRoom : EventHandler
 			card.A_StartSound("rsqas/cardsaved", CHAN_AUTO);
 			page.Text("SAVED", "G", 0.32, -5 * 32 * 0.32 * 0.5, 60, 5, word);
 			for (int i = 0; i < word.Size(); i++) word[i].bInvisible = true;
-			if (h && h.run) { page.Text(String.Format("STAGE %d/%d", h.run.row + 1, RSQAS_Run.ROWS), "W", 0.22, -9 * 16 * 0.22 * 0.5, 47, 5, small); for (int i = 0; i < small.Size(); i++) small[i].bInvisible = true; }
+			if (h && h.run) { page.Text(String.Format("STAGE %s", h.run.Stages()), "W", 0.22, -9 * 16 * 0.22 * 0.5, 47, 5, small); for (int i = 0; i < small.Size(); i++) small[i].bInvisible = true; }
 		}
 		if (s == POP)
 		{

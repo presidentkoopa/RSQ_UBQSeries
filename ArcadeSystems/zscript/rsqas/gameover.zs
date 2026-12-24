@@ -74,7 +74,7 @@ class RSQAS_GameOver play
 	const TOPZ = 103.0; const PH = 100.0;
 
 	RSQAS_Page page;
-	int who, t, idle, done, place, score, cursor, repeat, lastDir, seedNo, goal;
+	int who, t, idle, done, place, score, cursor, repeat, lastDir, seedNo, goal, topCol;
 	int letters[3];
 	bool ready, wrote;
 	Array<Actor> title, all;
@@ -87,7 +87,7 @@ class RSQAS_GameOver play
 	Array<int> stat; Array<double> want; Array<int> from;
 	Array<Object> figs;
 	RSQAS_Figures total;
-	Array<String> rkName; Array<int> rkScore, rkSeed, rkGoal;
+	Array<String> rkName; Array<int> rkScore, rkSeed, rkGoal, rkCol;
 	Array<Object> rows;         // the ranking's lines
 	int shown;
 	int prevButtons;
@@ -98,7 +98,7 @@ class RSQAS_GameOver play
 		g.page = p; g.who = who; g.done = -1;
 		g.prevButtons = -1;
 		g.seedNo = run ? run.seed : 0;
-		g.goal = run ? -(run.row + 1) : -1;
+		g.goal = run ? run.Beaten() : 0; g.topCol = run ? run.top : 0;
 		let st = RSQAS_Stats(EventHandler.Find("RSQAS_Stats"));
 		g.foe = killer; g.tier = killerTier;
 		if (g.foe == "" && st) { g.foe = st.foeLast; g.tier = st.foeLastTier; }
@@ -112,14 +112,13 @@ class RSQAS_GameOver play
 			for (int i = 0; i < odd.Size(); i++) g.stat.Push(odd[i]);
 			for (int i = 0; i < g.stat.Size(); i++) g.want.Push(st.Total(g.stat[i]));
 		}
-		RSQAS_Run.Ranking(g.rkName, g.rkScore, g.rkSeed, g.rkGoal);
-		int at = 0;
-		while (at < g.rkScore.Size() && g.rkScore[at] >= g.score) at++;
+		RSQAS_Run.Ranking(g.rkName, g.rkScore, g.rkSeed, g.rkGoal, g.rkCol);
+		int at = RSQAS_Run.Place(g.goal, g.topCol, g.score);
 		g.place = at < RSQAS_Run.RANK_ROWS ? at : -1;
 		if (g.place >= 0)
 		{
-			g.rkName.Insert(at, "   "); g.rkScore.Insert(at, g.score);
-			if (g.rkName.Size() > RSQAS_Run.RANK_ROWS) { g.rkName.Pop(); g.rkScore.Pop(); }
+			g.rkName.Insert(at, "   "); g.rkScore.Insert(at, g.score); g.rkGoal.Insert(at, g.goal);
+			if (g.rkName.Size() > RSQAS_Run.RANK_ROWS) { g.rkName.Pop(); g.rkScore.Pop(); g.rkGoal.Pop(); }
 		}
 		let cv = CVar.FindCVar("rsqas_name");
 		String n = cv ? cv.GetString() : "";
@@ -322,6 +321,7 @@ class RSQAS_GameOver play
 				page.Text(String.Format("%d", i + 1), f, 0.24, R0 + 5, z, 1.2, all);
 				let nm = RSQAS_Figures.Make(page, f, 0.24, R0 + 14 + 3 * 16 * 0.24, z, 1.2, 3);
 				let sc = RSQAS_Figures.Make(page, f, 0.24, R1 - 5, z, 1.2, 10);
+				page.Text(String.Format("%d", rkGoal[i]), f, 0.24, R0 + 14 + 6.4 * 16 * 0.24, z, 1.2, all);          // the maps he beat: the table goes by them
 				nm.Show(rkName[i]); sc.Show(RSQAS_Stats.Commas(rkScore[i]));
 				rows.Push(nm); rows.Push(sc);
 			}
@@ -358,7 +358,7 @@ class RSQAS_GameOver play
 		for (int i = 0; i < 3; i++) s.AppendCharacter(letters[i]);
 		let cv = CVar.FindCVar("rsqas_name");
 		if (cv) cv.SetString(s);
-		RSQAS_Run.Rank(s, score, seedNo, goal);
+		RSQAS_Run.Rank(s, score, seedNo, goal, topCol);
 		Spell();
 		Console.Printf("RSQAS game over: %s signs for place %d with %d", s, place + 1, score);
 	}

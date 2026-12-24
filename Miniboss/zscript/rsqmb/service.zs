@@ -169,6 +169,7 @@ class RSQMB_Service : Service
 		// LIVES FEED RANK (owner 2026-11-23 09:32): RSQ Score sends "rank.life", intArg 1 a Score life earned, 0 one lost (play)
 		if (request ~== "rank.life") { let rh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler")); if (rh) rh.RankLife(intArg != 0); return RSQMB_Handler.RankOn() ? int(RSQMB_Handler.RankNow()) : -1; }
 		// ONE COLOR UP OR DOWN BY HAND (2026-12-23: RSQ Arcade Systems' knife switch; rank.zs RankStep). "rank.step", intArg 1 or -1; "rank.tier"
+		if (request ~== "rank.hold") { let rh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler")); if (!rh) return 0; rh.rkHeld = intArg != 0; return 1; }
 		if (request ~== "rank.step" || request ~== "rank.tier")
 		{
 			let rh = RSQMB_Handler(RSQMB_CvKeep.Handler("RSQMB_Handler"));

@@ -36,7 +36,7 @@ class RSQAS_SlotRec play
 	{
 		String w = "";
 		for (int i = 0; i < run.row && i < RSQAS_Run.ROWS && run.path[i] >= 0; i++) w = w .. String.Format("%c", 65 + RSQAS_Run.Index(i, run.path[i]));
-		return String.Format("MEMORY CARD %02d  STAGE %d/%d  SEED %06d", slot, run.row + 1, RSQAS_Run.ROWS, run.seed) .. String.Format("  %s.%d.%d.%d.%d.%d.%s", w, rank, lives, score, fam, tier, built);
+		return String.Format("MEMORY CARD %02d  STAGE %s  SEED %06d", slot, run.Stages(), run.seed) .. String.Format("  %s.%d.%d.%d.%d.%d.%s", w, rank, lives, score, fam, tier, built);
 	}
 	static String RoomMark() { return level.GetChecksum().Left(6); }
 	static RSQAS_SlotRec Read(String title, bool dark)

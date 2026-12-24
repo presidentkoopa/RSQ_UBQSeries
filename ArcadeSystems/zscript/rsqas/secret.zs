@@ -121,7 +121,7 @@ class RSQAS_SecretToy : RSQAS_FloatToy
 	}
 	void Gather(RSQAS_Run run)
 	{
-		rng = run.seed * 31 + run.row * 7 + 5;
+		rng = run.seed * 31 + run.row * 7 + run.board * 1013 + 5;
 		RSQAS_Handler.SecretMaps(pool);
 		for (int i = 0; i < run.maps.Size(); i++) { int k = pool.Find(run.maps[i]); if (k < pool.Size()) pool.Delete(k); }
 		if (pool.Size() == 0)

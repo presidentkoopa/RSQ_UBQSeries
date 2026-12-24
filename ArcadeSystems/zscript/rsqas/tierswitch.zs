@@ -86,6 +86,7 @@ class RSQAS_SwitchToy : RSQAS_Toy
 		}
 		if (t < 1) { Say("rsqas/switch_no", bar); return; }
 		if (dir > 0) ups++; else { downs++; if (b) b.GetInt("gold.spend", "switch", EASIER, 0, mo); }
+		{ let hr = RSQAS_Handler(EventHandler.Find("RSQAS_Handler")); if (hr && hr.run && hr.run.valid) { hr.run.tint = clamp(hr.run.tint + dir, -12, 12); hr.run.Save(); } }      // (it stays so for the run: run.zs Tier)
 		wait = 70;                                              // (a server setting's new value lands some tics later: until then the lamp is what was done here)
 		Light(t); tagWas = -1;
 		Say("rsqas/switch_throw", bar); Say("rsqas/switch_lamp", halo);

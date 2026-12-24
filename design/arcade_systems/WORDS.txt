@@ -257,3 +257,6 @@ M_HURT	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
 M_ULTRA	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
 M_NMARE	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
 M_EPI%d	a picture's name in the game's own wad, never shown (mainmenu.zs Said)
+STAGE %s	as STAGE %d/%d, on the card he answered "nice," to, 12-22 02:39 (run.zs Stages)
+MEMORY CARD %02d  STAGE %s  SEED %06d	as before, shown to him 12-22 03:55 (run.zs Stages)
+turquoise, he may stop	only in the log

@@ -405,7 +405,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 		Slab("textures/rsqas/RQAC10.png", -68, 140, 136, 270, 64, 16);
 		origin = (0, 249);
 		Row("STAGE", "A", 0.7, 132);
-		Row(String.Format("%d/%d", run.row + 1, RSQAS_Run.ROWS), "G", 0.8, 116);
+		Row(run.Stages(), "G", 0.8, 116);
 		for (int r = 0; r < RSQAS_Run.ROWS; r++)
 			for (int c = 0; c <= r; c++)
 			{

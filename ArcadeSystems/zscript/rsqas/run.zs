@@ -15,13 +15,32 @@
 // NOTHING ELSE READS OR WRITES THE CVAR. Every other part of the mod goes through Load and Save, so that the store can
 // change (a server cvar or a net event for netplay: reading a nosave cvar in play code desyncs a net game,
 // rsq_enginesurvey 22_NETPLAY_SYNC) without touching the rest.
+//
+// LONGER ROUTES (owner 2026-12-24 07:24: "why stop at five maps? ... our progress tracker can show five at a time, and when we get to the end, we start a new screen on next room visit";
+// 08:09, 08:17: after each he goes on or stops, and stops by a hallway of soft turquoise). A route is a chain of BOARDS. Each is a route as before, five rows and its own fifteen maps
+// (handler.zs BeginBuild draws them, and no map comes twice until all that are loaded have been drawn). `board` is how many are behind him; the totals, the continues, the gold go on.
+// state 4: a board is won, and the next is not drawn yet.
 class RSQAS_Run
 {
+	int board, tint, top;                 // boards behind him; how far the knife switch has moved the monsters' color on this run; the highest color he beat a map at
+	clearscope int Stage() const { return board * ROWS + row + 1; }          // which map of the whole run this is, from 1
+	clearscope String Stages() const { return String.Format("%d/%d", Stage(), (board + 1) * ROWS); }
+	clearscope int Beaten() const { return board * ROWS + row; }
+	// he stands before a new board with one or more behind him: he may stop here
+	clearscope bool MayStop() const { return valid && board > 0 && row == 0 && state == CHOOSING; }
+	// THE MONSTERS' COLOR GOES BY HOW FAR HE IS (his, 07:02: "successive levels introduce higher tier monsters and we step away from the current rank-up-by-combat angle"): Common to Blue
+	// on the first board, Purple to Brown, Yellow to Gray, then Red and Abyss for good. Black and White are bosses' colors. The knife switch goes on top.
+	clearscope int Tier(int stage) const
+	{
+		static const int FIVE[] = { 1, 1, 2, 2, 3 };
+		int s = max(0, stage - 1);
+		return clamp(min(FIVE[s % 5] + 3 * (s / 5), 11) + tint, 1, 11);
+	}
 	const CARD = "rsqas_card";
 	const CARDVER = 1;
 	const ROWS = 5;
 	const COUNT = 15;
-	enum EState { CHOOSING = 0, PLAYING = 1, CLEARED = 2, FINISHED = 3 };
+	enum EState { CHOOSING = 0, PLAYING = 1, CLEARED = 2, FINISHED = 3, NEXT = 4 };
 
 	bool valid;
 	int seed, row, col, state;
@@ -62,8 +81,14 @@ class RSQAS_Run
 		if (!cv) return r;
 		Array<String> f;
 		cv.GetString().Split(f, "|");
-		if (f.Size() < 6 || f.Size() > 8 || f[0].ToInt(10) != CARDVER) return r;
-		if (f.Size() == 8)
+		if (f.Size() < 6 || f.Size() > 9 || f[0].ToInt(10) != CARDVER) return r;
+		if (f.Size() == 9)
+		{
+			Array<String> b;
+			f[8].Split(b, ",");
+			if (b.Size() >= 3) { r.board = clamp(b[0].ToInt(10), 0, 9999); r.tint = clamp(b[1].ToInt(10), -12, 12); r.top = clamp(b[2].ToInt(10), 0, 13); }
+		}
+		if (f.Size() >= 8)
 		{
 			Array<String> h;
 			f[7].Split(h, ",");
@@ -101,7 +126,7 @@ class RSQAS_Run
 		r.seed = f[1].ToInt(10); r.row = f[2].ToInt(10); r.col = f[3].ToInt(10); r.state = f[4].ToInt(10);
 		f[5].Split(r.maps, ",");
 		r.valid = r.maps.Size() == COUNT && r.row >= 0 && r.row < ROWS && r.col >= 0 && r.col <= r.row
-			&& r.state >= CHOOSING && r.state <= FINISHED;
+			&& r.state >= CHOOSING && r.state <= NEXT;
 		return r;
 	}
 
@@ -118,7 +143,7 @@ class RSQAS_Run
 		String hid = "";
 		for (int i = 0; i < hMaps.Size(); i++) hid = hid .. (i ? "/" : "") .. hMaps[i];
 		cv.SetString(String.Format("%d|%d|%d|%d|%d|%s|%d,%d,%d,%d,%d,%d,%d,%s,%d,%s", CARDVER, seed, row, col, state, m,
-			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way, pAll, won) .. String.Format("|%d,%d,%d,%d,%d,%d,%s,%d,%d", held, bought, found, open, hOn, hNext, hid, woke, amb));
+			tKills, tTics, tCont, tScore, pKills, pTics, pScore, way, pAll, won) .. String.Format("|%d,%d,%d,%d,%d,%d,%s,%d,%d", held, bought, found, open, hOn, hNext, hid, woke, amb) .. String.Format("|%d,%d,%d", board, tint, top));
 	}
 
 	static void Clear()
@@ -159,38 +184,55 @@ class RSQAS_Run
 		Console.Printf("RSQAS the run to beat is now %d s", sum / 35);
 	}
 
-	// THE RANKING (tally.zs, the title's RANKING row): the best five routes, kept in the config beside the card.
-	// "NAME,score,seed,goal;..." best first.
+	// THE RANKING (tally.zs, gameover.zs, the title's RANKING row): the best five runs, kept in the config beside the card. Not by points (owner 2026-12-24 08:09: "high score is kind of
+	// meaningless when runs are randomized"): first how many maps he beat, then the highest color he beat one at, then the score.
+	// "NAME,score,seed,maps,color;..." best first. A line of before has four parts, its last the goal a won route ended at, or less than nothing for one that ended in GAME OVER.
 	const RANKVAR = "rsqas_rank";
 	const RANK_ROWS = 5;
-	static clearscope void Ranking(out Array<String> names, out Array<int> scores, out Array<int> seeds, out Array<int> goals)
+	static clearscope bool Above(int maps, int color, int score, int maps2, int color2, int score2)
 	{
-		names.Clear(); scores.Clear(); seeds.Clear(); goals.Clear();
+		return maps != maps2 ? maps > maps2 : color != color2 ? color > color2 : score > score2;
+	}
+	static clearscope void Ranking(out Array<String> names, out Array<int> scores, out Array<int> seeds, out Array<int> maps, out Array<int> colors)
+	{
+		names.Clear(); scores.Clear(); seeds.Clear(); maps.Clear(); colors.Clear();
 		let cv = CVar.FindCVar(RANKVAR);
 		if (!cv) return;
-		Array<String> rows;
-		cv.GetString().Split(rows, ";");
-		for (int i = 0; i < rows.Size() && names.Size() < RANK_ROWS; i++)
+		Array<String> each1;
+		cv.GetString().Split(each1, ";");
+		for (int i = 0; i < each1.Size() && names.Size() < RANK_ROWS; i++)
 		{
 			Array<String> f;
-			rows[i].Split(f, ",");
-			if (f.Size() != 4) continue;
-			names.Push(f[0]); scores.Push(f[1].ToInt(10)); seeds.Push(f[2].ToInt(10)); goals.Push(f[3].ToInt(10));
+			each1[i].Split(f, ",");
+			if (f.Size() != 4 && f.Size() != 5) continue;
+			int m = f[3].ToInt(10), c = f.Size() == 5 ? f[4].ToInt(10) : 0, sc = f[1].ToInt(10);
+			if (f.Size() == 4) { if (m > 0) m = RSQAS_Run.ROWS; else m = max(0, -m - 1); }
+			int at = 0;                                  // (the old ones were in the order of their points)
+			while (at < names.Size() && !Above(m, c, sc, maps[at], colors[at], scores[at])) at++;
+			names.Insert(at, f[0]); scores.Insert(at, sc); seeds.Insert(at, f[2].ToInt(10)); maps.Insert(at, m); colors.Insert(at, clamp(c, 0, 13));
 		}
 	}
-	// a line's ROUTE: the goal a finished route ended at, or how far one that ended in GAME OVER came (kept as a minus)
-	static clearscope String Reached(int goal, int seed) { return goal < 0 ? String.Format("%d/%d %06d", -goal, ROWS, seed) : String.Format("G%d %06d", goal, seed); }
-	// Puts a finished route on the table. Answers its place, 0 the best, or -1 if it did not make the table.
-	static int Rank(String name, int score, int seed, int goal)
+	// a line's ROUTE: how many maps, and the color
+	static clearscope String Reached(int maps, int color) { return String.Format("%d %s", maps, RSQAS_ArenaToy.ColorName(color)); }
+	// where a run would stand on the table, 0 the best; RANK_ROWS or more: not on it
+	static clearscope int Place(int maps, int color, int score)
 	{
-		Array<String> n; Array<int> sc, sd, g;
-		Ranking(n, sc, sd, g);
+		Array<String> n; Array<int> sc, sd, g, k;
+		Ranking(n, sc, sd, g, k);
 		int at = 0;
-		while (at < sc.Size() && sc[at] >= score) at++;
+		while (at < sc.Size() && !Above(maps, color, score, g[at], k[at], sc[at])) at++;
+		return at;
+	}
+	// Puts a run on the table. Answers its place, or -1 if it did not make it.
+	static int Rank(String name, int score, int seed, int maps, int color)
+	{
+		Array<String> n; Array<int> sc, sd, g, k;
+		Ranking(n, sc, sd, g, k);
+		int at = Place(maps, color, score);
 		if (at >= RANK_ROWS) return -1;
-		n.Insert(at, name); sc.Insert(at, score); sd.Insert(at, seed); g.Insert(at, goal);
+		n.Insert(at, name); sc.Insert(at, score); sd.Insert(at, seed); g.Insert(at, maps); k.Insert(at, color);
 		String s = "";
-		for (int i = 0; i < n.Size() && i < RANK_ROWS; i++) s = s .. (i ? ";" : "") .. String.Format("%s,%d,%d,%d", n[i], sc[i], sd[i], g[i]);
+		for (int i = 0; i < n.Size() && i < RANK_ROWS; i++) s = s .. (i ? ";" : "") .. String.Format("%s,%d,%d,%d,%d", n[i], sc[i], sd[i], g[i], k[i]);
 		let cv = CVar.FindCVar(RANKVAR);
 		if (cv) cv.SetString(s);
 		return at;

@@ -148,7 +148,7 @@ class RSQAS_StageCard : EventHandler
 		double a = mo.angle;
 		String lump = level.MapName; lump = lump.MakeUpper();
 		String info = String.Format("%d ENEMY.  %d SECRETS.", level.total_monsters, level.total_secrets);
-		String stage = run.hOn ? String.Format("SECRET %d/%d", run.hNext + 1, run.hMaps.Size()) : String.Format("STAGE %d", run.row + 1);
+		String stage = run.hOn ? String.Format("SECRET %d/%d", run.hNext + 1, run.hMaps.Size()) : String.Format("STAGE %d", run.Stage());
 		// HOW MUCH ROOM IS THERE? First straight ahead: a wall nearer than the card pulls the card in, and it shrinks by
 		// the same amount (it fills the same part of the view). Then the card's four corners: if one of them would be in
 		// a wall, a floor or a ceiling (a wall beside the player, a low ceiling), the card is made smaller, and brought
@@ -190,7 +190,7 @@ class RSQAS_StageCard : EventHandler
 		Line(stage, "G", BIG_S, 42);
 		Line(level.LevelName, "W", NAME_S, 15);
 		Line(info, "A", INFO_S, 2.5);
-		Tape(-8, run.hOn ? String.Format("%s   ", lump) : String.Format("%s   STAGE %d OF %d   ", lump, run.row + 1, RSQAS_Run.ROWS), 1);
+		Tape(-8, run.hOn ? String.Format("%s   ", lump) : String.Format("%s   STAGE %d OF %d   ", lump, run.Stage(), (run.board + 1) * RSQAS_Run.ROWS), 1);
 		RunTapes();
 		placed = true;
 		holdLeft = HOLD_TICS;

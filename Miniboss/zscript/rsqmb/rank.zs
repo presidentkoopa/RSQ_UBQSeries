@@ -378,9 +378,12 @@ extend class RSQMB_Handler
 		double d = (won ? rsqmb_rank_life_won : -rsqmb_rank_life_lost) * RankPace();
 		RankSet(RankCur() + d, won ? "a Score life earned" : "a Score life lost");
 	}
+	// HELD (owner 2026-12-24 07:02, of RSQ Arcade Systems' route: "maybe successive levels introduce higher tier monsters and we step away from the current rank-up-by-combat angle"):
+	// "rank.hold" 1 by its service, on every map of a route: what play does moves Rank no more, up or down. The route sets the color (rank.step). Off a route nothing asks for it.
+	bool rkHeld;
 	void RankAdd(double d, String why)
 	{
-		if (!RankOn()) return;
+		if (rkHeld || !RankOn()) return;
 		if (d > 0 && level.MapName ~== "RSQAMB") return;   // (2026-12-23) RSQ Arcade Systems' AMBUSHED! is in no set of maps, so it has no ceiling: Rank does not rise there
 		double r = RankCur();
 		if (r < 0) return;

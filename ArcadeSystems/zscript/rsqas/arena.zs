@@ -745,6 +745,11 @@ class RSQAS_ArenaToy : RSQAS_Toy
 	int Won() { return victor; }                // the last fight's; none once the next pair comes in
 
 	// ---- THE RING
+	static clearscope String ColorName(int t)
+	{
+		static const String C[] = { "", "COMMON", "GREEN", "BLUE", "PURPLE", "CYAN", "BROWN", "YELLOW", "FIREBLU", "GRAY", "RED", "ABYSS", "BLACK", "WHITE" };
+		return C[clamp(t, 0, 13)];
+	}
 	static bool InRing(Vector2 p, double r)         // inside a half octagon this big, laid as the ring is
 	{
 		if (p.y > CY) return false;
