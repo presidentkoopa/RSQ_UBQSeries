@@ -1,0 +1,350 @@
+diff --git a/ArcadeSystems/zscript/rsqas/continue.zs b/ArcadeSystems/zscript/rsqas/continue.zs
+index d1409b417..0c3b1c583 100644
+--- a/ArcadeSystems/zscript/rsqas/continue.zs
++++ b/ArcadeSystems/zscript/rsqas/continue.zs
+@@ -535,6 +535,7 @@ class RSQAS_Continue : EventHandler
+ 			// the route is thrown away, as "netevent rsqas_new" does. The route handler forgets it too, so that its
+ 			// WorldUnloaded does not write this map back onto the card as a cleared one.
+ 			RSQAS_Run.Clear();
++			CVar.SaveConfig();                              // ROUTE-4 (code read 2026-12-24): the route's end and its line on the ranking are on the disk now, not only when the game is closed
+ 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+ 			if (h) h.run = null;
+ 			// TO THE TITLE, by the room. The room's way out is the title (MAPINFO: next = "EndTitle", no tally, no story
+diff --git a/ArcadeSystems/zscript/rsqas/gunkiosk.zs b/ArcadeSystems/zscript/rsqas/gunkiosk.zs
+index 3345e05f8..c5b4ede09 100644
+--- a/ArcadeSystems/zscript/rsqas/gunkiosk.zs
++++ b/ArcadeSystems/zscript/rsqas/gunkiosk.zs
+@@ -17,6 +17,9 @@ class RSQAS_RouteService : Service
+ 	static clearscope int On()
+ 	{
+ 		if (level.MapName.Left(4) ~== "rsqa") return 1;
++		// ROUTE-3, GOLD-2 (code read 2026-12-24): only a game that has been in the break room is on a route (handler.zs RSQAS_Loaded.route), whatever map an old card names
++		let st = RSQAS_Loaded(StaticEventHandler.Find("RSQAS_Loaded"));
++		if (st && !st.route) return 0;
+ 		let r = RSQAS_Run.Load();
+ 		return r.valid && r.state == RSQAS_Run.PLAYING && r.Current() ~== level.MapName ? 1 : 0;
+ 	}
+diff --git a/ArcadeSystems/zscript/rsqas/handboard.zs b/ArcadeSystems/zscript/rsqas/handboard.zs
+index f591521e2..102776a61 100644
+--- a/ArcadeSystems/zscript/rsqas/handboard.zs
++++ b/ArcadeSystems/zscript/rsqas/handboard.zs
+@@ -172,6 +172,20 @@ class RSQAS_HandBoard play
+ 		Console.Printf("RSQAS hand board: %s slapped", h.run.maps[tile]);
+ 	}
+ 
++	// ROUTE-2, SCREENS-2 (code read 2026-12-24): the whole board off the wall at once, without the smash: a new route was asked for in the options (handler.zs
++	// NetworkProcess). A map held in a hand is let go
++	void TakeDown()
++	{
++		for (int i = 0; i < 3; i++) if (loose[i]) { loose[i].Throw((0, 0, 0)); loose[i] = null; gripTile[i] = -1; }
++		if (big) { big.Clear(); big = null; }
++		for (int i = 0; i < words.Size(); i++) if (words[i]) words[i].Destroy();
++		for (int i = 0; i < bd.bits.Size(); i++) if (bd.bits[i]) bd.bits[i].Destroy();
++		for (int i = 0; i < lead.Size(); i++) if (lead[i]) lead[i].Destroy();
++		if (faceBack) faceBack.Destroy();
++		if (faceSun) faceSun.Destroy();
++		if (faceHim) faceHim.Destroy();
++	}
++
+ 	void Step()
+ 	{
+ 		int t = level.maptime;
+@@ -186,6 +200,7 @@ class RSQAS_HandBoard play
+ 			h.BeginBuild(true);
+ 			return;
+ 		}
++		if (!h.run) return;                                 // (ROUTE-2: no run, no board: a belt)
+ 		if (!bd.done)
+ 		{
+ 			if (!deco) deco = bd.bits.Size();
+@@ -203,6 +218,13 @@ class RSQAS_HandBoard play
+ 			{
+ 				int c = goTile - RSQAS_Run.Index(h.run.row, 0);
+ 				h.Go(h.run.row > 0 && c == bd.prev + 1);
++				// ROUTE-6 (code read 2026-12-24): its map is not loaded tonight and nobody went (handler.zs Go): the board is as it was before the slap
++				if (!h.leaving)
++				{
++					going = -1;
++					for (int j = 0; j < bd.bits.Size(); j++) if (bd.bits[j]) bd.bits[j].bInvisible = false;
++					for (int i = 0; i < lead.Size(); i++) if (lead[i]) lead[i].bInvisible = false;
++				}
+ 			}
+ 		}
+ 		else
+diff --git a/ArcadeSystems/zscript/rsqas/handler.zs b/ArcadeSystems/zscript/rsqas/handler.zs
+index b316f3d46..8cd2c8f5f 100644
+--- a/ArcadeSystems/zscript/rsqas/handler.zs
++++ b/ArcadeSystems/zscript/rsqas/handler.zs
+@@ -98,6 +98,7 @@ class RSQAS_Handler : EventHandler
+ 	int toRead, seedNow, rng;
+ 	int endTic;
+ 	bool leaving;
++	bool wallDown;              // ROUTE-2 (code read 2026-12-24): the wall the boards hang on has gone down in this visit (secret.zs Lower), whoever's route it is now
+ 	// what the overlay shows (written in play, read in ui)
+ 	String uHead, uSub, uLeft1, uLeft2, uLeft3, uRight1, uRight2, uRight3;
+ 	int uPick;                  // -1 none, 0 left, 1 right: the alcove being stood in
+@@ -451,7 +452,7 @@ class RSQAS_Handler : EventHandler
+ 		typing.Clear();
+ 		typeNext = type;
+ 		Wipe(signHead);
+-		if (run && run.open) { Wipe(signLeft); Wipe(signRight); Wipe(numL); Wipe(numR); signPick = uPick; numLeft = ""; numRight = ""; return; }      // the wall they stand on is down (secret.zs)
++		if (wallDown || (run && run.open)) { Wipe(signLeft); Wipe(signRight); Wipe(numL); Wipe(numR); signPick = uPick; numLeft = ""; numRight = ""; return; }      // the wall they stand on is down (secret.zs)
+ 		Array<String> hw; uHead.Split(hw, " ");
+ 		// the narrow middle board (60 wide): the head's words one under another, the small line at the foot
+ 		double hz = 136;
+@@ -488,13 +489,20 @@ class RSQAS_Handler : EventHandler
+ 		Console.Printf("RSQAS room %s: stage %d of %d, left %s, right %s%s", level.MapName, run.row + 1, RSQAS_Run.ROWS, l, r, resume ? " (resume)" : "");
+ 	}
+ 
+-	override void WorldLoaded(WorldEvent e) { Enter(false); }
++	// ROUTE-4 (code read 2026-12-24): the engine writes its config only when the game is closed in good order, and the card, the ranking and all the rest are in it.
++	// So it is written here: on coming into the room, on leaving it (Go, GoHidden), at the tally (tally.zs) and at GAME OVER (continue.zs); each hidden in a change of map or a still board
++	override void WorldLoaded(WorldEvent e) { Enter(false); if (inRoom) CVar.SaveConfig(); }
+ 
+ 	// a map begins; or, `loaded`, a saved one comes back (RSQAS_Loaded below)
+ 	void Enter(bool loaded)
+ 	{
+ 		inRoom = IsRoom(level.MapName);
+ 		uPick = -1;
++		// ROUTE-3, GOLD-2 (code read 2026-12-24): IS THIS GAME ON THE ROUTE AT ALL? The card alone cannot say: an unfinished route's card names a map, and an ordinary
++		// game that came to the same map was taken over. A game is on the route from the break room on; a loaded one if it was when it was saved (RSQAS_Loaded.route)
++		let st = RSQAS_Loaded(StaticEventHandler.Find("RSQAS_Loaded"));
++		bool ours = inRoom || RSQAS_Ambush.Here() || (loaded ? run && run.valid : !st || st.route);
++		if (st) st.route = ours;
+ 		// A SAVED GAME brings its own run back: what was saved with it is what the run card says from now on (memcard.zs)
+ 		if (loaded && run && run.valid) run.Save();
+ 		run = RSQAS_Run.Load();
+@@ -509,7 +517,7 @@ class RSQAS_Handler : EventHandler
+ 		if (!inRoom)
+ 		{
+ 			// a route map, and only that: the card says this map is being played (or was just left and is loaded again)
+-			if (run.valid && (run.state == RSQAS_Run.PLAYING || run.state == RSQAS_Run.CLEARED) && run.Current() ~== level.MapName)
++			if (ours && run.valid && (run.state == RSQAS_Run.PLAYING || run.state == RSQAS_Run.CLEARED) && run.Current() ~== level.MapName)
+ 			{
+ 				String j = RoomFor(level.cluster);
+ 				level.NextMap = j;
+@@ -605,9 +613,11 @@ class RSQAS_Handler : EventHandler
+ 	}
+ 
+ 	bool secretExit;            // the way out he took was the map's secret one (its line, special 244, Exit_Secret; a script's own is not seen)
+-	override void WorldLineActivated(WorldEvent e)
++	// ROUTE-5 (code read 2026-12-24): asked BEFORE the line does its work. The exit itself unloads the map (WorldUnloaded, above), and the engine tells of a line
++	// "activated" only after that: the flag came too late, every time. Each line says it afresh, so an exit that was refused is forgotten at the next one
++	override void WorldLinePreActivated(WorldEvent e)
+ 	{
+-		if (!inRoom && run && e.ActivatedLine && e.ActivatedLine.special == 244 && e.Thing && e.Thing.player) secretExit = true;
++		secretExit = !inRoom && run && e.ActivatedLine && e.ActivatedLine.special == 244 && e.Thing && e.Thing.player;
+ 	}
+ 
+ 	// RSQ Score's running total for the first player, asked by name; -1 without RSQ Score
+@@ -624,6 +634,16 @@ class RSQAS_Handler : EventHandler
+ 	void GoHidden()
+ 	{
+ 		if (leaving || !run || !run.valid || !run.open || run.hNext >= run.hMaps.Size()) return;
++		// ROUTE-1 (code read 2026-12-24): a map of the path that is not loaded any more is taken off it, before anything is given or written: the engine
++		// cannot open it, and by then it has let go of this room. With none left the hall leads nowhere, and the green or the red one ends the path as always.
++		bool less = false;
++		while (run.hNext < run.hMaps.Size() && !LevelInfo.MapExists(run.hMaps[run.hNext]))
++		{
++			Console.Printf("RSQAS hidden: %s is not loaded any more", run.hMaps[run.hNext]);
++			run.hMaps.Delete(run.hNext); less = true;
++		}
++		if (less) run.Save();
++		if (run.hNext >= run.hMaps.Size()) return;
+ 		RSQAS_StoneToy.Leaving();
+ 		RSQAS_GadgetToy.Leaving();
+ 		run.hOn = true; run.state = RSQAS_Run.PLAYING;
+@@ -634,12 +654,19 @@ class RSQAS_Handler : EventHandler
+ 		let ps = CVar.FindCVar("rsqas_pistolstart");
+ 		if (ps && ps.GetBool()) fl |= CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH;
+ 		Console.Printf("RSQAS hidden: the path sends you to %s (%d of %d)", m, run.hNext + 1, run.hMaps.Size());
++		CVar.SaveConfig();                                  // (ROUTE-4)
+ 		level.ChangeLevel(m, 0, fl);
+ 	}
+ 
+ 	void Go(bool right)
+ 	{
+ 		if (leaving || !run || !run.valid) return;
++		{
++			// ROUTE-6, GOLD-11 (code read 2026-12-24): the pack may be missing tonight. Then nothing is touched, given or written, and the run waits for it
++			// (it was dropped here, after the stone and the machine had given their leaving presents, and a new route took him at once)
++			String aim = resume ? run.Current() : run.Offer(prevCol, right);
++			if (!LevelInfo.MapExists(aim)) { if (level.maptime % 70 == 0) Console.Printf("RSQAS route: %s is not loaded; the route waits for it", aim); return; }
++		}
+ 		if (!resume) { run.col = run.row == 0 ? 0 : prevCol + (right ? 1 : 0); }
+ 		if (run.row == 0 && !resume) RSQAS_Stats.Empty();
+ 		RSQAS_StoneToy.Leaving();
+@@ -649,19 +676,13 @@ class RSQAS_Handler : EventHandler
+ 		run.path[run.row] = run.col;
+ 		run.Save();
+ 		String m = run.Current();
+-		if (!LevelInfo.MapExists(m))
+-		{
+-			Console.Printf("RSQAS route: %s is not loaded any more; the route is dropped", m);
+-			RSQAS_Run.Clear();
+-			BeginBuild();
+-			return;
+-		}
+ 		leaving = true;
+ 		int fl = CHANGELEVEL_NOINTERMISSION;
+ 		let ps = CVar.FindCVar("rsqas_pistolstart");
+ 		if (ps && ps.GetBool()) fl |= CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH;
+ 		if (!resume && RSQAS_Ambush.Due(run)) { run.amb = 1; run.Save(); m = RSQAS_Ambush.Hallway(); }
+ 		Console.Printf("RSQAS room sends you to %s (stage %d of %d, %s)", m, run.row + 1, RSQAS_Run.ROWS, right ? "right" : "left");
++		CVar.SaveConfig();                                  // (ROUTE-4)
+ 		level.ChangeLevel(m, 0, fl);
+ 	}
+ 
+@@ -734,7 +755,17 @@ class RSQAS_Handler : EventHandler
+ 		RSQAS_Run.Clear();
+ 		run = null;
+ 		Console.Printf("RSQAS route: a new route will be drawn in the room");
+-		if (inRoom && !leaving) { resume = false; BeginBuild(); }
++		if (inRoom && !leaving)
++		{
++			// ROUTE-2, SCREENS-2, SCREENS-5 (code read 2026-12-24): there is no run until the new one is built, and the old one's tally, cards, holograms and
++			// route map came down with it: they stayed, and a hand at the old board read a run that was not there
++			resume = false;
++			let tl = RSQAS_Tally(EventHandler.Find("RSQAS_Tally"));
++			if (tl && tl.phase >= 1 && tl.phase <= 3) { tl.Wipe(); if (tl.phase < 3) tl.phase = 0; }      // (the staff roll takes itself away: tally.zs)
++			let art = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt"));
++			if (art) { if (art.hands) art.hands.TakeDown(); art.hands = null; art.Redo(); }               // (it lays itself out again when the building is over)
++			BeginBuild();
++		}
+ 	}
+ 
+ 	ui void Line(Font f, String s, double x, double y, int col, int align, int W, int H)
+@@ -752,6 +783,11 @@ class RSQAS_Handler : EventHandler
+ // 2026-12-22, and as true of the autosave on entering it). The room is laid out again as if it had just been entered.
+ class RSQAS_Loaded : StaticEventHandler
+ {
++	// ROUTE-3, GOLD-2 (code read 2026-12-24): this game has been in the break room (RSQAS_Handler.Enter keeps it). Here, because this handler outlives the maps
++	// and is in no save. Every new game begins without it (the engine calls NewGame for a new game and for the title, never for a loaded one)
++	bool route;
++	override void NewGame() { route = false; }
++
+ 	override void WorldLoaded(WorldEvent e)
+ 	{
+ 		if (!e.IsSaveGame) return;
+diff --git a/ArcadeSystems/zscript/rsqas/memcard.zs b/ArcadeSystems/zscript/rsqas/memcard.zs
+index 48eae7401..ddfe54722 100644
+--- a/ArcadeSystems/zscript/rsqas/memcard.zs
++++ b/ArcadeSystems/zscript/rsqas/memcard.zs
+@@ -185,7 +185,7 @@ class RSQAS_MemCardRoom : EventHandler
+ 		if (score < 0) score = run.tScore;
+ 		let cv = CVar.FindCVar("rsqas_slot");
+ 		if (cv) cv.SetInt(slot);
+-		EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave:" .. RSQAS_SlotRec.Title(slot, run, rank, lives, score, RSQAS_Poster.Toughest(d), RSQAS_Poster.Tier(d.health)), slot);
++		EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave:" .. RSQAS_SlotRec.Title(slot, run, rank, lives, score, RSQAS_Poster.Toughest(d), RSQAS_Poster.Tier(d.health), RSQAS_SlotRec.RoomMark()), slot);       // (ROUTE-8: with the room's mark)
+ 		if (slots) { slots.sel = slot; slots.busyAt = level.maptime; }
+ 	}
+ 	// another mod's own number, asked by name: -1 when it is not loaded
+diff --git a/ArcadeSystems/zscript/rsqas/pass.zs b/ArcadeSystems/zscript/rsqas/pass.zs
+index 246468822..499a9f2c2 100644
+--- a/ArcadeSystems/zscript/rsqas/pass.zs
++++ b/ArcadeSystems/zscript/rsqas/pass.zs
+@@ -86,7 +86,15 @@ class RSQAS_PassMenu : RSQAS_MainMenu
+ 		boot = false;
+ 		mine = RSQAS_Pass.Make(RSQAS_Run.Load());
+ 	}
+-	override void Ticker() { Super.Ticker(); if (no > 0) no--; }
++	override void Ticker()
++	{
++		Super.Ticker();
++		if (no > 0) no--;
++		// ROUTE-7, SCREENS-3 (code read 2026-12-24): only the page in front is ticked. This one in front again means the skill question was left: the password
++		// is not on its way to the room any more (it stayed armed, and replaced the next route that came into the room)
++		let cv = CVar.FindCVar("rsqas_pass");
++		if (cv && cv.GetString() != "") cv.SetString("");
++	}
+ 
+ 	override bool MenuEvent(int mkey, bool fromcontroller)
+ 	{
+diff --git a/ArcadeSystems/zscript/rsqas/roomart.zs b/ArcadeSystems/zscript/rsqas/roomart.zs
+index 921a5ac38..ddba71499 100644
+--- a/ArcadeSystems/zscript/rsqas/roomart.zs
++++ b/ArcadeSystems/zscript/rsqas/roomart.zs
+@@ -434,6 +434,7 @@ class RSQAS_RoomArt : RSQAS_Tally
+ 			typing.Clear(); curW.Clear(); curH.Clear();
+ 			oneMap = h.run.row == 0;
+ 			up = true; clock = 0; lockedAt = 0; sunk = 0;
++			if (h.wallDown) Sink(int(RSQAS_SecretToy.TALL));     // ROUTE-2 (code read 2026-12-24): a new route's cards, and the wall is down: they are down with it, not in the air
+ 			Console.Printf("RSQAS room art: %d pieces, %d of them the drawings", glyphs.Size(), reveal.Size());
+ 			return;
+ 		}
+diff --git a/ArcadeSystems/zscript/rsqas/secret.zs b/ArcadeSystems/zscript/rsqas/secret.zs
+index 4474aa259..f8b42f8ca 100644
+--- a/ArcadeSystems/zscript/rsqas/secret.zs
++++ b/ArcadeSystems/zscript/rsqas/secret.zs
+@@ -151,7 +151,7 @@ class RSQAS_SecretToy : RSQAS_FloatToy
+ 		if (s.floorplane.ZatPoint(s.centerspot) > 0.5) level.CreateFloor(s, Floor.floorLowerToLowest, null, atOnce ? 4096.0 : 1.7);
+ 		sinking = true;
+ 		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+-		if (h) h.Signs(false);
++		if (h) { h.wallDown = true; h.Signs(false); }           // (ROUTE-2: a new route drawn in this visit finds it down)
+ 	}
+ 	bool opened;                // the wall was seen to in this visit
+ 	bool Boards(double z) { let r = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt")); return r && r.Sink(int(TALL - z)); }
+diff --git a/ArcadeSystems/zscript/rsqas/slots.zs b/ArcadeSystems/zscript/rsqas/slots.zs
+index db4ce762f..217884f40 100644
+--- a/ArcadeSystems/zscript/rsqas/slots.zs
++++ b/ArcadeSystems/zscript/rsqas/slots.zs
+@@ -27,20 +27,25 @@ class RSQAS_SlotRec play
+ 		if (at < 14) return 0;
+ 		title.Mid(at + 2).Split(f, ".");
+ 		int n = title.Mid(12, 2).ToInt(10);
+-		return f.Size() == 6 && n >= 1 && n <= RSQAS_SlotBoard.SLOTS ? n : 0;
++		return (f.Size() == 6 || f.Size() == 7) && n >= 1 && n <= RSQAS_SlotBoard.SLOTS ? n : 0;
+ 	}
+-	static String Title(int slot, RSQAS_Run run, int rank, int lives, int score, int fam, int tier)
++	// ROUTE-8 (code read 2026-12-24): THE ROOM'S MARK, a seventh part of the record: the first letters of the checksum the engine itself keeps in a save and tests
++	// on loading it. A new build of the room's map has another, and its old saves cannot be loaded: trying one ended the running game. A record of before, with six
++	// parts and no mark, is read as it always was
++	static String Title(int slot, RSQAS_Run run, int rank, int lives, int score, int fam, int tier, String built)
+ 	{
+ 		String w = "";
+ 		for (int i = 0; i < run.row && i < RSQAS_Run.ROWS && run.path[i] >= 0; i++) w = w .. String.Format("%c", 65 + RSQAS_Run.Index(i, run.path[i]));
+-		return String.Format("MEMORY CARD %02d  STAGE %d/%d  SEED %06d", slot, run.row + 1, RSQAS_Run.ROWS, run.seed) .. String.Format("  %s.%d.%d.%d.%d.%d", w, rank, lives, score, fam, tier);
++		return String.Format("MEMORY CARD %02d  STAGE %d/%d  SEED %06d", slot, run.row + 1, RSQAS_Run.ROWS, run.seed) .. String.Format("  %s.%d.%d.%d.%d.%d.%s", w, rank, lives, score, fam, tier, built);
+ 	}
++	static String RoomMark() { return level.GetChecksum().Left(6); }
+ 	static RSQAS_SlotRec Read(String title, bool dark)
+ 	{
+ 		let r = new("RSQAS_SlotRec");
+ 		Array<String> f;
+ 		title.Mid(title.RightIndexOf("  ") + 2).Split(f, ".");
+-		if (f.Size() != 6) return r;
++		if (f.Size() != 6 && f.Size() != 7) return r;
++		if (f.Size() == 7 && f[6] != RoomMark()) dark = true;       // (ROUTE-8: made in another build of the room: it cannot be loaded, so it is dark, as the others that cannot)
+ 		r.full = true; r.dark = dark;
+ 		r.way = f[0].Left(RSQAS_Run.ROWS); r.rank = f[1].ToInt(10); r.lives = f[2].ToInt(10); r.score = f[3].ToInt(10); r.fam = f[4].ToInt(10); r.tier = clamp(f[5].ToInt(10), 1, 13);
+ 		return r;
+diff --git a/ArcadeSystems/zscript/rsqas/stagecard.zs b/ArcadeSystems/zscript/rsqas/stagecard.zs
+index d972ca8db..6fa6ef144 100644
+--- a/ArcadeSystems/zscript/rsqas/stagecard.zs
++++ b/ArcadeSystems/zscript/rsqas/stagecard.zs
+@@ -139,8 +139,10 @@ class RSQAS_StageCard : EventHandler
+ 
+ 	void Place(PlayerPawn mo)
+ 	{
+-		let run = RSQAS_Run.Load();
+-		if (!run.valid || run.state != RSQAS_Run.PLAYING || !(run.Current() ~== level.MapName)) return;
++		// ROUTE-3, GOLD-2 (code read 2026-12-24): the route handler's own verdict on this map, not the card's (it read the card a second time, by the map's name alone)
++		let rh = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
++		let run = rh ? rh.run : null;
++		if (!run || !run.valid || run.state != RSQAS_Run.PLAYING || !(run.Current() ~== level.MapName)) return;
+ 
+ 		double eye = mo.player ? mo.player.viewheight : 41.0;
+ 		double a = mo.angle;
+diff --git a/ArcadeSystems/zscript/rsqas/tally.zs b/ArcadeSystems/zscript/rsqas/tally.zs
+index 06625cf14..5444ca5f8 100644
+--- a/ArcadeSystems/zscript/rsqas/tally.zs
++++ b/ArcadeSystems/zscript/rsqas/tally.zs
+@@ -105,6 +105,7 @@ class RSQAS_Tally : RSQAS_StageCard
+ 		rows.Push(String.Format("CONTINUE %7d", run.tCont));
+ 		rows.Push(String.Format("SCORE    %7d", score));
+ 		place = multiplayer ? -1 : RSQAS_Run.Rank(Initials(mo.player), score, run.seed, run.col + 1);
++		CVar.SaveConfig();                                  // ROUTE-4 (code read 2026-12-24): the finished route and its place on the table are on the disk now, not only when the game is closed
+ 		Tape(70, String.Format("ROUTE CLEAR   SEED %06d   ", run.seed), -1);
+ 		Row("ROUTE CLEAR", "G", 0.62, 54);
+ 		RunTapes();
