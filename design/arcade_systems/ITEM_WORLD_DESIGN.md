@@ -22,7 +22,7 @@ What you bring out makes that gun better. It is opt-in: the maps stay fast, this
 | Guns | Designed around the Vanilla set (Forge2's): fist, chainsaw, pistol, shotgun, super shotgun, chaingun, rocket launcher, plasma rifle, BFG. Not a world for each of hundreds of guns |
 | Parts | A Vanilla gun may wear parts from any source ("variety is the spice of life"). Forge2's own rule (a set is forged true to its source) stays as it is: the mixing is the player's, in the game |
 | Flavor | Doom, not a Disgaea copy. Broad ideas, light RPG. **Never a mobile casino** |
-| The screen | A better gun screen than the PICK YOUR WEAPON mockup, kept in the break room |
+| The screen | A better gun screen than the PICK YOUR WEAPON mockup, kept in the break room (the mockup: `renders/inside_the_gun/pick_your_weapon_mockup.png`; drawn 2026-12-21 by `art_scripts/c5.py`, never built. He asked after it 12-24 06:08, beside the idea of parts as the reward) |
 
 ## The ways to finish a floor
 Four kill states, each with or without the color puzzle: eight endings. (He listed six; "everything but the boss" was the missing one.)
