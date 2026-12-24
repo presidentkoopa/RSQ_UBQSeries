@@ -207,7 +207,7 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 		int n = UpCount(w);
 		if (n == 0) { Body("(no upgrades yet)", 578, 113, 16, RSQUI_A_Look.GREY); return; }
 		let bag = w.upgrades;
-		if (bag.rsqBonus > 0) Label(String.Format("+%d OVERCHARGE", bag.rsqBonus), 864, 95, 10, RSQUI_A_Look.OVERCHG, 2);
+		if (bag.rsqBonus > 0) Label(String.Format("+%d OVERCHARGE", bag.rsqBonus), 864, 96, 8, RSQUI_A_Look.OVERCHG, 2);
 		double x = 576, wide = 290;
 		int first = (inBag && upg >= ROWS_UPS) ? upg - ROWS_UPS + 1 : 0;
 		for (int i = first; i < n && i < first + ROWS_UPS; i++)

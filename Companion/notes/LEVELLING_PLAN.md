@@ -248,11 +248,15 @@ Reloaded's guns, found by name. WHAT FITS HIS LEVEL-UP, all of it FX Lab's own a
   own tool makes for guns from their skins: new files made from his existing skins. HIS CALL whether that is "invented".
 Until he says: the level-up over him is RSQ Visual Rewards' LEVEL UP! and ring (coded 03:37).
 
-## HIS STATUS SCREEN: CODED 2026-12-24 08:44 (branch `companion-status-screen`), NOT COMPILED, NOT RUN
+## HIS STATUS SCREEN: ON `main`, RUN AND SEEN 2026-12-24 08:51
 His word 08:40: "rig confirmed is good enough for me, code that screen, how do you vision it". Use on him twice (`Companion/zscript/rsqco/status.zs`):
 the second press takes the first's order back and opens it; also "Show His Guns And Levels" in his options. No key. The screen is Gun Bonsai
 VR's (`rsq/ui/friend_menu.zs`), in its own look: the man and all his guns, the gun the cursor is on, all its upgrades. What it changes goes by
-"rsqui-friend" (`dispatch.zs`). Test: scene 71, `console_short.txt`. What was read before it was coded:
+"rsqui-friend" (`dispatch.zs`). Test: scene 71, `console_short.txt`. HIS WORD 08:48: "remove HIS OWN LEVEL and HIS OWN GUNS stop inventing dialogue": the screen has no words but those the player's own
+screen and Gun Bonsai already use. KEEP IT SO. Seen: Use twice (the order taken back), the guns, an upgrade switched off, the cards of a waiting
+level, one picked, the options row. After that launch one label (OVERCHARGE) was made smaller: not run. A gun with no picture of its own shows
+"?", as on the player's screen (Vanilla Doom VR's guns have none). HIS NAME is "still WIP" (08:46): it stays "The marine" until he says.
+What was read before it was coded:
 Gun Bonsai VR's status screen (its own `menu/StatusDisplay.zsc` 15 to 35, and the series' skin `rsq/ui/menus.zs` 187,
 247, `data.zs`) is built on "the gun in hand 0 or 1" (`PerPlayerStats.GetInfoForHand`, `menuHand`) from end to end.
 That function is also what pays a hit to a hand, so it must not be made to answer with his gun. THE WAY: the screen
