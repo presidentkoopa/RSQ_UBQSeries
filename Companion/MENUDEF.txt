@@ -50,6 +50,14 @@ OptionMenu "RSQCO_Options"
 	Option "Trust Can Break You Up", "rsqco_breakup", "OnOff"
 	// tip: A thin line of light from his gun to what he is aiming at, so you always know what he is about to shoot.
 	Option "His Laser", "rsqco_laser", "OnOff"
+	// tip: The lamp on his helmet lights where he looks. In The Dark: in dark rooms, and while your own RSQ FnF flashlight is on. It dims when he looks at you.
+	Option "His Helmet Lamp", "rsqco_lamp", "RSQCO_Lamp"
+	// tip: Automatic: with RSQ Texture Lights the walls and monsters catch his beam; without it, a glow. Glow Only is cheapest. Dynamic Light: one small real light where the beam lands.
+	Option "Lamp Light", "rsqco_lamplight", "RSQCO_LampLight"
+	// tip: The beam you can see in the air in front of his lamp. Off: the lamp's glow and where it lands, without the beam.
+	Option "Lamp Beam", "rsqco_lampbeam", "OnOff"
+	// tip: The color of his lamp: RSQ FnF's six flashlight colors.
+	Option "Lamp Color", "rsqco_lampcol", "RSQCO_LampCol"
 	// tip: With a weapon pack that has his guns: every attachment you carry is on his gun too, where it fits, and counts in his shots: a tighter spread, less jump, a quiet muzzle.
 	Option "His Attachments", "rsqco_fits", "OnOff"
 	// tip: With RSQ Visual Rewards: he has the health bar its monsters have, by your own bar settings. A change shows on the next map.
@@ -172,6 +180,30 @@ OptionValue "RSQCO_Outfit"
 	27, "Plastic Army Man"
 	28, "Handheld"
 	29, "Hologram"
+}
+
+OptionValue "RSQCO_Lamp"
+{
+	1, "In The Dark"
+	2, "Always"
+	0, "Off"
+}
+
+OptionValue "RSQCO_LampLight"
+{
+	0, "Automatic"
+	1, "Glow Only"
+	2, "Dynamic Light"
+}
+
+OptionValue "RSQCO_LampCol"
+{
+	0, "Warm White"
+	1, "White"
+	2, "Amber"
+	3, "Cyan"
+	4, "Violet"
+	5, "Pink"
 }
 
 OptionValue "RSQCO_Skill"

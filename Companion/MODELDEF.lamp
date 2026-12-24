@@ -1,0 +1,52 @@
+// RSQ Companion: HIS HELMET LAMP's two models (zscript/rsqco/lamp.zs), both RSQ FnF's own (its MODELDEF.torch), copied as they are.
+// A lump of its own beside MODELDEF.txt, which is made by a tool.
+Model RSQCO_LampBody
+{
+	Path "models/rsqco/lamp"
+	Model 0 "torch.md3"
+	SurfaceSkin 0 0 "torch.png"
+	SurfaceSkin 0 1 "torchlens.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQLT A 0 0
+}
+
+Model RSQCO_LampCone
+{
+	Path "models/rsqco/lamp"
+	Model 0 "cone_lo.md3"
+	Skin 0 "cone.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	CORRECTPIXELSTRETCH
+	FrameIndex RQLC A 0 0
+	FrameIndex RQLC B 0 1
+	FrameIndex RQLC C 0 2
+	FrameIndex RQLC D 0 3
+	FrameIndex RQLC E 0 4
+	FrameIndex RQLC F 0 5
+	FrameIndex RQLC G 0 6
+	FrameIndex RQLC H 0 7
+	FrameIndex RQLC I 0 8
+	FrameIndex RQLC J 0 9
+	FrameIndex RQLC K 0 10
+	FrameIndex RQLC L 0 11
+	FrameIndex RQLC M 0 12
+	FrameIndex RQLC N 0 13
+	FrameIndex RQLC O 0 14
+	FrameIndex RQLC P 0 15
+	FrameIndex RQLC Q 0 16
+	FrameIndex RQLC R 0 17
+	FrameIndex RQLC S 0 18
+	FrameIndex RQLC T 0 19
+	FrameIndex RQLC U 0 20
+	FrameIndex RQLC V 0 21
+	FrameIndex RQLC W 0 22
+	FrameIndex RQLC X 0 23
+	FrameIndex RQLC Y 0 24
+	FrameIndex RQLC Z 0 25
+}

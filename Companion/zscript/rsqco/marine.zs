@@ -358,6 +358,7 @@ class RSQCO_Marine : Actor
 		if (!bDestroyed) CallTick();    // (call.zs)
 		if (!bDestroyed) PulseTick();   // (pulse.zs)
 		if (!bDestroyed) Wear();
+		if (!bDestroyed) LampTick();                            // his helmet lamp (lamp.zs)
 	}
 
 	// HIS WEIGHT IN HOW HE MOVES (owner 08:24; the body's side of it is in body.zs). His thinking asks for a speed and used to
@@ -490,6 +491,7 @@ class RSQCO_Marine : Actor
 		WhipEnd();                                              // (its pieces are RSQ Whip's own and do not go by themselves)
 		if (thatMark != null) thatMark.Destroy();
 		if (owedMark != null) owedMark.Destroy();
+		LampEnd();                                              // (his lamp and its light: lamp.zs)
 		SawEnd();                                               // (his disc in the air goes with him: sawthrow.zs)
 		Super.OnDestroy();
 	}

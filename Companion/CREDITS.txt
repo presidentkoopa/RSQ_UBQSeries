@@ -146,3 +146,7 @@ HIS ORDERS' PICTURES AND HIS BOOTS: THE SERIES' OWN (2026-12-24; the owner: "nev
       sounds/rsqco/thud1.ogg, thud2.ogg  his boots and his landing: RSQ Melee's thuds (its sounds/rsqml/fx/), as they are.
       Each is credited in the mod it comes from. Nothing of this lane's own drawing or sound is left in the pack.
 
+
+HIS HELMET LAMP: THE SERIES' OWN (2026-12-24), copied as they are
+      models/rsqco/lamp/torch.md3, torch.png, torchlens.png, cone_lo.md3, cone.png; sprites/RQLSA0.png   RSQ FnF's flashlight, its beam and its hotspot.
+      sprites/RQLHA0.png   the halo of RSQ Glow In The Dark's fake lights (tools/core/fakelight/QFKLA0.png).

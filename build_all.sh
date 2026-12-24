@@ -152,7 +152,7 @@ echo "built pk3/RSQ_Controls.pk3"
 # Companion: a second marine in RSQ Avatar's body (2026-12-23); its explicit include list (tools/ and docs/ stay out).
 cd "$HUB/Companion"
 rm -f "$OUT/RSQ_Companion.pk3"
-zip -q -r -X "$OUT/RSQ_Companion.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt MODELDEF.txt MODELDEF.gun RQCMOVES.txt SNDINFO.txt CREDITS.txt README.md language.rstips zscript models sprites graphics sounds
+zip -q -r -X "$OUT/RSQ_Companion.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt MODELDEF.txt MODELDEF.gun MODELDEF.lamp RQCMOVES.txt SNDINFO.txt CREDITS.txt README.md language.rstips zscript models sprites graphics sounds
 echo "built pk3/RSQ_Companion.pk3"
 
 # Arcade Systems: its own build.sh checks every word a player reads (tools/arcade/words.py), then packs
