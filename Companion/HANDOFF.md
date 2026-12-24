@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 02:15. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 02:09. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
