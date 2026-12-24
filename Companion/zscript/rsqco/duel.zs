@@ -10,6 +10,7 @@
 //               hit him); and every trick of his arms but the butt of his gun: no fist, blade, whip, saw, hook, grenade.
 //               His Guns' upgrades do not ride on what he fires at you, but for the pace of Rapid Fire.
 //   HE MISSES   his aim wanders up to DU_ERR degrees off you, a new error every DU_ERR_FOR tics. Without it he is a machine.
+//               (With He Thinks For Himself on the error grows with distance and speed and settles while you stand: rival.zs RvAim.)
 //   REAL DAMAGE (Options, on): your health and his. The first to be brought down loses.
 //               YOU:  with RSQ SlowMo you go DOWN with no kill owed ("down.friend", down.zs FriendDown) and he comes and
 //                     gets you up (rescue.zs). It does not count toward your DOWNs. Without RSQ SlowMo, or with its DOWN or
@@ -94,6 +95,7 @@ extend class RSQCO_Marine
 	void DuelOver(String why)
 	{
 		if (!duelOn) return;
+		RvOver(why);                    // (who won, for his mood: rival.zs)
 		duelOn = false;
 		SvStop();                       // (beaten he is DOWN and Think comes no further than that: his saber would have stayed lit in his hand. saberduel.zs)
 		hunting = false;
@@ -161,6 +163,7 @@ extend class RSQCO_Marine
 	int DuelHimHurt(Actor inflictor, int damage)
 	{
 		hurtTic = level.maptime;
+		RvFelt();                       // (rival.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : Actor(leader)), damage);
 		if (!duReal)
 		{
@@ -187,6 +190,7 @@ extend class RSQCO_Marine
 	// how far off you his aim is just now, degrees
 	double DuelMiss()
 	{
+		if (BrainOn()) return RvMiss();                             // (rival.zs)
 		if (level.maptime >= duErrTic) { duErrTic = level.maptime + DU_ERR_FOR; duErr = frandom[RSQCO_Shot](-DU_ERR, DU_ERR); }
 		return duErr;
 	}

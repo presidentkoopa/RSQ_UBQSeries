@@ -152,7 +152,7 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		svOn = true;
-		svMoodIs = 5; svMoodNext = now + 70;
+		svMoodIs = 5 + RvMood(); svMoodNext = now + 70;
 		svRx = 0; svRy = 0; svRz = -14; svDx = 0.3; svDy = 0; svDz = 0.95; svTw = 0; svBn = 0;
 		svHisHas = false;
 		for (int k = 0; k < 4; k++) svYouHas[k] = false;

@@ -11,6 +11,19 @@ With `rsqco_debug 1` the log says SIGNAL, RETREAT and CALLS. He Thinks For Himse
 LEAST SURE OF: whether the arm sweep reads as "this way" (it is a throw's wind-up, held behind him); his laser leaving the muzzle toward the floor while the gun hangs low;
 whether he gets past you in a narrow corridor without filling your view; whether a trail that winds gives a sensible corner; whether his head going to every new monster looks nervous in a big room (SG_SEE_EVERY).
 
+# HUNTING YOU, AND AN EQUAL (`rival.zs`), 2026-12-24, branch `companion-brain-rival`. NOTHING LAUNCHED, NOTHING COMPILED
+
+Only with He Thinks For Himself on. Log lines: "HUNT a hint", "HUNT he sees you", "he hears you", "he lost you", "the gauge is full", "he begins again"; "REMEMBERS"; "RIVAL".
+1. HUNT ME, stand still out of the way: he comes to about where you were, looks about, goes on, finds you. Behind his back at 300 units he must not turn or shoot.
+2. Fire once, or open a door, while he is about: he turns up near there. The same with a quiet gun: nothing.
+3. Break his line in a fight: he goes to where you went out of sight; about one time in three he waits instead. After 17 s of seeing you he backs off, is gone, and comes back after 20 to 40 s.
+4. 1 v 1 with the shotgun and the pistol: standing, sidestepping, running, near and far. Log: how long he takes. Modelled seconds are at the top of `rival.zs`.
+5. Lose to him three times: his next first shot is late. Beat him twice: he comes nearer and shoots wilder. The same with sabers.
+6. Go DOWN by a monster (RSQ SlowMo), get up, walk 800 units away, come back with him: he slows, looks at the place, at you, goes past it. The next of that kind (not the same one, five minutes later) is his.
+7. HE THINKS FOR HIMSELF OFF: hunt and duel as before.
+LEAST SURE OF: his way BACK along your trail (he never went backward before); whether his head's turn really covers the sides; `LastHeard` as his ears with a weapon pack's guns.
+A SHOTGUN AT 200 UNITS brings down a man who stands still in 1.3 s, two shots, in the model. It did before too. Is that too much?
+
 # THE SABER DUEL, THE NEW MOVES AND THE HALL READ AGAINST THE ENGINE, 2026-12-24 (branch `companion-check-3-read`). NOTHING LAUNCHED, NOTHING COMPILED
 
 Changed, still to be seen: his saber goes out when a duel ends, also when you beat him; in a duel of sabers he never fires or strikes with the gun he put away;
