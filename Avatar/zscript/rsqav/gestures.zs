@@ -111,6 +111,7 @@ extend class RSQAV_Handler
 	transient bool geFeel[2];            // it is against something
 	transient double geFlat[2];          // how far the palm has turned to lie on it
 	transient Vector3 geP[2], geN[2];    // what it is against: a point of it, and the way out of it (visual space)
+	transient Vector3 geFore[2];         // the forearm's way, eased
 	transient bool geMine[2];            // it is your own body, not a wall
 	transient RSQAV_Feeler geRay;
 
@@ -139,6 +140,9 @@ extend class RSQAV_Handler
 		return most;
 	}
 
+	// is it drawn as a fist? (An open hand that only moves fast is measured open: as a fist it went 6 cm into the wall. Rig, 12-24)
+	private bool GeShut(PlayerInfo p, int role) { return (geGrip[role] && geTrig[role]) || (geFist[role] > 0 && RSQAV_Own.OnlyAHand(role ? p.OffhandWeapon : p.ReadyWeapon)); }
+
 	// is this hand against anything? Asked before the set's own hand is looked at (SolveBody), so that it can be put away
 	private bool GeFeels(PlayerInfo p, PlayerPawn pmo, int role, int sd, double s, double ps, double cm)
 	{
@@ -153,7 +157,7 @@ extend class RSQAV_Handler
 		int b; double hs;
 		[b, hs] = GeHand(p, s);
 		double m = sd == 0 ? 1.0 : -1.0;
-		int shut = geGrip[role] || geFist[role] > 0 ? 1 : 0;
+		int shut = GeShut(p, role) ? 1 : 0;
 		Vector3 f = RSQAV_Touch.Along3(b, m);
 		Vector3 mid = hv + (x * -1.5 + y * (0.3 * m) + z * -1.6) * hs, along = x * f.x + y * f.y + z * f.z;
 
@@ -194,7 +198,7 @@ extend class RSQAV_Handler
 			// the palm looks at it, and the hand is open: it turns to lie flat. The back of the hand or a fist only stops
 			Vector3 pm = RSQAV_Touch.Palm3(b, m);
 			double facing = -((x * pm.x + y * pm.y + z * pm.z) dot n);
-			bool lie = !shut && facing > (was && geFlat[role] > 0 ? 0.25 : 0.45);
+			bool lie = !shut && !geGrip[role] && facing > (was && geFlat[role] > 0 ? 0.25 : 0.45);
 			geFlat[role] = clamp(geFlat[role] + (lie ? 0.25 : -0.25), 0.0, 1.0);
 		}
 		else if (was && geFlat[role] > 0 && into > -8.0 * cm && into < GE_DEEP * cm)
@@ -205,6 +209,16 @@ extend class RSQAV_Handler
 		else geFlat[role] = 0;
 		if (geFeel[role]) for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null) wristSrc[k].Borrow(p, role);
 		return geFeel[role];
+	}
+
+	// a set's fist gives way to the body's own hand while that has something to show (Shut, handler.zs)
+	transient bool geUp[2], geRubs[2];   // at the ear or the brow; rubbing
+	private bool GeShows(PlayerInfo p, int role)
+	{
+		if (!geBare[role] || !(geSpread[role] || geUp[role] || geRubs[role] || (geOnChest[role] && geCalm > 0) || (geGrip[role] && GeOn(GE_FINGERS)))) return false;
+		bool shut = false;
+		for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null && wristSrc[k].Shut(p, role)) { shut = true; wristSrc[k].Borrow(p, role); }
+		return shut;
 	}
 
 	// where it is drawn then: turned to lie on it, and out as far as it was in. In: the controller's place and angles; out: the hand's
@@ -219,6 +233,10 @@ extend class RSQAV_Handler
 			// the palm against it, the fingers the way they already point along it
 			Vector3 pm = RSQAV_Touch.Palm3(b, m), f = RSQAV_Touch.Along3(b, m), u = pm cross f;
 			Vector3 F2 = x * f.x + y * f.y + z * f.z;
+			// half way to where the forearm comes from: held square to it, a wrist bends further than one can (rig pictures, 12-24)
+			Vector3 fo = RSQAV_M.Norm(arm[sd].end - arm[sd].mid, F2);
+			geFore[role] = geFlat[role] <= 0.26 ? fo : geFore[role] + (fo - geFore[role]) * 0.3;
+			F2 += geFore[role] * 1.2;
 			F2 = RSQAV_M.Norm(F2 - n * (F2 dot n), (0, 0, 1));
 			Vector3 P2 = -n, U2 = P2 cross F2;
 			Vector3 nx = P2 * pm.x + F2 * f.x + U2 * u.x, ny = P2 * pm.y + F2 * f.y + U2 * u.y;
@@ -228,7 +246,7 @@ extend class RSQAV_Handler
 			e.x += RSQAV_M.Wrap(ta - e.x) * k; e.y += RSQAV_M.Wrap(tp - e.y) * k; e.z += RSQAV_M.Wrap(tr - e.z) * k;
 			x = RSQAV_M.AxX(e.x, e.y); y = RSQAV_M.AxY(e.x, e.y, e.z); z = RSQAV_M.AxZ(e.x, e.y, e.z);
 		}
-		int shut = geGrip[role] || geFist[role] > 0 ? 1 : 0;
+		int shut = GeShut(p, role) ? 1 : 0;
 		double into = GeInto(b, shut, m, hv, x, y, z, hs, geP[role], n);
 		if (into > 0) hv += n * into;
 		return hv, e;
@@ -276,10 +294,12 @@ extend class RSQAV_Handler
 
 	// ------------------------------------------------------------------ 5. the elbow of a shouldered gun
 	transient double geTuck[2];
-	private double GeTucked(int role, Vector3 hv, Vector3 sh, double cm)
+	private double GeTucked(int role, double sign)
 	{
-		// the grip of a gun with its stock in the shoulder is about 30 cm in front of it
-		bool on = !geBare[role] && geReal[role] && GeOn(GE_TUCK) && (hv - sh).Length() < (geTuck[role] > 0.5 ? 38.0 : 34.0) * cm;
+		// drawn in: the grip of a gun no further ahead than its stock is long, on its own side, between the chin and the ribs (the weapon set's own box: gun.zs HowHeld)
+		Vector3 h = GeFace(role);
+		double own = h.y * sign, m = geTuck[role] > 0.5 ? 4.0 : 0.0;
+		bool on = !geBare[role] && geReal[role] && GeOn(GE_TUCK) && h.x > -2 - m && h.x < 34 + m && own > -4 - m && own < 28 + m && h.z > -34 - m && h.z < -4 + m;
 		geTuck[role] = clamp(geTuck[role] + (on ? 0.15 : -0.15), 0.0, 1.0);
 		return geTuck[role];
 	}
@@ -316,7 +336,7 @@ extend class RSQAV_Handler
 		if ((!yes && !no) || level.maptime < geTold) return;
 		geN4[0] = 0; geN4[1] = 0; geDir[0] = 0; geDir[1] = 0;
 		if (!geMate || geMate.health <= 0 || (p.cmd.buttons & (BT_ATTACK | BT_OFFHANDATTACK))) return;
-		if (pmo.Distance2D(geMate) > 700 || abs(RSQAV_M.Wrap(pmo.AngleTo(geMate) - frHy)) > 40 || !pmo.CheckSight(geMate)) return;
+		if (pmo.Distance2D(geMate) > 700 || abs(RSQAV_M.Wrap(pmo.AngleTo(geMate) - frHy)) > 40 || !pmo.CheckSight(geMate, SF_IGNOREVISIBILITY)) return;      // (he is drawn as pieces: his own actor is invisible, and that is seen one time in five)
 		geTold = level.maptime + 50;
 		// both at once is a head rolling about: the bigger one is not asked for, nothing is said
 		if (yes && no) return;
@@ -338,14 +358,15 @@ extend class RSQAV_Handler
 	private void GeSenses(PlayerInfo p, PlayerPawn pmo)
 	{
 		int ear = -1, brow = -1;
+		geUp[0] = false; geUp[1] = false;
 		for (int r = 0; r < 2; r++)
 		{
 			if (!geBare[r] || geGrip[r] || geTrig[r] || geSpread[r]) continue;
 			Vector3 h = GeFace(r);
 			// (the other hand down: both hands up at the face is a guard, or a picture being taken)
 			if (geAt[1 - r].z > -14 && geAt[1 - r].Length() < 38) continue;
-			if (abs(h.y) > 7 && abs(h.y) < 21 && h.x > -14 && h.x < 7 && h.z > -16 && h.z < 7) ear = r;
-			else if (abs(h.y) < 11 && h.x > 4 && h.x < 22 && h.z > 1 && h.z < 15) brow = r;
+			if (abs(h.y) > 7 && abs(h.y) < 21 && h.x > -14 && h.x < 7 && h.z > -16 && h.z < 7) { ear = r; geUp[r] = GeOn(GE_LISTEN); }
+			else if (abs(h.y) < 11 && h.x > 4 && h.x < 22 && h.z > 1 && h.z < 15) { brow = r; geUp[r] = GeOn(GE_FAR); }
 		}
 		geEar = ear >= 0 && GeOn(GE_LISTEN) ? geEar + 1 : 0;
 		geBrow = brow >= 0 && GeOn(GE_FAR) ? geBrow + 1 : 0;
@@ -422,7 +443,7 @@ extend class RSQAV_Handler
 			bool ok; Vector3 q, n;
 			[ok, q, n] = GeBody(v, frS);
 			double up = (v.z - frNeck.z) / frS;
-			geOnChest[r] = ok && up > -24 && up < -1 && (n dot fw) > 0.35 && ((v - q) dot n) < 9.0 * frCm;
+			geOnChest[r] = ok && up > -24 && up < -1 && (n dot fw) > 0.35 && (((v - q) dot n) < 14.0 * frCm);          // (the controller, with a hand round it: its middle is 12 cm off when the fingers are on)
 			held = held || geOnChest[r];
 		}
 		bool on = held && pulseAlpha > 0 && GeOn(GE_WOUND);
@@ -441,6 +462,7 @@ extend class RSQAV_Handler
 	{
 		if (pmo.health < geHealth) for (int i = 0; i < 3; i++) { geClean[i] = 0; geRub[i] = 0; }
 		geHealth = pmo.health;
+		geRubs[0] = false; geRubs[1] = false;
 		if (hurt == 0 || !GeOn(GE_WIPE)) return;
 		bool rightMain = !(cvScheme != null && cvScheme.GetInt() >= 10);
 		for (int r = 0; r < 2; r++)
@@ -456,11 +478,12 @@ extend class RSQAV_Handler
 				if (l2 > 1)
 				{
 					double t = (d dot c) / l2;
-					if (t > -0.1 && t < 1.05 && (d - c * t).Length() < 13.0 * frCm) area = o;
+					if (t > -0.1 && t < 1.05 && (d - c * t).Length() < 16.0 * frCm) area = o;
 				}
 			}
 			if (area < 0 && geOnChest[r]) area = 2;
 			if (area < 0 || GeLevel(area) == 0) continue;
+			geRubs[r] = true;
 			geRub[area] += min(geFast[r], 9.0);
 			if (level.maptime % 4 == 0) GeBuzz(pmo, r, 0.12, 1);
 			if (geRub[area] < GE_STROKES) continue;
@@ -478,7 +501,10 @@ extend class RSQAV_Handler
 	private void GeAlive(PlayerInfo p, PlayerPawn pmo)
 	{
 		if (!GeOn(GE_ALIVE)) { geLp = 0; geLr = 0; geSwell = 0; geDip = 0; geLean = (0, 0); geLeanV = (0, 0); geKick = (0, 0); geSink = 0; geSinkV = 0; return; }
-		double run = pmo.vel.xy.Length();
+		// how far the body went since last tic (its speed as the engine has it is not always there to read: rig, 12-24)
+		Vector2 go = hasLastPawn ? pmo.pos.xy - lastPawn.xy : (0, 0);
+		if (go.Length() > 40.0) go = (0, 0);
+		double run = go.Length();
 		// breath: fourteen a minute at rest, over thirty and deeper after a run or when badly hurt
 		double goal = clamp((run - 6.0) / 10.0, 0.0, 1.0);
 		geTired += (max(goal, hurt >= 3 ? 0.6 : 0.0) - geTired) * (goal > geTired ? 0.012 : 0.004);
@@ -487,7 +513,7 @@ extend class RSQAV_Handler
 		// lean: into the way you go, and a blow knocks it
 		Vector2 fw = (cos(bodyYaw), sin(bodyYaw)), lf = (-fw.y, fw.x);
 		bool ground = pmo.pos.z <= pmo.floorz + 1.0;
-		Vector2 to = ground ? (clamp((pmo.vel.xy dot fw) * 0.22, -2.0, 3.0), clamp((pmo.vel.xy dot lf) * 0.38, -4.5, 4.5)) : (0, 0);
+		Vector2 to = ground ? (clamp((go dot fw) * 0.22, -2.0, 3.0), clamp((go dot lf) * 0.38, -4.5, 4.5)) : (0, 0);
 		geLeanV += geKick + (to - geLean) * 0.12;
 		geKick = (0, 0);
 		geLeanV *= 0.66;
@@ -496,7 +522,7 @@ extend class RSQAV_Handler
 		geLp = geLean.x; geLr = -geLean.y;
 		// the knees: how fast you came down
 		if (!ground) geFall = min(geFall, pmo.vel.z);
-		else if (geFall < -6.0) { geSinkV += clamp(-geFall * 0.16, 1.0, 3.2); geFall = 0; }
+		else if (geFall < -6.0) { geSinkV += clamp(-geFall * 0.30, 1.6, 5.0); geFall = 0; }
 		else geFall = 0;
 		geSinkV += -geSink * 0.10; geSinkV *= 0.72; geSink = clamp(geSink + geSinkV, 0.0, 9.0);
 		geDip = geSink * frCm;
@@ -512,7 +538,7 @@ extend class RSQAV_Handler
 		if (l < 0.1) return;
 		d /= l;
 		Vector2 fw = (cos(bodyYaw), sin(bodyYaw));
-		geKick += (d dot fw, d dot (-fw.y, fw.x)) * clamp(e.Damage * 0.18, 1.2, 4.0);
+		geKick += (d dot fw, d dot (-fw.y, fw.x)) * clamp(e.Damage * 0.35, 2.5, 6.0);
 	}
 }
 

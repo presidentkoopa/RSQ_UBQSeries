@@ -58,6 +58,8 @@ class RSQAV_WristSource play
 	virtual Name, int KeptHand(PlayerInfo p) { return 'None', 0; }
 	// A FREE HAND (gestures.zs, 2026-12-24). Is this hand empty and at rest, drawn by the set at its own controller? Then the body may give it gestures:
 	virtual bool Bare(PlayerInfo p, int role) { return false; }
+	// ...but a hand the set draws as a fist, a weapon of its own (what a holstered gun leaves in the hand): it is shown until there is a gesture to see
+	virtual bool Shut(PlayerInfo p, int role) { return false; }
 	// asked each tic the body draws that hand itself (it lies against a wall): the set does not draw it for this tic and the next
 	virtual void Borrow(PlayerInfo p, int role) { }
 	// asked each tic that hand is over a full holster: the set spreads its fingers
@@ -933,7 +935,7 @@ class RSQAV_Handler : EventHandler
 				holdAge = level.maptime + 1 - holdTic[role];
 				holdOn = holdTic[role] > 0 && holdAge >= 0 && holdAge <= HOLD_TICS && !(holdMark[role] != null && holdFar[role]);
 				if (holdOn) { srcMode = 0; setsHand = false; steady = false; kept = false; gun = -1; }
-				feel = !holdOn && wantHands && GeFeels(p, pmo, role, sd, s, ps, cm);
+				feel = !holdOn && wantHands && (GeFeels(p, pmo, role, sd, s, ps, cm) || GeShows(p, role));
 				if (feel) { srcMode = 0; setsHand = false; steady = false; kept = false; gun = -1; }      // drawn by the body, off its controller
 				if (holdOn || feel || holdE[role] > 0)
 				{
@@ -1056,7 +1058,7 @@ class RSQAV_Handler : EventHandler
 					cr += RSQAV_M.Wrap(holdAng[role].z - cr) * he;
 					cx = RSQAV_M.AxX(cy, cp); cyv = RSQAV_M.AxY(cy, cp, cr); cz = RSQAV_M.AxZ(cy, cp, cr);
 				}
-				if (feel)
+				if (feel && geFeel[role])
 				{
 					Vector3 laid;
 					[hv, laid] = GeLay(p, role, sd, hv, (cy, cp, cr), s);
@@ -1120,8 +1122,14 @@ class RSQAV_Handler : EventHandler
 			}
 
 			// where the elbow wants to be: down, out and a little back, and it follows the hand's own roll
-			double tuck = tracked ? GeTucked(role, gunAt, sh, cm) : 0;      // a stock in the shoulder: the elbow comes in under it
+			double tuck = tracked ? GeTucked(role, sign) : 0;      // a stock in the shoulder: the elbow comes in under it
 			Vector3 hint = lf * (sign * (0.55 - 0.5 * tuck)) - up * (1.0 + 0.5 * tuck) - fw * (0.35 - 0.2 * tuck) - az * (0.45 * (1.0 - tuck));
+			if (feel && geFeel[role] && geFlat[role] > 0)
+			{
+				// a hand laid flat: the elbow comes round behind it, so the wrist is not bent square (rig pictures, 12-24)
+				Vector3 fg = RSQAV_Touch.Along3(heldPic != 'None' ? 0 : body, sd == 0 ? 1.0 : -1.0);
+				hint -= (ax * fg.x + ay * fg.y + az * fg.z) * (1.6 * geFlat[role]);
+			}
 			// two passes: the forearm's twist needs the forearm, which needs the solve
 			arm[sd].Solve(sh, wrist, hint, s * lk, 0);
 			Vector3 kh = RSQAV_B.HandHinge(body, sd);
