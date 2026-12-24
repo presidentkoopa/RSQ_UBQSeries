@@ -662,7 +662,7 @@ class RSQCO_Marine : Actor
 	{
 		if (hand == null || hand.guns == null || hand.guns.guns.Size() == 0) return false;
 		if (cvGuns == null) cvGuns = CVar.FindCVar("rsqco_guns");
-		return cvGuns == null || cvGuns.GetInt() == 0;
+		return cvGuns == null || cvGuns.GetInt() != 1;
 	}
 
 	bool Owns(RSQCO_Gun g)
@@ -708,7 +708,7 @@ class RSQCO_Marine : Actor
 			let g = hand.guns.guns[i];
 			if (Owns(g)) continue;
 			class<Weapon> wc = g.weapon;
-			bool his = g == Sidearm();
+			bool his = g == Sidearm() || Given(g);
 			if (!his && wc != null && leader.FindInventory(wc, true) != null) his = true;
 			if (!his && wc != null)
 			{
@@ -770,7 +770,8 @@ class RSQCO_Marine : Actor
 		double top = -1;
 		double far = foe != null ? Distance3D(foe) : 300.0;
 		int hp = foe != null ? foe.health : 60;
-		for (int i = 0; i < hand.guns.guns.Size(); i++)
+		if (ThreeGuns()) best = ChooseOfThree(far, hp, foe != null && foe.bBoss);      // (loadout.zs)
+		else for (int i = 0; i < hand.guns.guns.Size(); i++)
 		{
 			let g = hand.guns.guns[i];
 			if (!Owns(g) || !Loaded(g)) continue;

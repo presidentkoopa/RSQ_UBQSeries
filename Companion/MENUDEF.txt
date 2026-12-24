@@ -84,7 +84,7 @@ OptionMenu "RSQCO_Options"
 	Option "His Dive Slows Time", "rsqco_slowmo", "OnOff"
 	// tip: With RSQ Melee or RSQ Grapple: a monster you uppercut or kick into the air he shoots while it is up there. One you hold in a headlock he leaves alone.
 	Option "Tandems", "rsqco_tandem", "OnOff"
-	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
+	// tip: The Ones You Give Him: a pistol, a main gun and a heavy one. Hold a gun and take the order Use This: it is his from then on. Until then he has a shotgun when you do. A gun that fires missiles is his heavy, for tough monsters.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: With RSQ Gun Bonsai VR: each gun of his earns XP for what he hits and levels as yours do. Its level-up waits for you; the info key opens his cards after your own.
 	Option "His Guns Level", "rsqco_levels", "OnOff"
@@ -164,7 +164,8 @@ OptionValue "RSQCO_Outfit"
 
 OptionValue "RSQCO_Guns"
 {
-	0, "Yours"
+	0, "The Ones You Give Him"
+	2, "Every One You Carry"
 	1, "His Shotgun Only"
 }
 
