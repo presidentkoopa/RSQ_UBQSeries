@@ -624,6 +624,16 @@ class RSQAS_Handler : EventHandler
 	void GoHidden()
 	{
 		if (leaving || !run || !run.valid || !run.open || run.hNext >= run.hMaps.Size()) return;
+		// ROUTE-1 (code read 2026-12-24): a map of the path that is not loaded any more is taken off it, before anything is given or written: the engine
+		// cannot open it, and by then it has let go of this room. With none left the hall leads nowhere, and the green or the red one ends the path as always.
+		bool less = false;
+		while (run.hNext < run.hMaps.Size() && !LevelInfo.MapExists(run.hMaps[run.hNext]))
+		{
+			Console.Printf("RSQAS hidden: %s is not loaded any more", run.hMaps[run.hNext]);
+			run.hMaps.Delete(run.hNext); less = true;
+		}
+		if (less) run.Save();
+		if (run.hNext >= run.hMaps.Size()) return;
 		RSQAS_StoneToy.Leaving();
 		RSQAS_GadgetToy.Leaving();
 		run.hOn = true; run.state = RSQAS_Run.PLAYING;
