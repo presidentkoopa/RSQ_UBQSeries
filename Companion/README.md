@@ -278,10 +278,10 @@ It changes RSQ Gun Bonsai VR's core. The plan, every file read and what is still
   map set; four cards to choose from.
 - **You choose his cards.** A level of his waits for you, under his name, and the info key opens his cards after your own
   hands'. His screen (Use on him twice) opens them too, and switches an upgrade of his off or on.
-- **He earns his own XP with His Kills Are Yours on or off.**
+- **He earns his own XP with Kills Are Yours on or off.**
 - **His own level:** one for every 3 levels his guns gain, the step Gun Bonsai uses for you. With RSQ Visual Rewards,
   "LV n" stands over him and LEVEL UP! shows when a gun of his or he gains one.
-- **His Levels Count For You** (off): each of his gun levels also counts toward your own player level.
+- **Levels Count For You** (off): each of his gun levels also counts toward your own player level.
 - **Any weapon pack.** The record needs a weapon object; his is parked where the engine never runs it and no mod
   finds it, so nothing of a pack's weapon code runs on it.
 
