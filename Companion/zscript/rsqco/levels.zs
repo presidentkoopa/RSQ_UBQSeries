@@ -34,7 +34,7 @@
 // A BLOW WITH NO SHOT (butt, fist, blade, whip) renews the claim too, so a minute of nothing but fists keeps his gun paid.
 // NOT DONE: his status screen; a respec of a gun of his; his level over his head (the work list in LEVELLING_PLAN.md).
 // TO BE SEEN ON THE RIG BEFORE IT IS BELIEVED: that no other mod reacts to his hidden weapon objects (read 12-24, and
-// their Owner set for it: LevelObject); that a level of his opens the cards; that he takes the item (he is no player);
+// parked where nothing runs or finds them: LevelObject); that a level of his opens the cards; that he takes the item (he is no player);
 // whose XP a blast is that an upgrade of his sets off (it is spawned in your name: the gun in your hand may get it).
 // Menu: His Guns Level, His Levels Count For You.
 
@@ -42,6 +42,7 @@ extend class RSQCO_Marine
 {
 	const LV_NAME = "The marine";
 	const LV_EVERY = 10;            // tics between two claims at the least (a claim holds for a minute)
+	const STAT_HIS = 20;            // a list the engine never runs (below STAT_FIRST_THINKING, 32): his hidden weapon objects
 	const LV_REMAKE = 3;            // made this often in one map, its object is being taken away by something: stop (this lane's number)
 	const LV_RAPID = 70;            // tics between two reads of Rapid Fire's level (this lane's number: a card is picked seldom)
 
@@ -87,17 +88,20 @@ extend class RSQCO_Marine
 		w.bCountItem = false;
 		w.A_ChangeLinkFlags(1, 1);      // out of the blockmap and the sector lists
 		w.master = self;                // RSQ Gun Bonsai VR's "friend.claim" reads whose it is from this
-		// NOTHING TO THE OTHER MODS (2026-12-24, his word: "some RSQ Mods may not apply to him, like GunCards"). Its Owner is
-		// set to him WITHOUT its being put in his pockets. Read: every series mod that goes through the items of a map
-		// passes over one that has an owner (RSQ Melee slappers.zs 88, which DESTROYS a loose gun with Slappers on; Glow In
-		// The Dark things.zs 202, which lights loose guns at item level 3; RSQ Gadgets drops.zs 38, FlashFlare handler.zs
-		// 845, RSQ Grenade scatter.zs 31, Arcade Systems ambush.zs 596, RSQ Gun Cards card.zs 774, RSQ Saber's Force
-		// ubqs_force.zs 531), and the engine runs no world code on an owned item, only its frames (inventory.zs 96 to 118).
-		// Not in his pockets: nothing of the weapon's own runs in him (the engine calls an item's DoEffect from its
-		// holder's list). Vanilla Doom VR 0.99.10's gun class does nothing a tic and nothing with an owner until it is
-		// attached (its vdvr_gun.zs 72 to 92). ANOTHER PACK's weapon whose own Tick expects its owner to be a player would
-		// stop the game: not read, there is none in his load order.
-		w.Owner = self;
+		// NOTHING TO THE OTHER MODS, AND NOTHING OF ITS OWN RUNS, WHATEVER THE WEAPON PACK (2026-12-24: 02:55 "some RSQ Mods
+		// may not apply to him, like GunCards"; 03:30 "He will need to use whatever weapon pack I use ... in time there will
+		// be a dozen or more"). It is moved, before its first tic, to one of the lists the engine never runs (the series
+		// does this with its own things: RSQ Gore manager.zs STAT_PARKED_ACTOR 26, RSQ Grapple 22; 21 to 30 are taken, 20
+		// is his). Read in the engine (dthinker.cpp 80 to 92, 803 to 811, 1035 to 1045) that this means:
+		//   its Tick and its frames never run, so no weapon pack's own code runs on it after BeginPlay, which every
+		//     pickup of that class runs when a map places one;
+		//   it is never announced (no PostBeginPlay, so no WorldThingSpawned): RSQ Melee's Slappers (slappers.zs 83 to 90,
+		//     which DESTROYS a loose gun), Glow In The Dark's item lights (things.zs 199), RSQ Score's drop note
+		//     (melee.zs 1045) and Gun Bonsai's own hook never hear of it;
+		//   a search of the map's items does not reach it (a ThinkerIterator without a list number walks the running
+		//     lists only): the scatters of RSQ Gadgets, FlashFlare and RSQ Grenade, Arcade Systems' ambush.
+		// It has no owner and is in no pockets: nothing is asked of it or of him when it ends.
+		w.ChangeStatNum(STAT_HIS);
 		if (k == lvCls.Size()) { lvCls.Push(g.weapon); lvGun.Push(w); lvMade.Push(1); }
 		else
 		{
@@ -158,9 +162,7 @@ extend class RSQCO_Marine
 	{
 		for (int i = 0; i < lvGun.Size(); i++)
 		{
-			if (lvGun[i] == null) continue;
-			lvGun[i].Owner = null;      // (so its end asks nothing of him: inventory.zs 187 to 192)
-			lvGun[i].Destroy();
+			if (lvGun[i] != null) lvGun[i].Destroy();
 		}
 		lvGun.Clear(); lvCls.Clear(); lvMade.Clear();
 	}
