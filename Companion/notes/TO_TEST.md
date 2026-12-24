@@ -6,6 +6,13 @@ THE LAMP, in frames of 94: is it on the left of his helmet and does it point whe
 on the floor, not across them or edge on; is the glow gone behind him. NOT in this launch: RSQ Texture Lights (it needs the shaders on, a slow run), so his beam on real
 surfaces is for the owner's eye or the second launch. Its cost in his headset: nobody has measured it.
 
+# HIS BRAIN AND HIS LAMP READ AGAINST THE ENGINE, 2026-12-24 (branch `companion-brain-read`). NOTHING LAUNCHED, NOTHING COMPILED
+
+Changed, still to be seen: in a 1 v 1 with the brain on, a blow of his gun or a cut of his saw may bring you down (it could leave you on 1 health); no hook at a monster and no
+disc thrown in a retreat; HUNT ME asked in the middle of a retreat: he still starts far back on your trail; his lamp leaves no spot on the sky; the spot lies flat at once on another wall.
+ONLY A RUN CAN TELL: when the hunt's gauge is full and there is no way back along the trail, he is gone in that tic, also while you look at him (the teleport fog shows);
+within 80 units of him he does not back off at all until then.
+
 # OWED: WHAT YOU SEE OF HIS THINKING, branch `companion-brain-signals` (2026-12-24, `signals.zs`). NOT COMPILED, NOT RUN. WAITS FOR HIS WORD
 
 With `rsqco_debug 1` the log says SIGNAL, RETREAT and CALLS. He Thinks For Himself must be on; off, none of this may show.

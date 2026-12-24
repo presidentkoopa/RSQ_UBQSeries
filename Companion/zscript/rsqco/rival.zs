@@ -364,7 +364,8 @@ extend class RSQCO_Marine
 			// he backs off down the trail, shooting while he sees you; out of your sight, or after six seconds, he is gone
 			forceTrail = 12; directOk = false; holding = false;
 			bool there = RvArrived();
-			if (there || now >= rvUntil || (now > rvSince + 35 && (!rvLine || !InHisView(pos)))) RvGone();
+			bool watched = rvLine && InHisView(pos);                                       // (never gone before your eyes, but for the 20 seconds that end it whatever happens)
+			if (watched ? now > rvSince + 700 : (there || now >= rvUntil || now > rvSince + 35)) RvGone();
 			return rvState == RVS_OFF;
 		}
 		if (rvHas && rvSees) { if (rvState != RVS_SEEN) RvBe(RVS_SEEN); return false; }      // the fight and the way to you, as they were

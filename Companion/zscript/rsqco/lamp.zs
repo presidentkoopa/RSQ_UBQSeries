@@ -416,8 +416,8 @@ extend class RSQCO_Marine
 		double yaw = atan2(md.y, md.x);
 		Vector3 o = at - pos;
 		FLineTraceData tr;
-		LineTrace(yaw, LP_REACH, -asin(clamp(md.z, -1.0, 1.0)), TRF_SOLIDACTORS, o.z, o.x * cos(yaw) + o.y * sin(yaw), o.x * sin(yaw) - o.y * cos(yaw), tr);
-		if (tr.HitType == TRACE_HitNone || tr.HitType == TRACE_HasHitSky) return;
+		LineTrace(yaw, LP_REACH, -asin(clamp(md.z, -1.0, 1.0)), TRF_SOLIDACTORS | TRF_NOSKY, o.z, o.x * cos(yaw) + o.y * sin(yaw), o.x * sin(yaw) - o.y * cos(yaw), tr);
+		if (tr.HitType == TRACE_HitNone || tr.HitType == TRACE_HasHitSky) return;      // (TRF_NOSKY: without it the engine calls the sky a ceiling, and the spot would lie on it)
 		lpFar = tr.Distance;
 		lpHit = tr.HitLocation;
 		if (tr.HitType == TRACE_HitWall && tr.HitLine != null)
@@ -513,8 +513,14 @@ extend class RSQCO_Marine
 		if (other != null) other.bInvisible = true;
 		if (a == null) return;
 		double face = abs(md dot lpNorm);
+		if (lpKind == 1)
+		{
+			// (before LpPut, which ends the engine's gliding from the old angle: on another wall it lies flat at once and does not swing round to it)
+			double lies = atan2(lpNorm.y, lpNorm.x);
+			if (abs(DeltaAngle(a.angle, lies)) > 1.0) a.fresh = true;
+			a.angle = lies;
+		}
 		LpPut(a, lpHit + lpNorm);                                            // a unit off it, so it does not flicker with it
-		if (lpKind == 1) a.angle = atan2(lpNorm.y, lpNorm.x);
 		double r = clamp(lpFar * tan(LP_OUTER) * 0.75 / 32.0, 0.08, 5.0);
 		a.Scale = (lpKind == 1 ? r / max(face, 0.5) : r / max(face, 0.7), lpKind == 1 ? r : r / max(face, 0.7));    // drawn out where it lands aslant
 		a.SetShade(col);
