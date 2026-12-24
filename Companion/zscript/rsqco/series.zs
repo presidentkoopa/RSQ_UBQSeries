@@ -82,6 +82,20 @@ class RSQCO_Series play
 	}
 }
 
+// HE KNOWS THE SHIELD AND THE GRENADES, AND NOTHING ELSE (the owner, 2026-12-24 10:40: "shield and grenades i want him to know but
+// nothing else"). His whip, saber (and batting shots with it), saw throw, hook kick, uppercut and gadgets are not taken out: they
+// are behind one switch, All His Toys (rsqco_toys), and it is off. KEPT, this lane's reading: the shield and the shove with it;
+// his fist, boot and gun butt for what has reached him; and the hook he follows you with, which is not fighting.
+extend class RSQCO_Marine
+{
+	transient CVar cvToys;
+	bool ToysOn()
+	{
+		if (cvToys == null) cvToys = CVar.FindCVar("rsqco_toys");
+		return cvToys != null && cvToys.GetBool();
+	}
+}
+
 // WHAT THE COMPANION ANSWERS ANY MOD THAT ASKS, by name (the series' way: nothing links, and without this pack there is no such
 // service and nothing to read):
 //     let it = ServiceIterator.Find("RSQCO_Service"); Service s = it.Next();

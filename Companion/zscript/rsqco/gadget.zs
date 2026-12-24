@@ -24,6 +24,7 @@ extend class RSQCO_Marine
 	Service GadgetService(String what)
 	{
 		if (leader == null) return null;
+		if (!ToysOn()) return null;
 		if (cvGadgets == null) cvGadgets = CVar.FindCVar("rsqco_gadgets");
 		if (cvGadgets != null && !cvGadgets.GetBool()) return null;
 		Service sv = RSQCO_Series.Ask("RSQGA_Service");

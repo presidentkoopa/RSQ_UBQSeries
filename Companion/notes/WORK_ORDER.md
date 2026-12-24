@@ -123,6 +123,12 @@ HIS ANSWERS, 12-24 09:00 (question dialog):
 - Losing the duel, and DOWN in any fight: "yeah for DOWN when he comes to get us, the countdown stops, and the bar fills up 2x as fast, lets say he
   takes 1/2 damage when reviving us, if he goes DOWN then one of us needs to shoot our target or we lose a score life / die".
 - Who writes his seats in Arcade Systems (minigames, gun bench): "Wait until that chat is done". THEY WAIT.
+HIS ANSWERS, 12-24 10:35 to 10:40, on his weapons: "combat control, we can tell him to use certain kinds of weapons or not?"; "he proibablyt doesn't need
+  a full arsenal?"; "shield and grenades i want him to know but nothing else". CODED: the toys behind one switch, off (`companion-less`). PUT TO HIM, NOT
+  ANSWERED: pistol, a main gun and a heavy gun, given by the order "Rip: Use This" with the gun in your hand; or a pistol and one gun.
+  VUWS (github vortexdesign/vortex-universal-weapon-slot-system, MIT, read 12-24): for players only; its idea, a gun's SLOT NUMBER as its kind in any
+  pack, is the engine's own `player.weapons.LocateWeapon`. Not to be loaded for him.
+  A NEW WEAPON SET: `tools/packcheck.py <pack.pk3>` says gun by gun whether he can carry it. The table is written by Forge2's `forge2.companion`, by hand, last.
 THIS LANE'S READINGS in H0, for him to change: a full bar gets you up; the bar fills by itself at twice the speed it drains.
 | # | Item | Status |
 |---|---|---|

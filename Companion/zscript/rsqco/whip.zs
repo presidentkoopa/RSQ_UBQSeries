@@ -76,6 +76,7 @@ extend class RSQCO_Marine
 	bool WhipOn()
 	{
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_WHIP] || leader == null) return false;
+		if (!ToysOn()) return false;
 		if (cvWhip == null) cvWhip = CVar.FindCVar("rsqco_whip");
 		return cvWhip == null || cvWhip.GetBool();
 	}

@@ -87,6 +87,7 @@ extend class RSQCO_Marine
 	bool HkkWanted()
 	{
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_GRAPPLE] || leader == null) return false;
+		if (!ToysOn()) return false;
 		if (cvHookKick == null) cvHookKick = CVar.FindCVar("rsqco_hookkick");
 		if (cvHookKick != null && !cvHookKick.GetBool()) return false;
 		int now = level.maptime;

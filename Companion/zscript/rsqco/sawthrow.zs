@@ -222,6 +222,7 @@ extend class RSQCO_Marine
 	bool SawOn()
 	{
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SAW] || leader == null) return false;
+		if (!ToysOn()) return false;
 		if (cvSawThrow == null) cvSawThrow = CVar.FindCVar("rsqco_sawthrow");
 		return cvSawThrow == null || cvSawThrow.GetBool();
 	}

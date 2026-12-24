@@ -1,3 +1,9 @@
+# OWED, 2026-12-24 10:55: ONE LAUNCH, branch `companion-less` (it holds `companion-mark-blast`). WAITS FOR HIS WORD ("after we duiscuyss this", 10:40)
+
+`room.sh <name> short`: 78 his green mark and his blast; 79 both DOWN, two marks; 73 and 74 again with RSQ Score loaded. On `companion-less`: All His Toys off
+(no whip, saber, saw throw, hook kick, uppercut, gadgets); any pack's own missile is held as if it explodes unless its table says `burst 0`.
+Scenes 34 to 38, 53, 65, 66 and the blade and whip ones need `rsqco_toys 1` first.
+
 # TWO LAUNCHES, 2026-12-24 09:26 to 09:31 (his word: "yes'"). BOTH USED. ALL OF IT IS ON `main` AND IN `pk3/`. NOTHING IS OWED
 
 1. room28: no crash. Both of you DOWN: he fires over you, five shots, both up. He still slid 39 units and knelt at your side, 71 degrees off.

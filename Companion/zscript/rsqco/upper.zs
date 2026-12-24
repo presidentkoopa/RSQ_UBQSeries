@@ -59,6 +59,7 @@ extend class RSQCO_Marine
 	bool UpperOn()
 	{
 		if (!MeleeHasPack()) return false;
+		if (!ToysOn()) return false;
 		if (cvUpper == null) cvUpper = CVar.FindCVar("rsqco_upper");
 		return cvUpper == null || cvUpper.GetBool();
 	}

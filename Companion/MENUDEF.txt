@@ -52,6 +52,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Health Bar", "rsqco_bar", "OnOff"
 	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
 	Option "His Hook", "rsqco_hook", "OnOff"
+	// tip: Off: of the series' toys he fights with RSQ ShieldSaw's shield and RSQ Grenade's grenades only. On: also his hook kick, saw throw, uppercut, saber, whip and gadgets, each with its own row here.
+	Option "All His Toys", "rsqco_toys", "OnOff"
 	// tip: With RSQ Grapple loaded: now and then he hooks the monster he is fighting, is pulled to it and kicks it, as your own hook does. Never your monster, never a boss.
 	Option "His Hook Kick", "rsqco_hookkick", "OnOff"
 	// tip: With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.

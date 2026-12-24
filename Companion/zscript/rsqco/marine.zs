@@ -752,7 +752,7 @@ class RSQCO_Marine : Actor
 		{
 			if (Bursts(g))
 			{
-				if (far < BLAST_HIM + 96.0) return 0;                                         // never near
+				if (far < BlastHim(g) + 96.0) return 0;                                         // never near
 				if (g.missile ~== "BFGBall") return (boss || hp >= 500) ? 95.0 : 0.0;          // the big one is for the big ones
 				return hp >= 150 ? 85.0 : hp >= 60 ? 40.0 : 5.0;
 			}
@@ -1111,9 +1111,15 @@ class RSQCO_Marine : Actor
 		if (g.shot != RSQCO_Gun.S_MISSILE) return false;
 		class<Actor> c = g.missile;
 		if (!c) return false;
+		if (g.burst >= 0) return g.burst > 0;                   // the pack's table says (guns.zs: shot missile ... burst <units>)
+		// ANY PACK'S MISSILE BURSTS UNTIL IT IS KNOWN NOT TO. It used to know Doom's Rocket and BFG ball by name, so a pack with an
+		// exploding missile of its own would have had it fired beside you. Nothing in script can read another class's blast.
 		let d = GetDefaultByType(c);
-		return d.bExtremeDeath || g.missile ~== "Rocket" || g.missile ~== "BFGBall" || d.GetClassName() == 'Rocket' || d is 'Rocket' || d is 'BFGBall';
+		return !(d is 'PlasmaBall');
 	}
+	// how near you such a shot may land: BLAST_YOU, or further when the table says it reaches further
+	double BlastYou(RSQCO_Gun g) { return max(BLAST_YOU, g.burst + 72.0); }
+	double BlastHim(RSQCO_Gun g) { return max(BLAST_HIM, g.burst + 32.0); }
 
 	void Shoot(Vector3 from, double yaw, double pit)
 	{
@@ -1139,7 +1145,7 @@ class RSQCO_Marine : Actor
 		if (g.shot == RSQCO_Gun.S_MISSILE)
 		{
 			if (foe == null) return;
-			if (Bursts(g) && ((!duelOn && foe.Distance3D(leader) < BLAST_YOU) || Distance3D(foe) < BLAST_HIM)) { nHeld++; nextShot = now + 10; return; }
+			if (Bursts(g) && ((!duelOn && foe.Distance3D(leader) < BlastYou(g)) || Distance3D(foe) < BlastHim(g))) { nHeld++; nextShot = now + 10; return; }
 			class<Actor> mc = g.missile;
 			for (int i = 0; i < g.missiles; i++)
 			{
