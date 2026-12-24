@@ -55,7 +55,8 @@ the first check), no call to a function that is not there, no field declared twi
   1. DONE 02:14 (branch `companion-air-combo`, in `companion-check-2`, not compiled): Air Combo for his launch, "fix
      it, there is no melee lane": RSQ Melee's service has `launch.mark` and `upper.zs` calls it. THIS LANE CHANGED RSQ
      Melee, with his leave, for this only. A check must build RSQ Melee from the branch too.
-  2. A6 attachments: "Every one you carry".
+  2. DONE 02:28 (branch `companion-attachments`, in `companion-check-2`, not compiled): A6 attachments, "Every one you
+     carry": shown on his gun's mounts and counted. Needs the real weapon pack to check.
   3. F6: "Yes: I change Gadgets": the small change in RSQ Gadgets so he can set a tool down. ALLOWED FOR THIS.
   4. E3 wrist camera: "check forge2 parts kit" for a wrist screen; build with what is there, or say there is none.
   5. A7 his guns level: "A system of his own". A big job: a plan and a cost to him first.
