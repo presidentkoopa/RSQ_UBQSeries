@@ -14,7 +14,15 @@ Seven pieces were built side by side and merged: poker (`poker.zs`), rooms and w
 posters (`slots.zs`, `poster.zs`, `routemap.zs`), the hallway fight (`ambush.zs`). **All load together** with Score, Gun Bonsai VR, Miniboss, Monsters, Gadgets, Avatar, Glow In
 The Dark. None has been run in a map: map launches need his yes. Pool has been run, shot for shot.
 
-- **The code read is done: `design/arcade_systems/CODE_READ_2026-12-24/README.md`.** To be discussed with him; no fix is written. After that talk (02:35): the same read for the rest of the series, a README from scratch for each mod, all renders to `E:\DoomWork\RSQRenders`, and the voxel car stage on paper.
+- **2026-12-24 06:00, PAUSED: "lets pause here once you report".** State:
+  - **The fixes for the serious bugs are all written, joined and load-checked together (exit 0), NOT INSTALLED**: they wait for his report on playing the room. One file: `design/arcade_systems/CODE_READ_2026-12-24/fixes/ALL_FIXES_JOINED.diff` (`git apply` on 83f9e04f8; ArcadeSystems and GunBonsaiOffhandVR have not changed since). Reports: `fix_fix*.md` beside it. None has been run in a map.
+  - Of the README's 17: 1 to 14 and 17 are in. **15** (Corruption Cards) is a separate diff for his own pack, not compiled. **16** (hockey paddle) needs his word. ARENA-X4 and the claw's legendaries need his word too.
+  - Nothing of it is in `main`'s code or in `pk3/`. The packs he has are the ones of 2026-12-23.
+  - **Renders to his PC: DROPPED by him at 05:59** (the sweep had taken in 2,000 raw test frames). 250 files are in `E:\DOOMWork\RSQRenders`. Send no more.
+  - **The item world** (going inside your gun): `design/arcade_systems/ITEM_WORLD_DESIGN.md`. Design only.
+  - Still held, his order of 02:35, after the room is discussed: the same code read for the rest of the series (not weapon sets, not Tactical Rig), a README from scratch for each mod as it is read, the voxel car Special Stage on paper ("tell them to enjoy themselves").
+  - Waiting on him: his report on playing the room (`map RSQAR00`); drinks in the hallway fight or after it; could he reach the hockey paddle; the claw's legendaries (three questions in `fixes/fix_fixgold.md`).
+- **The code read is done: `design/arcade_systems/CODE_READ_2026-12-24/README.md`.** To be discussed with him. After that talk (02:35): the same read for the rest of the series, a README from scratch for each mod, and the voxel car stage on paper.
 - **2026-12-24 02:18: "make notes but build nothing until my report on existing work".** The hallway events are named **Special Stage**; he brings an arcade font for it. Notes: end of LOUNGE_IDEAS_2026-12-23.md.
 - **15:31: "we are done developing this room for now."** Nothing more is built in the break room, bar, lounge or bowling room until he says so. His ideas for later: end of `design/arcade_systems/LOUNGE_IDEAS_2026-12-23.md`.
 - Added 14:27 to 15:45: `pets.zs`, `cheer.zs`, `dance.zs`, `beats.zs`, `stuck.zs`, `clutter.zs`, the walls (`tools/arcade/forge/lanewall.py`, `shaders/rsqas/lanewall.fp`). To see a room without a game: `WAD=<doom2.wad> tools/arcade/roomview/room.py view`.

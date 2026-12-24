@@ -417,8 +417,8 @@ def modeldef():
     tool('RSQGA_SentryGun', [('A', 'held_case', ('case', 'case'))], ('A', 'case', ('case', 'case')), .8)
     tool('RSQGA_Decoy', [('B', 'held_disc', ('disc', 'li_green')), ('E', *far('dark')), ('F', *far('green'))], ('B', 'disc', ('disc', 'li_green')), .7)
     tool('RSQGA_Shield', [('C', 'held_shield', ('shield', 'li_green'))], ('C', 'shield', ('shield', 'li_green')), .8)
-    tool('RSQGA_Mine', [('D', 'held_mine', ('mine', 'mine', 'mine', 'li_off'))], ('D', 'mine', ('mine', 'mine', 'mine', 'li_off')), .7)
-    tool('RSQGA_Teleporter', [('E', *far('dark')), ('F', *far('green'))], ('E', 'remote', ('remote', 'screen_green')), .7)
+    tool('RSQGA_Mine', [('D', 'held_mine', ('mine', 'mine', 'mine', 'li_off')), ('F', *far('red'))], ('D', 'mine', ('mine', 'mine', 'mine', 'li_off')), .7)
+    tool('RSQGA_Teleporter', [('E', *far('dark')), ('F', *far('green')), ('O', 'held_pad', ('pad', 'li_green', 'li_green'))], ('E', 'pad', ('pad', 'li_green', 'li_green')), .5)       # held_pad: tools/looks.py
     tool('RSQGA_Emergency', [('G', *far('red'))], ('F', 'remote', ('remote', 'screen_red')), .7)
     ball = lambda n, l: (n, ('swarmer', 'swarmer', 'li_' + l))
     tool('RSQGA_HeadGun', [('H', 'held_gun', ('sentry', 'li_green', 'sentry'))], ('G', 'floor_gun', ('sentry', 'li_green', 'sentry')), .9)
@@ -437,8 +437,8 @@ def modeldef():
     for i, c in enumerate(('green', 'red', 'orange')): m('RSQGA_SentryHead', 'QGAL', 'ABC'[i], [('sentry_flame', ('sentry_flame', 'li_' + c), 0)], H)
     for i, c in enumerate(('off', 'blue', 'white')): m('RSQGA_SentryHead', 'QGAN', 'ABC'[i], [('sentry_shock', ('sentry_shock', 'li_' + c), 0)], H)
     m('RSQGA_Tracer', 'QGAT', 'A', [('tracer', ('li_tracer',), 0)], ['USEACTORPITCH', 'NoInterpolation']); m('RSQGA_Casing', 'QGAC', 'A', [('casing', ('li_brass',), 0)], ['USEACTORPITCH', 'USEACTORROLL', 'NoInterpolation'])
-    for i, c in enumerate(('off', 'red')): m('RSQGA_MineOut', 'QGAM', 'AB'[i], [('mine', ('mine', 'mine', 'mine', 'li_' + c), 0)], k=.7)
-    for i in range(1, 7): m('RSQGA_MineOut', 'QGAM', 'BCDEFGH'[i], [('mine', ('mine', 'mine', 'mine', 'li_red'), i)], k=.7)
+    for i, c in enumerate(('off', 'red')): m('RSQGA_MineOut', 'QGAM', 'AB'[i], [('mine', ('mine', 'mine', 'mine', 'li_' + c), 0)], ['USEACTORPITCH'], k=.7)
+    for i in range(1, 7): m('RSQGA_MineOut', 'QGAM', 'BCDEFGH'[i], [('mine', ('mine', 'mine', 'mine', 'li_red'), i)], ['USEACTORPITCH'], k=.7)        # (on a wall or a ceiling)
     for i, c in enumerate(('green', 'red')): m('RSQGA_PadOut', 'QGAP', 'AB'[i], [('pad', ('pad', 'li_' + c, 'li_' + c), 0)], k=.8)
     for i, c in enumerate(('off', 'green')): m('RSQGA_DecoyOut', 'QGAD', 'AB'[i], [('disc', ('disc', 'li_' + c), 0)], k=.8)
     C4 = ('green', 'yellow', 'orange', 'red')
@@ -446,12 +446,12 @@ def modeldef():
     for i in range(3): m('RSQGA_ShieldWall', 'QGAW', 'ABC'[i], [('wall', ('wall_green',), i)], ['DONTCULLBACKFACES'])
     for i, c in enumerate(C4): m('RSQGA_ShieldWall', 'QGAW', 'DEFG'[i], [('wall', ('wall_' + c,), 3)], ['DONTCULLBACKFACES'])
     for i, (k, z) in enumerate((('sentry', 1.), ('disc', .8), ('shield', .9), ('mine', .7), ('pad', .8))):
-        for j, c in enumerate(('ok', 'no')): m('RSQGA_Ghost', 'QGAJ', chr(65 + i + 5 * j), [('ghost_' + k, ('li_' + c,), 0)], ['NoInterpolation'], k=z)
+        for j, c in enumerate(('ok', 'no')): m('RSQGA_Ghost', 'QGAJ', chr(65 + i + 5 * j), [('ghost_' + k, ('li_' + c,), 0)], ['NoInterpolation', 'USEACTORPITCH'], k=z)
     open(os.path.join(HERE, '..', 'MODELDEF.txt'), 'w').write(''.join(T))
 
 
 # ---- THE PICTURES RSQ Wheel's ring of items and the status bar show: each tool drawn from its own model
-ICON = [('SEN', None, None), ('DEC', 'disc', ('disc', 'li_green')), ('SHI', 'shield', ('shield', 'li_green')), ('MIN', 'mine', ('mine', 'mine', 'mine', 'li_red')), ('TEL', 'remote', ('remote', 'screen_green')), ('EME', 'remote', ('remote', 'screen_red')),
+ICON = [('SEN', None, None), ('DEC', 'disc', ('disc', 'li_green')), ('SHI', 'shield', ('shield', 'li_green')), ('MIN', 'mine', ('mine', 'mine', 'mine', 'li_red')), ('TEL', 'pad', ('pad', 'li_green', 'li_green')), ('EME', 'remote', ('remote', 'screen_red')),
         ('HGU', 'floor_gun', ('sentry', 'li_green', 'sentry')), ('HMI', 'floor_sentry_missile', ('sentry_missile', 'li_green', 'sentry_missile')), ('HFL', 'floor_sentry_flame', ('sentry_flame', 'li_red')), ('HSH', 'floor_sentry_shock', ('sentry_shock', 'li_blue')), ('SWA', 'ball', ('swarmer', 'swarmer', 'li_blue')), ('BEA', 'beacon', ('beacon', 'li_red'))]
 
 
@@ -480,7 +480,7 @@ def icons():
     b = ('case', 'case') + ('sentry',) * 4; at = (0, 0, PIVOT[2] / 1.2)
     for n, md, sk in ICON:
         t = [(md, 0, sk, (0, 0, 0))] if md else [('sentry_base', 16, b, (0, 0, 0)), ('sentry_yoke', 0, ('sentry',), at), ('sentry_head', 0, ('sentry', 'li_red'), at), ('sentry_barrels', 1, ('sentry',), at)]
-        yaw, pit = {'TEL': (12, 6), 'EME': (12, 6), 'DEC': (30, 38), 'MIN': (30, 28), 'SHI': (25, 12), 'SWA': (30, 20)}.get(n, (212, 16)); draw(t, yaw, pit).save(os.path.join(d, 'QGAIC%s.png' % n))
+        yaw, pit = {'TEL': (30, 38), 'EME': (12, 6), 'DEC': (30, 38), 'MIN': (30, 28), 'SHI': (25, 12), 'SWA': (30, 20)}.get(n, (212, 16)); draw(t, yaw, pit).save(os.path.join(d, 'QGAIC%s.png' % n))
         tx.append('Graphic "QGAIC%s", 128, 128 { XScale 4 YScale 4 Patch "QGAIC%s", 0, 0 }\n' % (n, n))
     open(os.path.join(HERE, '..', 'TEXTURES.txt'), 'w').write(''.join(tx)); print('icons', len(ICON))
 

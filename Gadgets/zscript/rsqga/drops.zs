@@ -1,9 +1,9 @@
 // RSQ Gadgets -- WHERE THEY COME FROM, and what other mods ask.
-// DROPS (rsqga_drops, on; rsqga_drop_chance, in a hundred): a monster you kill may leave one, and one or two lie beside a map's own items.
+// DROPS (rsqga_found, off; rsqga_drop_chance, in a hundred): a monster you kill may leave one, and one or two lie beside a map's own items.
 class RSQGA_Drops : EventHandler
 {
 
-	static bool On() { return RSQGA_Handler.Flag("rsqga_drops"); }
+	static bool On() { return RSQGA_Handler.Flag("rsqga_found"); }
 	static int PerThousand() { let c = RSQGA_CvKeep.Find("rsqga_drop_chance"); return c ? int(clamp(c.GetFloat(), 0.0, 25.0) * 10) : 10; }
 
 	static class<Actor> Pick()
@@ -50,8 +50,8 @@ class RSQGA_Drops : EventHandler
 // RSQGA_Service, asked by name (ServiceIterator.Find("RSQGA_Service")): the crane, the kiosk, the bar and the Wheel's ring of items.
 //   GetString("list")                          every class, a comma between
 //   GetString("name", class)                   its Tag, "Name - what it does"
-//   GetInt("give", class, n, 0, pawn)          n of it (0 is 1) into the pawn's pockets; answers how many went in
-//   GetInt("room", class, 0, 0, pawn)          would one more of it fit in the pawn's pockets: 1 or 0 (the gadget machine, before it takes the gold)
+//   GetInt("give", class, n, 0, pawn)          n of it (0 is 1) to the pawn; answers how many he could take
+//   GetInt("room", class, 0, 0, pawn)          can the pawn carry one more of it: 1 or 0 (the gadget machine, before it takes the gold)
 //   GetInt("count", class, 0, 0, pawn)         how many it has; a tool that is out and still answers to its owner counts as 1
 class RSQGA_Service : Service
 {
@@ -84,7 +84,7 @@ class RSQGA_Service : Service
 			let have = pmo.FindInventory(c);
 			let w = RSQGA_Tool(have);
 			if (!w) return have ? 1 : 0;
-			return w.StillOut() ? max(w.Count(), 1) : w.Count();
+			return w.Stays() && w.StillOut() ? max(w.Count(), 1) : w.Count();
 		}
 		if (request ~== "room")
 		{
@@ -92,7 +92,7 @@ class RSQGA_Service : Service
 			let w = RSQGA_Tool(have);
 			if (!w) return have ? 0 : 1;
 			if (w.AmmoType1) return w.Ammo1 && w.Ammo1.Amount < w.Ammo1.MaxAmount ? 1 : 0;
-			return w.stock < w.most && w.stock + (w.StillOut() ? 1 : 0) + 1 <= w.most ? 1 : 0;
+			return w.stock < w.most ? 1 : 0;
 		}
 		int n = 0, want = clamp(intArg, 1, 8);
 		class<RSQGA_Tool> t = stringArg;

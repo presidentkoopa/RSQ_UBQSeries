@@ -46,6 +46,7 @@ WHAT THIS LAUNCH CANNOT SHOW: the fist bump met (nobody can put a fist on his bl
 | `companion-levels` (12-24) | A7. With RSQ Gun Bonsai VR: each gun of the marine's has a record of its own in the PLAYER's Gun Bonsai. What he hits pays his gun (before: one of the player's). A level of his waits for the player ("The marine's Shotgun"); the info key opens his cards after both hands'. Only upgrades that act when a hit lands are offered. THIS CHANGES RSQ Gun Bonsai VR's core (`WeaponInfo.zsc`, `PerPlayerStats.zsc`, `EventHandler.zsc`, two menus, its service) | BUILD RSQ Gun Bonsai VR FROM THE BRANCH. 1. Both packs start: Gun Bonsai VR's core was changed and has never been compiled. 2. Scene 43 (the console sets `bonsai_damage_to_xp_factor 50` and `bonsai_upgrade_choices_per_gun_level 1` for it): the lines LEVELS his ... is level 1, 2 ...; Gun Bonsai's own message with "The marine's" in it; the PLAYER's gun in hand gains no XP from his shots (ask `RSQGB_Service` level before and after, or read the gauge in a frame). 3. With choices at 4: "level up ready" for his gun, then `netevent bonsai-show-info`: the card screen opens titled with his gun (a frame), and offers only the allowed upgrades. 4. An upgrade picked (HE rounds): his next hits explode. 5. HIS HIDDEN WEAPON OBJECTS: no gun seen lying or floating where he first fired (a weapon pack may draw a pickup as a separate actor); no Gun Cards card, no glow, not pulled by Distance Grab, not counted as an item; gone when he is. 6. A real change of map: his gun keeps its level. A saved game loaded: the same. 7. The player's own guns level as before (a regression look: his two gauges, a level-up of his own). 8. With His Kills Are Yours off: nothing of his is paid. 9. Without Gun Bonsai VR: nothing, no error **SECOND PASS 03:09, to see:** with His Kills Are Yours OFF his gun still gains XP and the player's guns gain none; he carries `RSQGB_FriendProxy` (he is no player: does the give work); a rocket of his with Bouncy / Homing / Piercing on its gun bounces, homes, rips; with Rapid Fire 2 on his chaingun his shots come twice as often (count them over 10 s); whose XP a blast from HE Shots on his gun is; His Levels Count For You on: the player's level moves when his gun levels; the HUD and RSQ Wheel still read `RSQGB_Service` (its first lines were changed). **03:24, to see:** with RSQ Melee's Slappers on and Glow In The Dark at item level 3, his gun still levels and no light stands where he first fired; no script error when a map ends. **03:32:** the objects are parked on list 20 now (not owned): the same two things to see, and that Gun Bonsai still reads the gun's name and ammo type from an object that never had a tic. **03:37:** with RSQ Visual Rewards loaded, "LV 1" stands over him once his guns have gained 3 levels (does the Word Font have digits), LEVEL UP! and the ring show over him at a gun's level; His Level Over Him off: neither. |
 | `companion-hp-bar` (12-24) | His health bar: RSQ Visual Rewards' own monster bar over him, through a new request "bar" in `RSQVR_Service`. THIS CHANGES RSQ Visual Rewards (`rsqvr/service.zs`, `rsqthp/handler.zs`) | BUILD RSQ Visual Rewards FROM THE BRANCH. 1. It starts (its bar code was changed, never compiled). 2. Monsters' bars are as before. 3. Hurt him or aim at him: a bar over him with the heart; it falls as he is hurt and reads near empty while he is down (health 1). 4. A barrel and a lamp get no bar. 5. His Health Bar off, next map: no bar. |
 | `companion-wheel` (12-24) | RSQ Wheel's data sheet turns the ring: the main hand's trigger on it shows only the marine's orders, the off hand's only the gadgets. THIS CHANGES RSQ Wheel (`wr_q_items.zs`, `wr_ring_open.zs`, `wr_ring_reach.zs`: navigate's tail was moved into `ringTurned`) | BUILD RSQ Wheel FROM THE BRANCH. 1. It starts. 2. The ring, a slot, ITEMS, BACK and MORE work as before (navigate was refactored). 3. Point at the sheet, main trigger: BACK and his six orders; take one: he obeys. Again on the sheet: the first ring. 4. Off trigger with a gadget carried: BACK and the gadgets. With none: the dull sound, the ring stays. 5. Sheet Rings off: the sheet takes the trigger and does nothing, as before. |
+| `companion-series-art` (12-24) | The four order pictures and his three sounds are the series' own now (Visual Rewards' markers, Score's dash, Melee's thuds) | 1. The pack starts (three .wav are gone; SNDINFO names two .ogg). 2. The order items show their pictures on the inventory bar and the Wheel. 3. HIS EARS: his boots are Melee's thud at pitch 1.6 walking and 1.45 running, volume 0.28 and 0.5; his landing the thud as it is. Too heavy, too high, or right? |
 
 # THE CHECK OF 2026-12-23 (16:34 to 17:10): what was run, what was seen, what was not
 
@@ -58,6 +59,120 @@ and 8 series mods, 17 scenes, clean. 4: a lighter load for pictures, 14 scenes w
 real weapon pack and 8 mods, the player walked through MAP01 with its own monsters for 96 s, nothing staged, clean.
 The staged scenes are `tools/checktest` and `tools/checktest2` (test only: god mode, pinkies put where needed, other mods'
 records set as your hands would set them). The pictures: `renders/check/`. The rig has no sound: NOTHING WAS HEARD.
+
+
+
+## THE SCRIPTED LAUNCHES, 2026-12-24 05:11 to 05:47 (his word: "you are free to run your scripted launch 10 times")
+SIX STARTED, FIVE FINISHED; then "no more new launches" (05:44) and "cancel 6" (05:47). NO SCRIPT ERROR IN ANY.
+| # | What | Result |
+|---|---|---|
+| 1 | The full script, 490 s | rc 0. The 3,039 character console line was taken whole. Never reached MAP02 (the tally screen) |
+| 2 | The full script, test faults fixed | rc 0. Reached MAP02. Every scene began |
+| 3 | Short: the open scenes | rc 0. 38, 34, 42 shown |
+| 4 | Short: watching the pinky and the hands | rc 0. Slow motion let in with SlowMo's cooldown at 0 |
+| 5 | Short: what blocks the pinky; the pose asked outright | rc 0. The pose shown. The pinky explained |
+| 6 | The full script again | STOPPED by his word at scene 40 of the run. Scenes 1 to 38 as before; 4 and 10 now with his fists |
+SHOWN ON THE RIG, in the room, with Vanilla Doom VR 0.99.10 and twelve series mods (launch numbers in brackets):
+- Trust 50 -> 58 -> 62 -> 56 exactly; at 0 he keeps 371 from the monster and at 100 he closes to 174 (2).
+- The pulse: three knocks sent (1, 2). Hook and kick (1, 3, 6). Uppercut, "written down as your launch", and he
+  takes the launched one first (2). Saw thrown and back (1, 2, 6). A shot batted (2, 6); the shield, then the blade,
+  three each, when he may not dive (3, 6). Shield bash (1, 2). The fist held out, LEFT HANGING (1, 3).
+- The pose: three poses at the filmed tics 50, 87, 168, his gun put away (5, asked by the script).
+- His guns level with His Kills Are Yours ON and OFF; the gun in the player's hand gained 0 (2). Records cross a
+  change of map (Pistol level 2 on MAP02) and so does trust (56 kept) (2).
+- Every gun of the real pack fired in his hands, reloads counted, no blank (1, 2). Attachments: 2 on the pistol, 4
+  on the shotgun, 5 on the plasma rifle, spread, kick, quiet and length counted (2).
+- Bouncy and Homing on every one of his rockets and plasma balls; Rapid Fire read (2).
+- His health bar; none on a barrel; "LV 8" over him (2). His weapon objects outlive Slappers: 8 made once each (2).
+- RSQ Wheel: the main trigger on the sheet gives BACK and his six orders; again, the first ring; the off trigger
+  gives BACK and eleven gadgets; again, the first ring. The old rings work (2).
+- All of the 12-23 scenes again, in the room (1, 2): fight, reaction, THAT ONE, DOWN and the crawl, the stimpack, the
+  moves, the saw in his hands, the whip (64 damage), FRAG OUT, the shield, the hook, the mark, the waits, ammo
+  thrown, the wave, the tandems.
+NOT SHOWN, AND WHY:
+- THE TWO-FIST SIGN for the pose: the rig cannot shut the MAIN hand's grip as a key. Headset.
+- His butt: with the real pack's pistol he jabs (the pistol is too short to butt with); the boot was not seen (one
+  to four jabs a scene). His butt and boot were seen on 12-23 with his own shotgun.
+- His dive slowing time: refused twice by RSQ SlowMo's own cooldown, let in once with the cooldown at 0 (4).
+FOUND, ABOUT HIM: nothing broke. Three things to know: with His Kills Are Yours on, a monster he shoots comes for
+YOU; he dives from a shot before his shield or blade is asked (they act only when he cannot dive); his whip throws
+a monster far in an open room.
+FOUND, ABOUT THE TEST: a monster spawned by a scene starts "going east" and never turns straight round (the engine's
+rule), so in an open room it walked away from him: fixed in the test. A frame of the room is very dark: not looked
+into. THE FRAMES WERE NOT LOOKED AT SCENE BY SCENE: everything above is from the log's numbers.
+
+## THE ONE LAUNCH IS BUILT AND WAITS FOR HIS WORD (05:07). IT COMPILES AND LOADS; NO SCENE HAS RUN
+His word 04:59, to "Shall I build the room and the script now, and stop before the launch?": "yes".
+ON BRANCH `companion-check-2` (fc6404ae6), `Companion/tools/testroom/` (test only):
+- `make_room.py` -> `maps/map01.wad`, `map02.wad`: the room (22 lines, 5 sectors: the stage, a ledge 48 up, a pit 96
+  down, a side room behind a doorway). `zscript.txt`: gives `tools/checktest` its stage in the room, adds scenes 50 to
+  60, says what came across on MAP02. `console.txt`: the launch's console script, 17,151 tics (490 s of game).
+  `room.sh <name>`: builds the five changed mods from the tree, zips the four test packs, starts the rig once; frames
+  become jpg while it runs; sounds started are logged. `report.py <log>`: PASS, FAIL or LOOK a scene.
+- THE SCENES ARE THE FOUR TEST PACKS', in the room: `checktest` 1 to 8 and `checktest2` 10 to 26 (both ran on 12-23 on
+  real maps), `checktest3` 30 to 43 (never run), `testroom` 50 to 60 (never run). `checktest2` now keeps to 10 to 29.
+THE COMPILE CHECK OF THE WHOLE LOAD, 05:06 (launch 5 of the day, `room.sh cc5 compile`): CLEAN. 22 packs with Vanilla
+Doom VR 0.99.10; rc 0; no script error; `ROOM MAP01: the stage is set`; he spawned in the room; his table read 8
+guns and 9 attachments; 13 series mods seen.
+TO RUN IT: `cd /home/claude/rigdata && ./room.sh room1` then `python3 .../tools/testroom/report.py logs/room1.log`,
+and LOOK at a frame of each scene in `shots/room1/`. About 9 minutes.
+NOT KNOWN UNTIL IT RUNS: whether a console line of 3,039 characters is taken whole (the 12-23 lines were shorter); the
+Wheel scenes (59, 60) are the least sure: the ring is opened by its own key alias and the triggers pulled blind.
+
+## THE PLAN AS DESIGNED (04:58 to 05:00)
+His words: 04:57 "design a plan for testing which usesu minimal engine launches"; 04:58 "if you had a script ahead of
+time you only need to do this once with you two on god mode, in a room of your design built to test what you need,
+where you have total control and can spawn in and out what you need." (The three-launch plan of 04:58 is withdrawn.)
+ONE TEST LAUNCH. Before it, one compile check of the room and the script (compile checks are granted; 40 s,
+`wait 70; quit`): a test launch lost to a typing error in the test's own code is the launch he does not want.
+TO BUILD FIRST (test only, `Companion/tools/testroom/`, never in a shipped pack):
+- THE ROOM: one map of this lane's design, written as a text map (the engine builds its nodes): a flat floor about
+  2048 across, a wall to bounce a rocket off, a ledge 48 up and a pit he cannot walk out of (hook, climb), a far
+  corner out of the player's sight (the catch-up, "a hit you cannot see"), a doorway into a second small room (a line
+  of fire with the player in it), Doom II's own textures. Nothing in it but the player and him.
+- THE SCRIPT: one handler that runs the scenes in order by itself off the map's clock, so the console line is short
+  and nothing depends on a console command arriving late. Each scene: clears the room, puts him and the player where
+  it needs them, spawns what it needs, prints START and END lines and its own PASS or FAIL from what it measured,
+  then removes everything. Both in god mode; his DOWN scenes set his health by hand.
+LOADED, all changed mods built from `companion-check-2`; never Controls, never Corruption Cards: RSQ Companion, Melee,
+Gun Bonsai VR, Visual Rewards, Wheel; Grapple, ShieldSaw, Saber, Whip, Grenade, SlowMo, Gadgets, Glow In The Dark;
+VANILLA DOOM VR 0.99.10 (the real pack: his real guns and attachments in the same launch); the room and its script.
+THE SCENES, in this order (the numbered ones exist in `tools/checktest3` and move into the room's script):
+ 1 he is there, follows, Use, the six orders used as items, THAT ONE · 2 each gun of the real pack in his hands in
+ turn, fired and reloaded · 3 attachments given, seen on his gun, counted in a shot · 4 fight: butt, fist, boot,
+ blade with the player's saber out and away, whip at 64 · 5 trust at 50, 0, 100 (30 to 32) · 6 DOWN, the crawl, the
+ pulse's three lines (33), both ways up · 7 hook after you into the pit and out, hook and kick (34) · 8 uppercut and
+ `launch.mark` answered 1 (35), then the player's own launch and he finishes it · 9 shield, saw throw (36), bat (37,
+ 38), bash (39, 40) · 10 grenades and Frag Out · 11 pose (41), fist bump's offer (42), by the rig's controllers ·
+ 12 levelling: his gun levels (43); the same with His Kills Are Yours off; a rocket with Bouncy off the wall, Homing,
+ Rapid Fire 2 counted; his own level, "LV 1" and LEVEL UP!; His Levels Count For You on · 13 his health bar when
+ hurt, none on a barrel · 14 RSQ Wheel by the rig's controllers: ring, slot, ITEMS, BACK; the sheet's main trigger
+ (his orders, one taken) and off trigger (a gadget, then none) · 15 Slappers on and item lights at 3: his gun still
+ levels · 16 the room again by a change of map: trust carried, his weapon objects made again, no error at the end.
+LENGTH: about 9 minutes of game. Frames every 10 tics at 480 px, turned to jpg and the raw ones deleted as it goes.
+PASS: no script error, every scene's PASS line, and one frame of each scene LOOKED AT before anything is called seen.
+AFTER IT: what failed is fixed in code and waits for his next word; a second launch is his to grant.
+NOT IN IT, and why: unstaged play on real maps (ran on 12-23; the room is total control, his word).
+ONLY THE HEADSET: anything heard (his boots are a new sound), the knocks felt, a fist bump met, real hands and
+triggers, the bar and the tag at size. ONLY HIS PC: the OpenVR path (the rig is the Quest's path).
+
+## THE COMPILE CHECK, 2026-12-24 04:51 to 04:53 (his word: "compile checks are granted")
+FOUR LAUNCHES, the fourth clean. Nothing but compiling was checked: `wait 70; quit` on MAP01, no scene.
+Loaded, in this order, all built from `companion-check-2`: RSQ Melee, RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ
+Wheel, RSQ Companion, `tools/checktest`, `tools/checktest3` (`/home/claude/rigdata/cc.sh`). No weapon pack, no Controls.
+| Launch | Result |
+|---|---|
+| 1 | WASTED BY THE HARNESS: `checktest3` was loaded before the Companion and could not name `RSQCO_Marine`. The engine compiles each pack's script in load order: a pack can name only classes of packs before it |
+| 2 | The four changed mods compiled. Companion: `attach.zs` extends `RSQCO_Marine` and was included before `marine.zs`. FIXED (`zscript.txt`) |
+| 3 | RSQ Gun Bonsai VR, two errors of this lane's: `RSQGB_FriendProxy` was defined in the rsq lump, which is compiled after Gun Bonsai's own files that name it: MOVED into `PerPlayerStatsProxy.zsc`. A class-level static array was unknown inside its static function: MOVED inside `RsqFriendTakes` |
+| 4 | CLEAN. rc 0, no script error, 137 log lines. MAP01 started; he spawned (`RSQCO SPAWN`, `RSQCO TRUST 50`); `RSQCO SERIES 3 of 30 loaded: Gun Bonsai VR, Melee, Wheel` |
+One warning, not this lane's and there before: Gun Bonsai VR `rsq/zscript/series.zs` 28, signed against unsigned.
+The fixes are on `companion-check-2` (1bf687039, 3fac50244) and carried to `companion-levels` and
+`companion-attachments`. THE OTHER FEATURE BRANCHES WERE NOT COMPILED ONE BY ONE: only the merged branch was.
+WHAT THIS PROVES: every line of the nineteen branches and of the four mods' changes compiles together, the packs
+start, a map starts, he is made, and 70 tics pass with no script error.
+WHAT IT DOES NOT: that any of it works. No feature ran. Visual Rewards is not in his list of series mods (the SERIES
+line shows 3 of the 4 loaded): his bar and words ask it by name and do not need the list, to be seen in a scene.
 
 ## THE SECOND CHECK, 17:07 to 17:25 (his word: "lauch. prove our boi"): three more launches
 6. Light load, the sound log on, the rows the first check could not show, staged where the eye sees them. Clean.

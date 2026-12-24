@@ -1,5 +1,6 @@
 // RSQ Gadgets -- WHAT STANDS IN THE WORLD: the part they share. It was put on the floor (Set) or thrown (Fling: Doom does the falling and the bouncing,
-// as with RSQ Grenade's; when it has come to rest it is Landed). Use on it takes it back into your pockets as it is.
+// as with RSQ Grenade's; when it has come to rest it is Landed). A grip on it takes it into that hand as it is; Use puts it back on the wheel.
+// SPENT, IT BURNS AWAY (BurnAway; 2026-12-24): the mesh itself goes, by FX Lab's burn-through, in 24 tics.
 // target: whose it is, for the kills and for whom it spares.
 class RSQGA_Out : Actor
 {
@@ -7,6 +8,9 @@ class RSQGA_Out : Actor
 	bool flying;
 	bool wasFlung;		// it was thrown, and has not landed since (2026-12-23: every tool can be thrown)
 	double flungYaw;	// ... the way it was thrown
+	int id;				// which one a hand is at (hand.zs OutNo)
+	bool spent;			// used up: it only burns now
+	int burnt;
 
 	Default
 	{
@@ -29,6 +33,25 @@ class RSQGA_Out : Actor
 	virtual void InAir() {}							// every tic it flies
 	virtual void Flung() {}							// it has just left the hand
 	virtual void Work() {}							// every tic it stands
+	virtual String Skins() { return ""; }			// its surfaces, for a look (looks.zs)
+	virtual bool Green() { return false; }			// it burns green
+	virtual void Dress(String look) { RSQGA_Looks.Wear(self, 0, Skins(), look); }
+	virtual Vector3 HoldAt() { return pos + (0, 0, height * 0.5); }		// where a hand takes hold of it (from HOLD_FAR, hand.zs)
+
+	override void PostBeginPlay() { Super.PostBeginPlay(); let h = RSQGA_Handler.Get(); if (h) h.Known(self); }
+
+	void BurnAway()
+	{
+		if (spent) return;
+		spent = true; bShootable = false; bSolid = false; flying = false; bMissile = false;
+		A_StartSound("rsqga/holooff", CHAN_AUTO, CHANF_OVERLAP, 0.6);
+	}
+	void BurnStep()
+	{
+		if (burnt % 3 == 0) Dress(String.Format("%s%d", Green() ? "G" : "A", 1 + burnt / 3));
+		RSQGA_Looks.Embers(self, 3, min(radius, 16.0), max(height, 6.0), Green());
+		if (++burnt >= 24) Destroy();
+	}
 
 	void Set(PlayerPawn by, int had)
 	{
@@ -49,6 +72,7 @@ class RSQGA_Out : Actor
 		Super.Tick();
 		if (bDestroyed || IsFrozen()) return;
 		age++;
+		if (spent) { BurnStep(); return; }
 		if (!flying) { Work(); return; }
 		InAir();
 		if (bDestroyed || !flying) return;
@@ -63,10 +87,10 @@ class RSQGA_Out : Actor
 		Landed();
 	}
 
-	// taken back: false when the pockets are full of them
+	// taken back: false when he can carry no more of them
 	bool Take(Actor who)
 	{
-		if (!who || !who.player || who.health <= 0 || !MayTake() || !Tool()) return false;
+		if (!who || !who.player || who.health <= 0 || spent || !MayTake() || !Tool()) return false;
 		if (!RSQGA_Handler.Give(PlayerPawn(who), Tool(), Kept(), self)) { who.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.7); return false; }
 		who.A_StartSound("rsqga/get", CHAN_AUTO, CHANF_OVERLAP, 0.8);
 		Destroy();
@@ -75,7 +99,7 @@ class RSQGA_Out : Actor
 	override bool Used(Actor user) { return Take(user); }
 
 	// THROWN, IT FLEW SMALL (a case 36 across would catch on every door frame); landed, it is its own size again. False: there is no room for it
-	// here, and it is back in its thrower's pockets as it was, or lies there to be picked up.
+	// here, and it is back with its thrower as it was, or lies there to be picked up.
 	bool Grow()
 	{
 		if (A_SetSize(Default.radius, Default.height, true)) return true;
@@ -126,13 +150,16 @@ class RSQGA_Ghost : Actor
 	Default { Radius 8; Height 8; RenderStyle "Add"; Alpha 0.28; +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +BRIGHT }
 	States { Spawn: QGAJ A -1; Stop; Frames: QGAJ ABCDEFGHIJ 0; Stop; }
 
-	// is there room for it here? solid for the length of the question only
-	bool Fits(double r, double h)
+	// is there room for it here? solid for the length of the question only, and he who puts it down is not in its way (it stands at his feet)
+	bool Fits(double r, double h, Actor by)
 	{
+		bool was = by && by.bSolid;
+		if (by) by.bSolid = false;
 		if (radius != r || height != h) A_SetSize(r, h, false);
 		bSolid = true;
 		bool ok = CheckPosition(pos.xy);
 		bSolid = false;
+		if (by) by.bSolid = was;
 		return ok && ceilingz - floorz >= h;
 	}
 }
@@ -160,6 +187,9 @@ class RSQGA_Boom : Actor
 		while (it.Next())
 		{
 			let m = it.thing;
+			// one of our mines near another blast goes a moment after it: a string of them
+			let mine = RSQGA_MineOut(m);
+			if (mine) { if (mine != from && !mine.flying && level.Vec3Diff(at, mine.pos).Length() < reach) mine.SetOff(5); continue; }
 			if (!m || m == from || !m.bShootable || m.health <= 0 || m is "RSQGA_Out" || m is "RSQGA_ShieldPost") continue;
 			Vector3 d = level.Vec3Diff(at, m.pos + (0, 0, m.height * 0.5));
 			double far = max(0, d.Length() - m.radius);

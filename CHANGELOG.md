@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Gadgets: rebuilt, and every one of them is used up (your words, 04:50 to 06:00; run on the rig, not worn)
+
+- **Nothing recharges.** A sentry is one magazine, a pad is one jump, a ball is one throw, a beacon is one marine. Spent, the mesh itself burns away (FX Lab's fire).
+- **Hands:** set a thing down right under your hand; a grip takes it back with what is left in it; the ammo pouch puts it back on the wheel.
+- **Mines stick** to floors, walls, ceilings and monsters. Alt fire sets them all off.
+- **Smack a sentry** and it goes into overdrive until it is empty. **Punch the shield** and the wall flies at them. **Blow up the decoy** in the crowd. **Point** and the swarm goes there.
+- Three of each once, at a new game. Monsters and maps leave none.
+
 ## 2026-12-23 RSQ Arcade Systems: life in the lounge (your words, 14:27 to 15:04; loads clean, not run in a map)
 
 - **The animals:** a lost soul that naps on the pool light and can be petted; a pinky asleep by the couch; a cacodemon at the window watching the cars; a tiny spider that steals peanuts off the bar.

@@ -1,3 +1,5 @@
+<p align="center"><img src="../design/readme_art/mods/companion_title.gif" alt="RSQ Companion"></p>
+
 # RSQ Companion
 
 A second marine who goes through Doom with you in VR, for stock QuestZDoom 17.3. He follows, takes orders, fights by
@@ -12,9 +14,12 @@ fifteen pieces, arms and legs worked out every tic, moved by motion capture of a
 two marks:
 
 - **RUN**: it ran on the test rig on 2026-12-23 and is in the pack on `main`.
-- **CODED**: written since then, on branch `companion-check-2`. It has never been compiled. It is not in the download.
+- **CODED**: written since then, on branch `companion-check-2`. It compiles (checked 2026-12-24) and has never run. It is
+  not in the download.
 
-## Contents
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/companion/contents.gif" alt="Contents" height="44">
 
 **For players**
 
@@ -35,17 +40,20 @@ two marks:
 12. [Gun levelling in detail](#gun-levelling-in-detail)
 13. [Weapon packs](#weapon-packs)
 14. [How he is built](#how-he-is-built)
-15. [What he asks of other mods, and what was changed in them](#what-he-asks-of-other-mods-and-what-was-changed-in-them)
-16. [What was tested, and what never was](#what-was-tested-and-what-never-was)
-17. [What is planned](#what-is-planned)
-18. [Files, building, notes](#files-building-notes)
-19. [Credits](#credits)
+15. [Changes in other mods](#changes-in-other-mods)
+16. [Tested and not tested](#tested-and-not-tested)
+17. [Not done](#not-done)
+18. [Planned](#planned)
+19. [Files, building, notes](#files-building-notes)
+20. [Credits](#credits)
 
----
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 # For players
 
-## What he is
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="what-he-is"></a><img src="../design/readme_art/heads/companion/what-he-is.gif" alt="What he is" height="44">
 
 The co-op player you never had. He is the marine you are not: with RSQ Avatar loaded he wears whichever body you do not
 (Doomguy without it), in one of 30 outfits (`renders/outfits_doomguy.png`, `renders/outfits_marine.png`).
@@ -62,7 +70,9 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 - **He is never in your way.** You walk through him and your shots pass through him. Nothing of yours hurts him. **RUN**
 - **He never dies.** He goes DOWN, and you pick him up. **RUN**
 
-## What you need
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="what-you-need"></a><img src="../design/readme_art/heads/companion/what-you-need.gif" alt="What you need" height="44">
 
 - **QuestZDoom 17.3**, stock. The pack is script only.
 - **The pack alone** gives you a marine with Doom's shotgun.
@@ -71,7 +81,9 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 - **The rest of the series is optional.** He finds each mod by name and uses it when it is there:
   Grapple, ShieldSaw, Grenade, Saber, Whip, Melee, SlowMo, Wheel, Gun Bonsai VR, Visual Rewards.
 
-## Giving him orders
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="giving-him-orders"></a><img src="../design/readme_art/heads/companion/giving-him-orders.gif" alt="Giving him orders" height="44">
 
 | How | What it does | State |
 |---|---|---|
@@ -82,7 +94,9 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 | **RSQ Wheel, the data sheet** | Point at the sheet in the middle of the ring. The main hand's trigger turns the ring to his orders alone; the off hand's to your gadgets alone. The same again, BACK or Open Wheel returns | CODED (changes RSQ Wheel) |
 | **Both fists up** | He strikes a pose for a photo | CODED |
 
-## How he fights
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="how-he-fights"></a><img src="../design/readme_art/heads/companion/how-he-fights.gif" alt="How he fights" height="44">
 
 - **Your target first:** what you just hurt, then what is coming at you, then the nearest thing that is awake. He never
   wakes a monster. **RUN**
@@ -98,7 +112,9 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 - **He shares:** when you are badly hurt he throws you a stimpack (two a map); when the gun in your hands is nearly dry
   he throws you its ammo from his own. **RUN**
 
-## When he goes down
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="when-he-goes-down"></a><img src="../design/readme_art/heads/companion/when-he-goes-down.gif" alt="When he goes down" height="44">
 
 Only a monster hurts him. A hit that would kill him puts him down on one knee, and he drags himself toward you with a
 hand up. **Kill the monster that did it, or reach him and press Use**, and he is up at once at full health. You have 20
@@ -107,7 +123,9 @@ up by himself at a quarter of his health. **RUN**
 
 In the headset both controllers knock three times when he goes down, so you know it with your back to him. **CODED**
 
-## His guns
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="his-guns"></a><img src="../design/readme_art/heads/companion/his-guns.gif" alt="His guns" height="44">
 
 <p align="center"><img src="renders/gunrack.png" alt="His guns from the weapon pack, laid out" width="520"> <img src="renders/reload_pistol_and_super.png" alt="He reloads a pistol and a double shotgun by hand" width="420"></p>
 
@@ -122,7 +140,9 @@ In the headset both controllers knock three times when he goes down, so you know
   [Gun levelling in detail](#gun-levelling-in-detail).
 - **A health bar** over him, with RSQ Visual Rewards: the bar its monsters have. **CODED** (changes RSQ Visual Rewards)
 
-## With the series' toys
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="with-the-series-toys"></a><img src="../design/readme_art/heads/companion/with-the-series-toys.gif" alt="With the series' toys" height="44">
 
 | Mod | What he does with it | State |
 |---|---|---|
@@ -141,7 +161,9 @@ In the headset both controllers knock three times when he goes down, so you know
 
 <p align="center"><img src="renders/check/shield_grenade_tandem.jpg" alt="Rig frames: his shield, a grenade thrown, a monster shot in the air" width="700"></p>
 
-## Between fights
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="between-fights"></a><img src="../design/readme_art/heads/companion/between-fights.gif" alt="Between fights" height="44">
 
 - He waves when a map begins and when he sees you again after a while. When you both stand a while he looks about
   and checks his wrist. **RUN**
@@ -150,7 +172,9 @@ In the headset both controllers knock three times when he goes down, so you know
   you and nearer the monsters. Left down, he keeps close. **CODED**
 - In the series' break room he does not shoot. (On `main`, not run: the arcade maps were not loaded in the check.)
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/companion/options.gif" alt="Options" height="44">
 
 Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the menu.
 
@@ -172,15 +196,17 @@ Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the 
 **His Kills Are Yours.** On: his hits count as yours for score and gold, and monsters he hurts come for you. Off: they
 are his, and monsters turn on him.
 
----
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 # The deep dive
 
-## Every feature and its state
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="every-feature-and-its-state"></a><img src="../design/readme_art/heads/companion/every-feature-and-its-state.gif" alt="Every feature and its state">
 
 The work order is `notes/WORK_ORDER.md`; what each coded branch needs shown is in `notes/TO_TEST.md`.
 
-| Area | RUN on the rig, on `main` | CODED, never compiled, on `companion-check-2` | Not started |
+| Area | RUN on the rig, on `main` | CODED, compiles, never run, on `companion-check-2` | Not started |
 |---|---|---|---|
 | Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand | Attachments; levelling in Gun Bonsai VR; his own level and LEVEL UP! over him; the health bar | His Gun Bonsai status screen; respec; ammo shown on his gun |
 | Fighter | Fight movement, reaction time, tandems, rifle butt, slow-motion dive | He finishes a monster you launched; butt and fist first; no downward saber cut | Personalities |
@@ -190,9 +216,11 @@ The work order is `notes/WORK_ORDER.md`; what each coded branch needs shown is i
 | Orders | Use, hand orders, six order items, the Wheel's ITEMS ring | The Wheel's data sheet: his ring and the gadget ring | A hand on his shoulder |
 | Moves | Captured throw, punch, kick, two cuts, whip crack, wave | Captured flex, offer, uppercut, shove | A high five |
 
-Eighteen feature branches are merged into `companion-check-2`. Four of them change other mods (below).
+Nineteen feature branches are merged into `companion-check-2`. Four of them change other mods (below).
 
-## His rules, exactly
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="his-rules-exactly"></a><img src="../design/readme_art/heads/companion/his-rules-exactly.gif" alt="His rules, exactly" height="44">
 
 1. **He never wakes a monster.** He picks among what is already awake: what you hurt, what comes at you, the nearest.
 2. **Never through you, never a friend.** His line of fire is checked against you every shot; with you in it he holds
@@ -204,7 +232,9 @@ Eighteen feature branches are merged into `companion-check-2`. Four of them chan
 
 Only a hostile monster's damage counts against him. He takes none from you, from a friend or from the world.
 
-## Gun levelling in detail
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="gun-levelling-in-detail"></a><img src="../design/readme_art/heads/companion/gun-levelling-in-detail.gif" alt="Gun levelling in detail">
 
 CODED, on `companion-check-2`. It changes RSQ Gun Bonsai VR's core. The plan, every file read and what is still thin:
 `notes/LEVELLING_PLAN.md`.
@@ -234,7 +264,9 @@ CODED, on `companion-check-2`. It changes RSQ Gun Bonsai VR's core. The plan, ev
 **Thin, known:** a blast one of his upgrades sets off (HE Shots, fragments, a chain) is spawned in your name, and its
 XP goes to the gun in your hand. The hit itself and burn, poison, acid and shock over time pay his gun.
 
-## Weapon packs
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="weapon-packs"></a><img src="../design/readme_art/heads/companion/weapon-packs.gif" alt="Weapon packs" height="44">
 
 He must work with whatever weapon pack you load. He depends on no pack's classes: he reads a table, the lump
 `RSQCOGUN`, from every pack that has one. Forge2 writes it (its `docs/COMPANION_GUNS.md`). A gun's row gives its pieces
@@ -243,7 +275,9 @@ its shot (pellets, spread, damage, rate, magazine, reload), its mounts and what 
 
 A new pack needs that lump and nothing from this mod. Without any, he carries Doom's shotgun.
 
-## How he is built
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="how-he-is-built"></a><img src="../design/readme_art/heads/companion/how-he-is-built.gif" alt="How he is built" height="44">
 
 - **Body:** RSQ Avatar's fifteen rigid MD3 pieces and its two-bone limb solver, copied into this pack under his own
   prefix (`tools/wear_avatar.py`), posed in `zscript/rsqco/body.zs`. No drawn frames.
@@ -258,7 +292,9 @@ A new pack needs that lump and nothing from this mod. Without any, he carries Do
 - **Engine:** QuestZDoom 17.3 (engine 4.14.3, ZScript 4.14.2), 35 tics a second. Facts taken from the engine's source
   are cited by file and line in the code and the notes.
 
-## What he asks of other mods, and what was changed in them
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="changes-in-other-mods"></a><img src="../design/readme_art/heads/companion/changes-in-other-mods.gif" alt="Changes in other mods">
 
 Any mod can ask him where he is and how he is: `RSQCO_Service` (`zscript/rsqco/series.zs`).
 
@@ -271,7 +307,9 @@ On `main`, no other mod was changed for him. On `companion-check-2`, four were, 
 | RSQ Visual Rewards | One request, `bar`: its health bar for an actor that is no monster | His health bar |
 | RSQ Wheel | A trigger on the data sheet turns the ring to one kind of item | His ring and the gadget ring |
 
-## What was tested, and what never was
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="tested-and-not-tested"></a><img src="../design/readme_art/heads/companion/tested-and-not-tested.gif" alt="Tested and not tested">
 
 **Tested, on the Linux test rig (the Quest's half of the engine), 2026-12-23, eight launches, no script error in the
 last:**
@@ -290,33 +328,80 @@ last:**
 
 - Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.
 - The PC OpenVR path (the rig is the Quest's path; they differ in how the hands reach script).
-- Everything marked CODED. None of it has been compiled, and four mods' changes ride on it.
+- Everything marked CODED. It compiles; none of it has run, and four mods' changes ride on it.
 - The order items taken from the Wheel's ring by hand; the That One mark in a picture.
 - Unstaged tandems, hook, fists and blade; a long session.
 
-## What is planned
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="not-done"></a><img src="../design/readme_art/heads/companion/not-done.gif" alt="Not done" height="44">
+
+Work stopped here on 2026-12-24 04:25, on the owner's word. This is everything that is not done. The same list with
+file names is in `notes/WORK_ORDER.md` ("THE REST" and the rows above it).
+
+**Coded but never run:** everything marked CODED on this page. Nineteen feature branches and four other mods'
+changes compile together on `companion-check-2` (2026-12-24, four launches, three compile errors fixed). No feature
+of them has run.
+
+**Started and stopped:**
+
+| What | Where it stands |
+|---|---|
+| The Wheel's data sheet says what a trigger on it does | Not written. The trigger works (CODED); nothing on the sheet tells you |
+| He hands you a grenade | Not written. He throws you ammo and a stimpack |
+| He calls a target (a monster coming at you that you cannot see), with a controller pulse | Not written. The pulse fires only when he goes down |
+| A hand on his shoulder holds him back; a high five | Not written. Only the fist bump is coded. The motion capture's high fives are walk-ins |
+| Idle: he checks his gun, salutes, sits | Not written. The motion capture has no clip for a salute or a gun check; its sits are onto stools |
+| A Gadgets tool of his (a spring mine, a decoy) | Read, not written. RSQ Gadgets places tools for a player only: it needs one request added |
+| A headlock of his own | Skipped on the owner's word; RSQ Melee's headlock is a player's hand |
+| Distance Grab | Nothing for him: its grab is a player's palm |
+
+**Levelling, not done:**
+
+- His Gun Bonsai status screen. The screen is built around your two hands; his guns go in as a third source.
+- Respec of his guns in the break room.
+- Ammo shown on his gun, facing you.
+- Beam and the five melee upgrades on his guns (each expects a player).
+- A blast one of his upgrades sets off pays the gun in your hand, not his.
+- An RSQ FX Lab effect on him at a level-up. Neither FX Lab pack can be asked for an effect today.
+
+**Never started:** barks (they need series sounds); break room routines and its games; personalities; a squad; a
+director; his helmet camera on your wrist; multiplayer. He does not lead: he follows and takes orders.
+
+**Art and sound:** the four order pictures and three sounds this lane once made are replaced by the series' own
+(CODED, branch `companion-series-art`). The series has no boot-on-floor sound: his boots are RSQ Melee's thud, pitched
+up, and nobody has heard them.
+
+**Never checked:** a headset; sound; the PC OpenVR path; the break room's no-shooting rule; his orders taken from the
+Wheel's ring by hand.
+
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="planned"></a><img src="../design/readme_art/heads/companion/planned.gif" alt="Planned" height="44">
 
 After the first test of what is coded (the owner's order):
 
 - **With you or against you:** a 1 v 1 duel on your word, with real damage both ways and a switch; being hunted through
   a map; working against you for a map; teaming up and breaking up, decided by trust.
-- **The break room:** his routines there and how he plays each game (`notes/ARCADE_GAMES.md`).
-- **Levelling, the rest:** his Gun Bonsai status screen (Use on him twice; a hand on his shoulder later), respec in
-  the break room, ammo shown on his gun facing you, an RSQ FX Lab effect on him at a level-up.
-- **A Gadgets tool of his; his helmet camera on your wrist.**
+- **The break room:** his routines there and how he plays each game (`notes/ARCADE_GAMES.md`), pool included.
+- **Everything under Not done**, in the order the owner gives.
 - **Later:** personalities, barks, a squad, a director.
 
-## Files, building, notes
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="files-building-notes"></a><img src="../design/readme_art/heads/companion/files-building-notes.gif" alt="Files, building, notes" height="44">
 
 - Build: `python3 tools/build_all.py Companion` from the repository's root writes `pk3/RSQ_Companion.pk3`.
 - After a menu change: `python3 tools/rsmenu/menutool.py tips Companion`, then `check Companion`.
 - `python3 Companion/tools/nameclash.py` finds two members of one name before the engine does.
 - `HANDOFF.md`: the one page of where things stand. `notes/WORK_ORDER.md`: the list. `notes/TO_TEST.md`: what each
   branch must show. `notes/LEVELLING_PLAN.md`, `notes/SERIES.md`, `notes/ARCADE_GAMES.md`: the long reads.
-- **Art:** nothing is invented. His body is RSQ Avatar's, his tools are each mod's own. Still owed: four order icons
-  and three footstep sounds made by this lane early on are marked for replacement with the series' own.
+- **Art:** nothing is invented. His body is RSQ Avatar's, his tools are each mod's own. On `main` four order pictures
+  and three sounds made by this lane early on are still in the pack; on `companion-check-2` they are the series' own.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/companion/credits.gif" alt="Credits" height="44">
 
 [CREDITS.txt](CREDITS.txt). Motion capture: the Carnegie Mellon University Graphics Lab Motion Capture Database.
 Moves: ZMovement (Ivory Duke). The body: RSQ Avatar.

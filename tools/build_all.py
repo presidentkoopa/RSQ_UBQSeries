@@ -50,7 +50,7 @@ MODS = {
     'Wheel':        ('RSQ_Wheel.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'KEYCONF', 'MENUDEF.txt',
                      'SNDINFO.txt', 'MODELDEF.txt', 'TEXTURES.txt', 'WRPALS.txt', 'WRFONTS.txt', 'CREDITS.txt', 'README.md',
                      'zscript', 'sounds', 'models', 'sprites', 'graphics']),
-    'Gadgets':      ('RSQ_Gadgets.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'CVARINFO.companion', 'MENUDEF.txt', 'KEYCONF.txt', 'SNDINFO.txt', 'SNDINFO.companion', 'MODELDEF.txt', 'MODELDEF.companion', 'GLDEFS.txt', 'TEXTURES.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sprites', 'sounds', 'graphics']),   # eleven tools for the off hand and the Beacon's marine (2026-12-23)
+    'Gadgets':      ('RSQ_Gadgets.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'CVARINFO.companion', 'MENUDEF.txt', 'KEYCONF.txt', 'SNDINFO.txt', 'SNDINFO.companion', 'MODELDEF.txt', 'MODELDEF.companion', 'GLDEFS.txt', 'GLDEFS.looks', 'TEXTURES.txt', 'TEXTURES.looks', 'CREDITS.txt', 'README.md', 'language.rstips', 'zscript', 'shaders', 'models', 'sprites', 'sounds', 'graphics']),   # eleven tools for the off hand and the Beacon's marine (2026-12-23)
     'GunCards':     ('RSQ_GunCards.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt',
                      'MODELDEF.txt', 'TEXTURES.txt', 'GLDEFS.txt', 'VOXELDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models',
                      'sprites', 'graphics', 'voxels', 'shaders']),   # GLDEFS + shaders: Card Effects (2026-12-15, cardfx.zs)

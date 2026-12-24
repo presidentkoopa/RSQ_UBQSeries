@@ -15,6 +15,34 @@ class RSQGA_Geo play
 	{
 		return a.LineTrace(yaw, far, pit, flags | TRF_ABSPOSITION, at.z, at.x, at.y, tr);
 	}
+	// what a trace met, as something to stand a thing on: 0 a floor, 1 a wall, 2 a ceiling, -1 nothing of the kind (the sky, an actor); and the way off it
+	static int, Vector3 Face(FLineTraceData tr)
+	{
+		if (tr.HitType == TRACE_HitFloor) return 0, (0, 0, 1);
+		if (tr.HitType == TRACE_HitCeiling) { if (tr.HitTexture == skyflatnum) return -1, (0, 0, 0); return 2, (0, 0, -1); }
+		if (tr.HitType != TRACE_HitWall || !tr.HitLine || tr.HitTexture == skyflatnum) return -1, (0, 0, 0);
+		Vector2 d = tr.HitLine.delta;
+		double l = d.Length();
+		if (l < 0.01) return -1, (0, 0, 0);
+		Vector3 n = (d.y / l, -d.x / l, 0);
+		if (n dot tr.HitDir > 0) n = -n;
+		return 1, n;
+	}
+	// a real distance in metres, up and down squashed as the engine draws it
+	static double Metres(Actor a, Vector3 d) { return (d.x, d.y, d.z * RSQGA_Throw.Ps(a)).Length() / RSQGA_Throw.Vu(); }
+	// THE AMMO POUCH, for hand h: RSQ Tactical Rig's, asked by name; without one the same place on the belt (its own numbers: 22 cm ahead, 18 to the off
+	// hand's side, 64 under the eyes, 11 round it; a little more here, there is nothing to see)
+	static bool AtPouch(PlayerPawn pmo, int h)
+	{
+		if (!InVR(pmo)) return false;
+		let it = RSQGA_Lookup.Find("RSQTR_RigService");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSQTR_RigService') { int r = s.GetInt("pouch.at", "", h, 0, pmo); if (r >= 0) return r == 1; break; }
+		Vector3 d = Pos(pmo, h) - (pmo.pos.xy, pmo.player.viewz);
+		double m = RSQGA_Throw.Vu(), side = vr_control_scheme >= 10 ? -0.18 : 0.18;
+		double ahead = (d.x * cos(pmo.angle) + d.y * sin(pmo.angle)) / m, lft = (d.y * cos(pmo.angle) - d.x * sin(pmo.angle)) / m, up = d.z * RSQGA_Throw.Ps(pmo) / m;
+		return (ahead - 0.22, lft - side, up + 0.64).Length() < 0.16;
+	}
 	// the floor under a point, 3D floors included; false: no floor there
 	static bool, Vector3 Floor(Actor a, Vector3 at)
 	{
