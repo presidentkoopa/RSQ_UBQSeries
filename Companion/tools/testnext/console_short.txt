@@ -1,5 +1,5 @@
 // TEST ONLY. next.sh <name> short: the headlock and the screen on your wrist again
 rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; vr_hud_scale 1.6; qz_state;
-rsqcn 3; wait 270; rsqcn 3; rsqcn 0; wait 5; rsqcn 3; wait 270;
+rsqcn 4; wait 575;
 rsqcn 7; wait 20; qz_aimroll 1; qz_hmd "0 1.6 0 -40 0 0"; qz_lhand "0.10 1.30 -0.28 30 -70 110"; wait 90; qz_lhand "0.05 1.38 -0.30 30 -80 90"; wait 90; qz_lhand "0.05 1.30 -0.28 30 -60 80"; wait 80; qz_hmd "0 1.6 0 0 0 0"; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
 rsqcn 0; wait 5; quit

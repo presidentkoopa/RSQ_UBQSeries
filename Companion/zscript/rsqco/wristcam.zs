@@ -55,16 +55,16 @@ class RSQCO_WristCam : EventHandler
 	const WC_LOOK = 50.0;
 	const WC_LOOK_KEEP = 65.0;
 	const WC_HOLD = 3;              // tics of looking before it is there
-	const WC_BACK = 1.0;            // cm from the controller back along the arm, and off the back of the wrist. (Higher up the arm it was behind RSQ Avatar's
-	const WC_UP = 5.0;              // forearm: that goes to your elbow, not straight back from your hand. Launches next3 and next4)
-	const WC_UP_SLEEVE = 9.5;       // with RSQ Avatar loaded: clear of its sleeve, which hid it at 5 (launch next6)
-	const WC_BESIDE = 7.5;          // with RSQ Gun Cards loaded its own card lies there: this one lies above it, as you see it
-	const WC_WIDE = 9.0;            // cm across. The box is 14.9 of its own units
+	const WC_BACK = 4.0;            // cm from the controller back along the arm: the wrist...
+	const WC_UP = 5.0;              // ...and off the back of it
+	const WC_OVER = 9.5;            // THE SCREEN STANDS THIS FAR ABOVE THE WRIST AS YOU SEE IT. On the wrist itself your own drawn hand is always in front of it (a hand
+	                                // is drawn over the world), RSQ Avatar's sleeve covers the rest, and RSQ Gun Cards' card lies there. Launches next3 to next7
+	const WC_WIDE = 11.0;           // cm across. The box is 14.9 of its own units
 
 	RSQCO_WristScreen box;
 	RSQCO_HelmetEye eye;
 	int held, away;
-	bool lit, corner, asked, cards, sleeve, over;         // over: turned round along the arm, so that it reads upright
+	bool lit, corner, over;         // over: turned round along the arm, so that it reads upright
 	double pa, pp, pr;
 	bool hasPrev;
 	int nLook;
@@ -125,16 +125,10 @@ class RSQCO_WristCam : EventHandler
 		CVar sch = CVar.FindCVar("vr_control_scheme");
 		double left = (sch != null && sch.GetInt() >= 10) ? -1.0 : 1.0;     // (left handed: the other hand is the right one)
 		Vector3 back = hy * left;                                           // the back of the hand: a left hand's left side
-		// the pane is the model's +X, the picture's right its +Y. As a watch: its face off the back of the arm, its right along the arm, the way that has its
-		// top up as you see it
-		Vector3 bx = back, by = over ? -hx : hx, bz = bx cross by;
-		Vector3 eyeUp = (cos(pmo.angle) * sin(pmo.pitch), sin(pmo.angle) * sin(pmo.pitch), cos(pmo.pitch));
-		if ((bz dot eyeUp) < -0.2) { over = !over; by = -by; bz = -bz; hasPrev = false; }
-		if (!asked) { asked = true; sleeve = m.hand != null && m.hand.series != null && m.hand.series.has[RSQCO_Series.M_AVATAR]; String gn = "RSQGC_GCopyService"; class<Object> gc = gn; cards = gc != null; }
-		Vector3 offs = (back * (sleeve ? WC_UP_SLEEVE : WC_UP) - hx * WC_BACK + bz * (cards ? WC_BESIDE : 0.0)) * cm;      // visual space
-		Vector3 at = pmo.OffhandPos + (offs.x, offs.y, offs.z / ps);
+		Vector3 offs = (back * WC_UP - hx * WC_BACK) * cm;                  // visual space
+		Vector3 wrist = pmo.OffhandPos + (offs.x, offs.y, offs.z / ps);
 		Vector3 you = (pmo.pos.xy, pmo.player.viewz);
-		Vector3 toYou = you - at;
+		Vector3 toYou = you - wrist;
 		double far = toYou.Length();
 		if (far < 1.0) { Off(); return; }
 		toYou /= far;
@@ -147,13 +141,24 @@ class RSQCO_WristCam : EventHandler
 		if (box != null && held == 0) { Off(); return; }
 		if (box == null)
 		{
-			box = RSQCO_WristScreen(Actor.Spawn("RSQCO_WristScreen", at, NO_REPLACE));
+			box = RSQCO_WristScreen(Actor.Spawn("RSQCO_WristScreen", wrist, NO_REPLACE));
 			if (box == null) return;
 			box.boss = m;
 			nLook++;
 			m.Say("WRIST you look at what he sees");
 		}
 		SetEye(m);
+		// the pane is the model's +X, the picture's right its +Y. Its face half off the back of the wrist and half to your eyes, its right along the arm, the
+		// way that has its top up as you see it
+		Vector3 bx = back + toYou * 1.2;
+		bx /= max(bx.Length(), 0.01);
+		Vector3 by = hx - bx * (hx dot bx);
+		by /= max(by.Length(), 0.01);
+		if (over) by = -by;
+		Vector3 bz = bx cross by;
+		Vector3 eyeUp = (cos(pmo.angle) * sin(pmo.pitch), sin(pmo.angle) * sin(pmo.pitch), cos(pmo.pitch));
+		if ((bz dot eyeUp) < -0.2) { over = !over; by = -by; bz = -bz; hasPrev = false; }
+		Vector3 at = wrist + (bz.x, bz.y, bz.z / ps) * (WC_OVER * cm);
 		double ba, bp, br;
 		[ba, bp, br] = RSQCO_M.AxesToEuler(bx, by, hasPrev, pa, pp, pr);
 		pa = ba; pp = bp; pr = br; hasPrev = true;
