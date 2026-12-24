@@ -38,6 +38,8 @@ OptionMenu "RSQCO_Options"
 	Option "He Fights", "rsqco_fight", "OnOff"
 	// tip: A thin line of light from his gun to what he is aiming at, so you always know what he is about to shoot.
 	Option "His Laser", "rsqco_laser", "OnOff"
+	// tip: With RSQ Visual Rewards: he has the health bar its monsters have, by your own bar settings. A change shows on the next map.
+	Option "His Health Bar", "rsqco_bar", "OnOff"
 	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
 	Option "His Hook", "rsqco_hook", "OnOff"
 	// tip: With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.

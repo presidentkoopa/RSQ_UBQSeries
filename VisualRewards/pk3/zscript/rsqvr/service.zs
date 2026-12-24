@@ -35,6 +35,10 @@
 //   GetInt "word.clear"  stringArg the word, objectArg the actor: that held word fades. Returns 1.
 //   GetInt "pop"         intArg 0xRRGGBB, doubleArg size (0 = 1), objectArg the actor: a pixel ring and star burst at its
 //                        middle in that colour. Returns 1 (0: no actor).
+// A HEALTH BAR FOR AN ACTOR THAT IS NO MONSTER (2026-12-24, asked by RSQ Companion for its marine; rsqthp/handler.zs AskBar):
+//   GetInt "bar"         (play) objectArg the actor, intArg 1 (0: no more): the monsters' own health bar over it, by the
+//                        player's own bar settings (a friend's shows the heart, and is blue with Ally Colour on). The bars
+//                        are for monsters and players; this is for a friend who is neither. Returns 1 (0: no actor, or a player).
 // THE WORLD WORDS (2026-11-17, rsqvr/worldwords.zs: the reward words as signs in the 3D world):
 //   GetInt "worldword"   stringArg "<WORD>|<place>" (place: over | floor | muzzle:<0 main, 1 off> | at:<x>,<y>,<z> | ahead;
 //                        none: over a monster, ahead of a player), nameArg the colour family ('magenta', 'cyan', 'gold'),
@@ -96,6 +100,7 @@ class RSQVR_Service : Service
 			if (!sc) return 0;
 			return request == "scene.push" ? sc.Push(stringArg, intArg, nameArg, int(doubleArg) - 1) : sc.Pop(stringArg);
 		}
+		if (request == "bar") { let th = RSQTHP_Handler.Get(); return th ? th.AskBar(Actor(objectArg), intArg != 0) : 0; }
 		if (request == "banner") { let bn = RSQVR_Banners.Get(); return bn ? bn.Add(stringArg, Actor(objectArg)) : 0; }
 		if (request == "toast") { let bn = RSQVR_Banners.Get(); return bn ? bn.Toast(stringArg, Actor(objectArg)) : 0; }
 		if (request == "beam") return RSQVR_Beam.StartBeam(stringArg, intArg, doubleArg, Actor(objectArg), nameArg);
