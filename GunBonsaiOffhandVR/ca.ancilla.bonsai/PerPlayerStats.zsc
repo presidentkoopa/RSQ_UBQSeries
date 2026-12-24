@@ -1972,13 +1972,13 @@ class TFLV_PerPlayerStats : Object play {
           double part = scoreXP * scoreKillW[i] / max(tw, 1);
           let ki = scoreKills[i];
           if (!ki) AddPoolXP(part);
-          else if (ki.wpn && GetInfoFor(ki.wpn) == ki) AddXPTo(ki, part);
+          else if (ki.wpn && (ki.rsqFriend || GetInfoFor(ki.wpn) == ki)) AddXPTo(ki, part);   // RSQ: a friend's kill is his gun's
           else AddXP(part);
         }
         scoreKills.Clear(); scoreKillW.Clear(); scoreKillTic.Clear();
       } else if (lastKillPooled) {
         AddPoolXP(scoreXP);
-      } else if (lastKillInfo && lastKillInfo.wpn && GetInfoFor(lastKillInfo.wpn) == lastKillInfo) {
+      } else if (lastKillInfo && lastKillInfo.wpn && (lastKillInfo.rsqFriend || GetInfoFor(lastKillInfo.wpn) == lastKillInfo)) {
         AddXPTo(lastKillInfo, scoreXP);
       } else {
         lastKillInfo = null;
