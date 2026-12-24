@@ -650,6 +650,12 @@ class RSQAS_Handler : EventHandler
 	void Go(bool right)
 	{
 		if (leaving || !run || !run.valid) return;
+		{
+			// ROUTE-6, GOLD-11 (code read 2026-12-24): the pack may be missing tonight. Then nothing is touched, given or written, and the run waits for it
+			// (it was dropped here, after the stone and the machine had given their leaving presents, and a new route took him at once)
+			String aim = resume ? run.Current() : run.Offer(prevCol, right);
+			if (!LevelInfo.MapExists(aim)) { if (level.maptime % 70 == 0) Console.Printf("RSQAS route: %s is not loaded; the route waits for it", aim); return; }
+		}
 		if (!resume) { run.col = run.row == 0 ? 0 : prevCol + (right ? 1 : 0); }
 		if (run.row == 0 && !resume) RSQAS_Stats.Empty();
 		RSQAS_StoneToy.Leaving();
@@ -659,13 +665,6 @@ class RSQAS_Handler : EventHandler
 		run.path[run.row] = run.col;
 		run.Save();
 		String m = run.Current();
-		if (!LevelInfo.MapExists(m))
-		{
-			Console.Printf("RSQAS route: %s is not loaded any more; the route is dropped", m);
-			RSQAS_Run.Clear();
-			BeginBuild();
-			return;
-		}
 		leaving = true;
 		int fl = CHANGELEVEL_NOINTERMISSION;
 		let ps = CVar.FindCVar("rsqas_pistolstart");

@@ -203,6 +203,13 @@ class RSQAS_HandBoard play
 			{
 				int c = goTile - RSQAS_Run.Index(h.run.row, 0);
 				h.Go(h.run.row > 0 && c == bd.prev + 1);
+				// ROUTE-6 (code read 2026-12-24): its map is not loaded tonight and nobody went (handler.zs Go): the board is as it was before the slap
+				if (!h.leaving)
+				{
+					going = -1;
+					for (int j = 0; j < bd.bits.Size(); j++) if (bd.bits[j]) bd.bits[j].bInvisible = false;
+					for (int i = 0; i < lead.Size(); i++) if (lead[i]) lead[i].bInvisible = false;
+				}
 			}
 		}
 		else
