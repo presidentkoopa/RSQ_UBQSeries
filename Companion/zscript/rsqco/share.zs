@@ -79,7 +79,7 @@ extend class RSQCO_Marine
 	{
 		shWhat = null; shAmount = 0;
 		if (shMap != level.MapName) { shMap = level.MapName; shStims = SH_STIMS; shNades = SH_NADES; }
-		if (leader.health < SH_HURT && shStims > 0)
+		if ((leader.health < SH_HURT || SgGift()) && shStims > 0)      // (SgGift: he has just looked you over after a hard fight, signals.zs)
 		{
 			shWhat = "Stimpack";
 			return true;

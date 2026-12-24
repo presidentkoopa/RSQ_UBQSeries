@@ -74,6 +74,7 @@ extend class RSQCO_Marine
 		int shown = sm != null ? sm.GetInt("arrow.add", "companion.call", LASER_COLOUR, 1.0, best) : 0;
 		clWho = best; clEnd = now + CALL_HOLD;
 		PulseAsk(2, CallSide(best));
+		SgRest(best);                                           // (his laser on it a second before he fires: signals.zs)
 		nCall++;
 		Say(String.Format("CALLS %s, %d from you and %d degrees off your view: arrow %d", best.GetClassName(), near, abs(leader.DeltaAngle(leader.angle, leader.AngleTo(best))), shown));
 	}

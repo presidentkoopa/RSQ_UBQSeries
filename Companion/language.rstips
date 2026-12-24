@@ -3,7 +3,6 @@
 [enu default]
 
 RSTIP_RSQCO_Options__ACCENT = "8C96FF";
-RSTIP_RSQCO_Options__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Options_Companion = "Rip Van Tear, a second marine, follows you through the map. Off: he is not there.";
 RSTIP_RSQCO_Options_Companion_D = "On";
 RSTIP_RSQCO_Options_Companion_V = "1";
@@ -19,6 +18,9 @@ RSTIP_RSQCO_Options_HeFights_V = "1";
 RSTIP_RSQCO_Options_HeThinksForHimself = "He weighs how bad the fight is and which monsters are yours. In an easy one he leaves you the kills; in a hard one he holds nothing back. Off: he follows a fixed order, as before.";
 RSTIP_RSQCO_Options_HeThinksForHimself_D = "On";
 RSTIP_RSQCO_Options_HeThinksForHimself_V = "1";
+RSTIP_RSQCO_Options_HeCallsARetreat = "When a fight is being lost and the way you came is clear: two knocks in your off hand, his arm sweeps back along it and his laser is on the floor there. Go, and he covers you. Stay, and he stays. Needs He Thinks For Himself.";
+RSTIP_RSQCO_Options_HeCallsARetreat_D = "On";
+RSTIP_RSQCO_Options_HeCallsARetreat_V = "1";
 RSTIP_RSQCO_Options_HeRevivesYou = "With RSQ SlowMo: when you go DOWN he comes to you. While he is on you DEATH IN stands still and the bar fills; full, you are up. If he goes DOWN too, one of you must shoot his target.";
 RSTIP_RSQCO_Options_HeRevivesYou_D = "On";
 RSTIP_RSQCO_Options_HeRevivesYou_V = "1";
@@ -150,7 +152,6 @@ RSTIP_RSQCO_Options_TestandDebug = "Rows for testing.";
 RSTIP_RSQCO_Options_ResetAll = "Puts every RSQ Companion setting back to its default.";
 
 RSTIP_RSQCO_Test__ACCENT = "8C96FF";
-RSTIP_RSQCO_Test__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Test_ConsoleLog = "Writes what he does to the console.";
 RSTIP_RSQCO_Test_ConsoleLog_D = "Off";
 RSTIP_RSQCO_Test_ConsoleLog_V = "0";
@@ -158,5 +159,4 @@ RSTIP_RSQCO_Test_ConsoleLog_V = "0";
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
 RSTIP_RSQ_RSOptions_RSQCompanion = "Rip Van Tear, a second marine who goes through the map with you, in RSQ Avatar's body.";
 RSTIP_RSQ_RSOptions_RSQCompanion_A = "8C96FF";
-RSTIP_RSQ_RSOptions_RSQCompanion_I = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

@@ -38,6 +38,8 @@ OptionMenu "RSQCO_Options"
 	Option "He Fights", "rsqco_fight", "OnOff"
 	// tip: He weighs how bad the fight is and which monsters are yours. In an easy one he leaves you the kills; in a hard one he holds nothing back. Off: he follows a fixed order, as before.
 	Option "He Thinks For Himself", "rsqco_brain", "OnOff"
+	// tip: When a fight is being lost and the way you came is clear: two knocks in your off hand, his arm sweeps back along it and his laser is on the floor there. Go, and he covers you. Stay, and he stays. Needs He Thinks For Himself.
+	Option "He Calls A Retreat", "rsqco_retreat", "OnOff"
 	// tip: With RSQ SlowMo: when you go DOWN he comes to you. While he is on you DEATH IN stands still and the bar fills; full, you are up. If he goes DOWN too, one of you must shoot his target.
 	Option "He Revives You", "rsqco_revive", "OnOff"
 	// tip: The 1 v 1 order starts a duel. On: your health and his; lose and you go DOWN, and he gets you up. Off: every hit counts and none hurts.
