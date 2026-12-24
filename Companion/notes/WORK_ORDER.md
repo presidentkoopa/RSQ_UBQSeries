@@ -103,6 +103,14 @@ both ways, toggle on off" (real damage is the rule, with a switch). He asked: "w
 this guy with? as an extension of RSQ Wheel when it is loaded?" ANSWER: his orders are items on RSQ Wheel's ITEMS ring
 (`commands.zs`), mixed with the player's other items; he has no ring of his own; RSQ Wheel is unchanged. A ring of his
 own is a change in RSQ Wheel: asked of him, not yet answered.
+HIS ANSWERS, 03:40 (question dialog):
+- A health bar over him through one new request in RSQ Visual Rewards: "Yes but invent no new art". THIS LANE MAY CHANGE
+  RSQ VISUAL REWARDS FOR THAT ONE REQUEST: its own ally bar (the blue bar with the heart), nothing drawn anew. TO DO.
+- His own ring: "Well we have a dedicated wheel button, maybe if our mainhand weapon / laser is pointing at our boi and
+  we hit the wheel button we get his wheel? but then we can't give orders when we dont see him. the wheel has a center
+  data card, maybe clickin on that can swap to his wheel, and the gadget wheel? check how gadget works". TO DO FIRST:
+  READ how RSQ Gadgets puts its tools into RSQ Wheel and what the Wheel's centre card does when it is clicked, then
+  tell him what is there and what his wheel would take. NOT a leave to change RSQ Wheel yet.
 | # | Item | Status |
 |---|---|---|
 | H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | NOT CODED. To read first: his rule 2 (he never fires where you stand) and his `DamageMobj` (your hits do nothing to him today) |
