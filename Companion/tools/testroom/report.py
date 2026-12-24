@@ -60,6 +60,9 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   77: ('a monster ends it',             lambda L: any('the duel is over' in l for l in L)),
   78: ('his mark, and his blast',       lambda L: any('owes: the first, sprite mark 1' in l for l in L) and any(re.search(r'he is up.*his blasts 1; beside him (0|-\d+), far off 300', l) for l in L) and any('took 0 health off you' in l for l in L)),
   79: ('two marks; his killed: both up', lambda L: any('owes: the first, sprite mark 0; you are DOWN' in l and 'target is the second' in l for l in L) and any(re.search(r'he is up.*you are up.*his blasts 1', l) for l in L)),
+  80: ('three guns, given by hand',     lambda L: any(re.search(r'in his hands Chaingun.*fights Zombie', l) for l in L) and any(re.search(r'in his hands Rocket.*fights Baron', l) for l in L) and any(re.search(r'his heavy \[\]; in his hands Chaingun.*fights Baron', l) for l in L)),
+  81: ('hunted, found, DOWN, got up',   lambda L: any('waiting' in l and 'seen 0' in l for l in L) and any('HUNTING' in l and 'seen 1' in l for l in L) and any('and DOWN' in l for l in L) and any(re.search(r'at ease.*you 100 health; won', l) for l in L)),
+  82: ('break up, team up',             lambda L: any('breaks 1' in l and 'AGAINST' in l for l in L) and any('teams 1' in l and 'AGAINST' not in l for l in L)),
   59: ('the Wheel: his ring',            lambda L: any('into slot' in l and 'RSQCO_Cmd' in l and 'RSQGA_' not in l for l in L)),
   60: ('the Wheel: the gadget ring',     lambda L: any('into slot' in l and 'RSQGA_' in l and 'RSQCO_Cmd' not in l for l in L)),
 }

@@ -1,8 +1,12 @@
-// TEST ONLY. A SHORT LAUNCH (room.sh <name> short), 2026-12-24: the mark on the monster he owes, and his revive blast (78, 79), with RSQ Score
-// loaded for the first time in this room; then 73 and 74 again, because RSQ Score is in them now (its lives, your own blast).
-rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; rsqsm_debug 1; rs_score_debug 1; qz_state; rsqco_gun -1;
+// TEST ONLY. A SHORT LAUNCH (room.sh <name> short), 2026-12-24: everything coded since room29. 80 three guns; 78, 79 his mark and his blast
+// (RSQ Score loaded for the first time here); 81 hunted; 82 break up and team up; 73, 74 the rescue and the 1 v 1 again, with RSQ Score in; 59 the Wheel.
+rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; rsqsm_debug 1; rs_score_debug 1; wr_debug 1; qz_state; rsqco_gun -1;
+rsqco_ck 80; wait 420; closemenu; resurrect;
 rsqco_ck 78; wait 260; closemenu; resurrect;
 rsqco_ck 79; wait 420; closemenu; resurrect;
+rsqco_ck 81; wait 900; closemenu; resurrect;
+rsqco_ck 82; wait 900; closemenu; resurrect;
 rsqco_ck 73; wait 420; closemenu; resurrect;
 rsqco_ck 74; wait 700; closemenu; resurrect;
+rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160; qz_state; +wr_wheel; wait 3; -wr_wheel; wait 40;
 rsqco_ck 0; wait 20; quit

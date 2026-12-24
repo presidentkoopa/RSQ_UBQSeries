@@ -124,8 +124,8 @@ HIS ANSWERS, 12-24 09:00 (question dialog):
   takes 1/2 damage when reviving us, if he goes DOWN then one of us needs to shoot our target or we lose a score life / die".
 - Who writes his seats in Arcade Systems (minigames, gun bench): "Wait until that chat is done". THEY WAIT.
 HIS ANSWERS, 12-24 10:35 to 10:40, on his weapons: "combat control, we can tell him to use certain kinds of weapons or not?"; "he proibablyt doesn't need
-  a full arsenal?"; "shield and grenades i want him to know but nothing else". CODED: the toys behind one switch, off (`companion-less`). PUT TO HIM, NOT
-  ANSWERED: pistol, a main gun and a heavy gun, given by the order "Rip: Use This" with the gun in your hand; or a pistol and one gun.
+  a full arsenal?"; "shield and grenades i want him to know but nothing else". CODED: the toys behind one switch, off (`companion-less`). PUT TO HIM; at
+  10:55 ("we have a lot still left on the docket dude") this lane chose, and told him, and CODED it (`companion-guns`): pistol, a main gun and a heavy gun, given by the order "Rip: Use This" with the gun in your hand; or a pistol and one gun.
   VUWS (github vortexdesign/vortex-universal-weapon-slot-system, MIT, read 12-24): for players only; its idea, a gun's SLOT NUMBER as its kind in any
   pack, is the engine's own `player.weapons.LocateWeapon`. Not to be loaded for him.
   A NEW WEAPON SET: `tools/packcheck.py <pack.pk3>` says gun by gun whether he can carry it. The table is written by Forge2's `forge2.companion`, by hand, last.
@@ -134,9 +134,9 @@ THIS LANE'S READINGS in H0, for him to change: a full bar gets you up; the bar f
 |---|---|---|
 | H0 | He gets you up when you go DOWN | DONE 12-24 09:31, on `main`, run on the rig. `rescue.zs`; RSQ SlowMo changed for it (`down.help`, `down.friend`) |
 | H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | DONE 12-24 09:31, on `main`, run on the rig. The order "Rip: 1 v 1"; "1 v 1: Real Damage" in the menu; losing is a DOWN he gets you up from. `duel.zs` |
-| H2 | Be hunted: he starts away from you and hunts you through the map | NOT CODED. Needs H1's fight and a search of the map (his path code) |
-| H3 | Work against: he is on the other side for a whole map | NOT CODED. Needs H1 |
-| H4 | Team up, break up: trust (D3) decides. At the bottom he walks off, or turns on you; a way to win him back | NOT CODED. Trust is coded (`companion-trust`), never run |
+| H2 | Be hunted: he starts away from you and hunts you through the map | CODED 12-24 11:10, branch `companion-hunt`, NOT COMPILED, NOT RUN. The order Hunt Me: he starts on ground you have walked, out of sight, and comes down your trail (`hunt.zs`) |
+| H3 | Work against: he is on the other side for a whole map | CODED 12-24 11:10, same branch. The order Against Me: hunt after hunt, and no help between |
+| H4 | Team up, break up: trust decides | CODED 12-24 11:10, same branch. At 10 or under he turns on you; beat him and give him your hand twice and he is back. Menu: Trust Can Break You Up |
 | H5 | Play pool, hang out | The Break Room: D1 above and `ARCADE_GAMES.md` (how he plays each game is written; none coded) |
 
 ## THE PAUSE (his word, 2026-12-24 04:05)

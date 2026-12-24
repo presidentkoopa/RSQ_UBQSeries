@@ -1,8 +1,10 @@
-# OWED, 2026-12-24 10:55: ONE LAUNCH, branch `companion-less` (it holds `companion-mark-blast`). WAITS FOR HIS WORD ("after we duiscuyss this", 10:40)
+# OWED, 2026-12-24 11:10: LAUNCHES FOR `companion-hunt`, WHICH HOLDS EVERYTHING NOT YET ON `main`. WAITS FOR HIS WORD
 
-`room.sh <name> short`: 78 his green mark and his blast; 79 both DOWN, two marks; 73 and 74 again with RSQ Score loaded. On `companion-less`: All His Toys off
-(no whip, saber, saw throw, hook kick, uppercut, gadgets); any pack's own missile is held as if it explodes unless its table says `burst 0`.
-Scenes 34 to 38, 53, 65, 66 and the blade and whip ones need `rsqco_toys 1` first.
+On it: `companion-mark-blast` (his green mark, his revive blast, RSQ Score's `revivefire.friend`), `companion-less` (shield and grenades only; any pack's own missile is
+taken for an explosive), `companion-guns` (three guns, Use This), `companion-hunt` (hunted, against, break up, team up). NONE OF IT COMPILED.
+`room.sh <name> short`: 80, 78, 79, 81, 82, 73, 74, 59. The old scenes of his whip, saber, saw, hook kick, uppercut and gadgets need `rsqco_toys 1` first, and those that
+expect "every gun you carry" need `rsqco_guns 2`.
+NOT IN IT: a hunt on a real map; Against across a change of map; a saved game in a hunt.
 
 # TWO LAUNCHES, 2026-12-24 09:26 to 09:31 (his word: "yes'"). BOTH USED. ALL OF IT IS ON `main` AND IN `pk3/`. NOTHING IS OWED
 
