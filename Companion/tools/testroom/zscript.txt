@@ -354,7 +354,7 @@ class RSQCO_Room : EventHandler
 		if (scene == 67)
 		{
 			if (k == 5) { m.SetOrigin((0, -562, 0), false); m.post = m.pos; m.staying = true; base0 = m.nShoulder; base1 = m.nShots;
-				Console.Printf("ROOM 67 in your left hand: %s", pmo.player.OffhandWeapon != null ? pmo.player.OffhandWeapon.GetClassName() .. "" : "nothing"); pmo.player.OffhandWeapon = null; }
+				Console.Printf("ROOM 67 in your left hand: %s", pmo.player.OffhandWeapon != null ? pmo.player.OffhandWeapon.GetClassName() .. "" : "nothing"); }
 			if (k == 60) { ma = ck.Put("Demon", (0, -100, 0), m, 4000, true); }
 			if (k > 5 && k % 15 == 0) Console.Printf("ROOM 67 tic %d: held %d, times %d; your left hand %d %d %d, his shoulder height %d, he is at %d %d; shots %d", k, m.shoOn, m.nShoulder - base0, pmo.OffhandPos.x, pmo.OffhandPos.y, pmo.OffhandPos.z, m.pos.z + m.height * 0.82, m.pos.x, m.pos.y, m.nShots - base1);
 		}
