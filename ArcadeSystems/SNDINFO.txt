@@ -19,7 +19,7 @@ rsqas/ballfound   DSGETPOW
 rsqas/stoneslap   DSPUNCH
 rsqas/stonebuy    DSGETPOW
 rsqas/stoneno     DSNOWAY
-// the passwords (keyroom.zs, pass.zs): the owner's own three, 2026-12-24 16:28
+// the passwords (keyroom.zs, pass.zs), and since 16:49 every menu page of ours: the owner's own three, 2026-12-24 16:28
 rsqas/pass_select "sounds/rsqas/password/select.ogg"
 rsqas/pass_move1  "sounds/rsqas/password/move1.ogg"
 rsqas/pass_move2  "sounds/rsqas/password/move2.ogg"

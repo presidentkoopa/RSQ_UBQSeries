@@ -153,7 +153,7 @@ class RSQAS_MainMenu : ListMenu
 		Menu.SetMenu(page);
 	}
 	// a press on one of the demo's pages: back to the menu
-	bool Wake() { MenuSound("menu/clear"); Close(); return true; }
+	bool Wake() { MenuSound("rsqas/pass_move2"); Close(); return true; }
 
 	override bool OnUIEvent(UIEvent ev)
 	{
@@ -202,7 +202,7 @@ class RSQAS_MainMenu : ListMenu
 			sel = (sel + d + n) % n;
 			if (live[sel]) break;
 		}
-		MenuSound("menu/cursor");
+		MenuSound("rsqas/pass_move1");
 	}
 
 	override bool MenuEvent(int mkey, bool fromcontroller)
@@ -218,7 +218,7 @@ class RSQAS_MainMenu : ListMenu
 		if (mkey == MKEY_Down) { Step(1); return true; }
 		if (mkey == MKEY_Enter)
 		{
-			MenuSound("menu/choose");
+			MenuSound("rsqas/pass_select");
 			int k = kind[sel];
 			if (k == R_START) Menu.SetMenu('PlayerclassMenu');
 			else if (k == R_TRAIN) Straight(trainEp);
@@ -468,14 +468,14 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		if (mkey == MKEY_Up || mkey == MKEY_Down) { Step(mkey == MKEY_Up ? -1 : 1); return true; }
 		if (mkey == MKEY_Enter)
 		{
-			MenuSound("menu/choose");
+			MenuSound("rsqas/pass_select");
 			mDesc.mSelectedItem = item[sel];
 			// the first time on a route: his three letters first (pass.zs)
 			if (label[sel] ~== "ARCADE ROUTE" && RSQAS_Pass.Signed() == "") { Menu.SetMenu('RSQAS_Name'); return true; }
 			mDesc.mItems[item[sel]].Activate();
 			return true;
 		}
-		if (mkey == MKEY_Back) { MenuSound("menu/backup"); Close(); return true; }
+		if (mkey == MKEY_Back) { MenuSound("rsqas/pass_move2"); Close(); return true; }
 		return true;
 	}
 	// the thin letters at any size
@@ -573,7 +573,7 @@ class RSQAS_RankMenu : RSQAS_MainMenu
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
 		if (demo) return Wake();
-		if (mkey == MKEY_Enter || mkey == MKEY_Back) { MenuSound("menu/clear"); Close(); return true; }
+		if (mkey == MKEY_Enter || mkey == MKEY_Back) { MenuSound("rsqas/pass_move2"); Close(); return true; }
 		return true;
 	}
 

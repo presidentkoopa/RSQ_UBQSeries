@@ -391,13 +391,13 @@ class RSQAS_GameOver play
 			if (dir == 1) letters[cursor] = Turn(letters[cursor], 1);
 			else if (dir == 2) letters[cursor] = Turn(letters[cursor], -1);
 			else cursor = clamp(cursor + (dir == 3 ? 1 : -1), 0, 2);
-			if (p.mo) p.mo.A_StartSound("menu/cursor", CHAN_AUTO, CHANF_UI);
+			if (p.mo) p.mo.A_StartSound("rsqas/pass_move1", CHAN_AUTO, CHANF_UI);
 			Spell();
 		}
 		if (fresh & (BT_ATTACK | BT_OFFHANDATTACK | BT_USE))
 		{
 			idle = 0;
-			if (p.mo) p.mo.A_StartSound("menu/choose", CHAN_AUTO, CHANF_UI);
+			if (p.mo) p.mo.A_StartSound("rsqas/pass_select", CHAN_AUTO, CHANF_UI);
 			if (cursor < 2) { cursor++; Spell(); } else Sign();
 		}
 		if (idle > PATIENCE) Sign();

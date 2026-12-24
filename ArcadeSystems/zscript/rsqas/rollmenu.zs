@@ -78,7 +78,7 @@ class RSQAS_RollMenu : RSQAS_MainMenu
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
 		if (demo) return Wake();
-		if (mkey == MKEY_Enter || mkey == MKEY_Back) { MenuSound("menu/clear"); Close(); }
+		if (mkey == MKEY_Enter || mkey == MKEY_Back) { MenuSound("rsqas/pass_move2"); Close(); }
 		return true;
 	}
 

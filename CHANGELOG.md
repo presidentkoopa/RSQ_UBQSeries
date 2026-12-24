@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Arcade Systems: the owner's sounds on every arcade menu; the staff roll (compiled, not worn)
+
+- **The arcade's menus play the owner's move1, move2 and select.** They were Doom's own beeps. The episode, difficulty and load screens are the engine's and keep Doom's.
+- **Staff roll:** Ermac has one row, ShieldSaw, HUD, VR models and infinite community contributions.
+
 ## 2026-12-24 RSQ Arcade Systems: real sounds only, the map outlines, no more Corruption Cards question (one run with Corruption Cards, not worn)
 
 - **No generated audio.** Every sound of the room is a cut of a real recording now. The crane's tune and the far off cabinets were made up: gone.

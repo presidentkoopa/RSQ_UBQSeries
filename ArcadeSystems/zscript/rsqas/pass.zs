@@ -256,7 +256,7 @@ class RSQAS_KeyMenu : RSQAS_MainMenu
 	{
 		int n = keys.Length();
 		if (mkey == MKEY_Enter) { Press(); return true; }
-		if (mkey == MKEY_Back) { if (typed.Length()) Rub(); else { MenuSound("menu/clear"); Close(); } return true; }
+		if (mkey == MKEY_Back) { if (typed.Length()) Rub(); else { MenuSound("rsqas/pass_move2"); Close(); } return true; }
 		if (mkey != MKEY_Up && mkey != MKEY_Down && mkey != MKEY_Left && mkey != MKEY_Right) return true;
 		MenuSound("rsqas/pass_move1");
 		if (sel1 < 0) { if (mkey == MKEY_Down || mkey == MKEY_Left) sel1 = cols - 1; return true; }
@@ -429,7 +429,7 @@ class RSQAS_PassShot : OptionMenu
 	{
 		if (mkey == MKEY_Enter) { took = 0; return mDesc.mItems[0].Activate(); }         // (the engine asks first, yes or no: its own rule for a command like this)
 		if (mkey == MKEY_MBYes) { took = 1; return Super.MenuEvent(mkey, fromcontroller); }
-		if (mkey == MKEY_Back) { MenuSound("menu/clear"); Close(); }
+		if (mkey == MKEY_Back) { MenuSound("rsqas/pass_move2"); Close(); }
 		return true;
 	}
 	override bool MouseEvent(int type, int x, int y) { return true; }
