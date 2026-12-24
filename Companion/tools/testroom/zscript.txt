@@ -199,6 +199,10 @@ class RSQCO_Room : EventHandler
 			if (scene >= 72 && scene <= 83) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
 			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 83)) && scene != 41)
 			{
+				// (nothing of the scene before is left standing: a hunt, a break up, or you out of your place)
+				ck.eye = (0, -600, 0);
+				m.DuelOver("the test"); m.against = false; m.broken = false; m.downByHim = false;
+				if (m.trRead && m.trust < RSQCO_Marine.TR_START) m.trust = RSQCO_Marine.TR_START;
 				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66 || scene == 69 || scene == 70 || scene >= 72;
 				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
 				m.hurtTic = 0;
@@ -541,10 +545,11 @@ class RSQCO_Room : EventHandler
 				pmo.A_SetHealth(100); m.health = 100;
 				m.SetOrigin(ck.Spot(60, -40), false); m.staying = true; m.post = m.pos; m.sent = false;
 				ma = ck.Put("ZombieMan", ck.Spot(-110, -140), m, 5000, true);
-				mb = ck.Put("ZombieMan", scene == 78 ? ck.Spot(150, -60) : ck.Spot(110, -170), scene == 78 ? Actor(m) : Actor(pmo), scene == 78 ? 300 : 5000, true);
+				mb = ck.Put("ZombieMan", scene == 78 ? ck.Spot(150, -60) : ck.Spot(110, -170), scene == 78 ? Actor(m) : Actor(pmo), scene == 78 ? 200 : 5000, true);      // (200: the blast alone does about 260 to it there)
 				if (scene == 78) mc = ck.Put("ZombieMan", ck.Spot(-140, -420), m, 300, true);
 				base0 = m.nBlast;
 			}
+			if (scene == 78 && k < 90) pmo.A_SetHealth(100);        // (they shoot at you while he is DOWN: you are not to go down in this one)
 			if (k == 20 && ma != null) m.DamageMobj(ma, ma, 900, 'None');
 			if (scene == 79 && k == 24 && mb != null) pmo.DamageMobj(mb, mb, 999, 'None');
 			if (k == (scene == 78 ? 90 : 100) && ma != null)
@@ -574,7 +579,7 @@ class RSQCO_Room : EventHandler
 					if (at != null) { pmo.GiveInventory(at, 100); m.GiveInventory(at, 100); }
 				}
 				ma = ck.Put("ZombieMan", ck.Spot(-60, -500), m, 90000, true);
-				if (ma != null) ma.health = 20;
+				if (ma != null) { ma.health = 20; ma.bBuddha = true; }      // (weak, and it does not die: his shotgun would have it before the first order)
 				Console.Printf("ROOM 80 you carry %d of the table's guns", m.owned.Size());
 			}
 			if (k == 60) Hand(m, pmo, 1);
@@ -582,6 +587,7 @@ class RSQCO_Room : EventHandler
 			if (k == 190) { if (ma != null) ma.Destroy(); ma = ck.Put("BaronOfHell", ck.Spot(-60, -640), m, 90000, true); }
 			if (k == 300) Hand(m, pmo, 2);
 			if (ma != null && k < 190) ma.health = 20;
+			if (!m.isDown) m.health = 100;          // (the baron is not to put him down)
 			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 80 tic %d: his main [%s], his heavy [%s]; in his hands %s, swaps %d, shots %d; he fights %s, %d off", k, m.loMain, m.loHeavy, gun, m.nSwap, m.nShots,
 				m.foe != null ? m.foe.GetClassName() .. "" : "nothing", m.foe != null ? m.Distance2D(m.foe) : 0);
 		}
@@ -597,6 +603,7 @@ class RSQCO_Room : EventHandler
 			{
 				walkAt = 0; pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false; m.loMain = ""; m.loHeavy = "";
 				pmo.SetOrigin((WX[0], WY[0], 0), false);
+				ck.eye = pmo.pos;               // (tools/checktest puts you back on ck.eye every tic of every scene: it walks with you, or you never leave the stage)
 				base0 = m.nHunt; base1 = m.nBreak; base2 = m.nTeam; seenFly = 0; seenSeek = 0;
 			}
 			if (k > 3 && walkAt < 7)
@@ -605,6 +612,7 @@ class RSQCO_Room : EventHandler
 				double far = d.Length();
 				if (far < 14.0) walkAt++;
 				else pmo.SetOrigin((pmo.pos.xy + d / far * 12.0, pmo.floorz), true);
+				ck.eye = pmo.pos;
 				if (walkAt == 7)
 				{
 					pmo.angle = 90;
