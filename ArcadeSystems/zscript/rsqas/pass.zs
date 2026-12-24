@@ -86,7 +86,15 @@ class RSQAS_PassMenu : RSQAS_MainMenu
 		boot = false;
 		mine = RSQAS_Pass.Make(RSQAS_Run.Load());
 	}
-	override void Ticker() { Super.Ticker(); if (no > 0) no--; }
+	override void Ticker()
+	{
+		Super.Ticker();
+		if (no > 0) no--;
+		// ROUTE-7, SCREENS-3 (code read 2026-12-24): only the page in front is ticked. This one in front again means the skill question was left: the password
+		// is not on its way to the room any more (it stayed armed, and replaced the next route that came into the room)
+		let cv = CVar.FindCVar("rsqas_pass");
+		if (cv && cv.GetString() != "") cv.SetString("");
+	}
 
 	override bool MenuEvent(int mkey, bool fromcontroller)
 	{
