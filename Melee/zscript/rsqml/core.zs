@@ -35,9 +35,6 @@ class RSQML play
 		// REAL MELEE (rsqml_on, owner 2026-12-15: one switch, "there is only one" set of hands): off, every move's row
 		// reads off, so nothing of Melee's acts and a held move ends where its own row would end it
 		if (IsMove(n) && !On()) return 0;
-		// ONE HADOUKEN ROW (owner 2026-12-15, "we have this twice now?"): the front page's Hadouken is the swat; sending
-		// a shot back at its shooter (rsqml_hadouken, Test and Debug) needs it on too
-		if (n == "rsqml_hadouken" && RSQML.MV((rsqml_swat ? 1 : 0)) == 0) return 0;
 		return v;
 	}
 	static clearscope bool On() {  return (rsqml_on ? 1 : 0) != 0; }
@@ -45,9 +42,9 @@ class RSQML play
 	static clearscope bool IsMove(Name n)
 	{
 		static const Name MOVES[] = {
-			"rsqml_swat", "rsqml_bullets", "rsqml_hadouken", "rsqml_barrel_launch", "rsqml_barrel_point",
+			"rsqml_barrel_launch", "rsqml_barrel_point",
 			"rsqml_barrel_anyblow", "rsqml_barrel_slowmo", "rsqml_door", "rsqml_shove", "rsqml_headlock",
-			"rsqml_headlock_shield", "rsqml_guard", "rsqml_guard_start", "rsqml_wallsplat", "rsqml_heavyhands", "rsqml_dempsey",
+			"rsqml_wallsplat", "rsqml_heavyhands", "rsqml_dempsey",
 			"rsqml_groundpound", "rsqml_clearout", "rsqml_slappers", "rsqml_punch_use",
 			"rsqml_palm_switch"
 		};
@@ -190,7 +187,7 @@ class RSQML play
 	// loaded, else the same thing done here.
 	static void Stagger(Actor mo, int tics)
 	{
-		if (!mo || mo.health <= 0 || tics <= 0) return;
+		if (!mo || mo.health <= 0 || tics <= 0 || mo.bBoss) return;
 		let gb = GBAny();
 		if (gb && gb.GetInt("stagger", "", tics, 0, mo) == 1) return;
 		if (!mo.bIsMonster) return;
@@ -245,6 +242,21 @@ class RSQML play
 		return false;
 	}
 
+	// the first moves of its attack: in vanilla Doom an imp's arm going back, a baron's, a revenant's
+	static bool WindingUp(Actor mo)
+	{
+		if (!mo || !mo.CurState) return false;
+		for (int k = 0; k < 2; k++)
+		{
+			State s = k ? mo.FindState("Melee") : mo.FindState("Missile");
+			for (int i = 0; s && i < 2; i++, s = s.NextState) if (s == mo.CurState) return true;
+		}
+		return false;
+	}
+
+	// a line that ends the level: only a real press of Use does that (2026-12-24: a punch or a palm near the exit ended it)
+	static bool EndsLevel(Line l) { return l && (l.special == 243 || l.special == 244 || l.special == 74 || l.special == 75); }
+
 	static bool HasSound(String n) { Sound s = n; return int(s) > 0; }
 
 	// WHAT THE BODY SAYS OF A HAND IT KNOWS (2026-12-24, the owner: "bake melee into the avatar"): RSQ Avatar, asked by name. A weapon set that draws hands
@@ -277,7 +289,7 @@ class RSQML play
 	const LINE_MASK = SPAC_Use | SPAC_UseThrough | SPAC_Push | SPAC_Impact;
 	static int LineUseType(Line l)
 	{
-		if (!l || !l.special) return 0;
+		if (!l || !l.special || EndsLevel(l)) return 0;
 		if (l.activation & SPAC_Use) return SPAC_Use;
 		if (l.activation & SPAC_UseThrough) return SPAC_UseThrough;
 		if (l.activation & SPAC_Push) return SPAC_Push;
@@ -443,8 +455,8 @@ class RSQML_Sim : StaticEventHandler
 
 	// THE MENU'S GUN BONSAI VR GATING (RSQML_Service GetIntUI "menu.locked", service.zs): the console player's levels of
 	// the gated rows' upgrades, asked of Gun Bonsai VR once a second here in play (ui code cannot ask it). -1: not asked.
-	//   0 Guard (the player's), 1 WallSplat, 2 GroundPound, 3 ClearOut (the better glove), 4 HumanShield (the off glove)
-	transient int menuLv[5];
+	//   0 WallSplat, 1 GroundPound, 2 ClearOut (the better glove)
+	transient int menuLv[3];
 	transient int menuTic;
 	override void WorldTick()
 	{
@@ -452,14 +464,12 @@ class RSQML_Sim : StaticEventHandler
 		menuTic = max(level.maptime, 1);
 		let gb = RSQML.GB();
 		let mo = players[consoleplayer].mo;
-		if (!gb || !mo) { for (int i = 0; i < 5; i++) menuLv[i] = -1; return; }
+		if (!gb || !mo) { for (int i = 0; i < 3; i++) menuLv[i] = -1; return; }
 		let gm = Weapon(mo.FindInventory("RSQ_Glove"));
 		let go = Weapon(mo.FindInventory("RSQ_GloveOff"));
-		menuLv[0] = gb.GetInt("plevel", "Guard", 0, 0, mo);
 		static const String GL[] = { "WallSplat", "GroundPound", "ClearOut" };
 		for (int i = 0; i < 3; i++)
-			menuLv[1 + i] = max(gm ? gb.GetInt("level", GL[i], 0, 0, gm) : 0, go ? gb.GetInt("level", GL[i], 0, 0, go) : 0);
-		menuLv[4] = go ? gb.GetInt("level", "HumanShield", 0, 0, go) : 0;
+			menuLv[i] = max(gm ? gb.GetInt("level", GL[i], 0, 0, gm) : 0, go ? gb.GetInt("level", GL[i], 0, 0, go) : 0);
 	}
 }
 

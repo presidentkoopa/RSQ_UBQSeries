@@ -430,7 +430,7 @@ class SSQ_Handler : EventHandler
 			let p = players[i];
 			if (p.playerstate != PST_LIVE || p.mo.health <= 0) continue;
 			mTrigWas[i] = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
-			mLockWas[i] = (p.cmd.buttons & BT_OFFHANDATTACK) != 0;
+			mLockWas[i] = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
 		}
 	}
 	void GoAway()
@@ -885,7 +885,8 @@ class SSQ_Handler : EventHandler
 		// hand's throw button (or Use), along the off hand's line.
 		// 2026-11-27 17:00 (owner): the OFF hand's trigger held rings targets, nearest the OFF hand's line (the saw's own
 		// hand, mPose). Main fire no longer rings anything: it is the main gun's alone.
-		bool aiming = (p.cmd.buttons & BT_OFFHANDATTACK) != 0;
+		// (2026-12-24: by either name it comes under, as the rev and the throw read it. RSQ Controls sends the left trigger as alt fire: the saw revved and nothing was ringed)
+		bool aiming = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
 		mMainFrom[i] = pose.pos[0];
 		mMainAim[i] = pose.F;
 		// let go of the lock: the rings stay ssq_keep_marks tics (5 s), long enough to rev and throw

@@ -72,6 +72,8 @@ class RSQAV_WristSource play
 	virtual void Landed(PlayerInfo p, int role, Actor who) { }
 	// the picture HeldHand names, with the two hand signs too (tools/signs.py: poses 8 and 9 of the hand): the frame of the first of them, or -1: it has none
 	virtual int SignHand(PlayerInfo p) { return -1; }
+	// the first body's hand in the colours this set has it in, a picture of models/rsqav without its .png (what holds the ShieldSaw): "" as that body wears it
+	virtual String HandSkin(PlayerInfo p) { return ""; }
 }
 
 class RSQAV_Handler : EventHandler
@@ -519,6 +521,7 @@ class RSQAV_Handler : EventHandler
 		int k = which * 3;
 		return (pmo.pos.x + fromFrame[k].GetFloat(), pmo.pos.y + fromFrame[k + 1].GetFloat(), pmo.player.viewz + fromFrame[k + 2].GetFloat());
 	}
+	transient int shHand; transient Weapon shOn; transient String shIs;      // the hand on the ShieldSaw: 1 it is ours, -1 not; whose it was last, and its colours
 	transient int srcWas0, srcWas1;                 // rsqav_debug: what the sets' wrist sources last said for the gun hand and the other hand
 	transient Map<Name, int> gunLine;        // class name + ":0" or ":1" -> index into gunWrist
 	transient Array<double> gunWrist;        // x, y, z a line
@@ -1223,6 +1226,19 @@ class RSQAV_Handler : EventHandler
 			{
 				let q = parts[k ? pFArm : pUArm];                        // (a steadied gun's arm wears its piece's picture)
 				if (q != null) RSQAV_Skins.Piece(q, body, GeLevel(sd), armored, shine, lay && own, lkArm[role * 2 + k]);
+			}
+
+			// THE HAND ON THE SHIELDSAW, where the pack has the shield baked in (tools/shield_in.py: slot 2 of its models is this body's hand): in the colours of the other one
+			if (role == 1 && hw != null && hw.GetClassName() == /*keep*/'SSQ_ShieldSaw')
+			{
+				if (shHand == 0) shHand = Wads.CheckNumForFullName("models/rsqav/held_shield.md3") >= 0 ? 1 : -1;
+				if (shHand > 0)
+				{
+					String sk = "";
+					for (int k = 0; k < wristSrc.Size() && sk == ""; k++) if (wristSrc[k] != null) sk = wristSrc[k].HandSkin(p);
+					if (sk == "") sk = RSQAV_Own.Skin(armored);
+					if (shOn != hw || !(shIs == sk)) { shOn = hw; shIs = sk; hw.A_ChangeModel('None', 0, "", 'None', 2, "models/rsqav/", Name(sk .. ".png")); }
+				}
 			}
 
 			// the hand it draws, where that has a picture of its own that can shine

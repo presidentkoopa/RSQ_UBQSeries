@@ -326,7 +326,8 @@ extend class RSQAV_Handler
 		// drawn in: the grip of a gun no further ahead than its stock is long, on its own side, between the chin and the ribs (the weapon set's own box: gun.zs HowHeld)
 		Vector3 h = GeFace(role);
 		double own = h.y * sign, m = geTuck[role] > 0.5 ? 4.0 : 0.0;
-		bool on = !geBare[role] && geReal[role] && GeOn(GE_TUCK) && h.x > -2 - m && h.x < 34 + m && own > -4 - m && own < 28 + m && h.z > -34 - m && h.z < -4 + m;
+		let tw = role ? players[consoleplayer].OffhandWeapon : null;
+		bool on = !geBare[role] && !(tw && tw.GetClassName() == /*keep*/'SSQ_ShieldSaw') && geReal[role] && GeOn(GE_TUCK) && h.x > -2 - m && h.x < 34 + m && own > -4 - m && own < 28 + m && h.z > -34 - m && h.z < -4 + m;
 		geTuck[role] = clamp(geTuck[role] + (on ? 0.15 : -0.15), 0.0, 1.0);
 		return geTuck[role];
 	}

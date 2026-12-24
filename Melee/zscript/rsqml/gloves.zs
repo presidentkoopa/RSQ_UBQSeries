@@ -584,12 +584,6 @@ class RSQML_Gloves : StaticEventHandler
 
 	override void WorldTick()
 	{
-		// the missile list: what has burst or been destroyed goes (a few a tic at most)
-		if ((level.maptime & 7) == 0)
-		{
-			for (int i = missiles.Size() - 1; i >= 0; i--) if (!missiles[i] || !missiles[i].bMissile) missiles.Delete(i);
-			for (int i = returned.Size() - 1; i >= 0; i--) if (!returned[i] || !returned[i].bMissile) { returned.Delete(i); returnedMult.Delete(i); retHand.Delete(i); }
-		}
 		let hl = RSQML_Headlock.Get();
 		SendPaint();   // 2026-11-27: this machine's hands' aim, for the painted barrel target
 		for (int pn = 0; pn < MAXPLAYERS; pn++)
@@ -691,22 +685,8 @@ class RSQML_Gloves : StaticEventHandler
 		bool dbg = RSQML.Debug() > 0;
 		if (dbg) Console.Printf("RSQML punch %s t%d %.2f m/s armed %d approach %.2f m in %d", h ? "L" : "R", now, mps, st.armed, st.approach, st.approachTics);
 
-		// HADOUKEN (pick 53, was Return Fire; Gun Bonsai VR's upgrade class RSQ_Upgrade_ReturnFire): a glove moving at
-		// punch speed knocks back an enemy missile it meets. With Gun Bonsai VR: once that glove has learned it. Without:
-		// the Hadouken row (rsqml_hadouken, off), at level 1. Read on EVERY tic the glove moves that fast, armed or not
-		// (until 2026-11-02 only inside an armed punch's approach: a fist snapped at a fireball rarely starts from rest).
-		if (mps >= minSpeed && missiles.Size() > 0)
-		{
-			int rfLv = RSQML.FistLevel(pmo, g, "ReturnFire", "rsqml_hadouken");
-			if (rfLv > 0) ReturnFire(pmo, g, h, st, rfLv);
-		}
-		// FISTS JUST SMACK AWAY MISSILES (owner 2026-11-27: "i do not have a hand pose for slapping ... can fists just
-		// smack away missiles"): every fist swats, as the open palm did (SWAT_MPS or more, any direction, read on every
-		// tic, the Palm Swat row rsqml_swat), and the swing goes on to punch a body it meets: no
-		// return here. After the Hadouken, so a fist that has it (and is at punch speed) still sends the shot back at its
-		// shooter and the swat takes what is left.
-		if (mps >= SWAT_MPS && missiles.Size() > 0 && RSQML.MV((rsqml_swat ? 1 : 0)) != 0) Swat(pmo, g, h, st);
-
+		// (FISTS LEAVE MISSILES AND BULLETS ALONE, 2026-12-24, the owner: "shield smacks missles": RSQ ShieldSaw's. The swat, the Hadouken and the bullets sent back
+		// were here; any hand that moved at 1.5 m/s knocked away what came within half a metre of it, a hand reaching for a magazine too)
 		if (!st.armed)
 		{
 			if (now - st.lastHit >= rehit && mps < minSpeed * 0.6) st.armed = true;
@@ -955,10 +935,6 @@ class RSQML_Gloves : StaticEventHandler
 		return false;
 	}
 
-	// ---- HADOUKEN (pick 53, was Return Fire) ----------------------------------------------------------------
-	// Missiles are not in the blockmap (a projectile is +NOBLOCKMAP), so a blockmap query never finds them: the
-	// enemy missiles in the level are listed as they spawn (the ShieldSaw keeps the same list for the same reason).
-	Array<Actor> missiles;
 	// ONE EAR FOR THE SERIES (work order item 12, 2026-12-23; RSQ ShieldSaw state.zs has the why). This handler hears every
 	// spawn for its own work, so it hands RSQ ShieldSaw each missile as it spawns (its SSQ_ScoreService "told.missile") and
 	// ShieldSaw's own ear comes off the engine's list. Only while ShieldSaw says its shield is out (service.zs "ssq.awake";
@@ -982,10 +958,6 @@ class RSQML_Gloves : StaticEventHandler
 		}
 		if (ssqSvc) ssqSvc.GetInt("told.missile", "", 0, 0, m);
 	}
-	Array<Actor> returned;      // missiles sent back at their shooters (the Hadouken), and what each hits for
-	Array<double> returnedMult;
-	Array<int> retHand;     // ... and which hand sent it: 0 a punch (Hadouken, a punched bullet; RSQ Score reads it, "returned.by")
-	                        // 3 (11-09): a plain swat (since 2026-11-27 any fist's), knocked ASIDE (not sent back), so RSQ Score can name a kill by it
 	// UPPERCUT KICKS BARRELS (11-09, for RSQ Score's Field Goal): the barrels a player's uppercut kicked, when, and who
 	// (RSQML_Service "barrel.kicked"; a barrel is only a few dozen a map, the list keeps the last 16)
 	Array<Actor> kickedBarrel;
@@ -1012,7 +984,7 @@ class RSQML_Gloves : StaticEventHandler
 	// start over with each level.
 	override void WorldLoaded(WorldEvent e)
 	{
-		missiles.Clear(); returned.Clear(); returnedMult.Clear(); retHand.Clear(); kickedBarrel.Clear(); kickedTic.Clear(); kickedPn.Clear();
+		kickedBarrel.Clear(); kickedTic.Clear(); kickedPn.Clear();
 		for (int i = 0; i < MAXPLAYERS * 2; i++)
 		{
 			paintMo[i] = null; paintSaid[i] = false; paintDown[i] = false; paintPickTic[i] = 0;
@@ -1024,18 +996,8 @@ class RSQML_Gloves : StaticEventHandler
 		for (int i = 0; i < MAXPLAYERS * 3; i++) { histKind[i] = 0; histTic[i] = 0; }
 		for (int i = 0; i < MAXPLAYERS; i++) { chainCount[i] = 0; chainLastTic[i] = -1000; runCount[i] = 0; runTic[i] = -1000; }
 	}
-	override void WorldUnloaded(WorldEvent e) { missiles.Clear(); returned.Clear(); returnedMult.Clear(); retHand.Clear(); kickedBarrel.Clear(); kickedTic.Clear(); kickedPn.Clear(); }
+	override void WorldUnloaded(WorldEvent e) { kickedBarrel.Clear(); kickedTic.Clear(); kickedPn.Clear(); }
 
-	// which hand sent this missile back: 0 a punch, 3 a swat that knocked it aside;
-	// -1 not one of ours (RSQML_Service "returned.by")
-	int ReturnedHow(Actor shot)
-	{
-		int k = returned.Find(shot);
-		return k < returned.Size() ? retHand[k] : -1;
-	}
-	// Only a missile that can hurt: Brutal Doom's fireballs spawn three trail puffs a tic (ImpFireBallTrail1-3, missiles
-	// with the imp as their shooter and no damage), and its gore flies as missiles too. Listing those cost a scan each
-	// and, punched, each played a punch sound of its own.
 	// ONE SPAWN HOOK FOR THE MOD (2026-12-22, design/codereads/Melee.md step 6): this handler, Slappers Only, the shove and
 	// the two-hand moves each heard every object born in the game. Now the engine calls this one, and it passes the object on
 	// in the order the four were called in (MAPINFO: Gloves, Slappers, Shove, TwoHand), each with its own test as before.
@@ -1046,8 +1008,6 @@ class RSQML_Gloves : StaticEventHandler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		let m = e.Thing;
-		// (RSQ SlowMo's slowed bullets, RSQSM_Round, are not missiles to swat)
-		if (m && m.bMissile && m.GetClassName() != 'RSQSM_Round' && !(m.target && m.target.player) && m.GetMissileDamage(0, 1) > 0) missiles.Push(m);
 		// RSQ ShieldSaw is told its missiles while its shield is out (work order item 12; TellShield below)
 		if (ssqAwake && m && m.bMissile) TellShield(m);
 		if (!spLooked)
@@ -1060,253 +1020,6 @@ class RSQML_Gloves : StaticEventHandler
 		if (spSlap) spSlap.Spawned(m);
 		if (spShove) spShove.Spawned(m);
 		if (spTwo) spTwo.Spawned(m);
-	}
-
-	// ---- BULLETS (owner 11-03; the README limit "the swat and the Hadouken see a monster's missiles only"). A bullet is
-	// no actor: P_LineAttack traces, damages and is gone in one call. Stock QZD 17.3 fires WorldHitscanPreFired BEFORE the
-	// trace (the saber's and the shield's blocks use it; p_map.cpp:4718), and returning true cancels the shot outright.
-	// The event names the shooter, its muzzle and its aim; the shot's ray is tested against the glove's path this tic
-	// exactly as a missile's path is (SegSegDist, the Hadouken's reach), and the hand must sit BETWEEN the shooter and
-	// this player (the shield's rule), so a shot passing on its way elsewhere is not ours. Then: a fist at punch speed
-	// with the Hadouken sends it back; any other fist at swat speed knocks it away.
-	// (2026-11-27, owner: "can fists just smack away missiles": the swat was the open palm's; a fist without the Hadouken
-	// let the bullet through.)
-	// "Back" is a round of our own (RSQML_Round, SlowMo's tracer mesh): it flies from the hand at the shooter's middle and
-	// does the shot's damage x the move's multiplier on what it meets, paid to that glove (Claim).
-	// rsqml_bullets (Swat Bullets, on) switches the whole thing; the swat and Hadouken rows and nodes gate
-	// it as they gate missiles.
-	override bool WorldHitscanPreFired(WorldEvent e)
-	{
-		Actor sh = e.Thing;
-		if (!sh || sh.player || e.Damage <= 0 || !sh.bIsMonster || sh.bFriendly) return false;
-		if (RSQML.MV((rsqml_bullets ? 1 : 0)) == 0) return false;
-		double ca = cos(e.AttackPitch);
-		Vector3 dir = (ca * cos(e.AttackAngle), ca * sin(e.AttackAngle), -sin(e.AttackPitch));
-		// the muzzle, by P_LineAttack's own formula (the saber's reading of it): Center() - Floorclip + 8 + sz for a
-		// non-player; LAF_OVERRIDEZ measures from the feet
-		double mz = ((e.AttackLineFlags & LAF_OVERRIDEZ) ? 0.0 : (sh.height * 0.5 - sh.Floorclip + 8.0)) + e.AttackZ;
-		Vector3 from = (sh.pos.xy, sh.pos.z + mz);
-		// 2026-12-12 code read: LAF_ABSPOSITION (RSQ Optimization's Hitscans Become Rounds re-fires with it, on by default)
-		// hands the start as MAP coordinates: forward = x, side = y, AttackZ = z (p_map.cpp P_LineAttack). Read as offsets
-		// the ray sat the floor's height off and no swat ever met it.
-		if (e.AttackLineFlags & LAF_ABSPOSITION) from = (e.AttackOffsetForward, e.AttackOffsetSide, e.AttackZ);
-		double dist = e.AttackDistance > 0 ? e.AttackDistance : 2048.0;
-		Vector3 to = from + dir * dist;
-		double upm = RSQML.UnitsPerMetre();
-		double reach = 0.09 * upm + rsqml_punch_pad + 6.0;
-		double minSpeed = rsqml_punch_min_speed;
-		for (int pn = 0; pn < MAXPLAYERS; pn++)
-		{
-			if (!playeringame[pn] || !players[pn].mo || players[pn].mo == sh) continue;
-			let pmo = players[pn].mo;
-			if (pmo.health <= 0) continue;
-			for (int h = 0; h < 2; h++)
-			{
-				Weapon g; bool fist;
-				[g, fist] = FistIn(pmo, h);
-				if (!fist) continue;
-				let st = HandOf(pn, h);
-				if (!st.prevValid) continue;
-				// the same height correction as a punch's (Swing: v.z x pixel stretch), so a vertical swat reads its true
-				// speed (11-09: it was measured raw, a little slow)
-				Vector3 sv = st.vel;
-				sv.z *= (level.pixelstretch > 0.1 ? level.pixelstretch : 1.2);
-				double mps = sv.Length() / upm;
-				// the Hadouken first, as for a missile (Swing); aside: the plain swat (it was the open palm)
-				int hadoLv = mps >= minSpeed ? RSQML.FistLevel(pmo, g, "ReturnFire", "rsqml_hadouken") : 0;
-				bool aside = hadoLv <= 0;
-				if (aside && (mps < SWAT_MPS || RSQML.MV((rsqml_swat ? 1 : 0)) == 0)) continue;
-				double miss = SegSegDist(st.prevHand, st.hand, from, to);
-				if (miss > reach) continue;
-				Vector3 centre = pmo.pos + (0, 0, pmo.height * 0.5);
-				double along = (st.hand - from) dot dir;
-				if (along < 0 || along > (centre - from).Length() + pmo.radius * 2) continue;
-				bool back = !aside && sh.health > 0;
-				if (back) ReturnBullet(pmo, g, st.hand, sh, e.Damage, RSQML.Num("Hadouken.mult", hadoLv, 0, 1.5));
-				pmo.A_StartSound(aside ? "rsqml/swat" : "rsqml/punch", CHAN_AUTO, CHANF_OVERLAP, 1.0);
-				RSQ_Buzz.Start(pmo, h, aside ? 0.6 : 0.8, aside ? 5 : 6);
-				if (aside) RSQML_Spark.Swat(st.hand); else RSQML_Spark.Hadouken(st.hand);
-				if (back) RSQML.Touch("hadouken", pmo, sh);
-				if (RSQML.Debug() > 0) Console.Printf("RSQML bullet %s: %s's %d-damage shot %s (hand %.1f m/s, %.1f from its path, reach %.1f)",
-					aside ? "swat" : "hadouken", sh.GetClassName(), e.Damage, back ? "sent back" : "knocked away", mps, miss, reach);
-				return true;
-			}
-		}
-		return false;
-	}
-	// THE ROUND SENT BACK (RSQML_Round below; owner 11-03: "if you need to generate a bullet, there might be one in RS
-	// Ballistics" -- SlowMo's tracer mesh, his RS_Ballistics library). A visible round, fast (56 units a tic), from the
-	// hand at the shooter's middle, that does the shot's damage x the move's multiplier on whatever it meets: yours
-	// (target), paid to that glove (Claim), and listed as a returned shot so RSQ Score reads "returned.by" on its kill.
-	private void ReturnBullet(PlayerPawn pmo, Weapon g, Vector3 at, Actor sh, int damage, double mult)
-	{
-		Vector3 aim = level.Vec3Diff(at, sh.pos + (0, 0, sh.height * 0.5));
-		if (aim.Length() < 1.0) return;
-		aim = aim.Unit();
-		let r = RSQML_Round(Actor.Spawn("RSQML_Round", at));
-		if (!r) return;
-		r.target = pmo;
-		r.FriendPlayer = pmo.PlayerNumber() + 1;   // Gun Bonsai counts it as this player's
-		RSQML.Claim(r, g);                         // ... and pays it to that glove
-		r.dmg = max(1, damage);   // the base: the move's multiplier is applied by the returned-shot hook (MultOfReturned), as for a missile
-		r.vel = aim * r.Speed;
-		r.angle = VectorAngle(aim.x, aim.y);
-		r.pitch = -asin(clamp(aim.z, -1.0, 1.0));
-		returned.Push(r); returnedMult.Push(mult); retHand.Push(0);
-	}
-
-	// what a missile sent back hits for (RSQML_Body), 0 when it was not sent back
-	double MultOfReturned(Actor shot)
-	{
-		if (!shot) return 0;
-		int k = returned.Find(shot);
-		return k < returned.Size() ? returnedMult[k] : 0;
-	}
-
-	// SEND A MISSILE BACK AT WHOEVER FIRED IT (the Hadouken; GBOVR_TREES.md 4.1 D). It leaves from
-	// `at` (so it never starts inside you), toward its shooter's middle (or `fallback` if the shooter is gone), at its
-	// speed x speedMult. It is the player's now (it hurts monsters, not you), a homing missile homes on its shooter, it hits
-	// for dmgMult (RSQML_Body), and it is paid to `glove` when there is one (Gun Bonsai VR's claim).
-	void SendBack(PlayerPawn pmo, Actor m, Actor from, Vector3 at, double speedMult, double dmgMult, Weapon glove, Vector3 fallback)
-	{
-		double sp = max(m.Speed, m.vel.Length()) * speedMult;
-		Vector3 dir;
-		if (from && from.health > 0) dir = level.Vec3Diff(at, from.pos + (0, 0, from.height * 0.5));
-		else dir = fallback;
-		if (dir.Length() < 0.001) dir = -m.vel;
-		dir = dir.Unit();
-		Vector3 p = at + dir * (m.radius + 2);
-		m.SetOrigin((p.x, p.y, max(p.z, m.floorz)), true);
-		m.target = pmo;
-		m.tracer = from;
-		m.vel = dir * sp;
-		m.angle = VectorAngle(dir.x, dir.y);
-		m.pitch = -asin(clamp(dir.z, -1.0, 1.0));
-		if (glove) RSQML.Claim(m, glove);
-		returned.Push(m);
-		returnedMult.Push(dmgMult);
-		retHand.Push(0);
-		int k = missiles.Find(m);
-		if (k < missiles.Size()) missiles.Delete(k);
-	}
-
-	// Closest distance between segments p1-q1 and p2-q2 (Ericson, Real-Time Collision Detection 5.1.9).
-	static double SegSegDist(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2)
-	{
-		Vector3 d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2;
-		double a = d1 dot d1, e = d2 dot d2, f = d2 dot r;
-		double s = 0, t = 0;
-		if (a <= 1e-6 && e <= 1e-6) return r.Length();
-		if (a <= 1e-6) t = clamp(f / e, 0.0, 1.0);
-		else
-		{
-			double c = d1 dot r;
-			if (e <= 1e-6) s = clamp(-c / a, 0.0, 1.0);
-			else
-			{
-				double b = d1 dot d2, den = a * e - b * b;
-				s = den > 1e-9 ? clamp((b * f - c * e) / den, 0.0, 1.0) : 0.0;
-				t = (b * s + f) / e;
-				if (t < 0) { t = 0; s = clamp(-c / a, 0.0, 1.0); }
-				else if (t > 1) { t = 1; s = clamp((b - c) / a, 0.0, 1.0); }
-			}
-		}
-		return ((p1 + d1 * s) - (p2 + d2 * t)).Length();
-	}
-
-	// WHERE A MISSILE CAN BE MET. Until 2026-11-02 the glove's path this tic had to come within (glove + missile radius +
-	// 4) of the missile's path from one tic back to one tic ahead. That worked on vanilla Doom (DoomImpBall: drawn where
-	// it is, 10 map units a tic, radius 6) and failed on Brutal Doom (the owner, in his headset; measured on the rig
-	// 2026-11-02): Brutal Doom's imp fires FireBall_ (actors/Enemies/Imps.dec), speed 16, radius 4, whose own sprite is
-	// TNT1 -- what you see is its trail, three puffs a tic (ImpFireBallTrail1-3, actors/MISC/Particles.dec) that are
-	// invisible for their first tic and drawn for their second. So the fireball you see is one to two tics BEHIND the
-	// real one: 16-32 map units (0.5-0.9 m). A fist thrown at the picture met the air where the real one had been, and
-	// the real one, 1.6 x faster and a third thinner, was already at your chest (your body is 16 + 4 units from its
-	// axis; a full punch reaches about 20). Now: the path is taken from LAG tics behind the missile (where you see a
-	// lagging picture) to LEAD tics ahead (a fist that is early), and the reach is the glove plus at least 6 for the
-	// missile plus 6.
-	const HADO_LAG = 2.5;
-	const HADO_LEAD = 2.0;
-
-	// public so a probe can test it without hands (as Deliver)
-	void ReturnFire(PlayerPawn pmo, Weapon g, int h, RSQ_PunchHand st, int lv)
-	{
-		double gr = 0.09 * RSQML.UnitsPerMetre() + rsqml_punch_pad;
-		for (int i = missiles.Size() - 1; i >= 0; i--)
-		{
-			let m = missiles[i];
-			if (!m || !m.bMissile || m.bDestroyed) { missiles.Delete(i); continue; }
-			let from = m.target;
-			// only a monster's own missile (not yours, not another player's, not a flying gib nobody fired)
-			if (!from || from.player || !from.bIsMonster || from.bFriendly) { if (!from || from.player) missiles.Delete(i); continue; }
-			if (m.Distance3D(pmo) > 256) continue;
-			// the missile's path, from where you see it to where it is about to be (event handlers tick before the
-			// thinkers move it), against the glove's path this tic
-			double reach = gr + max(m.radius, 6.0) + 6.0;
-			double miss = SegSegDist(st.prevHand, st.hand, m.pos - m.vel * HADO_LAG, m.pos + m.vel * HADO_LEAD);
-			if (RSQML.Debug() > 1) Console.Printf("RSQML hadouken test: %s %.1f from the glove's path (reach %.1f)", m.GetClassName(), miss, reach);
-			if (miss > reach) continue;
-			// its speed x the upgrade's (Gun Bonsai VR's RSQ_Upgrade_ReturnFire.Speed / .Mult; level 1's +15% and 150%
-			// without it); it leaves from the glove, paid to that glove
-			double sp = RSQML.Num("Hadouken.speed", lv, 0, 1.15);
-			SendBack(pmo, m, from, st.hand, sp, RSQML.Num("Hadouken.mult", lv, 0, 1.5), g, st.vel);
-			RSQML.Touch("hadouken", pmo, from);
-			pmo.A_StartSound("rsqml/punch", CHAN_AUTO, 0, 1.0);
-			RSQ_Buzz.Start(pmo, h, 0.8, 6);
-			RSQML_Spark.Hadouken(st.hand);
-			if (RSQML.Debug() > 0) { String fn = "(gone)"; if (from) fn = from.GetClassName(); Console.Printf("RSQML hadouken: %s back at %s, speed x%.2f (met %.1f from the glove's path)", m.GetClassName(), fn, sp, miss); }
-		}
-		// 11-09: retHand goes with them (it was left behind here, so every entry after a gone one read the wrong hand)
-		for (int i = returned.Size() - 1; i >= 0; i--) if (!returned[i]) { returned.Delete(i); returnedMult.Delete(i); retHand.Delete(i); }
-	}
-
-	// THE SWAT (2026-11-02; since 2026-11-27 every fist's, owner: "can fists just smack away missiles"; "palm" below is the
-	// swinging hand): the hand moving at SWAT_MPS or more meets a monster's missile (the same window as the
-	// Hadouken: from where you see it to where it is about to be) and knocks it aside: it leaves the palm sideways, the
-	// way the palm was moving across its flight (or away from your middle if the palm moved along it), a quarter of its
-	// old way kept so it flies on past you, at its own speed. It is yours now (it hurts what it hits, never you). The
-	// Special spark, stock Doom's revenant slap (DSSKEPCH) and a knock in that hand. Not a Gun Bonsai upgrade: a base
-	// move, with its own row (Palm Swat, on).
-	// Public so a probe can test it without hands (as Deliver).
-	const SWAT_MPS = 1.5;
-	void Swat(PlayerPawn pmo, Weapon g, int h, RSQ_PunchHand st)
-	{
-		double gr = 0.09 * RSQML.UnitsPerMetre() + rsqml_punch_pad;
-		for (int i = missiles.Size() - 1; i >= 0; i--)
-		{
-			let m = missiles[i];
-			if (!m || !m.bMissile || m.bDestroyed) { missiles.Delete(i); continue; }
-			let from = m.target;
-			if (!from || from.player || !from.bIsMonster || from.bFriendly) { if (!from || from.player) missiles.Delete(i); continue; }
-			if (m.Distance3D(pmo) > 256) continue;
-			double reach = gr + max(m.radius, 6.0) + 6.0;
-			double miss = SegSegDist(st.prevHand, st.hand, m.pos - m.vel * HADO_LAG, m.pos + m.vel * HADO_LEAD);
-			if (miss > reach) continue;
-			double sp = max(m.vel.Length(), 1.0);
-			Vector3 inDir = m.vel / sp;
-			Vector3 lat = st.vel - inDir * (st.vel dot inDir);
-			lat.z *= 0.3;
-			if (lat.Length() < 1.0)
-			{
-				Vector2 side = st.hand.xy - pmo.pos.xy;
-				lat = (side.x, side.y, 0);
-			}
-			if (lat.Length() < 0.001) lat = (-inDir.y, inDir.x, 0);
-			Vector3 dir = (lat.Unit() + inDir * 0.25).Unit();
-			Vector3 at = st.hand + dir * (m.radius + 2);
-			m.SetOrigin((at.x, at.y, max(at.z, m.floorz)), true);
-			m.target = pmo;
-			m.vel = dir * sp;
-			m.angle = VectorAngle(dir.x, dir.y);
-			m.pitch = -asin(clamp(dir.z, -1.0, 1.0));
-			missiles.Delete(i);
-			// RSQ Score (11-09, its Swatted row): listed as knocked aside ("returned.by" 3), hitting for its own damage (x1.0)
-			returned.Push(m); returnedMult.Push(1.0); retHand.Push(3);
-			pmo.A_StartSound("rsqml/swat", CHAN_AUTO, CHANF_OVERLAP, 1.0);
-			RSQ_Buzz.Start(pmo, h, 0.6, 5);
-			RSQML_Spark.Swat(st.hand);
-			if (RSQML.Debug() > 0) Console.Printf("RSQML swat: %s knocked aside (%.0f degrees off its way), palm %.1f m/s", m.GetClassName(), acos(clamp(dir dot inDir, -1.0, 1.0)), st.vel.Length() / RSQML.UnitsPerMetre());
-		}
 	}
 
 	// A PUNCH NOBODY SWUNG (RSQML_Service "autopunch"): an empty fist -- the main hand's glove, else the off hand's -- lands
@@ -1395,6 +1108,8 @@ class RSQML_Gloves : StaticEventHandler
 	// the inflictor: with Gun Bonsai VR loaded, Gun Bonsai credits that glove (a weapon naming itself is its own
 	// claim) and its glove upgrades shape the number from what is written here (asked through RSQML_Service).
 	// Public so a probe can land one without a controller.
+	transient Actor counterMo[MAXPLAYERS]; transient int counterTic[MAXPLAYERS];
+	const HEAD_LINE = 0.72; const HEAD_MULT = 1.8; const COUNTER_MULT = 3.0; const COUNTER_FREEZE = 14;
 	void Deliver(PlayerPawn pmo, Weapon g, int h, Actor victim, double avgMps, Vector3 dir, Vector3 at, Vector3 path = (0, 0, 0))
 	{
 		if (!pmo || !victim || victim.health <= 0) return;
@@ -1428,7 +1143,10 @@ class RSQML_Gloves : StaticEventHandler
 		double upFrac = clamp((at.z - victim.pos.z) / max(victim.height, 1.0), 0.0, 1.0);
 		r.lastBody = r.lastKind != PK_UPPER && upFrac < 0.6;
 		r.lastHeight = int(upFrac * 1000);
-		r.lastCounter = RSQML.InAttack(victim) || autoCounter;
+		// A COUNTER (2026-12-24): it is caught as it winds up (core.zs WindingUp: the first moves of its attack, not a chaingunner's whole burst), not held by the collar, and
+		// the same one not twice in a second
+		r.lastCounter = autoCounter || (RSQML.WindingUp(victim) && !(RSQML_Headlock.Get() && RSQML_Headlock.Get().IsHolding(victim)) && !(counterMo[pn] == victim && now - counterTic[pn] < TICRATE && now >= counterTic[pn]));
+		if (r.lastCounter) { counterMo[pn] = victim; counterTic[pn] = now; }
 
 		// ONE-TWO: the other hand, inside half a second, keeps the chain; the same hand or a gap
 		// starts a new one
@@ -1442,6 +1160,10 @@ class RSQML_Gloves : StaticEventHandler
 		// MeleeStrike2 (20) -- parsed from brutal22test6 Melee.dec -- so a glove runs 10 at the
 		// slowest punch that counts to 20 at a full-speed one.
 		int dmg = int(rsqml_punch_damage * (1.0 + r.lastPower));
+		// WHERE AND WHEN COUNT (2026-12-24, his yes to the engine survey's numbers, surveys/01_MELEE.md 4.2 and 4.6): the head, the top 28 % of it, takes 1.8 times; a counter
+		// 3 times, and it stands frozen for 14 tics after (no boss does: below). A jab, a hook and an uppercut in the same place are the same
+		if (autoMult <= 0 && upFrac >= HEAD_LINE) dmg = int(dmg * HEAD_MULT);
+		if (autoMult <= 0 && r.lastCounter) dmg = int(dmg * COUNTER_MULT);
 		let hlk = RSQML_Headlock.Get();
 		// THE HEADLOCK'S THREE-HIT COMBO (owner 2026-11-23; headlock.zs ComboStep): x1, x1.5, x2.5, the third sends it flying
 		int combo = hlk ? hlk.ComboStep(pn, victim) : 0;
@@ -1487,7 +1209,14 @@ class RSQML_Gloves : StaticEventHandler
 			if (r.lastKind == PK_UPPER) Launch(victim, toFoe, r.lastPower, hhLv, pmo, g);
 			else victim.vel += dir * kk;
 		}
-		if (hhLv > 0 && victim && victim.health > 0 && !victim.player)
+		// NO BOSS IS FROZEN, by this, by the hit-stop (sparks.zs) or by a stagger (core.zs) (2026-12-24: a Cyberdemon stood still for quick hands)
+		if (victim && victim.health > 0 && !victim.player && !victim.bBoss && r.lastCounter && autoMult <= 0)
+		{
+			State ouch = victim.FindState("Pain"); if (ouch) victim.SetState(ouch);
+			victim.freezetics = max(victim.freezetics, COUNTER_FREEZE);
+			RSQML_Spark.Dizzy(victim, COUNTER_FREEZE);
+		}
+		else if (hhLv > 0 && victim && victim.health > 0 && !victim.player && !victim.bBoss)
 		{
 			int ft = int(RSQML.Num("HeavyHands.freeze", hhLv, r.lastPower, r.lastPower >= 0.5 ? 4 : 2));
 			victim.freezetics = max(victim.freezetics, ft);
@@ -1553,56 +1282,5 @@ class RSQML_Gloves : StaticEventHandler
 		runCount[e.PlayerNumber] = 0;
 		for (int i = 0; i < 3; i++) { histKind[e.PlayerNumber * 3 + i] = 0; histTic[e.PlayerNumber * 3 + i] = 0; }
 		for (int h = 0; h < 2; h++) HandOf(e.PlayerNumber, h).prevValid = false;
-	}
-}
-
-// THE ROUND SENT BACK (WorldHitscanPreFired above): a monster's bullet, made a thing you can see fly home. SlowMo's
-// RSQSM_Round's shape (its tracer mesh, RS_Ballistics'); it does its damage itself on what it meets (SpecialMissileHit:
-// the engine's own missile rules -- same species, infighting -- are skipped), passes its owner and anything not
-// shootable, and dies on a wall.
-class RSQML_Round : Actor
-{
-	int dmg;
-	Default
-	{
-		Projectile;
-		Radius 2;
-		Height 2;
-		Speed 56;
-		Damage 0;
-		DamageType "Hitscan";
-		RenderStyle "Add";
-		+NOTELEPORT
-		+DONTSPLASH
-		-ACTIVATEPCROSS
-		-ACTIVATEIMPACT
-	}
-	override void BeginPlay()
-	{
-		Super.BeginPlay();
-		A_SetRenderStyle(1.0, STYLE_AddShaded);
-		Scale = (1.25, 1.25);
-	}
-	override int SpecialMissileHit(Actor victim)
-	{
-		if (victim == target) return 1;
-		if (!victim.bSHOOTABLE) return 1;
-		if ((victim.bSPECTRAL && !bSPECTRAL) || (victim.bGHOST && bTHRUGHOST)) return 1;
-		int done = victim.DamageMobj(self, target, dmg, DamageType, DMG_USEANGLE, angle);
-		if (done > 0 && !victim.bNOBLOOD && !victim.bINVULNERABLE && !victim.bDORMANT)
-		{
-			victim.SpawnBlood(pos, angle + 180, done);
-			victim.TraceBleed(done, self);
-		}
-		return 0;
-	}
-	States
-	{
-	Spawn:
-		RMLR A -1 Bright;
-		Stop;
-	Death:
-		TNT1 A 1;
-		Stop;
 	}
 }

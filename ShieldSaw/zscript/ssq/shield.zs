@@ -148,6 +148,31 @@ class SSQ_ShieldSaw : Weapon
 		if (h) SSQ_Guard.HeldTick(PlayerPawn(self), invoker, h.PoseOf(p.mo.PlayerNumber()));
 	}
 
+	// THE HANDS THIS SHIELD PUSHED OUT OF THE OFF HAND, still carried: BD22 VR Reloaded's RSQ_Hands, or the free hand of a set RS Forge made (<set>_FreeHand: Vanilla Doom
+	// VR's VDVR_FreeHand). The engine asks the off hand's weapon where the gun's moving parts and RSQ Avatar's arms go, and only they know (2026-12-24)
+	private ui transient Weapon theirs; private ui int theirsAt; private ui int askedFor;
+	private ui Weapon SetHands()
+	{
+		if (!Owner) return null;
+		if (theirs && theirs.Owner == Owner) return theirs;
+		if (level.time == theirsAt) return null;               // looked for once a tic while there is none
+		theirsAt = level.time; theirs = null;
+		for (let i = Owner.Inv; i; i = i.Inv)
+		{
+			let w = Weapon(i);
+			if (!w || w == self) continue;
+			String n = w.GetClassName();
+			if (n == "RSQ_Hands" || (n.Length() > 9 && n.Mid(n.Length() - 9) == "_FreeHand")) { theirs = w; break; }
+		}
+		return theirs;
+	}
+	// (17.3 asks for the pivot right after the place, and always as layer 0: askedFor is the layer it means)
+	override Vector3 ModifyBobPivotLayer3D(int layer, double ticfrac)
+	{
+		if (askedFor != 0 && theirs && theirs.Owner == Owner) return theirs.ModifyBobPivotLayer3D(askedFor, ticfrac);
+		return Super.ModifyBobPivotLayer3D(layer, ticfrac);
+	}
+
 	// the renderer asks where the layer goes, every frame: add the live sliders. Translation
 	// is in model units (cm) in the controller frame X right, Y up, Z back; rotation X yaw,
 	// Y pitch, Z roll.
@@ -157,19 +182,17 @@ class SSQ_ShieldSaw : Weapon
 		{
 			// NOT OURS: the pack's gun-side hand layers are placed by the hook of ITS hands weapon,
 			// which the shield displaces from the off hand. Forward to it (found by name: no link).
-			if (Owner)
+			let w = SetHands();
+			askedFor = w ? layer : 0;
+			if (w)
 			{
-				Name hn = "RSQ_Hands";	// a variable, so an absent class is a run-time null, not a compile error
-				let w = Weapon(Owner.FindInventory(hn));
-				if (w && w != self)
-				{
-					Vector3 t, r;
-					[t, r] = w.ModifyBobLayer3D(translation, rotation, layer, ticfrac);
-					return t, r;
-				}
+				Vector3 t, r;
+				[t, r] = w.ModifyBobLayer3D(translation, rotation, layer, ticfrac);
+				return t, r;
 			}
 			return translation, rotation;
 		}
+		askedFor = 0;
 		if (consoleplayer < 0) return translation, rotation;
 		let p = players[consoleplayer];
 		translation += (SSQ_Handler.UV(p, 'ssq_held_x', 0), SSQ_Handler.UV(p, 'ssq_held_z', 0), -SSQ_Handler.UV(p, 'ssq_held_y', 0));

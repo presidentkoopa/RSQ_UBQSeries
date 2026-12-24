@@ -226,6 +226,15 @@ class RSQML_TwoHand : StaticEventHandler
 		return POP_VZ * f * clamp(sqrt(300.0 / max(o.mass, 1.0)), 0.55, 1.0);
 	}
 
+	// either hand in a holster of RSQ Tactical Rig's or RSQ Avatar's (every pack's copy is asked, by name)
+	static bool AtHolster(PlayerPawn pmo)
+	{
+		let it = RSQML_Lookup.Find("RSQTR_RigService");
+		Service s;
+		while (s = it.Next()) for (int h = 0; h < 2; h++) if (s.GetInt("rig.region", "", h, 0, pmo) >= 0) return true;
+		return false;
+	}
+
 	void Pound(PlayerPawn pmo, double mps)
 	{
 		// (hands free or full, owner 2026-12-16 09:28: no BothFists here any more; Best reads a hand with a gun too)
@@ -234,6 +243,12 @@ class RSQML_TwoHand : StaticEventHandler
 		{
 			// a grenade in a hand, or one drawn or thrown in the last NADE_QUIET tics: a throw, not a pound
 			if (dbg) Console.Printf("RSQML ground pound: not with a grenade (in hand, or %d tics since one)", NADE_QUIET);
+			return;
+		}
+		// NOT AT A HOLSTER (2026-12-24): two guns dropped to the thighs fast enough were a pound, and in the air it threw you at the floor
+		if (AtHolster(pmo))
+		{
+			if (dbg) Console.Printf("RSQML ground pound: not with a hand at a holster");
 			return;
 		}
 		Weapon g;

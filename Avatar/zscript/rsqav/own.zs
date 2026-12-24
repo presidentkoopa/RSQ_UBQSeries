@@ -68,9 +68,9 @@ class RSQAV_Own play
 	{
 		let o = p.OffhandWeapon;
 		if (o == null || p.FindPSprite(PSP_OFFHANDWEAPON) == null) return false;
-		static const String GUEST[] = { "RSQAV_BD22Arms", "VDVR_AvatarArms", "VDVR_AvatarArms" };
-		static const String HANDS[] = { "RSQ_Hands", "VDVR_FreeHand", "VDVR_Gun" };
-		for (int i = 0; i < 3; i++)
+		static const String GUEST[] = { "RSQAV_BD22Arms", "VDVR_AvatarArms", "VDVR_AvatarArms", "VDVR_AvatarArms" };
+		static const String HANDS[] = { "RSQ_Hands", "VDVR_FreeHand", "VDVR_Gun", "SSQ_ShieldSaw" };      // (the shield hands the question on to the free hand it pushed out: its shield.zs SetHands)
+		for (int i = 0; i < 4; i++)
 		{
 			class<Object> g = GUEST[i];
 			class<Weapon> h = HANDS[i];

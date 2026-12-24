@@ -24,8 +24,6 @@ user int     rsqml_hands_model = 0;
 // (rsqml_bdfists, Brutal Doom Fists, went 2026-12-15: owner, "there is only one" set of hands. Real Melee is the switch.)
 // Palm Swat: a fist swung through a monster's missile knocks it away. (2026-11-27, owner: "can fists just smack away
 // missiles": it was the open palm's, a hand opened by a tap of its fire; there is no open palm now, every fist swats.)
-nosave bool  rsqml_swat = true;
-nosave bool  rsqml_bullets = true;      // a monster's BULLET met by a fist: the swat knocks it away, the Hadouken sends it back (gloves.zs WorldHitscanPreFired)
 // The gloves' punch reader (SuperPunchOut's own defaults: spo_min_speed, spo_full_speed, spo_rehit_tics,
 // spo_uppercut_rise) and reach past the glove's 9 cm radius, in map units.
 nosave float rsqml_punch_min_speed = 2.0;
@@ -52,12 +50,9 @@ user bool    rsqml_barrel_word = true;     // Target Word: BOOM! over the monste
 // ---- THE MOVES THAT ARE GUN BONSAI VR UPGRADES -------------------------------------------------------------------
 // With RSQ Gun Bonsai VR loaded each is earned as its upgrade and these rows do nothing. Without it, each row plays its
 // move at the upgrade's level 1. Off by default (Options).
-nosave bool  rsqml_guard = true;        // both fists up at your face soak a blow from in front
-nosave bool  rsqml_hadouken = true;     // a punch knocks a monster's missile back at its shooter
 nosave bool  rsqml_wallsplat = true;    // a monster punched into a wall slams into it
 nosave bool  rsqml_heavyhands = true;   // a landed punch freezes the monster for a beat and knocks it further
 nosave bool  rsqml_dempsey = true;      // Dempsey: in a run of alternating hooks, each inside 0.6 s of the last, a fist can hit again after 4 tics instead of Punch Rehit's 6 (2026-12-21)
-nosave bool  rsqml_guard_start = false; // with RSQ Gun Bonsai VR: Guard at level 1 before it is learned (owner, 11-02)
 nosave bool  rsqml_groundpound = true;  // both fists swung down together: a shockwave round you (Melee reads both hands itself, gestcopy.zs)
 nosave int   rsqml_pound_fx = 1;      // Pound Effects (owner 2026-12-14): 0 Classic (the thud, the rainbow wave, the dust, the shake), 1 Full (those plus glowing cracks, rocks, a dust wall, sparks: pound.zs)
 nosave bool  rsqml_pound_bounce = true; // Pound Bounce (owner 2026-12-14, "monsters bounce up"): what the Ground Pound hits pops up off the floor (no boss, nothing of mass 1000 or more; twohand.zs Pop)
@@ -101,7 +96,6 @@ user bool    rsqml_headlock = true;          // the off hand's grip holds a livi
 user float   rsqml_headlock_reach = 0.30;    // metres from the palm to its body (Distance Grab's walk-up reach, rsqdg_near_m)
 user float   rsqml_headlock_mass = 400.0;    // the heaviest it can hold (Doom mass: imp 100, demon 400, baron 1000)
 user float   rsqml_headlock_secs = 3.0;      // how long it stays held before it breaks free
-user bool    rsqml_headlock_shield = true;   // HUMAN SHIELD: held as long as the grip is, turned to face away
 user bool    rsqml_headlock_blood = true;    // a held monster punched bleeds more: x1.3, x1.6, then x2.0 (owner 11-01)
 user float   rsqml_headlock_weight = 30.0;   // %: a thrown monster counts as this share of its weight
 user string  rsqml_keys_off = "443 436";     // the off grip's key codes (as RSQ Distance Grab and the Tactical Rig read them)
