@@ -1,3 +1,10 @@
+# ROOM45, 2026-12-24 13:48 (launch 1 of his "three launches max"). NO SCRIPT ERROR
+
+PASS: his Help page in the game; F1 handed over to RSQ Controls' page name; his options with Help in them; 95 (74 to 133 from you, never in your line); MAP29 (furthest 164, no catch-up);
+sabers: he touches you 5 times when you do nothing, you touch him 3 times and he stops 1, both swung twice. 93: roundhouse, side kicks, runs, a kick behind.
+96: HE CALLED THE RETREAT at last, but stood still when you went (339 behind): 56 aside of the way, out of your fire, he counted as off it. MENDED (SgBehind, SgAlong). NOT RUN.
+NOT SEEN: a claw blocked (his arm came up once and the monster was knocked out of it); a saber parry; turning his Help pages (the test pressed keys that do not reach a menu).
+
 # ROOM44, 2026-12-24 13:31. NONE IS LEFT WITHOUT HIS WORD
 
 No script error of ours (500 lines of `gldefs.rstlmodworld` are the FIELD build's own). PASS: 59 the Wheel, his ten orders on the ring; 97; 94 with the FIELD build, "the surfaces show it 1".

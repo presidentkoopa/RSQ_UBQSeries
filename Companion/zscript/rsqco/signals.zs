@@ -673,7 +673,7 @@ extend class RSQCO_Marine
 	// one step along the way toward this far along it: he keeps to where you walked, so he fits. Off it, he goes to it first
 	private Vector3 SgAlong(double along)
 	{
-		if (sgHisOff > 40.0) return (sgX[sgHi], sgY[sgHi], sgZ[sgHi]);
+		if (sgHisOff > 72.0) return (sgX[sgHi], sgY[sgHi], sgZ[sgHi]);
 		return SgPlace(sgLong[sgHi] + clamp(along - sgLong[sgHi], -56.0, 56.0));
 	}
 
@@ -682,7 +682,18 @@ extend class RSQCO_Marine
 	{
 		double along = sgLong[sgPi] - SG_BEHIND;
 		Vector3 g = pos;
-		if (along >= 0) g = SgAlong(along);
+		// (launch room45: 56 aside of the way, out of your fire, he counted as OFF it (SgAlong's 40) and so his goal was the place he stood at: he
+		// stayed 339 behind. What counts is YOU: far off, and nothing between you, he comes straight to his distance from you)
+		Vector2 off = pos.xy - leader.pos.xy;
+		bool toYou = off.Length() > SG_BEHIND + 32.0;
+		if (toYou)
+		{
+			Vector2 near = leader.pos.xy + off.Unit() * SG_BEHIND;
+			Vector3 to = (near, FloorAt(near));
+			if (Walkable(pos, to) && Walkable(to, leader.pos)) g = to; else toYou = false;
+		}
+		if (toYou) { }
+		else if (along >= 0) g = SgAlong(along);
 		else if (foe != null)
 		{
 			// (you have only just gone: on the line from you to them)

@@ -1,0 +1,8 @@
+// TEST ONLY. room.sh <name> all: the last changes first, then the whole old list (console.txt), 2026-12-24
+qzt_walk 0; rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; rsqsm_debug 1; qz_state; rsqco_gun -1;
+// his Help, turned over with the pad's names (the arrow keys are the keyboard's and never reach a menu here)
+openmenu RSQCO_Help; wait 40; rig_key DPadDown; wait 30; rig_key DPadRight; wait 30; rig_key DPadRight; wait 30; rig_key DPadRight; wait 30; rig_key DPadRight; wait 30; closemenu; wait 10;
+rsqco_ck 96; wait 800; closemenu; resurrect;
+// claws: his fists, kicks and gun quiet, so that they reach him
+rsqco_credit 0; rsqco_bash 0; rsqco_melee 0; rsqco_moves2 0; rsqco_blade 0; rsqco_hookkick 0; rsqco_nades 0; rsqco_sawthrow 0; rsqco_n_damage 0.1; rsqco_ck 93; wait 600; closemenu; resurrect;
+rsqco_bash 1; rsqco_melee 1; rsqco_moves2 1; rsqco_blade 1; rsqco_hookkick 1; rsqco_nades 1; rsqco_sawthrow 1; rsqco_n_damage 1.0; rsqco_credit 1; rsqco_ck 0; wait 10;

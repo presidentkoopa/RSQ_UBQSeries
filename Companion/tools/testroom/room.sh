@@ -23,6 +23,7 @@ for f in "${packs[@]}" $B/walker.pk3 $S/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3
 stamp() { sed 's/rsqco_ck \([1-9][0-9]*\);/rsqco_ck \1; qz_state;/g'; }
 if [ "$mode" = compile ]; then script="wait 70; quit"; secs=240; every=999999
 elif [ "$mode" = last ]; then script=$(grep -v '^//' $C/tools/testroom/console_last.txt | tr '\n' ' ' | stamp); secs=1100; every=${EVERY:-5}; more=$B/walker.pk3; packs=("${packs[@]/$S\/RSQ_GlowInTheDark.pk3/$S/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3}")
+elif [ "$mode" = all ]; then script=$(cat $C/tools/testroom/console_new.txt $C/tools/testroom/console.txt | grep -v '^//' | tr '\n' ' ' | stamp); secs=1700; every=${EVERY:-5}; more=$B/walker.pk3
 elif [ "$mode" = final ]; then script=$(grep -v '^//' $C/tools/testroom/console_final.txt | tr '\n' ' ' | stamp); secs=700; every=${EVERY:-5}; more=$B/walker.pk3
 elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/testroom/console_short.txt | tr '\n' ' ' | stamp); secs=800; every=${EVERY:-5}
 else script=$(grep -v '^//' $C/tools/testroom/console.txt | tr '\n' ' ' | stamp); secs=${SECS:-1500}; every=${EVERY:-5}; fi

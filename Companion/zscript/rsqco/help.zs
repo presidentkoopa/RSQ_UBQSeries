@@ -1,4 +1,4 @@
-// RSQ Companion: HOW TO USE HIM, a page of his own (RSQCO_Help). NOT RUN YET.
+// RSQ Companion: HOW TO USE HIM, a page of his own (RSQCO_Help). Run on the rig: notes/TO_TEST.md.
 //
 // THE OWNER, 2026-12-24 13:31: "design sopme F1 menus listing how to interact with him".
 //
@@ -16,7 +16,6 @@ class RSQCO_HelpMenu : ListMenu
 	const HSECS = 5;
 
 	static const String HSEC[] = { "ORDERS", "HAND SIGNS", "GOING DOWN", "HIS SIGNALS", "FIGHT HIM" };
-	static const String HART[] = { "RQCICM", "RQCIST", "RQCIGO", "RQCITG", "RQCIVS" };
 
 	// which list | what you do or see | in plain words
 	static const String HTEXT[] =
@@ -175,16 +174,8 @@ class RSQCO_HelpMenu : ListMenu
 		if (hSel < hDo.Size())
 		{
 			HTxt(hSmall, gold, 322, 106, hDo[hSel], 1.35, 292);
-			BrokenLines bl = hSmall.BreakLines(hSay[hSel], int(292 / 1.35));
-			for (int i = 0; i < bl.Count(); i++) HTxt(hSmall, white, 322, 136 + i * (hSmall.GetHeight() * 1.35 + 4), bl.StringAt(i), 1.35);
-		}
-		TextureID t = TexMan.CheckForTexture(HART[hTab], TexMan.Type_Any);
-		if (t.IsValid())
-		{
-			Vector2 sz = TexMan.GetScaledSize(t);
-			double k = min(72.0 / max(1.0, sz.x), 72.0 / max(1.0, sz.y));
-			Vector2 of = TexMan.GetScaledOffset(t);
-			Screen.DrawTexture(t, true, hx + (468 - sz.x * k / 2 + of.x * k) * hs, hy + (284 + of.y * k) * hs, DTA_ScaleX, k * hs, DTA_ScaleY, k * hs);
+			BrokenLines bl = hSmall.BreakLines(hSay[hSel], int(292 / 1.7));
+			for (int i = 0; i < bl.Count(); i++) HTxt(hSmall, white, 322, 136 + i * (hSmall.GetHeight() * 1.7 + 4), bl.StringAt(i), 1.7);
 		}
 		String foot = "UP/DOWN: CHOOSE     LEFT/RIGHT: PAGE     BACK: CLOSE";
 		HTxt(hSmall, white, (HVW - hSmall.StringWidth(foot)) / 2, 376, foot, 1.0, 0, 0.8);
