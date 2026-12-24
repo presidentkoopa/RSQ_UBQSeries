@@ -12,10 +12,10 @@
 //   the cap RSQ Melee's Lift Cap (rsqml_punch_lift_cap, metres of air), read by name
 //   held    its Pain state for the flight, 2 x the lift in tics (up and down again at gravity 1)
 //   sound   rsqml/swing as it starts, rsqml/uppercut as it lands
-// WHAT RSQ MELEE DOES THAT HE CANNOT: write the launch into RSQ Melee's own record (RSQML_Launched.Mark). That record
-// says WHICH PLAYER launched it, only RSQ Melee's own code can write it, and its service has no request for it. So RSQ
-// Score's Air Combo, which pays "a monster YOUR uppercut launched", does not pay for one he launched. If the owner wants
-// it to, RSQ Melee needs one new request in its service: that is RSQ Melee's file, not this pack's.
+// RSQ SCORE'S AIR COMBO PAYS YOU FOR IT: THE OWNER'S WORD (2026-12-24 02:02, told that RSQ Melee's record of who
+// launched a monster had no request for another mod to write it: "fix it, there is no melee lane"). RSQ Melee's service
+// now has "launch.mark" (Melee/zscript/rsqml/service.zs, added by this lane with his leave), and his uppercut writes
+// what it lifts down as YOUR launch. With an RSQ Melee from before that day the request answers 0 and nothing is written.
 //
 // HIS ARM is a filmed move: a left uppercut from the Carnegie Mellon database's "boxing" (15_13, 54.15 to 55.55 s), in
 // his table as "upper" (tools/mocap/clips.txt): the fist goes back behind the hip, the knees bend, and it is driven
@@ -118,11 +118,13 @@ extend class RSQCO_Marine
 			if (pain != null) v.SetState(pain);
 			if (v != null && v.tics >= 0 && v.tics < air) v.tics = air;
 		}
+		Service ml = RSQCO_Series.Ask("RSQML_Service");                                    // it is your launch, for RSQ Score (see the head)
+		int marked = (ml != null && leader != null) ? ml.GetInt("launch.mark", "", leader.PlayerNumber(), 0, v) : 0;
 		ucAir = v;
 		ucAirFrom = now;
 		ucAirEnd = now + air + UC_GRACE;
 		nUpper++;
-		Say(String.Format("UPPERCUT %s damage %d, up %.1f a tic, in the air about %d tics: yours", what, dmg, lift, air));
+		Say(String.Format("UPPERCUT %s damage %d, up %.1f a tic, in the air about %d tics: yours%s", what, dmg, lift, air, marked == 1 ? ", and written down as your launch" : ""));
 	}
 
 	// Called once a tic after Fight(), before his blade and his fist. True while the blow is on its way, or what he

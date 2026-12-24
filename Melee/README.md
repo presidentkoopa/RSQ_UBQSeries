@@ -194,7 +194,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | BD22 VR Reloaded before 2.0.4u (no RSVR_MeleeYield) | Melee's gun butt shove stands down and that pack keeps its own strike. Melee only watches for its strike to ask for the slow motion |
 | Brutal Doom | Its fists and anything made from them punch with Melee's reader (while Real Melee is on). Its barrels are launched like Doom's. The blood mist is Brutal Doom's own mist in the monster's blood colour. The shove's swing sound is Brutal Doom's |
 | SuperPunchOut | Its boxing gloves (SPO_Glove) count as gloves here |
-| Any mod, by name | `RSQML_Service` answers: `loaded`, `owns`, `fists`, the last punch (`punch.kind`, `punch.power`, `punch.speed` and the rest), `guard`, `guarded`, `headlock.claim`, `headlock.holding`, `headlock.by`, `headlock.shield`, `returned.by`, `launch.age`, `barrel.kicked`, `barrel.throw`, `fear`, `autopunch`, `dizzy`, and the menu's `menu.locked`. `RSQML_GCopyService` answers `reader`, `pair.reader` and `pair.ago` |
+| Any mod, by name | `RSQML_Service` answers: `loaded`, `owns`, `fists`, the last punch (`punch.kind`, `punch.power`, `punch.speed` and the rest), `guard`, `guarded`, `headlock.claim`, `headlock.holding`, `headlock.by`, `headlock.shield`, `returned.by`, `launch.age`, `launch.mark`, `barrel.kicked`, `barrel.throw`, `fear`, `autopunch`, `dizzy`, and the menu's `menu.locked`. `RSQML_GCopyService` answers `reader`, `pair.reader` and `pair.ago` |
 
 ## Limits
 

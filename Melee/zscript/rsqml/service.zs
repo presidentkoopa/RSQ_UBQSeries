@@ -23,6 +23,11 @@
 //                             bullet), 3 a plain swat (aside; since 2026-11-27 any fist's, it was the open palm's); -1 not one of ours (RSQ Score, 11-03)
 //   GetInt "launch.age"       objectArg = a monster, intArg = a player number: tics since that player's uppercut launched
 //                             it, while it is still off the floor; -1 not (RSQ Score's Air Combo, launch.zs)
+//   GetInt "launch.mark"      (play; 2026-12-24, the owner: "fix it") objectArg = a monster, intArg = a player number: a
+//                             FRIEND of that player has knocked it into the air FOR him (RSQ Companion's uppercut). It is
+//                             written down as that player's launch, exactly as his own uppercut is (RSQML_Launched.Mark),
+//                             so "launch.age" answers for it and RSQ Score's Air Combo pays him. 1 written, 0 no such
+//                             monster or player. Nothing else of a launch is done here: the caller lifts it itself.
 //   GetInt "autopunch"        objectArg = a monster, intArg = a player number, doubleArg = a damage share: that player's
 //                             empty fist punches it now, full power, as a counter (1 done, 0 no empty fist; RSQ Grapple's
 //                             Scorpion)
@@ -273,6 +278,13 @@ class RSQML_Service : Service
 			return (hl && hl.ClaimNow(PlayerPawn(objectArg))) ? 1 : 0;
 		}
 		if (request == "launch.age") return RSQML_Launched.AgeFor(Actor(objectArg), intArg);
+		if (request == "launch.mark")
+		{
+			let lm = Actor(objectArg);
+			if (!lm || lm.health <= 0 || intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg] || !players[intArg].mo) return 0;
+			RSQML_Launched.Mark(lm, players[intArg].mo);
+			return 1;
+		}
 		if (request == "returned.by")
 		{
 			let gl = RSQML_Gloves.Get();
