@@ -1,3 +1,11 @@
+# THE SABER DUEL, THE NEW MOVES AND THE HALL READ AGAINST THE ENGINE, 2026-12-24 (branch `companion-check-3-read`). NOTHING LAUNCHED, NOTHING COMPILED
+
+Changed, still to be seen: his saber goes out when a duel ends, also when you beat him; in a duel of sabers he never fires or strikes with the gun he put away;
+in the training hall his kicks and punch runs count as his. Scenes 90 to 93 changed: the hand was held the wrong way up, 92 now beats an upright blade
+sideways into his cut, and 93's pinkies walk. 93 runs with `rsqco_bash 0`, so that every third blow is a kick.
+LEAST SURE OF: 90 to 92 were tried only in a Python model of the duel, with his body and his steps simplified. If the rig draws fewer frames than tics the hand jumps.
+TO FEEL: in that model a wide swing begun with his cut touches him almost every time, before his blade is on you. Is he too easy to beat that way?
+
 
 # OWED: THE TRAINING HALL, branch `companion-hall` (2026-12-24). NOT COMPILED, NOT RUN. WAITS FOR HIS WORD
 
