@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-23 19:40. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 02:09. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -46,24 +46,26 @@ the first check), no call to a function that is not there, no field declared twi
 - This lane made four order icons and three footstep sounds itself before the rule: listed at the foot of
   `notes/TO_TEST.md`, to be replaced from the series when he says which.
 
-## Waiting on him (one list)
-1. THE WORD TO LAUNCH `companion-check-2`.
-2. From the check: the whip's 256 a crack (it did most of the killing) · rule 3 and tandems (he leaves what the player
-   launches on 1 health) · who strikes first up close · stimpacks from nowhere (2 a map) · the downward cut turning
-   his back (the shield bash stands in for it when RSQ ShieldSaw is loaded; His Shield Bash off brings it back).
-3. E3 wrist camera: the series has no wrist screen. RSQ Gadgets' hand-held remote on the off wrist? Which gesture
-   (RSQ Wheel has the raised wrist)?
-4. RSQ Score's Air Combo for a monster he launched: needs one request in RSQ Melee's service. A message for that lane?
-5. F5 a headlock held for the player's shot: RSQ Melee's is a player's hand only. A hold of his own (new mechanics, a pose)?
-6. F6: he can set down no RSQ Gadgets tool without a change to RSQ Gadgets. A message for that lane?
-7. A6 attachments on his gun: all read already, not used. Which does he have: every one the player carries?
-8. A7 his guns level: Gun Bonsai cannot level a gun of his. As good as the player's same gun, a plain bonus, or none?
-9. B3 personalities (Rookie, Veteran, Maniac, Guardian): held on his "that can come much later"; what it stood on has
-   been run. Now?
-10. Whether the ten-minute reminders go on: nothing is left that can be coded without one of the answers above.
+## His answers of 2026-12-24 02:02, and what they start
+- LAUNCH `companion-check-2`: **"wait"**. No rig run.
+- DONE, each on its own branch and merged into `companion-check-2` (not compiled): the whip "Cut to 64"; what he launches
+  or kicks "Let him finish it"; up close "Butt and fist first" (his blade only while the player's own saber is out);
+  the downward cut "Drop it". Stimpacks "From nowhere, 2 a map": no change.
+- TO DO, in this order (code only, a branch each):
+  1. DONE 02:14 (branch `companion-air-combo`, in `companion-check-2`, not compiled): Air Combo for his launch, "fix
+     it, there is no melee lane": RSQ Melee's service has `launch.mark` and `upper.zs` calls it. THIS LANE CHANGED RSQ
+     Melee, with his leave, for this only. A check must build RSQ Melee from the branch too.
+  2. A6 attachments: "Every one you carry".
+  3. F6: "Yes: I change Gadgets": the small change in RSQ Gadgets so he can set a tool down. ALLOWED FOR THIS.
+  4. E3 wrist camera: "check forge2 parts kit" for a wrist screen; build with what is there, or say there is none.
+  5. A7 his guns level: "A system of his own". A big job: a plan and a cost to him first.
+- NOT BUILT, his word: a headlock of his own ("Skip it").
+- B3 personalities (02:12): "not yet, we will do tests first. soon."
+- THE REMINDERS (02:12): "every ten until this code is done, then, present a plan to test". So: a reminder every ten
+  minutes works items 2 to 5; when they are coded, WRITE HIM A PLAN TO TEST (do not run it) and set no more.
 
 ## What is left of the work order, and why each waits (`notes/WORK_ORDER.md` has every item)
-A6, A7, B3, E3, F5's hold, F6: his word (above). C4 barks: sounds, and his ears; never invent art. D1 a seat at air
+A6, A7, E3, F6, the Air Combo: answered, to do (above). B3: to ask. C4 barks: sounds, and his ears; never invent art. D1 a seat at air
 hockey: Arcade Systems must offer it (a message for that lane, not sent). D2 gun check, salute, sit: no filmed clip
 exists for any (the index was searched). E1 high five, hand on his shoulder: the same, and the headset. E4 a squad and
 E5 a director: big; not started; a cost and a plan first. F2 bullets off the shield: a monster's bullet is not a

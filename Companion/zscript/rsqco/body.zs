@@ -155,6 +155,13 @@ class RSQCO_Body play
 	double gunUp;               // 0 carried low across the body, 1 up and aimed
 	RSQCO_Gun gun, gunWas;
 	Array<Actor> gpc;           // the gun's pieces, as the gun lists them
+	// ATTACHMENTS (attach.zs says which; SetFits brings them): each on a mount of the gun, riding the piece the mount is on
+	Array<RSQCO_GunFit> fits;
+	Array<int> fitMount;
+	Array<Actor> fpc;           // their pieces
+	double fitLong, fitKick;    // cm the muzzle is further out; how much of the gun's jump is left (0: never set, counts as 1)
+	transient Array<double> pcX, pcY, pcZ, pcP, pcR;   // where each of the gun's pieces was put this tic, and its pitch and roll
+	transient Array<int> pcShow;
 	int flashTics, kickTics;
 	int cycleTics, cycleLen;    // a slide or a pump going back and forward after a shot
 	int loadTics, loadLen;      // a reload: the magazine out and in, the barrels open and shut
@@ -289,7 +296,50 @@ class RSQCO_Body play
 	{
 		for (int i = 0; i < gpc.Size(); i++) if (gpc[i] != null) gpc[i].Destroy();
 		gpc.Clear();
+		DropFits();
 		gunWas = null;
+	}
+
+	void DropFits()
+	{
+		for (int i = 0; i < fpc.Size(); i++) if (fpc[i] != null) fpc[i].Destroy();
+		fpc.Clear();
+	}
+
+	// (attach.zs) what is on the gun in his hands now
+	void SetFits(Array<RSQCO_GunFit> list, Array<int> mounts, double muzzleOut, double jump)
+	{
+		bool same = list.Size() == fits.Size();
+		for (int i = 0; same && i < list.Size(); i++) if (list[i] != fits[i] || mounts[i] != fitMount[i]) same = false;
+		fitLong = muzzleOut; fitKick = jump;
+		if (same) return;
+		DropFits();
+		fits.Copy(list); fitMount.Copy(mounts);
+	}
+
+	// one attachment's piece, put where it is this tic (as GunPiece)
+	private void FitPiece(Actor m, int i, Vector3 vis, double ang, double pit, double rol, double gs, double ps, bool shown)
+	{
+		Vector3 mp = (vis.x, vis.y, vis.z / ps);
+		if (fpc.Size() != fits.Size()) fpc.Resize(fits.Size());
+		Actor a = fpc[i];
+		bool fresh = false;
+		if (a == null)
+		{
+			class<Actor> c = fits[i].cls;
+			if (!c) return;
+			a = Actor.Spawn(c, mp, NO_REPLACE);
+			if (a == null) return;
+			let rp = RSQCO_Part(a);
+			if (rp != null) rp.boss = m;
+			a.bInterpolateAngles = true;
+			fpc[i] = a;
+			fresh = true;
+		}
+		a.Scale = (gs, gs);
+		a.angle = ang; a.pitch = pit; a.roll = rol;
+		a.bInvisible = !shown;
+		a.SetOrigin(mp, !(fresh || snapNow || (mp - a.pos).Length() > 96.0));
 	}
 
 	// from a to b as t goes from t0 to t1, starting and stopping gently
@@ -701,7 +751,8 @@ class RSQCO_Body play
 				aAt = shR + (tx * 2.0 + ty * 1.5 - tz * 1.5) * sc + aDir * (butt * gs);
 			}
 			gAt = cAt + (aAt - cAt) * gunUp;
-			if (kickTics > 0) { kickTics--; gPitch -= kickTics * 1.2; gAt -= gx * (kickTics * 0.7 * gs); gx = RSQCO_M.AxX(gYaw, gPitch); gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll); }
+			double jumps = fitKick > 0 ? fitKick : 1.0;                         // (a foregrip, a stock: attach.zs)
+			if (kickTics > 0) { kickTics--; gPitch -= kickTics * 1.2 * jumps; gAt -= gx * (kickTics * 0.7 * gs * jumps); gx = RSQCO_M.AxX(gYaw, gPitch); gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll); }
 			if (jabTics > 0)
 			{
 				// the blow: out 18 cm and back over 8 tics, the muzzle tipped up as the butt comes round
@@ -808,11 +859,30 @@ class RSQCO_Body play
 					at += (gz - sz) * (pc.b * gs);
 				}
 				else if (pc.move == RSQCO_GunBit.M_MAG) { at += magOff; shown = magShown; }
-				else if (pc.move == RSQCO_GunBit.M_FLASH) shown = flash;
+				else if (pc.move == RSQCO_GunBit.M_FLASH) { shown = flash; at += gx * (fitLong * gs); }       // (the flash is at the end of what is on his muzzle)
 				GunPiece(m, k, at, pa, pp, pr, gs, ps, shown);
+				if (pcX.Size() != gun.pieces.Size())
+				{
+					int np = gun.pieces.Size();
+					pcX.Resize(np); pcY.Resize(np); pcZ.Resize(np); pcP.Resize(np); pcR.Resize(np); pcShow.Resize(np);
+				}
+				pcX[k] = at.x; pcY[k] = at.y; pcZ[k] = at.z; pcP[k] = pp; pcR[k] = pr; pcShow[k] = shown;
 				if (pc.move == RSQCO_GunBit.M_FLASH && gpc[k] != null && flash) gpc[k].frame = flashTics % 3;
 			}
-			Vector3 mz = gAt + gx * (gun.muzzle * gs);
+			// ---- what is on its mounts (attach.zs): each with its 0 on the mount, in the frame of the piece the mount rides
+			for (int i = 0; i < fits.Size(); i++)
+			{
+				if (fitMount[i] < 0 || fitMount[i] >= gun.mounts.Size()) continue;
+				RSQCO_GunMount mt = gun.mounts[fitMount[i]];
+				Vector3 from = gAt;
+				double fp = gPitch, fr = gRoll;
+				bool fshown = true;
+				if (mt.on >= 0 && mt.on < pcX.Size()) { from = (pcX[mt.on], pcY[mt.on], pcZ[mt.on]); fp = pcP[mt.on]; fr = pcR[mt.on]; fshown = pcShow[mt.on] != 0; }
+				Vector3 fx = RSQCO_M.AxX(gYaw, fp), fz = RSQCO_M.AxZ(gYaw, fp, fr);
+				Vector3 fy = fz cross fx;                                       // his gun's left
+				FitPiece(m, i, from + (fx * mt.at.x + fy * mt.at.y + fz * mt.at.z) * gs, gYaw, fp, fr, gs, ps, fshown);
+			}
+			Vector3 mz = gAt + gx * ((gun.muzzle + fitLong) * gs);
 			muzzle = (mz.x, mz.y, mz.z / ps);
 		}
 		else DropGun();

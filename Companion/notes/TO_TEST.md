@@ -6,12 +6,13 @@ The nine branches of the table below are merged into ONE branch, `companion-chec
 - `tools/nameclash.py`: no member twice. A scan for calls to functions that are not there and for fields declared twice: none. That is all a compile would have been asked first; the engine has not seen any of it.
 - The scenes are `Companion/tools/checktest3` on that branch (test only): scenes 30 to 42, one per row below that a rig can show.
 
-THE ONE LAUNCH, when he says: the pack built from `companion-check-2`, `tools/checktest`, `tools/checktest3` (NOT `checktest2`), the light gun pack, RSQ Melee, Saber, Whip, SlowMo, Grapple, Grenade, ShieldSaw. No RSQ Controls, no Corruption Cards. MAP01, about 125 s of game. The console script:
+THE ONE LAUNCH, when he says: the pack built from `companion-check-2`, **RSQ Melee ALSO BUILT FROM THAT BRANCH** (since 12-24 it carries one change to RSQ Melee: the service request `launch.mark`; the `pk3/RSQ_Melee.pk3` on `main` does not have it), `tools/checktest`, `tools/checktest3` (NOT `checktest2`), the light gun pack, RSQ Melee, Saber, Whip, SlowMo, Grapple, Grenade, ShieldSaw. No RSQ Controls, no Corruption Cards. MAP01, about 125 s of game. The console script:
 
 ```
 wait 60; god; rsqco_debug 1; rsqco_credit 0; qz_state;
 rsqco_ck 30; wait 150; rsqco_ck 31; wait 250; rsqco_ck 32; wait 250; rsqco_ck 33; wait 90;
 rsqco_ck 34; wait 420; rsqco_ck 35; wait 300; rsqco_ck 36; wait 800;
+give UBQS_Saber; wait 5; use UBQS_Saber; wait 50;
 rsqco_shield 0; rsqco_ck 37; wait 400; rsqco_shield 1; rsqco_ck 38; wait 400;
 rsqco_ck 39; wait 350; rsqco_blade 0; rsqco_ck 40; wait 350; rsqco_blade 1;
 rsqco_ck 41; wait 20;
@@ -24,6 +25,7 @@ qz_lhand "-0.2 1.35 -0.75 30 0 0"; qz_lgrip 1; wait 140; qz_lgrip 0; qz_lhand "-
 rsqco_ck 0; qz_state; quit
 ```
 
+(From scene 37 the player holds an RSQ Saber: since 12-24 his blade only comes out while yours is. If `use UBQS_Saber` does not put it in the hand, scenes 37 to 39 show butt and fist and no bat: that is the rule working, not a fault.)
 What each scene must show is in the rows below (scene 30 trust, 31 and 32 trust at 0 and at 100, 33 the pulse, 34 hook and kick, 35 uppercut, 36 saw throw, 37 and 38 the blade's bat alone and after the shield, 39 and 40 the shield bash with and without his blade, 41 the pose, 42 the fist bump's offer). First thing to read in the log: that the pack started at all. A compile error names its file and line: fix, and that is the launch spent.
 WHAT THIS LAUNCH CANNOT SHOW: the fist bump met (nobody can put a fist on his blind: LEFT HANGING is the right line here), the controller knocks felt, a real change of map with trust carried, a saved game, and anything of feel. Those are the headset's.
 
@@ -127,12 +129,13 @@ PROVEN = the log shows it happened. SEEN = and I looked at a picture of it. Ever
 - **How hard the game is on him now that monsters can target him.** Three unstaged maps, about four minutes in all: he was hit (lowest health 68) and never went down. That is still little.
 - The weapon pack was the copy staged from his Desktop at 13:56.
 
-## His to decide
-1. **The whip's 256 a crack.** It is his whip's own number. In the companion's hands every 3 seconds it out-kills his guns and keeps monsters off his fists and blade.
-2. **Rule 3 and tandems.** What you throw up he takes to its last point of health and leaves the kill to you.
-3. **Who strikes first up close.** As merged: the blade when RSQ Saber is loaded; else with a long gun the butt stands in for the jab; the boot every third blow.
-4. **The stimpacks come from nowhere** (2 a map).
-5. The downward cut turns his back: keep, or drop it for a second slash.
+## His to decide: DECIDED 2026-12-24 02:02 (his answers; each is coded on its own branch and merged into `companion-check-2`, NOT COMPILED)
+1. **The whip's 256 a crack:** "Cut to 64". Branch `companion-whip-64`.
+2. **Rule 3 and tandems:** "Let him finish it". While it is in the air by your hand he may kill it. Branch `companion-tandem-finish`.
+3. **Who strikes first up close:** "Butt and fist first" (the blade only comes out when you have yours out). Branch `companion-butt-first`.
+4. **The stimpacks come from nowhere:** "From nowhere, 2 a map". Nothing to change.
+5. **The downward cut:** "Drop it". Every cut is the slash. Branch `companion-no-down-cut`.
+To be seen in the launch: a crack's damage line reads 64; a launched monster dies to his shot in the air; with no saber in the player's hand a monster on him gets butt or fist and no BLADE line; with one, BLADE slash and never BLADE downward.
 
 ## Art made by this lane that should be series art instead (his word, 14:28)
 - The four older order icons (`graphics/RQCIST`, `RQCICM`, `RQCIGO`, `RQCIFR`: a red, green, blue and yellow disc) were drawn by this lane on 12-23 morning. They are on `main`. To be replaced from the series' own art when he says which.

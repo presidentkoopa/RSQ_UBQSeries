@@ -325,6 +325,7 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
+		FitTick();              // what is on his gun's mounts: attach.zs
 		Laser();                // (first: it draws from where his muzzle was put last tic)
 		MarkThat();
 		TrustTick();            // (trust.zs)
@@ -1085,11 +1086,11 @@ class RSQCO_Marine : Actor
 	{
 		RSQCO_Gun g = Gun();
 		int now = level.maptime;
-		if (roundsOf != g) { roundsOf = g; rounds = g.mag; loadUntil = 0; }
+		if (roundsOf != g) { roundsOf = g; rounds = g.mag + (g.mag > 0 ? fitMore : 0); loadUntil = 0; }      // (a longer magazine: attach.zs)
 		if (now < loadUntil) return;
 		if (g.mag > 0 && rounds <= 0)
 		{
-			rounds = g.mag;
+			rounds = g.mag + fitMore;
 			loadUntil = now + g.reload;
 			nextShot = loadUntil;
 			nReload++;
@@ -1126,7 +1127,7 @@ class RSQCO_Marine : Actor
 			int step = max(1, g.dmgStep);
 			for (int i = 0; i < g.pellets; i++)
 			{
-				double a = yaw + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.spread;
+				double a = yaw + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.spread * FitBy(fitSpread);      // (a sight, a grip: attach.zs)
 				double p = pit + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.high;
 				FLineTraceData tr;
 				if (!LineTrace(a, 2048.0, p, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) continue;
@@ -1134,7 +1135,7 @@ class RSQCO_Marine : Actor
 				{
 					Actor v = tr.HitActor;
 					if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
-					int dmg = step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step));
+					int dmg = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) + 0.5);
 					if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
 					else if (v != thatFoe && (v.bBoss || HisLately(v)) && dmg >= v.health && TandemFirst(v) <= 0) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
 					if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
@@ -1150,8 +1151,8 @@ class RSQCO_Marine : Actor
 				else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);
 			}
 		}
-		if (g.sndFire != "") A_StartSound(g.sndFire, CHAN_WEAPON);
-		SoundAlert(leader);                                     // a gun is heard; what it wakes comes for the player, as his own would
+		if (g.sndFire != "") A_StartSound(g.sndFire, CHAN_WEAPON, 0, clamp(1.0 - fitQuiet, 0.1, 1.0));
+		FitAlert();                                             // a gun is heard, unless it is quietened (attach.zs); what it wakes comes for the player, as his own would
 		if (body != null) body.Fired();
 		if (g.mag > 0) rounds--;
 		if (Kitted() && g != own && g != Sidearm())
