@@ -51,6 +51,11 @@ class TFLV_WeaponInfo : Object play {
   bool rsqFriend;
   bool rsqFriendPays;   // a level of this friend's gun counts toward the player's own level (service.zs "friend.claim", doubleArg)
   string rsqFriendName;
+  // RSQ: Gun Bonsai's lines begin "Your %s"; a friend's gun is not yours ("Your The marine's Shotgun ...", seen 12-24)
+  clearscope string RsqSay(string line) const {
+    if (rsqFriend) line.Replace("Your " .. RsqTag(), RsqTag());
+    return line;
+  }
   clearscope string RsqTag() const {
     string t = wpn ? wpn.GetTag() : wpnClass;
     return rsqFriend ? string.format("%s's %s", rsqFriendName, t) : t;
@@ -318,21 +323,25 @@ class TFLV_WeaponInfo : Object play {
     // RSQ PATCH (a friend's gun, see rsqFriend): told to, and served to, the player whose list the record is in
     Actor teller = RsqTeller();
     if (!wpn || !teller) return;
-    EventHandler.SendNetworkEvent("bonsai-level-up", 1, self.level+1);
+    // RSQ (a friend's gun; seen 2026-12-24 07:25: the player's whole view went white for a level of HIS): no flash over the
+    // player's eyes and no "bonsai-level-up" (RSQ Visual Rewards' LEVEL UP! at the gun in the player's hand, Glow In The
+    // Dark's wave): the friend shows his own over himself. The sound comes from him.
+    if (!rsqFriend) EventHandler.SendNetworkEvent("bonsai-level-up", 1, self.level+1);
     let flash = TFLV_Settings.levelup_flash();
-    if (flash) {
+    if (flash && !rsqFriend) {
       teller.A_SetBlend(flash, 0.8, 40);
     }
     if (TFLV_Settings.levelup_sound() != "") {
-      teller.A_StartSound(TFLV_Settings.levelup_sound(), CHAN_AUTO,
+      if (rsqFriend && wpn.master) wpn.master.A_StartSound(TFLV_Settings.levelup_sound(), CHAN_AUTO, CHANF_OVERLAP);
+      else teller.A_StartSound(TFLV_Settings.levelup_sound(), CHAN_AUTO,
         CHANF_OVERLAP|CHANF_UI|CHANF_NOPAUSE|CHANF_LOCAL);
     }
     if (0 <= bonsai_upgrade_choices_per_gun_level && bonsai_upgrade_choices_per_gun_level <= 1) {
       StartLevelUp();
     } else {
-      teller.A_Log(string.format(
+      teller.A_Log(RsqSay(string.format(
         StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP_READY"),
-        RsqTag()),
+        RsqTag())),
         true);
     }
   }
@@ -406,9 +415,9 @@ class TFLV_WeaponInfo : Object play {
       let into = PoolHolder(upgrade);
       into.upgrades.AddUpgrade(upgrade).OnActivate(stats, into);
       into.upgrades.RsqOvercharge(stats, into);   // RSQ PATCH (Overcharge): the new level counts in the bank
-      if (wpn && RsqTeller()) RsqTeller().A_Log(string.format(
+      if (wpn && RsqTeller()) RsqTeller().A_Log(RsqSay(string.format(
           StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP"),
-          RsqTag(), upgrade.GetName()),
+          RsqTag(), upgrade.GetName())),
         true);
     }
 

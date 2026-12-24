@@ -12,6 +12,7 @@ class TFLV_Upgrade_ExplosiveDeath : TFLV_Upgrade_BaseUpgrade {
     let aux = TFLV_Upgrade_ExplosiveDeath_Aux(target.Spawn("TFLV_Upgrade_ExplosiveDeath_Aux", target.pos));
     aux.weaponspecial = Priority();
     aux.target = player;
+    TFLV_PerPlayerStats.RsqFriendMade(player, aux);   // RSQ: a friend's gun set it off: it pays that gun
     aux.level = level;
     aux.power = (target.SpawnHealth() + abs(target.health)) * (1.0 - 0.8 ** level);
     aux.radius = target.radius;

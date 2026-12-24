@@ -142,3 +142,21 @@ class RSQGB_FriendProxy : Inventory
 		if (st) st.ModifyDamage(damage, damageType, newdamage, false, inflictor, source, flags);
 	}
 }
+
+// RSQ (a friend's gun): where a friend's bullet struck, for the upgrades that put something there (PerPlayerStats
+// OnDamageDealt). Nothing is drawn; gone in three tics.
+class RSQGB_FriendPuff : Actor
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +NOTONAUTOMAP Radius 1; Height 1; }
+	States { Spawn: TNT1 A 3; Stop; }
+
+	static Actor On(Actor friend, Actor struck)
+	{
+		Vector2 d = friend.pos.xy - struck.pos.xy;
+		if (d.Length() > 0) d = d.Unit() * struck.radius;
+		let p = Actor.Spawn("RSQGB_FriendPuff", (struck.pos.xy + d, struck.pos.z + struck.height * 0.5));
+		if (!p) return struck;
+		p.target = friend;
+		return p;
+	}
+}
