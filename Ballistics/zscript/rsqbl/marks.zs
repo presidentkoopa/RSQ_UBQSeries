@@ -12,7 +12,7 @@
 // TextureLights field.glsl).
 //
 // WHO DRAWS IT. A texture can carry only one material shader. This pack ships the shader and paints the picture, and
-// names no texture itself: RSQ_Ballistics_Holes.pk3 gives Doom 2's walls and flats the shader, for play WITHOUT the
+// names no texture itself: filter/doom.id.doom2/GLDEFS.rsqblholes gives Doom 2's walls and flats the shader, for play WITHOUT the
 // series' lighting packs (their own wall shader must win where they are loaded). To show holes beside the lighting, the
 // lighting lane's shader reads RSQBLIMP the same way (shaders/rsqbl/marks.fp is the whole reader).
 //

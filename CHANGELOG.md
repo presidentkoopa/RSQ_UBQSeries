@@ -3,6 +3,10 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Ballistics: the bullet holes are in it (loaded with the set, not worn)
+
+- **RSQ_Ballistics_Holes.pk3 is gone, merged into RSQ_Ballistics.pk3.** Delete the old file. Load Ballistics before the lighting, as name order does: whichever loads last owns the walls.
+
 ## 2026-12-24 The pk3 folder checked against its sources
 
 - Rebuilt: **RSQ_Melee**, **RSQ_ShieldSaw** (their pages inside), **RSQ_FXLab_Hits** (menu piece), **RSQ_Environment_FIELD_EXPERIMENTAL** (today's Environment), **RSQ_FnF_FIELD_EXPERIMENTAL** (same content). Every other pack is what its source on main builds. The whole set loads clean together, scripts only.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""gen_holes.py <doom2.wad> -- writes holes_addon/filter/doom.id.doom2/GLDEFS.rsqblholes: every wall texture and flat of
+"""gen_holes.py <doom2.wad> -- writes filter/doom.id.doom2/GLDEFS.rsqblholes: every wall texture and flat of
 the IWAD given RSQ Ballistics' mark shader (shaders/rsqbl/marks.fp reading the canvas RSQBLIMP).
 
-RSQ_Ballistics_Holes.pk3 is that one lump. Load it only WITHOUT the series' lighting packs (RSQ Texture Lights' field,
+Part of RSQ_Ballistics.pk3 since 2026-12-24. LOAD BALLISTICS BEFORE the series' lighting packs (RSQ Texture Lights' field,
 RSQ Glow In The Dark): a texture can carry one material shader, and theirs must win where they are loaded.
 Left out: the sky, liquids and other animated surfaces (a hit on a liquid leaves no mark anyway)."""
 import os, struct, sys
@@ -25,7 +25,7 @@ SKIP = ('SKY', 'F_SKY', 'FWATER', 'NUKAGE', 'LAVA', 'BLOOD', 'SLIME0', 'SFALL', 
 keep = lambda t: t != '-' and not any(t.startswith(s) for s in SKIP)
 walls = sorted(set(t for t in walls if keep(t))); flats = sorted(set(t for t in flats if keep(t)))
 here = os.path.dirname(os.path.abspath(__file__))
-out = os.path.join(here, '..', 'holes_addon', 'filter', 'doom.id.doom2', 'GLDEFS.rsqblholes')
+out = os.path.join(here, '..', 'filter', 'doom.id.doom2', 'GLDEFS.rsqblholes')
 os.makedirs(os.path.dirname(out), exist_ok=True)
 # what each texture is made of (SURFACES.rsqbl, first match wins), to pick its mark shader (tools/gen_damage.py)
 import fnmatch, re

@@ -9,7 +9,7 @@ handoff to this lane is the file the owner calls `BALLISTICS_LANE_HANDOFF.md`; i
 | Thing | State |
 |---|---|
 | `RSQ_Ballistics.pk3` (folder `Ballistics/`) | Built and pushed 2026-12-19. Rig only. **Not seen in a headset.** |
-| `RSQ_Ballistics_Holes.pk3` | The Doom 2 texture list that makes the bullet holes show. For play WITHOUT the lighting packs |
+| (`RSQ_Ballistics_Holes.pk3`) | MERGED into RSQ_Ballistics.pk3, 2026-12-24 (his 15:00). Ballistics loads before the lighting: the last one to load owns the wall (gldefs.cpp ParseMaterial) |
 | BD22 VR Reloaded 3.0.6.3 (its own repo) | The fix for wall impacts that never fired with True Bullets on. Pushed. Rig only |
 | GNRC Reloaded, WoS Reloaded | Not touched. Their `zscript/rsq/ballistics.zs` is PORTED from BD22 VR by their build (`tools/lib/zs_port.py`): they get the fix at their next rebuild from BD22 VR 3.0.6.3, through their own rig suite |
 | The owner's decisions | Home: RSQ Ballistics, in the series. Stand-down: the weapon set gives way when RSQ Ballistics is loaded. PCVR only for now. Monster behavior: he would rather not, but is open to it by tier ("the imp is still an imp"). Dynamic lights: allowed in moderation; embrace the lighting lane |
@@ -106,8 +106,7 @@ console scripts of the runs: `TestRig/ballistics/` (its README lists the traps).
   paints a mark at `(256 + u, v)` when the class `RSTL_Handler` exists and that canvas is there (else into `RSQBLIMP`
   as before). Proved against a stand-in (`TestRig/ballistics/bpstub`). The lighting lane's code is NOT in the repo
   (uncommitted since `250f5ae1d`); the pack it sends the owner is `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3`, Texture
-  Lights folded in. First job: run the two real packs together. `RSQ_Ballistics_Holes.pk3` still must not be loaded
-  with the lighting.
+  Lights folded in. First job: run the two real packs together. Ballistics must load before the lighting.
 - **The lighting lane also built** our other three asks: the sprite shader line for `RSBDA0` (in its pack), lamp
   shooting by a flying round, and `RSTL_Service` requests `"light"` (`"x y z tics"`, color, reach), `"lamp.shot"`
   (`"x y z"`) and `"smoke"` (`"x y z"`, color, amount). Nothing of ours calls them yet. It also has smoke clouds of
@@ -173,6 +172,6 @@ with free right halves were not in that commit.
 ## 8. A sensible next step
 
 Put it in his headset before building anything on top. He needs to load `RSQ_Ballistics.pk3` after BD22 VR Reloaded
-3.0.6.3, and for the holes `RSQ_Ballistics_Holes.pk3` without the lighting packs. Then, by what he says: tune dust
+3.0.6.3, and the holes without the lighting packs. Then, by what he says: tune dust
 and throw, and get the lighting lane's reader in so the holes and the lighting show together. The move of the impact
 pack out of the weapon sets is the larger job after that.
