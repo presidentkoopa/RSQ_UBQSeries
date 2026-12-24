@@ -18,6 +18,7 @@ version "4.14"
 #include "zscript/rsqco/whip.zs"      // ...with RSQ Whip loaded: its chain cracked from his left hand at a monster in its reach (a filmed cast)
 #include "zscript/rsqco/trust.zs"     // ...his trust in you: unseen, raised by a hand up and a fist bump; it makes him bolder
 #include "zscript/rsqco/bump.zs"      // ...a fist bump: hold a fist out at him, he holds his out (a filmed arm)
+#include "zscript/rsqco/pose.zs"      // ...a pose for photos: both your fists up, and he holds one of three (a filmed routine)
 #include "zscript/rsqco/idle.zs"      // ...between fights: a wave when he sees you again, a look about and at his wrist when you both stand (filmed)
 #include "zscript/rsqco/share.zs"     // ...he throws you ammo from his own, or a stimpack, when you are low (the filmed throw)
 #include "zscript/rsqco/slowmo.zs"    // ...with RSQ SlowMo loaded: his dive from a rocket asks it for slow motion

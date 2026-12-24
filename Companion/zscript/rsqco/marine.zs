@@ -441,7 +441,7 @@ class RSQCO_Marine : Actor
 		body.steps = cvSteps == null || cvSteps.GetBool();
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
-		body.armed = cvFight == null || cvFight.GetBool();
+		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn;      // (posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
 		body.reach = isDown && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
 		body.gun = Gun();
 		body.aiming = foe != null;
@@ -1497,6 +1497,7 @@ class RSQCO_Marine : Actor
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
 		// HIS ARM'S MOVES, one at a time (each starts only when no other is playing). The order is who asks first:
+		if (PoseTick()) { lastPos = pos; return; }                    // he is posing for you (pose.zs)
 		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait; first, because it drops its move for a monster (idle.zs)
 		if (BumpTick()) { lastPos = pos; return; }                    // his fist is out for yours (bump.zs)
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
