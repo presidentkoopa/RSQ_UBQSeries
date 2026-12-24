@@ -1286,6 +1286,7 @@ class RSQCO_Marine : Actor
 		if (foe == null || foeSeen != now || staying || leader == null || !OnFloor()) return false;
 		double tether = Leash();                                        // (FM_LEASH, further or nearer by his trust in you: trust.zs)
 		if (RvLeaving()) return false;                                  // (he is going: rival.zs)
+		if (BrainOn() && !duelOn && (BnCover() || BnBand() >= 2)) tether = min(tether, WS_NEED);      // (you need him near: place.zs)
 		if (Distance2D(leader) > tether) return false;                  // you have gone on: he comes after you, fight or no fight
 		RSQCO_Gun g = Gun();
 		Vector2 to = foe.pos.xy - pos.xy;

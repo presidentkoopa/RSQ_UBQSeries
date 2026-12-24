@@ -59,6 +59,7 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   76: ('1 v 1, no real damage',         lambda L: any('by him 1' in l for l in L) and all('you 100 health' in l for l in L if '76 tic' in l)),
   94: ('his lamp: on in the dark, off in the light', lambda L: any('lamp 1, beam 1, glow 1' in l for l in L) and any('real light 1' in l for l in L) and any(re.search(r'tic 3[4-9]\d: lamp 0', l) for l in L)),
   96: ('he calls a retreat and covers you', lambda L: any('RETREAT called' in l for l in L) and any(re.search(r'the retreat is at [345]', l) for l in L)),
+  # (and while you are at 35 health and he is not in a retreat he is at your side: room43 had him 160 to 290 off)
   97: ('he covers you while you load',  lambda L: any('you load 1, he covers 1' in l for l in L) and not any(re.search(r'tic (2|3|4|5|6|7|8|9|10|11)0: .*you load 1', l) for l in L)),
   98: ('he remembers where',            lambda L: any(re.search(r'remembering [123]', l) for l in L)),
   95: ('beside you, out of your line',  lambda L: (lambda v: None if len(v) < 20 else sum(v) * 10 < len(v))([int(m.group(1)) for l in L for m in [re.search(r'in your line (\d)', l)] if m])),

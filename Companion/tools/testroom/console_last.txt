@@ -1,19 +1,20 @@
-// TEST ONLY. THE LAST OF THE THREE LAUNCHES OF 2026-12-24 (room.sh <name> last): what the first two left open. The Wheel first (with few guns in your
-// hands its ring is as launch room29 had it); 93 with His Kills Are Yours off (else the pinkies leave him for you); 96, 97; the lamp, a second time with
-// RSQ Texture Lights; then real maps with the walker, his brain on; then the sabers, low priority (the owner, 12:46).
+// TEST ONLY. room.sh <name> last: what room40 to room43 left open (2026-12-24). The Wheel first; 93 with a Hell Knight before him, His Kills Are Yours off;
+// 95 and 96, his place mended (he left you when you needed him); 97; the lamp, the second half with the FIELD build of RSQ Glow In The Dark (it is what
+// carries the surface lighting, RSTL_Service); real maps by `map` (changemap stops at Doom II's story and tally screens); the sabers last.
 qzt_walk 0; rstl_on 0; rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; rsqsm_debug 1; wr_debug 1; qz_state; rsqco_gun -1;
-rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160; qz_state; +wr_wheel; wait 3; -wr_wheel; wait 60;
+rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; qz_rtrigger 1; wait 14; qz_rtrigger 0; wait 160; qz_state; +wr_wheel; wait 3; -wr_wheel; wait 60;
 rsqco_credit 0; rsqco_bash 0; rsqco_ck 93; wait 600; closemenu; resurrect; rsqco_bash 1; rsqco_credit 1;
+rsqco_ck 95; wait 460; closemenu; resurrect;
 rsqco_ck 96; wait 800; closemenu; resurrect;
 give VDVR_Shotgun; give Shell; use VDVR_Shotgun; wait 60; rsqco_ck 97; wait 330; closemenu; resurrect;
-rsqco_lamp 1; rsqco_lamplight 1; rsqco_ck 94; wait 150; rsqco_lamplight 2; wait 60; rsqco_lamplight 0; rstl_on 1; wait 60; rstl_debug 1; wait 60; rstl_debug 0; rstl_on 0; wait 60; closemenu; resurrect;
+rsqco_lamp 1; rsqco_lamplight 1; rsqco_ck 94; wait 130; rsqco_lamplight 2; wait 40; rsqco_lamplight 0; rstl_on 1; wait 110; rstl_on 0; wait 60; closemenu; resurrect;
 rsqco_ck 0; wait 5; qzt_walk 1;
-changemap MAP05; wait 70; kill monsters; wait 1500; qz_state;
-changemap MAP11; wait 70; kill monsters; wait 1500; qz_state;
-changemap MAP20; wait 70; wait 1500; qz_state;
-changemap MAP29; wait 70; kill monsters; wait 1500; qz_state;
-qzt_walk 0; changemap MAP01; wait 90; give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
+map MAP11; wait 90; kill monsters; wait 1400; qz_state;
+map MAP15; wait 90; kill monsters; wait 1400; qz_state;
+map MAP20; wait 90; god; wait 1400; qz_state;
+map MAP29; wait 90; kill monsters; wait 1400; qz_state;
+qzt_walk 0; map MAP01; wait 90; give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
 rsqco_ck 90; wait 600; closemenu; resurrect;
 rsqco_ck 91; wait 600; closemenu; resurrect;
 rsqco_ck 92; wait 600; closemenu; resurrect;
-rsqco_ck 0; wait 20; openmenu RSQCO_Options; wait 60; closemenu; wait 10; openmenu RSQCO_Test; wait 60; closemenu; wait 10; quit
+rsqco_ck 0; wait 20; quit

@@ -713,10 +713,10 @@ class RSQCO_Room : EventHandler
 			if (k == 5)
 			{
 				m.SetOrigin(ck.Spot(60, 0), false); m.staying = true; m.post = m.pos; m.sent = false; m.health = 100;
-				ma = ck.Put("Demon", ck.Spot(170, -30), m, 6000, false);      // (they walk: put down to stand still they never reached him)
-				mb = ck.Put("Demon", ck.Spot(170, 40), m, 6000, false);
+				ma = ck.Put("HellKnight", ck.Spot(170, -30), m, 9000, false);      // (in front, tall, and hard to knock out of its blow: a claw he can see coming)
 			}
-			if (k == 260) mc = ck.Put("Demon", ck.Spot(-60, 0), m, 6000, false);
+			if (k == 200) mb = ck.Put("Demon", ck.Spot(170, 40), m, 6000, false);
+			if (k == 360) mc = ck.Put("Demon", ck.Spot(-60, 0), m, 6000, false);
 			if (!m.isDown) m.health = 100;
 			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 93 tic %d: roundhouse %d, side kick %d, behind him %d, runs %d, claws blocked %d, arm up for nothing %d; he is %s", k, m.nMxRound, m.nMxSide, m.nMxBack, m.nMxRun, m.nBkMet, m.nBkIdle, m.isDown ? "DOWN" : "up");
 		}

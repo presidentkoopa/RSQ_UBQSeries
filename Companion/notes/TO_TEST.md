@@ -1,4 +1,4 @@
-# RESULTS, 2026-12-24 13:12: THREE STARTS, room40, room41, room42. `companion-brain`. NONE IS LEFT WITHOUT HIS WORD
+# RESULTS, 2026-12-24 13:12: FOUR STARTS, room40 to room43. `companion-brain`. NONE IS LEFT WITHOUT HIS WORD
 
 **room40** (12:54): everything of the day compiled at the first start, all 14 scenes played, no script error. MOST OF ITS FIGHTS ARE VOID: the test room's code for scenes 93 and 94
 ran inside every scene. WHY: past 256 different whole numbers in one function this engine compiles `x == number` as ALWAYS TRUE (`tools/bigfuncs.py` has the how; it measures
@@ -9,7 +9,14 @@ the wall, a real light on Dynamic; seen in frames). 96 he called the retreat, BU
 NOT SETTLED, the test's fault: 97 a reload by hand (another gun was up), 93 claw blocks (the pinkies left him for you; kicks and runs of blows were seen in room40), 59 the Wheel
 (more guns in your hands moved the slot), 90 to 92 sabers (the Wheel was still open; in room40 he drew, came in, cut 3 times, touched 3, was stopped once).
 **room42** (13:09): NEVER STARTED THE GAME. `SgBehind().xy` in the retreat's fix does not compile. Mended; `tools/nameclash.py` now finds that kind.
-OWED, `room.sh <name> last` (written, `console_last.txt`): 59, 93, 96, 97, the lamp with RSQ Texture Lights, four real maps with the walker and his brain on, 90 to 92.
+**room43** (13:20): no script error. PASS: 97 you load by hand, he comes to 99 units, stays and fires; 94 again; HIS MENU, both pages, tooltips, sliders, greyed rows (seen,
+`renders/2026-12-24/room43_menu.png`); MAP05 with the walker and his brain on, 45 s, 201 crumbs: furthest 320, 102 on average, no catch-up. 93: roundhouse, side kicks, runs.
+A FAULT OF HIS: 96, you at 35 health with them ON you: every place near you was too near to one of them, so he stood 160 to 290 off and you went DOWN twice. MENDED (place.zs
+WS_NEED, FightMove): when you need him he is within 144. In the Python model, 40 swarms: further than 144 in 64% of the time before, 16% now, 149 at most; the twelve other fights
+as before. NOT RUN. He did not call the retreat this time (you were DOWN first), so its own mend is NOT RUN either.
+THE TEST'S OWN: `changemap` stops at Doom II's tally and story screens (now `map`); RSQ_TextureLights.pk3 has no field, RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3 has (RSTL_Service);
+the Wheel's trigger was too short; claws are only blocked from before him, and pinkies there are shot out of their bite (now a Hell Knight).
+OWED, `room.sh <name> last` (rewritten): 59, 93, 95, 96, 97, 94 with the field, MAP11, 15, 20 with its monsters, 29, then 90 to 92.
 
 # HIS BRAIN AND HIS LAMP READ AGAINST THE ENGINE, 2026-12-24 (branch `companion-brain-read`). NOTHING LAUNCHED, NOTHING COMPILED
 

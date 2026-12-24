@@ -14,7 +14,7 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
   ("nothing else", 10:40); three guns by the order Use This; hunted, against, break up, team up. Launches are owed: `notes/TO_TEST.md`, top.
 - A NEW WEAPON SET: when he puts the pk3 on his Desktop, run Forge2's `forge2.companion` on it here (bpy 5.3.1 by pip; 48 s) and `tools/packcheck.py`.
 - **RUN ON THE RIG 12:54 AND 13:02** (`notes/TO_TEST.md`, top): `companion-brain` compiles and plays with no script error, 12 of 18 scenes pass. A third start did not compile
-  (mended). His three launches are used: the next, `room.sh <name> last`, needs his word. When it is clean: `main`, and build Companion, SlowMo, Score, Saber.
+  (mended). 13:20, a fourth: his menu, the reload and MAP05 proven; he left you when you were swarmed (mended, NOT RUN). The next, `room.sh <name> last`, needs his word. When it is clean: `main`, and build Companion, SlowMo, Score, Saber.
 - **`companion-brain` IS THE BRANCH TO LAUNCH**: all of `companion-check-3` (next line) and, coded 12:07 to 12:40: his brain from the two partner reports (`brain.zs` the core,
   `place.zs` where he stands, `signals.zs` what you see of it and the retreat, `rival.zs` a hunt that does not cheat and what he remembers; `notes/BRAIN.md`) and his helmet lamp
   (`lamp.zs`; his ask of 12:16). One row, Thinks For Himself, switches the brain off and leaves him as he was.

@@ -35,6 +35,7 @@ extend class RSQCO_Marine
 	const WS_STEP = 24.0;           // ahead of you he may be this far, no more
 	const WS_LINE = 12.0;           // degrees off your gun's line he must be...
 	const WS_LINE_OUT = 18.0;       // ...and a new place this far
+	const WS_NEED = 144.0;          // this lane's own: when you need him he is no further from you than this
 	const WS_BODY = 28.0;           // ...and never nearer to the line than this, units: his own half width and yours
 	const WS_AIM = 512.0;           // how far your gun's line counts with nothing at the end of it (InYourFire's own)
 	const WS_FAST = 10.0;
@@ -371,11 +372,21 @@ extend class RSQCO_Marine
 		double far = r.Length(), ahead = r dot u, aside = r dot q;
 		int band = BnBand();
 		if (far < 48.0 && !here) return false;
+		// YOU NEED HIM (you reload, you are badly hurt, or it is falling apart): he is at your side or he is nowhere. (Launch room43: with them ON you every
+		// place near you was too near to one of them, and he took one 160 to 290 units away while you went DOWN.)
+		bool need = cover || band >= 2;
+		if (need && far > WS_NEED) return false;
+		double crowd = 0;
 		if (ahead > (cover ? (here ? WS_STEP : 4.0) : here ? 32.0 : WS_STEP)) return false;
 		if (WsInLine(p, here ? WS_LINE : WS_LINE_OUT) >= 0) return false;
 		if (wsBadTic > 0 && level.maptime < wsBadTic + WS_DOOR_FOR && (p - wsBad).Length() < 40.0) return false;
 		for (int k = 0; k < bnWho.Size() && k < 24; k++)
-			if (bnWho[k] != null && (bnWho[k].pos.xy - p).Length() < bnWho[k].radius + 80.0) return false;
+			if (bnWho[k] != null)
+			{
+				double off2 = (bnWho[k].pos.xy - p).Length() - bnWho[k].radius;
+				if (off2 < (need ? 24.0 : 80.0)) return false;
+				if (need && off2 < 80.0) crowd = 1.5;                       // (you need him: he stands beside you with one of them near, for a little less)
+			}
 		// ---- his lane
 		double lo = cover ? 64.0 : band == 0 ? 80.0 : band == 1 ? 80.0 : band == 2 ? 64.0 : 56.0;
 		double hi = cover ? 96.0 : band == 0 ? 160.0 : band == 1 ? 144.0 : band == 2 ? 112.0 : 96.0;
@@ -414,6 +425,7 @@ extend class RSQCO_Marine
 			w -= c;
 		}
 		else w += abs(w) * 0.25;                                        // he does not leave for a hair's difference
+		w -= crowd;
 		wsG[i] = w;
 		return true;
 	}
@@ -831,6 +843,7 @@ extend class RSQCO_Marine
 		bool cover = BnCover();
 		if (cover && !wsCovered) wsNext = min(wsNext, now);
 		wsCovered = cover;
+		if (wsHas && (cover || BnBand() >= 2) && (wsSpot - leader.pos.xy).Length() > WS_NEED + 16.0) { wsHas = false; wsStage = 0; wsNext = now; }      // (his place was a far one, and now you need him)
 		// ---- the choice, a little of it each tic
 		if (wsStage == 0 && now >= wsNext) { WsBegin(); wsStage = 1; wsNext = now + WS_EVERY; }
 		else if (wsStage == 1)
