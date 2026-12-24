@@ -13,7 +13,7 @@ class TFLV_Menu_WeaponLevelUpMenu : TFLV_Menu_GenericLevelUpMenu {
     PushText(
       string.format(
         StringTable.Localize("$TFLV_MENU_WEAPON_LEVELUP"),
-        giver.wielded.wpn.GetTag()),
+        giver.wielded.RsqTag()),   // RSQ PATCH: a friend's gun under his name
       Font.CR_GOLD);
 
     mDesc.mSelectedItem = -1;

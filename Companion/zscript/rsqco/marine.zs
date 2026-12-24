@@ -448,6 +448,7 @@ class RSQCO_Marine : Actor
 
 	override void OnDestroy()
 	{
+		LevelEnd();                                             // (his hidden weapon objects go with him: levels.zs)
 		HookEnd("he is gone");
 		if (body != null) body.Drop();
 		WhipEnd();                                              // (its pieces are RSQ Whip's own and do not go by themselves)
@@ -1071,6 +1072,7 @@ class RSQCO_Marine : Actor
 	void Shoot(Vector3 from, double yaw, double pit)
 	{
 		RSQCO_Gun g = Gun();
+		LevelClaim(g);              // with RSQ Gun Bonsai VR: what he deals is this gun's, for its own level (levels.zs)
 		int now = level.maptime;
 		if (roundsOf != g) { roundsOf = g; rounds = g.mag; loadUntil = 0; }
 		if (now < loadUntil) return;
@@ -1096,6 +1098,7 @@ class RSQCO_Marine : Actor
 			for (int i = 0; i < g.missiles; i++)
 			{
 				Actor mi = SpawnMissileXYZ(from, foe, mc, true, by);
+				LevelShot(mi, g);                                           // (...and this missile's: levels.zs)
 				if (mi != null) hits++;
 			}
 		}

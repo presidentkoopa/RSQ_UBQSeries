@@ -59,7 +59,7 @@ class RSQUI_LevelUpMenu : RSQUI_Menu
 			if (wg && wg.wielded)
 			{
 				bag = wg.wielded.upgrades;
-				title = wg.wielded.wpn ? wg.wielded.wpn.GetTag() : wg.wielded.wpnClass;
+				title = wg.wielded.RsqTag();     // (the weapon's tag, or its class; a friend's gun under his name: WeaponInfo rsqFriend)
 			}
 		}
 		sel = 0;

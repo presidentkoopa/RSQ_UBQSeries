@@ -754,6 +754,7 @@ class TFLV_PerPlayerStats : Object play {
     if (bonsai_upgrade_binding_mode != TFLV_BIND_WEAPON) return;
     for (int i = weapons.size() - 1; i >= 0; --i) {
       if (TFLV_WeaponInfo.OneWeaponKey(weapons[i].wpnClass) != "") continue;   // RSQ: the one axe's record outlives its axes
+      if (weapons[i].rsqFriend) continue;                                        // RSQ: so does a friend's gun's (WeaponInfo rsqFriend)
       if (!weapons[i].wpn && !IsInfoReferenced(weapons[i])) {
         weapons.Delete(i);
       }
@@ -988,6 +989,59 @@ class TFLV_PerPlayerStats : Object play {
     hitscanHints.Clear();
     claimStack.Clear();
     claimHints.Clear();
+  }
+
+  // RSQ PATCH (2026-12-24, RSQ Companion; WeaponInfo rsqFriend): A FRIEND'S GUN.
+  // The record for a friend's weapon object: the friend record of that weapon's CLASS, bound to this object (the
+  // friend makes his objects anew on every map), or a new one. Never one of the player's own records.
+  TFLV_WeaponInfo RsqFriendInfoFor(Weapon wpn, string who) {
+    if (!wpn) return null;
+    string cls = wpn.GetClassName();
+    for (int i = 0; i < weapons.size(); ++i) {
+      let w = weapons[i];
+      if (!w || !w.rsqFriend || w.wpnClass != cls) continue;
+      if (w.wpn != wpn) w.Rebind(wpn);
+      if (who != "") w.rsqFriendName = who;
+      return w;
+    }
+    let info = new("TFLV_WeaponInfo");
+    info.stats = self;
+    info.rsqFriend = true;
+    info.rsqFriendName = who != "" ? who : "Friend";
+    info.Init(wpn);
+    weapons.push(info);
+    return info;
+  }
+
+  // Every hit whose inflictor is `cause` (the friend himself, or one missile of his) belongs to the friend's record for
+  // `wpn`, and to nothing else: the record is set, not added to, so a friend who changes gun does not split his hits
+  // between the two. ResolveCredit finds it by FindProvenance, as it finds any claimed shot.
+  bool RsqFriendClaim(Actor cause, Weapon wpn, string who, int typeHint) {
+    if (!cause || !wpn) return false;
+    let info = RsqFriendInfoFor(wpn, who);
+    if (!info) return false;
+    let p = FindProvenance(cause);
+    if (!p) {
+      p = new("TFLV_VR_Provenance");
+      p.Init(cause, typeHint);
+      PushProvenance(p);
+    } else {
+      p.born = gametic;   // (he is still at it: the ring's age limit, PROV_MAX_AGE, is for shots that are gone)
+      if (p.infos.size() == 1 && p.infos[0] == info) return true;
+      p.infos.Clear();
+      p.weights.Clear();
+      p.typeHint = typeHint;
+    }
+    p.Add(info, 1.0);
+    return true;
+  }
+
+  // The info key: a friend's gun with a level waiting (EventHandler ShowInfo, after both hands)
+  bool RsqStartFriendLevelUp() {
+    for (int i = 0; i < weapons.size(); ++i) {
+      if (weapons[i] && weapons[i].rsqFriend && weapons[i].StartLevelUp()) return true;
+    }
+    return false;
   }
 
   void PushClaim(Weapon wpn, int typeHint) {
