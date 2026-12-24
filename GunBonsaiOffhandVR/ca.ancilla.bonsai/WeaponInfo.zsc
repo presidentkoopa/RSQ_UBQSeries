@@ -50,11 +50,11 @@ class TFLV_WeaponInfo : Object play {
   // for a friend, or would help the player in his place.
   bool rsqFriend;
   string rsqFriendName;
-  string RsqTag() const {
+  clearscope string RsqTag() const {
     string t = wpn ? wpn.GetTag() : wpnClass;
     return rsqFriend ? string.format("%s's %s", rsqFriendName, t) : t;
   }
-  Actor RsqTeller() const {
+  clearscope Actor RsqTeller() const {
     if (rsqFriend) return stats ? Actor(stats.owner) : null;
     return wpn ? wpn.owner : null;
   }
@@ -66,7 +66,7 @@ class TFLV_WeaponInfo : Object play {
     "TFLV_Upgrade_CorrosiveShots", "TFLV_Upgrade_ConcentratedAcid", "TFLV_Upgrade_AcidSpray", "TFLV_Upgrade_Embrittlement",
     "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_Thunderbolt", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Revivification"
   };
-  static bool RsqFriendTakes(string upgrade) {
+  clearscope static bool RsqFriendTakes(string upgrade) {
     for (int i = 0; i < rsqFriendOk.Size(); ++i) if (rsqFriendOk[i] ~== upgrade) return true;
     return false;
   }
