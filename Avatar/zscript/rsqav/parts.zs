@@ -53,6 +53,7 @@ class RSQAV_Part : Actor
 		RQDP A -1;	// body 1
 		RQEV A -1;	// body 1
 		RQEP A -1;	// body 1
+		RQMA A -1; RQMB A -1; RQMC A -1; RQMD A -1; RQME A -1; RQMF A -1; RQMG A -1; RQMH A -1;	// the holsters (tools/mounts.py)
 		Stop;
 	}
 }
@@ -83,3 +84,9 @@ class RSQAV_ShinR : RSQAV_Part {}
 class RSQAV_ShinL : RSQAV_Part {}
 class RSQAV_FootR : RSQAV_Part {}
 class RSQAV_FootL : RSQAV_Part {}
+// THE HOLSTERS ON THE BODY (tools/mounts.py; 2026-12-24, the owner): one on each thigh, two on the chest, a plate on the back
+class RSQAV_HolR : RSQAV_Part {}
+class RSQAV_HolL : RSQAV_Part {}
+class RSQAV_ChestR : RSQAV_Part {}
+class RSQAV_ChestL : RSQAV_Part {}
+class RSQAV_Back : RSQAV_Part {}

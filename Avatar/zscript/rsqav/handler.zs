@@ -65,6 +65,7 @@ class RSQAV_Handler : EventHandler
 		P_TORSO, P_COLLAR, P_HEAD,
 		P_UARM_R, P_UARM_L, P_FARM_R, P_FARM_L, P_HAND_R, P_HAND_L,
 		P_THIGH_R, P_THIGH_L, P_SHIN_R, P_SHIN_L, P_FOOT_R, P_FOOT_L,
+		P_HOL_R, P_HOL_L, P_CHEST_R, P_CHEST_L, P_BACK,           // the holsters on the body (tools/mounts.py)
 		P_COUNT
 	};
 
@@ -103,7 +104,7 @@ class RSQAV_Handler : EventHandler
 	transient Service rigBody;
 	transient bool rigLooked;
 
-	transient CVar cvEnable, cvHands, cvArms, cvTorso, cvLegs, cvNet, cvEye, cvBack, cvDown, cvFade, cvLookBack;
+	transient CVar cvEnable, cvHands, cvArms, cvTorso, cvLegs, cvNet, cvEye, cvBack, cvDown, cvFade, cvLookBack, cvHolsters;
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvArmFit, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
@@ -121,6 +122,7 @@ class RSQAV_Handler : EventHandler
 		cvEye = CVar.FindCVar('rsqav_eyeheight');     cvBack = CVar.FindCVar('rsqav_torso_back');
 		cvDown = CVar.FindCVar('rsqav_torso_down');   cvFade = CVar.FindCVar('rsqav_torso_lookfade');
 		cvLookBack = CVar.FindCVar('rsqav_torso_lookback');
+		cvHolsters = CVar.FindCVar('rsqav_holsters');
 		cvGF = CVar.FindCVar('rsqav_grip_fwd');       cvGU = CVar.FindCVar('rsqav_grip_up');
 		cvGI = CVar.FindCVar('rsqav_grip_in');        cvHY = CVar.FindCVar('rsqav_hand_yaw');
 		cvHP = CVar.FindCVar('rsqav_hand_pitch');     cvHR = CVar.FindCVar('rsqav_hand_roll');
@@ -176,6 +178,11 @@ class RSQAV_Handler : EventHandler
 		case P_SHIN_L:  return (class<Actor>)("RSQAV_ShinL");
 		case P_FOOT_R:  return (class<Actor>)("RSQAV_FootR");
 		case P_FOOT_L:  return (class<Actor>)("RSQAV_FootL");
+		case P_HOL_R:   return (class<Actor>)("RSQAV_HolR");
+		case P_HOL_L:   return (class<Actor>)("RSQAV_HolL");
+		case P_CHEST_R: return (class<Actor>)("RSQAV_ChestR");
+		case P_CHEST_L: return (class<Actor>)("RSQAV_ChestL");
+		case P_BACK:    return (class<Actor>)("RSQAV_Back");
 		}
 		return null;
 	}
@@ -208,6 +215,7 @@ class RSQAV_Handler : EventHandler
 		bodySet = true;
 		body = b;
 		RSQAV_B.Spheres(b, sph, sphAt);
+		RSQAV_Mounts.Spheres(b, sph, sphAt);
 		arm[0] = null;
 		frTic = 0;
 		for (int h = 0; h < 2; h++) { armNow[h] = null; handOn[h] = null; gunSeen[h] = null; gunFound[h] = -1; }
@@ -383,10 +391,10 @@ class RSQAV_Handler : EventHandler
 		bool jump = a.fresh || (mp - a.pos).Length() > 96.0;
 		RSQTR_Carry.Put(a, mp, !jump);
 		a.fresh = false;
-		int ws = RSQAV_B.Sprite(body, pi, lit, armored);
+		int ws = pi >= P_HOL_R ? RSQAV_Mounts.Look(body, lit, armored) : RSQAV_B.Sprite(body, pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
 		// (the enum has the right piece before the left one of every pair; the hands stay clean: they are other pictures in most packs)
-		if (pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored, shine);
+		if (pi < P_HOL_R && pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored, shine);
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
@@ -1243,10 +1251,12 @@ class RSQAV_Handler : EventHandler
 			Vector3 hint = ff + fw * 0.25 + lf * (sign * 0.12);     // knees point where the feet point
 			leg[sd].Solve(hip, ankle, hint, s, 0);
 
+			hipAt[sd] = hip;
 			Place(pThigh, hip, leg[sd].upper.angle, leg[sd].upper.pitch, leg[sd].upper.roll, s, ps);
 			Place(pShin, leg[sd].mid, leg[sd].lower.angle, leg[sd].lower.pitch, leg[sd].lower.roll, s, ps);
 			Place(pFoot, leg[sd].end, fyaw, 0, 0, s, ps);
 		}
+		Holsters(p, pmo, neck, by, s, ps, wantTorso, wantLegs);
 
 		if (B(cvDebug, false) && (Level.maptime % 35) == 0)
 		{
@@ -1274,6 +1284,110 @@ class RSQAV_Handler : EventHandler
 				n, vr, tracked, frRig, s, frStandM, by,
 				arm[0].upper.angle, arm[0].upper.pitch, arm[0].upper.roll, arm[0].lower.angle, arm[0].lower.pitch, arm[0].lower.roll,
 				leg[0].upper.angle, leg[0].upper.pitch, leg[0].upper.roll);
+		}
+	}
+
+	// ------------------------------------------------------------------ the holsters on the body
+	// 2026-12-24, the owner: "the holsters are still the old TacRig float around the body? or are they on-model now?" They hang on the pieces now
+	// (tools/mounts.py makes them out of each body's own armour): a leg's goes with the leg, the others with the torso, and the gun in one is placed in
+	// that piece's frame in the same tic, so nothing slides against anything. The rig (rsqtr/rig.zs) still says what is in each place and takes the
+	// hand's grip; a hand reaches a gun at the holster he sees or at the place on his own hip, whichever is nearer (rig.zs WornNear).
+	transient Vector3 hipAt[2];
+	transient Vector3 wornRel[5];         // where a hand takes hold at each, from the neck, visual units
+	transient int wornTic[5];             // level.maptime + 1 of the tic it was last there
+	transient bool gunPrev[6];            // the angles the gun in each was last given, so that the turn between tics is the short one (math.zs AxesToEuler)
+	transient double gunA[6], gunP[6], gunR[6];
+
+	// is the body wearing its holsters for this pawn (the rig asks; the torso and the legs both have to be there)
+	bool HolstersOn(PlayerPawn pmo)
+	{
+		if (!cvReady) FindCVars();
+		if (!B(cvHolsters, true) || !B(cvTorso, true) || !B(cvLegs, true) || !Live(pmo) || !RSQAV_Own.Legs(pmo.player)) return false;
+		let rig = RSQTR_Rig.Get();
+		return rig && !rig.Seated();
+	}
+	// where a hand takes hold of holster m now, in the map; false when it is not worn
+	bool, Vector3 WornGrip(PlayerPawn pmo, int m)
+	{
+		if (m < 0 || level.maptime + 1 - wornTic[m] > 2 || !HolstersOn(pmo)) return false, (0, 0, 0);
+		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
+		Vector3 v = frNeck + wornRel[m];
+		return true, (v.x, v.y, v.z / frPs);
+	}
+	// how far the body has stepped back from under the eyes (SolveFrame), map units along the floor: what hangs on the belt goes with it
+	Vector3 LookShift(PlayerPawn pmo)
+	{
+		if (!Live(pmo)) return (0, 0, 0);
+		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
+		return (-cos(bodyYaw) * frLookBack, -sin(bodyYaw) * frLookBack, 0);
+	}
+
+	private void Holsters(PlayerInfo p, PlayerPawn pmo, Vector3 neck, double by, double s, double ps, bool wantTorso, bool wantLegs)
+	{
+		let rig = RSQTR_Rig.Get();
+		bool on = wantTorso && wantLegs && rig && HolstersOn(pmo) && rig.WornReady(p);
+		for (int m = 0; m < 5; m++)
+		{
+			int pi = P_HOL_R + m;
+			int r = on ? rig.WornRegion(pmo, m) : -1;
+			if (r < 0) { Drop(pi); gunPrev[m] = false; continue; }
+			// an empty holster on the chest is not there until a hand comes to it: from his own eyes it stood in front of the belt and the hips
+			if (m >= 2 && m < 4 && !rig.WornIcon(r) && !rig.HandIsAt(r))
+			{
+				Drop(pi); gunPrev[m] = false;
+				Vector3 ge = RSQAV_Mounts.Grip(body, m);
+				wornRel[m] = (RSQAV_M.AxX(by, 0) * ge.x + RSQAV_M.AxY(by, 0, 0) * ge.y + (0, 0, 1) * ge.z) * s;
+				wornTic[m] = level.maptime + 1;
+				continue;
+			}
+			Vector3 o = m < 2 ? hipAt[m] : neck;
+			double a = by, pt = 0, rl = 0;
+			if (m < 2) { a = leg[m].upper.angle; pt = leg[m].upper.pitch; rl = leg[m].upper.roll; }
+			Vector3 ax = RSQAV_M.AxX(a, pt), ay = RSQAV_M.AxY(a, pt, rl), az = RSQAV_M.AxZ(a, pt, rl);
+			Place(pi, o, a, pt, rl, s, ps);
+			if (parts[pi] == null) continue;
+			Vector3 g = RSQAV_Mounts.Grip(body, m);
+			wornRel[m] = o + (ax * g.x + ay * g.y + az * g.z) * s - neck;
+			wornTic[m] = level.maptime + 1;
+			bool big = false;
+			if (m < 4) big = rig.WornBig(r);
+			bool plate = big || (m >= 2 && m < 4 && !rig.WornIcon(r));
+			parts[pi].frame = (plate ? 1 : 0) + (rig.HandIsAt(r) || (m == 4 && rig.HandIsAt(9 - r)) ? 2 : 0);
+
+			// the guns: one in each, two on the back
+			double pile = 0;
+			for (int k = 0; k < (m == 4 ? 2 : 1); k++)
+			{
+				int rr = m == 4 ? 4 + k : r;
+				let ic = rig.WornIcon(rr);
+				if (!ic) continue;
+				double metres, half;
+				[metres, half] = rig.WornSize(rr, m == 4 ? 2 : m >= 2 ? 1 : 0);
+				double cm = F(cvVu, 34.0) / 100.0;
+				Vector3 at, f, u;
+				if (m == 4)
+				{
+					// across the back: the butt over its own shoulder, the muzzle at the other hip, the second gun over the first
+					double sg = rig.WornSide(pmo, rr);
+					f = (0, -sg * 0.4226, -0.9063); u = (0, -sg * 0.9063, 0.4226);
+					Vector3 lk = RSQAV_Mounts.Lock(body, m), od = RSQAV_Mounts.Away(body, m), sh = RSQAV_B.Shoulder(body, 0);
+					at = lk * s + od * (pile + half * 100.0 * cm);
+					at.y = sg * 2.0 * cm;
+					at.z = sh.z * s + (10.0 - metres * 45.3) * cm;
+					pile += half * 200.0 * cm;
+				}
+				else
+				{
+					f = RSQAV_Mounts.F(body, m); u = RSQAV_Mounts.U(body, m);
+					at = big ? RSQAV_Mounts.Lock(body, m) * s + RSQAV_Mounts.Away(body, m) * (half * 100.0 * cm) : RSQAV_Mounts.Mid(body, m) * s;
+				}
+				Vector3 wf = ax * f.x + ay * f.y + az * f.z, wu = ax * u.x + ay * u.y + az * u.z, wl = wu cross wf;
+				Vector3 w = o + ax * at.x + ay * at.y + az * at.z;
+				double ga, gp, gr; int gi = m + k;
+				[ga, gp, gr] = RSQAV_M.AxesToEuler(wf, wl, gunPrev[gi], gunA[gi], gunP[gi], gunR[gi]);
+				gunA[gi] = ga; gunP[gi] = gp; gunR[gi] = gr; gunPrev[gi] = true;
+				rig.WornPut(rr, (w.x, w.y, w.z / ps), metres, ga, gp, gr);
+			}
 		}
 	}
 

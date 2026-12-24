@@ -11,6 +11,7 @@ user bool   rsqtr_watch_move  = false;   // Use during RSQ Gestures' watch check
 user string rsqtr_keys_main   = "446";   // key codes that are the MAIN grip (446 KEY_PAD_LTRIGGER: only with vr_secondary_button_mappings 0)
 user string rsqtr_keys_off    = "443 436"; // key codes that are the OFF grip (443 KEY_PAD_RTHUMB, 436 KEY_PAD_DPAD_UP with the main grip held)
 user int    rsqtr_markers     = 1;       // region rings: 0 never, 1 when a hand is near, (2, "Always While Moving Holsters", left the menu 2026-11-16: it drew as 1; a saved 2 still reads as 1)
+user int    rsqtr_guns_full   = 1;       // Holstered Guns: 1 high poly, the very models you hold; 0 light copies (a pack gives both: RSQTRFIT rows "hi:<Class>"; one without them shows what it has)
 user bool   rsqtr_icons       = true;
 user float  rsqtr_icon_scale  = 1.0;
 user float  rsqtr_icon_m      = 0.25;    // metres: every measured gun stored on the body (a pistol's length)
@@ -138,6 +139,10 @@ user float rsqav_torso_down = 0;
 // How much further behind your eyes the body stands when you look down, in centimetres: all of it by 35 degrees down, none above 10.
 // The chest is deep; without this your eyes are over its open top.
 user float rsqav_torso_lookback = 12;
+// THE HOLSTERS ON THE BODY: real ones on the marine's thighs, chest and back, and the guns in them (2026-12-24, the owner). Off: rings in the air, as before.
+user bool  rsqav_holsters = true;
+// ...and the rings at them as well. A hand at a holster lights its lamp either way.
+user bool  rsqav_holster_rings = false;
 // How far the torso fades as you look down: its opacity at 35 degrees down and below (solid above 10). 1 never fades.
 // (Was rsqav_torso_fade, 0.2. A new name, so that a saved 0.2 does not hide the new default.)
 user float rsqav_torso_lookfade = 1;

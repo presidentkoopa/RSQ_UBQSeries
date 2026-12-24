@@ -271,7 +271,7 @@ class RSQTR_Keyring : EventHandler
 				if (it is "Key" && it.Amount > 0) keys.Push(it);
 		if (!on || keys.Size() == 0) { Hide(); return; }
 
-		Vector3 at = rig.RegionAt(pmo, RSQTR_Region.KEYRING);   // its place (carried by the hand while it is moved)
+		Vector3 at = rig.ShownAt(pmo, RSQTR_Region.KEYRING);   // its place (carried by the hand while it is moved)
 		Vector3 keysAt = KeysTick(pmo, p, rig, at);
 		let body = rig.GetBody();
 		double yaw = (body && body.primed) ? body.yaw : pmo.angle;

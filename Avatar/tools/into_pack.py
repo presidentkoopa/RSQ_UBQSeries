@@ -9,7 +9,8 @@ def main(src, out, names):
     z = zipfile.ZipFile(src); have = {i.filename for i in z.infolist()}; new = {}
     for n in names:
         d = open(os.path.join(HERE, n), 'rb').read(); m = inside(n)
-        assert m in have, '%s is not in this pack: it is not a pack with the avatar in it' % m
+        assert m in have or '--new' in sys.argv, '%s is not in this pack (a file that is new in the avatar: say --new)' % m
+        assert 'zscript/rsqav/handler.zs' in have, 'this is not a pack with the avatar in it'
         if n == 'CVARINFO.txt':
             was = re.search(rb'rsqav_body\s*=\s*(\d+);', z.read(m)); now = re.search(rb'rsqav_body\s*=\s*(\d+);', d); assert was and now
             d = d[:now.start(1)] + was.group(1) + d[now.end(1):]
@@ -20,6 +21,7 @@ def main(src, out, names):
             d = new.pop(i.filename, None)
             if d is None: d = z.read(i)
             o.writestr(i.filename, d, zipfile.ZIP_STORED if i.compress_type == zipfile.ZIP_STORED else zipfile.ZIP_DEFLATED)
-    assert not new
+        for m, d in new.items(): o.writestr(m, d)
+    # (what the pack did not have)
     print(out, 'changed:', ', '.join(inside(n) for n in names))
-if __name__ == '__main__': main(sys.argv[1], sys.argv[2], sys.argv[3:])
+if __name__ == '__main__': main(sys.argv[1], sys.argv[2], [a for a in sys.argv[3:] if a != '--new'])

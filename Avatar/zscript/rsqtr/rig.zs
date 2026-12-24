@@ -2796,7 +2796,7 @@ class RSQTR_Rig : EventHandler
 				Vector3 at;
 				if (handAtOk[i]) at = handAt[i];
 				else { at = RegionAt(pmo, i); handAt[i] = at; handAtOk[i] = shared; }
-				double d = RSQTR_Body.RoomMetres(hp, at);
+				double d = WornNear(pmo, i, hp, RSQTR_Body.RoomMetres(hp, at));
 				if (i == 4 || i == 5)
 				{
 					int si = h * 2 + i - 4;
@@ -4171,13 +4171,96 @@ class RSQTR_Rig : EventHandler
 	// (the body turned this tic already, the pouch's reach and a carried place in Move Holsters by Hand were set in the
 	// hand loop before it, and the events sent act next tic), so every read is what RegionAt would answer there.
 	private transient Vector3 drawAt[RSQTR_Region.N];
+
+	// ---- THE HOLSTERS ON THE BODY (2026-12-24; rsqav/handler.zs Holsters places them and the guns in them, this side says what is where) ----------
+	private transient bool wornNow[RSQTR_Region.N];      // this place's gun is in a holster of the body's this tic: the body places it
+	private transient int wornFit[RSQTR_Region.N];
+	private transient int wornDrawn;                     // level.maptime + 1 of the last DrawMarkers
+	private transient RSQAV_Handler wornAv;
+	private RSQAV_Handler WornBody() { if (!wornAv) wornAv = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler")); return wornAv; }
+	private bool WornAt(PlayerPawn pmo, int r) { let b = WornBody(); return b && IsGunRegion(r) && b.HolstersOn(pmo); }
+	bool Seated() { return body && body.seatOn; }
+	bool WornReady(PlayerInfo p) { return wornDrawn == level.maptime + 1; }
+	// which side of the body place r is on: 1 the left, -1 the right (a left-hander's layout is the mirror)
+	double WornSide(PlayerPawn pmo, int r) { Settings(pmo.player); return cL[r] > 0 ? 1 : -1; }
+	// the body's holster (0 right hip, 1 left hip, 2 right chest, 3 left chest, 4 the back) of a place, and the other way about; -1 none
+	int WornMount(PlayerPawn pmo, int r)
+	{
+		if (r == 4 || r == 5) return 4;
+		if (r != 0 && r != 1 && r != 6 && r != 7) return -1;
+		return (r >= 6 ? 2 : 0) + (WornSide(pmo, r) > 0 ? 1 : 0);
+	}
+	int WornRegion(PlayerPawn pmo, int m)
+	{
+		static const int A[] = { 0, 0, 6, 6, 4 };
+		for (int k = 0; k < 2; k++) if (WornMount(pmo, A[m] + k) == m && RegionLive(pmo, A[m] + k)) return A[m] + k;
+		return -1;
+	}
+	bool HandIsAt(int r) { return hoverR[0] == r || hoverR[1] == r; }
+	RSQTR_Icon WornIcon(int r) { return wornNow[r] && icon[r] && !icon[r].bINVISIBLE ? RSQTR_Icon(icon[r]) : null; }
+	// too long for the moulded holster: it hangs on the lock. A pack that gives true lengths (RSQTRFIT's twelfth number) is taken at its word, else its shape
+	bool WornBig(int r)
+	{
+		if (!WornIcon(r) || wornFit[r] < 0) return false;
+		let f = GetFit(); int at = wornFit[r];
+		return f.real[at] > 0 ? f.real[at] > 0.30 : f.squat[at] < 0.5;
+	}
+	// how long it is drawn and half how thick, metres. where: 0 a hip, 1 the chest, 2 the back
+	double, double WornSize(int r, int where)
+	{
+		let f = GetFit(); int at = wornFit[r]; let p = players[consoleplayer];
+		double real = f.real[at], m = where == 2 ? NumC('rsqtr_icon_back_m', p, 0.70) : !WornBig(r) ? 0.25 : where == 1 ? 0.40 : 0.62;
+		if (real > 0) m = min(m, real);
+		if (where == 2 && f.squat[at] > 0.7) m = min(m, 0.25);
+		m *= NumC('rsqtr_icon_scale', p, 1.0);
+		return m, real > 0 && f.thick[at] > 0 ? f.thick[at] * m / real * 0.5 : m * 0.07;
+	}
+	void WornPut(int r, Vector3 at, double metres, double a, double pt, double rl)
+	{
+		let ic = WornIcon(r);
+		if (!ic) return;
+		ic.bINTERPOLATEANGLES = true;       // it turns with the piece it hangs on, which does
+		ic.Place(at);
+		ic.Fit(metres, 0.28, a, pt, rl, wornFit[r]);
+		// a model that is whole and true (CorrectPixelStretch) but not about its own middle: the way to its middle in the map, its height over the stretch
+		ic.tall = ic.hasOff && ic.cOff != (0, 0, 0);
+		if (ic.tall)
+		{
+			Vector3 F, L, U;
+			[F, L, U] = RSQTR_Fit.Basis(ic.angle, ic.pitch, ic.roll);
+			Vector3 d = F * ic.cOff.x + L * ic.cOff.y + U * ic.cOff.z;
+			RSQTR_Carry.Put(ic, at - (d.x, d.y, d.z / RSQTR_Body.Ps()));
+		}
+	}
+	// how far a hand is from place r: from where it is on his own body, or from the holster he sees, whichever is nearer
+	private double WornNear(PlayerPawn pmo, int r, Vector3 hp, double d)
+	{
+		let b = WornBody();
+		if (!b) return d;
+		if (r == 0 || r == 1 || r == 6 || r == 7)
+		{
+			bool ok; Vector3 g;
+			[ok, g] = b.WornGrip(pmo, WornMount(pmo, r));
+			return ok ? min(d, RSQTR_Body.RoomMetres(hp, g)) : d;
+		}
+		if (r == 4 || r == 5) return d;
+		return min(d, RSQTR_Body.RoomMetres(hp, ShownAt(pmo, r)));
+	}
+	// where a place that is not a gun's is drawn: on the belt he sees, which stands back from under his eyes as he looks down
+	Vector3 ShownAt(PlayerPawn pmo, int r)
+	{
+		Vector3 at = RegionAt(pmo, r);
+		let b = WornBody();
+		return b && !(editHand >= 0 && editRegion == r) ? at + b.LookShift(pmo) : at;
+	}
 	// A soft ring at each region while a hand is near it (or always, rsqtr_markers 2),
 	// green with the hand inside; and the weapon last holstered there, as its own
 	// pickup sprite, hanging at the region.
 	private void DrawMarkers(PlayerPawn pmo, PlayerInfo p)
 	{
 		int mode = RingMode(p);
-		for (int r = 0; r < RSQTR_Region.N; r++) if (!RSQTR_Region.Retired(r)) drawAt[r] = RegionAt(pmo, r);
+		for (int r = 0; r < RSQTR_Region.N; r++) if (!RSQTR_Region.Retired(r)) drawAt[r] = IsGunRegion(r) ? RegionAt(pmo, r) : ShownAt(pmo, r);
+		wornDrawn = level.maptime + 1;
 		ctOn = true; ctPmo = pmo;
 		for (int r = 0; r < RSQTR_Region.N; r++) ctOk[r] = false;
 		ClutterPass(pmo, p);
@@ -4199,14 +4282,19 @@ class RSQTR_Rig : EventHandler
 			// sphere drawn through the solid item washed it out, so a place showing its item (last tic's: a gun or saber, the
 			// coiled whip, a flare, the grenade, the pouch) draws its sphere at STOWED_SPHERE of the alpha.
 			// (not the pouch: its 0.11 sphere is far larger than the 10 cm pouch and is meant to be seen)
+			// ON THE BODY: no ring in the air at a holster you can see (its lamp says a hand is there), unless asked for, or while the places are being moved
+			bool worn = WornAt(pmo, r);
+			wornNow[r] = false;
+			double lampA = a;
+			if (worn && mode < 2 && !FlagC('rsqav_holster_rings', p, false)) a = 0;
 			bool holds = r != RSQTR_Region.POUCH && ((icon[r] && !icon[r].bINVISIBLE) || (IsGrenadeRegion(r) && nadeShow && !nadeShow.bINVISIBLE));
 			if (holds) a *= STOWED_SPHERE;
 			// RULES SHOWN (11-08): a first fit, a refusal or a freed holster flashes the ring (with Holster Rings on) and
 			// shows a gun's picture above it
 			double rf = RuleFade(r);
-			bool ringFlash = rf > 0 && mode > 0;
+			bool ringFlash = rf > 0 && mode > 0 && !(worn && mode < 2 && !FlagC('rsqav_holster_rings', p, false));
 			if (ringFlash) a = max(a, rf);
-			if (live && StruggleShows(r)) a = 1.0;      // HELP AFTER REPEATED FAILURE (11-08): full, even with Holster Rings Never
+			if (live && StruggleShows(r) && !(worn && mode < 2)) a = 1.0;      // HELP AFTER REPEATED FAILURE (11-08): full, even with Holster Rings Never
 			DrawRulePic(pmo, r, at, rad, rf);
 			// NOT BY COLOUR ALONE (11-08): an item spot is a wire diamond (RSQTR_ItemMarker), a gun holster the wire sphere
 			Name mk = IsGunRegion(r) ? 'RSQTR_Marker' : 'RSQTR_ItemMarker';
@@ -4336,6 +4424,8 @@ class RSQTR_Rig : EventHandler
 					// One size on the body (a pistol's), longer on the back: the butt shows
 					// over the shoulder at the edge of your view.
 					double metres = sc * (backside ? NumC("rsqtr_icon_back_m", p, 0.70) : NumC("rsqtr_icon_m", p, 0.25));
+					if (worn) { ic.Wear(put, ic.Scale.X, 1.0); wornNow[r] = true; wornFit[r] = fitAt; if (IsGrenadeRegion(r)) DrawNade(pmo, p, at, live, nades); continue; }
+					ic.bINTERPOLATEANGLES = false; ic.tall = false;
 					ic.Wear(put, 0.28 * sc, 1.0);     // solid (11-05: at 0.85 Translucent the gun showed its own inside faces)
 					double by = (body && body.primed) ? body.yaw : pmo.angle;
 					ic.Place(ShowAt(at, r, by, metres));
@@ -4354,9 +4444,12 @@ class RSQTR_Rig : EventHandler
 	private transient String fitPut[RSQTR_Region.N];
 	private transient int fitRowAt[RSQTR_Region.N];
 	private transient bool fitOk[RSQTR_Region.N];
+	private transient bool fitHi;
 	int FitRow(int r, String put)
 	{
 		if (put == "") return -1;
+		bool hi = RSQTR_Fit.High();
+		if (hi != fitHi) { fitHi = hi; for (int i = 0; i < RSQTR_Region.N; i++) { fitOk[i] = false; if (icon[i]) RSQTR_Icon(icon[i]).reTic = 0; } }
 		if (!fitOk[r] || !(fitPut[r] == put)) { fitPut[r] = put; fitRowAt[r] = GetFit().Find(put); fitOk[r] = true; }
 		return fitRowAt[r];
 	}
@@ -5048,6 +5141,7 @@ class RSQTR_Icon : Actor
 	Vector3 placed;		// where it was Placed (its middle goes here), for the mirror
 	Vector3 cOff;		// its middle in model axes, scaled, when Fit moved it
 	bool hasOff;
+	bool tall;          // ...and its height goes over the pixel stretch (rig.zs WornPut)
 
 	void Place(Vector3 at)
 	{

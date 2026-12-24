@@ -53,6 +53,12 @@ OptionValue "RSQTR_Anchor"
 	2, "Measured Height"
 }
 
+OptionValue "RSQTR_GunDetail"
+{
+	0, "Low Poly"
+	1, "High Poly"
+}
+
 OptionValue "RSQTR_Swap"
 {
 	0, "To Wheel"
@@ -68,16 +74,6 @@ OptionMenu "RSQTR_Options"
 	// tip: Which marine you are: the Doom Slayer in Praetor armor, or classic Doomguy in black gloves.
 	Option "Marine", "rsqav_body", "RSQAV_Marine"
 	StaticText " "
-	StaticText "Parts", "gold"
-	// tip: The torso and, in mirrors, the head.
-	Option "Torso", "rsqav_torso", "OnOff"
-	// tip: Upper arms and forearms, from your shoulders to your wrists.
-	Option "Arms", "rsqav_arms", "OnOff"
-	// tip: The body's own gloved hands on your controllers. Turn off with a weapon set that brings its own hands.
-	Option "Hands", "rsqav_hands", "OnOff"
-	// tip: Legs and boots. They bend when you crouch and step when you walk.
-	Option "Legs", "rsqav_legs", "OnOff"
-	StaticText " "
 	StaticText "Look", "gold"
 	// tip: The suit's green plates turn blue while you wear blue armour.
 	Option "Armor Color", "rsqav_armor", "OnOff"
@@ -85,14 +81,14 @@ OptionMenu "RSQTR_Options"
 	Option "Show Damage", "rsqav_damage", "OnOff"
 	// tip: Sweat, leather, metal and wet blood catch the light as you move. Off is faster: try it off if a Quest stutters.
 	Option "Shine", "rsqav_shine", "OnOff"
-	// tip: Your torso and forearms breathe red when your health is low.
-	Option "Low Health Pulse", "rsqav_hurt", "OnOff"
-	// tip: Lights shade the body pixel by pixel. Off is faster, and the pick for a Quest.
-	Option "Per Pixel Light", "rsqav_lit", "OnOff"
 	StaticText " "
 	StaticText "Holsters", "gold"
 	// tip: Guns hang on your body. Off: nothing is worn, and nothing of the holsters runs.
 	Option "Holsters", "rsqtr_on", "OnOff"
+	// tip: Real holsters on the marine's legs, chest and back, with your guns in them. Off: rings in the air.
+	Option "Holsters On The Body", "rsqav_holsters", "OnOff", "rsqtr_on"
+	// tip: The guns in your holsters. High: the very guns you hold. Low: light copies, the pick for a Quest.
+	Option "Holstered Guns", "rsqtr_guns_full", "RSQTR_GunDetail", "rsqtr_on"
 	// tip: Hand reloads take ammo from your belt pouch only. Off: grab ammo anywhere.
 	Option "Ammo Pouch", "rsqtr_pouch", "OnOff", "rsqtr_on"
 	// tip: A pocket of cigarettes on your left chest; smoking one can slow time.
@@ -105,18 +101,12 @@ OptionMenu "RSQTR_Options"
 	Option "Seated", "rsqtr_seated", "OnOff"
 	// tip: Stand straight and press: fits the holsters to your height.
 	Command "Measure Height", "netevent rsqtr_calib"
-	// tip: Raise or lower the whole rig.
-	Slider "Rig Height", "rsqtr_rig_u", -0.30, 0.30, 0.01, 2
-	// tip: Hips and belt lower or higher. Shoulders stay put.
-	Slider "Rig Length", "rsqtr_rig_stretch", 0.8, 1.2, 0.05, 2
 	StaticText " "
 	StaticText "Setup", "gold"
 	// tip: Grip a holster, carry it where you want it, let go.
 	Option "Move Holsters by Hand", "rsqtr_edit", "OnOff", "rsqtr_on"
 	// tip: Face a plain wall and press: that wall is a real mirror. Press again to take it down. It draws the room twice, so do.
 	Command "Wall Mirror", "netevent rsqav_wallmirror", 0, 1
-	// tip: A copy of you in front of you: while moving holsters, always, or never.
-	Option "Floating Copy", "rsqtr_mirror", "RSQTR_Mirror"
 	StaticText " "
 	// tip: Rarer switches, holster profiles, positions, numbers and the debug log.
 	Submenu "Test and Debug", "RSQTR_Test"
@@ -129,12 +119,39 @@ OptionMenu "RSQTR_Test"
 {
 	Class "RSQTR_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ AVATAR: TEST AND DEBUG"
+	// 2026-12-24 (the owner: his options like the rest of the series, design/MENU_STANDARD.md): off the front page, each at its default
+	StaticText "Parts", "Gold"
+	// tip: The torso and, in mirrors, the head.
+	Option "Torso", "rsqav_torso", "OnOff"
+	// tip: Upper arms and forearms, from your shoulders to your wrists.
+	Option "Arms", "rsqav_arms", "OnOff"
+	// tip: The body's own gloved hands on your controllers. Turn off with a weapon set that brings its own hands.
+	Option "Hands", "rsqav_hands", "OnOff"
+	// tip: Legs and boots. They bend when you crouch and step when you walk.
+	Option "Legs", "rsqav_legs", "OnOff"
+	StaticText " "
+	StaticText "Look", "Gold"
+	// tip: Your torso and forearms breathe red when your health is low.
+	Option "Low Health Pulse", "rsqav_hurt", "OnOff"
+	// tip: Lights shade the body pixel by pixel. Off is faster, and the pick for a Quest.
+	Option "Per Pixel Light", "rsqav_lit", "OnOff"
+	// tip: A copy of you in front of you: while moving holsters, always, or never.
+	Option "Floating Copy", "rsqtr_mirror", "RSQTR_Mirror"
+	StaticText " "
+	StaticText "Height", "Gold"
+	// tip: Raise or lower the whole rig.
+	Slider "Rig Height", "rsqtr_rig_u", -0.30, 0.30, 0.01, 2
+	// tip: Hips and belt lower or higher. Shoulders stay put.
+	Slider "Rig Length", "rsqtr_rig_stretch", 0.8, 1.2, 0.05, 2
+	StaticText " "
 	StaticText "Basics", "Gold"
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// tip: Scales how big every holster's reach is.
 	Slider "Holster Reach", "rsqtr_reach", 0.5, 2.0, 0.05, 2
 	// tip: Shows a ring round a holster when your hand comes near it.
 	Option "Holster Rings", "rsqtr_markers", "OnOff"
+	// tip: Shows the rings at the holsters on the body too.
+	Option "Rings On The Body", "rsqav_holster_rings", "OnOff", "rsqav_holsters"
 	// tip: A grenade pouch on your belt behind the main hip: grip it for a hand grenade.
 	Option "Grenade Spot", "rsqtr_grenades", "OnOff"
 	// tip: Shows the guns stored in your holsters on your body.
