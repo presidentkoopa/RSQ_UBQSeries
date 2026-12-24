@@ -206,6 +206,10 @@ class RSQTHP_Bar : Actor
 		// your own bar, in first person
 		if (who.player && who == players[consoleplayer].mo && players[consoleplayer].camera == who && !(who.player.cheats & CF_CHASECAM))
 			return true;
+		// An actor a bar was asked for (handler.zs AskBar: RSQ Companion's marine) is with you all map long and heals: whole
+		// again, his bar goes, or it would stand over him for good after his first scratch (seen 2026-12-24 07:42). Aimed at:
+		// it shows. A monster keeps its bar, as ever.
+		if (!who.bIsMonster && !who.player && who.health >= h.FullOf(who, peak) && level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER) return true;
 		// Aimed Only: only while a hand's gun points at it, and AIM_LINGER tics after
 		// (never a DOWN target's: RSQ SlowMo's DOWN v3 keeps its bar up, hit or not -- RSQSM_Service "down.mark", by name)
 		if (h.aimedOnly && level.maptime - aimTic > RSQTHP_Handler.AIM_LINGER && !h.DownMarked(who)) return true;
