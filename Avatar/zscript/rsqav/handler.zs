@@ -916,6 +916,7 @@ class RSQAV_Handler : EventHandler
 				if (srcMode == 3) { srcMode = 1; kept = true; }      // a hand of its own that the engine does not drop
 				else if (steady && srcMode == 1) srcMode = 0;     // said by a layer that is not drawn now
 				gun = srcMode == 0 && !steady ? GunHand(p, isMain ? 0 : 1) : -1;
+				Weapon handW = isMain ? p.ReadyWeapon : p.OffhandWeapon;
 				// A HAND ASKED TO HOLD SOMETHING IS THIS BODY'S OWN, whatever the weapon set says of it: a set's hand is drawn on the
 				// controller and cannot stay on a paddle. (Whoever asks hides the set's hand and the gun meanwhile.)
 				holdAge = level.maptime + 1 - holdTic[role];
@@ -923,6 +924,14 @@ class RSQAV_Handler : EventHandler
 				if (holdOn) { srcMode = 0; setsHand = false; steady = false; kept = false; gun = -1; }
 				if (holdOn || holdE[role] > 0)
 				{
+					for (int k = 0; k < wristSrc.Size() && heldPic == 'None'; k++)
+					{
+						if (wristSrc[k] != null) [heldPic, heldFrame] = wristSrc[k].HeldHand(p);
+					}
+				}
+				else if (wantHands && gun < 0 && srcMode == 0 && !setsHand && !steady && (handW == null || RSQAV_Own.OnlyAHand(handW)))
+				{
+					// a bare hand looks as it does on the guns: the set's picture of it, where it has one (Doomguy's own has no fingers)
 					for (int k = 0; k < wristSrc.Size() && heldPic == 'None'; k++)
 					{
 						if (wristSrc[k] != null) [heldPic, heldFrame] = wristSrc[k].HeldHand(p);
@@ -940,6 +949,13 @@ class RSQAV_Handler : EventHandler
 				Vector3 across = HandNow(pmo, isMain ? 1 : 0) - raw;
 				if ((isMain ? p.ReadyWeapon : p.OffhandWeapon) != null) pose = 2;     // grip
 				[cy, cp, cr] = RSQAV_Ctl.Turn(pmo, isMain ? 0 : 1, (across.x, across.y, across.z * ps));
+				if (gun < 0 && wantHands && RSQAV_Own.OnlyAHand(handW))
+				{
+					pose = 3;                                // a fist, as that mod draws it, and that mod's own hand not drawn beside it: a clear picture of ours. (Not TNT1: that
+																// mod's MODELDEF has its green boxing glove on TNT1.)
+					let gs = p.FindPSprite(isMain ? PSP_WEAPON : PSP_OFFHANDWEAPON);
+					if (gs != null && gs.Caller == handW) { gs.Sprite = Actor.GetSpriteIndex('RQAV'); gs.Frame = 0; }
+				}
 				if (asked >= 0) pose = asked;
 				if (holdOn) pose = holdPose[role];           // a held hand's pose wins over the gun's
 				Vector3 hv = (raw.x, raw.y, raw.z * ps);

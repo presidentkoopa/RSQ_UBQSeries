@@ -79,6 +79,16 @@ class RSQAV_Own play
 		return false;
 	}
 
+	// ANOTHER MOD'S BARE HAND: a weapon that is nothing but a picture of a hand. RSQ Melee's (RSQ_Glove, RSQ_GloveOff, and any it names so) is what the
+	// holsters put in your hand when the gun goes away, and it was drawn on top of the body's own (2026-12-24, the owner: "when i holster the gun i get
+	// the gloved hand and the avatar hand"). With this body's hands on, its picture is not drawn (handler.zs); what it does as a weapon stays.
+	static bool OnlyAHand(Weapon w)
+	{
+		if (w == null) return false;
+		String n = w.GetClassName();
+		return n.Left(9) ~== "RSQ_Glove";
+	}
+
 	// ---- what the holsters ask of the weapon set
 	// the weapon a hand holds when it is empty (0 the gun hand, 1 the other): a class name, or "" to look for one
 	// (rig.zs EmptyHand: the slot-1 fist; OffEmptyName: Brutal Doom 22 VR's RSQ_Hands)
