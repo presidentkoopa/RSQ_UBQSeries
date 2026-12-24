@@ -96,6 +96,8 @@ OptionMenu "RSQCO_Options"
 	Option "Hand Orders", "rsqco_hands", "OnOff"
 	// tip: In the headset: when he goes down, both your controllers knock three times, so you know it with your back to him.
 	Option "Controller Pulse", "rsqco_pulse", "OnOff"
+	// tip: A monster comes for you from where you are not looking and he sees it: his laser goes on it, your controller on that side knocks twice, and with RSQ SlowMo an arrow points at it.
+	Option "He Calls Targets", "rsqco_call", "OnOff"
 	// tip: His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.
 	Option "Command Items", "rsqco_items", "OnOff"
 	StaticText " "
