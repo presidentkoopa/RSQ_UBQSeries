@@ -247,7 +247,7 @@ class RSQAS_Handler : EventHandler
 		let sc = CVar.FindCVar("rsqas_seed");
 		// THE NEXT BOARD OF A LONG RUN (run.zs): the run goes on, only its maps are new. The board punched to pieces: the same board again, by another seed
 		next = run && run.valid && (run.state == RSQAS_Run.NEXT || fresh && run.board > 0) ? run : null;
-		boardNow = next ? next.board : pass ? pass.board : 0;
+		boardNow = next ? next.board : 0;
 		seedNow = next && !fresh ? next.seed : sc && !fresh ? sc.GetInt() : 0;
 		if (pass) seedNow = pass.seed;
 		if (seedNow <= 0) seedNow = Random[rsqasseed](1, 999999);
@@ -348,15 +348,7 @@ class RSQAS_Handler : EventHandler
 			next = null;
 		}
 		prevCol = 0; resume = false;
-		if (pass)                   // he goes on where the password's run was
-		{
-			run.row = pass.row; run.tCont = pass.cont; run.held = max(0, RSQAS_Run.STARTWITH - pass.cont);
-			for (int i = 0; i < RSQAS_Run.ROWS; i++) run.path[i] = pass.path[i];
-			run.col = pass.row > 0 ? pass.path[pass.row - 1] : 0;
-			prevCol = run.col;
-			if (pass.row > 0) RSQAS_Stats.Empty();
-			pass = null;
-		}
+		pass = null;                // (a password is its seed: the route begins as any other does. pass.zs)
 		run.Save();
 		String hps = ""; for (int i = 0; i < pick.Size(); i++) hps.AppendFormat(" %s %d", gotNm[pick[i]], gotHp[pick[i]]);
 		Console.Printf("RSQAS route built: seed %d, %d maps kept of %d read:%s", seedNow, have, toRead, hps);
@@ -552,7 +544,7 @@ class RSQAS_Handler : EventHandler
 		{
 			let p = RSQAS_Pass.Open(pw.GetString());
 			pw.SetString("");
-			if (p.good && p.sameMaps) { pass = p; RSQAS_Run.Clear(); run = RSQAS_Run.Load(); }
+			if (p.good && p.sameMaps) { pass = p; RSQAS_Run.Clear(); run = RSQAS_Run.Load(); RSQAS_Rival.Set(p); }
 		}
 		// A MAP OF THE HIDDEN PATH is behind him: counted, and the next one waits in the rainbow hall; after the last the wall is shut and the route goes on
 		if (run.valid && run.hOn)

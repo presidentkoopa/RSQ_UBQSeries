@@ -1,2 +1,4 @@
 // TEST ONLY
 server string x_hmd = "0 1.6 0 0 0 0";
+server int x_only = 0;
+nosave noarchive string x_key = "#255";

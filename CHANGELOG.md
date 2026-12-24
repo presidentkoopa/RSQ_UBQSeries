@@ -11,6 +11,14 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **You go DOWN and he comes for you.** While he is on you DEATH IN stands still and the bar fills twice as fast as it drains; he takes half damage.
   If he goes DOWN too he shoots from his knee, and one of you must kill his target.
 - **1 v 1.** A new order. He walks off, then fights you. Real damage both ways, or none (options). Lose and you go DOWN, and he gets you up.
+## 2026-12-24 RSQ Arcade Systems: passwords to chase a score with, and the staff roll (run on the rig, not worn)
+
+- **Smack the PASSWORD board** beside the memory card: eighteen letters with your route, your name and your score. SCREENSHOT under it saves a picture.
+- **A friend's password** starts you on his route from its first map, with his name and score there to beat. Both need the same maps. Eleven letter passwords no longer work.
+- **Your three letters** are asked for the first time you go to ARCADE ROUTE, and remembered.
+- The PASSWORD page stopped the game at the last letter. Fixed. A keyboard can type into it.
+- Staff roll: thanks to the community at its head and foot, Team Beef and Emawind first, Ermac on a row of his own, TefMeister added.
+
 ## 2026-12-24 RSQ Arcade Systems: the whole mod run from start to finish, and what that found (run on the rig, not worn)
 
 - Air hockey, pool and the kiosk can be reached: their own tables kept you too far off.

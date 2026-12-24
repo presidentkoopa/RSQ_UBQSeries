@@ -30,6 +30,8 @@ class RSQAS_RollCredit
 	String what, color;
 	Array<String> who;
 	RSQAS_RollKind mon;
+	bool whole;                 // a row to itself, the page's whole width
+	int row, side;              // where it stands: -1 left, 1 right, 0 alone
 }
 
 // A MONSTER ON THE SCREEN: where it stands on the page, which picture it shows
@@ -148,7 +150,7 @@ class RSQAS_RollBand play
 	{
 		let b = new("RSQAS_RollBand");
 		b.row = row; b.seed = n; b.right = side > 0; b.pull = -1;
-		b.wide = RSQAS_Roll.BAND_W;
+		b.wide = c.whole ? RSQAS_Roll.HALF * 2 : RSQAS_Roll.BAND_W;
 		b.left = side < 0 ? -RSQAS_Roll.HALF : side > 0 ? RSQAS_Roll.HALF - b.wide : -b.wide * 0.5;
 		b.Piece(String.Format("graphics/rsqas/roll/band_%s.png", c.color.MakeLower()), b.left, RSQAS_Roll.BAND_H, b.wide / 4.0, RSQAS_Roll.BAND_H / 89.0, 0, 0);
 		b.home = b.left + 14;
@@ -287,7 +289,7 @@ class RSQAS_Roll play
 	{
 		let r = new("RSQAS_Roll");
 		if (!r.Read()) return null;
-		r.rows = (r.cred.Size() + 1) / 2;
+		r.rows = r.cred[r.cred.Size() - 1].row + 1;
 		r.last = r.rows * PITCH + 71 + 2 * SHELF;       // how far everything has come up when the lowest shelf is in its place
 		r.back = r.Sheet("RSQAS_RollVeil", "textures/rsqas/RQAC10.png", -444, 224, 888, 270, -14);
 		if (r.back) r.back.alpha = 0;
@@ -331,6 +333,7 @@ class RSQAS_Roll play
 				{
 					let c = new("RSQAS_RollCredit");
 					c.what = f[0]; c.color = f[3];
+					if (c.what.Left(1) == "=") { c.whole = true; c.what = Trim(c.what.Mid(1)); }
 					Array<String> w; f[1].Split(w, ",");
 					for (int k = 0; k < w.Size(); k++) c.who.Push(Trim(w[k]));
 					for (int k = 0; k < kinds.Size(); k++) if (kinds[k].kind == f[2]) c.mon = kinds[k];
@@ -338,6 +341,17 @@ class RSQAS_Roll play
 					cred.Push(c);
 				}
 			}
+		// two to a row; one that has a row to itself leaves the one before it alone too, if that had no other beside it
+		int at = 0; bool half = false;
+		for (int i = 0; i < cred.Size(); i++)
+		{
+			let c = cred[i];
+			if (c.whole) { if (half) at++; half = false; c.side = 0; c.row = at++; continue; }
+			c.row = at;
+			if (half) { c.side = 1; at++; half = false; }
+			else if (i + 1 < cred.Size() && !cred[i + 1].whole) { c.side = -1; half = true; }
+			else { c.side = 0; at++; }
+		}
 		return cred.Size() > 0;
 	}
 
@@ -392,11 +406,11 @@ class RSQAS_Roll play
 			for (int s = 0; s < SLOTS; s++)
 			{
 				bool his = r == 2 && s == SLOTS / 2;
-				let c = his ? cred[1] : cred[pick[(n * pick.Size() / want) % pick.Size()]];
+				let c = cred[his ? 0 : pick[(n * pick.Size() / want) % pick.Size()]];
 				let g = Actor.Spawn("RSQAS_RollPiece", (0, PY, -80), NO_REPLACE);
 				if (g)
 				{
-					g.angle = 270; g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/roll/band_%s.png", c.color.MakeLower()), TexMan.Type_Any);
+					g.angle = 270; g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/roll/band_%s.png", his ? "white" : c.color.MakeLower()), TexMan.Type_Any);
 					g.scale = (SLOT_W / 4.0, BAND_H / 89.0);
 					tiles.Push(g); tileX.Push(-HALF + s * SLOT_W); tileRow.Push(r);
 				}
@@ -476,10 +490,7 @@ class RSQAS_Roll play
 		}
 		while (nextRow < rows && scroll - nextRow * PITCH + BAND_H > 0)
 		{
-			int a = nextRow * 2;
-			bool alone = a + 1 >= cred.Size();
-			bands.Push(RSQAS_RollBand.Make(cred[a], a, nextRow, alone ? 0 : -1));
-			if (!alone) bands.Push(RSQAS_RollBand.Make(cred[a + 1], a + 1, nextRow, 1));
+			for (int a = 0; a < cred.Size(); a++) if (cred[a].row == nextRow) bands.Push(RSQAS_RollBand.Make(cred[a], a, nextRow, cred[a].side));
 			nextRow++;
 		}
 		for (int i = bands.Size() - 1; i >= 0; i--)

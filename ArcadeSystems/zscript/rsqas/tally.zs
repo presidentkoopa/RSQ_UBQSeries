@@ -29,6 +29,7 @@ class RSQAS_Tally : RSQAS_StageCard
 
 	static String Initials(PlayerInfo p)
 	{
+		String own = RSQAS_Pass.Signed(); if (own != "") return own;          // the three letters he signs with; without them, his name in the game's options
 		String n = p.GetUserName(); n = n.MakeUpper();
 		String o = "";
 		for (int i = 0; i < n.Length() && o.Length() < 3; i++) { int c = n.ByteAt(i); if (c >= 65 && c <= 90) o.AppendCharacter(c); }

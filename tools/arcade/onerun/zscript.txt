@@ -8,10 +8,10 @@ class RSQASX_Test : StaticEventHandler
 {
 	const M = 34.0;                         // units a metre
 	int T, s, c, good, bad;                 // which check, its step, tics in the step
-	int stage, sinceMap; bool started, route2, loaded, fell2;
+	int stage, sinceMap; bool menuSeen, started, route2, loaded, fell2;
 	Vector3 a1, b1; double d1; int n1, n2, n3; String s1;
 	Array<String> firstMaps;
-	ui int uT, uS, seen; ui bool uDone, uLoad; ui double msMost;
+	ui int uT, uS, seen; ui bool uDone, uLoad; ui String pal; ui int shotT, rankT; ui bool rolled; ui int waited; ui double msMost;
 
 	override void OnRegister() { SetOrder(-40); }
 
@@ -81,7 +81,7 @@ class RSQASX_Test : StaticEventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		sinceMap = 0;
-		if (T == 40) { s = 0; c = 0; }
+		if (T == 40 || T == 101) { s = 0; c = 0; }
 		int n = 0; let it = ThinkerIterator.Create("Actor"); Actor a; while (a = Actor(it.Next())) if (a.bIsMonster) n++;
 		Console.Printf("X MAP %s \"%s\" monsters %d save %d", level.MapName, level.LevelName, n, e.IsSaveGame);
 		if (e.IsSaveGame) { loaded = true; T = T == 92 ? 93 : 90; s = 0; c = 0; }
@@ -90,12 +90,28 @@ class RSQASX_Test : StaticEventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (e.Name ~== "x_go") level.ChangeLevel("RSQAR00", 0, CHANGELEVEL_NOINTERMISSION);
+		if (e.Name ~== "x_menu") menuSeen = true;
 		if (e.Name ~== "x_say") Chk(e.Args[0] == 0 ? "title board check" : e.Args[0] == 1 ? "game start pages" : "title again", e.Args[1] != 0, String.Format("%d", e.Args[2]));
 	}
 
 	// ---- THE TITLE, in the menus' own time
 	override void UiTick()
 	{
+		let rk = RSQAS_RankMenu(Menu.GetCurrentMenu());
+		if (rk && gamestate == GS_LEVEL) { if (++rankT == 10) Console.Printf("X SHOT friend_ranking"); if (rankT == 140) rk.Close(); return; }
+		let ps = RSQAS_PassShot(Menu.GetCurrentMenu());
+		if (MessageBoxMenu(Menu.GetCurrentMenu()) && shotT) ps = RSQAS_PassShot(Menu.GetCurrentMenu().mParentMenu);
+		if (ps && gamestate == GS_LEVEL)
+		{
+			shotT++;
+			if (shotT % 8 == 0) Console.Printf("X menu at %d: %s, took %d, sel %d of %d (%s)", shotT, Menu.GetCurrentMenu().GetClassName(), ps.took, ps.mDesc.mSelectedItem, ps.mDesc.mItems.Size(), ps.mDesc.mItems[0].GetClassName());
+			if (shotT == 5) EventHandler.SendNetworkEvent("x_menu");
+			if (shotT == 20) Console.Printf("X SHOT shot_page");
+			let k = CVar.FindCVar("x_key"); if (shotT == 50) k.SetString("Pad_A"); if (shotT == 82) k.SetString("#255");      // (a real press: the engine takes a command from nothing else)
+			if (shotT == 135) Console.Printf("X SHOT shot_saved");
+			if (shotT == 160) ps.MenuEvent(Menu.MKEY_Back, true);
+			return;
+		}
 		if (gamestate == GS_LEVEL) { if (uS >= 11) uDone = true; if (uDone) uS = 40; uLoad = false; uT = 0; return; }
 		if (gamestate != GS_TITLELEVEL) { uT = 0; return; }
 		uT++;
@@ -116,6 +132,14 @@ class RSQASX_Test : StaticEventHandler
 				if (uS < 10) { uS = 10; uT = 0; }
 				if (uS == 10 && uT == 60) Console.Printf("X SHOT title");
 				if (uS == 10 && uT == 130) { uS = 11; uT = 0; mn.MenuEvent(Menu.MKEY_Enter, true); }
+			}
+			// his three letters, the first time (pass.zs): A Enter, A Enter, A Enter
+			let nm = RSQAS_NameMenu(mn);
+			if (nm)
+			{
+				if (uT == 36) Console.Printf("X SHOT name_page");
+				if (uT >= 60 && uT % 8 == 0) { bool last = nm.at == 2; nm.MenuEvent(Menu.MKEY_Up, true); nm.MenuEvent(Menu.MKEY_Enter, true); if (last) uT = 0; }
+				return;
 			}
 			let pg = RSQAS_ListPage(mn);
 			if (uS >= 11 && pg)
@@ -140,6 +164,33 @@ class RSQASX_Test : StaticEventHandler
 			if (uT == 1200) { Console.Printf("X FAIL a save loaded: still on the title"); Console.Printf("X DONE %d passed, %d failed", good, bad + 1); Console.Printf("X END"); }
 			return;
 		}
+		// A FRIEND'S PASSWORD, written in by the pad: DAD, 37320, seed 4242, six maps beaten
+		if (T == 101)
+		{
+			let pw = RSQAS_PassMenu(mn); let nm = RSQAS_NameMenu(mn); let pg = RSQAS_ListPage(mn);
+			let rm = RSQAS_RollMenu(mn);
+			if (!rolled)
+			{
+				if (uT == 60) Menu.SetMenu('RSQAS_StaffRoll');
+				if (rm && uT == 480) Console.Printf("X SHOT roll_top");
+				if (rm && uT == 520) { rm.rows.Clear(); rm.nextRow = rm.rowCount - 5; rm.scroll = (rm.rowCount - 5) * RSQAS_Roll.PITCH; }
+				if (rm && uT == 930) Console.Printf("X SHOT roll_foot");
+				if (uT == 960) { if (rm) rm.Close(); rolled = true; uT = 0; }
+				return;
+			}
+			if (uT == 60 && pal == "") { Menu.SetMenu('RSQAS_Password'); pal = RSQAS_Pass.Make("DAD", 37320, 4242, 6, 1); Console.Printf("X the friend's password is %s", pal); return; }
+			if (pw && uT > 70)
+			{
+				String abc = RSQAS_Pass.ALPHABET;
+				if (pw.letter[pw.at] != abc.IndexOf(pal.Mid(pw.at, 1))) pw.MenuEvent(Menu.MKEY_Up, true);
+				else if (pw.at < 17) pw.MenuEvent(Menu.MKEY_Enter, true);
+				else { if (!waited) { waited = uT; Console.Printf("X SHOT password_page"); } if (uT == waited + 60) { uT = 0; pw.MenuEvent(Menu.MKEY_Enter, true); } }
+			}
+			if (nm) { if (uT == 40) Console.Printf("X SHOT name_again"); if (uT >= 60 && uT % 8 == 0) { if (nm.at == 2) uT = 0; nm.MenuEvent(Menu.MKEY_Enter, true); } }
+			if (pg && uT == 50) pg.MenuEvent(Menu.MKEY_Enter, true);
+			if (uT == 3000) { Console.Printf("X FAIL a friend's password: still on the title"); Console.Printf("X END"); }
+			return;
+		}
 		if (uS < 50 && uT == 100) { uS = 50; EventHandler.SendNetworkEvent("x_say", 2, 1, 1); Console.Printf("X SHOT title_again"); }
 		if (uS == 50 && uT == 200) { uS = 51; if (T >= 89) { uLoad = true; Menu.SetMenu('LoadGameMenu'); Console.Printf("X loads the save"); uS = 60; uT = 0; } else { uDone = false; uS = 10; uT = 100; } }
 	}
@@ -149,7 +200,7 @@ class RSQASX_Test : StaticEventHandler
 	{
 		sinceMap++; c++;
 		if (Me()) Turning(Me());
-		if (busyT > 0 && level.MapName.Left(5) ~== "RSQAR" && T < 18 && T != 0) { c--; return; }
+		if (busyT > 0 && level.MapName.Left(5) ~== "RSQAR" && (T < 18 || T >= 100) && T != 0) { c--; return; }
 		let mo = Me();
 		if (!mo || gamestate != GS_LEVEL) return;
 		if (level.MapName ~== "TITLEMAP") return;
@@ -177,7 +228,7 @@ class RSQASX_Test : StaticEventHandler
 			Chk("all machines laid", ty.toys.Size() >= 30, String.Format("%d", ty.toys.Size()));
 			{ let b = Serv('RS_ScoreService'); if (b) b.GetInt("gold.add", "test", 20000, 0, mo); Chk("gold", Gold() >= 20000, String.Format("%d", Gold())); }
 			Palm(0, mo.pos + (0, 0, 200), 90); Palm(1, mo.pos + (4, 0, 200), 90);
-			Stand(0, -40, 90); Shot("room"); Next(); return;
+			Stand(0, -40, 90); Shot("room"); Next(); { let o = CVar.FindCVar("x_only"); if (o && o.GetInt()) T = 100; } return;
 		case 1: if (c == 20) level.MakeAutoSave(); if (c > 70) Next(); return;
 		case 2: Hockey(mo); return;
 		case 3: Claw(mo); return;
@@ -200,6 +251,8 @@ class RSQASX_Test : StaticEventHandler
 		case 60: Turquoise(mo, h); return;
 		case 61: { let ta = RSQAS_Tally(EventHandler.Find("RSQAS_Tally")); if (c == 420 && ta) ta.phase = 4; if (c == 35 * 40) { Chk("back to the title", false, ""); level.ChangeLevel("RSQAR00", 0, CHANGELEVEL_NOINTERMISSION); } } return;
 		case 90: case 93: LoadIn(mo, h, ty); return;
+		case 100: Password(mo, h); return;
+		case 101: PalIn(mo, h); return;
 		case 91: if (sinceMap == 100) level.MakeAutoSave(); if (sinceMap == 170) { T = 92; level.ExitLevel(0, false); } return;
 		}
 		if (T > 17 && T < 40) { T = 40; s = 0; c = 0; stage = 0; }
@@ -605,10 +658,72 @@ class RSQASX_Test : StaticEventHandler
 		if (s == 3) { if (ta && ta.phase == 2) { if (c > 30) { Chk("ranking", true, ""); Shot("ranking"); To(4); } return; } if (c > 35 * 60) { Chk("ranking", false, ""); To(4); } if (ta && ta.phase != 2) c = min(c, 35 * 60 + 1); return; }
 		if (s == 4) { if (ta && ta.phase == 3) { Chk("staff roll", true, ""); Shot("roll"); To(5); route2 = true; T = 61; return; } if (c > 35 * 60) { Chk("staff roll", false, ""); route2 = true; T = 61; } return; }
 	}
+	// THE PASSWORD: smacked in the room, and a friend's
+	void Password(PlayerPawn mo, RSQAS_Handler h)
+	{
+		let bo = RSQAS_PassToy(Toy('RSQAS_PassToy'));
+		if (!bo || !h.run) { Chk("password board", false, "none"); T = 98; return; }
+		if (s == 0)
+		{
+			int bad1 = 0;
+			for (int i = 0; i < 400; i++)
+			{
+				int sc = Random(0, 1000000) * 10, sd = Random(1, 999999), be = Random(0, 200), co = Random(0, 13);
+				String w = String.Format("%c%c%c", RSQAS_Pass.Letter(Random(0, 35)), RSQAS_Pass.Letter(Random(0, 35)), RSQAS_Pass.Letter(Random(0, 35))), k = RSQAS_Pass.Make(w, sc, sd, be, co);
+				let p = RSQAS_Pass.Open(k);
+				if (!p.good || !p.sameMaps || p.who != w || p.score != sc || p.seed != sd || p.beat != be || p.color1 != co) bad1++;
+				// one letter wrong is not taken
+				int at = Random(0, 17); String abc = RSQAS_Pass.ALPHABET; int was = abc.IndexOf(k.Mid(at, 1));
+				k = k.Left(at) .. abc.Mid((was + Random(1, 31)) % 32, 1) .. k.Mid(at + 1);
+				if (RSQAS_Pass.Open(k).good) n3++;
+			}
+			Chk("password: 400 there and back", bad1 == 0, String.Format("%d wrong; %d of 400 with a wrong letter were taken", bad1, n3));
+			let cv = CVar.FindCVar("rsqas_mypass"); if (cv) cv.SetString("");
+			Stand(bo.BX + cos(160) * 28, bo.BY + sin(160) * 28, 340); To(1); return;
+		}
+		if (s == 1)
+		{
+			if (c == 8) Shot("password_board");
+			double d = c < 40 ? 16 : max(-2, 16 - (c - 40) * 2.2);
+			Palm(0, (bo.BX, bo.BY, 34) + (cos(160) * d, sin(160) * d, 0), 340);
+			let cv = CVar.FindCVar("rsqas_mypass"); String k = cv.GetString();
+			if (k != "")
+			{
+				let p = RSQAS_Pass.Open(k);
+				Chk("password: smacked", p.good && p.seed == h.run.seed && p.who == RSQAS_Pass.Signed(), String.Format("%s: %s, %d, seed %d, %d maps", k, p.who, p.score, p.seed, p.beat)); To(2); return;
+			}
+			Late(90, "password: smacked"); return;
+		}
+		if (c == 1) Palm(0, mo.pos + (0, 0, 200), 90);
+		if (c == 25) Shot("password_racing");
+		if (c == 110) Shot("password_made");
+		// the button under it
+		if (c >= 140 && c < 175) { double d = c < 150 ? 12 : max(-3, 12 - (c - 150) * 1.5); Palm(0, (bo.BX, bo.BY, bo.FOOT + 3.4) + (cos(160) * d, sin(160) * d, 0), 340); }
+		if (c == 176) Chk("password: the button's page", menuSeen, "");
+		if (c == 180) { T = 101; s = 0; c = 0; level.ExitLevel(0, false); }
+	}
+	void PalIn(PlayerPawn mo, RSQAS_Handler h)
+	{
+		let bo = RSQAS_PassToy(Toy('RSQAS_PassToy'));
+		if (s == 0) { if (sinceMap < 60 || h.building) return; To(1); wantN = 0; yaw0 = 0; Stand(bo.BX + cos(160) * 40, bo.BY + sin(160) * 40, 340); return; }
+		if (c == 10)
+		{
+			let v = RSQAS_Rival.Get();
+			Chk("a friend's password", h.run.seed == 4242 && h.run.row == 0 && h.run.board == 0 && h.run.tScore == 0, String.Format("seed %d, stage %s", h.run.seed, h.run.Stages()));
+			Chk("his line", v.on && v.who == "DAD" && v.score == 37320 && bo && bo.under.Size() > 6, String.Format("on the ranking %d", v.Listed()));
+		}
+		if (c == 20 || c == 190) Console.Printf("X he stands %.0f %.0f %.0f looks %.0f, the board %.0f %.0f, %d cells, yaw0 %.0f", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle, bo.BX, bo.BY, bo.cell.Size(), yaw0);
+		if (c == 20) Shot("friend_board");
+		Palm(0, mo.pos + (0, 0, 200), 90); Palm(1, mo.pos + (4, 0, 200), 90);
+		if (c == 170) { Stand(bo.BX + cos(160) * 40 - 60, bo.BY + sin(160) * 40, 340); }
+		if (c == 190) Shot("friend_far");
+		if (c == 320) EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_ranking");
+		if (c == 330) T = 98;
+	}
 	void LoadIn(PlayerPawn mo, RSQAS_Handler h, RSQAS_Toys ty)
 	{
 		if (c == 100) { Chk("a save in the room loaded", h.run && h.run.valid && ty.up && ty.toys.Size() >= 30, String.Format("%d machines, seed %d", ty.toys.Size(), h.run ? h.run.seed : 0)); Shot("loaded"); }
-		if (c == 200) { T = 98; }
+		if (c == 200) { T = T == 93 ? 100 : 98; s = 0; c = 0; }
 	}
 
 	override void WorldUnloaded(WorldEvent e) { if (T == 61) { T = 40; s = 0; c = 0; } }

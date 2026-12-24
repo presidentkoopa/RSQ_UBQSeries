@@ -96,6 +96,7 @@ class RSQAS_SlotBoard play
 		b.home = home; b.born = b.busyAt = level.maptime;
 		Vector2 d = mo.pos.xy - card; d /= max(1.0, d.Length());
 		Vector2 at = card + (-d.y, d.x) * 33;
+		if ((at - (RSQAS_PassToy.BX, RSQAS_PassToy.BY)).Length() < 44) at = card - (-d.y, d.x) * 33;       // (the password's board stands there: to the card's other side)
 		// never in his face
 		Vector2 e = at - mo.pos.xy; double far = e.Length();
 		if (far < 27) at = mo.pos.xy + (far > 1 ? e / far : (-d.x, -d.y)) * 27;

@@ -105,8 +105,14 @@ Screens in the lounge and the bowling room show the fight too.
 
 ## Passwords
 
-PASSWORD on the title shows the password of your run. Another player with the same maps types it in and stands in the break room at the same stage of the same board, with
-the same two maps to choose from. Guns, ammo and score are not in it.
+Chase a friend's score on the same route.
+
+1. In the break room, smack the PASSWORD board beside the memory card. Eighteen letters come up. SCREENSHOT under them saves a picture of the password with your other screenshots.
+2. Your friend types it in under PASSWORD on the title, then his three letters.
+3. He starts the same route from its first map. Your name and score stand under his PASSWORD board and on the RANKING.
+
+You both need the same maps loaded. A password holds the route, your name, your score and how far you got: no guns and no gold.
+Passwords from before 2026-12-24 (eleven letters) do not work any more.
 
 ## Which maps come first
 
@@ -157,7 +163,6 @@ to MAP06 played the normal way with nothing changed. The radio was tested with s
 
 - Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing.
 - Games saved in the break room with an older version do not load.
-- The break room's games, the bar, the arena, pool, the bestiary, passwords, the new map order, longer runs and the board check (2026-12-22 to 24) have not been run yet.
 
 ## Credits
 

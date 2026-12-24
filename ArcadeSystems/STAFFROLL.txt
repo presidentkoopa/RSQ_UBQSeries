@@ -2,6 +2,7 @@
 //
 //   what he did | name, name, ... | monster | color | the file that says so
 //
+// A line that begins with = has a row to itself, the page's whole width.
 // One line is one band, shown in this order, two to a row; an odd last line stands alone in the middle. One name is
 // written big, several are written smaller. Letters are written in capitals whatever is typed here.
 // The last field is not shown. tools/arcade/words.py reads it: the pack does not build when a name is not in the file
@@ -11,9 +12,10 @@
 //
 // Monsters: the "monster" lines at the foot. Colors: Red White Abyss Blue FireBlu Green Purple Yellow Cyan Brown Gray
 
-design and direction      | presidentkoopa                                  | cyber    | Red     | README.md
-programmed by             | Claude                                          | vile     | White   | ArcadeSystems/CREDITS.txt
-the engine                | Team Beef, emawind84                            | spider   | Abyss   | README.md
+= Doom Arcade is thankful to the community | for the decades of blood and fun                | vile     | Purple  | ArcadeSystems/CREDITS.txt
+the engine                | Team Beef                                       | spider   | Abyss   | README.md
+the engine                | emawind84                                       | cyber    | FireBlu | README.md
+= ShieldSaw and infinite community contributions | Ermac                                           | cyber    | Yellow  | ArcadeSystems/CREDITS.txt
 Brutal Doom               | Sergeant Mark IV                                | baron    | FireBlu | Gore/README.md
 Gun Bonsai                | ToxicFrog                                       | fatso    | Green   | README.md
 Colourful Hell            | Hege Cactus                                     | caco     | Purple  | Monsters/CREDITS.txt
@@ -78,6 +80,7 @@ weapon sprites            | Tormentor667, Mike12                    | zombie   |
 weapon sprites            | perkristian, JoeyTD                     | chain    | Red     | weaponsets/WoS_Reloaded/CREDITS.txt
 weapon sprites            | Marty Kirra, Eriance, Z86               | shotgunx | Purple  | weaponsets/WoS_Reloaded/CREDITS.txt
 weapon sprites            | Minigunner, David G                     | imp      | Yellow  | weaponsets/GNRC_Reloaded/CREDITS_GNRC.txt
+weapon development code   | TefMeister                                      | knight   | Yellow  | ArcadeSystems/CREDITS.txt
 weapon code               | wildweasel, Ed the Bat                  | chainx   | FireBlu | weaponsets/WoS_Reloaded/CREDITS.txt
 weapon code               | Patriot1776, faslrn                     | baron    | White   | weaponsets/WoS_Reloaded/CREDITS.txt
 weapon resources          | zer0, DoomNukem                         | rev      | Red     | weaponsets/WoS_Reloaded/CREDITS.txt
@@ -89,6 +92,9 @@ the tutorial's music      | FSCHR, L'Empereur, Heavy swag                   | so
 sound effects             | freesound_community, Dragon_Studio      | pain     | Abyss   | TacticalRig/CREDITS.txt
 sound rips                | Team Kiira                              | demon    | Gray    | Score/CREDITS.md
 Freedoom                  | the Freedoom Project                            | impx     | FireBlu | GunBonsaiOffhandVR/COPYING.md
+design and direction      | presidentkoopa                                  | cyber    | Red     | README.md
+programmed by             | Claude                                          | vile     | White   | ArcadeSystems/CREDITS.txt
+= special thanks to the members of the QZD community | Wayno, Bankporters, KatherineCode, Ermac, Emawind, Darth J0K3R, and many more | baron    | Green   | ArcadeSystems/CREDITS.txt
 Doom                      | id Software                                     | cyber    | Brown   | ShieldSaw/CREDITS.txt
 
 // monster | name | sprite | walking frames | hurt | dying frames | how it stands (floor, air) | its own death sound

@@ -449,6 +449,8 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		{
 			MenuSound("menu/choose");
 			mDesc.mSelectedItem = item[sel];
+			// the first time on a route: his three letters first (pass.zs)
+			if (label[sel] ~== "ARCADE ROUTE" && RSQAS_Pass.Signed() == "") { Menu.SetMenu('RSQAS_Name'); return true; }
 			mDesc.mItems[item[sel]].Activate();
 			return true;
 		}
@@ -563,6 +565,9 @@ class RSQAS_RankMenu : RSQAS_MainMenu
 		if (rkName.Size() == 0) Txt("NO RECORD", 36, 290, false, Color(255, 150, 150, 160));
 		for (int i = 0; i < rkName.Size(); i++)
 			Txt(String.Format("%d     %s  %8d  %s", i + 1, rkName[i], rkScore[i], RSQAS_Run.Reached(rkGoal[i], rkCol[i])), 36, 290 + i * 44, false, Color(255, 255, 255, 255));
+		// whoever's password he plays, when that line did not make the table (pass.zs)
+		let v = RSQAS_Rival.Get();
+		if (v.on && !v.Listed()) Txt(String.Format("      %s  %8d  %s", v.who, v.score, RSQAS_Run.Reached(v.beat, v.color1)), 36, 312 + rkName.Size() * 44, false, Color(255, 255, 176, 64));
 		Txt("PRESS ANY BUTTON", PW - 36, 860, false, Color(255, 150, 150, 160), -1, true);
 	}
 }

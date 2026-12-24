@@ -652,7 +652,7 @@ class RSQAS_Toys : EventHandler
 		bagToy = new("RSQAS_BagToy");
 		// (THE PUNCHING BAG is out: he took it off the plan, 2026-12-24 07:24. Its class stays; Add(bagToy) here brings it back)
 		Add(new("RSQAS_BenchToy")); Add(new("RSQAS_CornerToy"));
-		static const String MORE[] = { "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BowlToy", "RSQAS_SkiToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_NutToy", "RSQAS_SoulToy", "RSQAS_PinkyToy", "RSQAS_CacoToy", "RSQAS_CheerToy", "RSQAS_StuckToy", "RSQAS_DanceToy", "RSQAS_ClutterToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
+		static const String MORE[] = { "RSQAS_PassToy", "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BowlToy", "RSQAS_SkiToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_NutToy", "RSQAS_SoulToy", "RSQAS_PinkyToy", "RSQAS_CacoToy", "RSQAS_CheerToy", "RSQAS_StuckToy", "RSQAS_DanceToy", "RSQAS_ClutterToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
 		for (int i = 0; i < MORE.Size(); i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
 		up = true;
 	}
@@ -677,5 +677,6 @@ class RSQAS_Toys : EventHandler
 	override void InterfaceProcess(ConsoleEvent e)
 	{
 		if (e.Name ~== "rsqas_ranking") Menu.SetMenu('RSQAS_Ranking');
+		else if (e.Name ~== "rsqas_passpage") Menu.SetMenu('RSQAS_PassShot');
 	}
 }

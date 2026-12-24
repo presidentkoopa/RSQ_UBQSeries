@@ -44,7 +44,7 @@ class RSQAS_RollRow ui
 	RSQAS_RollCredit c;
 	RSQAS_RollPic mon;
 	Array<String> names;
-	double left, home, start, wordX, wordZ, adv, step, whatAdv;
+	double left, wide, home, start, wordX, wordZ, adv, step, whatAdv;
 	int row, age, dead, turned, seed, come;
 	bool right;
 }
@@ -71,7 +71,7 @@ class RSQAS_RollMenu : RSQAS_MainMenu
 		Super.Init(parent, desc);
 		boot = false;
 		RSQAS_Roll.ReadList(cred, kinds);
-		rowCount = (cred.Size() + 1) / 2;
+		rowCount = cred.Size() ? cred[cred.Size() - 1].row + 1 : 0;
 		last = rowCount * RSQAS_Roll.PITCH + 71 + 2 * RSQAS_Roll.SHELF + 40;
 	}
 
@@ -92,10 +92,11 @@ class RSQAS_RollMenu : RSQAS_MainMenu
 		let b = new("RSQAS_RollRow");
 		let c = cred[n];
 		b.c = c; b.row = row; b.seed = n; b.right = side > 0;
-		b.left = side < 0 ? -RSQAS_Roll.HALF : side > 0 ? RSQAS_Roll.HALF - RSQAS_Roll.BAND_W : -RSQAS_Roll.BAND_W * 0.5;
+		b.wide = c.whole ? RSQAS_Roll.HALF * 2 : RSQAS_Roll.BAND_W;
+		b.left = side < 0 ? -RSQAS_Roll.HALF : side > 0 ? RSQAS_Roll.HALF - b.wide : -b.wide * 0.5;
 		b.home = b.left + 14;
 		b.wordX = b.left + 30;
-		double room = RSQAS_Roll.BAND_W - 33;
+		double room = b.wide - 33;
 		b.come = b.right ? RSQAS_Roll.HAUL : RSQAS_Roll.STEPIN;
 		b.whatAdv = min(4.5, room / max(1, int(c.what.Length())));
 		for (int l = 1; l <= 3; l++)
@@ -160,8 +161,8 @@ class RSQAS_RollMenu : RSQAS_MainMenu
 			for (int s = 0; s < RSQAS_Roll.SLOTS; s++)
 			{
 				bool his = r == 2 && s == RSQAS_Roll.SLOTS / 2;
-				let c = his ? cred[1] : cred[pick[(n * pick.Size() / want) % pick.Size()]];
-				tile.Push(c.color.MakeLower());
+				let c = cred[his ? 0 : pick[(n * pick.Size() / want) % pick.Size()]];
+				tile.Push(his ? "white" : c.color.MakeLower());
 				if (his) continue;
 				let m = RSQAS_RollPic.Make(c.mon, c.color, n);
 				m.x = -RSQAS_Roll.HALF + (s + 0.5) * RSQAS_Roll.SLOT_W; m.lift = 0;
@@ -215,10 +216,7 @@ class RSQAS_RollMenu : RSQAS_MainMenu
 		}
 		while (nextRow < rowCount && scroll - nextRow * RSQAS_Roll.PITCH > 0)
 		{
-			int a = nextRow * 2;
-			bool alone = a + 1 >= cred.Size();
-			NewRow(a, nextRow, alone ? 0 : -1);
-			if (!alone) NewRow(a + 1, nextRow, 1);
+			for (int a = 0; a < cred.Size(); a++) if (cred[a].row == nextRow) NewRow(a, nextRow, cred[a].side);
 			nextRow++;
 		}
 		for (int i = rows.Size() - 1; i >= 0; i--)
@@ -273,7 +271,7 @@ class RSQAS_RollMenu : RSQAS_MainMenu
 		{
 			let b = rows[i];
 			double z = LineZ(b), dx = b.right ? b.mon.x - b.home : 0;
-			Band(b.c.color, b.left, z, RSQAS_Roll.BAND_W);
+			Band(b.c.color, b.left, z, b.wide);
 			Words(b.c.what, b.c.color, b.wordX, z + RSQAS_Roll.BAND_H - 2.6, b.whatAdv, b.age - b.come);
 			for (int k = 0; k < b.names.Size(); k++)
 				Words(b.names[k], "", b.wordX + dx, z + b.wordZ - k * b.step, b.adv, b.right ? 999 : b.age - b.come - 8 - k * 10);

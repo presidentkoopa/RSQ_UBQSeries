@@ -1,5 +1,5 @@
 #!/bin/bash
-# run.sh <out folder> [load]: everything in one launch (zscript.txt). TEST ONLY. Needs his yes. "load": scripts only, no map. The packs are those in pk3/, the ones he downloads.
+# run.sh <out folder> [load]: everything in one launch (zscript.txt). TEST ONLY. Needs his yes. "load": scripts only, no map. The packs are those in pk3/, the ones he downloads. ONLY=1: the start and the password, two minutes.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../../.." && pwd); OUT=$(realpath -m "$1"); mkdir -p "$OUT/frames" "$OUT/p"; B=${BUILT:-$REPO/pk3}; WAD=${WAD:-/home/claude/rigdata/doom2.wad}
 [ -f "$WAD" ] || { echo "doom2.wad is missing"; exit 3; }
@@ -21,6 +21,6 @@ cd "$OUT/rig"; export EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 QZ_RES=${
 if [ "$2" = load ]; then timeout 400 ./qz -iwad "$WAD" -file "${F[@]}" "$OUT/p/RSQ_ArcadeSystems_TEST.pk3" "$OUT/p/onerun.pk3" -nosound -norun +logfile "$OUT/run.log" > "$OUT/run.out" 2>&1; echo "exit $?"; exit; fi
 export QZ_SNDLOG=1 QZ_DUMP_EVERY=${EVERY:-6} QZ_DUMP_DIR="$OUT/frames"
 python3 "$HERE/watch.py" "$OUT" & W=$!
-LOOK=$(python3 -c "print('wait 15;qz_hmd \$x_hmd;' * 4000)")
-timeout ${SECS:-3000} ./qz -iwad "$WAD" -file "${F[@]}" "$OUT/p/RSQ_ArcadeSystems_TEST.pk3" "$OUT/p/onerun.pk3" -nosound +logfile "$OUT/run.log" "+$LOOK" > "$OUT/run.out" 2>&1 || true
+LOOK=$(python3 -c "print('wait 15;qz_hmd \$x_hmd;' * 4000 if '${ONLY:-0}' == '0' else 'wait 15;qz_hmd \$x_hmd;rig_key \$x_key tap;' * 1200)")     # (one word of a command line holds 128 KB; a real press only in the short run)
+timeout ${SECS:-3000} ./qz -iwad "$WAD" -file "${F[@]}" "$OUT/p/RSQ_ArcadeSystems_TEST.pk3" "$OUT/p/onerun.pk3" -nosound +set x_only ${ONLY:-0} +logfile "$OUT/run.log" "+$LOOK" > "$OUT/run.out" 2>&1 || true
 touch "$OUT/over"; wait $W

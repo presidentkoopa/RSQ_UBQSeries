@@ -104,3 +104,13 @@ ListMenu "RSQAS_Password"
 {
 	Class "RSQAS_PassMenu"
 }
+// His three letters: the first time he goes to ARCADE ROUTE, and after a password (pass.zs).
+OptionMenu "RSQAS_PassShot"           // his password alone, and the engine's own screenshot command as its one row
+{
+	Class "RSQAS_PassShot"
+	SafeCommand "SCREENSHOT", "screenshot"
+}
+ListMenu "RSQAS_Name"
+{
+	Class "RSQAS_NameMenu"
+}
