@@ -33,8 +33,8 @@
 // HIS LEVELS COUNT FOR YOU (rsqco_levels_count, off): a level of a gun of his also counts toward your own level there.
 // A BLOW WITH NO SHOT (butt, fist, blade, whip) renews the claim too, so a minute of nothing but fists keeps his gun paid.
 // NOT DONE: his status screen; a respec of a gun of his; his level over his head (the work list in LEVELLING_PLAN.md).
-// TO BE SEEN ON THE RIG BEFORE IT IS BELIEVED: that no other mod reacts to his hidden weapon objects (RSQ Gun Cards,
-// RSQ Distance Grab, the item glows); that a level of his opens the cards; that he takes the item (he is no player);
+// TO BE SEEN ON THE RIG BEFORE IT IS BELIEVED: that no other mod reacts to his hidden weapon objects (read 12-24, and
+// their Owner set for it: LevelObject); that a level of his opens the cards; that he takes the item (he is no player);
 // whose XP a blast is that an upgrade of his sets off (it is spawned in your name: the gun in your hand may get it).
 // Menu: His Guns Level, His Levels Count For You.
 
@@ -42,10 +42,12 @@ extend class RSQCO_Marine
 {
 	const LV_NAME = "The marine";
 	const LV_EVERY = 10;            // tics between two claims at the least (a claim holds for a minute)
+	const LV_REMAKE = 3;            // made this often in one map, its object is being taken away by something: stop (this lane's number)
 	const LV_RAPID = 70;            // tics between two reads of Rapid Fire's level (this lane's number: a card is picked seldom)
 
 	Array<String> lvCls;            // his weapon objects: the class...
 	Array<Weapon> lvGun;            // ...and the object
+	Array<int> lvMade;              // ...and how often it was made this map
 	RSQCO_Gun lvFor;
 	int lvTic, lvLevel, nLvUp;
 	transient Service lvSvc;
@@ -73,6 +75,7 @@ extend class RSQCO_Marine
 		if (g == null || g.weapon == "") return null;
 		int k = lvCls.Find(g.weapon);
 		if (k != lvCls.Size() && lvGun[k] != null) return lvGun[k];
+		if (k != lvCls.Size() && lvMade[k] >= LV_REMAKE) return null;     // something in the load order keeps taking it away: no more this map
 		class<Weapon> wc = g.weapon;
 		if (wc == null) return null;
 		Actor made = Actor.Spawn(wc, pos, NO_REPLACE);
@@ -84,7 +87,23 @@ extend class RSQCO_Marine
 		w.bCountItem = false;
 		w.A_ChangeLinkFlags(1, 1);      // out of the blockmap and the sector lists
 		w.master = self;                // RSQ Gun Bonsai VR's "friend.claim" reads whose it is from this
-		if (k == lvCls.Size()) { lvCls.Push(g.weapon); lvGun.Push(w); } else lvGun[k] = w;
+		// NOTHING TO THE OTHER MODS (2026-12-24, his word: "some RSQ Mods may not apply to him, like GunCards"). Its Owner is
+		// set to him WITHOUT its being put in his pockets. Read: every series mod that goes through the items of a map
+		// passes over one that has an owner (RSQ Melee slappers.zs 88, which DESTROYS a loose gun with Slappers on; Glow In
+		// The Dark things.zs 202, which lights loose guns at item level 3; RSQ Gadgets drops.zs 38, FlashFlare handler.zs
+		// 845, RSQ Grenade scatter.zs 31, Arcade Systems ambush.zs 596, RSQ Gun Cards card.zs 774, RSQ Saber's Force
+		// ubqs_force.zs 531), and the engine runs no world code on an owned item, only its frames (inventory.zs 96 to 118).
+		// Not in his pockets: nothing of the weapon's own runs in him (the engine calls an item's DoEffect from its
+		// holder's list). Vanilla Doom VR 0.99.10's gun class does nothing a tic and nothing with an owner until it is
+		// attached (its vdvr_gun.zs 72 to 92). ANOTHER PACK's weapon whose own Tick expects its owner to be a player would
+		// stop the game: not read, there is none in his load order.
+		w.Owner = self;
+		if (k == lvCls.Size()) { lvCls.Push(g.weapon); lvGun.Push(w); lvMade.Push(1); }
+		else
+		{
+			lvGun[k] = w;
+			if (++lvMade[k] == LV_REMAKE) Say(String.Format("LEVELS his %s: its record's object was taken away %d times this map; its levelling rests until the next", g.title, LV_REMAKE - 1));
+		}
 		return w;
 	}
 
@@ -137,7 +156,12 @@ extend class RSQCO_Marine
 
 	void LevelEnd()
 	{
-		for (int i = 0; i < lvGun.Size(); i++) if (lvGun[i] != null) lvGun[i].Destroy();
-		lvGun.Clear(); lvCls.Clear();
+		for (int i = 0; i < lvGun.Size(); i++)
+		{
+			if (lvGun[i] == null) continue;
+			lvGun[i].Owner = null;      // (so its end asks nothing of him: inventory.zs 187 to 192)
+			lvGun[i].Destroy();
+		}
+		lvGun.Clear(); lvCls.Clear(); lvMade.Clear();
 	}
 }
