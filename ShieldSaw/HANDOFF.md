@@ -1,5 +1,8 @@
 # RSQ ShieldSaw — handoff
 
+**2026-12-24, the owner's word: ShieldSaw is merged into RSQ Avatar, and the Avatar into RS Forge 2 next.** `Avatar/tools/shield_in.py` bakes this folder in, so this folder is still where ShieldSaw is changed;
+after a change run `python3 tools/build_all.py ShieldSaw`, which makes `pk3/RSQ_Avatar_For_Sets.pk3` new as well.
+
 ## 2026-11-02: the mount hangs on the body; reachable back and neck; shoulder row; the shared lock diamond -- read first
 
 Owner's headset (verbatim): "Cannot reach small of back or neck, saw seems to be attached to helmet and not body when

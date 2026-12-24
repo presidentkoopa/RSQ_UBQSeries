@@ -2,6 +2,9 @@
 
 # RSQ Melee
 
+> **2026-12-24: RSQ Melee has been merged into [RSQ Avatar](../Avatar/README.md).** The Avatar, with RSQ Melee and RSQ ShieldSaw in it, is being merged into RS Forge 2 next, so the weapon sets it makes come with all three inside.
+> With such a set, do not load RSQ_Melee.pk3 beside it: it is already in there, and the game stops at the second one. Without one, this file still works on its own as before.
+
 Fighting with your body in VR Doom. A hand that holds a fist punches when you swing it: jab, hook and uppercut. A gun in the main hand shoves, the off hand's grip takes a monster in a Headlock that you can punch, or throw by letting go of the grip mid-swing, and a fist swung through a monster's shot knocks it away. A hand lifts doors and a palm flips switches. It has no keys of its own: every move is a swing, a grip or a held trigger.
 
 <a name="how-to-play"></a>

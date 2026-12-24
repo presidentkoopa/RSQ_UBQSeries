@@ -2,6 +2,9 @@
 
 # RSQ ShieldSaw
 
+> **2026-12-24: RSQ ShieldSaw has been merged into [RSQ Avatar](../Avatar/README.md).** The Avatar, with RSQ ShieldSaw and RSQ Melee in it, is being merged into RS Forge 2 next, so the weapon sets it makes come with all three inside.
+> With such a set, do not load RSQ_ShieldSaw.pk3 beside it: it is already in there, and the game stops at the second one. Without one, this file still works on its own as before.
+
 A round shield with a saw in its rim, held in your off hand. In the hand it blocks shots, bullets and claws and sends them back, bashes what you shove it into, and grinds what you hold it against while the saw runs. Thrown, it flies to the monsters you ringed, one after another, and comes home.
 
 <a name="how-to-play"></a>
