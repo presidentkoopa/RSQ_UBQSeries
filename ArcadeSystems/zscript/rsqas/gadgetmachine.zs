@@ -90,6 +90,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		let g = Put(c, where, WAY[i]);
 		if (!g) return null;
 		g.bSpecial = false; g.bNoGravity = true; g.bSolid = false; g.vel = (0, 0, 0);
+		g.bNoInteraction = true;                                // GOLD-1 (code read 2026-12-24): no hand of RSQ Distance Grab's takes it off the shelf or out of the hatch
 		g.scale *= SMALL[i];
 		return g;
 	}

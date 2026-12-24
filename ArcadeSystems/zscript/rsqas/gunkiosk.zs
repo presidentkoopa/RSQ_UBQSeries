@@ -87,6 +87,7 @@ class RSQAS_GunKioskToy : RSQAS_Toy
 		let g = Actor.Spawn(c, page.At(Mid(s), GUNZ, 4.6), NO_REPLACE);
 		if (!g) return;
 		g.bSpecial = false; g.bNoGravity = true; g.bDropped = false; g.bSolid = false; g.vel = (0, 0, 0);
+		g.bNoInteraction = true;                                // GOLD-1 (code read 2026-12-24): on show only; no hand of RSQ Distance Grab's takes it
 		TextureID x = RSQAS_Toy.ItemPic(w.GetClassName());
 		if (x.IsValid())
 		{

@@ -475,7 +475,7 @@ class RSQAS_BenchToy : RSQAS_Toy
 		class<Actor> gc = gn;
 		if (!gc) return;
 		gun = Actor.Spawn(gc, (BNX, BNY + 3, GUNZ), NO_REPLACE);
-		if (gun) { gun.bSpecial = false; gun.bNoGravity = true; gun.bDropped = false; gun.vel = (0, 0, 0); }
+		if (gun) { gun.bSpecial = false; gun.bNoGravity = true; gun.bDropped = false; gun.vel = (0, 0, 0); gun.bNoInteraction = true; }          // GOLD-1 (code read 2026-12-24): the bench's own hand moves it; no hand of RSQ Distance Grab's takes it
 		Tell();
 	}
 	static Service Ask(String nm) { let it = ServiceIterator.Find(nm); return it ? it.Next() : null; }
