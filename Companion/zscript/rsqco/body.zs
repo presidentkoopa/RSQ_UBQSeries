@@ -931,14 +931,19 @@ class RSQCO_Body play
 			bool freeArm = shotOn && shotArm && sd == 1;            // his left arm is in a filmed move of its own
 			if (saber && sd == 0)
 			{
-				// HIS SABER. The hilt goes through his fist, the blade out of the thumb's side: the hand's up is the blade's way, and its front is
-				// as near as that lets it be to his forearm's. Never further out than his arm is long.
+				// HIS SABER. A hilt goes through this fist 50 degrees up from the hand's own front, the tilt RSQ Saber holds yours at (zscript.txt Up:
+				// 50); seen down that line its four fingers lie one behind another (hand_r.md3, its grip, drawn and looked at, 2026-12-24). What is
+				// left free, the turn about the hilt, brings the hand's back as near as it can to his forearm's way.
 				double armLen = (RSQCO_B.ArmL1(kind, 0) + RSQCO_B.ArmL2(kind, 0)) * sc;
-				az = RSQCO_M.Norm(svFw * svDir.x + svLf * svDir.y + up * svDir.z, up);
-				handAt = sh + svFw * svRel.x + svLf * svRel.y + up * svRel.z;
-				Vector3 fa = RSQCO_M.Norm(handAt - sh, svFw);
-				ax = RSQCO_M.Norm(fa - az * (fa dot az), RSQCO_M.Norm(svFw - az * (svFw dot az), svLf));
+				Vector3 way = RSQCO_M.Norm(svFw * svDir.x + svLf * svDir.y + up * svDir.z, up);
+				Vector3 hilt = sh + svFw * svRel.x + svLf * svRel.y + up * svRel.z;
+				Vector3 fa = RSQCO_M.Norm(hilt - sh, svFw);
+				Vector3 pr = RSQCO_M.Norm(fa - way * (fa dot way), RSQCO_M.Norm(svFw - way * (svFw dot way), svLf));
+				ax = way * 0.6428 + pr * 0.7660;
+				az = way * 0.7660 - pr * 0.6428;
 				ay = az cross ax;
+				Vector3 fist = (ax * -1.86 + ay * -1.13 + az * -1.05) * hs;      // from the hand's own middle to the hole in it
+				handAt = hilt - fist;
 				[ha, hpi, hr] = RSQCO_M.AxesToEuler(ax, ay, svPrev, svA, svP, svR);
 				svPrev = true; svA = ha; svP = hpi; svR = hr;
 				wrist = handAt + (ax * wrOff.x + ay * wrOff.y + az * wrOff.z) * hs;
@@ -950,7 +955,7 @@ class RSQCO_Body play
 				}
 				fingers = H_GRIP;
 				hint = lf * (-0.75) - up * 0.9 - fw * 0.2;       // the elbow down and out to the right
-				svSh = sh; svArm = armLen; svAt = handAt; svWay = az; svHas = true;
+				svSh = sh; svArm = armLen; svAt = handAt + fist; svWay = way; svHas = true;
 			}
 			else if (armed && gun != null && !handUp && !onFloor && !freeArm && !reachOut)
 			{

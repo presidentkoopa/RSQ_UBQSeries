@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 11:00. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-hunt` HOLDS FOUR NEW THINGS THAT ARE NOT
+# HANDOFF: RSQ Companion, 2026-12-24 12:00. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-check-3` HOLDS ALL THE NEW CODE, NEVER COMPILED
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -13,7 +13,9 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - CODED SINCE, NOT COMPILED, on `companion-hunt`: his green mark and revive blast (RSQ Score changed, his "yes" of 09:34); shield and grenades only
   ("nothing else", 10:40); three guns by the order Use This; hunted, against, break up, team up. Launches are owed: `notes/TO_TEST.md`, top.
 - A NEW WEAPON SET: when he puts the pk3 on his Desktop, run Forge2's `forge2.companion` on it here (bpy 5.3.1 by pip; 48 s) and `tools/packcheck.py`.
-- NEXT TO BUILD: `notes/WORK_ORDER.md` H, the saber duel and more moves (12-24 11:26), from `notes/SABER_REPORT.md`. The hook, the saw and the saber are on again (11:06).
+- **`companion-check-3` IS THE BRANCH TO LAUNCH** (12-24 11:37: "begin the work, use agents to assist you, no checks until code is done and i give the word"; three launches are
+  granted, AFTER his word). In it: all of `companion-hunt`, the duel of sabers (`saberduel.zs`; RSQ Saber changed by his yes), more moves (`moves2.zs`), the training hall
+  (`hall.zs`). Build order: `notes/WORK_ORDER.md` H. Waits: Touche's `animation_data.zip` and ACCAD's film from him; `PARTNER_REPORT.md` for his brain.
 - WAITS: minigames, Break Room and gun bench, "Wait until that chat is done" (Arcade Systems, 09:00).
 - New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> [short]`, with his word for each launch.
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.

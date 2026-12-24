@@ -157,6 +157,7 @@ extend class RSQCO_Marine
 		svHisHas = false;
 		for (int k = 0; k < 4; k++) svYouHas[k] = false;
 		svSwing[0] = 0; svSwing[1] = 0;
+		svGuarded = false; svSpent = false; svFeint = false;
 		svSeen = 0; svFlail = 0; svStreak = 0; svSame = 0; svWay = -1;
 		svChain = 0; svAway = 0; svBest = 100000; svLostTic = now;
 		svLockNext = now + 175;

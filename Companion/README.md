@@ -110,13 +110,22 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 - **He calls a target** that comes for you from behind: his laser, an arrow at the edge of your view, and two knocks in the
   controller on that side.
 - **Up close:** a monster that reaches him gets his gun's butt, his left fist, and every third blow his boot, which
-  throws it back to where his gun can work.
+  throws it back to where his gun can work. The third blow may be a roundhouse or a side kick, some are a run of three, and he kicks what
+  is close behind him. A claw he sees coming he blocks with his free arm, now and then.
 - **He shares:** when you are badly hurt he throws you a stimpack (two a map); when the gun in your hands is nearly dry
   he throws you its ammo from his own; with RSQ Grenade he throws you a grenade.
 
 **1 v 1.** Take the order and he walks off for three seconds, then fights you with his guns as he fights a monster.
 Real damage both ways, with a switch in the options. Lose and you go DOWN, and he gets you up. Win and he goes DOWN, and you
 pick him up. A monster that hurts either of you ends it, and he is your partner again.
+
+**A duel of sabers.** With an RSQ Saber in your hand the 1 v 1 is with sabers. He puts his gun away, waits out of reach, steps in and
+draws his blade back so you can see which way it will come. Hold your blade in its way and it stops there. Swing yours into it and his arm
+is thrown wide, open for about a second. He puts his blade across your swings when he reads them right, and learns one you repeat. Now and
+then the blades stay together: push him off, or draw yours away. With real damage off, the first to three touches wins.
+
+**Hunt Me, Against Me.** Two orders. Hunt Me: he is gone, and comes down the way you came. Against Me: the same, round after round, until you
+call it off or leave the map. If his trust in you is used up he turns against you by himself; beat him and give him your hand to win him back.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -164,6 +173,7 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 | RSQ Grenade | He carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you. He dives clear of yours |
 | RSQ Saber | While your own saber is out, a monster that reaches him is cut with a saber in his left hand |
 | | A shot coming at him that is not a rocket is batted back at whoever fired it |
+| | In a 1 v 1, with a saber in your hand, he fights you with his own |
 | RSQ Whip | A monster a few steps off gets the chain cracked at it: it staggers and is pushed back |
 | RSQ Melee | A monster you uppercut or kick into the air he shoots while it is up there; one you hold in a headlock he leaves alone |
 | | He knocks a light monster into the air and leaves it for you, and that launch counts for your Air Combo |
@@ -194,6 +204,9 @@ Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the 
 | Companion, Body, Outfit | On, The Other One, His Own |
 | He Fights, His Kills Are Yours, His Guns | On, On, Yours |
 | He Revives You, 1 v 1: Real Damage | On |
+| Saber Skill, Blades Can Lock | Normal, On |
+| His Kicks And Punch Runs, He Blocks Claws | On |
+| All His Toys | Off: his uppercut, whip and gadgets stay away |
 | His Laser, He Calls Targets, He Shares, Tandems, Between Fights, His Dive Slows Time | On |
 | His Hook, His Hook Kick, His Grenades, His Shield, His Shield Bash, His Saw Throw | On |
 | His Fists, His Uppercut, His Blade, His Blade Bats Shots, His Whip, His Gadgets | On |
@@ -318,6 +331,8 @@ Six were changed for him, each by the owner's word:
 | RSQ Gun Bonsai VR | "A friend's gun": records, claims, level-ups and the requests `friend.claim`, `friend.shot`, `friend.level`, `friend.xp.permille`, `friend.upgrade`, `friend.own`, `friend.screen` and more; his screen | His guns level |
 | RSQ Visual Rewards | One request, `bar`: its health bar for an actor that is no monster | His health bar |
 | RSQ Wheel | A trigger on the data sheet turns the ring to one kind of item, and the sheet says so | His ring and the gadget ring |
+| RSQ Saber | `blade.*`: where your blade is and how it moves; `blade.meets`: its own sparks, sound and buzz when his blade meets yours | The duel of sabers |
+| RSQ Score | His revive makes the same blast as yours | His revive blast |
 | RSQ Gadgets | One request, `friend.set`: a friend may set a gadget of yours | His spring mine and decoy |
 | RSQ SlowMo | Two requests: `down.help`, a friend gets you up; `down.friend`, a friend puts you DOWN with no kill owed | The rescue and the 1 v 1 |
 
@@ -340,6 +355,7 @@ Six were changed for him, each by the owner's word:
 
 **Never tested:**
 
+- The duel of sabers, Hunt Me, Against Me, breaking up, the three guns, the new kicks and claw blocks, and how he behaves in RSQ Controls' training hall.
 - Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.
 - The PC OpenVR path (the rig is the Quest's path; they differ in how the hands reach script).
 - The sign for the photo pose (both fists up), and how any controller knock feels.

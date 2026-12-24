@@ -6,6 +6,12 @@ sideways into his cut, and 93's pinkies walk. 93 runs with `rsqco_bash 0`, so th
 LEAST SURE OF: 90 to 92 were tried only in a Python model of the duel, with his body and his steps simplified. If the rig draws fewer frames than tics the hand jumps.
 TO FEEL: in that model a wide swing begun with his cut touches him almost every time, before his blade is on you. Is he too easy to beat that way?
 
+# THE NEXT LAUNCH: `companion-check-3`, WITH HIS WORD (three are granted, "no checks until code is done and i give the word", 2026-12-24 11:37)
+
+`room.sh <name> short` from that branch: 80, 78, 79, 81, 82, 73, 74, 93 (new moves), 90, 91, 92 (sabers), 59. It builds RSQ Saber from the tree too.
+The hall (RSQ Controls) is never loaded in a check: that one is his to walk.
+SABERS, LEAST SURE OF: how the hilt sits in his fist; whether his arm looks right going across his chest; whether 0.6 s is long enough to see a cut; the lock.
+Tried outside the game (Python): his cuts reach to 50 units and strike from 46; a blade held on the side a line comes from stops it; read right he stops 6 or 7 of your 7 on Normal.
 
 # OWED: THE TRAINING HALL, branch `companion-hall` (2026-12-24). NOT COMPILED, NOT RUN. WAITS FOR HIS WORD
 
