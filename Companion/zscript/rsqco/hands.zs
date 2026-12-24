@@ -70,7 +70,7 @@ class RSQCO_Hands : EventHandler
 		// signs did nothing with either in it (seen in a launch).
 		if (w.AmmoType1 != null) return false;
 		String t = w.GetTag(); t = t.MakeLower();
-		return n.Right(4) == "hand" || t.Right(4) == "hand";
+		return (n.Length() >= 4 && n.Mid(n.Length() - 4, 4) == "hand") || (t.Length() >= 4 && t.Mid(t.Length() - 4, 4) == "hand");
 	}
 
 	// is this hand up over the eyes and before them? (the measure of A FIST UP, below)
