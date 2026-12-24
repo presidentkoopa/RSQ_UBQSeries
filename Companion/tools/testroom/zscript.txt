@@ -446,6 +446,9 @@ class RSQCO_Room : EventHandler
 				}
 				base0 = m.nScreen;
 			}
+			// Use, twice, 8 tics apart, as the engine calls it (p_map.cpp P_UseTraverse). The console's +use for 3 tics is lost when a frame
+			// takes longer than that (launch room23: 9 tics a frame at 800 pixels). That a real Use reaches him was seen on 12-23.
+			if (k == 30 || k == 38) { bool did = m.Used(pmo); Console.Printf("ROOM 71 tic %d: Use on him: %d; staying %d", k, did, m.staying); }
 			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 71 tic %d: his screen opened %d times; staying %d, his post %d %d; his shotgun's first upgrade is %s", k, m.nScreen - base0, m.staying, m.post.x, m.post.y, ShotgunFirst(m, pmo));
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring

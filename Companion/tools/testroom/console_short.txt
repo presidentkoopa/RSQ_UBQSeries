@@ -1,7 +1,7 @@
-// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): HIS STATUS SCREEN. Use twice; down to the shotgun, right into its upgrades, its first
-// switched off, back, down to the gun with a level waiting; closed; then opened by the options row's own command.
+// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): HIS STATUS SCREEN. Scene 71 uses him twice; then down to the shotgun, right into its
+// upgrades, its first switched off, back, down to the gun with a level waiting, its cards, one picked; then the options row's command.
 rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; qz_state;
-rsqco_gun 1; rsqco_ck 71; wait 30; +use; wait 3; -use; wait 3; +use; wait 3; -use; wait 25; qz_state;
-qz_rstick "0 -1"; wait 5; qz_rstick "0 0"; wait 20; qz_rstick "1 0"; wait 5; qz_rstick "0 0"; wait 20; rig_key Pad_A; wait 25;
-rig_key Pad_B; wait 20; qz_rstick "0 -1"; wait 5; qz_rstick "0 0"; wait 25; qz_state; rig_key Pad_B; wait 40; qz_state;
-netevent rsqco_levels_show; wait 40; qz_state; rig_key Pad_B; wait 20; rsqco_gun -1; rsqco_ck 0; wait 20; quit
+rsqco_gun 1; rsqco_ck 71; wait 80; qz_state;
+rig_key DPadDown; wait 30; rig_key DPadRight; wait 30; rig_key Pad_A; wait 40; qz_state; rig_key Pad_B; wait 30; rig_key DPadDown; wait 40; qz_state;
+rig_key Pad_A; wait 70; qz_state; rig_key Pad_A; wait 70; qz_state;
+netevent rsqco_levels_show; wait 60; qz_state; rig_key Pad_B; wait 40; qz_state; rsqco_gun -1; rsqco_ck 0; wait 20; quit

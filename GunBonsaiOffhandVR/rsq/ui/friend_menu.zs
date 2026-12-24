@@ -2,7 +2,8 @@
 // be seen"; 08:40: "code that screen"). The Mockup's status screen with a friend's records in it (WeaponInfo rsqFriend) in place of
 // the two hands: the same 960x540 box, colours, fonts and drawing kit (skin_a_menus.zs, draw.zs), and no picture of its own.
 //   left     the friend: his own level (one for every N levels his guns gain, as yours), and every gun he has a record for
-//   middle   the gun the cursor is on: picture, level, XP, what it still needs, whether its levels count for the player
+//   middle   the gun the cursor is on: picture, level, XP
+// NO WORDS OF ITS OWN (the owner 08:48: "stop inventing dialogue"): every word is one the player's screen or Gun Bonsai already uses.
 //   right    all its upgrades (14 rows; the player's own panels show 3)
 //   bottom   what the cursor is on, in Gun Bonsai's words
 // CONTROLS, those of the player's screen: up/down move, right or Enter go into the gun's upgrades, there left/right change a level
@@ -12,7 +13,8 @@
 // What it changes goes by the net event "rsqui-friend" (dispatch.zs), by the record's place in the player's list: a menu only reads.
 class RSQUI_A_FriendMenu : RSQUI_Menu
 {
-	const ROWS_GUNS = 10;
+	const ROWS_GUNS = 12;
+	const GUNS_Y = 162;
 	const ROWS_UPS = 14;
 	const STEP = 18;
 
@@ -145,22 +147,20 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 		pen.Neon(84, 87, 267, 297, RSQUI_A_Look.BLUE_EDGE, 2, inBag ? 0.3 : 0.5);
 		int sum = 0, per = TFLV_WeaponInfo.RSQ_PlayerLevels();
 		for (int i = 0; i < recs.Size(); i++) { let w = Rec(i); if (w) sum += int(w.level); }
-		Label("HIS OWN LEVEL", 95, 98, 11, RSQUI_A_Look.STEEL);
-		Body("Level", 95, 119, 16, RSQUI_A_Look.WHITE);
-		Body(String.Format("%d", sum / per), 343, 119, 16, RSQUI_A_Look.WHITE, 2);
-		Body("Gun levels to the next", 95, 140, 16, RSQUI_A_Look.WHITE);
-		Body(String.Format("%d / %d", sum % per, per), 343, 140, 16, RSQUI_A_Look.XP_GREEN, 2);
-		pen.Rect(94, 158, 249, 4, RSQUI_A_Look.TRACK, 1.0);
-		pen.Rect(94, 158, 249 * clamp(double(sum % per) / per, 0, 1), 4, RSQUI_A_Look.BLUE_EDGE, 1.0);
-		pen.Rect(94, 169, 249, 1, RSQUI_A_Look.BLUE_DIM, 1.0);
-		Label("HIS GUNS", 95, 175, 11, RSQUI_A_Look.STEEL);
-		if (recs.Size() == 0) { Body("(none yet: he has not fought)", 100, 195, 16, RSQUI_A_Look.GREY); return; }
+		Body("Level", 95, 100, 16, RSQUI_A_Look.WHITE);
+		Body(String.Format("%d", sum / per), 343, 100, 16, RSQUI_A_Look.WHITE, 2);
+		Body("XP", 95, 121, 16, RSQUI_A_Look.WHITE);
+		Body(String.Format("%d / %d", sum % per, per), 343, 121, 16, RSQUI_A_Look.XP_GREEN, 2);
+		pen.Rect(94, 139, 249, 4, RSQUI_A_Look.TRACK, 1.0);
+		pen.Rect(94, 139, 249 * clamp(double(sum % per) / per, 0, 1), 4, RSQUI_A_Look.BLUE_EDGE, 1.0);
+		pen.Rect(94, 150, 249, 1, RSQUI_A_Look.BLUE_DIM, 1.0);
+		if (recs.Size() == 0) return;
 		int first = gun >= ROWS_GUNS ? gun - ROWS_GUNS + 1 : 0;
 		for (int i = first; i < recs.Size() && i < first + ROWS_GUNS; i++)
 		{
 			let w = Rec(i);
 			if (!w) continue;
-			double y = 195 + (i - first) * STEP;
+			double y = GUNS_Y + (i - first) * STEP;
 			if (i == gun)
 			{
 				if (!inBag) RowGlow(94, y, 249, RSQUI_A_Look.BLUE_EDGE);
@@ -169,10 +169,10 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 			if (IsHeld(w)) pen.Rect(98, y + 4, 5, 5, RSQUI_A_Look.XP_GREEN, 1.0);
 			bool up = Waiting(w);
 			Fit(GunName(w), 109, y, 16, up ? 150 : 180, up ? RSQUI_A_Look.GOLD : RSQUI_A_Look.WHITE);
-			Body(w.IsIgnored() ? "-" : up ? "LEVEL UP" : String.Format("LV %d", w.level), 338, y, 16, up ? RSQUI_A_Look.GOLD : RSQUI_A_Look.MAIN_LV, 2);
+			Body(w.IsIgnored() ? "-" : up ? "LEVEL UP" : String.Format("LV %d", w.level), 338, y, 16, up ? RSQUI_A_Look.GOLD : RSQUI_A_Look.WHITE, 2);
 		}
-		if (first > 0) Body("↑", 345, 190, 12, RSQUI_A_Look.GREY, 2);
-		if (first + ROWS_GUNS < recs.Size()) Body("↓", 345, 195 + (ROWS_GUNS - 1) * STEP + 6, 12, RSQUI_A_Look.GREY, 2);
+		if (first > 0) Body("↑", 345, GUNS_Y - 5, 12, RSQUI_A_Look.GREY, 2);
+		if (first + ROWS_GUNS < recs.Size()) Body("↓", 345, GUNS_Y + (ROWS_GUNS - 1) * STEP + 6, 12, RSQUI_A_Look.GREY, 2);
 	}
 
 	// middle: the gun the cursor is on
@@ -185,24 +185,17 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 		if (w && w.wpn && !pen.Picture(RSQUI_GunPic.Get(w.wpn), 372, 100, 180, 70)) Body("?", 462, 120, 24, RSQUI_A_Look.DIMGREY, 1);
 		pen.Neon(361, 87, 202, 90, edge, 2, 0.4);
 		pen.Frame(364, 90, 196, 84, 1, edge, 0.45);
-		if (!w) { Body("(no gun)", 363, 190, 16, RSQUI_A_Look.DIMGREY); return; }
-		if (IsHeld(w)) Label("IN HIS HANDS", 365, 90, 9, RSQUI_A_Look.XP_GREEN);
+		if (!w) { Body("(empty hand)", 363, 190, 16, RSQUI_A_Look.DIMGREY); return; }
+		if (IsHeld(w)) Label("MAIN", 365, 90, 9, edge);
 
 		Fit(GunName(w), 363, 184, 20.5, 198, RSQUI_A_Look.WHITE);
-		if (w.IsIgnored()) { Body("Gun Bonsai leaves this one out", 363, 212, 14, RSQUI_A_Look.GREY); return; }
+		if (w.IsIgnored()) { pen.Cap(pen.fPix, 13, "LV -", 363, 208, RSQUI_A_Look.MAIN_LV); return; }
 		bool up = Waiting(w);
 		double need = max(1.0, double(w.maxXP)), got = floor(w.XP);
 		pen.Cap(pen.fPix, 13, String.Format("LV %d", w.level), 363, 208, RSQUI_A_Look.MAIN_LV);
 		Body(String.Format("%d/%d", int(got), int(need)), 561, 212, 16.5, up ? RSQUI_A_Look.GOLD : RSQUI_A_Look.XP_GREEN, 2);
 		pen.Rect(363, 232, 198, 4, RSQUI_A_Look.TRACK, 1.0);
 		pen.Rect(363, 232, 198 * clamp(got / need, 0, 1), 4, up ? RSQUI_A_Look.GOLD : RSQUI_A_Look.XP_GREEN, 1.0);
-		if (up) Body("A level is waiting", 363, 246, 16, RSQUI_A_Look.GOLD);
-		else Body(String.Format("%d XP to the next level", int(need - got)), 363, 246, 16, RSQUI_A_Look.GREY);
-		pen.Rect(363, 268, 198, 1, RSQUI_A_Look.EDGE, 1.0);
-		Body("Upgrades", 363, 280, 16, RSQUI_A_Look.WHITE);
-		Body(String.Format("%d", UpCount(w)), 561, 280, 16, RSQUI_A_Look.GOLD, 2);
-		Body("Counts for your level", 363, 300, 16, RSQUI_A_Look.WHITE);
-		Body(w.rsqFriendPays ? "YES" : "NO", 561, 300, 16, w.rsqFriendPays ? RSQUI_A_Look.XP_GREEN : RSQUI_A_Look.GREY, 2);
 	}
 
 	// right: all its upgrades (as RSQUI_A_StatusMenu DrawList)
@@ -210,7 +203,7 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 	{
 		pen.Rect(565, 87, 310, 297, RSQUI_A_Look.PURP_FILL, 0.95);
 		pen.Neon(565, 87, 310, 297, RSQUI_A_Look.PURP_EDGE, 2, inBag ? 0.7 : 0.35);
-		Label("UPGRADES", 575, 95, 10, RSQUI_A_Look.LAVENDER);
+		Label("WEAPON STATUS", 575, 95, 10, RSQUI_A_Look.LAVENDER);
 		int n = UpCount(w);
 		if (n == 0) { Body("(no upgrades yet)", 578, 113, 16, RSQUI_A_Look.GREY); return; }
 		let bag = w.upgrades;
@@ -250,8 +243,9 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 			String tt = up.GetTooltip(up.level);
 			if (tt != "") d = d .. "\n" .. tt;
 		}
-		else if (Waiting(w)) d = String.Format("He has earned a level on his %s. The card is yours to pick.", GunName(w));
-		else if (w) d = String.Format("What he does with his %s pays for its levels. Nothing of it comes from your guns.", GunName(w));
+		// (Gun Bonsai's own line for a gun with a level waiting; else what the player's screen says of a gun: its name and class)
+		else if (Waiting(w)) d = w.RsqSay(String.Format(StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP_READY"), w.RsqTag()));
+		else if (w && w.wpn) d = String.Format("%s (%s)", GunName(w), w.wpn.GetClassName());
 		if (d != "") pen.Para(pen.fTerm, 15.6, d, 96, 413 - pen.CapTop(pen.fTerm, 15.6), 770, 17, RSQUI_A_Look.GREY, 2);
 		if (inBag)
 		{
@@ -260,10 +254,10 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 		}
 		else if (w)
 		{
-			if (Waiting(w)) Body("↵ Pick his card", 94, 453, 15.6, RSQUI_A_Look.GOLD);
-			else if (n > 0) Body("↵ Upgrades", 94, 453, 15.6, RSQUI_A_Look.WHITE);
+			if (Waiting(w)) Body("↵ LEVEL UP!", 94, 453, 15.6, RSQUI_A_Look.GOLD);
+			else if (n > 0) Body("↵ Abilities", 94, 453, 15.6, RSQUI_A_Look.WHITE);
 			Body("↑↓ Select gun", 290, 453, 15.6, RSQUI_A_Look.WHITE);
-			if (Waiting(w) && n > 0) Body("→ Upgrades", 480, 453, 15.6, RSQUI_A_Look.WHITE);
+			if (Waiting(w) && n > 0) Body("→ Abilities", 480, 453, 15.6, RSQUI_A_Look.WHITE);
 		}
 	}
 }
