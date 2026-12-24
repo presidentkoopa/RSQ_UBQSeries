@@ -39,3 +39,9 @@ Pictures: `renders/lounge_plans_2026-12-23/`. He picks the plan. The highway is 
   - Challenging (real danger, better prize): the wave fight (built: ambush.zs, RSQAMB); one gun, one magazine; lights out, flashlight only; the hall closing in behind him.
   - Super rare: crossing the highway outside the lounge window; a golden lost soul to chase; the bar's lost soul got out, bring it home.
   - Odds suggested, not decided: a special stage about 1 in 5 (as now), a super rare one about 1 in 50.
+
+## INSIDE THE GUN (2026-12-24 03:06 to 03:26). NOTES AND ONE PICTURE ONLY: nothing is built until his report
+- 03:06: "you ever play a game series called Disgaea? .....I'm thinking we can get REAL crazy with this nexus room...."
+- 03:26, offered: go inside your own gun, floor by floor, and it gets stronger: "yeah dawg, we just hit gold. mock up a level in the item world for me, any perspective you'd like but assume we play first person in vr."
+- The picture: `renders/inside_the_gun/inside_your_shotgun.jpg` (a drawing in Blender with our Forge2 shotgun and the Avatar's hands; tools/arcade/mock). In it: the level is the inside of the barrel; blocks at their own heights; colored floor panels each with a rule; a glowing pellet of shot holds each color's rule and can be taken off and thrown; the far wall is the base of the shell, the primer is the way down; a boss stands before it.
+- Also offered, not picked: a vote among the bar's guests on a rule for the next map, bribed with drinks; throwing guests; starting over at level 1 but stronger. No name for any of it yet.
