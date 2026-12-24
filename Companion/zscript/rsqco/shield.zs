@@ -18,7 +18,7 @@
 //   what a block does   "It now hurts monsters, not you" (README, Blocked Shots: Returned)
 //   the sound       ssq/block
 // WHAT IS THIS LANE'S: SHIELD_TICS, SHIELD_EVERY, SHIELD_SHOW, and that he must be facing the shot within 100 degrees.
-// NOT DONE: bullets (a monster's hitscan is not a thing in the air to turn) and a bash. The saw thrown is sawthrow.zs.
+// NOT DONE: bullets (a monster's hitscan is not a thing in the air to turn). The saw thrown is sawthrow.zs, the bash is bash.zs.
 // Menu: His Shield.
 
 class RSQCO_Shield : Actor
@@ -109,7 +109,7 @@ extend class RSQCO_Marine
 		bool up = now < shieldUntil;
 		body.guard = up;
 		let h = body.part[RSQCO_Body.P_HAND_L];
-		if (up && h != null)
+		if ((up || now < baShow) && h != null)                      // (...or for his bash: bash.zs)
 		{
 			if (shieldProp == null)
 			{

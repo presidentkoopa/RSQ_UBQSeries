@@ -22,6 +22,7 @@ server bool rsqco_upper = true;    // His Uppercut: with RSQ Melee loaded, he kn
 server bool rsqco_blade = true;    // His Blade: with RSQ Saber loaded, a monster that reaches him is cut with a saber in his left hand
 server bool rsqco_bat = true;      // His Blade Bats Shots: with RSQ Saber loaded, a shot coming at him that is not a rocket is batted back at its shooter
 server bool rsqco_whip = true;     // His Whip: with RSQ Whip loaded, a monster at the whip's range gets its chain cracked at it from his left hand
+server bool rsqco_bash = true;     // His Shield Bash: with RSQ ShieldSaw loaded, every third blow at a monster that has reached him is a shove with his shield
 server bool rsqco_idle = true;     // Between Fights: he waves when a map begins and when he sees you again, and looks about when you both stand
 server bool rsqco_share = true;    // He Shares: when you are hurt or the gun in your hands is nearly dry he throws you a stimpack, or its ammo from his own
 server bool rsqco_pulse = true;    // Controller Pulse: in the headset, both controllers knock three times when he goes down

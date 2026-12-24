@@ -1508,6 +1508,7 @@ class RSQCO_Marine : Actor
 		if (BumpTick()) { lastPos = pos; return; }                    // his fist is out for yours (bump.zs)
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
+		if (BashTick()) { lastPos = pos; return; }                    // his shield is driven into a monster: he stands (bash.zs, with RSQ ShieldSaw loaded)
 		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)
 		if (UpperTick()) { lastPos = pos; return; }                   // his uppercut, or what it launched is still up and is yours (upper.zs, with RSQ Melee loaded)
 		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
