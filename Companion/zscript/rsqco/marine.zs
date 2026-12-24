@@ -1057,6 +1057,7 @@ class RSQCO_Marine : Actor
 		// A MONSTER ON TOP OF HIM GETS THE GUN IN ITS FACE (work order B5), whatever the gun's own clock says
 		// (with His Fists on, melee.zs calls Butt in the jab's place; with RSQ Saber loaded the blade has it)
 		if (seesFoe && now >= buttTic && Distance2D(foe) < radius + foe.radius + BUTT_REACH && abs(foe.pos.z - pos.z) < height
+			&& Gun().shot != RSQCO_Gun.S_MELEE && Gun().muzzle >= 25.0      // (Butt does nothing with a pistol or a saw: he shoots instead. In a duel, stood against, he did neither)
 			&& abs(DeltaAngle(aimYaw, yaw)) < 40.0 && (duelOn || (!MeleeOn() && !(BladeOn() && body != null && body.captured))))
 		{
 			Butt(yaw);
