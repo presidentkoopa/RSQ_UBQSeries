@@ -104,8 +104,8 @@ extend class RSQCO_Marine
 			wantYaw = AngleTo(leader);
 			angle += clamp(DeltaAngle(angle, wantYaw), -9.0, 9.0);
 			// before his chest, its neck at the crook of his arm, its back to him
-			double out = radius * 0.4 + v.radius * 0.55;
-			Vector2 there = pos.xy + (cos(angle), sin(angle)) * out;
+			double ahead = radius * 0.4 + v.radius * 0.55;
+			Vector2 there = pos.xy + (cos(angle), sin(angle)) * ahead;
 			double z = max(pos.z + 33.0 - v.height * 0.8, FloorAt(there));
 			v.freezetics = 2;
 			v.vel = (0, 0, 0);

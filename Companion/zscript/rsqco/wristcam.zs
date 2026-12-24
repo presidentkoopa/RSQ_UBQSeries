@@ -119,8 +119,8 @@ class RSQCO_WristCam : EventHandler
 		Vector3 hx = RSQCO_M.AxX(a, p), hy = RSQCO_M.AxY(a, p, r), hz = RSQCO_M.AxZ(a, p, r);
 		CVar sch = CVar.FindCVar("vr_control_scheme");
 		double left = (sch != null && sch.GetInt() >= 10) ? -1.0 : 1.0;     // (left handed: the other hand is the right one)
-		Vector3 out = (hz * WC_UP - hx * WC_BACK) * cm;                     // visual space
-		Vector3 at = pmo.OffhandPos + (out.x, out.y, out.z / ps);
+		Vector3 offs = (hz * WC_UP - hx * WC_BACK) * cm;                     // visual space
+		Vector3 at = pmo.OffhandPos + (offs.x, offs.y, offs.z / ps);
 		Vector3 you = (pmo.pos.xy, pmo.player.viewz);
 		Vector3 toYou = you - at;
 		double far = toYou.Length();

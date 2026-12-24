@@ -121,7 +121,7 @@ extend class RSQCO_Marine
 		while ((a = Actor(it.Next())) != null && all.Size() < 32) all.Push(a);
 		if (cvPassOut == null) cvPassOut = CVar.FindCVar("rsqco_passout");
 		int odds = cvPassOut != null ? cvPassOut.GetInt() : 33;
-		bool out = random[RSQCO_Idle](1, 100) <= odds;
+		bool cold = random[RSQCO_Idle](1, 100) <= odds;
 		while (all.Size() > 0)
 		{
 			int k = 0;
@@ -131,7 +131,7 @@ extend class RSQCO_Marine
 			double t = c.angle;
 			Vector2 side = (cos(t), sin(t)), front = (-sin(t), cos(t));
 			Vector3 mid = c.pos;
-			if (out && RestFree(mid, 34.0))
+			if (cold && RestFree(mid, 34.0))
 			{
 				bool back = random[RSQCO_Idle](0, 1) == 0;
 				rsClip = back ? "outback" : "outside";

@@ -72,4 +72,12 @@ for f in packs:
             i, d = m.end(), 1
             while i < len(l) and d: d += (l[i] == '(') - (l[i] == ')'); i += 1
             if re.match(r'\.(xy|x|y|z)\b', l[i:]): crash += 1; print('DOES NOT COMPILE: %s:%d  %s' % (os.path.basename(f), ln, l.strip()[:120]))
+# A WORD THE LANGUAGE KEEPS, as a name of ours: `bool out = ...` (launch next1, 2026-12-24, never started for it). The words: the engine's own list,
+# sc_man_scanner.re, less those it lets through as names.
+KEPT = 'out array map auto break case class const continue default do double else enum extend float for foreach goto if in int is mapiterator mixin native null none override play private property protected readonly return state states static stop string struct super switch transient true false ui uint until vararg version virtual void volatile wait while loop fail char byte long short'.split()
+for f in packs:
+    for ln, l in enumerate(open(f, errors='replace').read().split('\n'), 1):
+        l = re.sub(r'"[^"]*"', '""', l.split('//')[0])
+        if re.search(r'\b(?:int|double|bool|String|Vector2|Vector3|Actor|let|Name|Line|Sector|Color)\s+(?:\w+(?:\s*=[^,;()]*)?,\s*)*(?:%s)\s*(?:[=;,]|$)' % '|'.join(KEPT), l) or re.search(r'\bout\b(?!\s+\w)', l):
+            crash += 1; print('DOES NOT COMPILE: %s:%d  a word the language keeps:  %s' % (os.path.basename(f), ln, l.strip()[:120]))
 if crash: sys.exit(3)
