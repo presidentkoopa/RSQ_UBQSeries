@@ -5,6 +5,7 @@ server int rsqco_outfit = 0;       // Outfit: which recolouring of his armour he
 server int rsqco_guns = 0;         // His Guns: 0 yours (with a weapon pack that offers him its guns: one of each you carry, real ammo), 1 his shotgun only
 server bool rsqco_fight = true;    // He Fights: a shotgun in his hands, and he uses it
 server bool rsqco_credit = true;   // His Kills Are Yours: you are the source of his hits (score, gold, the monster's anger)
+server bool rsqco_levels_tag = true;      // His Level Over Him: with RSQ Visual Rewards, "LV n" over him and LEVEL UP! when a gun of his or he gains a level
 server bool rsqco_levels_count = false;   // His Levels Count For You: a level of a gun of his also counts toward your own level in Gun Bonsai
 server bool rsqco_levels = true;   // His Guns Level: with RSQ Gun Bonsai VR, each gun of his earns XP and levels there; you choose its upgrades
 server bool rsqco_items = true;    // Command Items: his orders as things you carry (RSQ Wheel's ITEMS ring, the inventory bar)

@@ -59,6 +59,9 @@
 //   GetInt "friend.upgrade"       the same, stringArg = an upgrade's class name: its level on that gun, 0 none. For what
 //                         the friend must do himself: Rapid Fire ("TFLV_Upgrade_RapidFire") speeds up a weapon sprite,
 //                         and he has none; it makes a gun fire 1 + level/2 times as fast (RapidFire.zsc Tick).
+//   GetInt "friend.own"   intArg = the player number, stringArg = the friend's name ("" every friend): the friend's OWN
+//                         level, counted as the player's is: one for every N levels his guns have gained, N being the
+//                         player's own step (WeaponInfo RSQ_PlayerLevels: rsq_gb_player_levels, 3). It gives no upgrade.
 // "friend.claim" with doubleArg over 0: each level that gun gains also counts toward the player's own level, as a level
 // of the player's guns does (WeaponInfo FinishLevelUp); 0, the default: it does not.
 // WHOSE DAMAGE: Gun Bonsai pays for damage whose source is a player (EventHandler GetPlayerDamageSource). A friend may
@@ -138,6 +141,16 @@ class RSQGB_Service : Service
 				let sw = sm ? Weapon(sm.master) : null;
 				if (!sw) return 0;
 				return fst.RsqFriendClaim(sm, sw, stringArg, TFLV_VR_Attribution.HINT_PROJECTILE) ? 1 : 0;
+			}
+			if (request == "friend.own")
+			{
+				int sum = 0;
+				for (int i = 0; i < fst.weapons.Size(); ++i)
+				{
+					let w = fst.weapons[i];
+					if (w && w.rsqFriend && (stringArg == "" || w.rsqFriendName == stringArg)) sum += int(w.level);
+				}
+				return sum / TFLV_WeaponInfo.RSQ_PlayerLevels();
 			}
 			let lw = Weapon(objectArg);
 			TFLV_WeaponInfo fi = null;
