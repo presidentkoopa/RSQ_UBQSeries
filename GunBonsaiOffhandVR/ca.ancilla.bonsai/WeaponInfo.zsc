@@ -64,20 +64,20 @@ class TFLV_WeaponInfo : Object play {
   clearscope Actor RsqPawn(Actor player) const {
     return (rsqFriend && wpn && wpn.master) ? wpn.master : player;
   }
-  static const string rsqFriendOk[] = {
-    "TFLV_Upgrade_WeaponDamage", "TFLV_Upgrade_ExplosiveShots", "TFLV_Upgrade_ExplosiveDeath",
-    "TFLV_Upgrade_Submunitions", "TFLV_Upgrade_AggressiveDefence",
-    "TFLV_Upgrade_IncendiaryShots", "TFLV_Upgrade_BurningTerror", "TFLV_Upgrade_Conflagration", "TFLV_Upgrade_InfernalKiln",
-    "TFLV_Upgrade_PoisonShots", "TFLV_Upgrade_Weakness", "TFLV_Upgrade_Hallucinogens", "TFLV_Upgrade_Putrefaction",
-    "TFLV_Upgrade_CorrosiveShots", "TFLV_Upgrade_ConcentratedAcid", "TFLV_Upgrade_AcidSpray", "TFLV_Upgrade_Embrittlement",
-    "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_Thunderbolt", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Revivification",
-    // 2026-12-24 (the owner: leaving these out was "inexcusable"). A friend's missile gets its gun's missile upgrades as
-    // yours do (EventHandler WorldThingSpawned -> PerPlayerStats OnProjectileCreated); Rapid Fire's level is read by the
-    // friend, who has no weapon sprite to speed up (service.zs "friend.upgrade"); Elemental Synthesis asks the gun paid.
-    "TFLV_Upgrade_BouncyShots", "TFLV_Upgrade_FastShots", "TFLV_Upgrade_PiercingShots", "TFLV_Upgrade_HomingShots",
-    "TFLV_Upgrade_FragmentationShots", "TFLV_Upgrade_DecoyFlares", "TFLV_Upgrade_RapidFire", "TFLV_Upgrade_ElementalSynthesis"
-  };
   clearscope static bool RsqFriendTakes(string upgrade) {
+    static const string rsqFriendOk[] = {
+      "TFLV_Upgrade_WeaponDamage", "TFLV_Upgrade_ExplosiveShots", "TFLV_Upgrade_ExplosiveDeath",
+      "TFLV_Upgrade_Submunitions", "TFLV_Upgrade_AggressiveDefence",
+      "TFLV_Upgrade_IncendiaryShots", "TFLV_Upgrade_BurningTerror", "TFLV_Upgrade_Conflagration", "TFLV_Upgrade_InfernalKiln",
+      "TFLV_Upgrade_PoisonShots", "TFLV_Upgrade_Weakness", "TFLV_Upgrade_Hallucinogens", "TFLV_Upgrade_Putrefaction",
+      "TFLV_Upgrade_CorrosiveShots", "TFLV_Upgrade_ConcentratedAcid", "TFLV_Upgrade_AcidSpray", "TFLV_Upgrade_Embrittlement",
+      "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_Thunderbolt", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Revivification",
+      // 2026-12-24 (the owner: leaving these out was "inexcusable"). A friend's missile gets its gun's missile upgrades as
+      // yours do (EventHandler WorldThingSpawned -> PerPlayerStats OnProjectileCreated); Rapid Fire's level is read by the
+      // friend, who has no weapon sprite to speed up (service.zs "friend.upgrade"); Elemental Synthesis asks the gun paid.
+      "TFLV_Upgrade_BouncyShots", "TFLV_Upgrade_FastShots", "TFLV_Upgrade_PiercingShots", "TFLV_Upgrade_HomingShots",
+      "TFLV_Upgrade_FragmentationShots", "TFLV_Upgrade_DecoyFlares", "TFLV_Upgrade_RapidFire", "TFLV_Upgrade_ElementalSynthesis"
+    };
     for (int i = 0; i < rsqFriendOk.Size(); ++i) if (rsqFriendOk[i] ~== upgrade) return true;
     return false;
   }
