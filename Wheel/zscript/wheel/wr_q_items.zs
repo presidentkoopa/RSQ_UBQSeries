@@ -30,6 +30,51 @@ extend class wr_Rig
 	Class<Inventory> mItemUse[MAXPLAYERS];  // what each player is about to use
 	int mItemWait[MAXPLAYERS];
 
+	// THE SHEET'S TWO RINGS (owner 2026-12-24 04:07: "we change the data card, we pull trigger on it with mainhand, and we go
+	// to companion wheel, we pull trigger with offhand, we go to gadget wheel"). The ITEMS ring showing one kind only:
+	// RSQ Gadgets' tools, or RSQ Companion's orders (his items, class names beginning RSQCO_Cmd; by name only, the mod
+	// may be absent). Opened by a trigger on the data sheet (wr_ring_open.zs InputProcess -> "wr_only" -> openOnly); the
+	// same trigger on the sheet again, BACK or Open Wheel returns to the first ring. The ITEMS ring itself still holds
+	// everything. Switch: Sheet Rings (wr_sheetrings).
+	const ONLY_ALL = 0;
+	const ONLY_GADGETS = 1;
+	const ONLY_COMPANION = 2;
+	int mItemOnly;                          // which kind the open ITEMS ring is kept to (ONLY_ALL: the ITEMS ring as ever)
+
+	clearscope static bool isCompanionOrder(Class<Actor> c)
+	{
+		if (c == null) return false;
+		String n = c.GetClassName();
+		return n.Left(9) ~== "RSQCO_Cmd";
+	}
+
+	// A trigger on the data sheet (kind: ONLY_GADGETS the off hand's, ONLY_COMPANION the main hand's). Nothing of that
+	// kind carried: the dull sound and the ring stays as it is.
+	private void openOnly(PlayerPawn pmo, int kind)
+	{
+		if (!pmo || !mOpen || mPage != PAGE_WEAPONS || mTestCard || !itemsOn() || !cvBool("wr_sheetrings", true)) return;
+		if (onItems() && mItemOnly == kind)       // that ring is up: back to the first ring
+		{
+			mSlotOpen = 0;
+			mItemOnly = ONLY_ALL;
+			ringTurned(pmo);
+			return;
+		}
+		int wasOpen = mSlotOpen, wasOnly = mItemOnly, wasPage = mItemPage;
+		mSlotOpen = SLOT_ITEMS + 1;
+		mItemOnly = kind;
+		mItemPage = 0;
+		Array<Class<Inventory> > list;
+		itemList(pmo, list);
+		if (list.Size() == 0)
+		{
+			mSlotOpen = wasOpen; mItemOnly = wasOnly; mItemPage = wasPage;
+			feedback(Sound("wristrig/nope"), 0.35, 60);
+			return;
+		}
+		ringTurned(pmo);
+	}
+
 	private bool itemsOn() const { return cvBool("wr_items", true); }
 	private bool onItems() const { return mSlotOpen == SLOT_ITEMS + 1; }
 
@@ -67,14 +112,15 @@ extend class wr_Rig
 		into.Clear();
 		if (!pmo || !itemsOn()) return;
 		Array<Class<Inventory> > bag;
+		int only = onItems() ? mItemOnly : ONLY_ALL;   // RSQ THE SHEET'S TWO RINGS: one kind only while such a ring is up
 		for (let it = pmo.Inv; it; it = it.Inv)   // newest first, so each goes in at the front
 		{
 			Class<Inventory> c = (class<Inventory>)(it.GetClass());
 			if (it is 'Weapon')
 			{
-				if (gadgetFits(pmo, Weapon(it)) && into.Find(c) == into.Size()) into.Insert(0, c);
+				if (only != ONLY_COMPANION && gadgetFits(pmo, Weapon(it)) && into.Find(c) == into.Size()) into.Insert(0, c);
 			}
-			else if (barItem(it) && bag.Find(c) == bag.Size()) bag.Insert(0, c);
+			else if (only != ONLY_GADGETS && (only == ONLY_ALL || isCompanionOrder(c)) && barItem(it) && bag.Find(c) == bag.Size()) bag.Insert(0, c);
 		}
 		for (int i = 0; i < bag.Size(); ++i) into.Push(bag[i]);
 	}

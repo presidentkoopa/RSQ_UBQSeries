@@ -1,3 +1,12 @@
+# THE LAST TWO LAUNCHES, 2026-12-24 08:24 to 08:38 (his word: "yes", to two). BOTH USED. ALL OF IT IS ON `main` AND IN `pk3/`
+
+1. FULL RUN: no script error, 31 of 31 judged scenes reached pass, none fails; the machine ran out of memory at scene 20, before 56, 59, 60 and the change of map.
+   The player's gun gained nothing from him, grenade included. The counter found one stray left: his thrown saw (12 hits). Fixed.
+2. short: 56, 59, 60, the change of map pass; the saw thrown four times, NO STRAY HIT AT ALL. The six packs in `pk3/` are file for file what this launch loaded.
+THE MEMORY: flat at 3.7 GB through 13,000 tics of ordinary scenes (most of it the software renderer's textures; a real card holds those). It grows only
+while hundreds of fragments and bomblets are in the air: 1.2 GB in 420 tics WITHOUT acid, 0.8 GB in 300 with it, so the acid fix is not the cause.
+What holds it is not known (the rig's renderer or Gun Bonsai's fragments). To watch in long play with Fragmentation Shots at a high level.
+
 # THREE MORE LAUNCHES, 2026-12-24 08:03 to 08:20 (his word: "three."). ALL USED
 
 1. FULL RUN with that day's main merged: no script error, the map change fine, all 58 scene starts. THE LEFT HAND WORKS with the real

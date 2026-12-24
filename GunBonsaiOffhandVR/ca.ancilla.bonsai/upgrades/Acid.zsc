@@ -25,6 +25,11 @@ class TFLV_Upgrade_CorrosiveShots : TFLV_Upgrade_ElementalUpgrade {
   override TFLV_Upgrade_UpgradeElement Element() { return TFLV_Upgrade_ELEM_ACID; }
   override void OnDamageDealt(Actor player, Actor shot, Actor target, int damage) {
     let ad = TFLV_Upgrade_AcidDot(TFLV_Upgrade_Dot.GiveStacks(player, target, "TFLV_Upgrade_AcidDot", 0));
+    // RSQ PATCH (2026-12-24, seen in a launch): the acid is given with a count of 0 and filled below, and a credit of 0 is not
+    // written down (Dot AddCredit), so acid never knew whose it was and paid whatever gun was in the main hand. Its credit is
+    // the damage that made it, for your own two guns as for a friend's.
+    let est = TFLV_PerPlayerStats.GetStatsFor(player);
+    if (est && est.creditingInfo) ad.AddCredit(est.creditingInfo, max(damage, 1));
     ad.damage_this_tick += damage;
     ad.level = level;
   }
@@ -141,6 +146,7 @@ class TFLV_Upgrade_AcidDot : TFLV_Upgrade_Dot {
         let aux = TFLV_Upgrade_AcidSpray_Aux(owner.Spawn("TFLV_Upgrade_AcidSpray_Aux", owner.pos));
         // Copy parameters from self.
         aux.target = self.target;
+        TFLV_PerPlayerStats.RsqFriendMade(self.target, aux, self);   // RSQ: a friend's gun set it off: it pays that gun
         aux.level = self.level;
         aux.splash = self.splash;
         aux.concentration = self.concentration;
@@ -229,6 +235,7 @@ class TFLV_Upgrade_AcidSpray_Aux : Actor {
 
   void SpreadTo(Actor target) {
     let acid = TFLV_Upgrade_AcidDot(TFLV_Upgrade_Dot.GiveStacks(self.target, target, "TFLV_Upgrade_AcidDot", stacks, softcap));
+    TFLV_PerPlayerStats.RsqFriendBurn(self.target, self, acid, stacks);   // RSQ: a friend's gun
     acid.level = max(acid.level, level);
     acid.concentration = max(acid.concentration, concentration);
     acid.splash = max(acid.splash, splash);

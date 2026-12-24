@@ -88,6 +88,7 @@ class TFLV_Upgrade_Putrefaction : TFLV_Upgrade_ElementalUpgrade {
 
     let aux = TFLV_Upgrade_Putrefaction_Aux(target.Spawn("TFLV_Upgrade_Putrefaction_Aux", target.pos));
     aux.target = player;
+    TFLV_PerPlayerStats.RsqFriendMade(player, aux);   // RSQ: a friend's gun set it off: it pays that gun
     aux.level = max(stacks - (stacks * 0.5**level), 1);
 //    DEBUG("spawned putrefaction cloud with level=%d", aux.level);
   }
@@ -206,7 +207,7 @@ class TFLV_Upgrade_Putrefaction_Aux : Actor {
     // TODO: scale blast radius with level?
     TFLV_Util.MonstersInRadius(self, 100, targets);
     for (uint i = 0; i < targets.size(); ++i) {
-      TFLV_Upgrade_Dot.GiveStacks(self.target, targets[i], "TFLV_Upgrade_PoisonDot", level, level);
+      TFLV_PerPlayerStats.RsqFriendBurn(self.target, self, TFLV_Upgrade_Dot.GiveStacks(self.target, targets[i], "TFLV_Upgrade_PoisonDot", level, level), level);
     }
   }
 

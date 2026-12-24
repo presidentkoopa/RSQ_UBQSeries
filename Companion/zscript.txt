@@ -11,17 +11,32 @@ version "4.14"
 #include "zscript/rsqco/gen_outfits.zs" // RSQCO_Fit: his outfits (MADE BY tools/outfits.py)
 #include "zscript/rsqco/body.zs"      // RSQCO_Body: the fifteen pieces, posed every tic from what the marine wants and how it moved
 #include "zscript/rsqco/marine.zs"    // RSQCO_Marine: the actor, its mover, the ladder, the one place a line is ever used
+#include "zscript/rsqco/attach.zs"    // ...and what is on its mounts: every attachment the player carries, shown and counted
 #include "zscript/rsqco/hook.zs"      // his hook: with RSQ Grapple loaded, when you hook away he hooks after you (extends RSQCO_Marine)
+#include "zscript/rsqco/hookkick.zs"  // ...and at a monster: he is pulled to it and arriving is the kick, as your own hook does it
 #include "zscript/rsqco/shield.zs"    // his shield: with RSQ ShieldSaw loaded, a shot he could not dodge is turned back off it (extends RSQCO_Marine)
+#include "zscript/rsqco/sawthrow.zs"  // ...and the disc thrown: it cuts, sticks or glances as your own does, and comes back to his hand
 #include "zscript/rsqco/melee.zs"     // ...his fist and his boot at a monster that has reached him (filmed moves)
+#include "zscript/rsqco/upper.zs"     // ...his uppercut: with RSQ Melee loaded it lifts a light monster and he leaves the shot in the air to you
 #include "zscript/rsqco/blade.zs"     // ...with RSQ Saber loaded: a saber in his left hand at a monster that has reached him (filmed cuts)
+#include "zscript/rsqco/bat.zs"       // ...and at a shot coming in: he bats it back at the monster that fired it
 #include "zscript/rsqco/whip.zs"      // ...with RSQ Whip loaded: its chain cracked from his left hand at a monster in its reach (a filmed cast)
+#include "zscript/rsqco/trust.zs"     // ...his trust in you: unseen, raised by a hand up and a fist bump; it makes him bolder
+#include "zscript/rsqco/bump.zs"      // ...a fist bump: hold a fist out at him, he holds his out (a filmed arm)
+#include "zscript/rsqco/pose.zs"      // ...a pose for photos: both your fists up, and he holds one of three (a filmed routine)
+#include "zscript/rsqco/bash.zs"      // ...with RSQ ShieldSaw loaded: every third blow is a shove with his shield that throws the monster back
 #include "zscript/rsqco/idle.zs"      // ...between fights: a wave when he sees you again, a look about and at his wrist when you both stand (filmed)
 #include "zscript/rsqco/share.zs"     // ...he throws you ammo from his own, or a stimpack, when you are low (the filmed throw)
 #include "zscript/rsqco/slowmo.zs"    // ...with RSQ SlowMo loaded: his dive from a rocket asks it for slow motion
 #include "zscript/rsqco/tandem.zs"    // ...what you launch or kick into the air is his first target; what you hold in a headlock he leaves alone
+#include "zscript/rsqco/levels.zs"    // ...with RSQ Gun Bonsai VR: each gun of his has a record and a level of its own there, and you pick its cards
 #include "zscript/rsqco/hands.zs"     // RSQCO_Hands: orders by hand in the headset (a fist up, a hand drawn in, an arm out)
+#include "zscript/rsqco/call.zs"      // he calls a target you cannot see (extends RSQCO_Marine)
+#include "zscript/rsqco/gadget.zs"    // his gadgets, with RSQ Gadgets loaded (extends RSQCO_Marine)
+#include "zscript/rsqco/shoulder.zs"  // your hand on his shoulder holds him back (extends RSQCO_Marine)
+#include "zscript/rsqco/pulse.zs"     // ...a pulse in both your controllers when he goes down (the engine's own buzz, as RSQ Distance Grab reaches it)
 #include "zscript/rsqco/commands.zs"  // RSQCO_Command: his orders as things you carry, for RSQ Wheel's ITEMS ring and the inventory bar
+#include "zscript/rsqco/bar.zs"       // his health bar: RSQ Visual Rewards' own, asked by name (extends RSQCO_Marine)
 #include "zscript/rsqco/nades.zs"     // his grenades: with RSQ Grenade loaded he carries and throws its own (extends RSQCO_Marine)
 #include "zscript/rsqco/series.zs"    // RSQCO_Series: what of the series is loaded; RSQCO_Service: what he answers other mods
 #include "zscript/rsqco/handler.zs"   // RSQCO_Handler: the player's trail, exactly one marine, the line guard, the log

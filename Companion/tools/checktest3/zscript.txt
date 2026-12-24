@@ -1,0 +1,158 @@
+version "4.14"
+// TEST ONLY, never ships. NOT RUN, NOT COMPILED (written 2026-12-23 for the day the owner says launch).
+// Load after RSQ_Companion.pk3 built from branch companion-check-2 and after tools/checktest (its stage, its Spot, Put
+// and Reset are used; its cvar rsqco_ck picks the scene). NOT with tools/checktest2 (that one takes every scene from 10).
+// With the series mods a scene needs: RSQ Grapple (34), RSQ Melee (35), RSQ ShieldSaw (36, 38, 39, 40), RSQ Saber (37 to 39).
+// It names no class of theirs. Each scene prints lines that begin CK; the marine's own lines (rsqco_debug 1) say the rest.
+//  30 trust: a hand up, the kill he is owed, left down     31 the same fight at trust 0      32 ...and at trust 100
+//  33 down: three knocks in the controllers                34 his hook and kick              35 his uppercut
+//  36 the saw he throws: an imp, then a baron              37 a fireball batted back         38 two fireballs: shield, then blade
+//  39 blade, blade, shield bash                            40 the same with His Blade off (the console sets it)
+//  41 both fists up: a pose (the console holds the controllers)      42 a fist held out: his comes out (the console)
+//  43 his gun levels in RSQ Gun Bonsai VR (the console makes XP cheap and the pick automatic for the scene)
+// The stage is 300 by 140 and the player looks down its middle, so what must not cross his line of fire is put to one
+// side of it (36), or the player is turned along the stage for the scene and turned back after (34).
+class RSQCO_Check3 : EventHandler
+{
+	int scene, t0;
+	Actor ma, mb;
+	double faceWas;
+	bool turned;
+	int base0, base1, base2;
+
+	Actor Shot(String cls, Vector3 where, Vector2 way, double speed, Actor from)
+	{
+		class<Actor> c = cls;
+		if (c == null) return null;
+		Actor mi = Actor.Spawn(c, where, NO_REPLACE);
+		if (mi == null) return null;
+		mi.target = from;
+		mi.angle = atan2(way.y, way.x);
+		mi.vel = (way.x * speed, way.y * speed, 0);
+		return mi;
+	}
+
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar("rsqco_ck");
+		let ck = RSQCO_Check(EventHandler.Find("RSQCO_Check"));
+		if (c == null || ck == null || !ck.has) return;
+		let pmo = players[0].mo;
+		RSQCO_Marine m = RSQCO_Check.Him();
+		if (pmo == null || m == null) return;
+		int now = level.maptime;
+		int want = c.GetInt();
+		Vector2 r = ck.r;
+		if (want != scene)
+		{
+			if (turned) { pmo.angle = faceWas; turned = false; }
+			scene = want;
+			t0 = now;
+			ma = null; mb = null;
+			if (scene >= 30 && scene <= 43)
+			{
+				Vector3 where = ck.Spot(0, 70);
+				if (scene == 31 || scene == 32) where = ck.a;
+				if (scene == 34) where = ck.Spot(-140, 30);
+				if (scene == 36) where = ck.Spot(50, 135);
+				ck.Reset(m, pmo, where, scene != 31 && scene != 32 && scene != 34 && scene != 43);
+				m.hurtTic = 0;
+				if (scene == 34) { faceWas = pmo.angle; turned = true; pmo.angle = atan2(r.y, r.x); }      // along the stage: neither of them is in front of his gun
+			}
+		}
+		if (scene < 30 || scene > 43) return;
+		int k = now - t0;
+		if (!m.isDown && m.health < 100) m.health = 100;
+		Vector3 rv = (r.x, r.y, 0);
+		let keeper = RSQCO_TrustKept(pmo.FindInventory("RSQCO_TrustKept"));
+		int kept = keeper != null ? keeper.kept : -1;
+
+		// ---- 30: trust. A hand up (+8), the kill he is owed (+4), left down (-6). 50 -> 58 -> 62 -> 56 if it began at 50.
+		if (scene == 30)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(140, 0), m, 4000, true); Console.Printf("CK 30 trust %d at the start, kept with you %d", m.trust, kept); }
+			if (k == 20 && ma != null) m.GoDown(ma);
+			if (k == 40) { m.Used(pmo); Console.Printf("CK 30 after your hand up: trust %d, kept %d (8 more is right)", m.trust, kept); }
+			if (k == 60 && ma != null) m.GoDown(ma);
+			if (k == 80 && ma != null) ma.DamageMobj(pmo, pmo, 100000, 'None');                     // you kill what put him down
+			if (k == 90) Console.Printf("CK 30 after you killed what put him down: trust %d (4 more is right), he is %s", m.trust, m.isDown ? "STILL DOWN" : "up");
+			if (k == 100) mb = ck.Put("Demon", ck.Spot(140, 0), m, 4000, true);
+			if (k == 110 && mb != null) m.GoDown(mb);
+			if (k == 120) m.downTic -= 2000;                                                     // the clock has run out
+			if (k == 130) { Console.Printf("CK 30 after nobody came: trust %d, kept %d (6 fewer is right), ups %d downs %d", m.trust, kept, m.nTrustUp, m.nTrustDown); m.GetUp("the test", 100); }
+		}
+		// ---- 31, 32: the same fight at trust 0 and at trust 100: where he stands
+		if (scene == 31 || scene == 32)
+		{
+			if (k == 3) { m.trRead = true; m.trust = scene == 31 ? 0 : 100; }
+			if (k == 5) ma = ck.Put("Demon", ck.Spot(150, 0), m, 8000, true);
+			if (k > 5 && k % 35 == 0 && ma != null)
+				Console.Printf("CK %d tic %d: trust %d; he is %d from the pinky and %d from you; leash %d, his gun's distance x %.2f, backs off %.3f", scene, k, m.trust, m.Distance2D(ma), m.Distance2D(pmo), m.Leash(), m.Nearer(), m.BackOdds());
+		}
+		// ---- 33: he goes down: three knocks, eight tics apart
+		if (scene == 33)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(140, 0), m, 4000, true); base0 = m.nPulse; }
+			if (k == 20 && ma != null) m.GoDown(ma);
+			if (k >= 20 && k <= 60 && k % 4 == 0) Console.Printf("CK 33 tic %d: knocks sent %d, to come %d", k, m.nPulse - base0, m.plLeft);
+			if (k == 70) m.GetUp("the test", 100);
+		}
+		// ---- 34: his hook and kick. A pinky that cannot move 280 off along the stage, the player turned along it.
+		if (scene == 34)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(140, 30), m, 900, true); base0 = m.nHookKick; }
+			if (k > 5 && k % 5 == 0 && ma != null && k < 400)
+				Console.Printf("CK 34 tic %d: hook phase %d; he is %d from it, %d up; its health %d; kicks %d; move %s", k, m.hkkPhase, m.Distance2D(ma), m.pos.z - m.floorz, ma.health, m.nHookKick - base0, ck.MoveName(m));
+		}
+		// ---- 35: his uppercut. An imp walks onto him.
+		if (scene == 35)
+		{
+			if (k == 5) { ma = ck.Put("DoomImp", ck.Spot(130, 70), m, 300, false); base0 = m.nUpper; base1 = m.nShots; }
+			if (k > 5 && ma != null && (m.ucAir != null || k % 35 == 0))
+				Console.Printf("CK 35 tic %d: the imp is %d off the floor, health %d; uppercuts %d, came down alive %d; his shots since %d; move %s", k, ma.pos.z - ma.floorz, ma.health, m.nUpper - base0, m.nUpperLeft, m.nShots - base1, ck.MoveName(m));
+		}
+		// ---- 36: the saw he throws. Both to the right of the player's line of fire, 172 apart. An imp, then a baron.
+		if (scene == 36)
+		{
+			if (k == 5) { ma = ck.Put("DoomImp", ck.Spot(150, 0), m, 60, true); base0 = m.nSaw; base1 = m.nSawBack; }
+			if (k == 400) { if (ma != null) ma.Destroy(); ma = ck.Put("BaronOfHell", ck.Spot(150, 0), m, 0, true); }
+			if (k > 5 && k % 10 == 0)
+				Console.Printf("CK 36 tic %d: thrown %d, back %d; the disc is %s; its target's health %d; move %s", k, m.nSaw - base0, m.nSawBack - base1,
+					m.sawOut == null ? "in his hand" : m.sawOut.phase == 0 ? "on its way out" : m.sawOut.phase == 1 ? "in it" : "on its way home", ma != null ? ma.health : 0, ck.MoveName(m));
+		}
+		// ---- 37: a fireball batted back (the console has His Shield off). 38: two, eight tics apart, His Shield on.
+		if (scene == 37 || scene == 38)
+		{
+			if (k == 5) { ma = ck.Put("DoomImp", ck.Spot(150, 70), m, 4000, true); base0 = m.nBat; base1 = m.nBlock; base2 = m.nDash; if (ma != null) ma.bDormant = true; }
+			if (k > 30 && (k % 90 == 0 || (scene == 38 && k % 90 == 8)) && ma != null)
+			{
+				// (38: he is told he has just dived, as tools/checktest2's scene 15 tells him: in launches 1 and 2 of 2026-12-24
+				// he dived from every one of these, which is his rule, and neither the shield nor the blade was asked)
+				if (scene == 38) m.dashTic = now - 30;
+				Shot("DoomImpBall", m.pos + rv * 150.0 + (0, 0, 32), -r, 10.0, ma);
+			}
+			if (k > 30 && k % 15 == 0 && ma != null)
+				Console.Printf("CK %d tic %d: batted %d, bats lost %d, shield turned %d, dives %d; his health %d; the imp's %d; blade out %d; move %s", scene, k, m.nBat - base0, m.nBatLost, m.nBlock - base1, m.nDash - base2, m.health, ma.health, m.sbOut, ck.MoveName(m));
+		}
+		// ---- 39, 40: a pinky walks onto him: the third blow is the shield bash
+		if (scene == 39 || scene == 40)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(130, 70), m, 2000, false); base0 = m.nBash; }
+			if (k > 5 && k % 20 == 0 && ma != null)
+				Console.Printf("CK %d tic %d: the pinky is %d from him, health %d; slashes %d, downward cuts %d, butts %d, jabs %d, boots %d, BASHES %d; move %s", scene, k, m.Distance2D(ma), ma.health, m.nSlash, m.nChop, m.nButt, m.nJab, m.nKick, m.nBash - base0, ck.MoveName(m));
+		}
+		// ---- 43: his gun levels (RSQ Gun Bonsai VR loaded). A pinky that cannot move or die soon; he shoots it.
+		if (scene == 43)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(150, 0), m, 200000, true); base0 = m.nLvUp; base1 = m.nShots; }
+			if (k > 5 && k % 35 == 0)
+				Console.Printf("CK 43 tic %d: his gun's level %d, levels gained %d, his shots %d, hidden weapon objects %d (one a gun he has fired)", k, m.lvLevel, m.nLvUp - base0, m.nShots - base1, m.lvGun.Size());
+		}
+		// ---- 41: both fists up (the console holds both controllers over the eyes, three times): a pose, the next, the next
+		if (scene == 41 && k % 10 == 0)
+			Console.Printf("CK 41 tic %d: posing %d, which %d, poses asked %d; gun in his hands %d; move %s at %.0f", k, m.psOn, m.psWhich, m.nPose, m.body != null && m.body.armed, ck.MoveName(m), m.body != null ? m.body.ShotAt() : 0);
+		// ---- 42: a fist held out at him (the console): his comes out; nobody meets it here, so LEFT HANGING is right
+		if (scene == 42 && k % 10 == 0)
+			Console.Printf("CK 42 tic %d: his fist out %d, bumps %d, left hanging %d, trust %d; move %s", k, m.bmOn, m.nBump, m.nHung, m.trust, ck.MoveName(m));
+	}
+}

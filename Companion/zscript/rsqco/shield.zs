@@ -18,7 +18,8 @@
 //   what a block does   "It now hurts monsters, not you" (README, Blocked Shots: Returned)
 //   the sound       ssq/block
 // WHAT IS THIS LANE'S: SHIELD_TICS, SHIELD_EVERY, SHIELD_SHOW, and that he must be facing the shot within 100 degrees.
-// NOT DONE: bullets (a monster's hitscan is not a thing in the air to turn), a bash, and the saw thrown. Menu: His Shield.
+// NOT DONE: bullets (a monster's hitscan is not a thing in the air to turn). The saw thrown is sawthrow.zs, the bash is bash.zs.
+// Menu: His Shield.
 
 class RSQCO_Shield : Actor
 {
@@ -78,12 +79,13 @@ extend class RSQCO_Marine
 			if (body != null) body.guard = false;
 			return;
 		}
-		if (now >= shieldNext && !isDown)
+		if (now >= shieldNext && !isDown && !SawAway())              // (the disc he has thrown is not on his arm: sawthrow.zs)
 		{
 			for (int k = hand.shots.Size() - 1; k >= 0; k--)
 			{
 				Actor mi = hand.shots[k];
 				if (mi == null || !mi.bMissile) continue;                              // (Dodge clears the dead ones out of the list)
+				if (mi == batAt) continue;                                              // his blade is out for this one (bat.zs)
 				if (mi.target == null || !mi.target.bIsMonster || mi.target.bFriendly) continue;
 				Vector3 toMe = pos + (0, 0, Height * 0.5) - mi.pos;
 				double sp = mi.vel.Length(), far = toMe.Length();
@@ -107,7 +109,7 @@ extend class RSQCO_Marine
 		bool up = now < shieldUntil;
 		body.guard = up;
 		let h = body.part[RSQCO_Body.P_HAND_L];
-		if (up && h != null)
+		if ((up || now < baShow) && h != null)                      // (...or for his bash: bash.zs)
 		{
 			if (shieldProp == null)
 			{

@@ -18,6 +18,8 @@ A ring of cards that opens in the air in front of your hand, one card for each w
 | Pull a trigger on the SHIELDSAW card | The ring closes and the ShieldSaw comes into your off hand, as its own button does. Take the card again and it goes away; while it flies, it is called home | Tools on the Items Ring: On (default); RSQ ShieldSaw loaded and the saw carried |
 | Pull a trigger on a gadget's card | The gadget goes into the pointing hand and the ring closes, as with a gun. The off hand's alt fire puts it in the off hand and the ring stays up | RSQ Gadgets |
 | Press alt fire on an item's card | A dull tick in that hand, nothing else | |
+| Pull the main hand's trigger on the data sheet in the middle | The ring holds only your companion's orders (RSQ Companion) and a BACK card, and stays up. The same again, BACK, or Open Wheel returns to the first ring. Nothing to show: a dull sound | Sheet Rings: On (default); RSQ Companion, with his marine there |
+| Pull the off hand's trigger on the data sheet in the middle | The same, with only your gadgets | Sheet Rings: On (default); RSQ Gadgets |
 | Pull a trigger on the MORE card | The ring shows the next items, and after the last ones the first again | More than 13 items and gadgets |
 | Press Open Wheel while the ring is up | The ring closes. With a slot or the items open it goes back to the first ring instead | |
 | Press Open Wheel twice within about a third of a second | The ring closes and the hand that last took a gun from it gets back the gun it held before | Double Tap above 0 (default 10 tics) |
@@ -75,6 +77,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | Either Hand | On | Either hand can take a gun from the wheel. Off: only the hand that opened it. |
 | Skip Holstered Guns | Off | Next and previous weapon skip guns that have a holster. |
 | Items Card | On | A card on the wheel that opens a ring of your items and gadgets. |
+| Sheet Rings | On | A trigger on the data sheet in the middle turns the ring: the main hand's to your companion's orders, the off hand's to your gadgets. |
 | Tools on the Items Ring | On | Puts the flashlight, the flare gun and the ShieldSaw on the items ring. Take a card to bring one out or put it away. |
 | Wheel Size | 1 (0.3 to 3) | How big the whole wheel is. |
 | **Time** | | |

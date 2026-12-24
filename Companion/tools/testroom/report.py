@@ -1,0 +1,70 @@
+"""TEST ONLY. report.py <log>: after the one launch, a verdict a scene from the log's own lines.
+PASS and FAIL are only where a number in the log settles it; LOOK means a person reads the lines and a frame.
+A script error anywhere fails the whole launch, whatever the scenes say."""
+import re, sys
+log = open(sys.argv[1], errors='replace').read().split('\n')
+bad = [l for l in log if re.search(r'script error|VM abort|VM execution aborted|Attempt to|Unknown identifier|, line \d+:', l, re.I)]
+scenes, cur = {}, None
+for l in log:
+    m = re.search(r'(?:CK|ROOM) ===== scene (\d+) begins', l)
+    if m: cur = int(m.group(1)); scenes.setdefault(cur, [])
+    elif cur is not None and (l.startswith('CK ') or l.startswith('ROOM ') or l.startswith('RSQCO ') or l.startswith('RSQ Wheel')): scenes[cur].append(l)
+def last(lines, pat):
+    for l in reversed(lines):
+        m = re.search(pat, l)
+        if m: return [int(x) if re.fullmatch(r'-?\d+', x) else x for x in m.groups()]
+    return None
+def most(lines, pat):
+    v = [int(m.group(1)) for l in lines for m in [re.search(pat, l)] if m]
+    return max(v) if v else None
+RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
+  1:  ('he fights and moves',            lambda L: (most(L, r'shots (\d+)') or 0) > 0),
+  2:  ('he takes a moment to react',     lambda L: last(L, r'his first shot at tic') is not None),
+  3:  ('THAT ONE: the far one is his',   lambda L: any('his foe is the far one' in l for l in L)),
+  4:  ('butt and boot',                  lambda L: (most(L, r'butts (\d+)') or 0) > 0 and (most(L, r'boots (\d+)') or 0) > 0),
+  10: ('jab and boot with a pistol',     lambda L: any('MELEE jab' in l for l in L) and any('MELEE boot' in l for l in L)),
+  16: ('a rocket: dive and slow, or shield', lambda L: (most(L, r'slow motion let in (\d+)') or 0) > 0 or any('SHIELD turned a Rocket' in l for l in L)),
+  5:  ('DOWN and the crawl',             lambda L: any('down 1' in l for l in L)),
+  7:  ('a stimpack reaches you',         lambda L: (most(L, r'reached you (\d+)') or 0) > 0),
+  30: ('trust: +8, +4, -6',              lambda L: None),
+  33: ('three knocks',                   lambda L: (most(L, r'knocks sent (\d+)') or 0) == 3),
+  34: ('hook and kick',                  lambda L: (most(L, r'kicks (\d+)') or 0) > 0),
+  35: ('uppercut',                       lambda L: (most(L, r'uppercuts (\d+)') or 0) > 0),
+  36: ('saw thrown and back',            lambda L: (most(L, r'thrown (\d+)') or 0) > 0 and (most(L, r'back (\d+)') or 0) > 0),
+  37: ('a shot batted (shield off)',     lambda L: (most(L, r'batted (\d+)') or 0) > 0),
+  38: ('shield, then blade',             lambda L: (most(L, r'batted (\d+)') or 0) > 0 and (most(L, r'shield turned (\d+)') or 0) > 0),
+  39: ('shield bash',                    lambda L: (most(L, r'BASHES (\d+)') or 0) > 0),
+  41: ('the pose (asked outright)',      lambda L: (most(L, r'poses asked (\d+)') or 0) >= 2),
+  42: ('the fist held out',              lambda L: any('his fist out 1' in l for l in L)),
+  43: ('his gun levels',                 lambda L: (most(L, r'levels gained (\d+)') or 0) > 0),
+  50: ('every gun fires',                lambda L: len({m.group(1) for l in L for m in [re.search(r'GUN (.+?) in his hands', l)] if m}) >= 8 and (most(L, r'shots (\d+)') or 0) > 20),
+  51: ('attachments on his gun',         lambda L: (most(L, r'on it (\d+)') or 0) > 0),
+  52: ('levels, and he carries the item',lambda L: (most(L, r'levels gained (\d+)') or 0) > 0 and (most(L, r"Gun Bonsai's item (\d+)") or 0) > 0),
+  53: ('missile upgrades and Rapid Fire',lambda L: (most(L, r'bouncing (\d+)') or 0) > 0 and (most(L, r'homing (\d+)') or 0) > 0 and (most(L, r'Rapid Fire as he reads it (\d+)') or 0) >= 2),
+  54: ('his bar, none on the barrel',    lambda L: any(re.search(r'tic \d+: .*a bar over him 1, over the barrel 0', l) for l in L)),
+  56: ('his objects outlive Slappers',   lambda L: any(re.search(r'weapon objects (\d+), made \1 times', l) for l in L) and (most(L, r'shots (\d+)') or 0) > 0),
+  62: ('HE Shots lands on the monster',  lambda L: (most(L, r'on the monster (\d+)') or 0) > 0 and (most(L, r'at his feet (\d+)') or 0) * 5 < (most(L, r'blasts seen (\d+)') or 1)),
+  63: ('he throws you a grenade',        lambda L: (most(L, r'you have (\d+) grenades') or 0) > 0 and (most(L, r'caught (\d+)') or 0) > 0),
+  64: ('he calls a target behind you',   lambda L: (most(L, r'calls (\d+)') or 0) > 0 and (most(L, r'knocks (\d+)') or 0) == 2 and any('the arrow is on DoomImp' in l for l in L)),
+  65: ('his spring mine',                lambda L: (most(L, r'set by him (\d+)') or 0) > 0),
+  66: ('his decoy as he goes down',      lambda L: (most(L, r'dropped (\d+)') or 0) > 0 and any('RSQGA_Holo and RSQGA_Holo' in l for l in L)),
+  67: ('a hand on his shoulder',         lambda L: any(re.search(r'held 1, .*shots 0', l) for l in L) and any(re.search(r'held 0, times 1', l) for l in L)),
+  68: ('he checks his gun',              lambda L: (most(L, r'checks (\d+)') or 0) > 0 and all(m.group(1) == m.group(2) for l in L for m in [re.search(r'in the gun (-?\d+) \(were (-?\d+)\)', l)] if m)),
+  69: ('your gun gains nothing from him', lambda L: any('ROOM 69 tic' in l for l in L) and all(m.group(1) == m.group(3) and m.group(2) == m.group(4) for l in L for m in [re.search(r'level (-?\d+) xp (-?\d+) \(were (-?\d+) and (-?\d+)\)', l)] if m)),
+  59: ('the Wheel: his ring',            lambda L: any('into slot' in l and 'RSQCO_Cmd' in l and 'RSQGA_' not in l for l in L)),
+  60: ('the Wheel: the gadget ring',     lambda L: any('into slot' in l and 'RSQGA_' in l and 'RSQCO_Cmd' not in l for l in L)),
+}
+print('script errors: %d' % len(bad))
+for l in bad[:10]: print('   ', l[:200])
+for n in sorted(scenes):
+    what, test = RULES.get(n, ('', lambda L: None))
+    v = test(scenes[n]) if scenes[n] else False
+    print('%-5s scene %2d  %-34s %3d lines' % ('PASS' if v is True else 'FAIL' if v is False else 'LOOK', n, what, len(scenes[n])))
+missing = [n for n in RULES if n not in scenes]
+if missing: print('NEVER BEGAN:', missing)
+m2 = [l for l in log if l.startswith('ROOM MAP02')]
+print('change of map:', m2[0][:200] if m2 else 'NO LINE FROM MAP02')
+
+stray = [l for l in open(sys.argv[1], errors='replace') if l.startswith('ROOM STRAY')]
+print('hits paid to a gun that is not his:', len(stray) if stray else 'none told (or the map was never left)')
+for l in stray: print('    ' + l.strip()[:200])

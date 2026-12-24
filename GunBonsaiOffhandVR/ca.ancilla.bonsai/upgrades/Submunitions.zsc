@@ -12,6 +12,7 @@ class TFLV_Upgrade_Submunitions : TFLV_Upgrade_BaseUpgrade {
     let aux = TFLV_Upgrade_Submunitions_Spawner(target.Spawn("TFLV_Upgrade_Submunitions_Spawner", target.pos));
     aux.weaponspecial = Priority();
     aux.target = player;
+    TFLV_PerPlayerStats.RsqFriendMade(player, aux);   // RSQ: a friend's gun set it off: it pays that gun
     let count = 3+level;
     aux.ReactionTime = count;
     aux.damage = ((target.SpawnHealth() + abs(target.health)) * (1.0 - 0.8 ** level))/count + 4*level;
@@ -52,6 +53,7 @@ class TFLV_Upgrade_Submunitions_Spawner : Actor {
       CMF_AIMDIRECTION|CMF_ABSOLUTEANGLE));
     aux.weaponspecial = weaponspecial;
     aux.target = target;
+    TFLV_PerPlayerStats.RsqFriendMade(target, aux, self);   // RSQ: a friend's gun set it off: it pays that gun
     aux.damage = damage;
     aux.blast_radius = blast_radius;
     aux.ReactionTime = ttl*5 + random[TFLV_Upgrade_RNG_GrenadeTimer](0,5); // bomblets tick 5 times a second, so multiply by 5

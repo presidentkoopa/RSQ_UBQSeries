@@ -1,0 +1,442 @@
+version "4.14"
+// TEST ONLY, never ships. THE ROOM'S SCRIPT (owner 2026-12-24 04:58: "if you had a script ahead of time you only need to do
+// this once with you two on god mode, in a room of your design built to test what you need, where you have total control
+// and can spawn in and out what you need."). The room is maps/map01.wad and map02.wad (make_room.py).
+// LOAD ORDER (a pack can only name the classes of packs before it): RSQ Melee, Saber, Whip, SlowMo, Grapple, Grenade,
+// ShieldSaw, RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ Wheel, RSQ Gadgets, the weapon pack, RSQ_Companion.pk3 built from
+// branch companion-check-2, tools/checktest, tools/checktest2, tools/checktest3, THEN THIS.
+// WHAT IT DOES: 1. In the room it GIVES tools/checktest its stage (the room's known flat middle) so nothing is searched
+// for: every scene of the three older test packs (1 to 8, 10 to 26, 30 to 43) plays in the room as it is.
+// 2. It adds the scenes for what was coded on 2026-12-24 (rsqco_ck, as theirs; lines begin ROOM):
+//  50 every gun of the loaded table in his hands in turn (the console steps rsqco_gun): fired, reloaded
+//  51 every attachment of the table given to you: on his gun, counted
+//  52 his gun levels (the console sets His Kills Are Yours and makes XP cheap); whose XP it is
+//  53 Bouncy, Homing and Rapid Fire put on his missile gun's record: his missiles' flags, his shots counted
+//  54 he is hurt by an imp: his health bar; a barrel hurt: none; his own level and the word over him
+//  56 as 52 with RSQ Melee's Slappers on and Glow In The Dark's item lights at 3 (the console): his gun still levels
+//  59 RSQ Wheel (the console opens it and pulls the triggers; wr_debug says what the ring became)
+//  60 as 59 after one RSQ Gadgets tool is given to you
+// 3. On MAP02 (the same room, reached by `changemap map02`) it says what came across.
+class RSQCO_Room : EventHandler
+{
+	int scene, t0;
+	Actor ma, mb;
+	int base0, base1, base2;
+	bool isRoom;
+	RSQCO_Gun gunWas;
+	Weapon gunHeld;
+	bool gunTaken;
+	int seenFly, seenBounce, seenSeek;
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		isRoom = level.Sectors.Size() == 5 && level.Lines.Size() == 22;
+		let ck = RSQCO_Check(EventHandler.Find("RSQCO_Check"));
+		if (!isRoom || ck == null)
+		{
+			Console.Printf("ROOM this is not the room (%d sectors, %d lines) or tools/checktest is not loaded: nothing is staged", level.Sectors.Size(), level.Lines.Size());
+			isRoom = false;
+			return;
+		}
+		ck.f = (0, 1); ck.r = (1, 0);
+		ck.eye = (0, -600, 0); ck.mid = (0, -460, 0); ck.a = (-150, -460, 0); ck.b = (150, -460, 0);
+		ck.has = true; ck.none = false;
+		Console.Printf("ROOM %s: the stage is set (eye 0 -600, middle 0 -460, 300 wide)", level.mapname);
+	}
+
+	// rounds for the gun in his hands, once each time it changes
+	void Feed(RSQCO_Marine m, RSQCO_Gun g, int k)
+	{
+		if (g == null || g == gunWas) return;
+		gunWas = g;
+		class<Ammo> at = m.AmmoOf(g);
+		if (at != null) m.GiveInventory(at, 400);
+		Console.Printf("ROOM %d tic %d: GUN %s in his hands (weapon %s)", scene, k, g.title, g.weapon);
+	}
+
+	void AddUp(TFLV_PerPlayerStats st, TFLV_WeaponInfo info, String cls, int n)
+	{
+		if (st == null || info == null) return;
+		class<TFLV_Upgrade_BaseUpgrade> c = cls;
+		if (c == null) { Console.Printf("ROOM no upgrade class %s", cls); return; }
+		let u = info.upgrades.AddUpgrade(TFLV_Upgrade_BaseUpgrade(new(c)), n);
+		if (u != null) u.OnActivate(st, info);
+	}
+
+	bool HasBar(Actor who)
+	{
+		let th = RSQTHP_Handler.Get();
+		return th != null && who != null && th.BarFor(who) != null;
+	}
+
+	// THE WHOLE LAUNCH: every hit Gun Bonsai would pay to a gun that is not his, by the scene and what struck it. The player
+	// never strikes a blow in any scene, so there should be none. Told in scene 69, and for all scenes as the map is left.
+	override void WorldUnloaded(WorldEvent e) { for (int i = 0; i < strayBy.Size(); i++) Console.Printf("ROOM STRAY %s: %d hits, %d damage", strayBy[i], strayN[i], strayDmg[i]); }
+	Array<String> strayBy; Array<int> strayN; Array<int> strayDmg;
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (e.thing == null || !e.thing.bIsMonster || e.damage <= 0) return;
+		PlayerPawn src = TFLV_EventHandler.GetPlayerDamageSource(e);
+		if (src == null) return;
+		let st = TFLV_PerPlayerStats.GetStatsFor(src);
+		if (st == null) return;
+		let pv = st.ResolveCredit(e.inflictor);
+		TFLV_WeaponInfo inf = pv != null ? pv.Dominant() : null;
+		if (inf != null && inf.rsqFriend) return;
+		String by = String.Format("scene %d %s (%s) from %s, credit %s", scene, e.inflictor != null ? e.inflictor.GetClassName() .. "" : "nothing", e.damagetype, e.damagesource.GetClassName(), inf != null && inf.wpn != null ? inf.wpn.GetClassName() .. "" : "none");
+		int i = strayBy.Find(by);
+		if (i == strayBy.Size()) { strayBy.Push(by); strayN.Push(0); strayDmg.Push(0); }
+		strayN[i]++; strayDmg[i] += e.damage;
+	}
+
+	override void WorldTick()
+	{
+		if (!isRoom) return;
+		let c = CVar.FindCVar("rsqco_ck");
+		let ck = RSQCO_Check(EventHandler.Find("RSQCO_Check"));
+		if (c == null || ck == null || !ck.has) return;
+		let pmo = players[0].mo;
+		RSQCO_Marine m = RSQCO_Check.Him();
+		if (pmo == null || m == null) return;
+		int now = level.maptime;
+		if (now == 40 && level.mapname ~== "MAP02")
+		{
+			let keeper = RSQCO_TrustKept(pmo.FindInventory("RSQCO_TrustKept"));
+			Console.Printf("ROOM MAP02 tic 40: he is here, %s; his trust %d, kept with you %d; his weapon objects on this map %d; his own level %d",
+				m.isDown ? "DOWN" : "up", m.trust, keeper != null ? keeper.kept : -1, m.lvGun.Size(), m.lvOwn);
+		}
+		int want = c.GetInt();
+		// SCENE 41 NEEDS BOTH YOUR FISTS, and the rig cannot holster the gun in your main hand: it is taken out of the hand for
+		// the scene and put back after (a test's hand; in the headset you put the gun away yourself)
+		if (want == 41 && !gunTaken && pmo.player.ReadyWeapon != null)
+		{
+			gunHeld = pmo.player.ReadyWeapon; pmo.player.ReadyWeapon = null; gunTaken = true;
+			Console.Printf("ROOM 41 your main hand is emptied for the scene (it held %s)", gunHeld.GetClassName());
+		}
+		if (want != 41 && gunTaken)
+		{
+			if (gunHeld != null && pmo.player.ReadyWeapon == null) pmo.player.ReadyWeapon = gunHeld;
+			gunTaken = false; gunHeld = null;
+		}
+		if (want == 41 && now % 20 == 0)
+			Console.Printf("ROOM 41 hands: in VR %d, override %d; main hand %d %d %d, off hand %d %d %d, your eyes at %d; main holds %s, off holds %s", pmo.player.PlayInVR, pmo.OverrideAttackPosDir,
+				pmo.AttackPos.x, pmo.AttackPos.y, pmo.AttackPos.z, pmo.OffhandPos.x, pmo.OffhandPos.y, pmo.OffhandPos.z, pmo.player.viewz,
+				pmo.player.ReadyWeapon != null ? pmo.player.ReadyWeapon.GetClassName() .. "" : "nothing", pmo.player.OffhandWeapon != null ? pmo.player.OffhandWeapon.GetClassName() .. "" : "nothing");
+		// A MONSTER JUST PUT DOWN BY A SCENE HAS NO WAY IT WAS GOING (launches 1 to 5: a new actor's movedir is 0, which is EAST;
+		// the engine never lets a monster turn straight round (p_enemy.cpp P_DoNewChaseDir: the turnaround is struck from its
+		// choices), so one put exactly east of its target walked east until a wall: 860 units in this room, a few steps on
+		// a real map). The scenes' monsters are told they were going nowhere (DI_NODIR, 8).
+		if (now - t0 >= 5 && now - t0 <= 8 && want == scene)
+		{
+			let n2 = RSQCO_Check2(EventHandler.Find("RSQCO_Check2"));
+			let n3 = RSQCO_Check3(EventHandler.Find("RSQCO_Check3"));
+			Actor fresh[8];
+			fresh[0] = ck.ma; fresh[1] = ck.mb; fresh[6] = ma; fresh[7] = mb;
+			if (n2 != null) { fresh[2] = n2.ma; fresh[3] = n2.mb; }
+			if (n3 != null) { fresh[4] = n3.ma; fresh[5] = n3.mb; }
+			for (int i = 0; i < 8; i++) if (fresh[i] != null && fresh[i].movedir == 0) fresh[i].movedir = 8;
+		}
+		// THE SPY (launch 1: in scenes 4, 10, 12 and 40 the pinky that should walk onto him ended 600 to 700 units away):
+		// where the other packs' monster is, what it is after, and whether it is afraid
+		if ((want == 4 || want == 10 || want == 12 || want == 40) && now % 10 == 0)
+		{
+			Actor spy = ck.ma;
+			let c2 = RSQCO_Check2(EventHandler.Find("RSQCO_Check2"));
+			let c3 = RSQCO_Check3(EventHandler.Find("RSQCO_Check3"));
+			if (want == 10 || want == 12) spy = c2 != null ? c2.ma : null;
+			if (want == 40) spy = c3 != null ? c3.ma : null;
+			if (spy != null)
+				Console.Printf("ROOM SPY2 %d tic %d: its movedir %d, movecount %d, reactiontime %d, threshold %d; it sees him %d, hostile to him %d; HE: frightening %d, shootable %d, solid %d, invisible %d, health %d, radius %.0f; its Speed %.1f, state see %d",
+					want, now, spy.movedir, spy.movecount, spy.reactiontime, spy.threshold, spy.CheckSight(m), spy.IsHostile(m), m.bFrightening, m.bShootable, m.bSolid, m.bInvisible, m.health, m.radius, spy.Speed, spy.InStateSequence(spy.CurState, spy.SeeState));
+			if (spy != null)
+			{
+				Vector2 toHim = (m.pos.xy - spy.pos.xy).Unit() * 10.0;
+				bool can = spy.CheckMove(spy.pos.xy + toHim);
+				Actor bm = spy.BlockingMobj;
+				Console.Printf("ROOM SPY3 %d tic %d: a step of 10 toward him is %s; what blocks it: %s%s, a line %d; its dropoff %d below its floor, MaxDropOffHeight %d, MaxStepHeight %d",
+					want, now, can ? "FREE" : "BLOCKED", bm != null ? bm.GetClassName() .. "" : "no thing", bm == m ? " (him)" : bm == pmo ? " (you)" : "", spy.BlockingLine != null, spy.floorz - spy.dropoffz, spy.MaxDropOffHeight, spy.MaxStepHeight);
+			}
+			if (spy != null)
+				Console.Printf("ROOM SPY %d tic %d: %s at %d %d %d, speed %.1f, floor %d; after %s%s; afraid %d; in pain %d; %d from him, %d from you", want, now, spy.GetClassName(), spy.pos.x, spy.pos.y, spy.pos.z, spy.vel.Length(), spy.floorz,
+					spy.target != null ? spy.target.GetClassName() .. "" : "nothing", spy.target == m ? " (him)" : spy.target == pmo ? " (you)" : "", spy.bFrightened, spy.InStateSequence(spy.CurState, spy.ResolveState("Pain")), spy.Distance2D(m), spy.Distance2D(pmo));
+		}
+		if (want != scene)
+		{
+			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
+			seenFly = 0; seenBounce = 0; seenSeek = 0;
+			if ((scene >= 50 && scene <= 70) && scene != 41)
+			{
+				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66 || scene == 69 || scene == 70;
+				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
+				m.hurtTic = 0;
+				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
+			}
+		}
+		if ((scene < 50 || scene > 70) && scene != 41) return;
+		int k = now - t0;
+		if (!m.isDown && m.health < 100 && scene != 54) m.health = 100;
+		RSQCO_Gun g = m.Gun();
+		String gun = g != null ? g.title : "none";
+
+		// ---- 50: every gun in turn. A pinky that cannot move or die, far off (a rocket's blast must not reach either of you).
+		if (scene == 50)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(100, -600), m, 2000000, true); base0 = m.nShots; base1 = m.nReload; }
+			Feed(m, g, k);
+			if (k > 5 && k % 35 == 0)
+				Console.Printf("ROOM 50 tic %d: gun %s; shots %d, reloads %d, blanks %d; he is %d from the pinky, its health %d; move %s", k, gun, m.nShots - base0, m.nReload - base1, m.nBlank, ma != null ? int(m.Distance2D(ma)) : -1, ma != null ? ma.health : 0, ck.MoveName(m));
+		}
+		// ---- 51: every attachment of the table given to you. What is on his gun, and what it does to his shot.
+		if (scene == 51)
+		{
+			if (k == 5)
+			{
+				ma = ck.Put("Demon", ck.Spot(100, -600), m, 2000000, true);
+				int given = 0, known = 0;
+				if (m.hand != null && m.hand.guns != null)
+				{
+					known = m.hand.guns.fits.Size();
+					for (int i = 0; i < known; i++)
+					{
+						class<Inventory> ic = m.hand.guns.fits[i].item;
+						if (ic != null && pmo.GiveInventory(ic, 1)) given++;
+					}
+				}
+				Console.Printf("ROOM 51 the table has %d attachments; %d given to you", known, given);
+			}
+			Feed(m, g, k);
+			if (k > 5 && k % 35 == 0)
+				Console.Printf("ROOM 51 tic %d: gun %s; on it %d; spread x %.2f, hurt x %.2f, kick x %.2f, quiet %.2f, longer %.1f, more rounds %.0f", k, gun, m.fitOn.Size(), m.fitSpread, m.fitHurt, m.fitKick, m.fitQuiet, m.fitLong, m.fitMore * 1.0);
+		}
+		// ---- 52, 56: his gun levels. Whose XP it is: his record's level, the item he carries, and the XP of the gun in YOUR hand.
+		if (scene == 52 || scene == 56)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(100, -600), m, 2000000, true); base0 = m.nLvUp; base1 = m.nShots; base2 = m.nOwnUp; }
+			Feed(m, g, k);
+			if (k > 5 && k % 35 == 0)
+			{
+				Service gb = RSQCO_Series.Ask("RSQGB_Service");
+				int yours = (gb != null && pmo.player.ReadyWeapon != null) ? gb.GetInt("xp", "", 0, 0, pmo.player.ReadyWeapon) : -2;
+				let cr = CVar.FindCVar("rsqco_credit");
+				int made = 0;
+				for (int i = 0; i < m.lvMade.Size(); i++) made += m.lvMade[i];
+				Console.Printf("ROOM %d tic %d: His Kills Are Yours %d; his %s is level %d, levels gained %d; his own level %d (gained %d), the word over him '%s'; Rapid Fire %d; shots %d; he carries Gun Bonsai's item %d; weapon objects %d, made %d times; the xp of the gun in YOUR hand %d",
+					scene, k, cr != null && cr.GetBool(), gun, m.lvLevel, m.nLvUp - base0, m.lvOwn, m.nOwnUp - base2, m.lvTag, m.lvRapid, m.nShots - base1, m.CountInv("RSQGB_FriendProxy"), m.lvGun.Size(), made, yours);
+			}
+		}
+		// ---- 53: Bouncy 2, Homing 2 and Rapid Fire 2 on the record of the gun in his hands (the console has put a missile gun there)
+		if (scene == 53)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(100, -600), m, 2000000, true); base1 = m.nShots; }
+			Feed(m, g, k);
+			if (k == 40 && g != null)
+			{
+				let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
+				Weapon w = m.LevelObject(g);
+				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+				AddUp(st, info, "TFLV_Upgrade_BouncyShots", 2);
+				AddUp(st, info, "TFLV_Upgrade_HomingShots", 2);
+				AddUp(st, info, "TFLV_Upgrade_RapidFire", 2);
+				m.lvRapidTic = 0;
+				base1 = m.nShots;
+				Console.Printf("ROOM 53 tic %d: his %s's record %s (Gun Bonsai's stats %d, his weapon object %d): Bouncy 2, Homing 2, Rapid Fire 2 put on it", k, gun, info != null ? "found" : "MISSING", st != null, w != null);
+			}
+			if (k > 40)
+			{
+				int fly = 0, bounce = 0, seek = 0;
+				let it = ThinkerIterator.Create("Actor");
+				Actor mi;
+				while (mi = Actor(it.Next()))
+				{
+					if (!mi.bMissile || (mi.target != m && mi.target != pmo)) continue;
+					fly++;
+					if (mi.bBounceOnWalls) bounce++;
+					if (mi.bSeekerMissile) seek++;
+				}
+				seenFly = max(seenFly, fly); seenBounce = max(seenBounce, bounce); seenSeek = max(seenSeek, seek);
+				if (k % 35 == 0)
+					Console.Printf("ROOM 53 tic %d: gun %s; most of his missiles in the air at once %d, of them bouncing %d, homing %d; Rapid Fire as he reads it %d; shots since %d (in %d tics)", k, gun, seenFly, seenBounce, seenSeek, m.lvRapid, m.nShots - base1, k - 40);
+			}
+		}
+		// ---- 54: an imp that does nothing hurts him for 30 at tic 30; a barrel is hurt for 1. His bar; none on the barrel.
+		if (scene == 54)
+		{
+			if (k == 5)
+			{
+				ma = ck.Put("DoomImp", ck.Spot(120, 0), m, 4000, true);
+				if (ma != null) ma.bDormant = true;
+				mb = ck.Put("ExplosiveBarrel", ck.Spot(-120, 0), null, 0, false);
+				Console.Printf("ROOM 54 before: a bar over him %d, over the barrel %d", HasBar(m), HasBar(mb));
+			}
+			if (k == 30 && ma != null) { m.DamageMobj(ma, ma, 30, 'None'); if (mb != null) mb.DamageMobj(ma, ma, 1, 'None'); }
+			if (k > 5 && k % 20 == 0)
+				Console.Printf("ROOM 54 tic %d: his health %d; a bar over him %d, over the barrel %d; his own level %d, the word over him '%s'", k, m.health, HasBar(m), HasBar(mb), m.lvOwn, m.lvTag);
+		}
+		// ---- 41: the pose itself, asked outright at 30, 130, 230 and 330 (the rig cannot shut the MAIN hand's grip as a key,
+		// so the two-fist sign cannot be made here: that sign is the headset's to show)
+		if (scene == 41 && (k == 30 || k == 130 || k == 230 || k == 330)) { m.PoseAsk(); Console.Printf("ROOM 41 tic %d: a pose asked outright", k); }
+		// ---- 61: a close look at him at rest, 55 from your eyes, side on after tic 60 of each gun (the console steps rsqco_gun)
+		if (scene == 61 && k == 5) { m.SetOrigin((0, -545, m.pos.z), false); }
+		// ---- 62: HE Shots and Submunitions on the record of the gun in his hands: where the blast is, and whose XP it is
+		if (scene == 62)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(100, -300), m, 2000000, true); base1 = m.nShots; seenFly = 0; seenBounce = 0; seenSeek = 0; }
+			Feed(m, g, k);
+			if (k == 40 && g != null)
+			{
+				let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
+				Weapon w = m.LevelObject(g);
+				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+				AddUp(st, info, "TFLV_Upgrade_ExplosiveShots", 3);
+				AddUp(st, info, "TFLV_Upgrade_Submunitions", 3);
+				Console.Printf("ROOM 62 HE Shots 3 and Submunitions 3 on his %s: record %s", gun, info != null ? "found" : "MISSING");
+			}
+			if (k > 60 && k % 70 == 0 && (mb == null || mb.health <= 0)) mb = ck.Put("ZombieMan", ck.Spot(-60, -250), m, 20, false);
+			let bi = ThinkerIterator.Create("Actor");
+			Actor b;
+			while (b = Actor(bi.Next()))
+			{
+				if (b is "TFLV_Upgrade_ExplosiveShots_Boom" && b.GetAge() < 2)
+				{
+					seenFly++;
+					if (ma != null && b.Distance2D(ma) < 60) seenBounce++;
+					if (b.Distance2D(m) < 40) seenSeek++;
+				}
+			}
+			if (k > 5 && k % 35 == 0)
+			{
+				Service gb = RSQCO_Series.Ask("RSQGB_Service");
+				int yours = (gb != null && pmo.player.ReadyWeapon != null) ? gb.GetInt("xp", "", 0, 0, pmo.player.ReadyWeapon) : -2;
+				Console.Printf("ROOM 62 tic %d: gun %s; blasts seen %d, of them on the monster %d, at his feet %d; the pinky's health %d; the xp of the gun in YOUR hand %d; his level %d; your health %d", k, gun, seenFly, seenBounce, seenSeek, ma != null ? ma.health : 0, yours, m.lvLevel, pmo.health);
+			}
+		}
+		// ---- 63: you have no grenade and he has four: he throws you one of his
+		if (scene == 63)
+		{
+			class<Inventory> gn = m.NadeAmmo();
+			if (k == 5 && gn != null)
+			{
+				pmo.TakeInventory(gn, 99); m.TakeInventory(gn, 99); m.GiveInventory(gn, 4);
+				m.nadeSeen = 0; m.shTic = 0; m.shMap = "";
+				base0 = m.nCaught;
+			}
+			if (gn != null && k > 5 && k % 35 == 0) Console.Printf("ROOM 63 tic %d: you have %d grenades, he has %d; caught %d; he will give %d more", k, pmo.CountInv(gn), m.CountInv(gn), m.nCaught - base0, m.shNades);
+		}
+		// ---- 64: an imp that cannot move stands behind you, awake and after you; he stands in front of you and sees it
+		if (scene == 64)
+		{
+			if (k == 5)
+			{
+				ma = ck.Put("DoomImp", (120, -900, 0), m, 4000, true);
+				if (ma != null) { ma.target = pmo; ma.bNoPain = true; }
+				base0 = m.nCall; base1 = m.nPulse; m.clNext = 0;
+			}
+			if (ma != null && ma.health > 0) ma.target = pmo;
+			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 64 tic %d: calls %d, knocks %d (side %d), the arrow is on %s; his foe %s", k, m.nCall - base0, m.nPulse - base1, m.plSide, m.clWho != null ? m.clWho.GetClassName() .. "" : "nothing", m.foe != null ? m.foe.GetClassName() .. "" : "none");
+		}
+		// ---- 65: two pinkies come at him on foot, you are 200 off, you carry a mine: he leaves one where he stands
+		if (scene == 65)
+		{
+			if (k == 5)
+			{
+				class<Inventory> mc = "RSQGA_Mine";
+				if (mc != null) pmo.GiveInventory(mc, 1);
+				m.SetOrigin((0, -350, 0), false); m.staying = false; m.gtMap = ""; m.gtNext = 0;
+				ma = ck.Put("Demon", (-60, 0, 0), m, 600, false); mb = ck.Put("Demon", (60, 0, 0), m, 600, false);
+				base0 = m.nGadget;
+			}
+			if (k > 5 && k % 20 == 0)
+			{
+				Service gs = RSQCO_Series.Ask("RSQGA_Service");
+				int outs = 0;
+				let mi = ThinkerIterator.Create("RSQGA_MineOut");
+				while (mi.Next()) outs++;
+				Console.Printf("ROOM 65 tic %d: you carry %d mines; set by him %d, standing %d; the pinkies %d and %d health, %d and %d from him; he is %d from you; crowd %d, backing %d; your health %d", k, gs != null ? gs.GetInt("count", "RSQGA_Mine", 0, 0, pmo) : -1, m.nGadget - base0, outs, ma != null ? ma.health : 0, mb != null ? mb.health : 0, ma != null ? int(m.Distance2D(ma)) : -1, mb != null ? int(m.Distance2D(mb)) : -1, m.Distance2D(pmo), m.GadgetCrowd(), m.fmBack, pmo.health);
+			}
+		}
+		// ---- 66: two imps are after him and he goes down; you carry a decoy: he drops one and they go for it
+		if (scene == 66)
+		{
+			if (k == 5)
+			{
+				class<Inventory> dc = "RSQGA_Decoy";
+				if (dc != null) pmo.GiveInventory(dc, 1);
+				m.gtMap = "";
+				ma = ck.Put("DoomImp", ck.Spot(-120, -200), m, 600, true); mb = ck.Put("DoomImp", ck.Spot(120, -200), m, 600, true);
+				base0 = m.nGadget;
+			}
+			if (k == 30 && ma != null) { ma.target = m; if (mb != null) mb.target = m; m.GoDown(ma); }
+			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 66 tic %d: he is %s; dropped %d; the imps are after %s and %s", k, m.isDown ? "DOWN" : "up", m.nGadget - base0, ma != null && ma.target != null ? ma.target.GetClassName() .. "" : "nothing", mb != null && mb.target != null ? mb.target.GetClassName() .. "" : "nothing");
+			if (k == 260 && m.isDown) m.GetUp("the test is over", 100);
+		}
+		// ---- 67: he stands 30 in front of you; the console puts your left hand on his shoulder, shut; a pinky comes at him from
+		// tic 90 and he must not fire until you let go
+		if (scene == 67)
+		{
+			if (k == 5) { m.SetOrigin((0, -562, 0), false); m.post = m.pos; m.staying = true; base0 = m.nShoulder; base1 = m.nShots;
+				Console.Printf("ROOM 67 in your left hand: %s", pmo.player.OffhandWeapon != null ? pmo.player.OffhandWeapon.GetClassName() .. "" : "nothing"); }
+			if (k == 60) { ma = ck.Put("Demon", (0, -100, 0), m, 4000, true); }
+			if (k > 5 && k % 15 == 0) Console.Printf("ROOM 67 tic %d: held %d, times %d; your left hand %d %d %d, his shoulder height %d, he is at %d %d; shots %d", k, m.shoOn, m.nShoulder - base0, pmo.OffhandPos.x, pmo.OffhandPos.y, pmo.OffhandPos.z, m.pos.z + m.height * 0.82, m.pos.x, m.pos.y, m.nShots - base1);
+		}
+		// ---- 68: both of you have stood still long enough: he checks his gun
+		if (scene == 68)
+		{
+			if (k == 5) { m.SetOrigin((0, -530, 0), false); m.staying = true; m.nWait = 1; m.idNext = 0; m.idStill = 415; base0 = m.nCheck; base1 = m.rounds; }
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 68 tic %d: checks %d, checking %d; rounds in the gun %d (were %d); his gun %s", k, m.nCheck - base0, m.idGun, m.rounds, base1, gun);
+		}
+		// ---- 69: WHOSE XP. He alone fires (the console puts plasma, then a shotgun, in his hands) with every upgrade that sets something
+		// off: weak monsters all round the big one die of it. The gun in YOUR hand must gain nothing at all.
+		if (scene == 69 || scene == 70)      // (70: the same without acid, for the memory it takes)
+		{
+			Service gb = RSQCO_Series.Ask("RSQGB_Service");
+			Weapon rw = pmo.player.ReadyWeapon;
+			int lv = (gb != null && rw != null) ? gb.GetInt("level", "", 0, 0, rw) : -2;
+			int xp = (gb != null && rw != null) ? gb.GetInt("xp", "", 0, 0, rw) : -2;
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(60, -300), m, 2000000, true); base0 = lv; base1 = xp; seenFly = 0; }
+			Feed(m, g, k);
+			if (k == 40 && g != null)
+			{
+				let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
+				Weapon w = m.LevelObject(g);
+				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+				static const String UP[] = { "TFLV_Upgrade_HomingShots", "TFLV_Upgrade_BouncyShots", "TFLV_Upgrade_RapidFire", "TFLV_Upgrade_FragmentationShots", "TFLV_Upgrade_ExplosiveShots",
+					"TFLV_Upgrade_ExplosiveDeath", "TFLV_Upgrade_Submunitions", "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Thunderbolt",
+					"TFLV_Upgrade_CorrosiveShots", "TFLV_Upgrade_AcidSpray", "TFLV_Upgrade_IncendiaryShots", "TFLV_Upgrade_Conflagration", "TFLV_Upgrade_PoisonShots", "TFLV_Upgrade_Putrefaction" };
+				int put = 0;
+				for (int i = 0; i < UP.Size(); i++) { if (scene == 70 && (UP[i] ~== "TFLV_Upgrade_CorrosiveShots" || UP[i] ~== "TFLV_Upgrade_AcidSpray")) continue; class<Object> uc = UP[i]; if (uc == null) { Console.Printf("ROOM 69 no such upgrade: %s", UP[i]); continue; } if (info != null && info.upgrades.Level(UP[i]) >= 3) continue; AddUp(st, info, UP[i], 3); put++; }
+				Console.Printf("ROOM 69 %d upgrades on his %s; in your hand %s", put, gun, rw != null ? rw.GetClassName() .. "" : "nothing");
+			}
+			if (k > 60 && k % 50 == 0) for (int i = 0; i < 4; i++) ck.Put("ZombieMan", ck.Spot(-60 + 80 * i, -240 - 30 * (i & 1)), m, 20, false);
+			if (k > 60)
+			{
+				let mi = ThinkerIterator.Create("Actor");
+				Actor b; int air = 0;
+				while (b = Actor(mi.Next())) if (b.bMissile && b.master is "Weapon") air++;
+				seenFly = max(seenFly, air);
+			}
+			if (k > 5 && k % 180 == 0) for (int i = 0; i < strayBy.Size(); i++) Console.Printf("ROOM 69 STRAY %s: %d hits, %d damage", strayBy[i], strayN[i], strayDmg[i]);
+			if (k > 5 && k % 60 == 0) Console.Printf("ROOM %d tic %d: his %s; most of his in the air %d; YOUR gun: level %d xp %d (were %d and %d); his level %d", scene, k, gun, seenFly, lv, xp, base0, base1, m.lvLevel);
+		}
+		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
+		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
+		if (scene == 60 && k == 5)
+		{
+			String got = "none";
+			for (int i = 0; i < AllActorClasses.Size() && got == "none"; i++)
+			{
+				class<Actor> ac = AllActorClasses[i];
+				String n = ac.GetClassName();
+				if (!(n.Left(6) ~== "RSQGA_") || !(ac is "Weapon")) continue;
+				class<Inventory> ic = (class<Inventory>)(ac);
+				if (ic != null && pmo.GiveInventory(ic, 1)) got = n;
+			}
+			Console.Printf("ROOM 60 a gadget given to you: %s", got);
+		}
+		if ((scene == 59 || scene == 60) && k % 35 == 0)
+		{
+			int orders = 0;
+			for (let it = pmo.Inv; it != null; it = it.Inv) if (it is "RSQCO_Command") orders++;
+			Console.Printf("ROOM %d tic %d: you carry %d of his orders", scene, k, orders);
+		}
+	}
+}

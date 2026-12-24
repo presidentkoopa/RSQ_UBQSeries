@@ -36,20 +36,40 @@ OptionMenu "RSQCO_Options"
 	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
 	// tip: He carries Doom's shotgun and fights beside you: your target first, never through you, and he leaves your kills to you.
 	Option "He Fights", "rsqco_fight", "OnOff"
+	// tip: In the headset, with nothing to fight: hold a fist out at him from near by and he holds his own out. Put yours on it.
+	Option "Fist Bump", "rsqco_bump", "OnOff"
+	// tip: Never shown. A hand up when he is down, the kill he is owed and fist bumps make him bolder: further from you, nearer the monsters. Left down, he keeps close. Off: as he began.
+	Option "Trust", "rsqco_trust", "OnOff"
 	// tip: A thin line of light from his gun to what he is aiming at, so you always know what he is about to shoot.
 	Option "His Laser", "rsqco_laser", "OnOff"
+	// tip: With a weapon pack that has his guns: every attachment you carry is on his gun too, where it fits, and counts in his shots: a tighter spread, less jump, a quiet muzzle.
+	Option "His Attachments", "rsqco_fits", "OnOff"
+	// tip: With RSQ Visual Rewards: he has the health bar its monsters have, by your own bar settings. A change shows on the next map.
+	Option "His Health Bar", "rsqco_bar", "OnOff"
 	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
 	Option "His Hook", "rsqco_hook", "OnOff"
+	// tip: With RSQ Grapple loaded: now and then he hooks the monster he is fighting, is pulled to it and kicks it, as your own hook does. Never your monster, never a boss.
+	Option "His Hook Kick", "rsqco_hookkick", "OnOff"
 	// tip: With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.
 	Option "His Grenades", "rsqco_nades", "OnOff"
+	// tip: With RSQ Gadgets, and only a kind you carry: with two or more coming at you both he leaves a spring mine (two a map); going down he drops a holo decoy (one a map). None of yours is used.
+	Option "His Gadgets", "rsqco_gadgets", "OnOff"
 	// tip: With RSQ ShieldSaw: a monster's shot he could not dodge is turned back off its shield on his arm, and is yours.
 	Option "His Shield", "rsqco_shield", "OnOff"
+	// tip: With RSQ ShieldSaw loaded: now and then he throws its disc at the monster he is fighting. It cuts, sticks or glances as yours does, and comes back to his hand.
+	Option "His Saw Throw", "rsqco_sawthrow", "OnOff"
 	// tip: A monster that reaches him gets his left fist, and every third blow his boot, which throws it back to where his gun can work.
 	Option "His Fists", "rsqco_melee", "OnOff"
-	// tip: With RSQ Saber loaded: a monster that reaches him is cut with a saber in his left hand, lit for the cut and put out after it.
+	// tip: With RSQ Melee loaded: now and then he knocks a light monster that has reached him into the air, and does not touch it while it is up. That shot is yours.
+	Option "His Uppercut", "rsqco_upper", "OnOff"
+	// tip: With RSQ Saber loaded, and only while your own saber is out: a monster that reaches him is cut with a saber in his left hand. With yours away it is his gun's butt and his fist.
 	Option "His Blade", "rsqco_blade", "OnOff"
+	// tip: With RSQ Saber loaded: a shot coming at him that is not a rocket is batted back at the monster that fired it. A rocket he dives from, as before. Needs His Blade, and your own saber out.
+	Option "His Blade Bats Shots", "rsqco_bat", "OnOff"
 	// tip: With RSQ Whip loaded: a monster a few steps off gets the holy chain cracked at it from his left hand. It staggers and is pushed back.
 	Option "His Whip", "rsqco_whip", "OnOff"
+	// tip: With RSQ ShieldSaw loaded: every third blow at a monster that has reached him is a shove with his shield, which throws it back. Off: his boot, or a third slash of his blade. Needs His Shield.
+	Option "His Shield Bash", "rsqco_bash", "OnOff"
 	// tip: He waves when a map begins and when he sees you again after a while. When you both stand a while he looks about and checks his wrist.
 	Option "Between Fights", "rsqco_idle", "OnOff"
 	// tip: When you are badly hurt he throws you a stimpack (two a map). When the gun in your hands is nearly dry he throws you its ammo from his own.
@@ -60,6 +80,12 @@ OptionMenu "RSQCO_Options"
 	Option "Tandems", "rsqco_tandem", "OnOff"
 	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
+	// tip: With RSQ Gun Bonsai VR: each gun of his earns XP for what he hits and levels as yours do. Its level-up waits for you; the info key opens his cards after your own.
+	Option "His Guns Level", "rsqco_levels", "OnOff"
+	// tip: On: each level a gun of his gains also counts toward your own level in Gun Bonsai, as your guns' levels do. Off: his levels are his alone.
+	Option "His Levels Count For You", "rsqco_levels_count", "OnOff"
+	// tip: With RSQ Visual Rewards: his own level stands over him (one for every 3 levels his guns gain), and LEVEL UP! shows over him when a gun of his or he gains one.
+	Option "His Level Over Him", "rsqco_levels_tag", "OnOff"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
 	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
 	// tip: He stands, walks and runs as a real man did, from motion capture. Off: the old hand-written stride.
@@ -68,8 +94,14 @@ OptionMenu "RSQCO_Options"
 	Option "His Weight", "rsqco_weight", "OnOff"
 	// tip: His boots on the floor and his landings are heard.
 	Option "His Footsteps", "rsqco_steps", "OnOff"
+	// tip: Put an empty hand on his shoulder and shut the grip: he stops, holds his fire and looks at you until you let go. A monster that hurts him breaks it off.
+	Option "Hand On His Shoulder", "rsqco_shoulder", "OnOff"
 	// tip: In the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays, draw the hand in to your chest and he comes along, hold an arm out at a place and he goes there.
 	Option "Hand Orders", "rsqco_hands", "OnOff"
+	// tip: In the headset: when he goes down, both your controllers knock three times, so you know it with your back to him.
+	Option "Controller Pulse", "rsqco_pulse", "OnOff"
+	// tip: A monster comes for you from where you are not looking and he sees it: his laser goes on it, your controller on that side knocks twice, and with RSQ SlowMo an arrow points at it.
+	Option "He Calls Targets", "rsqco_call", "OnOff"
 	// tip: His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.
 	Option "Command Items", "rsqco_items", "OnOff"
 	StaticText " "

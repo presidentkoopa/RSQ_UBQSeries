@@ -17,6 +17,7 @@ class TFLV_Upgrade_ExplosiveShots : TFLV_Upgrade_BaseUpgrade {
 //    DEBUG("Boom position = [%d,%d,%d]", boom.pos.x, boom.pos.y, boom.pos.z);
     boom.weaponspecial = Priority();
     boom.target = pawn;
+    TFLV_PerPlayerStats.RsqFriendMade(pawn, boom);   // RSQ: a friend's gun set it off: it pays that gun
     boom.damage = max(level, damage * level * 0.1);
     boom.radius = 64 + 16 * level;
   }

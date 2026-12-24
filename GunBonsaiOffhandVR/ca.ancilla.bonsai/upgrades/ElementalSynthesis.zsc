@@ -29,6 +29,7 @@ class TFLV_Upgrade_ElementalSynthesis : TFLV_Upgrade_ElementalUpgrade {
     if (elements.size() > 1) return;
     elements.clear();
 
+    // (creditingInfo: the gun being paid for this hit; a friend's gun, rsqFriend, is only ever found that way)
     let stats = TFLV_PerPlayerStats.GetStatsFor(pawn);
     if (!stats) return;
     let info = stats.creditingInfo ? stats.creditingInfo : stats.GetInfoForCurrentWeapon();

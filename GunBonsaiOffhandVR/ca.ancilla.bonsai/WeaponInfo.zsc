@@ -39,6 +39,54 @@ class TFLV_WeaponInfo : Object play {
   // a guess -- see TFLV_PerPlayerStats.IsInfoReferenced.
   int dotCreditTic;
 
+  // RSQ PATCH (2026-12-24, RSQ Companion; the owner: "gunbonsai, ours, RSQ GBOVR, the one with offhand support"): A
+  // FRIEND'S GUN. The marine who goes through the maps with the player is no player and holds no Weapon, but his guns
+  // level as the player's do: a record each, in the PLAYER's list, flagged here. Its weapon object is one the friend
+  // keeps for it (loose in the map, nobody's: wpn.owner is null), so everything that told or served wpn.owner tells
+  // and serves the PLAYER whose list this is (RsqTeller), under the friend's name (RsqTag). Such a record is found by
+  // its weapon's class among the friend records only (PerPlayerStats RsqFriendInfoFor), is never taken over by a gun
+  // of the player's (CanRebindTo), is never pruned, pays the player no player XP, and is offered only the upgrades
+  // that act when a hit lands (RsqFriendTakes): what acts on the player's own weapon, ammo or body would do nothing
+  // for a friend, or would help the player in his place.
+  bool rsqFriend;
+  bool rsqFriendPays;   // a level of this friend's gun counts toward the player's own level (service.zs "friend.claim", doubleArg)
+  string rsqFriendName;
+  // RSQ: Gun Bonsai's lines begin "Your %s"; a friend's gun is not yours ("Your The marine's Shotgun ...", seen 12-24)
+  clearscope string RsqSay(string line) const {
+    if (rsqFriend) line.Replace("Your " .. RsqTag(), RsqTag());
+    return line;
+  }
+  clearscope string RsqTag() const {
+    string t = wpn ? wpn.GetTag() : wpnClass;
+    return rsqFriend ? string.format("%s's %s", rsqFriendName, t) : t;
+  }
+  clearscope Actor RsqTeller() const {
+    if (rsqFriend) return stats ? Actor(stats.owner) : null;
+    return wpn ? wpn.owner : null;
+  }
+  // Who a gun's MISSILE upgrades take as the firer (PerPlayerStats OnProjectileCreated): for a friend's gun the friend,
+  // whose weapon object's master he is (Decoy Flares draws off the seekers that hunt the one who fired); else the player.
+  clearscope Actor RsqPawn(Actor player) const {
+    return (rsqFriend && wpn && wpn.master) ? wpn.master : player;
+  }
+  clearscope static bool RsqFriendTakes(string upgrade) {
+    static const string rsqFriendOk[] = {
+      "TFLV_Upgrade_WeaponDamage", "TFLV_Upgrade_ExplosiveShots", "TFLV_Upgrade_ExplosiveDeath",
+      "TFLV_Upgrade_Submunitions", "TFLV_Upgrade_AggressiveDefence",
+      "TFLV_Upgrade_IncendiaryShots", "TFLV_Upgrade_BurningTerror", "TFLV_Upgrade_Conflagration", "TFLV_Upgrade_InfernalKiln",
+      "TFLV_Upgrade_PoisonShots", "TFLV_Upgrade_Weakness", "TFLV_Upgrade_Hallucinogens", "TFLV_Upgrade_Putrefaction",
+      "TFLV_Upgrade_CorrosiveShots", "TFLV_Upgrade_ConcentratedAcid", "TFLV_Upgrade_AcidSpray", "TFLV_Upgrade_Embrittlement",
+      "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_Thunderbolt", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Revivification",
+      // 2026-12-24 (the owner: leaving these out was "inexcusable"). A friend's missile gets its gun's missile upgrades as
+      // yours do (EventHandler WorldThingSpawned -> PerPlayerStats OnProjectileCreated); Rapid Fire's level is read by the
+      // friend, who has no weapon sprite to speed up (service.zs "friend.upgrade"); Elemental Synthesis asks the gun paid.
+      "TFLV_Upgrade_BouncyShots", "TFLV_Upgrade_FastShots", "TFLV_Upgrade_PiercingShots", "TFLV_Upgrade_HomingShots",
+      "TFLV_Upgrade_FragmentationShots", "TFLV_Upgrade_DecoyFlares", "TFLV_Upgrade_RapidFire", "TFLV_Upgrade_ElementalSynthesis"
+    };
+    for (int i = 0; i < rsqFriendOk.Size(); ++i) if (rsqFriendOk[i] ~== upgrade) return true;
+    return false;
+  }
+
   // Called when a new WeaponInfo is created. This should initialize the entire object.
   void Init(Weapon wpn) {
 //    DEBUG("Initializing WeaponInfo for %s", TAG(wpn));
@@ -88,6 +136,7 @@ class TFLV_WeaponInfo : Object play {
     disabled_upgrades.copy(upgrades);
   }
   bool CanAcceptUpgrade(string upgrade) {
+    if (rsqFriend && !RsqFriendTakes(upgrade)) return false;   // RSQ PATCH (a friend's gun, see rsqFriend)
     return disabled_upgrades.find(upgrade) == disabled_upgrades.size();
   }
 
@@ -123,6 +172,7 @@ class TFLV_WeaponInfo : Object play {
   // Given another weapon to look at, determine if this WeaponInfo can be rebound
   // to it. The actual logic used depends on the bonsai_upgrade_binding_mode cvar.
   bool CanRebindTo(Weapon wpn) {
+    if (rsqFriend) return false;   // RSQ PATCH: a friend's record is never taken over by a gun of the player's
     TFLV_UpgradeBindingMode mode = bonsai_upgrade_binding_mode;
 
     // VR PATCH: never steal the weapon that is live in the *other* hand.
@@ -270,22 +320,28 @@ class TFLV_WeaponInfo : Object play {
     // gun may no longer be in the player's inventory (dropped, thrown, taken): wpn or its owner is then null and every
     // line below stopped the game (VM abort). The XP stays on the record; the level waits until the gun is held again
     // and the info key opens it (Gun Bonsai's own pending-level path).
-    if (!wpn || !wpn.owner) return;
-    EventHandler.SendNetworkEvent("bonsai-level-up", 1, self.level+1);
+    // RSQ PATCH (a friend's gun, see rsqFriend): told to, and served to, the player whose list the record is in
+    Actor teller = RsqTeller();
+    if (!wpn || !teller) return;
+    // RSQ (a friend's gun; seen 2026-12-24 07:25: the player's whole view went white for a level of HIS): no flash over the
+    // player's eyes and no "bonsai-level-up" (RSQ Visual Rewards' LEVEL UP! at the gun in the player's hand, Glow In The
+    // Dark's wave): the friend shows his own over himself. The sound comes from him.
+    if (!rsqFriend) EventHandler.SendNetworkEvent("bonsai-level-up", 1, self.level+1);
     let flash = TFLV_Settings.levelup_flash();
-    if (flash) {
-      wpn.owner.A_SetBlend(flash, 0.8, 40);
+    if (flash && !rsqFriend) {
+      teller.A_SetBlend(flash, 0.8, 40);
     }
     if (TFLV_Settings.levelup_sound() != "") {
-      wpn.owner.A_StartSound(TFLV_Settings.levelup_sound(), CHAN_AUTO,
+      if (rsqFriend && wpn.master) wpn.master.A_StartSound(TFLV_Settings.levelup_sound(), CHAN_AUTO, CHANF_OVERLAP);
+      else teller.A_StartSound(TFLV_Settings.levelup_sound(), CHAN_AUTO,
         CHANF_OVERLAP|CHANF_UI|CHANF_NOPAUSE|CHANF_LOCAL);
     }
     if (0 <= bonsai_upgrade_choices_per_gun_level && bonsai_upgrade_choices_per_gun_level <= 1) {
       StartLevelUp();
     } else {
-      wpn.owner.A_Log(string.format(
+      teller.A_Log(RsqSay(string.format(
         StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP_READY"),
-        wpn.GetTag()),
+        RsqTag())),
         true);
     }
   }
@@ -305,9 +361,11 @@ class TFLV_WeaponInfo : Object play {
 
   bool StartLevelUp() {
     if (XP < maxXP) return false;
-    if (!wpn || !wpn.owner) return false;   // RSQ PATCH: the gun is not held (Fanfare's note)
+    Actor teller = RsqTeller();             // RSQ PATCH (a friend's gun: the player picks its cards)
+    if (!wpn || !teller) return false;      // RSQ PATCH: the gun is not held (Fanfare's note)
 
-    let giver = TFLV_WeaponUpgradeGiver(wpn.owner.GiveInventoryType("TFLV_WeaponUpgradeGiver"));
+    let giver = TFLV_WeaponUpgradeGiver(teller.GiveInventoryType("TFLV_WeaponUpgradeGiver"));
+    if (!giver) return false;
     giver.wielded = self;
     giver.nrof = CountPendingLevels();
 
@@ -317,7 +375,7 @@ class TFLV_WeaponInfo : Object play {
   void RejectLevelUp() {
     // Don't adjust maxXP -- they didn't gain a level.
     XP -= maxXP;
-    if (wpn && wpn.owner) wpn.owner.A_Log(StringTable.Localize("$TFLV_MSG_LEVELUP_REJECTED"), true);   // RSQ PATCH (Fanfare's note)
+    if (wpn && RsqTeller()) RsqTeller().A_Log(StringTable.Localize("$TFLV_MSG_LEVELUP_REJECTED"), true);   // RSQ PATCH (Fanfare's note; a friend's gun)
     if (XP >= maxXP) Fanfare();
     return;
   }
@@ -348,7 +406,7 @@ class TFLV_WeaponInfo : Object play {
     // 2026-12-12 code read: the 12-07 guards (Fanfare, StartLevelUp, RejectLevelUp) missed this one. With an
     // auto-chosen level-up the pick lands a tic or more later; a gun thrown (Tactical Rig) in between has no owner,
     // GetStatsFor(null) was null and AddPlayerXP aborted the VM. Pay the record's own stats; log only when held.
-    if (stats) stats.AddPlayerXP(1);
+    if (stats && (!rsqFriend || rsqFriendPays)) stats.AddPlayerXP(1);   // (a friend's gun pays the player no player XP, unless the friend asked that it does: rsqFriendPays)
     maxXP = GetXPForLevel(level+1);
 
     if (upgrade) {
@@ -357,9 +415,9 @@ class TFLV_WeaponInfo : Object play {
       let into = PoolHolder(upgrade);
       into.upgrades.AddUpgrade(upgrade).OnActivate(stats, into);
       into.upgrades.RsqOvercharge(stats, into);   // RSQ PATCH (Overcharge): the new level counts in the bank
-      if (wpn && wpn.owner) wpn.owner.A_Log(string.format(
+      if (wpn && RsqTeller()) RsqTeller().A_Log(RsqSay(string.format(
           StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP"),
-          wpn.GetTag(), upgrade.GetName()),
+          RsqTag(), upgrade.GetName())),
         true);
     }
 

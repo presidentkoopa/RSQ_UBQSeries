@@ -3,6 +3,18 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Companion: everything coded since the first day, and the five mods it needed (run on the rig, not worn)
+
+**Update these six together:** RSQ Companion, Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets.
+
+- **Hand signs:** your LEFT hand's stay, come and go did nothing with the real Vanilla Doom VR. They work now. A hand on his shoulder holds him still.
+- **Fights:** hook and kick, an uppercut that leaves the shot to you, a thrown saw, a blade that bats shots back, a shield bash.
+- **Help:** he throws you a grenade when you have none, calls a monster behind you, leaves a spring mine, and drops a holo decoy when he goes down.
+- **Levels:** his guns level in Gun Bonsai VR on his own XP; you pick his cards. His level and a health bar stand over him. Your attachments are on his gun.
+- **Wheel:** the trigger on the data sheet opens his orders, the off trigger your gadgets.
+- **With you:** a fist bump, a pose, three knocks in both controllers when he goes down, a gun check when it is quiet, and trust that grows.
+- **Gun Bonsai VR, your own guns too:** acid from your off-hand gun paid the gun in your main hand. It pays the gun that fired it.
+
 ## 2026-12-24 RSQ Arcade Systems and RSQ Miniboss: longer routes (your words, 07:24 to 08:25; loads clean, not run in a map)
 
 - **A run no longer stops at five maps.** Beat the board and a new one is up when you are back in the room. Gold, guns, continues and score stay with you.

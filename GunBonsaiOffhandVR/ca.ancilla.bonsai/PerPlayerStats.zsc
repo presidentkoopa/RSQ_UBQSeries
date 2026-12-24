@@ -754,6 +754,7 @@ class TFLV_PerPlayerStats : Object play {
     if (bonsai_upgrade_binding_mode != TFLV_BIND_WEAPON) return;
     for (int i = weapons.size() - 1; i >= 0; --i) {
       if (TFLV_WeaponInfo.OneWeaponKey(weapons[i].wpnClass) != "") continue;   // RSQ: the one axe's record outlives its axes
+      if (weapons[i].rsqFriend) continue;                                        // RSQ: so does a friend's gun's (WeaponInfo rsqFriend)
       if (!weapons[i].wpn && !IsInfoReferenced(weapons[i])) {
         weapons.Delete(i);
       }
@@ -795,6 +796,54 @@ class TFLV_PerPlayerStats : Object play {
       if (provenance[i] && provenance[i].cause == cause) return provenance[i];
     }
     return null;
+  }
+
+  // RSQ (a friend's gun): what an upgrade puts in the map (a blast, a grenade, a fragment) names the PLAYER, because the
+  // upgrades' code wants a PlayerPawn, so its XP went to the gun in the player's hand. Called where one is made: when the
+  // gun being paid is a friend's, the thing is written down as that gun's. `from`: it was thrown by such a thing.
+  // With no friend's gun in the game: one test.
+  bool rsqAnyFriend;
+  static void RsqFriendMade(Actor player, Actor made, Actor from = null) {
+    if (!made || !player || !player.player) return;
+    let st = GetStatsFor(player);
+    if (!st || !st.rsqAnyFriend) return;
+    TFLV_WeaponInfo info = st.creditingInfo;
+    if (from) {
+      let d = TFLV_Upgrade_Dot(from);                    // a burn, a shock: its own credit record
+      info = d ? (d.credit ? d.credit.Dominant() : null) : st.RsqFriendByMaster(from);
+    }
+    if (info && info.rsqFriend) made.master = info.wpn;
+  }
+
+  // THE GUN IS NAMED ON THE THING ITSELF (2026-12-24): a friend's missile, and whatever an upgrade of his sets off, has his
+  // gun for its master, and that is all that is asked. The ring (PROV_MAX, 96) is not used for them: his plasma with Rapid
+  // Fire and Homing had 192 balls in the air, the oldest fell off it and paid the gun in the PLAYER's hand (its lightsaber
+  // gained eleven levels while he alone fired), and his shots pushed the player's own off it.
+  TFLV_WeaponInfo RsqFriendByMaster(Actor thing) const {
+    if (!rsqAnyFriend || !thing) return null;
+    let w = Weapon(thing.master);
+    if (!w || w.owner) return null;                      // (his weapon objects have no owner: Companion levels.zs)
+    for (int i = 0; i < weapons.size(); ++i)
+      if (weapons[i] && weapons[i].rsqFriend && weapons[i].wpn == w) return weapons[i];
+    return null;
+  }
+  TFLV_VR_Provenance RsqFriendProv(Actor thing) {
+    let fi = RsqFriendByMaster(thing);
+    if (!fi) return null;
+    let p = new("TFLV_VR_Provenance");
+    p.Init(thing, TFLV_VR_Attribution.HINT_PROJECTILE);
+    p.Add(fi, 1.0);
+    return p;
+  }
+  // a burn given by something a friend's upgrade set off (a cloud, a spray): its damage is his gun's too
+  static void RsqFriendBurn(Actor player, Actor by, TFLV_Upgrade_Dot item, double count) {
+    if (!item || !player || !player.player) return;
+    let st = GetStatsFor(player);
+    if (!st || !st.rsqAnyFriend) return;
+    let info = st.RsqFriendByMaster(by);
+    let d = TFLV_Upgrade_Dot(by);
+    if (!info && d && d.credit) info = d.credit.Dominant();
+    if (info && info.rsqFriend) item.AddCredit(info, max(count, 1.0));
   }
 
   TFLV_VR_Provenance RegisterProvenance(Actor cause, TFLV_WeaponInfo info, double weight = 1.0, int typeHint = -1) {
@@ -990,6 +1039,66 @@ class TFLV_PerPlayerStats : Object play {
     claimHints.Clear();
   }
 
+  // RSQ PATCH (2026-12-24, RSQ Companion; WeaponInfo rsqFriend): A FRIEND'S GUN.
+  // The record for a friend's weapon object: the friend record of that weapon's CLASS, bound to this object (the
+  // friend makes his objects anew on every map), or a new one. Never one of the player's own records.
+  TFLV_WeaponInfo RsqFriendInfoFor(Weapon wpn, string who) {
+    if (!wpn) return null;
+    // (the usual case first, without a string: the same object as at the last claim. Asked at every claim and missile.)
+    for (int i = 0; i < weapons.size(); ++i) {
+      let w = weapons[i];
+      if (w && w.rsqFriend && w.wpn == wpn) { if (who != "") w.rsqFriendName = who; return w; }
+    }
+    string cls = wpn.GetClassName();
+    for (int i = 0; i < weapons.size(); ++i) {
+      let w = weapons[i];
+      if (!w || !w.rsqFriend || w.wpnClass != cls) continue;
+      if (w.wpn != wpn) w.Rebind(wpn);
+      if (who != "") w.rsqFriendName = who;
+      return w;
+    }
+    let info = new("TFLV_WeaponInfo");
+    info.stats = self;
+    info.rsqFriend = true;    rsqAnyFriend = true;
+    info.rsqFriendName = who != "" ? who : "Friend";
+    info.Init(wpn);
+    weapons.push(info);
+    return info;
+  }
+
+  // Every hit whose inflictor is `cause` (the friend himself, or one missile of his) belongs to the friend's record for
+  // `wpn`, and to nothing else: the record is set, not added to, so a friend who changes gun does not split his hits
+  // between the two. ResolveCredit finds it by FindProvenance, as it finds any claimed shot.
+  bool RsqFriendClaim(Actor cause, Weapon wpn, string who, int typeHint, int pays = -1) {
+    if (!cause || !wpn) return false;
+    let info = RsqFriendInfoFor(wpn, who);
+    if (!info) return false;
+    if (pays >= 0) info.rsqFriendPays = pays > 0;
+    if (cause.master == wpn) return true;                // a shot of his: it says so itself (RsqFriendByMaster)
+    let p = FindProvenance(cause);
+    if (!p) {
+      p = new("TFLV_VR_Provenance");
+      p.Init(cause, typeHint);
+      PushProvenance(p);
+    } else {
+      p.born = gametic;   // (he is still at it: the ring's age limit, PROV_MAX_AGE, is for shots that are gone)
+      if (p.infos.size() == 1 && p.infos[0] == info) return true;
+      p.infos.Clear();
+      p.weights.Clear();
+      p.typeHint = typeHint;
+    }
+    p.Add(info, 1.0);
+    return true;
+  }
+
+  // The info key: a friend's gun with a level waiting (EventHandler ShowInfo, after both hands)
+  bool RsqStartFriendLevelUp() {
+    for (int i = 0; i < weapons.size(); ++i) {
+      if (weapons[i] && weapons[i].rsqFriend && weapons[i].StartLevelUp()) return true;
+    }
+    return false;
+  }
+
   void PushClaim(Weapon wpn, int typeHint) {
     if (!wpn || wpn.owner != owner) return;
     if (claimStack.size() >= HITSCAN_MAX_DEPTH) { claimStack.Delete(0); claimHints.Delete(0); }
@@ -1079,6 +1188,7 @@ class TFLV_PerPlayerStats : Object play {
     if (shot) {
       let w = Weapon(shot);
       if (w && w.owner == owner) return HandHolding(w);
+      if (RsqFriendByMaster(shot)) return -1;            // RSQ: a friend's: in no hand of yours
       let p = FindProvenance(shot);
       if (p) { let d = p.Dominant(); return d ? HandHolding(d.wpn) : -1; }
       for (int k = 0; k < 3; ++k) {
@@ -1225,6 +1335,8 @@ class TFLV_PerPlayerStats : Object play {
   // nobody claimed.
   TFLV_VR_Provenance ResolveSpawn(Actor shot) {
     if (!shot) return null;
+    let his = RsqFriendProv(shot);                       // RSQ (a friend's gun)
+    if (his) { ++provClaims; return his; }
     // Already claimed by the mod that fired it? Nothing to do.
     let existing = FindProvenance(shot);
     if (existing) { ++provClaims; return existing; }
@@ -1256,6 +1368,8 @@ class TFLV_PerPlayerStats : Object play {
     // and is a reserved word.
     let dotItem = TFLV_Upgrade_Dot(shot);
     if (dotItem && dotItem.credit && !dotItem.credit.IsEmpty()) return dotItem.credit;
+    let his = RsqFriendProv(shot);                       // RSQ (a friend's gun)
+    if (his) { ++provClaims; return his; }
 
     // RSQ PATCH (XP credit): the Force's own blow pays the Force hand, and nothing else does (IsForceCause).
     if (IsForceCause(shot)) {
@@ -1508,7 +1622,7 @@ class TFLV_PerPlayerStats : Object play {
     // eventual explosion and any submunitions -- can inherit from it.
     let prov = ResolveSpawn(shot);
     let info = prov ? prov.Dominant() : null;
-    if (info) info.upgrades.OnProjectileCreated(owner, shot);
+    if (info) info.upgrades.OnProjectileCreated(info.RsqPawn(owner), shot);   // RSQ: a friend's gun: the friend fired it
   }
 
   // A hit on one of Brutal Doom's head hitboxes: remember the gun (resolved now, inside the hitscan bracket) for the
@@ -1605,7 +1719,13 @@ class TFLV_PerPlayerStats : Object play {
     // combo on the same gun silently lost its burn credit.
     let prevCrediting = creditingInfo;
     creditingInfo = info;
-    info.upgrades.OnDamageDealt(owner, shot, target, damage);
+    // RSQ (a friend's gun; seen in the pictures of 2026-12-24 07:25: HE Shots blew up at HIS feet): a player's bullet has a
+    // puff, and the upgrades put their blast where "the shot" is. A friend's bullet names the friend himself. A stand-in
+    // for the puff is put on the side of the monster that faces him.
+    Actor seen = shot;
+    if (info.rsqFriend && info.wpn && shot && shot == info.wpn.master && target && info.upgrades.upgrades.Size() > 0)
+      seen = RSQGB_FriendPuff.On(shot, target);
+    info.upgrades.OnDamageDealt(owner, seen, target, damage);
     creditingInfo = prevCrediting;
 
     // (not from a hitbox's pass-on: its shot may be the hitbox, which says nothing about the gun)
@@ -1659,7 +1779,10 @@ class TFLV_PerPlayerStats : Object play {
     // alternative is clearing it, which hands the next score award back to the
     // main hand -- the very thing this field exists to stop.
     lastKillInfo = info;
+    let prevKill = creditingInfo;                        // RSQ (a friend's gun): what this kill sets off is his gun's
+    if (info.rsqFriend) creditingInfo = info;            // (RsqFriendMade; for the player's own guns: as before)
     info.upgrades.OnKill(PlayerPawn(owner), shot, target);
+    creditingInfo = prevKill;
   }
 
   void OnPickup(Inventory item) {
@@ -1849,13 +1972,13 @@ class TFLV_PerPlayerStats : Object play {
           double part = scoreXP * scoreKillW[i] / max(tw, 1);
           let ki = scoreKills[i];
           if (!ki) AddPoolXP(part);
-          else if (ki.wpn && GetInfoFor(ki.wpn) == ki) AddXPTo(ki, part);
+          else if (ki.wpn && (ki.rsqFriend || GetInfoFor(ki.wpn) == ki)) AddXPTo(ki, part);   // RSQ: a friend's kill is his gun's
           else AddXP(part);
         }
         scoreKills.Clear(); scoreKillW.Clear(); scoreKillTic.Clear();
       } else if (lastKillPooled) {
         AddPoolXP(scoreXP);
-      } else if (lastKillInfo && lastKillInfo.wpn && GetInfoFor(lastKillInfo.wpn) == lastKillInfo) {
+      } else if (lastKillInfo && lastKillInfo.wpn && (lastKillInfo.rsqFriend || GetInfoFor(lastKillInfo.wpn) == lastKillInfo)) {
         AddXPTo(lastKillInfo, scoreXP);
       } else {
         lastKillInfo = null;

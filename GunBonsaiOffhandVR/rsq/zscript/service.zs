@@ -44,15 +44,94 @@
 //   GetInt "reroll.take", "reroll.pick", "reroll.count", GetString "reroll.offer"   one upgrade of a gun sold for another
 //                         (RSQ Arcade Systems' gun kiosk): their contract is at the top of reroll.zs
 //   GetString "name"      Gun Bonsai's name for the gun (its tag); "" = no record
+// A FRIEND'S GUN (2026-12-24, RSQ Companion; the owner: "gunbonsai, ours, RSQ GBOVR"; WeaponInfo.zsc rsqFriend). A friend of
+// a player who is no player himself (the marine) has guns that level as the player's do, a record each in that player's
+// list; the player picks their upgrades on the same cards. The friend keeps ONE Weapon object for each gun, of the gun's
+// class, with its `master` set to himself, and asks:
+//   GetInt "friend.claim" (play) objectArg = that Weapon object, intArg = the player number, stringArg = the friend's
+//                         name as the messages should give it: from now on every hit whose inflictor is the friend
+//                         (the object's master) is that gun's: its XP, and its upgrades' effects. Asked again when he
+//                         changes gun, and as often as he likes (a claim not renewed for a minute lapses). 1 done, 0 not
+//   GetInt "friend.shot"  (play) objectArg = a missile of his whose `master` is that Weapon object, intArg and stringArg
+//                         as above: that missile's hits and blast are that gun's. 1 done, 0 not
+//   GetInt "friend.level" objectArg = that Weapon object, intArg = the player number: its record's level; -1 none yet
+//   GetInt "friend.xp.permille"   the same: how far to the next level, 0 to 1000
+//   GetInt "friend.upgrade"       the same, stringArg = an upgrade's class name: its level on that gun, 0 none. For what
+//                         the friend must do himself: Rapid Fire ("TFLV_Upgrade_RapidFire") speeds up a weapon sprite,
+//                         and he has none; it makes a gun fire 1 + level/2 times as fast (RapidFire.zsc Tick).
+//   GetInt "friend.own"   intArg = the player number, stringArg = the friend's name ("" every friend): the friend's OWN
+//                         level, counted as the player's is: one for every N levels his guns have gained, N being the
+//                         player's own step (WeaponInfo RSQ_PlayerLevels: rsq_gb_player_levels, 3). It gives no upgrade.
+// "friend.claim" with doubleArg over 0: each level that gun gains also counts toward the player's own level, as a level
+// of the player's guns does (WeaponInfo FinishLevelUp); 0, the default: it does not.
+// WHOSE DAMAGE: Gun Bonsai pays for damage whose source is a player (EventHandler GetPlayerDamageSource). A friend may
+// name the player as the source of his blows, or deal them in his own name: the first claim gives him RSQGB_FriendProxy
+// (below), which he carries, and while a claim of his is under a minute old his own damage is that player's for Gun
+// Bonsai: its XP, and the damage upgrades of the gun (the item's ModifyDamage). Nothing else reads it: his FriendPlayer
+// is left alone, because other mods take a FriendPlayer's kills for the player's.
+// WHAT A FRIEND'S GUN CAN TAKE: WeaponInfo.zsc rsqFriendOk. His missiles get their gun's missile upgrades with HIM as
+// the one who fired (WeaponInfo RsqPawn). Effects an upgrade sets off on a hit (a blast, fragments, a chain) are spawned
+// in the PLAYER's name, as the player's own are: the upgrades' code takes a PlayerPawn there.
 //
 // Example: a Shotgun at level 2 with Explosive Shots II and Fire I:
 //   level 2, xp 140, xp.next 900, count 2,
 //   upgrades "HE Shots:2:5:TFLV_Upgrade_ExplosiveShots:1:|Searing Inscription:1:5:TFLV_Upgrade_IncendiaryShots:1:ORANGE"
 // (names come from Gun Bonsai's LANGUAGE; max levels from each upgrade's own max_level).
+// (RSQGB_FriendProxy, what a friend carries once he has claimed a gun, is in ca.ancilla.bonsai/PerPlayerStatsProxy.zsc:
+// Gun Bonsai's own files are compiled before this one and must be able to name it.)
 class RSQGB_Service : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		// A FRIEND'S GUN (the head of this file). One test of two letters for every other request: this function is asked
+		// by the HUD and RSQ Wheel all the time, and they must not pay for five names that are not theirs.
+		if (request.Length() > 7 && request.ByteAt(6) == 46 && request.ByteAt(0) == 102 && request.Left(7) == "friend.")
+		{
+			bool asksLevel = request == "friend.level";
+			if (intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg] || !players[intArg].mo) return asksLevel ? -1 : 0;
+			let fst = TFLV_PerPlayerStats.GetStatsFor(players[intArg].mo);
+			if (!fst) return asksLevel ? -1 : 0;
+			if (request == "friend.claim")
+			{
+				let cw = Weapon(objectArg);
+				if (!cw || !cw.master) return 0;
+				// he carries the mark that makes his own damage this player's in Gun Bonsai, and only there (RSQGB_FriendProxy)
+				let fpx = RSQGB_FriendProxy(cw.master.FindInventory('RSQGB_FriendProxy'));
+				if (!fpx) fpx = RSQGB_FriendProxy(cw.master.GiveInventoryType('RSQGB_FriendProxy'));
+				if (fpx) { fpx.who = intArg + 1; fpx.holdTo = level.totaltime + RSQGB_FriendProxy.HOLD; }
+				int hint = cw.bMeleeWeapon ? TFLV_VR_Attribution.HINT_MELEE : TFLV_VR_Attribution.HINT_HITSCAN;
+				return fst.RsqFriendClaim(cw.master, cw, stringArg, hint, doubleArg > 0 ? 1 : 0) ? 1 : 0;
+			}
+			if (request == "friend.shot")
+			{
+				let sm = Actor(objectArg);
+				let sw = sm ? Weapon(sm.master) : null;
+				if (!sw) return 0;
+				return fst.RsqFriendClaim(sm, sw, stringArg, TFLV_VR_Attribution.HINT_PROJECTILE) ? 1 : 0;
+			}
+			if (request == "friend.own")
+			{
+				int sum = 0;
+				for (int i = 0; i < fst.weapons.Size(); ++i)
+				{
+					let w = fst.weapons[i];
+					if (w && w.rsqFriend && (stringArg == "" || w.rsqFriendName == stringArg)) sum += int(w.level);
+				}
+				return sum / TFLV_WeaponInfo.RSQ_PlayerLevels();
+			}
+			let lw = Weapon(objectArg);
+			TFLV_WeaponInfo fi = null;
+			for (int i = 0; lw && i < fst.weapons.Size(); ++i)
+			{
+				let w = fst.weapons[i];
+				if (w && w.rsqFriend && w.wpn == lw) { fi = w; break; }
+			}
+			if (!fi) return asksLevel ? -1 : 0;
+			if (asksLevel) return fi.level;
+			if (request == "friend.upgrade") return fi.upgrades ? fi.upgrades.Level(stringArg) : 0;
+			if (request == "friend.xp.permille") return fi.maxXP > 0 ? clamp(int(fi.XP * 1000 / fi.maxXP), 0, 1000) : 0;
+			return 0;
+		}
 		// "newgame" (objectArg = the PlayerPawn; play scope only): that player's Gun Bonsai starts over on the next map, as
 		// a new game's does: its proxy item taken away and the record Gun Bonsai's handler keeps for that player dropped
 		// (Keep Upgrades On Death Exit would hand the old one back). RSQ Controls asks it as you leave the Tutorial (owner

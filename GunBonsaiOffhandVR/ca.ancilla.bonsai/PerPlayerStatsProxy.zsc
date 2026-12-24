@@ -106,3 +106,57 @@ class TFLV_PerPlayerStatsProxy : Inventory {
   }
 }
 
+// RSQ (a friend's gun, rsq/zscript/service.zs "friend.claim"). Here, not beside the service, because EventHandler.zsc
+// names it and this lump is compiled before the rsq one (found by the compile check of 2026-12-24).
+// What a friend carries once he has claimed a gun ("friend.claim" above). It does two things, and only for Gun Bonsai:
+// it says whose friend he is to EventHandler GetPlayerDamageSource, and it hands the damage he deals in his own name to
+// that player's record before it lands, as the player's own item does for the player (PerPlayerStatsProxy ModifyDamage),
+// so that the gun's damage upgrades act on it. A claim not renewed for a minute lets it lapse.
+class RSQGB_FriendProxy : Inventory
+{
+	const HOLD = 35 * 60;
+	int who;       // the player's number + 1
+	int holdTo;    // level.totaltime the last claim holds to
+
+	Default
+	{
+		Inventory.Amount 1;
+		Inventory.MaxAmount 1;
+		+INVENTORY.IGNORESKILL
+		+INVENTORY.UNTOSSABLE
+		+INVENTORY.UNDROPPABLE
+	}
+
+	clearscope PlayerPawn Whose() const
+	{
+		if (who < 1 || who > MAXPLAYERS || level.totaltime > holdTo || !playeringame[who - 1]) return null;
+		return players[who - 1].mo;
+	}
+
+	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
+	{
+		if (passive || damage <= 0 || !owner || owner.player) return;   // only what he deals
+		let pm = Whose();
+		if (!pm) return;
+		let st = TFLV_PerPlayerStats.GetStatsFor(pm);
+		if (st) st.ModifyDamage(damage, damageType, newdamage, false, inflictor, source, flags);
+	}
+}
+
+// RSQ (a friend's gun): where a friend's bullet struck, for the upgrades that put something there (PerPlayerStats
+// OnDamageDealt). Nothing is drawn; gone in three tics.
+class RSQGB_FriendPuff : Actor
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +NOTONAUTOMAP Radius 1; Height 1; }
+	States { Spawn: TNT1 A 3; Stop; }
+
+	static Actor On(Actor friend, Actor struck)
+	{
+		Vector2 d = friend.pos.xy - struck.pos.xy;
+		if (d.Length() > 0) d = d.Unit() * struck.radius;
+		let p = Actor.Spawn("RSQGB_FriendPuff", (struck.pos.xy + d, struck.pos.z + struck.height * 0.5));
+		if (!p) return struck;
+		p.target = friend;
+		return p;
+	}
+}
