@@ -27,6 +27,7 @@ extend class RSQCO_Marine
 	const IDLE_STILL = 0.5;         // units a tic: slower than this is standing
 	const IDLE_NEAR = 512.0;        // you are within this of him, or there is no wave and no wait
 	const IDLE_LEASH = 96.0;        // you have walked this far from where you stood: he drops it
+	const IDLE_CHECK = 90;          // tics a look at his gun takes (this lane's number)
 	const IDLE_LONGEST = 230;       // tics: no idle move lasts longer (the wait is 208)
 
 	bool idOn;                      // an idle move is playing
@@ -38,7 +39,8 @@ extend class RSQCO_Marine
 	bool idSees;                    // he saw you at his last look
 	bool idHello;                   // this map's wave has been given (or its moment missed)
 	Vector3 idYouAt;                // where you stood when it began
-	int nWave, nWait;
+	int nWave, nWait, nCheck;
+	bool idGun;                     // he is checking his gun
 	transient CVar cvIdle;
 
 	bool IdleOn()
@@ -72,6 +74,20 @@ extend class RSQCO_Marine
 		{
 			idSees = CheckSight(leader);
 			if (idSees) idSeen = now;
+		}
+
+		// ---- CHECKING HIS GUN (work order R7): his own reload by hand played with no round changed: the magazine out, a hand to
+		// his belt, back in. (No filmed clip of a gun check exists in the database.) A monster, a hit or you walking off: dropped.
+		if (idGun)
+		{
+			if (body == null || body.loadTics <= 0) { idGun = false; return false; }
+			if (foe != null || now < hurtTic + 5 || !idSees || (leader.pos.xy - idYouAt.xy).Length() > IDLE_LEASH || !IdleOn())
+			{
+				body.loadTics = 0; idGun = false;
+				return false;
+			}
+			vel.xy = (0, 0);
+			return true;
 		}
 
 		if (idOn)
@@ -114,6 +130,17 @@ extend class RSQCO_Marine
 		idStill++;
 		if (idStill >= IDLE_AFTER && now >= idNext)
 		{
+			// every second time it is his gun he looks at, when it is one he loads
+			RSQCO_Gun g = Gun();
+			if ((nWait & 1) == 1 && g != null && g.shot != RSQCO_Gun.S_MELEE && g.mag > 0 && body.loadTics <= 0)
+			{
+				body.Reloading(IDLE_CHECK);
+				idGun = true; idYouAt = leader.pos; idStill = 0;
+				idNext = now + random[RSQCO_Idle](IDLE_EVERY_LO, IDLE_EVERY_HI);
+				nWait++; nCheck++;
+				Say(String.Format("IDLE he checks his %s", g.title));
+				return true;
+			}
 			if (IdleBegin("watch", angle))
 			{
 				idNext = now + random[RSQCO_Idle](IDLE_EVERY_LO, IDLE_EVERY_HI);
