@@ -44,11 +44,11 @@ class RSQAS_BoardCheck ui
 			let li = LevelInfo.GetLevelInfo(i);
 			if (!li) continue;
 			String m = li.MapName.MakeUpper();
-			if (m == "" || RSQAS_Handler.IsRoom(m) || m == "RSQCLASS" || m == "TITLEMAP" || m == RSQAS_Ambush.MAP || !LevelInfo.MapExists(m)) continue;
+			if (!RSQAS_Names.Counts(m)) continue;
 			int l = Wads.CheckNumForFullName(String.Format("maps/%s.wad", m));
 			if (l < 0) l = Wads.CheckNumForName(m, Wads.ns_global);
 			if (l < 0) continue;
-			int b = Wads.GetLumpContainer(l);
+			int b = RSQAS_Names.BoxOf(m, Wads.GetLumpContainer(l));
 			nm.Push(m); box.Push(b); most = max(most, b);
 		}
 		for (int i = 0; i <= most; i++) o.boxFile.Push(-1);

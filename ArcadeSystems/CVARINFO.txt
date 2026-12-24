@@ -18,6 +18,8 @@ nosave string rsqas_stats = "";
 nosave int rsqas_slot = 0;
 // the radio's station (radio.zs)
 nosave string rsqas_radio = "";
+// what the player had other mods' off switches at, while one of our maps stands (names.zs, RSQAS_Guests)
+nosave string rsqas_guests = "";
 nosave float rsqas_radiovol = 1.0;
 // everyone he killed on the last map, for the third hall (fallen.zs)
 nosave string rsqas_fallen = "";

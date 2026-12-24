@@ -5,6 +5,7 @@ version "4.14"
 // picked from whatever is loaded; a straight mapset plays exactly as before. design/HANDOFF_ARCADE_SYSTEMS_2026-12-21.md
 #include "zscript/rsqas/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/rsqas/run.zs"      // RSQAS_Run: THE RUN, kept in one place (the card)
+#include "zscript/rsqas/names.zs"  // RSQAS_Names: many mapsets at once; RSQAS_Guests: other people's mods kept quiet in our rooms
 #include "zscript/rsqas/games.zs"  // RSQAS_Game: which game it is, and what stands in for what it has not; RSQAS_MapPic: the floor lamps
 #include "zscript/rsqas/cast.zs"  // RSQAS_Cast: who is here tonight
 #include "zscript/rsqas/handler.zs"  // RSQAS_Handler: builds a route, points a route map's exits at the room, runs the room

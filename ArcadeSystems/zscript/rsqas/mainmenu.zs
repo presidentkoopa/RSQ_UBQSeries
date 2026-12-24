@@ -140,8 +140,7 @@ class RSQAS_MainMenu : ListMenu
 			let li = LevelInfo.GetLevelInfo(i);
 			if (!li) continue;
 			String m = li.MapName;
-			if (m.Left(5) ~== "RSQAR" || m ~== "TITLEMAP" || m ~== "RSQCLASS" || m ~== RSQAS_Ambush.MAP) continue;
-			if (LevelInfo.MapExists(m)) n++;
+			if (RSQAS_Names.Counts(m)) n++;
 		}
 		return n;
 	}

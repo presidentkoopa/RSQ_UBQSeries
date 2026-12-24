@@ -11,7 +11,7 @@ For stock QuestZDoom 17.3.
 
 ## Start
 
-1. Load the pack with your map packs. At the start, the board check reads every map you have loaded and draws each one as a little plan. A press skips it.
+1. Load the pack with your map packs. At the start, the board check reads every map you have loaded and draws each one as a little plan. A press skips it. Mapsets that share map names (nearly all have a MAP01) hide each other in QuestZDoom; `tools/arcade/own_names.py` makes a pack that gives each map a name of its own, and then every one is found.
 2. Pick **GAME START**, then Arcade Route.
 3. The first time, enter your three letters. They go on the ranking.
 
@@ -144,7 +144,8 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 - **RSQ Glow In The Dark** and **RSQ Environment** light the room and put weather over the title. Environment's weather is also outside the lounge's window on later boards.
 - **RSQ Score** fills in the score.
 - **RSQ Monsters**: the dead in the purple hallway keep their colors.
-- **SynthDoom, Yamaha Overdrive, Soundscapes of Cosmic Horror** and other music mods show up on the radio.
+- **SynthDoom, Yamaha Overdrive, Soundscapes of Cosmic Horror** and other music mods show up on the radio. They keep quiet on the title and in the break room until you pick them.
+- **Corruption Cards v6.3b**: load [RSQ_CorruptionCards_Patch.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_CorruptionCards_Patch.pk3) after it, and no cards are dealt in the break room.
 
 ## What was tested
 

@@ -1,0 +1,67 @@
+Only in pub/zscript/corruptioncards: actors
+Only in pub/zscript/corruptioncards: cardlog.zscript
+Only in pub/zscript/corruptioncards: cards
+Only in pub/zscript/corruptioncards: cardtypes.zscript
+Only in pub/zscript/corruptioncards: construction.zscript
+Only in pub/zscript/corruptioncards: external
+diff -ru --strip-trailing-cr pub/zscript/corruptioncards/functions.zscript pat/zscript/corruptioncards/functions.zscript
+--- pub/zscript/corruptioncards/functions.zscript	2025-05-27 11:23:10.000000000 -0400
++++ pat/zscript/corruptioncards/functions.zscript	2026-12-24 16:30:43.590978651 -0500
+@@ -146,8 +146,19 @@
+ 		return ev.global.ccversion;
+ 	}
+ 
++	// RSQ: the break room of RSQ Arcade Systems is nobody's level: no cards are dealt there, none works there, it is not counted toward the streak, and nobody in it is
++	// frozen or cannot be hurt while a hand is chosen. What the player has collected waits for the next map.
++	static clearscope bool RSQRoom()
++	{
++		return Level.MapName.Left(5) ~== "RSQAR";
++	}
++
+ 	static bool GameDisabled()
+ 	{
++		if(RSQRoom())
++		{
++			return true;
++		}
+ 		return (Cvar.GetCvar("ccards_disable", null).GetBool());
+ 	}
+ 
+Only in pub/zscript/corruptioncards: generator.zscript
+Only in pub/zscript/corruptioncards: levelpp.zscript
+diff -ru --strip-trailing-cr pub/zscript/corruptioncards/main.zscript pat/zscript/corruptioncards/main.zscript
+--- pub/zscript/corruptioncards/main.zscript	2025-05-27 11:39:30.000000000 -0400
++++ pat/zscript/corruptioncards/main.zscript	2026-12-24 16:28:05.123619748 -0500
+@@ -769,6 +769,13 @@
+ 
+ 	Override void WorldLoaded(WorldEvent e)
+ 	{
++		// RSQ: the arcade's rooms (functions.zscript RSQRoom). The rest of this mod still asks for the global
++		if(CCards_Functions.RSQRoom())
++		{
++			global = CCards_Global.Get();
++			return;
++		}
++
+ 		if(Level.MapName == "TITLEMAP" || CCards_Functions.GameDisabled() || level.ClusterFlags & Level.CLUSTER_HUB)
+ 		{
+ 			return;
+Only in pub/zscript/corruptioncards: observer.zscript
+Only in pub/zscript/corruptioncards: projectileman.zscript
+Only in pub/zscript/corruptioncards: rules.zscript
+Only in pub/zscript/corruptioncards: selector.zscript
+Only in pub/zscript/corruptioncards: setup.zscript
+Only in pub/zscript/corruptioncards: skipend.zscript
+Only in pub/zscript/corruptioncards: thinkers.zscript
+diff -ru --strip-trailing-cr pub/zscript/corruptioncards/ui.zscript pat/zscript/corruptioncards/ui.zscript
+--- pub/zscript/corruptioncards/ui.zscript	2024-05-17 10:32:04.000000000 -0400
++++ pat/zscript/corruptioncards/ui.zscript	2026-12-24 16:28:05.123971595 -0500
+@@ -244,7 +244,7 @@
+ 
+ 	override void UITick()
+ 	{
+-		if (players[consoleplayer].mo.FindInventory("CCards_Actor_FlipperInventory"))
++		if (players[consoleplayer].mo && !CCards_Functions.RSQRoom() && players[consoleplayer].mo.FindInventory("CCards_Actor_FlipperInventory"))
+ 		{
+ 			Shader.SetEnabled(players[consoleplayer], "cc_flipper", true);
+ 		}

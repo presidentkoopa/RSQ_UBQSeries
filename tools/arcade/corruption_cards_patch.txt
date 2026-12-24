@@ -1,0 +1,9 @@
+RSQ_CorruptionCards_Patch.pk3
+
+For Corruption Cards v6.3b with RSQ Arcade Systems. Load it AFTER Corruption Cards.
+
+In the arcade's break room no cards are dealt, none works, nothing counts toward
+your streak and nobody is frozen. Your cards are waiting on the next map.
+
+Corruption Cards is not ours: this holds three of its script files with a few lines added (marked RSQ), and
+does nothing without it. Its credits are in its own CREDITS.txt.

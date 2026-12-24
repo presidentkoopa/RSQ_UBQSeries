@@ -10,11 +10,17 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **The boards draw a map he was in the middle of**, and wait for a big megawad to be read.
 - **"Keep current cards and continue playing?" is off**: Corruption Cards asked it each time the break room was left, and its answers led to the credits. It is its own setting (Allow continuous play).
 
+## 2026-12-24 Arcade Systems: many mapsets at once; music mods and Corruption Cards in the break room (three runs on the rig, not worn)
+
+- **Load any mapsets together.** QuestZDoom keeps only the last MAP01 it is given, so mapsets hid each other. `tools/arcade/own_names.py` makes a pack that gives every map in your library a name of its own, once; the arcade then shows the maps of whatever is loaded, in any order. Your mapsets are not changed. Run with Compendium, RAMP 2022, Valiant, Unfamiliar and both Threshold of Pain: 1,244 maps.
+- **Two mapsets that repaint the same wall, or bring their own colors,** still share them: the last one loaded wins.
+- **SynthDoom, Yamaha Overdrive and Cosmic Horror** keep quiet on the title, in the break room, the training room and the ambush, and play again on the next map.
+- **New: `RSQ_CorruptionCards_Patch.pk3`**, for Corruption Cards v6.3b, loaded after it: no cards are dealt in the break room.
+
 ## 2026-12-24 Arcade Systems, Avatar: the menu, the maps, the break room (run once on the rig, not worn)
 
 - **TRAINING ROOM and PASSWORD** start at once. The difficulty is asked after the password, not before it.
 - **Hell's meteor sky** moves behind the title: RSQ Environment's own, inside this pack.
-- **Maps hidden behind other maps:** two mapsets with a MAP01 have one between them, the last one loaded. `tools/arcade/hidden_maps.py` gives the hidden ones names of their own in one more pack, and the arcade finds them.
 - **Break room:** the monsters stand on the floor, the poker machine's buttons are on it.
 - **RSQ Avatar: Reset Avatar**, on the key that was Recenter Torso. After an alt-tab: stand up, look straight ahead, press it.
 

@@ -205,8 +205,7 @@ class RSQAS_Handler : EventHandler
 			let li = LevelInfo.GetLevelInfo(i);
 			if (!li) continue;
 			String m = li.MapName.MakeUpper();
-			if (m == "" || IsRoom(m) || m == "RSQCLASS" || m == "TITLEMAP" || m == RSQAS_Ambush.MAP || all.Find(m) < all.Size()) continue;
-			if (!LevelInfo.MapExists(m)) continue;
+			if (all.Find(m) < all.Size() || !RSQAS_Names.Counts(m)) continue;
 			all.Push(m);
 		}
 		// by name, not by load order: two players with the same maps get the same route from the same seed (pass.zs)
@@ -228,11 +227,10 @@ class RSQAS_Handler : EventHandler
 		for (int i = 0; i < n; i++)
 		{
 			let li = LevelInfo.GetLevelInfo(i);
-			if (!li || !LevelInfo.MapExists(li.MapName)) continue;
+			if (!li || !RSQAS_Names.Counts(li.MapName)) continue;
 			String a = li.MapName.MakeUpper(), b = li.NextMap.MakeUpper(), s = li.NextSecretMap.MakeUpper();
-			if (IsRoom(a) || a == "RSQCLASS" || a == "TITLEMAP" || a == RSQAS_Ambush.MAP) continue;
 			nm.Push(a); nx.Push(b);
-			if (s != "" && s != b && s != a && !IsRoom(s) && hid.Find(s) == hid.Size() && LevelInfo.MapExists(s)) hid.Push(s);
+			if (s != "" && s != b && s != a && hid.Find(s) == hid.Size() && RSQAS_Names.Counts(s)) hid.Push(s);
 		}
 		Array<String> plain;
 		for (int i = 0; i < nm.Size(); i++) if (nx[i] != nm[i] && hid.Find(nm[i]) == hid.Size() && hid.Find(nx[i]) < hid.Size() && plain.Find(nx[i]) == plain.Size()) plain.Push(nx[i]);

@@ -315,7 +315,7 @@ class RSQAS_Radio : EventHandler
 		if (onMap) { Sing(); return; }
 		if (!inRoom) return;
 		// "when we load into our map it is always ours at first": also when a music mod starts its own there
-		if (!mine && level.maptime < 175 && !(musplaying.name.Left(11) ~== "music/RSQAS")) S_ChangeMusic("*", 0, true);
+		if (!mine && (level.maptime < 175 || level.maptime % 35 == 0) && !(musplaying.name.Left(11) ~== "music/RSQAS")) S_ChangeMusic("*", 0, true);
 		if (!page) return;
 		Wave();
 		let mo = players[consoleplayer].mo;
