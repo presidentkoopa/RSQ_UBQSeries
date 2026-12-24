@@ -13,6 +13,7 @@ server float rsqco_heft = 4.0;     // (no menu row: for measuring) the half-life
 server bool rsqco_steps = true;    // His Footsteps: his boots and his landings are heard
 server bool rsqco_laser = true;    // His Laser: a line of light from his gun to what he aims at, in his own colour
 server bool rsqco_hook = true;     // His Hook: with RSQ Grapple loaded, when you hook away he throws a claw of his own after you
+server bool rsqco_hookkick = true; // His Hook Kick: with RSQ Grapple loaded, now and then he hooks the monster he is fighting, flies to it and kicks it
 server bool rsqco_nades = true;    // His Grenades: with RSQ Grenade loaded he carries its grenades and throws them, on your word or at a crowd
 server bool rsqco_shield = true;   // His Shield: with RSQ ShieldSaw loaded, a monster's shot he could not dodge is turned back off its shield on his arm
 server bool rsqco_melee = true;    // His Fists: a monster that reaches him gets his left fist, and every third blow his boot

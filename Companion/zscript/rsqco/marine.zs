@@ -329,7 +329,8 @@ class RSQCO_Marine : Actor
 		MarkThat();
 		TrustTick();            // (trust.zs)
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
-		if (!bDestroyed && !isFrozen() && !HookTick()) { Think(); Heft(); Launch(); }
+		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
+		if (!bDestroyed && !isFrozen() && !HookKickTick() && !HookTick()) { Think(); Heft(); Launch(); }
 		Super.Tick();
 		if (!bDestroyed) PulseTick();   // (pulse.zs)
 		if (!bDestroyed) Wear();

@@ -44,6 +44,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Laser", "rsqco_laser", "OnOff"
 	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
 	Option "His Hook", "rsqco_hook", "OnOff"
+	// tip: With RSQ Grapple loaded: now and then he hooks the monster he is fighting, is pulled to it and kicks it, as your own hook does. Never your monster, never a boss.
+	Option "His Hook Kick", "rsqco_hookkick", "OnOff"
 	// tip: With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.
 	Option "His Grenades", "rsqco_nades", "OnOff"
 	// tip: With RSQ ShieldSaw: a monster's shot he could not dodge is turned back off its shield on his arm, and is yours.
