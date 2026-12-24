@@ -66,7 +66,7 @@ class RSQCO_Hands : EventHandler
 		String n = w.GetClassName(); n = n.MakeLower();
 		if (n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0) return true;
 		// ANY PACK'S OWN EMPTY HAND: a weapon that uses no ammo and whose class or label ends in "hand" (Vanilla Doom VR's
-		// VDVR_FreeHand, "Free Hand"; RSQ Saber's UBQS_ForceHand). Until 2026-12-24 08:25 neither was known, and the left hand's
+		// VDVR_FreeHand, "Free Hand"; RSQ Saber's UBQS_ForceHand). Until 2026-12-24 neither was known, and the left hand's
 		// signs did nothing with either in it (seen in a launch).
 		if (w.AmmoType1 != null) return false;
 		String t = w.GetTag(); t = t.MakeLower();
