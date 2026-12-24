@@ -53,7 +53,7 @@ extend class RSQCO_Marine
 
 	bool BashOn()
 	{
-		if (!ShieldOn()) return false;
+		if (!ShieldOn() || SawAway()) return false;                     // (the disc that is thrown is not on his arm: sawthrow.zs)
 		if (cvBash == null) cvBash = CVar.FindCVar("rsqco_bash");
 		if (cvBash != null && !cvBash.GetBool()) return false;
 		if (cvSsqBash == null) cvSsqBash = CVar.FindCVar("ssq_bash");
@@ -159,6 +159,10 @@ extend class RSQCO_Marine
 		// ---- a new one?
 		if (!BashOn() || foe == null || !OnFloor() || body == null || body.shotOn) return false;
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
+		// WITH HIS UPPERCUT (upper.zs, merged 2026-12-23): what he has knocked into the air is yours, so no bash at it; and
+		// when both are due at a light monster the uppercut goes first, the bash on the blow after.
+		if (ucAir != null && ucAir == foe) return false;
+		if (UpperOn() && now >= ucNext && UcCan(foe)) return false;
 		if (!BashDue(foe) || !CheckSight(foe)) return false;
 		if (abs(DeltaAngle(aimYaw, AngleTo(foe))) > 40.0) return false;
 		baAt = foe;

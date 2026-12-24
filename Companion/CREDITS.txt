@@ -48,7 +48,8 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
       tools/mocap/bvh2moves.py into RQCMOVES.txt (where the hips, chest, head, ankles and wrists are on every tic).
       And what his free arm and his legs do: 143_20 (a throw), 143_23 (a punch), 143_24 (a kick), 02_08 and 02_07
       (sword cuts), 79_34 (a fishing cast, for a whip's crack), 141_16 (a wave), 40_10 ("wait for bus": a look
-      each way and at his wrist), 79_06 ("hand shake": his fist held out for yours).
+      each way and at his wrist), 79_06 ("hand shake": his fist held out for yours), 79_94 ("flexing": his three
+      poses for a photo), 15_13 ("boxing": his uppercut), 79_30 ("pushing a swing": the shove of his shield bash).
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
 

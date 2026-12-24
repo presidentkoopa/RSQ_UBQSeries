@@ -73,7 +73,7 @@ extend class RSQCO_Marine
 	}
 
 	// will his shield turn this one? (shield.zs: free, and the shot inside its SHIELD_TICS by then)
-	bool BatShieldHas(double away) { return ShieldOn() && level.maptime + int(away) - int(SHIELD_TICS) >= shieldNext; }
+	bool BatShieldHas(double away) { return ShieldOn() && !SawAway() && level.maptime + int(away) - int(SHIELD_TICS) >= shieldNext; }      // (a disc that is thrown turns nothing: sawthrow.zs)
 
 	// (Dodge asks) is this shot his blade's: one it is out for, or one it can take?
 	bool BatTakes(Actor mi)
