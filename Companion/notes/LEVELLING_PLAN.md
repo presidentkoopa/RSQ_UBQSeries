@@ -235,3 +235,22 @@ the actor, intArg 1 or 0). `rsqthp/handler.zs`: `AskBar` hands the actor a marke
 the player's settings (it shows when he is hurt or aimed at; a friend's has the heart; blue with Ally Colour on).
 His side: `bar.zs` asks once when he is made; cvar `rsqco_bar`, menu His Health Bar (on).
 
+## FXLAB AT A LEVEL-UP: READ 04:04, NOT CODED, WAITS FOR HIS WORD
+His word, 03:12: "lets use rsq fxlab to have fun with his model when he levels a gun or himself". READ: `lab/fx_lab/`
+has two experimental packs, RSQ FX Lab: Hits (`hits/`, pk3/RSQ_FXLab_Hits.pk3) and RSQ FX Lab: Guns (`guns/`,
+pk3/RSQ_FXLab_Guns.pk3). NEITHER CAN BE ASKED FOR ANYTHING: no Service and no network event in either
+(`hits/zscript/rsqfxh/handler.zs`, `guns/zscript`). Hits' effects are functions of its own handler that fire on what it
+sees itself (a tiered monster dying, a Boss dying, a wall splat, an explosion); Guns swaps the skins of BD22 VR
+Reloaded's guns, found by name. WHAT FITS HIS LEVEL-UP, all of it FX Lab's own art:
+- Hits: the Boss finale's loot-beam pillar and its rainbow pixel wave (`finale.zs`, `fx.zs` Wave), in his colour, at
+  his feet. NEEDS one small Service in FX Lab: Hits (a request that plays them at an actor). A change in that mod.
+- Guns: the Gold Shimmer shader on his armour for a few seconds. NEEDS gold copies of his body's skins, which FX Lab's
+  own tool makes for guns from their skins: new files made from his existing skins. HIS CALL whether that is "invented".
+Until he says: the level-up over him is RSQ Visual Rewards' LEVEL UP! and ring (coded 03:37).
+
+## HIS STATUS SCREEN: READ 04:04, NOT CODED YET
+Gun Bonsai VR's status screen (its own `menu/StatusDisplay.zsc` 15 to 35, and the series' skin `rsq/ui/menus.zs` 187,
+247, `data.zs`) is built on "the gun in hand 0 or 1" (`PerPlayerStats.GetInfoForHand`, `menuHand`) from end to end.
+That function is also what pays a hit to a hand, so it must not be made to answer with his gun. THE WAY: the screen
+gets a third source beside the two hands, his records, one page a gun. Next turn's job.
+
