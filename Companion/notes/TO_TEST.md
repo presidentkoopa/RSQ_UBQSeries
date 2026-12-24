@@ -1,3 +1,11 @@
+# THE CODE OF `companion-hunt` READ AGAINST THE ENGINE, 2026-12-24 (branch `companion-hunt-read`). NOTHING LAUNCHED, NOTHING COMPILED
+
+Changed, all still to be seen: 81 and 82 could not have begun (the test put you back on the stage every tic). You die in a duel or a hunt: it ends. He is
+posing when a duel begins: he lets go. Against you he refuses That One, Hold Fire and a pose. His heavy is put away when the monster is too near you.
+Stood against him in a duel, with a pistol he now fires.
+LEAST SURE OF: 81 (is 900 tics enough for him to come down the trail and win?) and 80 (does the baron leave him standing at 700 units).
+THE FULL SCRIPT (`console.txt`) now sets `rsqco_toys 1` and `rsqco_guns 2` itself.
+
 # OWED, 2026-12-24 11:00: LAUNCHES FOR `companion-hunt`, WHICH HOLDS EVERYTHING NOT YET ON `main`. WAITS FOR HIS WORD
 
 On it: `companion-mark-blast` (his green mark, his revive blast, RSQ Score's `revivefire.friend`), `companion-less` (shield and grenades only; any pack's own missile is
