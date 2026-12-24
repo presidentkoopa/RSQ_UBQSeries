@@ -61,6 +61,10 @@ class UBQS_SaberBase : Weapon abstract
 		return lastOk && lastTic == level.maptime - 1;
 	}
 	String TicOrder() { return lastTic == level.maptime ? "AFTER-player" : "BEFORE-player"; }	// ubqs_diag 3
+	// WHAT THE BLADE TELLS ANOTHER MOD (UBQS_SaberService "blade.*", 2026-12-24): this tic's swing as the cut reckons it, and the tip's own step
+	double tellEff;
+	Vector3 tellStep;
+	int tellTic;
 	private Array<Actor> cutWho;
 	private Array<int>   cutWhen;
 	private Array<UBQS_Light> glow;   // the blade's own lights (1-3, ubqs_lights)
@@ -1012,6 +1016,9 @@ class UBQS_SaberBase : Weapon abstract
 		// lying to you. 0 restores exactly the old behaviour.
 		cutPath = cutPath * 0.75 + speed;
 		double eff = max(speed, cutPath * clamp(0.6 /* fixed: was ubqs_cut_sustain, never a setting */, 0.0, 1.0));
+		tellEff = eff; tellTic = level.maptime;
+		tellStep = (0, 0, 0);
+		if (lastOk) tellStep = dTip;
 		// the swing's own lift on the hum. On the blade emitter this is the BASE the Doppler ride
 		// bends around; on the player it is the whole of it, as before.
 		// THE SWOOSH (owner 2026-10-31: "blade hum by speed"): the hum's pitch AND loudness ride the blade's own speed --

@@ -259,6 +259,7 @@ class RSQCO_Marine : Actor
 
 	void GoDown(Actor by)
 	{
+		SvStop();
 		DuelOver("a monster has put him down");
 		isDown = true;
 		heOn = false;                   // (he was getting you up: rescue.zs)
@@ -463,7 +464,7 @@ class RSQCO_Marine : Actor
 		body.steps = cvSteps == null || cvSteps.GetBool();
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
-		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn;      // (posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
+		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn;      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
 		body.reach = (isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
 		body.helper = heOn;
 		body.gun = Gun();
@@ -1244,6 +1245,7 @@ class RSQCO_Marine : Actor
 
 	double IdealDist(RSQCO_Gun g)
 	{
+		if (svOn) return SVD_WAIT;              // (a saber in his hand: saberduel.zs)
 		if (g.shot == RSQCO_Gun.S_MELEE) return 0;
 		if (g.shot == RSQCO_Gun.S_MISSILE) return Bursts(g) ? 420.0 : 300.0;
 		if (g.pellets >= 14) return 140.0;      // the double: Quake 3's own number
@@ -1555,7 +1557,8 @@ class RSQCO_Marine : Actor
 		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
 		DuelTick();                                             // (duel.zs)
 		if (HelpTick()) { lastPos = pos; return; }              // you are DOWN and he is on you (rescue.zs)
-		if (HuntTick()) { lastPos = pos; return; }              // hunting you, or against you (hunt.zs)
+		if (HuntTick()) { if (svOn) SvStop(); lastPos = pos; return; }              // hunting you, or against you (hunt.zs)
+		if (SvTick()) { lastPos = pos; return; }                // a duel of sabers (saberduel.zs)
 		if (!duelOn && ShoulderTick()) { lastPos = pos; return; }          // your hand is on his shoulder (shoulder.zs)
 		BatTick();                                              // his blade at a shot coming in, with RSQ Saber loaded (bat.zs)
 		Dodge();

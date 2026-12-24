@@ -106,6 +106,7 @@ extend class RSQCO_Marine
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SABER] || leader == null) return false;
 		if (cvBlade == null) cvBlade = CVar.FindCVar("rsqco_blade");
 		if (cvBlade != null && !cvBlade.GetBool()) return false;
+		if (svOn) return false;                 // (a duel of sabers: saberduel.zs has his blade)
 		return sbOut || YourSaberOut();         // (a cut that has begun is finished, whatever you do with yours)
 	}
 
@@ -255,6 +256,7 @@ extend class RSQCO_Marine
 	// Every tic, after his body is posed (marine.zs Wear): the blade in his left hand, or put out.
 	void BladePose()
 	{
+		if (svOn && body != null && body.svHas) { SvAfter(); return; }           // a duel of sabers has it (saberduel.zs)
 		int now = level.maptime;
 		if (sbOut && (!BladeMoving() || now > sbEnd || !BladeOn()))
 		{

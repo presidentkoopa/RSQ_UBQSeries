@@ -36,6 +36,7 @@ version "4.14"
 #include "zscript/rsqco/rescue.zs"    // he gets you up when you go DOWN, with RSQ SlowMo loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/duel.zs"      // 1 v 1 (extends RSQCO_Marine)
 #include "zscript/rsqco/hunt.zs"      // he hunts you, he is against you, you break up and team up (extends RSQCO_Marine; after commands.zs)
+#include "zscript/rsqco/saberduel.zs"  // ...with sabers, while you have an RSQ Saber in a hand (extends RSQCO_Marine; after blade.zs and duel.zs)
 #include "zscript/rsqco/owedmark.zs"  // the mark on the monster he owes, and his revive blast, with RSQ Score loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/loadout.zs"   // three guns: his sidearm, a main gun and a heavy you give him (extends RSQCO_Marine; after commands.zs)
 #include "zscript/rsqco/gadget.zs"    // his gadgets, with RSQ Gadgets loaded (extends RSQCO_Marine)

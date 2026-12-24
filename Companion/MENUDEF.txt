@@ -74,6 +74,10 @@ OptionMenu "RSQCO_Options"
 	Option "His Blade", "rsqco_blade", "OnOff"
 	// tip: With RSQ Saber loaded: a shot coming at him that is not a rocket is batted back at the monster that fired it. A rocket he dives from, as before. Needs His Blade, and your own saber out.
 	Option "His Blade Bats Shots", "rsqco_bat", "OnOff"
+	// tip: How good he is with a saber in a 1 v 1. The 1 v 1 is with sabers while you have an RSQ Saber in your hand.
+	Option "Saber Skill", "rsqco_saberskill", "RSQCO_Skill"
+	// tip: In a duel of sabers his blade may stay against yours when you stop it. Push him off, or draw your blade away.
+	Option "Blades Can Lock", "rsqco_saberlock", "OnOff"
 	// tip: With RSQ Whip loaded: a monster a few steps off gets the holy chain cracked at it from his left hand. It staggers and is pushed back.
 	Option "His Whip", "rsqco_whip", "OnOff"
 	// tip: With RSQ ShieldSaw loaded: every third blow at a monster that has reached him is a shove with his shield, which throws it back. Off: his boot, or a third slash of his blade. Needs His Shield.
@@ -162,6 +166,13 @@ OptionValue "RSQCO_Outfit"
 	27, "Plastic Army Man"
 	28, "Handheld"
 	29, "Hologram"
+}
+
+OptionValue "RSQCO_Skill"
+{
+	0, "Easy"
+	1, "Normal"
+	2, "Hard"
 }
 
 OptionValue "RSQCO_Guns"

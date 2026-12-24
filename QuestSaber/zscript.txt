@@ -1766,6 +1766,23 @@ class UBQS_SaberService : Service
 			}
 			return 0;
 		}
+		// FOR A DUEL OF SABERS (RSQ Companion, 2026-12-24; the owner: "yes" to RSQ Saber telling Rip where the blade is):
+		//   "blade.tells" -> 1: this RSQ Saber answers "blade.*" (GetDouble, below) and "blade.meets"
+		//   "blade.meets"  another blade has met yours, or gone into someone: the noise, sparks, flash and controller this mod gives its own
+		//                  contacts. intArg which: 0 blocked, 1 a parry, 2 both swung, 3 blades held together (ask every few tics),
+		//                  4 his blade in you, 5 yours in him. doubleArg the hand (1 the off hand). objectArg an actor standing at the place,
+		//                  whose target is the player.
+		if (request ~== "blade.tells") return 1;
+		if (request ~== "blade.meets")
+		{
+			let sp = Actor(objectArg);
+			let who = sp ? PlayerPawn(sp.target) : null;
+			if (!who || !who.player) return 0;
+			let mine = UBQS_SaberBase(doubleArg > 0.5 ? who.player.OffhandWeapon : who.player.ReadyWeapon);
+			if (!mine) return 0;
+			mine.BladeMeets(intArg, sp.pos);
+			return 1;
+		}
 		if (!(request ~== "saber.lit")) return -1;
 		let p = players[consoleplayer];
 		let pp = PlayerPawn(objectArg);
@@ -1775,6 +1792,39 @@ class UBQS_SaberService : Service
 		if (!sb) return -1;
 		if (sb.thrown) return 1;
 		return 1;
+	}
+
+	// WHERE A PLAYER'S BLADE IS (for a duel of sabers: RSQ Companion). objectArg the player's pawn; intArg the hand, 1 the off hand;
+	// doubleArg 1 the second blade of a double-bladed one, 0 the first. Map units.
+	//   "blade.len"                        how long it is; 0 no lit blade in that hand (away, thrown, not there)
+	//   "blade.x" "blade.y" "blade.z"      where it starts
+	//   "blade.dx" "blade.dy" "blade.dz"   the way it points, one long
+	//   "blade.eff"                        how hard it is being swung this tic, as the cut reckons it (ubqs_swing_cut is where a cut begins)
+	//   "blade.vx" "blade.vy" "blade.vz"   its tip's own step this tic, walking and turning taken out (of the first blade; the second goes the other way)
+	override double GetDouble(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		let who = PlayerPawn(objectArg);
+		if (!who || !who.player) return 0;
+		let sb = UBQS_SaberBase(intArg == 1 ? who.player.OffhandWeapon : who.player.ReadyWeapon);
+		if (!sb || !sb.Lit()) return 0;
+		bool second = doubleArg > 0.5;
+		if (second && !sb.back) return 0;
+		if (request ~== "blade.len") return sb.BladeLen();
+		if (request ~== "blade.eff") return sb.tellTic >= level.maptime - 1 ? sb.tellEff : 0;
+		if (request ~== "blade.vx") return sb.tellTic >= level.maptime - 1 ? sb.tellStep.x : 0;
+		if (request ~== "blade.vy") return sb.tellTic >= level.maptime - 1 ? sb.tellStep.y : 0;
+		if (request ~== "blade.vz") return sb.tellTic >= level.maptime - 1 ? sb.tellStep.z : 0;
+		Vector3 d = sb.BladeDir();
+		if (second) d = -d;
+		if (request ~== "blade.dx") return d.x;
+		if (request ~== "blade.dy") return d.y;
+		if (request ~== "blade.dz") return d.z;
+		Vector3 b = sb.BladeBase();
+		if (second) b = sb.Pommel();
+		if (request ~== "blade.x") return b.x;
+		if (request ~== "blade.y") return b.y;
+		if (request ~== "blade.z") return b.z;
+		return 0;
 	}
 }
 

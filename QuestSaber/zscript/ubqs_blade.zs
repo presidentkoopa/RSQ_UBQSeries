@@ -609,6 +609,9 @@ extend class UBQS_SaberBase
 		// a shot this blade let through earlier this tic is past you: any other hit is a hit again
 		if (passive) UBQS_PassThru.End(inflictor);
 		if (!passive || damage <= 0 || !owner) return;
+		// RSQ COMPANION'S SABER DUEL (2026-12-24, the owner's yes): his cut has already been tried against this blade where both blades really
+		// were ("blade.*" below), so it is not tried again here by the line between your middle and his
+		if (damageType == 'SaberDuel') return;
 		// THE CROSS GUARD (your two blades crossed in front of you, an X or a +): NOTHING from in front gets
 		// through -- shots, bolts, claws, blasts. From behind, it does not help.
 		if (Guarding())
@@ -801,6 +804,43 @@ extend class UBQS_SaberBase
 		b.vel = d * (b.Speed * pg);
 		b.angle = VectorAngle(d.x, d.y);
 		b.pitch = -asin(clamp(d.z, -1.0, 1.0));
+	}
+
+	// ANOTHER BLADE HAS MET THIS ONE (UBQS_SaberService "blade.meets", for RSQ Companion's saber duel, 2026-12-24). Every number is one this
+	// mod already uses for its own contacts: the block and the parry are BlockFx's above, "both swung" is the cross guard's, his blade
+	// in you and yours in him are the cut's.
+	void BladeMeets(int kind, Vector3 at)
+	{
+		if (!owner) return;
+		if (kind == 0 || kind == 1)
+		{
+			bool parry = kind == 1;
+			UBQS_Ping.At(owner, at, UBQS_Font.Clash(), 1.0, parry ? 1.25 : 1.0);
+			if (parry) Rumble(0.9, KNOCK_TICS, true); else Rumble(0.8, 3);
+			UBQS_Data.Sparks(at, (0, 0, 1), RgbNow(), parry ? 20 : 10);
+			FlashAt(at, parry ? 128 : 64, 4);
+			if (parry) UBQS_ClashFlash.Burst(at, 0.9);
+		}
+		else if (kind == 2)
+		{
+			UBQS_Ping.At(owner, at, UBQS_Font.Clash(), 1.0);
+			Rumble(1.2, 4);
+			UBQS_ClashFlash.Burst(at, 0.8);
+			UBQS_Data.Sparks(at, (0, 0, 1), 0xFFFFFF, 8);
+			FlashAt(at, 80, 3);
+		}
+		else if (kind == 3)
+		{
+			Rumble(0.5, 3);
+			UBQS_Data.Sparks(at, (0, 0, 1), RgbNow(), 3);
+			FlashAt(at, 48, 3);
+		}
+		else
+		{
+			UBQS_Ping.At(owner, at, "ubqs/hit", 1.0);
+			Rumble(0.9, 4);
+			FlashAt(at, 56, 3);
+		}
 	}
 
 	// ---- A SHOT STOPPED AT THE MUZZLE, not in your chest ----------------------------------------
