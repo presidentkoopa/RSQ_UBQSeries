@@ -24,6 +24,7 @@ class TFLV_Upgrade_FragmentationShots : TFLV_Upgrade_BaseUpgrade {
     let boom = TFLV_Upgrade_FragmentationShots_Boom(shot.Spawn("TFLV_Upgrade_FragmentationShots_Boom", shot.pos));
     boom.weaponspecial = Priority();
     boom.target = pawn;
+    TFLV_PerPlayerStats.RsqFriendMade(pawn, boom);   // RSQ: a friend's gun set it off: it pays that gun
     boom.tracer = target; // So that it knows which enemy to ignore
     boom.level = level;
     boom.damage = ceil(damage * 0.2);
@@ -69,6 +70,7 @@ class TFLV_Upgrade_FragmentationShots_Boom : Actor {
           CMF_AIMDIRECTION|CMF_TRACKOWNER,
           random[TFLV_Upgrade_RNG_FragAngle](-1.0,1.0)));
       aux.target = self.target;
+      TFLV_PerPlayerStats.RsqFriendMade(self.target, aux, self);   // RSQ: a friend's gun set it off: it pays that gun
       aux.tracer = self.tracer;
       aux.customdamage = self.damage;
       aux.bTHRUACTORS = false;

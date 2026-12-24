@@ -798,6 +798,23 @@ class TFLV_PerPlayerStats : Object play {
     return null;
   }
 
+  // RSQ (a friend's gun): what an upgrade puts in the map (a blast, a grenade, a fragment) names the PLAYER, because the
+  // upgrades' code wants a PlayerPawn, so its XP went to the gun in the player's hand. Called where one is made: when the
+  // gun being paid is a friend's, the thing is written down as that gun's. `from`: it was thrown by such a thing.
+  // With no friend's gun in the game: one test.
+  bool rsqAnyFriend;
+  static void RsqFriendMade(Actor player, Actor made, Actor from = null) {
+    if (!made || !player || !player.player) return;
+    let st = GetStatsFor(player);
+    if (!st || !st.rsqAnyFriend) return;
+    TFLV_WeaponInfo info = st.creditingInfo;
+    if (from) {
+      let p = st.FindProvenance(from);
+      info = p ? p.Dominant() : null;
+    }
+    if (info && info.rsqFriend) st.RegisterProvenance(made, info, 1.0);
+  }
+
   TFLV_VR_Provenance RegisterProvenance(Actor cause, TFLV_WeaponInfo info, double weight = 1.0, int typeHint = -1) {
     if (!cause || !info) return null;
     let p = FindProvenance(cause);
@@ -1011,7 +1028,7 @@ class TFLV_PerPlayerStats : Object play {
     }
     let info = new("TFLV_WeaponInfo");
     info.stats = self;
-    info.rsqFriend = true;
+    info.rsqFriend = true;    rsqAnyFriend = true;
     info.rsqFriendName = who != "" ? who : "Friend";
     info.Init(wpn);
     weapons.push(info);
@@ -1665,7 +1682,13 @@ class TFLV_PerPlayerStats : Object play {
     // combo on the same gun silently lost its burn credit.
     let prevCrediting = creditingInfo;
     creditingInfo = info;
-    info.upgrades.OnDamageDealt(owner, shot, target, damage);
+    // RSQ (a friend's gun; seen in the pictures of 2026-12-24 07:25: HE Shots blew up at HIS feet): a player's bullet has a
+    // puff, and the upgrades put their blast where "the shot" is. A friend's bullet names the friend himself. A stand-in
+    // for the puff is put on the side of the monster that faces him.
+    Actor seen = shot;
+    if (info.rsqFriend && info.wpn && shot && shot == info.wpn.master && target && info.upgrades.upgrades.Size() > 0)
+      seen = RSQGB_FriendPuff.On(shot, target);
+    info.upgrades.OnDamageDealt(owner, seen, target, damage);
     creditingInfo = prevCrediting;
 
     // (not from a hitbox's pass-on: its shot may be the hitbox, which says nothing about the gun)
@@ -1719,7 +1742,10 @@ class TFLV_PerPlayerStats : Object play {
     // alternative is clearing it, which hands the next score award back to the
     // main hand -- the very thing this field exists to stop.
     lastKillInfo = info;
+    let prevKill = creditingInfo;                        // RSQ (a friend's gun): what this kill sets off is his gun's
+    if (info.rsqFriend) creditingInfo = info;            // (RsqFriendMade; for the player's own guns: as before)
     info.upgrades.OnKill(PlayerPawn(owner), shot, target);
+    creditingInfo = prevKill;
   }
 
   void OnPickup(Inventory item) {
