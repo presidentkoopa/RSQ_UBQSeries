@@ -6,9 +6,10 @@
 // colour is the room's: the line round the walls, the one instruction over its head (Visual Rewards' held word, three
 // words or so), Glow In The Dark's lean, flare and tierMobs. The room's way out is shut by a LOCK that only the class's
 // move opens, so nothing here has to judge the player: the door opens because the move was made.
+//   20 YOUR BODY       Cyan     the first room: a mirror, and what RSQ Avatar gives you (look down, reset, hands, touch, the finger, the kick)
 //    0 THE DOOR        Common   a door with no switch: a hand lifts it (RSQ Melee's Lift Doors), Use opens it
 //    1 THE WHEEL       FireBlu  you came in with fists only; your guns are on the Wheel: open it and take one
-//      HOLSTERS         Brown    Tactical Rig's mirror stands up; holster with the main hand, draw with the off hand
+//      HOLSTERS         Brown    your mirror figure stands up; holster with the main hand, draw with the off hand
 //    2 GUNS            Purple   the lock takes eight hits and the gun is left four rounds: a reload on the way
 //    3 TWO HANDS       FireBlu  two locks, each must be hit with a different gun (a holster, or the Wheel)
 //      HANDS           Gray     punch the teacher three times (RSQ Melee names each blow): the door opens
@@ -50,7 +51,7 @@
 class RSQCT_Classes : EventHandler
 {
 	const MAPNAME = "RSQCLASS";
-	const NR = 20;
+	const NR = 21;
 	const TAG_ROOM = 100;
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
@@ -61,33 +62,33 @@ class RSQCT_Classes : EventHandler
 	const C_GOOD = 0x40FF60;
 	const GUN_HITS = 8;              // GUNS: hits the lock takes
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
-	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE, R_LIGHT };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
+	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE, R_LIGHT, R_BODY };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
 
 	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "HADOUKEN", "SHIELDSAW", "SABER",
-		"REACH", "GRENADES", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE", "FLASHLIGHT AND FLARE" };
-	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13, 13 };
+		"REACH", "GRENADES", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE", "FLASHLIGHT AND FLARE", "YOUR BODY" };
+	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13, 13, 5 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
-		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF, 0xFFFFFF };
+		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF, 0xFFFFFF, 0x40FFFF };
 	static const String BODY[] = { "ZombieMan", "DoomImp", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
-		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp", "DoomImp" };
+		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "ZombieMan" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
-		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp", "Imp" };
+		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp", "Imp", "RifleZombie" };
 	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
 		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "PIN, THEN THROW", "HOOK ME, THEN KICK",
-		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME", "TAKE THE FLASHLIGHT" };
+		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME", "TAKE THE FLASHLIGHT", "LOOK DOWN" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
-		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService", "RSQFF_Handler" };
+		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService", "RSQFF_Handler", "RSQAV_Handler" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 3, 5, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 6, 6, 4, 4 };
+	static const int NSTEP[] = { 2, 4, 3, 5, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 6, 6, 4, 4, 6 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
 	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
 	// tested": SHIELDSAW's sixth step, bit 5, and GRAPPLE's first two, the kick and the chain, are asked for the door as the rest are)
-	static const int XTRA[] = { 0, 0, 4, 28, 0, 0, 2, 39, 6, 8, 12, 7, 4, 0, 0, 0, 0, 0, 0, 7 };
+	static const int XTRA[] = { 0, 0, 4, 28, 0, 0, 2, 39, 6, 8, 12, 7, 4, 0, 0, 0, 0, 0, 0, 7, 0 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -173,7 +174,7 @@ class RSQCT_Classes : EventHandler
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms Tactical Rig's copy of
 	// you stands on the room's pad (the map's spot +7) from the moment you come in until the room is done, and the ghost
 	// hand plays the room's move over and over ("" no figure). HOLSTERS: the holster, then the off hand's draw.
-	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "", "flare" };
+	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "", "flare", "" };
 
 	bool active, started, bd, leaving;
 	int godSet, notSet, jumpAt;
@@ -688,7 +689,7 @@ class RSQCT_Classes : EventHandler
 
 	// THE MAP'S ORDER (HOLSTERS before THE WHEEL, owner 2026-12-15 02:58: "we need to learn holstering before the wheel has
 	// us assign a weapon to a holster"; HEADLOCK after HANDS, THE FORCE after SABER, SMOKE BREAK last)
-	static const int MAPORDER[] = { R_DOOR, R_FIT, R_WHEEL, R_GUNS, R_TWO, R_HANDS, R_HOLD, R_BACK, R_SHIELD, R_SABER, R_FORCE, R_REACH, R_FIRE, R_LIGHT, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_SMOKE };
+	static const int MAPORDER[] = { R_BODY, R_DOOR, R_FIT, R_WHEEL, R_GUNS, R_TWO, R_HANDS, R_HOLD, R_BACK, R_SHIELD, R_SABER, R_FORCE, R_REACH, R_FIRE, R_LIGHT, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_SMOKE };
 	int NextRoom(int k)
 	{
 		for (int i = 0; i + 1 < NR; i++) if (MAPORDER[i] == k) return MAPORDER[i + 1];
@@ -725,6 +726,7 @@ class RSQCT_Classes : EventHandler
 			}
 			if ((stepsDone[R_TWO] & 7) == 7) OpenRoom(R_TWO);
 		}
+		else if (cur == R_BODY) BodyTick(mo);
 		else if (cur == R_DOOR) { DoorLock(); ButtonTick(mo); }
 		else if (cur == R_WHEEL) WheelTick(mo);
 		else if (cur == R_FIT) { FitExtra(mo); FitTick(mo); FitMirror(mo); }
@@ -877,6 +879,7 @@ class RSQCT_Classes : EventHandler
 			FistsOnly(mo, true);
 			Log(String.Format("room %d %s: kit reset (%d holsters cleared)", k, NAMES[k], had));
 		}
+		if (k == R_BODY) { FistsOnly(mo, true); bodyPose = 0; chestFor = 0; lookFor = 0; layFor = 0; bodyRude = 0; }
 		// THE WHEEL: the guns are on the Wheel, your hands start as fists
 		if (k == R_WHEEL) { GunKit(mo); FistsUp(mo); wheelTic = -1; }
 		// (HOLSTERS asked for a grenade until 2026-12-15 08:02, owner: "remove the first grenade grab prompt from the holster
@@ -1883,6 +1886,68 @@ class RSQCT_Classes : EventHandler
 		if (pose && (mo.AttackPos - mo.OffhandPos).Length() > 0.30 * upm) pose = false;
 		if (pose) { if (++chestFor >= 14) Extra(R_FIT, 2, "CENTERED"); }
 		else chestFor = 0;
+	}
+
+	// ---- YOUR BODY, the first room (owner 2026-12-24 16:51: "you need a room of your own it has to be the first fuckin room"): what RSQ Avatar gives you, in front of a mirror.
+	// The avatar says what the body does (its RSQAV_BodyService). The steps come in any order; the zombie's words are the first one still to do.
+	int bodyPose, lookFor, layFor, bodyRude;
+	bool OnChest(PlayerPawn mo)
+	{
+		let p = mo.player;
+		if (!mo.OverrideAttackPosDir || (p.cmd.buttons & (BT_ATTACK | BT_ALTATTACK | BT_USE | BT_OFFHANDATTACK))) return false;
+		let uc = CVar.FindCVar("vr_vunits_per_meter");
+		double upm = uc && uc.GetFloat() >= 8 ? uc.GetFloat() : 34.0;
+		for (int h = 0; h < 2; h++)
+		{
+			Vector3 hp = h == 0 ? mo.AttackPos : mo.OffhandPos;
+			double dz = p.viewz - hp.z;
+			if ((hp.xy - mo.pos.xy).Length() > 0.32 * upm || dz < 0.10 * upm || dz > 0.50 * upm) return false;
+		}
+		return (mo.AttackPos - mo.OffhandPos).Length() <= 0.30 * upm;
+	}
+	void BodyDone(int step, String word)
+	{
+		if (stepsDone[R_BODY] & (1 << step)) return;
+		Step(R_BODY, step);
+		React(teacher[R_BODY], word, C_GOOD);
+		static const String NEXT[] = { "LOOK DOWN", "HANDS ON YOUR CHEST", "GRIP, TRIGGER, BOTH", "TOUCH THE MIRROR", "GIVE ME THE FINGER", "KICK" };
+		for (int b = 0; b < 6; b++) if (!(stepsDone[R_BODY] & (1 << b))) { Say(R_BODY, NEXT[b]); return; }
+		OpenRoom(R_BODY);
+	}
+	void BodyTick(PlayerPawn mo)
+	{
+		let sv = Svc("RSQAV_BodyService");
+		if (!sv)
+		{
+			// an avatar from before 2026-12-24, inside a weapon set: it has the body and cannot say what its hands do. What this room can see by itself is still asked
+			for (int b = 2; b < 5; b++) if (!(stepsDone[R_BODY] & (1 << b))) Step(R_BODY, b);
+			lookFor = mo.pitch > 40 ? lookFor + 1 : 0;
+			if (lookFor >= 12) BodyDone(0, "THAT IS YOU");
+			if (OnChest(mo)) { if (++chestFor == 18 && !(stepsDone[R_BODY] & 2)) { EventHandler.SendNetworkEvent("rsqtr_recenter"); BodyDone(1, "IT FITS"); } }
+			else chestFor = 0;
+			if (mo.player.cmd.buttons & BT_ZOOM) BodyDone(5, "OW!");
+			return;
+		}
+		lookFor = sv.GetInt("look") > 40 ? lookFor + 1 : 0;
+		if (lookFor >= 12) BodyDone(0, "THAT IS YOU");
+		// both hands on the chest: the whole body is put right, as its Reset Avatar button does (the event is that button's own)
+		if (OnChest(mo) && sv.GetInt("look") < 25) { if (++chestFor == 18 && !(stepsDone[R_BODY] & 2)) { EventHandler.SendNetworkEvent("rsqtr_recenter"); BodyDone(1, "IT FITS"); } }
+		else chestFor = 0;
+		bool lies = false;
+		for (int h = 0; h < 2; h++)
+		{
+			int b = sv.GetInt("hand", "", h);
+			if (b & 1) { if ((b & 6) == 2) bodyPose |= 1; else if ((b & 6) == 4) bodyPose |= 2; else if ((b & 6) == 6) bodyPose |= 4; }
+			if (sv.GetInt("sign", "", h) == 8) BodyDone(4, "RUDE!");
+			// on the wall, not on his own chest: the hand is an arm's length out
+			Vector3 at = h ? mo.OffhandPos : mo.AttackPos;
+			if (sv.GetInt("touch", "", h) && (at.xy - mo.pos.xy).Length() > 12) lies = true;
+		}
+		if (bodyPose == 7) BodyDone(2, "GOOD HANDS");
+		layFor = lies ? layFor + 1 : 0;
+		if (layFor >= 6) BodyDone(3, "COLD GLASS");
+		// (with Brutal Doom loaded the kick is its own, on the same button)
+		if (sv.GetInt("kick") || (There("KickAttack") && (mo.player.cmd.buttons & BT_ZOOM))) BodyDone(5, "OW!");
 	}
 
 	// ---- THE FORCE (QuestSaber; UBQS_SaberService "gripped" 1 while a grip holds it, "pulled" tics since a Pull took it).
