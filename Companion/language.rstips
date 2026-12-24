@@ -3,6 +3,7 @@
 [enu default]
 
 RSTIP_RSQCO_Options__ACCENT = "8C96FF";
+RSTIP_RSQCO_Options__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Options_Companion = "Rip Van Tear, a second marine, follows you through the map. Off: he is not there.";
 RSTIP_RSQCO_Options_Companion_D = "On";
 RSTIP_RSQCO_Options_Companion_V = "1";
@@ -164,6 +165,7 @@ RSTIP_RSQCO_Options_TestandDebug = "Rows for testing.";
 RSTIP_RSQCO_Options_ResetAll = "Puts every RSQ Companion setting back to its default.";
 
 RSTIP_RSQCO_Test__ACCENT = "8C96FF";
+RSTIP_RSQCO_Test__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Test_ConsoleLog = "Writes what he does to the console.";
 RSTIP_RSQCO_Test_ConsoleLog_D = "Off";
 RSTIP_RSQCO_Test_ConsoleLog_V = "0";
@@ -171,4 +173,5 @@ RSTIP_RSQCO_Test_ConsoleLog_V = "0";
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
 RSTIP_RSQ_RSOptions_RSQCompanion = "Rip Van Tear, a second marine who goes through the map with you, in RSQ Avatar's body.";
 RSTIP_RSQ_RSOptions_RSQCompanion_A = "8C96FF";
+RSTIP_RSQ_RSOptions_RSQCompanion_I = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";
