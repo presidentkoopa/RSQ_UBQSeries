@@ -823,7 +823,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 		Put("RSQAS_PropPool", (PLX, PLY, 0));
 		Put("RSQAS_PropPoolLamp", (PLX, PLY, 0));
 		Put("RSQAS_PropCueRack", (PLX + RACKX, PLY + RACKY, 0), 180);         // (it faces +y at angle 0, as the booths and couches do)
-		Block(PLX - 16.6, PLY, 22.8, 24); Block(PLX + 16.6, PLY, 22.8, 24);
+		for (int i = -3; i <= 3; i += 2) Block(PLX + i * 5.5, PLY, 6.8, 26);          // (over 24, or he steps up on it; as small as that, so he reaches the cue ball)
 		for (int i = 0; i < 16; i++)
 		{
 			String nm = String.Format("RSQAS_PropBall%d", i);

@@ -11,6 +11,12 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **You go DOWN and he comes for you.** While he is on you DEATH IN stands still and the bar fills twice as fast as it drains; he takes half damage.
   If he goes DOWN too he shoots from his knee, and one of you must kill his target.
 - **1 v 1.** A new order. He walks off, then fights you. Real damage both ways, or none (options). Lose and you go DOWN, and he gets you up.
+## 2026-12-24 RSQ Arcade Systems: the whole mod run from start to finish, and what that found (run on the rig, not worn)
+
+- Air hockey, pool and the kiosk can be reached: their own tables kept you too far off.
+- The ranking and the staff roll come up in front of you.
+- The sky, the storm and the burning city outside the lounge are clear.
+- THANKS FOR PLAYING! hangs in the middle of the turquoise hall, whole.
 
 ## 2026-12-24 RSQ Companion and Gun Bonsai VR: his status screen (run on the rig, not worn)
 

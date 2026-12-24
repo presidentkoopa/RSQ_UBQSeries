@@ -1,0 +1,2 @@
+// TEST ONLY, never ships
+GameInfo { AddEventHandlers = "RSQASX_Hand", "RSQASX_Test" }

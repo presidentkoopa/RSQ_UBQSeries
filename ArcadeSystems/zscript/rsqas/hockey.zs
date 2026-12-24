@@ -174,7 +174,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 		table = Put("RSQAS_PropHockey", (HKX, HKY, 0));
 		puck = Put("RSQAS_PropPuck", (HKX, HKY, HKZ));
 		mal[0] = Put("RSQAS_PropMallet", (HKX, HKY, HKZ)); mal[1] = Put("RSQAS_PropMallet2", (HKX, HKY, HKZ));
-		for (int i = -1; i <= 1; i++) Block(HKX, HKY + i * 20.5, 26, 26);
+		for (int i = -3; i <= 3; i += 2) Block(HKX, HKY + i * 6.7, 11, 26);          // (smaller than the table: he stands at the rail, his hands over the ice. The old ones left the paddle 0.82 m away: run of 2026-12-24)
 		Write((HKX, HKY + 3.6, 0), 90); north = page;                           // the scorer's windows, over the middle, on both its faces
 		Write((HKX, HKY - 3.6, 0), 270); south = page;
 		buzz = null; humVol = slideVol = 0;

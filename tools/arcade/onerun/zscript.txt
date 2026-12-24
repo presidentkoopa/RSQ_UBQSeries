@@ -1,0 +1,616 @@
+version "4.14"
+// TEST ONLY, never ships. RSQ ARCADE SYSTEMS, ALL OF IT IN ONE LAUNCH (owner 2026-12-24 09:01: "write a script to test everything you need to in as few runs as possible"). run.sh starts it.
+// From the title: the board check, GAME START and its pages, the break room, every game played with made up hands (run.sh puts one line into the test copy of toys.zs ToyHands.Read for them: a hand's
+// place, way and grip, exact every tic however slowly the picture is drawn), every look of the window, a whole board of five maps with a fall, a continue and the hallway fight, the next board, the
+// turquoise hall, tally, ranking, staff roll, then a second route to GAME OVER, then a save loaded.
+// Every check is a line "X PASS name: what" or "X FAIL name: what"; "X SHOT name" asks watch.py for a picture; "X END" is the end. A check that hangs fails by its own clock and the next begins.
+class RSQASX_Test : StaticEventHandler
+{
+	const M = 34.0;                         // units a metre
+	int T, s, c, good, bad;                 // which check, its step, tics in the step
+	int stage, sinceMap; bool started, route2, loaded, fell2;
+	Vector3 a1, b1; double d1; int n1, n2, n3; String s1;
+	Array<String> firstMaps;
+	ui int uT, uS, seen; ui bool uDone, uLoad; ui double msMost;
+
+	override void OnRegister() { SetOrder(-40); }
+
+	static RSQASX_Hand Hnd() { return RSQASX_Hand(StaticEventHandler.Find("RSQASX_Hand")); }
+	static RSQAS_Handler Room() { return RSQAS_Handler(EventHandler.Find("RSQAS_Handler")); }
+	static RSQAS_Toys Toys() { return RSQAS_Toys(EventHandler.Find("RSQAS_Toys")); }
+	static RSQAS_Toy Toy(Name n) { let r = Toys(); if (!r) return null; for (int i = 0; i < r.toys.Size(); i++) if (r.toys[i].GetClassName() == n) return r.toys[i]; return null; }
+	static Service Serv(Name n) { let it = ServiceIterator.Find(n); Service v; while (v = it.Next()) if (v.GetClassName() == n) return v; return null; }
+	static PlayerPawn Me() { return players[consoleplayer].mo; }
+	static int Gold() { let b = Serv('RS_ScoreService'); return b ? b.GetInt("gold", "", 0, 0, Me()) : -1; }
+	void Chk(String name, bool ok, String what = "") { if (ok) good++; else bad++; Console.Printf("X %s %s: %s", ok ? "PASS" : "FAIL", name, what); }
+	void Shot(String name) { Console.Printf("X SHOT %s", name); }
+	void To(int st) { s = st; c = 0; }
+	void Next() { T++; s = 0; c = 0; let h = Hnd(); h.g[0] = h.g[1] = false; h.at[0] = h.at[1] = (Me() ? Me().pos : (0, 0, 0)) + (0, 0, 200); }
+	// the hand's palm at a place, pointing a way
+	void Palm(int i, Vector3 at, double ang, double pit = 0, bool grip = false)
+	{
+		let h = Hnd();
+		Vector3 w = (cos(ang) * cos(pit), sin(ang) * cos(pit), -sin(pit));
+		h.on = true; h.at[i] = at - w * 1.5; h.a[i] = ang; h.p[i] = pit; h.r[i] = 0; h.g[i] = grip;
+	}
+	// he walks up to a thing, from whichever side lets him nearest with it in sight; how far his head's axis is from it then, in metres
+	double Walk(Vector3 to, double unused = 0, double unused2 = 0)
+	{
+		let mo = Me();
+		let mark = Actor.Spawn("MapSpot", to, NO_REPLACE);
+		double best = 9999, at = 0;
+		mo.SetZ(0);
+		for (int k = 0; k < 24; k++)
+		{
+			Vector2 v = (cos(k * 15), sin(k * 15));
+			for (double d = 12; d < 120 && d < best; d += 1)
+			{
+				Vector2 q = to.xy + v * d;
+				if (!level.IsPointInLevel((q, 8)) || abs(level.PointInSector(q).floorplane.ZatPoint(q)) > 5 || !mo.CheckPosition(q)) continue;
+				mo.SetOrigin((q, 0), false);
+				if (mark && mark.CheckSight(mo, SF_IGNOREVISIBILITY)) { best = d; at = k * 15; }
+				break;
+			}
+		}
+		if (mark) mark.Destroy();
+		Vector2 q = to.xy + (cos(at), sin(at)) * min(best, 120);
+		Stand(q.x, q.y, at + 180);
+		return best / M;
+	}
+	void Stand(double x, double y, double ang) { let mo = Me(); mo.SetOrigin((x, y, mo.pos.z), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0); Face(ang); }
+	// THE WAY HE LOOKS is the rig's headset, which no script may set: the console line of run.sh reads x_hmd into it every 15 tics. Turned till he faces it; the checks wait meanwhile
+	double wantA, yaw0, errWas; int wantN, busyT, tryT, sg;
+	void Face(double a) { if (wantN && abs(Actor.DeltaAngle(a, wantA)) < 0.5) return; wantA = a; wantN++; busyT = 260; tryT = 40; errWas = 999; }
+	void Turning(PlayerPawn mo)
+	{
+		if (busyT <= 0) return;
+		busyT--;
+		if (sg == 0) sg = 1;
+		if (++tryT < 40) return;
+		double e = Actor.DeltaAngle(mo.angle, wantA);
+		if (abs(e) < 3 || busyT < 41) { busyT = 0; return; }
+		if (errWas < 900 && abs(e) > abs(errWas) + 2) sg = -sg;
+		errWas = e; tryT = 0;
+		yaw0 += e * sg;
+		let v = CVar.FindCVar("x_hmd");
+		if (v) v.SetString(String.Format("0 1.6 0 0 %.1f 0", yaw0));
+	}
+	void Free(RSQAS_Toy t) { if (t) { t.shut = t.taken = false; } }
+	bool Late(int most, String name, String what = "") { if (c <= most) return false; Chk(name, false, String.Format("nothing after %d s, step %d. %s", most / 35, s, what)); Next(); return true; }
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		sinceMap = 0;
+		if (T == 40) { s = 0; c = 0; }
+		int n = 0; let it = ThinkerIterator.Create("Actor"); Actor a; while (a = Actor(it.Next())) if (a.bIsMonster) n++;
+		Console.Printf("X MAP %s \"%s\" monsters %d save %d", level.MapName, level.LevelName, n, e.IsSaveGame);
+		if (e.IsSaveGame) { loaded = true; T = T == 92 ? 93 : 90; s = 0; c = 0; }
+		if (fell2 && T < 89 && level.MapName ~== "TITLEMAP") { Chk("GAME OVER, and the title", true, ""); T = 89; }
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (e.Name ~== "x_go") level.ChangeLevel("RSQAR00", 0, CHANGELEVEL_NOINTERMISSION);
+		if (e.Name ~== "x_say") Chk(e.Args[0] == 0 ? "title board check" : e.Args[0] == 1 ? "game start pages" : "title again", e.Args[1] != 0, String.Format("%d", e.Args[2]));
+	}
+
+	// ---- THE TITLE, in the menus' own time
+	override void UiTick()
+	{
+		if (gamestate == GS_LEVEL) { if (uS >= 11) uDone = true; if (uDone) uS = 40; uLoad = false; uT = 0; return; }
+		if (gamestate != GS_TITLELEVEL) { uT = 0; return; }
+		uT++;
+		let se = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
+		let mn = Menu.GetCurrentMenu();
+		if (!uDone)
+		{
+			if (se && se.check)
+			{
+				let k = se.check;
+				if (uS == 0) { uS = 1; seen = gametic; Console.Printf("X board check begins: %d maps in %d files, music on %d", k.mName.Size(), k.fName.Size(), se.song); }
+				if (uS == 1 && k.at > k.mName.Size() / 2) { uS = 2; Console.Printf("X SHOT board_check_half"); }
+				if (uS == 2 && k.full && k.clock > k.full + 20) { uS = 3; Console.Printf("X SHOT board_check_full"); Console.Printf("X board check: %d maps, %d hostiles, %d hp, %d heavy, %d secret exits, sorts %d %d %d %d %d, %d tics", k.at, k.foes, k.hp, k.heavy, k.secret1, k.sort[0], k.sort[1], k.sort[2], k.sort[3], k.sort[4], k.full); EventHandler.SendNetworkEvent("x_say", 0, k.at == k.mName.Size() && k.foes > 0, k.at); }
+			}
+			let main1 = RSQAS_MainMenu(mn);
+			if (se && se.booted && main1 && mn.GetClassName() == 'RSQAS_MainMenu')
+			{
+				if (uS < 10) { uS = 10; uT = 0; }
+				if (uS == 10 && uT == 60) Console.Printf("X SHOT title");
+				if (uS == 10 && uT == 130) { uS = 11; uT = 0; mn.MenuEvent(Menu.MKEY_Enter, true); }
+			}
+			let pg = RSQAS_ListPage(mn);
+			if (uS >= 11 && pg)
+			{
+				if (uT == 40) Console.Printf("X SHOT page_%s", mn.GetClassName());
+				if (uT == 90)
+				{
+					String all = ""; for (int i = 0; i < pg.label.Size(); i++) all = all .. pg.label[i] .. " / ";
+					Console.Printf("X page %s: %s", mn.GetClassName(), all);
+					for (int i = 0; i < pg.label.Size(); i++) if (pg.label[i].IndexOf("ARCADE ROUTE") >= 0) pg.sel = i;
+				}
+				if (uT == 96) { uT = 0; uS++; mn.MenuEvent(Menu.MKEY_Enter, true); }
+			}
+			if (uS >= 11 && uT > 400) { uDone = true; EventHandler.SendNetworkEvent("x_say", 1, 0, uS); EventHandler.SendNetworkEvent("x_go"); }
+			return;
+		}
+		if (uLoad)
+		{
+			let lm = Menu.GetCurrentMenu();
+			if (uT == 60 && lm) Console.Printf("X SHOT load_page");
+			if (uT == 120 && lm) { Console.Printf("X load page is %s", lm.GetClassName()); lm.MenuEvent(Menu.MKEY_Enter, true); }
+			if (uT == 1200) { Console.Printf("X FAIL a save loaded: still on the title"); Console.Printf("X DONE %d passed, %d failed", good, bad + 1); Console.Printf("X END"); }
+			return;
+		}
+		if (uS < 50 && uT == 100) { uS = 50; EventHandler.SendNetworkEvent("x_say", 2, 1, 1); Console.Printf("X SHOT title_again"); }
+		if (uS == 50 && uT == 200) { uS = 51; if (T >= 89) { uLoad = true; Menu.SetMenu('LoadGameMenu'); Console.Printf("X loads the save"); uS = 60; uT = 0; } else { uDone = false; uS = 10; uT = 100; } }
+	}
+
+	// ---- THE GAME
+	override void WorldTick()
+	{
+		sinceMap++; c++;
+		if (Me()) Turning(Me());
+		if (busyT > 0 && level.MapName.Left(5) ~== "RSQAR" && T < 18 && T != 0) { c--; return; }
+		let mo = Me();
+		if (!mo || gamestate != GS_LEVEL) return;
+		if (level.MapName ~== "TITLEMAP") return;
+		if (T == 98) { Finito(); T = 99; return; }
+		if (T == 99) return;
+		if (!started) { started = true; Chk("the route room by the menus", level.MapName.Left(5) ~== "RSQAR", level.MapName); let am = CVar.FindCVar("rsqas_ambush"); if (am) am.SetInt(0); }
+		if (level.MapName.Left(5) ~== "RSQAR") { InRoom(mo); return; }
+		if (level.MapName ~== RSQAS_Ambush.MAP) { Hallway(mo); return; }
+		OnMap(mo);
+	}
+
+	void InRoom(PlayerPawn mo)
+	{
+		let h = Room(); let ty = Toys();
+		if (!h || !ty) return;
+		if (sinceMap == 3) mo.bInvulnerable = true;
+		if (sinceMap < 6) return;
+		if (!h.run || !h.run.valid || h.building || !ty.up) { if (c == 35 * 40) { Chk("room is laid", false, String.Format("building %d, toys %d", h.building, ty.up)); } if (T < 40) return; if (!h.run) return; }
+		switch (T)
+		{
+		case 0:
+			if (c < 60) return;
+			for (int i = 0; i < RSQAS_Run.COUNT; i++) firstMaps.Push(h.run.maps[i]);
+			Chk("board of 15", h.run.maps.Size() >= RSQAS_Run.COUNT, String.Format("seed %d, %s .. %s", h.run.seed, h.run.maps[0], h.run.maps[14]));
+			Chk("all machines laid", ty.toys.Size() >= 30, String.Format("%d", ty.toys.Size()));
+			{ let b = Serv('RS_ScoreService'); if (b) b.GetInt("gold.add", "test", 20000, 0, mo); Chk("gold", Gold() >= 20000, String.Format("%d", Gold())); }
+			Palm(0, mo.pos + (0, 0, 200), 90); Palm(1, mo.pos + (4, 0, 200), 90);
+			Stand(0, -40, 90); Shot("room"); Next(); return;
+		case 1: if (c == 20) level.MakeAutoSave(); if (c > 70) Next(); return;
+		case 2: Hockey(mo); return;
+		case 3: Claw(mo); return;
+		case 4: Poker(mo); return;
+		case 5: Kiosk(mo); return;
+		case 6: Gadget(mo); return;
+		case 7: Knife(mo); return;
+		case 8: Pool(mo); return;
+		case 9: Bowl(mo); return;
+		case 10: Ski(mo); return;
+		case 11: Drink(mo); return;
+		case 12: Till(mo); return;
+		case 13: Stone(mo, h.run); return;
+		case 14: Bets(mo); return;
+		case 15: Look(mo, h.run); return;
+		case 16: Thanks(mo, h.run); return;
+		case 17: Pass(h.run); return;
+		// THE ROUTE: down a hall, a map, and back, five times
+		case 40: Walks(mo, h); return;
+		case 60: Turquoise(mo, h); return;
+		case 61: { let ta = RSQAS_Tally(EventHandler.Find("RSQAS_Tally")); if (c == 420 && ta) ta.phase = 4; if (c == 35 * 40) { Chk("back to the title", false, ""); level.ChangeLevel("RSQAR00", 0, CHANGELEVEL_NOINTERMISSION); } } return;
+		case 90: case 93: LoadIn(mo, h, ty); return;
+		case 91: if (sinceMap == 100) level.MakeAutoSave(); if (sinceMap == 170) { T = 92; level.ExitLevel(0, false); } return;
+		}
+		if (T > 17 && T < 40) { T = 40; s = 0; c = 0; stage = 0; }
+	}
+
+	// ---- AIR HOCKEY
+	void Hockey(PlayerPawn mo)
+	{
+		let t = RSQAS_HockeyToy(Toy('RSQAS_HockeyToy'));
+		if (!t) { Chk("hockey", false, "no table"); Next(); return; }
+		t.taken = t.shut = false;
+		if (s == 0)
+		{
+			a1 = t.KnobAt(1);
+			double r = Walk(a1, 90), home = (mo.pos.xy - (t.HKX, t.HKY + t.MALY)).Length() / M, mid = (mo.pos.xy - (t.HKX, t.HKY + 8)).Length() / M;
+			Chk("hockey reach", r < 0.62, String.Format("paddle %.2f m from his head, his goal line %.2f, the middle %.2f", r, home, mid));
+			To(1);
+		}
+		if (s == 1)
+		{
+			a1 = t.KnobAt(1); Palm(0, a1, 270, 0, c > 6);
+			if (t.hand >= 0) { Chk("hockey: takes the paddle", true, String.Format("side %d", t.side)); Shot("hockey"); n1 = n2 = 0; To(2); return; }
+			Late(140, "hockey: takes the paddle"); return;
+		}
+		if (t.vel.Length() > 1) n1++;
+		Vector2 p = t.at, q = t.m[1], go = (p.x, 32);
+		if (p.y > 4 && p.y < q.y + 4) go = p + (0, 1.0);
+		Vector2 d = go - q; if (d.Length() > 3.5) d = d / d.Length() * 3.5;
+		a1 = (t.HKX + q.x + d.x, t.HKY + q.y + d.y, t.HKZ + t.KNOB);
+		Palm(0, a1, 270, 0, true);
+		if (t.hand < 0) n2++;
+		if (c > 35 * 45 || t.score[0] + t.score[1] >= 3)
+		{
+			Chk("hockey: a game", n1 > 60 && t.score[0] + t.score[1] > 0 && n2 < 10, String.Format("%d to %d in %d s, puck fast %d tics, paddle lost %d", t.score[1], t.score[0], c / 35, n1, n2));
+			Next();
+		}
+	}
+	// ---- LUCKY CLAW
+	void Claw(PlayerPawn mo)
+	{
+		let t = RSQAS_CraneToy(Toy('RSQAS_CraneToy'));
+		if (!t) { Chk("claw", false, "no machine"); Next(); return; }
+		t.taken = t.shut = false;
+		Vector3 knob = (t.CRX + 23.3, t.CRY, 30.3), red = (t.CRX + 23.2, t.CRY - 11.5, 24.6);
+		if (s == 0)
+		{
+			double r = Walk(knob, 0);
+			Chk("claw reach", r < 0.62, String.Format("%.2f m, %d prizes", r, t.prize.Size())); n1 = 0; n2 = 0; n3 = 0; To(1);
+		}
+		if (s == 1)                 // the stick: to the prize nearest the middle
+		{
+			if (t.prize.Size() == 0) { Chk("claw", false, "empty"); Next(); return; }
+			int b = 0; double near = 99;
+			for (int i = 0; i < t.prize.Size(); i++) if (t.prize[i]) { double d = (t.prize[i].pos.xy - (t.CRX + t.cx, t.CRY + t.cy)).Length(); if (d < near) { near = d; b = i; } }
+			if (c == 1) { n1 = b; s1 = t.kind[b]; a1 = t.prize[b].pos; }
+			Vector2 e = (a1.x - t.CRX - t.cx, a1.y - t.CRY - t.cy);
+			Palm(0, knob + (clamp(e.x * 1.5, -5, 5), clamp(e.y * 1.5, -5, 5), 0), 180, 0, c > 3);
+			if (e.Length() < 0.4 || c > 200) { d1 = e.Length(); n2 = Gold(); To(2); }
+			return;
+		}
+		if (s == 2)                 // the red button
+		{
+			Palm(0, red + (0, 0, c < 8 ? 14 : 1), 180, 0, false);
+			if (t.phase > 0) { Chk("claw: 300 for a grab", n2 - Gold() == 300, String.Format("steered to %.1f of it, paid %d", d1, n2 - Gold())); if (n3 == 0) Shot("claw"); To(3); return; }
+			Late(60, "claw: the red button"); return;
+		}
+		if (t.phase == 3 && t.won != "") s1 = "holds " .. t.won;
+		if (t.phase == 0) { n3++; Console.Printf("X claw try %d: %s", n3, s1); if (n3 < 3) { To(1); return; } Chk("claw: comes home", true, s1); Next(); return; }
+		Late(35 * 30, "claw: comes home", String.Format("phase %d", t.phase));
+	}
+	// ---- POKER
+	bool Key(RSQAS_PokerToy t, int b)           // a finger on one button, from above; true once it is up again
+	{
+		double z = n1 < 8 ? 5 - n1 * 0.6 : 5;
+		Palm(0, t.OverKey(b, z), 90, 0, false);
+		return ++n1 > 14;
+	}
+	void Poker(PlayerPawn mo)
+	{
+		let t = RSQAS_PokerToy(Toy('RSQAS_PokerToy'));
+		if (!t) { Chk("poker", false, "no machine"); Next(); return; }
+		t.shut = false; if (t.taken) { t.taken = false; }
+		if (s == 0) { double r = Walk(t.OverKey(5, 1), 270); Chk("poker reach", r < 0.62, String.Format("%.2f m", r)); n1 = 0; To(1); }
+		if (c < 12) { n1 = 0; return; }
+		if (s == 1) { if (c == 12) n2 = t.credits; if (Key(t, 5) && t.phase != t.PK_OVER) { To(2); n1 = 0; } if (Late(90, "poker: deal")) return; return; }
+		if (s == 2) { n1 = 0; if (t.phase == t.PK_HIS) { Shot("poker"); To(3); } Late(350, "poker: his turn", String.Format("phase %d", t.phase)); return; }
+		if (s == 3) { if (Key(t, 0)) { Chk("poker: holds a card", t.keep[0], String.Format("%d credits before, %d now", n2, t.credits)); To(4); n1 = 0; } return; }
+		if (s == 4) { if (Key(t, 5)) { To(5); n1 = 0; } return; }
+		if (t.phase == t.PK_OVER) { Chk("poker: a whole hand", true, String.Format("won %d, credits %d", t.won, t.credits)); Next(); return; }
+		Late(500, "poker: a whole hand", String.Format("phase %d", t.phase));
+	}
+	// ---- THE GUN KIOSK: what it says of the gun he has
+	void Kiosk(PlayerPawn mo)
+	{
+		let t = RSQAS_GunKioskToy(Toy('RSQAS_GunKioskToy'));
+		if (!t) { Chk("gun kiosk", false, "none"); Next(); return; }
+		t.taken = t.shut = false;
+		if (s == 0) { double r = Walk((t.KIX, t.KIY, 45), 180); Chk("kiosk reach", r < 0.75, String.Format("%.2f m", r)); To(1); }
+		if (c < 60) { Palm(0, (t.KIX - 4, t.KIY + 19, 44), 0); return; }
+		Shot("kiosk"); Chk("kiosk knows his gun", t.held[0] || t.held[1], String.Format("%s, %d things to read", t.held[0] ? t.held[0].GetTag() : t.held[1] ? t.held[1].GetTag() : "no gun", t.bits0.Size() + t.bits1.Size())); Next();
+	}
+	// ---- THE GADGET MACHINE
+	void Gadget(PlayerPawn mo)
+	{
+		let t = RSQAS_GadgetToy(Toy('RSQAS_GadgetToy'));
+		if (!t) { Chk("gadget machine", false, "none"); Next(); return; }
+		t.taken = t.shut = false;
+		if (s == 0)
+		{
+			n1 = -1; for (int i = 0; i < t.SLOTS; i++) if (t.item[i] && t.Fits(i, mo) && n1 < 0) n1 = i;
+			if (n1 < 0) { Chk("gadget machine", false, "nothing in it that he has room for"); Next(); return; }
+			double r = Walk(t.KeyAt(n1), 90); Chk("gadget machine reach", r < 0.62, String.Format("%.2f m", r)); n2 = Gold(); To(1);
+		}
+		if (s == 1) { Palm(0, t.KeyAt(n1) + (0, c < 10 ? 8 : 0.5, 0), 270); if (t.sold.Size()) { Chk("gadget: bought", n2 - Gold() == t.COST[n1], String.Format("%s for %d", t.WARE[n1], n2 - Gold())); To(2); return; } Late(70, "gadget: bought"); return; }
+		if (s == 2) { Palm(0, (t.VMX, t.VMY + 40, 40), 270); if (!t.sold.Size()) { Chk("gadget: in the hatch", false, "gone"); Next(); return; } if (t.sold[0].phase == 2 && t.sold[0].stay == 0 && c > 80) { Shot("gadget"); To(3); return; } Late(300, "gadget: in the hatch"); return; }
+		if (s == 3)
+		{
+			if (!t.sold.Size()) { Chk("gadget: in his pocket", true, ""); Next(); return; }
+			if (t.sold[0].mo) Palm(0, t.sold[0].phase == 3 ? (t.VMX, t.VMY + 30, 36) : t.sold[0].mo.pos + (0, 0, 2.5), 270, 0, c > 5 && c < 25);
+			Late(120, "gadget: in his pocket", String.Format("phase %d", t.sold[0].phase));
+		}
+	}
+	// ---- THE KNIFE SWITCH
+	void Knife(PlayerPawn mo)
+	{
+		let t = RSQAS_SwitchToy(Toy('RSQAS_SwitchToy'));
+		if (!t || !t.bar) { Chk("knife switch", false, "none"); Next(); return; }
+		t.taken = t.shut = false;
+		if (s == 0) { double r = Walk(t.Grip(), 0); n1 = t.lit; Chk("switch reach", r < 0.62, String.Format("%.2f m, lamp %d", r, n1)); To(1); }
+		if (s == 1) { Palm(0, t.Grip(), 180, 0, c > 5); if (t.holding >= 0) { To(2); return; } Late(60, "switch: taken"); return; }
+		if (s == 2)
+		{
+			double a = min(76, c * 3);
+			Palm(0, (t.SWX + t.HINGEOUT + t.REACH * cos(a), t.SWY, t.HINGEZ + t.REACH * sin(a) / level.pixelstretch), 180, 0, c < 60);
+			if (c == 62) { Chk("switch: one color harder", t.lit == n1 + 1, String.Format("%d to %d, tint %d", n1, t.lit, Room().run.tint)); Shot("switch"); To(3); }
+			return;
+		}
+		// and down again, for gold
+		if (s == 3) { Palm(0, t.Grip(), 180, 0, c > 20); if (t.holding >= 0) { n2 = Gold(); To(4); return; } Late(60, "switch: taken again"); return; }
+		double a = -min(76, c * 3);
+		Palm(0, (t.SWX + t.HINGEOUT + t.REACH * cos(a), t.SWY, t.HINGEZ + t.REACH * sin(a) / level.pixelstretch), 180, 0, c < 60);
+		if (c == 62) { Chk("switch: one color easier", t.lit == n1 && n2 - Gold() == 150, String.Format("now %d, paid %d, tint %d", t.lit, n2 - Gold(), Room().run.tint)); Next(); }
+	}
+	// ---- POOL
+	void Pool(PlayerPawn mo)
+	{
+		let t = RSQAS_PoolToy(Toy('RSQAS_PoolToy'));
+		if (!t) { Chk("pool", false, "no table"); Next(); return; }
+		t.taken = t.shut = false;
+		Vector3 rack = (t.PLX + t.RACKX, t.PLY + t.RACKY - 4, 40);
+		if (s == 0) { double r = Walk(rack, 270, 60); Chk("pool: the cues", r < 0.62, String.Format("%.2f m", r)); n1 = n2 = n3 = 0; To(1); }
+		if (s == 1) { Palm(0, rack, 90, 0, c > 6); if (t.hand >= 0) { Chk("pool: takes a cue", true, String.Format("seat %d", t.side)); To(2); return; } Late(70, "pool: takes a cue"); return; }
+		if (s == 2)                 // till it is his shot
+		{
+			if (c == 1) Walk((t.PLX - 40, t.PLY, 30)); Palm(0, (t.PLX - 80, t.PLY - 6, 34), 0, 0, true);
+			if (t.hand < 0) { Chk("pool: keeps the cue", false, ""); Next(); return; }
+			if (t.ph == t.PH_HIS && t.turn == t.side && t.bst[0] == t.B_ON && !t.Moving() && !t.Flying()) { To(3); return; }
+			Late(35 * 60, "pool: his turn", String.Format("phase %d, turn %d, side %d", t.ph, t.turn, t.side)); return;
+		}
+		if (s == 3)
+		{
+			if (c == 1)                 // at the ball nearest the cue ball
+			{
+				double near = 999; b1 = (1, 0, 0);
+				for (int i = 1; i < 16; i++) if (t.bst[i] == t.B_ON) { Vector2 v = (t.bx[i] - t.bx[0], t.by[i] - t.by[0]); if (v.Length() < near) { near = v.Length(); b1 = (v.x / near, v.y / near, 0); } }
+				a1 = (t.bx[0], t.by[0], t.BALLZ);
+			}
+			double dn = 14, far = t.BACKHAND + 1.05 + (c < 40 ? 7 : 7 - (c - 40) * 1.6) + (c & 1) * 0.05;     // (never quite still: a hand that is, is read as a late frame)
+			Vector3 d = (b1.x * cos(dn), b1.y * cos(dn), -sin(dn)), bk = a1 - d * far;
+			Vector3 w = (d.x, d.y, d.z / t.TALLER); w = w / w.Length();
+			Palm(0, t.At3(bk), atan2(w.y, w.x), asin(-w.z), true);
+			if (t.ph == t.PH_ROLL || (t.vx[0] != 0 || t.vy[0] != 0)) { n1++; if (n1 == 1) Shot("pool"); To(4); return; }
+			if (c == 36 || c == 43 || c == 46) Console.Printf("X pool sees: hand %d side %d turn %d phase %d inHand %d ballHand %d tip %.1f %.1f %.1f dir %.2f %.2f %.2f ball %.1f %.1f thrust %.2f fresh %d stale %d", t.hand, t.side, t.turn, t.ph, t.inHand, t.ballHand, t.tipShown.x, t.tipShown.y, t.tipShown.z, t.hisDir.x, t.hisDir.y, t.hisDir.z, t.bx[0], t.by[0], t.thrust, t.fresh, t.stale);
+			Late(100, "pool: a shot"); return;
+		}
+		Palm(0, (t.PLX - 80, t.PLY - 6, 34), 0, 0, true);
+		if (c == 6) n3 = 0;
+		if (c < 200) { int k = 0; for (int i = 1; i < 16; i++) if (t.vx[i] != 0 || t.vy[i] != 0) k++; n3 = max(n3, k); }
+		if (t.Moving() || t.ph == t.PH_ROLL || c < 40) { Late(35 * 40, "pool: the balls come to rest"); return; }
+		n2 = max(n2, n3);
+		Console.Printf("X pool shot %d: %d balls moved, phase %d, turn %d", n1, n3, t.ph, t.turn);
+		if (n1 < 3) { To(2); return; }
+		Chk("pool: three shots", n2 > 0, String.Format("most balls moved %d", n2)); Next();
+	}
+	// ---- BOWLING
+	void Bowl(PlayerPawn mo)
+	{
+		let t = RSQAS_BowlToy(Toy('RSQAS_BowlToy'));
+		if (!t || !t.laid) { Chk("bowling", false, "not laid"); Next(); return; }
+		if (s == 0)
+		{
+			n1 = -1; for (int i = 0; i < 4; i++) if (!t.lane[i].folks) { t.lane[i].shut = t.lane[i].taken = false; if (n1 < 0 || i == 2) n1 = i; }
+			n2 = -1; for (int k = 0; k < t.NBALL; k++) if (t.ball[k].st == t.AT_RACK) n2 = k;
+			if (n2 < 0 || n1 < 0) { Late(200, "bowling: a ball"); return; }
+			double r = Walk(t.ToMap(t.ball[n2].p), 270); Chk("bowling: the balls", r < 0.72, String.Format("%.2f m", r)); To(1);
+		}
+		if (s == 1) { Palm(0, t.ToMap(t.ball[n2].p), 90, 0, c > 5); if (t.held[0] >= 0) { n2 = t.held[0]; To(2); return; } Late(70, "bowling: takes a ball"); return; }
+		double mx = t.MidOf(n1);
+		if (s == 2)
+		{
+			if (c == 1) Stand(mx - 8, 456, 90);
+			double y = c < 20 ? 440 : 440 + (c - 20) * 5.2;
+			Palm(0, (mx, y, 14), 90, 0, c < 28);
+			if (c == 28) { n3 = t.lane[n1].card[0].many; To(3); Shot("bowling"); }
+			return;
+		}
+		if (t.lane[n1].card[0].many > n3) { Chk("bowling: a throw", true, String.Format("lane %d, %d pins", n1 + 1, t.lane[n1].card[0].got[t.lane[n1].card[0].many - 1])); Next(); return; }
+		Late(35 * 25, "bowling: a throw", String.Format("ball %d st %d at %.0f, lane phase %d", n2, t.ball[n2].st, t.ball[n2].p.y, t.lane[n1].ph));
+	}
+	// ---- SKI BALL
+	void Ski(PlayerPawn mo)
+	{
+		let t = RSQAS_SkiToy(Toy('RSQAS_SkiToy'));
+		if (!t || !t.laid) { Chk("ski ball", false, "not laid"); Next(); return; }
+		n1 = 1; let a = t.alley[n1]; a.shut = a.taken = false;
+		if (s == 0) { double r = Walk(t.World(a, 0, t.TROUGHY, t.TROUGHZ), 270); Chk("ski ball reach", r < 0.62, String.Format("%.2f m", r)); n3 = 0; To(1); }
+		if (s == 1) { Palm(0, t.World(a, t.BUTX, t.BUTY, t.BUTZ + (c < 8 ? 12 : 1.2)), 90); if (a.left == 9 && c > 8) { Chk("ski ball: nine balls", true, ""); To(2); return; } Late(60, "ski ball: the button"); return; }
+		if (s == 2)
+		{
+			if (a.left < 1) { Chk("ski ball: nine balls played", a.count > 0, String.Format("score %d", a.count)); Next(); return; }
+			n2 = -1; for (int k = 0; k < 9; k++) if (a.ball[k].st == t.SK_LIES) n2 = k;
+			if (n2 < 0) { if (c > 35 * 20) Late(1, "ski ball: a ball to take"); return; }
+			To(3);
+		}
+		let b = a.ball[n2];
+		if (s == 3) { Palm(0, t.World(a, b.go.x, b.go.y, b.go.z), 90, 0, c > 3); if (t.heldA[0] >= 0) { To(4); return; } if (c > 40) { Late(1, "ski ball: takes a ball"); } return; }
+		if (s == 4)
+		{
+			double v = 2.05 + (n3 % 6) * 0.12, y = c < 8 ? 418 : 418 + (c - 8) * v;
+			Palm(0, (a.mid, y, 20), 90, 0, c < 17);
+			if (c == 17) { n3++; if (n3 == 2) Shot("skiball"); To(5); }
+			return;
+		}
+		if (c > 30) To(2);
+	}
+	// ---- A DRINK
+	void Drink(PlayerPawn mo)
+	{
+		let t = RSQAS_BarToy(Toy('RSQAS_BarToy'));
+		if (!t) { Chk("bar", false, "none"); Next(); return; }
+		t.taken = t.shut = false;
+		if (s == 0)
+		{
+			n1 = -1; for (int k = 0; k < 13; k++) if (t.glass[k] && t.full[k] && t.gst[k] == t.GG_STAND && n1 < 0) n1 = k;
+			if (n1 < 0) { Late(35 * 10, "bar: a full glass"); return; }
+			Vector3 g = t.ToRoom(t.gpos[n1]); double r = Walk(g, 270); Chk("bar reach", r < 0.75, String.Format("%.2f m", r)); To(1); Shot("bar");
+		}
+		if (s == 1) { Palm(0, t.ToRoom(t.gpos[n1]) + (0, 0, 3.6), 90, 0, c > 8); if (t.grab[0] >= 0) { n1 = t.grab[0]; To(2); return; } Late(60, "bar: takes a glass"); return; }
+		if (s == 2) { Palm(0, (mo.pos.xy + (0, 7), mo.player.viewz - 4), 90, -70, true); if (!t.full[n1]) { Chk("bar: drinks it", true, String.Format("glass %d", n1)); To(3); return; } Late(80, "bar: drinks it"); return; }
+		Palm(0, mo.pos + (0, 10, 40), 90, 0, false);
+		if (c > 40) Next();
+	}
+	void Till(PlayerPawn mo)
+	{
+		let t = RSQAS_BarToy(Toy('RSQAS_BarToy'));
+		if (!t) { Next(); return; }
+		Vector3 g = t.ToRoom((t.SCRX, t.SCRY, t.SCRZ));
+		if (s == 0) { double r = Walk(g, 270); Chk("register reach", r < 0.75, String.Format("%.2f m", r)); To(1); }
+		Palm(0, g + (0, c < 8 ? -9 : 0, 0), 90);
+		if (t.shopOpen) { Chk("register: opens", true, ""); Next(); return; }
+		Late(60, "register: opens");
+	}
+	// ---- THE TOMBSTONE
+	void Stone(PlayerPawn mo, RSQAS_Run r)
+	{
+		let t = RSQAS_StoneToy(Toy('RSQAS_StoneToy'));
+		if (!t || !t.body) { Chk("tombstone", false, "none"); Next(); return; }
+		if (s == 0) { Walk((t.body.pos.xy, 40), 150); n1 = r.held; n2 = Gold(); Palm(0, mo.pos + (0, 0, 200), 0); To(1); return; }
+		if (c == 40) Shot("tombstone");
+		if (c == 80) { t.Slapped(5); Chk("tombstone: sells a continue", r.held == n1 + 1 && n2 - Gold() == 1000, String.Format("%d to %d for %d", n1, r.held, n2 - Gold())); }
+		if (c == 120) Shot("tombstone_gold");
+		if (c > 200) Next();
+	}
+	// ---- A BET: the fight is looked at again before he leaves the room
+	void Bets(PlayerPawn mo)
+	{
+		let t = RSQAS_ArenaToy(Toy('RSQAS_ArenaToy'));
+		if (!t) { Chk("the ring", false, "none"); Next(); return; }
+		Vector3 red = (t.REDX, t.COASTY, t.COASTZ + 1);
+		if (s == 0) { double r = Walk(red); Chk("bets reach", r < 0.75, String.Format("%.2f m", r)); To(1); }
+		if (s == 1) { Palm(0, red + (0, 0, 30), 0); if (t.phase == t.BETS && t.clock > 35 * 3) { n1 = Gold(); To(2); return; } Late(35 * 60, "the ring: bets open", String.Format("phase %d clock %d", t.phase, t.clock)); return; }
+		if (s == 2) { Palm(0, red + (0, 0, c < 8 ? 12 : 1), 0); if (t.stake[0] > 0) { Chk("the ring: money down", true, String.Format("%d on red", t.stake[0])); To(3); return; } Late(60, "the ring: money down"); return; }
+		Palm(0, red + (0, 0, 60), 0);
+		if (s == 3) { if (t.phase == t.FIGHT) { n2 = n1 - Gold(); Chk("the ring: a fight", n2 > 0, String.Format("%s and %s, %d paid in", t.mon[0] ? t.mon[0].GetTag() : "?", t.mon[1] ? t.mon[1].GetTag() : "?", n2)); To(4); return; } Late(35 * 40, "the ring: a fight", String.Format("phase %d", t.phase)); return; }
+		if (c == 150) Shot("ring");
+		if (t.phase == t.OVER) { Chk("the ring: it ends", true, String.Format("winner %d after %d s, gold %d before, %d now", t.victor, c / 35, n1, Gold())); Next(); return; }
+		Late(35 * 100, "the ring: it ends");
+	}
+	// ---- THE WINDOW: every look of it
+	void Look(PlayerPawn mo, RSQAS_Run r)
+	{
+		let w = RSQAS_WindowToy(Toy('RSQAS_WindowToy'));
+		if (!w) { Chk("window", false, "none"); Next(); return; }
+		static const int BD[] = { 0, 1, 1, 2, 3, 3 }; static const int RW[] = { 0, 1, 4, 0, 0, 4 }; static const int LK[] = { 0, 6, 9, 10, 11, 11 };
+		static const String NM[] = { "clear", "rain_day", "storm_night", "blackout", "fire_begins", "fire" };
+		if (s == 0) { n1 = r.board; n2 = r.row; n3 = 0; To(1); }
+		if (c == 1 && n3 == 0) Stand(1488, 236, 8); Palm(0, mo.pos + (0, 0, 200), 0); Palm(1, mo.pos + (4, 0, 200), 0);
+		if (c == 1) { r.board = BD[n3]; r.row = RW[n3]; }
+		if (c == 150)
+		{
+			let e = RSEnv_WeatherHandler(StaticEventHandler.Find("RSEnv_WeatherHandler"));
+			bool wet = n3 == 1 || n3 == 2, hot = n3 >= 4;
+			Chk("window: " .. NM[n3], w.hour == LK[n3] && e && (e.scTag == ((wet || hot) ? w.OUTTAG : 0)), String.Format("look %d, weather %s, storm %.2f, %d cars", w.hour, e && e.def ? e.def.title : "none", e ? e.sEff : -1.0, w.Busy(w.hour)));
+			Shot("window_" .. NM[n3]);
+			let k = level.PointInSector((1578, 250));
+			Console.Printf("X haze at the sky's place: tag %d light %d density %d", k.GetTag(0), k.lightlevel, k.ColorMap.FogDensity);
+		}
+		if (n3 == 2 && c == 480)
+		{
+			let it = ThinkerIterator.Create("RSQAS_EnvSky"); Actor q = Actor(it.Next());
+			if (q) Console.Printf("X sky actor at %.0f %.0f %.0f, sector tag %d, bright %d, style %d alpha %.2f, frame %d", q.pos.x, q.pos.y, q.pos.z, q.CurSector.GetTag(0), q.bBright, q.GetRenderStyle(), q.alpha, q.frame);
+		}
+		if (c > (n3 == 2 ? 520 : 330)) { n3++; c = 0; if (n3 > 5) { r.board = n1; r.row = n2; Next(); } }
+	}
+	// ---- THE TURQUOISE HALL as it looks, before he has earned it
+	void Thanks(PlayerPawn mo, RSQAS_Run r)
+	{
+		let h = RSQAS_Halls(EventHandler.Find("RSQAS_Halls"));
+		if (s == 0) { n1 = r.board; r.board = 1; h.Turn(true); Stand(0, -150, 270); To(1); return; }
+		if (c == 60) { Chk("THANKS FOR PLAYING!", h.calm && h.thanks && h.thanks.alpha > 0.5, h.thanks ? String.Format("light %.2f", h.thanks.alpha) : "not there"); Shot("thanks"); }
+		if (c > 260) { r.board = n1; h.Turn(false); Next(); }
+	}
+	void Pass(RSQAS_Run r) { Chk("the card", RSQAS_Run.Load().valid && RSQAS_Run.Load().seed == r.seed, String.Format("seed %d", r.seed)); Next(); }
+
+	// ---- DOWN A HALL
+	void Walks(PlayerPawn mo, RSQAS_Handler h)
+	{
+		let r = h.run;
+		if (sinceMap < 150) return;
+		if (r.board >= 1 && r.row == 0 && !route2) { T = 60; s = 0; c = 0; return; }
+		if (s == 0)
+		{
+			if (r.state != RSQAS_Run.CHOOSING) { if (c > 35 * 30) { Chk("route: chooses", false, String.Format("state %d", r.state)); T = 98; } return; }
+			Chk(String.Format("room before stage %d", r.Stage()), true, String.Format("board %d row %d, continues %d, gold %d, score %d", r.board, r.row, r.held, Gold(), r.tScore));
+			let am = CVar.FindCVar("rsqas_ambush"); if (am) am.SetInt(!route2 && r.row == 2 ? 1 : 0);
+			if (route2) { r.board = 1; r.held = 0; r.Save(); }
+			To(1); return;
+		}
+		if (c == 4) Stand(r.row % 2 ? 304 : -304, 600, 90);
+		if (c > 4) mo.vel = (0, 0, 0);
+		if (c > 35 * 12) { Chk("route: the hall takes him", false, String.Format("stage %d, at %.0f %.0f", r.Stage(), mo.pos.x, mo.pos.y)); T = 98; }
+	}
+	// ---- ON A MAP
+	void OnMap(PlayerPawn mo)
+	{
+		let h = Room(); let r = h ? h.run : null;
+		let ct = RSQAS_Continue(EventHandler.Find("RSQAS_Continue"));
+		if (T == 90)
+		{
+			if (c == 60) { Chk("a save on a map loaded", r && r.valid && r.Current() ~== level.MapName && r.state == RSQAS_Run.PLAYING, String.Format("%s, seed %d", level.MapName, r ? r.seed : 0)); Shot("loaded_map"); }
+			if (c == 130) { T = 91; c = 0; level.ChangeLevel(level.NextMap, 0, CHANGELEVEL_NOINTERMISSION); }
+			return;
+		}
+		if (!r || !r.valid) { if (sinceMap == 100) { Chk("map has its route", false, level.MapName); } return; }
+		if (sinceMap == 2) { mo.bInvulnerable = true; s = 0; }
+		if (sinceMap == 40)
+		{
+			let sw = RSQAS_SwitchToy.Tier();
+			Chk(String.Format("stage %d map", r.Stage()), r.Current() ~== level.MapName && r.state == RSQAS_Run.PLAYING, String.Format("%s, color %d wanted %d", level.MapName, sw, r.Tier(r.Stage())));
+			Chk(String.Format("stage %d color", r.Stage()), sw == r.Tier(r.Stage()), RSQAS_ArenaToy.ColorName(sw));
+			if (r.Stage() == 1 || route2) Shot(String.Format("stage_card_%d", r.Stage()));
+		}
+		bool fall = route2 || r.row == 1 && r.tCont == 0;
+		if (!fall) { if (sinceMap == 130) level.ChangeLevel(level.NextMap, 0, CHANGELEVEL_NOINTERMISSION); return; }
+		if (sinceMap == 130) { mo.bInvulnerable = false; fell2 = route2; n1 = r.held; mo.DamageMobj(null, null, 100000, 'Telefrag', DMG_FORCED); Console.Printf("X he falls, %d continues, health %d", r.held, mo.health); }
+		if (sinceMap < 140 || !ct) return;
+		if (sinceMap == 300) Shot(route2 ? "game_over_1" : "continue");
+		if (sinceMap == 700 && route2) Shot("game_over_2");
+		if (sinceMap > 330 && sinceMap % 20 < 3) players[consoleplayer].cmd.buttons |= BT_ATTACK;
+		if (sinceMap == 35 * 90) { Chk(route2 ? "game over ends" : "continue", false, String.Format("phase %d count %d", ct.phase, ct.count)); level.ChangeLevel("RSQAR00", 0, CHANGELEVEL_NOINTERMISSION); }
+		if (sinceMap > 360 && ct.phase == ct.GONE && s == 0) { s = 1; Chk(route2 ? "GAME OVER" : "continue: he goes on", true, String.Format("%d s", sinceMap / 35)); if (route2) T = 89; }
+	}
+	// ---- THE HALLWAY FIGHT
+	void Hallway(PlayerPawn mo)
+	{
+		let a = RSQAS_Ambush(EventHandler.Find("RSQAS_Ambush"));
+		if (!a) return;
+		if (sinceMap == 3) { mo.bInvulnerable = true; n1 = -1; n2 = 0; Chk("hallway fight begins", true, ""); }
+		if (a.act != n1) { n1 = a.act; n2 = 0; Console.Printf("X hallway: act %d wave %d", a.act, a.wave); if (a.act == a.WALKING) Shot("hallway_warning"); if (a.act == a.FIGHT) Shot("hallway_wave"); }
+		n2++;
+		if (a.act == a.ARRIVED && n2 == 30) Stand(0, -1000, 90);
+		if (a.act == a.WALKING) { if (n2 % 10 == 0) Stand(0, min(-300.0, mo.pos.y + 60), 90); }
+		if (a.act == a.FIGHT && n2 > 60 && n2 % 25 == 0) { int k = 0; for (int i = 0; i < a.foes.Size(); i++) if (a.foes[i] && a.foes[i].health > 0) { a.foes[i].bInvulnerable = false; a.foes[i].DamageMobj(mo, mo, 100000, 'Telefrag', DMG_FORCED); if (++k > 5) break; } }
+		if (a.act == a.WON) { if (n2 == 40) { Chk("hallway fight won", true, String.Format("%d s", sinceMap / 35)); Shot("hallway_won"); } if (n2 > 120 && n2 % 10 == 0) Stand(0, mo.pos.y + 70, 90); }
+		if (sinceMap == 35 * 240) { Chk("hallway fight", false, String.Format("act %d wave %d foes %d", a.act, a.wave, a.foes.Size())); level.ChangeLevel(Room().run.Current(), 0, CHANGELEVEL_NOINTERMISSION); }
+	}
+	// ---- A BOARD WON
+	void Turquoise(PlayerPawn mo, RSQAS_Handler h)
+	{
+		let r = h.run; let hl = RSQAS_Halls(EventHandler.Find("RSQAS_Halls"));
+		if (s == 0)
+		{
+			if (h.building || r.state != RSQAS_Run.CHOOSING) { Late(35 * 60, "a new board"); return; }
+			int same = 0; for (int i = 0; i < 15; i++) if (firstMaps.Find(r.maps[i]) < firstMaps.Size()) same++;
+			Chk("a new board", r.board == 1 && r.Beaten() == 5, String.Format("stage %s, %d of its 15 maps were on the first, kills %d, continues used %d", r.Stages(), same, r.tKills, r.tCont));
+			Chk("turquoise when it is won", hl.calm && hl.thanks, ""); Stand(20, -60, 270); Shot("board_won"); To(1); return;
+		}
+		if (s == 1 && c == 80) Stand(0, -470, 270);
+		if (s == 1 && c > 80 && c < 130) { mo.SetOrigin((0, -470 - (c - 80) * 3, mo.pos.z), true); mo.vel = (0, 0, 0); }
+		if (s == 1) { if (r.state == RSQAS_Run.FINISHED) { Chk("the hall ends the run", true, String.Format("he stands at %.0f %.0f", mo.pos.x, mo.pos.y)); To(2); n3 = 0; return; } if (c > 35 * 15) { Chk("the hall ends the run", false, String.Format("at %.0f", mo.pos.y)); T = 98; } return; }
+		let ta = RSQAS_Tally(EventHandler.Find("RSQAS_Tally"));
+		if (s == 2) { if (c == 60) Chk("he faces the tally", abs(Actor.DeltaAngle(mo.angle, 90)) < 25, String.Format("%.0f", mo.angle)); if (ta && ta.phase == 1 && c > 120) { Chk("tally", true, String.Format("place %d", ta.place + 1)); Shot("tally"); To(3); return; } if (c > 35 * 20) { Chk("tally", false, ta ? String.Format("phase %d", ta.phase) : "none"); To(3); } return; }
+		if (s == 3) { if (ta && ta.phase == 2) { if (c > 30) { Chk("ranking", true, ""); Shot("ranking"); To(4); } return; } if (c > 35 * 60) { Chk("ranking", false, ""); To(4); } if (ta && ta.phase != 2) c = min(c, 35 * 60 + 1); return; }
+		if (s == 4) { if (ta && ta.phase == 3) { Chk("staff roll", true, ""); Shot("roll"); To(5); route2 = true; T = 61; return; } if (c > 35 * 60) { Chk("staff roll", false, ""); route2 = true; T = 61; } return; }
+	}
+	void LoadIn(PlayerPawn mo, RSQAS_Handler h, RSQAS_Toys ty)
+	{
+		if (c == 100) { Chk("a save in the room loaded", h.run && h.run.valid && ty.up && ty.toys.Size() >= 30, String.Format("%d machines, seed %d", ty.toys.Size(), h.run ? h.run.seed : 0)); Shot("loaded"); }
+		if (c == 200) { T = 98; }
+	}
+
+	override void WorldUnloaded(WorldEvent e) { if (T == 61) { T = 40; s = 0; c = 0; } }
+	void Finito() { Console.Printf("X DONE %d passed, %d failed", good, bad); Console.Printf("X END"); }
+}

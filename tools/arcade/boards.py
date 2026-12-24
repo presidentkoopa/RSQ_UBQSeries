@@ -94,6 +94,8 @@ def thanks():
     core = Image.fromarray(M).resize((W, Hh), Image.LANCZOS); g = lambda s: np.asarray(core.filter(ImageFilter.GaussianBlur(s)), float) / 255
     c = np.asarray(core, float) / 255; e = np.minimum(np.minimum(np.arange(W), np.arange(W)[::-1])[None] / 60., np.minimum(np.arange(Hh), np.arange(Hh)[::-1])[:, None] / 30.).clip(0, 1)
     out = c[..., None] * 255 + (g(5) * 1.1)[..., None] * (150, 210, 215) + (g(18) * 1.5 * e)[..., None] * (60, 170, 180); pic(out, 'graphics', 'rsqas', 'hall', 'RQHTHANK.png')
+    import struct, zlib                                  # where it hangs from: the middle of its foot (without this the engine hangs it by its corner: seen in the run of 2026-12-24)
+    p = os.path.join(MOD, 'graphics', 'rsqas', 'hall', 'RQHTHANK.png'); d = open(p, 'rb').read(); c = b'grAb' + struct.pack('>ii', W // 2, Hh); open(p, 'wb').write(d[:33] + struct.pack('>I', 8) + c + struct.pack('>I', zlib.crc32(c)) + d[33:])
 
 
 if __name__ == '__main__':

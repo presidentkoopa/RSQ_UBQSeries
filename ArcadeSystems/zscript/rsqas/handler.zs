@@ -648,6 +648,13 @@ class RSQAS_Handler : EventHandler
 
 	// ---- HE STOPS (owner 2026-12-24 08:09 and 08:17): a board is won, and he has walked down the turquoise hall into its dark. The run is over and won: he stands where he began, and
 	// the tally, the ranking and the staff roll come as they always did (tally.zs)
+	// HE IS TURNED ROUND. In a headset the way he looks is the headset's, and setting his angle does nothing to it (run of 2026-12-24: the tally stood behind him). The engine turns the whole
+	// room about him only when a level begins or he is teleported (p_teleport.cpp, resetDoomYaw): so that is what this is, with no fog and no sound
+	static void TurnHim(PlayerPawn mo, Vector3 at, double a)
+	{
+		if (!mo.Teleport(at, a, 0)) { mo.SetOrigin(at, false); mo.A_SetAngle(a); }
+		mo.SetZ(mo.floorz); mo.vel = (0, 0, 0); mo.reactiontime = 0; mo.ClearInterpolation();
+	}
 	void Finish(PlayerPawn mo)
 	{
 		if (leaving || !run || !run.MayStop()) return;
@@ -666,7 +673,7 @@ class RSQAS_Handler : EventHandler
 		uLeft1 = ""; uLeft2 = ""; uLeft3 = ""; uRight1 = ""; uRight2 = ""; uRight3 = "";
 		Signs();
 		endTic = level.maptime + END_WAIT;
-		mo.SetOrigin((0, -128, 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0); mo.A_SetAngle(90); mo.ClearInterpolation();
+		TurnHim(mo, (0, -128, 0), 90);
 		Console.Printf("RSQAS route clear: seed %d, %d maps beaten", run.seed, run.Beaten());
 	}
 	// THE MONSTERS' COLOR FOR THIS STAGE (run.zs Tier): asked of RSQ Miniboss, whose Rank writes it, and it is told to hold it there (no rise and no fall by fighting, while he is on a
@@ -829,7 +836,7 @@ class RSQAS_Handler : EventHandler
 		{
 			let mo = players[consoleplayer].mo;
 			mo.SetOrigin((RSQAS_StoneToy.Before(66, 0), 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0);
-			mo.A_SetAngle(RSQAS_StoneToy.FACES + 180);
+			TurnHim(mo, mo.pos, RSQAS_StoneToy.FACES + 180);
 		}
 		if (building) { BuildStep(); return; }
 		if (!run || !run.valid) return;

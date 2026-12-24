@@ -156,7 +156,8 @@ class RSQAS_WindowToy : RSQAS_Toy
 				let s = level.Sectors[n];
 				color tn = Tint(h), hz = Haze(h);
 				if (pass != 1) { s.SetLightLevel(Bright(h)); s.SetColor(tn); }
-				else s.SetLightLevel(h == DARK ? 24 : 255);                                             // the tubes along the rails
+				// the tubes along the rails. 247, never more: from 248 the engine hangs a curtain of the haze over the rail's edge, and the sky and the city behind it are washed out (hw_lighting.cpp CheckFog)
+				else s.SetLightLevel(h == DARK ? 24 : 247);
 				if (pass < 2) { s.SetFade(hz); s.SetFogDensity(Thick(h)); }
 			}
 		}

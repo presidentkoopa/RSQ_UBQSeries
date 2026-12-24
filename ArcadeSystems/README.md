@@ -149,7 +149,8 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 
 ## What was tested
 
-On the test rig, with doom2.wad: whole routes, dying, saving and loading, the hallways, the route map, the memory card, and Doom II's MAP01
+On the test rig, with doom2.wad: from the title through every game in the break room, every view from the window, a whole board, a continue, GAME OVER, the end of a run,
+the ranking, saving and loading, the hallways, the route map, the memory card, and Doom II's MAP01
 to MAP06 played the normal way with nothing changed. The radio was tested with stand-in music files.
 
 **Not tested:** a Quest's speed, how it sounds, and the real music mods on the radio.

@@ -335,6 +335,9 @@ class RSQAS_BoardCheck ui
 	}
 	static Color Of(int k) { static const int C[] = { 0x38D8E8, 0xFF4A30, 0xFF9C28, 0x58D868, 0xC8B48C }; return Color(255, (C[k] >> 16) & 255, (C[k] >> 8) & 255, C[k] & 255); }
 
+	// (QuestZDoom 17.3 hands this one call's color on with red and blue changed over: measured 2026-12-24, and before by Gun Bonsai's draw.zs)
+	static Color Swap(Color c) { return Color(255, c.b, c.g, c.r); }
+
 	void Draw()
 	{
 		Color g = Color(255, 72, 255, 112), w = Color(255, 232, 255, 232), dk = Color(255, 28, 120, 56), pink = Color(255, 255, 88, 216);
@@ -373,7 +376,7 @@ class RSQAS_BoardCheck ui
 		// every map so far, and the place the next one comes to
 		let tr = new("Shape2DTransform");
 		tr.Scale((Screen.GetWidth() / RSQAS_MainMenu.PW, Screen.GetHeight() / RSQAS_MainMenu.PH));
-		for (int k = 0; k < SORTS; k++) if (corner[k]) { plan[k].SetTransform(tr); Screen.DrawShapeFill(Of(k), 1.0, plan[k]); }
+		for (int k = 0; k < SORTS; k++) if (corner[k]) { plan[k].SetTransform(tr); Screen.DrawShapeFill(Swap(Of(k)), 1.0, plan[k]); }
 		if (at < mName.Size()) Bar(PAGEL + (at % cols) * tile + tile * 0.32, GRIDY + (at / cols) * tile + tile * 0.32, tile * 0.26, tile * 0.26, g, 0.55);
 		if (full)
 		{

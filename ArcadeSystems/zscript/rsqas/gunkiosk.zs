@@ -60,7 +60,7 @@ class RSQAS_GunKioskToy : RSQAS_Toy
 	override void Lay()
 	{
 		Put("RSQAS_PropGunKiosk", (KIX, KIY, 0), 90);
-		for (int i = -3; i <= 3; i += 2) Block(KIX - 1, KIY + i * 10, 10, 76);
+		for (int i = -3; i <= 3; i += 2) Block(KIX - 1, KIY + i * 10, 7, 76);          // (7: his finger reaches the board. It was 10, and 0.79 m)
 		Write((KIX - FACE - 0.1, KIY, 0), 180);
 		bits0.Clear(); bits1.Clear(); cls0.Clear(); cls1.Clear();
 		for (int s = 0; s < 2; s++) { held[s] = null; gun[s] = null; pad[s] = null; fill[s] = null; was[s] = "?"; at[s] = -1; used[s] = onPad[s] = false; }

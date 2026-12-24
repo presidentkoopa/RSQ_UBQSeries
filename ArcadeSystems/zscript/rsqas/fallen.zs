@@ -120,6 +120,6 @@ class RSQAS_Fallen : EventHandler
 		if (told == "") return;
 		Lay();
 		let mo = players[consoleplayer].mo;             // he comes in facing it
-		if (up && mo && !h.run.woke) mo.A_SetAngle(270);
+		if (up && mo && !h.run.woke) RSQAS_Handler.TurnHim(mo, mo.pos, 270);
 	}
 }
