@@ -126,8 +126,8 @@ HIS ANSWERS, 12-24 09:00 (question dialog):
 THIS LANE'S READINGS in H0, for him to change: a full bar gets you up; the bar fills by itself at twice the speed it drains.
 | # | Item | Status |
 |---|---|---|
-| H0 | He gets you up when you go DOWN | CODED 12-24 09:06, branch `companion-revive`, NOT COMPILED, NOT RUN. `rescue.zs`; RSQ SlowMo changed for it (`down.help`, `down.friend`) |
-| H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | CODED 12-24 09:10, branch `companion-duel` (on top of H0), NOT COMPILED, NOT RUN. The order "Rip: 1 v 1"; "1 v 1: Real Damage" in the menu; losing is a DOWN he gets you up from. `duel.zs` |
+| H0 | He gets you up when you go DOWN | DONE 12-24 09:31, on `main`, run on the rig. `rescue.zs`; RSQ SlowMo changed for it (`down.help`, `down.friend`) |
+| H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | DONE 12-24 09:31, on `main`, run on the rig. The order "Rip: 1 v 1"; "1 v 1: Real Damage" in the menu; losing is a DOWN he gets you up from. `duel.zs` |
 | H2 | Be hunted: he starts away from you and hunts you through the map | NOT CODED. Needs H1's fight and a search of the map (his path code) |
 | H3 | Work against: he is on the other side for a whole map | NOT CODED. Needs H1 |
 | H4 | Team up, break up: trust (D3) decides. At the bottom he walks off, or turns on you; a way to win him back | NOT CODED. Trust is coded (`companion-trust`), never run |

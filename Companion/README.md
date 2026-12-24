@@ -10,12 +10,10 @@ fifteen pieces, arms and legs worked out every tic, moved by motion capture of a
 
 **[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod. Single player.
 
-**Update these with it, if you use them.** Each was changed for him: RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ Wheel, RSQ Gadgets, RSQ Melee.
+**Update these with it, if you use them.** Each was changed for him: RSQ SlowMo, RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ Wheel, RSQ Gadgets, RSQ Melee.
 
 **Where it stands (2026-12-24).** Nobody has worn him in a headset or heard him yet. Everything on this page has run on the test rig and is in the
-download, except what is marked:
-
-- **BRANCH**: written, not in the download yet. It is on branch `companion-duel`: his name on screen, the rescue and the 1 v 1.
+download.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -94,7 +92,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 | **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Hold Fire / Fire At Will, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
 | **RSQ Wheel** | Point at the sheet in the middle of the ring and pull the main hand's trigger: a ring of his orders alone. The off hand's trigger: your gadgets alone. The same again, BACK or Open Wheel returns. The sheet says so. The orders are on the ITEMS ring too |
 | **Both fists up** | He strikes a pose for a photo. (The pose has run; the sign itself needs a headset to check) |
-| **1 v 1** | An order that starts a duel with him. **BRANCH** |
+| **1 v 1** | An order that starts a duel with him; again, and it is called off |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -116,7 +114,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 - **He shares:** when you are badly hurt he throws you a stimpack (two a map); when the gun in your hands is nearly dry
   he throws you its ammo from his own; with RSQ Grenade he throws you a grenade.
 
-**1 v 1 (BRANCH).** Take the order and he walks off for three seconds, then fights you with his guns as he fights a monster.
+**1 v 1.** Take the order and he walks off for three seconds, then fights you with his guns as he fights a monster.
 Real damage both ways, with a switch in the options. Lose and you go DOWN, and he gets you up. Win and he goes DOWN, and you
 pick him up. A monster that hurts either of you ends it, and he is your partner again.
 
@@ -132,7 +130,7 @@ up by himself at a quarter of his health.
 In the headset both controllers knock three times when he goes down, so you know it with your back to him. With RSQ Gadgets
 he drops a holo decoy as he falls, if you carry that kind.
 
-**When YOU go down (BRANCH, with RSQ SlowMo).** He drops what he is doing and comes to you. While he is on you DEATH IN stands
+**When YOU go down, with RSQ SlowMo.** He drops what he is doing and comes to you. While he is on you DEATH IN stands
 still, the bar fills at twice the speed it drains, and he takes half damage. When it is full you are up. If he goes DOWN too, the
 clock runs again, he shoots from his knee, and one of you must kill his target or you lose a Score life or die.
 
@@ -195,7 +193,7 @@ Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the 
 |---|---|
 | Companion, Body, Outfit | On, The Other One, His Own |
 | He Fights, His Kills Are Yours, His Guns | On, On, Yours |
-| He Revives You, 1 v 1: Real Damage (**BRANCH**) | On |
+| He Revives You, 1 v 1: Real Damage | On |
 | His Laser, He Calls Targets, He Shares, Tandems, Between Fights, His Dive Slows Time | On |
 | His Hook, His Hook Kick, His Grenades, His Shield, His Shield Bash, His Saw Throw | On |
 | His Fists, His Uppercut, His Blade, His Blade Bats Shots, His Whip, His Gadgets | On |
@@ -219,15 +217,15 @@ are his, and monsters turn on him.
 
 The work order is `notes/WORK_ORDER.md`; every launch and its result is in `notes/TO_TEST.md`.
 
-| Area | In the download, run on the rig | BRANCH | Not started |
-|---|---|---|---|
-| Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, levelling in Gun Bonsai VR, his own level, his screen, the health bar | | Resetting his upgrades; ammo shown on his gun |
-| Fighter | Fight movement, reaction time, tandems, butt, fist and boot, slow-motion dive | 1 v 1 | Personalities; being hunted; against you for a map |
-| Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse | He gets you up when you go DOWN | Barks (they need series sounds) |
-| Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump | | Break room routines and its games; a salute, sitting |
-| Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy | | A headlock of his own |
-| Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel | The 1 v 1 order | |
-| Moves | Captured throw, punch, kick, two cuts, whip crack, wave, flex, offer, uppercut, shove | | A high five |
+| Area | In the download, run on the rig | Not started |
+|---|---|---|
+| Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, levelling in Gun Bonsai VR, his own level, his screen, the health bar | Resetting his upgrades; ammo shown on his gun |
+| Fighter | Fight movement, reaction time, tandems, butt, fist and boot, slow-motion dive, 1 v 1 | Personalities; being hunted; against you for a map |
+| Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN | Barks (they need series sounds) |
+| Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump | Break room routines and its games; a salute, sitting |
+| Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy | A headlock of his own |
+| Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel, the 1 v 1 order |  |
+| Moves | Captured throw, punch, kick, two cuts, whip crack, wave, flex, offer, uppercut, shove | A high five |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -243,7 +241,7 @@ The work order is `notes/WORK_ORDER.md`; every launch and its result is in `note
 
 Only a hostile monster's damage counts against him. He takes none from you, from a friend or from the world.
 
-**BRANCH:** in a 1 v 1 rule 2 is off and your shots hurt him, and nothing else changes. When you are both DOWN he may finish his
+In a 1 v 1 rule 2 is off and your shots hurt him, and nothing else changes. When you are both DOWN he may finish his
 target and yours, and he fires over you.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -312,7 +310,7 @@ A new pack needs that lump and nothing from this mod. Without any, he carries Do
 
 Any mod can ask him where he is and how he is: `RSQCO_Service` (`zscript/rsqco/series.zs`).
 
-Five were changed for him, each by the owner's word, and a sixth is on the branch:
+Six were changed for him, each by the owner's word:
 
 | Mod | What was added | For |
 |---|---|---|
@@ -321,7 +319,7 @@ Five were changed for him, each by the owner's word, and a sixth is on the branc
 | RSQ Visual Rewards | One request, `bar`: its health bar for an actor that is no monster | His health bar |
 | RSQ Wheel | A trigger on the data sheet turns the ring to one kind of item, and the sheet says so | His ring and the gadget ring |
 | RSQ Gadgets | One request, `friend.set`: a friend may set a gadget of yours | His spring mine and decoy |
-| RSQ SlowMo (**BRANCH**) | Two requests: `down.help`, a friend gets you up; `down.friend`, a friend puts you DOWN with no kill owed | The rescue and the 1 v 1 |
+| RSQ SlowMo | Two requests: `down.help`, a friend gets you up; `down.friend`, a friend puts you DOWN with no kill owed | The rescue and the 1 v 1 |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -335,8 +333,8 @@ Five were changed for him, each by the owner's word, and a sixth is on the branc
   14 dives, 4 shots turned on MAP07; 15 shots, 6 kills on MAP02; no shot in the break room.
 - Earlier: following on 24 maps, doors, keys, lifts, teleporters, ledges, the catch-up out of view, DOWN and both
   ways up, the hand orders with the rig's controllers.
-- **BRANCH**, 2026-12-24: he gets you up; a 1 v 1 won, lost, without real damage, and broken by a monster. Two faults found there and one
-  crash are fixed and have not run again yet.
+- 2026-12-24, his name, the rescue and the 1 v 1: he gets you up; both of you DOWN and his shot gets you both up; a 1 v 1 won, lost, without
+  real damage, and broken by a monster. Not tried: rockets in a 1 v 1, a saved game in the middle of one.
 
 <p align="center"><img src="renders/captured_run.png" alt="Twenty-four frames from the rig, side on: he stands ready, breaks into a run leaning forward with the shotgun in both hands, and stops" width="760"></p>
 
@@ -368,7 +366,7 @@ Five were changed for him, each by the owner's word, and a sixth is on the branc
 <a name="planned"></a><img src="../design/readme_art/heads/companion/planned.gif" alt="Planned" height="44">
 
 - **With you or against you:** being hunted through a map; working against you for a map; teaming up and breaking up, decided by
-  trust. The 1 v 1 comes first (**BRANCH**).
+  trust.
 - **The break room:** his routines there and how he plays each game (`notes/ARCADE_GAMES.md`), pool included.
 - **Any weapon pack** that carries his table, as they come.
 - **Later:** personalities, barks, a squad, a director.

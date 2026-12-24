@@ -1,6 +1,9 @@
-# OWED, 2026-12-24 09:20: ONE LAUNCH, branch `companion-duel`. WAITS FOR HIS WORD (`room.sh <name> short`: 72, 74, 73, 59)
+# TWO LAUNCHES, 2026-12-24 09:26 to 09:31 (his word: "yes'"). BOTH USED. ALL OF IT IS ON `main` AND IN `pk3/`. NOTHING IS OWED
 
-Clean: merge `companion-duel` to `main` (it holds `companion-name` and `companion-revive`) and build RSQ_Companion and RSQ_SlowMo.
+1. room28: no crash. Both of you DOWN: he fires over you, five shots, both up. He still slid 39 units and knelt at your side, 71 degrees off.
+2. room29 (he brakes at 0.12 of what is left, worked out first with his own spring in a model that gave room28's slide): PASS 72, 73, 74, 59. He kneels 0 degrees
+   off your face, seen in the pictures, 16 tics after you went DOWN; up 36 tics later.
+NOT TRIED: missiles in a duel; DOWN with Champions or LegenDoom; a saved game mid-duel. TO FEEL: is the rescue too easy (DOWN lasts about 1.5 s, always the top tier).
 
 # ONE LAUNCH, 2026-12-24 09:22 (his word: "yes"). USED
 
