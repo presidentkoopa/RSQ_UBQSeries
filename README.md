@@ -392,10 +392,14 @@ Six holsters (both hips, both sides of the chest, and one over each shoulder) ca
 
 [RSQ Avatar - Main Page](Avatar/README.md)
 
-A whole body in VR: a torso, arms that run from your shoulders to your hands, the suit's own gauntlets, legs that bend when you crouch and step when you walk, and a head in mirrors. It is worked out every tic from the headset and the two controllers. **RSQ Avatar is the new Tactical Rig:** it has the whole Rig built in, worn on this body, so load it instead of RSQ_TacticalRig.pk3, never beside it. The old Rig is still here and still works alone. **New and untested: it runs on the test rig, and nobody has worn it in a headset yet.**
+**Look down. You have a body.** A torso, arms that run from your shoulders to your real hands, gauntlets, legs that bend when you crouch, a head in mirrors, and your guns in holsters on it. Two marines: the Doom Slayer, or Doomguy. Blood shows on your skin as you are hurt.
 
-<p align="center"><a href="Avatar/README.md"><img src="Avatar/docs/render_body.png" alt="RSQ Avatar: the body from five sides" width="900"></a></p>
-<p align="center"><img src="Avatar/docs/render_first_person.png" alt="Looking down at your own arms and hands" width="440"> <img src="Avatar/docs/render_hands.png" alt="The gauntlet's five standing poses" width="440"></p>
+**Finished and rig-tested, coming to the download once it has been worn:** 36 outfits you pick in the menu (Santa is in there), hands that point, pinch, make a fist and stop at walls, the finger, thumbs up and finger guns, Brutal Doom's kick with your own leg, glowing veins with berserk, arms that glitch near death and turn to gold, and a body that breathes and flinches. [Everything it does](Avatar/README.md).
+
+**RSQ Avatar is the new Tactical Rig:** it has the whole Rig built in, so load it instead of RSQ_TacticalRig.pk3, never beside it. The old Rig is still here and still works alone.
+
+<p align="center"><a href="Avatar/README.md"><img src="Avatar/docs/avatar_outfits_hero.jpg" alt="RSQ Avatar: nine of the outfits on the two marines" width="900"></a></p>
+<p align="center"><img src="Avatar/docs/avatar_hand_poses.jpg" alt="The hand's poses" width="440"> <img src="Avatar/docs/avatar_arm_looks.jpg" alt="What happens on your arms" width="440"></p>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -699,7 +703,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | pk3 | What it does |
 |---|---|
 | [RSQ_TacticalRig.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3) | Your guns on your body: six holsters on hips, chest and shoulders, a grenade spot, a keyring and an ammo pouch on the belt, spots for the saber, the whip and the flare, and cigarettes in a chest pocket. |
-| [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) | **New, untested in a headset.** A whole body: torso, arms, gauntlet hands, legs, and a head in mirrors, with RSQ Tactical Rig built in. Load it instead of RSQ_TacticalRig.pk3, never beside it. |
+| [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) | **New.** A whole body: two marines, arms, hands, legs, a head in mirrors, and RSQ Tactical Rig built in. 36 outfits, hand signs and a kick are [on their way](Avatar/README.md). Load it instead of RSQ_TacticalRig.pk3, never beside it. |
 | [RSQ_Avatar_BD22.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_BD22.pk3) | **New, untested in a headset.** An add-on: BD22 VR Reloaded's guns in the Avatar's own hands. Load after BD22 VR Reloaded (3.0.6.17 or newer) and RSQ_Avatar.pk3. [What it is and what was checked](Avatar/bd22/README.md). |
 
 **Hands**
