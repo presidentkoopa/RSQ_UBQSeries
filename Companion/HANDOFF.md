@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 09:32. ONE PAGE. EVERYTHING CODED IS ON MAIN AND IN pk3/, run on the rig. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 11:00. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-hunt` HOLDS FOUR NEW THINGS THAT ARE NOT
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -9,8 +9,10 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - HIS STATUS SCREEN is in (Use on him twice; `notes/LEVELLING_PLAN.md`). No words of this lane's in it: "stop inventing dialogue" (08:48).
 - NEXT: the list below. "rig confirmed is good enough for me" (08:40): work does not wait for the headset. No launch is left: ask.
 - HIS NAME IS RIP VAN TEAR (his word, 12-24 09:06; `levels.zs` LV_NAME, his tag, the menu; his orders say "Rip:").
-- NEW 09:31, on `main`: his name; he gets you up when you go DOWN (`rescue.zs`); 1 v 1 (`duel.zs`). RSQ SlowMo changed for both (two added requests), for his
-  answer of 09:00. NEXT: he hunts you; he is against you for a map; break up and team up by trust. No launch is left: ask.
+- NEW 09:31, on `main`: his name; he gets you up when you go DOWN (`rescue.zs`); 1 v 1 (`duel.zs`).
+- CODED SINCE, NOT COMPILED, on `companion-hunt`: his green mark and revive blast (RSQ Score changed, his "yes" of 09:34); shield and grenades only
+  ("nothing else", 10:40); three guns by the order Use This; hunted, against, break up, team up. Launches are owed: `notes/TO_TEST.md`, top.
+- A NEW WEAPON SET: when he puts the pk3 on his Desktop, run Forge2's `forge2.companion` on it here (bpy 5.3.1 by pip; 48 s) and `tools/packcheck.py`.
 - WAITS: minigames, Break Room and gun bench, "Wait until that chat is done" (Arcade Systems, 09:00).
 - New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> [short]`, with his word for each launch.
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.

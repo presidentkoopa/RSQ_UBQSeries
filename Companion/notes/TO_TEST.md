@@ -1,4 +1,4 @@
-# OWED, 2026-12-24 11:10: LAUNCHES FOR `companion-hunt`, WHICH HOLDS EVERYTHING NOT YET ON `main`. WAITS FOR HIS WORD
+# OWED, 2026-12-24 11:00: LAUNCHES FOR `companion-hunt`, WHICH HOLDS EVERYTHING NOT YET ON `main`. WAITS FOR HIS WORD
 
 On it: `companion-mark-blast` (his green mark, his revive blast, RSQ Score's `revivefire.friend`), `companion-less` (shield and grenades only; any pack's own missile is
 taken for an explosive), `companion-guns` (three guns, Use This), `companion-hunt` (hunted, against, break up, team up). NONE OF IT COMPILED.

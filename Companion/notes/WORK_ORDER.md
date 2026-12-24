@@ -134,9 +134,9 @@ THIS LANE'S READINGS in H0, for him to change: a full bar gets you up; the bar f
 |---|---|---|
 | H0 | He gets you up when you go DOWN | DONE 12-24 09:31, on `main`, run on the rig. `rescue.zs`; RSQ SlowMo changed for it (`down.help`, `down.friend`) |
 | H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | DONE 12-24 09:31, on `main`, run on the rig. The order "Rip: 1 v 1"; "1 v 1: Real Damage" in the menu; losing is a DOWN he gets you up from. `duel.zs` |
-| H2 | Be hunted: he starts away from you and hunts you through the map | CODED 12-24 11:10, branch `companion-hunt`, NOT COMPILED, NOT RUN. The order Hunt Me: he starts on ground you have walked, out of sight, and comes down your trail (`hunt.zs`) |
-| H3 | Work against: he is on the other side for a whole map | CODED 12-24 11:10, same branch. The order Against Me: hunt after hunt, and no help between |
-| H4 | Team up, break up: trust decides | CODED 12-24 11:10, same branch. At 10 or under he turns on you; beat him and give him your hand twice and he is back. Menu: Trust Can Break You Up |
+| H2 | Be hunted: he starts away from you and hunts you through the map | CODED 12-24 11:00, branch `companion-hunt`, NOT COMPILED, NOT RUN. The order Hunt Me: he starts on ground you have walked, out of sight, and comes down your trail (`hunt.zs`) |
+| H3 | Work against: he is on the other side for a whole map | CODED 12-24 11:00, same branch. The order Against Me: hunt after hunt, and no help between |
+| H4 | Team up, break up: trust decides | CODED 12-24 11:00, same branch. At 10 or under he turns on you; beat him and give him your hand twice and he is back. Menu: Trust Can Break You Up |
 | H5 | Play pool, hang out | The Break Room: D1 above and `ARCADE_GAMES.md` (how he plays each game is written; none coded) |
 
 ## THE PAUSE (his word, 2026-12-24 04:05)
