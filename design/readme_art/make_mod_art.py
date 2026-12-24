@@ -19,6 +19,8 @@ M={ # folder: (title, sprite prefix, colour)
 'WADs':('WADS','SARG','green'),
 # RSQ Avatar (2026-12-21): the player's own sprite, since the mod is the player's body
 'Avatar':('RSQ AVATAR','PLAY','cyan'),
+# RSQ Companion (2026-12-24): the player's sprite too, he is the other marine; blue, the nearest of the twelve to his indigo
+'Companion':('RSQ COMPANION','PLAY','blue'),
 'ArcadeSystems':('RSQ ARCADE SYSTEMS','CYBR','purple'),
 # the FX Lab packs and Vanilla+ (2026-12-15)
 'FXLabGuns':('RSQ FX LAB GUNS','CPOS','fireblu'),'FXLabHits':('RSQ FX LAB HITS','HEAD','red'),'FXLabEnemies':('RSQ FX LAB ENEMIES','BOSS','abyss'),

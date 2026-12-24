@@ -150,13 +150,18 @@ done without a rig run; this lane says what cannot). CODE ONLY, a branch each, m
 |---|---|---|
 | R1 | RSQ Optimization's monster rounds and him | READ 04:23, NOTHING TO CHANGE. `Gore/zscript/rsqgo/rounds.zs` 463 to 487 (RdBlocked): a round gives the shot back to Brutal Doom's own bullet the tic before it would touch ANY thing in the blockmap that is SOLID or SHOOTABLE, and he is both (`marine.zs` 102, 112). The real bullet then meets him by his own rule (`CanCollideWith`: a monster's missile hits him unless he is down). A hitscan flown as a round is fired again by its shooter where it would hit: the engine's own hitscan, which finds him. While he is down a round near him is handed back a tic early and flies through: one spawn more, no harm. Only with Brutal Doom's monsters |
 | R2 | The art this lane made | CODED 04:23, branch `companion-series-art` 9411b0f3b, in check-2. Stay = Visual Rewards' hand marker, Come = its hook, Hold Fire = its lock, Go = RSQ Score's dash; boots and landing = RSQ Melee's thuds (THE SERIES HAS NO BOOT SOUND; pitch numbers are this lane's, NOT HEARD) |
-| R3 | The Wheel's sheet says what a trigger on it does | TO DO (`Wheel/zscript/wheel/wr_sheet.zs`), on `companion-wheel` |
-| R4 | He hands you a grenade | TO DO (`share.zs`, `nades.zs`, RSQ Grenade's service) |
-| R5 | He calls a target, and the controller pulse for it | TO DO: his reading of "calls": a monster coming at you that you cannot see and he can |
-| R6 | A hand on his shoulder holds him back; a high five | TO DO (headset only: cannot be checked on the rig) |
-| R7 | Idle: checks his gun, a salute, sits | TO DO: checking his gun from his own reload moves; a salute and a sit need clips: search the database again, say what is there |
-| R8 | A Gadgets tool of his (F6) | TO DO: one request in RSQ Gadgets ("Yes: I change Gadgets"); the mine and the decoy. Distance Grab: its grab is a player's palm; nothing for him |
-| R9 | A headlock of his own | He said "Skip it" at 02:02 and it is on the list he sent at 04:19. TO DO LAST, and say so |
-| R10 | Beam and the five melee upgrades on his guns | TO LOOK AT: each expects a player; say for each whether it can be done without a run |
-THEN PING HIM (PushNotification and the reply).
+| R3 | The Wheel's sheet says what a trigger on it does | PAUSED 04:25, NOT STARTED. Was: TO DO (`Wheel/zscript/wheel/wr_sheet.zs`), on `companion-wheel` |
+| R4 | He hands you a grenade | PAUSED 04:25, NOT STARTED. Was: TO DO (`share.zs`, `nades.zs`, RSQ Grenade's service) |
+| R5 | He calls a target, and the controller pulse for it | PAUSED 04:25, NOT STARTED. Was: TO DO: his reading of "calls": a monster coming at you that you cannot see and he can |
+| R6 | A hand on his shoulder holds him back; a high five | PAUSED 04:25, NOT STARTED. Was: TO DO (headset only: cannot be checked on the rig) |
+| R7 | Idle: checks his gun, a salute, sits | PAUSED 04:25, NOT STARTED. Was: TO DO: checking his gun from his own reload moves; a salute and a sit need clips: search the database again, say what is there |
+| R8 | A Gadgets tool of his (F6) | PAUSED 04:25, NOT STARTED. Was: TO DO: one request in RSQ Gadgets ("Yes: I change Gadgets"); the mine and the decoy. Distance Grab: its grab is a player's palm; nothing for him |
+| R9 | A headlock of his own | PAUSED 04:25, NOT STARTED. He said "Skip it" at 02:02 and it is on the list he sent at 04:19. TO DO LAST, and say so |
+| R10 | Beam and the five melee upgrades on his guns | PAUSED 04:25, NOT STARTED. Was: TO LOOK AT: each expects a player; say for each whether it can be done without a run |
+PAUSED, his word 04:25: "lets pause for now, document what is undone and planned, design readme, commit, push all,
+then push readme to main". R3 TO R10 ARE NOT STARTED AND WAIT FOR HIM. The reminder was deleted; none is set.
+WHAT IS UNDONE AND PLANNED, for a reader: `Companion/README.md`, sections "Not done" and "Planned" (written 04:27).
+THE README WEARS THE SERIES' LOOK (04:27): its title, divider and section headers were made by the series' own kit
+(`design/readme_art/make_mod_art.py` and `apply_readme_art.py`, a row for Companion added to each: the player's
+sprite, as RSQ Avatar has, in blue), run for his page alone. Nothing was drawn by hand.
 
