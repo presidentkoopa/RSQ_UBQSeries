@@ -55,3 +55,14 @@ floor     loop    82_05    2.00  6.00     # "sitting on ground relaxing": sat on
 floorup   once    140_08   3.30  6.00     # the end of outback: from sitting on the floor to his feet
 yawn      once    111_32   0.30  6.20     # "Stretch and yawn": both arms up and wide, feet planted
 five      oncemu  141_22   0.30  1.60     # "High Five" (filmed walking past): the RIGHT hand up and forward, highest at tic 23 of 45. Mirrored to his left hand, from the hips up
+# ---- what he does with himself in the lounge (2026-12-24, his word 17:58: "he will need some character, idle behavior, activity in the lounge"): sheet_lounge_moves.png
+drink     once    13_09    0.20  9.10     # "drink soda": his RIGHT hand to his mouth, twice; feet planted
+loosen    once    42_01    0.20  9.40     # "stretch - rotate head, shoulders, arms, legs"
+jacks     once    13_29    0.20  7.00     # "jumping jacks, side twists, bend over, squats": the jumping jacks
+squats    once    13_29    31.0  37.8     # ...and the squats
+lean      loop    22_18    1.90  4.30     # "leans with hands on high stool": bent forward, both hands on something
+twist     loop    15_05    110.0 116.0    # "dance - Egyptian walk, the Dive, the Twist, the Cabbage Patch": the feet turning on the spot
+groove    loop    15_05    118.5 124.5    # ...and both arms going round before him
+chicken   once    18_15    0.20  12.2     # "chicken dance"
+spar      once    79_08    1.00  3.60     # "boxing": at nobody
+pat       once    77_08    0.20  8.20     # "investigating thing on ground with two hands"

@@ -46,7 +46,7 @@ class RSQCN_Next : EventHandler
 		{
 			scene = want; t0 = level.maptime; step = 0; tries = 0;
 			if (want != 0) Console.Printf("NEXT ===== scene %d begins, %s, tic %d", want, level.MapName, level.maptime);
-			if (want > 0 && want < 12) { Clear(); Put(p, 0, -600, 90); if (m) { Put(m, 0, -530, 270); m.body.snap = true; Calm(m); } }
+			if (want > 0 && want < 12) { Clear(); Put(p, 0, -600, 90); if (m && m.body) { Put(m, 0, -530, 270); m.body.snap = true; Calm(m); } }
 		}
 		if (scene == 0) return;
 		int k = level.maptime - t0;
@@ -261,6 +261,7 @@ class RSQCN_Next : EventHandler
 			if (k == 100) Told(m == null && !(level.MapName ~== "RSQAR05"), String.Format("%s: he is not here", level.MapName));
 			if (k == 130) Go("RSQAR05");
 		}
+		if (scene == 24 && m) Life(m, p, k);
 		// 23: he is on a couch
 		if (scene == 23 && m)
 		{
@@ -279,6 +280,44 @@ class RSQCN_Next : EventHandler
 			if (k == 300) { m.orderTic = 0; m.stTic = 0; m.Used(p); }
 			if (k > 300 && k < 620 && k % 35 == 0) Console.Printf("NEXT 23 tic %d: rest %d, %.0f from you, z %.0f, floor %.0f", k, m.rsNow, m.Distance2D(p), m.pos.z, m.floorz);
 			if (k == 620) Told(m.rsNow == 0 && !m.staying && abs(m.pos.z - m.floorz) < 1.0, "Use on him: he gets up and comes along");
+		}
+	}
+	// ---- 24: the lounge. Every thing he can do there, in turn (his thirty seconds are not waited out). For all but two he is put near the end of his way
+	int what24, did24;
+	void Life(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		static const String W[] = { "jukebox", "bar", "pool table", "air hockey", "floor", "couch", "mirror", "pet", "lava lamp", "you" };
+		let f = m.hand.FloorPlan(m);
+		if (k == 1) { step = 0; what24 = 0; did24 = 0; m.staying = false; m.LgOver("the test"); }
+		if (!f.done) { if (k % 35 == 0) Console.Printf("NEXT 24 tic %d: %d squares felt out", k, f.todo.Size()); m.lgNext = level.maptime + 100; return; }
+		if (step == 0) { Console.Printf("NEXT 24 tic %d: the floor is %d squares", k, f.todo.Size()); step = 1; }
+		if (what24 >= 10) { if (step != 9) { step = 9; Told(did24 >= 8, String.Format("he did %d of the 10 things", did24)); } return; }
+		if (step == 1)
+		{
+			m.LgOver("the next"); m.rsNow = 0; m.bThruActors = false; if (m.body) { m.body.shotOn = false; m.body.RestOver(); }
+			bool can = false;
+			for (int i = 0; i < 6 && !can; i++) can = m.LgGo(f, what24);
+			Console.Printf("NEXT 24 tic %d: the %s: %s, %d squares to go", k, W[what24], can ? "off he goes" : "NO", m.lgWay.Size());
+			if (!can) { what24++; return; }
+			if (what24 > 1 && m.lgWay.Size() > 5) { m.SetOrigin((f.At(m.lgWay[m.lgWay.Size() - 5]), m.pos.z), false); m.lgAt = m.lgWay.Size() - 5; m.body.snap = true; }
+			step = 2; keep = k;
+		}
+		else if (step == 2)
+		{
+			if (m.lgNow == RSQCO_Marine.LG_DO)
+			{
+				// you stand to one side of him, where you can see
+				double face = m.angle;
+				for (int i = 0; i < 12; i++) { double b = face + 60.0 + i * 30.0; p.SetOrigin((m.pos.x + cos(b) * 72.0, m.pos.y + sin(b) * 72.0, m.pos.z), false); if (what24 != 9 && p.TestMobjLocation() && f.Fits(p.pos.xy) && p.CheckSight(m)) break; if (what24 == 9) break; }
+				step = 3; keep = k; did24++;
+			}
+			else if (k - keep > 1200) { Console.Printf("NEXT 24 tic %d: he never came to the %s", k, W[what24]); step = 1; what24++; }
+		}
+		else if (step == 3)
+		{
+			p.angle = p.AngleTo(m); p.vel = (0, 0, 0);
+			if (int(k - keep) % 70 == 60) Console.Printf("NEXT 24 tic %d: at the %s: stage %d, rest %d, film %s, shot %d, glass %d, %.0f from you", k, W[what24], m.lgNow, m.rsNow, m.body.restClip, m.body.shotOn, m.lgGlass != null, m.Distance2D(p));
+			if (k - keep > 270) { step = 1; what24++; }
 		}
 	}
 	bool OutCold() { let c = CVar.FindCVar("rsqco_passout"); return c && c.GetInt() > 50; }

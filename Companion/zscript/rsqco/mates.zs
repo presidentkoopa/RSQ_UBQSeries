@@ -133,3 +133,16 @@ extend class RSQCO_Handler
 		if (Debug()) Console.Printf("RSQCO SQUAD marine %d tic %d", n, level.maptime);
 	}
 }
+
+// ---- the floor of the Break Room, for lounge.zs (here, because the handler must be read before it is added to)
+extend class RSQCO_Handler
+{
+	transient RSQCO_Floor plan;
+	// (a marine asks for it while he is in the room)
+	RSQCO_Floor FloorPlan(Actor a)
+	{
+		if (plan == null) plan = RSQCO_Floor.Begin(a);
+		if (!plan.done) plan.Feel(a);
+		return plan;
+	}
+}

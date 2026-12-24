@@ -250,6 +250,8 @@ OptionMenu "RSQCO_Test"
 	Option "Trust", "rsqco_trust", "OnOff"
 	StaticText " "
 	StaticText "Break Room", "gold"
+	// tip: After a while in the Break Room he goes off by himself: he dances, drinks, works out, sits down.
+	Option "Lounges About", "rsqco_lounge", "OnOff"
 	// tip: With RSQ Arcade Systems: tell him to wait in the Break Room and he sits the next map out.
 	Option "Sits Maps Out", "rsqco_sitout", "OnOff"
 	// tip: How often, out of a hundred, you come back and he is out cold on a couch.

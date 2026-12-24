@@ -19,6 +19,7 @@ An alarm carries it on; if he says stop, set none.
 | 9 | He learns how you play | `learn.zs` | coded 12-24, NOT COMPILED |
 | 10 | A director: a map gets highs and lows | `director.zs` | coded 12-24, NOT COMPILED |
 | 11 | A squad of two or three | `mates.zs` | coded 12-24, NOT COMPILED |
+| 13 | In the lounge (his word, 12-24 17:58: "he will need some character, idle behavior, activity in the lounge after a period of time.") | `lounge.zs` | coded 12-24, NOT COMPILED |
 | 12 | One launch script with a scene for each | `tools/testroom` | |
 
 ## Part 2: needs another mod changed. LAST, AND ONLY WITH HIS YES

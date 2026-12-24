@@ -103,3 +103,4 @@ server bool rsqco_mapmind = true;  // Remembers The Map: lost, he shows you a do
 server bool rsqco_secrets = true;  // Hints At Secrets: ...or, seldom, the wall of a secret not found
 server bool rsqco_director = true; // Highs And Lows: he alone, by how hard it is going (director.zs)
 server int rsqco_squad = 1;        // Squad Size: 1 Rip, 2 or 3 with one or two more (mates.zs)
+server bool rsqco_lounge = true;   // Lounges About: in RSQ Arcade Systems' Break Room he finds himself something to do (lounge.zs)

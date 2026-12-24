@@ -37,6 +37,7 @@ version "4.14"
 #include "zscript/rsqco/bash.zs"      // ...with RSQ ShieldSaw loaded: every third blow is a shove with his shield that throws the monster back
 #include "zscript/rsqco/idle.zs"      // ...between fights: a wave when he sees you again, a look about and at his wrist when you both stand (filmed)
 #include "zscript/rsqco/couch.zs"     // ...he sits a map out in the Break Room, now and then passed out on its couch; he sits down when you stop long
+#include "zscript/rsqco/lounge.zs"    // ...what he does with himself in the Break Room's lounge (after couch.zs, five.zs is asked by name)
 #include "zscript/rsqco/share.zs"     // ...he throws you ammo from his own, or a stimpack, when you are low (the filmed throw)
 #include "zscript/rsqco/slowmo.zs"    // ...with RSQ SlowMo loaded: his dive from a rocket asks it for slow motion
 #include "zscript/rsqco/tandem.zs"    // ...what you launch or kick into the air is his first target; what you hold in a headlock he leaves alone

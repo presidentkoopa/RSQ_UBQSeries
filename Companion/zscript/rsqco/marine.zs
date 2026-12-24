@@ -152,6 +152,7 @@ class RSQCO_Marine : Actor
 		if (isDown || level.maptime < orderTic + 12) return;
 		orderTic = level.maptime;
 		if (against) { NoOrder(); return; }                      // (hunt.zs)
+		if (Lounging() && what != O_STAY) LgOver("you want him");      // (lounge.zs)
 		if (RestAsked(what)) return;                             // (couch.zs)
 		MateOrder(what);                                         // (mates.zs)
 		ackTics = 30;
@@ -205,6 +206,7 @@ class RSQCO_Marine : Actor
 			if (!dueling) UpBlast();            // (owedmark.zs)
 			return true;
 		}
+		if (Lounging()) { orderTic = 0; Order(O_COME, pos); return true; }      // (lounge.zs)
 		if (RestAsked(O_COME)) return true;                             // (couch.zs)
 		if (mate == 0 && UsedTwice()) return true;                                   // the second press: his guns and levels (status.zs)
 		Order(staying ? O_COME : O_STAY, pos);
@@ -481,7 +483,7 @@ class RSQCO_Marine : Actor
 		body.stepLoud = TN_STEPS;                               // (tune.zs)
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = MateFit(cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0);      // (mates.zs)
-		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn && !OnRest() && !Saluting() && !HallNoGuns();      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
+		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn && !OnRest() && !Lounging() && !Saluting() && !HallNoGuns();      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
 		body.reach = (isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
 		body.helper = heOn;
 		body.crook = Crooked();                                 // (headlock.zs)
@@ -507,6 +509,7 @@ class RSQCO_Marine : Actor
 		if (thatMark != null) thatMark.Destroy();
 		if (owedMark != null) owedMark.Destroy();
 		RoundsEnd();                                            // (rounds.zs)
+		LgOver("he is gone");
 		LampEnd();                                              // (his lamp and its light: lamp.zs)
 		SawEnd();                                               // (his disc in the air goes with him: sawthrow.zs)
 		Super.OnDestroy();
@@ -1592,6 +1595,7 @@ class RSQCO_Marine : Actor
 		bShootable = !InHall();                                 // (the handler takes it off for the length of the player's own shots)
 		if (health < HEALTH_FULL && !duelOn && foe == null && level.maptime > hurtTic + 175 && (level.maptime & 3) == 0) health++;
 		if (mate == 0 && RestTick()) return;                                 // sat, or out cold on a couch (couch.zs)
+		if (LoungeTick()) { lastPos = pos; return; }            // what he does with himself in the Break Room (lounge.zs)
 		if (Mantling()) return;
 		if (OnFloor()) airJumps = 0;
 		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him

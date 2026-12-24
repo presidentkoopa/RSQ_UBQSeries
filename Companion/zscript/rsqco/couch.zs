@@ -47,7 +47,7 @@ extend class RSQCO_Body
 
 extend class RSQCO_Marine
 {
-	enum ERest { RS_NONE, RS_WAIT, RS_SEAT, RS_OUT, RS_UP, RS_FLOOR }
+	enum ERest { RS_NONE, RS_WAIT, RS_SEAT, RS_OUT, RS_UP, RS_FLOOR, RS_DOWN }
 	const RS_SEATUP = 6.5;          // his hips in the film are 13 up; on a couch 16 high they are 19.5
 	const RS_LIEUP = 18.0;          // lying: the couch's top, and the thickness of him
 	const SIT_AFTER = 2100;         // tics both of you have stood (a minute)
@@ -172,8 +172,7 @@ extend class RSQCO_Marine
 		SetOrigin(rsFrom, false);
 		rsUp = lift;
 		angle = rsYaw; wantYaw = rsYaw;
-		staying = false; sent = false;
-		if (body != null) body.snap = true;
+		if (lgNow == LG_NONE) { staying = false; sent = false; if (body != null) body.snap = true; }      // (from the lounge he walks to it, and is still told what he was told)
 	}
 
 	// Use pressed at him, near by. (The couch's own blocks stand between a use line and him.)
@@ -191,7 +190,7 @@ extend class RSQCO_Marine
 	bool RestAsked(int what)
 	{
 		if (rsNow == RS_NONE || rsNow == RS_WAIT) return false;
-		if (rsNow == RS_UP) return true;
+		if (rsNow == RS_UP || rsNow == RS_DOWN) return true;
 		if (what == O_STAY) return true;
 		RestWake(1.2);
 		return true;
@@ -289,6 +288,18 @@ extend class RSQCO_Marine
 			lastPos = pos;
 			return true;
 		}
+		if (rsNow == RS_DOWN)
+		{
+			// (the lounge, lounge.zs: his back to the couch, he lets himself down on it. In the film his hips go down from its tic 25 to 70)
+			double f = body.MoveIn("sitdown") ? RSQCO_Body.Ease((body.ShotAt() - 25.0) / 45.0) : 1.0;
+			body.restUp = rsUp * f;
+			Vector3 spot = rsTo + (rsFrom - rsTo) * f;
+			if ((spot - pos).Length() > 0.05) SetOrigin(spot, true);
+			lastPos = pos;
+			if (!body.MoveIn("sitdown")) rsNow = RS_SEAT;
+			else if (body.ShotAt() > 80.0) body.restClip = "seat";
+			return true;
+		}
 		body.restUp = rsUp;
 		if (rsNow == RS_FLOOR)
 		{
@@ -308,7 +319,8 @@ extend class RSQCO_Marine
 			else if (body.ShotAt() <= 2.0) body.shotRate = 0.12;
 			if (now % 140 == 20) A_StartSound("rsqas/pet_snore", CHAN_VOICE, 0, 0.5);
 		}
-		if (RestTouched()) RestWake(1.2);
+		if (RestTouched()) { LgOver("you want him"); if (staying) { staying = false; sent = false; } RestWake(1.2); }
+		else if (rsNow == RS_SEAT && LgSatEnough()) RestWake(1.2);
 		return true;
 	}
 }
