@@ -1,10 +1,10 @@
-// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): the four faults seen in the pictures of 2026-12-24 07:25, after their fix.
-rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; qz_state;
-// 61 a close look at him at rest: his pistol, shotgun, rocket launcher, plasma rifle
-rsqco_gun 1; rsqco_ck 61; wait 110; rsqco_gun 2; wait 90; rsqco_gun 5; wait 90; rsqco_gun 6; wait 90; rsqco_gun -1;
-// 62 HE Shots and Submunitions on his shotgun: where the blast is and whose XP; no flash over your eyes when he levels
-bonsai_damage_to_xp_factor 50; bonsai_upgrade_choices_per_gun_level 1; rsqco_credit 0;
-rsqco_gun 2; rsqco_ck 62; wait 700; rsqco_credit 1;
-// 54 his health bar, hurt
-rsqco_ck 54; wait 180;
+// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): the four items coded 2026-12-24 07:45 (R3, R4, R5, R8).
+rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; wr_debug 1; qz_state;
+rsqco_ck 63; wait 260;
+rsqco_ck 64; wait 200;
+rsqco_ck 65; wait 420;
+rsqco_ck 66; wait 280;
+// 59 the sheet's own line: the ring opened, his orders, back, the gadgets, back
+rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160;
+rsqco_ck 60; wait 5; qz_ltrigger 1; wait 4; qz_ltrigger 0; wait 160; +wr_wheel; wait 3; -wr_wheel; wait 30;
 rsqco_ck 0; wait 20; qz_state; quit

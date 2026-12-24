@@ -44,6 +44,10 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   54: ('his bar, none on the barrel',    lambda L: any(re.search(r'tic \d+: .*a bar over him 1, over the barrel 0', l) for l in L)),
   56: ('his objects outlive Slappers',   lambda L: any(re.search(r'weapon objects (\d+), made \1 times', l) for l in L) and (most(L, r'shots (\d+)') or 0) > 0),
   62: ('HE Shots lands on the monster',  lambda L: (most(L, r'on the monster (\d+)') or 0) > 0 and (most(L, r'at his feet (\d+)') or 0) * 5 < (most(L, r'blasts seen (\d+)') or 1)),
+  63: ('he throws you a grenade',        lambda L: (most(L, r'you have (\d+) grenades') or 0) > 0 and (most(L, r'caught (\d+)') or 0) > 0),
+  64: ('he calls a target behind you',   lambda L: (most(L, r'calls (\d+)') or 0) > 0 and (most(L, r'knocks (\d+)') or 0) == 2 and any('the arrow is on DoomImp' in l for l in L)),
+  65: ('his spring mine',                lambda L: (most(L, r'set by him (\d+)') or 0) > 0),
+  66: ('his decoy as he goes down',      lambda L: (most(L, r'dropped (\d+)') or 0) > 0 and any('RSQGA_Holo and RSQGA_Holo' in l for l in L)),
   59: ('the Wheel: his ring',            lambda L: any('into slot' in l and 'RSQCO_Cmd' in l and 'RSQGA_' not in l for l in L)),
   60: ('the Wheel: the gadget ring',     lambda L: any('into slot' in l and 'RSQGA_' in l and 'RSQCO_Cmd' not in l for l in L)),
 }

@@ -146,7 +146,7 @@ class RSQCO_Room : EventHandler
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
 			if ((scene >= 50 && scene <= 69) && scene != 41)
 			{
-				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62;
+				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66;
 				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
 				m.hurtTic = 0;
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
@@ -289,6 +289,65 @@ class RSQCO_Room : EventHandler
 				int yours = (gb != null && pmo.player.ReadyWeapon != null) ? gb.GetInt("xp", "", 0, 0, pmo.player.ReadyWeapon) : -2;
 				Console.Printf("ROOM 62 tic %d: gun %s; blasts seen %d, of them on the monster %d, at his feet %d; the pinky's health %d; the xp of the gun in YOUR hand %d; his level %d; your health %d", k, gun, seenFly, seenBounce, seenSeek, ma != null ? ma.health : 0, yours, m.lvLevel, pmo.health);
 			}
+		}
+		// ---- 63: you have no grenade and he has four: he throws you one of his
+		if (scene == 63)
+		{
+			class<Inventory> gn = m.NadeAmmo();
+			if (k == 5 && gn != null)
+			{
+				pmo.TakeInventory(gn, 99); m.TakeInventory(gn, 99); m.GiveInventory(gn, 4);
+				m.nadeSeen = 0; m.shTic = 0; m.shMap = "";
+				base0 = m.nCaught;
+			}
+			if (gn != null && k > 5 && k % 35 == 0) Console.Printf("ROOM 63 tic %d: you have %d grenades, he has %d; caught %d; he will give %d more", k, pmo.CountInv(gn), m.CountInv(gn), m.nCaught - base0, m.shNades);
+		}
+		// ---- 64: an imp that cannot move stands behind you, awake and after you; he stands in front of you and sees it
+		if (scene == 64)
+		{
+			if (k == 5)
+			{
+				ma = ck.Put("DoomImp", (120, -900, 0), m, 4000, true);
+				if (ma != null) { ma.target = pmo; ma.bNoPain = true; }
+				base0 = m.nCall; base1 = m.nPulse; m.clNext = 0;
+			}
+			if (ma != null && ma.health > 0) ma.target = pmo;
+			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 64 tic %d: calls %d, knocks %d (side %d), the arrow is on %s; his foe %s", k, m.nCall - base0, m.nPulse - base1, m.plSide, m.clWho != null ? m.clWho.GetClassName() .. "" : "nothing", m.foe != null ? m.foe.GetClassName() .. "" : "none");
+		}
+		// ---- 65: two pinkies come at him on foot, you are 200 off, you carry a mine: he leaves one where he stands
+		if (scene == 65)
+		{
+			if (k == 5)
+			{
+				class<Inventory> mc = "RSQGA_Mine";
+				if (mc != null) pmo.GiveInventory(mc, 1);
+				m.SetOrigin((0, -350, 0), false); m.staying = false; m.gtMap = ""; m.gtNext = 0;
+				ma = ck.Put("Demon", (-60, 0, 0), m, 600, false); mb = ck.Put("Demon", (60, 0, 0), m, 600, false);
+				base0 = m.nGadget;
+			}
+			if (k > 5 && k % 20 == 0)
+			{
+				Service gs = RSQCO_Series.Ask("RSQGA_Service");
+				int outs = 0;
+				let mi = ThinkerIterator.Create("RSQGA_MineOut");
+				while (mi.Next()) outs++;
+				Console.Printf("ROOM 65 tic %d: you carry %d mines; set by him %d, standing %d; the pinkies %d and %d health, %d and %d from him; he is %d from you; crowd %d, backing %d; your health %d", k, gs != null ? gs.GetInt("count", "RSQGA_Mine", 0, 0, pmo) : -1, m.nGadget - base0, outs, ma != null ? ma.health : 0, mb != null ? mb.health : 0, ma != null ? int(m.Distance2D(ma)) : -1, mb != null ? int(m.Distance2D(mb)) : -1, m.Distance2D(pmo), m.GadgetCrowd(), m.fmBack, pmo.health);
+			}
+		}
+		// ---- 66: two imps are after him and he goes down; you carry a decoy: he drops one and they go for it
+		if (scene == 66)
+		{
+			if (k == 5)
+			{
+				class<Inventory> dc = "RSQGA_Decoy";
+				if (dc != null) pmo.GiveInventory(dc, 1);
+				m.gtMap = "";
+				ma = ck.Put("DoomImp", ck.Spot(-120, -200), m, 600, true); mb = ck.Put("DoomImp", ck.Spot(120, -200), m, 600, true);
+				base0 = m.nGadget;
+			}
+			if (k == 30 && ma != null) { ma.target = m; if (mb != null) mb.target = m; m.GoDown(ma); }
+			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 66 tic %d: he is %s; dropped %d; the imps are after %s and %s", k, m.isDown ? "DOWN" : "up", m.nGadget - base0, ma != null && ma.target != null ? ma.target.GetClassName() .. "" : "nothing", mb != null && mb.target != null ? mb.target.GetClassName() .. "" : "nothing");
+			if (k == 260 && m.isDown) m.GetUp("the test is over", 100);
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
