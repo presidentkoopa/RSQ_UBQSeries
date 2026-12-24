@@ -21,6 +21,15 @@ class RSQAS_Title : EventHandler
 		if (s && !s.booted) RSQAS_MainMenu.DrawStart(s.clock);
 	}
 
+	// THE TITLE'S SKY IS OURS (MAPINFO): a weather mod's, put over it, is taken off again within a tic
+	transient TextureID sky;
+	override void WorldTick()
+	{
+		if (!(level.MapName ~== "TITLEMAP")) return;
+		if (!sky.IsValid()) sky = TexMan.CheckForTexture("RQHS01", TexMan.Type_Any);
+		if (sky.IsValid() && level.skytexture1 != sky && !(TexMan.GetName(level.skytexture1).Left(4) ~== "RQHS")) level.ChangeSky(sky, sky);
+	}
+
 	// The title screen is always up on the title map: no "press a key" step. NOT AT ONCE when a menu closes: a new game closes them all and begins only a
 	// tic later (g_game.cpp ga_newgame2), and a menu put up in between stood over the new game, paused it before its third tic, and kept Corruption Cards
 	// from ever dealing (owner 2026-12-23 09:02: "we start a new game, but have to escape back to the menu to start another new game").

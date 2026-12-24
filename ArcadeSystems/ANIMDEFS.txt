@@ -80,3 +80,7 @@ Texture Optional RQXHWF00
 // what the arena's two camera souls see (zscript/rsqas/arena.zs)
 cameratexture RSQACM1 256 144
 cameratexture RSQACM2 256 144
+
+// the title's sky (MAPINFO TITLEMAP): RSQ Environment's RSKHM
+texture RQHS01
+	range RQHS64 tics 3

@@ -3,6 +3,14 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 Arcade Systems, Avatar: the menu, the maps, the break room (run once on the rig, not worn)
+
+- **TRAINING ROOM and PASSWORD** start at once. The difficulty is asked after the password, not before it.
+- **Hell's meteor sky** moves behind the title: RSQ Environment's own, inside this pack.
+- **Maps hidden behind other maps:** two mapsets with a MAP01 have one between them, the last one loaded. `tools/arcade/hidden_maps.py` gives the hidden ones names of their own in one more pack, and the arcade finds them.
+- **Break room:** the monsters stand on the floor, the poker machine's buttons are on it.
+- **RSQ Avatar: Reset Avatar**, on the key that was Recenter Torso. After an alt-tab: stand up, look straight ahead, press it.
+
 ## 2026-12-24 RSQ Arcade Systems: all nineteen gadgets, 750 to 2000 gold (not run, not worn)
 
 - **The gadget machine sells every gadget.** Knock on the glass and the shelves turn to the rest.

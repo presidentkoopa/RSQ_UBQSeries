@@ -53,3 +53,5 @@ The wall fan (models/rsqas/fan.md3, fanblades.md3): Forge 2's (this series), fro
 The owner's own words for the staff roll (2026-12-24 10:29): Doom Arcade is thankful to the community for the decades of blood and fun.
   Ermac: ShieldSaw and infinite community contributions. TefMeister: weapon development code.
   Special thanks to the members of the QZD community: Wayno, Bankporters, KatherineCode, Ermac, Emawind, Darth J0K3R, and many more.
+
+- **The sky behind the title**: Eradrop's "Animated SkyBox" pack (DoomWorld, 2017), recolored for RSQ Environment.

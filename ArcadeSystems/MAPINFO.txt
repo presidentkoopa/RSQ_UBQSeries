@@ -186,9 +186,10 @@ map RSQAMB "WARNING"
 
 // THE TITLE MAP (tools/arcade/mktitle.py): the engine loads a map named TITLEMAP as the title screen. Open sky, so RSQ
 // Environment gives it weather and an hour.
+// HELL'S METEOR SKY (owner 2026-12-24 15:37: "take an animated skybox from RSQ Environmental"): Environment's own RSKHM, its 64 pictures under our names, so it stands here with or without it.
 map TITLEMAP "Title"
 {
-	sky1 = "SKY1"
+	sky1 = "RQHS01"
 	// (its music, RSQASMNU, is started by title.zs: not before the splash, 2026-12-23. The owner, 2026-12-22: it plays through all of the menus, and under the staff roll)
 }
 
