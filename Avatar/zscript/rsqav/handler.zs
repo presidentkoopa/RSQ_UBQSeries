@@ -1261,15 +1261,31 @@ class RSQAV_Handler : EventHandler
 			double ph = gaitPhase + (sd == 0 ? 0.0 : 180.0);
 			double swing = gaitAmp * sin(ph);
 			double lift = max(0.0, cos(ph)) * gaitAmp * 0.35;
-			Vector3 ankle = (rest.x, rest.y, floorZ + RSQAV_B.Ankle(body, sd) * s + lift) + gaitDir * swing;
+			// THE SOLES ARE ON THE FLOOR (2026-12-24, the owner: "the feet sink through the floor"). A leg only folds so far (LEG_TH_MIN): with the
+			// duck button, or a low head, the hip came nearer the floor than that and the leg pushed its foot up to 12 cm under it. Now the feet
+			// go out in front, as they do when you sit down, and the hip stays above them. The other way, looking down standing, the body
+			// comes up out of reach and the feet hung 9 cm in the air: the leg is drawn that much longer (LEG_STRETCH, no more).
+			Vector3 ankle = (rest.x, rest.y, FootFloor(pmo, sd, rest + gaitDir * swing, floorZ, ps) + RSQAV_B.Ankle(body, sd) * s + lift) + gaitDir * swing;
+			double la = leg[sd].l1 * s, lb = leg[sd].l2 * s, lgk = 1.0;
+			double near = sqrt(la * la + lb * lb - 2.0 * la * lb * cos(RSQAV_C.LEG_TH_MIN)) * 1.001;
+			hip.z = max(hip.z, ankle.z + 3.0 * s);
+			Vector3 ho = ankle - hip;
+			if (ho.Length() < near)
+			{
+				double flat = sqrt(max(0.0, near * near - ho.z * ho.z));      // how far from under the hip a foot at that height has to be
+				double along = ho.x * fw.x + ho.y * fw.y;
+				double side2 = max(0.0, ho.x * ho.x + ho.y * ho.y - along * along);
+				ankle += fw * (sqrt(max(0.0, flat * flat - side2)) - along);
+			}
+			else if (ho.Length() > (la + lb) * 0.999) lgk = min(ho.Length() / ((la + lb) * 0.999), LEG_STRETCH);
 			double fyaw = by + sign * 7.0;
 			Vector3 ff = (cos(fyaw), sin(fyaw), 0);
 			Vector3 hint = ff + fw * 0.25 + lf * (sign * 0.12);     // knees point where the feet point
-			leg[sd].Solve(hip, ankle, hint, s, 0);
+			leg[sd].Solve(hip, ankle, hint, s * lgk, 0);
 
 			hipAt[sd] = hip;
-			Place(pThigh, hip, leg[sd].upper.angle, leg[sd].upper.pitch, leg[sd].upper.roll, s, ps);
-			Place(pShin, leg[sd].mid, leg[sd].lower.angle, leg[sd].lower.pitch, leg[sd].lower.roll, s, ps);
+			Place(pThigh, hip, leg[sd].upper.angle, leg[sd].upper.pitch, leg[sd].upper.roll, s, ps, lgk);
+			Place(pShin, leg[sd].mid, leg[sd].lower.angle, leg[sd].lower.pitch, leg[sd].lower.roll, s, ps, lgk);
 			Place(pFoot, leg[sd].end, fyaw, 0, 0, s, ps);
 		}
 		Holsters(p, pmo, neck, by, s, ps, wantTorso, wantLegs);
@@ -1336,6 +1352,27 @@ class RSQAV_Handler : EventHandler
 		if (!Live(pmo)) return (0, 0, 0);
 		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
 		return (-cos(bodyYaw) * frLookBack, -sin(bodyYaw) * frLookBack, 0);
+	}
+
+	const LEG_STRETCH = 1.2;
+	const STEP_UP = 24.0;                    // a stair, map units: higher or deeper than that is a wall or a drop, and no place for a foot
+	transient double footFl[2]; transient int footTic[2];
+
+	// the floor under one foot, in visual space: on stairs each foot has its own step. In the air both go with the body
+	private double FootFloor(PlayerPawn pmo, int sd, Vector3 at, double floorZ, double ps)
+	{
+		double z = pmo.pos.z;
+		if (pmo.pos.z <= pmo.floorz + 1.0)
+		{
+			let sec = Level.PointInSector(at.xy);
+			double fz = sec ? sec.NextLowestFloorAt(at.x, at.y, pmo.pos.z, 0, STEP_UP) : z;
+			if (abs(fz - pmo.pos.z) <= STEP_UP) z = fz;
+		}
+		double off = z * ps - floorZ;            // against the body's own floor, so a lift or a jump is not eased
+		if (footTic[sd] != level.maptime) footFl[sd] = off;
+		else footFl[sd] += clamp(off - footFl[sd], -5.0, 8.0);
+		footTic[sd] = level.maptime + 1;
+		return floorZ + footFl[sd];
 	}
 
 	private void Holsters(PlayerInfo p, PlayerPawn pmo, Vector3 neck, double by, double s, double ps, bool wantTorso, bool wantLegs)
