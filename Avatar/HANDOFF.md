@@ -1,6 +1,6 @@
 # HANDOFF: the avatars, 2026-12-24 13:30. On main, all three repos. Vanilla Doom VR is the Forge2 lane's (0.99.14); this lane releases under no plain number
 
-**Where it stands.** He wore the arms and hands: 01:37 "It isn't RS Avatar but it is shocking good for QZD"; 07:05 "wrist closed lets keep goi9ng".
+**FOR THE FORGE LANE, THE MERGE (his word 12-24 17:03: theirs to do; the Avatar session is on the training hall): EVERYTHING IS ON MAIN. Take `Avatar/`, `Melee/`, `ShieldSaw/` (here; packed as one by `Avatar/tools/for_sets.py`) and RSQ_VanillaDoomGuns `avatar/` + `guns/with_avatar.py` (main, a3770ac). Wherever a line below says "branch", "not on main" or "not tested branches", it is old: all of it was merged 12-24 13:20. Still to come from here: a small service `RSQAV_BodyService` in `zscript/rsqav/signs.zs`.** **Where it stands.** He wore the arms and hands: 01:37 "It isn't RS Avatar but it is shocking good for QZD"; 07:05 "wrist closed lets keep goi9ng".
 - **Vanilla Doom VR 0.99.4 to 0.99.6 were made by the Forge 2 lane overnight**, packed with `guns/with_avatar.py`, which dresses the pack (below). Its kit
   has the guest and Suit 3/4 now (Forge2 `forge2/kit`, read 07:10). This lane released nothing under a plain number and must not: the numbers are theirs.
 - **THE JOB NOW IS THE REST OF THE MARINE (his word, 07:20: "get the rest of the fuckin marine in the fucking game before moving the fuck on").**
