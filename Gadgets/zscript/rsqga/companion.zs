@@ -19,8 +19,7 @@ class RSQGA_Beacon : RSQGA_Tool
 {
 	RSQGA_Companion him;
 	bool alive;				// he is with you, on this map or on his way into it
-	int charge;				// monsters dead since he was
-	bool flat;				// he died: no call until it has charged
+	bool flat;				// he died, and it is used up (owner 2026-12-24: "One beacon, one marine")
 	int hp;					// his health, carried over the maps (0: all of it)
 	int maps;				// how many he has been through with you: he learns
 	int comeAt;				// the tic he comes in after a map change
@@ -35,10 +34,7 @@ class RSQGA_Beacon : RSQGA_Tool
 	}
 	override int GhostNo() { return -1; }
 	override bool Acts() { return true; }
-	override int HeldFrame() { return flat ? 6 : alive ? 4 : 5; }		// its lamp red: it charges. Dark: he is out. Green: it is ready
-
-	static int Need() { let c = RSQGA_CvKeep.Find("rsqga_comp_kills"); return c ? max(c.GetInt(), 1) : 15; }
-	void Charged() { flat = false; charge = 0; if (owner) owner.A_StartSound("rsqga/comp/yes", CHAN_AUTO, CHANF_OVERLAP, 0.6); }
+	override int HeldFrame() { return flat ? 6 : alive ? 4 : 5; }		// its lamp red: he is dead. Dark: he is out. Green: it is ready
 
 	override void Act(PlayerPawn pmo)
 	{
@@ -71,11 +67,10 @@ class RSQGA_Beacon : RSQGA_Tool
 		Super.Travelled();
 		him = null;
 		if (alive) maps++;
-		flat = false; charge = 0;
 		comeAt = 0;
 	}
 	override void DetachFromOwner() { if (him && !him.bDestroyed && him.health > 0) him.Leave(); alive = false; Super.DetachFromOwner(); }
-	// into somebody's pockets: the handler is told at once (it looks for itself only once a second)
+	// picked up: the handler is told at once (it looks for itself only once a second)
 	override void AttachToOwner(Actor other)
 	{
 		Super.AttachToOwner(other);
@@ -238,7 +233,7 @@ class RSQGA_Companion : Actor
 		jumped = true;
 		return true;
 	}
-	// the beacon left your pockets
+	// the beacon left you
 	void Leave()
 	{
 		RSQGA_CompanionBeam.Go(pos, self);
@@ -290,7 +285,7 @@ class RSQGA_Companion : Actor
 		if (tick_) tick_.Destroy();
 		angle = aimA; vel.xy = (0, 0);
 		A_StartSound("rsqga/comp/lost", CHAN_VOICE);
-		if (beacon) { beacon.alive = false; beacon.flat = true; beacon.charge = 0; beacon.hp = 0; beacon.him = null; }
+		if (beacon) { beacon.alive = false; beacon.flat = true; beacon.stock = 0; beacon.hp = 0; beacon.him = null; }		// (the handler's Sweep takes the empty beacon away)
 	}
 
 	// ---- told
@@ -1106,17 +1101,6 @@ class RSQGA_CompanionHandler : EventHandler
 			if (level.maptime >= b.comeAt) { b.comeAt = 0; b.Bring(pmo); }
 		}
 		if (playeringame[consoleplayer] && players[consoleplayer].mo) Signs(players[consoleplayer].mo);
-	}
-
-	override void WorldThingDied(WorldEvent e)
-	{
-		let m = e.Thing;
-		if (!m || !m.bIsMonster || m.bFRIENDLY) return;
-		for (int n = 0; n < MAXPLAYERS; n++)
-		{
-			let b = Of(n);
-			if (b && b.flat && ++b.charge >= RSQGA_Beacon.Need()) b.Charged();
-		}
 	}
 
 	private ui bool Key(Name cv, String plain, int code)

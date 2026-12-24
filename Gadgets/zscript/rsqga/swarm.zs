@@ -1,14 +1,16 @@
-// RSQ Gadgets -- SWARMERS (Mor'ladim's; owner 2026-12-23 00:50: "swarmers is good"). Throw the ball: it stops in the air and opens, and eight razor mites
-// go for the monsters round it for six seconds. Then they fly back in, it shuts, and it comes back to you: put your hand to it to catch it, or it drops
-// at your feet. Ten seconds and it can be thrown again. There is only the one ball, and it is never used up.
+// RSQ Gadgets -- SWARMERS (Mor'ladim's; owner 2026-12-23 00:50: "swarmers is good"). 2026-12-24, THE REBUILD ("Every throw uses one"): throw the ball: it
+// stops in the air and opens, and eight razor mites go for the monsters round it for six seconds. POINT, and they go where you point: at a monster, all
+// eight on that one; at a place, there. When their time is up each dives into the nearest thing alive and bursts, and the ball burns away.
 class RSQGA_SwarmOut : RSQGA_Out
 {
 	const MITES = 8;
 	const HUNT = 210;
-	enum EPhase { PH_AIR, PH_OPEN, PH_HOME, PH_WAIT, PH_LIE };
-	int phase, since, homed;
+	const FAR_OFF = 900.0;			// how far from the ball they will go
+	enum EPhase { PH_AIR, PH_OPEN, PH_HOME, PH_WAIT };		// PH_HOME: the last dive
+	int phase, since;
 	Array<Actor> prey;
 	Array<RSQGA_Mite> brood;		// its eight, for the shock that charges them (RSQGA_Handler.Charge)
+	Vector3 leadAt; int leadTill; Actor leadOn;		// where the hand points
 
 	Default
 	{
@@ -17,9 +19,9 @@ class RSQGA_SwarmOut : RSQGA_Out
 		BounceType "Doom"; BounceFactor 0.4; WallBounceFactor 0.4; BounceSound "rsqga/clank";
 	}
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Swarmers"; }
-	override bool MayTake() { return phase >= PH_WAIT || (phase == PH_HOME && homed >= MITES); }
+	override String Skins() { return "BB-"; }
+	override bool MayTake() { return false; }
 	void Go(int p) { phase = p; since = 0; }
-	bool Coming() { return phase == PH_WAIT || (phase == PH_HOME && homed >= MITES); }
 
 	override void InAir() { if (age >= 13) Burst(); }
 	override void Landed() { if (phase == PH_AIR) { SetOrigin(pos + (0, 0, 30), true); Burst(); } }
@@ -37,13 +39,32 @@ class RSQGA_SwarmOut : RSQGA_Out
 		for (int i = 0; i < MITES; i++)
 		{
 			let m = RSQGA_Mite(Spawn("RSQGA_Mite", pos, NO_REPLACE));
-			if (!m) { homed++; continue; }
+			if (!m) continue;
 			m.ball = self; m.target = target; m.no = i;
 			brood.Push(m);
 			double a = 360.0 * i / MITES;
 			m.vel = (cos(a) * 9, sin(a) * 9, frandom[RSQGA_Shot](1, 6));
 		}
 	}
+	// the hand's word (hand.zs, several times a second while it points): at a monster, or at a place
+	void Lead(Vector3 at)
+	{
+		if (phase != PH_OPEN || level.Vec3Diff(pos, at).Length() > FAR_OFF) return;
+		leadAt = at; leadTill = level.maptime + 20;
+		Actor was = leadOn;
+		leadOn = null;
+		double best = 90;
+		let it = BlockThingsIterator.CreateFromPos(at.x, at.y, at.z - 64, 128, 96, false);
+		while (it.Next())
+		{
+			let m = it.thing;
+			if (!Hostile(m)) continue;
+			double d = max(0, level.Vec3Diff(at, m.pos + (0, 0, m.height * 0.5)).Length() - m.radius);
+			if (d < best) { best = d; leadOn = m; }
+		}
+		if (leadOn && leadOn != was) { A_StartSound("rsqga/mites", CHAN_VOICE); RSQGA_Buzzer.Start(target, 0, 0.25, 2); }
+	}
+	bool Led() { return level.maptime < leadTill; }
 	void GoHunt()
 	{
 		prey.Clear();
@@ -54,45 +75,18 @@ class RSQGA_SwarmOut : RSQGA_Out
 	override void Work()
 	{
 		since++;
-		frame = phase == PH_OPEN ? min(since / 2, 3) : (phase == PH_HOME && homed < MITES) ? 3 : phase == PH_LIE ? 0 : 4;
+		frame = min(since / 2, 3);
+		angle += 9;
 		if (phase == PH_OPEN)
 		{
-			angle += 9;
 			if (since % 12 == 0) GoHunt();
-			if (since >= HUNT || (since > 35 && prey.Size() == 0)) { Go(PH_HOME); A_StartSound("rsqga/mites", CHAN_VOICE); }
+			if (since >= HUNT) { GoHunt(); Go(PH_HOME); A_StartSound("rsqga/mites", CHAN_VOICE); }
 			return;
 		}
-		if (phase == PH_HOME)
-		{
-			if (homed < MITES) { if (since > 70) homed = MITES; angle += 9; if (homed >= MITES) { since = 0; A_StartSound("rsqga/clank", CHAN_BODY); } return; }
-			// shut, and home to its owner, through whatever is between
-			if (!target || target.health <= 0) { Drop(); return; }
-			if (since == 1) { A_StartSound("rsqga/leap", CHAN_BODY, 0, 0.6); bNoClip = true; }
-			Vector3 d = level.Vec3Diff(pos, target.pos + (cos(target.angle) * 26, sin(target.angle) * 26, target.height * 0.72));
-			double l = d.Length();
-			if (l < 14) { vel = (0, 0, 0); Go(PH_WAIT); return; }
-			vel = d / l * min(l * 0.3 + 2, 22);
-			angle += 20;
-			if (since > 350) Drop();
-			return;
-		}
-		if (phase == PH_WAIT)
-		{
-			// before you for a second and a half: the hand that comes to it has it (hand.zs)
-			if (!target || since > 52) { Drop(); return; }
-			Vector3 d = level.Vec3Diff(pos, target.pos + (cos(target.angle) * 26, sin(target.angle) * 26, target.height * 0.72));
-			vel = d * 0.3;
-			return;
-		}
-		// at your feet: it is yours again as soon as you stand by it
-		if (since > 25 && (since & 7) == 0 && target && target.health > 0 && Distance2D(target) < 56 && abs(target.pos.z - pos.z) < 60) Take(target);
-	}
-	void Drop() { bNoClip = false; bNoGravity = false; vel = (0, 0, 0); if (target) SetOrigin((pos.x, pos.y, max(pos.z, floorz)), true); Go(PH_LIE); }
-	override void OnDestroy()
-	{
-		let w = target ? RSQGA_Swarmers(target.FindInventory("RSQGA_Swarmers")) : null;
-		if (w) w.readyAt = level.maptime + RSQGA_Swarmers.RECHARGE;
-		Super.OnDestroy();
+		frame = 3;
+		int living = 0;
+		for (int i = 0; i < brood.Size(); i++) if (brood[i]) living++;
+		if (living == 0 || since > 60) BurnAway();
 	}
 	States { Spawn: QGAB A -1; Stop; Frames: QGAB ABCDE 0; Stop; }
 }
@@ -100,43 +94,61 @@ class RSQGA_SwarmOut : RSQGA_Out
 // a razor mite: it flies itself, touching nothing but what it bites
 class RSQGA_Mite : Actor
 {
+	const DIVE = 12;			// its last bite, over 40 units (Claude's number)
 	RSQGA_SwarmOut ball;
 	int no, biteAt, turnAt;
 	int chargedTill;			// MITES CARRY THE SHOCK (owner 2026-12-23): it flew by a shock head's arc, and until this tic its bite shocks too
+	bool looksHot;
 	Actor prey;
 	Default { Radius 3; Height 4; +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +BRIGHT +INTERPOLATEANGLES; Obituary "%o was cut to ribbons by %k's swarmers."; }
 	States { Spawn: QGAO A -1; Stop; }
+	void Pop()
+	{
+		if (prey && prey.health > 0) prey.DamageMobj(self, target, DIVE, 'Explosive', DMG_THRUSTLESS, angle);
+		for (int k = 0; k < 6; k++) A_SpawnParticle((k & 1) ? 0xFFE0A0 : 0xFF6030, SPF_FULLBRIGHT, 9, 4, 0, 0, 0, 0, frandom[RSQGA_Fx](-3, 3), frandom[RSQGA_Fx](-3, 3), frandom[RSQGA_Fx](-1, 3), 0, 0, -0.2, 1.0, -1, -0.3);
+		A_StartSound("rsqga/slice", CHAN_AUTO, CHANF_OVERLAP, 0.6);
+		Destroy();
+	}
 	override void Tick()
 	{
 		Super.Tick();
 		if (bDestroyed || IsFrozen()) return;
-		if (!ball || ball.bDestroyed || GetAge() > 420) { Destroy(); return; }
+		if (!ball || ball.bDestroyed || ball.spent || GetAge() > 420) { Pop(); return; }
 		roll += 47;
-		if (level.maptime < chargedTill && ((level.maptime + no) & 3) == 0) A_SpawnParticle(0xBFE8FF, SPF_FULLBRIGHT, 5, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, -1, -0.4);
-		bool home = ball.phase != RSQGA_SwarmOut.PH_OPEN;
-		if (home) prey = null;
-		else if (!prey || prey.health <= 0 || level.maptime >= turnAt)
+		bool volt = level.maptime < chargedTill;
+		if (volt != looksHot) { looksHot = volt; RSQGA_Looks.Wear(self, 0, "T", volt ? "V0" : ""); }
+		if (volt && ((level.maptime + no) & 3) == 0) A_SpawnParticle(0xBFE8FF, SPF_FULLBRIGHT, 5, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, -1, -0.4);
+		bool last = ball.phase != RSQGA_SwarmOut.PH_OPEN;
+		if (!last && ball.Led())
+		{
+			prey = (ball.leadOn && ball.leadOn.health > 0) ? ball.leadOn : null;
+			turnAt = 0;
+		}
+		else if (!prey || prey.health <= 0 || (!last && level.maptime >= turnAt))
 		{
 			turnAt = level.maptime + 20 + no;
 			prey = ball.prey.Size() ? ball.prey[(no + GetAge() / 20) % ball.prey.Size()] : null;
+			if (prey && prey.health <= 0) prey = null;
 		}
-		Vector3 to = ball.pos + (0, 0, 4);
+		if (last && !prey) { Pop(); return; }
+		Vector3 to = ball.Led() ? ball.leadAt : ball.pos;
 		if (prey) to = prey.pos + (0, 0, prey.height * (0.35 + 0.06 * no));
-		else if (!home) to = ball.pos + (cos(GetAge() * 11 + no * 45) * 34, sin(GetAge() * 11 + no * 45) * 34, 10);
+		else to += (cos(GetAge() * 11 + no * 45) * 34, sin(GetAge() * 11 + no * 45) * 34, 10);
 		Vector3 d = level.Vec3Diff(pos, to);
 		double l = max(d.Length(), 0.1);
-		vel = vel * 0.82 + d / l * (home ? 5.0 : 3.6) + (frandom[RSQGA_Shot](-1, 1), frandom[RSQGA_Shot](-1, 1), frandom[RSQGA_Shot](-1, 1));
-		if (home && l < 20) { ball.homed++; Destroy(); return; }
+		vel = vel * 0.82 + d / l * (last ? 5.0 : 3.6) + (frandom[RSQGA_Shot](-1, 1), frandom[RSQGA_Shot](-1, 1), frandom[RSQGA_Shot](-1, 1));
 		angle = VectorAngle(vel.x, vel.y); pitch = -atan2(vel.z, max(vel.xy.Length(), 0.1));
 		if ((GetAge() + no * 5) % 40 == 0) A_StartSound("rsqga/mites", CHAN_BODY, 0, 0.25, ATTN_IDLE);
-		if (!prey || l > prey.radius + 10 || level.maptime < biteAt) return;
+		if (!prey || l > prey.radius + 10) return;
+		if (last) { Pop(); return; }
+		if (level.maptime < biteAt) return;
 		biteAt = level.maptime + 12;
 		let m = prey;
 		int dmg = random[RSQGA_Shot](2, 5);
 		if (!m.bNOBLOOD && !m.bINVULNERABLE) m.SpawnBlood(pos, angle + 180, dmg);
 		A_StartSound("rsqga/slice", CHAN_BODY, 0, 0.5);
 		m.DamageMobj(self, target, dmg, 'None', DMG_THRUSTLESS, angle);
-		if (level.maptime < chargedTill && m && m.health > 0)
+		if (volt && m && m.health > 0)
 		{
 			// the shock's last jump (14) and its stop, and a spark where it bit
 			m.DamageMobj(self, target, 14, 'Electric', DMG_THRUSTLESS, angle);

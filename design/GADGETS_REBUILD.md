@@ -1,5 +1,7 @@
 # RSQ Gadgets: the rebuild, proposed
 
+**2026-12-24: A LATER REBUILD IS BUILT AND RUN ON THE RIG. `Gadgets/HANDOFF.md` is the state; this page is history.**
+
 2026-12-23. **A proposal. Nothing here is built, and nothing here is approved.** It was written from a read of the code at commit `04868d69c` (`design/codereads/Gadgets.md`) and from `design/GADGETS_IDEAS.md`. Nothing in `Gadgets/` was changed.
 
 His words: "consider a complete and total rebuild not just for performance, but for pure badassery."

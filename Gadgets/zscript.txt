@@ -8,6 +8,7 @@ version "4.14"
 #include "zscript/rsqga/rsmenu.zs"      // Radiant Silvergun Options (tools/rsmenu)
 #include "zscript/rsqga/throw.zs"       // ONE STANDARD THROW (tools/core/throw_template.zs)
 #include "zscript/rsqga/geo.zs"         // the hands, the rumble
+#include "zscript/rsqga/looks.zs"       // what a skin can wear: RSQ FX Lab's effects on our own meshes
 #include "zscript/rsqga/weapon.zs"      // the tools in the hand
 #include "zscript/rsqga/hand.zs"        // the handling, the gate, the pockets
 #include "zscript/rsqga/out.zs"         // what stands in the world: the shared part, the ghost, the blast
