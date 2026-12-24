@@ -174,17 +174,19 @@ class RSQCO_Room : EventHandler
 		{
 			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
-			if ((scene >= 50 && scene <= 70) && scene != 41)
+			// (72 to 77 are played with your god mode off: it is put back when they end)
+			if (scene >= 72 && scene <= 77) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
+			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 77)) && scene != 41)
 			{
-				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66 || scene == 69 || scene == 70;
+				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66 || scene == 69 || scene == 70 || scene >= 72;
 				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
 				m.hurtTic = 0;
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if ((scene < 50 || scene > 71) && scene != 41) return;
+		if ((scene < 50 || scene > 77) && scene != 41) return;
 		int k = now - t0;
-		if (!m.isDown && m.health < 100 && scene != 54) m.health = 100;
+		if (!m.isDown && m.health < 100 && scene != 54 && scene < 72) m.health = 100;
 		RSQCO_Gun g = m.Gun();
 		String gun = g != null ? g.title : "none";
 
@@ -450,6 +452,62 @@ class RSQCO_Room : EventHandler
 			// takes longer than that (launch room23: 9 tics a frame at 800 pixels). That a real Use reaches him was seen on 12-23.
 			if (k == 30 || k == 38) { bool did = m.Used(pmo); Console.Printf("ROOM 71 tic %d: Use on him: %d; staying %d", k, did, m.staying); }
 			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 71 tic %d: his screen opened %d times; staying %d, his post %d %d; his shotgun's first upgrade is %s", k, m.nScreen - base0, m.staying, m.post.x, m.post.y, ShotgunFirst(m, pmo));
+		}
+		// ---- 72, 73: YOU GO DOWN and he gets you up (RSQ SlowMo's own lines, rsqsm_debug, say what the clock does).
+		// 72 he reaches you, the bar fills, you are up; the monster (500 health) is let go. 73 as he kneels he is hit for 40
+		// (20 should land), then put DOWN: he must shoot it from his knee, and its death gets both of you up.
+		if (scene == 72 || scene == 73)
+		{
+			Service sm = m.HeAsk();
+			int left = sm != null ? sm.GetInt("down.left", "", 0, 0, null) : -9;
+			if (k == 5)
+			{
+				pmo.A_SetHealth(100); m.health = 100;
+				m.SetOrigin(ck.Spot(140, -260), false);
+				ma = ck.Put("ZombieMan", ck.Spot(-100, -60), pmo, 500, true);
+				base0 = m.nRescue; base1 = 0; base2 = m.nShots;
+			}
+			if (k == 30 && ma != null) { ma.bNoPain = true; pmo.DamageMobj(ma, ma, 999, 'None'); Console.Printf("ROOM %d you are hit for 999 by the zombieman: your health %d, DEATH IN %d tics", scene, pmo.health, left); }
+			if (scene == 73 && m.heOn && base1 == 0 && ma != null)
+			{
+				int was = m.health;
+				m.DamageMobj(ma, ma, 40, 'None');
+				Console.Printf("ROOM 73 tic %d: on you, hit for 40, he lost %d", k, was - m.health);
+				base1 = k;
+			}
+			if (scene == 73 && base1 > 0 && k == base1 + 10 && ma != null) { ma.health = 30; m.DamageMobj(ma, ma, 900, 'None'); Console.Printf("ROOM 73 tic %d: he is %s", k, m.isDown ? "DOWN" : "up"); }
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM %d tic %d: DEATH IN %d; your health %d; he is %s, %s, %d off, his health %d, on you %d times, shots %d; the zombieman %s", scene, k, left, pmo.health,
+				m.isDown ? "DOWN" : "up", m.heOn ? "ON YOU" : m.heDown ? "coming" : "at ease", m.Distance2D(pmo), m.health, m.nRescue - base0, m.nShots - base2, ma == null ? "gone" : ma.health > 0 ? "alive" : "dead");
+		}
+		// ---- 74 to 77: 1 v 1. 74 real damage, you stand still: he wins, you go DOWN, he gets you up. 75 you win (the test
+		// strikes him in your name): he is DOWN, Use gets him up. 76 (the console turns Real Damage off) nobody is hurt.
+		// 77 a monster hurts you: it is off, and it is the monster he shoots.
+		if (scene >= 74 && scene <= 77)
+		{
+			if (k == 5)
+			{
+				pmo.A_SetHealth(100); m.health = 100;
+				m.SetOrigin(ck.Spot(60, 0), false);
+				base0 = m.nDuel; base1 = m.nDuelWon; base2 = m.nDuelLost;
+				let ord = Inventory(pmo.FindInventory("RSQCO_CmdDuel"));
+				Console.Printf("ROOM %d you carry the order %s; taken: %d", scene, ord != null ? ord.GetTag() .. "" : "NOT THERE", ord != null ? ord.Use(false) : false);
+			}
+			if (scene == 75)
+			{
+				if (m.duelOn) pmo.A_SetHealth(100);
+				if (m.DuelLive() && k % 20 == 0) m.DamageMobj(pmo, pmo, 15, 'None');
+				if (m.isDown && seenFly == 0) { seenFly = k; Console.Printf("ROOM 75 tic %d: he is DOWN by your hand %d", k, m.downDuel); }
+				if (seenFly > 0 && k == seenFly + 60) { m.Used(pmo); Console.Printf("ROOM 75 tic %d: Use on him: he is %s, health %d", k, m.isDown ? "DOWN" : "up", m.health); }
+			}
+			if (scene == 77 && k == 160)
+			{
+				ma = ck.Put("ZombieMan", ck.Spot(-100, -60), pmo, 60, true);
+				if (ma != null) pmo.DamageMobj(ma, ma, 5, 'None');
+				Console.Printf("ROOM 77 a monster has hurt you: the duel is %s", m.duelOn ? "STILL ON" : "over");
+			}
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM %d tic %d: duel %d live %d; you %d health, he %d (%s); %d off; his gun %s, shots %d; aims at %s; won by you %d, by him %d; %s", scene, k, m.duelOn, m.DuelLive(),
+				pmo.health, m.health, m.isDown ? "DOWN" : "up", m.Distance2D(pmo), gun, m.nShots, m.foe == null ? "nothing" : m.foe == pmo ? "YOU" : m.foe.GetClassName() .. "", m.nDuelWon - base1, m.nDuelLost - base2,
+				m.heOn ? "ON YOU" : m.heDown ? "you are DOWN, he comes" : "-");
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).

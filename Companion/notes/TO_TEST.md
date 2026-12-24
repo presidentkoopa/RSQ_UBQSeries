@@ -1,3 +1,10 @@
+# OWED, written 2026-12-24 09:12: ONE LAUNCH, branch `companion-duel` (it holds `companion-name` and `companion-revive` too). WAITS FOR HIS WORD
+
+`tools/testroom/room.sh <name> short`: 71 his screen with the new name; 59 the Wheel with the new order names; 72 he gets you up; 73 half damage, both
+DOWN, his shot from his knee; 74 he wins the 1 v 1 and gets you up; 75 you win; 76 no real damage; 77 a monster ends it. RSQ SlowMo is now built from
+the tree. TO LOOK AT: his kneel beside you; the DOWN panel with no kill owed; the 1 v 1 card; whether his aim is fair (DU_ERR).
+NOT IN IT: DOWN with Champions or LegenDoom loaded; his missiles and yours in a duel; a saved game mid-duel.
+
 # THE LAST TWO LAUNCHES, 2026-12-24 08:24 to 08:38 (his word: "yes", to two). BOTH USED. ALL OF IT IS ON `main` AND IN `pk3/`
 
 1. FULL RUN: no script error, 31 of 31 judged scenes reached pass, none fails; the machine ran out of memory at scene 20, before 56, 59, 60 and the change of map.
