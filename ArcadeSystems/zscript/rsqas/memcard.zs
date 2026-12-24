@@ -185,7 +185,7 @@ class RSQAS_MemCardRoom : EventHandler
 		if (score < 0) score = run.tScore;
 		let cv = CVar.FindCVar("rsqas_slot");
 		if (cv) cv.SetInt(slot);
-		EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave:" .. RSQAS_SlotRec.Title(slot, run, rank, lives, score, RSQAS_Poster.Toughest(d), RSQAS_Poster.Tier(d.health)), slot);
+		EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave:" .. RSQAS_SlotRec.Title(slot, run, rank, lives, score, RSQAS_Poster.Toughest(d), RSQAS_Poster.Tier(d.health), RSQAS_SlotRec.RoomMark()), slot);       // (ROUTE-8: with the room's mark)
 		if (slots) { slots.sel = slot; slots.busyAt = level.maptime; }
 	}
 	// another mod's own number, asked by name: -1 when it is not loaded
