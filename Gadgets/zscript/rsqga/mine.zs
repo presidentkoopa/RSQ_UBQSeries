@@ -88,7 +88,7 @@ class RSQGA_MineOut : RSQGA_Out
 		Vector3 at = pos + away * 30;
 		if (!level.IsPointInLevel(at)) at = pos + away * 4;
 		double k = cooked ? 1.5 : 1.0;
-		RSQGA_Boom.Go(self, at, target, int(BLAST * k), BLAST_REACH * k, 1.3 * k, cookBy);
+		RSQGA_Boom.Go(self, at, target, int(BLAST * k), BLAST_REACH * k, 1.3 * k, cookBy, cooked ? 2 : 0);		// (cooked off, it burns as an incendiary does)
 		Ring(0xFFB050, 24, 9 * k, 30 * away.z, 6);
 		spent = true;
 		Destroy();

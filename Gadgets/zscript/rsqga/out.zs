@@ -170,16 +170,35 @@ class RSQGA_Ghost : Actor
 class RSQGA_Boom : Actor
 {
 	Default { RenderStyle "Add"; +NOINTERACTION +NOBLOCKMAP +BRIGHT +FORCEXYBILLBOARD }
-	States { Spawn: QGAX ABCDEF 3; Stop; }
+	States { Spawn: QGAX ABCDEF 3; Stop; Series: TNT1 A 105; Stop; }
 
-	static void Go(Actor from, Vector3 at, Actor by, int damage, double reach, double size = 1.0, RSQGA_SentryOut sentry = null)
+	// THE SERIES' OWN EXPLOSIONS (owner 2026-12-24: "explosions from RSQ Grenades, come on man you're part of a series here"): RSQ Grenade draws the blast,
+	// makes its sound and its light (its service, "look": no damage of its own). Without that mod, ours. kind: Grenade's, 0 the frag, 2 the incendiary;
+	// a small one (under 1.1) is its blast alone at that size.
+	bool Series(int kind, double size)
 	{
-		let b = Actor.Spawn("RSQGA_Boom", at, NO_REPLACE);
+		let it = RSQGA_Lookup.Find("RSQGN_Service");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSQGN_Service')
+		{
+			if (s.GetInt("look", "", kind, size < 1.1 ? size * 0.6 : 1.0, self) != 1) return false;
+			SetStateLabel("Series");
+			return true;
+		}
+		return false;
+	}
+
+	static void Go(Actor from, Vector3 at, Actor by, int damage, double reach, double size = 1.0, RSQGA_SentryOut sentry = null, int kind = 0)
+	{
+		let b = RSQGA_Boom(Actor.Spawn("RSQGA_Boom", at, NO_REPLACE));
 		if (!b) return;
 		b.target = by;
 		b.A_SetScale(size, size);
-		b.A_StartSound("rsqga/bang", CHAN_BODY, 0, 1.0, 0.7);
-		RSQGA_FakeLights.Attach(b, 'rsqgaboom', DynamicLight.PointLight, Color(255, 255, 170, 70), int(110 * size) + 50, 0, DynamicLight.LF_NOSHADOWMAP);
+		if (!b.Series(kind, size))
+		{
+			b.A_StartSound("rsqga/bang", CHAN_BODY, 0, 1.0, 0.7);
+			RSQGA_FakeLights.Attach(b, 'rsqgaboom', DynamicLight.PointLight, Color(255, 255, 170, 70), int(110 * size) + 50, 0, DynamicLight.LF_NOSHADOWMAP);
+		}
 		if (damage <= 0) return;
 		// asked first, hurt after: a death can spawn and move things under the iterator
 		Array<Actor> hit; Array<double> share;

@@ -14,6 +14,8 @@ version "4.14"
 #include "zscript/rsqga/out.zs"         // what stands in the world: the shared part, the ghost, the blast
 #include "zscript/rsqga/sentry.zs"      // the sentry gun and its four heads
 #include "zscript/rsqga/decoy.zs"
+#include "zscript/rsqga/holo_avatar.zs"  // GENERATED: RSQ Avatar\'s limb maths and measures (tools/holo.py)
+#include "zscript/rsqga/holo.zs"         // the hologram: you, live, in RSQ Avatar\'s body
 #include "zscript/rsqga/pad.zs"
 #include "zscript/rsqga/shield.zs"
 #include "zscript/rsqga/mine.zs"

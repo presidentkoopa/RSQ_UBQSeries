@@ -1,7 +1,7 @@
-// RSQ Gadgets -- THE HOLO DECOY (DeVloek's HoloDoomguy, after Duke's HoloDuke). A disc on the floor and Doomguy's hologram over it: the monsters within
+// RSQ Gadgets -- THE HOLO DECOY (DeVloek's HoloDoomguy, after Duke's HoloDuke). A disc on the floor and YOUR hologram over it (holo.zs): the monsters within
 // 1200 that see it leave you for it, nothing hurts it, and it has something to say. 60 seconds; taken back it keeps what is left.
 // 2026-12-24, THE REBUILD: it is a BOMB THEY WALK TO. The trigger (or alt fire) blows it up, and it is used up. A monster you hurt may still come for you:
-// they are asked again every two seconds, not every tic. The hologram is torn and lined by FX Lab's glitch (GLDEFS.looks).
+// they are asked again every two seconds, not every tic.
 class RSQGA_DecoyOut : RSQGA_Out
 {
 	const WHOLE = 60 * TICRATE;
@@ -11,6 +11,7 @@ class RSQGA_DecoyOut : RSQGA_Out
 	bool lit;
 	int left, litAge;
 	RSQGA_Holo holo;
+	double faceTo;					// the way it turns, by and by
 	// 2026-12-23: Lure only LISTS the monsters near, and Ask draws the sight lines over the next eight tics.
 	Array<Actor> asked;
 	int askPer;
@@ -31,10 +32,10 @@ class RSQGA_DecoyOut : RSQGA_Out
 	{
 		lit = true; litAge = 0; frame = 1;
 		holo = RSQGA_Holo(Spawn("RSQGA_Holo", pos + (0, 0, 5), NO_REPLACE));
-		if (holo) { holo.angle = target ? AngleTo(target) + 180 : angle; holo.target = target; }
+		if (holo) { holo.angle = target ? AngleTo(target) + 180 : angle; holo.target = target; faceTo = holo.angle; }
 		A_StartSound("rsqga/holoon", CHAN_BODY);
-		Ring(0x40FF60, 20, 2.4);
-		RSQGA_FakeLights.Attach(self, 'rsqgaholo', DynamicLight.PointLight, Color(255, 70, 210, 90), 90, 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, 28));
+		Ring(0x40D8FF, 20, 2.4);
+		RSQGA_FakeLights.Attach(self, 'rsqgaholo', DynamicLight.PointLight, Color(255, 60, 190, 230), 90, 0, DynamicLight.LF_NOSHADOWMAP, (0, 0, 28));
 	}
 	void Dark()
 	{
@@ -51,18 +52,19 @@ class RSQGA_DecoyOut : RSQGA_Out
 		if (spent || flying) return;
 		Dark();
 		RSQGA_Boom.Go(self, pos + (0, 0, 28), target, BANG, BANG_REACH, 1.5);
-		Ring(0x40FF60, 32, 11, 24, 6);
+		Ring(0x40D8FF, 32, 11, 24, 6);
 		BurnAway();
 	}
 
 	override void Work()
 	{
 		if (!lit) return;
+		if (holo) holo.angle += clamp(DeltaAngle(holo.angle, faceTo), -12, 12);
 		if (--left <= 0) { Dark(); A_StartSound("rsqga/holooff", CHAN_BODY); BurnAway(); return; }		// spent: the disc goes with it
 		if (holo && left < 5 * TICRATE) holo.low = true;
 		if (litAge % 70 == 2) Lure();
 		if (asked.Size() > 0) Ask();
-		if (litAge % 280 == 8 && holo) { holo.SetStateLabel("Provoke"); holo.A_StartSound("rsqga/taunt", CHAN_VOICE, CHANF_NOSTOP, 1.0, 0.5); }
+		if (litAge % 280 == 8 && holo) { holo.Taunt(); holo.A_StartSound("rsqga/taunt", CHAN_VOICE, CHANF_NOSTOP, 1.0, 0.5); }
 		litAge++;
 	}
 
@@ -99,36 +101,7 @@ class RSQGA_DecoyOut : RSQGA_Out
 			m.target = holo;
 			if (idle && m.SeeState) m.SetState(m.SeeState);
 		}
-		if (asked.Size() == 0 && nearM && holo) { holo.angle = holo.AngleTo(nearM); nearM = null; }
+		if (asked.Size() == 0 && nearM && holo) { faceTo = holo.AngleTo(nearM); nearM = null; }
 	}
 	States { Spawn: QGAD A -1; Stop; Frames: QGAD AB 0; Stop; }
-}
-
-// what they see: SHOOTABLE so a monster keeps it for a target, NOINTERACTION so every shot goes through
-class RSQGA_Holo : Actor
-{
-	bool low;
-	Default
-	{
-		Radius 16; Height 56; Health 1000;
-		RenderStyle "Translucent"; Alpha 0.85;
-		+NOINTERACTION +NOBLOCKMAP +NOTELEPORT +NODAMAGE +NOBLOOD +DONTTHRUST +SHOOTABLE +BRIGHT +NOTAUTOAIMED
-	}
-	override void Tick()
-	{
-		Super.Tick();
-		if (bDestroyed || IsFrozen()) return;
-		alpha = low && (level.maptime & 7) < 3 ? 0.15 : 0.8 + 0.12 * sin(level.maptime * 21);
-	}
-	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) { return 0; }
-	States
-	{
-	Spawn:
-		QGAV H -1;
-		Stop;
-	Provoke:
-		QGAV G 35;
-		QGAV F 35;
-		Goto Spawn;
-	}
 }

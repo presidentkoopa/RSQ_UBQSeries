@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Gadgets and RSQ Grenade: the decoy is you, and the blasts are Grenade's (run on the rig, not worn)
+
+**Update both together.**
+
+- **The decoy is your own hologram** in RSQ Avatar's body, the Slayer or Doomguy as you picked there. It turns its head, moves both hands, ducks and walks as you do.
+- **Every Gadgets explosion is RSQ Grenade's**: mines, the decoy, sentry rockets, the red remote. A mine cooked in the hand goes off as an incendiary.
+
 ## 2026-12-24 RSQ Companion and RSQ SlowMo: Rip Van Tear, he gets you up, 1 v 1 (run on the rig, not worn)
 
 **Update both together.**

@@ -98,7 +98,7 @@ echo "built pk3/RSQ_Wheel.pk3"
 # Gadgets: eleven tools and the Beacon's marine (2026-12-23); its explicit include list (tools/ stays out).
 cd "$HUB/Gadgets"
 rm -f "$OUT/RSQ_Gadgets.pk3"
-zip -q -r -X "$OUT/RSQ_Gadgets.pk3" zscript.txt MAPINFO.txt CVARINFO.txt CVARINFO.companion MENUDEF.txt KEYCONF.txt SNDINFO.txt SNDINFO.companion MODELDEF.txt MODELDEF.companion GLDEFS.txt GLDEFS.looks TEXTURES.txt TEXTURES.looks CREDITS.txt README.md language.rstips zscript shaders models sprites sounds graphics
+zip -q -r -X "$OUT/RSQ_Gadgets.pk3" zscript.txt MAPINFO.txt CVARINFO.txt CVARINFO.companion MENUDEF.txt KEYCONF.txt SNDINFO.txt SNDINFO.companion MODELDEF.txt MODELDEF.companion GLDEFS.txt GLDEFS.looks GLDEFS.holo MODELDEF.holo TEXTURES.txt TEXTURES.looks CREDITS.txt README.md language.rstips zscript shaders models sprites sounds graphics
 echo "built pk3/RSQ_Gadgets.pk3"
 
 # GunCards: the cards on the guns (moved out of Wheel 2026-10-31); its explicit include list (tools/ stays out).

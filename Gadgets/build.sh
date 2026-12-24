@@ -4,4 +4,4 @@
 # tools/small.py after age.py: the small things' pictures at 512 (the full-size masters stay in tools/skins_full/, which is not packed).
 cd "$(dirname "$0")" && rm -f RSQ_Gadgets.pk3 && \
 zip -q -r -X RSQ_Gadgets.pk3 zscript.txt MAPINFO.txt CVARINFO.txt CVARINFO.companion MENUDEF.txt KEYCONF.txt SNDINFO.txt SNDINFO.companion \
-	MODELDEF.txt MODELDEF.companion GLDEFS.txt GLDEFS.looks TEXTURES.txt TEXTURES.looks CREDITS.txt README.md language.rstips zscript shaders models sprites sounds graphics && echo "built RSQ_Gadgets.pk3"
+	MODELDEF.txt MODELDEF.companion GLDEFS.txt GLDEFS.looks GLDEFS.holo MODELDEF.holo TEXTURES.txt TEXTURES.looks CREDITS.txt README.md language.rstips zscript shaders models sprites sounds graphics && echo "built RSQ_Gadgets.pk3"
