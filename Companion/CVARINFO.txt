@@ -15,6 +15,7 @@ server bool rsqco_weight = true;   // His Weight: he leans into a start and off 
 server float rsqco_heft = 4.0;     // (no menu row: for measuring) the half-life of his run-up, tics. 7 is the Doom player's own; 4 keeps up as well as no weight (marine.zs Heft)
 server bool rsqco_steps = true;    // His Footsteps: his boots and his landings are heard
 server bool rsqco_bar = true;      // His Health Bar: with RSQ Visual Rewards, the health bar its monsters have, over him
+server bool rsqco_gadgets = true;  // His Gadgets: with RSQ Gadgets, his spring mine and his holo decoy (a kind you carry)
 server bool rsqco_laser = true;    // His Laser: a line of light from his gun to what he aims at, in his own colour
 server bool rsqco_fits = true;     // His Attachments: every attachment you carry is on his gun too, shown and counted in his shots
 server bool rsqco_hook = true;     // His Hook: with RSQ Grapple loaded, when you hook away he throws a claw of his own after you

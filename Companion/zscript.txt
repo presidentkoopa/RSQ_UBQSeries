@@ -31,6 +31,7 @@ version "4.14"
 #include "zscript/rsqco/tandem.zs"    // ...what you launch or kick into the air is his first target; what you hold in a headlock he leaves alone
 #include "zscript/rsqco/levels.zs"    // ...with RSQ Gun Bonsai VR: each gun of his has a record and a level of its own there, and you pick its cards
 #include "zscript/rsqco/hands.zs"     // RSQCO_Hands: orders by hand in the headset (a fist up, a hand drawn in, an arm out)
+#include "zscript/rsqco/gadget.zs"    // his gadgets, with RSQ Gadgets loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/pulse.zs"     // ...a pulse in both your controllers when he goes down (the engine's own buzz, as RSQ Distance Grab reaches it)
 #include "zscript/rsqco/commands.zs"  // RSQCO_Command: his orders as things you carry, for RSQ Wheel's ITEMS ring and the inventory bar
 #include "zscript/rsqco/bar.zs"       // his health bar: RSQ Visual Rewards' own, asked by name (extends RSQCO_Marine)
