@@ -711,12 +711,14 @@ extend class RSQCO_Marine
 		if (!RetreatOn()) return false;
 		// (launch room41: you had gone, a pinky was in his face, and his fists and his gun's butt, which come before the late call, held him 278 units
 		// from you while the rest went after you. While he is behind his place he goes first; not getting along it, his fists clear the way)
-		bool first = sgRet == SG_CALL || sgRet == SG_RUN || (sgRet == SG_FOLLOW && sgStuck < 8 && (SgBehind().xy - pos.xy).Length() > 48.0);
+		Vector3 post2 = pos;
+		if (sgRet == SG_FOLLOW) post2 = SgBehind();
+		bool first = sgRet == SG_CALL || sgRet == SG_RUN || (sgRet == SG_FOLLOW && sgStuck < 8 && (post2.xy - pos.xy).Length() > 48.0);
 		if (early != first) return false;
 		int now = level.maptime;
 		if (ackTics > 0 && early) ackTics--;
 		Vector3 goal = pos;
-		if (sgRet == SG_FOLLOW) goal = SgBehind();
+		if (sgRet == SG_FOLLOW) goal = post2;
 		else if (sgRet == SG_RUN) goal = SgAlong(sgGoal);
 		Vector2 d = goal.xy - pos.xy;
 		double dist = d.Length(), want = 0;

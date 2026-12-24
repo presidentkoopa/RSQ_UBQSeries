@@ -1,12 +1,15 @@
-# THE NEXT LAUNCH: `companion-brain`, `tools/testroom/room.sh <name> short`. THREE ARE GRANTED (2026-12-24 11:37), AFTER HIS WORD. NOTHING OF IT HAS BEEN COMPILED
+# RESULTS, 2026-12-24 13:15: THREE STARTS, room40, room41, room42. `companion-brain`. NONE IS LEFT WITHOUT HIS WORD
 
-One launch has every scene of it: 80 three guns, 78 79 his mark and blast, 81 82 hunted, break up, 73 74 the rescue and the 1 v 1, 93 new moves, 95 a real fight (his
-brain and his place), 94 his lamp, 90 to 92 the sabers, 59 the Wheel. Then `report.py`, then the frames.
-THE SABERS COME LAST in it, and a fault of theirs holds nothing else back; THE TRAINING HALL IS TABLED: no launch, no more work on it (his word, 2026-12-24 12:46: "saber duel is low priority, table training hall").
-THE MENU: both pages open, every tip shows, the longest rows fit; a slider (Follow Distance, Lamp Size) changes him within a second (`tune.zs`).
-THE LAMP, in frames of 94: is it on the left of his helmet and does it point where his face does; does the beam start at the lens; does the spot lie flat on the wall and
-on the floor, not across them or edge on; is the glow gone behind him. NOT in this launch: RSQ Texture Lights (it needs the shaders on, a slow run), so his beam on real
-surfaces is for the owner's eye or the second launch. Its cost in his headset: nobody has measured it.
+**room40** (12:54): everything of the day compiled at the first start, all 14 scenes played, no script error. MOST OF ITS FIGHTS ARE VOID: the test room's code for scenes 93 and 94
+ran inside every scene. WHY: past 256 different whole numbers in one function this engine compiles `x == number` as ALWAYS TRUE (`tools/bigfuncs.py` has the how; it measures
+every function, room.sh asks it). His own longest, body.zs Pose, is under it but near: do not let it grow.
+**room41** (13:02): the test room split up. No script error. PASS: 80 three guns; 78, 79 his mark and blast; 81 hunted, found, DOWN, got up; 82 break up, team up; 73 the rescue;
+74 the 1 v 1; 95 a real fight (62 to 98 from you, in your line 2 looks of 50, 3 traces a tic at most); 98 he remembers where; 94 his lamp (on in the dark, off in the light, glow, beam, spot on
+the wall, a real light on Dynamic; seen in frames). 96 he called the retreat, BUT stayed behind with a pinky in his face while you went (278 off) and you went DOWN: changed since, not run.
+NOT SETTLED, the test's fault: 97 a reload by hand (another gun was up), 93 claw blocks (the pinkies left him for you; kicks and runs of blows were seen in room40), 59 the Wheel
+(more guns in your hands moved the slot), 90 to 92 sabers (the Wheel was still open; in room40 he drew, came in, cut 3 times, touched 3, was stopped once).
+**room42** (13:09): NEVER STARTED THE GAME. `SgBehind().xy` in the retreat's fix does not compile. Mended; `tools/nameclash.py` now finds that kind.
+OWED, `room.sh <name> last` (written, `console_last.txt`): 59, 93, 96, 97, the lamp with RSQ Texture Lights, four real maps with the walker and his brain on, 90 to 92.
 
 # HIS BRAIN AND HIS LAMP READ AGAINST THE ENGINE, 2026-12-24 (branch `companion-brain-read`). NOTHING LAUNCHED, NOTHING COMPILED
 
