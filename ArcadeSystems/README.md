@@ -51,7 +51,7 @@ The hallways turn. You walk on a steel grate over nukage or lava while the neon 
 | **Gun bench** | Turn your gun over in your hands, or change what is on it |
 | **Lucky Claw** | Lean the stick, push the red button. What it picks up is yours |
 | **Air hockey** | Take the paddle. First to seven |
-| **Gadget machine** (RSQ Gadgets) | One-use gadgets for 20 to 200 gold |
+| **Gadget machine** (RSQ Gadgets) | Nineteen one-use gadgets, 750 to 2000 gold. Knock on the glass and the shelves turn to the rest |
 | **Gun kiosk** (Gun Bonsai VR) | Swap one upgrade on your gun for another, 100 gold and up |
 | **Knife switch** (RSQ Miniboss or Monsters) | Up: monsters one color harder, free. Down: one color easier, 150 gold |
 | **Arcade cabinet** | The ranking |

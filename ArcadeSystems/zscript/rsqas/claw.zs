@@ -98,8 +98,9 @@ class RSQAS_CraneToy : RSQAS_Toy
 			guns.Push(n); dear.Push(s <= 3 ? COMMON : s == 4 ? UNCOMMON : s <= 6 ? RARE : EPIC);
 		}
 		Array<String> tools;
-		static const String GA[] = { "RSQGA_Mine", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_SentryGun", "RSQGA_Teleporter", "RSQGA_Emergency" };
-		for (int i = 0; i < 6; i++) { class<Actor> c = GA[i]; if (c) tools.Push(GA[i]); }
+		// the plain ones first, the dear ones last: a third of them for each colour
+		static const String GA[] = { "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineBall", "RSQGA_Scanner", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_MineTrip", "RSQGA_Burner", "RSQGA_SentryLight", "RSQGA_SentryGun", "RSQGA_Teleporter", "RSQGA_Car", "RSQGA_SentryHeavy", "RSQGA_Emergency" };
+		for (int i = 0; i < GA.Size(); i++) { class<Actor> c = GA[i]; if (c) tools.Push(GA[i]); }
 		Array<String> leg; let lg = Legends();
 		if (lg) { String all6 = lg.GetString("roll.kiosk", "", 3, 4 + luck * 3); if (all6 != "") all6.Split(leg, ";"); }
 		bool gold = Bank() != null, lev = Levels() != null;
@@ -120,7 +121,7 @@ class RSQAS_CraneToy : RSQAS_Toy
 				if (g != "" && f.Size() >= 3) { Drop1(i, "legend:" .. leg[0], clamp(f[1].ToInt(), 0, 3), g, 13); leg.Delete(0); continue; }
 				leg.Delete(0);
 			}
-			if (tools.Size() && r <= RARE && Random[rsqastoy](0, 3) == 0) { int j = min(tools.Size() - 1, r * 2 + Random[rsqastoy](0, 1)); Drop1(i, tools[j], r, tools[j], 9); continue; }
+			if (tools.Size() && r <= RARE && Random[rsqastoy](0, 3) == 0) { int j = min(tools.Size() - 1, r * tools.Size() / 3 + Random[rsqastoy](0, tools.Size() / 3)); Drop1(i, tools[j], r, tools[j], 9); continue; }
 			Array<int> fit;
 			for (int d = 0; d < 4 && !fit.Size(); d++) for (int j = 0; j < guns.Size(); j++) if (abs(dear[j] - r) == d) fit.Push(j);
 			if (fit.Size()) { int j = fit[Random[rsqastoy](0, fit.Size() - 1)]; Drop1(i, guns[j], r, guns[j], 13); }

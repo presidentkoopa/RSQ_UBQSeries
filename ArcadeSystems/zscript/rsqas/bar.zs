@@ -1231,9 +1231,9 @@ class RSQAS_BarToy : RSQAS_Toy
 	// ---- THE REGISTER. What it has: two of RSQ Gadgets' tools, something for his health or his armor, rounds for the gun in his hand; now and then a life.
 	static int Worth(String k)
 	{
-		static const String WHAT[] = { "RSQGA_Mine", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_SentryGun", "RSQGA_Teleporter", "RSQGA_Swarmers", "RSQGA_Emergency", "RSQGA_Beacon",
-			"Medikit", "GreenArmor", "BlueArmor", "ammo", "life" };
-		static const int G[] = { 100, 150, 200, 200, 200, 200, 250, 300, 350, 400, 400, 100, 150, 300, 100, 1200 };
+		if (k.Left(6) ~== "RSQGA_") return RSQAS_GadgetToy.Price(k);			// the machine's own price
+		static const String WHAT[] = { "Medikit", "GreenArmor", "BlueArmor", "ammo", "life" };
+		static const int G[] = { 100, 150, 300, 100, 1200 };
 		for (int i = 0; i < WHAT.Size(); i++) if (k == WHAT[i]) return G[i];
 		return 250;
 	}

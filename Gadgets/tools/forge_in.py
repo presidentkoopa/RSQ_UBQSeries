@@ -233,7 +233,7 @@ def modeldef(out, folded):
             T.append('\tModel %d "fg_hand_%s.md3"\n\tPath "%s"\n\tSkin %d "%s"\n' % (i, b, path, i, pic) + HELD); T.extend('\tFrameIndex %s %s %d 0\n' % (spr, fr, j) for j in range(i)); T.append('\tFrameIndex %s %s %d %d\n}\n' % (spr, fr, i, ord(fr) - 65))
     for c, fr in USES.items():
         for f in fr: hand('RSQGA_' + c, f)
-    for c, n in FLOORS.items(): m('RSQGA_' + c, 'QGAI', FLOOR[c], [('fg_' + n, [skin_of(n, q) for q in parts_of(n)], 0)])
+    for c, n in FLOORS.items(): m('RSQGA_' + c, 'QGAI', FLOOR[c], [('fg_' + n, [skin_of(n, q) for q in parts_of(n)], 0)], {'mine_ball': '\tScale 1.0 1.0 1.0\n\tZOffset 4.2\n', 'stinger': '\tScale 1.0 1.0 1.0\n\tZOffset 2.2\n'}.get(n, ''))        # (these two are made about their middle)
     for c, n in (('SentryGun', TUR[0]), ('SentryHeavy', TUR[1]), ('SentryLight', TUR[2])): m('RSQGA_' + c, 'QGAI', FLOOR[c], [('fg_floor_' + n, ['fg_' + n] * len(folded[n]), 0)])
     N = 'USEACTORPITCH', 'USEACTORROLL'; turn = '\tUSEACTORPITCH\n\tUSEACTORROLL\n'
     for i, n in enumerate(TUR):

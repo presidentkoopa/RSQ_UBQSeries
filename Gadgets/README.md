@@ -140,7 +140,6 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 
 - A rocket that bursts on the shield can still reach you with its blast.
 - With both hands' grips closed on the car's remote the engine aims it from hand to hand, and your forearm may stand off the glove a little.
-- RSQ Arcade Systems' machine does not sell the new ones yet.
 - Drop Chance is rolled for every monster and every item, and a map lays out two at most, when Gadgets in Levels is on.
 - On the Quest's own bindings the gun hand's grip is also alt fire. A grip with a gadget in reach, or at the pouch, only takes it; a grip anywhere else sets off what is out.
 

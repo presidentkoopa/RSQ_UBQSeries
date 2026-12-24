@@ -6,7 +6,7 @@
 //                   it, red when he has not got it or his pockets are full (RSQGA_Service "room")
 //   HE BUYS         a hand on the button under one, or laid on the glass before it: the coil turns, it goes over the edge and lies in the hatch
 //   HE TAKES IT     out of the hatch with his hand: let go of, it is in his pockets. A hand that only stays on it has it too. What is left lying is his as he goes
-//   A KNOCK         on the glass rattles everything in it, and buys nothing
+//   A KNOCK         on the glass rattles everything in it, buys nothing, and turns the shelves to the other load (there are more gadgets than places)
 // Without RSQ Score there is no gold: three a visit, as LUCKY CLAW has it. Without RSQ Gadgets its shelves are empty. Without a headset the use key is the hand.
 class RSQAS_PropVendor : RSQAS_Prop {}
 class RSQAS_PropVendorSign : RSQAS_Prop {}
@@ -31,11 +31,17 @@ class RSQAS_GadgetToy : RSQAS_Toy
 	const HITGO = 1.0;                                         // a hand coming on the glass this fast in a tic is a knock
 	const PUSHT = 42;                                          // tics the coil takes to turn once
 	const LAID = 9;                                            // tics a hand lies on the glass before that is a choice
-	// top shelf, middle, bottom; each from his left. (What is flat stands where he looks down on it)
-	static const String WARE[] = { "RSQGA_Mine", "RSQGA_Shield", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_HeadGun", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_SentryGun", "RSQGA_Swarmers", "RSQGA_Beacon" };
-	static const int COST[] = { 20, 30, 75, 150, 30, 30, 30, 30, 25, 60, 75, 200 };
-	static const double SMALL[] = { 0.42, 0.40, 0.375, 0.375, 0.24, 0.50, 0.27, 0.33, 0.28, 0.33, 0.50, 0.30 };       // of its size on a floor: to 7.5 wide and 6.2 high
-	static const double WAY[] = { 0, 0, 270, 270, 38, 60, 38, 38, 0, 12, 0, 60 };                                       // which side of it is to the front
+	// THE WARES (owner 2026-12-24 15:18: "increase the prices, they need to start at like 750 and go up to 2k"): two loads of twelve, top shelf, middle, bottom, each from his
+	// left; "" is an empty place. A knock on the glass turns the shelves to the other load
+	const LOADS = 2;
+	static const String WARE[] = { "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "", "RSQGA_Swarmers", "RSQGA_Car", "", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Beacon", "RSQGA_SentryLight", "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_Scanner", "", "RSQGA_Emergency", "", "" };
+	static const int COST[] = { 750, 900, 1000, 900, 1000, 1000, 1100, 1250, 0, 1250, 1500, 0, 1000, 1000, 1100, 2000, 1250, 1400, 1750, 750, 0, 1800, 0, 0 };
+	static const double SMALL[] = { 0.6, 0.5, 0.57, 0.68, 0.32, 0.27, 0.26, 0.19, 1, 0.65, 0.28, 1, 0.5, 0.27, 0.33, 0.24, 0.215, 0.21, 0.215, 0.33, 1, 0.48, 1, 1 };		// of its size on a floor: to 7.5 wide and 6.2 high
+	static const double WAY[] = { 0, 0, 0, 0, 0, 30, 0, 0, 0, 0, 25, 0, 60, 38, 38, 60, 40, 25, 40, 90, 0, 90, 0, 0 };		// which side of it is to the front
+	int side, turned;                                          // which load is on the shelves; when it last turned
+	int No12(int i) { return side * SLOTS + i; }
+	// what a gadget is worth, here and at the bar's register
+	static int Price(String k) { for (int i = 0; i < WARE.Size(); i++) if (WARE[i] ~== k) return COST[i]; return 1000; }
 	Actor item[SLOTS], coil[SLOTS], key[SLOTS];
 	int spin[SLOTS], back[SLOTS], keyIn[SLOTS];
 	Array<RSQAS_Vended> sold;
@@ -57,7 +63,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		Write((VMX, VMY + FRONT, 0), 90); board = page;
 		shown = ""; tags.Clear(); rattle = 0;
 		at[0] = at[1] = -1; holds[0] = holds[1] = false;
-		Array<String> have;
+		have.Clear(); side = 0; turned = 0;
 		let s = Of("RSQGA_Service");
 		if (s) { String l = s.GetString("list"); l.Split(have, ","); }
 		for (int i = 0; i < SLOTS; i++)
@@ -65,7 +71,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 			spin[i] = back[i] = keyIn[i] = 0; item[i] = null;
 			coil[i] = Put("RSQAS_PropCoil", (VMX + SlotX(i), VMY, SlotZ(i) + 1.6), 90);
 			key[i] = Put("RSQAS_PropVendorKey", KeyAt(i));
-			if (have.Find(WARE[i]) < have.Size()) item[i] = Stock(i, Rest(i));
+			if (Has(i)) item[i] = Stock(No12(i), Rest(i));
 		}
 		// (a room out of a save: what lay in the hatch lies there again)
 		for (int i = sold.Size() - 1; i >= 0; i--)
@@ -75,6 +81,22 @@ class RSQAS_GadgetToy : RSQAS_Toy
 			v.phase = 2; v.stay = 0; v.mo = Stock(v.slot, Lies(v));
 			if (!v.mo) sold.Delete(i);
 		}
+	}
+	Array<String> have;                                        // what RSQ Gadgets has
+	bool Has(int i) { String w = WARE[No12(i)]; return w != "" && have.Find(w) < have.Size(); }
+	// a knock: these go back, the other load comes forward. What is on its way out of a coil is paid for and goes on
+	void Turn()
+	{
+		if (have.Size() == 0 || level.maptime - turned < 25 && turned > 0) return;
+		turned = level.maptime;
+		side = (side + 1) % LOADS;
+		for (int i = 0; i < SLOTS; i++)
+		{
+			if (item[i]) item[i].Destroy();
+			back[i] = 0; item[i] = Has(i) ? Stock(No12(i), Rest(i) - (0, 6, 0)) : null;
+			if (coil[i] && spin[i] == 0) coil[i].A_StartSound("rsqas/vend_turn", CHAN_BODY, 0, 0.25);
+		}
+		shown = "?";
 	}
 	override void Wipe() { Clean(); Super.Wipe(); }
 	void Clean() { for (int i = 0; i < tags.Size(); i++) if (tags[i]) tags[i].Destroy(); tags.Clear(); }
@@ -104,20 +126,24 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		bool can[SLOTS];
 		for (int i = 0; i < SLOTS; i++)
 		{
-			can[i] = (item[i] || back[i] > 0) && (g < 0 || g >= COST[i]) && Fits(i, mo);
+			can[i] = (item[i] || back[i] > 0) && (g < 0 || g >= COST[No12(i)]) && Fits(No12(i), mo);
 			now = now .. (!item[i] && !back[i] ? "-" : can[i] ? "1" : "0");
 		}
 		if (g < 0) now = "";
+		now = now .. side;
 		if (now == shown) return;
 		shown = now;
 		Clean();
+		// (on the door beside the hatch, to his right)
+		board.Text("KNOCK", "Y", 0.08, 14.9, 15.8, 0.12, tags); board.Text("FOR", "Y", 0.08, 14.9, 13.9, 0.12, tags); board.Text("MORE", "Y", 0.08, 14.9, 12.0, 0.12, tags);
 		if (g < 0) return;
 		for (int i = 0; i < SLOTS; i++)
 		{
 			if (now.Mid(i, 1) == "-") continue;
-			String s = String.Format("%d", COST[i]);
-			// (his right is west)
-			board.Text(s, can[i] ? "Y" : "R", 0.115, -SlotX(i) - int(s.Length()) * 0.92 + 1.0, SlotZ(i) - 0.65, 0.12, tags);
+			String s = String.Format("%d", COST[No12(i)]);
+			// (his right is west; four figures are drawn smaller, clear of the button on their left)
+			bool wide = s.Length() > 3;
+			board.Text(s, can[i] ? "Y" : "R", wide ? 0.092 : 0.115, wide ? -SlotX(i) - 1.55 : -SlotX(i) - int(s.Length()) * 0.92 + 1.0, SlotZ(i) - 0.65, 0.12, tags);
 		}
 	}
 
@@ -125,12 +151,12 @@ class RSQAS_GadgetToy : RSQAS_Toy
 	void Buy(int i, PlayerPawn mo)
 	{
 		keyIn[i] = 6; Say("rsqas/vend_key", key[i]);
-		if (!item[i] || spin[i] > 0 || sold.Size() >= 6 || !Fits(i, mo)) { No(); return; }
+		if (!item[i] || spin[i] > 0 || sold.Size() >= 6 || !Fits(No12(i), mo)) { No(); return; }
 		let b = Of("RS_ScoreService");
-		if (b ? b.GetInt("gold.spend", "gadgets", COST[i], 0, mo) < 0 : paidIn >= FREEBIES) { No(); return; }
+		if (b ? b.GetInt("gold.spend", "gadgets", COST[No12(i)], 0, mo) < 0 : paidIn >= FREEBIES) { No(); return; }
 		if (b) Say("rsqas/coin_drop", key[i]); else paidIn++;
 		let v = new("RSQAS_Vended");
-		v.mo = item[i]; v.slot = i; v.place = clamp(SlotX(i) * 0.55 + frandom[rsqastoy](-1.5, 1.5), -9.0, 9.0);
+		v.mo = item[i]; v.slot = No12(i); v.place = clamp(SlotX(i) * 0.55 + frandom[rsqastoy](-1.5, 1.5), -9.0, 9.0);
 		sold.Push(v);
 		item[i] = null; spin[i] = PUSHT; back[i] = PUSHT + 24;
 		shown = "?";
@@ -212,13 +238,13 @@ class RSQAS_GadgetToy : RSQAS_Toy
 			double shake = rattle * 0.03 * sin(level.maptime * 140.0 + i * 77);
 			if (spin[i] > 0 && --spin[i] == 0 && coil[i]) { coil[i].roll = 0; coil[i].A_StopSound(CHAN_BODY); }
 			if (coil[i]) coil[i].roll = spin[i] > 0 ? (PUSHT - spin[i]) * 360.0 / PUSHT : shake * 9;
-			if (back[i] > 0 && --back[i] == 0) { item[i] = Stock(i, Rest(i) - (0, 6, 0)); shown = "?"; }
+			if (back[i] > 0 && --back[i] == 0) { item[i] = Has(i) ? Stock(No12(i), Rest(i) - (0, 6, 0)) : null; shown = "?"; }
 			if (item[i])                                         // the next one comes forward to the edge
 			{
 				Vector3 to = Rest(i);
 				double y = min(to.y, item[i].pos.y + 0.35);
 				if (rattle > 0 || y < to.y || item[i].pos != to) item[i].SetOrigin((to.x + shake, y, to.z), true);
-				if (rattle >= 0) item[i].angle = WAY[i] + shake * 14;
+				if (rattle >= 0) item[i].angle = WAY[No12(i)] + shake * 14;
 			}
 		}
 		for (int k = sold.Size() - 1; k >= 0; k--) 
@@ -258,6 +284,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 	{
 		rattle = int(10 + much * 16);
 		if (all.Size() && all[0]) all[0].A_StartSound("rsqas/vend_knock", CHAN_AUTO, 0, much);
+		Turn();
 	}
 
 	// one on its way. True: it is his, and gone from here

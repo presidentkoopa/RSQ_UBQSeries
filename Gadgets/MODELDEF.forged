@@ -1732,6 +1732,7 @@ Model RSQGA_Swarmers
 	SurfaceSkin 0 1 "fg_stinger.png"
 	SurfaceSkin 0 2 "fg_stinger.png"
 	Scale 1.0 1.0 1.0
+	ZOffset 2.2
 	FrameIndex QGAI K 0 0
 }
 Model RSQGA_Beacon
@@ -1772,6 +1773,7 @@ Model RSQGA_MineBall
 	SurfaceSkin 0 1 "fg_mine_ball.png"
 	SurfaceSkin 0 2 "fg_mine_ball.png"
 	Scale 1.0 1.0 1.0
+	ZOffset 4.2
 	FrameIndex QGAI Q 0 0
 }
 Model RSQGA_Burner

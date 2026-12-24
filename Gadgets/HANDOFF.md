@@ -38,7 +38,7 @@ Every number (`turret.zs`, constants at the head of each class). A quarter metre
 - How any of it feels, first of all the two-handed things.
 - Both GRIPS on the car's remote: the engine then aims from hand to hand (`WF_TWOHANDSTABILIZED`); a second picture lies along that line (`along`, sprites QGJ?). Not run.
 - On the Quest's bindings the gun hand's grip IS alt fire. With a gadget in the hand and nothing in reach it sets off what is out; the car's remote ignores it.
-- RSQ Arcade Systems' machine, crane and bar sell only the old list (their own lists: `gadgetmachine.zs` WARE, `claw.zs`, `bar.zs`).
+- RSQ Arcade Systems sells all nineteen (`gadgetmachine.zs` WARE and COST, 750 to 2000; the bar's register asks the same prices; a knock turns the shelves). Not run.
 - `menutool.py check Gadgets` wants a Test and Debug page. It did before this too.
 
 ## Next
