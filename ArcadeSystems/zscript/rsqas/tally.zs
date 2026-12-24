@@ -161,6 +161,15 @@ class RSQAS_Tally : RSQAS_StageCard
 		if (phase == 3 && e.Name ~== "rsqas_rollskip") { phase = 4; Console.Printf("RSQAS staff roll: a button ends it"); }
 	}
 
+	// ROUTE-X1, ROUTE-11 (code read 2026-12-24): A SAVED GAME LOADED (handler.zs RSQAS_Loaded), one made while the tally or the ranking stood. Its pictures are in
+	// no save and the room draws a new route: what stood here is over (it went on counting, over the new route's boards, for the whole visit)
+	void Again()
+	{
+		Wipe();
+		if (roll) roll.Wipe();
+		roll = null; phase = 0;
+	}
+
 	override void WorldTick()
 	{
 		if (phase == 3)
@@ -177,7 +186,9 @@ class RSQAS_Tally : RSQAS_StageCard
 		{
 			if (level.maptime != 12) return;
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
-			if (!h || !h.inRoom || !h.run || !h.run.valid || h.run.state != RSQAS_Run.FINISHED) return;
+			// ROUTE-X1, ROUTE-11 (code read 2026-12-24): not while a new route is being drawn. Until that is done the run is still the finished one of last time:
+			// with forty maps or more to read its tally came up over the new route's boards, and it took a second place on the ranking
+			if (!h || !h.inRoom || h.building || !h.run || !h.run.valid || h.run.state != RSQAS_Run.FINISHED) return;
 			for (int p = 0; p < MAXPLAYERS; p++)
 				if (playeringame[p] && players[p].mo) { StartTally(players[p].mo, h.run); return; }
 			return;

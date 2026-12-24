@@ -794,6 +794,8 @@ class RSQAS_Loaded : StaticEventHandler
 		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
 		if (!h) return;
 		h.Enter(true);
+		let tl = RSQAS_Tally(EventHandler.Find("RSQAS_Tally"));
+		if (tl) tl.Again();                                 // (ROUTE-X1, ROUTE-11)
 		let r = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt"));
 		if (r) r.Fresh();
 		let m = RSQAS_MemCardRoom(EventHandler.Find("RSQAS_MemCardRoom"));
