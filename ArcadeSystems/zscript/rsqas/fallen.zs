@@ -93,12 +93,12 @@ class RSQAS_Fallen : EventHandler
 			let x = TexMan.CheckForTexture(g[0], TexMan.Type_Any);
 			if (!x.IsValid()) continue;
 			int w, h; [w, h] = TexMan.GetSize(x);
-			double room = max(4.0, 90 - w * g[1].ToDouble() * 0.5);     // nobody lies in the wall
+			double room = max(4.0, 60 - w * g[1].ToDouble() * 0.4);     // nobody lies over the walk's edge
 			side = -side;
 			double px = side * frandom[rsqasfallen](0.08, 1.0) * room, py = first + (i + frandom[rsqasfallen](0, 0.9)) * each;
 			let m = Actor.Spawn("RSQAS_Dead", (px, mouth + way * py, 0), NO_REPLACE);
 			if (!m) continue;
-			m.SetZ(m.floorz);
+			m.SetZ(0);                                  // on the grate (its solid is not the hall's floor, that is far under it)
 			m.picnum = x; m.scale = (g[1].ToDouble(), g[2].ToDouble()); m.bXFlip = (g[3].ToInt(10) != 0) != (Random[rsqasfallen](0, 1) == 1);
 			double al = g[4].ToDouble();
 			if (al < 0.99) m.A_SetRenderStyle(al, STYLE_Translucent);

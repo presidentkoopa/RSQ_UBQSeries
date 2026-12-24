@@ -1,5 +1,5 @@
 #!/bin/bash
-# run.sh <out folder> [load]: everything in one launch (zscript.txt). TEST ONLY. Needs his yes. "load": scripts only, no map. The packs are those in pk3/, the ones he downloads. ONLY=1: the start and the password, two minutes.
+# run.sh <out folder> [load]: everything in one launch (zscript.txt). TEST ONLY. Needs his yes. "load": scripts only, no map. The packs are those in pk3/, the ones he downloads. ONLY=1: the start and the password, two minutes. ONLY=2: the start and the halls.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../../.." && pwd); OUT=$(realpath -m "$1"); mkdir -p "$OUT/frames" "$OUT/p"; B=${BUILT:-$REPO/pk3}; WAD=${WAD:-/home/claude/rigdata/doom2.wad}
 [ -f "$WAD" ] || { echo "doom2.wad is missing"; exit 3; }

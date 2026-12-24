@@ -219,17 +219,120 @@ class RSQAS_PassToy : RSQAS_Toy
 	bool Over(Vector3 p) { return abs((p.xy - bd.mid.xy) dot bd.right) < WIDE * 0.5 + 1 && p.z > FOOT - 2 && p.z < FOOT + TALL + 2; }
 }
 
-// THE SCREEN, from the title's PASSWORD row. On the left his own last one, when he has one, under it the one he writes. Up and down change a letter, left and right go along, A takes
-// it and, at the last, tries the whole; a keyboard types it straight in. Not taken: it goes red. Taken: his three letters, then the game's own skill question.
-class RSQAS_PassMenu : RSQAS_MainMenu
+// A KEYBOARD ON THE PAGE (owner 2026-12-24 12:59: "can we have an in game VR keyboard to enter password as part of the TITLEMAP when people select enter password"). The stick goes from
+// key to key and A presses it; back rubs the last letter out, and on an empty line leaves. A real keyboard types straight in, and a mouse presses the keys. (This engine has no pointer
+// for a hand in its menus, on the PC or on the Quest: the stick it is.) The password's page and the name's are this with other keys.
+class RSQAS_KeyMenu : RSQAS_MainMenu
 {
-	String mine;
-	int letter[18], at, no, other;          // at -1: on SCREENSHOT; other: tics left to say that the maps are not the same
+	String keys, typed; int cols, most, sel1, no, hit;         // sel1: the key; keys.Length() is DEL, one more OK; -1 what stands over the keys (Above)
+	virtual void Done() {}
+	virtual bool Above(bool press) { return false; }            // is there something over the keys to go up to; press: do it
+	int Rows() { return (int(keys.Length()) + cols - 1) / cols; }
+	double KeyW() { return 624.0 / cols; }
+	double KeyY(int row) { return 500 + row * 72; }
+	double, double, double KeyBox(int k)                        // left, top, wide
+	{
+		int n = keys.Length();
+		if (k >= n) return k == n ? 88 : 400, KeyY(Rows()), 312;
+		return 88 + k % cols * KeyW(), KeyY(k / cols), KeyW();
+	}
+	void Take(int ch)
+	{
+		String c = String.Format("%c", ch); c = c.MakeUpper();
+		if (ch <= 32 || ch > 126 || keys.IndexOf(c) < 0 || int(typed.Length()) >= most) return;
+		typed = typed .. c; no = 0; MenuSound("menu/cursor");
+		if (int(typed.Length()) == most) sel1 = keys.Length() + 1;                 // (all of it is there: on to OK)
+	}
+	void Rub() { if (typed.Length()) { typed = typed.Left(typed.Length() - 1); no = 0; MenuSound("menu/cursor"); } }
+	void Press()
+	{
+		int n = keys.Length(); hit = 6;
+		if (sel1 < 0) { Above(true); return; }
+		if (sel1 < n) { Take(keys.ByteAt(sel1)); return; }
+		if (sel1 == n) { Rub(); return; }
+		if (int(typed.Length()) == most) Done(); else MenuSound("menu/invalid");
+	}
+	override bool MenuEvent(int mkey, bool fromcontroller)
+	{
+		int n = keys.Length();
+		if (mkey == MKEY_Enter) { Press(); return true; }
+		if (mkey == MKEY_Back) { if (typed.Length()) Rub(); else { MenuSound("menu/clear"); Close(); } return true; }
+		if (mkey != MKEY_Up && mkey != MKEY_Down && mkey != MKEY_Left && mkey != MKEY_Right) return true;
+		MenuSound("menu/cursor");
+		if (sel1 < 0) { if (mkey == MKEY_Down || mkey == MKEY_Left) sel1 = cols - 1; return true; }
+		if (sel1 >= n)
+		{
+			if (mkey == MKEY_Left || mkey == MKEY_Right) sel1 = n + n + 1 - sel1;
+			else if (mkey == MKEY_Up) sel1 = min(n - 1, (Rows() - 1) * cols + (sel1 == n ? cols / 4 : cols - 1 - cols / 4));
+			else sel1 = sel1 == n ? cols / 4 : cols - 1 - cols / 4;
+			return true;
+		}
+		int row = sel1 / cols, col = sel1 % cols;
+		if (mkey == MKEY_Left) sel1 = row * cols + (col + cols - 1) % cols;
+		else if (mkey == MKEY_Right) sel1 = row * cols + (col + 1) % cols;
+		else if (mkey == MKEY_Down) sel1 = row == Rows() - 1 ? n + (col * 2 >= cols) : sel1 + cols;
+		else sel1 = row ? sel1 - cols : Above(false) ? -1 : n + (col * 2 >= cols);
+		if (sel1 >= 0 && sel1 < n + 2 && sel1 / cols == Rows() - 1 && sel1 < n) sel1 = min(sel1, n - 1);
+		return true;
+	}
+	override bool OnUIEvent(UIEvent ev)
+	{
+		if (ev.Type == UIEvent.Type_Char) { Take(ev.KeyChar); return true; }
+		if (ev.Type == UIEvent.Type_KeyDown && ev.KeyChar == 8) { Rub(); return true; }                    // (backspace)
+		return Super.OnUIEvent(ev);
+	}
+	override bool MouseEvent(int type, int x, int y)
+	{
+		double px = x * PW / Screen.GetWidth(), py = y * PH / Screen.GetHeight();
+		for (int k = 0; k < int(keys.Length()) + 2; k++)
+		{
+			double l, t, w; [l, t, w] = KeyBox(k);
+			if (px < l || px >= l + w || py < t || py >= t + 72) continue;
+			if (sel1 != k) { sel1 = k; MenuSound("menu/cursor"); }
+			if (type == MOUSE_Release) Press();
+			return true;
+		}
+		return true;
+	}
+	override void Ticker() { Super.Ticker(); if (no > 0) no--; if (hit > 0) hit--; }
 
+	// the letters typed so far, big, `per` to a row; the places still empty are lines
+	void Typed1(double x, double y, int per, double step)
+	{
+		for (int i = 0; i < most; i++)
+		{
+			double cx = x + (i % per) * 52, cy = y + i / per * step;
+			bool now = i == int(typed.Length());
+			Box(cx - 4, cy + 46, 40, now ? 4 : 2, now ? Color(255, 255, 80, 64) : Color(255, 96, 72, 168));
+			if (i < int(typed.Length())) Txt(typed.Mid(i, 1), cx, cy, true, no > 0 ? Color(255, 255, 60, 48) : Color(255, 190, 236, 255));
+		}
+	}
+	void Keys1()
+	{
+		int n = keys.Length();
+		for (int k = 0; k < n + 2; k++)
+		{
+			double l, t, w; [l, t, w] = KeyBox(k);
+			bool on = k == sel1;
+			Box(l + 3, t + 3, w - 6, 66, on ? Color(255, 150, 110, 255) : Color(255, 60, 44, 108));                       // its edge, and its face
+			Box(l + 5, t + 5, w - 10, 62, on ? (hit > 0 ? Color(255, 150, 110, 255) : Color(255, 70, 46, 150)) : Color(255, 16, 12, 30));
+			String s = k < n ? keys.Mid(k, 1) : k == n ? "DEL" : "OK";
+			bool ready = k != n + 1 || int(typed.Length()) == most;
+			Txt(s, l + (w - s.Length() * 42 + 8) * 0.5, t + 14, true, on ? Color(255, 255, 255, 255) : ready ? Color(255, 200, 190, 240) : Color(255, 92, 84, 120));
+		}
+	}
+	void Top1(String s) { Box(0, 0, PW, PH, Color(255, 0, 0, 0)); Txt(s, 36, 70, true, Color(255, 255, 255, 255)); Box(0, 134, PW, 3, Color(255, 255, 255, 255)); }
+}
+
+// THE SCREEN, from the title's PASSWORD row: his own last one in a line at the top, when he has one, with SCREENSHOT beside it; the one he writes; the keys. Not taken: it goes red. Taken: his
+// three letters, then the game's own skill question.
+class RSQAS_PassMenu : RSQAS_KeyMenu
+{
+	String mine; int other;          // other: tics left to say that the maps are not the same
 	override void Init(Menu parent, ListMenuDescriptor desc)
 	{
 		Super.Init(parent, desc);
-		boot = false;
+		boot = false; keys = RSQAS_Pass.ALPHABET; cols = 8; most = RSQAS_Pass.LETTERS; typed = ""; sel1 = 0;
 		let cv = CVar.FindCVar("rsqas_mypass");
 		mine = cv ? cv.GetString() : "";
 		if (mine.Length() != RSQAS_Pass.LETTERS) mine = "";
@@ -237,81 +340,54 @@ class RSQAS_PassMenu : RSQAS_MainMenu
 	override void Ticker()
 	{
 		Super.Ticker();
-		if (no > 0) no--;
 		if (other > 0) other--;
 		// ROUTE-7, SCREENS-3 (code read 2026-12-24): only the page in front is ticked. This one in front again means the next page was left: the password
 		// is not on its way to the room any more (it stayed armed, and replaced the next route that came into the room)
 		let cv = CVar.FindCVar("rsqas_pass");
 		if (cv && cv.GetString() != "") cv.SetString("");
 	}
-	override bool OnUIEvent(UIEvent ev)
+	override bool Above(bool press)
 	{
-		if (ev.Type == UIEvent.Type_Char)
-		{
-			String c = String.Format("%c", ev.KeyChar), abc = RSQAS_Pass.ALPHABET;
-			c = c.MakeUpper();
-			int k = ev.KeyChar > 32 && ev.KeyChar < 127 ? abc.IndexOf(c) : -1;
-			if (k >= 0) { at = max(0, at); letter[at] = k; at = min(RSQAS_Pass.LETTERS - 1, at + 1); MenuSound("menu/cursor"); }
-			return true;
-		}
-		return Super.OnUIEvent(ev);
-	}
-	String Written() { String s = "", abc = RSQAS_Pass.ALPHABET; for (int i = 0; i < RSQAS_Pass.LETTERS; i++) s = s .. abc.Mid(letter[i], 1); return s; }
-
-	override bool MenuEvent(int mkey, bool fromcontroller)
-	{
-		if (mkey == MKEY_Back) { MenuSound("menu/clear"); Close(); return true; }
-		if (at < 0 && (mkey == MKEY_Up || mkey == MKEY_Down || mkey == MKEY_Right)) { at = 0; MenuSound("menu/cursor"); }
-		else if (at < 0 && mkey == MKEY_Enter) { MenuSound("menu/choose"); Menu.SetMenu('RSQAS_PassShot'); }
-		else if (mkey == MKEY_Up || mkey == MKEY_Down) { letter[at] = (letter[at] + (mkey == MKEY_Up ? 1 : 31)) % 32; MenuSound("menu/cursor"); }
-		else if (mkey == MKEY_Left) { at = max(mine != "" ? -1 : 0, at - 1); MenuSound("menu/cursor"); }
-		else if (mkey == MKEY_Right) { at = min(RSQAS_Pass.LETTERS - 1, at + 1); MenuSound("menu/cursor"); }
-		else if (mkey == MKEY_Enter)
-		{
-			if (at < RSQAS_Pass.LETTERS - 1) { at++; MenuSound("menu/choose"); return true; }
-			String s = Written();
-			let p = RSQAS_Pass.Open(s);
-			let cv = CVar.FindCVar("rsqas_pass");
-			if (!p.good || !p.sameMaps || !cv || RSQAS_NameMenu.Route() < 0)
-			{
-				no = 40; at = 0; other = p.good && !p.sameMaps ? 175 : 0;
-				MenuSound("menu/invalid");
-				if (p.good) Console.Printf("RSQAS password: made with other maps than are loaded here");
-				else Console.Printf("RSQAS password: a letter is wrong");
-				return true;
-			}
-			cv.SetString(s);                        // the break room takes it from here (handler.zs Enter)
-			MenuSound("menu/choose");
-			Menu.SetMenu('RSQAS_Name');
-		}
+		if (mine == "") return false;
+		if (press) { MenuSound("menu/choose"); Menu.SetMenu('RSQAS_PassShot'); }
 		return true;
 	}
-
-	void Three(String s, double x, double y, double step, Color c, int cursor)
+	override void Done()
 	{
-		for (int i = 0; i < RSQAS_Pass.LETTERS; i++)
+		let p = RSQAS_Pass.Open(typed);
+		let cv = CVar.FindCVar("rsqas_pass");
+		if (!p.good || !p.sameMaps || !cv || RSQAS_NameMenu.Route() < 0)
 		{
-			double cx = x + (i % RSQAS_Pass.ROWOF) * 52, cy = y + i / RSQAS_Pass.ROWOF * step;
-			if (i == cursor) Box(cx - 5, cy + 48, 40, 4, Color(255, 255, 80, 64));
-			Txt(s.Mid(i, 1), cx, cy, true, i == cursor ? Color(255, 255, 255, 255) : c);
+			no = 60; other = p.good && !p.sameMaps ? 175 : 0;
+			MenuSound("menu/invalid");
+			if (p.good) Console.Printf("RSQAS password: made with other maps than are loaded here");
+			else Console.Printf("RSQAS password: a letter is wrong");
+			sel1 = keys.Length();                   // (to DEL)
+			return;
 		}
+		cv.SetString(typed);                        // the break room takes it from here (handler.zs Enter)
+		MenuSound("menu/choose");
+		Menu.SetMenu('RSQAS_Name');
 	}
 	override void Drawer()
 	{
-		Box(0, 0, PW, PH, Color(255, 0, 0, 0));
-		Txt("PASSWORD", 36, 120, true, Color(255, 255, 255, 255));
-		Box(0, 194, PW, 3, Color(255, 255, 255, 255));
-		if (mine != "") { Three(mine, 250, 240, 66, Color(255, 255, 176, 64), -1); Box(250, 452, 300, 2, Color(255, 96, 72, 168)); Txt("SCREENSHOT", 578, 402, false, at < 0 ? Color(255, 255, 255, 255) : Color(255, 150, 150, 160)); if (at < 0) Box(578, 430, 206, 3, Color(255, 255, 80, 64)); }
-		if (other) Txt("SAME MAPSET", 250 + 32, 760, false, Color(255, 255, 60, 48));
-		Three(Written(), 250, 500, 76, no > 0 ? Color(255, 255, 60, 48) : Color(255, 190, 236, 255), no > 0 ? -1 : at);
+		Top1("PASSWORD");
+		if (mine != "")
+		{
+			for (int r = 0; r < 3; r++) Txt(mine.Mid(r * 6, 6), 36 + r * 146, 168, false, Color(255, 255, 176, 64));
+			Txt("SCREENSHOT", 544, 168, false, sel1 < 0 ? Color(255, 255, 255, 255) : Color(255, 150, 150, 160));
+			if (sel1 < 0) Box(544, 196, 206, 3, Color(255, 255, 80, 64));
+		}
+		Typed1(250, 236, RSQAS_Pass.ROWOF, 76);
+		if (other) Txt("SAME MAPSET", 282, 466, false, Color(255, 255, 60, 48));
+		Keys1();
 	}
 }
 
 // HIS THREE LETTERS (owner 2026-12-24 09:59: "what if we enter a player name at start?"). Asked the first time he goes to ARCADE ROUTE, and after a password; the letters of last time
-// stand there already. The same three GAME OVER asks for. Then the game's own skill question.
-class RSQAS_NameMenu : RSQAS_MainMenu
+// stand there already, OK under his thumb. The same three GAME OVER asks for. Then the game's own skill question.
+class RSQAS_NameMenu : RSQAS_KeyMenu
 {
-	int ch[3]; int at;
 	static int Route()
 	{
 		int ep = FindEpisode("Arcade Route");
@@ -321,49 +397,18 @@ class RSQAS_NameMenu : RSQAS_MainMenu
 	override void Init(Menu parent, ListMenuDescriptor desc)
 	{
 		Super.Init(parent, desc);
-		boot = false; at = 0;
-		String s = RSQAS_Pass.Signed();
-		for (int i = 0; i < 3; i++) ch[i] = s == "" ? 65 : s.ByteAt(i);
+		boot = false; keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; cols = 9; most = 3;
+		typed = RSQAS_Pass.Signed(); sel1 = typed.Length() == 3 ? int(keys.Length()) + 1 : 0;
 	}
-	override bool OnUIEvent(UIEvent ev)
+	override void Done()
 	{
-		if (ev.Type == UIEvent.Type_Char)
-		{
-			int c = ev.KeyChar; if (c >= 97 && c <= 122) c -= 32;
-			if (RSQAS_Pass.Digit(c) >= 0) { ch[at] = c; at = min(2, at + 1); MenuSound("menu/cursor"); }
-			return true;
-		}
-		return Super.OnUIEvent(ev);
+		MenuSound("menu/choose");
+		let cv = CVar.FindCVar("rsqas_name");
+		if (cv) cv.SetString(typed);
+		int ep = Route();
+		if (ep >= 0) Menu.SetMenu('Skillmenu', ep); else Close();
 	}
-	override bool MenuEvent(int mkey, bool fromcontroller)
-	{
-		if (mkey == MKEY_Back) { MenuSound("menu/clear"); Close(); return true; }
-		if (mkey == MKEY_Up || mkey == MKEY_Down) { ch[at] = RSQAS_Pass.Letter((RSQAS_Pass.Digit(ch[at]) + (mkey == MKEY_Up ? 1 : 35)) % 36); MenuSound("menu/cursor"); }
-		else if (mkey == MKEY_Left) { at = max(0, at - 1); MenuSound("menu/cursor"); }
-		else if (mkey == MKEY_Right) { at = min(2, at + 1); MenuSound("menu/cursor"); }
-		else if (mkey == MKEY_Enter)
-		{
-			MenuSound("menu/choose");
-			if (at < 2) { at++; return true; }
-			let cv = CVar.FindCVar("rsqas_name");
-			if (cv) cv.SetString(String.Format("%c%c%c", ch[0], ch[1], ch[2]));
-			int ep = Route();
-			if (ep >= 0) Menu.SetMenu('Skillmenu', ep); else Close();
-		}
-		return true;
-	}
-	override void Drawer()
-	{
-		Box(0, 0, PW, PH, Color(255, 0, 0, 0));
-		Txt("NAME", 36, 120, true, Color(255, 255, 255, 255));
-		Box(0, 194, PW, 3, Color(255, 255, 255, 255));
-		for (int i = 0; i < 3; i++)
-		{
-			double x = 330 + i * 52;
-			if (i == at) Box(x - 5, 468, 40, 4, Color(255, 255, 80, 64));
-			Txt(String.Format("%c", ch[i]), x, 420, true, i == at ? Color(255, 255, 255, 255) : Color(255, 190, 236, 255));
-		}
-	}
+	override void Drawer() { Top1("NAME"); Typed1(328, 300, 3, 76); Keys1(); }
 }
 
 // A PICTURE OF THE PASSWORD (owner 2026-12-24 10:30: "a button to take a screenshot of the password and copy it to clipboard"; "either as a textstring or a pasteable image").

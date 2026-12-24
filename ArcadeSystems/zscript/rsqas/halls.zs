@@ -9,15 +9,46 @@
 // shots' and blasts' light and everything else of it stay. Without it the same glow is the engine's own.
 class RSQAS_HallRing : RSQAS_HoloPiece {}
 class RSQAS_HallMouth : RSQAS_CardGlyph {}
+// THE FRAMES TURN (owner 2026-12-24 11:58: "can we make the floor a grated walkway and can each rectangle rotate at a slightly different rate? and could FX lab be used on the grate at all to
+// give it some life or reactivity?"). Models: tools/arcade/hallframes.py; the shaft and the walk's solid: mkroom.py tube(). Each frame has a pace of its own, 4 to 10 degrees a second, and goes the
+// other way from the one before it: all of them one way round would tip a man in a headset over. The walk never moves.
+class RSQAS_HallPart : RSQAS_Prop { Default { +INTERPOLATEANGLES +NOSAVEGAME } }
+class RSQAS_HallFrame : RSQAS_HallPart { Default { -BRIGHT } }
+class RSQAS_HallGrate : RSQAS_HallPart { Default { -BRIGHT } }
+class RSQAS_HallNeon : RSQAS_HallPart { Default { +BRIGHT RenderStyle "Add"; } }
+class RSQAS_HallRail : RSQAS_HallNeon {}
+// a ring of light that runs out through the grate from his foot
+class RSQAS_HallStep : RSQAS_HoloFlat
+{
+	int age, life; double wide, hot;
+	override void Tick()
+	{
+		if (++age > life) { Destroy(); return; }
+		double u = double(age) / life;
+		double w = 3 + (wide - 3) * (1 - (1 - u) ** 2);
+		scale = (w / 82, w / 82); alpha = hot * (1 - u) ** 1.4;
+	}
+}
+class RSQAS_HallSpark : RSQAS_HoloDot
+{
+	int age;
+	override void Tick()
+	{
+		if (++age > 16) { Destroy(); return; }
+		vel.z -= 0.35; SetOrigin(pos + vel, true); alpha = 1 - age / 17.0;
+	}
+}
 class RSQAS_HallThanks : RSQAS_CardGlyph { Default { RenderStyle "Add"; +INTERPOLATEANGLES } }
 
 class RSQAS_Halls : EventHandler
 {
 	const BAY = 96.0;           // tools/arcade/mkroom.py
 	const FIRST = 256.0;
-	const RIBS = 7;
 	Array<Sector> sec; Array<int> bayOf, hall;
-	Array<Actor> rings;
+	Array<Actor> rings;                                         // the four mouths
+	const MANY = 11; const GAP = 72.0; const NEAREST = 40.0; const AXIS = 52.0; const PIECES = 8;       // (hallframes.py: AXIS; mkroom.py: the walk begins 12 in, the hidden hall's 22)
+	Array<Actor> frames, neons, rails; Array<double> pace, spin; Array<int> frameHall, railHall; Array<Actor> grates;
+	Vector2 lastStep; int foot; bool air;
 	bool on;
 
 	override void OnRegister() { SetOrder(30000); }
@@ -30,7 +61,7 @@ class RSQAS_Halls : EventHandler
 		if (!on) return;
 		calm = false;
 		if (thanks) thanks.Destroy();
-		sec.Clear(); bayOf.Clear(); hall.Clear(); rings.Clear();
+		sec.Clear(); bayOf.Clear(); hall.Clear(); rings.Clear(); frames.Clear(); neons.Clear(); rails.Clear(); grates.Clear(); pace.Clear(); spin.Clear(); frameHall.Clear(); railHall.Clear();
 		for (int i = 0; i < level.Sectors.Size(); i++)
 		{
 			Sector s = level.Sectors[i];
@@ -56,16 +87,26 @@ class RSQAS_Halls : EventHandler
 		{
 			if (h == 2 && way == 0) way = -1;
 			double cx = h >= 2 ? 0 : h ? 304 : -304, dir = h == 2 ? way : 1;
-			TextureID ring = TexMan.CheckForTexture(h == 3 ? "graphics/rsqas/hall/RQHZR.png" : h == 2 ? "graphics/rsqas/hall/RQHVR.png" : h ? "graphics/rsqas/hall/RQHRR.png" : "graphics/rsqas/hall/RQHGR.png", TexMan.Type_Any);
 			TextureID mouth = TexMan.CheckForTexture(h == 3 ? "graphics/rsqas/hall/RQHZM.png" : h == 2 ? "graphics/rsqas/hall/RQHVM.png" : h ? "graphics/rsqas/hall/RQHRM.png" : "graphics/rsqas/hall/RQHGM.png", TexMan.Type_Any);
-			for (int k = 0; k <= RIBS; k++)
+			let a = Actor.Spawn("RSQAS_HallMouth", (cx, dir * (h == 3 ? FIRST + 8.5 : FIRST - 1.5), 0), NO_REPLACE);
+			if (a) { a.angle = dir > 0 ? 270 : 90; a.picnum = mouth; a.scale = (1.0 / 3, 1.0 / 3); }
+			rings.Push(a);
+			double from = FIRST + (h == 3 ? 22 : 12); int big = h >= 2;
+			for (int k = 0; k < MANY; k++)
 			{
-				let a = Actor.Spawn(k ? "RSQAS_HallRing" : "RSQAS_HallMouth", (cx, dir * (k ? FIRST + k * BAY - 1 : h == 3 ? FIRST + 8.5 : FIRST - 1.5), 0), NO_REPLACE);
-				if (!a) { rings.Push(null); continue; }
-				a.angle = dir > 0 ? 270 : 90;
-				a.picnum = k ? ring : mouth;
-				a.scale = (1.0 / 3, 1.0 / 3);
-				rings.Push(a);
+				double y = dir * (FIRST + NEAREST + (h == 3 ? 10 : 0) + k * GAP);
+				let f = Actor.Spawn("RSQAS_HallFrame", (cx, y, AXIS), NO_REPLACE), n = Actor.Spawn("RSQAS_HallNeon", (cx, y, AXIS), NO_REPLACE);
+				if (!f || !n) continue;
+				f.angle = n.angle = dir * 90; f.frame = big; n.frame = big * COLORS + Tube(h, k);
+				frames.Push(f); neons.Push(n); frameHall.Push(h * 100 + k);
+				spin.Push((k % 2 ? -1 : 1) * (3 + k * 8.5)); pace.Push((k % 2 ? -1 : 1) * (4 + (k * 37 + h * 3) % 7) / 35.0);
+			}
+			for (int k = 0; k < PIECES; k++)
+			{
+				let g = Actor.Spawn("RSQAS_HallGrate", (cx, dir * (from + k * BAY), 0), NO_REPLACE), n = Actor.Spawn("RSQAS_HallRail", (cx, dir * (from + k * BAY), 0), NO_REPLACE);
+				if (!g || !n) continue;
+				g.angle = n.angle = dir * 90; g.frame = big; n.frame = big * COLORS + Tube(h, k + 1);
+				grates.Push(g); rails.Push(n); railHall.Push(h * 100 + k);
 			}
 		}
 		Light();
@@ -99,8 +140,10 @@ class RSQAS_Halls : EventHandler
 					for (int t = 0; t < 3; t++) { let x = sd.GetTexture(t), y = Swapped(x, a, b); if (x != y) sd.SetTexture(t, y); }
 				}
 		}
-		TextureID ring = TexMan.CheckForTexture(yes ? "graphics/rsqas/hall/RQHAR.png" : "graphics/rsqas/hall/RQHVR.png", TexMan.Type_Any), mouth = TexMan.CheckForTexture(yes ? "graphics/rsqas/hall/RQHAM.png" : "graphics/rsqas/hall/RQHVM.png", TexMan.Type_Any);
-		for (int k = 0; k <= RIBS; k++) { int i = 2 * (RIBS + 1) + k; if (i < rings.Size() && rings[i]) rings[i].picnum = k ? ring : mouth; }
+		TextureID mouth = TexMan.CheckForTexture(yes ? "graphics/rsqas/hall/RQHAM.png" : "graphics/rsqas/hall/RQHVM.png", TexMan.Type_Any);
+		if (rings.Size() > 2 && rings[2]) rings[2].picnum = mouth;
+		for (int i = 0; i < neons.Size(); i++) if (neons[i] && frameHall[i] / 100 == 2) neons[i].frame = COLORS + Tube(2, frameHall[i] % 100);
+		for (int i = 0; i < rails.Size(); i++) if (rails[i] && railHall[i] / 100 == 2) rails[i].frame = COLORS + Tube(2, railHall[i] % 100 + 1);
 		if (thanks) thanks.Destroy();
 		thanks = yes ? Actor.Spawn("RSQAS_HallThanks", (0, -THANKSY, THANKSZ), NO_REPLACE) : null;
 		if (thanks)
@@ -125,6 +168,51 @@ class RSQAS_Halls : EventHandler
 		thanks.SetOrigin((0, -THANKSY, THANKSZ + 2.2 * sin(t * 1.9)), true);
 	}
 
+	// the color of a hall's k-th tube, by its number in MODELDEF.halls: two of them turn about, seven in the rainbow one
+	const COLORS = 10;
+	int Tube(int h, int k)
+	{
+		static const int T[] = { 1, 0, 2, 3, 4, 5, 2, 3, 8, 1, 6, 5, 4 };
+		if (h == 3) return T[6 + k % 7];
+		if (h == 2 && calm) return k % 2 ? 7 : 6;
+		return T[h * 2 + k % 2];
+	}
+	// HIS STEPS: a ring of light runs out through the grate from each, the hall's color; when he comes down on it, a wide one and sparks
+	void Steps()
+	{
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		double ay = abs(mo.pos.y), ax = abs(mo.pos.x);
+		int h = ax < 70 ? (mo.pos.y > 0 ? 3 : 2) : ax > 260 && ax < 348 && mo.pos.y > 0 ? (mo.pos.x < 0 ? 0 : 1) : -1;
+		bool down = mo.pos.z < 1.5;
+		if (h < 0 || ay < FIRST + 14 || ay > FIRST + 760) { air = false; lastStep = mo.pos.xy; return; }
+		if (!down) { air = true; return; }
+		if (air) { air = false; Ring(mo.pos.xy, h, 46, 1.0, 24); lastStep = mo.pos.xy; for (int i = 0; i < 14; i++) Spark(mo.pos.xy, h); return; }
+		Vector2 go = mo.pos.xy - lastStep; double d = go.Length();
+		if (d < 26) return;
+		if (d > 90) { lastStep = mo.pos.xy; return; }
+		foot = !foot;
+		Vector2 side = (-go.y, go.x) / d * (foot ? 5 : -5);
+		Ring(mo.pos.xy + side, h, 24, 0.85, 26);
+		lastStep = mo.pos.xy;
+	}
+	void Ring(Vector2 at, int h, double wide, double hot, int life)
+	{
+		static const String S[] = { "G", "R", "V", "Z", "A" };
+		let r = RSQAS_HallStep(Actor.Spawn("RSQAS_HallStep", (at, 0.6), NO_REPLACE));
+		if (!r) return;
+		r.picnum = TexMan.CheckForTexture("graphics/rsqas/hall/RQHST" .. S[h == 2 && calm ? 4 : h] .. ".png", TexMan.Type_Any);
+		r.wide = wide; r.hot = hot; r.life = life; r.scale = (0.04, 0.04);
+	}
+	void Spark(Vector2 at, int h)
+	{
+		let g = Actor.Spawn("RSQAS_HallSpark", (at, 1.5), NO_REPLACE);
+		if (!g) return;
+		double a = frandom[rsqasfx](0, 360), v = frandom[rsqasfx](0.8, 2.6);
+		g.picnum = TexMan.CheckForTexture("graphics/rsqas/hall/RQHST" .. (h == 0 ? "G" : h == 1 ? "R" : h == 3 ? "Z" : calm ? "A" : "V") .. ".png", TexMan.Type_Any);
+		g.scale = (0.012, 0.012); g.vel = (cos(a) * v, sin(a) * v, frandom[rsqasfx](1.2, 3.4));
+	}
+
 	RSQAS_Radio radio;
 	// how bright bay k of a hall is now, 0..1: dimmer with each rib, and the swell on its way down
 	double Swell(int k, int h)
@@ -138,12 +226,14 @@ class RSQAS_Halls : EventHandler
 	void Light()
 	{
 		if (!radio) radio = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
-		for (int i = 0; i < rings.Size(); i++)
+		for (int i = 0; i < frames.Size(); i++)
 		{
-			let a = rings[i];
-			int k = i % (RIBS + 1);
-			if (a && k) a.alpha = Swell(k, i / (RIBS + 1));
+			spin[i] += pace[i]; if (spin[i] > 360) spin[i] -= 360; else if (spin[i] < -360) spin[i] += 360;
+			double w = Swell(frameHall[i] % 100 * 3 / 4, frameHall[i] / 100);
+			if (frames[i]) { frames[i].roll = spin[i]; frames[i].LightLevel = int(30 + 150 * w); }       // (the steel in the tubes' own light)
+			if (neons[i]) { neons[i].roll = spin[i]; neons[i].alpha = min(1.0, 0.12 + w); }
 		}
+		for (int i = 0; i < rails.Size(); i++) if (rails[i]) { double w = Swell(railHall[i] % 100, railHall[i] / 100); rails[i].alpha = 0.8 * w; if (grates[i]) grates[i].LightLevel = int(24 + 150 * w); }
 		for (int i = 0; i < sec.Size(); i++)
 		{
 			double w = Swell(bayOf[i], hall[i]);
@@ -187,6 +277,7 @@ class RSQAS_Halls : EventHandler
 			if (h && h.run && h.run.valid && h.run.board > 0) Turn(h.run.state == RSQAS_Run.NEXT || h.run.MayStop());
 		}
 		Light();
+		Steps();
 		Hover1();
 	}
 }
