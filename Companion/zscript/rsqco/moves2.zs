@@ -336,6 +336,7 @@ extend class RSQCO_Marine
 			if (clawTics < 0 && ++bkOver > BK_GRACE)
 			{
 				bkMet = true; nBkIdle++;                                        // it was knocked out of it, or missed: his arm comes back
+				if (bkAt != null) Say(String.Format("BLOCK for nothing: %s, %d off, in reach %d, after him %d, his arm at %.1f", bkAt.GetClassName(), Distance2D(bkAt), bkAt.CheckMeleeRange(), bkAt.target == self, body.ShotAt()));
 				bkNext = now + BK_AGAIN;
 			}
 			body.shotRate = left <= 0 ? BK_SLOW : clamp(left / max(clawTics, 1), BK_SLOW, BK_FAST);
@@ -362,6 +363,7 @@ extend class RSQCO_Marine
 		bkClip = nm;
 		bkAt = v;
 		bkOn = true; bkMet = false; bkOver = 0;
+		Say(String.Format("BLOCK arm up (%s) for %s, its claw in %d", nm, v.GetClassName(), ClawIn(v)));
 		bkShield = ShieldOn() && !SawAway();
 		bkEnd = now + BK_LONGEST;
 		MxStand(v);
@@ -372,6 +374,7 @@ extend class RSQCO_Marine
 	int ClawMet(Actor inflictor, Actor source, int damage, Name mod)
 	{
 		if (!bkOn || bkMet || source == null || body == null || !body.ArmIn(bkClip)) return damage;
+		Say(String.Format("CLAW %d from %s (%s): his arm is at %.1f of %.0f, %d off, %d degrees round", damage, source.GetClassName(), mod, body.ShotAt(), bkUp, Distance2D(source), abs(DeltaAngle(bkYaw, AngleTo(source)))));
 		if ((inflictor != null && inflictor != source) || mod == 'Hitscan') return damage;                       // a shot
 		if (source.MeleeState == null || !InStateSequence(source.CurState, source.MeleeState)) return damage;
 		if (Distance2D(source) > source.MeleeRange + radius + 8.0) return damage;

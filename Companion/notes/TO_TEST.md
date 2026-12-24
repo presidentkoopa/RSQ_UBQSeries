@@ -1,3 +1,11 @@
+# ROOM46, 2026-12-24 13:52 (launch 2 of 3). NO SCRIPT ERROR; THE ENGINE WAS KILLED FOR MEMORY IN SCENE 69, after 38 scenes
+
+PASS: 96 THE RETREAT, whole: called, he backed out with you (100 to 198 from you), over when you were there. His Help pages turned with the pad. The old list up to 69 but for three.
+4, 10 (butt, jab, boot): the test. The pinky stood in one line with him, and Doom never lets a monster turn straight round: it walked 900 away. Both moves were seen in 40 and in room20.
+34 (hook and kick): the test. His hook was still in its rest after three kicks; he did it 4 times by himself in this launch, one a kill.
+MEMORY: 3.8 GB steady for 6 minutes, then 1.2 GB in 17 s in scene 69 (gun XP times 50, all missile upgrades, plasma), with a `git fetch` of a gigabyte beside it. The same fight killed room19.
+A FAULT: a claw is never stopped. His arm came up 4 times, 0 blocked. moves2.zs now says why for each claw.
+
 # ROOM45, 2026-12-24 13:48 (launch 1 of his "three launches max"). NO SCRIPT ERROR
 
 PASS: his Help page in the game; F1 handed over to RSQ Controls' page name; his options with Help in them; 95 (74 to 133 from you, never in your line); MAP29 (furthest 164, no catch-up);
