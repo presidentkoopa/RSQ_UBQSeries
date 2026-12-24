@@ -118,7 +118,7 @@ def dress(k, y0, length, colour, floor, zb, ceil, x0, x1, door_out, zs):
 
 SIGN, SIGNAT, PICS = [], [], []
 def hang(text, colour, x, y, z, h, w=0, angle=270):
-    """a sign in the break room's letters: its middle at x, y, z over the floor there; h high, no wider than w"""
+    """a sign in the arcade letters (colour "THIN": the title screen's): its middle at x, y, z over the floor there; h high, no wider than w"""
     key = (text, colour, h, w)
     if key not in SIGN: SIGN.append(key)
     SIGNAT.append((SIGN.index(key), x + OX[0], y, z, angle))
@@ -292,7 +292,7 @@ def lobby(y0, R0=600, half=232):
     ring = lambda x, y, r, n: [(round(x + r * math.cos(math.radians(360. * i / n)), 2), round(y + r * math.sin(math.radians(360. * i / n)), 2)) for i in range(n)]
     low = psec(6, CEIL, neo("F"), tag); top = psec(12, CEIL, neo("F"), tag); loop(ring(cx, cy - 60, 150, 32), main_, low, neo("S")); loop(ring(cx, cy - 60, 120, 32), low, top, neo("S"))
     ppad(top, cx, cy - 60, 72, tag, 12)
-    hang("RSQ UBQ SERIES", "GOLD", cx, cy - 60, 262, 50, 460); hang("PICK A GATE", "WHITE", cx, cy - 60, 218, 22, 300)
+    hang("DOOM ARCADE VR", "THIN", cx, cy - 60, 318, 40, 520); hang("RSQ UBQ SERIES", "GOLD", cx, cy - 60, 262, 46, 460); hang("PICK A GATE", "THIN", cx, cy - 60, 216, 17, 300)
     return yn
 LOB = []
 

@@ -15,7 +15,7 @@ design/arcade_systems/art_scripts (c7.py staff()) drew the picture the owner cho
 
     python3 tools/arcade/staffroll.py
 """
-import io, os, re, shutil, struct, sys, zipfile, zlib
+import glob, io, os, re, shutil, struct, sys, zipfile, zlib
 import numpy as np
 from PIL import Image, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); MOD = os.path.join(ROOT, 'ArcadeSystems')
@@ -97,14 +97,27 @@ def grow(m, t):
     return p, o
 
 
+def dots(px):
+    """DoDonPachi by Patrick H. Lauke (CC BY 3.0; design/fonts/dodonpachi): the owner's pick for these letters (2026-12-24 18:24). 7 x 7 dots a letter, px pixels a dot. What it has not (_) stays the old one's"""
+    from PIL import ImageDraw, ImageFont
+    old = alphabet(); f = ImageFont.truetype(os.path.join(ROOT, 'design', 'fonts', 'dodonpachi', 'dodonpachi.otf'), 8 * px); have = f.font.getsize; out = {}
+    from fontTools.ttLib import TTFont
+    cmap = TTFont(os.path.join(ROOT, 'design', 'fonts', 'dodonpachi', 'dodonpachi.otf')).getBestCmap()
+    top = f.getbbox('H')[1]
+    for ch in set(old) | set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'-.,!?&"):
+        if ord(ch) not in cmap: out[ch] = np.kron(old[ch], np.ones((px, px), bool)); continue
+        im = Image.new('L', (8 * px, 8 * px)); ImageDraw.Draw(im).text((0, -top), ch, font=f, fill=255); out[ch] = np.asarray(im)[:7 * px, :7 * px] > 127
+    return out
+
+
 def letters(cred):
-    G = alphabet()
+    G = alphabet(); D = dots(2); D4 = dots(4)
 
     def small(ch, col, path):
-        p, edge = grow(epx(G[ch]), 1); a = np.zeros(p.shape + (4,), np.uint8); a[edge] = (12, 6, 10, 255); a[p, :3] = col; a[p, 3] = 255
+        p, edge = grow(D[ch], 1); a = np.zeros(p.shape + (4,), np.uint8); a[edge] = (12, 6, 10, 255); a[p, :3] = col; a[p, 3] = 255
         save(Image.fromarray(a, 'RGBA'), path)
-    for ch in "'_": small(ch, (255, 255, 255), os.path.join(MOD, 'graphics', 'rsqas', 'RQCW%03d.png' % ord(ch)))
     chars = sorted(k for k in G if k.isupper() or k.isdigit() or k in "'_-.,!")
+    for ch in chars: small(ch, (255, 255, 255), os.path.join(OUT, 'word_plain', '%03d.png' % ord(ch)))
     for c, h in TC.items():
         for ch in chars: small(ch, (rgb(h) * .65 + 255 * .35).astype(int), os.path.join(OUT, 'word_' + c.lower(), '%03d.png' % ord(ch)))
         # a band: 88 rows of it, its line, and the line's light running out under it
@@ -121,17 +134,20 @@ def letters(cred):
     T = 'STAFF ROLL'; cols = [rgb(h) for h in (0xffffff, 0xffe860, 0xff9820, 0xff4828)]; W = 32 * len(T) + 80; full = np.zeros((120, W, 3), np.uint8)
     for i, ch in enumerate(T):
         if ch == ' ': continue
-        m = np.pad(epx(epx(G[ch])), 6); _, o = grow(m, 2); o = o[2:-2, 2:-2]; sh = np.roll(np.roll(o, 3, 0), 3, 1)
+        m = np.pad(D4[ch], 6); _, o = grow(m, 2); o = o[2:-2, 2:-2]; sh = np.roll(np.roll(o, 3, 0), 3, 1)
         a = np.zeros(m.shape + (4,), np.uint8); a[sh] = (0, 0, 0, 255); a[o] = (0x4a, 0x1c, 0x70, 255)
-        for y in range(28): a[y + 6][m[y + 6]] = tuple(cols[min(3, y * 4 // 28)].astype(int)) + (255,)
+        for y in range(28): a[y + 6][m[y + 6]] = (255, 190, 40, 255)            # (one gold: the light that climbs through it is the shader's)
         save(Image.fromarray(a, 'RGBA'), os.path.join(OUT, 'title_%02d.png' % i))
         x = 40 + 32 * i; full[46:74, x:x + 28][m[6:34, 6:34]] = a[6:34, 6:34, :3][m[6:34, 6:34]]
     glow = Image.fromarray(full, 'RGB').filter(ImageFilter.GaussianBlur(9)); glow = Image.fromarray((np.asarray(glow) * .55).astype(np.uint8))
+    names = sorted(os.path.relpath(f, MOD).replace(os.sep, '/') for f in glob.glob(os.path.join(OUT, 'word_*', '*.png')) + glob.glob(os.path.join(OUT, 'title_[0-9]*.png')))
+    open(os.path.join(MOD, 'GLDEFS.roll'), 'w').write('// Written by tools/arcade/staffroll.py: the staff roll\'s letters, bands of light climbing through them\n' + ''.join('HardwareShader Texture "%s" { Shader "shaders/rsqas/letters.fp" }\n' % n for n in names))
     save(glow.crop((0, 28, W, 92)).resize((W // 2, 32)), os.path.join(OUT, 'title_glow.png'))
 
 
 if __name__ == '__main__':
     cred, mon = table()
+    if '--letters' in sys.argv: letters(cred); sys.exit()          # the letters alone: no monsters, no zips
     shutil.rmtree(OUT, ignore_errors=True)
     monsters(cred, mon); letters(cred)
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs); n = sum(len(fs) for _, _, fs in os.walk(OUT))

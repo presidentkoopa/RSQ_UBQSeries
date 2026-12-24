@@ -47,3 +47,8 @@ The Tutorial's music (music/RSQTRAIN.mp3, 2026-12-16)
   "Speed and Violence" by FSCHR and L'Empereur, as Song 100 of SynthDoom Enchanted Mix (by Heavy swag, with Bloax,
   TheToxicAvenger, Mike12, CookieJar, Ryan Cordell and Marrub): https://www.moddb.com/games/doom-ii/addons/synthdoom-enchanted-mix
   Get the whole pack for music through the rest of the game.
+
+The arcade letters (the Tutorial's signs; 2026-12-24)
+  "DoDonPachi" by Patrick H. Lauke, https://fontstruct.com/fontstructions/show/873122, Creative Commons Attribution 3.0
+  (http://creativecommons.org/licenses/by/3.0/); cloned from his "DonPachi". Drawn as pictures, with an outline and a moving light of ours.
+  The font, its readme and licence: design/fonts/dodonpachi in the repo.

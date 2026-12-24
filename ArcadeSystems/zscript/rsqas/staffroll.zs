@@ -118,8 +118,8 @@ class RSQAS_RollBand play
 		{
 			int ch = s.ByteAt(i);
 			if (ch <= 32) continue;
-			String t = String.Format("graphics/rsqas/roll/word_%s/%03d.png", color.MakeLower(), ch);
-			if (color == "" || !TexMan.CheckForTexture(t, TexMan.Type_Any).IsValid()) t = String.Format("graphics/rsqas/RQCW%03d.png", ch);
+			String t = String.Format("graphics/rsqas/roll/word_%s/%03d.png", color == "" ? "plain" : color.MakeLower(), ch);
+			if (!TexMan.CheckForTexture(t, TexMan.Type_Any).IsValid()) t = String.Format("graphics/rsqas/RQCW%03d.png", ch);
 			Piece(t, x + i * adv, z, k, k / RSQAS_Roll.TALL, 1.5, int(when + i * every));
 		}
 	}

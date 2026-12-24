@@ -246,7 +246,7 @@ class RSQAS_RollMenu : RSQAS_MainMenu
 		{
 			int ch = s.ByteAt(i);
 			if (ch <= 32) continue;
-			TextureID tx = TexMan.CheckForTexture(color == "" ? "" : String.Format("graphics/rsqas/roll/word_%s/%03d.png", color.MakeLower(), ch), TexMan.Type_Any);
+			TextureID tx = TexMan.CheckForTexture(String.Format("graphics/rsqas/roll/word_%s/%03d.png", color == "" ? "plain" : color.MakeLower(), ch), TexMan.Type_Any);
 			if (!tx.IsValid()) tx = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQCW%03d.png", ch), TexMan.Type_Any);
 			if (!tx.IsValid()) continue;
 			if (x + i * adv > RSQAS_Roll.HALF) continue;

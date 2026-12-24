@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Avatar: a crash fixed; the arcade letters (run on the rig, not worn)
+
+- **RSQ Avatar: the game could fall over** when the first gun went into a holster, or Holstered Guns was switched High / Low Poly, while the whip or the flare showed on your body.
+- **New arcade letters**, DoDonPachi (Patrick H. Lauke), in the Tutorial's signs and the staff roll, with bands of light climbing through them.
+- **The lobby says DOOM ARCADE VR** in the title screen's letters, glowing.
+
 ## 2026-12-24 RSQ Controls: the Tutorial rebuilt; RSQ Whip as in RSQ Castlevania; RSQ Companion on stage (run on the rig, not worn)
 
 - **A lobby with five gates.** After YOUR BODY and YOUR COMPANION you pick a wing: GUNS, HANDS, POWERS, GEAR, THE FIGHT. The gates are real portals: you see the wing through them and walk in.
