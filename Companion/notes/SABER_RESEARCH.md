@@ -26,4 +26,4 @@ runs (144_05 to 21), Punch and Kick (141_14), boxing (13_17, 18; 14_01 to 03; 15
 
 ## What it would become
 A 1 v 1 with sabers when both have one out: he takes a guard, shows a cut from one of the corners, you meet it with your blade, it clashes, you answer, he parries.
-Needs RSQ Saber to tell him where your blade is (it may already: `ubqs_handsync.zs`, to read) and one request so that the two blades can meet.
+(The prompt the owner runs himself: `SABER_BRIEF.md`.) Needs RSQ Saber to tell him where your blade is (it may already: `ubqs_handsync.zs`, to read) and one request so that the two blades can meet.
