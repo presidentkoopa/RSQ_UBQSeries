@@ -1,6 +1,7 @@
 // RSQ Companion: HIS GADGETS, with RSQ Gadgets loaded (work order F6 and R8; owner 2026-12-24: "Yes: I change Gadgets").
-//   the spring mine   two or more monsters are coming at him or you on foot and he is backing off: he leaves one where he
-//                     stands, GT_MINES a map, and never with you inside GT_CLEAR of it
+//   the spring mine   two or more monsters are coming at him or you on foot, the nearest still GT_FIRST off (the mine lies
+//                     still 40 tics before it is live): he leaves one where he stands, GT_MINES a map, and never with you
+//                     inside GT_CLEAR of it. (It was "when he backs off" until 2026-12-24 08:05: with a pistol he never does)
 //   the holo decoy    he goes DOWN with monsters after him: he drops one, GT_DECOYS a map, and they go for it instead
 // ONLY A KIND YOU CARRY YOURSELF (Gadgets' "count"), as with his guns; his are his own and nothing leaves your pockets. The
 // tool is Gadgets' own, set by its own request ("friend.set", drops.zs, added for him): your kill, and a friend is spared as
@@ -12,10 +13,12 @@ extend class RSQCO_Marine
 	const GT_DECOYS = 1;            // a map
 	const GT_EVERY = 350;           // tics between two mines
 	const GT_NEAR = 420.0;          // a monster on foot this near counts
+	const GT_FIRST = 130.0;         // the nearest of them is still this far off
 	const GT_CLEAR = 150.0;         // you are at least this far from where he sets one (its blast reaches 185, and spares you to a tenth)
 
 	int gtMines, gtDecoys, gtNext, nGadget;
 	String gtMap;
+	double gtNearest;               // how far off the nearest of the last crowd was
 	transient CVar cvGadgets;
 
 	Service GadgetService(String what)
@@ -33,13 +36,17 @@ extend class RSQCO_Marine
 	int GadgetCrowd()
 	{
 		int n = 0, looked = 0;
+		gtNearest = GT_NEAR;
 		let it = BlockThingsIterator.Create(self, GT_NEAR);
 		while (it.Next() && looked < 2000)
 		{
 			looked++;
 			Actor mo = it.thing;
 			if (mo == null || (mo.target != self && mo.target != leader) || !Hostile(mo) || mo.bFloat || mo.bNoGravity) continue;
-			if (Distance2D(mo) <= GT_NEAR) n++;
+			double far = Distance2D(mo);
+			if (far > GT_NEAR) continue;
+			n++;
+			gtNearest = min(gtNearest, far);
 		}
 		return n;
 	}
@@ -49,9 +56,9 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		if (now < gtNext || ((now + born) & 7) != 3) return;
-		if (foe == null || now - foeSeen > 8 || !fmBack || holdFire || !OnFloor() || Distance2D(leader) < GT_CLEAR) return;
+		if (foe == null || now - foeSeen > 8 || holdFire || !OnFloor() || Distance2D(leader) < GT_CLEAR) return;
 		Service sv = GadgetService("RSQGA_Mine");
-		if (sv == null || gtMines <= 0 || GadgetCrowd() < 2) return;
+		if (sv == null || gtMines <= 0 || GadgetCrowd() < 2 || gtNearest < GT_FIRST) return;
 		gtNext = now + GT_EVERY;
 		if (sv.GetInt("friend.set", "RSQGA_Mine", leader.PlayerNumber(), 0, self) != 1) return;
 		gtMines--; nGadget++;
