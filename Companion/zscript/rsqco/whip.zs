@@ -134,6 +134,7 @@ extend class RSQCO_Marine
 		Actor star = whPiece[26];
 		if (star != null) star.A_StartSound("rsqwp/whip/cracklight", CHAN_VOICE);
 		else A_StartSound("rsqwp/whip/cracklight", CHAN_AUTO);
+		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
 		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
 		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
 		Array<Actor> struck;

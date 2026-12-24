@@ -108,6 +108,7 @@ extend class RSQCO_Marine
 		if (!MeleeNear(v, ML_LAND)) { Say("MELEE missed: it had gone"); return; }
 		mlRow++;
 		double yaw = AngleTo(v);
+		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
 		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
 		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
 		int dmg = random[RSQCO_Shot](1, 10) * 2;                                            // Doom's punch

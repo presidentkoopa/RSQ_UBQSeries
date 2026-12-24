@@ -49,6 +49,7 @@ class TFLV_WeaponInfo : Object play {
   // that act when a hit lands (RsqFriendTakes): what acts on the player's own weapon, ammo or body would do nothing
   // for a friend, or would help the player in his place.
   bool rsqFriend;
+  bool rsqFriendPays;   // a level of this friend's gun counts toward the player's own level (service.zs "friend.claim", doubleArg)
   string rsqFriendName;
   clearscope string RsqTag() const {
     string t = wpn ? wpn.GetTag() : wpnClass;
@@ -58,13 +59,23 @@ class TFLV_WeaponInfo : Object play {
     if (rsqFriend) return stats ? Actor(stats.owner) : null;
     return wpn ? wpn.owner : null;
   }
+  // Who a gun's MISSILE upgrades take as the firer (PerPlayerStats OnProjectileCreated): for a friend's gun the friend,
+  // whose weapon object's master he is (Decoy Flares draws off the seekers that hunt the one who fired); else the player.
+  clearscope Actor RsqPawn(Actor player) const {
+    return (rsqFriend && wpn && wpn.master) ? wpn.master : player;
+  }
   static const string rsqFriendOk[] = {
     "TFLV_Upgrade_WeaponDamage", "TFLV_Upgrade_ExplosiveShots", "TFLV_Upgrade_ExplosiveDeath",
     "TFLV_Upgrade_Submunitions", "TFLV_Upgrade_AggressiveDefence",
     "TFLV_Upgrade_IncendiaryShots", "TFLV_Upgrade_BurningTerror", "TFLV_Upgrade_Conflagration", "TFLV_Upgrade_InfernalKiln",
     "TFLV_Upgrade_PoisonShots", "TFLV_Upgrade_Weakness", "TFLV_Upgrade_Hallucinogens", "TFLV_Upgrade_Putrefaction",
     "TFLV_Upgrade_CorrosiveShots", "TFLV_Upgrade_ConcentratedAcid", "TFLV_Upgrade_AcidSpray", "TFLV_Upgrade_Embrittlement",
-    "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_Thunderbolt", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Revivification"
+    "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_Thunderbolt", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Revivification",
+    // 2026-12-24 (the owner: leaving these out was "inexcusable"). A friend's missile gets its gun's missile upgrades as
+    // yours do (EventHandler WorldThingSpawned -> PerPlayerStats OnProjectileCreated); Rapid Fire's level is read by the
+    // friend, who has no weapon sprite to speed up (service.zs "friend.upgrade"); Elemental Synthesis asks the gun paid.
+    "TFLV_Upgrade_BouncyShots", "TFLV_Upgrade_FastShots", "TFLV_Upgrade_PiercingShots", "TFLV_Upgrade_HomingShots",
+    "TFLV_Upgrade_FragmentationShots", "TFLV_Upgrade_DecoyFlares", "TFLV_Upgrade_RapidFire", "TFLV_Upgrade_ElementalSynthesis"
   };
   clearscope static bool RsqFriendTakes(string upgrade) {
     for (int i = 0; i < rsqFriendOk.Size(); ++i) if (rsqFriendOk[i] ~== upgrade) return true;
@@ -386,7 +397,7 @@ class TFLV_WeaponInfo : Object play {
     // 2026-12-12 code read: the 12-07 guards (Fanfare, StartLevelUp, RejectLevelUp) missed this one. With an
     // auto-chosen level-up the pick lands a tic or more later; a gun thrown (Tactical Rig) in between has no owner,
     // GetStatsFor(null) was null and AddPlayerXP aborted the VM. Pay the record's own stats; log only when held.
-    if (stats && !rsqFriend) stats.AddPlayerXP(1);   // (a friend's gun pays the player no player XP: rsqFriend)
+    if (stats && (!rsqFriend || rsqFriendPays)) stats.AddPlayerXP(1);   // (a friend's gun pays the player no player XP, unless the friend asked that it does: rsqFriendPays)
     maxXP = GetXPForLevel(level+1);
 
     if (upgrade) {

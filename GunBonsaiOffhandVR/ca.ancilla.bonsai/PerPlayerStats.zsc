@@ -996,6 +996,11 @@ class TFLV_PerPlayerStats : Object play {
   // friend makes his objects anew on every map), or a new one. Never one of the player's own records.
   TFLV_WeaponInfo RsqFriendInfoFor(Weapon wpn, string who) {
     if (!wpn) return null;
+    // (the usual case first, without a string: the same object as at the last claim. Asked at every claim and missile.)
+    for (int i = 0; i < weapons.size(); ++i) {
+      let w = weapons[i];
+      if (w && w.rsqFriend && w.wpn == wpn) { if (who != "") w.rsqFriendName = who; return w; }
+    }
     string cls = wpn.GetClassName();
     for (int i = 0; i < weapons.size(); ++i) {
       let w = weapons[i];
@@ -1016,10 +1021,11 @@ class TFLV_PerPlayerStats : Object play {
   // Every hit whose inflictor is `cause` (the friend himself, or one missile of his) belongs to the friend's record for
   // `wpn`, and to nothing else: the record is set, not added to, so a friend who changes gun does not split his hits
   // between the two. ResolveCredit finds it by FindProvenance, as it finds any claimed shot.
-  bool RsqFriendClaim(Actor cause, Weapon wpn, string who, int typeHint) {
+  bool RsqFriendClaim(Actor cause, Weapon wpn, string who, int typeHint, int pays = -1) {
     if (!cause || !wpn) return false;
     let info = RsqFriendInfoFor(wpn, who);
     if (!info) return false;
+    if (pays >= 0) info.rsqFriendPays = pays > 0;
     let p = FindProvenance(cause);
     if (!p) {
       p = new("TFLV_VR_Provenance");
@@ -1562,7 +1568,7 @@ class TFLV_PerPlayerStats : Object play {
     // eventual explosion and any submunitions -- can inherit from it.
     let prov = ResolveSpawn(shot);
     let info = prov ? prov.Dominant() : null;
-    if (info) info.upgrades.OnProjectileCreated(owner, shot);
+    if (info) info.upgrades.OnProjectileCreated(info.RsqPawn(owner), shot);   // RSQ: a friend's gun: the friend fired it
   }
 
   // A hit on one of Brutal Doom's head hitboxes: remember the gun (resolved now, inside the hitscan bracket) for the

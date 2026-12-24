@@ -343,7 +343,11 @@ class TFLV_EventHandler : StaticEventHandler {
     // them instead of the real source. Subtract 1 because FriendPlayer is 1-indexed.
     if (evt.damagesource.FriendPlayer && playeringame[evt.damagesource.FriendPlayer-1])
       return players[evt.damagesource.FriendPlayer-1].mo;
-    //
+    // RSQ (a friend's gun, rsq/zscript/service.zs): a friend who has claimed his blows for a gun of his own, and deals
+    // them in his own name. Reached only by damage no player and no FriendPlayer dealt; a monster carries nothing, so
+    // for a monster hurting a monster this is one empty look.
+    let fpx = RSQGB_FriendProxy(evt.damagesource.FindInventory('RSQGB_FriendProxy'));
+    if (fpx) return fpx.Whose();
     return null;
   }
 
@@ -507,6 +511,13 @@ class TFLV_EventHandler : StaticEventHandler {
       // If it's a projectile (MISSILE flag is set) and target=player, the player
       // just fired a shot. This is our chance to fiddle with its flags and whatnot.
       TFLV_PerPlayerStats.GetStatsFor(thing.target).OnProjectileCreated(thing);
+    } else if (thing.bMISSILE && thing.master && thing.target && thing.master.master == thing.target && Weapon(thing.master)) {
+      // RSQ (a friend's gun, rsq/zscript/service.zs "friend.shot"): a friend's missile fired in his own name (its target
+      // is he, its master his weapon object). The same call your own missile gets above: its gun's missile upgrades.
+      if (RSQ_PureEffect(thing)) return;
+      let fpx = RSQGB_FriendProxy(thing.target.FindInventory('RSQGB_FriendProxy'));
+      let fpm = fpx ? fpx.Whose() : null;
+      if (fpm) TFLV_PerPlayerStats.GetStatsFor(fpm).OnProjectileCreated(thing);
     } else if (thing.bISMONSTER && !thing.bFRIENDLY) {
       // 2026-12-12 code read: a hostile monster born hunting you (a Pain Elemental's lost soul) is not yours: no
       // provenance lookups for it.
