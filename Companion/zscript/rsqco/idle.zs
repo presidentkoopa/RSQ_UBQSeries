@@ -132,7 +132,7 @@ extend class RSQCO_Marine
 		{
 			// every second time it is his gun he looks at, when it is one he loads
 			RSQCO_Gun g = Gun();
-			if ((nWait & 1) == 1 && g != null && g.shot != RSQCO_Gun.S_MELEE && g.mag > 0 && body.loadTics <= 0)
+			if ((nWait & 1) == 1 && g != null && g.shot != RSQCO_Gun.S_MELEE && g.mag > 0 && body.loadTics <= 0 && !HallNoGuns())
 			{
 				body.Reloading(IDLE_CHECK);
 				idGun = true; idYouAt = leader.pos; idStill = 0;

@@ -89,6 +89,7 @@ extend class RSQCO_Marine
 	// is this a place a grenade may land?
 	bool NadeGood(Vector3 at)
 	{
+		if (HallNoNades()) return false;
 		double far = (at.xy - pos.xy).Length();
 		return far > NADE_SAFE_HIM && far < NADE_FAR && (at.xy - leader.pos.xy).Length() > NADE_SAFE_YOU;
 	}
@@ -146,7 +147,7 @@ extend class RSQCO_Marine
 		double vz = d.z / tics + 0.5 * fall * tics;
 		Actor g = Spawn(gc, from, ALLOW_REPLACE);
 		if (g == null) return;
-		g.target = leader;
+		g.target = TurnedBy();
 		g.Gravity = NADE_GRAV;
 		g.vel = (d.x / flat * NADE_SPEED, d.y / flat * NADE_SPEED, vz);
 		g.angle = atan2(d.y, d.x);

@@ -109,8 +109,7 @@ extend class RSQCO_Marine
 		mlRow++;
 		double yaw = AngleTo(v);
 		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = random[RSQCO_Shot](1, 10) * 2;                                            // Doom's punch
 		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		String what = v.GetClassName() .. "";

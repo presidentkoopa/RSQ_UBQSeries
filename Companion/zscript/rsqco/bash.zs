@@ -100,8 +100,7 @@ extend class RSQCO_Marine
 		if (cvSsqLift == null) cvSsqLift = CVar.FindCVar("ssq_bash_lift");
 		int dmg = int(clamp(10.0 + 0.15 * eff, 10.0, 40.0) * (cvSsqBashDmg != null ? cvSsqBashDmg.GetFloat() : 1.0));
 		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		String what = v.GetClassName() .. "";
 		Vector3 face = (v.pos.xy - (cos(yaw), sin(yaw)) * v.radius * 0.8, v.pos.z + v.height * 0.6);
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', DMG_THRUSTLESS, yaw);

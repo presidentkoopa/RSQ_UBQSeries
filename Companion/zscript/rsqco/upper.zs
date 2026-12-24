@@ -100,8 +100,7 @@ extend class RSQCO_Marine
 		Actor v = ucAt;
 		if (!MeleeNear(v, UC_LAND) || !UcCan(v)) { Say("UPPERCUT missed: it had gone"); return; }
 		double yaw = AngleTo(v);
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = min(random[RSQCO_Shot](1, 10) * 2, v.health - 1);                        // Doom's punch; never the last point
 		String what = v.GetClassName() .. "";
 		double lift = UcLift(v);

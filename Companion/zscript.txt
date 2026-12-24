@@ -40,6 +40,7 @@ version "4.14"
 #include "zscript/rsqco/saberduel.zs"  // ...with sabers, while you have an RSQ Saber in a hand (extends RSQCO_Marine; after blade.zs and duel.zs)
 #include "zscript/rsqco/owedmark.zs"  // the mark on the monster he owes, and his revive blast, with RSQ Score loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/loadout.zs"   // three guns: his sidearm, a main gun and a heavy you give him (extends RSQCO_Marine; after commands.zs)
+#include "zscript/rsqco/hall.zs"      // RSQ Controls' training hall: he behaves in it (extends RSQCO_Marine)
 #include "zscript/rsqco/gadget.zs"    // his gadgets, with RSQ Gadgets loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/shoulder.zs"  // your hand on his shoulder holds him back (extends RSQCO_Marine)
 #include "zscript/rsqco/pulse.zs"     // ...a pulse in both your controllers when he goes down (the engine's own buzz, as RSQ Distance Grab reaches it)
