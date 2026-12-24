@@ -72,7 +72,7 @@ index f591521e2..102776a61 100644
  		}
  		else
 diff --git a/ArcadeSystems/zscript/rsqas/handler.zs b/ArcadeSystems/zscript/rsqas/handler.zs
-index b316f3d46..8cd2c8f5f 100644
+index b316f3d46..ac3f4a7a9 100644
 --- a/ArcadeSystems/zscript/rsqas/handler.zs
 +++ b/ArcadeSystems/zscript/rsqas/handler.zs
 @@ -98,6 +98,7 @@ class RSQAS_Handler : EventHandler
@@ -214,7 +214,7 @@ index b316f3d46..8cd2c8f5f 100644
  	}
  
  	ui void Line(Font f, String s, double x, double y, int col, int align, int W, int H)
-@@ -752,6 +783,11 @@ class RSQAS_Handler : EventHandler
+@@ -752,12 +783,19 @@ class RSQAS_Handler : EventHandler
  // 2026-12-22, and as true of the autosave on entering it). The room is laid out again as if it had just been entered.
  class RSQAS_Loaded : StaticEventHandler
  {
@@ -226,6 +226,14 @@ index b316f3d46..8cd2c8f5f 100644
  	override void WorldLoaded(WorldEvent e)
  	{
  		if (!e.IsSaveGame) return;
+ 		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+ 		if (!h) return;
+ 		h.Enter(true);
++		let tl = RSQAS_Tally(EventHandler.Find("RSQAS_Tally"));
++		if (tl) tl.Again();                                 // (ROUTE-X1, ROUTE-11)
+ 		let r = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt"));
+ 		if (r) r.Fresh();
+ 		let m = RSQAS_MemCardRoom(EventHandler.Find("RSQAS_MemCardRoom"));
 diff --git a/ArcadeSystems/zscript/rsqas/memcard.zs b/ArcadeSystems/zscript/rsqas/memcard.zs
 index 48eae7401..ddfe54722 100644
 --- a/ArcadeSystems/zscript/rsqas/memcard.zs
@@ -337,7 +345,7 @@ index d972ca8db..6fa6ef144 100644
  		double eye = mo.player ? mo.player.viewheight : 41.0;
  		double a = mo.angle;
 diff --git a/ArcadeSystems/zscript/rsqas/tally.zs b/ArcadeSystems/zscript/rsqas/tally.zs
-index 06625cf14..5444ca5f8 100644
+index 06625cf14..33d613f04 100644
 --- a/ArcadeSystems/zscript/rsqas/tally.zs
 +++ b/ArcadeSystems/zscript/rsqas/tally.zs
 @@ -105,6 +105,7 @@ class RSQAS_Tally : RSQAS_StageCard
@@ -348,3 +356,30 @@ index 06625cf14..5444ca5f8 100644
  		Tape(70, String.Format("ROUTE CLEAR   SEED %06d   ", run.seed), -1);
  		Row("ROUTE CLEAR", "G", 0.62, 54);
  		RunTapes();
+@@ -160,6 +161,15 @@ class RSQAS_Tally : RSQAS_StageCard
+ 		if (phase == 3 && e.Name ~== "rsqas_rollskip") { phase = 4; Console.Printf("RSQAS staff roll: a button ends it"); }
+ 	}
+ 
++	// ROUTE-X1, ROUTE-11 (code read 2026-12-24): A SAVED GAME LOADED (handler.zs RSQAS_Loaded), one made while the tally or the ranking stood. Its pictures are in
++	// no save and the room draws a new route: what stood here is over (it went on counting, over the new route's boards, for the whole visit)
++	void Again()
++	{
++		Wipe();
++		if (roll) roll.Wipe();
++		roll = null; phase = 0;
++	}
++
+ 	override void WorldTick()
+ 	{
+ 		if (phase == 3)
+@@ -176,7 +186,9 @@ class RSQAS_Tally : RSQAS_StageCard
+ 		{
+ 			if (level.maptime != 12) return;
+ 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
+-			if (!h || !h.inRoom || !h.run || !h.run.valid || h.run.state != RSQAS_Run.FINISHED) return;
++			// ROUTE-X1, ROUTE-11 (code read 2026-12-24): not while a new route is being drawn. Until that is done the run is still the finished one of last time:
++			// with forty maps or more to read its tally came up over the new route's boards, and it took a second place on the ranking
++			if (!h || !h.inRoom || h.building || !h.run || !h.run.valid || h.run.state != RSQAS_Run.FINISHED) return;
+ 			for (int p = 0; p < MAXPLAYERS; p++)
+ 				if (playeringame[p] && players[p].mo) { StartTally(players[p].mo, h.run); return; }
+ 			return;
