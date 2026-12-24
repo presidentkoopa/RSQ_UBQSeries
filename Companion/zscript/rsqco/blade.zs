@@ -5,7 +5,8 @@
 // he cuts with a filmed move, and it goes out when his arm is back. Two cuts, both from the Carnegie Mellon database's
 // swordplay, in his table of moves (tools/mocap/clips.txt): "slash" (02_08, a one-handed cut, mirrored to his left arm) and,
 // every third cut at the same monster, "cut" (02_07, a downward cut with a step in; the filmed man had both hands on the
-// sword, he has his left). THE CUT LANDS ON THE TIC THE FILMED HAND WAS FASTEST. He stands for the length of the move and
+// sword, he has his left). THE DOWNWARD CUT IS DROPPED: THE OWNER'S WORD (2026-12-24 02:02, asked about the cut that
+// turns his back to the monster: "Drop it"). Every cut is the slash; the "cut" clip stays in his table, unused. THE CUT LANDS ON THE TIC THE FILMED HAND WAS FASTEST. He stands for the length of the move and
 // does not fire in it. Without captured moves (the setting off, or no such move in the table) he has no blade: there would
 // be no arm to carry it.
 //
@@ -168,7 +169,7 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		if (v != sbAt) { sbAt = v; sbRow = 0; }
-		int cut = ((sbRow % SB_THIRD) == SB_THIRD - 1) ? SB_CUT : SB_SLASH;
+		int cut = SB_SLASH;                     // (the downward one, every SB_THIRD-th, is dropped: the owner, 2026-12-24)
 		sbClip = cut == SB_CUT ? "cut" : "slash";
 		if (!body.DoArm(sbClip, AngleTo(v), SB_RATE))
 		{
