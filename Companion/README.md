@@ -1,109 +1,322 @@
 # RSQ Companion
 
-A second marine who goes through the map with you, for stock QuestZDoom 17.3. He wears RSQ Avatar's body: fifteen
-pieces, arms and legs worked out every tic, no drawn frames.
+A second marine who goes through Doom with you in VR, for stock QuestZDoom 17.3. He follows, takes orders, fights by
+rules that leave the game yours, goes DOWN and is picked up, and uses the series' own toys. He wears RSQ Avatar's body:
+fifteen pieces, arms and legs worked out every tic, moved by motion capture of a real person.
 
 <p align="center"><img src="renders/first_look.png" alt="The companion in the game: Doomguy carrying Doom's shotgun, on Doom II MAP01" width="300"> <img src="renders/aiming.png" alt="He aims the shotgun at a Hell Knight: the butt in his shoulder, his left hand on the pump" width="340"> <img src="renders/down.png" alt="DOWN: on one knee, his head hanging" width="300"></p>
 
-**[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod.
+**[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod. Single player.
 
-**Early. Nobody has worn it yet.** He follows, takes orders, fights, climbs, dodges and goes DOWN. He does not lead yet.
+**Where it stands (2026-12-24).** Nobody has worn him in a headset or heard him yet. Every feature below carries one of
+two marks:
 
-## What he does now
+- **RUN**: it ran on the test rig on 2026-12-23 and is in the pack on `main`.
+- **CODED**: written since then, on branch `companion-check-2`. It has never been compiled. It is not in the download.
 
-- **Follows you across any map.** He walks the way you walked. Only when that fails does he appear beside you:
-  behind you where there is room, with no flash, so he is simply there when you turn.
-- **Doors and lifts:** he opens a door that shut behind you and rides a lift after you. He never throws a switch,
-  never opens a one-time door, never sets off a trap.
-- **Locked doors:** he opens one only when you hold the key.
-- **Teleporters:** he walks through after you.
-- **Orders:** press Use on him and he stays where he is, a hand up. Use again and he nods and comes along, by the
-  way you went.
-- **Orders by hand**, in the headset, with an empty hand and the grip shut: a fist up over your eyes and he stays;
-  draw the hand in to your chest and he comes along; hold an arm out at a place and he goes there, if he can see a
-  straight way to it. If he cannot, he shakes his head.
-- **He fights**, with Doom's shotgun (your own, from Vanilla Doom VR), by four rules:
-  - Your target first: what you just hurt, then what is coming at you, then the nearest thing that is awake. He never
-    wakes a monster.
-  - Never through you: he holds his fire while you stand in his line, and steps aside until it is clear.
-  - Your kills stay yours: he cannot finish a monster you hurt in the last five seconds, nor a boss.
-  - A hit on a monster you cannot see does nothing, unless it is coming at you.
-  - Not your fight for you: while you have hurt nothing for five seconds he fires at well under half his rate.
-- **DOWN**, as the series has it. Only a monster hurts him. A hit that would kill him puts him down on one knee. Kill
-  the monster that did it, or reach him and press Use, and he is up at once at full health. You have 20 seconds, then
-  14, then 8 as he goes down again on the same map. If nobody comes he is out for 20 seconds more and gets up by
-  himself at a quarter of his health. He never dies.
-- **His moves** are ZMovement's (Ivory Duke), made for a marine who decides for himself: he climbs a ledge up to 1.2
-  times his height, jumps where your trail left the floor (and once more in the air), and dashes sideways out of the
-  way of a monster's missile.
-- **Orders on RSQ Wheel:** Stay Here, Come Along, Go Where I Point and Hold Fire are four things you carry. With RSQ
-  Wheel they are on its ITEMS ring; without it, on the inventory bar.
-- **Never in the way:** you walk through him and your shots pass through him. Nothing of yours hurts him.
-- **He moves like a man.** Standing, walking and running are motion capture of a real person (Carnegie Mellon's
-  database), fitted to his body every tic. Options > RSQ Companion > Captured Moves turns it off.
-- **He has weight.** He gets up to speed and brakes like you do, leans into it, sinks at the knees when he lands, and a
-  hit knocks him. His boots are heard. Options > RSQ Companion > His Weight and His Footsteps.
-- **His body:** he turns his head to you, and holds a
-  hand up while he waits on a door or a lift.
+## Contents
+
+**For players**
+
+1. [What he is](#what-he-is)
+2. [What you need](#what-you-need)
+3. [Giving him orders](#giving-him-orders)
+4. [How he fights](#how-he-fights)
+5. [When he goes down](#when-he-goes-down)
+6. [His guns](#his-guns)
+7. [With the series' toys](#with-the-series-toys)
+8. [Between fights](#between-fights)
+9. [Options](#options)
+
+**The deep dive**
+
+10. [Every feature and its state](#every-feature-and-its-state)
+11. [His rules, exactly](#his-rules-exactly)
+12. [Gun levelling in detail](#gun-levelling-in-detail)
+13. [Weapon packs](#weapon-packs)
+14. [How he is built](#how-he-is-built)
+15. [What he asks of other mods, and what was changed in them](#what-he-asks-of-other-mods-and-what-was-changed-in-them)
+16. [What was tested, and what never was](#what-was-tested-and-what-never-was)
+17. [What is planned](#what-is-planned)
+18. [Files, building, notes](#files-building-notes)
+19. [Credits](#credits)
+
+---
+
+# For players
+
+## What he is
+
+The co-op player you never had. He is the marine you are not: with RSQ Avatar loaded he wears whichever body you do not
+(Doomguy without it), in one of 30 outfits (`renders/outfits_doomguy.png`, `renders/outfits_marine.png`).
+
+- **He follows you across any map** by the way you walked. Only when that fails does he appear beside you, behind you
+  where there is room and with no flash, so he is simply there when you turn. **RUN**
+- **Doors, lifts, teleporters:** he opens a door that shut behind you, rides a lift after you and walks through a
+  teleporter after you. He opens a locked door only when you hold the key. He never throws a switch, never opens a
+  one-time door, never sets off a trap. **RUN**
+- **He moves like a man.** Standing, walking, running, sidestepping and backing off are motion capture, fitted to his
+  body every tic. He has weight: he leans into a start, brakes, sinks at the knees when he lands, and a hit knocks him.
+  He climbs a ledge up to 1.2 times his height, jumps where your trail left the floor and dives out of the way of a
+  missile. **RUN**
+- **He is never in your way.** You walk through him and your shots pass through him. Nothing of yours hurts him. **RUN**
+- **He never dies.** He goes DOWN, and you pick him up. **RUN**
+
+## What you need
+
+- **QuestZDoom 17.3**, stock. The pack is script only.
+- **The pack alone** gives you a marine with Doom's shotgun.
+- **A weapon pack that offers him its guns** (today: Vanilla Doom VR 0.99.10, eight guns) gives him one of every gun
+  you carry. See [Weapon packs](#weapon-packs).
+- **The rest of the series is optional.** He finds each mod by name and uses it when it is there:
+  Grapple, ShieldSaw, Grenade, Saber, Whip, Melee, SlowMo, Wheel, Gun Bonsai VR, Visual Rewards.
+
+## Giving him orders
+
+| How | What it does | State |
+|---|---|---|
+| **Use on him** | He stays, a hand up. Use again and he nods and comes along. When he is down, Use picks him up | RUN |
+| **By hand**, empty hand, grip shut | A fist up over your eyes: stay. Draw the hand in to your chest: come along. An arm held out at a place: go there, if he can see a way; if not he shakes his head | RUN (rig controllers) |
+| **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Hold Fire / Fire At Will, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key | RUN |
+| **RSQ Wheel, ITEMS ring** | The same items as cards on the Wheel's ITEMS ring | RUN from the console; never taken by hand |
+| **RSQ Wheel, the data sheet** | Point at the sheet in the middle of the ring. The main hand's trigger turns the ring to his orders alone; the off hand's to your gadgets alone. The same again, BACK or Open Wheel returns | CODED (changes RSQ Wheel) |
+| **Both fists up** | He strikes a pose for a photo | CODED |
+
+## How he fights
+
+- **Your target first:** what you just hurt, then what is coming at you, then the nearest thing that is awake. He never
+  wakes a monster. **RUN**
+- **Never through you:** he holds his fire while you stand in his line and steps aside until it is clear. **RUN**
+- **Your kills stay yours:** he leaves a monster you hurt in the last five seconds, and any boss, on one point of
+  health. **RUN**
+- **Not your fight for you:** while you have hurt nothing for five seconds he fires at well under half his rate. **RUN**
+- **He moves in a fight:** holds a distance, strafes, changes direction, backs off. He needs a moment to react and his
+  head turns at a human rate. **RUN**
+- **A laser** from his gun to what he is about to shoot, in his own colour. **RUN**
+- **Up close:** a monster that reaches him gets his gun's butt, his left fist, and every third blow his boot, which
+  throws it back to where his gun can work. **RUN** (butt and fist before the blade: **CODED**)
+- **He shares:** when you are badly hurt he throws you a stimpack (two a map); when the gun in your hands is nearly dry
+  he throws you its ammo from his own. **RUN**
+
+## When he goes down
+
+Only a monster hurts him. A hit that would kill him puts him down on one knee, and he drags himself toward you with a
+hand up. **Kill the monster that did it, or reach him and press Use**, and he is up at once at full health. You have 20
+seconds, then 14, then 8 as he goes down again on the same map. If nobody comes he is out for 20 seconds more and gets
+up by himself at a quarter of his health. **RUN**
+
+In the headset both controllers knock three times when he goes down, so you know it with your back to him. **CODED**
+
+## His guns
+
+<p align="center"><img src="renders/gunrack.png" alt="His guns from the weapon pack, laid out" width="520"> <img src="renders/reload_pistol_and_super.png" alt="He reloads a pistol and a double shotgun by hand" width="420"></p>
+
+- **One of each gun you carry**, with a weapon pack that offers them. When you pick up a gun he has one too; your ammo
+  pickups give him his share. He takes nothing off the floor. **RUN**
+- **He picks the gun for the job** by distance, by what it is and by what he has rounds for. **RUN**
+- **He fires by the gun's own numbers** (pellets, spread, damage, rate, magazine) and **reloads by hand**: the
+  magazine out, a hand to his belt, a fresh one in; shells into a shotgun one at a time. **RUN**
+- **Attachments:** every attachment you carry is on his gun too, where it fits, and counts in his shots. **CODED**
+- **His guns level**, with RSQ Gun Bonsai VR: each gun of his earns XP for what he hits and levels as yours do. You
+  pick its upgrade cards. He has a level of his own, shown over him. **CODED** (changes RSQ Gun Bonsai VR). See
+  [Gun levelling in detail](#gun-levelling-in-detail).
+- **A health bar** over him, with RSQ Visual Rewards: the bar its monsters have. **CODED** (changes RSQ Visual Rewards)
+
+## With the series' toys
+
+| Mod | What he does with it | State |
+|---|---|---|
+| RSQ Grapple | When your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain | RUN |
+| | Now and then he hooks the monster he is fighting, is pulled to it and kicks it | CODED |
+| RSQ ShieldSaw | A monster's shot he could not dodge is turned back off the shield on his arm | RUN |
+| | He throws the disc; it cuts, sticks or glances and comes back to his hand. Every third blow up close is a shove with the shield | CODED |
+| RSQ Grenade | He carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you. He dives clear of yours | RUN |
+| RSQ Saber | While your own saber is out, a monster that reaches him is cut with a saber in his left hand | RUN |
+| | A shot coming at him that is not a rocket is batted back at whoever fired it | CODED |
+| RSQ Whip | A monster a few steps off gets the chain cracked at it: it staggers and is pushed back | RUN (its damage cut to 64: CODED) |
+| RSQ Melee | A monster you uppercut or kick into the air he shoots while it is up there; one you hold in a headlock he leaves alone | RUN |
+| | He knocks a light monster into the air and leaves it for you, and that launch counts for your Air Combo | CODED (changes RSQ Melee) |
+| RSQ SlowMo | In your slow motion he moves at full speed. When he dives from a rocket and you can see him, time slows for a second and a half | RUN |
+| RSQ Gadgets | Nothing yet | planned |
+
+<p align="center"><img src="renders/check/shield_grenade_tandem.jpg" alt="Rig frames: his shield, a grenade thrown, a monster shot in the air" width="700"></p>
+
+## Between fights
+
+- He waves when a map begins and when he sees you again after a while. When you both stand a while he looks about
+  and checks his wrist. **RUN**
+- **A fist bump:** hold a fist out at him from near by and he holds his own out. Put yours on it. **CODED**
+- **Trust**, never shown: a hand up when he is down, the kill he is owed and fist bumps make him bolder, further from
+  you and nearer the monsters. Left down, he keeps close. **CODED**
+- In the series' break room he does not shoot. (On `main`, not run: the arcade maps were not loaded in the check.)
 
 ## Options
 
-Options > Radiant Silvergun Options > RSQ Companion.
+Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the menu.
 
-| Row | Default | What it does |
+| Row | Default | State |
 |---|---|---|
-| Companion | On | Off: he is not there |
-| Body | The Other One | Which marine he is. The Other One: whichever you are not wearing in RSQ Avatar (Doomguy without it). Marine, Doomguy, or Flat for the old sprite |
-| Outfit | His Own | What he wears: 30 of them, his own armour painted again part by part. Doom's co-op colours, 1993, Doom 64, Nightmare, UAC Security, Radiation Suit, Baron, Cacodemon, Bones, Plumber, Santa, Cow, Solid Gold, a hologram and more (`renders/outfits_doomguy.png`, `renders/outfits_marine.png`) |
-| He Fights | On | Off: no gun, and he shoots nothing |
-| His Kills Are Yours | On | On: his hits count as yours (score, gold), and monsters he hurts come for you. Off: they are his, and monsters turn on him |
-| Hand Orders | On | The three orders by hand |
-| Command Items | On | The four orders as things you carry |
-| Test and Debug > Console Log | Off | Writes what he does to the console |
+| Companion, Body, Outfit | On, The Other One, His Own | RUN |
+| He Fights, His Kills Are Yours, His Guns | On, On, Yours | RUN |
+| His Laser, He Shares, Tandems, Between Fights, His Dive Slows Time | On | RUN |
+| His Hook, His Grenades, His Shield, His Fists, His Blade, His Whip | On | RUN |
+| Captured Moves, His Weight, His Footsteps | On | RUN |
+| Hand Orders, Command Items | On | RUN |
+| Fist Bump, Trust, Controller Pulse | On | CODED |
+| His Hook Kick, His Saw Throw, His Uppercut, His Blade Bats Shots, His Shield Bash | On | CODED |
+| His Attachments, His Health Bar | On | CODED |
+| His Guns Level, His Level Over Him | On | CODED |
+| His Levels Count For You | Off | CODED |
+| Test and Debug > Console Log | Off | RUN |
 
-## With other mods
+**His Kills Are Yours.** On: his hits count as yours for score and gold, and monsters he hurts come for you. Off: they
+are his, and monsters turn on him.
 
-- **RSQ Avatar:** he is the marine you are not. It does not need to be loaded: his body is in this pack.
-- **The whole series:** he knows which of its mods are loaded, and any mod can ask him where he is and how he is
-  (`RSQCO_Service`, in `zscript/rsqco/series.zs`). Nothing of yours can hurt him: your grenade, saw, saber, fists and hook
-  all pass. What you hit, he fights first, and leaves you the kill.
-- **RSQ Grenade:** he dives and runs clear of a live grenade of yours.
-- **RSQ SlowMo:** in your slow motion he moves at full speed, as you do.
-- What he will do with each of the others is in `notes/SERIES.md`; the break room's games, in `notes/ARCADE_GAMES.md`.
+---
 
-## What was tested
+# The deep dive
 
-On the test rig, with doom2.wad, doom.wad, TNT and Plutonia:
+## Every feature and its state
 
-- Following, as a flat sprite: 24 maps for a minute each with no script error, and set tests of a door shut behind the
-  player, a locked door with and without the key, a teleporter, a ledge and a lift.
-- The 3D body in the game: both marines seen standing (the picture at the top is the rig's own frame).
-- Use on him: he took the order to stay.
-- The three orders by hand, given with the rig's left controller: stay; come along; "go there" to a place he could
-  not reach, which he refused, and to a place he could, which he walked to.
-- The catch-up, forced twice by a test pack: he arrived out of view both times and no flash was made.
-- The fight: he shot an imp, zombiemen and a Hell Knight put in front of the player; with the player in his line he
-  held his fire and stepped round; told to hold fire he shot nothing for 90 tics; the aim at his shoulder is the
-  second picture at the top.
-- The four order items, with RSQ Wheel loaded: each gave its order when used from the console.
-- DOWN, with a test pack: put down by an imp; up when the imp was killed; up when the player pressed Use on him.
-- His moves, with a test pack: he grabbed MAP01's first ledge (48 up) to reach the player; he dodged an imp's fireball
-  sent from 70 units and took no hurt. The jump was not seen: on a straight walk he has no need of it.
-- ZMovement 3.2.1 itself loads beside it with no error.
+The work order is `notes/WORK_ORDER.md`; what each coded branch needs shown is in `notes/TO_TEST.md`.
 
-- His walk, a drop off a ledge after the player, the hand up and the nod, seen in the rig's frames:
+| Area | RUN on the rig, on `main` | CODED, never compiled, on `companion-check-2` | Not started |
+|---|---|---|---|
+| Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand | Attachments; levelling in Gun Bonsai VR; his own level and LEVEL UP! over him; the health bar | His Gun Bonsai status screen; respec; ammo shown on his gun |
+| Fighter | Fight movement, reaction time, tandems, rifle butt, slow-motion dive | He finishes a monster you launched; butt and fist first; no downward saber cut | Personalities |
+| Partner | Laser, That One, sharing ammo and a stimpack, the crawl when down | Controller pulse | Barks (they need series sounds) |
+| Between fights | Wave, look about | Trust, the photo pose, the fist bump | Break room routines and its games; a salute, sitting, checking his gun (no clips yet) |
+| Series toys | Hook after you, shield, grenades, blade, fists and boot, whip | Hook kick, saw throw, bat a shot back, shield bash, uppercut and Air Combo | A Gadgets tool of his |
+| Orders | Use, hand orders, six order items, the Wheel's ITEMS ring | The Wheel's data sheet: his ring and the gadget ring | A hand on his shoulder |
+| Moves | Captured throw, punch, kick, two cuts, whip crack, wave | Captured flex, offer, uppercut, shove | A high five |
+
+Eighteen feature branches are merged into `companion-check-2`. Four of them change other mods (below).
+
+## His rules, exactly
+
+1. **He never wakes a monster.** He picks among what is already awake: what you hurt, what comes at you, the nearest.
+2. **Never through you, never a friend.** His line of fire is checked against you every shot; with you in it he holds
+   and sidesteps. A rocket is held while its blast would reach you or him.
+3. **Your kills stay yours.** A monster you hurt in the last five seconds, and any boss, is left on one point of health.
+   On `companion-check-2` this cap is lifted for a monster you launched into the air: he finishes that one.
+4. **A hit on a monster you cannot see does nothing**, unless it is coming at you.
+5. **Not your fight for you.** While you have hurt nothing for five seconds his time between shots is 2.5 times as long.
+
+Only a hostile monster's damage counts against him. He takes none from you, from a friend or from the world.
+
+## Gun levelling in detail
+
+CODED, on `companion-check-2`. It changes RSQ Gun Bonsai VR's core. The plan, every file read and what is still thin:
+`notes/LEVELLING_PLAN.md`.
+
+- **A record a gun, in your Gun Bonsai.** Each gun of his has its own record beside your two hands' records: the same
+  XP for the same damage, the same price of a level, the same cards.
+- **The prices are Gun Bonsai VR's own:** 1 XP a point of damage; level N costs 4,000 + 2,000 x (N - 1), scaled to the
+  map set; four cards to choose from.
+- **You choose his cards.** A level of his waits for you ("The marine's Shotgun") and the info key opens his cards
+  after your own hands'.
+- **He earns his own XP with His Kills Are Yours on or off.**
+- **His own level:** one for every 3 levels his guns gain, the step Gun Bonsai uses for you. With RSQ Visual Rewards,
+  "LV n" stands over him and LEVEL UP! shows when a gun of his or he gains one.
+- **His Levels Count For You** (off): each of his gun levels also counts toward your own player level.
+- **Any weapon pack.** The record needs a weapon object; his is parked where the engine never runs it and no mod
+  finds it, so nothing of a pack's weapon code runs on it.
+
+| Upgrade | On his gun | Why |
+|---|---|---|
+| Weapon Damage, HE Shots, Explosive Death, Submunitions, Aggressive Defence | yes | They act on the hit |
+| Fire, poison, acid, lightning and their masteries, Elemental Synthesis | yes | They act on the hit |
+| Bouncy, High Velocity, Piercing, Homing, Fragmentation, Decoy Flares | yes | Gun Bonsai changes his missile as it does yours; Decoy Flares draws off what hunts him |
+| Rapid Fire | yes | He reads the level and fires 1 + level/2 times as fast |
+| Beam | no | It fires a rail from you, along your aim |
+| Cleave, Sweep, Shield, Swiftness, Dark Harvest | no | Melee weapons only, and each measures from or rewards you |
+
+**Thin, known:** a blast one of his upgrades sets off (HE Shots, fragments, a chain) is spawned in your name, and its
+XP goes to the gun in your hand. The hit itself and burn, poison, acid and shock over time pay his gun.
+
+## Weapon packs
+
+He must work with whatever weapon pack you load. He depends on no pack's classes: he reads a table, the lump
+`RSQCOGUN`, from every pack that has one. Forge2 writes it (its `docs/COMPANION_GUNS.md`). A gun's row gives its pieces
+and how they move (slide, hinge, spin, magazine, flash), where his wrists go, how he holds it (shoulder, pistol, low),
+its shot (pellets, spread, damage, rate, magazine, reload), its mounts and what each attachment gives.
+
+A new pack needs that lump and nothing from this mod. Without any, he carries Doom's shotgun.
+
+## How he is built
+
+- **Body:** RSQ Avatar's fifteen rigid MD3 pieces and its two-bone limb solver, copied into this pack under his own
+  prefix (`tools/wear_avatar.py`), posed in `zscript/rsqco/body.zs`. No drawn frames.
+- **Moves:** a table of captured moves, the lump `RQCMOVES`, built from Carnegie Mellon's motion capture by
+  `tools/mocap/bvh2moves.py`. Walk, run, sidestep, back off, roll, throw, punch, kick, cuts, whip crack, wave.
+- **Outfits:** his own armour painted again part by part: 30 of them.
+- **One file a feature:** each is an `extend class RSQCO_Marine` file in `zscript/rsqco/`, with its own switch.
+- **Every tic:** he reads your trail, picks a target by his rules, moves, then the features take their turn in a fixed
+  order (dodge, fight, pose, idle, bump, grenade, bash, share, uppercut, blade, fists, whip, saw).
+- **The series by name:** he asks each mod's service by name (`RSQCO_Series.Ask`), so nothing links and any mod may be
+  absent.
+- **Engine:** QuestZDoom 17.3 (engine 4.14.3, ZScript 4.14.2), 35 tics a second. Facts taken from the engine's source
+  are cited by file and line in the code and the notes.
+
+## What he asks of other mods, and what was changed in them
+
+Any mod can ask him where he is and how he is: `RSQCO_Service` (`zscript/rsqco/series.zs`).
+
+On `main`, no other mod was changed for him. On `companion-check-2`, four were, each by the owner's word:
+
+| Mod | What was added | For |
+|---|---|---|
+| RSQ Melee | One request, `launch.mark`: a monster he launched counts as launched by you | The Air Combo |
+| RSQ Gun Bonsai VR | "A friend's gun": records, claims, level-ups and the requests `friend.claim`, `friend.shot`, `friend.level`, `friend.xp.permille`, `friend.upgrade`, `friend.own` | His guns level |
+| RSQ Visual Rewards | One request, `bar`: its health bar for an actor that is no monster | His health bar |
+| RSQ Wheel | A trigger on the data sheet turns the ring to one kind of item | His ring and the gadget ring |
+
+## What was tested, and what never was
+
+**Tested, on the Linux test rig (the Quest's half of the engine), 2026-12-23, eight launches, no script error in the
+last:**
+
+- The pack alone: wave, wait, That One, the crawl, the captured moves.
+- With the real weapon pack and eight series mods, seventeen staged scenes: fight movement, reaction, whip, jab and
+  boot, blade, grenade, shield, the stimpack and ammo thrown.
+- Unstaged, the built pack with the real weapon pack and nine mods on MAP07, MAP02 and the break room: 19 shotgun
+  shots, 3 kills, 14 dives, 4 shots turned on MAP07; 15 shots, 6 kills on MAP02; no shot in the break room.
+- Earlier: following on 24 maps, doors, keys, lifts, teleporters, ledges, the catch-up out of view, DOWN and both
+  ways up, the hand orders with the rig's controllers.
 
 <p align="center"><img src="renders/captured_run.png" alt="Twenty-four frames from the rig, side on: he stands ready, breaks into a run leaning forward with the shotgun in both hands, and stops" width="760"></p>
 
-<p align="center"><img src="renders/walk_and_drop.png" alt="Seven frames from the rig: he walks toward the player, stands at a ledge, drops off it and walks on" width="760"></p>
+**Never tested:**
 
-**Not tested:** a headset, a Quest's speed; the order items taken from RSQ Wheel's ring by hand (they meet its rule for
-the ITEMS ring; nobody has opened the ring on them); that his pellets never hurt you (the code skips you; the fight ran
-with the player made invulnerable); the kill rules against a real fight of yours; a catch-up that has to land in
-front of you.
+- Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.
+- The PC OpenVR path (the rig is the Quest's path; they differ in how the hands reach script).
+- Everything marked CODED. None of it has been compiled, and four mods' changes ride on it.
+- The order items taken from the Wheel's ring by hand; the That One mark in a picture.
+- Unstaged tandems, hook, fists and blade; a long session.
 
-- Single player only.
+## What is planned
+
+After the first test of what is coded (the owner's order):
+
+- **With you or against you:** a 1 v 1 duel on your word, with real damage both ways and a switch; being hunted through
+  a map; working against you for a map; teaming up and breaking up, decided by trust.
+- **The break room:** his routines there and how he plays each game (`notes/ARCADE_GAMES.md`).
+- **Levelling, the rest:** his Gun Bonsai status screen (Use on him twice; a hand on his shoulder later), respec in
+  the break room, ammo shown on his gun facing you, an RSQ FX Lab effect on him at a level-up.
+- **A Gadgets tool of his; his helmet camera on your wrist.**
+- **Later:** personalities, barks, a squad, a director.
+
+## Files, building, notes
+
+- Build: `python3 tools/build_all.py Companion` from the repository's root writes `pk3/RSQ_Companion.pk3`.
+- After a menu change: `python3 tools/rsmenu/menutool.py tips Companion`, then `check Companion`.
+- `python3 Companion/tools/nameclash.py` finds two members of one name before the engine does.
+- `HANDOFF.md`: the one page of where things stand. `notes/WORK_ORDER.md`: the list. `notes/TO_TEST.md`: what each
+  branch must show. `notes/LEVELLING_PLAN.md`, `notes/SERIES.md`, `notes/ARCADE_GAMES.md`: the long reads.
+- **Art:** nothing is invented. His body is RSQ Avatar's, his tools are each mod's own. Still owed: four order icons
+  and three footstep sounds made by this lane early on are marked for replacement with the series' own.
 
 ## Credits
 
-[CREDITS.txt](CREDITS.txt).
+[CREDITS.txt](CREDITS.txt). Motion capture: the Carnegie Mellon University Graphics Lab Motion Capture Database.
+Moves: ZMovement (Ivory Duke). The body: RSQ Avatar.
