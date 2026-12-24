@@ -624,6 +624,14 @@ class RSQAS_Ambush : RSQAS_StageCard
 		run.tKills += level.killed_monsters; run.tTics += level.maptime;
 		run.Save();
 		String m = run.Current();
+		// ROUTE-X7 (code read 2026-12-24): a save made here and loaded without the pack of the map he chose. The engine drops to the console on a map that is
+		// not there, so: back to the room. The card keeps that map as the one being played and the hallway as behind him, and the room offers it again
+		if (!LevelInfo.MapExists(m))
+		{
+			Console.Printf("RSQAS ambush: %s is not loaded: back to the room", m);
+			m = RSQAS_Handler.RoomFor(level.cluster);
+			if (!LevelInfo.MapExists(m)) return;
+		}
 		Console.Printf("RSQAS ambush: on to %s", m);
 		// (nothing he carries is taken from him here, Pistol Start or not: that was done on the way in, and the gadgets are his)
 		level.ChangeLevel(m, 0, CHANGELEVEL_NOINTERMISSION);
