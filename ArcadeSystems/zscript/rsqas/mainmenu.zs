@@ -422,7 +422,9 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		for (int i = 1; i < 5; i++) if (n == String.Format("M_EPI%d", i)) return StringTable.Localize(String.Format("$TXT_D1E%d", i));
 		return n;
 	}
-	virtual String Head() { return StringTable.Localize("$MNU_EPISODE"); }
+	virtual String Head() { return ""; }		// (the episodes have no line over them: owner 2026-12-24 07:39, "which episode can go")
+	// a row's words as they are shown; "" and the row is not shown at all
+	virtual String Shown(String s) { return s; }
 
 	override void Init(Menu parent, ListMenuDescriptor desc)
 	{
@@ -434,7 +436,8 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		for (int i = 0; desc && i < desc.mItems.Size() && item.Size() < 64; i++)
 		{
 			if (!desc.mItems[i].Selectable()) continue;
-			String s = Said(desc.mItems[i]); s = s.MakeUpper();
+			String s = Shown(Said(desc.mItems[i])); s = s.MakeUpper();
+			if (s == "") continue;
 			if (i == was) sel = item.Size();
 			Add(s, 0, true); item.Push(i); slide[item.Size() - 1] = 0;
 			most = max(most, s.Length());
@@ -489,17 +492,21 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		Screen.Dim(Color(255, 0, 0, 0), 1.0, x1, 0, w - x1, h);
 
 		String s = Head(); s = s.MakeUpper();
+		int n = label.Size();
+		double each = min(44.0, 640.0 / max(1, min(n, MOST))), tall = 27 * size, top = TOPY;
+		if (s == "") top = 450 - each * min(n, MOST) * 0.5;		// no line over them: the rows stand in the middle
+		else
+		{
 		double k = min(1.0, 728.0 / (s.Length() * 42.0));
 		Thin(s, 40, 100 + 4 * k, true, k, Color(255, 96, 72, 168), age);
 		Thin(s, 36, 100, true, k, Color(255, 255, 255, 255), age);
 		double ln = clamp((age - 8) / 12.0, 0, 1);
 		Box(0, 174, PW * ln, 3, Color(255, 255, 255, 255));
 		if (ln < 1) return;
-		int n = label.Size();
-		double each = min(44.0, 640.0 / max(1, min(n, MOST))), tall = 27 * size;
+		}
 		for (int i = first; i < n && i < first + MOST; i++)
 		{
-			double y = TOPY + (i - first) * each, x = left + slide[i];
+			double y = top + (i - first) * each, x = left + slide[i];
 			if (i == sel)
 			{
 				Box(left - 10, y, 8, tall, Color(255, 255, 80, 64));
@@ -510,7 +517,18 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		}
 	}
 }
-class RSQAS_SkillPage : RSQAS_ListPage { override String Head() { return StringTable.Localize("$MNU_CHOOSESKILL"); } }
+class RSQAS_SkillPage : RSQAS_ListPage
+{
+	override String Head() { return StringTable.Localize("$MNU_CHOOSESKILL"); }
+	// BRUTAL DIFFICULTIES (owner 2026-12-24 07:39: "remove (easier) modes, keep Hard Relaism mode but rename to DEATH WISH"): its pack is not touched, its rows are only not
+	// shown, or shown by his name. The skill itself is the pack's, with all it does.
+	override String Shown(String s)
+	{
+		if (s.Left(8) ~== "(easier)") return "";
+		if (s ~== "Hard Realism Mode") return "DEATH WISH";
+		return s.MakeLower().IndexOf("realism mode") >= 0 ? "" : s;
+	}
+}
 
 // What must outlive a map change but not the session: whether the boot screen has run. And the word from the menu to the page it opens: this is the demo.
 class RSQAS_Session : StaticEventHandler

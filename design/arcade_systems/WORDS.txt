@@ -4,6 +4,10 @@
 # how can you STOP doing that".)
 
 # ---- HIS
+DEATH WISH	his, 12-24 07:39: "keep Hard Relaism mode but rename to DEATH WISH"
+Hard Realism Mode	Brutal Difficulties' own row, looked for and never shown
+realism mode	Brutal Difficulties' own rows, looked for and never shown
+(easier)	Brutal Difficulties' own rows, looked for and never shown
 QUIT	his, 12-24 07:24: "our main menu (which has no quit button!!!!)"
 CARD	the card's name (memory card)
 FOUND ALL	his, 12-23 06:51: "'Found all Secrets!' appears"
