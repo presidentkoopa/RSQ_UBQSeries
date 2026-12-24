@@ -1,2 +1,3 @@
 // TEST ONLY: the rig reads this instead of qz_rhand while it is not empty (tools/rig/engine/glue/qz_linux_glue.cpp)
 nosave string qzt_rhand = "";
+server int qzt_walk = 0;      // tools/walker walks you while this is 1

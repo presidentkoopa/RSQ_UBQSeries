@@ -197,6 +197,7 @@ class RSQCO_Room : EventHandler
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
 			// (72 to 77 are played with your god mode off: it is put back when they end)
 			if (scene >= 72 && scene <= 98) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
+			pmo.angle = 90;
 			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 98)) && scene != 41)
 			{
 				// (nothing of the scene before is left standing: a hunt, a break up, or you out of your place)
@@ -729,6 +730,7 @@ class RSQCO_Room : EventHandler
 				for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(80);
 			}
 			if (k == 300) for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(208);
+			if (k > 60 && k < 300 && m.lpKind > 0) pmo.angle = pmo.AngleTo(m) * 0.5 + atan2(m.lpHit.y - pmo.pos.y, m.lpHit.x - pmo.pos.x) * 0.5;      // (you look at where he shines)
 			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 94 tic %d: lamp %d, beam %d, glow %d, lands on %d at %.0f, spot on a wall %d, on a floor %d, real light %d, the surfaces show it %d", k, m.lpLit,
 				m.lpCone != null && !m.lpCone.bInvisible, m.lpHalo != null && !m.lpHalo.bInvisible, m.lpKind, m.lpFar, m.lpWall != null && !m.lpWall.bInvisible, m.lpFlat != null && !m.lpFlat.bInvisible, m.lpPool != null, m.lpField);
 		}
@@ -825,12 +827,13 @@ class RSQCO_Room : EventHandler
 				m.staying = false; m.sent = false; pmo.A_SetHealth(100); m.health = 100;
 				ma = ck.Put("HellKnight", ck.Spot(-100, -620), pmo, 6000, false);
 				mb = ck.Put("HellKnight", ck.Spot(100, -640), pmo, 6000, false);
-				pmo.GiveInventory("Shell", 40);
+				mc = ck.Put("HellKnight", ck.Spot(0, -600), pmo, 6000, false);
+				if (pmo.player.ReadyWeapon != null && pmo.player.ReadyWeapon.Ammo1 != null) pmo.player.ReadyWeapon.Ammo1.Amount = 40;
 				base0 = m.nShots;
 			}
 			pmo.A_SetHealth(100); m.health = 100;
-			if (k >= 120 && k < 260 && k % 20 == 0) pmo.TakeInventory("Shell", 1);
-			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 97 tic %d: danger %.0f; you load %d, he covers %d; he is %d from you, %.0f degrees off your view; shots %d", k, m.bnDanger, m.YouReload(), m.BnCover(), m.Distance2D(pmo),
+			if (k >= 120 && k < 260 && k % 20 == 0 && pmo.player.ReadyWeapon != null && pmo.player.ReadyWeapon.Ammo1 != null) pmo.player.ReadyWeapon.Ammo1.Amount--;
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 97 tic %d: your %s; danger %.0f; you load %d, he covers %d; he is %d from you, %.0f degrees off your view; shots %d", k, pmo.player.ReadyWeapon != null ? pmo.player.ReadyWeapon.GetClassName() .. "" : "nothing", m.bnDanger, m.YouReload(), m.BnCover(), m.Distance2D(pmo),
 				Actor.DeltaAngle(pmo.angle, pmo.AngleTo(m)), m.nShots - base0);
 		}
 	}

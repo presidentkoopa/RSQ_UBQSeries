@@ -13,14 +13,15 @@ python3 $C/tools/nameclash.py > /dev/null; [ $? = 3 ] && { python3 $C/tools/name
 python3 $C/tools/bigfuncs.py > /tmp/big.txt; grep "testroom\|zscript.txt.*TOO NEAR" /tmp/big.txt && { echo "a test function is near the engine's limit: split it"; exit 1; }      # (tools/bigfuncs.py says why)
 mkdir -p $B; rm -f $B/*.pk3
 (cd $H && RSQ_OUT=$B python3 tools/build_all.py QuestSaber Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score Companion >/dev/null 2>&1)
-for t in checktest checktest2 checktest3 testroom; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
+for t in checktest checktest2 checktest3 testroom walker; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
 packs=($B/RSQ_Melee.pk3 $B/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $B/RSQ_SlowMo.pk3 $B/RSQ_Score.pk3 $S/RSQ_Grapple.pk3 $S/RSQ_Grenade.pk3 $S/RSQ_ShieldSaw.pk3
        $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Wheel.pk3 $B/RSQ_Gadgets.pk3 $S/RSQ_GlowInTheDark.pk3 "$REAL"
        $B/RSQ_Companion.pk3 $B/checktest.pk3 $B/checktest2.pk3 $B/checktest3.pk3 $B/testroom.pk3)
-for f in "${packs[@]}"; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; done
+for f in "${packs[@]}" $B/walker.pk3 $S/RSQ_TextureLights.pk3; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; done
 # every scene is stamped with the frame it begins at (qz_state), so its frames can be found (sheets.py)
 stamp() { sed 's/rsqco_ck \([1-9][0-9]*\);/rsqco_ck \1; qz_state;/g'; }
 if [ "$mode" = compile ]; then script="wait 70; quit"; secs=240; every=999999
+elif [ "$mode" = last ]; then script=$(grep -v '^//' $C/tools/testroom/console_last.txt | tr '\n' ' ' | stamp); secs=1100; every=${EVERY:-5}; extra=($S/RSQ_TextureLights.pk3); more=$B/walker.pk3
 elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/testroom/console_short.txt | tr '\n' ' ' | stamp); secs=800; every=${EVERY:-5}
 else script=$(grep -v '^//' $C/tools/testroom/console.txt | tr '\n' ' ' | stamp); secs=${SECS:-1500}; every=${EVERY:-5}; fi
 rm -rf $D/dump_$n $D/shots/$n; mkdir -p $D/dump_$n $D/shots/$n
@@ -39,7 +40,7 @@ watch=$!
 uptime
 # the engine's memory, once a second (launch room19 was killed at 6.2 GB and nothing said whether it crept or jumped): logs/<name>.mem
 ( while [ -d $D/dump_$n ]; do p=$(pgrep -x qzdoom | head -1); [ -n "$p" ] && echo "$(date +%T) $(awk '/VmRSS/{print int($2/1024)}' /proc/$p/status 2>/dev/null) MB $(tail -c 3000 $D/logs/$n.log 2>/dev/null | grep -o 'tic [0-9]*' | tail -1)"; sleep 1; done > $D/logs/$n.mem ) &
-QZ_SNDLOG=1 QZ_RES=${QZ_RES:-480} QZ_DUMP_EVERY=$every QZ_DUMP_DIR=$D/dump_$n flock -o -x /home/claude/rig.lock $D/run.sh $n $secs "$script" "${packs[@]}" > $D/logs/$n.out 2>&1
+QZ_SNDLOG=1 QZ_RES=${QZ_RES:-480} QZ_DUMP_EVERY=$every QZ_DUMP_DIR=$D/dump_$n flock -o -x /home/claude/rig.lock $D/run.sh $n $secs "$script" "${extra[@]}" "${packs[@]}" $more > $D/logs/$n.out 2>&1
 kill $watch 2>/dev/null; sleep 1
 python3 - $D/dump_$n $D/shots/$n <<'PY'
 import sys, glob, os

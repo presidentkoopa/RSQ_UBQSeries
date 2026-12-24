@@ -708,7 +708,11 @@ extend class RSQCO_Marine
 	// and after them for the rest, so that a monster that has reached him still gets his fist
 	bool SgRetreatMove(bool early)
 	{
-		if (!RetreatOn() || early != (sgRet == SG_CALL || sgRet == SG_RUN)) return false;
+		if (!RetreatOn()) return false;
+		// (launch room41: you had gone, a pinky was in his face, and his fists and his gun's butt, which come before the late call, held him 278 units
+		// from you while the rest went after you. While he is behind his place he goes first; not getting along it, his fists clear the way)
+		bool first = sgRet == SG_CALL || sgRet == SG_RUN || (sgRet == SG_FOLLOW && sgStuck < 8 && (SgBehind().xy - pos.xy).Length() > 48.0);
+		if (early != first) return false;
 		int now = level.maptime;
 		if (ackTics > 0 && early) ackTics--;
 		Vector3 goal = pos;

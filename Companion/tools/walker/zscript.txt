@@ -78,6 +78,8 @@ class RSQCO_Walk : EventHandler
 
 	override void WorldTick()
 	{
+		let onoff = CVar.FindCVar("qzt_walk");                 // (only in the room's launch: testroom/CVARINFO.txt)
+		if (onoff != null && onoff.GetInt() == 0) return;
 		PlayerPawn pmo = null;
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
