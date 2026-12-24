@@ -1,21 +1,17 @@
-# HANDOFF: the avatars, 2026-12-23 13:55. On main. Vanilla Doom VR is the Forge2 lane's (0.99.10 at 13:42); this lane releases under no plain number
+# HANDOFF: the avatars, 2026-12-24 04:05. On main. Vanilla Doom VR is the Forge2 lane's (0.99.10); this lane releases under no plain number
 
 **Where it stands.** He wore the arms and hands: 01:37 "It isn't RS Avatar but it is shocking good for QZD"; 07:05 "wrist closed lets keep goi9ng".
 - **Vanilla Doom VR 0.99.4 to 0.99.6 were made by the Forge 2 lane overnight**, packed with `guns/with_avatar.py`, which dresses the pack (below). Its kit
   has the guest and Suit 3/4 now (Forge2 `forge2/kit`, read 07:10). This lane released nothing under a plain number and must not: the numbers are theirs.
 - **THE JOB NOW IS THE REST OF THE MARINE (his word, 07:20: "get the rest of the fuckin marine in the fucking game before moving the fuck on").**
   Asking him "which part next" made him angry: do the body, do not ask what to do.
-- **BODY TEST 1 IS WITH HIM, NOT WORN YET (09:25): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.6_Body_Test_1.pk3`.** His 0.99.6 (he uploaded it; it is in no
-  repo, 330 MB) with four avatar files put in by `Avatar/tools/into_pack.py <pack> <out> CVARINFO.txt MENUDEF.txt language.rstips zscript/rsqav/handler.zs`.
-  No weapons were built. **The source is NOT on main: branch `avatar-armlayer-vanilla-not-tested`** (main merged in, then two commits). To main when he has worn it.
+- **THE BODY LOOKING DOWN (Body Test 1 on, not worn yet; in Body Test 4).** `Avatar/tools/into_pack.py` puts changed avatar files into a pack (`--new` for new ones).
   - What was wrong in 0.99.6: looking down, the torso faded to a fifth and all there was to see was two open thigh tops. Why it was faded: these chests
     are 22 to 24 cm deep in front of the neck and the eyes come 22 cm forward looking down, so the eyes were over the chest's open top, looking into it.
   - What it does: the torso, collar, hips and legs stand `rsqav_torso_lookback` (12) cm further back as the head goes from 10 to 35 degrees down, and
     the torso no longer fades (`rsqav_torso_lookfade` 1; the old `rsqav_torso_fade` is not read, a saved 0.2 would hide the new default). Menu: Fit,
     "Step Back Looking Down", "Torso Fades To". You look down the FRONT of a solid chest: chest, belt, thighs, boots.
-  - The SHOULDERS and the HOLSTERS do not step back (handler.zs SolveBody `sh`, SolveFrame `of`). With them stepped back Doomguy's 50 cm arm ran out
-    12 cm sooner, the left elbow came apart (42 mm, worst 104, against 18) and the arm's learned fit would have grown; a holster 12 cm behind his hip
-    is a reach behind him. So looking down, a holster sits about 12 cm in front of the marine's hip. He has not seen that: ask after he has worn it.
+  - The SHOULDERS do not step back (handler.zs SolveBody `sh`): Doomguy's arm ran out 12 cm sooner and the elbow came apart. The holsters he sees do, since Body Test 4.
   - Ran on the rig, not in a headset, real doom2.wad, both marines: pictures at 20, 50, 70, 72, 85, 89 degrees down, crouched, head turned and tilted;
     arms looking down measure the same as 0.99.6 to 0.1 mm (PC order and Quest order); looking level the picture is 0.99.6's; no script errors.
     NOT checked: the menu rows on screen, a netgame, the other four bodies and BD22 (same script, their chests are other depths), mirrors, Quest speed.
@@ -24,15 +20,21 @@ to do, and from here we do the rest of the body".** So the branch's scripts and 
 it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids perhaps not yet.
 - **Not rebuilt, on purpose:** `pk3/RSQ_Avatar.pk3`, `pk3/RSQ_Avatar_BD22.pk3` and the four other bodies' packs still carry the old own.zs, handler.zs
   and armlayer.zs. None of them has been in a headset with the new ones; `port.py --check --all` will call them out of date.
-- **The pack he wears is RSQ_VanillaDoomGuns' `pk3/Vanilla_Doom_VR_Arms_Test_3.pk3`** (on that repo's main too). It is 0.99.3 patched by
-  `avatar/arms_pack.py` there. A release under a plain number waits for his word on Arms Test 3's wrists.
 - **Packing keeps it now.** RSQ_VanillaDoomGuns `guns/with_avatar.py` dresses the pack (`avatar/dress.py`: Doomguy's hands, the other hand's wrists,
   the kept hand, the lids), all out of the pack itself. Arms Test 3 was built again through it: the same but for what RSQ_Avatar.pk3 has changed.
   It takes a set whose kit has the guest and an RSQ Avatar pack with main's scripts (it stops and says which is missing).
-- **THE PACK HE HAS TO WEAR NOW (13:50): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Body_Test_3.pk3`** = his 0.99.10 (he put 0.99.8 to 0.99.10 in
-  WEAPONTEST and said "desktop WEAPONTEST": LOOK IN THAT FOLDER when he names it, do not ask) + the body + the hand that holds. Made with
-  `into_pack.py` (four files) then RSQ_VanillaDoomGuns `avatar/hold_pack.py` (branch there: c6abab0500, on top of the Forge2 lane's bridge f50da46).
-  Rig, not headset: loads, no script errors, solid body looking down, the hold test holds. Body Test 1 and 2 (on 0.99.6) are the same change, older guns.
+- **THE PACK HE HAS TO WEAR NOW (12-24 04:05): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Body_Test_4.pk3`** = his 0.99.10 + the body looking down + the hand
+  that holds + HOLSTERS ON THE BODY (his word 03:04: "FUCK. YES."). Source NOT on main: `avatar-armlayer-vanilla-not-tested` here (38b3dbdac4) and in
+  RSQ_VanillaDoomGuns (caeabf7020). When he says good, both go to main and the two avatars are one. (He names a folder: LOOK IN IT, do not ask.)
+  - `tools/mounts.py` makes five pieces a body out of its own armour (thighs, chest, back; EPart P_HOL_R..P_BACK) + `zscript/rsqav/mounts_data.zs`. `STAND` in it is how
+    the game turns each thigh at rest, read on the rig: without it the holsters sit round the front of the leg. handler.zs `Holsters` places pieces and guns in one
+    tic; rig.zs `Worn*` says what is where. A hand grabs at the holster he sees OR at his own hip (`WornNear`). Chest holsters only when full or a hand is there.
+  - Before this NO Vanilla gun was ever drawn in a holster (no RSQTRFIT row for the set). `avatar/hang.py` there makes them: rows `hi:<Class>` (the real models) and light
+    ones (9000 triangles). Menu: Holsters, "Holstered Guns" High / Low Poly (`rsqtr_guns_full`, 1), "Holsters On The Body" (`rsqav_holsters`). Front page cut to
+    15 rows + 2 (design/MENU_STANDARD.md, his word 03:22), the rest under Test and Debug. SendUserFile takes 400 MiB: `tools/tight.py` shrinks pictures losslessly.
+  - Ran on the rig: both marines, High and Low, five guns away, a real grip draws and stores at both spots, holsters off as before, PC order, no script errors.
+    NOT checked: a headset, Quest speed (High is 300 000 triangles a gun), a netgame, left-handed, seated, BD22 with holsters on the body, the other bodies.
+    A slow rig draws the body ahead of the eye while walking; the old pack does it too.
 - **For the forge lane, how a set gets its avatar (he asked for it 12-24 02:30): RSQ_VanillaDoomGuns main `avatar/FOR_THE_FORGE.md`.** One avatar source (here), the forge packs it; the bridge and dressing become the forge's.
 - **A HAND THAT STAYS ON WHAT IT HOLDS (asked by the Arcade Systems session through him, 09:36). Built, NOT WORN, NOT ON MAIN.**
   Branch `avatar-armlayer-vanilla-not-tested` here (f41c441ee) and in RSQ_VanillaDoomGuns (a205be522a). Pack with him:

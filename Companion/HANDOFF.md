@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 03:40. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 04:04. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -69,8 +69,10 @@ the first check), no call to a function that is not there, no field declared twi
      03:37: his own level (1 per 3 gun levels), "LV n" and LEVEL UP! over him with Visual Rewards' own words. NO
      HEALTH BAR: Visual Rewards' bars take monsters and players only; one request there is needed: HIS WORD. Modes
      (section H): "After the first test"; a duel is "real damage both ways, toggle on off".
-     03:40: the bar: "Yes but invent no new art" (one request in Visual Rewards, TO DO). His wheel: "check how
-     gadget works" and the Wheel's centre card first (WORK_ORDER.md H); no leave to change RSQ Wheel yet.
+     03:51: his health bar CODED (branch `companion-hp-bar`, in check-2): one request in RSQ Visual Rewards ("Yes
+     but invent no new art"), its own bar. His wheel: Gadgets and the Wheel READ (WORK_ORDER.md H); there is no
+     gadget wheel; a ring of his own is a change in RSQ Wheel: the dialog closed unanswered twice, STILL TO ASK.
+     04:04: FX Lab READ: neither pack can be asked for anything; using it needs a change in it: HIS WORD.
   3. DONE 02:45 (branch `companion-levels`, in `companion-check-2`, not compiled): A7, "levelling first"; "gunbonsai,
      ours, RSQ GBOVR, the one with offhand support"; "full version". His guns level inside RSQ Gun Bonsai VR, a record
      each; the player picks his cards. THIS LANE CHANGED Gun Bonsai VR's core, with his leave. Plan and what was read:

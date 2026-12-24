@@ -123,6 +123,13 @@ extend class wr_Rig
 		// next / prev by the shared rotation. wr_web.zs.
 		if (webNetwork(e)) return;
 
+		if (e.Name ~== "wr_only")       // RSQ THE SHEET'S TWO RINGS (wr_q_items.zs openOnly)
+		{
+			let pmo = players[consoleplayer].mo;
+			if (pmo != null && mOpen) openOnly(pmo, e.Args[0] == ONLY_GADGETS ? ONLY_GADGETS : ONLY_COMPANION);
+			return;
+		}
+
 		if (e.Name ~== "wr_grab")
 		{
 			let pmo = players[consoleplayer].mo;
@@ -262,6 +269,9 @@ extend class wr_Rig
 		{
 			// (fire and alt fire turned the page here while there was a second page; they are still taken, so neither
 			// shoots through the open ring)
+			// RSQ THE SHEET'S TWO RINGS (owner 2026-12-24 04:07; wr_q_items.zs openOnly): a trigger on the sheet turns the
+			// ring. The main hand's: RSQ Companion's orders. The off hand's: RSQ Gadgets' tools. Alt fire: taken, as ever.
+			if (fire) EventHandler.SendNetworkEvent("wr_only", wr_Keybind.isKeyFor(e.KeyScan, "+oh_attack") ? ONLY_GADGETS : ONLY_COMPANION);
 			if (fire || alt) return true;
 			return world;
 		}
@@ -492,6 +502,7 @@ extend class wr_Rig
 		mTwoCmp     = false;
 		mPage       = PAGE_WEAPONS;
 		mSlotOpen   = 0;      // RSQ GROUP BY SLOT: every opening starts on the slots
+		mItemOnly   = ONLY_ALL;   // (the sheet's two rings: wr_q_items.zs)
 		mStickLatch = false;
 		mStickRimTics = 0;
 		mWallK      = 1.0;    // RSQ KEEP OUT OF WALLS: fitted below, before the cards are made at that size
