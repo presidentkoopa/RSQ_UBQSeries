@@ -144,15 +144,15 @@ class RSQCO_Room : EventHandler
 		{
 			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
-			if ((scene >= 50 && scene <= 60) && scene != 41)
+			if ((scene >= 50 && scene <= 69) && scene != 41)
 			{
-				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56;
+				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62;
 				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
 				m.hurtTic = 0;
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if ((scene < 50 || scene > 60) && scene != 41) return;
+		if ((scene < 50 || scene > 69) && scene != 41) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100 && scene != 54) m.health = 100;
 		RSQCO_Gun g = m.Gun();
@@ -255,6 +255,41 @@ class RSQCO_Room : EventHandler
 		// ---- 41: the pose itself, asked outright at 30, 130, 230 and 330 (the rig cannot shut the MAIN hand's grip as a key,
 		// so the two-fist sign cannot be made here: that sign is the headset's to show)
 		if (scene == 41 && (k == 30 || k == 130 || k == 230 || k == 330)) { m.PoseAsk(); Console.Printf("ROOM 41 tic %d: a pose asked outright", k); }
+		// ---- 61: a close look at him at rest, 55 from your eyes, side on after tic 60 of each gun (the console steps rsqco_gun)
+		if (scene == 61 && k == 5) { m.SetOrigin((0, -545, m.pos.z), false); }
+		// ---- 62: HE Shots and Submunitions on the record of the gun in his hands: where the blast is, and whose XP it is
+		if (scene == 62)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(100, -300), m, 2000000, true); base1 = m.nShots; seenFly = 0; seenBounce = 0; seenSeek = 0; }
+			Feed(m, g, k);
+			if (k == 40 && g != null)
+			{
+				let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
+				Weapon w = m.LevelObject(g);
+				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+				AddUp(st, info, "TFLV_Upgrade_ExplosiveShots", 3);
+				AddUp(st, info, "TFLV_Upgrade_Submunitions", 3);
+				Console.Printf("ROOM 62 HE Shots 3 and Submunitions 3 on his %s: record %s", gun, info != null ? "found" : "MISSING");
+			}
+			if (k > 60 && k % 70 == 0 && (mb == null || mb.health <= 0)) mb = ck.Put("ZombieMan", ck.Spot(-60, -250), m, 20, false);
+			let bi = ThinkerIterator.Create("Actor");
+			Actor b;
+			while (b = Actor(bi.Next()))
+			{
+				if (b is "TFLV_Upgrade_ExplosiveShots_Boom" && b.GetAge() < 2)
+				{
+					seenFly++;
+					if (ma != null && b.Distance2D(ma) < 60) seenBounce++;
+					if (b.Distance2D(m) < 40) seenSeek++;
+				}
+			}
+			if (k > 5 && k % 35 == 0)
+			{
+				Service gb = RSQCO_Series.Ask("RSQGB_Service");
+				int yours = (gb != null && pmo.player.ReadyWeapon != null) ? gb.GetInt("xp", "", 0, 0, pmo.player.ReadyWeapon) : -2;
+				Console.Printf("ROOM 62 tic %d: gun %s; blasts seen %d, of them on the monster %d, at his feet %d; the pinky's health %d; the xp of the gun in YOUR hand %d; his level %d; your health %d", k, gun, seenFly, seenBounce, seenSeek, ma != null ? ma.health : 0, yours, m.lvLevel, pmo.health);
+			}
+		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
 		if (scene == 60 && k == 5)

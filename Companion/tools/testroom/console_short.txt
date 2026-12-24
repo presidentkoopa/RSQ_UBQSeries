@@ -1,9 +1,10 @@
-// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): what is still open after launches 1 to 4 of 2026-12-24.
-wait 80; god; rsqco_debug 1; qz_state;
-// 4: the pinky that walks away from him: is its step toward him blocked, and by what
-rsqco_credit 0; rsqco_whip 0; rsqco_sawthrow 0; rsqco_hookkick 0; rsqco_nades 0;
-rsqco_ck 4; wait 150;
-rsqco_whip 1; rsqco_sawthrow 1; rsqco_hookkick 1; rsqco_nades 1;
-// 41 the pose, asked outright by the script four times (three poses, then let go)
-rsqco_ck 41; wait 420;
+// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): the four faults seen in the pictures of 2026-12-24 07:25, after their fix.
+rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; qz_state;
+// 61 a close look at him at rest: his pistol, shotgun, rocket launcher, plasma rifle
+rsqco_gun 1; rsqco_ck 61; wait 110; rsqco_gun 2; wait 90; rsqco_gun 5; wait 90; rsqco_gun 6; wait 90; rsqco_gun -1;
+// 62 HE Shots and Submunitions on his shotgun: where the blast is and whose XP; no flash over your eyes when he levels
+bonsai_damage_to_xp_factor 50; bonsai_upgrade_choices_per_gun_level 1; rsqco_credit 0;
+rsqco_gun 2; rsqco_ck 62; wait 700; rsqco_credit 1;
+// 54 his health bar, hurt
+rsqco_ck 54; wait 180;
 rsqco_ck 0; wait 20; qz_state; quit
