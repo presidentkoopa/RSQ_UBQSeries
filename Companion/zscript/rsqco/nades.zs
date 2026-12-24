@@ -122,7 +122,7 @@ extend class RSQCO_Marine
 	{
 		class<Inventory> am = NadeAmmo();
 		ackTics = 30;
-		refused = !NadesOn() || am == null || CountInv(am) <= 0 || !NadeGood(at) || nadeWind > 0;
+		refused = NotYours() || !NadesOn() || am == null || CountInv(am) <= 0 || !NadeGood(at) || nadeWind > 0;
 		nOrder++;
 		if (refused) { Say("ORDER frag out: no (none left, too near you or him, or too far)"); return; }
 		NadeBegin(at, "your order");

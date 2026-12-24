@@ -197,5 +197,5 @@ class RSQCO_CmdFire : RSQCO_Command
 class RSQCO_CmdDuel : RSQCO_Command
 {
 	Default { Tag "Rip: 1 v 1"; Inventory.Icon "RQCIVS"; }
-	override bool Give(RSQCO_Marine him) { him.DuelAsk(); return true; }
+	override bool Give(RSQCO_Marine him) { if (him.NotYours() && !him.duelOn) him.NoOrder(); else him.DuelAsk(); return true; }
 }

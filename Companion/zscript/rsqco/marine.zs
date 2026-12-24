@@ -151,6 +151,7 @@ class RSQCO_Marine : Actor
 	{
 		if (isDown || level.maptime < orderTic + 12) return;
 		orderTic = level.maptime;
+		if (against) { NoOrder(); return; }                      // (hunt.zs)
 		ackTics = 30;
 		refused = false;
 		if (what == O_STAY)
@@ -198,6 +199,7 @@ class RSQCO_Marine : Actor
 			if (!downDuel) Trusted(TR_REACHED, "you reached him while he was down");      // (trust.zs)
 			bool dueling = downDuel;
 			GetUp("you reached him", HEALTH_FULL);
+			if (dueling) Mended();              // (hunt.zs)
 			if (!dueling) UpBlast();            // (owedmark.zs)
 			return true;
 		}
@@ -246,7 +248,7 @@ class RSQCO_Marine : Actor
 		if (isDown || damage <= 0) return 0;
 		if (source != null && source == leader && DuelLive()) return DuelHimHurt(inflictor, damage);      // (duel.zs)
 		if (source == null || !source.bIsMonster || source.bFriendly || source.player != null) return 0;
-		DuelOver("a monster has hurt him");
+		if (!hunting) DuelOver("a monster has hurt him");
 		hurtTic = level.maptime;
 		if (heOn) damage = max(1, (damage + 1) / 2);            // getting you up, he takes half (rescue.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
@@ -257,6 +259,7 @@ class RSQCO_Marine : Actor
 
 	void GoDown(Actor by)
 	{
+		DuelOver("a monster has put him down");
 		isDown = true;
 		heOn = false;                   // (he was getting you up: rescue.zs)
 		downedBy = by;
@@ -1489,7 +1492,7 @@ class RSQCO_Marine : Actor
 	// an honest tell for the two cases that cannot be hidden: he vanishes while you watch him, or the only room is in front of you.
 	void CatchUp(String why)
 	{
-		if (leader == null) return;
+		if (leader == null || HuntLost(why)) return;
 		Vector3 old = pos;
 		bool sawGo = InHisView(old) && CheckSight(leader);
 		PlaceNear(leader.pos, leader.angle);
@@ -1552,7 +1555,8 @@ class RSQCO_Marine : Actor
 		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
 		DuelTick();                                             // (duel.zs)
 		if (HelpTick()) { lastPos = pos; return; }              // you are DOWN and he is on you (rescue.zs)
-		if (ShoulderTick()) { lastPos = pos; return; }          // your hand is on his shoulder (shoulder.zs)
+		if (HuntTick()) { lastPos = pos; return; }              // hunting you, or against you (hunt.zs)
+		if (!duelOn && ShoulderTick()) { lastPos = pos; return; }          // your hand is on his shoulder (shoulder.zs)
 		BatTick();                                              // his blade at a shot coming in, with RSQ Saber loaded (bat.zs)
 		Dodge();
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
@@ -1624,8 +1628,8 @@ class RSQCO_Marine : Actor
 		// ---- somewhere it cannot be, or too far to matter
 		if (!level.IsPointInLevel(pos)) { CatchUp("out of the map"); return; }
 		if (!TestMobjLocation()) { if (++badTics > 17) { CatchUp("no room here"); return; } } else badTics = 0;
-		if (gap > 1700.0) { CatchUp("too far"); return; }
-		if (gap > 900.0 && !sees) { if (++farTics > 105) { CatchUp("left behind"); return; } } else farTics = 0;
+		if (!hunting && gap > 1700.0) { CatchUp("too far"); return; }
+		if (!hunting && gap > 900.0 && !sees) { if (++farTics > 105) { CatchUp("left behind"); return; } } else farTics = 0;
 
 		// ---- a straight walk to him, asked every 6 tics
 		if (forceTrail > 0) forceTrail--;
@@ -1715,6 +1719,7 @@ class RSQCO_Marine : Actor
 		{
 			double top = max(7.0, hand.fast * 1.15);
 			if (gap > DIRECT) top = min(top * 1.4, 30.0);
+			if (hunting && duelOn && !sees) top = HU_PACE;                 // (hunt.zs)
 			// Close to the player he does not come at him fast. Valve, making Half-Life: Alyx: soldiers running at the player at
 			// full speed were "simply too overwhelming in VR" (notes/MOVEMENT_REPORT.md D, which says about 3 metres).
 			// 75 map units is 3 m at his size. THE 8 IS THIS LANE'S: a Doom marine's walk.

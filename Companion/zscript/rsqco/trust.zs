@@ -70,6 +70,7 @@ extend class RSQCO_Marine
 			trust = keeper != null ? clamp(keeper.kept, 0, 100) : TR_START;
 			trBumpSeen = nBump;
 			Say(String.Format("TRUST %d at the start of the map", trust));
+			TrustTurns();               // (hunt.zs: he may have broken with you on the last one)
 		}
 		if (nBump != trBumpSeen)
 		{
@@ -93,6 +94,7 @@ extend class RSQCO_Marine
 		}
 		if (keeper != null) keeper.kept = trust;
 		Say(String.Format("TRUST %d (was %d): %s", trust, before, why));
+		TrustTurns();                   // break up, team up (hunt.zs)
 	}
 
 	// -1 to 1; 0 at the start, and with Trust switched off

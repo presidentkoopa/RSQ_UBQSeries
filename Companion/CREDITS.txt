@@ -129,6 +129,8 @@ HIS ORDERS' PICTURES AND HIS BOOTS: THE SERIES' OWN (2026-12-24; the owner: "nev
       graphics/RQCICM.png  Come Along: RSQ Visual Rewards' "hooked" marker, the hook (RQK1.png), three times its size.
       graphics/RQCIFR.png  Hold Fire: RSQ Visual Rewards' "locked" marker (RQK3.png), three times its size.
       graphics/RQCIGN.png  Use This: RSQ Visual Rewards' arrow marker (its graphics/rsqthp/RQS3.png), three times its size.
+      graphics/RQCIHU.png  Hunt Me: RSQ SlowMo's fifth crosshair (its graphics/rsqsmp/RSPI05F.png), as it is.
+      graphics/RQCIAG.png  Against Me: RSQ Visual Rewards' fire marker (its graphics/rsqthp/RQS5.png), three times its size.
       graphics/RQCIVS.png  1 v 1: RSQ Wheel's fist card (its graphics/WRIFIST.png: LegenDoom 3.0's brass knuckles), as it is.
       graphics/RQCIGO.png  Go Where I Point: RSQ Score's dash (its graphics/RSSCCH06.png), as it is.
       sounds/rsqco/thud1.ogg, thud2.ogg  his boots and his landing: RSQ Melee's thuds (its sounds/rsqml/fx/), as they are.

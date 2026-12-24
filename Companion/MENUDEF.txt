@@ -44,6 +44,8 @@ OptionMenu "RSQCO_Options"
 	Option "Fist Bump", "rsqco_bump", "OnOff"
 	// tip: Never shown. A hand up when he is down, the kill he is owed and fist bumps make him bolder: further from you, nearer the monsters. Left down, he keeps close. Off: as he began.
 	Option "Trust", "rsqco_trust", "OnOff"
+	// tip: Leave him DOWN too many times and he turns against you: he hunts you, map after map. Beat him and get him up with your own hand, and he comes round. Off: he never does.
+	Option "Trust Can Break You Up", "rsqco_breakup", "OnOff"
 	// tip: A thin line of light from his gun to what he is aiming at, so you always know what he is about to shoot.
 	Option "His Laser", "rsqco_laser", "OnOff"
 	// tip: With a weapon pack that has his guns: every attachment you carry is on his gun too, where it fits, and counts in his shots: a tighter spread, less jump, a quiet muzzle.

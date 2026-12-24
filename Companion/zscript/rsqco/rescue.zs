@@ -52,8 +52,9 @@ extend class RSQCO_Marine
 		{
 			if (cvRevive == null) cvRevive = CVar.FindCVar("rsqco_revive");
 			youDown = sv.GetInt("down", "", leader.PlayerNumber(), 0, null) == 1;
-			heDown = youDown && (cvRevive == null || cvRevive.GetBool());
+			heDown = youDown && (cvRevive == null || cvRevive.GetBool()) && (!against || downByHim);      // (against you, he comes only for what he did: hunt.zs)
 		}
+		if (downByHim && !youDown && level.maptime > dbTic + 5) downByHim = false;
 		if (heDown && !was) heNear = 0;
 		if (heDown && !was) Say(String.Format("RESCUE you are DOWN, %.0f away: he comes", Distance2D(leader)));
 		if (!heDown && was)

@@ -65,6 +65,7 @@ extend class RSQCO_Marine
 	void DuelAsk()
 	{
 		if (duelOn) { DuelOver("called off"); return; }
+		hunting = false;                // (hunt.zs says so after)
 		if (cvFight == null) cvFight = CVar.FindCVar("rsqco_fight");
 		if (leader == null || leader.health <= 0 || isDown || heDown || foe != null || (cvFight != null && !cvFight.GetBool()) || level.MapName.Left(5) ~== "RSQAR")
 		{
@@ -93,6 +94,8 @@ extend class RSQCO_Marine
 	{
 		if (!duelOn) return;
 		duelOn = false;
+		hunting = false;
+		huNext = 0;
 		duLost = false;
 		foe = null; hadFoe = false;
 		if (!isDown) { ackTics = 30; refused = false; }
@@ -111,7 +114,7 @@ extend class RSQCO_Marine
 	{
 		if (!duelOn) return;
 		if (leader.health <= 0) { DuelOver("you are dead"); return; }
-		if (heDown) { DuelOver("a monster has put you down"); return; }
+		if (youDown) { DuelOver("a monster has put you down"); return; }
 		if (duLost) { DuelYouLose(); return; }
 		if (level.maptime == duGo) { seeTic = level.maptime; PulseAsk(1); Say("DUEL begins"); }
 	}
@@ -148,6 +151,7 @@ extend class RSQCO_Marine
 			let sv = HeAsk();
 			if (sv != null) down = sv.GetInt("down.friend", "", leader.PlayerNumber(), 0, self);
 		}
+		if (down == 1) { downByHim = true; dbTic = level.maptime; }
 		Say(down == 1 ? "DUEL you are DOWN" : "DUEL no DOWN to be had: you are left on 1 health");
 	}
 
