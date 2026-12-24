@@ -24,6 +24,19 @@ Only with He Thinks For Himself on. Log lines: "HUNT a hint", "HUNT he sees you"
 LEAST SURE OF: his way BACK along your trail (he never went backward before); whether his head's turn really covers the sides; `LastHeard` as his ears with a weapon pack's guns.
 A SHOTGUN AT 200 UNITS brings down a man who stands still in 1.3 s, two shots, in the model. It did before too. Is that too much?
 
+# OWED: WHERE HE STANDS (`place.zs`), branch `companion-brain-place`, 2026-12-24. NOT COMPILED, NOT RUN. WAITS FOR HIS WORD
+
+Switch: He Thinks For Himself (`rsqco_brain`). Off, StandMove says false at once and FightMove and the trail are as they were. The log (`rsqco_debug 1`): lines "PLACE", with the traces a tic.
+1. A fight in the open: he goes beside you and stays on that side, sidestepping. Turn your gun slowly onto him: he is out of it at once. Do it with the other gun too.
+2. Walk sideways through him: he steps back and you pass in front of him. Run: he holds or comes after you. Reload in a fight: close beside you, standing, shooting.
+3. Through a door (64 and 128 wide): half a second after you, the side you did not turn to, never stopped in the opening. Then the same with monsters in the room.
+4. At ease, stand still: he comes from behind you to one side of your view, once in ten seconds at most. Use on him, a fist bump and your hand on his shoulder must still be easy.
+5. THE 24 MAPS AGAIN with the brain on (the walker): the wait at doors and the step aside after one are new in his following.
+Tried outside the game only (a Python model, thirteen small fights seen from above): about 0.7 traces a tic, 3 at worst.
+LEAST SURE OF: how often a plain corridor's end is taken for a door; whether his guns' lines in the headset (angle 90 short, pitch turned over) are read right when a gun hangs;
+that beside you is 70 to 90 degrees off your view when you look straight at them, so you see him only when you look his way; his sidestep in a narrow corridor (he stays behind you there);
+floors laid over floors (3D floors) are not known to him here, as in Walkable: there he is as he was.
+
 # THE SABER DUEL, THE NEW MOVES AND THE HALL READ AGAINST THE ENGINE, 2026-12-24 (branch `companion-check-3-read`). NOTHING LAUNCHED, NOTHING COMPILED
 
 Changed, still to be seen: his saber goes out when a duel ends, also when you beat him; in a duel of sabers he never fires or strikes with the gun he put away;
