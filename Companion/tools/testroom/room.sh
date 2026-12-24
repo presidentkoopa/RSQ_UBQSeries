@@ -16,9 +16,11 @@ packs=($B/RSQ_Melee.pk3 $S/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $S/RSQ_SlowMo.pk3 $S/RS
        $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Wheel.pk3 $S/RSQ_Gadgets.pk3 $S/RSQ_GlowInTheDark.pk3 "$REAL"
        $B/RSQ_Companion.pk3 $B/checktest.pk3 $B/checktest2.pk3 $B/checktest3.pk3 $B/testroom.pk3)
 for f in "${packs[@]}"; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; done
+# every scene is stamped with the frame it begins at (qz_state), so its frames can be found (sheets.py)
+stamp() { sed 's/rsqco_ck \([1-9][0-9]*\);/rsqco_ck \1; qz_state;/g'; }
 if [ "$mode" = compile ]; then script="wait 70; quit"; secs=240; every=999999
-elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/testroom/console_short.txt | tr '\n' ' '); secs=400; every=${EVERY:-8}
-else script=$(grep -v '^//' $C/tools/testroom/console.txt | tr '\n' ' '); secs=${SECS:-1200}; every=${EVERY:-8}; fi
+elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/testroom/console_short.txt | tr '\n' ' ' | stamp); secs=600; every=${EVERY:-5}
+else script=$(grep -v '^//' $C/tools/testroom/console.txt | tr '\n' ' ' | stamp); secs=${SECS:-1500}; every=${EVERY:-5}; fi
 rm -rf $D/dump_$n $D/shots/$n; mkdir -p $D/dump_$n $D/shots/$n
 ( while [ -d $D/dump_$n ]; do python3 - $D/dump_$n $D/shots/$n <<'PY'
 import sys, glob, os, time
