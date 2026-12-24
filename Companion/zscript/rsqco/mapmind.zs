@@ -81,7 +81,7 @@ extend class RSQCO_Marine
 		if (mmSecret[i] != 0 && l.frontsector == s) n = -n;
 		Vector2 q = mid + n * 56.0;
 		Vector3 p = (q, FloorAt(q));
-		if ((q - pos.xy).Length() > MM_FAR || (q - leader.pos.xy).Length() > MM_FAR * 1.2 || !CanWalkTo(p)) return false;
+		if ((q - pos.xy).Length() > MM_FAR || (q - leader.pos.xy).Length() > MM_FAR * 1.2 || !CanWalkTo(p) || !CheckPosition(q)) return false;      // (and he fits there: launch next3, MAP02, a corner he could not get into)
 		mmTo = p;
 		mmAt = (mid, p.z + 40.0);
 		return true;

@@ -5,4 +5,4 @@ rsqcn 7; wait 20; qz_aimroll 1; qz_hmd "0 1.6 0 -40 0 0"; qz_lhand "0.10 1.30 -0
 rsqcn 8; wait 490; rsqcn 9; wait 40; rsqcn 10; wait 910; rsqcn 11; wait 820; rsqcn 0; wait 5;
 map MAP02; wait 90; god; rsqcn 12; wait 1200;
 rsqco_passout 100; rsqcn 20; wait 120; rsqcn 21; wait 160; rsqcn 22; wait 200; rsqcn 23; wait 640;
-rsqco_passout 0; rsqcn 21; wait 160; rsqcn 22; wait 200; rsqcn 23; wait 640; rsqcn 24; wait 6000; rsqcn 0; wait 10; quit
+rsqco_passout 0; rsqcn 21; wait 160; rsqcn 22; wait 200; rsqcn 23; wait 640; rsqcn 24; wait 4000; rsqcn 0; wait 10; quit

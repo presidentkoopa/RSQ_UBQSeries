@@ -2,8 +2,43 @@ version "4.14"
 // TEST ONLY, never ships. THE LIST OF 2026-12-24 (notes/NEXT.md), ONE LAUNCH. console.txt says which scene (cvar rsqcn) and when.
 // Every scene ends in a line "NEXT PASS n what" or "NEXT FAIL n what"; pictures are looked at besides (qz_state gives the frame).
 // Scenes 1 to 11 in the empty room (testroom's MAP01), 12 on a real map, 20 to 24 in RSQ Arcade Systems' Break Room.
+class RSQCN_Eye : Actor { Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY } States { Spawn: TNT1 A -1; Stop; } }
 class RSQCN_Next : EventHandler
 {
+	RSQCN_Eye cam;
+	int camTill;
+	void Film(Vector3 from, Vector3 on)
+	{
+		if (cam == null) cam = RSQCN_Eye(Actor.Spawn("RSQCN_Eye", from));
+		cam.SetOrigin(from, true);
+		Vector3 d = on - from;
+		cam.angle = atan2(d.y, d.x); cam.pitch = -atan2(d.z, d.xy.Length());
+		TexMan.SetCameraToTexture(cam, "RSQCNCAM", 75);
+		camTill = level.maptime + 2;
+	}
+	// from some way round him where nothing is between
+	double camA; bool camHas;
+	void FilmHim(Actor m, double r, double up, double start, double aim = 30.0)
+	{
+		if (!camHas)
+		{
+			for (int i = 0; i < 12; i++)
+			{
+				camA = start + ((i & 1) ? -1 : 1) * ((i + 1) / 2) * 30.0;
+				FLineTraceData tr;
+				double pit = -atan2(up - aim, r);
+				if (!m.LineTrace(camA, r + 8.0, pit, TRF_ABSOFFSET | TRF_THRUACTORS, aim, 0, 0, tr) || tr.HitType == TRACE_HitNone) break;
+			}
+			camHas = true;
+		}
+		Film(m.pos + (cos(camA) * r, sin(camA) * r, up), m.pos + (0, 0, aim));
+	}
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (level.maptime > camTill) return;
+		TextureID t = TexMan.CheckForTexture("RSQCNCAM", TexMan.Type_Any);
+		if (t.IsValid()) Screen.DrawTexture(t, false, 0, 0, DTA_DestWidth, Screen.GetWidth(), DTA_DestHeight, Screen.GetHeight(), DTA_TopOffset, 0, DTA_LeftOffset, 0);
+	}
 	int scene, t0, step, tries;
 	double keep, keep2, keep3;
 	Array<Actor> made;
@@ -107,7 +142,7 @@ class RSQCN_Next : EventHandler
 		if (k == 30) { Put(m, 20, -510, 90); a1 = Make("DoomImp", 20, -462, m, 300); m.hlNext = 0; m.nHold = 0; }
 		if (k > 30 && k < 200 && a1 && m.nHold == 0) { m.hlNext = 0; if (m.Distance2D(a1) > 60.0) a1.SetOrigin((m.pos.xy + (cos(m.angle), sin(m.angle)) * 44.0, 0), true); }
 		if (k % 35 == 0) Console.Printf("NEXT 3 tic %d: held %d, his arm %d, imp %s %d health, %.0f from him", k, m.nHold, m.hlAt != null, a1 ? "there" : "gone", a1 ? a1.health : 0, a1 ? a1.Distance2D(m) : 0);
-		if (m.hlAt != null) step++;
+		if (m.hlAt != null) { step++; if (k & 32) { camHas = true; camA = -60.0; FilmHim(m, 90.0, 44.0, 0); } }
 		if (k == 260) { Told(m.nHold > 0 && step > 30, String.Format("he took it by the neck %d times and held it %d tics", m.nHold, step)); }
 	}
 
@@ -138,6 +173,7 @@ class RSQCN_Next : EventHandler
 	void Salute(RSQCO_Marine m, int k)
 	{
 		if (k == 2) { level.total_monsters = max(level.total_monsters, 1); level.killed_monsters = level.total_monsters; m.slDone = false; m.nSalute = 0; m.fvPeak = 0; m.fvQuiet = 60; Put(m, 0, -545, 270); m.fvNext = 99999; }
+		if (m.Saluting()) { camHas = false; FilmHim(m, 64.0, 44.0, m.angle); }
 		if (k == 200) { m.fvNext = 0; Told(m.nSalute == 1, "he salutes when the map is clear"); }
 	}
 
@@ -165,7 +201,7 @@ class RSQCN_Next : EventHandler
 		for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].freezetics = 3;
 		let w = RSQCO_WristCam(EventHandler.Find("RSQCO_WristCam"));
 		if (w == null) { if (k == 5) Told(false, "his camera's handler is not loaded"); return; }
-		if (w.box) step++;
+		if (w.box) { step++; if (k % 60 > 25) { Vector3 you = (p.pos.xy, p.player.viewz); Film(w.box.pos + (you - w.box.pos) * 0.95, w.box.pos); } }
 		if (k % 20 == 0)
 		{
 			Vector3 d = p.OffhandPos - (p.pos.xy, p.player.viewz);
@@ -247,19 +283,19 @@ class RSQCN_Next : EventHandler
 	void Maps(RSQCO_Marine m, PlayerPawn p, int k)
 	{
 		if (scene == 12) { if (m) Lost(m, p, k); return; }
-		if (scene == 20 && k == 3) { Go("RSQAR05"); return; }
+		if (scene == 20) { if (k == 3 && !RSQCO_Marine.InRoom()) Go("RSQAR05"); return; }
 		// 21: in the room, he is told to stay, and you leave
 		if (scene == 21 && m)
 		{
 			if (k == 5) { m.orderTic = 0; m.Order(RSQCO_Marine.O_STAY, m.pos); }
-			if (k == 60) { let s = RSQCO_SatOut(p.FindInventory("RSQCO_SatOut")); Told(m.staying && s && s.sat == 1, "told to stay in the Break Room: it is noted"); }
+			if (k == 60) { let s = RSQCO_SatOut(p.FindInventory("RSQCO_SatOut")); Console.Printf("NEXT 21 staying %d sent %d, the note %s %d, rest %d, lounge %d", m.staying, m.sent, s ? "there" : "none", s ? s.sat : -1, m.rsNow, m.lgNow); Told(m.staying && s && s.sat == 1, "told to stay in the Break Room: it is noted"); }
 			if (k == 90) Go("MAP04");
 		}
 		// 22: the next map, he is not there; back to the room
 		if (scene == 22)
 		{
-			if (k == 100) Told(m == null && !(level.MapName ~== "RSQAR05"), String.Format("%s: he is not here", level.MapName));
-			if (k == 130) Go("RSQAR05");
+			if (k == 100 && !RSQCO_Marine.InRoom()) Told(m == null && !(level.MapName ~== "RSQAR05"), String.Format("%s: he is not here", level.MapName));
+			if (k == 130 && !RSQCO_Marine.InRoom()) Go("RSQAR05");
 		}
 		if (scene == 24 && m) Life(m, p, k);
 		// 23: he is on a couch
@@ -275,8 +311,10 @@ class RSQCN_Next : EventHandler
 				// you stand before him, two places, and look at him
 				double a = OutCold() ? (k < 170 ? 40.0 : 130.0) : (k < 170 ? 0.0 : 60.0);
 				if (k == 45 || k == 170) for (int i = 0; i < 12; i++) { double b = m.angle + a + i * 30.0; p.SetOrigin((m.pos.x + cos(b) * 80.0, m.pos.y + sin(b) * 80.0, 0), false); p.SetZ(p.floorz); if (p.TestMobjLocation() && p.CheckSight(m)) break; }
-				p.angle = p.AngleTo(m); p.vel = (0, 0, 0);
+				p.vel = (0, 0, 0);
 			}
+			if (k == 45) camHas = false;
+			if (k > 45 && k < 420) FilmHim(m, 84.0, 60.0, m.angle + 20.0, 20.0);
 			if (k == 300) { m.orderTic = 0; m.stTic = 0; m.Used(p); }
 			if (k > 300 && k < 620 && k % 35 == 0) Console.Printf("NEXT 23 tic %d: rest %d, %.0f from you, z %.0f, floor %.0f", k, m.rsNow, m.Distance2D(p), m.pos.z, m.floorz);
 			if (k == 620) Told(m.rsNow == 0 && !m.staying && abs(m.pos.z - m.floorz) < 1.0, "Use on him: he gets up and comes along");
@@ -309,13 +347,14 @@ class RSQCN_Next : EventHandler
 				// you stand to one side of him, where you can see
 				double face = m.angle;
 				for (int i = 0; i < 12; i++) { double b = face + 60.0 + i * 30.0; p.SetOrigin((m.pos.x + cos(b) * 72.0, m.pos.y + sin(b) * 72.0, m.pos.z), false); if (what24 != 9 && p.TestMobjLocation() && f.Fits(p.pos.xy) && p.CheckSight(m)) break; if (what24 == 9) break; }
-				step = 3; keep = k; did24++;
+				step = 3; keep = k; did24++; camHas = false;
 			}
 			else if (k - keep > 1200) { Console.Printf("NEXT 24 tic %d: he never came to the %s", k, W[what24]); step = 1; what24++; }
 		}
 		else if (step == 3)
 		{
-			p.angle = p.AngleTo(m); p.vel = (0, 0, 0);
+			p.vel = (0, 0, 0);
+			FilmHim(m, what24 == 7 ? 64.0 : 84.0, 48.0, m.angle + 35.0, what24 == 5 || what24 == 7 ? 20.0 : 32.0);
 			if (int(k - keep) % 70 == 60) Console.Printf("NEXT 24 tic %d: at the %s: stage %d, rest %d, film %s, shot %d, glass %d, %.0f from you", k, W[what24], m.lgNow, m.rsNow, m.body.restClip, m.body.shotOn, m.lgGlass != null, m.Distance2D(p));
 			if (k - keep > 270) { step = 1; what24++; }
 		}

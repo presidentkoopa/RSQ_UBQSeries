@@ -272,10 +272,21 @@ extend class RSQCO_Marine
 		{
 			Vector2 seat = c.pos.xy + along * (s == 0 ? 18.0 : s == 1 ? -18.0 : 0.0) + front * 2.0;
 			if (!RestFree((seat, c.pos.z), 15.0)) continue;
-			for (double r = 28.0; r < 64.0; r += 6.0)
+			// the nearest floor to it, before it or to its side (straight before most of them stands a low table: launch next3)
+			int cx = f.Cell(seat), got = -1;
+			double near = 70.0;
+			for (int i = -3; i <= 3 && cx >= 0; i++) for (int j = -3; j <= 3; j++)
 			{
-				Vector2 p = seat + front * r;
-				if (!f.Fits(p)) continue;
+				int n = cx + i * RSQCO_Floor.FL_N + j;
+				if (n < 0 || n >= f.ok.Size() || f.ok[n] != 1) continue;
+				Vector2 q = f.At(n) - seat;
+				double far = q.Length() - (q dot front) * 0.4;
+				if ((q dot front) < -4.0 || far > near) continue;
+				near = far; got = n;
+			}
+			if (got >= 0)
+			{
+				Vector2 p = f.At(got);
 				lgTo = p; lgSeat = (seat, c.pos.z); lgFront = (front, 0); lgSeatYaw = t + 90.0;
 				lgSee = (p + front * 200.0, c.pos.z + 34.0);
 				return true;

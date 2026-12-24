@@ -122,6 +122,19 @@ extend class RSQCO_Marine
 		}
 		if (fvQuiet > 70 && fvPeak >= FV_HARD)
 		{
+			// (he comes over to you for it: at ease he stands anywhere from 70 to 160 off, and at 111 he never put it up. Launch next3)
+			if (InHisView(pos) && Distance2D(leader) > 70.0 && Distance2D(leader) < 320.0 && fvQuiet < 350 && CanWalkTo(leader.pos))
+			{
+				Vector2 d = leader.pos.xy - pos.xy;
+				vel.xy = d.Unit() * min(6.0, d.Length() * 0.1);
+				wantYaw = atan2(d.y, d.x); wantGesture = 1;
+				angle += clamp(DeltaAngle(angle, wantYaw), -15.0, 15.0);
+				wantLook = leader.pos + (0, 0, leader.height * 0.9);
+				if (!InStateSequence(CurState, FindState("See"))) SetStateLabel("See");
+				holding = false; stalls = 0; bump = 0;
+				markTic = now; markDist = 1000000.0; markPos = pos; markAt = at;
+				return true;
+			}
 			if (Distance2D(leader) < FV_NEAR && InHisView(pos)) { fvPeak = 0; return FiveBegin("that was a hard one"); }
 			if (fvQuiet > 700) fvPeak = 0;                              // (the moment has gone)
 		}

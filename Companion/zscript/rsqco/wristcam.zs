@@ -56,7 +56,7 @@ class RSQCO_WristCam : EventHandler
 	const WC_LOOK_KEEP = 65.0;
 	const WC_HOLD = 3;              // tics of looking before it is there
 	const WC_BACK = 15.5;           // cm from the controller back along the arm: up the arm from Gun Cards' card, which lies on the wrist from 1 cm before it to 9 behind
-	const WC_UP = 4.5;              // ...and off the back of the arm
+	const WC_UP = 7.5;              // ...and off the back of the arm: RSQ Avatar's forearm is thick there (launch next3: at 4.5 it was inside it)
 	const WC_WIDE = 9.0;            // cm across. The box is 14.9 of its own units
 
 	RSQCO_WristScreen box;
