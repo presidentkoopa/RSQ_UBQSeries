@@ -368,22 +368,22 @@ These were changed for him, each by the owner's word:
   ways up, the hand orders with the rig's controllers.
 - 2026-12-24, his name, the rescue and the 1 v 1: he gets you up; both of you DOWN and his shot gets you both up; a 1 v 1 won, lost, without
   real damage, and broken by a monster. Not tried: rockets in a 1 v 1, a saved game in the middle of one.
-- 2026-12-24, five launches: he stands beside you in a fight, covers you while you load, remembers where monsters were; three guns; Hunt Me; breaking up and
-  making up; round and side kicks; the helmet lamp in all its settings; his options and their tips; his ring on the Wheel; following on MAP05, 11, 15 and 20.
+- 2026-12-24, eight launches: he stands beside you in a fight, comes to you when you are swarmed, calls a retreat and backs out with you, covers you while you load, remembers where monsters were; three guns; Hunt Me; breaking up and
+  making up; round and side kicks; claws blocked high and low; the duel of sabers; the helmet lamp in all its settings; his options, their tips and his Help; his ring on the Wheel;
+  following on MAP05, 11, 15, 20 and 29.
   On MAP20, with its monsters, he fell far behind once and was put back beside you.
 
 <p align="center"><img src="renders/captured_run.png" alt="Twenty-four frames from the rig, side on: he stands ready, breaks into a run leaning forward with the shotgun in both hands, and stops" width="760"></p>
 
 **Never tested:**
 
-- The retreat to its end: he calls it, but in the last launch he found no way out of a crowd. Changed since, not run.
-- His F1 pages. They were drawn outside the game from the same data.
+- The RIP tab inside RSQ Controls. Its page is RSQ Controls' own and only the words are new; it was drawn outside the game. His own Help pages have run in the game.
 - Playing on a flat screen: every launch so far was the headset's side of the engine. The hand signs, the fist bump and the hand on his shoulder need a headset.
-- The duel of sabers to its end, blocking a claw, and RSQ Controls' training hall.
+- Parrying him in a saber duel (his cuts, yours, both swinging at once and his guard have run), and RSQ Controls' training hall.
 - Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.
 - The PC OpenVR path (the rig is the Quest's path; they differ in how the hands reach script).
 - The sign for the photo pose (both fists up), and how any controller knock feels.
-- A long session. With hundreds of fragments in the air from his upgrades the rig ran out of memory; in ordinary play it held steady.
+- A long session. With his gun XP set to 50 times normal and every explosive upgrade at once the rig ran out of memory; in ordinary play it held steady.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 

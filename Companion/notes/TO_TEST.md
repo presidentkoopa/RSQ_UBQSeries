@@ -1,3 +1,9 @@
+# ROOM47, 2026-12-24 14:03 (launch 3 of 3, the last he granted). NO SCRIPT ERROR, TO ITS END. WHAT IT RAN IS WHAT WENT TO `main`
+
+PASS: a claw blocked, high (Hell Knight, 20 of 40 through) and low (pinky, 0 of 24): room46's 0 was three monsters hurting each other. 72, 54, 41, 42, 63, 64, 68, 66, 65, 50 every gun, 60, 56, MAP02.
+Marked FAIL and is not: 59 (no trigger pressed in this script; passed in room44), 93 (his kicks were off, for the claws; seen in room45).
+STILL OPEN: a parry in a saber duel; the RIP tab inside RSQ Controls (never loaded in a check); flat screen; the headset.
+
 # ROOM46, 2026-12-24 13:52 (launch 2 of 3). NO SCRIPT ERROR; THE ENGINE WAS KILLED FOR MEMORY IN SCENE 69, after 38 scenes
 
 PASS: 96 THE RETREAT, whole: called, he backed out with you (100 to 198 from you), over when you were there. His Help pages turned with the pad. The old list up to 69 but for three.
