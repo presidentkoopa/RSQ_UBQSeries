@@ -12,7 +12,8 @@
 // THE FLIGHT is RSQ Grenade's Quick Grenade's (hand.zs: Brutal Doom's A_ThrowGrenade numbers): 45 units a tic, half the
 // pawn's own speed added, gravity 0.7; from the muzzle, not from the pawn (and without the quick throw's 5 up: a barrel
 // aims). A muzzle through a wall: the flare starts where the wall stops it (Release's own check).
-// THE MESH: iAmErmac's ZBloody Hell VR flare gun, as RSQ Blood Reloaded builds it for the off hand (its pk3 0.2:
+// THE MESH, since 2026-12-24 (owner: "flashlight, flaregun, i forgot those"): forged, a break-open signal pistol, its barrel's end and its bore where the old
+// gun's were, RSQ Avatar's hand closed on its grip when a body is worn (Gadgets/tools/forge/others.py). Before that: iAmErmac's ZBloody Hell VR flare gun, as RSQ Blood Reloaded builds it for the off hand (its pk3 0.2:
 // models/rsqbl/flaregun body.obj + barrels.obj, its MODELDEF Scale / Offset, the grip at the hand; CREDITS.txt). No
 // hand is drawn on it, as on that pack's guns.
 // THE RIG needs no change: it asks "flare.phase" (the gun in the hand answers 1, "can go back"), sends our two events
@@ -48,13 +49,13 @@ class RSQFF_Gun : Weapon
 		QFFG A 1 A_Lower(24);
 		Loop;
 	Ready:
-		QFFG A 1 A_WeaponReady(WRF_NOFIRE);
+		QFFG A 1 { A_WeaponReady(WRF_NOFIRE); let q = player ? player.FindPSprite(OverlayID()) : null; if (q) q.Sprite = GetSpriteIndex(RSQFF_Torch.Hands(player, 'QFFG', 'QFGS', 'QFGD')); }
 		Loop;
 	Fire:
 		QFFG A 1;
 		Goto Ready;
 	Frames:
-		QFFG B 0;
+		QFFG B 0; QFGS A 0; QFGD A 0;
 		Stop;
 	}
 }

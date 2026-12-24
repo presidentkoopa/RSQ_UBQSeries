@@ -6,13 +6,8 @@ rsqga/toss      QGALEAP     // MINLNCH   Spring Mine
 rsqga/leap      QGALEAP
 rsqga/arm       QGASET1     // SMNSET1   Spring Mine
 rsqga/ready     QGASET2     // SMNSET2   Spring Mine
-rsqga/bang      QGABANG     // SPRNMNXP  Spring Mine
-rsqga/fire      QGAFIRE     // DSSENTFI  Sentry Gun
 rsqga/ping      QGAPING     // DSSENTID  Sentry Gun
 rsqga/die       QGADIE      // DSSENTDI  Sentry Gun
-rsqga/rocket    QGARKT      // VRKTLNCH  Missile Pod
-rsqga/flame     QGAFLAM     // TRFLMS    Flame Turret
-rsqga/shock     QGASHOK     // PODELECT  Electric Pod
 rsqga/burst     QGABRST     // SHPODEXP  Swarmers
 rsqga/mites     QGAMITE     // SHDPFLY   Swarmers
 rsqga/slice     QGASLIC     // SHDPHIT   Swarmers
@@ -39,3 +34,31 @@ $volume rsqga/no 0.8
 $limit rsqga/fire 6
 $limit rsqga/mites 3
 $limit rsqga/slice 4
+// ---- tools/wells.py: from here (RS CombatFX, RS Ballistics, RSQ Saber: the owner's own libraries, his word 2026-12-24)
+rsqga/cannon     QGACANN    // the cannon: rs_combatfx/sounds/launcher/fire/RKTFIRE.ogg
+rsqga/fire       QGAFIR1    // the light sentry: rs_combatfx/sounds/smg/fire/SMGFIRE.ogg
+rsqga/heavy      QGAHEAV    // the heavy sentry: rs_combatfx/sounds/chaingun/fire/MGFIRE.ogg
+rsqga/spinup     QGASPUP    // barrels starting: rs_combatfx/sounds/chaingun/spinup/MGSPINU.ogg
+rsqga/spin       QGASPIN    // ... turning (looped): rs_combatfx/sounds/chaingun/spin/CHGNSPIN.wav
+rsqga/spindown   QGASPDN    // ... stopping: rs_combatfx/sounds/chaingun/spindown/MGSPIND.ogg
+rsqga/motor      QGAMOTR    // the car's motor (looped): rs_combatfx/sounds/chaingun/idle/CG_MOTOR.ogg
+rsqga/pin        QGAPIN     // the wall charge's ring: rs_combatfx/sounds/shotgun/unsorted/RIFCL_CLIK.ogg
+rsqga/cage       QGACAGE    // the emergency button's cage: rs_combatfx/sounds/rifle/unsorted/LLIDOP.ogg
+rsqga/click      QGACLIK    // the detonator, the remote, the scanner: rs_combatfx/sounds/shared/dry/loaclick.ogg
+rsqga/blip       QGABLIP    // the scanner has something: rs_combatfx/sounds/bfg/unsorted/bfg_beep.ogg
+rsqga/tick       QGATICK    // ... and has nothing: rs_combatfx/sounds/rifle/unsorted/HDMRSmolScope.ogg
+rsqga/rocket     QGARKT1    // the missile head: rs_combatfx/sounds/launcher/unsorted/rlaunch1.wav
+rsqga/light      QGALITE    // the burner lights: rs_ballistics/sounds/rsb/flame/flamer_start.ogg
+rsqga/burn       QGABURN    // ... and burns (looped): rs_ballistics/sounds/rsb/flame/flamer_loop.ogg
+rsqga/flame      QGAFLM1    // the flame head: rs_ballistics/sounds/rsb/flame/flamer_blast.ogg
+rsqga/shock      QGASHK1    // the shock head: rs_ballistics/sounds/rsb/impact_electric/electro7.ogg
+rsqga/bang       QGABNG1    // a blast, when RSQ Grenade is not there to make its own: rs_ballistics/sounds/rsb/blast/med1.ogg
+rsqga/beamon     QGABMON    // the laser mine's beam: the lightsaber's: QuestSaber/sounds/ubqs/fonts/f02/on1.wav
+rsqga/beamhum    QGABMHM    // ... its hum (looped): QuestSaber/sounds/ubqs/fonts/f02/hum.wav
+rsqga/beamoff    QGABMOF    // ... out: QuestSaber/sounds/ubqs/fonts/f02/off1.wav
+$limit rsqga/heavy 6
+$limit rsqga/cannon 4
+$limit rsqga/spin 3
+$volume rsqga/tick 0.5
+$volume rsqga/beamhum 0.35
+// ---- to here

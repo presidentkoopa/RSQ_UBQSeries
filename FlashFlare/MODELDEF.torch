@@ -244,3 +244,35 @@ Model RSQFF_TorchStowed
 	USEACTORROLL
 	FrameIndex QFFT E 0 0
 }
+
+// THE FLASHLIGHT IN RSQ AVATAR'S HAND (2026-12-24; Gadgets/tools/forge/others.py, which also puts the forged torch where the old one lay)
+Model RSQFF_Torch
+{
+	Path "models/rsqff"
+	Model 0 "torch_h.md3"
+	SurfaceSkin 0 0 "torch.png"
+	SurfaceSkin 0 1 "torchlens.png"
+	SurfaceSkin 0 2 "clear.png"
+	Model 1 "torch_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex QFTS A 0 0
+	FrameIndex QFTS A 1 0
+}
+Model RSQFF_Torch
+{
+	Path "models/rsqff"
+	Model 0 "torch_h.md3"
+	SurfaceSkin 0 0 "torch.png"
+	SurfaceSkin 0 1 "torchlens.png"
+	SurfaceSkin 0 2 "clear.png"
+	Model 1 "torch_hand_dg.md3"
+	Path "models/rsqavdg"
+	Skin 1 "doomguy.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex QFTD A 0 0
+	FrameIndex QFTD A 1 0
+}

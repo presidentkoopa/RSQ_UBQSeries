@@ -45,3 +45,5 @@ SHARING
   terms. Much of Ermac's work (he is DoomVR's co-designer) is MIT-licensed; sharing it here is
   the project owner's decision. (The old "not for distribution" line was carried over from
   another repo by mistake.)
+
+The hilt (2026-12-24): forged in RS_Forge2 (examples/gadgets), and RSQ Avatar's two hands closed on it (Gadgets/tools/forge/others.py). It replaces the earlier hilt mesh and saber.jpg.

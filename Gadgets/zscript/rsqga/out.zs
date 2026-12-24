@@ -10,6 +10,7 @@ class RSQGA_Out : Actor
 	double flungYaw;	// ... the way it was thrown
 	int id;				// which one a hand is at (hand.zs OutNo)
 	bool spent;			// used up: it only burns now
+	RSQGA_CarOut onCar;	// it rides on this one's roof (car.zs)
 	int burnt;
 
 	Default
@@ -73,6 +74,7 @@ class RSQGA_Out : Actor
 		if (bDestroyed || IsFrozen()) return;
 		age++;
 		if (spent) { BurnStep(); return; }
+		if (onCar && (onCar.bDestroyed || onCar.spent)) { onCar = null; bNoGravity = Default.bNoGravity; }
 		if (!flying) { Work(); return; }
 		InAir();
 		if (bDestroyed || !flying) return;
@@ -165,12 +167,12 @@ class RSQGA_Ghost : Actor
 }
 
 // ---- WHAT GOES OFF ------------------------------------------------------------------------------------------------------------------------------
-// the original sentry's explosion (Captain Toenail's pack), and one blast for the mine and the missiles: its own sweep of what stands near, so a friend
+// one blast for the mine and the missiles: its own sweep of what stands near, so a friend
 // takes a tenth of it (owner's brief: "does not hurt friends much") and the kills are the owner's
 class RSQGA_Boom : Actor
 {
 	Default { RenderStyle "Add"; +NOINTERACTION +NOBLOCKMAP +BRIGHT +FORCEXYBILLBOARD }
-	States { Spawn: QGAX ABCDEF 3; Stop; Series: TNT1 A 105; Stop; }
+	States { Spawn: QGVX ABCDEFGHIJKLMNOPQRSTUVWXY 1; Stop; Series: TNT1 A 105; Stop; }		// (RS CombatFX's RSE1)
 
 	// THE SERIES' OWN EXPLOSIONS (owner 2026-12-24: "explosions from RSQ Grenades, come on man you're part of a series here"): RSQ Grenade draws the blast,
 	// makes its sound and its light (its service, "look": no damage of its own). Without that mod, ours. kind: Grenade's, 0 the frag, 2 the incendiary;
@@ -223,4 +225,29 @@ class RSQGA_Boom : Actor
 			if (sentry && v && v.health <= 0 && v.bIsMonster && !RSQGA_Handler.Friend(v)) sentry.kills++;		// (its missile's or its cooked-off barrel's kill)
 		}
 	}
+}
+
+// SMOKE (RS CombatFX's JSMO): one puff, growing and going
+class RSQGA_Smoke : Actor
+{
+	Default { RenderStyle "Translucent"; Alpha 0.55; Scale 0.12; +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +FORCEXYBILLBOARD }
+	States { Spawn: QGVS ABCDEFGHIJKLMNOPQ 2 { A_SetScale(scale.x + 0.018); vel *= 0.9; } Stop; }
+	static void Puff(Vector3 at, Vector3 v, double size)
+	{
+		let s = Actor.Spawn("RSQGA_Smoke", at, NO_REPLACE);
+		if (!s) return;
+		s.vel = v + (0, 0, 0.35); s.A_SetScale(size, size); s.roll = random[RSQGA_Fx](0, 359);
+	}
+}
+// sparks thrown out of a point (RSQ FX Lab Hits)
+class RSQGA_Spray : Actor
+{
+	Default { RenderStyle "Add"; Scale 0.9; +NOINTERACTION +NOBLOCKMAP +BRIGHT +DONTSPLASH +FORCEXYBILLBOARD }
+	States { Spawn: QGVK ABCDEFG 2; Stop; }
+}
+// WHERE A SHOCK STRIKES (RSQ FX Lab Hits, out of RS CombatFX's RSL0)
+class RSQGA_Zap : Actor
+{
+	Default { RenderStyle "Add"; Scale 0.6; +NOINTERACTION +NOBLOCKMAP +BRIGHT +DONTSPLASH +FORCEXYBILLBOARD }
+	States { Spawn: QGVL ABCDEFGHI 1; Stop; }
 }

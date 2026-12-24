@@ -34,7 +34,7 @@ class RSQGA_Beacon : RSQGA_Tool
 	}
 	override int GhostNo() { return -1; }
 	override bool Acts() { return true; }
-	override int HeldFrame() { return flat ? 6 : alive ? 4 : 5; }		// its lamp red: he is dead. Dark: he is out. Green: it is ready
+	override int HeldFrame() { return 23; }
 
 	override void Act(PlayerPawn pmo)
 	{

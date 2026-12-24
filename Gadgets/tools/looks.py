@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """TOOL ONLY. The looks a gadget's skin can wear (RSQ FX Lab's shaders on our own meshes), and the pad as it is held.
 
-    looks.py        writes TEXTURES.looks, GLDEFS.looks, models/rsqga/look/*.png, models/rsqga/held_pad.md3, sprites/rsqga/QGAHO0.png
+    looks.py        writes TEXTURES.looks, GLDEFS.looks, models/rsqga/look/*.png
 
 A look is a TEXTURES name QGX<skin><look> on a SMALL copy of the skin: every name is a picture of its own on the video card, so 2048 is out of the
 question. 256 for what burns away, 512 for what a sentry goes on wearing. All of them run ONE shader; what differs is a 1x1 code picture.
-Looks: A1-A8 burning away in fire, G1-G8 in green, L1-L3 running dry, H0 overdriven, V0 charged."""
+Looks: A1-A8 burning away in fire, G1-G8 in green, L1-L3 running dry, R0 empty, H0 overdriven, V0 charged."""
 import os, struct, shutil
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); G = os.path.join(HERE, '..'); M = os.path.join(G, 'models', 'rsqga'); L = os.path.join(M, 'look')
 NOISE = os.path.join(G, '..', 'lab', 'fx_lab', 'experimental', 'fxguns', 'models', 'rsqfxg', 'fx', 'RSL_NOISE.png')
-SKIN = dict(C='case', S='sentry', M='sentry_missile', F='sentry_flame', K='sentry_shock', D='disc', E='shield', I='mine', P='pad', B='swarmer')
-GREEN, WORN = 'DP', 'SMFK'
+SKIN = {'1': 'fg_sentry_cannon', '2': 'fg_sentry_gatling', '3': 'fg_sentry_light', '4': 'fg_mine_charge', '5': 'fg_mine_arms', '6': 'fg_mine_trip', '7': 'fg_mine_ball', '8': 'fg_burner', '9': 'fg_car',
+        'S': 'sentry', 'M': 'sentry_missile', 'F': 'sentry_flame', 'K': 'sentry_shock', 'D': 'fg_decoy', 'E': 'fg_shield', 'P': 'fg_pad', 'T': 'fg_stinger'}
+GREEN, WORN = 'DP', '123SMFK'
 
 
 def code(burn=0, glitch=0, edge=0, veins=0):
@@ -23,21 +24,6 @@ def code(burn=0, glitch=0, edge=0, veins=0):
 def block(kind, name, c):
     return ('HardwareShader %s "%s"\n{\n\tShader "shaders/rsqga/RSQGA_Look.fp"\n\tSpeed 1.0\n\tTexture "RSNoiseTex" "models/rsqga/look/noise.png"\n'
             '\tTexture "RSCodeTex" "models/rsqga/look/%s.png"\n}\n' % (kind, name, c))
-
-
-def held_pad():         # pad.md3 (map units, heights / 1.2) into the hand (cm), carried by its rim like the decoy's disc
-    d = bytearray(open(os.path.join(M, 'pad.md3'), 'rb').read()); ns = struct.unpack_from('<i', d, 84)[0]; p = struct.unpack_from('<i', d, 100)[0]; k = .52; R = 0
-    surf = []
-    for _ in range(ns):
-        h = struct.unpack_from('<10i', d, p + 68); surf.append((p + h[8], h[1] * h[3])); p += h[9]
-    for at, n in surf:
-        for i in range(n): x, y, z = struct.unpack_from('<3h', d, at + i * 8); R = max(R, abs(x) / 64)
-    for at, n in surf:
-        for i in range(n):
-            x, y, z = (q / 64 for q in struct.unpack_from('<3h', d, at + i * 8))
-            struct.pack_into('<3h', d, at + i * 8, *(int(round(q * 64)) for q in (x * k + R * k + 4, y * k, z * 1.2 * k - 2)))
-    fo = struct.unpack_from('<i', d, 92)[0]; struct.pack_into('<10f', d, fo, 0, -R * k, -4, 2 * R * k + 4, R * k, 12, 0, 0, 0, 3 * R * k)
-    open(os.path.join(M, 'held_pad.md3'), 'wb').write(d); print('held_pad: rim %.1f cm out' % (2 * R * k + 4))
 
 
 def main():
@@ -52,10 +38,12 @@ def main():
         if s in WORN:
             im.resize((512, 512), Image.LANCZOS).save(os.path.join(L, 'b_%s.png' % f))
             for i in (1, 2, 3): add(s, 'L%d' % i, 'b_' + f, 512, code(glitch=i))
-            add(s, 'H0', 'b_' + f, 512, code(veins=1))
-    im = Image.open(os.path.join(M, 'mite.png')).convert('RGB').resize((128, 128), Image.LANCZOS); im.save(os.path.join(L, 'a_mite.png')); add('T', 'V0', 'a_mite', 128, code(veins=2))
+            add(s, 'H0', 'b_' + f, 512, code(veins=1)); add(s, 'R0', 'b_' + f, 512, code(veins=4))
+    im = Image.open(os.path.join(M, 'mite.png')).convert('RGB').resize((128, 128), Image.LANCZOS); im.save(os.path.join(L, 'a_mite.png')); add('O', 'V0', 'a_mite', 128, code(veins=2)); add('T', 'V0', 'a_fg_stinger', 256, code(veins=2))
     open(os.path.join(G, 'TEXTURES.looks'), 'w').write(''.join(tx)); open(os.path.join(G, 'GLDEFS.looks'), 'w').write(''.join(gl))
-    held_pad(); shutil.copyfile(os.path.join(G, 'sprites', 'rsqga', 'QGAHN0.png'), os.path.join(G, 'sprites', 'rsqga', 'QGAHO0.png'))
+    used = {t.split('look/')[1].split('.png')[0] for t in tx if 'look/' in t}
+    for q in os.listdir(L):
+        if q[:2] in ('a_', 'b_') and q[:-4] not in used: os.remove(os.path.join(L, q))
     print(len(tx) - 1, 'looks,', len(gl) - 1, 'shader blocks')
 
 

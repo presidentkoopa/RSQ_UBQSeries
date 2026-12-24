@@ -1,5 +1,5 @@
 // RSQ Gadgets -- SWARMERS (Mor'ladim's; owner 2026-12-23 00:50: "swarmers is good"). 2026-12-24, THE REBUILD ("Every throw uses one"): throw the ball: it
-// stops in the air and opens, and eight razor mites go for the monsters round it for six seconds. POINT, and they go where you point: at a monster, all
+// stops in the air and opens, and eight stingers go for the monsters round it for six seconds. POINT, and they go where you point: at a monster, all
 // eight on that one; at a place, there. When their time is up each dives into the nearest thing alive and bursts, and the ball burns away.
 class RSQGA_SwarmOut : RSQGA_Out
 {
@@ -19,7 +19,7 @@ class RSQGA_SwarmOut : RSQGA_Out
 		BounceType "Doom"; BounceFactor 0.4; WallBounceFactor 0.4; BounceSound "rsqga/clank";
 	}
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Swarmers"; }
-	override String Skins() { return "BB-"; }
+	override String Skins() { return "T-T"; }
 	override bool MayTake() { return false; }
 	void Go(int p) { phase = p; since = 0; }
 
@@ -36,11 +36,14 @@ class RSQGA_SwarmOut : RSQGA_Out
 		A_StartSound("rsqga/burst", CHAN_BODY);
 		Ring(0xFF5040, 16, 5, 0, 5);
 		GoHunt();
+		let lk = RSQGA_CvKeep.Find("rsqga_swarm_look");
+		int razor = lk && lk.GetInt() == 1;
 		for (int i = 0; i < MITES; i++)
 		{
 			let m = RSQGA_Mite(Spawn("RSQGA_Mite", pos, NO_REPLACE));
 			if (!m) continue;
 			m.ball = self; m.target = target; m.no = i;
+			m.frame = razor;
 			brood.Push(m);
 			double a = 360.0 * i / MITES;
 			m.vel = (cos(a) * 9, sin(a) * 9, frandom[RSQGA_Shot](1, 6));
@@ -75,7 +78,6 @@ class RSQGA_SwarmOut : RSQGA_Out
 	override void Work()
 	{
 		since++;
-		frame = min(since / 2, 3);
 		angle += 9;
 		if (phase == PH_OPEN)
 		{
@@ -83,12 +85,11 @@ class RSQGA_SwarmOut : RSQGA_Out
 			if (since >= HUNT) { GoHunt(); Go(PH_HOME); A_StartSound("rsqga/mites", CHAN_VOICE); }
 			return;
 		}
-		frame = 3;
 		int living = 0;
 		for (int i = 0; i < brood.Size(); i++) if (brood[i]) living++;
 		if (living == 0 || since > 60) BurnAway();
 	}
-	States { Spawn: QGAB A -1; Stop; Frames: QGAB ABCDE 0; Stop; }
+	States { Spawn: QGAB A -1; Stop; Frames: QGAB A 0; Stop; }
 }
 
 // a razor mite: it flies itself, touching nothing but what it bites
@@ -101,7 +102,7 @@ class RSQGA_Mite : Actor
 	bool looksHot;
 	Actor prey;
 	Default { Radius 3; Height 4; +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +BRIGHT +INTERPOLATEANGLES; Obituary "%o was cut to ribbons by %k's swarmers."; }
-	States { Spawn: QGAO A -1; Stop; }
+	States { Spawn: QGAO A -1; Stop; Frames: QGAO AB 0; Stop; }		// A the stinger, B the old razor mite (rsqga_swarm_look)
 	void Pop()
 	{
 		if (prey && prey.health > 0) prey.DamageMobj(self, target, DIVE, 'Explosive', DMG_THRUSTLESS, angle);
@@ -114,9 +115,9 @@ class RSQGA_Mite : Actor
 		Super.Tick();
 		if (bDestroyed || IsFrozen()) return;
 		if (!ball || ball.bDestroyed || ball.spent || GetAge() > 420) { Pop(); return; }
-		roll += 47;
+		roll += frame == 1 ? 47 : 14;
 		bool volt = level.maptime < chargedTill;
-		if (volt != looksHot) { looksHot = volt; RSQGA_Looks.Wear(self, 0, "T", volt ? "V0" : ""); }
+		if (volt != looksHot) { looksHot = volt; RSQGA_Looks.Wear(self, 0, frame == 1 ? "O" : "T-T", volt ? "V0" : ""); }
 		if (volt && ((level.maptime + no) & 3) == 0) A_SpawnParticle(0xBFE8FF, SPF_FULLBRIGHT, 5, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, -1, -0.4);
 		bool last = ball.phase != RSQGA_SwarmOut.PH_OPEN;
 		if (!last && ball.Led())

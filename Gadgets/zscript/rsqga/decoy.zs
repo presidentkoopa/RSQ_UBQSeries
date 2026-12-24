@@ -24,7 +24,7 @@ class RSQGA_DecoyOut : RSQGA_Out
 		BounceType "Doom"; BounceFactor 0.4; WallBounceFactor 0.4; BounceSound "rsqga/clank";
 	}
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Decoy"; }
-	override String Skins() { return "D-"; }
+	override String Skins() { return "D--D"; }
 	override bool Green() { return true; }
 	override int Kept() { return left; }
 	override void Begin(int had) { left = had > 0 ? min(had, WHOLE) : WHOLE; }

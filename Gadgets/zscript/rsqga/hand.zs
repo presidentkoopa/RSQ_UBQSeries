@@ -3,12 +3,14 @@
 //                   further off: a ghost of it stands where the hand points, green where there is room, red where there is not. A mine goes on a wall or a
 //                   ceiling as well: press it there, or point there.
 //   THROW IT        any of them but the red remote: swing and let go (throw.zs, the series' ONE STANDARD THROW).
-//   SET IT OFF      alt fire: the mines blow, the decoy blows, you jump to the pad, your sentries go into overdrive, your shield flies. With none left in the
+//   SET IT OFF      alt fire: every mine blows, the decoy blows, the car blows, you jump to the pad, your sentries go into overdrive, your shield flies. With none left in the
 //                   hand and one still out, the trigger does it too. The pads: a short pull (under TAP_TICS tics) with a still hand jumps as well.
 //   TAKE IT BACK    a grip closed on one that stands: it is in THAT hand, with what is left in it, to throw or put down again (owner: "into the hand for re
 //                   throw or reuse if it has charge or ammo left, sure, but bringing it to the body / ammo pouch puts it back into the wheel"). At the
 //                   pouch it goes back on the wheel: bring it there with the grip still closed, or close the grip there on any gadget you hold.
 //   HIT IT          a fist (or whatever is in it) at SMACK_MPS or more: a sentry goes into overdrive, a shield's wall flies off the way it faces.
+//   THE OTHER HAND  brought to what you hold: it pulls the wall charge's ring or a second pad off the pair (its grip shut, and drawn away), lifts the
+//                   emergency button's cage and comes down on the button, and on the car's remote it drives (OTHER HAND, below).
 //   A SENTRY HEAD   touch it to a standing sentry, or pull the trigger near one.
 //   THE BALL        while it is open, the hand that holds the swarmers points and the mites go there.
 //
@@ -41,13 +43,32 @@ class RSQGA_Handler : EventHandler
 	void Known(RSQGA_Out o) { if (o.id == 0) o.id = ++serials; if (outs.Find(o) >= outs.Size()) outs.Push(o); }
 	RSQGA_Out OutNo(int id) { for (int i = 0; i < outs.Size(); i++) { let o = outs[i]; if (o && !o.bDestroyed && !o.spent && o.id == id) return o; } return null; }
 
+	// ---- the turrets' cards (turret.zs): every class of RSQGA_Turret there is, by its number, found once
+	private transient Array<RSQGA_Turret> cards;
+	RSQGA_Turret TurretCard(int n)
+	{
+		if (cards.Size() == 0) for (int i = 0; i < AllClasses.Size(); i++)
+		{
+			class<RSQGA_Turret> c = (class<RSQGA_Turret>)(AllClasses[i]);
+			if (c && c != "RSQGA_Turret") cards.Push(RSQGA_Turret(new(c)));
+		}
+		for (int i = 0; i < cards.Size(); i++) if (cards[i] && cards[i].No() == n) return cards[i];
+		return n == 0 ? null : TurretCard(0);
+	}
+	// the first sentry he carries, for a head put on a bare floor
+	static RSQGA_SentryTool Carried(PlayerPawn pmo)
+	{
+		for (Inventory i = pmo.Inv; i; i = i.Inv) { let t = RSQGA_SentryTool(i); if (t && t.Count() > 0) return t; }
+		return null;
+	}
+
 	static RSQGA_Handler Get() { return RSQGA_Handler(RSQGA_CvKeep.Handler("RSQGA_Handler")); }
 	static clearscope bool Friend(Actor a) { return a && (a.player || a.bFRIENDLY || a is "RSQGA_SentryOut"); }
 	static bool Flag(Name n) { let c = RSQGA_CvKeep.Find(n); return c && c.GetBool(); }
 	// FRIENDLY FIRE (owner 2026-12-23: "enable friendly fire, problem solved."; how far: "Sentry and marine only"). A player's own shot hits and hurts
 	// his sentry and his marine; his shots still pass his shield's wall. A blow that one of our own things struck in his name (the sentry's bullet, the
 	// mine's blast, a mite, the burning, the marine's round, the missile) is not "his own shot": those spare friends as before.
-	static clearscope bool Ours(Actor a) { return a && (a is "RSQGA_Out" || a is "RSQGA_Boom" || a is "RSQGA_Mite" || a is "RSQGA_Burn" || a is "RSQGA_Companion" || a is "RSQGA_Rocket" || a is "RSQGA_ShieldPost"); }
+	static clearscope bool Ours(Actor a) { return a && (a is "RSQGA_Out" || a is "RSQGA_Boom" || a is "RSQGA_Mite" || a is "RSQGA_Burn" || a is "RSQGA_Companion" || a is "RSQGA_Rocket" || a is "RSQGA_RingFlame" || a is "RSQGA_ShieldPost"); }
 	// A SHOT ASKED OF TRUE BULLETS' ONE HOME, RSQ Ballistics (its service "truebullet", by name, nothing linked): true, a round is on its way and
 	// the hit is that mod's to make; false, there is no such mod or its True Bullets is Off, and the asker makes the hit himself.
 	static bool TrueBullet(Actor by, Actor owner, Vector3 at, double yaw, double pit, int dmg)
@@ -258,7 +279,7 @@ class RSQGA_Handler : EventHandler
 		if (level.totaltime <= level.maptime + 1) Equip(n);
 	}
 
-	static const String STARTERS[] = { "RSQGA_SentryGun", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_Mine", "RSQGA_Swarmers", "RSQGA_Beacon" };
+	static const String STARTERS[] = { "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_SentryLight", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner", "RSQGA_Beacon" };
 	// an arcade route (RSQ Arcade Systems, asked by name): its break room sells the gadgets, so nothing is given there (2026-12-23)
 	static bool OnRoute()
 	{
@@ -348,6 +369,11 @@ class RSQGA_Handler : EventHandler
 		if (e.Name == "rsqga_smack") { Smack(pmo, h, e.Args[1]); return; }
 		let w = InHand(players[n], h);
 		if (!w) return;
+		// OTHER HAND: what the hand that does not hold it did to it
+		if (e.Name == "rsqga_pull") { if (w.PullsApart()) { w.Pulled(pmo, h); if (n == consoleplayer && w is "RSQGA_Teleporter") Loose(pmo, 1 - h); } return; }
+		if (e.Name == "rsqga_open") { w.Opened(pmo, e.Args[1] != 0); RSQGA_Buzzer.Start(pmo, 1 - h, 0.4, 3); return; }
+		if (e.Name == "rsqga_both") { w.Both(pmo, e.Args[1] != 0); return; }
+		if (e.Name == "rsqga_up") { w.Up(pmo, e.Args[1] != 0); return; }
 		if (e.Name == "rsqga_set") Put(pmo, w, n, h, e.Args[1] / 100.0, false, e.Args[2]);
 		else if (e.Name == "rsqga_throw") Put(pmo, w, n, h, 0, true);
 		else if (e.Name == "rsqga_act") { w.StillOut(); w.Act(pmo); }
@@ -392,20 +418,24 @@ class RSQGA_Handler : EventHandler
 		// A HEAD ON A BARE FLOOR: on the tripod of a sentry you carry (its own head comes to you), or on one of its own
 		let s = RSQGA_SentryOut(a);
 		int k = w.HeadKind();
+		let st = RSQGA_SentryTool(w);
+		if (s && st) s.turretNo = st.TurretNo();
+		RSQGA_SentryTool g = null;
 		if (s && k >= 0)
 		{
 			s.kind = k;
-			let g = RSQGA_Tool(pmo.FindInventory("RSQGA_SentryGun"));
-			if (g && g.Count() > 0)
+			g = Carried(pmo);
+			if (g)
 			{
-				// the tripod is the carried sentry's: it keeps the health and the kills that sentry had; the head it wore comes to you with the rounds left in
+				// the legs are the carried sentry's: it keeps the health and the kills that sentry had; the head it wore comes to you with the rounds left in
 				// it, or lies at your feet when you can carry no more of that head
-				int gh = g.Pull(), full = RSQGA_SentryOut.MAG[k];
-				int hp = gh > 0 ? gh & 255 : 250, gk = RSQGA_SentryOut.KeptHead(gh), gs = gh > 0 ? RSQGA_SentryOut.KeptShots(gh) : RSQGA_SentryOut.MAG[0];
+				s.turretNo = g.TurretNo();
+				int gh = g.Pull();
+				int hp = gh > 0 ? gh & 255 : 255, gk = RSQGA_SentryOut.KeptHead(gh), gs = gh > 0 ? RSQGA_SentryOut.KeptShots(gh) : s.Mag(0);
 				class<RSQGA_Tool> hc = RSQGA_Head.Of(gk);
-				had = RSQGA_SentryOut.Pack(hp, k, had > 0 ? RSQGA_SentryOut.KeptShots(had) : full, RSQGA_SentryOut.KeptKills(gh));
+				had = RSQGA_SentryOut.Pack(hp, k, had > 0 ? min(RSQGA_SentryOut.KeptShots(had), s.Mag(k)) : s.Mag(k), RSQGA_SentryOut.KeptKills(gh));
 				g.Spend();
-				if (!Give(pmo, hc, RSQGA_SentryOut.Pack(250, gk, gs, 0))) Actor.Spawn(hc, pmo.pos, ALLOW_REPLACE);
+				if (!Give(pmo, hc, RSQGA_SentryOut.Pack(255, gk, gs, 0))) Actor.Spawn(hc, pmo.pos, ALLOW_REPLACE);
 			}
 			else s.loaner = true;
 		}
@@ -416,7 +446,13 @@ class RSQGA_Handler : EventHandler
 		w.PutOut(a);
 		RSQGA_Buzzer.Start(pmo, h, 0.5, 5);
 		Tidy(pmo, w);
-		if (s) { let g = RSQGA_Tool(pmo.FindInventory("RSQGA_SentryGun")); if (g && g != w) Tidy(pmo, g); }
+		if (g && g != w) Tidy(pmo, g);
+		// set down on the car's roof: it stays there
+		if (!thrown && !(a is "RSQGA_CarOut")) for (int i = 0; i < outs.Size(); i++)
+		{
+			let c2 = RSQGA_CarOut(outs[i]);
+			if (c2 && !c2.spent && a.Distance2D(c2) < 20 && abs(a.pos.z - c2.pos.z) < 24) { c2.Load(a); break; }
+		}
 	}
 
 	// a head onto a standing sentry; what was on it comes back, into the same hand when it is the gun hand
@@ -425,12 +461,12 @@ class RSQGA_Handler : EventHandler
 		let s = RSQGA_SentryOut(OutNo(serial));
 		int k = w.HeadKind();
 		if (!s || k < 0 || w.Count() <= 0 || !s.Standing() || pmo.Distance2D(s) > NEARBY + 100) return;
-		if (k == s.kind && s.shots * 2 > RSQGA_SentryOut.MAG[k]) return;		// (the same head again is a fresh magazine: once half of it is gone)
+		if (k == s.kind && s.shots * 2 > s.Mag(k)) return;		// (the same head again is a fresh magazine: once half of it is gone)
 		class<RSQGA_Tool> back = RSQGA_Head.Of(s.kind);
 		bool good = s.shots > 0 && k != s.kind && !s.driven;
-		if (good && !Give(pmo, back, RSQGA_SentryOut.Pack(250, s.kind, s.shots, 0))) { pmo.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.8); return; }
+		if (good && !Give(pmo, back, RSQGA_SentryOut.Pack(255, s.kind, s.shots, 0))) { pmo.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.8); return; }
 		int had = w.Pull();
-		s.Swap(k, had > 0 ? RSQGA_SentryOut.KeptShots(had) : RSQGA_SentryOut.MAG[k]);
+		s.Swap(k, had > 0 ? min(RSQGA_SentryOut.KeptShots(had), s.Mag(k)) : s.Mag(k));
 		w.Spend();
 		RSQGA_Buzzer.Start(pmo, h, 0.9, 7);
 		bool spent = w.Count() <= 0;
@@ -472,7 +508,7 @@ class RSQGA_Handler : EventHandler
 		for (int h = 0; h < 2; h++)
 		{
 			if (!GripKey(h ? 'rsqdg_keys_off' : 'rsqdg_keys_main', h ? "443 436" : "446", e.KeyScan)) continue;
-			bool use = outs.Size() > 0 || (h ? p.OffhandWeapon : p.ReadyWeapon) is "RSQGA_Tool";
+			bool use = outs.Size() > 0 || p.OffhandWeapon is "RSQGA_Tool" || p.ReadyWeapon is "RSQGA_Tool";		// (the free hand works on what the other holds)
 			if (d ? use : sentDown[h]) { sentDown[h] = d; EventHandler.SendNetworkEvent("rsqga_grip", h, d); }
 		}
 		return false;
@@ -486,21 +522,30 @@ class RSQGA_Handler : EventHandler
 	// then, and not at the first sight of the thing in a fight (the engine loads a picture when it is first drawn, and before a map only with its own
 	// Precache setting on and only for what stands in the map: src/rendering/hwrenderer/hw_precache.cpp:151-177, :269). Looked for once a second, so a
 	// tool just picked up follows. A new map and a loaded game start again (the engine drops what the map before did not use).
-	static const String SKINS[] = { "case", "sentry", "sentry_missile", "sentry_flame", "sentry_shock", "disc", "remote", "shield", "mine", "pad", "swarmer", "mite", "beacon", "companion_rifle", "companion_slayer", "companion_doomguy" };
+	static const String SKINS[] = { "fg_sentry_cannon", "fg_sentry_gatling", "fg_sentry_light", "sentry", "sentry_missile", "sentry_flame", "sentry_shock", "fg_decoy", "fg_stick", "fg_shield", "fg_mine_charge", "fg_mine_arms", "fg_mine_trip", "fg_mine_ball", "fg_pad", "fg_alarm", "fg_stinger", "fg_burner", "fg_car", "fg_handset", "fg_scanner", "fg_beacon", "companion_rifle", "companion_slayer", "companion_doomguy" };
 	private transient ui int skinsDone, skinsWant, skinsLookAt;
 	private ui int SkinBits(Name n)
 	{
-		if (n == 'RSQGA_SentryGun' || n == 'RSQGA_HeadGun') return 0x3;
-		if (n == 'RSQGA_HeadMissile') return 0x7;
-		if (n == 'RSQGA_HeadFlame') return 0xB;
-		if (n == 'RSQGA_HeadShock') return 0x13;
-		if (n == 'RSQGA_Decoy') return 0x60;
-		if (n == 'RSQGA_Shield') return 0x80;
-		if (n == 'RSQGA_Mine') return 0x100;
-		if (n == 'RSQGA_Teleporter') return 0x240;
-		if (n == 'RSQGA_Emergency') return 0x40;
-		if (n == 'RSQGA_Swarmers') return 0xC00;
-		if (n == 'RSQGA_Beacon') return 0xF000;
+		if (n == 'RSQGA_SentryGun') return 0x1;
+		if (n == 'RSQGA_SentryHeavy') return 0x2;
+		if (n == 'RSQGA_SentryLight') return 0x4;
+		if (n == 'RSQGA_HeadGun') return 0x8;
+		if (n == 'RSQGA_HeadMissile') return 0x18;
+		if (n == 'RSQGA_HeadFlame') return 0x28;
+		if (n == 'RSQGA_HeadShock') return 0x48;
+		if (n == 'RSQGA_Decoy') return 0x180;
+		if (n == 'RSQGA_Mine') return 0x500;
+		if (n == 'RSQGA_MineArms') return 0x900;
+		if (n == 'RSQGA_MineTrip') return 0x1100;
+		if (n == 'RSQGA_MineBall') return 0x2100;
+		if (n == 'RSQGA_Teleporter') return 0x4100;
+		if (n == 'RSQGA_Shield') return 0x200;
+		if (n == 'RSQGA_Emergency') return 0x8000;
+		if (n == 'RSQGA_Swarmers') return 0x10000;
+		if (n == 'RSQGA_Burner') return 0x20000;
+		if (n == 'RSQGA_Car') return 0xC0000;
+		if (n == 'RSQGA_Scanner') return 0x100000;
+		if (n == 'RSQGA_Beacon') return 0x1E00000;
 		return 0;
 	}
 	override void RenderOverlay(RenderEvent e)
@@ -578,6 +623,7 @@ class RSQGA_Handler : EventHandler
 		let p = pmo.player;
 		if (!p) return;
 		int btn = p.cmd.buttons;
+		for (int h = 0; h < 2; h++) OtherHand(pmo, h);
 		for (int h = 0; h < 2; h++)
 		{
 			let w = pmo.health > 0 ? InHand(p, h) : null;
@@ -588,6 +634,7 @@ class RSQGA_Handler : EventHandler
 			if (vr)
 			{
 				Smacks(pmo, h);
+				if (looseAt[h]) grip = false;		// (this hand has a pad of the other's: Loose)
 				if (grip) { let o = AtHand(pmo, h); if (o) { fromGrab[h] = true; Send("rsqga_grab", h, o.id); Wait(h); continue; } }
 			}
 			bool trig = (btn & (h == 0 ? BT_ATTACK : BT_OFFHANDATTACK)) != 0, alt = (btn & (h == 0 ? BT_ALTATTACK : BT_OFFHANDALTATTACK)) != 0;
@@ -614,7 +661,7 @@ class RSQGA_Handler : EventHandler
 			if (ball && ball.phase == RSQGA_SwarmOut.PH_OPEN && level.maptime % 5 == h) Point(pmo, h);
 			// (a grip can BE alt fire: the Quest's own bindings give the gun hand's grip to it. A grip that has one of them in reach, or is at the pouch,
 			// takes it back and sets nothing off)
-			if (altPress && !(vr && (AtHand(pmo, h) || RSQGA_Geo.AtPouch(pmo, h)))) { Hide(h); Send("rsqga_act", h); Wait(h); continue; }
+			if (altPress && !(vr && shut[h] && w.BothHands()) && !(vr && (AtHand(pmo, h) || RSQGA_Geo.AtPouch(pmo, h)))) { Hide(h); Send("rsqga_act", h); Wait(h); continue; }
 
 			// THE SECOND PAD: the trigger is both "take me there" and "put the other one out": told apart by how long it is held, and by a swing
 			bool tap = w.TapActs();
@@ -651,6 +698,88 @@ class RSQGA_Handler : EventHandler
 		}
 	}
 	private void Wait(int h) { waitTill[h] = level.maptime + 6; }
+
+	// ---- OTHER HAND (owner 2026-12-24: "reforge them with posed hands ... and make them interactable more") -------------------------------------------------
+	// h holds a gadget; what does the hand that does not hold it do about it? Told by where the two are, and by that hand's grip:
+	//   PULL   its grip closed within NEAR_IT of the thing, then drawn PULLED_OFF further: the wall charge's ring is out; or a pad comes off the pair and that hand has
+	//          it till its grip opens (Loose)
+	//   OPEN   brought within NEAR_IT, no grip needed: the emergency button's cage goes up. Drawn off and brought down on it again: the button
+	//   BOTH   there, and staying there: the car's remote is in both hands, and drives
+	//   UP     the holding hand itself, brought up before the eyes: the scanner looks
+	const NEAR_IT = 8.5;			// a quarter of a metre, hand to hand
+	const NEAR_REMOTE = 13.0;		// ... the remote is a wide one
+	const PULLED_OFF = 5.0;
+	private transient bool gripWas[2], pulling[2], bothOn[2], upOn[2], offIt[2];
+	private transient double pullFrom[2];
+	private transient RSQGA_Tool otherOf[2];
+	private transient Actor looseAt[2];			// a pad in this hand, off the other's pair
+	private void OtherHand(PlayerPawn pmo, int h)
+	{
+		let p = pmo.player;
+		let w = pmo.health > 0 ? InHand(p, h) : null;
+		int o = 1 - h;
+		bool vr = RSQGA_Geo.InVR(pmo), g = shut[o], closed = g && !gripWas[o];
+		gripWas[o] = g;
+		Carry(pmo, o);
+		if (w != otherOf[h]) { otherOf[h] = w; pulling[h] = false; bothOn[h] = false; upOn[h] = false; offIt[h] = false; }
+		if (!w) return;
+		if (!vr)
+		{
+			// a flat screen has no second hand: the remote drives as soon as the car stands
+			if (w.BothHands() != bothOn[h]) { bothOn[h] = !bothOn[h]; Send("rsqga_both", h, bothOn[h]); }
+			return;
+		}
+		Vector3 mine = RSQGA_Geo.Pos(pmo, h);
+		double off = level.Vec3Diff(mine, RSQGA_Geo.Pos(pmo, o)).Length();
+		if (w.PullsApart() && !looseAt[o])
+		{
+			if (closed && off < NEAR_IT) { pulling[h] = true; pullFrom[h] = off; RSQGA_Buzzer.Start(pmo, o, 0.3, 2); }
+			if (!g) pulling[h] = false;
+			if (pulling[h] && off > pullFrom[h] + PULLED_OFF) { pulling[h] = false; Send("rsqga_pull", h); }
+		}
+		else pulling[h] = false;
+		if (w.Opens()) { offIt[h] = false; if (off < NEAR_IT) Send("rsqga_open", h, 1); }
+		else if (w.Smacked())
+		{
+			if (off > NEAR_IT + 3) offIt[h] = true;
+			if (off > 40) { offIt[h] = false; Send("rsqga_open", h, 0); }			// the hand has gone away: the cage falls shut
+			else if (offIt[h] && off < NEAR_IT - 1.5) { offIt[h] = false; Send("rsqga_act", h); RSQGA_Buzzer.Start(pmo, o, 1.0, 6); }
+		}
+		bool b = w.BothHands() && off < NEAR_REMOTE + (bothOn[h] ? 5 : 0);
+		if (b != bothOn[h]) { bothOn[h] = b; Send("rsqga_both", h, b); if (b) { RSQGA_Buzzer.Start(pmo, 0, 0.4, 4); RSQGA_Buzzer.Start(pmo, 1, 0.4, 4); } }
+		if (w.HeldUp())
+		{
+			// before the eyes: no lower than 45 cm under them, and no nearer his feet than his face
+			double under = (pmo.player.viewz - mine.z) * RSQGA_Throw.Ps(pmo) / RSQGA_Throw.Vu();
+			bool u = under < (upOn[h] ? 0.52 : 0.45);
+			if (u != upOn[h]) { upOn[h] = u; Send("rsqga_up", h, u); }
+		}
+	}
+	// THE SECOND PAD, off the pair: in the other hand while its grip is shut; the grip opened, it is thrown or it drops there (as from the hand that holds the pair)
+	private void Loose(PlayerPawn pmo, int o)
+	{
+		if (looseAt[o]) return;
+		looseAt[o] = Actor.Spawn("RSQGA_LoosePad", RSQGA_Geo.Pos(pmo, o), NO_REPLACE);
+		RSQGA_Throw.Forget(pmo, o);
+		pmo.A_StartSound("rsqga/clank", CHAN_AUTO, CHANF_OVERLAP, 0.7);
+		RSQGA_Buzzer.Start(pmo, o, 0.7, 5);
+	}
+	private void Carry(PlayerPawn pmo, int o)
+	{
+		let a = looseAt[o];
+		if (!a) return;
+		Vector3 at = RSQGA_Geo.Pos(pmo, o);
+		double yaw, pit;
+		[yaw, pit] = RSQGA_Geo.Aim(pmo, o);
+		a.SetOrigin(at + (cos(yaw) * 5, sin(yaw) * 5, -2), true); a.angle = yaw;
+		let w = RSQGA_Teleporter(InHand(pmo.player, 1 - o));
+		if (!w || w.Count() < 1 || pmo.health <= 0) { a.Destroy(); return; }			// (the pair went away: this one is still of it)
+		if (shut[o]) return;
+		a.Destroy();
+		double ms; Vector3 v; bool ahead, fresh;
+		[ms, v, ahead, fresh] = RSQGA_Throw.Read(pmo, o);
+		SendThrow(pmo, w, 1 - o, ms < RSQGA_Throw.LOB_MPS ? 0.0 : ms, v, o);
+	}
 	// a monster, or a place two metres off or more: a hand hanging at your side points at nothing
 	private void Point(PlayerPawn pmo, int h)
 	{
@@ -673,11 +802,11 @@ class RSQGA_Handler : EventHandler
 		{
 			let s = RSQGA_SentryOut(outs[i]);
 			if (!s || !s.Standing()) continue;
-			double d = level.Vec3Diff(at, s.pos + (0, 0, RSQGA_SentryOut.PIVOT)).Length();
+			double d = level.Vec3Diff(at, s.pos + (0, 0, s.PivotUp())).Length();
 			if (d < best) { best = d; who = s; }
 		}
 		if (!who || best > TOUCH + 5) touched[h] = false;
-		if (!who || (who.kind == w.HeadKind() && who.shots * 2 > RSQGA_SentryOut.MAG[who.kind])) return false;
+		if (!who || (who.kind == w.HeadKind() && who.shots * 2 > who.Mag(who.kind))) return false;
 		if (!(press || (best < TOUCH && !touched[h] && RSQGA_Geo.InVR(pmo)))) return false;
 		touched[h] = true;
 		Hide(h);
@@ -765,21 +894,24 @@ class RSQGA_Handler : EventHandler
 		tapUp[h] = false;
 		SendThrow(pmo, w, h, ms, v);
 	}
-	private void SendThrow(PlayerPawn pmo, RSQGA_Tool w, int h, double ms, Vector3 v)
+	private void SendThrow(PlayerPawn pmo, RSQGA_Tool w, int h, double ms, Vector3 v, int from = -1)
 	{
-		Vector3 at = RSQGA_Geo.Pos(pmo, h), tv;
+		bool offPair = from >= 0;
+		if (!offPair) from = h;
+		Vector3 at = RSQGA_Geo.Pos(pmo, from), tv;
 		if (ms > 0)
 		{
 			// THE BALL RULE, a little over a real throw
 			double lm = min(RSQGA_Throw.BALL_CAP, RSQGA_Throw.BallMps(pmo, ms, 0.7, RSQGA_Throw.FALL_GRAVITY) * 1.3);
-			tv = RSQGA_Throw.LaunchVel(pmo, RSQGA_Throw.Line(pmo, h, v), lm, true, RSQGA_Throw.BALL_MAX_UP);
+			tv = RSQGA_Throw.LaunchVel(pmo, RSQGA_Throw.Line(pmo, from, v), lm, true, RSQGA_Throw.BALL_MAX_UP);
 			tv = RSQGA_Throw.Assist(pmo, tv, at, RSQGA_Throw.FALL_GRAVITY);
 		}
+		else if (offPair) tv = pmo.vel + (0, 0, -1);			// let go with a still hand: it drops where that hand is
 		else
 		{
 			// the ball let go with a still hand (or on a flat screen): a toss the way you point
 			double yaw, pit;
-			[yaw, pit] = RSQGA_Geo.Aim(pmo, h);
+			[yaw, pit] = RSQGA_Geo.Aim(pmo, from);
 			tv = (cos(pit) * cos(yaw) * 13, cos(pit) * sin(yaw) * 13, -sin(pit) * 13 + 3) + pmo.vel;
 		}
 		Send("rsqga_at", int(at.x * 8), int(at.y * 8), int(at.z * 8));
@@ -793,4 +925,11 @@ class RSQGA_Gate : Thinker
 {
 	bool opens;
 	override void Tick() { RSQGA_Handler.Open(opens); }
+}
+
+// the pad in the other hand, on its own player's machine only
+class RSQGA_LoosePad : Actor
+{
+	Default { Scale 0.62; +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +INTERPOLATEANGLES }
+	States { Spawn: QGAP A -1; Stop; }
 }

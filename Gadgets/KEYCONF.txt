@@ -1,13 +1,21 @@
 // RSQ Gadgets: slot 0 (Weapon.SlotNumber is ignored once a player class lists its own slots, as Brutal Doom's does: Grenade/KEYCONF.txt says why)
 addslotdefault 0 RSQGA_SentryGun
+addslotdefault 0 RSQGA_SentryHeavy
+addslotdefault 0 RSQGA_SentryLight
 addslotdefault 0 RSQGA_HeadGun
 addslotdefault 0 RSQGA_HeadMissile
 addslotdefault 0 RSQGA_HeadFlame
 addslotdefault 0 RSQGA_HeadShock
 addslotdefault 0 RSQGA_Decoy
 addslotdefault 0 RSQGA_Shield
+addslotdefault 0 RSQGA_Burner
 addslotdefault 0 RSQGA_Teleporter
 addslotdefault 0 RSQGA_Emergency
 addslotdefault 0 RSQGA_Mine
+addslotdefault 0 RSQGA_MineArms
+addslotdefault 0 RSQGA_MineTrip
+addslotdefault 0 RSQGA_MineBall
 addslotdefault 0 RSQGA_Swarmers
+addslotdefault 0 RSQGA_Car
+addslotdefault 0 RSQGA_Scanner
 addslotdefault 0 RSQGA_Beacon

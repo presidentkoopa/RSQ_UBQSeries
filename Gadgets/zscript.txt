@@ -12,7 +12,9 @@ version "4.14"
 #include "zscript/rsqga/weapon.zs"      // the tools in the hand
 #include "zscript/rsqga/hand.zs"        // the handling, the gate, the pockets
 #include "zscript/rsqga/out.zs"         // what stands in the world: the shared part, the ghost, the blast
-#include "zscript/rsqga/sentry.zs"      // the sentry gun and its four heads
+#include "zscript/rsqga/forged.zs"      // GENERATED: what the forge measured on the turrets (tools/forge_in.py)
+#include "zscript/rsqga/turret.zs"      // what a turret is, its sections and its figures: a later one is a class here
+#include "zscript/rsqga/sentry.zs"      // the sentries, and the heads that snap on
 #include "zscript/rsqga/decoy.zs"
 #include "zscript/rsqga/holo_avatar.zs"  // GENERATED: RSQ Avatar\'s limb maths and measures (tools/holo.py)
 #include "zscript/rsqga/holo.zs"         // the hologram: you, live, in RSQ Avatar\'s body
@@ -20,5 +22,8 @@ version "4.14"
 #include "zscript/rsqga/shield.zs"
 #include "zscript/rsqga/mine.zs"
 #include "zscript/rsqga/swarm.zs"
+#include "zscript/rsqga/burner.zs"      // the ring of fire
+#include "zscript/rsqga/car.zs"         // the car bomb and its remote
+#include "zscript/rsqga/scanner.zs"     // the motion scanner
 #include "zscript/rsqga/drops.zs"       // the drops, and RSQGA_Service
 #include "zscript/rsqga/companion.zs"   // the Beacon and its marine

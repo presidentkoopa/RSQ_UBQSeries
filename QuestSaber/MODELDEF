@@ -7519,6 +7519,64 @@ Model UBQS_SaberOff
 	FrameIndex UBHH E 7 4
 }
 
+// the same in RSQ Avatar's hands (2026-12-24: the hilt is forged; Gadgets/tools/forge/others.py), a frame a blade size
+Model UBQS_Saber
+{
+	Path "models/ubqs"
+	Model 0 "ubqs_hilthand_sl.md3"
+	Path "models/rsqav"
+	Skin 0 "rsqav.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	FrameIndex UBHS A 0 0
+	FrameIndex UBHS B 0 1
+	FrameIndex UBHS C 0 2
+	FrameIndex UBHS D 0 3
+	FrameIndex UBHS E 0 4
+}
+Model UBQS_Saber
+{
+	Path "models/ubqs"
+	Model 0 "ubqs_hilthand_dg.md3"
+	Path "models/rsqavdg"
+	Skin 0 "doomguy.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	FrameIndex UBHD A 0 0
+	FrameIndex UBHD B 0 1
+	FrameIndex UBHD C 0 2
+	FrameIndex UBHD D 0 3
+	FrameIndex UBHD E 0 4
+}
+Model UBQS_SaberOff
+{
+	Path "models/ubqs"
+	Model 0 "ubqs_hilthand_sl.md3"
+	Path "models/rsqav"
+	Skin 0 "rsqav.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	FrameIndex UBHS A 0 0
+	FrameIndex UBHS B 0 1
+	FrameIndex UBHS C 0 2
+	FrameIndex UBHS D 0 3
+	FrameIndex UBHS E 0 4
+}
+Model UBQS_SaberOff
+{
+	Path "models/ubqs"
+	Model 0 "ubqs_hilthand_dg.md3"
+	Path "models/rsqavdg"
+	Skin 0 "doomguy.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	FrameIndex UBHD A 0 0
+	FrameIndex UBHD B 0 1
+	FrameIndex UBHD C 0 2
+	FrameIndex UBHD D 0 3
+	FrameIndex UBHD E 0 4
+}
+
 Model UBQS_WorldSaber
 {
 	Path "models/ubqs"

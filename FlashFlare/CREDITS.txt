@@ -68,3 +68,5 @@ The flare gun (models/rsqff/flaregun: body.obj, barrels.obj, flaregun.png, WPN-G
 iAmErmac's ZBloody Hell VR weapons pack's flare gun, as RSQ Blood Reloaded builds it (github.com/presidentkoopa/
 RSQ_Blood_Reloaded, pk3 0.2, its CREDITS.txt: "VR weapon meshes and their textures: iAmErmac's ZBloody Hell VR weapons
 pack"). Its flight numbers: Brutal Doom's Toss Grenade, by way of RSQ Grenade's Quick Grenade.
+
+The flashlight and the flare gun (2026-12-24): forged in RS_Forge2 (examples/gadgets), and RSQ Avatar's two hands closed on it (Gadgets/tools/forge/others.py). Drawn from the flashlight in one of the owner's mods and a signal pistol; it replaces iAmErmac's flare gun mesh.

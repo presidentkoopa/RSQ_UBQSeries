@@ -1,1 +1,1 @@
-GameInfo { AddEventHandlers = "GAT_Scene", "GAT_Keys" }
+GameInfo { AddEventHandlers = "GAT_Scene" }

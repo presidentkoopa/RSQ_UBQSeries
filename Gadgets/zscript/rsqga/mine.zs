@@ -1,7 +1,11 @@
-// RSQ Gadgets -- THE SPRING MINE (Mor'ladim's). 2026-12-24, THE REBUILD (owner: "Mines stick where pressed", "Thrown mines stick too"): press it to a
-// floor, a wall or a ceiling, or throw it and it stays on the first thing it hits, A MONSTER INCLUDED (a second, and the monster is the bomb). It lies
-// still a second, then its light goes red and it waits. A monster within reach and it jumps off its spring, away from what it is on, and goes off. A shot
-// at it, from anyone, sets it off; so does another mine's blast, a sentry's flame, and your alt fire (weapon.zs). A grip on it takes it back.
+// RSQ Gadgets -- THE MINES. 2026-12-24 there are four of them, each for something else (owner: "Since we can throw monsters, these can all have seperate
+// uses"), and they share this: pressed to a floor, a wall or a ceiling, or thrown, it stays on the first thing it hits, A MONSTER INCLUDED. A shot at it, from
+// anyone, sets it off; so does another mine's blast, a sentry's flame, and your alt fire (weapon.zs). A grip on it takes it back.
+//   RSQGA_MineOut       THE WALL CHARGE. It wakes in a second, or at once with its ring pulled; it goes when they pass. On a monster it goes in a second
+//   RSQGA_MineOutArms   THE CLAMP MINE. Its arms close on a monster, thrown at him or lying where he walks, and hold. It goes when you say so, when he dies,
+//                       and when he HITS SOMETHING HARD: throw him (any mod that can: RSQ Distance Grab does)
+//   RSQGA_MineOutTrip   THE LASER MINE. A beam off what it is on, 320 units at most, for 45 seconds ("the laser mine sheouldn't go forever")
+//   RSQGA_MineOutBall   THE HAZARD BALL. It rolls after them and goes off by itself
 class RSQGA_MineOut : RSQGA_Out
 {
 	const ARM = 40;
@@ -9,7 +13,7 @@ class RSQGA_MineOut : RSQGA_Out
 	const FUSE = 35;				// on a monster
 	const BLAST = 130;
 	const BLAST_REACH = 185.0;
-	int leap;
+	bool hot;						// the wall charge's ring was pulled: no waiting
 	int offAt;						// it has been set off: this tic of the map it goes
 	bool cooked;
 	bool stuck;						// on a wall or a ceiling
@@ -24,8 +28,9 @@ class RSQGA_MineOut : RSQGA_Out
 		Obituary "%o stepped on %k's spring mine.";
 	}
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Mine"; }
-	override String Skins() { return "III-"; }
-	override bool MayTake() { return leap == 0 && offAt == 0 && !rider; }
+	virtual int WakeTics() { return hot ? 1 : ARM; }
+	override String Skins() { return "4---4-"; }
+	override bool MayTake() { return offAt == 0 && !rider; }
 	override void Begin(int had) { away = (0, 0, 1); }
 	override void Flung() { A_SetSize(3, 3); Stick(); }
 	override void Landed() { flying = false; bShootable = true; A_StartSound("rsqga/arm", CHAN_BODY); }
@@ -44,6 +49,7 @@ class RSQGA_MineOut : RSQGA_Out
 		{
 			let m = tr.HitActor;
 			if (Hostile(m)) { Ride(m, tr.HitLocation); return true; }
+			if (m is "RSQGA_CarOut") return false;		// (the car looks for what falls on its roof: car.zs)
 			if (!RSQGA_Geo.Trace(self, pos, yaw, pit, l * 1.1 + 4, TRF_THRUACTORS, tr)) return false;
 		}
 		int on; Vector3 n;
@@ -59,7 +65,7 @@ class RSQGA_MineOut : RSQGA_Out
 		Mount(tr.HitLocation, on, n);
 		return true;
 	}
-	// onto a floor (0), a wall (1) or a ceiling (2): its spring points off it. The mesh lies along its own up, so its pitch is 90 less the way's height
+	// onto a floor (0), a wall (1) or a ceiling (2): its spring points off it. The mesh lies along its own up
 	void Mount(Vector3 at, int on, Vector3 n)
 	{
 		flying = false; age = 0; vel = (0, 0, 0); wasFlung = false; away = n; stuck = on > 0;
@@ -68,8 +74,9 @@ class RSQGA_MineOut : RSQGA_Out
 		else if (on == 2) { A_SetSize(6, 1); SetOrigin(at + (0, 0, -1.2), false); pitch = 180; }
 		else { A_SetSize(6, 6); SetOrigin(at, false); pitch = 0; }
 		Landed();
+		if (hot) A_StartSound("rsqga/ready", CHAN_VOICE);
 	}
-	void Ride(Actor m, Vector3 at)
+	virtual void Ride(Actor m, Vector3 at)
 	{
 		flying = false; age = 0; vel = (0, 0, 0); bNoGravity = true; rider = m;
 		Vector3 d = level.Vec3Diff(m.pos, at);
@@ -95,30 +102,45 @@ class RSQGA_MineOut : RSQGA_Out
 	}
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle) { if (!flying && damage > 0) SetOff(2); return 0; }
 
+	// it stays with the monster it is on
+	void Carried()
+	{
+		double a = rider.angle + rideYaw;
+		SetOrigin(rider.pos + (cos(a) * rideOut, sin(a) * rideOut, rideUp), true);
+		angle = a;
+	}
+	virtual void Riding()
+	{
+		if (age > FUSE) { rider = null; Bang(); return; }
+		Carried();
+		frame = (age & 7) < 4 ? 1 : 0;
+		if (age % 9 == 0) A_StartSound("rsqga/ping", CHAN_VOICE, 0, 0.8, ATTN_NORM, 1.0 + 0.02 * age);
+	}
+	virtual void Awake() { A_StartSound("rsqga/ready", CHAN_BODY); frame = 1; }
+	// what it waits for, asked every 8 tics
+	virtual void Watchful()
+	{
+		frame = (age & 31) < 24 ? 1 : 0;		// it blinks
+		if (!Nearest(NEAR)) return;
+		A_StartSound("rsqga/leap", CHAN_BODY);
+		SetOff(5); frame = 1;
+	}
+	virtual void EachTic() {}
+
 	override void Work()
 	{
+		if (offAt > 0 && level.maptime >= offAt) { Bang(); return; }
 		if (rider)
 		{
-			if (rider.bDestroyed || rider.health <= 0 || age > FUSE) { rider = null; Bang(); return; }
-			double a = rider.angle + rideYaw;
-			SetOrigin(rider.pos + (cos(a) * rideOut, sin(a) * rideOut, rideUp), true);
-			angle = a;
-			frame = (age & 7) < 4 ? 1 : 0;
-			if (age % 9 == 0) A_StartSound("rsqga/ping", CHAN_VOICE, 0, 0.8, ATTN_NORM, 1.0 + 0.02 * age);
+			if (rider.bDestroyed || rider.health <= 0) { rider = null; Bang(); return; }
+			Riding();
 			return;
 		}
-		if (offAt > 0 && level.maptime >= offAt) { Bang(); return; }
-		if (leap > 0)			// C-H: its dome is on the way up (one model; gadgets.py `mine`)
-		{
-			leap++;
-			frame = min(2 + leap / 2, 7);
-			if (leap >= 13) Bang();
-			return;
-		}
-		if (age == ARM) { A_StartSound("rsqga/ready", CHAN_BODY); frame = 1; }
+		if (age == WakeTics()) Awake();
+		if (age >= WakeTics()) { EachTic(); if (bDestroyed) return; }
 		if (((age + int(pos.x)) & 7) != 0) return;
 		// what it is on has moved from under it (a door): it falls
-		if (stuck)
+		if (stuck && !onCar)
 		{
 			FLineTraceData tr;
 			if (!RSQGA_Geo.Trace(self, pos + away * 2, VectorAngle(-away.x, -away.y), away.z < -0.5 ? -90 : 0, 8, TRF_THRUACTORS, tr))
@@ -127,11 +149,157 @@ class RSQGA_MineOut : RSQGA_Out
 				return;
 			}
 		}
-		if (age <= ARM) return;
-		frame = (age & 31) < 24 ? 1 : 0;		// it blinks
-		if (!Nearest(NEAR)) return;
-		leap = 1; frame = 2;
-		A_StartSound("rsqga/leap", CHAN_BODY);
+		if (age > WakeTics() && offAt == 0) Watchful();
 	}
-	States { Spawn: QGAM A -1; Stop; Frames: QGAM ABCDEFGH 0; Stop; }
+	States { Spawn: QGAM A -1; Stop; Frames: QGAM AB 0; Stop; }
+}
+
+class RSQGA_MineOutArms : RSQGA_MineOut
+{
+	const GRAB = 58.0;
+	double wasFast;					// how fast its monster went, a moment ago
+	Default { Obituary "%o was wearing %k's clamp mine."; }
+	override class<RSQGA_Tool> Tool() { return "RSQGA_MineArms"; }
+	override String Skins() { return "5-"; }
+	override void Ride(Actor m, Vector3 at)
+	{
+		Super.Ride(m, at);
+		wasFast = 0;
+		A_StartSound("rsqga/clank", CHAN_AUTO, CHANF_OVERLAP, 1.0, ATTN_NORM, 0.8);
+	}
+	// no clock: it holds on. He was flying and he has stopped: that was a wall, a floor or another of them
+	override void Riding()
+	{
+		double v = rider.vel.Length();
+		if (wasFast > 14 && v < wasFast * 0.45) { rider = null; cooked = true; Bang(); return; }
+		wasFast = max(v, wasFast * 0.8);
+		Carried();
+		frame = (age & 31) < 8 ? 1 : 0;
+		if (age % 70 == 0) A_StartSound("rsqga/ping", CHAN_VOICE, 0, 0.4, ATTN_IDLE);
+	}
+	override void Watchful()
+	{
+		frame = (age & 63) < 8 ? 1 : 0;
+		let m = Nearest(GRAB);
+		if (!m) return;
+		A_StartSound("rsqga/leap", CHAN_BODY);
+		stuck = false;
+		Ride(m, m.pos + (cos(m.AngleTo(self)) * m.radius * 0.8, sin(m.AngleTo(self)) * m.radius * 0.8, m.height * 0.6));
+	}
+	States { Spawn: QGM2 A -1; Stop; Frames: QGM2 AB 0; Stop; }
+}
+
+class RSQGA_MineOutTrip : RSQGA_MineOut
+{
+	const FAR = 320.0;				// nine metres
+	const LIFE = 45 * TICRATE;
+	int left;						// of its battery
+	Array<Actor> beam;
+	Default { Obituary "%o walked into %k's laser mine."; }
+	override class<RSQGA_Tool> Tool() { return "RSQGA_MineTrip"; }
+	override String Skins() { return "6-66"; }
+	override int Kept() { return left; }
+	override void Begin(int had) { Super.Begin(had); left = had > 0 ? min(had, LIFE) : LIFE; }
+	override void Awake() { Super.Awake(); A_StartSound("rsqga/beamon", CHAN_VOICE, 0, 0.5, ATTN_NORM, 1.5); A_StartSound("rsqga/beamhum", CHAN_6, CHANF_LOOPING, 0.35, ATTN_STATIC, 1.6); }
+	override void Watchful() {}
+	override void EachTic()
+	{
+		if (left <= 0 || offAt > 0) return;
+		if (--left <= 0)
+		{
+			// the battery is flat: it lies there, and a shot or the detonator still sets it off
+			Dark(); frame = 0;
+			A_StopSound(CHAN_6); A_StartSound("rsqga/beamoff", CHAN_VOICE, 0, 0.5, ATTN_NORM, 1.5);
+			return;
+		}
+		if ((age & 1) != 0) return;
+		FLineTraceData tr;
+		double yaw = VectorAngle(away.x, away.y), pit = away.z > 0.5 ? -90 : away.z < -0.5 ? 90 : 0;
+		Vector3 at = pos + away * 5;
+		bool hit = RSQGA_Geo.Trace(self, at, yaw, pit, FAR, 0, tr);
+		if (hit && tr.HitType == TRACE_HitActor && Hostile(tr.HitActor))
+		{
+			A_StartSound("rsqga/leap", CHAN_BODY);
+			SetOff(2);
+			return;
+		}
+		// one of yours, or a barrel, stands in it: it shines on past him
+		if (hit && tr.HitType == TRACE_HitActor) hit = RSQGA_Geo.Trace(self, at, yaw, pit, FAR, TRF_THRUACTORS, tr);
+		double l = hit ? tr.Distance : FAR;
+		bool on = left > 5 * TICRATE || (left & 7) < 5;		// its last five seconds it flickers
+		int n = on ? clamp(int(ceil(l / 32)), 1, 10) : 0;
+		for (int i = 0; i < 10; i++)
+		{
+			let b = i < beam.Size() ? beam[i] : null;
+			if (i >= n) { if (b) b.bInvisible = true; continue; }
+			if (!b) { b = Spawn("RSQGA_Beam", at, NO_REPLACE); if (i < beam.Size()) beam[i] = b; else beam.Push(b); if (!b) continue; }
+			Vector3 w = at + away * min(i * 32.0, max(l - 32, 0.0));
+			b.bInvisible = false;
+			if (b.pos != w) b.SetOrigin(w, false);
+			b.angle = yaw; b.pitch = pit;
+		}
+		if ((age & 31) == 0) frame = 1;
+	}
+	void Dark() { for (int i = 0; i < beam.Size(); i++) if (beam[i]) beam[i].Destroy(); beam.Clear(); }
+	override void OnDestroy() { Dark(); Super.OnDestroy(); }
+	States { Spawn: QGM3 A -1; Stop; Frames: QGM3 AB 0; Stop; }
+}
+// 32 units of the beam
+class RSQGA_Beam : Actor
+{
+	Default { RenderStyle "Add"; Alpha 0.7; +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +BRIGHT }
+	States { Spawn: QGMB A -1; Stop; }
+}
+
+class RSQGA_MineOutBall : RSQGA_MineOut
+{
+	const LIVES = 9 * TICRATE;
+	const EYES = 900.0;
+	const PACE = 11.0;
+	Actor prey;
+	double rolled;
+	Default
+	{
+		Radius 5; Height 8;
+		+MISSILE +BOUNCEONACTORS +ALLOWBOUNCEONACTORS +CANBOUNCEWATER;
+		BounceType "Doom"; BounceFactor 0.55; WallBounceFactor 0.6; BounceSound "rsqga/clank";
+		Obituary "%o was run down by %k's hazard ball.";
+	}
+	override class<RSQGA_Tool> Tool() { return "RSQGA_MineBall"; }
+	override String Skins() { return "77-"; }
+	override int WakeTics() { return 12; }
+	override void Flung() { A_SetSize(5, 8); }
+	override void InAir() { Roll(); if (age > 10 && Nearest(44)) { flying = false; bMissile = false; Bang(); } }
+	override void Awake() { Super.Awake(); bShootable = true; }
+	override void Watchful()
+	{
+		if (!prey || !Hostile(prey) || !Sees(prey, EYES)) prey = Nearest(EYES);
+		if (Nearest(46)) { SetOff(1); return; }
+	}
+	override void EachTic()
+	{
+		frame = (age & (age > LIVES - 70 ? 3 : 15)) < (age > LIVES - 70 ? 2 : 10) ? 1 : 0;
+		if (age % (age > LIVES - 70 ? 8 : 35) == 0) A_StartSound("rsqga/ping", CHAN_VOICE, 0, 0.7, ATTN_NORM, 1.3);
+		if (age > LIVES) { SetOff(1); return; }
+		if (onCar) return;
+		if (prey && pos.z <= floorz + 1)
+		{
+			// its own weight thrown towards them: it gathers way, and overshoots
+			Vector2 d = level.Vec2Diff(pos.xy, prey.pos.xy);
+			double l = d.Length();
+			if (l > 1) vel.xy += d / l * 0.9;
+		}
+		double v = vel.xy.Length();
+		if (v > PACE) vel.xy = vel.xy * (PACE / v);
+		Roll();
+	}
+	void Roll()
+	{
+		double v = vel.xy.Length();
+		if (v < 0.1) return;
+		angle = VectorAngle(vel.x, vel.y);
+		rolled += v * 11.5;				// 5 across: 360 degrees in 31 units
+		pitch = rolled % 360.0;
+	}
+	States { Spawn: QGM4 A -1; Stop; Frames: QGM4 AB 0; Stop; }
 }

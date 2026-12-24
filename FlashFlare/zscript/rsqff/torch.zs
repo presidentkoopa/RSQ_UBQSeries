@@ -65,6 +65,19 @@ class RSQFF_Torch : Weapon
 		+INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE
 	}
 
+	// WHOSE HAND IS DRAWN ON IT (2026-12-24): RSQ Avatar's, when its body is worn (it answers by a name every pack's copy keeps): sl the Slayer's gauntlet, dg
+	// Doomguy's glove, each closed on this piece (Gadgets/tools/forge/others.py). No body worn: the hand it always had
+	static Name Hands(PlayerInfo p, Name none, Name sl, Name dg)
+	{
+		let it = RSQFF_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		bool worn = false;
+		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		if (!worn) return none;
+		let c = RSQFF_CvKeep.Get("rsqav_body", p);
+		return c && c.GetInt() == 1 ? dg : sl;
+	}
+
 	// QFFT A in the hand, C no hand drawn (Show Hand off); D the glowing lens, an overlay drawn full bright while it is on
 	action void A_RSQFFTorchReady()
 	{
@@ -74,6 +87,7 @@ class RSQFF_Torch : Weapon
 		if (!psp || player.OffhandWeapon != invoker) return;
 		let hc = RSQFF_CvKeep.Get("rsqff_hand", player);
 		bool hand = !hc || hc.GetBool();
+		psp.Sprite = GetSpriteIndex(hand ? RSQFF_Torch.Hands(player, 'QFFT', 'QFTS', 'QFTD') : 'QFFT');
 		psp.Frame = hand ? 0 : 2;
 		int n = player.mo.PlayerNumber();
 		bool on = RSQFF_Torches.IsOn(n);
@@ -116,7 +130,7 @@ class RSQFF_Torch : Weapon
 		QFFM A -1 Bright;
 		Stop;
 	Frames:
-		QFFT BC 0;
+		QFFT BC 0; QFTS A 0; QFTD A 0;
 		QFFM ABCDEFGHIJK 0;
 		Stop;
 	}

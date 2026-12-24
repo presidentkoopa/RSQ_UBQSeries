@@ -87,10 +87,6 @@ Model RSQWP_WhipHandle
 	SurfaceSkin 0 1 "rsqwp_chandle.png"
 	SurfaceSkin 0 2 "rsqwp_chandle.png"
 	SurfaceSkin 0 3 "rsqwp_chandle.png"
-	SurfaceSkin 0 4 "rsqwp_chandle.png"
-	SurfaceSkin 0 5 "rsqwp_chandle.png"
-	SurfaceSkin 0 6 "rsqwp_chandle.png"
-	SurfaceSkin 0 7 "rsqwp_chandle.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -117,10 +113,6 @@ Model RSQWP_WhipWeapon
 	SurfaceSkin 0 1 "rsqwp_chandle.png"
 	SurfaceSkin 0 2 "rsqwp_chandle.png"
 	SurfaceSkin 0 3 "rsqwp_chandle.png"
-	SurfaceSkin 0 4 "rsqwp_chandle.png"
-	SurfaceSkin 0 5 "rsqwp_chandle.png"
-	SurfaceSkin 0 6 "rsqwp_chandle.png"
-	SurfaceSkin 0 7 "rsqwp_chandle.png"
 	Model 7 "rsqwp_hand.md3"
 	Skin 7 "fbx_hand.png"
 	Scale -1.0 1.0 1.0
@@ -133,6 +125,40 @@ Model RSQWP_WhipWeapon
 // map units at scale 1 (the handle 8 long, radius 1.17; the thong radius 0.79 tapering to 0.14, three loops of 4.1),
 // the coil in the model's X-Z plane centred on the origin, so it lies flat against the hip; CORRECTPIXELSTRETCH as the
 // whip's own pieces, so the loops stay round.
+// the same in RSQ Avatar's hand (2026-12-24: the handle is forged, a topaz in a claw; Gadgets/tools/forge/others.py)
+Model RSQWP_WhipWeapon
+{
+	Path "models/rsqwp"
+	Model 0 "rsqwp_chandle.md3"
+	SurfaceSkin 0 0 "rsqwp_chandle.png"
+	SurfaceSkin 0 1 "rsqwp_chandle.png"
+	SurfaceSkin 0 2 "rsqwp_chandle.png"
+	SurfaceSkin 0 3 "rsqwp_chandle.png"
+	Model 1 "rsqwp_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex WHPS A 0 0
+	FrameIndex WHPS A 1 0
+}
+Model RSQWP_WhipWeapon
+{
+	Path "models/rsqwp"
+	Model 0 "rsqwp_chandle.md3"
+	SurfaceSkin 0 0 "rsqwp_chandle.png"
+	SurfaceSkin 0 1 "rsqwp_chandle.png"
+	SurfaceSkin 0 2 "rsqwp_chandle.png"
+	SurfaceSkin 0 3 "rsqwp_chandle.png"
+	Model 1 "rsqwp_hand_dg.md3"
+	Path "models/rsqavdg"
+	Skin 1 "doomguy.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex WHPD A 0 0
+	FrameIndex WHPD A 1 0
+}
+
 Model RSQWP_Stowed
 {
 	Path "models/rsqwp"

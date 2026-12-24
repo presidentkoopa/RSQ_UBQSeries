@@ -4,4 +4,3 @@ user float  qzt_rtrigger = -1;
 user float  qzt_rgrip = -1;
 user float  qzt_ltrigger = -1;
 user float  qzt_lgrip = -1;
-user int rsqav_body = 1;          // RSQ Avatar's own setting, for the hologram to read: Avatar itself is not loaded

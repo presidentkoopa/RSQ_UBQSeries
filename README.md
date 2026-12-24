@@ -322,9 +322,9 @@ Eleven things you hold, throw, stick on walls, punch and set off: a sentry gun y
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="Gadgets/renders/overdrive.jpg" alt="Smack it: overdrive, until it is empty" width="290"><br><sub>Smack it: overdrive, until it is empty</sub></td>
-<td align="center" width="33%"><img src="Gadgets/renders/mine_monster.jpg" alt="A mine thrown onto a monster. Now he is the bomb" width="290"><br><sub>A mine thrown onto a monster. Now he is the bomb</sub></td>
-<td align="center" width="33%"><img src="Gadgets/renders/shield_punched.jpg" alt="Punch it, and the wall flies at him" width="290"><br><sub>Punch it, and the wall flies at him</sub></td>
+<td align="center" width="33%"><img src="Gadgets/renders/sentry_gatling.jpg" alt="Three sentries" width="290"><br><sub>Three sentries</sub></td>
+<td align="center" width="33%"><img src="Gadgets/renders/car.jpg" alt="A car bomb you drive with both hands" width="290"><br><sub>A car bomb you drive with both hands</sub></td>
+<td align="center" width="33%"><img src="Gadgets/renders/mine_arms.jpg" alt="Four mines. This one holds on to him" width="290"><br><sub>Four mines. This one holds on to him</sub></td>
 </tr>
 </table>
 
@@ -720,7 +720,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_Whip.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Whip.pk3) | A bullwhip with two moves: a Wide Swing and a Ground Crack. |
 | [RSQ_Grenade.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grenade.pk3) | A hand grenade: pull the pin, cook it, throw it with your arm. Nine types. Also the series' barrels and explosions. |
 | [RSQ_FnF.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FnF.pk3) | Flash and Flare: a road flare you strike and throw by hand, and a flashlight on a clip. |
-| [RSQ_Gadgets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3) | **New, not worn yet.** Eleven one-use gadgets: a sentry gun and heads, mines, a shield, a decoy, teleporter pads, swarmers, a marine on call. Hold them, throw them, punch them. |
+| [RSQ_Gadgets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3) | **New, not worn yet.** One-use gadgets you work with both hands: three sentries, four mines, a car bomb, a burner, a shield, jump pads, a decoy, a motion scanner, stingers, a marine on call. |
 
 **Reach**
 

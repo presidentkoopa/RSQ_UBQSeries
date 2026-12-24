@@ -1,6 +1,6 @@
 // RSQ Gadgets -- THE SHIELD (David Raven's and Captain Toenail's deployable shield). The emitter stands on the floor and throws up a curved wall of
 // hexagons before it. Their shots and their bodies stop at it; yours and your friends' go through.
-// 2026-12-24, THE REBUILD: it lasts 35 seconds or until it has taken HOLDS damage, whichever comes first, and its colour is what is left: green, yellow,
+// 2026-12-24, THE REBUILD: it lasts 35 seconds or until it has taken HOLDS damage, whichever comes first, and its colour is what is left: blue, yellow,
 // orange, red. And IT IS A THING TO HIT: punch the wall from behind (hand.zs Smacks), Use the emitter, or alt fire with another shield in the hand, and it
 // flies off the way it faces, carries off what is before it and gives back half of what it took. Then it is used up.
 //
@@ -58,7 +58,7 @@ class RSQGA_ShieldOut : RSQGA_Out
 	}
 	void Light()
 	{
-		static const int COL[] = { 0x30E040, 0xE0C830, 0xF08020, 0xF03020 };
+		static const int COL[] = { 0x3090FF, 0xE0C830, 0xF08020, 0xF03020 };
 		int c = COL[stage];
 		RSQGA_FakeLights.Attach(self, 'rsqgashield', DynamicLight.PointLight, Color(255, (c >> 16) & 255, (c >> 8) & 255, c & 255), 100, 0, DynamicLight.LF_NOSHADOWMAP, (40, 0, 34));
 	}
@@ -77,6 +77,7 @@ class RSQGA_ShieldOut : RSQGA_Out
 			p.bSolid = p.Empty();
 			RSQGA_Handler.Watch(p);
 		}
+		frame = 0;			// its claws open
 		Light();
 	}
 	void Fall()
@@ -98,12 +99,12 @@ class RSQGA_ShieldOut : RSQGA_Out
 	}
 	States
 	{
-	Spawn: QGAE A -1; Stop;
-	Frames: QGAE ABCDE 0; Stop;
+	Spawn: QGAE F -1; Stop;			// its claws shut; A to D open, by what is left; E dead
+	Frames: QGAE ABCDEF 0; Stop;
 	}
 }
 
-// A-C it grows, then D green, E yellow, F orange, G red
+// A-C it grows, then D blue, E yellow, F orange, G red
 class RSQGA_ShieldWall : Actor
 {
 	bool gone;
@@ -157,7 +158,7 @@ class RSQGA_ShieldWall : Actor
 	// into its panes
 	void Shatter()
 	{
-		static const int COL[] = { 0x30E040, 0xE0C830, 0xF08020, 0xF03020 };
+		static const int COL[] = { 0x3090FF, 0xE0C830, 0xF08020, 0xF03020 };
 		int c = COL[clamp(frame - 3, 0, 3)];
 		double r = RSQGA_ShieldOut.WALL_R;
 		for (int i = 0; i < 48; i++)
@@ -165,6 +166,12 @@ class RSQGA_ShieldWall : Actor
 			double a = angle + frandom[RSQGA_Fx](-60, 60);
 			A_SpawnParticle(c, SPF_FULLBRIGHT, random[RSQGA_Fx](18, 34), frandom[RSQGA_Fx](3, 6), 0, cos(a) * r, sin(a) * r, frandom[RSQGA_Fx](4, 70),
 				cos(a) * frandom[RSQGA_Fx](0, 5), sin(a) * frandom[RSQGA_Fx](0, 5), frandom[RSQGA_Fx](0, 4), 0, 0, -0.3, 1.0, -1, -0.08);
+		}
+		for (int i = 0; i < 9; i++)
+		{
+			double a = angle + frandom[RSQGA_Fx](-58, 58);
+			let q = RSQGA_Pane(Spawn("RSQGA_Pane", pos + (cos(a) * r, sin(a) * r, frandom[RSQGA_Fx](10, 66)), NO_REPLACE));
+			if (q) q.vel = (cos(a) * frandom[RSQGA_Fx](1, 6), sin(a) * frandom[RSQGA_Fx](1, 6), frandom[RSQGA_Fx](1, 5));
 		}
 		A_StartSound("rsqga/shieldoff", CHAN_BODY);
 		shoved = false; gone = true;
@@ -222,4 +229,11 @@ class RSQGA_ShieldHit : Actor
 {
 	Default { RenderStyle "Add"; Scale 0.6; +NOINTERACTION +NOBLOCKMAP +BRIGHT +DONTSPLASH +FORCEXYBILLBOARD }
 	States { Spawn: QGAF A 1 NoDelay A_StartSound("rsqga/zap", CHAN_BODY, 0, 0.7); QGAF BCDEFGH 1; Stop; }
+}
+
+// a piece of the wall, tumbling (RSQ FX Lab Hits)
+class RSQGA_Pane : Actor
+{
+	Default { RenderStyle "Add"; +NOINTERACTION +NOBLOCKMAP +BRIGHT +DONTSPLASH +FORCEXYBILLBOARD }
+	States { Spawn: QGVP ABCDEFGHIJKLMNOPABCDEFGH 1 { vel.z -= 0.5; } Stop; }
 }

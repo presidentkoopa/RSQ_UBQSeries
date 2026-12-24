@@ -14,7 +14,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: Sentry guns, decoys, shields, mines, teleporters and swarmers. Hold them, throw them, put them down.
+	// tip: Three sentries, four mines, a car bomb, shields, decoys, jump pads and more. Hold them, throw them, work them with both hands.
 	Submenu "RSQ Gadgets", "RSQGA_Options"
 	RSQGAResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
@@ -29,10 +29,12 @@ OptionMenu "RSQGA_Options"
 	Option "Gadgets in Levels", "rsqga_found", "OnOff"
 	// tip: How often, in a hundred.
 	Slider "Drop Chance", "rsqga_drop_chance", 0.0, 25.0, 0.5, 1
-	// tip: Three of each gadget when you start a new game, and never again. The emergency teleporter and the beacon come as one. On an arcade route (RSQ Arcade Systems) you start with none: the machine in the break room sells them.
+	// tip: Three of each gadget when you start a new game, and never again. The emergency button and the beacon come as one. On an arcade route (RSQ Arcade Systems) you start with none: the machine in the break room sells them.
 	Option "Start With Three of Each", "rsqga_start", "OnOff"
 	// tip: Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out.
 	Option "Load Gadgets Early", "rsqga_load_early", "OnOff"
+	// tip: What flies out when you throw the swarm: the stingers, or the old razor mites.
+	Option "Swarm Look", "rsqga_swarm_look", "RSQGA_SwarmLook"
 	StaticText " "
 	StaticText "Beacon", "Gold"
 	// tip: Who the beacon calls. The Other One: the marine you are not.
@@ -51,4 +53,10 @@ OptionValue "RSQGA_WhoComes"
 	0, "The Other One"
 	1, "Slayer"
 	2, "Doomguy"
+}
+
+OptionValue "RSQGA_SwarmLook"
+{
+	0, "Stingers"
+	1, "Razor Mites"
 }

@@ -208,6 +208,18 @@ class UBQS_SaberBase : Weapon abstract
 	// catch. ubqs_hilt_hand 0: no hand, as before. MODELDEF slot 7 + Skin 7 "fbx_hand.png", so BD22's Hand Skin Tone
 	// tones it (its handtone.zs finds this class by that text and re-skins slot 7 of the saber).
 	int HandLayer() { return bOffhandWeapon ? 2000042 : 2000041; }   // drawn after both sabers, before the glows
+	// WHOSE HAND IS DRAWN ON IT (2026-12-24): RSQ Avatar's, when its body is worn (it answers by a name every pack's copy keeps): sl the Slayer's gauntlet, dg
+	// Doomguy's glove, each closed on this piece (Gadgets/tools/forge/others.py). No body worn: the hand it always had
+	static Name Hands(PlayerInfo p, Name none, Name sl, Name dg)
+	{
+		let it = UBQS_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		bool worn = false;
+		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		if (!worn) return none;
+		let c = UBQS_CvKeep.Get("rsqav_body", p);
+		return c && c.GetInt() == 1 ? dg : sl;
+	}
 	action void A_UBHand(int f)
 	{
 		int hl = invoker.HandLayer();
@@ -220,7 +232,7 @@ class UBQS_SaberBase : Weapon abstract
 			h = player.FindPSprite(hl);
 			if (!h) return;
 		}
-		h.Sprite = GetSpriteIndex(show ? "UBHH" : "TNT1");
+		h.Sprite = GetSpriteIndex(show ? UBQS_SaberBase.Hands(player, 'UBHH', 'UBHS', 'UBHD') : 'TNT1');
 		h.Frame = show ? invoker.SizeIdx() : 0;
 	}
 	// THE GLOW, IN THE HAND: a second layer of this saber, drawn ADDITIVE, its model the glow shell baked onto
@@ -1863,7 +1875,7 @@ class UBQS_SaberBase : Weapon abstract
 		UBHH A -1;
 		Stop;
 	HiltHandReg:
-		UBHH BCDE 0;
+		UBHH BCDE 0; UBHS ABCDE 0; UBHD ABCDE 0;
 		Stop;
 	Register:
 		UXPD A 0; UXPD B 0; UXPD C 0; UXPD D 0; UXPD E 0; UXPD F 0; UXPD G 0; UXPD H 0; UXPD I 0;

@@ -1,8 +1,8 @@
 // RSQ Gadgets -- WHAT A SKIN CAN WEAR (tools/looks.py; shaders/rsqga/RSQGA_Look.fp): RSQ FX Lab's effects on our own meshes. A look is put on one thing in
 // the world by A_ChangeModel, surface by surface, as FX Lab Guns puts its own on a gun.
-//   skins   a letter a surface of the model: C case, S sentry, M missile head, F flame head, K shock head, D disc, E shield emitter, I mine, P pad, B ball,
-//           T mite; - leaves that surface as it is (its lights)
-//   look    A1-A8 burning away in fire, G1-G8 in green (pad and disc), L1-L3 running dry, H0 overdriven, V0 charged; "" its own skin again
+//   skins   a letter a surface of the model: 1 the cannon, 2 the heavy, 3 the light sentry, S the old yoke, M missile head, F flame head, K shock head,
+//           D decoy, E shield, 4 wall charge, 5 clamp, 6 laser, 7 ball, P pads, 8 burner, 9 car, T stinger, O razor mite; - leaves that surface as it is
+//   look    A1-A8 burning away in fire, G1-G8 in green (pad and disc), L1-L3 running dry, R0 empty (red), H0 overdriven, V0 charged; "" its own skin again
 class RSQGA_Looks play
 {
 	static void Wear(Actor a, int which, String skins, String look)

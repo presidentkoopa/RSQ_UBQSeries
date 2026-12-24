@@ -46,11 +46,11 @@ MODS = {
                      'TRNSLATE.txt', 'SNDINFO.txt', 'KEYCONF.txt', 'DECORATE.txt', 'CVARINFO.ldlite', 'MENUDEF.ldlite', 'SNDINFO.ldlite',
                      'LANGUAGE.ldlite', 'GLDEFS.ldlite', 'CREDITS.ldlite', 'zscript', 'graphics', 'models', 'sprites', 'voxels', 'decorate', 'filter', 'sounds']),   # TRNSLATE / SNDINFO / KEYCONF: mk_champions; DECORATE, *.ldlite, decorate, filter, sounds: LegenDoom Lite (2026-11-23)
     'Whip':         ('RSQ_Whip.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt',
-                     'SNDINFO.txt', 'MODELDEF.txt', 'GLDEFS.txt', 'CREDITS.txt', 'README.md', 'zscript', 'sounds', 'models', 'sprites']),   # GLDEFS: the chain whip's handle glow map (2026-12-23)
+                     'SNDINFO.txt', 'MODELDEF.txt', 'GLDEFS.txt', 'RSQAVHND.txt', 'CREDITS.txt', 'README.md', 'zscript', 'sounds', 'models', 'sprites']),   # GLDEFS: the chain whip's handle glow map (2026-12-23)
     'Wheel':        ('RSQ_Wheel.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'KEYCONF', 'MENUDEF.txt',
                      'SNDINFO.txt', 'MODELDEF.txt', 'TEXTURES.txt', 'WRPALS.txt', 'WRFONTS.txt', 'CREDITS.txt', 'README.md',
                      'zscript', 'sounds', 'models', 'sprites', 'graphics']),
-    'Gadgets':      ('RSQ_Gadgets.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'CVARINFO.companion', 'MENUDEF.txt', 'KEYCONF.txt', 'SNDINFO.txt', 'SNDINFO.companion', 'MODELDEF.txt', 'MODELDEF.companion', 'GLDEFS.txt', 'GLDEFS.looks', 'GLDEFS.holo', 'MODELDEF.holo', 'TEXTURES.txt', 'TEXTURES.looks', 'CREDITS.txt', 'README.md', 'language.rstips', 'zscript', 'shaders', 'models', 'sprites', 'sounds', 'graphics']),   # eleven tools for the off hand and the Beacon's marine (2026-12-23)
+    'Gadgets':      ('RSQ_Gadgets.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'CVARINFO.companion', 'MENUDEF.txt', 'KEYCONF.txt', 'SNDINFO.txt', 'SNDINFO.companion', 'MODELDEF.txt', 'MODELDEF.companion', 'MODELDEF.forged', 'GLDEFS.txt', 'GLDEFS.forged', 'GLDEFS.looks', 'GLDEFS.holo', 'MODELDEF.holo', 'RSQAVHND.txt', 'TEXTURES.txt', 'TEXTURES.looks', 'CREDITS.txt', 'README.md', 'language.rstips', 'zscript', 'shaders', 'models', 'sprites', 'sounds', 'graphics']),   # eleven tools for the off hand and the Beacon's marine (2026-12-23)
     'GunCards':     ('RSQ_GunCards.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt',
                      'MODELDEF.txt', 'TEXTURES.txt', 'GLDEFS.txt', 'VOXELDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models',
                      'sprites', 'graphics', 'voxels', 'shaders']),   # GLDEFS + shaders: Card Effects (2026-12-15, cardfx.zs)
@@ -67,7 +67,7 @@ MODS = {
                      'CVARINFO.ddz', 'MENUDEF.ddz', 'DarkDoomZ']),   # from SOURCE (gitd_experimental); DarkDoomZ (Caligari87, zlib) built in
     'FlashFlare':   ('RSQ_FnF.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt',
                      'SNDINFO.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sprites', 'graphics',
-                     'VOXELDEF.txt', 'voxels', 'sounds', 'MODELDEF.torch']),
+                     'VOXELDEF.txt', 'voxels', 'sounds', 'MODELDEF.torch', 'RSQAVHND.txt']),
     'Environment':  ('RSQ_Environment.pk3', 'all', ['tools/*', 'docs/*']),   # World, Ambience and Weather: FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow, rebuilt and merged (2026-12-16)
     'ArcadeSystems': ('RSQ_ArcadeSystems.pk3', 'all', ['renders/*', '*.sh', '*.pk3']),   # RSQ Arcade Systems (2026-12-22): ArcadeSystems/build.sh checks its words first (tools/arcade/words.py)
     'Companion':    ('RSQ_Companion.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'MODELDEF.gun', 'MODELDEF.lamp', 'RQCMOVES.txt', 'SNDINFO.txt', 'CREDITS.txt', 'README.md',

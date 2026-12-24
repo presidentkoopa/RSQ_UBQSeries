@@ -3,3 +3,4 @@ nosave bool   rsqga_found       = false;  // a monster you kill may leave a gadg
 nosave float  rsqga_drop_chance = 1.0;    // ... in a hundred, 0 to 25
 nosave bool   rsqga_start       = true;   // three of each when a NEW GAME starts, and never again (owner 2026-12-24: "One time, at a new game"; it was every map). Not on an arcade route (hand.zs OnRoute)
 user   bool   rsqga_load_early  = true;   // the big pictures of the gadgets you carry are loaded as you get them, not at the first sight of each (hand.zs RenderOverlay)
+nosave int    rsqga_swarm_look  = 0;      // what comes out of the swarm: 0 the stingers, 1 the old razor mites (owner 2026-12-24: "or a toggle option")

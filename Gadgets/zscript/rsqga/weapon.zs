@@ -4,14 +4,25 @@
 // 2026-12-24, THE REBUILD (owner: "i authorize a total rebuild of all of these ... lean into one-use items (they are doom pickups, after all. infiniote
 // use of these will break the game badly)"): EVERY ONE OF THEM IS COUNTED AND USED UP. Nothing recharges, nothing comes back by itself. One rule for all:
 //   TRIGGER        puts one out (point and let go, or swing and let go)
-//   ALT FIRE       sets off what is out: the mines, the decoy, the jump to the pad, a sentry's last burst. With none left, the trigger does it too
+//   ALT FIRE       sets off what is out: every mine of yours, the decoy, the car, the jump to the pad, a sentry's last burst. With none left, the trigger does
 //   A GRIP ON IT   takes it back into that hand with what is left in it (hand.zs); at the ammo pouch it goes back on the wheel
+//   THE OTHER HAND works on what this one holds (hand.zs OTHER HAND): it pulls the wall charge's ring, flips the alarm's cage and smacks its button,
+//                  pulls a second pad off the pair, takes the other side of the car's remote and drives it
 // Nothing fires from the states: the handler (hand.zs) reads the triggers and the hands, as RSQ Grenade does.
-//   QGAH, in the hand: A case, B disc, C emitter, D mine, E remote, F remote with its blip, G the red remote, H-K the four heads, L the ball, N nothing
-//   (the last ball is out), O the pad        QGAI, on the floor: A-D the same, E the pad, F the red remote, G-J the heads, K the ball
-class RSQGA_SentryCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICSEN"; +INVENTORY.IGNORESKILL; Tag "Sentry Guns"; } States { Spawn: QGAI A -1; Stop; } }
+// THE PICTURES are written by tools/forge_in.py (MODELDEF.forged): every piece is forged (RS_Forge2 examples/gadgets), with the hand that holds it drawn round
+// it: QGHS the Slayer's, QGHD Doomguy's, QGAH none (no body worn). One letter a thing held:
+//   A cannon  P heavy  Q light  H-K the four heads  B decoy  C shield  D wall charge (Z its ring is out)  R arms  S trip  T ball  O pads  U burner
+//   E the detonator, F with its lamp lit  G alarm, M its cage open  L stinger  Y the car, V its remote  W scanner  X beacon  N an empty hand
+//   QGAI, on the floor: a letter a class (each class's Spawn)
+class RSQGA_SentryCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICSEN"; +INVENTORY.IGNORESKILL; Tag "Sentry Cannons"; } States { Spawn: QGAI A -1; Stop; } }
+class RSQGA_SentryHeavyCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICSHV"; +INVENTORY.IGNORESKILL; Tag "Heavy Sentries"; } States { Spawn: QGAI M -1; Stop; } }
+class RSQGA_SentryLightCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICSLT"; +INVENTORY.IGNORESKILL; Tag "Light Sentries"; } States { Spawn: QGAI N -1; Stop; } }
 class RSQGA_ShieldCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICSHI"; +INVENTORY.IGNORESKILL; Tag "Shields"; } States { Spawn: QGAI C -1; Stop; } }
-class RSQGA_MineCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 8; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 8; Inventory.Icon "QGAICMIN"; +INVENTORY.IGNORESKILL; Tag "Spring Mines"; } States { Spawn: QGAI D -1; Stop; } }
+class RSQGA_MineCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 8; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 8; Inventory.Icon "QGAICMIN"; +INVENTORY.IGNORESKILL; Tag "Wall Charges"; } States { Spawn: QGAI D -1; Stop; } }
+class RSQGA_MineArmsCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 8; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 8; Inventory.Icon "QGAICMAR"; +INVENTORY.IGNORESKILL; Tag "Clamp Mines"; } States { Spawn: QGAI O -1; Stop; } }
+class RSQGA_MineTripCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 5; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 5; Inventory.Icon "QGAICMTR"; +INVENTORY.IGNORESKILL; Tag "Laser Mines"; } States { Spawn: QGAI P -1; Stop; } }
+class RSQGA_MineBallCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 5; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 5; Inventory.Icon "QGAICMBA"; +INVENTORY.IGNORESKILL; Tag "Hazard Balls"; } States { Spawn: QGAI Q -1; Stop; } }
+class RSQGA_BurnerCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICBUR"; +INVENTORY.IGNORESKILL; Tag "Burners"; } States { Spawn: QGAI R -1; Stop; } }
 class RSQGA_HeadGunCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICHGU"; +INVENTORY.IGNORESKILL; Tag "Gun Heads"; } States { Spawn: QGAI G -1; Stop; } }
 class RSQGA_HeadMissileCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICHMI"; +INVENTORY.IGNORESKILL; Tag "Missile Heads"; } States { Spawn: QGAI H -1; Stop; } }
 class RSQGA_HeadFlameCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICHFL"; +INVENTORY.IGNORESKILL; Tag "Flame Heads"; } States { Spawn: QGAI I -1; Stop; } }
@@ -88,12 +99,84 @@ class RSQGA_Tool : Weapon
 	// a new map: what stood in the old one is behind you, and lost
 	override void Travelled() { isOut = false; outThing = null; }
 
+	// ---- the other hand on it (hand.zs OTHER HAND)
+	virtual bool PullsApart() { return false; }		// closed on it and drawn away, the other hand takes something of it along
+	virtual void Pulled(PlayerPawn pmo, int h) {}
+	virtual bool Opens() { return false; }			// the other hand, brought to it, opens it ...
+	virtual void Opened(PlayerPawn pmo, bool on) {}
+	virtual bool Smacked() { return false; }		// ... and brought down on it again, sets it off
+	virtual bool BothHands() { return false; }		// it does something for as long as both hands are on it
+	virtual void Both(PlayerPawn pmo, bool on) {}
+	virtual bool HeldUp() { return false; }			// ... or for as long as it is held up before the eyes
+	virtual void Up(PlayerPawn pmo, bool on) {}
+
+	// ---- what is drawn on what is held: figures and dots, a layer each, on the hand that holds it (a layer goes where its Caller is held)
+	const LAYER_FIRST = 71310;					// (RSQ Avatar's arms are 71270 to 71274)
+	const LAYER_MOST = 12;
+	int layUsed;
+	bool along;							// held by both, the main hand's: A_RSQGALook
+	void Lay(PlayerInfo p, Name pic, int fr)
+	{
+		if (layUsed >= LAYER_MOST) return;
+		int id = LAYER_FIRST + (p.OffhandWeapon == self ? 50 : 0) + layUsed++;
+		let ps = p.FindPSprite(id);
+		if (!ps || ps.Caller != self || !ps.CurState)
+		{
+			ps = p.GetPSprite(id);
+			if (!ps) return;
+			ps.Caller = self;
+			ps.SetState(FindState("Laid"));
+			ps = p.FindPSprite(id);
+			if (!ps) return;
+			ps.bAddWeapon = false; ps.bAddBob = true;
+		}
+		ps.Sprite = GetSpriteIndex(pic); ps.Frame = fr;
+		ps.x = 0; ps.y = WEAPONTOP; ps.oldx = 0; ps.oldy = WEAPONTOP;
+	}
+	static void Wipe(PlayerInfo p, int off, int from = 0) { for (int i = from; i < LAYER_MOST; i++) if (p.FindPSprite(LAYER_FIRST + off * 50 + i)) p.SetPSprite(LAYER_FIRST + off * 50 + i, null); }
+	// two figures, in the colour of the share that is left
+	void Lay2(PlayerInfo p, int n, double left)
+	{
+		static const Name TENS[] = { 'QGG0', 'QGY0', 'QGO0', 'QGR0' };
+		static const Name ONES[] = { 'QGG1', 'QGY1', 'QGO1', 'QGR1' };
+		static const Name TENS2[] = { 'QGG2', 'QGY2', 'QGO2', 'QGR4' };		// (QGR2 and QGR3 are the sentries' barrels)
+		static const Name ONES2[] = { 'QGG3', 'QGY3', 'QGO3', 'QGR5' };
+		int c = left > 0.5 ? 0 : left > 0.25 ? 1 : left > 0.1 ? 2 : 3;
+		n = clamp(n, 0, 99);
+		if (along) { Lay(p, TENS2[c], n / 10); Lay(p, ONES2[c], n % 10); }
+		else { Lay(p, TENS[c], n / 10); Lay(p, ONES[c], n % 10); }
+	}
+	virtual void Draw(PlayerInfo p) {}
+
 	action void A_RSQGAReady() { A_WeaponReady(WRF_NOFIRE); A_RSQGALook(); }
 	action void A_RSQGALook()
 	{
 		if (!player || !player.mo) return;
-		let psp = player.FindPSprite(player.OffhandWeapon == invoker ? PSP_OFFHANDWEAPON : PSP_WEAPON);
-		if (psp) psp.Frame = invoker.HeldFrame();
+		int off = player.OffhandWeapon == invoker;
+		let psp = player.FindPSprite(off ? PSP_OFFHANDWEAPON : PSP_WEAPON);
+		// THE GRIP OF BOTH HANDS: the engine then aims what the main hand holds from that hand to the other (WF_TWOHANDSTABILIZED). The car's remote lies between
+		// the two, so it has a second picture, turned to lie along that line (tools/forge_in.py `twohand`)
+		invoker.along = !off && (player.WeaponState & WF_TWOHANDSTABILIZED) && invoker.BothHands();
+		if (psp)
+		{
+			Name pic = RSQGA_Tool.Hands(player);
+			if (invoker.along) pic = pic == 'QGHS' ? 'QGJS' : pic == 'QGHD' ? 'QGJD' : 'QGJH';
+			psp.Sprite = GetSpriteIndex(pic); psp.Frame = invoker.HeldFrame();
+		}
+		invoker.layUsed = 0;
+		invoker.Draw(player);
+		RSQGA_Tool.Wipe(player, off, invoker.layUsed);
+	}
+	// whose hand is drawn on it: the body's that is worn (RSQ Avatar, asked by name), or none
+	static Name Hands(PlayerInfo p)
+	{
+		let it = RSQGA_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		bool worn = false;
+		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		if (!worn) return 'QGAH';
+		let c = RSQGA_CvKeep.Get('rsqav_body', p);
+		return c && c.GetInt() == 1 ? 'QGHD' : 'QGHS';
 	}
 
 	States
@@ -105,7 +188,7 @@ class RSQGA_Tool : Weapon
 		QGAH A 1 { A_RSQGALook(); A_Raise(18); }
 		Loop;
 	Deselect:
-		QGAH A 1 { A_RSQGALook(); A_Lower(18); }
+		QGAH A 1 { A_RSQGALook(); RSQGA_Tool.Wipe(player, player.OffhandWeapon == invoker); A_Lower(18); }
 		Loop;
 	Fire:		// asked for by the engine, never entered (WRF_NOFIRE)
 		QGAH A 1;
@@ -114,21 +197,46 @@ class RSQGA_Tool : Weapon
 		QGAI A -1;
 		Stop;
 	Frames:		// never entered: names the hand's frames for MODELDEF
-		QGAH ABCDEFGHIJKLMNO 0;
+		QGAH ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHS ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0;
+		QGG0 ABCDEFGHIJ 0; QGG1 ABCDEFGHIJ 0; QGY0 ABCDEFGHIJ 0; QGY1 ABCDEFGHIJ 0; QGO0 ABCDEFGHIJ 0; QGO1 ABCDEFGHIJ 0; QGR0 ABCDEFGHIJ 0; QGR1 ABCDEFGHIJ 0;
+		QGDT ABCDEFGHIJKLMNOPQRST 0;
+		QGJH V 0; QGJS V 0; QGJD V 0;
+		QGG2 ABCDEFGHIJ 0; QGG3 ABCDEFGHIJ 0; QGY2 ABCDEFGHIJ 0; QGY3 ABCDEFGHIJ 0; QGO2 ABCDEFGHIJ 0; QGO3 ABCDEFGHIJ 0; QGR4 ABCDEFGHIJ 0; QGR5 ABCDEFGHIJ 0;
+		Stop;
+	Laid:		// a layer of what is drawn on it (Lay)
+		QGG0 A -1;
 		Stop;
 	}
 }
 
 // alt fire, with it or a head in the hand: every sentry of yours that stands empties itself at twice the rate (sentry.zs Overdrive)
-class RSQGA_SentryGun : RSQGA_Tool
+class RSQGA_SentryTool : RSQGA_Tool
 {
-	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_SentryCount"; Inventory.Icon "QGAICSEN"; Inventory.PickupMessage "SENTRY GUN"; Tag "Sentry Gun - One magazine. Smack it and it empties twice as fast"; }
+	virtual int TurretNo() { return 0; }		// turret.zs
 	override class<RSQGA_Out> OutClass() { return "RSQGA_SentryOut"; }
 	override double, double Room() { return 18, 46; }
-	override bool Throws() { return true; }		// the case, thrown, opens where it comes to rest (sentry.zs Flung, Landed)
+	override bool Throws() { return true; }		// thrown, it stands up where it comes to rest (sentry.zs Flung, Landed)
 	override bool Acts() { return false; }
 	override void Act(PlayerPawn pmo) { RSQGA_SentryOut.DriveAll(pmo); }
+}
+class RSQGA_SentryGun : RSQGA_SentryTool
+{
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_SentryCount"; Inventory.Icon "QGAICSEN"; Inventory.PickupMessage "SENTRY CANNON"; Tag "Sentry Cannon - 30 shells, far and slow. Smack it and it empties twice as fast"; }
 	States { Spawn: QGAI A -1; Stop; }
+}
+class RSQGA_SentryHeavy : RSQGA_SentryTool
+{
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_SentryHeavyCount"; Inventory.Icon "QGAICSHV"; Inventory.PickupMessage "HEAVY SENTRY"; Tag "Heavy Sentry - Slow to start, slow to turn, 200 rounds"; }
+	override int TurretNo() { return 1; }
+	override int HeldFrame() { return 15; }
+	States { Spawn: QGAI M -1; Stop; }
+}
+class RSQGA_SentryLight : RSQGA_SentryTool
+{
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_SentryLightCount"; Inventory.Icon "QGAICSLT"; Inventory.PickupMessage "LIGHT SENTRY"; Tag "Light Sentry - On them at once, 180 small rounds"; }
+	override int TurretNo() { return 2; }
+	override int HeldFrame() { return 16; }
+	States { Spawn: QGAI N -1; Stop; }
 }
 
 // one stands at a time: while it does, the trigger or alt fire blows it up in their faces
@@ -159,12 +267,12 @@ class RSQGA_Shield : RSQGA_Tool
 	States { Spawn: QGAI C -1; Stop; }
 }
 
-// as many out as you like; alt fire sets them all off. The last one out of the hand leaves its remote there, and then the trigger does it
-class RSQGA_Mine : RSQGA_Tool
+// THE MINES (owner 2026-12-24: "Since we can throw monsters, these can all have seperate uses"; mine.zs). As many out as you like; alt fire, or the
+// trigger once the last one has left its detonator in the hand, sets off EVERY mine of yours, whichever kind. Its back shows how many are out.
+class RSQGA_MineTool : RSQGA_Tool
 {
-	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineCount"; Inventory.Icon "QGAICMIN"; Inventory.PickupMessage "SPRING MINE"; Tag "Spring Mine - Sticks to anything. Alt fire sets them off"; }
 	Array<Actor> laid;
-	override class<RSQGA_Out> OutClass() { return "RSQGA_MineOut"; }
+	virtual int Letter() { return 3; }				// it, in the hand
 	override int GhostNo() { return 3; }
 	override double, double Room() { return 8, 8; }
 	override bool Throws() { return true; }
@@ -179,15 +287,69 @@ class RSQGA_Mine : RSQGA_Tool
 		outThing = isOut ? laid[laid.Size() - 1] : null;
 		return isOut;
 	}
+	static int AllOut(PlayerPawn pmo)
+	{
+		let h = RSQGA_Handler.Get();
+		int n = 0;
+		for (int i = 0; h && i < h.outs.Size(); i++) { let m = RSQGA_MineOut(h.outs[i]); if (m && !m.spent && m.target == pmo) n++; }
+		return n;
+	}
 	override void Act(PlayerPawn pmo)
 	{
-		StillOut();
-		// one after the other, the nearest to you last to be asked: a string of them, not one bang
-		for (int i = 0; i < laid.Size(); i++) { let m = RSQGA_MineOut(laid[i]); if (m && !m.flying) m.SetOff(1 + i * 4); }
+		// one after the other: a string of them, not one bang
+		let h = RSQGA_Handler.Get();
+		int n = 0;
+		for (int i = 0; h && i < h.outs.Size(); i++) { let m = RSQGA_MineOut(h.outs[i]); if (m && !m.spent && !m.flying && m.target == pmo) m.SetOff(1 + 4 * n++); }
+		if (n > 0) pmo.A_StartSound("rsqga/click", CHAN_AUTO, CHANF_OVERLAP);
 	}
 	override void Travelled() { laid.Clear(); Super.Travelled(); }
-	override int HeldFrame() { return Count() > 0 ? 3 : 5; }
+	override int HeldFrame() { return Count() > 0 ? Letter() : 5; }
+	override void Draw(PlayerInfo p) { if (Count() <= 0 && p.mo) Lay2(p, AllOut(p.mo), 0); }
+}
+
+// THE WALL CHARGE: its ring pulled (the other hand), it is live the moment it is on something, and goes off at the first knock. With the ring in it
+// takes a second to wake.
+class RSQGA_Mine : RSQGA_MineTool
+{
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineCount"; Inventory.Icon "QGAICMIN"; Inventory.PickupMessage "WALL CHARGE"; Tag "Wall Charge - Pull its ring, press it on a wall. It goes when they pass"; }
+	bool ringOut;
+	override class<RSQGA_Out> OutClass() { return "RSQGA_MineOut"; }
+	override int Letter() { return ringOut ? 25 : 3; }
+	override bool PullsApart() { return Count() > 0 && !ringOut; }
+	override void Pulled(PlayerPawn pmo, int h)
+	{
+		if (ringOut || Count() <= 0) return;
+		ringOut = true;
+		pmo.A_StartSound("rsqga/pin", CHAN_AUTO, CHANF_OVERLAP);
+		RSQGA_Buzzer.Start(pmo, h, 0.5, 3); RSQGA_Buzzer.Start(pmo, 1 - h, 0.7, 4);
+	}
+	override void PutOut(Actor a) { let m = RSQGA_MineOut(a); if (m && ringOut) m.hot = true; ringOut = false; Super.PutOut(a); }
 	States { Spawn: QGAI D -1; Stop; }
+}
+// THE CLAMP MINE: its arms close on a monster and stay there till you say so, or till that monster hits something hard: throw him
+class RSQGA_MineArms : RSQGA_MineTool
+{
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineArmsCount"; Inventory.Icon "QGAICMAR"; Inventory.PickupMessage "CLAMP MINE"; Tag "Clamp Mine - Holds on to a monster. Then throw him"; }
+	override class<RSQGA_Out> OutClass() { return "RSQGA_MineOutArms"; }
+	override int Letter() { return 17; }
+	States { Spawn: QGAI O -1; Stop; }
+}
+// THE LASER MINE: a beam off whatever it is on, nine metres at most, for as long as its battery lasts
+class RSQGA_MineTrip : RSQGA_MineTool
+{
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineTripCount"; Inventory.Icon "QGAICMTR"; Inventory.PickupMessage "LASER MINE"; Tag "Laser Mine - A beam across the way, for 45 seconds"; }
+	override class<RSQGA_Out> OutClass() { return "RSQGA_MineOutTrip"; }
+	override int Letter() { return 18; }
+	States { Spawn: QGAI P -1; Stop; }
+}
+// THE HAZARD BALL: thrown or bowled, it rolls after them and goes off by itself
+class RSQGA_MineBall : RSQGA_MineTool
+{
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_MineBallCount"; Inventory.Icon "QGAICMBA"; Inventory.PickupMessage "HAZARD BALL"; Tag "Hazard Ball - Bowl it. It rolls after them and goes off by itself"; }
+	override class<RSQGA_Out> OutClass() { return "RSQGA_MineOutBall"; }
+	override int Letter() { return 19; }
+	override bool Sticks() { return false; }
+	States { Spawn: QGAI Q -1; Stop; }
 }
 
 // THE TELEPORTER (owner 2026-12-23: "Throw and jump, and two pads"; 2026-12-24: "one-use item", and it is gone "After one jump"). You carry PADS, and it is
@@ -197,8 +359,11 @@ class RSQGA_Mine : RSQGA_Tool
 // Two pads out are a DOOR (pad.zs). A third puts the oldest out. outThing is the newest pad out, `older` the one before it.
 class RSQGA_Teleporter : RSQGA_Tool
 {
-	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoUse 0; Weapon.AmmoGive 0; RSQGA_Tool.Most 3; Inventory.Icon "QGAICTEL"; Inventory.PickupMessage "TELEPORTER PAD"; Tag "Teleporter - Throw it and jump. One jump a pad"; }
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoUse 0; Weapon.AmmoGive 0; RSQGA_Tool.Most 3; Inventory.Icon "QGAICTEL"; Inventory.PickupMessage "JUMP PADS"; Tag "Jump Pads - Pull the pair apart: two pads are a door. Or throw one and jump"; }
 	Actor older;
+	// THE PAIR COMES APART (owner 2026-12-24, his pick): the other hand closed on it and drawn away has the second pad: hand.zs OTHER HAND, and it lets go of it
+	// where it likes
+	override bool PullsApart() { return Count() > 1; }
 	override class<RSQGA_Out> OutClass() { return "RSQGA_PadOut"; }
 	override int GhostNo() { return 4; }
 	override double, double Room() { return 20, 16; }
@@ -241,15 +406,19 @@ class RSQGA_Teleporter : RSQGA_Tool
 
 // THE RED REMOTE: it watches your health. The hit that would kill you leaves you at 1 (the engine's own BUDDHA flag, as the original did it), and the
 // handler takes you out that tic: to your pad if one stands, else to where you came into the map. Where you stood blows up. One use. Hold its trigger to
-// go by hand.
+// go by hand; or lift its cage with the other hand and bring that hand down on the button.
 class RSQGA_Emergency : RSQGA_Tool
 {
-	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoUse 0; Weapon.AmmoGive 0; Inventory.Icon "QGAICEME"; Inventory.PickupMessage "EMERGENCY TELEPORTER"; Tag "Emergency Teleporter - Saves you once"; }
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoUse 0; Weapon.AmmoGive 0; Inventory.Icon "QGAICEME"; Inventory.PickupMessage "EMERGENCY TELEPORTER"; Tag "Emergency Button - Saves you once. Or flip the cage and hit it"; }
+	bool open;			// the cage is up
+	override bool Opens() { return Count() > 0 && !open; }
+	override void Opened(PlayerPawn pmo, bool on) { if (open == on) return; open = on; pmo.A_StartSound(on ? "rsqga/cage" : "rsqga/click", CHAN_AUTO, CHANF_OVERLAP); }
+	override bool Smacked() { return Count() > 0 && open; }
 	bool guards;		// the flag is ours: only then is it ours to take away (RSQ SlowMo's DOWN sets the same one)
 	override bool Acts() { return true; }
 	override int HoldTics() { return 18; }
 	override void Act(PlayerPawn pmo) { let h = RSQGA_Handler.Get(); if (h && stock > 0) h.rescue[pmo.PlayerNumber()] = true; }
-	override int HeldFrame() { return 6; }
+	override int HeldFrame() { return open ? 12 : 6; }
 	override void DoEffect()
 	{
 		Super.DoEffect();
@@ -324,4 +493,17 @@ class RSQGA_Swarmers : RSQGA_Tool
 	override bool Stays() { return true; }
 	override int HeldFrame() { return Count() > 0 ? 11 : 13; }
 	States { Spawn: QGAI K -1; Stop; }
+}
+
+// THE BURNER (owner 2026-12-24, the green clamps: "can be a 30s of damaging floor shield"; burner.zs)
+class RSQGA_Burner : RSQGA_Tool
+{
+	Default { -WEAPON.CHEATNOTWEAPON; Weapon.AmmoType "RSQGA_BurnerCount"; Inventory.Icon "QGAICBUR"; Inventory.PickupMessage "BURNER"; Tag "Burner - A ring of fire round it for 30 seconds"; }
+	override class<RSQGA_Out> OutClass() { return "RSQGA_BurnerOut"; }
+	override int GhostNo() { return 4; }
+	override double, double Room() { return 15, 12; }
+	override bool Throws() { return true; }
+	override bool Acts() { return false; }
+	override int HeldFrame() { return 20; }
+	States { Spawn: QGAI R -1; Stop; }
 }

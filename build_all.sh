@@ -87,7 +87,7 @@ echo "built pk3/RSQ_Miniboss.pk3"
 # Whip: a simulated bullwhip; its explicit include list (tools/ stays out).
 cd "$HUB/Whip"
 rm -f "$OUT/RSQ_Whip.pk3"
-zip -q -r -X "$OUT/RSQ_Whip.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF.txt MENUDEF.txt SNDINFO.txt MODELDEF.txt CREDITS.txt README.md zscript sounds models sprites
+zip -q -r -X "$OUT/RSQ_Whip.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF.txt MENUDEF.txt SNDINFO.txt MODELDEF.txt GLDEFS.txt RSQAVHND.txt CREDITS.txt README.md zscript sounds models sprites
 echo "built pk3/RSQ_Whip.pk3"
 
 # Wheel: REMA's weapon wheel; its explicit include list (tools/ and the work queue stay out).
@@ -99,7 +99,7 @@ echo "built pk3/RSQ_Wheel.pk3"
 # Gadgets: eleven tools and the Beacon's marine (2026-12-23); its explicit include list (tools/ stays out).
 cd "$HUB/Gadgets"
 rm -f "$OUT/RSQ_Gadgets.pk3"
-zip -q -r -X "$OUT/RSQ_Gadgets.pk3" zscript.txt MAPINFO.txt CVARINFO.txt CVARINFO.companion MENUDEF.txt KEYCONF.txt SNDINFO.txt SNDINFO.companion MODELDEF.txt MODELDEF.companion GLDEFS.txt GLDEFS.looks GLDEFS.holo MODELDEF.holo TEXTURES.txt TEXTURES.looks CREDITS.txt README.md language.rstips zscript shaders models sprites sounds graphics
+zip -q -r -X "$OUT/RSQ_Gadgets.pk3" zscript.txt MAPINFO.txt CVARINFO.txt CVARINFO.companion MENUDEF.txt KEYCONF.txt SNDINFO.txt SNDINFO.companion MODELDEF.txt MODELDEF.companion MODELDEF.forged RSQAVHND.txt GLDEFS.txt GLDEFS.forged GLDEFS.looks GLDEFS.holo MODELDEF.holo TEXTURES.txt TEXTURES.looks CREDITS.txt README.md language.rstips zscript shaders models sprites sounds graphics
 echo "built pk3/RSQ_Gadgets.pk3"
 
 # GunCards: the cards on the guns (moved out of Wheel 2026-10-31); its explicit include list (tools/ stays out).
@@ -137,7 +137,7 @@ echo "built pk3/RSQ_GlowInTheDark.pk3"
 cd "$HUB/FlashFlare"
 rm -f "$OUT/RSQ_FnF.pk3"
 F=""
-for f in zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt MODELDEF.txt SNDINFO.txt CREDITS.txt README.md CREDITS.txt VOXELDEF.txt MODELDEF.torch zscript models sprites graphics voxels sounds; do
+for f in zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt MODELDEF.txt SNDINFO.txt CREDITS.txt README.md CREDITS.txt VOXELDEF.txt MODELDEF.torch RSQAVHND.txt zscript models sprites graphics voxels sounds; do
 	[ -e "$f" ] && F="$F $f"
 done
 zip -q -r -X "$OUT/RSQ_FnF.pk3" $F

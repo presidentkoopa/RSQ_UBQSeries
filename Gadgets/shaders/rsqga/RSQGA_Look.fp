@@ -1,7 +1,7 @@
 // RSQGA_Look.fp -- RSQ Gadgets: every look a gadget's skin can wear, in ONE program (RSQ FX Lab's way: RS_LegendFX.fp). From the lab's own
 // RS_AmmoOut.fp (glitch and burn-through) and RS_LegendFX.fp (veins). What differs from skin to skin is RSCodeTex, a 1x1 picture:
 //   R = burnt away, 0 to 8 eighths (x 25)      G = glitch, 0 to 3 (x 50)
-//   B = the burn's edge (0 fire, 1 green; x 10) + the veins (0 none, 1 fire, 2 lightning, 3 hologram; x 50)
+//   B = the burn's edge (0 fire, 1 green; x 10) + the veins (0 none, 1 fire, 2 lightning, 3 hologram, 4 empty: red; x 50)
 // Needs: Texture "RSNoiseTex" (tiling grey noise), Texture "RSCodeTex". Floats with a dot: the Quest compiles this as GLSL ES.
 
 float GA_Hash(vec2 p)
@@ -72,11 +72,18 @@ void SetupMaterial(inout Material material)
 		GA_Emit(material, mix(ca, cb, v * pulse), clamp(v * pulse * 1.4, 0.0, 1.0));
 	}
 	// ---- the hologram: lines running down it
-	if (veins > 2.5)
+	if (veins > 2.5 && veins < 3.5)
 	{
 		float line = 0.72 + 0.28 * step(0.5, fract(pixelpos.y * 0.5 + timer * 3.0));
 		material.Base.rgb *= line * vec3(0.75, 1.15, 0.8);
 		GA_Emit(material, vec3(0.6, 1.0, 0.7), 0.35 * smoothstep(0.94, 1.0, fract(pixelpos.y / 60.0 - timer * 0.5)));
+	}
+	// ---- empty: the gun's own shading in red, no shine, a slow pulse (FX Lab Guns' RS_EmptyRed.fp, the owner 2026-12-15: "until out of ammo then we turn red")
+	if (veins > 3.5)
+	{
+		float l = dot(material.Base.rgb, vec3(0.299, 0.587, 0.114));
+		material.Base.rgb = mix(material.Base.rgb, vec3(1.0, 0.235, 0.196) * (0.22 + 0.78 * l), 0.75);
+		material.Bright.rgb = max(material.Bright.rgb, vec3(0.18 + 0.10 * sin(timer * 3.927)));
 	}
 	if (glow > 0.0) GA_Emit(material, mix(edgeKind < 0.5 ? vec3(1.0, 0.42, 0.06) : vec3(0.15, 1.0, 0.35), vec3(1.0, 0.98, 0.85), glow * glow * glow), glow);
 }

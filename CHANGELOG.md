@@ -48,6 +48,16 @@ The Avatar with Melee and ShieldSaw baked in, in one file. It goes inside a weap
 
 - **The thrown saw no longer sticks** to the first monster it grinds: it goes on to the next ring and is home in about two seconds.
 - A stutter no longer lets a bullet through. The left trigger rings targets under either of its names. A weapon set's empty hand comes back when the saw goes away.
+## 2026-12-24 RSQ Gadgets, FnF, Saber, Whip: re-forged, in your own hands (run on the rig, not worn)
+
+**Update all four together.**
+
+- **Every gadget is a new mesh, held by RSQ Avatar's own hand**, gauntlet or glove.
+- **Three sentries**: the cannon, the heavy gatling, the light one. Built in sections. Their rounds are on their side; low they glitch, empty they are red.
+- **Four mines**: wall charge (pull its ring), clamp (holds a monster: throw him), laser (45 seconds), hazard ball (rolls after them).
+- **New**: a car bomb you drive with both hands on its remote, a burner, a motion scanner.
+- **The other hand works**: rings, cages, a second pad off the pair, the remote.
+- **FnF**: new flashlight and flare gun. **Saber**: new hilt. **Whip**: new handle; the chain and the star are as they were.
 
 ## 2026-12-24 RSQ Gadgets and RSQ Grenade: the decoy is you, and the blasts are Grenade's (run on the rig, not worn)
 

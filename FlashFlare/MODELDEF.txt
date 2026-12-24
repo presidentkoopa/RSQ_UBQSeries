@@ -145,28 +145,60 @@ Model RSQFF_Stowed
 	FrameIndex QFFW C 0 0
 }
 
-// THE FLARE GUN (zscript/rsqff/gun.zs, 2026-12-18): iAmErmac's ZBloody Hell VR flare gun as RSQ Blood Reloaded builds it
-// for the off hand (its pk3 0.2: body.obj + barrels.obj in metres, the grip at 0 0 0, its Scale / Offset). No hand drawn.
+// THE FLARE GUN (zscript/rsqff/gun.zs): forged 2026-12-24 (Gadgets/tools/forge/others.py), in cm in the controller's own frame, its barrel's end and its bore where
+// iAmErmac's gun had them. QFGS and QFGD: with the hand of RSQ Avatar's body that is worn
 Model RSQFF_Gun
 {
 	Path "models/rsqff/flaregun"
-	Model 0 "body.obj"
-	Model 1 "barrels.obj"
-	Scale -100 100 100
-	Offset 0 -30 -5
+	Model 0 "flaregun.md3"
+	SurfaceSkin 0 0 "flaregun.png"
+	SurfaceSkin 0 1 "flaregun.png"
+	SurfaceSkin 0 2 "flaregun.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
 	FrameIndex QFFG A 0 0
-	FrameIndex QFFG A 1 0
+}
+Model RSQFF_Gun
+{
+	Path "models/rsqff/flaregun"
+	Model 0 "flaregun.md3"
+	SurfaceSkin 0 0 "flaregun.png"
+	SurfaceSkin 0 1 "flaregun.png"
+	SurfaceSkin 0 2 "flaregun.png"
+	Model 1 "hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	FrameIndex QFGS A 0 0
+	FrameIndex QFGS A 1 0
+}
+Model RSQFF_Gun
+{
+	Path "models/rsqff/flaregun"
+	Model 0 "flaregun.md3"
+	SurfaceSkin 0 0 "flaregun.png"
+	SurfaceSkin 0 1 "flaregun.png"
+	SurfaceSkin 0 2 "flaregun.png"
+	Model 1 "hand_dg.md3"
+	Path "models/rsqavdg"
+	Skin 1 "doomguy.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	FrameIndex QFGD A 0 0
+	FrameIndex QFGD A 1 0
 }
 // in its place (the pocket, or RSQ Tactical Rig's flare holster): real size in map units (34 a metre, as the flare's
 // 0.34 a cm), turned half round its side axis so that where the flare stands cap up the gun hangs barrel down
 Model RSQFF_Stowed
 {
 	Path "models/rsqff/flaregun"
-	Model 0 "body.obj"
-	Model 1 "barrels.obj"
-	Scale -34 34 -34
+	Model 0 "flaregun.md3"
+	SurfaceSkin 0 0 "flaregun.png"
+	SurfaceSkin 0 1 "flaregun.png"
+	SurfaceSkin 0 2 "flaregun.png"
+	Scale -0.34 0.34 -0.34
 	USEACTORPITCH
 	USEACTORROLL
 	FrameIndex QFFG B 0 0
-	FrameIndex QFFG B 1 0
 }

@@ -216,5 +216,5 @@ Options > RSQ FnF > Flare Pocket: Flare Gun (default) or Hand Flares. With Flare
 Rig, its flare holster) holds a flare gun: grip there with the off hand to take it, grip there again to put it back, the
 off hand's trigger fires one of your flares, lit, out of the barrel. The flight is the Quick Grenade's (45 units a tic,
 gravity 0.7). The fired flare is the road flare itself: it burns what it hits, lies and burns for Burn Time. The mesh is
-RSQ Blood Reloaded's flare gun (iAmErmac's ZBloody Hell VR pack). `zscript/rsqff/gun.zs`. No hand is drawn on it yet.
+a forged break-open signal pistol (2026-12-24). With RSQ Avatar's body worn, its own hand holds the flare gun and the flashlight. `zscript/rsqff/gun.zs`.
 Not checked in a headset, with the Tactical Rig, in netplay or over a save.

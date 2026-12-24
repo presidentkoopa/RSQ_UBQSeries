@@ -11,3 +11,11 @@ Graphic "QGAICHFL", 128, 128 { XScale 4 YScale 4 Patch "QGAICHFL", 0, 0 }
 Graphic "QGAICHSH", 128, 128 { XScale 4 YScale 4 Patch "QGAICHSH", 0, 0 }
 Graphic "QGAICSWA", 128, 128 { XScale 4 YScale 4 Patch "QGAICSWA", 0, 0 }
 Graphic "QGAICBEA", 128, 128 { XScale 4 YScale 4 Patch "QGAICBEA", 0, 0 }
+Graphic "QGAICSHV", 128, 128 { XScale 4 YScale 4 Patch "QGAICSHV", 0, 0 }
+Graphic "QGAICSLT", 128, 128 { XScale 4 YScale 4 Patch "QGAICSLT", 0, 0 }
+Graphic "QGAICMAR", 128, 128 { XScale 4 YScale 4 Patch "QGAICMAR", 0, 0 }
+Graphic "QGAICMTR", 128, 128 { XScale 4 YScale 4 Patch "QGAICMTR", 0, 0 }
+Graphic "QGAICMBA", 128, 128 { XScale 4 YScale 4 Patch "QGAICMBA", 0, 0 }
+Graphic "QGAICBUR", 128, 128 { XScale 4 YScale 4 Patch "QGAICBUR", 0, 0 }
+Graphic "QGAICCAR", 128, 128 { XScale 4 YScale 4 Patch "QGAICCAR", 0, 0 }
+Graphic "QGAICSCA", 128, 128 { XScale 4 YScale 4 Patch "QGAICSCA", 0, 0 }

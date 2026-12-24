@@ -28,7 +28,7 @@ class RSQGA_PadOut : RSQGA_Out
 		BounceType "Doom"; BounceFactor 0.3; WallBounceFactor 0.3; BounceSound "rsqga/clank";
 	}
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Teleporter"; }
-	override String Skins() { return "P--"; }
+	override String Skins() { return "P-"; }
 	override bool Green() { return true; }
 	bool Paired() { return !spent && !flying && twin && !twin.bDestroyed && !twin.spent && !twin.flying; }
 	void UsedUp()
