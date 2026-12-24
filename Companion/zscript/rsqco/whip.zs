@@ -1,5 +1,5 @@
 // RSQ Companion: HIS WHIP (work order G5; owner 2026-12-23 14:52: "What about slashing and whip cracking? Or melee").
-// NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ WHIP LOADED, a monster at the whip's range gets RSQ Whip's holy chain cracked at it from his LEFT hand, his right
 // keeping the gun. The arm is a filmed move: the Carnegie Mellon database has no whip, so it is its fishing cast (79_34,

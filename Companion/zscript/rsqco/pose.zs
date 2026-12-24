@@ -1,4 +1,4 @@
-// RSQ Companion: A POSE FOR PHOTOS (work order D4). NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// RSQ Companion: A POSE FOR PHOTOS (work order D4). Run on the rig: notes/TO_TEST.md.
 //
 // IN THE HEADSET: BOTH FISTS UP over your eyes (both grips shut), held a third of a second: he strikes a pose and HOLDS IT,
 // for POSE_HOLD tics or until you ask again. Ask again and he goes on to the next of three; a fourth time lets him go.

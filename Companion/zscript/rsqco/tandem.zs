@@ -1,5 +1,5 @@
 // RSQ Companion: TANDEMS (work order B4: "Tandems with the series: a launched monster, a headlocked monster, a kicked
-// monster"). NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// monster"). Run on the rig: notes/TO_TEST.md.
 //
 // WHAT YOU DO TO A MONSTER WITH YOUR HANDS, HE PLAYS ALONG WITH:
 //   YOU LAUNCH IT (RSQ Melee's uppercut): while it is off the floor it is his first target. He shoots it in the air.

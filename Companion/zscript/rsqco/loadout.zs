@@ -1,5 +1,5 @@
 // RSQ Companion: THREE GUNS, NOT A LOCKER (the owner, 2026-12-24 10:35: "combat control, we can tell him to use certain kinds of
-// weapons or not?"; 10:40: "he proibablyt doesn't need a full arsenal?"). NOT COMPILED, NOT RUN.
+// weapons or not?"; 10:40: "he proibablyt doesn't need a full arsenal?"). Run on the rig: notes/TO_TEST.md.
 //
 //   HIS SIDEARM   the pack's first short gun. Always his, never dry.
 //   HIS MAIN GUN  what he fires nearly all the time.

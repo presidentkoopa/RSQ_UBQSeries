@@ -1,5 +1,5 @@
 // RSQ Companion: HIS BRAIN (work order H10; the owner's two research reports of 2026-12-24, notes/PARTNER_REPORT.md and PARTNER_REPORT_2.md).
-// NOT COMPILED, NOT RUN.
+// Run on the rig: notes/TO_TEST.md.
 //
 // Until now he ran down one list and the first thing on it that wanted him got him. This file is what he KNOWS and what it lets him do. The
 // things he does are still in their own files; they ask here first. Switch: He Thinks For Himself (rsqco_brain, on). Off, he is the marine

@@ -1,5 +1,5 @@
 // RSQ Companion: A FIST BUMP (work order E1: "A fist bump and a high five; a hand on his shoulder holds him back").
-// NOT TESTED, NOT COMPILED (his rule: code only; the rig runs of 16:34 and 17:07 were for the checks that are done).
+// Run on the rig: notes/TO_TEST.md.
 //
 // IN THE HEADSET, with nothing to fight: stand within BUMP_NEAR of him and hold a fist (the grip shut, either hand) out
 // toward him for BUMP_HOLD tics. He turns to you and holds his LEFT fist out, his right hand keeping the gun. Put your

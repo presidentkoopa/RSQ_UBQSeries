@@ -1,5 +1,5 @@
 // RSQ Companion: A DUEL OF SABERS (the owner, 2026-12-24 11:06: "may as well learn the saber too, a lightsaber duel sounds fun"; the build order,
-// notes/WORK_ORDER.md H1 to H5 and H7; his yes to RSQ Saber telling Rip where the blade is, 11:37). NOT COMPILED, NOT RUN.
+// notes/WORK_ORDER.md H1 to H5 and H7; his yes to RSQ Saber telling Rip where the blade is, 11:37). Run on the rig: notes/TO_TEST.md.
 //
 // WHEN. In a 1 v 1 (duel.zs), in Hunt Me and in Against Me, for as long as you have an RSQ Saber in a hand. He puts his gun away and lights a
 // saber in his RIGHT hand. Put yours away and he has his gun again. No new order and no new key. Without RSQ Saber, or with an

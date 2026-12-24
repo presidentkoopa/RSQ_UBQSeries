@@ -1,4 +1,4 @@
-// RSQ Companion: HIS NUMBERS, AS SETTINGS. MADE BY the menu pass of 2026-12-24. NOT COMPILED, NOT RUN.
+// RSQ Companion: HIS NUMBERS, AS SETTINGS. MADE BY the menu pass of 2026-12-24. Run on the rig: notes/TO_TEST.md.
 //
 // THE OWNER, 2026-12-24 12:47: "our in game options menu, it needs to be extensive but simplistic, with many fine details
 // behind a Test and Debug screen ... BD22 Reloaded is the standard beareer".

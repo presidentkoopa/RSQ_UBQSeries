@@ -1,5 +1,5 @@
 // RSQ Companion: WHAT YOU SEE OF HIS THINKING (work order H10, part 2 of notes/BRAIN.md; the owner's reports: PARTNER_REPORT.md C4, E1, E3 and 6,
-// PARTNER_REPORT_2.md A1, A3, A6 and E). NOT COMPILED, NOT RUN.
+// PARTNER_REPORT_2.md A1, A3, A6 and E). Run on the rig: notes/TO_TEST.md.
 //
 // He does not talk. This file is how you know what he has noticed, what he means to do, and that he has you in mind. With He Thinks For
 // Himself off nothing in it does anything.

@@ -1,6 +1,6 @@
 // RSQ Companion: HIS HEALTH BAR (the owner 2026-12-24 02:55: "we have RSQ Visual Rewards, so maybe he can have a HP bar";
 // 03:40, on changing RSQ Visual Rewards for it: "Yes but invent no new art").
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // With RSQ Visual Rewards loaded he has the health bar its monsters have: the same bar, by your own bar settings (it
 // shows when he is hurt or you aim at him; a friend's has the heart, and is blue with Ally Colour on). Nothing is drawn

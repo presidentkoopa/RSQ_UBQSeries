@@ -1,5 +1,5 @@
 // RSQ Companion: MORE MOVES IN ANY FIGHT (work order H8: "blocks a claw high and low; roundhouse and side kick; punch runs; a
-// knock shown on the side he was hit; a turn to what is behind him"). NOT COMPILED, NOT RUN.
+// knock shown on the side he was hit; a turn to what is behind him"). Run on the rig: notes/TO_TEST.md.
 //
 // Everything filmed here is the Carnegie Mellon database's, in his table of moves (tools/mocap/clips.txt has each clip, its
 // seconds and how its numbers were found; sheet_fight_moves.png is what they look like), played by body.zs DoArm. EVERY BLOW

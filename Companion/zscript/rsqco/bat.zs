@@ -1,5 +1,5 @@
 // RSQ Companion: HE BATS A SHOT BACK WITH HIS BLADE (work order F4: "Saber: a blade of his own; he bats a missile back").
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ SABER LOADED, a monster's shot that is coming at him and is not a rocket is met with his blade: it lights in
 // his left hand, he swings his filmed slash at the shot, and as the shot reaches the blade it is TURNED and flies back

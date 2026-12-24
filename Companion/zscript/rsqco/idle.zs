@@ -1,5 +1,5 @@
 // RSQ Companion: WHAT HE DOES BETWEEN FIGHTS (work order D2: "Idle life: checks his gun, sits when you stop long, a wave
-// when you load in, a salute at the exit"). NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// when you load in, a salute at the exit"). Run on the rig: notes/TO_TEST.md.
 //
 // Two filmed moves of the Carnegie Mellon database, in his table (tools/mocap/clips.txt), played through body.zs DoArm: his
 // LEFT arm follows the film, his right hand keeps the gun low.

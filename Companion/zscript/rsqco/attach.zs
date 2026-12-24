@@ -1,5 +1,5 @@
 // RSQ Companion: ATTACHMENTS ON HIS GUN (work order A6: "Attachments shown on his gun and counted (quiet, spread, long)").
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WHICH HE HAS: THE OWNER'S WORD (2026-12-24 02:02, asked which attachments he gets: "Every one you carry"). The same
 // rule as his guns: an attachment whose item is in your pockets, he has one of. It goes on the FIRST FREE MOUNT of the

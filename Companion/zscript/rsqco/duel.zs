@@ -1,5 +1,5 @@
 // RSQ Companion: 1 v 1 (the owner, 2026-12-24 03:30: "someone we can 1 v 1"; 03:35: "real damage both ways, toggle on off";
-// 09:00, of losing it: DOWN, "when he comes to get us, the countdown stops"). NOT COMPILED, NOT RUN.
+// 09:00, of losing it: DOWN, "when he comes to get us, the countdown stops"). Run on the rig: notes/TO_TEST.md.
 //
 // THE ORDER "1 v 1" (RSQ Wheel's ITEMS ring, or the inventory bar) starts it; taken again it calls it off.
 //   FIRST       DU_READY tics in which he walks off from you, his back turned, to DU_APART. Nobody can be hurt yet. Both

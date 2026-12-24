@@ -1,5 +1,5 @@
 // RSQ Companion: HIS SHIELD BASH (the rest of work order F2: "bullets, a bash, the saw thrown": this is the bash).
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ SHIELDSAW LOADED, every third blow at a monster that has reached him is a SHOVE WITH HIS SHIELD: it comes
 // up on his left arm, he drives it into the monster with a filmed shove, and the monster is thrown back and lifted,

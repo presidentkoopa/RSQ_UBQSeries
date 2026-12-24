@@ -1,4 +1,4 @@
-// RSQ Companion: WHERE HE STANDS (his brain, part 1; notes/BRAIN.md). NOT COMPILED, NOT RUN.
+// RSQ Companion: WHERE HE STANDS (his brain, part 1; notes/BRAIN.md). Run on the rig: notes/TO_TEST.md.
 //
 // Until now, in a fight, he sidestepped at his gun's best distance from the monster wherever that was (marine.zs FightMove), and at ease he stopped
 // behind you on your own trail. With He Thinks For Himself on he picks a PLACE. Off, StandMove says false at once and nothing here happens.

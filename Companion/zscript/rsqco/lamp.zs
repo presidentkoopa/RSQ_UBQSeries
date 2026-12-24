@@ -1,5 +1,4 @@
-// RSQ Companion: HIS HELMET LAMP. NOT COMPILED, NOT RUN (the owner, 2026-12-24 11:37: "no checks until code is done and i
-// give the word").
+// RSQ Companion: HIS HELMET LAMP. Run on the rig: notes/TO_TEST.md.
 //
 // THE OWNER, 2026-12-24 12:16: "he needs an optimized helmet light with some kind of glow to it, look at RSQ GITD and see
 // what it can offer us, or RSQ FnF for people who prefer dynamic lights". 12:21: "this isn't necessacaraily a vr mod".

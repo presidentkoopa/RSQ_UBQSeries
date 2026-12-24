@@ -1,5 +1,5 @@
 // RSQ Companion: HE HUNTS YOU, HE IS AGAINST YOU, YOU BREAK UP AND TEAM UP (the owner, 2026-12-24 03:30: "someone we can 1 v 1, be
-// hunted, work with, work against, team up, break up"). NOT COMPILED, NOT RUN. Built on the 1 v 1 (duel.zs): the same fight, the same
+// hunted, work with, work against, team up, break up"). Run on the rig: notes/TO_TEST.md. Built on the 1 v 1 (duel.zs): the same fight, the same
 // real damage switch, the same end, DOWN on one side and a hand up.
 //
 // HUNT ME (an order; again, and it is called off). He goes. When you next look he is nowhere: he is put on ground YOU HAVE WALKED, at

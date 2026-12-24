@@ -1,5 +1,5 @@
 // RSQ Companion: HUNTING YOU, AND AN EQUAL (work order H10, the third of the three on brain.zs; notes/BRAIN.md; the owner's two research
-// reports of 2026-12-24: "one" is notes/PARTNER_REPORT.md, "two" is PARTNER_REPORT_2.md). NOT COMPILED, NOT RUN.
+// reports of 2026-12-24: "one" is notes/PARTNER_REPORT.md, "two" is PARTNER_REPORT_2.md). Run on the rig: notes/TO_TEST.md.
 // Switch: He Thinks For Himself (rsqco_brain). Off: every function here answers what the code did before, and he hunts, aims and forgets as he did.
 //
 // THE HUNT DOES NOT CHEAT (Hunt Me, Against Me). Two minds, as Alien: Isolation has them (two F1). THE DIRECTOR knows where you are, and gives him

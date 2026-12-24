@@ -1,5 +1,5 @@
 // RSQ Companion: HIS GUNS LEVEL, IN OUR GUN BONSAI (work order A7: "His guns level and take upgrades the way yours do").
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // THE OWNER'S WORDS (2026-12-24): 02:02 "A system of his own"; 02:32 "levelling first"; 02:33 "gunbonsai, ours, RSQ GBOVR,
 // the one with offhand support"; 02:41 "full version".

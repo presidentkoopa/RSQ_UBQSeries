@@ -10,7 +10,8 @@ fifteen pieces, arms and legs worked out every tic, moved by motion capture of a
 
 **[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod. Single player.
 
-**Update these with it, if you use them.** Each was changed for him: RSQ SlowMo, RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ Wheel, RSQ Gadgets, RSQ Melee.
+**Update these with it, if you use them.** Each was changed for him: RSQ SlowMo, RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ Wheel,
+RSQ Gadgets, RSQ Melee, RSQ Saber, RSQ Score, RSQ Controls.
 
 **Where it stands (2026-12-24).** Nobody has worn him in a headset or heard him yet. Everything on this page has run on the test rig and is in the
 download.
@@ -48,6 +49,11 @@ download.
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 # For players
+
+**In the game, press F1.** With RSQ Controls he has a tab of his own there, RIP: every order, every hand sign and what each thing he does means. Without it F1 opens the same
+list as a page of his own. It is also under Help in his options.
+
+<p align="center"><img src="renders/f1_rip.png" alt="The RIP tab on F1: his orders on the left, the picked one explained on the right (drawn from the page's data, outside the game)" width="640"></p>
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -89,7 +95,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 | **Use on him twice**, quickly | His guns and levels, with RSQ Gun Bonsai VR |
 | **By hand**, empty hand, grip shut | A fist up over your eyes: stay. Draw the hand in to your chest: come along. An arm held out at a place: go there, if he can see a way; if not he shakes his head |
 | **A hand on his shoulder**, shut | He waits as long as you hold it |
-| **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Hold Fire / Fire At Will, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
+| **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Use This (he carries the gun you hold from then on), Hold Fire / Fire At Will, 1 v 1, Hunt Me, Against Me, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
 | **RSQ Wheel** | Point at the sheet in the middle of the ring and pull the main hand's trigger: a ring of his orders alone. The off hand's trigger: your gadgets alone. The same again, BACK or Open Wheel returns. The sheet says so. The orders are on the ITEMS ring too |
 | **Both fists up** | He strikes a pose for a photo. (The pose has run; the sign itself needs a headset to check) |
 | **1 v 1** | An order that starts a duel with him; again, and it is called off |
@@ -136,8 +142,10 @@ call it off or leave the map. He does not know where you are: he has a rough hin
 stay low, break his line of sight, and he loses you and has to search. If his trust in you is used up he turns against you by himself; beat him and give him your hand to win him back.
 
 **His helmet lamp.** On the left of his helmet, on in dark rooms and while your own RSQ FnF flashlight is on. It shines where he looks, dims when he looks at
-you, and flickers when he is DOWN so you can find him. Lamp Light picks how it lights a room: Automatic, Glow Only, or a Dynamic Light. Automatic uses
-RSQ Texture Lights, where walls and monsters catch his beam with no dynamic light, or the glow without it.
+you, and flickers when he is DOWN so you can find him. Lamp Light picks how it lights a room: Automatic, Glow Only, or a Dynamic Light. Automatic lights
+walls and monsters with no dynamic light when `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3` is loaded, and is the glow alone without it.
+
+<p align="center"><img src="renders/2026-12-24/room41_lamp.jpg" alt="Rig frames: his helmet lamp in a dark room" width="700"></p>
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -220,6 +228,7 @@ Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the 
 | Together | He Revives You, Real Duel Damage, Can Turn On You | On |
 | Look | His Laser, Helmet Lamp, Lamp Light | On, In The Dark, Automatic |
 | | Guns And Levels | opens his screen |
+| | Help | opens how to use him |
 
 **Test and Debug** holds everything else, 79 rows: a switch for each toy and move, and his numbers. Among them: how near he follows, his fighting range, reaction time and
 gun damage, his share of the kills, stimpacks and grenades a map, the seconds between his throws, the clock when he is DOWN, his aim at you, the head start in a hunt,
@@ -240,12 +249,12 @@ The work order is `notes/WORK_ORDER.md`; every launch and its result is in `note
 
 | Area | In the download, run on the rig | Not started |
 |---|---|---|
-| Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, levelling in Gun Bonsai VR, his own level, his screen, the health bar | Resetting his upgrades; ammo shown on his gun |
-| Fighter | Fight movement, reaction time, tandems, butt, fist and boot, slow-motion dive, 1 v 1 | Personalities; being hunted; against you for a map |
-| Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN | Barks (they need series sounds) |
+| Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, three guns at a time, levelling in Gun Bonsai VR, his own level, his screen, the health bar | Resetting his upgrades; ammo shown on his gun |
+| Fighter | Fight movement, reaction time, tandems, butt, fist and boot, round and side kicks, runs of blows, slow-motion dive, 1 v 1, Hunt Me, Against Me, breaking up and making up | Personalities |
+| Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN, where he stands, covering a reload, the retreat, his helmet lamp | Barks (they need series sounds) |
 | Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump | Break room routines and its games; a salute, sitting |
 | Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy | A headlock of his own |
-| Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel, the 1 v 1 order |  |
+| Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel, Use This |  |
 | Moves | Captured throw, punch, kick, two cuts, whip crack, wave, flex, offer, uppercut, shove | A high five |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -331,7 +340,7 @@ A new pack needs that lump and nothing from this mod. Without any, he carries Do
 
 Any mod can ask him where he is and how he is: `RSQCO_Service` (`zscript/rsqco/series.zs`).
 
-Six were changed for him, each by the owner's word:
+These were changed for him, each by the owner's word:
 
 | Mod | What was added | For |
 |---|---|---|
@@ -342,6 +351,7 @@ Six were changed for him, each by the owner's word:
 | RSQ Saber | `blade.*`: where your blade is and how it moves; `blade.meets`: its own sparks, sound and buzz when his blade meets yours | The duel of sabers |
 | RSQ Score | His revive makes the same blast as yours | His revive blast |
 | RSQ Gadgets | One request, `friend.set`: a friend may set a gadget of yours | His spring mine and decoy |
+| RSQ Controls | The RIP tab on F1, shown only when he is loaded | How to use him |
 | RSQ SlowMo | Two requests: `down.help`, a friend gets you up; `down.friend`, a friend puts you DOWN with no kill owed | The rescue and the 1 v 1 |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -391,8 +401,6 @@ Six were changed for him, each by the owner's word:
 
 <a name="planned"></a><img src="../design/readme_art/heads/companion/planned.gif" alt="Planned" height="44">
 
-- **With you or against you:** being hunted through a map; working against you for a map; teaming up and breaking up, decided by
-  trust.
 - **The break room:** his routines there and how he plays each game (`notes/ARCADE_GAMES.md`), pool included.
 - **Any weapon pack** that carries his table, as they come.
 - **Later:** personalities, barks, a squad, a director.

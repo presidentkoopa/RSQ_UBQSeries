@@ -1,5 +1,5 @@
 // RSQ Companion: HIS OWN HOOK AND KICK (the rest of work order F1: "he hooks after you, and hooks a monster for a kick
-// of his own"). NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// of his own"). Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ GRAPPLE LOADED, now and then he throws his claw at the monster he is fighting, is pulled to it, and ARRIVING
 // IS THE KICK, as your own hook does it (the owner's rule for RSQ Grapple, core.zs head, 2026-11-24: "if i grapple a

@@ -1,5 +1,5 @@
 // RSQ Companion: TRUST (work order D3: "Trust, unseen: raised by revives, fist bumps, handing him ammo; it changes how
-// bold he is"). NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// bold he is"). Run on the rig: notes/TO_TEST.md.
 //
 // ONE NUMBER, 0 to 100, never shown: no meter, no message, no sound. It starts at TR_START (50), and AT 50 HE IS EXACTLY
 // THE MARINE THAT WAS RUN ON THE RIG: every effect below is nothing at 50 and grows evenly to either end.

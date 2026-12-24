@@ -1,5 +1,5 @@
 // RSQ Companion: THE SAW HE THROWS (the rest of work order F2: "a saw he throws that comes back").
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ SHIELDSAW LOADED, now and then he throws its disc at the monster he is fighting, with his filmed throw; it
 // does to the monster what your own thrown disc does, and comes back to his hand.

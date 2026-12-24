@@ -1,5 +1,5 @@
 // RSQ Companion: HIS BLADE (work order G4; owner 2026-12-23 14:52: "What about slashing and whip cracking? Or melee").
-// NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // ONLY WHILE YOUR OWN SABER IS OUT: THE OWNER'S WORD (2026-12-24 02:02, asked who strikes first up close: "Butt and fist
 // first", the choice that read "the blade only comes out when you have yours out"). With an RSQ Saber in either of your

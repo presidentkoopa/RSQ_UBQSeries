@@ -1,5 +1,5 @@
 // RSQ Companion: HIS UPPERCUT SETS UP YOUR SHOT (work order F5: "an uppercut that sets up yours").
-// NOT TESTED, NOT COMPILED (his rule: code only until he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WITH RSQ MELEE LOADED, a light monster that has reached him is now and then hit UPWARD: it leaves the floor, held in
 // its pain for the flight, and HE DOES NOT SHOOT, CUT OR HIT IT WHILE IT IS UP: that shot is yours. (The other way

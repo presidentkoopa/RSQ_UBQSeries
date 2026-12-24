@@ -1,5 +1,5 @@
 // RSQ Companion: HIS FIST AND HIS BOOT (work order G3; owner 2026-12-23 14:52: "What about slashing and whip cracking?
-// Or melee"). NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// Or melee"). Run on the rig: notes/TO_TEST.md.
 //
 // A monster that has reached him is hit, not shot at from an inch. He jabs it with his LEFT fist, his right hand keeping the
 // gun, and every third blow at the same monster is his BOOT, which throws it back to where his gun can work. Both are filmed

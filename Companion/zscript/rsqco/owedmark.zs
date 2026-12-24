@@ -1,5 +1,5 @@
 // RSQ Companion: THE MARK ON THE MONSTER HE OWES, AND HIS REVIVE BLAST (the owner, 2026-12-24 09:32: "if we are both down, i see both
-// targets? ... does he have the save revive area blast as i do?"; 09:34, to adding both: "yes"). NOT COMPILED, NOT RUN.
+// targets? ... does he have the save revive area blast as i do?"; 09:34, to adding both: "yes"). Run on the rig: notes/TO_TEST.md.
 //
 // THE MARK. While he is DOWN by a monster, that monster wears the THAT ONE diamond (commands.zs RSQCO_Mark: RSQ ShieldSaw's lock
 // diamond in his own green). Kill it and he is up. YOURS, when you are DOWN too, is RSQ SlowMo's red crosshair. If it is one

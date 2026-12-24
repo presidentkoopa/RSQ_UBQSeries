@@ -1,5 +1,5 @@
 // RSQ Companion: HE SHARES (work order C3: "He hands you a magazine, a medkit or a grenade when you are low").
-// NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
+// Run on the rig: notes/TO_TEST.md.
 //
 // WHEN YOU ARE LOW HE THROWS YOU WHAT YOU NEED, with the filmed throw (the Carnegie Mellon database's "Catch And Throw",
 // 143_20, his LEFT arm, his right keeping the gun: body.zs DoArm), and it lands at your feet or in your hands:
