@@ -33,6 +33,7 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
   WEAPONTEST and said "desktop WEAPONTEST": LOOK IN THAT FOLDER when he names it, do not ask) + the body + the hand that holds. Made with
   `into_pack.py` (four files) then RSQ_VanillaDoomGuns `avatar/hold_pack.py` (branch there: c6abab0500, on top of the Forge2 lane's bridge f50da46).
   Rig, not headset: loads, no script errors, solid body looking down, the hold test holds. Body Test 1 and 2 (on 0.99.6) are the same change, older guns.
+- **For the forge lane, how a set gets its avatar (he asked for it 12-24 02:30): RSQ_VanillaDoomGuns main `avatar/FOR_THE_FORGE.md`.** One avatar source (here), the forge packs it; the bridge and dressing become the forge's.
 - **A HAND THAT STAYS ON WHAT IT HOLDS (asked by the Arcade Systems session through him, 09:36). Built, NOT WORN, NOT ON MAIN.**
   Branch `avatar-armlayer-vanilla-not-tested` here (f41c441ee) and in RSQ_VanillaDoomGuns (a205be522a). Pack with him:
   `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.6_Body_Test_2.pk3` = Body Test 1 + this (`into_pack.py`, then RSQ_VanillaDoomGuns `avatar/hold_pack.py`).
