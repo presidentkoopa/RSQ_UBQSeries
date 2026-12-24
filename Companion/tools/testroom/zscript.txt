@@ -686,6 +686,42 @@ class RSQCO_Room : EventHandler
 			if (!m.isDown) m.health = 100;
 			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 93 tic %d: roundhouse %d, side kick %d, behind him %d, runs %d, claws blocked %d, arm up for nothing %d; he is %s", k, m.nMxRound, m.nMxSide, m.nMxBack, m.nMxRun, m.nBkMet, m.nBkIdle, m.isDown ? "DOWN" : "up");
 		}
+		// ---- 94: HIS LAMP. The room goes dark: it comes on by itself. He looks along a wall, at the floor, at you; the console changes
+		// the way it lights (rsqco_lamplight). Then the room is light again and it goes off.
+		if (scene == 94)
+		{
+			if (k == 5)
+			{
+				m.SetOrigin(ck.Spot(90, 0), false); m.staying = true; m.post = m.pos; m.sent = false; m.health = 100;
+				for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(56);
+			}
+			if (k == 300) for (int i = 0; i < level.Sectors.Size(); i++) level.Sectors[i].SetLightLevel(208);
+			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 94 tic %d: lamp %d, beam %d, glow %d, lands on %d at %.0f, spot on a wall %d, on a floor %d, real light %d, the surfaces show it %d", k, m.lpLit,
+				m.lpCone != null && !m.lpCone.bInvisible, m.lpHalo != null && !m.lpHalo.bInvisible, m.lpKind, m.lpFar, m.lpWall != null && !m.lpWall.bInvisible, m.lpFlat != null && !m.lpFlat.bInvisible, m.lpPool != null, m.lpField);
+		}
+		// ---- 95: A REAL FIGHT, HIS BRAIN AND HIS PLACE. Three imps and two shotgun men ahead of you, awake; at 220 a chaingunner behind you.
+		// Where he stands against you, how bad he thinks it is, what it costs.
+		if (scene == 95)
+		{
+			if (k == 5)
+			{
+				m.staying = false; m.sent = false; m.health = 100;
+				ma = ck.Put("DoomImp", ck.Spot(-60, -480), pmo, 300, false);
+				mb = ck.Put("DoomImp", ck.Spot(60, -520), pmo, 300, false);
+				mc = ck.Put("DoomImp", ck.Spot(0, -600), pmo, 300, false);
+				ck.Put("ShotgunGuy", ck.Spot(-120, -560), pmo, 200, false);
+				ck.Put("ShotgunGuy", ck.Spot(120, -560), pmo, 200, false);
+			}
+			if (k == 220) ck.Put("ChaingunGuy", ck.Spot(0, 260), pmo, 200, false);
+			if (!m.isDown) m.health = 100;
+			pmo.A_SetHealth(100);
+			if (k > 5 && k % 10 == 0)
+			{
+				double off = Actor.DeltaAngle(pmo.angle, pmo.AngleTo(m));
+				Console.Printf("ROOM 95 tic %d: danger %.0f, his foe %s; he is %.0f from you, %.0f degrees off your view; in your line %d; traces %d in %d tics, most %d; shots %d", k, m.bnDanger,
+					m.foe != null ? m.foe.GetClassName() .. "" : "none", m.Distance2D(pmo), off, abs(off) < 12.0, m.wsRayAll, m.wsTics, m.wsRayMost, m.shots);
+			}
+		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
 		if (scene == 60 && k == 5)

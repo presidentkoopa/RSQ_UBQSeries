@@ -57,6 +57,8 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   74: ('1 v 1: he wins, DOWN, up',      lambda L: any('by him 1; ON YOU' in l for l in L) and any(re.search(r'duel 0 live 0; you (100|66|33) health.*by him 1; -', l) for l in L)),
   75: ('1 v 1: you win, he is DOWN, up', lambda L: any('by your hand 1' in l for l in L) and any('Use on him: he is up, health 100' in l for l in L)),
   76: ('1 v 1, no real damage',         lambda L: any('by him 1' in l for l in L) and all('you 100 health' in l for l in L if '76 tic' in l)),
+  94: ('his lamp: on in the dark, off in the light', lambda L: any('lamp 1, beam 1, glow 1' in l for l in L) and any('real light 1' in l for l in L) and any(re.search(r'tic 3[4-9]\d: lamp 0', l) for l in L)),
+  95: ('beside you, out of your line',  lambda L: (lambda v: None if len(v) < 20 else sum(v) * 10 < len(v))([int(m.group(1)) for l in L for m in [re.search(r'in your line (\d)', l)] if m])),
   77: ('a monster ends it',             lambda L: any('the duel is over' in l for l in L)),
   90: ('sabers: your blade held still',  lambda L: (most(L, r'cuts (\d+)') or 0) >= 3 and (most(L, r'stopped (\d+) parried') or 0) > 0 and (most(L, r'touches you (\d+)') or 0) > 0),
   91: ('sabers: you swing at him',       lambda L: (most(L, r'he stopped (\d+)') or 0) > 0 and (most(L, r'touches you \d+ him (\d+)') or 0) > 0),
