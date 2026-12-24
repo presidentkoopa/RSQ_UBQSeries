@@ -48,6 +48,8 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   64: ('he calls a target behind you',   lambda L: (most(L, r'calls (\d+)') or 0) > 0 and (most(L, r'knocks (\d+)') or 0) == 2 and any('the arrow is on DoomImp' in l for l in L)),
   65: ('his spring mine',                lambda L: (most(L, r'set by him (\d+)') or 0) > 0),
   66: ('his decoy as he goes down',      lambda L: (most(L, r'dropped (\d+)') or 0) > 0 and any('RSQGA_Holo and RSQGA_Holo' in l for l in L)),
+  67: ('a hand on his shoulder',         lambda L: any(re.search(r'held 1, .*shots 0', l) for l in L) and any(re.search(r'held 0, times 1', l) for l in L)),
+  68: ('he checks his gun',              lambda L: (most(L, r'checks (\d+)') or 0) > 0 and all(m.group(1) == m.group(2) for l in L for m in [re.search(r'in the gun (-?\d+) \(were (-?\d+)\)', l)] if m)),
   59: ('the Wheel: his ring',            lambda L: any('into slot' in l and 'RSQCO_Cmd' in l and 'RSQGA_' not in l for l in L)),
   60: ('the Wheel: the gadget ring',     lambda L: any('into slot' in l and 'RSQGA_' in l and 'RSQCO_Cmd' not in l for l in L)),
 }

@@ -349,6 +349,20 @@ class RSQCO_Room : EventHandler
 			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 66 tic %d: he is %s; dropped %d; the imps are after %s and %s", k, m.isDown ? "DOWN" : "up", m.nGadget - base0, ma != null && ma.target != null ? ma.target.GetClassName() .. "" : "nothing", mb != null && mb.target != null ? mb.target.GetClassName() .. "" : "nothing");
 			if (k == 260 && m.isDown) m.GetUp("the test is over", 100);
 		}
+		// ---- 67: he stands 30 in front of you; the console puts your left hand on his shoulder, shut; a pinky comes at him from
+		// tic 90 and he must not fire until you let go
+		if (scene == 67)
+		{
+			if (k == 5) { m.SetOrigin((0, -570, 0), false); m.staying = true; base0 = m.nShoulder; base1 = m.nShots; }
+			if (k == 60) { ma = ck.Put("Demon", (0, -100, 0), m, 4000, true); }
+			if (k > 5 && k % 15 == 0) Console.Printf("ROOM 67 tic %d: held %d, times %d; your left hand %d %d %d, his shoulder height %d, he is at %d %d; shots %d", k, m.shoOn, m.nShoulder - base0, pmo.OffhandPos.x, pmo.OffhandPos.y, pmo.OffhandPos.z, m.pos.z + m.height * 0.82, m.pos.x, m.pos.y, m.nShots - base1);
+		}
+		// ---- 68: both of you have stood still long enough: he checks his gun
+		if (scene == 68)
+		{
+			if (k == 5) { m.SetOrigin((0, -530, 0), false); m.staying = true; m.nWait = 1; m.idNext = 0; m.idStill = 415; base0 = m.nCheck; base1 = m.rounds; }
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM 68 tic %d: checks %d, checking %d; rounds in the gun %d (were %d); his gun %s", k, m.nCheck - base0, m.idGun, m.rounds, base1, gun);
+		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
 		if (scene == 60 && k == 5)
