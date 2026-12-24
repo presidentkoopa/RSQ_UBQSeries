@@ -60,7 +60,10 @@ the first check), no call to a function that is not there, no field declared twi
   3. DONE 02:45 (branch `companion-levels`, in `companion-check-2`, not compiled): A7, "levelling first"; "gunbonsai,
      ours, RSQ GBOVR, the one with offhand support"; "full version". His guns level inside RSQ Gun Bonsai VR, a record
      each; the player picks his cards. THIS LANE CHANGED Gun Bonsai VR's core, with his leave. Plan and what was read:
-     `notes/LEVELLING_PLAN.md`. A check must build Gun Bonsai VR from the branch too.
+     `notes/LEVELLING_PLAN.md`. A check must build Gun Bonsai VR from the branch too. **02:48, HIS VERDICT: "some of
+     this seems thin for Full Version". IT IS THE CORE ONLY. Seven things are owed (the foot of that file): projectile
+     upgrades, Rapid Fire, melee not paying the gun, his levels seen, a respec, player XP (asked), the hidden objects.
+     THESE COME BEFORE GADGETS AND THE WRIST CAMERA.**
   4. Then F6: "Yes: I change Gadgets": the small change in RSQ Gadgets so he can set a tool down. ALLOWED FOR THIS.
   5. Then E3 wrist camera: "check forge2 parts kit" for a wrist screen; build with what is there, or say there is none.
 - NOT BUILT, his word: a headlock of his own ("Skip it").

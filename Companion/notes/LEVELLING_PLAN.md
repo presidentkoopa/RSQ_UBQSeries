@@ -72,3 +72,23 @@ a. Read the four NOT YET READ items. b. GBOVR: the flag, `FriendInfoFor`, the cl
 service door. c. Companion `levels.zs`, the hooks in `marine.zs` Fire, the hidden weapon objects, a switch and a
 menu row. d. `tools/nameclash.py`; merge into `companion-check-2`; scenes in `tools/checktest3`; the notes.
 A check must build RSQ Gun Bonsai VR from the branch too.
+
+## WHAT IS THIN, AND OWED (the owner, 02:48, on the report of the first pass: "some of this seems thin for Full Version, justify your decison making")
+The first pass (02:45) is the core: a record for each of his guns, his hits paid to it, his level-up served to the
+player. It was called the full version and is not. Owed, in this order, on `companion-levels`:
+1. PROJECTILE UPGRADES WERE LEFT OUT ON AN ASSUMPTION, NOT A READING. His missiles name the player as their target and
+   are claimed for his gun before Gun Bonsai first sees them, so homing, high velocity, bouncy, piercing and
+   fragmentation shots may simply work on his rocket launcher and plasma gun. READ Gun Bonsai's projectile path
+   (`OnProjectileCreated`, where the handler meets a new missile) and open every upgrade that does.
+2. RAPID FIRE acts on the player's weapon, so it was dropped. It can be his: his own rate of fire read from his
+   record's Rapid Fire level (the service's `upgrades` answer, for a friend record). The same look at every other
+   dropped upgrade: can his side do what it does?
+3. HIS BUTT, FIST, BLADE AND WHIP PAY THE GUN IN HIS HANDS. A shortcut. Only what the gun fires should pay the gun:
+   claim around `Shoot` and let go after it.
+4. HIS LEVELS CANNOT BE SEEN ANYWHERE but in a message when one is gained. Owed: his guns on Gun Bonsai VR's status
+   screen (level, XP, upgrades), and the level of the gun in his hands where the player can see it.
+5. NO RESPEC of a gun of his.
+6. WHETHER HIS GUN'S LEVEL PAYS THE PLAYER PLAYER XP was this lane's call (no). Asked of him at 02:50.
+7. THE HIDDEN WEAPON OBJECTS are a workaround taken without a second look. Before the check: read what RSQ Gun Cards,
+   Distance Grab and the weapon pack do with a Weapon actor that appears in a map, and whether a record can be kept
+   without a live object between level-ups (made only while his cards are being picked).
