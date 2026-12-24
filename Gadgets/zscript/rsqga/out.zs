@@ -129,7 +129,7 @@ class RSQGA_Out : Actor
 			let m = it.thing;
 			if (m == but || !Hostile(m)) continue;
 			double d = Distance3D(m);
-			if (d >= best || !Sees(m, far)) continue;
+			if (d >= best || !CheckSight(m, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;		// (nearer than best: within `far`)
 			best = d; who = m;
 		}
 		return who;

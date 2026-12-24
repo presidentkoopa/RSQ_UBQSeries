@@ -1,9 +1,8 @@
 // THE REAL WHIP (2026-12-23; the owner: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain
 // form", and of its numbers: "Castlevania's, all of them"). This file is RSQ Castlevania's zscript/rcvw/real.zs of
 // 2026-12-21 (its vr/WHIP_REAL.md has every number's measurement) under this mod's names. What is different here is
-// said where it is: no levels (the whip is its third, the holy chain: chain.zs CHAIN_LEN, CHAIN_DMG), no whip grapple (his answer: "No,
-// leave it out"; the Series has RSQ Grapple), the Series' own targets (monsters, and RSQ Melee's barrels), settings
-// read directly, the crack's light through the Series' stand-in for lights.
+// said where it is: no levels (the whip is its third, the holy chain: chain.zs CHAIN_LEN, CHAIN_DMG), a barrel offered to RSQ
+// Melee first, settings read directly, the crack's light through the Series' stand-in for lights.
 //
 // The simulated thong is the weapon (Real Whip, rsqwp_real, on):
 //
@@ -142,6 +141,7 @@ extend class RSQWP_Whip
 	void RealTrig(int i, PlayerPawn pmo, int hand)
 	{
 		bool t = pmo.player && (pmo.player.cmd.buttons & (hand ? BT_OFFHANDATTACK : BT_ATTACK));
+		if (t && !rlTrig[i] && wstate[i] == ST_OUT) Count(pmo, TL_OUT);
 		if (t != rlTrig[i] && wstate[i] == ST_OUT && (rsqwp_debug != 0))
 			Console.Printf("T_WPW %d TRIGGER t%d: %s (%.1f links coiled)", i, level.maptime, t ? "held, the thong runs out" : "let go, it gathers into the coil", cp[i]);
 		rlTrig[i] = t;
@@ -248,6 +248,7 @@ extend class RSQWP_Whip
 		double fz = level.PointInSector(at.xy).floorplane.ZatPoint(at.xy);
 		double vl = vel.Length();
 		bool ground = at.z - fz <= GROUND_NEAR && vel.z < 0 && -vel.z >= GROUND_DOWN * vl;
+		GrTry(i, pmo, hand, at, sp);     // THE GRAPPLE (grapple.zs): a crack landing on a hook point that glints catches it
 		// by its speed, on the one scale the thong's touch already uses (chain.zs: TOUCH_FULL is the whole lash)
 		int dmg = int(LASH_DMG * CHAIN_DMG * clamp(sp / TOUCH_FULL, 0.25, 1.0) * (perfect ? PERFECT_DMG : 1.0));
 		// HEARD: the light crack up to half way, the heavy one past it, louder and sharper the faster; a perfect crack is both
@@ -270,9 +271,9 @@ extend class RSQWP_Whip
 		// a thing in the last TOUCH_GAP tics comes off what the crack gives it (chain.zs hitDmg).
 		int n = 0;
 		Vector3 way = vl > 0.01 ? vel / vl : (0, 0, 0);
-		// THE SERIES' TARGETS (lash.zs, as its Wide Swing): monsters, and a projectile that can be shot (the shield's kind);
-		// the nearest barrel-like thing the crack reaches is RSQ Melee's to launch (lash.zs AskBarrel: "whip lash" is one of
-		// the owner's Any Blow). Castlevania's crack strikes every shootable thing (its candles and blocks).
+		bool met = false;
+		// ITS TARGETS (2026-12-24, as Castlevania's): every shootable thing. One that is no monster and no shot is struck after
+		// the walk (lash.zs Things): the nearest is offered to RSQ Melee first, which launches a barrel.
 		Actor bar = null;
 		double barD = 1e9;
 		let it = BlockThingsIterator.CreateFromPos(at.x, at.y, at.z, 64, CRACK_R + 64, false);
@@ -280,6 +281,7 @@ extend class RSQWP_Whip
 		{
 			let v = it.thing;
 			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || v.bFRIENDLY || NotATarget(v)) continue;
+			if (GrSpares(i, v)) continue;     // what the whip has just caught, or could catch, is not struck (grapple.zs)
 			if (v.bMISSILE && v.target == pmo) continue;
 			if (abs(at.x - v.pos.x) > v.radius + CRACK_R || abs(at.y - v.pos.y) > v.radius + CRACK_R) continue;
 			if (at.z < v.pos.z - CRACK_R || at.z > v.pos.z + v.height + CRACK_R) continue;
@@ -287,10 +289,15 @@ extend class RSQWP_Whip
 			if (!v.bISMONSTER && !v.bMISSILE)
 			{
 				double db = (v.pos.xy - at.xy).Length();
+				int rest = dmg - Dealt(i, v);
+				met = true;
+				if (rest <= 0) continue;
+				ThingAdd(v, rest);
 				if (db < barD) { bar = v; barD = db; }
 				continue;
 			}
 			int give = dmg - Dealt(i, v);
+			met = true;
 			if (give <= 0) continue;
 			Note(i, v, give); RSQWP_Events.Whipped(v, pmo);
 			if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d CRACK HIT t%d: %s (health %d) for %d", i, level.maptime, v.GetClassName(), v.Health, give);
@@ -300,7 +307,11 @@ extend class RSQWP_Whip
 			if (!v.bDONTTHRUST && !v.bMISSILE && v.Mass < HEAVY_MASS && way.xy.Length() > 0.01) v.vel.xy += way.xy.Unit() * CRACK_PUSH * clamp(400.0 / max(v.Mass, 50), 0.3, 2.0);
 			Stagger(v);
 		}
-		if (bar && AskBarrel(pmo, hand, bar, "whip lash")) n++;
+		n += Things(i, pmo, hand, bar, "whip lash");
+		Count(pmo, TL_CRACK);
+		if (met) Count(pmo, TL_HIT);     // (the tip was on something, even if the thong had taken all of it on the way)
+		if (perfect) Count(pmo, TL_PERFECT);
+		if (ground) Count(pmo, TL_GROUND);
 		bool slow = perfect && rsqwp_perfect && SlowStart(pmo);
 		if ((rsqwp_debug != 0))
 			Console.Printf("T_WPW %d CRACK t%d (%s): tip %.1f (%.0f m/s) at (%.0f %.0f %.0f), %.0f over the floor, power %.2f, damage %d, kick %.2f, %d struck%s%s%s", i, level.maptime, why, sp, sp * TICRATE / M2U(), at.x, at.y, at.z, at.z - fz, pw, dmg,
@@ -424,6 +435,7 @@ extend class RSQWP_Whip
 		if (!spOn[i] && spAng[i] >= SPIN_ON)
 		{
 			spOn[i] = true;
+			Count(pmo, TL_SHIELD);
 			Snd(ToMap(hub), "rsqwp/whip/swish", 0.6, 0.8);
 			Buzz(pmo, hand, 0.5 * Feel(pmo), 3);
 			if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d SHIELD UP t%d: spun %.0f degrees, the tip %.0f from the hand", i, level.maptime, spAng[i], spTip[sl].Length());
@@ -460,6 +472,7 @@ extend class RSQWP_Whip
 			if (!hit) continue;
 			Vector3 at = v.pos + (0, 0, v.height * 0.5);
 			Note(i, v, SHIELD_DMG);
+			Count(pmo, TL_ASIDE);
 			if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d SHIELD t%d: %s knocked out of the air, %.0f from the hand", i, level.maptime, v.GetClassName(), p0.Length());
 			RSQWP_Looks.Spark(at, 'crack');
 			TouchSound(pmo, at, 20);
@@ -540,6 +553,7 @@ extend class RSQWP_Whip
 			v.vel = way.Unit() * spd;
 			v.angle = atan2(v.vel.y, v.vel.x);
 			v.target = pmo;
+			Count(pmo, back ? TL_BACK : TL_ASIDE);
 			if (back) v.tracer = maker;                                           // one that homes, homes on its maker
 			RSQWP_Looks.Spark(at, 'crack');
 			TouchSound(pmo, at, 20);

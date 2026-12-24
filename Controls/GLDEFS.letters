@@ -1,0 +1,14 @@
+// Written by tools/classroom/letters.py
+HardwareShader Texture "models/rsqct/letters/l_abyss.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_black.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_brown.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_common.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_cyan.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_fireblu.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_gold.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_gray.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_green.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_purple.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_red.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_white.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_yellow.png" { Shader "shaders/rsqct/letters3d.fp" }

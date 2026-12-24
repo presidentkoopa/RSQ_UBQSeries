@@ -46,6 +46,7 @@ STD_MARK = "\t// @STDCONTROLS@"
 # folder, prefix, zscript dir (files go here), file stem prefix, zscript root lump, MENUDEF, MAPINFO, rank, group
 # rank: tools/rsmenu/rsmenu_template.zs Rank() (the Options order); group 0 Body, 1 Hands, 2 Reach, 3 Game
 MODS = [
+    ("Avatar", "RSQAV", "Avatar/zscript/rsqav", "", "Avatar/zscript.txt", "Avatar/MENUDEF.txt", "Avatar/MAPINFO.txt", 0, 0),      # RSQ Tactical Rig, Melee and ShieldSaw are inside it (2026-12-24)
     ("TacticalRig", "RSQTR", "TacticalRig/zscript/rsqtr", "", "TacticalRig/zscript.txt", "TacticalRig/MENUDEF.txt", "TacticalRig/MAPINFO.txt", 0, 0),
     ("QuestSaber", "UBQS", "QuestSaber/zscript", "ubqs_", "QuestSaber/zscript.txt", "QuestSaber/MENUDEF", "QuestSaber/MAPINFO", 2, 1),
     ("ShieldSaw", "SSQ", "ShieldSaw/zscript/ssq", "", "ShieldSaw/zscript.txt", "ShieldSaw/MENUDEF.txt", "ShieldSaw/MAPINFO.txt", 3, 1),
@@ -609,6 +610,7 @@ def glossary_rows():
 # else its first one; --check fails when no file of the mod declares it.
 def probe_of(mod):
     folder, prefix, zsdir, stem, zroot, menudef, mapinfo, rank, group = mod
+    if folder == "Avatar": return "RSQTR_HandSync"          # in every avatar there is, and in the old rig
     names = []
     for m in re.finditer(r"AddEventHandlers\s*=\s*([^\n}]*)", strip_cmt(read(mapinfo)), re.I):
         names += re.findall(r'"([^"]+)"', m.group(1))

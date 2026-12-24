@@ -2,7 +2,7 @@
 
 # RSQ Gadgets
 
-Three sentries, four mines, a car bomb, a shield, a burner, jump pads, a hologram decoy, a motion scanner, an emergency button, stingers, and a beacon that calls a marine. You hold them, throw them, stick them on walls and work them **with both hands**. **Every one of them is used up.** Nothing recharges. Each is a weapon in slot 0, so either hand, RSQ Wheel and the holsters hold it like a gun.
+Three sentries, four mines, a car bomb, a shield, a burner, jump pads, a hologram decoy, a motion scanner, an emergency button and stingers. You hold them, throw them, stick them on walls and work them **with both hands**. **Every one of them is used up.** Nothing recharges. Each is a weapon in slot 0, so either hand, RSQ Wheel and the holsters hold it like a gun.
 
 Re-forged 2026-12-24, with RSQ Avatar's own hands closed on each. Run on the 17.3 rig. Not worn in a headset yet.
 
@@ -35,7 +35,6 @@ Re-forged 2026-12-24, with RSQ Avatar's own hands closed on each. Run on the 17.
 <tr>
 <td align="center" width="33%"><img src="renders/stinger.jpg" alt="Swarmers: point, and they go there" width="290"><br><sub>Swarmers: point, and they go there</sub></td>
 <td align="center" width="33%"><img src="renders/stick.jpg" alt="What is left in your hand sets them off" width="290"><br><sub>What is left in your hand sets them off</sub></td>
-<td align="center" width="33%"><img src="renders/beacon.jpg" alt="Beacon: one marine" width="290"><br><sub>Beacon: one marine</sub></td>
 </tr>
 </table>
 <table>
@@ -56,7 +55,7 @@ One rule for all of them:
 | Do this | What happens |
 |---|---|
 | Hold the trigger, let go with a still hand | It is set down. With your hand near a floor or a ledge, right there under it; pointing further off, where the ghost stands (green fits, red does not) |
-| Swing and let go | It is thrown, and sets itself up where it lands (all but the emergency button, the scanner and the beacon) |
+| Swing and let go | It is thrown, and sets itself up where it lands (all but the emergency button and the scanner) |
 | Alt fire | Sets off what is out: see the table below. With none left in the hand and one still out, the trigger does it |
 | Close a grip on one that stands | It is in that hand, with the rounds, time or health it has left, to throw or put down again |
 | Bring it to the ammo pouch, or close the grip there on any gadget | It goes back on the wheel |
@@ -89,7 +88,6 @@ One rule for all of them:
 | Motion Scanner | 3 | Hold it up before your eyes: those on the move show as red dots, near ones low, through the walls. It ticks faster the nearer they are | A minute of battery, only while it is up. Then it is dead |
 | Emergency Button | 1 | The hit that would kill you sends you to your pad, or to where you came in. Where you stood blows up | One use |
 | Swarmers | 3 | Eight stingers hunt for six seconds. **Point that hand** and they go where you point | They dive in and burst |
-| Beacon | 1 | Calls one marine who stays with you. A fist up: he holds. An arm out: he goes there. A hand on his shoulder: he follows | One marine. When he dies it is used up |
 
 **The sentries show what they have left**: the figures on their side, green to red. The last quarter they glitch, and empty they are red.
 
@@ -115,12 +113,9 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 |---|---|---|
 | Gadgets in Levels | Off | Monsters sometimes leave a gadget, and a few lie next to each map's items |
 | Drop Chance | 1.0 (0 to 25) | How often, in a hundred |
-| Start With Three of Each | On | Three of each gadget when you start a new game, and never again. The emergency button and the beacon come as one. On an arcade route (RSQ Arcade Systems) you start with none: the machine in the break room sells them |
+| Start With Three of Each | On | Three of each gadget when you start a new game, and never again. The emergency button comes as one. On an arcade route (RSQ Arcade Systems) you start with none: the machine in the break room sells them |
 | Swarm Look | Stingers | The stingers, or the old razor mites |
 | Load Gadgets Early | On | Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out |
-| Who Comes | The Other One | Who the beacon calls |
-| His Kills Are Yours | On | The marine's kills score for you |
-| Hand Signs | On | A fist up, an arm out, a hand on his shoulder |
 | Reset All | (button) | Every setting back to its default |
 
 ## Works with
@@ -134,7 +129,7 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | RSQ Grenade | Every explosion here is its explosion: the frag's, and the incendiary's for a mine cooked in the hand (its service's "look"). The damage stays this mod's. Without it, a plain blast |
 | RSQ Avatar | Your marine's own hand, gauntlet or glove, is drawn holding every gadget. The hologram is that marine too. Without it no hand is drawn, and the hologram is Doomguy |
 | RSQ Glow In The Dark | Its Fake Lights stand in for this mod's lights |
-| RSQ Ballistics | The two gatling sentries and the marine fire its True Bullets (asked by name: its service's "truebullet") |
+| RSQ Ballistics | The two gatling sentries fire its True Bullets (asked by name: its service's "truebullet") |
 
 ## Limits
 

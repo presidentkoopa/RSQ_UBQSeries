@@ -54,6 +54,8 @@ class RSQWP_Perks
 		Weapon wh = null;
 		Service gb = null;
 		let pmo = PlayerPawn(source);
+		double burns = RSQWP_Whip.Aflame(pmo);     // the Flame Whip (flame.zs): every blow that much harder
+		if (burns > 0) dmg = int(dmg * burns);
 		if (pmo)
 		{
 			wh = Weapon(pmo.FindInventory("RSQWP_WhipWeapon"));

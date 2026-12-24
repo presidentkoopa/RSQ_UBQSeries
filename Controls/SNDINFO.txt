@@ -1,0 +1,5 @@
+// The training hall's glass (zscript/rsqct/show.zs): RSQ Ballistics' own sounds of it
+rsqct/glass1 "sounds/rsqct/glass1.ogg"
+rsqct/glass2 "sounds/rsqct/glass2.ogg"
+rsqct/glass3 "sounds/rsqct/glass3.ogg"
+$random rsqct/glass { rsqct/glass1 rsqct/glass2 rsqct/glass3 }

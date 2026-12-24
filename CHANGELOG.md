@@ -3,6 +3,29 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Gadgets: no more Beacon (not run, not worn)
+
+- **The Beacon and its marine are gone.** RSQ Companion is the partner. The Beacon's three menu rows, its place in the starting kit, its drops and its shelf in RSQ Arcade Systems' gadget machine went with it.
+- **RSQ Companion** tells whether RSQ Gadgets is loaded by another setting (it looked for one of the Beacon's).
+- **A standing sentry and a held gadget** no longer search the game's whole list of sprites every tic.
+
+## 2026-12-24 RSQ Avatar: a crash fixed; the arcade letters (run on the rig, not worn)
+
+- **RSQ Avatar: the game could fall over** when the first gun went into a holster, or Holstered Guns was switched High / Low Poly, while the whip or the flare showed on your body.
+- **New arcade letters**, DoDonPachi (Patrick H. Lauke), in the Tutorial's signs and the staff roll, with bands of light climbing through them.
+- **The big letters are solid and turn round one after another**, as DoDonPachi's PLAYER-1. Radiant Silvergun Options > Arcade Letters: Both, Climbing Light, Spinning.
+- **The lobby says DOOM ARCADE VR** in the title screen's letters, glowing.
+
+## 2026-12-24 RSQ Controls: the Tutorial rebuilt; RSQ Whip as in RSQ Castlevania; RSQ Companion on stage (run on the rig, not worn)
+
+- **A lobby with five gates.** After YOUR BODY and YOUR COMPANION you pick a wing: GUNS, HANDS, POWERS, GEAR, THE FIGHT. The gates are real portals: you see the wing through them and walk in.
+- **It looks like the break room**, and what stands in it is the series' own: the models and pictures of the mods, each in the room that teaches it.
+- **New rooms:** YOUR BODY (a mirror), YOUR COMPANION (a round stage: his filmed moves, then your orders by hand), THE WHIP, GADGETS.
+- **Glass in GUNS** breaks when you shoot it or punch it.
+- **A SKIP button in every room.** Every lesson was checked against the mods as they are now: several asked for moves that are gone or have changed, and some of those would have kept you in.
+- **The flashlight's quick key** is on the chart: the off hand's grip twice. The Tactical Rig is out of the help: RSQ Avatar has it inside.
+- **RSQ Whip:** crack something overhead and swing from it, the Flame Whip, and it strikes everything that can be shot.
+
 ## 2026-12-24 RSQ Arcade Systems: the owner's sounds on every arcade menu; the staff roll (compiled, not worn)
 
 - **The arcade's menus play the owner's move1, move2 and select.** They were Doom's own beeps. The episode, difficulty and load screens are the engine's and keep Doom's.

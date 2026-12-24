@@ -55,10 +55,6 @@ brightmap texture "models/rsqga/fg_stinger.png"
 {
 	map "models/rsqga/fg_stinger_b.png"
 }
-brightmap texture "models/rsqga/fg_beacon.png"
-{
-	map "models/rsqga/fg_beacon_b.png"
-}
 brightmap texture "models/rsqga/fg_car.png"
 {
 	map "models/rsqga/fg_car_b.png"

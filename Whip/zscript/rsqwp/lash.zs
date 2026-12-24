@@ -25,7 +25,8 @@
 // Whip off the moves are read here as before, three now: Castlevania's FORWARD LASH (a hard push forward, then a stop:
 // the thong flies out along the hand's line to LASH_REACH and strikes what its outer part passes) between the two.
 // Castlevania's numbers: the Wide Swing 70 (it was 8), the lash 160, each times the holy chain's 1.6; the swing's reach
-// times the holy chain's 1.5. The Series' own rules stayed: monsters only, and a barrel is RSQ Melee's to launch.
+// times the holy chain's 1.5. A barrel is RSQ Melee's to launch.
+// 2026-12-24: every shootable thing is struck, as in Castlevania (Things).
 extend class RSQWP_Whip
 {
 	// ---- the numbers that were here before 2026-11-27, unchanged unless said --------------------------------------
@@ -39,6 +40,7 @@ extend class RSQWP_Whip
 	const SWEEP_MPS = 2.0;        // the hand's average speed through it
 	const SWEEP_REACH = 2.6;      // metres: the arm and the thong
 	const SWEEP_FAN = 60.0;       // degrees either side of the swing's middle: 120 in all (was 75; owner 2026-11-27: "a nearly 120 arc")
+	const SHOCK_THING = 30;       // what the shockwave does to a thing that is no monster (Castlevania's)
 	const SWEEP_DMG = 70;         // x the chain's (chain.zs CHAIN_DMG). Castlevania's (owner 2026-12-23: "Castlevania's, all of them"); it was 8
 	const SWEEP_PUSH = 7.0;       // map units a tic, the Wide Swing's knockback; the shockwave's push outward too
 	const HEAVY_MASS = 1000;      // from this mass a monster is not pushed or lifted (the sweep's rule, named)
@@ -81,7 +83,45 @@ extend class RSQWP_Whip
 		if (!a) return true;
 		String n = a.GetClassName();
 		n = n.MakeLower();
-		return n.IndexOf("rsq_kr") == 0;
+		// (2026-12-24, when the whip began to strike every shootable thing, as Castlevania's does: nor the Series' own gibs,
+		// RSQ Gore, nor what you set out yourself, RSQ Gadgets)
+		return n.IndexOf("rsq_kr") == 0 || n.IndexOf("rsqgo_") == 0 || n.IndexOf("rsqga_") == 0;
+	}
+
+	// WHAT IS NO MONSTER AND CAN BE BROKEN (2026-12-24; the owner: "the same as the RSQ Castlevania whip in its behavior").
+	// Castlevania's whip strikes every shootable thing: its candles and blocks. So does this one now: a lamp, a barrel, a
+	// mod's crates. Gathered while a blow walks the things round it (ThingAdd) and struck after the walk (Things), because
+	// RSQ Melee takes a barrel out of the map: the nearest is offered to it first, as before (AskBarrel); what it does not
+	// launch takes the blow. Until 2026-12-24 the whip left all of them alone.
+	transient Array<Actor> thingWho;
+	transient Array<int> thingFor;
+	void ThingAdd(Actor v, int dmg) { thingWho.Push(v); thingFor.Push(dmg); }
+	int Things(int i, PlayerPawn pmo, int hand, Actor bar, String what)
+	{
+		int n = 0;
+		Actor gone = null;
+		if (bar && AskBarrel(pmo, hand, bar, what)) { gone = bar; n++; }
+		for (int k = 0; k < thingWho.Size(); k++)
+		{
+			let v = thingWho[k];
+			if (!v || v == gone || v.bDestroyed || v.Health <= 0) continue;
+			Note(i, v, thingFor[k]);
+			if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d THING t%d: %s (health %d) for %d", i, level.maptime, v.GetClassName(), v.Health, thingFor[k]);
+			RSQWP_Perks.Hurt(v, pmo, pmo, thingFor[k], DmgType(), DMG_THRUSTLESS);
+			n++;
+		}
+		thingWho.Clear(); thingFor.Clear();
+		return n;
+	}
+
+	// COUNTS FOR ANY MOD THAT ASKS (service.zs "count.*"): how often each of the whip's moves has happened on this level,
+	// a player. Looks at nothing and decides nothing.
+	enum ETally { TL_OUT, TL_CRACK, TL_HIT, TL_PERFECT, TL_GROUND, TL_TOUCH, TL_SHIELD, TL_ASIDE, TL_BACK, TL_CATCH, TL_SWING, TL_LETGO, TL_FLAME, TL_WIDE, TL_LASH, TL_N }
+	int tally[MAXPLAYERS * TL_N];
+	void Count(PlayerPawn pmo, int what)
+	{
+		if (!pmo || !pmo.player) return;
+		tally[pmo.PlayerNumber() * TL_N + what]++;
 	}
 
 	// RSQ SLOWMO, BY NAME (owner 2026-11-27: "slomo", "contextual slowmo"): its service's own door for another mod
@@ -220,6 +260,8 @@ extend class RSQWP_Whip
 				double db = tb.Length();
 				if (db - v.radius <= reach && db < barD && abs(Actor.DeltaAngle(mid, atan2(tb.y, tb.x))) <= SWEEP_FAN
 					&& pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) { bar = v; barD = db; }
+				if (db - v.radius <= reach && !JustHit(i, v) && abs(Actor.DeltaAngle(mid, atan2(tb.y, tb.x))) <= SWEEP_FAN
+					&& pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) ThingAdd(v, int(SWEEP_DMG * CHAIN_DMG));
 				continue;
 			}
 			// 2026-12-12 code read: + bFRIENDLY. The swing hurt, pushed and staggered friendly monsters (allies, Brutal
@@ -237,7 +279,8 @@ extend class RSQWP_Whip
 			Stagger(v);
 			n++;
 		}
-		if (bar && AskBarrel(pmo, hand, bar, "whip lash")) n++;
+		n += Things(i, pmo, hand, bar, "whip lash");
+		Count(pmo, TL_WIDE);
 		Noise(pmo, 'crack', pmo.pos + (Actor.AngleToVector(mid, reach * 0.7), SteadyEye(pmo) * 0.8));
 		Buzz(pmo, hand, 0.9, 6);
 		if (n > 0) AskSlow(SWEEP_SLOW_MS);
@@ -325,6 +368,9 @@ extend class RSQWP_Whip
 			{
 				double db = (v.pos.xy - at.xy).Length();
 				if (db - v.radius <= r && db < barD && v.pos.z <= at.z + r && v.pos.z + v.height >= at.z - r) { bar = v; barD = db; }
+				// (Castlevania: the shockwave puts out candles and cracks blocks for 30; monsters are only thrown)
+				if (db - v.radius <= r && !JustHit(i, v) && v.pos.z <= at.z + r && v.pos.z + v.height >= at.z - r
+					&& pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) ThingAdd(v, SHOCK_THING);
 				continue;
 			}
 			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v) || JustHit(i, v)) continue;
@@ -344,7 +390,7 @@ extend class RSQWP_Whip
 			Stagger(v);
 			n++;
 		}
-		if (bar) AskBarrel(pmo, hand, bar, "whip crack");
+		Things(i, pmo, hand, bar, "whip crack");
 		if (n > 0) AskSlow(SHOCK_SLOW_MS);
 		if ((rsqwp_debug != 0))
 			Console.Printf("T_WPW %d IMPACT t%d at (%.0f %.0f %.0f): %d in the shockwave, %d thrown up", i, level.maptime, at.x, at.y, at.z, n, lifted);
@@ -411,8 +457,7 @@ extend class RSQWP_Whip
 		RSQWP_Looks.Spark(tip, 'crack');
 		Buzz(pmo, hand, 1.0, 4);
 		int n = 0;
-		// the Series' targets, as the Wide Swing's: monsters; the nearest barrel-like thing on the line is RSQ Melee's
-		// (AskBarrel). Castlevania's lash strikes every shootable thing (its candles).
+		// every shootable thing, as Castlevania's; the nearest that is no monster is offered to RSQ Melee first (Things)
 		Actor bar = null;
 		double barD = 1e9;
 		let it = BlockThingsIterator.CreateFromPos(tip.x, tip.y, tip.z, 64, len + 32, false);
@@ -430,6 +475,7 @@ extend class RSQWP_Whip
 			if (!pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
 			if (barrel)
 			{
+				if (!JustHit(i, v)) ThingAdd(v, int(LASH_DMG * CHAIN_DMG));
 				if (u < barD) { bar = v; barD = u; }
 				continue;
 			}
@@ -440,7 +486,8 @@ extend class RSQWP_Whip
 			if (!v.bDONTTHRUST && v.Mass < HEAVY_MASS) v.vel.xy += dir.xy * LASH_PUSH * clamp(400.0 / max(v.Mass, 50), 0.3, 2.0);
 			Stagger(v);
 		}
-		if (bar && AskBarrel(pmo, hand, bar, "whip lash")) n++;
+		n += Things(i, pmo, hand, bar, "whip lash");
+		Count(pmo, TL_LASH);
 		if ((rsqwp_debug != 0))
 			Console.Printf("T_WPW %d LASH LANDS t%d at (%.0f %.0f %.0f): %d struck", i, level.maptime, tip.x, tip.y, tip.z, n);
 	}

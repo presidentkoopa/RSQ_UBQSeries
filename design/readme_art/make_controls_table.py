@@ -25,9 +25,9 @@ WORD={'+oh_attack':'OFF-HAND FIRE','+oh_altatk':'OFF-HAND ALT FIRE','+attack':'M
  'netevent bonsai-show-info':'GUN BONSAI MENU','+jump':'JUMP','+user1':'QUICK GRENADE','+crouch':'DUCK (HOLD)','+zoom':'KICK','brutaltaunt':'TAUNT (FLIP OFF)',
  '+reload':'RELOAD / DROP MAG','weapprev':'MAIN PREV WEAPON','weapnext':'MAIN NEXT WEAPON','+use':'USE','+user3':'BD DUAL',
  'menu_main':'MAIN MENU','+rsqgr_hook':'GRAPPLE','+wr_wheel':'WHEEL','slot 3':'SLOT 3','switchhand 1':'MAIN GUN TO OFF HAND',
- 'invnext':'NEXT ITEM','netevent rsqgd_randomize':'GITD RANDOMIZE LOOK','switchhand 0':'OFF GUN TO MAIN HAND','rsqtr_recenter':'RECENTER TORSO','':'-'}
+ 'invnext':'NEXT ITEM','netevent rsqgd_randomize':'GITD RANDOMIZE LOOK','switchhand 0':'OFF GUN TO MAIN HAND','rsqtr_recenter':'RESET AVATAR','':'-'}
 w=lambda d,k: WORD[d.get(k,'')] if k else '-'
-LEFT=[('TRIGGER','Shift',None,'Alt'),('GRIP','#GRABS GUN','RThumb',None),('STICK','#MOVE',None,None),
+LEFT=[('TRIGGER','Shift',None,'Alt'),('GRIP','#GRABS GUN','#FLASHLIGHT ON / OFF',None),('STICK','#MOVE',None,None),
       ('STICK CLICK','Space','Space','Home'),('X','Pad_X','Pad_X','PgDn'),('Y','Pad_Y','Pad_Y','PgUp')]
 RIGHT=[('TRIGGER','RTrigger',None,'LTrigger'),('GRIP','#MODIFIER',None,None),('STICK UP','MWheelUp','#DOUBLE JUMP','Axis8Plus'),
        ('STICK DOWN','MWheelDown',None,'Axis8Minus'),('STICK LEFT','#SNAP TURN',None,'Axis7Minus'),('STICK RIGHT','#SNAP TURN',None,'Axis7Plus'),

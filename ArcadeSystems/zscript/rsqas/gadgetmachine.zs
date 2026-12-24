@@ -34,8 +34,8 @@ class RSQAS_GadgetToy : RSQAS_Toy
 	// THE WARES (owner 2026-12-24 15:18: "increase the prices, they need to start at like 750 and go up to 2k"): two loads of twelve, top shelf, middle, bottom, each from his
 	// left; "" is an empty place. A knock on the glass turns the shelves to the other load
 	const LOADS = 2;
-	static const String WARE[] = { "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "", "RSQGA_Swarmers", "RSQGA_Car", "", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Beacon", "RSQGA_SentryLight", "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_Scanner", "", "RSQGA_Emergency", "", "" };
-	static const int COST[] = { 750, 900, 1000, 900, 1000, 1000, 1100, 1250, 0, 1250, 1500, 0, 1000, 1000, 1100, 2000, 1250, 1400, 1750, 750, 0, 1800, 0, 0 };
+	static const String WARE[] = { "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "", "RSQGA_Swarmers", "RSQGA_Car", "", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "", "RSQGA_SentryLight", "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_Scanner", "", "RSQGA_Emergency", "", "" };
+	static const int COST[] = { 750, 900, 1000, 900, 1000, 1000, 1100, 1250, 0, 1250, 1500, 0, 1000, 1000, 1100, 0, 1250, 1400, 1750, 750, 0, 1800, 0, 0 };
 	static const double SMALL[] = { 0.6, 0.5, 0.57, 0.68, 0.32, 0.27, 0.26, 0.19, 1, 0.65, 0.28, 1, 0.5, 0.27, 0.33, 0.24, 0.215, 0.21, 0.215, 0.33, 1, 0.48, 1, 1 };		// of its size on a floor: to 7.5 wide and 6.2 high
 	static const double WAY[] = { 0, 0, 0, 0, 0, 30, 0, 0, 0, 0, 25, 0, 60, 38, 38, 60, 40, 25, 40, 90, 0, 90, 0, 0 };		// which side of it is to the front
 	int side, turned;                                          // which load is on the shelves; when it last turned

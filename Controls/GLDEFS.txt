@@ -1,0 +1,22 @@
+// Written by tools/classroom/neon.py: the signs' moving light
+HardwareShader Sprite "RQGAA0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAB0" { Shader "shaders/rsqct/glow.fp" }
+HardwareShader Sprite "RQGAC0" { Shader "shaders/rsqct/glow.fp" }
+HardwareShader Sprite "RQGAD0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAE0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAF0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAG0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAH0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAI0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAJ0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAK0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAL0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAM0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAN0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAO0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAP0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAQ0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAR0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAS0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAT0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAU0" { Shader "shaders/rsqct/letters.fp" }

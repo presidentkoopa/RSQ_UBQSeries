@@ -12,17 +12,16 @@ Rules (the generator --check enforces the first three):
 - **Mod**: the series folder whose mod the row needs; the row shows only when that mod is loaded (its probe class).
 - **Tab**: HANDS, ARCADE or RIP (2026-12-24, the owner: "design sopme F1 menus listing how to interact with him": RSQ Companion's marine; its rows show only with that mod). Rows keep this order; each mod's rows are a section titled by Section.
 - **Where**: places on the BODY tab (MOUTH LSH RSH CHEST BELT LHIP RHIP MAIN OFF BOTH; MSH OSH MHIP OHIP are the main
-  or off hand's side). **Show**: Tactical Rig's ghost hand move (holster draw offdraw nade cig mouth recenter saber
+  or off hand's side). **Show**: RSQ Avatar's ghost hand move (holster draw offdraw nade cig mouth recenter saber
   offsaber whip flare keyring watch pulse shield), shown as SHOW ME.
 
 | Tab | Mod | Section | Do | Where | Show |
 |---|---|---|---|---|---|
-| HANDS | TacticalRig | HOLSTERS | GUN INTO A HOLSTER: GRIP | LHIP RHIP CHEST LSH RSH MAIN | holster |
-| HANDS | TacticalRig | HOLSTERS | EMPTY HAND IN HOLSTER: DRAW | LHIP RHIP CHEST LSH RSH MAIN | draw |
-| HANDS | TacticalRig | HOLSTERS | MAIN HAND ON BELT: GRENADE | BELT MAIN | nade |
-| HANDS | TacticalRig | HOLSTERS | BOTH HANDS ON CHEST: RECENTER | BOTH CHEST | recenter |
+| HANDS | Avatar | HOLSTERS | GUN INTO A HOLSTER: GRIP | LHIP RHIP CHEST LSH RSH MAIN | holster |
+| HANDS | Avatar | HOLSTERS | EMPTY HAND IN HOLSTER: DRAW | LHIP RHIP CHEST LSH RSH MAIN | draw |
+| HANDS | Avatar | HOLSTERS | MAIN HAND ON BELT: GRENADE | BELT MAIN | nade |
+| HANDS | Avatar | HOLSTERS | BOTH HANDS ON CHEST: RESET | BOTH CHEST | recenter |
 | HANDS | Melee | FISTS | SWING A FIST: JAB, HOOK, UPPERCUT | MAIN OFF | |
-| HANDS | Melee | FISTS | FIST THROUGH A SHOT: SWAT | MAIN OFF | |
 | HANDS | Melee | FISTS | OFF GRIP ON A MONSTER: HEADLOCK | OFF | |
 | HANDS | Melee | FISTS | SWING THE GUN: SHOVE | MAIN | |
 | HANDS | DistanceGrab | GRAB | PALM OUT, POINT, FLICK: IT COMES | MAIN OFF | |
@@ -36,9 +35,9 @@ Rules (the generator --check enforces the first three):
 | HANDS | ShieldSaw | SHIELDSAW | SWING AND LET GO: THROW DISC | OFF | |
 | HANDS | Whip | WHIP | SWING WIDE: HIT THEM ALL | MAIN | whip |
 | HANDS | Whip | WHIP | CRACK IT DOWN: THEY FLY | MAIN | |
-| HANDS | FlashFlare | FLARE AND LIGHT | OFF GRIP AT HIP: A FLARE | OHIP OFF | flare |
-| HANDS | FlashFlare | FLARE AND LIGHT | FLICK IT: LIT. SWING: THROWN | OFF | |
-| HANDS | FlashFlare | FLARE AND LIGHT | OFF GRIP AT CHEST: FLASHLIGHT | CHEST OFF | |
+| HANDS | FlashFlare | FLARE AND LIGHT | OFF GRIP TWICE: FLASHLIGHT | OFF | |
+| HANDS | FlashFlare | FLARE AND LIGHT | OFF GRIP AT HIP: FLARE GUN | OHIP OFF | flare |
+| HANDS | FlashFlare | FLARE AND LIGHT | OFF TRIGGER: FIRE A FLARE | OFF | |
 | HANDS | Grapple | GRAPPLE | FIRE THE HOOK: FLY TO IT | | |
 | HANDS | SlowMo | SLOW MOTION | CROSS YOUR WRISTS: SLOW TIME | BOTH | |
 | HANDS | Wheel | THE WHEEL | GRIP + STICK CLICK: THE WHEEL | MAIN OFF | |

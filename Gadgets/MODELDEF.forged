@@ -1628,50 +1628,6 @@ Model RSQGA_Scanner
 	FrameIndex QGHD W 0 0
 	FrameIndex QGHD W 1 22
 }
-Model RSQGA_Beacon
-{
-	Path "models/rsqga"
-	Model 0 "held_fg_beacon.md3"
-	SurfaceSkin 0 0 "fg_beacon.png"
-	SurfaceSkin 0 1 "fg_beacon.png"
-	SurfaceSkin 0 2 "fg_beacon.png"
-	Scale -1.0 1.0 1.0
-	Offset 0.0 -30.0 -5.0
-	NoInterpolation
-	FrameIndex QGAH X 0 0
-}
-Model RSQGA_Beacon
-{
-	Path "models/rsqga"
-	Model 0 "held_fg_beacon.md3"
-	SurfaceSkin 0 0 "fg_beacon.png"
-	SurfaceSkin 0 1 "fg_beacon.png"
-	SurfaceSkin 0 2 "fg_beacon.png"
-	Model 1 "fg_hand_sl.md3"
-	Path "models/rsqav"
-	Skin 1 "rsqav.png"
-	Scale -1.0 1.0 1.0
-	Offset 0.0 -30.0 -5.0
-	NoInterpolation
-	FrameIndex QGHS X 0 0
-	FrameIndex QGHS X 1 23
-}
-Model RSQGA_Beacon
-{
-	Path "models/rsqga"
-	Model 0 "held_fg_beacon.md3"
-	SurfaceSkin 0 0 "fg_beacon.png"
-	SurfaceSkin 0 1 "fg_beacon.png"
-	SurfaceSkin 0 2 "fg_beacon.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
-	Scale -1.0 1.0 1.0
-	Offset 0.0 -30.0 -5.0
-	NoInterpolation
-	FrameIndex QGHD X 0 0
-	FrameIndex QGHD X 1 23
-}
 Model RSQGA_Decoy
 {
 	Path "models/rsqga"
@@ -1734,16 +1690,6 @@ Model RSQGA_Swarmers
 	Scale 1.0 1.0 1.0
 	ZOffset 2.2
 	FrameIndex QGAI K 0 0
-}
-Model RSQGA_Beacon
-{
-	Path "models/rsqga"
-	Model 0 "fg_beacon.md3"
-	SurfaceSkin 0 0 "fg_beacon.png"
-	SurfaceSkin 0 1 "fg_beacon.png"
-	SurfaceSkin 0 2 "fg_beacon.png"
-	Scale 1.0 1.0 1.0
-	FrameIndex QGAI L 0 0
 }
 Model RSQGA_MineArms
 {

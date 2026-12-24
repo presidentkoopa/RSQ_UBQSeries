@@ -147,3 +147,30 @@ class RSQAV_RSQ_BareHands : Service
 		return request == "hand" && h ? h.HandKind(Weapon(objectArg)) : 0;
 	}
 }
+
+// WHAT THE BODY IS DOING, for a room that teaches it (RSQ Controls' YOUR BODY; owner 2026-12-24 16:51: "you need a room of your own"). This machine's own player only.
+//     GetInt("hand", "", <role>)     bits: 1 it is bare, 2 its grip is down, 4 its trigger. role 0 the main hand, 1 the off hand
+//     GetInt("sign", "", <role>)     8 the finger, 9 thumbs up, 10 a finger gun, 0 none
+//     GetInt("touch", "", <role>)    1 it lies on something, or has come up against it: a wall, a door, your own chest
+//     GetInt("kick")                 1 the leg is out
+//     GetInt("look")                 degrees the head is down (minus: up)
+class RSQAV_BodyService : Service
+{
+	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		let h = RSQAV_Handler(EventHandler.Find("RSQAV_Handler"));
+		return h ? h.Doing(request, clamp(intArg, 0, 1)) : 0;
+	}
+}
+extend class RSQAV_Handler
+{
+	int Doing(String what, int r)
+	{
+		if (what == "hand") return geBare[r] | geGrip[r] << 1 | geTrig[r] << 2;
+		if (what == "sign") return geSign[r];
+		if (what == "touch") return geFlat[r] > 0.4 || geFeel[r];
+		if (what == "kick") return kiKind != KI_NONE;
+		if (what == "look") return int(frHp);
+		return 0;
+	}
+}

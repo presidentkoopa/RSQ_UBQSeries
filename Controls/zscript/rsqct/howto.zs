@@ -11,10 +11,10 @@
 // tab's rows from that mod's README (RSQCT_HowToData, generated); RSQ Score's tab is its Glossary (its families are the
 // tab's sections). A mod is loaded when the class its tab names (RSQCT_HowToData.PROBE) exists.
 //   Up / Down: the list (Page Up / Down a page). Left / Right: the next section or tab (through all of them, wrapping).
-//   Select on a SHOW ME row: the menu closes and RSQ Tactical Rig's ghost hand does that move once on your body.
+//   Select on a SHOW ME row: the menu closes and RSQ Avatar's ghost hand does that move once on your body.
 //   Select on SHOW ON MY BODY: the menu closes and the Rig's mirror stands in front of you with that place lit.
 //   Back: close. A click picks a tab, a section, a place on the figure or a row; a click on the picked SHOW row acts.
-// Without RSQ Tactical Rig (or with it off, or out of a game) no SHOW row is listed: the Rig answers by name
+// Without RSQ Avatar (or with it off, or out of a game) no SHOW row is listed: the Rig answers by name
 // (RSQTR_RigService "ghost.demo" / "mirror.show") and the page shows only what it says it can do.
 //
 // WHO OPENS IT: RSQ Controls' MENUDEF has  ListMenu "ReadThisMenu" { Class "RSQCT_HowToMenu" }  (the engine's help, F1 /
@@ -137,7 +137,7 @@ class RSQCT_HowToMenu : ListMenu
 	const SHOWME = "SHOW ME";
 	const SHOWME_TEXT = "THE MENU CLOSES AND A GHOST HAND DOES THE MOVE AT THE REAL PLACE ON YOUR BODY.";
 	const SHOWBODY = "SHOW ON MY BODY";
-	const SHOWBODY_TEXT = "THE MENU CLOSES AND THE TACTICAL RIG'S MIRROR STANDS IN FRONT OF YOU WITH THIS PLACE LIT.";
+	const SHOWBODY_TEXT = "THE MENU CLOSES AND A FIGURE OF YOU STANDS IN FRONT OF YOU WITH THIS PLACE LIT.";
 	// the TUTORIAL tab's one row (2026-12-12; the Training Room is the Tutorial since 2026-12-14): the hall of booths, map
 	// RSQCLASS (RSQ Controls' maps/RSQCLASS.wad)
 	const TRAINING = "PLAY THE TUTORIAL";
@@ -159,7 +159,7 @@ class RSQCT_HowToMenu : ListMenu
 	Array<int> mShown;
 	bool mHanded;            // left-handed: the main hand is the left one
 	bool mChecked;           // the version hand-over looked at
-	Service mRig;            // RSQ Tactical Rig's RSQTR_RigService, if it is loaded
+	Service mRig;            // RSQ Avatar's RSQTR_RigService, if it is loaded
 
 	Font fBig, fSmall;
 	double s, ox, oy;
@@ -403,7 +403,7 @@ class RSQCT_HowToMenu : ListMenu
 		return "";
 	}
 
-	// RSQ Tactical Rig says it can do this now (RSQTR_RigService, by name; 0 without the Rig)
+	// RSQ Avatar says it can do this now (RSQTR_RigService, by name; 0 without the Rig)
 	static Service Rig()
 	{
 		let it = ServiceIterator.Find("RSQTR_RigService");

@@ -124,7 +124,7 @@ line for it (owner 11:33: players see a dash for an empty slot, never "FREE"). "
 | stick down | kick: `+zoom` (MWheelDown). Crouch by crouching: natural crouch is on (`[CVars]`) | - | reload both guns / drop mag (one gun): `+reload` (Axis8Minus) |
 | stick left / right | snap turn: QuestZDoom does it from the stick, not a bind | - | mainhand prev weapon: `weapprev` (Axis7Minus) / mainhand next weapon: `weapnext` (Axis7Plus) |
 | pad a | use: `+use` (Pad_A) | slot 3: `slot 3` (Pad_A) | BD Dual: `+user3` (LThumb) |
-| pad b | Recenter Torso: `rsqtr_recenter` (Pad_B) | Randomize Look (RSQ Glow In The Dark): `netevent rsqgd_randomize` (Pad_B) | Main Menu: `menu_main` (Backspace) |
+| pad b | Reset Avatar: `rsqtr_recenter` (Pad_B) | Randomize Look (RSQ Glow In The Dark): `netevent rsqgd_randomize` (Pad_B) | Main Menu: `menu_main` (Backspace) |
 | stick click | fire grapple: `+rsqgr_hook` (Enter) | taunt (Brutal Doom's Offend): `brutaltaunt` (Enter) | Open Wheel: `+wr_wheel` (Tab) |
 <!-- /TABLE RIGHT -->
 
@@ -140,7 +140,7 @@ Facts that come with it (engine code, not questions):
 
 - **A double press runs the single press first.** The engine's doublebind runs the normal bind on the first press and
   the double line only on the second (`c_bind.cpp:863-889`): pad y 2x runs next item, then the map; pad a 2x runs Use,
-  then slot 3; pad b 2x runs Recenter Torso, then Randomize Look; left stick click 2x turns SlowMo on, then taunts
+  then slot 3; pad b 2x runs Reset Avatar, then Randomize Look; left stick click 2x turns SlowMo on, then taunts
   (SlowMo stays on: the second click runs only the taunt); right stick click 2x fires the hook, then taunts (the hook
   stays out).
 - **An empty or missing double line falls back to the normal bind** (`c_bind.cpp:892-896`). So right stick up 2x is
@@ -287,7 +287,7 @@ console, or the Options row, is saved in the ini at exit (`gameconfigfile.cpp:96
 | Bindings | Axis7Plus | `weapnext` | Main hand: next weapon | QuestZDoom | `src/g_game.cpp:414` |
 | Bindings | Pad_A | `+use` | Use | QuestZDoom | `src/d_main.cpp:2757` |
 | Bindings | LThumb | `+user3` | Dual Wield: a copy of the main gun in the off hand, or the fist back (RSQ Saber: second saber away / out) | Brutal Doom, BD22 VR Reloaded | `src/d_main.cpp:2752`; BD `KEYCONF.txt:41`, `src/Inputs.acs:361-367`; BD22 VR `zscript/rsq/dual.zs:447-451` |
-| Bindings | Pad_B | `rsqtr_recenter` | Recenter Torso: turns the torso and its holsters to where the head faces (owner 10:49) | RSQ Tactical Rig | `TacticalRig/KEYCONF.txt:3-5`; `rig.zs:800-805` |
+| Bindings | Pad_B | `rsqtr_recenter` | Reset Avatar: height, arms, holsters and facing measured again (owner 2026-12-24 15:17) | RSQ Avatar | `Avatar/KEYCONF.txt` |
 | Bindings | Backspace | `menu_main` | The main menu | QuestZDoom | `src/menu/doommenu.cpp:1476` |
 | Bindings | Enter | `+rsqgr_hook` | Fire the grapple hook | RSQ Grapple | `Grapple/KEYCONF.txt:7-8` |
 | Bindings | Tab | `+wr_wheel` | Open Wheel: tap to open, tap to close; twice quickly, the last gun back | RSQ Wheel | `Wheel/KEYCONF:28-29` |

@@ -8,8 +8,8 @@ class RSQGA_Drops : EventHandler
 
 	static class<Actor> Pick()
 	{
-		static const String WHAT[] = { "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Decoy", "RSQGA_SentryGun", "RSQGA_SentryLight", "RSQGA_SentryHeavy", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_Beacon" };
-		static const int ODDS[] = { 14, 9, 9, 9, 9, 7, 8, 5, 5, 3, 3, 3, 3, 4, 3, 2, 2, 1, 1 };		// in a hundred
+		static const String WHAT[] = { "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Decoy", "RSQGA_SentryGun", "RSQGA_SentryLight", "RSQGA_SentryHeavy", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner", "RSQGA_Teleporter", "RSQGA_Emergency" };
+		static const int ODDS[] = { 15, 9, 9, 9, 9, 7, 8, 5, 5, 3, 3, 3, 3, 4, 3, 2, 2, 1 };		// in a hundred
 		int r = random[RSQGA_Drop](0, 99), i = 0;
 		while (i < ODDS.Size() - 1 && r >= ODDS[i]) { r -= ODDS[i]; i++; }
 		class<Actor> c = WHAT[i];
@@ -56,7 +56,7 @@ class RSQGA_Drops : EventHandler
 //   GetInt("count", class, 0, 0, pawn)         how many it has; a tool that is out and still answers to its owner counts as 1
 class RSQGA_Service : Service
 {
-	static const String LIST[] = { "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_SentryLight", "RSQGA_HeadGun", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner", "RSQGA_Beacon" };
+	static const String LIST[] = { "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_SentryLight", "RSQGA_HeadGun", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner" };
 
 	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{

@@ -290,6 +290,7 @@ class RSQCO_Marine : Actor
 	void GetUp(String why, int hp)
 	{
 		isDown = false;
+		stDown = false;
 		downDuel = false;
 		downedBy = null;
 		health = hp;
@@ -328,6 +329,8 @@ class RSQCO_Marine : Actor
 				if (Walkable(pos, (pos.xy + u * 24.0, pos.z))) vel.xy = u * CRAWL;
 			}
 		}
+		if (stDown) downTic = level.maptime;                    // (stage.zs: no clock)
+		if (stDown && InHall() && HallRoom() != HA_R_RIP) { GetUp("you left his room", HEALTH_FULL); return false; }
 		int since = level.maptime - downTic;
 		if (!downDuel && (downedBy == null || downedBy.health <= 0))      // (put down by you in a duel: nothing is owed for him)
 		{
@@ -1592,6 +1595,7 @@ class RSQCO_Marine : Actor
 
 		HelpLook();                                             // are you DOWN? (rescue.zs)
 		if (Downed()) return;
+		if (StageTick()) { lastPos = pos; return; }                   // a room has him on its stage (stage.zs)
 		bShootable = !InHall();                                 // (the handler takes it off for the length of the player's own shots)
 		if (health < HEALTH_FULL && !duelOn && foe == null && level.maptime > hurtTic + 175 && (level.maptime & 3) == 0) health++;
 		if (mate == 0 && RestTick()) return;                                 // sat, or out cold on a couch (couch.zs)

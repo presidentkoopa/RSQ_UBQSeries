@@ -75,7 +75,3 @@ RSQGA_Scanner main -9.667 -3.493 1.187
 RSQGA_Scanner mainglove -16.253 -4.119 -1.551
 RSQGA_Scanner off -9.667 -3.493 1.187
 RSQGA_Scanner offglove -16.253 -4.119 -1.551
-RSQGA_Beacon main -9.667 -3.493 1.187
-RSQGA_Beacon mainglove -16.253 -4.119 -1.551
-RSQGA_Beacon off -9.667 -3.493 1.187
-RSQGA_Beacon offglove -16.253 -4.119 -1.551

@@ -4501,7 +4501,7 @@ class RSQTR_Rig : EventHandler
 	{
 		if (put == "") return -1;
 		bool hi = RSQTR_Fit.High();
-		if (hi != fitHi) { fitHi = hi; for (int i = 0; i < RSQTR_Region.N; i++) { fitOk[i] = false; if (icon[i]) RSQTR_Icon(icon[i]).reTic = 0; } }
+		if (hi != fitHi) { fitHi = hi; for (int i = 0; i < RSQTR_Region.N; i++) { fitOk[i] = false; let gi = RSQTR_Icon(icon[i]); if (gi) gi.reTic = 0; } }        // (the whip and the flare hang in the same list and are no RSQTR_Icon: until 2026-12-24 18:40 this wrote to nothing and the game fell over)
 		if (!fitOk[r] || !(fitPut[r] == put)) { fitPut[r] = put; fitRowAt[r] = GetFit().Find(put); fitOk[r] = true; }
 		return fitRowAt[r];
 	}

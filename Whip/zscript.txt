@@ -20,5 +20,7 @@ version "4.14"
 #include "zscript/rsqwp/chain.zs"     // THE CHAIN (2026-12-23, from RSQ Castlevania): its look, the thong's own touch, a blow's flight
 #include "zscript/rsqwp/strap.zs"     // the wrist loop under the pommel (2026-12-23, from RSQ Castlevania)
 #include "zscript/rsqwp/real.zs"      // THE REAL WHIP (2026-12-23, from RSQ Castlevania): the trigger, the crack, the hum, the shield
+#include "zscript/rsqwp/grapple.zs"   // THE WHIP AS A GRAPPLE (2026-12-24, from RSQ Castlevania): catch a light overhead and swing
+#include "zscript/rsqwp/flame.zs"     // THE FLAME WHIP (2026-12-24, from RSQ Castlevania): raised, held, brought down hard, it burns
 #include "zscript/rsqwp/weapon.zs"
 #include "zscript/rsqwp/hip.zs"       // Show Whip without RSQ Tactical Rig: the whip at the main hand's hip (the Rig's spot, copied)

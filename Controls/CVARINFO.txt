@@ -28,3 +28,5 @@ user int rsqct_offer_gen = 0;
 nosave int rsqct_thrall_was = -1;
 // ...and RSQ Boss's Lives the same way (THE BOSS's fight has two): its value before the room, -1 when nothing is held.
 nosave int rsqct_lives_was = -1;
+// The arcade letters (show.zs RSQCT_Letter; RSQ Arcade Systems' staff roll reads it by name): 0 both, 1 the climbing light, 2 spinning
+nosave int rsqct_letters = 0;

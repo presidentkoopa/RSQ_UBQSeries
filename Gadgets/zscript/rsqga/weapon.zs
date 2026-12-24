@@ -12,7 +12,7 @@
 // THE PICTURES are written by tools/forge_in.py (MODELDEF.forged): every piece is forged (RS_Forge2 examples/gadgets), with the hand that holds it drawn round
 // it: QGHS the Slayer's, QGHD Doomguy's, QGAH none (no body worn). One letter a thing held:
 //   A cannon  P heavy  Q light  H-K the four heads  B decoy  C shield  D wall charge (Z its ring is out)  R arms  S trip  T ball  O pads  U burner
-//   E the detonator, F with its lamp lit  G alarm, M its cage open  L stinger  Y the car, V its remote  W scanner  X beacon  N an empty hand
+//   E the detonator, F with its lamp lit  G alarm, M its cage open  L stinger  Y the car, V its remote  W scanner  N an empty hand
 //   QGAI, on the floor: a letter a class (each class's Spawn)
 class RSQGA_SentryCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICSEN"; +INVENTORY.IGNORESKILL; Tag "Sentry Cannons"; } States { Spawn: QGAI A -1; Stop; } }
 class RSQGA_SentryHeavyCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxAmount 3; Ammo.BackpackAmount 0; Ammo.BackpackMaxAmount 3; Inventory.Icon "QGAICSHV"; +INVENTORY.IGNORESKILL; Tag "Heavy Sentries"; } States { Spawn: QGAI M -1; Stop; } }
@@ -114,11 +114,15 @@ class RSQGA_Tool : Weapon
 	const LAYER_FIRST = 71310;					// (RSQ Avatar's arms are 71270 to 71274)
 	const LAYER_MOST = 12;
 	int layUsed;
+	// the pictures it was last drawn with, and their numbers: the engine goes through its whole list of names at each ask (sentry.zs Pics), and the scanner asked up to
+	// a dozen times a tic
+	private transient Name layPic[LAYER_MOST], heldPic;
+	private transient SpriteID laySpr[LAYER_MOST], heldSpr;
 	bool along;							// held by both, the main hand's: A_RSQGALook
 	void Lay(PlayerInfo p, Name pic, int fr)
 	{
 		if (layUsed >= LAYER_MOST) return;
-		int id = LAYER_FIRST + (p.OffhandWeapon == self ? 50 : 0) + layUsed++;
+		int n = layUsed++, id = LAYER_FIRST + (p.OffhandWeapon == self ? 50 : 0) + n;
 		let ps = p.FindPSprite(id);
 		if (!ps || ps.Caller != self || !ps.CurState)
 		{
@@ -130,7 +134,8 @@ class RSQGA_Tool : Weapon
 			if (!ps) return;
 			ps.bAddWeapon = false; ps.bAddBob = true;
 		}
-		ps.Sprite = GetSpriteIndex(pic); ps.Frame = fr;
+		if (layPic[n] != pic) { layPic[n] = pic; laySpr[n] = GetSpriteIndex(pic); }
+		ps.Sprite = laySpr[n]; ps.Frame = fr;
 		ps.x = 0; ps.y = WEAPONTOP; ps.oldx = 0; ps.oldy = WEAPONTOP;
 	}
 	static void Wipe(PlayerInfo p, int off, int from = 0) { for (int i = from; i < LAYER_MOST; i++) if (p.FindPSprite(LAYER_FIRST + off * 50 + i)) p.SetPSprite(LAYER_FIRST + off * 50 + i, null); }
@@ -147,6 +152,7 @@ class RSQGA_Tool : Weapon
 		else { Lay(p, TENS[c], n / 10); Lay(p, ONES[c], n % 10); }
 	}
 	virtual void Draw(PlayerInfo p) {}
+	SpriteID HeldSprite(Name pic) { if (heldPic != pic) { heldPic = pic; heldSpr = GetSpriteIndex(pic); } return heldSpr; }
 
 	action void A_RSQGAReady() { A_WeaponReady(WRF_NOFIRE); A_RSQGALook(); }
 	action void A_RSQGALook()
@@ -161,7 +167,7 @@ class RSQGA_Tool : Weapon
 		{
 			Name pic = RSQGA_Tool.Hands(player);
 			if (invoker.along) pic = pic == 'QGHS' ? 'QGJS' : pic == 'QGHD' ? 'QGJD' : 'QGJH';
-			psp.Sprite = GetSpriteIndex(pic); psp.Frame = invoker.HeldFrame();
+			psp.Sprite = invoker.HeldSprite(pic); psp.Frame = invoker.HeldFrame();
 		}
 		invoker.layUsed = 0;
 		invoker.Draw(player);

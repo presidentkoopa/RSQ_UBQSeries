@@ -69,7 +69,9 @@ class RSQGA_SentryOut : RSQGA_Out
 	int kills, killsShown;		// what it has killed; the number RSQ VisualRewards holds over it (Count)
 	double aimYaw, aimPitch, spin, turned;
 	int fireAt, flashTill, volley;
-	transient SpriteID sprGun, sprPod, sprFlame, sprShock;	// the four heads' pictures, looked up once (the engine searches its whole list of names at each ask)
+	// its pictures, looked up once (Pics): the engine goes through its whole list of names at each ask, and keeps only the last answer (src/gamedata/info.cpp:257)
+	transient SpriteID sprBase, sprBarrel, sprGun, sprPod, sprFlame, sprShock;
+	transient SpriteID sprGreen, sprYellow, sprOrange, sprRed;		// ... and its figures', by what is left
 	transient bool sprGot;
 
 	Default
@@ -148,7 +150,15 @@ class RSQGA_SentryOut : RSQGA_Out
 		Parts();
 	}
 
-	void Base(int f) { if (Card()) sprite = GetSpriteIndex(tur.Pic(0)); frame = f; }
+	void Pics()
+	{
+		if (sprGot || !Card()) return;
+		sprGot = true;
+		sprBase = GetSpriteIndex(tur.Pic(0)); sprGun = GetSpriteIndex(tur.Pic(1)); sprBarrel = GetSpriteIndex(tur.Pic(2));
+		sprPod = GetSpriteIndex('QGAK'); sprFlame = GetSpriteIndex('QGAL'); sprShock = GetSpriteIndex('QGAN');
+		sprGreen = GetSpriteIndex('QGNG'); sprYellow = GetSpriteIndex('QGNY'); sprOrange = GetSpriteIndex('QGNO'); sprRed = GetSpriteIndex('QGNR');
+	}
+	void Base(int f) { Pics(); if (sprGot) sprite = sprBase; frame = f; }
 
 	// another head on the same tripod, with n rounds of its own
 	void Swap(int k, int n)
@@ -176,7 +186,6 @@ class RSQGA_SentryOut : RSQGA_Out
 		if (head.pos != at) head.SetOrigin(at, true);
 		head.angle = aimYaw; head.pitch = aimPitch;
 		bool hot = level.maptime < flashTill;
-		if (!sprGot) { sprGot = true; sprGun = GetSpriteIndex(tur.Pic(1)); sprPod = GetSpriteIndex('QGAK'); sprFlame = GetSpriteIndex('QGAL'); sprShock = GetSpriteIndex('QGAN'); }
 		if (kind == 0) { head.sprite = sprGun; head.frame = 0; }
 		else if (kind == 1) { head.sprite = sprPod; head.frame = (foe ? 1 : 0) + (volley == 0 && level.maptime < fireAt - 12 || shots <= 0 ? 2 : 0); }
 		else { if (kind == 2) head.sprite = sprFlame; else head.sprite = sprShock; head.frame = hot ? 2 : foe ? 1 : 0; }
@@ -198,7 +207,9 @@ class RSQGA_SentryOut : RSQGA_Out
 	{
 		int n = shots > 99 ? 3 : shots > 9 ? 2 : 1, v = shots;
 		double h = tur.ShowHigh();
-		SpriteID pic = GetSpriteIndex(RSQGA_Figure.Tint(double(shots) / max(Mag(kind), 1)));
+		double ofMag = double(shots) / max(Mag(kind), 1);
+		SpriteID pic = sprRed;
+		if (ofMag > 0.5) pic = sprGreen; else if (ofMag > 0.25) pic = sprYellow; else if (ofMag > 0.1) pic = sprOrange;
 		for (int i = 2; i >= 0; i--)
 		{
 			if (!on || i >= n) { if (figs[i]) figs[i].Destroy(); continue; }
@@ -613,8 +624,6 @@ class RSQGA_Tracer : Actor
 		v.DamageMobj(by, owner, dmg, 'Bullet', 0, yaw);
 		let s = RSQGA_SentryOut(by);
 		if (s) { s.Struck(v); return; }
-		let c = RSQGA_Companion(by);
-		if (c) c.Drawn(v);
 	}
 }
 
@@ -627,8 +636,8 @@ class RSQGA_ShotCard : Actor
 
 // A SHELL (owner 2026-12-23: "they stay, but set a max so they keep spawning out the first one spawned in as more come and make sure they rerst or
 // sleep or whatever so they don't add up"). It tumbles out, lands, and LIES THERE: at rest it is moved to a thinker list the engine never runs
-// (below 32: src/playsim/dthinker.cpp:147), so a lying shell costs nothing a tic and is still drawn. No more than MOST lie in a map, the sentries' and
-// the marine's together: one more, and the oldest goes (RSQGA_Handler.shells). It was a model that ran its own script for 38 tics and vanished.
+// (below 32: src/playsim/dthinker.cpp:147), so a lying shell costs nothing a tic and is still drawn. No more than MOST lie in a map, all the sentries'
+// together: one more, and the oldest goes (RSQGA_Handler.shells). It was a model that ran its own script for 38 tics and vanished.
 class RSQGA_Casing : Actor
 {
 	const MOST = 24;			// (the number is Claude's: his to change)

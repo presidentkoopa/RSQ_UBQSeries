@@ -31,3 +31,17 @@ nosave float  rsqwp_crack_speed   = 1.0;    // the tip speed a crack needs, time
 nosave bool   rsqwp_shield        = true;   // twirled, the whip stops what flies at you: a monster's shot is knocked aside, or sent back when it spins fast
 nosave bool   rsqwp_perfect       = true;   // a perfect crack holds the world for a moment
 user   float  rsqwp_feel          = 1.0;    // the hum and the kick in the whip hand, times this (0 none)
+
+// THE WHIP AS A GRAPPLE (2026-12-24, from RSQ Castlevania: zscript/rsqwp/grapple.zs).
+nosave bool   rsqwp_grapple       = true;   // a crack on a light or a hanging thing over your head catches, and you can swing from it. Off: none of it
+nosave bool   rsqwp_grapple_hand  = true;   // a catch needs the other hand raised to the eyes or higher. Off: every crack on a hook point catches
+user   float  rsqwp_grapple_vignette = 0.6; // how far the view narrows while you swing (0 none; this machine's eye only)
+
+// THE FLAME WHIP (2026-12-24, from RSQ Castlevania's item crash: zscript/rsqwp/flame.zs).
+user   bool   rsqwp_flame         = true;   // held high overhead, still for half a second, brought down hard: the whip burns for ten seconds
+user   bool   rsqwp_flame_button  = true;   // or: hold the whip hand's alt fire half a second, let go
+nosave bool   rsqwp_flame_dazzle  = true;   // drawn with light: flares, shock rings, pillars, a seal under the feet
+user   bool   rsqwp_flame_from_head = true; // overhead is measured from your eyes; off: from the floor, as rsqwp_flame_height says
+user   float  rsqwp_flame_over    = 0.20;   // how far over your eyes the fist must be held, metres
+user   float  rsqwp_flame_height  = 1.8;    // how high the fist must be held, metres over the floor (when not measured from your eyes)
+user   float  rsqwp_flame_down    = 2.5;    // how fast the fist must come down, m/s (lower: easier)
