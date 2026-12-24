@@ -1,5 +1,5 @@
 // RSQ_ArcadeSystems -- THE BREAK ROOM'S SOUNDS (owner 2026-12-23 01:07: "source some low hum air hockeyt sounds, we need to think ambience for our break
-// room."). The files are tools/arcade/room_sounds.py's; what each is made of, by whom and under what licence (all CC0) stands at its top.
+// room."). The files are tools/arcade/real_sounds.py's; what each is made of, by whom and under what licence (all CC0) stands at its top.
 //
 // A LOOP HAS NO $volume HERE: A_SoundVolume, which turns the beds down under the radio, sets a sound's whole loudness and would throw $volume away.
 // How loud a loop is belongs where it is started (ambience.zs Level1). They have no $limit either: two or three of one may run at once.
@@ -34,17 +34,13 @@ rsqas/claw_drop       sounds/rsqas/room/claw_drop.ogg
 rsqas/claw_shut       sounds/rsqas/room/claw_shut.ogg
 rsqas/claw_slip       sounds/rsqas/room/claw_slip.ogg
 rsqas/claw_win        sounds/rsqas/room/claw_win.ogg
-rsqas/claw_attract    sounds/rsqas/room/claw_attract.ogg
 $alias   rsqas/cranewin     rsqas/claw_win                            // (its first name; pool.zs pays with it)
 $limit   rsqas/claw_motor   0
 $volume  rsqas/claw_drop    0.7
 $volume  rsqas/claw_shut    0.7
 $volume  rsqas/claw_slip    0.7
 $volume  rsqas/claw_win     0.7
-$volume  rsqas/claw_attract 0.5
-$limit   rsqas/claw_attract 1
 $rolloff rsqas/claw_motor   48 420
-$rolloff rsqas/claw_attract 64 700
 
 // ---- the bar
 rsqas/glass_clink1    sounds/rsqas/room/glass_clink1.ogg
@@ -142,12 +138,9 @@ $rolloff rsqas/crowd_groan 300 1400
 // ---- the room itself (zscript/rsqas/ambience.zs)
 rsqas/room_tone       sounds/rsqas/room/room_tone.ogg             // loop
 rsqas/neon_buzz       sounds/rsqas/room/neon_buzz.ogg             // loop
-rsqas/arcade_far      sounds/rsqas/room/arcade_far.ogg            // loop
 $limit   rsqas/room_tone  0
 $limit   rsqas/neon_buzz  0
-$limit   rsqas/arcade_far 0
 $rolloff rsqas/neon_buzz  28 280
-$rolloff rsqas/arcade_far 120 800
 rsqas/neon_flicker1   sounds/rsqas/room/neon_flicker1.ogg
 rsqas/neon_flicker2   sounds/rsqas/room/neon_flicker2.ogg
 rsqas/neon_flicker3   sounds/rsqas/room/neon_flicker3.ogg
@@ -172,9 +165,9 @@ rsqas/step_carpet2    sounds/rsqas/room/step_carpet2.ogg
 rsqas/step_carpet3    sounds/rsqas/room/step_carpet3.ogg
 rsqas/step_carpet4    sounds/rsqas/room/step_carpet4.ogg
 $random rsqas/step_carpet { rsqas/step_carpet1 rsqas/step_carpet2 rsqas/step_carpet3 rsqas/step_carpet4 }
-rsqas/scramble   "sounds/rsqas/room/scramble.ogg"      // the start's noise (tools/arcade/bootscreen.py)
+rsqas/scramble   "sounds/rsqas/room/scramble.ogg"      // the start's noise (tools/arcade/real_sounds.py)
 
-// ---- the bathrooms (tools/arcade/bath_sounds.py: made there from nothing)
+// ---- the bathrooms (tools/arcade/real_sounds.py: made there from nothing)
 rsqas/bath_tap        sounds/rsqas/room/bath_tap.ogg              // loop: start it at about 0.45
 rsqas/bath_flush      sounds/rsqas/room/bath_flush.ogg
 $limit   rsqas/bath_tap     0

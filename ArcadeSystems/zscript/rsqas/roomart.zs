@@ -424,17 +424,20 @@ class RSQAS_RoomArt : RSQAS_Tally
 		if (!up)
 		{
 			if (tries > 40 || level.maptime < 12 || level.maptime % 6) return;
-			tries++;
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
-			if (!h || !h.inRoom || h.building || !h.run || !h.run.valid || h.run.state != RSQAS_Run.CHOOSING) return;
+			if (!h || !h.inRoom || h.building) return;         // (a big megawad takes its time to read: that is no try)
+			tries++;
+			// a map he was in the middle of is drawn too: both halls lead back to it (owner 2026-12-24 16:21: "i have no map outlines now")
+			bool back = h.resume && h.run && h.run.state == RSQAS_Run.PLAYING;
+			if (!h.run || !h.run.valid || h.run.state != RSQAS_Run.CHOOSING && !back) return;
 			block = TexMan.CheckForTexture("graphics/rsqas/RQAW127.png", TexMan.Type_Any);
 			faceAngle = 270;
 			right = (1, 0);
-			Card(h.run.Offer(h.prevCol, false), -124, 0);
-			Card(h.run.Offer(h.prevCol, true), 124, 1);
+			Card(back ? h.run.Current() : h.run.Offer(h.prevCol, false), -124, 0);
+			Card(back ? h.run.Current() : h.run.Offer(h.prevCol, true), 124, 1);
 			Middle(h.run, h.prevCol);
 			typing.Clear(); curW.Clear(); curH.Clear();
-			oneMap = h.run.row == 0;
+			oneMap = h.run.row == 0 || back;
 			up = true; clock = 0; lockedAt = 0; sunk = 0;
 			if (h.wallDown) Sink(int(RSQAS_SecretToy.TALL));     // ROUTE-2 (code read 2026-12-24): a new route's cards, and the wall is down: they are down with it, not in the air
 			Console.Printf("RSQAS room art: %d pieces, %d of them the drawings", glyphs.Size(), reveal.Size());

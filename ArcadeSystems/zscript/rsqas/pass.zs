@@ -211,11 +211,11 @@ class RSQAS_PassToy : RSQAS_Toy
 				let g = bd.Flat("graphics/rsqas/slots/RQSLMARK.png", -WIDE * 0.5 + 3, KEYZ, 0.9, WIDE - 6, KEYZ - 1.2); if (g) key.Push(g);
 				bd.Text("SCREENSHOT", "A", 0.17, -10 * 16 * 0.17 * 0.5, KEYZ - 0.95, 1.4, key);
 			}
-			if (cell[0]) cell[0].A_StartSound("rsqas/cardsaved", CHAN_AUTO); }
-		else if (t >= 8 && (t - 8) % LOCK == 0 && cell[0]) cell[0].A_StartSound("rsqas/boardtouch", CHAN_AUTO, 0, 0.5);
+			if (cell[0]) cell[0].A_StartSound("rsqas/pass_select", CHAN_AUTO); }
+		else if (t >= 8 && (t - 8) % LOCK == 0 && cell[0]) cell[0].A_StartSound("rsqas/pass_move1", CHAN_AUTO, 0, 0.5);
 	}
 	bool OnKey1(Vector3 p) { return key.Size() && Over(p) && p.z < FOOT + KEYZ + 0.4; }
-	void Open1() { if (cell.Size() && cell[0]) cell[0].A_StartSound("rsqas/boardgo", CHAN_AUTO); EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_passpage"); }
+	void Open1() { if (cell.Size() && cell[0]) cell[0].A_StartSound("rsqas/pass_select", CHAN_AUTO); EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_passpage"); }
 	bool Over(Vector3 p) { return abs((p.xy - bd.mid.xy) dot bd.right) < WIDE * 0.5 + 1 && p.z > FOOT - 2 && p.z < FOOT + TALL + 2; }
 }
 
@@ -240,10 +240,10 @@ class RSQAS_KeyMenu : RSQAS_MainMenu
 	{
 		String c = String.Format("%c", ch); c = c.MakeUpper();
 		if (ch <= 32 || ch > 126 || keys.IndexOf(c) < 0 || int(typed.Length()) >= most) return;
-		typed = typed .. c; no = 0; MenuSound("menu/cursor");
+		typed = typed .. c; no = 0; MenuSound("rsqas/pass_move2");
 		if (int(typed.Length()) == most) sel1 = keys.Length() + 1;                 // (all of it is there: on to OK)
 	}
-	void Rub() { if (typed.Length()) { typed = typed.Left(typed.Length() - 1); no = 0; MenuSound("menu/cursor"); } }
+	void Rub() { if (typed.Length()) { typed = typed.Left(typed.Length() - 1); no = 0; MenuSound("rsqas/pass_move2"); } }
 	void Press()
 	{
 		int n = keys.Length(); hit = 6;
@@ -258,7 +258,7 @@ class RSQAS_KeyMenu : RSQAS_MainMenu
 		if (mkey == MKEY_Enter) { Press(); return true; }
 		if (mkey == MKEY_Back) { if (typed.Length()) Rub(); else { MenuSound("menu/clear"); Close(); } return true; }
 		if (mkey != MKEY_Up && mkey != MKEY_Down && mkey != MKEY_Left && mkey != MKEY_Right) return true;
-		MenuSound("menu/cursor");
+		MenuSound("rsqas/pass_move1");
 		if (sel1 < 0) { if (mkey == MKEY_Down || mkey == MKEY_Left) sel1 = cols - 1; return true; }
 		if (sel1 >= n)
 		{
@@ -288,7 +288,7 @@ class RSQAS_KeyMenu : RSQAS_MainMenu
 		{
 			double l, t, w; [l, t, w] = KeyBox(k);
 			if (px < l || px >= l + w || py < t || py >= t + 72) continue;
-			if (sel1 != k) { sel1 = k; MenuSound("menu/cursor"); }
+			if (sel1 != k) { sel1 = k; MenuSound("rsqas/pass_move1"); }
 			if (type == MOUSE_Release) Press();
 			return true;
 		}
@@ -349,7 +349,7 @@ class RSQAS_PassMenu : RSQAS_KeyMenu
 	override bool Above(bool press)
 	{
 		if (mine == "") return false;
-		if (press) { MenuSound("menu/choose"); Menu.SetMenu('RSQAS_PassShot'); }
+		if (press) { MenuSound("rsqas/pass_select"); Menu.SetMenu('RSQAS_PassShot'); }
 		return true;
 	}
 	override void Done()
@@ -366,7 +366,7 @@ class RSQAS_PassMenu : RSQAS_KeyMenu
 			return;
 		}
 		cv.SetString(typed);                        // the break room takes it from here (handler.zs Enter)
-		MenuSound("menu/choose");
+		MenuSound("rsqas/pass_select");
 		Menu.SetMenu('RSQAS_Name');
 	}
 	override void Drawer()
@@ -402,7 +402,7 @@ class RSQAS_NameMenu : RSQAS_KeyMenu
 	}
 	override void Done()
 	{
-		MenuSound("menu/choose");
+		MenuSound("rsqas/pass_select");
 		let cv = CVar.FindCVar("rsqas_name");
 		if (cv) cv.SetString(typed);
 		int ep = Route();

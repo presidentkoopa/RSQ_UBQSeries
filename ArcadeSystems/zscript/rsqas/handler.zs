@@ -907,6 +907,16 @@ class RSQAS_Loaded : StaticEventHandler
 	bool route;
 	override void NewGame() { route = false; }
 
+	// CORRUPTION CARDS (owner 2026-12-24 16:21: it "asks me if i want to keep my current cards and continue polaying (i want this to stop) when i click anything it rolls credits"). It asks on leaving
+	// any map whose next one is the game's end (its skipend.zscript), and the break room's is the title. Its own setting for not asking is put on
+	static void Quiet()
+	{
+		let cv = CVar.FindCVar("ccards_noofferskip");
+		if (cv && !cv.GetBool()) cv.SetBool(true);
+	}
+	override void OnRegister() { Quiet(); }
+	override void WorldUnloaded(WorldEvent e) { Quiet(); }
+
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (!e.IsSaveGame) return;

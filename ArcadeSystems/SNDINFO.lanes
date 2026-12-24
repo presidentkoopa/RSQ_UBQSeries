@@ -1,5 +1,5 @@
-// RSQ_ArcadeSystems -- BOWLING AND SKI BALL (zscript/rsqas/bowling.zs, skiball.zs). The files are tools/arcade/forge/lanes_sounds.py's, made as the room's own are
-// (SNDINFO.room, tools/arcade/room_sounds.py; the recordings in them are CC0). A loop has no $volume: how loud it is belongs where it is started.
+// RSQ_ArcadeSystems -- BOWLING AND SKI BALL (zscript/rsqas/bowling.zs, skiball.zs). The files are tools/arcade/real_sounds.py's, made as the room's own are
+// (SNDINFO.room, tools/arcade/real_sounds.py; the recordings in them are CC0). A loop has no $volume: how loud it is belongs where it is started.
 rsqas/lane_roll       sounds/rsqas/room/lane_roll.ogg             // loop: as loud as the ball is fast, and as high
 rsqas/lane_drop       sounds/rsqas/room/lane_drop.ogg
 rsqas/lane_pin1       sounds/rsqas/room/lane_pin1.ogg             // one pin on another, by how hard

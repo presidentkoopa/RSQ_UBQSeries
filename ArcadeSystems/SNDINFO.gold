@@ -1,5 +1,5 @@
 // RSQ_ArcadeSystems. The gadget machine, the gun kiosk and the knife switch (zscript/rsqas/gadgetmachine.zs, gunkiosk.zs, tierswitch.zs): the break room's own
-// recordings (SNDINFO.room, tools/arcade/room_sounds.py) under names of their own.
+// recordings (SNDINFO.room, tools/arcade/real_sounds.py) under names of their own.
 rsqas/vend_turn       sounds/rsqas/room/claw_motor.ogg            // loop, while a coil turns
 rsqas/vend_drop       sounds/rsqas/room/hockey_drop.ogg
 rsqas/vend_knock      sounds/rsqas/room/table_bang.ogg

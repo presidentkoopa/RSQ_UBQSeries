@@ -11,7 +11,7 @@
 // FOR WHOEVER DRESSES THE ROOM: RSQAS_PokerToy.Machine() is the machine, null where there is none. shut: its glass and its lights are dead and it takes no press.
 // taken: somebody else is at it; it plays itself, slowly, and takes no press of his. Both may change at any time. He stands at (PKX, PKY - 30), facing north.
 //
-// Pictures and models: tools/arcade/forge/poker_cards.py and poker_cab.py, which know the same measures; sounds: poker_sounds.py.
+// Pictures and models: tools/arcade/forge/poker_cards.py and poker_cab.py, which know the same measures; sounds: real_sounds.py.
 class RSQAS_PropPoker : RSQAS_Prop {}            // frame B: its lights are out
 class RSQAS_PokerGlass : RSQAS_Prop {}           // A near, B from afar, C dead
 class RSQAS_PokerCard : RSQAS_Prop {}            // BAL1 A.. red, N.. green, [ the back; BAL2 A.. blue, N.. purple

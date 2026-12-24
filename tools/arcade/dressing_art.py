@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """TOOL ONLY. THE PICTURES AND THE ONE SOUND of the lounge's dressing (owner 2026-12-23 12:06): the smoke's sixteen frames, its puff, the coal, the light through the fan, the taped
-paper sign, and the fan's hum.    dressing_art.py  -> ArcadeSystems/graphics/rsqas/dress/*.png, ArcadeSystems/sounds/rsqas/dress/fan_hum.ogg"""
+paper sign.    dressing_art.py  -> ArcadeSystems/graphics/rsqas/dress/*.png, ArcadeSystems/sounds/rsqas/dress/fan_hum.ogg"""
 import os, struct, subprocess, zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -54,12 +54,7 @@ def sign(W=512, H=320):                          # a sheet of paper, a fat marke
     save(im, 'RQDROOO', (W // 2, H // 2))
 
 
-def hum(R=44100, s=6.0):                         # an old motor that never quite comes round, and the air it chops: five blades' worth of beat, all of it whole turns in the loop
-    t = np.arange(int(R * s)) / R; w = 2 * np.pi; f = lambda q: round(q * s) / s; slip = .35 * np.sin(w * t * f(.34)) + .2 * np.sin(w * t * f(.83)); y = .55 * np.sin(w * f(49) * t + slip) + .30 * np.sin(w * f(98) * t + 2 * slip + 1) + .11 * np.sin(w * f(147) * t + .4) + .05 * np.sin(w * f(294) * t + 2)
-    n = len(t); q = np.fft.rfftfreq(n, 1 / R); S = np.exp(1j * rng.uniform(0, 2 * np.pi, len(q))) * np.where(q > 25, 1, 0) / (1 + (q / 260) ** 2) ** .9; air = np.fft.irfft(S, n); air /= air.std(); beat = (.5 + .5 * np.sin(w * f(3.0) * t)) ** 2; y += air * (.10 + .16 * beat); y += .05 * np.sin(w * f(49) * t * 3) * np.clip(np.sin(w * f(1) * t) * 6 - 5, 0, 1)
-    y = y / np.sqrt((y ** 2).mean()) * .16; o = os.path.join(MOD, 'sounds', 'rsqas', 'dress'); os.makedirs(o, exist_ok=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(R), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '3', os.path.join(o, 'fan_hum.ogg')], input=(np.clip(y, -1, 1) * 32767).astype('<i2').tobytes(), check=True)
 
 
-smoke(); puff(); pool(); sign(); hum()
+smoke(); puff(); pool(); sign()
 soft('RQDRCOAL', 32, lambda r: np.exp(-(r / .30) ** 2) + .35 * np.exp(-(r / .62) ** 2) * (r < 1) * (1 - r).clip(0, 1), (255, 96, 14))

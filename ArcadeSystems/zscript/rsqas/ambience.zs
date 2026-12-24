@@ -1,5 +1,5 @@
 // RSQ_ArcadeSystems -- WHAT THE BREAK ROOM SOUNDS LIKE (owner 2026-12-23 01:07: "source some low hum air hockeyt sounds, we need to think ambience for our break
-// room."; 00:30: "they've been in a dirty pocket dimension arcade for untold time"). The sounds are tools/arcade/room_sounds.py's, their names SNDINFO.room's.
+// room."; 00:30: "they've been in a dirty pocket dimension arcade for untold time"). The sounds are tools/arcade/real_sounds.py's, their names SNDINFO.room's.
 //
 //   THE BEDS      ten places for a loop, and only those he is near enough to hear are playing: the room's own air (everywhere), a tube's buzz at each hall's mouth,
 //                 cabinets nobody can find behind the south wall, the compressor of the drinks machine; and in the bar two fridges under the back cupboard, the big

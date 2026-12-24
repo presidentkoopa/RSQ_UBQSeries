@@ -1,4 +1,4 @@
-// RSQ_ArcadeSystems -- THE POKER MACHINE'S SOUNDS (tools/arcade/forge/poker_sounds.py: made from nothing, no recordings). Small, dry and quiet.
+// RSQ_ArcadeSystems -- THE POKER MACHINE'S SOUNDS (tools/arcade/real_sounds.py: cuts of real recordings). Small, dry and quiet.
 rsqas/poker_press     sounds/rsqas/room/poker_press.ogg
 rsqas/poker_card      sounds/rsqas/room/poker_card.ogg
 rsqas/poker_hold      sounds/rsqas/room/poker_hold.ogg

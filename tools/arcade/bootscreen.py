@@ -3,7 +3,7 @@
 middle in sequence, then music, our splash screen, then main menu"). Every 8 by 8 square holds a piece of our own game in the wrong place and the wrong colors: the small letters
 (RQCW), the colored monsters (MonsterRecolour). 13:26: "i expected a cacophony of noise and static and
 letters appearing in different places, i don't care if it's a comfort risk". So: sixteen wild pictures, a new one every tic, RQSCR00..15 (static in streaks, scrambles, letters of every size,
-sprites torn across). And sounds/rsqas/room/scramble.ogg.
+sprites torn across). Its noise: real_sounds.py.
   python3 tools/arcade/bootscreen.py [preview.gif]"""
 import os,sys,numpy as np
 from PIL import Image
@@ -53,13 +53,3 @@ def wild(f):
 def save(a,n): Image.fromarray(a).resize((PW*2,PH*2),0).quantize(48,dither=0).save(G+'title/'+n+'.png',optimize=True)
 W8=[wild(f) for f in range(16)]
 for f,a in enumerate(W8): save(a,'RQSCR%02d'%f)
-# ---- THE NOISE: hiss, a stuck counter, chirps out of the wrong place, all through a six-bit converter
-import subprocess
-SR=22050; n=int(SR*1.43); t=np.arange(n)/SR; s=np.zeros(n); i=0
-while i<n:
-    l=int(SR*rng.uniform(.018,.09)); q=t[i:i+l]; f=float(rng.choice([55,110,233,440,880,1760,3100])*rng.uniform(.9,1.1)); m=rng.integers(5)
-    w=(rng.random(len(q))*2-1) if m==0 else np.sign(np.sin(2*np.pi*f*q)) if m==1 else np.sign(np.sin(2*np.pi*(f+rng.uniform(-9000,9000)*(q-q[0]))*q)) if m==2 else ((q*f*3).astype(int)&(q*f*5).astype(int)&31)/16.-1 if m==3 else np.repeat(rng.random(len(q)//12+1)*2-1,12)[:len(q)]
-    s[i:i+l]=w*rng.uniform(.35,1); i+=l
-s=s*.7+(rng.random(n)*2-1)*.28; s=np.round(s*20)/20; s[-60:]*=np.linspace(1,0,60); s[:40]*=np.linspace(0,1,40)
-O=R+'ArcadeSystems/sounds/rsqas/room/scramble.ogg'; subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','libvorbis','-q:a','3',O],input=(s*.5*32767).clip(-32767,32767).astype('<i2').tobytes(),check=True)
-import glob; print(sum(os.path.getsize(f) for f in glob.glob(G+'title/RQSCR*')),os.path.getsize(O))

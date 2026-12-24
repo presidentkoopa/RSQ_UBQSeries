@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Arcade Systems: real sounds only, the map outlines, no more Corruption Cards question (one run with Corruption Cards, not worn)
+
+- **No generated audio.** Every sound of the room is a cut of a real recording now. The crane's tune and the far off cabinets were made up: gone.
+- **The passwords have the owner's three sounds** (select, move1, move2).
+- **The boards draw a map he was in the middle of**, and wait for a big megawad to be read.
+- **"Keep current cards and continue playing?" is off**: Corruption Cards asked it each time the break room was left, and its answers led to the credits. It is its own setting (Allow continuous play).
+
 ## 2026-12-24 Arcade Systems, Avatar: the menu, the maps, the break room (run once on the rig, not worn)
 
 - **TRAINING ROOM and PASSWORD** start at once. The difficulty is asked after the password, not before it.

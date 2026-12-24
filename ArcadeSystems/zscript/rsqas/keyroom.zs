@@ -67,25 +67,25 @@ class RSQAS_KeyRoom : EventHandler
 	{
 		int n = keys.Length();
 		flash[k] = 5;
-		if (say[k] == "SCREENSHOT") { Snd("rsqas/boardgo"); EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_passpage"); return; }
-		if (k == n + 1) { Snd("rsqas/boardgo"); gone = 1; return; }                 // QUIT: back to the title
+		if (say[k] == "SCREENSHOT") { Snd("rsqas/pass_select"); EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_passpage"); return; }
+		if (k == n + 1) { Snd("rsqas/pass_select"); gone = 1; return; }                 // QUIT: back to the title
 		if (k == n + 2) { Done(); return; }
 		if (k == n) { if (typed.Length()) typed = typed.Left(typed.Length() - 1); }
 		else if (int(typed.Length()) < most) typed = typed .. keys.Mid(k, 1);
-		else { Snd("rsqas/boardtouch", 0.4); return; }
-		no = other = 0; Snd("rsqas/boardtouch"); Typed1();
+		else { Snd("menu/invalid"); return; }
+		no = other = 0; Snd("rsqas/pass_move2"); Typed1();
 	}
 	void Done()
 	{
 		if (int(typed.Length()) == most && name1)
 		{
 			let cv = CVar.FindCVar("rsqas_name"); if (cv) cv.SetString(typed);
-			Snd("rsqas/boardgo"); gone = 2; return;
+			Snd("rsqas/pass_select"); gone = 2; return;
 		}
 		if (int(typed.Length()) == most)
 		{
 			let p = RSQAS_Pass.Open(typed); let cv = CVar.FindCVar("rsqas_pass");
-			if (p.good && p.sameMaps && cv) { cv.SetString(typed); Snd("rsqas/cardsaved"); name1 = true; Board(); return; }
+			if (p.good && p.sameMaps && cv) { cv.SetString(typed); Snd("rsqas/pass_select"); name1 = true; Board(); return; }
 			if (p.good) other = 175;
 			if (p.good) Console.Printf("RSQAS password: made with other maps than are loaded here"); else Console.Printf("RSQAS password: a letter is wrong");
 		}
@@ -161,7 +161,7 @@ class RSQAS_KeyRoom : EventHandler
 			if (beam[i]) beam[i].bInvisible = !hands.good[i] || !hands.vr;
 			if (spot[i]) spot[i].bInvisible = !hits;
 			if (k >= 0 && k < 64) lit[k] = true;
-			if (k >= 0 && k != over[i]) Snd("menu/cursor", 0.4);
+			if (k >= 0 && k != over[i]) Snd("rsqas/pass_move1");
 			over[i] = k;
 			if (k >= 0 && hands.press[i]) { Pull(k); if (gone || !face.Size()) return; if (k >= face.Size()) return; }
 		}

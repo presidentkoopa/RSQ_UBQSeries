@@ -1,4 +1,4 @@
-// RSQ_ArcadeSystems -- the wall fans' hum (fan.zs): made by tools/arcade/dressing_art.py, nobody's recording.
+// RSQ_ArcadeSystems -- the wall fans' hum (fan.zs): made by tools/arcade/real_sounds.py.
 rsqas/fan_hum         sounds/rsqas/dress/fan_hum.ogg              // loop: how loud is fan.zs's
 $limit   rsqas/fan_hum 0
 $rolloff rsqas/fan_hum 40 320
