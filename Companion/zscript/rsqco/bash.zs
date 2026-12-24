@@ -80,7 +80,7 @@ extend class RSQCO_Marine
 			return sbAt == v && (sbRow % SB_THIRD) == SB_THIRD - 1 && now >= sbTic && sbMove == SB_NONE && !sbOut && BladeNear(v, SB_REACH);
 		}
 		baForBlade = false;
-		return MeleeOn() && mlAt == v && (mlRow % ML_BOOT) == ML_BOOT - 1 && now >= mlTic && mlMove == ML_NONE && MeleeNear(v, ML_REACH);
+		return ShieldsTurn() && MeleeOn() && mlAt == v && (mlRow % ML_BOOT) == ML_BOOT - 1 && now >= mlTic && mlMove == ML_NONE && MeleeNear(v, ML_REACH);
 	}
 
 	void BashLand()

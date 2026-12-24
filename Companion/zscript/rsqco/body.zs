@@ -293,7 +293,10 @@ class RSQCO_Body play
 
 	// he strikes with the gun: it is thrown forward and comes back (marine.zs Butt)
 	int jabTics;
-	void Jab() { jabTics = 8; wPv += 2.5; }
+	void Jab() { jabTics = 8; wPv += 2.5; jabOut = false; }
+	// ...or, in the middle of a run of blows, from his hip at what the run is at, by his right hand (moves2.zs)
+	bool jabOut;
+	void Stroke() { Jab(); jabOut = true; }
 	bool helper;                // on one knee beside you, getting you up (rescue.zs): his head is up, on you
 	bool reach;                 // down and you are near (the marine says): his free hand is held out to you
 
@@ -778,7 +781,10 @@ class RSQCO_Body play
 				// the blow: out 18 cm and back over 8 tics, the muzzle tipped up as the butt comes round
 				jabTics--;
 				double jb = sin((8 - jabTics) / 8.0 * 180.0);
-				gAt += gx * (18.0 * jb * gs);
+				// (a stroke: carried low the gun points across him, so it goes the way the move faces, and up. 28 cm out and 10 up is
+				// what his arm reaches from there: worked out from both bodies' shoulders and arm lengths, gen_avatar.zs)
+				if (jabOut) gAt += (cos(shotYaw) * 28.0, sin(shotYaw) * 28.0, 10.0) * (jb * gs);
+				else gAt += gx * (18.0 * jb * gs);
 				gPitch -= 22.0 * jb;
 				gx = RSQCO_M.AxX(gYaw, gPitch); gz = RSQCO_M.AxZ(gYaw, gPitch, gRoll);
 			}

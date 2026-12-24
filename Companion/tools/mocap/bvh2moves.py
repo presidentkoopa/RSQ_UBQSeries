@@ -291,10 +291,12 @@ def side_cycle(c, lo, hi):
     return t, dist, secs, a * c.dt, miss
 
 
-def still(c, lo, hi, loop):
-    """a move on the spot or a one-off: seconds lo to hi, facing the way he faces at its start"""
+def still(c, lo, hi, loop, turn=0.0):
+    """a move on the spot or a one-off: seconds lo to hi, facing the way he faces at its start; or that many degrees to the
+    left of it (turn), so that a kick filmed going out to his side goes straight ahead in the table"""
     i0, i1 = int(lo / c.dt), min(int(hi / c.dt), c.n - 1)
     head = facing(c, i0)[:2]
+    if turn: a = math.radians(turn); head = np.array([head[0] * math.cos(a) - head[1] * math.sin(a), head[0] * math.sin(a) + head[1] * math.cos(a)])
     root = smooth(c.pel[:, :2], 0.25 / c.dt)[i0:i1 + 1]
     t = table(c, i0, i1 + 1, head, root)
     n = max(int(round((i1 - i0) * c.dt * FPS)), 2)
@@ -324,6 +326,7 @@ def build(folder, spec, out):
         ln = ln.split("#")[0].split()
         if not ln: continue
         name, kind, clip, lo, hi = ln[0], ln[1], ln[2], float(ln[3]), float(ln[4])
+        turn = float(ln[5]) if len(ln) > 5 else 0.0
         c = measure(find(folder, clip)); bias = flat_foot(c)
         if kind == "side":
             t, dist, secs, at, miss = side_cycle(c, lo, hi)
@@ -339,7 +342,7 @@ def build(folder, spec, out):
             loop = 1
         else:
             loop = 1 if kind == "loop" else 0
-            t, dist = still(c, lo, hi, loop)
+            t, dist = still(c, lo, hi, loop, turn)
             if kind == "oncem": t = mirror(t)              # the same one-off the other way round: his left arm does what the filmed man's right did
             print("%-10s %s  %.2f to %.2f s, %d tics, %.2f legs%s" % (name, clip, lo, hi, len(t), dist, " (mirrored)" if kind == "oncem" else ""))
         t = fix_units(t, bias)

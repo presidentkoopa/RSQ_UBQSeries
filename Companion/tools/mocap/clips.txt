@@ -4,6 +4,8 @@
 #   side:  the same for a sideways stride; writes <name>l (to his left) and <name>r (its mirror)
 #   loop:  those seconds on the spot, made to loop          once: those seconds, played through one time
 #   oncem: a one-off mirrored, so that HIS LEFT ARM does what the filmed man's right did (his right hand holds his gun)
+#   A one-off may have a sixth number, degrees: straight ahead in the table is then that far to the LEFT of the way the filmed
+#   man faced at its start (as filmed, before any mirroring). For a kick that goes out to his side.
 # Clips are the Carnegie Mellon database's own numbers (subject_motion); its index says what each is.
 ready     loop    140_06   10.0  13.0     # "Idle": standing ready, knees a little bent
 walk      cycle   16_15    0.8   3.6      # "walk"
@@ -32,3 +34,12 @@ offer     oncem   79_06    1.15  4.15     # "hand shake": the arm goes out (0.6 
 flex      once    79_94    1.90  7.10     # "flexing": a bodybuilder's three poses, feet planted. Both arms up and turned to his left by its tic 49 (3.3 s), turned to his right at 87 (4.4 s), arms wide to the front at 168 (6.7 s)
 upper     once    15_13    54.15 55.55    # "boxing": a LEFT uppercut as filmed, both feet down. The fist is drawn back behind the hip and the knees bend (54.4 to 54.7 s), then it is driven forward and up to over the shoulder (55.0 s). Fist fastest (5.8 m/s, 4.1 of it upward) at 54.80 s: tic 23 of 49
 shove     once    79_30    3.70  4.95     # "pushing a swing": a shove with both arms from the chest, feet down, knees dipping into it. Out to the arm's length by 4.2 s. Wrist fastest (2.43 m/s) at 4.02 s: tic 11 of 44
+# ---- more moves in any fight (work order H8, 2026-12-24): sheet_fight_moves.png. Speeds here and below: the joint's own, smoothed over
+# a fiftieth of a second, the man's leg taken as 0.84 m (as bvh2moves.py measure() takes it).
+round     once    135_07   5.80  7.00  16  # "Mawashigeri", a karate roundhouse: the RIGHT foot comes round and up to the height of a head. Foot fastest (9.1 m/s, 1.06 m up) at 6.37 s: tic 20 of 42, sweeping 36 degrees to his left of straight ahead; furthest out (0.85 m) two tics on. The foot is 6 to 26 degrees left of his start then: turned 16
+sidek     once    135_11   4.50  5.75 -69  # "Yokogeri", a karate side kick: side on, the RIGHT foot driven out. Fastest (8.5 m/s, 0.93 m up) at 4.99 s: tic 17 of 44; furthest out (0.90 m) at tic 19. It goes 74 to 64 degrees to his right: turned -69, so it goes ahead and he stands side on to it
+sidekl    oncem   135_11   4.50  5.75 -69  # the same, mirrored: his LEFT foot, for what is behind him on his left
+combo     oncem   141_14   0.60  1.80      # "Punch and Kick": three straight punches in 0.7 s, filmed right, left, right; mirrored: LEFT, right, LEFT. Fists fastest (6.1, 6.7, 6.6 m/s) at 0.90, 1.27, 1.59 s: tics 10.5, 23.5 and 34.5 of 42. (144_20 and 144_21, "Punch_Sequence", looked at too: a karate drill at half the speed, 3.2 m/s, from a deep stance)
+blockhi   oncem   144_26   15.40 16.60     # "Right_Blocks": a rising block, the forearm across and over the head. Mirrored to his left arm. Hand fastest (2.5 m/s) at 15.75 s: tic 12 of 42; it stays up to 16.1 s, tic 25
+blocklo   oncem   144_27   10.00 11.10     # "Right_Blocks001": a downward block, the forearm swept down and out before his thighs. Mirrored. Fastest (2.8 m/s) at 10.42 s: tic 15 of 38; held there to tic 26
+slashr    once    02_08    6.20  7.50      # the cut of "slash", NOT mirrored: his RIGHT hand (for the saber duel, work order H1). Tic 23 of 45

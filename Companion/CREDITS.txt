@@ -49,7 +49,9 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
       And what his free arm and his legs do: 143_20 (a throw), 143_23 (a punch), 143_24 (a kick), 02_08 and 02_07
       (sword cuts), 79_34 (a fishing cast, for a whip's crack), 141_16 (a wave), 40_10 ("wait for bus": a look
       each way and at his wrist), 79_06 ("hand shake": his fist held out for yours), 79_94 ("flexing": his three
-      poses for a photo), 15_13 ("boxing": his uppercut), 79_30 ("pushing a swing": the shove of his shield bash).
+      poses for a photo), 15_13 ("boxing": his uppercut), 79_30 ("pushing a swing": the shove of his shield bash),
+      135_07 ("Mawashigeri": his roundhouse), 135_11 ("Yokogeri": his side kick), 141_14 ("Punch and Kick": his run of
+      three blows), 144_26 and 144_27 ("Right_Blocks", "Right_Blocks001": his arm up, and down, at a claw).
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
 
@@ -75,6 +77,14 @@ HIS FIST AND HIS BOOT (zscript/rsqco/melee.zs)
       With it loaded, its sounds are played by name: rsqml/swing, rsqml/jab1 to jab3, rsqml/uppercut (his uploads, from
       Streets of Rage 2, Sega 1992: RSQ Melee's SNDINFO and CREDITS). Nothing of RSQ Melee is in this pack. Without it,
       Doom II's own skeleton/swing and skeleton/melee.
+
+HIS KICKS, HIS RUN OF THREE, HIS BLOCKS (zscript/rsqco/moves2.zs)
+  The moves are the Carnegie Mellon clips 135_07, 135_11, 141_14, 144_26 and 144_27 above. The blow is Doom's own punch.
+  RSQ Melee (presidentkoopa)
+      With it loaded, its sounds by name: rsqml/swing, rsqml/uppercut, rsqml/jab1, rsqml/jab3, rsqml/buttshove, rsqml/whip,
+      rsqml/guard. Without it Doom's own: skeleton/swing, skeleton/melee, misc/chat2 (DSTINK, which is what rsqml/guard is).
+  RSQ ShieldSaw
+      With it loaded, its shield is on his arm for a block and its ssq/block is heard, by name. Nothing of either is in this pack.
 
 HIS BLADE (zscript/rsqco/blade.zs)
   The cuts are the Carnegie Mellon clips 02_08 and 02_07 above.
