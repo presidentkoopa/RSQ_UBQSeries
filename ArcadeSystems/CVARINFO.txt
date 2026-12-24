@@ -2,6 +2,12 @@
 // THE RUN (zscript/rsqas/run.zs is the only reader and writer). nosave: kept in the engine's ini, never in a savegame,
 // so a run is there again after the game is closed.
 nosave string rsqas_card = "";
+// the other games' runs, each by itself (zscript/rsqas/games.zs Card)
+nosave string rsqas_card_doom1 = "";
+nosave string rsqas_card_tnt = "";
+nosave string rsqas_card_plutonia = "";
+nosave string rsqas_card_heretic = "";
+nosave string rsqas_card_hexen = "";
 // the ranking: the best five finished routes, "NAME,score,seed,goal;..." (run.zs Ranking). Kept in the config.
 nosave string rsqas_rank = "";
 // the run to beat: the fastest finished route, "<columns>|<tics at each map's end>" (run.zs Best). Kept in the config.

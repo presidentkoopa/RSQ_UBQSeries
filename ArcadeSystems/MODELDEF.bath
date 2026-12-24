@@ -251,3 +251,21 @@ Model RSQAS_BathHaloW2
 	DONTCULLBACKFACES
 	FrameIndex BAL1 A 0 0
 }
+Model RSQAS_LampStand
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "stand.md3"
+	Skin 0 "stand.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_LampStandLit
+{
+	Scale 1 1 1.2
+	Path "models/rsqas/bath"
+	Model 0 "stand_lit.md3"
+	Skin 0 "glow.png"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}

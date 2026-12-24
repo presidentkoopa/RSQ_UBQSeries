@@ -37,7 +37,7 @@ class RSQAS_Bend play
 	static bool Seen(State s)
 	{
 		TextureID x; bool fl; Vector2 sc; int w = 0, h = 0;
-		[x, fl, sc] = s.GetSpriteTexture(0);
+		[x, fl, sc] = RSQAS_Pic.Of(s, 0);
 		if (x.IsValid()) [w, h] = TexMan.GetSize(x);
 		return w > 4;
 	}

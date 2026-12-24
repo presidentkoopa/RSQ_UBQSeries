@@ -7,6 +7,14 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 - **The gadget machine sells every gadget.** Knock on the glass and the shelves turn to the rest.
 - **Prices are 750 to 2000 gold**, and the bar's register asks the same. The crane has the new ones in it too.
+- Its first pack did not start (a name in `Price`). Mended the same hour.
+
+## 2026-12-24 RSQ Arcade Systems: Doom 1, TNT, Plutonia, Heretic and Hexen (the room seen in the engine on Doom 1, 2, Heretic and Hexen; not worn)
+
+- **The break room on Doom 1**: the red "!" marks were Doom 2's tech lamps. A game without them has a lamp of our own, out of the Forge. Guests Doom 1 has no pictures of were drawn with somebody else's picture: one it has sits there now.
+- **Heretic and Hexen**: their own monsters are the guests, and the boards count their own monsters, items and keys. On a Hexen route map a portal is the way out (not played).
+- **Each game keeps its own route.** A route begun in Doom 2 no longer waits in Doom 1 for maps that are not there.
+- `zscript/rsqas/games.zs` is the one place that knows which game it is.
 
 ## 2026-12-24 RSQ Avatar: Melee and ShieldSaw are in the pack (loaded with the set, not worn)
 

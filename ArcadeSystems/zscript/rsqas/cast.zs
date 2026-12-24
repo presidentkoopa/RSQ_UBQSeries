@@ -123,6 +123,7 @@ class RSQAS_Cast : EventHandler
 	// what this game has pictures of (Doom 1 has not all of them)
 	static String Drawn(String k)
 	{
+		if (RSQAS_Game.Which()) return k;                       // (another game's own sits in for him: games.zs)
 		for (int again = 0; again < 3; again++)
 		{
 			class<Actor> c = k;
@@ -134,7 +135,7 @@ class RSQAS_Cast : EventHandler
 					State s = GetDefaultByType(n ? c : r).SpawnState;
 					for (int q = 0; q < 4 && s; q++)
 					{
-						TextureID x = s.GetSpriteTexture(0);
+						TextureID x = RSQAS_Pic.Of(s, 0);
 						int w = 0, h = 0;
 						if (x.IsValid()) [w, h] = TexMan.GetSize(x);
 						if (w > 4) return k;

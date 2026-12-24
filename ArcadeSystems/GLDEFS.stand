@@ -1,0 +1,3 @@
+// the floor lamp's light (zscript/rsqas/games.zs)
+pointlight RSQASSTAND { color 0.22 0.80 0.85 size 64 offset 0 42 0 }
+object RSQAS_LampStandLit { frame BAL1 { light RSQASSTAND } }

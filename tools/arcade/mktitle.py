@@ -31,7 +31,7 @@ ANIMS = ('0NUKEA01', '0LAVAD01', '0TLPTA01', '0BLODA01', '0WATER01')
 STUDIO = (4000, 0, 90)     # the title's camera: x, y, facing
 CAMERA = (104, -272, 98)    # x, y, facing: a little right of centre, looking up the stair
 PLINTH = (-112, -24, 16, 104)     # on the stair's first slab, left of the camera's line
-TECHLAMP = 86
+MAPPIC = 14680; TECHLAMP = (1,)     # RSQAS_MapPic and which (games.zs)
 
 
 def lean(rgb, share):
@@ -101,14 +101,14 @@ def build():
     for k in (2, 3, 4):
         m.T(cx - 96 + 48 * (k - 2), cy - 40, k, angle=ca)
     for lx, ly in ((-592, -400), (592, -400), (-592, 1616), (592, 1616), (-336, 48), (336, 48)):
-        m.T(lx, ly, TECHLAMP)
+        m.T(lx, ly, MAPPIC, args=TECHLAMP)
     # the dead: dead marines, dead demons, blood, gibs
-    dead = (15, 18, 19, 20, 21, 22, 10, 12, 24, 79, 80, 81)
+    dead = range(2, 14)                 # (games.zs WHAT)
     spots = ((-40, -8), (72, 112), (-88, 300), (56, 520), (-64, 780), (90, 1040), (-30, 1300), (40, 1420),
              (-336, -240), (300, -200), (-480, -96), (488, -64), (0, -352), (-112, -400), (208, -368), (-420, 60),
              (-320, 420), (320, 700), (-300, 1000), (310, 1340), (-520, 1450), (540, 1480), (-560, 1380), (420, -320))
     for n, (x, y) in enumerate(spots):
-        m.T(x, y, dead[n % len(dead)], angle=(n * 77) % 360)
+        m.T(x, y, MAPPIC, angle=(n * 77) % 360, args=(dead[n % len(dead)],))
     return m
 
 

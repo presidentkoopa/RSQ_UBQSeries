@@ -145,7 +145,7 @@ class RSQAS_Radio : EventHandler
 	double RowHigh() { return seen > 4 ? 187 : 288; }
 	void Rows()
 	{
-		static const class<Actor> WHO[] = { "Cacodemon", "Cyberdemon", "DoomImp", "HellKnight", "Revenant", "Fatso", "BaronOfHell", "Arachnotron", "Demon", "Archvile", "ZombieMan", "PainElemental" };
+		static const String WHO[] = { "Cacodemon", "Cyberdemon", "DoomImp", "HellKnight", "Revenant", "Fatso", "BaronOfHell", "Arachnotron", "Demon", "Archvile", "ZombieMan", "PainElemental" };
 		static const int TONE[] = { 0, 1, 2, 3, 4, 5 };
 		for (int i = 0; i < rowBits.Size(); i++) if (rowBits[i]) rowBits[i].Destroy();
 		rowBits.Clear();
@@ -164,8 +164,7 @@ class RSQAS_Radio : EventHandler
 			plate[r] = page.Flat(String.Format("graphics/rsqas/radio/RQRD%d%d%d.png", seen, c, i == on), x - 16 - 870, (1100 - y + 16) / page.stretch, 8, 835, (high + 32) / page.stretch);
 			if (plate[r]) rowBits.Push(plate[r]);
 			// the monster, in the station's color, whole in the card's left end
-			let d = GetDefaultByType(WHO[st[i].look % 12]);
-			TextureID q; if (d && d.SpawnState) q = RSQAS_Look.Of(d.SpawnState, 0);
+			TextureID q = RSQAS_Toy.ItemPic(WHO[st[i].look % 12]);
 			if (q.IsValid())
 			{
 				int w, h; [w, h] = TexMan.GetSize(q); double k = min(216.0 / w, (high - 26) / h); Vector2 o = TexMan.GetScaledOffset(q);

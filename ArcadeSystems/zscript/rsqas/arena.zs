@@ -189,7 +189,7 @@ class RSQAS_ArenaLook play
 		static const String COLOUR[] = { "", "", "green", "blue", "purple", "cyan", "brown", "yellow", "fireblu", "gray", "red", "abyss", "black", "white" };
 		TextureID x; bool flip; Vector2 sc;
 		if (!st) return x, false;
-		[x, flip, sc] = st.GetSpriteTexture(rot);
+		[x, flip, sc] = RSQAS_Pic.Of(st, rot);
 		if (!x.IsValid() || tier < 2) return x, flip;
 		String nm = TexMan.GetName(x);
 		nm.Replace(String.Format("%c", 92), "^");

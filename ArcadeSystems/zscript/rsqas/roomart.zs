@@ -37,6 +37,7 @@ class RSQAS_MapData
 
 	static String MonsterOf(int num)
 	{
+		if (RSQAS_Game.Which()) return RSQAS_Game.Monster(num);
 		static const int n[] = { 3004, 9, 65, 3001, 3002, 58, 3006, 3005, 69, 3003, 68, 71, 66, 67, 64, 16, 7, 84 };
 		static const String c[] = { "ZombieMan", "ShotgunGuy", "ChaingunGuy", "DoomImp", "Demon", "Spectre", "LostSoul", "Cacodemon",
 			"HellKnight", "BaronOfHell", "Arachnotron", "PainElemental", "Revenant", "Fatso", "Archvile", "Cyberdemon",
@@ -46,6 +47,7 @@ class RSQAS_MapData
 	}
 	static bool IsItem(int num)
 	{
+		if (RSQAS_Game.Which()) return RSQAS_Game.Item(num);
 		static const int n[] = { 2001, 2002, 2003, 2004, 2005, 2006, 82, 2007, 2008, 2010, 2046, 2047, 2048, 2049, 17, 8,
 			2011, 2012, 2013, 2014, 2015, 2018, 2019, 2022, 2023, 2024, 2025, 2026, 2045, 83, 5, 6, 13, 38, 39, 40 };
 		for (int i = 0; i < n.Size(); i++) if (n[i] == num) return true;
@@ -220,7 +222,7 @@ class RSQAS_MapData
 		for (int i = 0; i < tnum.Size(); i++)
 		{
 			int num = tnum[i];
-			int mk = num == 1 ? 0 : (num == 5 || num == 40) ? 2 : (num == 6 || num == 39) ? 3 : (num == 13 || num == 38) ? 4 : -1;
+			int mk = RSQAS_Game.Mark(num);
 			if (mk >= 0) { markX.Push(int(tx[i])); markY.Push(int(ty[i])); markKind.Push(mk); }
 			if (MonsterOf(num) != "") { monsters++; Kind(num); }
 			else if (IsItem(num)) items++;
@@ -383,8 +385,8 @@ class RSQAS_RoomArt : RSQAS_Tally
 			Row(String.Format("ITEMS    %5d", d.items), "A", 0.62, -48);
 			Row(String.Format("SECRETS  %5d", d.secrets), "A", 0.62, -62);
 			// beside each count, one of Doom's own: an imp's head height of monster, a medikit, and a mark for the unknown
-			Icon("TROOA1", -84, -45, 13);
-			Icon("MEDIA0", -84, -58, 9);
+			Icon(RSQAS_Game.Which() ? TexMan.GetName(RSQAS_Toy.ItemPic("ZombieMan")) : "TROOA1", -84, -45, 13);
+			Icon(RSQAS_Game.Which() ? "PTN2A0" : "MEDIA0", -84, -58, 9);
 			Slab("graphics/rsqas/RQCM063.png", -90, -62, 12, 12, 32, 32);
 		}
 		else Row(m, "A", 0.62, -34);

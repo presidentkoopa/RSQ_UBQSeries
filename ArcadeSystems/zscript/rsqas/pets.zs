@@ -136,7 +136,7 @@ class RSQAS_Pet play
 		double to = atan2(g.pos.y - who.pos.y, g.pos.x - who.pos.x);
 		int r = int(floor((to - look + 180 + 11.25) / 22.5)) & 15;
 		TextureID x; bool fl; Vector2 sc;
-		[x, fl, sc] = pup.cur.GetSpriteTexture(r);
+		[x, fl, sc] = RSQAS_Pic.Of(pup.cur, r);
 		if (x.IsValid()) { g.picnum = x; g.bXFlip = fl; }
 	}
 	void Puff(double ahead, double up)          // a breath that is seen

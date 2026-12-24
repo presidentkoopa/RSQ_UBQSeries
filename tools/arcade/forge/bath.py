@@ -87,8 +87,18 @@ def sign(s):                                          # WASH / YOUR HANDS, two c
             for q in G.get(c, []): tube(s, part, 'light' if 'light' in smooth.MATS else 'glow', [(-(at + a * h), 3.4, z + b * h) for a, b in fine(q, h)], h * .058, 10)
             at += wd(c)
 
+def stand(s):                                         # the break room's floor lamp, for the games that have not Doom 2's (owner 2026-12-24 15:06: "missing textures n shit in break room"). Seen from all round
+    p = 'stand'; s.lathe(p, 'panel', [(0, 0), (0, 9.6), (1.2, 9.8), (2.4, 9.2), (3.2, 7.2), (6.4, 6.4), (7.4, 5.0), (8.2, 5.0), (8.2, 0)], (0, 0, 0), (0, 0, 1), 40, .08)
+    s.lathe(p, 'gold', [(8.2, 0), (8.2, 5.6), (8.9, 5.9), (9.6, 5.6), (9.6, 0)], (0, 0, 0), (0, 0, 1), 36, .04)
+    s.lathe('teal', 'light', [(9.6, 0), (9.6, 3.1), (77.0, 3.1), (77.0, 0)], (0, 0, 0), (0, 0, 1), 24, 0)
+    for z in (30.5, 54.0): s.lathe(p, 'gold', [(z, 3.2), (z, 5.5), (z + .5, 5.8), (z + 1.1, 5.8), (z + 1.6, 5.5), (z + 1.6, 3.2)], (0, 0, 0), (0, 0, 1), 32, .03)
+    for i in range(4): a = Pi / 4 + i * Pi / 2; x, y = 4.9 * math.cos(a), 4.9 * math.sin(a); s.rod(p, 'panel', (x, y, 8.4), (x, y, 78.4), .62, 12)
+    s.lathe(p, 'gold', [(76.6, 0), (76.6, 5.6), (77.3, 5.9), (78.0, 5.6), (78.0, 0)], (0, 0, 0), (0, 0, 1), 36, .04)
+    s.lathe(p, 'panel', [(78.0, 0), (78.0, 6.6), (79.2, 7.0), (82.0, 5.4), (84.4, 2.2), (84.8, 0)], (0, 0, 0), (0, 0, 1), 40, .08)
+    s.lathe(p, 'gold', [(84.4, 0), (84.4, 1.5), (85.4, 1.7), (86.4, 1.0), (86.9, 0)], (0, 0, 0), (0, 0, 1), 20, .03)
 
-MAKE = dict(toilet=toilet, basin=basin, door=door, frame=frame, sconce=sconce, towels=towels, towel=towel, roll=roll, seat=seat, sign=sign); SIZE = dict(toilet=1024, basin=1024, door=1024, frame=1024, sconce=512, towels=512, towel=256, roll=256, seat=1024, sign=512)
+
+MAKE = dict(stand=stand, toilet=toilet, basin=basin, door=door, frame=frame, sconce=sconce, towels=towels, towel=towel, roll=roll, seat=seat, sign=sign); SIZE = dict(stand=512, toilet=1024, basin=1024, door=1024, frame=1024, sconce=512, towels=512, towel=256, roll=256, seat=1024, sign=512)
 GLOW = dict(pink=(255, 40, 140), teal=(40, 235, 235), lamp=(255, 196, 120), violet=(140, 70, 255)); smooth.MATS.setdefault('light', ((.5, .5, .5), 0, 0, (.5, .5, .5), 0, 0))
 
 
@@ -105,6 +115,7 @@ def into(names):
             for q, (v, n, t, f) in S.items():
                 if (q in GLOW) != bool(lit): continue
                 if lit: t = np.c_[.02 + .96 * np.clip(n[:, 1], 0, 1), np.full(len(n), (list(GLOW).index(q) * 16 + 8) / 64.)]
+                if lit and k == 'stand': t = np.c_[.70 + .12 * np.sin(v[:, 2] * .5), t[:, 1]]          # (round, and seen from every side)
                 n = n * (1, 1, 1.2); sf.append((q, np.array([v / (1, 1, 1.2)]), np.array([n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)]), t, f))
             if sf: write_md3_tris(os.path.join(OUT, k + ('_lit' if lit else '') + '.md3'), sf, 'glow.png' if lit else k + '.jpg'); print(k, 'lit' if lit else '', [(q[0], len(q[4])) for q in sf], np.concatenate([q[1][0] for q in sf]).min(0).round(1), np.concatenate([q[1][0] for q in sf]).max(0).round(1))
         Image.open(os.path.join(WORK, 'bath_%s.png' % k)).convert('RGB').save(os.path.join(OUT, k + '.jpg'), quality=92)

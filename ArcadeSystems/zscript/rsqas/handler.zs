@@ -135,8 +135,8 @@ class RSQAS_Handler : EventHandler
 		int big = 0;
 		for (int i = 0; i < n; i++)
 		{
-			if (d.tnum[i] == 88 || d.tnum[i] == 89) brain = true;
-			big += d.tnum[i] == 16 ? 4000 : d.tnum[i] == 7 ? 3000 : 0;
+			if (RSQAS_Game.Brain(d.tnum[i])) brain = true;
+			big += RSQAS_Game.Boss(d.tnum[i]);
 		}
 		if (big * 2 >= max(1, d.health)) brain = brain || big > 0;
 		if (d.monsters < 40 && BossSlot(m)) brain = true;
@@ -158,7 +158,7 @@ class RSQAS_Handler : EventHandler
 		f.Replace(String.Format("%c", 92), "/");
 		int cut = f.RightIndexOf("/");
 		if (cut >= 0) f = f.Mid(cut + 1);
-		static const String own[] = { "doom.wad", "doom1.wad", "doomu.wad", "doombfg.wad", "bfgdoom.wad", "doom2.wad", "doom2f.wad", "doom2bfg.wad", "bfgdoom2.wad", "tnt.wad", "plutonia.wad" };
+		static const String own[] = { "doom.wad", "doom1.wad", "doomu.wad", "doombfg.wad", "bfgdoom.wad", "doom2.wad", "doom2f.wad", "doom2bfg.wad", "bfgdoom2.wad", "tnt.wad", "plutonia.wad", "heretic.wad", "heretic1.wad", "hereticsr.wad", "hexen.wad", "hexdd.wad" };
 		for (int i = 0; i < own.Size(); i++) if (f == own[i]) return true;
 		return false;
 	}
@@ -166,7 +166,7 @@ class RSQAS_Handler : EventHandler
 	static clearscope bool BossSlot(String m)
 	{
 		m = m.MakeUpper();
-		if (m == "MAP07" || m == "MAP30") return true;
+		if ((m == "MAP07" || m == "MAP30") && !RSQAS_Game.Which()) return true;
 		return m.Length() == 4 && m.ByteAt(0) == 69 && m.ByteAt(2) == 77 && m.ByteAt(3) == 56;
 	}
 	const THIN = 15;            // fewer monsters than this is no map to begin a route on
@@ -187,7 +187,7 @@ class RSQAS_Handler : EventHandler
 			else if (m.ByteAt(0) == 77 && m.ByteAt(1) == 65 && m.ByteAt(2) == 80)
 			{
 				place = m.Mid(3).ToInt(10);
-				if (place == 7 || place == 30) return LAST + place * 10000;
+				if ((place == 7 || place == 30) && !RSQAS_Game.Which()) return LAST + place * 10000;
 				if (place > 30) place = 20;                                         // the two secret ones are met halfway
 			}
 			health = int(health * (0.4 + 0.04 * place));
@@ -628,6 +628,12 @@ class RSQAS_Handler : EventHandler
 	override void WorldLinePreActivated(WorldEvent e)
 	{
 		secretExit = !inRoom && run && e.ActivatedLine && e.ActivatedLine.special == 244 && e.Thing && e.Thing.player;
+		// HEXEN'S MAPS HAVE NO EXIT, only portals to one another (special 74, Teleport_NewMap): on a route map a portal is the way out
+		if (!inRoom && run && run.valid && run.state == RSQAS_Run.PLAYING && RSQAS_Game.Which() == RSQAS_Game.HEXEN && e.ActivatedLine && e.ActivatedLine.special == 74 && e.Thing && e.Thing.player && e.Thing.health > 0)
+		{
+			e.ShouldActivate = false;
+			level.ExitLevel(0, false);
+		}
 	}
 
 	// RSQ Score's running total for the first player, asked by name; -1 without RSQ Score

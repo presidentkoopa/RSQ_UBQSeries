@@ -41,7 +41,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 	int side, turned;                                          // which load is on the shelves; when it last turned
 	int No12(int i) { return side * SLOTS + i; }
 	// what a gadget is worth, here and at the bar's register
-	static int Price(String k) { for (int i = 0; i < WARE.Size(); i++) if (WARE[i] ~== k) return COST[i]; return 1000; }
+	static int Price(String k) { for (int i = 0; i < RSQAS_GadgetToy.WARE.Size(); i++) if (RSQAS_GadgetToy.WARE[i] ~== k) return RSQAS_GadgetToy.COST[i]; return 1000; }
 	Actor item[SLOTS], coil[SLOTS], key[SLOTS];
 	int spin[SLOTS], back[SLOTS], keyIn[SLOTS];
 	Array<RSQAS_Vended> sold;

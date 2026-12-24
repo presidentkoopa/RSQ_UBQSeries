@@ -247,7 +247,7 @@ class RSQAS_Puppet play
 
 	static RSQAS_Puppet Make(String what, Vector3 at, double size)
 	{
-		class<Actor> c = what;
+		class<Actor> c = RSQAS_Game.Here(what);
 		if (!c) return null;
 		class<Actor> r = Actor.GetReplacement(c);
 		let p = new("RSQAS_Puppet");
@@ -330,7 +330,7 @@ class RSQAS_Toy play
 	static TextureID ItemPic(String what)
 	{
 		TextureID x; bool fl;
-		class<Actor> c = what;
+		class<Actor> c = RSQAS_Game.Here(what);
 		if (!c) return x;
 		for (int k = 0; k < 2; k++)
 		{

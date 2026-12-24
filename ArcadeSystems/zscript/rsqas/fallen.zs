@@ -36,7 +36,7 @@ class RSQAS_Fallen : EventHandler
 			if (!a.bIsMonster || a.bFriendly || a.health > 0 || !a.CurState || a.bInvisible || a.alpha < 0.1) continue;
 			TextureID x; bool flip;
 			if (a.picnum.IsValid()) x = a.picnum;
-			else [x, flip] = a.CurState.GetSpriteTexture(0);
+			else [x, flip] = RSQAS_Pic.Of(a.CurState, 0);
 			if (!x.IsValid()) continue;
 			int w, h; [w, h] = TexMan.GetSize(x);
 			String nm = TexMan.GetName(x);

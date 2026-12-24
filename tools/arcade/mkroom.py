@@ -36,7 +36,7 @@ BAY = 96                # a hall's posts and beam come every BAY units
 PIT = (-184, -24, 184, 224)
 C_WHITE, C_GREEN, C_RED, C_GOLD = 'RQAC00', 'RQAC01', 'RQAC02', 'RQAC03'
 HAZARD, PANEL, RIB, PAD = '0WRNGA01', '0LGHTI01', 'OLGHTB01', '0TLPTA01'
-TECHLAMP, TALLLAMP = 86, 85
+MAPPIC = 14680; TALLLAMP, TECHLAMP = (0,), (1,)       # RSQAS_MapPic and which (games.zs): Doom 2's own tech lamps, or the Forge's where a game has not them
 GLOW = 8                # the sector special: its light swells and falls, slowly (nothing flashes)
 ANIMS = ('0NUKEA01', '0LAVAD01')
 
@@ -142,14 +142,14 @@ def build():
             m.R(xa, ry - 8, xb, ry + 8, floor=224, ceil=224, tag=1, side=RIB, light=255, ftex=trim, ctex=trim)
             m.light(xa + (12 if wx == x0 else -4), ry, 110, 0xB0A0FF, 96)
     for lx, ly in ((x0 + 24, y0 + 24), (x1 - 24, y0 + 24)):
-        m.T(lx, ly, TALLLAMP, angle=90)
+        m.T(lx, ly, MAPPIC, angle=90, args=TALLLAMP)
     for lx in (-204, 204):                                      # beside the boards (two stood between them, in the way of the wall that sinks)
-        m.T(lx, y1 - 14, TECHLAMP, angle=270)
+        m.T(lx, y1 - 14, MAPPIC, angle=270, args=TECHLAMP)
     for (la, lb) in LANES:                                      # a tall lamp each side of each lane's mouth
-        m.T(la - 20, y1 - 20, TALLLAMP, angle=270)
-        m.T(lb + 20, y1 - 20, TALLLAMP, angle=270)
+        m.T(la - 20, y1 - 20, MAPPIC, angle=270, args=TALLLAMP)
+        m.T(lb + 20, y1 - 20, MAPPIC, angle=270, args=TALLLAMP)
     for lx in (-116, 116):                                      # and each side of the third's
-        m.T(lx, y0 + 20, TALLLAMP, angle=90)
+        m.T(lx, y0 + 20, MAPPIC, angle=90, args=TALLLAMP)
     # ---- the lanes: each runs north and FADES TO DARKNESS (owner 2026-12-21 19:42: "the level select corridors end in a
     # fade to darkness, once we walk in we 'end' or 'teleport' to next maop"). No torches (owner 19:43). Walking into the
     # dark is the choice (the handler's LANE_GO).

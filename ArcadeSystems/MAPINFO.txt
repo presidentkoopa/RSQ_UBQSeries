@@ -191,3 +191,9 @@ map TITLEMAP "Title"
 	sky1 = "SKY1"
 	// (its music, RSQASMNU, is started by title.zs: not before the splash, 2026-12-23. The owner, 2026-12-22: it plays through all of the menus, and under the staff roll)
 }
+
+// our maps' own lamps, and the title's dead: Doom 2's where the game has them (zscript/rsqas/games.zs)
+DoomEdNums
+{
+	14680 = RSQAS_MapPic
+}

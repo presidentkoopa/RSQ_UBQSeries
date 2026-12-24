@@ -324,7 +324,7 @@ class RSQAS_BarFolk play
 		double to = atan2(pup.mo.pos.y - who.pos.y, pup.mo.pos.x - who.pos.x);
 		int r = int(floor((to - look + 180 + 11.25) / 22.5)) & 15;
 		TextureID x; bool fl; Vector2 sc;
-		[x, fl, sc] = s.GetSpriteTexture(r);
+		[x, fl, sc] = RSQAS_Pic.Of(s, r);
 		if (!x.IsValid()) return;
 		if (x != bare) { bare = x; paint = Painted(x, tier); }
 		pup.mo.picnum = paint; pup.mo.bXFlip = fl;

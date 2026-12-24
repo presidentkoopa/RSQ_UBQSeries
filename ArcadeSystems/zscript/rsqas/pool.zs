@@ -1245,12 +1245,12 @@ class RSQAS_PoolToy : RSQAS_Toy
 		if (!st) return;
 		double ang = atan2(g.pos.y - eye.y, g.pos.x - eye.x) - facing;
 		TextureID a, b, x; bool fa, fb, fl; Vector2 sc;
-		[a, fa, sc] = st.GetSpriteTexture(0);
-		[b, fb, sc] = st.GetSpriteTexture(1);
+		[a, fa, sc] = RSQAS_Pic.Of(st, 0);
+		[b, fb, sc] = RSQAS_Pic.Of(st, 1);
 		double off = a == b && fa == fb ? 202.5 : 191.25;
 		int rot = int(floor(((ang + off) % 360 + 360) % 360 / 22.5)) & 15;
 		if (st == drawnState[s] && rot == drawnRot[s] && g.picnum == drawnPic[s]) return;
-		[x, fl, sc] = st.GetSpriteTexture(rot);
+		[x, fl, sc] = RSQAS_Pic.Of(st, rot);
 		if (!x.IsValid()) { x = b; fl = fb; }
 		if (!x.IsValid()) return;
 		if (look[s] >= 2)

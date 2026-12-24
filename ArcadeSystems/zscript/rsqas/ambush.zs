@@ -333,7 +333,7 @@ class RSQAS_Ambush : RSQAS_StageCard
 			let d = RSQAS_MapData.Read(m, RSQAS_RoomArt.SkillBit(), true);
 			hp = d.monsters ? d.health : d.tnum.Size() * 30;            // (another game's monsters: a guess by its size, as the route's own order)
 			for (int i = 0; i < d.tnum.Size(); i++)
-				if (d.tnum[i] == 16 || d.tnum[i] == 7) hp -= HealthOf(RSQAS_MapData.MonsterOf(d.tnum[i]));
+				if (RSQAS_Game.Boss(d.tnum[i])) hp -= HealthOf(RSQAS_MapData.MonsterOf(d.tnum[i]));
 			hp = max(0, hp);
 			let li = LevelInfo.FindLevelInfo(m);                         // the song of the map he chose; his radio, if it is on, is put over it (radio.zs)
 			if (li && li.Music != "") S_ChangeMusic(li.Music, li.musicorder, true);

@@ -137,8 +137,8 @@ class RSQAS_Poster play
 			String n = RSQAS_MapData.MonsterOf(d.kindNum[i]);
 			class<Actor> c = n;
 			if (!c) continue;
-			int h = GetDefaultByType(c).health, f = RSQAS_Bestiary.Own(n);
-			if (f < RSQAS_Bestiary.FAMS && h > most) { most = h; best = f; }
+			int h = GetDefaultByType(c).health, f = RSQAS_Game.Which() ? RSQAS_Game.SitsFor(n) : RSQAS_Bestiary.Own(n);
+			if (f >= 0 && f < RSQAS_Bestiary.FAMS && h > most) { most = h; best = f; }
 		}
 		return best;
 	}

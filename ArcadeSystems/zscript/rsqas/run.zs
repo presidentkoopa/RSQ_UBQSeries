@@ -36,7 +36,6 @@ class RSQAS_Run
 		int s = max(0, stage - 1);
 		return clamp(min(FIVE[s % 5] + 3 * (s / 5), 11) + tint, 1, 11);
 	}
-	const CARD = "rsqas_card";
 	const CARDVER = 1;
 	const ROWS = 5;
 	const COUNT = 15;
@@ -77,7 +76,7 @@ class RSQAS_Run
 		let r = new("RSQAS_Run");
 		for (int i = 0; i < ROWS; i++) { r.path[i] = -1; r.rTics[i] = -1; }
 		r.held = STARTWITH;
-		let cv = CVar.FindCVar(CARD);
+		let cv = CVar.FindCVar(RSQAS_Game.Card());
 		if (!cv) return r;
 		Array<String> f;
 		cv.GetString().Split(f, "|");
@@ -132,7 +131,7 @@ class RSQAS_Run
 
 	void Save()
 	{
-		let cv = CVar.FindCVar(CARD);
+		let cv = CVar.FindCVar(RSQAS_Game.Card());
 		if (!cv) return;
 		String m = "";
 		for (int i = 0; i < maps.Size(); i++) m = m .. (i ? "," : "") .. maps[i];
@@ -148,7 +147,7 @@ class RSQAS_Run
 
 	static void Clear()
 	{
-		let cv = CVar.FindCVar(CARD);
+		let cv = CVar.FindCVar(RSQAS_Game.Card());
 		if (cv) cv.SetString("");
 	}
 
