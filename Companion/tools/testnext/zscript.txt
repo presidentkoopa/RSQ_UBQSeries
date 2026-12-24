@@ -173,7 +173,6 @@ class RSQCN_Next : EventHandler
 	void Salute(RSQCO_Marine m, int k)
 	{
 		if (k == 2) { level.total_monsters = max(level.total_monsters, 1); level.killed_monsters = level.total_monsters; m.slDone = false; m.nSalute = 0; m.fvPeak = 0; m.fvQuiet = 60; Put(m, 0, -545, 270); m.fvNext = 99999; }
-		if (m.Saluting()) { camHas = false; FilmHim(m, 64.0, 44.0, m.angle); }
 		if (k == 200) { m.fvNext = 0; Told(m.nSalute == 1, "he salutes when the map is clear"); }
 	}
 
@@ -201,7 +200,7 @@ class RSQCN_Next : EventHandler
 		for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].freezetics = 3;
 		let w = RSQCO_WristCam(EventHandler.Find("RSQCO_WristCam"));
 		if (w == null) { if (k == 5) Told(false, "his camera's handler is not loaded"); return; }
-		if (w.box) { step++; if (k % 60 > 25) { Vector3 you = (p.pos.xy, p.player.viewz); Film(w.box.pos + (you - w.box.pos) * 0.95, w.box.pos); } }
+		if (w.box) { step++; if (k > 110 && k < 130) { Vector3 you = (p.pos.xy, p.player.viewz); Film(w.box.pos + (you - w.box.pos) * 0.95, w.box.pos); } }
 		if (k % 20 == 0)
 		{
 			Vector3 d = p.OffhandPos - (p.pos.xy, p.player.viewz);
@@ -355,7 +354,7 @@ class RSQCN_Next : EventHandler
 		else if (step == 3)
 		{
 			p.vel = (0, 0, 0);
-			FilmHim(m, what24 == 7 ? 64.0 : 84.0, 48.0, m.angle + 35.0, what24 == 5 || what24 == 7 ? 20.0 : 32.0);
+			FilmHim(m, what24 == 7 || what24 == 1 ? 60.0 : 84.0, 48.0, m.angle + (what24 == 1 ? 70.0 : 35.0), what24 == 5 || what24 == 7 ? 20.0 : 32.0);
 			if (int(k - keep) % 70 == 60) Console.Printf("NEXT 24 tic %d: at the %s: stage %d, rest %d, film %s, shot %d, glass %d, %.0f from you", k, W[what24], m.lgNow, m.rsNow, m.body.restClip, m.body.shotOn, m.lgGlass != null, m.Distance2D(p));
 			if (k - keep > 270) { step = 1; what24++; }
 		}

@@ -124,6 +124,7 @@ extend class RSQCO_Marine
 	const LG_AFTER = 1050;          // thirty seconds in the room before he goes off by himself
 	const LG_PACE = 3.4;            // he strolls
 
+	int lgStep;                     // square by square until this tic
 	int lgNow, lgWhat, lgLast, lgNext, lgTic, lgRun, lgEnd, lgAt, lgStuck, lgKeep, lgFilms;
 	Array<int> lgWay;
 	Vector2 lgTo;                   // where he stands for it
@@ -213,7 +214,7 @@ extend class RSQCO_Marine
 			{
 				int c = f.todo[random[RSQCO_Idle](0, f.todo.Size() - 1)];
 				Vector2 p = f.At(c);
-				if ((p - pos.xy).Length() > 700.0) continue;
+				if ((p - pos.xy).Length() > 700.0 || abs(f.fz[c] - leader.floorz) > 4.0) continue;      // (not down in the pit the map stands in)
 				bool bare = true;
 				for (int i = 0; i < 8 && bare; i++) bare = f.Fits(p + (cos(i * 45.0), sin(i * 45.0)) * 44.0);
 				if (!bare || !RestFree((p, f.fz[c]), 48.0)) continue;
@@ -459,14 +460,21 @@ extend class RSQCO_Marine
 		{
 			// the farthest square ahead he can walk straight to
 			Vector2 d = lgTo - pos.xy;
-			if (((now + born) & 3) == 0 || lgAt >= lgWay.Size())
+			if (now >= lgStep && (((now + born) & 3) == 0 || lgAt >= lgWay.Size()))
 				for (int i = min(lgWay.Size() - 1, lgAt + 14); i > lgAt; i--) if (f.Straight(pos.xy, f.At(lgWay[i]))) { lgAt = i; break; }
 			bool last = lgAt >= lgWay.Size() - 1;
 			if (!last) { d = f.At(lgWay[lgAt]) - pos.xy; if (d.Length() < 14.0) lgAt++; }
 			double far = d.Length();
 			if ((pos.xy - lastPos.xy).Length() < 0.5) lgStuck++; else lgStuck = max(0, lgStuck - 1);
 			if (last && (far < 5.0 || (far < 30.0 && lgStuck > 12))) LgBegin();      // (somebody has stepped there since: near enough)
-			else if (lgStuck > 40 || now - lgTic > 1400) { Say("LOUNGE no way there after all"); nLgNoWay++; lgNow = LG_REST; lgEnd = now + 70; }
+			else if (lgStuck == 14 && lgWay.Size() > 0)
+			{
+				// caught on a corner of something: back to the nearest square of his way, and on from square to square a while
+				int k = max(0, lgAt - 15); double near = 100000.0;
+				for (int i = max(0, lgAt - 15); i <= min(lgAt, lgWay.Size() - 1); i++) { double q = (f.At(lgWay[i]) - pos.xy).Length(); if (q < near) { near = q; k = i; } }
+				lgAt = k; lgStep = now + 105; lgStuck++;
+			}
+			else if (lgStuck > 90 || now - lgTic > 1400) { Say("LOUNGE no way there after all"); nLgNoWay++; lgNow = LG_REST; lgEnd = now + 70; }
 			else { pace = last ? min(LG_PACE, far * 0.25 + 0.6) : LG_PACE; vel.xy = d / max(far, 0.1) * pace; wantYaw = atan2(d.y, d.x); wantGesture = 1; }
 			if (lgNow == LG_WALK) { wantLook = pos + (cos(wantYaw) * 200.0, sin(wantYaw) * 200.0, 36.0); if (now % 260 < 70 && Distance2D(leader) < 300.0) wantLook = leader.pos + (0, 0, leader.height * 0.9); }
 		}

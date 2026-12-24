@@ -14,7 +14,7 @@ extend class RSQCO_Marine
 {
 	const FV_HARD = 60;
 	const FV_WAIT = 140;
-	const FV_NEAR = 110.0;
+	const FV_NEAR = 150.0;          // (110 at first: at ease he stands 110 off, launch next5)
 	const FV_TOP = 23.0;            // the film's tic with the hand highest
 	const FV_TOUCH = 13.0;          // units between your hand and his
 	const FV_ASK = 10;              // tics your open hand is up before he answers
