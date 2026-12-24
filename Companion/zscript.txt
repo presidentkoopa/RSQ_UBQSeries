@@ -33,6 +33,8 @@ version "4.14"
 #include "zscript/rsqco/levels.zs"    // ...with RSQ Gun Bonsai VR: each gun of his has a record and a level of its own there, and you pick its cards
 #include "zscript/rsqco/hands.zs"     // RSQCO_Hands: orders by hand in the headset (a fist up, a hand drawn in, an arm out)
 #include "zscript/rsqco/call.zs"      // he calls a target you cannot see (extends RSQCO_Marine)
+#include "zscript/rsqco/rescue.zs"    // he gets you up when you go DOWN, with RSQ SlowMo loaded (extends RSQCO_Marine)
+#include "zscript/rsqco/duel.zs"      // 1 v 1 (extends RSQCO_Marine)
 #include "zscript/rsqco/gadget.zs"    // his gadgets, with RSQ Gadgets loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/shoulder.zs"  // your hand on his shoulder holds him back (extends RSQCO_Marine)
 #include "zscript/rsqco/pulse.zs"     // ...a pulse in both your controllers when he goes down (the engine's own buzz, as RSQ Distance Grab reaches it)

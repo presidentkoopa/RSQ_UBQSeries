@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 08:51. ONE PAGE. EVERYTHING CODED IS ON MAIN AND IN pk3/, run on the rig. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 09:32. ONE PAGE. EVERYTHING CODED IS ON MAIN AND IN pk3/, run on the rig. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -8,7 +8,10 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
   last launch loaded. Results: `notes/TO_TEST.md`, top.
 - HIS STATUS SCREEN is in (Use on him twice; `notes/LEVELLING_PLAN.md`). No words of this lane's in it: "stop inventing dialogue" (08:48).
 - NEXT: the list below. "rig confirmed is good enough for me" (08:40): work does not wait for the headset. No launch is left: ask.
-- HIS NAME is "still WIP" (08:46; he thinks of one): it stays "The marine" (`levels.zs` LV_NAME) until he says.
+- HIS NAME IS RIP VAN TEAR (his word, 12-24 09:06; `levels.zs` LV_NAME, his tag, the menu; his orders say "Rip:").
+- NEW 09:31, on `main`: his name; he gets you up when you go DOWN (`rescue.zs`); 1 v 1 (`duel.zs`). RSQ SlowMo changed for both (two added requests), for his
+  answer of 09:00. NEXT: he hunts you; he is against you for a map; break up and team up by trust. No launch is left: ask.
+- WAITS: minigames, Break Room and gun bench, "Wait until that chat is done" (Arcade Systems, 09:00).
 - New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> [short]`, with his word for each launch.
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.
 
@@ -24,7 +27,7 @@ he checks his gun (R7); his spring mine and holo decoy (R8).
   R10 Beam and the melee upgrades on his guns: to look at.
 - A respec, ammo shown on his gun, the wrist camera ("check forge2 parts
   kit"), FX Lab when he levels (needs his word to change FX Lab).
-- AFTER THE FIRST TEST, his word: 1 v 1 ("real damage both ways, toggle on off"), hunted, against, break up, the Break Room, pool,
+- AFTER THE FIRST TEST, his word: hunted, against, break up, the Break Room, pool,
   personalities. ANY weapon pack, "a dozen or more" (03:30).
 
 ## His answers that bind the code

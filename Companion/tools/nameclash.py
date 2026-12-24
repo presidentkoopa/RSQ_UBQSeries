@@ -52,3 +52,11 @@ for c, n, b, ln in locs:
         seen.add((c, n, b)); k = mem[(c, n.lower())][0]
         print('LOCAL = %-5s %-10s %s:%d   (%s %s, %s:%d)' % (k[0].upper(), n, b, ln, k[0], k[1], k[2], k[3])); bad += 1
 print(len(mem), 'members read;', bad, 'to look at')
+
+# KNOWN TO CRASH THIS ENGINE (each compiles). `out Vector2/3`: launch room27, 2026-12-24, and before it RSQ Gore, RSQ ShieldSaw and both
+# weapon sets, whose sources say so. room.sh will not launch while there is one.
+crash = 0
+for f in sorted(glob.glob(os.path.join(folder, '**', '*.zs'), recursive=True)):
+    for ln, l in enumerate(open(f, errors='replace').read().split('\n'), 1):
+        if re.search(r'\bout\s+Vector[23]\b', l.split('//')[0]): crash += 1; print('CRASHES THE ENGINE: %s:%d  %s' % (os.path.basename(f), ln, l.strip()[:120]))
+if crash: sys.exit(3)

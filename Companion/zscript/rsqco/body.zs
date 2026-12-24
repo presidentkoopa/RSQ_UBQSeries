@@ -287,6 +287,7 @@ class RSQCO_Body play
 	// he strikes with the gun: it is thrown forward and comes back (marine.zs Butt)
 	int jabTics;
 	void Jab() { jabTics = 8; wPv += 2.5; }
+	bool helper;                // on one knee beside you, getting you up (rescue.zs): his head is up, on you
 	bool reach;                 // down and you are near (the marine says): his free hand is held out to you
 
 	// he reloads: tics is how long the gun's own reload takes
@@ -542,7 +543,7 @@ class RSQCO_Body play
 		side = clamp(side, -HEAD_SIDE, HEAD_SIDE);
 		updown += wY * 1.6;                                     // his head goes down with a landing
 		if (doing == 4) side += 28.0 * sin(level.maptime * 45.0);     // a shake of the head: no
-		if (doing == 5) { updown = 32.0; side = 0; }              // down: his head hangs
+		if (doing == 5 && !helper) { updown = 32.0; side = 0; }              // down: his head hangs
 		if (doing == 3) updown = min(updown + 24.0, 40.0);         // a nod: the chin goes down while the marine says so, and comes back
 		headYaw += clamp(Actor.DeltaAngle(headYaw, chestYaw + side), -HEAD_TURN, HEAD_TURN);
 		headPitch += clamp(updown - headPitch, -6.0, 6.0);

@@ -3,6 +3,15 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Companion and RSQ SlowMo: Rip Van Tear, he gets you up, 1 v 1 (run on the rig, not worn)
+
+**Update both together.**
+
+- **His name is Rip Van Tear.** It is on his screen and his guns' cards, and his orders say "Rip:".
+- **You go DOWN and he comes for you.** While he is on you DEATH IN stands still and the bar fills twice as fast as it drains; he takes half damage.
+  If he goes DOWN too he shoots from his knee, and one of you must kill his target.
+- **1 v 1.** A new order. He walks off, then fights you. Real damage both ways, or none (options). Lose and you go DOWN, and he gets you up.
+
 ## 2026-12-24 RSQ Companion and Gun Bonsai VR: his status screen (run on the rig, not worn)
 
 **Update both together.** Use on him twice, or Show His Guns And Levels in his options: every gun of his, its level and its upgrades, in Gun Bonsai's own screen.

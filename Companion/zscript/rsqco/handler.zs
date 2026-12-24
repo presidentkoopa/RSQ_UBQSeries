@@ -144,7 +144,7 @@ class RSQCO_Handler : EventHandler
 	// hitscan or rail shot the player fires, he is not. (His own flag is put back every tic by the marine as well.)
 	override bool WorldHitscanPreFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = false;
+		if (marine != null && e.Thing != null && e.Thing == marine.leader && !marine.DuelLive()) marine.bShootable = false;
 		return false;
 	}
 	override void WorldHitscanFired(WorldEvent e)
@@ -153,7 +153,7 @@ class RSQCO_Handler : EventHandler
 	}
 	override bool WorldRailgunPreFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = false;
+		if (marine != null && e.Thing != null && e.Thing == marine.leader && !marine.DuelLive()) marine.bShootable = false;
 		return false;
 	}
 	override void WorldRailgunFired(WorldEvent e)
@@ -185,6 +185,7 @@ class RSQCO_Handler : EventHandler
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (marine == null || e.Thing == null || e.DamageSource == null) return;
+		if (marine.duelOn && e.Thing == marine.leader && e.DamageSource.bIsMonster && !e.DamageSource.bFriendly) marine.DuelOver("a monster has hurt you");
 		if (e.DamageSource == marine.leader && e.Inflictor != marine && e.Thing.bIsMonster) marine.HeHurt(e.Thing);
 	}
 
@@ -245,7 +246,7 @@ class RSQCO_Handler : EventHandler
 	// his orders as things the player carries (commands.zs): there while the marine is and Command Items is on
 	void Pockets(PlayerPawn pmo)
 	{
-		static const String ITEMS[] = { "RSQCO_CmdStay", "RSQCO_CmdCome", "RSQCO_CmdGo", "RSQCO_CmdThat", "RSQCO_CmdFire" };
+		static const String ITEMS[] = { "RSQCO_CmdStay", "RSQCO_CmdCome", "RSQCO_CmdGo", "RSQCO_CmdThat", "RSQCO_CmdFire", "RSQCO_CmdDuel" };
 		if (cvItems == null) cvItems = CVar.FindCVar("rsqco_items");
 		bool want = marine != null && (cvItems == null || cvItems.GetBool());
 		for (int i = 0; i < ITEMS.Size(); i++)

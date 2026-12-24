@@ -18,7 +18,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: A second marine who goes through the map with you, in RSQ Avatar's body.
+	// tip: Rip Van Tear, a second marine who goes through the map with you, in RSQ Avatar's body.
 	Submenu "RSQ Companion", "RSQCO_Options"
 	RSQCOResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
@@ -28,7 +28,7 @@ OptionMenu "RSQCO_Options"
 {
 	Class "RSQCO_TipMenu"
 	Title "RSQ COMPANION"
-	// tip: A second marine follows you through the map. Off: he is not there.
+	// tip: Rip Van Tear, a second marine, follows you through the map. Off: he is not there.
 	Option "Companion", "rsqco_on", "OnOff"
 	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.
 	Option "Body", "rsqco_body", "RSQCO_Body"
@@ -36,6 +36,10 @@ OptionMenu "RSQCO_Options"
 	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
 	// tip: He carries Doom's shotgun and fights beside you: your target first, never through you, and he leaves your kills to you.
 	Option "He Fights", "rsqco_fight", "OnOff"
+	// tip: With RSQ SlowMo: when you go DOWN he comes to you. While he is on you DEATH IN stands still and the bar fills; full, you are up. If he goes DOWN too, one of you must shoot his target.
+	Option "He Revives You", "rsqco_revive", "OnOff"
+	// tip: The 1 v 1 order starts a duel. On: your health and his; lose and you go DOWN, and he gets you up. Off: every hit counts and none hurts.
+	Option "1 v 1: Real Damage", "rsqco_duel_real", "OnOff"
 	// tip: In the headset, with nothing to fight: hold a fist out at him from near by and he holds his own out. Put yours on it.
 	Option "Fist Bump", "rsqco_bump", "OnOff"
 	// tip: Never shown. A hand up when he is down, the kill he is owed and fist bumps make him bolder: further from you, nearer the monsters. Left down, he keeps close. Off: as he began.

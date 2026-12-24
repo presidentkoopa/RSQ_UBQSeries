@@ -1,3 +1,26 @@
+# TWO LAUNCHES, 2026-12-24 09:26 to 09:31 (his word: "yes'"). BOTH USED. ALL OF IT IS ON `main` AND IN `pk3/`. NOTHING IS OWED
+
+1. room28: no crash. Both of you DOWN: he fires over you, five shots, both up. He still slid 39 units and knelt at your side, 71 degrees off.
+2. room29 (he brakes at 0.12 of what is left, worked out first with his own spring in a model that gave room28's slide): PASS 72, 73, 74, 59. He kneels 0 degrees
+   off your face, seen in the pictures, 16 tics after you went DOWN; up 36 tics later.
+NOT TRIED: missiles in a duel; DOWN with Champions or LegenDoom; a saved game mid-duel. TO FEEL: is the rescue too easy (DOWN lasts about 1.5 s, always the top tier).
+
+# ONE LAUNCH, 2026-12-24 09:22 (his word: "yes"). USED
+
+room27: THE ENGINE CRASHED on the tic he set off to you: `bool HelpFront(out Vector3 spot)`. An `out Vector3` compiles and crashes this engine; RSQ Gore, RSQ
+ShieldSaw and both weapon sets say so in their sources, and it was not looked up. Changed to two calls, and `tools/nameclash.py` now finds it and `room.sh` will not
+launch with one. So the two faults of room26 are STILL not checked.
+
+# TWO LAUNCHES, 2026-12-24 09:13 to 09:18 (his word: "yup"). BOTH USED
+
+1. room25: it compiles, no script error. RIP VAN TEAR is on his screen. The test's own script left the screen open, a menu stops the game: nothing else played.
+2. room26: no script error. PASS: 72 he gets you up (on you 13 tics after you went DOWN, up 36 after that); 74 he wins with real damage (288 tics, 8 s, after it
+   began, with a pistol, you standing still), DOWN with no kill owed, he gets you up; 75 you win, Use gets him up; 76 no real damage; 77 a monster ends it; the Wheel's
+   ring opens with all seven orders. Half damage is right (40 lands as 20).
+   FAULTS, BOTH CHANGED SINCE, NOT RUN: with both of you DOWN he never fired (243 shots held: you were in his line), so you died;
+   and he slid 75 units past you and knelt behind you, out of your sight (the pictures showed it, the log did not).
+   NOT SEEN in any picture: the DEATH IN panel, his kneel, the 1 v 1 card close up. NOT IN IT: missiles in a duel; Champions or LegenDoom; a saved game mid-duel.
+
 # THE LAST TWO LAUNCHES, 2026-12-24 08:24 to 08:38 (his word: "yes", to two). BOTH USED. ALL OF IT IS ON `main` AND IN `pk3/`
 
 1. FULL RUN: no script error, 31 of 31 judged scenes reached pass, none fails; the machine ran out of memory at scene 20, before 56, 59, 60 and the change of map.
