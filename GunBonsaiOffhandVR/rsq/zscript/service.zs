@@ -77,41 +77,8 @@
 //   level 2, xp 140, xp.next 900, count 2,
 //   upgrades "HE Shots:2:5:TFLV_Upgrade_ExplosiveShots:1:|Searing Inscription:1:5:TFLV_Upgrade_IncendiaryShots:1:ORANGE"
 // (names come from Gun Bonsai's LANGUAGE; max levels from each upgrade's own max_level).
-// What a friend carries once he has claimed a gun ("friend.claim" above). It does two things, and only for Gun Bonsai:
-// it says whose friend he is to EventHandler GetPlayerDamageSource, and it hands the damage he deals in his own name to
-// that player's record before it lands, as the player's own item does for the player (PerPlayerStatsProxy ModifyDamage),
-// so that the gun's damage upgrades act on it. A claim not renewed for a minute lets it lapse.
-class RSQGB_FriendProxy : Inventory
-{
-	const HOLD = 35 * 60;
-	int who;       // the player's number + 1
-	int holdTo;    // level.totaltime the last claim holds to
-
-	Default
-	{
-		Inventory.Amount 1;
-		Inventory.MaxAmount 1;
-		+INVENTORY.IGNORESKILL
-		+INVENTORY.UNTOSSABLE
-		+INVENTORY.UNDROPPABLE
-	}
-
-	clearscope PlayerPawn Whose() const
-	{
-		if (who < 1 || who > MAXPLAYERS || level.totaltime > holdTo || !playeringame[who - 1]) return null;
-		return players[who - 1].mo;
-	}
-
-	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
-	{
-		if (passive || damage <= 0 || !owner || owner.player) return;   // only what he deals
-		let pm = Whose();
-		if (!pm) return;
-		let st = TFLV_PerPlayerStats.GetStatsFor(pm);
-		if (st) st.ModifyDamage(damage, damageType, newdamage, false, inflictor, source, flags);
-	}
-}
-
+// (RSQGB_FriendProxy, what a friend carries once he has claimed a gun, is in ca.ancilla.bonsai/PerPlayerStatsProxy.zsc:
+// Gun Bonsai's own files are compiled before this one and must be able to name it.)
 class RSQGB_Service : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
