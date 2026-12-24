@@ -1753,6 +1753,7 @@ class RSQCO_Marine : Actor
 			want = 7.0;
 			markTic = level.maptime; markDist = 1000000.0; stalls = 0;
 		}
+		else if (!heDown && StandMove(gap, sees)) { if (wsGoes) want = vel.xy.Length(); }      // his place, with his brain on (place.zs)
 		else if (!heDown && FightMove())
 		{
 			// a monster in his sights: he keeps his distance and sidesteps (above). This is not being stuck either
