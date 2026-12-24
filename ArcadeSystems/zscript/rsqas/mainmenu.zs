@@ -81,9 +81,26 @@ class RSQAS_MainMenu : ListMenu
 
 	void Add(String s, int k, bool on) { label.Push(s); kind.Push(k); live.Push(on); }
 
+	// SCREENS-X1 (code read 2026-12-24): the engine fills its episode list only when that menu is opened (doommenu.cpp 211), so from a cold start no password was
+	// taken and TRAINING ROOM was missing. Opened and closed again in one tic: nothing of it is drawn
+	static void MakeEpisodes()
+	{
+		let was = Menu.GetCurrentMenu();
+		Menu.SetMenu('EpisodeMenu', -1000);     // (-1000: no class was chosen, the engine's own value)
+		let m = Menu.GetCurrentMenu();
+		if (m && m != was) m.Close();
+	}
+
 	// The episode's number in the game's own list, by its name on the episode menu. -1: not loaded.
 	static int FindEpisode(String want)
 	{
+		// SCREENS-8 (code read 2026-12-24): with ten episodes or more the engine makes its list an option menu instead (doommenu.cpp 777)
+		let od = OptionMenuDescriptor(MenuDescriptor.GetDescriptor('EpisodeMenu'));
+		if (od) for (int i = 0; i < od.mItems.Size(); i++)
+		{
+			let o = OptionMenuItemSubmenu(od.mItems[i]);
+			if (o && StringTable.Localize(o.mLabel) ~== want) return o.mParam;
+		}
 		let d = ListMenuDescriptor(MenuDescriptor.GetDescriptor('EpisodeMenu'));
 		if (!d) return -1;
 		for (int i = 0; i < d.mItems.Size(); i++)

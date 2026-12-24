@@ -110,6 +110,7 @@ class RSQAS_PassMenu : RSQAS_MainMenu
 			let p = RSQAS_Pass.Open(s);
 			let cv = CVar.FindCVar("rsqas_pass");
 			int ep = FindEpisode("Arcade Route");
+			if (ep < 0) { MakeEpisodes(); ep = FindEpisode("Arcade Route"); }       // (SCREENS-X1)
 			if (!p.good || !p.sameMaps || !cv || ep < 0)
 			{
 				no = 40; at = 0;
