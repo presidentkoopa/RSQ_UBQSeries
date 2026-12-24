@@ -8,7 +8,7 @@ rsqco_ck 81; wait 900; closemenu; resurrect;
 rsqco_ck 82; wait 900; closemenu; resurrect;
 rsqco_ck 73; wait 420; closemenu; resurrect;
 rsqco_ck 74; wait 700; closemenu; resurrect;
-rsqco_ck 93; wait 500; closemenu; resurrect;
+rsqco_bash 0; rsqco_ck 93; wait 600; closemenu; resurrect; rsqco_bash 1;
 give UBQS_Saber; wait 5; use UBQS_Saber; wait 50;
 rsqco_ck 90; wait 700; closemenu; resurrect;
 rsqco_ck 91; wait 700; closemenu; resurrect;

@@ -54,7 +54,7 @@ class RSQCO_Room : EventHandler
 		Console.Printf("ROOM %d tic %d: GUN %s in his hands (weapon %s)", scene, k, g.title, g.weapon);
 	}
 
-	int walkAt;
+	int walkAt, swungAt;
 	// the order Use This, with a gun of the table in your hand: 1 the first fast single, 2 the first that fires a missile that bursts
 	void Hand(RSQCO_Marine m, PlayerPawn pmo, int which)
 	{
@@ -635,8 +635,9 @@ class RSQCO_Room : EventHandler
 				pmo.health, m.youDown ? " and DOWN" : "", m.nDuelLost);
 		}
 		// ---- 90 to 92: A DUEL OF SABERS. The console has put RSQ Saber in your hand; your right controller is driven from here (qzt_rhand).
-		// 90 your blade is held still, upright on your right: some cuts stop on it, the others touch you. 91 you swing across him whenever he
-		// is near: he stops some and is touched by others. 92 you swing into every cut of his: some are parries, and he stands open.
+		// 90 your blade is held still, upright before you: some cuts stop on it, the others touch you. 91 you swing across him whenever he
+		// is near: he stops some and is touched by others. 92 you beat your upright blade to the left into every cut of his: some are parries, and
+		// he stands open. (Not a wide swing: that reaches him before his blade is there, and it is he who is touched.)
 		if (scene >= 90 && scene <= 92)
 		{
 			let rh = CVar.FindCVar("qzt_rhand");
@@ -644,20 +645,26 @@ class RSQCO_Room : EventHandler
 			{
 				pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false;
 				m.SetOrigin(ck.Spot(60, 0), false);
-				base0 = m.nSvCut; base1 = m.nSvStopped; base2 = m.nSvParry; seenFly = m.nSvGuard; seenBounce = m.nSvYou; seenSeek = m.nSvHim; walkAt = -1;
+				base0 = m.nSvCut; base1 = m.nSvStopped; base2 = m.nSvParry; seenFly = m.nSvGuard; seenBounce = m.nSvYou; seenSeek = m.nSvHim; walkAt = -1; swungAt = -100;
 				let ord = Inventory(pmo.FindInventory("RSQCO_CmdDuel"));
 				Console.Printf("ROOM %d the order: taken %d; your saber out %d", scene, ord != null ? ord.Use(false) : false, m.YourSaberOut());
 			}
 			if (m.duelOn && m.duGo > now + 20) m.duGo = now + 20;
 			if (m.DuelLive()) { if (pmo.health < 60) pmo.A_SetHealth(100); if (m.health < 60) m.health = 100; }
-			// the hand: x to the right, y up, z back, metres; then pitch (30 level, less is up), yaw (to the left is more), roll
-			double hx = 0.12, hy = 1.2, hp = -55, hyaw = 0;
-			bool go = scene == 91 ? (m.svOn && m.Distance2D(pmo) < 66.0 && k % 45 == 0) : (scene == 92 && m.svOn && m.svState == 3 && m.svPh < 12.0);
-			if (go && walkAt < 0) walkAt = k;
-			if (scene != 90)
+			// the hand: x to the right, y up, z back, metres; then pitch (30 is the hand level and MORE IS UP; the blade itself stands
+			// 50 above the hand: design/rigcheck_2026-11-27/QuestSaber.md), yaw (to the left is more), roll
+			double hx = 0, hy = 1.2, hp = 70, hyaw = 0;
+			bool go = scene == 91 ? (m.svOn && m.Distance2D(pmo) < 66.0 && k >= swungAt + 45) : (scene == 92 && m.svOn && m.svState == 3 && m.svPh >= 11.0);
+			if (go && walkAt < 0) { walkAt = k; swungAt = k; }
+			if (scene == 91)
 			{
 				hp = 10; hyaw = -75; hx = 0.25;
 				if (walkAt >= 0) { double f = clamp((k - walkAt) / 8.0, 0.0, 1.0); hyaw = -75.0 + 150.0 * f; hx = 0.25 - 0.4 * f; if (k > walkAt + 16) walkAt = -1; }
+			}
+			if (scene == 92)
+			{
+				hp = 60; hx = 0.4;
+				if (walkAt >= 0) { hx = 0.4 - 0.8 * clamp((k - walkAt) / 4.0, 0.0, 1.0); if (k > walkAt + 16) walkAt = -1; }
 			}
 			if (rh != null) rh.SetString(String.Format("%.3f %.3f -0.45 %.1f %.1f 0", hx, hy, hp, hyaw));
 			if (k > 5 && k % 5 == 0 && m.svOn) Console.Printf("ROOM %d tic %d: state %d for %d, mood %d, line %d at %.1f; %d off; cuts %d stopped %d parried %d; he stopped %d; touches you %d him %d; your swing %.1f",
@@ -672,10 +679,10 @@ class RSQCO_Room : EventHandler
 			if (k == 5)
 			{
 				m.SetOrigin(ck.Spot(60, 0), false); m.staying = true; m.post = m.pos; m.sent = false; m.health = 100;
-				ma = ck.Put("Demon", ck.Spot(170, -30), m, 6000, true);
-				mb = ck.Put("Demon", ck.Spot(170, 40), m, 6000, true);
+				ma = ck.Put("Demon", ck.Spot(170, -30), m, 6000, false);      // (they walk: put down to stand still they never reached him)
+				mb = ck.Put("Demon", ck.Spot(170, 40), m, 6000, false);
 			}
-			if (k == 260) mc = ck.Put("Demon", ck.Spot(-60, 0), m, 6000, true);
+			if (k == 260) mc = ck.Put("Demon", ck.Spot(-60, 0), m, 6000, false);
 			if (!m.isDown) m.health = 100;
 			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 93 tic %d: roundhouse %d, side kick %d, behind him %d, runs %d, claws blocked %d, arm up for nothing %d; he is %s", k, m.nMxRound, m.nMxSide, m.nMxBack, m.nMxRun, m.nBkMet, m.nBkIdle, m.isDown ? "DOWN" : "up");
 		}
