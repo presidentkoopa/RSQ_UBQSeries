@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 08:30. ONE PAGE. Everything coded has run in the test room and been looked at. ONE LAUNCH IS OWED before it goes to main. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 08:00. ONE PAGE. Everything coded has run in the test room and been looked at. ONE LAUNCH IS OWED before it goes to main. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -6,7 +6,7 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 ## Where he is
 - **`main`**: the 18 features of 12-23 and `pk3/RSQ_Companion.pk3` built from them. KNOWN FAULT THERE: the left hand's signs do
   nothing with the real Vanilla Doom VR (its empty hand is a weapon, `VDVR_FreeHand`).
-- **`companion-check-2`**: `main` as of 08:30 plus everything below, each also on its own branch. The full run of 08:15 was clean, 33 of 33
+- **`companion-check-2`**: `main` as of 08:00 plus everything below, each also on its own branch. The last full run (launch 8 of ten) was clean, 33 of 33
   scenes. Since then: the left hand's fix and another lane's Gun Bonsai fixes, merged, NOT COMPILED.
 - NEXT: one full launch (`tools/testroom/room.sh`; HIS WORD FIRST, the ten of 07:14 are used), then merge to `main` and build the packs.
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.

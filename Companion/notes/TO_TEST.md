@@ -1,7 +1,7 @@
-# THE TEN LAUNCHES OF 2026-12-24, 07:14 to 08:30 (his word: "lets go, up to 10 runs again. once we have what we need confiromed we pickup.")
+# THE TEN LAUNCHES OF 2026-12-24, 07:14 to 08:00 (his word: "lets go, up to 10 runs again. once we have what we need confiromed we pickup.")
 
 ALL TEN ARE USED. Seven ran clean, three stopped at start-up on a script error of this lane's (2: the test's own; 6: the
-Gadgets change; 10: the empty-hand rule). Logs `room7` to `room16`. THIS TIME THE FRAMES WERE LOOKED AT, a sheet a scene (`sheets.py`).
+Gadgets change; 10: the empty-hand rule). Logs `room7` to `room16`. THIS TIME THE FRAMES WERE LOOKED AT, a sheet a scene (launch 1: all but scenes 21 to 24 and 56; launch 8: the nine that had changed) (`sheets.py`).
 
 | # | What | Result |
 |---|---|---|
@@ -24,7 +24,7 @@ a weapon called `VDVR_FreeHand` and hands.zs did not know it. On `main` this fau
 NOT SHOWN: the two-fist pose sign (headset), anything heard, anything felt, chain lightning / acid spray / conflagration / putrefaction paying his gun.
 
 **ONE LAUNCH IS OWED** before `companion-check-2` goes to `main`: `room.sh <name>` (the full run). It compiles the last fix and
-today's main (another lane's Gun Bonsai fixes, merged 08:30), and starts with the left hand's sign and his shoulder.
+today's main (another lane's Gun Bonsai fixes, merged 08:00), and starts with the left hand's sign and his shoulder.
 
 # READY TO RUN: `companion-check-2` (merged 19:25; NOT COMPILED, NOT RUN; waits for his word)
 
