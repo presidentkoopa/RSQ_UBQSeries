@@ -13,8 +13,8 @@ class RSQAS_PropTierHalo : RSQAS_Prop { Default { RenderStyle "Add"; Alpha 0.9; 
 
 class RSQAS_SwitchToy : RSQAS_Toy
 {
-	const SWX = -447.6; const SWY = 204.0; const HINGEZ = 42.0; const HINGEOUT = 2.6; const REACH = 13.2;
-	const LAMPS = 13; const LAMPY = 15.0; const LAMPZ = 14.0; const LAMPSTEP = 5.0;
+	const SWX = -447.6; const SWY = 204.0; const HINGEZ = 35.0; const HINGEOUT = 2.6; const REACH = 13.2;
+	const LAMPS = 13; const LAMPY = 15.0; const LAMPZ = 11.67; const LAMPSTEP = 4.167;          // (map heights: its model is not stretched, as its lever turns)
 	const EASIER = 150; const TWICE = 2;
 	const FULL = 76.0;                                           // degrees up or down, in the jaws
 	Actor bar, lamp[LAMPS], halo;
@@ -68,7 +68,7 @@ class RSQAS_SwitchToy : RSQAS_Toy
 		if (now == tagWas) return;
 		tagWas = now;
 		Untag();
-		if (now) page.Text(String.Format("%d", EASIER), now == 1 ? "Y" : "R", 0.105, -2.5, 36.4, 0.3, tag);
+		if (now) page.Text(String.Format("%d", EASIER), now == 1 ? "Y" : "R", 0.105, -2.5, 30.3, 0.3, tag);
 	}
 
 	void Throw(int dir, PlayerPawn mo)

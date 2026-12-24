@@ -1,3 +1,8 @@
+# HEIGHTS: THE ENGINE SQUASHES EVERY MODEL (2026-12-24 08:17, his: "drinks hover over the bar counter")
+models.cpp divides a mesh's heights by 1.2. A mesh top at 31 stands at map height 25.8. Two right ways: `Scale 1 1 1.2` in its MODELDEF block (the bar, the lounge's furniture, pool and hockey tables, claw,
+vendor, kiosk, bench, bucket, nut bowl), or the script divides by 1.2 (bowling, ski ball, poker, the knife switch). Never neither. Proof: `python3 tools/arcade/roomview/seated.py`.
+`room.py view` multiplies by 1.2 itself and so NEVER SHOWS this mistake.
+
 # READ THIS FIRST: HIS OWN PLAN, 2026-12-24 07:24. Where anything below differs, this is right
 His layout, saved as he left it: `tools/arcade/floorplan/his_layout_2026-12-24.json` (the plan he drags: `tools/arcade/floorplan/index.html`).
 - **The arena** (`room_arena.py`, `arena.zs`): round (996,20), radius 536 (was 336 round (792,20)); twenty rows (were ten), out to 1102, cut off at x 1556 where the road outside begins. It lies under

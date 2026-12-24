@@ -1,6 +1,9 @@
+// SEATED (owner 2026-12-24 08:17: "many props in the break room aren't properly seated"): the engine draws every model's heights 1.2 times smaller than its mesh says (models.cpp). What is
+// placed on, in or behind these by plain map heights needs them back: Scale 1 1 1.2. Check: tools/arcade/roomview/seated.py
 // Written by tools/arcade/forge/modeldef.py: the lounge (tools/arcade/forge/lounge.py; zscript/rsqas/lounge.zs)
 Model RSQAS_PropCouch2
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "couch.md3"
 	Skin 0 "couch.jpg"
@@ -9,6 +12,7 @@ Model RSQAS_PropCouch2
 }
 Model RSQAS_PropChair
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "chair.md3"
 	Skin 0 "chair.jpg"
@@ -17,6 +21,7 @@ Model RSQAS_PropChair
 }
 Model RSQAS_PropSide
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "side.md3"
 	Skin 0 "side.jpg"
@@ -25,6 +30,7 @@ Model RSQAS_PropSide
 }
 Model RSQAS_PropMonstera
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "monstera.md3"
 	Skin 0 "monstera.jpg"
@@ -33,6 +39,7 @@ Model RSQAS_PropMonstera
 }
 Model RSQAS_PropSnake
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "snake.md3"
 	Skin 0 "snake.jpg"
@@ -41,6 +48,7 @@ Model RSQAS_PropSnake
 }
 Model RSQAS_PropCactus
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "cactus.md3"
 	Skin 0 "cactus.jpg"
@@ -49,6 +57,7 @@ Model RSQAS_PropCactus
 }
 Model RSQAS_PropLava
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "lava.md3"
 	Skin 0 "lava.jpg"
@@ -57,6 +66,7 @@ Model RSQAS_PropLava
 }
 Model RSQAS_PropArc
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "arc.md3"
 	Skin 0 "arc.jpg"
@@ -65,6 +75,7 @@ Model RSQAS_PropArc
 }
 Model RSQAS_PropArcOff
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "arc.md3"
 	Skin 0 "arc_off.jpg"
@@ -73,6 +84,7 @@ Model RSQAS_PropArcOff
 }
 Model RSQAS_PropArcade
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "arcade.md3"
 	SurfaceSkin 0 0 "arcade.jpg"
@@ -82,6 +94,7 @@ Model RSQAS_PropArcade
 }
 Model RSQAS_PropWell
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "well.md3"
 	SurfaceSkin 0 0 "well.jpg"
@@ -91,6 +104,7 @@ Model RSQAS_PropWell
 }
 Model RSQAS_PropLavaWax
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "lavawax.md3"
 	Skin 0 "lavawax.png"
@@ -124,6 +138,7 @@ Model RSQAS_PropLavaWax
 }
 Model RSQAS_PropLavaGlass
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "lavaglass.md3"
 	Skin 0 "lavaglass.png"
@@ -132,6 +147,7 @@ Model RSQAS_PropLavaGlass
 }
 Model RSQAS_PropJukebox
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "jukebox.md3"
 	Skin 0 "jukebox.jpg"
@@ -140,6 +156,7 @@ Model RSQAS_PropJukebox
 }
 Model RSQAS_PropPool
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "pool.md3"
 	Skin 0 "pool.jpg"
@@ -148,6 +165,7 @@ Model RSQAS_PropPool
 }
 Model RSQAS_PropPoolLamp
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "poollamp.md3"
 	Skin 0 "poolkit.jpg"
@@ -156,6 +174,7 @@ Model RSQAS_PropPoolLamp
 }
 Model RSQAS_PropCueRack
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "poolrack.md3"
 	Skin 0 "poolkit.jpg"

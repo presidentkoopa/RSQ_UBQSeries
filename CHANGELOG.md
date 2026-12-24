@@ -8,8 +8,11 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **The ring** is more than half again as wide and has twenty rows of stands. It lies under the bar and the lounge, with glass over it in both.
 - **The TVs** are in the lounge and the bowling room. The betting board hangs beside the bar's window.
 - **Fewer guests** round the pool table. The punching bag is out. The knife switch, the gadget machine, the poker machine and the tombstone stand where you put them.
-- **The tombstone breathes:** its letters glow violet and swell to rose, with a pool of light at its foot.
+- **The tombstone breathes:** pale stone, gold letters that swell to white, a shaft of light standing on it.
 - **QUIT** on the title. The episode and skill lists have the title's look, however long a pack makes them.
+- **Everything sits where it should:** drinks, coasters, ashtrays, the register, the pool balls, the puck, the claw's prizes and the guests' seats. The engine draws models shorter than they are made, and half the room had not allowed for it.
+- **The question ball** comes in right in front of you, hops, then floats to its place under a shaft of light. Left alone, it calls again.
+- **Into the dark:** at the end of a hallway everything goes black round you for a moment before you go on.
 - **Fixed:** New Route in the break room, a letter key on the title, a missing map, the slab in the hallway fight and Gun Bonsai's Elemental upgrades no longer stop the game or lock you in. The route is saved to
   disk as you go. Passwords work right after starting. Gadgets cannot be pulled out of the machine for free. Running, turning or closing a menu no longer counts as a punch.
 

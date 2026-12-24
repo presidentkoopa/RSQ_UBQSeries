@@ -48,7 +48,7 @@ hallway for the easier one or the red hallway for the harder one.
 
 **The tombstone** in the corner by the red hallway sells continues for gold. Slap it with 1000 gold and you get one more. The price doubles each time on a route.
 
-<p align="center"><img src="renders/room_tombstone.jpg" alt="The tombstone, its letters lit violet, beside the red hallway" width="720"></p>
+<p align="center"><img src="renders/room_tombstone.jpg" alt="The tombstone, pale stone with gold letters, beside the red hallway" width="720"></p>
 
 **The gun bench** shows any gun you carry. The two gold pads go through them. Grab the gun to turn it over, or carry it off to use it. With Gun Bonsai VR
 its level is on the board. A gun that takes attachments lists what is on it: touch a line to change it.

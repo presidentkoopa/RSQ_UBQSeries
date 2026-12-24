@@ -497,11 +497,12 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		if (s == "") top = 450 - each * min(n, MOST) * 0.5;		// no line over them: the rows stand in the middle
 		else
 		{
-		double k = min(1.0, 728.0 / (s.Length() * 42.0));
-		Thin(s, 40, 100 + 4 * k, true, k, Color(255, 96, 72, 168), age);
-		Thin(s, 36, 100, true, k, Color(255, 255, 255, 255), age);
+		// over the rows and no wider than they are: it ran across the marine's face
+		double k = min(1.0, (RIGHT - left) / (s.Length() * 42.0));
+		Thin(s, left + 3, 172 - 57 * k + 3, true, k, Color(255, 96, 72, 168), age);
+		Thin(s, left, 172 - 57 * k, true, k, Color(255, 255, 255, 255), age);
 		double ln = clamp((age - 8) / 12.0, 0, 1);
-		Box(0, 174, PW * ln, 3, Color(255, 255, 255, 255));
+		Box(left - 10, 184, (PW - left + 10) * ln, 3, Color(255, 255, 255, 255));
 		if (ln < 1) return;
 		}
 		for (int i = first; i < n && i < first + MOST; i++)

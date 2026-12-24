@@ -45,10 +45,10 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 	// so far out before it, so far to its left
 	static clearscope Vector2 Before(double ahead, double left) { return (CX + cos(FACES) * ahead - sin(FACES) * left, CY + sin(FACES) * ahead + cos(FACES) * left); }
 	// IT BREATHES (owner 2026-12-24 07:24: "let's give the tombstone some life to it, some breathing color glow that pairs well with the room"): the letters and the lines cut in it
-	// hold a light, the room's violet, and at the top of each breath its rose. A pool of it on the floor, a light on what stands near, and now and then a mote going up.
-	// Six seconds a breath, as the pins on the bowling wall. Gold puts it out while it lasts.
+	// hold a light. 08:09, of the first try, which was dark and violet: "it should be heavenly": a pale stone, gold in its letters that goes to white at the top of each breath, a shaft of
+	// soft light standing on it, a pool of it on the floor, motes going up. Six seconds a breath, as the pins on the bowling wall. Bought, its own column takes over.
 	const BREATH = 210;
-	Actor vein[2], pool, lamp;
+	Actor vein[2], pool, lamp, ray;
 	double glows;
 	const PRICE = 1000;
 	const SHOW = 185;           // tics from the slap until the stone is stone again
@@ -82,7 +82,7 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 
 	override void Lay()
 	{
-		home = (CX, CY, 25); off = shove = (0, 0, 0); spun = rate = 0; yaw = FACES; glows = 0; pool = lamp = vein[0] = vein[1] = null; wide = 19; lean = leaning = 0; gold = false;
+		home = (CX, CY, 25); off = shove = (0, 0, 0); spun = rate = 0; yaw = FACES; glows = 0; pool = lamp = ray = vein[0] = vein[1] = null; wide = 19; lean = leaning = 0; gold = false;
 		body = null; ghost = null; shaft.Clear(); small.Clear(); hotAt = noAt = -9999; shownHeld = -1; shownWhat = -1;
 		cool[0] = cool[1] = 0;
 	}
@@ -106,6 +106,7 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 		}
 		pool = Put("RSQAS_StonePool", (Before(8, 0), 0.4));
 		if (pool) { pool.picnum = TexMan.CheckForTexture("graphics/rsqas/stone/RQSTPOOL.png", TexMan.Type_Any); pool.scale = (0.5, 0.5); }
+		ray = Put("RSQAS_Light", (CX, CY, 0));
 		lamp = Put("PointLight", (Before(16, 0), 26));
 		if (!run.woke) return;
 		// HE WAKES (handler.zs put him before the stone): two lives, in their boxes, within reach
@@ -167,10 +168,15 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 		if (vein[0]) vein[0].alpha = glows * (0.42 + 0.58 * b) * (1 - 0.7 * rose);
 		if (vein[1]) vein[1].alpha = glows * rose;
 		for (int i = 0; i < 2; i++) if (vein[i]) vein[i].A_SetRoll(-lean, SPF_INTERPOLATE);
-		int cr = int(150 + 105 * rose), cg = int(70 + 10 * rose), cb = int(255 - 75 * rose);
+		int cr = 255, cg = int(206 + 36 * rose), cb = int(128 + 88 * rose);
+		if (ray && body)
+		{
+			ray.alpha = glows * (0.20 + 0.22 * b);
+			ray.scale = (0.95 + 0.10 * b, clamp(body.ceilingz - body.pos.z, 64.0, 1024.0) / 64.0);
+		}
 		if (pool) { pool.alpha = glows * (0.16 + 0.44 * b); double w = 0.46 + 0.08 * b; pool.scale = (w, w); }
-		if (lamp) { lamp.args[0] = cr; lamp.args[1] = cg; lamp.args[2] = cb; lamp.args[3] = int(glows * (46 + 62 * b)); }
-		if (body && glows > 0.6 && t % 11 == 3 && b > 0.35)
+		if (lamp) { lamp.args[0] = cr; lamp.args[1] = cg; lamp.args[2] = cb; lamp.args[3] = int(glows * (60 + 60 * b)); }
+		if (body && glows > 0.6 && t % 9 == 3)
 		{
 			Vector2 q = Before(frandom[rsqasfx](6, 14), frandom[rsqasfx](-22, 22));
 			body.A_SpawnParticle(cr << 16 | cg << 8 | cb, SPF_FULLBRIGHT, 80, frandom[rsqasfx](1.2, 2.4), 0, q.x - CX, q.y - CY, frandom[rsqasfx](2, 30), 0, 0, 0.35, 0, 0, 0.002, 0.8, -1);

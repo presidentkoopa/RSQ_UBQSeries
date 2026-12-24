@@ -190,7 +190,7 @@ def view(out, cam, hour=3):
             _, nf, _, nv, nt, ot, _, os_, ox, e = struct.unpack_from('<10i', d, so + 68); T = np.frombuffer(d, '<i4', nt * 3, so + ot).reshape(-1, 3); uv = np.frombuffer(d, '<f4', nv * 2, so + os_).reshape(-1, 2); v = np.frombuffer(d, '<i2', nv * 4, so + ox).reshape(-1, 4)[:, :3] / 64. * k; a = math.radians(ang); X = x + v[:, 0] * math.cos(a) - v[:, 1] * math.sin(a); Y = y + v[:, 0] * math.sin(a) + v[:, 1] * math.cos(a)
             for t in T: tris.append((sum([[X[i], Y[i], z + v[i, 2]] for i in t], []), sum([list(uv[i]) for i in t], []), q, fl, light))
             so += e
-    SK = dict(re.findall(r'Model (RSQAS_\w+)\n\{\n\tPath "models/rsqas"\n\tModel 0 "([\w.]+)"', open(A + 'MODELDEF.lounge').read() + open(A + 'MODELDEF.bar').read())); 
+    SK = dict(re.findall(r'Model (RSQAS_\w+)\n\{\n(?:\tScale 1 1 1.2\n)?\tPath "models/rsqas"\n\tModel 0 "([\w.]+)"', open(A + 'MODELDEF.lounge').read() + open(A + 'MODELDEF.bar').read())); 
     for n, x, y, t in zip(WHAT, PX, PY, TURN): f = SK[n][:-4]; md3(f + '.md3', next(f + e for e in ('.jpg', '.png') if os.path.exists(A + 'models/rsqas/' + f + e)), x, y, 0, t, .95)
     for f, x, y, z, t in [('bar', 620, 170, 0, 90), ('register', 510, 172, 31, 90), ('pool', 880, 152, 0, 0)] + [('stool', 525 + 36 * i, 140, 0, 90) for i in range(6)] + [('booth', 830 + 80 * i, 72, 0, 180) for i in range(3)]: md3(f + '.md3', next(f + e for e in ('.jpg', '.png') if os.path.exists(A + 'models/rsqas/' + f + e)), x, y, z, t, .95)
     import machines

@@ -1,6 +1,9 @@
+// SEATED (owner 2026-12-24 08:17: "many props in the break room aren't properly seated"): the engine draws every model's heights 1.2 times smaller than its mesh says (models.cpp). What is
+// placed on, in or behind these by plain map heights needs them back: Scale 1 1 1.2. Check: tools/arcade/roomview/seated.py
 // Written by tools/arcade/forge/modeldef.py: the bar (tools/arcade/forge/bar.py; zscript/rsqas/bar.zs)
 Model RSQAS_PropBar
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "bar.md3"
 	Skin 0 "bar.jpg"
@@ -9,6 +12,7 @@ Model RSQAS_PropBar
 }
 Model RSQAS_PropBooth
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "booth.md3"
 	Skin 0 "booth.jpg"
@@ -17,6 +21,7 @@ Model RSQAS_PropBooth
 }
 Model RSQAS_PropStool
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "stool.md3"
 	Skin 0 "stool.jpg"
@@ -25,6 +30,7 @@ Model RSQAS_PropStool
 }
 Model RSQAS_PropRegister
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "register.md3"
 	Skin 0 "register.jpg"
@@ -36,6 +42,7 @@ Model RSQAS_PropRegister
 }
 Model RSQAS_PropGlass0
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass0.md3"
 	Skin 0 "glass0.png"
@@ -47,6 +54,7 @@ Model RSQAS_PropGlass0
 }
 Model RSQAS_PropGlass1
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass1.md3"
 	Skin 0 "glass1.png"
@@ -58,6 +66,7 @@ Model RSQAS_PropGlass1
 }
 Model RSQAS_PropGlass2
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass2.md3"
 	Skin 0 "glass2.png"
@@ -69,6 +78,7 @@ Model RSQAS_PropGlass2
 }
 Model RSQAS_PropGlass3
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass3.md3"
 	Skin 0 "glass3.png"
@@ -80,6 +90,7 @@ Model RSQAS_PropGlass3
 }
 Model RSQAS_PropGlass4
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass4.md3"
 	Skin 0 "glass4.png"
@@ -91,6 +102,7 @@ Model RSQAS_PropGlass4
 }
 Model RSQAS_PropGlass5
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass5.md3"
 	Skin 0 "glass5.png"
@@ -102,6 +114,7 @@ Model RSQAS_PropGlass5
 }
 Model RSQAS_PropGlass6
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass6.md3"
 	Skin 0 "glass6.png"
@@ -113,6 +126,7 @@ Model RSQAS_PropGlass6
 }
 Model RSQAS_PropGlass7
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass7.md3"
 	Skin 0 "glass7.png"
@@ -124,6 +138,7 @@ Model RSQAS_PropGlass7
 }
 Model RSQAS_PropGlass8
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass8.md3"
 	Skin 0 "glass8.png"
@@ -135,6 +150,7 @@ Model RSQAS_PropGlass8
 }
 Model RSQAS_PropGlass9
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass9.md3"
 	Skin 0 "glass9.png"
@@ -146,6 +162,7 @@ Model RSQAS_PropGlass9
 }
 Model RSQAS_PropGlass10
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass10.md3"
 	Skin 0 "glass10.png"
@@ -157,6 +174,7 @@ Model RSQAS_PropGlass10
 }
 Model RSQAS_PropGlass11
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass11.md3"
 	Skin 0 "glass11.png"
@@ -168,6 +186,7 @@ Model RSQAS_PropGlass11
 }
 Model RSQAS_PropGlass12
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "glass12.md3"
 	Skin 0 "glass12.png"

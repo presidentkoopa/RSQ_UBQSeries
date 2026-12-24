@@ -1,3 +1,5 @@
+// SEATED (owner 2026-12-24 08:17: "many props in the break room aren't properly seated"): the engine draws every model's heights 1.2 times smaller than its mesh says (models.cpp). What is
+// placed on, in or behind these by plain map heights needs them back: Scale 1 1 1.2. Check: tools/arcade/roomview/seated.py
 // Written by tools/arcade/forge/dressing.py: ashtrays, cigarettes, the wall fan, the shaker (zscript/rsqas/smoke.zs, fan.zs, bar.zs)
 Model RSQAS_PropFan
 {
@@ -23,6 +25,7 @@ Model RSQAS_PropFanBlades
 }
 Model RSQAS_PropAshtray
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "ashtray.md3"
 	Skin 0 "ashtray.jpg"
@@ -64,6 +67,7 @@ Model RSQAS_PropStrainer
 }
 Model RSQAS_PropGarnish0
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "garnish0.md3"
 	Skin 0 "garnish0.png"
@@ -86,6 +90,7 @@ Model RSQAS_PropGarnish0
 }
 Model RSQAS_PropGarnish1
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "garnish1.md3"
 	Skin 0 "garnish1.png"
@@ -108,6 +113,7 @@ Model RSQAS_PropGarnish1
 }
 Model RSQAS_PropGarnish2
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "garnish2.md3"
 	Skin 0 "garnish2.png"

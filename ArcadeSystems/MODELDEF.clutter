@@ -1,3 +1,5 @@
+// SEATED (owner 2026-12-24 08:17: "many props in the break room aren't properly seated"): the engine draws every model's heights 1.2 times smaller than its mesh says (models.cpp). What is
+// placed on, in or behind these by plain map heights needs them back: Scale 1 1 1.2. Check: tools/arcade/roomview/seated.py
 // Written by tools/arcade/forge/clutter.py: coasters, popcorn, picture frames, bowling shoes, coats (zscript/rsqas/clutter.zs)
 Model RSQAS_ClutCoaster0
 {
@@ -56,6 +58,7 @@ Model RSQAS_ClutHandful
 }
 Model RSQAS_ClutBucket
 {
+	Scale 1 1 1.2
 	Path "models/rsqas/clutter"
 	Model 0 "bucket.md3"
 	SurfaceSkin 0 0 "bucket.jpg"

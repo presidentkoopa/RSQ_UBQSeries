@@ -1,6 +1,9 @@
+// SEATED (owner 2026-12-24 08:17: "many props in the break room aren't properly seated"): the engine draws every model's heights 1.2 times smaller than its mesh says (models.cpp). What is
+// placed on, in or behind these by plain map heights needs them back: Scale 1 1 1.2. Check: tools/arcade/roomview/seated.py
 // Written by tools/arcade/props.py: the break room's furniture.
 Model RSQAS_PropCab
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "prop_cab.md3"
 	Skin 0 "props.png"
@@ -9,6 +12,7 @@ Model RSQAS_PropCab
 }
 Model RSQAS_PropBench
 {
+	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "prop_bench.md3"
 	Skin 0 "props.png"

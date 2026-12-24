@@ -9,7 +9,7 @@ for f in sorted(glob.glob(A + 'MODELDEF.*')):
     for m in re.finditer(r'(?ms)^Model\s+(\w+)\s*\{(.*?)^\}', open(f).read()):
         b = m[2]; g = re.search(r'Model\s+0\s+"([^"]+)"', b); s = re.search(r'(?:Skin|SurfaceSkin)\s+0\s+(?:0\s+)?"([^"]+)"', b); p = re.search(r'Path\s+"models/rsqas/?([^"]*)"', b); k = re.search(r'(?m)^\s*Scale\s+([\d.]+)', b)
         if g and s: d = (p[1] + '/') if p and p[1] else ''; BL.setdefault(m[1], (d + g[1], d + s[1], float(k[1]) if k else 1.))
-P = [('RSQAS_PropVendor', 162, -242, 0, 0), ('RSQAS_PropVendorSign', 162, -242, 0, 0), ('RSQAS_PropGunKiosk', 447.6, -106, 0, 90), ('RSQAS_PropSwitch', -447.6, 204, 0, 270), ('RSQAS_PropThrow', -445, 204, 42, 0), ('RSQAS_StonePic', 402, 204, 0, 225, 1.35), ('RSQAS_StoneVein', 402, 204, 0, 225, 1.354), ('RSQAS_PropPoker', 472, 166, 0, 0),
+P = [('RSQAS_PropVendor', 162, -242, 0, 0), ('RSQAS_PropVendorSign', 162, -242, 0, 0), ('RSQAS_PropGunKiosk', 447.6, -106, 0, 90), ('RSQAS_PropSwitch', -447.6, 204, 0, 270), ('RSQAS_PropThrow', -445, 204, 42, 0), ('RSQAS_StonePic', 402, 204, 0, 225, 1.35, 'tomblit.png'), ('RSQAS_PropPoker', 472, 166, 0, 0),
      ('RSQAS_PropCrane', -424, 150, 0, 0), ('RSQAS_PropHockey', -380, -125, 0, 0), ('RSQAS_PropBench', 330, -240, 0, 0), ('RSQAS_PropCab', -152, -242, 0, 0), ('RSQAS_PropPoolLamp', 880, 152, 0, 0), ('RSQAS_PropCueRack', 880, 246, 0, 180),
      ('RSQAS_BowlHouse', 978, 774, 0, 0), ('RSQAS_BowlReturn', 978, 449, 0, 0), ('RSQAS_LaneArtLeft', 846, 745, 51.7, 0), ('RSQAS_LaneArtRight', 1112, 745, 51.7, 0), ('RSQAS_LaneArtOver', 978, 1020.6, 33.3, 0)]
 for i in range(8): P.append(('RSQAS_PropCoil', 162 + 14.4 - (i % 4) * 9.6, -242, (48.5 if i < 4 else 36.5) + 1.6, 90))
@@ -46,7 +46,12 @@ def people(wad, cam):
         yield k, Image.fromarray(im), x, y, z, w, h, ox, oy
 
 
+def lit():
+    a = A + 'models/rsqas/'; g = lambda n: np.asarray(Image.open(a + n).convert('RGB'), float); return Image.fromarray(np.clip(g('tombstone.png') * .8 + g('tombvein.png') * .6 + g('tombrose.png') * .4, 0, 255).astype(np.uint8))
 def skin(f):
+    if f == 'tomblit.png': return lit()             # (the stone with its breath on it, for a picture)
+    return skin1(f)
+def skin1(f):
     """what its own neon throws on it, as shaders/rsqas/neon.fp adds it"""
     q = A + 'models/rsqas/' + f; sp = os.path.splitext(q)[0] + '_spill.jpg'; im = Image.open(q).convert('RGB')
     if os.path.exists(sp): im = Image.fromarray(np.clip(np.asarray(im, float) + 1.0 * np.asarray(Image.open(sp).convert('RGB').resize(im.size), float), 0, 255).astype(np.uint8))

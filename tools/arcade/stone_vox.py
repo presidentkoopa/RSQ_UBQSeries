@@ -66,16 +66,18 @@ out = os.path.join(MOD, 'models', 'rsqas')
 write_md3(os.path.join(out, 'tombstone.md3'), 'tombstone', [(np.array(P, float), np.array(N, float))], [('stone', np.arange(len(P)), T, np.array(UV))])
 f = rgb.astype(np.uint8); f[D == 0] = (150, 150, 150)
 lum = (rgb * (.30, .59, .11)).sum(-1, keepdims=True); g = np.clip(lum * (1.40, 1.02, .26), 0, 255).astype(np.uint8)       # Graveyard/trnslate.txt gy_gold, darker: this stone is lighter than the one it was made for
-# IT BREATHES (owner 2026-12-24): the stone a dark plum, so that what is cut in it can shine: the letters and lines, and what they throw round them, in two colors that are added
+# IT BREATHES (owner 2026-12-24): "it should be heavenly": a pale stone, dull gold in what is cut in it: the letters and lines, and what they throw round them, in two colors that are added
 from PIL import ImageFilter
 cutin = ((rgb.sum(-1) // 3 < 0x80) & (D > 0)); cutin[46:] = False
 mask = np.asarray(Image.fromarray((cutin * 255).astype(np.uint8)).resize((w * 8, h * 8), Image.NEAREST), float) / 255
 throw = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(20)), float) / 255
-for n, c in (('tombvein.png', (150, 70, 255)), ('tombrose.png', (255, 80, 175))):
-    v = np.clip((mask * 0.95 + throw * 0.55)[..., None] * np.array(c) + (mask ** 2)[..., None] * 34, 0, 255); Image.fromarray(v.astype(np.uint8)).save(os.path.join(out, n))
+for n, c in (('tombvein.png', (225, 150, 40)), ('tombrose.png', (235, 200, 130))):
+    v = np.clip((mask * 0.95 + throw * 0.30)[..., None] * np.array(c) + (mask ** 2)[..., None] * 34, 0, 255); Image.fromarray(v.astype(np.uint8)).save(os.path.join(out, n))
 yy, xx = np.mgrid[-1:1:256j, -1:1:256j]; k = np.clip(1 - np.hypot(xx, yy), 0, 1) ** 1.8
-Image.fromarray((k[..., None] * np.array((190, 74, 230))).astype(np.uint8)).save(os.path.join(MOD, 'graphics', 'rsqas', 'stone', 'RQSTPOOL.png'))
-f = np.clip(f * np.array((.66, .56, .80)), 0, 255).astype(np.uint8)
+import io, struct, zlib
+b = io.BytesIO(); Image.fromarray((k[..., None] * np.array((235, 190, 110))).astype(np.uint8)).save(b, 'PNG'); b = b.getvalue(); c = b'grAb' + struct.pack('>ii', 128, 128)     # (it lies round its middle)
+open(os.path.join(MOD, 'graphics', 'rsqas', 'stone', 'RQSTPOOL.png'), 'wb').write(b[:33] + struct.pack('>I', 8) + c + struct.pack('>I', zlib.crc32(c)) + b[33:])
+lm = f.astype(float).mean(-1, keepdims=True); f = np.clip(150 + (lm - 128) * .95 + np.array((40, 34, 22)), 0, 255); f[cutin] = (118, 78, 26); f = f.astype(np.uint8)
 for a, n in ((f, 'tombstone.png'), (g, 'tombgold.png')): Image.fromarray(a).resize((w * 8, h * 8), Image.NEAREST).save(os.path.join(out, n))
 g1 = np.dstack([g, np.where(D > 0, 255, 0).astype(np.uint8)]); Image.fromarray(g1).save(os.path.join(MOD, 'graphics', 'rsqas', 'stone', 'RQTOMB.png'))      # the CONTINUE screen's, gold
 print('tombstone', len(P), 'points', len(T), 'triangles', w, 'x', h)

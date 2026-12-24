@@ -52,6 +52,8 @@ class RSQAS_Dark : RSQAS_Glyph
 	}
 }
 
+class RSQAS_DarkFlat : RSQAS_Dark { Default { -WALLSPRITE +FLATSPRITE } }
+
 class RSQAS_Handler : EventHandler
 {
 	const ROOM = "RSQAR";
@@ -630,6 +632,45 @@ class RSQAS_Handler : EventHandler
 		return -1;
 	}
 
+	// ---- NOTHING (owner 2026-12-24 08:17: "when we walk down our easy or hard and the darkness overtakes us, let's make sure there is a beat where the player sees nothing around
+	// them. from there we roll our special stage chance"): past the end of the light the dark closes round him, four walls of it, over him and under him, and goes with him. Only his own
+	// hands are there. Then the chance is thrown (Go: RSQAS_Ambush.Due), and he goes where it says, or to the map he chose.
+	const CLOSES = 18; const BEAT = 62;          // tics till it is all round him, till he goes
+	transient Array<Actor> voids; transient int voidT;
+	bool Swallow(PlayerPawn mo)                     // true: the beat is over
+	{
+		TextureID black = TexMan.CheckForTexture("RQAC10", TexMan.Type_Any);
+		TextureID under = TexMan.CheckForTexture("graphics/rsqas/RQVOID.png", TexMan.Type_Any);
+		if (!mo || !black.IsValid() || !under.IsValid()) return true;
+		if (voids.Size() == 0)
+		{
+			for (int i = 0; i < 6; i++)
+			{
+				let d = Actor.Spawn(i < 4 ? "RSQAS_Dark" : "RSQAS_DarkFlat", mo.pos, NO_REPLACE);
+				if (!d) continue;
+				d.picnum = i < 4 ? black : under; d.alpha = 0; d.angle = i < 4 ? i * 90 : 0;
+				d.scale = i < 4 ? (104 / 64.0, 190 / 16.0) : (2.0, 2.0);
+				voids.Push(d);
+			}
+			voidT = 0;
+		}
+		voidT++;
+		Vector3 c = mo.pos + mo.vel;
+		for (int i = 0; i < voids.Size(); i++)
+		{
+			let d = voids[i];
+			if (!d) continue;
+			d.alpha = min(1.0, double(voidT) / CLOSES);
+			if (i < 4)
+			{
+				double a = i * 90;               // it looks at him from the other side: its picture begins at its left and hangs down
+				d.SetOrigin((c.xy - (cos(a), sin(a)) * 48 - (-sin(a), cos(a)) * 52, c.z + 140), true);
+			}
+			else d.SetOrigin((c.xy, i == 4 ? c.z + 0.6 : c.z + 118), true);
+		}
+		return voidT >= BEAT;
+	}
+
 	// into the rainbow hall's dark: the next map of the hidden path (secret.zs drew them)
 	void GoHidden()
 	{
@@ -658,6 +699,15 @@ class RSQAS_Handler : EventHandler
 		level.ChangeLevel(m, 0, fl);
 	}
 
+	// is there a map at the end of that hall tonight? (the packs may have changed: ROUTE-1, ROUTE-6. Then no dark closes; Go and GoHidden say why)
+	bool Leads(int hall)
+	{
+		bool ok = false;
+		if (hall < 0) { for (int i = run.hNext; i < run.hMaps.Size(); i++) if (LevelInfo.MapExists(run.hMaps[i])) ok = true; }
+		else ok = LevelInfo.MapExists(resume ? run.Current() : run.Offer(prevCol, hall == 1));
+		if (!ok) { if (hall < 0) GoHidden(); else Go(hall == 1); }
+		return ok;
+	}
 	void Go(bool right)
 	{
 		if (leaving || !run || !run.valid) return;
@@ -717,7 +767,7 @@ class RSQAS_Handler : EventHandler
 		{
 			let mo = players[consoleplayer].mo;
 			mo.SetOrigin((RSQAS_StoneToy.Before(66, 0), 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0);
-			mo.A_SetAngle(180);
+			mo.A_SetAngle(RSQAS_StoneToy.FACES + 180);
 		}
 		if (building) { BuildStep(); return; }
 		if (!run || !run.valid) return;
@@ -737,11 +787,11 @@ class RSQAS_Handler : EventHandler
 			if (!playeringame[i] || !players[i].mo) continue;
 			Vector3 p = players[i].mo.pos;
 			if (p.y < LANE_Y) continue;
-			if (abs(p.x) < HALL_X && run.open) { if (p.y >= LANE_GO) { GoHidden(); return; } continue; }
+			if (abs(p.x) < HALL_X && run.open) { if (p.y >= LANE_GO && Leads(-1)) { if (Swallow(players[i].mo)) GoHidden(); return; } continue; }
 			int here = (p.x > LANE_L0 && p.x < LANE_L1) ? 0 : ((p.x > LANE_R0 && p.x < LANE_R1) ? 1 : -1);
 			if (here < 0) continue;
 			if (side < 0 || p.y >= LANE_GO) side = here;
-			if (p.y >= LANE_GO) { gone = true; break; }
+			if (p.y >= LANE_GO && Leads(here)) { if (!Swallow(players[i].mo)) return; gone = true; break; }
 		}
 		uPick = side;
 		if (side != signPick) Signs(false);

@@ -92,13 +92,17 @@ class RSQAS_SecretToy : RSQAS_FloatToy
 	int phase, t0;              // 0 not here, 1 floating, 2 slapped, 3 burst: the words; 4 done
 	bool sinking;
 	Actor glow, light, sheet, mark;
+	// IT ASKS TO BE SEEN (owner 2026-12-24 08:17: "the question ball needs to draw attention to itself when it does appear"): it comes right before him, where he looks as he arrives, with
+	// the big power's own sound; hops there; then goes over to its place, a shaft of light on it all the while. Left alone it calls again every eight seconds, softly.
+	const INX = 0.0; const INY = -52.0; const STAYS = 60; const GOES = 70;
+	Actor ray, halo; int came;
 	String pic; double turn;
 	Array<Actor> ring, word;
 	Array<String> pool, got; Array<String> from; int look;      // the maps being tried for the path, a few a tic
 
 	override void Lay()
 	{
-		phase = 0; mark = null; body = null; glow = null; light = null; sheet = null; ring.Clear(); word.Clear(); pool.Clear(); got.Clear(); from.Clear(); look = 0; sinking = false;
+		phase = 0; mark = null; body = null; glow = null; light = null; sheet = null; ray = halo = null; came = 0; ring.Clear(); word.Clear(); pool.Clear(); got.Clear(); from.Clear(); look = 0; sinking = false;
 		home = (BX, BY, HIGH); off = shove = (0, 0, 0); spun = rate = 0; yaw = 270; wide = 13;
 		cool[0] = cool[1] = 0;
 	}
@@ -181,7 +185,7 @@ class RSQAS_SecretToy : RSQAS_FloatToy
 
 	void Say2(int found)
 	{
-		Write((BX, BY, 0), yaw);
+		Write((home.xy, 0), yaw);
 		String a = found == 2 ? "SECRET EXIT" : "FOUND ALL", b = found == 2 ? "FOUND!" : "SECRETS!";
 		sheet = Extra("RSQAS_CardBack", "graphics/rsqas/RQHBACK.png");
 		if (sheet) { sheet.angle = yaw; sheet.scale = (92.0 / 64, 28.0 / 40); sheet.SetOrigin(page.At(-46, 77, -4), false); }
@@ -213,16 +217,30 @@ class RSQAS_SecretToy : RSQAS_FloatToy
 			glow = Extra("RSQAS_CardGlow", "graphics/rsqas/RQMGLOW.png");
 			for (int i = 0; i < 3; i++) ring.Push(Extra("RSQAS_HoloFlat", String.Format("graphics/rsqas/RQMR%d.png", i)));
 			light = Put("RSQAS_CardLight", home);
-			phase = 1;
+			ray = Put("RSQAS_Light", (BX, BY, 0)); halo = Put("RSQAS_Light", (BX, BY, 0.8));
+			if (halo) halo.sprite = Actor.GetSpriteIndex('QLRG');
+			came = t; phase = 1;
+			home = (INX, INY, HIGH);
+			body.SetOrigin(home, false);
+			body.A_StartSound("rsqas/stonebuy", CHAN_AUTO, 0, 0.8, ATTN_NORM, 1.25);
 		}
 		if (phase == 4) return;
 		if (phase == 1 && !run) return;
 		if (phase < 3 && t % 3 == 0) TryOne();
 		int s = t - t0;
 		Color c = Color(RSQAS_Halls.Hue(t * 0.16 / 35));
-		if (light) { light.args[0] = 60 + c.r * 3 / 4; light.args[1] = 60 + c.g * 3 / 4; light.args[2] = 60 + c.b * 3 / 4; light.args[3] = phase == 3 ? max(0, 130 - s * 2) : 52; }
+		if (light) { light.args[0] = 60 + c.r * 3 / 4; light.args[1] = 60 + c.g * 3 / 4; light.args[2] = 60 + c.b * 3 / 4; light.args[3] = phase == 3 ? max(0, 130 - s * 2) : 72 + int(28 * sin(t * 5.0)); }
 		if (phase < 3)
 		{
+			int ca = t - came;
+			double way = clamp(double(ca - STAYS) / GOES, 0.0, 1.0); way = way * way * (3 - 2 * way);
+			double hop = ca < STAYS ? 16 * abs(sin(ca * 9.0)) * (1 - double(ca) / STAYS) : 0;
+			home = (INX + (BX - INX) * way, INY + (BY - INY) * way, HIGH + hop);
+			double pull = clamp(((h.mo.pos.xy - home.xy).Length() - 60) / 60, 0.25, 1.0);          // (near it, it need not shout)
+			if (ca > 140 && ca % 280 == 0 && pull > 0.6) body.A_StartSound("rsqas/stonebuy", CHAN_AUTO, 0, 0.32, ATTN_NORM, 1.5);
+			if (ray) { ray.SetOrigin((home.xy, 0), true); ray.scale = (1.0 + 0.10 * sin(t * 5.0), clamp(ray.ceilingz, 64.0, 1024.0) / 64.0); ray.alpha = min(1.0, ca / 12.0) * pull * (0.42 + 0.20 * sin(t * 5.0)); }
+			if (halo) { double f = (t % 40) / 40.0; halo.SetOrigin((home.xy, 0.8), true); halo.scale = (0.2 + 1.5 * f, 1.0); halo.alpha = pull * 0.9 * (1 - f) * min(1.0, f * 6); }
+			if (light) light.SetOrigin(home, true);
 			Feel(h); Drift(h.mo);
 			if (phase == 2) { rate = rate < 0 ? min(rate, -30.0) : max(rate, 30.0); }
 			double swell = phase == 2 ? 1 + 0.35 * (double(s) / BURST) ** 2 : 1 + 0.03 * sin(t * 4.0);
@@ -247,7 +265,7 @@ class RSQAS_SecretToy : RSQAS_FloatToy
 				double w = 11 + i * 4.2;
 				ring[i].alpha = 0.55 + 0.25 * sin(t * 3.1 - i * 60);
 				ring[i].scale = (w / (0.86 * 128), w / (0.86 * 128));
-				ring[i].SetOrigin((BX, BY, 1.0 + i * 0.3), false);
+				ring[i].SetOrigin((home.xy, 1.0 + i * 0.3), true);
 			}
 			if (glow)
 			{
@@ -257,7 +275,7 @@ class RSQAS_SecretToy : RSQAS_FloatToy
 			}
 			if (phase == 2 && s >= BURST)
 			{
-				phase = 3; t0 = t;
+				phase = 3; t0 = t; if (ray) ray.Destroy(); if (halo) halo.Destroy();
 				if (glow) glow.A_StartSound("rsqas/ballburst", CHAN_AUTO, 0, 0.6);
 				body.bInvisible = true; if (mark) mark.bInvisible = true;
 				Say2(what);
