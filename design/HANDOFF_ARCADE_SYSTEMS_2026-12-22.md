@@ -14,18 +14,15 @@ Seven pieces were built side by side and merged: poker (`poker.zs`), rooms and w
 posters (`slots.zs`, `poster.zs`, `routemap.zs`), the hallway fight (`ambush.zs`). **All load together** with Score, Gun Bonsai VR, Miniboss, Monsters, Gadgets, Avatar, Glow In
 The Dark. None has been run in a map: map launches need his yes. Pool has been run, shot for shot.
 
-- **2026-12-24 05:50, STOPPED HERE (his usage limit): "lets pause here once you report".** State:
-  - **Fixes, written but NOT INSTALLED** (he said "i like it" at 05:32 to fixes in a separate copy that wait for his report on playing the room). Saved as diffs against 83f9e04f8 in `design/arcade_systems/CODE_READ_2026-12-24/fixes/`. Only **fixgold is finished and load-checked** (GOLD-1, GOLD-3, GOLD-X1; its report is there; one line still owed in GunBonsai `reroll.zs`, and the claw needs his word). The other three were cut off in the middle: treat their diffs as unfinished drafts, read them against `check/*.md` before using any of it.
-  - `fixroute.diff`: 8 commits, 0 files still uncommitted when this was saved (350 lines)
-  - `fixtitle.diff`: 0 commits, 0 files still uncommitted when this was saved (0 lines)
-  - `fixambush.diff`: 1 commits, 1 files still uncommitted when this was saved (90 lines)
-  - `fixgold.diff`: 3 commits, 0 files still uncommitted when this was saved (94 lines)
+- **2026-12-24 06:00, PAUSED: "lets pause here once you report".** State:
+  - **The fixes for the serious bugs are all written, joined and load-checked together (exit 0), NOT INSTALLED**: they wait for his report on playing the room. One file: `design/arcade_systems/CODE_READ_2026-12-24/fixes/ALL_FIXES_JOINED.diff` (`git apply` on 83f9e04f8; ArcadeSystems and GunBonsaiOffhandVR have not changed since). Reports: `fix_fix*.md` beside it. None has been run in a map.
+  - Of the README's 17: 1 to 14 and 17 are in. **15** (Corruption Cards) is a separate diff for his own pack, not compiled. **16** (hockey paddle) needs his word. ARENA-X4 and the claw's legendaries need his word too.
   - Nothing of it is in `main`'s code or in `pk3/`. The packs he has are the ones of 2026-12-23.
-  - **Renders to his PC:** `E:\DOOMWork\RSQRenders` (he granted write access for it; write nowhere else there). 2,511 files staged in the session's outputs, 51 batches in `/home/claude/audit/rr/`; 1 batches were written when this was saved (`done.txt` there). If that workspace is gone: the files are the eight `renders` folders of this repo.
+  - **Renders to his PC: DROPPED by him at 05:59** (the sweep had taken in 2,000 raw test frames). 250 files are in `E:\DOOMWork\RSQRenders`. Send no more.
   - **The item world** (going inside your gun): `design/arcade_systems/ITEM_WORLD_DESIGN.md`. Design only.
   - Still held, his order of 02:35, after the room is discussed: the same code read for the rest of the series (not weapon sets, not Tactical Rig), a README from scratch for each mod as it is read, the voxel car Special Stage on paper ("tell them to enjoy themselves").
   - Waiting on him: his report on playing the room (`map RSQAR00`); drinks in the hallway fight or after it; could he reach the hockey paddle; the claw's legendaries (three questions in `fixes/fix_fixgold.md`).
-- **The code read is done: `design/arcade_systems/CODE_READ_2026-12-24/README.md`.** To be discussed with him; no fix is written. After that talk (02:35): the same read for the rest of the series, a README from scratch for each mod, all renders to `E:\DoomWork\RSQRenders`, and the voxel car stage on paper.
+- **The code read is done: `design/arcade_systems/CODE_READ_2026-12-24/README.md`.** To be discussed with him. After that talk (02:35): the same read for the rest of the series, a README from scratch for each mod, and the voxel car stage on paper.
 - **2026-12-24 02:18: "make notes but build nothing until my report on existing work".** The hallway events are named **Special Stage**; he brings an arcade font for it. Notes: end of LOUNGE_IDEAS_2026-12-23.md.
 - **15:31: "we are done developing this room for now."** Nothing more is built in the break room, bar, lounge or bowling room until he says so. His ideas for later: end of `design/arcade_systems/LOUNGE_IDEAS_2026-12-23.md`.
 - Added 14:27 to 15:45: `pets.zs`, `cheer.zs`, `dance.zs`, `beats.zs`, `stuck.zs`, `clutter.zs`, the walls (`tools/arcade/forge/lanewall.py`, `shaders/rsqas/lanewall.fp`). To see a room without a game: `WAD=<doom2.wad> tools/arcade/roomview/room.py view`.

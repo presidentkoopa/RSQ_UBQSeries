@@ -1,0 +1,177 @@
+diff --git a/ArcadeSystems/zscript/rsqas/handboard.zs b/ArcadeSystems/zscript/rsqas/handboard.zs
+index f591521e2..019edbc03 100644
+--- a/ArcadeSystems/zscript/rsqas/handboard.zs
++++ b/ArcadeSystems/zscript/rsqas/handboard.zs
+@@ -93,8 +93,10 @@ class RSQAS_HandBoard play
+ 	{
+ 		int t = level.maptime;
+ 		Vector3 rel = where - feet;
+-		bool fresh = felt[i] == t - 1;
++		let hd = RSQAS_ToyHands.Now();                       // CROSS-2, TABLE-X1 (code read 2026-12-24): no swing out of a menu, a load, a turn or his own steps
++		bool fresh = felt[i] == t - 1 && !(hd && hd.calm > 0);
+ 		Vector3 v = fresh ? (rel - was2[i]) * 0.5 : (0, 0, 0);
++		if (hd) v = hd.Steady(v);
+ 		was2[i] = fresh ? was[i] : rel; was[i] = rel; felt[i] = t;
+ 		// the fingers' end, or the gun's, and the hand: whichever of them is further in
+ 		Vector3 tip = where + (cos(ang) * cos(pit), sin(ang) * cos(pit), -sin(pit)) * 7;
+diff --git a/ArcadeSystems/zscript/rsqas/mainmenu.zs b/ArcadeSystems/zscript/rsqas/mainmenu.zs
+index fdf1d2abf..b1076f6b7 100644
+--- a/ArcadeSystems/zscript/rsqas/mainmenu.zs
++++ b/ArcadeSystems/zscript/rsqas/mainmenu.zs
+@@ -81,9 +81,26 @@ class RSQAS_MainMenu : ListMenu
+ 
+ 	void Add(String s, int k, bool on) { label.Push(s); kind.Push(k); live.Push(on); }
+ 
++	// SCREENS-X1 (code read 2026-12-24): the engine fills its episode list only when that menu is opened (doommenu.cpp 211), so from a cold start no password was
++	// taken and TRAINING ROOM was missing. Opened and closed again in one tic: nothing of it is drawn
++	static void MakeEpisodes()
++	{
++		let was = Menu.GetCurrentMenu();
++		Menu.SetMenu('EpisodeMenu', -1000);     // (-1000: no class was chosen, the engine's own value)
++		let m = Menu.GetCurrentMenu();
++		if (m && m != was) m.Close();
++	}
++
+ 	// The episode's number in the game's own list, by its name on the episode menu. -1: not loaded.
+ 	static int FindEpisode(String want)
+ 	{
++		// SCREENS-8 (code read 2026-12-24): with ten episodes or more the engine makes its list an option menu instead (doommenu.cpp 777)
++		let od = OptionMenuDescriptor(MenuDescriptor.GetDescriptor('EpisodeMenu'));
++		if (od) for (int i = 0; i < od.mItems.Size(); i++)
++		{
++			let o = OptionMenuItemSubmenu(od.mItems[i]);
++			if (o && StringTable.Localize(o.mLabel) ~== want) return o.mParam;
++		}
+ 		let d = ListMenuDescriptor(MenuDescriptor.GetDescriptor('EpisodeMenu'));
+ 		if (!d) return -1;
+ 		for (int i = 0; i < d.mItems.Size(); i++)
+@@ -129,6 +146,8 @@ class RSQAS_MainMenu : ListMenu
+ 			idle = 0;
+ 			if (demo) return Wake();
+ 		}
++		// SCREENS-1 (code read 2026-12-24): this page has no engine rows, and the list menu's own hotkey search read row 0 of the empty list: a letter key stopped the scripts
++		if (ev.Type == UIEvent.Type_KeyDown) return false;
+ 		return Super.OnUIEvent(ev);
+ 	}
+ 
+diff --git a/ArcadeSystems/zscript/rsqas/memcard.zs b/ArcadeSystems/zscript/rsqas/memcard.zs
+index 48eae7401..a1d483fb9 100644
+--- a/ArcadeSystems/zscript/rsqas/memcard.zs
++++ b/ArcadeSystems/zscript/rsqas/memcard.zs
+@@ -121,8 +121,10 @@ class RSQAS_MemCardRoom : EventHandler
+ 	{
+ 		int t = level.maptime;
+ 		Vector3 rel = at - feet;
+-		bool fresh = felt[i] == t - 1;                      // it was read last tic too: its going means something
++		let hd = RSQAS_ToyHands.Now();                      // CROSS-2, TABLE-X1 (code read 2026-12-24): no slap out of a menu, a load, a turn or his own steps
++		bool fresh = felt[i] == t - 1 && !(hd && hd.calm > 0);      // it was read last tic too: its going means something
+ 		Vector3 v = fresh ? (rel - was2[i]) * 0.5 : (0, 0, 0);      // over two tics: a slow frame gives one of them nothing
++		if (hd) v = hd.Steady(v);
+ 		Vector3 from = fresh ? wasAt[i] : at;
+ 		was2[i] = fresh ? was[i] : rel; was[i] = rel; wasAt[i] = at; felt[i] = t;
+ 		if (cool[i] > 0) { cool[i]--; return; }
+diff --git a/ArcadeSystems/zscript/rsqas/pass.zs b/ArcadeSystems/zscript/rsqas/pass.zs
+index 246468822..6525cbbb7 100644
+--- a/ArcadeSystems/zscript/rsqas/pass.zs
++++ b/ArcadeSystems/zscript/rsqas/pass.zs
+@@ -102,6 +102,7 @@ class RSQAS_PassMenu : RSQAS_MainMenu
+ 			let p = RSQAS_Pass.Open(s);
+ 			let cv = CVar.FindCVar("rsqas_pass");
+ 			int ep = FindEpisode("Arcade Route");
++			if (ep < 0) { MakeEpisodes(); ep = FindEpisode("Arcade Route"); }       // (SCREENS-X1)
+ 			if (!p.good || !p.sameMaps || !cv || ep < 0)
+ 			{
+ 				no = 40; at = 0;
+diff --git a/ArcadeSystems/zscript/rsqas/title.zs b/ArcadeSystems/zscript/rsqas/title.zs
+index 2492d0e2d..43bde612d 100644
+--- a/ArcadeSystems/zscript/rsqas/title.zs
++++ b/ArcadeSystems/zscript/rsqas/title.zs
+@@ -30,6 +30,11 @@ class RSQAS_Title : EventHandler
+ 		let s = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
+ 		if (gamestate == GS_TITLELEVEL) { Song(s); if (s && !s.booted) { if (s.clock == 0) S_StartSound("rsqas/scramble", CHAN_BODY, CHANF_UI, 0.8); s.clock++; } }
+ 		if (gamestate != GS_TITLELEVEL || level.maptime < 8 || Menu.GetCurrentMenu()) { bare = 0; return; }
+-		if (++bare > 4) { bare = 0; Menu.SetMenu('MainMenu'); }
++		if (++bare > 4)
++		{
++			bare = 0;
++			if (RSQAS_MainMenu.FindEpisode("Arcade Route") < 0) RSQAS_MainMenu.MakeEpisodes();       // (SCREENS-X1)
++			Menu.SetMenu('MainMenu');
++		}
+ 	}
+ }
+diff --git a/ArcadeSystems/zscript/rsqas/toys.zs b/ArcadeSystems/zscript/rsqas/toys.zs
+index 791811a0c..9db2f1256 100644
+--- a/ArcadeSystems/zscript/rsqas/toys.zs
++++ b/ArcadeSystems/zscript/rsqas/toys.zs
+@@ -47,15 +47,56 @@ class RSQAS_ToyHands play
+ 	double ang[2], pit[2], rol[2], lastAngle;        // as an actor's: the way he points, and down is plus
+ 	bool on[32];                // which hand is on which thing already
+ 	bool wanted[2];             // its grip was asked for last tic
++	// CROSS-2, TABLE-3, TABLE-4, TABLE-X1 (code read 2026-12-24): A HAND HELD STILL IS NOT A SWING. A menu, a load, a turn and the engine's stand-in for the hands
++	// all moved it from one tic to the next: for a tic or two after them a hand has no speed
++	int seen, held, calm;       // the last tic looked at (gametic: it runs on in a menu); how long the stand-in has been there; tics for which a hand has no speed
++	bool stand, turned;         // this tic: both hands are the engine's stand-in; he snap-turned
++	Vector2 bodyWas, step1, step2;
++
++	// once a tic, by whichever comes first: Read below, or the route map and the memory card, which feel a hand for themselves
++	void Pulse(PlayerPawn who)
++	{
++		if (gametic == seen) return;
++		if (calm > 0) calm--;
++		if (gametic != seen + 1) calm = 3;                                      // (a menu or a load came between)
++		seen = gametic;
++		stand = false;
++		if (who.OverrideAttackPosDir && who.AttackPos != who.OffhandPos) held = 0;
++		else if (vr && held < 5) { held++; calm = 3; stand = true; }            // (both hands in his middle, hw_vrmodes.cpp 437. Not for ever: with no headset they may always be so)
++		turned = abs(Actor.DeltaAngle(lastAngle, who.angle)) > 6;               // (a snap turn moves the hands without a swing)
++		lastAngle = who.angle;
++		if (turned) calm = max(calm, 2);                                        // (the hands may come a tic after the angle)
++		step2 = step1; step1 = who.pos.xy - bodyWas; bodyWas = who.pos.xy;
++		if (step1.Length() > 40) step1 = (0, 0);
++	}
++	// PC hangs a hand on the eye as last drawn, part of a step behind his feet (gl_openvr.cpp 1282): that much of its speed along his own way is not the hand's
++	Vector3 Steady(Vector3 g)
++	{
++		Vector2 b = step1.Length() > step2.Length() ? step1 : step2;
++		double l = b.Length();
++		if (!vr || l < 0.5) return g;
++		Vector2 u = b / l;
++		double take = clamp(g.x * u.x + g.y * u.y, -0.25 * l, 0.25 * l);
++		return (g.x - u.x * take, g.y - u.y * take, g.z);
++	}
++	// for the route map and the memory card (handboard.zs, memcard.zs Feel); null where the toys are not at work
++	static RSQAS_ToyHands Now()
++	{
++		let ty = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));
++		let hd = ty ? ty.hands : null;
++		if (!hd || !hd.mo) return null;
++		hd.Pulse(hd.mo);
++		return hd;
++	}
+ 
+ 	void Read(PlayerPawn who)
+ 	{
+ 		mo = who;
+-		vr = mo.OverrideAttackPosDir;
++		Pulse(mo);
+ 		// (what was asked for is given back, or a grip would stay taken from his guns where nothing else gives it back: the route map only does while it hangs there)
+ 		for (int i = 0; i < 2; i++) if (wanted[i]) { wanted[i] = false; RSQAS_Grips.Ready(i, false); }
+-		bool turned = abs(Actor.DeltaAngle(lastAngle, mo.angle)) > 6;           // (a snap turn moves the hands without a swing)
+-		lastAngle = mo.angle;
++		if (stand) { for (int i = 0; i < 2; i++) { going[i] = (0, 0, 0); press[i] = false; } return; }
++		vr = mo.OverrideAttackPosDir;
+ 		for (int i = 0; i < 2; i++)
+ 		{
+ 			if (!vr && i == 1) { good[i] = false; grip[i] = false; press[i] = false; continue; }
+@@ -65,9 +106,10 @@ class RSQAS_ToyHands play
+ 			way[i] = (cos(ang[i]) * cos(pit[i]), sin(ang[i]) * cos(pit[i]), -sin(pit[i]));
+ 			palm[i] = at + way[i] * (vr ? 1.5 : 30);
+ 			Vector3 rel = palm[i] - mo.pos;
+-			if (!good[i]) { rel1[i] = rel; rel2[i] = rel; }
++			if (!good[i] || calm > 0) { rel1[i] = rel; rel2[i] = rel; }
+ 			going[i] = turned ? (0, 0, 0) : (rel - rel2[i]) * 0.5;                 // over two tics: a slow frame gives one of them nothing
+ 			if (going[i].Length() > 14) going[i] = (0, 0, 0);                    // tracking lost
++			going[i] = Steady(going[i]);
+ 			rel2[i] = rel1[i]; rel1[i] = rel;
+ 			good[i] = true;
+ 			grip[i] = vr ? RSQAS_Grips.Down(i) : (mo.player.cmd.buttons & BT_USE) != 0;
