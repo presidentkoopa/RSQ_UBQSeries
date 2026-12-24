@@ -5,6 +5,11 @@ bonsai_damage_to_xp_factor 50; bonsai_upgrade_choices_per_gun_level 1;
 rsqco_credit 1; rsqco_gun 6; rsqco_ck 69; wait 700;
 rsqco_credit 0; rsqco_gun 6; rsqco_ck 0; wait 5; rsqco_ck 69; wait 400;
 rsqco_credit 1; rsqco_gun 2; rsqco_ck 0; wait 5; rsqco_ck 69; wait 500;
+// the other levelling scenes again: 43 and 52 (his guns level), 53 (missile upgrades), 62 (HE Shots), 56 (Slappers)
+rsqco_credit 0; rsqco_gun -1; rsqco_ck 0; wait 5; rsqco_ck 43; wait 400; rsqco_credit 1; rsqco_gun 2; rsqco_ck 52; wait 300;
+rsqco_gun 5; rsqco_ck 53; wait 400; rsqco_gun 2; rsqco_ck 62; wait 420;
+rsqml_slappers 1; rsqgd_items 3; rsqco_ck 56; wait 300; rsqml_slappers 0; rsqgd_items 1;
+give UBQS_Saber; wait 5; use UBQS_Saber; wait 60;
 // the bash and the rocket again (scenes 39 and 16)
 bonsai_damage_to_xp_factor 1; bonsai_upgrade_choices_per_gun_level 4; rsqco_gun -1;
 rsqco_ck 16; wait 220; rsqco_ck 39; wait 350; rsqco_ck 39; wait 5; rsqco_ck 0; wait 5; rsqco_ck 39; wait 350;

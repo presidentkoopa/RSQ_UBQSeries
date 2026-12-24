@@ -69,6 +69,24 @@ class RSQCO_Room : EventHandler
 		return th != null && who != null && th.BarFor(who) != null;
 	}
 
+	// scene 69: every hit Gun Bonsai would pay to a gun that is not his, by what struck it
+	Array<String> strayBy; Array<int> strayN; Array<int> strayDmg;
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (scene != 69 || e.thing == null || !e.thing.bIsMonster || e.damage <= 0) return;
+		PlayerPawn src = TFLV_EventHandler.GetPlayerDamageSource(e);
+		if (src == null) return;
+		let st = TFLV_PerPlayerStats.GetStatsFor(src);
+		if (st == null) return;
+		let pv = st.ResolveCredit(e.inflictor);
+		TFLV_WeaponInfo inf = pv != null ? pv.Dominant() : null;
+		if (inf != null && inf.rsqFriend) return;
+		String by = String.Format("%s (%s) from %s, credit %s", e.inflictor != null ? e.inflictor.GetClassName() .. "" : "nothing", e.damagetype, e.damagesource.GetClassName(), inf != null && inf.wpn != null ? inf.wpn.GetClassName() .. "" : "none");
+		int i = strayBy.Find(by);
+		if (i == strayBy.Size()) { strayBy.Push(by); strayN.Push(0); strayDmg.Push(0); }
+		strayN[i]++; strayDmg[i] += e.damage;
+	}
+
 	override void WorldTick()
 	{
 		if (!isRoom) return;
@@ -394,6 +412,7 @@ class RSQCO_Room : EventHandler
 				while (b = Actor(mi.Next())) if (b.bMissile && b.master is "Weapon") air++;
 				seenFly = max(seenFly, air);
 			}
+			if (k > 5 && k % 180 == 0) for (int i = 0; i < strayBy.Size(); i++) Console.Printf("ROOM 69 STRAY %s: %d hits, %d damage", strayBy[i], strayN[i], strayDmg[i]);
 			if (k > 5 && k % 60 == 0) Console.Printf("ROOM 69 tic %d: his %s; most of his in the air %d; YOUR gun: level %d xp %d (were %d and %d); his level %d", k, gun, seenFly, lv, xp, base0, base1, m.lvLevel);
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
