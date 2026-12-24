@@ -62,33 +62,42 @@ records set as your hands would set them). The pictures: `renders/check/`. The r
 
 
 
-## THE TEST PLAN (designed 2026-12-24 04:58 on his word "design a plan for testing which usesu minimal engine launches"). NOT RUN
-THREE LAUNCHES, one in reserve. Each is one start of the engine. None is run without his word.
-| # | What | Loads (all changed mods built from `companion-check-2`; never Controls, never Corruption Cards) | Length |
-|---|---|---|---|
-| C | Compile the new test scenes only (`wait 70; quit`). Compile checks are granted | The five branch packs, `checktest`, `checktest3` with scenes 44 to 49 added | 40 s |
-| A | EVERY STAGED SCENE, one after another, godmode, frames kept | The five branch packs, the light gun pack (`vdvr_co_test.pk3`), Grapple, ShieldSaw, Saber, Whip, Grenade, SlowMo, Gadgets, Glow In The Dark, `checktest`, `checktest3` | about 5 min |
-| B | THE REAL LOAD, UNSTAGED: three maps with the walker | The five branch packs, Vanilla Doom VR 0.99.10, the nine series mods of the 12-23 proof run, Gadgets, `walker.pk3` | about 4 min |
-| R | Reserve: A or B again after a fix | | |
-LAUNCH A, scenes in order (30 to 43 are written: the console script under READY TO RUN; 44 to 49 are to be written in
-`tools/checktest3`, test code only):
-30 to 32 trust at 50, 0, 100 · 33 the pulse's three lines · 34 hook and kick · 35 uppercut, and RSQ Melee's
-`launch.mark` answered 1 · 36 saw throw · 37, 38 the bat alone and after the shield · 39, 40 the bash with and without
-his blade · 41 the pose · 42 the fist bump's offer · 43 his gun levels (XP factor 50, one card) ·
-44 the same with His Kills Are Yours OFF: his gun gains, the player's gun gains nothing, he carries the item ·
-45 a missile gun with Bouncy and Homing put on its record, and Rapid Fire 2: the rocket bounces, shots counted over 10 s ·
-46 his own level: "LV 1" and LEVEL UP! in a frame · 47 his health bar when hurt, none on a barrel ·
-48 RSQ Wheel by the rig's controllers: the ring, a slot, ITEMS, BACK (navigate was refactored); the sheet with the main
-trigger: his orders, one taken; the off trigger with a gadget and with none ·
-49 RSQ Melee's Slappers on and Glow In The Dark at item level 3: his gun still levels, no light where he first fired.
-Also read in A's log and frames: the four order pictures on the inventory bar; no script error; `qz_state` says menu 0.
-LAUNCH B: MAP07, MAP02, the break room. With the real pack: each of its guns in his hands, attachments given by
-console and seen on his gun, levelling in a real fight (XP factor 20), a change of map (trust carried, his hidden
-weapon objects made again, no error at the map's end). Counted from the log: shots, kills, dives, downs, levels.
-PASS: no script error, every scene's line in the log, and one frame of each scene LOOKED AT.
-ONLY THE HEADSET: anything heard (his boots are a new sound), the controller knocks felt, a fist bump met, the pose
-and hand orders with real hands, the Wheel's sheet with real triggers, the health bar and level tag at size.
-ONLY HIS PC: the OpenVR path (the rig is the Quest's path).
+## THE TEST PLAN: ONE LAUNCH (2026-12-24 04:58 to 05:00). NOT RUN, NOT BUILT
+His words: 04:57 "design a plan for testing which usesu minimal engine launches"; 04:58 "if you had a script ahead of
+time you only need to do this once with you two on god mode, in a room of your design built to test what you need,
+where you have total control and can spawn in and out what you need." (The three-launch plan of 04:58 is withdrawn.)
+ONE TEST LAUNCH. Before it, one compile check of the room and the script (compile checks are granted; 40 s,
+`wait 70; quit`): a test launch lost to a typing error in the test's own code is the launch he does not want.
+TO BUILD FIRST (test only, `Companion/tools/testroom/`, never in a shipped pack):
+- THE ROOM: one map of this lane's design, written as a text map (the engine builds its nodes): a flat floor about
+  2048 across, a wall to bounce a rocket off, a ledge 48 up and a pit he cannot walk out of (hook, climb), a far
+  corner out of the player's sight (the catch-up, "a hit you cannot see"), a doorway into a second small room (a line
+  of fire with the player in it), Doom II's own textures. Nothing in it but the player and him.
+- THE SCRIPT: one handler that runs the scenes in order by itself off the map's clock, so the console line is short
+  and nothing depends on a console command arriving late. Each scene: clears the room, puts him and the player where
+  it needs them, spawns what it needs, prints START and END lines and its own PASS or FAIL from what it measured,
+  then removes everything. Both in god mode; his DOWN scenes set his health by hand.
+LOADED, all changed mods built from `companion-check-2`; never Controls, never Corruption Cards: RSQ Companion, Melee,
+Gun Bonsai VR, Visual Rewards, Wheel; Grapple, ShieldSaw, Saber, Whip, Grenade, SlowMo, Gadgets, Glow In The Dark;
+VANILLA DOOM VR 0.99.10 (the real pack: his real guns and attachments in the same launch); the room and its script.
+THE SCENES, in this order (the numbered ones exist in `tools/checktest3` and move into the room's script):
+ 1 he is there, follows, Use, the six orders used as items, THAT ONE · 2 each gun of the real pack in his hands in
+ turn, fired and reloaded · 3 attachments given, seen on his gun, counted in a shot · 4 fight: butt, fist, boot,
+ blade with the player's saber out and away, whip at 64 · 5 trust at 50, 0, 100 (30 to 32) · 6 DOWN, the crawl, the
+ pulse's three lines (33), both ways up · 7 hook after you into the pit and out, hook and kick (34) · 8 uppercut and
+ `launch.mark` answered 1 (35), then the player's own launch and he finishes it · 9 shield, saw throw (36), bat (37,
+ 38), bash (39, 40) · 10 grenades and Frag Out · 11 pose (41), fist bump's offer (42), by the rig's controllers ·
+ 12 levelling: his gun levels (43); the same with His Kills Are Yours off; a rocket with Bouncy off the wall, Homing,
+ Rapid Fire 2 counted; his own level, "LV 1" and LEVEL UP!; His Levels Count For You on · 13 his health bar when
+ hurt, none on a barrel · 14 RSQ Wheel by the rig's controllers: ring, slot, ITEMS, BACK; the sheet's main trigger
+ (his orders, one taken) and off trigger (a gadget, then none) · 15 Slappers on and item lights at 3: his gun still
+ levels · 16 the room again by a change of map: trust carried, his weapon objects made again, no error at the end.
+LENGTH: about 9 minutes of game. Frames every 10 tics at 480 px, turned to jpg and the raw ones deleted as it goes.
+PASS: no script error, every scene's PASS line, and one frame of each scene LOOKED AT before anything is called seen.
+AFTER IT: what failed is fixed in code and waits for his next word; a second launch is his to grant.
+NOT IN IT, and why: unstaged play on real maps (ran on 12-23; the room is total control, his word).
+ONLY THE HEADSET: anything heard (his boots are a new sound), the knocks felt, a fist bump met, real hands and
+triggers, the bar and the tag at size. ONLY HIS PC: the OpenVR path (the rig is the Quest's path).
 
 ## THE COMPILE CHECK, 2026-12-24 04:51 to 04:53 (his word: "compile checks are granted")
 FOUR LAUNCHES, the fourth clean. Nothing but compiling was checked: `wait 70; quit` on MAP01, no scene.
