@@ -1,0 +1,277 @@
+version "4.14"
+// THE ONE LAUNCH (2026-12-24, his word: "script it", "have aplan", "greenlight"). Everything on avatar-gestures acted out once on MAP01, thirteen things, each step so many tics, each
+// answer written down ("FP OK", "FP BAD"); a step that fails stops nothing. gp_go 1 starts it. run.sh beside it runs it and picks the pictures.
+// Punches and the empty-hand swing go in through RSQ Melee's own stand-in hands (RSQML_Sim): the rig draws too few pictures a second for a real one. The Ground Pound is sent as its
+// event. Everything else is the real hand, button or trigger.
+class FullProbe : EventHandler
+{
+	int stage, t; bool on, done;
+	Vector3 hL, hR; double pL, yL, rL, pR, yR, rR; int gL, tL, gR, tR;
+	Actor foe, foe2, shot; bool hold1, keep;            // hold1: the foe stands frozen; keep: his health is left alone this step
+	Vector3 homeAt; double homeA; int btn;
+	int blows, blowSum, lastDmg, frozen; bool watch;   // blows on the foe
+	int num, nOk, nBad; int dmgBody, dmgHead, dmgWind; double signP, signY, signR; bool found; int before; double seen, high;
+
+	override void OnRegister() { SetOrder(-1000); }
+	static void Put(Name n, String s) { let c = CVar.FindCVar(n); if (c && c.GetString() != s) c.SetString(s); }
+	RSQAV_Handler B() { return RSQAV_Handler(EventHandler.Find("RSQAV_Handler")); }
+	SSQ_Handler Q() { return SSQ_Handler(EventHandler.Find("SSQ_Handler")); }
+	void Hands()
+	{
+		Put('qzt_lhand', String.Format("%.4f %.4f %.4f %.1f %.1f %.1f", hL.x, hL.y, hL.z, pL, yL, rL)); Put('qzt_rhand', String.Format("%.4f %.4f %.4f %.1f %.1f %.1f", hR.x, hR.y, hR.z, pR, yR, rR));
+		Put('qzt_lgrip', gL ? "1" : "0"); Put('qzt_ltrigger', tL ? "1" : "0"); Put('qzt_rgrip', gR ? "1" : "0"); Put('qzt_rtrigger', tR ? "1" : "0");
+		let g = RSQTR_Rig.Get(); if (g) { g.gripDown[0] = gR != 0; g.gripDown[1] = gL != 0; }
+	}
+	void Rest() { hL = (-0.28, 1.15, -0.42); hR = (0.28, 1.15, -0.42); pL = 30; yL = 0; rL = 0; pR = 30; yR = 0; rR = 0; gL = 0; tL = 0; gR = 0; tR = 0; Sim(0, false); Sim(1, false); }
+	void Sim(int h, bool yes) { let s = RSQML_Sim.Get(); if (s) s.simOn[consoleplayer * 2 + h] = yes; }
+	void SimAt(PlayerPawn mo, int h, double ahead, double side, double z)      // map units from him, his way
+	{
+		let s = RSQML_Sim.Get(); if (!s) return;
+		Vector2 f = (cos(mo.angle), sin(mo.angle)); int i = consoleplayer * 2 + h;
+		s.simOn[i] = true; s.simHand[i] = (mo.pos.x + f.x * ahead - f.y * side, mo.pos.y + f.y * ahead + f.x * side, z);
+	}
+	Vector3 ToRoom(Vector3 m)
+	{
+		let b = B(); Vector3 d = (m.x, m.y, m.z * level.pixelstretch) - b.frEye; d /= 34.0; double c = cos(b.frHy), s = sin(b.frHy);
+		return (d.x * s - d.y * c, 1.6 + d.z, -(d.x * c + d.y * s));
+	}
+	void Res(String what, bool ok, String how = "") { if (ok) nOk++; else nBad++; Console.Printf("FP %s | %s | %s", ok ? "OK " : "BAD", what, how); }
+	void Clear() { if (foe) foe.Destroy(); if (foe2) foe2.Destroy(); foe = null; foe2 = null; blows = 0; blowSum = 0; lastDmg = 0; frozen = 0; watch = false; }
+	Actor Foe_(PlayerPawn mo, String kind, double far, double off = 0, int hp = 1000)
+	{
+		class<Actor> k = kind; double a = mo.angle + off;
+		Vector3 at = mo.pos + (cos(a) * far, sin(a) * far, 0);
+		let m = Actor.Spawn(k, at); if (!m) return null;
+		m.SetZ(m.floorz); m.angle = a + 180; m.health = hp; m.bNoInfighting = true;
+		return m;
+	}
+	void Home(PlayerPawn mo) { mo.SetOrigin(homeAt, false); mo.vel = (0, 0, 0); }
+	void Take(PlayerPawn mo, String gun) { mo.A_SelectWeapon(gun); }
+	void Bare(PlayerPawn mo) { let vg = VDVR_Game(EventHandler.Find("VDVR_Game")); if (vg) vg.WantOff(mo, 'VDVR_FreeHand'); }
+	String Held(int h) { let p = players[consoleplayer]; let w = h ? p.OffhandWeapon : p.ReadyWeapon; return w ? String.Format("%s", w.GetClassName()) : "nothing"; }
+
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!watch || !foe || e.Thing != foe || e.Damage <= 0) return;
+		blows++; blowSum += e.Damage; lastDmg = e.Damage;
+		String by = "nobody"; if (e.Inflictor) by = String.Format("%s", e.Inflictor.GetClassName());
+		if (blows <= 14) Console.Printf("FP    blow %d: %d by %s (%s)", blows, e.Damage, by, e.DamageType);
+	}
+	// a swing through the foe: 12 tics still, then 5.5 units a tic (5.7 m a second). `part` how high up the foe
+	void Swing(PlayerPawn mo, int h, double part, int from)
+	{
+		int k = t - from; if (!foe) return;
+		double z = foe.pos.z + foe.height * part, far = k < 14 ? 12.0 : min(56.0, 12.0 + (k - 13) * 5.5);
+		if (k > 24) far = max(12.0, 56.0 - (k - 24) * 4.0);
+		SimAt(mo, h, far, 0, z);
+	}
+
+	//                       0   1    2   3   4    5   6    7    8    9   10  11  12  13  14   15   16  17   18  19   20  21  22  23  24  25   26  27  28  29  30  31   32  33  34  35  36  37  38  39  40  41  42  43  44
+	int Dur(int s)
+	{
+		static const int T_[] = { 60, 80, 60, 80, 110, 90, 80, 70, 230, 60, 150, 150, 150, 80, 60, 60, 60, 60, 110, 170, 80, 80, 90, 70, 70, 80, 420, 80, 70, 70, 60, 60, 60, 60, 70, 110, 110, 110, 110, 60, 60, 90, 90, 60 };
+		return s < 44 ? T_[s] : 0;
+	}
+	override void WorldTick()
+	{
+		let go = CVar.FindCVar('gp_go'); if (!go || go.GetInt() == 0 || done) return;
+		let p = players[consoleplayer]; let mo = p.mo; if (!mo) return;
+		let b = B(); let q = Q(); if (!b || !q) { Console.Printf("FP BAD | the avatar or the saw is not here"); done = true; return; }
+		let g = VDVR_Gun(p.ReadyWeapon); let neck = RSQML_Headlock.Get();
+		int me = consoleplayer;
+		if (!on)
+		{
+			on = true; homeAt = mo.pos; homeA = mo.angle; Rest();
+			let it = ThinkerIterator.Create("Actor", Thinker.STAT_DEFAULT); Actor a; Array<Actor> dead;
+			while ((a = Actor(it.Next())) != null) if (a.bIsMonster) dead.Push(a);
+			for (int i = 0; i < dead.Size(); i++) dead[i].Destroy();
+			mo.GiveInventory("VDVR_Pistol", 1); mo.GiveInventory("VDVR_Shotgun", 1); mo.GiveInventory("VDVR_Super", 1); mo.GiveInventory("Clip", 200); mo.GiveInventory("Shell", 50);
+			homeAt = (172, 1932, 0); mo.SetOrigin(homeAt, false); mo.SetZ(mo.floorz); homeAt = mo.pos; mo.vel = (0, 0, 0);      // (spot.py: 315 clear ahead of him, 124 all round. He goes on facing north, as he starts: the headset has his turn)
+			if (vr_control_scheme >= 10) { Console.Printf("FP BAD | the rig is set left-handed: nothing below would mean anything | stopped"); done = true; return; }
+			Console.Printf("FP START body %d suit %d facing %.0f (north is 90)", b.body, VDVR_At.Suit(mo), homeA);
+		}
+		p.cheats |= CF_NOTARGET;
+		if (!keep) { mo.health = 100; p.health = 100; }
+		if (hold1 && foe) foe.freezetics = max(foe.freezetics, 2);
+		if (hold1 && foe2) foe2.freezetics = max(foe2.freezetics, 2);
+		t++; bool begins = t == 1, end = t >= Dur(stage); btn = 0;
+		if (begins) Console.Printf("FP STEP %d t%d", stage, level.maptime);
+		switch (stage)
+		{
+		case 0: if (begins) { Rest(); Take(mo, "VDVR_Pistol"); Bare(mo); } if (end) Res("start: pistol and an empty hand", Held(1) == "VDVR_FreeHand" && Held(0) == "VDVR_Pistol", String.Format("%s, %s", Held(0), Held(1))); break;
+		// 1. the saw out, away, out
+		case 1: if (begins) EventHandler.SendNetworkEvent("ssq-draw"); hL = (-0.10, 1.30, -0.45);
+			if (end)
+			{
+				let n = b.armNow[1]; let f = b.arm[0]; let fl = b.arm[1];
+				Res("1 saw comes out", q.mState[me] == SSQ_Handler.SS_DRAWN && Held(1) == "SSQ_ShieldSaw", Held(1));
+				Res("1 his arm is on it", n && n.on && b.gunFound[1] >= 0, String.Format("arm drawn with it %d, wrist line %d, our hand %d, colours %s", n ? n.on : 0, b.gunFound[1], b.shHand, b.shIs));
+				let ps1 = p.FindPSprite(71272); let ps2 = p.FindPSprite(71273); let ps0 = p.FindPSprite(71270);
+				Console.Printf("FP    arm layers main %d, other upper %d fore %d", ps0 != null, ps1 != null, ps2 != null);
+			}
+			break;
+		case 2: if (begins) EventHandler.SendNetworkEvent("ssq-draw"); if (end) Res("1 saw goes away, the empty hand is back", q.mState[me] == SSQ_Handler.SS_STOWED && Held(1) == "VDVR_FreeHand", Held(1)); break;
+		// 2. what the saw stops. The face is turned at them first
+		case 3: if (begins) { EventHandler.SendNetworkEvent("ssq-draw"); yL = 90; } hL = (-0.23, 1.10, -0.45);
+			if (t == 45 || t == 60) { let ps = q.mPose[me]; double fa = -(ps.L dot (cos(mo.angle), sin(mo.angle), 0)); if (t == 45 && fa < 0) yL = -yL; Console.Printf("FP    the saw faces them %.2f (1 is square), turned %.0f", fa, yL); if (yL < 0) hL.x = 0.23; }
+			if (yL < 0) hL.x = 0.23;
+			break;
+		case 4: if (yL < 0) hL.x = 0.23; else hL.x = -0.23;
+			if (begins) { Clear(); hold1 = true; foe = Foe_(mo, "DoomImp", 260); }
+			keep = t > 6;
+			if (t == 8 && foe) shot = foe.SpawnMissile(mo, "DoomImpBall");
+			if (end) { let sm = shot; Res("2 saw stops a fireball", mo.health >= 100, String.Format("health %d, the ball %s", mo.health, sm ? (sm.target == mo ? "is his now" : "still flies") : "is gone")); keep = false; }
+			break;
+		case 5:
+			keep = t > 6;
+			if (t == 10 || t == 20 || t == 30) { if (foe) foe.LineAttack(foe.AngleTo(mo), 2048, foe.PitchTo(mo, foe.height * 0.6, mo.height * 0.5), 9, 'Hitscan', "BulletPuff"); }
+			if (t == 40) { Res("2 saw stops three bullets", mo.health >= 100, String.Format("health %d", mo.health)); mo.health = 100; p.health = 100; if (foe) foe.SetOrigin(mo.pos + (cos(mo.angle), sin(mo.angle), 0) * 50.0, false); }
+			if (t == 55 && foe) mo.DamageMobj(foe, foe, 15, 'Melee');
+			if (end) { Res("2 saw stops a claw", mo.health >= 100, String.Format("health %d", mo.health)); keep = false; }
+			break;
+		// 3. two rings, the throw, the catch
+		case 6: if (begins) { Clear(); hold1 = true; foe = Foe_(mo, "DoomImp", 260, 5, 400); foe2 = Foe_(mo, "DoomImp", 260, -5, 400); yL = 0; pL = 30; num = 0; } hL = (-0.20, 1.35, -0.35); tL = t > 25;
+			num = max(num, q.mLocks[me].Size()); if (end) { let sw = SSQ_ShieldSaw(mo.FindInventory("SSQ_ShieldSaw")); Res("3 left trigger rings both", num == 2, String.Format("%d rings, saw turning %d", num, sw ? sw.rev : -1)); }
+			break;
+		case 7: tL = t < 14; hL = (-0.20, 1.40, -0.10 - 0.075 * min(t, 9)); if (t == 1) before = 0; if (t < 4) hL.z = -0.05;
+			if (q.mState[me] == SSQ_Handler.SS_FLYING) before = 1;
+			if (t == 40) { Res("3 thrown by letting go in the swing", before == 1, before ? "" : "the rig may have too few pictures a second to read the swing: thrown for it"); if (!before && q.mState[me] == SSQ_Handler.SS_DRAWN) { hold1 = true; if (q.mLocks[me].Size() == 0) { q.mLocks[me].Push(foe); q.mLocks[me].Push(foe2); } q.Throw(me, 3.0, (cos(mo.angle), sin(mo.angle), 0) * 24.0); } }
+			break;
+		case 8: hL = (-0.20, 1.30, -0.40); tL = 0; if (t % 12 == 1 && q.mDisc[me]) { let sd = q.mDisc[me]; Console.Printf("FP    disc: phase %d (0 out, 1 grinding, 2 home), on lock %d of %d, at %.0f %.0f %.0f, speed %.1f, unseen %d", sd.phase, sd.lockAt, sd.locks.Size(), sd.pos.x, sd.pos.y, sd.pos.z, sd.vel.Length(), sd.blind); }
+			if (begins) num = 0; if (!num && t > 5 && q.mState[me] != SSQ_Handler.SS_FLYING) num = t;
+			if (end) { int h1 = foe ? foe.health : 0, h2 = foe2 ? foe2.health : 0; Res("3 it hits both", h1 < 400 && h2 < 400, String.Format("health left %d and %d of 400", h1, h2)); Res("3 it comes back to the hand", q.mState[me] == SSQ_Handler.SS_DRAWN && Held(1) == "SSQ_ShieldSaw", String.Format("after %d tics, %s", num, Held(1))); }
+			break;
+		// 4. the flick, with the saw up
+		case 9: if (begins) { Clear(); Rest(); if (q.mState[me] == SSQ_Handler.SS_STOWED) EventHandler.SendNetworkEvent("ssq-draw"); Take(mo, "VDVR_Pistol"); } break;
+		case 10: case 11: case 12:
+			if (begins) { pR = 30; Take(mo, stage == 10 ? "VDVR_Pistol" : stage == 11 ? "VDVR_Shotgun" : "VDVR_Super"); }
+			if (t == 40 && g) { g.rounds = stage == 12 ? 0 : 1; if (stage == 12) { g.spent = true; } before = g.rounds; }
+			if (t >= 50 && t < 62) pR = -45; else pR = 30;
+			if (end) Res(String.Format("4 flick reloads the %s with the saw up", g ? String.Format("%s", g.GetClassName()) : "?"), g && g.rounds > before && Held(1) == "SSQ_ShieldSaw", String.Format("rounds %d, then %d, other hand %s", before, g ? g.rounds : -1, Held(1)));
+			break;
+		// 5. the punches
+		case 13: if (begins) { EventHandler.SendNetworkEvent("ssq-draw"); Clear(); Rest(); Take(mo, "VDVR_Fist"); }
+			if (end) { let k = VDVR_FistKind(p.ReadyWeapon); Res("5 Melee has his fists", k && k.Theirs() && Held(1) != "SSQ_ShieldSaw", String.Format("%s, %s", Held(0), Held(1))); }
+			break;
+		case 14: case 15: case 16:
+			if (begins) { Clear(); hold1 = stage != 16; foe = Foe_(mo, "DoomImp", 56); watch = true; }
+			if (stage == 16 && t == 13 && foe) { foe.SetState(foe.FindState("Missile")); foe.tics = 60; }
+			Swing(mo, 0, stage == 15 ? 0.86 : 0.45, 0);
+			if (blows > 0 && foe) frozen = max(frozen, foe.freezetics);
+			if (end)
+			{
+				if (stage == 14) { dmgBody = blowSum; Res("5 a body punch, once", blows == 1 && blowSum >= 10 && blowSum <= 20, String.Format("%d blows, %d damage", blows, blowSum)); }
+				if (stage == 15) { dmgHead = blowSum; Res("5 the head, 1.8 times", blows == 1 && dmgBody > 0 && abs(double(dmgHead) / dmgBody - 1.8) < 0.25, String.Format("%d blows, %d against %d", blows, dmgHead, dmgBody)); }
+				if (stage == 16) { Res("5 winding up, 3 times, and frozen", blows == 1 && dmgBody > 0 && abs(double(blowSum) / dmgBody - 3.0) < 0.4 && frozen >= 8, String.Format("%d blows, %d against %d, frozen %d tics", blows, blowSum, dmgBody, frozen)); }
+			}
+			break;
+		case 17: if (begins) { Clear(); hold1 = false; foe = Foe_(mo, "Cyberdemon", 76, 0, 4000); watch = true; }
+			if (foe) { int k = t; double far = k < 14 ? 14.0 : min(66.0, 14.0 + (k - 13) * 5.5); if (k > 24) far = max(14.0, 66.0 - (k - 24) * 4.0); SimAt(mo, 0, far, 0, foe.pos.z + 40); if (blows > 0) frozen = max(frozen, foe.freezetics); }
+			if (end) { Res("5 a boss is hit and never frozen", blows >= 1 && frozen == 0, String.Format("%d blows, %d damage, frozen %d", blows, blowSum, frozen)); Clear(); }
+			break;
+		// 6. the empty hand, swung at what comes
+		case 18: if (begins) { Clear(); Rest(); hold1 = true; Take(mo, "VDVR_Pistol"); Bare(mo); foe = Foe_(mo, "DoomImp", 260); }
+			SimAt(mo, 1, 24 + 5.0 * sin(t * 40.0), 6.0 * cos(t * 40.0), mo.pos.z + 32);
+			keep = t > 40; if (t == 42 && foe) shot = foe.SpawnMissile(mo, "DoomImpBall");
+			if (t == 85) { Res("6 a swung hand no longer stops a fireball", mo.health < 100, String.Format("health %d", mo.health)); mo.health = 100; p.health = 100; }
+			if (t == 90 && foe) foe.LineAttack(foe.AngleTo(mo), 2048, foe.PitchTo(mo, foe.height * 0.6, mo.height * 0.5), 9, 'Hitscan', "BulletPuff");
+			if (end) { Res("6 nor a bullet", mo.health < 100, String.Format("health %d", mo.health)); keep = false; }
+			break;
+		// 7. the headlock
+		case 19: if (begins) { Clear(); hold1 = false; Take(mo, "VDVR_Fist"); foe = Foe_(mo, "DoomImp", 52, 0, 1000); watch = true; num = 0; seen = 0; }
+			if (foe && t < 45) foe.freezetics = 2;
+			SimAt(mo, 1, 30, 6, mo.pos.z + 40);
+			if (t == 44) { Bare(mo); Console.Printf("FP    may the hand take him: %d (%s)", neck.ClaimNow(mo), Held(1)); EventHandler.SendNetworkEvent("rsqml_hgrip", 1); }
+			if (t == 48) { Res("7 the hand takes the imp", neck.collar[me] == foe && foe != null, ""); }
+			if (t >= 50 && t < 140 && foe) { int k = (t - 50) % 30; Vector2 to = foe.pos.xy - mo.pos.xy; double l = to.Length(), z = foe.pos.z + foe.height * 0.45, far = k < 13 ? 8.0 : min(l, 8.0 + (k - 12) * 5.5); if (k > 23) far = max(8.0, l - (k - 23) * 5.0); SimAt(mo, 0, far, 0, z); }
+			if (foe && blows >= 3) seen = max(seen, foe.vel.Length());
+			if (foe && !neck.collar[me] && !num && t > 50) num = t;
+			if (end) { Res("7 the third punch sends it flying", num > 0 && seen > 10, String.Format("%d blows, %d damage, let go at tic %d, fastest %.1f", blows, blowSum, num, seen)); EventHandler.SendNetworkEvent("rsqml_hgrip", 0); Sim(0, false); Sim(1, false); }
+			break;
+		// 8. the Ground Pound, in the open and at the holsters
+		case 20: if (begins) { Clear(); Rest(); Home(mo); hold1 = true; foe = Foe_(mo, "DoomImp", 60); watch = true; }
+			if (t == 40) { Console.Printf("FP    hands at holsters %d %d", RSQTR_Rig.Get().HoverRegion(0), RSQTR_Rig.Get().HoverRegion(1)); EventHandler.SendNetworkEvent("rsqml_pair", 0, 400); }
+			if (end) Res("8 Ground Pound in the open", blows == 1 && blowSum > 0, String.Format("%d damage", blowSum)); break;
+		case 21: if (begins) { blows = 0; blowSum = 0; }
+			{ bool ok; Vector3 v; [ok, v] = b.WornGrip(mo, 0); if (ok) hR = ToRoom(v); [ok, v] = b.WornGrip(mo, 1); if (ok) hL = ToRoom(v); }
+			if (t == 50) { Console.Printf("FP    hands at holsters %d %d", RSQTR_Rig.Get().HoverRegion(0), RSQTR_Rig.Get().HoverRegion(1)); EventHandler.SendNetworkEvent("rsqml_pair", 0, 400); }
+			if (end) Res("8 none with the hands at the holsters", blows == 0 && RSQTR_Rig.Get().HoverRegion(0) >= 0, String.Format("%d blows, regions %d %d", blows, RSQTR_Rig.Get().HoverRegion(0), RSQTR_Rig.Get().HoverRegion(1))); break;
+		// 10. the kicks (9, the switches, is last: an exit that works would end it)
+		case 22: case 23: case 24:
+			if (begins) { Clear(); Rest(); Home(mo); hold1 = true; Take(mo, "VDVR_Pistol"); foe = Foe_(mo, "DoomImp", 60); watch = true; seen = 0; high = 0; num = 0; }
+			
+			if (stage == 23 && t == 38) mo.SetOrigin(mo.pos + (0, 0, 24), false);
+			if (t == 40) btn |= BT_ZOOM;
+			if (b.kiKind != 0) { num = max(num, b.kiKind); Vector3 o = b.leg[0].end - b.hipAt[0]; seen = max(seen, o.xy.Length() / b.frCm); high = max(high, 100 + (b.leg[0].end.z - b.hipAt[0].z) / b.frCm); }
+			if (end) Res(stage == 22 ? "10 the straight kick" : stage == 23 ? "10 the air kick" : "10 the slide", blows > 0 && seen > 50 && num == (stage == 22 ? 1 : stage == 23 ? 2 : 4), String.Format("kind %d, %d blows, %d damage, his foot %.0f cm out", num, blows, blowSum, seen));
+			break;
+		// 11. the signs. First, which way the hand has to be for the finger: tried one after another
+		case 25: if (begins) { Clear(); Rest(); hold1 = false; Home(mo); Bare(mo); foe = Foe_(mo, "ZombieMan", 220, 0, 60); found = false; } break;
+		case 26:
+			if (!found)
+			{
+				int k = (t - 1) / 10; pL = k % 2 == 0 ? 100 : 125; yL = ((k / 2) % 4) * 90 - 180; rL = ((k / 8) % 5) * 45 - 90; hL = (-0.10, 1.48, -0.42); gL = 1;
+				if (b.geSign[1] == 8) { found = true; signP = pL; signY = yL; signR = rL; num = t; Console.Printf("FP    the finger at pitch %.0f turn %.0f roll %.0f (tic %d)", pL, yL, rL, t); }
+			}
+			else if (t == num + 30)
+			{
+				let h = b.parts[RSQAV_Handler.P_HAND_L]; Res("11 the finger, by hand", b.geSign[1] == 8, String.Format("hand picture %d, shown %d", h ? h.frame : -1, h && !h.bInvisible && !h.bOnlyVisibleInMirrors));
+				Res("11 it makes him angry", foe && foe.bAlwaysFast && foe.MissileChanceMult < 0.1, foe ? String.Format("fast %d, shoots %.3f", foe.bAlwaysFast, foe.MissileChanceMult) : "gone");
+			}
+			if (end && !found) Res("11 the finger, by hand", false, "no way of holding the hand gave it");
+			break;
+		case 27: if (begins) { Clear(); Rest(); foe = Foe_(mo, "ZombieMan", 220, 0, 60); } if (t == 40) EventHandler.SendNetworkEvent("rsqav_taunt");
+			if (t == 58) Res("11 the finger, by the button", b.geSign[1] == 8 && foe && foe.bAlwaysFast, String.Format("sign %d", b.geSign[1])); break;
+		case 28: if (begins) { Clear(); Rest(); num = 0; } hL = (-0.12, 1.35, -0.58); pL = 57; gL = 1; tL = t > 8; num = max(num, b.geSign[1]); if (end) Res("11 thumbs up", b.geSign[1] == 9, String.Format("sign %d", b.geSign[1])); break;
+		case 29: if (begins) { Rest(); num = 0; } hL = (-0.10, 1.35, -0.55); pL = 57; gL = 1; tL = t > 40; if (b.geSign[1] == 10) num = 10; if (end) Res("11 the finger gun", num == 10, String.Format("sign %d", num)); break;
+		// 12. the arms
+		case 30: if (begins) { Rest(); mo.GiveInventory("Berserk", 1); Take(mo, "VDVR_Pistol"); } Arms(); if (end) { Take(mo, "VDVR_Pistol"); Res("12 berserk veins", b.lkArm[1] == 2 && b.lkArm[3] == 2, Looks(b)); } break;
+		case 31: Arms(); keep = true; mo.health = 20; p.health = 20; if (end) Res("12 near death", b.lkArm[1] == 4 && b.lkArm[3] == 4, Looks(b)); break;
+		case 32: Arms(); mo.health = 8; p.health = 8; if (end) { Res("12 almost dead", b.lkArm[1] == 5 && b.lkArm[3] == 5, Looks(b)); keep = false; mo.TakeInventory("PowerStrength", 1); } break;
+		case 33: if (begins) mo.GiveInventory("PowerInvulnerable", 1); Arms(); if (end) { Res("12 gold", b.lkGold && b.lkArm[1] == 12, Looks(b)); mo.TakeInventory("PowerInvulnerable", 1); } break;
+		case 34: Arms(); if (end) Res("12 and back to himself", b.lkArm[1] == 0 && b.lkArm[3] == 0 && !b.lkGold, Looks(b)); break;
+		// 13. the holsters: each hand's gun away and back; and the pistol with the saw out
+		case 35: if (begins) { Rest(); Home(mo); let vg = VDVR_Game(EventHandler.Find("VDVR_Game")); vg.WantOff(mo, 'VDVR_ShotgunTwin'); }
+			if (t == 45) Console.Printf("FP    both hands: %s, %s", Held(0), Held(1)); if (t > 45) Reach(b, mo, 0, 0, 45);
+			if (end) Res("13 the pistol put away", Held(0) != "VDVR_Pistol" && Hung("VDVR_Pistol"), String.Format("%s, %s", Held(0), Held(1))); break;
+		case 36: if (begins) before = Held(0) != "VDVR_Pistol"; if (t > 20) Reach(b, mo, 0, 0, 20); if (end) Res("13 the pistol taken back", before && Held(0) == "VDVR_Pistol", String.Format("%s, %s", Held(0), Held(1))); break;
+		case 37: if (begins) Rest(); if (t > 20) Reach(b, mo, 1, 1, 20); if (end) Res("13 the other hand's shotgun put away", Held(1) != "VDVR_ShotgunTwin" && Hung("VDVR_Shotgun"), String.Format("%s, %s", Held(0), Held(1))); break;
+		case 38: if (begins) { Rest(); before = Held(1) != "VDVR_ShotgunTwin"; } if (t > 20) Reach(b, mo, 1, 1, 20); if (end) Res("13 and taken back", before && Held(1) == "VDVR_ShotgunTwin", String.Format("%s, %s", Held(0), Held(1))); break;
+		case 39: if (begins) { Rest(); EventHandler.SendNetworkEvent("ssq-draw"); } if (end) Res("13 the saw comes out in place of the other gun", Held(1) == "SSQ_ShieldSaw", Held(1)); break;
+		case 40: if (begins) EventHandler.SendNetworkEvent("ssq-draw"); if (end) Res("13 and that gun comes back after it", Held(1) == "VDVR_ShotgunTwin", Held(1)); break;
+		// 9. the door, and last of all the exit
+		case 41: if (begins) { Rest(); Clear(); mo.SetOrigin((192, 1762, 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0); Take(mo, "VDVR_Fist"); Bare(mo); let dr = level.lines[47].backsector; before = dr ? int(dr.ceilingplane.ZatPoint((192, 1800))) : 0; }
+			if (t > 30) { int k = t - 30; SimAt(mo, 0, k < 14 ? 10.0 : k < 24 ? 10.0 + (k - 13) * 5.0 : 10.0, 0, mo.floorz + 38); }
+			if (end) { int z = int(level.lines[47].backsector.ceilingplane.ZatPoint((192, 1800))); Res("9 a punch opens a door", z > before, String.Format("line %d, its ceiling %d then %d, special %d", 47, before, z, level.lines[47].special)); } break;
+		case 42: if (begins) { mo.SetOrigin((992, 1188, 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0); }
+			if (t > 20) { int k = t - 20; SimAt(mo, 0, k < 14 ? 6.0 : k < 24 ? 6.0 + (k - 13) * 5.0 : 6.0, 0, mo.floorz + 38); }
+			if (end) Res("9 a punch leaves the exit alone", true, String.Format("still here, exit switch special %d", level.lines[162].special)); break;
+		case 43: if (begins) Rest(); break;
+		default: Console.Printf("FP DONE %d work, %d do not, t%d", nOk, nBad, level.maptime); done = true; Rest(); Hands(); go.SetInt(0); return;
+		}
+		if (btn) p.cmd.buttons |= btn;
+		Hands();
+		if (end) { stage++; t = 0; }
+	}
+	void Arms() { hL = (-0.16, 1.32, -0.42); hR = (0.16, 1.32, -0.42); pL = 50; pR = 50; }
+	String Looks(RSQAV_Handler b)
+	{
+		let u = b.parts[RSQAV_Handler.P_FARM_R]; let o = b.parts[RSQAV_Handler.P_FARM_L];
+		return String.Format("arms %d %d %d %d, the pictures they wear %d %d", b.lkArm[0], b.lkArm[1], b.lkArm[2], b.lkArm[3], u ? u.worn : -1, o ? o.worn : -1);
+	}
+	bool Hung(String gun)
+	{
+		let g = RSQTR_Rig.Get(); let mo = players[consoleplayer].mo;
+		for (int r = 0; r < 8; r++) if (g.Content(mo, r) == gun) return true;
+		return false;
+	}
+	// a hand to a holster (0 the gun hand's thigh, 1 the other's), there by 25 tics, a grip of 9, and away
+	void Reach(RSQAV_Handler b, PlayerPawn mo, int h, int m, int from)
+	{
+		int k = t - from; bool ok; Vector3 v; [ok, v] = b.WornGrip(mo, m);
+		if (k < 42 && ok) { if (h) hL = ToRoom(v); else hR = ToRoom(v); }
+		if (k >= 42) { if (h) hL = (-0.28, 1.15, -0.42); else hR = (0.28, 1.15, -0.42); }
+		if (h) gL = k >= 28 && k < 38; else gR = k >= 28 && k < 38;
+		if (k == 27) Console.Printf("FP    the %s hand is at place %d (holster there %d)", h ? "other" : "gun", RSQTR_Rig.Get().HoverRegion(h), ok);
+	}
+}

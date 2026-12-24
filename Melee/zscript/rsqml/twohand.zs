@@ -176,6 +176,7 @@ class RSQML_TwoHand : StaticEventHandler
 	{
 		NadeTick();
 		DropTick();
+		HolsterTick();
 		if (level.maptime % ASK_EVERY) return;
 		let own = RSQML_GCopy.Get();
 		if (!own) return;
@@ -233,6 +234,15 @@ class RSQML_TwoHand : StaticEventHandler
 		Service s;
 		while (s = it.Next()) for (int h = 0; h < 2; h++) if (s.GetInt("rig.region", "", h, 0, pmo) >= 0) return true;
 		return false;
+	}
+
+	// NOR A SHOVE OUT OF ONE (2026-12-24, the one launch: both hands brought up from the thighs at once were a Clear Out, 15 damage to what stood there): when a hand was last at a holster
+	const DRAW_QUIET = 14;       // this long after it, both hands coming forward are a draw
+	int holsterTic[MAXPLAYERS];
+	void HolsterTick()
+	{
+		if (level.maptime % 3) return;
+		for (int pn = 0; pn < MAXPLAYERS; pn++) if (playeringame[pn] && players[pn].mo && AtHolster(players[pn].mo)) holsterTic[pn] = level.maptime;
 	}
 
 	void Pound(PlayerPawn pmo, double mps)
@@ -367,6 +377,12 @@ class RSQML_TwoHand : StaticEventHandler
 	void ClearOut(PlayerPawn pmo, double mps)
 	{
 		// hands free or full (owner 2026-12-16 09:28: "if we do it for one we do it for another"): no BothFists here any more
+		int pnum = pmo.PlayerNumber();
+		if (pnum >= 0 && holsterTic[pnum] > 0 && level.maptime >= holsterTic[pnum] && level.maptime - holsterTic[pnum] <= DRAW_QUIET)
+		{
+			if (RSQML.Debug() > 0) Console.Printf("RSQML clear out: not straight out of a holster");
+			return;
+		}
 		Weapon g;
 		int lv;
 		[g, lv] = Best(pmo, "ClearOut", "rsqml_clearout");
