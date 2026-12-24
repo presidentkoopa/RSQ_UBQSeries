@@ -3,8 +3,7 @@
 //
 // WHEN HE GOES DOWN, both your controllers knock PULSE_DOWN times, PULSE_GAP tics apart: you know it with your back
 // to him. A gun buzzes its own hand once a shot; three slow knocks in both hands is nothing a gun does.
-// "OR CALLS A TARGET" IS NOT IN: he does not call targets yet (work order C4, his barks, is not built). When he does,
-// it is one call of PulseAsk(1).
+// WHEN HE CALLS A TARGET (call.zs) the controller on the side it comes from knocks twice.
 //
 // HOW A SCRIPT BUZZES A CONTROLLER ON THE STOCK ENGINE. It has no vibrate call for script. The engine buzzes the firing
 // hand itself in a player's line attack, off the damage number alone and before it traces anything: 150 ms at 0.8
@@ -49,14 +48,16 @@ extend class RSQCO_Marine
 
 	int plLeft;                     // knocks still to send
 	int plNext;                     // the next no sooner than this tic
+	int plSide;                     // 0 both controllers, 1 the main hand's, 2 the other's
 	int nPulse;
 	transient CVar cvPulse;
 
-	void PulseAsk(int count)
+	void PulseAsk(int count, int side = 0)
 	{
 		if (cvPulse == null) cvPulse = CVar.FindCVar("rsqco_pulse");
 		if (cvPulse != null && !cvPulse.GetBool()) return;
 		if (leader == null || !RSQCO_Hands.InVR(leader)) return;
+		if (plLeft <= 0 || side == 0) plSide = side;            // (his going down is heard over a call)
 		plLeft = max(plLeft, count);
 	}
 
@@ -67,11 +68,11 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (now < plNext) return;
 		if (leader == null || leader.health <= 0 || !RSQCO_Hands.InVR(leader)) { plLeft = 0; return; }
-		leader.LineAttack(leader.angle, 0.1, 0, 1, 'None', "RSQCO_NullPuff", LAF_NOINTERACT);
-		leader.LineAttack(leader.angle, 0.1, 0, 1, 'None', "RSQCO_NullPuff", LAF_NOINTERACT | LAF_ISOFFHAND);
+		if (plSide != 2) leader.LineAttack(leader.angle, 0.1, 0, 1, 'None', "RSQCO_NullPuff", LAF_NOINTERACT);
+		if (plSide != 1) leader.LineAttack(leader.angle, 0.1, 0, 1, 'None', "RSQCO_NullPuff", LAF_NOINTERACT | LAF_ISOFFHAND);
 		plLeft--;
 		plNext = now + PULSE_GAP;
 		nPulse++;
-		Say(String.Format("PULSE both controllers, %d to come", plLeft));
+		Say(String.Format("PULSE %s, %d to come", plSide == 0 ? "both controllers" : plSide == 1 ? "the main hand's controller" : "the off hand's controller", plLeft));
 	}
 }

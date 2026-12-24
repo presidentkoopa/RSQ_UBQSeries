@@ -333,6 +333,7 @@ class RSQCO_Marine : Actor
 		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
 		if (!bDestroyed && !isFrozen() && !HookKickTick() && !HookTick()) { Think(); Heft(); Launch(); }
 		Super.Tick();
+		if (!bDestroyed) CallTick();    // (call.zs)
 		if (!bDestroyed) PulseTick();   // (pulse.zs)
 		if (!bDestroyed) Wear();
 	}
