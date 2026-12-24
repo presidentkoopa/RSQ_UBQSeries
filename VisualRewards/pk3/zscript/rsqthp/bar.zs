@@ -324,7 +324,9 @@ class RSQTHP_Bar : Actor
 
 		double a = 1.0;
 		int style = STYLE_Normal;
-		if (h.stealth) { a = who.Alpha; style = who.GetRenderStyle(); }
+		// (not for an actor another mod asked a bar for, handler.zs AskBar: RSQ Companion's marine is drawn by the pieces hung on
+		// him and has himself the style that draws nothing, so his bar was made and never seen: the pictures of 2026-12-24 07:25)
+		if (h.stealth && (who.bIsMonster || who.player)) { a = who.Alpha; style = who.GetRenderStyle(); }
 		if (low && (level.maptime % 50) >= 25)
 		{
 			a *= 0.6;
