@@ -1621,7 +1621,7 @@ class RSQCO_Marine : Actor
 		if (mate == 0) GadgetTick();                                           // his spring mine, with RSQ Gadgets loaded (gadget.zs)
 		if (mate == 0) NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
-		if (GuardTick()) { lastPos = pos; return; }                   // a claw blocked, a heavy hit, a kick or a run of blows he is in, what is behind him (moves2.zs)
+		if (hlAt == null && GuardTick()) { lastPos = pos; return; }                   // a claw blocked, a heavy hit, a kick or a run of blows he is in, what is behind him (moves2.zs)
 		// ...then his shield's shove, a thing thrown to you, an uppercut, his blade, his kicks and runs, his fist, his whip, his disc: in the order
 		// they are worth just now (brain.zs BnMoves), or as they were written, with his brain off. In each he stands
 		if (BnMoves()) { lastPos = pos; return; }

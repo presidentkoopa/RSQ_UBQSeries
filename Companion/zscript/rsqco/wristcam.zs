@@ -48,18 +48,21 @@ class RSQCO_WristCam : EventHandler
 {
 	const FOV = 105.0;              // across the pane
 	const WC_NEAR = 30.0;           // map units from your eye to it: an arm's length and a little (88 cm)
-	const WC_LOOK = 32.0;           // degrees from the middle of your view
-	const WC_FACE = 0.55;           // how squarely the pane faces your eye, 0 to 1, for it to come on
-	const WC_KEEP = 0.35;           // ...and to stay
-	const WC_HOLD = 6;              // tics of looking before it does
-	const WC_BACK = 9.0;            // cm from the controller back along the arm
-	const WC_UP = 4.5;              // ...and up off the wrist
+	// WHEN YOU LOOK AT YOUR WRIST is RSQ Gun Cards' own rule and its own four numbers (gestcopy.zs, 2026-11-27, the owner: "i want them to be
+	// fuckin reliable"): the BACK of the wrist under 80 degrees off your eyes, and the wrist under 50 degrees from where your head points; 88 and 65 to stay
+	const WC_FACE = 80.0;
+	const WC_FACE_KEEP = 88.0;
+	const WC_LOOK = 50.0;
+	const WC_LOOK_KEEP = 65.0;
+	const WC_HOLD = 3;              // tics of looking before it is there
+	const WC_BACK = 15.5;           // cm from the controller back along the arm: up the arm from Gun Cards' card, which lies on the wrist from 1 cm before it to 9 behind
+	const WC_UP = 4.5;              // ...and off the back of the arm
 	const WC_WIDE = 9.0;            // cm across. The box is 14.9 of its own units
 
 	RSQCO_WristScreen box;
 	RSQCO_HelmetEye eye;
 	int held, away;
-	bool lit, corner;
+	bool lit, corner, over;         // over: turned round along the arm, so that it reads upright
 	double pa, pp, pr;
 	bool hasPrev;
 	int nLook;
@@ -119,7 +122,8 @@ class RSQCO_WristCam : EventHandler
 		Vector3 hx = RSQCO_M.AxX(a, p), hy = RSQCO_M.AxY(a, p, r), hz = RSQCO_M.AxZ(a, p, r);
 		CVar sch = CVar.FindCVar("vr_control_scheme");
 		double left = (sch != null && sch.GetInt() >= 10) ? -1.0 : 1.0;     // (left handed: the other hand is the right one)
-		Vector3 offs = (hz * WC_UP - hx * WC_BACK) * cm;                     // visual space
+		Vector3 back = hy * left;                                           // the back of the hand: a left hand's left side
+		Vector3 offs = (back * WC_UP - hx * WC_BACK) * cm;                  // visual space
 		Vector3 at = pmo.OffhandPos + (offs.x, offs.y, offs.z / ps);
 		Vector3 you = (pmo.pos.xy, pmo.player.viewz);
 		Vector3 toYou = you - at;
@@ -127,8 +131,9 @@ class RSQCO_WristCam : EventHandler
 		if (far < 1.0) { Off(); return; }
 		toYou /= far;
 		Vector3 view = (cos(pmo.angle) * cos(pmo.pitch), sin(pmo.angle) * cos(pmo.pitch), -sin(pmo.pitch));
-		double face = hz dot toYou;
-		bool looks = far < WC_NEAR && -(view dot toYou) > cos(WC_LOOK) && face > (box != null ? WC_KEEP : WC_FACE);
+		double face = acos(clamp(back dot toYou, -1.0, 1.0)), gaze = acos(clamp(-(view dot toYou), -1.0, 1.0));
+		bool up = box != null;
+		bool looks = far < WC_NEAR && face < (up ? WC_FACE_KEEP : WC_FACE) && gaze < (up ? WC_LOOK_KEEP : WC_LOOK);
 		held = looks ? min(held + 1, WC_HOLD + 4) : max(held - 2, 0);
 		if (box == null && held < WC_HOLD) return;
 		if (box != null && held == 0) { Off(); return; }
@@ -141,8 +146,11 @@ class RSQCO_WristCam : EventHandler
 			m.Say("WRIST you look at what he sees");
 		}
 		SetEye(m);
-		// the pane is the model's +X, the picture's right its +Y. As a watch: its face up off the wrist, its top away from you, its right along the arm
-		Vector3 bx = hz, by = hx * left;
+		// the pane is the model's +X, the picture's right its +Y. As a watch: its face off the back of the arm, its right along the arm, the way that has its
+		// top up as you see it
+		Vector3 bx = back, by = over ? -hx : hx, bz = bx cross by;
+		Vector3 eyeUp = (cos(pmo.angle) * sin(pmo.pitch), sin(pmo.angle) * sin(pmo.pitch), cos(pmo.pitch));
+		if ((bz dot eyeUp) < -0.2) { over = !over; by = -by; hasPrev = false; }
 		double ba, bp, br;
 		[ba, bp, br] = RSQCO_M.AxesToEuler(bx, by, hasPrev, pa, pp, pr);
 		pa = ba; pp = bp; pr = br; hasPrev = true;

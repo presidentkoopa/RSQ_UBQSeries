@@ -104,8 +104,8 @@ class RSQCN_Next : EventHandler
 
 	void Lock(RSQCO_Marine m, PlayerPawn p, int k)
 	{
-		if (k == 2) { Put(m, 0, -500, 90); a1 = Make("DoomImp", 0, -455, m, 300); m.hlNext = 0; m.nHold = 0; }
-		if (k > 2 && k < 200 && a1 && m.nHold == 0) { m.hlNext = 0; if (m.Distance2D(a1) > 60.0) a1.SetOrigin((m.pos.xy + (cos(m.angle), sin(m.angle)) * 44.0, 0), true); }
+		if (k == 30) { Put(m, 20, -510, 90); a1 = Make("DoomImp", 20, -462, m, 300); m.hlNext = 0; m.nHold = 0; }
+		if (k > 30 && k < 200 && a1 && m.nHold == 0) { m.hlNext = 0; if (m.Distance2D(a1) > 60.0) a1.SetOrigin((m.pos.xy + (cos(m.angle), sin(m.angle)) * 44.0, 0), true); }
 		if (k % 35 == 0) Console.Printf("NEXT 3 tic %d: held %d, his arm %d, imp %s %d health, %.0f from him", k, m.nHold, m.hlAt != null, a1 ? "there" : "gone", a1 ? a1.health : 0, a1 ? a1.Distance2D(m) : 0);
 		if (m.hlAt != null) step++;
 		if (k == 260) { Told(m.nHold > 0 && step > 30, String.Format("he took it by the neck %d times and held it %d tics", m.nHold, step)); }
@@ -137,7 +137,7 @@ class RSQCN_Next : EventHandler
 
 	void Salute(RSQCO_Marine m, int k)
 	{
-		if (k == 2) { level.total_monsters = max(level.total_monsters, 1); level.killed_monsters = level.total_monsters; m.slDone = false; m.nSalute = 0; m.fvPeak = 0; m.fvNext = 99999; }
+		if (k == 2) { level.total_monsters = max(level.total_monsters, 1); level.killed_monsters = level.total_monsters; m.slDone = false; m.nSalute = 0; m.fvPeak = 0; m.fvQuiet = 60; Put(m, 0, -545, 270); m.fvNext = 99999; }
 		if (k == 200) { m.fvNext = 0; Told(m.nSalute == 1, "he salutes when the map is clear"); }
 	}
 
@@ -236,9 +236,9 @@ class RSQCN_Next : EventHandler
 		}
 		if (k == 560) { Actor im = Make("DoomImp", 0, 0, p, 5000); if (h.mates.Size() > 0 && im) { im.freezetics = 9999; h.mates[0].GoDown(im); } }
 		if (k == 600 && h.mates.Size() > 0 && h.mates[0]) { bool was = h.mates[0].isDown; h.mates[0].orderTic = 0; h.mates[0].Used(p); Told(was && !h.mates[0].isDown, "one goes DOWN and your hand gets him up"); Clear(); }
-		if (k == 640) { Calm(m); m.Order(RSQCO_Marine.O_STAY, m.pos); }
-		if (k == 680) { bool ok = m.staying; for (int i = 0; i < h.mates.Size(); i++) if (!h.mates[i] || !h.mates[i].staying) ok = false; Told(ok, "told to stay, all three do"); m.Order(RSQCO_Marine.O_COME, m.pos); Set("rsqco_squad", 1); }
-		if (k == 760) Told(h.mates.Size() == 0 && Rip() != null, "back to Rip alone");
+		if (k == 640) { Calm(m); Put(m, 0, -500, 270); for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i]) { Put(h.mates[i], i == 0 ? -45 : 45, -500, 270); h.mates[i].body.snap = true; h.mates[i].orderTic = 0; } m.body.snap = true; m.Order(RSQCO_Marine.O_STAY, m.pos); }
+		if (k == 720) { bool ok = m.staying; for (int i = 0; i < h.mates.Size(); i++) if (!h.mates[i] || !h.mates[i].staying) ok = false; Told(ok, "told to stay, all three do"); m.Order(RSQCO_Marine.O_COME, m.pos); Set("rsqco_squad", 1); }
+		if (k == 800) Told(h.mates.Size() == 0 && Rip() != null, "back to Rip alone");
 	}
 
 	// ------------------------------------------------------------------------------------------------ real maps
@@ -247,7 +247,7 @@ class RSQCN_Next : EventHandler
 	void Maps(RSQCO_Marine m, PlayerPawn p, int k)
 	{
 		if (scene == 12) { if (m) Lost(m, p, k); return; }
-		if (scene == 20 && k == 3) { Go("RSQAR00"); return; }
+		if (scene == 20 && k == 3) { Go("RSQAR05"); return; }
 		// 21: in the room, he is told to stay, and you leave
 		if (scene == 21 && m)
 		{
@@ -258,8 +258,8 @@ class RSQCN_Next : EventHandler
 		// 22: the next map, he is not there; back to the room
 		if (scene == 22)
 		{
-			if (k == 100) Told(m == null && !(level.MapName ~== "RSQAR00"), String.Format("%s: he is not here", level.MapName));
-			if (k == 130) Go(OutCold() ? "RSQAR01" : "RSQAR02");
+			if (k == 100) Told(m == null && !(level.MapName ~== "RSQAR05"), String.Format("%s: he is not here", level.MapName));
+			if (k == 130) Go("RSQAR05");
 		}
 		// 23: he is on a couch
 		if (scene == 23 && m)
@@ -291,10 +291,10 @@ class RSQCN_Next : EventHandler
 			if (m.mmSecret[tries] != sec) continue;
 			Line l = level.Lines[m.mmLine[tries]];
 			double len = l.delta.Length();
-			if (len < 1.0) continue;
+			if (len < 1.0 || (sec == 0 && RSQCO_Lines.Lock(l) > 0)) continue;
 			Vector2 n = (l.delta.y, -l.delta.x) / len;
 			if (sec == 1 && l.frontsector && l.frontsector.isSecret()) n = -n;
-			Vector2 q = l.v1.p + l.delta * 0.5 + n * 180.0;
+			Vector2 q = l.v1.p + l.delta * 0.5 + n * 150.0;
 			if (!level.IsPointInLevel((q, RSQCO_Marine.FloorAt(q) + 1.0))) continue;
 			Vector3 old = p.pos;
 			p.SetOrigin((q, RSQCO_Marine.FloorAt(q)), false);

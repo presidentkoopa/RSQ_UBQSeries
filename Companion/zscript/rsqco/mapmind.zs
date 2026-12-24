@@ -53,18 +53,18 @@ extend class RSQCO_Marine
 			Sector s = level.Sectors[i];
 			if (!s.isSecret()) continue;
 			// its way in: a line of it with an open sector that is no secret on the other side, or the door before it
-			int best = -1; double wide = 0;
-			for (int k = 0; k < s.Lines.Size(); k++)
+			// (every way in, not the widest only: he is shown to the one he can walk to. Launch next1: the widest of MAP03's could not be stood before)
+			int ways = 0;
+			for (int k = 0; k < s.Lines.Size() && ways < 6; k++)
 			{
 				Line l = s.Lines[k];
 				if (l == null || l.frontsector == null || l.backsector == null || l.frontsector == l.backsector) continue;
 				Sector o = l.frontsector == s ? l.backsector : l.frontsector;
 				if (o.isSecret()) continue;
-				double w = l.delta.Length();
-				if (w > wide) { wide = w; best = l.Index(); }
+				if (l.delta.Length() < 24.0) continue;
+				mmLine.Push(l.Index()); mmSec.Push(i); mmTold.Push(0); mmSecret.Push(1);
+				ways++;
 			}
-			if (best < 0) continue;
-			mmLine.Push(best); mmSec.Push(i); mmTold.Push(0); mmSecret.Push(1);
 		}
 		Say(String.Format("MAPMIND %d doors shut, %d secrets", doors, mmLine.Size() - doors));
 	}
@@ -140,7 +140,7 @@ extend class RSQCO_Marine
 			bool wall = MmSecretsOn() && random[RSQCO_Idle](0, 3) == 0;
 			if (!(wall && MmPick(1)) && !MmPick(0) && !(MmSecretsOn() && MmPick(1))) { mmNext = now + 350; return false; }
 			mmStage = 1; mmTic = now; mmRun = now; mmStuck = 0;
-			mmTold[mmIx]++;
+			for (int i = 0; i < mmLine.Size(); i++) if (mmSec[i] == mmSec[mmIx] && mmSecret[i] == mmSecret[mmIx]) mmTold[i]++;      // (one secret, however many ways in)
 			nMapMind++;
 			Say(String.Format("MAPMIND he shows you %s, line %d", mmSecret[mmIx] != 0 ? "a wall" : "a door", mmLine[mmIx]));
 		}

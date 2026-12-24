@@ -10,7 +10,7 @@
 extend class RSQCO_Marine
 {
 	enum EDirector { DR_BUILD, DR_PEAK, DR_RELAX }
-	const DR_HIGH = 70.0;
+	const DR_HIGH = 50.0;           // (70 at first. Launch next1: four Hell Knights, a Baron and five imps on you and you unhurt came to 51)
 	const DR_LOW = 25.0;
 	const DR_EASY = 3150;
 	const DR_REST = 1225;
