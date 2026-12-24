@@ -38,6 +38,8 @@ OptionMenu "RSQCO_Options"
 	Option "He Fights", "rsqco_fight", "OnOff"
 	// tip: A thin line of light from his gun to what he is aiming at, so you always know what he is about to shoot.
 	Option "His Laser", "rsqco_laser", "OnOff"
+	// tip: With a weapon pack that has his guns: every attachment you carry is on his gun too, where it fits, and counts in his shots: a tighter spread, less jump, a quiet muzzle.
+	Option "His Attachments", "rsqco_fits", "OnOff"
 	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
 	Option "His Hook", "rsqco_hook", "OnOff"
 	// tip: With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.
