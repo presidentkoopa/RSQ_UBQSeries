@@ -47,15 +47,56 @@ class RSQAS_ToyHands play
 	double ang[2], pit[2], rol[2], lastAngle;        // as an actor's: the way he points, and down is plus
 	bool on[32];                // which hand is on which thing already
 	bool wanted[2];             // its grip was asked for last tic
+	// CROSS-2, TABLE-3, TABLE-4, TABLE-X1 (code read 2026-12-24): A HAND HELD STILL IS NOT A SWING. A menu, a load, a turn and the engine's stand-in for the hands
+	// all moved it from one tic to the next: for a tic or two after them a hand has no speed
+	int seen, held, calm;       // the last tic looked at (gametic: it runs on in a menu); how long the stand-in has been there; tics for which a hand has no speed
+	bool stand, turned;         // this tic: both hands are the engine's stand-in; he snap-turned
+	Vector2 bodyWas, step1, step2;
+
+	// once a tic, by whichever comes first: Read below, or the route map and the memory card, which feel a hand for themselves
+	void Pulse(PlayerPawn who)
+	{
+		if (gametic == seen) return;
+		if (calm > 0) calm--;
+		if (gametic != seen + 1) calm = 3;                                      // (a menu or a load came between)
+		seen = gametic;
+		stand = false;
+		if (who.OverrideAttackPosDir && who.AttackPos != who.OffhandPos) held = 0;
+		else if (vr && held < 5) { held++; calm = 3; stand = true; }            // (both hands in his middle, hw_vrmodes.cpp 437. Not for ever: with no headset they may always be so)
+		turned = abs(Actor.DeltaAngle(lastAngle, who.angle)) > 6;               // (a snap turn moves the hands without a swing)
+		lastAngle = who.angle;
+		if (turned) calm = max(calm, 2);                                        // (the hands may come a tic after the angle)
+		step2 = step1; step1 = who.pos.xy - bodyWas; bodyWas = who.pos.xy;
+		if (step1.Length() > 40) step1 = (0, 0);
+	}
+	// PC hangs a hand on the eye as last drawn, part of a step behind his feet (gl_openvr.cpp 1282): that much of its speed along his own way is not the hand's
+	Vector3 Steady(Vector3 g)
+	{
+		Vector2 b = step1.Length() > step2.Length() ? step1 : step2;
+		double l = b.Length();
+		if (!vr || l < 0.5) return g;
+		Vector2 u = b / l;
+		double take = clamp(g.x * u.x + g.y * u.y, -0.25 * l, 0.25 * l);
+		return (g.x - u.x * take, g.y - u.y * take, g.z);
+	}
+	// for the route map and the memory card (handboard.zs, memcard.zs Feel); null where the toys are not at work
+	static RSQAS_ToyHands Now()
+	{
+		let ty = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));
+		let hd = ty ? ty.hands : null;
+		if (!hd || !hd.mo) return null;
+		hd.Pulse(hd.mo);
+		return hd;
+	}
 
 	void Read(PlayerPawn who)
 	{
 		mo = who;
-		vr = mo.OverrideAttackPosDir;
+		Pulse(mo);
 		// (what was asked for is given back, or a grip would stay taken from his guns where nothing else gives it back: the route map only does while it hangs there)
 		for (int i = 0; i < 2; i++) if (wanted[i]) { wanted[i] = false; RSQAS_Grips.Ready(i, false); }
-		bool turned = abs(Actor.DeltaAngle(lastAngle, mo.angle)) > 6;           // (a snap turn moves the hands without a swing)
-		lastAngle = mo.angle;
+		if (stand) { for (int i = 0; i < 2; i++) { going[i] = (0, 0, 0); press[i] = false; } return; }
+		vr = mo.OverrideAttackPosDir;
 		for (int i = 0; i < 2; i++)
 		{
 			if (!vr && i == 1) { good[i] = false; grip[i] = false; press[i] = false; continue; }
@@ -65,9 +106,10 @@ class RSQAS_ToyHands play
 			way[i] = (cos(ang[i]) * cos(pit[i]), sin(ang[i]) * cos(pit[i]), -sin(pit[i]));
 			palm[i] = at + way[i] * (vr ? 1.5 : 30);
 			Vector3 rel = palm[i] - mo.pos;
-			if (!good[i]) { rel1[i] = rel; rel2[i] = rel; }
+			if (!good[i] || calm > 0) { rel1[i] = rel; rel2[i] = rel; }
 			going[i] = turned ? (0, 0, 0) : (rel - rel2[i]) * 0.5;                 // over two tics: a slow frame gives one of them nothing
 			if (going[i].Length() > 14) going[i] = (0, 0, 0);                    // tracking lost
+			going[i] = Steady(going[i]);
 			rel2[i] = rel1[i]; rel1[i] = rel;
 			good[i] = true;
 			grip[i] = vr ? RSQAS_Grips.Down(i) : (mo.player.cmd.buttons & BT_USE) != 0;

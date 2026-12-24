@@ -93,8 +93,10 @@ class RSQAS_HandBoard play
 	{
 		int t = level.maptime;
 		Vector3 rel = where - feet;
-		bool fresh = felt[i] == t - 1;
+		let hd = RSQAS_ToyHands.Now();                       // CROSS-2, TABLE-X1 (code read 2026-12-24): no swing out of a menu, a load, a turn or his own steps
+		bool fresh = felt[i] == t - 1 && !(hd && hd.calm > 0);
 		Vector3 v = fresh ? (rel - was2[i]) * 0.5 : (0, 0, 0);
+		if (hd) v = hd.Steady(v);
 		was2[i] = fresh ? was[i] : rel; was[i] = rel; felt[i] = t;
 		// the fingers' end, or the gun's, and the hand: whichever of them is further in
 		Vector3 tip = where + (cos(ang) * cos(pit), sin(ang) * cos(pit), -sin(pit)) * 7;
