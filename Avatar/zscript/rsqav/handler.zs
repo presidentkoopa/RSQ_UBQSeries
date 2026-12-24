@@ -74,6 +74,8 @@ class RSQAV_WristSource play
 	virtual int SignHand(PlayerInfo p) { return -1; }
 	// the first body's hand in the colours this set has it in, a picture of models/rsqav without its .png (what holds the ShieldSaw): "" as that body wears it
 	virtual String HandSkin(PlayerInfo p) { return ""; }
+	// the hands it draws on its guns and by themselves wear this picture now ("": their own). Told every tic: it keeps what it did
+	virtual void Dress(PlayerInfo p, String path, String pic) {}
 }
 
 class RSQAV_Handler : EventHandler
@@ -126,14 +128,16 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvArmFit, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
-	transient CVar cvArmLayer, cvBody;
+	transient CVar cvArmLayer, cvBody, cvFit;
+	transient int fit, fitLook;          // YOUR OUTFIT (fits.zs): its number, and for a living one the look it is
+	transient String fitPath, fitHand, fitOwn; // what a hand of the first marine's wears now, "" its own (skins.zs HandNow)
 	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow, cvDamage, cvShine;
 	transient bool cvReady;
 
 	private void FindCVars()
 	{
 		cvReady = true;
-		cvBody = CVar.FindCVar('rsqav_body');
+		cvBody = CVar.FindCVar('rsqav_body');   cvFit = CVar.FindCVar('rsqav_outfit');
 		cvEnable = CVar.FindCVar('rsqav_enable');     cvHands = CVar.FindCVar('rsqav_hands');
 		cvArms = CVar.FindCVar('rsqav_arms');         cvTorso = CVar.FindCVar('rsqav_torso');
 		cvLegs = CVar.FindCVar('rsqav_legs');         cvNet = CVar.FindCVar('rsqav_netplay');
@@ -334,6 +338,12 @@ class RSQAV_Handler : EventHandler
 	private void Look(PlayerPawn pmo)
 	{
 		armored = B(cvArmor, true) && RSQAV_Own.Armored(pmo);
+		fit = cvFit ? clamp(cvFit.GetInt(), 0, RSQAV_Fit.COUNT - 1) : 0;
+		fitLook = RSQAV_Fit.Living(fit);
+		fitOwn = "";
+		for (int k = 0; k < wristSrc.Size() && fitOwn == ""; k++) if (wristSrc[k] != null) fitOwn = wristSrc[k].HandSkin(pmo.player);
+		[fitPath, fitHand] = RSQAV_Skins.HandNow(fitOwn, lkGold ? LK_GOLD : fitLook, fit);
+		for (int k = 0; k < wristSrc.Size(); k++) if (wristSrc[k] != null) wristSrc[k].Dress(pmo.player, fitPath, fitHand);
 		lit = B(cvLit, false);
 		hurt = B(cvDamage, true) ? RSQAV_Skins.Hurt(pmo) : 0;
 		shine = B(cvShine, true);
@@ -412,7 +422,7 @@ class RSQAV_Handler : EventHandler
 		int ws = pi >= P_HOL_R ? RSQAV_Mounts.Look(body, lit, armored) : RSQAV_B.Sprite(body, pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
 		// (the enum has the right piece before the left one of every pair; the hands stay clean: they are other pictures in most packs)
-		if (pi < P_HOL_R && pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, pi <= P_HEAD ? GeLevel(2) : RSQAV_Skins.Of(1 - (pi & 1), hurt), armored, shine, false, lkGold ? LK_GOLD : 0);
+		if (pi < P_HOL_R && pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, pi <= P_HEAD ? GeLevel(2) : RSQAV_Skins.Of(1 - (pi & 1), hurt), armored, shine, false, lkGold ? LK_GOLD : fitLook, fit);
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
@@ -1221,11 +1231,11 @@ class RSQAV_Handler : EventHandler
 			}
 			if (lay && own) RSQAV_ArmNow.ByPieces(p, body, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, an.frameF, RSQAV_Own.HandFrame(pose), an.plain ? keptPic : 'None', keptFrame);
 			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame, an.frameF);
-			if (lay && !own) RSQAV_Skins.Arm(an, hw, body, GeLevel(sd), armored, shine, lkArm[role * 2 + 1]);
+			if (lay && !own) RSQAV_Skins.Arm(an, hw, body, GeLevel(sd), armored, shine, lkArm[role * 2 + 1] ? lkArm[role * 2 + 1] : fitLook, fit);
 			for (int k = 0; k < 2; k++)
 			{
 				let q = parts[k ? pFArm : pUArm];                        // (a steadied gun's arm wears its piece's picture)
-				if (q != null) RSQAV_Skins.Piece(q, body, GeLevel(sd), armored, shine, lay && own, lkArm[role * 2 + k]);
+				if (q != null) RSQAV_Skins.Piece(q, body, GeLevel(sd), armored, shine, lay && own, lkArm[role * 2 + k] ? lkArm[role * 2 + k] : fitLook, fit);
 			}
 
 			// THE HAND ON THE SHIELDSAW, where the pack has the shield baked in (tools/shield_in.py: slot 2 of its models is this body's hand): in the colours of the other one
@@ -1237,7 +1247,9 @@ class RSQAV_Handler : EventHandler
 					String sk = "";
 					for (int k = 0; k < wristSrc.Size() && sk == ""; k++) if (wristSrc[k] != null) sk = wristSrc[k].HandSkin(p);
 					if (sk == "") sk = RSQAV_Own.Skin(armored);
-					if (shOn != hw || !(shIs == sk)) { shOn = hw; shIs = sk; hw.A_ChangeModel('None', 0, "", 'None', 2, "models/rsqav/", Name(sk .. ".png")); }
+					String pa, pc; [pa, pc] = RSQAV_Skins.HandNow(sk, lkGold ? LK_GOLD : fitLook, fit);
+					if (pc == "") { pa = "models/rsqav/"; pc = sk .. ".png"; }
+					if (shOn != hw || !(shIs == pc)) { shOn = hw; shIs = pc; hw.A_ChangeModel('None', 0, "", 'None', 2, pa, Name(pc)); }
 				}
 			}
 
@@ -1268,7 +1280,7 @@ class RSQAV_Handler : EventHandler
 				if (parts[pHand] != null)
 				{
 					parts[pHand].frame = RSQAV_Own.HandFrame((gun >= 0 || srcMode > 0) ? 2 : pose > 7 && body != 0 ? 3 : pose);      // (Doomguy's own hand has no fingers)
-					if (heldPic == 'None') RSQAV_Skins.Piece(parts[pHand], body, 0, false, false, false, lkGold ? LK_GOLD : 0);
+					if (heldPic == 'None') RSQAV_Skins.Piece(parts[pHand], body, 0, false, false, false, lkGold ? LK_GOLD : fitLook, fit);
 					if (heldPic != 'None')
 					{
 						parts[pHand].sprite = Actor.GetSpriteIndex(heldPic);
@@ -1279,7 +1291,8 @@ class RSQAV_Handler : EventHandler
 							for (int k = 0; k < wristSrc.Size() && at < 0; k++) if (wristSrc[k] != null) at = wristSrc[k].SignHand(p);
 							parts[pHand].frame = at >= 0 ? at + pose - 8 : heldFrame + 3;
 						}
-						RSQAV_Skins.Piece(parts[pHand], body, 0, false, false);
+						if (fitHand != "") RSQAV_Skins.HandPiece(parts[pHand], fitPath, fitHand, lkGold ? LK_GOLD : fitLook, fit, fitOwn.IndexOf("_dg") >= 0);
+						else RSQAV_Skins.Piece(parts[pHand], body, 0, false, false);
 					}
 					bool drawn = gun >= 0 || srcMode > 0 || (lay && steady);
 					if (drawn) parts[pHand].bOnlyVisibleInMirrors = true;

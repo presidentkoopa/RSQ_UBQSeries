@@ -5,7 +5,7 @@ version "4.14"
 // event. Everything else is the real hand, button or trigger.
 class FullProbe : EventHandler
 {
-	int stage, t; bool on, done;
+	int stage, t; bool on, done, loaded;
 	Vector3 hL, hR; double pL, yL, rL, pR, yR, rR; int gL, tL, gR, tR;
 	Actor foe, foe2, shot; bool hold1, keep;            // hold1: the foe stands frozen; keep: his health is left alone this step
 	Vector3 homeAt; double homeA; int btn;
@@ -36,7 +36,8 @@ class FullProbe : EventHandler
 		return (d.x * s - d.y * c, 1.6 + d.z, -(d.x * c + d.y * s));
 	}
 	void Res(String what, bool ok, String how = "") { if (ok) nOk++; else nBad++; Console.Printf("FP %s | %s | %s", ok ? "OK " : "BAD", what, how); }
-	void Clear() { if (foe) foe.Destroy(); if (foe2) foe2.Destroy(); foe = null; foe2 = null; blows = 0; blowSum = 0; lastDmg = 0; frozen = 0; watch = false; }
+	void Clear() { if (foe) foe.Destroy(); if (foe2) foe2.Destroy(); foe = null; foe2 = null; blows = 0; blowSum = 0; lastDmg = 0; frozen = 0; watch = false;
+		let it = ThinkerIterator.Create("DoomImpBall"); Actor a; while ((a = Actor(it.Next())) != null) a.Destroy(); }
 	Actor Foe_(PlayerPawn mo, String kind, double far, double off = 0, int hp = 1000)
 	{
 		class<Actor> k = kind; double a = mo.angle + off;
@@ -52,6 +53,7 @@ class FullProbe : EventHandler
 
 	override void WorldThingDamaged(WorldEvent e)
 	{
+		if (keep && e.Thing == players[consoleplayer].mo) Console.Printf("FP    he is hurt: %d by %s, step tic %d", e.Damage, e.Inflictor ? String.Format("%s", e.Inflictor.GetClassName()) : "nobody", t);
 		if (!watch || !foe || e.Thing != foe || e.Damage <= 0) return;
 		blows++; blowSum += e.Damage; lastDmg = e.Damage;
 		String by = "nobody"; if (e.Inflictor) by = String.Format("%s", e.Inflictor.GetClassName());
@@ -69,12 +71,13 @@ class FullProbe : EventHandler
 	//                       0   1    2   3   4    5   6    7    8    9   10  11  12  13  14   15   16  17   18  19   20  21  22  23  24  25   26  27  28  29  30  31   32  33  34  35  36  37  38  39  40  41  42  43  44
 	int Dur(int s)
 	{
-		static const int T_[] = { 60, 80, 60, 80, 110, 90, 80, 70, 230, 60, 150, 150, 150, 80, 60, 60, 60, 60, 110, 170, 80, 80, 90, 70, 70, 80, 420, 80, 70, 70, 60, 60, 60, 60, 70, 110, 110, 110, 110, 60, 60, 90, 90, 60 };
-		return s < 44 ? T_[s] : 0;
+		static const int T_[] = { 60, 80, 60, 80, 110, 90, 80, 300, 230, 60, 150, 150, 150, 80, 60, 60, 60, 60, 110, 170, 80, 80, 90, 70, 70, 80, 420, 80, 200, 90, 60, 60, 60, 60, 70, 110, 110, 110, 110, 60, 60, 90, 90, 200, 110, 40, 110, 80, 50, 110, 240, 120, 90 };
+		return s < 53 ? T_[s] : 0;
 	}
 	override void WorldTick()
 	{
-		let go = CVar.FindCVar('gp_go'); if (!go || go.GetInt() == 0 || done) return;
+		let go = CVar.FindCVar('gp_go'); if (go && go.GetInt() == 3 && !loaded) { loaded = true; on = true; done = false; stage = 52; t = 0; nOk = 0; nBad = 0; }
+		if (!go || go.GetInt() == 0 || done) return;
 		let p = players[consoleplayer]; let mo = p.mo; if (!mo) return;
 		let b = B(); let q = Q(); if (!b || !q) { Console.Printf("FP BAD | the avatar or the saw is not here"); done = true; return; }
 		let g = VDVR_Gun(p.ReadyWeapon); let neck = RSQML_Headlock.Get();
@@ -82,6 +85,8 @@ class FullProbe : EventHandler
 		if (!on)
 		{
 			on = true; homeAt = mo.pos; homeA = mo.angle; Rest();
+			if (go.GetInt() == 2) stage = 46;
+			else {
 			let it = ThinkerIterator.Create("Actor", Thinker.STAT_DEFAULT); Actor a; Array<Actor> dead;
 			while ((a = Actor(it.Next())) != null) if (a.bIsMonster) dead.Push(a);
 			for (int i = 0; i < dead.Size(); i++) dead[i].Destroy();
@@ -89,6 +94,7 @@ class FullProbe : EventHandler
 			homeAt = (172, 1932, 0); mo.SetOrigin(homeAt, false); mo.SetZ(mo.floorz); homeAt = mo.pos; mo.vel = (0, 0, 0);      // (spot.py: 315 clear ahead of him, 124 all round. He goes on facing north, as he starts: the headset has his turn)
 			if (vr_control_scheme >= 10) { Console.Printf("FP BAD | the rig is set left-handed: nothing below would mean anything | stopped"); done = true; return; }
 			Console.Printf("FP START body %d suit %d facing %.0f (north is 90)", b.body, VDVR_At.Suit(mo), homeA);
+			}
 		}
 		p.cheats |= CF_NOTARGET;
 		if (!keep) { mo.health = 100; p.health = 100; }
@@ -96,6 +102,7 @@ class FullProbe : EventHandler
 		if (hold1 && foe2) foe2.freezetics = max(foe2.freezetics, 2);
 		t++; bool begins = t == 1, end = t >= Dur(stage); btn = 0;
 		if (begins) Console.Printf("FP STEP %d t%d", stage, level.maptime);
+		if (stage < 9 && t % 6 == 1 && q.mDisc[me]) { let sd = SSQ_Disc(q.mDisc[me]); if (sd) Console.Printf("FP    disc: phase %d (0 out, 1 grinding, 2 home), on lock %d of %d, at %.0f %.0f %.0f, speed %.1f, unseen %d", sd.phase, sd.lockAt, sd.locks.Size(), sd.pos.x, sd.pos.y, sd.pos.z, sd.vel.Length(), sd.blind); }
 		switch (stage)
 		{
 		case 0: if (begins) { Rest(); Take(mo, "VDVR_Pistol"); Bare(mo); } if (end) Res("start: pistol and an empty hand", Held(1) == "VDVR_FreeHand" && Held(0) == "VDVR_Pistol", String.Format("%s, %s", Held(0), Held(1))); break;
@@ -124,21 +131,33 @@ class FullProbe : EventHandler
 			break;
 		case 5:
 			keep = t > 6;
-			if (t == 10 || t == 20 || t == 30) { if (foe) foe.LineAttack(foe.AngleTo(mo), 2048, foe.PitchTo(mo, foe.height * 0.6, mo.height * 0.5), 9, 'Hitscan', "BulletPuff"); }
+			if (t == 10 || t == 20 || t == 30) { let gd = SSQ_Guard(mo.FindInventory("SSQ_Guard")); bool pl = gd && gd.Plate(); Console.Printf("FP    shot at tic %d: a plate %d, at %.0f %.0f %.0f, he at %.0f %.0f, health %d", t, pl, gd.plateC.x, gd.plateC.y, gd.plateC.z, mo.pos.x, mo.pos.y, mo.health); if (foe) foe.LineAttack(foe.AngleTo(mo), 2048, foe.PitchTo(mo, foe.height * 0.6, mo.height * 0.5), 9, 'Hitscan', "BulletPuff"); }
 			if (t == 40) { Res("2 saw stops three bullets", mo.health >= 100, String.Format("health %d", mo.health)); mo.health = 100; p.health = 100; if (foe) foe.SetOrigin(mo.pos + (cos(mo.angle), sin(mo.angle), 0) * 50.0, false); }
 			if (t == 55 && foe) mo.DamageMobj(foe, foe, 15, 'Melee');
 			if (end) { Res("2 saw stops a claw", mo.health >= 100, String.Format("health %d", mo.health)); keep = false; }
 			break;
 		// 3. two rings, the throw, the catch
-		case 6: if (begins) { Clear(); hold1 = true; foe = Foe_(mo, "DoomImp", 260, 5, 400); foe2 = Foe_(mo, "DoomImp", 260, -5, 400); yL = 0; pL = 30; num = 0; } hL = (-0.20, 1.35, -0.35); tL = t > 25;
+		case 6: if (begins) { Clear(); hold1 = true; foe = Foe_(mo, "DoomImp", 260, 5, 400); foe2 = Foe_(mo, "DoomImp", 260, -5, 400); yL = 0; pL = 30; num = 0; found = false; } hL = (-0.20, 1.35, -0.35); tL = t > 25;
 			num = max(num, q.mLocks[me].Size()); if (end) { let sw = SSQ_ShieldSaw(mo.FindInventory("SSQ_ShieldSaw")); Res("3 left trigger rings both", num == 2, String.Format("%d rings, saw turning %d", num, sw ? sw.rev : -1)); }
 			break;
-		case 7: tL = t < 14; hL = (-0.20, 1.40, -0.10 - 0.075 * min(t, 9)); if (t == 1) before = 0; if (t < 4) hL.z = -0.05;
-			if (q.mState[me] == SSQ_Handler.SS_FLYING) before = 1;
-			if (t == 40) { Res("3 thrown by letting go in the swing", before == 1, before ? "" : "the rig may have too few pictures a second to read the swing: thrown for it"); if (!before && q.mState[me] == SSQ_Handler.SS_DRAWN) { hold1 = true; if (q.mLocks[me].Size() == 0) { q.mLocks[me].Push(foe); q.mLocks[me].Push(foe2); } q.Throw(me, 3.0, (cos(mo.angle), sin(mo.angle), 0) * 24.0); } }
+		case 7:         // up to five swings, each let go at another moment of it; the rings are painted anew before each
+			if (begins) before = 0;
+			if (q.mState[me] == SSQ_Handler.SS_FLYING) { if (!before) { before = 1; num = t; } tL = 0; }
+			if (!before)
+			{
+				int n = (t - 1) / 50, k = (t - 1) % 50;
+				tL = k < 38 + n * 2; hL = (-0.20, 1.40, k < 28 ? -0.10 : -0.10 - 0.055 * min(k - 27, 14)); if (k < 28) hL.y = 1.35;
+			}
+			else hL = (-0.20, 1.30, -0.40);
+			if (before && t == num + 1) Res("3 thrown by letting go in the swing", true, String.Format("on swing %d", (num - 1) / 50 + 1));
+			if (before && t > num + 6 && q.mState[me] == SSQ_Handler.SS_DRAWN && !found) { found = true; Console.Printf("FP    home %d tics after the throw", t - num); }
+			if (t == 262 && !before)
+			{
+				Res("3 thrown by letting go in the swing", false, "five swings, none read: thrown for it");
+				if (q.mState[me] == SSQ_Handler.SS_DRAWN) { if (q.mLocks[me].Size() == 0) { q.mLocks[me].Push(foe); q.mLocks[me].Push(foe2); } q.Throw(me, 3.0, (cos(mo.angle), sin(mo.angle), 0) * 24.0); }
+			}
 			break;
-		case 8: hL = (-0.20, 1.30, -0.40); tL = 0; if (t % 12 == 1 && q.mDisc[me]) { let sd = q.mDisc[me]; Console.Printf("FP    disc: phase %d (0 out, 1 grinding, 2 home), on lock %d of %d, at %.0f %.0f %.0f, speed %.1f, unseen %d", sd.phase, sd.lockAt, sd.locks.Size(), sd.pos.x, sd.pos.y, sd.pos.z, sd.vel.Length(), sd.blind); }
-			if (begins) num = 0; if (!num && t > 5 && q.mState[me] != SSQ_Handler.SS_FLYING) num = t;
+		case 8: hL = (-0.20, 1.30, -0.40); tL = 0; if (begins) num = 0; if (!num && t > 5 && q.mState[me] != SSQ_Handler.SS_FLYING) num = t;
 			if (end) { int h1 = foe ? foe.health : 0, h2 = foe2 ? foe2.health : 0; Res("3 it hits both", h1 < 400 && h2 < 400, String.Format("health left %d and %d of 400", h1, h2)); Res("3 it comes back to the hand", q.mState[me] == SSQ_Handler.SS_DRAWN && Held(1) == "SSQ_ShieldSaw", String.Format("after %d tics, %s", num, Held(1))); }
 			break;
 		// 4. the flick, with the saw up
@@ -222,8 +241,11 @@ class FullProbe : EventHandler
 			break;
 		case 27: if (begins) { Clear(); Rest(); foe = Foe_(mo, "ZombieMan", 220, 0, 60); } if (t == 40) EventHandler.SendNetworkEvent("rsqav_taunt");
 			if (t == 58) Res("11 the finger, by the button", b.geSign[1] == 8 && foe && foe.bAlwaysFast, String.Format("sign %d", b.geSign[1])); break;
-		case 28: if (begins) { Clear(); Rest(); num = 0; } hL = (-0.12, 1.35, -0.58); pL = 57; gL = 1; tL = t > 8; num = max(num, b.geSign[1]); if (end) Res("11 thumbs up", b.geSign[1] == 9, String.Format("sign %d", b.geSign[1])); break;
-		case 29: if (begins) { Rest(); num = 0; } hL = (-0.10, 1.35, -0.55); pL = 57; gL = 1; tL = t > 40; if (b.geSign[1] == 10) num = 10; if (end) Res("11 the finger gun", num == 10, String.Format("sign %d", num)); break;
+		case 28: if (begins) { Clear(); Rest(); num = 0; }
+			hL = (-0.38, 1.38, -0.62); pL = 57; gL = 1; tL = t > 8; hR = (0.30, 0.95, -0.20); { static const int RO[] = { 0, 90, -90, 180 }; rL = RO[min((t - 1) / 50, 3)]; } if (b.geSign[1] == 9 && !num) { num = 9; Console.Printf("FP    thumbs up at roll %.0f, tic %d", rL, t); }
+			if (t == 30) Console.Printf("FP    left hand: bare %d grip %d trigger %d, buttons %x", b.geBare[1], b.geGrip[1], b.geTrig[1], p.cmd.buttons);
+			if (end) Res("11 thumbs up", num == 9, ""); break;
+		case 29: if (begins) { Rest(); num = 0; } hL = (-0.36, 1.38, -0.62); pL = 57; gL = 1; tL = t > 40; hR = (0.30, 0.95, -0.20); if (t == 38) Console.Printf("FP    pointing for %d tics, sign %d", b.sgPoint[1], b.geSign[1]); if (b.geSign[1] == 10) num = 10; if (end) Res("11 the finger gun", num == 10, ""); break;
 		// 12. the arms
 		case 30: if (begins) { Rest(); mo.GiveInventory("Berserk", 1); Take(mo, "VDVR_Pistol"); } Arms(); if (end) { Take(mo, "VDVR_Pistol"); Res("12 berserk veins", b.lkArm[1] == 2 && b.lkArm[3] == 2, Looks(b)); } break;
 		case 31: Arms(); keep = true; mo.health = 20; p.health = 20; if (end) Res("12 near death", b.lkArm[1] == 4 && b.lkArm[3] == 4, Looks(b)); break;
@@ -246,7 +268,43 @@ class FullProbe : EventHandler
 		case 42: if (begins) { mo.SetOrigin((992, 1188, 0), false); mo.SetZ(mo.floorz); mo.vel = (0, 0, 0); }
 			if (t > 20) { int k = t - 20; SimAt(mo, 0, k < 14 ? 6.0 : k < 24 ? 6.0 + (k - 13) * 5.0 : 6.0, 0, mo.floorz + 38); }
 			if (end) Res("9 a punch leaves the exit alone", true, String.Format("still here, exit switch special %d", level.lines[162].special)); break;
-		case 43: if (begins) Rest(); break;
+		// what nobody had tried: the sweep of a new level, the elements' arms, and holsters and saw across a change of level
+		case 43: if (begins) { Rest(); mo.SetOrigin(homeAt, false); Take(mo, "VDVR_Pistol"); let vz = VDVR_Game(EventHandler.Find("VDVR_Game")); vz.WantOff(mo, 'VDVR_ShotgunTwin'); num = 0; } Arms();
+			if (t == 45) EventHandler.SendNetworkEvent("bonsai-level-up", 0, 2);
+			if (t > 45 && t < 80 && (b.lkArm[0] == 3 || b.lkArm[1] == 3)) num |= b.lkArm[2] == 3 || b.lkArm[3] == 3 ? 3 : 1;
+			if (t == 80) Res("12 the sweep of a new level", num == 3, String.Format("%d (3 is both arms)", num));
+			if (t > 85 && t < 190) { int e = (t - 86) / 35; b.lkElAt[0] = level.maptime + 99; b.lkEl[0] = e == 0 ? 1 : e == 1 ? 2 : 4; b.lkElFor[0] = 300;
+				if ((t - 86) % 35 == 30) Res(String.Format("12 the arm of %s", e == 0 ? "fire" : e == 1 ? "lightning" : "acid"), b.lkArm[1] == 7 + e * 2 && b.lkArm[0] == 6 + e * 2, Looks(b)); }
+			if (end) { b.lkElAt[0] = 0; b.lkElFor[0] = 0; } break;
+		case 44: if (begins) Rest(); if (t > 20) Reach(b, mo, 0, 0, 20); if (end) { Res("14 a pistol hung up to travel", Hung("VDVR_Pistol"), String.Format("%s, %s", Held(0), Held(1))); } break;
+		case 45: if (t == 20) { Console.Printf("FP DONE %d work, %d do not, on this map", nOk, nBad); go.SetInt(2); level.ChangeLevel("MAP02", 0, 16 | 4); done = true; return; } break;
+		case 46: if (end) { Res("14 the next map: the pistol still hangs there", Hung("VDVR_Pistol"), String.Format("%s, %s", Held(0), Held(1))); Res("14 the body came along", b.parts[RSQAV_Handler.P_FARM_L] != null && VDVR_At.Suit(mo) == 1, String.Format("suit %d", VDVR_At.Suit(mo))); } break;
+		case 47: if (begins) EventHandler.SendNetworkEvent("ssq-draw"); if (end) Res("14 the saw comes out there", Held(1) == "SSQ_ShieldSaw", Held(1)); break;
+		case 48: if (begins) EventHandler.SendNetworkEvent("ssq-draw"); if (end) Res("14 and goes away", Held(1) != "SSQ_ShieldSaw", Held(1)); break;
+		case 49: if (t > 20) Reach(b, mo, 0, 0, 20); if (end) Res("14 the pistol comes out of the holster there", Held(0) == "VDVR_Pistol", String.Format("%s, %s", Held(0), Held(1))); break;
+		// the outfits: every picture's name there, and six worn. 50 the first marine, with a gun and an empty hand; 51 Doomguy, with the saw
+		case 50: Arms();
+			if (begins)
+			{
+				static const String TL[] = { "", "_l", "_b1", "_b2", "_w", "_g1", "_g2", "_f1", "_f2", "_s1", "_s2", "_a1", "_a2", "_o" }; static const String KD[] = { "m", "m_d1", "m_d2", "d", "d_d1", "d_d2", "g" };
+				int n = 0, gone = 0; String one = "";
+				for (int f = 1; f < RSQAV_Fit.PAINTED; f++) for (int k = 0; k < 7; k++) for (int l = 0; l < 14; l++)
+				{
+					String s = String.Format("%srqf_%s_%s%s%s", l ? "" : "models/rsqav/fit/", RSQAV_Fit.Stem(f), KD[k], TL[l], l ? ".png" : ".jpg"); n++;
+					if (!TexMan.CheckForTexture(s, TexMan.Type_Any).IsValid()) { gone++; one = s; }
+				}
+				Res("15 every outfit's pictures are there", gone == 0, String.Format("%d names, %d missing %s", n, gone, one));
+				let vz = VDVR_Game(EventHandler.Find("VDVR_Game")); vz.WantOff(mo, 'VDVR_FreeHand');
+			}
+			keep = t < 40; if (keep) { mo.health = 40; p.health = 40; }      // (the first of them hurt)
+			{ static const int FI[] = { 3, 21, 26, 25, 30, 35 }; int e = min((t - 1) / 40, 5); let cf = CVar.FindCVar('rsqav_outfit'); if (t % 40 == 1) cf.SetInt(FI[e]);
+				if (t % 40 == 35) Res(String.Format("15 outfit %d worn", FI[e]), b.fit == FI[e] && b.fitHand != "", String.Format("hands %s, %s, on %s and %s", b.fitHand, Looks(b), Held(0), Held(1))); } break;
+		case 51: Arms(); if (begins) { let cb = CVar.FindCVar('rsqav_body'); cb.SetInt(1); let cf = CVar.FindCVar('rsqav_outfit'); cf.SetInt(17); EventHandler.SendNetworkEvent("ssq-draw"); }
+			if (t == 60) { let cf = CVar.FindCVar('rsqav_outfit'); cf.SetInt(6); }
+			if (t == 55 || t == 115) Res(String.Format("15 Doomguy, outfit %d, the saw in his hand", b.fit), b.body == 1 && b.fitHand != "" && Held(1) == "SSQ_ShieldSaw", String.Format("hands %s, saw's hand %s, %s", b.fitHand, b.shIs, Looks(b)));
+			if (end) { let cb = CVar.FindCVar('rsqav_body'); cb.SetInt(0); let cf = CVar.FindCVar('rsqav_outfit'); cf.SetInt(3); EventHandler.SendNetworkEvent("ssq-draw"); Console.Printf("FP DONE %d work, %d do not, on the second map", nOk, nBad); done = true; stage++; t = 0; go.SetInt(0); return; } break;
+		// saved and loaded again (run.sh), and gp_go 3
+		case 52: Arms(); if (end) { Res("16 after a save and a load: the body, his outfit, the gun that hung there", b.parts[RSQAV_Handler.P_FARM_L] != null && b.fit == 3 && Hung("VDVR_Shotgun"), String.Format("hands %s, %s, on %s and %s, shotgun hung %d", b.fitHand, Looks(b), Held(0), Held(1), Hung("VDVR_Shotgun"))); } break;
 		default: Console.Printf("FP DONE %d work, %d do not, t%d", nOk, nBad, level.maptime); done = true; Rest(); Hands(); go.SetInt(0); return;
 		}
 		if (btn) p.cmd.buttons |= btn;

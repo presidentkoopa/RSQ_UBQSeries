@@ -77,3 +77,6 @@ WHAT THE AVATAR ADDS, AND WHOSE IT IS
       placeholder sprites (tools/bake.py).
   Brutal Doom 22 (Sergeant Mark IV and its credited authors)
       The quick kick's and the finger's sounds (sounds/rsqav/*.ogg), and what both of them do (zscript/rsqav/kick.zs, signs.zs), at the project owner's request.
+
+YOUR OUTFITS (models/rsqav/fit, 2026-12-24): RSQ Companion's thirty (Companion/tools/outfits.py and skinmap.py, Companion/CREDITS.txt "HIS OUTFITS"), painted by its own painter
+      on this body's skins at full size, with this body's own damage on top (tools/fits.py). The six that move are the looks of tools/look.fp, after his RSQ FX Lab: Guns.

@@ -84,7 +84,7 @@ extend class RSQAV_Handler
 		{
 			geReal[r] = tracked;
 			geBare[r] = tracked && GeBareHand(p, r);
-			geTrig[r] = (b & (r ? BT_OFFHANDATTACK | BT_OFFHANDALTATTACK : BT_ATTACK | BT_ALTATTACK)) != 0;
+			geTrig[r] = (b & (r ? BT_OFFHANDATTACK | BT_OFFHANDALTATTACK | BT_ALTATTACK : BT_ATTACK)) != 0;      // (alt fire IS the other hand's trigger: RSQ Controls and the stock layout send it so)
 			geGrip[r] = rig && rig.gripDown[n * 2 + r];
 			Vector3 h = HandNow(pmo, r);
 			Vector3 a = ((h.x, h.y, h.z * ps) - frEye) / cm;

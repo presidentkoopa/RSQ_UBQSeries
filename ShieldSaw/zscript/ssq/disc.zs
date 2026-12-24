@@ -64,6 +64,10 @@ class SSQ_Disc : Actor
 		+CANBOUNCEWATER
 		+USEBOUNCESTATE
 		BounceType "Hexen";
+		// OFF WALLS, NEVER OFF BODIES (2026-12-24, measured on the rig). "Hexen" sets this flag too, and a missile of damage 0 that has it is BLOCKED by every solid body (p_map.cpp
+		// PIT_CheckThing) before SpecialMissileHit is asked: the disc hit through the bounce code, and then stood against what it had ground, at full speed and going nowhere, until its
+		// patience ran out: no second ring, seven seconds to come home. Without it every body is asked of SpecialMissileHit, which says pass
+		-ALLOWBOUNCEONACTORS
 		BounceFactor 0.9;
 		WallBounceFactor 0.9;
 		// NO BounceCount. `BounceCount 1` meant the first wall or floor touch EXPLODED the

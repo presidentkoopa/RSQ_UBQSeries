@@ -13,7 +13,7 @@ extend class RSQAV_Handler
 {
 	const SG_BIRD = 8; const SG_THUMB = 9; const SG_BANG = 10;       // 8 and 9: the hand's poses (tools/signs.py)
 	transient int geSign[2], geSignT[2], sgWant[2], sgAsk[2], sgSaid, sgNext, sgPoint[2];
-	transient bool sgTrig[2], sgThumbed;
+	transient bool sgTrig[2], sgThumbed; transient int sgShot[2];                  // sgShot: tics left in which this pull of the trigger is the finger gun's. Held on after that, with the thumb up, it is a thumbs up
 
 	private void GeSigns(PlayerInfo p, PlayerPawn pmo)
 	{
@@ -43,7 +43,10 @@ extend class RSQAV_Handler
 				if (asked) want = SG_BIRD;
 				// the finger gun: it has pointed a moment, and then the trigger
 				bool pointing = on && geGrip[r] && !geTrig[r] && want == 0 && abs(along.z) < 0.8;
-				if (on && want == 0 && geTrig[r] && !sgTrig[r] && sgPoint[r] >= 6 && geGrip[r]) { geSign[r] = SG_BANG; geSignT[r] = 0; Bang(pmo, r, along); }
+				// (a finger gun has its thumb up: the hand is held as for the other sign, and that one took it. It is what the trigger did first that counts)
+				if (!geTrig[r] || !geGrip[r]) sgShot[r] = 0; else if (sgShot[r] > 0) sgShot[r]--;
+				if (on && want != SG_BIRD && geTrig[r] && !sgTrig[r] && sgPoint[r] >= 6 && geGrip[r]) { sgShot[r] = 26; geSign[r] = SG_BANG; geSignT[r] = 0; Bang(pmo, r, along); }
+				if (sgShot[r] > 0 && want == SG_THUMB) want = 0;
 				sgPoint[r] = pointing ? sgPoint[r] + 1 : 0;
 			}
 			else sgPoint[r] = 0;
