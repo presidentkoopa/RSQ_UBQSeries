@@ -3,6 +3,7 @@
 [enu default]
 
 RSTIP_RSQCO_Options__ACCENT = "8C96FF";
+RSTIP_RSQCO_Options__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Options_Companion = "Rip Van Tear, a second marine, follows you through the map. Off: he is not there.";
 RSTIP_RSQCO_Options_Companion_D = "On";
 RSTIP_RSQCO_Options_Companion_V = "1";
@@ -78,6 +79,12 @@ RSTIP_RSQCO_Options_HisBlade_V = "1";
 RSTIP_RSQCO_Options_HisBladeBatsShots = "With RSQ Saber loaded: a shot coming at him that is not a rocket is batted back at the monster that fired it. A rocket he dives from, as before. Needs His Blade, and your own saber out.";
 RSTIP_RSQCO_Options_HisBladeBatsShots_D = "On";
 RSTIP_RSQCO_Options_HisBladeBatsShots_V = "1";
+RSTIP_RSQCO_Options_SaberSkill = "How good he is with a saber in a 1 v 1. The 1 v 1 is with sabers while you have an RSQ Saber in your hand.";
+RSTIP_RSQCO_Options_SaberSkill_D = "Normal";
+RSTIP_RSQCO_Options_SaberSkill_V = "1";
+RSTIP_RSQCO_Options_BladesCanLock = "In a duel of sabers his blade may stay against yours when you stop it. Push him off, or draw your blade away.";
+RSTIP_RSQCO_Options_BladesCanLock_D = "On";
+RSTIP_RSQCO_Options_BladesCanLock_V = "1";
 RSTIP_RSQCO_Options_HisWhip = "With RSQ Whip loaded: a monster a few steps off gets the holy chain cracked at it from his left hand. It staggers and is pushed back.";
 RSTIP_RSQCO_Options_HisWhip_D = "On";
 RSTIP_RSQCO_Options_HisWhip_V = "1";
@@ -140,6 +147,7 @@ RSTIP_RSQCO_Options_TestandDebug = "Rows for testing.";
 RSTIP_RSQCO_Options_ResetAll = "Puts every RSQ Companion setting back to its default.";
 
 RSTIP_RSQCO_Test__ACCENT = "8C96FF";
+RSTIP_RSQCO_Test__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Test_ConsoleLog = "Writes what he does to the console.";
 RSTIP_RSQCO_Test_ConsoleLog_D = "Off";
 RSTIP_RSQCO_Test_ConsoleLog_V = "0";
@@ -147,4 +155,5 @@ RSTIP_RSQCO_Test_ConsoleLog_V = "0";
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
 RSTIP_RSQ_RSOptions_RSQCompanion = "Rip Van Tear, a second marine who goes through the map with you, in RSQ Avatar's body.";
 RSTIP_RSQ_RSOptions_RSQCompanion_A = "8C96FF";
+RSTIP_RSQ_RSOptions_RSQCompanion_I = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";
