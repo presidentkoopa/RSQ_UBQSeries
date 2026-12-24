@@ -85,6 +85,7 @@ extend class RSQCO_Marine
 			{
 				Actor mi = hand.shots[k];
 				if (mi == null || !mi.bMissile) continue;                              // (Dodge clears the dead ones out of the list)
+				if (mi == batAt) continue;                                              // his blade is out for this one (bat.zs)
 				if (mi.target == null || !mi.target.bIsMonster || mi.target.bFriendly) continue;
 				Vector3 toMe = pos + (0, 0, Height * 0.5) - mi.pos;
 				double sp = mi.vel.Length(), far = toMe.Length();

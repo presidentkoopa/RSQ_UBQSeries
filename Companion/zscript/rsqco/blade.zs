@@ -29,7 +29,7 @@
 // Saber's eight to his own colour, and not one of your two), and HOW THE BLADE SITS IN HIS HAND: the table of moves has
 // where the filmed wrist was and not how it was turned, so the blade is drawn along his forearm's line lifted SB_LIFT
 // degrees toward up. That last one is a guess to be judged by eye.
-// NOT DONE: no light from the blade, no hum, no scorch marks, no turning shots back with it, no throw.
+// NOT DONE: no light from the blade, no hum, no scorch marks, no throw. Turning shots back with it is bat.zs.
 //
 // HIS RULES HOLD: your monster and a boss are left on one point of health (rule 3); with Credit on the kill is yours.
 // BRANCHES companion-melee AND companion-rifle-butt strike at the same moment. When they are merged one has to go first:
