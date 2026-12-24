@@ -194,6 +194,7 @@ class RSQCO_Marine : Actor
 		if (isDown)
 		{
 			if (downLate) return true;          // too late for a hand up: he is getting up by himself
+			Trusted(TR_REACHED, "you reached him while he was down");      // (trust.zs)
 			GetUp("you reached him", HEALTH_FULL);
 			return true;
 		}
@@ -304,8 +305,14 @@ class RSQCO_Marine : Actor
 			}
 		}
 		int since = level.maptime - downTic;
-		if (downedBy == null || downedBy.health <= 0) { GetUp("his target is dead", HEALTH_FULL); return false; }
-		if (!downLate && since >= DownClock()) { downLate = true; Say("DOWN: nobody came in time"); }
+		if (downedBy == null || downedBy.health <= 0)
+		{
+			// (a dead thing's target is what killed it: p_interaction.cpp 412. trust.zs)
+			if (downedBy != null && leader != null && downedBy.target == leader) Trusted(TR_KILLED, "you killed what put him down");
+			GetUp("his target is dead", HEALTH_FULL);
+			return false;
+		}
+		if (!downLate && since >= DownClock()) { downLate = true; Trusted(-TR_LEFT, "he was down and nobody came in time"); Say("DOWN: nobody came in time"); }
 		if (downLate && since >= DownClock() + LATE_FOR) { GetUp("by himself", HEALTH_FULL / 4); return false; }
 		wantGesture = 5;
 		if (leader != null) wantLook = leader.pos + (0, 0, leader.height * 0.5);
@@ -319,6 +326,7 @@ class RSQCO_Marine : Actor
 	{
 		Laser();                // (first: it draws from where his muzzle was put last tic)
 		MarkThat();
+		TrustTick();            // (trust.zs)
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
 		if (!bDestroyed && !isFrozen() && !HookTick()) { Think(); Heft(); Launch(); }
 		Super.Tick();
@@ -1200,7 +1208,8 @@ class RSQCO_Marine : Actor
 	{
 		int now = level.maptime;
 		if (foe == null || foeSeen != now || staying || leader == null || !OnFloor()) return false;
-		if (Distance2D(leader) > FM_LEASH) return false;                // you have gone on: he comes after you, fight or no fight
+		double tether = Leash();                                        // (FM_LEASH, further or nearer by his trust in you: trust.zs)
+		if (Distance2D(leader) > tether) return false;                  // you have gone on: he comes after you, fight or no fight
 		RSQCO_Gun g = Gun();
 		Vector2 to = foe.pos.xy - pos.xy;
 		double far = to.Length();
@@ -1209,8 +1218,8 @@ class RSQCO_Marine : Actor
 		Vector2 side = (-fwd.y, fwd.x);
 		if (fmSide == 0) { fmSide = random[RSQCO_Move](0, 1) == 0 ? 1 : -1; fmTic = now; }
 		if (now - fmTic > FM_MIN && frandom[RSQCO_Move](0.0, 1.0) < FM_FLIP) { fmSide = -fmSide; fmTic = now; }
-		if ((now & 3) == 0) fmBack = frandom[RSQCO_Move](0.0, 1.0) < FM_BACK;
-		double ideal = IdealDist(g);
+		if ((now & 3) == 0) fmBack = frandom[RSQCO_Move](0.0, 1.0) < BackOdds();
+		double ideal = IdealDist(g) * Nearer();
 		for (int k = 0; k < 2; k++)
 		{
 			Vector2 way = side * fmSide;
@@ -1226,7 +1235,7 @@ class RSQCO_Marine : Actor
 			way = way.Unit();
 			Vector2 p = pos.xy + way * 40.0;
 			double fromYou = (p - leader.pos.xy).Length();
-			if (fromYou < FM_LEASH && fromYou > SPACE && !InYourFire(p) && Walkable(pos, (p, pos.z)))
+			if (fromYou < tether && fromYou > SPACE && !InYourFire(p) && Walkable(pos, (p, pos.z)))
 			{
 				vel.xy = way * FM_SPEED;
 				nFightMove++;
@@ -1489,6 +1498,7 @@ class RSQCO_Marine : Actor
 		Fight();
 		// HIS ARM'S MOVES, one at a time (each starts only when no other is playing). The order is who asks first:
 		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait; first, because it drops its move for a monster (idle.zs)
+		if (BumpTick()) { lastPos = pos; return; }                    // his fist is out for yours (bump.zs)
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
 		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)

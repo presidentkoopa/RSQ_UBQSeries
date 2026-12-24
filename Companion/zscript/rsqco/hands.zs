@@ -89,6 +89,10 @@ class RSQCO_Hands : EventHandler
 			if (flat > farAt[h] || level.maptime - farTic[h] > PULLTICS) { farAt[h] = flat; farTic[h] = level.maptime; }
 			if (farAt[h] > 20 && flat < farAt[h] - PULL && tall < 3.5) { spent[h] = true; EventHandler.SendNetworkEvent("rsqco_come"); continue; }
 
+			// (a fist held out at HIM from near by is a fist bump, not "go there": bump.zs)
+			RSQCO_Marine buddy = Him();
+			if (buddy != null && buddy.BumpAsked(pmo, at)) { pointed[h] = 0; continue; }
+
 			// AN ARM OUT, and still
 			pointed[h] = (steady && ahead > 15 && flat > 18 && tall < 5 && tall > -18) ? pointed[h] + 1 : 0;
 			if (pointed[h] < HOLDFOR) continue;
