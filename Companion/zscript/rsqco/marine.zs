@@ -355,6 +355,7 @@ class RSQCO_Marine : Actor
 		TrustTick();            // (trust.zs)
 		BnTick();               // (brain.zs)
 		SgTick();               // (signals.zs)
+		LrTick();               // (learn.zs)
 		RivalTick();            // (rival.zs: what he sees and hears of you in a hunt, his aim in a duel, what he remembers)
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
 		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
@@ -475,9 +476,11 @@ class RSQCO_Marine : Actor
 		body.stepLoud = TN_STEPS;                               // (tune.zs)
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
-		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn && !OnRest() && !HallNoGuns();      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
+		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn && !OnRest() && !Saluting() && !HallNoGuns();      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
 		body.reach = (isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
 		body.helper = heOn;
+		body.crook = Crooked();                                 // (headlock.zs)
+		body.salute = Saluting();                               // (five.zs)
 		body.gun = Gun();
 		body.aiming = foe != null && !SgGunDown();              // (signals.zs)
 		body.aimYaw = aimYaw;
@@ -486,6 +489,7 @@ class RSQCO_Marine : Actor
 		body.Pose(self, wantYaw, SgLook(foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook), SgDoing(wantGesture));      // (his head goes first: signals.zs)
 		ShieldTick();           // his shield, with RSQ ShieldSaw loaded (shield.zs): after the pose, so it sits on this tic's hand
 		BladePose();                                            // the saber in his left hand, or put out (blade.zs)
+		RoundsPose();                                           // what is left in his gun, on it (rounds.zs)
 		WhipPose();                                             // the chain in his left hand, link by link, and the crack (whip.zs)
 	}
 
@@ -497,6 +501,7 @@ class RSQCO_Marine : Actor
 		WhipEnd();                                              // (its pieces are RSQ Whip's own and do not go by themselves)
 		if (thatMark != null) thatMark.Destroy();
 		if (owedMark != null) owedMark.Destroy();
+		RoundsEnd();                                            // (rounds.zs)
 		LampEnd();                                              // (his lamp and its light: lamp.zs)
 		SawEnd();                                               // (his disc in the air goes with him: sawthrow.zs)
 		Super.OnDestroy();
@@ -879,6 +884,7 @@ class RSQCO_Marine : Actor
 
 	void HeHurt(Actor mo)
 	{
+		LrHit(mo);                                              // (learn.zs)
 		lastHisHurt = level.maptime;
 		for (int i = 0; i < hisMo.Size(); i++) if (hisMo[i] == mo) { hisTic[i] = level.maptime; return; }
 		if (hisMo.Size() >= 12) { hisMo.Delete(0); hisTic.Delete(0); }
@@ -1061,6 +1067,7 @@ class RSQCO_Marine : Actor
 		Vector3 d = to - eye;
 		double yaw = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
 		if (duelOn) yaw += DuelMiss();                           // (duel.zs)
+		else yaw += PeMiss();                                    // (people.zs)
 		Vector3 from = (body != null && body.armed && body.gunUp > 0.5 && d.xy.Length() > 48.0) ? body.muzzle : eye;
 		if (!hadFoe) { aimYaw = angle; aimPitch = 0; hadFoe = true; }
 		if (now < seeTic + RvReact() / 2) return;                    // not yet: the gun is coming up, his aim has not begun
@@ -1595,6 +1602,8 @@ class RSQCO_Marine : Actor
 		if (!heDown && !duelOn)
 		{
 		if (PoseTick()) { lastPos = pos; return; }                    // he is posing for you (pose.zs)
+		if (FiveTick()) { lastPos = pos; return; }                    // his hand up for yours, or at his brow (five.zs)
+		TakesTick();                                            // a gun you hold out to him (takes.zs)
 		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait; first, because it drops its move for a monster (idle.zs)
 		if (BumpTick()) { lastPos = pos; return; }                    // his fist is out for yours (bump.zs)
 		GadgetTick();                                           // his spring mine, with RSQ Gadgets loaded (gadget.zs)

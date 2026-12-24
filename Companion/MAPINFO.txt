@@ -1,4 +1,4 @@
 GameInfo
 {
-	AddEventHandlers = "RSQCO_Handler", "RSQCO_Hands"
+	AddEventHandlers = "RSQCO_Handler", "RSQCO_Hands", "RSQCO_WristCam"
 }

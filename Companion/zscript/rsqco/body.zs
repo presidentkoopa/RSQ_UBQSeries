@@ -929,7 +929,7 @@ class RSQCO_Body play
 			int fingers;
 			bool reachOut = reach && sd == 1 && low > 0.3;          // down, and you are near: that hand is held out to you
 			bool onFloor = sd == 1 && low > 0.3 && !reachOut;       // down: his left hand is on the floor
-			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1) || (guard && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
+			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1) || ((guard || crook) && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
 			bool freeArm = shotOn && shotArm && sd == 1;            // his left arm is in a filmed move of its own
 			if (saber && sd == 0)
 			{
@@ -999,6 +999,7 @@ class RSQCO_Body play
 					handAt = sh + (fw * 11.0 + lf * 3.0 - up * 1.0) * sc;
 					hpi = -72.0;
 					fingers = H_OPEN;
+					if (crook) { Vector2 t2 = CrookTurn(); handAt = sh + CrookHand(fw, lf) * sc; ha = t2.x; hpi = t2.y; fingers = H_FIST; }      // (round a monster's neck: headlock.zs)
 					if (doing == 6) { handAt = sh + (fw * 12.0 + lf * 1.0 + up * 7.0) * sc; hpi = 10.0; }       // over his head, flat on the edge
 				}
 				if (reachOut)
@@ -1019,7 +1020,9 @@ class RSQCO_Body play
 					hpi = 20.0;
 					fingers = H_OPEN;
 				}
-				if (cap > 0.5 && !handUp && !onFloor && !reachOut)
+				bool brow = salute && sd == 0;
+				if (brow) { Vector2 t2 = BrowTurn(); handAt = neck + BrowHand(fw, lf) * sc; ha = t2.x; hpi = t2.y; fingers = H_OPEN; }      // (headlock.zs, five.zs)
+				if (cap > 0.5 && !handUp && !onFloor && !reachOut && !brow)
 				{
 					// empty hands: where the filmed man's wrist was from his shoulder, in this one's arm lengths
 					int b = 22 + sd * 6;

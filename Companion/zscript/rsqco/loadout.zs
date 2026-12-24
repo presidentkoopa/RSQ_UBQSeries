@@ -84,6 +84,14 @@ extend class RSQCO_Marine
 			Say("LOADOUT no: the gun in your hand is not in the pack's table for him");
 			return;
 		}
+		LoadoutSet(g);
+	}
+
+	// (...and takes.zs: a gun you hold out to him)
+	void LoadoutSet(RSQCO_Gun g)
+	{
+		LoadoutRead();
+		ackTics = 30;
 		refused = false;
 		if (g.shot == RSQCO_Gun.S_MISSILE) loHeavy = (loHeavy ~== g.weapon) ? "" : g.weapon;
 		else loMain = g.weapon;

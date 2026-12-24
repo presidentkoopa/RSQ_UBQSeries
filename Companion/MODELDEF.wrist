@@ -1,0 +1,14 @@
+// RSQ Companion: THE SCREEN ON YOUR WRIST that shows what he sees (zscript/rsqco/wristcam.zs). RSQ Gadgets' Motion Scanner, its box alone
+// (tools/take_screen.py). Surface 1 is the pane: the camera's picture is put on it in the game.
+Model RSQCO_WristScreen
+{
+	Path "models/rsqco/wrist"
+	Model 0 "screen.md3"
+	SurfaceSkin 0 0 "screen.png"
+	SurfaceSkin 0 1 "screen.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQWS A 0 0
+}
