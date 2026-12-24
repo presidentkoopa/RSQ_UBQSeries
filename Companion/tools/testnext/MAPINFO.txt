@@ -1,0 +1,2 @@
+GameInfo { AddEventHandlers = "RSQCN_Next" }
+map MAP01 "RSQ Companion: the test room" { next = "MAP02" sky1 = "SKY1" nointermission }

@@ -1,0 +1,335 @@
+version "4.14"
+// TEST ONLY, never ships. THE LIST OF 2026-12-24 (notes/NEXT.md), ONE LAUNCH. console.txt says which scene (cvar rsqcn) and when.
+// Every scene ends in a line "NEXT PASS n what" or "NEXT FAIL n what"; pictures are looked at besides (qz_state gives the frame).
+// Scenes 1 to 11 in the empty room (testroom's MAP01), 12 on a real map, 20 to 24 in RSQ Arcade Systems' Break Room.
+class RSQCN_Next : EventHandler
+{
+	int scene, t0, step, tries;
+	double keep, keep2, keep3;
+	Array<Actor> made;
+	Actor a1;
+
+	RSQCO_Marine Rip() { let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); return h ? h.marine : null; }
+	RSQCO_Handler Hand() { return RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); }
+	void Set(Name n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
+	void Told(bool ok, String what) { Console.Printf("NEXT %s %d %s", ok ? "PASS" : "FAIL", scene, what); }
+	void Put(Actor a, double x, double y, double ang) { a.SetOrigin((x, y, RSQCO_Marine.FloorAt((x, y))), false); a.angle = ang; a.vel = (0, 0, 0); }
+	Actor Make(String c, double x, double y, Actor tgt, int hp = 0)
+	{
+		Actor a = Actor.Spawn(c, (x, y, 0), ALLOW_REPLACE);
+		if (a == null) return null;
+		if (tgt) { a.angle = a.AngleTo(tgt); a.target = tgt; if (a.SeeState) a.SetState(a.SeeState); }
+		if (hp > 0) a.health = hp;
+		made.Push(a);
+		return a;
+	}
+	void Clear()
+	{
+		for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].Destroy();
+		made.Clear();
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		Array<Actor> all;
+		while ((a = Actor(it.Next())) != null) if (a.bIsMonster && !(a is "RSQCO_Marine")) all.Push(a);
+		for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy();
+	}
+	void Calm(RSQCO_Marine m) { m.staying = false; m.sent = false; m.foe = null; m.health = 100; m.orderTic = 0; m.bnDanger = 0; m.bnPeak = 0; m.lastFoeTic = -9999; m.hurtTic = -9999; }
+
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar("rsqcn");
+		let p = players[0].mo;
+		if (c == null || p == null) return;
+		int want = c.GetInt();
+		let m = Rip();
+		if (want != scene)
+		{
+			scene = want; t0 = level.maptime; step = 0; tries = 0;
+			if (want != 0) Console.Printf("NEXT ===== scene %d begins, %s, tic %d", want, level.MapName, level.maptime);
+			if (want > 0 && want < 12) { Clear(); Put(p, 0, -600, 90); if (m) { Put(m, 0, -530, 270); m.body.snap = true; Calm(m); } }
+		}
+		if (scene == 0) return;
+		int k = level.maptime - t0;
+		if (scene < 12) { if (m) Room(m, p, k); }
+		else Maps(m, p, k);
+	}
+
+	void Room(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		switch (scene)
+		{
+		case 1: Rounds(m, p, k); break;
+		case 2: Persons(m, k); break;
+		case 3: Lock(m, p, k); break;
+		case 4: Five(m, p, k); break;
+		case 5: Salute(m, k); break;
+		case 6: Takes(m, p, k); break;
+		case 7: Wrist(m, p, k); break;
+		case 8: SitDown(m, p, k); break;
+		case 9: Learn(m, p, k); break;
+		case 10: Director(m, p, k); break;
+		case 11: Squad(m, p, k); break;
+		}
+	}
+
+	// ---- the figures over his gun while he fires it down
+	void Rounds(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 2) { m.Order(RSQCO_Marine.O_STAY, m.pos); a1 = Make("BaronOfHell", 250, -350, p, 5000); }
+		if (a1) a1.freezetics = 3;
+		if (k > 20 && k % 35 == 0)
+		{
+			int seen = 0;
+			let it = ThinkerIterator.Create("RSQCO_Digit");
+			Actor d;
+			while ((d = Actor(it.Next())) != null) if (!d.bInvisible && d.picnum.IsValid()) { seen++; keep = d.pos.z - m.pos.z; }
+			if (seen > 0) step++;
+			Console.Printf("NEXT 1 tic %d: %s, rounds %d, figures %d, %.0f up", k, m.Gun().title, m.rounds, seen, keep);
+		}
+		if (k == 280) Told(step >= 3, String.Format("his rounds stood over his gun in %d looks of 7", step));
+	}
+
+	void Persons(RSQCO_Marine m, int k)
+	{
+		if (k % 45 == 5 && k < 230) Set("rsqco_person", k / 45);
+		if (k % 45 == 44 && k < 230)
+		{
+			int who = k / 45;
+			Console.Printf("NEXT 2 person %d (is %d): react %d, hook every %d, leash %.2f, near %.2f, back %.2f, follows at %.0f", who, m.person, m.REACT, m.HKK_EVERY, m.PeLeash(), m.PeNear(), m.PeBack(), m.HOLD_OUT);
+			if (m.person == who) step++;
+			if (who == 0) keep = m.REACT; else if (who == 1) keep2 = m.REACT; else if (who == 2) keep3 = m.REACT;
+		}
+		if (k == 235) { Set("rsqco_person", 0); Told(step == 5 && keep2 > keep && keep3 < keep, "each of the five sets his numbers"); }
+	}
+
+	void Lock(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 2) { Put(m, 0, -500, 90); a1 = Make("DoomImp", 0, -455, m, 300); m.hlNext = 0; m.nHold = 0; }
+		if (k > 2 && k < 200 && a1 && m.nHold == 0) { m.hlNext = 0; if (m.Distance2D(a1) > 60.0) a1.SetOrigin((m.pos.xy + (cos(m.angle), sin(m.angle)) * 44.0, 0), true); }
+		if (k % 35 == 0) Console.Printf("NEXT 3 tic %d: held %d, his arm %d, imp %s %d health, %.0f from him", k, m.nHold, m.hlAt != null, a1 ? "there" : "gone", a1 ? a1.health : 0, a1 ? a1.Distance2D(m) : 0);
+		if (m.hlAt != null) step++;
+		if (k == 260) { Told(m.nHold > 0 && step > 30, String.Format("he took it by the neck %d times and held it %d tics", m.nHold, step)); }
+	}
+
+	// a place in the world as the headset's left hand would be there. The engine's own answer (OffhandPos) says how far off this is
+	void HandTo(PlayerPawn p, Vector3 w)
+	{
+		double u = 34.0;
+		let c = CVar.FindCVar("vr_vunits_per_meter"); if (c) u = c.GetFloat();
+		Vector3 d = w - p.pos;
+		double fwd = d.x * cos(p.angle) + d.y * sin(p.angle), left = d.y * cos(p.angle) - d.x * sin(p.angle);
+		double up = (w.z - p.player.viewz) * max(level.pixelstretch, 1.0) / u + 1.6;
+		let h = CVar.FindCVar("qzt_lhand");
+		if (h) h.SetString(String.Format("%.3f %.3f %.3f 30 0 0", -left / u, up, -fwd / u));
+	}
+	void HandAway() { let h = CVar.FindCVar("qzt_lhand"); if (h) h.SetString(""); }
+
+	void Five(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 2) { m.nFive = 0; m.fvNext = 0; Put(m, 0, -548, 270); }
+		if (k == 100) { m.fvNext = 0; m.fvQuiet = 100; m.fvPeak = 90; m.idSees = true; }
+		if (m.fvOn && !m.fvMet && m.body.shotRate == 0) { step++; if (step > 25) HandTo(p, m.body.part[RSQCO_Body.P_HAND_L].pos); }
+		if (m.fvMet && step > 0) HandAway();
+		if (k == 330) { Told(m.nFive == 1, String.Format("a high five after a hard fight: met %d, left %d", m.nFive, m.nFiveLeft)); m.fvNext = 0; step = 0; HandTo(p, p.pos + (22, 14, 50)); let h = CVar.FindCVar("qzt_lhand"); if (h) h.SetString("-0.12 1.72 -0.50 30 0 0"); }
+		if (k % 35 == 0) Console.Printf("NEXT 4 tic %d: his hand up %d, met %d, %.0f away, sees %d; your hand %.0f off his, %.0f over your eye", k, m.fvOn, m.nFive, m.Distance2D(p), m.idSees, (p.OffhandPos - m.body.part[RSQCO_Body.P_HAND_L].pos).Length(), p.OffhandPos.z - p.player.viewz);
+		if (k == 560) { HandAway(); Told(m.nFive == 2, String.Format("...and yours first: met %d in all", m.nFive)); }
+	}
+
+	void Salute(RSQCO_Marine m, int k)
+	{
+		if (k == 2) { level.total_monsters = max(level.total_monsters, 1); level.killed_monsters = level.total_monsters; m.slDone = false; m.nSalute = 0; m.fvPeak = 0; m.fvNext = 99999; }
+		if (k == 200) { m.fvNext = 0; Told(m.nSalute == 1, "he salutes when the map is clear"); }
+	}
+
+	void Takes(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 2)
+		{
+			m.nTaken = 0; m.tkNext = 0;
+			for (int i = 0; i < m.hand.guns.guns.Size(); i++)
+			{
+				let g = m.hand.guns.guns[i];
+				if (g == m.Sidearm() || m.Given(g) || g.shot != RSQCO_Gun.S_HITSCAN) continue;
+				a1 = Actor.Spawn(g.weapon, m.pos + (0, -14, 34), NO_REPLACE);
+				if (a1) { a1.bNoGravity = true; made.Push(a1); Console.Printf("NEXT 6 a %s is held out to him", g.weapon); break; }
+			}
+		}
+		if (a1 && k > 2 && k < 60) { a1.SetOrigin(m.pos + (0, -14, 34), true); a1.vel = (0, 0, 0); }
+		if (k == 120) Told(m.nTaken == 1 && a1 && Inventory(a1).owner == null, String.Format("he took %d, yours is still there %d, his main is %s", m.nTaken, a1 != null, m.loMain));
+	}
+
+	// (the console turns your head down and your wrist up)
+	void Wrist(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 2) { Put(m, 60, -540, 60); m.Order(RSQCO_Marine.O_STAY, m.pos); a1 = Make("Cacodemon", 160, -330, m, 5000); if (a1) a1.SetOrigin(a1.pos + (0, 0, 24), false); let b = Make("BaronOfHell", 60, -300, m, 5000); if (b) b.freezetics = 3; }
+		for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].freezetics = 3;
+		let w = RSQCO_WristCam(EventHandler.Find("RSQCO_WristCam"));
+		if (w == null) { if (k == 5) Told(false, "his camera's handler is not loaded"); return; }
+		if (w.box) step++;
+		if (k % 20 == 0)
+		{
+			Vector3 d = p.OffhandPos - (p.pos.xy, p.player.viewz);
+			Console.Printf("NEXT 7 tic %d: on your wrist %d, looks %d; hand %.1f %.1f %.1f from your eye, its pitch %.0f angle %.0f; your view %.0f %.0f", k, w.box != null, w.nLook, d.x, d.y, d.z, p.OffhandPitch, p.OffhandAngle, p.angle, p.pitch);
+		}
+		if (k == 330) Told(step > 40, String.Format("his picture was on your wrist for %d tics", step));
+	}
+
+	void SitDown(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 2) { m.nFloor = 0; m.fvNext = 99999; }
+		if (k > 40 && k < 150 && m.nFloor == 0) m.rsStill = RSQCO_Marine.SIT_AFTER + 5;
+		if (k % 35 == 0) Console.Printf("NEXT 8 tic %d: rest %d, film %s, %.0f from you", k, m.rsNow, m.body.restClip, m.Distance2D(p));
+		if (k == 330) { Told(m.rsNow == RSQCO_Marine.RS_FLOOR, "he sits down on the floor when you both stand long"); Put(p, 0, -800, 90); }
+		if (k == 480) { m.fvNext = 0; Told(m.rsNow == RSQCO_Marine.RS_NONE && m.Distance2D(p) < 200.0, "...and gets up and follows when you go"); }
+	}
+
+	void Learn(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 20)
+		{
+			if (m.lr == null) { Told(false, "no habits kept"); return; }
+			a1 = Make("Cacodemon", 0, 500, null, 5000);
+			m.lr.hits = 0;
+			for (int i = 0; i < 60; i++) m.LrHit(a1);
+			keep = m.LrNear();
+			a1.SetOrigin((0, -500, 0), false);
+			for (int i = 0; i < 200; i++) m.LrHit(a1);
+			keep2 = m.LrNear();
+			m.lr.sideOf = 0.8; m.lr.steps = 999;
+			keep3 = m.LrSide(-90.0) - m.LrSide(90.0);
+			Told(keep < 1.0 && keep2 > 1.0 && keep3 > 0, String.Format("you snipe: he closes %.2f; you brawl: %.2f; you step left: his right side is worth %.1f more", keep, keep2, keep3));
+			m.lr.hits = 0; m.lr.steps = 0; m.lr.sideOf = 0;
+		}
+	}
+
+	void Director(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 2) { m.nPeaks = 0; m.nBigs = 0; m.drBigNext = 0; for (int i = 0; i < 4; i++) Make("HellKnight", -240 + i * 160, -240, p, 4000); Make("BaronOfHell", 0, -140, p, 4000); for (int i = 0; i < 5; i++) Make("DoomImp", -300 + i * 150, -100, p, 400); }
+		keep = max(keep, m.bnDanger);
+		if (k % 70 == 0) Console.Printf("NEXT 10 tic %d: danger %d, phase %d, the big one is his %d, he is at a %s, react %d", k, m.bnDanger, m.drNow, m.drBig != null, m.foe ? m.foe.GetClassName() .. "" : "none", m.REACT);
+		if (m.drBig != null && m.foe == m.drBig) step++;
+		if (k == 420) { Told(m.nPeaks > 0 && m.nBigs > 0, String.Format("peak %d (danger up to %d), took the big one %d times and was on it %d tics", m.nPeaks, keep, m.nBigs, step)); Clear(); }
+		if (k == 900) Told(m.drNow == RSQCO_Marine.DR_RELAX && m.SH_HURT >= 60, String.Format("...then it relaxes: phase %d, he gives you a stimpack under %d", m.drNow, m.SH_HURT));
+	}
+
+	void Squad(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		let h = Hand();
+		if (k == 2) Set("rsqco_squad", 3);
+		if (k == 100) for (int i = 0; i < 9; i++) Make(i % 3 == 0 ? "ZombieMan" : "DoomImp", -400 + i * 100, -50, p, 150);
+		if (k > 60 && k % 70 == 0)
+		{
+			String s = "";
+			for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i])
+			{
+				let a = h.mates[i];
+				s = s .. String.Format(" | marine %d: %s, shots %d kills %d, foe %s, %.0f from you, %.0f from him, outfit %d, health %d", a.mate, a.Gun().title, a.nShots, a.nKills, a.foe ? a.foe.GetClassName() .. "" : "none", a.Distance2D(p), a.Distance2D(m), a.body ? a.body.outfit : -1, a.health);
+			}
+			Console.Printf("NEXT 11 tic %d: Rip %s shots %d%s", k, m.Gun().title, m.nShots, s);
+		}
+		if (k == 520)
+		{
+			bool ok = h.mates.Size() == 2;
+			for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i] == null || h.mates[i].nShots < 1) ok = false;
+			Told(ok, "three of them, and each fires");
+			Clear();
+		}
+		if (k == 560) { Actor im = Make("DoomImp", 0, 0, p, 5000); if (h.mates.Size() > 0 && im) { im.freezetics = 9999; h.mates[0].GoDown(im); } }
+		if (k == 600 && h.mates.Size() > 0 && h.mates[0]) { bool was = h.mates[0].isDown; h.mates[0].orderTic = 0; h.mates[0].Used(p); Told(was && !h.mates[0].isDown, "one goes DOWN and your hand gets him up"); Clear(); }
+		if (k == 640) { Calm(m); m.Order(RSQCO_Marine.O_STAY, m.pos); }
+		if (k == 680) { bool ok = m.staying; for (int i = 0; i < h.mates.Size(); i++) if (!h.mates[i] || !h.mates[i].staying) ok = false; Told(ok, "told to stay, all three do"); m.Order(RSQCO_Marine.O_COME, m.pos); Set("rsqco_squad", 1); }
+		if (k == 760) Told(h.mates.Size() == 0 && Rip() != null, "back to Rip alone");
+	}
+
+	// ------------------------------------------------------------------------------------------------ real maps
+	void Go(String where) { level.ChangeLevel(where, 0, CHANGELEVEL_NOINTERMISSION); }
+
+	void Maps(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (scene == 12) { if (m) Lost(m, p, k); return; }
+		if (scene == 20 && k == 3) { Go("RSQAR00"); return; }
+		// 21: in the room, he is told to stay, and you leave
+		if (scene == 21 && m)
+		{
+			if (k == 5) { m.orderTic = 0; m.Order(RSQCO_Marine.O_STAY, m.pos); }
+			if (k == 60) { let s = RSQCO_SatOut(p.FindInventory("RSQCO_SatOut")); Told(m.staying && s && s.sat == 1, "told to stay in the Break Room: it is noted"); }
+			if (k == 90) Go("MAP04");
+		}
+		// 22: the next map, he is not there; back to the room
+		if (scene == 22)
+		{
+			if (k == 100) Told(m == null && !(level.MapName ~== "RSQAR00"), String.Format("%s: he is not here", level.MapName));
+			if (k == 130) Go(OutCold() ? "RSQAR01" : "RSQAR02");
+		}
+		// 23: he is on a couch
+		if (scene == 23 && m)
+		{
+			if (k == 40)
+			{
+				bool ok = m.rsNow == (OutCold() ? RSQCO_Marine.RS_OUT : RSQCO_Marine.RS_SEAT);
+				Told(ok, String.Format("back: rest %d (%s), at %.0f %.0f %.0f, turned %.0f", m.rsNow, OutCold() ? "passed out" : "sat", m.pos.x, m.pos.y, m.pos.z, m.angle));
+			}
+			if (k >= 45 && k < 300)
+			{
+				// you stand before him, two places, and look at him
+				double a = OutCold() ? (k < 170 ? 40.0 : 130.0) : (k < 170 ? 0.0 : 60.0);
+				if (k == 45 || k == 170) for (int i = 0; i < 12; i++) { double b = m.angle + a + i * 30.0; p.SetOrigin((m.pos.x + cos(b) * 80.0, m.pos.y + sin(b) * 80.0, 0), false); p.SetZ(p.floorz); if (p.TestMobjLocation() && p.CheckSight(m)) break; }
+				p.angle = p.AngleTo(m); p.vel = (0, 0, 0);
+			}
+			if (k == 300) { m.orderTic = 0; m.stTic = 0; m.Used(p); }
+			if (k > 300 && k < 620 && k % 35 == 0) Console.Printf("NEXT 23 tic %d: rest %d, %.0f from you, z %.0f, floor %.0f", k, m.rsNow, m.Distance2D(p), m.pos.z, m.floorz);
+			if (k == 620) Told(m.rsNow == 0 && !m.staying && abs(m.pos.z - m.floorz) < 1.0, "Use on him: he gets up and comes along");
+		}
+	}
+	bool OutCold() { let c = CVar.FindCVar("rsqco_passout"); return c && c.GetInt() > 50; }
+
+	// ---- the door you have not opened, then the wall of a secret
+	bool Before(RSQCO_Marine m, PlayerPawn p, int sec)
+	{
+		for (; tries < m.mmLine.Size(); tries++)
+		{
+			if (m.mmSecret[tries] != sec) continue;
+			Line l = level.Lines[m.mmLine[tries]];
+			double len = l.delta.Length();
+			if (len < 1.0) continue;
+			Vector2 n = (l.delta.y, -l.delta.x) / len;
+			if (sec == 1 && l.frontsector && l.frontsector.isSecret()) n = -n;
+			Vector2 q = l.v1.p + l.delta * 0.5 + n * 180.0;
+			if (!level.IsPointInLevel((q, RSQCO_Marine.FloorAt(q) + 1.0))) continue;
+			Vector3 old = p.pos;
+			p.SetOrigin((q, RSQCO_Marine.FloorAt(q)), false);
+			if (!p.TestMobjLocation()) { p.SetOrigin(old, false); continue; }
+			p.angle = atan2(-n.y, -n.x);
+			m.PlaceNear(p.pos, p.angle);
+			if (!m.CanWalkTo((l.v1.p + l.delta * 0.5 + n * 56.0, p.pos.z))) continue;
+			tries++;
+			return true;
+		}
+		return false;
+	}
+	void Lost(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		int now = level.maptime;
+		if (k == 2) { Clear(); m.nMapMind = 0; }
+		if (k < 80) return;
+		if (step == 0 || step == 2)
+		{
+			if (!Before(m, p, step / 2)) { Told(false, step == 0 ? "no door on this map to stand before" : "no secret's wall on this map to stand before"); step += 2; if (step == 2) tries = 0; return; }
+			Calm(m); m.Settle();
+			Set("rsqco_secrets", step == 2 ? 1 : 0);
+			if (step == 2) for (int i = 0; i < m.mmTold.Size(); i++) m.mmTold[i] = m.mmSecret[i] != 0 ? 0 : 2;
+			m.mmNext = 0; m.mmStage = 0; keep = now; keep2 = m.nMapMind; a1 = null;
+			Console.Printf("NEXT 12 tic %d: you stand before the %d. thing, line %d, at %.0f %.0f", k, tries, m.mmLine[tries - 1], p.pos.x, p.pos.y);
+			step++;
+		}
+		else if (step == 1 || step == 3)
+		{
+			int t = now - int(keep);
+			// (the wait of forty seconds is not waited out: it is set as over)
+			if (t > 20 && m.nMapMind == keep2) { m.mmNew = now - RSQCO_Marine.MM_LOST - 5; m.lastFoeTic = -9999; }
+			if (t % 35 == 0) Console.Printf("NEXT 12 tic %d: stage %d, line %d, %.0f from you", k, m.mmStage, m.mmStage > 0 ? m.mmLine[m.mmIx] : -1, m.Distance2D(p));
+			if (m.mmStage == 2) { if (now > m.mmTic + 120) { Told(true, String.Format("%s: he stood before line %d and looked", step == 1 ? "a door not opened" : "a secret's wall", m.mmLine[m.mmIx])); m.mmStage = 0; tries = step == 1 ? 0 : tries; step++; if (step == 4) step = 5; } }
+			else if (t > 420) { Told(false, step == 1 ? "he showed no door" : "he showed no secret's wall"); tries = 0; step++; if (step == 4) step = 5; }
+		}
+	}
+}
