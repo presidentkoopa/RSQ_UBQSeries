@@ -145,7 +145,14 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		shown = "?";
 		return true;
 	}
-	void PayBack(RSQAS_Vended v, PlayerPawn mo) { let b = Of("RS_ScoreService"); if (b) b.GetInt("gold.add", "gadgets", COST[v.slot], 0, mo); }        // (his gold)
+	// GOLD-3 (code read 2026-12-24): his gold, exactly what he paid. RSQ Score adds Rank's part to all gold that comes in, so what is over goes back (as arena.zs Give)
+	void PayBack(RSQAS_Vended v, PlayerPawn mo)
+	{
+		let b = Of("RS_ScoreService");
+		if (!b) return;
+		int n = COST[v.slot], had = b.GetInt("gold", "", 0, 0, mo), now = b.GetInt("gold.add", "gadgets", n, 0, mo);
+		if (had >= 0 && now > had + n) b.GetInt("gold.spend", "gadgets", now - had - n, 0, mo);
+	}
 	// the room is being left: what lies in the hatch is his, and what his pockets will not hold is paid back
 	static void Leaving()
 	{
