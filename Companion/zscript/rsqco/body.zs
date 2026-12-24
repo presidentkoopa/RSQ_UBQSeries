@@ -676,7 +676,7 @@ class RSQCO_Body play
 				if ((mo[14] < 0.035 && foot0 >= 0.035) || (mo[19] < 0.035 && foot1 >= 0.035))
 				{
 					wYv += moRun ? 1.2 : 0.55;
-					if (steps) m.A_StartSound("rsqco/step", CHAN_BODY, CHANF_OVERLAP, moRun ? 0.5 : 0.28, ATTN_NORM, moRun ? 0.92 : 1.0);
+					if (steps) m.A_StartSound("rsqco/step", CHAN_BODY, CHANF_OVERLAP, moRun ? 0.5 : 0.28, ATTN_NORM, moRun ? 1.45 : 1.6);   // (RSQ Melee's thud, pitched up to a boot: this lane's two numbers, NOT HEARD)
 				}
 			}
 			foot0 = mo[14]; foot1 = mo[19];
