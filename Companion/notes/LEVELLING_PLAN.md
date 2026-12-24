@@ -129,3 +129,51 @@ player. It was called the full version and is not. Owed, in this order, on `comp
    resolver, `rsqProvRev`, the services found once) and check the first pass against it: `RsqFriendClaim` changes a
    provenance record in place (does the memo see it?), `RsqFriendInfoFor` walks the list on every claim, the
    Companion asks the service on a shot. Nothing of his may run per pellet or per hit that a player's does not.
+
+## SECOND PASS, CODED 03:09 (branch `companion-levels` b104dcc82, merged into `companion-check-2` ee288de80). NOT COMPILED
+What was read first (items 0 to 2 of his list), and what it changed:
+- THE OPTIMIZATION PASS. `PerPlayerStats.zsc` 242 to 268 (one credit answer a hit: the memo is keyed on tic, shot,
+  victim and the two stacks), 877 (`ParentProvenanceKept`, keyed on `rsqProvRev`), 1060 (services found once).
+  THE FIRST PASS AGAINST IT: a claim changes a record in place, never between the three questions of one hit, and the
+  record stays the same object, so both memos hold. TWO THINGS WERE WRONG AND ARE FIXED: every other caller of
+  `RSQGB_Service` (the HUD, RSQ Wheel) paid four name compares for the friend requests, now one test of two letters;
+  `RsqFriendInfoFor` made a class-name string at every claim and missile, now it finds the same object first.
+  What a hit of his costs Gun Bonsai is what a hit of the player's costs: the same three questions, one memo.
+- HIS OWN XP IN BOTH SETTINGS, AND NOT BY FriendPlayer. The engine reads FriendPlayer only in its own chase and look,
+  the seeker check, teams and spectral damage (p_enemy.cpp 1119, 1834, 2470; p_mobj.cpp 3591, 7602 to 7717;
+  p_interaction.cpp 1199), none of which he uses. BUT THREE SERIES MODS READ IT and take a FriendPlayer's kills for the
+  player's: Arcade Systems `bestiary.zs` 299, RSQ Miniboss `handler.zs` 442, RSQ SlowMo `clock.zs` 2446 and `down.zs`
+  645. Setting it would have made His Kills Are Yours half-on for them when it is off. INSTEAD: RSQ Gun Bonsai VR's
+  `RSQGB_FriendProxy` (service.zs), an item his first claim hands him. `GetPlayerDamageSource` reads it (XP), and its
+  `ModifyDamage` hands what he deals in his own name to the player's record first, so the gun's damage upgrades act
+  (the engine asks the ATTACKER's items: p_interaction.cpp 1225). It lapses a minute after his last claim.
+- THE PROJECTILE PATH. `EventHandler.zsc` WorldThingSpawned calls `OnProjectileCreated` for a missile whose target is a
+  PlayerPawn; it runs when the missile first ticks, after his claim on it (dthinker.cpp 602 to 621). With His Kills
+  Are Yours on his missile's target IS the player, so only the list kept the upgrades from him. With it off: one new
+  branch there for a missile whose master is a weapon object whose master is its target.
+
+EVERY GUN UPGRADE, AND WHETHER A GUN OF HIS TAKES IT NOW:
+| Upgrade | His gun | Why |
+|---|---|---|
+| Weapon Damage, HE Shots, Explosive Death, Submunitions, Aggressive Defence, fire / poison / acid / lightning and their masteries | yes (first pass) | they act on the hit |
+| Bouncy, High Velocity, Piercing, Homing | YES NOW | they change the missile when it is born; Gun Bonsai does it to his |
+| Fragmentation | YES NOW | marks the missile; the fragments come on the hit |
+| Decoy Flares | YES NOW | draws off the seekers hunting the one who fired: HIM (`WeaponInfo.RsqPawn`) |
+| Rapid Fire | YES NOW | it speeds up a weapon sprite and he has none: he reads the level ("friend.upgrade") and fires 1 + level/2 times as fast (`LevelGap`) |
+| Elemental Synthesis | YES NOW | it asked "the gun in your main hand"; for a friend's gun it now asks the gun being paid |
+| Beam | NO | it turns the bullet's damage into a rail shot fired by the engine's monster rail call from the PLAYER, along the player's aim. From him it needs his aim and a look at whose XP the rail is. Can be done; needs a rig run to do it right |
+| Cleave, Sweep, Shield, Swiftness, Dark Harvest | NO | melee weapons only, and each measures from or rewards the body that holds the weapon, which Gun Bonsai takes to be the player (Cleave and Sweep: within reach of YOU; Dark Harvest heals YOU; Swiftness stops time for YOU; Shield guards YOU). Each would need rewriting for a holder who is no player |
+The other eleven (Blast Shaping, Player Damage, Tough as Nails, Bandoliers, Thorns, ECM, Intuition, Indestructable,
+Hazard Suit, Juggler, the three Leeches) are upgrades of YOUR BODY, never of any gun.
+
+THIN, FOUND IN THIS PASS, NOT FIXED (to see on the rig):
+- A BLAST AN UPGRADE OF HIS SETS OFF (HE Shots, fragments, a chain) is spawned in the PLAYER's name: the upgrades' code
+  takes a PlayerPawn there (`OnKill(PlayerPawn ...)`, Lightning's `target.player`). Its XP goes where the player's own
+  blasts go: the gun in a hand of the player (`ResolveCredit`'s last rule). The hit itself and burn, poison, acid and
+  shock over time pay HIS gun (`Dot.zsc` 122 carries the gun). Fix when it can be run: the blast's record at its spawn.
+- The player's BODY upgrades (Player Damage) act on his hits too, as they did in the first pass with the setting on.
+- He must be able to carry an item. He is no player; a missile carries Homing's helper the same way.
+STILL OWED from the list above: 4 his status screen (waits for the owner's word on the gesture), 5 respec in the Break
+Room, 6 the other mods and his hidden weapon objects, ammo on his gun facing the player, a health bar and "Lv. 2".
+DONE from it: his levels counting for the player (`rsqco_levels_count`, menu His Levels Count For You, off).
+
