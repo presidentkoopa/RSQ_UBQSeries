@@ -16,4 +16,4 @@ qzt_walk 0; changemap MAP01; wait 90; give UBQS_Saber; wait 5; use UBQS_Saber; w
 rsqco_ck 90; wait 600; closemenu; resurrect;
 rsqco_ck 91; wait 600; closemenu; resurrect;
 rsqco_ck 92; wait 600; closemenu; resurrect;
-rsqco_ck 0; wait 20; quit
+rsqco_ck 0; wait 20; openmenu RSQCO_Options; wait 60; closemenu; wait 10; openmenu RSQCO_Test; wait 60; closemenu; wait 10; quit
