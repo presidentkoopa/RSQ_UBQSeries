@@ -233,7 +233,13 @@ class SSQ_Handler : EventHandler
 	{
 		if (!w) return false;
 		String n = w.GetClassName();
-		return n.IndexOf('Hands') >= 0 || n.IndexOf('UBQS_') == 0;
+		return n.IndexOf('Hands') >= 0 || n.IndexOf('UBQS_') == 0 || IsSetHand(n);
+	}
+	// the empty hand, or the other fist, of a set RS Forge made (Vanilla Doom VR's VDVR_FreeHand, VDVR_FistTwin): the set puts them there by itself (2026-12-24)
+	static clearscope bool IsSetHand(String n)
+	{
+		int l = n.Length();
+		return l > 9 && (n.Mid(l - 9) == "_FreeHand" || n.Mid(l - 9) == "_FistTwin");
 	}
 
 	// the off-hand weapon another mod would hand back when we let go, if there is one: the pack's empty hands
@@ -246,6 +252,14 @@ class SSQ_Handler : EventHandler
 		{
 			let w = Weapon(mo.FindInventory(fillers[k]));
 			if (w) return w;
+			// (a set's own free hand, before a saber nobody picked)
+			for (let i = mo.Inv; i && k == 0; i = i.Inv)
+			{
+				let f = Weapon(i);
+				if (!f) continue;
+				String n = f.GetClassName();
+				if (n.Length() > 9 && n.Mid(n.Length() - 9) == "_FreeHand") return f;
+			}
 		}
 		return null;
 	}
