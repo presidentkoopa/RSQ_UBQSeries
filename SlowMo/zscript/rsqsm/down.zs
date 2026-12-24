@@ -102,6 +102,8 @@ class RSQSM_Down : EventHandler
 	int    endTic[MAXPLAYERS], endHow[MAXPLAYERS];       // 1 revived, 2 failed
 	int    lastKill[MAXPLAYERS];
 	int    lastKillE[MAXPLAYERS];                        // how much of the Clock was gone at that kill (the tier)
+	int    helpTic[MAXPLAYERS], helpFrom[MAXPLAYERS], helpE[MAXPLAYERS];   // A FRIEND ON HIM (HelpAsk, below): the last tic one asked,
+	                                                     // the tic he began (0 nobody), and how much of the Clock was gone then (the tier)
 	double bankHp[MAXPLAYERS], bankAr[MAXPLAYERS];
 	int    invulUntil[MAXPLAYERS];
 	int    livesSeen[MAXPLAYERS];
@@ -316,6 +318,7 @@ class RSQSM_Down : EventHandler
 		{
 			downOn[n] = false; downStart[n] = 0; clk[n] = 0; pool[n] = 0; owed[n] = 0; beatNext[n] = 0; beatN[n] = 0; held[n] = false;
 			endTic[n] = 0; endHow[n] = 0; cOn[n] = false; invulUntil[n] = 0; bankHp[n] = 0; bankAr[n] = 0; livesSeen[n] = -1;
+			helpTic[n] = 0; helpFrom[n] = 0; helpE[n] = 0;
 		}
 		mapFresh = true;
 		tMon.Clear(); tPn.Clear(); tIcon.Clear(); tSpawned.Clear(); tDead.Clear(); tCol.Clear(); tBorn.Clear(); tDeadTic.Clear(); tName.Clear(); tHurt.Clear(); bnMon.Clear(); bnPn.Clear();
@@ -427,7 +430,8 @@ class RSQSM_Down : EventHandler
 				else
 				{
 					ClockTick(n);
-					if (clk[n] <= 0) Fail(n, String.Format("the clock ran out (%d of %d targets dead)", Killed(n), OwedOf(n)));
+					if (HelpDone(n)) HelpUp(n);
+					else if (clk[n] <= 0) Fail(n, String.Format("the clock ran out (%d of %d targets dead)", Killed(n), OwedOf(n)));
 					else
 					{
 						Heartbeat(n); WatchTargets(n);
@@ -511,9 +515,52 @@ class RSQSM_Down : EventHandler
 	// DEATH IN: one real tic a tic; the pool pours in at most (1 - Slowest Drain) a tic; never above the Clock
 	private void ClockTick(int n)
 	{
+		if (Helped(n))
+		{
+			if (helpFrom[n] == 0)
+			{
+				helpFrom[n] = level.maptime; helpE[n] = Elapsed(n);
+				Log(String.Format("player %d: a friend is on him, %.2f s left: DEATH IN stands still and the bar fills", n, clk[n] / TICRATE));
+			}
+			double fast = min(pool[n], (1.0 - MinDrain()) * HELP_FAST);
+			pool[n] -= fast;
+			clk[n] = min(ClockTics(), clk[n] + HELP_FAST + fast);
+			return;
+		}
+		if (helpFrom[n] != 0) { helpFrom[n] = 0; Log(String.Format("player %d: his friend is off him, %.2f s left: DEATH IN runs again", n, clk[n] / TICRATE)); }
 		double pour = min(pool[n], 1.0 - MinDrain());
 		pool[n] -= pour;
 		clk[n] = min(ClockTics(), clk[n] - 1.0 + pour);
+	}
+
+	// A FRIEND GETS YOU UP (owner 2026-12-24, of RSQ Companion's marine: "when he comes to get us, the countdown stops, and the
+	// bar fills up 2x as fast"). RSQSM_Service "down.help", intArg the player, asked every tic a friend is on him:
+	//   DEATH IN stands still, and the bar fills by itself at twice the speed it drains (HELP_FAST); what your own hits buy
+	//   pours in twice as fast too. FULL, and he has been on you HELP_LEAST tics: you are up (my reading: the owner did not
+	//   say what a full bar does; the tier is the step the bar stood in when he reached you, not the full one he filled).
+	//   He lets go, or goes DOWN himself: the asking stops and the clock runs on from where the bar then stands.
+	// The monster you still owed is not dead: it is let go as when a Score life catches you (LetTargetsGo).
+	const HELP_FAST = 2.0;
+	const HELP_LEAST = 35;     // my number: one second, so a bar that is still full does not get you up at a touch
+	bool Helped(int n) { return helpTic[n] > 0 && level.maptime - helpTic[n] <= 2; }
+	int HelpAsk(int n)
+	{
+		if (!IsDown(n)) return 0;
+		helpTic[n] = level.maptime;
+		return 1;
+	}
+	private bool HelpDone(int n)
+	{
+		return Helped(n) && helpFrom[n] > 0 && clk[n] >= ClockTics() && level.maptime - helpFrom[n] >= HELP_LEAST;
+	}
+	private void HelpUp(int n)
+	{
+		Log(String.Format("player %d: the bar is full, his friend gets him up (%d tics on him)", n, level.maptime - helpFrom[n]));
+		lastKill[n] = level.maptime;
+		lastKillE[n] = helpE[n];
+		helpFrom[n] = 0; helpTic[n] = 0;
+		LetTargetsGo(n);
+		Revive(n);
 	}
 
 	// THE RESET (owner 11-07 06:35): a target killed while others remain -- the bar back to full with a fast bright refill
@@ -806,6 +853,7 @@ class RSQSM_Down : EventHandler
 		beatNext[n] = level.maptime;
 		beatN[n] = 0;
 		lastKill[n] = 0; lastKillE[n] = 0;
+		helpTic[n] = 0; helpFrom[n] = 0;
 		bankHp[n] = 0; bankAr[n] = 0;
 		iconsUsed[n] = 0;
 		Log(String.Format("player %d went DOWN: a lethal hit (%d at %d HP from %s) held at %d HP; DEATH IN %.1f s real, bar %.1f / %.1f / %.1f s, kills owed %d (DOWN %d since the last Score life spent), world to %d%%",
@@ -1534,7 +1582,10 @@ class RSQSM_Down : EventHandler
 		bool lived = pmo.health > 0;
 		Log(String.Format("player %d: DOWN failed (%s): the killing blow at %d HP -> health %d (%s)", n, why, hp, pmo.health,
 			lived ? "a Score life holds him" : "dead"));
-		if (!lived) return;
+		if (lived) LetTargetsGo(n);
+	}
+	private void LetTargetsGo(int n)
+	{
 		// FAILING WITH A SCORE LIFE (DOWN arms with or without lives, 11-16: a life held catches the blow here): the spawned
 		// targets go in teleport fog; the map's own killer loses its mark and stays
 		for (int i = 0; i < tMon.Size(); i++)

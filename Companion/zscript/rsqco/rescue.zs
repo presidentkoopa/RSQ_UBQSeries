@@ -1,0 +1,104 @@
+// RSQ Companion: HE GETS YOU UP WHEN YOU GO DOWN (the owner, 2026-12-24 09:00: "for DOWN when he comes to get us, the
+// countdown stops, and the bar fills up 2x as fast, lets say he takes 1/2 damage when reviving us, if he goes DOWN then one
+// of us needs to shoot our target or we lose a score life / die"). NOT COMPILED, NOT RUN.
+//
+// WITH RSQ SLOWMO LOADED (its DOWN is the only DOWN you have), the moment you are DOWN:
+//   HE COMES      whatever he was told: he leaves his post, starts no other move, and does not circle in the fight. He takes
+//                 the way he always takes to you, shooting as he runs, the monster you owe first (it is left on one point of
+//                 health for you, as every monster of yours is).
+//   HE IS ON YOU  inside HE_AT: down on one knee, his free hand out to you, his gun quiet. Every tic he asks RSQ SlowMo for
+//                 "down.help": DEATH IN stands still, the bar fills at twice the speed it drains, and full it gets you up
+//                 (SlowMo/zscript/rsqsm/down.zs HelpAsk). Crawl off further than HE_OUT and it stops.
+//   HALF DAMAGE   while he is on you (DamageMobj, marine.zs).
+//   HE GOES DOWN  the asking stops and your clock runs on. Then it is his target or yours: he shoots from his knee, and
+//                 this once he may finish it. His target dead: he is up, and on his way to you again. Yours dead: you are up.
+//                 Your hand cannot lift him while you are DOWN yourself. Neither in time: a Score life, or you die.
+//   AFTER         told to stay before, he goes back to where he was told.
+// TO KNOW: while you are DOWN the world runs at a twentieth of its speed (down.zs DEPTH) and he does not (RSQ SlowMo leaves
+// the series' own actors in real time), so little can hit him on the way.
+// HE_AT AND HE_OUT ARE THIS LANE'S: about 1.4 m and 2 m at his size.
+
+extend class RSQCO_Marine
+{
+	const HE_AT = 44.0;
+	const HE_OUT = 64.0;
+	bool heDown;                    // you are DOWN and he means to get you up
+	bool heOn;                      // he is on you
+	int nRescue;
+	transient CVar cvRevive;
+
+	private Service HeAsk()
+	{
+		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SLOWMO]) return null;
+		return hand.series.slowmo;
+	}
+
+	// first thing of his every tic (marine.zs Think)
+	void HelpLook()
+	{
+		bool was = heDown;
+		heDown = false;
+		let sv = HeAsk();
+		if (sv != null && leader != null && leader.player != null)
+		{
+			if (cvRevive == null) cvRevive = CVar.FindCVar("rsqco_revive");
+			if (cvRevive == null || cvRevive.GetBool()) heDown = sv.GetInt("down", "", leader.PlayerNumber(), 0, null) == 1;
+		}
+		if (heDown && !was) Say(String.Format("RESCUE you are DOWN, %.0f away: he comes", Distance2D(leader)));
+		if (!heDown && was)
+		{
+			if (heOn) { ackTics = 30; refused = false; }
+			heOn = false;
+			foe = null; hadFoe = false;
+			Say("RESCUE over: you are up, or it is lost");
+			if (staying && (post.xy - pos.xy).Length() > 24.0) { sent = true; sentTic = level.maptime; sentFrom = pos; }
+		}
+	}
+
+	// true while he is on you: he kneels, and does nothing else
+	bool HelpTick()
+	{
+		if (!heDown) return false;
+		let sv = HeAsk();
+		bool near = sv != null && Distance2D(leader) < (heOn ? HE_OUT : HE_AT) && abs(leader.pos.z - pos.z) < 48.0 && CheckSight(leader);
+		if (!near)
+		{
+			if (heOn) { heOn = false; Say("RESCUE he lost hold of you"); }
+			return false;
+		}
+		if (!heOn) { heOn = true; nRescue++; Say("RESCUE he is on you"); }
+		sv.GetInt("down.help", "", leader.PlayerNumber(), 0, self);
+		vel.xy = (0, 0);
+		foe = null; hadFoe = false;
+		wantYaw = AngleTo(leader);
+		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+		wantLook = leader.pos + (0, 0, leader.height * 0.6);
+		wantGesture = 5;
+		if (InStateSequence(CurState, FindState("See"))) SetStateLabel("Spawn");
+		stalls = 0; bump = 0; markTic = level.maptime; markDist = 1000000.0;
+		return true;
+	}
+
+	// is this the monster you owe?
+	bool YouOwe(Actor v)
+	{
+		if (!heDown || v == null) return false;
+		let sv = HeAsk();
+		return sv != null && sv.GetInt("down.mark", "", 0, 0, v) == 1;
+	}
+
+	// you are both DOWN: his target and yours are his to finish (the one time besides THAT ONE that rule 3 gives way)
+	bool LastStand(Actor v) { return isDown && heDown && v != null && (v == downedBy || YouOwe(v)); }
+
+	// (marine.zs Downed) he shoots from his knee while you are DOWN too
+	void DownedFight()
+	{
+		if (!heDown) { foe = null; hadFoe = false; return; }
+		if (downedBy != null && Hostile(downedBy) && Distance3D(downedBy) < SIGHT && CheckSight(downedBy) && (foe == null || !YouOwe(foe)))
+		{
+			foe = downedBy; foeSeen = level.maptime; foeAt = foe.pos;
+		}
+		Fight();
+		if (foe != null) wantYaw = aimYaw;
+	}
+}

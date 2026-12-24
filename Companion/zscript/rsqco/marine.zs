@@ -193,6 +193,7 @@ class RSQCO_Marine : Actor
 		if (user == null || user != leader) return false;
 		if (isDown)
 		{
+			if (heDown) return true;            // you are DOWN yourself: one of you must shoot his target (rescue.zs)
 			if (downLate) return true;          // too late for a hand up: he is getting up by himself
 			Trusted(TR_REACHED, "you reached him while he was down");      // (trust.zs)
 			GetUp("you reached him", HEALTH_FULL);
@@ -243,6 +244,7 @@ class RSQCO_Marine : Actor
 		if (isDown || damage <= 0) return 0;
 		if (source == null || !source.bIsMonster || source.bFriendly || source.player != null) return 0;
 		hurtTic = level.maptime;
+		if (heOn) damage = max(1, (damage + 1) / 2);            // getting you up, he takes half (rescue.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
 		if (damage >= health) { GoDown(source); return 0; }
 		health -= damage;
@@ -252,6 +254,7 @@ class RSQCO_Marine : Actor
 	void GoDown(Actor by)
 	{
 		isDown = true;
+		heOn = false;                   // (he was getting you up: rescue.zs)
 		downedBy = by;
 		downTic = level.maptime;
 		downLate = false;
@@ -319,6 +322,7 @@ class RSQCO_Marine : Actor
 		if (downLate && since >= DownClock() + LATE_FOR) { GetUp("by himself", HEALTH_FULL / 4); return false; }
 		wantGesture = 5;
 		if (leader != null) wantLook = leader.pos + (0, 0, leader.height * 0.5);
+		DownedFight();                  // you are DOWN too: he shoots from his knee (rescue.zs)
 		bool walkingNow = InStateSequence(CurState, FindState("See"));
 		if (walkingNow) SetStateLabel("Spawn");
 		lastPos = pos;
@@ -449,7 +453,8 @@ class RSQCO_Marine : Actor
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
 		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn;      // (posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
-		body.reach = isDown && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
+		body.reach = (isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
+		body.helper = heOn;
 		body.gun = Gun();
 		body.aiming = foe != null;
 		body.aimYaw = aimYaw;
@@ -886,7 +891,7 @@ class RSQCO_Marine : Actor
 			double far = Distance3D(mo);
 			if (far > SIGHT) continue;
 			if (TandemHeld(mo)) continue;                       // in your headlock: he leaves it alone
-			cand.Push(mo); candScore.Push(far - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0) - TandemFirst(mo));    // what you threw up is first
+			cand.Push(mo); candScore.Push(far - (YouOwe(mo) ? 1000.0 : 0.0) - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0) - TandemFirst(mo));    // what you threw up is first
 		}
 		Actor best = null;
 		while (cand.Size() > 0 && best == null)
@@ -1124,7 +1129,7 @@ class RSQCO_Marine : Actor
 			double sawFar = g.reach * 41.0 / 165.0 + radius;            // centimetres to map units, at his size
 			if (foe == null || Distance2D(foe) - foe.radius > sawFar) { nextShot = now + 4; return; }
 			int dmg = random[RSQCO_Shot](g.dmgLo, g.dmgHi);
-			if (foe != thatFoe && (foe.bBoss || HisLately(foe)) && dmg >= foe.health && TandemFirst(foe) <= 0) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
+			if (foe != thatFoe && (foe.bBoss || HisLately(foe)) && dmg >= foe.health && TandemFirst(foe) <= 0 && !LastStand(foe)) dmg = max(foe.health - 1, 0);      // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
 			if (!foe.bNoBlood) foe.SpawnBlood(foe.pos + (0, 0, foe.height * 0.5), yaw, max(dmg, 1));
 			if (dmg > 0) { foe.DamageMobj(self, by, dmg, 'Melee', 0, yaw); hits++; total += dmg; if (foe.health <= 0) nKills++; }
 		}
@@ -1143,7 +1148,7 @@ class RSQCO_Marine : Actor
 					if (v == leader || v.player != null || v.bFriendly || !v.bShootable) continue;      // rule 2: never him, never a friend
 					int dmg = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) + 0.5);
 					if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
-					else if (v != thatFoe && (v.bBoss || HisLately(v)) && dmg >= v.health && TandemFirst(v) <= 0) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
+					else if (v != thatFoe && (v.bBoss || HisLately(v)) && dmg >= v.health && TandemFirst(v) <= 0 && !LastStand(v)) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
 					if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));
 					if (dmg > 0)
 					{
@@ -1499,12 +1504,14 @@ class RSQCO_Marine : Actor
 		if (at < hand.tbase) at = hand.tbase;
 		if (at > newest + 1) at = newest + 1;
 
+		HelpLook();                                             // are you DOWN? (rescue.zs)
 		if (Downed()) return;
 		bShootable = true;                                      // (the handler takes it off for the length of the player's own shots)
 		if (health < HEALTH_FULL && foe == null && level.maptime > hurtTic + 175 && (level.maptime & 3) == 0) health++;
 		if (Mantling()) return;
 		if (OnFloor()) airJumps = 0;
 		if (level.maptime < dashTic + 12) { Fight(); lastPos = pos; return; }      // in the air of a dodge: let it carry him
+		if (HelpTick()) { lastPos = pos; return; }              // you are DOWN and he is on you (rescue.zs)
 		if (ShoulderTick()) { lastPos = pos; return; }          // your hand is on his shoulder (shoulder.zs)
 		BatTick();                                              // his blade at a shot coming in, with RSQ Saber loaded (bat.zs)
 		Dodge();
@@ -1512,6 +1519,9 @@ class RSQCO_Marine : Actor
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
 		// HIS ARM'S MOVES, one at a time (each starts only when no other is playing). The order is who asks first:
+		// (none of them while you are DOWN: he is on his way to you. rescue.zs)
+		if (!heDown)
+		{
 		if (PoseTick()) { lastPos = pos; return; }                    // he is posing for you (pose.zs)
 		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait; first, because it drops its move for a monster (idle.zs)
 		if (BumpTick()) { lastPos = pos; return; }                    // his fist is out for yours (bump.zs)
@@ -1525,8 +1535,9 @@ class RSQCO_Marine : Actor
 		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
 		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
 		if (SawTick()) { lastPos = pos; return; }                     // his arm is back to throw his disc: he stands (sawthrow.zs, with RSQ ShieldSaw loaded)
+		}
 		if (ackTics > 0) ackTics--;
-		if (staying)
+		if (staying && !heDown)
 		{
 			// at his post, or on his way to it. Pushed off it (a lift, a crusher's floor): he steps back onto it.
 			Vector2 back = post.xy - pos.xy;
@@ -1634,12 +1645,13 @@ class RSQCO_Marine : Actor
 		}
 
 		// ---- stand off: near him, in sight, about on his level
-		if (holding) { if (gap > HOLD_OUT || !sees) holding = false; }
+		if (heDown) holding = false;                    // you are DOWN: all the way to you
+		else if (holding) { if (gap > HOLD_OUT || !sees) holding = false; }
 		// (it was two stairs, 48: he stood under a ledge he can climb now and called it beside you. One step.)
 		else if (gap < HOLD_IN && sees && abs(dz) <= MaxStepHeight) holding = true;
 		if (holding && directOk) at = newest + 1;       // beside him with open floor between: his trail so far is behind it
 
-		bool crowd = gap < SPACE && abs(dz) < Height;
+		bool crowd = !heDown && gap < SPACE && abs(dz) < Height;
 		if (crowd)
 		{
 			// in his face: step straight back from him
@@ -1675,14 +1687,14 @@ class RSQCO_Marine : Actor
 			vel.xy = (0, 0);
 			wantYaw = AngleTo(leader);
 		}
-		if (flankTic == level.maptime && flankDir.Length() > 0.5)
+		if (!heDown && flankTic == level.maptime && flankDir.Length() > 0.5)
 		{
 			// the player stands in his line of fire: he steps aside. This is not being stuck
 			vel.xy = flankDir * 7.0;
 			want = 7.0;
 			markTic = level.maptime; markDist = 1000000.0; stalls = 0;
 		}
-		else if (FightMove())
+		else if (!heDown && FightMove())
 		{
 			// a monster in his sights: he keeps his distance and sidesteps (above). This is not being stuck either
 			want = FM_SPEED;

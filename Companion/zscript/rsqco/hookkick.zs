@@ -92,7 +92,7 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (now < hkkNext || now < hookNext || hookPhase != 0 || isDown || staying || !OnFloor() || health < HKK_HEALTH) return false;
 		if (body == null || body.shotOn || leader.health <= 0) return false;
-		if (foe == null || foeSeen < now - 1 || !Hostile(foe) || foe.bBoss || HisLately(foe)) return false;
+		if (heDown || foe == null || foeSeen < now - 1 || !Hostile(foe) || foe.bBoss || HisLately(foe)) return false;
 		// (foeSeen is last tic's: this runs before he thinks. He saw it then.)
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
 		if (foe.pos.z > foe.floorz + 8.0 || abs(foe.pos.z - pos.z) > HKK_STEP) return false;

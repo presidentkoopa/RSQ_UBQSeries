@@ -3283,6 +3283,9 @@ class RSQSM_Service : Service
 		// Dark), "down.left" real tics left on DEATH IN (-1 not DOWN), "down.mark" / "down.target" objectArg a monster -> 1
 		// while it is a living DOWN target (RSQ VisualRewards keeps its bar up), "down.bank" (stringArg "health" / "armor",
 		// intArg player, doubleArg amount -> 1 banked: RSQ VisualRewards' bits flown into the plate)
+		// "down.help" intArg player: a friend is on him this tic (ask every tic): DEATH IN stands still and the bar fills at
+		// twice the speed it drains; full, he is up (down.zs HelpAsk). 1 he is DOWN, 0 he is not (RSQ Companion asks)
+		if (request ~== "down.help") { let dh = RSQSM_Down.Get(); return (dh && intArg >= 0 && intArg < MAXPLAYERS) ? dh.HelpAsk(intArg) : 0; }
 		if (request ~== "down.bank") { let d = RSQSM_Down.Get(); return (d && d.Bank(intArg, stringArg, doubleArg)) ? 1 : 0; }
 		if (request.Left(4) ~== "down") return DownAsk(request, intArg, objectArg);
 		return -1;

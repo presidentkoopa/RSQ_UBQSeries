@@ -37,6 +37,7 @@ server bool rsqco_pulse = true;    // Controller Pulse: in the headset, both con
 server bool rsqco_slowmo = true;   // His Dive Slows Time: with RSQ SlowMo loaded, his dive from a rocket asks it for slow motion
 server bool rsqco_tandem = true;   // Tandems: with RSQ Melee or RSQ Grapple, a monster you launch or kick is his first target in the air; one in your headlock he leaves alone
 server bool rsqco_trust = true;    // Trust: an unseen number (a hand up when he is down, fist bumps) that makes him bolder or more careful
+server bool rsqco_revive = true;   // He Revives You: with RSQ SlowMo, when you go DOWN he comes to you; while he is on you DEATH IN stands still and the bar fills twice as fast
 server bool rsqco_bump = true;     // Fist Bump: hold a fist out at him from near by and he holds his out for it
 server bool rsqco_debug = false;   // Test and Debug: RSQCO lines in the console (map, each rung of the ladder, totals)
 server int rsqco_gun = -1;         // Test and Debug: -1 he chooses his gun; 0 and up puts that gun of the loaded table in his hands
