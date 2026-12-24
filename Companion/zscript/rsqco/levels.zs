@@ -19,18 +19,30 @@
 //   lists, its master himself. Made again on every map; the record finds the new one by its class.
 //   EVERY BLOW HE DEALS, with gun, butt, fist, blade or whip, is the gun's in his hands at the time: it is he who
 //   deals it, and the claim is on him. A missile of his is claimed for the gun that fired it.
-// WHAT AN UPGRADE DOES FOR HIM: the ones that act when a hit lands (more damage, HE rounds, explosive death,
-// submunitions, fire, poison, acid, lightning and their masteries) work as they do for you: Gun Bonsai runs them on the
-// hit. The rest are not offered on a gun of his (RSQ Gun Bonsai VR's list, WeaponInfo RsqFriendTakes).
-// ONLY WITH HIS KILLS ARE YOURS ON (the default): with it off his damage names him, and Gun Bonsai pays nothing, as before.
-// NOT DONE: his guns on Gun Bonsai VR's status screen and gauges; a respec of a gun of his.
+// WHAT AN UPGRADE DOES FOR HIM (2026-12-24 02:55, the owner on what the first pass left out: "inexcusable"):
+//   on a hit (more damage, HE rounds, explosive death, submunitions, fire, poison, acid, lightning, their masteries and
+//   Elemental Synthesis): Gun Bonsai runs them on his hit as on yours.
+//   on a missile (Bouncy, High Velocity, Piercing, Homing, Fragmentation, Decoy Flares): Gun Bonsai runs them on his
+//   rocket or plasma ball when it is born, with him as the one who fired (Decoy Flares draws off what hunts HIM).
+//   Rapid Fire: Gun Bonsai speeds up a weapon sprite and he has none, so he reads the level and fires that much faster
+//   himself (LevelGap, marine.zs Shoot).
+//   NOT ON A GUN OF HIS, and why (notes/LEVELLING_PLAN.md has each): Beam, and the five for melee weapons.
+// HIS KILLS ARE YOURS ON OR OFF. On: his damage names you. Off: it names him, and the item RSQ Gun Bonsai VR hands him
+// at his first claim (its RSQGB_FriendProxy) makes it yours for Gun Bonsai alone. His FriendPlayer is NOT set: Arcade
+// Systems' bestiary, RSQ Miniboss and RSQ SlowMo read it and would take his kills for yours with the setting off.
+// HIS LEVELS COUNT FOR YOU (rsqco_levels_count, off): a level of a gun of his also counts toward your own level there.
+// A BLOW WITH NO SHOT (butt, fist, blade, whip) renews the claim too, so a minute of nothing but fists keeps his gun paid.
+// NOT DONE: his status screen; a respec of a gun of his; his level over his head (the work list in LEVELLING_PLAN.md).
 // TO BE SEEN ON THE RIG BEFORE IT IS BELIEVED: that no other mod reacts to his hidden weapon objects (RSQ Gun Cards,
-// RSQ Distance Grab, the item glows); that a level of his opens the cards. Menu: His Guns Level.
+// RSQ Distance Grab, the item glows); that a level of his opens the cards; that he takes the item (he is no player);
+// whose XP a blast is that an upgrade of his sets off (it is spawned in your name: the gun in your hand may get it).
+// Menu: His Guns Level, His Levels Count For You.
 
 extend class RSQCO_Marine
 {
 	const LV_NAME = "The marine";
 	const LV_EVERY = 10;            // tics between two claims at the least (a claim holds for a minute)
+	const LV_RAPID = 70;            // tics between two reads of Rapid Fire's level (this lane's number: a card is picked seldom)
 
 	Array<String> lvCls;            // his weapon objects: the class...
 	Array<Weapon> lvGun;            // ...and the object
@@ -38,7 +50,8 @@ extend class RSQCO_Marine
 	int lvTic, lvLevel, nLvUp;
 	transient Service lvSvc;
 	transient bool lvAsked;
-	transient CVar cvLevels;
+	transient CVar cvLevels, cvLvCount;
+	int lvRapid, lvRapidTic;        // Rapid Fire's level on the gun in his hands, and when it is read next
 
 	Service LevelService()
 	{
@@ -51,9 +64,7 @@ extend class RSQCO_Marine
 		if (leader == null || leader.player == null) return false;
 		if (cvLevels == null) cvLevels = CVar.FindCVar("rsqco_levels");
 		if (cvLevels != null && !cvLevels.GetBool()) return false;
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		if (cvCredit != null && !cvCredit.GetBool()) return false;      // his damage must name you: Gun Bonsai's own rule
-		return LevelService() != null;
+		return LevelService() != null;      // (His Kills Are Yours on or off: see the head)
 	}
 
 	// his weapon object for this gun (see the head), made when first asked for
@@ -82,14 +93,21 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		if (g == lvFor && now < lvTic) return;
-		if (!LevelsOn()) return;
+		if (!LevelsOn()) { lvFor = null; lvRapid = 0; return; }
 		Weapon w = LevelObject(g);
-		if (w == null) return;
+		if (w == null) { lvFor = null; lvRapid = 0; return; }
 		int pn = leader.PlayerNumber();
-		if (lvSvc.GetInt("friend.claim", LV_NAME, pn, 0, w) != 1) return;
-		if (g != lvFor) lvLevel = -1;   // (another gun: its level is read afresh, and that is no level gained)
+		if (cvLvCount == null) cvLvCount = CVar.FindCVar("rsqco_levels_count");
+		double counts = (cvLvCount != null && cvLvCount.GetBool()) ? 1.0 : 0.0;     // His Levels Count For You
+		if (lvSvc.GetInt("friend.claim", LV_NAME, pn, counts, w) != 1) { lvFor = null; lvRapid = 0; return; }
+		if (g != lvFor) { lvLevel = -1; lvRapidTic = 0; }   // (another gun: its level is read afresh, and that is no level gained)
 		lvFor = g;
 		lvTic = now + LV_EVERY;
+		if (now >= lvRapidTic)          // RAPID FIRE: Gun Bonsai speeds up a weapon sprite, and he has none: he reads the level
+		{
+			lvRapid = lvSvc.GetInt("friend.upgrade", "TFLV_Upgrade_RapidFire", pn, 0, w);
+			lvRapidTic = now + LV_RAPID;
+		}
 		int lv = lvSvc.GetInt("friend.level", "", pn, 0, w);
 		if (lv != lvLevel)
 		{
@@ -97,6 +115,14 @@ extend class RSQCO_Marine
 			lvLevel = lv;
 			Say(String.Format("LEVELS his %s is level %d, %d in 1000 of the way to the next", g.title, lv, lvSvc.GetInt("friend.xp.permille", "", pn, 0, w)));
 		}
+	}
+
+	// The tics between two shots of the gun in his hands, after Rapid Fire. Gun Bonsai's own number: the weapon sprite runs
+	// 1 + level/2 times as fast (its RapidFire.zsc Tick, and the card's "x%.1f" of 1 + level/2.0).
+	int LevelGap(int wait)
+	{
+		if (lvRapid <= 0) return wait;
+		return max(1, int(wait / (1.0 + 0.5 * lvRapid)));
 	}
 
 	// a missile of his (marine.zs Shoot)

@@ -137,6 +137,7 @@ extend class RSQCO_Marine
 		Actor v = sbAt;
 		if (cvSaberDmg == null) cvSaberDmg = CVar.FindCVar("ubqs_damage");
 		int dmg0 = int(cvSaberDmg != null ? cvSaberDmg.GetFloat() : 30.0);                  // RSQ Saber's own cut
+		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
 		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
 		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
 		int hits = 0;

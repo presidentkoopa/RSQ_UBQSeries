@@ -1152,7 +1152,7 @@ class RSQCO_Marine : Actor
 		// HE DOES NOT WIN A FIGHT YOU SIT OUT (seen on the rig: the player walked a corridor without firing and he killed all six
 		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate (36 to 90, as it
 		// was for his shotgun: two and a half times as slow).
-		nextShot = now + (now - lastHisHurt <= HIS_FOR ? g.rate : int(g.rate * 2.5));
+		nextShot = now + LevelGap(now - lastHisHurt <= HIS_FOR ? g.rate : int(g.rate * 2.5));      // (LevelGap: Rapid Fire on this gun, levels.zs)
 		nShots++;
 		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
 	}
@@ -1289,6 +1289,7 @@ class RSQCO_Marine : Actor
 		if (g.shot == RSQCO_Gun.S_MELEE || g.muzzle < 25.0) return;
 		buttTic = now + BUTT_EVERY;
 		nextShot = max(nextShot, now + 10);                     // the gun has to come back to his shoulder
+		LevelClaim(g);                                          // (the blow is that gun's, for its level: levels.zs)
 		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
 		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
 		Actor v = foe;
