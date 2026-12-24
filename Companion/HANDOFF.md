@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 04:53. ONE PAGE. 18 features on main, run on the rig. 19 branches more on companion-check-2: THEY COMPILE (04:53), NONE HAS RUN. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 05:07. ONE PAGE. 18 features on main, run on the rig. 19 branches more on companion-check-2: THEY COMPILE (04:53), NONE HAS RUN. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -86,6 +86,9 @@ the first check), no call to a function that is not there, no field declared twi
      04:51 HIS WORD: "compile checks are granted". DONE 04:53, four launches: `companion-check-2` COMPILES (five
      packs built from it; three compile errors of this lane's fixed; `notes/TO_TEST.md`, top). NO FEATURE RAN.
      Only compiling is granted: a scene still needs his word. Front page: the Companion has its cell in the grid.
+     05:07: THE ONE TEST LAUNCH IS BUILT (his word 04:58: a room of this lane's design, a script ahead, both in
+     god mode): `tools/testroom/` on `companion-check-2`. The whole load COMPILES AND LOADS (launch 5). IT HAS NOT
+     RUN: the launch is his to grant. How to run it and what is not known: `notes/TO_TEST.md`, top.
   3. DONE 02:45 (branch `companion-levels`, in `companion-check-2`, not compiled): A7, "levelling first"; "gunbonsai,
      ours, RSQ GBOVR, the one with offhand support"; "full version". His guns level inside RSQ Gun Bonsai VR, a record
      each; the player picks his cards. THIS LANE CHANGED Gun Bonsai VR's core, with his leave. Plan and what was read:

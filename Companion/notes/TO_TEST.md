@@ -62,7 +62,25 @@ records set as your hands would set them). The pictures: `renders/check/`. The r
 
 
 
-## THE TEST PLAN: ONE LAUNCH (2026-12-24 04:58 to 05:00). NOT RUN, NOT BUILT
+## THE ONE LAUNCH IS BUILT AND WAITS FOR HIS WORD (05:07). IT COMPILES AND LOADS; NO SCENE HAS RUN
+His word 04:59, to "Shall I build the room and the script now, and stop before the launch?": "yes".
+ON BRANCH `companion-check-2` (fc6404ae6), `Companion/tools/testroom/` (test only):
+- `make_room.py` -> `maps/map01.wad`, `map02.wad`: the room (22 lines, 5 sectors: the stage, a ledge 48 up, a pit 96
+  down, a side room behind a doorway). `zscript.txt`: gives `tools/checktest` its stage in the room, adds scenes 50 to
+  60, says what came across on MAP02. `console.txt`: the launch's console script, 17,151 tics (490 s of game).
+  `room.sh <name>`: builds the five changed mods from the tree, zips the four test packs, starts the rig once; frames
+  become jpg while it runs; sounds started are logged. `report.py <log>`: PASS, FAIL or LOOK a scene.
+- THE SCENES ARE THE FOUR TEST PACKS', in the room: `checktest` 1 to 8 and `checktest2` 10 to 26 (both ran on 12-23 on
+  real maps), `checktest3` 30 to 43 (never run), `testroom` 50 to 60 (never run). `checktest2` now keeps to 10 to 29.
+THE COMPILE CHECK OF THE WHOLE LOAD, 05:06 (launch 5 of the day, `room.sh cc5 compile`): CLEAN. 22 packs with Vanilla
+Doom VR 0.99.10; rc 0; no script error; `ROOM MAP01: the stage is set`; he spawned in the room; his table read 8
+guns and 9 attachments; 13 series mods seen.
+TO RUN IT: `cd /home/claude/rigdata && ./room.sh room1` then `python3 .../tools/testroom/report.py logs/room1.log`,
+and LOOK at a frame of each scene in `shots/room1/`. About 9 minutes.
+NOT KNOWN UNTIL IT RUNS: whether a console line of 3,039 characters is taken whole (the 12-23 lines were shorter); the
+Wheel scenes (59, 60) are the least sure: the ring is opened by its own key alias and the triggers pulled blind.
+
+## THE PLAN AS DESIGNED (04:58 to 05:00)
 His words: 04:57 "design a plan for testing which usesu minimal engine launches"; 04:58 "if you had a script ahead of
 time you only need to do this once with you two on god mode, in a room of your design built to test what you need,
 where you have total control and can spawn in and out what you need." (The three-launch plan of 04:58 is withdrawn.)
