@@ -105,6 +105,7 @@ class RSQAS_Tally : RSQAS_StageCard
 		rows.Push(String.Format("CONTINUE %7d", run.tCont));
 		rows.Push(String.Format("SCORE    %7d", score));
 		place = multiplayer ? -1 : RSQAS_Run.Rank(Initials(mo.player), score, run.seed, run.col + 1);
+		CVar.SaveConfig();                                  // ROUTE-4 (code read 2026-12-24): the finished route and its place on the table are on the disk now, not only when the game is closed
 		Tape(70, String.Format("ROUTE CLEAR   SEED %06d   ", run.seed), -1);
 		Row("ROUTE CLEAR", "G", 0.62, 54);
 		RunTapes();

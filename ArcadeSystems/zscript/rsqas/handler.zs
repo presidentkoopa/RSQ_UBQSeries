@@ -489,7 +489,9 @@ class RSQAS_Handler : EventHandler
 		Console.Printf("RSQAS room %s: stage %d of %d, left %s, right %s%s", level.MapName, run.row + 1, RSQAS_Run.ROWS, l, r, resume ? " (resume)" : "");
 	}
 
-	override void WorldLoaded(WorldEvent e) { Enter(false); }
+	// ROUTE-4 (code read 2026-12-24): the engine writes its config only when the game is closed in good order, and the card, the ranking and all the rest are in it.
+	// So it is written here: on coming into the room, on leaving it (Go, GoHidden), at the tally (tally.zs) and at GAME OVER (continue.zs); each hidden in a change of map or a still board
+	override void WorldLoaded(WorldEvent e) { Enter(false); if (inRoom) CVar.SaveConfig(); }
 
 	// a map begins; or, `loaded`, a saved one comes back (RSQAS_Loaded below)
 	void Enter(bool loaded)
@@ -650,6 +652,7 @@ class RSQAS_Handler : EventHandler
 		let ps = CVar.FindCVar("rsqas_pistolstart");
 		if (ps && ps.GetBool()) fl |= CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH;
 		Console.Printf("RSQAS hidden: the path sends you to %s (%d of %d)", m, run.hNext + 1, run.hMaps.Size());
+		CVar.SaveConfig();                                  // (ROUTE-4)
 		level.ChangeLevel(m, 0, fl);
 	}
 
@@ -677,6 +680,7 @@ class RSQAS_Handler : EventHandler
 		if (ps && ps.GetBool()) fl |= CHANGELEVEL_RESETINVENTORY | CHANGELEVEL_RESETHEALTH;
 		if (!resume && RSQAS_Ambush.Due(run)) { run.amb = 1; run.Save(); m = RSQAS_Ambush.Hallway(); }
 		Console.Printf("RSQAS room sends you to %s (stage %d of %d, %s)", m, run.row + 1, RSQAS_Run.ROWS, right ? "right" : "left");
+		CVar.SaveConfig();                                  // (ROUTE-4)
 		level.ChangeLevel(m, 0, fl);
 	}
 
