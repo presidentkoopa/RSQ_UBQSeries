@@ -129,7 +129,7 @@ class RSQCO_WristCam : EventHandler
 		Vector3 bx = back, by = over ? -hx : hx, bz = bx cross by;
 		Vector3 eyeUp = (cos(pmo.angle) * sin(pmo.pitch), sin(pmo.angle) * sin(pmo.pitch), cos(pmo.pitch));
 		if ((bz dot eyeUp) < -0.2) { over = !over; by = -by; bz = -bz; hasPrev = false; }
-		if (!asked) { asked = true; class<Object> gc = "RSQGC_GCopyService"; cards = gc != null; }
+		if (!asked) { asked = true; String gn = "RSQGC_GCopyService"; class<Object> gc = gn; cards = gc != null; }
 		Vector3 offs = (back * WC_UP - hx * WC_BACK + bz * (cards ? WC_BESIDE : 0.0)) * cm;      // visual space
 		Vector3 at = pmo.OffhandPos + (offs.x, offs.y, offs.z / ps);
 		Vector3 you = (pmo.pos.xy, pmo.player.viewz);
