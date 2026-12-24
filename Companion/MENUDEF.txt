@@ -52,7 +52,7 @@ OptionMenu "RSQCO_Options"
 	Option "His Hook Kick", "rsqco_hookkick", "OnOff"
 	// tip: With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.
 	Option "His Grenades", "rsqco_nades", "OnOff"
-	// tip: With RSQ Gadgets, and only a kind you carry: backing off from two or more he leaves a spring mine (two a map); going down he drops a holo decoy (one a map). None of yours is used.
+	// tip: With RSQ Gadgets, and only a kind you carry: with two or more coming at you both he leaves a spring mine (two a map); going down he drops a holo decoy (one a map). None of yours is used.
 	Option "His Gadgets", "rsqco_gadgets", "OnOff"
 	// tip: With RSQ ShieldSaw: a monster's shot he could not dodge is turned back off its shield on his arm, and is yours.
 	Option "His Shield", "rsqco_shield", "OnOff"
