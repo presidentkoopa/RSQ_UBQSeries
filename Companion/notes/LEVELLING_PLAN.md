@@ -177,3 +177,13 @@ STILL OWED from the list above: 4 his status screen (waits for the owner's word 
 Room, 6 the other mods and his hidden weapon objects, ammo on his gun facing the player, a health bar and "Lv. 2".
 DONE from it: his levels counting for the player (`rsqco_levels_count`, menu His Levels Count For You, off).
 
+## HIS ANSWERS, 03:12 (asked with the question dialog; his words in quotes)
+- How his Gun Bonsai screen is opened: "Both". Use on him twice now (with a menu row and a key); the hand on his
+  shoulder added after he has worn him (it cannot be checked on the rig).
+- His Levels Count For You: "Off by default, and lets use rsq fxlab to have fun with his model when he levels a gun
+  or himself". The default stays off. NEW, OWED: when a gun of his gains a level, an effect on HIS MODEL from RSQ
+  FXLab (read FXLab's service and what it can put on an actor first; its own effects and art, nothing invented), with
+  a switch. "or himself": he has no level of his own yet. THIS LANE'S READING, TO TELL HIM, NOT YET CODED: his own
+  level is counted as Gun Bonsai counts the player's, one step for each level any gun of his gains; shown as the
+  "Lv." over him. If he means something else he will say.
+
