@@ -60,6 +60,25 @@ real weapon pack and 8 mods, the player walked through MAP01 with its own monste
 The staged scenes are `tools/checktest` and `tools/checktest2` (test only: god mode, pinkies put where needed, other mods'
 records set as your hands would set them). The pictures: `renders/check/`. The rig has no sound: NOTHING WAS HEARD.
 
+
+## THE COMPILE CHECK, 2026-12-24 04:51 to 04:53 (his word: "compile checks are granted")
+FOUR LAUNCHES, the fourth clean. Nothing but compiling was checked: `wait 70; quit` on MAP01, no scene.
+Loaded, in this order, all built from `companion-check-2`: RSQ Melee, RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ
+Wheel, RSQ Companion, `tools/checktest`, `tools/checktest3` (`/home/claude/rigdata/cc.sh`). No weapon pack, no Controls.
+| Launch | Result |
+|---|---|
+| 1 | WASTED BY THE HARNESS: `checktest3` was loaded before the Companion and could not name `RSQCO_Marine`. The engine compiles each pack's script in load order: a pack can name only classes of packs before it |
+| 2 | The four changed mods compiled. Companion: `attach.zs` extends `RSQCO_Marine` and was included before `marine.zs`. FIXED (`zscript.txt`) |
+| 3 | RSQ Gun Bonsai VR, two errors of this lane's: `RSQGB_FriendProxy` was defined in the rsq lump, which is compiled after Gun Bonsai's own files that name it: MOVED into `PerPlayerStatsProxy.zsc`. A class-level static array was unknown inside its static function: MOVED inside `RsqFriendTakes` |
+| 4 | CLEAN. rc 0, no script error, 137 log lines. MAP01 started; he spawned (`RSQCO SPAWN`, `RSQCO TRUST 50`); `RSQCO SERIES 3 of 30 loaded: Gun Bonsai VR, Melee, Wheel` |
+One warning, not this lane's and there before: Gun Bonsai VR `rsq/zscript/series.zs` 28, signed against unsigned.
+The fixes are on `companion-check-2` (1bf687039, 3fac50244) and carried to `companion-levels` and
+`companion-attachments`. THE OTHER FEATURE BRANCHES WERE NOT COMPILED ONE BY ONE: only the merged branch was.
+WHAT THIS PROVES: every line of the nineteen branches and of the four mods' changes compiles together, the packs
+start, a map starts, he is made, and 70 tics pass with no script error.
+WHAT IT DOES NOT: that any of it works. No feature ran. Visual Rewards is not in his list of series mods (the SERIES
+line shows 3 of the 4 loaded): his bar and words ask it by name and do not need the list, to be seen in a scene.
+
 ## THE SECOND CHECK, 17:07 to 17:25 (his word: "lauch. prove our boi"): three more launches
 6. Light load, the sound log on, the rows the first check could not show, staged where the eye sees them. Clean.
 7. MOSTLY WASTED, my faults: the test pack had left him on STAY, so MAP01 was not a walk with him; and `changemap` stops at the

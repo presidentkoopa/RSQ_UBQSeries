@@ -14,7 +14,8 @@ fifteen pieces, arms and legs worked out every tic, moved by motion capture of a
 two marks:
 
 - **RUN**: it ran on the test rig on 2026-12-23 and is in the pack on `main`.
-- **CODED**: written since then, on branch `companion-check-2`. It has never been compiled. It is not in the download.
+- **CODED**: written since then, on branch `companion-check-2`. It compiles (checked 2026-12-24) and has never run. It is
+  not in the download.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -205,7 +206,7 @@ are his, and monsters turn on him.
 
 The work order is `notes/WORK_ORDER.md`; what each coded branch needs shown is in `notes/TO_TEST.md`.
 
-| Area | RUN on the rig, on `main` | CODED, never compiled, on `companion-check-2` | Not started |
+| Area | RUN on the rig, on `main` | CODED, compiles, never run, on `companion-check-2` | Not started |
 |---|---|---|---|
 | Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand | Attachments; levelling in Gun Bonsai VR; his own level and LEVEL UP! over him; the health bar | His Gun Bonsai status screen; respec; ammo shown on his gun |
 | Fighter | Fight movement, reaction time, tandems, rifle butt, slow-motion dive | He finishes a monster you launched; butt and fist first; no downward saber cut | Personalities |
@@ -327,7 +328,7 @@ last:**
 
 - Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.
 - The PC OpenVR path (the rig is the Quest's path; they differ in how the hands reach script).
-- Everything marked CODED. None of it has been compiled, and four mods' changes ride on it.
+- Everything marked CODED. It compiles; none of it has run, and four mods' changes ride on it.
 - The order items taken from the Wheel's ring by hand; the That One mark in a picture.
 - Unstaged tandems, hook, fists and blade; a long session.
 
@@ -338,8 +339,9 @@ last:**
 Work stopped here on 2026-12-24 04:25, on the owner's word. This is everything that is not done. The same list with
 file names is in `notes/WORK_ORDER.md` ("THE REST" and the rows above it).
 
-**Coded but never compiled:** everything marked CODED on this page. Nineteen feature branches and four other mods'
-changes wait for their first launch on `companion-check-2`.
+**Coded but never run:** everything marked CODED on this page. Nineteen feature branches and four other mods'
+changes compile together on `companion-check-2` (2026-12-24, four launches, three compile errors fixed). No feature
+of them has run.
 
 **Started and stopped:**
 

@@ -46,6 +46,7 @@ over two dozen modular but interconnected pk3s meant to bring some arcade-ness t
 <td align="center" width="14%"><a href="TextureLights/README.md"><img src="design/readme_art/mods/texturelights_icon.png" alt=""><br><b>Texture Lights</b></a></td>
 <td align="center" width="14%"><a href="Avatar/README.md"><img src="design/readme_art/mods/avatar_icon.png" alt=""><br><b>Avatar</b></a></td>
 <td align="center" width="14%"><a href="ArcadeSystems/README.md"><img src="design/readme_art/mods/arcadesystems_icon.png" alt=""><br><b>Arcade Systems</b></a></td>
+<td align="center" width="14%"><a href="Companion/README.md"><img src="design/readme_art/mods/companion_icon.png" alt=""><br><b>Companion</b></a></td>
 </tr>
 </table>
 
