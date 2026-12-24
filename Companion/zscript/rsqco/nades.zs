@@ -128,6 +128,7 @@ extend class RSQCO_Marine
 		NadeBegin(at, "your order");
 	}
 
+	Actor nadeFly;                  // the last he threw, until it is said whose it is
 	void NadeThrow()
 	{
 		class<Actor> gc = NadeClass();
@@ -149,6 +150,7 @@ extend class RSQCO_Marine
 		g.Gravity = NADE_GRAV;
 		g.vel = (d.x / flat * NADE_SPEED, d.y / flat * NADE_SPEED, vz);
 		g.angle = atan2(d.y, d.x);
+		nadeFly = g;
 		TakeInventory(am, 1);
 		A_StartSound("rsqgn/toss", CHAN_WEAPON, CHANF_OVERLAP);
 		nNade++;
@@ -158,6 +160,9 @@ extend class RSQCO_Marine
 	// every tic he is on his feet (marine.zs Think)
 	void NadeTick()
 	{
+		// HIS GRENADE PAYS THE GUN IN HIS HANDS, as his fist does (it paid the gun in YOURS: seen 2026-12-24, scene 69). Said two tics
+		// after it left his hand, so that his gun's missile upgrades, given as a missile appears, do not make it home or bounce.
+		if (nadeFly != null && nadeFly.GetAge() >= 2) { LevelShot(nadeFly, Gun()); nadeFly = null; }
 		if (!NadesOn()) return;
 		class<Inventory> am = NadeAmmo();
 		if (am == null) return;
