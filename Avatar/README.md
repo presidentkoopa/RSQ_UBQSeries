@@ -192,24 +192,28 @@ Load those packs **without** RSQ_Melee.pk3 and RSQ_ShieldSaw.pk3: a second copy 
 
 <a name="options"></a><img src="../design/readme_art/heads/avatar/options.gif" alt="Options" height="44">
 
-Options > Radiant Silvergun Options > RSQ Avatar. The features on this page are on when you start. Every row has a tip.
+Options > Radiant Silvergun Options > RSQ Avatar. The features on this page are on when you start, and every row has a tip.
 
-| Row | Default | What it does |
+| Front page | Default | What it does |
 |---|---|---|
 | Body | On | Wear the body |
 | Marine | Doom Slayer | The Doom Slayer or Doomguy |
 | Outfit 🔸 | Your Own | One of the 36 |
-| Armor Color | On | Blue plates with blue armour |
 | Show Damage | On | Blood and wear as your health drops |
-| Shine | On | Your skin catches the light. Try it off if a Quest stutters |
-| Finger Poses, Hands Touch, Quickdraw Hand, Hand Signs 🔸 | On | [Your hands](#your-hands) |
+| Hand Signs 🔸 | On | [The finger, thumbs up, finger gun](#your-hands) |
 | Quick Kick 🔸 | On | [The kick](#the-quick-kick) |
-| Shoulder Tuck, Nod and Shake, Listen, Look Far, Hold the Wound, Wipe Off Blood, Living Body 🔸 | On | [What your body does](#what-your-body-does-by-itself) |
-| Berserk Veins, Level-Up Sweep, Near Death Glitch, Elements, Solid Gold 🔸 | On | [On your arms](#what-happens-on-your-arms) |
-| Holsters, Holsters On The Body 🔸, Holstered Guns 🔸, Ammo Pouch, Cigarettes, Keyring | | [Holsters](#holsters) |
-| Seated, Measure Height, Move Holsters by Hand, Wall Mirror | | Fit and setup |
-| Test and Debug | | Parts on and off, holster places and sizes, saved layouts, the fit of the body, the cigarette's numbers, speed |
+| Holsters | On | Guns hang on you |
+| Holsters On The Body 🔸 | On | Real holsters, not rings in the air |
+| Holstered Guns 🔸 | High Poly | Low Poly is the pick for a Quest |
+| Cigarettes | On | The pocket on your chest |
+| Seated | Off | You play sitting down |
+| Measure Height | | Fits the holsters to you |
+| Move Holsters by Hand | Off | Grip one, carry it, let go |
+| Wall Mirror | | Makes the wall in front of you a mirror |
+| Test and Debug | | Everything else |
 | Reset All | | Everything back to its default. Asks first |
+
+**Test and Debug** has a switch for each hand pose, each gesture, each look on your arms, Shine, Armor Color, Living Body, Ammo Pouch and Keyring; then holster places and sizes, saved layouts, the fit of the body, the cigarette's numbers and speed.
 
 # For modders
 
