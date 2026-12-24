@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 The pk3 folder checked against its sources
+
+- Rebuilt: **RSQ_Melee**, **RSQ_ShieldSaw** (their pages inside), **RSQ_FXLab_Hits** (menu piece), **RSQ_Environment_FIELD_EXPERIMENTAL** (today's Environment), **RSQ_FnF_FIELD_EXPERIMENTAL** (same content). Every other pack is what its source on main builds. The whole set loads clean together, scripts only.
+- **RSQ_TextureLights.pk3 is left as it was**: its folder is the combined lighting's source now and does not start by itself. Do not put `build_all.py`'s build of it in here.
+
 ## 2026-12-24 RSQ Arcade Systems: two bathrooms (compiled, not run, not worn)
 
 - **Two bathrooms**, one teal and one violet, with neon along the walls, the mirrors and the stalls, behind the break room's back wall: stalls whose doors swing, toilets that flush, taps that run under your hands, soap, real mirrors, WASH YOUR HANDS in neon over the way out.
