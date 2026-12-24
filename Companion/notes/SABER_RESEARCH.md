@@ -1,4 +1,4 @@
-# What to read before Rip gets a real lightsaber duel and more moves (2026-12-24 11:15)
+# What to read before Rip gets a real lightsaber duel and more moves (2026-12-24 11:07)
 
 The owner, 11:06: "a lightsaber duel sounds fun. we need to lookup lightsaber combat and maybe in geenral we need to expand his moveset as well so what do you
 recommend we research for that". This is the list, looked up today. NOTHING HERE HAS BEEN READ THROUGH YET except where it says so.
