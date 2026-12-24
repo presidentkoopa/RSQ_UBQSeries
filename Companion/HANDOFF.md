@@ -62,8 +62,13 @@ the first check), no call to a function that is not there, no field declared twi
      each; the player picks his cards. THIS LANE CHANGED Gun Bonsai VR's core, with his leave. Plan and what was read:
      `notes/LEVELLING_PLAN.md`. A check must build Gun Bonsai VR from the branch too. **02:48, HIS VERDICT: "some of
      this seems thin for Full Version". IT IS THE CORE ONLY. Seven things are owed (the foot of that file): projectile
-     upgrades, Rapid Fire, melee not paying the gun, his levels seen, a respec, player XP (asked), the hidden objects.
-     THESE COME BEFORE GADGETS AND THE WRIST CAMERA.**
+     upgrades ("inexcusable"), Rapid Fire ("inescusable"), his levels seen, a respec, the hidden objects. HIS ANSWER
+     OF 02:55 IS THE WORK LIST, at the foot of that file: he earns his own XP in both settings; projectile upgrades
+     and Rapid Fire; melee paying his gun STAYS ("not a bad idea"); his own Gun Bonsai status screen (how it is
+     opened: this lane proposed Use twice, waits for his word); respec in the Break Room; Gun Cards and the like
+     must not touch him; ammo on his gun facing the player; a health bar and "Lv. 2" over him from RSQ Visual
+     Rewards; a menu row for his levels counting for the player; AND MIND Gun Bonsai VR's optimization pass.
+     THESE COME BEFORE GADGETS AND THE WRIST CAMERA. Break Room routines and minigames: after, their own job.**
   4. Then F6: "Yes: I change Gadgets": the small change in RSQ Gadgets so he can set a tool down. ALLOWED FOR THIS.
   5. Then E3 wrist camera: "check forge2 parts kit" for a wrist screen; build with what is there, or say there is none.
 - NOT BUILT, his word: a headlock of his own ("Skip it").

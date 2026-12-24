@@ -92,3 +92,40 @@ player. It was called the full version and is not. Owed, in this order, on `comp
 7. THE HIDDEN WEAPON OBJECTS are a workaround taken without a second look. Before the check: read what RSQ Gun Cards,
    Distance Grab and the weapon pack do with a Weapon actor that appears in a map, and whether a record can be kept
    without a live object between level-ups (made only while his cards are being picked).
+
+## HIS ANSWER, 02:55 (his words in quotes; this is the work list for the levelling, in this order)
+"as long as he earns his own xp for what he does, right?"
+  YES, AND IN BOTH SETTINGS. With His Kills Are Yours on it does already. With it off his damage names HIM as its
+  source, and Gun Bonsai's own rule pays a friend's damage to his player when the friend's `FriendPlayer` is set
+  (`EventHandler.zsc` 341 to 343). TO DO: set the marine's FriendPlayer to his leader's number + 1 (read first what
+  else the engine does with FriendPlayer on an actor that does not use A_Chase), and drop the Credit test in `LevelsOn`.
+1. Projectile upgrades left out on an assumption: "inexcusable". READ the projectile path, open every upgrade that works.
+2. Rapid Fire dropped: "inescusable". His own rate of fire reads his record's Rapid Fire level. Go through EVERY
+   upgrade not on his list the same way: can his side do what it does? Write the answer for each in the file.
+3. His butt, fist, blade and whip paying the gun in his hands: "not a bad idea, actually". KEEP.
+4. "he will need his own GBOVR status screen that can be seen... how? double press USE while close? hand on
+   shoulder? what do you think?" THIS LANE'S ANSWER, GIVEN TO HIM 02:58: Use on him TWICE within a third of a second
+   (the first press does what one Use does today, stay or come, or a hand up if he is down; the second takes that
+   order back and opens his screen), because it needs no art, works without the headset too, cannot be made by
+   accident in a fight, and leaves the hand on his shoulder for "hold him back" (work order E1). Also a row in his
+   options menu and a key (`rsqco_levels_show`). The screen is Gun Bonsai VR's own status screen, opened on HIS
+   records. WAITS for his yes or another choice before the gesture is coded; the screen itself does not wait.
+5. "if we can respect in the Break Room (RSQ ArcadeEngine) hopefully he can too (also he needs to learn how to play
+   the minigames... definately he needs behavior routines for the Break Room)". TO DO: read how the Break Room's
+   respec is asked of Gun Bonsai VR (its `Respec`, Arcade Systems' kiosk) and offer his guns there too. THE BREAK
+   ROOM ROUTINES AND THE MINIGAMES ARE THEIR OWN JOB (work order D1; `notes/ARCADE_GAMES.md` has the plan per game):
+   after the levelling.
+6. "some RSQ Mods may not apply to him, like GunCards". So his hidden weapon objects must be nothing to those mods:
+   read what Gun Cards, Distance Grab and the weapon pack do with a Weapon actor in a map, and keep his out of it.
+   "our Forge2 weapons should have ammo-on-gun display, maybe his should be player facing?" TO DO: read how the
+   Forge2 guns show their ammo on the gun and whether his gun pieces carry it; his turned to face the player.
+   "we have RSQ Visual Rewards, so maybe he can have a HP bar and a \" Lv. 2 \" or something." TO DO: read RSQ Visual
+   Rewards' world words (`RSQVR_Service` "worldword") and its bars; over him, his health and the level of the gun in
+   his hands, with Visual Rewards' own art and a switch.
+   "And his options menu can allow players to steer things like his gun level ups counting towards us." TO DO: a row,
+   His Levels Count For You (off by default: ask him which default), read by Gun Bonsai VR through the friend record.
+   "GBOVR had a heavy optimization pass recently so let's pay attention when it comes to coding his." TO DO BEFORE
+   ANY MORE CODE IN IT: read that pass (the 2026-11-27 PERFORMANCE notes in `PerPlayerStats.zsc`: the memo of the
+   resolver, `rsqProvRev`, the services found once) and check the first pass against it: `RsqFriendClaim` changes a
+   provenance record in place (does the memo see it?), `RsqFriendInfoFor` walks the list on every claim, the
+   Companion asks the service on a shot. Nothing of his may run per pellet or per hit that a player's does not.
