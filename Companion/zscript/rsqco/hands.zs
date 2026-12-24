@@ -64,7 +64,8 @@ class RSQCO_Hands : EventHandler
 		let w = h ? p.OffhandWeapon : p.ReadyWeapon;
 		if (!w || w is "Fist") return true;
 		String n = w.GetClassName(); n = n.MakeLower();
-		return n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0;
+		return n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0
+			|| n.IndexOf("forcehand") >= 0;       // RSQ Saber's own empty hand while the saber is out (UBQS_ForceHand): its Force is on the trigger
 	}
 
 	// is this hand up over the eyes and before them? (the measure of A FIST UP, below)
