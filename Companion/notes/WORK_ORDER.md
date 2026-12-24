@@ -89,3 +89,20 @@ All the moves he asked for at 14:52 are coded as of 15:32 (throw, melee, slashin
 (2026-12-23 15:05: every CODED time on this page was set again from the branches' own commit times. Those written before were from memory and up to 50 minutes out.)
 
 (2026-12-23 17:10: the check. Every item marked RUN ON THE RIG was merged to `main` and run; what was proven, seen and not is in `notes/TO_TEST.md`. D1's break room rule is the one item NOT run.)
+
+## H. With you or against you (his word, 2026-12-24 03:30)
+"He will need to use whatever weapon pack I use. Right now I only have Vanilla but in time there will be a dozen or
+more. Continue with our boi. Make him the best he can be for this engine and this series. We want someone we can 1 v 1,
+be hunted, work with, work against, team up, break up, play pool, hang out, etc."
+ANY WEAPON PACK is a rule from now on: he reads each pack's `RSQCOGUN` lump (Forge2 writes it), so a new pack needs that
+lump and nothing of his; nothing of his may depend on one pack's classes. First thing fixed under it: his hidden weapon
+objects (`LEVELLING_PLAN.md`, 03:32).
+None of the rows below is coded. The reading in each is THIS LANE'S, for him to change.
+| # | Item | Status |
+|---|---|---|
+| H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | NOT CODED. To read first: his rule 2 (he never fires where you stand) and his `DamageMobj` (your hits do nothing to him today) |
+| H2 | Be hunted: he starts away from you and hunts you through the map | NOT CODED. Needs H1's fight and a search of the map (his path code) |
+| H3 | Work against: he is on the other side for a whole map | NOT CODED. Needs H1 |
+| H4 | Team up, break up: trust (D3) decides. At the bottom he walks off, or turns on you; a way to win him back | NOT CODED. Trust is coded (`companion-trust`), never run |
+| H5 | Play pool, hang out | The Break Room: D1 above and `ARCADE_GAMES.md` (how he plays each game is written; none coded) |
+

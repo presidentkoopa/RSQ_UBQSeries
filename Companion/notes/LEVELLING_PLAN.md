@@ -204,3 +204,13 @@ takes one away three times in a map, that gun's levelling rests for the map and 
 NOT READ: any weapon pack but Vanilla Doom VR. A pack whose weapon's own Tick expects its owner to be a player would
 stop the game with this; the two weapon sets in this repo were not read for it.
 
+## ITEM 6 AGAIN, 03:32: ANY WEAPON PACK (`companion-levels` 542429c05, `companion-check-2` a7b43fd36). NOT COMPILED
+His word, 03:30: "He will need to use whatever weapon pack I use ... in time there will be a dozen or more." The owner
+mark of 03:24 had one hole, said then: a pack whose weapon expects a player as its owner. IT IS REPLACED. His hidden
+weapon object is moved, before its first tic, to list 20, one of the lists the engine never runs (the series parks its
+own things on 21 to 30: RSQ Gore 26, RSQ Grapple 22). Read in the engine, dthinker.cpp 80 to 92, 803 to 811, 1035 to
+1045: its Tick and frames never run (so nothing of ANY pack's weapon code runs after BeginPlay, which every pickup of
+the class runs when a map places one); it is never announced (no PostBeginPlay, no WorldThingSpawned: Melee's Slappers,
+the item lights, Score's drop note never hear of it); a search of the map's items walks the running lists only and does
+not reach it. No owner, no pockets. The table above stands as what was read; its "was at risk" rows are closed this way.
+
