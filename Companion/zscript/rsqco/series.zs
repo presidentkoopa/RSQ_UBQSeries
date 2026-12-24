@@ -82,10 +82,11 @@ class RSQCO_Series play
 	}
 }
 
-// HE KNOWS THE SHIELD AND THE GRENADES, AND NOTHING ELSE (the owner, 2026-12-24 10:40: "shield and grenades i want him to know but
-// nothing else"). His whip, saber (and batting shots with it), saw throw, hook kick, uppercut and gadgets are not taken out: they
-// are behind one switch, All His Toys (rsqco_toys), and it is off. KEPT, this lane's reading: the shield and the shove with it;
-// his fist, boot and gun butt for what has reached him; and the hook he follows you with, which is not fighting.
+// WHAT HE FIGHTS WITH BESIDE HIS GUNS (the owner, 2026-12-24 10:40: "shield and grenades i want him to know but nothing else"; 11:06, asked
+// about the rest: "the hook, and yeah the saw and may as well learn the saber too"). So: the shield (the block, the shove, the disc
+// thrown), the grenades, the hook and its kick, the saber (while yours is out) and batting shots with it. His whip, his uppercut and his
+// gadgets are not taken out: they are behind one switch, All His Toys (rsqco_toys), and it is off. His fist, boot and gun butt stay
+// for what has reached him.
 extend class RSQCO_Marine
 {
 	transient CVar cvToys;

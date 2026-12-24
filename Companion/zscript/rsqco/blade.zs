@@ -104,7 +104,6 @@ extend class RSQCO_Marine
 	bool BladeOn()
 	{
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SABER] || leader == null) return false;
-		if (!ToysOn() && !sbOut) return false;      // (a cut that has begun is finished)
 		if (cvBlade == null) cvBlade = CVar.FindCVar("rsqco_blade");
 		if (cvBlade != null && !cvBlade.GetBool()) return false;
 		return sbOut || YourSaberOut();         // (a cut that has begun is finished, whatever you do with yours)
