@@ -110,17 +110,21 @@ class RS_ScoreReviveFire : Actor
 
 	// The revival: the blast now, and the fire if this player has it on ("Revival Fire", rs_score_revivefire).
 	// livesLeft: the Score lives the player holds after this revival (0: it spent his last, soul fire), -1 not known.
-	static RS_ScoreReviveFire Begin(Actor who, bool withFire, int livesLeft = -1)
+	// around: whom it goes off round, when that is not the player it belongs to (a friend of his: awards.zs "revivefire.friend").
+	Actor burnsAt;
+	static RS_ScoreReviveFire Begin(Actor who, bool withFire, int livesLeft = -1, Actor around = null)
 	{
 		if (!who) return null;
-		let c = RS_ScoreReviveFire(Actor.Spawn("RS_ScoreReviveFire", who.pos + (0, 0, 32), ALLOW_REPLACE));
+		if (!around) around = who;
+		let c = RS_ScoreReviveFire(Actor.Spawn("RS_ScoreReviveFire", around.pos + (0, 0, 32), ALLOW_REPLACE));
 		if (!c) return null;
 		c.target = who;            // the blast's source: the player, who it never hurts (no XF_HURTSOURCE, as the original)
-		c.angle  = who.angle;
+		c.burnsAt = around;
+		c.angle  = around.angle;
 		// DAKKA'S FIRE (owner 2026-12-16, dakkafire.zs) unless this player picked the flame tongues below (Revival Fire Look)
 		if (withFire && RS_ScoreDakkaFire.Wanted(who))
 		{
-			RS_ScoreDakkaFire.Start(who, livesLeft);
+			RS_ScoreDakkaFire.Start(who, livesLeft, around);
 			withFire = false;          // this controller keeps only the blast, and goes the next tic
 		}
 		c.fire   = withFire;
@@ -259,8 +263,8 @@ class RS_ScoreReviveFire : Actor
 		step++;
 
 		// the fire stays round the player
-		if (target) SetOrigin(target.pos + (0, 0, 32), true);
-		double floor = target ? target.floorz : pos.z - 32;
+		if (burnsAt) SetOrigin(burnsAt.pos + (0, 0, 32), true);
+		double floor = burnsAt ? burnsAt.floorz : pos.z - 32;
 
 		if (!fire || step > FIRE_END)
 		{
@@ -272,7 +276,7 @@ class RS_ScoreReviveFire : Actor
 		// the finale. Thrown from the feet; they do not follow the player
 		if (step == 1 || step == SWEEP + 1 || step == COL_START)
 		{
-			Vector3 feet = target ? target.pos : pos - (0, 0, 32);
+			Vector3 feet = burnsAt ? burnsAt.pos : pos - (0, 0, 32);
 			RS_ScoreFireBloom.Beat(feet, step == 1 ? 0 : (step == COL_START ? 2 : 1), soul, base, arms, dir);
 		}
 

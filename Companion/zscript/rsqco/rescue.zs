@@ -46,11 +46,13 @@ extend class RSQCO_Marine
 	{
 		bool was = heDown;
 		heDown = false;
+		youDown = false;
 		let sv = HeAsk();
 		if (sv != null && leader != null && leader.player != null)
 		{
 			if (cvRevive == null) cvRevive = CVar.FindCVar("rsqco_revive");
-			if (cvRevive == null || cvRevive.GetBool()) heDown = sv.GetInt("down", "", leader.PlayerNumber(), 0, null) == 1;
+			youDown = sv.GetInt("down", "", leader.PlayerNumber(), 0, null) == 1;
+			heDown = youDown && (cvRevive == null || cvRevive.GetBool());
 		}
 		if (heDown && !was) heNear = 0;
 		if (heDown && !was) Say(String.Format("RESCUE you are DOWN, %.0f away: he comes", Distance2D(leader)));

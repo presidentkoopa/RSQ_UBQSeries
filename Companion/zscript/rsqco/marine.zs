@@ -196,7 +196,9 @@ class RSQCO_Marine : Actor
 			if (heDown) return true;            // you are DOWN yourself: one of you must shoot his target (rescue.zs)
 			if (downLate) return true;          // too late for a hand up: he is getting up by himself
 			if (!downDuel) Trusted(TR_REACHED, "you reached him while he was down");      // (trust.zs)
+			bool dueling = downDuel;
 			GetUp("you reached him", HEALTH_FULL);
+			if (!dueling) UpBlast();            // (owedmark.zs)
 			return true;
 		}
 		if (UsedTwice()) return true;                                   // the second press: his guns and levels (status.zs)
@@ -320,6 +322,7 @@ class RSQCO_Marine : Actor
 			// (a dead thing's target is what killed it: p_interaction.cpp 412. trust.zs)
 			if (downedBy != null && leader != null && downedBy.target == leader) Trusted(TR_KILLED, "you killed what put him down");
 			GetUp("his target is dead", HEALTH_FULL);
+			UpBlast();                          // (owedmark.zs)
 			return false;
 		}
 		if (!downLate && since >= DownClock()) { downLate = true; if (!downDuel) Trusted(-TR_LEFT, "he was down and nobody came in time"); Say("DOWN: nobody came in time"); }
@@ -338,6 +341,7 @@ class RSQCO_Marine : Actor
 		FitTick();              // what is on his gun's mounts: attach.zs
 		Laser();                // (first: it draws from where his muzzle was put last tic)
 		MarkThat();
+		MarkOwed();             // (owedmark.zs)
 		TrustTick();            // (trust.zs)
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
 		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
@@ -476,6 +480,8 @@ class RSQCO_Marine : Actor
 		HookEnd("he is gone");
 		if (body != null) body.Drop();
 		WhipEnd();                                              // (its pieces are RSQ Whip's own and do not go by themselves)
+		if (thatMark != null) thatMark.Destroy();
+		if (owedMark != null) owedMark.Destroy();
 		SawEnd();                                               // (his disc in the air goes with him: sawthrow.zs)
 		Super.OnDestroy();
 	}

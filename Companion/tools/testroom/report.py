@@ -58,6 +58,8 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   75: ('1 v 1: you win, he is DOWN, up', lambda L: any('by your hand 1' in l for l in L) and any('Use on him: he is up, health 100' in l for l in L)),
   76: ('1 v 1, no real damage',         lambda L: any('by him 1' in l for l in L) and all('you 100 health' in l for l in L if '76 tic' in l)),
   77: ('a monster ends it',             lambda L: any('the duel is over' in l for l in L)),
+  78: ('his mark, and his blast',       lambda L: any('owes: the first, sprite mark 1' in l for l in L) and any(re.search(r'he is up.*his blasts 1; beside him (0|-\d+), far off 300', l) for l in L) and any('took 0 health off you' in l for l in L)),
+  79: ('two marks; his killed: both up', lambda L: any('owes: the first, sprite mark 0; you are DOWN' in l and 'target is the second' in l for l in L) and any(re.search(r'he is up.*you are up.*his blasts 1', l) for l in L)),
   59: ('the Wheel: his ring',            lambda L: any('into slot' in l and 'RSQCO_Cmd' in l and 'RSQGA_' not in l for l in L)),
   60: ('the Wheel: the gadget ring',     lambda L: any('into slot' in l and 'RSQGA_' in l and 'RSQCO_Cmd' not in l for l in L)),
 }

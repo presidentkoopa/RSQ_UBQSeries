@@ -102,6 +102,20 @@ class RS_ScoreService : Service
 			if (RS_ScoreHandler.DebugOn()) Console.Printf("RS_Score: Revival Fire for RSQ SlowMo's DOWN (top tier), player %d", pawn.PlayerNumber());
 			return 1;
 		}
+		// A FRIEND'S REVIVAL (owner 2026-12-24, for RSQ Companion's marine getting up):
+		//   "revivefire.friend"  objectArg the friend, intArg the player he belongs to -> 1: the same sound, blast and fire, but
+		//   where the friend stands. The player is the source, so it never hurts him and what it kills is his; his own
+		//   Revival Fire rows choose the look. No life is spent and nothing else changes. -1 no such player or friend
+		if (request == "revivefire.friend")
+		{
+			let friend = Actor(objectArg);
+			if (!friend || intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg] || !players[intArg].mo) return -1;
+			Actor his = players[intArg].mo;
+			friend.A_StartSound("rsscore/revive", CHAN_AUTO);
+			RS_ScoreReviveFire.Begin(his, RS_ScoreHandler.ReviveFire(his), -1, friend);
+			if (RS_ScoreHandler.DebugOn()) Console.Printf("RS_Score: Revival Fire for a friend (%s) of player %d", friend.GetClassName(), intArg);
+			return 1;
+		}
 		// A LIFE GIVEN BY ANOTHER MOD (owner 11-05: "can we have killing a miniboss give a Score life?"):
 		//   "givelife"  intArg how many (0 or less: 1), objectArg the player's pawn -> the lives now held, -1 no score
 		// Added the way an earned life is (CheckRewards: extraLives += 1, no cap; LIVES_MAX only caps the pips drawn), with

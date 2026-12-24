@@ -20,7 +20,7 @@ version "4.14"
 class RSQCO_Room : EventHandler
 {
 	int scene, t0;
-	Actor ma, mb;
+	Actor ma, mb, mc;
 	int base0, base1, base2;
 	bool isRoom;
 	RSQCO_Gun gunWas;
@@ -175,8 +175,8 @@ class RSQCO_Room : EventHandler
 			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
 			// (72 to 77 are played with your god mode off: it is put back when they end)
-			if (scene >= 72 && scene <= 77) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
-			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 77)) && scene != 41)
+			if (scene >= 72 && scene <= 79) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
+			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 79)) && scene != 41)
 			{
 				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56 || scene == 62 || scene == 65 || scene == 66 || scene == 69 || scene == 70 || scene >= 72;
 				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
@@ -184,7 +184,7 @@ class RSQCO_Room : EventHandler
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if ((scene < 50 || scene > 77) && scene != 41) return;
+		if ((scene < 50 || scene > 79) && scene != 41) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100 && scene != 54 && scene < 72) m.health = 100;
 		RSQCO_Gun g = m.Gun();
@@ -509,6 +509,33 @@ class RSQCO_Room : EventHandler
 			if (k > 5 && k % 10 == 0) Console.Printf("ROOM %d tic %d: duel %d live %d; you %d health, he %d (%s); %d off; his gun %s, shots %d; aims at %s; won by you %d, by him %d; %s", scene, k, m.duelOn, m.DuelLive(),
 				pmo.health, m.health, m.isDown ? "DOWN" : "up", m.Distance2D(pmo), gun, m.nShots, m.foe == null ? "nothing" : m.foe == pmo ? "YOU" : m.foe.GetClassName() .. "", m.nDuelWon - base1, m.nDuelLost - base2,
 				m.heOn ? "ON YOU" : m.heDown ? "you are DOWN, he comes" : "-");
+		}
+		// ---- 78: HE is DOWN by one zombieman; his mark is on it. One more stands beside him, one far off. The first is killed in your
+		// name: he is up, and his blast should kill the one beside him, not hurt the far one, nor you, 100 off.
+		// 79: you are both DOWN, by two monsters: your red mark on one, his green on the other. HIS is killed: he is up, comes, you are up.
+		if (scene == 78 || scene == 79)
+		{
+			if (k == 5)
+			{
+				pmo.A_SetHealth(100); m.health = 100;
+				m.SetOrigin(ck.Spot(60, -40), false); m.staying = true; m.post = m.pos; m.sent = false;
+				ma = ck.Put("ZombieMan", ck.Spot(-110, -140), m, 5000, true);
+				mb = ck.Put("ZombieMan", scene == 78 ? ck.Spot(150, -60) : ck.Spot(110, -170), scene == 78 ? Actor(m) : Actor(pmo), scene == 78 ? 300 : 5000, true);
+				if (scene == 78) mc = ck.Put("ZombieMan", ck.Spot(-140, -420), m, 300, true);
+				base0 = m.nBlast;
+			}
+			if (k == 20 && ma != null) m.DamageMobj(ma, ma, 900, 'None');
+			if (scene == 79 && k == 24 && mb != null) pmo.DamageMobj(mb, mb, 999, 'None');
+			if (k == (scene == 78 ? 90 : 100) && ma != null)
+			{
+				base1 = pmo.health;
+				ma.DamageMobj(pmo, pmo, 99999, 'None');
+				Console.Printf("ROOM %d tic %d: what put him down is killed in your name: health %d", scene, k, ma != null ? ma.health : 0);
+			}
+			if (k == (scene == 78 ? 92 : 102)) Console.Printf("ROOM %d tic %d: his blast went off %d times, %d from you, and took %d health off you", scene, k, m.nBlast - base0, m.Distance2D(pmo), base1 - pmo.health);
+			if (k > 5 && k % 10 == 0) Console.Printf("ROOM %d tic %d: he is %s, his health %d; the monster he owes: %s, sprite mark %d; you %s, health %d, your target is %s; his blasts %d; beside him %d, far off %d", scene, k,
+				m.isDown ? "DOWN" : "up", m.health, m.Owed() == null ? "none" : m.Owed() == ma ? "the first" : "ANOTHER", m.owedMark != null, m.youDown ? "are DOWN" : "are up", pmo.health,
+				m.YouOwe(mb) ? "the second" : m.YouOwe(ma) ? "the first" : "none", m.nBlast - base0, mb != null ? mb.health : 0, mc != null ? mc.health : 0);
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
