@@ -23,12 +23,13 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
 - **Packing keeps it now.** RSQ_VanillaDoomGuns `guns/with_avatar.py` dresses the pack (`avatar/dress.py`: Doomguy's hands, the other hand's wrists,
   the kept hand, the lids), all out of the pack itself. Arms Test 3 was built again through it: the same but for what RSQ_Avatar.pk3 has changed.
   It takes a set whose kit has the guest and an RSQ Avatar pack with main's scripts (it stops and says which is missing).
-- **THE PACK HE HAS TO WEAR NOW (12-24 07:40): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Hands_and_Reload_Test_2.pk3`** (the first one's off fist was inside out) = his `..._Enemy_Bullets` + his four bugs of 06:56 fixed. NOT WORN.
+- **THE PACK HE HAS TO WEAR NOW (12-24 07:40): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Hands_and_Reload_Test_3.pk3`** (1: an off fist inside out; 2: before the next line) = his `..._Enemy_Bullets` + his four bugs of 06:56 fixed. NOT WORN.
   Source on the two not-tested branches (here 10641218a; there `avatar/free/`, reasons at the top of each file; the kit part for Forge2: its `FOR_THE_FORGE.md`, on main).
   - Glove AND avatar hand when holstered: RSQ Melee's RSQ_Glove over the body's own. handler.zs / own.zs `OnlyAHand`: its picture is not drawn, the weapon stays.
   - A second off hand, and the colour changing with the wrist: Gun Cards' watch card on a decoupled free hand (each layer drawn as a hand). Guns pointing down with ammo: a latch kept over a swap.
   - Rig, 19 launches (he gave 20): every gun single and dual, two 300-move random runs (one PC order), holstering with 19 of his other packs. NOT checked: a headset, his whole load list
     at once (Controls stops the rig with its first-start page), left-handed, Quest speed. His old complaint list is otherwise as below.
+  - 07:57 the wrist came off the arm as the hand took shells: the arm follows now (bridge `Holding`, `fistAt`). 08:03 "the feet sink through the floor": a leg folds only so far and pushed the foot 12 cm under (duck button, low head); handler.zs, legs + `FootFloor`. Rig: 0.0 cm in ten stances, both marines. Stairs NOT seen. Boned hands bend on the rig only with nestedmap.c built as its libGLESv3.so, NOT by LD_PRELOAD: hands in this lane's pictures before 08:03 stood stiff.
   - **THE PLAN, HIS WORD 07:50:** RSQ Melee into the avatar, the avatar into RS Forge, and Forge makes a body for the Quest, rigs it and poses it on the weapons it makes, in one step. Melee first, after he has worn this pack. The kit fixes are in RS_Forge2 already (lessons 46, 47). Not started. All 20 launches are used.
 - **THE BODY AND HOLSTERS (12-24 04:05), in the newer pack too: `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Body_Test_4.pk3`** = his 0.99.10 + the body looking down + the hand
   that holds + HOLSTERS ON THE BODY (his word 03:04: "FUCK. YES."). Source NOT on main: `avatar-armlayer-vanilla-not-tested` here (38b3dbdac4) and in
@@ -64,7 +65,6 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
     piece sits on the marker to 0.0 units while the controller moves 12 units off, both roles, Quest order and PC order; comes back when the calls
     stop; pose alone ("point") changes the frame; far marker and unknown pose answer 0; with nothing held the arms measure as before.
     NOT checked: a moving marker, both hands at once (the cue), your hiding, a headset.
-- **Forge 2's own kit has not got the three kit changes** (RSQ_VanillaDoomGuns `forge/forge2/kit` has). A message for that lane went to him to pass on.
 ## THE RULE THIS SESSION BROKE. Read it before anything else
 **BROKEN A SECOND TIME, 2026-12-23 07:16.** He said to put the rest of the marine in the game. This session did not have the pack he plays
 (Vanilla_Doom_VR_0.99.6.pk3: in no repo and not in WEAPONTEST), told him so, and KEPT WORKING on Arms Test 3 "meanwhile". His words: "ask me when
