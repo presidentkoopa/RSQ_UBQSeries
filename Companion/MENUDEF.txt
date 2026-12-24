@@ -18,7 +18,7 @@ AddOptionMenu "OptionsMenu"
 
 AddOptionMenu "RSQ_RSOptions"
 {
-	// tip: A second marine who goes through the map with you, in RSQ Avatar's body.
+	// tip: Rip Van Tear, a second marine who goes through the map with you, in RSQ Avatar's body.
 	Submenu "RSQ Companion", "RSQCO_Options"
 	RSQCOResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
 }
@@ -28,7 +28,7 @@ OptionMenu "RSQCO_Options"
 {
 	Class "RSQCO_TipMenu"
 	Title "RSQ COMPANION"
-	// tip: A second marine follows you through the map. Off: he is not there.
+	// tip: Rip Van Tear, a second marine, follows you through the map. Off: he is not there.
 	Option "Companion", "rsqco_on", "OnOff"
 	// tip: Which marine he is. The Other One is whichever you are not wearing in RSQ Avatar. Flat is the old sprite.
 	Option "Body", "rsqco_body", "RSQCO_Body"

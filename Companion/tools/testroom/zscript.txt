@@ -68,7 +68,7 @@ class RSQCO_Room : EventHandler
 		let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
 		if (st == null || m.hand == null || m.hand.guns == null || m.hand.guns.guns.Size() < 3) return "?";
 		Weapon w = m.LevelObject(m.hand.guns.guns[2]);
-		TFLV_WeaponInfo info = w != null ? st.RsqFriendInfoFor(w, "The marine") : null;
+		TFLV_WeaponInfo info = w != null ? st.RsqFriendInfoFor(w, "Rip Van Tear") : null;
 		if (info == null || info.upgrades.upgrades.Size() == 0) return "none";
 		return String.Format("%s, level %d", info.upgrades.upgrades[0].enabled ? "on" : "OFF", info.upgrades.upgrades[0].level);
 	}
@@ -243,7 +243,7 @@ class RSQCO_Room : EventHandler
 			{
 				let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
 				Weapon w = m.LevelObject(g);
-				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "Rip Van Tear") : null;
 				AddUp(st, info, "TFLV_Upgrade_BouncyShots", 2);
 				AddUp(st, info, "TFLV_Upgrade_HomingShots", 2);
 				AddUp(st, info, "TFLV_Upgrade_RapidFire", 2);
@@ -296,7 +296,7 @@ class RSQCO_Room : EventHandler
 			{
 				let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
 				Weapon w = m.LevelObject(g);
-				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "Rip Van Tear") : null;
 				AddUp(st, info, "TFLV_Upgrade_ExplosiveShots", 3);
 				AddUp(st, info, "TFLV_Upgrade_Submunitions", 3);
 				Console.Printf("ROOM 62 HE Shots 3 and Submunitions 3 on his %s: record %s", gun, info != null ? "found" : "MISSING");
@@ -408,7 +408,7 @@ class RSQCO_Room : EventHandler
 			{
 				let st = TFLV_PerPlayerStats.GetStatsFor(pmo);
 				Weapon w = m.LevelObject(g);
-				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+				TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "Rip Van Tear") : null;
 				static const String UP[] = { "TFLV_Upgrade_HomingShots", "TFLV_Upgrade_BouncyShots", "TFLV_Upgrade_RapidFire", "TFLV_Upgrade_FragmentationShots", "TFLV_Upgrade_ExplosiveShots",
 					"TFLV_Upgrade_ExplosiveDeath", "TFLV_Upgrade_Submunitions", "TFLV_Upgrade_ShockingInscription", "TFLV_Upgrade_ChainLightning", "TFLV_Upgrade_Thunderbolt",
 					"TFLV_Upgrade_CorrosiveShots", "TFLV_Upgrade_AcidSpray", "TFLV_Upgrade_IncendiaryShots", "TFLV_Upgrade_Conflagration", "TFLV_Upgrade_PoisonShots", "TFLV_Upgrade_Putrefaction" };
@@ -438,7 +438,7 @@ class RSQCO_Room : EventHandler
 				for (int i = 1; i < 6 && m.hand != null && m.hand.guns != null && i < m.hand.guns.guns.Size(); i++)
 				{
 					Weapon w = m.LevelObject(m.hand.guns.guns[i]);
-					TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "The marine") : null;
+					TFLV_WeaponInfo info = (st != null && w != null) ? st.RsqFriendInfoFor(w, "Rip Van Tear") : null;
 					if (info == null) continue;
 					info.level = i; info.XP = i == 3 ? info.maxXP + 1 : info.maxXP * 0.15 * i;
 					AddUp(st, info, "TFLV_Upgrade_ExplosiveShots", i); AddUp(st, info, "TFLV_Upgrade_RapidFire", 1);

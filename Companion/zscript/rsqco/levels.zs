@@ -41,7 +41,7 @@
 
 extend class RSQCO_Marine
 {
-	const LV_NAME = "The marine";
+	const LV_NAME = "Rip Van Tear";     // his name (the owner, 2026-12-24 09:06)
 	const LV_EVERY = 10;            // tics between two claims at the least (a claim holds for a minute)
 	const STAT_HIS = 20;            // a list the engine never runs (below STAT_FIRST_THINKING, 32): his hidden weapon objects
 	const LV_REMAKE = 3;            // made this often in one map, its object is being taken away by something: stop (this lane's number)

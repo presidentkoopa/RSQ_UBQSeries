@@ -29,7 +29,7 @@
 
 class RSQCO_CmdFrag : RSQCO_Command
 {
-	Default { Tag "Marine: Frag Out"; }      // (its picture is RSQ Grenade's own, QGN1A0, put on when it is given: named here it is a warning on every start without RSQ Grenade)
+	Default { Tag "Rip: Frag Out"; }      // (its picture is RSQ Grenade's own, QGN1A0, put on when it is given: named here it is a warning on every start without RSQ Grenade)
 	override bool Give(RSQCO_Marine him)
 	{
 		let pmo = PlayerPawn(owner);
