@@ -554,7 +554,7 @@ Texture Lights by Marisa Kirisame, rebuilt. Every lamp drawn on a wall, floor or
 
 [RSQ Arcade Systems - Main Page](ArcadeSystems/README.md)
 
-A run through your own map packs. Five maps are picked from whatever you have loaded, and after each one you come back to the break room and choose the next: the easier map down the green hallway, the harder one down the red. Both stand in front of you as holograms first. On the walls hang a radio that plays any music mod you have loaded and a map of the whole route; slap the memory card to save. Maps played the normal way are not touched. New, and not tested in a headset yet.
+A run through your own map packs. Five maps are picked from whatever you have loaded, and after each one you come back to the break room and choose the next: the lighter map down the green hallway, the heavier one down the red, both harder than the last. Both stand in front of you as holograms first. On the walls hang a radio that plays any music mod you have loaded and a map of the whole route; slap the memory card to save, or send a friend the password and he plays your route against your score. Maps played the normal way are not touched. New, and not tested in a headset yet.
 
 <p align="center"><img src="ArcadeSystems/renders/hallway_turning.gif" alt="A walk down a hallway of turning neon frames" width="560"></p>
 
