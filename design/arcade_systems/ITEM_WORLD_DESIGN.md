@@ -22,7 +22,7 @@ What you bring out makes that gun better. It is opt-in: the maps stay fast, this
 | Guns | Designed around the Vanilla set (Forge2's): fist, chainsaw, pistol, shotgun, super shotgun, chaingun, rocket launcher, plasma rifle, BFG. Not a world for each of hundreds of guns |
 | Parts | A Vanilla gun may wear parts from any source ("variety is the spice of life"). Forge2's own rule (a set is forged true to its source) stays as it is: the mixing is the player's, in the game |
 | Flavor | Doom, not a Disgaea copy. Broad ideas, light RPG. **Never a mobile casino** |
-| The screen | A better gun screen than the PICK YOUR WEAPON mockup, kept in the break room (the mockup: `renders/inside_the_gun/pick_your_weapon_mockup.png`; drawn 2026-12-21 by `art_scripts/c5.py`, never built. He asked after it 12-24 06:08, beside the idea of parts as the reward) |
+| The screen | A better gun screen than the PICK YOUR WEAPON mockup, kept in the break room (the mockup: `renders/inside_the_gun/pick_your_weapon_mockup.png`; drawn 2026-12-21 by `art_scripts/c5.py`, never built. He asked after it 12-24 06:08) |
 
 ## The ways to finish a floor
 Four kill states, each with or without the color puzzle: eight endings. (He listed six; "everything but the boss" was the missing one.)
@@ -42,7 +42,7 @@ Also to decide: the boss killed BY the color chain; dying in there; leaving earl
 - **Each Vanilla gun is a move on the grid.** Shotgun: a cone of three squares. Super shotgun: the cone, and it shoves them back a
   square. Chaingun: a line. Rocket: a square and its neighbors. Plasma: several small hits to spread. BFG: everything ahead.
   Chainsaw: holds one monster beside him. Fist: knocks a monster one square over, onto a color. Pistol: one exact shot (the die).
-- **Parts, not powers.** A part is found in a map (in Doom's own secrets), carried into the gun, fought to the place it fits, and then
+- **Parts, not powers.** (The assistant's idea, never his. 12-24 06:10: "why are you talking about parts so much you are BEYOND confused". Do not lead with it, and do not treat it as the reward.) A part is found in a map (in Doom's own secrets), carried into the gun, fought to the place it fits, and then
   seen on the gun in his hand. A few slots, so he chooses. Two known parts make a named build.
 - **One world, the gun is the seed.** Its kind picks one of a few looks, its upgrades pick the squares' rules, its own model hangs huge
   overhead.
