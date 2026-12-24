@@ -1,1 +1,4 @@
 GameInfo { AddEventHandlers = "RSQCO_Room" }
+// the room twice, with no tally screen between them (launch 1 of 2026-12-24 stopped at the tally and never reached MAP02)
+map MAP01 "RSQ Companion: the test room" { next = "MAP02" sky1 = "SKY1" nointermission }
+map MAP02 "RSQ Companion: the test room, again" { next = "MAP01" sky1 = "SKY1" nointermission }

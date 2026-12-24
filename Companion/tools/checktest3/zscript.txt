@@ -125,7 +125,12 @@ class RSQCO_Check3 : EventHandler
 		{
 			if (k == 5) { ma = ck.Put("DoomImp", ck.Spot(150, 70), m, 4000, true); base0 = m.nBat; base1 = m.nBlock; base2 = m.nDash; if (ma != null) ma.bDormant = true; }
 			if (k > 30 && (k % 90 == 0 || (scene == 38 && k % 90 == 8)) && ma != null)
+			{
+				// (38: he is told he has just dived, as tools/checktest2's scene 15 tells him: in launches 1 and 2 of 2026-12-24
+				// he dived from every one of these, which is his rule, and neither the shield nor the blade was asked)
+				if (scene == 38) m.dashTic = now - 30;
 				Shot("DoomImpBall", m.pos + rv * 150.0 + (0, 0, 32), -r, 10.0, ma);
+			}
 			if (k > 30 && k % 15 == 0 && ma != null)
 				Console.Printf("CK %d tic %d: batted %d, bats lost %d, shield turned %d, dives %d; his health %d; the imp's %d; blade out %d; move %s", scene, k, m.nBat - base0, m.nBatLost, m.nBlock - base1, m.nDash - base2, m.health, ma.health, m.sbOut, ck.MoveName(m));
 		}

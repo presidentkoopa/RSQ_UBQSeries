@@ -11,12 +11,13 @@ REAL=${REAL:-/mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.p
 [ -f "$REAL" ] || { echo "the weapon pack is not there: $REAL"; exit 1; }
 mkdir -p $B; rm -f $B/*.pk3
 (cd $H && RSQ_OUT=$B python3 tools/build_all.py Melee GunBonsaiOffhandVR VisualRewards Wheel Companion >/dev/null 2>&1)
-for t in checktest checktest2 checktest3 testroom; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console.txt"); done
+for t in checktest checktest2 checktest3 testroom; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
 packs=($B/RSQ_Melee.pk3 $S/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $S/RSQ_SlowMo.pk3 $S/RSQ_Grapple.pk3 $S/RSQ_Grenade.pk3 $S/RSQ_ShieldSaw.pk3
        $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Wheel.pk3 $S/RSQ_Gadgets.pk3 $S/RSQ_GlowInTheDark.pk3 "$REAL"
        $B/RSQ_Companion.pk3 $B/checktest.pk3 $B/checktest2.pk3 $B/checktest3.pk3 $B/testroom.pk3)
 for f in "${packs[@]}"; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; done
 if [ "$mode" = compile ]; then script="wait 70; quit"; secs=240; every=999999
+elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/testroom/console_short.txt | tr '\n' ' '); secs=400; every=${EVERY:-8}
 else script=$(grep -v '^//' $C/tools/testroom/console.txt | tr '\n' ' '); secs=${SECS:-1200}; every=${EVERY:-8}; fi
 rm -rf $D/dump_$n $D/shots/$n; mkdir -p $D/dump_$n $D/shots/$n
 ( while [ -d $D/dump_$n ]; do python3 - $D/dump_$n $D/shots/$n <<'PY'

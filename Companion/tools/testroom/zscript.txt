@@ -24,6 +24,8 @@ class RSQCO_Room : EventHandler
 	int base0, base1, base2;
 	bool isRoom;
 	RSQCO_Gun gunWas;
+	Weapon gunHeld;
+	bool gunTaken;
 	int seenFly, seenBounce, seenSeek;
 
 	override void WorldLoaded(WorldEvent e)
@@ -84,11 +86,65 @@ class RSQCO_Room : EventHandler
 				m.isDown ? "DOWN" : "up", m.trust, keeper != null ? keeper.kept : -1, m.lvGun.Size(), m.lvOwn);
 		}
 		int want = c.GetInt();
+		// SCENE 41 NEEDS BOTH YOUR FISTS, and the rig cannot holster the gun in your main hand: it is taken out of the hand for
+		// the scene and put back after (a test's hand; in the headset you put the gun away yourself)
+		if (want == 41 && !gunTaken && pmo.player.ReadyWeapon != null)
+		{
+			gunHeld = pmo.player.ReadyWeapon; pmo.player.ReadyWeapon = null; gunTaken = true;
+			Console.Printf("ROOM 41 your main hand is emptied for the scene (it held %s)", gunHeld.GetClassName());
+		}
+		if (want != 41 && gunTaken)
+		{
+			if (gunHeld != null && pmo.player.ReadyWeapon == null) pmo.player.ReadyWeapon = gunHeld;
+			gunTaken = false; gunHeld = null;
+		}
+		if (want == 41 && now % 20 == 0)
+			Console.Printf("ROOM 41 hands: in VR %d, override %d; main hand %d %d %d, off hand %d %d %d, your eyes at %d; main holds %s, off holds %s", pmo.player.PlayInVR, pmo.OverrideAttackPosDir,
+				pmo.AttackPos.x, pmo.AttackPos.y, pmo.AttackPos.z, pmo.OffhandPos.x, pmo.OffhandPos.y, pmo.OffhandPos.z, pmo.player.viewz,
+				pmo.player.ReadyWeapon != null ? pmo.player.ReadyWeapon.GetClassName() .. "" : "nothing", pmo.player.OffhandWeapon != null ? pmo.player.OffhandWeapon.GetClassName() .. "" : "nothing");
+		// A MONSTER JUST PUT DOWN BY A SCENE HAS NO WAY IT WAS GOING (launches 1 to 5: a new actor's movedir is 0, which is EAST;
+		// the engine never lets a monster turn straight round (p_enemy.cpp P_DoNewChaseDir: the turnaround is struck from its
+		// choices), so one put exactly east of its target walked east until a wall: 860 units in this room, a few steps on
+		// a real map). The scenes' monsters are told they were going nowhere (DI_NODIR, 8).
+		if (now - t0 >= 5 && now - t0 <= 8 && want == scene)
+		{
+			let n2 = RSQCO_Check2(EventHandler.Find("RSQCO_Check2"));
+			let n3 = RSQCO_Check3(EventHandler.Find("RSQCO_Check3"));
+			Actor fresh[8];
+			fresh[0] = ck.ma; fresh[1] = ck.mb; fresh[6] = ma; fresh[7] = mb;
+			if (n2 != null) { fresh[2] = n2.ma; fresh[3] = n2.mb; }
+			if (n3 != null) { fresh[4] = n3.ma; fresh[5] = n3.mb; }
+			for (int i = 0; i < 8; i++) if (fresh[i] != null && fresh[i].movedir == 0) fresh[i].movedir = 8;
+		}
+		// THE SPY (launch 1: in scenes 4, 10, 12 and 40 the pinky that should walk onto him ended 600 to 700 units away):
+		// where the other packs' monster is, what it is after, and whether it is afraid
+		if ((want == 4 || want == 10 || want == 12 || want == 40) && now % 10 == 0)
+		{
+			Actor spy = ck.ma;
+			let c2 = RSQCO_Check2(EventHandler.Find("RSQCO_Check2"));
+			let c3 = RSQCO_Check3(EventHandler.Find("RSQCO_Check3"));
+			if (want == 10 || want == 12) spy = c2 != null ? c2.ma : null;
+			if (want == 40) spy = c3 != null ? c3.ma : null;
+			if (spy != null)
+				Console.Printf("ROOM SPY2 %d tic %d: its movedir %d, movecount %d, reactiontime %d, threshold %d; it sees him %d, hostile to him %d; HE: frightening %d, shootable %d, solid %d, invisible %d, health %d, radius %.0f; its Speed %.1f, state see %d",
+					want, now, spy.movedir, spy.movecount, spy.reactiontime, spy.threshold, spy.CheckSight(m), spy.IsHostile(m), m.bFrightening, m.bShootable, m.bSolid, m.bInvisible, m.health, m.radius, spy.Speed, spy.InStateSequence(spy.CurState, spy.SeeState));
+			if (spy != null)
+			{
+				Vector2 toHim = (m.pos.xy - spy.pos.xy).Unit() * 10.0;
+				bool can = spy.CheckMove(spy.pos.xy + toHim);
+				Actor bm = spy.BlockingMobj;
+				Console.Printf("ROOM SPY3 %d tic %d: a step of 10 toward him is %s; what blocks it: %s%s, a line %d; its dropoff %d below its floor, MaxDropOffHeight %d, MaxStepHeight %d",
+					want, now, can ? "FREE" : "BLOCKED", bm != null ? bm.GetClassName() .. "" : "no thing", bm == m ? " (him)" : bm == pmo ? " (you)" : "", spy.BlockingLine != null, spy.floorz - spy.dropoffz, spy.MaxDropOffHeight, spy.MaxStepHeight);
+			}
+			if (spy != null)
+				Console.Printf("ROOM SPY %d tic %d: %s at %d %d %d, speed %.1f, floor %d; after %s%s; afraid %d; in pain %d; %d from him, %d from you", want, now, spy.GetClassName(), spy.pos.x, spy.pos.y, spy.pos.z, spy.vel.Length(), spy.floorz,
+					spy.target != null ? spy.target.GetClassName() .. "" : "nothing", spy.target == m ? " (him)" : spy.target == pmo ? " (you)" : "", spy.bFrightened, spy.InStateSequence(spy.CurState, spy.ResolveState("Pain")), spy.Distance2D(m), spy.Distance2D(pmo));
+		}
 		if (want != scene)
 		{
 			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
-			if (scene >= 50 && scene <= 60)
+			if ((scene >= 50 && scene <= 60) && scene != 41)
 			{
 				bool fights = scene == 50 || scene == 51 || scene == 52 || scene == 53 || scene == 56;
 				ck.Reset(m, pmo, ck.Spot(0, 70), !fights);
@@ -96,7 +152,7 @@ class RSQCO_Room : EventHandler
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if (scene < 50 || scene > 60) return;
+		if ((scene < 50 || scene > 60) && scene != 41) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100 && scene != 54) m.health = 100;
 		RSQCO_Gun g = m.Gun();
@@ -196,6 +252,9 @@ class RSQCO_Room : EventHandler
 			if (k > 5 && k % 20 == 0)
 				Console.Printf("ROOM 54 tic %d: his health %d; a bar over him %d, over the barrel %d; his own level %d, the word over him '%s'", k, m.health, HasBar(m), HasBar(mb), m.lvOwn, m.lvTag);
 		}
+		// ---- 41: the pose itself, asked outright at 30, 130, 230 and 330 (the rig cannot shut the MAIN hand's grip as a key,
+		// so the two-fist sign cannot be made here: that sign is the headset's to show)
+		if (scene == 41 && (k == 30 || k == 130 || k == 230 || k == 330)) { m.PoseAsk(); Console.Printf("ROOM 41 tic %d: a pose asked outright", k); }
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).
 		if (scene == 60 && k == 5)

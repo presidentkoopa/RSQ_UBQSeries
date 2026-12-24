@@ -1,0 +1,9 @@
+// TEST ONLY. A SHORT LAUNCH (room.sh <name> short): what is still open after launches 1 to 4 of 2026-12-24.
+wait 80; god; rsqco_debug 1; qz_state;
+// 4: the pinky that walks away from him: is its step toward him blocked, and by what
+rsqco_credit 0; rsqco_whip 0; rsqco_sawthrow 0; rsqco_hookkick 0; rsqco_nades 0;
+rsqco_ck 4; wait 150;
+rsqco_whip 1; rsqco_sawthrow 1; rsqco_hookkick 1; rsqco_nades 1;
+// 41 the pose, asked outright by the script four times (three poses, then let go)
+rsqco_ck 41; wait 420;
+rsqco_ck 0; wait 20; qz_state; quit
