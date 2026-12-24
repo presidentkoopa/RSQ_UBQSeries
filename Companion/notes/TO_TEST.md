@@ -1,6 +1,6 @@
 # RESULTS, 2026-12-24 17:45 to 18:45: next1 to next9 (`tools/testnext`), the list of 17:24 and the lounge
 
-Launches: next1 (two starts stopped by a word the language keeps, no map reached), 2, 3, 4, 5 (one start stopped by a class name, no map reached), 6 whole; 7 and 8 short. No script error in 6 to 9. next9: with `main` of 18:41 merged in.
+Launches: next1 (one start before it stopped by a word the language keeps, no map reached), 2, 3, 4, 5 (one start stopped by a class name, no map reached), 6 whole; 7 and 8 short. No script error in 6 to 9. next9: with `main` of 18:41 merged in.
 | Scene | Result |
 |---|---|
 | Rounds on his gun, five characters, learning, a gun held out, sitting on the floor | pass in every launch |
