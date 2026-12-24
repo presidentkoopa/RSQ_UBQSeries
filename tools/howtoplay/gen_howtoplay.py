@@ -68,6 +68,8 @@ MODS = [
     # no event handler of its own prefix, so its probe is its first MAPINFO handler (RS_RetierHandler)
     ("Monsters", "RSQMN", "Monsters/zscript/monsters", "", "Monsters/zscript.txt", "Monsters/MENUDEF.txt", "Monsters/MAPINFO.txt", 19, 3),
     ("Graveyard", "RSQGY", "Graveyard/zscript/rsqgy", "", "Graveyard/zscript.zs", "Graveyard/menudef.txt", "Graveyard/mapinfo.txt", 20, 3),
+    # RSQ Companion (2026-12-24): F1's RIP tab
+    ("Companion", "RSQCO", "Companion/zscript/rsqco", "", "Companion/zscript.txt", "Companion/MENUDEF.txt", "Companion/MAPINFO.txt", 22, 3),
     ("PlayLog", "RSQPL", "PlayLog/zscript/rsqpl", "", "PlayLog/zscript.txt", "PlayLog/MENUDEF.txt", "PlayLog/MAPINFO.txt", 21, 3),
 ]
 # the tab's colour: RSQ Score's text colours by Options group (the Glossary's family colours); the page falls back to the
@@ -76,11 +78,11 @@ GROUP_COLOUR = {0: "RSScore_Efficiency", 1: "RSScore_Daring", 2: "RSScore_Melee"
 
 # ---------------------------------------------------------------------------------------------------- F1, CORE ONLY
 # (owner 2026-12-12 15:32: "Ensure our f1 menu isn't full of bullshit. Right? Core shit only.") The page's move tabs are
-# HANDS and ARCADE, read from design/controls/F1_CORE.md (Tab | Mod | Section | Do | Where | Show); each row carries its
+# HANDS, ARCADE and RIP, read from design/controls/F1_CORE.md (Tab | Mod | Section | Do | Where | Show); each row carries its
 # mod's probe class, so it shows only when that mod is loaded. The READMEs' How to play tables stay the manual: they are
 # still read (the wiring and leftovers checks), no longer shown. Do: six words at most.
 CORE = os.path.join(HUB, "design", "controls", "F1_CORE.md")
-CORE_TABS = [("HANDS", "IN YOUR HANDS", "RSScore_Daring"), ("ARCADE", "THE ARCADE", "RSScore_Gold")]
+CORE_TABS = [("HANDS", "IN YOUR HANDS", "RSScore_Daring"), ("ARCADE", "THE ARCADE", "RSScore_Gold"), ("RIP", "RIP VAN TEAR", "RSScore_Efficiency")]
 CORE_PLACES = {"MOUTH", "LSH", "RSH", "CHEST", "BELT", "LHIP", "RHIP", "MAIN", "OFF", "BOTH", "MSH", "OSH", "MHIP", "OHIP"}
 CORE_DEMOS = {"holster", "draw", "offdraw", "nade", "cig", "mouth", "recenter", "saber", "offsaber", "whip", "flare",
               "keyring", "watch", "pulse", "shield"}
@@ -930,7 +932,8 @@ def leftovers(b):
         if re.search(r'#include\s+"[^"]*' + re.escape(stem + f) + '"', read(zroot)):
             bad.append("%s: still includes %s%s" % (zroot, stem, f))
     m = strip_cmt(read(menudef))
-    if re.search(r'"ReadThisMenu"|%s_HowTo\b|%sHowToLink' % (prefix, prefix), m):
+    # (RSQ Companion's own "ReadThisMenu" is its page for who has no RSQ Controls: with RSQ Controls loaded it hands F1 to How To Play, help.zs)
+    if folder != "Companion" and re.search(r'"ReadThisMenu"|%s_HowTo\b|%sHowToLink' % (prefix, prefix), m):
         bad.append("%s: still has a How To Play menu or row" % menudef)
     if "%s_HowToStart" % prefix in strip_cmt(read(mapinfo)):
         bad.append("%s: still adds %s_HowToStart" % (mapinfo, prefix))

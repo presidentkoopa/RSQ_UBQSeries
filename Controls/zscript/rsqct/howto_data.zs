@@ -7,11 +7,11 @@
 class RSQCT_HowToData ui
 {
 	// the move tabs (HANDS, ARCADE); a tab shows when any of its rows' probe classes exists (PROBE "": no tab-wide probe)
-	const NMODS = 2;
-	static const String PROBE[] = { "", "" };
-	static const String TAB[] = { "HANDS", "ARCADE" };
-	static const String MODNAME[] = { "IN YOUR HANDS", "THE ARCADE" };
-	static const String COLOUR[] = { "RSScore_Daring", "RSScore_Gold" };
+	const NMODS = 3;
+	static const String PROBE[] = { "", "", "" };
+	static const String TAB[] = { "HANDS", "ARCADE", "RIP" };
+	static const String MODNAME[] = { "IN YOUR HANDS", "THE ARCADE", "RIP VAN TEAR" };
+	static const String COLOUR[] = { "RSScore_Daring", "RSScore_Gold", "RSScore_Efficiency" };
 
 	// THE CONTROLS TAB: RSQoopaControls, BUTTON|PRESS|DOUBLE PRESS|RIGHT GRIP + PRESS, the picture's words
 	const CTL_NOFF = 6;
@@ -66,7 +66,12 @@ class RSQCT_HowToData ui
 		"SCORE|#12500 #COMBO!|- -|- -",
 		"BOSS|CYBRA1/SPIDA1|-|-",
 		"MONSTERS|TROOA1 TROOA1 TROOA1 TROOA1 TROOA1|- rs_bdtier_green rs_bdtier_blue rs_bdtier_red rs_bdtier_abyss|COMMON GREEN BLUE RED ABYSS",
-		"GUN LEVELS|PISTA0 SHOTA0 SGN2A0|- - -|- - -"
+		"GUN LEVELS|PISTA0 SHOTA0 SGN2A0|- - -|- - -",
+		"TELL HIM|RQCIST RQCICM RQCIGO|- - -|STAY COME GO",
+		"GRIP SHUT|RQCIST|-|-",
+		"DOWN|PLAYN0/PLAYA1|-|-",
+		"READ HIM|RQCITG|-|-",
+		"VERSUS|RQCIVS RQCIHU RQCIAG|- - -|DUEL HUNT AGAINST"
 	};
 
 	static void Rows(int m, out Array<String> r)
@@ -75,6 +80,7 @@ class RSQCT_HowToData ui
 		{
 		case 0: RowsCoreHands(r); break;
 		case 1: RowsCoreArcade(r); break;
+		case 2: RowsCoreRip(r); break;
 		}
 	}
 
@@ -124,5 +130,37 @@ class RSQCT_HowToData ui
 		r.Push("MONSTERS||COLOR SAYS HOW TOUGH||||||RS_RetierHandler");
 		r.Push("MONSTERS||BEAT A BOSS: THEY GET TOUGHER||||||RS_RetierHandler");
 		r.Push("GUN LEVELS||KILLS LEVEL UP YOUR GUNS||||||RSQUI_Handler");
+	}
+
+	// RIP VAN TEAR (design/controls/F1_CORE.md, tab RIP)
+	static void RowsCoreRip(out Array<String> r)
+	{
+		r.Push("TELL HIM||USE ON HIM: STAY OR COME||||||RSQCO_Handler");
+		r.Push("TELL HIM||USE TWICE: HIS GUNS AND LEVELS||||||RSQCO_Handler");
+		r.Push("TELL HIM||WHEEL, MIDDLE SHEET: HIS ORDERS||||||RSQCO_Handler");
+		r.Push("TELL HIM||THAT ONE: HE KILLS IT||||||RSQCO_Handler");
+		r.Push("TELL HIM||USE THIS: HE CARRIES ONE TOO||||||RSQCO_Handler");
+		r.Push("TELL HIM||HOLD FIRE: UNTIL YOU ASK AGAIN||||||RSQCO_Handler");
+		r.Push("TELL HIM||FRAG OUT: GRENADE WHERE YOU POINT||||||RSQCO_Handler");
+		r.Push("GRIP SHUT||FIST OVER YOUR EYES: STAY||||||RSQCO_Handler");
+		r.Push("GRIP SHUT||FIST TO YOUR CHEST: COME||||||RSQCO_Handler");
+		r.Push("GRIP SHUT||ARM OUT, POINT: GO THERE||||||RSQCO_Handler");
+		r.Push("GRIP SHUT||HAND ON HIS SHOULDER: WAIT||||||RSQCO_Handler");
+		r.Push("GRIP SHUT||HOLD YOUR FIST OUT: BUMP||||||RSQCO_Handler");
+		r.Push("GRIP SHUT||BOTH FISTS UP: HE POSES||||||RSQCO_Handler");
+		r.Push("DOWN||HE IS DOWN: PRESS USE||||||RSQCO_Handler");
+		r.Push("DOWN||OR KILL WHAT DROPPED HIM||||||RSQCO_Handler");
+		r.Push("DOWN||YOU ARE DOWN: HE COMES||||||RSQCO_Handler");
+		r.Push("DOWN||BOTH DOWN: SHOOT HIS TARGET||||||RSQCO_Handler");
+		r.Push("READ HIM||HIS HEAD TURNS: LOOK THERE||||||RSQCO_Handler");
+		r.Push("READ HIM||LASER: WHAT HE SHOOTS NEXT||||||RSQCO_Handler");
+		r.Push("READ HIM||TWO KNOCKS: ONE BEHIND YOU||||||RSQCO_Handler");
+		r.Push("READ HIM||THREE KNOCKS: HE IS DOWN||||||RSQCO_Handler");
+		r.Push("READ HIM||HAND UP, LASER BACK: RETREAT||||||RSQCO_Handler");
+		r.Push("VERSUS||1 V 1: BEAT HIM DOWN||||||RSQCO_Handler");
+		r.Push("VERSUS||HUNT ME: HIDE AND LISTEN||||||RSQCO_Handler");
+		r.Push("VERSUS||AGAINST ME: ROUND AFTER ROUND||||||RSQCO_Handler");
+		r.Push("VERSUS||ASK AGAIN: HE STOPS||||||RSQCO_Handler");
+		r.Push("VERSUS||LEFT DOWN OFTEN: HE TURNS||||||RSQCO_Handler");
 	}
 }

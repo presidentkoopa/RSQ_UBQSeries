@@ -523,7 +523,9 @@ extend class RSQCO_Marine
 				Actor mo = bnWho[k];
 				if (mo == null || !Hostile(mo)) continue;
 				double off = (mo.pos.xy - c.xy).Length();
-				if (back > SG_ONWAY && off < SG_ONWAY) return false;
+				// (they are ALL round you when it matters: over its first 256 units only one that stands ON the way shuts it. Launches room43 and
+				// room44: he found no way out for 95 tics and you went DOWN)
+				if (back > SG_ONWAY && off < (back < 256.0 ? mo.radius + 24.0 : SG_ONWAY)) return false;
 				if (off < SG_SAFE) safe = false;
 			}
 			sgX.Push(c.x); sgY.Push(c.y); sgZ.Push(c.z); sgLong.Push(back);
@@ -575,7 +577,7 @@ extend class RSQCO_Marine
 		if (leader.pos.z > leader.floorz + 1.0 && !leader.bOnMobj) return false;
 		if (Distance2D(leader) > FM_LEASH || !sgSees) return false;
 		if (SgWay()) return true;
-		sgRetTry = now + 35;                                    // (nowhere better: he looks again in a second)
+		sgRetTry = now + 18;                                    // (nowhere better: he looks again in half a second)
 		return false;
 	}
 

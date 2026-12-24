@@ -10,7 +10,7 @@ each mod's README and its own options page.
 Rules (the generator --check enforces the first three):
 - **Do**: six words at most, upper case, a verb or the move first. No option names.
 - **Mod**: the series folder whose mod the row needs; the row shows only when that mod is loaded (its probe class).
-- **Tab**: HANDS or ARCADE. Rows keep this order; each mod's rows are a section titled by Section.
+- **Tab**: HANDS, ARCADE or RIP (2026-12-24, the owner: "design sopme F1 menus listing how to interact with him": RSQ Companion's marine; its rows show only with that mod). Rows keep this order; each mod's rows are a section titled by Section.
 - **Where**: places on the BODY tab (MOUTH LSH RSH CHEST BELT LHIP RHIP MAIN OFF BOTH; MSH OSH MHIP OHIP are the main
   or off hand's side). **Show**: Tactical Rig's ghost hand move (holster draw offdraw nade cig mouth recenter saber
   offsaber whip flare keyring watch pulse shield), shown as SHOW ME.
@@ -55,6 +55,33 @@ Rules (the generator --check enforces the first three):
 | ARCADE | Monsters | MONSTERS | COLOR SAYS HOW TOUGH | | |
 | ARCADE | Monsters | MONSTERS | BEAT A BOSS: THEY GET TOUGHER | | |
 | ARCADE | GunBonsaiOffhandVR | GUN LEVELS | KILLS LEVEL UP YOUR GUNS | | |
+| RIP | Companion | TELL HIM | USE ON HIM: STAY OR COME | | |
+| RIP | Companion | TELL HIM | USE TWICE: HIS GUNS AND LEVELS | | |
+| RIP | Companion | TELL HIM | WHEEL, MIDDLE SHEET: HIS ORDERS | | |
+| RIP | Companion | TELL HIM | THAT ONE: HE KILLS IT | | |
+| RIP | Companion | TELL HIM | USE THIS: HE CARRIES ONE TOO | | |
+| RIP | Companion | TELL HIM | HOLD FIRE: UNTIL YOU ASK AGAIN | | |
+| RIP | Companion | TELL HIM | FRAG OUT: GRENADE WHERE YOU POINT | | |
+| RIP | Companion | GRIP SHUT | FIST OVER YOUR EYES: STAY | | |
+| RIP | Companion | GRIP SHUT | FIST TO YOUR CHEST: COME | | |
+| RIP | Companion | GRIP SHUT | ARM OUT, POINT: GO THERE | | |
+| RIP | Companion | GRIP SHUT | HAND ON HIS SHOULDER: WAIT | | |
+| RIP | Companion | GRIP SHUT | HOLD YOUR FIST OUT: BUMP | | |
+| RIP | Companion | GRIP SHUT | BOTH FISTS UP: HE POSES | | |
+| RIP | Companion | DOWN | HE IS DOWN: PRESS USE | | |
+| RIP | Companion | DOWN | OR KILL WHAT DROPPED HIM | | |
+| RIP | Companion | DOWN | YOU ARE DOWN: HE COMES | | |
+| RIP | Companion | DOWN | BOTH DOWN: SHOOT HIS TARGET | | |
+| RIP | Companion | READ HIM | HIS HEAD TURNS: LOOK THERE | | |
+| RIP | Companion | READ HIM | LASER: WHAT HE SHOOTS NEXT | | |
+| RIP | Companion | READ HIM | TWO KNOCKS: ONE BEHIND YOU | | |
+| RIP | Companion | READ HIM | THREE KNOCKS: HE IS DOWN | | |
+| RIP | Companion | READ HIM | HAND UP, LASER BACK: RETREAT | | |
+| RIP | Companion | VERSUS | 1 V 1: BEAT HIM DOWN | | |
+| RIP | Companion | VERSUS | HUNT ME: HIDE AND LISTEN | | |
+| RIP | Companion | VERSUS | AGAINST ME: ROUND AFTER ROUND | | |
+| RIP | Companion | VERSUS | ASK AGAIN: HE STOPS | | |
+| RIP | Companion | VERSUS | LEFT DOWN OFTEN: HE TURNS | | |
 
 ## The BODY tab's MOVES (2026-12-13)
 
@@ -101,3 +128,8 @@ none).
 | BOSS | CYBRA1/SPIDA1 | - | - |
 | MONSTERS | TROOA1 TROOA1 TROOA1 TROOA1 TROOA1 | - rs_bdtier_green rs_bdtier_blue rs_bdtier_red rs_bdtier_abyss | COMMON GREEN BLUE RED ABYSS |
 | GUN LEVELS | PISTA0 SHOTA0 SGN2A0 | - - - | - - - |
+| TELL HIM | RQCIST RQCICM RQCIGO | - - - | STAY COME GO |
+| GRIP SHUT | RQCIST | - | - |
+| DOWN | PLAYN0/PLAYA1 | - | - |
+| READ HIM | RQCITG | - | - |
+| VERSUS | RQCIVS RQCIHU RQCIAG | - - - | DUEL HUNT AGAINST |

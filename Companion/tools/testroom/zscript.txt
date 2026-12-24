@@ -197,7 +197,7 @@ class RSQCO_Room : EventHandler
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
 			// (72 to 77 are played with your god mode off: it is put back when they end)
 			if (scene >= 72 && scene <= 98) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
-			pmo.angle = 90;
+			pmo.angle = 90; m.holdFire = false;      // (room44: the Wheel's scene had really given him an order)
 			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 98)) && scene != 41)
 			{
 				// (nothing of the scene before is left standing: a hunt, a break up, or you out of your place)
@@ -791,9 +791,9 @@ class RSQCO_Room : EventHandler
 					if (scene == 96)
 					{
 						pmo.A_SetHealth(35);
-						for (int i = 0; i < 4; i++) ck.Put("Demon", (-240 + 140 * i, -930, 0), pmo, 900, false);
-						ck.Put("HellKnight", (-40, -970, 0), pmo, 3000, false);
-						ck.Put("HellKnight", (120, -970, 0), pmo, 3000, false);
+						for (int i = 0; i < 4; i++) ck.Put("Demon", (330 + 120 * i, -900 + 60 * i, 0), pmo, 900, false);
+						ck.Put("HellKnight", (620, -940, 0), pmo, 3000, false);
+						ck.Put("HellKnight", (560, -300, 0), pmo, 3000, false);
 					}
 				}
 			}

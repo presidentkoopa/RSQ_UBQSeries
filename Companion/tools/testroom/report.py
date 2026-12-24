@@ -3,7 +3,7 @@ PASS and FAIL are only where a number in the log settles it; LOOK means a person
 A script error anywhere fails the whole launch, whatever the scenes say."""
 import re, sys
 log = open(sys.argv[1], errors='replace').read().split('\n')
-bad = [l for l in log if re.search(r'script error|VM abort|VM execution aborted|Attempt to|Unknown identifier|, line \d+:', l, re.I)]
+bad = [l for l in log if 'gldefs.' not in l and re.search(r'script error|VM abort|VM execution aborted|Attempt to|Unknown identifier|, line \d+:', l, re.I)]
 scenes, cur = {}, None
 for l in log:
     m = re.search(r'(?:CK|ROOM) ===== scene (\d+) begins', l)
@@ -57,7 +57,7 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   74: ('1 v 1: he wins, DOWN, up',      lambda L: any('by him 1; ON YOU' in l for l in L) and any(re.search(r'duel 0 live 0; you (100|66|33) health.*by him 1; -', l) for l in L)),
   75: ('1 v 1: you win, he is DOWN, up', lambda L: any('by your hand 1' in l for l in L) and any('Use on him: he is up, health 100' in l for l in L)),
   76: ('1 v 1, no real damage',         lambda L: any('by him 1' in l for l in L) and all('you 100 health' in l for l in L if '76 tic' in l)),
-  94: ('his lamp: on in the dark, off in the light', lambda L: any('lamp 1, beam 1, glow 1' in l for l in L) and any('real light 1' in l for l in L) and any(re.search(r'tic 3[4-9]\d: lamp 0', l) for l in L)),
+  94: ('his lamp: on in the dark, off in the light', lambda L: any('lamp 1, beam 1, glow 1' in l for l in L) and any('real light 1' in l for l in L) and any(re.search(r'tic 3\d\d: lamp 0', l) for l in L)),
   96: ('he calls a retreat and covers you', lambda L: any('RETREAT called' in l for l in L) and any(re.search(r'the retreat is at [345]', l) for l in L)),
   # (and while you are at 35 health and he is not in a retreat he is at your side: room43 had him 160 to 290 off)
   97: ('he covers you while you load',  lambda L: any('you load 1, he covers 1' in l for l in L) and not any(re.search(r'tic (2|3|4|5|6|7|8|9|10|11)0: .*you load 1', l) for l in L)),

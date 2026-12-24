@@ -770,6 +770,8 @@ def main():
         ("f1_arcade_score.png", stop_of("ARCADE", "SCORE"), "EVERY KILL", 0, False),
         ("f1_arcade_monsters.png", stop_of("ARCADE", "MONSTERS"), "COLOR SAYS", 0, False),
         ("f1_arcade_boss.png", stop_of("ARCADE", "BOSS"), "KILLS FILL", 0, False),
+        ("f1_rip_tell_him.png", stop_of("RIP", "TELL HIM"), "USE ON HIM", 0, False),
+        ("f1_rip_versus.png", stop_of("RIP", "VERSUS"), "1 V 1", 0, False),
         ("f1_training.png", stop_of("TUTORIAL"), "PLAY THE TUTORIAL", 3, False),
     ]
     for name, st, lab, kind, handed in shots:
