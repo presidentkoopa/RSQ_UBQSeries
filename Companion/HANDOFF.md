@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 02:09. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 03:40. ONE PAGE. 18 features on main, run on the rig. 9 more on one branch, NEVER COMPILED. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -57,10 +57,32 @@ the first check), no call to a function that is not there, no field declared twi
      Melee, with his leave, for this only. A check must build RSQ Melee from the branch too.
   2. DONE 02:28 (branch `companion-attachments`, in `companion-check-2`, not compiled): A6 attachments, "Every one you
      carry": shown on his gun's mounts and counted. Needs the real weapon pack to check.
-  3. FIRST NOW (02:32: "levelling first, big job and i've l\ess fable than i do opus"; 02:33: "gunbonsai, ours, RSQ
-     GBOVR, the one with offhand support"): A7, his guns level inside RSQ Gun Bonsai VR, a record each, the player
-     picks his cards. THE PLAN AND WHAT WAS READ: `notes/LEVELLING_PLAN.md`. Branch `companion-levels`. It changes
-     Gun Bonsai VR's core, by his word.
+  3b. 03:09 SECOND PASS, same branch (b104dcc82; check-2 ee288de80), not compiled: his own XP with His Kills Are
+     Yours on OR off (Gun Bonsai VR's `RSQGB_FriendProxy`, not FriendPlayer); missile upgrades, Rapid Fire, Elemental
+     Synthesis on his guns; the menu row His Levels Count For You. Every upgrade's verdict and what is still thin:
+     the foot of `notes/LEVELLING_PLAN.md`. OWED: his status screen, respec, bar and "Lv. 2". HIS ANSWERS 03:12: the
+     screen opens by "Both" (Use twice now, hand on shoulder after he has worn him); levels count for him "Off by
+     default, and lets use rsq fxlab to have fun with his model when he levels a gun or himself" (owed, FXLab's own).
+     03:32: his hidden weapon objects are parked on a list the engine never runs: safe with ANY weapon pack and
+     nothing to the other mods (LEVELLING_PLAN.md). HIS WORD 03:30: any weapon pack, "a dozen or more"; "1 v 1, be
+     hunted, work with, work against, team up, break up, play pool, hang out": WORK_ORDER.md section H, none coded.
+     03:37: his own level (1 per 3 gun levels), "LV n" and LEVEL UP! over him with Visual Rewards' own words. NO
+     HEALTH BAR: Visual Rewards' bars take monsters and players only; one request there is needed: HIS WORD. Modes
+     (section H): "After the first test"; a duel is "real damage both ways, toggle on off".
+     03:40: the bar: "Yes but invent no new art" (one request in Visual Rewards, TO DO). His wheel: "check how
+     gadget works" and the Wheel's centre card first (WORK_ORDER.md H); no leave to change RSQ Wheel yet.
+  3. DONE 02:45 (branch `companion-levels`, in `companion-check-2`, not compiled): A7, "levelling first"; "gunbonsai,
+     ours, RSQ GBOVR, the one with offhand support"; "full version". His guns level inside RSQ Gun Bonsai VR, a record
+     each; the player picks his cards. THIS LANE CHANGED Gun Bonsai VR's core, with his leave. Plan and what was read:
+     `notes/LEVELLING_PLAN.md`. A check must build Gun Bonsai VR from the branch too. **02:48, HIS VERDICT: "some of
+     this seems thin for Full Version". IT IS THE CORE ONLY. Seven things are owed (the foot of that file): projectile
+     upgrades ("inexcusable"), Rapid Fire ("inescusable"), his levels seen, a respec, the hidden objects. HIS ANSWER
+     OF 02:55 IS THE WORK LIST, at the foot of that file: he earns his own XP in both settings; projectile upgrades
+     and Rapid Fire; melee paying his gun STAYS ("not a bad idea"); his own Gun Bonsai status screen (how it is
+     opened: this lane proposed Use twice, waits for his word); respec in the Break Room; Gun Cards and the like
+     must not touch him; ammo on his gun facing the player; a health bar and "Lv. 2" over him from RSQ Visual
+     Rewards; a menu row for his levels counting for the player; AND MIND Gun Bonsai VR's optimization pass.
+     THESE COME BEFORE GADGETS AND THE WRIST CAMERA. Break Room routines and minigames: after, their own job.**
   4. Then F6: "Yes: I change Gadgets": the small change in RSQ Gadgets so he can set a tool down. ALLOWED FOR THIS.
   5. Then E3 wrist camera: "check forge2 parts kit" for a wrist screen; build with what is there, or say there is none.
 - NOT BUILT, his word: a headlock of his own ("Skip it").

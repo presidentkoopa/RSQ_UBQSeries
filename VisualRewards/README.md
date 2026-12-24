@@ -207,7 +207,7 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 
 | Mod | What changes |
 |---|---|
-| (this mod answers) `RSQVR_Service` | Play: "loaded", "kr.battery", "burst.ammo", "scene.push", "scene.pop", "banner", "toast", "beam", "word", "word.hold", "word.clear", "pop", "worldword". UI: "loaded", "banner.lives", "invbar.bottom" |
+| (this mod answers) `RSQVR_Service` | Play: "loaded", "kr.battery", "burst.ammo", "scene.push", "scene.pop", "bar" (a health bar for an actor that is no monster: RSQ Companion's marine), "banner", "toast", "beam", "word", "word.hold", "word.clear", "pop", "worldword". UI: "loaded", "banner.lives", "invbar.bottom" |
 | (this mod answers) `RSQVR_RSQDownJoin` | RSQ SlowMo's DOWN tells it "down.target" (that monster's bar is made and kept up), "down.time", "down.revenge", "down.up" |
 | RSQ Score | Asks "banner" (+1UP), "toast", "worldword" (1UP), "banner.lives" (its lives row: the new face waits for the +1UP badge) and "invbar.bottom" (its combo rows go under the invulnerability bar). Gold bits drop only with Score loaded and bank there; the invulnerability bar sits under Score's bar. With Reward Words World its 1UP word also brings a 1UP! toast |
 | RSQ SlowMo | Asks "banner" (REVIVE), "toast", "scene.push" / "scene.pop" (DOWN's music), "word.hold" / "word.clear"; its DOWN target's bar stays up; numbers follow its slow motion; bits from a DOWN kill bank in its plate; Level-Up Slow Motion sends it `rsm_pulse`. With Reward Words World its REVIVE banner is not shown, but its numbers go into the REVIVE! toast |

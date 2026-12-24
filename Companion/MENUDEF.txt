@@ -44,6 +44,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Laser", "rsqco_laser", "OnOff"
 	// tip: With a weapon pack that has his guns: every attachment you carry is on his gun too, where it fits, and counts in his shots: a tighter spread, less jump, a quiet muzzle.
 	Option "His Attachments", "rsqco_fits", "OnOff"
+	// tip: With RSQ Visual Rewards: he has the health bar its monsters have, by your own bar settings. A change shows on the next map.
+	Option "His Health Bar", "rsqco_bar", "OnOff"
 	// tip: With RSQ Grapple: when your hook takes you where he cannot walk, he throws a claw of his own and comes along its chain.
 	Option "His Hook", "rsqco_hook", "OnOff"
 	// tip: With RSQ Grapple loaded: now and then he hooks the monster he is fighting, is pulled to it and kicks it, as your own hook does. Never your monster, never a boss.

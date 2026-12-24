@@ -441,7 +441,27 @@ class RSQTHP_Handler : EventHandler
 		// actor (it takes damage, and passes it on to the player, but is not the player)
 		if (a.player) return a.player.mo == a;
 		// Brutal Doom's helpers (head hitboxes, boot smearers ...) never get a bar: the shared list (rsqvr/helpers.zs)
-		return a.bIsMonster && !a.bNoInteraction && !a.bNoTeleStomp && !RSQVR_Helpers.IsHelper(a);
+		// AN ACTOR ANOTHER MOD ASKED A BAR FOR (RSQVR_Service "bar", AskBar below; 2026-12-24, RSQ Companion's marine, who is a
+		// friend and no monster): it carries RSQTHP_BarAsked. Looked for only on what is no monster and carries something:
+		// for a barrel or a lamp this is one test more than before.
+		if (!a.bIsMonster) return a.Inv != null && a.FindInventory('RSQTHP_BarAsked') != null;
+		return !a.bNoInteraction && !a.bNoTeleStomp && !RSQVR_Helpers.IsHelper(a);
+	}
+
+	// RSQVR_Service "bar": a bar for an actor that is no monster and no player (want false: no more). The bar is the one
+	// every monster gets, by the player's own settings: a friend's has the heart (Markers) and is blue with Ally Colour on.
+	int AskBar(Actor a, bool want)
+	{
+		if (!a || a.player) return 0;
+		let m = a.FindInventory('RSQTHP_BarAsked');
+		if (!want)
+		{
+			if (m) { a.RemoveInventory(m); m.Destroy(); }
+			return 1;
+		}
+		if (!m && !a.GiveInventoryType('RSQTHP_BarAsked')) return 0;
+		if (mons.Find(a) == mons.Size()) Track(a);
+		return 1;
 	}
 
 	override void WorldLoaded(WorldEvent e)
@@ -882,6 +902,12 @@ class RSQTHP_Handler : EventHandler
 }
 
 // the Champion type a monster carries, read off Champions' own icons (handler.zs ChampIconsTick): -1 none
+// carried by an actor another mod asked a bar for (RSQTHP_Handler.Eligible, AskBar)
+class RSQTHP_BarAsked : Inventory
+{
+	Default { +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE +INVENTORY.QUIET Inventory.MaxAmount 1; }
+}
+
 class RSQTHP_ChampKind : Inventory
 {
 	int first, second;
