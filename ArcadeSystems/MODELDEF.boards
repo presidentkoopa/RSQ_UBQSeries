@@ -1,0 +1,2956 @@
+// Written by tools/arcade/boards.py: rain, the blackout and the burning city outside the lounge's window (zscript/rsqas/window.zs)
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO01.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO02.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO03.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO04.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO05.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO06.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO07.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO08.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO09.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO10.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO11.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 K 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO12.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 L 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO13.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 M 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO14.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 N 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO15.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 O 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO16.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 P 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO17.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Q 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO18.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 R 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO19.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 S 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO20.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 T 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO21.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 U 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO22.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 V 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO23.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 W 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO24.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 X 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO25.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Y 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO26.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Z 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO27.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 A 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO28.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 B 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO29.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 C 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO30.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 D 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO31.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 E 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO32.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 F 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO33.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 G 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO34.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 H 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO35.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 I 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO36.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 J 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO37.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 K 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO38.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 L 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO39.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 M 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO40.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 N 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO41.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 O 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO42.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 P 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO43.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Q 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO44.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 R 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO45.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 S 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO46.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 T 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO47.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 U 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO48.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 V 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO49.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 W 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO50.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 X 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO51.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Y 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO52.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Z 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO53.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 A 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO54.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 B 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO55.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 C 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO56.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 D 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO57.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 E 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO58.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 F 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO59.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 G 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO60.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 H 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO61.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 I 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO62.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 J 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO63.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 K 0 0
+}
+Model RSQAS_SkyGray
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEO64.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 L 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES01.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES02.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES03.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES04.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES05.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES06.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES07.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES08.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES09.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES10.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES11.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 K 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES12.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 L 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES13.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 M 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES14.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 N 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES15.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 O 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES16.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 P 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES17.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Q 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES18.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 R 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES19.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 S 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES20.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 T 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES21.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 U 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES22.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 V 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES23.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 W 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES24.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 X 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES25.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Y 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES26.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Z 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES27.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 A 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES28.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 B 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES29.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 C 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES30.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 D 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES31.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 E 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES32.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 F 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES33.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 G 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES34.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 H 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES35.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 I 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES36.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 J 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES37.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 K 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES38.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 L 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES39.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 M 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES40.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 N 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES41.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 O 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES42.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 P 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES43.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Q 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES44.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 R 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES45.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 S 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES46.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 T 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES47.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 U 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES48.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 V 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES49.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 W 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES50.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 X 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES51.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Y 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES52.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Z 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES53.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 A 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES54.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 B 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES55.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 C 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES56.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 D 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES57.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 E 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES58.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 F 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES59.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 G 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES60.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 H 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES61.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 I 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES62.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 J 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES63.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 K 0 0
+}
+Model RSQAS_SkyStorm
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKES64.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 L 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV01.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV02.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV03.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV04.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV05.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV06.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV07.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV08.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV09.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV10.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV11.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 K 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV12.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 L 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV13.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 M 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV14.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 N 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV15.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 O 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV16.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 P 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV17.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Q 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV18.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 R 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV19.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 S 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV20.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 T 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV21.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 U 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV22.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 V 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV23.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 W 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV24.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 X 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV25.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Y 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV26.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Z 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV27.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 A 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV28.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 B 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV29.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 C 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV30.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 D 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV31.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 E 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV32.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 F 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV33.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 G 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV34.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 H 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV35.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 I 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV36.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 J 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV37.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 K 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV38.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 L 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV39.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 M 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV40.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 N 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV41.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 O 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV42.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 P 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV43.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Q 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV44.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 R 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV45.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 S 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV46.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 T 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV47.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 U 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV48.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 V 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV49.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 W 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV50.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 X 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV51.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Y 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV52.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Z 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV53.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 A 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV54.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 B 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV55.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 C 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV56.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 D 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV57.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 E 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV58.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 F 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV59.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 G 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV60.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 H 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV61.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 I 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV62.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 J 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV63.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 K 0 0
+}
+Model RSQAS_SkyStars
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv2.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKEV64.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 L 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS01.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS02.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS03.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS04.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS05.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS06.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS07.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS08.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS09.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS10.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS11.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 K 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS12.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 L 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS13.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 M 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS14.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 N 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS15.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 O 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS16.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 P 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS17.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Q 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS18.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 R 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS19.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 S 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS20.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 T 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS21.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 U 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS22.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 V 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS23.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 W 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS24.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 X 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS25.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Y 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS26.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 Z 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS27.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 A 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS28.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 B 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS29.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 C 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS30.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 D 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS31.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 E 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS32.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 F 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS33.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 G 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS34.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 H 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS35.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 I 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS36.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 J 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS37.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 K 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS38.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 L 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS39.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 M 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS40.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 N 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS41.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 O 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS42.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 P 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS43.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Q 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS44.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 R 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS45.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 S 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS46.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 T 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS47.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 U 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS48.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 V 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS49.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 W 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS50.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 X 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS51.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Y 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS52.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL2 Z 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS53.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 A 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS54.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 B 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS55.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 C 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS56.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 D 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS57.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 E 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS58.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 F 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS59.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 G 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS60.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 H 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS61.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 I 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS62.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 J 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS63.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 K 0 0
+}
+Model RSQAS_SkySmoke
+{
+	Path "models/rsqas/road"
+	Model 0 "skyenv.md3"
+	Path "textures/rsenv/sky"
+	Skin 0 "RSKMS64.png"
+	Scale 8 8 8
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL7 L 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_dawn.md3"
+	Skin 0 "pane_rain_dawn.png"
+	Scale 1 1 1.2
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_morning.md3"
+	Skin 0 "pane_rain_morning.png"
+	Scale 1 1 1.2
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 G 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_afternoon.md3"
+	Skin 0 "pane_rain_afternoon.png"
+	Scale 1 1 1.2
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 H 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_dusk.md3"
+	Skin 0 "pane_rain_dusk.png"
+	Scale 1 1 1.2
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 I 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_night.md3"
+	Skin 0 "pane_rain_night.png"
+	Scale 1 1 1.2
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_night.md3"
+	Skin 0 "pane_dark.png"
+	Scale 1 1 1.2
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 K 0 0
+}
+Model RSQAS_WindowPane
+{
+	Path "models/rsqas/road"
+	Model 0 "light_dusk.md3"
+	Skin 0 "pane_fire.png"
+	Scale 1 1 1.2
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 L 0 0
+}
+Model RSQAS_Pendant
+{
+	Path "models/rsqas/road"
+	Model 0 "pendant.md3"
+	Skin 0 "pendant_off.png"
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_RoadCity
+{
+	Path "models/rsqas/road"
+	Model 0 "city.md3"
+	Skin 0 "city.png"
+	Scale 8 8 9.6
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_RoadFire
+{
+	Path "models/rsqas/road"
+	Model 0 "fire_0.md3"
+	Skin 0 "flame.png"
+	Scale 8 8 9.6
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_RoadFire
+{
+	Path "models/rsqas/road"
+	Model 0 "fire_1.md3"
+	Skin 0 "flame.png"
+	Scale 8 8 9.6
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_RoadFire
+{
+	Path "models/rsqas/road"
+	Model 0 "fire_2.md3"
+	Skin 0 "flame.png"
+	Scale 8 8 9.6
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_RoadFire
+{
+	Path "models/rsqas/road"
+	Model 0 "fire_3.md3"
+	Skin 0 "flame.png"
+	Scale 8 8 9.6
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_RoadFire
+{
+	Path "models/rsqas/road"
+	Model 0 "fire_4.md3"
+	Skin 0 "flame.png"
+	Scale 8 8 9.6
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}

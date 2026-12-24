@@ -9,6 +9,7 @@
 // shots' and blasts' light and everything else of it stay. Without it the same glow is the engine's own.
 class RSQAS_HallRing : RSQAS_HoloPiece {}
 class RSQAS_HallMouth : RSQAS_CardGlyph {}
+class RSQAS_HallThanks : RSQAS_CardGlyph { Default { RenderStyle "Add"; +INTERPOLATEANGLES } }
 
 class RSQAS_Halls : EventHandler
 {
@@ -28,6 +29,7 @@ class RSQAS_Halls : EventHandler
 		on = level.MapName.Left(5) ~== "RSQAR";
 		if (!on) return;
 		calm = false;
+		if (thanks) thanks.Destroy();
 		sec.Clear(); bayOf.Clear(); hall.Clear(); rings.Clear();
 		for (int i = 0; i < level.Sectors.Size(); i++)
 		{
@@ -99,7 +101,28 @@ class RSQAS_Halls : EventHandler
 		}
 		TextureID ring = TexMan.CheckForTexture(yes ? "graphics/rsqas/hall/RQHAR.png" : "graphics/rsqas/hall/RQHVR.png", TexMan.Type_Any), mouth = TexMan.CheckForTexture(yes ? "graphics/rsqas/hall/RQHAM.png" : "graphics/rsqas/hall/RQHVM.png", TexMan.Type_Any);
 		for (int k = 0; k <= RIBS; k++) { int i = 2 * (RIBS + 1) + k; if (i < rings.Size() && rings[i]) rings[i].picnum = k ? ring : mouth; }
+		if (thanks) thanks.Destroy();
+		thanks = yes ? Actor.Spawn("RSQAS_HallThanks", (0, -THANKSY, THANKSZ), NO_REPLACE) : null;
+		if (thanks)
+		{
+			thanks.picnum = TexMan.CheckForTexture("graphics/rsqas/hall/RQHTHANK.png", TexMan.Type_Any);
+			thanks.scale = (0.155, 0.155); thanks.angle = 90; thanks.alpha = 0;
+		}
 		Console.Printf("RSQAS halls: the one behind the stand is %s", yes ? "turquoise, he may stop" : "violet");
+	}
+
+	// HALFWAY DOWN IT, THANKS FOR PLAYING! (owner 2026-12-24 08:33: "have some floating text halfway down the blue hall that says THANKS FOR PLAYING! in our titlemap font, glowing white").
+	// The title's thin letters (tools/arcade/boards.py thanks). It floats, its light breathes, and it lets him through: it goes out as he comes up to it, and he has it behind him the right way round
+	const THANKSY = 408.0; const THANKSZ = 30.0;
+	Actor thanks;
+	void Hover1()
+	{
+		if (!thanks) return;
+		let mo = players[consoleplayer].mo;
+		double d = mo ? (mo.pos.xy - thanks.pos.xy).Length() : 999, t = level.maptime;
+		thanks.alpha = clamp((d - 14) / 56, 0.0, 1.0) * (0.86 + 0.14 * sin(t * 2.6));
+		thanks.angle = mo && mo.pos.y < thanks.pos.y ? 270 : 90;
+		thanks.SetOrigin((0, -THANKSY, THANKSZ + 2.2 * sin(t * 1.9)), true);
 	}
 
 	RSQAS_Radio radio;
@@ -164,5 +187,6 @@ class RSQAS_Halls : EventHandler
 			if (h && h.run && h.run.valid && h.run.board > 0) Turn(h.run.state == RSQAS_Run.NEXT || h.run.MayStop());
 		}
 		Light();
+		Hover1();
 	}
 }

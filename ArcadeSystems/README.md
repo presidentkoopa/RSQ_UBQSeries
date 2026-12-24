@@ -70,6 +70,10 @@ From then on, each time a board is done, the hallway behind you turns turquoise.
 
 <p align="center"><img src="renders/room_turquoise.jpg" alt="The hallway behind you, lit turquoise" width="720"></p>
 
+The world outside the lounge's window changes with each board: clear, then rain and thunder, then a blackout, then the city on fire, burning further with every map. Then it starts over. The rain, lightning, ash and moving skies are RSQ Environment's; without it, those boards have a plain sky.
+
+<p align="center"><img src="renders/window_fire.jpg" alt="The city burning beyond the highway" width="720"></p>
+
 The further you get, the harder the monsters' color (RSQ Miniboss or RSQ Monsters): Common to Blue on the first board, Purple to Brown on the second, Yellow to Gray on the third, then Red and Abyss. Fighting well no longer raises it on a run. The knife switch still moves it.
 
 The ranking goes by how many maps you beat, then by the highest color you beat one at, then by score.
@@ -134,7 +138,7 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 
 ## With other mods
 
-- **RSQ Glow In The Dark** and **RSQ Environment** light the room and put weather over the title.
+- **RSQ Glow In The Dark** and **RSQ Environment** light the room and put weather over the title. Environment's weather is also outside the lounge's window on later boards.
 - **RSQ Score** fills in the score.
 - **RSQ Monsters**: the dead in the purple hallway keep their colors.
 - **SynthDoom, Yamaha Overdrive, Soundscapes of Cosmic Horror** and other music mods show up on the radio.

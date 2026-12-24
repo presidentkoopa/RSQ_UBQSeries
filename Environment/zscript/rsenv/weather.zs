@@ -409,6 +409,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 
 	override void WorldLoaded(WorldEvent e)
 	{
+		scTag = 0;
 		BuildCaches();
 		spX.Clear(); spY.Clear(); spZ.Clear(); spT.Clear(); spC.Clear();
 		imX.Clear(); imY.Clear(); imZ.Clear(); imW.Clear(); imT.Clear(); imK.Clear(); imEnd.Clear();
@@ -612,7 +613,8 @@ class RSEnv_WeatherHandler : StaticEventHandler
 
 	private void Every8(Actor cam)
 	{
-		int want = rsenv_weather == RSEnv_Profile.P_AUTO ? autoProf : rsenv_weather;
+		if (scTag && rsenv_weather == RSEnv_Profile.P_OFF) Scene("", 0, 0);
+		int want = scTag ? scPlace : rsenv_weather == RSEnv_Profile.P_AUTO ? autoProf : rsenv_weather;
 		if (want != curProf || rsenv_weather_intensity != curInten)
 		{
 			curProf = want;
@@ -669,6 +671,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		{
 			double v = (def.bedVol0 + (def.bedVol1 - def.bedVol0) * sEff) * (camOut ? 1.0 : 0.35);
 			if (calmT > 0) v *= 0.3;
+			if (scTag) v *= 1.6 * SceneNear(cam.pos.xy);
 			v *= clamp(def.bedIsWind ? rsenv_wind_vol : rsenv_rain_vol, 0.0, 1.0);
 			snd.A_SoundVolume(CHAN_5, max(0.01, v));
 			snd.A_SoundPitch(CHAN_5, slow < 0.99 ? 0.6 + 0.4 * slow : 1.0);
@@ -771,7 +774,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	// one writer per room).
 	private void SkyLevels()
 	{
-		if (gitd) return;
+		if (gitd || scTag) return;
 		let k = RSEnv_DayKeeper.Get();
 		if (k) k.Levels(secKind, oOn ? oLight : 1.0);
 	}
@@ -872,6 +875,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	// Held still while anyone is DOWN in RSQ SlowMo (its grey world writes the same colour).
 	private void DayLight()
 	{
+		if (scTag) return;
 		if (dayAnnounce > 0 && --dayAnnounce == 0)
 			Console.Printf("\cdWeather:\c- %s, %s, %s", def.title, RSEnv_Day.KindName(def.id, RSEnv_Day.Allowed(def.id, dayKind)), RSEnv_Day.TimeName(dayTime));
 		if (!rsenv_weather_light) { LightOff(); return; }
@@ -935,6 +939,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 		static const double cap[] = { 0.55, 1.0, 1.0 };
 		b = min(b, cap[clamp(curInten, 0, 2)]);
 		if (rsenv_weather_hold > 0) b = rsenv_weather_hold;
+		if (scTag) b = scStorm;
 		if (calmT > 0) { calmT--; b *= 0.08; }
 		sEff += (b - sEff) * (b > sEff ? 0.03 : 0.05);
 	}
@@ -1003,8 +1008,35 @@ class RSEnv_WeatherHandler : StaticEventHandler
 
 	// ---------------------------------------------------------------------------------------------------------- caches
 
+	// A ROOM ASKS FOR WEATHER OUTSIDE ITS OWN WINDOW (owner 2026-12-24 08:37, of RSQ Arcade Systems' lounge: "do not generate weather get it from RSQ Environment"). By RSEnv_Service:
+	//   GetInt("scene", "earth" | "hell" | "", sector tag, storm 0..1)  ->  1 it is on, 0 it is not (Weather is Off, or no such place)
+	// The sectors of that tag count as open sky and no others; the storm stands at that strength. What falls, rises, strikes and sounds is all ours, as anywhere; the fight, the day's light, the
+	// skies, the whirls and hellfire stay out of it. It lasts until it is asked off or the map ends.
+	int scTag, scPlace; double scStorm;
+	int Scene(String place, int tag, double strength)
+	{
+		int p = place ~== "earth" ? RSEnv_Profile.P_EARTH : place ~== "hell" ? RSEnv_Profile.P_HELL : 0;
+		bool on = p && tag > 0 && rsenv_weather != RSEnv_Profile.P_OFF;
+		if (!on && !scTag) return 0;
+		scTag = on ? tag : 0; scPlace = p; scStorm = clamp(strength, 0.0, 1.0);
+		if (on) { dayKind = RSEnv_Day.D_STORM; sEff = scStorm; }
+		BuildCaches();
+		let dk = RSEnv_DayKeeper.Get();
+		if (dk) dk.openFor = -1;
+		return on;
+	}
+	// how much of the storm's sound comes in, by how far he is from it
+	private double SceneNear(Vector2 c)
+	{
+		double d = 99999;
+		for (int i = 0; i < skyBox.Size(); i += 4)
+			d = min(d, (max(max(skyBox[i] - c.x, c.x - skyBox[i + 2]), 0.0), max(max(skyBox[i + 1] - c.y, c.y - skyBox[i + 3]), 0.0)).Length());
+		return clamp(1.15 - d / 900.0, 0.0, 1.0);
+	}
+
 	private int KindOf(Sector s)
 	{
+		if (scTag) { for (int i = s.CountTags() - 1; i >= 0; i--) if (s.GetTag(i) == scTag) return 1; return 0; }
 		if (s.GetTexture(Sector.ceiling) != skyflatnum) return 0;
 		if (s.MoreFlags & Sector.SECMF_UNDERWATER) return 0;
 		if (s.Get3DFloorCount() > 0 || s.GetHeightSec() != null || !s.PortalBlocksMovement(Sector.ceiling)) return 2;
@@ -1297,6 +1329,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	private void Strikes(Actor cam)
 	{
 		if (def.strike == RSEnv_Profile.K_NONE || sEff < def.strikeFrom) return;
+		if (scTag && def.strike != RSEnv_Profile.K_LIGHTNING) return;
 		if (--strikeIn > 0) return;
 		// 22 s apart just over the threshold, 5 s at the top
 		double k = clamp((sEff - def.strikeFrom) / max(0.05, 1.0 - def.strikeFrom), 0.0, 1.0);
@@ -1381,7 +1414,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 	private void Lightning(Actor cam)
 	{
 		Vector2 hit; Sector hs; double dist; Actor m;
-		[hit, hs, dist, m] = StrikePoint(cam, 240, 1700, 50, 96);
+		[hit, hs, dist, m] = StrikePoint(cam, scTag ? 1100 : 240, scTag ? 2600 : 1700, 50, 96);
 		if (rsenv_debug) Console.Printf("RSQ Environment: lightning %s%s", hs ? String.Format("%.0f out", dist) : "(flash only)", m ? " on " .. m.GetClassName() : "");
 		if (rsenv_lightning)
 		{
@@ -1631,6 +1664,7 @@ class RSEnv_WeatherHandler : StaticEventHandler
 
 	private void RunDevils(Actor cam)
 	{
+		if (scTag) return;
 		if (def.whirl > 0 && sEff >= def.whirlFrom && --devilIn <= 0)
 		{
 			devilIn = 35 * crandom[RSEnv](8, 16);

@@ -12,6 +12,16 @@
 // The hanging lamps of all the rooms are here too. Nothing here is in a savegame. No sound, no words.
 class RSQAS_RoadThing : RSQAS_Prop {}
 class RSQAS_RoadSky : RSQAS_RoadThing { States { Spawn: BAL1 A -1; Stop; } }                     // a frame an hour
+class RSQAS_RoadCity : RSQAS_RoadThing {}
+class RSQAS_RoadFire : RSQAS_RoadThing { Default { RenderStyle "Add"; } }
+class RSQAS_EnvSky : RSQAS_RoadThing                                                                // RSQ Environment's skies: 64 pictures, six tics each, as it shows them
+{
+	States { Spawn: BAL1 ABCDEFGHIJKLMNOPQRSTUVWXYZ 6; BAL2 ABCDEFGHIJKLMNOPQRSTUVWXYZ 6; BAL7 ABCDEFGHIJKL 6; Loop; }
+}
+class RSQAS_SkyGray : RSQAS_EnvSky {}
+class RSQAS_SkyStorm : RSQAS_EnvSky {}
+class RSQAS_SkyStars : RSQAS_EnvSky {}
+class RSQAS_SkySmoke : RSQAS_EnvSky {}
 class RSQAS_RoadMast : RSQAS_RoadThing { Default { -BRIGHT } }                                   // frame B: its light out
 class RSQAS_RoadPool : RSQAS_RoadThing { Default { RenderStyle "Add"; Alpha 0.8; } }            // a lamp's light on the road
 class RSQAS_RoadBeam : RSQAS_RoadThing { Default { RenderStyle "Add"; Alpha 0.6; } }             // and a car's
@@ -45,18 +55,27 @@ class RSQAS_WindowToy : RSQAS_Toy
 	const MASTS = 13; const MASTGAP = 500.0; const LAMPUP = 247.0; const LAMPOUT = 159.0;
 	const HANGING = 14;
 	static double LaneX(int l) { return DECKX + (l < 3 ? 88 + 120 * l : 488 + 120 * (l - 3)); }        // 0 the nearest
+	// ---- EVERY BOARD OF A LONG RUN IT IS ANOTHER WORLD OUT THERE (owner 2026-12-24 07:24: "maybe big changes happen in the room between 5 map runs"; 08:33: "window changes"):
+	//   board 1  as it was, clear, its five hours      board 2  RAIN and thunder, the same hours under cloud
+	//   board 3  THE BLACKOUT: night, no lamp lit on the road or over the lounge, only the cars' own lights and the stars
+	//   board 4  THE CITY ON FIRE: it burns beyond the road, one quarter more each map; everyone drives away from it, and only police and fire trucks go in       board 5  as 1 again
+	// The rain, the lightning, the ash and embers, their sounds and the moving skies are RSQ ENVIRONMENT'S (08:37: "do not generate weather get it from RSQ Environment"): asked of its service by
+	// name, with the road's own sectors for its open sky. Without it (or with its Weather off) board 2 is clear and the others have the plain sky they had.
+	// So there are twelve looks, in every table here: 0 to 4 the clear hours, 5 to 9 the same in rain, 10 the blackout, 11 the fire. Pictures and the city: tools/arcade/boards.py.
 	// ---- THE FIVE HOURS: haze (its color and how thick), the light out there and its tint, lamps, cars; what falls in: its color, how high it stands and where it slants
 	// (highway.py SUN: the same), how strong on the floor
-	static int Haze(int h) { static const int T[] = { 0xEE9E82, 0xD4E0E8, 0xECD6B0, 0xE85C42, 0x22183A }; return T[h]; }
-	static int Thick(int h) { static const int T[] = { 54, 42, 42, 54, 62 }; return T[h]; }
-	static int Bright(int h) { static const int T[] = { 150, 230, 240, 130, 112 }; return T[h]; }
-	static int Tint(int h) { static const int T[] = { 0xFFD2C4, 0xFFFFFF, 0xFFF2DC, 0xFFB49C, 0xA8A4FF }; return T[h]; }
-	static bool Lit(int h) { return h == 0 || h >= 3; }
-	static int Busy(int h) { static const int T[] = { 12, 24, 16, 24, 7 }; return T[h]; }
-	static int Falls(int h) { static const int T[] = { 0xE88A60, 0xD8D2C0, 0xF0C890, 0xF05030, 0x40308C }; return T[h]; }
-	static double High(int h) { static const double T[] = { 22, 40, 50, 19, 40 }; return T[h]; }
-	static double Slant(int h) { static const double T[] = { 24, 12, -14, -26, 0 }; return T[h]; }
-	static double Strong(int h) { static const double T[] = { 0.36, 0.42, 0.40, 0.36, 0.26 }; return T[h]; }
+	static int Haze(int h) { static const int T[] = { 0xEE9E82, 0xD4E0E8, 0xECD6B0, 0xE85C42, 0x22183A, 0x7C7478, 0x8A8E90, 0x8C8A84, 0x4A3A46, 0x1C1E2C, 0x05060C, 0x5C2A14 }; return T[h]; }
+	static int Thick(int h) { static const int T[] = { 54, 42, 42, 54, 62, 74, 66, 66, 76, 80, 58, 50 }; return T[h]; }
+	static int Bright(int h) { static const int T[] = { 150, 230, 240, 130, 112, 104, 158, 158, 92, 86, 26, 96 }; return T[h]; }
+	static int Tint(int h) { static const int T[] = { 0xFFD2C4, 0xFFFFFF, 0xFFF2DC, 0xFFB49C, 0xA8A4FF, 0xD8D0E0, 0xDCE6F0, 0xE6E4DC, 0xD8B8C8, 0xA0A8F0, 0x8090D0, 0xFFA070 }; return T[h]; }
+	static bool Lit(int h) { return h == 0 || h >= 3; }                    // the cars' lamps
+	static bool Powered(int h) { return Lit(h) && h != DARK; }             // and the road's
+	const DARK = 10; const FIRE = 11; const LOOKS = 12;
+	static int Busy(int h) { static const int T[] = { 12, 24, 16, 24, 7, 12, 22, 14, 22, 7, 14, 24 }; return T[h]; }
+	static int Falls(int h) { static const int T[] = { 0xE88A60, 0xD8D2C0, 0xF0C890, 0xF05030, 0x40308C, 0x6E5A60, 0x6A7480, 0x74706A, 0x683A3C, 0x2C2E5C, 0x1C2848, 0xF05A20 }; return T[h]; }
+	static double High(int h) { static const double T[] = { 22, 40, 50, 19, 40, 22, 40, 50, 19, 40, 40, 19 }; return T[h]; }
+	static double Slant(int h) { static const double T[] = { 24, 12, -14, -26, 0, 24, 12, -14, -26, 0, 0, -26 }; return T[h]; }
+	static double Strong(int h) { static const double T[] = { 0.36, 0.42, 0.40, 0.36, 0.26, 0.24, 0.30, 0.28, 0.24, 0.20, 0.20, 0.44 }; return T[h]; }
 	// ---- THE CARS, by kind (highway.py prints these): sedan, modern sedan, sports car, wagon, SUV, pickup, van, police, police, limousine, motorbike, semi, fire truck
 	static int First(int k) { static const int T[] = { 0, 4, 8, 11, 13, 16, 19, 22, 23, 24, 25, 27, 29 }; return T[k]; }
 	static int Skins(int k) { static const int T[] = { 4, 4, 3, 2, 3, 3, 3, 1, 1, 1, 2, 2, 1 }; return T[k]; }
@@ -76,14 +95,55 @@ class RSQAS_WindowToy : RSQAS_Toy
 	double at[MOST], v[MOST], want[MOST], across[MOST]; // how far along his own way, how fast, how fast he would like, and where across the road
 	Actor glare; int glareOf; double glareY, glareI;    // the light a car throws in as it goes by
 
-	int Now() { let h = room ? room.roomH : null; let r = h ? h.run : null; return r && r.valid ? clamp(r.row, 0, HOURS - 1) : 3; }
+	int Now()
+	{
+		let h = room ? room.roomH : null; let r = h ? h.run : null;
+		if (!r || !r.valid) return 3;
+		int t = clamp(r.row, 0, HOURS - 1), b = r.board % 4;
+		return b == 0 ? t : b == 1 ? HOURS + t : b == 2 ? DARK : FIRE;
+	}
+	int Row() { let h = room ? room.roomH : null; let r = h ? h.run : null; return r && r.valid ? clamp(r.row, 0, HOURS - 1) : 0; }
+	static Service Env()
+	{
+		let it = ServiceIterator.Find("RSEnv_Service");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSEnv_Service') return s;
+		return null;
+	}
+	Array<DynamicLight> hung; Array<int> hungWas;         // the lounge's four lamps' light, as the map has it
+	void DimHung()
+	{
+		if (!hung.Size())
+		{
+			let it = ThinkerIterator.Create("DynamicLight");
+			DynamicLight d;
+			while (d = DynamicLight(it.Next()))
+				for (int i = 7; i < 11; i++) if (abs(d.pos.x - LampX(i)) < 1 && abs(d.pos.y - LampY(i)) < 1) { hung.Push(d); hungWas.Push(d.args[3]); break; }
+		}
+		for (int i = 0; i < hung.Size(); i++) if (hung[i]) hung[i].args[3] = hour == DARK ? 0 : hungWas[i];
+	}
+	int asked, row0;                             // the look he should have, and the map of the board, as they were laid
+
 
 	override void Lay()
 	{
-		for (int i = 0; i < HANGING; i++) Put("RSQAS_Pendant", (LampX(i), LampY(i), LampZ(i)));
-		Set(Now());
+		asked = Now(); row0 = Row();
+		int look = asked;
+		// the weather, if RSQ Environment is there to give it
+		let env = Env();
+		bool wet = look >= HOURS && look < DARK, falls1 = false;
+		if (env) falls1 = env.GetInt("scene", wet ? "earth" : look == FIRE ? "hell" : "", OUTTAG, wet ? 0.62 : 0.5) == 1;
+		if (wet && !falls1) look -= HOURS;
+		for (int i = 0; i < HANGING; i++)
+		{
+			let p = Put("RSQAS_Pendant", (LampX(i), LampY(i), LampZ(i)));
+			if (p && look == DARK && i >= 7 && i < 11) p.frame = 1;
+		}
+		Set(look);
+		DimHung();
 	}
-	override void Wipe() { Super.Wipe(); glare = null; }
+	override void Wipe() { Super.Wipe(); glare = null; pane = null; sunny = null; }
+	Actor pane, sunny;
 	// it is this hour from now on. (Everything outside is put up again: only ever as the room is laid)
 	void Set(int h)
 	{
@@ -95,27 +155,40 @@ class RSQAS_WindowToy : RSQAS_Toy
 			{
 				let s = level.Sectors[n];
 				color tn = Tint(h), hz = Haze(h);
-				if (pass != 1) { s.SetLightLevel(Bright(h)); s.SetColor(tn); }                       // (the tubes along the rails are lit always)
+				if (pass != 1) { s.SetLightLevel(Bright(h)); s.SetColor(tn); }
+				else s.SetLightLevel(h == DARK ? 24 : 255);                                             // the tubes along the rails
 				if (pass < 2) { s.SetFade(hz); s.SetFogDensity(Thick(h)); }
 			}
 		}
-		let sky = Put("RSQAS_RoadSky", (GLASSX + 18, MIDY, 0));
-		if (sky) sky.frame = h;
+		// the sky: RSQ Environment's own, moving as it does there (rain by day, a storm by night, the stars, the smoke); the clear hours', and all without it, the plain one
+		static const String HIS[] = { "RSKEO01", "RSKES01", "RSKEV01", "RSKMS01" };
+		int k = h < HOURS ? -1 : h < HOURS + 3 ? 0 : h < DARK ? 1 : h == DARK ? 2 : 3;
+		if (k >= 0 && !TexMan.CheckForTexture(HIS[k], TexMan.Type_Any).IsValid()) k = -1;
+		Vector3 out0 = (GLASSX + 18, MIDY, 0);
+		if (k < 0) { let sky = Put("RSQAS_RoadSky", out0); if (sky) sky.frame = h < HOURS ? h : h < DARK ? h - HOURS : h == DARK ? 4 : 3; }
+		else Put(k == 0 ? "RSQAS_SkyGray" : k == 1 ? "RSQAS_SkyStorm" : k == 2 ? "RSQAS_SkyStars" : "RSQAS_SkySmoke", out0);
+		if (h == FIRE)
+		{
+			Put("RSQAS_RoadCity", out0);
+			for (int i = 0; i <= row0; i++) { let f = Put("RSQAS_RoadFire", out0); if (f) f.frame = i; }
+		}
 		for (int i = 0; i < MASTS; i++)
 		{
 			double y = MIDY + (i - MASTS / 2) * MASTGAP - 90;
 			let m = Put("RSQAS_RoadMast", (DECKX + MIDDLE, y, ROADZ + RAILUP));
-			if (m) m.frame = Lit(h) ? 0 : 1;
-			if (!Lit(h)) continue;
+			if (m) m.frame = Powered(h) ? 0 : 1;
+			if (!Powered(h)) continue;
 			Put("RSQAS_RoadPool", (DECKX + MIDDLE, y, ROADZ + 0.5));
 			for (int s = -1; s <= 1; s += 2) Glow("graphics/rsqas/road/RQRDLAMP.png", (DECKX + MIDDLE + s * LAMPOUT, y, ROADZ + RAILUP + LAMPUP - 14), 0.55);
 		}
 		Beyond();
 		// what falls in
 		let p = Put("RSQAS_WindowPane", (1448, 250, 0));
+		pane = p;
 		if (p) { p.frame = h; p.alpha = Strong(h); }
 		double back = 150;
 		let d = Put("RSQAS_Daylight", (GLASSX + 5 + back * cos(Slant(h)), MIDY - back * sin(Slant(h)), 69 + back * tan(High(h)) / 1.2), 180 - Slant(h));
+		sunny = d;
 		if (d)
 		{
 			int c = Falls(h);
@@ -172,8 +245,16 @@ class RSQAS_WindowToy : RSQAS_Toy
 
 	override void Step(RSQAS_ToyHands h)
 	{
+		// another board, another map: it is laid again (the room is laid while a new board is still being drawn). Not before him, unless he stands there and waits
+		if (level.maptime % 8 == 0 && room && room.roomH && !room.roomH.building && (Now() != asked || Row() != row0)) { Wipe(); Lay(); return; }
 		if (!h.mo || !Sees(h.mo.pos.xy)) return;
 		age++;
+		if (hour == FIRE)                            // what falls in from the fire swells and sinks, slowly
+		{
+			double w = 0.84 + 0.10 * sin(age * 4.1) + 0.06 * sin(age * 9.7 + 40);
+			if (pane) pane.alpha = Strong(FIRE) * w;
+			if (sunny) sunny.args[3] = int(640 * (0.8 + 0.2 * w));
+		}
 		int here = 0;
 		for (int i = 0; i < MOST; i++) if (used[i]) here++;
 		if (here < Busy(hour) && age % 9 == 0) for (int i = 0; i < MOST; i++) if (car[i] && !used[i]) { Enter(i, 0); break; }
@@ -201,8 +282,9 @@ class RSQAS_WindowToy : RSQAS_Toy
 		for (int k = 0; k < KINDS; k++) sum += Often(k);
 		int roll = Random[rsqasroad](0, sum - 1), k = 0;
 		while (k < KINDS - 1 && roll >= Often(k)) { roll -= Often(k); k++; }
-		bool heavy = k >= 11;
 		int l = Random[rsqasroad](0, 5);
+		if (hour == FIRE && l >= 3) { static const int SIREN[] = { 7, 8, 12 }; k = SIREN[Random[rsqasroad](0, 2)]; }        // toward the fire: police, police, a fire truck
+		bool heavy = k >= 11;
 		int inner = l < 3 ? l : 5 - l;                   // 0 the lane at the rail, 2 the one at the middle: the two ways are laid the same
 		if (heavy && inner == 2) { l = l < 3 ? 0 : 5; inner = 0; }
 		kindOf[i] = k; at[i] = where; v[i] = 0;

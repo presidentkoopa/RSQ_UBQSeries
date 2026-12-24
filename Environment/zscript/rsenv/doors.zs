@@ -85,7 +85,8 @@ class RSEnv_Doors play
 // RSEnv_Service -- for other mods, found by name (nothing links). RSQ Melee's door lift (Melee/zscript/rsqml/door.zs:782)
 // plays doors/dr1_open or dr2_open for every door; it can ask this instead, so a wooden door it lifts sounds wooden:
 //   GetString("door.sound", "open" | "close", sectorIndex) -> the sound to play, "" = keep your own
-//   GetInt("version") -> 3
+//   GetInt("scene", "earth" | "hell" | "", tag, storm) -> 1: weather in the sectors of that tag (weather.zs Scene)
+//   GetInt("version") -> 6
 class RSEnv_Service : Service
 {
 	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
@@ -103,7 +104,8 @@ class RSEnv_Service : Service
 
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
-		if (request ~== "version") return 5;
+		if (request ~== "version") return 6;
+		if (request ~== "scene") { let w = RSEnv_WeatherHandler(StaticEventHandler.Find("RSEnv_WeatherHandler")); return w ? w.Scene(stringArg, intArg, doubleArg) : 0; }
 		return Outside(request);
 	}
 

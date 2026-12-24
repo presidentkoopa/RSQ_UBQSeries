@@ -14,6 +14,11 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **Wheel:** the trigger on the data sheet opens his orders, the off trigger your gadgets.
 - **With you:** a fist bump, a pose, three knocks in both controllers when he goes down, a gun check when it is quiet, and trust that grows.
 - **Gun Bonsai VR, your own guns too:** acid from your off-hand gun paid the gun in your main hand. It pays the gun that fired it.
+## 2026-12-24 RSQ Arcade Systems and RSQ Environment: the window changes, THANKS FOR PLAYING! (your words, 08:33 and 08:37; loads clean, not run in a map)
+
+- **Each board has its own world outside the lounge.** Second board: rain and thunder. Third: a blackout, with only the cars' lights and the stars. Fourth: the city is on fire, a quarter more with every map; everyone drives away from it and only police and fire trucks go in. Then it starts over.
+- **All of the weather is RSQ Environment's own:** its rain and splashes, lightning, thunder, ash, embers and moving skies. Another mod can now ask Environment for weather in a room of its choosing (`GetInt("scene", ...)`).
+- **THANKS FOR PLAYING!** floats halfway down the turquoise hallway in the title's letters, glowing white.
 
 ## 2026-12-24 RSQ Arcade Systems and RSQ Miniboss: longer routes (your words, 07:24 to 08:25; loads clean, not run in a map)
 

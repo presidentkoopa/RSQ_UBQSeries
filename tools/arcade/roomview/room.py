@@ -147,6 +147,20 @@ def top(out):
     im.resize((W, H), Image.LANCZOS).save(out); print(out, W, H)
 
 
+def fires(g, tris, tid, T=3.):
+    """shaders/rsqas/flame.fp worked out here, one picture to each sheet of fire"""
+    d = open(A + 'models/rsqas/road/fire_%d.md3' % g, 'rb').read(); so = struct.unpack_from('<i', d, 100)[0]; nv, _, _, _, _, ox = struct.unpack_from('<6i', d, so + 80); v = np.frombuffer(d, '<i2', nv * 4, so + ox).reshape(-1, 4)[:, :3] / 64. * 8 + (1578, 250, 0)
+    def hs(p): p = p * np.array((.1031, .1130)); p = p - np.floor(p); p = p + (p * (p[..., ::-1] + 33.33)).sum(-1, keepdims=True); q = (p[..., 0] + p[..., 1]) * p[..., 0] * 7.13; return q - np.floor(q)
+    def ns(p): i = np.floor(p); f = p - i; f = f * f * (3 - 2 * f); o = lambda a, b: hs(i + np.array((a, b), float)); return (o(0, 0) * (1 - f[..., 0]) + o(1, 0) * f[..., 0]) * (1 - f[..., 1]) + (o(0, 1) * (1 - f[..., 0]) + o(1, 1) * f[..., 0]) * f[..., 1]
+    ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    for q in range(0, nv, 4):
+        p = v[q:q + 4]; N = 256; V, U = np.mgrid[:N, :N] / (N - 1.); up = 1 - V; Y = p[0][1] + (p[1][1] - p[0][1]) * U; Zz = p[0][2] + (p[2][2] - p[0][2]) * up; w = np.stack((Y, Zz), -1) * .016; t = T * .9; k = lambda s, a, b: ns(w * s + np.array((a, b)))
+        n = k(1, 0, -t) * .55 + k(2.1, 3, -t * 1.9) * .30 + k(4.3, 9, -t * 3.1) * .15; h = (1 - np.abs(U * 2 - 1) ** 2.2) * (.35 + .95 * n) - up * 1.05 - .10; f = ss(0, .46, h) * ss(.02, .34, up); mix = lambda a, b, x: np.array(a) * (1 - x[..., None]) + np.array(b) * x[..., None]
+        c = mix((.42, .05, .01), (1., .36, .05), ss(.05, .55, f)); c = c * (1 - ss(.55, 1, f))[..., None] + np.array((1., .80, .38)) * ss(.55, 1, f)[..., None]; glow = np.exp(-6 * np.hypot(U - .5, (V - .8) * .95)) * .34 * (1 - ss(.36, .5, np.hypot(U - .5, V - .5)))
+        o = c * f[..., None] * .92 + np.array((1., .30, .06)) * np.maximum(glow, 0)[..., None]; i = tid('fire%d_%d' % (g, q), Image.fromarray(np.clip(o * 255, 0, 255).astype(np.uint8)))
+        for a in ((0, 1, 2), (0, 2, 3)): tris.append((sum([list(p[j]) for j in a], []), sum([list(((.002, .998), (.998, .998), (.998, .002), (.002, .002))[j]) for j in a], []), i, 2 | 64, 1.))
+
+
 def view(out, cam, hour=3):
     texs, ids, tris = [], {}, []
     def tid(path, im=None):
@@ -196,14 +210,21 @@ def view(out, cam, hour=3):
     import machines
     for q in machines.P:
         c, x, y, z, t = q[:5]; f, sk, sc = machines.BL[c]; sk = q[6] if len(q) > 6 else sk; tid(A + 'models/rsqas/' + sk, machines.skin(sk) if A + 'models/rsqas/' + sk not in ids else None); md3(f, sk, x, y, z, t, 1.0, 0, sc * (q[5] if len(q) > 5 else 1))
-    if os.environ.get('WAD'):
+    if os.environ.get('WAD') and not os.environ.get('EMPTY'):
         for nm, im, x, y, z, pw, h, ox, oy in machines.people(os.environ['WAD'], cam):
             pw, h, ox, oy = (.84 * v for v in (pw, h, ox, oy)); l = math.hypot(cam[0] - x, cam[1] - y); rx, ry = -(cam[1] - y) / l, (cam[0] - x) / l; z0 = z + (oy - h if nm[:4] != 'HEAD' else -h / 2); z0 = max(z0, z)
             a, b = (x - rx * ox, y - ry * ox), (x + rx * (pw - ox), y + ry * (pw - ox)); wh = where(x + .01, y + .01); li = lit(wh[0], x, y, z) if wh else .6
             quad([(*a, z0), (*b, z0), (*b, z0 + h), (*a, z0 + h)], [(0, 1), (1, 1), (1, 0), (0, 0)], tid('wad:' + nm, im), min(1, .35 + li), 4)
-    for x, y, z in zip(lamp('LampX'), lamp('LampY'), lamp('LampZ')): md3('road/pendant.md3', 'road/pendant.png', x, y, z, 0)
-    H5 = ('dawn', 'morning', 'afternoon', 'dusk', 'night'); on = hour in (0, 3, 4)
-    md3('road/light_%s.md3' % H5[hour], 'road/pane_%s.png' % H5[hour], 1448, 250, 0, 0, row('Strong')[hour], 2); md3('road/sky.md3', 'road/sky_%s.png' % H5[hour], 1578, 250, 0, 0, 1, 64, 8.)
+    for n_, (x, y, z) in enumerate(zip(lamp("LampX"), lamp("LampY"), lamp("LampZ"))): md3("road/pendant.md3", "road/pendant_off.png" if hour == 10 and 7 <= n_ < 11 else "road/pendant.png", x, y, z, 0)
+    # twelve looks (window.zs): five hours, five in rain, the blackout, the fire (its map: ROW=0..4). RSQ Environment's own falling rain, ash and lightning are not in the picture
+    H5 = ('dawn', 'morning', 'afternoon', 'dusk', 'night'); on = hour % 5 in (0, 3, 4) and hour < 10 or hour == 11; H12 = H5 + tuple('rain_' + k for k in H5) + ('dark', 'fire'); L12 = H5 * 2 + ('night', 'dusk')
+    HIS = {5: 'RSKEO', 6: 'RSKEO', 7: 'RSKEO', 8: 'RSKES', 9: 'RSKES', 10: 'RSKEV', 11: 'RSKMS'}.get(hour)
+    if hour == 11:
+        md3('road/city.md3', 'road/city.png', 1578, 250, 0, 0, 1, 64, 8.)
+        for g in range(int(os.environ.get('ROW', 4)) + 1): fires(g, tris, tid)
+    md3('road/light_%s.md3' % L12[hour], 'road/pane_%s.png' % H12[hour], 1448, 250, 0, 0, row('Strong')[hour], 2)
+    if HIS: md3('road/skyenv2.md3' if hour == 10 else 'road/skyenv.md3', '../../../Environment/textures/rsenv/sky/' + HIS + '01.png', 1578, 250, 0, 0, 1, 64, 8.)
+    else: md3('road/sky.md3', 'road/sky_%s.png' % H5[hour], 1578, 250, 0, 0, 1, 64, 8.)
     for i in range(13):
         y = 250 + (i - 6) * 500 - 90; md3('road/mast.md3', 'road/mast.png' if on else 'road/mast_off.png', 2052, y, -58, 0, 1)
         if on: md3('road/pool.md3', 'road/pool.png', 2052, y, -73.5, 0, .8, 2)
@@ -213,7 +234,7 @@ def view(out, cam, hour=3):
             ln = r.randrange(6); y = r.uniform(-1700, 2200) if i > 5 else r.uniform(-350, 850)
             if all(abs(y - q) > 260 for q in taken[ln]): break
         taken[ln].append(y); x = 1644 + (88 + 120 * ln if ln < 3 else 488 + 120 * (ln - 3)); m, sk = names[r.randrange(len(names))]; a = 270 if ln < 3 else 90; md3('road/' + m, 'road/' + sk, x, y, -74, a, bright / 255.)
-        if on: md3('road/beam.md3', 'road/beam.png', x, y + (80 if a == 90 else -80), -73.2, a, .6, 2)
+        if on or hour == 10: md3('road/beam.md3', 'road/beam.png', x, y + (80 if a == 90 else -80), -73.2, a, .6, 2)
     d = tempfile.mkdtemp(); W, H = 1600, 900; Q = 2
     with open(d + '/scene.bin', 'wb') as f:
         f.write(struct.pack('<ii7f', W * Q, H * Q, cam[0], cam[1], cam[2] * 1.2, math.radians(cam[3]), math.radians(cam[4]), math.radians(cam[5]), 0)); f.write(struct.pack('<i', len(texs)))

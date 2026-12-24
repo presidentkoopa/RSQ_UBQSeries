@@ -1,0 +1,2 @@
+// Written by tools/arcade/boards.py
+HardwareShader Texture "models/rsqas/road/flame.png" { Shader "shaders/rsqas/flame.fp" }
