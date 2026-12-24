@@ -87,6 +87,7 @@ extend class RSQCO_Marine
 	{
 		if (v == null) return false;
 		if (!BrainOn()) return v.bBoss || HisLately(v);
+		if (leader == null || v == leader) return false;                        // (you, in a duel: his gun's butt and his saw ask this too, and would have left you on your last point)
 		if (v.bBoss) return true;                                               // the big one is yours, whatever happens
 		if (v == rvOwn) return false;                                           // its kind put you DOWN once: this one is his (rival.zs)
 		if (BnBand() >= 2 || BnCover()) return false;
@@ -365,7 +366,7 @@ extend class RSQCO_Marine
 		if (what == BNA_GIFT) return BnBand() < 2 && now >= bnKindNext;
 		if (what == BNA_POINT) return who == null || leader.CheckSight(who);    // never at what you could not then see
 		if (what == BNA_NADE) return who == null || BnClaimOf(who) < 0.6 || BnBand() >= 2;
-		if (what == BNA_AWAY) return !BnCover() && BnBand() < 3;
+		if (what == BNA_AWAY) return !BnCover() && BnBand() < 3 && !RetreatOn();       // (nor in a retreat, whose danger may have come down to hard: nothing else moves him then)
 		if (what == BNA_IDLE) return bnWho.Size() == 0 && bnDanger < 10.0 && !YouReload();      // (his look at his gun is a reload to see: not while you are in one)
 		return true;
 	}

@@ -481,6 +481,7 @@ extend class RSQCO_Marine
 	void SgRest(Actor mo)
 	{
 		if (!BrainOn() || mo == null || foe != mo || thatFoe != null || BnClose(mo) || BnCover()) return;
+		if (cvLaser == null) cvLaser = CVar.FindCVar("rsqco_laser");      // (not looked up yet on a new map or after a load)
 		if (cvLaser != null && !cvLaser.GetBool()) return;      // (no laser: nothing to see)
 		sgRestOn = mo; sgRestFor = 0; sgRestEnd = level.maptime + SG_REST_MOST;
 	}
@@ -585,7 +586,8 @@ extend class RSQCO_Marine
 		if (sgSweep) { if (body != null && body.ArmIn("throw")) body.shotOn = false; sgSweep = false; }
 		sgRet = then;
 		sgStuck = 0;
-		if (was && hand != null && leader != null) HallTrail();         // (hall.zs: he takes your trail up at the newest crumb he can walk straight to)
+		if (was && !duelOn && hand != null && leader != null) HallTrail();         // (not when a hunt has just put him far back on your trail: this would have sent him to its near end)
+		// (hall.zs: he takes your trail up at the newest crumb he can walk straight to)
 		Say("RETREAT " .. why);
 	}
 
