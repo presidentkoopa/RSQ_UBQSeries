@@ -85,3 +85,8 @@ or screenshots: monster icons and titles only. The only weapon set on it is Vani
     python3 design/readme_art/make_front_art.py <repo> design/readme_art    # doom_arcade_vr.gif, Vanilla Doom Guns' title and icon
 
 Do not run `apply_readme_art.py` on this page: its headings are `###`, on purpose.
+
+Mods no longer in use get a red X over the icon and sit in the grid at the end of the mods:
+
+    python3 design/readme_art/make_retired_art.py <repo> tacticalrig_icon melee_icon shieldsaw_icon guncards_icon lasersight_icon \
+        bd22_reloaded_icon_sprite wos_reloaded_icon_set gnrc_reloaded_icon_set vanillaplus_icon_set bwolf_reloaded_icon_sprite

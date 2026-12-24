@@ -7,44 +7,39 @@
 <a name="contents"></a>
 <table>
 <tr>
-<td align="center" width="12%"><a href="#vanilla-doom-guns"><img src="design/readme_art/mods/vanilladoomguns_icon.png" alt=""><br><b>Vanilla Doom Guns</b></a></td>
-<td align="center" width="12%"><a href="#controls"><img src="design/readme_art/mods/controls_icon.png" alt=""><br><b>Controls</b></a></td>
-<td align="center" width="12%"><a href="#tactical-rig"><img src="design/readme_art/mods/tacticalrig_icon.png" alt=""><br><b>Tactical Rig</b></a></td>
-<td align="center" width="12%"><a href="#avatar"><img src="design/readme_art/mods/avatar_icon.png" alt=""><br><b>Avatar</b></a></td>
-<td align="center" width="12%"><a href="#companion"><img src="design/readme_art/mods/companion_icon.png" alt=""><br><b>Companion</b></a></td>
-<td align="center" width="12%"><a href="#melee"><img src="design/readme_art/mods/melee_icon.png" alt=""><br><b>Melee</b></a></td>
-<td align="center" width="12%"><a href="#shieldsaw"><img src="design/readme_art/mods/shieldsaw_icon.png" alt=""><br><b>ShieldSaw</b></a></td>
-<td align="center" width="12%"><a href="#saber"><img src="design/readme_art/mods/questsaber_icon.png" alt=""><br><b>Saber</b></a></td>
+<td align="center" width="14%"><a href="#vanilla-doom-guns"><img src="design/readme_art/mods/vanilladoomguns_icon.png" alt=""><br><b>Vanilla Doom Guns</b></a></td>
+<td align="center" width="14%"><a href="#controls"><img src="design/readme_art/mods/controls_icon.png" alt=""><br><b>Controls</b></a></td>
+<td align="center" width="14%"><a href="#avatar"><img src="design/readme_art/mods/avatar_icon.png" alt=""><br><b>Avatar</b></a></td>
+<td align="center" width="14%"><a href="#companion"><img src="design/readme_art/mods/companion_icon.png" alt=""><br><b>Companion</b></a></td>
+<td align="center" width="14%"><a href="#saber"><img src="design/readme_art/mods/questsaber_icon.png" alt=""><br><b>Saber</b></a></td>
+<td align="center" width="14%"><a href="#whip"><img src="design/readme_art/mods/whip_icon.png" alt=""><br><b>Whip</b></a></td>
+<td align="center" width="14%"><a href="#grenade"><img src="design/readme_art/mods/grenade_icon.png" alt=""><br><b>Grenade</b></a></td>
 </tr>
 <tr>
-<td align="center" width="12%"><a href="#whip"><img src="design/readme_art/mods/whip_icon.png" alt=""><br><b>Whip</b></a></td>
-<td align="center" width="12%"><a href="#grenade"><img src="design/readme_art/mods/grenade_icon.png" alt=""><br><b>Grenade</b></a></td>
-<td align="center" width="12%"><a href="#fnf"><img src="design/readme_art/mods/flashflare_icon.png" alt=""><br><b>Flash and Flare</b></a></td>
-<td align="center" width="12%"><a href="#gadgets"><img src="design/readme_art/mods/gadgets_icon.png" alt=""><br><b>Gadgets</b></a></td>
-<td align="center" width="12%"><a href="#grapple"><img src="design/readme_art/mods/grapple_icon.png" alt=""><br><b>Grapple</b></a></td>
-<td align="center" width="12%"><a href="#distance-grab"><img src="design/readme_art/mods/distancegrab_icon.png" alt=""><br><b>Distance Grab</b></a></td>
-<td align="center" width="12%"><a href="#laser-sight"><img src="design/readme_art/mods/lasersight_icon.png" alt=""><br><b>Laser Sight</b></a></td>
-<td align="center" width="12%"><a href="#slowmo"><img src="design/readme_art/mods/slowmo_icon.png" alt=""><br><b>SlowMo</b></a></td>
+<td align="center" width="14%"><a href="#fnf"><img src="design/readme_art/mods/flashflare_icon.png" alt=""><br><b>Flash and Flare</b></a></td>
+<td align="center" width="14%"><a href="#gadgets"><img src="design/readme_art/mods/gadgets_icon.png" alt=""><br><b>Gadgets</b></a></td>
+<td align="center" width="14%"><a href="#grapple"><img src="design/readme_art/mods/grapple_icon.png" alt=""><br><b>Grapple</b></a></td>
+<td align="center" width="14%"><a href="#distance-grab"><img src="design/readme_art/mods/distancegrab_icon.png" alt=""><br><b>Distance Grab</b></a></td>
+<td align="center" width="14%"><a href="#slowmo"><img src="design/readme_art/mods/slowmo_icon.png" alt=""><br><b>SlowMo</b></a></td>
+<td align="center" width="14%"><a href="#score"><img src="design/readme_art/mods/score_icon.png" alt=""><br><b>Score</b></a></td>
+<td align="center" width="14%"><a href="#miniboss"><img src="design/readme_art/mods/miniboss_icon.png" alt=""><br><b>Miniboss</b></a></td>
 </tr>
 <tr>
-<td align="center" width="12%"><a href="#score"><img src="design/readme_art/mods/score_icon.png" alt=""><br><b>Score</b></a></td>
-<td align="center" width="12%"><a href="#miniboss"><img src="design/readme_art/mods/miniboss_icon.png" alt=""><br><b>Miniboss</b></a></td>
-<td align="center" width="12%"><a href="#monsters"><img src="design/readme_art/mods/monsters_icon.png" alt=""><br><b>Monsters</b></a></td>
-<td align="center" width="12%"><a href="#gun-bonsai-vr"><img src="design/readme_art/mods/gunbonsaioffhandvr_icon.png" alt=""><br><b>Gun Bonsai VR</b></a></td>
-<td align="center" width="12%"><a href="#visual-rewards"><img src="design/readme_art/mods/visualrewards_icon.png" alt=""><br><b>Visual Rewards</b></a></td>
-<td align="center" width="12%"><a href="#gun-cards"><img src="design/readme_art/mods/guncards_icon.png" alt=""><br><b>Gun Cards</b></a></td>
-<td align="center" width="12%"><a href="#wheel"><img src="design/readme_art/mods/wheel_icon.png" alt=""><br><b>Wheel</b></a></td>
-<td align="center" width="12%"><a href="#graveyard"><img src="design/readme_art/mods/graveyard_icon.png" alt=""><br><b>Graveyard</b></a></td>
+<td align="center" width="14%"><a href="#monsters"><img src="design/readme_art/mods/monsters_icon.png" alt=""><br><b>Monsters</b></a></td>
+<td align="center" width="14%"><a href="#gun-bonsai-vr"><img src="design/readme_art/mods/gunbonsaioffhandvr_icon.png" alt=""><br><b>Gun Bonsai VR</b></a></td>
+<td align="center" width="14%"><a href="#visual-rewards"><img src="design/readme_art/mods/visualrewards_icon.png" alt=""><br><b>Visual Rewards</b></a></td>
+<td align="center" width="14%"><a href="#wheel"><img src="design/readme_art/mods/wheel_icon.png" alt=""><br><b>Wheel</b></a></td>
+<td align="center" width="14%"><a href="#graveyard"><img src="design/readme_art/mods/graveyard_icon.png" alt=""><br><b>Graveyard</b></a></td>
+<td align="center" width="14%"><a href="#arcade-systems"><img src="design/readme_art/mods/arcadesystems_icon.png" alt=""><br><b>Arcade Systems</b></a></td>
+<td align="center" width="14%"><a href="#glow-in-the-dark"><img src="design/readme_art/mods/glowinthedark_icon.png" alt=""><br><b>Glow In The Dark</b></a></td>
 </tr>
 <tr>
-<td align="center" width="12%"><a href="#arcade-systems"><img src="design/readme_art/mods/arcadesystems_icon.png" alt=""><br><b>Arcade Systems</b></a></td>
-<td align="center" width="12%"><a href="#glow-in-the-dark"><img src="design/readme_art/mods/glowinthedark_icon.png" alt=""><br><b>Glow In The Dark</b></a></td>
-<td align="center" width="12%"><a href="#texturelights"><img src="design/readme_art/mods/texturelights_icon.png" alt=""><br><b>Texture Lights</b></a></td>
-<td align="center" width="12%"><a href="#environment"><img src="design/readme_art/mods/environment_icon.png" alt=""><br><b>Environment</b></a></td>
-<td align="center" width="12%"><a href="#droplets"><img src="design/readme_art/mods/droplets_icon.png" alt=""><br><b>Droplets</b></a></td>
-<td align="center" width="12%"><a href="#optimization"><img src="design/readme_art/mods/gore_icon.png" alt=""><br><b>Optimization</b></a></td>
-<td align="center" width="12%"><a href="#fx-lab"><img src="design/readme_art/mods/fxlabhits_icon.png" alt=""><br><b>FX Lab: Hits</b></a></td>
-<td align="center" width="12%"><a href="#playlog"><img src="design/readme_art/mods/playlog_icon.png" alt=""><br><b>PlayLog</b></a></td>
+<td align="center" width="14%"><a href="#texturelights"><img src="design/readme_art/mods/texturelights_icon.png" alt=""><br><b>Texture Lights</b></a></td>
+<td align="center" width="14%"><a href="#environment"><img src="design/readme_art/mods/environment_icon.png" alt=""><br><b>Environment</b></a></td>
+<td align="center" width="14%"><a href="#droplets"><img src="design/readme_art/mods/droplets_icon.png" alt=""><br><b>Droplets</b></a></td>
+<td align="center" width="14%"><a href="#optimization"><img src="design/readme_art/mods/gore_icon.png" alt=""><br><b>Optimization</b></a></td>
+<td align="center" width="14%"><a href="#fx-lab"><img src="design/readme_art/mods/fxlabhits_icon.png" alt=""><br><b>FX Lab: Hits</b></a></td>
+<td align="center" width="14%"><a href="#playlog"><img src="design/readme_art/mods/playlog_icon.png" alt=""><br><b>PlayLog</b></a></td>
 </tr>
 </table>
 
@@ -56,7 +51,7 @@
 3. Load your maps first, then the guns, then the rest in any order.
 4. In the game, press **F1** for How To Play.
 
-**Using Vanilla Doom Guns?** Leave out Tactical Rig and Avatar. They are already inside.
+**Using Vanilla Doom Guns?** Leave out Avatar. It is already inside.
 
 <a name="the-mods"></a>
 
@@ -75,15 +70,10 @@
 
 <p align="center">One controller layout for everything, a tutorial you walk through, and How To Play on F1. Your own buttons are saved, so you can switch back.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Controls.pk3"><b>Download</b></a> &middot; <a href="Controls/README.md">Full page</a></p>
 
-<a name="tactical-rig"></a>
-<p align="center"><a href="TacticalRig/README.md"><img src="design/readme_art/mods/tacticalrig_title.gif" alt="Tactical Rig" width="526"></a></p>
-
-<p align="center">Six holsters on your hips, chest and shoulders, an ammo pouch, a keyring, and a pocket of cigarettes that slow time. <i>Already inside Vanilla Doom Guns.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3"><b>Download</b></a> &middot; <a href="TacticalRig/README.md">Full page</a></p>
-
 <a name="avatar"></a>
 <p align="center"><a href="Avatar/README.md"><img src="design/readme_art/mods/avatar_title.gif" alt="Avatar" width="388"></a></p>
 
-<p align="center">Look down: you have a body. Arms, hands and legs that move with yours, two marines, and 36 outfits. <i>An earlier version is already inside Vanilla Doom Guns.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3"><b>Download</b></a> &middot; <a href="Avatar/README.md">Full page</a></p>
+<p align="center">Look down: you have a body. Arms, hands and legs that move with yours, with holsters, punches and the ShieldSaw built in. Two marines, 36 outfits. <i>An earlier version is already inside Vanilla Doom Guns.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3"><b>Download</b></a> &middot; <a href="Avatar/README.md">Full page</a></p>
 
 <a name="companion"></a>
 <p align="center"><a href="Companion/README.md"><img src="design/readme_art/mods/companion_title.gif" alt="Companion" width="474"></a></p>
@@ -92,16 +82,6 @@
 
 
 <h3 align="center">Hands</h3>
-
-<a name="melee"></a>
-<p align="center"><a href="Melee/README.md"><img src="design/readme_art/mods/melee_title.gif" alt="Melee" width="382"></a></p>
-
-<p align="center">Jabs, hooks and uppercuts. Shove with your gun, grab a monster in a headlock, punch its fireball back, lift doors by hand.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Melee.pk3"><b>Download</b></a> &middot; <a href="Melee/README.md">Full page</a></p>
-
-<a name="shieldsaw"></a>
-<p align="center"><a href="ShieldSaw/README.md"><img src="design/readme_art/mods/shieldsaw_title.gif" alt="ShieldSaw" width="555"></a></p>
-
-<p align="center">A shield with a saw in its rim. Block, bash, grind, or throw it from monster to monster and catch it.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ShieldSaw.pk3"><b>Download</b></a> &middot; <a href="ShieldSaw/README.md">Full page</a></p>
 
 <a name="saber"></a>
 <p align="center"><a href="QuestSaber/README.md"><img src="design/readme_art/mods/questsaber_title.gif" alt="Saber" width="353"></a></p>
@@ -141,11 +121,6 @@
 
 <p align="center">Point your palm, flick your wrist, and it flies to your hand. Pick up a barrel and throw it.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_DistanceGrab.pk3"><b>Download</b></a> &middot; <a href="DistanceGrab/README.md">Full page</a></p>
 
-<a name="laser-sight"></a>
-<p align="center"><a href="LaserSight/README.md"><img src="design/readme_art/mods/lasersight_title.gif" alt="Laser Sight" width="599"></a></p>
-
-<p align="center">A beam from each gun, and a dot where it lands.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_LaserSight.pk3"><b>Download</b></a> &middot; <a href="LaserSight/README.md">Full page</a></p>
-
 
 <h3 align="center">The arcade</h3>
 
@@ -178,11 +153,6 @@
 <p align="center"><a href="VisualRewards/README.md"><img src="design/readme_art/mods/visualrewards_title.gif" alt="Visual Rewards" width="588"></a></p>
 
 <p align="center">Health bars, damage numbers, big arcade words, and monsters that burst into health, armor and ammo.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_VisualRewards.pk3"><b>Download</b></a> &middot; <a href="VisualRewards/README.md">Full page</a></p>
-
-<a name="gun-cards"></a>
-<p align="center"><a href="GunCards/README.md"><img src="design/readme_art/mods/guncards_title.gif" alt="Gun Cards" width="465"></a></p>
-
-<p align="center">Your ammo beside your wrist. Check your watch for the rest.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunCards.pk3"><b>Download</b></a> &middot; <a href="GunCards/README.md">Full page</a></p>
 
 <a name="wheel"></a>
 <p align="center"><a href="Wheel/README.md"><img src="design/readme_art/mods/wheel_title.gif" alt="Wheel" width="450"></a></p>
@@ -237,6 +207,30 @@
 
 <p align="center">Records your play to a log for tuning. It changes nothing in the game.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PlayLog.pk3"><b>Download</b></a> &middot; <a href="PlayLog/README.md">Full page</a></p>
 
+<a name="retired"></a>
+<h3 align="center">No longer in use</h3>
+
+<p align="center">Tactical Rig, Melee and ShieldSaw are part of Avatar now.</p>
+
+<div align="center">
+<table>
+<tr>
+<td align="center" width="20%"><a name="tactical-rig"></a><a href="TacticalRig/README.md"><img src="design/readme_art/mods/tacticalrig_icon_retired.png" alt="No longer in use"><br>Tactical Rig</a></td>
+<td align="center" width="20%"><a name="melee"></a><a href="Melee/README.md"><img src="design/readme_art/mods/melee_icon_retired.png" alt="No longer in use"><br>Melee</a></td>
+<td align="center" width="20%"><a name="shieldsaw"></a><a href="ShieldSaw/README.md"><img src="design/readme_art/mods/shieldsaw_icon_retired.png" alt="No longer in use"><br>ShieldSaw</a></td>
+<td align="center" width="20%"><a name="gun-cards"></a><a href="GunCards/README.md"><img src="design/readme_art/mods/guncards_icon_retired.png" alt="No longer in use"><br>Gun Cards</a></td>
+<td align="center" width="20%"><a name="laser-sight"></a><a href="LaserSight/README.md"><img src="design/readme_art/mods/lasersight_icon_retired.png" alt="No longer in use"><br>Laser Sight</a></td>
+</tr>
+<tr>
+<td align="center" width="20%"><a name="bd22-vr-reloaded"></a><a href="https://github.com/presidentkoopa/RSQ_BrutalDoom_Reloaded"><img src="design/readme_art/mods/bd22_reloaded_icon_sprite_retired.png" alt="No longer in use"><br>BD22 VR Reloaded</a></td>
+<td align="center" width="20%"><a name="wos"></a><a href="weaponsets/WoS_Reloaded/README.md"><img src="design/readme_art/mods/wos_reloaded_icon_set_retired.png" alt="No longer in use"><br>WoS Reloaded</a></td>
+<td align="center" width="20%"><a name="gnrc"></a><a href="weaponsets/GNRC_Reloaded/README.md"><img src="design/readme_art/mods/gnrc_reloaded_icon_set_retired.png" alt="No longer in use"><br>GNRC Reloaded</a></td>
+<td align="center" width="20%"><a name="vanilla-plus"></a><a href="weaponsets/VanillaPlus/README.md"><img src="design/readme_art/mods/vanillaplus_icon_set_retired.png" alt="No longer in use"><br>Vanilla+</a></td>
+<td align="center" width="20%"><a name="brutal-wolf"></a><a href="https://github.com/presidentkoopa/RSQ_BrutalWolfenstein_Reloaded"><img src="design/readme_art/mods/bwolf_reloaded_icon_sprite_retired.png" alt="No longer in use"><br>Brutal Wolf VR</a></td>
+</tr>
+</table>
+</div>
+
 
 ---
 
@@ -268,7 +262,7 @@ RSQ_FXLab_Hits               last
 | `RSQ_Avatar` | `RSQ_TacticalRig`, `RSQ_Melee`, `RSQ_ShieldSaw` | All three are inside it |
 | `RSQ_GlowInTheDark` | `darkdoomz.pk3` | DarkDoomZ is built in |
 
-Vanilla Doom Guns 0.99.3 has the Avatar but not Melee or ShieldSaw, so those two load beside it as usual.
+The Avatar inside Vanilla Doom Guns 0.99.3 is from before Melee and ShieldSaw were built in. To have them with 0.99.3, load the old `RSQ_Melee` and `RSQ_ShieldSaw` beside it.
 
 **Replaces older mods:** Environment stands in for FancyWorld, Universal Ambience, Ambient Decorations, Universal Rain and Snow, LiveReverb, MTO Liquids and OpenWindows. RSQ Droplets stands in for the original Droplets and NiceWallBlood, and RSQ Texture Lights for the original Texture Lights.
 
