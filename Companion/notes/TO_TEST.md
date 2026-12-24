@@ -62,6 +62,45 @@ records set as your hands would set them). The pictures: `renders/check/`. The r
 
 
 
+## THE SCRIPTED LAUNCHES, 2026-12-24 05:11 to 05:47 (his word: "you are free to run your scripted launch 10 times")
+SIX STARTED, FIVE FINISHED; then "no more new launches" (05:44) and "cancel 6" (05:47). NO SCRIPT ERROR IN ANY.
+| # | What | Result |
+|---|---|---|
+| 1 | The full script, 490 s | rc 0. The 3,039 character console line was taken whole. Never reached MAP02 (the tally screen) |
+| 2 | The full script, test faults fixed | rc 0. Reached MAP02. Every scene began |
+| 3 | Short: the open scenes | rc 0. 38, 34, 42 shown |
+| 4 | Short: watching the pinky and the hands | rc 0. Slow motion let in with SlowMo's cooldown at 0 |
+| 5 | Short: what blocks the pinky; the pose asked outright | rc 0. The pose shown. The pinky explained |
+| 6 | The full script again | STOPPED by his word at scene 40 of the run. Scenes 1 to 38 as before; 4 and 10 now with his fists |
+SHOWN ON THE RIG, in the room, with Vanilla Doom VR 0.99.10 and twelve series mods (launch numbers in brackets):
+- Trust 50 -> 58 -> 62 -> 56 exactly; at 0 he keeps 371 from the monster and at 100 he closes to 174 (2).
+- The pulse: three knocks sent (1, 2). Hook and kick (1, 3, 6). Uppercut, "written down as your launch", and he
+  takes the launched one first (2). Saw thrown and back (1, 2, 6). A shot batted (2, 6); the shield, then the blade,
+  three each, when he may not dive (3, 6). Shield bash (1, 2). The fist held out, LEFT HANGING (1, 3).
+- The pose: three poses at the filmed tics 50, 87, 168, his gun put away (5, asked by the script).
+- His guns level with His Kills Are Yours ON and OFF; the gun in the player's hand gained 0 (2). Records cross a
+  change of map (Pistol level 2 on MAP02) and so does trust (56 kept) (2).
+- Every gun of the real pack fired in his hands, reloads counted, no blank (1, 2). Attachments: 2 on the pistol, 4
+  on the shotgun, 5 on the plasma rifle, spread, kick, quiet and length counted (2).
+- Bouncy and Homing on every one of his rockets and plasma balls; Rapid Fire read (2).
+- His health bar; none on a barrel; "LV 8" over him (2). His weapon objects outlive Slappers: 8 made once each (2).
+- RSQ Wheel: the main trigger on the sheet gives BACK and his six orders; again, the first ring; the off trigger
+  gives BACK and eleven gadgets; again, the first ring. The old rings work (2).
+- All of the 12-23 scenes again, in the room (1, 2): fight, reaction, THAT ONE, DOWN and the crawl, the stimpack, the
+  moves, the saw in his hands, the whip (64 damage), FRAG OUT, the shield, the hook, the mark, the waits, ammo
+  thrown, the wave, the tandems.
+NOT SHOWN, AND WHY:
+- THE TWO-FIST SIGN for the pose: the rig cannot shut the MAIN hand's grip as a key. Headset.
+- His butt: with the real pack's pistol he jabs (the pistol is too short to butt with); the boot was not seen (one
+  to four jabs a scene). His butt and boot were seen on 12-23 with his own shotgun.
+- His dive slowing time: refused twice by RSQ SlowMo's own cooldown, let in once with the cooldown at 0 (4).
+FOUND, ABOUT HIM: nothing broke. Three things to know: with His Kills Are Yours on, a monster he shoots comes for
+YOU; he dives from a shot before his shield or blade is asked (they act only when he cannot dive); his whip throws
+a monster far in an open room.
+FOUND, ABOUT THE TEST: a monster spawned by a scene starts "going east" and never turns straight round (the engine's
+rule), so in an open room it walked away from him: fixed in the test. A frame of the room is very dark: not looked
+into. THE FRAMES WERE NOT LOOKED AT SCENE BY SCENE: everything above is from the log's numbers.
+
 ## THE ONE LAUNCH IS BUILT AND WAITS FOR HIS WORD (05:07). IT COMPILES AND LOADS; NO SCENE HAS RUN
 His word 04:59, to "Shall I build the room and the script now, and stop before the launch?": "yes".
 ON BRANCH `companion-check-2` (fc6404ae6), `Companion/tools/testroom/` (test only):
