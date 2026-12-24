@@ -15,6 +15,7 @@ version "4.14"
 #include "zscript/rsqco/hookkick.zs"  // ...and at a monster: he is pulled to it and arriving is the kick, as your own hook does it
 #include "zscript/rsqco/shield.zs"    // his shield: with RSQ ShieldSaw loaded, a shot he could not dodge is turned back off it (extends RSQCO_Marine)
 #include "zscript/rsqco/melee.zs"     // ...his fist and his boot at a monster that has reached him (filmed moves)
+#include "zscript/rsqco/upper.zs"     // ...his uppercut: with RSQ Melee loaded it lifts a light monster and he leaves the shot in the air to you
 #include "zscript/rsqco/blade.zs"     // ...with RSQ Saber loaded: a saber in his left hand at a monster that has reached him (filmed cuts)
 #include "zscript/rsqco/whip.zs"      // ...with RSQ Whip loaded: its chain cracked from his left hand at a monster in its reach (a filmed cast)
 #include "zscript/rsqco/trust.zs"     // ...his trust in you: unseen, raised by a hand up and a fist bump; it makes him bolder

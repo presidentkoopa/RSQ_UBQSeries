@@ -52,6 +52,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Shield", "rsqco_shield", "OnOff"
 	// tip: A monster that reaches him gets his left fist, and every third blow his boot, which throws it back to where his gun can work.
 	Option "His Fists", "rsqco_melee", "OnOff"
+	// tip: With RSQ Melee loaded: now and then he knocks a light monster that has reached him into the air, and does not touch it while it is up. That shot is yours.
+	Option "His Uppercut", "rsqco_upper", "OnOff"
 	// tip: With RSQ Saber loaded: a monster that reaches him is cut with a saber in his left hand, lit for the cut and put out after it.
 	Option "His Blade", "rsqco_blade", "OnOff"
 	// tip: With RSQ Whip loaded: a monster a few steps off gets the holy chain cracked at it from his left hand. It staggers and is pushed back.

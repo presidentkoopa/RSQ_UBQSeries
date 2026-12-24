@@ -17,6 +17,7 @@ server bool rsqco_hookkick = true; // His Hook Kick: with RSQ Grapple loaded, no
 server bool rsqco_nades = true;    // His Grenades: with RSQ Grenade loaded he carries its grenades and throws them, on your word or at a crowd
 server bool rsqco_shield = true;   // His Shield: with RSQ ShieldSaw loaded, a monster's shot he could not dodge is turned back off its shield on his arm
 server bool rsqco_melee = true;    // His Fists: a monster that reaches him gets his left fist, and every third blow his boot
+server bool rsqco_upper = true;    // His Uppercut: with RSQ Melee loaded, he knocks a light monster into the air and leaves the shot to you
 server bool rsqco_blade = true;    // His Blade: with RSQ Saber loaded, a monster that reaches him is cut with a saber in his left hand
 server bool rsqco_whip = true;     // His Whip: with RSQ Whip loaded, a monster at the whip's range gets its chain cracked at it from his left hand
 server bool rsqco_idle = true;     // Between Fights: he waves when a map begins and when he sees you again, and looks about when you both stand
