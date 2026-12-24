@@ -217,6 +217,7 @@ def build():
         B(corner + g, by0 + g, bx1, by1 - g, ftex=tex)
         B(bx0 + (0 if g < 17 else -6), max(by0 + g, in0), corner + 30, in1 - g, ftex=tex)
     B(bx0, by0, corner, in0, ftex=floor)
+    B(bx0 + 4, in1, corner, 180, ftex=floor)                                        # the poker machine stands in here (his plan, 2026-12-24)
     B(bx1 - 4, by0, bx1, by1, ftex='RQXCPT'); B(bx1 - 6, by0 + 15, bx1 - 4, by1 - 15, ftex='RQAC09')         # the border closes across the way into the lounge
     for ya, yb, c in ((by0, by0 + 12, 192), (by1 - 12, by1, 192), (by0 + 12, by0 + 18, 204), (by1 - 18, by1 - 12, 204)):         # the cornice's ends, seen from the lounge
         m.R(bx1 - 4, ya, bx1, yb, ceil=c, ftex='RQXCPT', ctex=trim, wall=low, side=lip, sidetop=BLACK, light=215)
@@ -225,11 +226,8 @@ def build():
     m.R(446, in0, bx0, in1, ceil=128, ftex='RQXCPT', ctex=trim, wall=lip, side=lip, sidetop=high, light=255)               # the way in
     m.R(446, in0, 449, in1, ceil=128, ftex='RQAC09', ctex=trim, wall=lip, side=lip, sidetop=high, light=255)                # the line of light he steps over
     F(320, 52, x1 - 2, 138, ftex='RQAC09'); F(312, 54, x1 - 2, 136, ftex='RQXCPT')      # the carpet runs over from the pit
-    for a, b in ((corner, 520), (720, 980), (1065, bx1 - 6)):                              # (the door to the bowling room is between the last two)
+    for a, b in ((corner, 980), (1065, bx1 - 6)):                              # (the door to the bowling room is between the last two)
         m.strip(a, by1, b, by1 + 2, lip, room_wall=low, over=high)
-    for sx in (520, 624):                                       # what the two cameras see, over the bottles (arena.zs hangs the pictures)
-        m.R(sx, by1, sx + 96, by1 + 2, floor=124, ceil=180, ftex='RQAC10', ctex='RQAC10', wall='RQAC10', side=low, sidetop=high, light=255)
-    m.strip(616, by1, 624, by1 + 2, lip, room_wall=low, over=high)
     for lx, ly, lz, c, r in ((560, 140, 90, 0xFF3C96, 120), (690, 140, 90, 0x28F6E0, 120), (880, 152, 60, 0xFFD090, 130), (910, 70, 80, 0xFF3C96, 110), (1066, 180, 90, 0xB0A0FF, 130)):
         m.light(lx, ly, lz, c, r)
     arena(m)                                                    # PLACE YOUR BETS, behind the bar room's window (room_arena.py)

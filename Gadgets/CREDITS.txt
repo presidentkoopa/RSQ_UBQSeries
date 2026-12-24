@@ -54,3 +54,6 @@ NOT USED: Elemental Gems (ElementalGems.wad), the eleventh. Nothing of it is in 
 OURS, FROM ELSEWHERE IN THE SERIES
   ONE STANDARD THROW, the remembered lookups and settings, Fake Lights and the options menu are the series' shared pieces (tools/ in the repository).
   How the hands are read and the rumble is made: RSQ Grenade.
+
+THE LOOKS (burning away, running dry, overdriven, charged, the hologram's lines): RSQ FX Lab's own shaders, Hits and Guns, brought together in
+  shaders/rsqga/RSQGA_Look.fp (presidentkoopa's series).

@@ -1,0 +1,194 @@
+version "4.14"
+// TEST ONLY: RSQ Gadgets, every one of them once, by the hands. Lines start with "GA". run.sh beside this.
+class GAT_Dummy : Actor
+{
+	Default { Radius 20; Height 56; Health 3000; Mass 100; Monster; -COUNTKILL; +NOPAIN; }
+	States { Spawn: POSS A -1; Stop; Death: POSS H 5; POSS I -1; Stop; }
+}
+class GAT_Weak : GAT_Dummy { Default { Health 60; } }
+class GAT_Scene : EventHandler
+{
+	int t, part, bad;
+	Actor a, b, c;
+	double x0, x1; int n0;
+	PlayerPawn P() { return players[0].mo; }
+	void Cv(Name n, String s) { CVar.FindCVar(n).SetString(s); }
+	void Cf(Name n, double f) { CVar.FindCVar(n).SetFloat(f); }
+	void R(double x, double y, double z, double pit = 30) { Cv('qzt_rhand', String.Format("%.3f %.3f %.3f %.1f 0 0", x, y, z, pit)); }
+	void L(double x, double y, double z, double pit = 30) { Cv('qzt_lhand', String.Format("%.3f %.3f %.3f %.1f 0 0", x, y, z, pit)); }
+	void Trig(int d) { Cf('qzt_rtrigger', d); }
+	void Grip(int d) { Cf('qzt_rgrip', d); }
+	void Want(bool ok, String what) { if (!ok) bad++; Console.Printf("GA %s %s", ok ? "ok  " : "FAIL", what); }
+	RSQGA_Tool T_(String s) { class<Inventory> k = s; return RSQGA_Tool(P().FindInventory(k)); }
+	int Cnt(String s) { let w = T_(s); return w ? w.Count() : 0; }
+	void Hold(String s) { let w = T_(s); if (w) RSQGA_Handler.ToHand(P(), w, 0); else Want(false, "no " .. s .. " to hold"); }
+	RSQGA_Out Last(class<Actor> k) { let h = RSQGA_Handler.Get(); for (int i = h.outs.Size() - 1; i >= 0; i--) if (h.outs[i] && !h.outs[i].bDestroyed && h.outs[i] is k) return h.outs[i]; return null; }
+	Actor Mob(class<Actor> k, double x, double y) { let m = Actor.Spawn(k, (x, y, 0)); if (m) m.angle = 270; return m; }
+	void Clear() { let it = ThinkerIterator.Create("GAT_Dummy"); Actor m; while (m = Actor(it.Next())) m.Destroy(); }
+	void At(double x, double y) { P().SetOrigin((x, y, 0), false); P().vel = (0, 0, 0); }
+	// a swing: k 0..4 forward and a little up, at some 6 m/s; let go on 4
+	void Swing(int k) { if (k < 0) { R(0.2, 1.3, -0.1); Trig(1); } else if (k <= 5) { R(0.2, 1.3 + 0.03 * k, -0.1 - 0.17 * k); if (k >= 4) Trig(0); } }
+	void Next() { part++; t = -1; }
+
+	override void WorldTick()
+	{
+		if (level.maptime % 10 == 0) Console.Printf("GAT %d part %d t %d", level.maptime, part, t);
+		if (level.maptime < 60 || !P()) return;
+		let pm = P();
+		if (level.mapname ~== "MAP02")
+		{
+			if (t++ == 0) Want(Cnt("RSQGA_SentryGun") < 3 && Cnt("RSQGA_Emergency") == 0 && Cnt("RSQGA_Swarmers") == 2, String.Format("the next map gives nothing: %d sentries, %d swarmers", Cnt("RSQGA_SentryGun"), Cnt("RSQGA_Swarmers")));
+			return;
+		}
+		if (part != 11) pm.health = max(pm.health, 100);
+		switch (part)
+		{
+		case 0:		// THE KIT, and a mine PRESSED to a wall
+			if (t == 0)
+			{
+				L(-0.25, 1.2, -0.2);
+				Want(Cnt("RSQGA_SentryGun") == 3 && Cnt("RSQGA_Swarmers") == 3 && Cnt("RSQGA_Teleporter") == 3 && Cnt("RSQGA_Mine") == 3 && Cnt("RSQGA_Beacon") == 1, "three of each at a new game, one beacon");
+				At(0, 384 - 36); Hold("RSQGA_Mine"); R(0.1, 1.4, -0.65);
+			}
+			if (t == 15) Trig(1);
+			if (t == 30) Trig(0);
+			if (t == 45)
+			{
+				let m = RSQGA_MineOut(Last("RSQGA_MineOut"));
+				Want(m && m.stuck && abs(m.pitch - 90) < 1 && m.pos.y > 378, String.Format("mine pressed to the wall: y %.1f z %.1f pitch %.0f", m ? m.pos.y : 0, m ? m.pos.z : 0, m ? m.pitch : 0));
+				Want(Cnt("RSQGA_Mine") == 2, "two mines left");
+				At(0, 300);
+			}
+			if (t == 100) { At(0, 384 - 36); }
+			if (t == 110) Grip(1);
+			if (t == 114) { let h = RSQGA_Handler.Get(); let m = Last("RSQGA_MineOut"); Console.Printf("GA dbg grip %d btn %x dist %.1f may %d", h.shut[0], pm.player.cmd.buttons, m ? level.Vec3Diff(RSQGA_Geo.Pos(pm, 0), m.HoldAt()).Length() : -1, m ? m.MayTake() : -1); }
+			if (t == 116) Want(Cnt("RSQGA_Mine") == 3 && pm.player.ReadyWeapon is "RSQGA_Mine", "gripped: back in the hand, three again");
+			if (t == 118) R(-0.18, 0.96, -0.22);		// the pouch, the grip still closed
+			if (t == 130) { Want(!(pm.player.ReadyWeapon is "RSQGA_Tool") || pm.player.PendingWeapon != WP_NOCHANGE, "at the pouch: off the hand, on the wheel"); Grip(0); }
+			if (t == 150) Next();
+			break;
+		case 1:		// A MINE THROWN AT A MONSTER
+			if (t == 0) { At(0, -200); a = Mob("GAT_Dummy", 0, 0); Hold("RSQGA_Mine"); n0 = a.health; }
+			if (t >= 12 && t < 20) Swing(-1);
+			if (t >= 20 && t <= 26) Swing(t - 20);
+			if (t == 45) { let m = RSQGA_MineOut(Last("RSQGA_MineOut")); Want(m && (m.rider == a || m.stuck || !m.flying), String.Format("thrown: %s", m ? (m.rider ? "on the monster" : m.stuck ? "on a wall" : "on the floor") : "gone")); }
+			if (t == 95) { Console.Printf("GA note the monster took %d", n0 - a.health); Clear(); let m = RSQGA_MineOut(Last("RSQGA_MineOut")); if (m) m.Destroy(); Next(); }
+			break;
+		case 2:		// FLOOR AND CEILING, then the string of them by the last one's remote
+			if (t == 0) { At(0, -100); Hold("RSQGA_Mine"); R(0.2, 1.4, -0.4, 85); }
+			if (t == 15) Trig(1);
+			if (t == 25) Trig(0);
+			if (t == 35) { let m = RSQGA_MineOut(Last("RSQGA_MineOut")); Want(m && m.stuck && m.pitch == 180, String.Format("on the ceiling: z %.1f", m ? m.pos.z : -1)); R(0.2, 1.3, -0.4, -10); }
+			if (t == 45) Trig(1);
+			if (t == 55) Trig(0);
+			if (t == 65) { let m = RSQGA_MineOut(Last("RSQGA_MineOut")); Want(m && !m.stuck && m.pos.z < 2, String.Format("on the floor where it points: z %.1f y %.1f stuck %d", m ? m.pos.z : -1, m ? m.pos.y : -1, m ? m.stuck : -1)); Console.Printf("GA note mines left %d, in hand %s frame %d", Cnt("RSQGA_Mine"), pm.player.ReadyWeapon ? "" .. pm.player.ReadyWeapon.GetClassName() : "nothing", T_("RSQGA_Mine") ? T_("RSQGA_Mine").HeldFrame() : -1); At(0, -340); }
+			if (t == 110) EventHandler.SendNetworkEvent("rsqga_act", 0);
+			if (t == 130) Want(!Last("RSQGA_MineOut"), "alt fire: all of them went off");
+			if (t == 160) { Want(!T_("RSQGA_Mine"), "none left: the tool is gone"); Next(); }
+			break;
+		case 3:		// A SENTRY SET DOWN AT THE HAND, smacked, emptied, burnt away
+			if (t == 0) { At(0, -150); Hold("RSQGA_SentryGun"); R(0.1, 0.45, -0.9); }
+			if (t == 15) Trig(1);
+			if (t == 25) Trig(0);
+			if (t == 35) { a = Last("RSQGA_SentryOut"); Want(a && a.Distance2D(pm) < 45, String.Format("sentry set down %.0f from you", a ? a.Distance2D(pm) : -1)); b = Mob("GAT_Dummy", 0, 200); R(0.3, 1.3, -0.3); }
+			if (t == 130) { let s = RSQGA_SentryOut(a); Want(s && s.Standing() && s.shots < 150, String.Format("it stands and shoots: %d left, monster at %d", s ? s.shots : -1, b.health)); if (s) { At(s.pos.x + 4, s.pos.y - 30); n0 = s.shots; } }
+			if (t >= 135 && t <= 141) R(-0.5 + 0.13 * (t - 135), 1.0 + 0.0 * t, -0.85);
+			if (t == 150) { let s = RSQGA_SentryOut(a); Want(s && s.driven, "smacked: overdrive"); if (s && !s.driven) s.Overdrive(); R(0.3, 1.3, -0.3); At(-40, -170); }
+			if (t > 150 && !a && x0 == 0) { x0 = t; Want(true, String.Format("empty at last, burnt away at tic %d", t)); }
+			if (t > 150) { let s = RSQGA_SentryOut(a); if (s && s.wears != "" && t % 60 == 0) Console.Printf("GA note look %s, %d shots", s.wears, s.shots); }
+			if (t == 740 || (x0 > 0 && t > x0 + 20)) { Want(x0 > 0, "the sentry is gone"); Clear(); x0 = 0; Next(); }
+			break;
+		case 4:		// A SENTRY TAKEN BACK KEEPS ITS ROUNDS; a head put on brings its own
+			if (t == 0) { At(0, -150); Hold("RSQGA_SentryGun"); R(0.1, 0.45, -0.9); b = Mob("GAT_Dummy", 0, 200); }
+			if (t == 15) Trig(1);
+			if (t == 25) Trig(0);
+			if (t == 120) { Clear(); a = Last("RSQGA_SentryOut"); let s = RSQGA_SentryOut(a); if (s) { n0 = s.shots; At(s.pos.x - 3, s.pos.y - 26); R(0.09, 1.08, -0.78); } }
+			if (t == 135) { let s = RSQGA_SentryOut(a); if (s) Console.Printf("GA note hand to hold %.1f", level.Vec3Diff(RSQGA_Geo.Pos(pm, 0), s.HoldAt()).Length()); Grip(1); }
+			if (t == 145) { Grip(0); let w = T_("RSQGA_SentryGun"); int k = w && w.kept.Size() ? RSQGA_SentryOut.KeptShots(w.kept[w.kept.Size() - 1]) : -1; Want(!a && k == n0, String.Format("taken back with %d of %d", k, n0)); At(0, -150); R(0.1, 0.45, -0.9); }
+			if (t == 160) Trig(1);
+			if (t == 170) Trig(0);
+			if (t == 235) { a = Last("RSQGA_SentryOut"); let s = RSQGA_SentryOut(a); Want(s && s.shots == n0, String.Format("out again with %d", s ? s.shots : -1)); Hold("RSQGA_HeadShock"); R(0.4, 1.3, 0.1); }
+			if (t == 242) { let s = RSQGA_SentryOut(a); if (s) { At(s.pos.x - 3, s.pos.y - 26); R(0.09, 1.08, -0.78); } }
+			if (t == 255) { let s = RSQGA_SentryOut(a); Want(s && s.kind == 3 && s.shots == 14, String.Format("a shock head touched on: kind %d, %d arcs", s ? s.kind : -1, s ? s.shots : -1)); At(-40, -170); R(0.3, 1.3, -0.3); b = Mob("GAT_Dummy", 0, 100); }
+			if (t == 330) { Want(b.health < 3000, "it arcs"); Clear(); if (a) a.Destroy(); Next(); }
+			break;
+		case 5:		// THE SHIELD, SHOT AT AND PUNCHED
+			if (t == 0) { At(0, -150); Hold("RSQGA_Shield"); R(0.0, 0.45, -0.6); }
+			if (t == 15) Trig(1);
+			if (t == 25) Trig(0);
+			if (t == 40) { R(0.3, 1.3, -0.3); a = Last("RSQGA_ShieldOut"); b = Mob("GAT_Dummy", 0, 60); }
+			if (t == 60 || t == 70 || t == 80) { let m = b.SpawnMissileXYZ(b.pos + (0, 0, 32), pm, "BaronBall", false); }
+			if (t == 100) { let s = RSQGA_ShieldOut(a); Want(s && s.took > 0 && pm.health == 100, String.Format("the wall took %d", s ? s.took : -1)); x0 = b.pos.y; n0 = b.health; if (s) At(s.pos.x, s.pos.y - 4); }
+			if (t >= 108 && t <= 114) R(0.0, 1.2, -0.9 - 0.14 * (t - 108));
+			if (t == 121) Console.Printf("GA note wall flying");
+			if (t == 145) { Want(b.health < n0 && b.pos.y > x0 + 20, String.Format("punched: it took %d and flew %.0f", n0 - b.health, b.pos.y - x0)); R(0.3, 1.3, -0.3); }
+			if (t == 170) { Want(!a, "the emitter is burnt away"); Clear(); Next(); }
+			break;
+		case 6:		// THE DECOY, A CROWD, A BANG
+			if (t == 0) { At(0, -200); Hold("RSQGA_Decoy"); R(0.2, 1.2, -0.4, 10); for (int i = 0; i < 4; i++) Mob("GAT_Weak", -60 + i * 40, 60); }
+			if (t == 15) Trig(1);
+			if (t == 25) Trig(0);
+			if (t == 40) { a = Last("RSQGA_DecoyOut"); if (a) a.SetOrigin((0, 40, 0), false); }
+			if (t == 125) { int k = 0; let it = ThinkerIterator.Create("GAT_Weak"); Actor m; while (m = Actor(it.Next())) if (m.target is "RSQGA_Holo") k++; Want(k == 4, String.Format("%d of 4 go for it", k)); Trig(1); }
+			if (t == 128) Trig(0);
+			if (t == 140) { int k = 0; let it = ThinkerIterator.Create("GAT_Weak"); Actor m; while (m = Actor(it.Next())) if (m.health <= 0) k++; Want(k >= 3, String.Format("blown up: %d of 4 dead", k)); }
+			if (t == 170) { Want(!a && Cnt("RSQGA_Decoy") == 2, "the disc is burnt away, two left"); Clear(); Next(); }
+			break;
+		case 7:		// THROW A PAD AND JUMP
+			if (t == 0) { At(0, -300); Hold("RSQGA_Teleporter"); }
+			if (t >= 12 && t < 20) Swing(-1);
+			if (t >= 20 && t <= 26) Swing(t - 20);
+			if (t == 28) { R(0.2, 1.3, -0.4); a = Last("RSQGA_PadOut"); x0 = pm.pos.y; Want(a && RSQGA_PadOut(a).flying, String.Format("the pad flies at %.0f", a ? a.vel.Length() : 0)); }
+			if (t == 33) Trig(1);
+			if (t == 36) Trig(0);
+			if (t == 45) Want(pm.pos.y > x0 + 40, String.Format("a tap: %.0f units on", pm.pos.y - x0));
+			if (t == 80) { Want(!a && Cnt("RSQGA_Teleporter") == 2, "that pad is burnt away, two left"); Next(); }
+			break;
+		case 8:		// TWO PADS, A DOOR
+			if (t == 0) { let w = T_("RSQGA_Teleporter"); At(0, -300); for (int i = 0; i < 2; i++) { let o = RSQGA_PadOut(Actor.Spawn("RSQGA_PadOut", (i ? 200 : -200, 0, 0))); o.Set(pm, 0); w.PutOut(o); if (i) b = o; else a = o; } w.stock = 0; c = Mob("GAT_Dummy", -200, 0); }
+			if (t == 20) { Want(c.pos.x > 150, "a monster on one comes out of the other"); Clear(); At(200, 0); }
+			if (t == 60) { Want(pm.pos.x < -150 && !a, "you too, and the pad you came out on is gone"); Want(b != null, "the other one is left"); if (b) RSQGA_PadOut(b).UsedUp(); }
+			if (t == 100) Next();
+			break;
+		case 9:		// THE SWARM, POINTED
+			if (t == 0) { At(0, -300); a = Mob("GAT_Dummy", -150, 60); b = Mob("GAT_Dummy", 150, 60); Hold("RSQGA_Swarmers"); }
+			if (t >= 12 && t < 20) Swing(-1);
+			if (t >= 20 && t <= 26) Swing(t - 20);
+			if (t == 40) Cv('qzt_rhand', "0.2 1.2 -0.5 32 -26 0");		// at the one on the right
+			if (t == 60) n0 = a.health;
+			if (t == 61) x1 = b.health;
+			if (t == 220) { Want(b.health < x1 - 20 && n0 - a.health < x1 - b.health, String.Format("pointed right: right took %.0f, left %d", x1 - b.health, n0 - a.health)); }
+			if (t == 340) { Want(!Last("RSQGA_SwarmOut") && Cnt("RSQGA_Swarmers") == 2, "the ball is burnt away, two left"); Clear(); Next(); }
+			break;
+		case 10:	// THE BEACON'S MARINE, ONE
+			if (t == 0) { At(0, -200); Hold("RSQGA_Beacon"); EventHandler.SendNetworkEvent("rsqga_act", 0); }
+			if (t == 60) { let w = RSQGA_Beacon(T_("RSQGA_Beacon")); Want(w && w.him, "he comes"); if (w && w.him) w.him.DamageMobj(null, null, 5000, 'None', DMG_FORCED); }
+			if (t == 130) { Want(!T_("RSQGA_Beacon"), "he is dead and the beacon is used up"); Next(); }
+			break;
+		case 11:	// THE RED REMOTE
+			if (t == 0) { At(300, 300); a = Mob("GAT_Weak", 300, 200); R(0.3, 1.3, -0.3); }
+			if (t == 10) pm.DamageMobj(null, null, 900, 'None');
+			if (t == 25) { Want(pm.health >= 25 && pm.pos.y < 0, String.Format("saved with %d, moved to %.0f %.0f", pm.health, pm.pos.x, pm.pos.y)); Want(!a || a.health <= 0, "what stood there blew up"); }
+			if (t == 70) { Want(!T_("RSQGA_Emergency"), "it is spent"); Next(); }
+			break;
+		case 12:	// THE OFF HAND: a mine off the wall into it, and out of it again
+			if (t == 0)
+			{
+				At(0, 384 - 36); RSQGA_Handler.Give(pm, "RSQGA_Mine"); let w = T_("RSQGA_Mine"); w.Spend();
+				let m = RSQGA_MineOut(Actor.Spawn("RSQGA_MineOut", (-3, 380, 45))); m.target = pm; m.Begin(0); m.Mount((-3, 384, 45), 1, (0, -1, 0)); w.PutOut(m);
+				L(-0.1, 1.35, -0.65);
+			}
+			if (t == 20) Cf('qzt_lgrip', 1);
+			if (t == 30) { Want(pm.player.OffhandWeapon is "RSQGA_Mine" && Cnt("RSQGA_Mine") == 1, "off hand: gripped into it"); Cf('qzt_lgrip', 0); At(0, 200); L(-0.2, 1.2, -0.4, 10); }
+			if (t == 45) Cf('qzt_ltrigger', 1);
+			if (t == 58) Cf('qzt_ltrigger', 0);
+			if (t == 72) { let m = Last("RSQGA_MineOut"); Want(m && Cnt("RSQGA_Mine") == 0, String.Format("off hand: put down, z %.1f", m ? m.pos.z : -1)); Next(); }
+			break;
+		default:
+			if (t == 0) { Console.Printf("GA note on to the next map with %d sentries, %d swarmers", Cnt("RSQGA_SentryGun"), Cnt("RSQGA_Swarmers")); Console.Printf("GA DONE, %d failed", bad); }
+			if (t == 10) level.ChangeLevel("MAP02", 0, CHANGELEVEL_NOINTERMISSION);
+		}
+		t++;
+	}
+}
+class GAT_Keys : EventHandler { override bool InputProcess(InputEvent e) { if (e.Type == InputEvent.Type_KeyDown) Console.Printf("GA key %d", e.KeyScan); return false; } }

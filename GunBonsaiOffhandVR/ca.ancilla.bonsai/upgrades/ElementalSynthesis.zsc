@@ -1,3 +1,10 @@
+// RSQ PATCH -- replaces the stock 0.10.6 file (made from Gun Bonsai 0.10.6's ElementalSynthesis.zs with ToxicFrog's zspp,
+// tools/zspp.py, then patched; MIT, COPYING.md). GOLD-X1 (code read 2026-12-24): a hit with Elemental Beam, Blast or Wave
+// read elements 0 and 1 whether or not the gun had two, and the script aborted (array index out of range). It learned
+// them once, from the main hand's gun whichever gun fired. Now:
+//   - the elements are those of the gun this hit is credited to (the off hand's too), and are looked for again on each
+//     hit for as long as fewer than two were found;
+//   - GetColour answers black, the table's own "no element", where there is none.
 // Elemental synthesis abilities, available only to players who have mastered two
 // elements on one weapon.
 //
@@ -18,13 +25,14 @@ class TFLV_Upgrade_ElementalSynthesis : TFLV_Upgrade_ElementalUpgrade {
   }
 
   override void OnDamageDealt(Actor pawn, Actor shot, Actor target, int damage) {
-    if (elements.size() > 0) return;
+    // RSQ PATCH (GOLD-X1): was "size() > 0", and the info of the main hand's gun with no null check.
+    if (elements.size() > 1) return;
+    elements.clear();
 
-    // RSQ (a friend's gun): his gun is in no hand of yours; it is the gun being paid for this hit (PerPlayerStats
-    // OnDamageDealt sets creditingInfo around this call). Your own guns: as before.
-    let est = TFLV_PerPlayerStats.GetStatsFor(pawn);
-    if (!est) return;
-    let info = (est.creditingInfo && est.creditingInfo.rsqFriend) ? est.creditingInfo : est.GetInfoForCurrentWeapon();
+    // (creditingInfo: the gun being paid for this hit; a friend's gun, rsqFriend, is only ever found that way)
+    let stats = TFLV_PerPlayerStats.GetStatsFor(pawn);
+    if (!stats) return;
+    let info = stats.creditingInfo ? stats.creditingInfo : stats.GetInfoForCurrentWeapon();
     if (!info) return;
     for (TFLV_Upgrade_UpgradeElement elem = TFLV_Upgrade_ELEM_NULL+1; elem < TFLV_Upgrade_ELEM_LAST; ++elem) {
       let levels = CountElementLevels(info.upgrades, elem);
@@ -36,6 +44,7 @@ class TFLV_Upgrade_ElementalSynthesis : TFLV_Upgrade_ElementalUpgrade {
 
   Color GetColour(uint i) {
     static const string colours[] = { "black", "orange", "purple", "green", "cyan" };
+    if (i >= elements.size()) return colours[0]; // RSQ PATCH (GOLD-X1): fewer than two elements on this gun
     return colours[elements[i]];
   }
 

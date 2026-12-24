@@ -46,6 +46,8 @@ over two dozen modular but interconnected pk3s meant to bring some arcade-ness t
 <td align="center" width="14%"><a href="TextureLights/README.md"><img src="design/readme_art/mods/texturelights_icon.png" alt=""><br><b>Texture Lights</b></a></td>
 <td align="center" width="14%"><a href="Avatar/README.md"><img src="design/readme_art/mods/avatar_icon.png" alt=""><br><b>Avatar</b></a></td>
 <td align="center" width="14%"><a href="ArcadeSystems/README.md"><img src="design/readme_art/mods/arcadesystems_icon.png" alt=""><br><b>Arcade Systems</b></a></td>
+<td align="center" width="14%"><a href="Companion/README.md"><img src="design/readme_art/mods/companion_icon.png" alt=""><br><b>Companion</b></a></td>
+<td align="center" width="14%"><a href="Gadgets/README.md"><img src="design/readme_art/mods/gadgets_icon.png" alt=""><br><b>Gadgets</b></a></td>
 </tr>
 </table>
 
@@ -194,6 +196,7 @@ are RSQ_Controls.pk3 in QuestZDoom 17.3 with doom2.wad (design/readme_art/screen
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_hands.png" alt="Hands"></td></tr>
 <tr><td><a href="QuestSaber/README.md"><img src="design/readme_art/cards/series/saber.png" alt="Saber" width="330"></a></td><td><a href="ShieldSaw/README.md"><img src="design/readme_art/cards/series/shieldsaw.png" alt="ShieldSaw" width="330"></a></td><td><a href="Melee/README.md"><img src="design/readme_art/cards/series/melee.png" alt="Melee" width="330"></a></td></tr>
 <tr><td><a href="Whip/README.md"><img src="design/readme_art/cards/series/whip.png" alt="Whip" width="330"></a></td><td><a href="Grenade/README.md"><img src="design/readme_art/cards/series/grenade.png" alt="Grenade" width="330"></a></td><td><a href="FlashFlare/README.md"><img src="design/readme_art/cards/series/fnf.png" alt="Flash and Flare" width="330"></a></td></tr>
+<tr><td><a href="Gadgets/README.md"><img src="design/readme_art/cards/series/gadgets.png" alt="Gadgets" width="330"></a></td><td></td><td></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_reach.png" alt="Reach"></td></tr>
 <tr><td><a href="Grapple/README.md"><img src="design/readme_art/cards/series/grapple.png" alt="Grapple" width="330"></a></td><td><a href="DistanceGrab/README.md"><img src="design/readme_art/cards/series/distancegrab.png" alt="Distance Grab" width="330"></a></td><td><a href="LaserSight/README.md"><img src="design/readme_art/cards/series/lasersight.png" alt="Laser Sight" width="330"></a></td></tr>
 <tr><td colspan="3"><img src="design/readme_art/cards/series/h_game.png" alt="Game"></td></tr>
@@ -305,6 +308,25 @@ Its Neon page adds a neon line where every wall meets the floor and ceiling, liv
 <p align="center"><img src="design/readme_art/screens/gitd_texturelights_modes.png" alt="MAP01's first room three times: purple bands, no bands, orange bands" width="900"></p>
 
 <p align="center"><i>Left to right, the same wall with RSQ Texture Lights loaded: GITD as it is (random purple bands, pink neon edges); Texture Lights Mode at Lamps Light The Rooms (no bands, the room lit by its own lamps); at Lamp Colors (the bands and edges in the orange of this room's wall lamps).</i></p>
+
+<p align="right"><a href="#contents">contents &uarr;</a></p>
+
+<p align="center"><img src="design/readme_art/mods/gadgets_divider.png" alt=""></p>
+
+<a name="gadgets"></a>
+<p align="center"><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3"><img src="design/readme_art/mods/gadgets_title.gif" alt="RSQ Gadgets"></a></p>
+
+[RSQ Gadgets - Main Page](Gadgets/README.md)
+
+Eleven things you hold, throw, stick on walls, punch and set off: a sentry gun you smack into overdrive, mines that stick to walls and monsters, a shield whose wall you punch at them, a decoy you blow up in the crowd, pads you throw and jump to in the air, a swarm that goes where you point, and more. Every one of them is used up: three of each when you start a new game, and RSQ Arcade Systems sells the rest. Run on the test rig, not yet worn in a headset.
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="Gadgets/renders/overdrive.jpg" alt="Smack it: overdrive, until it is empty" width="290"><br><sub>Smack it: overdrive, until it is empty</sub></td>
+<td align="center" width="33%"><img src="Gadgets/renders/mine_monster.jpg" alt="A mine thrown onto a monster. Now he is the bomb" width="290"><br><sub>A mine thrown onto a monster. Now he is the bomb</sub></td>
+<td align="center" width="33%"><img src="Gadgets/renders/shield_punched.jpg" alt="Punch it, and the wall flies at him" width="290"><br><sub>Punch it, and the wall flies at him</sub></td>
+</tr>
+</table>
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -612,6 +634,7 @@ RSQ Environment          (in place of FancyWorld, Universal Ambience, Ambient De
 RSQ FnF
 RSQ FXLab Guns
 RSQ FXLab Hits
+RSQ Gadgets
 RSQ GlowInTheDark
 RSQ Grapple
 RSQ Graveyard
@@ -689,6 +712,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_Whip.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Whip.pk3) | A bullwhip with two moves: a Wide Swing and a Ground Crack. |
 | [RSQ_Grenade.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grenade.pk3) | A hand grenade: pull the pin, cook it, throw it with your arm. Nine types. Also the series' barrels and explosions. |
 | [RSQ_FnF.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_FnF.pk3) | Flash and Flare: a road flare you strike and throw by hand, and a flashlight on a clip. |
+| [RSQ_Gadgets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3) | **New, not worn yet.** Eleven one-use gadgets: a sentry gun and heads, mines, a shield, a decoy, teleporter pads, swarmers, a marine on call. Hold them, throw them, punch them. |
 
 **Reach**
 
@@ -759,6 +783,9 @@ Without it, nothing happens and nothing breaks.
 | Feature | In | Needs |
 |---|---|---|
 | The holster assignment screen | RSQ Wheel | RSQ Tactical Rig |
+| The ring of gadgets | RSQ Wheel | RSQ Gadgets |
+| The gadget machine | RSQ Arcade Systems | RSQ Gadgets |
+| The sentry's rounds you can see fly | RSQ Gadgets | RSQ Ballistics |
 | The ShieldSaw mounted on the off shoulder | RSQ ShieldSaw | RSQ Tactical Rig and RSQ Wheel |
 | The saber, whip and flare spots on the body | RSQ Tactical Rig | RSQ Saber, RSQ Whip, RSQ FnF |
 | Slow motion after a shove, a launched barrel, a kick, a Wide Swing or Ground Crack, a parry, a cigarette; the Wheel's Slow | RSQ Melee, Grapple, Whip, Saber, Tactical Rig, Wheel | RSQ SlowMo |
@@ -916,6 +943,8 @@ file came from which game is not recorded):
   its champions and icons by name.
 - **Graveyards:** m8f's Graveyards (GPLv3), RSQ Edition by presidentkoopa; tombstone graphics by Captain J (minor edits by
   m8f). Legion of Bones (SpacemanStrife) is used by name only.
+- **Gadgets:** eleven ZDoom inventory gadgets by Captain Toenail, David Raven, DeVloek, Gothic, Mor'ladim, Player701 and scalliano, and those they
+  credit. Full list: [Gadgets/CREDITS.txt](Gadgets/CREDITS.txt).
 - **Grenade:** JohnnyDoom's UAC Survival Pack (its grenade: original by Froon, Brutal Doom version by Saegiru, sprites by
   Pa1nki113r): sounds, sprites, the explosion and its ammo rules. The grenade model by Gomuz. The handling from the
   owner's BD22 VR Reloaded and RS_Grenade. Barrels and explosions: Reactorcore's Explosion Spriteanim Sheet Minipack

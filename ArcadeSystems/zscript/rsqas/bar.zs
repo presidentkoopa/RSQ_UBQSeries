@@ -441,7 +441,7 @@ class RSQAS_BarToy : RSQAS_Toy
 		static const int FREE[] = { 0, 1, 5 };
 		for (int i = 0; i < 2; i++) { let w = RSQAS_Cast.Who(RSQAS_Cast.BAR, i); if (w) Come(n++, w, FREE[(s0 + i) % 3]); }
 		int e = RSQAS_Cast.Evening(), b0 = e == RSQAS_Cast.ALONE ? 2 : e == RSQAS_Cast.BARON ? 1 : Random[rsqastoy](0, 1);
-		for (int i = 0; i < 2; i++) { let w = RSQAS_Cast.Who(RSQAS_Cast.BOOTH, i); if (w) Come(n++, w, SEATS + (b0 + i) % BOOTHS); }
+		for (int i = 0; i < 1; i++) { let w = RSQAS_Cast.Who(RSQAS_Cast.BOOTH, i); if (w) Come(n++, w, SEATS + (b0 + i) % BOOTHS); }          // (one, not two: owner 2026-12-24 07:02, "way too crowded")
 		for (int r = 0; r < n; r++)                 // whom he slides it to
 		{
 			if (palOdd[r] != RSQAS_BarFolk.ODD_SLIDE) continue;
@@ -842,7 +842,7 @@ class RSQAS_BarToy : RSQAS_Toy
 			if (turnT[r] > 0) turnT[r]--;
 			bool round1 = fight && (sofa1 || turnT[r] > 0);                                           // he sees it with his own eyes
 			f.leanTo = live == 2 && round1 && !f.nap && o != RSQAS_BarFolk.ODD_BOWL ? 5 : 0;
-			if (round1) f.Face((f.at.x * 0.4 + 792 * 0.6, -120));
+			if (round1) f.Face((f.at.x * 0.4 + 996 * 0.6, -200));
 			else if (!sofa1 && fight) f.Face((f.at.x < BARX ? 568 : 672, 247));                       // on the screen over the bottles
 			else if (sofa1) f.want = own + ((age / 220 + r) % 3 == 0 ? 25 : (age / 220 + r) % 3 == 1 ? -25 : 0);
 			else if (palT[r] == 0 && (mo.pos.xy - f.at.xy).Length() < 80 && (age / 140 + r) % 3) f.Face(mo.pos.xy);        // a look at who has come in, now and then
@@ -1148,7 +1148,7 @@ class RSQAS_BarToy : RSQAS_Toy
 		bool money = (payT > 0 || betT > 0) && job == JOB_NONE;
 		if (walking) keep.want = heading + BARTURN;
 		else if (money && here) keep.Face(mo.pos.xy);
-		else if (job == JOB_NONE && (wasLive == 2 || keepId == 2)) keep.Face((792, -120));                            // over their heads, at the ring
+		else if (job == JOB_NONE && (wasLive == 2 || keepId == 2)) keep.Face((996, -200));                            // over their heads, at the ring
 		else if (here) keep.Face(mo.pos.xy);
 		else keep.want = 180 + BARTURN;
 		if (money && !walking && payT > 0 && !swept) { swept = true; keep.Act(2, 20); payT = min(payT, 60); }           // a sweep of the arm

@@ -1,0 +1,87 @@
+ARENA-2 and ARENA-3 (code read 2026-12-24): RSQ Corruption Cards, his patched pack. NOT IN THE REPO, so nothing was changed: this is the change as text.
+
+The copy read:   /home/claude/built/RSQ_CorruptionCards-v6.3b-RSQOpt.pk3   (25,680,799 bytes, 2026-12-23 09:15,
+                 sha256 90724762358d797f3e9a0544895948e4a6ca9ef154a5757bb88e39ab487d0171): the one that has the break room patch at main.zscript:779-783.
+                 Its scripts are unpacked in /home/claude/audit/tmp_fixambush/cc_built, and with this change made in /home/claude/audit/tmp_fixambush/cc_fixed.
+Not this one:    /mnt/user-data/uploads/__CurrentRotationDONOTDELETE/RSQ_CorruptionCards-v6.3b-RSQOpt.pk3 (sha256 f61bf9c3...) is the older pack with no
+                 patch at all: main.zscript is 6 lines shorter there, so the main.zscript hunks below sit 6 lines higher and the first of them does not apply.
+File names and line numbers below are those of the copy read. main.zscript and actors/tools.zscript have CRLF line ends, the other two LF: the lines
+below keep them. Unpack the pk3, then in its top folder:   patch -p1 --binary < fix_fixambush_corruptioncards.diff   (tried on a fresh unpacking:
+it applies and gives cc_fixed byte for byte). NOT COMPILED and not played: the lanes' check loads no Corruption Cards, and no engine was started for this.
+
+What it does: one test, CCards_Functions.RSQPlace(), true on RSQAR00..RSQAR12 and on RSQAMB, used in four places.
+  1 main.zscript:780    WorldLoaded: no hand is dealt and nothing is counted on RSQAMB either (ARENA-3), as in the break room now.
+  2 main.zscript:1006   WorldThingSpawned: no monster thinker there, so no monster is frozen and left invulnerable (ARENA-2: the ring's fighters; and RSQAMB's
+                        waves, which place 1 alone would make invulnerable).
+  3 actors/tools.zscript:548   the player's own waiting invulnerability (given on every map by PlayerEntered, main.zscript:1033, and it stops what he deals too)
+                        goes on its first tic there. Without this, place 1 would leave him unable to be hurt or to hurt anything in the hallway.
+  4 thinkers.zscript:29 a monster of a game saved there before this loses the same thing.
+ALL FOUR GO IN TOGETHER, or the hallway fight cannot be won.
+The two other cures that were proposed are wrong and are not here: copying the deck and calling Start() on RSQAMB (a script abort with the Mutating Card:
+general.zscript:225 reads game.gen, which is null with no hand generated; and the tiers step twice), and only adding RSQAMB to the early return at
+main.zscript:780 (everybody invulnerable). The test must not go inside GameDisabled() either: WorldLoaded would then return before `global` is set, which
+the "setdaily" event (main.zscript:196) reads with no test.
+What changes for him: his cards do nothing in the hallway fight (no card game runs there), and in the break room he can be hurt, and can hurt, again
+as he can without this pack.
+
+--- a/zscript/corruptioncards/functions.zscript
++++ b/zscript/corruptioncards/functions.zscript
+@@ -146,6 +146,13 @@
+ 		return ev.global.ccversion;
+ 	}
+ 
++	// RSQ: the break rooms (RSQAR00 to RSQAR12) and the random hallway (RSQAMB) of RSQ Arcade Systems are no levels: no cards, no count,
++	// and nobody, monster or player, waits there invulnerable for a hand that is never dealt
++	static bool RSQPlace()
++	{
++		return Level.MapName.Left(5) ~== "RSQAR" || Level.MapName ~== "RSQAMB";
++	}
++
+ 	static bool GameDisabled()
+ 	{
+ 		return (Cvar.GetCvar("ccards_disable", null).GetBool());
+--- a/zscript/corruptioncards/main.zscript
++++ b/zscript/corruptioncards/main.zscript
+@@ -776,8 +776,8 @@
+ 
+ 		global = CCards_Global.Get();	
+ 
+-		// RSQ: the break room of RSQ Arcade Systems (RSQAR00 to RSQAR12) is no level: no cards are dealt in it and it is not counted
+-		if(Level.MapName.Left(5) ~== "RSQAR")
++		// RSQ: the break room of RSQ Arcade Systems (RSQAR00 to RSQAR12) and its random hallway (RSQAMB) are no levels: no cards are dealt there and they are not counted
++		if(CCards_Functions.RSQPlace())
+ 		{
+ 			return;
+ 		}
+@@ -1003,7 +1003,8 @@
+ 	
+ 	Override void WorldThingSpawned(WorldEvent e)
+ 	{
+-		if(!e.Thing || Level.MapName == "TITLEMAP" || CCards_Functions.GameDisabled() || level.ClusterFlags & Level.CLUSTER_HUB)
++		// RSQ: no monster thinker there either: it would freeze the monster and leave it invulnerable until a game starts, and none does
++		if(!e.Thing || CCards_Functions.RSQPlace() || Level.MapName == "TITLEMAP" || CCards_Functions.GameDisabled() || level.ClusterFlags & Level.CLUSTER_HUB)
+ 		{
+ 			return;
+ 		}
+--- a/zscript/corruptioncards/actors/tools.zscript
++++ b/zscript/corruptioncards/actors/tools.zscript
+@@ -545,7 +545,7 @@
+ 	{
+ 		g = CCards_Functions.GetGame();
+ 
+-		if(g && (g.isStarted || CCards_Functions.GameDisabled()))
++		if(g && (g.isStarted || CCards_Functions.GameDisabled() || CCards_Functions.RSQPlace()))	// RSQ: the player's own, given on every map (PlayerEntered)
+ 		{
+ 			Destroy();
+ 			return;
+--- a/zscript/corruptioncards/thinkers.zscript
++++ b/zscript/corruptioncards/thinkers.zscript
+@@ -26,7 +26,7 @@
+ 			game = CCards_Functions.GetGame();
+ 		}
+ 
+-		if(game && game.isStarted)
++		if(game && (game.isStarted || CCards_Functions.RSQPlace()))	// RSQ: a monster of a save made there before this
+ 		{
+ 			Destroy();
+ 			return;

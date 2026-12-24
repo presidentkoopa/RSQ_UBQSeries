@@ -266,8 +266,8 @@ class RSQAS_ArenaFan play
 // ---- THE STANDS: tools/arcade/room_arena.py's rows, on the ring's two southern sides. Every kind, every tier, all of them with money on it.
 class RSQAS_ArenaStands play
 {
-	const ROWS = 10; const ROWR = 342.0; const ROWD = 28.0; const ROWH = 14.0;
-	const SEATED = 80; const HANDFUL = 5; const DARK = 7;                   // DARK: the rows from here up are mostly eyes
+	const ROWS = 20; const ROWR = 542.0; const ROWD = 28.0; const ROWH = 14.0;
+	const SEATED = 120; const HANDFUL = 8; const DARK = 8; const EYES = 130; const EASTMOST = 1536.0;                   // DARK: the rows from here up are mostly eyes
 	Array<RSQAS_ArenaFan> fan;
 	Array<Actor> eye, thrown; Array<double> tx, ty, tz; Array<int> tAge;
 	Actor throat;
@@ -292,6 +292,7 @@ class RSQAS_ArenaStands play
 				{
 					if (w > wide * 0.46 - 12 && w < wide * 0.54 + 12) continue;     // the aisle
 					Vector2 p = Place(half, w / wide, r);
+					if (p.x > EASTMOST) continue;                                   // (the road outside the lounge's window is there)
 					sx.Push(p.x); sy.Push(p.y); row.Push(k);
 				}
 			}
@@ -304,8 +305,9 @@ class RSQAS_ArenaStands play
 		{
 			int k = row[i];
 			double z = ROWH * k;
-			if (k >= DARK && Random[rsqastoy](0, 9) < 6)                         // the last rows: eyes
+			if (k >= DARK && (eye.Size() >= EYES || Random[rsqastoy](0, 9) < 8))                         // the last rows: eyes
 			{
+				if (eye.Size() >= EYES) continue;
 				let e = RSQAS_ArenaLook.Hang("RSQAS_ArenaBit", String.Format("RQBEYE%d", Random[rsqastoy](0, 3)), (sx[i], sy[i] + 3, z + frandom[rsqastoy](34, 44)), frandom[rsqastoy](0.30, 0.42));
 				if (e) eye.Push(e);
 				continue;
@@ -359,7 +361,7 @@ class RSQAS_ArenaStands play
 		let g = RSQAS_ArenaLook.Hang("RSQAS_ToyPic", "RQBCUP", f.seat + (0, 0, 40), 0.36);
 		if (!g) return;
 		thrown.Push(g); tAge.Push(0);
-		Vector2 to = (RSQAS_ArenaToy.MIDX + frandom[rsqastoy](-150, 150), RSQAS_ArenaToy.MIDY + frandom[rsqastoy](-60, 90));
+		Vector2 to = (RSQAS_ArenaToy.MIDX + frandom[rsqastoy](-240, 240), RSQAS_ArenaToy.MIDY + frandom[rsqastoy](-100, 140));
 		tx.Push((to.x - f.seat.x) / 46.0); ty.Push((to.y - f.seat.y) / 46.0); tz.Push(4.6);
 	}
 	void Step(int live, Vector2 deed, Vector3 from)
@@ -430,7 +432,7 @@ class RSQAS_ArenaSoul play
 	static RSQAS_ArenaSoul Make(int n)
 	{
 		let s = new("RSQAS_ArenaSoul");
-		s.no = n; s.pos = (RSQAS_ArenaToy.MIDX + (n ? 120 : -90), RSQAS_ArenaToy.MIDY + (n ? -60 : 110), 70); s.ang = 270; s.fov = 80; s.flank = 1;
+		s.no = n; s.pos = (RSQAS_ArenaToy.MIDX + (n ? 190 : -145), RSQAS_ArenaToy.MIDY + (n ? -95 : 170), 70); s.ang = 270; s.fov = 80; s.flank = 1;
 		s.body = Actor.Spawn("RSQAS_ToyPic", s.pos, NO_REPLACE);
 		s.halo = RSQAS_ArenaLook.Hang("RSQAS_ArenaBit", "RQBHALO", s.pos, 0.8);
 		s.box = RSQAS_ArenaLook.Hang("RSQAS_ToyPic", n ? "RQBCAM2" : "RQBCAM1", s.pos, 0.17);
@@ -481,7 +483,7 @@ class RSQAS_ArenaSoul play
 			if (n < 1) { d = (1, 0); n = 1; }
 			goal = (goal.xy + d / n * (room - n) * 3, goal.z + 30);
 		}
-		for (int i = 0; i < 12 && !RSQAS_ArenaToy.InRing(goal.xy, 285); i++) goal = (mid.xy + (goal.xy - mid.xy) * 0.88, goal.z);         // it stays over the ring
+		for (int i = 0; i < 12 && !RSQAS_ArenaToy.InRing(goal.xy, 465); i++) goal = (mid.xy + (goal.xy - mid.xy) * 0.88, goal.z);         // it stays over the ring
 		goal.z = clamp(goal.z, 0.0, 170.0);
 		vel = vel * 0.90 + (goal - pos) * 0.011;
 		double v = vel.Length();
@@ -522,13 +524,16 @@ class RSQAS_ArenaSoul play
 }
 
 // ---- THE SCREENS: what the two souls see, over the bottles (owner 01:46, of the ones in the ring: "it's not like these fighters are watching themselves?"): for those
-// on the stools, who have their backs to the fight. Camera 1 on the left, 2 on the right.
+// who are not at the glass. Owner 2026-12-24 07:02: "the tvs cannot be seen behind the bar lights, they should be more spread out so people not in the room can watch the fight":
+// camera 1 in the lounge, on the wall to the bar, camera 2 in the bowling room, over the lounge end (his plan; tools/arcade/room_lounge.py makes the holes they are in).
 // A camera's picture costs the engine the ring drawn once more, so: only while there is a fight, only on a screen he can see (RSQACM1 and 2, ANIMDEFS.txt; the engine
 // draws one only when a wall that wears it is drawn), none with rsqas_screens off. Then, and between fights, a screen is static, and on it what we draw ourselves:
 // the two and their health, or the last one that went down, frame by frame.
 class RSQAS_ArenaScreens play
 {
-	const X0 = 520.0; const EVERY = 104.0; const WIDE = 96.0; const HIGH = 56.0; const TOPZ = 180.0; const WALLY = 248.0;       // (tools/arcade/mkroom.py)
+	const WIDE = 96.0; const HIGH = 56.0; const TOPZ = 136.0;       // (tools/arcade/room_lounge.py SCREENS)
+	// a screen's middle on its wall, and the way it looks
+	static Vector2, double Hung(int k) { if (k) return (760, 540), 270; return (1136, 310), 0; }
 	int wall[2];                        // the lines they hang on
 	RSQAS_ArenaSheet sheet[2];
 	Actor frame[2], tally[2], bar[4];
@@ -554,14 +559,15 @@ class RSQAS_ArenaScreens play
 		for (int i = 0; i < 4; i++) noise[i] = RSQAS_ArenaLook.Art(String.Format("RQBSTA%d", i));
 		for (int k = 0; k < 2; k++)
 		{
-			double x = X0 + EVERY * k;
-			wall[k] = Find(x, WALLY + 2, x + WIDE, WALLY + 2);
+			Vector2 at; double f; [at, f] = Hung(k);
+			Vector2 back = at - (cos(f), sin(f)) * 2, half = (abs(sin(f)), abs(cos(f))) * (WIDE * 0.5);
+			wall[k] = Find(back.x - half.x, back.y - half.y, back.x + half.x, back.y + half.y);
 			if (wall[k] >= 0)
 			{
 				Line l = level.Lines[wall[k]];
 				l.sidedef[0].SetTextureXScale(Side.mid, 256 / WIDE); l.sidedef[0].SetTextureYScale(Side.mid, 144 / HIGH);
 			}
-			sheet[k] = RSQAS_ArenaSheet.Hang((x + WIDE * 0.5, WALLY, 0), WIDE, 256, TOPZ, 270);
+			sheet[k] = RSQAS_ArenaSheet.Hang((at, 0), WIDE, 256, TOPZ, f);
 			frame[k] = sheet[k].Pic(k ? "RQBFRM2" : "RQBFRM1", -12, -12, 0.8, 280, 168);
 			if (frame[k]) frame[k].A_SetRenderStyle(1.0, STYLE_Translucent);
 			tally[k] = sheet[k].Pic("RQBDOT", 6, 8, 1.1, 16, 16);
@@ -579,8 +585,11 @@ class RSQAS_ArenaScreens play
 	bool Sees(RSQAS_ArenaToy t, int k)              // he is in the bar room and it is before him
 	{
 		Vector3 e = t.who.pos;
-		for (int i = 0; i < 2; i++) if (abs(Actor.DeltaAngle(t.who.angle, atan2(WALLY - e.y, X0 + EVERY * k + WIDE * i - e.x))) < 74) return true;
-		return false;
+		Vector2 at; double f; [at, f] = Hung(k);
+		Vector2 d = at - e.xy;
+		if ((-d.x) * cos(f) + (-d.y) * sin(f) < 8 || d.Length() > 620) return false;                 // (behind it, or too far off to tell)
+		if (d.Length() > 90 && abs(Actor.DeltaAngle(t.who.angle, atan2(d.y, d.x))) > 74) return false;
+		return k ? e.y > 262 : e.x > 1100;
 	}
 	void Wear(int k, TextureID x)
 	{
@@ -652,9 +661,9 @@ class RSQAS_ArenaNeon play
 	void Lay()
 	{
 		double x = RSQAS_ArenaToy.MIDX, y = RSQAS_ArenaToy.MIDY;
-		ring = RSQAS_ArenaLook.Hang("RSQAS_ArenaFlat", "RQBRING", (x, y, 218), 0.66);
-		star = RSQAS_ArenaLook.Hang("RSQAS_ArenaFlat", "RQBSTAR", (x, y, 226), 0.60);
-		mark = RSQAS_ArenaLook.Hang("RSQAS_ArenaFlat", "RQBMARK", (x, y, RSQAS_ArenaToy.PITZ + 0.5), 0.52);
+		ring = RSQAS_ArenaLook.Hang("RSQAS_ArenaFlat", "RQBRING", (x, y, 250), 1.05);
+		star = RSQAS_ArenaLook.Hang("RSQAS_ArenaFlat", "RQBSTAR", (x, y, 260), 0.96);
+		mark = RSQAS_ArenaLook.Hang("RSQAS_ArenaFlat", "RQBMARK", (x, y, RSQAS_ArenaToy.PITZ + 0.5), 0.83);
 		for (int i = 0; i < 13; i++) orb[i] = RSQAS_ArenaLook.Hang("RSQAS_ArenaBit", String.Format("RQBORB%02d", i), (x, y, 200), i == 5 ? 0.12 : 0.34);
 		for (int s = 0; s < 2; s++)                 // 384 by 300 dots, half a unit each; its opening is the gate's
 		{
@@ -674,7 +683,7 @@ class RSQAS_ArenaNeon play
 		{
 			if (!orb[i]) continue;
 			double g = level.maptime * 0.6 + i * 360.0 / 13;
-			orb[i].SetOrigin((RSQAS_ArenaToy.MIDX + cos(g) * 166, RSQAS_ArenaToy.MIDY + sin(g) * 134, 200 + 8 * sin(g * 3)), true);
+			orb[i].SetOrigin((RSQAS_ArenaToy.MIDX + cos(g) * 265, RSQAS_ArenaToy.MIDY + sin(g) * 205, 230 + 8 * sin(g * 3)), true);
 		}
 	}
 	void Wipe() { if (ring) ring.Destroy(); if (star) star.Destroy(); if (mark) mark.Destroy(); for (int s = 0; s < 2; s++) if (arch[s]) arch[s].Destroy(); for (int i = 0; i < 13; i++) if (orb[i]) orb[i].Destroy(); }
@@ -683,9 +692,9 @@ class RSQAS_ArenaNeon play
 class RSQAS_ArenaToy : RSQAS_Toy
 {
 	// (tools/arcade/room_arena.py: the window's middle, the ring's radius from there, its floor; and the place in it where they face off)
-	const CX = 792.0; const CY = 20.0; const RINGR = 336.0; const PITZ = -40.0; const GATEDEEP = 30.0;
-	const MIDX = 792.0; const MIDY = -130.0;
-	const BOARDX = 806.0; const BOARDY = 247.0; const WIDE = 112.0; const BOARDTOP = 118.0;         // the board, on the bar's north wall: 112 wide, and his 4 by 3
+	const CX = 996.0; const CY = 20.0; const RINGR = 536.0; const PITZ = -40.0; const GATEDEEP = 30.0;
+	const MIDX = 996.0; const MIDY = -215.0;
+	const BOARDX = 522.0; const BOARDY = 37.0; const WIDE = 112.0; const BOARDTOP = 118.0;         // the board, on the bar's south wall, west of the window (his plan, 2026-12-24): 112 wide, and his 4 by 3
 	const REDX = 608.0; const BLUEX = 632.0; const COASTY = 162.0; const COASTZ = 31.3; const HISY = 180.0;       // the coasters; HISY: the bartender's side of the counter
 
 	const OPEN = 35 * 15; const SOON = 35 * 4; const LONGEST = 35 * 75; const REST = 35 * 8; const READOUT = 35 * 5;
@@ -695,8 +704,8 @@ class RSQAS_ArenaToy : RSQAS_Toy
 	const TOOLONG = 45.0;                           // nor one that would take this many seconds
 	const TOPTIER = 11;                             // Black and White are bosses: they call help, and there is none in there
 	const FAMS = 11;
-	const HOTFROM = 35 * 40; const HOTWIDE = 215.0; const HOTLEAST = 66.0;         // the ring of fire: when it lights, how wide, and how far in it comes
-	const WALKS = 3.4;                              // units a tic, out of the gate
+	const HOTFROM = 35 * 40; const HOTWIDE = 343.0; const HOTLEAST = 90.0;         // the ring of fire: when it lights, how wide, and how far in it comes
+	const WALKS = 5.2;                              // units a tic, out of the gate
 
 	enum EPhase { OVER, SETUP, BETS, WALK, FIGHT }
 	int phase, clock, sub, tries;
@@ -1268,7 +1277,7 @@ class RSQAS_ArenaToy : RSQAS_Toy
 			if (hot) hot.alpha = 0;
 			Bell();
 		}
-		double across = max(HOTLEAST, HOTWIDE - (t - HOTFROM) * 0.22);
+		double across = max(HOTLEAST, HOTWIDE - (t - HOTFROM) * 0.36);
 		if (hot) { hot.scale = (across / 214, across / 214); hot.alpha = min(0.95, hot.alpha + 0.03); hot.angle += 0.8; }
 		if (t % 18) return;
 		for (int s = 0; s < 2; s++)
@@ -1328,7 +1337,7 @@ class RSQAS_ArenaToy : RSQAS_Toy
 	String told;
 
 	// ---- NOTHING STAYS
-	static bool Inside(Vector3 p) { return p.y < CY && p.z < 290 && InRing(p.xy, RINGR + 36); }          // the ring and its gates
+	static bool Inside(Vector3 p) { return p.y < CY && p.z < 420 && InRing(p.xy, RINGR + 36); }          // the ring and its gates
 	// something new in there (RSQAS_ArenaGuard): what a fighter calls in or drops goes at once, off the map's count
 	void Newborn(Actor a)
 	{
@@ -1375,7 +1384,7 @@ class RSQAS_ArenaToy : RSQAS_Toy
 	override void Lay()
 	{
 		// (the first thing laid is where the sounds come from)
-		sheet = RSQAS_ArenaSheet.Hang((BOARDX, BOARDY, 0), WIDE, 640, BOARDTOP, 270);
+		sheet = RSQAS_ArenaSheet.Hang((BOARDX, BOARDY, 0), WIDE, 640, BOARDTOP, 90);
 		let g = sheet.Pic("RQBOARD", 0, 0, 0.3, 640, 480); if (g) all.Push(g);
 		g = sheet.Pic("RQBVS", 316 - 65.5, 170, 1.8, 131, 66); if (g) all.Push(g);
 		for (int s = 0; s < 2; s++)
@@ -1394,7 +1403,7 @@ class RSQAS_ArenaToy : RSQAS_Toy
 		stake[0] = stake[1] = staked = 0; sweep = owed = tend = 0;
 		Stakes();
 	}
-	bool AtBar() { return who && who.pos.x > 446 && who.pos.x < 1140 && who.pos.y > 34 && who.pos.y < 252; }
+	bool AtBar() { return who && who.pos.x > 446 && (who.pos.y > 34 && who.pos.y < 252 || who.pos.x > 638 && who.pos.y > 34 && who.pos.y < 562); }          // (the bar, the lounge and the bowling room: each has a glass or a screen)
 
 	override void Step(RSQAS_ToyHands h)
 	{
@@ -1409,7 +1418,7 @@ class RSQAS_ArenaToy : RSQAS_Toy
 		}
 		if (level.maptime % 12 == 0) Purse();
 		Counter(h);
-		bool atIt = AtBar();                        // he is with it anywhere in the bar room
+		bool atIt = AtBar();                        // he is with it anywhere in the three rooms
 		if (atIt)
 		{
 			int live = Live();

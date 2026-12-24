@@ -1,0 +1,94 @@
+diff --git a/ArcadeSystems/zscript/rsqas/gadgetmachine.zs b/ArcadeSystems/zscript/rsqas/gadgetmachine.zs
+index 5eadd3460..6f8487784 100644
+--- a/ArcadeSystems/zscript/rsqas/gadgetmachine.zs
++++ b/ArcadeSystems/zscript/rsqas/gadgetmachine.zs
+@@ -90,6 +90,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
+ 		let g = Put(c, where, WAY[i]);
+ 		if (!g) return null;
+ 		g.bSpecial = false; g.bNoGravity = true; g.bSolid = false; g.vel = (0, 0, 0);
++		g.bNoInteraction = true;                                // GOLD-1 (code read 2026-12-24): no hand of RSQ Distance Grab's takes it off the shelf or out of the hatch
+ 		g.scale *= SMALL[i];
+ 		return g;
+ 	}
+@@ -144,7 +145,14 @@ class RSQAS_GadgetToy : RSQAS_Toy
+ 		shown = "?";
+ 		return true;
+ 	}
+-	void PayBack(RSQAS_Vended v, PlayerPawn mo) { let b = Of("RS_ScoreService"); if (b) b.GetInt("gold.add", "gadgets", COST[v.slot], 0, mo); }        // (his gold)
++	// GOLD-3 (code read 2026-12-24): his gold, exactly what he paid. RSQ Score adds Rank's part to all gold that comes in, so what is over goes back (as arena.zs Give)
++	void PayBack(RSQAS_Vended v, PlayerPawn mo)
++	{
++		let b = Of("RS_ScoreService");
++		if (!b) return;
++		int n = COST[v.slot], had = b.GetInt("gold", "", 0, 0, mo), now = b.GetInt("gold.add", "gadgets", n, 0, mo);
++		if (had >= 0 && now > had + n) b.GetInt("gold.spend", "gadgets", now - had - n, 0, mo);
++	}
+ 	// the room is being left: what lies in the hatch is his, and what his pockets will not hold is paid back
+ 	static void Leaving()
+ 	{
+diff --git a/ArcadeSystems/zscript/rsqas/gunkiosk.zs b/ArcadeSystems/zscript/rsqas/gunkiosk.zs
+index 3345e05f8..e5911346c 100644
+--- a/ArcadeSystems/zscript/rsqas/gunkiosk.zs
++++ b/ArcadeSystems/zscript/rsqas/gunkiosk.zs
+@@ -84,6 +84,7 @@ class RSQAS_GunKioskToy : RSQAS_Toy
+ 		let g = Actor.Spawn(c, page.At(Mid(s), GUNZ, 4.6), NO_REPLACE);
+ 		if (!g) return;
+ 		g.bSpecial = false; g.bNoGravity = true; g.bDropped = false; g.bSolid = false; g.vel = (0, 0, 0);
++		g.bNoInteraction = true;                                // GOLD-1 (code read 2026-12-24): on show only; no hand of RSQ Distance Grab's takes it
+ 		TextureID x = RSQAS_Toy.ItemPic(w.GetClassName());
+ 		if (x.IsValid())
+ 		{
+diff --git a/ArcadeSystems/zscript/rsqas/toys.zs b/ArcadeSystems/zscript/rsqas/toys.zs
+index 791811a0c..46fc36bd5 100644
+--- a/ArcadeSystems/zscript/rsqas/toys.zs
++++ b/ArcadeSystems/zscript/rsqas/toys.zs
+@@ -475,7 +475,7 @@ class RSQAS_BenchToy : RSQAS_Toy
+ 		class<Actor> gc = gn;
+ 		if (!gc) return;
+ 		gun = Actor.Spawn(gc, (BNX, BNY + 3, GUNZ), NO_REPLACE);
+-		if (gun) { gun.bSpecial = false; gun.bNoGravity = true; gun.bDropped = false; gun.vel = (0, 0, 0); }
++		if (gun) { gun.bSpecial = false; gun.bNoGravity = true; gun.bDropped = false; gun.vel = (0, 0, 0); gun.bNoInteraction = true; }          // GOLD-1 (code read 2026-12-24): the bench's own hand moves it; no hand of RSQ Distance Grab's takes it
+ 		Tell();
+ 	}
+ 	static Service Ask(String nm) { let it = ServiceIterator.Find(nm); return it ? it.Next() : null; }
+diff --git a/GunBonsaiOffhandVR/ca.ancilla.bonsai/upgrades/ElementalSynthesis.zsc b/GunBonsaiOffhandVR/ca.ancilla.bonsai/upgrades/ElementalSynthesis.zsc
+index a5942101d..fae2360a9 100644
+--- a/GunBonsaiOffhandVR/ca.ancilla.bonsai/upgrades/ElementalSynthesis.zsc
++++ b/GunBonsaiOffhandVR/ca.ancilla.bonsai/upgrades/ElementalSynthesis.zsc
+@@ -1,3 +1,10 @@
++// RSQ PATCH -- replaces the stock 0.10.6 file (made from Gun Bonsai 0.10.6's ElementalSynthesis.zs with ToxicFrog's zspp,
++// tools/zspp.py, then patched; MIT, COPYING.md). GOLD-X1 (code read 2026-12-24): a hit with Elemental Beam, Blast or Wave
++// read elements 0 and 1 whether or not the gun had two, and the script aborted (array index out of range). It learned
++// them once, from the main hand's gun whichever gun fired. Now:
++//   - the elements are those of the gun this hit is credited to (the off hand's too), and are looked for again on each
++//     hit for as long as fewer than two were found;
++//   - GetColour answers black, the table's own "no element", where there is none.
+ // Elemental synthesis abilities, available only to players who have mastered two
+ // elements on one weapon.
+ //
+@@ -18,9 +25,14 @@ class TFLV_Upgrade_ElementalSynthesis : TFLV_Upgrade_ElementalUpgrade {
+   }
+ 
+   override void OnDamageDealt(Actor pawn, Actor shot, Actor target, int damage) {
+-    if (elements.size() > 0) return;
+-
+-    let info = TFLV_PerPlayerStats.GetStatsFor(pawn).GetInfoForCurrentWeapon();
++    // RSQ PATCH (GOLD-X1): was "size() > 0", and the info of the main hand's gun with no null check.
++    if (elements.size() > 1) return;
++    elements.clear();
++
++    let stats = TFLV_PerPlayerStats.GetStatsFor(pawn);
++    if (!stats) return;
++    let info = stats.creditingInfo ? stats.creditingInfo : stats.GetInfoForCurrentWeapon();
++    if (!info) return;
+     for (TFLV_Upgrade_UpgradeElement elem = TFLV_Upgrade_ELEM_NULL+1; elem < TFLV_Upgrade_ELEM_LAST; ++elem) {
+       let levels = CountElementLevels(info.upgrades, elem);
+       if (levels == 0) continue;
+@@ -31,6 +43,7 @@ class TFLV_Upgrade_ElementalSynthesis : TFLV_Upgrade_ElementalUpgrade {
+ 
+   Color GetColour(uint i) {
+     static const string colours[] = { "black", "orange", "purple", "green", "cyan" };
++    if (i >= elements.size()) return colours[0]; // RSQ PATCH (GOLD-X1): fewer than two elements on this gun
+     return colours[elements[i]];
+   }
+ 

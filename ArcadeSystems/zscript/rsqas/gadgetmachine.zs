@@ -23,7 +23,7 @@ class RSQAS_Vended play              // one that was bought, on its way or lying
 
 class RSQAS_GadgetToy : RSQAS_Toy
 {
-	const VMX = 188.0; const VMY = -242.0;                     // its middle, on the floor; it looks north
+	const VMX = 162.0; const VMY = -242.0;                     // its middle, on the floor; it looks north
 	const HALFW = 24.0; const FRONT = 12.0; const TALLZ = 68.0;
 	const WINX = 20.0; const WINZ0 = 24.5; const WINZ1 = 60.0;
 	const HATZ = 9.6; const HATY = 7.0; const HATHALF = 13.0;
@@ -90,6 +90,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		let g = Put(c, where, WAY[i]);
 		if (!g) return null;
 		g.bSpecial = false; g.bNoGravity = true; g.bSolid = false; g.vel = (0, 0, 0);
+		g.bNoInteraction = true;                                // GOLD-1 (code read 2026-12-24): no hand of RSQ Distance Grab's takes it off the shelf or out of the hatch
 		g.scale *= SMALL[i];
 		return g;
 	}
@@ -144,7 +145,14 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		shown = "?";
 		return true;
 	}
-	void PayBack(RSQAS_Vended v, PlayerPawn mo) { let b = Of("RS_ScoreService"); if (b) b.GetInt("gold.add", "gadgets", COST[v.slot], 0, mo); }        // (his gold)
+	// GOLD-3 (code read 2026-12-24): his gold, exactly what he paid. RSQ Score adds Rank's part to all gold that comes in, so what is over goes back (as arena.zs Give)
+	void PayBack(RSQAS_Vended v, PlayerPawn mo)
+	{
+		let b = Of("RS_ScoreService");
+		if (!b) return;
+		int n = COST[v.slot], had = b.GetInt("gold", "", 0, 0, mo), now = b.GetInt("gold.add", "gadgets", n, 0, mo);
+		if (had >= 0 && now > had + n) b.GetInt("gold.spend", "gadgets", now - had - n, 0, mo);
+	}
 	// the room is being left: what lies in the hatch is his, and what his pockets will not hold is paid back
 	static void Leaving()
 	{

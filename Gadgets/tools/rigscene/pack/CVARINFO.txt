@@ -1,0 +1,6 @@
+user string qzt_rhand = "";       // the rig's test-driver hook (tools/rig/engine/glue/qz_linux_glue.cpp)
+user string qzt_lhand = "";
+user float  qzt_rtrigger = -1;
+user float  qzt_rgrip = -1;
+user float  qzt_ltrigger = -1;
+user float  qzt_lgrip = -1;

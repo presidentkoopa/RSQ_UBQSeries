@@ -1,0 +1,6 @@
+# fixtitle: report (2026-12-24, finished on Opus)
+Three commits on 83f9e04f8. Built, no name clash, load exit 0. No map and no menu was run.
+- **CROSS-2, TABLE-3, TABLE-4, TABLE-X1: FIXED** (toys.zs Pulse/Steady/Now/Read; handboard.zs and memcard.zs Feel). After a menu, a load, a snap turn or the engine's stand-in hands, a hand has no speed for two or three tics. What a hand moves along his own way because PC hangs it on a lagging eye is taken off (a quarter of his step at most). Offline model `swing.py`: a still hand reads 0.00 walking, running, turning, closing a menu (before: up to 12.7; a slap is 1.25 to 1.5, a punch 2.1). A swing standing still or sideways keeps its full speed. **Cost: a swing straight ahead while running loses about 1; a soft slap (1.6) at a run no longer counts.**
+- **SCREENS-1: FIXED** (mainmenu.zs OnUIEvent): a key press never reaches the list menu's hotkey search.
+- **SCREENS-X1, SCREENS-8: FIXED** (mainmenu.zs MakeEpisodes/FindEpisode, title.zs, pass.zs): the engine's episode list is made once before the menu goes up; the option-menu form (ten episodes or more) is read too. Needs one look: a cold start with RSQ Controls loaded must show TRAINING ROOM, and nothing may flash.
+- Not done: TABLE-X2 (cue ball after a menu), pool.zs, was not in the brief.

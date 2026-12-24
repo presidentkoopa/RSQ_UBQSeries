@@ -711,7 +711,7 @@ class RSQAS_NutToy : RSQAS_Toy
 class RSQAS_PinkyToy : RSQAS_Toy
 {
 	const TALL = 45.0;
-	const BEDX = 1104.0; const BEDY = 194.0; const BEDA = 205.0;          // at the foot of the couch, its nose to the bar
+	const BEDX = 1104.0; const BEDY = 174.0; const BEDA = 205.0;          // at the foot of the couch, its nose to the bar
 	const RX0 = 992.0; const RX1 = 1326.0; const RY0 = 130.0; const RY1 = 206.0;         // the carpet it walks on: nothing stands there
 	const SMELLS = 170.0;
 	enum EPinky { D_SLEEP, D_SNIFF, D_UP, D_GO, D_EAT, D_LAP, D_LICK, D_BACK, D_ROUND, D_DOWN }

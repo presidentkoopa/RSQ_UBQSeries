@@ -80,6 +80,9 @@ def band(m, path, a, b, g0, g1, **k):
     m.P(p + q[::-1], run={**u, **v}, **k)
 
 
+SCREENS = 80, 136           # the two TVs' foot and head: arena.zs Hung, TOPZ, HIGH
+
+
 def dress(m, path, spans, light, tag, tube=True):
     """spans: (from, to, what): wall, bare (no tube), post, window"""
     k = dict(tag=tag, light=light)
@@ -89,6 +92,8 @@ def dress(m, path, spans, light, tag, tube=True):
             band(m, path, a, b, 0, STEP, floor=COVE, ceil=COVE, ftex=TRIM, ctex=TRIM, side=POST, post=True, **lit)
         elif what == 'window':
             band(m, path, a, b, 0, RAIL, floor=WINDOW[3], ceil=WINDOW[4], ftex=TRIM, ctex=TRIM, wall=TRIM, side=UP, sidetop=TRIM, **k)
+        elif what == 'glass':                           # over the ring (room_arena.py WINDOWS)
+            band(m, path, a, b, 0, RAIL, floor=16, ceil=140, ftex=TRIM, ctex=TRIM, wall=TRIM, side=UP, sidetop=LIP, **k)
         else:
             band(m, path, a, b, 0, RAIL, floor=34, ceil=CORNICE, ftex=TRIM, ctex=TRIM, wall=UP, side=UP, sidetop=LIP, pegtop=True, **k)
             if what == 'wall' and tube:
@@ -111,11 +116,12 @@ def lounge(m):
     # the south wall, the round corner by the jukebox, the window's wall, the big corner, the north wall as far as the ski ball
     east = Wall((1136, 36, 'open'), (1146, 36, 's0'), (1236, 36, 's1'), (1246, 36, 's2'), (1364, 36, 's3'), (1374, 36, 's4'), (1560, 36, 'se', 90, 90), (1560, 129, 'e0'), (1560, 139, 'e1'),
                 (1560, 140, 'w0'), (1560, 250, 'mid'), (1560, 360, 'w1'), (1560, 361, 'e2'), (1560, 371, 'e3'), (1560, 430, 'ne', 110, 56), (1444, 430, 'n0'), (1434, 430, 'n1'), (1420, 430, 'f0'), (1352, 430, 'f1'), (1344, 430, 'ski'))
-    dress(m, east, (('open', 's0', 'post'), ('s0', 's1', 'wall'), ('s1', 's2', 'post'), ('s2', 's3', 'wall'), ('s3', 's4', 'post'), ('s4', 'e0', 'wall'), ('e0', 'e1', 'post'), ('e1', 'w0', 'bare'),
+    dress(m, east, (('open', 's0', 'post'), ('s0', 's1', 'glass'), ('s1', 's2', 'post'), ('s2', 's3', 'glass'), ('s3', 's4', 'post'), ('s4', 'se0', 'glass'), ('se0', 'e0', 'wall'), ('e0', 'e1', 'post'), ('e1', 'w0', 'bare'),
                     ('w0', 'w1', 'window'), ('w1', 'e2', 'bare'), ('e2', 'e3', 'post'), ('e3', 'n0', 'wall'), ('n0', 'n1', 'post'), ('n1', 'f0', 'wall'), ('f0', 'f1', 'bare'), ('f1', 'ski', 'post')), lit, LOUNGE)
     # west of the ski ball: the small corner, and down to the bar room's own corner
-    west = Wall((1176, 430, 'ski'), (1136, 430, 'nw', 34, 34), (1136, 340, 'a'), (1136, 330, 'b'), (1136, 260, 'c'), (1136, 248, 'bar'))
-    dress(m, west, (('ski', 'a', 'wall'), ('a', 'b', 'post'), ('b', 'c', 'wall'), ('c', 'bar', 'post')), lit, LOUNGE)
+    west = Wall((1176, 430, 'ski'), (1136, 430, 'nw', 34, 34), (1136, 372, 'a'), (1136, 362, 'b'), (1136, 260, 'c'), (1136, 248, 'bar'))
+    dress(m, west, (('ski', 'a', 'wall'), ('a', 'b', 'post'), ('b', 'c', 'bare'), ('c', 'bar', 'post')), lit, LOUNGE)
+    screen(m, 1134, 262, 1136, 358, LOUNGE)
     # the floor between them, in two halves round the kerb
     e, w = east.at(EDGE), west.at(EDGE)
     im, ic = east.name['mid'], west.name['c']
@@ -138,6 +144,11 @@ def lounge(m):
     m.light(1260, 470, 100, 0xFF3C96, 130)
     m.light(1520, 96, 50, 0xFF9040, 80)
     m.light(1160, 330, 60, 0x8060FF, 120)
+
+
+def screen(m, x0, y0, x1, y1, tag=0):
+    """what a camera over the ring sees (arena.zs hangs the picture in it)"""
+    m.R(x0, y0, x1, y1, floor=SCREENS[0], ceil=SCREENS[1], ftex=BLACK, ctex=BLACK, wall=BLACK, side=UP, sidetop=UP, light=255, tag=tag)
 
 
 def window(m):
@@ -181,8 +192,9 @@ def bowling(m):
     m.tint = None
     lit = 160
     core = dict(ceil=HIGH, ftex=CARPET, ctex=BLACK, wall=BLACK, side=TRIM, sidetop=BLACK, light=lit)
-    west = Wall((846, 540, 'lane'), (836, 540, 'a'), (640, 540, 'nw', 70, 70), (640, 405, 'b'), (640, 395, 'c'), (640, 264, 'sw', 70, 70), (800, 264, 'd'), (810, 264, 'e'), (975, 264, 'f'), (985, 264, 'door'))
-    dress(m, west, (('lane', 'a', 'post'), ('a', 'b', 'wall'), ('b', 'c', 'post'), ('c', 'd', 'wall'), ('d', 'e', 'post'), ('e', 'f', 'wall'), ('f', 'door', 'post')), lit, 0)
+    west = Wall((846, 540, 'lane'), (836, 540, 'a'), (814, 540, 't0'), (711, 540, 't1'), (640, 540, 'nw', 70, 70), (640, 405, 'b'), (640, 395, 'c'), (640, 264, 'sw', 70, 70), (800, 264, 'd'), (810, 264, 'e'), (975, 264, 'f'), (985, 264, 'door'))
+    dress(m, west, (('lane', 'a', 'post'), ('a', 't0', 'wall'), ('t0', 't1', 'bare'), ('t1', 'b', 'wall'), ('b', 'c', 'post'), ('c', 'd', 'wall'), ('d', 'e', 'post'), ('e', 'f', 'wall'), ('f', 'door', 'post')), lit, 0)
+    screen(m, 712, 540, 808, 542)
     east = Wall((1060, 264, 'door'), (1066, 264, 'a'), (1112, 264, 'se', 46, 46), (1112, 318, 'f0'), (1112, 382, 'f1'), (1112, 460, 'b'), (1112, 470, 'lane'))
     dress(m, east, (('door', 'a', 'post'), ('a', 'f0', 'wall'), ('f0', 'f1', 'bare'), ('f1', 'b', 'wall'), ('b', 'lane', 'post')), lit, 0)
     m.P(west.at(EDGE) + [(985, 264), (1060, 264)] + east.at(EDGE) + [(846, 470)], **core)

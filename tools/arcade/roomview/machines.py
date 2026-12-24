@@ -9,11 +9,11 @@ for f in sorted(glob.glob(A + 'MODELDEF.*')):
     for m in re.finditer(r'(?ms)^Model\s+(\w+)\s*\{(.*?)^\}', open(f).read()):
         b = m[2]; g = re.search(r'Model\s+0\s+"([^"]+)"', b); s = re.search(r'(?:Skin|SurfaceSkin)\s+0\s+(?:0\s+)?"([^"]+)"', b); p = re.search(r'Path\s+"models/rsqas/?([^"]*)"', b); k = re.search(r'(?m)^\s*Scale\s+([\d.]+)', b)
         if g and s: d = (p[1] + '/') if p and p[1] else ''; BL.setdefault(m[1], (d + g[1], d + s[1], float(k[1]) if k else 1.))
-P = [('RSQAS_PropVendor', 188, -242, 0, 0), ('RSQAS_PropVendorSign', 188, -242, 0, 0), ('RSQAS_PropGunKiosk', 447.6, -106, 0, 90), ('RSQAS_PropSwitch', 447.6, 190, 0, 90), ('RSQAS_PropThrow', 445, 190, 42, 180), ('RSQAS_PropPoker', 471, 138, 0, 0),
+P = [('RSQAS_PropVendor', 162, -242, 0, 0), ('RSQAS_PropVendorSign', 162, -242, 0, 0), ('RSQAS_PropGunKiosk', 447.6, -106, 0, 90), ('RSQAS_PropSwitch', -447.6, 204, 0, 270), ('RSQAS_PropThrow', -445, 204, 42, 0), ('RSQAS_StonePic', 402, 204, 0, 225, 1.35), ('RSQAS_StoneVein', 402, 204, 0, 225, 1.354), ('RSQAS_PropPoker', 472, 166, 0, 0),
      ('RSQAS_PropCrane', -424, 150, 0, 0), ('RSQAS_PropHockey', -380, -125, 0, 0), ('RSQAS_PropBench', 330, -240, 0, 0), ('RSQAS_PropCab', -152, -242, 0, 0), ('RSQAS_PropPoolLamp', 880, 152, 0, 0), ('RSQAS_PropCueRack', 880, 246, 0, 180),
      ('RSQAS_BowlHouse', 978, 774, 0, 0), ('RSQAS_BowlReturn', 978, 449, 0, 0), ('RSQAS_LaneArtLeft', 846, 745, 51.7, 0), ('RSQAS_LaneArtRight', 1112, 745, 51.7, 0), ('RSQAS_LaneArtOver', 978, 1020.6, 33.3, 0)]
-for i in range(8): P.append(('RSQAS_PropCoil', 188 + 14.4 - (i % 4) * 9.6, -242, (48.5 if i < 4 else 36.5) + 1.6, 90))
-for i in range(13): P.append(('RSQAS_PropTierLamp', 446.65, 205, 14 + 5 * i, 90))
+for i in range(8): P.append(('RSQAS_PropCoil', 162 + 14.4 - (i % 4) * 9.6, -242, (48.5 if i < 4 else 36.5) + 1.6, 90))
+for i in range(13): P.append(('RSQAS_PropTierLamp', -446.65, 189, 14 + 5 * i, 270))
 for n, x in enumerate((884, 936, 1020, 1072)):
     P += [(c, x, 774, 0, 0) for c in ('RSQAS_BowlBed', 'RSQAS_BowlPit')] + [('RSQAS_BowlTubes', x, 774, 0, 0, 1, ('ltube_vio.jpg', 'ltube_cya.jpg', 'ltube_pnk.jpg', 'ltube_amb.jpg')[n])] + [('RSQAS_BowlBoard', x, 634, 80 / 1.2, 0), ('RSQAS_BowlSetter', x, 1030, 40, 0)]
     P += [('RSQAS_BowlPin', x + dx * 6 * 1.0, 1030 + r * 5.2 * 2, 2, 0) for r in range(4) for dx in [k - r / 2 for k in range(r + 1)] if not (n == 2 and (r, dx) in ((2, -1), (3, .5)))]

@@ -1,5 +1,4 @@
 // THE BEACON'S MARINE (zscript/rsqga/companion.zs)
 server int  rsqga_comp_body   = 0;      // who comes: 0 the marine you are not (RSQ Avatar's Marine), 1 the Slayer, 2 Doomguy
 server bool rsqga_comp_credit = true;   // his kills are yours: score, gold, bestiary
-server int  rsqga_comp_kills  = 15;     // when he has died: this many monsters dead, or a new map, and the beacon calls again
 user   bool rsqga_comp_hands  = true;   // your bare hands tell him what to do: a fist up, an arm out, a hand on his shoulder

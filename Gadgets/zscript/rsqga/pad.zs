@@ -6,11 +6,15 @@
 //           height asked for, src/playsim/p_teleport.cpp:115-120; only "on the floor" is worked out for him).
 //   A DOOR  two pads out, both at rest: a player, a monster or a missile that comes onto one comes out of the other (Door). Whoever has just arrived on
 //           a pad is let be until he has stepped off it (came), or he would go back and forth for ever.
+// 2026-12-24, THE REBUILD (owner: "one-use item"; a pad is gone "After one jump"): the pad a PLAYER arrives on is used up, by the trigger or through
+//           the door. What is not a player wears a door out: after CARRIES of them both pads burn away (the number is Claude's).
 //   MISSILES are in no block of the map (Projectile is +NOBLOCKMAP), so a search of the blocks never finds one. But a missile asks every SOLID thing
 //           in its way whether it may pass (src/playsim/p_map.cpp:1511-1514): RSQGA_PadCatch stands over the pad to be asked, always answers
 //           "pass", and tells the pad who asked (Seen). It is not SHOOTABLE, so no bullet and no blast ever meets it.
 class RSQGA_PadOut : RSQGA_Out
 {
+	const CARRIES = 8;					// monsters, missiles and gadgets a door passes
+	int carried;
 	const COLUMN = 56.0;				// what is this far over a pad is on it
 	bool shut;
 	RSQGA_PadOut twin;				// the other pad of the same teleporter (weapon.zs Pair)
@@ -24,6 +28,17 @@ class RSQGA_PadOut : RSQGA_Out
 		BounceType "Doom"; BounceFactor 0.3; WallBounceFactor 0.3; BounceSound "rsqga/clank";
 	}
 	override class<RSQGA_Tool> Tool() { return "RSQGA_Teleporter"; }
+	override String Skins() { return "P--"; }
+	override bool Green() { return true; }
+	bool Paired() { return !spent && !flying && twin && !twin.bDestroyed && !twin.spent && !twin.flying; }
+	void UsedUp()
+	{
+		RSQGA_FakeLights.Remove(self, 'rsqgapad');
+		if (catch_) catch_.Destroy();
+		// jumped to in the air: he falls past it, so it does not hang there burning. It goes out in sparks
+		if (flying) { spent = true; Ring(0x50FF60, 16, 4); Destroy(); return; }
+		BurnAway();
+	}
 	override void Flung() { A_SetSize(9, 8); }		// small in the air: a disc 40 across would catch on every door frame
 	override void Landed()
 	{
@@ -67,7 +82,7 @@ class RSQGA_PadOut : RSQGA_Out
 		if (flying) to.z = max(floorz, min(pos.z, ceilingz - pmo.height));		// in the air: no higher than he has headroom for
 		if (!Clear(to, pmo, pmo.height, ceilingz)) { pmo.A_StartSound("rsqga/no", CHAN_AUTO, CHANF_OVERLAP, 0.8); RSQGA_Handler.Toast(pmo, "THE PAD IS BLOCKED"); return false; }
 		if (!Move(pmo, to)) return false;
-		if (!flying) Arrived(pmo);
+		UsedUp();
 		return true;
 	}
 	// there at once, looking the way you look
@@ -97,7 +112,7 @@ class RSQGA_PadOut : RSQGA_Out
 	{
 		for (int i = cameIn.Size() - 1; i >= 0; i--) { let t = cameIn[i]; if (!t || t.bDestroyed || !On(t)) cameIn.Delete(i); }
 		if (catch_ && catch_.pos != pos) catch_.SetOrigin(pos, false);		// (a lift took the pad along)
-		if (!twin || twin.bDestroyed || twin.flying) { askers.Clear(); return; }
+		if (!Paired()) { askers.Clear(); return; }
 		// asked first, moved after: a move changes what stands in the blocks under the iterator
 		Array<Actor> go;
 		let it = BlockThingsIterator.Create(self, radius + 40);
@@ -121,11 +136,12 @@ class RSQGA_PadOut : RSQGA_Out
 			if (dz > -m.height && dz < COLUMN) go.Push(m);
 		}
 		askers.Clear();
-		for (int i = 0; i < go.Size(); i++) if (go[i] && !go[i].bDestroyed && twin && !twin.bDestroyed) Pass(go[i]);
+		for (int i = 0; i < go.Size(); i++) if (go[i] && !go[i].bDestroyed && Paired()) Pass(go[i]);
 	}
 	// through: out of the other pad, as it came in
 	void Pass(Actor t)
 	{
+		if (!Paired()) return;
 		Vector3 to = twin.pos;
 		if (t.bMissile || t is "RSQGA_Out")
 		{
@@ -136,6 +152,7 @@ class RSQGA_PadOut : RSQGA_Out
 			twin.Arrived(t);
 			t.SetOrigin(to, false);
 			Spark(); twin.Spark();
+			Worn();
 			return;
 		}
 		let pmo = PlayerPawn(t);
@@ -144,10 +161,21 @@ class RSQGA_PadOut : RSQGA_Out
 			if (twin.shut || !Clear(to, pmo, pmo.height, twin.ceilingz)) return;
 			twin.Arrived(pmo);
 			if (!Move(pmo, to)) twin.NotCome(pmo);
+			else twin.UsedUp();
 			return;
 		}
 		twin.Arrived(t);
 		if (!t.Teleport(to, t.angle, TELF_SOURCEFOG | TELF_DESTFOG | TELF_KEEPORIENTATION)) twin.NotCome(t);
+		else Worn();
+	}
+	// one more through the door, by either pad
+	void Worn()
+	{
+		let o = twin;
+		carried++; if (o) o.carried = carried;
+		if (carried < CARRIES) return;
+		if (o) o.UsedUp();
+		UsedUp();
 	}
 	void NotCome(Actor t) { int i = cameIn.Find(t); if (i < cameIn.Size()) cameIn.Delete(i); }
 	override void OnDestroy() { if (catch_) catch_.Destroy(); Super.OnDestroy(); }

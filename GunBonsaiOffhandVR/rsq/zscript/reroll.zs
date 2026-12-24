@@ -95,6 +95,7 @@ class RSQGB_Reroll play
 		RSQGB_Growth.PutOffLevelUp(info.stats);
 		if (u.enabled) u.OnDeactivate(info.stats, info);
 		bag.rsqTickN = 0;                               // (its list of what ticks goes by the bag's length)
+		for (int i = 0; i < bag.upgrades.Size(); i++) { let es = TFLV_Upgrade_ElementalSynthesis(bag.upgrades[i]); if (es) es.elements.Clear(); }     // (GOLD-X1: its list of elements is made afresh for what the gun has now)
 		bag.RsqOvercharge(info.stats, info);
 		info.rsqOffer = offer; info.rsqOfferLevel = lv;
 		if (info.rsqRollRoute != route) { info.rsqRollRoute = route; info.rsqRolls = 0; }
@@ -115,6 +116,7 @@ class RSQGB_Reroll play
 		let bag = info.upgrades;
 		bag.AddUpgrade(TFLV_Upgrade_BaseUpgrade(new(c)), lv).OnActivate(info.stats, info);
 		bag.rsqTickN = 0;
+		for (int i = 0; i < bag.upgrades.Size(); i++) { let es = TFLV_Upgrade_ElementalSynthesis(bag.upgrades[i]); if (es) es.elements.Clear(); }     // (GOLD-X1: its list of elements is made afresh for what the gun has now)
 		bag.RsqOvercharge(info.stats, info);
 		info.rsqOffer = "";
 		return lv;

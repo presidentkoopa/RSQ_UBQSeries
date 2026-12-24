@@ -1,5 +1,5 @@
 // RSQ Gadgets -- settings. nosave: they change the game for everyone, and a load must not put the old value back (owner 2026-12-07).
-nosave bool   rsqga_drops       = true;   // a monster you kill may leave a gadget, and one or two lie beside a map's items (drops.zs)
+nosave bool   rsqga_found       = false;  // a monster you kill may leave a gadget, and one or two lie beside a map's items (drops.zs). Off (owner 2026-12-24: "none times"); a new name, for the old one is saved On in his settings
 nosave float  rsqga_drop_chance = 1.0;    // ... in a hundred, 0 to 25
-nosave bool   rsqga_start       = true;   // three of each in your pockets on every map, where a tool can be carried in threes (owner 2026-12-23: "just start us with 3 of them each"; it was one of each, off). Not on an arcade route (hand.zs OnRoute)
+nosave bool   rsqga_start       = true;   // three of each when a NEW GAME starts, and never again (owner 2026-12-24: "One time, at a new game"; it was every map). Not on an arcade route (hand.zs OnRoute)
 user   bool   rsqga_load_early  = true;   // the big pictures of the gadgets you carry are loaded as you get them, not at the first sight of each (hand.zs RenderOverlay)

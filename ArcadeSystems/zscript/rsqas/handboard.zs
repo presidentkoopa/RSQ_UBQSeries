@@ -93,8 +93,10 @@ class RSQAS_HandBoard play
 	{
 		int t = level.maptime;
 		Vector3 rel = where - feet;
-		bool fresh = felt[i] == t - 1;
+		let hd = RSQAS_ToyHands.Now();                       // CROSS-2, TABLE-X1 (code read 2026-12-24): no swing out of a menu, a load, a turn or his own steps
+		bool fresh = felt[i] == t - 1 && !(hd && hd.calm > 0);
 		Vector3 v = fresh ? (rel - was2[i]) * 0.5 : (0, 0, 0);
+		if (hd) v = hd.Steady(v);
 		was2[i] = fresh ? was[i] : rel; was[i] = rel; felt[i] = t;
 		// the fingers' end, or the gun's, and the hand: whichever of them is further in
 		Vector3 tip = where + (cos(ang) * cos(pit), sin(ang) * cos(pit), -sin(pit)) * 7;
@@ -172,6 +174,20 @@ class RSQAS_HandBoard play
 		Console.Printf("RSQAS hand board: %s slapped", h.run.maps[tile]);
 	}
 
+	// ROUTE-2, SCREENS-2 (code read 2026-12-24): the whole board off the wall at once, without the smash: a new route was asked for in the options (handler.zs
+	// NetworkProcess). A map held in a hand is let go
+	void TakeDown()
+	{
+		for (int i = 0; i < 3; i++) if (loose[i]) { loose[i].Throw((0, 0, 0)); loose[i] = null; gripTile[i] = -1; }
+		if (big) { big.Clear(); big = null; }
+		for (int i = 0; i < words.Size(); i++) if (words[i]) words[i].Destroy();
+		for (int i = 0; i < bd.bits.Size(); i++) if (bd.bits[i]) bd.bits[i].Destroy();
+		for (int i = 0; i < lead.Size(); i++) if (lead[i]) lead[i].Destroy();
+		if (faceBack) faceBack.Destroy();
+		if (faceSun) faceSun.Destroy();
+		if (faceHim) faceHim.Destroy();
+	}
+
 	void Step()
 	{
 		int t = level.maptime;
@@ -186,6 +202,7 @@ class RSQAS_HandBoard play
 			h.BeginBuild(true);
 			return;
 		}
+		if (!h.run) return;                                 // (ROUTE-2: no run, no board: a belt)
 		if (!bd.done)
 		{
 			if (!deco) deco = bd.bits.Size();
@@ -203,6 +220,13 @@ class RSQAS_HandBoard play
 			{
 				int c = goTile - RSQAS_Run.Index(h.run.row, 0);
 				h.Go(h.run.row > 0 && c == bd.prev + 1);
+				// ROUTE-6 (code read 2026-12-24): its map is not loaded tonight and nobody went (handler.zs Go): the board is as it was before the slap
+				if (!h.leaving)
+				{
+					going = -1;
+					for (int j = 0; j < bd.bits.Size(); j++) if (bd.bits[j]) bd.bits[j].bInvisible = false;
+					for (int i = 0; i < lead.Size(); i++) if (lead[i]) lead[i].bInvisible = false;
+				}
 			}
 		}
 		else

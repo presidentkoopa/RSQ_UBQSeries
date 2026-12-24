@@ -19,8 +19,8 @@ Status words: DONE (built, checked on the rig, on `main`) · CODED (on its branc
 | A3 | He fires by the gun's numbers: pellets, spread, damage steps, rate, magazine and reload; missiles; the saw. His rules stay (never through you, your kills) and a rocket is never fired where its blast reaches you or him | DONE 14:12 but the saw. Rig, a walked fight on MAP01, 50 s each: pistol 26 shots 1 reload, super shotgun 10 and 10, chaingun 57, rocket 13 (held 147 times by the blast rule), plasma 34, BFG 8; his own shotgun with no pack 16 shots 11 kills as before. THE SAW cuts only what walks into it: he does not close in yet (B1) |
 | A4 | Inventory: he holds real items. When you pick up a gun he has one too; your ammo pickups give him his share; he takes nothing off the floor | DONE 14:30. His ammo is Doom's own items in his inventory; the guns he has are a list of his (a set's Weapon class runs player code and is not safe on him: Forge2 `zscript/vdvr_gun.zs`). His sidearm never runs dry. Menu: His Guns. Rig, the real 418 MB pack: pistol from the start, the double and the chaingun when given, 20 Clip / 8 Shell / 50 rockets / 300 cells matched as the player got them |
 | A5 | He picks the gun for the job (distance, what it is, what he has rounds for) | DONE 14:30, lightly checked: same run, he went from the pistol to the chaingun and stayed on it for zombiemen and imps. The scores are this lane's; not seen: a close big monster (the double), a far big one (rockets), a boss (the BFG) |
-| A6 | Attachments shown on his gun and counted (quiet, spread, long) | NOT CODED. READ 12-23: everything it needs is already read from the pack's `RSQCOGUN` lump (`guns.zs`, the `attach` lines: the item you carry, the piece to show, the mount and sizes it fits, and what it gives: quiet, long, spread, kick, hurt, more, light, laser; each gun's mounts with their places). Nothing uses it yet: his gun is drawn bare and fires by the gun's own numbers. Buildable with no art (the pieces are the pack's own) and no change to any other mod. WAITS on his word for one thing: WHICH attachments he has (every one you carry, as his kit does with guns, is the natural rule). Can only be checked with the real 418 MB pack. HIS WORD 12-24 02:02: "Every one you carry". CODED 12-24 02:28, branch `companion-attachments`, in `companion-check-2`, NOT TESTED (`light` is not made; the 2048 for a part-quiet shot is this lane's) |
-| A7 | His guns level and take upgrades the way yours do (read Gun Bonsai VR first) | NOT CODED. READ 12-23 (`GunBonsaiOffhandVR/`: its README, `rsq/zscript/service.zs`, Gun Bonsai's own `EventHandler.zsc`). Gun Bonsai keeps a level for each WEAPON IN A PLAYER'S POCKETS and pays XP for damage whose source is a player (`GetPlayerDamageSource`, 329 to 343). He is not a player and fires no Weapon class, so NOTHING IN IT CAN LEVEL A GUN OF HIS, and its service takes only a player or a player's weapon. TWO THINGS FOUND: (1) with His Kills Are Yours on, his damage names YOU as its source, so by that rule HIS SHOOTING ALREADY PAYS XP TO YOUR GUNS (read, not run; which of your guns is paid was not followed to the end). (2) What could be built on his side alone: his gun is the twin of yours, so it can be AS GOOD AS YOURS: ask the service for what your upgrades multiply your damage by (`damage.earned`) and give his shots the same; or read your same gun's `level` and add a plain bonus a level. A levelling of his own (his own XP, his own choices) would be a new system and a menu. HIS WORD 12-24 02:02: "A system of his own"; 02:32 "levelling first"; 02:33 "gunbonsai, ours, RSQ GBOVR, the one with offhand support". THE PLAN: `LEVELLING_PLAN.md` (his guns as records of their own inside RSQ Gun Bonsai VR; the player picks his cards). NEXT, branch `companion-levels` |
+| A6 | Attachments shown on his gun and counted (quiet, spread, long) | CODED 12-24 02:28, branch `companion-attachments`, in `companion-check-2`, NOT TESTED, NOT COMPILED. Every one you carry is shown on his gun's mounts and counted. EARLIER: NOT CODED. READ 12-23: everything it needs is already read from the pack's `RSQCOGUN` lump (`guns.zs`, the `attach` lines: the item you carry, the piece to show, the mount and sizes it fits, and what it gives: quiet, long, spread, kick, hurt, more, light, laser; each gun's mounts with their places). Nothing uses it yet: his gun is drawn bare and fires by the gun's own numbers. Buildable with no art (the pieces are the pack's own) and no change to any other mod. WAITS on his word for one thing: WHICH attachments he has (every one you carry, as his kit does with guns, is the natural rule). Can only be checked with the real 418 MB pack. HIS WORD 12-24 02:02: "Every one you carry". CODED 12-24 02:28, branch `companion-attachments`, in `companion-check-2`, NOT TESTED (`light` is not made; the 2048 for a part-quiet shot is this lane's) |
+| A7 | His guns level and take upgrades the way yours do (read Gun Bonsai VR first) | CODED 12-24 02:45 and 03:09 (second pass), branch `companion-levels`, in `companion-check-2`, NOT TESTED, NOT COMPILED. Inside RSQ Gun Bonsai VR, changed by his word; the plan, every upgrade's verdict and what is owed: `LEVELLING_PLAN.md`. OWED: his status screen, respec, bar and "Lv.", FXLab at a level-up. EARLIER: NOT CODED. READ 12-23 (`GunBonsaiOffhandVR/`: its README, `rsq/zscript/service.zs`, Gun Bonsai's own `EventHandler.zsc`). Gun Bonsai keeps a level for each WEAPON IN A PLAYER'S POCKETS and pays XP for damage whose source is a player (`GetPlayerDamageSource`, 329 to 343). He is not a player and fires no Weapon class, so NOTHING IN IT CAN LEVEL A GUN OF HIS, and its service takes only a player or a player's weapon. TWO THINGS FOUND: (1) with His Kills Are Yours on, his damage names YOU as its source, so by that rule HIS SHOOTING ALREADY PAYS XP TO YOUR GUNS (read, not run; which of your guns is paid was not followed to the end). (2) What could be built on his side alone: his gun is the twin of yours, so it can be AS GOOD AS YOURS: ask the service for what your upgrades multiply your damage by (`damage.earned`) and give his shots the same; or read your same gun's `level` and add a plain bonus a level. A levelling of his own (his own XP, his own choices) would be a new system and a menu. HIS WORD 12-24 02:02: "A system of his own"; 02:32 "levelling first"; 02:33 "gunbonsai, ours, RSQ GBOVR, the one with offhand support". 02:41 "full version". THE PLAN: `LEVELLING_PLAN.md`. CODED 12-24 02:45, branch `companion-levels`, in `companion-check-2`, NOT TESTED: his guns are records of their own inside RSQ Gun Bonsai VR (its core changed, by his word); the player picks his cards. Not done: his guns on the gauges and status screen; a respec of his |
 | A8 | He reloads by hand (his word, 14:08: "make sur ehe reloads by hand too"): the left hand takes the magazine out, goes to his belt, seats a fresh one; shells into a shotgun's port; the open breech of the double | DONE 14:20. Rig, by numbers: pistol, the hand leaves the gun, is 20 units off and at his belt at the middle of the 46 tics, holding the magazine, and is back at the end; shotgun, three trips belt to port in 102 tics. In pictures (`renders/reload_pistol_and_super.png`): the double's barrels drop open and shut. NOT judged for looks: too small on the rig to see his fingers |
 
 ## B. A fighter with his own style
@@ -89,3 +89,79 @@ All the moves he asked for at 14:52 are coded as of 15:32 (throw, melee, slashin
 (2026-12-23 15:05: every CODED time on this page was set again from the branches' own commit times. Those written before were from memory and up to 50 minutes out.)
 
 (2026-12-23 17:10: the check. Every item marked RUN ON THE RIG was merged to `main` and run; what was proven, seen and not is in `notes/TO_TEST.md`. D1's break room rule is the one item NOT run.)
+
+## H. With you or against you (his word, 2026-12-24 03:30)
+"He will need to use whatever weapon pack I use. Right now I only have Vanilla but in time there will be a dozen or
+more. Continue with our boi. Make him the best he can be for this engine and this series. We want someone we can 1 v 1,
+be hunted, work with, work against, team up, break up, play pool, hang out, etc."
+ANY WEAPON PACK is a rule from now on: he reads each pack's `RSQCOGUN` lump (Forge2 writes it), so a new pack needs that
+lump and nothing of his; nothing of his may depend on one pack's classes. First thing fixed under it: his hidden weapon
+objects (`LEVELLING_PLAN.md`, 03:32).
+None of the rows below is coded. The reading in each is THIS LANE'S, for him to change.
+HIS ANSWERS (question dialog, 03:33 and 03:35): the new modes start "After the first test"; in a 1 v 1, "real damage
+both ways, toggle on off" (real damage is the rule, with a switch). He asked: "we have a wheel, right, to interact with
+this guy with? as an extension of RSQ Wheel when it is loaded?" ANSWER: his orders are items on RSQ Wheel's ITEMS ring
+(`commands.zs`), mixed with the player's other items; he has no ring of his own; RSQ Wheel is unchanged. A ring of his
+own is a change in RSQ Wheel: asked of him, not yet answered.
+HIS ANSWERS, 03:40 (question dialog):
+- A health bar over him through one new request in RSQ Visual Rewards: "Yes but invent no new art". THIS LANE MAY CHANGE
+  RSQ VISUAL REWARDS FOR THAT ONE REQUEST: its own ally bar (the blue bar with the heart), nothing drawn anew. TO DO.
+- His own ring: "Well we have a dedicated wheel button, maybe if our mainhand weapon / laser is pointing at our boi and
+  we hit the wheel button we get his wheel? but then we can't give orders when we dont see him. the wheel has a center
+  data card, maybe clickin on that can swap to his wheel, and the gadget wheel? check how gadget works". TO DO FIRST:
+  READ how RSQ Gadgets puts its tools into RSQ Wheel and what the Wheel's centre card does when it is clicked, then
+  tell him what is there and what his wheel would take. NOT a leave to change RSQ Wheel yet.
+  READ 03:51 (`Wheel/README.md` 5, 10 to 22, 196, 222; `Wheel/zscript/wheel/wr_q_items.zs` 5 to 48, 209 to 220):
+  THERE IS NO GADGET WHEEL. Gadgets' tools are cards on the same ITEMS ring as everything else; RSQ Wheel itself picks
+  them out by their class name (`RSQGA_`), Gadgets registers nothing. A ring is changed by taking a ROLE CARD on it
+  ("N WEAPONS", "N ITEMS", BACK, MORE; tool cards FLASHLIGHT, FLARE GUN, SHIELDSAW). THE MIDDLE is a data sheet about the
+  gun pointed at (`wr_sheet.zs`); the README names nothing that taking it does. SO his wheel by the Wheel's own pattern
+  is one more role card on the first ring, with his name, that opens a ring of BACK and his orders (it works when he
+  is out of sight); pointing at him and pressing Open Wheel could open that ring at once. Both are changes in RSQ Wheel.
+  PUT TO HIM 03:52.
+| # | Item | Status |
+|---|---|---|
+| H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | NOT CODED. To read first: his rule 2 (he never fires where you stand) and his `DamageMobj` (your hits do nothing to him today) |
+| H2 | Be hunted: he starts away from you and hunts you through the map | NOT CODED. Needs H1's fight and a search of the map (his path code) |
+| H3 | Work against: he is on the other side for a whole map | NOT CODED. Needs H1 |
+| H4 | Team up, break up: trust (D3) decides. At the bottom he walks off, or turns on you; a way to win him back | NOT CODED. Trust is coded (`companion-trust`), never run |
+| H5 | Play pool, hang out | The Break Room: D1 above and `ARCADE_GAMES.md` (how he plays each game is written; none coded) |
+
+## THE PAUSE (his word, 2026-12-24 04:05)
+"we pause after wheel, take stock of what we did, you send me all renders you have on disk, or if a shitload - then the
+'good' ones, produce a readme, player facing, with a table of contents allowing for a more technical and feature deep
+dive, ok? ping me when that is done, and we will begin structuring tests"
+HIS WHEEL, his answer 04:07: "i'm thinking we change the data card, we pull trigger on it with mainhand, and we go to
+companion wheel, we pull trigger with offhand, we go to gadget wheel". CODED 04:09, branch `companion-wheel` 87d37bbad,
+in `companion-check-2` 44653e57b, NOT COMPILED. CHANGES RSQ WHEEL (`wr_q_items.zs`, `wr_ring_open.zs`,
+`wr_ring_reach.zs`): a trigger on the data sheet turns the ring to his orders (main hand) or the gadgets (off hand);
+again, BACK or Open Wheel returns; switch Sheet Rings (on). NOT DONE: a line on the sheet that says so.
+THE CODE QUEUE STOPS HERE (his status screen, respec, ammo on his gun, the blast credit, the Gadgets tool, the wrist
+camera, FX Lab at a level-up: none coded; FX Lab and gold skins wait for his word). NO MORE 10-MINUTE CODE REMINDERS.
+NOW, in this order: 1. take stock. 2. his renders (all on disk, or the good ones). 3. `Companion/README.md`, player
+facing, a table of contents, a technical and feature deep dive under it. 4. PING HIM. Then he structures the tests.
+
+## THE REST (his word, 2026-12-24 04:19 to 04:21)
+He sent two pictures of this lane's own list of what is not done (the "Half done" list, "Art I made early and still owe
+you replacements for", and "RSQ Optimization's monster rounds: I never read whether they can hit him") with "ping me".
+Asked with the question dialog what he meant, he chose: "All of it, then ping" (everything in both pictures that can be
+done without a rig run; this lane says what cannot). CODE ONLY, a branch each, merged into `companion-check-2`.
+| # | Item | Status |
+|---|---|---|
+| R1 | RSQ Optimization's monster rounds and him | READ 04:23, NOTHING TO CHANGE. `Gore/zscript/rsqgo/rounds.zs` 463 to 487 (RdBlocked): a round gives the shot back to Brutal Doom's own bullet the tic before it would touch ANY thing in the blockmap that is SOLID or SHOOTABLE, and he is both (`marine.zs` 102, 112). The real bullet then meets him by his own rule (`CanCollideWith`: a monster's missile hits him unless he is down). A hitscan flown as a round is fired again by its shooter where it would hit: the engine's own hitscan, which finds him. While he is down a round near him is handed back a tic early and flies through: one spawn more, no harm. Only with Brutal Doom's monsters |
+| R2 | The art this lane made | CODED 04:23, branch `companion-series-art` 9411b0f3b, in check-2. Stay = Visual Rewards' hand marker, Come = its hook, Hold Fire = its lock, Go = RSQ Score's dash; boots and landing = RSQ Melee's thuds (THE SERIES HAS NO BOOT SOUND; pitch numbers are this lane's, NOT HEARD) |
+| R3 | The Wheel's sheet says what a trigger on it does | DONE, RUN 12-24 (branch `companion-sheet-line`). Was: TO DO (`Wheel/zscript/wheel/wr_sheet.zs`), on `companion-wheel` |
+| R4 | He hands you a grenade | DONE, RUN 12-24 (`companion-grenade-gift`). Was: TO DO (`share.zs`, `nades.zs`, RSQ Grenade's service) |
+| R5 | He calls a target, and the controller pulse for it | DONE, RUN 12-24 (`companion-call`). Was: TO DO: his reading of "calls": a monster coming at you that you cannot see and he can |
+| R6 | A hand on his shoulder holds him back; a high five | THE SHOULDER: DONE, RUN 12-24 (`companion-shoulder`; with the real pack's own empty hand not yet). HIGH FIVE: NOT STARTED. Was: TO DO (headset only: cannot be checked on the rig) |
+| R7 | Idle: checks his gun, a salute, sits | THE GUN CHECK: DONE, RUN 12-24 (`companion-gun-check`). Salute: no clip exists. Sit: chairs and stools only. Was: TO DO: checking his gun from his own reload moves; a salute and a sit need clips: search the database again, say what is there |
+| R8 | A Gadgets tool of his (F6) | DONE, RUN 12-24 (`companion-gadget`). Was: TO DO: one request in RSQ Gadgets ("Yes: I change Gadgets"); the mine and the decoy. Distance Grab: its grab is a player's palm; nothing for him |
+| R9 | A headlock of his own | PAUSED 04:25, NOT STARTED. He said "Skip it" at 02:02 and it is on the list he sent at 04:19. TO DO LAST, and say so |
+| R10 | Beam and the five melee upgrades on his guns | PAUSED 04:25, NOT STARTED. Was: TO LOOK AT: each expects a player; say for each whether it can be done without a run |
+PAUSED, his word 04:25: "lets pause for now, document what is undone and planned, design readme, commit, push all,
+then push readme to main". R3 TO R10 ARE NOT STARTED AND WAIT FOR HIM. The reminder was deleted; none is set.
+WHAT IS UNDONE AND PLANNED, for a reader: `Companion/README.md`, sections "Not done" and "Planned" (written 04:27).
+THE README WEARS THE SERIES' LOOK (04:27): its title, divider and section headers were made by the series' own kit
+(`design/readme_art/make_mod_art.py` and `apply_readme_art.py`, a row for Companion added to each: the player's
+sprite, as RSQ Avatar has, in blue), run for his page alone. Nothing was drawn by hand.
+

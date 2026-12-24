@@ -6,6 +6,11 @@
 //   0 gun      spins up, a shot every 4 tics        1 missile  three homing missiles, then 3.5 s
 //   2 flame    a short cone swept side to side; what it touches burns on      3 shock  jumps from the first to two more near it and stops them short
 //
+// 2026-12-24, THE REBUILD (one use, no more): A SENTRY IS ONE MAGAZINE (MAG, by head). Its last quarter it glitches, worse and worse (FX Lab's low ammo on
+// our own mesh); empty, it stands dead a moment and burns away. A head put on it brings a magazine of its own. Taken back it keeps what it had left.
+// SMACK IT (hand.zs Smacks), or alt fire with a sentry or a head in the hand: OVERDRIVE, fire in its veins, twice the rate until it is empty, and it
+// cannot be taken back any more.
+//
 // Three actors: this one (the case and the tripod, one model of 17 frames), the yoke that turns, the head that nods (tools/gadgets.py).
 // WHO DID IT: every hit is DamageMobj with the owner as the source, so the score, the obituary and every mod that asks get the player. A friend in the
 // line of fire: the gun does not shoot. The player's own shots go through it (hand.zs THE GATE).
@@ -14,8 +19,17 @@ class RSQGA_SentryOut : RSQGA_Out
 	const PIVOT = 36.67;		// the head turns about this height
 	const OPEN0 = 10;			// tics as a closed case; then two tics a frame
 	const READY = 46;			// the feet are down and the gun is to the front
-	const HEALTHY = 1000;		// Kept(): the health and this many times the head
-	const KILL_UNIT = 10000;		// ... and this many times its kills (owner 2026-12-23: "The sentry shows its kills"; it keeps the count when taken back)
+	// what is kept of one taken back, in one number: 8 bits its health, 2 its head, 8 its rounds, the rest its kills (owner 2026-12-23: "The sentry shows
+	// its kills"; it keeps the count when taken back)
+	static int Pack(int hp, int k, int shots, int killed) { return clamp(hp, 0, 255) | (clamp(k, 0, 3) << 8) | (clamp(shots, 0, 255) << 10) | (clamp(killed, 0, 8191) << 18); }
+	static int KeptHead(int had) { return (had >> 8) & 3; }
+	static int KeptShots(int had) { return (had >> 10) & 255; }
+	static int KeptKills(int had) { return (had >> 18) & 8191; }
+	static const int MAG[] = { 150, 12, 200, 14 };		// rounds, by head: 17 s of the gun, 4 volleys, 11 s of flame, 14 arcs (the numbers are Claude's)
+	int shots;					// ... left
+	bool driven;				// OVERDRIVE
+	int dryAge;					// tics it has stood empty
+	String wears;				// the look on its head now
 	// how far the tripod stands below (or above) its place in each of the 17 frames, printed by gadgets.py into: the head rides on it
 	static const double RISE[] = { -47.5, -47.5, -47.5, -47.5, -47.5, -43.63, -33.96, -21.4, -8.83, 0.84, 4.71, 4.63, 4.24, 3.32, 1.95, 0.61, 0 };
 	static const double REACH[] = { 1500, 1800, 250, 420 };		// by head
@@ -25,7 +39,6 @@ class RSQGA_SentryOut : RSQGA_Out
 	Actor foe;
 	int kind;					// the head on it
 	bool loaner;				// it came with a head, on a tripod of its own: taken back it is that head again
-	int serial;					// which sentry a hand touched (hand.zs)
 	int kills, killsShown;		// what it has killed; the number RSQ VisualRewards holds over it (Count)
 	double aimYaw, aimPitch, spin, turned;
 	int fireAt, flashTill, volley;
@@ -46,17 +59,41 @@ class RSQGA_SentryOut : RSQGA_Out
 	}
 
 	override class<RSQGA_Tool> Tool() { if (loaner) return RSQGA_Head.Of(kind); return "RSQGA_SentryGun"; }
-	override int Kept() { return health + (loaner ? 0 : kind * HEALTHY) + kills * KILL_UNIT; }
-	override bool MayTake() { return health > 0 && age >= READY; }
+	override int Kept() { return Pack(health, kind, shots, kills); }
+	override bool MayTake() { return health > 0 && age >= READY && shots > 0 && !driven; }
+	override Vector3 HoldAt() { return pos + (0, 0, PIVOT); }
+	override String Skins() { return "CCSSSS"; }
+	static String HeadSkins(int k) { return k == 0 ? "S-" : k == 1 ? "M-" : k == 2 ? "F-" : "K-"; }
+	// a look on its head; on all of it when it burns
+	void DressHead(String look)
+	{
+		if (!head || (look == wears)) return;
+		wears = look;
+		RSQGA_Looks.Wear(head, 0, HeadSkins(kind), look);
+		if (kind == 0) RSQGA_Looks.Wear(head, 1, "S", look);
+	}
+	override void Dress(String look) { Super.Dress(look); if (yoke) RSQGA_Looks.Wear(yoke, 0, "S", look); DressHead(look); }
+	void Overdrive()
+	{
+		if (driven || !Standing() || shots <= 0) return;
+		driven = true; spin = 1;
+		A_StartSound("rsqga/ready", CHAN_VOICE, 0, 1.0, ATTN_NORM, 1.5); A_StartSound("rsqga/clank", CHAN_AUTO, CHANF_OVERLAP);
+		RSQGA_Looks.Embers(self, 14, 10, PIVOT + 12, false);
+	}
+	static void DriveAll(PlayerPawn by)
+	{
+		let h = RSQGA_Handler.Get();
+		if (h) for (int i = 0; i < h.outs.Size(); i++) { let s = RSQGA_SentryOut(h.outs[i]); if (s && s.target == by) s.Overdrive(); }
+	}
+	// a shot gone; how long until the next
+	int Wait(int t) { shots = max(shots - 1, 0); return level.maptime + (driven ? max(t / 2, 1) : t); }
 	override void Begin(int had)
 	{
-		if (had <= 0) return;
-		kills = had / KILL_UNIT;
-		had = had % KILL_UNIT;
-		if (had >= HEALTHY) kind = clamp(had / HEALTHY, 0, 3);
-		if (had % HEALTHY > 0) health = min(had % HEALTHY, Default.health);
+		if (had <= 0) { shots = MAG[kind]; return; }
+		kind = KeptHead(had); shots = KeptShots(had); kills = KeptKills(had);
+		health = clamp(had & 255, 1, Default.health);
 	}
-	bool Standing() { return health > 0 && age >= READY; }
+	bool Standing() { return health > 0 && age >= READY && !spent; }
 
 	// THROWN: a shut case, small, that nothing can shoot or bump into until it has come to rest
 	override void Flung() { A_SetSize(9, 12); bSolid = false; bShootable = false; SetStateLabel("Fly"); }
@@ -78,13 +115,12 @@ class RSQGA_SentryOut : RSQGA_Out
 		Parts();
 	}
 
-	// another head on the same tripod: the old one's number comes back
-	int Swap(int k)
+	// another head on the same tripod, with n rounds of its own
+	void Swap(int k, int n)
 	{
-		int was = kind;
-		kind = k; foe = null; spin = 0; volley = 0; fireAt = level.maptime + 20; flashTill = 0;
+		DressHead("");
+		kind = k; shots = n; dryAge = 0; driven = false; foe = null; spin = 0; volley = 0; fireAt = level.maptime + 20; flashTill = 0;
 		A_StartSound("rsqga/arm", CHAN_BODY); A_StartSound("rsqga/clank", CHAN_AUTO, CHANF_OVERLAP, 0.8);
-		return was;
 	}
 
 	// the yoke and the head on the tripod, wherever it is on its way up; the gun lies along its case until it is out of it
@@ -104,7 +140,7 @@ class RSQGA_SentryOut : RSQGA_Out
 		bool hot = level.maptime < flashTill;
 		if (!sprGot) { sprGot = true; sprGun = GetSpriteIndex('QGAG'); sprPod = GetSpriteIndex('QGAK'); sprFlame = GetSpriteIndex('QGAL'); sprShock = GetSpriteIndex('QGAN'); }
 		if (kind == 0) { head.sprite = sprGun; head.frame = (hot ? 4 : foe ? 8 : 0) + (int(turned) & 3); }
-		else if (kind == 1) { head.sprite = sprPod; head.frame = (foe ? 1 : 0) + (volley == 0 && level.maptime < fireAt - 12 ? 2 : 0); }
+		else if (kind == 1) { head.sprite = sprPod; head.frame = (foe ? 1 : 0) + (volley == 0 && level.maptime < fireAt - 12 || shots <= 0 ? 2 : 0); }
 		else { if (kind == 2) head.sprite = sprFlame; else head.sprite = sprShock; head.frame = hot ? 2 : foe ? 1 : 0; }
 	}
 
@@ -115,7 +151,21 @@ class RSQGA_SentryOut : RSQGA_Out
 		if (age == OPEN0 + 20) A_StartSound("rsqga/ready", CHAN_BODY);
 		if (tracer) { Struck(tracer); tracer = null; }		// what its round hit, told back by RSQ Ballistics (RSQGA_Handler.TrueBullet)
 		if (kills != killsShown) Count();
-		if (age >= READY) Think();
+		if (age >= READY)
+		{
+			if (shots > 0) Think();
+			else
+			{
+				// empty: its head drops, it clicks, and it burns away
+				foe = null; spin = max(0, spin - 0.02); turned += spin * 1.5; aimPitch = min(aimPitch + 1.5, 35);
+				if (dryAge++ == 0) A_StartSound("rsqga/die", CHAN_VOICE, 0, 0.6, ATTN_NORM, 0.8);
+				if (dryAge < 40 && dryAge % 10 == 5) A_StartSound("rsqga/no", CHAN_WEAPON, 0, 0.4);
+				if (dryAge > 70) { Parts(); BurnAway(); return; }
+			}
+			int full = MAG[kind];
+			DressHead(driven ? "H0" : shots * 4 > full ? "" : shots * 8 > full ? "L1" : shots * 20 > full ? "L2" : "L3");
+			if (driven && shots > 0 && (level.maptime & 3) == 0) RSQGA_Looks.Embers(head ? Actor(head) : Actor(self), 1, 8, 10, false);
+		}
 		Parts();
 		if (health < 90 && (level.maptime & 7) == 0)
 			A_SpawnParticle(0x303030, 0, 34, 7, 0, frandom[RSQGA_Fx](-5, 5), frandom[RSQGA_Fx](-5, 5), PIVOT + 8, 0, 0, 1.1, 0, 0, 0, 0.7, -1, 0.25);
@@ -123,7 +173,7 @@ class RSQGA_SentryOut : RSQGA_Out
 
 	void Think()
 	{
-		if (((level.maptime + serial) & 7) == 0)
+		if (((level.maptime + id) & 7) == 0)
 		{
 			if (foe && (!Hostile(foe) || !Sees(foe, REACH[kind] * 1.1))) foe = null;
 			if (!foe)
@@ -150,10 +200,10 @@ class RSQGA_SentryOut : RSQGA_Out
 		bool on = abs(dy) < (kind == 0 ? 5 : 20) && abs(dp) < (kind == 0 ? 6 : 20);
 		if (kind == 0) { spin = min(1, spin + 0.08); turned += spin * 1.5; on = on && spin >= 1; }		// 1.5 frames of four a tic: never standing still to the eye
 		if (!on || level.maptime < fireAt) return;
-		if (kind == 0) { fireAt = level.maptime + 4; Shoot(); }
+		if (kind == 0) Shoot();
 		else if (kind == 1) Missile();
-		else if (kind == 2) { fireAt = level.maptime + 2; Flame(); }
-		else { fireAt = level.maptime + 40; Shock(); }
+		else if (kind == 2) { fireAt = Wait(2); Flame(); }
+		else { fireAt = Wait(40); Shock(); }
 	}
 
 	Vector3 Dir(double yaw, double pit) { return (cos(pit) * cos(yaw), cos(pit) * sin(yaw), -sin(pit)); }
@@ -198,7 +248,8 @@ class RSQGA_SentryOut : RSQGA_Out
 		bool hit = Line(yaw, pit, 2400, tr);
 		Actor v = null;
 		if (hit && tr.HitType == TRACE_HitActor) v = tr.HitActor;
-		if (v && (Friend(v) || v is "RSQGA_Out")) return;
+		if (v && (Friend(v) || v is "RSQGA_Out")) { fireAt = level.maptime + 4; return; }		// (a round not fired is not spent)
+		fireAt = Wait(4);
 		flashTill = level.maptime + 2;
 		A_StartSound("rsqga/fire", CHAN_WEAPON, CHANF_OVERLAP, 0.8);
 		RSQGA_Casing.Toss(at, aimYaw);
@@ -213,7 +264,7 @@ class RSQGA_SentryOut : RSQGA_Out
 	{
 		if (volley <= 0) volley = 3;
 		volley--;
-		fireAt = level.maptime + (volley > 0 ? 7 : 122);
+		fireAt = Wait(volley > 0 ? 7 : 122);
 		flashTill = level.maptime + 3;
 		double yaw = aimYaw + (volley - 1) * 9;
 		Vector3 dr = Dir(yaw, aimPitch - 9);
@@ -231,8 +282,8 @@ class RSQGA_SentryOut : RSQGA_Out
 		FLineTraceData tr;
 		double far = Line(yaw, pit, REACH[2], tr) ? tr.Distance : REACH[2];
 		RSQGA_Flame.Fly(pos + (0, 0, PIVOT), Dir(yaw, pit), far);
-		if (level.maptime % 6 > 1) return;
-		// everything in the cone, six times a second. FLAME SETS THINGS OFF BIGGER (owner 2026-12-23): a mine of ours or a barrel in it goes up
+		if (level.maptime % 6 > (driven ? 0 : 1) && !(driven && level.maptime % 6 == 3)) return;
+		// everything in the cone, six times a second, twelve in overdrive. FLAME SETS THINGS OFF BIGGER (owner 2026-12-23): a mine of ours or a barrel in it goes up
 		// with half as much again (COOK; the number is Claude's)
 		Array<Actor> hit, toCook;
 		let it = BlockThingsIterator.Create(self, REACH[2]);
@@ -377,6 +428,7 @@ class RSQGA_SentryOut : RSQGA_Out
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
 	{
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
+		DressHead("");
 		bSolid = false;				// the wreck is in nobody's way (it blocked monsters for the ten seconds it lay there)
 		foe = null;
 		A_StartSound("rsqga/die", CHAN_VOICE);
@@ -402,10 +454,9 @@ class RSQGA_SentryOut : RSQGA_Out
 		QGAS A -1;
 		Stop;
 	Death:
-		QGAS Q 350;
-	Fade:
-		QGAS Q 1 A_FadeOut(0.05);
-		Loop;
+		QGAS Q 70;
+		QGAS Q -1 { BurnAway(); }
+		Stop;
 	}
 }
 
