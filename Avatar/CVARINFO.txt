@@ -184,6 +184,17 @@ user bool  rsqav_hurt       = true;
 user bool  rsqav_damage     = true;    // blood and wear on the body and the arms as health drops (skins.zs)
 user bool  rsqav_shine      = true;    // sweat, leather and metal catch the light as you move (tools/skin.fp); off, no shader runs
 
+// what the body does without a button (gestures.zs)
+user bool  rsqav_fingers    = true;    // a bare hand points, pinches, makes a fist and opens
+user bool  rsqav_touch      = true;    // it stops at walls and at your own body
+user bool  rsqav_quickdraw  = true;    // fingers spread over a full holster
+user bool  rsqav_tuck       = true;    // the elbow comes in under a shouldered gun
+user bool  rsqav_nod        = true;    // nod: your Companion comes; shake: he stays
+user bool  rsqav_listen     = true;    // a hand at the ear
+user bool  rsqav_far        = true;    // a hand over the brow
+user bool  rsqav_wound      = true;    // a hand on the chest quiets the red pulse
+user bool  rsqav_wipe       = true;    // rub the blood off
+user bool  rsqav_alive      = true;    // breath, flinch, knees, lean
 user bool  rsqav_debug      = false;   // print the solve once a second
 
 // The bench (test only): one piece alone in front of you. 0 off; 1 torso, 2 collar, 3 head, 4 right upper arm, 5 left,

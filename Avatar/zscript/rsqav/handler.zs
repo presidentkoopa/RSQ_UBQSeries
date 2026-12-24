@@ -56,6 +56,12 @@ class RSQAV_WristSource play
 	// before: it answers the sprite and the frame, and has a MODELDEF block for them on RSQAV_HandL and RSQAV_HandR: its own free hand's, with
 	// Scale 1 1 1 where that has -1 1 1 (armlayer.zs says why), Offset 0 -30 -5. The arm goes to the wrist line of the weapon in that hand.
 	virtual Name, int KeptHand(PlayerInfo p) { return 'None', 0; }
+	// A FREE HAND (gestures.zs, 2026-12-24). Is this hand empty and at rest, drawn by the set at its own controller? Then the body may give it gestures:
+	virtual bool Bare(PlayerInfo p, int role) { return false; }
+	// asked each tic the body draws that hand itself (it lies against a wall): the set does not draw it for this tic and the next
+	virtual void Borrow(PlayerInfo p, int role) { }
+	// asked each tic that hand is over a full holster: the set spreads its fingers
+	virtual void Spread(PlayerInfo p, int role) { }
 }
 
 class RSQAV_Handler : EventHandler
@@ -394,7 +400,7 @@ class RSQAV_Handler : EventHandler
 		int ws = pi >= P_HOL_R ? RSQAV_Mounts.Look(body, lit, armored) : RSQAV_B.Sprite(body, pi, lit, armored);
 		if (a.sprite != ws) a.sprite = ws;
 		// (the enum has the right piece before the left one of every pair; the hands stay clean: they are other pictures in most packs)
-		if (pi < P_HOL_R && pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, RSQAV_Skins.Of(pi <= P_HEAD ? 2 : 1 - (pi & 1), hurt), armored, shine);
+		if (pi < P_HOL_R && pi != P_HAND_R && pi != P_HAND_L && pi != P_UARM_R && pi != P_UARM_L && pi != P_FARM_R && pi != P_FARM_L) RSQAV_Skins.Piece(a, body, pi <= P_HEAD ? GeLevel(2) : RSQAV_Skins.Of(1 - (pi & 1), hurt), armored, shine);
 		// the head and the collar are mirror-only always (parts.zs)
 		if (pi != P_HEAD && pi != P_COLLAR) a.bOnlyVisibleInMirrors = cullOn && !InView(pi, vis, ang, pit, rol, s, lk);
 		PlacePulse(pi, a, mp, s, jump);
@@ -817,6 +823,10 @@ class RSQAV_Handler : EventHandler
 		cullCos = cos(clamp(F(cvCullFov, 108.0) * 0.5 + CULL_SLACK, 30.0, 180.0));
 		Look(pmo);
 		tests = 0;
+		// what the body does by itself, and what the hands are at (gestures.zs)
+		Gestures(p, pmo, vr && pmo.OverrideAttackPosDir && (pmo.AttackPos - pmo.OffhandPos).Length() > 0.05);
+		neck.z -= geDip;
+		Vector3 tx = RSQAV_M.AxX(by, geLp), ty = RSQAV_M.AxY(by, geLp, geLr), tz = RSQAV_M.AxZ(by, geLp, geLr);      // the torso, as it leans; the shoulders and the hips go with it, the feet stay
 
 		bool wantTorso = B(cvTorso, true);
 		bool wantArms = B(cvArms, true);
@@ -830,14 +840,14 @@ class RSQAV_Handler : EventHandler
 			// (SolveFrame). The old name rsqav_torso_fade is not read: a saved 0.2 would hide the new default.
 			double low = clamp(F(cvFade, 1.0), 0.0, 1.0);
 			torsoFade = 1.0 - clamp((hp - 10.0) / 25.0, 0.0, 1.0) * (1.0 - low);
-			Place(P_TORSO, neck, by, 0, 0, s, ps);
+			Place(P_TORSO, neck, by, geLp, geLr, s * (1.0 + geSwell), ps, 1.0 / (1.0 + geSwell));
 			let t = parts[P_TORSO];
 			if (t != null)
 			{
 				if (torsoFade > 0.99) t.A_SetRenderStyle(1.0, STYLE_Normal);
 				else t.A_SetRenderStyle(torsoFade, STYLE_Translucent);
 			}
-			Place(P_COLLAR, neck, by, 0, 0, s, ps);
+			Place(P_COLLAR, neck, by, geLp, geLr, s, ps);
 			Place(P_HEAD, neck, hy, hp, 0, s, ps);
 			PawnInMirrors(pmo, true);
 		}
@@ -876,7 +886,7 @@ class RSQAV_Handler : EventHandler
 			// THE SHOULDERS DO NOT STEP BACK WITH THE BODY: they stay where yours are. Stepped back, every reach looking down came out
 			// 12 cm longer: Doomguy's arm (50 cm) ran out at 38, its elbow came apart 4 cm (rig: 42 mm, worst 104, against 18) and
 			// the fit the arm learns from your longest reach (Learn) grew for good. The arms are as they were worn.
-			Vector3 sh = neck + fw * frLookBack + (fw * shc.x + lf * shc.y + up * shc.z) * s;
+			Vector3 sh = neck + fw * frLookBack + (tx * shc.x + ty * shc.y + tz * shc.z) * s;
 			Vector3 handPos;
 			double ha, hpi, hr;
 			int pose = 1;                                    // relax
@@ -889,6 +899,7 @@ class RSQAV_Handler : EventHandler
 			Vector3 srcAt;
 			Vector3 gunAt, gunX, gunY, gunZ;
 			bool holdOn = false; int holdAge = 0;
+			bool feel = false;                               // it is against a wall or his own body (gestures.zs)
 			Name heldPic = 'None'; int heldFrame = 0;        // the set's picture for a hand that holds something (a wrist source's HeldHand)
 			if (!tracked)
 			{
@@ -922,7 +933,9 @@ class RSQAV_Handler : EventHandler
 				holdAge = level.maptime + 1 - holdTic[role];
 				holdOn = holdTic[role] > 0 && holdAge >= 0 && holdAge <= HOLD_TICS && !(holdMark[role] != null && holdFar[role]);
 				if (holdOn) { srcMode = 0; setsHand = false; steady = false; kept = false; gun = -1; }
-				if (holdOn || holdE[role] > 0)
+				feel = !holdOn && wantHands && GeFeels(p, pmo, role, sd, s, ps, cm);
+				if (feel) { srcMode = 0; setsHand = false; steady = false; kept = false; gun = -1; }      // drawn by the body, off its controller
+				if (holdOn || feel || holdE[role] > 0)
 				{
 					for (int k = 0; k < wristSrc.Size() && heldPic == 'None'; k++)
 					{
@@ -956,6 +969,7 @@ class RSQAV_Handler : EventHandler
 					let gs = p.FindPSprite(isMain ? PSP_WEAPON : PSP_OFFHANDWEAPON);
 					if (gs != null && gs.Caller == handW) { gs.Sprite = Actor.GetSpriteIndex('RQAV'); gs.Frame = 0; }
 				}
+				if (geBare[role] && (feel || handW == null || RSQAV_Own.OnlyAHand(handW))) pose = GePose(p, role, pose);
 				if (asked >= 0) pose = asked;
 				if (holdOn) pose = holdPose[role];           // a held hand's pose wins over the gun's
 				Vector3 hv = (raw.x, raw.y, raw.z * ps);
@@ -1042,6 +1056,13 @@ class RSQAV_Handler : EventHandler
 					cr += RSQAV_M.Wrap(holdAng[role].z - cr) * he;
 					cx = RSQAV_M.AxX(cy, cp); cyv = RSQAV_M.AxY(cy, cp, cr); cz = RSQAV_M.AxZ(cy, cp, cr);
 				}
+				if (feel)
+				{
+					Vector3 laid;
+					[hv, laid] = GeLay(p, role, sd, hv, (cy, cp, cr), s);
+					cy = laid.x; cp = laid.y; cr = laid.z;
+					cx = RSQAV_M.AxX(cy, cp); cyv = RSQAV_M.AxY(cy, cp, cr); cz = RSQAV_M.AxZ(cy, cp, cr);
+				}
 				handPos = hv + cx * (F(cvGF, 0.0) * cm) - cyv * (sign * F(cvGI, 0.0) * cm) + cz * (F(cvGU, 0.0) * cm);       // the hand piece is made in the controller's own frame: these only tune it
 				ha = cy - sign * F(cvHY, 0.0);
 				hpi = cp + F(cvHP, 0.0);
@@ -1087,8 +1108,8 @@ class RSQAV_Handler : EventHandler
 			double full = arm[sd].l1 + arm[sd].l2;
 			if (armFit <= 0) armFit = clamp(F(cvArmFit, 1.0), 1.0, ARM_FIT_MAX);
 			double base = max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / full);
-			bool holding = holdOn || holdE[role] > 0;        // (a thing it holds is not a reach of his own: the arm learns nothing from it)
-			if (tracked && !holding) Learn((d - 2.2 * s) / (full * s * 0.985 * base));
+			bool holding = holdOn || feel || holdE[role] > 0;        // (a thing it holds is not a reach of his own: the arm learns nothing from it)
+			if (tracked && !holding && geDip < 0.1 && abs(geLp) + abs(geLr) < 2.0) Learn((d - 2.2 * s) / (full * s * 0.985 * base));
 			double lk = base * armFit;
 			double over = d - full * s * lk * 0.985;
 			if (over > 0 && d > 0.001)
@@ -1099,7 +1120,8 @@ class RSQAV_Handler : EventHandler
 			}
 
 			// where the elbow wants to be: down, out and a little back, and it follows the hand's own roll
-			Vector3 hint = lf * (sign * 0.55) - up - fw * 0.35 - az * 0.45;
+			double tuck = tracked ? GeTucked(role, gunAt, sh, cm) : 0;      // a stock in the shoulder: the elbow comes in under it
+			Vector3 hint = lf * (sign * (0.55 - 0.5 * tuck)) - up * (1.0 + 0.5 * tuck) - fw * (0.35 - 0.2 * tuck) - az * (0.45 * (1.0 - tuck));
 			// two passes: the forearm's twist needs the forearm, which needs the solve
 			arm[sd].Solve(sh, wrist, hint, s * lk, 0);
 			Vector3 kh = RSQAV_B.HandHinge(body, sd);
@@ -1179,11 +1201,11 @@ class RSQAV_Handler : EventHandler
 			}
 			if (lay && own) RSQAV_ArmNow.ByPieces(p, body, role, parts[pUArm], parts[pFArm], an.own ? parts[pHand] : null, an.frame, an.frameF, RSQAV_Own.HandFrame(pose), an.plain ? keptPic : 'None', keptFrame);
 			else RSQAV_ArmNow.Show(p, hw, role, lay, an.frame, an.frameF);
-			if (lay && !own) RSQAV_Skins.Arm(an, hw, body, RSQAV_Skins.Of(sd, hurt), armored, shine);
+			if (lay && !own) RSQAV_Skins.Arm(an, hw, body, GeLevel(sd), armored, shine);
 			for (int k = 0; k < 2; k++)
 			{
 				let q = parts[k ? pFArm : pUArm];                        // (a steadied gun's arm wears its piece's picture)
-				if (q != null) RSQAV_Skins.Piece(q, body, RSQAV_Skins.Of(sd, hurt), armored, shine, lay && own);
+				if (q != null) RSQAV_Skins.Piece(q, body, GeLevel(sd), armored, shine, lay && own);
 			}
 
 			// the hand it draws, where that has a picture of its own that can shine
@@ -1255,7 +1277,7 @@ class RSQAV_Handler : EventHandler
 				continue;
 			}
 			Vector3 hipC = RSQAV_B.Hip(body, sd);
-			Vector3 hip = neck + (fw * hipC.x + lf * hipC.y + up * hipC.z) * s;
+			Vector3 hip = neck + (tx * hipC.x + ty * hipC.y + tz * hipC.z) * s;
 			Vector3 fr = RSQAV_B.FootRest(body, sd);
 			Vector3 rest = neck + (fw * fr.x + lf * fr.y + up * fr.z) * s;
 			double ph = gaitPhase + (sd == 0 ? 0.0 : 180.0);
@@ -1389,18 +1411,18 @@ class RSQAV_Handler : EventHandler
 			{
 				Drop(pi); gunPrev[m] = false;
 				Vector3 ge = RSQAV_Mounts.Grip(body, m);
-				wornRel[m] = (RSQAV_M.AxX(by, 0) * ge.x + RSQAV_M.AxY(by, 0, 0) * ge.y + (0, 0, 1) * ge.z) * s;
+				wornRel[m] = (RSQAV_M.AxX(by, geLp) * ge.x + RSQAV_M.AxY(by, geLp, geLr) * ge.y + RSQAV_M.AxZ(by, geLp, geLr) * ge.z) * s + neck - frNeck;
 				wornTic[m] = level.maptime + 1;
 				continue;
 			}
 			Vector3 o = m < 2 ? hipAt[m] : neck;
-			double a = by, pt = 0, rl = 0;
+			double a = by, pt = geLp, rl = geLr;
 			if (m < 2) { a = leg[m].upper.angle; pt = leg[m].upper.pitch; rl = leg[m].upper.roll; }
 			Vector3 ax = RSQAV_M.AxX(a, pt), ay = RSQAV_M.AxY(a, pt, rl), az = RSQAV_M.AxZ(a, pt, rl);
 			Place(pi, o, a, pt, rl, s, ps);
 			if (parts[pi] == null) continue;
 			Vector3 g = RSQAV_Mounts.Grip(body, m);
-			wornRel[m] = o + (ax * g.x + ay * g.y + az * g.z) * s - neck;
+			wornRel[m] = o + (ax * g.x + ay * g.y + az * g.z) * s - frNeck;
 			wornTic[m] = level.maptime + 1;
 			bool big = false;
 			if (m < 4) big = rig.WornBig(r);
