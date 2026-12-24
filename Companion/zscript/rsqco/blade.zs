@@ -1,6 +1,10 @@
 // RSQ Companion: HIS BLADE (work order G4; owner 2026-12-23 14:52: "What about slashing and whip cracking? Or melee").
 // NOT TESTED, NOT COMPILED (his rule of 14:18: code only, checks when he says).
 //
+// ONLY WHILE YOUR OWN SABER IS OUT: THE OWNER'S WORD (2026-12-24 02:02, asked who strikes first up close: "Butt and fist
+// first", the choice that read "the blade only comes out when you have yours out"). With an RSQ Saber in either of your
+// hands (a weapon of RSQ Saber's own base class, UBQS_SaberBase, asked by name) his blade has the close monster as below.
+// With yours put away it is his gun's butt, his fist and his boot (melee.zs), which then come first by themselves.
 // WITH RSQ SABER LOADED, a monster that has reached him is CUT: a saber lights in his LEFT hand, his right keeping the gun,
 // he cuts with a filmed move, and it goes out when his arm is back. Two cuts, both from the Carnegie Mellon database's
 // swordplay, in his table of moves (tools/mocap/clips.txt): "slash" (02_08, a one-handed cut, mirrored to his left arm) and,
@@ -100,7 +104,28 @@ extend class RSQCO_Marine
 	{
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SABER] || leader == null) return false;
 		if (cvBlade == null) cvBlade = CVar.FindCVar("rsqco_blade");
-		return cvBlade == null || cvBlade.GetBool();
+		if (cvBlade != null && !cvBlade.GetBool()) return false;
+		return sbOut || YourSaberOut();         // (a cut that has begun is finished, whatever you do with yours)
+	}
+
+	// is this one of RSQ Saber's own sabers? (its classes are asked by name: the pack may not be there)
+	bool IsSaber(Weapon w)
+	{
+		if (w == null) return false;
+		class<Object> c = w.GetClass();
+		while (c != null)
+		{
+			if (c.GetClassName() == 'UBQS_SaberBase') return true;
+			c = c.GetParentClass();
+		}
+		return false;
+	}
+
+	// have you a saber in a hand?
+	bool YourSaberOut()
+	{
+		if (leader == null || leader.player == null) return false;
+		return IsSaber(leader.player.ReadyWeapon) || IsSaber(leader.player.OffhandWeapon);
 	}
 
 	// is it near enough, and level enough with him, to be cut?
