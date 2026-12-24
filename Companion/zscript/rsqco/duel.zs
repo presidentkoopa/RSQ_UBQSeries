@@ -73,6 +73,7 @@ extend class RSQCO_Marine
 			Say("DUEL refused");
 			return;
 		}
+		if (psOn) PoseDrop("a duel");           // (PoseTick is not asked in a duel: he would hold his pose through it, with no gun)
 		if (leader.FindInventory("RSQCO_DuelGuard") == null) leader.GiveInventory("RSQCO_DuelGuard", 1);
 		if (cvReal == null) cvReal = CVar.FindCVar("rsqco_duel_real");
 		duelOn = true;

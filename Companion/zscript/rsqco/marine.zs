@@ -1527,6 +1527,9 @@ class RSQCO_Marine : Actor
 		if (hand == null) hand = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
 		if (hand == null || leader == null || leader.health <= 0)
 		{
+			// (you are dead: DuelTick below is not reached, so the duel or the hunt ends here, or it goes on when a Score life
+			// gets you up. And the next round of Against Me waits its whole rest again)
+			if (hand != null && leader != null) { DuelOver("you are dead"); huNext = 0; }
 			vel.xy = (0, 0);
 			return;
 		}

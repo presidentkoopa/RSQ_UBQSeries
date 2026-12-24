@@ -128,6 +128,9 @@ extend class RSQCO_Marine
 		if (!PlaceAt(c)) return;
 		if (saw) SpawnTeleportFog(old, true, false);
 		if (body != null) body.snap = true;
+		// (what was carrying him where he was: a chain would pull him back to it, a ledge would lift him here)
+		if (hkkPhase != 0) HkkDrop("he goes hunting"); else if (hookPhase != 0) HookEnd("he goes hunting");
+		mantleTics = 0; shoveTics = 0; hopAt = 0;
 		heftS = 0; heftV = 0;
 		vel = (0, 0, 0);
 		at = crumb;
@@ -176,6 +179,7 @@ extend class RSQCO_Marine
 			if (!HuntBegin()) { huNext = now + 175; refused = false; ackTics = 0; }     // (no trail to hide on yet: again in 5 s)
 			if (duelOn) return true;
 		}
+		if (psOn) PoseDrop("he is against you");                    // (PoseTick is not reached: he would hold it, with no gun)
 		vel.xy = (0, 0);
 		foe = null; hadFoe = false;
 		if (CheckSight(leader)) wantYaw = AngleTo(leader);
