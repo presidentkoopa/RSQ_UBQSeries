@@ -40,11 +40,11 @@ RSTIP_RSQCO_Options_HisLaser_V = "1";
 RSTIP_RSQCO_Options_HelmetLamp = "In The Dark: on in dark rooms, and while your own RSQ FnF flashlight is on. It shines where he looks.";
 RSTIP_RSQCO_Options_HelmetLamp_D = "In The Dark";
 RSTIP_RSQCO_Options_HelmetLamp_V = "1";
-RSTIP_RSQCO_Options_LampLight = "Automatic: RSQ Texture Lights lights the room, or a glow without it. Dynamic Light: one small real light.";
+RSTIP_RSQCO_Options_LampLight = "Automatic: lights the walls with the experimental RSQ Glow In The Dark, or a glow without it. Dynamic Light: one small real light.";
 RSTIP_RSQCO_Options_LampLight_D = "Automatic";
 RSTIP_RSQCO_Options_LampLight_V = "0";
 RSTIP_RSQCO_Options_GunsAndLevels = "Every gun he has fought with, its level and upgrades, and the card to pick when one is waiting. In the game: Use on him twice.";
-RSTIP_RSQCO_Options_Help = "How to use him: orders, hand signs, what to do when one of you is DOWN, and how to read him. With RSQ Controls he is on F1 too.";
+RSTIP_RSQCO_Options_Help = "How to give him orders, revive him, and understand his signals. With RSQ Controls he is on F1 too.";
 RSTIP_RSQCO_Options_TestandDebug = "Every toy and move of his with its own switch, all his numbers, and the debug log.";
 RSTIP_RSQCO_Options_ResetAll = "Puts every RSQ Companion setting back to its default. Asks first.";
 
