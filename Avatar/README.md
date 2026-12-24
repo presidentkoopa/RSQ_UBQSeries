@@ -160,7 +160,7 @@ How each of these works, press by press: [the Tactical Rig page](../TacticalRig/
 
 <a name="with-fists-and-a-saw"></a><img src="../design/readme_art/heads/avatar/with-fists-and-a-saw.gif" alt="With fists and a saw" height="44">
 
-**Not out yet: the next Vanilla Doom VR has all of this baked in:** this body, [RSQ Melee](../Melee/README.md) and [RSQ ShieldSaw](../ShieldSaw/README.md), as one. One file, plus one with the outfits.
+**All of this is in RSQ_Avatar.pk3:** the body, [RSQ Melee](../Melee/README.md) and [RSQ ShieldSaw](../ShieldSaw/README.md), as one. One file, plus one with the outfits.
 
 - **Your fists are his fists.** Punch with the marine's own hands. The head takes 1.8 times the damage. Catch a monster winding up and it is three times, and he freezes.
 - **The Headlock:** grab one with your off hand and punch it. The third one sends him flying.
@@ -169,7 +169,7 @@ How each of these works, press by press: [the Tactical Rig page](../TacticalRig/
 - **Reload with the saw up:** flick the gun down.
 - **Put the saw away** and what you held before is back in that hand.
 
-Load those packs **without** RSQ_Melee.pk3 and RSQ_ShieldSaw.pk3: a second copy stops the game at the start.
+Load it **without** RSQ_Melee.pk3 and RSQ_ShieldSaw.pk3, and without RSQ_Avatar.pk3 when your weapon set has the Avatar in it: a second copy stops the game at the start.
 
 <p align="right"><a href="#contents">contents &uarr;</a></p>
 
@@ -331,7 +331,7 @@ Measured on the test rig, hands held in front at chest height:
 
     python3 tools/build_all.py Avatar        # or Avatar/build.sh
 
-writes `pk3/RSQ_Avatar.pk3` from this folder alone. Since 2026-12-21 the folder holds everything the pack ships,
+writes `pk3/RSQ_Avatar.pk3`: this folder, with `Melee/` and `ShieldSaw/` put in (`tools/for_sets.py`). Since 2026-12-21 the folder holds everything the pack ships,
 its copy of the holster code included (`zscript/rsqtr/`); nothing is taken from `TacticalRig/` at build time.
 
 The models, `MODELDEF.txt` and `zscript/rsqav/consts.zs` are generated:

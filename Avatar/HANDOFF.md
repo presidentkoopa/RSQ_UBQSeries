@@ -23,6 +23,7 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
 - **Packing keeps it now.** RSQ_VanillaDoomGuns `guns/with_avatar.py` dresses the pack (`avatar/dress.py`: Doomguy's hands, the other hand's wrists,
   the kept hand, the lids), all out of the pack itself. Arms Test 3 was built again through it: the same but for what RSQ_Avatar.pk3 has changed.
   It takes a set whose kit has the guest and an RSQ Avatar pack with main's scripts (it stops and says which is missing).
+- **`pk3/RSQ_Avatar.pk3` HAS MELEE AND SHIELDSAW IN IT (12-24 15:05, his word: "RSQ avatar has mele and shields"). There is no body-only pack; never hand him one.** He also no longer uses the separate Melee, ShieldSaw and GunCards packs: do not deliver them.
 - **THE PACK HE HAS TO WEAR NOW (12-24 13:30): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.14_Avatar_Test_6.pk3`**, with RSQ_Avatar_Skins beside it = his two pistols + the avatar, Melee and ShieldSaw. NOT WORN. **A set gets all of it in one command: `tools/for_sets.py` makes `pk3/RSQ_Avatar_For_Sets.pk3` (build_all does it), RSQ_VanillaDoomGuns `guns/with_avatar.py` puts it in a new OR a finished set.** The `avatar-gestures` branches are merged in all three repos.
   Source on the two not-tested branches (here 10641218a; there `avatar/free/`, reasons at the top of each file; the kit part for Forge2: its `FOR_THE_FORGE.md`, on main).
   - Glove AND avatar hand when holstered: RSQ Melee's RSQ_Glove over the body's own. handler.zs / own.zs `OnlyAHand`: its picture is not drawn, the weapon stays.
