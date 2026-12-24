@@ -4,9 +4,9 @@
 // WITH RSQ SHIELDSAW LOADED, every third blow at a monster that has reached him is a SHOVE WITH HIS SHIELD: it comes
 // up on his left arm, he drives it into the monster with a filmed shove, and the monster is thrown back and lifted,
 // which is the room his gun wants. It stands where his boot stood (melee.zs: "every third blow at the same monster is
-// his boot, which throws it back") and, when RSQ Saber is loaded too and his blade has the close monster, where the
-// downward cut stood (blade.zs). THAT SECOND ONE IS THIS LANE'S CALL AND THE OWNER'S TO OVERRULE: the downward cut is
-// the one that turns his back (notes/TO_TEST.md, "His to decide"); with His Shield Bash off it is back.
+// his boot, which throws it back") and, while his blade has the close monster (your own saber out: blade.zs), it is
+// the third blow there too, in place of a slash. (The blade's downward cut, which stood there, was dropped by the owner
+// on 2026-12-24.) With His Shield Bash off: his boot, or a third slash.
 //
 // WHAT IS RSQ SHIELDSAW'S, number for number (read 2026-12-23: ShieldSaw/zscript/ssq/guard.zs Bash, props.zs SSQ_BashHit,
 // its CVARINFO; its settings are read by name; nothing of it is changed or copied in):
@@ -126,7 +126,7 @@ extend class RSQCO_Marine
 			if (baForBlade) sbRow = 0; else mlRow = 0;
 		}
 		nBash++;
-		Say(String.Format("BASH %s damage %d, thrown back %.1f a tic (in place of his %s)", what, dmg, knock, baForBlade ? "downward cut" : "boot"));
+		Say(String.Format("BASH %s damage %d, thrown back %.1f a tic (in place of his %s)", what, dmg, knock, baForBlade ? "third slash" : "boot"));
 	}
 
 	// Called once a tic after Fight(), before his blade and his fist. True while the shove is on its way or his arm is
