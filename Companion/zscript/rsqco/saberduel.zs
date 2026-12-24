@@ -260,9 +260,9 @@ extend class RSQCO_Marine
 		double a = svArm;
 		double ly = SvLineY(svLine), lz = SvLineZ(svLine);
 		Vector3 c = (0, ly, lz);
-		double out = q < 0 ? 0.35 + 0.45 * (1.0 + q) : 0.8 - 0.3 * q;
+		double ext = q < 0 ? 0.35 + 0.45 * (1.0 + q) : 0.8 - 0.3 * q;
 		double side = q < 0 ? 0.45 * q : 0.4 * q;
-		Vector3 h = (out, 0.15 + ly * side, -0.1 + lz * side) * a;
+		Vector3 h = (ext, 0.15 + ly * side, -0.1 + lz * side) * a;
 		// what it is meant for: your neck, your belt or your thighs, by where the line comes from
 		double ps = level.pixelstretch;
 		double eye = (leader.player != null ? leader.player.viewz : leader.pos.z + 41.0) * ps;
