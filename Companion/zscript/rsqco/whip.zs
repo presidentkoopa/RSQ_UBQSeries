@@ -20,15 +20,15 @@
 //                   to at most 120 units (LASH_REACH), the thong rolled out along it in 3 tics (LASH_TICS) THE WAY chain.zs
 //                   Fly ROLLS IT: "a loop runs down it, the end folded back over the top, and the tip comes round last";
 //                   that rule is ported below, line for line. Where it lands, every monster whose body the outer 60% of
-//                   the line passes within its radius plus 6 is struck for 256 (LASH_DMG 160 times CHAIN_DMG 1.6), of
+//                   the line passes within its radius plus 6 is struck (yours for 256: LASH_DMG 160 times CHAIN_DMG 1.6; HIS FOR 64), of
 //                   damage type Whip, without thrust; pushed along the lash at 4 units a tic times 400 over its mass
 //                   (0.3 to 2) unless it weighs 1000 or more; and put into its Pain state.
 //   the sounds      rsqwp/whip/swish as it leaves, rsqwp/whip/cracklight at the tip (its Noise: the lash's crack),
 //                   rsqwp/hit on what it strikes
 // WHAT IS THIS LANE'S OWN AND NOT YET TRIED:
-//   - WHEN: a monster he sees whose middle is 56 to 112 units from him, not more often than every 105 tics. 256 A CRACK IS
-//     THE OWNER'S WHIP'S NUMBER, AND IN HIS HANDS IT IS A LOT (his shotgun does about 70): the 3 seconds between cracks are
-//     what holds it down, and rule 3 (your monster and a boss are left on one point of health).
+//   - WHEN: a monster he sees whose middle is 56 to 112 units from him, not more often than every 105 tics.
+//   - HOW HARD: 64 A CRACK, THE OWNER'S WORD (2026-12-24 02:02, asked "256 a crack ... did most of his killing": "Cut to
+//     64"). A quarter of RSQ Whip's own 256. Rule 3 as ever (your monster and a boss are left on one point of health).
 //   - THE CHAIN BEFORE AND AFTER THE CRACK IS NOT RSQ WHIP'S SIMULATION (that is worked out from your hand and has no room
 //     for a second whip). Here each link is dragged after the one before it, with a pull down: it trails his hand. To be
 //     judged by eye.
@@ -46,7 +46,7 @@ extend class RSQCO_Marine
 	const WH_PIECE = 32.0;          // a piece's own length at Scale 1 (RSQ Whip's ROPE_L)
 	const WH_REACH = 120.0;         // RSQ Whip's LASH_REACH
 	const WH_FLY = 3;               // tics the thong takes to run out (RSQ Whip's LASH_TICS)
-	const WH_DMG = 256;             // RSQ Whip's LASH_DMG 160 times CHAIN_DMG 1.6
+	const WH_DMG = 64;              // THE OWNER'S, 2026-12-24: a quarter of RSQ Whip's 256 (LASH_DMG 160 times CHAIN_DMG 1.6)
 	const WH_PUSH = 4.0;            // RSQ Whip's LASH_PUSH
 	const WH_HEAVY = 1000;          // RSQ Whip's HEAVY_MASS
 	const WH_NEAR = 56.0;           // this lane's: nearer than this the whip is the wrong tool

@@ -1,3 +1,32 @@
+# READY TO RUN: `companion-check-2` (merged 19:25; NOT COMPILED, NOT RUN; waits for his word)
+
+The nine branches of the table below are merged into ONE branch, `companion-check-2`, so the check is ONE launch.
+- Merged by git, one at a time. By hand: `shield.zs`'s header (two branches reworded one line); `CREDITS.txt` (one line naming all four new clips); `RQCMOVES.txt` rebuilt with the tool (1826 lines; the first 1442 are `main`'s byte for byte); `language.rstips` rebuilt (103 rows, check OK).
+- The three merge notes are applied: `bat.zs` and `bash.zs` ask `SawAway()` (a thrown disc is not on his arm); `bash.zs` stands down for what his uppercut has in the air, and when both are due at a light monster the uppercut goes first.
+- `tools/nameclash.py`: no member twice. A scan for calls to functions that are not there and for fields declared twice: none. That is all a compile would have been asked first; the engine has not seen any of it.
+- The scenes are `Companion/tools/checktest3` on that branch (test only): scenes 30 to 42, one per row below that a rig can show.
+
+THE ONE LAUNCH, when he says: the pack built from `companion-check-2`, `tools/checktest`, `tools/checktest3` (NOT `checktest2`), the light gun pack, RSQ Melee, Saber, Whip, SlowMo, Grapple, Grenade, ShieldSaw. No RSQ Controls, no Corruption Cards. MAP01, about 125 s of game. The console script:
+
+```
+wait 60; god; rsqco_debug 1; rsqco_credit 0; qz_state;
+rsqco_ck 30; wait 150; rsqco_ck 31; wait 250; rsqco_ck 32; wait 250; rsqco_ck 33; wait 90;
+rsqco_ck 34; wait 420; rsqco_ck 35; wait 300; rsqco_ck 36; wait 800;
+rsqco_shield 0; rsqco_ck 37; wait 400; rsqco_shield 1; rsqco_ck 38; wait 400;
+rsqco_ck 39; wait 350; rsqco_blade 0; rsqco_ck 40; wait 350; rsqco_blade 1;
+rsqco_ck 41; wait 20;
+qz_lhand "-0.15 1.85 -0.30 30 0 0"; qz_rhand "0.15 1.85 -0.30 30 0 0"; qz_lgrip 1; qz_rgrip 1; wait 20; qz_lgrip 0; qz_rgrip 0; wait 70;
+qz_lgrip 1; qz_rgrip 1; wait 20; qz_lgrip 0; qz_rgrip 0; wait 70;
+qz_lgrip 1; qz_rgrip 1; wait 20; qz_lgrip 0; qz_rgrip 0; wait 70;
+qz_lgrip 1; qz_rgrip 1; wait 20; qz_lgrip 0; qz_rgrip 0; wait 40;
+qz_rhand "0.25 1.3 -0.3 30 0 0"; rsqco_ck 42; wait 20;
+qz_lhand "-0.2 1.35 -0.75 30 0 0"; qz_lgrip 1; wait 140; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
+rsqco_ck 0; qz_state; quit
+```
+
+What each scene must show is in the rows below (scene 30 trust, 31 and 32 trust at 0 and at 100, 33 the pulse, 34 hook and kick, 35 uppercut, 36 saw throw, 37 and 38 the blade's bat alone and after the shield, 39 and 40 the shield bash with and without his blade, 41 the pose, 42 the fist bump's offer). First thing to read in the log: that the pack started at all. A compile error names its file and line: fix, and that is the launch spent.
+WHAT THIS LAUNCH CANNOT SHOW: the fist bump met (nobody can put a fist on his blind: LEFT HANGING is the right line here), the controller knocks felt, a real change of map with trust carried, a saved game, and anything of feel. Those are the headset's.
+
 # WAITING TO BE RUN (code only since the checks; no rig run without his word)
 | Branch | What it is | What to check |
 |---|---|---|
