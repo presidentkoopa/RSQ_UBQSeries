@@ -1675,10 +1675,19 @@ extend class wr_Rig
 		int role = roleOf(ci);
 		if (role == ROLE_GUN || role == ROLE_ITEM || !pmo || !mOpen) return false;
 		int from = mSlotOpen;
+		if (role != ROLE_MORE) mItemOnly = ONLY_ALL;   // RSQ THE SHEET'S TWO RINGS: a card's ring is the whole of it (wr_q_items.zs openOnly)
 		if (role == ROLE_SLOT && ci < mCardSlots.Size()) mSlotOpen = mCardSlots[ci] + 1;
 		else if (role == ROLE_ITEMS) { mSlotOpen = SLOT_ITEMS + 1; mItemPage = 0; }   // RSQ ITEMS
 		else if (role == ROLE_MORE) ++mItemPage;   // past the last lot is the first again (gatherItemRing)
 		else mSlotOpen = 0;
+		ringTurned(pmo);
+		return true;
+	}
+
+	// The ring's cards have changed under it (navigate, and the sheet's two rings: wr_q_items.zs openOnly): built again,
+	// grown out from the middle, the locks and latches of a ring just opened. (navigate's own lines until 2026-12-24.)
+	private void ringTurned(PlayerPawn pmo)
+	{
 		rebuildPage(pmo);
 		mOpenTics = 0;
 		int growTics = int(cv("wr_growtics", 6.0));
@@ -1702,7 +1711,6 @@ extend class wr_Rig
 			if (mSlotOpen > 0) Console.Printf("RSQ Wheel t%d: into slot %d: %d cards: %s", level.maptime, mSlotOpen - 1, mTypes.Size(), cs);
 			else Console.Printf("RSQ Wheel t%d: back to the slots: %d cards: %s", level.maptime, mTypes.Size(), cs);
 		}
-		return true;
 	}
 
 	// RSQ: the gun goes into the hand that picked it. A gun that only fits one hand

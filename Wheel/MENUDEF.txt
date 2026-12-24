@@ -128,6 +128,8 @@ OptionMenu wr_Options
 	Option "Skip Holstered Guns",       "wr_cycle_skip_holstered", "OnOff"
 	// tip: A card on the wheel that opens a ring of your items and gadgets.
 	Option "Items Card",                "wr_items",        "OnOff"
+	// tip: Pull a trigger on the data sheet in the middle: the main hand's shows only your companion's orders, the off hand's only your gadgets. Again, or BACK, returns. Needs Items Card.
+	Option "Sheet Rings",               "wr_sheetrings",   "OnOff"
 	// tip: Puts the flashlight, the flare gun and the ShieldSaw on the items ring. Take a card to bring one out or put it away.
 	Option "Tools on the Items Ring",   "wr_tools",        "OnOff"
 	// tip: How big the whole wheel is.
