@@ -178,7 +178,7 @@ THE README WEARS THE SERIES' LOOK (04:27): its title, divider and section header
 sprite, as RSQ Avatar has, in blue), run for his page alone. Nothing was drawn by hand.
 
 
-## H. BUILD ORDER: the saber duel and more moves (asked 2026-12-24 11:26: "can you make a build order out of what you learned"). CODED 12-24 11:45 to 12:15, NOT COMPILED, NOT RUN
+## H. BUILD ORDER: the saber duel and more moves (asked 2026-12-24 11:26: "can you make a build order out of what you learned"). CODED 12-24 11:45 to 11:58, NOT COMPILED, NOT RUN
 H1 to H5 and H7: `saberduel.zs`. H8: `moves2.zs`. H11: sabers in Hunt Me and Against Me come with H1; the hall is `hall.zs`. All on `companion-check-3`, with everything of
 `companion-hunt`. H6 and H9 wait for the two downloads, H10 for his report, H0 for his word: "no checks until code is done and i give the word" (11:37).
 From `SABER_REPORT.md`. Each is a branch of its own, in this order; each can be fought with as it stands. Numbers marked * are this lane's own.
