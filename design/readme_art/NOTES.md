@@ -75,3 +75,13 @@ that frame, flat-shaded, coloured from its skin (a surface on `rsr_clear.png` is
 `arcade.py` is a copy of the series' README kit (boxes and labels); card titles use `readme_art_lib.py`'s lettering.
 The status board reads git: each pk3's last commit, and whether any code in its folder changed after it. Run it again
 after a pk3 is rebuilt. The weapon set pages' headings were made by `apply_readme_art.py` (those two pages only).
+
+## The front page (2026-12-24)
+
+Cut down to: the banner, the monster grid, Get started, then each mod as its title, a line or two, Download and Full page.
+Reference (load order, what needs what, buttons, flat screen, credits) is folded under Technical at the foot. No photos
+or screenshots: monster icons and titles only. The only weapon set on it is Vanilla Doom Guns.
+
+    python3 design/readme_art/make_front_art.py <repo> design/readme_art    # doom_arcade_vr.gif, Vanilla Doom Guns' title and icon
+
+Do not run `apply_readme_art.py` on this page: its headings are `###`, on purpose.
