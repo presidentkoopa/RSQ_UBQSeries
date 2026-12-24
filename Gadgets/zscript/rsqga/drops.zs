@@ -77,7 +77,7 @@ class RSQGA_Service : Service
 	// "friend.set" (2026-12-24, for RSQ Companion's marine, by the owner's word "Yes: I change Gadgets"): someone who is no player
 	// sets a tool down where he stands, for a player. The tool is that player's in every way (whose kill, whom it spares, who may
 	// take it back) and nothing leaves his pockets: what the friend sets is the friend's own.
-	int FriendSet(String what, Actor by, int pn)
+	play int FriendSet(String what, Actor by, int pn)
 	{
 		if (!by || by.player || pn < 0 || pn >= MAXPLAYERS || !playeringame[pn] || !players[pn].mo) return 0;
 		class<RSQGA_Out> oc = null;
