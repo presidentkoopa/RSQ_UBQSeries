@@ -2,6 +2,8 @@
 
 **State: RE-FORGED, COMPILES, EVERY GADGET RUN ONCE ON THE 17.3 RIG** with Grenade, Avatar, FnF, Whip and Saber. NOT WORN. NOT HEARD (no sound on the rig).
 Mended after that run and not run again: the burner's fire thinned (it was a white wall), more monsters come to the car (none did in the scene).
+2026-12-24, 18:32, NOT RUN: **the Beacon and its marine are OUT** (his word: "no beacon"; the partner is RSQ Companion). And the sentry and the held tool keep their sprite numbers (each was a
+search of all sprite names every tic). **EVERY GADGET KEEPS ITS PARTS APART** (his word: "we need to manipulate them all"): never join the surfaces of a gadget to save draws.
 NOT SEEN in the game: the flashlight and the flare gun in the Avatar's hand (the scene could not force them out; same way of drawing as the whip's, which was seen).
 
 His words: "reforge them with posed hands so they cooperate with our avatar, and make them interactable more"; turrets "modularity ... when i want to expand them alter, and
@@ -15,7 +17,7 @@ on-item displays"; "sounds and visuals from RS COMBATFX AND RS BALLISTICS, or Fn
 | Four mines | `Mine`, `MineArms`, `MineTrip`, `MineBall` | `MineOut`, `MineOutArms` ... | `mine.zs` |
 | Car | `Car` | `CarOut` | `car.zs` |
 | Burner, scanner | `Burner`, `Scanner` | `BurnerOut`, nothing | `burner.zs`, `scanner.zs` |
-| The rest | `Decoy`, `Shield`, `Teleporter`, `Emergency`, `Swarmers`, `Beacon` | | `decoy.zs`, `shield.zs`, `pad.zs`, `weapon.zs`, `swarm.zs`, `companion.zs` |
+| The rest | `Decoy`, `Shield`, `Teleporter`, `Emergency`, `Swarmers` | | `decoy.zs`, `shield.zs`, `pad.zs`, `weapon.zs`, `swarm.zs` |
 
 - **Both hands**: `hand.zs`, section OTHER HAND. What each does with it: the `PullsApart`, `Opens`, `Smacked`, `BothHands`, `HeldUp` answers in `weapon.zs`.
 - **A new turret**: a class of `RSQGA_Turret` (it is found by itself) and a tool of `RSQGA_SentryTool`. **A new part**: a class of `RSQGA_SentryPart`, bolted on with
@@ -28,7 +30,7 @@ on-item displays"; "sounds and visuals from RS COMBATFX AND RS BALLISTICS, or Fn
 
 ## Decided by him
 Three separate sentries. Four mines, separate uses; the laser must end. Car: driven, chased as a curiosity, things on its roof. Scanner: a battery, then dead. Burner: the green
-clamps, 30 s. Beacon and shield and pad: his picks. The whip's chain and star are not touched; its claw is the POMMEL. Swarm look is a toggle. All are one-use.
+clamps, 30 s. Shield and pad: his picks. The whip's chain and star are not touched; its claw is the POMMEL. Swarm look is a toggle. All are one-use.
 Heads fired from the fist, manning the sentry: "nothing for now". No wrist twist aiming. Start kit once, at a new game. Drops off.
 
 ## Claude's, for him to change

@@ -38,7 +38,7 @@ def dress(g, at):
             g.hang(name, "YELLOW", x, y0 + 262, zb + 148, 11, 90)
         # the rest of them along the side walls, over the pictures
         west = (("SentryHeavy", "HEAVY SENTRY"), ("SentryLight", "LIGHT SENTRY"), ("HeadShock", "SHOCK HEAD"), ("MineArms", "CLAMP MINE"), ("MineTrip", "LASER MINE"), ("MineBall", "HAZARD BALL"))
-        east = (("Burner", "BURNER"), ("Decoy", "HOLO DECOY"), ("Scanner", "MOTION SCANNER"), ("Emergency", "EMERGENCY BUTTON"), ("Swarmers", "SWARMERS"), ("Beacon", "BEACON"))
+        east = (("Burner", "BURNER"), ("Decoy", "HOLO DECOY"), ("Scanner", "MOTION SCANNER"), ("Emergency", "EMERGENCY BUTTON"), ("Swarmers", "SWARMERS"))
         for cls, _ in west + east:                                  # (small on the wall: their pictures at half size, or the pack grows by twice as much)
             for f in re.findall(r'(?im)^\s*surfaceskin\s+\d+\s+\d+\s+"([^"]+)"', g.showroom.block("Gadgets", "RSQGA_" + cls)):
                 g.showroom.take(os.path.join(g.showroom.HUB, "Gadgets", "models/rsqga", f), 512)

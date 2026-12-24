@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Gadgets: no more Beacon (not run, not worn)
+
+- **The Beacon and its marine are gone.** RSQ Companion is the partner. The Beacon's three menu rows, its place in the starting kit, its drops and its shelf in RSQ Arcade Systems' gadget machine went with it.
+- **RSQ Companion** tells whether RSQ Gadgets is loaded by another setting (it looked for one of the Beacon's).
+- **A standing sentry and a held gadget** no longer search the game's whole list of sprites every tic.
+
 ## 2026-12-24 RSQ Avatar: a crash fixed; the arcade letters (run on the rig, not worn)
 
 - **RSQ Avatar: the game could fall over** when the first gun went into a holster, or Holstered Guns was switched High / Low Poly, while the whip or the flare showed on your body.

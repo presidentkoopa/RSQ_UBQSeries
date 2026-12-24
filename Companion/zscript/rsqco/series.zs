@@ -35,7 +35,7 @@ class RSQCO_Series play
 	static clearscope String Probe(int i)
 	{
 		static const String n[] = {
-			"rsqas_card", "rsqav_body", "rsqbl_on", "rsqct_layout_asked", "rsqdg_on", "rsdr_on", "rsenv_world", "rsqff_on", "rsqga_comp_body", "ddz_mode",
+			"rsqas_card", "rsqav_body", "rsqbl_on", "rsqct_layout_asked", "rsqdg_on", "rsdr_on", "rsenv_world", "rsqff_on", "rsqga_start", "ddz_mode",
 			"rsqgo_on", "rsqgr_aim_assist", "rsqgn_on", "bonsai_hud_x", "rsqgc_card", "rsqls_on", "rsqml_on", "rsqmb_ldl", "rs_chp_whitespider", "rsqpl_on", "ubqs_on",
 			"rs_score_monstermin", "ssq_start", "rsm_depth", "rsqtr_on", "rstl_on", "wr_wheel_mode", "rsqwp_on", "rsqfxgx_on", "rsqhx_on" };
 		return n[clamp(i, 0, M_COUNT - 1)];

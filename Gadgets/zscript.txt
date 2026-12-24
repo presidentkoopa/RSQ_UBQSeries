@@ -26,4 +26,3 @@ version "4.14"
 #include "zscript/rsqga/car.zs"         // the car bomb and its remote
 #include "zscript/rsqga/scanner.zs"     // the motion scanner
 #include "zscript/rsqga/drops.zs"       // the drops, and RSQGA_Service
-#include "zscript/rsqga/companion.zs"   // the Beacon and its marine

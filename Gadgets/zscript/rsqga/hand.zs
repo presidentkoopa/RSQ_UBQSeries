@@ -65,10 +65,10 @@ class RSQGA_Handler : EventHandler
 	static RSQGA_Handler Get() { return RSQGA_Handler(RSQGA_CvKeep.Handler("RSQGA_Handler")); }
 	static clearscope bool Friend(Actor a) { return a && (a.player || a.bFRIENDLY || a is "RSQGA_SentryOut"); }
 	static bool Flag(Name n) { let c = RSQGA_CvKeep.Find(n); return c && c.GetBool(); }
-	// FRIENDLY FIRE (owner 2026-12-23: "enable friendly fire, problem solved."; how far: "Sentry and marine only"). A player's own shot hits and hurts
-	// his sentry and his marine; his shots still pass his shield's wall. A blow that one of our own things struck in his name (the sentry's bullet, the
-	// mine's blast, a mite, the burning, the marine's round, the missile) is not "his own shot": those spare friends as before.
-	static clearscope bool Ours(Actor a) { return a && (a is "RSQGA_Out" || a is "RSQGA_Boom" || a is "RSQGA_Mite" || a is "RSQGA_Burn" || a is "RSQGA_Companion" || a is "RSQGA_Rocket" || a is "RSQGA_RingFlame" || a is "RSQGA_ShieldPost"); }
+	// FRIENDLY FIRE (owner 2026-12-23: "enable friendly fire, problem solved."; how far: "Sentry and marine only"; the marine went on 2026-12-24). A player's own shot hits and hurts
+	// his sentry; his shots still pass his shield's wall. A blow that one of our own things struck in his name (the sentry's bullet, the
+	// mine's blast, a mite, the burning, the missile) is not "his own shot": those spare friends as before.
+	static clearscope bool Ours(Actor a) { return a && (a is "RSQGA_Out" || a is "RSQGA_Boom" || a is "RSQGA_Mite" || a is "RSQGA_Burn" || a is "RSQGA_Rocket" || a is "RSQGA_RingFlame" || a is "RSQGA_ShieldPost"); }
 	// A SHOT ASKED OF TRUE BULLETS' ONE HOME, RSQ Ballistics (its service "truebullet", by name, nothing linked): true, a round is on its way and
 	// the hit is that mod's to make; false, there is no such mod or its True Bullets is Off, and the asker makes the hit himself.
 	static bool TrueBullet(Actor by, Actor owner, Vector3 at, double yaw, double pit, int dmg)
@@ -122,7 +122,7 @@ class RSQGA_Handler : EventHandler
 	}
 
 	// ---- THE GATE ----------------------------------------------------------------------------------------------------------------------------------
-	// The gate is the SHIELD'S POSTS' alone (friendly fire, 2026-12-23); the sentry and the marine are SHOOTABLE all the time.
+	// The gate is the SHIELD'S POSTS' alone (friendly fire, 2026-12-23); the sentry is SHOOTABLE all the time.
 	// The shield's posts must stop a monster's bullet and let yours by, and a hitscan asks no script what it may hit: only SHOOTABLE.
 	// But the engine moves in turns: the players think and fire first, then every thinker. So these are SHOOTABLE only while the thinkers run: one thinker
 	// at the head of the list switches it on, one at the end switches it off, and a player's trigger never meets it on. (Missiles do ask: CanCollideWith.)
@@ -279,7 +279,7 @@ class RSQGA_Handler : EventHandler
 		if (level.totaltime <= level.maptime + 1) Equip(n);
 	}
 
-	static const String STARTERS[] = { "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_SentryLight", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner", "RSQGA_Beacon" };
+	static const String STARTERS[] = { "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_SentryLight", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "RSQGA_Emergency", "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner" };
 	// an arcade route (RSQ Arcade Systems, asked by name): its break room sells the gadgets, so nothing is given there (2026-12-23)
 	static bool OnRoute()
 	{
@@ -522,7 +522,7 @@ class RSQGA_Handler : EventHandler
 	// then, and not at the first sight of the thing in a fight (the engine loads a picture when it is first drawn, and before a map only with its own
 	// Precache setting on and only for what stands in the map: src/rendering/hwrenderer/hw_precache.cpp:151-177, :269). Looked for once a second, so a
 	// tool just picked up follows. A new map and a loaded game start again (the engine drops what the map before did not use).
-	static const String SKINS[] = { "fg_sentry_cannon", "fg_sentry_gatling", "fg_sentry_light", "sentry", "sentry_missile", "sentry_flame", "sentry_shock", "fg_decoy", "fg_stick", "fg_shield", "fg_mine_charge", "fg_mine_arms", "fg_mine_trip", "fg_mine_ball", "fg_pad", "fg_alarm", "fg_stinger", "fg_burner", "fg_car", "fg_handset", "fg_scanner", "fg_beacon", "companion_rifle", "companion_slayer", "companion_doomguy" };
+	static const String SKINS[] = { "fg_sentry_cannon", "fg_sentry_gatling", "fg_sentry_light", "sentry", "sentry_missile", "sentry_flame", "sentry_shock", "fg_decoy", "fg_stick", "fg_shield", "fg_mine_charge", "fg_mine_arms", "fg_mine_trip", "fg_mine_ball", "fg_pad", "fg_alarm", "fg_stinger", "fg_burner", "fg_car", "fg_handset", "fg_scanner" };
 	private transient ui int skinsDone, skinsWant, skinsLookAt;
 	private ui int SkinBits(Name n)
 	{
@@ -545,7 +545,6 @@ class RSQGA_Handler : EventHandler
 		if (n == 'RSQGA_Burner') return 0x20000;
 		if (n == 'RSQGA_Car') return 0xC0000;
 		if (n == 'RSQGA_Scanner') return 0x100000;
-		if (n == 'RSQGA_Beacon') return 0x1E00000;
 		return 0;
 	}
 	override void RenderOverlay(RenderEvent e)

@@ -5,7 +5,6 @@ PINCH = (1.7, 1.7, 1.9, 2.3, 2.4); RIM = (3, 2.2, 2.2, 2.3, 2.4)
 TABLE = dict(
     stick=dict(k=.86, R=LEAN @ FWD, at=G + LEAN @ np.array([.3, 0, 1.2])),
     scanner=dict(k=.80, R=LEAN @ BACK, at=G + LEAN @ np.array([0, 0, 6.6])),
-    beacon=dict(k=.70, R=LEAN @ FWD, at=G + LEAN @ np.array([0, 0, -.8]) + (.7, 1.1, 0)),
     decoy=dict(k=.85, R=SAME, at=(4.5, 8.0, -1.6), most=RIM),
     pad=dict(k=.80, R=UP, at=(4.8, 8.6, -1.6), most=RIM),
     burner=dict(k=.80, R=UP, at=(4.8, 8.0, -1.6), most=RIM),

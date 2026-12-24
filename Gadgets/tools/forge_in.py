@@ -14,8 +14,8 @@ from table import TABLE
 FORGE = os.path.abspath(os.path.join(F, '..', '..')); sys.path.insert(0, FORGE)
 M = os.path.join(G_, 'models', 'rsqga'); QUICK = 'quick' in sys.argv; ST = 1.2; SIZE = 1024
 LIT = dict(sentry_cannon=['eye'], mine_charge=['charge_glass', 'charge_lamp', 'charge_lit'], mine_arms=['mine_button'], mine_trip=['mine_eye'], mine_ball=['mine_lamp'], decoy=['cell_lens', 'cell_windows'], shield=['orb_light'],
-           pad=['pad_light'], burner=['reactor_glow'], alarm=['alarm_dome'], handset=['handset_lights'], scanner=['tracker_glass', 'tracker_arcs'], stick=['yoke_button', 'yoke_ring'], stinger=['stinger_eyes'], beacon=['beacon_lamp'], car=['cab_lights'])
-NAMES = ['sentry_cannon', 'sentry_gatling', 'sentry_light', 'mine_charge', 'mine_arms', 'mine_trip', 'mine_ball', 'decoy', 'shield', 'pad', 'burner', 'alarm', 'handset', 'scanner', 'stick', 'stinger', 'beacon', 'car']
+           pad=['pad_light'], burner=['reactor_glow'], alarm=['alarm_dome'], handset=['handset_lights'], scanner=['tracker_glass', 'tracker_arcs'], stick=['yoke_button', 'yoke_ring'], stinger=['stinger_eyes'], car=['cab_lights'])
+NAMES = ['sentry_cannon', 'sentry_gatling', 'sentry_light', 'mine_charge', 'mine_arms', 'mine_trip', 'mine_ball', 'decoy', 'shield', 'pad', 'burner', 'alarm', 'handset', 'scanner', 'stick', 'stinger', 'car']
 LETTER = dict(sentry_cannon='1', sentry_gatling='2', sentry_light='3', mine_charge='4', mine_arms='5', mine_trip='6', mine_ball='7', decoy='D', shield='E', pad='P', burner='8', car='9', stinger='T')
 spec = lambda n: json.load(open(os.path.join(F, n, 'weapon.json')))
 
@@ -93,7 +93,7 @@ def turret(i, n):
     return dict(name=n, k=k, rise=[round(r, 2) for r in rise], piv=PIV[n], muzzle=round(muz, 2), joints={q: off(v) for q, v in J.items() if q != 'turn'}, show=off(at), high=round(high * s['size'] * k, 2)), F_
 
 # ---------------------------------------------------------------- the rest in the world: (how it lies, how big (map units), stands on its lowest point)
-WORLD = dict(mine_charge=(UP, 12, 1), mine_arms=(UP, 15, 1), mine_trip=(rot((0, 1, 0), -90), 13, 1), mine_ball=(SAME, 10, 0), decoy=(SAME, 24, 1), shield=(SAME, 27, 1), pad=(UP, 40, 1), burner=(UP, 30, 1), car=(NOSE, 27, 1), beacon=(FWD, 30, 1), stinger=(SAME, 11, 0),
+WORLD = dict(mine_charge=(UP, 12, 1), mine_arms=(UP, 15, 1), mine_trip=(rot((0, 1, 0), -90), 13, 1), mine_ball=(SAME, 10, 0), decoy=(SAME, 24, 1), shield=(SAME, 27, 1), pad=(UP, 40, 1), burner=(UP, 30, 1), car=(NOSE, 27, 1), stinger=(SAME, 11, 0),
              alarm=(FWD, 15, 1), handset=(FWD, 24, 1), scanner=(FWD, 22, 1), stick=(FWD, 15, 1))
 def claws(deg):
     def g(p, n):
@@ -145,11 +145,11 @@ def figs():
     for d, (p, n, t) in enumerate(S): mesh.write(os.path.join(M, 'fg_n%d.md3' % d), [dict(name='n', skin='', tris=t if sign(p, n, t) == WIND else t[:, ::-1], uv=np.full((len(p), 2), .5), pos=(p / (1, 1, ST))[None], nrm=n[None])])
 
 # ---------------------------------------------------------------- in the hand
-ORDER = ['sentry_cannon', 'decoy', 'shield', 'mine_charge', 'stick', 'stick', 'alarm', 'head_gun', 'head_missile', 'head_flame', 'head_shock', 'stinger', 'alarm', 'empty', 'pad', 'sentry_gatling', 'sentry_light', 'mine_arms', 'mine_trip', 'mine_ball', 'burner', 'handset', 'scanner', 'beacon', 'car', 'mine_charge']
+ORDER = ['sentry_cannon', 'decoy', 'shield', 'mine_charge', 'stick', 'stick', 'alarm', 'head_gun', 'head_missile', 'head_flame', 'head_shock', 'stinger', 'alarm', 'empty', 'pad', 'sentry_gatling', 'sentry_light', 'mine_arms', 'mine_trip', 'mine_ball', 'burner', 'handset', 'scanner', 'empty', 'car', 'mine_charge']
 #            A              B        C         D             E        F        G         H           I               J             K             L          M        N        O          P               Q              R            S            T           U           V          W          X        Y          Z
-USES = dict(SentryGun='A', SentryHeavy='P', SentryLight='Q', Decoy='BEF', Shield='C', Mine='DZEF', MineArms='REF', MineTrip='SEF', MineBall='TEF', Teleporter='OEF', Emergency='GM', HeadGun='H', HeadMissile='I', HeadFlame='J', HeadShock='K', Swarmers='LN', Burner='U', Car='YV', Scanner='W', Beacon='X')
-FLOOR = dict(SentryGun='A', Decoy='B', Shield='C', Mine='D', Teleporter='E', Emergency='F', Swarmers='K', Beacon='L', SentryHeavy='M', SentryLight='N', MineArms='O', MineTrip='P', MineBall='Q', Burner='R', Car='S', Scanner='T')
-FLOORS = dict(Decoy='decoy', Shield='shield', Mine='mine_charge', Teleporter='pad', Emergency='alarm', Swarmers='stinger', Beacon='beacon', MineArms='mine_arms', MineTrip='mine_trip', MineBall='mine_ball', Burner='burner', Car='car', Scanner='scanner')
+USES = dict(SentryGun='A', SentryHeavy='P', SentryLight='Q', Decoy='BEF', Shield='C', Mine='DZEF', MineArms='REF', MineTrip='SEF', MineBall='TEF', Teleporter='OEF', Emergency='GM', HeadGun='H', HeadMissile='I', HeadFlame='J', HeadShock='K', Swarmers='LN', Burner='U', Car='YV', Scanner='W')
+FLOOR = dict(SentryGun='A', Decoy='B', Shield='C', Mine='D', Teleporter='E', Emergency='F', Swarmers='K', SentryHeavy='M', SentryLight='N', MineArms='O', MineTrip='P', MineBall='Q', Burner='R', Car='S', Scanner='T')
+FLOORS = dict(Decoy='decoy', Shield='shield', Mine='mine_charge', Teleporter='pad', Emergency='alarm', Swarmers='stinger', MineArms='mine_arms', MineTrip='mine_trip', MineBall='mine_ball', Burner='burner', Car='car', Scanner='scanner')
 HELD = '\tScale -1.0 1.0 1.0\n\tOffset 0.0 -30.0 -5.0\n\tNoInterpolation\n'
 def skin_of(n, q, off=False): return 'li_off' if off and q in LIT.get(n, ()) else 'fg_' + n
 def held(fold_):
@@ -218,7 +218,7 @@ def twohand():
 
 # ---------------------------------------------------------------- MODELDEF
 def modeldef(out, folded):
-    T = ['// GENERATED by tools/forge_in.py. Do not edit. The forged gadgets (RS_Forge2 examples/gadgets), 2026-12-24.\n']; SPR = set(); old = open(os.path.join(G_, 'MODELDEF.txt')).read(); comp = open(os.path.join(G_, 'MODELDEF.companion')).read(); W = {}
+    T = ['// GENERATED by tools/forge_in.py. Do not edit. The forged gadgets (RS_Forge2 examples/gadgets), 2026-12-24.\n']; SPR = set(); old = open(os.path.join(G_, 'MODELDEF.txt')).read(); W = {}
     def m(cls, spr, fr, models, lines=''):
         T.append('Model %s\n{\n\tPath "models/rsqga"\n' % cls); SPR.add(spr + fr)
         for i, (md, sk, _) in enumerate(models): T.append('\tModel %d "%s.md3"\n' % (i, md) + ''.join('\tSurfaceSkin %d %d "%s.png"\n' % (i, j, q) for j, q in enumerate(sk)))
@@ -264,7 +264,7 @@ def modeldef(out, folded):
         for d in range(10):
             for slot, spr in enumerate((tens, ones)): m('RSQGA_Car', spr, chr(65 + d), [('fg_ht%d%d' % (slot, d), ['li_' + s], 0)], HELD + '\tDONTCULLBACKFACES\n')
     # what is replaced goes out of the older files
-    gone = re.compile(r'RSQGA_(SentryGun|Decoy|Shield|Mine|Teleporter|Emergency|Head\w+|Swarmers|Beacon|SwarmOut|MineOut|DecoyOut|PadOut|ShieldOut|Mite)$'); have = set(re.findall(r'FrameIndex (\w{4}) (\w)', ''.join(T)))
+    gone = re.compile(r'RSQGA_(SentryGun|Decoy|Shield|Mine|Teleporter|Emergency|Head\w+|Swarmers|SwarmOut|MineOut|DecoyOut|PadOut|ShieldOut|Mite)$'); have = set(re.findall(r'FrameIndex (\w{4}) (\w)', ''.join(T)))
     def cut(t):
         o = []
         for b in re.split(r'(?m)^(?=Model )', t):
@@ -273,7 +273,7 @@ def modeldef(out, folded):
             if c and c[1] == 'RSQGA_SentryOut' or c and c[1] == 'RSQGA_SentryHead' and fr[0][0] == 'QGAG': continue
             o.append(b)
         return ''.join(o)
-    open(os.path.join(G_, 'MODELDEF.txt'), 'w').write(cut(old).replace('wall_green.png', 'wall_blue.png')); open(os.path.join(G_, 'MODELDEF.companion'), 'w').write(cut(comp)); open(os.path.join(G_, 'MODELDEF.forged'), 'w').write(''.join(T))
+    open(os.path.join(G_, 'MODELDEF.txt'), 'w').write(cut(old).replace('wall_green.png', 'wall_blue.png')); open(os.path.join(G_, 'MODELDEF.forged'), 'w').write(''.join(T))
     from PIL import Image
     one = Image.new('RGBA', (1, 1), (0, 0, 0, 0))
     for s in SPR:
@@ -300,7 +300,7 @@ def ghosts(D, folded):
 
 def icons():
     import cv2; from look import raster; from PIL import Image
-    I = dict(SEN='sentry_cannon', SHV='sentry_gatling', SLT='sentry_light', DEC='decoy', SHI='shield', MIN='mine_charge', MAR='mine_arms', MTR='mine_trip', MBA='mine_ball', TEL='pad', EME='alarm', SWA='stinger', BEA='beacon', BUR='burner', CAR='car', SCA='scanner'); rows = []
+    I = dict(SEN='sentry_cannon', SHV='sentry_gatling', SLT='sentry_light', DEC='decoy', SHI='shield', MIN='mine_charge', MAR='mine_arms', MTR='mine_trip', MBA='mine_ball', TEL='pad', EME='alarm', SWA='stinger', BUR='burner', CAR='car', SCA='scanner'); rows = []
     for c, n in I.items():
         t = cv2.imread(os.path.join(M, 'fg_%s.png' % n)); H = t.shape[0]; it = []
         for q, (v, f, uv, nn) in (load(n) if n != 'scanner' else parts_of(n)).items():

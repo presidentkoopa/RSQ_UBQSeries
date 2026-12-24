@@ -48,7 +48,7 @@ class GAT_Scene : EventHandler
 		case 0:		// THE KIT; the three sentries set down by hand, a monster every second and a half in front of them
 			if (t == 0)
 			{
-				static const String K[] = { "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_SentryLight", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner", "RSQGA_Emergency", "RSQGA_Beacon" };
+				static const String K[] = { "RSQGA_SentryGun", "RSQGA_SentryHeavy", "RSQGA_SentryLight", "RSQGA_HeadMissile", "RSQGA_HeadFlame", "RSQGA_HeadShock", "RSQGA_Decoy", "RSQGA_Shield", "RSQGA_Burner", "RSQGA_Teleporter", "RSQGA_Mine", "RSQGA_MineArms", "RSQGA_MineTrip", "RSQGA_MineBall", "RSQGA_Swarmers", "RSQGA_Car", "RSQGA_Scanner", "RSQGA_Emergency" };
 				int n = 0; for (int i = 0; i < K.Size(); i++) { held.Push(K[i]); if (Cnt(K[i]) >= (i < 17 ? 3 : 1)) n++; else Console.Printf("GA note %s: %d", K[i], Cnt(K[i])); }
 				Want(n == K.Size(), String.Format("the kit: %d of %d", n, K.Size()));
 				L(-0.35, 1.0, -0.2); At(-90, -200); Hold("RSQGA_SentryGun"); R(0.1, 0.45, -0.9);

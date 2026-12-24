@@ -337,7 +337,6 @@ def into():
     # ---- the swarmers' ball, 0 shut to 3 open, 4 shut; a mite
     sw = load('swarmer'); gap = lambda v, d: v + np.c_[v[:, 0] * 0, v[:, 0] * 0, np.where(v[:, 2] > 0, d, -d)]; D = (0, 2.2, 5, 7.5, 0); K3 = ('ball_top', 'ball_bottom', 'light')
     out('ball', [(k, [(gap(sw[k][0], d), sw[k][1]) for d in D], *sw[k][2:]) for k in K3]); out('floor_ball', [(k, [(sw[k][0] + (0, 0, 10), sw[k][1])], *sw[k][2:]) for k in K3])
-    be = load('beacon'); out('beacon', [one(be, k) for k in ('beacon', 'light')]); out('held_beacon', [(k, [turn((be[k][0] - (0, 0, 11)) * .75, be[k][1], (0, 0, 0), (0, 1, 0), 20)], *be[k][2:]) for k in ('beacon', 'light')], tall=False)       # for companion.zs, whose MODELDEF is its own
     out('mite', [one(load('mite'), 'mite')]); out('held_ball', [(k, [(sw[k][0] * .56 + (7, 0, 0), sw[k][1])], *sw[k][2:]) for k in K3], tall=False)
     cas = load('case'); out('case', [one(cas, 'case'), one(cas, 'lid')])
 

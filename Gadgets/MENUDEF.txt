@@ -29,30 +29,15 @@ OptionMenu "RSQGA_Options"
 	Option "Gadgets in Levels", "rsqga_found", "OnOff"
 	// tip: How often, in a hundred.
 	Slider "Drop Chance", "rsqga_drop_chance", 0.0, 25.0, 0.5, 1
-	// tip: Three of each gadget when you start a new game, and never again. The emergency button and the beacon come as one. On an arcade route (RSQ Arcade Systems) you start with none: the machine in the break room sells them.
+	// tip: Three of each gadget when you start a new game, and never again. The emergency button comes as one. On an arcade route (RSQ Arcade Systems) you start with none: the machine in the break room sells them.
 	Option "Start With Three of Each", "rsqga_start", "OnOff"
 	// tip: Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out.
 	Option "Load Gadgets Early", "rsqga_load_early", "OnOff"
 	// tip: What flies out when you throw the swarm: the stingers, or the old razor mites.
 	Option "Swarm Look", "rsqga_swarm_look", "RSQGA_SwarmLook"
 	StaticText " "
-	StaticText "Beacon", "Gold"
-	// tip: Who the beacon calls. The Other One: the marine you are not.
-	Option "Who Comes", "rsqga_comp_body", "RSQGA_WhoComes"
-	// tip: The marine's kills score for you.
-	Option "His Kills Are Yours", "rsqga_comp_credit", "OnOff"
-	// tip: A fist up: he holds. An arm out: he goes there. A hand on his shoulder: he follows.
-	Option "Hand Signs", "rsqga_comp_hands", "OnOff"
-	StaticText " "
 	// tip: Puts every RSQ Gadgets setting back to its default. Asks first.
 	RSQGAResetAll "Reset All", "Reset all RSQ Gadgets settings?"
-}
-
-OptionValue "RSQGA_WhoComes"
-{
-	0, "The Other One"
-	1, "Slayer"
-	2, "Doomguy"
 }
 
 OptionValue "RSQGA_SwarmLook"
