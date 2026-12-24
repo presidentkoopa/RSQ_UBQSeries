@@ -1,7 +1,7 @@
 #!/bin/bash
 # run.sh <pack.pk3> <rig folder> <doom2.wad> <out folder>     THE ONE LAUNCH. Writes <out>/list.txt and <out>/s<step>_<n>.png. Test only.
 set -e; H=$(cd "$(dirname "$0")" && pwd); P=$(realpath "$1"); R=$(realpath "$2"); I=$(realpath "$3"); O=$4; mkdir -p "$O"; O=$(realpath "$O"); rm -rf "$O/f"; mkdir -p "$O/f"; rm -f "$O"/*.png "$O/run.log"
-(cd "$H" && rm -f "$O/probe.pk3" && zip -q "$O/probe.pk3" CVARINFO.txt MAPINFO.txt zscript.txt)
+(cd "$H" && rm -f "$O/probe.pk3" && zip -q "$O/probe.pk3" CVARINFO.txt MAPINFO.txt zscript.txt); D=$(mktemp -d); mkdir -p "$D/models/rsqav/fit"; cp "$H/../../models/rsqav/fit/rqf_cow_m.jpg" "$D/models/rsqav/fit/rqf_probe_m.jpg"; (cd "$D" && zip -qr "$O/probe.pk3" models)
 SCR=$(python3 - "$H/zscript.txt" <<'PY'
 import re, sys
 T = [int(x) for x in re.search(r'T_\[\] = \{([^}]*)\}', open(sys.argv[1]).read())[1].split(',')]; assert len(T) == 53, len(T)
@@ -13,7 +13,7 @@ PY
 echo "$SCR"; [ -n "$DRY" ] && exit 0
 cd "$R"; sed -i "s/^vr_mode=.*/vr_mode=10/; s/^vr_control_scheme=.*/vr_control_scheme=0/" config/qzdoom.ini
 env QZ_PCVR=1 QZ_HMD="0 1.6 0 0 0 0" QZ_RHAND="0.28 1.15 -0.42 30 0 0" QZ_LHAND="-0.28 1.15 -0.42 30 0 0" QZ_RES=${QZ_RES:-240} QZ_DUMP_EVERY=2 QZ_DUMP_DIR="$O/f" EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 \
-  timeout ${T:-330} ./qz -iwad "$I" -file "$P" "$O/probe.pk3" -nosound -nostartup -warp 1 -skill 3 +logfile "$O/run.log" "+$SCR" > "$O/run.out" 2>&1 & W=$!
+  timeout ${T:-330} ./qz -iwad "$I" -file "$P" $SKINS "$O/probe.pk3" -nosound -nostartup -warp 1 -skill 3 +logfile "$O/run.log" "+$SCR" > "$O/run.out" 2>&1 & W=$!
 python3 - "$O" $W <<'PY'
 import sys, os, time, re, glob
 from PIL import Image

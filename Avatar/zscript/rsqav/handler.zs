@@ -128,7 +128,7 @@ class RSQAV_Handler : EventHandler
 	transient CVar cvGF, cvGU, cvGI, cvHY, cvHP, cvHR, cvArmFit, cvPredict, cvTurn, cvDebug;
 	transient CVar cvVu, cvHAdj, cvCrouchBtn, cvScheme, cvWScale;
 	transient CVar cvBench, cvBA, cvBP, cvBR, cvBF, cvBD;
-	transient CVar cvArmLayer, cvBody, cvFit;
+	transient CVar cvArmLayer, cvBody, cvFit, cvSkin; transient String fitName; transient int fitN, fitRow, fitAsk; transient bool fitGot;
 	transient int fit, fitLook;          // YOUR OUTFIT (fits.zs): its number, and for a living one the look it is
 	transient String fitPath, fitHand, fitOwn; // what a hand of the first marine's wears now, "" its own (skins.zs HandNow)
 	transient CVar cvCull, cvCullFov, cvLit, cvArmor, cvHurt, cvLow, cvDamage, cvShine;
@@ -137,7 +137,7 @@ class RSQAV_Handler : EventHandler
 	private void FindCVars()
 	{
 		cvReady = true;
-		cvBody = CVar.FindCVar('rsqav_body');   cvFit = CVar.FindCVar('rsqav_outfit');
+		cvBody = CVar.FindCVar('rsqav_body');   cvFit = CVar.FindCVar('rsqav_outfit');   cvSkin = CVar.FindCVar('rsqav_skin');   fitRow = -1;
 		cvEnable = CVar.FindCVar('rsqav_enable');     cvHands = CVar.FindCVar('rsqav_hands');
 		cvArms = CVar.FindCVar('rsqav_arms');         cvTorso = CVar.FindCVar('rsqav_torso');
 		cvLegs = CVar.FindCVar('rsqav_legs');         cvNet = CVar.FindCVar('rsqav_netplay');
@@ -339,6 +339,21 @@ class RSQAV_Handler : EventHandler
 	{
 		armored = B(cvArmor, true) && RSQAV_Own.Armored(pmo);
 		fit = cvFit ? clamp(cvFit.GetInt(), 0, RSQAV_Fit.COUNT - 1) : 0;
+		if (fit > 0 && fit < RSQAV_Fit.PAINTED)                                 // (the pictures are a file of their own: tools/fits_pack.py)
+		{
+			if (fitAsk != fit) { fitAsk = fit; fitGot = TexMan.CheckForTexture(RSQAV_Skins.FIT_PATH .. "rqf_" .. RSQAV_Fit.Stem(fit) .. "_m.jpg", TexMan.Type_Any).IsValid(); }
+			if (!fitGot) fit = 0;
+		}
+		// another mod's skin, by name (fits.zs). The menu's row takes it off again
+		if (cvSkin)
+		{
+			int row = cvFit ? cvFit.GetInt() : 0;
+			if (fitRow >= 0 && row != fitRow && cvSkin.GetString() != "") cvSkin.SetString("");
+			fitRow = row;
+			String sn = cvSkin.GetString();
+			if (!(sn == fitName)) { fitName = sn; fitN = (fitN + 1) & 15; }        // (a new number: everything it is on is told again)
+			if (sn != "" && TexMan.CheckForTexture("models/rsqav/fit/rqf_" .. sn .. "_m.jpg", TexMan.Type_Any).IsValid()) fit = RSQAV_Fit.OTHERS + fitN;
+		}
 		fitLook = RSQAV_Fit.Living(fit);
 		fitOwn = "";
 		for (int k = 0; k < wristSrc.Size() && fitOwn == ""; k++) if (wristSrc[k] != null) fitOwn = wristSrc[k].HandSkin(pmo.player);

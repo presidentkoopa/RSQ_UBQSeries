@@ -50,8 +50,12 @@ class RSQAV_Fit
 	static clearscope String Stem(int i)
 	{
 		static const String T[] = { %s };
+		if (i >= OTHERS) { let c = CVar.FindCVar('rsqav_skin'); return c ? c.GetString() : ""; }
 		return i > 0 && i < PAINTED ? T[i] : "";
 	}
+	// A SKIN ANOTHER MOD BRINGS (the arcade's loot, 2026-12-24): it sets rsqav_skin to the skin's name and has models/rsqav/fit/rqf_<name>_m.jpg (and _d, _g, and _d1 _d2 of the
+	// first two) in its own pack. Which of the pictures are there is asked (skins.zs FitPic): one that is not is the clean one, with no shine
+	const OTHERS = 1000;
 	static clearscope int Living(int i)
 	{
 		static const int T[] = { %s };

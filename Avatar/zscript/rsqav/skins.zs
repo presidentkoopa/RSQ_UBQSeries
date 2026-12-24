@@ -34,6 +34,13 @@ class RSQAV_Skins play
 	static String FitPic(int fit, String kind, int lv, bool shine, int look)
 	{
 		String tl = Tail(shine, look);
+		if (fit >= RSQAV_Fit.OTHERS)
+		{
+			String at = "rqf_" .. RSQAV_Fit.Stem(fit) .. "_", nm;
+			if (!TexMan.CheckForTexture(FIT_PATH .. at .. kind .. ".jpg", TexMan.Type_Any).IsValid()) kind = "m";          // (no gauntlets of its own: the first marine's hands)
+			if (lv) { nm = String.Format("%s%s_d%d.jpg", at, kind, lv); if (!TexMan.CheckForTexture(FIT_PATH .. nm, TexMan.Type_Any).IsValid()) lv = 0; }
+			if (tl != "") { nm = String.Format("%s%s%s%s.png", at, kind, lv ? String.Format("_d%d", lv) : "", tl); if (!TexMan.CheckForTexture(nm, TexMan.Type_Any).IsValid()) tl = ""; }
+		}
 		return String.Format("rqf_%s_%s%s%s", RSQAV_Fit.Stem(fit), kind, lv ? String.Format("_d%d", lv) : "", tl == "" ? ".jpg" : tl .. ".png");
 	}
 	static String Path(int body, int fit) { return RSQAV_Fit.Stem(fit) == "" ? RSQAV_B.SkinPath(body) : FIT_PATH; }

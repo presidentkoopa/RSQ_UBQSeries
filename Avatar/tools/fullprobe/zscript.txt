@@ -301,6 +301,11 @@ class FullProbe : EventHandler
 				if (t % 40 == 35) Res(String.Format("15 outfit %d worn", FI[e]), b.fit == FI[e] && b.fitHand != "", String.Format("hands %s, %s, on %s and %s", b.fitHand, Looks(b), Held(0), Held(1))); } break;
 		case 51: Arms(); if (begins) { let cb = CVar.FindCVar('rsqav_body'); cb.SetInt(1); let cf = CVar.FindCVar('rsqav_outfit'); cf.SetInt(17); EventHandler.SendNetworkEvent("ssq-draw"); }
 			if (t == 60) { let cf = CVar.FindCVar('rsqav_outfit'); cf.SetInt(6); }
+			if (t == 85) { let cs = CVar.FindCVar('rsqav_skin'); cs.SetString("probe"); }
+			if (t == 95) Res("15 a skin another mod brings", b.fit >= 1000 && b.fitHand == "rqf_probe_m.jpg", String.Format("number %d, hands %s, %s", b.fit, b.fitHand, Looks(b)));
+			if (t == 97) { let cf = CVar.FindCVar('rsqav_outfit'); cf.SetInt(6); }
+			if (t == 100) { let cf = CVar.FindCVar('rsqav_outfit'); cf.SetInt(7); }
+			if (t == 104) { let cs = CVar.FindCVar('rsqav_skin'); Res("15 and the menu takes it off", cs.GetString() == "" && b.fit == 7, String.Format("number %d", b.fit)); }
 			if (t == 55 || t == 115) Res(String.Format("15 Doomguy, outfit %d, the saw in his hand", b.fit), b.body == 1 && b.fitHand != "" && Held(1) == "SSQ_ShieldSaw", String.Format("hands %s, saw's hand %s, %s", b.fitHand, b.shIs, Looks(b)));
 			if (end) { let cb = CVar.FindCVar('rsqav_body'); cb.SetInt(0); let cf = CVar.FindCVar('rsqav_outfit'); cf.SetInt(3); EventHandler.SendNetworkEvent("ssq-draw"); Console.Printf("FP DONE %d work, %d do not, on the second map", nOk, nBad); done = true; stage++; t = 0; go.SetInt(0); return; } break;
 		// saved and loaded again (run.sh), and gp_go 3
