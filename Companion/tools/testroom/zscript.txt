@@ -83,7 +83,7 @@ class RSQCO_Room : EventHandler
 		let pv = st.ResolveCredit(e.inflictor);
 		TFLV_WeaponInfo inf = pv != null ? pv.Dominant() : null;
 		if (inf != null && inf.rsqFriend) return;
-		String by = String.Format("scene %d %s (%s) from %s, credit %s", ck != null ? ck.scene : scene, e.inflictor != null ? e.inflictor.GetClassName() .. "" : "nothing", e.damagetype, e.damagesource.GetClassName(), inf != null && inf.wpn != null ? inf.wpn.GetClassName() .. "" : "none");
+		String by = String.Format("scene %d %s (%s) from %s, credit %s", scene, e.inflictor != null ? e.inflictor.GetClassName() .. "" : "nothing", e.damagetype, e.damagesource.GetClassName(), inf != null && inf.wpn != null ? inf.wpn.GetClassName() .. "" : "none");
 		int i = strayBy.Find(by);
 		if (i == strayBy.Size()) { strayBy.Push(by); strayN.Push(0); strayDmg.Push(0); }
 		strayN[i]++; strayDmg[i] += e.damage;
