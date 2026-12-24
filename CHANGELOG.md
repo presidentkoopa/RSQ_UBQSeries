@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Controls: the Tutorial rebuilt; RSQ Whip as in RSQ Castlevania; RSQ Companion on stage (run on the rig, not worn)
+
+- **A lobby with five gates.** After YOUR BODY and YOUR COMPANION you pick a wing: GUNS, HANDS, POWERS, GEAR, THE FIGHT. The gates are real portals: you see the wing through them and walk in.
+- **It looks like the break room**, and what stands in it is the series' own: the models and pictures of the mods, each in the room that teaches it.
+- **New rooms:** YOUR BODY (a mirror), YOUR COMPANION (a round stage: his filmed moves, then your orders by hand), THE WHIP, GADGETS.
+- **Glass in GUNS** breaks when you shoot it or punch it.
+- **A SKIP button in every room.** Every lesson was checked against the mods as they are now: several asked for moves that are gone or have changed, and some of those would have kept you in.
+- **The flashlight's quick key** is on the chart: the off hand's grip twice. The Tactical Rig is out of the help: RSQ Avatar has it inside.
+- **RSQ Whip:** crack something overhead and swing from it, the Flame Whip, and it strikes everything that can be shot.
+
 ## 2026-12-24 RSQ Arcade Systems: the owner's sounds on every arcade menu; the staff roll (compiled, not worn)
 
 - **The arcade's menus play the owner's move1, move2 and select.** They were Doom's own beeps. The episode, difficulty and load screens are the engine's and keep Doom's.

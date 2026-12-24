@@ -51,44 +51,45 @@
 class RSQCT_Classes : EventHandler
 {
 	const MAPNAME = "RSQCLASS";
-	const NR = 22;
+	const NR = 24;
 	const TAG_ROOM = 100;
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
 	const TAG_EXIT = 190;
+	const TAG_LOBBY = 195;  // the lobby between the wings: no lesson
 	const TAG_GATE = 191;   // the way out's teleporter pad
 	const TAG_CALL = 150;            // THE BOSS's plate
 	const C_GREY = 0x909090;
 	const C_GOOD = 0x40FF60;
 	const GUN_HITS = 8;              // GUNS: hits the lock takes
 	const DRY_ROUNDS = 4;            // ...and the rounds the gun is left with
-	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE, R_LIGHT, R_BODY, R_RIP };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
+	enum ERoom { R_DOOR, R_WHEEL, R_FIT, R_GUNS, R_TWO, R_HANDS, R_BACK, R_SHIELD, R_SABER, R_REACH, R_FIRE, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_HOLD, R_SMOKE, R_FORCE, R_LIGHT, R_BODY, R_RIP, R_WHIP, R_GADGET };   // R_HOLD (HEADLOCK) stands after HANDS in the map; its number is the last
 
 	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "HADOUKEN", "SHIELDSAW", "SABER",
-		"REACH", "GRENADES", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE", "FLASHLIGHT AND FLARE", "YOUR BODY", "YOUR COMPANION" };
-	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13, 13, 5, 2 };
+		"REACH", "GRENADES", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE", "FLASHLIGHT AND FLARE", "YOUR BODY", "YOUR COMPANION", "THE WHIP", "GADGETS" };
+	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13, 13, 5, 2, 6, 7 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
-		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF, 0xFFFFFF, 0x40FFFF, 0x40FF40 };
+		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF, 0xFFFFFF, 0x40FFFF, 0x40FF40, 0xB08040, 0xFFE040 };
 	static const String BODY[] = { "ZombieMan", "DoomImp", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
-		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "ZombieMan", "ZombieMan" };
+		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "ZombieMan", "ZombieMan", "DoomImp", "ZombieMan" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
-		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp", "Imp", "RifleZombie", "RifleZombie" };
+		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp", "Imp", "RifleZombie", "RifleZombie", "Imp", "RifleZombie" };
 	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
 		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "PIN, THEN THROW", "HOOK ME, THEN KICK",
-		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME", "OFF GRIP TWICE: LIGHT", "LOOK DOWN", "WATCH THIS" };
+		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME", "OFF GRIP TWICE: LIGHT", "LOOK DOWN", "WATCH THIS", "CRACK IT AT ME", "TRY THESE" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
-		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService", "RSQFF_Handler", "RSQAV_Handler", "RSQCO_Service" };
+		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService", "RSQFF_Handler", "RSQAV_Handler", "RSQCO_Service", "RSQWP_Service", "RSQGA_Service" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 3, 5, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 4, 6, 4, 4, 6, 6 };
+	static const int NSTEP[] = { 2, 4, 3, 4, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 4, 6, 4, 4, 6, 6, 5, 6 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
 	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
 	// tested": SHIELDSAW's sixth step, bit 5, and GRAPPLE's first two, the kick and the chain, are asked for the door as the rest are)
-	static const int XTRA[] = { 0, 0, 4, 28, 0, 0, 2, 39, 6, 8, 12, 7, 4, 0, 0, 0, 0, 0, 0, 7, 0, 0 };
+	static const int XTRA[] = { 0, 0, 4, 12, 0, 0, 2, 39, 6, 8, 12, 7, 4, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -174,7 +175,7 @@ class RSQCT_Classes : EventHandler
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms the avatar's copy of
 	// you stands on the room's pad (the map's spot +7) from the moment you come in until the room is done, and the ghost
 	// hand plays the room's move over and over ("" no figure). HOLSTERS: the holster, then the off hand's draw.
-	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "", "flare", "", "" };
+	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "", "flare", "", "", "", "" };
 
 	bool active, started, bd, leaving;
 	int godSet, notSet, jumpAt;
@@ -661,7 +662,7 @@ class RSQCT_Classes : EventHandler
 		// THE WAY OUT'S TELEPORTER (owner 2026-12-16 09:25: "not just walking into it"; 09:55: "MAKE IT A TELEPORT OUT"):
 		// the room (190) does nothing; its pad (191) ends the map, with the teleport's flash and sound
 		if (tag == TAG_GATE && !leaving) { mo.Spawn("TeleportFog", mo.pos, ALLOW_REPLACE); Leave(); return; }
-		int at = (tag >= TAG_ROOM && tag < TAG_ROOM + NR) ? tag - TAG_ROOM : (tag == TAG_CALL ? R_BOSS : cur);
+		int at = (tag >= TAG_ROOM && tag < TAG_ROOM + NR) ? tag - TAG_ROOM : (tag == TAG_CALL ? R_BOSS : tag == TAG_LOBBY ? -1 : cur);
 		// THE BOSS'S ROOM IS WHEREVER ITS SQUAD IS (owner 2026-12-15 09:45: "miniboss thralls spawn outside of miniboss room
 		// and when i go to kill them room resets"): stepping out of the room sent the whole squad away in fog (SquadGone,
 		// below) and the next room began. While any of the called fight still lives, you are still in THE BOSS.
@@ -694,10 +695,10 @@ class RSQCT_Classes : EventHandler
 		prevOff = Cls(mo.player.OffhandWeapon);
 	}
 
-	// THE MAP'S ORDER (HOLSTERS before THE WHEEL, owner 2026-12-15 02:58: "we need to learn holstering before the wheel has
+	// THE MAP'S ORDER, wing by wing since 2026-12-24: YOUR BODY, YOUR COMPANION, the lobby; its gates GUNS, HANDS, POWERS, GEAR, THE FIGHT (gen_classroom.py). Before that, one line (HOLSTERS before THE WHEEL, owner 2026-12-15 02:58: "we need to learn holstering before the wheel has
 	// us assign a weapon to a holster"; HEADLOCK after HANDS, THE FORCE after SABER, SMOKE BREAK last)
 	// (HADOUKEN, number 6, is not in the map since 2026-12-24: RSQ Melee, now inside RSQ Avatar, sends no shot back with a fist. The shield does that, and SHIELDSAW teaches it)
-	static const int MAPORDER[] = { R_BODY, R_RIP, R_DOOR, R_FIT, R_WHEEL, R_GUNS, R_TWO, R_HANDS, R_HOLD, R_SHIELD, R_SABER, R_FORCE, R_REACH, R_FIRE, R_LIGHT, R_FLOOR, R_SLOW, R_DOWN, R_RANK, R_BOSS, R_SMOKE };
+	static const int MAPORDER[] = { R_BODY, R_RIP,  R_FIT, R_WHEEL, R_GUNS, R_TWO,  R_DOOR, R_HANDS, R_HOLD, R_SHIELD, R_REACH,  R_SABER, R_FORCE, R_WHIP, R_FLOOR, R_SLOW,  R_FIRE, R_LIGHT, R_GADGET,  R_DOWN, R_RANK, R_BOSS, R_SMOKE };
 	int NextRoom(int k)
 	{
 		for (int i = 0; i + 1 < MAPORDER.Size(); i++) if (MAPORDER[i] == k) return MAPORDER[i + 1];
@@ -719,6 +720,8 @@ class RSQCT_Classes : EventHandler
 		// a door that is up counts, however it was opened (THE DOOR is lifted by hand; HANDS' switch is the map's own line)
 		if (!open[cur] && DoorUp(TAG_DOOR + cur)) { open[cur] = true; for (int b = 0; b < NSTEP[cur]; b++) stepsDone[cur] |= 1 << b; BoardShow(cur); Done(cur); Log(String.Format("room %d %s: its door is up", cur, NAMES[cur])); }
 		if (open[cur] || dark[cur]) return;
+		SkipTick(mo);
+		if (open[cur]) return;
 		// the figure is not saved by the avatar: asked again when it says it is down (a load)
 		if (mirrorOn && level.maptime % 35 == 0) { let rg = Svc("RSQTR_RigService"); if (rg && rg.GetInt("mirror.up", "", 0, 0, mo) == 0) FigureUp(cur, mo); }
 		if (cur == R_TWO)
@@ -736,6 +739,7 @@ class RSQCT_Classes : EventHandler
 		}
 		else if (cur == R_BODY) BodyTick(mo);
 		else if (cur == R_RIP) RipTick(mo);
+		else if (cur == R_WHIP) WhipTick(mo);
 		else if (cur == R_DOOR) { DoorLock(); ButtonTick(mo); }
 		else if (cur == R_WHEEL) WheelTick(mo);
 		else if (cur == R_FIT) { FitExtra(mo); FitTick(mo); FitMirror(mo); }
@@ -888,6 +892,7 @@ class RSQCT_Classes : EventHandler
 			FistsOnly(mo, true);
 			Log(String.Format("room %d %s: kit reset (%d holsters cleared)", k, NAMES[k], had));
 		}
+		if (k == R_WHIP) WhipStart(mo);
 		if (k == R_RIP) { FistsOnly(mo, true); RipStart(); }
 		if (k == R_BODY) { FistsOnly(mo, true); bodyPose = 0; chestFor = 0; lookFor = 0; layFor = 0; bodyRude = 0; }
 		// THE WHEEL: the guns are on the Wheel, your hands start as fists
@@ -900,9 +905,8 @@ class RSQCT_Classes : EventHandler
 		{
 			GunKit(mo); GunsHand(mo); GunsStart(mo); twoFor = 0;
 			let gm = Svc("RSQML_Service");
-			if (!gm) Step(R_GUNS, 3);
-			// the pistol whip is RSQ Melee's only while it does BD22 VR Reloaded's ("owns" "club"): not asked without
-			if (!gm || gm.GetInt("owns", "club", 0, 0, null) != 1) Step(R_GUNS, 4);
+			let sh = CVar.FindCVar("rsqml_shove");
+			if (!gm || (sh && !sh.GetBool())) Step(R_GUNS, 3);
 		}
 		if (k == R_TWO) { GunKit(mo); lockGun[0] = ""; lockGun[1] = ""; dualTic = -1; if (!There("RSQ_Dual")) Step(R_TWO, 0); }
 		if (k == R_HANDS) { punchN = 0; unkTic = 0; pairTic = -9; FistsOnly(mo, true); PairOn(); }
@@ -1023,7 +1027,7 @@ class RSQCT_Classes : EventHandler
 		String n = String.Format("%s", w.GetClassName()).MakeLower();
 		if (n.IndexOf("saber") >= 0 || n.IndexOf("saw") >= 0 || n.IndexOf("whip") >= 0 || n.IndexOf("axe") >= 0) return false;
 		if (w is "Fist") return true;
-		if (n.IndexOf("fist") >= 0 || n.IndexOf("glove") >= 0 || n.IndexOf("melee_attacks") >= 0 || n.IndexOf("rsq_hands") >= 0 || n.IndexOf("forcehand") >= 0) return true;
+		if (n.IndexOf("fist") >= 0 || n.IndexOf("glove") >= 0 || n.IndexOf("melee_attacks") >= 0 || n.IndexOf("rsq_hands") >= 0 || n.IndexOf("forcehand") >= 0 || n.IndexOf("freehand") >= 0) return true;
 		bool found; int slot, idx;
 		[found, slot, idx] = mo.player.weapons.LocateWeapon(w.GetClass());
 		if (found && slot == 1) return true;
@@ -1139,6 +1143,7 @@ class RSQCT_Classes : EventHandler
 		if (lit == 2 && !torchHad) { torchHad = true; Extra(R_LIGHT, 0, "LIGHT"); if (!(stepsDone[R_LIGHT] & 2)) Say(R_LIGHT, "TWICE AGAIN: OFF"); }
 		else if (lit >= 0 && lit != 2 && torchHad && !(stepsDone[R_LIGHT] & 2)) { Extra(R_LIGHT, 1, "DARK"); Say(R_LIGHT, "NOW THE FLARE GUN"); }
 		let fs = Svc("RSQFF_Service");
+		if (fs && fs.GetInt("flare.phase", "", mo.PlayerNumber(), 0, null) < 0 && level.maptime % 35 == 0) { Extra(R_LIGHT, 2, "OFF IN ITS MENU"); Step(R_LIGHT, 3); Finish(R_LIGHT); return; }
 		if (fs && fs.GetInt("flare.phase", "", mo.PlayerNumber(), 0, null) >= 1)
 		{
 			if (!(stepsDone[R_LIGHT] & 4)) Say(R_LIGHT, "FIRE IT");
@@ -1460,6 +1465,8 @@ class RSQCT_Classes : EventHandler
 	}
 	void SmokeKey(PlayerPawn mo)
 	{
+		// the pocket never runs dry in here (one is lost by A away from the lips, or by seven seconds unlit: with none left the key never rose)
+		if (!keyUp && !open[R_SMOKE] && level.maptime % 35 == 0) { String cn = "RSQTR_CigPack"; class<Inventory> cc = cn; let tok = cc ? mo.FindInventory(cc) : null; if (cc && !tok) mo.GiveInventory(cc, 2); else if (tok && tok.Amount < 2) tok.Amount = 2; }
 		if (!keyUp || open[R_SMOKE] || (stepsDone[R_SMOKE] & 16) || level.maptime % 7) return;
 		if (mo.CheckKeys(1, false, true)) { Step(R_SMOKE, 4); Say(R_SMOKE, "LIFT THE DOOR"); }
 	}
@@ -1560,6 +1567,37 @@ class RSQCT_Classes : EventHandler
 		btnHalf = (z1 - z0) * 0.5;
 		Log(String.Format("the door's button: at %.0f %.0f %.0f, %.0f across", btnAt.x, btnAt.y, btnAt.z, btnHalf * 2));
 	}
+	// EVERY ROOM CAN BE PASSED (2026-12-24, his word: "user friendly"): a small button by each door (line id 1000 + the room). A hand laid on it for half a second, or Use beside it, opens
+	// the door. So no lesson can keep anybody in, whatever mod it asks for changes.
+	int skipFor;
+	void SkipTick(PlayerPawn mo)
+	{
+		if (cur < 0 || open[cur]) { skipFor = 0; return; }
+		let it = level.CreateLineIdIterator(1000 + cur);
+		int i = it.Next();
+		if (i < 0) return;
+		Line l = level.lines[i];
+		Vector2 at = (l.v1.p + l.v2.p) * 0.5;
+		Sector sec = l.frontsector;
+		double z = (sec.floorplane.ZatPoint(sec.centerspot) + sec.ceilingplane.ZatPoint(sec.centerspot)) * 0.5;
+		bool on = false;
+		if (mo.OverrideAttackPosDir)
+			for (int h = 0; h < 2; h++)
+			{
+				Vector3 hp = h == 0 ? mo.AttackPos : mo.OffhandPos;
+				if ((hp.xy - at).Length() <= 13 && abs(hp.z - z) <= 13) on = true;
+			}
+		if (!on && (mo.player.cmd.buttons & BT_USE) && (mo.pos.xy - at).Length() < 52) on = true;
+		if (!on) { skipFor = 0; return; }
+		if (++skipFor < 18) return;
+		skipFor = 0;
+		Log(String.Format("room %d %s: passed by its button", cur, NAMES[cur]));
+		OpenRoom(cur, true);
+		Pulse(cur, C_GOOD, 3);
+		Say(cur, "");
+		let who = Who(cur);
+		React(who, "LATER THEN", C_GOOD);
+	}
 	void ButtonTick(PlayerPawn mo)
 	{
 		if ((stepsDone[R_DOOR] & 1) || open[R_DOOR]) return;
@@ -1625,10 +1663,8 @@ class RSQCT_Classes : EventHandler
 		if (e.Thing == teacher[R_SHIELD] && cur == R_SHIELD && Named(e.Inflictor, "ssq_disc") && !open[R_SHIELD])
 		{ Step(R_SHIELD, 3); Step(R_SHIELD, 4); React(e.Thing, "HIT", C_GOOD); Finish(R_SHIELD); }
 		// SHIELDSAW's bash: the shield shoved into the teacher (its blow is 'Melee', yours)
-		// GUNS' pistol whip (RSQ Melee club.zs, with BD22 VR Reloaded: Brutal Doom's own punch, MeleeStrike..., flies from the
-		// swung pistol): that blow on the teacher
-		if (e.Thing == teacher[R_GUNS] && cur == R_GUNS && e.DamageSource && e.DamageSource.player && Named(e.Inflictor, "meleestrike"))
-			Extra(R_GUNS, 4, "WHIPPED");
+		// GUNS' shove with BD22 VR Reloaded is that set's own butt strike (a KickAttack from the player): the teacher does not move from it, so the blow counts
+		if (e.Thing == teacher[R_GUNS] && cur == R_GUNS && e.DamageSource && e.DamageSource.player && Named(e.Inflictor, "kickattack")) Extra(R_GUNS, 3, "SHOVED");
 		let mlq = Svc("RSQML_Service");
 		if (e.Thing == teacher[R_SHIELD] && cur == R_SHIELD && e.DamageType == 'Melee' && e.DamageSource && e.DamageSource.player
 			&& Named(e.DamageSource.player.OffhandWeapon, "ssq_") && (!mlq || mlq.GetInt("punch.kind", "", 0, 0, e.Inflictor) < 0))
@@ -1753,7 +1789,7 @@ class RSQCT_Classes : EventHandler
 			gotKey = true;
 			Step(R_REACH, 0);
 			React(teacher[R_REACH], "GOT IT", C_GOOD);
-			Say(R_REACH, "THROW THE BARREL");
+			Say(R_REACH, "LOOK AT THE BRICKS, OFF TRIGGER");
 		}
 		let wall = Spot(100 * R_REACH + 4);
 		let bsp = Spot(100 * R_REACH + 3);
@@ -1892,7 +1928,7 @@ class RSQCT_Classes : EventHandler
 			if ((hp.xy - eye.xy).Length() > 0.32 * upm || dz < 0.10 * upm || dz > 0.50 * upm) pose = false;
 		}
 		if (pose && (mo.AttackPos - mo.OffhandPos).Length() > 0.30 * upm) pose = false;
-		if (pose) { if (++chestFor >= 14) Extra(R_FIT, 2, "CENTERED"); }
+		if (pose) { if (++chestFor == 14 && !(stepsDone[R_FIT] & 4)) { EventHandler.SendNetworkEvent("rsqtr_recenter"); Extra(R_FIT, 2, "IT FITS"); }; }
 		else chestFor = 0;
 	}
 
@@ -2034,6 +2070,56 @@ class RSQCT_Classes : EventHandler
 			return;
 		}
 		if (sv.GetInt("down") == 0) { Step(R_RIP, 5); OpenRoom(R_RIP); }
+	}
+
+	// ---- THE WHIP (RSQ Whip; owner 2026-12-24 17:38: "rewrite the whip to be the same as the RSQ Castlevania whip in its behavior"). Its service counts what it has done (RSQWP_Service
+	// "count.<move>"): each step is that number going up. The cracking opens the door with the shield; the catch, the swing and the flame are asked with them, and the skip button passes any.
+	static const String WHIPNUM[] = { "count.touch", "count.shield", "count.catch", "count.letgo", "count.flame" };
+	int whipWas[6];
+	Actor whipHang[2];
+	int WhipAsk(Service sv, PlayerPawn mo, String what) { return sv.GetInt(what, "", 0, 0, mo); }
+	void WhipHand(PlayerPawn mo)
+	{
+		String cn = "RSQWP_WhipWeapon";
+		class<Weapon> wc = cn;
+		if (!wc) return;
+		Give(mo, cn);
+		let w = Weapon(mo.FindInventory(wc));
+		if (w && mo.player.ReadyWeapon != w && mo.player.OffhandWeapon != w) mo.player.PendingWeapon = w;
+	}
+	void WhipStart(PlayerPawn mo)
+	{
+		FistsOnly(mo);
+		WhipHand(mo);
+		let sv = Svc("RSQWP_Service");
+		for (int i = 0; sv && i < 5; i++) whipWas[i] = WhipAsk(sv, mo, WHIPNUM[i]);
+		if (sv) whipWas[5] = WhipAsk(sv, mo, "count.hit");
+		// something overhead to catch, over the pit: Doom's own hanging bodies
+		for (int i = 0; i < 2; i++)
+		{
+			let sp = Spot(100 * R_WHIP + 3 + i);
+			if (!sp || (whipHang[i] && !whipHang[i].bDestroyed)) continue;
+			whipHang[i] = Actor.Spawn("BloodyTwitch", (sp.pos.xy, home[R_WHIP].z + 86), NO_REPLACE);
+			if (whipHang[i]) { whipHang[i].bNOGRAVITY = true; whipHang[i].SetZ(home[R_WHIP].z + 86); }
+		}
+	}
+	void WhipTick(PlayerPawn mo)
+	{
+		let sv = Svc("RSQWP_Service");
+		if (!sv) return;
+		if (level.maptime % 70 == 0 && WhipAsk(sv, mo, "is.held") <= 0) WhipHand(mo);
+		static const String GOOD[] = { "CRACK", "SPUN", "CAUGHT", "OVER", "FLAME" };
+		static const String ASKS[] = { "CRACK IT AT ME", "SPIN IT", "CATCH THE BODY", "SWING, LET GO", "HIGH, THEN DOWN" };
+		for (int i = 0; i < 5; i++)
+		{
+			if (stepsDone[R_WHIP] & (1 << i)) continue;
+			bool up = WhipAsk(sv, mo, WHIPNUM[i]) > whipWas[i] || (i == 0 && WhipAsk(sv, mo, "count.hit") > whipWas[5]);
+			if (!up) continue;
+			Step(R_WHIP, i);
+			React(teacher[R_WHIP], GOOD[i], C_GOOD);
+			for (int b = 0; b < 5; b++) if (!(stepsDone[R_WHIP] & (1 << b))) { Say(R_WHIP, ASKS[b]); break; }
+		}
+		if ((stepsDone[R_WHIP] & 31) == 31) OpenRoom(R_WHIP);
 	}
 
 	// ---- THE FORCE (QuestSaber; UBQS_SaberService "gripped" 1 while a grip holds it, "pulled" tics since a Pull took it).
@@ -2662,7 +2748,13 @@ class RSQCT_Classes : EventHandler
 		int n = SquadCount();
 		SquadPin(Player());
 		// (a fight that came by itself, not by the card or the plate: the board and the hold begin with its first monster)
-		if (!fightOn && n > 0) { fightOn = true; fightBits = 0; squadPeak = n; BoardShow(R_BOSS); Log("the Boss: a fight is here uncalled"); }
+		if (!fightOn && n > 0)
+		{
+			Log("the Boss: a fight is here uncalled");
+			// (RSQ Miniboss sends it by itself when you wait: the card then does nothing, so the room counts it as called)
+			if (!open[R_BOSS]) BossCalled("it came by itself"); else { fightOn = true; fightBits = 0; BoardShow(R_BOSS); }
+			squadPeak = n;
+		}
 		if (!fightOn) return;
 		int bits = fightBits;
 		if (squadPeak > 1 && n <= 1) bits |= 1;
@@ -2759,6 +2851,8 @@ class RSQCT_Classes : EventHandler
 			// the smoke's own slow time (the avatar: rsqtr_cigslowmo, and the rsm_pulse it asks RSQ SlowMo for), once it is lit
 			else if ((e.Name ~== "rsqtr_cigslowmo" || e.Name ~== "rsm_pulse") && (stepsDone[R_SMOKE] & 4)) { Step(R_SMOKE, 3); RaiseKey(); Say(R_SMOKE, (stepsDone[R_SMOKE] & 16) ? "LIFT THE DOOR" : "TAKE THE KEY"); }
 		}
+		// (in the air both hands swung down is the lesson done, whether or not the fists let the blow through beside a holster)
+		if (e.Name ~== "rsqml_pair" && cur == R_FLOOR && e.Args[0] == 0) { let pl = Player(); if (pl && pl.pos.z > pl.floorz + 8) Extra(R_FLOOR, 2, "POUND!"); }
 		if (e.Name ~== "rsqml_pair" && cur == R_HANDS && !open[R_HANDS] && (e.Args[0] == 0 || e.Args[0] == 3))
 		{
 			pairTic = level.maptime;

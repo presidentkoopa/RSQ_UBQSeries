@@ -178,6 +178,7 @@ class RSQWP_Whip : EventHandler
 		handSpd[i] = 0; reachTic[i] = 0; baseLen[i] = wlen[i];
 		LsReset(i);                           // lash.zs: the hand that drew it is not a swing or a crack
 		RealReset(i);                         // real.zs
+		GrReset(i);                           // grapple.zs
 		lsLast[i] = level.maptime + (level.maptime < 40 ? 30 : 0);     // the first poses of a level are no swing
 		Vector3 b, d;
 		[b, d] = Handle(i, pmo, hand);
@@ -374,6 +375,8 @@ class RSQWP_Whip : EventHandler
 		bool ok = wstate[i] != ST_ROLL && !snapDraw[i] && wl[o + NN] && hid == slpHid[i]
 			&& settled && rest && flyTic[i] <= 0 && (!realOn || (!twOn[i] && !spOn[i]))
 			&& tipSpd[i] < SLEEP_TIP && hs < SLEEP_HAND
+			&& !(grOn && (gCand[i * GR_NC] || GrSign(i, wby[i], i & 1)))      // the other hand raised: the hook points glint (grapple.zs)
+			&& Aflame(wby[i]) <= 0                                            // burning, its look changes (flame.zs)
 			&& (b - hb[i]).Length() < SLEEP_DRIFT && ((b + d * HANDLEN) - (hb[i] + hd[i] * HANDLEN)).Length() < SLEEP_DRIFT;
 		slpHid[i] = hid;
 		return ok;
@@ -387,6 +390,7 @@ class RSQWP_Whip : EventHandler
 	{
 		realOn = rsqwp_real;         // REAL WHIP, the one switch (real.zs): on, the thong is the weapon; off, the moves are read off the hand
 		if (level.maptime % 35 == 3) ShotsTidy();     // the monsters' shots the shield knows of (real.zs): the dead ones out
+		grOn = realOn && rsqwp_grapple;     // the whip as a grapple (grapple.zs)
 		SlowTick();                  // a perfect crack's moment of slow motion (real.zs)
 		// the whip weapon is in every player's slot 1 while RSQ Whip is on (no console needed)
 		if (level.maptime % 35 == 1 && rsqwp_on && rsqwp_whip_weapon)
@@ -469,12 +473,15 @@ class RSQWP_Whip : EventHandler
 			msCol += MSTimeF() - tA;
 			Mend(i, pmo, b, d);
 			Fly(i);                       // a lash or a ground crack rolls out to where it lands (chain.zs)
-			if (realOn) RealTick(i, pmo, hand, peakAt, peakVel);   // the crack, the shield, the hum (real.zs)
+			// THE GRAPPLE (grapple.zs): caught on a hook point the thong is the rope's, and makes no crack, hum or shield
+			if (GrTick(i, pmo, hand)) {}
+			else if (realOn) RealTick(i, pmo, hand, peakAt, peakVel);   // the crack, the shield, the hum (real.zs)
 			Touch(i, pmo, hand);          // whatever the thong itself runs into (chain.zs)
 			tA = MSTimeF();
 			Draw(i);
 			msDraw += MSTimeF() - tA;
 		}
+		FlameTick();                 // the Flame Whip: its gesture, its button, its fire (flame.zs)
 	}
 
 	// ---- the body's frame -------------------------------------------------------------------------------------
@@ -509,6 +516,7 @@ class RSQWP_Whip : EventHandler
 
 	override void RenderOverlay(RenderEvent e)
 	{
+		GrLook();                    // grapple.zs: the swing's vignette (this machine's eye only)
 		let p = players[consoleplayer];
 		if (!p || !p.mo || !p.mo.OverrideAttackPosDir) return;
 		let mo = p.mo;
@@ -1551,6 +1559,7 @@ class RSQWP_Whip : EventHandler
 
 	void Halt(int i)
 	{
+		GrLetGo(i, wby[i], i & 1, "the whip left the hand"); GrReset(i);     // grapple.zs (while wby is still known)
 		wstate[i] = ST_IDLE;
 		byWeapon[i] = false;
 		wby[i] = null;
@@ -1572,6 +1581,7 @@ class RSQWP_Whip : EventHandler
 	override void WorldUnloaded(WorldEvent e)
 	{
 		for (int i = 0; i < NW; i++) if (wstate[i] != ST_IDLE) Halt(i);
+		for (int i = 0; i < NW; i++) GrReset(i);     // no glint left behind
 		SlowEnd();                   // real.zs: never leave a level with the world held
 	}
 }

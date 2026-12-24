@@ -49,6 +49,30 @@ OptionMenu "RSQWP_Options"
 	// tip: How strong the hum and the kick are in your whip hand. 0 turns them off.
 	Slider "Hum and Kick in the Hand", "rsqwp_feel", 0.0, 3.0, 0.25, 2
 	StaticText " "
+	StaticText "Swing From Lights", "Gold"
+	// tip: Raise your other hand: lights and hanging things over your head glint. Crack one and the whip catches. Hold the trigger to swing, let go to drop.
+	Option "Catch Overhead and Swing", "rsqwp_grapple", "OnOff"
+	// tip: Off: every crack on a light over your head catches, other hand raised or not.
+	Option "Only With the Other Hand Raised", "rsqwp_grapple_hand", "OnOff"
+	// tip: How far the view narrows while you swing. 0 is not at all.
+	Slider "Narrow the View While Swinging", "rsqwp_grapple_vignette", 0.0, 1.0, 0.1, 1
+	StaticText " "
+	StaticText "Flame Whip", "Gold"
+	// tip: Hold the whip high over your head, still for half a second, then bring it down hard. It burns for ten seconds and hits half again as hard.
+	Option "Flame Whip", "rsqwp_flame", "OnOff"
+	// tip: Or hold the whip hand's alt fire half a second and let go. No gesture needed.
+	Option "Hold Alt Fire, Let Go", "rsqwp_flame_button", "OnOff"
+	// tip: Flares, rings, pillars of light and a seal under your feet when it lights.
+	Option "Dazzling Light", "rsqwp_flame_dazzle", "OnOff"
+	// tip: On: overhead is measured from your eyes, standing or seated. Off: from the floor.
+	Option "Overhead Is Measured From Your Eyes", "rsqwp_flame_from_head", "OnOff"
+	// tip: How far over your eyes to hold the whip, in meters.
+	Slider "How Far Over Your Eyes", "rsqwp_flame_over", 0.0, 0.6, 0.05, 2
+	// tip: Used when it is not measured from your eyes: how high over the floor, in meters.
+	Slider "If Not: How High Over the Floor", "rsqwp_flame_height", 1.2, 2.2, 0.05, 2
+	// tip: How fast you must bring it down, in meters a second. Lower is easier.
+	Slider "How Hard It Must Come Down", "rsqwp_flame_down", 1.5, 5.0, 0.25, 2
+	StaticText " "
 	// tip: The hand on the handle, how the whip moves, and the debug log.
 	Submenu "Test and Debug", "RSQWP_Test"
 	// tip: Puts every RSQ Whip setting back to its default. Asks first.

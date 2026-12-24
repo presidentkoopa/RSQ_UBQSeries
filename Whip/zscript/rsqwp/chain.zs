@@ -3,7 +3,7 @@
 // glowing, the handle's jewels lit). RSQ Castlevania's zscript/rcvw/level.zs of 2026-12-21 under this mod's names, at
 // its third level, THE HOLY CHAIN: the chain awake with the morning star at its end, half as long again, 1.6 times as
 // hard, its forward lash reaching 120; violet-white at rest and red as it strikes. Its leather whip (1), its dark chain
-// (2), the flame whip's hook and the levels themselves stayed there. The damage is still this mod's own kind, Whip
+// (2) and the levels themselves stayed there. (The flame whip came on 2026-12-24: flame.zs.) The damage is still this mod's own kind, Whip
 // (Castlevania's holy kind is its own game's; whip.zs DmgType has why Brutal Doom needs a kind of ours). What the thong itself runs into, the thong rolled out to where a blow lands, one crack is
 // one hit, and the look: all here.
 //
@@ -74,19 +74,23 @@ extend class RSQWP_Whip
 	}
 
 	// WHATEVER THE THONG ITSELF RUNS INTO. Any link of its outer two thirds going fast enough cuts what it passes through,
-	// harder the faster, so a crack that the moves do not recognize still lands. The Series' targets: monsters (the Wide
-	// Swing's rule, lash.zs; Castlevania's touch cuts every shootable thing: its candles).
+	// harder the faster, so a crack that the moves do not recognize still lands. Every shootable thing, as Castlevania's
+	// (2026-12-24); one that is no monster and no shot is struck after the walk (lash.zs Things: RSQ Melee's barrels first).
 	void Touch(int i, PlayerPawn pmo, int hand)
 	{
-		if (wstate[i] != ST_OUT || tipSpd[i] < TOUCH_MIN) return;
+		if (wstate[i] != ST_OUT || tipSpd[i] < TOUCH_MIN || GrHeld(i)) return;     // (grapple.zs: a caught thong is the rope's)
 		int o = i * NP, k0 = max(NN / 3, int(cp[i]) + 1);
 		double far = 0;
 		for (int k = k0; k < NP; k++) far = max(far, (wp[o + k].xy - pmo.pos.xy).Length());      // room and map share x and y
+		Actor bar = null;
+		double barS = 0;
+		int cuts = 0;
 		let it = BlockThingsIterator.Create(pmo, far + 40);
 		while (it.Next())
 		{
 			let v = it.thing;
-			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || !v.bISMONSTER || v.bFRIENDLY || NotATarget(v) || JustHit(i, v)) continue;
+			if (!v || v == pmo || v.player || v.Health <= 0 || !v.bSHOOTABLE || v.bNONSHOOTABLE || v.bFRIENDLY || NotATarget(v) || JustHit(i, v) || GrSpares(i, v)) continue;     // (grapple.zs: what glints is caught by a crack, not cut)
+			if (v.bMISSILE && v.target == pmo) continue;
 			double best = 0; Vector3 at = (0, 0, 0), way = (0, 0, 0);
 			for (int k = k0; k < NP; k++)
 			{
@@ -106,6 +110,18 @@ extend class RSQWP_Whip
 			if (best <= 0 || !pmo.CheckSight(v, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
 			int dmg = int(LASH_DMG * CHAIN_DMG * clamp(best / TOUCH_FULL, 0.25, 1.0));
 			if (realOn && (twOn[i] || spOn[i])) dmg = max(1, int(dmg * TWIRL_DMG));     // spun, it is a shield (real.zs)
+			cuts++;
+			if (!v.bISMONSTER && !v.bMISSILE)
+			{
+				ThingAdd(v, dmg);
+				if (best > barS) { bar = v; barS = best; }
+				if (realOn) TouchSound(pmo, at, best);
+				else Noise(pmo, 'crack', at);
+				RSQWP_Looks.Spark(at, 'crack');
+				Buzz(pmo, hand, 0.8, 4);
+				if ((rsqwp_debug != 0)) Console.Printf("T_WPW %d TOUCH t%d: %s at %.0f for %d", i, level.maptime, v.GetClassName(), best, dmg);
+				continue;
+			}
 			Note(i, v, dmg);
 			// the real whip keeps the crack's sound for the crack: what the thong lands on has its own (real.zs TouchSound)
 			if (realOn) TouchSound(pmo, at, best);
@@ -119,6 +135,8 @@ extend class RSQWP_Whip
 			if (!v.bDONTTHRUST && v.Mass < HEAVY_MASS && way.xy.Length() > 0.01) v.vel.xy += way.xy.Unit() * LASH_PUSH * clamp(400.0 / max(v.Mass, 50), 0.3, 2.0);
 			Stagger(v);
 		}
+		Things(i, pmo, hand, bar, "whip lash");
+		if (cuts > 0) Count(pmo, TL_TOUCH);
 	}
 
 	// The handle and the chain, piece by piece, and the morning star. The handle's piece (0) is the world's copy of the
@@ -128,7 +146,7 @@ extend class RSQWP_Whip
 	void Draw(int i)
 	{
 		int o = i * NP;
-		bool hot = swinging[i] || tipSpd[i] >= TOUCH_MIN;
+		bool hot = swinging[i] || tipSpd[i] >= TOUCH_MIN || Aflame(wby[i]) > 0;     // (burning, it is red all the while: flame.zs)
 		double w = CHAIN_W * rsqwp_rope_width;
 		Vector3 base = ToMap(hb[i]);
 		for (int k = 0; k < NP; k++)
