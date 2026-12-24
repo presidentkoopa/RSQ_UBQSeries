@@ -1,4 +1,4 @@
-# RESULTS, 2026-12-24 13:15: THREE STARTS, room40, room41, room42. `companion-brain`. NONE IS LEFT WITHOUT HIS WORD
+# RESULTS, 2026-12-24 13:12: THREE STARTS, room40, room41, room42. `companion-brain`. NONE IS LEFT WITHOUT HIS WORD
 
 **room40** (12:54): everything of the day compiled at the first start, all 14 scenes played, no script error. MOST OF ITS FIGHTS ARE VOID: the test room's code for scenes 93 and 94
 ran inside every scene. WHY: past 256 different whole numbers in one function this engine compiles `x == number` as ALWAYS TRUE (`tools/bigfuncs.py` has the how; it measures

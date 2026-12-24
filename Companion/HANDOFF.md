@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 13:15. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-brain` HOLDS ALL THE NEW CODE, RUN TWICE
+# HANDOFF: RSQ Companion, 2026-12-24 13:12. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-brain` HOLDS ALL THE NEW CODE, RUN TWICE
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
