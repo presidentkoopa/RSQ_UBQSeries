@@ -24,7 +24,7 @@ while True:
     for f in F[:-3]:
         if keep is None or f < keep: os.remove(f)
     if not stop and time.time() - last > 300: stop = time.time(); open(O + '/stuck', 'w').write('the log stood still')
-    if stop and time.time() > stop: subprocess.run(['pkill', '-f', O + '/run.log'])
+    if stop and time.time() > stop: subprocess.run(['pkill', '-f', r'^\S*qz(doom)? .*' + O + '/run.log'])          # (the engine alone, not a shell that names the log)
     if os.path.exists(O + '/over'): break
     time.sleep(.25)
 for f in glob.glob(O + '/frames/*.ppm'): os.remove(f)

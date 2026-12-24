@@ -299,3 +299,6 @@ SPECIAL THANKS TO THE MEMBERS OF THE QZD COMMUNITY	owner 2026-12-24 10:29, for t
 = SPECIAL THANKS TO THE MEMBERS OF THE QZD COMMUNITY	owner 2026-12-24 10:29, for the staff roll
 SCREENSHOT	owner 2026-12-24 10:30: "a button to take a screenshot of the password"
 SAME MAPSET	owner 2026-12-24 10:43: "you both need to load the same mapset(s)"
+DEL	a key of the keyboard he asked for, 2026-12-24 12:59
+OK	a key of the keyboard he asked for, 2026-12-24 12:59
+ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	the name page's keys

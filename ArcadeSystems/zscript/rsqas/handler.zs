@@ -362,14 +362,14 @@ class RSQAS_Handler : EventHandler
 		if (!black.IsValid()) return;
 		for (int s = 0; s < 3; s++)                     // (the third: the rainbow hall, behind its wall)
 		{
-			double x0 = s == 0 ? LANE_L0 : s == 1 ? LANE_R0 : -HALL_X, x1 = s == 0 ? LANE_L1 : s == 1 ? LANE_R1 : HALL_X;
-			for (double y = LANE_GO - 96; y < 1080; y += 40)
+			double x0 = s == 0 ? LANE_L0 - 40 : s == 1 ? LANE_R0 - 40 : -HALL_X - 48, x1 = s == 0 ? LANE_L1 + 40 : s == 1 ? LANE_R1 + 40 : HALL_X + 48;
+			for (double y = LANE_GO + 180; y < 1020; y += 40)             // (the frames go on turning beyond the place where he is taken)
 			{
-				let d = Actor.Spawn("RSQAS_Dark", (x0, y, 176), NO_REPLACE);
+				let d = Actor.Spawn("RSQAS_Dark", (x0, y, 171), NO_REPLACE);
 				if (!d) continue;
 				d.angle = 270;
 				d.picnum = black;
-				d.scale = ((x1 - x0) / 64.0, 192.0 / 16.0);
+				d.scale = ((x1 - x0) / 64.0, 240.0 / 16.0);
 			}
 		}
 	}

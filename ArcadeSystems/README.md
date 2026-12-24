@@ -1,140 +1,117 @@
 <p align="center"><img src="../design/readme_art/mods/arcadesystems_title.gif" alt="RSQ Arcade Systems"></p>
 
-A run through your own map packs, for stock QuestZDoom 17.3. Maps are picked from whatever you have loaded. After each
-one you come back to the break room and choose the next: the easier map on the left, the harder one on the right. A run goes on for as long as you like.
+**Turn every map pack you own into one long arcade run.** Beat a map, walk back into the break room, pick the next one, spend your gold, play some pool, and see how deep you can get.
+For stock QuestZDoom 17.3.
 
-Maps played the normal way are not touched.
+<p align="center"><img src="renders/hallway_turning.gif" alt="A walk down a hallway of turning neon frames over a grated floor" width="640"></p>
 
-<p align="center"><img src="renders/break_room.jpg" alt="The break room: both maps standing as holograms, their names and counts on the board, a hallway to each" width="720"></p>
+<p align="center"><b><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3">Download RSQ_ArcadeSystems.pk3</a></b><br><sub>It needs no other mod. Maps you play the normal way are not touched.</sub></p>
 
-**[Download RSQ_ArcadeSystems.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3)**. It needs no other mod.
+[Start](#start) · [Chase a friend's score](#chase-a-friends-score) · [Pick a map](#pick-a-map) · [The break room](#the-break-room) · [Bar, lounge and lanes](#the-bar-the-lounge-and-the-lanes) · [How a run goes](#how-a-run-goes) · [Options](#options)
 
-## How to start
+## Start
 
-When the game starts, the board check reads every map you have loaded. Each one comes up as its own little plan, in the color of what it is built of, and the counts climb as it goes. A press skips it.
+1. Load the pack with your map packs. At the start, the board check reads every map you have loaded and draws each one as a little plan. A press skips it.
+2. Pick **GAME START**, then Arcade Route.
+3. The first time, enter your three letters. They go on the ranking.
 
 <p align="center"><img src="renders/board_check.gif" alt="The board check: files, counts and bars filling as every map is read" width="420"></p>
 
-Pick **GAME START** on the title screen, then Arcade Route.
+## Chase a friend's score
+
+No server and no account. Your whole route fits in eighteen letters.
+
+1. In the break room, smack the **PASSWORD** board beside the memory card. Your password comes up.
+2. **SCREENSHOT** under it saves a picture to send. It goes where your other screenshots go.
+3. Your friend picks PASSWORD on the title and enters it on the keyboard there: the stick moves, A presses, B rubs out. A real keyboard works too.
+4. He starts **the same route from its first map**, with your name and score on his board and on the ranking.
+
+<p align="center"><img src="renders/keyboard.jpg" alt="The keyboard on the title, with its letters, DEL and OK" width="420"></p>
+
+You both need the same maps loaded. The password holds the route, your name, your score and how far you got: no guns and no gold.
+
+## Pick a map
+
+Both maps stand in front of you as holograms, with their monsters, items and secrets counted. Take the **green** hallway for the lighter of the two or the **red** one for the heavier.
+Either way, it is harder than the map you just beat.
+
+<p align="center"><img src="renders/break_room.jpg" alt="The break room: both maps standing as holograms, their names and counts on the board" width="720"></p>
+
+The hallways turn. You walk on a steel grate over nukage or lava while the neon frames roll around you, each at its own pace. Your steps send rings of light through the floor.
+
+<p align="center"><img src="renders/hallways_turning.jpg" alt="The green and the red hallway, their frames turned every way" width="720"></p>
 
 ## The break room
 
-**Pick a map.** Both maps stand in front of you as holograms, with their monsters, items and secrets counted. Walk down the green
-hallway for the easier one or the red hallway for the harder one.
+| | What it does |
+|---|---|
+| **Memory card** | Slap it and eight save slots open beside it. Touch an empty one to save, or pull a full one out to load it |
+| **Route map** | The whole route, your times and your kills. Touch a map to see it, slap one of the next two to go there, pull one off to swap it, punch the board to break it |
+| **Radio** | Finds every music mod you have loaded. The right knob picks, the left one is the volume. OG MAP MUSIC gives you the maps' own songs |
+| **Tombstone** | Sells continues: 1000 gold, twice as much each time |
+| **Bestiary** | Every monster you have met, killed and been killed by |
+| **Gun bench** | Turn your gun over in your hands, or change what is on it |
+| **Lucky Claw** | Lean the stick, push the red button. What it picks up is yours |
+| **Air hockey** | Take the paddle. First to seven |
+| **Gadget machine** (RSQ Gadgets) | One-use gadgets for 20 to 200 gold |
+| **Gun kiosk** (Gun Bonsai VR) | Swap one upgrade on your gun for another, 100 gold and up |
+| **Knife switch** (RSQ Miniboss or Monsters) | Up: monsters one color harder, free. Down: one color easier, 150 gold |
+| **Arcade cabinet** | The ranking |
 
-<p align="center"><img src="renders/hallways.jpg" alt="The green and the red hallway, the next map's monsters standing in each" width="720"></p>
+<table align="center"><tr>
+<td align="center" width="50%"><img src="renders/memory_card.jpg" alt="The memory card" width="420"><br><sub>Slap it to save</sub></td>
+<td align="center" width="50%"><img src="renders/route_map.jpg" alt="The route map" width="420"><br><sub>The route map</sub></td>
+</tr></table>
 
-**The radio** hangs on the right wall. It finds every music mod you have loaded, with no limit.
-
-- Touch one, or turn the right knob, and it plays now and on the maps after. Touch it again for another of its songs.
-- OG MAP MUSIC gives you the maps' own songs.
-- The left knob is the volume.
-- The break room always starts with its own song.
-- The wave and the meter follow the break room's own song. A mod cannot hear the others, so there they only move.
-
-<p align="center"><img src="renders/radio.gif" alt="The radio: the needle goes along as the knob is turned" width="620"></p>
-
-**The route map** hangs on the left wall. It shows the whole route, your time and kills on the maps you have won, and your fastest route in pink.
-
-- Touch a map to see it as a hologram. Slap one of the next two to go there.
-- Grab a map still ahead and pull it off: another one takes its place.
-- Punch the board to break it and get a new route.
-
-<p align="center"><img src="renders/route_map.jpg" alt="The route map" width="460"></p>
-
-**The memory card** floats by the stand. Slap it to save. Every slap is a new save.
-
-<p align="center"><img src="renders/memory_card.jpg" alt="The memory card" width="420"></p>
-
-**The purple hallway** behind you holds everything you killed on the last map.
-
-<p align="center"><img src="renders/purple_hallway.jpg" alt="The purple hallway, full of the last map's dead" width="420"></p>
-
-**The tombstone** in the corner by the red hallway sells continues for gold. Slap it with 1000 gold and you get one more. The price doubles each time on a route.
-
-<p align="center"><img src="renders/room_tombstone.jpg" alt="The tombstone, pale stone with gold letters, beside the red hallway" width="720"></p>
-
-**The gun bench** shows any gun you carry. The two gold pads go through them. Grab the gun to turn it over, or carry it off to use it. With Gun Bonsai VR
-its level is on the board. A gun that takes attachments lists what is on it: touch a line to change it.
-
-**The crane**: grip the stick and lean it, push the red button to drop the claw. What it picks up is yours. Three goes a visit.
-
-**Air hockey**: hold a hand low over the table. First to seven against a chaingunner. Beat him for a box of bullets.
-
-**The gadget machine** (RSQ Gadgets): press the button under a gadget, or lay a hand on the glass before it; it drops into the hatch, take it out. 20 to 200 gold. A knock on the glass only rattles it.
-**The gun kiosk** (RSQ Gun Bonsai VR): the guns in your hands and their upgrades. Keep a finger on one upgrade and it goes; pick one of three others, at the same level. 100 gold, twice as much each time for that gun on that route.
-**The knife switch** by the green hallway (RSQ Miniboss or RSQ Monsters): up, the monsters are one color harder, free; down, one color easier, 150 gold. Twice each way a visit.
-**The arcade cabinet**: touch it for the ranking.
-
-## How long a run is
-
-Your maps are drawn on a board, five deep. Beat all five and a new board with new maps is up when you are back in the break room. Your gold, continues and score stay with you, and so do your guns, unless Pistol Start is on.
-
-From then on, each time a board is done, the hallway behind you turns turquoise. Walk into it and the run ends there: your totals, the ranking and the staff roll. Or pick a map and go on.
-
-<p align="center"><img src="renders/room_turquoise.jpg" alt="The hallway behind you, lit turquoise" width="720"></p>
-
-The world outside the lounge's window changes with each board: clear, then rain and thunder, then a blackout, then the city on fire, burning further with every map. Then it starts over. The rain, lightning, ash and moving skies are RSQ Environment's; without it, those boards have a plain sky.
-
-<p align="center"><img src="renders/window_fire.jpg" alt="The city burning beyond the highway" width="720"></p>
-
-The further you get, the harder the monsters' color (RSQ Miniboss or RSQ Monsters): Common to Blue on the first board, Purple to Brown on the second, Yellow to Gray on the third, then Red and Abyss. Fighting well no longer raises it on a run. The knife switch still moves it.
-
-The ranking goes by how many maps you beat, then by the highest color you beat one at, then by score.
+<table align="center"><tr>
+<td align="center" width="50%"><img src="renders/radio.gif" alt="The radio, its needle going along" width="420"><br><sub>The radio</sub></td>
+<td align="center" width="50%"><img src="renders/room_tombstone.jpg" alt="The tombstone, pale stone with gold letters" width="420"><br><sub>The tombstone</sub></td>
+</tr></table>
 
 ## The bar, the lounge and the lanes
 
-Through the opening in the right wall. Every picture here is drawn from the room's own map and models.
+Through the opening in the right wall.
 
-**The bar**: thirteen drinks, each with its own effect on the next map. Beside it are a pool table and a poker machine.
+**The bar** pours thirteen drinks, each with its own effect on the next map. Beside it are a pool table and a poker machine.
 
 <p align="center"><img src="renders/room_bar.jpg" alt="The bar: guests on the stools, the bottles lit behind the counter" width="720"></p>
+<p align="center"><img src="renders/pool.jpg" alt="Pool against a monster, under the lamp" width="480"></p>
 
-**The lounge** has a window over the highway, a jukebox, a table game and ski ball.
-
-<p align="center"><img src="renders/room_lounge.jpg" alt="The lounge: couches on the round floor, the window, booths at the glass over the ring" width="720"></p>
-
-**The bowling room** is through the door in the bar.
-
-<p align="center"><img src="renders/room_bowling.jpg" alt="Four bowling lanes between neon walls" width="720"></p>
-
-**The ring** lies under the windows of the bar and the lounge. Two monsters fight; lay a hand on the red or the blue coaster on the counter to bet gold.
-Screens in the lounge and the bowling room show the fight too.
+**The ring** lies under the windows. Two monsters fight. Lay a hand on the red or the blue coaster on the counter to bet gold.
 
 <p align="center"><img src="renders/room_arena.jpg" alt="The ring from the stands, the bar and the lounge lit up behind their windows" width="720"></p>
 
-## Passwords
+**The lounge** has a jukebox, a table game, ski ball and a window over the highway. **The bowling room** is through the door in the bar.
 
-Chase a friend's score on the same route.
+<table align="center"><tr>
+<td align="center" width="50%"><img src="renders/room_lounge.jpg" alt="The lounge: couches on the round floor" width="420"><br><sub>The lounge</sub></td>
+<td align="center" width="50%"><img src="renders/room_bowling.jpg" alt="Four bowling lanes between neon walls" width="420"><br><sub>The bowling room</sub></td>
+</tr></table>
 
-1. In the break room, smack the PASSWORD board beside the memory card. Eighteen letters come up. SCREENSHOT under them saves a picture of the password with your other screenshots.
-2. Your friend types it in under PASSWORD on the title, then his three letters.
-3. He starts the same route from its first map. Your name and score stand under his PASSWORD board and on the RANKING.
+## How a run goes
 
-You both need the same maps loaded. A password holds the route, your name, your score and how far you got: no guns and no gold.
-Passwords from before 2026-12-24 (eleven letters) do not work any more.
+**A board is five maps.** Beat all five and a new board is up when you get back. Your gold, continues, score and guns stay with you.
 
-## Which maps come first
+**The world outside changes** with every board: clear, then rain and thunder, then a blackout, then the city on fire. The weather is RSQ Environment's; without it, the sky is plain.
 
-Maps from your map packs are used first. Doom's, Doom II's, TNT's and Plutonia's own maps only fill in when the packs do not have enough, and their boss maps always come last.
+<p align="center"><img src="renders/window_fire.jpg" alt="The city burning beyond the highway" width="720"></p>
 
-## On a map
+**The monsters change color** the further you get (RSQ Miniboss or RSQ Monsters): Common to Blue on the first board, Purple to Brown on the second, Yellow to Gray on the third, then Red and Abyss.
 
-A card shows the stage, the map's name and who made it.
+**Everything you killed** on the last map lies in the hallway behind you. Once a board is done, that hallway turns turquoise. Walk in to end the run there, or pick a map and go on.
 
-<p align="center"><img src="renders/stage_card.jpg" alt="The stage card" width="460"></p>
+<p align="center"><img src="renders/room_turquoise.jpg" alt="The hallway behind you, lit turquoise" width="720"></p>
 
-Die, and you have ten seconds to press fire and try the map again. The map of where you fell stands in front of you, and the fire closes in.
+**Die, and you have ten seconds** to press fire and try the map again. Let it run out and the run is over.
 
-<p align="center"><img src="renders/continue.gif" alt="CONTINUE? counting down in a ring of fire" width="420"></p>
+<table align="center"><tr>
+<td align="center" width="50%"><img src="renders/continue.gif" alt="CONTINUE? counting down in a ring of fire" width="420"><br><sub>Ten seconds</sub></td>
+<td align="center" width="50%"><img src="renders/game_over.jpg" alt="GAME OVER" width="420"><br><sub>Three letters for the ranking</sub></td>
+</tr></table>
 
-Let it run out and the route is over: your numbers, the monster that killed you, and three letters for the ranking.
+**The ranking** goes by how many maps you beat, then the highest monster color you beat one at, then your score.
 
-<p align="center"><img src="renders/game_over.jpg" alt="GAME OVER" width="560"></p>
-
-End the run by the turquoise hallway and you get your totals, the ranking and the staff roll.
-
-<p align="center"><img src="renders/staff_roll.jpg" alt="The staff roll" width="420"></p>
+**Your map packs come first.** Doom's, Doom II's, TNT's and Plutonia's own maps only fill in when the packs run short, and their boss maps always come last.
 
 ## Options
 
@@ -155,14 +132,15 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 
 ## What was tested
 
-On the test rig, with doom2.wad: from the title through every game in the break room, every view from the window, a whole board, a continue, GAME OVER, the end of a run,
-the ranking, saving and loading, the hallways, the route map, the memory card, and Doom II's MAP01
-to MAP06 played the normal way with nothing changed. The radio was tested with stand-in music files.
+- **On the test rig, with doom2.wad:** a run from the title to the staff roll, the break room's games, a continue, GAME OVER, saving and loading, and passwords. Doom II's MAP01 to MAP06 played the normal way with nothing changed.
+- **On the test rig, standing in them:** the turning hallways.
+- **Compiled only:** the keyboard's buttons. The page has been seen in the game.
+- **Not tested:** a Quest's speed, how it sounds, and the real music mods on the radio.
 
-**Not tested:** a Quest's speed, how it sounds, and the real music mods on the radio.
+Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing. Games saved in the break room with an older version do not load, and passwords
+of eleven letters no longer work.
 
-- Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing.
-- Games saved in the break room with an older version do not load.
+The hallway pictures and the bar, lounge, lanes and ring are renders of the room's own design. The others are from the game.
 
 ## Credits
 

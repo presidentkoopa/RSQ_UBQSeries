@@ -33,6 +33,11 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 - **The decoy is your own hologram** in RSQ Avatar's body, the Slayer or Doomguy as you picked there. It turns its head, moves both hands, ducks and walks as you do.
 - **Every Gadgets explosion is RSQ Grenade's**: mines, the decoy, sentry rockets, the red remote. A mine cooked in the hand goes off as an incendiary.
+## 2026-12-24 RSQ Arcade Systems: the hallways turn, and a keyboard for passwords (hallways run on the rig, not worn)
+
+- **The hallways turn.** A grated walk over nukage or lava, neon frames rolling round it, each at its own pace. The walk stays still and you cannot fall off. Your steps throw rings of light.
+- **A keyboard on the title** for passwords and your three letters: stick and A, a mouse, or a real one.
+- **README** put in order, with new pictures.
 
 ## 2026-12-24 RSQ Companion and RSQ SlowMo: Rip Van Tear, he gets you up, 1 v 1 (run on the rig, not worn)
 

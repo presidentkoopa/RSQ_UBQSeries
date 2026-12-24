@@ -94,6 +94,14 @@ class RSQASX_Test : StaticEventHandler
 		if (e.Name ~== "x_say") Chk(e.Args[0] == 0 ? "title board check" : e.Args[0] == 1 ? "game start pages" : "title again", e.Args[1] != 0, String.Format("%d", e.Args[2]));
 	}
 
+	// the next letter of `want` on the keyboard, by the stick: one move or one press
+	ui void KeyTo(RSQAS_KeyMenu m, String want)
+	{
+		int to = m.keys.IndexOf(want.Mid(m.typed.Length(), 1)), n = m.keys.Length();
+		if (m.sel1 == to) { m.MenuEvent(Menu.MKEY_Enter, true); return; }
+		if (m.sel1 < 0 || m.sel1 >= n) { m.MenuEvent(m.sel1 < 0 ? Menu.MKEY_Down : Menu.MKEY_Up, true); return; }
+		if (m.sel1 / m.cols != to / m.cols) m.MenuEvent(m.sel1 < to ? Menu.MKEY_Down : Menu.MKEY_Up, true); else m.MenuEvent(m.sel1 < to ? Menu.MKEY_Right : Menu.MKEY_Left, true);
+	}
 	// ---- THE TITLE, in the menus' own time
 	override void UiTick()
 	{
@@ -138,7 +146,7 @@ class RSQASX_Test : StaticEventHandler
 			if (nm)
 			{
 				if (uT == 36) Console.Printf("X SHOT name_page");
-				if (uT >= 60 && uT % 8 == 0) { bool last = nm.at == 2; nm.MenuEvent(Menu.MKEY_Up, true); nm.MenuEvent(Menu.MKEY_Enter, true); if (last) uT = 0; }
+				if (uT >= 60 && uT % 8 == 0) { if (nm.typed.Length() < 3) KeyTo(nm, "BBB"); else { uT = 0; nm.MenuEvent(Menu.MKEY_Enter, true); } }
 				return;
 			}
 			let pg = RSQAS_ListPage(mn);
@@ -181,12 +189,11 @@ class RSQASX_Test : StaticEventHandler
 			if (uT == 60 && pal == "") { Menu.SetMenu('RSQAS_Password'); pal = RSQAS_Pass.Make("DAD", 37320, 4242, 6, 1); Console.Printf("X the friend's password is %s", pal); return; }
 			if (pw && uT > 70)
 			{
-				String abc = RSQAS_Pass.ALPHABET;
-				if (pw.letter[pw.at] != abc.IndexOf(pal.Mid(pw.at, 1))) pw.MenuEvent(Menu.MKEY_Up, true);
-				else if (pw.at < 17) pw.MenuEvent(Menu.MKEY_Enter, true);
-				else { if (!waited) { waited = uT; Console.Printf("X SHOT password_page"); } if (uT == waited + 60) { uT = 0; pw.MenuEvent(Menu.MKEY_Enter, true); } }
+				if (uT == 71) Console.Printf("X SHOT keyboard");
+				if (uT > 110 && int(pw.typed.Length()) < 18) KeyTo(pw, pal);
+				else if (int(pw.typed.Length()) == 18) { if (!waited) { waited = uT; Console.Printf("X SHOT password_page"); } if (uT == waited + 60) { uT = 0; pw.MenuEvent(Menu.MKEY_Enter, true); } }
 			}
-			if (nm) { if (uT == 40) Console.Printf("X SHOT name_again"); if (uT >= 60 && uT % 8 == 0) { if (nm.at == 2) uT = 0; nm.MenuEvent(Menu.MKEY_Enter, true); } }
+			if (nm) { if (uT == 40) Console.Printf("X SHOT name_again"); if (uT >= 60 && uT % 8 == 0) { uT = 0; nm.MenuEvent(Menu.MKEY_Enter, true); } }
 			if (pg && uT == 50) pg.MenuEvent(Menu.MKEY_Enter, true);
 			if (uT == 3000) { Console.Printf("X FAIL a friend's password: still on the title"); Console.Printf("X END"); }
 			return;
@@ -228,7 +235,7 @@ class RSQASX_Test : StaticEventHandler
 			Chk("all machines laid", ty.toys.Size() >= 30, String.Format("%d", ty.toys.Size()));
 			{ let b = Serv('RS_ScoreService'); if (b) b.GetInt("gold.add", "test", 20000, 0, mo); Chk("gold", Gold() >= 20000, String.Format("%d", Gold())); }
 			Palm(0, mo.pos + (0, 0, 200), 90); Palm(1, mo.pos + (4, 0, 200), 90);
-			Stand(0, -40, 90); Shot("room"); Next(); { let o = CVar.FindCVar("x_only"); if (o && o.GetInt()) T = 100; } return;
+			Stand(0, -40, 90); Shot("room"); Next(); { let o = CVar.FindCVar("x_only"); if (o && o.GetInt()) T = o.GetInt() == 2 ? 110 : o.GetInt() == 3 ? 120 : 100; } return;
 		case 1: if (c == 20) level.MakeAutoSave(); if (c > 70) Next(); return;
 		case 2: Hockey(mo); return;
 		case 3: Claw(mo); return;
@@ -252,6 +259,8 @@ class RSQASX_Test : StaticEventHandler
 		case 61: { let ta = RSQAS_Tally(EventHandler.Find("RSQAS_Tally")); if (c == 420 && ta) ta.phase = 4; if (c == 35 * 40) { Chk("back to the title", false, ""); level.ChangeLevel("RSQAR00", 0, CHANGELEVEL_NOINTERMISSION); } } return;
 		case 90: case 93: LoadIn(mo, h, ty); return;
 		case 100: Password(mo, h); return;
+		case 110: Halls1(mo); return;
+		case 120: Seats(mo); return;
 		case 101: PalIn(mo, h); return;
 		case 91: if (sinceMap == 100) level.MakeAutoSave(); if (sinceMap == 170) { T = 92; level.ExitLevel(0, false); } return;
 		}
@@ -657,6 +666,47 @@ class RSQASX_Test : StaticEventHandler
 		if (s == 2) { if (c == 60) Chk("he faces the tally", abs(Actor.DeltaAngle(mo.angle, 90)) < 25, String.Format("%.0f", mo.angle)); if (ta && ta.phase == 1 && c > 120) { Chk("tally", true, String.Format("place %d", ta.place + 1)); Shot("tally"); To(3); return; } if (c > 35 * 20) { Chk("tally", false, ta ? String.Format("phase %d", ta.phase) : "none"); To(3); } return; }
 		if (s == 3) { if (ta && ta.phase == 2) { if (c > 30) { Chk("ranking", true, ""); Shot("ranking"); To(4); } return; } if (c > 35 * 60) { Chk("ranking", false, ""); To(4); } if (ta && ta.phase != 2) c = min(c, 35 * 60 + 1); return; }
 		if (s == 4) { if (ta && ta.phase == 3) { Chk("staff roll", true, ""); Shot("roll"); To(5); route2 = true; T = 61; return; } if (c > 35 * 60) { Chk("staff roll", false, ""); route2 = true; T = 61; } return; }
+	}
+	// WHAT LIES ON WHAT: his eye brought down to the table's height, from close by. x, y, the way he looks, his eye over the floor in metres, down
+	void Seats(PlayerPawn mo)
+	{
+		static const double AT[] = { -380, -186, 90, 0.92, 8,   -340, -125, 180, 0.86, 6,   880, 98, 90, 0.92, 8,   850, 96, 70, 0.84, 4,   -416, 92, 180, 1.2, 14,   0, 0, 0, 0, 0 };
+		static const String NM[] = { "seat_hockey_end", "seat_hockey_side", "seat_pool", "seat_pool_low", "seat_claw" };
+		if (n1 >= 5) { T = 98; return; }
+		if (s == 0) { mo.bInvulnerable = true; let cl = RSQAS_CraneToy(Toy('RSQAS_CraneToy')); if (n1 == 4 && cl) { let b = cl.all[0]; Console.Printf("X claw at %.0f %.0f turned %.0f", b.pos.x, b.pos.y, b.angle); } Stand(AT[n1 * 5], AT[n1 * 5 + 1], AT[n1 * 5 + 2]); To(1); return; }
+		if (c == 5) { let v = CVar.FindCVar("x_hmd"); v.SetString(String.Format("0 %.2f 0 %.0f %.1f 0", AT[n1 * 5 + 3], AT[n1 * 5 + 4], yaw0)); }
+		if (c == 45) Shot(NM[n1]);
+		if (c == 75) { n1++; wantN = 0; To(0); }
+	}
+	// THE TURNING HALLS: he stands on the grate, looks, walks, is held at its edge
+	void Halls1(PlayerPawn mo)
+	{
+		let hl = RSQAS_Halls(EventHandler.Find("RSQAS_Halls"));
+		static const int CX[] = { -304, 304, 0 }; static const String NM[] = { "green", "red", "violet" };
+		if (!hl) { T = 98; return; }
+		int dir = n1 == 2 ? -1 : 1;
+		if (s == 0) { mo.bInvulnerable = true; Stand(CX[n1], dir * 236, dir * 90); To(1); return; }
+		if (s == 1)
+		{
+			if (c == 20) Shot("hall_" .. NM[n1] .. "_mouth");
+			if (c < 100) return;
+			mo.SetOrigin((CX[n1], dir * (260 + (c - 100) * 1.5), mo.pos.z), true);
+			if (c == 170) Shot("hall_" .. NM[n1] .. "_walk");
+			if (c == 200) { Chk("he stands on the grate: " .. NM[n1], abs(mo.pos.z) < 1 && abs(mo.floorz) < 1, String.Format("z %.1f, floor under him %.1f, the hall's %.0f, frame 3 at %.0f", mo.pos.z, mo.floorz, mo.CurSector.floorplane.ZatPoint(mo.pos.xy), hl.spin[(n1) * 11 + 3])); d1 = mo.pos.x; }
+			if (c == 201) To(2);
+			return;
+		}
+		if (s == 2)                 // pushed at the edge
+		{
+			mo.vel = (4, 0, 0);
+			if (c == 60) { Chk("the edge holds him: " .. NM[n1], abs(mo.pos.x - CX[n1]) < 64 && mo.pos.z > -2, String.Format("%.0f from the middle, z %.1f", mo.pos.x - CX[n1], mo.pos.z)); mo.vel = (0, 0, 0); mo.SetOrigin((CX[n1], mo.pos.y, 0), false); }
+			if (c == 60) { mo.SetZ(30); }
+			if (c > 60 && c < 100 && c % 9 == 0) hl.Ring(mo.pos.xy + (c % 2 ? 7 : -7, dir * (40 + (c - 60))), n1, 26, 1.0, 26);
+			if (c == 72) Shot("hall_" .. NM[n1] .. "_landing");
+			if (c == 110) { n1++; To(0); if (n1 > 2) T = 98; }
+			if (c == 60) c = 61;
+			if (c > 60) mo.vel.x = 0;
+		}
 	}
 	// THE PASSWORD: smacked in the room, and a friend's
 	void Password(PlayerPawn mo, RSQAS_Handler h)

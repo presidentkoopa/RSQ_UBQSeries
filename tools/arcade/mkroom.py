@@ -109,32 +109,28 @@ def build():
     # THE FOURTH, IN THE NORTH WALL BETWEEN THE TWO LANES (owner 2026-12-23 06:51: "'Found all Secrets!' appears, and a wall lowers to show a different color
     # hallway, maybe a rainbow one? with corpses leading INTO it"): the same hall again, its own textures (TEXTURES.rainbow; shaders/rsqas/rainbow.fp gives
     # them their colors), behind a wall that is all there is between the lanes, the three boards on it: sector tag 11, its floor at the top until secret.zs lowers it.
-    def deep(n, tag, far, first):
+    # THE HALLS TURN (owner 2026-12-24 11:58, of the plan: "these hallwys seem to be made of rectagles. can we make the floor a grated walkway and can each rectangle rotate at a slightly
+    # different rate?"). A hall is a black shaft now, its floor far below and its light the hall's, with a grated walk down its middle. The frames, the grate and its lights are models
+    # (hallframes.py, halls.zs). The walk's solid is a floor that is not drawn (sector 30's, under the map); nobody can step off it.
+    def tube(cx, n, tag, far, first, walk, out, wet=None):
         T = lambda q: 'RQXH%s%s' % (n, q)
-        trim, lip, post = T('T'), T('S'), T('P')
-        vx0, vx1 = -96, 96
+        trim, lip = T('T'), T('S')
 
         def V(xa, a, xb, b, **k):                                   # a and b: how far into the hall
             ya, yb = (y1 + a, y1 + b) if far > 0 else (y0 - b, y0 - a)
-            m.R(xa, ya, xb, yb, tag=tag, **k)
+            m.R(cx + xa, ya, cx + xb, yb, tag=tag, **k)
         for k in range(8):
-            a, b = BAY * k + (first if k == 0 else 0), BAY * (k + 1)
-            lit = int(255 * max(0.0, 1.0 - k / 6.5) ** 1.25)
-            wall, aw = T('W%d' % (k % 3)), a + 11 if k == 0 else a
-            if k > 5: wall = trim = lip = post = BLACK                 # (its end is not there to be seen)
-            top, ground = (BLACK, BLACK) if k > 5 else (T('C'), T('F00'))
-            V(vx0 - 10, aw, vx0, b, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, light=lit)
-            V(vx1, aw, vx1 + 10, b, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, light=lit)
-            V(vx0, a, vx1, b, floor=0, ceil=160, ftex=ground, ctex=trim, wall=wall, side=lip, light=lit)
-            V(vx0 + 32, a, vx1 - 32, b, floor=0, ceil=172, ftex=ground, ctex=top, wall=wall, side=lip, light=lit)
-            V(vx0 + 10, a, vx1 - 10, a + 10, floor=0, ceil=144, ftex=ground, ctex=trim, wall=wall, side=lip, light=lit)
-            for xa, xb in ((vx0 - (10 if k else 0), vx0 + 10), (vx1 - 10, vx1 + (10 if k else 0))):
-                V(xa, a, xb, a + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, light=lit)
-        trim, lip = T('T'), T('S')
-        V(vx0, first, vx1, first + 1, ceil=160, ftex=trim, ctex=trim, wall=T('W0'), side='RQXHWT', light=200 if not first else 255)
-        V(vx0 + 10, first + 1, vx1 - 10, first + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, light=255)
-    deep('V', 9, -1, 0)
-    deep('Z', 10, 1, 10)
+            a, b = max(first + 12, BAY * k), BAY * (k + 1)
+            lit = int(255 * max(0.0, 1.0 - k / 7.0) ** 1.1)
+            q = dict(floor=-70, ceil=172, ftex=BLACK if k > 6 else wet or T('F00'), ctex=BLACK, wall=BLACK, side=lip, sidetop=BLACK, light=lit)
+            V(-out, a, out, b, pit=True, **q)
+            V(-walk, a, walk, b, extra=' moreids = "30";', **q)
+        V(-96, first, 96, first + 1, ceil=160, ftex=trim, ctex=trim, wall=T('W0'), side='RQXHWT', light=200 if not first else 255)
+        V(-96, first + 1, 96, first + 12, ceil=158, ftex=trim, ctex=trim, wall=T('W0'), side=lip, light=255)
+        V(-86, first + 1, 86, first + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, light=255)
+    m.R(-2000, -1200, -1936, -1136, floor=-4, ceil=0, ftex=BLACK, ctex=BLACK, wall=BLACK, light=255, fore=30)
+    tube(0, 'V', 9, -1, 0, 64, 144)
+    tube(0, 'Z', 10, 1, 10, 64, 144)
     m.R(-196, y1, 196, y1 + 10, floor=208, ceil=208, ftex='RQXCPT', ctex='RQXHWT', wall='RQXHWT', side='RQXHWL', sidetop=high, light=255, tag=11)
     F(-8, y0, 8, -136, ftex='RQXHVL')     # a line in the floor to the stand
     trim, lip = 'RQXHWT', 'RQXHWS'
@@ -164,40 +160,8 @@ def build():
     # dimmer than the last. The surfaces carry their neon painted in (tools/arcade/hallart.py); the handler of
     # zscript/rsqas/halls.zs hangs a glowing ring on each rib and lets the light run down the hall.
     m.tint = None
-    for (lx0, lx1), liquid, ctex, n, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), (C_GREEN, C_RED), 'GR', (5, 6)):
-        T = lambda q: 'RQXH%s%s' % (n, q)
-        trim, lip, post = T('T'), T('S'), T('P')
-        bays = (LANE_END - y1) // BAY
-        pan = ' xpanningfloor = %d.0; xpanningceiling = %d.0;' % ((-(lx0 + 32)) % 128, (-(lx0 + 32)) % 128)
-        for k in range(bays):
-            ya, yb = y1 + BAY * k, y1 + BAY * (k + 1)
-            lit = int(255 * max(0.0, 1.0 - k / (bays - 1.5)) ** 1.25)
-            over = dict(tag=tag, light=lit)
-            wall = T('W%d' % (k % 3))
-            top, ground = T('C'), T('F00')
-            trim, lip, post, glow, wet = T('T'), T('S'), T('P'), ctex, liquid
-            if k > 5: wall = trim = lip = post = top = ground = glow = wet = BLACK          # its far end is not there to be seen
-            m.wall, plain = wall, m.wall                        # (also the hall's end)
-            yw = ya + 11 if k == 0 else ya                      # nothing of the hall is wider than its mouth in the room's wall
-            # the wall, set back behind a ledge and under a cornice (its lips carry the tubes)
-            m.R(lx0 - 10, yw, lx0, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
-            m.R(lx1, yw, lx1 + 10, yb, floor=14, ceil=146, ftex=trim, ctex=trim, wall=wall, side=lip, **over)
-            # the channel, and the lower ceiling over it
-            m.R(lx0, ya, lx1, yb, floor=-8, ceil=160, ftex=wet, ctex=trim, side=lip, **over)
-            # the walk, its two edges a line of light, under the raised ceiling
-            m.R(lx0 + 30, ya, lx1 - 30, yb, floor=0, ceil=160, ftex=glow, ctex=trim, side=lip, **over)
-            m.R(lx0 + 32, ya, lx1 - 32, yb, floor=0, ceil=172, ftex=ground, ctex=top, side=lip, extra=pan, **over)
-            # the rib: the beam, the posts, and the line across the floor
-            m.R(lx0 + 10, ya, lx1 - 10, ya + 10, floor=-8, ceil=144, ftex=wet, ctex=trim, side=lip, **over)
-            m.R(lx0 + 30, ya, lx1 - 30, ya + 10, floor=0, ceil=144, ftex=glow, ctex=trim, side=lip, **over)
-            m.R(lx0 + 32, ya, lx1 - 32, ya + 10, floor=0, ceil=144, ftex=ground, ctex=trim, side=lip, extra=pan, **over)
-            m.R(lx0 + 32, ya + 4, lx1 - 32, ya + 6, floor=0, ceil=144, ftex=glow, ctex=glow, side=lip, **over)
-            for xa, xb in ((lx0 - (10 if k else 0), lx0 + 10), (lx1 - 10, lx1 + (10 if k else 0))):
-                m.R(xa, ya, xb, ya + 10, floor=172, ceil=172, ftex=trim, ctex=trim, side=post, **over)
-            m.wall = plain
-        trim, lip = T('T'), T('S')
-        m.R(lx0, y1, lx1, y1 + 1, ceil=160, ftex=trim, ctex=trim, side='RQXHWT', tag=tag, light=200)     # the wall over the mouth
-        m.R(lx0 + 30, y1 + 1, lx1 - 30, y1 + 10, ceil=144, ftex=HAZARD, ctex=trim, side=lip, tag=tag, light=255)     # the mouth
+    for (lx0, lx1), liquid, n, tag in zip(LANES, ('0NUKEA01', '0LAVAD01'), 'GR', (5, 6)):
+        tube((lx0 + lx1) // 2, n, tag, 1, 0, 40, 136, liquid)
     # THE BAR ROOM (owner 2026-12-23 01:31: "it needs to be clsoed off at one end, maybe bigger"; 01:46: "half octoagon off the bar, large, across from the bar so the
     # abrtender and customers can watch"; all its numbers: /home/claude/lanes/BARROOM.md): behind this room's east wall, as long as the arena's window, which is its
     # whole south side. Carpet, with a border of the neon tile; the white line round its walls; a corner of solid wall for the counter's closed end to run into.

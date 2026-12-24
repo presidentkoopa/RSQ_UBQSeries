@@ -156,15 +156,19 @@ class RectMap:
             props = 'v1 = %d; v2 = %d; sidefront = %d;' % (v(*p), v(*q), len(S) - 1)
             if b < 0:
                 props += ' blocking = true;'
+                if rects[a].get('fore') and not rects[a].get('forced'):        # (it is the solid of a walk that is not drawn itself: Sector_Set3DFloor, solid, seen and shot through, alpha 0)
+                    props += ' special = 160; arg0 = %d; arg1 = 49; arg2 = 1; arg3 = 0;' % rects[a]['fore']; rects[a]['forced'] = True
             else:
                 S.append(sidedef(b, a, start(b, q, p)))
                 props += ' sideback = %d; twosided = true;' % (len(S) - 1)
                 if rects[a].get('glass') or rects[b].get('glass'): props += ' blockeverything = true; blocksight = true; blocksound = true;'      # (the arena's window)
+                if bool(rects[a].get('pit')) != bool(rects[b].get('pit')): props += ' blocking = true; blockplayers = true; blockeverything = true;'          # (nobody walks off the edge)
                 if rects[a].get('pegtop') or rects[b].get('pegtop'): props += ' dontpegtop = true;'
             L.append('linedef { %s }' % props)
             self.lines.append((p, q, a, b))
         out = ['namespace = "zdoom";']
         out += ['vertex { x = %s; y = %s; }' % (float(x), float(y)) for x, y in V]
+        for r in rects: r.pop('forced', None)
         out += L + S
         for n in live:
             r = rects[n]
