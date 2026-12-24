@@ -19,6 +19,7 @@
 //   then get him up with your own hand: each time is worth BR_MEND, and at BR_TEAM he is your partner again. It takes about two.
 //   From the trust he starts with, that is seven times left lying DOWN with nobody coming.
 // ALL NUMBERS ARE THIS LANE'S OWN, none tried.
+// WITH HE THINKS FOR HIMSELF ON (rsqco_brain) he does not know where you are: he is given hints, and must see or hear you himself: rival.zs.
 
 class RSQCO_CmdHunt : RSQCO_Command
 {
@@ -167,7 +168,7 @@ extend class RSQCO_Marine
 				huKnock = now + HU_AGAIN;
 				if (!CheckSight(leader) || !InHisView(pos)) { PulseAsk(1, CallSide(self)); Say(String.Format("HUNT he is near: %d", Distance2D(leader))); }
 			}
-			return false;
+			return RvHunt();        // (rival.zs: where he goes, and that he does not know where you are)
 		}
 		if (duelOn || !against || InHall()) return false;
 		// ---- between two rounds

@@ -88,6 +88,7 @@ extend class RSQCO_Marine
 		if (v == null) return false;
 		if (!BrainOn()) return v.bBoss || HisLately(v);
 		if (v.bBoss) return true;                                               // the big one is yours, whatever happens
+		if (v == rvOwn) return false;                                           // its kind put you DOWN once: this one is his (rival.zs)
 		if (BnBand() >= 2 || BnCover()) return false;
 		if (HisLately(v) || BnClaimOf(v) >= 0.6) return v.target != leader || !BnClose(v);      // (yours; but not if it has turned on you and is on you)
 		// he has had more than his share, and you have seen him kill lately: he only holds it for you
@@ -291,6 +292,7 @@ extend class RSQCO_Marine
 		double c = BnClaimOf(mo);
 		double s = BnFirst(mo);
 		if (YouOwe(mo)) return 1000.0;                                          // (you are both DOWN and this is what must die: rescue.zs)
+		if (mo == rvOwn) return RV_OWN;                                         // (rival.zs)
 		s += TandemFirst(mo) > 0 ? 200.0 : 0.0;                                 // what you threw up: he finishes it (the owner)
 		bool about = (fromYou < 192.0 && mo.target == leader) || (mo.target == leader && mo.MissileState != null && mo.InStateSequence(mo.CurState, mo.MissileState));
 		if (about) s += 25.0;
