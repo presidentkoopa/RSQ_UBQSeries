@@ -263,6 +263,7 @@ class RSQCO_Marine : Actor
 		A_StartSound("*death", CHAN_VOICE);
 		Say(String.Format("DOWN by %s, %d s to save him", by != null ? by.GetClassName() : 'None', DownClock() / 35));
 		PulseAsk(PULSE_DOWN);           // you feel it in both controllers (pulse.zs)
+		GadgetDown();                   // a holo decoy, so that they leave him (gadget.zs)
 	}
 
 	void GetUp(String why, int hp)
@@ -1512,6 +1513,7 @@ class RSQCO_Marine : Actor
 		if (PoseTick()) { lastPos = pos; return; }                    // he is posing for you (pose.zs)
 		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait; first, because it drops its move for a monster (idle.zs)
 		if (BumpTick()) { lastPos = pos; return; }                    // his fist is out for yours (bump.zs)
+		GadgetTick();                                           // his spring mine, with RSQ Gadgets loaded (gadget.zs)
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
 		if (BashTick()) { lastPos = pos; return; }                    // his shield is driven into a monster: he stands (bash.zs, with RSQ ShieldSaw loaded)

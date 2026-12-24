@@ -52,6 +52,7 @@ class RSQGA_Drops : EventHandler
 //   GetString("name", class)                   its Tag, "Name - what it does"
 //   GetInt("give", class, n, 0, pawn)          n of it (0 is 1) to the pawn; answers how many he could take
 //   GetInt("room", class, 0, 0, pawn)          can the pawn carry one more of it: 1 or 0 (the gadget machine, before it takes the gold)
+//   GetInt("friend.set", class, player, 0, friend)   a friend who is no player sets RSQGA_Mine or RSQGA_Decoy down where he stands, for that player: 1 or 0
 //   GetInt("count", class, 0, 0, pawn)         how many it has; a tool that is out and still answers to its owner counts as 1
 class RSQGA_Service : Service
 {
@@ -73,8 +74,37 @@ class RSQGA_Service : Service
 		return "";
 	}
 
+	// "friend.set" (2026-12-24, for RSQ Companion's marine, by the owner's word "Yes: I change Gadgets"): someone who is no player
+	// sets a tool down where he stands, for a player. The tool is that player's in every way (whose kill, whom it spares, who may
+	// take it back) and nothing leaves his pockets: what the friend sets is the friend's own.
+	int FriendSet(String what, Actor by, int pn)
+	{
+		if (!by || by.player || pn < 0 || pn >= MAXPLAYERS || !playeringame[pn] || !players[pn].mo) return 0;
+		class<RSQGA_Out> oc = null;
+		if (what ~== "RSQGA_Mine") oc = "RSQGA_MineOut";
+		else if (what ~== "RSQGA_Decoy") oc = "RSQGA_DecoyOut";
+		if (!oc) return 0;
+		let o = RSQGA_Out(Actor.Spawn(oc, (by.pos.xy, by.floorz), NO_REPLACE));
+		if (!o) return 0;
+		o.angle = by.angle;
+		o.Set(players[pn].mo, 0);
+		// the decoy asks only the monsters that are after a PLAYER (decoy.zs Lure): those after the friend are handed to it here
+		let d = RSQGA_DecoyOut(o);
+		if (d && d.holo)
+		{
+			let it = BlockThingsIterator.Create(d, RSQGA_DecoyOut.REACH);
+			while (it.Next())
+			{
+				let m = it.thing;
+				if (m && m.target == by && d.Hostile(m) && !m.bNOTARGETSWITCH && m.CheckSight(d.holo, SF_IGNOREVISIBILITY)) m.target = d.holo;
+			}
+		}
+		return 1;
+	}
+
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		if (request ~== "friend.set") return FriendSet(stringArg, Actor(objectArg), intArg);
 		let pmo = PlayerPawn(objectArg);
 		if (!pmo || !(request ~== "give" || request ~== "count" || request ~== "room")) return 0;
 		class<Weapon> c = stringArg;

@@ -3,6 +3,7 @@
 [enu default]
 
 RSTIP_RSQCO_Options__ACCENT = "8C96FF";
+RSTIP_RSQCO_Options__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Options_Companion = "A second marine follows you through the map. Off: he is not there.";
 RSTIP_RSQCO_Options_Companion_D = "On";
 RSTIP_RSQCO_Options_Companion_V = "1";
@@ -39,6 +40,9 @@ RSTIP_RSQCO_Options_HisHookKick_V = "1";
 RSTIP_RSQCO_Options_HisGrenades = "With RSQ Grenade: he carries its grenades and throws them at a crowd, or where you point with Frag Out. Never where the blast reaches you.";
 RSTIP_RSQCO_Options_HisGrenades_D = "On";
 RSTIP_RSQCO_Options_HisGrenades_V = "1";
+RSTIP_RSQCO_Options_HisGadgets = "With RSQ Gadgets, and only a kind you carry: backing off from two or more he leaves a spring mine (two a map); going down he drops a holo decoy (one a map). None of yours is used.";
+RSTIP_RSQCO_Options_HisGadgets_D = "On";
+RSTIP_RSQCO_Options_HisGadgets_V = "1";
 RSTIP_RSQCO_Options_HisShield = "With RSQ ShieldSaw: a monster's shot he could not dodge is turned back off its shield on his arm, and is yours.";
 RSTIP_RSQCO_Options_HisShield_D = "On";
 RSTIP_RSQCO_Options_HisShield_V = "1";
@@ -105,6 +109,9 @@ RSTIP_RSQCO_Options_HandOrders_V = "1";
 RSTIP_RSQCO_Options_ControllerPulse = "In the headset: when he goes down, both your controllers knock three times, so you know it with your back to him.";
 RSTIP_RSQCO_Options_ControllerPulse_D = "On";
 RSTIP_RSQCO_Options_ControllerPulse_V = "1";
+RSTIP_RSQCO_Options_HeCallsTargets = "A monster comes for you from where you are not looking and he sees it: his laser goes on it, your controller on that side knocks twice, and with RSQ SlowMo an arrow points at it.";
+RSTIP_RSQCO_Options_HeCallsTargets_D = "On";
+RSTIP_RSQCO_Options_HeCallsTargets_V = "1";
 RSTIP_RSQCO_Options_CommandItems = "His orders as four things you carry: Stay Here, Come Along, Go Where I Point, Hold Fire. With RSQ Wheel they are on its ITEMS ring.";
 RSTIP_RSQCO_Options_CommandItems_D = "On";
 RSTIP_RSQCO_Options_CommandItems_V = "1";
@@ -112,6 +119,7 @@ RSTIP_RSQCO_Options_TestandDebug = "Rows for testing.";
 RSTIP_RSQCO_Options_ResetAll = "Puts every RSQ Companion setting back to its default.";
 
 RSTIP_RSQCO_Test__ACCENT = "8C96FF";
+RSTIP_RSQCO_Test__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Test_ConsoleLog = "Writes what he does to the console.";
 RSTIP_RSQCO_Test_ConsoleLog_D = "Off";
 RSTIP_RSQCO_Test_ConsoleLog_V = "0";
@@ -119,4 +127,5 @@ RSTIP_RSQCO_Test_ConsoleLog_V = "0";
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
 RSTIP_RSQ_RSOptions_RSQCompanion = "A second marine who goes through the map with you, in RSQ Avatar's body.";
 RSTIP_RSQ_RSOptions_RSQCompanion_A = "8C96FF";
+RSTIP_RSQ_RSOptions_RSQCompanion_I = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";
