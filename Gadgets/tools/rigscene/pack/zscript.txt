@@ -129,6 +129,13 @@ class GAT_Scene : EventHandler
 			if (t == 15) Trig(1);
 			if (t == 25) Trig(0);
 			if (t == 40) { a = Last("RSQGA_DecoyOut"); if (a) a.SetOrigin((0, 40, 0), false); }
+			if (t == 60) { R(0.25, 1.45, -0.6); L(-0.25, 1.85, -0.3); }
+			if (t == 80)
+			{
+				let d = RSQGA_DecoyOut(a); let hg = d ? d.holo : null; let e = hg ? hg.part[7] : null; let f = hg ? hg.part[8] : null;
+				Want(e && f && f.pos.z > e.pos.z + 6, String.Format("the hologram has your hands: right %.0f up, left %.0f up", e ? e.pos.z - hg.pos.z : -1, f ? f.pos.z - hg.pos.z : -1));
+				R(0.2, 1.2, -0.4, 10); L(-0.25, 1.2, -0.2);
+			}
 			if (t == 125) { int k = 0; let it = ThinkerIterator.Create("GAT_Weak"); Actor m; while (m = Actor(it.Next())) if (m.target is "RSQGA_Holo") k++; Want(k == 4, String.Format("%d of 4 go for it", k)); Trig(1); }
 			if (t == 128) Trig(0);
 			if (t == 140) { int k = 0; let it = ThinkerIterator.Create("GAT_Weak"); Actor m; while (m = Actor(it.Next())) if (m.health <= 0) k++; Want(k >= 3, String.Format("blown up: %d of 4 dead", k)); }
@@ -170,6 +177,22 @@ class GAT_Scene : EventHandler
 			if (t == 10) pm.DamageMobj(null, null, 900, 'None');
 			if (t == 25) { Want(pm.health >= 25 && pm.pos.y < 0, String.Format("saved with %d, moved to %.0f %.0f", pm.health, pm.pos.x, pm.pos.y)); Want(!a || a.health <= 0, "what stood there blew up"); }
 			if (t == 70) { Want(!T_("RSQGA_Emergency"), "it is spent"); Next(); }
+			break;
+		case 13:	// PICTURES: the hologram from before, beside and behind, doing what the hands do
+			if (t == 0) { At(0, -150); pm.player.PendingWeapon = Weapon(pm.FindInventory("Fist")); CVar.FindCVar("rsqav_body").SetInt(1); }		// (a player's setting reaches script some tics after it is set, and the ini keeps the last launch's)
+			if (t == 8) { b = Actor.Spawn("RSQGA_DecoyOut", (-19, -80, 0)); RSQGA_Out(b).Set(pm, 0); }
+			if (t == 12) CVar.FindCVar("rsqav_body").SetInt(0);
+			if (t == 22) { c = Actor.Spawn("RSQGA_DecoyOut", (19, -80, 0)); RSQGA_Out(c).Set(pm, 0); }
+			if (t == 30) { let h0 = RSQGA_DecoyOut(b).holo; let h1 = RSQGA_DecoyOut(c).holo; Want(h0 && h1 && h0.kind == 1 && h1.kind == 0, String.Format("one is Doomguy, one is the Slayer, by Avatar's own setting: %d %d", h0 ? h0.kind : -1, h1 ? h1.kind : -1)); }
+			if (c && RSQGA_DecoyOut(c).holo) RSQGA_DecoyOut(c).faceTo = t < 150 ? 290 : t < 210 ? 180 : 100;
+			if (b && RSQGA_DecoyOut(b).holo) RSQGA_DecoyOut(b).faceTo = t < 150 ? 250 : t < 210 ? 180 : 100;
+			if (t == 20) { R(0.25, 1.45, -0.65); L(-0.3, 1.1, -0.2); }
+			if (t == 60) { R(0.45, 1.85, -0.25, 100); L(-0.45, 1.85, -0.25, 100); }
+			if (t == 100) { R(0.15, 1.4, -0.45, 60); L(-0.12, 1.35, -0.5, 60); }
+			if (t == 150) { R(0.25, 1.45, -0.65); L(-0.3, 1.85, -0.2, 100); }
+			if (t == 256) { String gn = "RSQGN_Boom"; class<Actor> gc = gn; int k = 0; if (gc) { let it = ThinkerIterator.Create(gc); while (it.Next()) k++; } Want(!gc || k > 0, gc ? String.Format("the blasts are RSQ Grenade's: %d", k) : "RSQ Grenade is not loaded: our own blast"); }
+			if (t == 250) { if (b) RSQGA_DecoyOut(b).Blow(); if (c) RSQGA_DecoyOut(c).Blow(); R(0.3, 1.3, -0.3); L(-0.25, 1.2, -0.2); }
+			if (t == 300) Next();
 			break;
 		case 12:	// THE OFF HAND: a mine off the wall into it, and out of it again
 			if (t == 0)

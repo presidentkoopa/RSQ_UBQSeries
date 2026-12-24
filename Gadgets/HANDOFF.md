@@ -15,7 +15,7 @@ All of it is in `Gadgets/`. Scripts are in `zscript/rsqga/`, meshes and skins in
 |---|---|---|---|---|
 | Sentry gun | `RSQGA_SentryGun` | `RSQGA_SentryOut` (+ Yoke, Head) | `sentry.zs` | case, sentry_base, sentry_yoke, sentry_head, sentry_barrels, sentry_flash |
 | Its heads | `RSQGA_HeadGun`, `HeadMissile`, `HeadFlame`, `HeadShock` | on the sentry | `sentry.zs` | floor_gun, sentry_missile, sentry_flame, sentry_shock |
-| Holo decoy | `RSQGA_Decoy` | `RSQGA_DecoyOut`, `RSQGA_Holo` | `decoy.zs` | disc (the hologram is a sprite, QGAV) |
+| Holo decoy | `RSQGA_Decoy` | `RSQGA_DecoyOut`, `RSQGA_Holo` | `decoy.zs`, `holo.zs` | disc; `holo/sl` and `holo/dg`, 15 pieces each, copied from Avatar by `tools/holo.py` |
 | Shield | `RSQGA_Shield` | `RSQGA_ShieldOut`, `ShieldWall`, `ShieldPost` | `shield.zs` | shield, wall |
 | Teleporter | `RSQGA_Teleporter` | `RSQGA_PadOut` | `pad.zs` | pad, held_pad |
 | Emergency teleporter | `RSQGA_Emergency` | nothing | `weapon.zs`, `hand.zs` Fetch | remote |
@@ -30,6 +30,8 @@ Each has a `held_` mesh for the hand. In the game they sit on RSQ Wheel's items 
 | Both hands, the grips, the pouch, the smacks, the throw's let-go, the network events | `hand.zs` |
 | What each is in the hand, how many, what alt fire does | `weapon.zs` |
 | What stands in the world: taking back, burning away, blasts | `out.zs` |
+| The explosions: RSQ Grenade's (`RSQGA_Boom.Series` asks `RSQGN_Service` "look", no damage of its own); ours without it | `out.zs`, Grenade `upg.zs` |
+| The hologram's look | `shaders/rsqga/RSQGA_Hologram.fp`; `holo_avatar.zs`, `MODELDEF.holo`, `GLDEFS.holo` are made by `tools/holo.py`, never edit them |
 | The looks on the skins | `looks.zs`, `shaders/rsqga/RSQGA_Look.fp`, made by `tools/looks.py` |
 | Drops (off), and `RSQGA_Service` for the machine, the crane and the Wheel | `drops.zs` |
 | The throw: STAMPED from `tools/core/throw_template.zs`, never edit here | `throw.zs` |
@@ -49,6 +51,8 @@ Things he did not ask for by name: overdrive by a smack, the punched shield, the
 pointing the swarm, the mites' last dive.
 
 ## Not known
+- The last scene run (12-24, with Grenade): 42 checks passed, 2 failed. The thrown pad (`flies at 0`) fails when the rig is slow and passed in the run before. The
+  Doomguy and Slayer check was a fault in the scene (it set the player's setting and read it the same tic); its cure has not been run. The Slayer was seen.
 - How any of it feels. Whether 2.8 m/s is a smack or an accident. Whether a mine is easy to press on a wall.
 - On the Quest's bindings the gun hand's grip IS alt fire. With a gadget in reach, or at the pouch, it only takes; that is run. Elsewhere, with a gadget in the
   hand, a grip sets off what is out. If that bites him, alt fire needs another button or a rule.

@@ -25,7 +25,7 @@ Model RSQGA_Decoy
 	Path "models/rsqga"
 	Model 0 "held_disc.md3"
 	SurfaceSkin 0 0 "disc.png"
-	SurfaceSkin 0 1 "li_green.png"
+	SurfaceSkin 0 1 "li_blue.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -58,7 +58,7 @@ Model RSQGA_Decoy
 	Path "models/rsqga"
 	Model 0 "disc.md3"
 	SurfaceSkin 0 0 "disc.png"
-	SurfaceSkin 0 1 "li_green.png"
+	SurfaceSkin 0 1 "li_blue.png"
 	Scale 0.700 0.700 0.700
 	FrameIndex QGAI B 0 0
 }
@@ -1067,7 +1067,7 @@ Model RSQGA_DecoyOut
 	Path "models/rsqga"
 	Model 0 "disc.md3"
 	SurfaceSkin 0 0 "disc.png"
-	SurfaceSkin 0 1 "li_green.png"
+	SurfaceSkin 0 1 "li_blue.png"
 	Scale 0.800 0.800 0.800
 	FrameIndex QGAD B 0 0
 }

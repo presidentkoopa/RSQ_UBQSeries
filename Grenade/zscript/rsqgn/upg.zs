@@ -233,6 +233,21 @@ class RSQGN_Service : Service
 				Console.Printf("RSQGN launcher round t%d: %s at (%.0f %.0f %.0f)", level.maptime, b.kind == 0 ? "Frag" : RSQGN_Kind.Node(b.kind), at.pos.x, at.pos.y, at.pos.z);
 			return 1;
 		}
+		// "look" intArg a kind, objectArg the actor where it goes off (its target: whose it is), doubleArg its size (0 or 1 the full one) -> THE LOOK AND THE
+		// SOUND of that kind's blast there and no damage at all: for a mod whose blast does its own (RSQ Gadgets' mines, decoy and sentry rockets; owner
+		// 2026-12-24: "explosions from RSQ Grenades, come on man you're part of a series here"). Full size is everything a grenade shows (kinds.zs Look);
+		// any other size is the blast alone, at that size. 1 done, 0 not (no actor). From synced play code only.
+		if (request == "look")
+		{
+			let at = Actor(objectArg);
+			if (!at) return 0;
+			int k = clamp(intArg, 0, RSQGN_Kind.COUNT - 1);
+			if (doubleArg <= 0 || doubleArg == 1.0) { RSQGN_Kind.Look(at, k, at.target); return 1; }
+			if (RSQGN_Fx.NewGrenade()) RSQGN_Boom.ForGrenade(at, k, doubleArg);
+			else at.A_SpawnItemEx("RSQGN_Blast", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION);
+			at.A_StartSound(RSQGN_Fx.Kinetic(false) ? "rsqgn/k/boom" : "rsqgn/explode", CHAN_AUTO, 0, 0.8);
+			return 1;
+		}
 		if (request == "kind.colour.of") return RSQGN_Kind.Colour(intArg);
 		// "kind.word" stringArg the place (RSQ VisualRewards' "hand:<h>,<f>,<u>"), intArg a kind, objectArg the player -> that
 		// kind's name pops there as a small world word, replacing the last (kinds.zs PopWord). 1 shown, 0 not (no

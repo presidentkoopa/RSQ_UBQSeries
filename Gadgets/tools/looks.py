@@ -54,8 +54,6 @@ def main():
             for i in (1, 2, 3): add(s, 'L%d' % i, 'b_' + f, 512, code(glitch=i))
             add(s, 'H0', 'b_' + f, 512, code(veins=1))
     im = Image.open(os.path.join(M, 'mite.png')).convert('RGB').resize((128, 128), Image.LANCZOS); im.save(os.path.join(L, 'a_mite.png')); add('T', 'V0', 'a_mite', 128, code(veins=2))
-    for q in sorted(os.listdir(os.path.join(G, 'sprites', 'rsqga'))):
-        if q.startswith('QGAV'): gl.append(block('sprite', q[:-4], code(glitch=1, veins=3)))
     open(os.path.join(G, 'TEXTURES.looks'), 'w').write(''.join(tx)); open(os.path.join(G, 'GLDEFS.looks'), 'w').write(''.join(gl))
     held_pad(); shutil.copyfile(os.path.join(G, 'sprites', 'rsqga', 'QGAHN0.png'), os.path.join(G, 'sprites', 'rsqga', 'QGAHO0.png'))
     print(len(tx) - 1, 'looks,', len(gl) - 1, 'shader blocks')

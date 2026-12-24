@@ -27,6 +27,13 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **The thrown saw no longer sticks** to the first monster it grinds: it goes on to the next ring and is home in about two seconds.
 - A stutter no longer lets a bullet through. The left trigger rings targets under either of its names. A weapon set's empty hand comes back when the saw goes away.
 
+## 2026-12-24 RSQ Gadgets and RSQ Grenade: the decoy is you, and the blasts are Grenade's (run on the rig, not worn)
+
+**Update both together.**
+
+- **The decoy is your own hologram** in RSQ Avatar's body, the Slayer or Doomguy as you picked there. It turns its head, moves both hands, ducks and walks as you do.
+- **Every Gadgets explosion is RSQ Grenade's**: mines, the decoy, sentry rockets, the red remote. A mine cooked in the hand goes off as an incendiary.
+
 ## 2026-12-24 RSQ Companion and RSQ SlowMo: Rip Van Tear, he gets you up, 1 v 1 (run on the rig, not worn)
 
 **Update both together.**

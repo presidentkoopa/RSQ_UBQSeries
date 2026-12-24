@@ -20,7 +20,7 @@ Rebuilt 2026-12-24. Run on the 17.3 rig, every gadget once, by the hands. Not wo
 <tr>
 <td align="center" width="33%"><img src="renders/shield.jpg" alt="The shield: his shots stop, yours go through" width="290"><br><sub>The shield: his shots stop, yours go through</sub></td>
 <td align="center" width="33%"><img src="renders/shield_punched.jpg" alt="Punch it, and the wall flies at him" width="290"><br><sub>Punch it, and the wall flies at him</sub></td>
-<td align="center" width="33%"><img src="renders/decoy.jpg" alt="The decoy: they all go for it" width="290"><br><sub>The decoy: they all go for it</sub></td>
+<td align="center" width="33%"><img src="renders/decoy.jpg" alt="The decoy is you: it lifts its hands when you do" width="290"><br><sub>The decoy is you: it lifts its hands when you do</sub></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="renders/decoy_blown.jpg" alt="And then you blow it up" width="290"><br><sub>And then you blow it up</sub></td>
@@ -51,7 +51,7 @@ One rule for all of them:
 | Sentry Gun | 3 | Lands as a case, opens, stands up, shoots what comes within 1500. 250 health. One magazine: 150 rounds. Low, it glitches; empty, it burns away. Two in three of the monsters it hits turn on it. Your own shots hurt it | **Smack it** (or alt fire): overdrive, twice the rate until it is empty, and it cannot be taken back any more |
 | Gun, Missile, Flame and Shock Head | 3 each | Touch one to a standing sentry, or pull the trigger near one: it snaps on with a magazine of its own (150 rounds, 12 missiles, 11 seconds of flame, 14 arcs). The old head comes back with what it had left, or falls away empty. On a bare floor it uses the tripod of a sentry you carry, or brings its own | As the sentry |
 | Spring Mine | 8 | Sticks where you press it or throw it: floor, wall, ceiling, **or a monster**, and then the monster is the bomb. Waits for one to come near. Anybody's shot sets it off, and so does another mine | Alt fire: all of yours, one after the other. The last one leaves its remote in your hand |
-| Holo Decoy | 3 | Monsters within 1200 that see it go for it, for 60 seconds | Trigger or alt fire: it blows up in their faces |
+| Holo Decoy | 3 | Your own hologram, in RSQ Avatar's body: it turns its head, moves both hands, ducks and walks on the spot as you do. Monsters within 1200 that see it go for it, for 60 seconds | Trigger or alt fire: it blows up in their faces |
 | Shield | 3 | A wall that stops monsters and their shots, not yours. It holds for 35 seconds or 700 damage; green to red is what is left | **Punch the wall from behind** (or Use on it): it flies at them, throws them back and gives back half the damage it took |
 | Teleporter | 3 pads | Throw a pad, and a short pull of the trigger takes you to it, even in the air. Two pads on the floor are a door for you, monsters, rockets and gadgets | One jump and that pad is gone. A door passes eight things that are not you |
 | Emergency Teleporter | 1 | The hit that would kill you sends you to your pad, or to where you came in, with 25 health. Where you stood blows up | One use |
@@ -95,6 +95,8 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | RSQ VisualRewards | "The pad is blocked" and "Saved" are its toasts |
 | RSQ Tactical Rig | Its ammo pouch is where a gadget goes back on the wheel (asked by name: "pouch.at"). Without it, the same place on your belt |
 | RSQ Distance Grab | Its grip keys are the grips this mod listens to. A pull from across the room does not take a gadget: reach for it |
+| RSQ Grenade | Every explosion here is its explosion: the frag's, and the incendiary's for a mine cooked in the hand (its service's "look"). The damage stays this mod's. Without it, a plain blast |
+| RSQ Avatar | The hologram is the marine you picked there, Slayer or Doomguy. Without it, Doomguy |
 | RSQ Glow In The Dark | Its Fake Lights stand in for this mod's lights |
 | RSQ Ballistics | The sentry's gun head and the marine fire its True Bullets (asked by name: its service's "truebullet") |
 

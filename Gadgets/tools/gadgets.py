@@ -415,7 +415,7 @@ def modeldef():
     def tool(cls, held, floor, k): [m(cls, 'QGAH', fr, [(md, sk, 0)], HELD) for fr, md, sk in held]; m(cls, 'QGAI', floor[0], [(floor[1], floor[2], 0)], floor[3] if len(floor) > 3 else (), k)
     far = lambda c: ('held_remote', ('remote', 'screen_' + c))
     tool('RSQGA_SentryGun', [('A', 'held_case', ('case', 'case'))], ('A', 'case', ('case', 'case')), .8)
-    tool('RSQGA_Decoy', [('B', 'held_disc', ('disc', 'li_green')), ('E', *far('dark')), ('F', *far('green'))], ('B', 'disc', ('disc', 'li_green')), .7)
+    tool('RSQGA_Decoy', [('B', 'held_disc', ('disc', 'li_blue')), ('E', *far('dark')), ('F', *far('green'))], ('B', 'disc', ('disc', 'li_blue')), .7)
     tool('RSQGA_Shield', [('C', 'held_shield', ('shield', 'li_green'))], ('C', 'shield', ('shield', 'li_green')), .8)
     tool('RSQGA_Mine', [('D', 'held_mine', ('mine', 'mine', 'mine', 'li_off')), ('F', *far('red'))], ('D', 'mine', ('mine', 'mine', 'mine', 'li_off')), .7)
     tool('RSQGA_Teleporter', [('E', *far('dark')), ('F', *far('green')), ('O', 'held_pad', ('pad', 'li_green', 'li_green'))], ('E', 'pad', ('pad', 'li_green', 'li_green')), .5)       # held_pad: tools/looks.py
@@ -440,7 +440,7 @@ def modeldef():
     for i, c in enumerate(('off', 'red')): m('RSQGA_MineOut', 'QGAM', 'AB'[i], [('mine', ('mine', 'mine', 'mine', 'li_' + c), 0)], ['USEACTORPITCH'], k=.7)
     for i in range(1, 7): m('RSQGA_MineOut', 'QGAM', 'BCDEFGH'[i], [('mine', ('mine', 'mine', 'mine', 'li_red'), i)], ['USEACTORPITCH'], k=.7)        # (on a wall or a ceiling)
     for i, c in enumerate(('green', 'red')): m('RSQGA_PadOut', 'QGAP', 'AB'[i], [('pad', ('pad', 'li_' + c, 'li_' + c), 0)], k=.8)
-    for i, c in enumerate(('off', 'green')): m('RSQGA_DecoyOut', 'QGAD', 'AB'[i], [('disc', ('disc', 'li_' + c), 0)], k=.8)
+    for i, c in enumerate(('off', 'blue')): m('RSQGA_DecoyOut', 'QGAD', 'AB'[i], [('disc', ('disc', 'li_' + c), 0)], k=.8)
     C4 = ('green', 'yellow', 'orange', 'red')
     for i, c in enumerate(C4 + ('off',)): m('RSQGA_ShieldOut', 'QGAE', 'ABCDE'[i], [('shield', ('shield', 'li_' + c), 0)], k=.9)
     for i in range(3): m('RSQGA_ShieldWall', 'QGAW', 'ABC'[i], [('wall', ('wall_green',), i)], ['DONTCULLBACKFACES'])
@@ -451,7 +451,7 @@ def modeldef():
 
 
 # ---- THE PICTURES RSQ Wheel's ring of items and the status bar show: each tool drawn from its own model
-ICON = [('SEN', None, None), ('DEC', 'disc', ('disc', 'li_green')), ('SHI', 'shield', ('shield', 'li_green')), ('MIN', 'mine', ('mine', 'mine', 'mine', 'li_red')), ('TEL', 'pad', ('pad', 'li_green', 'li_green')), ('EME', 'remote', ('remote', 'screen_red')),
+ICON = [('SEN', None, None), ('DEC', 'disc', ('disc', 'li_blue')), ('SHI', 'shield', ('shield', 'li_green')), ('MIN', 'mine', ('mine', 'mine', 'mine', 'li_red')), ('TEL', 'pad', ('pad', 'li_green', 'li_green')), ('EME', 'remote', ('remote', 'screen_red')),
         ('HGU', 'floor_gun', ('sentry', 'li_green', 'sentry')), ('HMI', 'floor_sentry_missile', ('sentry_missile', 'li_green', 'sentry_missile')), ('HFL', 'floor_sentry_flame', ('sentry_flame', 'li_red')), ('HSH', 'floor_sentry_shock', ('sentry_shock', 'li_blue')), ('SWA', 'ball', ('swarmer', 'swarmer', 'li_blue')), ('BEA', 'beacon', ('beacon', 'li_red'))]
 
 

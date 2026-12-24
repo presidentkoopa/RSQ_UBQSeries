@@ -25,7 +25,8 @@ ELECTRIC POD (ElectricPod.wad): the sentry's shock head
 HOLO DECOY (HoloDoomguy.pk3)
   Code: DeVloek, Gothic, Player701.  GLDefs: DeVloek.  Sounds: 3D Realms, ZeroXDiamond.  Sprites: id Software, 3D Realms, Mark Quinn, Kinsie.
   Sprite Edit: DeVloek.  Idea base: HoloDuke.
-  Ships: the hologram's sprites, its on and off, its seven lines.
+  Ships: its on and off, its seven lines. The hologram is RSQ Avatar's body now (both marines: see that mod's credits), in the look of the lab's
+  RS_Hologram.fp; the sprites are no longer in the pack.
 
 TELEPORTER, EMERGENCY TELEPORTER (PortableTeleportDevice.pk3)
   Code, GLDefs, Sounds: DeVloek.  Sprites: Sonik.O.Fan, Inti Creates.  Sprite Edit: DeVloek.  Idea base: Captain Toenail's Sigil Scroll.

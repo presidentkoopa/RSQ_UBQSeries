@@ -17,7 +17,6 @@ chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.
 CLEAR = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 1, 1, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(b'\0\0\0\0\0')) + chunk(b'IEND', b'')     # one clear pixel: a frame that is only ever a model
 S = {'QGAIA0': SE['SENBA0'], 'QGAIB0': HO['VHDGA0'], 'QGAIC0': SH['DEPSA0'], 'QGAID0': MI['SPMNA0'], 'QGAIE0': TE['VPTDA0'], 'QGAIF0': TE['VPTEA0']}
 for k, d in HO.items():
-    if k[:4] == 'VHDG' and k[4] in 'FGH' and k[5].isdigit(): S['QGAV' + k[4:]] = d                       # the hologram: F and G are what it does with its hand, H stands
 for i, c in enumerate('ABCDEF'): S['QGAX%s0' % c] = SE['XPL1%s0' % c]
 for c in 'ABCDEFGH': S['QGAF%s0' % c] = SH['FHIT%s0' % c]
 for c in 'ABCDE': S['QGAE%s0' % c] = SH['DEPS%s0' % c]
