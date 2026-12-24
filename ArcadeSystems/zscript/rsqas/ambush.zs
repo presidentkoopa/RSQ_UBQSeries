@@ -276,6 +276,23 @@ class RSQAS_Ambush : RSQAS_StageCard
 		if (wayLamp) wayLamp.args[3] = int(190 * wayGlow);
 	}
 
+	// ARENA-1, ARENA-X1 (code read 2026-12-24): the two slabs behind him shut when everybody is well past them, and open again for whoever is on the
+	// wrong side (the red remote, a pad, a step back, a respawn): the one before the chamber shut once and never opened again. From the chamber the
+	// shut one lets him to y -684 only, so leaning on it opens nothing
+	void Behind(int d, double past, double back)
+	{
+		int n = 0, through = 0;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo || players[i].mo.health <= 0) continue;
+			double y = players[i].mo.pos.y;
+			if (y < back) { doorWant[d] = 1; return; }
+			n++;
+			if (y > past) through++;
+		}
+		if (n && through == n) doorWant[d] = 0;
+	}
+
 	// ---- THE SLABS: they sink into the floor to open. One that could not start (a mover still on it) is asked again
 	void Doors()
 	{
@@ -288,6 +305,8 @@ class RSQAS_Ambush : RSQAS_StageCard
 			bool open = z < 0.5;
 			if (open == (doorWant[i] == 1) && (open || z > 120)) continue;
 			doorAt[i] = level.maptime + 100;
+			// ARENA-1, ARENA-X5 (code read 2026-12-24): one that something solid holds up half way keeps its mover for ever, and would never open: Floor_Stop first
+			if (doorWant[i]) level.ExecuteSpecial(275, null, null, false, i < GATES ? TAGGATE + i : i == 6 ? TAGBACK : i == 7 ? TAGFRONT : TAGON);
 			if (level.CreateFloor(s, doorWant[i] ? Floor.floorLowerToLowest : Floor.floorRaiseToLowestCeiling, null, DOORV)) heard = true;
 		}
 		if (heard) S_StartSound("rsqas/arena_gate", CHAN_AUTO, 0, 0.9);         // (one sound, however many of them move)
@@ -553,7 +572,8 @@ class RSQAS_Ambush : RSQAS_StageCard
 			}
 			double far = a.pos.xy.Length();
 			if (still > 35 * 240) { a.ClearCounters(); a.Destroy(); }                        // four minutes and nobody has fallen: this one cannot
-			else if ((far > RIM + 4 && age > 35 * 12) || (still > 35 * 75 && still % (35 * 20) < 35)) Out2(a);
+			// ARENA-1 (code read 2026-12-24): one that has followed him into the hall while its slab is open is left there
+			else if ((far > RIM + 4 && age > 35 * 12 && !(doorWant[7] && a.pos.y < -RIM)) || (still > 35 * 75 && still % (35 * 20) < 35)) Out2(a);
 		}
 	}
 	// to the mouth of a gate, if there is room
@@ -573,7 +593,7 @@ class RSQAS_Ambush : RSQAS_StageCard
 	{
 		act = WON; since = level.maptime;
 		for (int g = 0; g < GATES; g++) { gateOn[g] = false; doorWant[g] = 1; }
-		doorWant[8] = 1;
+		doorWant[7] = 1; doorWant[8] = 1;                               // ARENA-1 (code read 2026-12-24): the way back into the hall too, for whoever is still in it
 		Say(-1, true);
 		S_StartSound("rsqas/arena_bell", CHAN_AUTO, 0, 0.8);
 		let sv = Named('RS_ScoreService');
@@ -630,14 +650,12 @@ class RSQAS_Ambush : RSQAS_StageCard
 		int t = level.maptime;
 		if (act == ARRIVED && !since) { since = 1; Reckon(); Lay(); }
 		Super.WorldTick();                                              // the words type themselves in, stand, and are taken away
+		// ARENA-1 (code read 2026-12-24): both slabs behind him are judged every tic, not once (never on top of someone who has turned back)
+		if (t >= 84) Behind(6, STARTY + 20, STARTY - 8);
+		if (act == COUNTDOWN || act == FIGHT) Behind(7, -RIM + 44, -RIM - 8);
+		else if (act == WON) doorWant[7] = 1;                           // (a save made before this, won with somebody shut in the hall)
 		if (act == ARRIVED)
 		{
-			if (t >= 84 && doorWant[6])                                 // (never on top of someone who has turned back)
-			{
-				bool away = true;
-				for (int i = 0; i < MAXPLAYERS; i++) if (playeringame[i] && players[i].mo && players[i].mo.pos.y < STARTY + 20) away = false;
-				if (away) doorWant[6] = 0;
-			}
 			if (t == 104) Words("WARNING", 98);
 			if (t >= 226) { act = WALKING; since = t; doorWant[7] = 1; }
 		}
