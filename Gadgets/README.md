@@ -1,8 +1,36 @@
+<p align="center"><img src="../design/readme_art/mods/gadgets_title.gif" alt="RSQ Gadgets"></p>
+
 # RSQ Gadgets
 
 Eleven things you hold, throw, stick on walls, punch and set off: a sentry gun and its heads, a hologram decoy, a shield, teleporter pads, an emergency teleporter, spring mines, a ball of razor mites, and a beacon that calls a marine. **Every one of them is used up.** Nothing recharges. Each is a weapon in slot 0, so either hand, RSQ Wheel and the holsters hold it like a gun.
 
 Rebuilt 2026-12-24. Run on the 17.3 rig, every gadget once, by the hands. Not worn in a headset yet.
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="renders/ghost.jpg" alt="Point: the ghost shows where the sentry will stand" width="290"><br><sub>Point: the ghost shows where the sentry will stand</sub></td>
+<td align="center" width="33%"><img src="renders/sentry.jpg" alt="It opens, stands up and shoots" width="290"><br><sub>It opens, stands up and shoots</sub></td>
+<td align="center" width="33%"><img src="renders/overdrive.jpg" alt="Smack it: overdrive, until it is empty" width="290"><br><sub>Smack it: overdrive, until it is empty</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="renders/burnt_away.jpg" alt="Empty, it burns away" width="290"><br><sub>Empty, it burns away</sub></td>
+<td align="center" width="33%"><img src="renders/mine_wall.jpg" alt="A mine pressed to a wall, the next one in the hand" width="290"><br><sub>A mine pressed to a wall, the next one in the hand</sub></td>
+<td align="center" width="33%"><img src="renders/mine_monster.jpg" alt="A mine thrown onto a monster. Now he is the bomb" width="290"><br><sub>A mine thrown onto a monster. Now he is the bomb</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="renders/shield.jpg" alt="The shield: his shots stop, yours go through" width="290"><br><sub>The shield: his shots stop, yours go through</sub></td>
+<td align="center" width="33%"><img src="renders/shield_punched.jpg" alt="Punch it, and the wall flies at him" width="290"><br><sub>Punch it, and the wall flies at him</sub></td>
+<td align="center" width="33%"><img src="renders/decoy.jpg" alt="The decoy: they all go for it" width="290"><br><sub>The decoy: they all go for it</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="renders/decoy_blown.jpg" alt="And then you blow it up" width="290"><br><sub>And then you blow it up</sub></td>
+<td align="center" width="33%"><img src="renders/pads.jpg" alt="One pad out, the next in your hand" width="290"><br><sub>One pad out, the next in your hand</sub></td>
+<td align="center" width="33%"><img src="renders/swarm.jpg" alt="The ball opens: eight mites" width="290"><br><sub>The ball opens: eight mites</sub></td>
+</tr>
+</table>
+<p align="center"><sub>Taken in the game on the 17.3 test rig, in a test room, 2026-12-24.</sub></p>
+
+<p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
 
 <a name="how-to-play"></a>
 ## How to play
@@ -41,6 +69,8 @@ One rule for all of them:
 | Swarmers | A shock head's arc | Mites that fly by it are charged for three seconds: their bites shock and stop what they bite |
 
 What stands when you leave a map stays behind and is lost.
+
+<p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
 
 ## Options
 

@@ -1,6 +1,8 @@
 # HANDOFF: RSQ Gadgets, 2026-12-24. ONE PAGE
 
 **State: REBUILT, COMPILES, RUN ONCE ON THE 17.3 RIG WITH EVERY CHECK PASSED (41 of them). NOT WORN. NOT HEARD (the rig had no sound).**
+Run again with the head at 1.6 m (the first runs had it on the floor, a missing pair of quotes in run.sh): 41 of 41. At 800 pixels the rig draws some 10 frames a
+second and three of the timed checks fail; that run was for the pictures (`renders/`, in the README).
 Only RSQ Gadgets on doom2.wad was loaded: nothing was run beside Wheel, Tactical Rig, Distance Grab, Ballistics or Arcade Systems.
 
 His words, 05:48: "i authorize a total rebuild of all of these. i encourage you to have fun, be a vr game designer, lean into one-use items (they are
@@ -54,7 +56,6 @@ pointing the swarm, the mites' last dive.
   touched by it.
 - Distance Grab's pull does not bring a gadget: it was not built.
 - A save made before the rebuild was not loaded.
-- The rig's pictures show the eye at the floor: a fault of the test view, not looked into.
 
 ## Next
 His headset. Then the re-forge mark (README, all eleven): the forge kit is NOT to be looked at until he says.

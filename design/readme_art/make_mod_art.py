@@ -22,6 +22,8 @@ M={ # folder: (title, sprite prefix, colour)
 # RSQ Companion (2026-12-24): the player's sprite too, he is the other marine; blue, the nearest of the twelve to his indigo
 'Companion':('RSQ COMPANION','PLAY','blue'),
 'ArcadeSystems':('RSQ ARCADE SYSTEMS','CYBR','purple'),
+# RSQ Gadgets (2026-12-24): the arachnotron, a machine on legs as the sentry is; purple, its menu's own colour
+'Gadgets':('RSQ GADGETS','BSPI','purple'),
 # the FX Lab packs and Vanilla+ (2026-12-15)
 'FXLabGuns':('RSQ FX LAB GUNS','CPOS','fireblu'),'FXLabHits':('RSQ FX LAB HITS','HEAD','red'),'FXLabEnemies':('RSQ FX LAB ENEMIES','BOSS','abyss'),
 'GITDExperimental':('GLOW IN THE DARK EXPERIMENTAL','PAIN','cyan'),'Environment':('RSQ ENVIRONMENT','HEAD','cyan'),'Droplets':('RSQ DROPLETS','CPOS','red'),'TextureLights':('RSQ TEXTURE LIGHTS','PAIN','yellow'),'VanillaPlus':('VANILLA PLUS','SPOS','green'),'Renders':('RENDERS','HEAD','red'),'TestRig':('TESTRIG','BSPI','cyan'),'front':('RSQ UBQ SERIES','TROO','yellow')}

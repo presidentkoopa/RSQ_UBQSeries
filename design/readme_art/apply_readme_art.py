@@ -18,7 +18,7 @@ PAGES={ # README path: (key, alt for the title or None, colour)
 'Grenade':('grenade','RSQ Grenade','red'),'DistanceGrab':('distancegrab','RSQ Distance Grab','cyan'),'LaserSight':('lasersight','RSQ Laser Sight','red'),
 'QuestSaber':('questsaber','RSQ Saber','blue'),'GlowInTheDark':('glowinthedark','RSQ Glow In The Dark','fireblu'),'Graveyard':('graveyard','RSQ Graveyard','gray'),
 'Monsters':('monsters','RSQ Monsters','purple'),'Melee':('melee','RSQ Melee','red'),'ShieldSaw':('shieldsaw','RSQ ShieldSaw','brown'),'Wheel':('wheel','RSQ Wheel','white'),
-'Companion':('companion','RSQ Companion','blue'),
+'Companion':('companion','RSQ Companion','blue'),'Gadgets':('gadgets','RSQ Gadgets','purple'),
 'Whip':('whip','RSQ Whip','brown'),'Grapple':('grapple','RSQ Grapple','abyss'),
 'MonsterRecolour':('monsterrecolour','RSQ Monster Recolour','red'),'weaponsets/GNRC_Reloaded':('gnrc_reloaded','GNRC Reloaded VR','yellow'),
 'weaponsets/WoS_Reloaded':('wos_reloaded','WoS Reloaded','purple'),'WADs':('wads','WADs','green'),'Renders':('renders','Renders','red'),'TestRig':('testrig','TestRig','cyan')}
