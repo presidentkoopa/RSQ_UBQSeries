@@ -121,8 +121,10 @@ class RSQAS_MemCardRoom : EventHandler
 	{
 		int t = level.maptime;
 		Vector3 rel = at - feet;
-		bool fresh = felt[i] == t - 1;                      // it was read last tic too: its going means something
+		let hd = RSQAS_ToyHands.Now();                      // CROSS-2, TABLE-X1 (code read 2026-12-24): no slap out of a menu, a load, a turn or his own steps
+		bool fresh = felt[i] == t - 1 && !(hd && hd.calm > 0);      // it was read last tic too: its going means something
 		Vector3 v = fresh ? (rel - was2[i]) * 0.5 : (0, 0, 0);      // over two tics: a slow frame gives one of them nothing
+		if (hd) v = hd.Steady(v);
 		Vector3 from = fresh ? wasAt[i] : at;
 		was2[i] = fresh ? was[i] : rel; was[i] = rel; wasAt[i] = at; felt[i] = t;
 		if (cool[i] > 0) { cool[i]--; return; }
@@ -185,7 +187,7 @@ class RSQAS_MemCardRoom : EventHandler
 		if (score < 0) score = run.tScore;
 		let cv = CVar.FindCVar("rsqas_slot");
 		if (cv) cv.SetInt(slot);
-		EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave:" .. RSQAS_SlotRec.Title(slot, run, rank, lives, score, RSQAS_Poster.Toughest(d), RSQAS_Poster.Tier(d.health)), slot);
+		EventHandler.SendInterfaceEvent(consoleplayer, "rsqas_cardsave:" .. RSQAS_SlotRec.Title(slot, run, rank, lives, score, RSQAS_Poster.Toughest(d), RSQAS_Poster.Tier(d.health), RSQAS_SlotRec.RoomMark()), slot);       // (ROUTE-8: with the room's mark)
 		if (slots) { slots.sel = slot; slots.busyAt = level.maptime; }
 	}
 	// another mod's own number, asked by name: -1 when it is not loaded

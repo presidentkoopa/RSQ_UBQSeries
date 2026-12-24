@@ -535,6 +535,7 @@ class RSQAS_Continue : EventHandler
 			// the route is thrown away, as "netevent rsqas_new" does. The route handler forgets it too, so that its
 			// WorldUnloaded does not write this map back onto the card as a cleared one.
 			RSQAS_Run.Clear();
+			CVar.SaveConfig();                              // ROUTE-4 (code read 2026-12-24): the route's end and its line on the ranking are on the disk now, not only when the game is closed
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
 			if (h) h.run = null;
 			// TO THE TITLE, by the room. The room's way out is the title (MAPINFO: next = "EndTitle", no tally, no story

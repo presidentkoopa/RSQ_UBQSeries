@@ -46,7 +46,7 @@ class RSQAS_OrderToy : RSQAS_Toy
 		case M_HOCKEY: return (-380, -125), 180, 0, 60;
 		case M_GAME: if (l && l.thing[RSQAS_LoungeToy.T_GAME]) return l.thing[RSQAS_LoungeToy.T_GAME].pos.xy, 90, 0, 24; break;
 		case M_JUKE: if (l && l.thing[RSQAS_LoungeToy.T_JUKE]) return l.thing[RSQAS_LoungeToy.T_JUKE].pos.xy, l.thing[RSQAS_LoungeToy.T_JUKE].angle - 90, 29, 20; break;
-		case M_POKER: return (471, 138), 90, 30, 20;
+		case M_POKER: return (472, 166), 90, 30, 20;
 		case M_SKEE: return (ALLEY[clamp(piece[m], 0, 3)], 490), 90, 74, 0;
 		case M_BOWL: return (LANE[clamp(piece[m], 0, 3)], 500), 90, 34, 0;
 		}

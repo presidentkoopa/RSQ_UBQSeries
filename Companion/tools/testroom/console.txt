@@ -3,6 +3,8 @@
 // (RSQ SlowMo's cooldown is 0 from the start: set later, a countdown already running still refuses his dive, launch 6)
 rsqsm_auto_cooldown 0; rsqgd_enabled 0; wait 80; god; rsqco_debug 1; wr_debug 1; qz_state;
 // ---- tools/checktest: 1 fight, 2 reaction, 3 THAT ONE, 4 butt and boot, 5 DOWN and the crawl, 6 wave and wait, 7 stimpack, 8 the moves
+rsqco_ck 67; wait 20; qz_lhand "-0.24 1.36 -0.95 30 0 0"; wait 5; qz_lgrip 1; wait 145; qz_lgrip 0; wait 5; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 90;
+rsqco_ck 0; wait 80; qz_lhand "-0.15 1.85 -0.30 30 0 0"; wait 4; qz_lgrip 1; wait 40; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
 rsqco_ck 1; wait 300; rsqco_ck 2; wait 250; rsqco_ck 3; wait 220;
 // (4 and 10 are about his butt, fist and boot: what reaches a monster before it is on him is off for them, and his hits are his own)
 rsqco_credit 0; rsqco_whip 0; rsqco_sawthrow 0; rsqco_hookkick 0; rsqco_nades 0; rsqco_bash 0; rsqco_upper 0;

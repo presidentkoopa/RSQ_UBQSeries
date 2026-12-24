@@ -17,6 +17,9 @@ class RSQAS_RouteService : Service
 	static clearscope int On()
 	{
 		if (level.MapName.Left(4) ~== "rsqa") return 1;
+		// ROUTE-3, GOLD-2 (code read 2026-12-24): only a game that has been in the break room is on a route (handler.zs RSQAS_Loaded.route), whatever map an old card names
+		let st = RSQAS_Loaded(StaticEventHandler.Find("RSQAS_Loaded"));
+		if (st && !st.route) return 0;
 		let r = RSQAS_Run.Load();
 		return r.valid && r.state == RSQAS_Run.PLAYING && r.Current() ~== level.MapName ? 1 : 0;
 	}
@@ -84,6 +87,7 @@ class RSQAS_GunKioskToy : RSQAS_Toy
 		let g = Actor.Spawn(c, page.At(Mid(s), GUNZ, 4.6), NO_REPLACE);
 		if (!g) return;
 		g.bSpecial = false; g.bNoGravity = true; g.bDropped = false; g.bSolid = false; g.vel = (0, 0, 0);
+		g.bNoInteraction = true;                                // GOLD-1 (code read 2026-12-24): on show only; no hand of RSQ Distance Grab's takes it
 		TextureID x = RSQAS_Toy.ItemPic(w.GetClassName());
 		if (x.IsValid())
 		{

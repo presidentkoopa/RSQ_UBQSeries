@@ -90,10 +90,10 @@ class RSQAS_ClutterToy : RSQAS_Toy
 	const BUX = 737.0; const BUY = 405.0; const BUZ = 14.06; const TALLB = 6.6; const PORTIONS = 24; const GRAINS = 24;
 	// the pictures: on which wall (the way it looks), which one
 	const FRAMES = 9; const HALFW = 12.5; const HALFH = 9.5;
-	static const double FRX[] = { 913.5, 1084,  1205, 1282, 1136,  758, 744, 947, 1112 };
-	static const double FRY[] = { 248, 248,  36, 36, 362,  264, 540, 264, 424 };
+	static const double FRX[] = { 913.5, 1084,  1205, 1282, 1136,  758, 640, 947, 1112 };
+	static const double FRY[] = { 248, 248,  36, 36, 386,  264, 450, 264, 424 };
 	static const double FRZ[] = { 58, 56,  56, 58, 56,  56, 58, 55, 56 };
-	static const double FRA[] = { 270, 270,  90, 90, 0,  90, 270, 90, 180 };
+	static const double FRA[] = { 270, 270,  90, 90, 0,  90, 0, 90, 180 };
 	static const int FRP[] = { 2, 5,  6, 0, 1,  3, 8, 7, 4 };
 	// the shoes: a size (forge SHOES) for each place on the rack, from the bottom left as he looks at it; -1 is out. The rack looks north
 	const RACKX = 947.0; const RACKY = 277.0; const COLUMN = 9.2; const SHOELEAN = 12.0;

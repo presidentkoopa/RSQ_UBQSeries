@@ -22,7 +22,7 @@ class RSQAS_PokerButton : RSQAS_Prop {}          // a hold button: out, lit, hel
 
 class RSQAS_PokerToy : RSQAS_Toy
 {
-	const PKX = 471.0; const PKY = 138.0;
+	const PKX = 472.0; const PKY = 166.0;
 	const NEAR_BY = 300.0;                      // from here on in the glass is drawn piece by piece
 	const TALLER = 1.2;                         // (heights below are true ones; the room's own are less by this)
 	const BET = 5; const FIRST = 100; const MOST = 99999;

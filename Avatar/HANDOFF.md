@@ -1,4 +1,4 @@
-# HANDOFF: the avatars, 2026-12-24 04:05. On main. Vanilla Doom VR is the Forge2 lane's (0.99.10); this lane releases under no plain number
+# HANDOFF: the avatars, 2026-12-24 07:40. On main. Vanilla Doom VR is the Forge2 lane's (0.99.10); this lane releases under no plain number
 
 **Where it stands.** He wore the arms and hands: 01:37 "It isn't RS Avatar but it is shocking good for QZD"; 07:05 "wrist closed lets keep goi9ng".
 - **Vanilla Doom VR 0.99.4 to 0.99.6 were made by the Forge 2 lane overnight**, packed with `guns/with_avatar.py`, which dresses the pack (below). Its kit
@@ -23,7 +23,14 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
 - **Packing keeps it now.** RSQ_VanillaDoomGuns `guns/with_avatar.py` dresses the pack (`avatar/dress.py`: Doomguy's hands, the other hand's wrists,
   the kept hand, the lids), all out of the pack itself. Arms Test 3 was built again through it: the same but for what RSQ_Avatar.pk3 has changed.
   It takes a set whose kit has the guest and an RSQ Avatar pack with main's scripts (it stops and says which is missing).
-- **THE PACK HE HAS TO WEAR NOW (12-24 04:05): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Body_Test_4.pk3`** = his 0.99.10 + the body looking down + the hand
+- **THE PACK HE HAS TO WEAR NOW (12-24 07:40): `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Hands_and_Reload_Test_2.pk3`** (the first one's off fist was inside out) = his `..._Enemy_Bullets` + his four bugs of 06:56 fixed. NOT WORN.
+  Source on the two not-tested branches (here 10641218a; there `avatar/free/`, reasons at the top of each file; the kit part for Forge2: its `FOR_THE_FORGE.md`, on main).
+  - Glove AND avatar hand when holstered: RSQ Melee's RSQ_Glove over the body's own. handler.zs / own.zs `OnlyAHand`: its picture is not drawn, the weapon stays.
+  - A second off hand, and the colour changing with the wrist: Gun Cards' watch card on a decoupled free hand (each layer drawn as a hand). Guns pointing down with ammo: a latch kept over a swap.
+  - Rig, 19 launches (he gave 20): every gun single and dual, two 300-move random runs (one PC order), holstering with 19 of his other packs. NOT checked: a headset, his whole load list
+    at once (Controls stops the rig with its first-start page), left-handed, Quest speed. His old complaint list is otherwise as below.
+  - **THE PLAN, HIS WORD 07:50:** RSQ Melee into the avatar, the avatar into RS Forge, and Forge makes a body for the Quest, rigs it and poses it on the weapons it makes, in one step. Melee first, after he has worn this pack. The kit fixes are in RS_Forge2 already (lessons 46, 47). Not started. All 20 launches are used.
+- **THE BODY AND HOLSTERS (12-24 04:05), in the newer pack too: `Desktop\WEAPONTEST\Vanilla_Doom_VR_0.99.10_Body_Test_4.pk3`** = his 0.99.10 + the body looking down + the hand
   that holds + HOLSTERS ON THE BODY (his word 03:04: "FUCK. YES."). Source NOT on main: `avatar-armlayer-vanilla-not-tested` here (38b3dbdac4) and in
   RSQ_VanillaDoomGuns (caeabf7020). When he says good, both go to main and the two avatars are one. (He names a folder: LOOK IN IT, do not ask.)
   - `tools/mounts.py` makes five pieces a body out of its own armour (thighs, chest, back; EPart P_HOL_R..P_BACK) + `zscript/rsqav/mounts_data.zs`. `STAND` in it is how
@@ -57,11 +64,6 @@ it he has not said: Arms Test 2 for certain (01:01 "better"), Arms Test 3's lids
     piece sits on the marker to 0.0 units while the controller moves 12 units off, both roles, Quest order and PC order; comes back when the calls
     stop; pose alone ("point") changes the frame; far marker and unknown pose answer 0; with nothing held the arms measure as before.
     NOT checked: a moving marker, both hands at once (the cue), your hiding, a headset.
-- **The rest of the body, before Body Test 1.** Two things were tried or weighed, and neither is in a pack:
-  lids on the torso and legs made it WORSE (a piece in the world is drawn from both sides, so an open end shows its own inside, and a lid is a flat
-  patch under the faded torso; `solid.py` says so and leaves them out). And drawing the torso and legs as held layers would gain little: the engine
-  already moves a world piece every frame between tics, and it would draw the body over the world. What lags is the script's one tic behind the head.
-  **Ask him what he sees before building.** A picture of both marines looked straight down on went to him (`looking_down.jpg`).
 - **Forge 2's own kit has not got the three kit changes** (RSQ_VanillaDoomGuns `forge/forge2/kit` has). A message for that lane went to him to pass on.
 ## THE RULE THIS SESSION BROKE. Read it before anything else
 **BROKEN A SECOND TIME, 2026-12-23 07:16.** He said to put the rest of the marine in the game. This session did not have the pack he plays
@@ -106,8 +108,6 @@ aren't the wrists just solid?"). NOT seen by him yet.
   in the pack's models (258 ends in 68 models, none left open) with a lid in its own rim's colour, as `tools/wrist.py` does for the body's own hands.
 - Doomguy's sleeve had no wrist in it (`"wrist": false`: his glove ran up inside). It has one now, 3 cm, inside the gauntlet's cuff from every side.
   At 4.1 cm it stood out beside the hand as a ball: do not make it bigger.
-- **The rig could not show the hole before or the lid after**: from the head's place the sleeves cover the wrist in every pose tried. The models were
-  checked, not the picture. His headset is the only test of this one.
 - The repo's own models are not touched (`Avatar/models`): the lids are put on when a pack is patched.
 
 **Not done from the build's side:** Forge2's own repo has none of the kit changes, and the forge's `gun.py` does not make Doomguy's hands or the
@@ -127,7 +127,6 @@ off-hand wrists: a set built again has to go through `arms_pack.py` again. `port
 - On a PC the other arm is worked out from where that controller was a frame ago: its sleeve trails the glove by about a centimetre in a fast move.
 - The ball in the Slayer's wrist is still there. He has said the wrist waits for pictures first.
 - Doomguy's hands are the Slayer's gauntlets recoloured, not a mesh of his own: his model has none.
-- Not checked: a headset, a Quest's speed, a netgame, a map's mirror, the long weapon checks. The repo's pictures are Freedoom's (Arms Test 1 only).
 
 ## What he has agreed to next, in order
 1. He wears Arms Test 3 and says whether he still sees into a wrist, and from where.

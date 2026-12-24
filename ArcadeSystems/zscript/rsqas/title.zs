@@ -30,6 +30,11 @@ class RSQAS_Title : EventHandler
 		let s = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
 		if (gamestate == GS_TITLELEVEL) { Song(s); if (s && !s.booted) { if (s.clock == 0) S_StartSound("rsqas/scramble", CHAN_BODY, CHANF_UI, 0.8); s.clock++; } }
 		if (gamestate != GS_TITLELEVEL || level.maptime < 8 || Menu.GetCurrentMenu()) { bare = 0; return; }
-		if (++bare > 4) { bare = 0; Menu.SetMenu('MainMenu'); }
+		if (++bare > 4)
+		{
+			bare = 0;
+			if (RSQAS_MainMenu.FindEpisode("Arcade Route") < 0) RSQAS_MainMenu.MakeEpisodes();       // (SCREENS-X1)
+			Menu.SetMenu('MainMenu');
+		}
 	}
 }

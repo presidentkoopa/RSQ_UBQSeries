@@ -27,20 +27,25 @@ class RSQAS_SlotRec play
 		if (at < 14) return 0;
 		title.Mid(at + 2).Split(f, ".");
 		int n = title.Mid(12, 2).ToInt(10);
-		return f.Size() == 6 && n >= 1 && n <= RSQAS_SlotBoard.SLOTS ? n : 0;
+		return (f.Size() == 6 || f.Size() == 7) && n >= 1 && n <= RSQAS_SlotBoard.SLOTS ? n : 0;
 	}
-	static String Title(int slot, RSQAS_Run run, int rank, int lives, int score, int fam, int tier)
+	// ROUTE-8 (code read 2026-12-24): THE ROOM'S MARK, a seventh part of the record: the first letters of the checksum the engine itself keeps in a save and tests
+	// on loading it. A new build of the room's map has another, and its old saves cannot be loaded: trying one ended the running game. A record of before, with six
+	// parts and no mark, is read as it always was
+	static String Title(int slot, RSQAS_Run run, int rank, int lives, int score, int fam, int tier, String built)
 	{
 		String w = "";
 		for (int i = 0; i < run.row && i < RSQAS_Run.ROWS && run.path[i] >= 0; i++) w = w .. String.Format("%c", 65 + RSQAS_Run.Index(i, run.path[i]));
-		return String.Format("MEMORY CARD %02d  STAGE %d/%d  SEED %06d", slot, run.row + 1, RSQAS_Run.ROWS, run.seed) .. String.Format("  %s.%d.%d.%d.%d.%d", w, rank, lives, score, fam, tier);
+		return String.Format("MEMORY CARD %02d  STAGE %d/%d  SEED %06d", slot, run.row + 1, RSQAS_Run.ROWS, run.seed) .. String.Format("  %s.%d.%d.%d.%d.%d.%s", w, rank, lives, score, fam, tier, built);
 	}
+	static String RoomMark() { return level.GetChecksum().Left(6); }
 	static RSQAS_SlotRec Read(String title, bool dark)
 	{
 		let r = new("RSQAS_SlotRec");
 		Array<String> f;
 		title.Mid(title.RightIndexOf("  ") + 2).Split(f, ".");
-		if (f.Size() != 6) return r;
+		if (f.Size() != 6 && f.Size() != 7) return r;
+		if (f.Size() == 7 && f[6] != RoomMark()) dark = true;       // (ROUTE-8: made in another build of the room: it cannot be loaded, so it is dark, as the others that cannot)
 		r.full = true; r.dark = dark;
 		r.way = f[0].Left(RSQAS_Run.ROWS); r.rank = f[1].ToInt(10); r.lives = f[2].ToInt(10); r.score = f[3].ToInt(10); r.fam = f[4].ToInt(10); r.tier = clamp(f[5].ToInt(10), 1, 13);
 		return r;

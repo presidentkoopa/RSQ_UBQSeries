@@ -151,7 +151,7 @@ class RSQAS_SecretToy : RSQAS_FloatToy
 		if (s.floorplane.ZatPoint(s.centerspot) > 0.5) level.CreateFloor(s, Floor.floorLowerToLowest, null, atOnce ? 4096.0 : 1.7);
 		sinking = true;
 		let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
-		if (h) h.Signs(false);
+		if (h) { h.wallDown = true; h.Signs(false); }           // (ROUTE-2: a new route drawn in this visit finds it down)
 	}
 	bool opened;                // the wall was seen to in this visit
 	bool Boards(double z) { let r = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt")); return r && r.Sink(int(TALL - z)); }

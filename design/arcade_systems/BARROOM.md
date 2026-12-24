@@ -1,3 +1,13 @@
+# READ THIS FIRST: HIS OWN PLAN, 2026-12-24 07:24. Where anything below differs, this is right
+His layout, saved as he left it: `tools/arcade/floorplan/his_layout_2026-12-24.json` (the plan he drags: `tools/arcade/floorplan/index.html`).
+- **The arena** (`room_arena.py`, `arena.zs`): round (996,20), radius 536 (was 336 round (792,20)); twenty rows (were ten), out to 1102, cut off at x 1556 where the road outside begins. It lies under
+  the bar AND the lounge. Sky 460. Fighters meet at (996,-215). Seated 120, eyes 130 at most.
+- **Glass over the ring**: bar x 584..1124; lounge 1146..1236, 1246..1364, 1374..1470. The betting board hangs west of the bar's, (522,37), facing north.
+- **The two TVs** (`arena.zs` Hung, `room_lounge.py` screen()): lounge west wall (1136,310); bowling room north wall (760,540) (he put it at 746: the round corner begins at 710). Foot 80, head 136. None in the bar.
+- **Moved**: tombstone (402,204) facing 225; knife switch west wall (-447.6,204); gadget machine x 162; poker (472,166) in a niche cut in the pillar; snake plant (-318,-240); bulldog y 174.
+- **Out**: the punching bag (toys.zs, one line brings it back). **Fewer by the pool**: the pool's watcher and the window's stand at the lounge's glass now, one guest in the booths, not two.
+- The nut bowl stays on the bar: the plan showed it on the break room's floor by the assistant's mistake.
+
 # THE BAR, THE LOUNGE, THE BOWLING ROOM, THE WINDOW AND THE ARENA
 **The new rooms (2026-12-23, his two plans side by side) are at the end of this file; where the older part differs, the end is right.** The bar room's east wall is gone, its north
 wall has a door, the ceilings are black at 400. `python3 tools/arcade/roomview/room.py check` proves the map; `top` and `view` draw it.

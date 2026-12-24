@@ -13,7 +13,7 @@ class RSQAS_PropTierHalo : RSQAS_Prop { Default { RenderStyle "Add"; Alpha 0.9; 
 
 class RSQAS_SwitchToy : RSQAS_Toy
 {
-	const SWX = 447.6; const SWY = 190.0; const HINGEZ = 42.0; const HINGEOUT = 2.6; const REACH = 13.2;
+	const SWX = -447.6; const SWY = 204.0; const HINGEZ = 42.0; const HINGEOUT = 2.6; const REACH = 13.2;
 	const LAMPS = 13; const LAMPY = 15.0; const LAMPZ = 14.0; const LAMPSTEP = 5.0;
 	const EASIER = 150; const TWICE = 2;
 	const FULL = 76.0;                                           // degrees up or down, in the jaws
@@ -38,18 +38,18 @@ class RSQAS_SwitchToy : RSQAS_Toy
 		let c = World();
 		return c ? clamp(c.GetInt(), 1, LAMPS) : 0;
 	}
-	Vector3 Grip() { return (SWX - HINGEOUT - REACH * cos(swing), SWY, HINGEZ + REACH * sin(swing) / level.pixelstretch); }
+	Vector3 Grip() { return (SWX + HINGEOUT + REACH * cos(swing), SWY, HINGEZ + REACH * sin(swing) / level.pixelstretch); }
 
 	override void Lay()
 	{
 		bar = null; halo = null; holding = -1; swing = 0; thrown = false; autoT = 0; wait = 0; tagWas = -1; tag.Clear();
 		lit = Tier();
 		if (lit < 1) return;
-		Put("RSQAS_PropSwitch", (SWX, SWY, 0), 90);
-		bar = Put("RSQAS_PropThrow", (SWX - HINGEOUT, SWY, HINGEZ), 180);
-		for (int i = 0; i < LAMPS; i++) lamp[i] = Put("RSQAS_PropTierLamp", (SWX - 0.95, SWY + LAMPY, LAMPZ + i * LAMPSTEP), 90);
-		halo = Put("RSQAS_PropTierHalo", (SWX - 1.6, SWY + LAMPY, LAMPZ), 90);
-		Write((SWX - 1.9, SWY, 0), 180);
+		Put("RSQAS_PropSwitch", (SWX, SWY, 0), 270);
+		bar = Put("RSQAS_PropThrow", (SWX + HINGEOUT, SWY, HINGEZ), 0);
+		for (int i = 0; i < LAMPS; i++) lamp[i] = Put("RSQAS_PropTierLamp", (SWX + 0.95, SWY - LAMPY, LAMPZ + i * LAMPSTEP), 270);
+		halo = Put("RSQAS_PropTierHalo", (SWX + 1.6, SWY - LAMPY, LAMPZ), 270);
+		Write((SWX + 1.9, SWY, 0), 0);
 		Light(lit);
 	}
 	override void Wipe() { Untag(); Super.Wipe(); }
@@ -112,7 +112,7 @@ class RSQAS_SwitchToy : RSQAS_Toy
 				{
 					if (!h.press[i]) continue;
 					Vector3 e = (mo.pos.xy, mo.player.viewz);
-					double far = h.way[i].x > 0.2 ? (SWX - 6 - e.x) / h.way[i].x : 999;
+					double far = h.way[i].x < -0.2 ? (SWX + 6 - e.x) / h.way[i].x : 999;
 					double y = e.y + h.way[i].y * far - SWY, z = e.z + h.way[i].z * far - HINGEZ;
 					if (far > 72 || abs(y) > 10 || abs(z) > 18) continue;
 					autoT = 24; autoWay = z >= 0 ? 1 : -1;
@@ -129,7 +129,7 @@ class RSQAS_SwitchToy : RSQAS_Toy
 			{
 				h.Want(holding);
 				Vector3 p = h.palm[holding];
-				to = clamp(atan2((p.z - HINGEZ) * level.pixelstretch, max(1.5, SWX - HINGEOUT - p.x)), -FULL, FULL);
+				to = clamp(atan2((p.z - HINGEZ) * level.pixelstretch, max(1.5, p.x - SWX - HINGEOUT)), -FULL, FULL);
 				stiff = 0.6;
 			}
 			else holding = -1;
