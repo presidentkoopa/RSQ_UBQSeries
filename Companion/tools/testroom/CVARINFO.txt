@@ -1,0 +1,2 @@
+// TEST ONLY: the rig reads this instead of qz_rhand while it is not empty (tools/rig/engine/glue/qz_linux_glue.cpp)
+nosave string qzt_rhand = "";

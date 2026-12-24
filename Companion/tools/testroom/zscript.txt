@@ -196,8 +196,8 @@ class RSQCO_Room : EventHandler
 			scene = want; t0 = now; ma = null; mb = null; gunWas = null;
 			seenFly = 0; seenBounce = 0; seenSeek = 0;
 			// (72 to 77 are played with your god mode off: it is put back when they end)
-			if (scene >= 72 && scene <= 83) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
-			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 83)) && scene != 41)
+			if (scene >= 72 && scene <= 95) pmo.player.cheats &= ~CF_GODMODE; else pmo.player.cheats |= CF_GODMODE;
+			if (((scene >= 50 && scene <= 70) || (scene >= 72 && scene <= 95)) && scene != 41)
 			{
 				// (nothing of the scene before is left standing: a hunt, a break up, or you out of your place)
 				ck.eye = (0, -600, 0);
@@ -209,7 +209,7 @@ class RSQCO_Room : EventHandler
 				Console.Printf("ROOM ===== scene %d begins at tic %d", scene, now);
 			}
 		}
-		if ((scene < 50 || scene > 83) && scene != 41) return;
+		if ((scene < 50 || scene > 95) && scene != 41) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100 && scene != 54 && scene < 72) m.health = 100;
 		RSQCO_Gun g = m.Gun();
@@ -633,6 +633,51 @@ class RSQCO_Room : EventHandler
 			if (k > 3 && k % 15 == 0) Console.Printf("ROOM %d tic %d: he is %s%s%s, at %d %d, %d from you, seen %d; hunts %d, breaks %d, teams %d, trust %d; you %d health%s; won by him %d", scene, k, m.isDown ? "DOWN" : "up",
 				m.duelOn ? (m.DuelLive() ? ", HUNTING" : ", waiting") : ", at ease", m.against ? ", AGAINST YOU" : "", m.pos.x, m.pos.y, m.Distance2D(pmo), m.CheckSight(pmo), m.nHunt - base0, m.nBreak - base1, m.nTeam - base2, m.trust,
 				pmo.health, m.youDown ? " and DOWN" : "", m.nDuelLost);
+		}
+		// ---- 90 to 92: A DUEL OF SABERS. The console has put RSQ Saber in your hand; your right controller is driven from here (qzt_rhand).
+		// 90 your blade is held still, upright on your right: some cuts stop on it, the others touch you. 91 you swing across him whenever he
+		// is near: he stops some and is touched by others. 92 you swing into every cut of his: some are parries, and he stands open.
+		if (scene >= 90 && scene <= 92)
+		{
+			let rh = CVar.FindCVar("qzt_rhand");
+			if (k == 5)
+			{
+				pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false;
+				m.SetOrigin(ck.Spot(60, 0), false);
+				base0 = m.nSvCut; base1 = m.nSvStopped; base2 = m.nSvParry; seenFly = m.nSvGuard; seenBounce = m.nSvYou; seenSeek = m.nSvHim; walkAt = -1;
+				let ord = Inventory(pmo.FindInventory("RSQCO_CmdDuel"));
+				Console.Printf("ROOM %d the order: taken %d; your saber out %d", scene, ord != null ? ord.Use(false) : false, m.YourSaberOut());
+			}
+			if (m.duelOn && m.duGo > now + 20) m.duGo = now + 20;
+			if (m.DuelLive()) { if (pmo.health < 60) pmo.A_SetHealth(100); if (m.health < 60) m.health = 100; }
+			// the hand: x to the right, y up, z back, metres; then pitch (30 level, less is up), yaw (to the left is more), roll
+			double hx = 0.12, hy = 1.2, hp = -55, hyaw = 0;
+			bool go = scene == 91 ? (m.svOn && m.Distance2D(pmo) < 66.0 && k % 45 == 0) : (scene == 92 && m.svOn && m.svState == 3 && m.svPh < 12.0);
+			if (go && walkAt < 0) walkAt = k;
+			if (scene != 90)
+			{
+				hp = 10; hyaw = -75; hx = 0.25;
+				if (walkAt >= 0) { double f = clamp((k - walkAt) / 8.0, 0.0, 1.0); hyaw = -75.0 + 150.0 * f; hx = 0.25 - 0.4 * f; if (k > walkAt + 16) walkAt = -1; }
+			}
+			if (rh != null) rh.SetString(String.Format("%.3f %.3f -0.45 %.1f %.1f 0", hx, hy, hp, hyaw));
+			if (k > 5 && k % 5 == 0 && m.svOn) Console.Printf("ROOM %d tic %d: state %d for %d, mood %d, line %d at %.1f; %d off; cuts %d stopped %d parried %d; he stopped %d; touches you %d him %d; your swing %.1f",
+				scene, k, m.svState, now - m.svSince, m.svMoodIs, m.svLine, m.svPh, m.Distance2D(pmo), m.nSvCut - base0, m.nSvStopped - base1, m.nSvParry - base2, m.nSvGuard - seenFly, m.nSvYou - seenBounce, m.nSvHim - seenSeek, m.svYouE[0]);
+			if (k > 5 && k % 5 == 0 && m.svOn) Console.Printf("ROOM %d tic %d: his blade %d %d %d to %d %d %d; yours lit %d, %d %d %d to %d %d %d", scene, k, m.svHisB.x, m.svHisB.y, m.svHisB.z, m.svHisT.x, m.svHisT.y, m.svHisT.z,
+				m.svYouLit[0], m.svNowB[0], m.svNowB[1], m.svNowB[2], m.svNowT[0], m.svNowT[1], m.svNowT[2]);
+		}
+		else { let rh = CVar.FindCVar("qzt_rhand"); if (rh != null && rh.GetString() != "") rh.SetString(""); }
+		// ---- 93: HIS NEW MOVES. Two tough pinkies walk onto him, and one comes from behind: kicks of three kinds, runs of three, claws blocked.
+		if (scene == 93)
+		{
+			if (k == 5)
+			{
+				m.SetOrigin(ck.Spot(60, 0), false); m.staying = true; m.post = m.pos; m.sent = false; m.health = 100;
+				ma = ck.Put("Demon", ck.Spot(170, -30), m, 6000, true);
+				mb = ck.Put("Demon", ck.Spot(170, 40), m, 6000, true);
+			}
+			if (k == 260) mc = ck.Put("Demon", ck.Spot(-60, 0), m, 6000, true);
+			if (!m.isDown) m.health = 100;
+			if (k > 5 && k % 20 == 0) Console.Printf("ROOM 93 tic %d: roundhouse %d, side kick %d, behind him %d, runs %d, claws blocked %d, arm up for nothing %d; he is %s", k, m.nMxRound, m.nMxSide, m.nMxBack, m.nMxRun, m.nBkMet, m.nBkIdle, m.isDown ? "DOWN" : "up");
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring
 		// became. 60 gives you one RSQ Gadgets tool first (the first of its weapon classes that can be given).

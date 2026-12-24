@@ -11,9 +11,9 @@ REAL=${REAL:-/mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.p
 [ -f "$REAL" ] || { echo "the weapon pack is not there: $REAL"; exit 1; }
 python3 $C/tools/nameclash.py > /dev/null; [ $? = 3 ] && { python3 $C/tools/nameclash.py | grep CRASHES; exit 1; }      # (what is known to crash the engine is never launched)
 mkdir -p $B; rm -f $B/*.pk3
-(cd $H && RSQ_OUT=$B python3 tools/build_all.py Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score Companion >/dev/null 2>&1)
+(cd $H && RSQ_OUT=$B python3 tools/build_all.py QuestSaber Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score Companion >/dev/null 2>&1)
 for t in checktest checktest2 checktest3 testroom; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
-packs=($B/RSQ_Melee.pk3 $S/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $B/RSQ_SlowMo.pk3 $B/RSQ_Score.pk3 $S/RSQ_Grapple.pk3 $S/RSQ_Grenade.pk3 $S/RSQ_ShieldSaw.pk3
+packs=($B/RSQ_Melee.pk3 $B/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $B/RSQ_SlowMo.pk3 $B/RSQ_Score.pk3 $S/RSQ_Grapple.pk3 $S/RSQ_Grenade.pk3 $S/RSQ_ShieldSaw.pk3
        $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Wheel.pk3 $B/RSQ_Gadgets.pk3 $S/RSQ_GlowInTheDark.pk3 "$REAL"
        $B/RSQ_Companion.pk3 $B/checktest.pk3 $B/checktest2.pk3 $B/checktest3.pk3 $B/testroom.pk3)
 for f in "${packs[@]}"; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; done
