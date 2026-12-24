@@ -40,6 +40,9 @@ bonsai_damage_to_xp_factor 1; bonsai_upgrade_choices_per_gun_level 4;
 rsqco_ck 41; wait 420;
 qz_rhand "0.25 1.3 -0.3 30 0 0"; rsqco_ck 42; wait 20;
 qz_lhand "-0.2 1.35 -0.75 30 0 0"; qz_lgrip 1; wait 140; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
+// ---- 63 a grenade for you, 64 a target called, 66 his decoy, 65 his mine, 67 a hand on his shoulder, 68 the gun check
+rsqco_ck 63; wait 260; rsqco_ck 64; wait 200; rsqco_ck 67; wait 20; qz_lhand "-0.24 1.36 -0.95 30 0 0"; wait 5; qz_lgrip 1; wait 145; qz_lgrip 0; wait 5; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 90;
+rsqco_ck 68; wait 130; rsqco_ck 66; wait 280; rsqco_ck 65; wait 420;
 // ---- 50 every gun of the table in his hands in turn (0 the saw ... 7 the BFG), 51 the attachments
 rsqco_ck 50; rsqco_gun 0; wait 200; rsqco_gun 1; wait 200; rsqco_gun 2; wait 200; rsqco_gun 3; wait 200; rsqco_gun 4; wait 200; rsqco_gun 5; wait 200; rsqco_gun 6; wait 200; rsqco_gun 7; wait 250;
 rsqco_ck 51; rsqco_gun 1; wait 120; rsqco_gun 2; wait 120; rsqco_gun 4; wait 120; rsqco_gun 6; wait 120; rsqco_gun -1;
