@@ -50,6 +50,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Blade", "rsqco_blade", "OnOff"
 	// tip: With RSQ Whip loaded: a monster a few steps off gets the holy chain cracked at it from his left hand. It staggers and is pushed back.
 	Option "His Whip", "rsqco_whip", "OnOff"
+	// tip: With RSQ ShieldSaw loaded: every third blow at a monster that has reached him is a shove with his shield, which throws it back. Off: his boot, or his downward cut. Needs His Shield.
+	Option "His Shield Bash", "rsqco_bash", "OnOff"
 	// tip: He waves when a map begins and when he sees you again after a while. When you both stand a while he looks about and checks his wrist.
 	Option "Between Fights", "rsqco_idle", "OnOff"
 	// tip: When you are badly hurt he throws you a stimpack (two a map). When the gun in your hands is nearly dry he throws you its ammo from his own.
