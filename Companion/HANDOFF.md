@@ -16,6 +16,7 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - **`companion-brain` IS THE BRANCH TO LAUNCH**: all of `companion-check-3` (next line) and, coded 12:07 to 12:40: his brain from the two partner reports (`brain.zs` the core,
   `place.zs` where he stands, `signals.zs` what you see of it and the retreat, `rival.zs` a hunt that does not cheat and what he remembers; `notes/BRAIN.md`) and his helmet lamp
   (`lamp.zs`; his ask of 12:16). One row, He Thinks For Himself, switches the brain off and leaves him as he was.
+- **THE SABER DUEL IS LOW PRIORITY, THE TRAINING HALL IS TABLED** (12:46: "saber duel is low priority, table training hall"). `hall.zs` stays in and does nothing on any other map.
 - **NOT ONLY A VR MOD** (12:21: "this isn't necessacaraily a vr mod"): new work must hold on a flat screen too; nothing of him has been run on one.
 - **`companion-check-3`** (12-24 11:37: "begin the work, use agents to assist you, no checks until code is done and i give the word"; three launches are
   granted, AFTER his word). In it: all of `companion-hunt`, the duel of sabers (`saberduel.zs`; RSQ Saber changed by his yes), more moves (`moves2.zs`), the training hall

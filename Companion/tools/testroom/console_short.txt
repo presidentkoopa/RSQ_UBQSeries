@@ -11,9 +11,9 @@ rsqco_ck 74; wait 700; closemenu; resurrect;
 rsqco_bash 0; rsqco_ck 93; wait 600; closemenu; resurrect; rsqco_bash 1;
 rsqco_ck 95; wait 500; closemenu; resurrect;
 rsqco_lamp 1; rsqco_lamplight 1; rsqco_ck 94; wait 150; rsqco_lamplight 2; wait 100; rsqco_lamplight 0; wait 150; closemenu; resurrect;
+rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160; qz_state; +wr_wheel; wait 3; -wr_wheel; wait 40;
 give UBQS_Saber; wait 5; use UBQS_Saber; wait 50;
 rsqco_ck 90; wait 700; closemenu; resurrect;
 rsqco_ck 91; wait 700; closemenu; resurrect;
 rsqco_ck 92; wait 700; closemenu; resurrect;
-rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 160; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 160; qz_state; +wr_wheel; wait 3; -wr_wheel; wait 40;
 rsqco_ck 0; wait 20; quit

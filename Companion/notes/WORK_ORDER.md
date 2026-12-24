@@ -196,5 +196,5 @@ From `SABER_REPORT.md`. Each is a branch of its own, in this order; each can be 
 | H9 | Spinning back kick when surrounded, push kick, ducks, side steps, a bow, a victory | ACCAD's film | he downloads it |
 | H10 | HIS BRAIN | CODED 12-24 12:07 to 12:30 from `PARTNER_REPORT.md` and `PARTNER_REPORT_2.md`, on `companion-brain`, NOT COMPILED, NOT RUN: `brain.zs`, `place.zs`, `signals.zs`, `rival.zs` | a launch |
 | H12 | HIS HELMET LAMP (his word 12:16) | CODED 12:35, `lamp.zs`, the same branch, NOT COMPILED, NOT RUN | a launch |
-| H11 | Sabers in Hunt Me and Against Me; the training hall behaves | H5; `TRAINING_HALL.md` plan A | nothing |
+| H11 | Sabers in Hunt Me and Against Me (LOW PRIORITY, as all of the sabers); the training hall behaves (TABLED, both 12-24 12:46) | H5; `TRAINING_HALL.md` plan A | nothing |
 H8 needs nothing from anyone and can go beside H1.

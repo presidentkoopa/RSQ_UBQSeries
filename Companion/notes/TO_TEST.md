@@ -2,6 +2,7 @@
 
 One launch has every scene of it: 80 three guns, 78 79 his mark and blast, 81 82 hunted, break up, 73 74 the rescue and the 1 v 1, 93 new moves, 95 a real fight (his
 brain and his place), 94 his lamp, 90 to 92 the sabers, 59 the Wheel. Then `report.py`, then the frames.
+THE SABERS COME LAST in it, and a fault of theirs holds nothing else back; THE TRAINING HALL IS TABLED: no launch, no more work on it (his word, 2026-12-24 12:46: "saber duel is low priority, table training hall").
 THE LAMP, in frames of 94: is it on the left of his helmet and does it point where his face does; does the beam start at the lens; does the spot lie flat on the wall and
 on the floor, not across them or edge on; is the glow gone behind him. NOT in this launch: RSQ Texture Lights (it needs the shaders on, a slow run), so his beam on real
 surfaces is for the owner's eye or the second launch. Its cost in his headset: nobody has measured it.
@@ -67,7 +68,7 @@ The hall (RSQ Controls) is never loaded in a check: that one is his to walk.
 SABERS, LEAST SURE OF: how the hilt sits in his fist; whether his arm looks right going across his chest; whether 0.6 s is long enough to see a cut; the lock.
 Tried outside the game (Python): his cuts reach to 50 units and strike from 46; a blade held on the side a line comes from stops it; read right he stops 6 or 7 of your 7 on Normal.
 
-# OWED: THE TRAINING HALL, branch `companion-hall` (2026-12-24). NOT COMPILED, NOT RUN. WAITS FOR HIS WORD
+# TABLED BY HIM (12-24 12:46): THE TRAINING HALL, branch `companion-hall` (2026-12-24). NOT COMPILED, NOT RUN
 
 Needs RSQ Controls, Melee, ShieldSaw, Saber, SlowMo, Grenade, Grapple and Miniboss with him; map RSQCLASS (`rsqct_training_debug 1`, `rsqco_debug 1`; `netevent rsqct_class_open <room>` opens a room).
 1. He walks from room to room, stands by the south wall, is never in a doorway. The log: "HALL room N", and "HALL he could not get there" should not come up.
