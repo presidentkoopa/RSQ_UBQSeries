@@ -1,3 +1,11 @@
+# THE NEXT LAUNCH: `companion-brain`, `tools/testroom/room.sh <name> short`. THREE ARE GRANTED (2026-12-24 11:37), AFTER HIS WORD. NOTHING OF IT HAS BEEN COMPILED
+
+One launch has every scene of it: 80 three guns, 78 79 his mark and blast, 81 82 hunted, break up, 73 74 the rescue and the 1 v 1, 93 new moves, 95 a real fight (his
+brain and his place), 94 his lamp, 90 to 92 the sabers, 59 the Wheel. Then `report.py`, then the frames.
+THE LAMP, in frames of 94: is it on the left of his helmet and does it point where his face does; does the beam start at the lens; does the spot lie flat on the wall and
+on the floor, not across them or edge on; is the glow gone behind him. NOT in this launch: RSQ Texture Lights (it needs the shaders on, a slow run), so his beam on real
+surfaces is for the owner's eye or the second launch. Its cost in his headset: nobody has measured it.
+
 # OWED: WHAT YOU SEE OF HIS THINKING, branch `companion-brain-signals` (2026-12-24, `signals.zs`). NOT COMPILED, NOT RUN. WAITS FOR HIS WORD
 
 With `rsqco_debug 1` the log says SIGNAL, RETREAT and CALLS. He Thinks For Himself must be on; off, none of this may show.

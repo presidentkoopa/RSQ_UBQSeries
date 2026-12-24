@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 12:00. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-check-3` HOLDS ALL THE NEW CODE, NEVER COMPILED
+# HANDOFF: RSQ Companion, 2026-12-24 12:40. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-brain` HOLDS ALL THE NEW CODE, NEVER COMPILED
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -13,9 +13,13 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - CODED SINCE, NOT COMPILED, on `companion-hunt`: his green mark and revive blast (RSQ Score changed, his "yes" of 09:34); shield and grenades only
   ("nothing else", 10:40); three guns by the order Use This; hunted, against, break up, team up. Launches are owed: `notes/TO_TEST.md`, top.
 - A NEW WEAPON SET: when he puts the pk3 on his Desktop, run Forge2's `forge2.companion` on it here (bpy 5.3.1 by pip; 48 s) and `tools/packcheck.py`.
-- **`companion-check-3` IS THE BRANCH TO LAUNCH** (12-24 11:37: "begin the work, use agents to assist you, no checks until code is done and i give the word"; three launches are
+- **`companion-brain` IS THE BRANCH TO LAUNCH**: all of `companion-check-3` (next line) and, coded 12:07 to 12:40: his brain from the two partner reports (`brain.zs` the core,
+  `place.zs` where he stands, `signals.zs` what you see of it and the retreat, `rival.zs` a hunt that does not cheat and what he remembers; `notes/BRAIN.md`) and his helmet lamp
+  (`lamp.zs`; his ask of 12:16). One row, He Thinks For Himself, switches the brain off and leaves him as he was.
+- **NOT ONLY A VR MOD** (12:21: "this isn't necessacaraily a vr mod"): new work must hold on a flat screen too; nothing of him has been run on one.
+- **`companion-check-3`** (12-24 11:37: "begin the work, use agents to assist you, no checks until code is done and i give the word"; three launches are
   granted, AFTER his word). In it: all of `companion-hunt`, the duel of sabers (`saberduel.zs`; RSQ Saber changed by his yes), more moves (`moves2.zs`), the training hall
-  (`hall.zs`). Build order: `notes/WORK_ORDER.md` H. Waits: Touche's `animation_data.zip` and ACCAD's film from him; `PARTNER_REPORT.md` for his brain.
+  (`hall.zs`). Build order: `notes/WORK_ORDER.md` H. Waits: Touche's `animation_data.zip` and ACCAD's film from him.
 - WAITS: minigames, Break Room and gun bench, "Wait until that chat is done" (Arcade Systems, 09:00).
 - New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> [short]`, with his word for each launch.
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.

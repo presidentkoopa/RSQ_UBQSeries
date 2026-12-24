@@ -2,7 +2,7 @@
 
 # RSQ Companion
 
-**Rip Van Tear**, a second marine who goes through Doom with you in VR, for stock QuestZDoom 17.3. He follows, takes orders, fights by
+**Rip Van Tear**, a second marine who goes through Doom with you, in the headset or on a flat screen, for stock QuestZDoom 17.3. He follows, takes orders, fights by
 rules that leave the game yours, goes DOWN and is picked up, and uses the series' own toys. He wears RSQ Avatar's body:
 fifteen pieces, arms and legs worked out every tic, moved by motion capture of a real person.
 
@@ -115,6 +115,13 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 - **He shares:** when you are badly hurt he throws you a stimpack (two a map); when the gun in your hands is nearly dry
   he throws you its ammo from his own; with RSQ Grenade he throws you a grenade.
 
+**He thinks for himself.** He weighs how bad the fight is and which monsters are yours. In an easy fight he leaves you the kills; in a hard one he
+holds nothing back. He stands beside you, out of your line of fire and off the middle of your view, and moves over when your gun comes round to him. While
+you reload he comes close and covers you. At a door he goes in after you and takes the half of the room you do not. The switch is He Thinks For Himself.
+
+**You can read him.** His head turns to what he notices before his gun does. After a hard fight he looks you over. When a boss that was yours falls he turns to you.
+When a fight is being lost he may call a retreat: two knocks, a hand up, his laser on the way out. Go, and he covers you; stay, and he stays with you.
+
 **1 v 1.** Take the order and he walks off for three seconds, then fights you with his guns as he fights a monster.
 Real damage both ways, with a switch in the options. Lose and you go DOWN, and he gets you up. Win and he goes DOWN, and you
 pick him up. A monster that hurts either of you ends it, and he is your partner again.
@@ -125,7 +132,12 @@ is thrown wide, open for about a second. He puts his blade across your swings wh
 then the blades stay together: push him off, or draw yours away. With real damage off, the first to three touches wins.
 
 **Hunt Me, Against Me.** Two orders. Hunt Me: he is gone, and comes down the way you came. Against Me: the same, round after round, until you
-call it off or leave the map. If his trust in you is used up he turns against you by himself; beat him and give him your hand to win him back.
+call it off or leave the map. He does not know where you are: he has a rough hint of where you were some seconds ago, his eyes and his ears. Stay quiet,
+stay low, break his line of sight, and he loses you and has to search. If his trust in you is used up he turns against you by himself; beat him and give him your hand to win him back.
+
+**His helmet lamp.** On the left of his helmet, on in dark rooms and while your own RSQ FnF flashlight is on. It shines where he looks, dims when he looks at
+you, and flickers when he is DOWN so you can find him. Lamp Light picks how it lights a room: Automatic, Glow Only, or a Dynamic Light. Automatic uses
+RSQ Texture Lights, where walls and monsters catch his beam with no dynamic light, or the glow without it.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -203,6 +215,8 @@ Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the 
 |---|---|
 | Companion, Body, Outfit | On, The Other One, His Own |
 | He Fights, His Kills Are Yours, His Guns | On, On, Yours |
+| He Thinks For Himself, He Calls A Retreat | On |
+| His Helmet Lamp, Lamp Light, Lamp Beam, Lamp Color | In The Dark, Automatic, On, Warm White |
 | He Revives You, 1 v 1: Real Damage | On |
 | Saber Skill, Blades Can Lock | Normal, On |
 | His Kicks And Punch Runs, He Blocks Claws | On |
@@ -355,6 +369,8 @@ Six were changed for him, each by the owner's word:
 
 **Never tested:**
 
+- He Thinks For Himself and all that comes with it, the retreat, and his helmet lamp.
+- Playing on a flat screen: every launch so far was the headset's side of the engine. The hand signs, the fist bump and the hand on his shoulder need a headset.
 - The duel of sabers, Hunt Me, Against Me, breaking up, the three guns, the new kicks and claw blocks, and how he behaves in RSQ Controls' training hall.
 - Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.
 - The PC OpenVR path (the rig is the Quest's path; they differ in how the hands reach script).

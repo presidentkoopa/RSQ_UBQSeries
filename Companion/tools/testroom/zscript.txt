@@ -719,7 +719,7 @@ class RSQCO_Room : EventHandler
 			{
 				double off = Actor.DeltaAngle(pmo.angle, pmo.AngleTo(m));
 				Console.Printf("ROOM 95 tic %d: danger %.0f, his foe %s; he is %.0f from you, %.0f degrees off your view; in your line %d; traces %d in %d tics, most %d; shots %d", k, m.bnDanger,
-					m.foe != null ? m.foe.GetClassName() .. "" : "none", m.Distance2D(pmo), off, abs(off) < 12.0, m.wsRayAll, m.wsTics, m.wsRayMost, m.shots);
+					m.foe != null ? m.foe.GetClassName() .. "" : "none", m.Distance2D(pmo), off, abs(off) < 12.0, m.wsRayAll, m.wsTics, m.wsRayMost, m.nShots);
 			}
 		}
 		// ---- 59, 60: RSQ Wheel. The console opens it and pulls the triggers; RSQ Wheel's own wr_debug lines say what the ring

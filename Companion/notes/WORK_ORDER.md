@@ -180,7 +180,7 @@ sprite, as RSQ Avatar has, in blue), run for his page alone. Nothing was drawn b
 
 ## H. BUILD ORDER: the saber duel and more moves (asked 2026-12-24 11:26: "can you make a build order out of what you learned"). CODED 12-24 11:45 to 11:58, NOT COMPILED, NOT RUN
 H1 to H5 and H7: `saberduel.zs`. H8: `moves2.zs`. H11: sabers in Hunt Me and Against Me come with H1; the hall is `hall.zs`. All on `companion-check-3`, with everything of
-`companion-hunt`. H6 and H9 wait for the two downloads, H10 for his report, H0 for his word: "no checks until code is done and i give the word" (11:37).
+`companion-hunt`. H6 and H9 wait for the two downloads, H0 for his word: "no checks until code is done and i give the word" (11:37).
 From `SABER_REPORT.md`. Each is a branch of its own, in this order; each can be fought with as it stands. Numbers marked * are this lane's own.
 | # | What he will see | What it takes | Needs |
 |---|---|---|---|
@@ -194,6 +194,7 @@ From `SABER_REPORT.md`. Each is a branch of its own, in this order; each can be 
 | H7 | BLADES LOCKED, and a shove out of it | he gives way to your hand all the while. No VR game was found that has one: last, and dropped if it feels bad | H5 |
 | H8 | MORE MOVES IN ANY FIGHT, from film we may already use: blocks a claw high and low; roundhouse and side kick; punch runs; a knock shown on the side he was hit; a turn to what is behind him | Carnegie Mellon 135_04, 07, 11; 144_07, 08, 20, 21, 26, 27; `clips.txt` | nothing |
 | H9 | Spinning back kick when surrounded, push kick, ducks, side steps, a bow, a victory | ACCAD's film | he downloads it |
-| H10 | HIS BRAIN | waits for `PARTNER_REPORT.md` (his research, sent for 11:28) | that report |
+| H10 | HIS BRAIN | CODED 12-24 12:07 to 12:30 from `PARTNER_REPORT.md` and `PARTNER_REPORT_2.md`, on `companion-brain`, NOT COMPILED, NOT RUN: `brain.zs`, `place.zs`, `signals.zs`, `rival.zs` | a launch |
+| H12 | HIS HELMET LAMP (his word 12:16) | CODED 12:35, `lamp.zs`, the same branch, NOT COMPILED, NOT RUN | a launch |
 | H11 | Sabers in Hunt Me and Against Me; the training hall behaves | H5; `TRAINING_HALL.md` plan A | nothing |
 H8 needs nothing from anyone and can go beside H1.
