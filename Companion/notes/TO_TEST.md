@@ -61,6 +61,35 @@ The staged scenes are `tools/checktest` and `tools/checktest2` (test only: god m
 records set as your hands would set them). The pictures: `renders/check/`. The rig has no sound: NOTHING WAS HEARD.
 
 
+
+## THE TEST PLAN (designed 2026-12-24 04:58 on his word "design a plan for testing which usesu minimal engine launches"). NOT RUN
+THREE LAUNCHES, one in reserve. Each is one start of the engine. None is run without his word.
+| # | What | Loads (all changed mods built from `companion-check-2`; never Controls, never Corruption Cards) | Length |
+|---|---|---|---|
+| C | Compile the new test scenes only (`wait 70; quit`). Compile checks are granted | The five branch packs, `checktest`, `checktest3` with scenes 44 to 49 added | 40 s |
+| A | EVERY STAGED SCENE, one after another, godmode, frames kept | The five branch packs, the light gun pack (`vdvr_co_test.pk3`), Grapple, ShieldSaw, Saber, Whip, Grenade, SlowMo, Gadgets, Glow In The Dark, `checktest`, `checktest3` | about 5 min |
+| B | THE REAL LOAD, UNSTAGED: three maps with the walker | The five branch packs, Vanilla Doom VR 0.99.10, the nine series mods of the 12-23 proof run, Gadgets, `walker.pk3` | about 4 min |
+| R | Reserve: A or B again after a fix | | |
+LAUNCH A, scenes in order (30 to 43 are written: the console script under READY TO RUN; 44 to 49 are to be written in
+`tools/checktest3`, test code only):
+30 to 32 trust at 50, 0, 100 · 33 the pulse's three lines · 34 hook and kick · 35 uppercut, and RSQ Melee's
+`launch.mark` answered 1 · 36 saw throw · 37, 38 the bat alone and after the shield · 39, 40 the bash with and without
+his blade · 41 the pose · 42 the fist bump's offer · 43 his gun levels (XP factor 50, one card) ·
+44 the same with His Kills Are Yours OFF: his gun gains, the player's gun gains nothing, he carries the item ·
+45 a missile gun with Bouncy and Homing put on its record, and Rapid Fire 2: the rocket bounces, shots counted over 10 s ·
+46 his own level: "LV 1" and LEVEL UP! in a frame · 47 his health bar when hurt, none on a barrel ·
+48 RSQ Wheel by the rig's controllers: the ring, a slot, ITEMS, BACK (navigate was refactored); the sheet with the main
+trigger: his orders, one taken; the off trigger with a gadget and with none ·
+49 RSQ Melee's Slappers on and Glow In The Dark at item level 3: his gun still levels, no light where he first fired.
+Also read in A's log and frames: the four order pictures on the inventory bar; no script error; `qz_state` says menu 0.
+LAUNCH B: MAP07, MAP02, the break room. With the real pack: each of its guns in his hands, attachments given by
+console and seen on his gun, levelling in a real fight (XP factor 20), a change of map (trust carried, his hidden
+weapon objects made again, no error at the map's end). Counted from the log: shots, kills, dives, downs, levels.
+PASS: no script error, every scene's line in the log, and one frame of each scene LOOKED AT.
+ONLY THE HEADSET: anything heard (his boots are a new sound), the controller knocks felt, a fist bump met, the pose
+and hand orders with real hands, the Wheel's sheet with real triggers, the health bar and level tag at size.
+ONLY HIS PC: the OpenVR path (the rig is the Quest's path).
+
 ## THE COMPILE CHECK, 2026-12-24 04:51 to 04:53 (his word: "compile checks are granted")
 FOUR LAUNCHES, the fourth clean. Nothing but compiling was checked: `wait 70; quit` on MAP01, no scene.
 Loaded, in this order, all built from `companion-check-2`: RSQ Melee, RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ
