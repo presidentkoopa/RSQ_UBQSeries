@@ -68,6 +68,10 @@ OptionMenu "RSQCO_Options"
 	Option "His Saw Throw", "rsqco_sawthrow", "OnOff"
 	// tip: A monster that reaches him gets his left fist, and every third blow his boot, which throws it back to where his gun can work.
 	Option "His Fists", "rsqco_melee", "OnOff"
+	// tip: Close in he also strikes three times in a run, and his third blow is by turns a roundhouse, a side kick or his boot. A monster close behind him gets a kick. Needs His Fists and Captured Moves.
+	Option "His Kicks And Punch Runs", "rsqco_moves2", "OnOff"
+	// tip: A claw or a bite he sees coming he stops with his left arm, high or low, then not again for two seconds. Half of a big monster's blow comes through. Needs Captured Moves.
+	Option "He Blocks Claws", "rsqco_block", "OnOff"
 	// tip: With RSQ Melee loaded: now and then he knocks a light monster that has reached him into the air, and does not touch it while it is up. That shot is yours.
 	Option "His Uppercut", "rsqco_upper", "OnOff"
 	// tip: With RSQ Saber loaded, and only while your own saber is out: a monster that reaches him is cut with a saber in his left hand. With yours away it is his gun's butt and his fist.

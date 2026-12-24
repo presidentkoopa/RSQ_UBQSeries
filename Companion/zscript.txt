@@ -17,6 +17,7 @@ version "4.14"
 #include "zscript/rsqco/shield.zs"    // his shield: with RSQ ShieldSaw loaded, a shot he could not dodge is turned back off it (extends RSQCO_Marine)
 #include "zscript/rsqco/sawthrow.zs"  // ...and the disc thrown: it cuts, sticks or glances as your own does, and comes back to his hand
 #include "zscript/rsqco/melee.zs"     // ...his fist and his boot at a monster that has reached him (filmed moves)
+#include "zscript/rsqco/moves2.zs"    // ...and more of them: a roundhouse, a side kick, a run of three; a claw blocked; a heavy hit; a kick at what is behind him
 #include "zscript/rsqco/upper.zs"     // ...his uppercut: with RSQ Melee loaded it lifts a light monster and he leaves the shot in the air to you
 #include "zscript/rsqco/blade.zs"     // ...with RSQ Saber loaded: a saber in his left hand at a monster that has reached him (filmed cuts)
 #include "zscript/rsqco/bat.zs"       // ...and at a shot coming in: he bats it back at the monster that fired it

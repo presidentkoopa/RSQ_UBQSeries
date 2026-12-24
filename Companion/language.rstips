@@ -3,7 +3,6 @@
 [enu default]
 
 RSTIP_RSQCO_Options__ACCENT = "8C96FF";
-RSTIP_RSQCO_Options__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Options_Companion = "Rip Van Tear, a second marine, follows you through the map. Off: he is not there.";
 RSTIP_RSQCO_Options_Companion_D = "On";
 RSTIP_RSQCO_Options_Companion_V = "1";
@@ -64,6 +63,12 @@ RSTIP_RSQCO_Options_HisSawThrow_V = "1";
 RSTIP_RSQCO_Options_HisFists = "A monster that reaches him gets his left fist, and every third blow his boot, which throws it back to where his gun can work.";
 RSTIP_RSQCO_Options_HisFists_D = "On";
 RSTIP_RSQCO_Options_HisFists_V = "1";
+RSTIP_RSQCO_Options_HisKicksAndPunchRuns = "Close in he also strikes three times in a run, and his third blow is by turns a roundhouse, a side kick or his boot. A monster close behind him gets a kick. Needs His Fists and Captured Moves.";
+RSTIP_RSQCO_Options_HisKicksAndPunchRuns_D = "On";
+RSTIP_RSQCO_Options_HisKicksAndPunchRuns_V = "1";
+RSTIP_RSQCO_Options_HeBlocksClaws = "A claw or a bite he sees coming he stops with his left arm, high or low, then not again for two seconds. Half of a big monster's blow comes through. Needs Captured Moves.";
+RSTIP_RSQCO_Options_HeBlocksClaws_D = "On";
+RSTIP_RSQCO_Options_HeBlocksClaws_V = "1";
 RSTIP_RSQCO_Options_HisUppercut = "With RSQ Melee loaded: now and then he knocks a light monster that has reached him into the air, and does not touch it while it is up. That shot is yours.";
 RSTIP_RSQCO_Options_HisUppercut_D = "On";
 RSTIP_RSQCO_Options_HisUppercut_V = "1";
@@ -135,7 +140,6 @@ RSTIP_RSQCO_Options_TestandDebug = "Rows for testing.";
 RSTIP_RSQCO_Options_ResetAll = "Puts every RSQ Companion setting back to its default.";
 
 RSTIP_RSQCO_Test__ACCENT = "8C96FF";
-RSTIP_RSQCO_Test__ICON = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQCO_Test_ConsoleLog = "Writes what he does to the console.";
 RSTIP_RSQCO_Test_ConsoleLog_D = "Off";
 RSTIP_RSQCO_Test_ConsoleLog_V = "0";
@@ -143,5 +147,4 @@ RSTIP_RSQCO_Test_ConsoleLog_V = "0";
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
 RSTIP_RSQ_RSOptions_RSQCompanion = "Rip Van Tear, a second marine who goes through the map with you, in RSQ Avatar's body.";
 RSTIP_RSQ_RSOptions_RSQCompanion_A = "8C96FF";
-RSTIP_RSQ_RSOptions_RSQCompanion_I = "graphics/rstip/RSQCO_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";

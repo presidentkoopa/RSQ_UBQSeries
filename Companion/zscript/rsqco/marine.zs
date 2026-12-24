@@ -249,11 +249,14 @@ class RSQCO_Marine : Actor
 		if (source != null && source == leader && DuelLive()) return DuelHimHurt(inflictor, damage);      // (duel.zs)
 		if (source == null || !source.bIsMonster || source.bFriendly || source.player != null) return 0;
 		if (!hunting) DuelOver("a monster has hurt him");
+		damage = ClawMet(inflictor, source, damage, mod);       // his arm was up for this one (moves2.zs)
+		if (damage <= 0) return 0;
 		hurtTic = level.maptime;
 		if (heOn) damage = max(1, (damage + 1) / 2);            // getting you up, he takes half (rescue.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
 		if (damage >= health) { GoDown(source); return 0; }
 		health -= damage;
+		HitHard(AngleTo(inflictor != null ? inflictor : source), damage);      // a heavy one turns him and knocks him along (moves2.zs)
 		return damage;
 	}
 
@@ -1572,10 +1575,12 @@ class RSQCO_Marine : Actor
 		GadgetTick();                                           // his spring mine, with RSQ Gadgets loaded (gadget.zs)
 		NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)
 		if (nadeWind > 0) { vel.xy = (0, 0); lastPos = pos; return; }      // his arm is back: he stands to throw, and nothing below moves him
+		if (GuardTick()) { lastPos = pos; return; }                   // a claw blocked, a heavy hit, a kick or a run of blows he is in, what is behind him (moves2.zs)
 		if (BashTick()) { lastPos = pos; return; }                    // his shield is driven into a monster: he stands (bash.zs, with RSQ ShieldSaw loaded)
 		if (ShareTick()) { lastPos = pos; return; }                   // his arm is back to throw you ammo or a stimpack: he stands (share.zs)
 		if (UpperTick()) { lastPos = pos; return; }                   // his uppercut, or what it launched is still up and is yours (upper.zs, with RSQ Melee loaded)
 		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
+		if (MoveTick()) { lastPos = pos; return; }                    // a kick or a run of blows in its place (moves2.zs)
 		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
 		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
 		if (SawTick()) { lastPos = pos; return; }                     // his arm is back to throw his disc: he stands (sawthrow.zs, with RSQ ShieldSaw loaded)
