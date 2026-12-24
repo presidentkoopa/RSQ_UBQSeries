@@ -111,6 +111,14 @@ HIS ANSWERS, 03:40 (question dialog):
   data card, maybe clickin on that can swap to his wheel, and the gadget wheel? check how gadget works". TO DO FIRST:
   READ how RSQ Gadgets puts its tools into RSQ Wheel and what the Wheel's centre card does when it is clicked, then
   tell him what is there and what his wheel would take. NOT a leave to change RSQ Wheel yet.
+  READ 03:51 (`Wheel/README.md` 5, 10 to 22, 196, 222; `Wheel/zscript/wheel/wr_q_items.zs` 5 to 48, 209 to 220):
+  THERE IS NO GADGET WHEEL. Gadgets' tools are cards on the same ITEMS ring as everything else; RSQ Wheel itself picks
+  them out by their class name (`RSQGA_`), Gadgets registers nothing. A ring is changed by taking a ROLE CARD on it
+  ("N WEAPONS", "N ITEMS", BACK, MORE; tool cards FLASHLIGHT, FLARE GUN, SHIELDSAW). THE MIDDLE is a data sheet about the
+  gun pointed at (`wr_sheet.zs`); the README names nothing that taking it does. SO his wheel by the Wheel's own pattern
+  is one more role card on the first ring, with his name, that opens a ring of BACK and his orders (it works when he
+  is out of sight); pointing at him and pressing Open Wheel could open that ring at once. Both are changes in RSQ Wheel.
+  PUT TO HIM 03:52.
 | # | Item | Status |
 |---|---|---|
 | H1 | 1 v 1: a duel on your word. He fights you with the brain he fights monsters with; the first one down loses; then he is your partner again | NOT CODED. To read first: his rule 2 (he never fires where you stand) and his `DamageMobj` (your hits do nothing to him today) |

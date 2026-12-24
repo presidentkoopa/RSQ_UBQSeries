@@ -228,3 +228,10 @@ NOT CODED, WAITS FOR HIS WORD: the health bar. It needs ONE new request in RSQ V
 in its ally look). This lane may not change Visual Rewards without his word.
 TO SEE: whether the Word Font has digits ("LV 2").
 
+## ITEM 9, THE HEALTH BAR, CODED 03:51 (branch `companion-hp-bar` 873a54f93, in `companion-check-2` 5388d3128). NOT COMPILED
+His word, 03:40: "Yes but invent no new art". CHANGES RSQ VISUAL REWARDS: one request, `RSQVR_Service` "bar" (objectArg
+the actor, intArg 1 or 0). `rsqthp/handler.zs`: `AskBar` hands the actor a marker (`RSQTHP_BarAsked`) and tracks it;
+`Eligible` takes an actor that is no monster when it carries the marker. No art added: it is the monsters' own bar by
+the player's settings (it shows when he is hurt or aimed at; a friend's has the heart; blue with Ally Colour on).
+His side: `bar.zs` asks once when he is made; cvar `rsqco_bar`, menu His Health Bar (on).
+
