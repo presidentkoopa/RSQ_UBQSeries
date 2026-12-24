@@ -63,7 +63,7 @@ class RSQAV_Fit
 	}
 }
 ''' % (n, n + len(LIVING), ', '.join('"%s"' % f[1] for f in fits), ', '.join(str(l[1]) for l in LIVING)))
-    menu = 'OptionValue "RSQAV_Outfit"\n{\n' + ''.join('\t%d, "%s"\n' % (i, 'Your Own' if not i else nm) for i, nm in enumerate([f[0] for f in fits] + [l[0] for l in LIVING])) + '}\n'
+    menu = 'OptionValue "RSQAV_Outfit"\n{\n' + ''.join('\t%d, "%s"\n' % (i, 'Your Own' if not i else re.sub(r' \(.*\)', '', nm)) for i, nm in enumerate([f[0] for f in fits] + [l[0] for l in LIVING])) + '}\n'
     t = open(j('MENUDEF.txt')).read(); t = re.sub(r'OptionValue "RSQAV_Outfit"\n\{.*?\n\}\n', lambda m: menu, t, flags=re.S) if 'OptionValue "RSQAV_Outfit"' in t else t.replace('OptionValue "RSQAV_Marine"', menu + '\nOptionValue "RSQAV_Marine"', 1)
     open(j('MENUDEF.txt'), 'w', newline='\n').write(t); print(n, 'painted', len(LIVING), 'living', len(os.listdir(OUT)), 'files %.1f MB' % (total / 1e6))
 if __name__ == '__main__': main()
