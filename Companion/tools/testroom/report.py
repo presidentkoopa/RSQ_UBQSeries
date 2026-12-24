@@ -64,3 +64,7 @@ missing = [n for n in RULES if n not in scenes]
 if missing: print('NEVER BEGAN:', missing)
 m2 = [l for l in log if l.startswith('ROOM MAP02')]
 print('change of map:', m2[0][:200] if m2 else 'NO LINE FROM MAP02')
+
+stray = [l for l in open(sys.argv[1], errors='replace') if l.startswith('ROOM STRAY')]
+print('hits paid to a gun that is not his:', len(stray) if stray else 'none told (or the map was never left)')
+for l in stray: print('    ' + l.strip()[:200])

@@ -35,6 +35,8 @@ PY
 sleep 4; done ) &
 watch=$!
 uptime
+# the engine's memory, once a second (launch room19 was killed at 6.2 GB and nothing said whether it crept or jumped): logs/<name>.mem
+( while [ -d $D/dump_$n ]; do p=$(pgrep -x qzdoom | head -1); [ -n "$p" ] && echo "$(date +%T) $(awk '/VmRSS/{print int($2/1024)}' /proc/$p/status 2>/dev/null) MB $(tail -c 3000 $D/logs/$n.log 2>/dev/null | grep -o 'tic [0-9]*' | tail -1)"; sleep 1; done > $D/logs/$n.mem ) &
 QZ_SNDLOG=1 QZ_RES=${QZ_RES:-480} QZ_DUMP_EVERY=$every QZ_DUMP_DIR=$D/dump_$n flock -o -x /home/claude/rig.lock $D/run.sh $n $secs "$script" "${packs[@]}" > $D/logs/$n.out 2>&1
 kill $watch 2>/dev/null; sleep 1
 python3 - $D/dump_$n $D/shots/$n <<'PY'

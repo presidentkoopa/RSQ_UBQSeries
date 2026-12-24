@@ -34,6 +34,8 @@ rsqco_credit 0; rsqco_ck 0; wait 5; rsqco_ck 52; wait 500; rsqco_credit 1;
 rsqco_gun 5; rsqco_ck 53; wait 500; rsqco_gun 6; rsqco_ck 0; wait 5; rsqco_ck 53; wait 400; rsqco_gun -1;
 // ---- 62 HE Shots and Submunitions on his shotgun: where the blast is, whose XP
 rsqco_credit 0; rsqco_gun 2; rsqco_ck 62; wait 420; rsqco_gun -1; rsqco_credit 1;
+// ---- 69 whose XP: every chain upgrade on his plasma, then his shotgun; your gun must gain nothing
+rsqco_gun 6; rsqco_ck 69; wait 500; rsqco_gun 2; rsqco_ck 0; wait 5; rsqco_ck 69; wait 400; rsqco_gun -1;
 // ---- 54 his health bar, the barrel, the word over him
 rsqco_ck 54; wait 160;
 bonsai_damage_to_xp_factor 1; bonsai_upgrade_choices_per_gun_level 4;

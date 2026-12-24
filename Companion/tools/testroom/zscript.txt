@@ -69,11 +69,13 @@ class RSQCO_Room : EventHandler
 		return th != null && who != null && th.BarFor(who) != null;
 	}
 
-	// scene 69: every hit Gun Bonsai would pay to a gun that is not his, by what struck it
+	// THE WHOLE LAUNCH: every hit Gun Bonsai would pay to a gun that is not his, by the scene and what struck it. The player
+	// never strikes a blow in any scene, so there should be none. Told in scene 69, and for all scenes as the map is left.
+	override void WorldUnloaded(WorldEvent e) { for (int i = 0; i < strayBy.Size(); i++) Console.Printf("ROOM STRAY %s: %d hits, %d damage", strayBy[i], strayN[i], strayDmg[i]); }
 	Array<String> strayBy; Array<int> strayN; Array<int> strayDmg;
 	override void WorldThingDamaged(WorldEvent e)
 	{
-		if (scene != 69 || e.thing == null || !e.thing.bIsMonster || e.damage <= 0) return;
+		if (e.thing == null || !e.thing.bIsMonster || e.damage <= 0) return;
 		PlayerPawn src = TFLV_EventHandler.GetPlayerDamageSource(e);
 		if (src == null) return;
 		let st = TFLV_PerPlayerStats.GetStatsFor(src);
@@ -81,7 +83,7 @@ class RSQCO_Room : EventHandler
 		let pv = st.ResolveCredit(e.inflictor);
 		TFLV_WeaponInfo inf = pv != null ? pv.Dominant() : null;
 		if (inf != null && inf.rsqFriend) return;
-		String by = String.Format("%s (%s) from %s, credit %s", e.inflictor != null ? e.inflictor.GetClassName() .. "" : "nothing", e.damagetype, e.damagesource.GetClassName(), inf != null && inf.wpn != null ? inf.wpn.GetClassName() .. "" : "none");
+		String by = String.Format("scene %d %s (%s) from %s, credit %s", ck != null ? ck.scene : scene, e.inflictor != null ? e.inflictor.GetClassName() .. "" : "nothing", e.damagetype, e.damagesource.GetClassName(), inf != null && inf.wpn != null ? inf.wpn.GetClassName() .. "" : "none");
 		int i = strayBy.Find(by);
 		if (i == strayBy.Size()) { strayBy.Push(by); strayN.Push(0); strayDmg.Push(0); }
 		strayN[i]++; strayDmg[i] += e.damage;
