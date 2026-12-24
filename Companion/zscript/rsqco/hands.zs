@@ -59,7 +59,7 @@ class RSQCO_Hands : EventHandler
 	}
 
 	// a hand with no gun in it
-	private bool Bare(PlayerInfo p, int h)
+	bool Bare(PlayerInfo p, int h)
 	{
 		let w = h ? p.OffhandWeapon : p.ReadyWeapon;
 		if (!w || w is "Fist") return true;
