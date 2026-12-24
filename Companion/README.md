@@ -13,8 +13,8 @@ fifteen pieces, arms and legs worked out every tic, moved by motion capture of a
 **Update these with it, if you use them.** Each was changed for him: RSQ SlowMo, RSQ Gun Bonsai VR, RSQ Visual Rewards, RSQ Wheel,
 RSQ Gadgets, RSQ Melee, RSQ Saber, RSQ Score, RSQ Controls.
 
-**Where it stands (2026-12-24).** Nobody has worn him in a headset or heard him yet. Everything on this page has run on the test rig and is in the
-download.
+**Where it stands (2026-12-24).** Nobody has worn him in a headset or heard him yet. What has run on the test rig and what has not is under
+[Tested and not tested](#tested-and-not-tested).
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -50,10 +50,10 @@ download.
 
 # For players
 
-**In the game, press F1.** With RSQ Controls he has a tab of his own there, RIP: every order, every hand sign and what each thing he does means. Without it F1 opens the same
+**In the game, press F1.** With RSQ Controls he has a tab of his own there, RIP. Pick what you want to do on the left and the right side tells you how. Without RSQ Controls, F1 opens the same
 list as a page of his own. It is also under Help in his options.
 
-<p align="center"><img src="renders/f1_rip.png" alt="The RIP tab on F1: his orders on the left, the picked one explained on the right (drawn from the page's data, outside the game)" width="640"></p>
+<p align="center"><img src="renders/f1_rip.png" alt="The RIP tab on F1, its five pages: what you want on the left, how to do it on the right (drawn from the page's data, outside the game)" width="640"></p>
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -368,14 +368,18 @@ These were changed for him, each by the owner's word:
   ways up, the hand orders with the rig's controllers.
 - 2026-12-24, his name, the rescue and the 1 v 1: he gets you up; both of you DOWN and his shot gets you both up; a 1 v 1 won, lost, without
   real damage, and broken by a monster. Not tried: rockets in a 1 v 1, a saved game in the middle of one.
+- 2026-12-24, five launches: he stands beside you in a fight, covers you while you load, remembers where monsters were; three guns; Hunt Me; breaking up and
+  making up; round and side kicks; the helmet lamp in all its settings; his options and their tips; his ring on the Wheel; following on MAP05, 11, 15 and 20.
+  On MAP20, with its monsters, he fell far behind once and was put back beside you.
 
 <p align="center"><img src="renders/captured_run.png" alt="Twenty-four frames from the rig, side on: he stands ready, breaks into a run leaning forward with the shotgun in both hands, and stops" width="760"></p>
 
 **Never tested:**
 
-- Thinks For Himself and all that comes with it, the retreat, and his helmet lamp.
+- The retreat to its end: he calls it, but in the last launch he found no way out of a crowd. Changed since, not run.
+- His F1 pages. They were drawn outside the game from the same data.
 - Playing on a flat screen: every launch so far was the headset's side of the engine. The hand signs, the fist bump and the hand on his shoulder need a headset.
-- The duel of sabers, Hunt Me, Against Me, breaking up, the three guns, the new kicks and claw blocks, and how he behaves in RSQ Controls' training hall.
+- The duel of sabers to its end, blocking a claw, and RSQ Controls' training hall.
 - Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.
 - The PC OpenVR path (the rig is the Quest's path; they differ in how the hands reach script).
 - The sign for the photo pose (both fists up), and how any controller knock feels.

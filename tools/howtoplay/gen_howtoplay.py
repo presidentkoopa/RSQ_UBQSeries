@@ -92,9 +92,10 @@ def core_builds(problems):
     probes = {m[0]: probe_of(m) for m in MODS}
     rows = {t: [] for t, _, _ in CORE_TABS}
     report = {t: [] for t, _, _ in CORE_TABS}
+    explain = dict(core_table("Explain", 2, problems))      # (a row's sentences, on the right of the page: Rip's)
     table = ""
     for line in read(os.path.relpath(CORE, HUB)).splitlines():
-        if line.startswith("| Tab ") or line.startswith("| Move ") or line.startswith("| Section "):
+        if line.startswith("| Tab ") or line.startswith("| Move ") or line.startswith("| Section ") or line.startswith("| Explain "):
             table = line.split("|")[1].strip()
             continue
         if table != "Tab" or not line.startswith("|") or line.startswith("|---"):
@@ -115,7 +116,7 @@ def core_builds(problems):
         bad = [p for p in where.split() if p not in CORE_PLACES]
         if bad or (show and show not in CORE_DEMOS):
             problems.append("F1_CORE.md: %r: unknown place %s / move %r" % (do, bad, show))
-        rows[tab].append("|".join([clean(sec), "", clean(do), "", where, show, "", "", probes[mod]]))
+        rows[tab].append("|".join([clean(sec), "", clean(do), "", where, show, clean(explain.get(do, "")), "", probes[mod]]))
         report[tab].append((do, where.split(), show, mod))
     return [dict(mod=("Core" + t.title(), "", "", "", "", "", "", 0, 3), name=name, tab=t, rows=rows[t], report=report[t],
                  left_out=[], probe="", colour=col) for t, name, col in CORE_TABS]
@@ -125,7 +126,7 @@ def core_table(name, ncells, problems):
     """the rows of F1_CORE.md's table whose first head is `name` (Move, Section): lists of ncells stripped cells"""
     out, table = [], ""
     for line in read(os.path.relpath(CORE, HUB)).splitlines():
-        if line.startswith("| Tab ") or line.startswith("| Move ") or line.startswith("| Section "):
+        if line.startswith("| Tab ") or line.startswith("| Move ") or line.startswith("| Section ") or line.startswith("| Explain "):
             table = line.split("|")[1].strip()
             continue
         if table != name or not line.startswith("|") or line.startswith("|---"):

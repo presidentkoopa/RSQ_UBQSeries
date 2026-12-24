@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 13:12. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-brain` HOLDS ALL THE NEW CODE, RUN TWICE
+# HANDOFF: RSQ Companion, 2026-12-24 13:50. ONE PAGE. `main` AND pk3/ ARE RUN ON THE RIG. `companion-f1` HOLDS ALL THE NEW CODE
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -15,7 +15,10 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - A NEW WEAPON SET: when he puts the pk3 on his Desktop, run Forge2's `forge2.companion` on it here (bpy 5.3.1 by pip; 48 s) and `tools/packcheck.py`.
 - **RUN ON THE RIG 12:54 AND 13:02** (`notes/TO_TEST.md`, top): `companion-brain` compiles and plays with no script error, 12 of 18 scenes pass. A third start did not compile
   (mended). 13:20, a fourth: his menu, the reload and MAP05 proven; he left you when you were swarmed (mended, NOT RUN). The next, `room.sh <name> last`, needs his word. When it is clean: `main`, and build Companion, SlowMo, Score, Saber.
-- **`companion-brain` IS THE BRANCH TO LAUNCH**: all of `companion-check-3` (next line) and, coded 12:07 to 12:40: his brain from the two partner reports (`brain.zs` the core,
+- **`companion-f1` IS THE BRANCH TO LAUNCH** (all of `companion-brain`, F1, the README). Owed: `room.sh <name> final`, with his word. Clean: merge to `main`, build the packs.
+- **F1** (13:31): a RIP tab on RSQ Controls' page (only that tab was changed there) and `help.zs`, the same rows for who has no RSQ Controls. His word on the first draft, 13:39:
+  "teaches me fuckin nothing". So: the left says what you WANT, the right says HOW, in whole sentences. Words live in `design/controls/F1_CORE.md`; never run the generator over `howto.zs`.
+- `companion-brain`: all of `companion-check-3` (next line) and, coded 12:07 to 12:40: his brain from the two partner reports (`brain.zs` the core,
   `place.zs` where he stands, `signals.zs` what you see of it and the retreat, `rival.zs` a hunt that does not cheat and what he remembers; `notes/BRAIN.md`) and his helmet lamp
   (`lamp.zs`; his ask of 12:16). One row, Thinks For Himself, switches the brain off and leaves him as he was.
 - **THE SABER DUEL IS LOW PRIORITY, THE TRAINING HALL IS TABLED** (12:46: "saber duel is low priority, table training hall"). `hall.zs` stays in and does nothing on any other map.

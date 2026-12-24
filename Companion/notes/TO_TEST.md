@@ -1,3 +1,12 @@
+# ROOM44, 2026-12-24 13:31. NONE IS LEFT WITHOUT HIS WORD
+
+No script error of ours (500 lines of `gldefs.rstlmodworld` are the FIELD build's own). PASS: 59 the Wheel, his ten orders on the ring; 97; 94 with the FIELD build, "the surfaces show it 1".
+MAP11 furthest 351, 118 on average; MAP15 449, 143; MAP20 with its monsters 589, 178, ONE catch-up; no other. 96, you swarmed at 35 health: he came from 580 to 93 and stayed within 158, twice got you up. MENDED FAULT HOLDS.
+STILL WRONG in 96: he never called the retreat. SgWay gave up on any monster within 96 of the way, and in a swarm there always is one. Now, on the first 256 units, only one standing ON the way. NOT RUN.
+VOID: 93 and 95. The Wheel was left open (the world stands still behind it) and he had HOLD FIRE. The next script has no Wheel.
+LOST: MAP29 and the sabers 90 to 92 ran, but room.sh was edited while it ran, bash lost its place and started the engine a second time over the log. Stopped. room.sh is now read whole first.
+OWED, `room.sh <name> final` (about 3 minutes): compiles help.zs; his help page and F1's hand-over; 93, 95, 96.
+
 # RESULTS, 2026-12-24 13:12: FOUR STARTS, room40 to room43. `companion-brain`. NONE IS LEFT WITHOUT HIS WORD
 
 **room40** (12:54): everything of the day compiled at the first start, all 14 scenes played, no script error. MOST OF ITS FIGHTS ARE VOID: the test room's code for scenes 93 and 94

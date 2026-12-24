@@ -4,6 +4,7 @@
 # and starts the rig once in the room. Never RSQ Controls, never RSQ Corruption Cards. Frames are turned to jpg and the
 # raw ones deleted WHILE it runs (an unthrottled dump filled the disk twice). Sounds started are logged (QZ_SNDLOG).
 # The real weapon pack: REAL=<full path> (default the staged Vanilla Doom VR 0.99.10); REAL=light uses the light gun pack.
+{   # (read whole before it runs: this file was edited during room44 and bash, its place lost, started the engine a SECOND time)
 n=${1:-room}; mode=$2
 D=/home/claude/rigdata; H=/home/claude/rsq_ubqseries; C=$H/Companion; P=$D/pk3; B=$P/br; S=$H/pk3
 REAL=${REAL:-/mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.pk3}
@@ -56,3 +57,4 @@ grep -h "== $n rc=" $D/logs/$n.out; grep -h "qz: engine" $D/logs/$n.out | head -
 grep -c "" $D/logs/$n.log; grep -h "MAP0[12] - \|^ROOM MAP\|ROOM .*stage is set\|ROOM this is not" $D/logs/$n.log | head -6
 grep -iE "script error|VM abort|VM execution aborted|Unknown identifier|unknown (class|actor)|Attempt to|, line [0-9]+:|errors while|could not" $D/logs/$n.log | head -30
 ls $D/shots/$n | wc -l
+exit; }
