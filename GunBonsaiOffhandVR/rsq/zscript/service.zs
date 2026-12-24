@@ -44,6 +44,19 @@
 //   GetInt "reroll.take", "reroll.pick", "reroll.count", GetString "reroll.offer"   one upgrade of a gun sold for another
 //                         (RSQ Arcade Systems' gun kiosk): their contract is at the top of reroll.zs
 //   GetString "name"      Gun Bonsai's name for the gun (its tag); "" = no record
+// A FRIEND'S GUN (2026-12-24, RSQ Companion; the owner: "gunbonsai, ours, RSQ GBOVR"; WeaponInfo.zsc rsqFriend). A friend of
+// a player who is no player himself (the marine) has guns that level as the player's do, a record each in that player's
+// list; the player picks their upgrades on the same cards. The friend keeps ONE Weapon object for each gun, of the gun's
+// class, with its `master` set to himself, and asks:
+//   GetInt "friend.claim" (play) objectArg = that Weapon object, intArg = the player number, stringArg = the friend's
+//                         name as the messages should give it: from now on every hit whose inflictor is the friend
+//                         (the object's master) is that gun's: its XP, and its upgrades' effects. Asked again when he
+//                         changes gun, and as often as he likes (a claim not renewed for a minute lapses). 1 done, 0 not
+//   GetInt "friend.shot"  (play) objectArg = a missile of his whose `master` is that Weapon object, intArg and stringArg
+//                         as above: that missile's hits and blast are that gun's. 1 done, 0 not
+//   GetInt "friend.level" objectArg = that Weapon object, intArg = the player number: its record's level; -1 none yet
+//   GetInt "friend.xp.permille"   the same: how far to the next level, 0 to 1000
+// Paid only when the damage names the PLAYER as its source (Gun Bonsai's own rule, EventHandler GetPlayerDamageSource).
 //
 // Example: a Shotgun at level 2 with Explosive Shots II and Fire I:
 //   level 2, xp 140, xp.next 900, count 2,
@@ -53,6 +66,36 @@ class RSQGB_Service : Service
 {
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
+		// A FRIEND'S GUN (the head of this file)
+		if (request == "friend.claim" || request == "friend.shot" || request == "friend.level" || request == "friend.xp.permille")
+		{
+			if (intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg] || !players[intArg].mo) return request == "friend.level" ? -1 : 0;
+			let fst = TFLV_PerPlayerStats.GetStatsFor(players[intArg].mo);
+			if (!fst) return request == "friend.level" ? -1 : 0;
+			if (request == "friend.claim")
+			{
+				let fw = Weapon(objectArg);
+				if (!fw || !fw.master) return 0;
+				return fst.RsqFriendClaim(fw.master, fw, stringArg, TFLV_VR_Attribution.HINT_HITSCAN) ? 1 : 0;
+			}
+			if (request == "friend.shot")
+			{
+				let fm = Actor(objectArg);
+				let fw = fm ? Weapon(fm.master) : null;
+				if (!fw) return 0;
+				return fst.RsqFriendClaim(fm, fw, stringArg, TFLV_VR_Attribution.HINT_PROJECTILE) ? 1 : 0;
+			}
+			let fw = Weapon(objectArg);
+			TFLV_WeaponInfo fi = null;
+			for (int i = 0; fw && i < fst.weapons.Size(); ++i)
+			{
+				let w = fst.weapons[i];
+				if (w && w.rsqFriend && w.wpn == fw) { fi = w; break; }
+			}
+			if (!fi) return request == "friend.level" ? -1 : 0;
+			if (request == "friend.level") return fi.level;
+			return fi.maxXP > 0 ? clamp(int(fi.XP * 1000 / fi.maxXP), 0, 1000) : 0;
+		}
 		// "newgame" (objectArg = the PlayerPawn; play scope only): that player's Gun Bonsai starts over on the next map, as
 		// a new game's does: its proxy item taken away and the record Gun Bonsai's handler keeps for that player dropped
 		// (Keep Upgrades On Death Exit would hand the old one back). RSQ Controls asks it as you leave the Tutorial (owner

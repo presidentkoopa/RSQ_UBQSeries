@@ -9,6 +9,7 @@ version "4.14"
 //  36 the saw he throws: an imp, then a baron              37 a fireball batted back         38 two fireballs: shield, then blade
 //  39 blade, blade, shield bash                            40 the same with His Blade off (the console sets it)
 //  41 both fists up: a pose (the console holds the controllers)      42 a fist held out: his comes out (the console)
+//  43 his gun levels in RSQ Gun Bonsai VR (the console makes XP cheap and the pick automatic for the scene)
 // The stage is 300 by 140 and the player looks down its middle, so what must not cross his line of fire is put to one
 // side of it (36), or the player is turned along the stage for the scene and turned back after (34).
 class RSQCO_Check3 : EventHandler
@@ -48,18 +49,18 @@ class RSQCO_Check3 : EventHandler
 			scene = want;
 			t0 = now;
 			ma = null; mb = null;
-			if (scene >= 30 && scene <= 42)
+			if (scene >= 30 && scene <= 43)
 			{
 				Vector3 where = ck.Spot(0, 70);
 				if (scene == 31 || scene == 32) where = ck.a;
 				if (scene == 34) where = ck.Spot(-140, 30);
 				if (scene == 36) where = ck.Spot(50, 135);
-				ck.Reset(m, pmo, where, scene != 31 && scene != 32 && scene != 34);
+				ck.Reset(m, pmo, where, scene != 31 && scene != 32 && scene != 34 && scene != 43);
 				m.hurtTic = 0;
 				if (scene == 34) { faceWas = pmo.angle; turned = true; pmo.angle = atan2(r.y, r.x); }      // along the stage: neither of them is in front of his gun
 			}
 		}
-		if (scene < 30 || scene > 42) return;
+		if (scene < 30 || scene > 43) return;
 		int k = now - t0;
 		if (!m.isDown && m.health < 100) m.health = 100;
 		Vector3 rv = (r.x, r.y, 0);
@@ -134,6 +135,13 @@ class RSQCO_Check3 : EventHandler
 			if (k == 5) { ma = ck.Put("Demon", ck.Spot(130, 70), m, 2000, false); base0 = m.nBash; }
 			if (k > 5 && k % 20 == 0 && ma != null)
 				Console.Printf("CK %d tic %d: the pinky is %d from him, health %d; slashes %d, downward cuts %d, butts %d, jabs %d, boots %d, BASHES %d; move %s", scene, k, m.Distance2D(ma), ma.health, m.nSlash, m.nChop, m.nButt, m.nJab, m.nKick, m.nBash - base0, ck.MoveName(m));
+		}
+		// ---- 43: his gun levels (RSQ Gun Bonsai VR loaded). A pinky that cannot move or die soon; he shoots it.
+		if (scene == 43)
+		{
+			if (k == 5) { ma = ck.Put("Demon", ck.Spot(150, 0), m, 200000, true); base0 = m.nLvUp; base1 = m.nShots; }
+			if (k > 5 && k % 35 == 0)
+				Console.Printf("CK 43 tic %d: his gun's level %d, levels gained %d, his shots %d, hidden weapon objects %d (one a gun he has fired)", k, m.lvLevel, m.nLvUp - base0, m.nShots - base1, m.lvGun.Size());
 		}
 		// ---- 41: both fists up (the console holds both controllers over the eyes, three times): a pose, the next, the next
 		if (scene == 41 && k % 10 == 0)

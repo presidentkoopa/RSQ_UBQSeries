@@ -76,6 +76,8 @@ OptionMenu "RSQCO_Options"
 	Option "Tandems", "rsqco_tandem", "OnOff"
 	// tip: Yours: with a weapon pack that offers him its guns, he has one of each gun you carry, real ammo, and picks the gun for the job. Or just his shotgun.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
+	// tip: With RSQ Gun Bonsai VR: each gun of his earns XP for what he hits and levels as yours do. Its level-up waits for you; the info key opens his cards after your own. Needs His Kills Are Yours.
+	Option "His Guns Level", "rsqco_levels", "OnOff"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
 	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
 	// tip: He stands, walks and runs as a real man did, from motion capture. Off: the old hand-written stride.

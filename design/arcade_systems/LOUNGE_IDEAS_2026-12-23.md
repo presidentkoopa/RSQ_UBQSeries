@@ -29,3 +29,13 @@ Pictures: `renders/lounge_plans_2026-12-23/`. He picks the plan. The highway is 
 - 15:35: "Do we order a drink via menu or just a random effect for a flat cost, buy more at your risk until you get the effect you want ( just like drinking) lol"
   Today: no menu; thirteen glasses stand on the counter, each its own price and effect (bar.zs, the table over RSQAS_Buzz). Not decided.
 - 16:35, asked "only random drinks, or random plus the 13 you can pick from?": "Random plus 14". Read as: the thirteen glasses stay as they are and the random one is the fourteenth (told him so; a fourteenth drink of its own would be his to name). For when he opens the bar again; not built.
+
+## SPECIAL STAGE (2026-12-24 02:17, with a picture of Street Fighter II's car bonus stage). NOTES ONLY: nothing is to be built until his report on the existing work
+- 02:17: "i'm thinking these hallways could be Special Stages, good and bad / challenging, maybe super rare events."
+- 02:18: "Special Stage, and I'll find us an arcade-used font to broadcast it. Until then, make notes but build nothing until my report on existing work"
+- So: the name is **Special Stage**. He brings the font. The options row "Random Hallways" (MENUDEF.txt) takes the new name when building starts again.
+- Ideas offered to him, none picked yet:
+  - Good (cannot die, more or less gold): wreck one of his Highway 95 voxel cars against a clock (needs the car cut into breakable pieces; suggested first); barrels rolling down the hall; a shooting gallery with some not to shoot; gold rain before the shutters close.
+  - Challenging (real danger, better prize): the wave fight (built: ambush.zs, RSQAMB); one gun, one magazine; lights out, flashlight only; the hall closing in behind him.
+  - Super rare: crossing the highway outside the lounge window; a golden lost soul to chase; the bar's lost soul got out, bring it home.
+  - Odds suggested, not decided: a special stage about 1 in 5 (as now), a super rare one about 1 in 50.

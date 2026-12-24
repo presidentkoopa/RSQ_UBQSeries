@@ -211,6 +211,7 @@ class TFLV_EventHandler : StaticEventHandler {
       let info = stats.GetInfoForHand(hand);
       if (info && info.StartLevelUp()) return;
     }
+    if (stats.RsqStartFriendLevelUp()) return;   // RSQ PATCH: then a friend's gun (WeaponInfo rsqFriend)
     if (stats.StartLevelUp()) return;
     // VR PATCH: nothing pending, so this is a browse. Step to the next hand so
     // repeated presses cycle mainhand -> offhand -> mainhand instead of always
