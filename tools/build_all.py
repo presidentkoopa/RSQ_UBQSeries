@@ -233,3 +233,6 @@ if __name__ == '__main__':
         if m not in MODS:
             sys.exit('unknown mod folder: %s (one of: %s)' % (m, ', '.join(list(MODS) + EXTRA)))
         build(m)
+    # the Avatar with Melee and ShieldSaw baked in, for the weapon sets (Avatar/tools/for_sets.py, 2026-12-24)
+    if {'Avatar', 'Melee', 'ShieldSaw'} & set(want):
+        subprocess.run([sys.executable, os.path.join(HUB, 'Avatar', 'tools', 'for_sets.py')], check=True)

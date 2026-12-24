@@ -705,6 +705,7 @@ What `tools/build_all.py` builds, each in [pk3/](pk3/).
 | [RSQ_TacticalRig.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TacticalRig.pk3) | Your guns on your body: six holsters on hips, chest and shoulders, a grenade spot, a keyring and an ammo pouch on the belt, spots for the saber, the whip and the flare, and cigarettes in a chest pocket. |
 | [RSQ_Avatar.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) | **New.** A whole body: two marines, arms, hands, legs, a head in mirrors, and RSQ Tactical Rig built in. 36 outfits, hand signs, a kick, and arms that show what happens to you. [Everything it does](Avatar/README.md). Load it instead of RSQ_TacticalRig.pk3, never beside it. |
 | [RSQ_Avatar_Skins.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_Skins.pk3) | **New.** The Avatar's 29 painted outfits. Load it with RSQ_Avatar.pk3, or with a weapon set that has the Avatar baked in. |
+| [RSQ_Avatar_For_Sets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_For_Sets.pk3) | For people who pack weapon sets, not for playing: the Avatar with RSQ Melee and RSQ ShieldSaw baked in, to go inside a set. |
 | [RSQ_Avatar_BD22.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_BD22.pk3) | **New, untested in a headset.** An add-on: BD22 VR Reloaded's guns in the Avatar's own hands. Load after BD22 VR Reloaded (3.0.6.17 or newer) and RSQ_Avatar.pk3. [What it is and what was checked](Avatar/bd22/README.md). |
 
 **Hands**
