@@ -129,6 +129,8 @@ class RSQAS_MainMenu : ListMenu
 			idle = 0;
 			if (demo) return Wake();
 		}
+		// SCREENS-1 (code read 2026-12-24): this page has no engine rows, and the list menu's own hotkey search read row 0 of the empty list: a letter key stopped the scripts
+		if (ev.Type == UIEvent.Type_KeyDown) return false;
 		return Super.OnUIEvent(ev);
 	}
 
