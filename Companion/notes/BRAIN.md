@@ -1,4 +1,4 @@
-# His brain: what is built and by whom (2026-12-24 12:30)
+# His brain: what is built and by whom (2026-12-24 12:13)
 
 From `PARTNER_REPORT.md` (one) and `PARTNER_REPORT_2.md` (two), the owner's own research. The core is `zscript/rsqco/brain.zs`; three more files stand on it. All on `companion-brain`.
 Switch: He Thinks For Himself (`rsqco_brain`). OFF MUST BE THE MARINE HE WAS, TO THE LETTER: every hook asks `BrainOn()`.

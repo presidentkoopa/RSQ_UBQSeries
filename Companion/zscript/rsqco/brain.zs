@@ -47,7 +47,7 @@ extend class RSQCO_Marine
 	Array<int> bnKill;              // the last kills, 1 his
 	int bnKills0, bnAll0, bnShownTic;
 	bool bnKills0Set;
-	int bnKindNext, bnDid;
+	int bnKindNext;
 	int bnAct;                      // the move he is in (BnMoves), -1 none
 	int bnCoverTic;
 	int bnTookTic; Actor bnTook;    // since when he is on the monster he is on
