@@ -129,6 +129,24 @@ extend class wr_Rig
 		}
 	}
 
+	// THE SHEET'S TWO RINGS (wr_q_items.zs openOnly): the sheet says what a trigger on it does, the main hand's first, on its
+	// last row, and only for what you carry: "TRIGGER ORDERS  OFF GADGETS"; the ring that is up says BACK.
+	private void sheetRingsRow()
+	{
+		let pmo = players[consoleplayer].mo;
+		if (!pmo || mPage != PAGE_WEAPONS || !itemsOn() || !cvBool("wr_sheetrings", true)) return;
+		bool orders = false, tools = false;
+		for (let it = pmo.Inv; it && !(orders && tools); it = it.Inv)
+		{
+			if (it is 'Weapon') { if (!tools && gadgetFits(pmo, Weapon(it))) tools = true; }
+			else if (!orders && isCompanionOrder(it.GetClass()) && barItem(it)) orders = true;
+		}
+		string says = "";
+		if (orders) says = "TRIGGER " .. (onItems() && mItemOnly == ONLY_COMPANION ? "BACK" : "ORDERS");
+		if (tools) says = says .. (says.Length() ? "  " : "") .. "OFF TRIGGER " .. (onItems() && mItemOnly == ONLY_GADGETS ? "BACK" : "GADGETS");
+		if (says.Length()) sheetRow(says, SHEET_COOL);
+	}
+
 	private void buildSheetRows(Weapon w)
 	{
 		// RESTRUNG, NOT REBUILT. SetBillboardText retexts a live BB_TEXT and
@@ -164,6 +182,7 @@ extend class wr_Rig
 		if (w == null)
 		{
 			sheetRow("(empty hand)", SHEET_DIM);
+			sheetRingsRow();
 			setSheetBar(0, SHEET_MEAS, false);   // no weapon, no condition/heat gauge
 			blankRestOfSheet();
 			return;
@@ -363,6 +382,7 @@ extend class wr_Rig
 		setSheetBar(0, SHEET_MEAS, false);
 		if (wantStats) statRows(w);
 
+		sheetRingsRow();
 		blankRestOfSheet();
 	}
 
