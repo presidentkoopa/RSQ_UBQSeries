@@ -511,7 +511,7 @@ extend class RSQCO_Marine
 				svRight = frandom[RSQCO_Shot](0, 1) < read;
 				if (svRight) svStreak++; else svStreak = 0;
 			}
-			if (svState != SVS_GUARD && now - svSeen >= int(SvBy(4, 2, 1))) SvBegin(SVS_GUARD);
+			if (svState != SVS_GUARD && now - svSeen >= int(SvBy(4, 2, 1))) { svGuarded = false; SvBegin(SVS_GUARD); }      // (a stop left over from a guard he was hit out of is not this one's)
 			t = now - svSince;
 		}
 		else if (soon == 0 && svState != SVS_GUARD) svSeen = 0;

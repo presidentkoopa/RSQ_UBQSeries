@@ -1017,6 +1017,7 @@ class RSQCO_Marine : Actor
 		if (cvFight == null) cvFight = CVar.FindCVar("rsqco_fight");
 		if (cvFight != null && !cvFight.GetBool()) { foe = null; hadFoe = false; return; }
 		if (holdFire && !duelOn) { foe = null; hadFoe = false; return; }
+		if (svOn) return;               // (his gun is away: in the air of a dodge, or while you are far off, he would have fired it, and struck with it. saberduel.zs)
 		// NOT IN THE BREAK ROOM (work order D1). RSQ Arcade Systems' room has real monsters in it that are not his to shoot: the
 		// arena's two fighters, who have targets and so pass his "never wake a monster" rule, the punching bag, the bar's
 		// people. Its maps are named RSQAR00 to RSQAR09 (ArcadeSystems/MAPINFO.txt, read 2026-12-23). In them he carries his

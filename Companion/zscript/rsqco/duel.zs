@@ -95,6 +95,7 @@ extend class RSQCO_Marine
 	{
 		if (!duelOn) return;
 		duelOn = false;
+		SvStop();                       // (beaten he is DOWN and Think comes no further than that: his saber would have stayed lit in his hand. saberduel.zs)
 		hunting = false;
 		huNext = 0;
 		duLost = false;
