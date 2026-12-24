@@ -1,4 +1,4 @@
-// RSQ Companion: HE HOLDS ONE FOR YOU (work order R9: "a headlock of his own"; FURTHEST.md 2). NOT COMPILED, NOT RUN.
+// RSQ Companion: HE HOLDS ONE FOR YOU (work order R9: "a headlock of his own"; FURTHEST.md 2). Run on the rig: notes/TO_TEST.md.
 //
 // A light monster that has reached him, in a fight that is not a bad one, with you near and looking: now and then he does not hit it. He gets his
 // left arm round its neck and turns it to you, and holds it there for your shot. He does not hurt it: it is yours.

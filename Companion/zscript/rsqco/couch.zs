@@ -1,4 +1,4 @@
-// RSQ Companion: HE SITS A MAP OUT, AND HE SITS DOWN. NOT COMPILED, NOT RUN.
+// RSQ Companion: HE SITS A MAP OUT, AND HE SITS DOWN. Run on the rig: notes/TO_TEST.md.
 //
 // THE OWNER, 2026-12-24 17:24: "if you tell him to sit out a match there is a chance you come back and he is passed out on couch."
 //   TOLD TO STAY IN THE BREAK ROOM (RSQ Arcade Systems' maps RSQAR00 to 09) as you leave it for a map, he is not in that map. Back in the

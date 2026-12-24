@@ -1,5 +1,5 @@
 // RSQ Companion: HE REMEMBERS THE MAP (FURTHEST.md 4: "he waits at a door you have not opened, he walks to the secret you missed and looks at the
-// wall"). NOT COMPILED, NOT RUN.
+// wall"). Run on the rig: notes/TO_TEST.md.
 //
 // WHEN YOU ARE LOST. Only then: nothing fought for MM_CALM, and no ground new to you for MM_LOST (the map is kept in squares of 256 as you walk).
 // He goes to a door that has never been open this map, or now and then to the wall of a secret nobody has found, stands before it, looks at it,

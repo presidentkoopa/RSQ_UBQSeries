@@ -1,4 +1,4 @@
-// RSQ Companion: A SQUAD (FURTHEST.md: "a squad of two or three"). NOT COMPILED, NOT RUN.
+// RSQ Companion: A SQUAD (FURTHEST.md: "a squad of two or three"). Run on the rig: notes/TO_TEST.md.
 //
 // Squad Size (rsqco_squad) 1, 2 or 3 marines, Rip among them. 1 is him alone, and then nothing in this file does anything.
 // THE OTHERS ARE HIM WITH LESS OF HIM: the same code (mate 1 or 2 on RSQCO_Marine, 0 is Rip), walking, fighting, dodging, going DOWN, his kicks and

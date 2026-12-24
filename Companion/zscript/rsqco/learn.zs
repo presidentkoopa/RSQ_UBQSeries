@@ -1,4 +1,4 @@
-// RSQ Companion: HE LEARNS HOW YOU PLAY (notes/PARTNER_REPORT.md D2, "learning your habits"). NOT COMPILED, NOT RUN.
+// RSQ Companion: HE LEARNS HOW YOU PLAY (notes/PARTNER_REPORT.md D2, "learning your habits"). Run on the rig: notes/TO_TEST.md.
 //
 // Three things, each a plain average that takes a while to move, kept from map to map in a thing you carry and never see (as his trust is):
 //   HOW FAR OFF YOU FIGHT    the distance to what you hurt. You go in close: he hangs back and covers. You snipe: he goes in front.

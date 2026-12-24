@@ -1,4 +1,4 @@
-// RSQ Companion: WHO HE IS (work order B3: personalities as numbers). NOT COMPILED, NOT RUN.
+// RSQ Companion: WHO HE IS (work order B3: personalities as numbers). Run on the rig: notes/TO_TEST.md.
 //
 // Quake III Arena's bots are one brain and a small file of numbers each (notes/FURTHEST.md 2): how fast they react, how well they aim, how far
 // they keep, how bold they are. This is that, for him. One choice in his options, His Character (rsqco_person):

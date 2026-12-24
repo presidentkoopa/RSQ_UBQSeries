@@ -1,4 +1,4 @@
-// RSQ Companion: HIS ROUNDS, ON HIS GUN (the owner's list; notes/LEVELLING_PLAN.md: "ammo on his gun facing the player"). NOT COMPILED, NOT RUN.
+// RSQ Companion: HIS ROUNDS, ON HIS GUN (the owner's list; notes/LEVELLING_PLAN.md: "ammo on his gun facing the player"). Run on the rig: notes/TO_TEST.md.
 //
 // Two figures over the back of the gun in his hands, turned to you: what is left in it. The colors are the ones the owner chose for his own
 // guns' display (Forge 2, forge2/ammo.py, 2026-12-23 05:08: "it breathes green, yellow, orange, red"): green, yellow under half, orange under a quarter, red

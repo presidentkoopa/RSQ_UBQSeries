@@ -1,4 +1,4 @@
-// RSQ Companion: WHAT HE DOES WITH HIMSELF IN THE LOUNGE. NOT COMPILED, NOT RUN.
+// RSQ Companion: WHAT HE DOES WITH HIMSELF IN THE LOUNGE. Run on the rig: notes/TO_TEST.md.
 //
 // THE OWNER, 2026-12-24 17:58: "he will need some character, idle behavior, activity in the lounge after a period of time."
 // In RSQ Arcade Systems' Break Room, when you have been there LG_AFTER, he wanders off and finds himself something to do, one thing after another:

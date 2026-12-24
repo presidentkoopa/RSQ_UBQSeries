@@ -1,4 +1,4 @@
-// RSQ Companion: WHAT HE SEES, ON YOUR WRIST (work order E3: "His helmet camera on your wrist"). NOT COMPILED, NOT RUN.
+// RSQ Companion: WHAT HE SEES, ON YOUR WRIST (work order E3: "His helmet camera on your wrist"). Run on the rig: notes/TO_TEST.md.
 //
 // IN THE HEADSET: turn the wrist of the hand your gun is not in toward your eyes, as you would to read a watch. A small screen is on it, and on
 // the screen is what his helmet sees, now. Turn it away and it is gone, so nothing is on your wrist while you fight.
@@ -57,9 +57,9 @@ class RSQCO_WristCam : EventHandler
 	const WC_HOLD = 3;              // tics of looking before it is there
 	const WC_BACK = 4.0;            // cm from the controller back along the arm: the wrist...
 	const WC_UP = 5.0;              // ...and off the back of it
-	const WC_OVER = 9.5;            // THE SCREEN STANDS THIS FAR ABOVE THE WRIST AS YOU SEE IT. On the wrist itself your own drawn hand is always in front of it (a hand
+	const WC_OVER = 12.5;           // THE SCREEN STANDS THIS FAR ABOVE THE WRIST AS YOU SEE IT. On the wrist itself your own drawn hand is always in front of it (a hand
 	                                // is drawn over the world), RSQ Avatar's sleeve covers the rest, and RSQ Gun Cards' card lies there. Launches next3 to next7
-	const WC_WIDE = 11.0;           // cm across. The box is 14.9 of its own units
+	const WC_WIDE = 13.0;           // cm across. The box is 14.9 of its own units
 
 	RSQCO_WristScreen box;
 	RSQCO_HelmetEye eye;

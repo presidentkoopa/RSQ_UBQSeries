@@ -1,4 +1,4 @@
-// RSQ Companion: A HIGH FIVE, AND A SALUTE (work order E1, D2). NOT COMPILED, NOT RUN.
+// RSQ Companion: A HIGH FIVE, AND A SALUTE (work order E1, D2). Run on the rig: notes/TO_TEST.md.
 //
 // A HIGH FIVE. After a fight that was a hard one (his own measure of it, brain.zs, over FV_HARD) and is over, if you are near and he sees you,
 // he puts his hand up for you, for FV_WAIT tics. In the headset, touch it with your hand; on a flat screen, Use. Or you start it: an OPEN hand

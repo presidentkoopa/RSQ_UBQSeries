@@ -1,4 +1,4 @@
-// RSQ Companion: YOU HOLD A GUN OUT TO HIM AND HE TAKES ONE (the owner's list, "throw him a gun"). NOT COMPILED, NOT RUN.
+// RSQ Companion: YOU HOLD A GUN OUT TO HIM AND HE TAKES ONE (the owner's list, "throw him a gun"). Run on the rig: notes/TO_TEST.md.
 //
 // Not thrown: the owner's own rule for what is carried in the hand (RSQ Distance Grab, hold.zs, 2026-12-14: "why would i want to throw anything i
 // pull towards me?"): a gun is set down, never thrown. So: carry a gun off the floor with your hand (RSQ Distance Grab) and hold it out to

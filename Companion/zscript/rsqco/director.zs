@@ -1,4 +1,4 @@
-// RSQ Companion: A MAP GETS ITS HIGHS AND LOWS (work order's director). NOT COMPILED, NOT RUN.
+// RSQ Companion: A MAP GETS ITS HIGHS AND LOWS (work order's director). Run on the rig: notes/TO_TEST.md.
 //
 // Left 4 Dead's director goes round build up, peak, relax. Here it moves NOTHING BUT HIM: no monster is added, taken away or changed.
 //   BUILD   he is as his settings have him. When it has been easy for DR_EASY he leaves more of it to you

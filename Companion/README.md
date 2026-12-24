@@ -139,6 +139,16 @@ When a fight is being lost he may call a retreat: two knocks, a hand up, his las
 Real damage both ways, with a switch in the options. Lose and you go DOWN, and he gets you up. Win and he goes DOWN, and you
 pick him up. A monster that hurts either of you ends it, and he is your partner again.
 
+**Who he is.** His Character makes him another man: himself, a rookie (slow, careful, his aim wanders), a veteran (quick and steady), a maniac (goes right in and never
+backs off) or a guardian (stays by you and takes what is on you). Whoever he is, he learns how you play: how far off you fight, which way you step, what hurts you most.
+
+**A squad.** Squad Size puts one or two more marines beside him, each in armor of another color. They fight, follow, dodge and go DOWN as he does. Orders to wait and to come go to
+all of them; everything else is between you and Rip.
+
+**His headlock.** Now and then he takes a light monster round the neck, turns it to you and holds it still for your shot.
+
+**Highs and lows.** At the height of a fight he is quicker and takes more, and sometimes the biggest monster for himself. When it is over he throws you a stimpack sooner.
+
 **A duel of sabers.** With an RSQ Saber in your hand the 1 v 1 is with sabers. He puts his gun away, waits out of reach, steps in and
 draws his blade back so you can see which way it will come. Hold your blade in its way and it stops there. Swing yours into it and his arm
 is thrown wide, open for about a second. He puts his blade across your swings when he reads them right, and learns one you repeat. Now and
@@ -178,6 +188,8 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 
 - **One of each gun you carry**, with a weapon pack that offers them. When you pick up a gun he has one too; your ammo
   pickups give him his share. He takes nothing off the floor.
+- **What is left in his gun** stands over it in small figures, green to red.
+- **Hold a gun out to him** (RSQ Distance Grab): he has the same one from then on, and yours stays yours.
 - **He picks the gun for the job** by distance, by what it is and by what he has rounds for.
 - **He fires by the gun's own numbers** (pellets, spread, damage, rate, magazine) and **reloads by hand**: the
   magazine out, a hand to his belt, a fresh one in; shells into a shotgun one at a time.
@@ -218,7 +230,17 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 - **A fist bump:** hold a fist out at him from near by and he holds his own out. Put yours on it.
 - **Trust**, never shown: a hand up when he is down, the kill he is owed and fist bumps make him bolder, further from
   you and nearer the monsters. Left down, he keeps close.
-- In the series' break room he does not shoot.
+- **A high five:** after a hard fight he comes over with his hand up. Touch it, or press Use on a flat screen. When a map is clear he salutes. When you both stand a long
+  while he sits down on the floor.
+- **You are lost:** when nothing has happened for a while he goes to a door you have not opened and looks at it, then at you. Now and then it is the wall of a secret.
+- **His camera:** look at the back of your free wrist, as at a watch, and a small screen shows what he sees. On a flat screen it comes up in a corner while he
+  fights out of your sight.
+
+**In the lounge**, with RSQ Arcade Systems. After half a minute in the Break Room he goes off by himself: he dances at the jukebox, drinks at the bar, leans over the pool
+table, works out, flexes at the bathroom mirror, strokes a pet, stares into the lava lamp, sits down on a couch, or comes over to you. What he likes depends on who he is.
+Press Use on him and he comes along. **Tell him to wait there and he sits the next map out.** Come back and he is on a couch, sometimes out cold.
+
+<p align="center"><img src="renders/2026-12-24/lounge.jpg" alt="Rig frames: out cold on a couch, sat on one, at the bar, at the pool table, at the lava lamp, on one knee to a pet" width="760"></p>
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -230,14 +252,14 @@ Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the 
 
 | Section | Rows | Default |
 |---|---|---|
-| | Companion, Body, Outfit | On, The Other One, His Own |
+| | Companion, Body, Outfit, His Character, Squad Size | On, The Other One, His Own, Himself, Rip |
 | Fighting | He Fights, Thinks For Himself, His Guns, Every Toy | On, On, You Give Him, Off |
-| Together | He Revives You, Real Duel Damage, Can Turn On You | On |
-| Look | His Laser, Helmet Lamp, Lamp Light | On, In The Dark, Automatic |
+| Together | He Revives You, Can Turn On You | On |
+| Look | His Laser, Helmet Lamp, His Camera | On, In The Dark, On |
 | | Guns And Levels | opens his screen |
 | | Help | opens how to use him |
 
-**Test and Debug** holds everything else, 79 rows: a switch for each toy and move, and his numbers. Among them: how near he follows, his fighting range, reaction time and
+**Test and Debug** holds everything else, 90 rows and more: a switch for each toy and move, and his numbers. Among them: how near he follows, his fighting range, reaction time and
 gun damage, his share of the kills, stimpacks and grenades a map, the seconds between his throws, the clock when he is DOWN, his aim at you, the head start in a hunt,
 and the lamp's brightness, reach, width, size and place on his helmet. Each number starts where it was before it had a row.
 
@@ -256,13 +278,13 @@ The work order is `notes/WORK_ORDER.md`; every launch and its result is in `note
 
 | Area | In the download, run on the rig | Not started |
 |---|---|---|
-| Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, three guns at a time, levelling in Gun Bonsai VR, his own level, his screen, the health bar | Resetting his upgrades; ammo shown on his gun |
-| Fighter | Fight movement, reaction time, tandems, butt, fist and boot, round and side kicks, runs of blows, slow-motion dive, 1 v 1, Hunt Me, Against Me, breaking up and making up | Personalities |
-| Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN, where he stands, covering a reload, the retreat, his helmet lamp | Barks (they need series sounds) |
-| Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump | Break room routines and its games; a salute, sitting |
-| Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy | A headlock of his own |
+| Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, three guns at a time, levelling in Gun Bonsai VR, his own level, his screen, the health bar, his rounds on his gun, a gun held out to him | Resetting his upgrades |
+| Fighter | Fight movement, reaction time, tandems, butt, fist and boot, round and side kicks, runs of blows, slow-motion dive, 1 v 1, Hunt Me, Against Me, breaking up and making up, five characters, learning, highs and lows, a squad of up to three |  |
+| Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN, where he stands, covering a reload, the retreat, his helmet lamp, his camera on your wrist, a door not opened and a secret's wall | Barks (they need series sounds) |
+| Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump, the high five, the salute, sitting, his life in the lounge, sitting a map out | The break room's games |
+| Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy, a headlock of his own |  |
 | Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel, Use This |  |
-| Moves | Captured throw, punch, kick, two cuts, whip crack, wave, flex, offer, uppercut, shove | A high five |
+| Moves | Captured throw, punch, kick, two cuts, whip crack, wave, flex, offer, uppercut, shove, high five, sitting, lying, a yawn, a drink, two dances and more |  |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -398,23 +420,19 @@ These were changed for him, each by the owner's word:
 
 | What | Where it stands |
 |---|---|
-| The Arcade's minigames, his break room routines, the gun bench with his guns | Waiting until RSQ Arcade Systems is ready for him |
-| Resetting his upgrades; ammo shown on his gun | Not written |
+| The Arcade's games, the gun bench with his guns | They need RSQ Arcade Systems changed |
+| Resetting his upgrades | Needs RSQ Gun Bonsai VR changed |
 | Beam and the five melee upgrades on his guns | Each expects a player |
-| An RSQ FX Lab effect on him at a level-up | Not written |
-| A high five, a salute, sitting | The motion capture has no clip for a salute; its sits are onto stools |
-| A headlock of his own | Last on the list; RSQ Melee's headlock is a player's hand |
-| His helmet camera on your wrist | Not written |
-| Barks, a squad, a director, multiplayer | Never started. He does not lead: he follows and takes orders |
+| An RSQ FX Lab effect on him at a level-up | Needs RSQ FX Lab changed |
+| Him talking, multiplayer | Never started. Talking needs sounds |
 | Distance Grab | Nothing for him: its grab is a player's palm |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 <a name="planned"></a><img src="../design/readme_art/heads/companion/planned.gif" alt="Planned" height="44">
 
-- **The break room:** his routines there and how he plays each game (`notes/ARCADE_GAMES.md`), pool included.
+- **The break room:** he plays its games (`notes/ARCADE_GAMES.md`), pool included.
 - **Any weapon pack** that carries his table, as they come.
-- **Later:** personalities, barks, a squad, a director.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
