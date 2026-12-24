@@ -291,6 +291,7 @@ extend class RSQCO_Marine
 		double c = BnClaimOf(mo);
 		double s = BnFirst(mo);
 		if (YouOwe(mo)) return 1000.0;                                          // (you are both DOWN and this is what must die: rescue.zs)
+		s += SgRests(mo);                                                       // (he has just called it and his laser rests on it: signals.zs)
 		s += TandemFirst(mo) > 0 ? 200.0 : 0.0;                                 // what you threw up: he finishes it (the owner)
 		bool about = (fromYou < 192.0 && mo.target == leader) || (mo.target == leader && mo.MissileState != null && mo.InStateSequence(mo.CurState, mo.MissileState));
 		if (about) s += 25.0;
@@ -321,6 +322,7 @@ extend class RSQCO_Marine
 	// Are you reloading? Any weapon with a Reload state that is in it. (signals.zs knows more kinds)
 	bool YouReload()
 	{
+		if (SgLoading()) return true;                                           // by hand: signals.zs SgReloads
 		if (leader == null || leader.player == null || leader.player.ReadyWeapon == null) return false;
 		let w = leader.player.ReadyWeapon;
 		let ps = leader.player.FindPSprite(PSP_WEAPON);
@@ -362,7 +364,7 @@ extend class RSQCO_Marine
 		if (what == BNA_POINT) return who == null || leader.CheckSight(who);    // never at what you could not then see
 		if (what == BNA_NADE) return who == null || BnClaimOf(who) < 0.6 || BnBand() >= 2;
 		if (what == BNA_AWAY) return !BnCover() && BnBand() < 3;
-		if (what == BNA_IDLE) return bnWho.Size() == 0 && bnDanger < 10.0;
+		if (what == BNA_IDLE) return bnWho.Size() == 0 && bnDanger < 10.0 && !YouReload();      // (his look at his gun is a reload to see: not while you are in one)
 		return true;
 	}
 	void BnDid(int what) { if (what == BNA_GIFT) bnKindNext = level.maptime + BN_KIND; }

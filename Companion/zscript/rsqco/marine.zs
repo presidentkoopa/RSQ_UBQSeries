@@ -351,6 +351,7 @@ class RSQCO_Marine : Actor
 		MarkOwed();             // (owedmark.zs)
 		TrustTick();            // (trust.zs)
 		BnTick();               // (brain.zs)
+		SgTick();               // (signals.zs)
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
 		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
 		if (!bDestroyed && !isFrozen() && !HookKickTick() && !HookTick()) { Think(); Heft(); Launch(); }
@@ -472,11 +473,11 @@ class RSQCO_Marine : Actor
 		body.reach = (isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
 		body.helper = heOn;
 		body.gun = Gun();
-		body.aiming = foe != null;
+		body.aiming = foe != null && !SgGunDown();              // (signals.zs)
 		body.aimYaw = aimYaw;
 		body.aimPitch = aimPitch;
 		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
-		body.Pose(self, wantYaw, foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook, wantGesture);
+		body.Pose(self, wantYaw, SgLook(foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook), SgDoing(wantGesture));      // (his head goes first: signals.zs)
 		ShieldTick();           // his shield, with RSQ ShieldSaw loaded (shield.zs): after the pose, so it sits on this tic's hand
 		BladePose();                                            // the saber in his left hand, or put out (blade.zs)
 		WhipPose();                                             // the chain in his left hand, link by link, and the crack (whip.zs)
@@ -958,6 +959,7 @@ class RSQCO_Marine : Actor
 		int now = level.maptime;
 		Vector3 you = leader.pos + (0, 0, leader.height * 0.9);
 		if (ackTics > 0) return you;                              // he was just spoken to: he looks at who spoke
+		if (BrainOn()) return SgAbout(you);                       // (signals.zs)
 		if (now >= lookUntil)
 		{
 			bool relaxed = now - lastFoeTic > 120 * 35;
@@ -1327,6 +1329,7 @@ class RSQCO_Marine : Actor
 	transient CVar cvLaser;
 	void Laser()
 	{
+		if (SgBeam()) return;                                   // (on the floor of the way out: signals.zs)
 		if (body == null || !body.armed || body.gun == null || body.gunUp < 0.85 || foe == null || isDown) return;
 		if (cvLaser == null) cvLaser = CVar.FindCVar("rsqco_laser");
 		if (cvLaser != null && !cvLaser.GetBool()) return;
@@ -1574,6 +1577,7 @@ class RSQCO_Marine : Actor
 		if (dashTic == level.maptime) { lastPos = pos; return; }      // (seen on the rig: the tic it began, the code below stopped him dead)
 		if (GetClear()) { Fight(); lastPos = pos; return; }           // a live grenade of yours beside him (the series)
 		Fight();
+		if (SgRetreatMove(true)) { lastPos = pos; return; }           // he calls a retreat, or runs past you in one (signals.zs)
 		// HIS ARM'S MOVES, one at a time (each starts only when no other is playing). The order is who asks first:
 		// (none of them while you are DOWN: he is on his way to you, rescue.zs; nor in a duel, duel.zs)
 		if (!heDown && !duelOn)
@@ -1629,6 +1633,7 @@ class RSQCO_Marine : Actor
 		}
 
 		if (HallTick()) { lastPos = pos; return; }                    // the training hall: he stands aside (hall.zs)
+		if (SgRetreatMove(false)) { lastPos = pos; return; }          // a retreat: he covers you (signals.zs)
 
 		double gap = Distance2D(leader);
 		double dz = leader.pos.z - pos.z;

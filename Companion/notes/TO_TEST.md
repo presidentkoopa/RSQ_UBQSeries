@@ -1,3 +1,16 @@
+# OWED: WHAT YOU SEE OF HIS THINKING, branch `companion-brain-signals` (2026-12-24, `signals.zs`). NOT COMPILED, NOT RUN. WAITS FOR HIS WORD
+
+With `rsqco_debug 1` the log says SIGNAL, RETREAT and CALLS. He Thinks For Himself must be on; off, none of this may show.
+1. HEAD: a monster wakes at his side while he shoots another: his head goes to it and back, his gun stays. His first shot is no later than before.
+2. LOOKS: stand 100 units off and look at him: he looks back at once, 2 to 3 s, then away for 3 s and more. At 40 units he does not. In a fight: a glance every 4 to 8 s.
+3. AFTER A HARD FIGHT (danger over 50): one look, head to feet; under 50 health a stimpack comes, if one was not given in the last 30 s.
+4. RELOAD BY HAND with Vanilla Doom VR, every gun: magazine out, shells, the super shotgun open. The BRAIN line must say cover 1 while it goes on (danger over 25), and not while you only shoot, pump or change guns.
+5. THE RETREAT: walk 500 units and more from the start, then a hard crowd with your health under 40. Go back; stop and shoot; go on. Once without going: he must stay. Once with a door on the way.
+6. A BOSS with nothing else alive: the flex, his gun away for it; with others alive: a nod.
+7. A CALL from behind: his laser on it about a second, then the shot.
+LEAST SURE OF: whether the arm sweep reads as "this way" (it is a throw's wind-up, held behind him); his laser leaving the muzzle toward the floor while the gun hangs low;
+whether he gets past you in a narrow corridor without filling your view; whether a trail that winds gives a sensible corner; whether his head going to every new monster looks nervous in a big room (SG_SEE_EVERY).
+
 # THE SABER DUEL, THE NEW MOVES AND THE HALL READ AGAINST THE ENGINE, 2026-12-24 (branch `companion-check-3-read`). NOTHING LAUNCHED, NOTHING COMPILED
 
 Changed, still to be seen: his saber goes out when a duel ends, also when you beat him; in a duel of sabers he never fires or strikes with the gun he put away;

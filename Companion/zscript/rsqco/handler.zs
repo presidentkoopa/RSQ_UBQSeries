@@ -181,6 +181,9 @@ class RSQCO_Handler : EventHandler
 		shots.Push(e.Thing);
 	}
 
+	// something loud, and a boss's end (signals.zs)
+	override void WorldThingDied(WorldEvent e) { if (marine != null) marine.SgDied(e.Thing); }
+
 	// what the player hurts is his: the marine goes for it first and never takes the kill (marine.zs Fight)
 	override void WorldThingDamaged(WorldEvent e)
 	{
