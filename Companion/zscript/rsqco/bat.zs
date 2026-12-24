@@ -47,7 +47,7 @@ extend class RSQCO_Marine
 
 	bool BatOn()
 	{
-		if (!BladeOn()) return false;
+		if (!BladeOn() || HallNoStop()) return false;
 		if (cvBat == null) cvBat = CVar.FindCVar("rsqco_bat");
 		return cvBat == null || cvBat.GetBool();
 	}
@@ -96,7 +96,7 @@ extend class RSQCO_Marine
 		mi.vel = d * sp;
 		mi.angle = atan2(d.y, d.x);
 		mi.pitch = -asin(clamp(d.z, -1.0, 1.0));
-		mi.target = leader;                                                               // yours, as a shot his shield turns
+		mi.target = TurnedBy();                                                           // yours, as a shot his shield turns
 		if (mi.bSeekerMissile) mi.tracer = shooter;
 		nBat++;
 		A_StartSound("ubqs/deflect", CHAN_AUTO, CHANF_OVERLAP);

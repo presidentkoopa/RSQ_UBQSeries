@@ -149,7 +149,7 @@ class RSQCO_Handler : EventHandler
 	}
 	override void WorldHitscanFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown;
+		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown && !marine.InHall();
 	}
 	override bool WorldRailgunPreFired(WorldEvent e)
 	{
@@ -158,7 +158,7 @@ class RSQCO_Handler : EventHandler
 	}
 	override void WorldRailgunFired(WorldEvent e)
 	{
-		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown;
+		if (marine != null && e.Thing != null && e.Thing == marine.leader) marine.bShootable = !marine.isDown && !marine.InHall();
 	}
 
 	// every missile as it is spawned, the newest 64: what the marine looks through for one that is coming at him (marine.zs Dodge)

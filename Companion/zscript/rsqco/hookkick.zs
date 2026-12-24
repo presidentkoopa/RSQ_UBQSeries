@@ -131,8 +131,7 @@ extend class RSQCO_Marine
 		if (away.Length() < 0.5) away = (-cos(angle), -sin(angle));
 		away = away.Unit();
 		Vector3 hitAt = HkkMid(v) + (away * v.radius, 0);
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = HKK_DAMAGE;
 		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);      // rule 3
 		int before = v.health;

@@ -252,8 +252,7 @@ extend class RSQCO_Marine
 	void SawHurt(Actor disc, Actor v, int dmg, int flags)
 	{
 		if (v == null || dmg <= 0) return;
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		v.DamageMobj(disc, by, dmg, 'Saw', flags);
 		if (v == null || v.health <= 0) nKills++;
 	}

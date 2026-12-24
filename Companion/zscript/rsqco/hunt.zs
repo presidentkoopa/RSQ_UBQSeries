@@ -60,7 +60,7 @@ extend class RSQCO_Marine
 
 	void HuntAsk(bool all)
 	{
-		if (broken) { refused = true; ackTics = 30; Say("HUNT he takes no orders"); return; }
+		if (broken || InHall()) { refused = true; ackTics = 30; Say("HUNT he takes no orders"); return; }
 		if (against) { against = false; if (duelOn) DuelOver("called off"); ackTics = 30; refused = false; Say("AGAINST over"); return; }
 		if (duelOn) { DuelOver("called off"); return; }
 		if (!HuntBegin())
@@ -166,7 +166,7 @@ extend class RSQCO_Marine
 			}
 			return false;
 		}
-		if (duelOn || !against) return false;
+		if (duelOn || !against || InHall()) return false;
 		// ---- between two rounds
 		if (heDown) { huNext = now + HU_REST; return false; }       // you are DOWN by his hand: he gets you up (rescue.zs)
 		if (youDown || leader.health <= 0 || huNext == 0) huNext = now + HU_REST;
