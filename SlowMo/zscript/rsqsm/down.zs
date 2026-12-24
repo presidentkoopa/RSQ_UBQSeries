@@ -829,12 +829,22 @@ class RSQSM_Down : EventHandler
 		Start(n, e.Damage, pre, from, src);
 	}
 
-	private void Start(int n, int dmg, int pre, String from, Actor src)
+	// A FRIEND PUTS HIM DOWN (RSQ Companion's 1 v 1; owner 2026-12-24): RSQSM_Service "down.friend", intArg the player,
+	// objectArg who did it. DOWN as ever, but no kill is owed (there is no monster), and it does not count toward the
+	// DOWNs that shorten the clock. Only "down.help" gets him up. 1 he is DOWN now, 0 no (the row off, already DOWN, dead).
+	int FriendDown(int n, Actor who)
+	{
+		if (n < 0 || n >= MAXPLAYERS || !who || downOn[n] || !Armed(n) || !held[n]) return 0;
+		Start(n, 0, players[n].mo.health, String.Format("%s, a friend", who.GetClassName()), who, true);
+		return 1;
+	}
+
+	private void Start(int n, int dmg, int pre, String from, Actor src, bool friend = false)
 	{
 		let pmo = players[n].mo;
 		let w = RSQSM_DownWatch(pmo.FindInventory("RSQSM_DownWatch"));
 		int downs = 1;
-		if (w) { w.downs++; downs = w.downs; }
+		if (w) { if (!friend) w.downs++; downs = max(1, w.downs); }
 		downOn[n] = true;
 		DownMusic(n, true);
 		downStart[n] = level.maptime;
@@ -849,7 +859,7 @@ class RSQSM_Down : EventHandler
 		// up to the whole clock) lifts it back into a better step before the kill.
 		clk[n] = ClockTics() * StartShare(downs);
 		pool[n] = 0;
-		owed[n] = 1;
+		owed[n] = friend ? 0 : 1;
 		beatNext[n] = level.maptime;
 		beatN[n] = 0;
 		lastKill[n] = 0; lastKillE[n] = 0;
@@ -869,6 +879,7 @@ class RSQSM_Down : EventHandler
 		RSQSM_Buzz.Start(pmo, 0, 0.8, 10);
 		RSQSM_Buzz.Start(pmo, 1, 0.8, 10);
 		Tell("down.start", n, "", pmo);
+		if (friend) return;                         // (FriendDown: no target)
 		// IN A MINIBOSS FIGHT (rule doc section 2, 2026-11-16): a remaining thrall, else the miniboss (RSQ Miniboss, by name)
 		let ft = FightTarget(pmo);
 		if (ft)

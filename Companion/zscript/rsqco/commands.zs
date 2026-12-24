@@ -192,3 +192,10 @@ class RSQCO_CmdFire : RSQCO_Command
 		return true;
 	}
 }
+
+// 1 v 1 (duel.zs). Taken again, it is called off.
+class RSQCO_CmdDuel : RSQCO_Command
+{
+	Default { Tag "Rip: 1 v 1"; Inventory.Icon "RQCIVS"; }
+	override bool Give(RSQCO_Marine him) { him.DuelAsk(); return true; }
+}

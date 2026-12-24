@@ -3286,6 +3286,8 @@ class RSQSM_Service : Service
 		// "down.help" intArg player: a friend is on him this tic (ask every tic): DEATH IN stands still and the bar fills at
 		// twice the speed it drains; full, he is up (down.zs HelpAsk). 1 he is DOWN, 0 he is not (RSQ Companion asks)
 		if (request ~== "down.help") { let dh = RSQSM_Down.Get(); return (dh && intArg >= 0 && intArg < MAXPLAYERS) ? dh.HelpAsk(intArg) : 0; }
+		// "down.friend" intArg player, objectArg who: a friend puts him DOWN, no kill owed (down.zs FriendDown). 1 he is DOWN now
+		if (request ~== "down.friend") { let df = RSQSM_Down.Get(); return df ? df.FriendDown(intArg, Actor(objectArg)) : 0; }
 		if (request ~== "down.bank") { let d = RSQSM_Down.Get(); return (d && d.Bank(intArg, stringArg, doubleArg)) ? 1 : 0; }
 		if (request.Left(4) ~== "down") return DownAsk(request, intArg, objectArg);
 		return -1;

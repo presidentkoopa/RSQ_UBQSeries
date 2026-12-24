@@ -27,7 +27,7 @@ extend class RSQCO_Marine
 	int nRescue;
 	transient CVar cvRevive;
 
-	private Service HeAsk()
+	Service HeAsk()
 	{
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_SLOWMO]) return null;
 		return hand.series.slowmo;
@@ -51,7 +51,7 @@ extend class RSQCO_Marine
 			heOn = false;
 			foe = null; hadFoe = false;
 			Say("RESCUE over: you are up, or it is lost");
-			if (staying && (post.xy - pos.xy).Length() > 24.0) { sent = true; sentTic = level.maptime; sentFrom = pos; }
+			BackToPost();           // (duel.zs)
 		}
 	}
 

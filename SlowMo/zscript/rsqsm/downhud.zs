@@ -557,9 +557,10 @@ class RSQSM_DownHud ui
 			int pct = int(round(RSQSM_Down.UpHealthShare(w ? max(1, w.downs) : 1) * 100));
 			String kw = left == 1 ? "KILL TO GET UP" : "KILLS TO GET UP";
 			String hn = String.Format("%d%%", pct);
-			double w0 = AChipW(true, String.Format("%d", left), kw, ECHIP_H), w1 = AChipW(true, hn, "HEALTH", ECHIP_H);
+			bool owes = d.owed[pn] > 0;      // (a friend put him down: no kill, no chip for it)
+			double w0 = owes ? AChipW(true, String.Format("%d", left), kw, ECHIP_H) : -16.0, w1 = AChipW(true, hn, "HEALTH", ECHIP_H);
 			double cx0 = MCX - (w0 + w1 + 16) * 0.5;
-			AChip("RSQSMID", -1, String.Format("%d", left), kw, 0xFF7A66, cx0 + w0 * 0.5, ECHIP_Y, ECHIP_H, APop(st - 10), label);
+			if (owes) AChip("RSQSMID", -1, String.Format("%d", left), kw, 0xFF7A66, cx0 + w0 * 0.5, ECHIP_Y, ECHIP_H, APop(st - 10), label);
 			AChip("RSQSMIH", -1, hn, "HEALTH", 0x8CF08C, cx0 + w0 + 16 + w1 * 0.5, ECHIP_Y, ECHIP_H, APop(st - 14), label);
 		}
 
