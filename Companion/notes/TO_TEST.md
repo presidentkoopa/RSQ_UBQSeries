@@ -2,6 +2,12 @@
 
 Clean: merge `companion-duel` to `main` (it holds `companion-name` and `companion-revive`) and build RSQ_Companion and RSQ_SlowMo.
 
+# ONE LAUNCH, 2026-12-24 09:22 (his word: "yes"). USED
+
+room27: THE ENGINE CRASHED on the tic he set off to you: `bool HelpFront(out Vector3 spot)`. An `out Vector3` compiles and crashes this engine; RSQ Gore, RSQ
+ShieldSaw and both weapon sets say so in their sources, and it was not looked up. Changed to two calls, and `tools/nameclash.py` now finds it and `room.sh` will not
+launch with one. So the two faults of room26 are STILL not checked.
+
 # TWO LAUNCHES, 2026-12-24 09:13 to 09:18 (his word: "yup"). BOTH USED
 
 1. room25: it compiles, no script error. RIP VAN TEAR is on his screen. The test's own script left the screen open, a menu stops the game: nothing else played.

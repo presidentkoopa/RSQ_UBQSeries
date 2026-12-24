@@ -9,6 +9,7 @@ D=/home/claude/rigdata; H=/home/claude/rsq_ubqseries; C=$H/Companion; P=$D/pk3; 
 REAL=${REAL:-/mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.pk3}
 [ "$REAL" = light ] && REAL=$P/vdvr_co_test.pk3
 [ -f "$REAL" ] || { echo "the weapon pack is not there: $REAL"; exit 1; }
+python3 $C/tools/nameclash.py > /dev/null; [ $? = 3 ] && { python3 $C/tools/nameclash.py | grep CRASHES; exit 1; }      # (what is known to crash the engine is never launched)
 mkdir -p $B; rm -f $B/*.pk3
 (cd $H && RSQ_OUT=$B python3 tools/build_all.py Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Companion >/dev/null 2>&1)
 for t in checktest checktest2 checktest3 testroom; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done

@@ -63,18 +63,18 @@ extend class RSQCO_Marine
 	}
 
 	// the place before you, if there is floor and room there for him
-	bool HelpFront(out Vector3 spot)
+	// (two calls, not one with an out Vector3: that compiles, and crashed the engine the first time it ran, launch room27)
+	Vector3 HelpFront()
 	{
 		Vector2 p = leader.pos.xy + (cos(leader.angle), sin(leader.angle)) * HE_FRONT;
-		spot = (p, leader.pos.z);
-		return Walkable(leader.pos, spot);
+		return (p, leader.pos.z);
 	}
 	// (Think) where he is making for: that place, once he sees you and is near; until then the goal as it was
 	Vector3 HelpSpot(Vector3 goal, double gap, bool sees)
 	{
-		Vector3 spot;
-		if (sees && gap < HE_BRAKE && abs(leader.pos.z - pos.z) < 48.0 && HelpFront(spot)) return spot;
-		return goal;
+		if (!sees || gap >= HE_BRAKE || abs(leader.pos.z - pos.z) >= 48.0) return goal;
+		Vector3 spot = HelpFront();
+		return Walkable(leader.pos, spot) ? spot : goal;
 	}
 
 	// true while he is on you: he kneels, and does nothing else
@@ -86,8 +86,9 @@ extend class RSQCO_Marine
 		// on his way he goes on to the place before you, if there is one; HE_LATE tics near you and he kneels where he is
 		if (near && !heOn)
 		{
-			Vector3 spot;
-			if (++heNear < HE_LATE && HelpFront(spot) && (spot.xy - pos.xy).Length() > 14.0) return false;
+			heNear++;
+			Vector3 spot = HelpFront();
+			if (heNear < HE_LATE && (spot.xy - pos.xy).Length() > 14.0 && Walkable(leader.pos, spot)) return false;
 		}
 		if (!near) heNear = 0;
 		if (!near)
