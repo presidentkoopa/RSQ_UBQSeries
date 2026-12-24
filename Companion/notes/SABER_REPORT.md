@@ -1,4 +1,4 @@
-# What the saber research found, checked against the code (2026-12-24 11:35)
+# What the saber research found, checked against the code (2026-12-24 11:30)
 
 The owner ran the research himself (his prompt: `SABER_BRIEF.md`); the whole report is in his chat with this lane. This page keeps what the build uses, where it
 came from, and WHERE IT WAS WRONG FOR US. Second half: what this lane read itself in Jedi Academy's source. Nothing here is built yet.
@@ -37,7 +37,7 @@ Bandai Namco: non-commercial and its two copies disagree: left alone.
 | Cuts | `bg_saber.c` 158 to 171 | seven: every corner and side to its opposite, and straight down. None straight up |
 | Parries | `bg_public.h` 1458 on | five: top, upper right, upper left, lower right, lower left |
 | A cut stopped | `bg_saber.c` 293 on | bounces back from the corner it was stopped at, then goes on from there with another cut |
-| He strikes when | `NPC_AI_Jedi.c` 4384 | the gap is under 64 units. Under -16 he backs off |
+| He strikes when | `NPC_AI_Jedi.c` 4370 | the gap is under 64 units. Under -16 he backs off |
 | HIS MOOD | 868 to 903, 4012 to 4222 | one number, 1 to 7 for a friend. UNDER 4 HE BACKS OFF, OVER 5 HE COMES IN, between he waits. Up 1 every 2 to 5 s while you have a saber out, up 2 if yours is off. Down 1 (one time in two) when he has hit you or parried you; down 1 (one in three) when blocked; down 2 when his blade is knocked away; up 1 when he knocks yours away. That is the ebb and flow of those fights |
 | After a parry | 4349 on | only the good ones strike straight out of it, with their fastest cut |
 | A blow coming | 3325 on | he tries to answer 90 times in 100; if you only walk at him, 30 |
