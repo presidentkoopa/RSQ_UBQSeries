@@ -211,6 +211,7 @@ class TFLV_Upgrade_FireDot : TFLV_Upgrade_Dot {
   void SpreadFlames() {
     let aux = TFLV_Upgrade_Conflagration_Aux(Spawn("TFLV_Upgrade_Conflagration_Aux", owner.pos));
     aux.target = self.target;
+    TFLV_PerPlayerStats.RsqFriendMade(self.target, aux, self);   // RSQ: a friend's gun set it off: it pays that gun
     aux.spread = self.spread;
     aux.stacks = self.stacks;
     aux.terror = self.terror;
@@ -250,6 +251,7 @@ class TFLV_Upgrade_Conflagration_Aux : Actor {
 
   void SpreadTo(Actor target) {
     let fdot = TFLV_Upgrade_FireDot(TFLV_Upgrade_Dot.GiveStacks(self.target, target, "TFLV_Upgrade_FireDot", 0, 1));
+    TFLV_PerPlayerStats.RsqFriendBurn(self.target, self, fdot, 1);   // RSQ: a friend's gun
     if (fdot.stacks < self.stacks) {
       fdot.AddStacks(1, spread);
 //      DEBUG("Transfer: %s with softcap %d -> %.1f stacks", TAG(target), spread, fdot.stacks);

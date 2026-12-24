@@ -1,3 +1,31 @@
+# THE TEN LAUNCHES OF 2026-12-24, 07:14 to 08:00 (his word: "lets go, up to 10 runs again. once we have what we need confiromed we pickup.")
+
+ALL TEN ARE USED. Seven ran clean, three stopped at start-up on a script error of this lane's (2: the test's own; 6: the
+Gadgets change; 10: the empty-hand rule). Logs `room7` to `room16`. THIS TIME THE FRAMES WERE LOOKED AT, a sheet a scene (launch 1: all but scenes 21 to 24 and 56; launch 8: the nine that had changed) (`sheets.py`).
+
+| # | What | Result |
+|---|---|---|
+| 1 | Full run, the room lit | Clean by the log. THE PICTURES showed four faults the log had passed (below) |
+| 2 | short | Stopped: a typo in the test |
+| 3 | short | The four fixes seen working |
+| 4 | Full run | Clean, the fixes in |
+| 5 | short | Six new items: four work, two were the test's own setting |
+| 6 | short | Stopped: `friend.set` in RSQ Gadgets did not compile (launch 5 had loaded main's Gadgets) |
+| 7 | short | Decoy seen; his bar goes when he is whole; the mine and the shoulder did not work |
+| 8 | FULL RUN, everything | CLEAN. 33 of 33 judged scenes pass, the change of map too |
+| 9 | short | The shoulder with RSQ Saber's empty hand: works. With Vanilla Doom VR's own empty hand: NOT |
+| 10 | short | Stopped: the fix for that used a function ZScript has not got |
+
+FAULTS FOUND AND FIXED, each seen fixed: HE Shots blew up at HIS feet; what his upgrades set off paid the PLAYER's gun; a level
+of his flashed the player's whole view white; his health bar was made and never seen (then: never went away). The mine only
+came when he backed off, which with a pistol he never does.
+**FOUND, FIXED, NOT YET RUN: THE LEFT HAND'S SIGNS (stay, come, go) DID NOTHING with the real Vanilla Doom VR.** Its empty hand is
+a weapon called `VDVR_FreeHand` and hands.zs did not know it. On `main` this fault is still there. Same for his shoulder.
+NOT SHOWN: the two-fist pose sign (headset), anything heard, anything felt, chain lightning / acid spray / conflagration / putrefaction paying his gun.
+
+**ONE LAUNCH IS OWED** before `companion-check-2` goes to `main`: `room.sh <name>` (the full run). It compiles the last fix and
+today's main (another lane's Gun Bonsai fixes, merged 08:00), and starts with the left hand's sign and his shoulder.
+
 # READY TO RUN: `companion-check-2` (merged 19:25; NOT COMPILED, NOT RUN; waits for his word)
 
 The nine branches of the table below are merged into ONE branch, `companion-check-2`, so the check is ONE launch.
