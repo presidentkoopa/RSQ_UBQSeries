@@ -43,7 +43,7 @@ extend class RSQCO_Marine
 	const HKK_FAR = 600.0;          // (the claw reaches 780)
 	const HKK_YOU = 400.0;          // the monster is no further than this from you
 	const HKK_STEP = 96.0;          // ...and no more than this above or below him
-	const HKK_EVERY = 350;          // tics: 10 s
+	// HKK_EVERY (a setting now: tune.zs) was 350;          // tics: 10 s
 	const HKK_HEALTH = 50;
 	const HKK_DAMAGE = 30;          // RSQ Grapple's KICK_DAMAGE
 	const HKK_STAGGER = 15;         // its KICK_STAGGER

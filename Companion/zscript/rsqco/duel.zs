@@ -45,9 +45,9 @@ class RSQCO_DuelGuard : Inventory
 
 extend class RSQCO_Marine
 {
-	const DU_READY = 105;           // 3 s
+	// DU_READY (a setting now: tune.zs) was 105;           // 3 s
 	const DU_APART = 256.0;
-	const DU_ERR = 5.0;
+	// DU_ERR (a setting now: tune.zs) was 5.0;
 	const DU_ERR_FOR = 12;
 	const DU_PRETEND = 100;
 	bool duelOn;

@@ -117,7 +117,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 
 **He thinks for himself.** He weighs how bad the fight is and which monsters are yours. In an easy fight he leaves you the kills; in a hard one he
 holds nothing back. He stands beside you, out of your line of fire and off the middle of your view, and moves over when your gun comes round to him. While
-you reload he comes close and covers you. At a door he goes in after you and takes the half of the room you do not. The switch is He Thinks For Himself.
+you reload he comes close and covers you. At a door he goes in after you and takes the half of the room you do not. The switch is Thinks For Himself.
 
 **You can read him.** His head turns to what he notices before his gun does. After a hard fight he looks you over. When a boss that was yours falls he turns to you.
 When a fight is being lost he may call a retreat: two knocks, a hand up, his laser on the way out. Go, and he covers you; stay, and he stays with you.
@@ -211,27 +211,21 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 
 Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the menu.
 
-| Row | Default |
-|---|---|
-| Companion, Body, Outfit | On, The Other One, His Own |
-| He Fights, His Kills Are Yours, His Guns | On, On, Yours |
-| He Thinks For Himself, He Calls A Retreat | On |
-| His Helmet Lamp, Lamp Light, Lamp Beam, Lamp Color | In The Dark, Automatic, On, Warm White |
-| He Revives You, 1 v 1: Real Damage | On |
-| Saber Skill, Blades Can Lock | Normal, On |
-| His Kicks And Punch Runs, He Blocks Claws | On |
-| All His Toys | Off: his uppercut, whip and gadgets stay away |
-| His Laser, He Calls Targets, He Shares, Tandems, Between Fights, His Dive Slows Time | On |
-| His Hook, His Hook Kick, His Grenades, His Shield, His Shield Bash, His Saw Throw | On |
-| His Fists, His Uppercut, His Blade, His Blade Bats Shots, His Whip, His Gadgets | On |
-| Captured Moves, His Weight, His Footsteps | On |
-| Hand Orders, Hand On His Shoulder, Command Items, Fist Bump, Trust, Controller Pulse | On |
-| His Attachments, His Health Bar, His Guns Level, His Level Over Him | On |
-| Show His Guns And Levels | opens his screen |
-| His Levels Count For You | Off |
-| Test and Debug > Console Log | Off |
+**The front page**
 
-**His Kills Are Yours.** On: his hits count as yours for score and gold, and monsters he hurts come for you. Off: they
+| Section | Rows | Default |
+|---|---|---|
+| | Companion, Body, Outfit | On, The Other One, His Own |
+| Fighting | He Fights, Thinks For Himself, His Guns, Every Toy | On, On, You Give Him, Off |
+| Together | He Revives You, Real Duel Damage, Can Turn On You | On |
+| Look | His Laser, Helmet Lamp, Lamp Light | On, In The Dark, Automatic |
+| | Guns And Levels | opens his screen |
+
+**Test and Debug** holds everything else, 79 rows: a switch for each toy and move, and his numbers. Among them: how near he follows, his fighting range, reaction time and
+gun damage, his share of the kills, stimpacks and grenades a map, the seconds between his throws, the clock when he is DOWN, his aim at you, the head start in a hunt,
+and the lamp's brightness, reach, width, size and place on his helmet. Each number starts where it was before it had a row.
+
+**Kills Are Yours.** On: his hits count as yours for score and gold, and monsters he hurts come for you. Off: they
 are his, and monsters turn on him.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -369,7 +363,7 @@ Six were changed for him, each by the owner's word:
 
 **Never tested:**
 
-- He Thinks For Himself and all that comes with it, the retreat, and his helmet lamp.
+- Thinks For Himself and all that comes with it, the retreat, and his helmet lamp.
 - Playing on a flat screen: every launch so far was the headset's side of the engine. The hand signs, the fist bump and the hand on his shoulder need a headset.
 - The duel of sabers, Hunt Me, Against Me, breaking up, the three guns, the new kicks and claw blocks, and how he behaves in RSQ Controls' training hall.
 - Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.

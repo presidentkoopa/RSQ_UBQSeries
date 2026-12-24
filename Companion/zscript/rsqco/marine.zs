@@ -85,8 +85,8 @@ class RSQCO_Marine : Actor
 	double maxGap, gapSum; int gapN, gapFar;
 
 	const REACH = 24.0;         // this near a crumb is at it
-	const HOLD_IN = 80.0;       // stop this far from him
-	const HOLD_OUT = 128.0;     // and start again past this
+	// HOLD_IN (a setting now: tune.zs) was 80.0;       // stop this far from him
+	// HOLD_OUT (a setting now: tune.zs) was 128.0;     // and start again past this
 	const SPACE = 40.0;         // nearer than this is in his face
 	const NEAR_SLOW = 75.0;     // inside this of the player he moves no faster than a walk
 	const DIRECT = 320.0;       // a straight walk is tried inside this
@@ -235,8 +235,8 @@ class RSQCO_Marine : Actor
 	// While he is down nothing can hurt him and monsters lose interest (he is not SHOOTABLE). RSQ SlowMo is not touched
 	// and not needed: this is his own clock, in game time.
 
-	const DOWN_FOR = 700;       // tics to save him: 20 s
-	const DOWN_LESS = 210;      // less each time he goes down on the map, to a floor of DOWN_MIN
+	// DOWN_FOR (a setting now: tune.zs) was 700;       // tics to save him: 20 s
+	// DOWN_LESS (a setting now: tune.zs) was 210;      // less each time he goes down on the map, to a floor of DOWN_MIN
 	const DOWN_MIN = 280;
 	const LATE_FOR = 700;       // nobody came: this long again before he is up by himself
 	const HEALTH_FULL = 100;
@@ -345,6 +345,7 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
+		TuneTick();             // his numbers as the menu has them (tune.zs)
 		FitTick();              // what is on his gun's mounts: attach.zs
 		Laser();                // (first: it draws from where his muzzle was put last tic)
 		MarkThat();
@@ -469,6 +470,7 @@ class RSQCO_Marine : Actor
 		if (cvSteps == null) cvSteps = CVar.FindCVar("rsqco_steps");
 		body.heavy = cvWeight == null || cvWeight.GetBool();
 		body.steps = cvSteps == null || cvSteps.GetBool();
+		body.stepLoud = TN_STEPS;                               // (tune.zs)
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0;
 		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn && !HallNoGuns();      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
@@ -865,8 +867,8 @@ class RSQCO_Marine : Actor
 	// WHOSE KILL: with "His Kills Are Yours" on (the default) you are the source of every hit, so score, gold and the monster's
 	// anger all go to you, as with the series' sentry. Off: they are his, and monsters turn on him.
 
-	const SIGHT = 1024.0;       // he fights inside this
-	const REACT = 9;            // tics from seeing a monster, when he was at ease, to his first shot at it
+	// SIGHT (a setting now: tune.zs) was 1024.0;       // he fights inside this
+	// REACT (a setting now: tune.zs) was 9;            // tics from seeing a monster, when he was at ease, to his first shot at it
 	const REACT_CALM = 70;      // at ease: nothing to shoot for this long (Quake 3: 2 s)
 	const VIEW_PART = 0.35;     // of what is left to turn, a tic
 	const VIEW_MAX = 10.0;      // degrees a tic
@@ -1196,13 +1198,13 @@ class RSQCO_Marine : Actor
 					Actor v = tr.HitActor;
 					if (v == leader && DuelLive())
 					{
-						int hurt = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) + 0.5);
+						int hurt = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) * TN_HURT + 0.5);
 						if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(hurt, 1));
 						if (hurt > 0) { v.DamageMobj(self, self, hurt, 'Hitscan', 0, a); hits++; total += hurt; }
 						continue;
 					}
 					if (v == leader || v.player != null || v.bFriendly || !v.bShootable || HallSpares(v)) continue;      // rule 2: never him, never a friend
-					int dmg = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) + 0.5);
+					int dmg = int(step * random[RSQCO_Shot](max(1, g.dmgLo / step), max(1, g.dmgHi / step)) * FitBy(fitHurt) * TN_HURT + 0.5);
 					if (!leader.CheckSight(v) && v.target != leader) { dmg = 0; nBlank++; }             // rule 4
 					else if (v != thatFoe && Spares(v) && dmg >= v.health && TandemFirst(v) <= 0 && !LastStand(v)) dmg = max(v.health - 1, 0); // rule 3 (but not the one you gave him, nor one you threw up for him: tandem.zs)
 					if (!v.bNoBlood) v.SpawnBlood(tr.HitLocation, a, max(dmg, 1));

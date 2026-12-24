@@ -54,16 +54,16 @@ class RSQCO_CmdFrag : RSQCO_Command
 
 extend class RSQCO_Marine
 {
-	const NADE_START = 2;
-	const NADE_MOST = 4;
+	// NADE_START (a setting now: tune.zs) was 2;
+	// NADE_MOST (a setting now: tune.zs) was 4;
 	const NADE_SAFE_YOU = 320.0;    // from you, where it lands: its blast reaches 255
 	const NADE_SAFE_HIM = 290.0;    // from him
 	const NADE_FAR = 720.0;         // he does not throw further
 	const NADE_SPEED = 16.0;        // units a tic along the floor
 	const NADE_GRAV = 0.35;
-	const NADE_CROWD = 3;           // this many monsters...
+	// NADE_CROWD (a setting now: tune.zs) was 3;           // this many monsters...
 	const NADE_CROWD_R = 160.0;     // ...within this of the one he fights
-	const NADE_EVERY = 700;         // tics between two he throws unasked: twenty seconds
+	// NADE_EVERY (a setting now: tune.zs) was 700;         // tics between two he throws unasked: twenty seconds
 	const NADE_WIND = 12;           // tics from deciding to letting go, when there is no filmed throw to time it by
 	const NADE_RATE = 1.5;          // the filmed throw is played this many times as fast
 	const NADE_LETGO = 31.0;        // the clip's tic on which the hand lets go

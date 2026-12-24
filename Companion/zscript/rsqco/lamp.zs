@@ -144,17 +144,17 @@ extend class RSQCO_Marine
 {
 	// where it sits, in the head model's own units from the neck (measured in head.md3 of both bodies: over the ear the
 	// helmet is 4.4 to 4.6 wide each side, the brow 7 ahead): on the left, above the ear, the lens behind the brow's line
-	const LP_X = 2.4;
-	const LP_Y = 4.9;
-	const LP_Z = 6.8;
-	const LP_CM = 12.0;             // the lamp's length: RSQ FnF's "12.0 cm long"
+	// LP_X (a setting now: tune.zs) was 2.4;
+	// LP_Y (a setting now: tune.zs) was 4.9;
+	// LP_Z (a setting now: tune.zs) was 6.8;
+	// LP_CM (a setting now: tune.zs) was 12.0;             // the lamp's length: RSQ FnF's "12.0 cm long"
 	const LP_MODEL = 19.5;          // ...and of torch.md3 in its own units
-	const LP_INNER = 6.0;           // Beam Size Narrow
-	const LP_OUTER = 14.0;
-	const LP_REACH = 768.0;
-	const LP_CONE = 128.0;          // 4 metres
-	const LP_DARK = 112;            // a room's light, 0 to 255
-	const LP_BRIGHT = 136;
+	// LP_INNER (a setting now: tune.zs) was 6.0;           // Beam Size Narrow
+	// LP_OUTER (a setting now: tune.zs) was 14.0;
+	// LP_REACH (a setting now: tune.zs) was 768.0;
+	// LP_CONE (a setting now: tune.zs) was 128.0;          // 4 metres
+	// LP_DARK (a setting now: tune.zs) was 112;            // a room's light, 0 to 255
+	// LP_BRIGHT (a setting now: tune.zs) was 136;
 	const LP_FAR = 1536.0;
 	const LP_FIELD_ID = 6;
 	const LP_POOL_MIN = 64.0;       // these five: RSQ FnF torch.zs, POOL_
@@ -339,7 +339,7 @@ extend class RSQCO_Marine
 		}
 		bool inEyes = away < 256.0 && facing > 0.94;                         // you are within 20 degrees of its middle
 		lpDip += ((inEyes ? 1.0 : 0.0) - lpDip) * 0.2;
-		str *= 1.0 - 0.65 * lpDip;
+		str *= (1.0 - 0.65 * lpDip) * TN_LAMP;
 		Color col = LpColour(LpInt(cvLampCol, 0));
 
 		// ---- the glow at the lens: a small light from behind or the side, a glare when it points at you

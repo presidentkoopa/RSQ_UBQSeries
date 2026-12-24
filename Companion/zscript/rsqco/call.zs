@@ -10,7 +10,7 @@ extend class RSQCO_Marine
 {
 	const CALL_FAR = 900.0;         // it is this near to you
 	const CALL_OFF = 75.0;          // degrees off where you face
-	const CALL_EVERY = 210;         // tics between two calls
+	// CALL_EVERY (a setting now: tune.zs) was 210;         // tics between two calls
 	const CALL_AGAIN = 1050;        // tics before the same monster is called again
 	const CALL_HOLD = 105;          // tics the arrow stands
 

@@ -218,6 +218,7 @@ class RSQCO_Body play
 	//     infinite force").
 	bool heavy;                 // the marine's word (rsqco_weight)
 	bool steps;                 // and rsqco_steps: his boots are heard
+	double stepLoud;            // ...and how loudly (tune.zs)
 	double chestV;              // how fast his chest is turning
 	Vector2 lastVel;            // how he moved last tic: the change is how hard he is being pushed
 	double wY, wYv;             // how far his hips are pressed down, model units: a landing, each footfall
@@ -521,7 +522,7 @@ class RSQCO_Body play
 				double hit = clamp(-lastVz * 0.5, 0.4, 9.0);
 				wYv += hit;
 				wPv += hit * 0.6;
-				if (steps && hit > 1.5) m.A_StartSound("rsqco/land", CHAN_BODY, CHANF_OVERLAP, clamp(hit / 8.0, 0.3, 1.0), ATTN_NORM);
+				if (steps && hit > 1.5) m.A_StartSound("rsqco/land", CHAN_BODY, CHANF_OVERLAP, clamp(hit / 8.0, 0.3, 1.0) * stepLoud, ATTN_NORM);
 			}
 			[wY, wYv] = RSQCO_Spring.Toward(wY, wYv, 0, HL_SQUAT);
 			[wP, wPv] = RSQCO_Spring.Toward(wP, wPv, leanP, HL_LEAN);
@@ -688,7 +689,7 @@ class RSQCO_Body play
 				if ((mo[14] < 0.035 && foot0 >= 0.035) || (mo[19] < 0.035 && foot1 >= 0.035))
 				{
 					wYv += moRun ? 1.2 : 0.55;
-					if (steps) m.A_StartSound("rsqco/step", CHAN_BODY, CHANF_OVERLAP, moRun ? 0.5 : 0.28, ATTN_NORM, moRun ? 1.45 : 1.6);   // (RSQ Melee's thud, pitched up to a boot: this lane's two numbers, NOT HEARD)
+					if (steps) m.A_StartSound("rsqco/step", CHAN_BODY, CHANF_OVERLAP, (moRun ? 0.5 : 0.28) * stepLoud, ATTN_NORM, moRun ? 1.45 : 1.6);   // (RSQ Melee's thud, pitched up to a boot: this lane's two numbers, NOT HEARD)
 				}
 			}
 			foot0 = mo[14]; foot1 = mo[19];

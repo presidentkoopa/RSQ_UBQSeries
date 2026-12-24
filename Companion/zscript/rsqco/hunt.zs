@@ -37,8 +37,8 @@ extend class RSQCO_Marine
 	const HU_NEAR = 1000.0;         // back along your trail, at the least
 	const HU_LEAST = 500.0;         // ...or this, when there is no more of it
 	const HU_FAR = 5000.0;
-	const HU_HEAD = 350;            // 10 s
-	const HU_REST = 700;            // 20 s
+	// HU_HEAD (a setting now: tune.zs) was 350;            // 10 s
+	// HU_REST (a setting now: tune.zs) was 700;            // 20 s
 	const HU_KNOCK = 640.0;
 	const HU_AGAIN = 700;
 	const BR_BREAK = 10;

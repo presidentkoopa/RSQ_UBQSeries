@@ -24,9 +24,9 @@ extend class RSQCO_Marine
 	const SH_EVERY = 350;           // tics between two throws (10 s)
 	const SH_NEAR = 400.0;          // you are within this, and seen
 	const SH_BUSY = 160.0;          // a monster of his this near: he has other things to do
-	const SH_HURT = 35;             // your health under this
-	const SH_STIMS = 2;             // stimpacks he has a map
-	const SH_NADES = 2;             // grenades he gives you a map (this lane's number, as SH_STIMS)
+	// SH_HURT (a setting now: tune.zs) was 35;             // your health under this
+	// SH_STIMS (a setting now: tune.zs) was 2;             // stimpacks he has a map
+	// SH_NADES (a setting now: tune.zs) was 2;             // grenades he gives you a map (this lane's number, as SH_STIMS)
 	const SH_LOW = 2;               // pickups' worth of ammo at which you are low, and which he must have to give one
 	const SH_SPEED = 8.0;           // units a tic along the floor
 	const SH_RATE = 1.5;            // the filmed throw is played this many times as fast

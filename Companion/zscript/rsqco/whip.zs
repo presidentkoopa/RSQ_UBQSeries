@@ -51,7 +51,7 @@ extend class RSQCO_Marine
 	const WH_HEAVY = 1000;          // RSQ Whip's HEAVY_MASS
 	const WH_NEAR = 56.0;           // this lane's: nearer than this the whip is the wrong tool
 	const WH_FAR = 112.0;           // this lane's: farther than this it would not reach
-	const WH_EVERY = 105;           // this lane's: tics from one crack to the next starting
+	// WH_EVERY (a setting now: tune.zs) was 105;           // this lane's: tics from one crack to the next starting
 	const WH_RATE = 1.5;            // this lane's: the filmed move is played this many times as fast (as his throw is)
 	const WH_CRACK_AT = 25.0;       // the clip's tic on which the filmed hand was fastest (clips.txt: tic 25 of 52)
 	const WH_LONGEST = 40;          // tics: the whip is out no longer than this for one crack

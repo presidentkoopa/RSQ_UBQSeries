@@ -53,14 +53,14 @@ extend class RSQCO_Marine
 	const SG_BIG_FOR = 75;          // * tics the flex is kept
 
 	const SG_HARD = 53;             // falling apart for 1.5 s
-	const SG_WEAK = 40;             // health
+	// SG_WEAK (a setting now: tune.zs) was 40;             // health
 	const SG_DRY = 210;             // no kill for 6 s
 	const SG_BACK = 384.0;          // 15 metres back along your trail
 	const SG_BACK_MOST = 1200.0;    // * he looks no further back than this
 	const SG_APART = 256.0;         // * and that place is this far from you in a straight line, or the trail only winds
 	const SG_SAFE = 320.0;          // * no awake monster this near it
 	const SG_ONWAY = 96.0;          // * nor this near the way to it
-	const SG_EVERY = 1575;          // 45 s
+	// SG_EVERY (a setting now: tune.zs) was 1575;          // 45 s
 	const SG_CALL_FOR = 44;         // * tics the sign takes
 	const SG_HAND_AT = 8;           // his hand comes up (C4: 0.3 s)
 	const SG_SWEEP_AT = 16;         // * and sweeps

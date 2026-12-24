@@ -28,7 +28,7 @@ extend class RSQCO_Marine
 	const BN_SENSE = 9;             // tics between two looks round
 	const BN_MOST = 64;             // monsters he keeps in mind
 	const BN_FAR = 1024.0;
-	const BN_SHARE = 0.35;          // of the last BN_LAST kills
+	// BN_SHARE (a setting now: tune.zs) was 0.35;          // of the last BN_LAST kills
 	const BN_LAST = 20;
 	const BN_SHOWN = 700;           // tics: he may always have one you see, this long after the last
 	const BN_AVENGE = 105;

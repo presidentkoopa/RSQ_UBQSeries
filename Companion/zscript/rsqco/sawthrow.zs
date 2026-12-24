@@ -206,7 +206,7 @@ extend class RSQCO_Marine
 {
 	const SAW_NEAR = 160.0;         // nearer than this his gun, his blade or his fist has it
 	const SAW_FAR = 640.0;
-	const SAW_EVERY = 280;          // tics: 8 s
+	// SAW_EVERY (a setting now: tune.zs) was 280;          // tics: 8 s
 	const SAW_RATE = 1.5;           // as his grenade's throw (NADE_RATE)
 	const SAW_LETGO = 31.0;         // the clip's tic on which the hand lets go (NADE_LETGO)
 	const SAW_WIND = 12;            // tics from deciding to letting go, with no filmed throw to time it by
