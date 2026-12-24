@@ -586,8 +586,291 @@ Model RSQCT_Show37
 	Offset -1.554 1.677 -30.000
 	FrameIndex BAL1 A 0 0
 }
-// Avatar RSQTR_VH_SuperShotgun
+// Gadgets RSQGA_SentryGun
 Model RSQCT_Show38
+{
+	Path "models/rsqct/show"
+	Model 0 "m054.md3"
+	SurfaceSkin 0 0 "m055.png"
+	SurfaceSkin 0 1 "m055.png"
+	SurfaceSkin 0 2 "m055.png"
+	SurfaceSkin 0 3 "m055.png"
+	Scale 4.8345 4.8345 4.8345
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -23.191 -4.344 8.309
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Mine
+Model RSQCT_Show39
+{
+	Path "models/rsqct/show"
+	Model 0 "m056.md3"
+	SurfaceSkin 0 0 "m057.png"
+	SurfaceSkin 0 1 "m057.png"
+	SurfaceSkin 0 2 "m057.png"
+	SurfaceSkin 0 3 "m057.png"
+	SurfaceSkin 0 4 "m057.png"
+	SurfaceSkin 0 5 "m057.png"
+	Scale 5.5583 5.5583 5.5583
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -8.337 -34.479 13.896
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Teleporter
+Model RSQCT_Show40
+{
+	Path "models/rsqct/show"
+	Model 0 "m058.md3"
+	SurfaceSkin 0 0 "m059.png"
+	SurfaceSkin 0 1 "m059.png"
+	Scale 4.5204 4.5204 4.5204
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -21.684 -38.777 6.533
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Shield
+Model RSQCT_Show41
+{
+	Path "models/rsqct/show"
+	Model 0 "m060.md3"
+	SurfaceSkin 0 0 "m061.png"
+	SurfaceSkin 0 1 "m061.png"
+	Scale 5.9389 5.9389 5.9389
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -1.763 -16.054 -10.718
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Car
+Model RSQCT_Show42
+{
+	Path "models/rsqct/show"
+	Model 0 "m062.md3"
+	SurfaceSkin 0 0 "m063.png"
+	SurfaceSkin 0 1 "m063.png"
+	SurfaceSkin 0 2 "m063.png"
+	SurfaceSkin 0 3 "m063.png"
+	SurfaceSkin 0 4 "m063.png"
+	SurfaceSkin 0 5 "m063.png"
+	SurfaceSkin 0 6 "m063.png"
+	SurfaceSkin 0 7 "m063.png"
+	SurfaceSkin 0 8 "m063.png"
+	SurfaceSkin 0 9 "m063.png"
+	SurfaceSkin 0 10 "m063.png"
+	SurfaceSkin 0 11 "m063.png"
+	Scale 4.0000 4.0000 4.0000
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -4.000 -22.000 12.000
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_SentryHeavy
+Model RSQCT_Show43
+{
+	Path "models/rsqct/show"
+	Model 0 "m077.md3"
+	SurfaceSkin 0 0 "m064.png"
+	SurfaceSkin 0 1 "m064.png"
+	SurfaceSkin 0 2 "m064.png"
+	SurfaceSkin 0 3 "m064.png"
+	Scale 2.5098 2.5098 2.5098
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -6.824 -2.255 2.608
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_SentryLight
+Model RSQCT_Show44
+{
+	Path "models/rsqct/show"
+	Model 0 "m078.md3"
+	SurfaceSkin 0 0 "m065.png"
+	SurfaceSkin 0 1 "m065.png"
+	SurfaceSkin 0 2 "m065.png"
+	Scale 2.5498 2.5498 2.5498
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -5.179 -2.291 3.566
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_HeadShock
+Model RSQCT_Show45
+{
+	Path "models/rsqct/show"
+	Model 0 "m079.md3"
+	SurfaceSkin 0 0 "m066.png"
+	SurfaceSkin 0 1 "m067.png"
+	Scale 2.2727 2.2727 2.2727
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -2.273 -16.832 -6.818
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_MineArms
+Model RSQCT_Show46
+{
+	Path "models/rsqct/show"
+	Model 0 "m080.md3"
+	SurfaceSkin 0 0 "m068.png"
+	SurfaceSkin 0 1 "m068.png"
+	Scale 3.6739 3.6739 3.6739
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -5.511 -23.507 9.185
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_MineTrip
+Model RSQCT_Show47
+{
+	Path "models/rsqct/show"
+	Model 0 "m081.md3"
+	SurfaceSkin 0 0 "m069.png"
+	SurfaceSkin 0 1 "m069.png"
+	SurfaceSkin 0 2 "m069.png"
+	SurfaceSkin 0 3 "m069.png"
+	Scale 4.1667 4.1667 4.1667
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -6.706 -22.493 10.417
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_MineBall
+Model RSQCT_Show48
+{
+	Path "models/rsqct/show"
+	Model 0 "m082.md3"
+	SurfaceSkin 0 0 "m070.png"
+	SurfaceSkin 0 1 "m070.png"
+	SurfaceSkin 0 2 "m070.png"
+	Scale 4.8930 4.8930 4.8930
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -2.905 -17.087 20.528
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Burner
+Model RSQCT_Show49
+{
+	Path "models/rsqct/show"
+	Model 0 "m083.md3"
+	SurfaceSkin 0 0 "m071.png"
+	SurfaceSkin 0 1 "m071.png"
+	Scale 3.2922 3.2922 3.2922
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -15.818 -26.337 5.247
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Decoy
+Model RSQCT_Show50
+{
+	Path "models/rsqct/show"
+	Model 0 "m084.md3"
+	SurfaceSkin 0 0 "m072.png"
+	SurfaceSkin 0 1 "m072.png"
+	SurfaceSkin 0 2 "m072.png"
+	SurfaceSkin 0 3 "m072.png"
+	Scale 3.2686 3.2686 3.2686
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -14.709 -26.124 5.235
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Scanner
+Model RSQCT_Show51
+{
+	Path "models/rsqct/show"
+	Model 0 "m085.md3"
+	SurfaceSkin 0 0 "m073.png"
+	SurfaceSkin 0 1 "m073.png"
+	SurfaceSkin 0 2 "m073.png"
+	Scale 2.4710 2.4710 2.4710
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -5.463 -2.239 -4.807
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Emergency
+Model RSQCT_Show52
+{
+	Path "models/rsqct/show"
+	Model 0 "m086.md3"
+	SurfaceSkin 0 0 "m074.png"
+	SurfaceSkin 0 1 "m074.png"
+	SurfaceSkin 0 2 "m074.png"
+	Scale 5.0633 5.0633 5.0633
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -4.866 -30.380 19.581
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Swarmers
+Model RSQCT_Show53
+{
+	Path "models/rsqct/show"
+	Model 0 "m087.md3"
+	SurfaceSkin 0 0 "m075.png"
+	SurfaceSkin 0 1 "m075.png"
+	SurfaceSkin 0 2 "m075.png"
+	Scale 3.9506 3.9506 3.9506
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset -20.556 -10.679 5.556
+	FrameIndex BAL1 A 0 0
+}
+// Gadgets RSQGA_Beacon
+Model RSQCT_Show54
+{
+	Path "models/rsqct/show"
+	Model 0 "m088.md3"
+	SurfaceSkin 0 0 "m076.png"
+	SurfaceSkin 0 1 "m076.png"
+	SurfaceSkin 0 2 "m076.png"
+	Scale 2.2440 2.2440 2.2440
+	CORRECTPIXELSTRETCH
+	USEACTORPITCH
+	USEACTORROLL
+	DONTCULLBACKFACES
+	Offset 6.802 -4.488 12.342
+	FrameIndex BAL1 A 0 0
+}
+// Avatar RSQTR_VH_SuperShotgun
+Model RSQCT_Show55
 {
 	Path "models/rsqct/show"
 	Model 0 "m006.md3"
@@ -601,7 +884,7 @@ Model RSQCT_Show38
 	FrameIndex BAL1 A 0 0
 }
 // Avatar RSQAV_HandR
-Model RSQCT_Show39
+Model RSQCT_Show56
 {
 	Path "models/rsqct/show"
 	Model 0 "m000.md3"
@@ -615,7 +898,7 @@ Model RSQCT_Show39
 	FrameIndex BAL1 A 0 0
 }
 // QuestSaber UBQS_WorldSaber
-Model RSQCT_Show40
+Model RSQCT_Show57
 {
 	Path "models/rsqct/show"
 	Model 0 "m022.md3"
@@ -629,7 +912,7 @@ Model RSQCT_Show40
 	FrameIndex BAL1 A 0 0
 }
 // Grenade RSQGN_Thrown
-Model RSQCT_Show41
+Model RSQCT_Show58
 {
 	Path "models/rsqct/show"
 	Model 0 "m027.md3"
@@ -647,7 +930,7 @@ Model RSQCT_Show41
 	FrameIndex BAL1 A 0 0
 }
 // ShieldSaw SSQ_Disc
-Model RSQCT_Show42
+Model RSQCT_Show59
 {
 	Path "models/rsqct/show"
 	Model 0 "m019.md3"
@@ -664,12 +947,12 @@ Model RSQCT_Show42
 	FrameIndex BAL1 A 0 0
 }
 // ArcadeSystems RSQAS_PropArcade
-Model RSQCT_Show43
+Model RSQCT_Show60
 {
 	Path "models/rsqct/show"
-	Model 0 "m054.md3"
-	SurfaceSkin 0 0 "m055.jpg"
-	SurfaceSkin 0 1 "m056.png"
+	Model 0 "m089.md3"
+	SurfaceSkin 0 0 "m090.jpg"
+	SurfaceSkin 0 1 "m091.png"
 	Scale 1.7803 1.7803 1.7803
 	CORRECTPIXELSTRETCH
 	USEACTORPITCH
@@ -679,11 +962,11 @@ Model RSQCT_Show43
 	FrameIndex BAL1 A 0 0
 }
 // ArcadeSystems RSQAS_PropCrane
-Model RSQCT_Show44
+Model RSQCT_Show61
 {
 	Path "models/rsqct/show"
-	Model 0 "m057.md3"
-	Skin 0 "m058.jpg"
+	Model 0 "m092.md3"
+	Skin 0 "m093.jpg"
 	Scale 1.1997 1.1997 1.1997
 	CORRECTPIXELSTRETCH
 	USEACTORPITCH
@@ -693,7 +976,7 @@ Model RSQCT_Show44
 	FrameIndex BAL1 A 0 0
 }
 // ArcadeSystems RSQAS_PropJukebox
-Model RSQCT_Show45
+Model RSQCT_Show62
 {
 	Path "models/rsqct/show"
 	Model 0 "m046.md3"
@@ -707,11 +990,11 @@ Model RSQCT_Show45
 	FrameIndex BAL1 A 0 0
 }
 // ArcadeSystems RSQAS_PropCactus
-Model RSQCT_Show46
+Model RSQCT_Show63
 {
 	Path "models/rsqct/show"
-	Model 0 "m059.md3"
-	Skin 0 "m060.jpg"
+	Model 0 "m094.md3"
+	Skin 0 "m095.jpg"
 	Scale 1.0981 1.0981 1.0981
 	CORRECTPIXELSTRETCH
 	USEACTORPITCH
@@ -721,6 +1004,6 @@ Model RSQCT_Show46
 	FrameIndex BAL1 A 0 0
 }
 // the pieces of broken glass: RSQ Ballistics' own
-Model RSQCT_GlassBit0 { Path "models/rsqct/show" Model 0 "m061.md3" Skin 0 "m062.png" Scale 5 5 5 USEACTORPITCH USEACTORROLL DONTCULLBACKFACES FrameIndex BAL1 A 0 0 }
-Model RSQCT_GlassBit1 { Path "models/rsqct/show" Model 0 "m063.md3" Skin 0 "m062.png" Scale 5 5 5 USEACTORPITCH USEACTORROLL DONTCULLBACKFACES FrameIndex BAL1 A 0 0 }
-Model RSQCT_GlassBit2 { Path "models/rsqct/show" Model 0 "m064.md3" Skin 0 "m062.png" Scale 5 5 5 USEACTORPITCH USEACTORROLL DONTCULLBACKFACES FrameIndex BAL1 A 0 0 }
+Model RSQCT_GlassBit0 { Path "models/rsqct/show" Model 0 "m096.md3" Skin 0 "m097.png" Scale 5 5 5 USEACTORPITCH USEACTORROLL DONTCULLBACKFACES FrameIndex BAL1 A 0 0 }
+Model RSQCT_GlassBit1 { Path "models/rsqct/show" Model 0 "m098.md3" Skin 0 "m097.png" Scale 5 5 5 USEACTORPITCH USEACTORROLL DONTCULLBACKFACES FrameIndex BAL1 A 0 0 }
+Model RSQCT_GlassBit2 { Path "models/rsqct/show" Model 0 "m099.md3" Skin 0 "m097.png" Scale 5 5 5 USEACTORPITCH USEACTORROLL DONTCULLBACKFACES FrameIndex BAL1 A 0 0 }

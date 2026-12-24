@@ -674,6 +674,7 @@ class RSQCT_Classes : EventHandler
 			if (cur == R_DOWN) { DownEnd(mo); DownPlain(false); }
 			if (cur == R_BOSS) { SquadGone(); ThrallRestore(); NeverOff(); EdgeOff(mo); }
 			if (cur == R_REACH) DgDebugOff();
+			if (cur == R_GADGET) GdgEnd(mo);
 			if (cur == R_FIT) { let rg = Svc("RSQTR_RigService"); if (rg) rg.GetInt("ghost.home", "", -2, 0, mo); }
 			if (cur == R_HOLD) BoxRestore();
 			if (cur == R_REACH) ReachRestore();
@@ -740,6 +741,7 @@ class RSQCT_Classes : EventHandler
 		else if (cur == R_BODY) BodyTick(mo);
 		else if (cur == R_RIP) RipTick(mo);
 		else if (cur == R_WHIP) WhipTick(mo);
+		else if (cur == R_GADGET) GdgTick(mo);
 		else if (cur == R_DOOR) { DoorLock(); ButtonTick(mo); }
 		else if (cur == R_WHEEL) WheelTick(mo);
 		else if (cur == R_FIT) { FitExtra(mo); FitTick(mo); FitMirror(mo); }
@@ -893,6 +895,7 @@ class RSQCT_Classes : EventHandler
 			Log(String.Format("room %d %s: kit reset (%d holsters cleared)", k, NAMES[k], had));
 		}
 		if (k == R_WHIP) WhipStart(mo);
+		if (k == R_GADGET) { FistsOnly(mo, true); GdgStart(mo); }
 		if (k == R_RIP) { FistsOnly(mo, true); RipStart(); }
 		if (k == R_BODY) { FistsOnly(mo, true); bodyPose = 0; chestFor = 0; lookFor = 0; layFor = 0; bodyRude = 0; }
 		// THE WHEEL: the guns are on the Wheel, your hands start as fists
@@ -1646,6 +1649,7 @@ class RSQCT_Classes : EventHandler
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!active || !e.Thing) return;
+		GdgHurt(e);
 		// a teacher that is hit shows it (owner 09:28: "is the hit me guy supposed to not respond to any damage at all?"):
 		// its pain frames and its pain sound for a moment, a pop in its colour
 		for (int k = 0; k < NR; k++)
@@ -2851,6 +2855,7 @@ class RSQCT_Classes : EventHandler
 			// the smoke's own slow time (the avatar: rsqtr_cigslowmo, and the rsm_pulse it asks RSQ SlowMo for), once it is lit
 			else if ((e.Name ~== "rsqtr_cigslowmo" || e.Name ~== "rsm_pulse") && (stepsDone[R_SMOKE] & 4)) { Step(R_SMOKE, 3); RaiseKey(); Say(R_SMOKE, (stepsDone[R_SMOKE] & 16) ? "LIFT THE DOOR" : "TAKE THE KEY"); }
 		}
+		GdgNet(e);
 		// (in the air both hands swung down is the lesson done, whether or not the fists let the blow through beside a holster)
 		if (e.Name ~== "rsqml_pair" && cur == R_FLOOR && e.Args[0] == 0) { let pl = Player(); if (pl && pl.pos.z > pl.floorz + 8) Extra(R_FLOOR, 2, "POUND!"); }
 		if (e.Name ~== "rsqml_pair" && cur == R_HANDS && !open[R_HANDS] && (e.Args[0] == 0 || e.Args[0] == 3))

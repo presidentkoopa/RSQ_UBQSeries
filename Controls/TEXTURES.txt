@@ -288,10 +288,29 @@ Sprite "RQGAX0", 654, 96 { XScale 2.8235 YScale 2.8235 Offset 327, 48 Patch "gra
 Sprite "RQGAY0", 375, 96 { XScale 2.8235 YScale 2.8235 Offset 187, 48 Patch "graphics/rsqct/hall/RQGAY0.png", 0, 0 }
 Sprite "RQGAZ0", 747, 96 { XScale 2.8235 YScale 2.8235 Offset 373, 48 Patch "graphics/rsqct/hall/RQGAZ0.png", 0, 0 }
 Sprite "RQGBA0", 861, 48 { XScale 1.9049 YScale 1.9049 Offset 430, 24 Patch "graphics/rsqct/hall/RQGBA0.png", 0, 0 }
-Sprite "RQGBB0", 375, 96 { XScale 2.8235 YScale 2.8235 Offset 187, 48 Patch "graphics/rsqct/hall/RQGBB0.png", 0, 0 }
-Sprite "RQGBC0", 567, 48 { XScale 1.4118 YScale 1.4118 Offset 283, 24 Patch "graphics/rsqct/hall/RQGBC0.png", 0, 0 }
-Sprite "RQGBD0", 702, 96 { XScale 2.8235 YScale 2.8235 Offset 351, 48 Patch "graphics/rsqct/hall/RQGBD0.png", 0, 0 }
-Sprite "RQGBE0", 981, 96 { XScale 2.8235 YScale 2.8235 Offset 490, 48 Patch "graphics/rsqct/hall/RQGBE0.png", 0, 0 }
+Sprite "RQGBB0", 654, 96 { XScale 2.8235 YScale 2.8235 Offset 327, 48 Patch "graphics/rsqct/hall/RQGBB0.png", 0, 0 }
+Sprite "RQGBC0", 981, 96 { XScale 10.9000 YScale 10.9000 Offset 490, 48 Patch "graphics/rsqct/hall/RQGBC0.png", 0, 0 }
+Sprite "RQGBD0", 375, 96 { XScale 2.8235 YScale 2.8235 Offset 187, 48 Patch "graphics/rsqct/hall/RQGBD0.png", 0, 0 }
+Sprite "RQGBE0", 567, 48 { XScale 1.4118 YScale 1.4118 Offset 283, 24 Patch "graphics/rsqct/hall/RQGBE0.png", 0, 0 }
+Sprite "RQGBF0", 702, 96 { XScale 2.8235 YScale 2.8235 Offset 351, 48 Patch "graphics/rsqct/hall/RQGBF0.png", 0, 0 }
+Sprite "RQGBG0", 981, 96 { XScale 2.8235 YScale 2.8235 Offset 490, 48 Patch "graphics/rsqct/hall/RQGBG0.png", 0, 0 }
+Sprite "RQGBH0", 561, 96 { XScale 8.7273 YScale 8.7273 Offset 280, 48 Patch "graphics/rsqct/hall/RQGBH0.png", 0, 0 }
+Sprite "RQGBI0", 981, 96 { XScale 10.9000 YScale 10.9000 Offset 490, 48 Patch "graphics/rsqct/hall/RQGBI0.png", 0, 0 }
+Sprite "RQGBJ0", 795, 96 { XScale 8.8333 YScale 8.8333 Offset 397, 48 Patch "graphics/rsqct/hall/RQGBJ0.png", 0, 0 }
+Sprite "RQGBK0", 561, 96 { XScale 8.7273 YScale 8.7273 Offset 280, 48 Patch "graphics/rsqct/hall/RQGBK0.png", 0, 0 }
+Sprite "RQGBL0", 702, 96 { XScale 8.7273 YScale 8.7273 Offset 351, 48 Patch "graphics/rsqct/hall/RQGBL0.png", 0, 0 }
+Sprite "RQGBM0", 1074, 96 { XScale 15.7941 YScale 15.7941 Offset 537, 48 Patch "graphics/rsqct/hall/RQGBM0.png", 0, 0 }
+Sprite "RQGBN0", 1074, 96 { XScale 15.7941 YScale 15.7941 Offset 537, 48 Patch "graphics/rsqct/hall/RQGBN0.png", 0, 0 }
+Sprite "RQGBO0", 888, 96 { XScale 13.0588 YScale 13.0588 Offset 444, 48 Patch "graphics/rsqct/hall/RQGBO0.png", 0, 0 }
+Sprite "RQGBP0", 888, 96 { XScale 13.0588 YScale 13.0588 Offset 444, 48 Patch "graphics/rsqct/hall/RQGBP0.png", 0, 0 }
+Sprite "RQGBQ0", 888, 96 { XScale 13.0588 YScale 13.0588 Offset 444, 48 Patch "graphics/rsqct/hall/RQGBQ0.png", 0, 0 }
+Sprite "RQGBR0", 981, 96 { XScale 14.4265 YScale 14.4265 Offset 490, 48 Patch "graphics/rsqct/hall/RQGBR0.png", 0, 0 }
+Sprite "RQGBS0", 561, 96 { XScale 12.0000 YScale 12.0000 Offset 280, 48 Patch "graphics/rsqct/hall/RQGBS0.png", 0, 0 }
+Sprite "RQGBT0", 888, 96 { XScale 13.0588 YScale 13.0588 Offset 444, 48 Patch "graphics/rsqct/hall/RQGBT0.png", 0, 0 }
+Sprite "RQGBU0", 1260, 96 { XScale 18.5294 YScale 18.5294 Offset 630, 48 Patch "graphics/rsqct/hall/RQGBU0.png", 0, 0 }
+Sprite "RQGBV0", 1446, 96 { XScale 21.2647 YScale 21.2647 Offset 723, 48 Patch "graphics/rsqct/hall/RQGBV0.png", 0, 0 }
+Sprite "RQGBW0", 747, 96 { XScale 12.0000 YScale 12.0000 Offset 373, 48 Patch "graphics/rsqct/hall/RQGBW0.png", 0, 0 }
+Sprite "RQGBX0", 561, 96 { XScale 12.0000 YScale 12.0000 Offset 280, 48 Patch "graphics/rsqct/hall/RQGBX0.png", 0, 0 }
 Texture "RQYX00", 768, 209 { XScale 3.31034 YScale 3.31034 WorldPanning Patch "graphics/rsqct/hall/RQZX00.jpg", 0, 0 }
 Texture "RQYX01", 768, 698 { XScale 3.31034 YScale 3.31034 WorldPanning Patch "graphics/rsqct/hall/RQZX01.jpg", 0, 0 }
 Texture "RQYX02", 768, 137 { XScale 3.31034 YScale 3.31034 WorldPanning Patch "graphics/rsqct/hall/RQZX02.jpg", 0, 0 }
@@ -300,3 +319,6 @@ Texture "RQYX04", 768, 346 { XScale 2.66667 YScale 2.66667 WorldPanning Patch "g
 Texture "RQYX05", 640, 480 { XScale 2.85714 YScale 2.85714 WorldPanning Patch "graphics/rsqct/hall/RQZX05.jpg", 0, 0 }
 Texture "RQYX06", 768, 209 { XScale 2.66667 YScale 2.66667 WorldPanning Patch "graphics/rsqct/hall/RQZX06.jpg", 0, 0 }
 Texture "RQYX07", 768, 175 { XScale 2.66667 YScale 2.66667 WorldPanning Patch "graphics/rsqct/hall/RQZX07.jpg", 0, 0 }
+Texture "RQYX08", 640, 480 { XScale 3.63636 YScale 3.63636 WorldPanning Patch "graphics/rsqct/hall/RQZX08.jpg", 0, 0 }
+Texture "RQYX09", 640, 480 { XScale 5.71429 YScale 5.71429 WorldPanning Patch "graphics/rsqct/hall/RQZX09.jpg", 0, 0 }
+Texture "RQYX10", 640, 480 { XScale 5.71429 YScale 5.71429 WorldPanning Patch "graphics/rsqct/hall/RQZX10.jpg", 0, 0 }

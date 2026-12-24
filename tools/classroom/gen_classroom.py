@@ -29,7 +29,7 @@ NUMBERS (classes.zs says the same). Room k: every floor sector tag 100+k; its ex
 import math, os, re, sys, struct, glob, shutil
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import neon, showroom
+import neon, showroom, room_gadgets
 from showroom import show
 
 HUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -329,6 +329,7 @@ BOARD = {
          ["CRACK IT AT THE MONSTER: TRIGGER HELD, HAND BACK, THROW IT FORWARD, STOP DEAD", "SHIELD: TRIGGER HELD, SPIN YOUR WRIST ROUND AND ROUND",
           "CATCH: OFF HAND UP AT YOUR EYES, CRACK IT UP AT THE BODY THAT GLINTS, KEEP THE TRIGGER HELD", "SWING OVER THE PIT, LET GO OF THE TRIGGER",
           "FLAME WHIP: HOLD IT HIGH AND STILL, THEN BRING IT DOWN HARD"]),
+    23: room_gadgets.BOARD,
     0: ("THE DOOR", "COMMON", "YOU START WITH YOUR FISTS. A WORKS ON BOTH TOO",
         ["PUT YOUR FIST ON THE RED BUTTON", "PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
     1: ("THE WHEEL", "FIREBLU", "HOLD RIGHT GRIP, CLICK THE RIGHT STICK: THE WHEEL OPENS",
@@ -392,10 +393,10 @@ BOARD = {
     # (owner 2026-12-15 11:44: "can we note that smoking slow mo is different than regular slow mo, more advantageous, and
     # don't we get unlimited mags or something else?": the window's own parts, RSQ Avatar smoke80.zs: no reloads, damage
     # taken x0.25, your hits x1.5, 15 s)
-    17: ("SMOKE BREAK", "FIREBLU", "A SMOKE IS MORE THAN SLOW MO. FOR ITS 15 S: NO RELOADS, YOU TAKE A QUARTER OF THE DAMAGE, YOUR HITS LAND x1.5",
+    17: ("SMOKE BREAK", "FIREBLU", "FOR ITS 15 S: NO RELOADS, A QUARTER OF THE DAMAGE, YOUR HITS LAND x1.5",
          ["MAIN HAND AT THE POCKET ON YOUR CHEST STRAP, OFF HAND'S SIDE: SQUEEZE GRIP", "CIGARETTE TO YOUR LIPS, PRESS A. AWAY FROM THEM A THROWS IT AWAY",
-          "BE QUICK: ZIPPO'S FLAME TO ITS TIP, PULL THE OFF TRIGGER", "SMOKE IT. IT FLICKS OUT: 15 SECONDS OF SLOW TIME",
-          "A KEY RISES WHEN IT IS LIT: TAKE IT", "A LOCKED DOOR OPENS FOR ITS KEY: LIFT THE DOOR, THE WAY OUT"]),
+          "BE QUICK: ZIPPO'S FLAME TO ITS TIP, PULL THE OFF TRIGGER", "SMOKE IT: 15 SECONDS OF SLOW TIME",
+          "A KEY RISES WHEN IT IS LIT: TAKE IT", "THE KEY OPENS THE DOOR: LIFT IT"]),
     18: ("THE FORCE", "WHITE", "SABER IN THE MAIN HAND, OFF HAND EMPTY. ALT FIRE IS RIGHT GRIP + A TRIGGER",
          ["PUSH: RIGHT GRIP + THE SABER HAND'S TRIGGER", "PULL: HOLD RIGHT GRIP + OFF TRIGGER, YANK THE OFF HAND BACK TO YOU",
           "GRIP: HOLD RIGHT GRIP + OFF TRIGGER, POINT THE OFF HAND AT IT, HOLD STILL", "FORCE JUMP: HOLD THE RIGHT STICK UP"]),
@@ -555,9 +556,10 @@ def build():
     T(-100, y0 + 190, tid=100 * k + 1)
     # ---- 19 FLASHLIGHT AND FLARE (White), standing here after GRENADES: a dim room, the figure on its pad
     k = 19; y0 = y
-    y = room(k, y0, 512, "WHITE", "BLUE", WALL, light=80)
+    y = room(k, y0, 512, "WHITE", "YELLOW", WALL, light=80)
     pad(-150, y0 + 240, "0TECHB07", half=48, tag=100 + k); T(-150, y0 + 240, tid=100 * k + 1)
     pad(60, y0 + 200, "0HEXAA08", half=48, tag=100 + k); T(60, y0 + 200, tid=100 * k + 7, angle=90)
+    y = room_gadgets.build(sys.modules[__name__], y)
     wing_end(3, y, 0)
     # ======== THE FIGHT, the fifth gate
     y = wing(4); zb = 0
@@ -629,12 +631,13 @@ def dress_rooms():
     at(13, "Score", "RSQ_ScoreLifeBeam", 0, 400, 260, add=True)
     at(22, "Whip", "RSQWP_WhipStar", 176, 260, 60, z=150, spin=2); at(22, "Whip", "RSQWP_WhipHandle", -190, 540, 90, z=150, spin=1)
     at(17, "Avatar", "RSQTR_CigProp", 150, 230, 90, z=150, spin=1, pitch=20)
-    at(17, "ArcadeSystems", "RSQAS_PropJukebox", 214, 90, 74, angle=0); at(17, "ArcadeSystems", "RSQAS_PropCouch2", -214, 110, 84, angle=0); at(17, "ArcadeSystems", "RSQAS_PropLava", -220, 190, 34); at(17, "ArcadeSystems", "RSQAS_PropMonstera", 214, 400, 60)
+    at(17, "ArcadeSystems", "RSQAS_PropJukebox", 214, 90, 74, angle=90); at(17, "ArcadeSystems", "RSQAS_PropCouch2", -214, 110, 84, angle=270); at(17, "ArcadeSystems", "RSQAS_PropLava", -220, 190, 34); at(17, "ArcadeSystems", "RSQAS_PropMonstera", 214, 400, 60)
+    room_gadgets.dress(sys.modules[__name__], at)
     cx, cy, yn, _ = LOB[0]
     for i, (f, c, h, kw) in enumerate((("Avatar", "RSQTR_VH_SuperShotgun", 80, {}), ("Avatar", "RSQAV_HandR", 50, {}), ("QuestSaber", "UBQS_WorldSaber", 90, dict(pitch=30)), ("Grenade", "RSQGN_Thrown", 46, {}), ("ShieldSaw", "SSQ_Disc", 70, {}))):
         show(None, f, c, cx + (i - 2) * 232 + 116 * (1 if i < 4 else 0) - (0 if i < 4 else -116), yn - 60, h, z=70, spin=1.5, bob=4, **kw)
     for a, c, h in ((100, "RSQAS_PropArcade", 78), (260, "RSQAS_PropArcade", 78), (135, "RSQAS_PropCrane", 92), (225, "RSQAS_PropJukebox", 76), (117, "RSQAS_PropMonstera", 60), (243, "RSQAS_PropCactus", 60)):
-        show(None, "ArcadeSystems", c, cx + 530 * math.sin(math.radians(a)), cy + 530 * math.cos(math.radians(a)), h, angle=(90 - a) % 360)
+        show(None, "ArcadeSystems", c, cx + 530 * math.sin(math.radians(a)), cy + 530 * math.cos(math.radians(a)), h, angle=(180 - a) % 360)   # (these face a quarter turn left of their angle: lounge.zs TURN)
 
 # ---- the signs and the colour textures ---------------------------------------------------------------------------------
 def glyph_row(text):
