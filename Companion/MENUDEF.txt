@@ -80,6 +80,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Guns Level", "rsqco_levels", "OnOff"
 	// tip: On: each level a gun of his gains also counts toward your own level in Gun Bonsai, as your guns' levels do. Off: his levels are his alone.
 	Option "His Levels Count For You", "rsqco_levels_count", "OnOff"
+	// tip: With RSQ Visual Rewards: his own level stands over him (one for every 3 levels his guns gain), and LEVEL UP! shows over him when a gun of his or he gains one.
+	Option "His Level Over Him", "rsqco_levels_tag", "OnOff"
 	// tip: On: his hits count as yours, for score and gold, and monsters he hurts come for you. Off: they are his, and monsters turn on him.
 	Option "His Kills Are Yours", "rsqco_credit", "OnOff"
 	// tip: He stands, walks and runs as a real man did, from motion capture. Off: the old hand-written stride.

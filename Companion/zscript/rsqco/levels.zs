@@ -30,6 +30,7 @@
 // HIS KILLS ARE YOURS ON OR OFF. On: his damage names you. Off: it names him, and the item RSQ Gun Bonsai VR hands him
 // at his first claim (its RSQGB_FriendProxy) makes it yours for Gun Bonsai alone. His FriendPlayer is NOT set: Arcade
 // Systems' bestiary, RSQ Miniboss and RSQ SlowMo read it and would take his kills for yours with the setting off.
+// HIS OWN LEVEL AND THE WORDS OVER HIM (rsqco_levels_tag, on): LevelTag below. With RSQ Visual Rewards loaded.
 // HIS LEVELS COUNT FOR YOU (rsqco_levels_count, off): a level of a gun of his also counts toward your own level there.
 // A BLOW WITH NO SHOT (butt, fist, blade, whip) renews the claim too, so a minute of nothing but fists keeps his gun paid.
 // NOT DONE: his status screen; a respec of a gun of his; his level over his head (the work list in LEVELLING_PLAN.md).
@@ -50,11 +51,17 @@ extend class RSQCO_Marine
 	Array<Weapon> lvGun;            // ...and the object
 	Array<int> lvMade;              // ...and how often it was made this map
 	RSQCO_Gun lvFor;
-	int lvTic, lvLevel, nLvUp;
+	int lvTic, lvLevel, nLvUp, nOwnUp;
 	transient Service lvSvc;
 	transient bool lvAsked;
 	transient CVar cvLevels, cvLvCount;
 	int lvRapid, lvRapidTic;        // Rapid Fire's level on the gun in his hands, and when it is read next
+	int lvOwn;                      // HIS OWN LEVEL: one for every 3 levels his guns have gained (Gun Bonsai's own step for you)
+	bool lvOwnSeen;                 // ...read once this map (a level found at the first read is not a level gained)
+	String lvTag;                   // the word held over him ("LV 2"), "" none
+	transient Service lvVr;
+	transient bool lvVrAsked;
+	transient CVar cvLvTag;
 
 	Service LevelService()
 	{
@@ -130,11 +137,12 @@ extend class RSQCO_Marine
 		{
 			lvRapid = lvSvc.GetInt("friend.upgrade", "TFLV_Upgrade_RapidFire", pn, 0, w);
 			lvRapidTic = now + LV_RAPID;
+			LevelTag(lvSvc.GetInt("friend.own", LV_NAME, pn, 0, null));
 		}
 		int lv = lvSvc.GetInt("friend.level", "", pn, 0, w);
 		if (lv != lvLevel)
 		{
-			if (lv > lvLevel && lvLevel >= 0) nLvUp++;
+			if (lv > lvLevel && lvLevel >= 0) { nLvUp++; LevelCheer(false); }
 			lvLevel = lv;
 			Say(String.Format("LEVELS his %s is level %d, %d in 1000 of the way to the next", g.title, lv, lvSvc.GetInt("friend.xp.permille", "", pn, 0, w)));
 		}
@@ -146,6 +154,52 @@ extend class RSQCO_Marine
 	{
 		if (lvRapid <= 0) return wait;
 		return max(1, int(wait / (1.0 + 0.5 * lvRapid)));
+	}
+
+	// HIS LEVEL OVER HIM, AND A WORD WHEN HE GAINS ONE (the owner 02:55: "we have RSQ Visual Rewards, so maybe he can have a
+	// HP bar and a \" Lv. 2 \" or something"; 03:12 "when he levels a gun or himself"). RSQ Visual Rewards' own words, asked
+	// by name: its held word over an actor ("word.hold", its small size 0.6), its one-off word and its ring and stars
+	// ("word", "pop"), and its own text for the moment, LEVEL UP!. In his laser's colour (LASER_COLOUR). Nothing drawn here.
+	// THE HEALTH BAR IS NOT HERE: Visual Rewards' bars are for monsters and players (its rsqthp/handler.zs 437 to 445,
+	// Eligible) and he is neither; it has the look for a friend (the blue bar with the heart) and no request that gives
+	// a bar to an actor by name. That is a change in RSQ Visual Rewards, and it waits for the owner's word.
+	// The tag is set when he next claims a blow, so a map begins without it until he fights.
+	Service LevelWords()
+	{
+		if (!lvVrAsked) { lvVrAsked = true; lvVr = RSQCO_Series.Ask("RSQVR_Service"); }
+		return lvVr;
+	}
+
+	bool LevelTagOn()
+	{
+		if (cvLvTag == null) cvLvTag = CVar.FindCVar("rsqco_levels_tag");
+		return cvLvTag == null || cvLvTag.GetBool();
+	}
+
+	void LevelTag(int mine)
+	{
+		bool gained = lvOwnSeen && mine > lvOwn;
+		lvOwn = mine;
+		lvOwnSeen = true;
+		Service vr = LevelWords();
+		if (vr == null) return;
+		String want = (mine > 0 && LevelTagOn()) ? String.Format("LV %d", mine) : "";
+		if (want != lvTag)
+		{
+			if (lvTag != "") vr.GetInt("word.clear", lvTag, 0, 0, self);
+			if (want != "") vr.GetInt("word.hold", want, LASER_COLOUR, 0.6, self);
+			lvTag = want;
+		}
+		if (gained) { nOwnUp++; LevelCheer(true); }
+	}
+
+	// a gun of his gained a level (large = he himself did)
+	void LevelCheer(bool large)
+	{
+		Service vr = LevelWords();
+		if (vr == null || !LevelTagOn()) return;
+		vr.GetInt("word", "LEVEL UP!", LASER_COLOUR, large ? 2.0 : 1.0, self);
+		vr.GetInt("pop", "", LASER_COLOUR, large ? 2.0 : 1.0, self);
 	}
 
 	// a missile of his (marine.zs Shoot)
