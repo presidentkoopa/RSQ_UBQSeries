@@ -50,6 +50,8 @@ OptionMenu "RSQCO_Options"
 	Option "His Grenades", "rsqco_nades", "OnOff"
 	// tip: With RSQ ShieldSaw: a monster's shot he could not dodge is turned back off its shield on his arm, and is yours.
 	Option "His Shield", "rsqco_shield", "OnOff"
+	// tip: With RSQ ShieldSaw loaded: now and then he throws its disc at the monster he is fighting. It cuts, sticks or glances as yours does, and comes back to his hand.
+	Option "His Saw Throw", "rsqco_sawthrow", "OnOff"
 	// tip: A monster that reaches him gets his left fist, and every third blow his boot, which throws it back to where his gun can work.
 	Option "His Fists", "rsqco_melee", "OnOff"
 	// tip: With RSQ Melee loaded: now and then he knocks a light monster that has reached him into the air, and does not touch it while it is up. That shot is yours.

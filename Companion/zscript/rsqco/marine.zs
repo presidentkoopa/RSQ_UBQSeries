@@ -462,6 +462,7 @@ class RSQCO_Marine : Actor
 		HookEnd("he is gone");
 		if (body != null) body.Drop();
 		WhipEnd();                                              // (its pieces are RSQ Whip's own and do not go by themselves)
+		SawEnd();                                               // (his disc in the air goes with him: sawthrow.zs)
 		Super.OnDestroy();
 	}
 
@@ -1510,6 +1511,7 @@ class RSQCO_Marine : Actor
 		if (BladeTick()) { lastPos = pos; return; }                   // his blade is out: he stands (blade.zs, with RSQ Saber loaded)
 		if (MeleeTick()) { lastPos = pos; return; }                   // his fist or his boot is out: he stands (melee.zs)
 		if (WhipTick()) { lastPos = pos; return; }                    // his whip is out: he stands (whip.zs, with RSQ Whip loaded)
+		if (SawTick()) { lastPos = pos; return; }                     // his arm is back to throw his disc: he stands (sawthrow.zs, with RSQ ShieldSaw loaded)
 		if (ackTics > 0) ackTics--;
 		if (staying)
 		{
