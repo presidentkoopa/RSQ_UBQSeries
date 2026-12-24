@@ -20,6 +20,7 @@ server bool rsqco_blade = true;    // His Blade: with RSQ Saber loaded, a monste
 server bool rsqco_whip = true;     // His Whip: with RSQ Whip loaded, a monster at the whip's range gets its chain cracked at it from his left hand
 server bool rsqco_idle = true;     // Between Fights: he waves when a map begins and when he sees you again, and looks about when you both stand
 server bool rsqco_share = true;    // He Shares: when you are hurt or the gun in your hands is nearly dry he throws you a stimpack, or its ammo from his own
+server bool rsqco_pulse = true;    // Controller Pulse: in the headset, both controllers knock three times when he goes down
 server bool rsqco_slowmo = true;   // His Dive Slows Time: with RSQ SlowMo loaded, his dive from a rocket asks it for slow motion
 server bool rsqco_tandem = true;   // Tandems: with RSQ Melee or RSQ Grapple, a monster you launch or kick is his first target in the air; one in your headlock he leaves alone
 server bool rsqco_trust = true;    // Trust: an unseen number (a hand up when he is down, fist bumps) that makes him bolder or more careful

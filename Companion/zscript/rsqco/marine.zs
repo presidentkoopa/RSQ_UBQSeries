@@ -262,6 +262,7 @@ class RSQCO_Marine : Actor
 		vel = (0, 0, 0);
 		A_StartSound("*death", CHAN_VOICE);
 		Say(String.Format("DOWN by %s, %d s to save him", by != null ? by.GetClassName() : 'None', DownClock() / 35));
+		PulseAsk(PULSE_DOWN);           // you feel it in both controllers (pulse.zs)
 	}
 
 	void GetUp(String why, int hp)
@@ -330,6 +331,7 @@ class RSQCO_Marine : Actor
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
 		if (!bDestroyed && !isFrozen() && !HookTick()) { Think(); Heft(); Launch(); }
 		Super.Tick();
+		if (!bDestroyed) PulseTick();   // (pulse.zs)
 		if (!bDestroyed) Wear();
 	}
 
