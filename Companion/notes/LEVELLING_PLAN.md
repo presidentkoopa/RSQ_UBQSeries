@@ -1,4 +1,10 @@
-# A7: HIS GUNS LEVEL, IN OUR GUN BONSAI (plan written 2026-12-24 02:45; NOTHING CODED YET)
+# A7: HIS GUNS LEVEL, IN OUR GUN BONSAI (plan written 2026-12-24 02:37; CODED 02:45 on `companion-levels`, NOT COMPILED)
+
+WHAT CHANGED FROM THE PLAN BELOW WHEN IT WAS CODED: no claim bracket was needed. Gun Bonsai VR already looks up "who
+claimed this inflictor" first (`FindProvenance`), so the marine himself is claimed for the gun in his hands
+(`RsqFriendClaim`), and each missile of his for the gun that fired it. So every blow he deals, with gun, butt, fist,
+blade or whip, pays the gun in his hands. The four NOT YET READ items were read. The upgrade list is by class name
+in `WeaponInfo.zsc` (`rsqFriendOk`). His guns are not on the gauges or the status screen.
 
 His words. 02:02, asked how good his guns should be: "A system of his own". 02:32: "levelling first, big job and i've
 l\ess fable than i do opus". 02:33: "gunbonsai, ours, RSQ GBOVR, the one with offhand support".
