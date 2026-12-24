@@ -15,7 +15,7 @@
 = Doom Arcade is thankful to the community | for the decades of blood and fun                | vile     | Purple  | ArcadeSystems/CREDITS.txt
 the engine                | Team Beef                                       | spider   | Abyss   | README.md
 the engine                | emawind84                                       | cyber    | FireBlu | README.md
-= ShieldSaw and infinite community contributions | Ermac                                           | cyber    | Yellow  | ArcadeSystems/CREDITS.txt
+= ShieldSaw, HUD, VR models and infinite community contributions | Ermac                              | cyber    | Yellow  | ArcadeSystems/CREDITS.txt
 Brutal Doom               | Sergeant Mark IV                                | baron    | FireBlu | Gore/README.md
 Gun Bonsai                | ToxicFrog                                       | fatso    | Green   | README.md
 Colourful Hell            | Hege Cactus                                     | caco     | Purple  | Monsters/CREDITS.txt
@@ -23,7 +23,6 @@ the scoring               | ijon                                            | re
 the grapple               | jpalomo                                         | knight   | Cyan    | Grapple/CREDITS.txt
 damage numbers            | Xaser Acheron                                   | imp      | Blue    | VisualRewards/pk3/CREDITS.txt
 HP bars                   | coldcite                                        | chain    | White   | VisualRewards/pk3/CREDITS.txt
-hands, HUD and VR models  | Ermac                                           | arach    | Green   | README.md
 Doom in VR                | biospud, Fishbiter, hh79                        | pain     | Brown   | README.md
 Champions, Critical Shots | Mikk-                                           | baron    | Red     | README.md
 Minibosses!               | Tartlman                                        | cyber    | Yellow  | Miniboss/CREDITS.txt
