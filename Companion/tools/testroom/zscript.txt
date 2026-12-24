@@ -468,6 +468,7 @@ class RSQCO_Room : EventHandler
 				base0 = m.nRescue; base1 = 0; base2 = m.nShots;
 			}
 			if (k == 30 && ma != null) { ma.bNoPain = true; pmo.DamageMobj(ma, ma, 999, 'None'); Console.Printf("ROOM %d you are hit for 999 by the zombieman: your health %d, DEATH IN %d tics", scene, pmo.health, left); }
+			if (m.heOn && k % 10 == 0) Console.Printf("ROOM %d tic %d: he is %d degrees off the way you face", scene, k, abs(Actor.DeltaAngle(pmo.angle, pmo.AngleTo(m))));
 			if (scene == 73 && m.heOn && base1 == 0 && ma != null)
 			{
 				int was = m.health;
@@ -499,7 +500,7 @@ class RSQCO_Room : EventHandler
 				if (m.isDown && seenFly == 0) { seenFly = k; Console.Printf("ROOM 75 tic %d: he is DOWN by your hand %d", k, m.downDuel); }
 				if (seenFly > 0 && k == seenFly + 60) { m.Used(pmo); Console.Printf("ROOM 75 tic %d: Use on him: he is %s, health %d", k, m.isDown ? "DOWN" : "up", m.health); }
 			}
-			if (scene == 77 && k == 160)
+			if (scene == 77 && k == 118)
 			{
 				ma = ck.Put("ZombieMan", ck.Spot(-100, -60), pmo, 60, true);
 				if (ma != null) pmo.DamageMobj(ma, ma, 5, 'None');

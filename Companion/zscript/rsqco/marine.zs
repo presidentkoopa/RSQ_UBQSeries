@@ -1056,7 +1056,7 @@ class RSQCO_Marine : Actor
 		if (abs(DeltaAngle(aimYaw, yaw)) > 4.0 || abs(pit - aimPitch) > 4.0) return;       // not on it yet
 		if (body != null && body.armed && body.gunUp < 0.85) return;                         // the gun is not at his shoulder yet
 		if (!seesFoe) return;
-		if (!duelOn && ThroughHim(from, to))
+		if (!duelOn && !(isDown && heDown) && ThroughHim(from, to))      // (both DOWN: he fires over you, rescue.zs)
 		{
 			// rule 2: he holds his fire, and steps aside until the line is clear
 			nHeld++;
@@ -1079,7 +1079,10 @@ class RSQCO_Marine : Actor
 			}
 			return;
 		}
+		bool over = isDown && heDown && leader.bShootable;               // (...his trace does not stop at you)
+		if (over) leader.bShootable = false;
 		Shoot(from, yaw, pit);
+		if (over && leader != null) leader.bShootable = true;
 	}
 
 	// HE FIRES THE GUN IN HIS HANDS, BY THE GUN'S OWN NUMBERS (guns.zs): how many pellets, how wide, what each does, how often,
@@ -1686,6 +1689,8 @@ class RSQCO_Marine : Actor
 			onTrail = false;
 		}
 
+		if (heDown) goal = HelpSpot(goal, gap, sees);           // (in front of you, where you see him: rescue.zs)
+
 		Vector2 d = goal.xy - pos.xy;
 		double dist = d.Length();
 		double want = 0;
@@ -1702,6 +1707,7 @@ class RSQCO_Marine : Actor
 			// 75 map units is 3 m at his size. THE 8 IS THIS LANE'S: a Doom marine's walk.
 			if (gap < NEAR_SLOW) top = min(top, 8.0);
 			want = min(top, dist);
+			if (heDown && gap < HE_BRAKE) want = min(want, max(dist * 0.2, 1.5));      // (he brakes, or his weight carries him past you)
 			Vector2 u = d / dist;
 			vel.xy = u * want;
 			wantYaw = atan2(u.y, u.x);

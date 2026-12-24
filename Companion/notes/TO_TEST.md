@@ -1,9 +1,16 @@
-# OWED, written 2026-12-24 09:12: ONE LAUNCH, branch `companion-duel` (it holds `companion-name` and `companion-revive` too). WAITS FOR HIS WORD
+# OWED, 2026-12-24 09:25: ONE LAUNCH, branch `companion-duel`. WAITS FOR HIS WORD (`room.sh <name> short`: 72, 74, 73, 59)
 
-`tools/testroom/room.sh <name> short`: 71 his screen with the new name; 59 the Wheel with the new order names; 72 he gets you up; 73 half damage, both
-DOWN, his shot from his knee; 74 he wins the 1 v 1 and gets you up; 75 you win; 76 no real damage; 77 a monster ends it. RSQ SlowMo is now built from
-the tree. TO LOOK AT: his kneel beside you; the DOWN panel with no kill owed; the 1 v 1 card; whether his aim is fair (DU_ERR).
-NOT IN IT: DOWN with Champions or LegenDoom loaded; his missiles and yours in a duel; a saved game mid-duel.
+Clean: merge `companion-duel` to `main` (it holds `companion-name` and `companion-revive`) and build RSQ_Companion and RSQ_SlowMo.
+
+# TWO LAUNCHES, 2026-12-24 09:13 to 09:18 (his word: "yup"). BOTH USED
+
+1. room25: it compiles, no script error. RIP VAN TEAR is on his screen. The test's own script left the screen open, a menu stops the game: nothing else played.
+2. room26: no script error. PASS: 72 he gets you up (on you 13 tics after you went DOWN, up 36 after that); 74 he wins with real damage (124 tics after his first
+   shot, a pistol, you standing still), DOWN with no kill owed, he gets you up; 75 you win, Use gets him up; 76 no real damage; 77 a monster ends it; the Wheel's
+   ring opens with all seven orders. Half damage is right (40 lands as 20).
+   FAULTS, BOTH CHANGED SINCE, NOT RUN: with both of you DOWN he never fired (243 shots held: you were in his line), so you died;
+   and he slid 75 units past you and knelt behind you, out of your sight (the pictures showed it, the log did not).
+   NOT SEEN in any picture: the DEATH IN panel, his kneel, the 1 v 1 card close up. NOT IN IT: missiles in a duel; Champions or LegenDoom; a saved game mid-duel.
 
 # THE LAST TWO LAUNCHES, 2026-12-24 08:24 to 08:38 (his word: "yes", to two). BOTH USED. ALL OF IT IS ON `main` AND IN `pk3/`
 

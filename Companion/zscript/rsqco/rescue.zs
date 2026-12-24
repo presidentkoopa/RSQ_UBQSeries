@@ -6,25 +6,31 @@
 //   HE COMES      whatever he was told: he leaves his post, starts no other move, and does not circle in the fight. He takes
 //                 the way he always takes to you, shooting as he runs, the monster you owe first (it is left on one point of
 //                 health for you, as every monster of yours is).
-//   HE IS ON YOU  inside HE_AT: down on one knee, his free hand out to you, his gun quiet. Every tic he asks RSQ SlowMo for
+//   HE IS ON YOU  at HE_FRONT before your face where there is room, else inside HE_AT on whatever side: down on one knee, his free hand out to you, his gun quiet. Every tic he asks RSQ SlowMo for
 //                 "down.help": DEATH IN stands still, the bar fills at twice the speed it drains, and full it gets you up
 //                 (SlowMo/zscript/rsqsm/down.zs HelpAsk). Crawl off further than HE_OUT and it stops.
 //   HALF DAMAGE   while he is on you (DamageMobj, marine.zs).
 //   HE GOES DOWN  the asking stops and your clock runs on. Then it is his target or yours: he shoots from his knee, and
-//                 this once he may finish it. His target dead: he is up, and on his way to you again. Yours dead: you are up.
+//                 over you as you lie, and this once he may finish it. His target dead: he is up, and on his way to you again. Yours dead: you are up.
 //                 Your hand cannot lift him while you are DOWN yourself. Neither in time: a Score life, or you die.
 //   AFTER         told to stay before, he goes back to where he was told.
 // TO KNOW: while you are DOWN the world runs at a twentieth of its speed (down.zs DEPTH) and he does not (RSQ SlowMo leaves
 // the series' own actors in real time), so little can hit him on the way.
-// HE_AT AND HE_OUT ARE THIS LANE'S: about 1.4 m and 2 m at his size.
+// HE_AT, HE_OUT, HE_FRONT AND HE_BRAKE ARE THIS LANE'S: about 1.4 m, 2 m, 1.2 m and 6 m at his size.
+// (launch room26, 2026-12-24: he came in at 20 and more a tic, slid 75 units past and knelt behind you, unseen; and with both of
+// you DOWN he held his fire 243 times, because you were in the line and he could not step aside.)
 
 extend class RSQCO_Marine
 {
 	const HE_AT = 44.0;
 	const HE_OUT = 64.0;
+	const HE_FRONT = 38.0;
+	const HE_BRAKE = 200.0;
 	bool heDown;                    // you are DOWN and he means to get you up
 	bool heOn;                      // he is on you
 	int nRescue;
+	int heNear;                     // tics he has been beside you, not yet kneeling
+	const HE_LATE = 35;
 	transient CVar cvRevive;
 
 	Service HeAsk()
@@ -44,6 +50,7 @@ extend class RSQCO_Marine
 			if (cvRevive == null) cvRevive = CVar.FindCVar("rsqco_revive");
 			if (cvRevive == null || cvRevive.GetBool()) heDown = sv.GetInt("down", "", leader.PlayerNumber(), 0, null) == 1;
 		}
+		if (heDown && !was) heNear = 0;
 		if (heDown && !was) Say(String.Format("RESCUE you are DOWN, %.0f away: he comes", Distance2D(leader)));
 		if (!heDown && was)
 		{
@@ -55,12 +62,34 @@ extend class RSQCO_Marine
 		}
 	}
 
+	// the place before you, if there is floor and room there for him
+	bool HelpFront(out Vector3 spot)
+	{
+		Vector2 p = leader.pos.xy + (cos(leader.angle), sin(leader.angle)) * HE_FRONT;
+		spot = (p, leader.pos.z);
+		return Walkable(leader.pos, spot);
+	}
+	// (Think) where he is making for: that place, once he sees you and is near; until then the goal as it was
+	Vector3 HelpSpot(Vector3 goal, double gap, bool sees)
+	{
+		Vector3 spot;
+		if (sees && gap < HE_BRAKE && abs(leader.pos.z - pos.z) < 48.0 && HelpFront(spot)) return spot;
+		return goal;
+	}
+
 	// true while he is on you: he kneels, and does nothing else
 	bool HelpTick()
 	{
 		if (!heDown) return false;
 		let sv = HeAsk();
 		bool near = sv != null && Distance2D(leader) < (heOn ? HE_OUT : HE_AT) && abs(leader.pos.z - pos.z) < 48.0 && CheckSight(leader);
+		// on his way he goes on to the place before you, if there is one; HE_LATE tics near you and he kneels where he is
+		if (near && !heOn)
+		{
+			Vector3 spot;
+			if (++heNear < HE_LATE && HelpFront(spot) && (spot.xy - pos.xy).Length() > 14.0) return false;
+		}
+		if (!near) heNear = 0;
 		if (!near)
 		{
 			if (heOn) { heOn = false; Say("RESCUE he lost hold of you"); }

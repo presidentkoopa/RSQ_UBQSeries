@@ -52,7 +52,7 @@ RULES = {   # scene: (what, test on its lines -> True / False / None for LOOK)
   68: ('he checks his gun',              lambda L: (most(L, r'checks (\d+)') or 0) > 0 and all(m.group(1) == m.group(2) for l in L for m in [re.search(r'in the gun (-?\d+) \(were (-?\d+)\)', l)] if m)),
   69: ('your gun gains nothing from him', lambda L: any('ROOM 69 tic' in l for l in L) and all(m.group(1) == m.group(3) and m.group(2) == m.group(4) for l in L for m in [re.search(r'level (-?\d+) xp (-?\d+) \(were (-?\d+) and (-?\d+)\)', l)] if m)),
   71: ('his screen: Use twice',         lambda L: any('opened 1 times; staying 1' in l for l in L) and any('is OFF' in l for l in L)),
-  72: ('he gets you up',                lambda L: (most(L, r'on you (\d+) times') or 0) > 0 and any(re.search(r'DEATH IN -1; your health (100|66|33);.*zombieman alive', l) for l in L)),
+  72: ('he gets you up',                lambda L: (most(L, r'on you (\d+) times') or 0) > 0 and any(re.search(r'DEATH IN -1; your health (100|66|33);.*on you 1 times.*zombieman alive', l) for l in L) and any(int(m.group(1)) < 40 for l in L for m in [re.search(r'he is (\d+) degrees off', l)] if m)),
   73: ('half damage; both DOWN; his shot', lambda L: any('he lost 20' in l for l in L) and any('73 tic' in l and 'he is DOWN' in l for l in L) and any(re.search(r'DEATH IN -1;.*he is up.*zombieman (dead|gone)', l) for l in L)),
   74: ('1 v 1: he wins, DOWN, up',      lambda L: any('by him 1; ON YOU' in l for l in L) and any(re.search(r'duel 0 live 0; you (100|66|33) health.*by him 1; -', l) for l in L)),
   75: ('1 v 1: you win, he is DOWN, up', lambda L: any('by your hand 1' in l for l in L) and any('Use on him: he is up, health 100' in l for l in L)),
