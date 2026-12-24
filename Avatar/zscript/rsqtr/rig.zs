@@ -1121,10 +1121,22 @@ class RSQTR_Rig : EventHandler
 	// the off shoulder, sawMount above: its own flag, handled in WebAssign before this, never a gun's assignment.)
 	static bool OwnHome(String cls)
 	{
+		if (Fists(cls)) return true;
 		String n = cls.MakeLower();
 		return n.IndexOf("rsqff_") == 0 || n.IndexOf("rsqgn_") == 0 || n.IndexOf("rsq_grenade") == 0
 			|| n == "rsqtr_cigweapon" || n == "rsqtr_zippoweapon" || n == "rsqwp_whipweapon"
 			|| n.IndexOf("ubqs_saber") == 0 || n.IndexOf("ssq_") == 0 || Dedicated(cls);
+	}
+	// BARE FISTS ARE NO GUN (rig attack, 2026-12-24): a weapon set can have a fist for each hand (Vanilla Doom VR's VDVR_FistTwin, filed as VDVR_Fist), and the
+	// off hand's was taken for a gun: gripped at an empty holster it was put in, and the holster was the fist's from then on.
+	static bool Fists(String cls)
+	{
+		if (cls == "") return false;
+		class<Actor> f = Actor.GetReplacement("Fist");
+		String fn = "Fist";
+		if (cls ~== fn) return true;
+		if (f) fn = f.GetClassName();
+		return cls ~== fn;
 	}
 	// NEVER IN A GUN HOLSTER (owner 2026-12-14 13:22: "let's not have the saber or whip or shieldsaw capable of being assigned
 	// via wheel / rig, the latter two have their own dedicated holsters and the former has a dedicated button"): RSQ Saber's
@@ -1238,7 +1250,10 @@ class RSQTR_Rig : EventHandler
 	//     was there is now unassigned (put it anywhere free and that holster becomes its own).
 	// The deliberate refusals stay: a lit flare, the ShieldSaw's shoulder, the saber's rules (all tested before this in
 	// Press); and a holster with nothing to hand out refuses as before (SOFT REFUSAL, below).
-	static int SwapMode(PlayerInfo p) { return clamp(Opt("rsqtr_swap", p, 0), 0, 1); }
+	// (2026-12-24, rig attack: without RSQ Wheel there is no wheel for it to go into, and the gun was on no holster and in no hand, to be found by its number alone.
+	// Then it is always the straight swap.)
+	static int SwapMode(PlayerInfo p) { return WheelLoaded() ? clamp(Opt("rsqtr_swap", p, 0), 0, 1) : 1; }
+	static bool WheelLoaded() { String n = /*keep*/"wr_Rig"; class<Object> c = n; return c != null; }
 	// THE GUN'S OWN HOLSTER GIVES IT BACK (owner 2026-11-12, the axe: "i can't get one out of my holster"). An EMPTY gun
 	// holster that is gun X's, while X is carried but in neither hand and in no holster (the Wheel: drawn out of the
 	// holster into one hand, then that hand's copy thrown or put away elsewhere), hands X out as if it were in it. For hand
@@ -1637,7 +1652,7 @@ class RSQTR_Rig : EventHandler
 			{
 				int kj = n * RSQTR_Region.N + j;
 				if (lockCls[kj] != "" && OwnHome(lockCls[kj])) lockCls[kj] = "";
-				if (lastPut[kj] != "" && IsGunRegion(j) && Dedicated(lastPut[kj])) { lastPut[kj] = ""; lastPair[kj] = false; }
+				if (lastPut[kj] != "" && IsGunRegion(j) && (Dedicated(lastPut[kj]) || Fists(lastPut[kj]))) { lastPut[kj] = ""; lastPair[kj] = false; }
 			}
 			// (2026-12-21: what followed took the mounted ShieldSaw's shoulder from a gun; nothing has been mounted since 2026-12-14)
 		}
@@ -2021,7 +2036,9 @@ class RSQTR_Rig : EventHandler
 		// BD22 VR's off-hand version of a gun (2.0.3y: it passes between hands, BD22 turns it into the right version
 		// in each hand) is a gun the rig moves, filed under its gun's name (MainOf)
 		String cn = w.GetClassName();
-		if (!(MainOf(cn) ~== cn)) return true;
+		String mn = MainOf(cn);
+		if (Fists(mn)) return false;
+		if (!(mn ~== cn)) return true;
 		let d = GetDefaultByType(w.GetClass());
 		return d && !d.bOffhandWeapon;
 	}
@@ -2053,6 +2070,17 @@ class RSQTR_Rig : EventHandler
 	}
 
 	// The OFF hand's gun onto holster r (a full one swaps: its gun comes to the off hand).
+	// A GUN IS WHERE YOU PUT IT (2026-12-24, rig attack). A gun with a holster of its own, put into an empty one that is nobody's, flew home to its own: the next grab where it
+	// had been put found nothing. Now it stays there, and that is its own from then on (as a gun with none, and one that takes a holster over: "any gun into any empty slot").
+	// rsqtr_putwhere off: it flies home, as before. A holster that is another gun's, or full, is as it was.
+	private int PutHere(PlayerPawn pmo, String cls, int r, int home)
+	{
+		int n = pmo.PlayerNumber();
+		if (home < 0 || home == r || !IsGunRegion(r) || r == RSQTR_Hooks.ShieldHolster(pmo) || OwnHome(cls) || !Flag("rsqtr_putwhere", pmo.player, true)) return home;
+		if (lockCls[n * RSQTR_Region.N + r] != "" || Content(pmo, r) != "") return home;
+		Assign(n, cls, r);
+		return r;
+	}
 	private void HolsterOff(PlayerPawn pmo, int r)
 	{
 		if (!IsGunRegion(r)) return;
@@ -2062,7 +2090,7 @@ class RSQTR_Rig : EventHandler
 		int n = pmo.PlayerNumber();
 		String cls = MainOf(w.GetClassName());     // BD22 VR's off-hand version goes in under its gun's name
 		if (r == RSQTR_Hooks.ShieldHolster(pmo)) { Refused(pmo, 1, cls, r); return; }   // the ShieldSaw's shoulder
-		int lockHome = LockedTo(n, cls);
+		int lockHome = PutHere(pmo, cls, r, LockedTo(n, cls));
 		// A GUN IN THE HAND AT ANOTHER GUN'S HOLSTER (owner 11-12, SwapMode; Holster's rule, for the off hand)
 		Weapon swapW = SwapGun(pmo, cls, r, 1);
 		bool takes = swapW && SwapMode(p) == 1 && !OwnHome(cls) && lockHome != r;
@@ -2415,7 +2443,7 @@ class RSQTR_Rig : EventHandler
 				}
 			}
 		}
-		int lockHome = IsGunRegion(r) && HoldsGun(pmo) ? LockedTo(n, cls) : -1;
+		int lockHome = IsGunRegion(r) && HoldsGun(pmo) ? PutHere(pmo, cls, r, LockedTo(n, cls)) : -1;
 		// A GUN IN THE HAND AT ANOTHER GUN'S HOLSTER (owner 11-12, SwapMode): the gun there (or the holster's own gun from
 		// the Wheel) comes to this hand; cls goes into the Wheel (0) or takes that holster (1)
 		Weapon swapW = IsGunRegion(r) && HoldsGun(pmo) ? SwapGun(pmo, cls, r, 0) : null;
@@ -2803,7 +2831,11 @@ class RSQTR_Rig : EventHandler
 					if (shHold && shFreshOk[si]) { if (d > RegionRadius(p, i) && shFreshD[si] <= RegionRadius(p, i)) shHeldIn[h] = true; d = shFreshD[si]; }
 					else { shFreshD[si] = d; shFreshOk[si] = true; }
 				}
-				if (d > RegionRadius(p, i)) continue;
+				// A HOLSTER KEEPS THE HAND THAT IS IN IT (rig attack, 2026-12-24): a hand shaking a few millimetres at the edge went in and out of the ring 34 times in
+				// three seconds, a buzz each. In, it has to go STICK_OUT further to be out, and another place has to be STICK_NEAR nearer to have it.
+				bool mineNow = hoverR[h] == i;
+				if (d > RegionRadius(p, i) * (mineNow ? STICK_OUT : 1.0)) continue;
+				if (mineNow) d -= STICK_NEAR;
 				// THE GRENADE IS THE MAIN HAND'S ALONE (owner 2026-12-14 17:22: "prevnt it from being grabbed by offhand. this
 				// way mainhand grabs fgrenade and offhand fgrabs ammo"): the off hand is never at the grenade spot, so where the
 				// two overlap beside each other the ammo pouch is the off hand's, and its grip there draws no grenade. The one
@@ -2889,8 +2921,11 @@ class RSQTR_Rig : EventHandler
 			if (r >= 0 && IsGunRegion(r) && FlagC("rsqtr_quickswap", p, true) && Content(pmo, r) != ""
 				&& (h == 0 ? gunIn0 : gunIn1)) dwell = 0;
 			if (edge && r < 0) ShoulderGrace(pmo, p, h, hp);
+			if (edge) gripTic[h] = level.maptime + 1;
 			if (edge && r >= 0) pendPress[h] = true;
-			if (!pressNow) pendPress[h] = false;
+			else if (pressNow && r >= 0 && IsGunRegion(r) && hoverT[h] == 0 && gripTic[h] > 0 && level.maptime + 1 - gripTic[h] <= EARLY && !pendPress[h]) { pendPress[h] = true; StrugglePress(p, h); }
+			if (pressNow) tapTic[h] = level.maptime;
+			else if (r < 0 || level.maptime - tapTic[h] > dwell) pendPress[h] = false;
 			if (pendPress[h] && r >= 0 && hoverT[h] >= dwell && shHeldIn[h] && FlagC("rsqtr_messages", p, false))
 				Console.Printf("T_SHOULDER t%d %s hand: press at %s accepted on the stale hand's last fresh place (stale %d tics)", level.maptime, h ? "off" : "main", RSQTR_Region.NAMES[r], shStaleN[h]);
 			if (pendPress[h] && r >= 0 && hoverT[h] >= dwell) { pendPress[h] = false; Press(pmo, p, h, r, hp); }
@@ -2939,6 +2974,11 @@ class RSQTR_Rig : EventHandler
 	private transient bool shHeldIn[2];
 	private transient double shFreshD[4];
 	private transient bool shFreshOk[4];
+	const STICK_OUT = 1.18;
+	const STICK_NEAR = 0.025;      // metres
+	// A GRIP A MOMENT EARLY OR A SHORT ONE COUNTS (2026-12-24): squeezed up to EARLY tics before the hand is in, and still held; or let go before the press delay is over
+	const EARLY = 6;
+	private transient int gripTic[2], tapTic[2];
 	private void ShoulderGrace(PlayerPawn pmo, PlayerInfo p, int h, Vector3 hp)
 	{
 		int sr = shLastR[h];
@@ -3016,12 +3056,21 @@ class RSQTR_Rig : EventHandler
 	// 5 s note on how to bring the holsters back. Only while the hands' recenter is on (it is the gesture it tells of).
 	const TIP_TIC = 350;
 	private transient bool tipDone;
+	const TIP_OFF = 140;
+	private transient int tipOff;
+	// he is playing: not held still by a screen, a tally or a cutscene, and no menu or slide is up
+	static bool InPlay(PlayerInfo p) { return p && p.mo && p.mo.health > 0 && !(p.cheats & (CF_FROZEN | CF_TOTALLYFROZEN)) && !level.IsFrozen()  && p.camera == p.mo; }
 	private void RecentreTip(PlayerPawn pmo, PlayerInfo p)
 	{
 		if (tipDone) return;
 		let tc = RSQTR_CvKeep.Find("rsqtr_tip_recentre");
 		if (!tc || tc.GetBool()) { tipDone = true; return; }
 		if (level.maptime < TIP_TIC || !FlagC("rsqtr_recenter_hands", p, true)) return;
+		// ONLY WHEN IT IS TRUE (2026-12-24, the Arcade Systems lane: its red words came up over the board check). It used to print ten seconds into the first map whether
+		// anything was wrong or not. Now: the body has faced well away from the head for TIP_OFF tics, in play, with no screen up
+		bool off = abs(RSQAV_M.Wrap(pmo.angle - BodyYaw(pmo))) > 50.0;
+		tipOff = off && InPlay(p) ? tipOff + 1 : 0;
+		if (tipOff < TIP_OFF) return;
 		tipDone = true;
 		tc.SetBool(true);
 		pmo.A_Print("Holsters in the wrong place? Bring both hands to your chest.", 5);
@@ -3088,6 +3137,9 @@ class RSQTR_Rig : EventHandler
 		// (WF_TWOHANDSTABILIZED) and for 2 s after, a hand passing through a holster's sphere is not counting toward the hint.
 		if ((p.WeaponState & WF_TWOHANDSTABILIZED) != 0) stgTwoHand = level.maptime;
 		if (stgTwoHand > 0 && level.maptime - stgTwoHand < 70) { StruggleReset(h); stgPressed[h] = false; return; }
+		// NOR IS A HAND THAT IS DOING SOMETHING ELSE THERE (2026-12-24): lying on the chest, wiping it, or on its way to the ear (rsqav/gestures.zs)
+		let wb = WornBody();
+		if (wb && (wb.geFeel[h] || wb.geRubs[h] || wb.geUp[h] || wb.geOnChest[h])) { StruggleReset(h); stgPressed[h] = false; return; }
 		// A THROW IS NO MISS (owner 2026-11-09 18:53, rig test: the grenade wind-up through the shoulder ring counted 2 of 3):
 		// while that hand holds a grenade and for 1 s after it leaves the hand (the follow-through), no count.
 		// NEVER WHILE DOWN (owner 2026-11-09 19:27; rig follow-up: crouched DOWN, the resting off hand went in and out of
@@ -3166,8 +3218,7 @@ class RSQTR_Rig : EventHandler
 		let tc = RSQTR_CvKeep.Find("rsqtr_tip_seated");
 		if (!tc || tc.GetBool()) { seatTipDone = true; return; }
 		if (!rsqtr_tip_recentre && FlagC("rsqtr_recenter_hands", p, true)) recentreDue = true;   // shown (or to be shown) this run
-		if (OptC("rsqtr_profile_active", p, 1) < 3) return;
-		if (recentreDue && level.maptime >= TIP_TIC - 175 && level.maptime < TIP_TIC + 175) return;
+		if (OptC("rsqtr_profile_active", p, 1) < 3 || !InPlay(p)) return;
 		seatTipDone = true;
 		tc.SetBool(true);
 		pmo.A_Print("Seated: your hip and belt spots sit higher and forward.", 5);

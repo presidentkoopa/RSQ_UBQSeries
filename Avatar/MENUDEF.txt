@@ -190,6 +190,8 @@ OptionMenu "RSQTR_Test"
 	Option "Quick Swap", "rsqtr_quickswap", "OnOff"
 	// tip: Your gun at another gun's holster: that gun comes to your hand and yours goes into the wheel or takes that holster.
 	Option "Swap At Holster", "rsqtr_swap", "RSQTR_Swap"
+	// tip: A gun stays in the empty holster you put it in, and that one is its own from then on. Off: it flies back to its old one.
+	Option "Guns Stay Where Put", "rsqtr_putwhere", "OnOff"
 	// tip: What each holster holds is kept from level to level.
 	Option "Keep Between Levels", "rsqtr_keep", "OnOff"
 	// tip: Use during the watch check moves that hand's gun to the other hand.

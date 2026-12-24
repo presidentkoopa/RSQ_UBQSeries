@@ -1,0 +1,232 @@
+version "4.14"
+// ATTACKS THE HOLSTERS. Three parts, each on its own switch: hx_reach (does the holster he sees answer?), hx_solo (one thing at a time, with the answer known),
+// hx_chaos <tics> (both hands at random, and what must never happen looked for every tic). gp_go 1 starts it. Lines: HX.
+class HolsterAttack : EventHandler
+{
+	static const String GUNS[] = { "VDVR_Pistol", "VDVR_Shotgun", "VDVR_Super", "VDVR_Chaingun", "VDVR_Rocket", "VDVR_Plasma", "VDVR_Bfg", "VDVR_Saw" };
+	static const int PLACE[] = { 0, 1, 6, 7, 4, 5 };
+	static const String PN[] = { "left hip", "right hip", "left chest", "right chest", "left shoulder", "right shoulder" };
+	bool on; int part, t, step, nBad[24], ran[24]; uint rnd; String why[24];
+	Vector3 want[2], now[2]; bool grip[2], trig[2];
+	static void Put(Name n, String s) { let c = CVar.FindCVar(n); if (c && c.GetString() != s) c.SetString(s); }
+	int Rand(int n) { rnd = rnd * 1103515245 + 12345; return int((rnd >> 8) % uint(max(1, n))); }
+	PlayerPawn Me() { return players[consoleplayer].mo; }
+	RSQAV_Handler B() { return RSQAV_Handler(EventHandler.Find("RSQAV_Handler")); }
+	RSQTR_Rig Rig() { return RSQTR_Rig.Get(); }
+	Vector3 HeadPose(int k) { let c = CVar.FindCVar('qz_hmd'); Array<String> w; if (c) { String s = c.GetString(); s.Split(w, " ", TOK_SKIPEMPTY); } return w.Size() < 6 ? (0, 1.6, 0) : k ? (w[3].ToDouble(), w[4].ToDouble(), w[5].ToDouble()) : (w[0].ToDouble(), w[1].ToDouble(), w[2].ToDouble()); }
+	Vector3 Room(Vector3 m)
+	{
+		let b = B(); Vector3 d = (m.x, m.y, m.z * level.pixelstretch) - b.frEye, h = HeadPose(0), a = HeadPose(1); d /= 34.0;
+		double c = cos(b.frHy), s = sin(b.frHy), right = d.x * s - d.y * c, ahead = d.x * c + d.y * s, y = a.y;      // the head's own turn in the room
+		return (h.x + right * cos(y) - ahead * sin(y), h.y + d.z, h.z - ahead * cos(y) - right * sin(y));
+	}
+	static bool Lefty() { return RSQTR_Body.LeftHanded(); }
+	Vector3 Away(int h) { Vector3 e = HeadPose(0); return (e.x + ((h == 1) != Lefty() ? -0.28 : 0.28), e.y - 0.45, e.z - 0.42); }
+	void Hands()
+	{
+		for (int h = 0; h < 2; h++)
+		{
+			Vector3 d = want[h] - now[h]; double l = d.Length();
+			now[h] = l < 0.12 ? want[h] : now[h] + d / l * 0.12;      // 4 m a second: a quick hand
+			Put((h == 1) != Lefty() ? 'qzt_lhand' : 'qzt_rhand', String.Format("%.4f %.4f %.4f 30 0 0", now[h].x, now[h].y, now[h].z));
+			Rig().gripDown[h] = grip[h];
+		}
+		int m = Lefty() ? 1 : 0; Put('qzt_rtrigger', trig[m] ? "1" : "0"); Put('qzt_ltrigger', trig[1 - m] ? "1" : "0");
+	}
+	bool At(int h) { return (want[h] - now[h]).Length() < 0.012 && (Room(RSQTR_Body.Hand(Me(), h)) - now[h]).Length() < 0.03; }      // and the engine has seen it there
+	Vector3 Seen(int r)      // the holster's grip as he sees it, in the map
+	{
+		let g = Rig(); let me = Me(); bool ok; Vector3 v; int m = g.WornMount(me, r);
+		if (m >= 0 && m < 4) { [ok, v] = B().WornGrip(me, m); if (ok) return v; }
+		return g.RegionAt(me, r);
+	}
+	String Held(int h)
+	{
+		let p = players[consoleplayer]; let w = h ? p.OffhandWeapon : p.ReadyWeapon;
+		if (!w || w is "VDVR_FreeHand" || w is "VDVR_Fist" || !(w is "VDVR_Gun")) return "";
+		return RSQTR_Rig.MainOf(w.GetClassName());
+	}
+	String What(int r) { return Rig().Content(Me(), r); }
+	String All() { String s = String.Format("main %s off %s |", Held(0), Held(1)); for (int i = 0; i < 6; i++) s = s .. String.Format(" %s=%s", PN[i], What(PLACE[i])); return s; }
+	void Bad(int k, String name, String s) { nBad[k]++; why[k] = name; if (nBad[k] <= 6) Console.Printf("HX BAD %d %s: %s", level.maptime, name, s); }
+	void Ok(int k, String name) { ran[k]++; why[k] = name; }
+
+	// ---- reach
+	String poseNow; int poseT, ri; Vector3 err;
+	void Reach()
+	{
+		String s = ""; let c = CVar.FindCVar('qz_hmd'); if (c) s = c.GetString();
+		if (s != poseNow) { poseNow = s; poseT = 0; ri = 0; }
+		if (s == "9 9 9 0 0 0") { Next(); return; }
+		poseT++;
+		if (poseT < 14) { want[0] = Away(0); want[1] = Away(1); return; }
+		if (ri >= 12) return;
+		int h = ri & 1, r = PLACE[ri / 2];
+		want[1 - h] = Away(1 - h);
+		Vector3 v = Seen(r); want[h] = Room(v);
+		if (At(h) ? ++t >= 4 : ++late > 90)
+		{
+			t = 0; if (late > 90) { late = 0; ri++; Console.Printf("HX probe never got there [%s] %s", s, PN[(ri - 1) / 2]); return; } late = 0; Vector3 hp = RSQTR_Body.Hand(Me(), h); double miss = RSQTR_Body.RoomMetres(hp, v) * 100; int got = Rig().HoverRegion(h);
+			Vector3 at = Rig().RegionAt(Me(), r); double gap = RSQTR_Body.RoomMetres(v, at) * 100;
+			Ok(0, "reach"); if (miss > 3) Console.Printf("HX probe off by %.1f cm [%s] %s", miss, s, PN[ri / 2]);
+			bool back = ri / 2 >= 4 && (got == 4 || got == 5);
+			if (got != r && !back) Bad(0, "reach", String.Format("[%s] %s hand on the %s: answers %s (seen holster is %.0f cm from its reach's middle)", s, h ? "off" : "main", PN[ri / 2], got < 0 ? "NOTHING" : RSQTR_Region.NAMES[got], gap));
+			ri++;
+		}
+	}
+	// ---- a hand that trembles at the edge of a holster: how often does it go in and out (a buzz each time)?
+	int tr, trSeen, trFlips, trIn; void Tremble()
+	{
+		int r = PLACE[tr % 4]; double rad = Rig().RegionRadius(players[consoleplayer], r);
+		Vector3 v = Seen(r); Vector3 a = Room(v); double off = (rad - 0.004) + 0.007 * sin(t * 97.0) + 0.004 * sin(t * 61.0);
+		int h = tr & 1; double side = h ? -1 : 1;
+		want[1 - h] = Away(1 - h); want[h] = a + (0, 0, -off); now[h] = want[h];
+		int got = Rig().HoverRegion(h);
+		if (t > 8) { if (got != trSeen) trFlips++; if (got >= 0) trIn++; }
+		trSeen = got;
+		if (++t > 113) { Ok(1, "tremble"); if (trFlips > 6) Bad(1, "tremble", String.Format("%s: went in and out %d times in 3 s", PN[tr % 4], trFlips)); t = 0; trFlips = 0; trIn = 0; if (++tr >= 4) { tr = 0; Next(); } }
+	}
+	// ---- one thing at a time
+	int phaseWas; int act, phase, hand, place2, gun; String before, inside, other; int late;
+	void Clear() { let g = Rig(); for (int r = 0; r < RSQTR_Region.N; r++) { g.lastPut[r] = ""; g.lockCls[r] = ""; } }
+	void Give(int h, String c)
+	{
+		let p = players[consoleplayer]; let me = Me();
+		if (h == 0) { me.A_SelectWeapon(c); return; }
+		let vg = VDVR_Game(EventHandler.Find("VDVR_Game")); Name n = c == "" ? "VDVR_FreeHand" : c .. "Twin"; vg.WantOff(me, n);
+	}
+	// each case: hold a gun, put it away, take it back, then come with another gun while it is full, then an empty hand at an empty holster
+	void Solo()
+	{
+		int n = 8;
+		if (act >= n) { Next(); return; }
+		hand = act & 1; place2 = act < 12 ? PLACE[act / 2] : PLACE[(act * 5 + act / 6) % 6]; gun = (act + CVar.FindCVar('hx_seed').GetInt() * 3) % 8; place2 = PLACE[(act * 5 + act / 6) % 6];
+		String G1 = GUNS[gun], G2 = GUNS[(gun + 3) % 8]; int h = hand;
+		want[1 - h] = Away(1 - h); t++; if (phase != phaseWas) { phaseWas = phase; late = 0; }
+		switch (phase)
+		{
+		case 0: if (t == 1) { Clear(); want[h] = Away(h); Me().A_SelectWeapon(h ? "VDVR_Fist" : G1); } if (h && t == 45) { Me().A_SelectWeapon(GUNS[(gun + 5) % 8]); } if (h && t == 80) Give(1, G1);
+			if (t > (h ? 130 : 45)) { if (Held(h) != G1) { Bad(2, "setup", String.Format("%s hand never took %s: %s", h ? "off" : "main", G1, All())); act++; phase = 0; t = 0; return; } phase = 1; t = 0; } return;
+		case 1: case 3: case 5: case 7:      // go there and grip
+			want[h] = Room(Seen(place2));
+			if (t == 1) { before = Held(h); inside = What(place2); other = Held(1 - h); }
+			if (At(h) && t > 12) { late++; grip[h] = late < 9; if (late > 9) { late = 0; phase++; t = 0; } }
+			return;
+		case 2: case 4: case 6: case 8:
+			want[h] = Away(h);
+			if (t < 60) return;
+			{
+				String at = String.Format("%s hand at the %s, had %s, holster had %s -> %s", h ? "off" : "main", PN[(act * 5 + act / 6) % 6], before == "" ? "nothing" : before, inside == "" ? "nothing" : inside, All());
+				bool twin = other != "" && other == before; int k = 3 + phase / 2 - 1; Ok(k, phase == 2 ? "put away" : phase == 4 ? "take back" : phase == 6 ? "swap" : "empty at empty");
+				if (phase == 2 && (Held(h) != "" || !Somewhere(before))) Bad(k, "put away", at);
+				if (phase == 4 && Held(h) != inside) Bad(k, "take back", at);
+				if (phase == 6 && (Held(h) != inside || inside == "")) Bad(k, "swap", at);
+				if (phase == 6 && !Somewhere(before) && Held(1 - h) != before) { Ok(9, "swapped gun out of sight"); if (nBad[9] < 3) Console.Printf("HX NOTE the swapped gun is on no holster: %s", at); nBad[9]++; }
+				if (phase == 8 && Held(h) != before) Bad(k, "empty at empty", at);
+				if (other != Held(1 - h) && !twin) { Bad(8, "other hand changed", String.Format("it had %s; %s", other == "" ? "nothing" : other, at)); }
+			}
+			t = 0;
+			if (phase == 2) { phase = 3; return; }
+			if (phase == 4) { phase = 41; return; }
+			if (phase == 6) { phase = 61; return; }
+			act++; phase = 0; return;
+		case 41:      // put it back, then come with another
+			if (t < 60) want[h] = Room(Seen(place2));
+			if (t < 60 && At(h) && t > 12 && late < 9) late++; grip[h] = late > 0 && late < 9; if (t == 60) { late = 0; grip[h] = false; want[h] = Away(h); Me().A_SelectWeapon(h ? GUNS[(gun + 5) % 8] : G2); } if (t < 60) return; want[h] = Away(h);
+			if (h && t == 100) Give(1, G2); if (t > (h ? 150 : 105)) { phase = Held(h) == G2 && What(place2) != "" ? 5 : 9; if (phase == 9) Console.Printf("HX note: no swap test for %s: %s", G1, All()); t = 0; } return;
+		case 61:      // both away, an empty hand at an empty place
+			if (t == 1) { Clear(); if (h) Give(1, ""); } if (t == 40) Me().A_SelectWeapon("VDVR_Fist"); if (t > 100) { phase = 7; t = 0; } return;
+		case 9: act++; phase = 0; t = 0; return;
+		}
+	}
+	// ---- quick hands: a grip of one tic, and one squeezed before the hand is there. A pistol goes in and out eight ways
+	int qk, qs, qw; String qh; void Quick()
+	{
+		if (qk >= 16) { Next(); return; }
+		int h = 0, r = PLACE[(qk / 2) % 6]; bool early = qk & 1; t++;
+		if (qs == 0) { if (t == 1) { if (qk == 0) Clear(); want[0] = Away(0); want[1] = Away(1); if (qk == 0) Me().A_SelectWeapon(GUNS[0]); } if (t > 50) { qs = 1; t = 0; qh = Held(0); } return; }
+		if (qs == 1)
+		{
+			want[0] = Room(Seen(r));
+			if (early && t == 1) grip[0] = true;
+			if (early) now[0] = want[0];
+			int at = Rig().HoverRegion(0);
+			if (at == r && !qw) { qw = t; if (!early) grip[0] = true; }
+			else if (!early && qw && t == qw + 1) grip[0] = false;
+			if (t > 70 || (qw && t > qw + 45)) { grip[0] = false; Ok(early ? 19 : 18, early ? "grip squeezed early" : "grip of one tic"); if (early && qw > 6) Console.Printf("HX note: the rig was %d tics late, no fair test", qw); else if (Held(0) == qh) Bad(early ? 19 : 18, early ? "grip squeezed early" : "grip of one tic", String.Format("%s, hand seen there after %d tics, still %s: %s", PN[(qk / 2) % 6], qw, qh == "" ? "empty" : qh, All())); qs = 0; t = 0; qw = 0; qk++; }
+		}
+	}
+	bool Somewhere(String c) { for (int i = 0; i < 6; i++) if (What(PLACE[i]) == c) return true; return false; }
+	// ---- chaos
+	int st[2], tm[2], pl[2], left, dupT[8], lostT[8], dblT, pendT, nullT[2], sideT, ops, fly, wrongT; Weapon pend;
+	void Chaos()
+	{
+		let p = players[consoleplayer]; let me = Me(); let g = Rig();
+		if (left <= 0) { Next(); return; }
+		left--;
+		for (int h = 0; h < 2; h++)
+		{
+			tm[h]--;
+			if (st[h] == 0) { want[h] = Away(h) + ((Rand(21) - 10) * 0.01, (Rand(21) - 10) * 0.01, 0); if (tm[h] <= 0) { st[h] = 1; pl[h] = PLACE[Rand(6)]; if (Rand(5) == 0) pl[h] = pl[1 - h]; tm[h] = Rand(14); } }
+			else if (st[h] == 1) { want[h] = Room(Seen(pl[h])) + ((Rand(5) - 2) * 0.01, (Rand(5) - 2) * 0.01, (Rand(5) - 2) * 0.01); if (At(h) && tm[h] <= 0) { st[h] = 2; tm[h] = 1 + Rand(20); grip[h] = true; ops++; } }
+			else if (tm[h] <= 0) { grip[h] = false; int d = Rand(4); if (d == 0) { st[h] = 1; tm[h] = Rand(6); } else { st[h] = 0; tm[h] = Rand(25); } }
+			trig[h] = Rand(12) == 0 ? !trig[h] : trig[h];
+		}
+		int x = Rand(400);
+		if (x < 4) Console.Printf("HE %d event %d", level.maptime, x); if (x == 0) me.A_SelectWeapon(GUNS[Rand(8)]); else if (x == 1) { let vg = VDVR_Game(EventHandler.Find("VDVR_Game")); let m = VDVR_Gun(p.ReadyWeapon); if (m) vg.WantOff(me, Rand(2) && m.twinKind != 'None' ? m.twinKind : Name('VDVR_FreeHand')); }
+		else if (x == 2) me.A_SelectWeapon("VDVR_Fist"); else if (x == 3 && Rand(4) == 0) { let c = CVar.FindCVar('rsqtr_swap'); if (c) c.SetInt(1 - c.GetInt()); }
+		Watch();
+		if (left == 0) { grip[0] = false; grip[1] = false; trig[0] = false; trig[1] = false; }
+	}
+	bool pairOk[8];      // both of a pair are out, or one is put away: a gun in a holster and its twin in the other hand are two guns
+	void Watch()
+	{
+		let p = players[consoleplayer]; let me = Me(); let g = Rig(); bool calm = p.PendingWeapon == WP_NOCHANGE && g.offNext[0] == "";
+		for (int i = 0; i < 8; i++)
+		{
+			class<Inventory> c = GUNS[i]; int n = 0; String s = GUNS[i];
+			for (int k = 0; k < 6; k++) if (What(PLACE[k]) == s) n++;
+			bool held = Held(0) == s || Held(1) == s;
+			if (!me.FindInventory(c)) { Bad(10, "GUN LOST FROM YOU", s .. ": " .. All()); me.GiveInventory(c, 1); }
+			if (Held(0) == s && Held(1) == s) pairOk[i] = true; else if (Held(1) != s) pairOk[i] = false;
+			dupT[i] = n > 1 || (n > 0 && calm && (Held(0) == s || (Held(1) == s && !pairOk[i]))) ? dupT[i] + 1 : 0; if (dupT[i] == 40) Bad(11, "GUN IN TWO PLACES", s .. ": " .. All());
+			int home = g.LockedTo(0, s); lostT[i] = home >= 0 && !n && !held && calm && What(home) == "" ? lostT[i] + 1 : 0; if (lostT[i] == 40) Bad(12, "GUN NOT HOME", s .. " belongs at " .. RSQTR_Region.NAMES[home] .. ": " .. All());
+		}
+		if (p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon == pend) { if (++pendT == 105) Bad(13, "SWITCH STUCK", String.Format("waiting for %s: %s, raw %s/%s", pend ? pend.GetClassName() .. "" : "nothing", All(), p.ReadyWeapon ? p.ReadyWeapon.GetClassName() .. "" : "none", p.OffhandWeapon ? p.OffhandWeapon.GetClassName() .. "" : "none")); } else pendT = 0;
+		pend = p.PendingWeapon;
+		for (int h = 0; h < 2; h++) { let w = h ? p.OffhandWeapon : p.ReadyWeapon; nullT[h] = w == null || p.FindPSprite(h ? PSP_OFFHANDWEAPON : PSP_WEAPON) == null ? nullT[h] + 1 : 0; if (nullT[h] == 70) Bad(14, "HAND DEAD", String.Format("%s hand: %s", h ? "off" : "main", All())); }
+		let mg = VDVR_Gun(p.ReadyWeapon), og = VDVR_Gun(p.OffhandWeapon); sideT = (mg && mg.side == 1) || (og && og.side == 0) || (p.ReadyWeapon is "VDVR_FreeHand") ? sideT + 1 : 0; if (sideT == 20) Bad(15, "WRONG HAND'S GUN", All() .. " raw " .. (mg ? mg.GetClassName() .. "" : "none") .. "/" .. (og ? og.GetClassName() .. "" : "none"));
+		bool gun = Held(0) != ""; bool low = mg && mg.begun && mg.low > 0.5 && calm; wrongT = low ? wrongT + 1 : 0; if (wrongT == 70) Bad(16, "GUN HANGS LOW", All());
+		if (g.offNext[0] != "") { if (++fly == 140) Bad(17, "OFF HAND'S DRAW NEVER CAME", g.offNext[0] .. ": " .. All()); } else fly = 0;
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let c = CVar.FindCVar('hx_memo'); String s = ""; if (e.Name.IndexOf("hx_") != 0) return;
+		for (int i = 0; i < 6; i++) s = s .. String.Format("%s=%s(%s) ", PN[i], What(PLACE[i]), Rig().lockCls[PLACE[i]]);
+		if (e.Name == "hx_fill") { for (int i = 0; i < 6; i++) { Rig().lastPut[PLACE[i]] = i == 3 ? "" : GUNS[i + 1]; Rig().lockCls[PLACE[i]] = i == 3 ? "" : GUNS[i + 1]; } Me().A_SelectWeapon(GUNS[0]); }
+		if (e.Name == "hx_remember") { c.SetString(s); Console.Printf("HX REMEMBER %s", s); }
+		if (e.Name == "hx_compare") Console.Printf("HX %s on %s: %s | hands %s / %s", c.GetString() == s ? "KEPT" : "BAD CHANGED", level.MapName, s, Held(0), Held(1));
+	}
+	void Next() { part++; t = 0; phase = 0; act = 0; grip[0] = false; grip[1] = false; Console.Printf("HX part %d at %d", part, level.maptime); }
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar('gp_go'); if (!c || !c.GetInt()) return;
+		let me = Me(); let p = players[consoleplayer];
+		if (!on)
+		{
+			on = true; rnd = CVar.FindCVar('hx_seed').GetInt() * 7919; now[0] = Away(0); now[1] = Away(1); left = CVar.FindCVar('hx_chaos').GetInt(); part = 0;
+			for (int i = 0; i < 8; i++) { class<Inventory> g = GUNS[i]; me.GiveInventory(g, 1); }
+			let it = ThinkerIterator.Create("Actor"); Actor a; Array<Actor> dead; while (a = Actor(it.Next())) if (a.bIsMonster) dead.Push(a); for (int i = 0; i < dead.Size(); i++) dead[i].Destroy();
+			if (!CVar.FindCVar('hx_reach').GetInt()) part = 2;
+			else for (int i = 0; i < 6; i++) { Rig().lastPut[PLACE[i]] = GUNS[i + 1]; Rig().lockCls[PLACE[i]] = GUNS[i + 1]; }
+		}
+		p.cheats |= CF_NOTARGET | CF_INFINITEAMMO | CF_GODMODE2 | CF_GODMODE | CF_NOVELOCITY; me.health = 100; p.health = 100;
+		if (part == 0) Reach(); else if (part == 1) Tremble(); else if (part == 2) { if (CVar.FindCVar('hx_solo').GetInt()) Solo(); else Next(); } else if (part == 3) Quick(); else if (part == 4) Chaos();
+		else
+		{
+			for (int i = 0; i < 24; i++) if (ran[i] || nBad[i]) Console.Printf("HX TOTAL %s: %d bad of %d", why[i], nBad[i], ran[i]);
+			Console.Printf("HX chaos: %d grips. HX DONE", ops); c.SetInt(0);
+		}
+		Hands();
+	}
+}
