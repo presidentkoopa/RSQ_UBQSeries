@@ -434,6 +434,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 			typing.Clear(); curW.Clear(); curH.Clear();
 			oneMap = h.run.row == 0;
 			up = true; clock = 0; lockedAt = 0; sunk = 0;
+			if (h.wallDown) Sink(int(RSQAS_SecretToy.TALL));     // ROUTE-2 (code read 2026-12-24): a new route's cards, and the wall is down: they are down with it, not in the air
 			Console.Printf("RSQAS room art: %d pieces, %d of them the drawings", glyphs.Size(), reveal.Size());
 			return;
 		}

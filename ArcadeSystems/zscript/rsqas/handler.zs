@@ -98,6 +98,7 @@ class RSQAS_Handler : EventHandler
 	int toRead, seedNow, rng;
 	int endTic;
 	bool leaving;
+	bool wallDown;              // ROUTE-2 (code read 2026-12-24): the wall the boards hang on has gone down in this visit (secret.zs Lower), whoever's route it is now
 	// what the overlay shows (written in play, read in ui)
 	String uHead, uSub, uLeft1, uLeft2, uLeft3, uRight1, uRight2, uRight3;
 	int uPick;                  // -1 none, 0 left, 1 right: the alcove being stood in
@@ -451,7 +452,7 @@ class RSQAS_Handler : EventHandler
 		typing.Clear();
 		typeNext = type;
 		Wipe(signHead);
-		if (run && run.open) { Wipe(signLeft); Wipe(signRight); Wipe(numL); Wipe(numR); signPick = uPick; numLeft = ""; numRight = ""; return; }      // the wall they stand on is down (secret.zs)
+		if (wallDown || (run && run.open)) { Wipe(signLeft); Wipe(signRight); Wipe(numL); Wipe(numR); signPick = uPick; numLeft = ""; numRight = ""; return; }      // the wall they stand on is down (secret.zs)
 		Array<String> hw; uHead.Split(hw, " ");
 		// the narrow middle board (60 wide): the head's words one under another, the small line at the foot
 		double hz = 136;
@@ -743,7 +744,17 @@ class RSQAS_Handler : EventHandler
 		RSQAS_Run.Clear();
 		run = null;
 		Console.Printf("RSQAS route: a new route will be drawn in the room");
-		if (inRoom && !leaving) { resume = false; BeginBuild(); }
+		if (inRoom && !leaving)
+		{
+			// ROUTE-2, SCREENS-2, SCREENS-5 (code read 2026-12-24): there is no run until the new one is built, and the old one's tally, cards, holograms and
+			// route map came down with it: they stayed, and a hand at the old board read a run that was not there
+			resume = false;
+			let tl = RSQAS_Tally(EventHandler.Find("RSQAS_Tally"));
+			if (tl && tl.phase >= 1 && tl.phase <= 3) { tl.Wipe(); if (tl.phase < 3) tl.phase = 0; }      // (the staff roll takes itself away: tally.zs)
+			let art = RSQAS_RoomArt(EventHandler.Find("RSQAS_RoomArt"));
+			if (art) { if (art.hands) art.hands.TakeDown(); art.hands = null; art.Redo(); }               // (it lays itself out again when the building is over)
+			BeginBuild();
+		}
 	}
 
 	ui void Line(Font f, String s, double x, double y, int col, int align, int W, int H)
