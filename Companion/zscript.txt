@@ -17,6 +17,8 @@ version "4.14"
 #include "zscript/rsqco/place.zs"     // ...where he stands: beside you, out of your line, the other side of a door (extends RSQCO_Marine; after brain.zs)
 #include "zscript/rsqco/people.zs"    // ...who he is: himself, a rookie, a veteran, a maniac, a guardian (extends RSQCO_Marine; after tune.zs)
 #include "zscript/rsqco/learn.zs"     // ...he learns how you play (extends RSQCO_Marine; after brain.zs)
+#include "zscript/rsqco/director.zs"  // ...a map gets its highs and lows, by him alone (extends RSQCO_Marine; after brain.zs and tune.zs)
+#include "zscript/rsqco/mapmind.zs"   // ...you are lost: he shows you a door you have not opened, or a wall (extends RSQCO_Marine; after lines.zs)
 #include "zscript/rsqco/attach.zs"    // ...and what is on its mounts: every attachment the player carries, shown and counted
 #include "zscript/rsqco/lamp.zs"      // his helmet lamp: its glow, its beam, and how it lights a room (extends RSQCO_Marine)
 #include "zscript/rsqco/hook.zs"      // his hook: with RSQ Grapple loaded, when you hook away he hooks after you (extends RSQCO_Marine)

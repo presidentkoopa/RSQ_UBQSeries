@@ -53,7 +53,7 @@ extend class RSQCO_Marine
 	const SIT_AFTER = 2100;         // tics both of you have stood (a minute)
 	const SIT_LEASH = 64.0;
 
-	int rs, rsTic, rsStill;
+	int rsNow, rsTic, rsStill;
 	bool rsRead, rsAsleep, rsUse;
 	String rsClip;                  // the film he gets up in
 	double rsYaw, rsUp, rsT0, rsT1, rsRate;
@@ -75,8 +75,8 @@ extend class RSQCO_Marine
 		return true;
 	}
 
-	bool OnRest() { return rs != RS_NONE; }
-	bool RestHides() { return rs == RS_WAIT; }
+	bool OnRest() { return rsNow != RS_NONE; }
+	bool RestHides() { return rsNow == RS_WAIT; }
 
 	private void RestNote()
 	{
@@ -138,7 +138,7 @@ extend class RSQCO_Marine
 				rsT0 = back ? 110.0 : 130.0; rsT1 = back ? 185.0 : 225.0;      // (from when he is sat up in the film to when he is on his feet)
 				rsYaw = t + (random[RSQCO_Idle](0, 1) == 0 ? 0.0 : 180.0);
 				RestOn(mid + (front * 3.0, 0), (front, 0), RS_LIEUP);
-				rs = RS_OUT; nPassedOut++;
+				rsNow = RS_OUT; nPassedOut++;
 				Say(String.Format("COUCH he is out cold, %s", back ? "on his back" : "on his side"));
 				return true;
 			}
@@ -149,7 +149,7 @@ extend class RSQCO_Marine
 				rsClip = "standup"; rsT0 = 22.0; rsT1 = 60.0;
 				rsYaw = t + 90.0;
 				RestOn(mid + (off + front * 2.0, 0), (front, 0), RS_SEATUP);
-				rs = RS_SEAT;
+				rsNow = RS_SEAT;
 				Say("COUCH he is sat on it");
 				return true;
 			}
@@ -190,8 +190,8 @@ extend class RSQCO_Marine
 	// (marine.zs Order, Used) an order while he rests gets him up, whichever it is but "stay"
 	bool RestAsked(int what)
 	{
-		if (rs == RS_NONE || rs == RS_WAIT) return false;
-		if (rs == RS_UP) return true;
+		if (rsNow == RS_NONE || rsNow == RS_WAIT) return false;
+		if (rsNow == RS_UP) return true;
 		if (what == O_STAY) return true;
 		RestWake(1.2);
 		return true;
@@ -199,20 +199,20 @@ extend class RSQCO_Marine
 
 	void RestWake(double rate)
 	{
-		if (rs != RS_SEAT && rs != RS_OUT && rs != RS_FLOOR) return;
-		rsAsleep = rs == RS_OUT;
+		if (rsNow != RS_SEAT && rsNow != RS_OUT && rsNow != RS_FLOOR) return;
+		rsAsleep = rsNow == RS_OUT;
 		rsRate = rate;
 		if (body == null || !body.captured) { RestEnd(); return; }
 		body.restClip = "";
-		if (rs == RS_OUT && body.MoveIn(rsClip)) body.shotRate = rate;
+		if (rsNow == RS_OUT && body.MoveIn(rsClip)) body.shotRate = rate;
 		else body.DoMove(rsClip, rsYaw, rate);
-		rs = RS_UP; rsTic = level.maptime;
+		rsNow = RS_UP; rsTic = level.maptime;
 		Say("COUCH he gets up");
 	}
 
 	private void RestEnd()
 	{
-		rs = RS_NONE;
+		rsNow = RS_NONE;
 		bThruActors = false;
 		if (body != null) body.RestOver();
 		if (!TestMobjLocation()) { SetOrigin(rsTo, false); if (!TestMobjLocation()) PlaceNear(leader.pos, leader.angle); }
@@ -229,7 +229,7 @@ extend class RSQCO_Marine
 		if (foe != null || level.maptime - lastFoeTic < SIT_AFTER || body == null || !body.captured || body.shotOn || !OnFloor()) return false;
 		body.DoMove("floorsit", angle, 1.4);
 		if (!body.MoveIn("floorsit")) return false;
-		rs = RS_FLOOR; rsTic = level.maptime;
+		rsNow = RS_FLOOR; rsTic = level.maptime;
 		rsClip = "floorup"; rsT0 = 200.0; rsT1 = 201.0;              // (he gets up where he sat)
 		rsYaw = angle; rsUp = 1.0; rsFrom = pos; rsTo = pos; rsYou = leader.pos;
 		rsAsleep = false;
@@ -247,10 +247,10 @@ extend class RSQCO_Marine
 		{
 			rsRead = true;
 			let k = RSQCO_SatOut(leader.FindInventory("RSQCO_SatOut"));
-			if (k != null && k.sat == 2 && InRoom()) { rs = RS_WAIT; rsTic = now; nSatOut++; }
+			if (k != null && k.sat == 2 && InRoom()) { rsNow = RS_WAIT; rsTic = now; nSatOut++; }
 			if (k != null) k.sat = 0;
 		}
-		if (rs == RS_NONE)
+		if (rsNow == RS_NONE)
 		{
 			if (InRoom()) RestNote();
 			// (its own count: idle.zs starts its one again at every look about)
@@ -261,23 +261,23 @@ extend class RSQCO_Marine
 		vel = (0, 0, 0);
 		foe = null; hadFoe = false;
 		lastPos = pos;
-		if (rs == RS_WAIT)
+		if (rsNow == RS_WAIT)
 		{
 			// (the room lays its furniture in its first tics)
 			if (now - rsTic < 25) return true;
 			if (cvMocap == null) cvMocap = CVar.FindCVar("rsqco_mocap");
 			if ((cvMocap == null || cvMocap.GetBool()) && BodyWanted() >= 0 && RestCouch()) return true;
-			rs = RS_NONE;
+			rsNow = RS_NONE;
 			return false;
 		}
-		if (rs != RS_FLOOR) bShootable = false;
+		if (rsNow != RS_FLOOR) bShootable = false;
 		wantYaw = rsYaw; angle = rsYaw;
 		wantGesture = 0;
 		bool ahead = abs(DeltaAngle(rsYaw, AngleTo(leader))) < 80.0;
 		wantLook = ahead ? leader.pos + (0, 0, leader.height * 0.8) : pos + (cos(rsYaw) * 200.0, sin(rsYaw) * 200.0, 30.0);
 		if (body == null) return true;
 		body.resting = true;
-		if (rs == RS_UP)
+		if (rsNow == RS_UP)
 		{
 			body.restFlat = rsAsleep && body.ShotAt() < rsT0;
 			if (!body.MoveIn(rsClip)) { RestEnd(); return false; }
@@ -290,7 +290,7 @@ extend class RSQCO_Marine
 			return true;
 		}
 		body.restUp = rsUp;
-		if (rs == RS_FLOOR)
+		if (rsNow == RS_FLOOR)
 		{
 			if (!body.MoveIn("floorsit")) body.restClip = "floor";
 			if (((now + born) & 7) == 0) Pick();                     // (he keeps his ears open)
@@ -298,7 +298,7 @@ extend class RSQCO_Marine
 			if (stir || (leader.pos.xy - rsYou.xy).Length() > SIT_LEASH) RestWake(stir ? 3.0 : 1.6);
 			return true;
 		}
-		if (rs == RS_SEAT) body.restClip = "seat";
+		if (rsNow == RS_SEAT) body.restClip = "seat";
 		else
 		{
 			// the film's first second, back and forth: he lies there and breathes

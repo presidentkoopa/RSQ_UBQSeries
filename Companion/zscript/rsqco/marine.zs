@@ -356,6 +356,7 @@ class RSQCO_Marine : Actor
 		BnTick();               // (brain.zs)
 		SgTick();               // (signals.zs)
 		LrTick();               // (learn.zs)
+		DrTick();               // (director.zs)
 		RivalTick();            // (rival.zs: what he sees and hears of you in a hunt, his aim in a duel, what he remembers)
 		// (his hook first: while it has him, nothing else moves him. hook.zs)
 		// (...and his hook at a monster before that: while it is out, his hook after you is not asked. hookkick.zs)
@@ -1656,6 +1657,8 @@ class RSQCO_Marine : Actor
 		if (HallTick()) { lastPos = pos; return; }                    // the training hall: he stands aside (hall.zs)
 		if (SgRetreatMove(false)) { lastPos = pos; return; }          // a retreat: he covers you (signals.zs)
 		if (RvTellTick()) { lastPos = pos; return; }                  // where one of you went DOWN once: he slows, looks, goes first (rival.zs)
+
+		if (MapMindTick()) { lastPos = pos; return; }                 // you are lost: he shows you a door not opened, or a wall (mapmind.zs)
 
 		double gap = Distance2D(leader);
 		double dz = leader.pos.z - pos.z;
