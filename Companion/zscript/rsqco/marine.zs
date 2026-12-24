@@ -1058,6 +1058,7 @@ class RSQCO_Marine : Actor
 		// A MONSTER ON TOP OF HIM GETS THE GUN IN ITS FACE (work order B5), whatever the gun's own clock says
 		// (with His Fists on, melee.zs calls Butt in the jab's place; with RSQ Saber loaded the blade has it)
 		if (seesFoe && now >= buttTic && Distance2D(foe) < radius + foe.radius + BUTT_REACH && abs(foe.pos.z - pos.z) < height
+			&& Gun().shot != RSQCO_Gun.S_MELEE && Gun().muzzle >= 25.0      // (Butt does nothing with a pistol or a saw: he shoots instead. In a duel, stood against, he did neither)
 			&& abs(DeltaAngle(aimYaw, yaw)) < 40.0 && (duelOn || (!MeleeOn() && !(BladeOn() && body != null && body.captured))))
 		{
 			Butt(yaw);
@@ -1529,6 +1530,9 @@ class RSQCO_Marine : Actor
 		if (hand == null) hand = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
 		if (hand == null || leader == null || leader.health <= 0)
 		{
+			// (you are dead: DuelTick below is not reached, so the duel or the hunt ends here, or it goes on when a Score life
+			// gets you up. And the next round of Against Me waits its whole rest again)
+			if (hand != null && leader != null) { DuelOver("you are dead"); huNext = 0; }
 			vel.xy = (0, 0);
 			return;
 		}

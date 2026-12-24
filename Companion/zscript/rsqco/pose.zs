@@ -41,7 +41,7 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		ackTics = 30;
-		refused = isDown || foe != null || !OnFloor() || body == null || leader == null;
+		refused = isDown || NotYours() || foe != null || !OnFloor() || body == null || leader == null;
 		if (refused) { Say("POSE: no (down, in a fight, or in the air)"); return; }
 		if (psOn)
 		{

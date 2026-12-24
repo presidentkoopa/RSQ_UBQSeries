@@ -72,6 +72,7 @@ extend class RSQCO_Marine
 			Say(String.Format("TRUST %d at the start of the map", trust));
 			TrustTurns();               // (hunt.zs: he may have broken with you on the last one)
 		}
+		if (broken && !BreakOn()) TrustTurns();         // (Trust, or Trust Can Break You Up, switched off: he comes round now, not on the next map)
 		if (nBump != trBumpSeen)
 		{
 			trBumpSeen = nBump;

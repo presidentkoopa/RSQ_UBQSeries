@@ -117,6 +117,8 @@ extend class RSQCO_Marine
 		let m = MainGun();
 		RSQCO_Gun h = loHeavy != "" ? hand.guns.Find(loHeavy) : null;
 		if (h != null && (!Owns(h) || !Loaded(h))) h = null;
+		// (Shoot would hold it for as long as the monster is beside you, and he would stand there with it: his main has that one)
+		if (h != null && foe != null && !duelOn && leader != null && Bursts(h) && foe.Distance3D(leader) < BlastYou(h)) h = null;
 		if (m != null && (!Owns(m) || !Loaded(m))) m = null;
 		double heavy = h != null ? Worth(h, far, hp, boss) : 0.0;
 		if (h != null && h == held && heavy > 0) heavy += 8.0;              // (as Choose: no swapping for a hair's difference)
