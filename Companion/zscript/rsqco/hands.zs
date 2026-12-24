@@ -64,8 +64,13 @@ class RSQCO_Hands : EventHandler
 		let w = h ? p.OffhandWeapon : p.ReadyWeapon;
 		if (!w || w is "Fist") return true;
 		String n = w.GetClassName(); n = n.MakeLower();
-		return n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0
-			|| n.IndexOf("forcehand") >= 0;       // RSQ Saber's own empty hand while the saber is out (UBQS_ForceHand): its Force is on the trigger
+		if (n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0) return true;
+		// ANY PACK'S OWN EMPTY HAND: a weapon that uses no ammo and whose class or label ends in "hand" (Vanilla Doom VR's
+		// VDVR_FreeHand, "Free Hand"; RSQ Saber's UBQS_ForceHand). Until 2026-12-24 08:25 neither was known, and the left hand's
+		// signs did nothing with either in it (seen in a launch).
+		if (w.AmmoType1 != null) return false;
+		String t = w.GetTag(); t = t.MakeLower();
+		return n.Right(4) == "hand" || t.Right(4) == "hand";
 	}
 
 	// is this hand up over the eyes and before them? (the measure of A FIST UP, below)
