@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 08:00. ONE PAGE. Everything coded has run in the test room and been looked at. ONE LAUNCH IS OWED before it goes to main. NOT WORN, NOT HEARD
+# HANDOFF: RSQ Companion, 2026-12-24 08:21. ONE PAGE. Everything coded has run in the test room. ONE FULL LAUNCH IS OWED before main: an engine memory death is not explained. NOT WORN, NOT HEARD
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -6,9 +6,11 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 ## Where he is
 - **`main`**: the 18 features of 12-23 and `pk3/RSQ_Companion.pk3` built from them. KNOWN FAULT THERE: the left hand's signs do
   nothing with the real Vanilla Doom VR (its empty hand is a weapon, `VDVR_FreeHand`).
-- **`companion-check-2`**: `main` as of 08:00 plus everything below, each also on its own branch. The last full run (launch 8 of ten) was clean, 33 of 33
-  scenes. Since then: the left hand's fix and another lane's Gun Bonsai fixes, merged, NOT COMPILED.
-- NEXT: one full launch (`tools/testroom/room.sh`; HIS WORD FIRST, the ten of 07:14 are used), then merge to `main` and build the packs.
+- **`companion-check-2`**: `main` as of 08:00 plus everything below, each also on its own branch. Full run of 08:03 clean; the left hand's
+  signs and his shoulder work with the real pack. Since then, in Gun Bonsai VR: whose XP his shots, chains, acid and kills are
+  (run, works), and his grenade's (NOT COMPILED). THE LAST LAUNCH DIED OF MEMORY (6.2 GB) in a scene far past real play: unexplained.
+- NEXT: one full launch (`tools/testroom/room.sh`; HIS WORD FIRST, no launch is left), read `logs/<name>.mem` and the stray hits, then merge to
+  `main` and build the packs. After that, pick up: his Gun Bonsai status screen (read 08:10: every use of `menuHand` in Gun Bonsai VR).
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.
 
 ## What is on `companion-check-2` beyond main
@@ -37,7 +39,7 @@ handle and the disc sit in his hand is a guess for his eye.
 
 ## Rules. His words; they bind
 - **CODE ONLY. CHECKS WHEN HE SAYS** (14:18: "code only, checks when i say so, keep me informed what you code"; "keep a
-  log of what you want to test"). The last word (12-24 07:14, ten runs) is used up. No rig run of any kind
+  log of what you want to test"). The last word (12-24 08:02, "three.") is used up. No rig run of any kind
   without a new word. 14:25: "we will test this together i prommiose". "One check is one launch. He counts launches."
 - **A NEW BRANCH FOR EACH FEATURE** (14:19: "USE A NEW FUCKING BRANCH FOR EACH FUCKING FEATURE YOU CODE"). Off `main`,
   pushed, the commit marked NOT TESTED, NOT COMPILED. His word beats the skill's "never create a branch".

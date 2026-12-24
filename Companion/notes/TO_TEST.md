@@ -1,3 +1,19 @@
+# THREE MORE LAUNCHES, 2026-12-24 08:03 to 08:20 (his word: "three."). ALL USED
+
+1. FULL RUN with that day's main merged: no script error, the map change fine, all 58 scene starts. THE LEFT HAND WORKS with the real
+   Vanilla Doom VR: "stay" taken, his shoulder held. Two scenes read FAIL and neither is a fault: 39 (the pinky wandered off, two
+   blows landed; the bash is the third) and 16 (he turned the rocket with his shield; he may do that or dive, whichever comes first).
+   IT ALSO SHOWED: the player's lightsaber gained eleven levels while only he fired.
+2. short: shots and chains fixed, still leaking.
+3. short: THE LEAK IS ACID (an old fault of Gun Bonsai's own: acid went on with a count of 0, a credit of 0 is not written, so it
+   paid the gun in the main hand, the player's off-hand gun's acid too). Fixed: in 780 tics with all sixteen chain upgrades forced on,
+   the only stray was HIS THROWN GRENADE (6 hits). THEN THE ENGINE WAS KILLED at 6.2 GB of memory (tic about 1009): NOT EXPLAINED.
+   Launch 2 played the same scene to its end. The scene has up to 1,000 of his missiles in the air and is far past real play.
+
+CODED SINCE, NOT COMPILED: his grenade pays the gun in his hands.
+**OWED: one full launch**, which now counts every stray hit in every scene and writes the engine's memory once a second
+(`logs/<name>.mem`). Clean, and memory flat: merge `companion-check-2` to `main` and build the packs. NOT BEFORE.
+
 # THE TEN LAUNCHES OF 2026-12-24, 07:14 to 08:00 (his word: "lets go, up to 10 runs again. once we have what we need confiromed we pickup.")
 
 ALL TEN ARE USED. Seven ran clean, three stopped at start-up on a script error of this lane's (2: the test's own; 6: the
