@@ -53,7 +53,7 @@ extend class RSQCO_Marine
 		return v != null && Hostile(v) && !v.bBoss && v.Mass <= HL_MASS && !v.bFloat && !v.bNoGravity && !v.bDontThrust && v.height <= 64.0 && v.radius <= 30.0
 			&& v.pos.z <= v.floorz + 1.0 && v != thatFoe && !(TandemFirst(v) > 0);
 	}
-	private int HoldCrowd()
+	int HoldCrowd()
 	{
 		int n = 0;
 		for (int i = 0; i < bnWho.Size(); i++) if (bnWho[i] != null && bnWho[i] != hlAt && Distance2D(bnWho[i]) < 160.0) n++;

@@ -1,5 +1,5 @@
 // TEST ONLY. next.sh <name>: the list of 2026-12-24, every scene in one launch
-rsqsm_auto_cooldown 0; rsqgd_enabled 0; rsqas_ambush 0; wait 80; god; rsqco_debug 1; qz_state;
+rsqsm_auto_cooldown 0; rsqgd_enabled 0; rsqas_ambush 0; wait 80; god; rsqco_debug 1; vr_hud_scale 1.6; qz_state;
 rsqcn 1; wait 300; rsqcn 2; wait 245; rsqcn 3; wait 270; rsqcn 5; wait 210; rsqcn 4; wait 575; rsqcn 6; wait 130;
 rsqcn 7; wait 20; qz_aimroll 1; qz_hmd "0 1.6 0 -40 0 0"; qz_lhand "0.10 1.30 -0.28 30 -70 110"; wait 120; qz_lhand "0.10 1.30 -0.28 30 -70 -110"; wait 60; qz_lhand "0.05 1.30 -0.28 30 -60 90"; wait 80; qz_hmd "0 1.6 0 0 0 0"; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 60;
 rsqcn 8; wait 490; rsqcn 9; wait 40; rsqcn 10; wait 910; rsqcn 11; wait 820; rsqcn 0; wait 5;

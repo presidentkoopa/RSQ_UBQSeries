@@ -156,7 +156,7 @@ extend class RSQCO_Marine
 		if (mmStage == 1)
 		{
 			if ((pos.xy - lastPos.xy).Length() < 0.5) mmStuck++; else mmStuck = 0;
-			if (far < 14.0) { mmStage = 2; mmTic = now; }
+			if (far < 14.0 || (far < 110.0 && mmStuck > 20)) { mmStage = 2; mmTic = now; }
 			else if (t > 350 || mmStuck > 20) { MmOver("he could not get to it"); return false; }
 			else { pace = min(8.0, far * 0.25 + 1.0); vel.xy = d / far * pace; wantYaw = atan2(d.y, d.x); if (far > 160.0) wantLook = leader.pos + (0, 0, leader.height * 0.9); }
 		}

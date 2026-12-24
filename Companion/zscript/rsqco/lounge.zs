@@ -465,7 +465,7 @@ extend class RSQCO_Marine
 			if (!last) { d = f.At(lgWay[lgAt]) - pos.xy; if (d.Length() < 14.0) lgAt++; }
 			double far = d.Length();
 			if ((pos.xy - lastPos.xy).Length() < 0.5) lgStuck++; else lgStuck = max(0, lgStuck - 1);
-			if (last && far < 5.0) LgBegin();
+			if (last && (far < 5.0 || (far < 30.0 && lgStuck > 12))) LgBegin();      // (somebody has stepped there since: near enough)
 			else if (lgStuck > 40 || now - lgTic > 1400) { Say("LOUNGE no way there after all"); nLgNoWay++; lgNow = LG_REST; lgEnd = now + 70; }
 			else { pace = last ? min(LG_PACE, far * 0.25 + 0.6) : LG_PACE; vel.xy = d / max(far, 0.1) * pace; wantYaw = atan2(d.y, d.x); wantGesture = 1; }
 			if (lgNow == LG_WALK) { wantLook = pos + (cos(wantYaw) * 200.0, sin(wantYaw) * 200.0, 36.0); if (now % 260 < 70 && Distance2D(leader) < 300.0) wantLook = leader.pos + (0, 0, leader.height * 0.9); }

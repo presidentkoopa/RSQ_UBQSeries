@@ -122,6 +122,14 @@ extend class RSQCO_Marine
 		if (cvPassOut == null) cvPassOut = CVar.FindCVar("rsqco_passout");
 		int odds = cvPassOut != null ? cvPassOut.GetInt() : 33;
 		bool cold = random[RSQCO_Idle](1, 100) <= odds;
+		if (cold)
+		{
+			// he lies on the nearest that is all his; with somebody on every one of them he sits
+			int whole = -1;
+			for (int i = 0; i < all.Size(); i++) if ((whole < 0 || all[i].Distance2D(leader) < all[whole].Distance2D(leader)) && RestFree(all[i].pos, 34.0)) whole = i;
+			if (whole < 0) cold = false;
+			else { Actor his = all[whole]; all.Clear(); all.Push(his); }
+		}
 		while (all.Size() > 0)
 		{
 			int k = 0;
@@ -131,7 +139,7 @@ extend class RSQCO_Marine
 			double t = c.angle;
 			Vector2 side = (cos(t), sin(t)), front = (-sin(t), cos(t));
 			Vector3 mid = c.pos;
-			if (cold && RestFree(mid, 34.0))
+			if (cold)
 			{
 				bool back = random[RSQCO_Idle](0, 1) == 0;
 				rsClip = back ? "outback" : "outside";

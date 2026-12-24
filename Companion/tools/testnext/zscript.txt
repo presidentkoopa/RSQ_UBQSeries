@@ -2,7 +2,7 @@ version "4.14"
 // TEST ONLY, never ships. THE LIST OF 2026-12-24 (notes/NEXT.md), ONE LAUNCH. console.txt says which scene (cvar rsqcn) and when.
 // Every scene ends in a line "NEXT PASS n what" or "NEXT FAIL n what"; pictures are looked at besides (qz_state gives the frame).
 // Scenes 1 to 11 in the empty room (testroom's MAP01), 12 on a real map, 20 to 24 in RSQ Arcade Systems' Break Room.
-class RSQCN_Eye : Actor { Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY } States { Spawn: TNT1 A -1; Stop; } }
+class RSQCN_Eye : Actor { Default { Radius 1; Height 1; CameraHeight 0; +NOINTERACTION +NOBLOCKMAP +NOGRAVITY } States { Spawn: TNT1 A -1; Stop; } }
 class RSQCN_Next : EventHandler
 {
 	RSQCN_Eye cam;
@@ -141,7 +141,7 @@ class RSQCN_Next : EventHandler
 	{
 		if (k == 30) { Put(m, 20, -510, 90); a1 = Make("DoomImp", 20, -462, m, 300); m.hlNext = 0; m.nHold = 0; }
 		if (k > 30 && k < 200 && a1 && m.nHold == 0) { m.hlNext = 0; if (m.Distance2D(a1) > 60.0) a1.SetOrigin((m.pos.xy + (cos(m.angle), sin(m.angle)) * 44.0, 0), true); }
-		if (k % 35 == 0) Console.Printf("NEXT 3 tic %d: held %d, his arm %d, imp %s %d health, %.0f from him", k, m.nHold, m.hlAt != null, a1 ? "there" : "gone", a1 ? a1.health : 0, a1 ? a1.Distance2D(m) : 0);
+		if (k % 35 == 0) Console.Printf("NEXT 3 tic %d: band %d, near %d, crowd %d, aim %.0f off, in view %d; held %d, his arm %d, imp %s %d health, %.0f from him", k, m.BnBand(), a1 ? m.MeleeNear(a1, RSQCO_Marine.HL_REACH) : 0, m.HoldCrowd(), a1 ? m.DeltaAngle(m.aimYaw, m.AngleTo(a1)) : 0, m.InHisView(m.pos), m.nHold, m.hlAt != null, a1 ? "there" : "gone", a1 ? a1.health : 0, a1 ? a1.Distance2D(m) : 0);
 		if (m.hlAt != null) { step++; if (k & 32) { camHas = true; camA = -60.0; FilmHim(m, 90.0, 44.0, 0); } }
 		if (k == 260) { Told(m.nHold > 0 && step > 30, String.Format("he took it by the neck %d times and held it %d tics", m.nHold, step)); }
 	}
@@ -332,6 +332,7 @@ class RSQCN_Next : EventHandler
 		if (what24 >= 10) { if (step != 9) { step = 9; Told(did24 >= 8, String.Format("he did %d of the 10 things", did24)); } return; }
 		if (step == 1)
 		{
+			if (m.rsNow != 0) m.SetOrigin(m.rsTo, false);
 			m.LgOver("the next"); m.rsNow = 0; m.bThruActors = false; if (m.body) { m.body.shotOn = false; m.body.RestOver(); }
 			bool can = false;
 			for (int i = 0; i < 6 && !can; i++) can = m.LgGo(f, what24);
