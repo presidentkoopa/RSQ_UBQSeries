@@ -160,8 +160,7 @@ extend class RSQCO_Marine
 		if (!mxCounted) { mxCounted = true; mlRow++; }                           // (a run is one blow in the count to three)
 		double yaw = AngleTo(v);
 		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
-		if (cvCredit == null) cvCredit = CVar.FindCVar("rsqco_credit");
-		Actor by = (cvCredit == null || cvCredit.GetBool()) ? Actor(leader) : Actor(self);
+		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = random[RSQCO_Shot](1, 10) * (run ? 1 : 2);                                // Doom's punch; half of it for each of a run
 		if ((v.bBoss || HisLately(v)) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		String what = v.GetClassName() .. "";
@@ -227,8 +226,8 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		if (((now + born) & 3) != 1 || now < mxBackNext || now < mlTic || mlMove != ML_NONE || !MxOn() || !MxFree()) return false;
-		// what stops him fighting at all (marine.zs Fight): He Fights off, told to hold his fire, the Break Room
-		if ((cvFight != null && !cvFight.GetBool()) || holdFire || level.MapName.Left(5) ~== "RSQAR") return false;
+		// what stops him fighting at all (marine.zs Fight): He Fights off, told to hold his fire, the Break Room, a room of the training hall that takes his gun
+		if ((cvFight != null && !cvFight.GetBool()) || holdFire || level.MapName.Left(5) ~== "RSQAR" || HallNoGuns()) return false;
 		Actor v = null;
 		double near = 0;
 		let it = BlockThingsIterator.Create(self, 192.0);
