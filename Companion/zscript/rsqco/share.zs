@@ -26,6 +26,7 @@ extend class RSQCO_Marine
 	const SH_BUSY = 160.0;          // a monster of his this near: he has other things to do
 	const SH_HURT = 35;             // your health under this
 	const SH_STIMS = 2;             // stimpacks he has a map
+	const SH_NADES = 2;             // grenades he gives you a map (this lane's number, as SH_STIMS)
 	const SH_LOW = 2;               // pickups' worth of ammo at which you are low, and which he must have to give one
 	const SH_SPEED = 8.0;           // units a tic along the floor
 	const SH_RATE = 1.5;            // the filmed throw is played this many times as fast
@@ -40,6 +41,7 @@ extend class RSQCO_Marine
 	class<Inventory> shWhat;        // what is in his hand
 	int shAmount;                   // how much of it (ammo), 0 for a stimpack
 	int shStims;                    // stimpacks left this map
+	int shNades;                    // grenades he will still throw you this map
 	String shMap;                   // ...and which map that is
 	Array<String> shKind;           // ammo thrown to you and not yet seen in your count: the kind...
 	Array<int> shOwed;              // ...how much...
@@ -75,19 +77,30 @@ extend class RSQCO_Marine
 	bool ShareChoose()
 	{
 		shWhat = null; shAmount = 0;
-		if (shMap != level.MapName) { shMap = level.MapName; shStims = SH_STIMS; }
+		if (shMap != level.MapName) { shMap = level.MapName; shStims = SH_STIMS; shNades = SH_NADES; }
 		if (leader.health < SH_HURT && shStims > 0)
 		{
 			shWhat = "Stimpack";
 			return true;
 		}
-		if (!Kitted() || leader.player == null || leader.player.ReadyWeapon == null) return false;
-		class<Ammo> at = leader.player.ReadyWeapon.AmmoType1;
-		if (at == null) return false;
-		int per = max(1, GetDefaultByType(at).Amount);
-		if (leader.CountInv(at) > per * SH_LOW || CountInv(at) < per * SH_LOW) return false;
-		shWhat = at;
-		shAmount = per;
+		if (leader.player == null) return false;
+		class<Ammo> at = null;
+		if (Kitted() && leader.player.ReadyWeapon != null) at = leader.player.ReadyWeapon.AmmoType1;
+		if (at != null)
+		{
+			int per = max(1, GetDefaultByType(at).Amount);
+			if (leader.CountInv(at) <= per * SH_LOW && CountInv(at) >= per * SH_LOW)
+			{
+				shWhat = at;
+				shAmount = per;
+				return true;
+			}
+		}
+		// A GRENADE, last (work order R4): you have none and he has two or more. His own, out of his count; a pin still in it.
+		class<Inventory> gn = NadeAmmo();
+		if (gn == null || !NadesOn() || shNades <= 0 || leader.CountInv(gn) > 0 || CountInv(gn) < 2) return false;
+		shWhat = gn;
+		shAmount = 1;
 		return true;
 	}
 
@@ -114,6 +127,7 @@ extend class RSQCO_Marine
 			Inventory inv = Inventory(it);
 			if (inv != null && inv.GetClass() == kind) inv.Amount = shAmount;      // (a mod may have put something else in its place: that is left as it is)
 			TakeInventory(kind, shAmount);
+			if (kind == NadeAmmo()) shNades--;
 			String kn = kind.GetClassName() .. "";
 			shKind.Push(kn); shOwed.Push(shAmount); shWhen.Push(level.maptime);
 			Say(String.Format("SHARE threw you %d %s; he has %d left", shAmount, what, CountInv(kind)));

@@ -168,7 +168,9 @@ extend class RSQCO_Marine
 		{
 			int yours = leader.CountInv(am);
 			int his = CountInv(am);
-			if (yours > nadeSeen && his < NADE_MOST) GiveInventory(am, min(yours - nadeSeen, NADE_MOST - his));
+			int up = yours - nadeSeen;
+			if (up > 0) up -= ShareBack(am.GetClassName() .. "", up);       // (one he threw you is not one you found: share.zs)
+			if (up > 0 && his < NADE_MOST) GiveInventory(am, min(up, NADE_MOST - his));
 			nadeSeen = yours;
 		}
 		// the order, in your pocket with the others (Command Items)
