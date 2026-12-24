@@ -293,7 +293,11 @@ extend class RSQCO_Marine
 	void SvGo(double along, double side)
 	{
 		Vector2 f = (svFw.x, svFw.y), l = (svLf.x, svLf.y);
-		vel.xy = f * along + l * side;
+		Vector2 go = f * along + l * side;
+		double fast = go.Length();
+		// (never backwards or sideways off a ledge or into a wall: he does not look where he steps)
+		if (fast > 0.1 && (along < 0 || side != 0) && !Walkable(pos, (pos.xy + go / fast * 28.0, pos.z))) go = (0, 0);
+		vel.xy = go;
 	}
 
 	// what your blades are doing (RSQ Saber's service). Every tic, with his own tic's place
@@ -799,7 +803,7 @@ extend class RSQCO_Marine
 			}
 			return true;
 		}
-		if (svSwing[h] == 1 && swung)
+		if (svSwing[h] == 1 && swung && svState != SVS_OPEN && svState != SVS_HURT)      // (his arm flung wide stops nothing)
 		{
 			// your swing on his blade, whatever he was doing with it
 			svMetTic = now;
