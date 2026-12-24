@@ -8,6 +8,7 @@ version "4.14"
 #include "zscript/rsqas/cast.zs"  // RSQAS_Cast: who is here tonight
 #include "zscript/rsqas/handler.zs"  // RSQAS_Handler: builds a route, points a route map's exits at the room, runs the room
 #include "zscript/rsqas/title.zs"    // RSQAS_Title: the title map's colours (the scene behind the main menu)
+#include "zscript/rsqas/boardcheck.zs"
 #include "zscript/rsqas/mainmenu.zs"
 #include "zscript/rsqas/stagecard.zs" // RSQAS_StageCard: the card a route map opens with (STAGE:n, the name, the count)
 #include "zscript/rsqas/ambush.zs"  // RSQAS_Ambush: AMBUSHED!, the red hall and the round chamber on the way to a map he chose

@@ -19,6 +19,13 @@ Switch an upgrade off or on, tune it, or pick the card of a gun that is ready to
 - **Wheel:** the trigger on the data sheet opens his orders, the off trigger your gadgets.
 - **With you:** a fist bump, a pose, three knocks in both controllers when he goes down, a gun check when it is quiet, and trust that grows.
 - **Gun Bonsai VR, your own guns too:** acid from your off-hand gun paid the gun in your main hand. It pays the gun that fired it.
+## 2026-12-24 RSQ Arcade Systems: the board check (your render, and your words, 08:35 and 08:36; loads clean, not run at the title)
+
+- **The start is now:** static, three dots, the board check, the splash, the title. The music begins on the board check.
+- **It really reads.** Every map loaded is opened, and its plan, its monsters, their health, the big ones and its secret exits go onto the page as it is read. Your five packs give the same numbers as your render.
+- **Color** is what a map is built of, the way your render chose it: TECH, HELL, WORKS, WILD, KEEP.
+- About six seconds for up to two hundred maps, longer with more. A press skips it. The CHECK SUM page it replaces is gone.
+
 ## 2026-12-24 RSQ Arcade Systems and RSQ Environment: the window changes, THANKS FOR PLAYING! (your words, 08:33 and 08:37; loads clean, not run in a map)
 
 - **Each board has its own world outside the lounge.** Second board: rain and thunder. Third: a blackout, with only the cars' lights and the stars. Fourth: the city is on fire, a quarter more with every map; everyone drives away from it and only police and fire trucks go in. Then it starts over.

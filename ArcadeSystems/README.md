@@ -11,6 +11,10 @@ Maps played the normal way are not touched.
 
 ## How to start
 
+When the game starts, the board check reads every map you have loaded. Each one comes up as its own little plan, in the color of what it is built of, and the counts climb as it goes. A press skips it.
+
+<p align="center"><img src="renders/board_check.gif" alt="The board check: files, counts and bars filling as every map is read" width="420"></p>
+
 Pick **GAME START** on the title screen, then Arcade Route.
 
 ## The break room
@@ -152,7 +156,7 @@ to MAP06 played the normal way with nothing changed. The radio was tested with s
 
 - Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing.
 - Games saved in the break room with an older version do not load.
-- The break room's games, the bar, the arena, pool, the bestiary, passwords, the new map order and longer runs (2026-12-22 to 24) have not been run yet.
+- The break room's games, the bar, the arena, pool, the bestiary, passwords, the new map order, longer runs and the board check (2026-12-22 to 24) have not been run yet.
 
 ## Credits
 

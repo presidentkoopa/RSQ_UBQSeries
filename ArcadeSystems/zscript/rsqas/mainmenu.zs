@@ -49,7 +49,7 @@ class RSQAS_MainMenu : ListMenu
 	// board's check sum; 13:26: "i expected a cacophony of noise and static and letters appearing in different places"). Its clock is the session's (title.zs), since its first
 	// tics come before this menu is up.
 	const NOISE = 50; const DOTGAP = 14; const DOTS_END = NOISE + 56;		// the noise; from one dot to the next; and where the dots end and the song begins
-	const SUM_END = DOTS_END + 105; const PAGE_END = SUM_END + 105; const SPLASH = PAGE_END + 18;		// the check sum, his own page, the black, the splash
+	const SUM_END = DOTS_END + 105; const PAGE_END = SUM_END + 105; const SPLASH = PAGE_END + 18;		// the board check (its own clock: boardcheck.zs), his own page, the black, the splash
 	// HIS OWN PAGE (13:39: "i'll do it my fucking self"): graphics/rsqas/title/RQPAGE.png in any pack loaded after this one is shown on black after the check sum. No file, no page
 	const PAGE = "graphics/rsqas/title/RQPAGE.png";
 	const BOOT_END = SPLASH + 120;	// tics till the splash has stood
@@ -157,12 +157,19 @@ class RSQAS_MainMenu : ListMenu
 		Super.Ticker();
 		age++;
 		idle++;
+		// the board check takes as long as it takes: the start's clock waits for it
+		if (boot && session && age >= DOTS_END && age < SUM_END)
+		{
+			if (!session.check) session.check = RSQAS_BoardCheck.Make();
+			session.check.Work();
+			age = session.check.over ? SUM_END : DOTS_END + 1;
+		}
 		if (boot && age == SUM_END && !TexMan.CheckForTexture(PAGE, TexMan.Type_Any).IsValid()) age = PAGE_END;
 		if (boot && session) { if (age >= DOTS_END) session.song = true; }
 		if (boot || gamestate != GS_TITLELEVEL) idle = 0;
 		if (idle > 10) wasDemo = false;
 		if (idle > DEMO_WAIT && GetClassName() == 'RSQAS_MainMenu') { idle = 0; wasDemo = true; ShowDemo('RSQAS_Ranking'); return; }
-		if (boot && age >= BOOT_END + BOOT_FADE) { boot = false; age = 0; if (session) session.booted = session.song = true; }
+		if (boot && age >= BOOT_END + BOOT_FADE) { boot = false; age = 0; if (session) session.booted = session.song = true; if (session) session.check = null; }
 		for (int i = 0; i < min(64, label.Size()); i++)
 		{
 			double want = (i == sel) ? SLIDE_OUT : 0;
@@ -270,13 +277,6 @@ class RSQAS_MainMenu : ListMenu
 			if (s.ByteAt(i) != 32 && tx.IsValid()) Screen.DrawTexture(tx, false, x + i * k, y, DTA_VirtualWidthF, PW, DTA_VirtualHeightF, PH, DTA_KeepRatio, true, DTA_DestWidthF, k, DTA_DestHeightF, k, DTA_Color, c);
 		}
 	}
-	// a true check sum of what is loaded: every map's file name, a quarter of them to a line
-	static ui int Sum(int part)
-	{
-		int h = 5381 + part * 977, n = LevelInfo.GetLevelInfoCount();
-		for (int i = part; i < n; i += 4) { let li = LevelInfo.GetLevelInfo(i); if (!li) continue; String m = li.MapName .. li.LevelName; for (int k = 0; k < m.Length(); k++) h = h * 33 + m.ByteAt(k); }
-		return h & 0xFFFFFF;
-	}
 	// everything before the splash; false once the splash is due
 	static ui bool DrawStart(int t)
 	{
@@ -295,21 +295,8 @@ class RSQAS_MainMenu : ListMenu
 		}
 		else if (t < SUM_END)
 		{
-			t -= DOTS_END;
-			Color red = Color(255, 235, 20, 20), white = Color(255, 220, 220, 220);
-			Old("CHECK SUM", 268, 190, 24, white);
-			for (int i = 0; i < 4; i++)
-			{
-				int a = t - 6 - i * 16;
-				if (a < 0) break;
-				Old(String.Format("PROG %d", i), 88, 254 + i * 64, 24, red);
-				Old(String.Format("%07X", a < 14 ? (a * 1103515 + i * 7919) & 0xFFFFFF : 0x1000000 + Sum(i)), 280, 254 + i * 64, 24, white);
-				Old("H", 448, 254 + i * 64, 24, red);
-			}
-			Old("WAIT MORE MORMENT", 280, 640, 24, Color(255, 225, 225, 20));
-			String now = SystemTime.Format("%b.%d(%a)%H:%M", SystemTime.Now());
-			Color blue = Color(255, 110, 110, 235);
-			Old(now.MakeUpper(), 34, 806, 22, blue); Old("DEC.10(FRI)00:00", 414, 806, 22, blue);		// (now; and the day Doom came out, 1993)
+			let ss = RSQAS_Session(StaticEventHandler.Find("RSQAS_Session"));
+			if (ss && ss.check) ss.check.Draw();                                                // THE BOARD CHECK (boardcheck.zs)
 		}
 		else if (t < PAGE_END)
 		{
@@ -535,6 +522,7 @@ class RSQAS_SkillPage : RSQAS_ListPage
 class RSQAS_Session : StaticEventHandler
 {
 	ui bool booted, demo, song;		// (song: the start has come to the splash, the title's song may play)
+	ui RSQAS_BoardCheck check;			// the start's board check, while it runs
 	ui int clock;						// tics since the title first stood
 }
 

@@ -265,3 +265,29 @@ RSKEO01	a picture's name in RSQ Environment, never shown (window.zs Set)
 RSKES01	a picture's name in RSQ Environment, never shown (window.zs Set)
 RSKEV01	a picture's name in RSQ Environment, never shown (window.zs Set)
 RSKMS01	a picture's name in RSQ Environment, never shown (window.zs Set)
+RSQ DOOM ARCADE SYSTEM	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+BOARD CHECK	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+MAIN BOARD	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+ROUTE UNIT	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+HAND UNITS	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+QUESTZDOOM 17.3	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+READY	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+2 OF 2	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+ROM	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+FILE	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+LUMPS	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+MAPS	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+CHECKSUM	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+OK	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+HOSTILES	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+TOTAL HP	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+HEAVY UNITS	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+SECRET EXITS	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+TECH	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+HELL	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+WORKS	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+WILD	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+KEEP	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+ALL ROMS OK.	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+BUILDING ROUTES	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
+SEED %d	on his BOARD CHECK render, made the start's page by his words of 2026-12-24 08:35
