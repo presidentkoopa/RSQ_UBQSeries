@@ -1,0 +1,51 @@
+// TEST ONLY. THE ONE LAUNCH'S CONSOLE SCRIPT (room.sh joins the lines; a line that begins // is left out).
+// The scenes are the four test packs'; this only names them in order and sets what a scene needs set.
+wait 80; god; rsqco_debug 1; wr_debug 1; qz_state;
+// ---- tools/checktest: 1 fight, 2 reaction, 3 THAT ONE, 4 butt and boot, 5 DOWN and the crawl, 6 wave and wait, 7 stimpack, 8 the moves
+rsqco_ck 1; wait 300; rsqco_ck 2; wait 250; rsqco_ck 3; wait 220; rsqco_ck 4; wait 300; rsqco_ck 5; wait 330; rsqco_ck 6; wait 300; rsqco_ck 7; wait 200; rsqco_ck 8; wait 600;
+// ---- tools/checktest2: 10 jab and boot with a pistol, 11 the saw, then your saber out for his blade (12, 25), 13 and 26 the whip,
+// 14 FRAG OUT, 15 the shield, 16 the dive and slow motion, 17 and 21 his hook, 22 the mark, 23 and 24 the wait, 18 ammo thrown, 19 the wave
+rsqco_gun 1; rsqco_blade 0; rsqco_ck 10; wait 300; rsqco_gun 0; rsqco_ck 11; wait 300; rsqco_gun -1; rsqco_blade 1;
+give UBQS_Saber; wait 5; use UBQS_Saber; wait 50;
+rsqco_ck 12; wait 300; rsqco_ck 13; wait 250; rsqco_ck 14; wait 300; rsqco_ck 15; wait 220; rsqco_ck 16; wait 220; rsqco_ck 17; wait 240;
+rsqco_ck 21; wait 120; rsqco_ck 22; wait 140; rsqco_ck 23; wait 360; rsqco_ck 24; wait 140; rsqco_ck 25; wait 250; rsqco_ck 26; wait 250;
+rsqco_ck 18; wait 300; rsqco_ck 19; wait 200;
+// ---- tools/checktest3: 30 to 32 trust, 33 the pulse, 34 hook and kick, 35 uppercut, 36 saw throw, 37 and 38 the bat, 39 and 40 the bash
+rsqco_credit 0;
+rsqco_ck 30; wait 150; rsqco_ck 31; wait 250; rsqco_ck 32; wait 250; rsqco_ck 33; wait 90;
+rsqco_ck 34; wait 420; rsqco_ck 35; wait 300; rsqco_ck 36; wait 800;
+rsqco_shield 0; rsqco_ck 37; wait 400; rsqco_shield 1; rsqco_ck 38; wait 400;
+rsqco_ck 39; wait 350; rsqco_blade 0; rsqco_ck 40; wait 350; rsqco_blade 1;
+// ---- 43 his gun levels (His Kills Are Yours off, as above), then tools/testroom: 52 the same with it ON, then OFF again; whose XP
+bonsai_damage_to_xp_factor 50; bonsai_upgrade_choices_per_gun_level 1;
+rsqco_ck 43; wait 600;
+rsqco_credit 1; rsqco_gun 2; rsqco_ck 52; wait 500;
+rsqco_credit 0; rsqco_ck 0; wait 5; rsqco_ck 52; wait 500; rsqco_credit 1;
+// ---- 53 Bouncy, Homing, Rapid Fire on his rocket launcher's record (gun 5 of Vanilla Doom VR's table), then his plasma gun's (6)
+rsqco_gun 5; rsqco_ck 53; wait 500; rsqco_gun 6; rsqco_ck 0; wait 5; rsqco_ck 53; wait 400; rsqco_gun -1;
+// ---- 54 his health bar, the barrel, the word over him
+rsqco_ck 54; wait 160;
+bonsai_damage_to_xp_factor 1; bonsai_upgrade_choices_per_gun_level 4;
+// ---- 41 the pose (both fists over the eyes, three times, then a fourth lets him go), 42 the fist bump's offer
+rsqco_ck 41; wait 20;
+qz_lhand "-0.15 1.85 -0.30 30 0 0"; qz_rhand "0.15 1.85 -0.30 30 0 0"; qz_lgrip 1; qz_rgrip 1; wait 20; qz_lgrip 0; qz_rgrip 0; wait 70;
+qz_lgrip 1; qz_rgrip 1; wait 20; qz_lgrip 0; qz_rgrip 0; wait 70;
+qz_lgrip 1; qz_rgrip 1; wait 20; qz_lgrip 0; qz_rgrip 0; wait 70;
+qz_lgrip 1; qz_rgrip 1; wait 20; qz_lgrip 0; qz_rgrip 0; wait 40;
+qz_rhand "0.25 1.3 -0.3 30 0 0"; rsqco_ck 42; wait 20;
+qz_lhand "-0.2 1.35 -0.75 30 0 0"; qz_lgrip 1; wait 140; qz_lgrip 0; qz_lhand "-0.25 1.3 -0.3 30 0 0"; wait 40;
+// ---- 50 every gun of the table in his hands in turn (0 the saw ... 7 the BFG), 51 the attachments
+rsqco_ck 50; rsqco_gun 0; wait 200; rsqco_gun 1; wait 200; rsqco_gun 2; wait 200; rsqco_gun 3; wait 200; rsqco_gun 4; wait 200; rsqco_gun 5; wait 200; rsqco_gun 6; wait 200; rsqco_gun 7; wait 250;
+rsqco_ck 51; rsqco_gun 1; wait 120; rsqco_gun 2; wait 120; rsqco_gun 4; wait 120; rsqco_gun 6; wait 120; rsqco_gun -1;
+// ---- tools/checktest2's 20, the tandems (it sets RSQ Melee's own records, so after everything of Melee's)
+rsqco_ck 20; wait 420;
+// ---- 59 RSQ Wheel: opened, the main trigger on the sheet (his orders), again (back), the off trigger with no gadget (the dull sound);
+// 60 a gadget given: the off trigger (the gadgets), again (back); closed
+rsqco_ck 59; wait 20; +wr_wheel; wait 3; -wr_wheel; wait 40; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 60; qz_rtrigger 1; wait 4; qz_rtrigger 0; wait 60; qz_ltrigger 1; wait 4; qz_ltrigger 0; wait 60;
+rsqco_ck 60; wait 20; qz_ltrigger 1; wait 4; qz_ltrigger 0; wait 60; qz_ltrigger 1; wait 4; qz_ltrigger 0; wait 40; +wr_wheel; wait 3; -wr_wheel; wait 30;
+// ---- 56 RSQ Melee's Slappers on and the item lights at 3: his gun still levels (last: Slappers takes your guns away)
+bonsai_damage_to_xp_factor 50; bonsai_upgrade_choices_per_gun_level 1;
+rsqml_slappers 1; rsqgd_items 3; rsqco_gun 2; rsqco_ck 56; wait 400; rsqml_slappers 0; rsqgd_items 1; rsqco_gun -1;
+bonsai_damage_to_xp_factor 1; bonsai_upgrade_choices_per_gun_level 4;
+// ---- the change of map: the same room again; the script says what came across; one fight there
+rsqco_ck 0; wait 10; changemap map02; wait 120; rsqco_ck 1; wait 150; rsqco_ck 0; qz_state; quit
