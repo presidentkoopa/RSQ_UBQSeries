@@ -602,7 +602,7 @@ class RSQCO_Body play
 		double moWant = shotOn ? shotYaw : chestYaw;
 		if (useMo)
 		{
-			int c = mv.Find("ready");
+			int c = RestFilm(mv.Find("ready"));                      // (sat or lying: couch.zs)
 			if (shotOn)
 			{
 				c = shotClip;
@@ -717,7 +717,7 @@ class RSQCO_Body play
 		if (cap > 0.001)
 		{
 			Vector3 hm = (RSQCO_B.Hip(kind, 0) + RSQCO_B.Hip(kind, 1)) * 0.5;
-			Vector3 pel = feet + (mfw * mo[0] + mlf * mo[1]) * legLen + up * (RSQCO_B.Ankle(kind, 0) * sc + mo[2] * legLen - wY * sc);
+			Vector3 pel = RestHips(feet + (mfw * mo[0] + mlf * mo[1]) * legLen + up * (RSQCO_B.Ankle(kind, 0) * sc + mo[2] * legLen - wY * sc), ps);
 			Vector3 mNeck = pel - (tx * hm.x + ty * hm.y + tz * hm.z) * sc;
 			neck = neck + (mNeck - neck) * cap - up * (wY * sc * (1.0 - cap));
 		}
@@ -727,7 +727,8 @@ class RSQCO_Body play
 
 		Place(m, P_TORSO, neck, cA, cP, cR, sc, ps);
 		Place(m, P_COLLAR, neck, cA, cP, cR, sc, ps);
-		Place(m, P_HEAD, neck, headYaw, headPitch, 0, sc, ps);
+		if (restFlat) Place(m, P_HEAD, neck, cA, cP, cR, sc, ps);
+		else Place(m, P_HEAD, neck, headYaw, headPitch, 0, sc, ps);
 
 		// ---- the gun: carried low across the body; aimed, by how this gun is held (Hold)
 		double gs = EYE * ps / CM;                              // a centimetre of gun, in visual units
@@ -1070,7 +1071,7 @@ class RSQCO_Body play
 			{
 				// the filmed man's ankle, from the spot under his hips, in this one's leg lengths; and how his foot was turned
 				int b = 12 + sd * 5;
-				Vector3 ma = feet + (mfw * mo[b] + mlf * mo[b + 1]) * legLen + up * (RSQCO_B.Ankle(kind, sd) * sc + mo[b + 2] * legLen + air * 6.0 * sc);
+				Vector3 ma = RestFoot(feet + (mfw * mo[b] + mlf * mo[b + 1]) * legLen + up * (RSQCO_B.Ankle(kind, sd) * sc + mo[b + 2] * legLen + air * 6.0 * sc), ps);
 				ankle = ankle + (ma - ankle) * cap;
 				fyaw += Actor.DeltaAngle(fyaw, moYaw + mo[b + 3]) * cap;
 				fpitch = mo[b + 4] * cap;
@@ -1125,7 +1126,7 @@ class RSQCO_Body play
 				ff = (cos(fyaw), sin(fyaw), 0);
 				knee = ff + fw * 0.25 + lf * (sign * 0.12);
 			}
-			leg[sd].Solve(hipAt, ankle, knee, sc, 0);
+			leg[sd].Solve(hipAt, ankle, RestKnee(knee, tx), sc, 0);
 
 			Place(m, sd == 0 ? P_THIGH_R : P_THIGH_L, hipAt, leg[sd].upper.angle, leg[sd].upper.pitch, leg[sd].upper.roll, sc, ps);
 			Place(m, sd == 0 ? P_SHIN_R : P_SHIN_L, leg[sd].mid, leg[sd].lower.angle, leg[sd].lower.pitch, leg[sd].lower.roll, sc, ps);

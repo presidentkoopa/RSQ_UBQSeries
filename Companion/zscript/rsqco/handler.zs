@@ -236,7 +236,7 @@ class RSQCO_Handler : EventHandler
 			if (marine == null) marine = m;
 			else if (m != marine) m.Destroy();
 		}
-		if (marine != null || pmo.health <= 0) return;
+		if (marine != null || pmo.health <= 0 || RSQCO_Marine.SitsOut(pmo)) return;      // (he was told to stay in the Break Room: couch.zs)
 		marine = RSQCO_Marine(Actor.Spawn("RSQCO_Marine", pmo.pos));
 		if (marine == null) return;
 		marine.leader = pmo;

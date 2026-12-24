@@ -319,6 +319,7 @@ def find(folder, clip):
 
 
 def build(folder, spec, out):
+    READY = None
     lines = ["# RSQ Companion: his captured moves. WRITTEN BY tools/mocap/bvh2moves.py from tools/mocap/clips.txt: do not edit by hand.",
              "# Motion: Carnegie Mellon University Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), B. Hahne's BVH conversion.",
              "# clip <name> <tics> <loops> <leg lengths he travels in it> <its source>    then one line a tic, %d numbers (see the tool)" % W]
@@ -343,9 +344,13 @@ def build(folder, spec, out):
         else:
             loop = 1 if kind == "loop" else 0
             t, dist = still(c, lo, hi, loop, turn)
-            if kind == "oncem": t = mirror(t)              # the same one-off the other way round: his left arm does what the filmed man's right did
+            if kind in ("oncem", "oncemu"): t = mirror(t)              # the same one-off the other way round: his left arm does what the filmed man's right did
+            if kind == "oncemu":                                       # ...and only from the hips up: filmed walking, played standing. His legs and hips are those of "ready"
+                base = np.array(READY); keep = list(range(3)) + list(range(12, 22)) + [34, 35, 36, 37]
+                t = fix_units(t, bias); t[:, keep] = base[keep]; bias = 0.0
             print("%-10s %s  %.2f to %.2f s, %d tics, %.2f legs%s" % (name, clip, lo, hi, len(t), dist, " (mirrored)" if kind == "oncem" else ""))
         t = fix_units(t, bias)
+        if name == "ready": READY = t[0].copy()
         lines.append("clip %s %d %d %.4f %s" % (name, len(t), loop, dist, clip))
         for row in t: lines.append(" ".join(("%.3f" % v).rstrip("0").rstrip(".") if abs(v) >= 0.0005 else "0" for v in row))
     open(out, "w").write("\n".join(lines) + "\n")
