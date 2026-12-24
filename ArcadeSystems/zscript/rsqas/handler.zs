@@ -613,9 +613,11 @@ class RSQAS_Handler : EventHandler
 	}
 
 	bool secretExit;            // the way out he took was the map's secret one (its line, special 244, Exit_Secret; a script's own is not seen)
-	override void WorldLineActivated(WorldEvent e)
+	// ROUTE-5 (code read 2026-12-24): asked BEFORE the line does its work. The exit itself unloads the map (WorldUnloaded, above), and the engine tells of a line
+	// "activated" only after that: the flag came too late, every time. Each line says it afresh, so an exit that was refused is forgotten at the next one
+	override void WorldLinePreActivated(WorldEvent e)
 	{
-		if (!inRoom && run && e.ActivatedLine && e.ActivatedLine.special == 244 && e.Thing && e.Thing.player) secretExit = true;
+		secretExit = !inRoom && run && e.ActivatedLine && e.ActivatedLine.special == 244 && e.Thing && e.Thing.player;
 	}
 
 	// RSQ Score's running total for the first player, asked by name; -1 without RSQ Score
