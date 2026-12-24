@@ -8,7 +8,7 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
   last launch loaded. Results: `notes/TO_TEST.md`, top.
 - HIS STATUS SCREEN is in (Use on him twice; `notes/LEVELLING_PLAN.md`). No words of this lane's in it: "stop inventing dialogue" (08:48).
 - NEXT: the list below. "rig confirmed is good enough for me" (08:40): work does not wait for the headset. No launch is left: ask.
-- HIS NAME is "still WIP" (08:46; he thinks of one): it stays "The marine" (`levels.zs` LV_NAME) until he says.
+- HIS NAME IS RIP VAN TEAR (his word, 12-24 09:06; `levels.zs` LV_NAME, his tag, the menu; his orders say "Rip:").
 - New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> [short]`, with his word for each launch.
 - It changes five other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets. They must ship together with it.
 

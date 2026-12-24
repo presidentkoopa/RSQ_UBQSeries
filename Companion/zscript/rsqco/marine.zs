@@ -98,7 +98,7 @@ class RSQCO_Marine : Actor
 		Mass 100;
 		Speed 0;
 		Translation "112:127=96:111";       // the second player's indigo
-		Tag "Marine";
+		Tag "Rip Van Tear";
 		+SOLID
 		+FRIENDLY
 		+DROPOFF

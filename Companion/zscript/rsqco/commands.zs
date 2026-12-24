@@ -38,19 +38,19 @@ class RSQCO_Command : Inventory
 
 class RSQCO_CmdStay : RSQCO_Command
 {
-	Default { Tag "Marine: Stay Here"; Inventory.Icon "RQCIST"; }
+	Default { Tag "Rip: Stay Here"; Inventory.Icon "RQCIST"; }
 	override bool Give(RSQCO_Marine him) { him.Order(RSQCO_Marine.O_STAY, him.pos); return true; }
 }
 
 class RSQCO_CmdCome : RSQCO_Command
 {
-	Default { Tag "Marine: Come Along"; Inventory.Icon "RQCICM"; }
+	Default { Tag "Rip: Come Along"; Inventory.Icon "RQCICM"; }
 	override bool Give(RSQCO_Marine him) { him.Order(RSQCO_Marine.O_COME, him.pos); return true; }
 }
 
 class RSQCO_CmdGo : RSQCO_Command
 {
-	Default { Tag "Marine: Go Where I Point"; Inventory.Icon "RQCIGO"; }
+	Default { Tag "Rip: Go Where I Point"; Inventory.Icon "RQCIGO"; }
 	override bool Give(RSQCO_Marine him)
 	{
 		let pmo = PlayerPawn(owner);
@@ -77,7 +77,7 @@ class RSQCO_CmdGo : RSQCO_Command
 // the line RSQ LaserSight draws its beam on, so with a laser on your gun the dot is what you are telling him.
 class RSQCO_CmdThat : RSQCO_Command
 {
-	Default { Tag "Marine: That One"; Inventory.Icon "RQCITG"; }
+	Default { Tag "Rip: That One"; Inventory.Icon "RQCITG"; }
 	override bool Give(RSQCO_Marine him)
 	{
 		let pmo = PlayerPawn(owner);
@@ -181,13 +181,13 @@ class RSQCO_MarkCentre : Actor
 
 class RSQCO_CmdFire : RSQCO_Command
 {
-	Default { Tag "Marine: Hold Fire"; Inventory.Icon "RQCIFR"; }
+	Default { Tag "Rip: Hold Fire"; Inventory.Icon "RQCIFR"; }
 	override bool Give(RSQCO_Marine him)
 	{
 		him.holdFire = !him.holdFire;
 		him.ackTics = 30;
 		him.refused = false;
-		SetTag(him.holdFire ? "Marine: Fire At Will" : "Marine: Hold Fire");
+		SetTag(him.holdFire ? "Rip: Fire At Will" : "Rip: Hold Fire");
 		him.Say(him.holdFire ? "ORDER hold fire" : "ORDER fire at will");
 		return true;
 	}
