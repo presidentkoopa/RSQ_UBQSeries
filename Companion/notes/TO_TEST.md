@@ -1,12 +1,12 @@
-# OWED, 2026-12-24 09:25: ONE LAUNCH, branch `companion-duel`. WAITS FOR HIS WORD (`room.sh <name> short`: 72, 74, 73, 59)
+# OWED, 2026-12-24 09:20: ONE LAUNCH, branch `companion-duel`. WAITS FOR HIS WORD (`room.sh <name> short`: 72, 74, 73, 59)
 
 Clean: merge `companion-duel` to `main` (it holds `companion-name` and `companion-revive`) and build RSQ_Companion and RSQ_SlowMo.
 
 # TWO LAUNCHES, 2026-12-24 09:13 to 09:18 (his word: "yup"). BOTH USED
 
 1. room25: it compiles, no script error. RIP VAN TEAR is on his screen. The test's own script left the screen open, a menu stops the game: nothing else played.
-2. room26: no script error. PASS: 72 he gets you up (on you 13 tics after you went DOWN, up 36 after that); 74 he wins with real damage (124 tics after his first
-   shot, a pistol, you standing still), DOWN with no kill owed, he gets you up; 75 you win, Use gets him up; 76 no real damage; 77 a monster ends it; the Wheel's
+2. room26: no script error. PASS: 72 he gets you up (on you 13 tics after you went DOWN, up 36 after that); 74 he wins with real damage (288 tics, 8 s, after it
+   began, with a pistol, you standing still), DOWN with no kill owed, he gets you up; 75 you win, Use gets him up; 76 no real damage; 77 a monster ends it; the Wheel's
    ring opens with all seven orders. Half damage is right (40 lands as 20).
    FAULTS, BOTH CHANGED SINCE, NOT RUN: with both of you DOWN he never fired (243 shots held: you were in his line), so you died;
    and he slid 75 units past you and knelt behind you, out of your sight (the pictures showed it, the log did not).
