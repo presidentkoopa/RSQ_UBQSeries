@@ -185,7 +185,6 @@ The full terms are in the header comments of `torch.zs`, `service.zs` and `direc
 - A room that turns bright in the middle of a map gets its soft edge only when the rooms are found again.
 - With Shadows off, a flashlight, flare or blast near a thin wall lights the far side too.
 - Textures from a mod or map the pack does not know stay unlit by all this.
-- [RSQ Arcade Systems](../../../../ArcadeSystems/README.md) asks Glow In The Dark for rooms with a black ceiling. This build was made before that was added, so it does not do it.
 
 <p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
 
@@ -195,6 +194,7 @@ The full terms are in the header comments of `torch.zs`, `service.zs` and `direc
 - **Seen on the test rig:** lamps, liquids, bright rooms, doors, floor glow, corners and ledges, Wireframe World, kill rings, smoke, snow drifts, the tear, styles, saving and loading.
 - **Never heard:** whether the music pulse sits on the beat.
 - **Not seen:** the sun's patch creeping across a floor in play, ash on the ground, and a real map made with OTEX.
+- **Never run yet:** the newest part, black ceilings for maps that ask for them, as [RSQ Arcade Systems](../../../../ArcadeSystems/README.md) does. It was checked against the normal Glow In The Dark's code, not in the engine.
 - **Not measured:** a Quest. The owner made this build for PC VR only.
 
 <p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
