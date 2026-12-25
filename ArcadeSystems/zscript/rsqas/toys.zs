@@ -564,7 +564,10 @@ class RSQAS_BenchToy : RSQAS_Toy
 			if (xp > 0.01) { b = page.Flat("graphics/rsqas/RQSC02.png", -22, 54, 1, 62 * xp, 3); if (b) sign.Push(b); }
 		}
 		int bits; Service s; s = Bench(bits);
-		for (int i = 0; i < 8 && s; i++)
+		int lines = 0;
+		for (int i = 0; i < 9; i++) if (bits & (1 << i)) lines++;
+		drop = lines > 8 ? 4.7 : 5.6;          // nine lines: the fifth row would sink behind the bench's top
+		for (int i = 0; i < 9 && s; i++)       // (place 8 is the front end, what the other hand holds)
 		{
 			if (!(bits & (1 << i))) continue;
 			String on = s.GetString("on", "", i, 0, shown);
@@ -575,7 +578,8 @@ class RSQAS_BenchToy : RSQAS_Toy
 			place.Push(i);
 		}
 	}
-	double LineZ(int n) { return 49.0 - (n / 2) * 5.6; }
+	double drop;                // from one row of lines to the next
+	double LineZ(int n) { return 49.0 - (n / 2) * drop; }
 	double LineX(int n) { return n % 2 ? 1.0 : -43.0; }
 	override void Step(RSQAS_ToyHands h)
 	{
@@ -590,7 +594,7 @@ class RSQAS_BenchToy : RSQAS_Toy
 				if (h.Touched(i, (BNX - 34, BNY + 4, 27), 5, 2)) { Take(mo, 1); Say("rsqas/bench"); return; }
 				for (int k = 0; k < place.Size(); k++)
 				{
-					if (!h.Touched(i, page.At(LineX(k) + 21, LineZ(k) - 2.2, 3), 4.2, 3 + k)) continue;
+					if (!h.Touched(i, page.At(LineX(k) + 21, LineZ(k) - 2.2, 3), 4.2 * drop / 5.6, 3 + k)) continue;
 					int bits; Service s; s = Bench(bits);
 					if (s && s.GetInt("next", "", place[k], 0, shown)) { Say("rsqas/bench"); Tell(); }
 					return;
