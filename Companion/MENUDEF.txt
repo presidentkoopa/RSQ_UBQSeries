@@ -186,6 +186,8 @@ OptionMenu "RSQCO_Test"
 	Slider "Seconds Of Head Start", "rsqco_n_hunthead", 3, 60, 1, 0
 	// tip: With Against Me, the rest between one round and the next.
 	Slider "Seconds Between Rounds", "rsqco_n_huntrest", 5, 120, 5, 0
+	// tip: In a hunt, how often out of 100 he leaves your trail and comes at you from ahead or from the side. 0: never.
+	Slider "Cuts You Off", "rsqco_n_cutoff", 0, 100, 10, 0
 	StaticText " "
 	StaticText "Lamp", "gold"
 	// tip: Automatic: lights the walls with the experimental RSQ Glow In The Dark, or a glow without it. Dynamic Light: one small real light.

@@ -376,11 +376,9 @@ class RSQCO_Squad play
 	bool Fighting() { return fightTic > 0 && level.maptime < fightTic + 35; }
 
 	// ------------------------------------------------------------------------------------------------ the floor
-	private void FloorNow(PlayerPawn you)
+	// what feels it (cutoff.zs asks for it too)
+	RSQCO_Feeler Feels(PlayerPawn you)
 	{
-		int now = level.maptime;
-		if (Fighting()) wanted = now + 105;
-		if (now > wanted) { if (field != null && now > wanted + 700) { field = null; coming = null; } return; }
 		if (feeler == null)
 		{
 			// (one of a game that was saved may still be about)
@@ -388,10 +386,18 @@ class RSQCO_Squad play
 			Actor o;
 			while ((o = Actor(it.Next())) != null) { if (feeler == null) feeler = RSQCO_Feeler(o); }
 			if (feeler == null) feeler = RSQCO_Feeler(Actor.Spawn("RSQCO_Feeler", you.pos));
-			if (feeler == null) return;
+			if (feeler == null) return null;
 			feeler.A_SetSize(you.radius, you.height);
 			feeler.MaxStepHeight = you.MaxStepHeight;
 		}
+		return feeler;
+	}
+	private void FloorNow(PlayerPawn you)
+	{
+		int now = level.maptime;
+		if (Fighting()) wanted = now + 105;
+		if (now > wanted) { if (field != null && now > wanted + 700) { field = null; coming = null; } return; }
+		if (Feels(you) == null) return;
 		bool stale = field == null || (you.pos.xy - field.mid).Length() > 360.0 || now > field.made + 700;
 		if (coming == null && stale && (you.pos.z <= you.floorz + 1.0 || you.bOnMobj)) coming = RSQCO_Field.Begin(you.pos.xy, you.pos.z);
 		if (coming == null) return;

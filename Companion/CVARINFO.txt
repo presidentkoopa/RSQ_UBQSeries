@@ -89,6 +89,7 @@ server int rsqco_n_duelready = 3;    // Seconds To Get Ready
 server float rsqco_n_duelaim = 5.0;    // His Aim At You
 server int rsqco_n_hunthead = 10;    // Seconds Of Head Start
 server int rsqco_n_huntrest = 20;    // Seconds Between Rounds
+server int rsqco_n_cutoff = 60;      // Cuts You Off: percent
 server float rsqco_n_lampbright = 1.0; // Lamp Brightness
 server int rsqco_n_lampdark = 112;   // Comes On At Light
 server int rsqco_n_lampreach = 768;  // Lamp Reach

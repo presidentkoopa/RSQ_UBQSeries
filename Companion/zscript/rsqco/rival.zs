@@ -175,7 +175,7 @@ extend class RSQCO_Marine
 		}
 		rvTall = max(rvTall * 0.9999, leader.HmdPosition.y);    // (it sinks to a tenth less in half a minute, for one who sits down)
 		RvRemember();
-		if (!duelOn) { rvState = RVS_NONE; rvHas = false; rvSees = false; rvRound = 0; RvKind(); return; }
+		if (!duelOn) { rvState = RVS_NONE; rvHas = false; rvSees = false; rvRound = 0; cuStep = 0; cuOn = null; RvKind(); return; }
 		if (rvRound != duGo)
 		{
 			rvRound = duGo;
@@ -184,6 +184,7 @@ extend class RSQCO_Marine
 			rvSettle = 0; rvDirHas = false; duErrTic = 0; rvQuick = REACT;
 			LastHeard = null; rvPend = hand.pendingSet; rvShots = nShots;
 			rvOwn = null; rvTell = 0;
+			cuStep = 0; cuOn = null; cuNext = 0;                    // (cutoff.zs)
 		}
 		RvEyes();
 		if (hunting) RvEars();
@@ -222,7 +223,7 @@ extend class RSQCO_Marine
 		else if (rvHas)
 		{
 			// the tic you are gone he makes for the last crumb he saw you at, not for you
-			if (saw && hunting && rvState == RVS_SEEN) { RvMake(rvSpotAt); RvBe(RVS_LAST); }
+			if (saw && hunting && rvState == RVS_SEEN) { RvMake(rvSpotAt); RvBe(RVS_LAST); CuWant(); }
 			if (now > rvSeenTic + RV_KEEP) RvLost();
 		}
 	}
@@ -333,9 +334,11 @@ extend class RSQCO_Marine
 		rvNoise = (leader.pos.x + cos(a) * r, leader.pos.y + sin(a) * r, leader.pos.z);
 		rvWarnTic = now;
 		if (rvState == RVS_WAIT) return;                        // (he stays where he is, and turns to it: RvHunt)
+		if (CuHears()) return;                                  // (cutoff.zs: he is on his way round to just there)
 		RvMake(RvCrumb(rvNoise));
 		RvBe(RVS_GO);
 		rvFull = true;
+		CuWant();
 		Say(String.Format("HUNT he hears you, %d off, and is %d wrong", gap, r));
 	}
 
@@ -379,7 +382,12 @@ extend class RSQCO_Marine
 			RvHint();
 			Say(String.Format("HUNT he begins again, %d from you", Distance2D(leader)));
 		}
-		if (rvState == RVS_SEEN) { RvMake(RvCrumb(rvSpot)); RvBe(RVS_LAST); }
+		if (rvState == RVS_SEEN) { RvMake(RvCrumb(rvSpot)); RvBe(RVS_LAST); CuWant(); }
+		if (rvState == RVS_GO || rvState == RVS_LAST || rvState == RVS_LOOK)
+		{
+			if (CuPlan()) { int t = ((now - cuTic) / RV_STEP) % 3; return RvStandOr(angle, angle + (t == 1 ? 60.0 : t == 2 ? -60.0 : 0.0)); }
+		}
+		if (rvState == RVS_CUT) return CuGo();                  // (cutoff.zs: round, and at you from ahead)
 		if (rvState == RVS_WAIT)
 		{
 			double to = AngleTo2(now < rvWarnTic + RV_WARY && rvWarnTic > rvSince ? rvNoise : rvSpot);
@@ -408,7 +416,7 @@ extend class RSQCO_Marine
 		return RvArrived() ? RvStandOr(rvYaw, rvYaw) : false;   // (never on past the last crumb: from there marine.zs would walk him straight to you)
 	}
 
-	void RvBe(int what) { rvState = what; rvSince = level.maptime; }
+	void RvBe(int what) { if (what != RVS_CUT) CuDrop(); rvState = what; rvSince = level.maptime; }
 
 	private void RvLookAbout(double yaw, bool full)
 	{
@@ -448,6 +456,7 @@ extend class RSQCO_Marine
 		rvFull = true;
 		rvHintTic = now + random[RSQCO_Move](RV_HINT, RV_HINT * 2);
 		nRvHint++;
+		CuWant();                                               // (cutoff.zs: does he come down your trail, or round?)
 		Say(String.Format("HUNT a hint, %d s old, %d from you, %s him on the trail", ago, (rvToP.xy - leader.pos.xy).Length(), rvBack ? "behind" : "ahead of"));
 	}
 
@@ -485,6 +494,7 @@ extend class RSQCO_Marine
 	void RvMake(int c)
 	{
 		if (hand == null || hand.tx.Size() == 0) return;
+		CuDrop();
 		int lo = hand.tbase, hi = hand.Newest();
 		c = clamp(c, lo, hi);
 		if (hand.tk[c - lo] == RSQCO_Handler.CR_JUMP && c < hi) c++;      // (Think would put him on that one, not walk him)
@@ -606,6 +616,7 @@ extend class RSQCO_Marine
 	private void RvLeave()
 	{
 		if (HuntSpot() < 0) { rvGauge = 60.0; return; }         // (nowhere to go to)
+		CuDrop();
 		int now = level.maptime;
 		int lo = hand.tbase;
 		at = clamp(at, lo, hand.Newest());

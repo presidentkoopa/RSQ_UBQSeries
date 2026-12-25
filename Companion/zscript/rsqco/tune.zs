@@ -59,6 +59,7 @@ extend class RSQCO_Marine
 		DU_ERR = TnF("rsqco_n_duelaim", 5.0);
 		SQ_EVERY = TnI("rsqco_n_flankevery", 12) * 35;
 		HU_HEAD = TnI("rsqco_n_hunthead", 10) * 35;
+		CU_ODDS = TnI("rsqco_n_cutoff", 60);
 		HU_REST = TnI("rsqco_n_huntrest", 20) * 35;
 		TN_LAMP = TnF("rsqco_n_lampbright", 1.0);
 		LP_DARK = TnI("rsqco_n_lampdark", 112);

@@ -153,7 +153,7 @@ is thrown wide, open for about a second. He puts his blade across your swings wh
 then the blades stay together: push him off, or draw yours away. With real damage off, the first to three touches wins.
 
 **Hunt Me, Against Me.** Two orders. Hunt Me: he is gone, and comes down the way you came. Against Me: the same, round after round, until you
-call it off or leave the map. He does not know where you are: he has a rough hint of where you were some seconds ago, his eyes and his ears. Stay quiet,
+call it off or leave the map. He does not know where you are: he has a rough hint of where you were some seconds ago, his eyes and his ears. He comes down your trail, or finds another way round and meets you from ahead. Stay quiet,
 stay low, break his line of sight, and he loses you and has to search. If his trust in you is used up he turns against you by himself; beat him and give him your hand to win him back.
 
 **His helmet lamp.** On the left of his helmet, on in dark rooms and while your own RSQ FnF flashlight is on. It shines where he looks, dims when he looks at
