@@ -533,7 +533,8 @@ extend class RSTL_Handler
 	ui void PalRead(int si)
 	{
 		Sector sec = level.sectors[si];
-		int c0 = int(sec.GetGlowColor(Sector.floor)) & 0xFFFFFF, c1 = int(sec.GetGlowColor(Sector.ceiling)) & 0xFFFFFF;
+		int c0 = int(sec.GetGlowColor(Sector.floor)) & 0xFFFFFF, c1 = int(sec.GetGlowColor(Sector.ceiling));
+		c1 = c1 == -1 ? 0 : c1 & 0xFFFFFF;      // (-1: a ceiling that is not to be seen, Glow In The Dark's deep.zs; read as a color it is white, and the ceiling's neon drew in it)
 		int hh = (clamp(int(sec.GetGlowHeight(Sector.floor) / 2), 0, 255) << 16) | (clamp(int(sec.GetGlowHeight(Sector.ceiling) / 2), 0, 255) << 8) | (100 + (si < tSec.Size() ? tSec[si] : 0) + (si < useSec.Size() && useSec[si] ? 20 : 0) + (sec.GetTexture(Sector.ceiling) == skyflatnum ? 50 : 0));      // blue: 100 + the monster tier (frames.zs), + 50 under open sky (RF_Wet)
 		int px = si & 255, py = 4 + (si >> 8) * 3;
 		if (c0 != fPal0[si]) { fPal0[si] = c0; Fill(fCh, px, py, px + 1, py + 1, 0xFF000000 | c0); }

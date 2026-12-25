@@ -483,6 +483,7 @@ class RSQGD_Handler : RSTL_Watcher
 		col = orig;
 		h = ceil ? origH1[i] : origH0[i];
 		if (!cOn) return;
+		if (ceil && NoCeiling(i)) { col = -1; h = 0; return; }   // (deep.zs: no glow from a ceiling that is not to be seen)
 		double t = Level.maptime / 35.0;
 		int lq = ceil ? liq1[i] : liq0[i];
 		int own = cOwn;                        // 0 like 1.1, 1 the profile decides, 2 always their own colour
@@ -676,7 +677,7 @@ class RSQGD_Handler : RSTL_Watcher
 	{
 		Sector s = Level.Sectors[i];
 		int was = writes;
-		if (cOn && cPlanes && !liq0[i] && !liq1[i] && !special[i] && flareUntil[i] <= Level.maptime && Calm())
+		if (cOn && cPlanes && !liq0[i] && !liq1[i] && !special[i] && !NoCeiling(i) && flareUntil[i] <= Level.maptime && Calm())
 		{
 			int b0 = driftOn ? dbase0[i] : base0[i], b1 = driftOn ? dbase1[i] : base1[i];
 			double t = Level.maptime / 35.0, km = 1, hm = 1, turn = 0, dk = 0;
