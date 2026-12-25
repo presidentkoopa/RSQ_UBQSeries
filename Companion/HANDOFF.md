@@ -38,12 +38,12 @@ The test for it: `tools/testnext/next.sh <name> [short]`; it has a camera of its
 Hooks marked "squad.zs" in marine, brain, place, signals, tune, handler, help. Menu: Squad Tactics, Seconds Between Flanks (Test and Debug). Selaco's way: `notes/SELACO_SQUADS.md`.
 The check, all of it in one launch: `T=testsquad tools/testnext/next.sh <name>`; results in `notes/TO_TEST.md`. Every number in it is this lane's: his word on how it feels comes first.
 
-## ON BRANCH `companion-bonsai`, compiled, nearly all of it run (play1 to play6, 12-25). NOT ON `main` YET
+## THE AFTERNOON OF 12-25, all run (play1 to play7), on `main`
 His yes on the cards of 12:25. PASSED: he cuts you off in a hunt (`cutoff.zs`); FX Lab: Hits at a level-up (its live source is `lab/fx_lab/experimental/fxhits`, NOT `lab/fx_lab/hits`); Gun Bonsai VR: Beam
 (for his guns only: its author had taken it out of the game), a record for his bare hands with the melee upgrades (Cleave not run by itself), a respec on his screen; his guns on the bench, a gun held at his chest is his;
-air hockey, with you and alone and pool (`seats.zs`, Arcade Systems' `seats.zs`). NOT RUN: his plan of the floor is felt a second later (mates.zs: it had no hockey table in it); he goes 350 tics after you put the paddle down; F1's RIP tab, written from `help.zs` by `tools/f1_rows.py` (run it after any change there).
-OWED: one launch of about a minute, HIS WORD FIRST: `T=testplay EVERY=1 tools/testnext/next.sh play7`; what to look at is at the top of `notes/TO_TEST.md`. Passed: merge to `main`, rebuild the five
-packs, deliver. `tools/zsyntax/` reads ZScript with the engine's own grammar and no engine: run it before asking for a launch. The Portal Gun lane's six questions are answered (in the chat, 12-25).
+air hockey, with you and alone and pool (`seats.zs`, Arcade Systems' `seats.zs`). His plan of the floor is felt a second after the room begins (mates.zs FloorPlan: the tables come down in its 6th tic). NOT RUN: F1's RIP tab, written from `help.zs` by `tools/f1_rows.py` (run it after any change there).
+The check: `T=testplay tools/testnext/next.sh <name>` (console_all.txt is the whole list, console.txt the last piece of it); results at the top of `notes/TO_TEST.md`.
+`tools/zsyntax/` reads ZScript with the engine's own grammar and no engine: run it before asking for a launch. The Portal Gun lane's six questions are answered (in the chat, 12-25).
 
 ## Not done, and why
 - Him talking: needs sounds from him. The claw, the poker machine, bets on the ring: he does not play those.
