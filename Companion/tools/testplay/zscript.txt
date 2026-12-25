@@ -78,6 +78,7 @@ class RSQCP_Play : EventHandler
 		case 5: Table(h.marine, p, k, "hockey"); break;
 		case 6: Table(h.marine, p, k, "pool"); break;
 		case 7: Bench(h.marine, p, k); break;
+		case 8: YouPlay(h.marine, p, k); break;
 		}
 	}
 
@@ -226,13 +227,15 @@ class RSQCP_Play : EventHandler
 		if (step != 2) return;
 		m.seUntil = level.maptime + 500;
 		Put(p, m.pos.x + cos(m.angle + 110.0) * 110.0, m.pos.y + sin(m.angle + 110.0) * 110.0, m.angle - 70.0);
-		FilmHim(m, t == "pool" ? 105.0 : 95.0, t == "pool" ? 50.0 : 60.0, 62.0);
+		// (from beside him; at the pool table every other four seconds from over the table's corner, or he hides his own hands)
+		if (t == "pool" && (k / 140) % 2 == 1) Film((RSQAS_PoolToy.PLX + 78, RSQAS_PoolToy.PLY - 66, 84), m.pos + (0, 0, 28.0));
+		else FilmHim(m, t == "pool" ? 105.0 : 95.0, t == "pool" ? 50.0 : 60.0, 62.0);
 		if (m.seHand0 && m.body && m.body.reOn[0])
 		{
 			// how far is the drawn hand from the thing it should hold (map units; a hand's own middle is about 1.5 from what is in it)
 			let hd = m.body.part[RSQCO_Body.P_HAND_R];
 			double off = hd ? (hd.pos - m.seHand0.pos).Length() : 99.0;
-			cntA++; if (off < 4.0) cntB++;
+			cntA++; if (off < 6.0) cntB++;                      // (his hand's own middle is 2.4 of its sizes from the hole in his fist: 4 was too near that)
 			if (k % 70 == 0) Console.Printf("NEXT %d tic %d: hand %.1f off, bent %.0f, %.0f from his place, hands %d, news %d", scene, k, off, m.body.svBend, m.Distance2D(m.seStand), m.seSvc.GetInt("hands", t, m.seSeat), m.seNews);
 		}
 		if (k - keep == 1500)
@@ -244,6 +247,26 @@ class RSQCP_Play : EventHandler
 			m.SeatUp("the test"); m.LgOver("the test");
 			step = 9;
 		}
+	}
+
+	// ---- 8: YOU at the north end of the hockey (the toy is told so: no real grip): he comes by himself; you go: so does he
+	void YouPlay(RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		let hk = RSQAS_HockeyToy(RSQAS_SeatService.Game1("hockey"));
+		if (hk == null) { if (k == 5) Told(false, "no hockey"); return; }
+		if (k == 1) { m.LgOver("the test"); m.staying = false; m.lgNext = level.maptime + 100000; m.seNext = 0; Put(m, RSQAS_HockeyToy.HKX + 130, RSQAS_HockeyToy.HKY - 70, 0); m.body.snap = true; }
+		if (k < 10) return;
+		if (step < 2)
+		{
+			Put(p, RSQAS_HockeyToy.HKX, RSQAS_HockeyToy.HKY + 64, 270);
+			hk.side = 1; hk.away = 0;
+			if (step == 0 && m.seSit) { step = 1; keep = k; }
+			if (step == 0 && k == 900) { Told(false, String.Format("you at the hockey: he never came, stage %d what %d", m.lgNow, m.lgWhat)); step = 9; hk.side = -1; }
+			if (step == 1 && k > keep + 350) { Told(m.seSit && m.seToy == "hockey" && m.seSeat == 0, String.Format("you at the hockey: he came after %.0f tics and plays the other end, score %d to %d", keep - 10, hk.score[0], hk.score[1])); step = 2; keep = k; hk.side = -1; }
+			if (step == 1) FilmHim(m, 95.0, -60.0, 62.0);
+			return;
+		}
+		if (step == 2 && (!m.seSit || k > keep + 700)) { Told(!m.seSit, String.Format("you put it down: he %s after %.0f tics", m.seSit ? "is still there" : "went", k - keep)); step = 9; }
 	}
 
 	// ---- 7: his guns on the bench, and one given to him off it
