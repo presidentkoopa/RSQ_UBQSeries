@@ -14,6 +14,8 @@
 | His name on the bench (play6) | seen: beside the gun |
 | You at the hockey, again (play6) | HE NEVER CAME: he stood against the table for 900 tics. HIS PLAN OF THE FLOOR HAD NO HOCKEY TABLE IN IT: he feels the floor from the room's first tics, the tables are put down in its 6th (toys.zs), and he was past that spot by then. This is on `main` too (the lounge). Mended: he feels it 35 tics later, and squares that stopped him are asked again. play7: both tables are in his plan, he came in 185 tics |
 
+DELIVERED 12-25 14:06 to his RSQTEST: Companion, Arcade Systems, Controls, Gun Bonsai VR, FX Lab Hits.
+BEFORE THE NEXT LAUNCH: print each scene as it stands and read it tic by tic, 0 included; read the tick of the thing tested for the distance at which it sleeps; have the scene check its own ground first.
 THE TEST'S OWN FAULTS: play4 set him off at tic 0 and called him back at 1; play5's mend put a comment in the middle of a line and the rest of the line was gone with it.
 NOT IN IT: a real grip on the other paddle, RSQ Controls' F1 tab (that mod is never loaded in a check), the headset.
 play1: a field named `reTurn` = `return` (names ignore case). Since then `tools/zsyntax/zsyntax.py` reads every file with the engine's grammar first; `next.sh` refuses what it refuses.
