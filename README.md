@@ -375,7 +375,7 @@ Every mod adds one row to **Options > Radiant Silvergun Options**, in any load o
 | [`RSQ_CorruptionCards_Patch`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_CorruptionCards_Patch.pk3) | For Corruption Cards v6.3b, loaded after it: no cards are dealt in the Arcade's break room |
 | [`RSQ_GlowInTheDark_FIELD_EXPERIMENTAL`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3) | Glow In The Dark with its own light engine, for PC VR. [Its page](lab/fx_lab/experimental/gitd_field/README.md) |
 | `RSQ_TierLights_BDXM_FIELD_EXPERIMENTAL`, `RSQ_TierLights_Babel_FIELD_EXPERIMENTAL` | Add-ons for it: the painted tier monsters take the light |
-| Every other `*_EXPERIMENTAL`, `*_Test_*`, `*_For_Sets` | Development builds. Not for playing |
+| `RSQ_Avatar_For_Sets` | The same file as `RSQ_Avatar`, under the name the weapon set packer asks for. Not for playing |
 
 </details>
 

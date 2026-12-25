@@ -920,6 +920,9 @@ and stops the light where the line dips under a floor or over a ceiling. Six to 
 ```
 tools/field/build_all.sh <RSQ_GlowInTheDark_EXPERIMENTAL.pk3> <out dir> <doom.wad> <doom2.wad> <a file listing the owner's mods> [the series' pk3 folder]
 ```
+`RSQ_GlowInTheDark_EXPERIMENTAL.pk3` left `pk3/` on 2026-12-25. Get it back for a build with
+`git show e9de3b8fb29cca1605ae5aeca8c66445b1c62958:pk3/RSQ_GlowInTheDark_EXPERIMENTAL.pk3 > RSQ_GlowInTheDark_EXPERIMENTAL.pk3`.
+
 Menu: Options > Radiant Silvergun Options > RSQ Texture Lights > Surfaces Read The Light, Moving Lights, Gun Flash Light.
 Console: `rstl_debug 1` prints the tracked moving lights every second (a + after a name: it has shone).
 The owner's load on the rig: tools/field/proof/hisrun.sh (his folder staged; no music, tier packs or Controls).
