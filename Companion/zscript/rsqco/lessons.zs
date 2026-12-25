@@ -84,6 +84,7 @@ extend class RSQCO_Marine
 		if (hand != null && (w == "squad" || w == "plan" || w == "floor" || w == "mate.down" || w == "mate.up")) return LsSquadSet(w, v, Actor(o));
 		if (w == "play") { duReal = false; duYou = DU_PRETEND; duHim = DU_PRETEND; return 1; }         // (a duel that hurts nobody, whatever Real Duel Damage says)
 		if (w == "duel.off") { if (duelOn) DuelOver("the room says so"); against = false; return 1; }
+		if (w == "come") { let a = RSQCO_Marine(o); if (a == null) return 0; a.staying = false; a.sent = false; return 1; }
 		if (w == "at") { let a = Actor(o); if (a != null) HallPut(a.pos.xy); return 1; }
 		return 0;
 	}

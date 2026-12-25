@@ -168,6 +168,7 @@ extend class RSQCT_Classes
 	void RipEnter(int k, PlayerPawn mo)
 	{
 		rpStep = -1; RpClear(); rpGun = null;
+		if (k == R_SQUAD) PaStop();
 		FistsOnly(mo, true);
 		if (k == R_HISGUNS || k == R_TEAM || k == R_SQUAD || k == R_BACKUP || k == R_VERSUS) { GunKit(mo); GunsHand(mo); }
 		RpSet("calm");
@@ -215,6 +216,7 @@ extend class RSQCT_Classes
 			return;
 		}
 		for (int i = 0; i < rpMob.Size(); i++) if (rpMob[i] && rpMob[i].health > 0) RpTie(rpMob[i], him, mo);
+		if (k == R_SQUAD) ShTick(mo);                                  // (the holograms, and the squad's plan made plain: arena_show.zs)
 		if (k == R_WHO) { RpButtons(mo); if (rpDark && level.maptime - rpDarkAt > 420) RpLights(false); }
 		int n = 0;
 		while (n < NSTEP[k] && (stepsDone[k] & (1 << n))) n++;

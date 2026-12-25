@@ -1,28 +1,30 @@
 // SQUAD TACTICS' FLOOR, AFTER THE LESSON (owner 2026-12-25: "the modular floor idea can be taken to the exteme, mazes, symmertircal pattersn, challenge arrangements", "this is meant to be a fun project more
-// than a hard one", "it's important to have enough game mods to stress test what they can do"). Once the room's door is up (the seven steps done, or its skip button), three platforms light up. Stand on one a
-// moment and the floor becomes that, a new one every time, and a fight begins with all three marines on your side. When it is won the three platforms are back, and the next fight is bigger.
+// than a hard one", "it's important to have enough game mods to stress test what they can do"). Once the room's door is up (the seven steps done, or its skip button), five platforms light up. Stand on one a
+// moment and the floor becomes that, a new one every time, and a fight begins with all three marines on your side. When it is won the five platforms are back, and the next fight is bigger.
 //   MAZE       walls and corridors, never the same, with some ways through and some low walls to shoot over
 //   MIRROR     the same from both ends and both sides: the kind of floor a fight between two teams will want
 //   SHIFTING   it changes under the fight every PA_SHIFT
+//   PUZZLE     plates and gates, done with his orders; MOVES: he shows all he can do (both in arena_show.zs, with the holograms)
 // The platforms and how they move are room_rip.zs ArTo and ArTick; this file only draws floors (arPlan, a height a platform) and runs the fights.
 // THE SOUTH FOUR ROWS STAY FLAT in every floor here, and so does what is round you: nobody is walled in. The platform you stand on is never moved.
 // Every number here is this lane's own.
 extend class RSQCT_Classes
 {
 	const PA_FLAT = 4;              // the rows that stay flat, from the south
-	const PA_PADROW = 2;            // the three platforms' row
+	const PA_PADROW = 2;            // the five platforms' row
 	const PA_STAY = 52;             // so long on one of them, and it is picked (1.5 s)
 	const PA_SHIFT = 700;           // SHIFTING: 20 s
 	const PA_LONG = 6300;           // a fight is over after this, whoever is stuck somewhere (3 min, as step 316)
 	const PA_MOST = 14;             // no more of them than this at once
-	const PA_OFF = 0; const PA_CHOOSE = 1; const PA_RISE = 2; const PA_FIGHT = 3;
+	const PA_OFF = 0; const PA_CHOOSE = 1; const PA_RISE = 2; const PA_FIGHT = 3; const PA_PUZZLE = 4; const PA_SHOW = 5; const PA_BACK = 6;
+	const PA_KINDS = 5;
 	int paState, paKind, paAt, paOn, paFor, paRound, paShiftAt, paKept, paPlans;
 	Array<int> arPlan, paReach;
 
-	static String PaName(int kind) { return kind == 0 ? "MAZE" : kind == 1 ? "MIRROR" : "SHIFTING"; }
-	static int PaPad(int kind) { return PA_PADROW * AR_W + 4 + 5 * kind; }
+	static String PaName(int kind) { return kind == 0 ? "MAZE" : kind == 1 ? "MIRROR" : kind == 2 ? "SHIFTING" : kind == 3 ? "PUZZLE" : "MOVES"; }
+	static int PaPad(int kind) { return PA_PADROW * AR_W + 3 + 3 * kind; }
 
-	void PaStop() { paState = PA_OFF; paOn = -1; paFor = 0; paRound = 0; paKept = -1; }
+	void PaStop() { paState = PA_OFF; paOn = -1; paFor = 0; paRound = 0; paKept = -1; pzWon = 0; ShStop(); }
 
 	// the platform this is over, -1 none
 	int PaTile(Vector2 at)
@@ -38,27 +40,32 @@ extend class RSQCT_Classes
 	{
 		int now = level.maptime;
 		if (!ArReady()) return;
-		if (paState == PA_OFF) { RpClear(); RpSet("mate.up"); RpSet("calm"); RpSet("squad", 3); PaChoose(mo); return; }
+		if (paState == PA_OFF) { ShStand(-1, "", mo); RpClear(); RpSet("mate.up"); RpSet("calm"); RpSet("squad", 3); PaChoose(mo); return; }
 		if (paState == PA_CHOOSE)
 		{
 			if (!ArTo(paPlans)) return;
 			// (what you stood on as the last fight ended goes flat once you are off it)
 			if (paKept >= 0 && !ArOn(paKept)) { arWant[paKept] = 0; arAt[paKept] = now; arSince = now; arMoving = true; paKept = -1; return; }
 			int t = PaTile(mo.pos.xy), on = -1;
-			for (int i = 0; i < 3; i++) if (t == PaPad(i) && mo.pos.z <= mo.floorz + 1) on = i;
+			if (now % 20 == 0) for (int i = 0; i < PA_KINDS; i++) ShLight(PaPad(i), i == paOn ? C_GOOD : SH_CYAN);
+			for (int i = 0; i < PA_KINDS; i++) if (t == PaPad(i) && mo.pos.z <= mo.floorz + 1) on = i;
 			if (on != paOn) { paOn = on; paFor = 0; Say(R_SQUAD, on < 0 ? "STAND ON A LIT PLATFORM" : PaName(on) .. ": STAY ON IT TO START"); }
 			if (on < 0 || ++paFor < PA_STAY) return;
 			paKind = on; paState = PA_RISE; paAt = now;
+			ShMarksOff();
+			ShSay(PaName(on), 140);
 			GunKit(mo);
 			RpSet("calm");
 			PaPlan(paKind, mo);
-			Say(R_SQUAD, PaName(paKind));
+			Say(R_SQUAD, "");
 			Log(String.Format("arena: %s, fight %d", PaName(paKind), paRound + 1));
 			return;
 		}
 		if (paState == PA_RISE)
 		{
 			if (!ArTo(paPlans)) return;
+			if (paKind == 3) { paState = PA_PUZZLE; paAt = now; return; }
+			if (paKind == 4) { paState = PA_SHOW; paAt = now; svNow = -1; svWait = 0; return; }
 			paState = PA_FIGHT; paAt = now; paShiftAt = now + PA_SHIFT;
 			int n = PaWave(mo);
 			Say(R_SQUAD, "");
@@ -66,6 +73,9 @@ extend class RSQCT_Classes
 			return;
 		}
 		ArTo(paPlans);
+		if (paState == PA_PUZZLE) { PzTick(mo); return; }
+		if (paState == PA_BACK) { PzBack(mo); return; }
+		if (paState == PA_SHOW) { SvTick(mo); return; }
 		if (RpAlive() && now - paAt < PA_LONG)
 		{
 			if (paKind == 2 && now >= paShiftAt) { paShiftAt = now + PA_SHIFT; PaPlan(2, mo); }
@@ -73,21 +83,31 @@ extend class RSQCT_Classes
 		}
 		paRound++;
 		Log(String.Format("arena: fight %d is over after %d tics%s", paRound, now - paAt, RpAlive() ? ", not all of them dead" : ""));
-		Pulse(R_SQUAD, C_GOOD, 3);
+		ShCheer(mo, String.Format("FIGHT %d WON", paRound));
 		RpClear();
 		RpSet("calm");
 		PaChoose(mo);
 	}
 
-	// flat, but for the three lit platforms
+	// flat, but for the five lit platforms
 	void PaChoose(PlayerPawn mo)
 	{
 		PaClear();
-		for (int i = 0; i < 3; i++) arPlan[PaPad(i)] = 8;
+		for (int i = 0; i < PA_KINDS; i++) arPlan[PaPad(i)] = 8;
 		paState = PA_CHOOSE; paOn = -2; paFor = 0;
 		PaKeep(mo);
-		for (int i = 0; i < 3; i++) if (paKept == PaPad(i)) { arPlan[paKept] = 8; paKept = -1; }
+		for (int i = 0; i < PA_KINDS; i++) if (paKept == PaPad(i)) { arPlan[paKept] = 8; paKept = -1; }
 		paPlans = max(paPlans, 99) + 1;
+		// their names over them
+		ShMarksOff();
+		for (int i = 0; i < PA_KINDS; i++)
+		{
+			let m = Actor.Spawn("RSQCT_ArMark", (ArMid(PaPad(i)), arBase + 24), NO_REPLACE);
+			if (!m) continue;
+			shMark.Push(m);
+			if (Svc("RSQVR_Service")) ShHold(m, "", PaName(i), SH_CYAN, 0.8);
+		}
+		ShSay("STAND ON ONE OF THE LIT PLATFORMS");
 	}
 	void PaClear() { arPlan.Clear(); for (int i = 0; i < AR_W * AR_H; i++) arPlan.Push(0); }
 
@@ -112,9 +132,11 @@ extend class RSQCT_Classes
 			PaClear();
 			if (kind == 0) PaMaze();
 			else if (kind == 1) PaMirror();
+			else if (kind == 3) PzPlan();
+			else if (kind == 4) PaHills();
 			else { int w = random[RSQCT_Arena](0, 2); if (w == 0) PaMirror(); else if (w == 1) PaHills(); else PaPosts(); }
 			PaKeep(mo);
-			if (PaWalk() == 0) break;
+			if (PaWalk() == 0 || kind == 3) break;             // (a puzzle's gates are shut)
 		}
 		paPlans = max(paPlans, 99) + 1;             // (a number of its own, over the lesson's shapes: ArTo sees that it is another)
 	}
@@ -254,6 +276,9 @@ extend class RSQCT_Classes
 			at.Delete(k);
 			if (!a) { want--; continue; }
 			a.health = a.SpawnHealth(); a.freezetics = 0;
+			// the big one comes down in a beam (RSQ Visual Rewards: it hides him so many tics, and he is held still for them)
+			let vr = Svc("RSQVR_Service");
+			if (vr && paRound > 0 && n == 0) a.freezetics = max(0, vr.GetInt("beam", "v4", 0xFF3030, 1.0, a));
 			n++;
 		}
 		return n;

@@ -17,4 +17,5 @@ version "4.10"
 #include "zscript/rsqct/classes.zs"      // the Tutorial's classes: the map RSQCLASS, taught by the coloured monsters (2026-12-14)
 #include "zscript/rsqct/room_gadgets.zs" // ...its room GADGETS (extends RSQCT_Classes; 2026-12-24)
 #include "zscript/rsqct/arena.zs"        // ...SQUAD TACTICS' floor after the lesson: mazes, mirrored and shifting floors (extends RSQCT_Classes; 2026-12-25)
+#include "zscript/rsqct/arena_show.zs"   // ...its holograms, the squad's plan made plain, PUZZLE and MOVES (extends RSQCT_Classes; 2026-12-25)
 #include "zscript/rsqct/room_rip.zs"     // ...RIP's wing, eight rooms for RSQ Companion (extends RSQCT_Classes; 2026-12-24)
