@@ -84,7 +84,7 @@ class RSQCQ_Squad : EventHandler
 			if (m.body) m.body.snap = true;
 		}
 		let s = Plan();
-		if (s) { s.Off("the test"); s.roundNext = 0; s.fightTic = 0; s.doorTic = -9999; s.lately = 0; s.moved = p.pos.xy; s.movedTic = level.maptime; s.anchor = p.pos.xy; s.fallen = null; }
+		if (s) { s.Off("the test"); s.roundNext = 0; s.fightTic = 0; s.holdNext = 0; s.doorTic = -9999; s.lately = 0; s.moved = p.pos.xy; s.movedTic = level.maptime; s.anchor = p.pos.xy; s.fallen = null; }
 	}
 	String Where()
 	{
@@ -358,19 +358,23 @@ class RSQCQ_Squad : EventHandler
 		if (k < 40) return;
 		s.roundNext = level.maptime + 100;
 		Still();
-		if (stage == 0 && a1) { m.hkkNext = 0; m.hookNext = 0; p.angle = 180; }
+		if (k < 200 && stage == 0 && a1) { m.hkkNext = 0; m.hookNext = 0; p.angle = 180; }
 		if (stage == 0 && m.pos.z > 80.0) { stage = 1; keep = k; }
 		if (stage == 1 && m.pos.z < 24.0) { stage = 2; keep2 = k; Console.Printf("NEXT 13 tic %d: down again, %.0f %.0f", k, m.pos.x, m.pos.y); }
 		Film((1190, -2080, 130), (1128, -1780, 90));
 		if (k % 35 == 0) Console.Printf("NEXT 13 tic %d: hook phase %d, at %.0f %.0f %.0f, up %d", k, m.hkkPhase, m.pos.x, m.pos.y, m.pos.z, m.hkkUp);
-		if (k == 500) { Told(stage == 2 && m.nHkkDown > was, String.Format("up a ledge by his hook and down again by himself: stage %d, %d tics up there", stage, int(keep2 - keep))); Clear(); }
+		if (k == 200) { Told(stage == 2, String.Format("up a ledge by his hook, thrown back off it by his kick: stage %d, %d tics up there", stage, int(keep2 - keep))); Clear(); }
+		// and where squad2 left him: IN the niche, nothing left to hit
+		if (k == 210) { m.SetOrigin((1112, -1744, 96), false); m.vel = (0, 0, 0); m.hkkFrom = (1220, -1970, 0); m.hkkUp = true; m.hkkTop = false; m.hkkUpTic = level.maptime; m.foe = null; m.at = h.tbase + h.tx.Size(); stage = 3; keep = k; }
+		if (k > 212 && stage == 3 && m.pos.z < 24.0) { stage = 4; keep2 = k; }
+		if (k == 500) Told(stage == 4 && m.nHkkDown > was, String.Format("put in the niche: he walked out of it in %d tics (stage %d)", int(keep2 - keep), stage));
 	}
 
 	// ---- a real map, three of them, its own monsters: you walk from place to place over the floor that has been felt out
 	RSQCO_Field walkF; Array<int> walk; int walkI; RSQCN_Walker feet;
 	void Eleven(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
 	{
-		if (k == 2) { s.ms = 0; s.msTics = 0; s.msMost = 0; s.msSaid = level.maptime + 100000; walkF = null; walk.Clear(); walkI = 0; cntB = 0; }
+		if (k == 2) { s.ms = 0; s.msTics = 0; s.msMost = 0; s.msSaid = level.maptime + 100000; walkF = null; walk.Clear(); walkI = 0; cntB = 0; was = s.nYours; }
 		if (k < 60) return;
 		Array<RSQCO_Marine> men;
 		Men(men);
@@ -378,6 +382,7 @@ class RSQCQ_Squad : EventHandler
 		for (int i = 0; i < men.Size(); i++) far = max(far, men[i].Distance2D(p));
 		keep = max(keep, far);
 		if (far > 900.0) cntB++;
+		for (int i = 0; i < men.Size(); i++) for (int j = i + 1; j < men.Size(); j++) if (men[i].Distance2D(men[j]) < 20.0) inside++;
 		cntA = max(cntA, s.nFoes);
 		if (walkF == null) { if (feet == null) feet = RSQCN_Walker(Actor.Spawn("RSQCN_Walker", p.pos)); feet.MaxStepHeight = 24; walkF = RSQCO_Field.Begin(p.pos.xy, p.pos.z); walk.Clear(); }
 		else if (!walkF.done) { for (int i = 0; i < 4 && !walkF.done; i++) walkF.Feel(feet); }
@@ -410,12 +415,13 @@ class RSQCQ_Squad : EventHandler
 		Film(p.pos + (-cos(p.angle) * 120.0, -sin(p.angle) * 120.0, 110.0), p.pos + (0, 0, 40));
 		if (k == 2090)
 		{
-			Told(tries > 1 && cntB < 200, String.Format("you walked %d ways on %s with three: farthest any was %.0f, over 900 for %d tics; up to %d monsters; %d of %d killed", tries, level.MapName, keep, cntB, cntA, level.killed_monsters, level.total_monsters));
+			Told(tries > 1 && cntB < 200, String.Format("you walked %d ways on %s with three: farthest any was %.0f, over 900 for %d tics; up to %d monsters; %d of %d killed; held a front %d times", tries, level.MapName, keep, cntB, cntA, level.killed_monsters, level.total_monsters, s.nYours - was));
 			Told(true, String.Format("the plan cost %.3f ms a tic, at most %.2f, over %d tics%s", s.ms / max(s.msTics, 1), s.msMost, s.msTics, Where()));
+			Console.Printf("NEXT 11 two of them on one spot: %d pair-tics of %d", inside, 2030 * 3);
 			s.Counts();
 		}
 	}
-	Array<double> beenX, beenY;
+	Array<double> beenX, beenY; int inside;
 
 	// ---- dry while another loads: his sidearm, and his own gun again after, still to be loaded (the console gave you every gun)
 	void Twelve(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)

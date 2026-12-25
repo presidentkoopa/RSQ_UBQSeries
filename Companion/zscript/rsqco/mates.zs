@@ -147,3 +147,21 @@ extend class RSQCO_Handler
 		return plan;
 	}
 }
+
+// ONE BEHIND ANOTHER (launch squad3, 2026-12-25, MAP13: you ran, and the three of them came after you on the same spot, one inside another).
+// A marine who walks where one of a lower number walks lets him go ahead.
+extend class RSQCO_Marine
+{
+	const MT_FILE = 44.0;           // closer than this he slows down
+	bool MateAhead()
+	{
+		if (mate == 0 || hand == null) return false;
+		for (int i = -1; i < hand.mates.Size(); i++)
+		{
+			RSQCO_Marine o = i < 0 ? hand.marine : hand.mates[i];
+			if (o == null || o.mate >= mate || o.isDown || o.vel.xy.Length() < 2.0) continue;
+			if (Distance2D(o) < MT_FILE && abs(o.pos.z - pos.z) < 48.0) return true;
+		}
+		return false;
+	}
+}

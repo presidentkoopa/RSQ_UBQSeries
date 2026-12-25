@@ -285,7 +285,8 @@ class RSQCO_Squad play
 	RSQCO_Marine fallen, helper; int nHelped;
 	// ---- 6
 	Vector2 anchor; int quiet;
-	bool holdOn, holdMade; int holdTic, nYours; Vector2 holdYou;
+	bool holdOn, holdMade; int holdTic, nYours, holdNext, holdLost; Vector2 holdYou, holdMid;
+	int fightSince;                 // this fight has gone on since then
 	transient CVar cvTactics;
 
 	bool Asked()
@@ -370,7 +371,7 @@ class RSQCO_Squad play
 			if (mo.SpawnHealth() >= 300) tough = true;
 		}
 		nFoes = foes.Size();
-		if (nFoes > 0) { mid = sum / all; fightTic = now; away = (mid - you.pos.xy).Length(); }
+		if (nFoes > 0) { mid = sum / all; if (!Fighting()) fightSince = now; fightTic = now; away = (mid - you.pos.xy).Length(); }
 	}
 	bool Fighting() { return fightTic > 0 && level.maptime < fightTic + 35; }
 
@@ -842,13 +843,16 @@ class RSQCO_Squad play
 			{
 				if (men[i].sqRole != RSQCO_Marine.SQ_HOLD) continue;
 				n++;
-				most = max(most, Apart(men[i].pos.xy, you.pos.xy));
+				most = max(most, abs(Actor.DeltaAngle(Yaw(men[i].pos.xy - holdMid), Yaw(you.pos.xy - holdMid))));
 				if (men[i].Distance2D(you) > 640.0 && !men[i].CheckSight(you)) lost = true;
+				if (men[i].Distance2D(you) > 960.0) holdLost = 1000;
 				if (men[i].foeSeen > now - 35 && men[i].foe != null) sees = true;
 			}
 			if (most > 50.0 && !holdMade) { holdMade = true; nYours++; Say(String.Format("you are %.0f degrees round: they hold the front", most)); }
 			if (n == 0) { HoldOver("nobody is left on it"); return; }
-			if (lost) { HoldOver("you are far off and out of their sight"); return; }
+			if ((mid - holdMid).Length() > 320.0) { HoldOver("they have gone somewhere else"); return; }
+			holdLost = lost ? holdLost + 1 : min(holdLost, 999);
+			if (holdLost > 70) { HoldOver("you are far off and out of their sight"); return; }
 			if (!sees || !Fighting()) { HoldOver("nothing left to hold"); return; }
 			if (you.health < 35 || r.BnCover()) { HoldOver("you need them"); return; }
 			if (away > 1000.0 || (you.pos.xy - holdYou).Length() > 800.0) { HoldOver("you have left"); return; }
@@ -858,6 +862,9 @@ class RSQCO_Squad play
 		}
 		quiet = pace < 1.5 ? quiet + 1 : 0;
 		if (quiet > 18 || !Fighting() || (you.pos.xy - anchor).Length() > 420.0) { anchor = you.pos.xy; return; }
+		// (launch squad3, MAP13: you ran past them, and the three of them stopped to hold a front 22 times in a minute. So: only out of a fight you have stood in, from
+		// beside a man who sees you, the two of you on one side of them; and not again for a while)
+		if (now < holdNext || now < fightSince + 70) return;
 		if (nFoes == 0 || r.sgRet != 0 || r.youDown || r.BnBand() >= 3 || r.BnCover() || away < 128.0 || away > 850.0) return;
 		Vector2 ax = mid - anchor, d = you.pos.xy - anchor;
 		if (ax.Length() < 1.0) return;
@@ -869,12 +876,13 @@ class RSQCO_Squad play
 		{
 			let m = men[i];
 			if (!m.SqFree() || m.foe == null || m.foeSeen < now - 9 || m.Distance2D(m.foe) > 900.0) continue;
+			if (m.Distance2D(you) > 420.0 || Apart(m.pos.xy, you.pos.xy) > 60.0 || !m.CheckSight(you)) continue;
 			m.SqTake(RSQCO_Marine.SQ_HOLD, null, m.pos.xy, 0);
 			n++;
 		}
 		anchor = you.pos.xy;
 		if (n == 0) return;
-		holdOn = true; holdMade = false; holdTic = now; holdYou = you.pos.xy;
+		holdOn = true; holdMade = false; holdTic = now; holdYou = you.pos.xy; holdMid = mid; holdLost = 0;
 		Say(String.Format("you go to one side: %d of them hold the front", n));
 	}
 	private void HoldOver(String why)
@@ -883,6 +891,7 @@ class RSQCO_Squad play
 		anchor = h.marine != null && h.marine.leader != null ? h.marine.leader.pos.xy : anchor;
 		for (int i = 0; i < men.Size(); i++) if (men[i].sqRole == RSQCO_Marine.SQ_HOLD) men[i].SqLeave(why, false);
 		roundNext = max(roundNext, level.maptime + 105);
+		holdNext = level.maptime + (holdMade ? 210 : 350);
 		Say("holding the front is over: " .. why);
 	}
 	// is anybody round their side just now: then whoever is with you is the front

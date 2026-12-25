@@ -1793,6 +1793,7 @@ class RSQCO_Marine : Actor
 			if (gap < NEAR_SLOW) top = min(top, 8.0);
 			want = min(top, dist);
 			if (heDown && gap < HE_BRAKE) want = min(want, max(dist * HE_EASE, 1.5));      // (he brakes, or his weight carries him past you)
+			if (mate > 0 && !heDown && MateAhead()) want *= 0.4;            // (one behind another, not one inside another: mates.zs)
 			Vector2 u = d / dist;
 			vel.xy = u * want;
 			wantYaw = atan2(u.y, u.x);
