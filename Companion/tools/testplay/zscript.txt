@@ -263,6 +263,8 @@ class RSQCP_Play : EventHandler
 		if (hk == null) { if (k == 5) Told(false, "no hockey"); return; }
 		if (k == 1) { m.LgOver("the test"); m.staying = false; m.lgNext = level.maptime + 100000; m.seNext = 0; Put(m, RSQAS_HockeyToy.HKX + 130, RSQAS_HockeyToy.HKY - 70, 0); m.body.snap = true; }
 		if (k < 10) return;
+		let f = m.hand.FloorPlan(m);
+		if (k == 10) Told(f.done && !f.Fits((RSQAS_HockeyToy.HKX, RSQAS_HockeyToy.HKY - 10)) && !f.Fits((RSQAS_PoolToy.PLX, RSQAS_PoolToy.PLY)), "his plan of the floor has both tables in it");
 		if (step < 2)
 		{
 			Put(p, RSQAS_HockeyToy.HKX, RSQAS_HockeyToy.HKY + 64, 270);

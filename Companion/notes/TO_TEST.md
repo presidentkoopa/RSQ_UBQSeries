@@ -1,4 +1,4 @@
-# PLAY1 TO PLAY5, 2026-12-25 13:06 TO 13:50 (his "Yes, 1 launch only", then 3 more, then 1 more: all used). Branch `companion-bonsai`
+# PLAY1 TO PLAY6, 2026-12-25 13:06 TO 13:57 (his "Yes, 1 launch only", then 3, 1 and 1 more: all used). Branch `companion-bonsai`
 
 | What | |
 |---|---|
@@ -10,10 +10,12 @@
 | The gun bench | seen: his Pistol, under his name; a gun held at his chest became his (Super Shotgun). His name lay across the gun: moved beside it since, NOT SEEN |
 | Air hockey (play5) | seen: you at the north end (told so, no real grip): he came in 79 tics, stands at the south end, bends over the rail, his hand on the mallet. Alone he played 1850 tics and more, 9 goals fell |
 | ...and you go | he was still there 701 tics later: he counted from when he sat down. Mended (he goes 350 tics after you), NOT RUN |
-| Pool | NOT SEEN. He walked there and took the place for 1850 tics without a fault, but the table stands still while you are over 640 from it, and the test had you far off |
+| Pool (play6) | seen: the cue upright in his fist while he waits, bent 50 to 80 degrees over the table for a shot, his other hand flat under the cue; his hand on it 1498 of 1500 tics, 2 balls down |
+| His name on the bench (play6) | seen: beside the gun |
+| You at the hockey, again (play6) | HE NEVER CAME: he stood against the table for 900 tics. HIS PLAN OF THE FLOOR HAD NO HOCKEY TABLE IN IT: he feels the floor from the room's first tics, the tables are put down in its 6th (toys.zs), and he was past that spot by then. This is on `main` too (the lounge). Mended: he feels it 35 tics later, and squares that stopped him are asked again. NOT RUN |
 
 THE TEST'S OWN FAULTS: play4 set him off at tic 0 and called him back at 1; play5's mend put a comment in the middle of a line and the rest of the line was gone with it.
-OWED, ONE LAUNCH OF SOME TWO MINUTES, HIS WORD FIRST: `T=testplay EVERY=1 tools/testnext/next.sh play6`. LOOK AT: the hand and the bridge hand on the cue, his bend, his name on the bench.
+OWED, ONE LAUNCH OF UNDER A MINUTE OF PLAY, HIS WORD FIRST: `T=testplay EVERY=1 tools/testnext/next.sh play7`: both tables in his plan, he comes to you at the hockey, he goes soon after you do.
 NOT IN IT: a real grip on the other paddle, RSQ Controls' F1 tab (that mod is never loaded in a check), the headset.
 play1: a field named `reTurn` = `return` (names ignore case). Since then `tools/zsyntax/zsyntax.py` reads every file with the engine's grammar first; `next.sh` refuses what it refuses.
 

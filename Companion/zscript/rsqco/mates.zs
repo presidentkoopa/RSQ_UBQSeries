@@ -143,7 +143,9 @@ extend class RSQCO_Handler
 	RSQCO_Floor FloorPlan(Actor a)
 	{
 		if (plan == null) plan = RSQCO_Floor.Begin(a);
-		if (!plan.done) plan.Feel(a);
+		// (a second late: RSQ Arcade Systems puts its tables down in the room's 6th tic (toys.zs), and he had felt the floor under the air hockey by then. His way led through
+		// the table and he stood against it for 900 tics: play6, 2026-12-25)
+		if (!plan.done && level.maptime >= plan.feelAt) plan.Feel(a);
 		return plan;
 	}
 }

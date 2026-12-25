@@ -31,12 +31,14 @@ class RSQCO_Floor play
 	Array<int> todo; int head;      // the squares still to go on from
 	Vector2 mid;
 	bool done;
+	int feelAt;                     // not felt before this tic (FloorPlan)
 	Array<int> wayBack;             // a search's own: the square before, -1 none
 
 	static RSQCO_Floor Begin(Actor a)
 	{
 		let f = new("RSQCO_Floor");
 		f.mid = a.pos.xy;
+		f.feelAt = level.maptime + 35;
 		f.ok.Resize(FL_N * FL_N); f.fz.Resize(FL_N * FL_N);
 		for (int i = 0; i < f.ok.Size(); i++) { f.ok[i] = 0; f.fz[i] = 0; }
 		int c = (FL_N / 2) * FL_N + FL_N / 2;
@@ -79,6 +81,8 @@ class RSQCO_Floor play
 		if (head >= todo.Size()) done = true;
 	}
 
+	// he did not get through: which squares of that way have something on them now
+	void Again(Actor a, Array<int> way) { for (int i = 0; i < way.Size() && i < 200; i++) if (!a.CheckPosition(At(way[i]))) ok[way[i]] = 2; }
 	bool Fits(Vector2 p) { int c = Cell(p); return c >= 0 && ok[c] == 1; }
 	// all the way from a to b on squares he fits in
 	bool Straight(Vector2 a, Vector2 b)
@@ -478,7 +482,7 @@ extend class RSQCO_Marine
 				for (int i = max(0, lgAt - 15); i <= min(lgAt, lgWay.Size() - 1); i++) { double q = (f.At(lgWay[i]) - pos.xy).Length(); if (q < near) { near = q; k = i; } }
 				lgAt = k; lgStep = now + 105; lgStuck++;
 			}
-			else if (lgStuck > 90 || now - lgTic > 1400) { Say("LOUNGE no way there after all"); nLgNoWay++; lgNow = LG_REST; lgEnd = now + 70; }
+			else if (lgStuck > 90 || now - lgTic > 1400) { f.Again(self, lgWay); Say("LOUNGE no way there after all"); nLgNoWay++; lgNow = LG_REST; lgEnd = now + 70; }
 			else { pace = last ? min(LG_PACE, far * 0.25 + 0.6) : LG_PACE; vel.xy = d / max(far, 0.1) * pace; wantYaw = atan2(d.y, d.x); wantGesture = 1; }
 			if (lgNow == LG_WALK) { wantLook = pos + (cos(wantYaw) * 200.0, sin(wantYaw) * 200.0, 36.0); if (now % 260 < 70 && Distance2D(leader) < 300.0) wantLook = leader.pos + (0, 0, leader.height * 0.9); }
 		}

@@ -1,4 +1,4 @@
-// RSQ Companion: HE PLAYS (the owner, 2026-12-24: "play pool, hang out"; his yes to the Break Room's games 2026-12-25). THE HOCKEY IS RUN AND SEEN (play5, 2026-12-25), THE POOL IS NOT (notes/TO_TEST.md).
+// RSQ Companion: HE PLAYS (the owner, 2026-12-24: "play pool, hang out"; his yes to the Break Room's games 2026-12-25). THE HOCKEY IS RUN AND SEEN (play5, 2026-12-25), THE POOL TOO (play6) (notes/TO_TEST.md).
 //
 // In RSQ Arcade Systems' Break Room. YOU TAKE A PADDLE OR A CUE: he comes over and takes the other end, or the other cue. You put it down for good: he plays on a while
 // against the room's own monster and goes. With nobody asking, in the lounge, he goes and plays one of them himself now and then (lounge.zs).
