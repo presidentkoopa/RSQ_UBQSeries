@@ -140,6 +140,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 	}
 	double Has(int s, int what)             // what the one at that end has of it
 	{
+		if (sitter[s]) return Skill(0, what);                                    // (seats.zs: he plays as the house's own man does)
 		double v = Skill(who[s], what); int n = s * 5;
 		if (what == SK_HAND) return v * nat[n + 2];
 		if (what == SK_EYE) return v + nat[n + 3];
@@ -191,6 +192,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 		if (table) table.A_StopSound(CHAN_BODY);
 		if (puck) puck.A_StopSound(CHAN_7);
 		if (buzz) buzz.Destroy();
+		sitter[0] = sitter[1] = null;
 		for (int s = 0; s < 2; s++) if (pup[s]) { pup[s].Wipe(); pup[s] = null; }
 		Super.Wipe();
 	}
@@ -231,6 +233,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 	}
 	void Cheer(int s, bool glad)
 	{
+		if (sitter[s]) { sitter[s].news = glad ? 1 : 2; return; }
 		if (!pup[s] || !pup[s].mo) return;
 		let d = GetDefaultByType(pup[s].kind);
 		if (!glad) pup[s].Go(pup[s].Of("Pain"));
@@ -241,8 +244,9 @@ class RSQAS_HockeyToy : RSQAS_Toy
 	void Won(int s)
 	{
 		live = MATCHOVER; clock = 0; lostIt = 1 - s;
-		if (side >= 0 && folk[1 - side] >= 0) RSQAS_Cast.Result(folk[1 - side], s == side ? RSQAS_Cast.HOCKEY_LOST : RSQAS_Cast.HOCKEY_WON);
+		if (side >= 0 && folk[1 - side] >= 0 && !sitter[1 - side]) RSQAS_Cast.Result(folk[1 - side], s == side ? RSQAS_Cast.HOCKEY_LOST : RSQAS_Cast.HOCKEY_WON);
 		Cheer(s, true); mood[s] = 60;
+		for (int i = 0; i < 2; i++) if (sitter[i]) sitter[i].news = i == s ? 3 : 4;
 		if (side == s && !paid)                                                 // he beat it
 		{
 			paid = true;
@@ -262,7 +266,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 			hitCool[s] = 3;
 		}
 		if (side == s) { if (hand >= 0) Pulse(mo, hand, clamp(power / 6.0, 0.18, 1.0), clamp(int(2 + power * 0.7), 2, 6)); return; }
-		if (power > 3.2 && mood[s] == 0 && pup[s] && pup[s].mo)                     // a hard one: it swings with all it has
+		if (power > 3.2 && mood[s] == 0 && !sitter[s] && pup[s] && pup[s].mo)                     // a hard one: it swings with all it has
 		{
 			if (!pup[s].Go(pup[s].Of("Missile"))) pup[s].Go(pup[s].Of("Melee"));
 			mood[s] = 14;
@@ -325,6 +329,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 			if (bi >= 0)
 			{
 				hand = bi; away = 0; moved = (0, 0); usedNow = true;
+				StandUp(bs);                                                    // (somebody's own end: it is his now)
 				if (side != bs)                                                 // a fresh game, and his serve
 				{
 					if (swap) { swap = 0; faded = 1; Fade(); }
@@ -642,8 +647,35 @@ class RSQAS_HockeyToy : RSQAS_Toy
 		Vector2 now = me + go * dt;
 		now = (clamp(now.x, -MALX, MALX), clamp(now.y, -MALY, -RMAL));
 		go = (now - me) * (1.0 / dt);
+		if (sitter[s] && now.y > GUESTY) { now.y = GUESTY; go.y = min(go.y, 0); }          // (his arm is no longer than that)
 		m[s] = (now.x, now.y * f);
 		mv[s] = (go.x, go.y * f);
+	}
+
+	// ---- ANOTHER MOD'S BODY AT AN END (seats.zs). It plays with the head above; the monster of that end stands aside, as for the player
+	const GUESTY = -16.0;                   // how far up the table its arm goes
+	const GUESTAT = 47.5;                   // how near the table it stands: its own 16 off the table's block
+	override int HisSeat() { return side; }
+	override bool SeatFree(int s) { return !shut && !taken && table && side != s && !sitter[0] && !sitter[1]; }
+	override bool SitDown(int s, Actor a)
+	{
+		sitter[s] = RSQAS_Seat.Make(self, a, (HKX, HKY + (s ? GUESTAT : -GUESTAT), 0), s ? 270 : 90);
+		sitter[s].look = puck;
+		if (swap && swapAt == s) { swap = 0; faded = 1; Fade(); }
+		Fresh(side >= 0 ? side : s);                                            // a new game, his serve
+		return true;
+	}
+	void Guests(int dt)
+	{
+		for (int s = 0; s < 2; s++)
+		{
+			let g = sitter[s];
+			if (!g) continue;
+			if (!g.There()) { StandUp(s); continue; }
+			if (g.busy > 0) g.busy = max(0, g.busy - dt);
+			g.Place((HKX + clamp(m[s].x * 0.6, -13, 13), HKY + (s ? GUESTAT : -GUESTAT), 0), s ? 270 : 90);
+			g.Lead(0, KnobAt(s)); g.hands = 1;
+		}
 	}
 
 	// ---- THE PICTURES
@@ -691,7 +723,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 		for (int s = 0; s < 2; s++)
 		{
 			if (!pup[s] || !pup[s].mo) continue;
-			bool waits = side == s || (swap == 1 && s == swapAt);
+			bool waits = side == s || sitter[s] || (swap == 1 && s == swapAt);
 			asides[s] = clamp(asides[s] + (waits ? 0.045 : -0.045) * dt, 0.0, 1.0);
 			double a = asides[s] * asides[s] * (3 - 2 * asides[s]), f = s ? 1 : -1, fwd = m[s].y * f;           // fwd: how far from the middle its mallet is
 			// it slides along with its mallet, and leans in over the table when the mallet is far out
@@ -725,7 +757,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 	{
 		Hum(9999);
 		if (puck.bInvisible && !sign.Size()) return;
-		Rub(); puck.bInvisible = true;
+		Rub(); puck.bInvisible = true; StandUp(0); StandUp(1);
 		for (int s = 0; s < 2; s++) { m[s] = Home(s); mal[s].SetOrigin((HKX + m[s].x, HKY + m[s].y, HKZ), false); if (pup[s]) { pup[s].Wipe(); pup[s] = null; } }
 	}
 	override void Step(RSQAS_ToyHands h)
@@ -747,7 +779,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 		for (int s = 0; s < 2; s++)
 		{
 			if (hitCool[s] > 0) hitCool[s] -= dt;
-			if (!His(s)) Think(s, dt, live != INPLAY || asides[s] > 0.4);
+			if (!His(s)) Think(s, dt, live != INPLAY || (sitter[s] ? !sitter[s].Here() : asides[s] > 0.4));
 		}
 		if (railCool > 0) railCool -= dt;
 		struck[0] = struck[1] = false;
@@ -773,15 +805,16 @@ class RSQAS_HockeyToy : RSQAS_Toy
 			pp = (at.x, at.y, 18.7 + 4 * t + sin(180 * t) * 10);
 			if (clock >= 20) { Serve(); pp = (at.x, at.y, HKZ); Rattle(1.2); }
 		}
-		else if (live == MATCHOVER && clock > 70 && !swap)
+		else if (live == MATCHOVER && clock > 70 && !swap && !(sitter[0] && sitter[0].busy) && !(sitter[1] && sitter[1].busy))
 		{
 			int goes = folk[0] >= 0 && folk[1] >= 0 ? lostIt : 0;                // the one who lost; without the cast, the one at the south end
-			if (side == goes || (side >= 0 && goes != 1 - side)) Fresh(goes);   // his own end, or the one who beat him: the same two again
+			if (side == goes || sitter[goes] || (side >= 0 && goes != 1 - side)) Fresh(goes);   // his own end, or the one who beat him: the same two again
 			else { swapAt = goes; swap = 1; }
 		}
 		puck.bInvisible = live == UNDER || live == MATCHOVER;
 		puck.SetOrigin((HKX + pp.x, HKY + pp.y, pp.z), live != COMESOUT || clock > dt);
 		for (int s = 0; s < 2; s++) mal[s].SetOrigin((HKX + m[s].x, HKY + m[s].y, HKZ), true);
 		People(dt, h.mo);
+		Guests(dt);
 	}
 }

@@ -336,6 +336,7 @@ extend class RSQCO_Marine
 
 	void LgOver(String why)
 	{
+		SeatUp(why);                                            // (seats.zs)
 		if (lgNow == LG_NONE) return;
 		lgNow = LG_NONE;
 		lgNext = level.maptime + LG_AFTER;
@@ -356,7 +357,10 @@ extend class RSQCO_Marine
 		switch (lgWhat)
 		{
 		case LGW_JUKE: body.restClip = random[RSQCO_Idle](0, 1) == 0 ? "twist" : "groove"; break;
-		case LGW_POOL: case LGW_HOCKEY: body.restClip = "lean"; break;
+		case LGW_POOL: case LGW_HOCKEY:
+			if (SeatInstead(lgWhat == LGW_POOL ? "pool" : "hockey")) return;      // (seats.zs: he plays)
+			body.restClip = "lean";
+			break;
 		case LGW_BAR:
 			{
 				class<Actor> gc = String.Format("RSQAS_PropGlass%d", random[RSQCO_Idle](0, 12));

@@ -710,7 +710,7 @@ class RSQCO_Body play
 			tx = ty cross tz;
 		}
 		// a cut is in his chest too (saberduel.zs): turned about the way up, and tipped
-		if (saber && (abs(svTwist) > 0.1 || abs(svBend) > 0.1))
+		if ((saber || reOn[0]) && (abs(svTwist) > 0.1 || abs(svBend) > 0.1))
 		{
 			double tc = cos(svTwist), ts = sin(svTwist);
 			tx = (tx.x * tc - tx.y * ts, tx.x * ts + tx.y * tc, tx.z);
@@ -937,33 +937,11 @@ class RSQCO_Body play
 			bool onFloor = sd == 1 && low > 0.3 && !reachOut;       // down: his left hand is on the floor
 			bool handUp = (doing == 2 && sd == 1 && run < 0.2) || (doing == 6 && sd == 1) || ((guard || crook) && sd == 1);      // and up a ledge: the left hand on its edge       // waiting on a door or a lift, or told to stay: the left hand comes up, open
 			bool freeArm = shotOn && shotArm && sd == 1;            // his left arm is in a filmed move of its own
-			if (saber && sd == 0)
+			if ((saber && sd == 0) || reOn[sd])
 			{
-				// HIS SABER. A hilt goes through this fist 50 degrees up from the hand's own front, the tilt RSQ Saber holds yours at (zscript.txt Up:
-				// 50); seen down that line its four fingers lie one behind another (hand_r.md3, its grip, drawn and looked at, 2026-12-24). What is
-				// left free, the turn about the hilt, brings the hand's back as near as it can to his forearm's way.
-				double armLen = (RSQCO_B.ArmL1(kind, 0) + RSQCO_B.ArmL2(kind, 0)) * sc;
-				Vector3 way = RSQCO_M.Norm(svFw * svDir.x + svLf * svDir.y + up * svDir.z, up);
-				Vector3 hilt = sh + svFw * svRel.x + svLf * svRel.y + up * svRel.z;
-				Vector3 fa = RSQCO_M.Norm(hilt - sh, svFw);
-				Vector3 pr = RSQCO_M.Norm(fa - way * (fa dot way), RSQCO_M.Norm(svFw - way * (svFw dot way), svLf));
-				ax = way * 0.6428 + pr * 0.7660;
-				az = way * 0.7660 - pr * 0.6428;
-				ay = az cross ax;
-				Vector3 fist = (ax * -1.86 + ay * -1.13 + az * -1.05) * hs;      // from the hand's own middle to the hole in it
-				handAt = hilt - fist;
-				[ha, hpi, hr] = RSQCO_M.AxesToEuler(ax, ay, svPrev, svA, svP, svR);
-				svPrev = true; svA = ha; svP = hpi; svR = hr;
-				wrist = handAt + (ax * wrOff.x + ay * wrOff.y + az * wrOff.z) * hs;
-				double far = (wrist - sh).Length();
-				if (far > armLen * 0.98)
-				{
-					Vector3 pull = (wrist - sh) * (armLen * 0.98 / far - 1.0);
-					wrist += pull; handAt += pull;
-				}
-				fingers = H_GRIP;
-				hint = lf * (-0.75) - up * 0.9 - fw * 0.2;       // the elbow down and out to the right
-				svSh = sh; svArm = armLen; svAt = handAt + fist; svWay = way; svHas = true;
+				if (saber && sd == 0) SaberArm(sh, hs, sc);                 // (seats.zs has both: this function is as long as one may be, tools/bigfuncs.py)
+				else ReachArm(sd, sh, fw, lf, sc, hs, ps);                  // on a paddle, on a cue
+				handAt = reHand; wrist = reWrist; ax = reX; ay = reY; az = reZ; ha = reYa; hpi = rePi; hr = reRo; fingers = reFing; hint = reHint;
 			}
 			else if (armed && gun != null && !handUp && !onFloor && !freeArm && !reachOut)
 			{

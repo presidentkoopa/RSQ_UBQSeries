@@ -340,6 +340,12 @@ class RSQAS_Toy play
 		page.size = 1; page.eye = 0; page.stretch = level.pixelstretch;
 	}
 	void Rub() { for (int i = 0; i < sign.Size(); i++) if (sign[i]) sign[i].Destroy(); sign.Clear(); }
+	// ANOTHER MOD'S BODY IN A PLACE OF IT (seats.zs): a game that has places answers these
+	RSQAS_Seat sitter[2];
+	virtual int HisSeat() { return -1; }                    // the player's own, -1 none
+	virtual bool SeatFree(int s) { return false; }
+	virtual bool SitDown(int s, Actor who) { return false; }
+	virtual void StandUp(int s) { if (sitter[s]) sitter[s].Gone(); sitter[s] = null; }
 	virtual void Lay() {}
 	virtual void Step(RSQAS_ToyHands h) {}
 	virtual void Wipe() { Rub(); for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy(); all.Clear(); }
@@ -487,6 +493,9 @@ class RSQAS_BenchToy : RSQAS_Toy
 	int which, hand, spin, looked;
 	bool carried;
 	Array<int> place;           // the attachment lines on the board, top to bottom
+	// RIP'S GUNS COME AFTER HIS OWN (the owner, 2026-12-25: his yes), with RSQ Companion loaded, asked by name: RSQCO_Service "gun.class", "gun.object", "offer". Which of
+	// Rip's this is, -1 one of his own. A gun of Rip's is only shown; one of his own, carried off the bench to Rip's chest and let go there, is the gun Rip has from then on
+	int ripGun; String ripClass;
 
 	override void Lay()
 	{
@@ -494,7 +503,7 @@ class RSQAS_BenchToy : RSQAS_Toy
 		Put("RSQAS_PropPad", (BNX + 34, BNY + 4, 25)); Put("RSQAS_PropPad", (BNX - 34, BNY + 4, 25));
 		for (int i = -1; i <= 1; i++) Block(BNX + i * 30, BNY + 1, 14, 26);
 		Write((BNX, BNY - 9.4, 0), 90);
-		hand = -1; which = 0; shown = null;
+		hand = -1; which = 0; shown = null; ripGun = -1;
 	}
 	// a gun that can be shown: it has a picture or a model to lie on the floor with
 	static bool Shows(Inventory v)
@@ -520,12 +529,44 @@ class RSQAS_BenchToy : RSQAS_Toy
 		which = 0;
 		return first;
 	}
+	// Rip's guns, one after another; "" no more of them
+	static String RipHas(int k)
+	{
+		let r = Ask("RSQCO_Service");
+		return r && r.GetInt("here") == 1 ? r.GetString("gun.class", "", k) : "";
+	}
+	void TakeRip(int k)
+	{
+		ripGun = k; ripClass = RipHas(k); shown = null;
+		if (gun) gun.Destroy();
+		gun = null;
+		class<Actor> gc = ripClass;
+		Rub(); place.Clear();
+		if (!gc) { ripGun = -1; return; }
+		gun = Actor.Spawn(gc, (BNX, BNY + 3, GUNZ), NO_REPLACE);
+		if (gun) { gun.bSpecial = false; gun.bNoGravity = true; gun.bDropped = false; gun.vel = (0, 0, 0); gun.bNoInteraction = true; }
+		String nm = GetDefaultByType(gc).GetTag();
+		double sc = min(0.42, 80.0 / (16.0 * max(1, int(nm.Length()))));
+		page.Text(nm, "W", sc, -int(nm.Length()) * 8 * sc, 64, 1, sign);
+		page.Text("RIP", "G", 0.42, -int(3 * 8 * 0.42), 48, 1, sign);
+		let r = Ask("RSQCO_Service"); let gb = Ask("RSQGB_Service");
+		Object rec = r ? r.GetObject("gun.object", "", k) : null;
+		int lv = gb && rec ? gb.GetInt("friend.level", "", consoleplayer, 0, rec) : -1;
+		if (lv < 0) return;
+		page.Text(String.Format("%d", lv), "Y", 0.5, -40, 56, 1, sign);
+		double xp = clamp(gb.GetInt("friend.xp.permille", "", consoleplayer, 0, rec) / 1000.0, 0.0, 1.0);
+		let b = page.Flat("graphics/rsqas/RQSC07.png", -22, 54, 0.6, 62, 3); if (b) sign.Push(b);
+		if (xp > 0.01) { b = page.Flat("graphics/rsqas/RQSC02.png", -22, 54, 1, 62 * xp, 3); if (b) sign.Push(b); }
+	}
 	void Take(PlayerPawn mo, int by)
 	{
-		int n = 0;
+		int n = 0, more = 0;
 		for (let v = mo.Inv; v; v = v.Inv) if (Shows(v)) n++;
-		if (n < 1) { if (gun) gun.Destroy(); gun = null; shown = null; Rub(); return; }
-		which = (which + by + n) % n;
+		while (more < 4 && RipHas(more) != "") more++;
+		if (n + more < 1) { if (gun) gun.Destroy(); gun = null; shown = null; ripGun = -1; Rub(); return; }
+		which = (which + by + n + more) % (n + more);
+		if (which >= n) { TakeRip(which - n); return; }
+		ripGun = -1;
 		shown = Nth(mo, which);
 		if (gun) gun.Destroy();
 		gun = null;
@@ -585,7 +626,8 @@ class RSQAS_BenchToy : RSQAS_Toy
 	{
 		let mo = h.mo;
 		bool here = (mo.pos.xy - (BNX, BNY + 30)).Length() < 90;
-		if (!shown || shown.owner != mo || !gun) { if (++looked % 20 == 1) Take(mo, 0); if (!gun) return; }
+		if (ripGun >= 0) { if (++looked % 35 == 1 && hand < 0 && (!gun || RipHas(ripGun) != ripClass)) Take(mo, 0); if (!gun) return; }
+		else if (!shown || shown.owner != mo || !gun) { if (++looked % 20 == 1) Take(mo, 0); if (!gun) return; }
 		if (here && hand < 0)
 			for (int i = 0; i < 2; i++)
 			{
@@ -612,7 +654,9 @@ class RSQAS_BenchToy : RSQAS_Toy
 			carried = (gun.pos.xy - (BNX, BNY + 3)).Length() > 34;
 			if (h.grip[hand]) { h.Want(hand); return; }
 			hand = -1;
-			if (carried && shown) mo.player.PendingWeapon = shown;
+			let r = shown ? Ask("RSQCO_Service") : null;
+			if (r && r.GetInt("offer", "", 0, 0, gun, shown.GetClassName()) == 1) Say("rsqas/bench");         // (at Rip's chest: he has one like it now)
+			else if (carried && shown) mo.player.PendingWeapon = shown;
 			gun.pitch = 0;
 		}
 		spin++;

@@ -487,9 +487,10 @@ class RSQAS_PoolToy : RSQAS_Toy
 	void Over(int s)
 	{
 		winner = s; ph = PH_OVER; pt = 0;
-		if (side >= 0 && folk[1 - side] >= 0) RSQAS_Cast.Result(folk[1 - side], s == side ? RSQAS_Cast.POOL_LOST : RSQAS_Cast.POOL_WON);
+		if (side >= 0 && folk[1 - side] >= 0 && !sitter[1 - side]) RSQAS_Cast.Result(folk[1 - side], s == side ? RSQAS_Cast.POOL_LOST : RSQAS_Cast.POOL_WON);
 		Act(s, "Missile", 60, 0.4); Act(1 - s, "Pain", 50, 0.4);
 		sulk[1 - s] = 1;
+		for (int i = 0; i < 2; i++) if (sitter[i]) { sitter[i].news = i == s ? 3 : 4; sulk[i] = 0; }
 		if (s != side || paid) return;
 		paid = true;                                                    // he won: once a visit
 		let mo = guy;
@@ -500,6 +501,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 	}
 	void Act(int s, String what, int howLong, double vol)
 	{
+		if (sitter[s]) { if (howLong == 14) sitter[s].news = 1; else if (howLong == 18) sitter[s].news = 2; return; }      // (14: one down, he goes on; 18: a foul)
 		if (s == side || !pup[s] || !pup[s].mo) return;
 		State st = what == "Pain" ? pup[s].Of("Pain") : pup[s].Of("Missile");
 		if (!st) st = pup[s].Of("Melee");
@@ -524,6 +526,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 	}
 	double Has(int s, int what)                                     // what this one has of it
 	{
+		if (sitter[s]) return Skill(0, what);                            // (seats.zs)
 		double v = Skill(who[s], what); int n = s * 5;
 		if (what < 2) return v * nat[n];
 		if (what == 3) return clamp(v + nat[n + 4], 0.05, 0.9);
@@ -848,6 +851,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 	}
 	override void Wipe()
 	{
+		sitter[0] = sitter[1] = null;
 		for (int s = 0; s < 2; s++) { if (pup[s]) pup[s].Wipe(); pup[s] = null; if (buzz[s]) buzz[s].Destroy(); if (face[s]) face[s].Destroy(); }
 		Super.Wipe();
 	}
@@ -902,7 +906,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 			for (int i = 0; i < 2 && !took; i++)
 			{
 				bool can = AtRack(h, i);
-				int seat = 1 - turn;
+				int seat = sitter[1 - turn] ? turn : 1 - turn;                   // (not Rip's: seats.zs)
 				if (!can && side >= 0 && hisCue)                                // where he dropped it
 				{
 					Vector3 t = hisCue.pos, d = (cos(hisCue.angle), sin(hisCue.angle), 0);
@@ -1096,7 +1100,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 
 	// ---- THE MONSTER WHOSE TURN IT IS
 	static double Ease(double u) { u = clamp(u, 0.0, 1.0); return u * u * (3 - 2 * u); }
-	bool There2(int s) { return (w[s] - goal[s]).Length() < 0.6; }
+	bool There2(int s) { return (w[s] - goal[s]).Length() < 0.6 && (!sitter[s] || sitter[s].Here(10)); }
 	void Shooter(PlayerPawn mo)
 	{
 		int s = turn;
@@ -1179,6 +1183,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 		double bob = chalks ? sin(pt * 34.0) * 0.8 : 0;
 		Vector3 up = (-e.y * (chalks ? 0.25 : 0.10), e.x * (chalks ? 0.25 : 0.10), 1), tip = (p.x, p.y, CUELONG + 0.6 + bob);
 		up = up / up.Length();
+		if (sitter[s]) { [tip, up] = GuestCue(s, bob); }
 		if (laid[s] > 0)
 		{
 			double u = Ease(laid[s]);
@@ -1189,6 +1194,53 @@ class RSQAS_PoolToy : RSQAS_Toy
 		}
 		g.bInvisible = s == side || faded[s] < 0.5;
 		Lie(g, tip, up);
+		if (sitter[s]) GuestHands(s, tip, up);
+	}
+
+	// ---- ANOTHER MOD'S BODY AT THE TABLE (seats.zs). It walks where the monster of that place would, that monster is away meanwhile, and its hands are put on the cue
+	override int HisSeat() { return side; }
+	override bool SeatFree(int s)
+	{
+		if (shut || taken || side == s || sitter[0] || sitter[1] || !pup[s] || !cue[s] || swap == s) return false;
+		return !(turn == s && ph >= PH_WALK && ph <= PH_ROLL);          // (not in the middle of its shot)
+	}
+	override bool SitDown(int s, Actor a)
+	{
+		w[s] = Clear(a.pos.xy - (PLX, PLY)); heading[s] = a.angle; bend[s] = laid[s] = sulk[s] = 0; faceIs[s] = -1;
+		sitter[s] = RSQAS_Seat.Make(self, a, (PLX + w[s].x, PLY + w[s].y, 0), heading[s]);
+		sitter[s].look = ball[0];
+		if (pup[s].mo) pup[s].mo.bInvisible = true;
+		return true;
+	}
+	override void StandUp(int s)
+	{
+		if (sitter[s] && pup[s] && pup[s].mo) { pup[s].mo.bInvisible = false; faceIs[s] = -1; }
+		Super.StandUp(s);
+	}
+	// upright in his right hand, before him and to that side
+	Vector3, Vector3 GuestCue(int s, double bob)
+	{
+		Vector2 f = (cos(heading[s]), sin(heading[s])), r = (f.y, -f.x), p = w[s] + r * 9 + f * 8;
+		return (p.x, p.y, CUELONG + 0.6 + bob), (0, 0, 1);
+	}
+	void GuestHands(int s, Vector3 tip, Vector3 d)
+	{
+		let g = sitter[s];
+		double u = Ease(laid[s]), a = abs(d.x) + abs(d.y) > 0.002 ? atan2(d.y, d.x) : heading[s], p = -asin(clamp(d.z, -1.0, 1.0));
+		g.Lead(0, At3(tip - d * (15 + (BACKHAND - 15) * u)), a, p);
+		g.Lead(1, At3(tip - d * 11), a, p);                             // (the bridge: he takes it as far up the cue as his arm goes)
+		g.hands = 1 | 4 | (laid[s] > 0.45 ? 2 | 8 : 0);
+	}
+	void Guests()
+	{
+		for (int s = 0; s < 2; s++)
+		{
+			let g = sitter[s];
+			if (!g) continue;
+			if (!g.There()) { StandUp(s); continue; }
+			if (g.busy > 0) g.busy--;
+			g.Place((PLX + w[s].x, PLY + w[s].y, 0), heading[s]);
+		}
 	}
 	void Fade(int s)
 	{
@@ -1211,6 +1263,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 			// it walks
 			Vector2 next = Way(w[s], goal[s]), d = next - w[s];
 			double l = d.Length(), pace = sulk[s] > 0 ? 1.0 : 1.9;
+			if (sitter[s] && !sitter[s].Here(26)) l = 0;                      // (it waits for him to come up)
 			bool walks = l > 0.05;
 			if (walks) w[s] = l <= pace ? next : w[s] + d * (pace / l);
 			Vector2 toBall = (bx[0], by[0]) - w[s];
@@ -1280,10 +1333,11 @@ class RSQAS_PoolToy : RSQAS_Toy
 			if (!now) continue;
 			TextureID x; bool fl;
 			if (side == s) x = TexMan.CheckForTexture("STFST01", TexMan.Type_Any);
+			else if (sitter[s]) x = TexMan.CheckForTexture("STFEVL0", TexMan.Type_Any);      // (Doom's own, the grin: not the one that is his)
 			else if (pup[s]) [x, fl] = RSQAS_Look.Of(pup[s].Of("See"), look[s]);
 			if (!x.IsValid()) continue;
 			Vector2 sz = TexMan.GetScaledSize(x), ofs = TexMan.GetScaledOffset(x);
-			double k = (side == s ? 6.0 : 9.0) / max(1, sz.y);
+			double k = (side == s || sitter[s] ? 6.0 : 9.0) / max(1, sz.y);
 			let g = Actor.Spawn("RSQAS_CardGlyph", (PLX + RACKX + (group[s] == 1 ? -10.4 : 10.4) - sz.x * k * 0.5 + ofs.x * k, PLY + TRAYY + 1.0, TRAYZ + 2 + (sz.y - ofs.y) * k), NO_REPLACE);
 			if (!g) continue;
 			g.angle = 270; g.picnum = x; g.bXFlip = fl; g.scale = (k, k);
@@ -1321,15 +1375,16 @@ class RSQAS_PoolToy : RSQAS_Toy
 		}
 		else if (ph == PH_OVER)
 		{
-			if (++pt > 110)
+			if (++pt > 110 && !(sitter[0] && sitter[0].busy) && !(sitter[1] && sitter[1].busy))
 			{
 				int lo = 1 - winner;
-				if (lo != side && Random[rsqastoy](0, 99) < 45) swap = lo;          // the one who lost goes, and a new challenger comes
+				if (lo != side && !sitter[lo] && Random[rsqastoy](0, 99) < 45) swap = lo;          // the one who lost goes, and a new challenger comes
 				NewGame(winner);
 			}
 		}
 		else if (ph != PH_HIS) Shooter(h.mo);
 		People(h.mo);
+		Guests();
 		Faces();
 	}
 }

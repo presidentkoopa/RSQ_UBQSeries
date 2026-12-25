@@ -1601,6 +1601,7 @@ class RSQCO_Marine : Actor
 		bShootable = !InHall() || duelOn;                                 // (the handler takes it off for the length of the player's own shots)
 		if (health < HEALTH_FULL && !duelOn && foe == null && level.maptime > hurtTic + 175 && (level.maptime & 3) == 0) health++;
 		if (mate == 0 && RestTick()) return;                                 // sat, or out cold on a couch (couch.zs)
+		if (SeatTick()) { lastPos = pos; return; }              // he is at the air hockey or the pool table (seats.zs)
 		if (LoungeTick()) { lastPos = pos; return; }            // what he does with himself in the Break Room (lounge.zs)
 		if (Mantling()) return;
 		if (OnFloor()) airJumps = 0;

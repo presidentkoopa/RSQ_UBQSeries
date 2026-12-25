@@ -51,10 +51,11 @@ extend class RSQCO_Marine
 	}
 
 	// the gun of the table that this weapon of yours is, itself or by a class it comes from (a pack's gun for the other hand)
-	RSQCO_Gun TableGun(Weapon w)
+	RSQCO_Gun TableGun(Weapon w) { return w != null ? TableGunOf(w.GetClass()) : null; }
+	RSQCO_Gun TableGunOf(class<Weapon> wc)
 	{
-		if (w == null || hand == null || hand.guns == null) return null;
-		class<Object> c = w.GetClass();
+		if (wc == null || hand == null || hand.guns == null) return null;
+		class<Object> c = wc;
 		for (int up = 0; c != null && up < 12; up++)
 		{
 			String n = c.GetClassName();
@@ -62,11 +63,11 @@ extend class RSQCO_Marine
 			if (g != null) return g;
 			c = c.GetParentClass();
 		}
-		class<Actor> was = Actor.GetReplacee(w.GetClass());
+		class<Actor> was = Actor.GetReplacee(wc);
 		for (int i = 0; i < hand.guns.guns.Size(); i++)
 		{
 			class<Actor> gc = hand.guns.guns[i].weapon;
-			if (gc != null && (gc == was || Actor.GetReplacee(gc) == w.GetClass())) return hand.guns.guns[i];
+			if (gc != null && (gc == was || Actor.GetReplacee(gc) == wc)) return hand.guns.guns[i];
 		}
 		return null;
 	}

@@ -110,6 +110,9 @@ extend class RSQCO_Marine
 //   GetInt "stage", "do", "busy", "fall", "orders", "bumps", "poses", "sent"    for a room that teaches him: stage.zs
 //   GetInt "outfit"      the outfit he wears (0 his own; gen_outfits.zs)
 //   GetInt "is"          objectArg = an actor: 1 when it is him or a piece of his body (so a mod can leave him alone), 0 not
+//   GetInt "offer"       objectArg = a gun's actor, nameArg = its class: held at his chest; 1 he has one like it from now on
+//   GetString "gun.class"  intArg = 0, 1, 2: the classes of the guns he carries, one after another; "" no more
+//   GetObject "gun.object" the same intArg: what RSQ Gun Bonsai VR keeps that gun's record by, null without it
 //   GetString "at"       "x y z", where he stands; "" when he is not in the map
 //   GetString "foe"      the class of the monster he is fighting, "" none
 // Anything else: -1 (GetInt) or "" (GetString).
@@ -150,6 +153,7 @@ class RSQCO_Service : Service
 		if (request == "cue") { m.LsBegin(stringArg, Actor(objectArg)); return m.lsCue != "" ? 1 : 0; }
 		if (request == "cued") return m.lsCue != "" ? 1 : 0;
 		if (request == "set") return m.LsSet(stringArg, intArg, objectArg);
+		if (request == "offer") return m.Offered(Actor(objectArg), nameArg) ? 1 : 0;
 		if (request == "down") return m.isDown ? 1 : 0;
 		if (request == "staying") return m.staying ? 1 : 0;
 		if (request == "fighting") return m.foe != null ? 1 : 0;
@@ -159,13 +163,19 @@ class RSQCO_Service : Service
 	}
 
 	// GetObject "who"    he himself (a room hangs its words on him)
-	override Object GetObject(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { if (request == "who") return Him(); return null; }
+	override Object GetObject(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) 
+	{
+		if (request == "who") return Him();
+		if (request == "gun.object") { let m = Him(); return m != null && m.LevelsOn() ? m.LevelObject(m.KitNth(intArg)) : null; }
+		return null;
+	}
 
 	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
 	{
 		let m = Him();
 		if (m == null) return "";
 		if (request == "at") return String.Format("%.1f %.1f %.1f", m.pos.x, m.pos.y, m.pos.z);
+		if (request == "gun.class") { let g = m.KitNth(intArg); return g != null ? g.weapon : ""; }
 		if (request == "gun") return m.Gun() != null ? m.Gun().title : "";
 		if (request == "gun.other") return m.LsOther();
 		if (request == "foe") return m.foe != null ? m.foe.GetClassName() .. "" : "";
