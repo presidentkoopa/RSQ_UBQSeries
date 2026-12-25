@@ -1,4 +1,4 @@
-<p align="center"><img src="design/readme_art/doom_arcade_vr.gif" alt="DOOM ARCADE VR" width="960"></p>
+<p align="center"><img src="design/readme_art/doom_arcade.gif" alt="DOOM ARCADE" width="960"></p>
 
 <p align="center"><b>Doom in VR, turned into an arcade.</b><br>Take one mod or take them all. They find each other and work together.</p>
 
