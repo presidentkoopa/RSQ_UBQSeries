@@ -129,7 +129,7 @@ class RSQTA_Drive : EventHandler
 		if (age > 35 * 240) { Told(false, String.Format("%s hangs in state %d", rc.PaName(kind), rc.paState)); phase = 99; L("END"); return; }
 		if (rc.paState == RSQCT_Classes.PA_FIGHT)
 		{
-			if (shown == 0 && age > 45) { shown = 1; Draw(); L(String.Format("%d of them;%s", Living(), Men())); if (Living() < 6) Told(false, "too few of them"); Shot(rc.PaName(kind), mo); }
+			if (shown == 0 && age > 45) { shown = 1; Draw(); L(String.Format("%d of them;%s", Living(), Men())); if (rc.rpMob.Size() < 6) Told(false, "too few of them"); Shot(rc.PaName(kind), mo); }
 			if (rc.paPlans != plans && !rc.arMoving) { plans = rc.paPlans; L("the floor has shifted under the fight"); Draw(); Shot("SHIFTING, another floor", mo); if (rc.PaTile(mo.pos.xy) < 0) L("(you are off the floor)"); }
 			if (age > (kind == 2 ? 1700 : 500)) KillAll(mo);
 			return;
@@ -154,8 +154,8 @@ class RSQTA_Drive : EventHandler
 		if (shown == 0) { shown = 1; Draw(); L(String.Format("puzzle: %d plates, on tiles %d %d %d, gates %d %d;%s", k, rc.pzPlate[0], rc.pzPlate[1], rc.pzPlate[2], rc.pzGate[0], rc.pzGate[1], Men())); Shot("a puzzle", mo); }
 		if (puz == 0)
 		{
-			if (age % 60 == 30 && rip && !rip.sent && !rc.PzOver(rip, first)) { rip.Order(RSQCO_Marine.O_GO, (first, rc.arBase + 8)); if (rip.refused) L("Rip sees no way to the first plate"); }
-			if (rip && rc.PzOver(rip, first) && !rip.sent) { L("Rip is on the first plate"); puz = 1; }
+			if (age % 60 == 30 && rip && !rip.sent && !(rip.staying && rc.PzOver(rip, first))) { rip.Order(RSQCO_Marine.O_GO, (first, rc.arBase + 8)); if (rip.refused) L("Rip sees no way to the first plate"); }
+			if (rip && rip.staying && rc.PzOver(rip, first) && !rip.sent) { L("Rip is on the first plate"); puz = 1; }
 			return;
 		}
 		if (puz % 2 == 1)
@@ -171,12 +171,13 @@ class RSQTA_Drive : EventHandler
 		Vector2 at = rc.ArMid(rc.pzGate[g]), plate = rc.ArMid(rc.pzPlate[g + 1]);
 		if (mo.pos.y < at.y + 60) { Walk(mo, at + (0, 66), 4); return; }
 		if (!Walk(mo, plate, 20)) return;
-		L(String.Format("you are through gate %d and on plate %d", g + 1, g + 2));
+		if (now % 35 == 0) L(String.Format("you are through gate %d and on plate %d", g + 1, g + 2));
 		if (g + 1 < k - 1)
 		{
 			// the second man: he is told to stay on it
 			let m = RSQCO_Marine(rc.ShMan(1));
 			if (!m) { L("no second man"); return; }
+			if (!m.staying && m.Distance2D(mo) < 200) { m.orderTic = 0; m.Used(mo); L(String.Format("the second man is told to stay on tile %d: %d", rc.PaTile(m.pos.xy), m.staying)); }
 			if (!rc.PzOver(m, plate)) { if (now % 105 == 0) L(String.Format("the second man is on tile %d", rc.PaTile(m.pos.xy))); if (now - goAt > 35 * 60) { goAt = now; L("he never came: put there"); m.HallPut(plate); } return; }
 			if (!m.staying) { m.orderTic = 0; m.Used(mo); L(String.Format("the second man is told to stay: %d", m.staying)); }
 		}

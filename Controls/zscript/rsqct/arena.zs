@@ -66,7 +66,7 @@ extend class RSQCT_Classes
 		{
 			if (!ArTo(paPlans)) return;
 			if (paKind == 3) { paState = PA_PUZZLE; paAt = now; return; }
-			if (paKind == 4) { paState = PA_SHOW; paAt = now; svNow = -1; svWait = 0; return; }
+			if (paKind == 4) { paState = PA_SHOW; paAt = now; svNow = -1; svWait = 0; RpSet("squad", 1); return; }      // (he alone: the others take his monsters, rig e2)
 			paState = PA_FIGHT; paAt = now; paShiftAt = now + PA_SHIFT;
 			int n = PaWave(mo);
 			Say(R_SQUAD, "");
@@ -93,6 +93,7 @@ extend class RSQCT_Classes
 	// flat, but for the five lit platforms
 	void PaChoose(PlayerPawn mo)
 	{
+		RpSet("squad", 3);
 		PaClear();
 		for (int i = 0; i < PA_KINDS; i++) arPlan[PaPad(i)] = 8;
 		paState = PA_CHOOSE; paOn = -2; paFor = 0; paOff = false;

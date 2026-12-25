@@ -155,6 +155,7 @@ class RSQCO_Service : Service
 		if (request == "set") return m.LsSet(stringArg, intArg, objectArg);
 		if (request == "offer") return m.Offered(Actor(objectArg), nameArg) ? 1 : 0;
 		if (request == "down") return m.isDown ? 1 : 0;
+		if (request == "stays") { let a = RSQCO_Marine(objectArg); return a != null && a.staying && !a.sent && !a.isDown ? 1 : 0; }      // (any of the squad)
 		if (request == "role") { let a = RSQCO_Marine(objectArg); return a != null && !a.isDown ? a.sqRole : 0; }      // (squad.zs SQ_GO 1 to SQ_REAR 9, 0 none)
 		if (request == "staying") return m.staying ? 1 : 0;
 		if (request == "fighting") return m.foe != null ? 1 : 0;

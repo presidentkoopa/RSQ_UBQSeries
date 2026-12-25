@@ -109,7 +109,7 @@ extend class RSQCT_Classes
 	}
 	static String ShWhy(int role)
 	{
-		static const String T[] = { "", "ONE GOES ROUND WHILE THE OTHERS KEEP THEM BUSY", "NOW THEY ARE SHOT FROM TWO SIDES", "", "THEY HOLD THE FRONT. YOU GO ROUND", "BOTH SIDES OF THE DOORWAY. YOU GO FIRST",
+		static const String T[] = { "", "ONE GOES ROUND, THE REST KEEP FIRING", "SHOT FROM TWO SIDES", "", "THEY HOLD THE FRONT. YOU GO ROUND", "BOTH SIDES OF THE DOORWAY. YOU GO FIRST",
 			"ONE GETS HIM UP", "ANOTHER STANDS OVER THEM", "THEY RUN PAST YOU BY TURNS", "THE REST COVER HIM" };
 		return role > 0 && role < 10 ? T[role] : "";
 	}
@@ -210,6 +210,30 @@ extend class RSQCT_Classes
 		arWant[tile] = high; arPlan[tile] = high;
 		arAt[tile] = level.maptime; arSince = level.maptime; arMoving = true;
 	}
+	// told to stay beside a plate, he steps onto it (rig e2: he stood one platform off it for two minutes)
+	void PzStep(PlayerPawn mo)
+	{
+		let sv = Svc("RSQCO_Service");
+		for (int n = 0; sv && n < 3; n++)
+		{
+			let a = ShMan(n);
+			if (!a || sv.GetInt("stays", "", 0, 0, a) != 1) continue;
+			int best = -1; double least = AR_TILE * 4.0;
+			bool on = false;
+			for (int p = 0; p < pzPlates; p++)
+			{
+				Vector2 mid = ArMid(pzPlate[p]);
+				if (PzOver(a, mid)) on = true;
+				bool taken = false;
+				for (int k = 0; k < 3; k++) { let o = ShMan(k); if (k != n && PzOver(o, mid)) taken = true; }
+				double far = (a.pos.xy - mid).Length();
+				if (!taken && far < least) { least = far; best = p; }
+			}
+			if (on || best < 0) continue;
+			let m = Actor.Spawn("RSQCT_ArMark", ShOn(pzPlate[best]), NO_REPLACE);
+			if (m) { Log(String.Format("arena: marine %d steps onto plate %d: %d", n, best + 1, RpSet("post", n, m))); m.Destroy(); }
+		}
+	}
 	void PzTick(PlayerPawn mo)
 	{
 		int now = level.maptime, held = 0, next = -1;
@@ -222,7 +246,8 @@ extend class RSQCT_Classes
 			if (p < pzPlates - 1 && now % 20 == 0) ShLight(pzGate[p], on ? C_GOOD : 0xFF3030);
 		}
 		ShStand(next < 0 ? -1 : pzPlate[next], "SOMEBODY HERE", mo);
-		String w = held == 0 ? "A GATE OPENS WHILE ITS PLATE IS HELD" : pzPlates == 2 ? "PICK: GO WHERE I POINT. HOLD BOTH PLATES AT ONCE" : "RIP: GO WHERE I POINT. THE OTHERS: TELL THEM TO STAY. HOLD ALL THREE";
+		if (now % 35 == 17) PzStep(mo);
+		String w = held == 0 ? "A GATE OPENS WHILE ITS PLATE IS HELD" : pzPlates == 2 ? "RIP: GO WHERE I POINT. YOU: THE OTHER" : "SEND RIP. TELL ONE TO STAY. YOU: THE LAST";
 		if (shUpSaid != w) ShSay(w);
 		pzHeld = held == pzPlates ? pzHeld + 1 : 0;
 		bool late = now - paAt > PA_LONG;
@@ -237,7 +262,7 @@ extend class RSQCT_Classes
 		// flat again, till you are back at the south end: the next one's gates would shut you off from its first plate
 		PaClear(); PaKeep(mo);
 		paPlans++; paState = PA_BACK;
-		ShSay("BACK TO THE START FOR THE NEXT ONE");
+		ShSay("BACK TO THE START");
 	}
 	void PzBack(PlayerPawn mo)
 	{
@@ -256,7 +281,7 @@ extend class RSQCT_Classes
 	void SvTick(PlayerPawn mo)
 	{
 		static const String MOVE[] = { "bash", "saw", "nade", "hookkick", "whip", "saber", "upper", "headlock", "mine" };
-		static const String CALLED[] = { "SHIELD BASH", "THE SAW, THROWN", "A GRENADE", "HOOK, THEN KICK", "THE WHIP", "THE SABER", "UPPERCUT", "HE HOLDS ONE FOR YOU TO SHOOT", "A SPRING MINE" };
+		static const String CALLED[] = { "SHIELD BASH", "THE SAW, THROWN", "A GRENADE", "HOOK, THEN KICK", "THE WHIP", "THE SABER", "UPPERCUT", "HEADLOCK: YOU SHOOT IT", "A SPRING MINE" };
 		static const String AT_[] = { "DoomImp", "HellKnight", "ZombieMan", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "DoomImp" };
 		static const int FARS[] = { 48, 230, 330, 260, 84, 48, 46, 48, 170 };
 		static const int HP[] = { 300, 500, 60, 300, 300, 300, 300, 60, 200 };
