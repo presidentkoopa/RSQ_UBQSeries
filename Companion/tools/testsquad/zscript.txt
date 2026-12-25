@@ -1,0 +1,480 @@
+version "4.14"
+// TEST ONLY, never ships. THE SQUAD BRAIN (zscript/rsqco/squad.zs), ONE LAUNCH. console.txt says which scene (cvar rsqcq) and when.
+// Every scene ends in "NEXT PASS n what" or "NEXT FAIL n what". 1 to 8 and 10 in the room (make_room.py), 9 at a real door on doom2's MAP02. NOT RUN.
+// The monsters stand still (freezetics) where a scene is about where the marines go; they are awake, have a target and are seen.
+class RSQCN_Eye : Actor { Default { Radius 1; Height 1; CameraHeight 0; +NOINTERACTION +NOBLOCKMAP +NOGRAVITY } States { Spawn: TNT1 A -1; Stop; } }
+class RSQCN_Walker : RSQCO_Feeler {}
+class RSQCQ_Squad : EventHandler
+{
+	RSQCN_Eye cam;
+	int camTill;
+	void Film(Vector3 from, Vector3 on)
+	{
+		if (cam == null) cam = RSQCN_Eye(Actor.Spawn("RSQCN_Eye", from));
+		cam.SetOrigin(from, true);
+		Vector3 d = on - from;
+		cam.angle = atan2(d.y, d.x); cam.pitch = -atan2(d.z, d.xy.Length());
+		TexMan.SetCameraToTexture(cam, "RSQCNCAM", 75);
+		camTill = level.maptime + 2;
+	}
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (level.maptime > camTill) return;
+		TextureID t = TexMan.CheckForTexture("RSQCNCAM", TexMan.Type_Any);
+		if (t.IsValid()) Screen.DrawTexture(t, false, 0, 0, DTA_DestWidth, Screen.GetWidth(), DTA_DestHeight, Screen.GetHeight(), DTA_TopOffset, 0, DTA_LeftOffset, 0);
+	}
+
+	int scene, t0, stage, tries, was;
+	double keep, keep2;
+	int cntA, cntB;
+	Array<Actor> made;
+	Actor a1;
+
+	RSQCO_Handler Hand() { return RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); }
+	RSQCO_Squad Plan() { let h = Hand(); return h ? h.squad : null; }
+	void Set(Name n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
+	void Told(bool fine, String what) { Console.Printf("NEXT %s %d %s", fine ? "PASS" : "FAIL", scene, what); }
+	void Put(Actor a, double x, double y, double ang) { a.SetOrigin((x, y, RSQCO_Marine.FloorAt((x, y))), false); a.angle = ang; a.vel = (0, 0, 0); }
+	Actor Make(String c, double x, double y, Actor tgt, int hp = 0)
+	{
+		Actor a = Actor.Spawn(c, (x, y, 0), ALLOW_REPLACE);
+		if (a == null) return null;
+		if (tgt) { a.angle = a.AngleTo(tgt); a.target = tgt; if (a.SeeState) a.SetState(a.SeeState); }
+		if (hp > 0) a.health = hp;
+		made.Push(a);
+		return a;
+	}
+	void Clear()
+	{
+		for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].Destroy();
+		made.Clear();
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		Array<Actor> all;
+		while ((a = Actor(it.Next())) != null) if (a.bIsMonster && !(a is "RSQCO_Marine")) all.Push(a);
+		for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy();
+	}
+	void Still() { for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].freezetics = 3; }
+	void Men(Array<RSQCO_Marine> to)
+	{
+		to.Clear();
+		let h = Hand();
+		if (h == null) return;
+		if (h.marine) to.Push(h.marine);
+		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i]) to.Push(h.mates[i]);
+	}
+	// all of them back beside you, whole and with nothing in mind
+	void Fresh(PlayerPawn p, double x, double y, double ang)
+	{
+		Clear();
+		Put(p, x, y, ang);
+		p.health = 100; p.player.health = 100;
+		Array<RSQCO_Marine> men;
+		Men(men);
+		for (int i = 0; i < men.Size(); i++)
+		{
+			let m = men[i];
+			if (m.isDown) m.GetUp("the test", 100);
+			double a = ang + 180.0 + (i == 0 ? 60.0 : i == 1 ? -60.0 : 0.0);
+			Put(m, x + cos(a) * 90.0, y + sin(a) * 90.0, ang);
+			m.health = 100; m.foe = null; m.staying = false; m.sent = false; m.orderTic = 0; m.bnDanger = 0; m.bnPeak = 0; m.bnHardTic = 0; m.hurtTic = -9999; m.lastFoeTic = -9999;
+			m.sgRet = 0; m.sgRetNext = level.maptime + 100000; m.fvNext = 9999999; m.idNext = 9999999; m.hlNext = 9999999;
+			if (m.sqRole != 0) m.SqLeave("the test", false);
+			m.WsForget(); m.Settle();
+			if (m.body) m.body.snap = true;
+		}
+		let s = Plan();
+		if (s) { s.Off("the test"); s.roundNext = 0; s.fightTic = 0; s.holdNext = 0; s.doorTic = -9999; s.lately = 0; s.moved = p.pos.xy; s.movedTic = level.maptime; s.anchor = p.pos.xy; s.fallen = null; }
+	}
+	String Where()
+	{
+		String t = "";
+		Array<RSQCO_Marine> men;
+		Men(men);
+		for (int i = 0; i < men.Size(); i++) t = t .. String.Format(" | %d: part %d at %d %d, %d health, shots %d", men[i].mate, men[i].sqRole, int(men[i].pos.x), int(men[i].pos.y), men[i].health, men[i].nShots);
+		return t;
+	}
+
+	override void WorldTick()
+	{
+		let c = CVar.FindCVar("rsqcq");
+		let p = players[0].mo;
+		if (c == null || p == null) return;
+		int want = c.GetInt();
+		let h = Hand();
+		if (h == null || h.marine == null) return;
+		if (want != scene)
+		{
+			scene = want; t0 = level.maptime; stage = 0; tries = 0; keep = 0; keep2 = 0; cntA = 0; cntB = 0; was = 0; a1 = null;
+			if (want != 0) Console.Printf("NEXT ===== scene %d begins, %s, tic %d", want, level.MapName, level.maptime);
+			if (want > 0) Set("rsqco_squad", (want == 1 || want == 9 || want == 13) ? 1 : 3);
+		}
+		if (scene == 0) return;
+		int k = level.maptime - t0;
+		let s = Plan();
+		if (s == null) { if (k == 50) Told(false, "there is no plan at all"); return; }
+		if (k > 60 && k % 70 == 0) Console.Printf("NEXT %d tic %d: foes %d, %.0f away, job %d, round %d door %d hold %d, band %d%s", scene, k, s.nFoes, s.away, s.job, s.roundOn, s.doorOn, s.holdOn, h.marine.BnBand(), Where());
+		switch (scene)
+		{
+		case 1: One(h, s, p, k); break;
+		case 2: Two(h, s, p, k); break;
+		case 3: Three(h, s, p, k); break;
+		case 4: Four(h, s, p, k); break;
+		case 5: Five(h, s, p, k); break;
+		case 6: Six(h, s, p, k); break;
+		case 7: Seven(h, s, p, k); break;
+		case 8: Eight(h, s, p, k); break;
+		case 9: Nine(h, s, p, k); break;
+		case 10: Ten(h, s, p, k); break;
+		case 11: Eleven(h, s, p, k); break;
+		case 12: Twelve(h, s, p, k); break;
+		case 13: Thirteen(h, s, p, k); break;
+		}
+	}
+
+	// ---- Rip alone goes round, past the wall, and comes back
+	void One(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		let m = h.marine;
+		if (k == 60) { Fresh(p, 0, -600, 90); for (int i = 0; i < 4; i++) Make("DoomImp", -90 + i * 60, -60, p, 5000); was = s.nArrived; }
+		if (k < 60) return;
+		Still();
+		if (m.sqRole == RSQCO_Marine.SQ_GO && stage == 0) { stage = 1; keep = k; cntB = m.nShots; }
+		if (stage == 1 && m.sqRole == RSQCO_Marine.SQ_SIDE) { stage = 2; keep2 = s.Apart(m.pos.xy, p.pos.xy); Console.Printf("NEXT 1 tic %d: round in %d tics, %.0f degrees, %d shots on the way", k, k - int(keep), keep2, m.nShots - cntB); cntA = m.nShots - cntB; }
+		if (stage == 1) { Vector3 q = m.pos + (-cos(m.angle) * 120.0, -sin(m.angle) * 120.0, 110.0); Film(q, m.pos + (0, 0, 30)); }
+		if (stage == 2) Film((0, -760, 330), (0, -100, 0));
+		if (k == 480) { Told(stage == 2 && keep2 > 50.0 && cntA <= 1, String.Format("Rip alone went round: stage %d, %.0f degrees round, %d shots on the way", stage, keep2, cntA)); Clear(); }
+		if (k == 635) Told(m.Distance2D(p) < 260.0 && m.sqRole == 0, String.Format("...and is back with you, %.0f away", m.Distance2D(p)));
+	}
+
+	// ---- three: one round each side, one stays, and they turn on him
+	void Two(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 100) { Fresh(p, 0, -600, 90); for (int i = 0; i < 6; i++) Make("DoomImp", -125 + i * 50, -60, p, 5000); }
+		if (k < 100) return;
+		Still();
+		Film((0, -760, 420), (0, -160, 0));
+		Array<RSQCO_Marine> men;
+		Men(men);
+		int left = 0, right = 0, stay = 0;
+		for (int i = 0; i < men.Size(); i++)
+		{
+			if (men[i].sqRole == RSQCO_Marine.SQ_SIDE) { if (men[i].pos.x < 0) left++; else right++; }
+			else if (men[i].sqRole == 0) stay++;
+		}
+		if (left > 0 && right > 0 && stay > 0) { cntA++; if (keep == 0) keep = k; }
+		if (left > 0 && right > 0) { int on = 0; for (int i = 0; i < made.Size(); i++) if (made[i] && made[i].target is "RSQCO_Marine" && RSQCO_Marine(made[i].target).sqRole == 0) on++; cntB = max(cntB, on); }
+		if (k == 750) { Told(cntA > 20, String.Format("one on each side and one with you for %d tics, first at %d", cntA, int(keep) - 100)); Told(cntB > 0, String.Format("%d of 6 had turned on the man in front", cntB)); Clear(); }
+	}
+
+	// ---- you change your place; no two of them change theirs at once
+	void Three(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 40) { Fresh(p, 0, -600, 90); for (int i = 0; i < 4; i++) Make("DoomImp", -300 + i * 200, 250, p, 5000); was = s.nStep; }
+		if (k < 40) return;
+		s.roundNext = level.maptime + 100;
+		Still();
+		static const int XS[] = { 0, 150, -140, 60, -60 };
+		if (k % 110 == 90 && k < 600) { stage = (stage + 1) % 5; Put(p, XS[stage], -640 + stage * 70, 90); }
+		Array<RSQCO_Marine> men;
+		Men(men);
+		int go = 0;
+		for (int i = 0; i < men.Size(); i++) if (men[i].wsHas && !men[i].wsThere && men[i].vel.xy.Length() > 3.0 && (men[i].wsSpot - men[i].pos.xy).Length() > 64.0) go++;
+		if (go == 1) cntA++; else if (go > 1) cntB++;
+		Film((0, -900, 380), (0, -420, 0));
+		if (k == 615) { Told(s.nStep > was + 2 && cntB * 4 < cntA, String.Format("one moving for %d tics, two at once for %d; steps %d, held back %d", cntA, cntB, s.nStep - was, s.nHeldBack)); Clear(); }
+	}
+
+	// ---- a retreat: your trail is laid, he is made to call it, you go back along it
+	void Four(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		let m = h.marine;
+		if (k == 40) { Fresh(p, 500, -900, 180); h.tx.Clear(); h.ty.Clear(); h.tz.Clear(); h.tk.Clear(); h.tl.Clear(); h.tbase = 0; h.hasPrev = false; Array<RSQCO_Marine> men; Men(men); for (int i = 0; i < men.Size(); i++) men[i].at = 0; }
+		if (k > 40 && k <= 140) Put(p, 500 - (k - 40) * 12.0, -900, 180);
+		if (k > 140 && k <= 180) Put(p, -700, -900 + (k - 140) * 12.0, 90);
+		if (k == 230) { for (int i = 0; i < 4; i++) Make("HellKnight", -850 + i * 90, 60, p, 5000); was = s.nLeg; }
+		if (k < 230) return;
+		Still();
+		s.roundNext = level.maptime + 100;
+		if (k > 260 && m.sgRet == 0 && stage == 0) { m.bnDanger = 90; m.bnHardTic = level.maptime - 100; p.health = 30; p.player.health = 30; m.sgRetNext = 0; m.sgRetTry = 0; m.sgCool = 0; }
+		if (m.RetreatOn()) { m.bnDanger = 80; m.sgCool = 0; if (stage == 0) { stage = 1; keep = k; } }
+		if (stage == 1 && k > keep + 70)
+		{
+			// back the way you came, stopping now and then
+			int n = m.sgLong.Size();
+			if (n > 1 && (k / 35) % 3 != 2) { keep2 = min(keep2 + 7.0, m.SgWhole()); Vector3 q = m.SgPlace(keep2); Put(p, q.x, q.y, made.Size() > 0 && made[0] != null ? p.AngleTo(made[0]) : p.angle); }
+		}
+		Film(p.pos + (260, -40, 200), p.pos + (0, 0, 20));
+		if (k == 690) { Told(stage == 1 && s.nLeg - was >= 2, String.Format("the retreat was called %d; %d times one ran past you", stage, s.nLeg - was)); p.health = 100; p.player.health = 100; m.SgLeave(0, "the test"); Clear(); }
+	}
+
+	// ---- one loads at a time; a big one is everybody's
+	void Five(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 40) { Fresh(p, 0, -600, 90); a1 = Make("BaronOfHell", 0, -150, p, 30000); Make("DoomImp", -150, -150, p, 30000); Make("DoomImp", 150, -150, p, 30000); was = s.nTopUp + s.nDrawn; }
+		if (k < 40) return;
+		s.roundNext = level.maptime + 100;
+		Still();
+		Array<RSQCO_Marine> men;
+		Men(men);
+		int load = 0, on = 0;
+		for (int i = 0; i < men.Size(); i++) { if (men[i].loadUntil > level.maptime) load++; if (men[i].foe != null && men[i].foe == a1) on++; }
+		if (load == 1) cntA++; else if (load > 1) cntB++;
+		if (k > 120) { keep++; if (on >= 2) keep2++; }
+		if (k % 35 == 0 && men.Size() == 3) Console.Printf("NEXT 5 tic %d: %s %d, %s %d, %s %d; loading %d, on the big one %d", k, men[0].Gun().title, men[0].rounds, men[1].Gun().title, men[1].rounds, men[2].Gun().title, men[2].rounds, load, on);
+		Film((0, -820, 200), (0, -400, 20));
+		if (k == 710)
+		{
+			Told(cntA > 0 && cntB == 0, String.Format("one was loading for %d tics, two at once for %d; early loads %d, sidearms %d", cntA, cntB, s.nTopUp, s.nDrawn));
+			Told(keep2 > keep * 0.6, String.Format("two or more were on the baron %d of %d tics", int(keep2), int(keep)));
+			Clear();
+		}
+	}
+
+	// ---- the opening to the side room: they take its two sides, and come in with you
+	void Six(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 40) { Fresh(p, -930, 0, 180); was = s.nStack; }
+		if (k < 40) return;
+		Film((-760, 130, 150), (-1020, 0, 30));
+		if (s.doorOn) cntA++;
+		if (k == 240) { Told(s.nStack > was, String.Format("they stood at the opening, %d tics at it", cntA)); }
+		if (k > 240 && k <= 290) Put(p, -930 - (k - 240) * 9.0, 0, 180);
+		if (k > 290) Film((-1200, 230, 230), (-1450, 0, 0));
+		if (k == 410)
+		{
+			Array<RSQCO_Marine> men;
+			Men(men);
+			int came = 0;
+			for (int i = 0; i < men.Size(); i++) if (men[i].pos.x < -1160.0) came++;
+			Told(came == men.Size(), String.Format("%d of %d came in after you", came, men.Size()));
+		}
+	}
+
+	// ---- one goes down away from you: another gets him up
+	void Seven(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 40)
+		{
+			Fresh(p, 0, -700, 90);
+			a1 = Make("DoomImp", 0, 300, p, 5000);
+			was = s.nHelped;
+			if (h.mates.Size() > 0) { Put(h.mates[0], 120, -330, 90); h.mates[0].GoDown(a1); }
+		}
+		if (k < 40) return;
+		Still();
+		s.roundNext = level.maptime + 100;
+		if (h.mates.Size() == 0) return;
+		let f = h.mates[0];
+		if (stage == 0 && s.nHelped > was) { stage = 1; keep = k; keep2 = f.health; }
+		Film(f.pos + (-110, -90, 70), f.pos + (0, 0, 24));
+		if (k == 540) { Told(stage == 1 && keep2 > 1, String.Format("marine 1 was got up by another after %d tics, with %d health", int(keep) - 40, int(keep2))); Clear(); }
+	}
+
+	// ---- you go round: they stay, and what they hit turns on them
+	void Eight(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 40) { Fresh(p, 0, -600, 90); for (int i = 0; i < 4; i++) Make("DoomImp", -90 + i * 60, 0, p, 5000); was = s.nYours; }
+		if (k < 40) return;
+		s.roundNext = level.maptime + 100;
+		Still();
+		if (k > 110 && k < 180) { double a = 270.0 + (k - 110) * 1.25; Put(p, cos(a) * 600.0, sin(a) * 600.0, a + 180.0); p.vel = (cos(a + 90.0) * 5.0, sin(a + 90.0) * 5.0, 0); }
+		if (s.holdOn && s.holdMade)
+		{
+			cntA++;
+			int on = 0;
+			for (int i = 0; i < made.Size(); i++) if (made[i] && made[i].target is "RSQCO_Marine") on++;
+			cntB = max(cntB, on);
+		}
+		Film((0, -900, 420), (100, -250, 0));
+		if (k == 410) { Told(s.nYours > was && cntA > 35 && cntB > 0, String.Format("they held the front for %d tics while you went round, %d of 4 turned on them", cntA, cntB)); Clear(); }
+	}
+
+	// ---- a real shut door, Rip alone
+	bool Before(RSQCO_Marine m, PlayerPawn p)
+	{
+		while (tries < m.mmLine.Size())
+		{
+			int was2 = tries++;
+			if (m.mmSecret[was2] != 0) continue;
+			Line l = level.Lines[m.mmLine[was2]];
+			double len = l.delta.Length();
+			if (len < 1.0 || RSQCO_Lines.Lock(l) > 0 || l.backsector == null) continue;
+			// (a door that is shut, not a line that opens one somewhere else)
+			Vector2 mp = l.v1.p + l.delta * 0.5;
+			if (l.backsector.ceilingplane.ZatPoint(mp) - l.backsector.floorplane.ZatPoint(mp) > 8.0) continue;
+			Vector2 n = (l.delta.y, -l.delta.x) / len;
+			Vector2 q = l.v1.p + l.delta * 0.5 + n * 88.0;
+			if (!level.IsPointInLevel((q, RSQCO_Marine.FloorAt(q) + 1.0))) continue;
+			Vector3 old = p.pos;
+			p.SetOrigin((q, RSQCO_Marine.FloorAt(q)), false);
+			if (!p.TestMobjLocation()) { p.SetOrigin(old, false); continue; }
+			p.angle = atan2(-n.y, -n.x);
+			p.vel = (0, 0, 0);
+			// (beside you, where he could have walked)
+			for (int i = 0; i < 12; i++)
+			{
+				double a = p.angle + 180.0 + ((i & 1) ? -1 : 1) * ((i + 1) / 2) * 30.0;
+				Vector2 b = p.pos.xy + (cos(a), sin(a)) * 56.0;
+				if (!m.WsWay(p.pos.xy, p.floorz, b) || !m.WsRoom(b)) continue;
+				Put(m, b.x, b.y, p.angle);
+				if (m.body) m.body.snap = true;
+				Console.Printf("NEXT 9 he is put at %.0f %.0f", b.x, b.y);
+				return true;
+			}
+			continue;
+		}
+		return false;
+	}
+	void Nine(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		let m = h.marine;
+		if (k == 2) Clear();
+		if (k < 80) return;
+		if (stage == 9) return;
+		// (some doors have no room beside them: he is right not to. Four are tried)
+		if (stage == 0)
+		{
+			if (cntA >= 4 || !Before(m, p)) { Told(false, String.Format("at %d real doors he took none", cntA)); stage = 9; return; }
+			cntA++; stage = 1; keep = k; was = s.nStack; m.Settle(); m.WsForget(); s.doorTic = -9999; m.idNext = 9999999;
+			Console.Printf("NEXT 9 tic %d: before line %d, at %.0f %.0f", k, m.mmLine[tries - 1], p.pos.x, p.pos.y);
+			return;
+		}
+		Film(p.pos + (cos(p.angle + 150.0) * 60.0, sin(p.angle + 150.0) * 60.0, 60.0), p.pos + (cos(p.angle) * 50.0, sin(p.angle) * 50.0, 30.0));
+		if (s.nStack > was) { cntB++; if (cntB > 40) { Told(true, String.Format("he stood ready beside a real door, the %d. tried", cntA)); stage = 9; } return; }
+		if (k - keep > 130) stage = 0;
+	}
+
+	// ---- MAP13: an imp in a window niche, 96 up. His hook takes him there; he has to come down by himself
+	void Thirteen(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		let m = h.marine;
+		if (k == 40)
+		{
+			Fresh(p, 1190, -2000, 90); Put(m, 1230, -1960, 90); m.Settle(); was = m.nHkkDown;
+			a1 = Actor.Spawn("DoomImp", (1128, -1760, 96), ALLOW_REPLACE);
+			if (a1) { a1.target = p; a1.angle = 270; a1.health = 60; a1.SetState(a1.SeeState); made.Push(a1); }
+		}
+		if (k < 40) return;
+		s.roundNext = level.maptime + 100;
+		Still();
+		if (k < 200 && stage == 0 && a1) { m.hkkNext = 0; m.hookNext = 0; p.angle = 180; }
+		if (stage == 0 && m.pos.z > 80.0) { stage = 1; keep = k; }
+		if (stage == 1 && m.pos.z < 24.0) { stage = 2; keep2 = k; Console.Printf("NEXT 13 tic %d: down again, %.0f %.0f", k, m.pos.x, m.pos.y); }
+		Film((1190, -2080, 130), (1128, -1780, 90));
+		if (k % 35 == 0) Console.Printf("NEXT 13 tic %d: hook phase %d, at %.0f %.0f %.0f, up %d", k, m.hkkPhase, m.pos.x, m.pos.y, m.pos.z, m.hkkUp);
+		if (k == 200) { Told(stage == 2, String.Format("up a ledge by his hook, thrown back off it by his kick: stage %d, %d tics up there", stage, int(keep2 - keep))); Clear(); }
+		// and where squad2 left him: IN the niche, nothing left to hit
+		if (k == 210) { m.SetOrigin((1112, -1744, 96), false); m.vel = (0, 0, 0); m.hkkFrom = (1220, -1970, 0); m.hkkUp = true; m.hkkTop = false; m.hkkUpTic = level.maptime; m.foe = null; m.at = h.tbase + h.tx.Size(); stage = 3; keep = k; }
+		if (k > 212 && stage == 3 && m.pos.z < 24.0) { stage = 4; keep2 = k; }
+		if (k == 500) Told(stage == 4 && m.nHkkDown > was, String.Format("put in the niche: he walked out of it in %d tics (stage %d)", int(keep2 - keep), stage));
+	}
+
+	// ---- a real map, three of them, its own monsters: you walk from place to place over the floor that has been felt out
+	RSQCO_Field walkF; Array<int> walk; int walkI; RSQCN_Walker feet;
+	void Eleven(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 2) { s.ms = 0; s.msTics = 0; s.msMost = 0; s.msSaid = level.maptime + 100000; walkF = null; walk.Clear(); walkI = 0; cntB = 0; was = s.nYours; }
+		if (k < 60) return;
+		Array<RSQCO_Marine> men;
+		Men(men);
+		double far = 0;
+		for (int i = 0; i < men.Size(); i++) far = max(far, men[i].Distance2D(p));
+		keep = max(keep, far);
+		if (far > 900.0) cntB++;
+		for (int i = 0; i < men.Size(); i++) for (int j = i + 1; j < men.Size(); j++) if (men[i].Distance2D(men[j]) < 20.0) inside++;
+		cntA = max(cntA, s.nFoes);
+		if (walkF == null) { if (feet == null) feet = RSQCN_Walker(Actor.Spawn("RSQCN_Walker", p.pos)); feet.MaxStepHeight = 24; walkF = RSQCO_Field.Begin(p.pos.xy, p.pos.z); walk.Clear(); }
+		else if (!walkF.done) { for (int i = 0; i < 4 && !walkF.done; i++) walkF.Feel(feet); }
+		else if (walk.Size() == 0)
+		{
+			if (!walkF.sOn && stage == 0) { Array<Actor> nobody; walkF.Ask(p.pos.xy, p.pos.xy, p.pos.xy + (1, 0), false, nobody); stage = 1; }
+			if (stage == 1 && walkF.Work())
+			{
+				// far off, and not where you have been
+				int best = -1; double top = -1;
+				for (int c = 0; c < walkF.ok.Size(); c++)
+				{
+					if (walkF.dist[c] >= RSQCO_Field.FD_NONE || walkF.dist[c] < 24) continue;
+					double w = walkF.dist[c] * frandom[RSQCQ](0.7, 1.0);
+					for (int i = 0; i < beenX.Size(); i++) if ((walkF.At(c) - (beenX[i], beenY[i])).Length() < 400.0) w *= 0.5;
+					if (w > top) { top = w; best = c; }
+				}
+				if (best >= 0 && walkF.Way(best, walk)) { walkI = 0; stage = 2; tries++; beenX.Push(p.pos.x); beenY.Push(p.pos.y); }
+				else { walkF = null; stage = 0; }
+			}
+		}
+		else if (stage == 2 && k % 700 < 560)            // (he stands and fights a while, now and then)
+		{
+			if (walkI >= walk.Size()) { walkF = null; stage = 0; return; }
+			Vector2 to = walkF.At(walk[walkI]);
+			Vector2 d = to - p.pos.xy;
+			if (d.Length() < 9.0) walkI++;
+			else { d = d.Unit() * 8.0; p.SetOrigin((p.pos.xy + d, walkF.fz[walk[walkI]]), true); p.vel = (d, 0); }
+		}
+		Film(p.pos + (-cos(p.angle) * 120.0, -sin(p.angle) * 120.0, 110.0), p.pos + (0, 0, 40));
+		if (k == 2090)
+		{
+			Told(tries > 1 && cntB < 200, String.Format("you walked %d ways on %s with three: farthest any was %.0f, over 900 for %d tics; up to %d monsters; %d of %d killed; held a front %d times", tries, level.MapName, keep, cntB, cntA, level.killed_monsters, level.total_monsters, s.nYours - was));
+			Told(true, String.Format("the plan cost %.3f ms a tic, at most %.2f, over %d tics%s", s.ms / max(s.msTics, 1), s.msMost, s.msTics, Where()));
+			Console.Printf("NEXT 11 two of them on one spot: %d pair-tics of %d", inside, 2030 * 3);
+			s.Counts();
+		}
+	}
+	Array<double> beenX, beenY; int inside;
+
+	// ---- dry while another loads: his sidearm, and his own gun again after, still to be loaded (the console gave you every gun)
+	void Twelve(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 40) { Fresh(p, 0, -600, 90); a1 = Make("BaronOfHell", 0, -150, p, 30000); was = s.nDrawn; }
+		if (k < 40) return;
+		s.roundNext = level.maptime + 100;
+		Still();
+		Array<RSQCO_Marine> men;
+		Men(men);
+		if (men.Size() < 2) return;
+		if (k > 150 && stage == 0)
+		{
+			for (int i = 0; i < men.Size() && stage == 0; i++)
+			{
+				let m = men[i];
+				let g = m.Gun();
+				if (m.foe == null || g == null || g.mag <= 0 || g == m.Sidearm() || m.roundsOf != g || m.loadUntil > level.maptime) continue;
+				let o = men[(i + 1) % men.Size()];
+				m.rounds = 0; o.loadUntil = level.maptime + 70; o.nextShot = o.loadUntil;
+				tries = i; stage = 1; keep = k;
+				Console.Printf("NEXT 12 tic %d: marine %d is dry with his %s while marine %d loads", k, m.mate, g.title, o.mate);
+			}
+		}
+		if (stage >= 1)
+		{
+			let m = men[tries];
+			if (stage == 1 && s.nDrawn > was) { stage = 2; Console.Printf("NEXT 12 tic %d: he holds a %s", k, m.Gun().title); }
+			if (stage == 2 && m.Gun() != m.Sidearm()) { stage = 3; Console.Printf("NEXT 12 tic %d: his %s again, %d rounds, loading %d", k, m.Gun().title, m.rounds, m.loadUntil > level.maptime); }
+			if (stage == 3 && m.loadUntil > level.maptime) stage = 4;
+			Film(m.pos + (cos(m.angle + 40.0) * 90.0, sin(m.angle + 40.0) * 90.0, 50.0), m.pos + (0, 0, 36));
+		}
+		if (k == 440) { Told(stage == 4, String.Format("dry while another loads: got to step %d of 4 (sidearm, his gun again, loading it)", stage)); Clear(); }
+	}
+
+	// ---- a real fight, nothing held still: what it costs, and that nothing breaks
+	void Ten(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (k == 40)
+		{
+			Fresh(p, 0, -600, 90);
+			for (int i = 0; i < 6; i++) Make("DoomImp", -400 + i * 160, 300, p);
+			for (int i = 0; i < 4; i++) Make("ZombieMan", -300 + i * 200, 450, p);
+			Make("HellKnight", 0, 500, p); Make("Demon", 200, 400, p); Make("Demon", -200, 400, p); Make("Cacodemon", 0, 600, p);
+			s.ms = 0; s.msTics = 0; s.msMost = 0; s.msSaid = level.maptime + 100000;
+		}
+		if (k < 40) return;
+		Film((0, -1000, 460), (0, -200, 0));
+		if (k == 710)
+		{
+			Told(true, String.Format("a fight of 14: the plan cost %.3f ms a tic, at most %.2f, over %d tics; danger was %d at the worst", s.ms / max(s.msTics, 1), s.msMost, s.msTics, h.marine.bnPeak));
+			s.Counts();
+			Clear();
+		}
+	}
+}

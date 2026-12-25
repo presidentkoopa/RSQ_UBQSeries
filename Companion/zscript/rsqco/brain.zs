@@ -309,6 +309,7 @@ extend class RSQCO_Marine
 		double keepOff = band == 0 ? 60.0 : band == 1 ? 40.0 : band == 2 ? 10.0 : 0.0;
 		if (mo.SpawnHealth() >= 300 && band >= 1) keepOff *= 0.4;
 		if (mo.bBoss && c >= 0.3 && leader.health > 50 && band < 3) keepOff = 80.0;       // the big one is yours: he keeps the small ones off you
+		if (SqBig(mo)) { s += 40.0; keepOff = 0; }                              // (everybody's: squad.zs)
 		s -= keepOff * c;
 		if (mo == foe) s = s > 0 ? s * 1.25 + 5.0 : s + 5.0;                    // he does not swap for a hair's difference
 		return s;
@@ -349,7 +350,7 @@ extend class RSQCO_Marine
 		bool idle = level.maptime - lastHisHurt > HIS_FOR;
 		if (!BrainOn()) return idle ? 2.5 : 1.0;
 		int band = BnBand();
-		if (band >= 2 || BnCover()) return 1.0;
+		if (band >= 2 || BnCover() || SqHot()) return 1.0;                      // (squad.zs: another moves while he shoots)
 		if (band == 0) return idle ? 2.5 : 1.5;
 		return idle ? 1.8 : 1.0;
 	}
@@ -367,8 +368,8 @@ extend class RSQCO_Marine
 		if (what == BNA_GIFT) return BnBand() < 2 && now >= bnKindNext;
 		if (what == BNA_POINT) return who == null || leader.CheckSight(who);    // never at what you could not then see
 		if (what == BNA_NADE) return who == null || BnClaimOf(who) < 0.6 || BnBand() >= 2;
-		if (what == BNA_AWAY) return !BnCover() && BnBand() < 3 && !RetreatOn();       // (nor in a retreat, whose danger may have come down to hard: nothing else moves him then)
-		if (what == BNA_IDLE) return bnWho.Size() == 0 && bnDanger < 10.0 && !YouReload();      // (his look at his gun is a reload to see: not while you are in one)
+		if (what == BNA_AWAY) return !BnCover() && BnBand() < 3 && !RetreatOn() && sqRole == 0;       // (nor in a retreat, whose danger may have come down to hard: nothing else moves him then)
+		if (what == BNA_IDLE) return bnWho.Size() == 0 && bnDanger < 10.0 && !YouReload() && sqRole == 0;      // (his look at his gun is a reload to see: not while you are in one)
 		return true;
 	}
 	void BnDid(int what) { if (what == BNA_GIFT) bnKindNext = level.maptime + BN_KIND; }

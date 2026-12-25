@@ -68,5 +68,6 @@ version "4.14"
 #include "zscript/rsqco/series.zs"    // RSQCO_Series: what of the series is loaded; RSQCO_Service: what he answers other mods
 #include "zscript/rsqco/handler.zs"   // RSQCO_Handler: the player's trail, exactly one marine, the line guard, the log
 #include "zscript/rsqco/mates.zs"     // a squad: one or two marines more (extends RSQCO_Marine and RSQCO_Handler)
+#include "zscript/rsqco/squad.zs"     // the squad brain: they go round, move by turns, load by turns, take a door, get a man up (after mates.zs)
 #include "zscript/rsqco/wristcam.zs"  // RSQCO_WristCam: what he sees, on a screen on your wrist
 #include "zscript/rsqco/help.zs"      // RSQCO_HelpMenu: how to use him, from his options page and from F1 when RSQ Controls is not loaded

@@ -1,0 +1,2 @@
+// TEST ONLY
+server int rsqcq = 0;        // the scene asked for

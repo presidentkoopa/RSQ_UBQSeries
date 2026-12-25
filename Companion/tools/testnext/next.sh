@@ -1,28 +1,29 @@
 #!/bin/bash
-# TEST ONLY. next.sh <name> [compile]: THE ONE LAUNCH of the list of 2026-12-24 (made from testroom/room.sh)
+# TEST ONLY. T=testsquad next.sh <name> runs tools/testsquad (the squad brain) the same way.
+# next.sh <name> [compile]: THE ONE LAUNCH of the list of 2026-12-24 (made from testroom/room.sh)
 # Builds the five changed mods from the repo's tree as it stands (branch companion-check-2), zips the four test packs,
 # and starts the rig once in the room. Never RSQ Controls, never RSQ Corruption Cards. Frames are turned to jpg and the
 # raw ones deleted WHILE it runs (an unthrottled dump filled the disk twice). Sounds started are logged (QZ_SNDLOG).
 # The real weapon pack: REAL=<full path> (default the staged Vanilla Doom VR 0.99.10); REAL=light uses the light gun pack.
 {   # (read whole before it runs: this file was edited during room44 and bash, its place lost, started the engine a SECOND time)
-n=${1:-next}; mode=$2
+n=${1:-next}; mode=$2; T=${T:-testnext}
 D=/home/claude/rigdata; H=/home/claude/rsq_ubqseries; C=$H/Companion; P=$D/pk3; B=$P/br; S=$H/pk3
 REAL=${REAL:-/mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.pk3}
 [ "$REAL" = light ] && REAL=$P/vdvr_co_test.pk3
 [ -f "$REAL" ] || { echo "the weapon pack is not there: $REAL"; exit 1; }
 python3 $C/tools/nameclash.py > /dev/null; [ $? = 3 ] && { python3 $C/tools/nameclash.py | grep "CRASHES\|COMPILE"; exit 1; }      # (what is known to crash the engine is never launched)
-python3 $C/tools/bigfuncs.py > /tmp/big.txt; grep "testnext\|zscript.txt.*TOO NEAR" /tmp/big.txt && { echo "a test function is near the engine's limit: split it"; exit 1; }      # (tools/bigfuncs.py says why)
+python3 $C/tools/bigfuncs.py > /tmp/big.txt; grep "$T\|zscript.txt.*TOO NEAR" /tmp/big.txt && { echo "a test function is near the engine's limit: split it"; exit 1; }      # (tools/bigfuncs.py says why)
 mkdir -p $B; rm -f $B/*.pk3
 (cd $H && RSQ_OUT=$B python3 tools/build_all.py QuestSaber Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score Companion >/dev/null 2>&1)
-for t in testnext; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
+for t in $T; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
 packs=($B/RSQ_Melee.pk3 $B/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $B/RSQ_SlowMo.pk3 $B/RSQ_Score.pk3 $S/RSQ_Grapple.pk3 $S/RSQ_Grenade.pk3 $S/RSQ_ShieldSaw.pk3
-       $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Gadgets.pk3 $S/RSQ_ArcadeSystems.pk3 "$REAL" $B/RSQ_Companion.pk3 $B/testnext.pk3)
+       $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Gadgets.pk3 $S/RSQ_ArcadeSystems.pk3 "$REAL" $B/RSQ_Companion.pk3 $B/$T.pk3)
 for f in "${packs[@]}"; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; done
 # every scene is stamped with the frame it begins at (qz_state), so its frames can be found (sheets.py)
-stamp() { sed 's/rsqcn \([1-9][0-9]*\);/rsqcn \1; qz_state;/g'; }
+stamp() { sed 's/\(rsqc[nq] [1-9][0-9]*\);/\1; qz_state;/g'; }
 if [ "$mode" = compile ]; then script="wait 70; quit"; secs=240; every=999999
-elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/testnext/console_short.txt | tr '\n' ' ' | stamp); secs=300; every=${EVERY:-1}
-else script=$(grep -v '^//' $C/tools/testnext/console.txt | tr '\n' ' ' | stamp); secs=${SECS:-1500}; every=${EVERY:-2}; fi
+elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/$T/console_short.txt | tr '\n' ' ' | stamp); secs=${SECS:-300}; every=${EVERY:-1}
+else script=$(grep -v '^//' $C/tools/$T/console.txt | tr '\n' ' ' | stamp); secs=${SECS:-1500}; every=${EVERY:-2}; fi
 rm -rf $D/dump_$n $D/shots/$n; mkdir -p $D/dump_$n $D/shots/$n
 ( while [ -d $D/dump_$n ]; do python3 - $D/dump_$n $D/shots/$n <<'PY'
 import sys, glob, os, time

@@ -12,7 +12,7 @@ extend class RSQCO_Marine
 	int REACT, DOWN_FOR, DOWN_LESS, SH_STIMS, SH_HURT, SH_NADES, NADE_START, NADE_MOST;
 	int NADE_CROWD, NADE_EVERY, SAW_EVERY, HKK_EVERY, WH_EVERY, GT_MINES, GT_DECOYS, CALL_EVERY;
 	int SG_WEAK, SG_EVERY, IDLE_EVERY_LO, DU_READY, HU_HEAD, HU_REST, LP_DARK, IDLE_EVERY_HI;
-	int LP_BRIGHT;
+	int LP_BRIGHT, SQ_EVERY;
 	double HOLD_OUT, SIGHT, TN_HURT, BN_SHARE, DU_ERR, TN_LAMP, LP_REACH, LP_OUTER;
 	double LP_CONE, LP_CM, LP_X, LP_Y, LP_Z, TN_STEPS, HOLD_IN, LP_INNER;
 	bool tnSet;
@@ -57,6 +57,7 @@ extend class RSQCO_Marine
 		IDLE_EVERY_LO = TnI("rsqco_n_idleevery", 30) * 35;
 		DU_READY = TnI("rsqco_n_duelready", 3) * 35;
 		DU_ERR = TnF("rsqco_n_duelaim", 5.0);
+		SQ_EVERY = TnI("rsqco_n_flankevery", 12) * 35;
 		HU_HEAD = TnI("rsqco_n_hunthead", 10) * 35;
 		HU_REST = TnI("rsqco_n_huntrest", 20) * 35;
 		TN_LAMP = TnF("rsqco_n_lampbright", 1.0);

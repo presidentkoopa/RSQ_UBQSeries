@@ -1,3 +1,58 @@
+# THE SQUAD BRAIN IS PASSED: squad2 to squad5, 2026-12-25 02:58 to 03:20 (his "You may verify our boi using 5 launches max."; four used)
+
+squad5 is the whole list in one launch, no script error, every line PASS (`T=testsquad tools/testnext/next.sh squad5`). WHAT IT RAN IS WHAT WENT TO `main`.
+| | squad5 |
+|---|---|
+| Alone: goes round, comes back | 89 degrees, no shot on the way |
+| Three: a side each | 408 tics; 2 of 6 turned on the front man |
+| One moves at a time | 133 tics of one, 10 of two |
+| Retreat | three legs |
+| One loads at a time; dry while another loads | never two; his sidearm, then his own gun again and its magazine |
+| The baron | 590 of 590 tics |
+| An opening, a real shut door | taken, a nod; three of three in after you |
+| A man DOWN | up after 221 tics with 50 health |
+| You go round | the front held, 4 of 4 turned on it |
+| 14 loose; three on MAP13 for a minute | 0.039 and 0.078 ms a tic, 1.65 at the most (the rig's machine); never over 900 from you |
+MENDED ON THE WAY, each seen on the real map: a dry man never had his turn to load; three of them stopped to hold a front 22 times in a minute while you ran past; he stood in a window niche his hook had
+taken him up to; they walked one inside another (15 of 100 of the time, 10 now).
+STILL SO: two of them share a spot for a moment when they run after you. NEVER SEEN: the headset; frame rate on his PC; a whole map played; sizes of two (only one and three were run).
+
+# THE SQUAD BRAIN: squad1, 2026-12-25 02:37 (his "Verify our boi."). TWELVE OF FIFTEEN PASS, NO SCRIPT ERROR IN squad.zs
+
+One start before it stopped at a type slip in the test's own script, no map reached; then one launch, whole, all ten scenes.
+| Pass | |
+|---|---|
+| Rip alone goes round | 89 degrees round in 99 tics, no shot on the way, back beside you |
+| Three | one each side, one with you; 1 of 6 monsters turned on him |
+| Retreat | three legs run past you |
+| Loading | never two at once (414 tics of one); a sidearm was never needed |
+| The big one | two or more on the baron 590 of 590 tics |
+| An opening | its two sides and one behind; all three in after you. MAP02's first opening too |
+| A man DOWN | up after 226 tics with 50 health, the third over him |
+| 14 monsters loose | 0.046 ms a tic, 1.59 at the most (the rig's machine) |
+FAILED, MENDED, THE MENDING NOT RUN:
+- 3, one at a time: two at once for 114 tics. A man already on his way when you change your place was never asked. Now asked in WsWalk too.
+- 8, you go round: never seen. It read your speed, which the engine clears every tic (player.zs, vr_momentum off) and steps in your own room never have. Now how far you went.
+- 9, a real shut door: the test put him in the slime 40 under it, and three of its "doors" were lines that open one elsewhere. The test is mended; at a corridor's end he now stands at your shoulder.
+OWED: `T=testsquad tools/testnext/next.sh squad2 short`: 3, 8, 9 and the fight of 14 again, some 80 seconds of game. WAITS FOR HIS WORD.
+
+# WHAT squad1 WAS TO SHOW
+
+`T=testsquad tools/testnext/next.sh squad1` on branch `companion-squad`. About 5,700 tics, some three minutes of game. Never RSQ Controls, never Corruption Cards.
+| Scene | What must be so |
+|---|---|
+| 1 | Rip alone goes round past a wall, more than 50 degrees, not a shot on the way, and is back beside you |
+| 2 | Three: one each side, one with you; the monsters turn on the one in front |
+| 3 | You change your place: no two of them change theirs at once |
+| 4 | A retreat: the others run past you by turns, two legs or more |
+| 5 | No two load at once; two or more on the baron |
+| 6 | An opening: they take its sides, a nod; you go in and all three are in after you |
+| 7 | One DOWN away from you: another gets him up |
+| 8 | You go round: they hold the front, monsters turn on them |
+| 9 | A real shut door on MAP02, Rip alone |
+| 10 | A fight of 14 with nothing held still: milliseconds a tic (the rig's machine is not his) |
+NOT IN IT: how it looks in the headset; does it pull him away from you too often; frame rate on his PC.
+
 # RESULTS, 2026-12-24 17:45 to 18:45: next1 to next9 (`tools/testnext`), the list of 17:24 and the lounge
 
 Launches: next1 (one start before it stopped by a word the language keeps, no map reached), 2, 3, 4, 5 (one start stopped by a class name, no map reached), 6 whole; 7 and 8 short. No script error in 6 to 9. next9: with `main` of 18:41 merged in.

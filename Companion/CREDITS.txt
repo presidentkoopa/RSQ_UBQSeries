@@ -147,3 +147,5 @@ HIS ORDERS' PICTURES AND HIS BOOTS: THE SERIES' OWN (2026-12-24; the owner: "nev
 HIS HELMET LAMP: THE SERIES' OWN (2026-12-24), copied as they are
       models/rsqco/lamp/torch.md3, torch.png, torchlens.png, cone_lo.md3, cone.png; sprites/RQLSA0.png   RSQ FnF's flashlight, its beam and its hotspot.
       sprites/RQLHA0.png   the halo of RSQ Glow In The Dark's fake lights (tools/core/fakelight/QFKLA0.png).
+
+Squad tactics (squad.zs): ideas studied, no code or files taken: Selaco (Altered Orbit Studios), that a way another man has taken costs the next one more; Days Gone (Bend Studio; J. Karlsson, Game AI Pro), falling back by halves, and letting the player's own flank work.

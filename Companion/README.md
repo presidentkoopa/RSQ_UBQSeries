@@ -141,6 +141,8 @@ backs off) or a guardian (stays by you and takes what is on you). Whoever he is,
 **A squad.** Squad Size puts one or two more marines beside him, each in armor of another color. They fight, follow, dodge and go DOWN as he does. Orders to wait and to come go to
 all of them; everything else is between you and Rip.
 
+**They fight as a team.** One goes around the side of the monsters while the others keep them busy; with three, one goes around each side. They move one at a time while the rest shoot, reload one at a time, and all shoot the same big monster. In a retreat they take turns running past you and covering you. Stand still in front of a shut door and they take both sides of it, with a nod when they are ready. When one goes DOWN, another gets him up. Go around the monsters yourself and they hold the front for you. Rip alone does what one man can of this, with you as the other. Squad Tactics, in Test and Debug, turns it off.
+
 **His headlock.** Now and then he takes a light monster round the neck, turns it to you and holds it still for your shot.
 
 **Highs and lows.** At the height of a fight he is quicker and takes more, and sometimes the biggest monster for himself. When it is over he throws you a stimpack sooner.

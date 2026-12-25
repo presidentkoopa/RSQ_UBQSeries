@@ -774,17 +774,22 @@ extend class RSQCO_Marine
 	}
 
 	// (marine.zs Wear) his gun is down: his arm is in the sign, or he runs
-	bool SgGunDown() { return RetreatOn() && (sgRet == SG_RUN || (sgRet == SG_CALL && level.maptime >= sgRetTic + SG_HAND_AT)); }
+	bool SgGunDown() { return SqGunDown() || RetreatOn() && (sgRet == SG_RUN || (sgRet == SG_CALL && level.maptime >= sgRetTic + SG_HAND_AT)); }
 
 	// (marine.zs Laser) in the sign his laser is on the floor of the way out. True: it is drawn, and not on what he aims at
 	bool SgBeam()
 	{
 		if (!RetreatOn() || sgRet != SG_CALL || level.maptime < sgRetTic + SG_HAND_AT + 4) return false;
+		return SgBeamTo(SgPlace(min(SgWhole(), 176.0)));
+	}
+	// ...or on any other place he means (squad.zs)
+	bool SgBeamTo(Vector3 there)
+	{
 		if (body == null || !body.armed || body.gun == null || isDown || body.gun.shot == RSQCO_Gun.S_MELEE) return false;
 		if (cvLaser == null) cvLaser = CVar.FindCVar("rsqco_laser");
 		if (cvLaser != null && !cvLaser.GetBool()) return false;
 		Vector3 from = body.muzzle;
-		Vector3 d = SgPlace(min(SgWhole(), 176.0)) - from;
+		Vector3 d = there - from;
 		double whole = d.Length();
 		if (whole < 8.0) return false;
 		double yaw = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());

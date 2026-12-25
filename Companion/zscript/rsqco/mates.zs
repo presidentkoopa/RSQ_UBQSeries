@@ -9,6 +9,7 @@
 //   THEY STAND APART: farther back on your trail (MT_BACK each), a place near another marine is worth less, and one man's target is worth less to
 //   the next. They walk through one another as he walks through you.
 //   A shot of yours or of one of theirs passes through all of them (handler.zs).
+//   WHAT THEY DO TOGETHER is squad.zs.
 //   Told to stay or come, they do as he does. None in the training hall, none while he sits a map out.
 // EACH IS EIGHTEEN PICTURES AND A THINKING MARINE MORE (NOT MEASURED YET). EVERY NUMBER HERE IS THIS LANE'S.
 
@@ -144,5 +145,56 @@ extend class RSQCO_Handler
 		if (plan == null) plan = RSQCO_Floor.Begin(a);
 		if (!plan.done) plan.Feel(a);
 		return plan;
+	}
+}
+
+// ONE BEHIND ANOTHER (launch squad3, 2026-12-25, MAP13: you ran, and the three of them came after you on the same spot, one inside another).
+// A marine who walks where one of a lower number walks lets him go ahead.
+extend class RSQCO_Marine
+{
+	const MT_FILE = 44.0;           // closer than this he slows down
+	bool MateAhead()
+	{
+		if (mate == 0 || hand == null) return false;
+		for (int i = -1; i < hand.mates.Size(); i++)
+		{
+			RSQCO_Marine o = i < 0 ? hand.marine : hand.mates[i];
+			if (o == null || o.mate >= mate || o.isDown || o.vel.xy.Length() < 2.0) continue;
+			if (Distance2D(o) < MT_FILE && abs(o.pos.z - pos.z) < 48.0) return true;
+		}
+		return false;
+	}
+}
+
+// ...and two who have come to stand on one spot step apart: the one with the higher number, a little each tic, where there is floor for it
+extend class RSQCO_Handler
+{
+	const EL_ROOM = 34.0;           // from middle to middle
+	const EL_STEP = 2.5;
+	int nElbow;
+	void Elbow()
+	{
+		for (int i = 0; i < mates.Size(); i++)
+		{
+			let m = mates[i];
+			if (m == null || m.isDown || !m.OnFloor() || m.OnRest() || m.Lounging() || m.sqKneel > 0 || m.hookPhase != 0 || m.hkkPhase != 0 || m.mantleTics > 0 || (m.body != null && m.body.shotOn)) continue;
+			for (int j = -1; j < mates.Size(); j++)
+			{
+				RSQCO_Marine o = j < 0 ? marine : mates[j];
+				if (o == null || o.mate >= m.mate || o.isDown || o.sqKneel > 0 || abs(o.pos.z - m.pos.z) > 48.0) continue;
+				Vector2 d = m.pos.xy - o.pos.xy;
+				double far = d.Length();
+				if (far >= EL_ROOM) continue;
+				// away from him; on the very same spot, each to a side of his own
+				if (far < 1.0) { double a = o.angle + (m.mate == 1 ? 90.0 : -90.0); d = (cos(a), sin(a)); } else d /= far;
+				for (int k = 0; k < 3; k++)
+				{
+					Vector2 way = k == 0 ? d : k == 1 ? (-d.y, d.x) : (d.y, -d.x);
+					if (!m.WsWay(m.pos.xy, m.pos.z, m.pos.xy + way * 24.0) || m.InYourFire(m.pos.xy + way * 16.0)) continue;
+					if (m.TryMove(m.pos.xy + way * EL_STEP, 0)) { nElbow++; break; }
+				}
+				break;
+			}
+		}
 	}
 }

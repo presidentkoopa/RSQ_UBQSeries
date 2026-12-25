@@ -47,7 +47,7 @@ OptionMenu "RSQCO_Options"
 	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
 	// tip: How he fights. Rookie: slow and careful. Veteran: quick and steady. Maniac: goes right in. Guardian: stays by you.
 	Option "His Character", "rsqco_person", "RSQCO_Person"
-	// tip: How many marines go with you, Rip among them. The others only fight, follow, wait and come.
+	// tip: How many marines go with you, Rip among them. Each fights as part of the team.
 	Option "Squad Size", "rsqco_squad", "RSQCO_Squad"
 	StaticText " "
 	StaticText "Fighting", "gold"
@@ -232,6 +232,8 @@ OptionMenu "RSQCO_Test"
 	Option "Calls Targets", "rsqco_call", "OnOff"
 	// tip: Losing: two knocks, his arm back, his laser on the way out. Go and he covers you. Stay and he stays.
 	Option "Calls A Retreat", "rsqco_retreat", "OnOff", "rsqco_brain"
+	// tip: One goes round the monsters while the rest hold them. They move, reload and take doors in turn. Rip alone does it with you.
+	Option "Squad Tactics", "rsqco_tactics", "OnOff", "rsqco_brain"
 	// tip: He waves, looks about, sits down, holds up a hand for a high five, and salutes when the map is clear.
 	Option "Between Fights", "rsqco_idle", "OnOff"
 	// tip: When you are lost he goes to a door you have not opened and looks at it, then at you.
@@ -244,6 +246,8 @@ OptionMenu "RSQCO_Test"
 	Slider "Retreat Under Health", "rsqco_n_retreathealth", 5, 95, 5, 0
 	// tip: The least time between two retreats he calls.
 	Slider "Seconds Between Retreats", "rsqco_n_retreatevery", 10, 300, 5, 0
+	// tip: The least time between two trips round the monsters' side.
+	Slider "Seconds Between Flanks", "rsqco_n_flankevery", 4, 120, 2, 0
 	// tip: How often he looks about or checks his gun while you both stand still.
 	Slider "Seconds Between Looks", "rsqco_n_idleevery", 5, 120, 5, 0
 	StaticText " "

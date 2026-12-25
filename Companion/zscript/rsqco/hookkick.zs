@@ -84,6 +84,34 @@ extend class RSQCO_Marine
 		return mb != null && mb.GetInt("invulnerable", "", 0, 0, v) == 1;
 	}
 
+	// DOWN AGAIN, THE WAY HE CAME (launch squad2, 2026-12-25, MAP13: he kicked an imp in a window niche 96 up, then stood in it for five seconds, walls between him and
+	// you, till he was put beside you). He was in the air from there to here, so back is open: he walks off its edge, and your trail is his again.
+	Vector3 hkkFrom; bool hkkUp, hkkTop; int hkkUpTic, nHkkDown;
+	bool HkkDown()
+	{
+		if (!hkkUp || hkkPhase != 0) return false;
+		if (!OnFloor()) return false;
+		if (pos.z > hkkFrom.z + MaxStepHeight) hkkTop = true;
+		Vector2 d = hkkFrom.xy - pos.xy;
+		double left = d.Length();
+		int now = level.maptime;
+		if (pos.z <= hkkFrom.z + MaxStepHeight || left < 16.0 || isDown || staying || now > hkkUpTic + 245)
+		{
+			if (hkkTop && pos.z <= hkkFrom.z + MaxStepHeight) { nHkkDown++; Say("HOOKKICK he is down again"); }
+			hkkUp = false;
+			HallTrail();
+			return false;
+		}
+		// (the kick, and what he hits it with after, first)
+		if ((body != null && body.shotOn) || (foe != null && foeSeen >= now - 9 && Distance2D(foe) < 96.0 && abs(foe.pos.z - pos.z) < 48.0)) return false;
+		vel.xy = d / left * 8.0;
+		wantYaw = atan2(d.y, d.x);
+		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+		wantLook = LookNow(); wantGesture = 1;
+		SqDone(true);
+		return true;
+	}
+
 	bool HkkWanted()
 	{
 		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_GRAPPLE] || leader == null) return false;
@@ -190,6 +218,7 @@ extend class RSQCO_Marine
 			if (hookClaw == null) { hkkAt = null; return false; }
 			hookClaw.SetStateLabel("Open");
 			hkkPhase = 1;
+			hkkFrom = pos; hkkTop = false; hkkUp = foe.floorz > pos.z + MaxStepHeight; hkkUpTic = now;      // (HkkDown)
 			hkkTic = now;
 			vel.xy = (0, 0);
 			A_StartSound("rsqgr/fire", CHAN_AUTO, CHANF_OVERLAP);
