@@ -1,6 +1,7 @@
 # HANDOFF: the new Companion lane. Squad tactics and the combat training room
 
 Written 2026-12-25 15:55 by the outgoing Companion lane. Repo: `presidentkoopa/RSQ_UBQSeries`, `main` at `6bdc0771b2` (15:27) when read.
+**Read beside it: `Controls/HANDOFF.md`** (on his Desktop: `HANDOFFS\HANDOFF_Training_Hall_and_Break_Room.md`), the training hall's own handoff, written the same hour. Section 10 says who does what.
 Every line about code below was read in the code today. What was not run says so. Ideas that are ours and not the owner's are marked OURS.
 
 ---
@@ -16,7 +17,7 @@ Every line about code below was read in the code today. What was not run says so
 - 12-24 19:56: "Can they coordinate? ... who is to say theh own the market on kickass doom engine combat"
 - 12-25 14:48: "he has new features and needs another pass"
 - 12-25 15:02, the room: "a floor comprised of tiny individual platforms, so the whole arena can reconfigure as we need it to. you walk in, empty floor, and then, it raises and changes into what you need it to do"
-- **12-25 15:06, THE GOAL: "eventually do squad combat where we fight against out boi and his team, or with them"**
+- **12-25 15:06, THE GOAL: "we will build this idea out and eventually do squad combat where we fight against out boi and his team, or with them. who knows. lots of options."**
 
 **Where that stands**
 | | |
@@ -125,7 +126,7 @@ Shape 5 and shape 6, north at the top:
 | 315 | 6 | The doorway | you went in |
 | 316 | 7, then 8 | A real fight, two waves of nine | all dead |
 
-`RipBegin` sets a step up. `RipSee` says whether it is done. The words on the boards are in `tools/classroom/room_rip.py`.
+Seven steps is the most that is sensible on one board. `RipBegin` sets a step up. `RipSee` says whether it is done. The words on the boards are in `tools/classroom/room_rip.py`.
 **A step that does not come off is passed quietly after about 50 seconds**, so nobody gets stuck. In a test, look for `did not come off` in the log before calling it a pass (`rsqct_training_debug 1`).
 
 ### How the room talks to Rip
@@ -200,7 +201,7 @@ He has also not said how the squad feels. On 12-25 12:25 his answer was "Haven't
 ## 8. His rules that bind this lane
 
 - **Launches are counted.** He allows a number, and only that number. One that fails to load counts. Ask on a card: why, what it checks, how long, how many.
-- **"rsq controls" is never loaded in a check** (12-23: "stop loading shit that gets in the way like controls and corruption cards"). **But this room is inside RSQ Controls.** So a test of the room needs his yes to that by name. The Avatar lane ran it with their own script.
+- **"rsq controls" is never loaded in a check** (12-23: "stop loading shit that gets in the way like controls and corruption cards"). **But this room is inside RSQ Controls.** So a test of the room needs his yes to that by name.
 - Code only, until he says check. Mark a commit NOT COMPILED or NOT RUN until it is.
 - "stop inventing dialogue". The marines have no voice. Board words are plain instructions.
 - "never invent art": from the series, his other repos or stock Doom, credited.
@@ -226,7 +227,7 @@ python3 Companion/tools/bigfuncs.py
 They do not see a wrong type, or a file that nothing includes. `body.zs` `Pose` is near the engine's limit (243 of 256): do not add to it.
 
 **The squad on a map, without RSQ Controls:** `T=testsquad bash Companion/tools/testnext/next.sh <name>`. Thirteen scenes, one launch. `Companion/tools/testsquad/make_room.py` makes its room.
-**The room itself:** `tools/classroom/rig/run.py` is the Avatar lane's. It has no mode for SQUAD TACTICS, its paths are that session's, and it points at Freedoom. His rule is the real `doom2.wad`.
+**The room itself:** `tools/classroom/rig/play.sh`, the hall lane's, made today for the packs of today. (`run.py` beside it is older and points at Freedoom; his rule is the real `doom2.wad`.) From that lane: `wait 70` before the first command; `netevent rsqct_class_step` passes a step of Rip's rooms; a console script past some 4,000 letters is cut off without a word. They saw all seven steps to the end on the rig. Fault 1 of section 5 does not show in that: the steps still pass.
 
 **A new cloud machine lacks these. Get them first:**
 - `doom2.wad`: his PC, `E:\DOOMWork`. Never into a repo.
@@ -246,7 +247,16 @@ They do not see a wrong type, or a file that nothing includes. `body.zs` `Pose` 
 
 ## 10. Who else works here
 
-- **The Avatar lane** has had the training hall since 12-24 16:51 and made room 31. If this lane takes the room over, tell them, by a message he can copy. Only one lane at a time may rebuild the hall's map.
+- **The training hall lane** is new too, and its handoff names this same room as its own: "above all its new arena". **Two lanes, one room.** His word to this lane at 15:36 was squad tactics and the training room. Until he says otherwise, a split that keeps both out of each other's files (OURS):
+
+| Companion lane | Training hall lane |
+|---|---|
+| How the marines think, move and fight: `squad.zs`, `mates.zs`, `place.zs`, sides | The map, the floor's machinery, boards, lights, the other rooms |
+| `lessons.zs`, `hall.zs`: that handoff says it needs these two. Tell them before a change | `room_rip.zs`: `ArTo`, `SHAPES`, the steps. Tell this lane before a change |
+| What a team fight needs of the floor: say it in a message he can copy | Moving `ArTo` and `SHAPES` into a file of their own, for a second arena |
+
+  Fault 1 of section 5 is this lane's. Faults 2 and 3 touch both. **If he wants one lane to have all of it, ask him on a card, first.**
+- Only one lane at a time may rebuild the hall's map.
 - **`tools/classroom/gen_classroom.py` has no help switch: any start of it rebuilds.** It deletes and redraws the hall's pictures, some six minutes for all. `--board=31` redraws one board. It wants the OTEX folder as its first word (`OTEX_1.1_PK3.zip` is in his `WEAPONTEST`). New shapes and new steps in the script do not need it.
 - Changing the room means RSQ Controls and RSQ Companion ship together: `python3 tools/build_all.py Companion Controls`.
 
@@ -258,5 +268,5 @@ They do not see a wrong type, or a file that nothing includes. `body.zs` `Pose` 
 
 1. Ask him the four cards of section 7.
 2. Mend fault 1 of section 5 on a branch. It is one line, and it decides whether the room shows the real squad.
-3. Write one check for the room: seven steps, fault 1, and `did not come off` counted as a fail. Read it through. Then ask for the launch, naming RSQ Controls.
+3. Write one check for the room: seven steps, fault 1, and `did not come off` counted as a fail. Read it through. Then ask for the launch, naming RSQ Controls. Ask the hall lane first whether they are about to launch the same room: one launch can serve both.
 4. Build the sides (section 6, step 2) with everybody on one side, and prove that nothing changed.
