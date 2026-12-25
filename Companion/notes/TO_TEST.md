@@ -1,3 +1,20 @@
+# OWED: THE SQUAD BRAIN, ONE LAUNCH, WAITS FOR HIS WORD (written 2026-12-25)
+
+`T=testsquad tools/testnext/next.sh squad1` on branch `companion-squad`. About 5,700 tics, some three minutes of game. Never RSQ Controls, never Corruption Cards.
+| Scene | What must be so |
+|---|---|
+| 1 | Rip alone goes round past a wall, more than 50 degrees, not a shot on the way, and is back beside you |
+| 2 | Three: one each side, one with you; the monsters turn on the one in front |
+| 3 | You change your place: no two of them change theirs at once |
+| 4 | A retreat: the others run past you by turns, two legs or more |
+| 5 | No two load at once; two or more on the baron |
+| 6 | An opening: they take its sides, a nod; you go in and all three are in after you |
+| 7 | One DOWN away from you: another gets him up |
+| 8 | You go round: they hold the front, monsters turn on them |
+| 9 | A real shut door on MAP02, Rip alone |
+| 10 | A fight of 14 with nothing held still: milliseconds a tic (the rig's machine is not his) |
+NOT IN IT: how it looks in the headset; does it pull him away from you too often; frame rate on his PC.
+
 # RESULTS, 2026-12-24 17:45 to 18:45: next1 to next9 (`tools/testnext`), the list of 17:24 and the lounge
 
 Launches: next1 (one start before it stopped by a word the language keeps, no map reached), 2, 3, 4, 5 (one start stopped by a class name, no map reached), 6 whole; 7 and 8 short. No script error in 6 to 9. next9: with `main` of 18:41 merged in.

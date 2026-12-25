@@ -257,7 +257,7 @@ class RSQCO_Marine : Actor
 		damage = ClawMet(inflictor, source, damage, mod);       // his arm was up for this one (moves2.zs)
 		if (damage <= 0) return 0;
 		hurtTic = level.maptime;
-		if (heOn) damage = max(1, (damage + 1) / 2);            // getting you up, he takes half (rescue.zs)
+		if (heOn || SqOnMan()) damage = max(1, (damage + 1) / 2);            // getting you up, or another of them, he takes half (rescue.zs, squad.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
 		if (damage >= health) { GoDown(source); return 0; }
 		health -= damage;
@@ -487,14 +487,15 @@ class RSQCO_Marine : Actor
 		if (cvFit == null) cvFit = CVar.FindCVar("rsqco_outfit");
 		body.outfit = MateFit(cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0);      // (mates.zs)
 		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn && !OnRest() && !Lounging() && !Saluting() && !HallNoGuns();      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
-		body.reach = (isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader);
-		body.helper = heOn;
+		body.reach = SqOnMan() || ((isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader));
+		body.helper = heOn || SqOnMan();                        // (squad.zs: a man who is DOWN)
 		body.crook = Crooked();                                 // (headlock.zs)
 		body.salute = Saluting();                               // (five.zs)
 		body.gun = Gun();
 		body.aiming = foe != null && !SgGunDown();              // (signals.zs)
 		body.aimYaw = aimYaw;
 		body.aimPitch = aimPitch;
+		if (SqAims()) { body.aiming = true; body.aimYaw = sqFace; body.aimPitch = 0; }       // (his gun on a door: squad.zs)
 		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
 		body.Pose(self, wantYaw, SgLook(foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook), SgDoing(wantGesture));      // (his head goes first: signals.zs)
 		ShieldTick();           // his shield, with RSQ ShieldSaw loaded (shield.zs): after the pose, so it sits on this tic's hand
@@ -1101,6 +1102,7 @@ class RSQCO_Marine : Actor
 			return;
 		}
 		if (now < nextShot) return;
+		if (SqQuiet()) return;                                  // (on his way round their side: squad.zs)
 		if (abs(DeltaAngle(aimYaw, yaw)) > 4.0 || abs(pit - aimPitch) > 4.0) return;       // not on it yet
 		if (body != null && body.armed && body.gunUp < 0.85) return;                         // the gun is not at his shoulder yet
 		if (!seesFoe) return;
@@ -1168,17 +1170,15 @@ class RSQCO_Marine : Actor
 		RSQCO_Gun g = Gun();
 		if (!duelOn) LevelClaim(g);              // with RSQ Gun Bonsai VR: what he deals is this gun's, for its own level (levels.zs)
 		int now = level.maptime;
-		if (roundsOf != g) { roundsOf = g; rounds = g.mag + (g.mag > 0 ? fitMore : 0); loadUntil = 0; }      // (a longer magazine: attach.zs)
+		if (roundsOf != g)                      // (a longer magazine: attach.zs)
+		{
+			roundsOf = g; rounds = g.mag + (g.mag > 0 ? fitMore : 0); loadUntil = 0;
+			if (g == sqDry) { sqDry = null; if (g.mag > 0) rounds = 0; }      // (he left it empty: squad.zs)
+		}
 		if (now < loadUntil) return;
 		if (g.mag > 0 && rounds <= 0)
 		{
-			rounds = g.mag + fitMore;
-			loadUntil = now + g.reload;
-			nextShot = loadUntil;
-			nReload++;
-			if (body != null) body.Reloading(g.reload);
-			if (g.sndReload != "") A_StartSound(g.sndReload, CHAN_WEAPON);
-			Say(String.Format("RELOAD %s %d tics", g.title, g.reload));
+			if (!SqDraws(g)) LoadNow(g);                        // (squad.zs: another is loading, he draws his sidearm)
 			return;
 		}
 		Actor by = duelOn ? Actor(self) : HitBy();      // (in a duel his hits are his own: duel.zs)
@@ -1237,7 +1237,7 @@ class RSQCO_Marine : Actor
 						hits++; total += dmg;
 						if (v.health <= 0) nKills++;
 						// now and then what he hits turns on him: that is how he comes to be hurt
-						else if (!InHall() && i == 0 && !v.bNoTargetSwitch && random[RSQCO_Shot](0, 2) == 0) v.target = self;
+						else if (!InHall() && i == 0 && !v.bNoTargetSwitch && SqTurns(v)) v.target = self;      // (squad.zs: one in three, as ever, but for the front man)
 					}
 				}
 				else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);
@@ -1363,7 +1363,7 @@ class RSQCO_Marine : Actor
 	transient CVar cvLaser;
 	void Laser()
 	{
-		if (SgBeam()) return;                                   // (on the floor of the way out: signals.zs)
+		if (SgBeam() || SqBeam()) return;                       // (on the floor of the way out: signals.zs; of the way round: squad.zs)
 		if (body == null || !body.armed || body.gun == null || body.gunUp < 0.85 || foe == null || isDown) return;
 		if (cvLaser == null) cvLaser = CVar.FindCVar("rsqco_laser");
 		if (cvLaser != null && !cvLaser.GetBool()) return;
@@ -1676,6 +1676,7 @@ class RSQCO_Marine : Actor
 		}
 
 		if (HallTick()) { lastPos = pos; return; }                    // the training hall: he stands aside (hall.zs)
+		if (!heDown && !duelOn && SqMove()) { lastPos = pos; return; }      // his part of the squad's plan (squad.zs)
 		if (mate == 0)
 		{
 		if (SgRetreatMove(false)) { lastPos = pos; return; }          // a retreat: he covers you (signals.zs)

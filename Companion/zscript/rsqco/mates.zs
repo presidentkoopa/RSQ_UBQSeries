@@ -9,6 +9,7 @@
 //   THEY STAND APART: farther back on your trail (MT_BACK each), a place near another marine is worth less, and one man's target is worth less to
 //   the next. They walk through one another as he walks through you.
 //   A shot of yours or of one of theirs passes through all of them (handler.zs).
+//   WHAT THEY DO TOGETHER is squad.zs.
 //   Told to stay or come, they do as he does. None in the training hall, none while he sits a map out.
 // EACH IS EIGHTEEN PICTURES AND A THINKING MARINE MORE (NOT MEASURED YET). EVERY NUMBER HERE IS THIS LANE'S.
 

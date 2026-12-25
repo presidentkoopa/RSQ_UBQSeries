@@ -266,6 +266,7 @@ class RSQCO_Handler : EventHandler
 
 	void Totals(String word)
 	{
+		if (squad != null) squad.Counts();
 		if (marine == null) { Console.Printf("RSQCO %s %s secs %d no marine", word, level.MapName, level.maptime / 35); return; }
 		Console.Printf("RSQCO %s %s secs %d rung2 %d rung4 %d jumps %d rung5 %d maxgap %.0f crumbs %d cuts %d guard %d fast %.1f avggap %.0f far %d%%",
 			word, level.MapName, level.maptime / 35, marine.nUse, marine.nTrail, marine.nJump, marine.nCatch, marine.maxGap,
@@ -308,6 +309,7 @@ class RSQCO_Handler : EventHandler
 		}
 		if ((level.maptime % 35) == 3) Pockets(pmo);
 		if ((level.maptime % 35) == 7) Muster(pmo);                      // (mates.zs)
+		SquadTick(pmo);                                                  // (squad.zs)
 
 		if (Debug() && level.maptime > 0 && (level.maptime % 350) == 0) Totals("STAT");
 	}

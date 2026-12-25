@@ -2,7 +2,7 @@
 
 READ: `BattleOverseer.zsc` and `BattleSquad.zsc` whole; the parts of the soldier, the friendly soldier, the route finder and the speech handler that decide where to go and what to do.
 NOT READ: the rest of those files, the special enemies (sniper, engineer, juggernaut). Studied, not copied: no line of Selaco's is here, and its files stay in the private repo.
-"Ours" is the plan. Nothing of it is built.
+"Ours" was the plan; it is written now (`squad.zs`, branch `companion-squad`), not run.
 
 ## What it does
 | | Selaco | Ours |

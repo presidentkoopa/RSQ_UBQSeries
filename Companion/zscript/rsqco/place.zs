@@ -497,6 +497,7 @@ extend class RSQCO_Marine
 			if (like.Size() > 1) b = like[random[RSQCO_Move](0, like.Size() - 1)];
 			Vector2 p = (wsOX[b], wsOY[b]);
 			if (wsHas && (p - wsSpot).Length() < 32.0) return;              // as good as where he is
+			if (wsHas && wsThere && !SqMayStep((p - pos.xy).Length())) return;      // another of them is moving: he shoots (squad.zs)
 			if (WsFits(p))
 			{
 				wsSpot = p; wsHas = true; wsThere = false; wsRunning = false;
@@ -667,10 +668,12 @@ extend class RSQCO_Marine
 			if (((pos.xy - wsDoorP) dot u) < 0 && now < wsDoorTic + 26) return;
 			side = WsOpen(p, z, wsDoorA + 90.0, 160.0) < WsOpen(p, z, wsDoorA - 90.0, 160.0) ? 1 : -1;
 		}
+		if (mate == 2) side = -side;                                        // (the third man: the near corner of your side. squad.zs)
 		double room = min(96.0, WsOpen(p, z, wsDoorA - 90.0 * side, 160.0) - 24.0);
 		if (room < 56.0 || !WsWay(wsDoorP, FloorAt(wsDoorP), p)) { wsDoor = false; return; }      // no room for two in there: as at any time
 		wsDoorSide = side;
 		wsDoorTo = p - q * (room * side);
+		if (mate == 1 && WsWay(wsDoorTo, FloorAt(wsDoorTo), wsDoorTo + u * 72.0)) wsDoorTo += u * 72.0;      // (the second: further in)
 		z = FloorAt(wsDoorTo);
 		Sector s = level.PointInSector(wsDoorTo);
 		if ((s != null && s.damageamount > 0) || !WsRoom(wsDoorTo) || !WsWalkRay(p, FloorAt(p), wsDoorTo)) { wsDoor = false; return; }
@@ -687,7 +690,7 @@ extend class RSQCO_Marine
 		int age = now - wsDoorTic;
 		if (age > WS_DOOR_FOR || gap > 256.0 || ((leader.pos.xy - wsDoorP) dot u) < 0) { wsDoor = false; return false; }
 		if (inFight && past > 40.0) { wsDoor = false; wsNext = min(wsNext, now); return false; }
-		if (past < 24.0 && age < WS_EVERY)
+		if (past < 24.0 && age < (SqReady() ? 6 : WS_EVERY) + mate * 8)         // (they stood ready at it: squad.zs)
 		{
 			// half a second after you, and he waits for it short of the opening
 			if (past > -72.0 && past < -24.0) return WsGo((0, 0), 0);
