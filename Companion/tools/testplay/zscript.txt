@@ -125,7 +125,9 @@ class RSQCP_Play : EventHandler
 		if (k == 1) { Clear(); Calm(m); Put(p, 0, -600, 90); Put(m, 0, -500, 270); m.staying = true; m.post = m.pos; }
 		if (k > 1) FilmHim(m, 150.0, 20.0, 50.0);
 		if (k == 40) { m.LevelCheer(false); cntA = Bits(); }
+		if (k > 40 && k < 90 && k % 12 == 0) m.LevelCheer(false);          // (it lasts 18 tics: often enough for a picture to meet it)
 		if (k == 110) { m.LevelCheer(true); cntB = Bits(); }
+		if (k > 110 && k < 170 && k % 12 == 0) m.LevelCheer(true);
 		if (k == 180) { Told(cntA > 5 && cntB > cntA, String.Format("a gun's level %d pieces of light, his own %d", cntA, cntB)); m.staying = false; }
 	}
 
@@ -136,13 +138,20 @@ class RSQCP_Play : EventHandler
 		let w = m.LevelObject(g);
 		return st && w ? st.RsqFriendInfoFor(w, RSQCO_Marine.LV_NAME) : null;
 	}
+	void AddUp(PlayerPawn p, TFLV_WeaponInfo info, String cls, int n)
+	{
+		class<TFLV_Upgrade_BaseUpgrade> c = cls;                // (UpgradeBag.Add(String) stops the engine from here: play2, "New without a class")
+		if (c == null || info == null) { Told(false, "no upgrade " .. cls); return; }
+		let u = info.upgrades.AddUpgrade(TFLV_Upgrade_BaseUpgrade(new(c)), n);
+		if (u != null) u.OnActivate(TFLV_PerPlayerStats.GetStatsFor(p), info);
+	}
 	void Bonsai(RSQCO_Marine m, PlayerPawn p, int k)
 	{
 		if (k == 1)
 		{
 			Clear(); Calm(m); Put(p, 200, -600, 90); Put(m, 0, -560, 90); m.staying = true; m.post = m.pos;
 			let g = m.Gun(); let i = Rec(m, p, g);
-			if (i) i.upgrades.Add("TFLV_Upgrade_Beam", 3);
+			if (i) AddUp(p, i, "TFLV_Upgrade_Beam", 3);
 			for (int n = 0; n < 3; n++) Make("HellKnight", 0, -260 + n * 90, m, 500);
 			Told(i != null, String.Format("Beam is on his %s", g ? g.title : "nothing"));
 		}
@@ -159,7 +168,7 @@ class RSQCP_Play : EventHandler
 			Clear(); Calm(m); m.health = 50;
 			m.LevelBare();
 			let i = Rec(m, p, m.lvHands);
-			if (i) { i.upgrades.Add("TFLV_Upgrade_Cleave", 3); i.upgrades.Add("TFLV_Upgrade_Sweep", 3); i.upgrades.Add("TFLV_Upgrade_Shield", 3); i.upgrades.Add("TFLV_Upgrade_Swiftness", 3); i.upgrades.Add("TFLV_Upgrade_DarkHarvest", 3); }
+			if (i) { AddUp(p, i, "TFLV_Upgrade_Cleave", 3); AddUp(p, i, "TFLV_Upgrade_Sweep", 3); AddUp(p, i, "TFLV_Upgrade_Shield", 3); AddUp(p, i, "TFLV_Upgrade_Swiftness", 3); AddUp(p, i, "TFLV_Upgrade_DarkHarvest", 3); }
 			for (int n = 0; n < 4; n++) Make("HellKnight", -60 + n * 40, -500, m, n == 0 ? 10 : 300);
 		}
 		if (k == 214 && made.Size() == 4 && made[1])

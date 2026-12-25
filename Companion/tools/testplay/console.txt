@@ -1,6 +1,6 @@
-// TEST ONLY. T=testplay next.sh <name>: everything of 2026-12-25 in one launch
+// TEST ONLY. T=testplay next.sh <name>: everything of 2026-12-25 in one launch. What is likeliest to stop the engine comes LAST: a stop loses all that follows it
 rsqsm_auto_cooldown 0; rsqgd_enabled 0; rsqas_ambush 0; wait 80; god; rsqco_debug 1; rsqhx_on 1; vr_hud_scale 1.6; qz_state;
-rsqcp 2; wait 200; rsqcp 3; wait 260; rsqcp 0; wait 5;
 map MAP02; wait 90; god; notarget; rsqcp 1; wait 2300; rsqcp 0; wait 5;
 map MAP13; wait 90; god; notarget; rsqcp 1; wait 2300; rsqcp 0; wait 5;
-rsqcp 4; wait 200; rsqcp 5; wait 2600; rsqcp 6; wait 2900; rsqcp 7; wait 300; rsqcp 0; wait 5; quit
+rsqcp 4; wait 200; rsqcp 5; wait 2600; rsqcp 6; wait 2900; rsqcp 7; wait 300; rsqcp 0; wait 5;
+map MAP01; wait 90; god; rsqcp 2; wait 200; rsqcp 3; wait 260; rsqcp 0; wait 5; quit
