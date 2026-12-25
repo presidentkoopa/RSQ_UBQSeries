@@ -20,7 +20,7 @@ extend class RSQCT_Classes
 	String shUpSaid, shHereSaid;
 	int shUpTill, shHereAt, shHereDone; // till when the upper one's word stays (0: till it is changed); the platform the other is on, and the last one you reached (platform + 1, 0 none)
 	int shRole[3];
-	int shStep, shSide;                 // the lesson's step the figure was last put out for, and the side it picked
+	int shStep, shSide, shSide2;                 // the lesson's step the figure was last put out for, and the side it picked
 	Array<Actor> shMark;
 
 	// ---- the tools
@@ -162,7 +162,13 @@ extend class RSQCT_Classes
 		if (!arMoving) switch (rpStep)
 		{
 		case 310: case 312: case 313: if (rpPart == 0 || rpStep == 313) at = ShFlat(9, 1); break;
-		case 311: if (rpPart == 0) { if (shSide < 0) shSide = ShFlat(mo.pos.x < ArMid(9).x ? 1 : 17, 8); at = shSide; w = "GO ROUND TO HERE"; } break;
+		case 311:
+			// round their side in two goes: out to the wall, then on behind them. (Rip follows a little before he holds: a place level with them is not round enough of him, rig a2)
+			if (rpPart != 0) break;
+			if (shSide < 0) { Vector2 m = ArMid(9); shSide = ShFlat(mo.pos.x < m.x ? 1 : 17, 6); shSide2 = ShFlat(mo.pos.x < m.x ? 3 : 15, 12); }
+			if (shHereDone == shSide + 1) shSide = shSide2;
+			at = shSide; w = "GO ROUND TO HERE";
+			break;
 		case 315: at = rpPart == 0 ? ShFlat(9, 4) : ShFlat(9, 8); if (rpPart != 0) w = "NOW IN HERE"; break;
 		}
 		ShStand(at, w, mo);
@@ -237,7 +243,8 @@ extend class RSQCT_Classes
 	{
 		if (arMoving) return;
 		ShStand(ShFlat(9, 1), "BACK HERE", mo);
-		if (mo.pos.y > ArMid(PA_FLAT * AR_W).y - AR_TILE * 0.5 - mo.radius) return;
+		Vector2 edge = ArMid(PA_FLAT * AR_W);
+		if (mo.pos.y > edge.y - AR_TILE * 0.5 - mo.radius) return;
 		ShStand(-1, "", mo);
 		paState = PA_RISE; paAt = level.maptime;
 		PaPlan(3, mo);

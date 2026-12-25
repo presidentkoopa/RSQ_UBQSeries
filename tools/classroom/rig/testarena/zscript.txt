@@ -1,0 +1,185 @@
+version "4.10"
+// TEST ONLY, never ships. SQUAD TACTICS (room 31) PLAYED BY ITSELF: the lesson, then every floor after it. Loaded after RSQ Controls and RSQ Companion; hidden.ps1 beside it starts it.
+// It WALKS you (your speed is set, the engine moves you, walls stop you) to where the hologram stands and onto the platforms, gives Rip his orders by his own Order(), and shoots by DamageMobj.
+// Lines: DRIVE ... what happens; DRIVE PASS / DRIVE FAIL; DRIVE END ends the run. A lesson step that "did not come off" is a FAIL.
+class RSQTA_Eye : Actor { Default { Radius 1; Height 1; CameraHeight 0; +NOINTERACTION +NOBLOCKMAP +NOGRAVITY } States { Spawn: TNT1 A -1; Stop; } }
+class RSQTA_Drive : EventHandler
+{
+	RSQCT_Classes rc; RSQCO_Handler ch;
+	int phase, since, kind, lastStep, lastPart, stepAt, lastState, shots, shotAt, place0, shown, puz, goAt, wonAt, plans, most, lastMove; 
+	bool gate, beam;
+	Vector2 was; int stuck;
+	Actor eye;
+	int CV(Name n) { let c = CVar.FindCVar(n); return c ? c.GetInt() : 0; }
+	void L(String s) { Console.Printf("DRIVE t%d %s", level.maptime, s); }
+	void Told(bool ok, String s) { Console.Printf("DRIVE %s %s", ok ? "PASS" : "FAIL", s); }
+	void Next(int p) { phase = p; since = level.maptime; }
+	// seen from over the south end, for three tics, then a picture
+	void Shot(String why, PlayerPawn mo)
+	{
+		if (shotAt > 0) return;
+		let far = rc.ArMid(7 * 19 + 9);
+		if (!eye) eye = Actor.Spawn("RSQTA_Eye", (0, 0, 0));
+		eye.SetOrigin((far + (0, -560), rc.arBase + 370), false); eye.angle = 90; eye.pitch = 34;
+		mo.player.camera = eye; shotAt = level.maptime + 4; shots++;
+		L(String.Format("picture %d: %s", shots, why));
+	}
+	bool Walk(PlayerPawn mo, Vector2 to, double near = 14)
+	{
+		Vector2 d = to - mo.pos.xy;
+		if (d.Length() < near) { mo.vel.xy = (0, 0); stuck = 0; return true; }
+		mo.angle = atan2(d.y, d.x);
+		mo.vel.xy = d.Unit() * min(14.0, d.Length());
+		if ((mo.pos.xy - was).Length() < 1.0) stuck++; else stuck = 0;
+		was = mo.pos.xy;
+		if (stuck == 70) L(String.Format("you are stuck at %.0f %.0f on the way to %.0f %.0f", mo.pos.x, mo.pos.y, to.x, to.y));
+		return false;
+	}
+	void KillAll(PlayerPawn mo, int under = 1000000)
+	{
+		for (int i = 0; i < rc.rpMob.Size(); i++) { let a = rc.rpMob[i]; if (a && a.health > 0 && a.health <= under) a.DamageMobj(mo, mo, 9999, 'None'); }
+	}
+	int Living() { int n = 0; for (int i = 0; i < rc.rpMob.Size(); i++) if (rc.rpMob[i] && rc.rpMob[i].health > 0) n++; return n; }
+	String Men()
+	{
+		String s = "";
+		for (int i = 0; i < 3; i++) { let m = RSQCO_Marine(rc.ShMan(i)); if (m) s = s .. String.Format(" [%d tile %d z %.0f part %d%s places %d]", i, rc.PaTile(m.pos.xy), m.pos.z - rc.arBase, m.sqRole, m.staying ? " stays" : "", m.nPlace); }
+		return s;
+	}
+	void Draw()
+	{
+		static const String PIC[] = { ".", "a", "b", "h", "l", "c", "w", "p", "=", "?" };
+		for (int r = 14; r >= 0; r--)
+		{
+			String s = "";
+			for (int c = 0; c < 19; c++)
+			{
+				int i = r * 19 + c;
+				double z = rc.arSec[i].floorplane.ZatPoint(rc.ArMid(i)) - rc.arBase;      // (as it IS, not as it was asked for)
+				int k = z < 1 ? 0 : abs(z - 24) < 1 ? 1 : abs(z - 48) < 1 ? 2 : abs(z - 72) < 1 ? 3 : abs(z - 40) < 1 ? 4 : abs(z - 64) < 1 ? 5 : abs(z - 128) < 1 ? 6 : abs(z - 192) < 1 ? 7 : abs(z - 8) < 1 ? 8 : 9;
+				s = s .. PIC[k];
+			}
+			Console.Printf("DRIVE   %s", s);
+		}
+	}
+	override void WorldTick()
+	{
+		int now = level.maptime;
+		if (!rc) rc = RSQCT_Classes(EventHandler.Find("RSQCT_Classes"));
+		if (!ch) ch = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		if (!rc || !ch) { if (now == 70) { Told(false, "a handler is missing"); L("END"); } return; }
+		let mo = players[0].mo;
+		if (!mo || phase > 90) return;
+		if (shotAt > 0 && now >= shotAt) shotAt = 0;
+		if (shotAt == 0 && eye && mo.player.camera == eye && CV("rsqta_film") == 0) mo.player.camera = mo;
+		int age = now - since;
+		// (you look at them: with your back to them the squad rightly goes nowhere, rig a3)
+		if (mo.vel.xy.Length() < 1.0) { let b = rc.RpAlive(); if (b) mo.angle = mo.AngleTo(b); }
+		if (rc.paState != lastState) { L(String.Format("state %d to %d, kind %d, won %d", lastState, rc.paState, rc.paKind, rc.paRound)); lastState = rc.paState; }
+		if (rc.shUpSaid.Length() > 0 && now % 20 == 0 && lastSaid != rc.shUpSaid) { lastSaid = rc.shUpSaid; L("OVERHEAD: " .. lastSaid); }
+		if (now % 350 == 0 && phase > 0) L(String.Format("you on tile %d z %.0f health %d;%s; %d alive", rc.PaTile(mo.pos.xy), mo.pos.z - rc.arBase, mo.health, Men(), Living()));
+		switch (phase)
+		{
+		case 0:
+			if (now < 80) return;
+			CVar.FindCVar("rsqct_goto").SetInt(31); Next(1); return;
+		case 1:
+			if (rc.cur != 31) { if (age > 200) { Told(false, "never got into the room"); Next(99); L("END"); } return; }
+			L("in the room"); lastStep = -9;
+			if (CV("rsqta_from") == 1) { rc.OpenRoom(31, true); L("the skip button's way"); Next(3); } else Next(2);
+			return;
+		case 2: Lesson(mo, now, age); return;
+		case 3: Floors(mo, now, age); return;
+		}
+	}
+	String lastSaid;
+	void Lesson(PlayerPawn mo, int now, int age)
+	{
+		if (rc.rpStep != lastStep || rc.rpPart != lastPart)
+		{
+			if (rc.rpStep != lastStep) { stepAt = now; shown = 0; }
+			L(String.Format("step %d part %d, hologram %s", rc.rpStep, rc.rpPart, rc.shHere ? String.Format("on tile %d", rc.shHereAt) : "none")); lastStep = rc.rpStep; lastPart = rc.rpPart; wonAt = now;
+		}
+		if (rc.rpStep >= 310 && rc.rpStep < CV("rsqta_step")) { rc.Step(31, rc.rpStep % 10); return; }
+		if (rc.open[31]) { Told(true, String.Format("the lesson is over after %d tics", age)); Next(3); if (CV("rsqta_kinds") == 0) { phase = 99; L("END"); } return; }
+		if (age > 35 * 400) { Told(false, String.Format("the lesson hangs at step %d", rc.rpStep)); rc.OpenRoom(31, true); Next(3); return; }
+		if (rc.shHere) { goAt = now; Walk(mo, rc.shHere.pos.xy); } 
+		if (shown == 0 && now - stepAt == 60 && rc.rpStep >= 310) { shown = 1; Shot(String.Format("step %d", rc.rpStep), mo); }
+		if (now - wonAt > 140 && rc.rpPart > 0 && rc.rpStep != 316) KillAll(mo, 60);
+		if (rc.rpStep == 316 && now - wonAt > 420) KillAll(mo);
+	}
+	void Floors(PlayerPawn mo, int now, int age)
+	{
+		while (kind < 5 && !(CV("rsqta_kinds") & (1 << kind))) kind++;
+		if (rc.paState == RSQCT_Classes.PA_CHOOSE && !rc.arMoving)
+		{
+			if (gate)
+			{
+				if (wonAt == 0) { wonAt = now; return; }
+				if (now - wonAt < 50) return;
+				Told(true, rc.PaName(kind) .. " came back to the five platforms"); gate = false; wonAt = 0; kind++; since = now; return;
+			}
+			if (kind >= 5) { Told(true, "every floor was played"); phase = 99; L("END"); return; }
+			if (age == 40) { Draw(); Shot("the five platforms", mo); }
+			if (age > 60) Walk(mo, rc.ArMid(rc.PaPad(kind)));
+			if (age > 1400) { Told(false, rc.PaName(kind) .. " could not be picked"); kind++; since = now; }
+			return;
+		}
+		if (rc.paState == RSQCT_Classes.PA_RISE) { gate = true; shown = 0; goAt = now; puz = 0; wonAt = 0; mo.vel.xy = (0, 0); since = now; plans = rc.paPlans; return; }
+		if (age > 35 * 240) { Told(false, String.Format("%s hangs in state %d", rc.PaName(kind), rc.paState)); phase = 99; L("END"); return; }
+		if (rc.paState == RSQCT_Classes.PA_FIGHT)
+		{
+			if (shown == 0 && age > 45) { shown = 1; Draw(); L(String.Format("%d of them;%s", Living(), Men())); if (Living() < 6) Told(false, "too few of them"); Shot(rc.PaName(kind), mo); }
+			if (rc.paPlans != plans && !rc.arMoving) { plans = rc.paPlans; L("the floor has shifted under the fight"); Draw(); Shot("SHIFTING, another floor", mo); if (rc.PaTile(mo.pos.xy) < 0) L("(you are off the floor)"); }
+			if (age > (kind == 2 ? 1700 : 500)) KillAll(mo);
+			return;
+		}
+		if (rc.paState == RSQCT_Classes.PA_PUZZLE) { Puzzle(mo, now, age); return; }
+		if (rc.paState == RSQCT_Classes.PA_BACK) { puz = 0; since = now; shown = 0; if (rc.shHere) Walk(mo, rc.shHere.pos.xy); return; }
+		if (rc.paState == RSQCT_Classes.PA_SHOW)
+		{
+			if (rc.svNow != lastMove) { lastMove = rc.svNow; L(String.Format("MOVES %d, tries so far %d", rc.svNow, rc.rpTry)); shown = 0; stepAt = now; }
+			if (shown == 0 && rc.rpPart == 1 && now - rc.rpAt > 12) { shown = 1; Shot(String.Format("move %d", rc.svNow), mo); }
+			if (rc.shHere) Walk(mo, rc.shHere.pos.xy); else { mo.vel.xy = (0, 0); if (ch.marine) mo.angle = mo.AngleTo(ch.marine); }
+			if (rc.svNow == 7 && rc.rpPart == 1 && now - rc.rpAt > 120) KillAll(mo);
+		}
+	}
+	// as a player would: Rip sent to the first plate by his order, you through the gate, the second man left on the second plate, you on the last
+	void Puzzle(PlayerPawn mo, int now, int age)
+	{
+		if (rc.arMoving && age < 30) return;
+		int k = rc.pzPlates;
+		Vector2 first = rc.ArMid(rc.pzPlate[0]);
+		let rip = ch.marine;
+		if (shown == 0) { shown = 1; Draw(); L(String.Format("puzzle: %d plates, on tiles %d %d %d, gates %d %d;%s", k, rc.pzPlate[0], rc.pzPlate[1], rc.pzPlate[2], rc.pzGate[0], rc.pzGate[1], Men())); Shot("a puzzle", mo); }
+		if (puz == 0)
+		{
+			if (age % 60 == 30 && rip && !rip.sent && !rc.PzOver(rip, first)) { rip.Order(RSQCO_Marine.O_GO, (first, rc.arBase + 8)); if (rip.refused) L("Rip sees no way to the first plate"); }
+			if (rip && rc.PzOver(rip, first) && !rip.sent) { L("Rip is on the first plate"); puz = 1; }
+			return;
+		}
+		if (puz % 2 == 1)
+		{
+			int g = (puz - 1) / 2;
+			if (puz >= 2 * k - 1) { if (now % 175 == 0) L(String.Format("all should be held: %d", rc.pzHeld)); return; }
+			Vector2 at = rc.ArMid(rc.pzGate[g]);
+			// before the gate, then through it
+			if (mo.pos.y < at.y - 70 || abs(mo.pos.x - at.x) > 6) { Walk(mo, at - (0, 64), 4); return; }
+			puz++; return;
+		}
+		int g = puz / 2 - 1;
+		Vector2 at = rc.ArMid(rc.pzGate[g]), plate = rc.ArMid(rc.pzPlate[g + 1]);
+		if (mo.pos.y < at.y + 60) { Walk(mo, at + (0, 66), 4); return; }
+		if (!Walk(mo, plate, 20)) return;
+		L(String.Format("you are through gate %d and on plate %d", g + 1, g + 2));
+		if (g + 1 < k - 1)
+		{
+			// the second man: he is told to stay on it
+			let m = RSQCO_Marine(rc.ShMan(1));
+			if (!m) { L("no second man"); return; }
+			if (!rc.PzOver(m, plate)) { if (now % 105 == 0) L(String.Format("the second man is on tile %d", rc.PaTile(m.pos.xy))); if (now - goAt > 35 * 60) { goAt = now; L("he never came: put there"); m.HallPut(plate); } return; }
+			if (!m.staying) { m.orderTic = 0; m.Used(mo); L(String.Format("the second man is told to stay: %d", m.staying)); }
+		}
+		puz++;
+	}
+}

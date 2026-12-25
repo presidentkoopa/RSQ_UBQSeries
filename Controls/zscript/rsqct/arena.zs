@@ -20,6 +20,7 @@ extend class RSQCT_Classes
 	const PA_KINDS = 5;
 	int paState, paKind, paAt, paOn, paFor, paRound, paShiftAt, paKept, paPlans;
 	Array<int> arPlan, paReach;
+	bool paOff;                     // you have been off all five since they came up: the one you stood on as a fight ended is not picked again by itself
 
 	static String PaName(int kind) { return kind == 0 ? "MAZE" : kind == 1 ? "MIRROR" : kind == 2 ? "SHIFTING" : kind == 3 ? "PUZZLE" : "MOVES"; }
 	static int PaPad(int kind) { return PA_PADROW * AR_W + 3 + 3 * kind; }
@@ -49,8 +50,8 @@ extend class RSQCT_Classes
 			int t = PaTile(mo.pos.xy), on = -1;
 			if (now % 20 == 0) for (int i = 0; i < PA_KINDS; i++) ShLight(PaPad(i), i == paOn ? C_GOOD : SH_CYAN);
 			for (int i = 0; i < PA_KINDS; i++) if (t == PaPad(i) && mo.pos.z <= mo.floorz + 1) on = i;
-			if (on != paOn) { paOn = on; paFor = 0; Say(R_SQUAD, on < 0 ? "STAND ON A LIT PLATFORM" : PaName(on) .. ": STAY ON IT TO START"); }
-			if (on < 0 || ++paFor < PA_STAY) return;
+			if (on != paOn) { paOn = on; paFor = 0; if (on < 0) paOff = true; Say(R_SQUAD, on < 0 ? "STAND ON A LIT PLATFORM" : !paOff ? "STEP OFF, THEN PICK ONE" : PaName(on) .. ": STAY ON IT TO START"); }
+			if (on < 0 || !paOff || ++paFor < PA_STAY) return;
 			paKind = on; paState = PA_RISE; paAt = now;
 			ShMarksOff();
 			ShSay(PaName(on), 140);
@@ -94,7 +95,7 @@ extend class RSQCT_Classes
 	{
 		PaClear();
 		for (int i = 0; i < PA_KINDS; i++) arPlan[PaPad(i)] = 8;
-		paState = PA_CHOOSE; paOn = -2; paFor = 0;
+		paState = PA_CHOOSE; paOn = -2; paFor = 0; paOff = false;
 		PaKeep(mo);
 		for (int i = 0; i < PA_KINDS; i++) if (paKept == PaPad(i)) { arPlan[paKept] = 8; paKept = -1; }
 		paPlans = max(paPlans, 99) + 1;
