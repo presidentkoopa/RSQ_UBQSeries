@@ -212,9 +212,16 @@ class RSQCP_Play : EventHandler
 		let f = m.hand.FloorPlan(m);
 		if (k == 1) { m.LgOver("the test"); m.staying = false; m.lgNext = level.maptime + 100000; }
 		if (!f.done) { keep = k; return; }
+		// the pool table stands still while you are over 640 from it (pool.zs Step): in play5 he stood at a table that waited for you
+		if (t == "pool" && step < 2) Put(p, RSQAS_PoolToy.PLX - 110, RSQAS_PoolToy.PLY - 60, 30);
 		if (step == 0)
 		{
-			if (k >= 20 && k % 20 == 0 && m.SeatGo(t, 0))                   // (never at 0: play4 set him off at 0 and called him back itself at 1) { step = 1; keep = k; if (m.lgWay.Size() > 8) { m.lgAt = m.lgWay.Size() - 6; m.SetOrigin((f.At(m.lgWay[m.lgAt]), m.pos.z), false); m.body.snap = true; } }
+			// (never at 0: play4 set him off at 0 and called him back itself at 1)
+			if (k >= 20 && k % 20 == 0 && m.SeatGo(t, 0))
+			{
+				step = 1; keep = k;
+				if (m.lgWay.Size() > 8) { m.lgAt = m.lgWay.Size() - 6; m.SetOrigin((f.At(m.lgWay[m.lgAt]), m.pos.z), false); m.body.snap = true; }
+			}
 			if (k - keep > 700) { Told(false, String.Format("%s: he never set out", t)); step = 9; }
 			return;
 		}

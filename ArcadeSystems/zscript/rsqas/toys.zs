@@ -548,7 +548,7 @@ class RSQAS_BenchToy : RSQAS_Toy
 		String nm = GetDefaultByType(gc).GetTag();
 		double sc = min(0.42, 80.0 / (16.0 * max(1, int(nm.Length()))));
 		page.Text(nm, "W", sc, -int(nm.Length()) * 8 * sc, 64, 1, sign);
-		page.Text("RIP", "G", 0.42, -int(3 * 8 * 0.42), 48, 1, sign);
+		page.Text("RIP", "G", 0.22, 27, 47, 1, sign);                    // (beside the gun: it lay across it, play5)
 		let r = Ask("RSQCO_Service"); let gb = Ask("RSQGB_Service");
 		Object rec = r ? r.GetObject("gun.object", "", k) : null;
 		int lv = gb && rec ? gb.GetInt("friend.level", "", consoleplayer, 0, rec) : -1;

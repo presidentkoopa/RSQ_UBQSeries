@@ -1,4 +1,4 @@
-# PLAY1 TO PLAY4, 2026-12-25 13:06 TO 13:30 (his "Yes, 1 launch only", then 3 more: all used). Branch `companion-bonsai`
+# PLAY1 TO PLAY5, 2026-12-25 13:06 TO 13:50 (his "Yes, 1 launch only", then 3 more, then 1 more: all used). Branch `companion-bonsai`
 
 | What | |
 |---|---|
@@ -7,12 +7,14 @@
 | Beam, his guns only | on his Pistol; 3 of 3 in a row hurt. play3 found it was in no build of Gun Bonsai at all (its author had taken it out) |
 | Sweep, Dark Harvest, Shield, Swiftness, from his bare hands | 3 others; 50 to 57; 21 of 100 gets through; 49 tics |
 | His bare hands' own XP; a respec | 557; levels back |
-| The gun bench | seen: it steps through the guns; a gun held at his chest became his (Super Shotgun). HIS GUN ON THE BENCH NOT SEEN: they come after a dozen of your own gadgets and the test stopped at eleven (one step BACK from the first is his) |
-| Air hockey, pool | NOT SEEN. He set out for both (17 and 50 squares); the test called him back itself one tic later. Three launches, three faults of the test |
+| The gun bench | seen: his Pistol, under his name; a gun held at his chest became his (Super Shotgun). His name lay across the gun: moved beside it since, NOT SEEN |
+| Air hockey (play5) | seen: you at the north end (told so, no real grip): he came in 79 tics, stands at the south end, bends over the rail, his hand on the mallet. Alone he played 1850 tics and more, 9 goals fell |
+| ...and you go | he was still there 701 tics later: he counted from when he sat down. Mended (he goes 350 tics after you), NOT RUN |
+| Pool | NOT SEEN. He walked there and took the place for 1850 tics without a fault, but the table stands still while you are over 640 from it, and the test had you far off |
 
-OWED, ONE LAUNCH OF SOME THREE MINUTES, HIS WORD FIRST: `T=testplay EVERY=1 tools/testnext/next.sh play5`: the Break Room alone (console.txt; the whole list is console_all.txt). LOOK AT: his bend over the
-tables, the hand on the mallet, the hand and the bridge hand on the cue, his gun on the bench.
-NOT IN IT: you at the other paddle, RSQ Controls' F1 tab (that mod is never loaded in a check), the headset.
+THE TEST'S OWN FAULTS: play4 set him off at tic 0 and called him back at 1; play5's mend put a comment in the middle of a line and the rest of the line was gone with it.
+OWED, ONE LAUNCH OF SOME TWO MINUTES, HIS WORD FIRST: `T=testplay EVERY=1 tools/testnext/next.sh play6`. LOOK AT: the hand and the bridge hand on the cue, his bend, his name on the bench.
+NOT IN IT: a real grip on the other paddle, RSQ Controls' F1 tab (that mod is never loaded in a check), the headset.
 play1: a field named `reTurn` = `return` (names ignore case). Since then `tools/zsyntax/zsyntax.py` reads every file with the engine's grammar first; `next.sh` refuses what it refuses.
 
 # THE SQUAD BRAIN IS PASSED: squad2 to squad5, 2026-12-25 02:58 to 03:20 (his "You may verify our boi using 5 launches max."; four used)

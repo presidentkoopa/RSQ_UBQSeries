@@ -38,11 +38,11 @@ The test for it: `tools/testnext/next.sh <name> [short]`; it has a camera of its
 Hooks marked "squad.zs" in marine, brain, place, signals, tune, handler, help. Menu: Squad Tactics, Seconds Between Flanks (Test and Debug). Selaco's way: `notes/SELACO_SQUADS.md`.
 The check, all of it in one launch: `T=testsquad tools/testnext/next.sh <name>`; results in `notes/TO_TEST.md`. Every number in it is this lane's: his word on how it feels comes first.
 
-## ON BRANCH `companion-bonsai`, compiled, most of it run (play1 to play4, 12-25). NOT ON `main` YET: hockey and pool have not been seen
+## ON BRANCH `companion-bonsai`, compiled, nearly all of it run (play1 to play5, 12-25). NOT ON `main` YET: pool has not been seen
 His yes on the cards of 12:25. PASSED: he cuts you off in a hunt (`cutoff.zs`); FX Lab: Hits at a level-up (its live source is `lab/fx_lab/experimental/fxhits`, NOT `lab/fx_lab/hits`); Gun Bonsai VR: Beam
-(for his guns only: its author had taken it out of the game), a record for his bare hands with the melee upgrades (Cleave not run by itself), a respec on his screen; a gun held at his chest from the bench is his.
-NOT SEEN: air hockey and pool (`seats.zs`, Arcade Systems' `seats.zs`), a gun of his lying on the bench. NOT RUN: F1's RIP tab, written from `help.zs` by `tools/f1_rows.py` (run it after any change there).
-OWED: one launch of some three minutes, HIS WORD FIRST: `T=testplay EVERY=1 tools/testnext/next.sh play5`; what to look at is at the top of `notes/TO_TEST.md`. Passed: merge to `main`, rebuild the five
+(for his guns only: its author had taken it out of the game), a record for his bare hands with the melee upgrades (Cleave not run by itself), a respec on his screen; his guns on the bench, a gun held at his chest is his;
+air hockey, with you and alone (`seats.zs`, Arcade Systems' `seats.zs`). NOT SEEN: pool. NOT RUN: he goes 350 tics after you put the paddle down; F1's RIP tab, written from `help.zs` by `tools/f1_rows.py` (run it after any change there).
+OWED: one launch of some two minutes, HIS WORD FIRST: `T=testplay EVERY=1 tools/testnext/next.sh play6`; what to look at is at the top of `notes/TO_TEST.md`. Passed: merge to `main`, rebuild the five
 packs, deliver. `tools/zsyntax/` reads ZScript with the engine's own grammar and no engine: run it before asking for a launch. The Portal Gun lane's six questions are answered (in the chat, 12-25).
 
 ## Not done, and why

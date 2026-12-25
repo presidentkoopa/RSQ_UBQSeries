@@ -1,4 +1,4 @@
-// RSQ Companion: HE PLAYS (the owner, 2026-12-24: "play pool, hang out"; his yes to the Break Room's games 2026-12-25). NOT RUN YET (notes/TO_TEST.md).
+// RSQ Companion: HE PLAYS (the owner, 2026-12-24: "play pool, hang out"; his yes to the Break Room's games 2026-12-25). THE HOCKEY IS RUN AND SEEN (play5, 2026-12-25), THE POOL IS NOT (notes/TO_TEST.md).
 //
 // In RSQ Arcade Systems' Break Room. YOU TAKE A PADDLE OR A CUE: he comes over and takes the other end, or the other cue. You put it down for good: he plays on a while
 // against the room's own monster and goes. With nobody asking, in the lounge, he goes and plays one of them himself now and then (lounge.zs).
@@ -104,7 +104,8 @@ extend class RSQCO_Marine
 		seHand0 = Actor(seSvc.GetObject("hand0", seToy, seSeat));
 		seHand1 = Actor(seSvc.GetObject("hand1", seToy, seSeat));
 		seLook = Actor(seSvc.GetObject("look", seToy, seSeat));
-		seSit = true; seLost = 0; seUntil = now + SE_ALONE; seNews = 0;
+		seSit = true; seLost = 0; seNews = 0;
+		seUntil = now + (seSvc.GetInt("his", seToy) >= 0 ? SE_AFTER : SE_ALONE);      // (he came for you: he goes soon after you do)
 		body.RestOver();
 		nPlayed++;
 		Say(String.Format("GAMES he plays: %s, place %d", seToy, seSeat));
