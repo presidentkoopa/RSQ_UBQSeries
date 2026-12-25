@@ -1,7 +1,7 @@
 #!/bin/bash
 # TEST ONLY. Side-by-side shots for the port: no glow mod / 1.1 / this port, random and fixed colours.
 cd "$(dirname "$0")"
-NEW=/home/claude/RSQ_UBQSeries/pk3/RSQ_GlowInTheDark.pk3
+NEW=/home/claude/RSQ_UBQSeries/OLD/RSQ_GlowInTheDark.pk3
 OLD=/mnt/user-data/attachments/01ebc270-3953-5301-831b-c73a8b1320ca/4eb37ffb-Environmental_Lighting03_GlowInTheDark.pk3
 while read tag map x y a; do
   ./shoot.sh ${tag}_none $map $x $y $a "echo none"

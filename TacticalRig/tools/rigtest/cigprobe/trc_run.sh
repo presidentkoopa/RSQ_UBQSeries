@@ -17,6 +17,6 @@ D=$S/frames/$name; rm -rf $D; mkdir -p $D
 L=/home/claude/scratch/logs; mkdir -p $L; rm -f $L/$name.log
 sed -i -E '/^(rsqdg_|rsqls_|ssq_|ubqs_|rsqdgt_|rsqtr_|rsqtrt_|rsqsm_|rsm_|trc_)/d' /home/claude/g9/rig/config/qzdoom.ini
 cd /home/claude/g9/rig && env QZ_DUMP_EVERY=${EVERY:-0} QZ_DUMP_DIR=$D QZ_RES=${QZ_RES:-320} EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 LD_LIBRARY_PATH=/home/claude/g9/rig \
-  timeout $secs ./qz -iwad ${IWAD:-/home/claude/iwad/doom2/doom2.wad} -file $EXTRA ${TR:-$R/pk3/RSQ_TacticalRig.pk3} $AFTER $S/trcprobe.pk3 \
+  timeout $secs ./qz -iwad ${IWAD:-/home/claude/iwad/doom2/doom2.wad} -file $EXTRA ${TR:-$R/OLD/RSQ_TacticalRig.pk3} $AFTER $S/trcprobe.pk3 \
   -nosound -warp ${MAP:-1} -skill 3 +logfile $L/$name.log "+$script" > $L/$name.out 2>&1
 echo "rc=$? frames $(ls $D | wc -l) log $L/$name.log"

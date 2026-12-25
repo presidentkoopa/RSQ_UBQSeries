@@ -1,7 +1,7 @@
 #!/bin/bash
 # TEST ONLY. Third part: locked doors (probe camera), the splash flare, perf with animation.
 cd "$(dirname "$0")"
-NEW=/home/claude/RSQ_UBQSeries/pk3/RSQ_GlowInTheDark.pk3
+NEW=/home/claude/RSQ_UBQSeries/OLD/RSQ_GlowInTheDark.pk3
 FIX="rsqgd_reroll 0; rsqgd_debug 1"
 S() { ./shoot.sh "$@" > /dev/null; }
 export DUMP=3

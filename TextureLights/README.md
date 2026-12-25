@@ -6,9 +6,7 @@ Every lamp drawn on a wall, floor or ceiling now lights the room. Its light lies
 
 Shoot a lamp and it goes out for the rest of the map. It works with the game's dynamic lights off, so it is made for a Quest.
 
-**[Download RSQ_TextureLights.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TextureLights.pk3)**. It needs no other mod.
-
-**The newest Texture Lights is inside the [experimental Glow In The Dark](../lab/fx_lab/experimental/gitd_field/README.md)**, for PC VR. This download is the older one that stands alone. The deep dive below also covers things only the newer builds have, such as daylight through windows and Global Style.
+**It is inside [Glow In The Dark](../lab/fx_lab/experimental/gitd_field/README.md) now**, for PC VR: nothing more to download. The [older one that stands alone](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/OLD/RSQ_TextureLights.pk3) is kept, but no longer updated. The deep dive below also covers things only the newer builds have, such as daylight through windows and Global Style.
 
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 

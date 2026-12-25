@@ -185,3 +185,9 @@ echo "built pk3/RSQ_GunBonsaiVR.pk3"
 # (a zip holds 65,535 entries and GitHub 100 MB a file; it checks both and writes each colour's GLDEFS brightmaps).
 cd "$HUB"
 python3 tools/build_monster_art.py
+
+# packs no longer in use go to OLD/, so pk3/ holds only what is current (owner 2026-12-25; tools/build_all.py has the same list)
+mkdir -p "$HUB/OLD"
+for n in GlowInTheDark TextureLights Melee ShieldSaw TacticalRig GunCards; do
+	if [ -f "$OUT/RSQ_$n.pk3" ]; then mv "$OUT/RSQ_$n.pk3" "$HUB/OLD/"; fi
+done

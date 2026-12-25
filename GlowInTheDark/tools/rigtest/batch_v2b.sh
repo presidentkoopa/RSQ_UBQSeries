@@ -1,7 +1,7 @@
 #!/bin/bash
 # TEST ONLY. Second half of the v2 proof (after the wave/darken fixes).
 cd "$(dirname "$0")"
-NEW=/home/claude/RSQ_UBQSeries/pk3/RSQ_GlowInTheDark.pk3
+NEW=/home/claude/RSQ_UBQSeries/OLD/RSQ_GlowInTheDark.pk3
 DD=/tmp/claude-0/-home-claude/01ebc270-3953-5301-831b-c73a8b1320ca/scratchpad/glow/dd
 P=/home/claude/RSQ_UBQSeries/pk3
 FIX="rsqgd_reroll 0; rsqgd_debug 2"

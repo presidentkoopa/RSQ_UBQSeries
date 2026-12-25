@@ -1,6 +1,6 @@
 #!/bin/bash
 # TEST ONLY (never ships). RSQ Gun Cards on the real QuestZDoom 17.3 rig, the owner's Brutal Doom order.
-#   tools/rigtest/run.sh <name> <secs> "<console script>"     (uses pk3/RSQ_GunCards.pk3 of this checkout)
+#   tools/rigtest/run.sh <name> <secs> "<console script>"     (uses OLD/RSQ_GunCards.pk3 of this checkout)
 # Env: OUT (logs and frames), QZ_DUMP_EVERY / QZ_RES for frames, EXTRA (more pk3s after ours), GDB=1 to log
 # every controller rumble (VRMode::Vibrate) as T_VIBRATE lines in <name>.out.
 # The rig ini is copied and passed with -config, so the shared one is never rewritten.
@@ -8,7 +8,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"; HUB="$(cd "$HERE/../../.." && pwd)"
 RIG=${QZ_RIG:-/home/claude/rsq_weapondepot/tools/rig/bin}; G=${G:-/home/claude/gamedata}
 OUT=${OUT:-${TMPDIR:-/tmp}/rsqgc}; NAME=$1; SECS=$2; SCRIPT=$3
-PK3=${PK3:-$HUB/pk3/RSQ_GunCards.pk3}
+PK3=${PK3:-$HUB/OLD/RSQ_GunCards.pk3}
 mkdir -p "$OUT"; D="$OUT/$NAME"; rm -rf "$D"; mkdir -p "$D"
 ( cd "$HERE/probe" && rm -f "$OUT/probe.pk3" && zip -q -r -X "$OUT/probe.pk3" . )
 cp "$RIG/config/qzdoom.ini" "$OUT/$NAME.ini"

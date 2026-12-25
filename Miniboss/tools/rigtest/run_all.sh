@@ -12,7 +12,7 @@ GRV=$R/Grapple/tools/rigtest/og_1103/grv.pk3
 [ -f $GRV ] || (cd $R/Grapple/tools/rigtest/og_1103 && mkdir -p probe/maps && python3 mkmap.py probe/maps/GRV.wad && cd probe && zip -q -r ../grv.pk3 .)
 $T/run.sh mb_flags 60 "$MB $BP" "$(cat $T/flags_script.txt)"
 $T/run.sh mb_rewards 60 "$GB $R/pk3/RSQ_GunBonsaiVR.pk3 $MB $BP" "$(cat $T/rewards_script.txt)"
-$T/run.sh mb_ld_gb 60 "$LDL $GB $R/pk3/RSQ_GunBonsaiVR.pk3 $R/pk3/RSQ_ShieldSaw.pk3 $MB $BP $T/ldprobe.pk3" "$(cat $T/ld_gb_script.txt)"
+$T/run.sh mb_ld_gb 60 "$LDL $GB $R/pk3/RSQ_GunBonsaiVR.pk3 $R/OLD/RSQ_ShieldSaw.pk3 $MB $BP $T/ldprobe.pk3" "$(cat $T/ld_gb_script.txt)"
 $T/run.sh mb_grapple 75 "$R/pk3/RSQ_Grapple.pk3 $GRV $MB $BP" "$(cat $T/grapple_script.txt)"
 for v in 1 0; do
   (exec 9>/home/claude/rig.lock; flock -x 9; PRE="$MB $BP" OUT=/home/claude/scratch/mbwhip bash $R/Whip/tools/rigtest/whp.sh mb_whip$v 60 "$(cat $T/whip_yank_noyank$v.txt)" | grep "script errors")

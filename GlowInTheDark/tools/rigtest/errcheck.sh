@@ -1,7 +1,7 @@
 #!/bin/bash
 # TEST ONLY. errcheck.sh: the three load orders, ~6 s of play each with rsqgd_debug 1; counts script errors.
 cd "$(dirname "$0")"
-NEW=/home/claude/RSQ_UBQSeries/pk3/RSQ_GlowInTheDark.pk3
+NEW=/home/claude/RSQ_UBQSeries/OLD/RSQ_GlowInTheDark.pk3
 DD=/tmp/claude-0/-home-claude/01ebc270-3953-5301-831b-c73a8b1320ca/scratchpad/glow/dd
 OUT=${OUT:-/tmp/claude-0/-home-claude/01ebc270-3953-5301-831b-c73a8b1320ca/scratchpad/rsqgd_rig}
 LO=/home/claude/scratch/lo2

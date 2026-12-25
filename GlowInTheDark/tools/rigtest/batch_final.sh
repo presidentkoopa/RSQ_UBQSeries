@@ -1,7 +1,7 @@
 #!/bin/bash
 # TEST ONLY. The whole v2 proof in one go (frames in $OUT/shots, logs in $OUT/s_<name>/log).
 cd "$(dirname "$0")"
-NEW=/home/claude/RSQ_UBQSeries/pk3/RSQ_GlowInTheDark.pk3
+NEW=/home/claude/RSQ_UBQSeries/OLD/RSQ_GlowInTheDark.pk3
 OLD=/mnt/user-data/attachments/01ebc270-3953-5301-831b-c73a8b1320ca/4eb37ffb-Environmental_Lighting03_GlowInTheDark.pk3
 DD=/tmp/claude-0/-home-claude/01ebc270-3953-5301-831b-c73a8b1320ca/scratchpad/glow/dd
 P=/home/claude/RSQ_UBQSeries/pk3

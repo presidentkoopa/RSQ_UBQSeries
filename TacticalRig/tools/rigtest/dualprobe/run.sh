@@ -18,7 +18,7 @@ if [ "$MODE" = full ]; then
   files+=($G/mk-champions20210309.pk3)
   for f in $T/head/RSQ_*.pk3; do case $(basename $f) in RSQ_GunBonsaiVR.pk3|RSQ_Graveyard.pk3) ;; *) files+=("$f");; esac; done
 fi
-files+=("$REPO/pk3/RSQ_TacticalRig.pk3")
+files+=("$REPO/OLD/RSQ_TacticalRig.pk3")
 [ -z "${NOPROBE:-}" ] && files+=($T/trdprobe.pk3)
 D=$T/frames/$NAME; rm -rf $D; mkdir -p $D; rm -f $T/logs/$NAME.log
 if [ "$SCRIPT" = "-norun" ]; then extra=(-norun); else extra=(-warp 1 -skill 3 "+$SCRIPT"); fi

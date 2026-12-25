@@ -12,6 +12,10 @@ import os, sys, zipfile, fnmatch
 HUB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.environ.get('RSQ_OUT') or os.path.join(HUB, 'pk3')   # RSQ_OUT: build somewhere else (a test), leaving pk3/ alone
 
+# packs no longer in use: they build into OLD/, so pk3/ holds only what is current (owner 2026-12-25)
+OLD_PACKS = {'RSQ_%s.pk3' % n for n in ('GlowInTheDark', 'TextureLights', 'Melee', 'ShieldSaw', 'TacticalRig', 'GunCards')}
+OLD = os.environ.get('RSQ_OUT') or os.path.join(HUB, 'OLD')
+
 PACK_LIST_FILES = ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'TRNSLATE.txt', 'KEYCONF.txt', 'MENUDEF.txt',
                    'MODELDEF.txt', 'SNDINFO.txt', 'MASSDEF.txt', 'ANIMDEFS.txt', 'TEXTURES.txt', 'GLDEFS.txt',
                    'RSQTRFIT.txt', 'RSQTRLAY.txt', 'RSQMLBTN.txt', 'CREDITS.txt']
@@ -158,7 +162,7 @@ def merge(rel, base, own, where):
 def build(folder):
     name, mode, spec = MODS[folder]
     src = os.path.join(HUB, SOURCE.get(folder, folder))
-    out = os.path.join(OUT, name)
+    out = os.path.join(OLD if name in OLD_PACKS else OUT, name)
     entries = []
     made = {}     # path in the pk3 -> text made here (an 'over' pack's merged lumps)
     if folder in ('Gore', 'Droplets'):
@@ -192,7 +196,7 @@ def build(folder):
             z.write(f, r)
         for r in sorted(made):
             z.writestr(r, made[r])
-    print('built pk3/%s (%d files)' % (name, len(entries) + len(made)))
+    print('built %s/%s (%d files)' % ('OLD' if name in OLD_PACKS else 'pk3', name, len(entries) + len(made)))
     for rel in CFG_BESIDE.get(folder, []):
         import shutil
         shutil.copyfile(os.path.join(src, rel), os.path.join(OUT, os.path.basename(rel)))
@@ -220,6 +224,7 @@ def build_art():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
+    os.makedirs(OLD, exist_ok=True)
     # THE SHARED CORE (tools/core/stamp.py, 2026-11-24): no pk3 is built while a stamped copy differs from its master --
     # the hand sync, ONE STANDARD THROW (tools/core/throw_template.zs, 2026-12-07: every throwing mod's copy and BD22 VR's
     # when its repo is beside this one) and the gesture readers

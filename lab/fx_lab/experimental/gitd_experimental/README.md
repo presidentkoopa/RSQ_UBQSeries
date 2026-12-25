@@ -6,9 +6,9 @@ Turns the lights down and the walls on. Every room glows in color from the floor
 
 The glow plays along with you. It answers a boss, slow motion, a kill chain and a level up. Pick from 34 named looks, or press Shuffle and see what you get.
 
-**[Download RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3)**. It needs no other mod. Leave out DarkDoomZ: it is already inside.
+**This is the older one.** The one in use is [the PC VR build](../gitd_field/README.md). The [old download](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/OLD/RSQ_GlowInTheDark.pk3) is kept, but no longer updated. It needs no other mod. Leave out DarkDoomZ: it is already inside.
 
-**On PC VR?** Try the [experimental build](../gitd_field/README.md), where rockets, gunfire, lightning and lava really light the room.
+**On PC VR?** Use the [new build](../gitd_field/README.md), where rockets, gunfire, lightning and lava really light the room.
 
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../../../../README.md).
 

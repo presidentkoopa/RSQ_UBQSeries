@@ -50,7 +50,7 @@ We think he is the best Doom companion ever made. Here is why.
 [RSQ Visual Rewards](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_VisualRewards.pk3),
 [RSQ Wheel](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Wheel.pk3),
 [RSQ Gadgets](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3),
-[RSQ Melee](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Melee.pk3),
+[RSQ Avatar](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) (Melee is inside it; leave it out if your guns have it already),
 [RSQ Saber](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Saber.pk3),
 [RSQ Score](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Score.pk3),
 [RSQ Controls](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Controls.pk3).

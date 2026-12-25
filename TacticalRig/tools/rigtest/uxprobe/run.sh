@@ -19,7 +19,7 @@ if [ "$MODE" = full ]; then
   files+=($G/mk-champions20210309.pk3)
   for f in $T/head/RSQ_*.pk3; do case $(basename $f) in RSQ_GunBonsaiVR.pk3|RSQ_Graveyard.pk3) ;; *) files+=("$f");; esac; done
 fi
-files+=("${RIGPK3:-$REPO/pk3/RSQ_TacticalRig.pk3}")   # RIGPK3: another build of the Rig (e.g. git HEAD's, for an A/B)
+files+=("${RIGPK3:-$REPO/OLD/RSQ_TacticalRig.pk3}")   # RIGPK3: another build of the Rig (e.g. git HEAD's, for an A/B)
 [ -z "${NOPROBE:-}" ] && files+=($T/truxprobe.pk3)
 D=$T/frames/$NAME; rm -rf $D; mkdir -p $D; rm -f $T/logs/$NAME.log
 # the disk is small: frame dumps become PNGs as they come (squeeze.sh)

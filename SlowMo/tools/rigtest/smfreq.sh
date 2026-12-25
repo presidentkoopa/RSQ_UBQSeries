@@ -16,7 +16,7 @@ RSQ=$(ls $HUB/pk3/RSQ_*.pk3 | grep -v RSQ_SlowMo.pk3 | tr '\n' ' ')
 case "${ORDER:-full}" in
   full)  FILES="$LO/01_brutal22test6.pk3 $LO/02_BD22_VoxelPack.pk3 $LO/03_BD22_VR-Reloaded_2.0.3j.pk3 $LO/04_XMVE_MonsterExpansion1.3.1-BD22.pk3 $LO/05_XMVE_MonsterExpansion_TUD.pk3 $LO/06_XMVE_MonsterExpansion_Doom2.pk3 $LO/07_XMVE_MonstersNoDropGuns-BD22.pk3 ${GB:-/home/claude/scratch/upg/GunBonsai-0.10.6.pk3} $RSQ $SM ${EXTRA:-}";;
   alone) FILES="$SM ${EXTRA:-}";;
-  melee) FILES="$SM $HUB/pk3/RSQ_Melee.pk3 ${EXTRA:-}";;
+  melee) FILES="$SM $HUB/OLD/RSQ_Melee.pk3 ${EXTRA:-}";;
 esac
 [ -n "${NOPROBE:-}" ] || FILES="$FILES $B/smfreq.pk3"
 sed -i -E '/^(rsqsm_|rsm_|rsqml_|rs_score|rsqmb_|smf_)/d' /home/claude/g9/rig/config/qzdoom.ini 2>/dev/null

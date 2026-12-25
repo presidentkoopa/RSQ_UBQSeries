@@ -15,14 +15,14 @@ python3 $C/tools/bigfuncs.py > /tmp/big.txt; grep "testroom\|zscript.txt.*TOO NE
 mkdir -p $B; rm -f $B/*.pk3
 (cd $H && RSQ_OUT=$B python3 tools/build_all.py QuestSaber Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score Companion >/dev/null 2>&1)
 for t in checktest checktest2 checktest3 testroom walker; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
-packs=($B/RSQ_Melee.pk3 $B/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $B/RSQ_SlowMo.pk3 $B/RSQ_Score.pk3 $S/RSQ_Grapple.pk3 $S/RSQ_Grenade.pk3 $S/RSQ_ShieldSaw.pk3
-       $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Wheel.pk3 $B/RSQ_Gadgets.pk3 $S/RSQ_GlowInTheDark.pk3 "$REAL"
+packs=($B/RSQ_Melee.pk3 $B/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $B/RSQ_SlowMo.pk3 $B/RSQ_Score.pk3 $S/RSQ_Grapple.pk3 $S/RSQ_Grenade.pk3 $H/OLD/RSQ_ShieldSaw.pk3
+       $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Wheel.pk3 $B/RSQ_Gadgets.pk3 $H/OLD/RSQ_GlowInTheDark.pk3 "$REAL"
        $B/RSQ_Companion.pk3 $B/checktest.pk3 $B/checktest2.pk3 $B/checktest3.pk3 $B/testroom.pk3)
 for f in "${packs[@]}" $B/walker.pk3 $S/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; done
 # every scene is stamped with the frame it begins at (qz_state), so its frames can be found (sheets.py)
 stamp() { sed 's/rsqco_ck \([1-9][0-9]*\);/rsqco_ck \1; qz_state;/g'; }
 if [ "$mode" = compile ]; then script="wait 70; quit"; secs=240; every=999999
-elif [ "$mode" = last ]; then script=$(grep -v '^//' $C/tools/testroom/console_last.txt | tr '\n' ' ' | stamp); secs=1100; every=${EVERY:-5}; more=$B/walker.pk3; packs=("${packs[@]/$S\/RSQ_GlowInTheDark.pk3/$S/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3}")
+elif [ "$mode" = last ]; then script=$(grep -v '^//' $C/tools/testroom/console_last.txt | tr '\n' ' ' | stamp); secs=1100; every=${EVERY:-5}; more=$B/walker.pk3; packs=("${packs[@]/$H\/OLD\/RSQ_GlowInTheDark.pk3/$S/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3}")
 elif [ "$mode" = all ]; then script=$(cat $C/tools/testroom/console_new.txt $C/tools/testroom/console.txt | grep -v '^//' | tr '\n' ' ' | stamp); secs=1700; every=${EVERY:-5}; more=$B/walker.pk3
 elif [ "$mode" = rest ]; then script=$(grep -v '^//' $C/tools/testroom/console_rest.txt | tr '\n' ' ' | stamp); secs=700; every=${EVERY:-5}; more=$B/walker.pk3
 elif [ "$mode" = final ]; then script=$(grep -v '^//' $C/tools/testroom/console_final.txt | tr '\n' ' ' | stamp); secs=700; every=${EVERY:-5}; more=$B/walker.pk3

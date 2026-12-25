@@ -181,12 +181,12 @@
 <a name="glow-in-the-dark"></a>
 <p align="center"><a href="lab/fx_lab/experimental/gitd_experimental/README.md"><img src="design/readme_art/mods/glowinthedark_title.gif" alt="Glow In The Dark" width="704"></a></p>
 
-<p align="center">Darker maps, glowing walls, neon edges. The glow answers bosses, slow motion and kill chains.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3"><b>Download</b></a> &middot; <a href="lab/fx_lab/experimental/gitd_experimental/README.md">Full page</a><br>On PC VR, try the <a href="lab/fx_lab/experimental/gitd_field/README.md"><b>experimental build</b></a>: rockets, gunfire, lightning and lava light the room.</p>
+<p align="center">Darker maps, glowing walls, neon edges. Rockets, gunfire, lightning and lava light the room, and the glow answers bosses, slow motion and kill chains.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3"><b>Download</b></a> (PC VR) &middot; <a href="lab/fx_lab/experimental/gitd_field/README.md">Full page</a></p>
 
 <a name="texturelights"></a>
 <p align="center"><a href="TextureLights/README.md"><img src="design/readme_art/mods/texturelights_title.gif" alt="Texture Lights" width="660"></a></p>
 
-<p align="center">Every lamp drawn on a wall lights the room. Shoot it and it goes out.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TextureLights.pk3"><b>Download</b></a> &middot; <a href="TextureLights/README.md">Full page</a></p>
+<p align="center">Every lamp drawn on a wall lights the room. Shoot it and it goes out. <i>Inside Glow In The Dark now: nothing more to download.</i><br><a href="TextureLights/README.md">Full page</a></p>
 
 <a name="environment"></a>
 <p align="center"><a href="Environment/README.md"><img src="design/readme_art/mods/environment_title.gif" alt="Environment" width="522"></a></p>
@@ -216,7 +216,7 @@
 <a name="retired"></a>
 <h3 align="center">No longer in use</h3>
 
-<p align="center">Tactical Rig, Melee and ShieldSaw are part of Avatar now.</p>
+<p align="center">Tactical Rig, Melee and ShieldSaw are part of Avatar now. The old files are in <a href="https://github.com/presidentkoopa/RSQ_UBQSeries/tree/main/OLD"><code>OLD/</code></a>.</p>
 
 <div align="center">
 <table>
