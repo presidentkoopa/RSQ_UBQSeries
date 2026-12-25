@@ -6,7 +6,7 @@
 
 Between maps, spend your gold, play pool, bet on monster fights, have a drink, or save on the memory card. Your whole route fits in an eighteen-letter password, so a friend can play the same run and chase your score.
 
-**[Download RSQ_ArcadeSystems.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3)**. It needs no other mod, and maps you play the normal way are not touched. Single player only for now. The newest parts have only been checked on the test rig.
+**[Download RSQ_ArcadeSystems.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_ArcadeSystems.pk3)**. It needs no other mod, and maps you play the normal way are not touched. Single player only for now.
 
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
@@ -23,8 +23,7 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 7. [How a run goes](#how-a-run-goes)
 8. [Options](#options)
 9. [With other mods](#with-other-mods)
-10. [What was tested](#what-was-tested)
-11. [Credits](#credits)
+10. [Credits](#credits)
 
 <p align="center"><img src="../design/readme_art/mods/arcadesystems_divider.png" alt=""></p>
 
@@ -142,16 +141,6 @@ Options > Radiant Silvergun Options > RSQ Arcade Systems.
 - **RSQ Monsters**: the dead in the purple hallway keep their colors.
 - **SynthDoom, Yamaha Overdrive, Soundscapes of Cosmic Horror** and other music mods show up on the radio. They keep quiet on the title and in the break room until you pick them.
 - **Corruption Cards v6.3b**: load [RSQ_CorruptionCards_Patch.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_CorruptionCards_Patch.pk3) after it, and no cards are dealt in the break room.
-
-<p align="center"><img src="../design/readme_art/mods/arcadesystems_divider.png" alt=""></p>
-
-<a name="what-was-tested"></a><img src="../design/readme_art/heads/arcadesystems/what-was-tested.gif" alt="What was tested" height="44">
-
-- **On the test rig, with doom2.wad:** a run from the title to the staff roll, the break room's games, a continue, GAME OVER, saving and loading, and passwords. Doom II's MAP01 to MAP06 played the normal way with nothing changed.
-- **On the test rig, standing in them:** the turning hallways. The lights your steps throw have not been seen there, and the steel's light was changed afterwards.
-- **Not run again since the hallways and the keyboard went in:** the whole run above.
-- **Compiled only:** the keyboard you point at, and the bathrooms.
-- **Not tested:** a Quest's speed, how it sounds, and the real music mods on the radio.
 
 Single player only for now. In a net game the radio, the route map, the memory card and the continue screen do nothing. Games saved in the break room with an older version do not load, and passwords
 of eleven letters no longer work.

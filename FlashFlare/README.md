@@ -217,7 +217,7 @@ Options > RSQ FnF > Flashlight Mount: Hand (as before: on the clip, taken by the
 flashlight's model sits up and to the left of the head, the beam goes where you look, and two quick presses of the off
 hand's grip switch it on and off (no guard against an accident, by the owner's choice). Its battery meter, a light bulb and a bar in the Boss
 meter's style, is drawn by this mod (`zscript/rsqff/meter.zs`) straight after the Boss meter's bar; only while
-the light is on (owner 2026-12-21); Flashlight Meter: Off / Helmet Only / On. Not checked in a headset, a mirror, netplay or with saves.
+the light is on (owner 2026-12-21); Flashlight Meter: Off / Helmet Only / On.
 
 <p align="center"><img src="../design/readme_art/mods/flashflare_divider.png" alt=""></p>
 
@@ -228,7 +228,6 @@ Rig, its flare holster) holds a flare gun: grip there with the off hand to take 
 off hand's trigger fires one of your flares, lit, out of the barrel. The flight is the Quick Grenade's (45 units a tic,
 gravity 0.7). The fired flare is the road flare itself: it burns what it hits, lies and burns for Burn Time. The mesh is
 a forged break-open signal pistol (2026-12-24). With RSQ Avatar's body worn, its own hand holds the flare gun and the flashlight. `zscript/rsqff/gun.zs`.
-Not checked in a headset, with the Tactical Rig, in netplay or over a save.
 
 <p align="center"><img src="../design/readme_art/mods/flashflare_divider.png" alt=""></p>
 

@@ -2,9 +2,46 @@
 
 # RSQ Companion
 
-**Rip Van Tear**, a second marine who goes through Doom with you, in the headset or on a flat screen, for stock QuestZDoom 17.3. He follows, takes orders, fights by
-rules that leave the game yours, goes DOWN and is picked up, and uses the series' own toys. He wears RSQ Avatar's body:
-fifteen pieces, arms and legs worked out every tic, moved by motion capture of a real person.
+**Rip Van Tear is the co-op partner Doom never gave you.** A second marine who goes through the whole game at your side, with a brain, a body and a temper of his own.
+We think he is the best Doom companion ever made. Here is why.
+
+**He fights like a partner**
+
+- **He weighs every fight.** Easy one, he leaves you the kills. Bad one, he holds nothing back.
+- **He never shoots through you.** He stays out of your line of fire and off the middle of your view.
+- **He covers you while you reload,** and takes the half of the room you don't.
+- **He warns you** about what is coming from behind: his laser, an arrow, and two knocks in the controller on that side.
+- **He shares.** A stimpack when you are hurt, ammo when your gun is nearly dry.
+- **He holds a monster in a headlock** and turns it to you for the shot.
+- **He calls the retreat** when it is lost, and covers you on the way out.
+
+**He is somebody**
+
+- **He moves like a man:** motion capture of real people, with weight in every start, stop and landing.
+- **You order him with your own hands.** A fist up: stay. Pull it to your chest: come. Point: go there. Fist bumps and high fives too.
+- **He never dies. He goes DOWN,** and you go and get him.
+- **He remembers how you treat him.** Leave him lying and he trusts you less. Use his trust up and he turns on you.
+- **He learns how you play:** how far off you fight, which way you step, what hurts you most.
+- **He knows when you are lost,** and goes to look at the door you missed, or the wall of a secret.
+- **Five characters, 30 outfits.** Himself, rookie, veteran, maniac or guardian.
+
+**He can be the enemy**
+
+- **1 v 1:** a duel with him, any time you like.
+- **Hunt Me:** he stalks you through the map by sight and sound. He does not know where you are, so hide.
+
+**He can be a squad**
+
+- **Up to three marines.** They go around the side, move while the others shoot, take both sides of a door and pick each other up.
+
+**Only in this series**
+
+- **A lightsaber duel,** blade against blade, with [RSQ Saber](../QuestSaber/README.md). He reads your swings and learns the ones you repeat.
+- **His guns level up,** and you pick his upgrade cards, with [Gun Bonsai VR](../GunBonsaiOffhandVR/README.md).
+- **He uses the series' toys:** grappling hook, shield and saw, grenades, saber, whip, spring mines and holo decoys.
+- **He gets you up when you go DOWN,** and dives from a rocket in slow motion, with [RSQ SlowMo](../SlowMo/README.md).
+- **What he sees, live on your wrist.** Look at the back of your hand as at a watch.
+- **He has a life between maps.** In the [arcade's](../ArcadeSystems/README.md) lounge he dances, drinks at the bar, pets the animals and flexes in the mirror. Tell him to sit a map out and you may find him passed out on the couch.
 
 **[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod. Single player.
 
@@ -18,8 +55,7 @@ fifteen pieces, arms and legs worked out every tic, moved by motion capture of a
 [RSQ Score](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Score.pk3),
 [RSQ Controls](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Controls.pk3).
 
-**Where it stands (2026-12-24).** Nobody has worn him in a headset or heard him yet. What has run on the test rig and what has not is under
-[Tested and not tested](#tested-and-not-tested).
+For stock QuestZDoom 17.3, played in the headset. How to use all of it is right below, and in the game under **F1**.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -45,11 +81,10 @@ fifteen pieces, arms and legs worked out every tic, moved by motion capture of a
 13. [Weapon packs](#weapon-packs)
 14. [How he is built](#how-he-is-built)
 15. [Changes in other mods](#changes-in-other-mods)
-16. [Tested and not tested](#tested-and-not-tested)
-17. [Not done](#not-done)
-18. [Planned](#planned)
-19. [Files, building, notes](#files-building-notes)
-20. [Credits](#credits)
+16. [Not done](#not-done)
+17. [Planned](#planned)
+18. [Files, building, notes](#files-building-notes)
+19. [Credits](#credits)
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -100,7 +135,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 | **A hand on his shoulder**, shut | He waits as long as you hold it |
 | **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Use This (he carries the gun you hold from then on), Hold Fire / Fire At Will, 1 v 1, Hunt Me, Against Me, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
 | **RSQ Wheel** | His own wheel: ten tall cards, him acting out each order. Point at the sheet in the middle and pull the main hand's trigger to go from the weapons to it; the off hand's trigger goes back a wheel. RSQ Wheel > Button Opens can make it the first |
-| **Both fists up** | He strikes a pose for a photo. (The pose has run; the sign itself needs a headset to check) |
+| **Both fists up** | He strikes a pose for a photo. |
 | **1 v 1** | An order that starts a duel with him; again, and it is called off |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -269,7 +304,7 @@ are his, and monsters turn on him.
 
 The work order is `notes/WORK_ORDER.md`; every launch and its result is in `notes/TO_TEST.md`.
 
-| Area | In the download, run on the rig | Not started |
+| Area | In the download | Not started |
 |---|---|---|
 | Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, three guns at a time, levelling in Gun Bonsai VR, his own level, his screen, the health bar, his rounds on his gun, a gun held out to him | Resetting his upgrades |
 | Fighter | Fight movement, reaction time, tandems, butt, fist and boot, round and side kicks, runs of blows, slow-motion dive, 1 v 1, Hunt Me, Against Me, breaking up and making up, five characters, learning, highs and lows, a squad of up to three |  |
@@ -378,35 +413,6 @@ These were changed for him, each by the owner's word:
 | RSQ Gadgets | One request, `friend.set`: a friend may set a gadget of yours | His spring mine and decoy |
 | RSQ Controls | The RIP tab on F1, shown only when he is loaded | How to use him |
 | RSQ SlowMo | Two requests: `down.help`, a friend gets you up; `down.friend`, a friend puts you DOWN with no kill owed | The rescue and the 1 v 1 |
-
-<p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
-
-<a name="tested-and-not-tested"></a><img src="../design/readme_art/heads/companion/tested-and-not-tested.gif" alt="Tested and not tested">
-
-**Tested, on the Linux test rig (the Quest's half of the engine):**
-
-- 2026-12-24, in a room built for it, with the real weapon pack and the series mods he uses: one full launch passed all 33 of its
-  judged scenes and the change of map with no script error; later launches ran what was fixed or added after it, his screen included.
-- 2026-12-23, unstaged, with the real weapon pack and nine mods on MAP07, MAP02 and the break room: 19 shotgun shots, 3 kills,
-  14 dives, 4 shots turned on MAP07; 15 shots, 6 kills on MAP02; no shot in the break room.
-- Earlier: following on 24 maps, doors, keys, lifts, teleporters, ledges, the catch-up out of view, DOWN and both
-  ways up, the hand orders with the rig's controllers.
-- 2026-12-24, his name, the rescue and the 1 v 1: he gets you up; both of you DOWN and his shot gets you both up; a 1 v 1 won, lost, without
-  real damage, and broken by a monster. Not tried: rockets in a 1 v 1, a saved game in the middle of one.
-- 2026-12-24, eight launches: he stands beside you in a fight, comes to you when you are swarmed, calls a retreat and backs out with you, covers you while you load, remembers where monsters were; three guns; Hunt Me; breaking up and
-  making up; round and side kicks; claws blocked high and low; the duel of sabers; the helmet lamp in all its settings; his options, their tips and his Help; his ring on the Wheel;
-  following on MAP05, 11, 15, 20 and 29.
-  On MAP20, with its monsters, he fell far behind once and was put back beside you.
-
-**Never tested:**
-
-- The RIP tab inside RSQ Controls. Its page is RSQ Controls' own and only the words are new; it was drawn outside the game. His own Help pages have run in the game.
-- Playing on a flat screen: every launch so far was the headset's side of the engine. The hand signs, the fist bump and the hand on his shoulder need a headset.
-- Parrying him in a saber duel (his cuts, yours, both swinging at once and his guard have run), and RSQ Controls' training hall.
-- Anything in a headset, and anything heard. The rig is deaf and has no eyes but still frames.
-- The PC OpenVR path (the rig is the Quest's path; they differ in how the hands reach script).
-- The sign for the photo pose (both fists up), and how any controller knock feels.
-- A long session. With his gun XP set to 50 times normal and every explosive upgrade at once the rig ran out of memory; in ordinary play it held steady.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 

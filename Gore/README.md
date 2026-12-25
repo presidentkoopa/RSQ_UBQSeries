@@ -301,7 +301,7 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
 - Spray And Mist, Screen Blood, Ceiling Drips and the particle shares are your screen only; everything else is the same
   for every player.
 - Quest tuning and the frame-time guard (phase 6) are not finished: Platform: Quest picks smaller budgets and the guard
-  is on there, but neither has been tuned in a Quest headset.
+  is on there.
 - How it was built, the phases and the tools: [docs/BUILD_AND_TOOLS.md](docs/BUILD_AND_TOOLS.md); the full design:
   [design/GORE_SYSTEM_DESIGN.md](../design/GORE_SYSTEM_DESIGN.md).
 

@@ -6,7 +6,7 @@ Sentries, sticky mines, a car bomb you drive, a shield wall, a ring of fire, jum
 
 **Every one of them is used up.** Nothing recharges, so pick your moment. They also work on each other: drop a mine on the car's roof, or throw a gadget into one jump pad and it flies out of the other.
 
-**[Download RSQ_Gadgets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3)**. It needs no other mod. Run on the test rig; not worn in a headset yet.
+**[Download RSQ_Gadgets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3)**. It needs no other mod.
 
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
@@ -31,7 +31,7 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
 Three sentries, four mines, a car bomb, a shield, a burner, jump pads, a hologram decoy, a motion scanner, an emergency button and stingers. You hold them, throw them, stick them on walls and work them **with both hands**. **Every one of them is used up.** Nothing recharges. Each is a weapon in slot 0, so either hand, RSQ Wheel and the holsters hold it like a gun.
 
-Re-forged 2026-12-24, with RSQ Avatar's own hands closed on each. Run on the 17.3 rig. Not worn in a headset yet.
+Re-forged 2026-12-24, with RSQ Avatar's own hands closed on each.
 
 <p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
 

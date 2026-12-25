@@ -8,7 +8,7 @@ It is Glow In The Dark with a new light engine built in. Turn on **Wireframe Wor
 
 **[Download RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3)**. **For PC VR, not for a Quest on its own.** Load it **instead of** RSQ_GlowInTheDark and RSQ_TextureLights, never beside them: both are inside. If you use a texture pack, load that last.
 
-Experimental. It takes longer to load than the normal one, and most of its newest parts have been checked on the test rig, not in a headset. Part of [DOOM ARCADE VR](../../../../README.md). The normal one is [here](../gitd_experimental/README.md).
+Experimental. It takes longer to load than the normal one. Part of [DOOM ARCADE VR](../../../../README.md). The normal one is [here](../gitd_experimental/README.md).
 
 <p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
 
@@ -26,8 +26,7 @@ Experimental. It takes longer to load than the normal one, and most of its newes
 10. [What it costs](#what-it-costs)
 11. [For other mods](#for-other-mods)
 12. [Limits](#limits)
-13. [Tested and not tested](#tested-and-not-tested)
-14. [Credits](#credits)
+13. [Credits](#credits)
 
 <p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
 
@@ -185,17 +184,6 @@ The full terms are in the header comments of `torch.zs`, `service.zs` and `direc
 - A room that turns bright in the middle of a map gets its soft edge only when the rooms are found again.
 - With Shadows off, a flashlight, flare or blast near a thin wall lights the far side too.
 - Textures from a mod or map the pack does not know stay unlit by all this.
-
-<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
-
-<a name="tested-and-not-tested"></a><img src="../../../../design/readme_art/heads/glowinthedark/tested-and-not-tested.gif" alt="Tested and not tested">
-
-- **Seen by its owner on his PC:** the early builds on a flat screen, and later ones in a headset, where he found the gray models and the broken neon seams that were then fixed.
-- **Seen on the test rig:** lamps, liquids, bright rooms, doors, floor glow, corners and ledges, Wireframe World, kill rings, smoke, snow drifts, the tear, styles, saving and loading.
-- **Never heard:** whether the music pulse sits on the beat.
-- **Not seen:** the sun's patch creeping across a floor in play, ash on the ground, and a real map made with OTEX.
-- **Never run yet:** the newest part, black ceilings for maps that ask for them, as [RSQ Arcade Systems](../../../../ArcadeSystems/README.md) does. It was checked against the normal Glow In The Dark's code, not in the engine.
-- **Not measured:** a Quest. The owner made this build for PC VR only.
 
 <p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
 

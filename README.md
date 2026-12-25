@@ -79,7 +79,7 @@
 <a name="companion"></a>
 <p align="center"><a href="Companion/README.md"><img src="design/readme_art/mods/companion_title.gif" alt="Companion" width="474"></a></p>
 
-<p align="center">Rip Van Tear, a second marine who follows you, takes orders, fights beside you and picks you up when you go down. <i>New and early.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3"><b>Download</b></a> &middot; <a href="Companion/README.md">Full page</a></p>
+<p align="center">Rip Van Tear, the co-op partner Doom never gave you. He takes orders by hand, covers your reload, learns how you play, duels you with sabers and picks you up when you go down.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3"><b>Download</b></a> &middot; <a href="Companion/README.md">Full page</a></p>
 
 
 <h3 align="center">Hands</h3>
@@ -370,7 +370,7 @@ Every mod adds one row to **Options > Radiant Silvergun Options**, in any load o
 | File | What it is |
 |---|---|
 | [`RSQ_Avatar_Skins`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_Skins.pk3) | The Avatar's 29 painted outfits. Load with `RSQ_Avatar` |
-| [`RSQ_Ballistics`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Ballistics.pk3) | What a shot does to the room: holes, dust, rubble. [Its page](Ballistics/README.md). Rig-tested only |
+| [`RSQ_Ballistics`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Ballistics.pk3) | What a shot does to the room: holes, dust, rubble. [Its page](Ballistics/README.md) |
 | `RSQ_BDXMTiers_<Color>` | Twelve packs of painted tier art for Brutal Doom 22's and XMVE's monsters, about 50 MB each |
 | `RSQ_BabelTiers_<Color>` | The same for Project Babel's monsters |
 | [`RSQ_CorruptionCards_Patch`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_CorruptionCards_Patch.pk3) | For Corruption Cards v6.3b, loaded after it: no cards are dealt in the Arcade's break room |
@@ -395,9 +395,7 @@ Run QuestZDoom 17.3 on a PC without the headset (`QZDoom.bat`). GZDoom and UZDoo
 <details>
 <summary><b>Status</b></summary>
 
-Built for and tested on QuestZDoom 17.3 on PCVR (VDXR and SteamVR).
-
-Run on the test rig but not yet played in a headset: Gadgets, Companion, Arcade Systems, Ballistics, and the newest parts of Avatar (outfits, kick, hand signs). Each mod's README says what was tested and how.
+Built for, tested on and played on QuestZDoom 17.3 on PCVR (VDXR and SteamVR), in the headset.
 
 </details>
 

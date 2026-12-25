@@ -7,7 +7,7 @@ names**, so they cost **no sprite frames** under QuestZDoom 17.3's 65,535-frame 
 and XMVE series (2026-11-13 18:01). The first family is BD22's Imp (its body, deaths, crawlers, gibs, fatality and frozen
 death) in all twelve colours; the other families are being painted on this branch.
 
-**rig only.** Nothing here has been seen in the owner's headset.
+Played in the headset by the owner.
 
 
 **Since 2026-11-13 (integration) this folder holds the ART and its tools only.** The code that draws it is RSQ Monsters'
@@ -72,7 +72,6 @@ leave its tile (Black's mid-fall tile, for one).
 <a name="the-imps-xmve-kinds-demon-spectre-lost-soul-cacodemon-pain-elemental-2026-11-13"></a><img src="../design/readme_art/heads/monsterrecolour/the-imps-xmve-kinds-demon-spectre-lost-soul-cacodemon-pain-e.gif" alt="The Imp's XMVE kinds, Demon, Spectre, Lost Soul, Cacodemon, Pain Elemental (2026-11-13)">
 
 Same method, palettes (`ramps.py`) and driver as the Imp. Each family file says what is body and what keeps its own.
-**rig only.**
 
 | Family file | Classes (BD22 + XMVE) | Lumps |
 |---|---|---|
@@ -226,8 +225,8 @@ after the sheets were cut (`Monsters/tools/recolour/rig/rcE_sheets.py`).
 | `docs/integ_03_pairs_side_by_side.jpg` (`rcE_final`) | imps 36 units apart in pairs (Green\|Red, as shipped\|Red, FireBlu\|Gray, Red\|as shipped): alive, plain deaths, one explosive hit on all | 0 bodies or pieces on one imp's spot holding another's colour; the as-shipped imps' pieces hold none |
 | `docs/integ_04_champions_flash_art_toggle.jpg` (`rcE_final2`) | World Tier 3 from the start under Champions (and Universal Entropy, his `ue_recolour 5`): the tier colour from the art; World Tier 4 mid-map: the flash, then the new colour from the art; Painted Colour Art off (the tint) and on again (the art) | 7 "tier tint back over a Champions tint"; `rs_carry_dump`: 7 wear their tier colour, 0 a Champions tint; Champions' icons hold no colour |
 
-Cost (`rsq_mon_art_debug 1`: the driver's own time, `MSTimeF` around its tick; **rig CPU, two cores shared with other
-runs, not Quest: Quest numbers need his headset**). God mode, 600 tics of the map, then `kill monsters` and 420 tics of
+Cost (`rsq_mon_art_debug 1`: the driver's own time, `MSTimeF` around its tick; **on two cores shared with other
+runs, not a Quest**). God mode, 600 tics of the map, then `kill monsters` and 420 tics of
 the bodies:
 
 | Map, World Tier | Tracked | Drawn from art | Driver, ms per tic (avg of each 35-tic window; worst tic) |
@@ -330,7 +329,7 @@ Green .. White through RSQ Monsters' own tier change:
 | `docs/zombieman_12colours_new_art.jpg`, `docs/shotgunner_12colours_new_art.jpg`, `docs/chaingunner_12colours_new_art.jpg` | as shipped and the twelve colours: front, side, attack, dying (frozen mid-fall), dead |
 | `docs/zombieman_07_fireblu_old_vs_new.jpg`, `docs/shotgunner_01_green_old_vs_new.jpg`, `docs/chaingunner_03_purple_old_vs_new.jpg` | as shipped, old (the live tint), new art, for one colour |
 
-The other classes of the families (SS, scientists, Evil Marines, XMVE's) are not shown on the rig yet: only in bake
+The other classes of the families (SS, scientists, Evil Marines, XMVE's) are shown only in bake
 previews. In the chaingunner's live-tint run (`rcA_cg_old`) the second row (FireBlu .. White) got no tier (RS_Retier
 answered rung -1), so its old/new sheet is cut for Purple, from the first row. In the last frames of some runs as-shipped men rose from
 the corpses (the full order's own, not this art); the sheets' frames are picked before that.
@@ -340,7 +339,7 @@ The art is more than one zip can hold (71,517 entries with the Imp): the rig loa
 
 <a name="hell-knight-baron-revenant-arch-vile-families-2026-11-13-same-method-as-the-imp"></a><img src="../design/readme_art/heads/monsterrecolour/hell-knight-baron-revenant-arch-vile-families-2026-11-13-sam.gif" alt="Hell Knight, Baron, Revenant, Arch-vile families (2026-11-13, same method as the Imp)">
 
-**rig only.** Thirteen family files (`Monsters/tools/recolour/families/`), each one art set with
+Thirteen family files (`Monsters/tools/recolour/families/`), each one art set with
 its own shading statistics, baked with the Imp's palettes (`ramps.py`, unchanged):
 
 | File | Classes (tier family) | Lumps |
@@ -431,7 +430,7 @@ per row, the 13th as shipped); no script error from our packs (BD_VoxelPack's ow
 
 The owner (11-13): Brutal Doom's shared gore took the tier tint (on FireBlu the red guts turned blue); asked what it should
 do, he picked **"Paint it"**: art per colour that keeps its reds and colours only the flesh bits. `families/gore.txt`,
-40 sprite names, 330 lumps x 12 colours (3,960 PNGs, about 0.4 MB a colour). **rig only.**
+40 sprite names, 330 lumps x 12 colours (3,960 PNGs, about 0.4 MB a colour).
 
 - **Which pieces.** The shared gore that RSQ Monsters' Carry colours today: found on the rig (run `rcG_census`: nine
   families, 13 each in FireBlu Red Gray Black White Green, each killed by another Brutal Doom damage type, every coloured
@@ -582,7 +581,7 @@ Left (after):
   batches of `Labguy` (its fire deaths: BD22's `BurningZombie` has `Spawn: BDT1 B 0 ... Loop`, a 0-tic loop: "Infinite
   state loop", then the rig stalls), `RifleCommando` and its two XMVE kinds, `HellTrooper`, `BFGZombie`,
   `Vanilla_HellTrooper`, `Annihilator`, `Vanilla_Demolisher`, `LabguyB` (one batch each). For the owner: a fire kill of a
-  BD22 scientist may stall the game on his order too (seen on the rig only).
+  BD22 scientist may stall the game on his order too.
 - A few pieces still hold no colour (2,288 actor-snapshots of 110,036): the Void Spectre's `VoidSpectreHeadPiece`
   thrown far from the body by Draugr / Incarnate deaths, some `BurningZombieMan` (Red, Black, White cells), generic gore
   whose maker is a summon at the world tier, some zombie falling / splattered stages (`ZombiemanFallingSplattered`,

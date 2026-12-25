@@ -6,8 +6,6 @@ Cactus' Colourful Hell 1.04) adds new boss bodies. They are ported here as ZScri
 ported). Code: `zscript/monsters/plus/` (header: `RS_PlusEX.zs`). Tools: `tools/plus_ex/` (the DECORATE -> ZScript
 converter, the hand edits, the rig probes).
 
-**Everything below is rig only.**
-
 ## The bodies
 
 | Our class | CHP class | Tag (as CHP names it) | Health | Tier | How it comes |

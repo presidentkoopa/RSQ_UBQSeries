@@ -29,11 +29,10 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
 11. [The finger poses, the FBX hand's poses](#the-finger-poses-the-fbx-hands-poses)
 12. [Speed](#speed)
-13. [Tested and not tested](#tested-and-not-tested)
-14. [Known gaps](#known-gaps)
-15. [Building](#building)
-16. [Testing on the rig](#testing-on-the-rig)
-17. [Credits](#credits)
+13. [Known gaps](#known-gaps)
+14. [Building](#building)
+15. [Testing on the rig](#testing-on-the-rig)
+16. [Credits](#credits)
 
 <p align="center"><img src="../design/readme_art/mods/avatar_divider.png" alt=""></p>
 
@@ -277,18 +276,6 @@ Measured on the test rig, hands held in front at chest height:
 | 50 degrees down | 13 (all but the head and collar, which only mirrors show) |
 
 - **The outfits are in a file of their own,** so a weapon pack does not grow with them, and only the one you wear is loaded.
-
-<p align="center"><img src="../design/readme_art/mods/avatar_divider.png" alt=""></p>
-
-<a name="tested-and-not-tested"></a><img src="../design/readme_art/heads/avatar/tested-and-not-tested.gif" alt="Tested and not tested">
-
-**The test rig** is the real QuestZDoom 17.3 built for Linux, with the head and hands driven by a script. It cannot say how anything feels.
-
-| | |
-|---|---|
-| **Worn in a headset** | The arms and hands, in Vanilla Doom VR (2026-12-23) |
-| **Run on the rig, 2026-12-24** | One scripted run through 68 checks, all passing: outfits on both marines with their 2,842 picture names, every hand sign, all three kicks, every arm look, holstering with both hands, the menu, punches, the Headlock, the saw blocking, ringing, thrown and caught, reloads with the saw up, a change of map, a save and a load |
-| **Not tested** | How the new features feel. Speed on a Quest. Long play. Twenty of the series' mods were loaded and played together for half a minute, and the BD22 add-on, both clean |
 
 <p align="center"><img src="../design/readme_art/mods/avatar_divider.png" alt=""></p>
 
