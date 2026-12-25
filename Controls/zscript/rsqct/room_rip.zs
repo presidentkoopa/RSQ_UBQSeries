@@ -271,7 +271,7 @@ extend class RSQCT_Classes
 		switch (s)
 		{
 		case 241: rpN = RpCount("shoulder"); break;
-		case 243: RpMake("DoomImp", far, null, 160); break;
+		case 243: RpMake("DoomImp", far, null, 40); break;
 		case 245: rpN = RpCount("pose"); break;
 		case 250: rpN = RpCount("given"); break;
 		case 251: rpN = RpCount("taken"); break;

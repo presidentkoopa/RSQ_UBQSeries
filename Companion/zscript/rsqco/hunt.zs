@@ -104,7 +104,7 @@ extend class RSQCO_Marine
 			double dx = hand.tx[i + 1] - hand.tx[i], dy = hand.ty[i + 1] - hand.ty[i];
 			double stride = sqrt(dx * dx + dy * dy);
 			back += min(stride, 64.0);                              // (a teleporter's leap is not walking)
-			if (back > HU_FAR) break;
+			if (back > (HallHis() ? HU_NEAR * 1.6 : HU_FAR)) break;      // (in his room of the hall: a room or two back, not the whole wing)
 			if (back < HU_LEAST || (i & 3) != 0 || hand.tk[i] == RSQCO_Handler.CR_AIR) continue;
 			Vector3 c = (hand.tx[i], hand.ty[i], hand.tz[i]);
 			if ((c.xy - leader.pos.xy).Length() < HU_LEAST * 0.6) continue;

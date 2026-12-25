@@ -235,6 +235,8 @@ class RSQCO_Body play
 	const HL_SQUAT = 4.0;       // half-lives, tics
 	const HL_LEAN = 3.5;
 	const HL_SEAM = 3.5;
+	const CLIP_HOLD = 5;
+	int clipTic;
 	const HL_TURN = 3.5;        // his chest's turn. (Holden fitted 0.60 s, 21 tics, to a filmed man planting and turning 180: a man with a target cannot wait that long)
 	const LEAN_PER = 9.0;       // degrees he tips for each map unit a tic a tic of speeding up
 	double lastVz; bool wasDown; double foot0, foot1;
@@ -624,6 +626,10 @@ class RSQCO_Body play
 				moWant = going + (moWay == 3 ? 180.0 : (moWay == 1 ? -90.0 : (moWay == 2 ? 90.0 : 0.0)));
 			}
 			if (c < 0) c = 0;
+			// A MOVE HOLDS FOR CLIP_HOLD TICS (2026-12-24, seen on the rig: his speed went to and fro over 0.3 and the move changed every tic. Each change below carries his speed over, so they
+			// added up: his body was 8,800 units off in half a second, his shots left from there, and he was not to be seen). A move of the whole body still comes at once
+			if (!shotOn && c != moClip && moHas && level.maptime < clipTic + CLIP_HOLD && moClip >= 0 && moClip < mv.len.Size() && mv.loops[moClip] != 0) c = moClip;
+			if (c != moClip) clipTic = level.maptime;
 			if (mv.loops[c] == 0) { }                                // a one-off: DoMove set its tic
 			else if (mv.loops[c] != 0 && mv.dist[c] > 0.5)
 			{
@@ -650,9 +656,9 @@ class RSQCO_Body play
 				{
 					// a new move (Holden's inertialize_transition: the misfit is what was shown less the new move, in place and in
 					// speed): carry over how far the pose he is in stands from it, and how fast the two are parting
-					double going = mo[k] - moWas[k];
-					off[k] = mo[k] + going - mv.cur[k];
-					offV[k] = going - (mv.cur[k] - moDst[k]);
+					double going = clamp(mo[k] - moWas[k], -0.3, 0.3);
+					off[k] = clamp(mo[k] + going - mv.cur[k], -2.0, 2.0);      // (nothing in a pose is over 1 or so: a part of a leg's length, or of a line of length 1)
+					offV[k] = clamp(going - (mv.cur[k] - moDst[k]), -0.3, 0.3);
 				}
 				moWas[k] = mo[k];
 				[off[k], offV[k]] = RSQCO_Spring.Toward(off[k], offV[k], 0, HL_SEAM);

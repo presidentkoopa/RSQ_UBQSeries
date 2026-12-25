@@ -97,7 +97,7 @@ extend class RSQCO_Marine
 		if (Gun().shot == RSQCO_Gun.S_MELEE) return false;
 		if (foe.pos.z > foe.floorz + 8.0 || abs(foe.pos.z - pos.z) > HKK_STEP) return false;
 		double gap = Distance2D(foe);
-		if (gap < HKK_NEAR || gap > HKK_FAR || foe.Distance2D(leader) > HKK_YOU) return false;
+		if (gap < HKK_NEAR || gap > HKK_FAR || (lsCue == "" && foe.Distance2D(leader) > HKK_YOU)) return false;      // (a lesson is shown wherever you stand: lessons.zs)
 		if (InYourFire(foe.pos.xy) || InYourFire((pos.xy + foe.pos.xy) * 0.5)) return false;
 		if (HkkGuarded(foe) || HookWanted()) return false;
 		return CheckSight(foe);
