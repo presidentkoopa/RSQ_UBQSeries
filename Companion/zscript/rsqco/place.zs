@@ -762,7 +762,7 @@ extend class RSQCO_Marine
 	bool StandMove(double gap, bool sees)
 	{
 		wsGoes = false; wsRays = 0;
-		if (!BrainOn() || duelOn || against || staying || isDown || heDown || hunting || InHall() || !OnFloor() || hand == null || level.MapName.Left(5) ~== "RSQAR"
+		if (!BrainOn() || duelOn || against || staying || isDown || heDown || hunting || (InHall() && !HallTactics()) || !OnFloor() || hand == null || level.MapName.Left(5) ~== "RSQAR"
 			|| (CurSector != null && CurSector.floordata != null))             // (on a lift: it is taken as it was)
 		{
 			WsForget();

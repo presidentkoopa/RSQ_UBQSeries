@@ -178,7 +178,7 @@ extend class RSQCT_Classes
 		if (sv) { sv.GetInt("cue", ""); sv.GetInt("stage"); }
 		RpSet("duel.off"); RpSet("calm");
 		RpSet("mate.up"); RpSet("squad", 0);
-		if (k == R_SQUAD) ArTo(0);
+		if (k == R_SQUAD) { PaStop(); ArTo(0); }
 		RpClear();
 		if (rpGun && !rpGun.bDestroyed && !Inventory(rpGun).owner) rpGun.Destroy();
 		rpGun = null;
@@ -201,7 +201,7 @@ extend class RSQCT_Classes
 		}
 	}
 	// (the damage has to land for his lessons: 1 v 1's guard, and the hurt one. RipSafe keeps you alive)
-	bool RipBare(int k) { return !open[k] && !dark[k] && (k == R_VERSUS || k == R_BACKUP || (k == R_SQUAD && rpStep == 316)); }
+	bool RipBare(int k) { return (k == R_SQUAD && paState == PA_FIGHT) || !open[k] && !dark[k] && (k == R_VERSUS || k == R_BACKUP || (k == R_SQUAD && rpStep == 316)); }
 
 	void RipWing(PlayerPawn mo)
 	{
@@ -218,8 +218,12 @@ extend class RSQCT_Classes
 		if (k == R_WHO) { RpButtons(mo); if (rpDark && level.maptime - rpDarkAt > 420) RpLights(false); }
 		int n = 0;
 		while (n < NSTEP[k] && (stepsDone[k] & (1 << n))) n++;
-		if (n >= NSTEP[k] && k == R_SQUAD) ArTo(0);
-		if (n >= NSTEP[k]) { if (level.maptime - rpAt > 50) OpenRoom(k); return; }
+		if (n >= NSTEP[k])
+		{
+			if (level.maptime - rpAt > 50) OpenRoom(k);
+			if (k == R_SQUAD) { if (open[k]) PaTick(mo); else ArTo(0); }      // (the lesson is over: the floor is yours, arena.zs)
+			return;
+		}
 		int s = k * 10 + n;
 		if (s != rpStep)
 		{
@@ -244,7 +248,7 @@ extend class RSQCT_Classes
 	// a monster of these rooms does not walk and does not fight; what throws it about still can
 	void RpTie(Actor a, Actor him, PlayerPawn mo)
 	{
-		if (rpStep == 316) return;                                    // (but for SQUAD TACTICS' last step: that is a fight)
+		if (rpStep == 316 || paState == PA_FIGHT) return;                                    // (but for SQUAD TACTICS' last step: that is a fight)
 		if (a.pos.z <= a.floorz + 1 && a.vel.Length() < 0.5) a.freezetics = max(a.freezetics, 3);
 	}
 	// he does one move: he walks to the middle, a monster comes, he does it. rpPart 0 walking, 1 asked, 2 a rest before he tries again. True once it has worked, or he has tried enough
@@ -364,7 +368,7 @@ extend class RSQCT_Classes
 			arShape = n; arSince = level.maptime; arMoving = true;
 			for (int i = 0; i < arSec.Size(); i++)
 			{
-				arWant[i] = n > 0 ? ArHigh(SHAPES[n - 1].ByteAt(i)) : 0;
+				arWant[i] = n >= 100 ? arPlan[i] : n > 0 ? ArHigh(SHAPES[n - 1].ByteAt(i)) : 0;      // (100 and over: a floor drawn by arena.zs)
 				arAt[i] = level.maptime + int((((i % AR_W) - 9, (i / AR_W) - 7)).Length() * 3.0);
 			}
 			let m = Spot(100 * R_SQUAD + 3);

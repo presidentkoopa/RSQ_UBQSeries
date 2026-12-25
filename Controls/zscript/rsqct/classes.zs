@@ -725,6 +725,7 @@ class RSQCT_Classes : EventHandler
 		if (open[cur] && level.maptime % 12 == 0) { int nx = NextRoom(cur); Flare(TAG_DOOR + cur, nx >= 0 ? TCOL[nx] : 0xFFFFFF); }
 		// a door that is up counts, however it was opened (THE DOOR is lifted by hand; HANDS' switch is the map's own line)
 		if (!open[cur] && DoorUp(TAG_DOOR + cur)) { open[cur] = true; for (int b = 0; b < NSTEP[cur]; b++) stepsDone[cur] |= 1 << b; BoardShow(cur); Done(cur); Log(String.Format("room %d %s: its door is up", cur, NAMES[cur])); }
+		if (cur == R_SQUAD && open[cur] && !dark[cur]) { RipWing(mo); return; }      // (its floor goes on after the lesson: arena.zs)
 		if (open[cur] || dark[cur]) return;
 		SkipTick(mo);
 		if (open[cur]) return;
