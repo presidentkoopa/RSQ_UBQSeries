@@ -153,7 +153,7 @@
 <a name="gun-bonsai-vr"></a>
 <p align="center"><a href="GunBonsaiOffhandVR/README.md"><img src="design/readme_art/mods/gunbonsaioffhandvr_title.gif" alt="Gun Bonsai VR" width="561"></a></p>
 
-<p align="center">Guns level up as you use them, one in each hand. <i>Needs <a href="https://github.com/ToxicFrog/doom-mods">Gun Bonsai</a> 0.10.6.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3"><b>Download</b></a> &middot; <a href="GunBonsaiOffhandVR/README.md">Full page</a></p>
+<p align="center">Guns level up as you use them, one in each hand. <i><a href="https://github.com/ToxicFrog/doom-mods">Gun Bonsai</a> is already inside.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3"><b>Download</b></a> &middot; <a href="GunBonsaiOffhandVR/README.md">Full page</a></p>
 
 <a name="visual-rewards"></a>
 <p align="center"><a href="VisualRewards/README.md"><img src="design/readme_art/mods/visualrewards_title.gif" alt="Visual Rewards" width="588"></a></p>
@@ -252,13 +252,12 @@ Everything below is reference. You do not need it to play.
 ```
 your maps
 Vanilla_Doom_VR_0.99.3
-Gun Bonsai 0.10.6            only for RSQ_GunBonsaiVR
 RSQ mods, in any order
 RSQ_BDXMTiers_<Color>        after RSQ_Monsters
 RSQ_FXLab_Hits               last
 ```
 
-**Needs another file:** only `RSQ_GunBonsaiVR`, which replaces some of Gun Bonsai 0.10.6's files by path. Every other pk3 loads alone.
+**Needs another file:** none. Every pk3 loads alone.
 
 **Never load together:**
 
@@ -266,6 +265,7 @@ RSQ_FXLab_Hits               last
 |---|---|---|
 | Vanilla Doom Guns 0.99.3 | `RSQ_Avatar`, `RSQ_TacticalRig` | Both are inside it |
 | `RSQ_Avatar` | `RSQ_TacticalRig`, `RSQ_Melee`, `RSQ_ShieldSaw` | All three are inside it |
+| `RSQ_GunBonsaiVR` | Any Gun Bonsai pk3 | It is built in, and a second copy stops the game |
 | `RSQ_GlowInTheDark` | `darkdoomz.pk3` | DarkDoomZ is built in |
 | `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL` | `RSQ_GlowInTheDark`, `RSQ_TextureLights` | Both are inside it |
 

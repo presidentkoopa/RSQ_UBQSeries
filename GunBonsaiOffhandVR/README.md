@@ -6,7 +6,7 @@ Your guns get better the more you use them. In Gun Bonsai each gun earns XP for 
 
 This makes it work with a gun in each hand. Each has its own level, its own bar and its own upgrades, and only the gun that did the damage gets paid.
 
-**[Download RSQ_GunBonsaiVR.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3)**. **It needs [Gun Bonsai](https://github.com/ToxicFrog/doom-mods) 0.10.6.** Load Gun Bonsai first, then this.
+**[Download RSQ_GunBonsaiVR.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3)**. [Gun Bonsai](https://github.com/ToxicFrog/doom-mods) 0.10.6 is **already inside**. Do not load a Gun Bonsai pk3 beside it: the game stops.
 
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
