@@ -45,8 +45,8 @@ class RSQAS_SeatService : Service
 		if (!r || !r.up) return null;
 		for (int i = 0; i < r.toys.Size(); i++)
 		{
-			if (nm ~== "hockey" && r.toys[i] is "RSQAS_HockeyToy") return r.toys[i];
-			if (nm ~== "pool" && r.toys[i] is "RSQAS_PoolToy") return r.toys[i];
+			if (nm ~== "hockey") { let g = RSQAS_HockeyToy(r.toys[i]); if (g) return g; }
+			else if (nm ~== "pool") { let g = RSQAS_PoolToy(r.toys[i]); if (g) return g; }
 		}
 		return null;
 	}

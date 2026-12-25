@@ -107,6 +107,7 @@ class RSQCP_Play : EventHandler
 		if (k == 1) { Clear(); walkOn = RSQCO_Floor.Begin(p); way.Clear(); wayAt = 0; Set("rsqco_n_cutoff", 100); Set("rsqco_n_hunthead", 3); }
 		if (walkOn != null && !walkOn.done) { for (int i = 0; i < 4; i++) walkOn.Feel(p); keep = k; return; }
 		if (step == 0) { Stroll(p, 60); if (k - keep > 700) { Calm(m); m.HuntAsk(false); step = 1; keep = k; Console.Printf("NEXT 1 tic %d: %d squares of floor, %d crumbs, hunting %d", k, walkOn.todo.Size(), h.tx.Size(), m.hunting); } return; }
+		if (!m.duelOn && k % 70 == 0 && k - keep < 1300) { Calm(m); m.HuntAsk(false); }             // (it had ended: another)
 		if (k - keep < 1500) { m.rvGauge = min(m.rvGauge, 50.0); if (k & 1) Stroll(p, 20); }          // (you go on, at half that)
 		if (k % 105 == 0) Console.Printf("NEXT 1 tic %d: state %d, cut-off step %d, %d begun, %d there, %d no way, %.0f from you", k, m.rvState, m.cuStep, m.nCut, m.nCutThere, m.nCutNone, m.Distance2D(p));
 		if (m.cuStep >= 3) FilmHim(m, 120.0, 150.0, 90.0);
@@ -234,7 +235,7 @@ class RSQCP_Play : EventHandler
 	{
 		let r = RSQAS_Toys(EventHandler.Find("RSQAS_Toys"));
 		RSQAS_BenchToy b = null;
-		if (r) for (int i = 0; i < r.toys.Size(); i++) if (r.toys[i] is "RSQAS_BenchToy") b = RSQAS_BenchToy(r.toys[i]);
+		if (r) for (int i = 0; i < r.toys.Size(); i++) { let g = RSQAS_BenchToy(r.toys[i]); if (g) b = g; }
 		if (b == null) { if (k == 20) Told(false, "no bench"); return; }
 		if (k == 1) { Put(p, RSQAS_BenchToy.BNX, RSQAS_BenchToy.BNY + 60, 270); m.LgOver("the test"); m.lgNext = level.maptime + 100000; }
 		if (k > 1) Film((RSQAS_BenchToy.BNX, RSQAS_BenchToy.BNY + 70, 62), (RSQAS_BenchToy.BNX, RSQAS_BenchToy.BNY, 46));
