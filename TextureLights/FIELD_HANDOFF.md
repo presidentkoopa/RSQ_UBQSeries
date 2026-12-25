@@ -1308,3 +1308,8 @@ the same pixel; `DIFF=1` compares every pixel. Six million pixels on four maps: 
 
 **Shadows** are off, marked experimental and not recommended in the menu (the owner's decision); no Global Style turns them on. A saved
 "on" is switched off once (`core.zs`, cfgver 19), with a line in the console.
+
+## The pack's README (2026-12-24)
+
+`RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3` carries `lab/fx_lab/experimental/gitd_field/README.md` as its README.md. `merge_packs.py` and
+`refresh_pack.py` leave README files alone, so after a build from the base pack put this one in: `cd lab/fx_lab/experimental/gitd_field && zip -X <pack> README.md`.

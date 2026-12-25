@@ -175,7 +175,7 @@
 <a name="glow-in-the-dark"></a>
 <p align="center"><a href="lab/fx_lab/experimental/gitd_experimental/README.md"><img src="design/readme_art/mods/glowinthedark_title.gif" alt="Glow In The Dark" width="704"></a></p>
 
-<p align="center">Darker maps, glowing walls, neon edges. The glow answers bosses, slow motion and kill chains.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3"><b>Download</b></a> &middot; <a href="lab/fx_lab/experimental/gitd_experimental/README.md">Full page</a></p>
+<p align="center">Darker maps, glowing walls, neon edges. The glow answers bosses, slow motion and kill chains.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3"><b>Download</b></a> &middot; <a href="lab/fx_lab/experimental/gitd_experimental/README.md">Full page</a><br>On PC VR, try the <a href="lab/fx_lab/experimental/gitd_field/README.md"><b>experimental build</b></a>: rockets, gunfire, lightning and lava light the room.</p>
 
 <a name="texturelights"></a>
 <p align="center"><a href="TextureLights/README.md"><img src="design/readme_art/mods/texturelights_title.gif" alt="Texture Lights" width="660"></a></p>
@@ -261,6 +261,7 @@ RSQ_FXLab_Hits               last
 | Vanilla Doom Guns 0.99.3 | `RSQ_Avatar`, `RSQ_TacticalRig` | Both are inside it |
 | `RSQ_Avatar` | `RSQ_TacticalRig`, `RSQ_Melee`, `RSQ_ShieldSaw` | All three are inside it |
 | `RSQ_GlowInTheDark` | `darkdoomz.pk3` | DarkDoomZ is built in |
+| `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL` | `RSQ_GlowInTheDark`, `RSQ_TextureLights` | Both are inside it |
 
 The Avatar inside Vanilla Doom Guns 0.99.3 is from before Melee and ShieldSaw were built in. To have them with 0.99.3, load the old `RSQ_Melee` and `RSQ_ShieldSaw` beside it.
 
@@ -367,7 +368,9 @@ Every mod adds one row to **Options > Radiant Silvergun Options**, in any load o
 | `RSQ_BDXMTiers_<Color>` | Twelve packs of painted tier art for Brutal Doom 22's and XMVE's monsters, about 50 MB each |
 | `RSQ_BabelTiers_<Color>` | The same for Project Babel's monsters |
 | [`RSQ_CorruptionCards_Patch`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_CorruptionCards_Patch.pk3) | For Corruption Cards v6.3b, loaded after it: no cards are dealt in the Arcade's break room |
-| `*_EXPERIMENTAL`, `*_Test_*`, `*_For_Sets` | Development builds. Not for playing |
+| [`RSQ_GlowInTheDark_FIELD_EXPERIMENTAL`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3) | Glow In The Dark with its own light engine, for PC VR. [Its page](lab/fx_lab/experimental/gitd_field/README.md) |
+| `RSQ_TierLights_BDXM_FIELD_EXPERIMENTAL`, `RSQ_TierLights_Babel_FIELD_EXPERIMENTAL` | Add-ons for it: the painted tier monsters take the light |
+| Every other `*_EXPERIMENTAL`, `*_Test_*`, `*_For_Sets` | Development builds. Not for playing |
 
 </details>
 

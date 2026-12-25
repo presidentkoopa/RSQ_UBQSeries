@@ -8,6 +8,8 @@ The glow plays along with you. It answers a boss, slow motion, a kill chain and 
 
 **[Download RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3)**. It needs no other mod. Leave out DarkDoomZ: it is already inside.
 
+**On PC VR?** Try the [experimental build](../gitd_field/README.md), where rockets, gunfire, lightning and lava really light the room.
+
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../../../../README.md).
 
 <p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
