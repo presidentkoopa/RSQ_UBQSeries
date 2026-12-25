@@ -1,4 +1,4 @@
-// RSQ Companion: THE SQUAD BRAIN. NOT COMPILED, NOT RUN.
+// RSQ Companion: THE SQUAD BRAIN. Run once, 2026-12-25 (notes/TO_TEST.md); what was mended after it is not run.
 //
 // THE OWNER, 2026-12-24 19:56: "Can they coordinate? ... who is to say theh own the market on kickass doom engine combat"; 23:51, to the six below: "Yep!!!"
 // Switch: Squad Tactics (rsqco_tactics, on; Thinks For Himself must be on too). Off, nothing here does anything. Rip alone does 1, 3, 4 and 6 with YOU as the other man.
@@ -15,11 +15,11 @@
 //   6 YOU GO ROUND     you leave to one side in a fight: they stay on the front and draw the monsters on themselves.
 //
 // WHERE IT IS FROM (notes/SELACO_SQUADS.md, notes/PARTNER_REPORT_2.md A2). That a way somebody else has taken costs the next man more: Selaco. Halves in a retreat, farthest back
-// first, one never flanked away from your own flank: Days Gone. No line of either is here. EVERY NUMBER HERE IS THIS LANE'S, none tried.
+// first, one never flanked away from your own flank: Days Gone. No line of either is here. EVERY NUMBER HERE IS THIS LANE'S.
 //
 // HOW HE FINDS A WAY. Doom's maps have none for him, so the floor about you is felt out (RSQCO_Field), 24 units a square, 960 each way, FD_ASK squares a tic, once
 // there is a fight, a door or a man down, by an unseen thing of his size. A way is then the cheapest over it: near a monster costs, in front of you costs, another man's way costs.
-// WHAT IT COSTS is counted in milliseconds and said in the log every ten seconds ("SQUAD cost"). NOT KNOWN YET.
+// WHAT IT COSTS is counted in milliseconds and said in the log every ten seconds ("SQUAD cost"): 0.05 ms a tic in a fight of 14, 1.6 at the most, on the rig's machine.
 
 // ---- what feels the floor: his size, seen by nobody, in nobody's way
 class RSQCO_Feeler : Actor
@@ -257,6 +257,7 @@ class RSQCO_Squad play
 	int fightTic;
 	Vector2 moved; int movedTic;    // where you were a second ago
 	double lately;                  // how far you have come since
+	Vector2 wasAt; double pace;     // how far you went this tic. NOT your speed: the engine takes that from you every tic (player.zs, vr_momentum), and steps in your own room are none
 
 	// ---- who has asked for a way
 	int job, jobSide, jobAt;        // 0 none; 1 searching; 2 weighing; 3 looking
@@ -349,6 +350,8 @@ class RSQCO_Squad play
 	{
 		int now = level.maptime;
 		if (now >= movedTic + 35) { lately = (you.pos.xy - moved).Length(); moved = you.pos.xy; movedTic = now; }
+		pace = (you.pos.xy - wasAt).Length(); wasAt = you.pos.xy;
+		if (pace > 64.0) pace = 0;                              // (put somewhere else)
 		if (now % 3 != 0) return;
 		foes.Clear();
 		Vector2 sum = (0, 0);
@@ -573,13 +576,13 @@ class RSQCO_Squad play
 		if (mover == null)
 		{
 			// another has been waiting, and is farther back: he goes first
-			if (waiting != null && waiting != m && now < waitTic + 27 && Fighting() && waiting.Distance2D(m.leader) > m.Distance2D(m.leader) + 16.0) { nHeldBack++; return false; }
+			if (waiting != null && waiting != m && now < waitTic + 27 && Fighting() && waiting.Distance2D(m.leader) > m.Distance2D(m.leader) + 16.0) return false;
 			mover = m; moverTic = now; nStep++;
 			if (waiting == m) waiting = null;
 			return true;
 		}
+		if (waiting == null || now > waitTic + 27) nHeldBack++;
 		if (waiting == null || now > waitTic + 27 || waiting == m) { waiting = m; waitTic = now; }
-		nHeldBack++;
 		return false;
 	}
 	bool Moving(RSQCO_Marine but)
@@ -690,7 +693,7 @@ class RSQCO_Squad play
 			}
 			return;
 		}
-		doorStill = calm && you.vel.xy.Length() < 1.5 ? doorStill + 1 : 0;
+		doorStill = calm && pace < 1.0 ? doorStill + 1 : 0;
 		if (doorStill < 14 || (doorStill - 14) % 12 != 0 || now < doorTic + 70) return;
 		if (!DoorAhead(r, you)) return;
 		doorTic = now; doorSaid = false; doorYou = you.pos.xy;
@@ -730,6 +733,9 @@ class RSQCO_Squad play
 			m.SqTake(RSQCO_Marine.SQ_DOOR, null, p, Yaw(doorP - doorN * 48.0 - p));
 			return true;
 		}
+		// no room beside it (a corridor's end): at your shoulder
+		Vector2 b = you.pos.xy + doorN * 40.0 + q * 30.0;
+		if (m.WsRoom(b) && m.WsWay(you.pos.xy, you.floorz, b) && m.WsWay(m.pos.xy, m.pos.z, b) && m.WsFits(b)) { m.SqTake(RSQCO_Marine.SQ_DOOR, null, b, Yaw(doorP - b)); return true; }
 		return false;
 	}
 	// a shut door you look at, or an opening before you, with room this side of it
@@ -845,7 +851,7 @@ class RSQCO_Squad play
 			if (now > holdTic + 560) { HoldOver("long enough"); return; }
 			return;
 		}
-		quiet = you.vel.xy.Length() < 2.0 ? quiet + 1 : 0;
+		quiet = pace < 1.5 ? quiet + 1 : 0;
 		if (quiet > 18 || !Fighting() || (you.pos.xy - anchor).Length() > 420.0) { anchor = you.pos.xy; return; }
 		if (nFoes == 0 || r.sgRet != 0 || r.youDown || r.BnBand() >= 3 || r.BnCover() || away < 128.0 || away > 850.0) return;
 		Vector2 ax = mid - anchor, d = you.pos.xy - anchor;
@@ -1031,6 +1037,8 @@ extend class RSQCO_Marine
 	}
 	// (place.zs WsChoose)
 	bool SqMayStep(double far) { let p = SqPlan(); return p == null || p.MayStep(self, far); }
+	// (place.zs WsWalk) ...and on his way there, when you have changed yours and all of them have to: by turns, those who wait shoot. Not when you need him now
+	bool SqMayGo(double far) { return wsCovered || wsUnseen > 9 || bnBehind > 0.5 || BnBand() >= 3 || SqMayStep(far); }
 	// (place.zs) a door: Rip takes the side you do not turn to, marine 1 the same side and deeper, marine 2 the near corner of yours
 	void SqThrough(Vector2 p, double yaw)
 	{
@@ -1046,7 +1054,7 @@ extend class RSQCO_Marine
 		let g = Gun();
 		if (g == null || g.mag <= 0 || roundsOf != g || level.maptime < loadUntil || rounds <= 0) return 1.0;
 		double left = double(rounds) / max(g.mag + fitMore, 1);
-		if (foe == null && level.maptime > lastFoeTic + 70) return left < 0.99 ? left : 1.0;      // (it is calm)
+		if (foe == null && level.maptime > lastFoeTic + 70) return left < 0.75 ? left : 1.0;      // (it is calm)
 		if (left > 0.5 || (foe != null && Distance2D(foe) < 200.0) || BnCover()) return 1.0;
 		// in a fight only while somebody else is shooting: another of them, or you
 		let p = SqPlan();

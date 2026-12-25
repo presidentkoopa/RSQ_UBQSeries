@@ -1,4 +1,23 @@
-# OWED: THE SQUAD BRAIN, ONE LAUNCH, WAITS FOR HIS WORD (written 2026-12-25)
+# THE SQUAD BRAIN: squad1, 2026-12-25 02:37 (his "Verify our boi."). TWELVE OF FIFTEEN PASS, NO SCRIPT ERROR IN squad.zs
+
+One start before it stopped at a type slip in the test's own script, no map reached; then one launch, whole, all ten scenes.
+| Pass | |
+|---|---|
+| Rip alone goes round | 89 degrees round in 99 tics, no shot on the way, back beside you |
+| Three | one each side, one with you; 1 of 6 monsters turned on him |
+| Retreat | three legs run past you |
+| Loading | never two at once (414 tics of one); a sidearm was never needed |
+| The big one | two or more on the baron 590 of 590 tics |
+| An opening | its two sides and one behind; all three in after you. MAP02's first opening too |
+| A man DOWN | up after 226 tics with 50 health, the third over him |
+| 14 monsters loose | 0.046 ms a tic, 1.59 at the most (the rig's machine) |
+FAILED, MENDED, THE MENDING NOT RUN:
+- 3, one at a time: two at once for 114 tics. A man already on his way when you change your place was never asked. Now asked in WsWalk too.
+- 8, you go round: never seen. It read your speed, which the engine clears every tic (player.zs, vr_momentum off) and steps in your own room never have. Now how far you went.
+- 9, a real shut door: the test put him in the slime 40 under it, and three of its "doors" were lines that open one elsewhere. The test is mended; at a corridor's end he now stands at your shoulder.
+OWED: `T=testsquad tools/testnext/next.sh squad2 short`: 3, 8, 9 and the fight of 14 again, some 80 seconds of game. WAITS FOR HIS WORD.
+
+# WHAT squad1 WAS TO SHOW
 
 `T=testsquad tools/testnext/next.sh squad1` on branch `companion-squad`. About 5,700 tics, some three minutes of game. Never RSQ Controls, never Corruption Cards.
 | Scene | What must be so |

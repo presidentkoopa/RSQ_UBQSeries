@@ -577,6 +577,7 @@ extend class RSQCO_Marine
 		double left = d.Length();
 		if (wsThere && left > 56.0) wsThere = false;                            // (pushed off it)
 		if (wsThere || (!wsBent && left < 14.0)) { wsThere = true; return WsRoam(); }
+		if (!SqMayGo(left)) return WsGo((0, 0), 0);                             // another of them is on his way: he shoots till that one is there (squad.zs)
 		wsRunning = left > (wsRunning ? 40.0 : 96.0);
 		WsFlip();
 		Vector2 u = d / max(left, 0.1);

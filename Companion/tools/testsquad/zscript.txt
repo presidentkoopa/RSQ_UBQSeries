@@ -175,7 +175,7 @@ class RSQCQ_Squad : EventHandler
 		Array<RSQCO_Marine> men;
 		Men(men);
 		int go = 0;
-		for (int i = 0; i < men.Size(); i++) if (men[i].wsHas && !men[i].wsThere && (men[i].wsSpot - men[i].pos.xy).Length() > 64.0) go++;
+		for (int i = 0; i < men.Size(); i++) if (men[i].wsHas && !men[i].wsThere && men[i].vel.xy.Length() > 3.0 && (men[i].wsSpot - men[i].pos.xy).Length() > 64.0) go++;
 		if (go == 1) cntA++; else if (go > 1) cntB++;
 		Film((0, -900, 380), (0, -420, 0));
 		if (k == 615) { Told(s.nStep > was + 2 && cntB * 4 < cntA, String.Format("one moving for %d tics, two at once for %d; steps %d, held back %d", cntA, cntB, s.nStep - was, s.nHeldBack)); Clear(); }
@@ -198,7 +198,7 @@ class RSQCQ_Squad : EventHandler
 		{
 			// back the way you came, stopping now and then
 			int n = m.sgLong.Size();
-			if (n > 1 && (k / 35) % 3 != 2) { keep2 = min(keep2 + 7.0, m.SgWhole()); Vector3 q = m.SgPlace(keep2); Put(p, q.x, q.y, p.AngleTo(made.Size() > 0 && made[0] ? made[0] : p)); }
+			if (n > 1 && (k / 35) % 3 != 2) { keep2 = min(keep2 + 7.0, m.SgWhole()); Vector3 q = m.SgPlace(keep2); Put(p, q.x, q.y, made.Size() > 0 && made[0] != null ? p.AngleTo(made[0]) : p.angle); }
 		}
 		Film(p.pos + (260, -40, 200), p.pos + (0, 0, 20));
 		if (k == 690) { Told(stage == 1 && s.nLeg - was >= 2, String.Format("the retreat was called %d; %d times one ran past you", stage, s.nLeg - was)); p.health = 100; p.player.health = 100; m.SgLeave(0, "the test"); Clear(); }
@@ -289,12 +289,16 @@ class RSQCQ_Squad : EventHandler
 	// ---- a real shut door, Rip alone
 	bool Before(RSQCO_Marine m, PlayerPawn p)
 	{
-		for (; tries < m.mmLine.Size(); tries++)
+		while (tries < m.mmLine.Size())
 		{
-			if (m.mmSecret[tries] != 0) continue;
-			Line l = level.Lines[m.mmLine[tries]];
+			int was2 = tries++;
+			if (m.mmSecret[was2] != 0) continue;
+			Line l = level.Lines[m.mmLine[was2]];
 			double len = l.delta.Length();
-			if (len < 1.0 || RSQCO_Lines.Lock(l) > 0) continue;
+			if (len < 1.0 || RSQCO_Lines.Lock(l) > 0 || l.backsector == null) continue;
+			// (a door that is shut, not a line that opens one somewhere else)
+			Vector2 mp = l.v1.p + l.delta * 0.5;
+			if (l.backsector.ceilingplane.ZatPoint(mp) - l.backsector.floorplane.ZatPoint(mp) > 8.0) continue;
 			Vector2 n = (l.delta.y, -l.delta.x) / len;
 			Vector2 q = l.v1.p + l.delta * 0.5 + n * 88.0;
 			if (!level.IsPointInLevel((q, RSQCO_Marine.FloorAt(q) + 1.0))) continue;
@@ -303,9 +307,18 @@ class RSQCQ_Squad : EventHandler
 			if (!p.TestMobjLocation()) { p.SetOrigin(old, false); continue; }
 			p.angle = atan2(-n.y, -n.x);
 			p.vel = (0, 0, 0);
-			m.PlaceNear(p.pos, p.angle);
-			tries++;
-			return true;
+			// (beside you, where he could have walked)
+			for (int i = 0; i < 12; i++)
+			{
+				double a = p.angle + 180.0 + ((i & 1) ? -1 : 1) * ((i + 1) / 2) * 30.0;
+				Vector2 b = p.pos.xy + (cos(a), sin(a)) * 56.0;
+				if (!m.WsWay(p.pos.xy, p.floorz, b) || !m.WsRoom(b)) continue;
+				Put(m, b.x, b.y, p.angle);
+				if (m.body) m.body.snap = true;
+				Console.Printf("NEXT 9 he is put at %.0f %.0f", b.x, b.y);
+				return true;
+			}
+			continue;
 		}
 		return false;
 	}

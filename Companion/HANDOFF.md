@@ -33,10 +33,10 @@ Sitting a map out and the couch (`couch.zs`), his life in the lounge (`lounge.zs
 a director (`director.zs`), a squad of up to three (`mates.zs`: the same class with `mate` 1 or 2), his headlock, high five, salute, a gun held out, his rounds on his gun, a door not opened (`mapmind.zs`).
 The test for it: `tools/testnext/next.sh <name> [short]`; it has a camera of its own (the rig cannot turn the player's head from script).
 
-## The squad brain, on branch `companion-squad`, NOT COMPILED, NOT RUN (his "Yep!!!", 12-24 23:51)
+## The squad brain, on branch `companion-squad` (his "Yep!!!", 12-24 23:51). RUN ONCE: 12 of 15 pass, three mended and the mending NOT RUN
 `squad.zs` (its head says what it does and why): going round, fire and move, one loads at a time, one big target, doors, a man down, holding while YOU go round. Rip alone does what he can of it with you.
 Hooks marked "squad.zs" in marine, brain, place, signals, tune, handler, help. Menu: Squad Tactics, Seconds Between Flanks (Test and Debug). Selaco's way: `notes/SELACO_SQUADS.md`.
-The check is written: `T=testsquad tools/testnext/next.sh squad1`, ten scenes, one launch. IT WAITS FOR HIS WORD. Then main.
+Results: `notes/TO_TEST.md`. Owed: `T=testsquad tools/testnext/next.sh squad2 short`, one launch. IT WAITS FOR HIS WORD. Then main.
 
 ## Not done, and why
 - WAITS FOR HIS YES, each needs another mod changed: FX Lab when he levels; a respec, Beam and the five melee upgrades (Gun Bonsai VR); the Break Room's games and gun bench (Arcade Systems); F1's new rows (Controls).
