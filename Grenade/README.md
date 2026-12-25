@@ -2,10 +2,32 @@
 
 # RSQ Grenade
 
-A hand grenade you hold, arm and throw with your own hands: pull the ring with the other hand or with your teeth, squeeze, swing and let go. It comes in nine types, can be cooked in the hand, and can be shot out of the air. The same mod gives Doom's barrels a lit blink and new explosions, and draws every grenade and barrel blast.
+A grenade you work with your own hands. Pull the ring with your other hand or with your teeth, swing, and let go. Hold on to it and it cooks. Change your mind and the pin goes back in.
 
-<a name="how-to-play"></a>
-## How to play
+There are nine types, from frag and fire to freeze, smoke and one that makes monsters fight each other. You can shoot a grenade out of the air, and Doom's barrels get new explosions too.
+
+**[Download RSQ_Grenade.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grenade.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/grenade_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/grenade/contents.gif" alt="Contents" height="44">
+
+1. [How to play](#how-to-play)
+2. [Keys](#keys)
+3. [Options](#options)
+4. [Works with](#works-with)
+5. [Limits](#limits)
+6. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/grenade_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/grenade_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/grenade/how-to-play.gif" alt="How to play" height="44">
 
 "Grenade hand" is the hand that holds the grenade; "other hand" is the one that does not. "Primary fire" is a hand's trigger; "secondary fire" is that hand's alt fire. Distances between hands are real centimetres.
 
@@ -58,7 +80,9 @@ A hand grenade you hold, arm and throw with your own hands: pull the ring with t
 | Start a new game | You are given no grenade and none are scattered. A grenade you already carry still works in the hand | Grenades: Off (default On) |
 | Shoot a barrel | Doom's own barrel death, unchanged | Barrels: Off (default On) |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/grenade_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/grenade/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 Options > Customize Controls > RSQ Grenade
@@ -68,7 +92,9 @@ Options > Customize Controls > RSQ Grenade
 | Quick Grenade | Axis8Plus | `rsqgn_quickthrow` |
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/grenade_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/grenade/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Grenade
@@ -168,7 +194,9 @@ Options > Radiant Silvergun Options > RSQ Grenade
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/grenade_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/grenade/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -186,7 +214,9 @@ Options > Radiant Silvergun Options > RSQ Grenade
 | Brutal Doom | The grenade is added to slot 9 behind Brutal Doom's own five. Our barrels replace its barrels too (Replace BD Barrels, default On). Its rocket and grenade launcher shots go off with this mod's blast art (BD Launchers, default On). Your own Incendiary fire burns you (Your Fire Burns You: Auto) |
 | Any mod with explosions | Ceiling Fit: All Mods (default) keeps other mods' explosion art under the ceiling, found by words in the class name (explo, boom, blast, nuke, mushroom, fireball, flame, flare, smoke, burst, kaboom) |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/grenade_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/grenade/limits.gif" alt="Limits" height="44">
 
 - Out of VR no hand is read: the pin cannot be pulled and the grenade in the hand cannot be thrown. Quick Grenade still works.
 - Buttons read: primary and secondary fire on the grenade hand, primary fire on the other hand, the Quick Grenade key and, with BD22 VR Reloaded loaded, +user1. No grip, Use button or stick is read.
@@ -204,7 +234,9 @@ Options > Radiant Silvergun Options > RSQ Grenade
 - At most 8 explosion lights at once. Past the Effects Cap (default 600) a blast shows only its first tic.
 - There is one key, Quick Grenade.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/grenade_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/grenade/credits.gif" alt="Credits" height="44">
 
 The full list, with every file and licence, is in **CREDITS.txt**.
 
@@ -218,5 +250,4 @@ The full list, with every file and licence, is in **CREDITS.txt**.
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 - End of Starchild: the barrel death's timing, as a reference only (none of its art, sound or code).
 
----
 Written from the code at commit 0252337bd, 2026-11-27.

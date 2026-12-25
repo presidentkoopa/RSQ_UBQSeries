@@ -2,10 +2,39 @@
 
 # RSQ Saber
 
+A lightsaber for each hand. It cuts what you really swing it through, and the faster you swing, the harder it cuts. Hold the blade in the way and it stops shots, bolts and claws. Meet a shot with a swing and it goes back harder.
+
+Hold the trigger to mark up to five monsters, then swing and let go: the saber flies to each of them and comes home to your hand. The Force comes with it, to push, pull, grip and jump.
+
+**[Download RSQ_Saber.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Saber.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/questsaber/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/questsaber/overview.gif" alt="Overview" height="44">
+
 A lightsaber for your own hands: it cuts what your real swing passes it through, harder the faster, and a blade held in the way stops shots, bolts and claws. Hold a hand's fire to lock on to monsters and let go on a swing to throw the saber round them and back to your hand. A second saber lives in the off hand, the Force (Push, Pull, Grip, a Force jump) comes with the saber, and a training remote stings you for practice.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/questsaber/how-to-play.gif" alt="How to play" height="44">
 
 "Main hand" and "off hand" are the engine's two weapon hands. "Fire" is a hand's trigger; "alt fire" is that hand's alt fire. Each saber is read from the hand it is in: the main saber from the main hand's buttons, the second saber from the off hand's. Speeds of the blade are map units a tic (34 units are a metre and 35 tics a second, so 8 units a tic is about 8 m/s). Without a VR hand position the blade is not lit and none of the hand rows work.
 
@@ -68,13 +97,17 @@ A lightsaber for your own hands: it cuts what your real swing passes it through,
 | Hold jump with a saber out | An ordinary jump | Force Jump: Off (default On) |
 | Hold any weapon in the main hand with the off hand empty | The bare Force hand comes into the off hand whatever the main hand holds | Force Only With Saber: Off (default On); Dual Sabers: Off, or the second saber put away |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/questsaber/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/questsaber/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Saber
@@ -140,7 +173,9 @@ Options > Radiant Silvergun Options > RSQ Saber
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/questsaber/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -159,7 +194,9 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Wardust's Lightsaber, SWSP_Saber, Xim's Star Wars Doom | Their saber is replaced by this one on the map and in your inventory |
 | Any mod, by name | This mod answers `UBQS_SaberService`: `saber.lit` (hand 0 or 1: 1 lit or thrown, 0 blade off, -1 no saber), `gripped` (a monster), `blocked`, `perfect`, `pulled` (tics since, or -1), `thrown.leg` (0 out, 1 home), for the menu `menu.locked`, and for a duel of sabers (RSQ Companion) `blade.tells`, `blade.meets` and, as numbers, `blade.len`, `blade.x` to `blade.vz`: where a player's blade is and how it moves. It acts on the network events `ubqs_remote`, `ubqs_twist`, `ubqs_dual_in`, `ubqs_dual_out`, `ubqs_blade2`, `ubqs_ignite` and RSQ Accessibility's `rsqa_alt` |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/questsaber/limits.gif" alt="Limits" height="44">
 
 - There are no keys. KEYCONF adds the saber to slot 1 and one alias, `ubqs_remote_toggle`, which is the menu's Training Remote button.
 - Buttons read: each saber hand's fire and alt fire, jump, and Brutal Doom's +user3. No grip key, Use button or stick is read; the engine's two-hand grip flag is.
@@ -181,7 +218,9 @@ Options > Radiant Silvergun Options > RSQ Saber
 - The whole saber drawn as a world model (`ubqs_world_saber`) has no menu row; it is used by itself only for the off hand under a two-hand grip.
 - With the off hand gripping the main hand's weapon (the engine's two-hand grip), the second saber's fire is read only while the main hand holds a saber.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/questsaber_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/questsaber/credits.gif" alt="Credits" height="44">
 
 The full list is in **CREDITS.txt**.
 
@@ -197,5 +236,4 @@ The full list is in **CREDITS.txt**.
   sounds** from a lightsaber sound font library; their authors are not recorded. Force Lightning's crackle is from the
   owner's RS Ballistics sounds. The blade and glow shapes and the generated sounds are this pack's own.
 
----
 Written from the code at commit be048d6e1, 2026-11-27.

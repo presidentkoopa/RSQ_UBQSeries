@@ -2,10 +2,32 @@
 
 # RSQ Wheel
 
-A ring of cards that opens in the air in front of your hand, one card for each weapon slot or weapon you carry. Point a hand at a card and take it, and that gun is in that hand. A data sheet in the middle of the ring tells you about the gun you are pointing at.
+Press one button and your guns open in the air as a ring of cards. Time stops while you choose. Point at a card with either hand, pull that hand's trigger, and the gun is in that hand. A sheet in the middle tells you about the one you are pointing at.
 
-<a name="how-to-play"></a>
-## How to play
+Your items and gadgets have cards too. With RSQ Companion loaded, he gets a wheel of his own for his orders.
+
+**[Download RSQ_Wheel.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Wheel.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/wheel/contents.gif" alt="Contents" height="44">
+
+1. [How to play](#how-to-play)
+2. [Keys](#keys)
+3. [Options](#options)
+4. [Works with](#works-with)
+5. [Limits](#limits)
+6. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/wheel/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -52,7 +74,9 @@ A ring of cards that opens in the air in front of your hand, one card for each w
 | Start a map | The ring opens by itself | Open at Level Start: On (default Off) |
 | Type wr_toggle_any, wr_toggle_main, wr_toggle_off or wr_toggle in the console | The ring opens, or closes if it is up. No key is bound to these | |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/wheel/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 Options > Customize Controls > RSQ Wheel
@@ -67,7 +91,9 @@ Quest, Tab is right grip + right stick click, where RSQoopaControls (RSQ Control
 never takes a key that is already bound, and QuestZDoom's own defaults bind Tab to the automap (`togglemap`), so on a
 stock config the Wheel's Tab comes from the RSQoopaControls layout; otherwise bind it in Customize Controls > RSQ Wheel.
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/wheel/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Wheel
@@ -187,7 +213,9 @@ Options > Radiant Silvergun Options > RSQ Wheel
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/wheel/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -216,7 +244,9 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | RS_Main (its tier colour service) | Cards and the sheet take the weapon's tier colour (Rarity Colours) |
 | DoomRL Arsenal, Doomablo, Pandemonia, Anarchy, Insurrection, Guncaster, MetaDoom, BorderDoom, DOOM Infinite, Combined Arms, Final Doomer, Lithium, the Model Swapper | Nothing: the Wheel has no special support for them (taken out 2026-12-23; it was switched off since 2026-11-09). Their weapons are ordinary weapons to it: a card, the engine's own numbers on the data sheet, and what the Wheel counts itself |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/wheel/limits.gif" alt="Limits" height="44">
 
 - The ring does not open while you are dead, or when it has no card to show.
 - While the ring is up the Wheel sets the engine's total freeze on the player: no walking or firing until it closes. QuestZDoom turns the player for the turn stick before any mod sees it, and its freeze no longer stops turning, so the Wheel hands a stick turn back the tic it lands: a turn of the view that both hands share the same tic is the stick's, and only that is undone; looking round with your head is not.
@@ -233,7 +263,9 @@ Options > Radiant Silvergun Options > RSQ Wheel
 - The ring, the beam and the freeze are built for the one player at this headset; other players' wheel events are ignored.
 - The room effects of the wheel this came from (lit beam, floor mark, fog, sweep, glow wave) are not drawn on QuestZDoom 17.3; their settings do nothing.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/wheel/credits.gif" alt="Credits" height="44">
 
 The full list, with every file and its source, is in **CREDITS.txt**.
 
@@ -251,5 +283,4 @@ The full list, with every file and its source, is in **CREDITS.txt**.
   series' own.
 - **QuestZDoom** (Emawind and Team Beef): the engine, and the off-hand weapon and hand-pose API the ring reads.
 
----
 Written from the code at commit 1a846b85c, 2026-11-27, then brought up to the owner's changes of the same day (Time While Open; Use and the grenade keys; letting go and the stick take nothing; Skip Holstered Guns; reach in, pull and throw back removed).

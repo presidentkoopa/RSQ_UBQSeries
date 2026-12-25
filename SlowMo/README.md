@@ -2,10 +2,40 @@
 
 # RSQ SlowMo
 
+Slow the world down while your hands stay quick. See the bullets coming, step out of their way, and take your shots. Dive in any direction and the whole room slows around you.
+
+When a hit would kill you, you go **DOWN** instead of dying. Kill the monster marked as your target before time runs out and you get back up.
+
+**[Download RSQ_SlowMo.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_SlowMo.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/slowmo/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [For other mods](#for-other-mods)
+7. [Limits](#limits)
+8. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/slowmo/overview.gif" alt="Overview" height="44">
+
 The world slows down while you, your hands and your guns stay at full speed. Cross your wrists in front of your face (or press its key) and it stays on until you cross them again. **Crisis Dive** throws you into a leap with the world at a tenth of its speed, and you hang in the air one and a half times as long to shoot (right grip + left stick click in RSQoopaControls). Light a **time smoke** from RSQ Tactical Rig's chest pocket and you get 15 seconds at a quarter speed that only your death or going DOWN can end. While it is slowed, monsters' bullets become rounds you can see and step out of. The game also slows on its own at big moments, other mods ask for it by name, and Be Quick or Be Dead (Last Stand in the menu, DOWN in the code) turns a monster's killing hit into 1 HP and a few seconds to kill a marked target and get up.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/slowmo/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -47,7 +77,9 @@ The world slows down while you, your hands and your guns stay at full speed. Cro
 | Slow the world with Colour Drain on | Colours fade as the world slows, up to 35% at full depth | Colour Drain: On (default Off) |
 | Type `netevent rsm_state` in the console | Prints the clock: on or off, the speed, how many things are slowed, the meter | |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/slowmo/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 Options > Customize Controls > RSQ SlowMo
@@ -58,7 +90,9 @@ Options > Customize Controls > RSQ SlowMo
 | Crisis Dive | none | `rsqsm_dodge` |
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/slowmo/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ SlowMo
@@ -213,7 +247,9 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/slowmo/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -238,7 +274,9 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Bullet Time X, RS_SlowMo | SlowMo stands down and does nothing while either is loaded, unless Yield to Other Mods is off |
 | Any other mod | A plain `rsm_pulse` it does not recognise is an automatic trigger under the Other Mods row |
 
-## For other mods
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="for-other-mods"></a><img src="../design/readme_art/heads/slowmo/for-other-mods.gif" alt="For other mods" height="44">
 
 Everything is asked by name. Nothing links.
 
@@ -290,7 +328,9 @@ Everything is asked by name. Nothing links.
 
 A mod's own effect that keeps its own clock asks `scale` each tic and slows itself.
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/slowmo/limits.gif" alt="Limits" height="44">
 
 - Neither key has a default bind. Until you bind one, the wrist cross is the only way to start slow motion yourself.
 - No trigger, grip, Use or jump button is read. The code reads the reload buttons (to tell a button reload from a hand reload) and the movement stick (the dive's direction, and to tell a lean from walking).
@@ -310,7 +350,9 @@ A mod's own effect that keeps its own clock asks `scale` each tic and slows itse
 - The DOWN panel, crosshairs, grey world and arrows are drawn only for the player at this screen. The DarkDoomZ change is single player only.
 - The bars and the DOWN panel are not drawn over a menu or the automap.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/slowmo_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/slowmo/credits.gif" alt="Credits" height="44">
 
 The full list, with every file and licence, is in **CREDITS.txt**.
 
@@ -325,5 +367,4 @@ The full list, with every file and licence, is in **CREDITS.txt**.
 - **Xortts' Bullet Time X:** nothing taken; SlowMo only recognises it so the two never compound.
 - **QuestZDoom** (Emawind and Team Beef): the engine and its hand-pose API.
 
----
 Written from the code at commit 1a846b85c, 2026-11-27.

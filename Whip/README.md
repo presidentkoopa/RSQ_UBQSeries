@@ -2,10 +2,39 @@
 
 # RSQ Whip
 
+A holy chain whip with a morning star on the end. Hold the trigger and the chain runs out; it hangs and swings like a real one. Snap it and the tip cracks, hitting whatever is there. Bring the crack down on the floor and the shockwave throws monsters into the air.
+
+Circle your wrist and the chain becomes a shield that knocks shots aside, or sends them back if you spin it fast. Raise your other hand and crack it on something overhead, and you swing from it.
+
+**[Download RSQ_Whip.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Whip.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/whip/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/whip/overview.gif" alt="Overview" height="44">
+
 A holy chain whip you hold as a weapon in slot 1: a glowing chain with a morning star at its end, on a handle with lit jewels and a wrist strap. It is RSQ Castlevania's whip at its top level, look and numbers. The chain is simulated link by link. Hold the trigger to let it out and it is the weapon itself: crack it and whatever the tip is at takes the blow; spin it and it knocks monster shots out of the air. Since 2026-12-24 it does everything that whip does: it catches on lights over your head so you can swing, it burns, and it breaks whatever can be broken.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/whip/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -44,13 +73,17 @@ A holy chain whip you hold as a weapon in slot 1: a glowing chain with a morning
 | Turn Hand on the Handle off | No hand is drawn on the handle; the whip draws its own handle | Hand on the Handle: Off (default On) |
 | Type `rsqwp_reset` in the console | The settings it lists go back to their defaults | |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/whip/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/whip/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Whip
@@ -100,7 +133,9 @@ Options > Radiant Silvergun Options > RSQ Whip
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/whip/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -112,7 +147,9 @@ Options > Radiant Silvergun Options > RSQ Whip
 | RSQ Wheel, RSQ Distance Grab, RSQ Grapple, RSQ Laser Sight, RSQ Miniboss, MK Crits | Nothing is read from them. The whip is flagged as a melee weapon |
 | Any mod that asks | The Whip answers by name (RSQWP_Service): for a monster, whipped (tics since the whip hit it or a shockwave caught it). For a player, how often each move has happened on this level (count.out, count.crack, count.hit, count.perfect, count.ground, count.touch, count.shield, count.aside, count.back, count.catch, count.swing, count.letgo, count.flame) and how things stand (is.held, is.out, is.shield, is.glint, is.caught, is.ready, is.burning, swinging, swings, released). The older names are still answered: airborne and flailing are 0, and landed, rope speed, crack weight, wrapped, yanked and returned are -1 |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/whip/limits.gif" alt="Limits" height="44">
 
 - The Whip has no keys. It reads two buttons, the whip hand's trigger (Real Whip) and its alt fire (Flame Whip). KEYCONF only puts the whip in slot 1 and defines the `rsqwp_reset` console command.
 - With Whip off nobody is given the whip and a whip in the hand does nothing.
@@ -131,7 +168,9 @@ Options > Radiant Silvergun Options > RSQ Whip
 - Slow motion is asked for only when a move reached at least one monster.
 - The whip never targets a player or a friendly monster.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/whip_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/whip/credits.gif" alt="Credits" height="44">
 
 The full list is in **CREDITS.txt**.
 
@@ -149,5 +188,4 @@ The full list is in **CREDITS.txt**.
   (`tools/gen_whip.py`, `tools/gen_whipcoil.py`, `tools/gen_whiphand.py`), on RSQ Grapple's rope tube.
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 
----
 Written from the code as changed on 2026-12-24. That code ran on the test rig with a scripted hand; nobody has worn it.

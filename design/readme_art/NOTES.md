@@ -90,3 +90,9 @@ Mods no longer in use get a red X over the icon and sit in the grid at the end o
 
     python3 design/readme_art/make_retired_art.py <repo> tacticalrig_icon melee_icon shieldsaw_icon guncards_icon lasersight_icon \
         bd22_reloaded_icon_sprite wos_reloaded_icon_set gnrc_reloaded_icon_set vanillaplus_icon_set bwolf_reloaded_icon_sprite
+
+## The mod pages (2026-12-24)
+
+Every mod in use follows Companion's page: the title, one or two paragraphs for players, the download and what not to load
+it with, Contents, then "The deep dive" with the reference (Overview, How to play, Keys, Options, Works with, Limits) and
+Credits last. No photos or screenshots: titles, dividers and word headers only. New sections go in the deep dive and in Contents.

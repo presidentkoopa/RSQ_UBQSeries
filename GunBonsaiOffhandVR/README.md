@@ -2,10 +2,40 @@
 
 # RSQ Gun Bonsai VR
 
+Your guns get better the more you use them. In Gun Bonsai each gun earns XP for the damage it does, and every level gives you a choice of upgrades.
+
+This makes it work with a gun in each hand. Each has its own level, its own bar and its own upgrades, and only the gun that did the damage gets paid.
+
+**[Download RSQ_GunBonsaiVR.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3)**. **It needs [Gun Bonsai](https://github.com/ToxicFrog/doom-mods) 0.10.6.** Load Gun Bonsai first, then this.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Fixes to Gun Bonsai](#fixes-to-gun-bonsai)
+8. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/overview.gif" alt="Overview" height="44">
+
 An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up and picks upgrades). It makes Gun Bonsai work with a weapon in each hand: each hand's weapon has its own level, its own XP gauge on the HUD, and is paid XP only for the damage it did. It also draws Gun Bonsai's status screen and level-up choices as its own screens, adds an ammo and health row, and shows LegenDoom weapon powers in the same style. It has no upgrades of its own: every upgrade offered is Gun Bonsai's.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/how-to-play.gif" alt="How to play" height="44">
 
 "Main hand" and "off hand" are the engine's two weapon hands. "The info key" is whatever you have bound to Gun Bonsai's own command `bonsai-show-info`; that key comes from Gun Bonsai, this pk3 adds no key of its own to the Controls menu. On the two screens "menu up / down / left / right", "menu select" and "menu back" are the engine's menu keys, whatever your controller or keyboard sends for them; the code reads no controller button, grip, trigger or hand move directly.
 
@@ -73,13 +103,17 @@ An addon for Gun Bonsai (ToxicFrog's mod, where each weapon earns XP, levels up 
 | Hold a LegenDoom gun with LegenDoom Gauge Row off | No row under the gauge | LegenDoom Gauge Row: Off (default On) |
 | Play left-handed | The two gauges swap sides (the main hand's on the left) and so do the ammo counters | QuestZDoom's own left-handed control scheme |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
@@ -145,7 +179,9 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -174,7 +210,9 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 | BD22 VR Reloaded | A shot fired as one of its rounds (`RSQ_PlayerRound`) is tied to the hand that pulled the trigger in that tic, and the round's hit pays that gun. Its axe is one record in both hands. Its LegenDoom mode names each gun's slot (`RSLDP_Service` `ld_prefix`). Its `rsq_hud_nohp` setting removes the health and armour numbers from the bottom row; the face stays |
 | Brutal Doom | While the ammo and health row is drawn, its `bd_sbartype` is set to 5 so its own HUD draws nothing; the old value is put back when the row or GBOVR Menus and HUD is turned off. Its fist sprite is used as the bare fist's picture |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/limits.gif" alt="Limits" height="44">
 
 - This mod adds no upgrade. No file in the pk3 defines an upgrade class: every choice on a level-up screen is Gun Bonsai's own.
 - No other mod's menu row is locked or unlocked by this mod. Its service answers `loaded` 0 and every upgrade level 0, whatever was learned in an older save.
@@ -192,7 +230,9 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 - Removing this pk3 while the ammo and health row is on leaves Brutal Doom's `bd_sbartype` at 5.
 - LegenDoom's own buff list at the top of the view is not changed.
 
-## Fixes to Gun Bonsai
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="fixes-to-gun-bonsai"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/fixes-to-gun-bonsai.gif" alt="Fixes to Gun Bonsai" height="44">
 
 - **Brutal Doom 22's head hitboxes.** BD22 hangs an invisible monster on each monster's head. Gun Bonsai took it for a
   monster: a head shot paid XP for the hitbox's damage, scaled as a 9999-hp monster, every upgrade fired on it (HE Shots
@@ -214,7 +254,9 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 - **ECM, Decoy Flares and Aggressive Defence** search the blockmap around you, not every actor in the level each tic or
   hit; Cleave, Sweep, the elements' spread and the lightning arcs skip BD22's head hitboxes.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/gunbonsaioffhandvr_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/gunbonsaioffhandvr/credits.gif" alt="Credits" height="44">
 
 The licence of Gun Bonsai, and of the files here that derive from it, is in **COPYING.md**.
 
@@ -231,5 +273,4 @@ The licence of Gun Bonsai, and of the files here that derive from it, is in **CO
   (main menu, game mode, episode, difficulty, Yes to the "are you sure?").
 - **QuestZDoom** (Emawind and Team Beef): the engine and its two-hand weapon API.
 
----
 Written from the code at commit 7bd62b727, 2026-11-27.

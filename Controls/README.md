@@ -2,6 +2,34 @@
 
 # RSQ Controls
 
+One set of buttons for the whole series. It offers its layout the first time you load it, left or right handed, and saves your own buttons first, so you can switch back whenever you like. Press **F1** at any time for How To Play: every button, every move your hands make, and only for the mods you have loaded.
+
+New here? Play the **Tutorial**. You start with your own body, then walk through gates into the rooms you want, in any order. Each room teaches one thing, and each has a SKIP button.
+
+**[Download RSQ_Controls.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Controls.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/controls/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/controls/overview.gif" alt="Overview" height="44">
+
 The series' buttons and its How To Play. RSQ_Controls.pk3 is the pk3 that sets the buttons: it offers
 **RSQoopaControls**, the owner's controller layout, once when it first loads, and any time from Radiant Silvergun
 Options, where the same row switches back to **your own controls** (saved the moment you switched away from them).
@@ -10,8 +38,9 @@ BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: your own body first, your 
 with six gates, RIP, GUNS, HANDS, POWERS, GEAR and THE FIGHT. You walk into the wing you want, in any order. Each room is
 taught by one of the colored monsters and opened by making its move, and each has a SKIP button.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/controls/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -34,7 +63,9 @@ taught by one of the colored monsters and opened by making its move, and each ha
 | Hold a hand on the small SKIP button on your right as you come in (or Use beside it) | The room's door opens without its lesson | In any room |
 | Start the Tutorial without a room's mod | That room is open from the start, its teacher says NOT LOADED | |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/controls/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
@@ -44,7 +75,9 @@ It sets other mods' keys instead: the layout is `design/controls/rsq_standard_co
 name), explained line by line in `design/controls/CONTROLS.md`, and drawn in the front README's Keys section and on
 the CONTROLS tab.
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/controls/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > Play The Tutorial?
@@ -65,7 +98,9 @@ Its three rows sit first in Options > Radiant Silvergun Options, put there by th
 | Arcade Letters | Both | The big arcade letters of the Tutorial and the staff roll. Climbing Light: bands of light go up through them. Spinning: solid letters turn round, one after another. Both |
 | Controls | RSQ Controls (Right Hand) / RSQ Controls (Left Hand) / My Own (shows which is on) | Asks "Switch to ...? Do you really want to do this?"; Yes switches: to RSQoopaControls (your own set saved first, every button set, natural crouch on) or back to My Own (your saved binds and setting written back). |
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/controls/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -81,7 +116,9 @@ Its three rows sit first in Options > Radiant Silvergun Options, put there by th
 
 This mod answers one service, `RSQCT_HowToService` ("howto.version", "howto.menu"), for that hand-over.
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/controls/limits.gif" alt="Limits" height="44">
 
 - On the QuestZDoom 17.3 test rig (2026-11-27, controller presses only): the first-launch
   Yes, then Controls to My Own, to RSQoopaControls, to My Own again, alone and with Brutal Doom 22 + BD22 VR Reloaded;
@@ -99,7 +136,9 @@ This mod answers one service, `RSQCT_HowToService` ("howto.version", "howto.menu
 - How To Play exists only with RSQ_Controls.pk3 loaded: the other series mods no longer carry it.
 - The Tutorial's map is generated: `tools/classroom/gen_classroom.py` writes `maps/RSQCLASS.wad`.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/controls_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/controls/credits.gif" alt="Credits" height="44">
 
 The layout is presidentkoopa's (2026-11-27). The page grew out of RSQ Score's Glossary; the body figure is the Doom
 marine sprite PLAYA1. The engine is QuestZDoom (Emawind and Team Beef).
@@ -108,5 +147,4 @@ The Tutorial's walls and floors: a few textures and flats of **OTEX 1.1 by Ola B
 (doom.ukiro.com; free for use in free levels; their names kept: `textures/otex`, `flats/otex`), with Doom's own read from
 the IWAD by name.
 
----
 Written with the code, 2026-11-27; F1's core cut 2026-12-12; the Tutorial (RSQCLASS) 2026-12-14.

@@ -1,11 +1,40 @@
-<p align="center"><img src="../design/readme_art/mods/visualrewards_title.gif" alt="RSQ VisualRewards"></p>
+<p align="center"><img src="../design/readme_art/mods/visualrewards_title.gif" alt="RSQ Visual Rewards"></p>
 
-# RSQ VisualRewards
+# RSQ Visual Rewards
+
+See what every hit did. Health bars stand over the monsters you hurt, damage numbers jump off them, and a combo counter heats up from white to red. Level up, gain a life or get your revenge, and big arcade words say so.
+
+Kill something and it bursts into bits of health, armor and ammo that fly to you.
+
+**[Download RSQ_VisualRewards.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_VisualRewards.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/visualrewards/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/visualrewards/overview.gif" alt="Overview" height="44">
 
 RSQ Visual Rewards is several mods' worth of feedback in one. Health bars stand over every monster you hit (built on coldcite's Top HP Bars), with a running total and an xN combo that heats from white to red. Damage numbers (built on Xaser's damnums) jet off every hit, with HEADSHOT in gold on a Brutal Doom head, OVERKILL past zero, and a slam on the killing blow. Kill rewards (built on SoM's Universal Kill Rewards) burst every dead monster into small bits of health, armour and ammo that fly to you: one ammo bit in five is light green, for the guns you carry but don't hold, bosses and legendary champions drop gold for RSQ Score's bank, and there are steel bits for RSQ Gun Cards' condition and batteries for RSQ FnF. Every health, armour and ammo pickup sends a "+N" to your wrist. And it is the series' stage: Symphony of the Night style banners and words (LEVEL UP!, BOSS INCOMING!, REVIVE!, REVENGE!, 1UP), toasts low in the view, legendary drop names, the invulnerability bar with Doomguy's god face, and the arrival beams of RSQ Miniboss's bosses: whatever the other RSQ mods ask it to show.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/visualrewards/how-to-play.gif" alt="How to play" height="44">
 
 There is no key, no button and no hand move of its own. The mod answers what you already do: hit, kill, walk over things, pick things up. "A bit" is one of the small orbs a dead monster bursts into.
 
@@ -41,13 +70,17 @@ There is no key, no button and no hand move of its own. The mod answers what you
 | Gain a level with Reward Words on HUD or Both and Banners off | The old band across the view (player), or a small tag at the hand (gun) | Banners: Off (default On) |
 | Hurt a LegenDoom legendary until it rises | THREAT! over it for 3 seconds | Threat Word: On (default Off); LegenDoom |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/visualrewards/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/visualrewards/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ VisualRewards
@@ -203,7 +236,9 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/visualrewards/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -230,7 +265,9 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 | Brutal Doom | Its head hits make HEADSHOT; its hit boxes, boot smearers and dying bodies get no bar, number or bits; its damage types colour the numbers |
 | coldcite's Top HP Bars | Its bars are taken off while ours are on; its menu entry opens ours |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/visualrewards/limits.gif" alt="Limits" height="44">
 
 - No key, button, grip or hand gesture is read anywhere. Besides `rsqthp_reset` and the test events (sv_cheats only) there is no command.
 - A monster has no bar until its health differs from its starting health, unless Only Where I Aim is on.
@@ -248,7 +285,9 @@ Options > Radiant Silvergun Options > RSQ VisualRewards
 - A scene's music never carries into the next map.
 - Out of VR, Only Where I Aim reads the view and the main hand only.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/visualrewards_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/visualrewards/credits.gif" alt="Credits" height="44">
 
 The full list, with every file and licence, is in **CREDITS.txt**.
 
@@ -268,5 +307,4 @@ The full list, with every file and licence, is in **CREDITS.txt**.
 - **"Z-Fighter effects" sheet:** V3's dome, splash, burst and columns and V4's skull pillar are frames cut from it.
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
----
 Written from the code at commit a283738bb, 2026-11-27; updated the same day for the owner's answers to the findings (F1, F2 to F6, F8, F10), the teal ammo bit for other guns and "burst.ammo".

@@ -2,6 +2,36 @@
 
 # RSQ Optimization
 
+Brutal Doom, just as brutal, for far less work. The blood, limbs, sparks, smoke and fire still look like Brutal Doom's, but they are drawn in a much cheaper way, so big fights stay smooth.
+
+There is nothing to press. In a 100-monster fight on the test rig, the gore alone ran at 71 to 75 frames a second where Brutal Doom's own ran at 46 to 56.
+
+**[Download RSQ_Optimization.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Optimization.pk3)**. It is for Brutal Doom 22, with or without XMVE. Without Brutal Doom it has little to do.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/gore/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [RSQ FX](#rsq-fx)
+6. [Monster Rounds](#monster-rounds)
+7. [Works with](#works-with)
+8. [Limits](#limits)
+9. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/gore/overview.gif" alt="Overview" height="44">
+
 Brutal Doom 22 and XMVE, just as brutal, at a fraction of the cost. RSQ Optimization takes Brutal Doom's throwaway effects over by name as they spawn, without editing either mod, and replays
 them from Brutal Doom's own frames, sounds and decals. The gore: blood sprays, mist and jets are replayed by light
 visual effects instead of actors; the blood that stays is kept but never ticks; meat and limbs fly as Brutal Doom's do,
@@ -12,8 +42,9 @@ debris. Monster bullets fly cheaply until Brutal Doom's own bullet takes each hi
 hitscans become rounds you can dodge. In a 100-monster fight on the test rig the gore alone ran at 71-75 fps where Brutal Doom's own ran at
 46-56. Every part is on by default and has its own switch.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/gore/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -36,13 +67,17 @@ hitscans become rounds you can dodge. In a 100-monster fight on the test rig the
 | Shoot a big monster in the head (a knight, a baron, an arch-vile, a revenant, a mancubus, a Cyberdemon) | Brutal Doom's head hitbox takes the shot and its head-shot damage plays exactly as before; while the monster stands still its hitbox rests, and it follows again the tic after the monster moves or turns | Park Head Boxes: On (default) |
 | Turn Gore Takeover off | Brutal Doom's own gore runs exactly as before | Gore Takeover: Off |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/gore/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/gore/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Optimization
@@ -115,8 +150,9 @@ Options > Radiant Silvergun Options > RSQ Optimization
 </details>
 <!-- /GEN:options -->
 
-<a name="rsq-fx"></a>
-## RSQ FX
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="rsq-fx"></a><img src="../design/readme_art/heads/gore/rsq-fx.gif" alt="RSQ FX" height="44">
 
 RSQ FX is the part of RSQ Optimization that takes over Brutal Doom's NON-gore visual spam the same way: by name as it spawns,
 replayed from Brutal Doom's own states and frames, without editing Brutal Doom. Three families are mapped
@@ -187,8 +223,9 @@ stays Brutal Doom's own, and so does every one while anything is slowed.
 
 **Next.** What is left to Brutal Doom stays so unless the rig can prove a replay identical.
 
-<a name="monster-rounds"></a>
-## Monster Rounds
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="monster-rounds"></a><img src="../design/readme_art/heads/gore/monster-rounds.gif" alt="Monster Rounds" height="44">
 
 Brutal Doom's and XMVE's monsters already fire real bullets: projectiles of BD's Tracer family (50 to 100 units a
 tic). The engine moves each one in steps smaller than its 2-unit radius, 32 to 64 collision checks a tic, in script.
@@ -218,7 +255,9 @@ Brutal Doom's.
 On the test rig (4 BD minigun bullets a tic across the arena): a bullet in flight costs 0.003 ms a tic instead of
 0.017 ms, and the stream 1.9 ms instead of 7.7 ms over 280 tics.
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/gore/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -233,7 +272,9 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
 | RSQ ShieldSaw, Melee, Distance Grab | Near a player who has the shield out, a free fist or something held, every monster bullet is Brutal Doom's own, spawned in time for them to block, swat or grab it (read by name: none of them is changed); converted hitscans are fired again as ordinary hitscans, which they see as before |
 | RSQ Score | Its head bloods and head sensors are never touched. The Brutal Doom head hitboxes Score leaves to Brutal Doom rest while their monster stands still (Park Head Boxes) and still take every shot, so their head-shot damage, typed "head", reaches Score's combo ledger as before. XMVE's head and leg helpers become Score's sensors (Score's XMVE Hit Sensors row) |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/gore/limits.gif" alt="Limits" height="44">
 
 - Load it after Brutal Doom 22 and XMVE (or after the other game it is used with).
 - ZBloody Hell and Bloom: only their resting effects sleep. Their flying blood (Blood_, FlyingBlood, BloodTrail,
@@ -264,7 +305,9 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
 - How it was built, the phases and the tools: [docs/BUILD_AND_TOOLS.md](docs/BUILD_AND_TOOLS.md); the full design:
   [design/GORE_SYSTEM_DESIGN.md](../design/GORE_SYSTEM_DESIGN.md).
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/gore_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/gore/credits.gif" alt="Credits" height="44">
 
 - **Sergeant Mark IV** (Brutal Doom 22, brutal22test6): the gore itself. Every frame RSQ Optimization ships is cut from Brutal
   Doom's own, and it plays Brutal Doom's sounds, decals and translations; the hit blood, spots, chunks and deaths are
@@ -276,5 +319,4 @@ On the test rig (4 BD minigun bullets a tic across the arena): a bullet in fligh
   WorldHitscanPreFired, flown on a trace. Monster Rounds is written fresh on that idea, not copied.
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
----
 Written from the code at main 592424b3a, 2026-12-03 (gore phases 1 to 5, RSQ FX phases 1 to 3 and Monster Rounds built).

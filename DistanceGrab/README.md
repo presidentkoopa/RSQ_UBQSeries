@@ -2,10 +2,39 @@
 
 # RSQ Distance Grab
 
+Turn your palm out at something across the room, flick your wrist, and it flies to your hand.
+
+Ammo and health are used the moment you catch them, and a gun lands in the hand that caught it. Barrels you can carry, hide behind, and throw at somebody.
+
+**[Download RSQ_DistanceGrab.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_DistanceGrab.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/distancegrab/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/distancegrab/overview.gif" alt="Overview" height="44">
+
 Point an open palm at a pickup, a gun or a barrel across the room, flick your wrist, and it flies to your hand. Pickups are used as they land; barrels are carried, swung, held up as a shield and thrown. Only a barrel is ever thrown: anything else you carry is set down when you let go. Up close the grip takes things straight off the floor. (Lifting doors and flipping switches by hand are RSQ Melee's.)
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/distancegrab/how-to-play.gif" alt="How to play" height="44">
 
 "Main hand" is the hand that holds your gun; "off hand" is the other. Every row works with either hand unless it says so. "Palm out" means the controller rolled a quarter turn onto its side (within 30 degrees of 90) and not pointing more than 30 degrees below level. "Grip" is the grip button, read by key code (446 on the main hand, 443 or 436 on the off hand). 34 map units are one meter across the floor. Fire, alt fire and the sticks are never read. Distance Grab is gesture based: there are no keys to bind. The palm turned out reaches, locks and pulls; the grip grabs up close.
 
@@ -54,7 +83,9 @@ Point an open palm at a pickup, a gun or a barrel across the room, flick your wr
 | Point a palm at a thing behind a wall | It can be locked and pulled; the pull still stops at the wall | Line of Sight: Off (default On) |
 | Press the grip with the palm on a pickup | Nothing: the grip only takes over carries | Walk Up Grab: Off (default On) |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/distancegrab/keys.gif" alt="Keys" height="44">
 
 Distance Grab is gesture only: the palm and the grip (read by key code) grab, and there is nothing to bind.
 
@@ -62,7 +93,9 @@ Distance Grab is gesture only: the palm and the grip (read by key code) grab, an
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/distancegrab/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Distance Grab
@@ -187,7 +220,9 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/distancegrab/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -224,7 +259,9 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 | RSQDG_MassService | GetInt "mass.hello", "mass.flags", "mass.stated", "mass.grams" (thing) | 1; its MASSDEF flags (1 flutter, 2 impact explode); 1 if its weight was stated, 0 if guessed; its weight in grams |
 | RSQDG_GrabRuleService | GetInt "grab.hello", "grab.rule", "grab.deny", "grab.weight", "grab.forget" (class name) | 1; makes that class grabbable; refuses it; sets how hard it competes in the cone; removes its rule |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/distancegrab/limits.gif" alt="Limits" height="44">
 
 - Every hand is read from the controller pose of this machine's player. Another player's hands are never read.
 - Buttons read: each hand's grip (by key code). Fire, alt fire, Use and the sticks are never read, and no key is found by its bind.
@@ -241,7 +278,9 @@ Options > Radiant Silvergun Options > RSQ Distance Grab
 - The Barrel Lock-On only picks a monster while a barrel is in your other hand or within 64 units of you. Only barrels are steered; anything else gets the aim assist.
 - With cl_capfps on, the fixed buzz is used in place of the rumble.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/distancegrab_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/distancegrab/credits.gif" alt="Credits" height="44">
 
 The full list is in **CREDITS.txt**.
 
@@ -256,5 +295,4 @@ The full list is in **CREDITS.txt**.
   This pack ships no sounds.
 - **QuestZDoom** (Emawind and Team Beef): the engine and its hand-pose API.
 
----
 Written from the code at commit 0252337bd, 2026-11-27.

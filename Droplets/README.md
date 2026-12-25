@@ -2,13 +2,34 @@
 
 # RSQ Droplets
 
-Droplets 1.3.1 (Josh771), rebuilt for stock QuestZDoom 17.3. Vanilla blood flies as drops and marks the floor, wall or
-ceiling where each drop lands, and the marks stay for the whole map. No drop is an actor and no mark is an actor.
+Blood that goes somewhere. It flies off the wound, lands on the floor, the walls and the ceiling, runs down, drips, and stays for the whole map.
 
-Proved on the series' Linux rig (real QZD 17.3, VR code path, no JIT).
+Walk through it and you leave boot prints. Swing your hand past a wound as it bleeds and the blood flies the way your hand went.
 
-<a name="how-to-play"></a>
-## How to play
+**[Download RSQ_Droplets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Droplets.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/droplets/contents.gif" alt="Contents" height="44">
+
+1. [How to play](#how-to-play)
+2. [Keys](#keys)
+3. [Options](#options)
+4. [How it works](#how-it-works)
+5. [What it costs (the rig, 2026-12-16)](#what-it-costs-the-rig-2026-12-16)
+6. [Limits](#limits)
+7. [Tools](#tools)
+8. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/droplets/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -26,13 +47,17 @@ Proved on the series' Linux rig (real QZD 17.3, VR code path, no JIT).
 | Blood that is still a sprite (Babel's spots on a slope or a 3D floor, or with Paint Babel's Blood off) | It wears the same wet, neon and ripple look as painted blood (it never dries: only painted blood keeps its age) | Wet Blood, Neon Blood |
 | Set With Other Blood to Stand Aside | RSQ Droplets leaves another mod's blood alone entirely | With Other Blood: Stand Aside |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/droplets/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/droplets/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Droplets
@@ -71,7 +96,9 @@ Options > Radiant Silvergun Options > RSQ Droplets
 </details>
 <!-- /GEN:options -->
 
-## How it works
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="how-it-works"></a><img src="../design/readme_art/heads/droplets/how-it-works.gif" alt="How it works" height="44">
 
 **A drop is decided when it is shed.** Droplets made every drop an actor that traced a line every tic. Here the whole
 arc is traced once, in three or four chords, the tic the blood is spawned (`core.zs Fly`). The drop you see is one
@@ -101,7 +128,9 @@ hurt it: they are traced as ours are, nothing is drawn in the air, and only the 
 A heavy hit also throws a big splat onto the wall behind it. Floors and ceilings are left to the other mod, so nothing
 is drawn twice, except where a hand swung through the wound (the swing is RSQ Droplets' own).
 
-## What it costs (the rig, 2026-12-16)
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="what-it-costs-the-rig-2026-12-16"></a><img src="../design/readme_art/heads/droplets/what-it-costs-the-rig-2026-12-16.gif" alt="What it costs (the rig, 2026-12-16)">
 
 The same scripted fight on `TestRig/maps/rig01.wad`: eight monsters standing still, 700 hitscans in 10 seconds, three
 kills (`tools/rigtest/fight`). Times are from an x86 rig with no JIT; a Quest is slower, the ratios are what count.
@@ -122,7 +151,9 @@ With Brutal Doom 22 and RSQ Optimization (2026-12-17, six monsters stood in fron
 at the fight's peak (115 against 108 with Stand Aside). The painter drew about 19,000 rectangles
 over the fight; each is a draw call into the canvas, capped at Paint Speed (120) a tic.
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/droplets/limits.gif" alt="Limits" height="44">
 
 - What the painter's draw calls cost on a Quest's GPU is not measured: lower Paint Speed if a big
   fight stutters.
@@ -138,14 +169,18 @@ over the fight; each is a draw call into the canvas, capped at Paint Speed (120)
 - A net game was not run. Where blood lands is the same on every machine; how many drops a far hit shows is each
   machine's own.
 
-## Tools
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="tools"></a><img src="../design/readme_art/heads/droplets/tools.gif" alt="Tools" height="44">
 
 - `tools/gen_stamps.py`: Droplets' art to `zscript/rsdr/stamps.zs` (67 shapes, 1,047 rectangles) and a preview.
 - `tools/gen_data.py`: the canvases, skins, materials and model frames for 48 tiles, the quad, the particle textures.
 - `tools/rigtest/`: the fight, the placement probe and the commands that made the numbers above.
 - `build.sh`: packs `RSQ_Droplets.pk3`.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/droplets_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/droplets/credits.gif" alt="Credits" height="44">
 
 - **Josh771 (SidDoyle):** Droplets. The floor and ceiling shapes are cut from Droplets' art, and the drips are Droplets' sounds.
   Droplets' own credits: Doom 3 blood decals uploaded by Ghastly_Dragon; the floor-offset trick from Nash Muhandes.
@@ -154,5 +189,4 @@ over the fight; each is a draw call into the canvas, capped at Paint Speed (120)
 - **presidentkoopa:** the series and the engine survey that pointed at canvases.
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
----
 Written from the code and the rig runs of 2026-12-16.

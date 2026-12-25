@@ -1,13 +1,35 @@
-<p align="center"><img src="../design/readme_art/mods/glowinthedark_title.gif" alt="RSQ Glow In The Dark"></p>
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_title.gif" alt="RSQ Glow In The Dark"></p>
 
 # RSQ Glow In The Dark
 
-Every room's walls glow in color, from the floor up and the ceiling down; liquids glow and breathe in their own
-colors; switches, exits and locked doors are lit so you can find them. The map is darker (DarkDoomZ is built in), and
-the glow answers what happens: a boss, slow motion, a kill chain, a level up.
+Turns the lights down and the walls on. Every room glows in color from the floor up and the ceiling down. Lava, slime and water glow in their own colors, and switches, exits and locked doors are lit so you can find them.
 
-<a name="how-to-play"></a>
-## How to play
+The glow plays along with you. It answers a boss, slow motion, a kill chain and a level up. Pick from 34 named looks, or press Shuffle and see what you get.
+
+**[Download RSQ_GlowInTheDark.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GlowInTheDark.pk3)**. It needs no other mod. Leave out DarkDoomZ: it is already inside.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../../../../README.md).
+
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../../../../design/readme_art/heads/glowinthedark/contents.gif" alt="Contents" height="44">
+
+1. [How to play](#how-to-play)
+2. [With RSQ Texture Lights](#with-rsq-texture-lights)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Neon](#neon)
+8. [Credits](#credits)
+
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../../../../design/readme_art/heads/glowinthedark/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -54,19 +76,23 @@ the glow answers what happens: a boss, slow motion, a kill chain, a level up.
 | Shoot a lamp out with Lamp Colors on | Within a second the room's bands lose that lamp's color | Texture Lights Mode: Lamp Colors; RSQ Texture Lights |
 | Turn Glow In The Dark off | The map's own glow and light come back: no darkness, no lit walls, items normal | Glow In The Dark: Off |
 
-## With RSQ Texture Lights
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
 
-<p align="center"><img src="../../../../design/readme_art/screens/gitd_texturelights_modes.png" alt="MAP01's first room three times: purple bands, no bands, orange bands" width="900"></p>
+<a name="with-rsq-texture-lights"></a><img src="../../../../design/readme_art/heads/glowinthedark/with-rsq-texture-lights.gif" alt="With RSQ Texture Lights">
 
 Left to right, the same wall with RSQ Texture Lights loaded: GITD as it is (random purple bands, pink neon edges); Texture Lights Mode at Lamps Light The Rooms (no bands, the room lit by its own lamps); at Lamp Colors (the bands and edges in the orange of this room's wall lamps). The row is Texture Lights Mode, under Glow Types; with Texture Lights not loaded it does nothing. Lava, nukage and slime are left to this mod's Liquids Glow, so they are not lit twice.
 
-## Keys
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../../../../design/readme_art/heads/glowinthedark/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../../../../design/readme_art/heads/glowinthedark/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Glow In The Dark
@@ -195,7 +221,9 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../../../../design/readme_art/heads/glowinthedark/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -211,7 +239,9 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 | Every series mod | One "Radiant Silvergun Options" entry; this mod adds the RSQ Glow In The Dark page to it |
 | (its own service) | `RSQGD_Service` answers "look.serial" (goes up every time the look changes), "seed", "live.menu" (1), "version" (2), "enabled", "planes", "liquids", "liquid" (a sector, or how many), "darkdoomz" (always 1), "profile" (its row, or its name as a string), "ddz.original"; and takes "event.wave", "event.flare", "event.tint", "event.reroll", "event.dark", "event.lifeflash", and "dark.sector" (another mod's own rooms: no ceiling to be seen, halls that end in the dark; `deep.zs`) |
 
-## Limits
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../../../../design/readme_art/heads/glowinthedark/limits.gif" alt="Limits" height="44">
 
 - Glow is drawn on walls: a floor's or ceiling's own face never glows. Real lights are off by default (Lights Over Pools and Lights on Items at 0).
 - An exit you walk over (not a switch) has no wall to light, so it is not lit.
@@ -223,7 +253,126 @@ Options > Radiant Silvergun Options > RSQ Glow In The Dark
 - There is no key: Randomize Colors is a menu button (and the console command `rsqgd_recolour`).
 - Six console test commands (`netevent rsqgd_test_mb`, `_wave`, `_combo`, `_slowmo`, `_flare`, `_reroll`) try the reactions without the other mods.
 
-## Credits
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+<a name="neon"></a><img src="../../../../design/readme_art/heads/glowinthedark/neon.gif" alt="Neon" height="44">
+
+Options > Radiant Silvergun Options > RSQ Glow In The Dark > Neon.
+
+Glow In The Dark, pushed with shaders and kept Doom-flavoured. This add-on puts material shaders on every Doom 1 and
+Doom 2 wall and flat:
+- They reshape GITD's own glow into a neon line, always in the glow's own color.
+- They make liquids glow on their own face.
+- Floors and ceilings light up only when something happens in their room: a blast burns through Doom's own fire
+  ramp, DOWN drains the room to Doom's pain red, a revive sweeps it white to gold.
+
+A small handler feeds each room's state to those shaders: blasts, DOWN, shots, splashes and the boss heartbeat. It
+owns walls, floors and ceilings only; sprites, particles and the screen belong to other packs.
+
+### Options
+
+Options > Radiant Silvergun Options > **RSQ GITD Neon**. Every row is On / Off. Every row starts On except Showcase.
+
+| Row | What it does |
+|---|---|
+| Neon Walls | A hard neon line where GITD's glow band ends, top and bottom, in the glow's own color (whatever GITD's profile, drift or reaction puts there). The light parts of the wall inside the band glow in its color, and a scan line climbs the band. |
+| Living Liquids | Nukage, water, lava, blood, slime and blue fire glow on their own surface, breathe, and carry drifting caustics and glints. Falls (SFALL, BFALL...) flow down. Computer screens and exit signs get scan lines, a rolling bar and a glow. |
+| Liquid Variety | Each pool takes one of 13 looks for the map, dealt from a shuffled deck so no two pools match until all 13 are out (a new deal every map; a saved game keeps its deal; with the experimental Glow In The Dark, a new deal the moment GITD's look changes: Shuffle Profile, Randomize Look, Randomize Colors, a re-roll or any glow setting). The looks follow the BDXMVE tier ladder, each with its own color and motion: Green toxic; Blue deep water; Purple, a deep slow pulse; Cyan ice, crystal facets and sharp twinkling glints; Brown amber sludge with slow bubbles; Gold, slow and syrupy with big glints and a rolling sheen; FireBlu, orange and blue halves drifting through each other; Gray quicksilver, chrome caustics; Red blood, thick and dark with a wet sheen; Abyss, near black with twinkling stars; Black, ember veins through black; White ghost, pale and flickering; Molten, a dark crust with glowing cracks. A fall takes the look of the pool it pours into. Off: every liquid keeps its own look. |
+| Liquid Sheen | With Living Liquids off, liquid floors still look wet: a smooth sheen that brightens toward the horizon and a soft highlight that moves as you look around. No sparkles. On by default. |
+| Explosions | A blast burns its room through Doom's own fire ramp: white at its height, then yellow, orange, red and dark. The fire ripples out one doorway every 2 tics, up to 5 rooms away, cooler at each step. |
+| DOWN Pain Red | While any player is DOWN (RSQ SlowMo), every wall, floor, ceiling, pool and screen drains toward Doom's pain red, the red the screen turns when you are hurt. Its light parts throb a slow heartbeat and every pool turns to blood. A revive sends a sweep out through the map from each player, white at its front and settling to gold. |
+| Splash Flares | Something dying in a liquid flares that pool and the walls round it. |
+| Muzzle Pulse | Every shot, from either hand, flashes your room's neon, and the next rooms less. |
+| Boss Heartbeat | While a miniboss lives (RSQ Miniboss), every neon line and liquid beats in the Red tier's color, 72 a minute. |
+| Showcase | Off by default. Plays a blast, the heartbeat, muzzle flashes or DOWN and its revive around you every 9 seconds, so you can see every reaction just by walking around. |
+
+### How to see it
+
+1. Turn **Showcase** on (the last row).
+2. Walk around a Doom 2 map.
+
+Every 9 seconds Showcase plays the next reaction around you, in turn:
+- a blast just ahead of you, rippling out through the next rooms;
+- 6 seconds of boss heartbeat;
+- three muzzle flashes;
+- 4 seconds of DOWN, then the revive sweep.
+
+A reaction whose own row is off is skipped. Turn Showcase off to play normally.
+
+What to look for:
+- **Walls with a glow band:** a crisp neon line at the band's top edge. It is the same in both eyes, so it should
+  look solid, not doubled.
+- **A blast:** the walls and floor flash white, then burn yellow, orange and red as the fire spreads to the next rooms.
+- **DOWN:** the whole map goes dark blood red and throbs; the revive sweep clears it.
+- **Pools:** a nukage or lava pool's own surface glows and drifts in a dark room.
+- **Liquid Variety:** in a map with several pools, each pool has its own color and moves its own way. `test/RSNEVAR.pk3` is a room with 12 pools (map RSNEVAR) for seeing them side by side; `shots/engine_liquid_variety.png` shows two deals from the rig. Change GITD's profile or press Randomize Colors from its menu and the walls and the pools change together, live.
+
+### How it works (reusable tricks)
+
+- **A shader reshapes GITD's glow without any data from us.** The engine gives every wall shader the sector's glow
+  color and height (`uGlowBottomColor` / `uGlowTopColor`, hw_walls.cpp:224-226) and the distance to the floor and
+  ceiling (`glowdist`, main.vp:73-79). So the neon line follows every GITD profile, reroll, drift and reaction with
+  no work here.
+- **Per-room data reaches the shaders through the sector's additive colors.** The handler writes floor, ceiling and
+  wall-top codes, each channel 0..15 of 255. Floors and ceilings read their own slot (hw_flats.cpp:551, :609). Walls
+  read the wall-top slot (r_defs.h:1461-1468); the map loader marks every wall for it (maploader.cpp:3234). The
+  engine adds the code to the texel (main.fp:247), and the shader reads it and takes it back out. The bit layout is at
+  the top of `src/tools/shaders_src/common.glsl` and `src/pk3/zscript/rsqne/handler.zs`. FXLab keeps the sprite slot;
+  this pack never touches it.
+- **A slot a map sets itself (UDMF `coloradd_*`) is never touched.** Sides that GITD lights itself (switches, doors)
+  carry their own color, so their walls keep the plain neon with no flashes.
+- **Liquid Variety rides the same code.** Bit 2 and bits 8-10 carry each pool's look (0..15; 0 the liquid's own). The
+  handler joins liquid sectors through two-sided lines into pools and deals each pool a card from the 13 looks shuffled
+  with the map's roll. The liquid shader recolors the texture from the look's deep color up through its color to
+  white, then adds the look's own motion.
+- **Blasts are found four ways and merged into one:**
+  - RSQ Grenade's blast director spawning (`RSQGN_Boom`)
+  - a barrel dying
+  - anything hurt by explosion damage (`DMG_EXPLOSION`)
+  - a tracked projectile whose name says it explodes (rocket, grenade, missile, BFG...) losing its MISSILE flag
+- **Ripples walk the map's two-sided lines breadth first,** with each step waiting for its tic.
+- **The shaders never spell the name of the engine's light hook.** The engine searches shader text for it and drops
+  its own when found (gl_shader.cpp:476-481). The derivatives come first in each shader, before any branch.
+
+### Build
+
+`python3 src/tools/build.py` writes the shaders from `src/tools/shaders_src/`, the GLDEFS lists and the beacon
+graphics, then zips the pk3. `python3 src/tools/check_glsl.py` compiles every program the way QuestZDoom 17.3
+assembles it, under GLSL ES 3.10 with and without the lite shader and both light models: 64 compiles. The IWAD name
+lists come from Freedoom's compatibility lists. Checked in the real QuestZDoom 17.3 engine (the series' Linux build,
+tools/rig): it boots and runs with and without GITD, with no script errors and no shader errors. The frames in
+`shots/` are the engine's own.
+
+### Known limits
+
+- **Doom 1 and Doom 2 texture names only.** Textures that only a PWAD, Final Doom or Freedoom defines (for example
+  WFALL and the AQ* set) keep GITD's plain look. Listing every IWAD name means the engine prints no
+  "nonexistent texture" lines.
+- **Warped textures.** A texture another mod or map warps in ANIMDEFS refuses a shader. The engine prints one line
+  and draws it as before. QuestZDoom's own data warps none of Doom's liquids.
+- **The lite shader switch** (`gl_lite_shader`) removes the engine's glow and the add color. Living Liquids and
+  screens still run there; the walls and floors stay plain.
+- **Material shaders off** (`gl_customshader 0`) turns the whole look off. A restart is needed either way.
+- **A switch turned off** lifts surfaces that have no shader (textures outside the Doom 1 / Doom 2 lists) by up to
+  3/255 of red. With every switch at its default and nothing happening, nothing is lifted.
+- **The muzzle pulse** comes from a gun's flash (`A_Light1`/`A_Light2`) or its ammo going down. A weapon that does
+  neither does not pulse.
+
+### Live page
+
+Open the RSQ GITD Neon page in a game alone and the game keeps running behind it while the world freezes: turn a row on or off and see it on the map at once. With the experimental Glow In The Dark loaded its two pages work the same way, and the pools are dealt again the moment its colors or profile change.
+
+### Monsters Take the Glow
+
+Neon page, on by default. Everything standing in a room picks up that room's floor glow: monsters, items and
+decorations are pulled a quarter of the way toward its color, and follow it live (profiles, rerolls, reactions,
+the live menu). With RSQ Monsters and its tier packs loaded, the tier monsters also get a band of that color
+lighting them from the feet up, 64 units like the wall band (its own "Room Glow" row turns the band off). A room
+with no floor glow stays plain, and a map's own sprite color is never touched.
+
+<p align="center"><img src="../../../../design/readme_art/mods/glowinthedark_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../../../../design/readme_art/heads/glowinthedark/credits.gif" alt="Credits" height="44">
 
 The full list, with every file and license, is in **CREDITS.txt**.
 
@@ -252,135 +401,4 @@ The full list, with every file and license, is in **CREDITS.txt**.
   DarkDoomZ are ours.
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
----
 Written from the code at commit a283738bb, 2026-11-27.
-
----
-
-# Neon (merged in)
-
-Options > Radiant Silvergun Options > RSQ Glow In The Dark > Neon.
-
-# RSQ GITD Neon (experimental)
-
-Glow In The Dark, pushed with shaders and kept Doom-flavoured. This add-on puts material shaders on every Doom 1 and
-Doom 2 wall and flat:
-- They reshape GITD's own glow into a neon line, always in the glow's own color.
-- They make liquids glow on their own face.
-- Floors and ceilings light up only when something happens in their room: a blast burns through Doom's own fire
-  ramp, DOWN drains the room to Doom's pain red, a revive sweeps it white to gold.
-
-A small handler feeds each room's state to those shaders: blasts, DOWN, shots, splashes and the boss heartbeat. It
-owns walls, floors and ceilings only; sprites, particles and the screen belong to other packs.
-
-## Load order
-
-Load it **after** RSQ Glow In The Dark:
-
-```
-...the RSQ series..., RSQ_GlowInTheDark.pk3, RSQ_GITD_Neon_EXPERIMENTAL.pk3
-```
-
-It also loads and runs without GITD. The neon band lines need GITD's glow, so they are missing without it; everything
-else still works.
-
-## Options
-
-Options > Radiant Silvergun Options > **RSQ GITD Neon**. Every row is On / Off. Every row starts On except Showcase.
-
-| Row | What it does |
-|---|---|
-| Neon Walls | A hard neon line where GITD's glow band ends, top and bottom, in the glow's own color (whatever GITD's profile, drift or reaction puts there). The light parts of the wall inside the band glow in its color, and a scan line climbs the band. |
-| Living Liquids | Nukage, water, lava, blood, slime and blue fire glow on their own surface, breathe, and carry drifting caustics and glints. Falls (SFALL, BFALL...) flow down. Computer screens and exit signs get scan lines, a rolling bar and a glow. |
-| Liquid Variety | Each pool takes one of 13 looks for the map, dealt from a shuffled deck so no two pools match until all 13 are out (a new deal every map; a saved game keeps its deal; with the experimental Glow In The Dark, a new deal the moment GITD's look changes: Shuffle Profile, Randomize Look, Randomize Colors, a re-roll or any glow setting). The looks follow the BDXMVE tier ladder, each with its own color and motion: Green toxic; Blue deep water; Purple, a deep slow pulse; Cyan ice, crystal facets and sharp twinkling glints; Brown amber sludge with slow bubbles; Gold, slow and syrupy with big glints and a rolling sheen; FireBlu, orange and blue halves drifting through each other; Gray quicksilver, chrome caustics; Red blood, thick and dark with a wet sheen; Abyss, near black with twinkling stars; Black, ember veins through black; White ghost, pale and flickering; Molten, a dark crust with glowing cracks. A fall takes the look of the pool it pours into. Off: every liquid keeps its own look. |
-| Liquid Sheen | With Living Liquids off, liquid floors still look wet: a smooth sheen that brightens toward the horizon and a soft highlight that moves as you look around. No sparkles. On by default. |
-| Explosions | A blast burns its room through Doom's own fire ramp: white at its height, then yellow, orange, red and dark. The fire ripples out one doorway every 2 tics, up to 5 rooms away, cooler at each step. |
-| DOWN Pain Red | While any player is DOWN (RSQ SlowMo), every wall, floor, ceiling, pool and screen drains toward Doom's pain red, the red the screen turns when you are hurt. Its light parts throb a slow heartbeat and every pool turns to blood. A revive sends a sweep out through the map from each player, white at its front and settling to gold. |
-| Splash Flares | Something dying in a liquid flares that pool and the walls round it. |
-| Muzzle Pulse | Every shot, from either hand, flashes your room's neon, and the next rooms less. |
-| Boss Heartbeat | While a miniboss lives (RSQ Miniboss), every neon line and liquid beats in the Red tier's color, 72 a minute. |
-| Showcase | Off by default. Plays a blast, the heartbeat, muzzle flashes or DOWN and its revive around you every 9 seconds, so you can see every reaction just by walking around. |
-
-## How to see it
-
-1. Turn **Showcase** on (the last row).
-2. Walk around a Doom 2 map.
-
-Every 9 seconds Showcase plays the next reaction around you, in turn:
-- a blast just ahead of you, rippling out through the next rooms;
-- 6 seconds of boss heartbeat;
-- three muzzle flashes;
-- 4 seconds of DOWN, then the revive sweep.
-
-A reaction whose own row is off is skipped. Turn Showcase off to play normally.
-
-What to look for:
-- **Walls with a glow band:** a crisp neon line at the band's top edge. It is the same in both eyes, so it should
-  look solid, not doubled.
-- **A blast:** the walls and floor flash white, then burn yellow, orange and red as the fire spreads to the next rooms.
-- **DOWN:** the whole map goes dark blood red and throbs; the revive sweep clears it.
-- **Pools:** a nukage or lava pool's own surface glows and drifts in a dark room.
-- **Liquid Variety:** in a map with several pools, each pool has its own color and moves its own way. `test/RSNEVAR.pk3` is a room with 12 pools (map RSNEVAR) for seeing them side by side; `shots/engine_liquid_variety.png` shows two deals from the rig. Change GITD's profile or press Randomize Colors from its menu and the walls and the pools change together, live.
-
-## How it works (reusable tricks)
-
-- **A shader reshapes GITD's glow without any data from us.** The engine gives every wall shader the sector's glow
-  color and height (`uGlowBottomColor` / `uGlowTopColor`, hw_walls.cpp:224-226) and the distance to the floor and
-  ceiling (`glowdist`, main.vp:73-79). So the neon line follows every GITD profile, reroll, drift and reaction with
-  no work here.
-- **Per-room data reaches the shaders through the sector's additive colors.** The handler writes floor, ceiling and
-  wall-top codes, each channel 0..15 of 255. Floors and ceilings read their own slot (hw_flats.cpp:551, :609). Walls
-  read the wall-top slot (r_defs.h:1461-1468); the map loader marks every wall for it (maploader.cpp:3234). The
-  engine adds the code to the texel (main.fp:247), and the shader reads it and takes it back out. The bit layout is at
-  the top of `src/tools/shaders_src/common.glsl` and `src/pk3/zscript/rsqne/handler.zs`. FXLab keeps the sprite slot;
-  this pack never touches it.
-- **A slot a map sets itself (UDMF `coloradd_*`) is never touched.** Sides that GITD lights itself (switches, doors)
-  carry their own color, so their walls keep the plain neon with no flashes.
-- **Liquid Variety rides the same code.** Bit 2 and bits 8-10 carry each pool's look (0..15; 0 the liquid's own). The
-  handler joins liquid sectors through two-sided lines into pools and deals each pool a card from the 13 looks shuffled
-  with the map's roll. The liquid shader recolors the texture from the look's deep color up through its color to
-  white, then adds the look's own motion.
-- **Blasts are found four ways and merged into one:**
-  - RSQ Grenade's blast director spawning (`RSQGN_Boom`)
-  - a barrel dying
-  - anything hurt by explosion damage (`DMG_EXPLOSION`)
-  - a tracked projectile whose name says it explodes (rocket, grenade, missile, BFG...) losing its MISSILE flag
-- **Ripples walk the map's two-sided lines breadth first,** with each step waiting for its tic.
-- **The shaders never spell the name of the engine's light hook.** The engine searches shader text for it and drops
-  its own when found (gl_shader.cpp:476-481). The derivatives come first in each shader, before any branch.
-
-## Build
-
-`python3 src/tools/build.py` writes the shaders from `src/tools/shaders_src/`, the GLDEFS lists and the beacon
-graphics, then zips the pk3. `python3 src/tools/check_glsl.py` compiles every program the way QuestZDoom 17.3
-assembles it, under GLSL ES 3.10 with and without the lite shader and both light models: 64 compiles. The IWAD name
-lists come from Freedoom's compatibility lists. Checked in the real QuestZDoom 17.3 engine (the series' Linux build,
-tools/rig): it boots and runs with and without GITD, with no script errors and no shader errors. The frames in
-`shots/` are the engine's own.
-
-## Known limits
-
-- **Doom 1 and Doom 2 texture names only.** Textures that only a PWAD, Final Doom or Freedoom defines (for example
-  WFALL and the AQ* set) keep GITD's plain look. Listing every IWAD name means the engine prints no
-  "nonexistent texture" lines.
-- **Warped textures.** A texture another mod or map warps in ANIMDEFS refuses a shader. The engine prints one line
-  and draws it as before. QuestZDoom's own data warps none of Doom's liquids.
-- **The lite shader switch** (`gl_lite_shader`) removes the engine's glow and the add color. Living Liquids and
-  screens still run there; the walls and floors stay plain.
-- **Material shaders off** (`gl_customshader 0`) turns the whole look off. A restart is needed either way.
-- **A switch turned off** lifts surfaces that have no shader (textures outside the Doom 1 / Doom 2 lists) by up to
-  3/255 of red. With every switch at its default and nothing happening, nothing is lifted.
-- **The muzzle pulse** comes from a gun's flash (`A_Light1`/`A_Light2`) or its ammo going down. A weapon that does
-  neither does not pulse.
-
-## Live page
-
-Open the RSQ GITD Neon page in a game alone and the game keeps running behind it while the world freezes: turn a row on or off and see it on the map at once. With the experimental Glow In The Dark loaded its two pages work the same way, and the pools are dealt again the moment its colors or profile change.
-
-## Monsters Take the Glow
-
-Neon page, on by default. Everything standing in a room picks up that room's floor glow: monsters, items and
-decorations are pulled a quarter of the way toward its color, and follow it live (profiles, rerolls, reactions,
-the live menu). With RSQ Monsters and its tier packs loaded, the tier monsters also get a band of that color
-lighting them from the feet up, 64 units like the wall band (its own "Room Glow" row turns the band off). A room
-with no floor glow stays plain, and a map's own sprite color is never touched.

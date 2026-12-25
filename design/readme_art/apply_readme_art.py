@@ -20,6 +20,9 @@ PAGES={ # README path: (key, alt for the title or None, colour)
 'Monsters':('monsters','RSQ Monsters','purple'),'Melee':('melee','RSQ Melee','red'),'ShieldSaw':('shieldsaw','RSQ ShieldSaw','brown'),'Wheel':('wheel','RSQ Wheel','white'),
 'Avatar':('avatar','RSQ Avatar','green'),'Companion':('companion','RSQ Companion','blue'),'Gadgets':('gadgets','RSQ Gadgets','purple'),
 'Whip':('whip','RSQ Whip','brown'),'Grapple':('grapple','RSQ Grapple','abyss'),
+'Controls':('controls','RSQ Controls','orange'),'ArcadeSystems':('arcadesystems','RSQ Arcade Systems','purple'),'TextureLights':('texturelights','RSQ Texture Lights','yellow'),
+'Environment':('environment','RSQ Environment','cyan'),'Droplets':('droplets','RSQ Droplets','red'),'Gore':('gore','RSQ Optimization','red'),'PlayLog':('playlog','RSQ PlayLog','green'),
+'lab/fx_lab/experimental/gitd_experimental':('glowinthedark','RSQ Glow In The Dark','fireblu'),'lab/fx_lab/experimental/fxhits':('fxlabhits','RSQ FX Lab: Hits','pink'),
 'MonsterRecolour':('monsterrecolour','RSQ Monster Recolour','red'),'weaponsets/GNRC_Reloaded':('gnrc_reloaded','GNRC Reloaded VR','yellow'),
 'weaponsets/WoS_Reloaded':('wos_reloaded','WoS Reloaded','purple'),'WADs':('wads','WADs','green'),'Renders':('renders','Renders','red'),'TestRig':('testrig','TestRig','cyan')}
 FRONT_CYCLE=['steel','lime','cyan','orange','gold','pink','blue','green','red','purple']
@@ -58,10 +61,10 @@ def run(root):
                 out.append(div); continue
             if not fence and l.startswith('## '):
                 h=l[3:].strip(); s=slug(h); k=seen2.get(s,0); seen2[s]=k+1; anchor=s if k==0 else f'{s}-{k}'
-                text,sc=art_text(h); look=TXT[col] if col else FRONT_CYCLE[n%len(FRONT_CYCLE)]; n+=1
+                text,sc=art_text(h); look=TXT.get(col,col) if col else FRONT_CYCLE[n%len(FRONT_CYCLE)]; n+=1
                 os.makedirs(os.path.join(root,ART,'heads',key),exist_ok=True)
                 gp=os.path.join(root,ART,'heads',key,anchor[:60]+'.gif')
-                COL[look]=C2[look]; header(text,look,gp,sc=sc); made+=1
+                COL[look]=C2.get(look) or COL[look]; header(text,look,gp,sc=sc); made+=1
                 prev=[x for x in out if x.strip()]
                 if not prev or prev[-1]!=div: out+=[div,'']
                 alt=plain(h).replace('"','&quot;')

@@ -2,17 +2,34 @@
 
 # RSQ Texture Lights
 
-Texture Lights (Marisa Kirisame), rebuilt for stock QuestZDoom 17.3. Every lamp drawn on a wall, floor or ceiling
-texture glows in the dark and throws light on the floor and the wall round it, with shadows, and it does so with the
-game's dynamic lights off, which is how a Quest ships.
+Every lamp drawn on a wall, floor or ceiling now lights the room. Its light lies on the floor in its own color, and walls and door frames throw shadows.
 
-<p align="center"><img src="tools/painted_light.png" alt="An exit sign's red light on the floor of a dark room, cut by the door frame"></p>
+Shoot a lamp and it goes out for the rest of the map. It works with the game's dynamic lights off, so it is made for a Quest.
 
-Doom II MAP01 with the room's light turned down: the exit sign and the door's lamps glow, and the sign's light falls
-through the doorway onto the floor. No dynamic light is on.
+**[Download RSQ_TextureLights.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TextureLights.pk3)**. It needs no other mod.
 
-<a name="how-to-play"></a>
-## How to play
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/texturelights/contents.gif" alt="Contents" height="44">
+
+1. [How to play](#how-to-play)
+2. [Keys](#keys)
+3. [Options](#options)
+4. [How it works](#how-it-works)
+5. [What it costs (the rig, 2026-12-16)](#what-it-costs-the-rig-2026-12-16)
+6. [Limits](#limits)
+7. [Tools](#tools)
+8. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/texturelights/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -25,25 +42,17 @@ through the doorway onto the floor. No dynamic light is on.
 | Shoot a lamp | It goes out for the rest of the map: sparks, a break, a dark mark | Shoot Out Lamps: On (default) |
 | Throw a switch | The switch's lamp is read again from its new texture | |
 
-## Renders (the rig, Doom II, rooms darkened to show the light)
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
 
-| | |
-|---|---|
-| <img src="tools/renders/lamps_glow_in_the_dark.png" width="400"> | **Lamps glow in the dark.** The test room at light 80 with the painted light switched off: only the lamps' own pixels are bright. |
-| <img src="tools/renders/on_and_off.png" width="400"> | **Painted light on (left) and off (right)**, MAP01's exit door. On: the door glows and the sign's red light runs down the floor. |
-| <img src="tools/renders/map05_exit_sign.png" width="400"> | **MAP05**: an exit sign's red on the floor of a dark hall, lamps glowing above it. |
-| <img src="tools/renders/floor_below_a_ledge.png" width="400"> | **A lamp over a ledge** lights the lower floor too (MAP01, the first room). |
-| <img src="tools/renders/test_room_filling_in.png" width="400"> | **The 130-lamp test room.** Left: the light arriving a sheet at a time. Right: all of it, with the lite shader on. |
-| <img src="tools/renders/gitd_modes.png" width="400"> | **With RSQ Glow In The Dark**, MAP01's first room: GITD as it is (left), its Texture Lights Mode at Lamps Light The Rooms (middle) and at Lamp Colors (right). |
-| <img src="tools/renders/before_save_and_after_load.png" width="400"> | **Before a save (left) and after a load (right)**: the same light comes back. |
-
-## Keys
+<a name="keys"></a><img src="../design/readme_art/heads/texturelights/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/texturelights/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Texture Lights
@@ -124,7 +133,9 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
 </details>
 <!-- /GEN:options -->
 
-## How it works
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="how-it-works"></a><img src="../design/readme_art/heads/texturelights/how-it-works.gif" alt="How it works" height="44">
 
 - **The table is read from the pictures.** Marisa's table covered E1M1, and the "Extreme" copy gives 241 textures the
   same made-up lamp at pixel 1,16. `tools/gen_lights.py` reads the IWAD's own textures, groups the bright pixels that
@@ -146,7 +157,9 @@ Options > Radiant Silvergun Options > RSQ Texture Lights
   Liquids Glow on, a liquid floor (lava, nukage, slime) is left to GITD, which already lights it: no double glow.
 - **What changes is worked out again**: a lamp that is shot out, a switch that is thrown, the Brightness slider.
 
-## What it costs (the rig, 2026-12-16)
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="what-it-costs-the-rig-2026-12-16"></a><img src="../design/readme_art/heads/texturelights/what-it-costs-the-rig-2026-12-16.gif" alt="What it costs (the rig, 2026-12-16)">
 
 | Map | Original: work in the load | Original: light actors | Rebuild: work, spread over tics | Rebuild: lamps |
 |---|---|---|---|---|
@@ -165,7 +178,9 @@ The painted light, same rig: Doom II MAP01 has 45 sheets; the 35 near the start 
 seconds (5,341 traces, 725 runs of light to paint), at 0.19 ms a tic while that goes on and 0.04 ms a tic after.
 MAP15 and MAP29 run at 0.03 to 0.05 ms a tic. A save, a new map and a load bring the same light back.
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/texturelights/limits.gif" alt="Limits" height="44">
 
 - The light is added to what is there, so it brightens a surface but does not light it the way a real light does: a
   monster walking through a pool of light is not lit by it. Dynamic Lights does that, for the 16 nearest lamps.
@@ -183,7 +198,9 @@ MAP15 and MAP29 run at 0.03 to 0.05 ms a tic. A save, a new map and a load bring
 - The second file in the upload, `lights2.wad` (353 GLDEFS light definitions for sprites, 98 of them duplicate names),
   is untouched.
 
-## Tools
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="tools"></a><img src="../design/readme_art/heads/texturelights/tools.gif" alt="Tools" height="44">
 
 - `tools/gen_lights.py <iwad>`: writes `RSTLDEFS.txt`, the brightmaps, `GLDEFS.rstl` and `tools/lights_preview.png`.
   `tools/wadtex.py` reads the IWAD.
@@ -191,12 +208,13 @@ MAP15 and MAP29 run at 0.03 to 0.05 ms a tic. A save, a new map and a load bring
   map, one stands the player in front of a lamp (`look.sh` takes the picture).
 - `build.sh`: packs `RSQ_TextureLights.pk3`.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/texturelights/credits.gif" alt="Credits" height="44">
 
 - **Marisa Kirisame:** Texture Lights, and the idea of lamps read from a table of texture pixels.
 - **Josh771:** Droplets, whose rebuild found the way to paint a canvas in VR that the light uses.
 - **presidentkoopa:** the series and the engine survey.
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
----
 Written from the code and the rig runs of 2026-12-16.

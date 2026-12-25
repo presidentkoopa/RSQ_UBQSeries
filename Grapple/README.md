@@ -2,10 +2,39 @@
 
 # RSQ Grapple
 
+Throw a hook at a wall, a ledge or a ceiling and fly to it.
+
+Hook a monster and you fly at it instead. Kick it, launch off, and hook the next one before you land.
+
+**[Download RSQ_Grapple.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Grapple.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/grapple/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/grapple/overview.gif" alt="Overview" height="44">
+
 A hook on a chain, fired from one hand with one key. Hook a wall and you are thrown toward it, and if the throw brings you to the lip of a ledge you are snapped up onto it; hook a monster and you fly to it, kick it, and are thrown back up into the air, where you can hook the next one. There is no rope to hold: every bite is one move, then the claw lets go.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/grapple/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -39,7 +68,9 @@ A hook on a chain, fired from one hand with one key. Hook a wall and you are thr
 | Move Range | The claw reaches that far, and the dot, the double jump's marks and Aim Assist reach as far | Range (default 1024, 256 to 2048) |
 | Type `netevent rsqgr_fire` in the console | The hook fires from the hand as it is now, the same as the key | |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/grapple/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 Options > Customize Controls > RSQ Grapple
@@ -49,7 +80,9 @@ Options > Customize Controls > RSQ Grapple
 | Fire Hook | none | `+rsqgr_hook` |
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/grapple/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Grapple
@@ -82,7 +115,9 @@ Options > Radiant Silvergun Options > RSQ Grapple
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/grapple/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -97,7 +132,9 @@ Options > Radiant Silvergun Options > RSQ Grapple
 | RSQ Grenade | Where an air spike lands, its Neon Crescent explosion is asked for, credited to you and sparing you. Without it: the blood, the flames and the shockwave only, and the spiked monster itself is not hurt |
 | Any mod that asks | RSQ Grapple answers a service, `RSQGR_Service`, with the kick count, the best count and the kicks this map, what the hook is doing, the last events by name, and when a monster was last kicked. It answers only names that start `g2.`; every older name gets "no grapple" |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/grapple/limits.gif" alt="Limits" height="44">
 
 - There is no rope. Nothing in the code reads a grip, a trigger, alt fire, Use or a stick: the mod reads the Fire Hook key and the jump button and nothing else. You cannot hold on, climb, reel in or swing.
 - One hand gesture does something: both hands swung down hard together, in the air, during the fly-to or just after a kick (the air spike). No other hand movement is read: you cannot yank a monster to you.
@@ -112,7 +149,9 @@ Options > Radiant Silvergun Options > RSQ Grapple
 - Under a low ceiling the kick-off and the double jump rise only as far as there is room.
 - The aim dot does not show while a bite is playing or while you hang.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/grapple_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/grapple/credits.gif" alt="Credits" height="44">
 
 The full list is in **CREDITS.txt**.
 
@@ -123,5 +162,4 @@ The full list is in **CREDITS.txt**.
 - **id Software:** Doom II's flame (FIRE), read from the IWAD.
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 
----
 Written from the code at commit b95023e8e, 2026-11-27. The air spike's rows were added the same day, from the code as changed after that commit.

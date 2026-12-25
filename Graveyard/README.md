@@ -2,12 +2,32 @@
 
 # RSQ Graveyards
 
-Where a player died, a gravestone stands the next time that map comes up, with a small candle light. The stones are
-kept between games. Press Use on a stone to read who died there and what killed them. With Legion of Bones loaded,
-a dead monster can get up again as its undead.
+Die, and the next time you play that map a gravestone stands where you fell, with a small candle beside it. Press Use on it to read who died there and what killed them.
 
-<a name="how-to-play"></a>
-## How to play
+The stones are kept between games, so your maps slowly fill up with your mistakes.
+
+**[Download RSQ_Graveyard.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/graveyard_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/graveyard/contents.gif" alt="Contents" height="44">
+
+1. [How to play](#how-to-play)
+2. [Keys](#keys)
+3. [Options](#options)
+4. [Works with](#works-with)
+5. [Limits](#limits)
+6. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/graveyard_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/graveyard_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/graveyard/how-to-play.gif" alt="How to play" height="44">
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -39,13 +59,17 @@ a dead monster can get up again as its undead.
 | Kill a monster that rises | It waits Legion of Bones' own Respawn Delay (its menu) | Legion of Bones; Random Delay: Off (default On) |
 | Kill a Brutal Doom, XMVE or plain Doom monster | It stays dead. Legion of Bones' own monster swaps run as Legion of Bones ships them | Legion of Bones; Bones Bridge: Off (default On) |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/graveyard_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/graveyard/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/graveyard_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/graveyard/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Graveyards
@@ -85,7 +109,9 @@ Options > Radiant Silvergun Options > RSQ Graveyards
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/graveyard_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/graveyard/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -98,7 +124,9 @@ Options > Radiant Silvergun Options > RSQ Graveyards
 | Every series mod | One "Radiant Silvergun Options" entry; this mod adds the RSQ Graveyards page to it |
 | (its own service) | `gy_RSQService` answers "stone.life" (Score), "bones.graves" and "stones.pulse" (Miniboss); any other request gets 0 |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/graveyard_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/graveyard/limits.gif" alt="Limits" height="44">
 
 - Playing alone, your own death's stone is not there when you die: it stands from the next time the map is loaded. A Score life's gold stone is the one that stands at once.
 - The stones are kept in three settings (`gy_hashes`, `gy_locations`, `gy_obituaries`) on each machine, never in a saved game: they last across saves, new games and sessions, and loading an earlier save does not take a later death's stone away.
@@ -114,7 +142,9 @@ Options > Radiant Silvergun Options > RSQ Graveyards
 - A Rise Chance saved at 50 (the old default) is moved to 15 once: in the config at the first start, and in a game saved before 2026-11-27 when it loads. Any other saved value is kept, and 50 chosen again afterwards stays.
 - There is no key: the two remove commands are menu buttons (and console commands).
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/graveyard_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/graveyard/credits.gif" alt="Credits" height="44">
 
 - **m8f** (Alexander Kromm, github.com/mmaulwurff/graveyard): **Graveyards**, the mod this edition is built on: the
   stones, the store across sessions, the obituaries, the remove commands, netgame support, and the Zabor VM abort handler.
@@ -137,5 +167,4 @@ Options > Radiant Silvergun Options > RSQ Graveyards
 **Licence:** GPLv3 (`copying.txt`). The RSQ Edition's changes are GPLv3 too. You may share and change this pack under
 that licence; keep m8f's copyright and the licence with it.
 
----
 Written from the code at commit a283738bb, 2026-11-27; updated the same day for the owner's rising made rare (Rise Chance 50 to 15).

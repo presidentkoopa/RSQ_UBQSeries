@@ -2,53 +2,40 @@
 
 # RSQ Gadgets
 
+Sentries, sticky mines, a car bomb you drive, a shield wall, a ring of fire, jump pads, a hologram of you, a motion scanner and more. You hold them, throw them, stick them on walls and work them **with both hands**.
+
+**Every one of them is used up.** Nothing recharges, so pick your moment. They also work on each other: drop a mine on the car's roof, or throw a gadget into one jump pad and it flies out of the other.
+
+**[Download RSQ_Gadgets.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3)**. It needs no other mod. Run on the test rig; not worn in a headset yet.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/gadgets/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Options](#options)
+4. [Works with](#works-with)
+5. [Limits](#limits)
+6. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/gadgets/overview.gif" alt="Overview" height="44">
+
 Three sentries, four mines, a car bomb, a shield, a burner, jump pads, a hologram decoy, a motion scanner, an emergency button and stingers. You hold them, throw them, stick them on walls and work them **with both hands**. **Every one of them is used up.** Nothing recharges. Each is a weapon in slot 0, so either hand, RSQ Wheel and the holsters hold it like a gun.
 
 Re-forged 2026-12-24, with RSQ Avatar's own hands closed on each. Run on the 17.3 rig. Not worn in a headset yet.
 
-<table>
-<tr>
-<td align="center" width="33%"><img src="renders/sentry_cannon.jpg" alt="Sentry Cannon: far, slow, every shell goes off" width="290"><br><sub>Sentry Cannon: far, slow, every shell goes off</sub></td>
-<td align="center" width="33%"><img src="renders/sentry_gatling.jpg" alt="Heavy Sentry: slow to turn, 200 rounds" width="290"><br><sub>Heavy Sentry: slow to turn, 200 rounds</sub></td>
-<td align="center" width="33%"><img src="renders/sentry_light.jpg" alt="Light Sentry: on them at once" width="290"><br><sub>Light Sentry: on them at once</sub></td>
-</tr>
-<tr>
-<td align="center" width="33%"><img src="renders/mine_charge.jpg" alt="Wall Charge: pull the ring, press it on" width="290"><br><sub>Wall Charge: pull the ring, press it on</sub></td>
-<td align="center" width="33%"><img src="renders/mine_arms.jpg" alt="Clamp Mine: holds a monster. Throw him" width="290"><br><sub>Clamp Mine: holds a monster. Throw him</sub></td>
-<td align="center" width="33%"><img src="renders/mine_trip.jpg" alt="Laser Mine: 45 seconds of beam" width="290"><br><sub>Laser Mine: 45 seconds of beam</sub></td>
-</tr>
-<tr>
-<td align="center" width="33%"><img src="renders/mine_ball.jpg" alt="Hazard Ball: rolls after them" width="290"><br><sub>Hazard Ball: rolls after them</sub></td>
-<td align="center" width="33%"><img src="renders/car.jpg" alt="Car Bomb: drive it in" width="290"><br><sub>Car Bomb: drive it in</sub></td>
-<td align="center" width="33%"><img src="renders/handset.jpg" alt="... with both hands on its remote" width="290"><br><sub>... with both hands on its remote</sub></td>
-</tr>
-<tr>
-<td align="center" width="33%"><img src="renders/shield.jpg" alt="Shield: its claws open and the wall goes up" width="290"><br><sub>Shield: its claws open and the wall goes up</sub></td>
-<td align="center" width="33%"><img src="renders/burner.jpg" alt="Burner: 30 seconds of fire round it" width="290"><br><sub>Burner: 30 seconds of fire round it</sub></td>
-<td align="center" width="33%"><img src="renders/pad.jpg" alt="Jump Pads: a pair, pulled apart" width="290"><br><sub>Jump Pads: a pair, pulled apart</sub></td>
-</tr>
-<tr>
-<td align="center" width="33%"><img src="renders/decoy.jpg" alt="Holo Decoy: they go for you, over there" width="290"><br><sub>Holo Decoy: they go for you, over there</sub></td>
-<td align="center" width="33%"><img src="renders/scanner.jpg" alt="Motion Scanner: them, through the walls" width="290"><br><sub>Motion Scanner: them, through the walls</sub></td>
-<td align="center" width="33%"><img src="renders/alarm.jpg" alt="Emergency Button: flip the cage, hit it" width="290"><br><sub>Emergency Button: flip the cage, hit it</sub></td>
-</tr>
-<tr>
-<td align="center" width="33%"><img src="renders/stinger.jpg" alt="Swarmers: point, and they go there" width="290"><br><sub>Swarmers: point, and they go there</sub></td>
-<td align="center" width="33%"><img src="renders/stick.jpg" alt="What is left in your hand sets them off" width="290"><br><sub>What is left in your hand sets them off</sub></td>
-</tr>
-</table>
-<table>
-<tr>
-<td align="center" width="50%"><img src="renders/game_drive.jpg" alt="Both hands on the remote: the car drives and they look" width="400"><br><sub>In the game: both hands on the remote, the car going out</sub></td>
-<td align="center" width="50%"><img src="renders/game_doomguy.jpg" alt="The scanner in Doomguy's glove" width="400"><br><sub>In the game: the scanner in Doomguy's glove</sub></td>
-</tr>
-</table>
-<p align="center"><sub>The pieces as they came out of the forge (RS_Forge2 examples/gadgets), 2026-12-24.</sub></p>
-
 <p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
 
-<a name="how-to-play"></a>
-## How to play
+<a name="how-to-play"></a><img src="../design/readme_art/heads/gadgets/how-to-play.gif" alt="How to play" height="44">
 
 One rule for all of them:
 
@@ -105,7 +92,7 @@ What stands when you leave a map stays behind and is lost.
 
 <p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
 
-## Options
+<a name="options"></a><img src="../design/readme_art/heads/gadgets/options.gif" alt="Options" height="44">
 
 Options > Radiant Silvergun Options > RSQ Gadgets
 
@@ -118,7 +105,9 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | Load Gadgets Early | On | Loads the pictures of the gadgets you carry ahead of time, so the game does not hitch the first time you pull one out |
 | Reset All | (button) | Every setting back to its default |
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/gadgets/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -131,13 +120,17 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | RSQ Glow In The Dark | Its Fake Lights stand in for this mod's lights |
 | RSQ Ballistics | The two gatling sentries fire its True Bullets (asked by name: its service's "truebullet") |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/gadgets/limits.gif" alt="Limits" height="44">
 
 - A rocket that bursts on the shield can still reach you with its blast.
 - With both hands' grips closed on the car's remote the engine aims it from hand to hand, and your forearm may stand off the glove a little.
 - Drop Chance is rolled for every monster and every item, and a map lays out two at most, when Gadgets in Levels is on.
 - On the Quest's own bindings the gun hand's grip is also alt fire. A grip with a gadget in reach, or at the pouch, only takes it; a grip anywhere else sets off what is out.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/gadgets/credits.gif" alt="Credits" height="44">
 
 Every original author, tool by tool, is in **CREDITS.txt**: Captain Toenail, David Raven, DeVloek, Gothic, Mor'ladim, Player701, scalliano and those they credit; and the mods the forged pieces were drawn from. Sounds and effects are RS CombatFX's, RS Ballistics', RSQ Saber's and RSQ FX Lab's.

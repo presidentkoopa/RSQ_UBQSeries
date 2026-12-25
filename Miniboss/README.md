@@ -2,10 +2,40 @@
 
 # RSQ Miniboss
 
+Boss fights you earn. Kills, kill chains and moving through the map fill a meter. When it is full, turn the inside of your wrist to your eyes and press Use to call the Boss in, or wait and it comes anyway.
+
+It lands with its thralls around you. Kill them first, then hit its weak points while it winds up. After four Boss fights, a **Big Boss** is next.
+
+**[Download RSQ_Miniboss.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Miniboss.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/miniboss/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [The short version](#the-short-version)
+3. [How to play](#how-to-play)
+4. [Keys](#keys)
+5. [Options](#options)
+6. [Works with](#works-with)
+7. [Limits](#limits)
+8. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/miniboss/overview.gif" alt="Overview" height="44">
+
 A Boss fight you earn and call in. Killing, chaining kills and moving through the map fill the Boss meter; when it is full you turn the inside of your off-hand wrist to your eyes and press Use on the Start Fight card (or wait), and a Boss lands with its thralls around you. Beat it for a world tier step, a Score life crate and a kiosk of legendary weapons; four Boss fights fill the Big Boss bar, and a Big Boss comes alone. The menu calls the mod **RSQ Boss**. LegenDoom Lite and Mikk-'s Champions are built in.
 
-<a name="guide"></a>
-## The short version
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="guide"></a><a name="the-short-version"></a><img src="../design/readme_art/heads/miniboss/the-short-version.gif" alt="The short version" height="44">
 
 What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, in plain words. The rows under
 [How to play](#how-to-play) have every number.
@@ -19,8 +49,9 @@ What the F1 page (RSQ Controls' How To Play, the BOSS tab's GUIDE) says first, i
 | Gold | What the kiosk takes. Only Bosses, Big Bosses and legendary Champions spill gold bits when they die. | **Pick it up:** walk over the bits.<br>**Kept:** in RSQ Score, and with your save. |
 | The kiosk | Every Boss you beat leaves one where it fell. Stand still beside it for 2 s and it opens. | **Offers:** three different guns you carry, each with its own legendary (with Gun Bonsai VR's Expanded Gun Bonsai, also a helmet: a free player level instead).<br>**Buy:** point a hand at an offer to read its card, pull that trigger. Common 150, Uncommon 250, Rare 500, Epic 900.<br>**One gun:** one buy a kiosk. It upgrades a gun you carry and never gives you one.<br>**Odds:** a Boss kiosk's rarities climb with the World Tier, from Common 60 / Uncommon 30 / Rare 10 at the first color to 5 / 25 / 70 at Red.<br>**LUCKY:** alt fire on an offer spends a Score life for one rarity up, once. It rolls a new effect of that rarity: the one shown is replaced.<br>**Regular Customer** (a Gun Bonsai VR card, Expanded Gun Bonsai): one more offer, then LUCKY for 300 gold, then a second purchase at twice the price.<br>**REPAIR:** with Gun Cards, your guns back to full condition for gold. |
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/miniboss/how-to-play.gif" alt="How to play" height="44">
 
 "Boss" is the miniboss of a fight; "thralls" are the monsters that land with it. "Watch check" is the back of a wrist turned to your eyes; "pulse check" is the inside of the off-hand wrist turned to your eyes. Distances: 32 map units are 1 m.
 
@@ -116,13 +147,17 @@ The series sizes itself to whatever maps you load. There is no list of supported
 | Call a fight with Graves Rise on | Now and then (30 fights in 100, rolled as it lands, with no sign which), RSQ Graveyards' tombstones raise Legion of Bones undead as it lands (one a stone, or one per thrall a stone; the map or a radius). The other fights wake no grave | Graves Rise: On (default Off); Graves Rise Chance (default 30); Legion of Bones and RSQ Graveyards |
 | Play with Rank Difficulty off | The world tier stays where RSQ Monsters' page sets it; Boss wins and losses still step it | Rank Difficulty: Off (default On) |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/miniboss/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/miniboss/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Boss
@@ -462,7 +497,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/miniboss/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -482,7 +519,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 | RSQ Graveyards with Legion of Bones | Graves Rise ("bones.graves"), at a fight whose Graves Rise Chance roll wins; its stones beat with the waiting meter ("stones.pulse") |
 | Services this mod answers | RSQMB_Service: miniboss, thrall, wasboss, lives, invulnerable, shield, living, legendary, colour, bossfight, tier, bigboss, ex, ex.ready, rank, rank.tier, rank.step (RSQ Arcade Systems' knife switch: one color up or down), director, director.relax, bossfights, fightcard.up, meter, meter.ready, bossfor (rewards, headlock, ldhealth), rank.life, power, power.colour, power.comeback (a player's damage multiplier now in thousandths, its colour part, the comeback's tics left; RSQ Score's DMG readout reads them); ui: meter.bottom, meter.x, meter.w, meter.h; objects: boss, thrall, fight.target; strings: powers, bigname; always 0: enraged, greed, window, segments, shielded, callin. RSQMB_GCopyService: reader, inspect, inspect.tics, inspect.any, pulse, pose.why |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/miniboss/limits.gif" alt="Limits" height="44">
 
 - There is no key of its own: every call is Use on the Start Fight card (with Call It In on), or the timer. The watch check and Use call nothing.
 - Use is not taken from the engine: the press that calls a fight also does whatever Use does where you stand.
@@ -497,7 +536,9 @@ Options > Radiant Silvergun Options > RSQ Boss
 - A Big Boss comes alone; without RSQ Monsters it is the map's strongest monster type.
 - Without RSQ VisualRewards there are no beams (Doom's teleport fog instead), the big words are printed on screen, and a Boss's lost life throws no ammo bits.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/miniboss_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/miniboss/credits.gif" alt="Credits" height="44">
 
 The full list is in **CREDITS.txt**.
 
@@ -515,5 +556,4 @@ The full list is in **CREDITS.txt**.
 - **id Software:** the sprites, sounds and small-font X, read from the IWAD (not shipped).
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 
----
 Written from the code at commit a283738bb, 2026-11-27; updated the same day for the owner's answers (F1 to F4, one weapon a kiosk, the ammo burst when a Boss loses a life), and for the owner's rising made rare (Graves Rise Chance, 30).

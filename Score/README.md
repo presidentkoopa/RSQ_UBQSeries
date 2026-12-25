@@ -2,14 +2,41 @@
 
 # RSQ Score
 
+Every kill pays points, and it pays more for how you did it. Head shots, close calls, punches, shots sent back at whoever fired them: each has a name and a bonus, and the right moves in a row make a combo.
+
+Fill the bar and you earn an extra life. When a hit would kill you, the life is spent instead, and you come back at full health in a ring of fire.
+
+**[Download RSQ_Score.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Score.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/score/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/score/overview.gif" alt="Overview" height="44">
+
 RSQ Score turns every kill into points and names how you made it. Every kill pays its monster's spawn health, and how you made it adds bonus rows under the score line in five families (Efficiency, Style, Daring, Melee, Counterplay), up to 3 x base a kill; hit one monster with the right moves in order, no more than 3 s apart, and a named combo pays on top. Fill the reward bar and you hold a Score life: a hit that would kill you is caught instead, holding you at 1 health, setting you to full and setting off a blast round you, and the gold life crate gives another. It judges head shots for every kind of monster, rolls critical shots that double a hit, keeps the gold bank RSQ Miniboss's Boss kiosk spends, and lists every row, its bonus and what it needs in its Glossary, on its own page and as the SCORE tab of How To Play (RSQ Controls). Champion kills and RSQ Miniboss's Rank pay their own rows as well.
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/score/how-to-play.gif" alt="How to play" height="44">
 
 Score has no keys. It watches your kills and names them. "Base" is the killed monster's spawn health, in points. A bonus written "+0.3 x base" adds three tenths of that. The word in brackets is the row's family: its colour and its column on the HUD. "A big moment" means the kill also asks for the short slow motion of its own row below. 1 s is 35 tics.
-
-<p align="center"><img src="../design/readme_art/mods/score_revive_fire.gif" alt="The revive fire: PSX Doom fire spiraling out from you when a Score life is spent" width="480"></p>
 
 | Do this | What happens | Needs |
 |---|---|---|
@@ -446,13 +473,17 @@ A named combo is a row of the Combo Chain. Hit one monster with the steps in ord
 
 </details>
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/score/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/score/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Score
@@ -566,7 +597,9 @@ Options > Radiant Silvergun Options > RSQ Score
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/score/works-with.gif" alt="Works with" height="44">
 
 Score links to no other mod. It finds each one by a service, class or setting name, and every row that needs a mod gives nothing without it.
 
@@ -594,7 +627,9 @@ Score links to no other mod. It finds each one by a service, class or setting na
 | LegenDoom | Found by its lump `LEGNDLIB`; its tokens `LDLegendaryMonsterToken` and `LDLegendaryMonsterTransformed` are read by name |
 | Critical Shots (mk-crits) or RandomCrits | With either loaded (found by `csh_Brain`, `csh_critController` or `RandomCrits_EventHandler`) Score's own critical shots do nothing, and say so once in the console |
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/score/limits.gif" alt="Limits" height="44">
 
 - Score has no keys of its own: it ships no KEYCONF and reads no bind. The only buttons it looks at are each hand's fire and alt fire, to tell which hand shot.
 - The reward bar starts empty on every new map unless New Map Keeps is Everything. With New Map Keeps at Nothing or Total every new map starts with 0 Score lives, the starting life of a new game included; Plus Rewards and the default, Everything, keep them.
@@ -617,7 +652,9 @@ Score links to no other mod. It finds each one by a service, class or setting na
 - Wrist Score shows only in VR.
 - Two names are used twice, by a bonus row and by a named combo: Bouncer, Riot Control.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/score_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/score/credits.gif" alt="Credits" height="44">
 
 The full list, with every file and its origin, is in **CREDITS.md**.
 
@@ -639,5 +676,4 @@ The full list, with every file and its origin, is in **CREDITS.md**.
   digits on the wrist, all read from the IWAD (not shipped).
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 
----
 Written from the code at commit d66896944, 2026-11-27. The lives default, the rows and combos taken out and the four new rows (Kick, Air Spike, Wide Swing, Ground Crack) are from the code as changed later that day, over commit 8eaad88ea. That code is not compiled and not run yet.

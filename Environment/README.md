@@ -2,6 +2,35 @@
 
 # RSQ Environment
 
+Doom's maps, with sound and weather. Doors sound like what they are made of, computers hum, caves drip, and a big hall echoes.
+
+Under open sky there is real weather, and it depends on where you are: meteors over Phobos, dust storms on Mars, rain and snow on Earth, ash and fire in Hell. Each map gets its own kind of day and its own time, from dawn to night.
+
+**[Download RSQ_Environment.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Environment.pk3)**. It needs no other mod.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/environment/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [Limits](#limits)
+7. [What it costs](#what-it-costs)
+8. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/environment/overview.gif" alt="Overview" height="44">
+
 The world, heard and weathered. Walls, floors and ceilings sound like what they are, and doors sound like what they are
 made of. Rooms, liquids, skies and decorations hum, drip and burn. Under open sky the weather is a PLACE: Phobos' meteors
 over an airless moon, Deimos' sky tearing open onto Hell, Mars' dust storms, dust devils and CO2 frost, Earth's rain,
@@ -13,8 +42,9 @@ MTO Liquids, OpenWindows and LiveReverb). Doom II's 30th-anniversary palette com
 Two more small ones are built in since 2026-12-22: Subtlelights (smaller, softer lights on Doom's own shots, torches, lamps
 and pickups) and Bloom Boost (bright things glow more).
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/environment/how-to-play.gif" alt="How to play" height="44">
 
 Nothing to press: it plays around you. Every row is a switch or a slider on the mod's page.
 
@@ -54,13 +84,17 @@ Nothing to press: it plays around you. Every row is a switch or a slider on the 
 | Go into slow motion | The world's sounds drop in pitch and the pops thin out | RSQ SlowMo |
 | Fight a Boss | The world's sounds duck under the fight | RSQ Miniboss |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/environment/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/environment/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Environment
@@ -143,7 +177,9 @@ Options > Radiant Silvergun Options > RSQ Environment
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/environment/works-with.gif" alt="Works with" height="44">
 
 | Mod | What happens |
 |---|---|
@@ -163,7 +199,9 @@ Options > Radiant Silvergun Options > RSQ Environment
 Inside the mod, the parts do not double up: with World on, Ambience leaves the liquids to World; with Weather on, it leaves
 the sky to Weather.
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/environment/limits.gif" alt="Limits" height="44">
 
 - Weather falls where the sky is open over you; maps whose sky is seen through a visual line portal get weather on this side only.
 - Weather's particles are engine particles: they share the engine's particle pool with everything else and are the first to be dropped when it is full, so Brutal Doom's and RSQ Optimization's effects always win. Built for PCVR (owner 2026-12-17); a heavy storm on a Quest standalone may cost more than it should.
@@ -175,7 +213,9 @@ the sky to Weather.
 - Ambience sounds on decorations placed in the map; a decoration spawned later in the map (by a script) is not heard.
 - The door sounds are placeholders (Doom's own door sounds at other pitches) until their own recordings go in.
 
-## What it costs
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="what-it-costs"></a><img src="../design/readme_art/heads/environment/what-it-costs.gif" alt="What it costs" height="44">
 
 From the five code reads of 2026-12-16 (docs/REVIEWS.md) and the rig (QuestZDoom 17.3 for Linux, Freedoom 2):
 
@@ -194,7 +234,9 @@ Bugs fixed on the way: FancyWorld's bloodfalls were silent (wrong file names); A
 under Brutal Doom 22 and changed every actor's Species; Universal Ambience's room size test was wrong for a quarter of its
 rooms.
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/environment_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/environment/credits.gif" alt="Credits" height="44">
 
 - **FancyWorld v2**: its author (credits.txt in v2: Gutawer and PhantomBeta for ZScript help); sounds from id Software,
   Nintendo, Epic Games, Valve, Bungie, Bethesda, Volition and Remedy/Rockstar, as v2's credits list them.

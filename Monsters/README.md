@@ -2,18 +2,46 @@
 
 # RSQ Monsters
 
+Every monster comes in thirteen colors, and the color tells you how tough it is. Green leaves acid. Cyan freezes you. Yellow sets you alight. Red gets angry when it is hurt. Black and White are bosses.
+
+One setting picks the color the whole map stands at. Turn it up when it gets easy, and every monster on the map changes with it.
+
+**[Download RSQ_Monsters.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Monsters.pk3)**. It needs no other mod. Load it before the painted tier packs (`RSQ_BDXMTiers_<Color>`), if you use those.
+
+Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
+
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="contents"></a><img src="../design/readme_art/heads/monsters/contents.gif" alt="Contents" height="44">
+
+1. [Overview](#overview)
+2. [How to play](#how-to-play)
+3. [Keys](#keys)
+4. [Options](#options)
+5. [Works with](#works-with)
+6. [The ColorfulHell ladder](#the-colorfulhell-ladder)
+7. [Limits](#limits)
+8. [Credits](#credits)
+
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+# The deep dive
+
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="overview"></a><img src="../design/readme_art/heads/monsters/overview.gif" alt="Overview" height="44">
+
 RSQ Monsters puts every monster on one ladder of thirteen colours, numbered by strength: Common, Green, Blue, Purple, Cyan, Brown, Yellow, FireBlu, Gray, Red, Abyss, and the two boss colours, Black and White. One setting, the Monster Tier (Common to Red on the menu), sets the colour the monsters stand at: every monster on the map moves to it, every new one spawns at it, and RSQ Miniboss raises it for a Boss won and lowers it for a Boss lost. A monster about to change flashes full bright, for 5 to 25 tics, in the colour it is becoming, and a changed monster stays itself: the share of health it had lost, its Champions champion, its LegenDoom legendary, its Universal Entropy size and its place in RSQ Score's count go with it.
 
 The Monster Set picks which monsters the maps get: Brutal Doom's and XMVE's own (BD22 XMVE, the default; Doom's own when Brutal Doom is not loaded), Doom's own whatever else is loaded (Vanilla), or Colourful Hell's (ColorfulHell). Brutal Doom's, XMVE's and Doom's monsters get the tier kit, the same body with more health, damage and speed, less flinching and a power for each colour (Green's acid, Blue's zap, Purple's extra shot, Cyan's ice and sideways hop, Brown's healing, Yellow's fire, FireBlu's twin shots and death blast, Gray's stone skin, Red's rage, Abyss's phasing and rising again, and Black's and White's call for help), and Painted Colour Art draws Brutal Doom's and XMVE's monsters from painted frames in their colour, or a tint of it, down to their corpses, crawlers, limbs and gibs. Colourful Hell's set is 17 families in 13 colours, each colour its own monster with its own name, health and attacks, with the Black and White bosses, 16 EX bosses (Colourful Hell 1.04 and Colourful Hell Plus), its own switches, and railguns that fire a travelling beam you can step out of. It also chooses where RSQ Miniboss's Boss and thralls come from and fills the Big Boss pool, can float each monster's tier gem over its head (Tier Icons, off by default), and has Monster Diagnostics on Test and Debug to spawn any colour of any family, read the aimed monster's tier and step it up.
 
 **Tier Looks:** for your own screenshots, Test and Debug > Tier Looks Lineup (or the console: `rsqlt_lineup`, then `rsqlt_lineup_hit`, `rsqlt_lineup_wipe`, `rsqlt_lineup_hurt`, `rsqlt_lineup_clear`) stands one monster in all 13 colors in a row in front of you. With the twelve tier packs loaded, every color gets its own look drawn on the monster, a hit burst or ring, and a wipe when a monster goes up a tier. One Baron per tier, down, and each look, across:
 
-<p align="center"><img src="../design/readme_art/screens/fxlab_enemies_looks.png" alt="RSQ Monsters' tier looks, in the game: one Baron per tier, each in its look" width="600"></p>
-
 **The BDXM Bestiary:** every tier, Colourful Hell's roster, the arrival beams and the 18 Big Bosses, shot in the engine: [the PDF](docs/bestiary/RSQ_BDXM_Bestiary.pdf), and its [ModDB images](docs/bestiary/), the animated pages with the tier looks running ([Cover](docs/bestiary/RSQ_BDXM_01_Cover_Tier_Looks.gif), [The Ladder](docs/bestiary/RSQ_BDXM_02_Color_Ladder.gif), [BD XMVE Tiers](docs/bestiary/RSQ_BDXM_03_BD_Tiers.gif), [XMVE Tiers](docs/bestiary/RSQ_BDXM_04_XMVE_Tiers.gif), [Tier Looks](docs/bestiary/RSQ_BDXM_11_Tier_Looks.gif), [Arcade Finish](docs/bestiary/RSQ_BDXM_12_Arcade_Finish.gif)), and the [release page](https://www.moddb.com/mods/brutal-doom/downloads/rsq-bd-xmve-monstertiers-complete).
 
-<a name="how-to-play"></a>
-## How to play
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="how-to-play"></a><img src="../design/readme_art/heads/monsters/how-to-play.gif" alt="How to play" height="44">
 
 RSQ Monsters has no keys: it changes the monsters you fight. "Kit" is the tier kit a Brutal Doom, XMVE or Doom monster carries; "ColorfulHell monster" is one of Colourful Hell's. The page is Options > Radiant Silvergun Options > RSQ Monsters. 35 tics are 1 s.
 
@@ -78,13 +106,17 @@ RSQ Monsters has no keys: it changes the monsters you fight. "Kit" is the tier k
 | Set Cyan Monsters Dodge, Lead-Aimed Shots, Red Boss Form, Orange Revenant, Normal Rocket Damage, Abyss Shot Markers | Colourful Hell's own switches for its monsters (Test and Debug, ColorfulHell Switches) | ColorfulHell monsters |
 | Set Boss From or Thralls From | RSQ Miniboss takes its Boss from the map's own monsters (Monster Set) or Colourful Hell, and its thralls as the Boss, from Colorful Hell (default), or from the map's own monsters | RSQ Miniboss |
 
-## Keys
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="keys"></a><img src="../design/readme_art/heads/monsters/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
 This mod has no keys.
 <!-- /GEN:keys -->
 
-## Options
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="options"></a><img src="../design/readme_art/heads/monsters/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
 Options > Radiant Silvergun Options > RSQ Monsters
@@ -225,7 +257,9 @@ Options > Radiant Silvergun Options > RSQ Monsters
 </details>
 <!-- /GEN:options -->
 
-## Works with
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="works-with"></a><img src="../design/readme_art/heads/monsters/works-with.gif" alt="Works with" height="44">
 
 | Mod | What changes |
 |---|---|
@@ -244,7 +278,9 @@ Options > Radiant Silvergun Options > RSQ Monsters
 | Every series mod | One Radiant Silvergun Options entry; this mod adds the RSQ Monsters page to it |
 | (its own service) | `RSQMN_RosterService`: GetInt "set", "tier", "ex", "spawn.odds", "tier.next", "tier.ago", "tier.from", "headshot", "retier", "class.set", "class.tier"; GetString "set.class", "set.class.ex". Any other request: -1 or "" |
 
-## The ColorfulHell ladder
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="the-colorfulhell-ladder"></a><img src="../design/readme_art/heads/monsters/the-colorfulhell-ladder.gif" alt="The ColorfulHell ladder">
 
 Each colour of each family is its own monster: its name and spawn health, from the code (`zscript/monsters/RS_Retier.zs` `ClassFor`, and each class). The Common ones are Doom's own monsters with Doom's health. Under a tier change or a Monster Tier above Common a body gets its family's ladder health instead, where that is higher. A name in brackets has no name of its own in the code.
 
@@ -299,7 +335,9 @@ Each colour of each family is its own monster: its name and spawn health, from t
 
 </details>
 
-## Limits
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="limits"></a><img src="../design/readme_art/heads/monsters/limits.gif" alt="Limits" height="44">
 
 - The Monster Tier stops at Red, also when it is set higher (in the console, or by RSQ Miniboss after a Boss win): a value above Red counts as Red, on a new map too. Abyss, Black, White and the steps past White come only from a change another mod asks for or from Test and Debug.
 - A change of Monster Set takes hold on the next map or a restart; the monsters already there stay as they are.
@@ -315,7 +353,9 @@ Each colour of each family is its own monster: its name and spawn health, from t
 - Test and Debug's logs print to the console and the screen.
 - There are no keys: every control is a menu row (and the console events above).
 
-## Credits
+<p align="center"><img src="../design/readme_art/mods/monsters_divider.png" alt=""></p>
+
+<a name="credits"></a><img src="../design/readme_art/heads/monsters/credits.gif" alt="Credits" height="44">
 
 - **Colourful Hell** by **Hege Cactus** ([its thread](https://forum.zdoom.org/viewtopic.php?t=47980)): every
   ColorfulHell monster, its colours, names, numbers, attacks, sounds and switches, rebuilt in ZScript from its
@@ -330,5 +370,4 @@ Each colour of each family is its own monster: its name and spawn health, from t
 - **id Software:** the Doom monsters, sprites and sounds the Common forms use, read from the IWAD.
 - **QuestZDoom** (Emawind and Team Beef): the engine.
 
----
 Written from the code at commit 678a73284, 2026-11-27; updated for the owner's answers F1, F2, F3 and F7 the same day.
