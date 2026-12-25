@@ -1,3 +1,9 @@
+# play1, 2026-12-25 13:06 (his "Yes, 1 launch only"): IT DID NOT LOAD. NO SCENE RAN
+
+`seats.zs` line 230: a field named `reTurn`, which is the word `return` to an engine whose names ignore case. Mended. Since then every changed file is read by the engine's own grammar without the engine
+(`tools/zsyntax/zsyntax.py`; it finds that very fault in the old file, and none now), and by `names.py` for names nothing declares and wrong numbers of arguments. `next.sh` refuses to launch what the
+first of them refuses. WHAT THEY CAN NOT SEE: a wrong type. The check below is still owed, whole.
+
 # OWED: `T=testplay tools/testnext/next.sh play1`, ONE LAUNCH, on branch `companion-bonsai`. NOTHING OF 12-25 AFTERNOON IS COMPILED OR RUN. WAITS FOR HIS WORD
 
 | Scene | What must be so |

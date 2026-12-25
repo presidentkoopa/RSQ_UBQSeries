@@ -41,7 +41,8 @@ The check, all of it in one launch: `T=testsquad tools/testnext/next.sh <name>`;
 ## CODED 12-25, NOT COMPILED, NOT RUN: branch `companion-bonsai`, which holds all of it. WAITS FOR HIS WORD TO RUN ONE CHECK
 His yes on the cards of 12:25. He cuts you off in a hunt (`cutoff.zs`); FX Lab: Hits at a level-up (its live source is `lab/fx_lab/experimental/fxhits`, NOT `lab/fx_lab/hits`); F1's RIP tab, written from
 `help.zs` by `tools/f1_rows.py` (run it after any change there); air hockey and pool (`seats.zs`, Arcade Systems' `seats.zs`), his guns on the gun bench; Gun Bonsai VR: Beam, a record for his bare
-hands with the five melee upgrades, a respec on his screen. The check: `T=testplay tools/testnext/next.sh play1`, one launch, some 9 minutes. Passed: merge to `main`, rebuild the five packs, deliver.
+hands with the five melee upgrades, a respec on his screen. The check: `T=testplay tools/testnext/next.sh play2`, one launch, some 9 minutes; play1 (13:06, the one he allowed) stopped at a
+reserved word, mended. `tools/zsyntax/` reads ZScript with the engine's own grammar and no engine: run it before asking for a launch. Passed: merge to `main`, rebuild the five packs, deliver.
 Steps on the way, each a branch inside it: `companion-cutoff`, `companion-levelfx`, `companion-f1rows`, `companion-seats`. The Portal Gun lane's six questions are answered (in the chat, 12-25).
 
 ## Not done, and why

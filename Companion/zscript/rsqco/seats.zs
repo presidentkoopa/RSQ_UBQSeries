@@ -227,7 +227,7 @@ extend class RSQCO_Body
 	Vector3 reAt[2];
 	bool reStick;                   // a stick: through his right fist, reWay toward its point; his left lies under it
 	Vector3 reWay;
-	double reWant, reTurn;          // how far he should bend, and turn
+	double reWant;                  // how far he should bend
 	bool rePrev[2]; double reA[2], reP[2], reR[2];
 	// the answer (ReachArm)
 	Vector3 reHand, reWrist, reX, reY, reZ, reHint;

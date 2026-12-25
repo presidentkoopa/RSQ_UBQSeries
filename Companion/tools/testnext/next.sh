@@ -12,6 +12,7 @@ REAL=${REAL:-/mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.p
 [ "$REAL" = light ] && REAL=$P/vdvr_co_test.pk3
 [ -f "$REAL" ] || { echo "the weapon pack is not there: $REAL"; exit 1; }
 python3 $C/tools/nameclash.py > /dev/null; [ $? = 3 ] && { python3 $C/tools/nameclash.py | grep "CRASHES\|COMPILE"; exit 1; }      # (what is known to crash the engine is never launched)
+python3 $C/tools/zsyntax/zsyntax.py $C/zscript $C/tools/$T > /tmp/zsyn.txt || { cat /tmp/zsyn.txt; echo 'the engine would not read this: nothing launched'; exit 1; }      # (2026-12-25: a field named reTurn cost the one launch there was)
 python3 $C/tools/bigfuncs.py > /tmp/big.txt; grep "$T\|zscript.txt.*TOO NEAR" /tmp/big.txt && { echo "a test function is near the engine's limit: split it"; exit 1; }      # (tools/bigfuncs.py says why)
 mkdir -p $B; rm -f $B/*.pk3
 (cd $H && RSQ_OUT=$B python3 tools/build_all.py QuestSaber Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score ArcadeSystems Companion >/dev/null 2>&1)
