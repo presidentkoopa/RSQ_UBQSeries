@@ -8,6 +8,8 @@ Shoot a lamp and it goes out for the rest of the map. It works with the game's d
 
 **[Download RSQ_TextureLights.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_TextureLights.pk3)**. It needs no other mod.
 
+The deep dive covers the newest source, which is ahead of this download. Daylight through windows and Global Style, for example, are not in it yet.
+
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
 <p align="center"><img src="../design/readme_art/mods/texturelights_divider.png" alt=""></p>

@@ -6,8 +6,6 @@
 rules that leave the game yours, goes DOWN and is picked up, and uses the series' own toys. He wears RSQ Avatar's body:
 fifteen pieces, arms and legs worked out every tic, moved by motion capture of a real person.
 
-<p align="center"><img src="renders/first_look.png" alt="The companion in the game: Doomguy carrying Doom's shotgun, on Doom II MAP01" width="300"> <img src="renders/aiming.png" alt="He aims the shotgun at a Hell Knight: the butt in his shoulder, his left hand on the pump" width="340"> <img src="renders/down.png" alt="DOWN: on one knee, his head hanging" width="300"></p>
-
 **[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod. Single player.
 
 **Update these with it, if you use them.** Each was changed for him: [RSQ SlowMo](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_SlowMo.pk3),
@@ -60,14 +58,12 @@ fifteen pieces, arms and legs worked out every tic, moved by motion capture of a
 **In the game, press F1.** With RSQ Controls he has a tab of his own there, RIP. Pick what you want to do on the left and the right side tells you how. Without RSQ Controls, F1 opens the same
 list as a page of his own. It is also under Help in his options.
 
-<p align="center"><img src="renders/f1_rip.png" alt="The RIP tab on F1, its five pages: what you want on the left, how to do it on the right (drawn from the page's data, outside the game)" width="640"></p>
-
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 <a name="what-he-is"></a><img src="../design/readme_art/heads/companion/what-he-is.gif" alt="What he is" height="44">
 
 The co-op player you never had. He is the marine you are not: with RSQ Avatar loaded he wears whichever body you do not
-(Doomguy without it), in one of 30 outfits (`renders/outfits_doomguy.png`, `renders/outfits_marine.png`).
+(Doomguy without it), in one of 30 outfits.
 
 - **He follows you across any map** by the way you walked. Only when that fails does he appear beside you, behind you
   where there is room and with no flash, so he is simply there when you turn.
@@ -162,8 +158,6 @@ stay low, break his line of sight, and he loses you and has to search. If his tr
 you, and flickers when he is DOWN so you can find him. Lamp Light picks how it lights a room: Automatic, Glow Only, or a Dynamic Light. Automatic lights
 walls and monsters with no dynamic light when `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3` is loaded, and is the glow alone without it.
 
-<p align="center"><img src="renders/2026-12-24/room41_lamp.jpg" alt="Rig frames: his helmet lamp in a dark room" width="700"></p>
-
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 <a name="when-he-goes-down"></a><img src="../design/readme_art/heads/companion/when-he-goes-down.gif" alt="When he goes down" height="44">
@@ -183,8 +177,6 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 <a name="his-guns"></a><img src="../design/readme_art/heads/companion/his-guns.gif" alt="His guns" height="44">
-
-<p align="center"><img src="renders/gunrack.png" alt="His guns from the weapon pack, laid out" width="520"> <img src="renders/reload_pistol_and_super.png" alt="He reloads a pistol and a double shotgun by hand" width="420"></p>
 
 - **One of each gun you carry**, with a weapon pack that offers them. When you pick up a gun he has one too; your ammo
   pickups give him his share. He takes nothing off the floor.
@@ -219,8 +211,6 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 | RSQ SlowMo | In your slow motion he moves at full speed. When he dives from a rocket and you can see him, time slows for a second and a half |
 | RSQ Gadgets | He sets a spring mine when two or more come at him on foot, and drops a holo decoy as he goes down: kinds you carry |
 
-<p align="center"><img src="renders/check/shield_grenade_tandem.jpg" alt="Rig frames: his shield, a grenade thrown, a monster shot in the air" width="700"></p>
-
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 <a name="between-fights"></a><img src="../design/readme_art/heads/companion/between-fights.gif" alt="Between fights" height="44">
@@ -239,8 +229,6 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 **In the lounge**, with RSQ Arcade Systems. After half a minute in the Break Room he goes off by himself: he dances at the jukebox, drinks at the bar, leans over the pool
 table, works out, flexes at the bathroom mirror, strokes a pet, stares into the lava lamp, sits down on a couch, or comes over to you. What he likes depends on who he is.
 Press Use on him and he comes along. **Tell him to wait there and he sits the next map out.** Come back and he is on a couch, sometimes out cold.
-
-<p align="center"><img src="renders/2026-12-24/lounge.jpg" alt="Rig frames: out cold on a couch, sat on one, at the bar, at the pool table, at the lava lamp, on one knee to a pet" width="760"></p>
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -402,8 +390,6 @@ These were changed for him, each by the owner's word:
   making up; round and side kicks; claws blocked high and low; the duel of sabers; the helmet lamp in all its settings; his options, their tips and his Help; his ring on the Wheel;
   following on MAP05, 11, 15, 20 and 29.
   On MAP20, with its monsters, he fell far behind once and was put back beside you.
-
-<p align="center"><img src="renders/captured_run.png" alt="Twenty-four frames from the rig, side on: he stands ready, breaks into a run leaning forward with the shotgun in both hands, and stops" width="760"></p>
 
 **Never tested:**
 
