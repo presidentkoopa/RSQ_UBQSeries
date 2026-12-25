@@ -135,7 +135,7 @@ extend class RSQCO_Marine
 		Actor star = whPiece[26];
 		if (star != null) star.A_StartSound("rsqwp/whip/cracklight", CHAN_VOICE);
 		else A_StartSound("rsqwp/whip/cracklight", CHAN_AUTO);
-		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
+		LevelBare();                // (his bare hands have a level of their own: levels.zs)
 		Actor by = HitBy();         // (you or him: hall.zs)
 		Array<Actor> struck;
 		BlockThingsIterator it = BlockThingsIterator.CreateFromPos(tip.x, tip.y, tip.z, 64.0, len + 32.0, false);

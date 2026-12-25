@@ -1,3 +1,15 @@
+# OWED: `T=testplay tools/testnext/next.sh play1`, ONE LAUNCH, on branch `companion-bonsai`. NOTHING OF 12-25 AFTERNOON IS COMPILED OR RUN. WAITS FOR HIS WORD
+
+| Scene | What must be so |
+|---|---|
+| 1 | MAP02 and MAP13: you walk the floor, he hunts you: he goes round and gets there at least once |
+| 2 | A gun's level and his own: FX Lab's light about him, his own larger |
+| 3 | Beam through three in a row, you unhurt; Sweep, Dark Harvest, Shield, Swiftness from HIM; his bare hands' own XP; a respec gives levels back |
+| 5, 6 | Air hockey, pool: he sits down, his drawn hand is on the paddle or the cue 7 tics in 10, the game goes on |
+| 7 | The bench shows a gun of his; one held at his chest is his |
+LOOK AT THE PICTURES: his bend over the tables, the hand through the cue, the bridge hand. His saber arm was moved into a function of its own (seats.zs SaberArm), unchanged.
+NOT IN IT: you at the other paddle, RSQ Controls' F1 tab (that mod is never loaded in a check), the headset.
+
 # THE SQUAD BRAIN IS PASSED: squad2 to squad5, 2026-12-25 02:58 to 03:20 (his "You may verify our boi using 5 launches max."; four used)
 
 squad5 is the whole list in one launch, no script error, every line PASS (`T=testsquad tools/testnext/next.sh squad5`). WHAT IT RAN IS WHAT WENT TO `main`.

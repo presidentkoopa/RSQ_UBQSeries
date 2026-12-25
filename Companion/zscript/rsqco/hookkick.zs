@@ -163,6 +163,7 @@ extend class RSQCO_Marine
 		int dmg = HKK_DAMAGE;
 		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);      // rule 3
 		int before = v.health;
+		LevelBare();                                            // (levels.zs)
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', DMG_THRUSTLESS);
 		bool killed = v == null || v.health <= 0;
 		if (!killed)

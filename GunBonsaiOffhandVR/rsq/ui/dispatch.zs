@@ -128,7 +128,7 @@ class RSQUI_Handler : StaticEventHandler
 	}
 
 	// "rsqui-friend" (friend_menu.zs): args what, the record's place in the player's list, the upgrade's place in its bag.
-	// what: 0 switch the upgrade off or on, 1 tune it down, 2 up, 3 pick the gun's waiting level
+	// what: 0 switch the upgrade off or on, 1 tune it down, 2 up, 3 pick the gun's waiting level, 4 respec the gun
 	void FriendAsks(int pn, int what, int rec, int up)
 	{
 		let mo = players[pn].mo;
@@ -137,6 +137,7 @@ class RSQUI_Handler : StaticEventHandler
 		let w = st.weapons[rec];
 		if (!w || !w.rsqFriend) return;
 		if (what == 3) { w.StartLevelUp(); return; }
+		if (what == 4) { RSQGB_Growth.RespecFriend(mo, st, w); return; }
 		if (!w.upgrades || up < 0 || up >= w.upgrades.upgrades.Size()) return;
 		if (what == 0) w.ToggleUpgrade(up);
 		else w.TuneUpgrade(up, what == 1 ? -1 : 1);

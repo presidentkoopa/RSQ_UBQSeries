@@ -159,7 +159,7 @@ extend class RSQCO_Marine
 		if (!MeleeNear(v, ML_LAND)) { Say(String.Format("MOVE %s blow %d missed: it had gone", mxClip, nth + 1)); return; }
 		if (!mxCounted) { mxCounted = true; mlRow++; }                           // (a run is one blow in the count to three)
 		double yaw = AngleTo(v);
-		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
+		LevelBare();                // (his bare hands have a level of their own: levels.zs)
 		Actor by = HitBy();         // (you or him: hall.zs)
 		int dmg = random[RSQCO_Shot](1, 10) * (run ? 1 : 2);                                // Doom's punch; half of it for each of a run
 		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3

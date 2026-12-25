@@ -63,6 +63,8 @@
 //                         level, counted as the player's is: one for every N levels his guns have gained, N being the
 //                         player's own step (WeaponInfo RSQ_PlayerLevels: rsq_gb_player_levels, 3). It gives no upgrade.
 //   GetInt "friend.knows"         intArg and stringArg as above, nameArg = a weapon's class: 1 when that gun of his has a record
+//   GetInt "friend.guard" (play)  stringArg, intArg as above, doubleArg = how far off the one who hurts him is: what is left of the
+//                                 damage, in 1000 (his guns' Shield, after a melee hit or kill of his); 1000 all of it
 //   GetInt "friend.link"  (play)  objectArg = that Weapon object, stringArg, intArg as above: ties its record to it (made if there is none)
 //                         without a blow being struck. After a change of map, before the screen
 //   GetInt "friend.screen" (play) the same, objectArg = the gun in his hands: opens HIS status screen (rsq/ui/friend_menu.zs). 1 done
@@ -133,6 +135,21 @@ class RSQGB_Service : Service
 					if (w && w.rsqFriend && w.rsqFriendName == stringArg && w.wpnClass ~== kc) return 1;
 				}
 				return 0;
+			}
+			if (request == "friend.guard")
+			{
+				double left = 1.0;
+				for (int i = 0; i < fst.weapons.Size(); ++i)
+				{
+					let w = fst.weapons[i];
+					if (!w || !w.rsqFriend || w.rsqFriendName != stringArg || !w.upgrades) continue;
+					for (int k = 0; k < w.upgrades.upgrades.Size(); ++k)
+					{
+						let sh = TFLV_Upgrade_Shield(w.upgrades.upgrades[k]);
+						if (sh && sh.enabled) left *= sh.RsqFactor(doubleArg, level.totaltime);
+					}
+				}
+				return int(left * 1000 + 0.5);
 			}
 			if (request == "friend.link")
 			{

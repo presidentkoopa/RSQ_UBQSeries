@@ -4,16 +4,18 @@
 class TFLV_Upgrade_Cleave : TFLV_Upgrade_BaseUpgrade {
   override void OnKill(PlayerPawn pawn, Actor shot, Actor target) {
     let radius = 128; // 4m, twice chainsaw range and 2/3rds of nominal melee range
-    if (pawn.Distance3D(target) > radius) return;
+    let body = RSQGB_FriendHit.Body(pawn);   // RSQ PATCH (a friend's gun): within reach of the one who struck
+    if (body.Distance3D(target) > radius) return;
     // Find all potential targets in melee range of player
     Array<Actor> targets;
-    TFLV_Util.MonstersInRadius(pawn, radius, targets);
+    TFLV_Util.MonstersInRadius(body, radius, targets);
     for (uint i = 0; i < targets.size(); ++i) {
       if (!targets[i] || targets[i] == target) continue;
 //      DEBUG("Range to target %s is %f and it has %d health",
 //        TAG(targets[i]), target.Distance3D(targets[i]), targets[i].health);
       TFLV_Upgrade_Cleave_Aux aux = TFLV_Upgrade_Cleave_Aux(pawn.Spawn("TFLV_Upgrade_Cleave_Aux"));
-      aux.hit(pawn, targets[i], ceil(
+      TFLV_PerPlayerStats.RsqFriendMade(pawn, aux);
+      aux.hit(RSQGB_FriendHit.Source(pawn, body), targets[i], ceil(
           targets[i].SpawnHealth() * HealthMultiplier(level)
           + abs(target.health) * OverkillMultiplier(level)));
       break;

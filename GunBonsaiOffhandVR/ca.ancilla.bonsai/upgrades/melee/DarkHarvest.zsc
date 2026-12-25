@@ -17,6 +17,13 @@ class TFLV_Upgrade_DarkHarvest : TFLV_Upgrade_BaseUpgrade {
 
   override void OnKill(PlayerPawn player, Actor shot, Actor target) {
     let amount = target.bBOSS ? level*10 : level;
+    // RSQ PATCH (a friend's gun): his health, and he has no armour, so that half of it is health too
+    let body = RSQGB_FriendHit.Body(player);
+    if (body != player) {
+      int most = body.SpawnHealth() * (1.0 + 0.2*(level-1));
+      if (body.health > 0 && body.health < most) body.health = min(most, body.health + int(amount) * 2);
+      return;
+    }
     uint hp_cap = player.GetMaxHealth(true) * (1.0 + 0.2*(level-1));
     uint ap_cap = (armour_cap ? armour_cap : hp_cap) * (1.0 + 0.2*(level-1));
 //    DEBUG("OnKill: cap %d, %d", hp_cap, ap_cap);

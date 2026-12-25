@@ -14,10 +14,10 @@ REAL=${REAL:-/mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.p
 python3 $C/tools/nameclash.py > /dev/null; [ $? = 3 ] && { python3 $C/tools/nameclash.py | grep "CRASHES\|COMPILE"; exit 1; }      # (what is known to crash the engine is never launched)
 python3 $C/tools/bigfuncs.py > /tmp/big.txt; grep "$T\|zscript.txt.*TOO NEAR" /tmp/big.txt && { echo "a test function is near the engine's limit: split it"; exit 1; }      # (tools/bigfuncs.py says why)
 mkdir -p $B; rm -f $B/*.pk3
-(cd $H && RSQ_OUT=$B python3 tools/build_all.py QuestSaber Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score Companion >/dev/null 2>&1)
+(cd $H && RSQ_OUT=$B python3 tools/build_all.py QuestSaber Melee GunBonsaiOffhandVR VisualRewards Wheel Gadgets SlowMo Score ArcadeSystems Companion >/dev/null 2>&1)
 for t in $T; do (cd $C/tools/$t && zip -q -r -D $B/$t.pk3 . -x "*.py" -x "*.sh" -x "console*.txt"); done
 packs=($B/RSQ_Melee.pk3 $B/RSQ_Saber.pk3 $S/RSQ_Whip.pk3 $B/RSQ_SlowMo.pk3 $B/RSQ_Score.pk3 $S/RSQ_Grapple.pk3 $S/RSQ_Grenade.pk3 $S/RSQ_ShieldSaw.pk3
-       $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Gadgets.pk3 $S/RSQ_ArcadeSystems.pk3 "$REAL" $B/RSQ_Companion.pk3 $B/$T.pk3)
+       $B/RSQ_GunBonsaiVR.pk3 $B/RSQ_VisualRewards.pk3 $B/RSQ_Gadgets.pk3 $B/RSQ_ArcadeSystems.pk3 $S/RSQ_FXLab_Hits.pk3 "$REAL" $B/RSQ_Companion.pk3 $B/$T.pk3)
 for f in "${packs[@]}"; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; done
 # every scene is stamped with the frame it begins at (qz_state), so its frames can be found (sheets.py)
 stamp() { sed 's/\(rsqc[nq] [1-9][0-9]*\);/\1; qz_state;/g'; }

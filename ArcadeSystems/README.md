@@ -71,9 +71,9 @@ The hallways turn. You walk on a steel grate over nukage or lava while the neon 
 | **Radio** | Finds every music mod you have loaded. The right knob picks, the left one is the volume. OG MAP MUSIC gives you the maps' own songs |
 | **Tombstone** | Sells continues: 1000 gold, twice as much each time |
 | **Bestiary** | Every monster you have met, killed and been killed by |
-| **Gun bench** | Turn your gun over in your hands, or change what is on it |
+| **Gun bench** | Turn your gun over in your hands, or change what is on it. With RSQ Companion, Rip's guns come after yours, and a gun you carry to his chest is his too |
 | **Lucky Claw** | Lean the stick, push the red button. What it picks up is yours |
-| **Air hockey** | Take the paddle. First to seven |
+| **Air hockey** | Take the paddle. First to seven. With RSQ Companion, Rip takes the other end |
 | **Gadget machine** (RSQ Gadgets) | Nineteen one-use gadgets, 750 to 2000 gold. Knock on the glass and the shelves turn to the rest |
 | **Gun kiosk** (Gun Bonsai VR) | Swap one upgrade on your gun for another, 100 gold and up |
 | **Knife switch** (RSQ Miniboss or Monsters) | Up: monsters one color harder, free. Down: one color easier, 150 gold |
@@ -85,7 +85,7 @@ The hallways turn. You walk on a steel grate over nukage or lava while the neon 
 
 Through the opening in the right wall.
 
-**The bar** pours thirteen drinks, each with its own effect on the next map. Beside it are a pool table and a poker machine.
+**The bar** pours thirteen drinks, each with its own effect on the next map. Beside it are a pool table and a poker machine. With RSQ Companion, take a cue and Rip takes the other.
 
 **The ring** lies under the windows. Two monsters fight. Lay a hand on the red or the blue coaster on the counter to bet gold.
 

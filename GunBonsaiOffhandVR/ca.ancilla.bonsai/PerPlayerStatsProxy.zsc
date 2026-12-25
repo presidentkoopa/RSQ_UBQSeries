@@ -117,6 +117,7 @@ class RSQGB_FriendProxy : Inventory
 	const HOLD = 35 * 60;
 	int who;       // the player's number + 1
 	int holdTo;    // level.totaltime the last claim holds to
+	int ownTic;    // ...at which he last dealt damage in his own name (not in the player's): RSQGB_FriendHit Source
 
 	Default
 	{
@@ -139,7 +140,30 @@ class RSQGB_FriendProxy : Inventory
 		let pm = Whose();
 		if (!pm) return;
 		let st = TFLV_PerPlayerStats.GetStatsFor(pm);
+		ownTic = level.totaltime;
 		if (st) st.ModifyDamage(damage, damageType, newdamage, false, inflictor, source, flags);
+	}
+}
+
+// RSQ (a friend's gun, 2026-12-25): for the upgrades that measure from the one who struck, or reward him.
+class RSQGB_FriendHit : Object play
+{
+	// who struck: the friend when the gun being paid is a friend's, else the player
+	static Actor Body(Actor player)
+	{
+		if (!player || !player.player) return player;
+		let st = TFLV_PerPlayerStats.GetStatsFor(player);
+		let info = st ? st.creditingInfo : null;
+		if (info && info.rsqFriend && info.wpn && info.wpn.master) return info.wpn.master;
+		return player;
+	}
+	// in whose name what the upgrade adds goes: his own when he deals in his own (RSQ Companion, His Kills Are Yours off)
+	static Actor Source(Actor player, Actor body)
+	{
+		if (!body || body == player) return player;
+		let px = RSQGB_FriendProxy(body.FindInventory("RSQGB_FriendProxy"));
+		if (px && px.ownTic == level.totaltime) return body;
+		return player;
 	}
 }
 

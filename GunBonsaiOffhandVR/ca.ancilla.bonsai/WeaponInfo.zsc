@@ -81,7 +81,11 @@ class TFLV_WeaponInfo : Object play {
       // yours do (EventHandler WorldThingSpawned -> PerPlayerStats OnProjectileCreated); Rapid Fire's level is read by the
       // friend, who has no weapon sprite to speed up (service.zs "friend.upgrade"); Elemental Synthesis asks the gun paid.
       "TFLV_Upgrade_BouncyShots", "TFLV_Upgrade_FastShots", "TFLV_Upgrade_PiercingShots", "TFLV_Upgrade_HomingShots",
-      "TFLV_Upgrade_FragmentationShots", "TFLV_Upgrade_DecoyFlares", "TFLV_Upgrade_RapidFire", "TFLV_Upgrade_ElementalSynthesis"
+      "TFLV_Upgrade_FragmentationShots", "TFLV_Upgrade_DecoyFlares", "TFLV_Upgrade_RapidFire", "TFLV_Upgrade_ElementalSynthesis",
+      // 2026-12-25 (the owner's yes): Beam goes from HIS gun, through what stands in its line (Beam.zsc RsqBeam); the five for
+      // melee weapons are measured from him and do their good to him (each file; RSQGB_FriendHit, PerPlayerStatsProxy.zsc).
+      "TFLV_Upgrade_Beam", "TFLV_Upgrade_Cleave", "TFLV_Upgrade_Sweep", "TFLV_Upgrade_Shield", "TFLV_Upgrade_Swiftness",
+      "TFLV_Upgrade_DarkHarvest"
     };
     for (int i = 0; i < rsqFriendOk.Size(); ++i) if (rsqFriendOk[i] ~== upgrade) return true;
     return false;

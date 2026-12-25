@@ -1,0 +1,2 @@
+GameInfo { AddEventHandlers = "RSQCP_Play" }
+map MAP01 "RSQ Companion: the room" { next = "MAP02" sky1 = "SKY1" nointermission }

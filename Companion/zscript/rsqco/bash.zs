@@ -103,6 +103,7 @@ extend class RSQCO_Marine
 		Actor by = HitBy();         // (you or him: hall.zs)
 		String what = v.GetClassName() .. "";
 		Vector3 face = (v.pos.xy - (cos(yaw), sin(yaw)) * v.radius * 0.8, v.pos.z + v.height * 0.6);
+		LevelBare();                                            // (levels.zs)
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', DMG_THRUSTLESS, yaw);
 		A_StartSound("ssq/bash", CHAN_WEAPON, CHANF_OVERLAP);
 		String burstName = "SSQ_BashHit";                                                   // (by name: RSQ ShieldSaw's)

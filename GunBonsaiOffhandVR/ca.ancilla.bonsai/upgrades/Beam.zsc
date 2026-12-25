@@ -6,6 +6,13 @@ class TFLV_Upgrade_Beam : TFLV_Upgrade_BaseUpgrade {
     if (shot && shot is "TFLV_Upgrade_Beam_Puff") return damage;
 
     double multiplier = 1.0 - (0.5 ** level);
+    // RSQ PATCH (2026-12-25, a friend's gun: WeaponInfo rsqFriend): from the friend's own gun, not along the player's aim
+    let info = RsqFriendInfo(pawn);
+    if (info) {
+      if (!shot || shot != info.wpn.master) return damage;   // (a blast or a burn of his: as it is)
+      RsqBeam(pawn, shot, target, info, max(1, int(ceil(damage * multiplier))));
+      return 0;
+    }
     pawn.A_CustomRailgun(
       ceil(damage * multiplier),
       0, 0, 0, // horizontal offset and colours
@@ -13,6 +20,53 @@ class TFLV_Upgrade_Beam : TFLV_Upgrade_BaseUpgrade {
       0, 0, // spread
       "TFLV_Upgrade_Beam_Puff");
     return 0;
+  }
+
+  // RSQ: the friend's record this upgrade is on, null on a gun of the player's
+  TFLV_WeaponInfo RsqFriendInfo(Actor pawn) {
+    let st = pawn && pawn.player ? TFLV_PerPlayerStats.GetStatsFor(pawn) : null;
+    if (!st || !st.rsqAnyFriend) return null;
+    for (int i = 0; i < st.weapons.size(); ++i) {
+      let w = st.weapons[i];
+      if (!w || !w.rsqFriend || !w.wpn || !w.wpn.master || !w.upgrades) continue;
+      for (int k = 0; k < w.upgrades.upgrades.size(); ++k) if (w.upgrades.upgrades[k] == self) return w;
+    }
+    return null;
+  }
+
+  // RSQ: THROUGH EVERYTHING IN THE LINE from his gun to what he hit, and on. Only monsters that are awake and that he can see:
+  // never the player, never a friend, and a sleeping room stays asleep. The engine's rail would ask none of that.
+  Array<Actor> rsqNear; int rsqNearTic;
+  void RsqBeam(Actor player, Actor from, Actor target, TFLV_WeaponInfo info, int damage) {
+    Vector3 a = from.pos + (0, 0, from.height * 0.65);
+    Vector3 d = target.pos + (0, 0, target.height * 0.5) - a;
+    double len = d.Length();
+    if (len < 1) return;
+    d = d / len;
+    let who = RSQGB_FriendHit.Source(player, from);
+    // ("level" here is the upgrade's own: the game's is the actor's)
+    if (rsqNearTic != from.Level.totaltime) {            // (a shotgun's pellets ask once)
+      rsqNearTic = from.Level.totaltime;
+      TFLV_Util.MonstersInRadius(from, 2048, rsqNear);
+    }
+    RsqBeamHit(target, a + d * len, d, who, info, damage);
+    for (int i = 0; i < rsqNear.Size(); ++i) {
+      let mo = rsqNear[i];
+      if (!mo || mo == target || mo.health <= 0 || !mo.target) continue;
+      double far = (mo.pos + (0, 0, mo.height * 0.5) - a) dot d;
+      if (far < 0) continue;
+      Vector3 p = a + d * far;
+      if (abs(p.x - mo.pos.x) > mo.radius || abs(p.y - mo.pos.y) > mo.radius || p.z < mo.pos.z || p.z > mo.pos.z + mo.height) continue;
+      if (!from.CheckSight(mo)) continue;
+      RsqBeamHit(mo, p, d, who, info, damage);
+    }
+  }
+  void RsqBeamHit(Actor mo, Vector3 at, Vector3 d, Actor who, TFLV_WeaponInfo info, int damage) {
+    let puff = Actor.Spawn("TFLV_Upgrade_Beam_Puff", at - d * mo.radius);
+    if (!puff) return;
+    puff.master = info.wpn;                              // (its XP is his gun's: PerPlayerStats RsqFriendByMaster)
+    puff.target = info.wpn.master;
+    mo.DamageMobj(puff, who, damage, "Hitscan", DMG_INFLICTOR_IS_PUFF);
   }
 
   override bool IsSuitableForWeapon(TFLV_WeaponInfo info) {

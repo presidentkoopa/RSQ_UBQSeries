@@ -198,6 +198,28 @@ class RSQGB_Growth : EventHandler
 		pawn.A_Print(String.Format("RESPEC: %s, %d level%s to choose again", gun, n, n == 1 ? "" : "s"));
 	}
 
+	// A FRIEND'S GUN (2026-12-25, the owner's yes): from his own status screen (rsq/ui/friend_menu.zs). As above, but no player XP is owed unless
+	// that gun's levels paid some
+	static bool RespecFriend(PlayerPawn pawn, TFLV_PerPlayerStats st, TFLV_WeaponInfo info)
+	{
+		if (!info || !info.rsqFriend || info.IsIgnored() || RSQGB_Reroll.Refused(pawn)) return false;
+		uint n = info.level;
+		if (n == 0 && info.upgrades.upgrades.Size() == 0) return false;
+		PutOffLevelUp(st);
+		info.upgrades.OnDeactivate(st, info);
+		info.upgrades = new("TFLV_Upgrade_UpgradeBag");
+		double refund = 0;
+		for (uint l = 1; l <= n; ++l) refund += info.GetXPForLevel(l);
+		info.rsqLDFloor = max(info.rsqLDFloor, n);
+		info.level = 0;
+		info.rsqOffer = "";
+		info.XP += refund;
+		info.maxXP = info.GetXPForLevel(1);
+		if (info.rsqFriendPays) st.playerXPOwed += n;
+		pawn.A_Print(String.Format("RESPEC: %s, %d level%s to choose again", info.RsqTag(), n, n == 1 ? "" : "s"));
+		return true;
+	}
+
 	static void RespecPlayer(PlayerPawn pawn)
 	{
 		if (RSQGB_Reroll.Refused(pawn)) return;

@@ -152,7 +152,7 @@ What was read first (items 0 to 2 of his list), and what it changed:
   Are Yours on his missile's target IS the player, so only the list kept the upgrades from him. With it off: one new
   branch there for a missile whose master is a weapon object whose master is its target.
 
-EVERY GUN UPGRADE, AND WHETHER A GUN OF HIS TAKES IT NOW:
+EVERY GUN UPGRADE, AND WHETHER A GUN OF HIS TAKES IT NOW (Beam and the five melee ones: coded 2026-12-25, his bare hands have a record of their own; levels.zs head):
 | Upgrade | His gun | Why |
 |---|---|---|
 | Weapon Damage, HE Shots, Explosive Death, Submunitions, Aggressive Defence, fire / poison / acid / lightning and their masteries | yes (first pass) | they act on the hit |

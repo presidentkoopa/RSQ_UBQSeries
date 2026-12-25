@@ -3,6 +3,19 @@
 
 class TFLV_Upgrade_Swiftness : TFLV_Upgrade_BaseUpgrade {
   override void OnKill(PlayerPawn player, Actor shot, Actor target) {
+    // RSQ PATCH (a friend's gun): the engine can stop time for a player only. For a friend the monsters about him stand still
+    // for as long (freezetics, as a headlock holds one); shots already in the air fly on.
+    let body = RSQGB_FriendHit.Body(player);
+    if (body != player) {
+      Array<Actor> held;
+      TFLV_Util.MonstersInRadius(body, 768, held);
+      int most = GetCap(level, 10);
+      for (int i = 0; i < held.Size(); ++i) {
+        if (!held[i] || held[i] == target) continue;
+        held[i].freezetics = min(max(int(GetCap(level, 1)), held[i].freezetics + 5), most);
+      }
+      return;
+    }
     let aux = TFLV_Upgrade_Swiftness_Aux(player.Spawn("TFLV_Upgrade_Swiftness_Aux"));
     aux.EffectTics = GetCap(level, 1);
     aux.strength = level;

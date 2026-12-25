@@ -26,14 +26,16 @@
 //   rocket or plasma ball when it is born, with him as the one who fired (Decoy Flares draws off what hunts HIM).
 //   Rapid Fire: Gun Bonsai speeds up a weapon sprite and he has none, so he reads the level and fires that much faster
 //   himself (LevelGap, marine.zs Shoot).
-//   NOT ON A GUN OF HIS, and why (notes/LEVELLING_PLAN.md has each): Beam, and the five for melee weapons.
+//   Beam (2026-12-25, the owner's yes): from HIS gun, through every monster in its line that is awake (never you, never a friend).
+//   HIS BARE HANDS HAVE A RECORD OF THEIR OWN since then, Doom's Fist: his fists, boots, butt, blade and whip pay it, not the gun in his hands (LevelBare). It is what
+//   takes the five for melee weapons: Cleave and Sweep reach from HIM, Shield guards HIM (LevelGuard), Dark Harvest heals HIM, Swiftness stands the monsters
+//   about him still for a moment (the engine stops time for players only).
+//   RESPEC of any of them: on his status screen, under its upgrades.
 // HIS KILLS ARE YOURS ON OR OFF. On: his damage names you. Off: it names him, and the item RSQ Gun Bonsai VR hands him
 // at his first claim (its RSQGB_FriendProxy) makes it yours for Gun Bonsai alone. His FriendPlayer is NOT set: Arcade
 // Systems' bestiary, RSQ Miniboss and RSQ SlowMo read it and would take his kills for yours with the setting off.
 // HIS OWN LEVEL AND THE WORDS OVER HIM (rsqco_levels_tag, on): LevelTag below. With RSQ Visual Rewards loaded.
 // HIS LEVELS COUNT FOR YOU (rsqco_levels_count, off): a level of a gun of his also counts toward your own level there.
-// A BLOW WITH NO SHOT (butt, fist, blade, whip) renews the claim too, so a minute of nothing but fists keeps his gun paid.
-// NOT DONE: his status screen; a respec of a gun of his; his level over his head (the work list in LEVELLING_PLAN.md).
 // TO BE SEEN ON THE RIG BEFORE IT IS BELIEVED: that no other mod reacts to his hidden weapon objects (read 12-24, and
 // parked where nothing runs or finds them: LevelObject); that a level of his opens the cards; that he takes the item (he is no player);
 // whose XP a blast is that an upgrade of his sets off (it is spawned in your name: the gun in your hand may get it).
@@ -49,6 +51,7 @@ extend class RSQCO_Marine
 
 	Array<String> lvCls;            // his weapon objects: the class...
 	Array<Weapon> lvGun;            // ...and the object
+	Array<int> lvSeen;              // ...the level it was last seen at, -1 not yet this map
 	Array<int> lvMade;              // ...and how often it was made this map
 	RSQCO_Gun lvFor;
 	int lvTic, lvLevel, nLvUp, nOwnUp;
@@ -110,7 +113,7 @@ extend class RSQCO_Marine
 		//     lists only): the scatters of RSQ Gadgets, FlashFlare and RSQ Grenade, Arcade Systems' ambush.
 		// It has no owner and is in no pockets: nothing is asked of it or of him when it ends.
 		w.ChangeStatNum(STAT_HIS);
-		if (k == lvCls.Size()) { lvCls.Push(g.weapon); lvGun.Push(w); lvMade.Push(1); }
+		if (k == lvCls.Size()) { lvCls.Push(g.weapon); lvGun.Push(w); lvMade.Push(1); while (lvSeen.Size() < lvCls.Size()) lvSeen.Push(-1); }
 		else
 		{
 			lvGun[k] = w;
@@ -131,7 +134,12 @@ extend class RSQCO_Marine
 		if (cvLvCount == null) cvLvCount = CVar.FindCVar("rsqco_levels_count");
 		double counts = (cvLvCount != null && cvLvCount.GetBool()) ? 1.0 : 0.0;     // His Levels Count For You
 		if (lvSvc.GetInt("friend.claim", LV_NAME, pn, counts, w) != 1) { lvFor = null; lvRapid = 0; return; }
-		if (g != lvFor) { lvLevel = -1; lvRapidTic = 0; }   // (another gun: its level is read afresh, and that is no level gained)
+		if (g != lvFor)                 // (another gun: what it was at when last seen; a level found at the first look is not one gained)
+		{
+			int k = lvCls.Find(g.weapon);
+			lvLevel = k < lvSeen.Size() ? lvSeen[k] : -1;
+			lvRapidTic = 0;
+		}
 		lvFor = g;
 		lvTic = now + LV_EVERY;
 		if (now >= lvRapidTic)          // RAPID FIRE: Gun Bonsai speeds up a weapon sprite, and he has none: he reads the level
@@ -145,8 +153,26 @@ extend class RSQCO_Marine
 		{
 			if (lv > lvLevel && lvLevel >= 0) { nLvUp++; LevelCheer(false); }
 			lvLevel = lv;
+			int k = lvCls.Find(g.weapon);
+			if (k < lvSeen.Size()) lvSeen[k] = lv;
 			Say(String.Format("LEVELS his %s is level %d, %d in 1000 of the way to the next", g.title, lv, lvSvc.GetInt("friend.xp.permille", "", pn, 0, w)));
 		}
+	}
+
+	// a blow with no shot in it, before he deals it
+	RSQCO_Gun lvHands;
+	void LevelBare()
+	{
+		if (!LevelsOn()) return;
+		if (lvHands == null) { lvHands = new("RSQCO_Gun"); lvHands.weapon = "Fist"; lvHands.title = "bare hands"; }
+		LevelClaim(lvHands);
+	}
+	// what is left of a monster's blow at him, after his fists' Shield
+	int LevelGuard(Actor from, int damage)
+	{
+		if (lvHands == null || from == null || !LevelsOn()) return damage;
+		int left = lvSvc.GetInt("friend.guard", LV_NAME, leader.PlayerNumber(), Distance3D(from), from);
+		return left >= 1000 || left <= 0 ? damage : max(1, damage * left / 1000);
 	}
 
 	// The tics between two shots of the gun in his hands, after Rapid Fire. Gun Bonsai's own number: the weapon sprite runs

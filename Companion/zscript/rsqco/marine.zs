@@ -256,6 +256,7 @@ class RSQCO_Marine : Actor
 		if (!hunting) DuelOver("a monster has hurt him");
 		damage = ClawMet(inflictor, source, damage, mod);       // his arm was up for this one (moves2.zs)
 		if (damage <= 0) return 0;
+		damage = LevelGuard(source, damage);                    // (Gun Bonsai's Shield on his fists: levels.zs)
 		hurtTic = level.maptime;
 		if (heOn || SqOnMan()) damage = max(1, (damage + 1) / 2);            // getting you up, or another of them, he takes half (rescue.zs, squad.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
@@ -1399,7 +1400,7 @@ class RSQCO_Marine : Actor
 		if (g.shot == RSQCO_Gun.S_MELEE || g.muzzle < 25.0) return;
 		buttTic = now + BUTT_EVERY;
 		nextShot = max(nextShot, now + 10);                     // the gun has to come back to his shoulder
-		if (!duelOn) LevelClaim(g);                             // (the blow is that gun's, for its level: levels.zs)
+		if (!duelOn) LevelBare();                               // (levels.zs)
 		Actor by = duelOn ? Actor(self) : HitBy();      // (in a duel his hits are his own: duel.zs)
 		Actor v = foe;
 		int dmg = random[RSQCO_Shot](1, 10) * 2;

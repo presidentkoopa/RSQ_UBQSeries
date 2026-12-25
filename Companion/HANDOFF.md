@@ -38,8 +38,14 @@ The test for it: `tools/testnext/next.sh <name> [short]`; it has a camera of its
 Hooks marked "squad.zs" in marine, brain, place, signals, tune, handler, help. Menu: Squad Tactics, Seconds Between Flanks (Test and Debug). Selaco's way: `notes/SELACO_SQUADS.md`.
 The check, all of it in one launch: `T=testsquad tools/testnext/next.sh <name>`; results in `notes/TO_TEST.md`. Every number in it is this lane's: his word on how it feels comes first.
 
+## CODED 12-25, NOT COMPILED, NOT RUN: branch `companion-bonsai`, which holds all of it. WAITS FOR HIS WORD TO RUN ONE CHECK
+His yes on the cards of 12:25. He cuts you off in a hunt (`cutoff.zs`); FX Lab: Hits at a level-up (its live source is `lab/fx_lab/experimental/fxhits`, NOT `lab/fx_lab/hits`); F1's RIP tab, written from
+`help.zs` by `tools/f1_rows.py` (run it after any change there); air hockey and pool (`seats.zs`, Arcade Systems' `seats.zs`), his guns on the gun bench; Gun Bonsai VR: Beam, a record for his bare
+hands with the five melee upgrades, a respec on his screen. The check: `T=testplay tools/testnext/next.sh play1`, one launch, some 9 minutes. Passed: merge to `main`, rebuild the five packs, deliver.
+Steps on the way, each a branch inside it: `companion-cutoff`, `companion-levelfx`, `companion-f1rows`, `companion-seats`. The Portal Gun lane's six questions are answered (in the chat, 12-25).
+
 ## Not done, and why
-- WAITS FOR HIS YES, each needs another mod changed: FX Lab when he levels; a respec, Beam and the five melee upgrades (Gun Bonsai VR); the Break Room's games and gun bench (Arcade Systems); F1's new rows (Controls).
+- Him talking: needs sounds from him. The claw, the poker machine, bets on the ring: he does not play those.
 - NEEDS SOMETHING FROM HIM: sounds, for him to talk.
 
 ## His answers that bind the code

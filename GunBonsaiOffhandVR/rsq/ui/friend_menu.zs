@@ -9,6 +9,7 @@
 // CONTROLS, those of the player's screen: up/down move, right or Enter go into the gun's upgrades, there left/right change a level
 // and Enter switches it off or on; up from the first upgrade, or Back, goes to the guns; Back there closes. Enter on a gun with a level
 // waiting closes this and opens its cards (Gun Bonsai's own, WeaponInfo StartLevelUp; the giver needs the game to run).
+// RESPEC (2026-12-25): the row under a gun's last upgrade. Enter asks Yes / No first, as the player's own Respec does (growth.zs RespecFriend).
 // OPENED BY RSQGB_Service "friend.screen" (PerPlayerStats RsqOpenFriend), which says whose guns and which one is in his hands.
 // What it changes goes by the net event "rsqui-friend" (dispatch.zs), by the record's place in the player's list: a menu only reads.
 class RSQUI_A_FriendMenu : RSQUI_Menu
@@ -61,7 +62,7 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 		gun = clamp(gun, 0, max(0, recs.Size() - 1));
 		int n = UpCount(Rec(gun));
 		if (n == 0) inBag = false;
-		upg = clamp(upg, 0, max(0, n - 1));
+		upg = clamp(upg, 0, n);                 // (n: the row under them, RESPEC)
 	}
 
 	void Send(int what)
@@ -82,7 +83,7 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 			if (inBag)
 			{
 				if (upg + d < 0) inBag = false;
-				else upg = min(upg + d, n - 1);
+				else upg = min(upg + d, n);
 			}
 			else if (recs.Size() > 0) { gun = (gun + d + recs.Size()) % recs.Size(); upg = 0; }
 			MenuSound("rsqgb/menu/cursor");
@@ -90,6 +91,7 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 		}
 		case MKEY_Left:
 		case MKEY_Right:
+			if (inBag && upg >= n) return true;
 			if (inBag) Send(mkey == MKEY_Left ? 1 : 2);
 			else if (mkey == MKEY_Right && n > 0) { inBag = true; upg = 0; }
 			else return true;
@@ -98,9 +100,13 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 		case MKEY_Enter:
 			// (the button that is Use in the game is Enter in a menu: the press that opened this must not act in it)
 			if (MenuTime() - openTic < 8) return true;
+			if (inBag && upg >= n) { Menu.StartMessage(String.Format("RESPEC: %s?", GunName(w)), 0); return true; }
 			if (inBag) { Send(0); MenuSound("rsqgb/menu/toggle"); }
 			else if (Waiting(w)) { Send(3); MenuSound("rsqgb/menu/choose"); Close(); }
 			else if (n > 0) { inBag = true; upg = 0; MenuSound("rsqgb/menu/cursor"); }
+			return true;
+		case MKEY_MBYes:
+			if (inBag && upg >= n) { Send(4); inBag = false; MenuSound("rsqgb/menu/choose"); }
 			return true;
 		case MKEY_Back:
 			if (inBag) { inBag = false; MenuSound("rsqgb/menu/cursor"); return true; }
@@ -225,7 +231,13 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 			if (oc) Body(String.Format("+%d", up.level - tl), x + wide - 12, y, 16, RSQUI_A_Look.OVERCHG, 2);
 		}
 		if (first > 0) Body("↑", x + wide - 2, 109, 12, RSQUI_A_Look.GREY, 2);
-		if (first + ROWS_UPS < n) Body("↓", x + wide - 2, 114 + (ROWS_UPS - 1) * STEP + 6, 12, RSQUI_A_Look.GREY, 2);
+		if (n - first < ROWS_UPS)
+		{
+			double y = 114 + (n - first) * STEP;
+			if (inBag && upg >= n) RowGlow(x - 4, y, wide, RSQUI_A_Look.PURP_EDGE);
+			Body("RESPEC", x + 2, y, 16, RSQUI_A_Look.LAVENDER);
+		}
+		if (first + ROWS_UPS <= n) Body("↓", x + wide - 2, 114 + (ROWS_UPS - 1) * STEP + 6, 12, RSQUI_A_Look.GREY, 2);
 	}
 
 	// bottom: what the cursor is on, and what the button does there
@@ -247,7 +259,8 @@ class RSQUI_A_FriendMenu : RSQUI_Menu
 		else if (Waiting(w)) d = w.RsqSay(String.Format(StringTable.Localize("$TFLV_MSG_WEAPON_LEVELUP_READY"), w.RsqTag()));
 		else if (w && w.wpn) d = String.Format("%s (%s)", GunName(w), w.wpn.GetClassName());
 		if (d != "") pen.Para(pen.fTerm, 15.6, d, 96, 413 - pen.CapTop(pen.fTerm, 15.6), 770, 17, RSQUI_A_Look.GREY, 2);
-		if (inBag)
+		if (inBag && upg >= n) Body("↵ RESPEC", 94, 453, 15.6, RSQUI_A_Look.WHITE);
+		else if (inBag)
 		{
 			Body("↵ Toggle upgrade", 94, 453, 15.6, RSQUI_A_Look.WHITE);
 			Body("←→ Adjust upgrade level", 290, 453, 15.6, RSQUI_A_Look.WHITE);

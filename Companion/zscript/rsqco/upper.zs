@@ -106,6 +106,7 @@ extend class RSQCO_Marine
 		double lift = UcLift(v);
 		double heavy = UcHeavy(v);
 		if (!v.bNoBlood) v.SpawnBlood(v.pos + (0, 0, v.height * 0.8), yaw, max(dmg, 1));
+		LevelBare();                                            // (levels.zs)
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', DMG_THRUSTLESS, yaw);
 		A_StartSound("rsqml/uppercut", CHAN_WEAPON);
 		if (v == null || v.health <= 0) { Say("UPPERCUT: it died of it"); return; }      // (cannot be: the last point is kept. A script of another mod could)

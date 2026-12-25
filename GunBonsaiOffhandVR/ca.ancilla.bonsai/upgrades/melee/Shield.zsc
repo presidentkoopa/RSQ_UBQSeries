@@ -12,10 +12,24 @@ class TFLV_Upgrade_Shield : TFLV_Upgrade_BaseUpgrade {
     if (ticks) --ticks;
   }
 
+  // RSQ PATCH (a friend's gun): nothing ticks a friend's record, so his runs to a time of the game; and what guards him is
+  // asked for by him, when he is hurt (rsq/zscript/service.zs "friend.guard")
+  int rsqTill;
+  double RsqFactor(double range, int now) {
+    if (now >= rsqTill) return 1.0;
+    let short_range = ShortRange(self.level);
+    let long_range = LongRange(self.level);
+    double t = clamp((range - short_range) / max(1.0, double(long_range) - short_range), 0.0, 1.0);
+    double a = MeleeDamageFactor(self.level), b = RangedDamageFactor(self.level);
+    return a + (b - a) * t;
+  }
+
   override void OnDamageDealt(Actor pawn, Actor shot, Actor target, int damage) {
+    if (RSQGB_FriendHit.Body(pawn) != pawn) { rsqTill = max(rsqTill, pawn.Level.totaltime + int(AttackTTL(self.level))); return; }
     ticks = max(ticks, AttackTTL(level));
   }
   override void OnKill(PlayerPawn pawn, Actor shot, Actor target) {
+    if (RSQGB_FriendHit.Body(pawn) != pawn) { rsqTill = max(rsqTill, pawn.Level.totaltime + int(KillTTL(self.level))); return; }
     ticks = max(ticks, KillTTL(level));
   }
 

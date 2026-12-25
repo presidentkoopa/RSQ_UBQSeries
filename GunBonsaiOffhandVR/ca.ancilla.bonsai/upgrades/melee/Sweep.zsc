@@ -5,11 +5,12 @@ class TFLV_Upgrade_Sweep : TFLV_Upgrade_BaseUpgrade {
   override void OnDamageDealt(Actor pawn, Actor shot, Actor target, int damage) {
     let radius = 128; // 4m, twice chainsaw range and 2/3rds of nominal melee range
     if (shot is "TFLV_Upgrade_Sweep_Aux") return;
-    if (pawn.Distance3D(target) > radius) return;
+    let body = RSQGB_FriendHit.Body(pawn);   // RSQ PATCH (a friend's gun): within reach of the one who struck
+    if (body.Distance3D(target) > radius) return;
     // Find all potential targets in melee range of player
     Array<Actor> targets;
     TFLV_Upgrade_Sweep_Aux aux;
-    TFLV_Util.MonstersInRadius(pawn, radius, targets);
+    TFLV_Util.MonstersInRadius(body, radius, targets);
     for (uint i = 0; i < targets.size(); ++i) {
 //      DEBUG("Range to target %s is %f", TAG(targets[i]), target.Distance3D(targets[i]));
       // Target also needs to be in melee range of the thing we're attacking
@@ -19,8 +20,8 @@ class TFLV_Upgrade_Sweep : TFLV_Upgrade_BaseUpgrade {
       // Don't double-dip
       if (target == targets[i]) continue;
 //      DEBUG("Damaging sweep target %s for %d", TAG(targets[i]), damage);
-      if (!aux) aux = TFLV_Upgrade_Sweep_Aux(pawn.Spawn("TFLV_Upgrade_Sweep_Aux"));
-      aux.hit(pawn, targets[i], ceil(damage * DamageMultiplier(level)));
+      if (!aux) { aux = TFLV_Upgrade_Sweep_Aux(pawn.Spawn("TFLV_Upgrade_Sweep_Aux")); TFLV_PerPlayerStats.RsqFriendMade(pawn, aux); }
+      aux.hit(RSQGB_FriendHit.Source(pawn, body), targets[i], ceil(damage * DamageMultiplier(level)));
     }
     if (aux) aux.Destroy();
   }

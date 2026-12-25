@@ -164,7 +164,7 @@ extend class RSQCO_Marine
 		Actor v = sbAt;
 		if (cvSaberDmg == null) cvSaberDmg = CVar.FindCVar("ubqs_damage");
 		int dmg0 = int(cvSaberDmg != null ? cvSaberDmg.GetFloat() : 30.0);                  // RSQ Saber's own cut
-		LevelClaim(Gun());          // (the blow is the gun's in his hands, for its level: levels.zs)
+		LevelBare();                // (his bare hands have a level of their own: levels.zs)
 		Actor by = HitBy();         // (you or him: hall.zs)
 		int hits = 0;
 		// a slash is an arc: whatever else stands in it is cut too (found first, cut after: a cut can end what the search is on)

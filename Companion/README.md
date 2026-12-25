@@ -230,6 +230,8 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 
 **In the lounge**, with RSQ Arcade Systems. After half a minute in the Break Room he goes off by himself: he dances at the jukebox, drinks at the bar, leans over the pool
 table, works out, flexes at the bathroom mirror, strokes a pet, stares into the lava lamp, sits down on a couch, or comes over to you. What he likes depends on who he is.
+**He plays.** Take a paddle at the air hockey or a cue at the pool table and he takes the other one. With nobody asking he plays the room's own monsters now and then.
+The gun bench shows his guns after yours; carry one of yours off it to his chest and let go, and he has the same one.
 Press Use on him and he comes along. **Tell him to wait there and he sits the next map out.** Come back and he is on a couch, sometimes out cold.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -272,7 +274,7 @@ The work order is `notes/WORK_ORDER.md`; every launch and its result is in `note
 | Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, three guns at a time, levelling in Gun Bonsai VR, his own level, his screen, the health bar, his rounds on his gun, a gun held out to him | Resetting his upgrades |
 | Fighter | Fight movement, reaction time, tandems, butt, fist and boot, round and side kicks, runs of blows, slow-motion dive, 1 v 1, Hunt Me, Against Me, breaking up and making up, five characters, learning, highs and lows, a squad of up to three |  |
 | Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN, where he stands, covering a reload, the retreat, his helmet lamp, his camera on your wrist, a door not opened and a secret's wall | Barks (they need series sounds) |
-| Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump, the high five, the salute, sitting, his life in the lounge, sitting a map out | The break room's games |
+| Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump, the high five, the salute, sitting, his life in the lounge, air hockey and pool, sitting a map out |  |
 | Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy, a headlock of his own |  |
 | Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel, Use This |  |
 | Moves | Captured throw, punch, kick, two cuts, whip crack, wave, flex, offer, uppercut, shove, high five, sitting, lying, a yawn, a drink, two dances and more |  |
@@ -309,7 +311,9 @@ It changes RSQ Gun Bonsai VR's core. The plan, every file read and what is still
   hands'. His screen (Use on him twice) opens them too, and switches an upgrade of his off or on.
 - **He earns his own XP with Kills Are Yours on or off.**
 - **His own level:** one for every 3 levels his guns gain, the step Gun Bonsai uses for you. With RSQ Visual Rewards,
-  "LV n" stands over him and LEVEL UP! shows when a gun of his or he gains one.
+  "LV n" stands over him and LEVEL UP! shows when a gun of his or he gains one. With RSQ FX Lab: Hits, a wave of light and gold sparks too.
+- **His bare hands level too:** fists, boots, gun butt, blade and whip pay a record of their own, not the gun he holds.
+- **Respec:** on his screen, the row under a gun's upgrades. Its levels come back to choose again.
 - **Levels Count For You** (off): each of his gun levels also counts toward your own player level.
 - **Any weapon pack.** The record needs a weapon object; his is parked where the engine never runs it and no mod
   finds it, so nothing of a pack's weapon code runs on it.
@@ -320,8 +324,9 @@ It changes RSQ Gun Bonsai VR's core. The plan, every file read and what is still
 | Fire, poison, acid, lightning and their masteries, Elemental Synthesis | yes | They act on the hit |
 | Bouncy, High Velocity, Piercing, Homing, Fragmentation, Decoy Flares | yes | Gun Bonsai changes his missile as it does yours; Decoy Flares draws off what hunts him |
 | Rapid Fire | yes | He reads the level and fires 1 + level/2 times as fast |
-| Beam | no | It fires a rail from you, along your aim |
-| Cleave, Sweep, Shield, Swiftness, Dark Harvest | no | Melee weapons only, and each measures from or rewards you |
+| Beam | yes | From his gun, through every awake monster in its line. Never through you |
+| Cleave, Sweep, Shield, Dark Harvest | on his bare hands (Dark Harvest on a pistol too) | They reach from him, guard him and heal him |
+| Swiftness | on his bare hands, and a pistol | The monsters around him stand still for a moment. Shots in the air fly on |
 
 **What his upgrades set off pays his gun too:** blasts, fragments, chains, fire and acid, his grenades and his thrown saw. In
 the last check not one hit of his paid a gun of yours.
@@ -409,10 +414,7 @@ These were changed for him, each by the owner's word:
 
 | What | Where it stands |
 |---|---|
-| The Arcade's games, the gun bench with his guns | They need RSQ Arcade Systems changed |
-| Resetting his upgrades | Needs RSQ Gun Bonsai VR changed |
-| Beam and the five melee upgrades on his guns | Each expects a player |
-| An RSQ FX Lab effect on him at a level-up | Needs RSQ FX Lab changed |
+| The claw, the poker machine, bets on the ring | He does not play those |
 | Him talking, multiplayer | Never started. Talking needs sounds |
 | Distance Grab | Nothing for him: its grab is a player's palm |
 
@@ -420,7 +422,6 @@ These were changed for him, each by the owner's word:
 
 <a name="planned"></a><img src="../design/readme_art/heads/companion/planned.gif" alt="Planned" height="44">
 
-- **The break room:** he plays its games (`notes/ARCADE_GAMES.md`), pool included.
 - **Any weapon pack** that carries his table, as they come.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
