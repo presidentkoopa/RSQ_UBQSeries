@@ -1,5 +1,7 @@
 # HANDOFF: RSQ Companion, 2026-12-24 18:45. ONE PAGE. EVERYTHING IS ON `main` AND IN pk3/, RUN ON THE RIG (room44 to 47, next1 to next9)
 
+**THE NEW LANE (12-25 15:36): squad tactics and the training room. Read `notes/HANDOFF_SQUAD_AND_TRAINING_ROOM.md` after this page. The one note that is written to be worked from.**
+
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
 
