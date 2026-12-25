@@ -1,4 +1,6 @@
 // TEST ONLY. T=testsquad next.sh <name> short: what failed in squad1 (moving by turns, you go round, a real shut door), and the open fight again
 rsqsm_auto_cooldown 0; rsqgd_enabled 0; rsqas_ambush 0; wait 80; god; rsqco_debug 1; vr_hud_scale 1.6; qz_state; rsqco_squad 3; wait 120;
-rsqcq 3; wait 700; rsqcq 8; wait 460; rsqcq 10; wait 720; rsqcq 0; wait 5;
-map MAP02; wait 90; god; rsqcq 9; wait 700; rsqcq 0; wait 10; quit
+rsqcq 3; wait 700; rsqcq 8; wait 460; rsqcq 10; wait 720; give weapons; give ammo; rsqcq 12; wait 460; rsqcq 0; wait 5;
+map MAP02; wait 90; god; rsqcq 9; wait 700; rsqcq 0; wait 5;
+map MAP13; wait 90; god; rsqcq 13; wait 520; rsqcq 0; wait 5;
+map MAP13; wait 90; god; rsqcq 11; wait 2110; rsqcq 0; wait 10; quit

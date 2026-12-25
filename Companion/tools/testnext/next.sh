@@ -22,7 +22,7 @@ for f in "${packs[@]}"; do [ -f "$f" ] || { echo "MISSING PACK $f"; exit 1; }; d
 # every scene is stamped with the frame it begins at (qz_state), so its frames can be found (sheets.py)
 stamp() { sed 's/\(rsqc[nq] [1-9][0-9]*\);/\1; qz_state;/g'; }
 if [ "$mode" = compile ]; then script="wait 70; quit"; secs=240; every=999999
-elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/$T/console_short.txt | tr '\n' ' ' | stamp); secs=300; every=${EVERY:-1}
+elif [ "$mode" = short ]; then script=$(grep -v '^//' $C/tools/$T/console_short.txt | tr '\n' ' ' | stamp); secs=${SECS:-300}; every=${EVERY:-1}
 else script=$(grep -v '^//' $C/tools/$T/console.txt | tr '\n' ' ' | stamp); secs=${SECS:-1500}; every=${EVERY:-2}; fi
 rm -rf $D/dump_$n $D/shots/$n; mkdir -p $D/dump_$n $D/shots/$n
 ( while [ -d $D/dump_$n ]; do python3 - $D/dump_$n $D/shots/$n <<'PY'

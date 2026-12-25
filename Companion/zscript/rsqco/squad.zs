@@ -285,7 +285,7 @@ class RSQCO_Squad play
 	RSQCO_Marine fallen, helper; int nHelped;
 	// ---- 6
 	Vector2 anchor; int quiet;
-	bool holdOn, holdMade; int holdTic, nYours;
+	bool holdOn, holdMade; int holdTic, nYours; Vector2 holdYou;
 	transient CVar cvTactics;
 
 	bool Asked()
@@ -634,6 +634,9 @@ class RSQCO_Squad play
 	private void Loads(RSQCO_Marine r, PlayerPawn you)
 	{
 		if (r.YouReload() || Loading(null) != null) return;
+		// a man with an empty gun put away comes before anybody who is only half empty (launch squad2: one of them topped up his two shots of a BFG
+		// over and over, and the man with the empty shotgun never had his turn)
+		for (int i = 0; i < men.Size(); i++) if (men[i].SqOwed()) { men[i].chooseTic = level.maptime; return; }
 		RSQCO_Marine m = null;
 		double least = 1.0;
 		for (int i = 0; i < men.Size(); i++)
@@ -834,19 +837,21 @@ class RSQCO_Squad play
 		if (holdOn)
 		{
 			double most = 0; int n = 0;
-			bool sees = false;
+			bool sees = false, lost = false;
 			for (int i = 0; i < men.Size(); i++)
 			{
 				if (men[i].sqRole != RSQCO_Marine.SQ_HOLD) continue;
 				n++;
 				most = max(most, Apart(men[i].pos.xy, you.pos.xy));
+				if (men[i].Distance2D(you) > 640.0 && !men[i].CheckSight(you)) lost = true;
 				if (men[i].foeSeen > now - 35 && men[i].foe != null) sees = true;
 			}
 			if (most > 50.0 && !holdMade) { holdMade = true; nYours++; Say(String.Format("you are %.0f degrees round: they hold the front", most)); }
 			if (n == 0) { HoldOver("nobody is left on it"); return; }
+			if (lost) { HoldOver("you are far off and out of their sight"); return; }
 			if (!sees || !Fighting()) { HoldOver("nothing left to hold"); return; }
 			if (you.health < 35 || r.BnCover()) { HoldOver("you need them"); return; }
-			if (away > 1000.0) { HoldOver("you have left"); return; }
+			if (away > 1000.0 || (you.pos.xy - holdYou).Length() > 800.0) { HoldOver("you have left"); return; }
 			if (now > holdTic + 105 && most < 35.0) { HoldOver("you did not go round"); return; }
 			if (now > holdTic + 560) { HoldOver("long enough"); return; }
 			return;
@@ -869,7 +874,7 @@ class RSQCO_Squad play
 		}
 		anchor = you.pos.xy;
 		if (n == 0) return;
-		holdOn = true; holdMade = false; holdTic = now;
+		holdOn = true; holdMade = false; holdTic = now; holdYou = you.pos.xy;
 		Say(String.Format("you go to one side: %d of them hold the front", n));
 	}
 	private void HoldOver(String why)
@@ -917,6 +922,8 @@ extend class RSQCO_Marine
 	const SQ_PACE = 9.0;
 	const SQ_ON = 44.0;             // this near a man who is down he has hold of him
 	const SQ_LIFT = 105;            // tics to get him up
+	const SQ_DRY = 140;             // an empty gun is owed its magazine this long
+	const SQ_MAG = 6;               // a gun of fewer shots is loaded when it is empty, not before
 
 	int sqRole, sqTic;
 	transient RSQCO_Squad sqOf;     // whose plan it is (another after a load: he starts again)
@@ -929,7 +936,7 @@ extend class RSQCO_Marine
 	double sqAlong;                 // a retreat: how far along it he stands, or runs to
 	int sqKneel;                    // tics he has been getting a man up
 	int sqArm; double sqArmAt;      // his arm is out, showing the way, till this tic of the film
-	RSQCO_Gun sqDry;                // left empty when he drew his sidearm
+	RSQCO_Gun sqDry; int sqDryTic;  // left empty when he drew his sidearm, and when
 	int sqSide;
 	Vector2 sqDir; double sqFast;
 
@@ -1052,7 +1059,7 @@ extend class RSQCO_Marine
 	{
 		if (isDown || body == null || leader == null || holdFire || NotYours() || sqRole == SQ_GO || sqRole == SQ_HELP || sqRole == SQ_RUN) return 1.0;
 		let g = Gun();
-		if (g == null || g.mag <= 0 || roundsOf != g || level.maptime < loadUntil || rounds <= 0) return 1.0;
+		if (g == null || g.mag < SQ_MAG || roundsOf != g || level.maptime < loadUntil || rounds <= 0) return 1.0;
 		double left = double(rounds) / max(g.mag + fitMore, 1);
 		if (foe == null && level.maptime > lastFoeTic + 70) return left < 0.75 ? left : 1.0;      // (it is calm)
 		if (left > 0.5 || (foe != null && Distance2D(foe) < 200.0) || BnCover()) return 1.0;
@@ -1074,16 +1081,17 @@ extend class RSQCO_Marine
 		if (g.sndReload != "") A_StartSound(g.sndReload, CHAN_WEAPON);
 		Say(String.Format("RELOAD %s %d tics", g.title, g.reload));
 	}
+	bool SqOwed() { return sqDry != null && !isDown && level.maptime < sqDryTic + SQ_DRY; }
 	// (marine.zs Shoot) dry, and another is loading, or you are: his sidearm till that one is done
 	bool SqDraws(RSQCO_Gun g)
 	{
 		let p = SqPlan();
 		if (p == null || !Kitted() || held != g || foe == null) return false;
 		let sd = Sidearm();
-		if (sd == null || sd == g) return false;
+		if (sd == null || sd == g || level.maptime < sqDryTic + SQ_DRY) return false;      // (once: then he loads, whoever else does)
 		let m = p.Loading(self);
 		if (m == null && !YouReload()) return false;
-		sqDry = g; held = sd;
+		sqDry = g; sqDryTic = level.maptime; held = sd;
 		chooseTic = level.maptime + (m != null ? max(m.loadUntil - level.maptime, 18) : 35);
 		nextShot = level.maptime + 14;
 		p.nDrawn++;
@@ -1249,7 +1257,7 @@ extend class RSQCO_Marine
 	}
 	private double SqYawTo(Vector2 p) { return atan2(p.y - pos.y, p.x - pos.x); }
 	// (as every other thing that moves him: this is not being stuck, and his legs)
-	private void SqDone(bool going)
+	void SqDone(bool going)
 	{
 		bool walkingNow = InStateSequence(CurState, FindState("See"));
 		if (going && !walkingNow) SetStateLabel("See");

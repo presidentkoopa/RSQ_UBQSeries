@@ -1676,6 +1676,7 @@ class RSQCO_Marine : Actor
 		}
 
 		if (HallTick()) { lastPos = pos; return; }                    // the training hall: he stands aside (hall.zs)
+		if (HkkDown()) { lastPos = pos; return; }                           // off the ledge his hook took him up to (hookkick.zs)
 		if (!heDown && !duelOn && SqMove()) { lastPos = pos; return; }      // his part of the squad's plan (squad.zs)
 		if (mate == 0)
 		{
