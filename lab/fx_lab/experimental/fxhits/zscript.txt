@@ -8,4 +8,5 @@ version "4.14"
 #include "zscript/rsqfxh/handler.zs"
 #include "zscript/rsqfxh/fx.zs"
 #include "zscript/rsqfxh/finale.zs"
+#include "zscript/rsqfxh/service.zs"  // what another mod may ask for: RSQ Companion's level-ups
 #include "zscript/rsqfxh/more.zs"   // EXPERIMENTAL 2026-12-15: dissolve deaths, Cyan echoes, Abyss ghosts, weak point glints

@@ -62,6 +62,7 @@ extend class RSQCO_Marine
 	transient Service lvVr;
 	transient bool lvVrAsked;
 	transient CVar cvLvTag;
+	transient Service lvFx; transient bool lvFxAsked; transient CVar cvLvFx;      // RSQ FX Lab: Hits
 
 	Service LevelService()
 	{
@@ -181,6 +182,7 @@ extend class RSQCO_Marine
 		bool gained = lvOwnSeen && mine > lvOwn;
 		lvOwn = mine;
 		lvOwnSeen = true;
+		if (gained) { nOwnUp++; LevelCheer(true); }
 		Service vr = LevelWords();
 		if (vr == null) return;
 		String want = (mine > 0 && LevelTagOn()) ? String.Format("LV %d", mine) : "";
@@ -190,12 +192,18 @@ extend class RSQCO_Marine
 			if (want != "") vr.GetInt("word.hold", want, LASER_COLOUR, 0.6, self);
 			lvTag = want;
 		}
-		if (gained) { nOwnUp++; LevelCheer(true); }
 	}
 
 	// a gun of his gained a level (large = he himself did)
 	void LevelCheer(bool large)
 	{
+		// with RSQ FX Lab: Hits loaded, its own light about him (the owner 12-24 03:12: "use rsq fxlab to have fun with his model"; his yes 12-25)
+		if (cvLvFx == null) cvLvFx = CVar.FindCVar("rsqco_levels_fx");
+		if (cvLvFx == null || cvLvFx.GetBool())
+		{
+			if (!lvFxAsked) { lvFxAsked = true; lvFx = RSQCO_Series.Ask("RSQFXH_Service"); }
+			if (lvFx != null) lvFx.GetInt("levelup", "", LASER_COLOUR, large ? 2.0 : 1.0, self);
+		}
 		Service vr = LevelWords();
 		if (vr == null || !LevelTagOn()) return;
 		vr.GetInt("word", "LEVEL UP!", LASER_COLOUR, large ? 2.0 : 1.0, self);

@@ -57,6 +57,7 @@ goes into the series' Options > Radiant Silvergun Options menu, which the series
 |---|---|---|
 | Tier deaths | An RSQ Monsters tiered monster dies (its tier asked from `RSQMN_RosterService "tier"`; without RSQ Monsters nothing) | Blue: lightning burst, bolts arcing to the floor. Cyan: shatters into ice shards, frost puff. Green: acid splash, a puddle of green PSX fire burning ~2 s. Yellow: PSX fire flare-up. Purple: plasma implosion, then the pop. Red: blood-red shockwave ring. Brown: healing-green motes rising. Gray: stone chunks, dust. Black: smoke burst. White: gold sparkle burst. Abyss: a short dark vortex. FireBlu: blue PSX fire. |
 | Boss finale | RSQ Miniboss's boss dies (`RSQMB_Ward` on it and `RSQMB_Service "wasboss"`) and Miniboss says the fight is over (`RSQMB_Service "bossfight"` reads 0), so a body the fight goes on past (Cybertron's first, before its head) gets nothing | A big rainbow pixel wave (Melee's look), big floor cracks, a ring of PSX fire, rocks thrown up, a second wave and a dust ring. No view shake, no light pillar. |
+| Level-up | RSQ Companion asks for it when a gun of Rip's gains a level, or he does (`RSQFXH_Service "levelup"`). Its switch is his: Level Up Effect | A pixel wave in his color and gold sparks; larger, with a gold wave inside it, when he gains a level himself. |
 | Wall splat cracks | RSQ Melee's Wall Splat slams a monster into a wall (its `RSQ_SplatHit` slam, or the thrustless punch damage while the monster's `MovementBlockingLine` is set) | A crack decal on the wall, glowing hot then cooling; a dust puff and rock chips off the wall. |
 | Explosions | A rocket or grenade explodes (Brutal Doom's `Explosive` missiles, Doom's Rocket/Grenade, anything named a rocket or grenade that is not a trail or casing), a barrel dies | Its own pixel look (not Ground Pound's rocks, cracks and dust ring): a fire-ramp flash, a fireball (CombatFX RSE1, pixelized), near the floor a fire column (RSE0), hot sparks, then black smoke that erodes low under the ceiling. Nothing is drawn where a missile meets the sky or vanishes into it. The Incendiary Launcher's rocket leaves PSX fire burning on the floor ~3 s. |
 | Tier hit sparks | A player's bullet or punch hits a tiered monster | A small spark in the monster's tier color; at most one per monster every 4 tics; never at the sky. |
@@ -107,7 +108,7 @@ Options > Radiant Silvergun Options > RSQ FX Lab: Hits. On / Off rows only; ever
 <a name="files"></a><img src="../../../../design/readme_art/heads/fxlabhits/files.gif" alt="Files" height="44">
 
 - `zscript/rsqfxh/more.zs` (EXPERIMENTAL) dissolve deaths, Cyan echoes, Abyss ghosts, weak point glints.
-- `zscript/rsqfxh/handler.zs` the events, the cap, the other mods asked by name; `fx.zs` the recipes; `finale.zs` the
+- `zscript/rsqfxh/handler.zs` the events, the cap, the other mods asked by name; `fx.zs` the recipes; `service.zs` what another mod may ask for; `finale.zs` the
   boss finale; `bit.zs` the piece and the finale's conductor; `art.zs` GENERATED (frame counts, sprite names).
 - `tools/gen_hits_art.py` all the art (see its header and `CREDITS.txt` for where each piece comes from);
   `../pixelize.py` the FX Lab's shared pixelize step for CombatFX frames.
